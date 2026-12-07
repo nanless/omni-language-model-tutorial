@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b7170b2df39e">
+<meta name="tutorial-source-digest" content="5fbaec21cea2">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -50,6 +50,9 @@ body {
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
@@ -88,7 +91,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: chinese_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
@@ -182,8 +185,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -197,7 +200,10 @@ window.MathJax = {
   <main class="main">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 8 章 · 音乐、音效、原生音视频生成与指令分离</span>
-      <span><a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+      <span class="lang-pill">
+        <a href="../site_en/08_music-sfx-av-generation.html">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
     </nav>
     <h1>第 8 章 音乐、音效、原生音视频生成与指令分离</h1>
 <p>推开一扇虚拟录音棚的大门，你会立刻遭遇三类与纯语音截然不同的听觉任务：第一类是根据一句“暴雨夜中玻璃杯坠落瓷砖”生成逼真的宽带环境音效；第二类是把一段歌词与风格提示变成四分钟主歌副歌分明、人声与伴奏严丝合缝的完整立体声歌曲；第三类则是看着一段无声视频为其精准配出毫秒级贴合的拟音，或者像图像分割那样，只凭一句描述、一帧视觉掩码或几段时间戳，就把混音里的单一乐器干净地剥离出来。</p>
@@ -919,7 +925,7 @@ window.MathJax = {
 </ol>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b7170b2df39e</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>5fbaec21cea2</code>
     </footer>
   </main>
 </div>

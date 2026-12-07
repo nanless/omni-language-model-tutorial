@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="c37dd3c7777f">
+<title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<li><a href="index.html">Overview &amp; Navigation</a>
+</li>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
+</li>
+<li><a href="00_math-foundations.html" class="active">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+<ul class="toc-sub">
+<li><a href="#h3-four-gate-progression-overview">Four-Gate Progression Overview</a></li>
+<li><a href="#h3-dual-background-self-check-amp-skip-">Dual-Background Self-Check &amp;amp; Skip Table (DSP vs. Pure-Text LLM)</a></li>
+<li><a href="#sec-0-1">0.1 Gate 1A: Sampling Theory, Quantization SNR, Decibels &amp;amp; Information Theory</a></li>
+<li><a href="#sec-0-1-1">0.1.1 Sampling Theorem and Nyquist Aliasing Fold-Back</a></li>
+<li><a href="#sec-0-1-2">0.1.2 Uniform PCM Quantization SNR, Bitrate Arithmetic &amp;amp; Decibel Scale</a></li>
+<li><a href="#sec-0-1-3">0.1.3 Real Dot Products, Cosine Similarity &amp;amp; Numerically Stable Softmax</a></li>
+<li><a href="#sec-0-1-4">0.1.4 Entropy, Cross-Entropy, KL Divergence, Perplexity &amp;amp; Anchor Calculation 0-1</a></li>
+<li><a href="#sec-0-2">0.2 Gate 1B: Time–Frequency Analysis, Conv Receptive Fields, Attention &amp;amp; Time-Aligned RoPE</a></li>
+<li><a href="#sec-0-2-1">0.2.1 Complex Phasors, DFT, STFT &amp;amp; Hann COLA Perfect Reconstruction</a></li>
+<li><a href="#sec-0-2-2">0.2.2 Mel Scale (HTK vs. Slaney), Triangular Filterbanks &amp;amp; Phase Erasure</a></li>
+<li><a href="#sec-0-2-3">0.2.3 1D Strided Convolutions, Dilation, Causal Padding &amp;amp; Receptive Field Recurrence</a></li>
+<li><a href="#sec-0-2-4">0.2.4 Scaled Dot-Product Attention, Cross-Attention, GQA, Causal Masks &amp;amp; KV Memory</a></li>
+<li><a href="#sec-0-2-5">0.2.5 1D Rotary Positional Embeddings (RoPE), 3D TMRoPE &amp;amp; Anchor Calculation 0-2</a></li>
+<li><a href="#sec-0-3">0.3 Gate 2a: Discretization &amp;amp; Quantization Math (VQ-VAE, STE, RVQ &amp;amp; FSQ/LFQ)</a></li>
+<li><a href="#sec-0-3-1">0.3.1 Vector Quantization (VQ-VAE), Straight-Through Estimator (STE) &amp;amp; EMA Updates</a></li>
+<li><a href="#sec-0-3-2">0.3.2 Residual Vector Quantization (RVQ) &amp;amp; Monotonic Residual Energy Decay</a></li>
+<li><a href="#sec-0-3-3">0.3.3 Finite Scalar Quantization (FSQ), Lookup-Free Quantization (LFQ) &amp;amp; Anchor Calculation 0-3</a></li>
+<li><a href="#sec-0-4">0.4 Gate 2b (Part 1): Sequence Alignment &amp;amp; Multi-Stream Autoregression (CTC &amp;amp; Delay Pattern)</a></li>
+<li><a href="#sec-0-4-1">0.4.1 Connectionist Temporal Classification (CTC): Blank Collapsing, Forward–Backward DP &amp;amp; Prefix Beam Search</a></li>
+<li><a href="#sec-0-4-2">0.4.2 Multi-Stream Autoregressive Factorization &amp;amp; Delay Pattern</a></li>
+<li><a href="#sec-0-5">0.5 Gate 2b (Part 2): Continuous Generation Foundations (OT-CFM, Euler Integration &amp;amp; CFG)</a></li>
+<li><a href="#sec-0-5-1">0.5.1 Probability Flow, Continuity Equation &amp;amp; Optimal-Transport CFM (OT-CFM)</a></li>
+<li><a href="#sec-0-5-2">0.5.2 Euler &amp;amp; Midpoint ODE Integrators and Classifier-Free Guidance (CFG)</a></li>
+<li><a href="#sec-0-5-3">0.5.3 Anchor Calculation 0-5 (1D Gaussian OT-CFM, Euler Exactness &amp;amp; CFG Overshoot)</a></li>
+<li><a href="#sec-0-6">0.6 Book-Wide Equation Index &amp;amp; 16 Zero-GPU Foundation Exercises (E00-01 to E00-16)</a></li>
+<li><a href="#sec-0-6-1">0.6.1 Core Equation &amp;amp; Downstream Chapter Dependency Table</a></li>
+<li><a href="#sec-0-6-2">0.6.2 16 Zero-GPU Foundation Exercises &amp;amp; Exact Numerical Verification (E00-01 to E00-16)</a></li>
+</ul>
+</li>
+</ul>
+<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
+</li>
+</ul>
+<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul>
+<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+</li>
+<li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+</ul>
+<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
+<li><a href="14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+<li><a href="17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+</li>
+</ul>
+<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
+<li><a href="19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
+<li><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+</ul>
+<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 0: Math, Signal &amp; Deep Learning Foundations</span>
+      <span class="lang-pill">
+        <a href="../site/00_math-foundations.html">简体中文</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <h1>Chapter 0: Math, Signal &amp; Deep Learning Foundations</h1>
+<p>When studying speech, general-audio, and omni-modal language models, readers are rarely stopped by the system architectures themselves. More often, the rhythm breaks because the notation spans several distinct disciplines at once.</p>
+<p>Classical acoustic signal processing speaks in sampling theorems, decibels, and short-time Fourier transforms. Deep learning uses strided convolutions, scaled dot-product attention, and rotary positional embeddings. Neural audio codecs introduce residual vector quantization and straight-through estimators, while streaming generation and alignment rely on connectionist temporal classification and optimal-transport flow matching.</p>
+<p>This chapter organizes every mathematical and deep learning prerequisite for the book's core spine in a <strong>strictly linear, zero-forward-dependency order</strong> across four progressive gates: <strong>Gate 1A → Gate 1B → Gate 2a → Gate 2b</strong>. No complex exponential appears before complex phasors are defined, no multi-stream factorization appears before attention and positional embeddings, and multi-codebook autoregression waits until quantization is established.</p>
+<p>The sole starting baseline assumed across the book is undergraduate calculus, basic real linear algebra, elementary probability, and basic Python/NumPy.</p>
+<p>Advanced derivations for reinforcement learning alignment, discrete diffusion Markov chains, contrastive learning and Fréchet Audio Distance, spatial acoustics, and second-order Hessian quantization belong to <strong>Gate 3</strong> in Appendix C (<code>21_appendix-advanced-math.md</code>). Beginners reading Chapters 0–10 for the first time can skip Gate 3 entirely and consult it on demand for Chapters 11–18; global notation conventions and cross-repository tensor-axis mappings live in Appendix A (<code>19_appendix-symbols-math.md</code>).</p>
+<blockquote>
+<p><strong>Scope &amp; Reproducibility Note</strong>: This chapter provides 5 pencil-and-paper <strong>Anchor Calculations</strong> (<code>Anchor Calculation 0-1</code> through <code>0-5</code>), 10 quantitative and conceptual figures, and 4 fixed-gain synthetic audition WAV clips. Every numerical example and all 16 zero-GPU exercises (<code>E00-01</code> through <code>E00-16</code>) are deterministically reproduced by the pure-NumPy kernel <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> and exercise runner <a href="../codes/chapters/ch00/chapter00_exercises.py"><code>chapter00_exercises.py</code></a>; the audition WAV files are generated and verified (<code>--check</code>) by <a href="../codes/chapters/ch00/examples/generate_ch00_audio.py"><code>generate_ch00_audio.py</code></a>.</p>
+</blockquote>
+<h3 id="h3-four-gate-progression-overview">Four-Gate Progression Overview</h3>
+<table>
+<thead>
+<tr>
+<th>Gate &amp; Role</th>
+<th>Section Scope</th>
+<th>Core Math &amp; Deep Learning Tools Mastered</th>
+<th>Unlocks Directly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gate 1A</strong> (Zero-Barrier Bedrock)</td>
+<td><a href="#sec-0-1">§0.1</a></td>
+<td>Sampling theorem &amp; aliasing, PCM SQNR, bitrate arithmetic, decibels, dot product &amp; cosine, stable Softmax, cross-entropy, KL, perplexity</td>
+<td>Chapter 1, Ch. 10 cost/latency budgets, Ch. 13 metric basics</td>
+</tr>
+<tr>
+<td><strong>Gate 1B</strong> (Time–Frequency &amp; Sequences)</td>
+<td><a href="#sec-0-2">§0.2</a></td>
+<td>Complex phasors &amp; DFT/STFT, Hann COLA, HTK/Slaney Mel spectrograms, 1D strided causal conv receptive fields, Attention/GQA/KV memory, RoPE &amp; TMRoPE</td>
+<td>Chapter 2, Ch. 3 acoustic front-ends, Ch. 12 memory modeling</td>
+</tr>
+<tr>
+<td><strong>Gate 2a</strong> (Discretization &amp; Quantization)</td>
+<td><a href="#sec-0-3">§0.3</a></td>
+<td>VQ-VAE, Straight-Through Estimator (STE), EMA &amp; dead-code reset, Residual Vector Quantization (RVQ), FSQ &amp; LFQ</td>
+<td>Chapter 3 neural audio codecs &amp; tokenizers</td>
+</tr>
+<tr>
+<td><strong>Gate 2b</strong> (Alignment &amp; Generation)</td>
+<td><a href="#sec-0-4">§0.4</a>–<a href="#sec-0-5">§0.5</a></td>
+<td>CTC blank collapsing &amp; forward–backward DP, multi-stream AR &amp; delay patterns, OT-CFM flow matching, Euler/Midpoint ODE solvers &amp; CFG</td>
+<td>Chapters 4–10 core book spine</td>
+</tr>
+<tr>
+<td><strong>Gate 3</strong> (On-Demand Advanced)</td>
+<td>Appendix C (<code>21_appendix-advanced-math.md</code>)</td>
+<td>Audio RL, discrete diffusion, InfoNCE/FAD, FOA spatial acoustics, queueing tail latency, Hessian quantization analysis</td>
+<td>Chapters 11–18 advanced derivations (skippable on first pass)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="h3-dual-background-self-check-amp-skip-">Dual-Background Self-Check &amp; Skip Table (DSP vs. Pure-Text LLM)</h3>
+<p>Readers who already master parts of this material need not re-read familiar derivations line by line. Use the self-check below to verify what you can recall fluently, then jump straight to the sections you need; beginners should read all sections sequentially.</p>
+<table>
+<thead>
+<tr>
+<th>Reader Background</th>
+<th>Sections to Skim</th>
+<th>Sections to Study Closely</th>
+<th>Three-Second Self-Check Before Skipping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Beginners</strong></td>
+<td>None (read sequentially)</td>
+<td>All of §0.1–§0.6</td>
+<td>Run <code>E00-01</code>–<code>E00-16</code> and verify all 5 anchor calculations</td>
+</tr>
+<tr>
+<td><strong>Speech &amp; DSP Engineers</strong></td>
+<td>§0.1.1, §0.1.2, §0.2.1</td>
+<td>§0.1.3–§0.1.4, §0.2.3–§0.2.5, §0.3–§0.5</td>
+<td>State HTK vs. Slaney Mel differences and the dB-averaging trap</td>
+</tr>
+<tr>
+<td><strong>Pure-Text LLM Engineers</strong></td>
+<td>§0.1.3–§0.1.4, §0.2.4</td>
+<td>§0.1.1–§0.1.2, §0.2.1–§0.2.3, §0.2.5, §0.3–§0.5</td>
+<td>Compute GQA KV-cache bytes by hand and prove RoPE relative-shift invariance</td>
+</tr>
+<tr>
+<td><strong>Architects &amp; Product Leaders</strong></td>
+<td>All of §0.2, derivations in §0.3–§0.5</td>
+<td>All of §0.1, §0.2.4 memory table, §0.4.2 delay-pattern table</td>
+<td>Quantify bitrate and KV-memory gaps between $100\ \mathrm{Hz}$ Mel and $12.5\ \mathrm{Hz}$ tokens</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-0-1">0.1 Gate 1A: Sampling Theory, Quantization SNR, Decibels &amp; Information Theory</h2>
+<p>Gate 1A is the book's lowest mathematical entry point. It relies exclusively on real algebra, calculus, and discrete probability—no complex numbers and no neural backpropagation appear here.</p>
+<p>Completing this section unlocks the <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, and all of Chapter 1. Begin with Figure 88 to orient yourself on how the four gates map onto the rest of the book.</p>
+<p><img alt="Figure 88: Four-gate mathematical progression and chapter dependency roadmap" src="../figures_en/fig88_concept_gate_roadmap.png" /></p>
+<p>Trace the bottom-up dependency arrows in Figure 88 with three points in mind:</p>
+<ul>
+<li><strong>Directed acyclic topology</strong>: Every gate depends solely on mathematical primitives below it, with zero forward circular references. Gate 1A stays purely real; complex phasors and matrix attention enter only in Gate 1B.</li>
+<li><strong>Core-spine convergence</strong>: Passing Gates 2a and 2b completes the mathematical toolkit needed for neural codecs, omni-modal backbones, ASR, flow-matching TTS, and full-duplex systems across Chapters 3–10.</li>
+<li><strong>On-demand advanced isolation</strong>: Gate 3 (Appendix C) connects via dashed interfaces to Chapters 11–18, freeing first-time readers from memorizing RL or discrete diffusion formulas up front.</li>
+</ul>
+<h3 id="sec-0-1-1">0.1.1 Sampling Theorem and Nyquist Aliasing Fold-Back</h3>
+<p>A microphone converts continuous acoustic pressure fluctuations over time $t$ into a continuous real-valued signal $x_{\mathrm{c}}(t)$. Digital computers cannot store uncountably many instants; instead, they record amplitude values at uniform intervals $T_s = 1 / f_s$.</p>
+<p>This yields the discrete sequence $x[n] = x_{\mathrm{c}}(n / f_s)$, where integer $n$ is the sample index and $f_s$ is the <strong>sampling rate</strong> in hertz ($\mathrm{Hz}$).</p>
+<p>Intuitively, capturing the peaks and troughs of a sinusoid without ambiguity requires strictly more than two samples per full cycle. If the sampling interval is too coarse, a high-frequency sinusoid lands on the exact same sample values as a much lower-frequency sinusoid. This irreversible confusion between a true high frequency and a false low frequency is called <strong>aliasing</strong>.</p>
+<p>Consider a tiny hand-worked example. Set $f_s = 4\ \mathrm{Hz}$ and sample two cosines: a $1\ \mathrm{Hz}$ wave $\cos(2\pi \cdot 1 \cdot n/4)$ and a $3\ \mathrm{Hz}$ wave $\cos(2\pi \cdot 3 \cdot n/4)$.</p>
+<p>Evaluating $n = 0, 1, 2, 3$ gives $1, 0, -1, 0$ for the $1\ \mathrm{Hz}$ cosine. For the $3\ \mathrm{Hz}$ cosine, the phases are $0, \frac{3\pi}{2}, 3\pi, \frac{9\pi}{2}$, whose cosines are likewise $1, 0, -1, 0$. Because the discrete sequences match sample for sample, no downstream algorithm can recover the original $3\ \mathrm{Hz}$ tone.</p>
+<p>We now prove the general folding rule entirely in the real domain. Let $x_{\mathrm{c}}(t) = \cos(2\pi f t)$ for $f > 0$, and take any integer $k \in \mathbb{Z}$. For any cosine at frequency $f' = k f_s \pm f$, evaluate its phase at sample times $t = n / f_s$:</p>
+<p>$$\begin{aligned}
+x'[n] &= \cos\!\left(2\pi (k f_s \pm f)\frac{n}{f_s}\right) \\
+&= \cos\!\left(2\pi k n \pm \frac{2\pi f n}{f_s}\right) \\
+&= \cos\!\left(\pm \frac{2\pi f n}{f_s}\right) \\
+&= \cos\!\left(\frac{2\pi f n}{f_s}\right) = x[n].
+\end{aligned}$$</p>
+<p>Line 2 to line 3 uses the $2\pi$-periodicity of cosine since $kn \in \mathbb{Z}$, and line 3 to line 4 uses even symmetry $\cos(-\phi) = \cos(\phi)$. Consequently, every frequency differing from $f$ by an integer multiple of $f_s$, or mirrored across $k f_s / 2$, folds into the principal band $[0, f_s / 2]$.</p>
+<p>Defining the <strong>Nyquist frequency</strong> $f_{\mathrm{Nyq}} = f_s / 2$, the sampling condition and closed-form aliased frequency are:</p>
+<p>$$\begin{aligned}
+f_{\max} &\lt  \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
+f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
+\end{aligned}\tag{0-1}$$</p>
+<p>Check two boundary limits of Eq. (0-1). When $0 \le f \le f_s / 2$, we have $k = 0$ and $f_{\mathrm{alias}} = f$ (zero aliasing). When $f = f_s$, we get $k = 1$ and $f_{\mathrm{alias}} = 0\ \mathrm{Hz}$, collapsing the entire oscillation into constant DC.</p>
+<p>Now test two common engineering cases:</p>
+<ul>
+<li><strong>16 kHz speech pipeline</strong>: The Nyquist frequency is $8\ \mathrm{kHz}$. If an unfiltered $f = 10\ \mathrm{kHz}$ whistle enters the ADC, $k = \operatorname{round}(10/16) = 1$, folding it into a phantom spectral spike at $f_{\mathrm{alias}} = \lvert 10 - 16 \rvert = 6\ \mathrm{kHz}$.</li>
+<li><strong>Naive $4\times$ decimation</strong>: Taking every 4th sample of $16\ \mathrm{kHz}$ audio drops the rate to $f_s' = 4\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}}' = 2\ \mathrm{kHz}$). Original components at $2800\ \mathrm{Hz}$ and $3600\ \mathrm{Hz}$ fold with $k = 1$ to $\lvert 2800 - 4000 \rvert = 1200\ \mathrm{Hz}$ and $\lvert 3600 - 4000 \rvert = 400\ \mathrm{Hz}$.</li>
+</ul>
+<p><img alt="Figure 1: Nyquist sampling aliasing fold-back and PCM bit-depth SQNR scaling" src="../figures_en/fig01_ch00_sampling_aliasing.png" /></p>
+<p>Inspect Figure 1 alongside the companion audio clips below:</p>
+<ul>
+<li><strong>Left panel (sampling and aliasing fold-back)</strong>: Shows how a continuous waveform above Nyquist passes through identical discrete sample dots, appearing in time as a slow envelope and in frequency as a mirror reflection across $f_s / 2$.</li>
+<li><strong>Right panel (PCM bit depth vs. SQNR)</strong>: Illustrates uniform quantization staircase error and the theoretical linear climb of approximately $6.02\ \mathrm{dB}$ per bit derived in the next subsection.</li>
+</ul>
+<p>To hear Eq. (0-1) directly, <strong>lower your playback volume first</strong>, then listen to two fixed shared-gain (<code>0.50</code>, peak $-6.02\ \mathrm{dBFS}$) synthetic clips:</p>
+<ul>
+<li><strong>Clean upward chirp ($16\ \mathrm{kHz}$)</strong>: <a href="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav"><code>ch00_alias_clean_16k.wav</code></a>. Duration $2.0\ \mathrm{s}$, sweeping linearly from $400\ \mathrm{Hz}$ to $3600\ \mathrm{Hz}$—well below the $8\ \mathrm{kHz}$ Nyquist ceiling, heard as a smooth rising pitch.</li>
+<li><strong>Unfiltered $4\times$ decimated chirp ($4\ \mathrm{kHz}$)</strong>: <a href="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav"><code>ch00_alias_folded_4k.wav</code></a>. Subsampled directly by keeping every 4th sample. From $0\text{--}1.0\ \mathrm{s}$ pitch rises from $400\ \mathrm{Hz}$ to $2000\ \mathrm{Hz}$; after hitting the Nyquist wall at $t = 1.0\ \mathrm{s}$, pitch unmistakably <strong>folds downward</strong> from $2000\ \mathrm{Hz}$ back to $400\ \mathrm{Hz}$.</li>
+</ul>
+<p><strong>Failure Boundary</strong>: In audio resampling or codec pre-processing, discarding samples without first applying an anti-aliasing low-pass filter below $f_s'/2$ permanently mixes folded high-frequency energy into the speech band; no subsequent denoiser can cleanly separate it.</p>
+<h3 id="sec-0-1-2">0.1.2 Uniform PCM Quantization SNR, Bitrate Arithmetic &amp; Decibel Scale</h3>
+<p>Sampling achieves <strong>time discretization</strong>, leaving each sample amplitude as a continuous real number. Pulse-Code Modulation (PCM) performs <strong>amplitude discretization</strong> by rounding each sample onto a finite staircase of levels.</p>
+<p>Over a full-scale range $[-A_{\max}, +A_{\max}]$, an unbiased uniform $B$-bit quantizer uses $2^B$ levels spaced by step size $\Delta_q = 2 A_{\max} / 2^B = A_{\max} \cdot 2^{1-B}$.</p>
+<p>Provided the signal does not clip, the quantization error $e = \hat{x} - x$ stays inside $[-\Delta_q / 2, +\Delta_q / 2]$. Under the <strong>high-resolution assumption</strong> ($B$ sufficiently large and signal spanning many steps), $e$ is well modeled as zero-mean uniform noise with density $p(e) = 1 / \Delta_q$. Integrating directly gives the quantization noise power $\sigma_e^2$:</p>
+<p>$$\begin{aligned}
+\sigma_e^2 &= \mathbb{E}[e^2] = \int_{-\Delta_q / 2}^{+\Delta_q / 2} e^2 \cdot \frac{1}{\Delta_q}\,\mathrm{d}e \\
+&= \frac{1}{\Delta_q}\left[\frac{e^3}{3}\right]_{-\Delta_q / 2}^{+\Delta_q / 2}
+= \frac{1}{\Delta_q} \cdot \frac{2(\Delta_q / 2)^3}{3} = \frac{\Delta_q^2}{12}.
+\end{aligned}$$</p>
+<p>To establish a universal benchmark, substitute a full-scale sinusoid $x(t) = A_{\max}\sin(2\pi f t)$. Its average power over one period is $P_s = \frac{1}{T}\int_0^T A_{\max}^2 \sin^2(2\pi f t)\,\mathrm{d}t = A_{\max}^2 / 2$.</p>
+<p>Dividing $P_s$ by $\sigma_e^2 = \Delta_q^2 / 12 = A_{\max}^2 / (3 \cdot 2^{2B})$ and converting to decibels yields the <strong>full-scale sinusoidal Signal-to-Quantization-Noise Ratio (SQNR)</strong>:</p>
+<p>$$\begin{aligned}
+\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2}
+= \frac{A_{\max}^2 / 2}{A_{\max}^2 / (3 \cdot 2^{2B})}
+= \frac{3}{2} \cdot 2^{2B},\\
+\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B \log_{10} 2 \\
+&\approx 6.0206\,B + 1.7609\ \mathrm{dB}.
+\end{aligned}\tag{0-2}$$</p>
+<p>Eq. (0-2) yields a crisp rule of thumb: <strong>each additional bit halves the quantization step, quarters the noise power, and raises SQNR by exactly $20\log_{10} 2 \approx 6.02\ \mathrm{dB}$</strong>. Common bit depths give $25.84\ \mathrm{dB}$ at $B = 4$, $49.93\ \mathrm{dB}$ at $B = 8$, and $98.09\ \mathrm{dB}$ at $B = 16$ (the CD and speech corpus standard; see Exercise <code>E00-01</code>).</p>
+<p>Real speech, however, is far from a full-scale sine wave—it contains quiet consonants and silences. The ratio of peak amplitude to root-mean-square (RMS) amplitude is the <strong>crest factor</strong>, $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max} / x_{\mathrm{rms}})$.</p>
+<p>Because a full-scale sine wave has crest factor $20\log_{10}\sqrt{2} \approx 3.01\ \mathrm{dB}$, speech signals incur an extra crest-factor penalty: $\mathrm{SQNR}_{\mathrm{dB}} \approx 6.02 B + 4.77 - \mathrm{CF}_{\mathrm{dB}}$.</p>
+<p>Listen at low volume to our second shared-gain (<code>0.65</code>, peak $-3.74\ \mathrm{dBFS}$) audio pair, generated from a three-vowel harmonic phrase with crest factor $\mathrm{CF} = 10.30\ \mathrm{dB}$:</p>
+<ul>
+<li><strong>16-bit uniform PCM</strong>: <a href="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav"><code>ch00_pcm_16bit.wav</code></a>. Measured SQNR is $90.78\ \mathrm{dB}$—exactly $7.31\ \mathrm{dB} \approx 10.30 - 3.01\ \mathrm{dB}$ below the full-scale sine theory ($98.09\ \mathrm{dB}$), sounding completely clean.</li>
+<li><strong>4-bit uniform PCM</strong>: <a href="../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav"><code>ch00_pcm_4bit_quant.wav</code></a>. Restricted to $16$ levels and stored in a 16-bit container at identical loudness, measured SQNR drops to $18.36\ \mathrm{dB}$, introducing audible gritty hiss during soft onset and offset segments.</li>
+</ul>
+<p>With sampling rate and bit depth in hand, we can quantify the <strong>bitrate gap</strong> between raw waveforms and discrete audio tokens. For $C$-channel PCM and a discrete neural codec emitting $f_r$ frames/s across $Q$ codebooks (with $q$-th vocabulary size $V_q$), bitrates (using decimal <code>bps/kbps</code> for transmission rates and binary <code>KiB/MiB/GiB</code> for memory throughout this book) are:</p>
+<p>$$\begin{aligned}
+R_{\mathrm{PCM}} &= f_s \cdot B \cdot C\ \mathrm{bps},\\
+R_{\mathrm{tok}} &= f_r \sum_{q=1}^{Q} \log_2 V_q\ \mathrm{bps}.
+\end{aligned}\tag{0-3}$$</p>
+<p>Concrete numbers highlight the compression scale. Mono $16\ \mathrm{kHz}$, $16\ \mathrm{bit}$ raw PCM runs at $16000 \times 16 = 256\ \mathrm{kbps}$.</p>
+<p>By contrast, a modern $12.5\ \mathrm{Hz}$, $Q = 8$-stage codec with $V_q = 2048$ ($11\ \mathrm{bits}$ per stage) operates at just $12.5 \times 8 \times 11 = 1100\ \mathrm{bps} = 1.1\ \mathrm{kbps}$—a $232.7\times$ compression ratio.</p>
+<p><strong>Decibel (dB) Scale and the Multi-Frame Averaging Trap</strong></p>
+<p>Acoustic power spans six to ten orders of magnitude, so engineers use the base-10 logarithmic <strong>decibel ($\mathrm{dB}$)</strong> scale to turn products into sums. By definition, decibels always measure a <strong>power (energy or variance) ratio</strong>. Only when two signals share identical impedance so that $P \propto \lvert A\rvert^2$ does pulling the exponent $2$ out front turn the factor $10$ into $20$:</p>
+<p>$$\begin{aligned}
+\Delta L_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right)
+= 10\log_{10}\!\left(\frac{\lvert A_2\rvert^2}{\lvert A_1\rvert^2}\right)
+= 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right),\\
+\frac{1}{N}\sum_{i=1}^{N} 10\log_{10} P_i
+&= 10\log_{10}\!\left(\prod_{i=1}^{N} P_i\right)^{1/N}
+\le 10\log_{10}\!\left(\frac{1}{N}\sum_{i=1}^{N} P_i\right).
+\end{aligned}\tag{0-4}$$</p>
+<p>Memorize two anchor conversions from Eq. (0-4): doubling power adds $10\log_{10} 2 \approx +3.0103\ \mathrm{dB}$, while doubling amplitude (quadrupling power) adds $20\log_{10} 2 \approx +6.0206\ \mathrm{dB}$ (Exercise <code>E00-01</code>).</p>
+<p>The second line of Eq. (0-4) follows from the AM–GM inequality: <strong>averaging decibels across frames computes the geometric mean of power, which is always less than or equal to the decibel value of the arithmetic mean power</strong>.</p>
+<p>Test this with two frames: $P_1 = 1$ ($0\ \mathrm{dB}$) and $P_2 = 100$ ($20\ \mathrm{dB}$). Averaging in dB gives $(0 + 20)/2 = 10.00\ \mathrm{dB}$, whereas true mean power $(1 + 100)/2 = 50.5$ corresponds to $10\log_{10}(50.5) \approx 17.03\ \mathrm{dB}$—a full $7.03\ \mathrm{dB}$ gap. Always sum power linearly before converting to dB for global utterance SNR; average per-frame dB only when explicitly computing segmental SNR (SegSNR).</p>
+<p><strong>Failure Boundary</strong>: Eq. (0-2) assumes no clipping and uniform uncorrelated error. At very low bit depths ($B \le 3$) or tiny amplitudes toggling across one or two levels around zero, quantization error correlates strongly with the signal and degrades into harsh harmonic distortion rather than stationary white noise.</p>
+<h3 id="sec-0-1-3">0.1.3 Real Dot Products, Cosine Similarity &amp; Numerically Stable Softmax</h3>
+<p>In audio and language models, spectral frames, speaker embeddings, and text tokens are represented as $D$-dimensional real column vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^D$. Directional alignment is measured by the <strong>Euclidean dot product</strong>, <strong>$\ell_2$ norm</strong>, and <strong>cosine similarity</strong>:</p>
+<p>$$\begin{aligned}
+\mathbf{a}^\top \mathbf{b} &= \sum_{d=1}^{D} a_d b_d = \|\mathbf{a}\|_2 \|\mathbf{b}\|_2 \cos\gamma,\\
+\|\mathbf{a}\|_2 &= \sqrt{\mathbf{a}^\top \mathbf{a}}, \qquad
+\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^\top \mathbf{b}}{\|\mathbf{a}\|_2 \|\mathbf{b}\|_2} \in [-1, 1].
+\end{aligned}\tag{0-5}$$</p>
+<p>While the dot product responds to both vector magnitude and angle $\gamma$, cosine similarity normalizes each vector onto the unit sphere, yielding scale invariance $\cos(\alpha \mathbf{a}, \mathbf{b}) = \cos(\mathbf{a}, \mathbf{b})$ for every $\alpha > 0$. This makes cosine similarity the standard metric for speaker verification (<code>SIM-o</code>) and cross-modal acoustic retrieval in Chapters 5–7.</p>
+<p>When a language model scores a discrete vocabulary of size $V$ with unnormalized real <strong>logits</strong> $\mathbf{z} = [z_1, \dots, z_V]^\top \in \mathbb{R}^V$, we convert them into a valid probability distribution using a positive <strong>temperature</strong> $T_{\mathrm{temp}} > 0$ (global symbol <code>N5</code>): $p_k = \exp(z_k / T_{\mathrm{temp}}) / \sum_{j=1}^V \exp(z_j / T_{\mathrm{temp}})$.</p>
+<p>In half precision (<code>float16</code> overflows near $65504$, where $\ln 65504 \approx 11.09$), any entry with $z_k / T_{\mathrm{temp}} > 12$ yields <code>inf</code> and causes <code>inf / inf = NaN</code>. Factoring out $\exp(z_{\max} / T_{\mathrm{temp}})$ with $z_{\max} = \max_j z_j$ proves exact <strong>shift invariance</strong>:</p>
+<p>$$\begin{aligned}
+p_k &= \frac{\exp(z_k / T_{\mathrm{temp}})}{\sum_{j=1}^{V} \exp(z_j / T_{\mathrm{temp}})}
+= \frac{\exp(z_{\max} / T_{\mathrm{temp}}) \cdot \exp\bigl((z_k - z_{\max}) / T_{\mathrm{temp}}\bigr)}{\exp(z_{\max} / T_{\mathrm{temp}}) \cdot \sum_{j=1}^{V} \exp\bigl((z_j - z_{\max}) / T_{\mathrm{temp}}\bigr)} \\
+&= \frac{\exp\bigl((z_k - z_{\max}) / T_{\mathrm{temp}}\bigr)}{\sum_{j=1}^{V} \exp\bigl((z_j - z_{\max}) / T_{\mathrm{temp}}\bigr)},\\
+\operatorname{LSE}(\mathbf{z}) &= \ln \sum_{j=1}^{V} e^{z_j} = z_{\max} + \ln \sum_{j=1}^{V} e^{z_j - z_{\max}}.
+\end{aligned}\tag{0-6}$$</p>
+<p>In Eq. (0-6), every shifted exponent $(z_k - z_{\max}) / T_{\mathrm{temp}} \le 0$ maps into $(0, 1]$, with at least one term equal to $e^0 = 1$. The denominator is always at least $1$, preventing both overflow and division by zero.</p>
+<p>Check the two temperature extremes:</p>
+<ul>
+<li>As $T_{\mathrm{temp}} \to 0^+$, every non-maximal gap $(z_k - z_{\max}) / T_{\mathrm{temp}} \to -\infty$, collapsing probability mass onto the deterministic <code>argmax</code> (one-hot distribution).</li>
+<li>As $T_{\mathrm{temp}} \to +\infty$, every exponent approaches $0$, yielding the uniform distribution $p_k = 1 / V$.</li>
+</ul>
+<h3 id="sec-0-1-4">0.1.4 Entropy, Cross-Entropy, KL Divergence, Perplexity &amp; Anchor Calculation 0-1</h3>
+<p>Given discrete probability distributions, information theory measures prediction accuracy and distributional mismatch. Let $p = (p_1, \dots, p_V)$ be the ground-truth distribution and $q = (q_1, \dots, q_V)$ the model prediction, using natural logarithms $\ln$ by default (units in $\mathrm{nats}$; divide by $\ln 2$ to convert to $\mathrm{bits}$).</p>
+<p>We define <strong>Shannon entropy</strong> $H(p)$ as intrinsic uncertainty, <strong>cross-entropy</strong> $H(p, q)$ as the average coding cost under model $q$, <strong>KL divergence</strong> $D_{\mathrm{KL}}(p \| q)$ as the excess coding cost, and <strong>perplexity</strong> ($\mathrm{PPL}$) as the exponential of mean negative log-likelihood:</p>
+<p>$$\begin{aligned}
+H(p) &= -\sum_{k=1}^{V} p_k \ln p_k, \qquad
+H(p, q) = -\sum_{k=1}^{V} p_k \ln q_k,\\
+D_{\mathrm{KL}}(p \| q) &= \sum_{k=1}^{V} p_k \ln \frac{p_k}{q_k} = H(p, q) - H(p) \ge 0,\\
+\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y^*) &= -\ln q_{y^*} = \operatorname{LSE}(\mathbf{z}) - z_{y^*}, \qquad
+\mathrm{PPL} = \exp\!\left(\bar{\mathcal{L}}_{\mathrm{CE}}\right).
+\end{aligned}\tag{0-7}$$</p>
+<p>We prove <strong>Gibbs' inequality</strong> $D_{\mathrm{KL}}(p \| q) \ge 0$ using elementary calculus. Define $g(u) = u - 1 - \ln u$ for $u > 0$, whose derivative is $g'(u) = 1 - 1/u$.</p>
+<p>Because $g'(u) \lt  0$ on $(0, 1)$ and $g'(u) > 0$ on $(1, +\infty)$, $g$ attains its unique global minimum $g(1) = 0$ at $u = 1$. Thus $\ln u \le u - 1$ for all $u > 0$, with equality if and only if $u = 1$. Substituting $u = q_k / p_k$ over indices where $p_k > 0$ (assuming $q_k > 0$):</p>
+<p>$$\begin{aligned}
+-D_{\mathrm{KL}}(p \| q) &= \sum_{k:\,p_k > 0} p_k \ln \frac{q_k}{p_k}
+\le \sum_{k:\,p_k > 0} p_k \left(\frac{q_k}{p_k} - 1\right) \\
+&= \sum_{k:\,p_k > 0} q_k - \sum_{k:\,p_k > 0} p_k \le 1 - 1 = 0.
+\end{aligned}$$</p>
+<p>Multiplying by $-1$ establishes $D_{\mathrm{KL}}(p \| q) \ge 0$, with equality if and only if $q_k = p_k$ for all $k$. When the ground truth $p$ is fixed, minimizing cross-entropy $H(p, q)$ is therefore identical to minimizing $D_{\mathrm{KL}}(p \| q)$.</p>
+<p>Crucially, KL divergence is <strong>asymmetric</strong>: in general $D_{\mathrm{KL}}(p \| q) \ne D_{\mathrm{KL}}(q \| p)$. Verify this with the binary pair from Exercise <code>E00-03</code>, $p = [0.8, 0.2]^\top$ and $q = [0.5, 0.5]^\top$:</p>
+<ul>
+<li><strong>Forward KL</strong>: $D_{\mathrm{KL}}(p \| q) = 0.8 \ln(0.8 / 0.5) + 0.2 \ln(0.2 / 0.5) = 0.8 \ln 1.6 + 0.2 \ln 0.4 \approx 0.376003 - 0.183258 = 0.192745\ \mathrm{nats}$.</li>
+<li><strong>Reverse KL</strong>: $D_{\mathrm{KL}}(q \| p) = 0.5 \ln(0.5 / 0.8) + 0.5 \ln(0.5 / 0.2) = 0.5 \ln(0.625 \times 2.5) = 0.5 \ln(1.5625) \approx 0.223144\ \mathrm{nats}$.</li>
+</ul>
+<p>Perplexity $\mathrm{PPL}$ gives cross-entropy an immediate combinatorial interpretation: guessing uniformly among $K$ tokens yields $\mathcal{L}_{\mathrm{CE}} = -\ln(1/K) = \ln K$ and $\mathrm{PPL} = e^{\ln K} = K$. Thus $\mathrm{PPL}$ acts as the model's <strong>effective branching factor</strong> per step.</p>
+<blockquote>
+<p><strong>Anchor Calculation 0-1: 3-Token Stable Softmax, Temperature Scaling &amp; Perplexity (matches <code>E00-02</code>)</strong></p>
+<p>Given vocabulary size $V = 3$, logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$, and ground-truth target index $0$ ($z_0 = 2.0$):</p>
+<ol>
+<li><strong>Standard temperature $T_{\mathrm{temp}} = 1.0$</strong>: Subtract $z_{\max} = 2.0$ to obtain $[0.0, -1.0, -2.0]^\top$. Exponentiating gives $[1.000000,\ 0.367879,\ 0.135335]^\top$ with sum $Z = 1.503215$. Normalizing yields $\mathbf{p} = [0.665241,\ 0.244728,\ 0.090031]^\top$, cross-entropy $\mathcal{L}_{\mathrm{CE}} = -\ln(0.665241) = \ln(1.503215) = 0.407606\ \mathrm{nats}$, perplexity $\mathrm{PPL} = e^{0.407606} = 1.503215$ (exactly equal to the shifted partition sum $Z$), and entropy $H(p) = 0.832396\ \mathrm{nats}$. Adding $1000.0$ to every logit and subtracting $z_{\max} = 1002.0$ via Eq. (0-6) yields a probability discrepancy of strictly $0.0$.</li>
+<li><strong>Low temperature $T_{\mathrm{temp}} = 0.5$</strong>: Scaled shifted logits are $[0.0, -2.0, -4.0]^\top$, exponentials $[1.000000,\ 0.135335,\ 0.018316]^\top$, sum $1.153651$, giving $\mathbf{p} = [0.866813,\ 0.117310,\ 0.015876]^\top$, $\mathcal{L}_{\mathrm{CE}} = 0.142932\ \mathrm{nats}$, $\mathrm{PPL} = 1.153651$, and $H(p) = 0.441057\ \mathrm{nats}$.</li>
+<li><strong>High temperature $T_{\mathrm{temp}} = 2.0$</strong>: Scaled shifted logits are $[0.0, -0.5, -1.0]^\top$, exponentials $[1.000000,\ 0.606531,\ 0.367879]^\top$, sum $1.974410$, giving $\mathbf{p} = [0.506480,\ 0.307196,\ 0.186324]^\top$, $\mathcal{L}_{\mathrm{CE}} = 0.680270\ \mathrm{nats}$, $\mathrm{PPL} = 1.974410$, and $H(p) = 1.020191\ \mathrm{nats}$.</li>
+</ol>
+</blockquote>
+<p><strong>Failure Boundary</strong>: Omitting max-subtraction on <code>float16</code> logits causes a single large outlier to trigger exponential overflow and <code>NaN</code> gradients. Similarly, evaluating $D_{\mathrm{KL}}(p \| q)$ whenever $q_k = 0$ at any index with $p_k > 0$ diverges to $+\infty$; production implementations clip probabilities or work directly in log-softmax space.</p>
+<hr />
+<h2 id="sec-0-2">0.2 Gate 1B: Time–Frequency Analysis, Conv Receptive Fields, Attention &amp; Time-Aligned RoPE</h2>
+<p>Gate 1A covered waveform digitization and discrete probability. Audio language models, however, do not feed tens of thousands of raw samples per second into a Transformer.</p>
+<p>Instead, they compress waveforms into compact frame sequences via time–frequency transforms or 1D strided convolutions, then process those frames with attention and rotary positional embeddings. We build these four mechanisms in strict linear order.</p>
+<h3 id="sec-0-2-1">0.2.1 Complex Phasors, DFT, STFT &amp; Hann COLA Perfect Reconstruction</h3>
+<p>Tracking both amplitude and initial phase of a sinusoid using real trigonometric identities quickly grows cumbersome. Introducing the imaginary unit $\mathrm{j} = \sqrt{-1}$ (written upright <code>\mathrm{j}</code> throughout to distinguish it from indices $i, j$), Euler's identity $e^{\mathrm{j}\phi} = \cos\phi + \mathrm{j}\sin\phi$ packages rotating phase on the unit circle into a single complex phasor.</p>
+<p>For a finite discrete signal $x[0], \dots, x[N-1]$ of length $N$, the <strong>Discrete Fourier Transform (DFT)</strong> projects the signal onto $N$ equally spaced complex exponentials, while the inverse DFT (IDFT) recombines them in the time domain:</p>
+<p>$$\begin{aligned}
+X[k] &= \sum_{n=0}^{N-1} x[n]\, e^{-\mathrm{j} 2\pi k n / N}, \qquad
+x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k]\, e^{+\mathrm{j} 2\pi k n / N},\\
+\sum_{n=0}^{N-1} \lvert x[n]\rvert^2 &= \frac{1}{N} \sum_{k=0}^{N-1} \lvert X[k]\rvert^2 \quad \text{(Parseval identity)},\\
+X[N - k] &= X^*[k] \quad (\text{for real } x[n],\ k = 1, \dots, N-1).
+\end{aligned}\tag{0-8}$$</p>
+<p>We prove Parseval's energy conservation identity without skipping steps. First check root-of-unity orthogonality: for any integer $m$, if $N \mid m$ then $\sum_{k=0}^{N-1} e^{\mathrm{j}2\pi k m / N} = N$.</p>
+<p>If $N \nmid m$, the sum is a geometric series with ratio $r = e^{\mathrm{j}2\pi m / N} \ne 1$, giving $(1 - r^N)/(1 - r) = (1 - e^{\mathrm{j}2\pi m})/(1 - r) = 0$. Substituting $\lvert X[k]\rvert^2 = X[k] X^*[k]$ and exchanging summation order gives:</p>
+<p>$$\begin{aligned}
+\frac{1}{N}\sum_{k=0}^{N-1} \lvert X[k]\rvert^2
+&= \frac{1}{N}\sum_{k=0}^{N-1} \left(\sum_{n=0}^{N-1} x[n] e^{-\mathrm{j}2\pi kn / N}\right) \left(\sum_{m=0}^{N-1} x^*[m] e^{+\mathrm{j}2\pi km / N}\right) \\
+&= \sum_{n=0}^{N-1}\sum_{m=0}^{N-1} x[n] x^*[m] \left(\frac{1}{N}\sum_{k=0}^{N-1} e^{\mathrm{j}2\pi k(m-n)/N}\right)
+= \sum_{n=0}^{N-1} \lvert x[n]\rvert^2.
+\end{aligned}$$</p>
+<p>For conjugate symmetry, whenever $x[n] \in \mathbb{R}$, we have $X[N-k] = \sum_n x[n] e^{-\mathrm{j}2\pi(N-k)n/N} = \sum_n x[n] e^{+\mathrm{j}2\pi kn/N} = X^*[k]$. The upper half of the spectrum carries no new information, so a real FFT (<code>rfft</code>) retains only $N_{\mathrm{fft}} / 2 + 1$ non-negative bins (e.g., $201$ bins for $N_{\mathrm{fft}} = 400$; Exercise <code>E00-04</code>).</p>
+<p>Speech is strongly <strong>non-stationary</strong>: glottal voicing, vowel formants, and fricatives shift every tens of milliseconds, so a single global DFT erases when each sound occurred. The <strong>Short-Time Fourier Transform (STFT)</strong> resolves this by slicing the signal with a local window $w[m]$ of length $N_w$, advancing by hop size $H$, and computing an $N_{\mathrm{fft}}$-point DFT per frame.</p>
+<p>Using frame index $\ell$, frequency bin $k$ (global symbol <code>N1</code>), and a periodic (DFT-even) Hann window:</p>
+<p>$$\begin{aligned}
+w[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_w}\right), \qquad m = 0, 1, \dots, N_w - 1,\\
+X[k, \ell] &= \sum_{m=0}^{N_w - 1} x[\ell H + m]\, w[m]\, e^{-\mathrm{j} 2\pi k m / N_{\mathrm{fft}}},\\
+\hat{x}[n] &= \frac{\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]}{\sum_{\ell} w^2[n - \ell H]}, \qquad
+\tilde{x}_\ell[m] = \frac{1}{N_{\mathrm{fft}}} \sum_{k=0}^{N_{\mathrm{fft}}-1} X[k, \ell]\, e^{+\mathrm{j} 2\pi k m / N_{\mathrm{fft}}}.
+\end{aligned}\tag{0-9}$$</p>
+<p>Why can a window not be simultaneously ultra-short and ultra-narrow in frequency? The <strong>time–frequency uncertainty principle</strong> enforces a fundamental lower bound $\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$: short windows pinpoint transients in time ($\Delta t$ small) but widen spectral main lobes ($\Delta f$ large), whereas long windows do the reverse.</p>
+<p>Classical speech modeling settles on a $25\ \mathrm{ms}$ window with a $10\ \mathrm{ms}$ hop. At $16\ \mathrm{kHz}$, this corresponds exactly to $N_w = 400$, $H = 160$, and a $100\ \mathrm{Hz}$ frame rate.</p>
+<p><img alt="Figure 89: STFT time-frequency uncertainty trade-off with short-window vs. long-window tiling" src="../figures_en/fig89_concept_stft_uncertainty.png" /></p>
+<p>Compare the two time–frequency tilings in Figure 89:</p>
+<ul>
+<li><strong>Wideband spectrogram (short window)</strong>: Narrow time cells and wide frequency cells clearly resolve plosive bursts and glottal pitch pulses, while blending adjacent harmonics into broad bands.</li>
+<li><strong>Narrowband spectrogram (long window)</strong>: Fine frequency cells and wide time cells separate the fundamental frequency and its harmonics individually, while smearing brief consonant boundaries along time.</li>
+</ul>
+<p>Now prove that weighted overlap-add (WOLA) in line 3 of Eq. (0-9) satisfies <strong>Constant Overlap-Add (COLA) perfect reconstruction</strong>. When complex spectra $X[k, \ell]$ are unmodified, the IDFT exactly recovers each windowed frame $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$ for $0 \le m \lt  N_w$. Substituting into the numerator of $\hat{x}[n]$ gives:</p>
+<p>$$\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]
+= \sum_{\ell} w[n - \ell H] \cdot \bigl(x[n]\, w[n - \ell H]\bigr)
+= x[n] \sum_{\ell} w^2[n - \ell H].$$</p>
+<p>Whenever the squared-window sum $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$, $W_2[n]$ cancels identically, yielding $\hat{x}[n] = x[n]$. At $50\%$ overlap ($H = N_w / 2$), two frames separated by phase $\pi$ cover every interior sample:</p>
+<p>$$\begin{aligned}
+w[m] + w\!\left[m + \frac{N_w}{2}\right] &= \left(0.5 - 0.5\cos\phi\right) + \left(0.5 - 0.5\cos(\phi + \pi)\right) = 1,\\
+w^2[m] + w^2\!\left[m + \frac{N_w}{2}\right] &= 2 \cdot \frac{1}{4} + 2 \cdot \frac{1}{4}\cos^2\phi \quad (\text{for } 2\text{-frame overlap}).
+\end{aligned}$$</p>
+<p>At $75\%$ overlap ($H = N_w / 4$), four frames offset by $\pi / 2$ satisfy $\cos^2\phi + \cos^2(\phi + \pi/2) = 1$ and $\cos\phi + \cos(\phi + \pi) = 0$, giving a strictly constant sum $W_2[n] = \frac{3}{2}$. In Exercise <code>E00-04</code> ($N_w = N_{\mathrm{fft}} = 400$, $H = 160$), maximum interior reconstruction error is just $6.66 \times 10^{-16}$—double-precision machine epsilon.</p>
+<p><strong>Failure Boundary</strong>: Perfect reconstruction in Eq. (0-9) holds only when both magnitude and phase are preserved and boundary frames provide full overlap. Modifying magnitudes nonlinearly while reusing original phases introduces cross-frame phase conflicts, so the inverted waveform no longer matches the target magnitude spectrogram.</p>
+<h3 id="sec-0-2-2">0.2.2 Mel Scale (HTK vs. Slaney), Triangular Filterbanks &amp; Phase Erasure</h3>
+<p>Human cochlear frequency resolution is nonlinear: listeners effortlessly distinguish $200\ \mathrm{Hz}$ from $300\ \mathrm{Hz}$, yet barely tell $5200\ \mathrm{Hz}$ from $5300\ \mathrm{Hz}$. The <strong>Mel scale</strong> warps physical frequency $f$ toward perceptual pitch spacing.</p>
+<p>In practice, two incompatible Mel conventions coexist across open-source ecosystems, and mixing them causes silent regressions during model transfer:</p>
+<ul>
+<li><strong>HTK formula</strong> (purely logarithmic curve, used in <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> and <code>torchaudio</code>'s default): applies one smooth logarithmic warp across all frequencies.</li>
+<li><strong>Slaney formula</strong> (piecewise linear + logarithmic, default in <code>librosa</code> and Whisper's front-end): maps linearly below $1000\ \mathrm{Hz}$ and logarithmically above $1000\ \mathrm{Hz}$, typically paired with area-normalized triangular filters.</li>
+</ul>
+<p>Both mappings and the complete log-Mel spectrogram computation $\mathbf{M}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times L}$ (global symbol <code>N3</code>) are:</p>
+<p>$$\begin{aligned}
+m_{\mathrm{HTK}}(f) &= 2595\log_{10}\!\left(1 + \frac{f}{700}\right), \qquad
+f_{\mathrm{HTK}}(m) = 700\left(10^{m / 2595} - 1\right),\\
+m_{\mathrm{Slaney}}(f) &= \begin{cases}
+\dfrac{3f}{200}, & f \lt  1000\ \mathrm{Hz}, \\[6pt]
+15 + \dfrac{27}{\ln(6.4)}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz},
+\end{cases}\\
+\mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}}\,\lvert \mathbf{X}\rvert^2,\ \varepsilon\right)\right),
+\qquad \mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2 + 1)}.
+\end{aligned}\tag{0-10}$$</p>
+<p>Evaluating four frequencies makes the mismatch obvious. At $500$, $1000$, $4000$, and $8000\ \mathrm{Hz}$, HTK yields $607.45$, $999.99$, $2146.06$, and $2840.02$, whereas Slaney yields $7.50$, $15.00$, $35.16$, and $45.25$. Splitting 80 triangular filters evenly on each scale produces noticeably different center frequencies and high-frequency weights.</p>
+<p>Notice two irreversible information losses in $\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2$. First, computing the power spectrum $\lvert X[k, \ell]\rvert^2 = (\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2$ <strong>erases complex phase $\angle X[k, \ell]$</strong> completely.</p>
+<p>Second, the non-negative filterbank matrix $\mathbf{W}_{\mathrm{mel}}$ projects $201$ linear bins ($N_{\mathrm{fft}} = 400$) down to $80$ Mel bands (Exercise <code>E00-05</code>), an underdetermined compression. Log-Mel spectrograms therefore excel as inputs for recognition and understanding encoders, yet <strong>cannot be linearly inverted back to waveforms</strong>—the mathematical reason Chapters 3 and 6 require neural vocoders.</p>
+<p><img alt="Figure 2: STFT overlap-add reconstruction error, HTK vs. Slaney Mel filterbanks, and log-Mel spectrogram" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></p>
+<p>Check three features when reading Figure 2:</p>
+<ul>
+<li><strong>Top/left panel (COLA verification)</strong>: Compares original and WOLA-reconstructed waveforms with $10^{-15}$-scale interior error, confirming lossless complex STFT inversion.</li>
+<li><strong>Middle panel (HTK vs. Slaney filterbanks)</strong>: Low-frequency triangles are narrow and dense while high-frequency ones widen; center frequencies diverge appreciably around $1\ \mathrm{kHz}$.</li>
+<li><strong>Right panel (log-Mel heatmap)</strong>: Displays bright vowel formant trajectories on the $100\ \mathrm{Hz}$ temporal grid induced by a $10\ \mathrm{ms}$ hop.</li>
+</ul>
+<p><strong>Failure Boundary</strong>: When porting a pretrained audio encoder across codebases, switching accidentally from Slaney area-normalized filters and clipped $\log_{10}$ to unnormalized HTK filters and $\ln$ shifts high-frequency channels by several standard deviations, sharply degrading ASR word error rate.</p>
+<h3 id="sec-0-2-3">0.2.3 1D Strided Convolutions, Dilation, Causal Padding &amp; Receptive Field Recurrence</h3>
+<p>Alongside handcrafted STFT/Mel front-ends, self-supervised speech encoders (such as wav2vec 2.0) and neural audio codecs (such as Mimi) commonly stack <strong>1D strided convolutions</strong> directly on raw waveforms to produce low-frame-rate latent sequences.</p>
+<p>Let layer $l$ have kernel width $k_l$, stride $s_l$, dilation $d_l$, and input $\mathbf{u}^{(l-1)}$. Streaming systems cannot peek at future samples, so they apply <strong>left-only causal padding</strong> of $(k_l - 1) d_l$ zeros on the left and $0$ on the right.</p>
+<p>The span of raw input samples influencing a single layer-$l$ output step is its <strong>receptive field</strong> $R_l$, while the raw-sample spacing between adjacent layer-$l$ outputs is its <strong>cumulative stride</strong> $S_l$.</p>
+<p>We derive the $(S_l, R_l)$ recurrence cleanly. At layer $0$ (raw waveform), each sample sees only itself, so $R_0 = 1$ and $S_0 = 1$. After $l - 1$ layers, neighboring features sit $S_{l-1}$ raw samples apart and each spans $R_{l-1}$ raw samples.</p>
+<p>Layer $l$ reads $k_l$ positions spaced by $d_l$ on $\mathbf{u}^{(l-1)}$, so its first and last taps span $(k_l - 1) d_l$ steps of layer $l - 1$—an extra $(k_l - 1) d_l S_{l-1}$ raw samples. Combining the outer coverage yields the exact recurrence:</p>
+<p>$$\begin{aligned}
+y_t^{(l)} &= \sum_{m=0}^{k_l - 1} w_m^{(l)}\, u^{(l-1)}_{\,s_l t - d_l m} \quad (\text{causal 1D convolution}),\\
+S_0 &= 1, \qquad R_0 = 1,\\
+R_l &= R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad S_l = S_{l-1} \cdot s_l = \prod_{j=1}^{l} s_j.
+\end{aligned}\tag{0-11}$$</p>
+<p>Check two boundary limits: if every layer is pointwise ($k_l = 1$), then $(k_l - 1) = 0$ and $R_l = 1$ forever, preventing temporal aggregation; for a single layer with $k_1 = 10, d_1 = 1$, $R_1 = 1 + 9 \times 1 \times 1 = 10$, matching the kernel width.</p>
+<p>Now apply Eq. (0-11) layer by layer to two flagship audio architectures (matching Exercises <code>E00-06</code> and <code>E00-07</code>):</p>
+<p><strong>Case A: wav2vec 2.0 seven-layer convolutional front-end ($f_s = 16\ \mathrm{kHz}$, all $d_l = 1$)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Layer $l$</th>
+<th>$(k_l, s_l, d_l)$</th>
+<th>Recurrence $R_l = R_{l-1} + (k_l - 1) d_l S_{l-1}$</th>
+<th>Cumulative Stride $S_l$ (ms)</th>
+<th>Receptive Field $R_l$ (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1$</td>
+<td>$(10, 5, 1)$</td>
+<td>$1 + 9 \times 1 \times 1 = 10$</td>
+<td>$5$ ($0.31$)</td>
+<td>$10$ ($0.62$)</td>
+</tr>
+<tr>
+<td>$2$</td>
+<td>$(3, 2, 1)$</td>
+<td>$10 + 2 \times 1 \times 5 = 20$</td>
+<td>$10$ ($0.62$)</td>
+<td>$20$ ($1.25$)</td>
+</tr>
+<tr>
+<td>$3$</td>
+<td>$(3, 2, 1)$</td>
+<td>$20 + 2 \times 1 \times 10 = 40$</td>
+<td>$20$ ($1.25$)</td>
+<td>$40$ ($2.50$)</td>
+</tr>
+<tr>
+<td>$4$</td>
+<td>$(3, 2, 1)$</td>
+<td>$40 + 2 \times 1 \times 20 = 80$</td>
+<td>$40$ ($2.50$)</td>
+<td>$80$ ($5.00$)</td>
+</tr>
+<tr>
+<td>$5$</td>
+<td>$(3, 2, 1)$</td>
+<td>$80 + 2 \times 1 \times 40 = 160$</td>
+<td>$80$ ($5.00$)</td>
+<td>$160$ ($10.00$)</td>
+</tr>
+<tr>
+<td>$6$</td>
+<td>$(2, 2, 1)$</td>
+<td>$160 + 1 \times 1 \times 80 = 240$</td>
+<td>$160$ ($10.00$)</td>
+<td>$240$ ($15.00$)</td>
+</tr>
+<tr>
+<td>$7$</td>
+<td>$(2, 2, 1)$</td>
+<td>$240 + 1 \times 1 \times 160 = \mathbf{400}$</td>
+<td>$\mathbf{320}$ ($\mathbf{20.00}$)</td>
+<td>$\mathbf{400}$ ($\mathbf{25.00}$)</td>
+</tr>
+</tbody>
+</table>
+<p>Notice how cleanly this pure-convolutional stack lands on a $20\ \mathrm{ms}$ hop ($f_r = 16000 / 320 = 50\ \mathrm{Hz}$) and a $25\ \mathrm{ms}$ receptive field—precisely matching classical short-time speech analysis windows.</p>
+<p><strong>Case B: Mimi SEANet five-stage downsampling backbone ($f_s = 24\ \mathrm{kHz}$, all $d_l = 1$)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Layer $l$</th>
+<th>$(k_l, s_l, d_l)$</th>
+<th>Recurrence $R_l = R_{l-1} + (k_l - 1) d_l S_{l-1}$</th>
+<th>Cumulative Stride $S_l$ (ms)</th>
+<th>Receptive Field $R_l$ (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1$</td>
+<td>$(8, 4, 1)$</td>
+<td>$1 + 7 \times 1 \times 1 = 8$</td>
+<td>$4$ ($0.17$)</td>
+<td>$8$ ($0.33$)</td>
+</tr>
+<tr>
+<td>$2$</td>
+<td>$(10, 5, 1)$</td>
+<td>$8 + 9 \times 1 \times 4 = 44$</td>
+<td>$20$ ($0.83$)</td>
+<td>$44$ ($1.83$)</td>
+</tr>
+<tr>
+<td>$3$</td>
+<td>$(12, 6, 1)$</td>
+<td>$44 + 11 \times 1 \times 20 = 264$</td>
+<td>$120$ ($5.00$)</td>
+<td>$264$ ($11.00$)</td>
+</tr>
+<tr>
+<td>$4$</td>
+<td>$(16, 8, 1)$</td>
+<td>$264 + 15 \times 1 \times 120 = 2064$</td>
+<td>$960$ ($40.00$)</td>
+<td>$2064$ ($86.00$)</td>
+</tr>
+<tr>
+<td>$5$</td>
+<td>$(4, 2, 1)$</td>
+<td>$2064 + 3 \times 1 \times 960 = \mathbf{4944}$</td>
+<td>$\mathbf{1920}$ ($\mathbf{80.00}$)</td>
+<td>$\mathbf{4944}$ ($\mathbf{206.00}$)</td>
+</tr>
+</tbody>
+</table>
+<p>Multiplying all five strides yields $4 \times 5 \times 6 \times 8 \times 2 = 1920$, compressing $24\ \mathrm{kHz}$ audio straight down to $f_r = 24000 / 1920 = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$ per frame) with a $4944$-sample ($206.0\ \mathrm{ms}$) receptive field spanning a full syllable transition.</p>
+<p><img alt="Figure 3: Multi-stage convolutional receptive field and cumulative stride scaling for wav2vec 2.0 and Mimi" src="../figures_en/fig03_ch00_conv_rf_scaling.png" /></p>
+<p>In Figure 3, note the steep log-scale growth slope: although early kernels are modest, large late-stage strides $S_{l-1}$ amplify each kernel tap into tens of milliseconds. Causal left padding places the entire receptive field in the past (zero lookahead latency), whereas symmetric non-causal padding incurs roughly $R_L / 2$ of algorithmic lookahead.</p>
+<p><strong>Failure Boundary</strong>: In a streaming codec, accidentally using symmetric padding on even one residual branch leaks future frames, breaking strict causality and causing chunk-by-chunk streaming inference to drift systematically from offline full-utterance inference.</p>
+<h3 id="sec-0-2-4">0.2.4 Scaled Dot-Product Attention, Cross-Attention, GQA, Causal Masks &amp; KV Memory</h3>
+<p>A 1D convolution views only a fixed local window, whereas a proper noun spoken at second $1$ may dictate semantics or prosodic stress at second $8$. <strong>Scaled dot-product attention</strong> lets any two sequence positions exchange information directly by matching queries against keys to form weighted averages of values.</p>
+<p>Given queries $\mathbf{Q} \in \mathbb{R}^{T_q \times d_k}$, keys $\mathbf{K} \in \mathbb{R}^{T_k \times d_k}$, values $\mathbf{V} \in \mathbb{R}^{T_k \times d_v}$, and an additive mask $\mathbf{M} \in \mathbb{R}^{T_q \times T_k}$, attention is defined as:</p>
+<p>$$\begin{aligned}
+\mathbf{A} &= \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right) \in \mathbb{R}^{T_q \times T_k},\\
+\operatorname{Attn}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) &= \mathbf{A}\,\mathbf{V} \in \mathbb{R}^{T_q \times d_v},\\
+M_{t, s}^{\mathrm{causal}} &= \begin{cases}
+0, & s \le t, \\
+-\infty, & s > t.
+\end{cases}
+\end{aligned}\tag{0-12}$$</p>
+<p>Why is the $1 / \sqrt{d_k}$ scaling factor indispensable? Suppose components of $\mathbf{q}, \mathbf{k} \in \mathbb{R}^{d_k}$ are independent with mean $0$ and variance $1$.</p>
+<p>For each coordinate $j$, $\mathbb{E}[q_j k_j] = 0$ and $\operatorname{Var}(q_j k_j) = \mathbb{E}[q_j^2]\mathbb{E}[k_j^2] = 1$. Summing across $d_k$ independent coordinates yields $\operatorname{Var}(\mathbf{q}^\top \mathbf{k}) = d_k$ and standard deviation $\sqrt{d_k}$.</p>
+<p>Without dividing by $\sqrt{d_k}$, a head dimension of $d_k = 128$ routinely produces dot products near $\pm 20$, saturating Softmax onto a single entry and driving gradients toward zero. Dividing by $\sqrt{d_k}$ restores unit variance $\operatorname{Var}(\mathbf{q}^\top \mathbf{k} / \sqrt{d_k}) = 1$, keeping Softmax in its responsive regime.</p>
+<p>Eq. (0-12) unifies the two core attention patterns used in audio foundation models:</p>
+<ul>
+<li><strong>Self-Attention</strong>: $\mathbf{Q}, \mathbf{K}, \mathbf{V}$ project from the same sequence ($T_q = T_k = T$). Autoregressive generation adds $M_{t,s}^{\mathrm{causal}}$ so future positions $s > t$ receive weight $e^{-\infty} = 0$, blocking future leakage; streaming encoders frequently adopt chunk-causal masks (bidirectional inside each chunk, causal across chunks).</li>
+<li><strong>Cross-Attention</strong>: $\mathbf{Q} \in \mathbb{R}^{T_q \times d_k}$ comes from the decoder sequence (e.g., text tokens) while $\mathbf{K}, \mathbf{V}$ come from the encoder sequence (e.g., acoustic frames). Their lengths need not match ($T_q \ne T_k$), providing the alignment bridge in encoder–decoder ASR (Whisper) and TTS models.</li>
+</ul>
+<p>Verify causal attention by hand with Exercise <code>E00-08</code>. Set $\mathbf{Q} = \mathbf{K} = \mathbf{I}_2$ ($d_k = 2$) and $\mathbf{V} = \begin{bmatrix}10 & 0\\ 0 & 20\end{bmatrix}$. The scaled score matrix is $\mathbf{Q}\mathbf{K}^\top / \sqrt{2} = \begin{bmatrix}0.7071 & 0\\ 0 & 0.7071\end{bmatrix}$, and the causal mask sets the upper-right entry to $-\infty$:</p>
+<ul>
+<li>Row $0$ sees only itself: $a_{0,0} = 1.0$, $a_{0,1} = 0.0$, giving output row $0$ equal to $1.0 \times [10, 0] = [10.0, 0.0]$.</li>
+<li>Row $1$ sees positions $0$ and $1$: logits are $[0, 1/\sqrt{2}] \approx [0, 0.707107]$, yielding $a_{1,0} = \frac{1}{1 + e^{0.707107}} = 0.330238$, $a_{1,1} = 0.669762$, and weighted output $[3.302385,\ 13.395231]$.</li>
+</ul>
+<p><strong>Grouped-Query Attention (GQA) and KV-Cache Memory Formula</strong></p>
+<p>In Multi-Head Attention (MHA), all $H_q$ query heads maintain separate key and value heads ($H_{\mathrm{kv}} = H_q$). During autoregressive decoding, past $\mathbf{K}, \mathbf{V}$ tensors stay resident in GPU memory as the <strong>KV cache</strong> to avoid recomputation; on long audio sequences, MHA KV caches quickly saturate memory bandwidth.</p>
+<p><strong>Grouped-Query Attention (GQA)</strong> divides $H_q$ query heads evenly into $H_{\mathrm{kv}}$ groups (with $H_{\mathrm{kv}} \mid H_q$), so each group of $g = H_q / H_{\mathrm{kv}}$ query heads shares one key head and one value head.</p>
+<p>Setting $H_{\mathrm{kv}} = H_q$ recovers standard MHA, while $H_{\mathrm{kv}} = 1$ yields Multi-Query Attention (MQA). For an $L$-layer backbone at batch size $B$, sequence length $S$, head dimension $d_h$, and $b_{\mathrm{elem}}$ bytes per element, the head routing and exact KV-cache footprint are:</p>
+<p>$$\begin{aligned}
+\operatorname{head}_h &= \operatorname{Attn}\!\left(\mathbf{Q}_h,\ \mathbf{K}_{\lfloor h / g \rfloor},\ \mathbf{V}_{\lfloor h / g \rfloor}\right),
+\qquad h \in \{0, \dots, H_q - 1\},\ g = \frac{H_q}{H_{\mathrm{kv}}},\\
+\mathrm{Mem}_{\mathrm{KV}} &= 2 \cdot L \cdot B \cdot H_{\mathrm{kv}} \cdot S \cdot d_h \cdot b_{\mathrm{elem}}\ \mathrm{bytes}.
+\end{aligned}\tag{0-13}$$</p>
+<p>The factor of $2$ accounts for storing both keys and values. Checking Exercise <code>E00-09</code>: with $H_q = 4, H_{\mathrm{kv}} = 2$ ($g = 2$), query heads $0, 1$ read KV head $0$ (output $1.0$) while query heads $2, 3$ read KV head $1$ (output $5.0$).</p>
+<p>Substituting $L = 32, B = 1, H_{\mathrm{kv}} = 8, S = 4096, d_h = 128, b_{\mathrm{elem}} = 2$ (BF16/FP16) yields $\mathrm{Mem}_{\mathrm{KV}} = 2 \times 32 \times 1 \times 8 \times 4096 \times 128 \times 2 = 536{,}870{,}912\ \mathrm{bytes} = 512.00\ \mathrm{MiB}$.</p>
+<p>Now evaluate a realistic 7B-class GQA backbone ($L = 28, H_{\mathrm{kv}} = 4, d_h = 128, b_{\mathrm{elem}} = 2$), where each token consumes $2 \times 28 \times 4 \times 128 \times 2 = 57{,}344\ \mathrm{bytes} = 56.0\ \mathrm{KiB}$. For a $5$-minute ($300\ \mathrm{s}$) utterance:</p>
+<table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>Frame Rate</th>
+<th>5-Min Total Steps $S$</th>
+<th>Single-Stream KV Cache ($\mathrm{MiB}$)</th>
+<th>Multiple vs. Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log-Mel spectrogram</td>
+<td>$100\ \mathrm{Hz}$</td>
+<td>$30{,}000$</td>
+<td>$1640.62\ \mathrm{MiB}$</td>
+<td>$33.3\times$</td>
+</tr>
+<tr>
+<td>$25\ \mathrm{Hz}$ audio tokens</td>
+<td>$25\ \mathrm{Hz}$</td>
+<td>$7{,}500$</td>
+<td>$410.16\ \mathrm{MiB}$</td>
+<td>$8.3\times$</td>
+</tr>
+<tr>
+<td>$12.5\ \mathrm{Hz}$ low-rate codec</td>
+<td>$12.5\ \mathrm{Hz}$</td>
+<td>$3{,}750$</td>
+<td>$205.08\ \mathrm{MiB}$</td>
+<td>$4.2\times$</td>
+</tr>
+<tr>
+<td>Spoken text transcript</td>
+<td>$\approx 3\ \mathrm{Hz}$</td>
+<td>$900$</td>
+<td>$49.22\ \mathrm{MiB}$</td>
+<td>$1.0\times$</td>
+</tr>
+</tbody>
+</table>
+<p>This table draws a direct causal line linking the Chapter 1 rate mismatch, Chapter 3 $12.5\ \mathrm{Hz}$ codecs, and Chapter 12 serving memory bottlenecks.</p>
+<p><img alt="Figure 90: Causal attention mask structure and Grouped-Query Attention (GQA) head sharing" src="../figures_en/fig90_concept_causal_gqa.png" /></p>
+<p>Figure 90 contrasts both ideas: on the left, the lower-triangular causal mask sets all future scores to $-\infty$; on the right, groups of query heads converge onto shared KV slots, shrinking cache memory by the factor $H_{\mathrm{kv}} / H_q$.</p>
+<p><strong>Failure Boundary</strong>: Dense self-attention scales as $O(S^2)$ in compute while KV caches grow linearly with $S$ and concurrency $B$. Feeding tens of minutes of uncompressed $100\ \mathrm{Hz}$ Mel frames into global self-attention quickly breaches single-GPU memory and time-to-first-token limits.</p>
+<h3 id="sec-0-2-5">0.2.5 1D Rotary Positional Embeddings (RoPE), 3D TMRoPE &amp; Anchor Calculation 0-2</h3>
+<p>Inspect Eq. (0-12): permuting the input sequence merely permutes the output rows identically without changing any attention weights. This property—<strong>permutation equivariance</strong>—means attention has no built-in sense of order, yet temporal ordering is everything in speech and video.</p>
+<p><strong>1D Rotary Positional Embedding (RoPE)</strong> encodes order without adding vectors to features. It splits an even-dimensional vector $\mathbf{x} \in \mathbb{R}^d$ into $d / 2$ two-dimensional planes, rotating plane $j \in \{0, 1, \dots, d/2 - 1\}$ by angle $m \theta_j$ at angular frequency $\theta_j = \mathrm{base}^{-2j/d}$ (default $\mathrm{base} = 10000$) for position index $m$:</p>
+<p>$$\begin{aligned}
+\mathbf{R}(\phi) &= \begin{bmatrix} \cos\phi & -\sin\phi \\ \sin\phi & \cos\phi \end{bmatrix},
+\qquad \theta_j = \mathrm{base}^{-2j / d},\\
+\bigl(\mathbf{R}_m \mathbf{x}\bigr)_{2j : 2j+1} &= \mathbf{R}(m \theta_j) \begin{bmatrix} x_{2j} \\ x_{2j+1} \end{bmatrix}
+= \begin{bmatrix} x_{2j}\cos(m\theta_j) - x_{2j+1}\sin(m\theta_j) \\ x_{2j}\sin(m\theta_j) + x_{2j+1}\cos(m\theta_j) \end{bmatrix}.
+\end{aligned}$$</p>
+<p>RoPE's central elegance is <strong>relative-shift invariance</strong>: rotating a query at position $m$ and a key at position $n$ produces an inner product depending solely on the displacement $(n - m)$, never on absolute positions $m$ or $n$.</p>
+<p>We prove this directly via $2 \times 2$ matrix multiplication. Within plane $j$, write $\alpha = m\theta_j$ and $\beta = n\theta_j$:</p>
+<p>$$\begin{aligned}
+\mathbf{R}(\alpha)^\top \mathbf{R}(\beta)
+&= \begin{bmatrix} \cos\alpha & \sin\alpha \\ -\sin\alpha & \cos\alpha \end{bmatrix}
+   \begin{bmatrix} \cos\beta & -\sin\beta \\ \sin\beta & \cos\beta \end{bmatrix} \\
+&= \begin{bmatrix}
+\cos\alpha\cos\beta + \sin\alpha\sin\beta & -\cos\alpha\sin\beta + \sin\alpha\cos\beta \\
+-\sin\alpha\cos\beta + \cos\alpha\sin\beta & \sin\alpha\sin\beta + \cos\alpha\cos\beta
+\end{bmatrix} \\
+&= \begin{bmatrix} \cos(\beta - \alpha) & -\sin(\beta - \alpha) \\ \sin(\beta - \alpha) & \cos(\beta - \alpha) \end{bmatrix}
+= \mathbf{R}\bigl((n - m)\theta_j\bigr).
+\end{aligned}\tag{0-14}$$</p>
+<p>Line 2 to line 3 applies the angle-difference identities $\cos(\beta - \alpha) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$ and $\sin(\beta - \alpha) = \sin\beta\cos\alpha - \cos\beta\sin\alpha$.</p>
+<p>Summing over all $d / 2$ planes gives $\langle \mathbf{R}_m \mathbf{q}, \mathbf{R}_n \mathbf{k} \rangle = \sum_{j=0}^{d/2 - 1} \mathbf{q}^{(j)\top} \mathbf{R}\bigl((n - m)\theta_j\bigr) \mathbf{k}^{(j)}$, depending exclusively on $(n - m)$. Because $\mathbf{R}(\phi)$ is orthogonal, rotation also preserves vector norm: $\|\mathbf{R}_m \mathbf{x}\|_2 = \|\mathbf{x}\|_2$.</p>
+<p><strong>3D Time-Aligned Multimodal RoPE (TMRoPE) and Abstract Wall-Clock Ticks</strong></p>
+<p>Native omni-modal models (such as the Qwen-Omni family analyzed in Chapter 4) face a synchronization dilemma under plain 1D indexing. Audio runs at $25\ \mathrm{Hz}$, video runs at $2\ \mathrm{fps}$ (with 2D spatial height $H$ and width $W$ grids), and text tokens carry no physical clock.</p>
+<p>Concatenating all modalities along a single 1D index causes the index distance between lip motion and its matching speech frame to drift unpredictably with resolution and speaking rate.</p>
+<p><strong>3D Time-Aligned RoPE (TMRoPE)</strong> partitions the $d/2$ rotary pairs into separate temporal ($T$), height ($H$), and width ($W$) subspaces, anchoring the $T$-axis to a shared <strong>abstract physical wall-clock tick</strong> $\Delta_{\mathrm{tick}}$ (e.g., $40\ \mathrm{ms}$ per tick):</p>
+<p>$$\begin{aligned}
+t_{\mathrm{stream}}[m] &= \operatorname{round}\!\left(\frac{m}{f_{\mathrm{stream}}} \cdot \frac{1000}{\Delta_{\mathrm{tick}}}\right),\\
+\mathbf{p}_{\mathrm{text}}(i) &= (i,\, i,\, i), \qquad
+\mathbf{p}_{\mathrm{aud}}(m) = \bigl(t_{\mathrm{aud}}[m],\, t_{\mathrm{aud}}[m],\, t_{\mathrm{aud}}[m]\bigr),\\
+\mathbf{p}_{\mathrm{vid}}(m, r, c) &= \bigl(t_{\mathrm{vid}}[m],\, r,\, c\bigr).
+\end{aligned}\tag{0-15}$$</p>
+<p>Check the degeneration boundary in Eq. (0-15): for pure text, assigning $(i, i, i)$ gives all three subspaces identical angles, so 3D TMRoPE <strong>collapses seamlessly to standard 1D RoPE</strong>, preserving pretrained text capabilities.</p>
+<p>For synchronized audio–video streams, $25\ \mathrm{Hz}$ audio advances by $1$ tick ($40\ \mathrm{ms}$) per frame while $2\ \mathrm{fps}$ video advances by $500\ \mathrm{ms} = 12.5$ ticks per frame. Co-occurring audio and video tokens therefore have near-zero $T$-axis lag, enabling attention heads to lock onto lip-sync directly.</p>
+<blockquote>
+<p><strong>Anchor Calculation 0-2: 4D RoPE Shift Invariance &amp; 3D TMRoPE Clock Ticks (matches <code>E00-10</code>)</strong></p>
+<ol>
+<li><strong>Analytic two-plane check</strong>: Set $d = 4$, $\mathbf{q} = [1, 0, 1, 0]^\top$, $\mathbf{k} = [0, 1, 1, 0]^\top$, with $\theta_0 = 1.0$ and $\theta_1 = 0.1\ \mathrm{rad/step}$. For relative lag $n - m = 2$, plane $0$ contributes $[1, 0]\,\mathbf{R}(2.0)\,[0, 1]^\top = -\sin(2.0) = -0.909297$, and plane $1$ contributes $[1, 0]\,\mathbf{R}(0.2)\,[1, 0]^\top = \cos(0.2) = 0.980067$, summing to $\mathbf{0.070769}$. Evaluating $(m, n) = (1, 3)$ or $(5, 7)$ directly yields the exact same $0.070769$.</li>
+<li><strong>Standard <code>base=10000</code> &amp; 3D tick check (<code>E00-10</code>)</strong>: For $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top$ and $\mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ with $\theta_0 = 1.0$ and $\theta_1 = 10000^{-2/4} = 0.01$, rotated dot products at $(0, 3)$ and $(7, 10)$ both equal $1.388447$ with discrepancy $4.44 \times 10^{-16}$. Over a $2.0\ \mathrm{s}$ audio–video stream ($\Delta_{\mathrm{tick}} = 40\ \mathrm{ms}$), $25\ \mathrm{Hz}$ audio emits $50$ ticks ($0, 1, \dots, 49$), while $2\ \mathrm{fps}$ video timestamps $0, 0.5, 1.0, 1.5\ \mathrm{s}$ map to $0, 12.5, 25.0, 37.5$ ticks and round under IEEE round-to-even (<code>np.round</code>) to <code>[0, 12, 25, 38]</code>.</li>
+</ol>
+</blockquote>
+<p><img alt="Figure 4: RoPE relative-shift invariance verification and multi-frame-rate audio KV-cache growth" src="../figures_en/fig04_ch00_rope_kv_growth.png" /></p>
+<p>Read Figure 4 side by side: the left panel shows that rotated dot-product curves coincide whenever $(n - m)$ is fixed regardless of absolute position, while the right panel compares KV-cache growth slopes across $100\ \mathrm{Hz}$ Mel, $25\ \mathrm{Hz}$ tokens, $12.5\ \mathrm{Hz}$ tokens, and $3\ \mathrm{Hz}$ text.</p>
+<p><strong>Failure Boundary</strong>: When inference audio far exceeds the pretraining context window, high-frequency rotary channels wrap past unseen phase combinations, causing periodic attention artifacts and long-range forgetting; YaRN/NTK frequency scaling or sliding-window caches (Chapter 12) are required to mitigate this.</p>
+<hr />
+<h2 id="sec-0-3">0.3 Gate 2a: Discretization &amp; Quantization Math (VQ-VAE, STE, RVQ &amp; FSQ/LFQ)</h2>
+<p>Gate 1B showed how convolutional encoders compress raw waveforms into low-frame-rate continuous feature sequences $\mathbf{z}_{e,1}, \dots, \mathbf{z}_{e,T} \in \mathbb{R}^D$. Standard autoregressive language models, however, output probability distributions over finite discrete vocabularies.</p>
+<p>To let a language model predict and generate audio the way it predicts text subwords, continuous vectors must be discretized into integer token IDs. This section builds the complete mathematical foundation for Chapter 3's neural audio codecs and speech tokenizers.</p>
+<h3 id="sec-0-3-1">0.3.1 Vector Quantization (VQ-VAE), Straight-Through Estimator (STE) &amp; EMA Updates</h3>
+<p>The core idea of <strong>Vector Quantization (VQ)</strong> is simple: maintain a learnable <strong>codebook</strong> $\mathcal{E} = \{\mathbf{e}_1, \dots, \mathbf{e}_K\} \subset \mathbb{R}^D$ containing $K$ prototype vectors.</p>
+<p>Each continuous encoder output $\mathbf{z}_e \in \mathbb{R}^D$ is replaced by its nearest Euclidean prototype $\mathbf{e}_{k^*}$, recording the integer index $k^*$. Geometrically, this partitions $\mathbb{R}^D$ into $K$ convex Voronoi cells, collapsing every continuous vector in a cell onto its single centroid.</p>
+<p>During backpropagation, this step hits an immediate wall: the nearest-neighbor index $k^* = \arg\min_k \|\mathbf{z}_e - \mathbf{e}_k\|_2^2$ is piecewise constant. Away from Voronoi cell boundaries, small perturbations to $\mathbf{z}_e$ do not change $k^*$, so $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{0}$ almost everywhere and decoder reconstruction gradients never reach the encoder.</p>
+<p>To bypass this non-differentiability, VQ-VAE introduces the <strong>Straight-Through Estimator (STE)</strong>. Define the stop-gradient operator $\operatorname{sg}[\cdot]$, which acts as the identity in the forward pass ($\operatorname{sg}[\mathbf{u}] = \mathbf{u}$) but has zero Jacobian in the backward pass ($\partial \operatorname{sg}[\mathbf{u}] / \partial \mathbf{u} = \mathbf{0}$). The quantized output and training loss become:</p>
+<p>$$\begin{aligned}
+k^* &= \arg\min_{k \in \{1, \dots, K\}} \|\mathbf{z}_e - \mathbf{e}_k\|_2^2,\\
+\mathbf{z}_q &= \mathbf{z}_e + \operatorname{sg}\!\left[\mathbf{e}_{k^*} - \mathbf{z}_e\right],
+\qquad \frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{I},\\
+\mathcal{L}_{\mathrm{VQ}} &= \mathcal{L}_{\mathrm{rec}}\!\left(x, \hat{x}(\mathbf{z}_q)\right)
++ \bigl\|\operatorname{sg}[\mathbf{z}_e] - \mathbf{e}_{k^*}\bigr\|_2^2
++ \beta_{\mathrm{cmt}}\,\bigl\|\mathbf{z}_e - \operatorname{sg}[\mathbf{e}_{k^*}]\bigr\|_2^2.
+\end{aligned}\tag{0-16}$$</p>
+<p>Verify the forward and backward behavior of Eq. (0-16) term by term:</p>
+<ol>
+<li><strong>Forward pass</strong>: $\mathbf{z}_q = \mathbf{z}_e + (\mathbf{e}_{k^*} - \mathbf{z}_e) = \mathbf{e}_{k^*}$, so the decoder still receives a strictly discrete codebook entry.</li>
+<li><strong>Backward pass (decoder to encoder)</strong>: Differentiating with respect to $\mathbf{z}_e$ zeroes the $\operatorname{sg}[\cdot]$ term, leaving $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{I}$. The chain rule copies $\frac{\partial \mathcal{L}_{\mathrm{rec}}}{\partial \mathbf{z}_q}$ unchanged back to the encoder output $\mathbf{z}_e$.</li>
+<li><strong>Codebook and commitment terms</strong>: The second term $\|\operatorname{sg}[\mathbf{z}_e] - \mathbf{e}_{k^*}\|_2^2$ updates only $\mathbf{e}_{k^*}$, pulling selected prototypes toward encoder outputs. The third term $\beta_{\mathrm{cmt}}\|\mathbf{z}_e - \operatorname{sg}[\mathbf{e}_{k^*}]\|_2^2$ updates only the encoder, keeping $\mathbf{z}_e$ committed near its assigned prototype (typically $\beta_{\mathrm{cmt}} \approx 0.25$).</li>
+</ol>
+<p>Check the limiting boundary: when the encoder output lands exactly on its centroid ($\mathbf{z}_e = \mathbf{e}_{k^*}$), both auxiliary loss terms vanish along with the STE gradient approximation gap.</p>
+<p><strong>Exponential Moving Average (EMA) Updates and Dead-Code Reset</strong></p>
+<p>In practice, updating codebook entries via raw gradient descent can oscillate under small batches or aggressive learning rates, stranding many entries permanently unselected—a failure known as <strong>codebook collapse</strong>.</p>
+<p>Neural audio codecs instead update codebooks using online $k$-means via <strong>Exponential Moving Averages (EMA)</strong>. With decay $\gamma \in (0, 1)$ (typically $0.99$), minibatch assignment set $S_k$ of size $n_k = \lvert S_k\rvert$, and Laplace smoothing $\varepsilon_{\mathrm{lap}}$:</p>
+<p>$$\begin{aligned}
+N_k^{(\mathrm{new})} &= \gamma N_k + (1 - \gamma)\, n_k, \qquad
+\mathbf{m}_k^{(\mathrm{new})} = \gamma \mathbf{m}_k + (1 - \gamma) \sum_{i \in S_k} \mathbf{z}_{e, i},\\
+\tilde{N}_k &= \frac{N_k^{(\mathrm{new})} + \varepsilon_{\mathrm{lap}}}{N_{\mathrm{tot}} + K \varepsilon_{\mathrm{lap}}} \cdot N_{\mathrm{tot}}, \qquad
+\mathbf{e}_k^{(\mathrm{new})} = \frac{\mathbf{m}_k^{(\mathrm{new})}}{\tilde{N}_k},
+\end{aligned}\tag{0-17}$$</p>
+<p>where $N_{\mathrm{tot}} = \sum_{j=1}^K N_j^{(\mathrm{new})}$. The smoothed denominator $\tilde{N}_k$ prevents division-by-zero instability for rarely visited codes.</p>
+<p>Codecs pair EMA with <strong>Dead-Code Reset</strong>: whenever an entry's usage count $N_k$ drops below a threshold (such as $1.0$ or $2.0$), it is overwritten with a randomly sampled active encoder feature from the current batch plus tiny Gaussian noise, returning it to competition.</p>
+<h3 id="sec-0-3-2">0.3.2 Residual Vector Quantization (RVQ) &amp; Monotonic Residual Energy Decay</h3>
+<p>Single-stage vector quantization hits an immediate combinatorial wall. Achieving $40\ \mathrm{bits}$ per frame of high-fidelity acoustic resolution with one codebook would require $K = 2^{40} \approx 1.1 \times 10^{12}$ entries—infeasible in memory and search cost.</p>
+<p><strong>Residual Vector Quantization (RVQ)</strong> solves this by sketching coarsely first and refining details stage by stage. It cascades $Q$ moderately sized independent codebooks (e.g., $V = 1024$, $10\ \mathrm{bits}$ each): stage $1$ quantizes $\mathbf{z}_e$, stage $2$ quantizes the leftover residual error, and so on up to stage $Q$, summing all chosen prototypes.</p>
+<p>Following global notation <code>N3</code> (where $\mathbf{e}_{q, k}$ denotes the $k$-th entry of codebook $q$):</p>
+<p>$$\begin{aligned}
+\mathbf{r}_0 &= \mathbf{z}_e, \qquad
+k_q = \arg\min_{k \in \{1, \dots, V_q\}} \bigl\|\mathbf{r}_{q-1} - \mathbf{e}_{q, k}\bigr\|_2^2,\\
+\mathbf{r}_q &= \mathbf{r}_{q-1} - \mathbf{e}_{q, k_q}, \qquad
+\hat{\mathbf{z}} = \sum_{q=1}^{Q} \mathbf{e}_{q, k_q} = \mathbf{z}_e - \mathbf{r}_Q.
+\end{aligned}\tag{0-18}$$</p>
+<p>Summing the residual recurrence in Eq. (0-18) from $q = 1$ to $Q$ telescopes every intermediate term $\mathbf{r}_1, \dots, \mathbf{r}_{Q-1}$, yielding the exact identity $\mathbf{z}_e - \hat{\mathbf{z}} = \mathbf{r}_Q$. Total reconstruction mean-squared error therefore equals the final residual energy $\|\mathbf{r}_Q\|_2^2$.</p>
+<p>Why does increasing depth $Q$ monotonically improve reconstruction SNR? We prove the <strong>monotonic residual energy decay theorem</strong> under optimal centroids. Assume stage-$q$ centroids equal the exact cluster means $\mathbf{e}_{q, k} = \frac{1}{\lvert S_k\rvert} \sum_{i \in S_k} \mathbf{r}_{q-1, i}$ on partition $S_k$. Expanding residual energy within cluster $S_k$:</p>
+<p>$$\begin{aligned}
+\sum_{i \in S_k} \bigl\|\mathbf{r}_{q-1, i} - \mathbf{e}_{q, k}\bigr\|_2^2
+&= \sum_{i \in S_k} \left(\|\mathbf{r}_{q-1, i}\|_2^2 - 2\,\mathbf{r}_{q-1, i}^\top \mathbf{e}_{q, k} + \|\mathbf{e}_{q, k}\|_2^2\right) \\
+&= \sum_{i \in S_k} \|\mathbf{r}_{q-1, i}\|_2^2 - 2\left(\lvert S_k\rvert\,\mathbf{e}_{q, k}\right)^\top \mathbf{e}_{q, k} + \lvert S_k\rvert\,\|\mathbf{e}_{q, k}\|_2^2 \\
+&= \sum_{i \in S_k} \|\mathbf{r}_{q-1, i}\|_2^2 - \lvert S_k\rvert\,\|\mathbf{e}_{q, k}\|_2^2
+\le \sum_{i \in S_k} \|\mathbf{r}_{q-1, i}\|_2^2.
+\end{aligned}$$</p>
+<p>Summing over all $k = 1, \dots, V_q$ shows that as long as at least one centroid is nonzero, stage-$q$ residual energy strictly drops by exactly $\sum_k \lvert S_k\rvert \|\mathbf{e}_{q, k}\|_2^2$. Because early stages absorb dominant signal variance, deeper stages naturally yield diminishing marginal SNR gains—matching the empirical curve in the <a href="00a_quickstart.html">Quickstart</a>.</p>
+<p>During training, codecs commonly apply <strong>Quantizer Dropout</strong>: for each example, sample a random cutoff depth $Q_{\mathrm{drop}} \sim \operatorname{Uniform}\{1, \dots, Q\}$ and pass only the first $Q_{\mathrm{drop}}$ codebooks to the decoder. This forces stage $1$ to capture core phonetic and pitch structure alone, enabling dynamic bitrate switching at inference and laying the groundwork for semantic–acoustic distillation in Chapter 3.</p>
+<h3 id="sec-0-3-3">0.3.3 Finite Scalar Quantization (FSQ), Lookup-Free Quantization (LFQ) &amp; Anchor Calculation 0-3</h3>
+<p>Both VQ and RVQ must maintain explicit codebook matrices and tune commitment weights, EMA decay, and dead-code resets. Can we eliminate explicit lookup tables altogether and prevent codebook collapse by construction? <strong>Finite Scalar Quantization (FSQ)</strong> offers a remarkably simple answer.</p>
+<p>FSQ linearly projects high-dimensional features down to a small dimension $d_{\mathrm{fsq}}$ (typically $5\text{--}8$), assigning each coordinate $j$ an integer number of discrete levels $L_j \ge 2$. With half-width $h_j = (L_j - 1) / 2$, it squashes each coordinate into $[-h_j, +h_j]$ via $\tanh$, rounds to the nearest grid point (passing gradients via STE), and packs the integer tuple into a collision-free token ID $I$ using <strong>mixed-radix encoding</strong>:</p>
+<p>$$\begin{aligned}
+h_j &= \frac{L_j - 1}{2}, \qquad
+u_j = h_j \tanh(z_j), \qquad
+\tilde{u}_j = \operatorname{round}(u_j),\\
+\hat{u}_j &= u_j + \operatorname{sg}[\tilde{u}_j - u_j], \qquad
+\hat{z}_j = \frac{\hat{u}_j}{\max(h_j, 1)},\\
+d_j &= \operatorname{clip}\!\left(\operatorname{round}(\tilde{u}_j + h_j),\ 0,\ L_j - 1\right), \qquad
+I = \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \qquad
+V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
+\end{aligned}\tag{0-19}$$</p>
+<p>Setting every coordinate to $L_j = 2$ (retaining only signs $\{-1, +1\}$) recovers <strong>Lookup-Free Quantization (LFQ)</strong> as a special case, whose $d_{\mathrm{lfq}}$-dimensional binary hypercube yields an implicit vocabulary of $V_{\mathrm{LFQ}} = 2^{d_{\mathrm{lfq}}}$.</p>
+<p>FSQ offers compelling engineering benefits: zero codebook matrices, zero commitment or EMA hyperparameters, and exponential implicit vocabulary growth. Compare two real speech-tokenizer configurations verified in Exercise <code>E00-12</code>:</p>
+<ul>
+<li><strong>S3Tokenizer-style configuration</strong>: $d_{\mathrm{fsq}} = 8$ with $L_j = 3$ levels ($\{-1, 0, +1\}$) per dimension, yielding $V = 3^8 = 6561$.</li>
+<li><strong>NeuCodec-style configuration</strong>: $d_{\mathrm{fsq}} = 6$ with level vector $[8, 8, 8, 8, 4, 4]$, yielding $V = 8^4 \times 4^2 = 4096 \times 16 = 65{,}536$ (an exact $16\ \mathrm{bit}$ integer).</li>
+</ul>
+<p><img alt="Figure 91: Geometric comparison of VQ Voronoi cells, multi-stage RVQ residual refinement, and FSQ hypercube grids" src="../figures_en/fig91_concept_rvq_fsq_geometry.png" /></p>
+<p>Compare the three geometric views in Figure 91:</p>
+<ul>
+<li><strong>Left panel (single-stage VQ)</strong>: Irregular Voronoi polytopes partition space; centroids drifting off the data manifold become dead codes.</li>
+<li><strong>Middle panel (multi-stage RVQ)</strong>: Coarse stages step broadly toward the target while finer stages spiral inward, shrinking residuals toward the origin.</li>
+<li><strong>Right panel (FSQ/LFQ)</strong>: Discrete points form a regular bounded hypercube lattice; $\tanh$ naturally fills the box, achieving near-$100\%$ utilization without lookup tables.</li>
+</ul>
+<blockquote>
+<p><strong>Anchor Calculation 0-3: 2D Two-Stage RVQ Decay &amp; 3D FSQ Mixed-Radix Encoding (matches <code>E00-11</code> and <code>E00-12</code>)</strong></p>
+<p><strong>Part 1 (exact zero-residual check, <code>E00-11</code>)</strong>: Take two 2D frames $\mathbf{z}^{(0)} = [1.2, -0.8]^\top$ and $\mathbf{z}^{(1)} = [-0.9, 1.1]^\top$, with initial per-coordinate energy $\mathrm{MSE}_0 = (1.44 + 0.64 + 0.81 + 1.21)/4 = 1.025$. Set $\mathcal{C}_1 = \{[1.0, -1.0]^\top, [-1.0, 1.0]^\top\}$ and $\mathcal{C}_2 = \{[0.2, 0.2]^\top, [0.1, 0.1]^\top\}$.</p>
+<ul>
+<li><strong>Stage 1</strong>: $\mathbf{z}^{(0)}$ has squared distance $0.2^2 + 0.2^2 = 0.08$ to $\mathbf{e}_{1,0}$ (vs. $8.08$ to $\mathbf{e}_{1,1}$), giving $k_1^{(0)} = 0$ and residual $\mathbf{r}_1^{(0)} = [0.2, 0.2]^\top$. Likewise $\mathbf{z}^{(1)}$ selects $k_1^{(1)} = 1$ with $\mathbf{r}_1^{(1)} = [0.1, 0.1]^\top$. Mean squared error drops to $\mathrm{MSE}_1 = (0.08 + 0.02)/4 = 0.025$.</li>
+<li><strong>Stage 2</strong>: $\mathbf{r}_1^{(0)}$ matches $\mathbf{e}_{2,0}$ exactly ($k_2^{(0)} = 0$) and $\mathbf{r}_1^{(1)}$ matches $\mathbf{e}_{2,1}$ ($k_2^{(1)} = 1$). Frame index pairs are $(0, 0)$ and $(1, 1)$ with $\mathrm{MSE}_2 = 0.0$.</li>
+</ul>
+<p><strong>Part 2 (nonzero residual SNR gain)</strong>: Replace the target by $\mathbf{z} = [1.3, -0.7]^\top$ ($\|\mathbf{z}\|_2^2 = 2.18$) and set $\mathcal{C}_2' = \{[0.25, 0.25]^\top, [-0.25, -0.25]^\top\}$. Stage 1 leaves $\mathbf{r}_1 = [0.3, 0.3]^\top$ (energy $0.18$), giving $\mathrm{SNR}_1 = 10\log_{10}(2.18 / 0.18) = 10.83\ \mathrm{dB}$. Stage 2 leaves $\mathbf{r}_2 = [0.05, 0.05]^\top$ (energy $0.005$), jumping to $\mathrm{SNR}_2 = 10\log_{10}(2.18 / 0.005) = 26.39\ \mathrm{dB}$ (a $+15.56\ \mathrm{dB}$ gain from one extra bit).</p>
+<p><strong>Part 3 (3D FSQ mixed-radix IDs, <code>E00-12</code>)</strong>: Set $L = [3, 3, 3]$, so all half-widths are $h_j = 1$, vocabulary size is $V = 27$, and mixed-radix strides are $[3 \times 3,\ 3,\ 1] = [9, 3, 1]$.</p>
+<ul>
+<li>Input $[0.0, 0.0, 0.0]^\top$: $\tanh(0) = 0 \Rightarrow \tilde{\mathbf{u}} = [0, 0, 0]^\top$, shifting by $+1$ gives digits $(1, 1, 1)$, and ID $I = 1 \times 9 + 1 \times 3 + 1 \times 1 = \mathbf{13}$.</li>
+<li>Input $[5.0, 5.0, 5.0]^\top$: $\tanh(5) \approx 0.9999 \Rightarrow \tilde{\mathbf{u}} = [1, 1, 1]^\top$, shifting by $+1$ gives digits $(2, 2, 2)$, and ID $I = 2 \times 9 + 2 \times 3 + 2 \times 1 = \mathbf{26}$.</li>
+</ul>
+</blockquote>
+<p><strong>Failure Boundary</strong>: High-dimensional single-stage VQ on skewed batches loses over half its codebook within thousands of steps unless dead-code reset or FSQ is used. Conversely, if FSQ's implicit vocabulary $V_{\mathrm{FSQ}}$ grows too large for a downstream language model softmax head, it must still be split into multiple parallel streams.</p>
+<hr />
+<h2 id="sec-0-4">0.4 Gate 2b (Part 1): Sequence Alignment &amp; Multi-Stream Autoregression (CTC &amp; Delay Pattern)</h2>
+<p>Once audio is discretized into symbolic tokens, audio language models confront two core sequence-modeling problems. First is <strong>monotonic cross-length alignment</strong>: an acoustic encoder emits $50$ frames/s while text runs at $4$ tokens/s, with unknown word timestamps.</p>
+<p>Second is <strong>2D multi-stream unfolding</strong>: RVQ outputs $Q$ codebooks per frame, forming a $(T, Q)$ grid that must enter a 1D autoregressive backbone without blowing up latency or fidelity. We dissect both tools below.</p>
+<h3 id="sec-0-4-1">0.4.1 Connectionist Temporal Classification (CTC): Blank Collapsing, Forward–Backward DP &amp; Prefix Beam Search</h3>
+<p>When training ASR without frame-level alignment labels, an input has $T$ acoustic frames and a target text sequence $\mathbf{y} = (y_1, \dots, y_U)$ with $U \le T$. <strong>Connectionist Temporal Classification (CTC)</strong> augments the alphabet $\mathcal{V}$ with a special <strong>blank</strong> symbol $\varnothing$, forming $\mathcal{V}' = \mathcal{V} \cup \{\varnothing\}$.</p>
+<p>At each frame $t \in \{1, \dots, T\}$, the model independently predicts probabilities $p_{t, k}$ over $\mathcal{V}'$. A frame-level path $\boldsymbol{\pi} = (\pi_1, \dots, \pi_T) \in (\mathcal{V}')^T$ maps to text via the <strong>collapsing map</strong> $\mathcal{B}$ in two strict steps:</p>
+<ol>
+<li><strong>Step 1 (merge consecutive duplicates)</strong>: Collapse adjacent identical symbols into a single symbol.</li>
+<li><strong>Step 2 (remove all blanks $\varnothing$)</strong>: Drop every $\varnothing$ to obtain the final transcript.</li>
+</ol>
+<p>Why introduce $\varnothing$ instead of simply merging duplicates? Natural languages contain repeated letters (such as <code>"pp"</code> in <code>"apple"</code> or <code>"aa"</code>). Using $\varnothing$ as a separator distinguishes single letters from double letters cleanly:</p>
+<ul>
+<li>$\mathcal{B}(\mathrm{a}, \mathrm{a}, \varnothing) = \mathcal{B}_{\text{del}}(\mathrm{a}, \varnothing) = \text{"a"}$;</li>
+<li>$\mathcal{B}(\mathrm{a}, \varnothing, \mathrm{a}) = \mathcal{B}_{\text{del}}(\mathrm{a}, \varnothing, \mathrm{a}) = \text{"aa"}$.</li>
+</ul>
+<p>Because many frame paths collapse to the same transcript $\mathbf{y}$, CTC defines the marginal likelihood as the <strong>sum over all valid paths</strong> (assuming conditional independence across frames given acoustic features $\mathbf{X}$):</p>
+<p>$$\begin{aligned}
+P(\boldsymbol{\pi} \mid \mathbf{X}) &= \prod_{t=1}^{T} p_{t, \pi_t}, \qquad
+P(\mathbf{y} \mid \mathbf{X}) = \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} P(\boldsymbol{\pi} \mid \mathbf{X}),\\
+\mathcal{L}_{\mathrm{CTC}}(\mathbf{X}, \mathbf{y}) &= -\ln P(\mathbf{y} \mid \mathbf{X}).
+\end{aligned}\tag{0-20}$$</p>
+<p>Enumerating $\mathcal{B}^{-1}(\mathbf{y})$ grows exponentially with $T$, so CTC computes the exact sum in $O(T U)$ time via <strong>Forward–Backward Dynamic Programming (DP)</strong>. Insert $\varnothing$ at both ends and between every pair of target symbols to form the <strong>extended label sequence</strong> $\mathbf{y}' = (\varnothing, y_1, \varnothing, y_2, \dots, y_U, \varnothing)$ of length $S' = 2U + 1$, indexed by $s \in \{1, \dots, S'\}$.</p>
+<p>Let the <strong>forward variable</strong> $\alpha_t(s)$ be the total probability of all length-$t$ prefixes ending at state $s$, and let the <strong>backward variable</strong> $\beta_t(s)$ be the total probability of valid completions over frames $t + 1, \dots, T$ starting from state $s$ (excluding $p_{t, y'_s}$). To reach state $s$ at frame $t$, frame $t - 1$ must have been in one of three predecessors:</p>
+<ol>
+<li>Stay in state $s$ (repeating the same symbol or consecutive blanks).</li>
+<li>Advance one step from $s - 1$ to $s$ (entering a character from blank, or vice versa).</li>
+<li><strong>Skip a blank</strong> from $s - 2$ to $s$—permitted <strong>only when $y'_s \ne \varnothing$ and $y'_s \ne y'_{s-2}$</strong>. You cannot skip a real character ($y'_s = \varnothing$), nor can you skip the mandatory blank separating repeated letters ($y'_s = y'_{s-2}$, as in <code>"aa"</code>).</li>
+</ol>
+<p>Combining boundary conditions, recurrences, and exact logit gradients yields:</p>
+<p>$$\begin{aligned}
+\alpha_1(1) &= p_{1, \varnothing}, \qquad \alpha_1(2) = p_{1, y_1}, \qquad \alpha_1(s) = 0 \ \ (s > 2),\\
+\alpha_t(s) &= \begin{cases}
+\bigl(\alpha_{t-1}(s) + \alpha_{t-1}(s-1)\bigr)\, p_{t, y'_s}, & \text{if } y'_s = \varnothing \text{ or } y'_s = y'_{s-2}, \\[4pt]
+\bigl(\alpha_{t-1}(s) + \alpha_{t-1}(s-1) + \alpha_{t-1}(s-2)\bigr)\, p_{t, y'_s}, & \text{otherwise},
+\end{cases}\\
+P(\mathbf{y} \mid \mathbf{X}) &= \alpha_T(S') + \alpha_T(S' - 1),\\
+\beta_T(S') &= 1, \qquad \beta_T(S' - 1) = 1, \qquad \beta_T(s) = 0 \ \ (s \lt  S' - 1),\\
+\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t, k}} &= p_{t, k} - \frac{1}{P(\mathbf{y} \mid \mathbf{X})} \sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s).
+\end{aligned}\tag{0-21}$$</p>
+<p>We derive the gradient in Eq. (0-21) step by step. All complete valid paths passing through state $s$ at frame $t$ have combined probability $\alpha_t(s)\,\beta_t(s)$, so $P(\mathbf{y} \mid \mathbf{X}) = \sum_{s=1}^{S'} \alpha_t(s)\,\beta_t(s)$.</p>
+<p>Only states with $y'_s = k$ contain a single factor of $p_{t, k}$, giving $\frac{\partial P}{\partial p_{t, k}} = \frac{1}{p_{t, k}} \sum_{s: y'_s = k} \alpha_t(s)\,\beta_t(s)$.</p>
+<p>Applying the chain rule with the Softmax Jacobian $\frac{\partial p_{t, j}}{\partial z_{t, k}} = p_{t, j}(\delta_{j k} - p_{t, k})$ to $\mathcal{L}_{\mathrm{CTC}} = -\ln P$ produces:</p>
+<p>$$\begin{aligned}
+\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t, k}}
+&= -\frac{1}{P} \sum_{j} \frac{\partial P}{\partial p_{t, j}}\, p_{t, j}(\delta_{j k} - p_{t, k}) \\
+&= -\frac{1}{P} \left(\sum_{s:\, y'_s = k} \alpha_t(s)\beta_t(s) - p_{t, k} \sum_{s=1}^{S'} \alpha_t(s)\beta_t(s)\right)
+= p_{t, k} - \frac{1}{P} \sum_{s:\, y'_s = k} \alpha_t(s)\beta_t(s).
+\end{aligned}$$</p>
+<p>This mirrors standard cross-entropy gradient $p_{t, k} - y_{t, k}$: the second term is simply the <strong>posterior soft-alignment probability</strong> that frame $t$ emits symbol $k$ given the utterance transcript. In code, all products and sums run in log space via Eq. (0-6)'s $\operatorname{LSE}$ (see <code>ctc_forward_logprob</code> in <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a>) to avoid floating-point underflow on long utterances.</p>
+<p><strong>Why Greedy Decoding Fails and Prefix Beam Search Intuition</strong></p>
+<p>The simplest inference rule is <strong>greedy decoding</strong>: pick $\hat{\pi}_t = \arg\max_k p_{t, k}$ independently at every frame, then collapse. However, this maximizes the single best path $\arg\max_{\boldsymbol{\pi}} P(\boldsymbol{\pi} \mid \mathbf{X})$ rather than the highest-probability collapsed transcript $\arg\max_{\mathbf{y}} \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} P(\boldsymbol{\pi} \mid \mathbf{X})$.</p>
+<p>Consider a minimal two-frame counterexample over $\{\varnothing, \mathrm{a}\}$ where both frames predict $[0.55, 0.45]$. The single highest-probability path is $(\varnothing, \varnothing)$ with probability $0.55^2 = 0.3025$, so greedy decoding outputs the empty string.</p>
+<p>Yet the three paths collapsing to <code>"a"</code>—$(\varnothing, \mathrm{a})$, $(\mathrm{a}, \varnothing)$, and $(\mathrm{a}, \mathrm{a})$—sum to $0.2475 + 0.2475 + 0.2025 = \mathbf{0.6975}$, more than double the empty string.</p>
+<p><strong>Prefix Beam Search</strong> fixes this mismatch by tracking two separate probabilities per candidate prefix $\ell$ at step $t$—$P_{\mathrm{blank}}(\ell, t)$ ending in blank and $P_{\mathrm{nonblank}}(\ell, t)$ ending in a non-blank—merging equivalent paths immediately before pruning to the beam width.</p>
+<blockquote>
+<p><strong>Anchor Calculation 0-4: 3-Frame Exact CTC Forward DP vs. Brute-Force Enumeration (matches <code>E00-13</code>, exactly <code>0.8</code>)</strong></p>
+<p>Set alphabet $\{\varnothing, \mathrm{a}\}$ (index $0 = \varnothing$, $1 = \mathrm{a}$), target $\mathbf{y} = (\mathrm{a})$, and extended sequence $\mathbf{y}' = (\varnothing, \mathrm{a}, \varnothing)$ ($S' = 3$). Use the exact three-frame probabilities from <code>E00-13</code>: $P_1 = [0.5, 0.5]$, $P_2 = [0.4, 0.6]$, $P_3 = [0.7, 0.3]$.</p>
+<p><strong>Method 1 (enumerate all $2^3 = 8$ paths)</strong>:</p>
+<ul>
+<li>Path collapsing to <strong>empty string</strong> ($1$ path): $(\varnothing, \varnothing, \varnothing) = 0.5 \times 0.4 \times 0.7 = 0.140$.</li>
+<li>Path collapsing to <strong><code>"aa"</code></strong> ($1$ path, excluded): $(\mathrm{a}, \varnothing, \mathrm{a}) = 0.5 \times 0.4 \times 0.3 = 0.060$.</li>
+<li>Valid paths collapsing to <strong><code>"a"</code></strong> ($6$ paths): $(\mathrm{a}, \varnothing, \varnothing) = 0.140$, $(\varnothing, \mathrm{a}, \varnothing) = 0.210$, $(\varnothing, \varnothing, \mathrm{a}) = 0.060$, $(\mathrm{a}, \mathrm{a}, \varnothing) = 0.210$, $(\varnothing, \mathrm{a}, \mathrm{a}) = 0.090$, $(\mathrm{a}, \mathrm{a}, \mathrm{a}) = 0.090$.</li>
+<li>Exact sum: $0.140 + 0.210 + 0.060 + 0.210 + 0.090 + 0.090 = \mathbf{0.800}$ (verified by complement: $1 - 0.140 - 0.060 = \mathbf{0.800}$).</li>
+</ul>
+<p><strong>Method 2 (fill the forward DP table via Eq. (0-21))</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Frame $t$</th>
+<th>$\alpha_t(1)$ (state $\varnothing$)</th>
+<th>$\alpha_t(2)$ (state $\mathrm{a}$)</th>
+<th>$\alpha_t(3)$ (state $\varnothing$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$t = 1$</td>
+<td>$0.500$</td>
+<td>$0.500$</td>
+<td>$0.000$</td>
+</tr>
+<tr>
+<td>$t = 2$</td>
+<td>$0.5 \times 0.4 = 0.200$</td>
+<td>$(0.5 + 0.5) \times 0.6 = 0.600$</td>
+<td>$(0.5 + 0.0) \times 0.4 = 0.200$</td>
+</tr>
+<tr>
+<td>$t = 3$</td>
+<td>$0.2 \times 0.7 = 0.140$</td>
+<td>$(0.2 + 0.6) \times 0.3 = 0.240$</td>
+<td>$(0.6 + 0.2) \times 0.7 = 0.560$</td>
+</tr>
+</tbody>
+</table>
+<p>Terminal sum: $P(\mathrm{a} \mid \mathbf{X}) = \alpha_3(2) + \alpha_3(3) = 0.240 + 0.560 = \mathbf{0.800}$, matching brute force and <code>E00-13</code> (<code>0.8</code>) with loss $\mathcal{L}_{\mathrm{CTC}} = -\ln 0.8 \approx 0.223144\ \mathrm{nats}$. Note that state $s = 3$ is $\varnothing$, so skipping from $s = 1$ over $s = 2$ is forbidden at $t = 2, 3$; allowing that skip would illegally include $(\varnothing, \varnothing, \varnothing)$.</p>
+</blockquote>
+<p><strong>Failure Boundary</strong>: CTC assumes strictly monotonic alignment ($U \le T$) and frame-wise conditional independence. It fits ASR naturally, but cannot handle heavy word reordering in simultaneous translation (requiring cross-attention or autoregressive decoders in Chapter 5) and lacks strong standalone language modeling.</p>
+<h3 id="sec-0-4-2">0.4.2 Multi-Stream Autoregressive Factorization &amp; Delay Pattern</h3>
+<p>Now turn to <strong>multi-codebook autoregressive generation</strong> for speech and general audio. After $Q$-stage RVQ (§0.3.2), a $T$-frame audio clip becomes a 2D integer grid $\mathbf{A} = \{a_{t, q}\}_{t=0..T-1,\, q=1..Q}$.</p>
+<p>By the chain rule of probability, $P(\mathbf{A})$ can be factorized along different orderings, each trading off compute, acoustic coherence, and streaming time-to-first-audio.</p>
+<p>Four canonical multi-stream factorizations dominate modern audio foundation models (whose flagship systems are dissected in Chapter 4):</p>
+<p>$$\begin{aligned}
+P_{\mathrm{flat}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P\!\left(a_{t, q} \mid \mathbf{a}_{\lt t, :},\, a_{t, \lt q}\right),\\
+P_{\mathrm{par}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P\!\left(a_{t, q} \mid \mathbf{a}_{\lt t, :}\right),\\
+P_{\mathrm{delay}}(\mathbf{A}) &= \prod_{s=0}^{T + Q - 2} \prod_{q=1}^{Q} P\!\left(a_{s - \Delta_q,\, q} \mid \bigl\{a_{s' - \Delta_{q'},\, q'} : s' \lt  s\bigr\}\right), \qquad \Delta_q = q - 1,\\
+P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{depth}}\!\left(a_{t, q} \mid \mathbf{h}_t(\mathbf{a}_{\lt t, :}),\, a_{t, \lt q}\right).
+\end{aligned}\tag{0-22}$$</p>
+<p>Although the four lines of Eq. (0-22) look similar on paper, their systems consequences differ starkly:</p>
+<table>
+<thead>
+<tr>
+<th>Factorization Paradigm</th>
+<th>Backbone Steps</th>
+<th>Attention Complexity</th>
+<th>Intra-Frame Coarse-to-Fine $a_{t, q} \mid a_{t, \lt q}$</th>
+<th>Extra Streaming Delay</th>
+<th>Primary Trade-Off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flattened</strong></td>
+<td>$Q T$</td>
+<td>$O(Q^2 T^2)$</td>
+<td>Fully preserved</td>
+<td>$0$</td>
+<td>Sequence lengthens $Q\times$; KV cache and latency explode</td>
+</tr>
+<tr>
+<td><strong>Parallel</strong></td>
+<td>$T$</td>
+<td>$O(T^2)$</td>
+<td><strong>Lost</strong> (independent within frame)</td>
+<td>$0$</td>
+<td>Fast, but conflicting intra-frame residuals cause metallic artifacts</td>
+</tr>
+<tr>
+<td><strong>Delay Pattern</strong></td>
+<td>$T + Q - 1$</td>
+<td>$O\bigl((T+Q)^2\bigr)$</td>
+<td><strong>Fully preserved</strong> (via time stagger)</td>
+<td>$(Q - 1) / f_r$</td>
+<td>Restores coarse-to-fine chain with only $Q - 1$ extra steps</td>
+</tr>
+<tr>
+<td><strong>Hierarchical Temporal–Depth (RQ / Depth)</strong></td>
+<td>Backbone $T$ + Depth $Q T$</td>
+<td>Backbone $O(T^2)$</td>
+<td><strong>Fully preserved</strong> (via lightweight depth head)</td>
+<td>$0$</td>
+<td>Short backbone and zero stagger delay; requires a depth module</td>
+</tr>
+</tbody>
+</table>
+<p>Examine the <strong>Delay Pattern</strong> in line 3 (used in MusicGen and Exercise <code>E00-14</code>). Codebook $q$ ($q = 1, \dots, Q$, or $0, \dots, Q - 1$ in 0-indexed code) is shifted right by $\Delta_q = q - 1$ steps relative to stage $1$. At macro step $s$, the backbone predicts the diagonal slice $(a_{s, 1},\, a_{s-1, 2},\, \dots,\, a_{s - Q + 1, Q})$ simultaneously.</p>
+<p>Notice how this achieves both short sequence length and full coarse-to-fine conditioning: when step $s = t + q - 1$ predicts $a_{t, q}$, all coarser codebooks $a_{t, 1}, \dots, a_{t, q-1}$ for frame $t$ were already generated at steps $t, \dots, t + q - 2$ and sit in history.</p>
+<p>In Exercise <code>E00-14</code> ($T = 4$ frames, $Q = 4$ codebooks), total steps equal $4 + 4 - 1 = 7$ (with <code>-1</code> denoting inactive padding slots):</p>
+<ul>
+<li><strong>Step $0$</strong>: source frame indices <code>[0, -1, -1, -1]</code> (only the coarsest stage starts).</li>
+<li><strong>Step $1$</strong>: source frame indices <code>[1, 0, -1, -1]</code> (stage $2$ generates frame $0$ after observing stage $1$ of frame $0$).</li>
+<li><strong>Step $3$</strong> (steady full stream): source frame indices <code>[3, 2, 1, 0]</code> (all four codebooks of frame $0$ are now complete, ready for the causal vocoder to emit the first audio packet).</li>
+<li><strong>Step $6$</strong> (tail drain): source frame indices <code>[-1, -1, -1, 3]</code>.</li>
+</ul>
+<p>Check the boundary limit: when $Q = 1$ or $\Delta_q = 0$, total steps collapse to $T$ and the delay pattern reduces to parallel decoding. Its exact latency cost is also clear: assembling all $Q$ codebooks of frame $0$ adds $\Delta L_{\mathrm{delay}} = (Q - 1) / f_r$.</p>
+<p>At $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame) with $Q = 8$, a full staircase delay adds $7 \times 80 = 560\ \mathrm{ms}$. Real-time full-duplex systems in Chapters 4 and 9 therefore restrict semantic–acoustic delay to $\Delta = 1$ or adopt a zero-delay Depth Transformer.</p>
+<p><strong>Failure Boundary</strong>: Increasing RVQ depth $Q$ under pure parallel decoding without a delay pattern or depth head causes independent sampling across stages to pick incompatible branches, quickly producing warbling and high-frequency crackling.</p>
+<hr />
+<h2 id="sec-0-5">0.5 Gate 2b (Part 2): Continuous Generation Foundations (OT-CFM, Euler Integration &amp; CFG)</h2>
+<p>Discrete autoregression excels at semantic structure and coarse prosody, yet converting coarse tokens, phonemes, or text prompts into high-fidelity continuous Mel spectrograms or waveform latents (Chapter 3 vocoders, Chapter 6 flow-matching TTS, Chapter 8 music/SFX generation) relies heavily on <strong>Conditional Flow Matching (CFM)</strong>.</p>
+<p>Using only first-year ordinary differential equations and elementary expectation, this section develops Optimal-Transport CFM (OT-CFM), ODE integration, and Classifier-Free Guidance without invoking stochastic differential equations or Gate 3 diffusion theory.</p>
+<h3 id="sec-0-5-1">0.5.1 Probability Flow, Continuity Equation &amp; Optimal-Transport CFM (OT-CFM)</h3>
+<p>Imagine starting from simple Gaussian noise particles $\mathbf{x}_0 \sim p_0 = \mathcal{N}(\mathbf{0}, \mathbf{I})$ and transporting them smoothly over continuous <strong>flow time</strong> $\tau \in [0, 1]$ (global symbol <code>N2</code>, distinct from discrete token step $t$) onto a target acoustic distribution $\mathbf{x}_1 \sim p_1 = p_{\mathrm{data}}$.</p>
+<p>Assigning a deterministic velocity field $\mathbf{v}_\tau(\mathbf{x})$ moves particles along an ODE trajectory. Exactly like mass conservation in fluid dynamics, probability density $p_\tau(\mathbf{x})$ evolves according to the <strong>continuity equation</strong> (rate of density increase equals net inward probability flux).</p>
+<p>For real speech distributions $p_1$, the marginal velocity field $\mathbf{v}_\tau(\mathbf{x})$ has no closed form. The insight of <strong>Optimal-Transport Conditional Flow Matching (OT-CFM)</strong> is simple: once we <strong>condition on a paired noise sample $\mathbf{x}_0$ and real target $\mathbf{x}_1$</strong>, the straightest, minimum-energy path connecting them is a constant-velocity line:</p>
+<p>$$\begin{aligned}
+\frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} &= \mathbf{v}_\tau(\mathbf{x}_\tau), \qquad
+\frac{\partial p_\tau(\mathbf{x})}{\partial \tau} + \nabla_{\mathbf{x}} \cdot \bigl(p_\tau(\mathbf{x})\,\mathbf{v}_\tau(\mathbf{x})\bigr) = 0,\\
+\mathbf{x}_\tau &= (1 - \tau)\,\mathbf{x}_0 + \tau\,\mathbf{x}_1, \qquad
+\mathbf{u}_\tau(\mathbf{x}_\tau \mid \mathbf{x}_0, \mathbf{x}_1) = \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{x}_1 - \mathbf{x}_0.
+\end{aligned}\tag{0-23}$$</p>
+<p>Check both endpoints of Eq. (0-23): at $\tau = 0$, $\mathbf{x}_0$ is pure noise; at $\tau = 1$, $\mathbf{x}_1$ is the real acoustic sample; across $\tau \in [0, 1]$, conditional velocity stays constant at $\mathbf{x}_1 - \mathbf{x}_0$ with zero acceleration.</p>
+<p>A natural question follows: we want to learn the unknown marginal field $\mathbf{v}_\tau(\mathbf{x})$, yet training only gives us single-pair conditional velocities $\mathbf{u}_\tau = \mathbf{x}_1 - \mathbf{x}_0$. Why does regressing a neural network $\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)$ directly onto $\mathbf{x}_1 - \mathbf{x}_0$ recover $\mathbf{v}_\tau(\mathbf{x})$ without bias?</p>
+<p>We prove the <strong>gradient-equivalence theorem</strong> without skipping steps. Define the ideal marginal objective $\mathcal{L}_{\mathrm{FM}}(\theta) = \mathbb{E}_{\tau, \mathbf{x}_\tau}[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \mathbf{v}_\tau(\mathbf{x}_\tau)\|_2^2]$ alongside the tractable conditional objective $\mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau, \mathbf{x}_0, \mathbf{x}_1}[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2]$.</p>
+<p>By construction, the marginal velocity equals the conditional expectation of all conditional velocities passing through $\mathbf{x}_\tau = \mathbf{x}$, namely $\mathbf{v}_\tau(\mathbf{x}) = \mathbb{E}[\mathbf{u}_\tau \mid \mathbf{x}_\tau = \mathbf{x}]$. Expand both squared norms:</p>
+<p>$$\begin{aligned}
+\mathcal{L}_{\mathrm{FM}}(\theta)
+&= \mathbb{E}_{\tau, \mathbf{x}_\tau}\!\left[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\|_2^2\right]
+- 2\,\mathbb{E}_{\tau, \mathbf{x}_\tau}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{v}_\tau(\mathbf{x}_\tau)\right] + C_1,\\
+\mathcal{L}_{\mathrm{CFM}}(\theta)
+&= \mathbb{E}_{\tau, \mathbf{x}_0, \mathbf{x}_1}\!\left[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\|_2^2\right]
+- 2\,\mathbb{E}_{\tau, \mathbf{x}_0, \mathbf{x}_1}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{u}_\tau\right] + C_2,
+\end{aligned}$$</p>
+<p>where $C_1 = \mathbb{E}[\|\mathbf{v}_\tau\|_2^2]$ and $C_2 = \mathbb{E}[\|\mathbf{u}_\tau\|_2^2]$ do not depend on $\theta$. Applying the <strong>law of iterated expectations</strong> to the cross-term in $\mathcal{L}_{\mathrm{CFM}}$:</p>
+<p>$$\begin{aligned}
+\mathbb{E}_{\mathbf{x}_0, \mathbf{x}_1}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{u}_\tau\right]
+&= \mathbb{E}_{\mathbf{x}_\tau}\!\Bigl[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \,\mathbb{E}\!\left[\mathbf{u}_\tau \mid \mathbf{x}_\tau\right]\Bigr]
+= \mathbb{E}_{\mathbf{x}_\tau}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{v}_\tau(\mathbf{x}_\tau)\right].
+\end{aligned}$$</p>
+<p>Subtracting the two losses gives $\mathcal{L}_{\mathrm{CFM}}(\theta) - \mathcal{L}_{\mathrm{FM}}(\theta) = C_2 - C_1$, a constant independent of $\theta$. Their parameter gradients are therefore identically equal:</p>
+<p>$$\begin{aligned}
+\nabla_\theta \mathcal{L}_{\mathrm{FM}}(\theta)
+&= \nabla_\theta \mathcal{L}_{\mathrm{CFM}}(\theta)
+= \nabla_\theta\, \mathbb{E}_{\tau \sim \mathcal{U}(0,1),\,\mathbf{x}_0 \sim p_0,\,\mathbf{x}_1 \sim p_1}\!\Bigl[\bigl\|\mathbf{v}_\theta\bigl((1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1,\ \tau\bigr) - (\mathbf{x}_1 - \mathbf{x}_0)\bigr\|_2^2\Bigr].
+\end{aligned}\tag{0-24}$$</p>
+<p>This proof explains why OT-CFM training takes just three lines of code: draw $\tau \in [0, 1]$, linearly interpolate $\mathbf{x}_\tau$, and regress onto $\mathbf{x}_1 - \mathbf{x}_0$ with MSE.</p>
+<p><img alt="Figure 92: Geometric comparison between straight OT-CFM transport paths and curved diffusion trajectories" src="../figures_en/fig92_concept_otcfm_vs_diffusion.png" /></p>
+<p>Figure 92 highlights the core geometric intuition: curved diffusion paths bend repeatedly, so large integration steps veer off-manifold, whereas straight OT-CFM conditional trajectories straighten the marginal flow as well, achieving low truncation error in just $4\text{--}16$ steps.</p>
+<h3 id="sec-0-5-2">0.5.2 Euler &amp; Midpoint ODE Integrators and Classifier-Free Guidance (CFG)</h3>
+<p>At inference time, we draw $\mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, divide $[0, 1]$ into $N$ uniform steps of size $\Delta\tau = 1 / N$, and march $\mathbf{x}_0$ to $\mathbf{x}_1$ with an explicit ODE solver. Audio flow-matching systems predominantly use <strong>Forward Euler</strong> and <strong>Midpoint (RK2)</strong>:</p>
+<p>$$\begin{aligned}
+\text{Euler:}\quad \mathbf{x}_{\tau + \Delta\tau} &= \mathbf{x}_\tau + \Delta\tau\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau),\\
+\text{Midpoint:}\quad \mathbf{x}_{\tau + \Delta\tau / 2} &= \mathbf{x}_\tau + \frac{\Delta\tau}{2}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau), \qquad
+\mathbf{x}_{\tau + \Delta\tau} = \mathbf{x}_\tau + \Delta\tau\,\mathbf{v}_\theta\!\left(\mathbf{x}_{\tau + \Delta\tau / 2},\ \tau + \frac{\Delta\tau}{2}\right).
+\end{aligned}\tag{0-25}$$</p>
+<p>By Taylor expansion, Euler costs $1$ neural function evaluation ($1\ \mathrm{NFE}$) per step with global truncation error $O(\Delta\tau)$—and is exact even at $N = 1$ along a straight constant-velocity line. Midpoint probes the half-step velocity to cut global error to $O(\Delta\tau^2)$ along curved flows, at the price of $2\ \mathrm{NFE}$ per step.</p>
+<p>In TTS or text-to-audio synthesis, generated Mel spectrograms must adhere tightly to conditioning $\mathbf{c}$ (text, speaker reference, or prompt), whereas plain conditional sampling $\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c})$ often sounds overly smooth.</p>
+<p>During training, dropping $\mathbf{c}$ to a null condition $\varnothing$ with probability around $10\%$ teaches one network both conditional velocity $\mathbf{v}_c = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c})$ and unconditional velocity $\mathbf{v}_u = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)$. Inference applies <strong>Classifier-Free Guidance (CFG)</strong> with guidance scale $w_{\mathrm{cfg}}$ (global symbol <code>N5</code>):</p>
+<p>$$\begin{aligned}
+\tilde{\mathbf{v}}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c})
+&= (1 - w_{\mathrm{cfg}})\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)
++ w_{\mathrm{cfg}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) \\
+&= \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)
++ w_{\mathrm{cfg}}\bigl(\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) - \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)\bigr).
+\end{aligned}\tag{0-26}$$</p>
+<p>Check every boundary point and cross-repository convention in Eq. (0-26):</p>
+<ul>
+<li><strong>$w_{\mathrm{cfg}} = 0$</strong>: Conditional term vanishes, yielding pure unconditional generation $\tilde{\mathbf{v}}_\theta = \mathbf{v}_u$.</li>
+<li><strong>$w_{\mathrm{cfg}} = 1$</strong>: Unconditional terms cancel, recovering unguided conditional generation $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c$ (Exercise <code>E00-15</code>).</li>
+<li><strong>$w_{\mathrm{cfg}} > 1$</strong>: Extrapolates along the conditional contrast $(\mathbf{v}_c - \mathbf{v}_u)$, sharpening adherence to $\mathbf{c}$.</li>
+<li><strong>Cross-repo notation warning</strong>: Some codebases write $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c + \alpha_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u)$, which shifts the parameter by $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$. Thus $w_{\mathrm{cfg}} = 3.0$ here equals $\alpha_{\mathrm{cfg}} = 2.0$ there; always verify definitions before porting hyperparameters.</li>
+</ul>
+<h3 id="sec-0-5-3">0.5.3 Anchor Calculation 0-5 (1D Gaussian OT-CFM, Euler Exactness &amp; CFG Overshoot)</h3>
+<blockquote>
+<p><strong>Anchor Calculation 0-5: OT-CFM Straight-Line Exactness &amp; CFG Overshoot (matches <code>E00-15</code>)</strong></p>
+<p><strong>Part 1 (constant-velocity path &amp; CFG boundary check, <code>E00-15</code>)</strong>: Take $x_0 = -1.0$, $x_1 = 3.0$, and constant velocity $u = x_1 - x_0 = 4.0$. Running $N = 4$ Euler steps ($\Delta\tau = 0.25$) adds $\Delta\tau \cdot u = 1.0$ per step along $-1.0 \to 0.0 \to 1.0 \to 2.0 \to \mathbf{3.0}$, hitting the target with zero error. For $v_c = 2.0$ and $v_u = 0.5$ in Eq. (0-26), $w_{\mathrm{cfg}} = 1.0$ gives $\tilde{v} = 0.5 + 1.0(2.0 - 0.5) = \mathbf{2.0}$ (exact $v_c$), while $w_{\mathrm{cfg}} = 3.0$ gives $\tilde{v} = 0.5 + 3.0(1.5) = \mathbf{5.0}$.</p>
+<p><strong>Part 2 (1D marginal Gaussian OT transport &amp; CFG overshoot)</strong>: Transport $\mathcal{N}(0, 1)$ to $\mathcal{N}(\mu, \sigma_1^2)$ with $\sigma_1 = 0.5$, unconditional mean $\mu_u = 0.0$, and conditional mean $\mu_c = 2.0$. The exact marginal OT velocity is $v(x, \tau; \mu) = \mu - \frac{1 - \sigma_1}{1 - (1 - \sigma_1)\tau}(x - \tau \mu) = \mu - \frac{0.5}{1 - 0.5\tau}(x - \tau \mu)$. Starting at $x_0 = -1.0$ with $N = 2$ Euler steps ($\Delta\tau = 0.5$):</p>
+<ul>
+<li><strong>Unguided ($w_{\mathrm{cfg}} = 1.0$)</strong>:
+  Step 1 ($\tau = 0.0$): $v_c = 2.0 - 0.5(-1.0) = 2.5000$, $x_{0.5} = -1.0 + 0.5 \times 2.5000 = \mathbf{0.2500}$.
+  Step 2 ($\tau = 0.5$): $v_c = 2.0 - \frac{0.5}{0.75}(0.25 - 1.0) = 2.0 - (-0.5) = 2.5000$ (constant velocity!), $x_1 = 0.25 + 0.5 \times 2.5000 = \mathbf{1.5000}$. Against the exact OT endpoint $\mu_c + \sigma_1 x_0 = 2.0 + 0.5(-1.0) = 1.5000$, <strong>discretization error is strictly zero</strong>.</li>
+<li><strong>Strong guidance ($w_{\mathrm{cfg}} = 2.0$)</strong>:
+  Step 1 ($\tau = 0.0$): $v_u = 0 - 0.5(-1.0) = 0.5000$, $v_c = 2.5000$, $\tilde{v} = 0.5 + 2.0(2.5 - 0.5) = 4.5000$, $x_{0.5} = -1.0 + 0.5 \times 4.5000 = \mathbf{1.2500}$.
+  Step 2 ($\tau = 0.5$): $v_u = 0 - \frac{0.5}{0.75}(1.25) = -0.8333$, $v_c = 2.0 - \frac{0.5}{0.75}(1.25 - 1.0) = 1.8333$, $\tilde{v} = -0.8333 + 2.0(1.8333 + 0.8333) = 4.5000$, $x_1 = 1.25 + 0.5 \times 4.5000 = \mathbf{3.5000}$.</li>
+</ul>
+</blockquote>
+<p>Comparing those two endpoints is eye-opening: $w_{\mathrm{cfg}} = 1.0$ lands squarely within $1\sigma_1$ of $\mathcal{N}(2.0, 0.5^2)$ at $1.50$, whereas $w_{\mathrm{cfg}} = 2.0$ slingshots the sample out to $3.50$ ($+3\sigma_1$ beyond the mean). In Mel spectrogram synthesis, such overshoot saturates high-frequency energy and triggers harsh metallic ringing and hiss through the neural vocoder.</p>
+<p><img alt="Figure 5: 3-frame CTC forward DP lattice and 1D OT-CFM flow-matching/CFG trajectory comparison" src="../figures_en/fig05_ch00_ctc_otcfm_toy.png" /></p>
+<p>Figure 5 pairs both halves of Gate 2b: the left panel visualizes Anchor Calculation 0-4's CTC state lattice with allowed and forbidden skip transitions, while the right panel contrasts unguided straight paths against strong CFG trajectories that overshoot the target support.</p>
+<p><strong>Failure Boundary</strong>: CFG doubles per-step inference compute by evaluating both conditional and unconditional branches, and excessive $w_{\mathrm{cfg}}$ pushes trajectories off the data manifold into clipped spectrograms and robotic timbre. Production audio flow-matching models typically cap $w_{\mathrm{cfg}} \in [1.5, 3.0]$ or distill CFG into a single forward pass (Chapter 12).</p>
+<hr />
+<h2 id="sec-0-6">0.6 Book-Wide Equation Index &amp; 16 Zero-GPU Foundation Exercises (E00-01 to E00-16)</h2>
+<p>You have now cleared all four foundational gates in Chapter 0. Before advancing to Chapter 1, keep the equation cross-reference table below handy, then verify your understanding with all 16 deterministic zero-GPU exercises.</p>
+<h3 id="sec-0-6-1">0.6.1 Core Equation &amp; Downstream Chapter Dependency Table</h3>
+<p>The table below maps all 26 numbered equations in this chapter to downstream core and extension chapters; consult Appendix C (<code>21_appendix-advanced-math.md</code>) on demand for Gate 3 tools.</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Equation Numbers</th>
+<th>Core Mathematical Tools</th>
+<th>Directly Used In</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gate 1A</strong></td>
+<td><code>(0-1)</code>–<code>(0-4)</code></td>
+<td>Nyquist aliasing, PCM SQNR, bitrate arithmetic, decibels &amp; averaging trap</td>
+<td>Chapters 1, 2, 3, 10, 13</td>
+</tr>
+<tr>
+<td><strong>Gate 1A</strong></td>
+<td><code>(0-5)</code>–<code>(0-7)</code></td>
+<td>Dot product &amp; cosine, stable Softmax, cross-entropy, KL &amp; perplexity</td>
+<td>Chapters 1, 5, 6, 7, 11, 13</td>
+</tr>
+<tr>
+<td><strong>Gate 1B</strong></td>
+<td><code>(0-8)</code>–<code>(0-10)</code></td>
+<td>DFT/Parseval, STFT/Hann COLA, HTK/Slaney Mel spectrograms</td>
+<td>Chapters 2, 3, 5, 6, 14</td>
+</tr>
+<tr>
+<td><strong>Gate 1B</strong></td>
+<td><code>(0-11)</code></td>
+<td>1D strided/dilated/causal conv &amp; receptive-field recurrence (wav2vec 2.0, Mimi)</td>
+<td>Chapters 2, 3, 9, 12</td>
+</tr>
+<tr>
+<td><strong>Gate 1B</strong></td>
+<td><code>(0-12)</code>–<code>(0-15)</code></td>
+<td>Self/cross-attention, GQA, KV memory, 1D RoPE &amp; 3D TMRoPE</td>
+<td>Chapters 2, 4, 5, 7, 9, 12, 17</td>
+</tr>
+<tr>
+<td><strong>Gate 2a</strong></td>
+<td><code>(0-16)</code>–<code>(0-19)</code></td>
+<td>VQ-VAE, STE, EMA dead-code reset, RVQ energy decay &amp; FSQ/LFQ</td>
+<td>Chapters 3, 4, 6, 8, 15</td>
+</tr>
+<tr>
+<td><strong>Gate 2b</strong></td>
+<td><code>(0-20)</code>–<code>(0-22)</code></td>
+<td>CTC collapsing &amp; forward–backward DP, multi-stream AR, Delay Pattern &amp; RQ</td>
+<td>Chapters 4, 5, 6, 9</td>
+</tr>
+<tr>
+<td><strong>Gate 2b</strong></td>
+<td><code>(0-23)</code>–<code>(0-26)</code></td>
+<td>Continuity equation, OT-CFM gradient equivalence, Euler/Midpoint &amp; CFG</td>
+<td>Chapters 3, 6, 8, 12, 15</td>
+</tr>
+<tr>
+<td><strong>Gate 3 (On-Demand)</strong></td>
+<td>Appendix C (<code>21_appendix-advanced-math.md</code>)</td>
+<td>Audio RL (DPO/GRPO/GSPO/DiffRO), discrete diffusion, InfoNCE/FAD, FOA acoustics, queueing latency, Hessian quantization</td>
+<td>Chapters 11–18 (not needed on first pass)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-0-6-2">0.6.2 16 Zero-GPU Foundation Exercises &amp; Exact Numerical Verification (E00-01 to E00-16)</h3>
+<p>Run the following command from the repository root to execute all 16 exercises deterministically on CPU in under half a second and compare your pencil-and-paper results:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+</code></pre>
+<p>Each exercise statement, derivation key, and verified script value is listed below (implemented in <a href="../codes/chapters/ch00/chapter00_exercises.py"><code>chapter00_exercises.py</code></a> and <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a>):</p>
+<ol>
+<li>
+<p><strong><code>E00-01</code> (PCM SQNR and power vs. amplitude dB)</strong>: Using Eqs. (0-2) and (0-4), compute full-scale sinusoidal SQNR for $8\ \mathrm{bit}$ and $16\ \mathrm{bit}$ uniform PCM, plus dB values for a $2\times$ power ratio and $2\times$ equal-impedance amplitude ratio.
+   - <strong>Derivation &amp; exact values</strong>: $6.0206 \times 8 + 1.7609 = \mathbf{49.9257\ \mathrm{dB}}$, $6.0206 \times 16 + 1.7609 = \mathbf{98.0905\ \mathrm{dB}}$; $10\log_{10} 2 = \mathbf{3.0103\ \mathrm{dB}}$, $20\log_{10} 2 = \mathbf{6.0206\ \mathrm{dB}}$.</p>
+</li>
+<li>
+<p><strong><code>E00-02</code> (Stable Softmax shift invariance, cross-entropy &amp; perplexity)</strong>: For logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ (target index $0$), compute $p_0$, maximum absolute error after shifting all logits by $+1000.0$, cross-entropy, and perplexity.
+   - <strong>Derivation &amp; exact values</strong>: By Anchor Calculation 0-1, shifted partition sum $Z = 1 + e^{-1} + e^{-2} = 1.503215$, giving $p_0 = 1 / Z = \mathbf{0.665241}$, shift error $\mathbf{0.0}$, $\mathcal{L}_{\mathrm{CE}} = \ln Z = \mathbf{0.407606\ \mathrm{nats}}$, and $\mathrm{PPL} = e^{\mathcal{L}_{\mathrm{CE}}} = \mathbf{1.503215}$.</p>
+</li>
+<li>
+<p><strong><code>E00-03</code> (KL divergence asymmetry check)</strong>: Compute forward $D_{\mathrm{KL}}(p \| q)$ and reverse $D_{\mathrm{KL}}(q \| p)$ for binary distributions $p = [0.8, 0.2]^\top$ and $q = [0.5, 0.5]^\top$.
+   - <strong>Derivation &amp; exact values</strong>: $D_{\mathrm{KL}}(p \| q) = 0.8\ln 1.6 + 0.2\ln 0.4 = \mathbf{0.192745\ \mathrm{nats}}$; $D_{\mathrm{KL}}(q \| p) = 0.5\ln(0.625 \times 2.5) = \mathbf{0.223144\ \mathrm{nats}}$, directly confirming asymmetry.</p>
+</li>
+<li>
+<p><strong><code>E00-04</code> (STFT → inverse STFT Hann COLA perfect reconstruction)</strong>: At $16\ \mathrm{kHz}$, synthesize a $1680 = 400 + 8 \times 160$-sample two-tone signal ($440\ \mathrm{Hz}$ sine plus $0.5\times$ $1000\ \mathrm{Hz}$ cosine), apply real STFT ($N_{\mathrm{fft}} = 400$, $H = 160$) and WOLA inversion via Eq. (0-9), and check maximum absolute error over interior interval $[400, 1280)$.
+   - <strong>Derivation &amp; exact values</strong>: Non-negative bins $= 400 / 2 + 1 = 201$, frames $= 1 + (1680 - 400) / 160 = 9$, giving shape <strong><code>(201, 9)</code></strong>; maximum interior error is <strong><code>6.661338e-16</code></strong> (double-precision machine zero).</p>
+</li>
+<li>
+<p><strong><code>E00-05</code> (Log-Mel spectrogram shape and frame rate)</strong>: Pass the $16\ \mathrm{kHz}$ signal above through an $80$-band HTK Mel filterbank ($N_{\mathrm{fft}} = 400, H = 160$) and find output shape and frame rate.
+   - <strong>Derivation &amp; exact values</strong>: $80$ Mel bands by $9$ frames gives shape <strong><code>(80, 9)</code></strong>; frame rate $f_{\mathrm{stft}} = 16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$.</p>
+</li>
+<li>
+<p><strong><code>E00-06</code> (wav2vec 2.0 7-layer convolutional stride and receptive field)</strong>: Apply Eq. (0-11) to compute cumulative stride, receptive field, and output frame rate for wav2vec 2.0's 7-layer encoder at $16\ \mathrm{kHz}$.
+   - <strong>Derivation &amp; exact values</strong>: From §0.2.3 Case A, cumulative stride is $\mathbf{320}$ samples ($20\ \mathrm{ms}$), receptive field is $\mathbf{400}$ samples ($25\ \mathrm{ms}$), and frame rate is $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$.</p>
+</li>
+<li>
+<p><strong><code>E00-07</code> (Mimi SEANet 5-stage downsampling stride and receptive field)</strong>: Apply Eq. (0-11) to Mimi's five strides $(4, 5, 6, 8, 2)$ and kernels $(8, 10, 12, 16, 4)$ at $24\ \mathrm{kHz}$.
+   - <strong>Derivation &amp; exact values</strong>: From §0.2.3 Case B, cumulative stride is $4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1920}$ samples, frame rate is $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$, and receptive field is $\mathbf{4944}$ samples ($206.0\ \mathrm{ms}$).</p>
+</li>
+<li>
+<p><strong><code>E00-08</code> ($2 \times 2$ causal scaled dot-product attention)</strong>: For $\mathbf{Q} = \mathbf{K} = \mathbf{I}_2$ and $\mathbf{V} = \begin{bmatrix}10 & 0\\ 0 & 20\end{bmatrix}$ with causal masking, find row-$0$ weights $w_{0,0}, w_{0,1}$ and first output coordinate.
+   - <strong>Derivation &amp; exact values</strong>: Masking $s = 1$ with $-\infty$ yields $w_{0,0} = \mathbf{1.0}$, $w_{0,1} = \mathbf{0.0}$, and row-$0$ first entry $\mathbf{10.0}$; row $1$ has weights $[0.330238, 0.669762]$ and output $[3.302385, 13.395231]$.</p>
+</li>
+<li>
+<p><strong><code>E00-09</code> (GQA head sharing and KV-cache memory)</strong>: With $H_q = 4, H_{\mathrm{kv}} = 2$, KV group $0$ values all $1.0$, and KV group $1$ values all $5.0$, verify outputs for query heads $0$ and $2$; then compute KV memory via Eq. (0-13) for $L = 32, H_{\mathrm{kv}} = 8, d_h = 128, S = 4096, B = 1, b_{\mathrm{elem}} = 2$.
+   - <strong>Derivation &amp; exact values</strong>: Each group has $g = 2$ query heads, so head $0$ outputs $\mathbf{1.0}$ and head $2$ outputs $\mathbf{5.0}$; KV memory is $2 \times 32 \times 8 \times 4096 \times 128 \times 2 / 2^{20} = \mathbf{512.0\ \mathrm{MiB}}$.</p>
+</li>
+<li>
+<p><strong><code>E00-10</code> (1D RoPE shift invariance and 3D TMRoPE clock ticks)</strong>: Verify RoPE inner-product discrepancy between $(0, 3)$ and $(7, 10)$ for $\mathbf{a} = [1, 2, -1, 0.5]^\top$ and $\mathbf{b} = [0.5, -1.5, 2, 1]^\top$; compute audio and video tick sequences over $2.0\ \mathrm{s}$ at $25\ \mathrm{Hz}$ audio, $2\ \mathrm{fps}$ video, and $40\ \mathrm{ms}$ ticks.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: From Anchor Calculation 0-2, both inner products equal $1.388447$ with discrepancy <strong><code>4.440892e-16</code></strong>; audio produces <strong><code>50</code></strong> ticks and video maps to <strong><code>[0, 12, 25, 38]</code></strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>E00-11</code> (Two-stage RVQ indices and zero residual)</strong>: Quantize $\mathbf{z}^{(0)} = [1.2, -0.8]^\top$ and $\mathbf{z}^{(1)} = [-0.9, 1.1]^\top$ using $\mathcal{C}_1 = \{[1,-1]^\top, [-1,1]^\top\}$ and $\mathcal{C}_2 = \{[0.2, 0.2]^\top, [0.1, 0.1]^\top\}$; find indices and final MSE.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: From Anchor Calculation 0-3 Part 1, indices are $(0, 0)$ and $(1, 1)$ with exact reconstruction $\mathrm{MSE} = \mathbf{0.0}$.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>E00-12</code> (FSQ implicit vocabulary and mixed-radix encoding)</strong>: Compute implicit vocabularies for S3Tokenizer-style $[3]^8$ and NeuCodec-style $[8, 8, 8, 8, 4, 4]$, and encode $[0, 0, 0]^\top$ and $[5, 5, 5]^\top$ under $L = [3, 3, 3]$.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: $3^8 = \mathbf{6561}$ and $8^4 \times 4^2 = \mathbf{65536}$; from Anchor Calculation 0-3 Part 3 with strides $[9, 3, 1]$, token IDs are <strong><code>[13, 26]</code></strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>E00-13</code> (3-frame CTC forward DP vs. brute force)</strong>: Over $\{\varnothing, \mathrm{a}\}$ with frame probabilities $[0.5, 0.5]$, $[0.4, 0.6]$, $[0.7, 0.3]$, compute marginal probability of <code>"a"</code> via log-space DP (Eq. (0-21)) and complement enumeration.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: From Anchor Calculation 0-4, forward DP yields $0.24 + 0.56 = \mathbf{0.8}$ and complement gives $1 - 0.14 - 0.06 = \mathbf{0.8}$, with error strictly <strong><code>0.0</code></strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>E00-14</code> (MusicGen delay-pattern scheduling grid)</strong>: Build the delay grid ($\Delta_q = q - 1$) for $T = 4$ frames and $Q = 4$ codebooks; report grid shape and source-frame indices at steps $0$ and $3$.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: From §0.4.2, total steps equal $4 + 4 - 1 = 7$ giving shape <strong><code>(7, 4)</code></strong>; step $0$ is <strong><code>[0, -1, -1, -1]</code></strong> and steady-state step $3$ is <strong><code>[3, 2, 1, 0]</code></strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>E00-15</code> (OT-CFM 1D Euler exactness and CFG boundary)</strong>: Integrate $x_0 = -1.0 \to x_1 = 3.0$ in $4$ Euler steps, and evaluate CFG velocity for $v_c = 2.0, v_u = 0.5$ at $w_{\mathrm{cfg}} = 1.0$ and $3.0$.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: From Anchor Calculation 0-5 Part 1, Euler reaches <strong><code>3.0</code></strong> exactly; CFG velocity equals <strong><code>2.0</code></strong> at $w_{\mathrm{cfg}} = 1.0$ and <strong><code>5.0</code></strong> at $w_{\mathrm{cfg}} = 3.0$.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>E00-16</code> (End-to-end Gate 2 integration: Log-Mel → Delay Grid → Causal KV Memory)</strong>: Extract a $16$-band Log-Mel spectrogram from <code>E00-04</code>'s $1680$-sample signal, schedule it through a $Q = 4$ delay pattern, and compute total KV-cache bytes for $L = 12, H_{\mathrm{kv}} = 4, d_h = 64, B = 1, b_{\mathrm{elem}} = 2$.</p>
+<ul>
+<li><strong>Derivation &amp; exact values</strong>: Log-Mel yields $T = \mathbf{9}$ frames; the $Q = 4$ delay pattern expands this to $S = 9 + 4 - 1 = \mathbf{12}$ steps; Eq. (0-13) gives $2 \times 12 \times 1 \times 4 \times 12 \times 64 \times 2 = \mathbf{147{,}456\ \mathrm{bytes}}$ (exactly $144.0\ \mathrm{KiB}$).</li>
+</ul>
+</li>
+</ol>
+<p>The full deterministic terminal summary is reproduced below for line-by-line checking:</p>
+<pre><code class="language-text">  E00-01: {'sqnr_8bit_db': 49.9257, 'sqnr_16bit_db': 98.0905, 'power_2x_db': 3.0103, 'amp_2x_db': 6.0206}
+  E00-02: {'p0': 0.665241, 'shift_err': 0.0, 'ce_nats': 0.407606, 'ppl': 1.503215}
+  E00-03: {'kl_pq': 0.192745, 'kl_qp': 0.223144}
+  E00-04: {'spec_shape': [201, 9], 'interior_max_err': 6.661338147750939e-16}
+  E00-05: {'mel_shape': [80, 9], 'frame_rate_hz': 100.0}
+  E00-06: {'cum_stride_samples': 320, 'receptive_field_samples': 400, 'frame_rate_hz': 50.0}
+  E00-07: {'mimi_stride': 1920, 'mimi_hz': 12.5, 'mimi_rf_samples': 4944}
+  E00-08: {'w00': 1.0, 'w01_masked': 0.0, 'out0_x': 10.0}
+  E00-09: {'head0_val': 1.0, 'head2_val': 5.0, 'kv_mib': 512.0}
+  E00-10: {'rope_shift_err': 4.440892098500626e-16, 'aud_ticks': 50, 'vid_ticks': [0, 12, 25, 38]}
+  E00-11: {'indices': [[0, 0], [1, 1]], 'mse_after_q2': 0.0}
+  E00-12: {'s3_vocab': 6561, 'neucodec_vocab': 65536, 'toy_ids': [13, 26]}
+  E00-13: {'ctc_dp_prob': 0.8, 'ctc_brute_prob': 0.8, 'err': 0.0}
+  E00-14: {'grid_shape': [7, 4], 'step0': [0, -1, -1, -1], 'step3': [3, 2, 1, 0]}
+  E00-15: {'euler_end': 3.0, 'cfg_w1': 2.0, 'cfg_w3': 5.0}
+  E00-16: {'mel_frames': 9, 'delayed_steps': 12, 'kv_bytes': 147456}
+</code></pre>
+<p>To turn these quantization and Mel-spectrogram derivations into hands-on auditory intuition, open the zero-install <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Browser Lab 1 (Mel &amp; RVQ Quantization)</a>, or continue to <a href="01_problem-definition.html">Chapter 1</a> to examine the six architectural paradigms linking raw waveforms to omni-modal intelligence.</p>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
+    <footer class="footer-meta">
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>c37dd3c7777f</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

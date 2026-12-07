@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全模态、语音与音频语言模型及 Voice Agent · 开源系统教材</title>
+<style>
+:root { --bg:#F6F4EF; --panel:#FFFFFF; --ink:#1C1E21; --muted:#5A554D; --accent:#1F5A92; --warm:#B84A2E; --ok:#237263; --line:#DDD7CB; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.72 system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; }
+.wrap { max-width:980px; margin:0 auto; padding:2rem 1.4rem 4rem; }
+.topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; margin-bottom:1.5rem; font-size:.9rem; }
+.pill { display:inline-block; padding:.22rem .7rem; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--accent); text-decoration:none; }
+.pill:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+.hero { background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:10px; padding:2rem 2rem 1.8rem; margin-bottom:1.6rem; }
+.kicker { color:var(--warm); font-weight:700; font-size:.82rem; letter-spacing:.08em; margin:0 0 .5rem; }
+h1 { margin:0 0 .6rem; font-size:clamp(1.6rem,3.4vw,2.25rem); line-height:1.25; }
+.sub { color:var(--muted); margin:0 0 1.2rem; }
+.cta { display:flex; flex-wrap:wrap; gap:.65rem; }
+.btn { display:inline-block; padding:.55rem 1rem; border-radius:7px; text-decoration:none; font-weight:600; font-size:.93rem; border:1px solid var(--accent); color:var(--accent); background:#fff; }
+.btn.primary { background:var(--accent); color:#fff; }
+.btn.ok { border-color:var(--ok); color:var(--ok); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin:1.4rem 0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:1.1rem 1.2rem; }
+.card h3 { margin:0 0 .4rem; font-size:1.02rem; color:var(--accent); }
+.card p { margin:0; font-size:.9rem; color:#3B3E42; }
+.stat { font-size:1.55rem; font-weight:750; color:var(--ink); line-height:1.2; }
+.stat-lbl { font-size:.82rem; color:var(--muted); }
+.labs { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:.85rem; margin-top:.8rem; }
+.lab-link { display:block; padding:.9rem 1rem; background:var(--panel); border:1px solid var(--line); border-left:3.5px solid var(--ok); border-radius:7px; text-decoration:none; color:var(--ink); }
+.lab-link:hover { border-color:var(--accent); }
+.lab-link strong { display:block; color:var(--accent); margin-bottom:.2rem; }
+.lab-link span { font-size:.86rem; color:var(--muted); }
+footer { margin-top:2.2rem; padding-top:1rem; border-top:1px dashed var(--line); font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span>开源双语系统教材 · 姊妹篇《麦克风阵列信号处理》</span>
+    <div>
+      <a class="pill" href="course-intro-en.html">English Edition</a>
+      <a class="pill" href="../../site/index.html">中文在线站</a>
+      <a class="pill" href="../../site_en/index.html">English Site</a>
+    </div>
+  </div>
+  <section class="hero">
+    <p class="kicker">OMNI, SPEECH &amp; AUDIO LANGUAGE MODELS · VOICE AGENTS</p>
+    <h1>全模态、语音与音频语言模型及 Voice Agent：从底层原理到工程实践</h1>
+    <p class="sub">面向初学者、算法研究者与实时语音系统工程师的中英双语开源教材、零 GPU 纯 NumPy 实验台与免安装 WebAudio 交互课程。</p>
+    <div class="cta">
+      <a class="btn primary" href="../../site/index.html">进入中文静态课程站</a>
+      <a class="btn" href="../../dist/omni-lm-tutorial.pdf">下载中文合订本 PDF（722 页）</a>
+      <a class="btn ok" href="lab/lab01_mel_rvq_codec.html">打开 Lab 1：Mel 与 RVQ 试听</a>
+      <a class="btn ok" href="lab/lab04_duplex_latency_bargein.html">打开 Lab 4：全双工打断体验</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div class="stat">24 + 7 篇</div><div class="stat-lbl">中英双语主文档与 Layer-2 源码研究手册</div></div>
+    <div class="card"><div class="stat">35 核 / 331 题</div><div class="stat-lbl">零 GPU 纯 NumPy 内核与 211 项单元测试</div></div>
+    <div class="card"><div class="stat">143 × 2 张</div><div class="stat-lbl">中英无损重绘确定性编号插图</div></div>
+    <div class="card"><div class="stat">102 WAV + 6 Lab</div><div class="stat-lbl">共享增益机制试听音频与离线交互实验室</div></div>
+  </section>
+
+  <h2>六个免安装离线互动浏览器实验室</h2>
+  <div class="labs">
+    <a class="lab-link" href="lab/lab01_mel_rvq_codec.html"><strong>Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真</strong><span>含普通话四声低码率声调坍塌一键反例</span></a>
+    <a class="lab-link" href="lab/lab02_delay_pattern_tmrope.html"><strong>Lab 2 · 多流延迟模式与 3D TMRoPE</strong><span>对比 Flatten / Parallel / Delay / RQ-Depth / 40 ms 时钟</span></a>
+    <a class="lab-link" href="lab/lab03_flow_matching_ode.html"><strong>Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏</strong><span>对比 2 步弯曲扩散坍缩与 2 步 MeanFlow 恢复</span></a>
+    <a class="lab-link" href="lab/lab04_duplex_latency_bargein.html"><strong>Lab 4 · 全双工打断、回馈词与 V2V 延迟</strong><span>含咖啡馆噪声 + “嗯/对”回馈词误打断一键反例</span></a>
+    <a class="lab-link" href="lab/lab05_grpo_diffro_alignment.html"><strong>Lab 5 · GRPO 零方差坍塌与 DiffRO</strong><span>含全同奖励零方差与 WER 奖励黑客单调语音反例</span></a>
+    <a class="lab-link" href="lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 · 异构量化、显存预算与 FOA 空间</strong><span>含声码器全 INT4 电流声与立体声下混空间坍缩反例</span></a>
+  </div>
+
+  <footer>代码采用 MIT 许可，原创正文、手册与插图采用 CC BY-NC-SA 4.0 许可 · 完全离线便携，无需外部 CDN。</footer>
+</div>
+</body>
+</html>

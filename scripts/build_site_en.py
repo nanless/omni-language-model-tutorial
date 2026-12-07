@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Manifest-driven English static course website builder (site_en/).
+
+Usage (from repository root):
+    .venv/bin/python scripts/build_site_en.py
+"""
+from __future__ import annotations
+
+from collections import Counter
+import hashlib
+from html import escape
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.build_markdown_helpers import (
+    render_markdown,
+    validate_url_schemes,
+)
+from scripts.build_site import (
+    INLINE_LAYOUT_PATH,
+    SITE_CSS,
+    assign_heading_ids,
+)
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_research,
+    load_manifest,
+)
+
+SRC_EN = ROOT / "chapters_en"
+RESEARCH_SRC_EN = ROOT / "codes" / "chapters" / "ch00" / "research_en"
+OUT_EN = ROOT / "site_en"
+
+PART_EN_MAP = {
+    "导读与预备": "Overview & Foundations",
+    "第一部分 · 底层原理与核心架构": "Part I · Core Principles & Architectures",
+    "第二部分 · 核心任务体系": "Part II · Core Speech & Audio Tasks",
+    "第三部分 · 实时对话、训练与生产工程": "Part III · Full-Duplex, Training & Production",
+    "第四部分 · 前沿扩展专题": "Part IV · Frontier Extension Topics",
+    "第五部分 · 附录工具箱": "Part V · Appendix Toolbox",
+}
+
+HB_TITLE_EN = {
+    "hb00": "Source & GPU Reproduction Handbooks Index",
+    "hb01": "HB-01 · Neural Audio Codecs & Speech Tokenizers",
+    "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
+    "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
+    "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
+    "hb05": "HB-05 · 331 Zero-GPU Exercises, Audio Suites & 6 Browser Labs",
+    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 141-Repo Licenses",
+}
+
+LAB_TITLE_EN = {
+    "lab01": "Lab 1 · Mel Spectrogram & RVQ / FSQ Bitrate-Distortion",
+    "lab02": "Lab 2 · Multi-Stream Delay Pattern & 3D TMRoPE",
+    "lab03": "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation",
+    "lab04": "Lab 4 · Full-Duplex Barge-In, Backchannels & V2V Latency",
+    "lab05": "Lab 5 · GRPO Zero-Variance Collapse, DiffRO & Reward Hacking",
+    "lab06": "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Collapse",
+}
+
+SITE_EN_EXTRA_CSS = """
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+"""
+
+
+def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
+    chapter_map = {ch["file"]: ch["html"] for ch in manifest["chapters"] if ch.get("authored")}
+    research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
+
+    def fix_href(match: re.Match) -> str:
+        attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
+        if href.startswith(("http://", "https://", "mailto:", "#")):
+            return match.group(0)
+        base, frag = (href.split("#", 1) + [""])[:2]
+        frag_part = f"#{frag}" if frag else ""
+        if not in_research:
+            if base in chapter_map:
+                return f'{attr}={quote_ch}{chapter_map[base]}{frag_part}{quote_ch}'
+            if base.startswith(("chapters_en/", "chapters/")):
+                fname = Path(base).name
+                if fname in chapter_map:
+                    return f'{attr}={quote_ch}{chapter_map[fname]}{frag_part}{quote_ch}'
+            if base in ("../codes/chapters/ch00/research_en/README.md", "../codes/chapters/ch00/research/README.md"):
+                return f'{attr}={quote_ch}research/index.html{frag_part}{quote_ch}'
+            if base.startswith(("../codes/chapters/ch00/research_en/", "../codes/chapters/ch00/research/")):
+                fname = Path(base).name
+                if fname in research_map:
+                    return f'{attr}={quote_ch}research/{research_map[fname]}{frag_part}{quote_ch}'
+            if base.startswith("../assets/readme/lab/lab0") and base.endswith(".html"):
+                return f'{attr}={quote_ch}{base}?lang=en{frag_part}{quote_ch}'
+        else:
+            if base in research_map:
+                return f'{attr}={quote_ch}{research_map[base]}{frag_part}{quote_ch}'
+            if base.startswith(("../../../../chapters_en/", "../../../../chapters/")):
+                fname = Path(base).name
+                if fname in chapter_map:
+                    return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
+            if base.startswith("../../../../assets/readme/lab/lab0") and base.endswith(".html"):
+                return f'{attr}={quote_ch}../../{base[len("../../../../"):]}?lang=en{frag_part}{quote_ch}'
+            if base.startswith("../../../../"):
+                return f'{attr}={quote_ch}../../{base[len("../../../../"):]}{frag_part}{quote_ch}'
+            if base.startswith("../") and not base.startswith("../../"):
+                return f'{attr}={quote_ch}../../codes/chapters/ch00/{base[len("../"):]}{frag_part}{quote_ch}'
+        return match.group(0)
+
+    return re.sub(r'(href|src)=(["\'])([^"\']+)\2', fix_href, html_body)
+
+
+def render_sidebar_en(
+    manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False
+) -> str:
+    prefix = "../" if in_research else ""
+    parts_html = [
+        f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
+        f'<p class="brand-sub">Edition: {escape(manifest["phase"])} · Zero-GPU Textbook &amp; Lab</p>',
+    ]
+    current_part = None
+    in_list = False
+    for ch in manifest["chapters"]:
+        part_label = ch.get("part_en") or PART_EN_MAP.get(ch["part_zh"], ch["part_zh"])
+        if part_label != current_part:
+            if in_list:
+                parts_html.append("</ul>")
+            current_part = part_label
+            parts_html.append(f'<div class="nav-part">{escape(current_part)}</div><ul class="nav-list">')
+            in_list = True
+        title = ch.get("title_en") or ch["title_zh"]
+        if ch.get("authored"):
+            active = (not in_research) and (ch["html"] == current_html)
+            cls = ' class="active"' if active else ""
+            parts_html.append(f'<li><a href="{prefix}{ch["html"]}"{cls}>{escape(title)}</a>')
+            if active and toc:
+                parts_html.append('<ul class="toc-sub">')
+                for level, hid, label in toc:
+                    if level <= 3:
+                        parts_html.append(f'<li><a href="#{hid}">{escape(label)}</a></li>')
+                parts_html.append("</ul>")
+            parts_html.append("</li>")
+        else:
+            parts_html.append(f'<li><span class="nav-planned">{escape(title)} (Planned)</span></li>')
+    if in_list:
+        parts_html.append("</ul>")
+
+    parts_html.append('<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">')
+    for hb in manifest["research_handbooks"]:
+        title = hb.get("title_en") or HB_TITLE_EN.get(hb["id"], hb["title_zh"])
+        if hb.get("authored"):
+            active = in_research and (hb["html"] == current_html)
+            cls = ' class="active"' if active else ""
+            href = hb["html"] if in_research else f'research/{hb["html"]}'
+            parts_html.append(f'<li><a href="{href}"{cls}>{escape(title)}</a></li>')
+    parts_html.append("</ul>")
+
+    parts_html.append('<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">')
+    for lab in manifest["browser_labs"]:
+        if lab.get("authored"):
+            title = lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], lab["title_zh"])
+            lab_prefix = "../../" if in_research else "../"
+            parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}?lang=en">{escape(title)}</a></li>')
+    parts_html.append("</ul>")
+    return "\n".join(parts_html)
+
+
+def site_en_source_digest(manifest: dict) -> str:
+    h = hashlib.sha256()
+    paths = [
+        ROOT / "scripts" / "book_manifest.json",
+        ROOT / "scripts" / "build_site_en.py",
+        ROOT / "scripts" / "build_markdown_helpers.py",
+        INLINE_LAYOUT_PATH,
+    ]
+    for ch in authored_chapters(manifest):
+        paths.append(SRC_EN / ch["file"])
+    for hb in authored_research(manifest):
+        paths.append(RESEARCH_SRC_EN / hb["file"])
+    for p in paths:
+        h.update(str(p.relative_to(ROOT)).encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()[:12]
+
+
+def render_page_en(
+    *,
+    title: str,
+    body_html: str,
+    sidebar_html: str,
+    breadcrumb_label: str,
+    digest: str,
+    zh_counterpart_rel: str,
+    pager_html: str = "",
+    in_research: bool = False,
+) -> str:
+    prefix = "../" if in_research else ""
+    mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
+    inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8")
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="{digest}">
+<title>{escape(title)} · Omni &amp; Speech LM Tutorial</title>
+<style>{SITE_CSS}\n{SITE_EN_EXTRA_CSS}</style>
+<script>
+window.MathJax = {{
+  tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
+  svg: {{ fontCache: "global" }}
+}};
+</script>
+<script defer src="{mathjax_local}"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    {sidebar_html}
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="{prefix}index.html">Home</a> / {escape(breadcrumb_label)}</span>
+      <span class="lang-pill">
+        <a href="{escape(zh_counterpart_rel)}">简体中文</a>
+        <a href="{prefix}../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    {body_html}
+    {pager_html}
+    <footer class="footer-meta">
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code>
+    </footer>
+  </main>
+</div>
+<script>{inline_js}</script>
+</body>
+</html>
+"""
+    validate_url_schemes(page)
+    return page
+
+
+def build() -> int:
+    manifest = load_manifest()
+    chapters = authored_chapters(manifest)
+    handbooks = authored_research(manifest)
+    digest = site_en_source_digest(manifest)
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix=".site-en-build-", dir=ROOT))
+    try:
+        (tmp_dir / "research").mkdir(parents=True, exist_ok=True)
+        for idx, ch in enumerate(chapters):
+            md_path = SRC_EN / ch["file"]
+            raw_md = md_path.read_text(encoding="utf-8")
+            html_body = render_markdown(raw_md)
+            html_body = rewrite_links_for_site_en(html_body, manifest, in_research=False)
+            html_body, toc = assign_heading_ids(html_body)
+            sidebar = render_sidebar_en(manifest, ch["html"], toc, in_research=False)
+
+            pager = ""
+            if idx > 0:
+                prev_ch = chapters[idx - 1]
+                prev_link = f'<a href="{prev_ch["html"]}">← {escape(prev_ch["title_en"])}</a>'
+                next_link = (
+                    f'<a href="{chapters[idx + 1]["html"]}">{escape(chapters[idx + 1]["title_en"])} →</a>'
+                    if idx + 1 < len(chapters) else "<span></span>"
+                )
+                pager = f'<nav class="pager" aria-label="Chapter Pagination">{prev_link}{next_link}</nav>'
+
+            page_html = render_page_en(
+                title=ch["title_en"],
+                body_html=html_body,
+                sidebar_html=sidebar,
+                breadcrumb_label=ch["title_en"],
+                digest=digest,
+                zh_counterpart_rel=f'../site/{ch["html"]}',
+                pager_html=pager,
+                in_research=False,
+            )
+            (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
+
+        for hb in handbooks:
+            md_path = RESEARCH_SRC_EN / hb["file"]
+            raw_md = md_path.read_text(encoding="utf-8")
+            html_body = render_markdown(raw_md)
+            html_body = rewrite_links_for_site_en(html_body, manifest, in_research=True)
+            html_body, toc = assign_heading_ids(html_body)
+            sidebar = render_sidebar_en(manifest, hb["html"], toc, in_research=True)
+            title = hb.get("title_en") or HB_TITLE_EN.get(hb["id"], hb["title_zh"])
+            page_html = render_page_en(
+                title=title,
+                body_html=html_body,
+                sidebar_html=sidebar,
+                breadcrumb_label=f"Research Handbooks / {title}",
+                digest=digest,
+                zh_counterpart_rel=f'../../site/research/{hb["html"]}',
+                in_research=True,
+            )
+            (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        backup = None
+        if OUT_EN.exists():
+            backup = Path(tempfile.mkdtemp(prefix=".publish-backup-", dir=ROOT)) / "site_en"
+            shutil.move(str(OUT_EN), str(backup))
+        try:
+            shutil.move(str(tmp_dir), str(OUT_EN))
+        except Exception:
+            if backup and backup.exists():
+                shutil.move(str(backup), str(OUT_EN))
+            raise
+        finally:
+            if backup and backup.parent.exists():
+                shutil.rmtree(backup.parent, ignore_errors=True)
+    finally:
+        if tmp_dir.exists():
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    print(f"Built site_en/: {len(chapters)} chapters + {len(handbooks)} research pages (digest={digest})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(build())

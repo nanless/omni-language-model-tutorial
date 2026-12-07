@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="c37dd3c7777f">
+<title>Quickstart: 15-Minute Zero-GPU Lab · Omni &amp; Speech LM Tutorial</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<li><a href="index.html">Overview &amp; Navigation</a>
+</li>
+<li><a href="00a_quickstart.html" class="active">Quickstart: 15-Minute Zero-GPU Lab</a>
+<ul class="toc-sub">
+<li><a href="#sec-1">1. Minutes 0–3: Zero-Install Interactive Browser Labs</a></li>
+<li><a href="#sec-2">2. Minutes 3–8: Setting Up the Zero-GPU Local Virtual Environment</a></li>
+<li><a href="#sec-3">3. Minutes 8–15: Running and Reading Your First End-to-End Experiment</a></li>
+<li><a href="#h3-change-one-line-four-quick-explorati">Change One Line: Four Quick Exploration Tasks</a></li>
+<li><a href="#sec-4">4. Next-Step Study Paths &amp;amp; One-Page Quick Reference</a></li>
+</ul>
+</li>
+<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+</li>
+</ul>
+<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
+</li>
+</ul>
+<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul>
+<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+</li>
+<li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+</ul>
+<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
+<li><a href="14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+<li><a href="17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+</li>
+</ul>
+<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
+<li><a href="19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
+<li><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+</ul>
+<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Quickstart: 15-Minute Zero-GPU Lab</span>
+      <span class="lang-pill">
+        <a href="../site/00a_quickstart.html">简体中文</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <h1>Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</h1>
+<p>Before diving into long derivations or configuring a GPU cluster, spend 15 minutes listening to the core trade-offs of audio language models and running your first end-to-end experiment on a standard laptop CPU. None of the steps below require a dedicated GPU or external foundation-model weights.</p>
+<hr />
+<h2 id="sec-1">1. Minutes 0–3: Zero-Install Interactive Browser Labs</h2>
+<p>Without installing Python, open the following two offline single-file HTML labs directly in your browser (please lower your playback volume before pressing play):</p>
+<ol>
+<li><strong><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1: Mel Spectrogram &amp; RVQ Bitrate-Distortion Lab</a></strong>. Increase the residual codebook depth step by step from $Q=1$ to $Q=2$, $Q=4$, and $Q=8$, watching the reconstruction SNR climb while the metallic quantization noise recedes. Then enable the <strong>"Critical Counterexample: Mandarin Four-Tone Preset"</strong> at the bottom to hear how ultra-low-bitrate quantization flattens fundamental frequency ($F_0$) contours and distorts lexical tones.</li>
+<li><strong><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4: Full-Duplex Barge-In &amp; V2V Latency Waterfall Lab</a></strong>. Compare the wait time of a 1150 ms cascaded voice assistant against a 320 ms native full-duplex system, click <strong>"Barge In Now"</strong> to inspect response switching, and turn on <strong>"Critical Counterexample: Cafe Noise &amp; Backchannels"</strong> to observe why silence-only endpointing misclassifies natural listener affirmations.</li>
+</ol>
+<hr />
+<h2 id="sec-2">2. Minutes 3–8: Setting Up the Zero-GPU Local Virtual Environment</h2>
+<p>Open a terminal in the repository root directory containing <code>requirements.txt</code>. Run <code>python3 --version</code> first to confirm Python 3.12 or newer (if the system default is older, substitute an installed <code>python3.13</code> binary).</p>
+<p><strong>macOS / Linux commands:</strong></p>
+<pre><code class="language-bash">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+</code></pre>
+<p><strong>Windows PowerShell commands:</strong></p>
+<pre><code class="language-powershell">py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.quickstart_demo
+</code></pre>
+<p>The base <code>requirements.txt</code> installs only six lightweight packages—<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, and <code>fonttools</code>—and typically finishes in under thirty seconds. If you encounter an issue during setup, consult the quick troubleshooting table below:</p>
+<table>
+<thead>
+<tr>
+<th>Common Symptom</th>
+<th>Likely Cause</th>
+<th>Suggested Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python3: command not found</code></td>
+<td>Python 3.12+ is not installed or missing from <code>PATH</code></td>
+<td>Invoke the explicit interpreter path, or install Python 3.13 and retry</td>
+</tr>
+<tr>
+<td><code>No module named 'codes'</code></td>
+<td>Command was not run from the repository root or omitted <code>-m</code></td>
+<td>Change to the root directory containing <code>requirements.txt</code> and pass <code>-m</code></td>
+</tr>
+<tr>
+<td><code>pip install</code> download timeout</td>
+<td>Transient network congestion on the default package index</td>
+<td>Retry or configure a nearby mirror index for <code>pip</code></td>
+</tr>
+<tr>
+<td>Import error despite prior installation</td>
+<td>Terminal invoked the global system <code>python</code> instead of <code>.venv</code></td>
+<td>Explicitly call <code>.venv/bin/python</code> (or <code>.\.venv\Scripts\python.exe</code> on Windows)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-3">3. Minutes 8–15: Running and Reading Your First End-to-End Experiment</h2>
+<p>Before inspecting the terminal output, work through two quick pencil-and-paper estimates so you know what numbers to expect:</p>
+<ul>
+<li><strong>Estimate 1 (bitrate arithmetic)</strong>: If an audio stream is compressed to 25 frames/s and each codebook stage has $K=4$ centroids (requiring $\log_2 4 = 2$ bits per stage), stacking $Q=4$ stages should yield a total bitrate of $25 \times 2 \times 4 = 200\ \mathrm{bps}$.</li>
+<li><strong>Estimate 2 (latency ratio)</strong>: If a cascaded pipeline spends 300, 200, 350, 220, and 80 ms across its five stages while a native full-duplex system spends 80, 100, 60, and 80 ms, their end-to-end latency ratio should be close to $1150 / 320 \approx 3.59\times$.</li>
+</ul>
+<p>Running <code>.venv/bin/python -m codes.chapters.ch00.quickstart_demo</code> produces the deterministic fixed-seed (<code>seed=2026</code>) result summarized below (labels shown in English):</p>
+<pre><code class="language-text">=== 15-Minute Zero-GPU Quickstart Experiment (seed=2026) ===
+1. 16 kHz vowel waveform: 40960 samples (2.56 s)
+2. 100 Hz Log-Mel spectrogram: shape=(40, 254) -&gt; 4x downsampled 25 Hz frames: shape=(63, 40)
+3. 25 Hz multi-stage RVQ (K=4, 50 bps per stage):
+   Q=1: bitrate =  50.0 bps | Mel reconstruction SNR =  3.35 dB
+   Q=2: bitrate = 100.0 bps | Mel reconstruction SNR =  6.32 dB
+   Q=3: bitrate = 150.0 bps | Mel reconstruction SNR =  7.98 dB
+   Q=4: bitrate = 200.0 bps | Mel reconstruction SNR =  9.43 dB
+4. Voice-to-Voice (V2V) end-to-end latency comparison:
+   Cascaded pipeline (VAD+ASR+LLM+TTS+Network): 1150 ms
+   Native full-duplex (Codec+Dual-Stream+Causal Vocoder+Network): 320 ms (3.59x faster)
+</code></pre>
+<p>These four items capture the core tensions of the entire book. Items 1 and 2 illustrate rate convergence from a 16,000 Hz waveform to a 100 Hz Log-Mel spectrogram and then to 25 Hz frames.</p>
+<p>Item 3 shows how residual vector quantization (RVQ) improves reconstruction SNR from 3.35 dB to 9.43 dB as stages accumulate, while per-stage gains narrow from +2.97 dB down to +1.45 dB. Item 4 highlights the structural latency gap between serial cascaded stages and causal dual-stream execution.</p>
+<p>Next, run the 16 zero-GPU foundational math exercises from Chapter 0 together with the automated unit-test suite to verify that your local workbench is healthy:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m unittest discover -s tests -v
+</code></pre>
+<h3 id="h3-change-one-line-four-quick-explorati">Change One Line: Four Quick Exploration Tasks</h3>
+<p>If you have a few spare minutes, modify one parameter at a time in a temporary copy of <code>quickstart_demo.py</code> to test your intuition:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter Change</th>
+<th>Expected Observation</th>
+<th>Deep-Dive Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change <code>k=4</code> to <code>k=8</code> (3 bits per stage)</td>
+<td>Bitrate rises to 75 bps per stage; reconstruction SNR improves sharply at the same depth, with a larger vocabulary</td>
+<td>Chapter 3</td>
+</tr>
+<tr>
+<td>Change <code>hop_length=160</code> to <code>320</code> (20 ms hop)</td>
+<td>Mel frame rate halves to 50 Hz, coarsening temporal resolution</td>
+<td>Chapter 2</td>
+</tr>
+<tr>
+<td>Increase cascaded <code>VAD_EOT</code> from 300 to 700 ms</td>
+<td>Total latency jumps to 1550 ms, illustrating why endpointing often dominates the critical path</td>
+<td>Chapters 9–10</td>
+</tr>
+<tr>
+<td>Set <code>duration_s</code> to 10.0 s and count 25 Hz frames</td>
+<td>Just 10 seconds produces 250 frames; extrapolate the context pressure for a 1-hour recording</td>
+<td>Chapters 4 &amp; 12</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-4">4. Next-Step Study Paths &amp; One-Page Quick Reference</h2>
+<p>Choose the track below that best fits your background and goals:</p>
+<ul>
+<li><strong>Track A (Weekend Architecture &amp; Decision Overview, 6–8 hours)</strong>: Finish this guide → Chapter 0 Gate 1A → Chapter 1 (six paradigms) → Chapters 9–10 (full-duplex experience, latency budgets, per-minute cost) → Chapter 13 (evaluation red lines and selection tree).</li>
+<li><strong>Track B (Core Algorithm &amp; Voice Agent Engineer, 6-week main track)</strong>: Progress sequentially through Gate 1A → Chapter 1 → Gate 1B → Chapter 2 → Gate 2a → Chapter 3 → Gate 2b → Chapters 4–13 (skip advanced optional subsections and Appendix C on your first pass).</li>
+<li><strong>Track C (Frontier Researcher &amp; Full-Book Study)</strong>: Build on Track B by consulting Appendix C (Gate 3 math toolbox) on demand, reading the five frontier extensions in Chapters 14–18, and running real GPU recipes from the <a href="research/index.html">Layer-2 Source Code &amp; GPU Reproduction Handbooks</a>.</li>
+</ul>
+<p>Whenever you need to double-check notation conventions or the complete document index, return to the <a href="index.html">Overview &amp; Navigation</a>.</p>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations →</a></nav>
+    <footer class="footer-meta">
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>c37dd3c7777f</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

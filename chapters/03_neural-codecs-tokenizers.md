@@ -1,5 +1,7 @@
 # 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器
 
+🌐 **简体中文** ｜ [English](../chapters_en/03_neural-codecs-tokenizers.md)
+
 > **适用范围与复现提示**：本章对应 **关卡 2a（Gate 2a）**，承接第 0 章 [§0.3](00_math-foundations.md#sec-0-3) 量化数学与第 2 章听觉前端。本章承担 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav** 的单一事实归口（SSOT）剖析；多码本自回归排布见第 4 章，全双工状态机见第 9 章，评测总账见第 13 章，无 Tokenizer 连续方案见第 15 章。全章 18 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，交互可视化见 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)。
 
 第 2 章解决了“听见声波”的问题，但只要模型需要**开口发声或在统一离散词表内兼顾听说**，就必须走通对称的双向离散通路：编码器把声波压为极低码率整数符号，解码器或声码器再在数十毫秒内无咔哒地还原为高保真波形。本章依次拆解目标函数与量化梯度、声学编解码器与无查表量化、语义-声学解耦 Tokenizer、超低与变帧率前沿、以及流式声码器架构。

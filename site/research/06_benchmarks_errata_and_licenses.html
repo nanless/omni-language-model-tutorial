@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b7170b2df39e">
-<title>手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="5fbaec21cea2">
+<title>手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -50,6 +50,9 @@ body {
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
@@ -88,7 +91,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: chinese_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="../index.html">导读与导航</a>
 </li>
@@ -155,8 +158,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -169,12 +172,15 @@ window.MathJax = {
   </aside>
   <main class="main">
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</span>
-      <span><a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</span>
+      <span class="lang-pill">
+        <a href="../../site_en/research/06_benchmarks_errata_and_licenses.html">English</a>
+        <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
     </nav>
     <h1>手册 06 · 权威语料全表、定量榜单快照、141 仓许可与勘误总账（HB-06）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文第 13 章与第 16 章，集中托管全书四项高密度查阅资产——55+ 个权威语音/音频/全模态数据集分类全表、绑定 <a href="../../../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 的日期戳定量榜单与商业定价快照、绑定 <a href="../SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>141 仓库四层开源许可审计</strong>，以及全书权威引用与技术规格勘误总账。
+<p><strong>手册定位</strong>：本手册对应正文第 13 章与第 16 章，集中托管全书四项高密度查阅资产——55+ 个权威语音/音频/全模态数据集分类全表、绑定 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 的日期戳定量榜单与商业定价快照、绑定 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>141 仓库四层开源许可审计</strong>，以及全书权威引用与技术规格勘误总账。
 <strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[B-官方文档与论文]</code></strong>；所有数字均回溯至原始论文表格、官方模型卡或日期戳快照，跨文献未覆盖交叉格统一留 <code>—</code>，不做插值补数。</p>
 </blockquote>
 <hr />
@@ -686,7 +692,7 @@ window.MathJax = {
 </table>
 <hr />
 <h2 id="sec-2">2. <code>2026-12</code> SOTA 榜单与商业定价日期戳快照（<code>[B-官方文档与论文]</code>）</h2>
-<p>商业模型版本、API 价格与公开榜单随时间快速漂移。为贯彻全书“恒久原理与易变快照分离”原则，全部时间敏感数据均锁定在 <a href="../../../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（核验基准日 <strong><code>2026-12-07</code></strong>），且每组矩阵均遵守第 13 章八要素披露标准与四条音频评测红线。</p>
+<p>商业模型版本、API 价格与公开榜单随时间快速漂移。为贯彻全书“恒久原理与易变快照分离”原则，全部时间敏感数据均锁定在 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（核验基准日 <strong><code>2026-12-07</code></strong>），且每组矩阵均遵守第 13 章八要素披露标准与四条音频评测红线。</p>
 <h3 id="sec-2-1">2.1 截至 <code>2026-12-07</code> 商业 API 生命周期实况公告</h3>
 <ul>
 <li><strong>Hume AI（EVI 与 Octave TTS API）</strong>：已于 <strong><code>2026-11-13</code> 永久停服</strong>，仅作情绪语音交互技术史参考，不可纳入新生产架构选型。</li>
@@ -1115,7 +1121,7 @@ window.MathJax = {
 </table>
 <hr />
 <h2 id="sec-3">3. 141 仓库四层开源许可审计总账（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
-<p>在语音与全模态开源生态中，仅凭 GitHub 根目录的 <code>LICENSE</code> 徽章判断商用合规性极易导致法务风险。本仓库 <a href="../SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 共锁定核验了 <strong>141 个权威开源项目</strong>（<code>verified_date: 2026-12-07</code>），对每条记录统一执行<strong>四层边界审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
+<p>在语音与全模态开源生态中，仅凭 GitHub 根目录的 <code>LICENSE</code> 徽章判断商用合规性极易导致法务风险。本仓库 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 共锁定核验了 <strong>141 个权威开源项目</strong>（<code>verified_date: 2026-12-07</code>），对每条记录统一执行<strong>四层边界审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 八大分类统计概览（总计 141 仓）</h3>
 <table>
 <thead>
@@ -1500,11 +1506,11 @@ window.MathJax = {
 <ul>
 <li>评测数学原理、四条音频红线与选型决策树：详见正文第 13 章（<code>13_evaluation-benchmarks-selection.md</code>）。</li>
 <li>安全攻防、局部篡改定位、潜空间水印与 2026 年底法规实况：详见正文第 16 章（<code>16_safety-watermarking-privacy.md</code>）。</li>
-<li>机器可读原始快照与锁表：<a href="../../../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>、<a href="../SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 与 <a href="../THIRD_PARTY.md"><code>codes/chapters/ch00/THIRD_PARTY.md</code></a>。</li>
+<li>机器可读原始快照与锁表：<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>、<a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 与 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>codes/chapters/ch00/THIRD_PARTY.md</code></a>。</li>
 </ul>
     
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b7170b2df39e</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>5fbaec21cea2</code>
     </footer>
   </main>
 </div>

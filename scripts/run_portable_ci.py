@@ -24,7 +24,9 @@ def main() -> int:
     py = sys.executable
     t_all = time.monotonic()
     run_step("Chapter Anchors", [py, "scripts/chapter_anchors.py", "--check"])
-    run_step("Style Lint (Strict)", [py, "scripts/style_lint.py", "--strict"])
+    run_step("Bilingual Language Bars", [py, "scripts/language_bars.py", "--check"])
+    run_step("Style Lint ZH (Strict)", [py, "scripts/style_lint.py", "--strict", "chapters", "codes/chapters/ch00/research"])
+    run_step("Style Lint EN (Strict)", [py, "scripts/style_lint.py", "--strict", "--en", "chapters_en", "codes/chapters/ch00/research_en"])
     run_step("Quickstart Demo", [py, "-m", "codes.chapters.ch00.quickstart_demo"])
     run_step("Ch 00 Exercises", [py, "-m", "codes.chapters.ch00.chapter00_exercises"])
 
@@ -41,7 +43,8 @@ def main() -> int:
         run_step(f"Audio Manifest {aud_script.parents[1].name}", [py, "-m", mod, "--check"])
 
     run_step("Unit Tests", [py, "-m", "unittest", "discover", "-s", "tests", "-v"])
-    run_step("Publication Quality Gate", [py, "scripts/quality_check.py"])
+    run_step("Publication Quality Gate (ZH)", [py, "scripts/quality_check.py"])
+    run_step("Publication Quality Gate (EN)", [py, "scripts/quality_check_en.py"])
     print(f"\n=== ALL PORTABLE CI GATES PASSED ({time.monotonic() - t_all:.2f}s) ===")
     return 0
 

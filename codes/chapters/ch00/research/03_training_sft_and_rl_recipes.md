@@ -1,5 +1,7 @@
 # 手册 03 · 预训练、多模态 SFT 与音频 RL 源码实录（HB-03）
 
+🌐 **简体中文** ｜ [English](../research_en/03_training_sft_and_rl_recipes.md)
+
 > **手册定位**：本手册对应正文第 11 章与附录 C `§21.1`，系统整理多卡 GPU 隔离训练环境、本地 `ms-swift-fork` 源码审计、DeepSpeed ZeRO-3 语音输出陷阱机理、`verl-omni` 分布式强化学习、`Lhotse`/`Emilia-Pipe` 数据管线，以及五大开源语音训练框架的工程选型对照。
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。
 

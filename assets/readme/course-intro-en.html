@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni, Speech &amp; Audio Language Models and Real-Time Voice Agents</title>
+<style>
+:root { --bg:#F6F4EF; --panel:#FFFFFF; --ink:#1C1E21; --muted:#5A554D; --accent:#1F5A92; --warm:#B84A2E; --ok:#237263; --line:#DDD7CB; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.68 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif; }
+.wrap { max-width:980px; margin:0 auto; padding:2rem 1.4rem 4rem; }
+.topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; margin-bottom:1.5rem; font-size:.9rem; }
+.pill { display:inline-block; padding:.22rem .7rem; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--accent); text-decoration:none; }
+.pill:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+.hero { background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:10px; padding:2rem 2rem 1.8rem; margin-bottom:1.6rem; }
+.kicker { color:var(--warm); font-weight:700; font-size:.82rem; letter-spacing:.08em; margin:0 0 .5rem; }
+h1 { margin:0 0 .6rem; font-size:clamp(1.6rem,3.4vw,2.2rem); line-height:1.22; }
+.sub { color:var(--muted); margin:0 0 1.2rem; }
+.cta { display:flex; flex-wrap:wrap; gap:.65rem; }
+.btn { display:inline-block; padding:.55rem 1rem; border-radius:7px; text-decoration:none; font-weight:600; font-size:.93rem; border:1px solid var(--accent); color:var(--accent); background:#fff; }
+.btn.primary { background:var(--accent); color:#fff; }
+.btn.ok { border-color:var(--ok); color:var(--ok); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin:1.4rem 0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:1.1rem 1.2rem; }
+.stat { font-size:1.55rem; font-weight:750; color:var(--ink); line-height:1.2; }
+.stat-lbl { font-size:.82rem; color:var(--muted); }
+.labs { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:.85rem; margin-top:.8rem; }
+.lab-link { display:block; padding:.9rem 1rem; background:var(--panel); border:1px solid var(--line); border-left:3.5px solid var(--ok); border-radius:7px; text-decoration:none; color:var(--ink); }
+.lab-link:hover { border-color:var(--accent); }
+.lab-link strong { display:block; color:var(--accent); margin-bottom:.2rem; }
+.lab-link span { font-size:.86rem; color:var(--muted); }
+footer { margin-top:2.2rem; padding-top:1rem; border-top:1px dashed var(--line); font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span>Open-Source Bilingual Monograph · Sister Book to Microphone Array Signal Processing</span>
+    <div>
+      <a class="pill" href="course-intro.html">简体中文版</a>
+      <a class="pill" href="../../site_en/index.html">English Site</a>
+      <a class="pill" href="../../site/index.html">中文站点</a>
+    </div>
+  </div>
+  <section class="hero">
+    <p class="kicker">OMNI, SPEECH &amp; AUDIO LANGUAGE MODELS · VOICE AGENTS</p>
+    <h1>Omni, Speech &amp; Audio Language Models and Real-Time Voice Agents</h1>
+    <p class="sub">From acoustic foundations to full-duplex dialogue, audio RL, heterogeneous quantization, and production voice engineering — with zero-GPU pure-NumPy labs and zero-install offline WebAudio demos.</p>
+    <div class="cta">
+      <a class="btn primary" href="../../site_en/index.html">Open English Course Site</a>
+      <a class="btn" href="../../dist/omni-lm-tutorial-en.pdf">Download English Monograph PDF</a>
+      <a class="btn ok" href="lab/lab01_mel_rvq_codec.html?lang=en">Launch Lab 1: Mel &amp; RVQ</a>
+      <a class="btn ok" href="lab/lab04_duplex_latency_bargein.html?lang=en">Launch Lab 4: Full-Duplex Barge-In</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div class="stat">24 + 7 Docs</div><div class="stat-lbl">Bilingual textbook chapters &amp; Layer-2 source handbooks</div></div>
+    <div class="card"><div class="stat">35 Cores / 331 Ex</div><div class="stat-lbl">Zero-GPU pure-NumPy modules &amp; 211 unit tests</div></div>
+    <div class="card"><div class="stat">143 × 2 Figs</div><div class="stat-lbl">Deterministic ZH &amp; EN lossless scientific figures</div></div>
+    <div class="card"><div class="stat">102 WAV + 6 Labs</div><div class="stat-lbl">Shared-gain listening demos &amp; offline interactive labs</div></div>
+  </section>
+
+  <h2>Six Zero-Install Offline Interactive Browser Labs</h2>
+  <div class="labs">
+    <a class="lab-link" href="lab/lab01_mel_rvq_codec.html?lang=en"><strong>Lab 1 · Mel Spectrogram &amp; RVQ / FSQ</strong><span>Includes one-click Mandarin 4-tone f0 collapse counterexample</span></a>
+    <a class="lab-link" href="lab/lab02_delay_pattern_tmrope.html?lang=en"><strong>Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</strong><span>Step through Flatten / Parallel / Delay / RQ-Depth &amp; 40 ms clocks</span></a>
+    <a class="lab-link" href="lab/lab03_flow_matching_ode.html?lang=en"><strong>Lab 3 · OT-CFM Flow Matching, CFG &amp; Distillation</strong><span>Compare 2-step curved diffusion collapse vs. 2-step MeanFlow</span></a>
+    <a class="lab-link" href="lab/lab04_duplex_latency_bargein.html?lang=en"><strong>Lab 4 · Full-Duplex Barge-In &amp; V2V Latency</strong><span>Includes cafe-noise backchannel false-cutoff counterexample</span></a>
+    <a class="lab-link" href="lab/lab05_grpo_diffro_alignment.html?lang=en"><strong>Lab 5 · GRPO Zero-Variance Collapse &amp; DiffRO</strong><span>Includes all-tied zero-advantage &amp; WER hacking monotone demo</span></a>
+    <a class="lab-link" href="lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 · Heterogeneous Quantization &amp; FOA Spatial</strong><span>Includes full-INT4 vocoder buzz &amp; stereo-to-mono collapse</span></a>
+  </div>
+
+  <footer>Code licensed under MIT; original prose, handbooks &amp; figures under CC BY-NC-SA 4.0 · Fully offline portable with zero external CDN dependencies.</footer>
+</div>
+</body>
+</html>

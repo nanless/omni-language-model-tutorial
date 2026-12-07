@@ -80,6 +80,9 @@ body {
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
@@ -170,6 +173,10 @@ def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool 
                 fname = Path(base).name
                 if fname in chapter_map:
                     return f'{attr}={quote_ch}../{chapter_map[fname]}{frag_part}{quote_ch}'
+            if base.startswith("../../../../"):
+                return f'{attr}={quote_ch}../../{base[len("../../../../"):]}{frag_part}{quote_ch}'
+            if base.startswith("../") and not base.startswith("../../"):
+                return f'{attr}={quote_ch}../../codes/chapters/ch00/{base[len("../"):]}{frag_part}{quote_ch}'
         return match.group(0)
 
     return re.sub(r'(href|src)=(["\'])([^"\']+)\2', fix_href, html_body)
@@ -253,6 +260,7 @@ def render_page(
     sidebar_html: str,
     breadcrumb_label: str,
     digest: str,
+    en_counterpart_rel: str = "../site_en/index.html",
     pager_html: str = "",
     in_research: bool = False,
 ) -> str:
@@ -283,7 +291,10 @@ window.MathJax = {{
   <main class="main">
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="{prefix}index.html">首页</a> / {escape(breadcrumb_label)}</span>
-      <span><a href="{prefix}../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+      <span class="lang-pill">
+        <a href="{escape(en_counterpart_rel)}">English</a>
+        <a href="{prefix}../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
     </nav>
     {body_html}
     {pager_html}
@@ -333,6 +344,7 @@ def build() -> int:
                 sidebar_html=sidebar,
                 breadcrumb_label=ch["title_zh"],
                 digest=digest,
+                en_counterpart_rel=f'../site_en/{ch["html"]}',
                 pager_html=pager,
                 in_research=False,
             )
@@ -351,6 +363,7 @@ def build() -> int:
                 sidebar_html=sidebar,
                 breadcrumb_label=f'源码手册 / {hb["title_zh"]}',
                 digest=digest,
+                en_counterpart_rel=f'../../site_en/research/{hb["html"]}',
                 in_research=True,
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")

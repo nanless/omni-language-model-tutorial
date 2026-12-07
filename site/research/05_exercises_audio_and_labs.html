@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b7170b2df39e">
-<title>手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="5fbaec21cea2">
+<title>手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -50,6 +50,9 @@ body {
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
@@ -88,7 +91,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: chinese_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="../index.html">导读与导航</a>
 </li>
@@ -155,8 +158,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -169,8 +172,11 @@ window.MathJax = {
   </aside>
   <main class="main">
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</span>
-      <span><a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</span>
+      <span class="lang-pill">
+        <a href="../../site_en/research/05_exercises_audio_and_labs.html">English</a>
+        <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
     </nav>
     <h1>手册 05 · 331 道零 GPU 练习、音频套组与 6 个浏览器实验室指南（HB-05）</h1>
 <blockquote>
@@ -542,12 +548,12 @@ pip install -r requirements.txt
 </table>
 <hr />
 <h2 id="sec-4">4. 16 段 CC0 / CC-BY-4.0 真实短语音锚点治理规范（<code>[A-一手源码核验]</code>）</h2>
-<p>纯 NumPy 合成共振峰能够以零版权、零 GPU 成本精准孤立单一物理机制（如混叠或棋盘格噪声），但机械合成音质与自然人声存在明显差距。按照 <a href="../THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 确立的双轨听觉架构，全书在保持合成套组主体的同时，规划引入 <strong>16 段 SHA-256 锁定的真实短语音锚点（每段 2～4 秒）</strong>，用于补齐自然口语听感参照（涵盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响等典型工况）。</p>
+<p>纯 NumPy 合成共振峰能够以零版权、零 GPU 成本精准孤立单一物理机制（如混叠或棋盘格噪声），但机械合成音质与自然人声存在明显差距。按照 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 确立的双轨听觉架构，全书在保持合成套组主体的同时，规划引入 <strong>16 段 SHA-256 锁定的真实短语音锚点（每段 2～4 秒）</strong>，用于补齐自然口语听感参照（涵盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响等典型工况）。</p>
 <p>每段真实音频锚点在合入仓库前，必须同时满足六项硬性准入与登记要求：</p>
 <ol>
 <li><strong>许可白名单</strong>：音源仅限 <strong>CC0 1.0</strong>（如 Mozilla Common Voice 公共领域子集）或 <strong>CC-BY-4.0</strong>（如 LibriSpeech、FLEURS 及明确标注 CC-BY 的 AISHELL-3/VoxPopuli 摘录），拒绝引入任何 <strong>CC-BY-NC</strong>（如 Emilia、WenetSpeech、Expresso）或需签署机构协议的付费/门控语料（如 Fisher、Switchboard、IEMOCAP、CANDOR）。</li>
 <li><strong>时长与体积上限</strong>：严格裁切为 2～4 秒教学短片段，统一单声道 16 kHz / 24 kHz PCM16 编码，不存储完整长录音，兼顾仓库体积与合理教学演示边界。</li>
-<li><strong>保留原许可声明</strong>：在 <a href="../THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 中逐条保留原始许可文本与完整署名，不对第三方录音套用仓库自身的 MIT 或 CC BY-NC-SA 4.0 再许可。</li>
+<li><strong>保留原许可声明</strong>：在 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 中逐条保留原始许可文本与完整署名，不对第三方录音套用仓库自身的 MIT 或 CC BY-NC-SA 4.0 再许可。</li>
 <li><strong>六字段溯源锁表</strong>：每条锚点须在 <code>MANIFEST.json</code> 与 <code>THIRD_PARTY.md</code> 同步登记：<code>原始下载 URL</code>、<code>精确许可证标识</code>、<code>裁剪起止秒数（start_s, end_s）</code>、<code>WAV 文件 SHA-256</code>、<code>完整作者/语料署名</code> 与 <code>关联教学章节与对比目标</code>。</li>
 <li><strong>共享增益与禁止二次修音</strong>：真实锚点若与降噪/量化/编解码对照样本同组呈现，同样适用同组共享导出增益契约，不隐蔽施加响度最大化处理。</li>
 <li><strong>只读完整性验证</strong>：真实锚点一经锁入 <code>MANIFEST.json</code>，由质量门禁校验磁盘字节与登记哈希一致，防止无意覆盖或重编码失真。</li>
@@ -649,13 +655,13 @@ print(&quot;Python core ready:&quot;, schedule_delay_pattern.__name__)
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>全书练习、插图与手册唯一清单 SSOT：详见 <a href="../../../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../COVERAGE.md"><code>COVERAGE.md</code></a>。</li>
-<li>第三方组件与真实短语音锚点许可登记：详见 <a href="../THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
+<li>全书练习、插图与手册唯一清单 SSOT：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>。</li>
+<li>第三方组件与真实短语音锚点许可登记：详见 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
 <li>评测红线、6 组定量榜单快照与 141 仓库四层许可审计：详见 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料、榜单、许可与勘误总账</a>。</li>
 </ul>
     
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b7170b2df39e</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>5fbaec21cea2</code>
     </footer>
   </main>
 </div>

@@ -1,5 +1,7 @@
 # 手册 02 · ASR、TTS 与全模态开源模型推理源码剖析（HB-02）
 
+🌐 **简体中文** ｜ [English](../research_en/02_asr_tts_and_omni_models.md)
+
 > **手册定位**：本手册对应正文第 5～8 章，覆盖本地源码核验的四套流式 ASR 系统（`qwen3-asr-streaming`、`FunASR`、`X-ASR`、`sherpa-asr-mic`），以及六大上游旗舰模型——`Qwen3-Omni`、`CosyVoice 3`、`F5-TTS`、`Audio Flamingo 3`、`Step-Audio-R1` 与 `Meta SAM Audio`——的架构契约、四层许可审计、隔离环境推理配方与 `2026-12` 核验榜单快照。
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；所有上游仓库 URL 与许可证均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。
 

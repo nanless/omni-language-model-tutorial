@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project_slug": "omni-language-model-tutorial",
-  "phase": "chinese_complete",
+  "phase": "bilingual_complete",
   "title_zh": "全模态、语音与音频语言模型及 Voice Agent：从底层原理到工程实践",
   "short_title_zh": "全模态与语音语言模型教程",
   "title_en": "Omni, Speech & Audio Language Models and Real-Time Voice Agents: From Foundations to Production",
@@ -320,6 +320,7 @@
       "file": "README.md",
       "html": "index.html",
       "title_zh": "源码与 GPU 复现研究手册总索引",
+      "title_en": "Source & GPU Reproduction Handbooks Index",
       "authored": true
     },
     {
@@ -327,6 +328,7 @@
       "file": "01_codecs_and_tokenizers.md",
       "html": "01_codecs_and_tokenizers.html",
       "title_zh": "手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现",
+      "title_en": "HB-01 · Neural Audio Codecs & Speech Tokenizers",
       "authored": true
     },
     {
@@ -334,6 +336,7 @@
       "file": "02_asr_tts_and_omni_models.md",
       "html": "02_asr_tts_and_omni_models.html",
       "title_zh": "手册 02 · ASR、TTS 与全模态开源模型推理源码剖析",
+      "title_en": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
       "authored": true
     },
     {
@@ -341,6 +344,7 @@
       "file": "03_training_sft_and_rl_recipes.md",
       "html": "03_training_sft_and_rl_recipes.html",
       "title_zh": "手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录",
+      "title_en": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
       "authored": true
     },
     {
@@ -348,20 +352,23 @@
       "file": "04_serving_edge_and_voice_agents.md",
       "html": "04_serving_edge_and_voice_agents.html",
       "title_zh": "手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码",
+      "title_en": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
       "authored": true
     },
     {
       "id": "hb05",
       "file": "05_exercises_audio_and_labs.md",
       "html": "05_exercises_audio_and_labs.html",
-      "title_zh": "手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南",
+      "title_zh": "手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南",
+      "title_en": "HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips & 6 Browser Labs",
       "authored": true
     },
     {
       "id": "hb06",
       "file": "06_benchmarks_errata_and_licenses.md",
       "html": "06_benchmarks_errata_and_licenses.html",
-      "title_zh": "手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账",
+      "title_zh": "手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账",
+      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 141-Repo Licenses",
       "authored": true
     }
   ],
@@ -370,36 +377,42 @@
       "id": "lab01",
       "file": "assets/readme/lab/lab01_mel_rvq_codec.html",
       "title_zh": "Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室",
+      "title_en": "Lab 1 · Mel Spectrogram & RVQ / FSQ Bitrate-Distortion",
       "authored": true
     },
     {
       "id": "lab02",
       "file": "assets/readme/lab/lab02_delay_pattern_tmrope.html",
       "title_zh": "Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室",
+      "title_en": "Lab 2 · Multi-Stream Delay Pattern & 3D TMRoPE",
       "authored": true
     },
     {
       "id": "lab03",
       "file": "assets/readme/lab/lab03_flow_matching_ode.html",
       "title_zh": "Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室",
+      "title_en": "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation",
       "authored": true
     },
     {
       "id": "lab04",
       "file": "assets/readme/lab/lab04_duplex_latency_bargein.html",
       "title_zh": "Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室",
+      "title_en": "Lab 4 · Full-Duplex Barge-In, Backchannels & V2V Latency",
       "authored": true
     },
     {
       "id": "lab05",
       "file": "assets/readme/lab/lab05_grpo_diffro_alignment.html",
       "title_zh": "Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室",
+      "title_en": "Lab 5 · GRPO Zero-Variance Collapse, DiffRO & Reward Hacking",
       "authored": true
     },
     {
       "id": "lab06",
       "file": "assets/readme/lab/lab06_quantization_vram_spatial.html",
       "title_zh": "Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室",
+      "title_en": "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Collapse",
       "authored": true
     }
   ],

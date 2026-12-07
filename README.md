@@ -1,10 +1,12 @@
 # 全模态、语音与音频语言模型及 Voice Agent · 从底层原理到工程实践
 
-一套面向初学者、算法研究者与实时语音系统工程师的开源系统教材、零 GPU 可运行实验台与交互式课程站点，作为《[麦克风阵列信号处理](../microphone-array-signal-processing/README.md)》的姊妹篇。初次接触音频与全模态大模型时，可以先在浏览器里亲耳听低码率量化如何改变元音和声调、感受级联与全双工之间的 1 秒延迟鸿沟，再用 **15 分钟入门前哨** 跑通纯 NumPy 端到端实验。
+🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[全书 24 篇导读目录](chapters/00_overview.md)** · **[▶ 6 个免安装交互实验室](assets/readme/lab/README.md)** · **[离线静态站点](site/index.html)** · **[合订本 PDF](dist/omni-lm-tutorial.pdf)**
+一套面向初学者、算法研究者与实时语音系统工程师的开源系统教材、零 GPU 可运行实验台与交互式课程站点，承袭《麦克风阵列信号处理》教材体例编写。初次接触音频与全模态大模型时，可以先在浏览器里亲耳听低码率量化如何改变元音和声调、感受级联与全双工之间的 1 秒延迟鸿沟，再用 **15 分钟入门前哨** 跑通纯 NumPy 端到端实验。
 
-**中文完整版已交付：24 篇主文档（导读 + 入门前哨 + 第 0～18 章 + 附录 A/B/C，约 1.85 MB）· 7 篇 Layer-2 源码与 GPU 复现手册（195 KB）· 35 个零 GPU 纯 NumPy 内核 · 331 道可运行练习 · 143 张确定性编号插图 · 102 段确定性试听 WAV（及 16 段 CC0/CC-BY 真实锚点规范）· 6 个免安装双语交互实验室 · 141 个上游开源仓四层许可锁表**。
+**[🌐 在线中文课程站](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[🌐 English Online Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)** · **[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[全书 24 篇导读目录](chapters/00_overview.md)** · **[▶ 6 个免安装交互实验室](assets/readme/lab/README.md)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · **[English PDF](dist/omni-lm-tutorial-en.pdf)**
+
+**中英双语完整版已交付：2 × 24 篇主文档（导读 + 入门前哨 + 第 0～18 章 + 附录 A/B/C）· 2 × 7 篇 Layer-2 源码与 GPU 复现手册 · 35 个零 GPU 纯 NumPy 内核 · 331 道可运行练习 · 2 × 143 张确定性中英双语插图 · 102 段确定性试听 WAV（及 16 段 CC0/CC-BY 真实锚点规范）· 6 个免安装双语交互实验室 · 中英双语静态课程站与标签化 A4 PDF · 141 个上游开源仓四层许可锁表**。
 
 代码采用 [MIT 许可证](LICENSE)，原创正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。
 
@@ -28,7 +30,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 原始麦克风波形每秒包含 16,000～48,000 个采样点，而人类口语语义速率仅约 3～5 个文本词元每秒。现代音频、语音与全模态语言模型的核心任务，就是在跨越三个数量级的速率鸿沟的同时，保住词义、音色、情感副语言、多模态时空同步与亚秒级交互节拍。
 
-| 核心环节 | 解决什么实际问题 | 关键原理与代表路线 | 直达规划章节 |
+| 核心环节 | 解决什么实际问题 | 关键原理与代表路线 | 对应章节 |
 |---|---|---|---|
 | **声学表征与神经编解码** | 怎样把高采样率连续波形压缩为 LLM 可建模且可还原的低帧率序列？ | STFT/Mel、HuBERT/WavLM/AuT 自监督编码、VQ/RVQ/Split-RVQ/FSQ、Mimi/Qwen-TTS-12Hz 与因果声码器 | 第 2～3 章 |
 | **多流与全模态主干架构** | 文本、语音、通用音频与视频帧率各异，如何在一个模型中时空对齐并同步输出？ | Delay Pattern、RQ-Transformer、Thinker–Talker 解耦、3D TMRoPE、Qwen3/3.5-Omni 与 MiMo-Audio | 第 4 章 |

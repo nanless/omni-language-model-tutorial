@@ -1,0 +1,1745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="c37dd3c7777f">
+<title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<li><a href="../index.html">Overview &amp; Navigation</a>
+</li>
+<li><a href="../00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
+</li>
+<li><a href="../00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+</li>
+</ul>
+<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<li><a href="../01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+<li><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+<li><a href="../04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
+</li>
+</ul>
+<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
+<li><a href="../05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li><a href="../06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+</li>
+<li><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul>
+<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+</li>
+<li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li><a href="../13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+</ul>
+<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
+<li><a href="../14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+<li><a href="../17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="../18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+</li>
+</ul>
+<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
+<li><a href="../19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="../20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="../21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
+<li><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
+<li><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
+<li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
+<li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
+<li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html" class="active">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+</ul>
+<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
+<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
+<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="../index.html">Home</a> / Research Handbooks / HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</span>
+      <span class="lang-pill">
+        <a href="../../site/research/06_benchmarks_errata_and_licenses.html">简体中文</a>
+        <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <h1>Handbook 06: Authoritative Corpora, Benchmark Snapshots, 141-Repo Licenses &amp; Errata Ledger (HB-06)</h1>
+<blockquote>
+<p><strong>Handbook Scope</strong>: Companion to Chapters 13 and 16, consolidating four high-density reference assets: a 58-corpus classified catalog, date-stamped quantitative leaderboards and commercial pricing locked to <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, a <strong>141-repository four-layer license audit</strong> tied to <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, and the book-wide citation and technical-specification errata ledger.
+<strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[B-Official Docs &amp; Paper]</code></strong>; every figure traces back to primary paper tables, official model cards, or date-stamped snapshots, leaving unmeasured cross-paper cells as <code>—</code> without interpolation.</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. Classified Catalog of Authoritative Speech, Audio &amp; Omni Corpora (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>To streamline dataset selection and legal auditing, this section groups <strong>58 authoritative training and evaluation corpora</strong> across seven domains, explicitly documenting each corpus's <strong>license and commercial boundary</strong>.</p>
+<h3 id="sec-1-1">1.1 ASR &amp; Large-Scale Speech Pre-Training Corpora (15 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: left;">Scale &amp; Languages</th>
+<th style="text-align: left;">Acoustic Domain &amp; Annotations</th>
+<th style="text-align: left;">License &amp; Commercial Boundary</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>LibriSpeech</strong></td>
+<td style="text-align: left;">~1,000 h; English</td>
+<td style="text-align: left;">16 kHz audiobook read speech (<code>clean</code>/<code>other</code>)</td>
+<td style="text-align: left;">CC-BY-4.0 (commercial OK)</td>
+<td style="text-align: left;">Panayotov et al., ICASSP 2015</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Libri-Light</strong></td>
+<td style="text-align: left;">~60,000 h; English</td>
+<td style="text-align: left;">Unlabeled audiobooks for SSL &amp; semi-supervised training</td>
+<td style="text-align: left;">CC-BY-4.0</td>
+<td style="text-align: left;"><code>arXiv:1912.07875</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LibriHeavy</strong></td>
+<td style="text-align: left;">~50,000 h; English</td>
+<td style="text-align: left;">Audiobooks retaining casing, punctuation, and prior context</td>
+<td style="text-align: left;">CC-BY-4.0 (commercial OK)</td>
+<td style="text-align: left;"><code>arXiv:2309.08105</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GigaSpeech</strong></td>
+<td style="text-align: left;">10,000 h labeled; English</td>
+<td style="text-align: left;">Multi-domain podcasts, audiobooks, videos (<code>XS</code>–<code>XL</code>)</td>
+<td style="text-align: left;">Research scripts; verify source audio terms separately</td>
+<td style="text-align: left;"><code>arXiv:2106.06909</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GigaSpeech 2</strong></td>
+<td style="text-align: left;">~30,000 h; Thai/Indonesian/Vietnamese</td>
+<td style="text-align: left;">Low-resource automated scraping and pseudo-label refinement</td>
+<td style="text-align: left;">Open research terms</td>
+<td style="text-align: left;"><code>arXiv:2406.11546</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WenetSpeech</strong></td>
+<td style="text-align: left;">10,000+ h strong labels; Mandarin</td>
+<td style="text-align: left;">10 web video &amp; podcast domains (includes meeting split)</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0 (non-commercial)</strong></td>
+<td style="text-align: left;"><code>arXiv:2110.03370</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MLS</strong></td>
+<td style="text-align: left;">~50,500 h; 8 European languages</td>
+<td style="text-align: left;">44.5k h EN + 6k h DE/NL/FR/ES/IT/PT/PL</td>
+<td style="text-align: left;">CC-BY-4.0</td>
+<td style="text-align: left;"><code>arXiv:2012.03411</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Common Voice</strong></td>
+<td style="text-align: left;">Tens of thousands h; 100+ languages</td>
+<td style="text-align: left;">Crowdsourced read speech with demographic tags</td>
+<td style="text-align: left;"><strong>CC0 1.0 (public domain)</strong></td>
+<td style="text-align: left;"><code>arXiv:1912.06670</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VoxPopuli</strong></td>
+<td style="text-align: left;">~400k h raw / 1.8k h labeled; 15–23 langs</td>
+<td style="text-align: left;">European Parliament speeches and simultaneous interpreting</td>
+<td style="text-align: left;">CC0 / CC-BY-4.0</td>
+<td style="text-align: left;"><code>arXiv:2101.00390</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>The People's Speech</strong></td>
+<td style="text-align: left;">~30,000+ h; mostly English</td>
+<td style="text-align: left;">Public-domain hearings and podcasts; commercially clean</td>
+<td style="text-align: left;">CC-BY / CC0 variants</td>
+<td style="text-align: left;"><code>arXiv:2111.09348</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>YODAS v1 / v3</strong></td>
+<td style="text-align: left;">v3 reaches <strong>1.1M+ h</strong>; <strong>147 languages</strong></td>
+<td style="text-align: left;">CC-licensed web video audio; v3 adds high-bandwidth stereo</td>
+<td style="text-align: left;">CC-BY / research terms</td>
+<td style="text-align: left;">v1 <code>arXiv:2406.00899</code>; v3 <code>arXiv:2609.29448</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FLEURS</strong></td>
+<td style="text-align: left;">~2,000+ h; <strong>102 languages</strong></td>
+<td style="text-align: left;">Parallel read speech (ASR / translation / language ID)</td>
+<td style="text-align: left;">CC-BY-4.0</td>
+<td style="text-align: left;"><code>arXiv:2205.12446</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CoVoST 2</strong></td>
+<td style="text-align: left;">~2,800 h; 21-&gt;EN / EN-&gt;15</td>
+<td style="text-align: left;">Speech translation built on Common Voice</td>
+<td style="text-align: left;">CC-BY-4.0</td>
+<td style="text-align: left;"><code>arXiv:2010.05171</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>AISHELL-1 / 2 / 4</strong></td>
+<td style="text-align: left;">178 h / 1,000 h / 120 h; Mandarin</td>
+<td style="text-align: left;">1 indoor clean, 2 multi-device industrial, 4 8-mic meeting array</td>
+<td style="text-align: left;">1 Apache-2.0; 2/4 non-commercial academic</td>
+<td style="text-align: left;"><code>1709.05522</code> / <code>1808.10583</code> / <code>2104.03603</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>AMI / AliMeeting / CHiME-7/8</strong></td>
+<td style="text-align: left;">100 h / 120 h / multi-corpus; EN/ZH</td>
+<td style="text-align: left;">Far-field multi-mic meetings with heavy overlap &amp; diarization</td>
+<td style="text-align: left;">Academic / challenge terms (AMI CC-BY)</td>
+<td style="text-align: left;">MLMI 2005; <code>2110.07393</code>; <code>2306.13734</code> / <code>2407.16447</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-2">1.2 TTS, Zero-Shot Cloning &amp; Paralinguistic Emotion Corpora (9 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: left;">Scale &amp; Languages</th>
+<th style="text-align: left;">Acoustic Domain &amp; Annotations</th>
+<th style="text-align: left;">License &amp; Commercial Boundary</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Emilia / Emilia-Large / Emilia2</strong></td>
+<td style="text-align: left;">Initial 101k+ h; 6 languages</td>
+<td style="text-align: left;">In-the-wild speech cleaned via <code>Emilia-Pipe</code> for zero-shot TTS</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0 (frequent NC contagion source)</strong></td>
+<td style="text-align: left;"><code>2407.05361</code> / <code>2501.15907</code> / <code>2611.13614</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WenetSpeech4TTS</strong></td>
+<td style="text-align: left;">12,800 h; Mandarin</td>
+<td style="text-align: left;">Quality-tiered Mandarin TTS corpus</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;"><code>arXiv:2406.05763</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>AISHELL-3</strong></td>
+<td style="text-align: left;">~85 h (88,035 clips); Mandarin</td>
+<td style="text-align: left;">44.1 kHz multi-speaker synthesis across 218 speakers</td>
+<td style="text-align: left;">Apache-2.0 / CC-BY-4.0</td>
+<td style="text-align: left;"><code>arXiv:2010.11567</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Expresso</strong></td>
+<td style="text-align: left;">~40 h; English (4 actors)</td>
+<td style="text-align: left;">48 kHz studio speech in 26 styles (whisper, laugh, etc.)</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;"><code>arXiv:2308.05725</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>ESD</strong></td>
+<td style="text-align: left;">&gt;29 h (35,000 clips); EN/ZH</td>
+<td style="text-align: left;">5 parallel emotions tailored to expressive voice cloning</td>
+<td style="text-align: left;">Academic &amp; teaching request</td>
+<td style="text-align: left;">Zhou et al., ICASSP 2021</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>IEMOCAP</strong></td>
+<td style="text-align: left;">~12 h (10,039 / 5,531 4-class); EN</td>
+<td style="text-align: left;">Dyadic acted AV + mocap emotion and continuous valence</td>
+<td style="text-align: left;"><strong>Gated academic only (USC SAIL)</strong></td>
+<td style="text-align: left;">Busso et al., <em>LRE</em> 2008</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MSP-Podcast</strong></td>
+<td style="text-align: left;">v2.0 ~409 h (6,000+ speakers); EN</td>
+<td style="text-align: left;">Natural podcast categorical emotion and arousal/valence</td>
+<td style="text-align: left;"><strong>Gated academic only (DTA)</strong></td>
+<td style="text-align: left;">Busso et al., <em>IEEE TAC</em></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MELD / RAVDESS</strong></td>
+<td style="text-align: left;">13k clips / 7,356 files; English</td>
+<td style="text-align: left;">Multi-party sitcom multimodal SER / 24-actor 8 emotions</td>
+<td style="text-align: left;">MELD <strong>GPL-3.0</strong>; RAVDESS commercial requires license</td>
+<td style="text-align: left;"><code>arXiv:1810.02508</code>; <em>PLoS ONE</em> 2018</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>EmoBox / VocalSound / NonSpeech7k</strong></td>
+<td style="text-align: left;">32 SER sets / 21k sounds / 7,014 clips</td>
+<td style="text-align: left;">14-language unified SER benchmark &amp; non-verbal vocalizations</td>
+<td style="text-align: left;">EmoBox <strong>MIT</strong>; VocalSound/NonSpeech7k open research</td>
+<td style="text-align: left;"><code>2406.07162</code> / <code>2205.03433</code> / <code>2509.14946</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-3">1.3 Spoken Dialogue, Voice Assistants &amp; Full-Duplex Corpora (9 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: left;">Scale &amp; Languages</th>
+<th style="text-align: left;">Modality &amp; Interaction Traits</th>
+<th style="text-align: left;">License &amp; Commercial Boundary</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Fisher English</strong></td>
+<td style="text-align: left;">~1,960 h (dual-channel 8 kHz); EN</td>
+<td style="text-align: left;">Real dual-track phone conversations; core Moshi duplex training set</td>
+<td style="text-align: left;"><strong>Paid LDC membership license</strong></td>
+<td style="text-align: left;">LREC 2004 (LDC2004S13)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Switchboard-1</strong></td>
+<td style="text-align: left;">~260 h (~2,400 calls); English</td>
+<td style="text-align: left;">Dual-channel spontaneous phone calls with disfluency tags</td>
+<td style="text-align: left;"><strong>Paid LDC membership license</strong></td>
+<td style="text-align: left;">ICASSP 1992 (LDC97S62)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CANDOR Corpus</strong></td>
+<td style="text-align: left;">&gt;850 h (1,656 video calls); EN</td>
+<td style="text-align: left;">Unscripted dyadic AV conversations with survey metadata</td>
+<td style="text-align: left;"><strong>Research application (BetterUp)</strong></td>
+<td style="text-align: left;"><em>Science Advances</em> 2023</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Seamless Interaction</strong></td>
+<td style="text-align: left;"><strong>&gt;4,000 h</strong> (4,000+ speakers); EN</td>
+<td style="text-align: left;">Face-to-face HD audio-video plus facial/body behavioral tags</td>
+<td style="text-align: left;">Meta research license</td>
+<td style="text-align: left;"><code>arXiv:2506.22554</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DuplexChat</strong></td>
+<td style="text-align: left;"><strong>415,357 h</strong> (282k EN + 132k JA)</td>
+<td style="text-align: left;">Large-scale dual-track full-duplex podcasts via separation &amp; repair</td>
+<td style="text-align: left;">Open pipeline and dataset release</td>
+<td style="text-align: left;"><code>arXiv:2607.04941</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SpokenWOZ / DailyTalk</strong></td>
+<td style="text-align: left;">249 h (5,700 dialogs) / 20 h; EN</td>
+<td style="text-align: left;">Spoken task-oriented slot filling / studio dialogue TTS</td>
+<td style="text-align: left;">SpokenWOZ <strong>CC-BY-NC-4.0</strong>; DailyTalk <strong>CC-BY-SA-4.0</strong></td>
+<td style="text-align: left;"><code>2305.13040</code> / <code>2207.01063</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VoiceAssistant-400K / InstructS2S-200K</strong></td>
+<td style="text-align: left;">400k / 200k instruction pairs; EN</td>
+<td style="text-align: left;">S2S assistant fine-tuning sets rewritten for spoken style &amp; TTS</td>
+<td style="text-align: left;">Open research (HF)</td>
+<td style="text-align: left;"><code>2408.16725</code> / <code>2409.06666</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>StyleTalk / PodcastFillers</strong></td>
+<td style="text-align: left;">Style-paired dialogs / ~145 h; EN</td>
+<td style="text-align: left;">Same-text multi-style replies / 85k filler &amp; breath events</td>
+<td style="text-align: left;">Open research / CC</td>
+<td style="text-align: left;"><code>2402.12786</code> / <code>2203.15135</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Magic Data Full-Duplex / HumDial-FDBench</strong></td>
+<td style="text-align: left;">~15 h dual-track / challenge sets; ZH/EN</td>
+<td style="text-align: left;">Natural overlap, laughter, backchannels, and live interruptions</td>
+<td style="text-align: left;">Open research / challenge release</td>
+<td style="text-align: left;"><code>2509.04093</code> / <code>2604.21406</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-4">1.4 General Audio Events, Captioning, QA &amp; Acoustic Reasoning Corpora (8 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: left;">Scale</th>
+<th style="text-align: left;">Annotation Type &amp; Use Case</th>
+<th style="text-align: left;">License &amp; Source Risks</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>AudioSet</strong></td>
+<td style="text-align: left;">~2.08M 10 s clips</td>
+<td style="text-align: left;">632-class weak ontology labels (speech/music/SFX)</td>
+<td style="text-align: left;">Metadata CC-BY-4.0; YouTube link rot</td>
+<td style="text-align: left;">Gemmeke et al., ICASSP 2017</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FSD50K</strong></td>
+<td style="text-align: left;">&gt;50,000 Freesound clips</td>
+<td style="text-align: left;">200-class human-verified strong event labels</td>
+<td style="text-align: left;">Mixed per-clip CC0 / CC-BY / CC-BY-NC</td>
+<td style="text-align: left;"><code>arXiv:2010.00475</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>AudioCaps / Clotho v2.1</strong></td>
+<td style="text-align: left;">~50k captions / 6,972 clips (5,929 public)</td>
+<td style="text-align: left;">Human audio captioning &amp; text-to-SFX evaluation</td>
+<td style="text-align: left;">Open research / Zenodo non-commercial</td>
+<td style="text-align: left;">NAACL 2019; <code>arXiv:1910.09387</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>WavCaps</strong></td>
+<td style="text-align: left;">~400,000 audio-text pairs</td>
+<td style="text-align: left;">LLM-rewritten captions over Freesound/BBC SFX/AudioSet</td>
+<td style="text-align: left;">Mixed sources (<strong>includes NC BBC SFX</strong>)</td>
+<td style="text-align: left;"><code>arXiv:2303.17395</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Auto-ACD / AudioSetCaps</strong></td>
+<td style="text-align: left;">&gt;1.9M / 1.9M+ audio-text pairs</td>
+<td style="text-align: left;">AV-fused, CLAP-filtered large-scale audio captions</td>
+<td style="text-align: left;">Open research metadata</td>
+<td style="text-align: left;"><code>2309.11500</code> / <code>2411.18953</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAQA-5M / DeSTA-AQA5M</strong></td>
+<td style="text-align: left;">5M QA pairs / 5M self-generated (7k h)</td>
+<td style="text-align: left;">Open-ended audio SFT &amp; anti-forgetting self-generated alignment</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>2305.10790</code> / <code>2507.02768</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CoTA (Audio-Reasoner)</strong></td>
+<td style="text-align: left;"><strong>1.2M</strong> structured CoT samples</td>
+<td style="text-align: left;">Plan -&gt; perceive -&gt; reason -&gt; summarize multi-step audio CoT</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>arXiv:2503.02318</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>TACOS / CompA</strong></td>
+<td style="text-align: left;">~12k clips / compositional pairs</td>
+<td style="text-align: left;">Timestamp-aligned fine captions / event order &amp; attribute binding</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>2505.07609</code> / <code>2310.08753</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-5">1.5 Music &amp; Joint Audio-Video (Omni) Corpora (7 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: left;">Scale</th>
+<th style="text-align: left;">Core Use &amp; Modality Coupling</th>
+<th style="text-align: left;">License &amp; Commercial Boundary</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>MusicCaps / LP-MusicCaps</strong></td>
+<td style="text-align: left;">5.5k expert / 2.2M pseudo captions</td>
+<td style="text-align: left;">Text-to-music eval &amp; large-scale music caption alignment</td>
+<td style="text-align: left;">CC-BY-SA-4.0 / CC-BY-4.0 (verify YouTube sources)</td>
+<td style="text-align: left;"><code>2301.11325</code> / <code>2307.16372</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MusicBench</strong></td>
+<td style="text-align: left;">&gt;52,000 music clips</td>
+<td style="text-align: left;">Theory-controllable descriptions (chords, meter, key, tempo)</td>
+<td style="text-align: left;">Open research (HF)</td>
+<td style="text-align: left;"><code>arXiv:2311.08355</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MTG-Jamendo / FMA</strong></td>
+<td style="text-align: left;">&gt;55k tracks / 106k tracks</td>
+<td style="text-align: left;">Genre, instrument, mood auto-tagging &amp; MIR analysis</td>
+<td style="text-align: left;">Per-track Creative Commons (contains NC subsets)</td>
+<td style="text-align: left;"><code>1906.06735</code> / <code>1612.01840</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SongDescriber (SDD)</strong></td>
+<td style="text-align: left;">706 tracks / ~1.1k human captions</td>
+<td style="text-align: left;">Rights-clean music captioning and retrieval benchmark</td>
+<td style="text-align: left;">CC-BY-SA-4.0 + CC audio</td>
+<td style="text-align: left;"><code>arXiv:2311.10057</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VGGSound</strong></td>
+<td style="text-align: left;">~200,000 10 s videos</td>
+<td style="text-align: left;">&gt;300 visually visible sound-source AV classes</td>
+<td style="text-align: left;">CC-BY-4.0 metadata; YouTube source</td>
+<td style="text-align: left;"><code>arXiv:2004.14368</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MUSIC-AVQA / VALOR</strong></td>
+<td style="text-align: left;">45.8k QA / 32k+1M videos</td>
+<td style="text-align: left;">Spatiotemporal instrument QA &amp; tri-modal AV-text pre-training</td>
+<td style="text-align: left;">MUSIC-AVQA <strong>CC-BY-NC-4.0</strong>; VALOR MIT scripts</td>
+<td style="text-align: left;"><code>2203.14072</code> / <code>2304.08345</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ego4D</strong></td>
+<td style="text-align: left;"><strong>3,670 h</strong> egocentric AV</td>
+<td style="text-align: left;">Wearable first-person diarization, active speaker, and memory</td>
+<td style="text-align: left;"><strong>Gated non-commercial agreement required</strong></td>
+<td style="text-align: left;"><code>arXiv:2110.07058</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-6">1.6 Spatial Audio, Speech Enhancement &amp; Embodied/Industrial Corpora (5 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset / Challenge Corpus</th>
+<th style="text-align: left;">Scale &amp; Format</th>
+<th style="text-align: left;">Core Purpose</th>
+<th style="text-align: left;">License &amp; Boundary</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>URGENT 2024–2026 Challenge</strong></td>
+<td style="text-align: left;">Multi-rate multi-degradation SE benchmark</td>
+<td style="text-align: left;">Denoising, dereverberation, BWE, declipping, and packet-loss concealment</td>
+<td style="text-align: left;">Open challenge academic terms</td>
+<td style="text-align: left;"><code>2506.01611</code> / <code>2505.23212</code> / <code>2601.13531</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OmniTalk (SING)</strong></td>
+<td style="text-align: left;">Synthetic &amp; real wearable directional speech</td>
+<td style="text-align: left;">Single-mic physical microstructure localization &amp; directional ASR</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>arXiv:2504.08907</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LIBERO-Audio</strong></td>
+<td style="text-align: left;">8 contact-acoustic robot manipulation tasks</td>
+<td style="text-align: left;">Waveform-level causal auditory history bound to arm trajectories</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>arXiv:2610.16313</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DCASE 2025 / 2026 Task 2</strong></td>
+<td style="text-align: left;">Multi-machine industrial acoustic scenes</td>
+<td style="text-align: left;">Few-shot / noise-aware unsupervised anomalous sound detection (ASD)</td>
+<td style="text-align: left;">CC-BY / challenge terms</td>
+<td style="text-align: left;"><code>2506.10097</code> / <code>2606.01578</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio-Alpaca</strong></td>
+<td style="text-align: left;">~15,000 preference triples</td>
+<td style="text-align: left;">Text-to-audio and speech generation DPO preference alignment</td>
+<td style="text-align: left;">Open research (HF)</td>
+<td style="text-align: left;"><code>arXiv:2404.09956</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-1-7">1.7 Safety/Spoofing, Multilingual Tonal, Clinical &amp; Bioacoustic Corpora (5 Items)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dataset / Benchmark Corpus</th>
+<th style="text-align: left;">Scale &amp; Task</th>
+<th style="text-align: left;">Primary Evaluation Dimensions</th>
+<th style="text-align: left;">License &amp; Boundary</th>
+<th style="text-align: left;">Primary Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>ASVspoof 5 / CodecFake+</strong></td>
+<td style="text-align: left;">Crowdsourced deepfakes / 31 neural codec fakes</td>
+<td style="text-align: left;">Utterance anti-spoofing, a-DCF, and cross-codec generalization</td>
+<td style="text-align: left;"><strong>ASVspoof 5 non-commercial research terms</strong></td>
+<td style="text-align: left;">Official <code>asvspoof5</code> release</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>AudioSafetyBench / SACRED-Bench / JALMBench</strong></td>
+<td style="text-align: left;">Multi-category jailbreak &amp; safety suites</td>
+<td style="text-align: left;">Acoustic jailbreaks, adversarial perturbations, and safe refusal</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>2604.08867</code> / <code>2511.10222</code> / <code>2505.17568</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SwitchLingua / CS-Dialogue / AfriSpeech</strong></td>
+<td style="text-align: left;">Large multilingual CS / 104 h ZH-EN / African clinical EN</td>
+<td style="text-align: left;">Code-switching, low-resource accents, and regional ASR robustness</td>
+<td style="text-align: left;">Open research</td>
+<td style="text-align: left;"><code>2506.00087</code> / <code>2502.18913</code> / <code>2502.03945</code> / <code>2511.14255</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Speech Accessibility Project / Bridge2AI-Voice v2.0</strong></td>
+<td style="text-align: left;">Dysarthric speech / NIH neurological &amp; respiratory voice</td>
+<td style="text-align: left;">Accessible ASR, Parkinson's/depression &amp; respiratory screening</td>
+<td style="text-align: left;">Strict IRB approval and data-use agreement</td>
+<td style="text-align: left;"><code>2507.22047</code>; MARVEL eval in <code>2508.20717</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Perch 2.0 / NatureLM-audio Bioacoustics</strong></td>
+<td style="text-align: left;">Cross-species avian, terrestrial, and marine libraries</td>
+<td style="text-align: left;">Zero-shot bioacoustic classification, retrieval, and QA</td>
+<td style="text-align: left;">Open scientific &amp; conservation research</td>
+<td style="text-align: left;"><code>2508.04665</code> / <code>2512.03219</code> / <code>2411.07186</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-2">2. <code>2026-12</code> SOTA Leaderboards &amp; Commercial Pricing Snapshot (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>Commercial model revisions, API pricing, and leaderboard standings drift rapidly. To keep durable principles separate from volatile numbers, all time-sensitive figures are pinned in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (reference date <strong><code>2026-12-07</code></strong>) under Chapter 13's eight-element disclosure rules and four audio evaluation red lines.</p>
+<h3 id="sec-2-1">2.1 Commercial API Lifecycle Notices as of <code>2026-12-07</code></h3>
+<ul>
+<li><strong>Hume AI (EVI &amp; Octave TTS APIs)</strong>: <strong>Permanently shut down on <code>2026-11-13</code></strong>; retained only for historical reference in expressive voice interfaces and excluded from new production architectures.</li>
+<li><strong>OpenAI <code>gpt-live-1.1</code></strong>: Launched <strong><code>2026-11-19</code></strong> with per-minute full-duplex session billing (<strong><code>$0.05/min</code></strong> active, <strong><code>$0.02/min</code></strong> standby), running alongside token-billed <code>gpt-realtime-2.1</code> (audio input <code>$32/1M</code>, cached audio input <code>$0.40/1M</code>, audio output <code>$64/1M</code>).</li>
+<li><strong>Google DeepMind <code>gemini-4-live</code></strong>: Released <strong><code>2026-12-02</code></strong> with measured <strong><code>0.39 s</code></strong> first-audio latency, native Proactive Video, unified <code>thinking_level</code>, official <strong><code>79.6%</code></strong> on Tau Voice v2, and an effective call cost near <strong><code>$0.023/min</code></strong>.</li>
+<li><strong>Meta Llama 4 Scout / Maverick</strong>: As of the verification date, open checkpoints ship without a native audio input encoder; voice apps require an external audio tower or cascaded ASR.</li>
+</ul>
+<h3 id="sec-2-2">2.2 Six Core Like-for-Like SOTA Matrices (<code>reports/snapshots/2026-12.json</code>)</h3>
+<h4 id="h4-matrix-a-open-asr-leaderboard-hf-8-d">Matrix A: Open ASR Leaderboard (HF 8-Dataset English Mean + Unified EN/ZH Frame)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;">Params</th>
+<th style="text-align: left;">Architecture</th>
+<th style="text-align: center;">Open ASR Avg WER (%) $\downarrow$</th>
+<th style="text-align: center;">RTFx $\uparrow$</th>
+<th style="text-align: center;">Qwen3-ASR Unified LS-other / AISHELL-2 / SpeechIO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-ASR-1.7B</strong></td>
+<td style="text-align: center;">1.7B</td>
+<td style="text-align: left;">AuT / Qwen3 LLM</td>
+<td style="text-align: center;"><strong>5.59</strong></td>
+<td style="text-align: center;">— (0.6B C=128 hits 2,000x)</td>
+<td style="text-align: center;"><strong>3.38%</strong> / <strong>2.71%</strong> / <strong>2.88%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NVIDIA Canary-Qwen-2.5B</strong></td>
+<td style="text-align: center;">2.5B</td>
+<td style="text-align: left;">FastConformer / Qwen</td>
+<td style="text-align: center;">5.63</td>
+<td style="text-align: center;">418.28</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>IBM Granite-Speech-3.3-8B</strong></td>
+<td style="text-align: center;">8B</td>
+<td style="text-align: left;">Conformer / Granite</td>
+<td style="text-align: center;">5.85</td>
+<td style="text-align: center;">31.0</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>NVIDIA Parakeet-TDT-0.6B v2</strong></td>
+<td style="text-align: center;">0.6B</td>
+<td style="text-align: left;">FastConformer / TDT</td>
+<td style="text-align: center;">6.05</td>
+<td style="text-align: center;"><strong>3,386.02</strong></td>
+<td style="text-align: center;">— (CC-BY-4.0 weights; English speed Pareto leader)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Microsoft Phi-4-Multimodal</strong></td>
+<td style="text-align: center;">5.6B</td>
+<td style="text-align: left;">Conformer / MoLoRA</td>
+<td style="text-align: center;">6.14</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">— (MIT)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI Whisper-large-v3</strong></td>
+<td style="text-align: center;">1.55B</td>
+<td style="text-align: left;">Transformer Enc-Dec</td>
+<td style="text-align: center;">7.44</td>
+<td style="text-align: center;">145.51</td>
+<td style="text-align: center;">3.97% / 5.06% / 7.56%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI Whisper-large-v3-turbo</strong></td>
+<td style="text-align: center;">809M</td>
+<td style="text-align: left;">32-Enc / 4-Dec</td>
+<td style="text-align: center;">7.83</td>
+<td style="text-align: center;">200.0</td>
+<td style="text-align: center;">—</td>
+</tr>
+</tbody>
+</table>
+<p>Mandarin 4-dataset unified average CER (AISHELL-1/2 plus two WenetSpeech splits, source <code>arXiv:2501.14350</code>): <strong><code>FireRedASR2-LLM</code> 2.89%</strong>, <code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>, <code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>, <code>Seed-ASR</code> <strong>3.33%</strong>, <code>SenseVoice-L</code> <strong>4.47%</strong>, <code>Paraformer-Large</code> <strong>4.56%</strong>, and <code>Whisper-large-v3</code> <strong>9.86%</strong>.</p>
+<h4 id="h4-matrix-b-zero-shot-tts-seed-tts-eval">Matrix B: Zero-Shot TTS (<code>Seed-TTS-Eval</code>) &amp; Neural Codec Reconstruction (<code>LibriSpeech test-clean</code>)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Zero-Shot TTS Model</th>
+<th style="text-align: center;">Open</th>
+<th style="text-align: center;">Params</th>
+<th style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
+<th style="text-align: center;"><code>test-en</code> SIM-o $\uparrow$</th>
+<th style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
+<th style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
+<th style="text-align: center;"><code>test-hard</code> CER (%) $\downarrow$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Human (Ground Truth)</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">2.14</td>
+<td style="text-align: center;">0.734</td>
+<td style="text-align: center;">1.26</td>
+<td style="text-align: center;">0.755</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-TTS-12Hz-1.7B-Base</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">1.7B</td>
+<td style="text-align: center;"><strong>1.24</strong></td>
+<td style="text-align: center;">— (10-lang Tab. 6)</td>
+<td style="text-align: center;">0.77</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CosyVoice 3 (RL / Tab. 5)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">0.5B–1.5B</td>
+<td style="text-align: center;">1.45</td>
+<td style="text-align: center;">0.720</td>
+<td style="text-align: center;"><strong>0.71</strong></td>
+<td style="text-align: center;">0.781</td>
+<td style="text-align: center;"><strong>5.83</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VoxCPM2 (48 kHz Tokenizer-Free)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">2.0B</td>
+<td style="text-align: center;">1.84</td>
+<td style="text-align: center;"><strong>0.753</strong></td>
+<td style="text-align: center;">0.97</td>
+<td style="text-align: center;"><strong>0.795</strong></td>
+<td style="text-align: center;">8.13</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>F5-TTS</strong> (NC weights)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">0.3B</td>
+<td style="text-align: center;">1.83</td>
+<td style="text-align: center;">0.647</td>
+<td style="text-align: center;">1.56</td>
+<td style="text-align: center;">0.741</td>
+<td style="text-align: center;">8.67</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>IndexTTS 2</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">1.5B</td>
+<td style="text-align: center;">2.23</td>
+<td style="text-align: center;">0.706</td>
+<td style="text-align: center;">1.03</td>
+<td style="text-align: center;">0.765</td>
+<td style="text-align: center;">7.12</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VibeVoice-1.5B</strong> (90 min)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">1.5B</td>
+<td style="text-align: center;">3.04</td>
+<td style="text-align: center;">0.689</td>
+<td style="text-align: center;">1.16</td>
+<td style="text-align: center;">0.744</td>
+<td style="text-align: center;">—</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Neural Codec (<code>LibriSpeech test-clean</code>)</th>
+<th style="text-align: center;">Causal</th>
+<th style="text-align: center;">Frame Rate / Bitrate</th>
+<th style="text-align: center;">PESQ-WB $\uparrow$</th>
+<th style="text-align: center;">STOI $\uparrow$</th>
+<th style="text-align: center;">UTMOS $\uparrow$</th>
+<th style="text-align: center;">SIM $\uparrow$</th>
+<th style="text-align: center;">dWER / Recon WER (%) $\downarrow$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz (16-cb)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">12.5 Hz / 2.20 kbps</td>
+<td style="text-align: center;"><strong>3.21</strong></td>
+<td style="text-align: center;"><strong>0.96</strong></td>
+<td style="text-align: center;"><strong>4.16</strong></td>
+<td style="text-align: center;"><strong>0.95</strong></td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mimi (16-cb / 8-cb / 6-cb)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">12.5 Hz / 2.20 / 1.10 / 0.83 kbps</td>
+<td style="text-align: center;">2.88 / 2.26 / 1.99</td>
+<td style="text-align: center;">0.94 / 0.90 / 0.89</td>
+<td style="text-align: center;">3.87 / 3.50 / 3.43</td>
+<td style="text-align: center;">0.87 / 0.70 / —</td>
+<td style="text-align: center;">— / 6.91 / —</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>X-Codec 2.0 (FSQ 65536)</strong></td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">50.0 Hz / 0.80 kbps</td>
+<td style="text-align: center;">2.44</td>
+<td style="text-align: center;">0.92</td>
+<td style="text-align: center;">4.13</td>
+<td style="text-align: center;">0.82</td>
+<td style="text-align: center;">2.47 (HuBERT-L)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FocalCodec-S@50-65k</strong> (80 ms)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">50.0 Hz / 0.80 kbps</td>
+<td style="text-align: center;">— (omitted by authors)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">3.85</td>
+<td style="text-align: center;">0.970</td>
+<td style="text-align: center;">3.68 (Whisper-s)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>ZipCodec</strong> (160 ms)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;"><strong>6.25 Hz</strong> / 0.80 kbps</td>
+<td style="text-align: center;">— (omitted by authors)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><strong>3.89</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><strong>2.83</strong> (Whisper-s)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="h4-matrix-c-audio-reasoning-full-duplex">Matrix C: Audio Reasoning, Full-Duplex Voice Agents &amp; Omni Benchmarks</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;">Open</th>
+<th style="text-align: center;">MMAU (%)</th>
+<th style="text-align: center;">MMAR (%)</th>
+<th style="text-align: center;">VoiceBench</th>
+<th style="text-align: center;">Big-Bench Audio (S2T)</th>
+<th style="text-align: center;">WorldSense (%)</th>
+<th style="text-align: center;">Daily-Omni (%)</th>
+<th style="text-align: center;">Video-MME (%) (Explicit Mode)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen3.5-Omni-Plus</strong></td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;"><strong>82.2</strong></td>
+<td style="text-align: center;">80.0</td>
+<td style="text-align: center;"><strong>93.1</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">62.8</td>
+<td style="text-align: center;">84.68</td>
+<td style="text-align: center;">83.7 (w/ audio)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gemini 3.1 Pro (Preview)</strong></td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">81.1</td>
+<td style="text-align: center;"><strong>83.7</strong></td>
+<td style="text-align: center;">88.9</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><strong>65.5</strong></td>
+<td style="text-align: center;">82.79</td>
+<td style="text-align: center;">— (Gemini 3 Pro: <strong>88.6</strong> w/o sub)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Step-Audio-R1</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">77.7</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;"><strong>98.7</strong></td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B-Thinking</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">77.6 (v05.15.25)</td>
+<td style="text-align: center;">66.4</td>
+<td style="text-align: center;">89.5</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">54.1</td>
+<td style="text-align: center;">73.60</td>
+<td style="text-align: center;">— (Instruct: 70.5 w/o sub)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MiniCPM-o 4.5 (9B)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">55.7</td>
+<td style="text-align: center;"><strong>80.2</strong></td>
+<td style="text-align: center;">83.22 (Short w/ audio)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LongCat-Flash-Omni (560B/27B)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">60.89</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">78.2 (w/ audio; OmniBench <strong>61.38</strong>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio Flamingo 3 (7B +Think)</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">74.26</td>
+<td style="text-align: center;">60.1</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">— (MMAU-Pro 51.7)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MiMo-Audio-7B-Instruct</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">81.68 (v05.15.25)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">72.9</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">— (orig. split 59.2; split drift!)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Qwen2.5-Omni-7B</strong></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">65.60 (v05.15.25: 71.0+)</td>
+<td style="text-align: center;">56.7</td>
+<td style="text-align: center;">74.12</td>
+<td style="text-align: center;">54.2</td>
+<td style="text-align: center;">45.4</td>
+<td style="text-align: center;">62.07</td>
+<td style="text-align: center;">64.3 (w/o sub) / 72.4 (w/ sub)</td>
+</tr>
+</tbody>
+</table>
+<p>Key Full-Duplex &amp; Voice Agent anchors:</p>
+<ul>
+<li><strong>Full-Duplex-Bench v1</strong>: <code>NVIDIA PersonaPlex</code> achieves <strong>0.070 s</strong> smooth turn-taking latency (Smooth TOR <code>0.992</code>, Barge-in TOR <code>1.000</code>). <code>NVIDIA NemotronLabs VoiceChat (11B)</code> trims pause false takeover to <strong>0.153</strong> (synthetic) / <strong>0.255</strong> (CANDOR), reaching <strong>93.0%</strong> backchannel recovery in v1.5.</li>
+<li><strong>Full-Duplex-Bench v3</strong> (real disfluent speech + multi-step tools): <code>GPT-Realtime</code> scores <strong>0.600</strong> Pass@1 and <strong>0.876</strong> tool selection; <code>Gemini Live 3.1</code> hits <strong>0.540</strong> Pass@1 with <strong>4.25 s</strong> task latency; cascaded baseline (Whisper+GPT-4o+TTS) drops to <strong>0.450</strong> Pass@1, <strong>10.12 s</strong> latency, and <strong>33.0%</strong> interruption rate.</li>
+<li><strong>VoiceAgentBench</strong> (<code>2510.07978</code>): Reveals that <strong><code>Qwen2.5-Omni 7B</code></strong> reaches <strong>99.75%</strong> tool selection accuracy yet collapses to <strong>0.51%</strong> on structured JSON parameter filling, compared against <strong>82.52%</strong> for cascaded <code>Whisper-v3 + Qwen3-8B</code> and <strong>79.81%</strong> for <code>Kimi-Audio 7B</code>.</li>
+<li><strong>$\tau^3$-Voice (late 2026)</strong>: Specialized voice agents lead (<code>Ava Zero</code> <strong>91.0%</strong>, <code>phonic-1.1</code> <strong>89.9%</strong>, <code>gpt-live-1</code> <strong>81.7%</strong>, <code>gemini-4-live</code> official Tau Voice v2 <strong>79.6%</strong>, <code>Qwen3.5-Omni-Plus-Realtime</code> <strong>53.7%</strong>), far ahead of early cascaded baselines (<strong>31.2%</strong>).</li>
+<li><strong>Three canonical long-audio benchmarks</strong>: Standardized on <strong><code>BLAB</code></strong> (<code>arXiv:2505.03054</code>), <strong><code>AudioMarathon</code></strong> (<code>arXiv:2510.07293</code>), and <strong><code>VoiceGiraffe</code></strong> (<code>arXiv:2605.27976</code>).</li>
+</ul>
+<h3 id="sec-2-3">2.3 Commercial Voice API vs. Self-Hosted GPU Unit Economics (<code>2026-12</code>)</h3>
+<p>All rows normalize to one <strong>5.0-minute, 10-turn workload</strong>: 40% user speech, 40% agent speech, 20% silence, 20% barge-in TTS waste, 2,040 synthesized characters total, and a 1,000-token system prompt:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Architecture &amp; Representative Stack</th>
+<th style="text-align: left;">Transport</th>
+<th style="text-align: center;">All-In Cost (USD/min)</th>
+<th style="text-align: left;">Dominant Cost Driver &amp; Engineering Warning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Budget WebRTC cascade</strong> (AssemblyAI + GPT-4o-mini + Aura-2)</td>
+<td style="text-align: left;">WebRTC</td>
+<td style="text-align: center;"><strong><code>$0.016–$0.020</code></strong></td>
+<td style="text-align: left;">TTS drives ~65% of cost; text LLM often &lt; 5%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Standard PSTN cascade</strong> (Deepgram Flux + GPT-5-mini + Cartesia/ElevenLabs Flash + SIP)</td>
+<td style="text-align: left;">PSTN/SIP</td>
+<td style="text-align: center;"><strong><code>$0.035–$0.046</code></strong></td>
+<td style="text-align: left;">TTS (~40%) + telephony trunk (~25%); heavy barge-in adds 15%–35% TTS waste</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google <code>gemini-4-live</code></strong> (2026-12-02)</td>
+<td style="text-align: left;">WebRTC/WS</td>
+<td style="text-align: center;"><strong><code>~$0.023</code></strong></td>
+<td style="text-align: left;">0.39 s TTFA; Live API <strong>lacks context caching</strong>, so long calls need <code>contextWindowCompression</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Google <code>gemini-3.8-live</code> / AWS Nova 2 Sonic</strong></td>
+<td style="text-align: left;">WebRTC/SIP</td>
+<td style="text-align: center;"><strong><code>$0.025–$0.042</code></strong></td>
+<td style="text-align: left;">Both converge near <code>$3 in / $12 out</code> per 1M audio tokens (25 tok/s)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.1</code></strong> (2026-11-19)</td>
+<td style="text-align: left;">WebRTC/SIP</td>
+<td style="text-align: center;"><strong><code>$0.050</code> active / <code>$0.020</code> standby</strong></td>
+<td style="text-align: left;">Flat per-minute billing removes quadratic multi-turn compounding</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code> (prefix cache hit)</strong></td>
+<td style="text-align: left;">WebRTC</td>
+<td style="text-align: center;"><strong><code>$0.043–$0.110</code></strong></td>
+<td style="text-align: left;">Cached audio input receives a 98.75% discount (<code>$0.40/1M</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code> (cache-busting anti-pattern)</strong></td>
+<td style="text-align: left;">WebRTC</td>
+<td style="text-align: center;"><strong><code>$0.152–$0.470+</code></strong></td>
+<td style="text-align: left;"><strong>Mutating <code>instructions</code> mid-call triggers $O(K^2)$ full-price re-billing, spiking cost 3.5x–8x</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Self-hosted PersonaPlex-7B FP16</strong> (1xH100, 35% diurnal utilization)</td>
+<td style="text-align: left;">WebRTC</td>
+<td style="text-align: center;"><strong><code>$0.033–$0.042</code></strong></td>
+<td style="text-align: left;">HBM bandwidth caps concurrency at 4–5 calls/GPU; unquantized offers no savings</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Self-hosted <code>vLLM-Omni</code> FP8 disaggregated</strong> (1xH100, 35% util., excl. staff)</td>
+<td style="text-align: left;">WebRTC</td>
+<td style="text-align: center;"><strong><code>$0.0033–$0.0048</code></strong></td>
+<td style="text-align: left;">Sustains 35–50 streams/GPU; adding <code>$15,000/mo</code> MLOps labor sets breakeven at <strong>278k min/mo</strong> (vs. <code>$0.06</code> API), <strong>517k min/mo</strong> (vs. <code>$0.035</code>), or <strong>1.071M min/mo</strong> (vs. <code>$0.020</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-3">3. 141-Repository Four-Layer Open-Source License Audit (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>Relying solely on a GitHub root <code>LICENSE</code> badge exposes commercial deployments to severe legal hazards. <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> locks <strong>141 authoritative open-source repositories</strong> (<code>verified_date: 2026-12-07</code>), auditing every entry across <strong>four orthogonal boundaries</strong>: <strong>(1) code license x (2) weight license x (3) upstream training-data inheritance x (4) embedded third-party dependencies</strong>.</p>
+<h3 id="sec-3-1">3.1 Summary of 8 Categories in <code>SOURCES.lock.json</code> (141 Repositories Total)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Category</th>
+<th style="text-align: left;">Domain</th>
+<th style="text-align: center;">Locked Repos</th>
+<th style="text-align: left;">Representative High-Risk License Patterns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>Cat 1</strong></td>
+<td style="text-align: left;">Audio Encoders, Neural Codecs &amp; Tokenizers</td>
+<td style="text-align: center;"><strong>15</strong></td>
+<td style="text-align: left;">Mimi (MIT/Apache code + CC-BY-4.0 weights), EnCodec/X-Codec2 (MIT code + CC-BY-NC weights), NeuCodec (all-Apache-2.0 clean)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 2</strong></td>
+<td style="text-align: left;">Open Omni-Modal &amp; End-to-End S2S Models</td>
+<td style="text-align: center;"><strong>25</strong></td>
+<td style="text-align: left;">Qwen2.5-Omni size split, Gemma generational switch, Voxtral modality split, Audio Flamingo/Freeze-Omni research-only NC</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 3</strong></td>
+<td style="text-align: left;">ASR, TTS, Music, SFX &amp; AV Generation Models</td>
+<td style="text-align: center;"><strong>29</strong></td>
+<td style="text-align: left;">Emilia NC contagion, NeMo task split, LTX-2/Fish/IndexTTS revenue &amp; non-compete caps, SAM Audio gated terms</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 4</strong></td>
+<td style="text-align: left;">Training, Fine-Tuning &amp; RL Frameworks</td>
+<td style="text-align: center;"><strong>16</strong></td>
+<td style="text-align: left;"><code>ms-swift</code>/<code>verl-omni</code>/<code>Lhotse</code> all Apache-2.0; <code>Unsloth</code> core vs. AGPL-3.0 Studio UI split</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 5</strong></td>
+<td style="text-align: left;">Serving &amp; On-Device Inference Runtimes</td>
+<td style="text-align: center;"><strong>15</strong></td>
+<td style="text-align: left;">Runtimes mostly Apache-2.0/MIT/BSD-3, but check loaded weights (e.g., <code>sherpa-onnx</code> ONNX exports &amp; TRT container EULAs)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 6</strong></td>
+<td style="text-align: left;">Voice Agents, Full-Duplex, VAD &amp; Turn Detection</td>
+<td style="text-align: center;"><strong>13</strong></td>
+<td style="text-align: left;"><code>livekit/turn-detector</code> framework lock-in, <code>TEN</code> non-OSI non-compete clauses, <code>pyannote</code> HF gated token</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 7</strong></td>
+<td style="text-align: left;">Evaluation Frameworks, Benchmarks &amp; Metrics</td>
+<td style="text-align: center;"><strong>17</strong></td>
+<td style="text-align: left;">15 core benchmarks + <code>MMAR</code> + <code>EmoBox</code>; <code>Full-Duplex-Bench</code> CC-BY-NC; <code>dynamic-superb</code> mixed multi-source terms</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Cat 8</strong></td>
+<td style="text-align: left;">Safety, Watermarking, Forensics &amp; Avatars</td>
+<td style="text-align: center;"><strong>11</strong></td>
+<td style="text-align: left;"><code>AudioSeal</code> unified to MIT; <code>LivePortrait</code>/<code>Ditto</code> bundle non-commercial InsightFace detectors; <code>asvspoof5</code> lacks root LICENSE</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-3-2">3.2 Fourteen High-Risk Open-Source License Gotchas (<code>L01</code>–<code>L14</code>)</h3>
+<p>This table mirrors <code>four_layer_license_gotchas</code> in <code>reports/snapshots/2026-12.json</code> as a mandatory pre-launch legal checklist:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">ID</th>
+<th style="text-align: left;">Project / Repository</th>
+<th style="text-align: left;">Code License</th>
+<th style="text-align: left;">Hidden Weight / Data / Dependency Trap</th>
+<th style="text-align: left;">Commercial Compliance Guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>L01</strong></td>
+<td style="text-align: left;"><code>QwenLM/Qwen2.5-Omni</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Same-repo size split</strong>: <code>7B</code> is Apache-2.0, but <strong><code>3B</code> uses Qwen Research License (NC)</strong></td>
+<td style="text-align: left;">Use <code>7B</code> or fully Apache-2.0 <code>Qwen3-Omni-30B-A3B</code> in production</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L02</strong></td>
+<td style="text-align: left;"><code>google-deepmind/gemma</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Generational license shift</strong>: <code>Gemma 3n</code> carries custom Gemma Terms (AUP); <strong><code>Gemma 4</code> weights moved to Apache-2.0</strong></td>
+<td style="text-align: left;">Upgrade edge products to Gemma 4 to avoid custom AUP review overhead</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L03</strong></td>
+<td style="text-align: left;"><code>mistralai/mistral-inference</code> (Voxtral)</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Same-family modality split</strong>: Voxtral Speech/Realtime are Apache-2.0, while <strong><code>Voxtral-4B-TTS</code> is CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;">Commercial ASR/understanding OK; use Qwen3-TTS/CosyVoice 3 or license TTS separately</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L04</strong></td>
+<td style="text-align: left;"><code>NVIDIA/NeMo</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Same-repo task split</strong>: <code>Parakeet-TDT v2/v3</code> &amp; <code>Canary v2</code> are CC-BY-4.0, while <strong><code>Sortformer</code> &amp; <code>Canary v1</code> are CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;">Commercial ASR is clean; obtain enterprise rights or alternatives for diarization</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L05</strong></td>
+<td style="text-align: left;"><code>F5-TTS</code> / <code>Spark-TTS</code> / <code>X-Codec 2.0</code></td>
+<td style="text-align: left;">MIT / Apache-2.0</td>
+<td style="text-align: left;"><strong>Training-corpus NC inheritance</strong>: pre-trained weights inherit <code>Emilia</code> <strong>CC-BY-NC-4.0 / NC-SA</strong></td>
+<td style="text-align: left;">Do not ship pre-trained weights commercially; retrain on clean audio or pick <code>CosyVoice 3</code>/<code>Qwen3-TTS</code>/<code>VoxCPM2</code>/<code>NeuCodec</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L06</strong></td>
+<td style="text-align: left;"><code>EnCodec</code> / <code>AudioCraft</code> / <code>MMAudio</code> / <code>Seamless</code></td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;"><strong>Classic code/weight split</strong>: MIT code, <strong>CC-BY-NC-4.0</strong> weights (SeamlessExpressive also gated NC)</td>
+<td style="text-align: left;">Academic baselines only; contrast with <strong><code>AudioSeal</code>, relicensed fully to MIT</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L07</strong></td>
+<td style="text-align: left;"><code>livekit/turn-detector</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Framework-locked weight license</strong>: LiveKit Model License forbids running weights outside LiveKit Agents</td>
+<td style="text-align: left;">In Pipecat or custom WebRTC, substitute pure <strong>BSD-2-Clause</strong> <strong><code>pipecat-ai/smart-turn</code> (v3)</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L08</strong></td>
+<td style="text-align: left;"><code>TEN-framework</code> / <code>TEN-VAD</code></td>
+<td style="text-align: left;">Apache-2.0 + clauses</td>
+<td style="text-align: left;"><strong>Non-OSI restrictions</strong>: bans end-user device deployment and Agora-competitive usage</td>
+<td style="text-align: left;">Require legal sign-off; prefer pure <strong>MIT</strong> <strong><code>snakers4/silero-vad</code></strong> for general VAD</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L09</strong></td>
+<td style="text-align: left;"><code>unslothai/unsloth</code></td>
+<td style="text-align: left;">Apache-2.0 / AGPL-3.0</td>
+<td style="text-align: left;"><strong>Core vs. UI split</strong>: core <code>unsloth/*</code> is Apache-2.0, while <strong>Studio UI/CLI are AGPL-3.0</strong></td>
+<td style="text-align: left;">Depend only on the core Python library in proprietary SaaS; isolate Studio UI</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L10</strong></td>
+<td style="text-align: left;"><code>LTX-2</code> / <code>Fish Speech</code> / <code>IndexTTS</code></td>
+<td style="text-align: left;">Apache-2.0 / Custom</td>
+<td style="text-align: left;"><strong>Revenue &amp; non-compete caps</strong>: <code>LTX-2</code> free <code>&lt;$10M ARR</code>; <code>Fish S2-Pro</code> <code>&lt;$500k</code>; <code>IndexTTS</code> carries Bilibili scale &amp; anti-competitor clauses</td>
+<td style="text-align: left;">Verify startup revenue thresholds; enterprises must secure commercial licenses</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L11</strong></td>
+<td style="text-align: left;"><code>LivePortrait</code> / <code>Ditto</code></td>
+<td style="text-align: left;">MIT / Apache-2.0</td>
+<td style="text-align: left;"><strong>Embedded non-commercial dependency</strong>: bundled <strong>InsightFace</strong> face/landmark weights are non-commercial only</td>
+<td style="text-align: left;">Swap in commercially clean detectors (e.g., Apache-2.0/MIT MediaPipe) before shipping</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L12</strong></td>
+<td style="text-align: left;"><code>Audio Flamingo</code> / <code>Freeze-Omni</code> / <code>LLaMA-Omni</code> / <code>SongGeneration</code></td>
+<td style="text-align: left;">MIT / Apache-2.0 / Custom</td>
+<td style="text-align: left;"><strong>Research-only NC weights</strong>: NVIDIA OneWay NC, VITA Research-Only, ICTNLP, and Tencent academic clauses</td>
+<td style="text-align: left;">Limit to benchmarks and baselines; for commercial duplex models consider <strong><code>PersonaPlex</code></strong> (NVIDIA Open Model License)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L13</strong></td>
+<td style="text-align: left;"><code>pyannote-audio</code> / <code>sam-audio</code></td>
+<td style="text-align: left;">MIT / SAM License</td>
+<td style="text-align: left;"><strong>HF gating &amp; custom terms</strong>: <code>pyannote</code> needs accepted terms + <code>HF_TOKEN</code>; <code>sam-audio</code> binds Meta's custom SAM License</td>
+<td style="text-align: left;">Manage gated tokens in CI/CD and clear SAM AUP &amp; trade compliance with legal</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>L14</strong></td>
+<td style="text-align: left;"><code>asvspoof5</code> / <code>dynamic-superb</code></td>
+<td style="text-align: left;"><strong>No root LICENSE</strong></td>
+<td style="text-align: left;">Missing root license defaults to all rights reserved; underlying datasets mix CC0, GPL, and NC terms</td>
+<td style="text-align: left;">Keep strictly inside internal academic evaluation; never bundle into commercial releases</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-3-3">3.3 Fifteen Verified Canonical Upstream Repository Migrations</h3>
+<p>Use the verified canonical URLs on the right in all writing and automation scripts to avoid stale organization names, 404 errors, or unofficial forks:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Stale Shorthand / Old Path</th>
+<th style="text-align: left;">Verified Canonical URL (in <code>SOURCES.lock.json</code>)</th>
+<th style="text-align: left;">Migration &amp; Verification Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Tencent/Freeze-Omni</code></td>
+<td style="text-align: left;"><code>https://github.com/VITA-MLLM/Freeze-Omni</code></td>
+<td style="text-align: left;">Officially hosted under <code>VITA-MLLM</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NVIDIA/AudioFlamingo</code></td>
+<td style="text-align: left;"><code>https://github.com/NVIDIA/audio-flamingo</code></td>
+<td style="text-align: left;">Canonical repo name is lowercase hyphenated</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ntu-spml/Full-Duplex-Bench</code></td>
+<td style="text-align: left;"><code>https://github.com/DanielLin94144/Full-Duplex-Bench</code></td>
+<td style="text-align: left;">Code in first-author repo; HF dataset under <code>ntu-spml</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>VoiceBench</code></td>
+<td style="text-align: left;"><code>https://github.com/MatthewCYM/VoiceBench</code></td>
+<td style="text-align: left;">Official evaluation code repository</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>VoxServe</code></td>
+<td style="text-align: left;"><code>https://github.com/vox-serve/vox-serve</code></td>
+<td style="text-align: left;">Both org and repo are <code>vox-serve</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>volcengine/verl</code></td>
+<td style="text-align: left;"><code>https://github.com/verl-project/verl</code> &amp; <code>verl-project/verl-omni</code></td>
+<td style="text-align: left;">Migrated to <code>verl-project</code>; audio/omni RL lives in <code>verl-omni</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>THUDM/GLM-4-Voice</code></td>
+<td style="text-align: left;"><code>https://github.com/zai-org/GLM-4-Voice</code></td>
+<td style="text-align: left;">Zhipu organization migrated to <code>zai-org</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>livekit/turn-detector</code></td>
+<td style="text-align: left;"><code>https://huggingface.co/livekit/turn-detector</code></td>
+<td style="text-align: left;">Weights on HF; plugin code bundled in <code>livekit/agents</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>OpenBMB/MiniCPM-o</code></td>
+<td style="text-align: left;"><code>https://github.com/OpenBMB/MiniCPM-V</code> (plus <code>OpenBMB/MiniCPM-o</code>)</td>
+<td style="text-align: left;">Mainline docs merged under <code>MiniCPM-V</code>; weights <code>openbmb/MiniCPM-o-4_5</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>HKUSTAudio/xcodec2</code></td>
+<td style="text-align: left;"><code>https://github.com/zhenye234/X-Codec-2.0</code> (HF <code>HKUSTAudio/xcodec2</code>)</td>
+<td style="text-align: left;">Training source and HF org Hub hosted separately</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>OpenBMB/llama.cpp-omni</code></td>
+<td style="text-align: left;"><code>https://github.com/OpenBMB/llama.cpp-omni</code> (upstream <code>tc-mb/llama.cpp-omni</code>)</td>
+<td style="text-align: left;">Official org mirror tracking core maintainer repo</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Aria-K-Y/BigCodec</code></td>
+<td style="text-align: left;"><code>https://github.com/Aria-K-Alethia/BigCodec</code></td>
+<td style="text-align: left;">Verified canonical author GitHub handle</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>microsoft/Phi-4-multimodal</code></td>
+<td style="text-align: left;"><code>https://huggingface.co/microsoft/Phi-4-multimodal-instruct</code></td>
+<td style="text-align: left;">Native HF Hub and <code>transformers</code> release; no standalone GitHub repo</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>MMAR</code></td>
+<td style="text-align: left;"><code>https://github.com/ddlBoJack/MMAR</code> (HF <code>datasets/BoJack/MMAR</code>)</td>
+<td style="text-align: left;">Verified directly from primary source (Apache-2.0)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>EmoBox</code></td>
+<td style="text-align: left;"><code>https://github.com/emo-box/EmoBox</code></td>
+<td style="text-align: left;">Verified directly from primary source (MIT License)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-4">4. Authoritative Citation &amp; Technical Specification Errata Ledger (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>Multi-round primary-source verification established a zero-tolerance CI citation gate before drafting began. The two tables below list only <strong>verified canonical truth</strong>; every future revision, translation, or citation must adhere strictly to this ledger.</p>
+<h3 id="sec-4-1">4.1 High-Confusion arXiv IDs &amp; Canonical Benchmark Names</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Target</th>
+<th style="text-align: left;">Verified ID / Canonical Name</th>
+<th style="text-align: left;">Common Confusion Traps &amp; Safeguards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>SyncLLM</strong></td>
+<td style="text-align: left;"><strong><code>arXiv:2409.15594</code></strong> (Veluri et al., EMNLP 2024)</td>
+<td style="text-align: left;">Last three digits are <code>594</code>; do not confuse with an unrelated combinatorics preprint from the same month</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hibiki / Hibiki-Zero</strong></td>
+<td style="text-align: left;"><strong><code>arXiv:2502.03382</code></strong> (follow-up <strong><code>arXiv:2602.11072</code></strong>)</td>
+<td style="text-align: left;">Kyutai real-time simultaneous speech translation; avoid colliding with a same-month number-theory preprint</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Step-Audio Series</strong></td>
+<td style="text-align: left;">v1 <strong><code>arXiv:2502.11946</code></strong>; v2 <code>2507.16632</code>; R1 <code>2511.15848</code></td>
+<td style="text-align: left;">Last five digits of v1 are <code>11946</code>; distinct from a same-month privacy RLHF preprint</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SELM</strong></td>
+<td style="text-align: left;"><strong><code>arXiv:2312.09747</code></strong> (ICASSP 2024)</td>
+<td style="text-align: left;">Discrete speech enhancement LM archived in <code>2312</code>, not an earlier medical segmentation preprint</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>YODAS v1 / v3</strong></td>
+<td style="text-align: left;">v1 <strong><code>arXiv:2406.00899</code></strong> (ASRU 2023); v3 <strong><code>arXiv:2609.29448</code></strong></td>
+<td style="text-align: left;">Large multilingual corpus; v1 archived in <code>2406</code>, not a low-light vision diffusion preprint</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>UniPASE</strong></td>
+<td style="text-align: left;"><strong><code>arXiv:2604.14606</code></strong> (URGENT 2026 #1 objective)</td>
+<td style="text-align: left;">Year-month prefix is <code>2604</code>; guard against digit transpositions when transcribing</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio Safety Benchmark Family</strong></td>
+<td style="text-align: left;"><strong><code>AudioSafetyBench / AudioGuard</code></strong> (<code>2604.08867</code>), <strong><code>SACRED-Bench</code></strong> (<code>2511.10222</code>), <strong><code>JALMBench</code></strong> (<code>2505.17568</code>), <strong><code>AJailBench</code></strong> (<code>2505.15406</code>), <strong><code>Omni-SafetyBench</code></strong> (<code>2508.07173</code>)</td>
+<td style="text-align: left;">Use only verified full primary benchmark names and arXiv IDs; retire informal community shorthand</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Long-Audio Benchmark Family</strong></td>
+<td style="text-align: left;"><strong><code>BLAB</code></strong> (<code>2505.03054</code>), <strong><code>AudioMarathon</code></strong> (<code>2510.07293</code>), <strong><code>VoiceGiraffe</code></strong> (<code>2605.27976</code>)</td>
+<td style="text-align: left;">Distinguish these three formal hour-scale retrieval and long multi-turn voice memory benchmarks</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-4-2">4.2 Ten Key Technical Specifications &amp; Homonym Disambiguations</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">No.</th>
+<th style="text-align: left;">Model / Paper</th>
+<th style="text-align: left;">Verified Ground Truth (Book-Wide Canonical Fact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong><code>Qwen3.5-Omni</code></strong> vs. <strong><code>Qwen3-Omni</code></strong></td>
+<td style="text-align: left;"><code>Qwen3.5-Omni</code> (<code>2604.15804</code>) is a closed-API <strong>3:1 hybrid-attention (Gated DeltaNet) MoE</strong> family (Plus/Flash/Light, 256k context + ARIA alignment). The <strong>open Apache-2.0 <code>30B-A3B</code> checkpoint is <code>Qwen3-Omni</code> (<code>2509.17765</code>)</strong>; never conflate them</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong><code>MiMo-Audio</code></strong> (<code>2512.23808</code>)</td>
+<td style="text-align: left;"><code>MiMo-Audio-Tokenizer</code> trains internally with <strong>20-level RVQ</strong> (vocab <code>[1024, 1024, 128x18]</code>, 25 Hz); <strong><code>MiMo-Audio-7B</code></strong> models its <strong>first 8 RVQ levels</strong> (200 tok/s) compressed via a $4\times$ Patch Encoder to <strong>6.25 Hz</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong><code>SING</code></strong> (<code>2504.08907</code>)</td>
+<td style="text-align: left;">Wearable spatial speech LLM using a <strong>single mono microphone plus a physical microstructure</strong> (not multi-mic beamforming), achieving <code>25.72°</code> mean DoA error and <code>5.3</code> WER on OmniTalk</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>Two Papers Named <code>Avatar Forcing</code></strong></td>
+<td style="text-align: left;"><strong><code>arXiv:2601.00664</code></strong> (KAIST/NTU/CVPR 2026) is <em>Avatar Forcing</em> (interactive causal diffusion forcing + label-free DPO, ~500 ms latency); <strong><code>arXiv:2603.14331</code></strong> (ZJU/Kling) is <em>AvatarForcing</em> (local future-window single-step streaming denoising). Always cite ID and affiliation</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong><code>Mind the Gap!</code></strong> vs. <strong><code>CAVA</code></strong></td>
+<td style="text-align: left;"><code>arXiv:2502.15919</code> is the ACL 2025 paper <em>Mind the Gap!</em> (Talk Arena analysis); <strong>CAVA</strong> (<code>github.com/SALT-NLP/CAVA</code>) is a separate non-arXiv six-dimensional voice-assistant evaluation suite from the same group</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><strong><code>SALMONN-omni</code></strong></td>
+<td style="text-align: left;">Cite the NeurIPS 2025 archival version <strong><code>arXiv:2505.17060</code></strong>; reference early preprint <code>2411.18138</code> only parenthetically for history</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;"><strong><code>SimPOTrans</code></strong> (<code>2610.35042</code>)</td>
+<td style="text-align: left;">Two-stage RL policy optimization for <strong>simultaneous speech translation</strong>; unrelated homonym of preference optimization SimPO</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;"><strong>Three <code>Mimi</code> Bitrate Regimes</strong></td>
+<td style="text-align: left;">Literature reports <code>LibriSpeech</code> at 6 codebooks (<code>0.83 kbps</code>), 8 codebooks (<code>1.10 kbps</code>, Moshi default), and 16 codebooks (<code>2.20 kbps</code>, Qwen3-TTS comparison). Lock codebook count and bitrate whenever comparing side by side</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: left;"><strong>Non-arXiv Journals &amp; Exact Titles</strong></td>
+<td style="text-align: left;"><code>DiagLLM</code> appears in <em>Science China Information Sciences</em> 68(6):160103 (2025, DOI <code>10.1007/s11432-024-4333-7</code>); <code>2602.07211</code> title includes <em>Multi-Talker</em>; <code>2609.26823</code> uses its v2 formal title; <code>2508.20717</code> is the MARVEL paper evaluated on NIH Bridge2AI-Voice v2.0</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;"><strong>Transparent Undisclosed Boundaries</strong></td>
+<td style="text-align: left;">Undisclosed closed-model parameters (<code>Qwen3.5-Omni</code> exact total params, select <code>PersonaPlex</code> and <code>SAM Audio</code> internals), double-blind authors under review (<code>TEROS</code>), and live YouTube availability (<code>AudioCaps</code>/<code>MusicCaps</code>) are marked explicitly as undisclosed or non-stationary rather than guessed</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="h2-further-navigation">Further Navigation</h2>
+<ul>
+<li>Evaluation mathematics, four audio red lines, and selection decision tree: see Chapter 13 (<code>13_evaluation-benchmarks-selection.md</code>).</li>
+<li>Safety attacks/defenses, partial forgery localization, latent watermarks, and late-2026 regulations: see Chapter 16 (<code>16_safety-watermarking-privacy.md</code>).</li>
+<li>Machine-readable snapshots and lockfiles: <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a>, and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>codes/chapters/ch00/THIRD_PARTY_EN.md</code></a>.</li>
+</ul>
+    
+    <footer class="footer-meta">
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>c37dd3c7777f</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

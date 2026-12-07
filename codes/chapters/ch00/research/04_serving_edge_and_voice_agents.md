@@ -1,5 +1,7 @@
 # 手册 04 · 流式 Serving、端侧引擎与 Voice Agent 源码剖析（HB-04）
 
+🌐 **简体中文** ｜ [English](../research_en/04_serving_edge_and_voice_agents.md)
+
 > **手册定位**：本手册对应正文第 9、10、12 章，涵盖三套本地源码逐行核验系统（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`），以及云端多阶段 Serving 引擎（`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、`TRT-LLM + Triton`）、端侧推理栈、WebRTC Voice Agent 蓝图、客户端音频陷阱与四层自动化 QA 体系。
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。
 

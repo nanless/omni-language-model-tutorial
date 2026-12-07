@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="c37dd3c7777f">
+<title>HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<li><a href="../index.html">Overview &amp; Navigation</a>
+</li>
+<li><a href="../00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
+</li>
+<li><a href="../00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+</li>
+</ul>
+<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<li><a href="../01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+<li><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+<li><a href="../04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
+</li>
+</ul>
+<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
+<li><a href="../05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li><a href="../06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+</li>
+<li><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul>
+<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+</li>
+<li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li><a href="../13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+</ul>
+<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
+<li><a href="../14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+<li><a href="../17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="../18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+</li>
+</ul>
+<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
+<li><a href="../19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="../20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="../21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
+<li><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
+<li><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
+<li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
+<li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
+<li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+</ul>
+<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
+<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
+<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</span>
+      <span class="lang-pill">
+        <a href="../../site/research/05_exercises_audio_and_labs.html">简体中文</a>
+        <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <h1>Handbook 05: Guide to 331 Zero-GPU Exercises, Audio Suites &amp; 6 Browser Labs (HB-05)</h1>
+<blockquote>
+<p><strong>Handbook Scope</strong>: Master ledger and verification guide for all Layer-1 zero-GPU reproducible teaching assets across Chapters 0–21: <strong>35 pure-NumPy core modules</strong>, <strong>331 stably numbered exercises (<code>E00</code>–<code>E20</code>)</strong>, the Appendix C Gate 3 verifier, <strong>deterministic synthetic audio suites with read-only <code>--check</code> contracts</strong>, <strong>admission rules for 16 CC0 / CC-BY-4.0 real speech anchors</strong>, and <strong>6 zero-install offline browser labs</strong> with critical counterexamples and Node-to-Python cross-checks.
+<strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>; every path, exercise ID, and audio manifest is verified directly against the current repository tree.</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. Zero-GPU Base Environment &amp; Quick Full-Suite Commands (<code>[A-Source Verified]</code>)</h2>
+<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the six packages pinned in root <code>requirements.txt</code> on any macOS, Linux, or Windows laptop runs all 331 numbered exercises, chapter unit tests, and read-only audio integrity checks in under 20 seconds:</p>
+<pre><code class="language-bash"># Create and activate the zero-GPU base environment at the repository root
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Run the 15-minute quickstart demo and Chapter 0 math exercises
+.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+
+# 2. Run the full unit test suite (ch00-ch18 + 3 appendices; &lt;= 0.6 s per chapter)
+.venv/bin/python -m unittest discover -s tests -v
+
+# 3. Run read-only audio verification, style lint, publication gate, and portable CI
+.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
+.venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/quality_check.py
+.venv/bin/python scripts/run_portable_ci.py
+</code></pre>
+<p>Unit tests enforce <strong>non-circular verification</strong>. Assertions come from closed-form analytic formulas (Nyquist aliasing folds, theoretical SQNR, exhaustive 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error <code>&lt; 1e-6</code>), or conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance), never by comparing a function against its own output.</p>
+<hr />
+<h2 id="sec-2">2. Canonical Map of 331 Zero-GPU Exercises &amp; 35 Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
+<p>Excluding Overview (<code>00_overview.md</code>) and Quickstart (<code>00a_quickstart.md</code>, backed by <code>quickstart_demo.py</code>), Chapters 0–18 and Appendices A–B organize <strong>331 stably numbered exercises (<code>E00-01</code>–<code>E20-12</code>)</strong>, while Appendix C ships an independent Gate 3 verifier <code>verify_gate3.py</code>. All scripts share <strong>35 uniquely implemented pure-NumPy kernels</strong> without copy-pasted duplicates.</p>
+<h3 id="sec-2-1">2.1 Overview, Math Foundations &amp; Core Architectures (Chapters 0–4: 80 Exercises)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Chapter File &amp; Topic</th>
+<th style="text-align: center;">Exercise IDs &amp; Count</th>
+<th style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
+<th style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
+<th style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>00a_quickstart.md</code><br>15-Minute Quickstart</td>
+<td style="text-align: center;">Demo script</td>
+<td style="text-align: left;"><code>codes.chapters.ch00.quickstart_demo</code></td>
+<td style="text-align: left;">Reuses <code>ch00/core/math_foundations.py</code></td>
+<td style="text-align: left;">4-step chain: waveform -&gt; Mel -&gt; RVQ -&gt; V2V latency intuition</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>00_math-foundations.md</code><br>Ch. 0: Math &amp; DL Foundations</td>
+<td style="text-align: center;"><code>E00-01</code>–<code>E00-16</code><br><strong>16 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch00.chapter00_exercises</code></td>
+<td style="text-align: left;"><code>ch00/core/math_foundations.py</code></td>
+<td style="text-align: left;">Aliasing fold, PCM SQNR, stable Softmax, RoPE, CTC, and 1D OT-CFM anchors</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>01_problem-definition.md</code><br>Ch. 1: Problem &amp; Six Paradigms</td>
+<td style="text-align: center;"><code>E01-01</code>–<code>E01-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch01.chapter01_experiments</code></td>
+<td style="text-align: left;"><code>ch01/core/rate_mismatch.py</code></td>
+<td style="text-align: left;">Sample-to-token rate ladder, $O(T^2)$ compute blowup, six-paradigm budgets, speech tax</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>02_acoustic-frontends-ssl.md</code><br>Ch. 2: Front-Ends, SSL &amp; Projectors</td>
+<td style="text-align: center;"><code>E02-01</code>–<code>E02-16</code><br><strong>16 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch02.chapter02_experiments</code></td>
+<td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch02/core/receptive_field.py</code><br><code>ch02/core/ssl_kmeans_projector.py</code></td>
+<td style="text-align: left;">COLA perfect reconstruction, HTK vs. Slaney Mel, causal conv receptive fields, k-means units, 5 projector types</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>03_neural-codecs-tokenizers.md</code><br>Ch. 3: Neural Codecs &amp; Vocoders</td>
+<td style="text-align: center;"><code>E03-01</code>–<code>E03-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch03.chapter03_experiments</code></td>
+<td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code></td>
+<td style="text-align: left;">STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, full FSQ utilization, checkerboard artifacts, OLA de-clicking</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>04_multistream-omni-architectures.md</code><br>Ch. 4: Multi-Stream &amp; Omni Backbones</td>
+<td style="text-align: center;"><code>E04-01</code>–<code>E04-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch04.chapter04_experiments</code></td>
+<td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code><br><code>ch04/core/attention_kv_cache.py</code></td>
+<td style="text-align: left;">Pack/unpack &amp; causal cones for 5 schedules, 3D TMRoPE 40 ms clock, incremental GQA KV-cache equivalence</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-2">2.2 Core Speech &amp; Auditory Tasks (Chapters 5–8: 68 Exercises)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Chapter File &amp; Topic</th>
+<th style="text-align: center;">Exercise IDs &amp; Count</th>
+<th style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
+<th style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
+<th style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>05_asr-translation-speaker.md</code><br>Ch. 5: ASR, Translation &amp; Speaker</td>
+<td style="text-align: center;"><code>E05-01</code>–<code>E05-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch05.chapter05_experiments</code></td>
+<td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code></td>
+<td style="text-align: left;">Log-domain CTC/RNN-T forward-backward gradients, prefix beam counterexample, LCP anti-flicker, Wait-$k$ LAAL, DER/cpWER</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>06_tts-speech-generation.md</code><br>Ch. 6: TTS &amp; Conversational Speech</td>
+<td style="text-align: center;"><code>E06-01</code>–<code>E06-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch06.chapter06_experiments</code></td>
+<td style="text-align: left;"><code>ch06/core/tts_align_prosody.py</code><br><code>ch06/core/tts_flow_g2p.py</code></td>
+<td style="text-align: left;">AR loop/skip entropy alarm, monotonic duration expansion, chunk-aware flow matching, pre-TTS hygiene, G2P, alignment-free CTC-GOP</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>07_audio-understanding-reasoning.md</code><br>Ch. 7: Understanding, SER &amp; Reasoning</td>
+<td style="text-align: center;"><code>E07-01</code>–<code>E07-16</code><br><strong>16 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch07.chapter07_experiments</code></td>
+<td style="text-align: left;"><code>ch07/core/clap_infonce_ser.py</code><br><code>ch07/core/interp_probing_patching.py</code></td>
+<td style="text-align: left;">Symmetric InfoNCE gradients, acoustic-prosodic SER, inverted scaling toy, layer probing, causal activation patching, sparse autoencoder</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>08_music-sfx-av-generation.md</code><br>Ch. 8: Music, SFX, Native AV &amp; Separation</td>
+<td style="text-align: center;"><code>E08-01</code>–<code>E08-16</code><br><strong>16 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch08.chapter08_experiments</code></td>
+<td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch08/core/av_sync_sam_audio.py</code></td>
+<td style="text-align: left;">OT-CFM straightness vs. VP-SDE curvature, dual-condition CFG overshoot, AV cross-correlation offset, SAM Audio dual-track separation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-3">2.3 Real-Time Dialogue, Training, Serving &amp; Evaluation (Chapters 9–13: 88 Exercises)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Chapter File &amp; Topic</th>
+<th style="text-align: center;">Exercise IDs &amp; Count</th>
+<th style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
+<th style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
+<th style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>09_full-duplex-dialogue.md</code><br>Ch. 9: Full-Duplex Dialogue &amp; Barge-In</td>
+<td style="text-align: center;"><code>E09-01</code>–<code>E09-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch09.chapter09_experiments</code></td>
+<td style="text-align: left;"><code>ch09/core/duplex_state_machine.py</code><br><code>ch09/core/vad_eot_hangover.py</code></td>
+<td style="text-align: left;">Five-state duplex trajectories, backchannel vs. true barge-in discrimination, VAD hangover ROC, 440 Hz prefill anchoring</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>10_voice-agent-engineering.md</code><br>Ch. 10: Voice Agent Systems &amp; Economics</td>
+<td style="text-align: center;"><code>E10-01</code>–<code>E10-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch10.chapter10_experiments</code></td>
+<td style="text-align: left;"><code>ch10/core/latency_simulator.py</code><br><code>ch10/core/turn_rollback_memory.py</code></td>
+<td style="text-align: left;">Monte Carlo 5-stage $p95/p99$ latency, ms-aligned playback truncation, generation fencing, $O(K^2)$ cache-miss billing, breakeven</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>11_pretraining-data-rl.md</code><br>Ch. 11: Pre-Training, Data &amp; Audio RL</td>
+<td style="text-align: center;"><code>E11-01</code>–<code>E11-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
+<td style="text-align: left;"><code>ch11/core/data_curriculum_mixer.py</code><br><code>ch11/core/grpo_dpo_diffro_toy.py</code></td>
+<td style="text-align: left;">Temperature sampling &amp; text-replay forgetting curves, DPO/SimPO gradients, GRPO zero-variance collapse, GSPO ratios, DiffRO Gumbel</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>12_streaming-serving-edge.md</code><br>Ch. 12: Serving, Distillation &amp; Edge</td>
+<td style="text-align: center;"><code>E12-01</code>–<code>E12-18</code><br><strong>18 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch12.chapter12_experiments</code></td>
+<td style="text-align: left;"><code>ch12/core/kv_cache_vram.py</code><br><code>ch12/core/hetero_quantization.py</code><br><code>ch12/core/consistency_pruning_toy.py</code></td>
+<td style="text-align: left;">Multi-stream KV VRAM &amp; Roofline model, frame-hop RTF, three-subsystem heterogeneous quantization SQNR, few-step MeanFlow &amp; pruning</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>13_evaluation-benchmarks-selection.md</code><br>Ch. 13: Benchmarks, Red Lines &amp; Selection</td>
+<td style="text-align: center;"><code>E13-01</code>–<code>E13-16</code><br><strong>16 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch13.chapter13_experiments</code></td>
+<td style="text-align: left;"><code>ch13/core/wer_normalizer_traps.py</code></td>
+<td style="text-align: left;">Edit distance &amp; &gt;100% insertion WER, 4 pp normalizer phantom shift, cpWER min-permutation, judge bias, constraint-tree selection</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-4">2.4 Frontier Extensions &amp; Three Appendices (Chapters 14–21: 95 Exercises + Gate 3 Verifier)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Chapter File &amp; Topic</th>
+<th style="text-align: center;">Exercise IDs &amp; Count</th>
+<th style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
+<th style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
+<th style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>14_spatial-array-enhancement-bridge.md</code><br>Ch. 14: Spatial Audio &amp; Array Bridge</td>
+<td style="text-align: center;"><code>E14-01</code>–<code>E14-14</code><br><strong>14 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch14.chapter14_experiments</code></td>
+<td style="text-align: left;"><code>ch14/core/spatial_foa_bridge.py</code></td>
+<td style="text-align: left;">AmbiX FOA active-intensity DOA &amp; diffuseness, mono RVQ spatial collapse, OPD observation addition, &lt;5 ms hearing-aid comb wall</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>15_continuous-and-diffusion-audio-lm.md</code><br>Ch. 15: Continuous &amp; Diffusion Audio LMs</td>
+<td style="text-align: center;"><code>E15-01</code>–<code>E15-14</code><br><strong>14 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch15.chapter15_experiments</code></td>
+<td style="text-align: left;"><code>ch15/core/discrete_diffusion_toy.py</code></td>
+<td style="text-align: left;">$\sigma$-VAE drift suppression, absorbing-mask forward transitions, continuous-time ELBO weights, parallel unmasking, VRPO variance reduction</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>16_safety-watermarking-privacy.md</code><br>Ch. 16: Safety, Spoof, Watermarks &amp; Law</td>
+<td style="text-align: center;"><code>E16-01</code>–<code>E16-14</code><br><strong>14 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch16.chapter16_experiments</code></td>
+<td style="text-align: left;"><code>ch16/core/watermark_forgery_toy.py</code></td>
+<td style="text-align: left;">Waveform vs. latent watermark survival through RVQ re-encoding, partial-splice timestamp localization, DET/EER, McAdams anonymization</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>17_embodied-av-avatars-gui-agents.md</code><br>Ch. 17: Avatars, GUI &amp; Audio-VLA</td>
+<td style="text-align: center;"><code>E17-01</code>–<code>E17-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch17.chapter17_experiments</code></td>
+<td style="text-align: left;"><code>ch17/core/multiclock_avatar_vla.py</code></td>
+<td style="text-align: left;">25 Hz audio x 30 fps lip-sync x 10 Hz robot multi-clock sync, ITU-R BT.1359 sync window, &lt;100 ms VoiceGuard hardware e-stop</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>18_multilingual-clinical-bioacoustics.md</code><br>Ch. 18: Tonal, Clinical, Neural &amp; Bio</td>
+<td style="text-align: center;"><code>E18-01</code>–<code>E18-14</code><br><strong>14 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
+<td style="text-align: left;"><code>ch18/core/tonal_clinical_bio_toy.py</code></td>
+<td style="text-align: left;">Mandarin low-bitrate $f_0$ collapse, code-switching eval, stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>19_appendix-symbols-math.md</code><br>App. A: Notation, Axes &amp; Traps</td>
+<td style="text-align: center;"><code>E19-01</code>–<code>E19-15</code><br><strong>15 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.appendix_a.verify_appendix_a</code></td>
+<td style="text-align: left;"><code>appendix_a/core/numerical_traps.py</code></td>
+<td style="text-align: left;">15 recurring cross-repo numerical traps (Softmax overflow, all-masked NaN, axis swap, non-PSD FAD imaginary drift, CTC blank-ID clash)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>20_appendix-guide.md</code><br>App. B: Paths, Triage &amp; Capstones</td>
+<td style="text-align: center;"><code>E20-01</code>–<code>E20-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>codes.chapters.appendix_b.verify_appendix_b</code></td>
+<td style="text-align: left;"><code>appendix_b/core/cascade_triage.py</code></td>
+<td style="text-align: left;">Six-level Voice Agent fault triage tree, end-to-end acceptance scoring, quantitative root-cause localization</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>21_appendix-advanced-math.md</code><br>App. C: Gate 3 Advanced Math Toolbox</td>
+<td style="text-align: center;"><code>§21.1</code>–<code>§21.6</code><br><strong>6 theorem checks</strong></td>
+<td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
+<td style="text-align: left;">Self-contained high-precision verifier (scaling-and-squaring Taylor <code>expm</code>)</td>
+<td style="text-align: left;">DPO partition cancellation, CTMC semigroup property, InfoNCE MI lower bound, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, KKT bit allocation</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-3">3. Deterministic Synthetic Audio Suites, <code>io_contracts.py</code> &amp; <code>--check</code> (<code>[A-Source Verified]</code>)</h2>
+<p>Many central acoustic phenomena—aliasing folds, phase loss, RVQ metallic buzz, chunk-seam clicks, INT4 vocoder ringing, FOA spatial collapse, and Mandarin tone flattening—are far clearer by ear than from plots alone. The repository builds controlled pure-NumPy listening comparisons under strict acoustic and filesystem contracts.</p>
+<h3 id="sec-3-1">3.1 Shared Export Gain &amp; <code>io_contracts.py</code> Safety Contracts (<code>[A-Source Verified]</code>)</h3>
+<p>Auditing <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> and <code>codes/chapters/ch00/io_contracts.py</code> shows five invariant rules across all repository audio assets:</p>
+<ol>
+<li><strong>Shared group export gain (<code>shared_group_gain_no_per_file_peak_norm</code>)</strong>: Every WAV in a comparison group multiplies by the exact same <code>export_gain</code> with zero per-file peak normalization, preserving relative attenuation, quantization noise floor, and clipping overshoot. Each clip asserts <code>peak_linear &lt;= 0.999</code> and applies a 20 ms raised-sine fade-in/out to prevent endpoint clicks.</li>
+<li><strong>Bit-exact PCM16 encoding</strong>: Waveforms are synthesized in <code>float64</code>, rounded via <code>np.rint(scaled * 32768.0)</code> (round-to-even, no dither), clipped to <code>[-32768, 32767]</code>, and written as little-endian signed 16-bit WAV so macOS, Linux, and Windows yield byte-identical SHA-256 digests.</li>
+<li><strong>Safe playback markup</strong>: All HTML <code>&lt;audio&gt;</code> players disable autoplay and display a reminder to lower volume before playing controlled synthetic teaching signals.</li>
+<li><strong>Six filesystem &amp; JSON contracts in <code>io_contracts.py</code></strong>:
+   - <code>validate_parent_chain(path)</code>: Rejects <code>..</code> path traversal, symlinks, and anomalous hard links so outputs stay inside regular directories as single-link files;
+   - <code>validate_asset_directory(directory, members, check=...)</code>: Matches exact directory membership against the expected list to catch orphan or missing WAVs;
+   - <code>strict_json_loads(data)</code>: Parses UTF-8 JSON while rejecting duplicate keys and non-finite <code>NaN</code>/<code>Infinity</code> constants;
+   - <code>same_metadata(actual, expected)</code>: Recursively verifies strict type and value equality;
+   - <code>validate_report_destination(path, forbidden_roots=...)</code> and <code>write_json_report(...)</code>: Serializes, parses back to verify, and atomically publishes via same-directory temporary file plus <code>os.replace</code>.</li>
+<li><strong>Read-only <code>--check</code> protocol</strong>: Running <code>.venv/bin/python -m codes.chapters.chXX.examples.generate_chXX_audio --check</code> re-synthesizes every WAV in RAM, verifies generator SHA-256, <code>MANIFEST.json</code> metadata, and byte-level disk WAV contents with <strong>zero writes</strong>, plugging directly into CI.</li>
+</ol>
+<h3 id="sec-3-2">3.2 Complete Catalog of 15 Deterministic Audio Suites (102 Generated WAVs) (<code>[A-Source Verified]</code>)</h3>
+<p>Within the 120-WAV book budget, <strong>15 chapters currently ship 102 deterministic WAV clips</strong> with verified <code>MANIFEST.json</code> ledgers (the remaining theory, scheduling, evaluation, and appendix chapters omit standalone synthetic clips):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Chapter Dir</th>
+<th style="text-align: center;">Clips</th>
+<th style="text-align: left;">Generator &amp; <code>--check</code> Script Path</th>
+<th style="text-align: left;">Controlled Auditory Comparison &amp; Key Clips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ch00/audio/</code></td>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch00/examples/generate_ch00_audio.py</code></td>
+<td style="text-align: left;">16 kHz clean chirp vs. 4 kHz aliasing fold; 16-bit vs. 4-bit uniform PCM quantization noise</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch02/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch02/examples/generate_ch02_audio.py</code></td>
+<td style="text-align: left;">Clean vowel, STFT COLA perfect reconstruction, 40-bin vs. 8-bin Mel inversion, 50 Hz vs. 12.5 Hz stride</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch03/audio/</code></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch03/examples/generate_ch03_audio.py</code></td>
+<td style="text-align: left;">Reference vs. RVQ <code>Q=1/2/4</code> (50–200 bps) progression, 3-level vs. 8-level FSQ grid, hard-cut clicks vs. OLA</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch05/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch05/examples/generate_ch05_audio.py</code></td>
+<td style="text-align: left;">Clean speech, 5 dB noisy speech, silence hallucination trigger, speakers A/B, double-talk overlap mix</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch06/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch06/examples/generate_ch06_audio.py</code></td>
+<td style="text-align: left;">Neutral, bright high-$f_0$, and slow low prosody; CFG <code>w=1</code> under-guided, <code>w=3</code> balanced, <code>w=8</code> formant overshoot</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch07/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch07/examples/generate_ch07_audio.py</code></td>
+<td style="text-align: left;">Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes, temporal order <code>A-&gt;B</code> vs. <code>B-&gt;A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch08/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch08/examples/generate_ch08_audio.py</code></td>
+<td style="text-align: left;">Chord target + percussion residual -&gt; mixture -&gt; SAM Audio separated target; AV in-sync vs. 120 ms lag</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch09/audio/</code></td>
+<td style="text-align: center;"><strong>10</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch09/examples/generate_ch09_audio.py</code></td>
+<td style="text-align: left;">200 ms smooth turn vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, PersonaPlex 440 Hz prefill</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch10/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch10/examples/generate_ch10_audio.py</code></td>
+<td style="text-align: left;">16 kHz wideband, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, AEC echo leak</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch12/audio/</code></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch12/examples/generate_ch12_audio.py</code></td>
+<td style="text-align: left;">FP32 ref, mixed precision (INT8+FP32 tail) vs. all-INT4 vocoder buzz, W4A8 vs. W4A4 fricative loss, 16-step ODE vs. 2-step Euler collapse vs. 2-step MeanFlow</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch14/audio/</code></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch14/examples/generate_ch14_audio.py</code></td>
+<td style="text-align: left;">Noisy/reverberant input, aggressive musical noise, observation-addition balance, generative rebuild, FOA $\pm 45^\circ$ binaural vs. mono collapse, 12 ms vs. 2 ms hearing-aid comb</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch15/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch15/examples/generate_ch15_audio.py</code></td>
+<td style="text-align: left;">Reference phrase, low-rate discrete buzz, continuous AR drift without $\sigma$-VAE vs. stable $\sigma$-VAE, 2-step vs. 8-step parallel discrete unmasking</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch16/audio/</code></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch16/examples/generate_ch16_audio.py</code></td>
+<td style="text-align: left;">Real ref, partial splice tamper, high-freq adversarial perturbation, ambient prompt injection, waveform watermark clean vs. washed by RVQ vs. latent survival, McAdams anonymization</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch17/audio/</code></td>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch17/examples/generate_ch17_audio.py</code></td>
+<td style="text-align: left;">Avatar lip-sync anchor vs. 120 ms lag, robot contact slip/impact acoustics, VoiceGuard emergency stop in shop noise</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch18/audio/</code></td>
+<td style="text-align: center;"><strong>10</strong></td>
+<td style="text-align: left;"><code>codes/chapters/ch18/examples/generate_ch18_audio.py</code></td>
+<td style="text-align: left;">Mandarin 4-tone clear vs. low-bitrate collapse, stuttering block, dysarthric slurring, dry cough &amp; wheeze, bird chirp vs. 8 kHz aliasing, healthy vs. BPFO bearing fault</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-4">4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (<code>[A-Source Verified]</code>)</h2>
+<p>Pure-NumPy formant synthesis isolates single physical mechanisms (aliasing, checkerboard noise) at zero copyright or GPU cost, yet sounds clearly synthetic compared to human voices. Under the dual-track audio policy in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>, the book complements synthetic suites with <strong>16 SHA-256-locked real short speech anchors (2–4 s each)</strong> covering clean read speech, Mandarin tones, code-switching, noise, natural backchannels, and mild room reverb.</p>
+<p>Every real speech anchor must satisfy six hard admission gates before merge:</p>
+<ol>
+<li><strong>License allowlist</strong>: Sources must be <strong>CC0 1.0</strong> (e.g., Mozilla Common Voice public-domain subset) or <strong>CC-BY-4.0</strong> (e.g., LibriSpeech, FLEURS, or explicitly CC-BY AISHELL-3/VoxPopuli clips). Never admit <strong>CC-BY-NC</strong> corpora (Emilia, WenetSpeech, Expresso) or gated/paid collections (Fisher, Switchboard, IEMOCAP, CANDOR).</li>
+<li><strong>Duration &amp; size cap</strong>: Trim strictly to 2–4 s instructional excerpts encoded as mono 16 kHz or 24 kHz PCM16; never bundle full recordings.</li>
+<li><strong>Preserve upstream license</strong>: Retain original license text and full attribution verbatim in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>; never relicense third-party audio under MIT or CC BY-NC-SA 4.0.</li>
+<li><strong>Six-field provenance lock</strong>: Register <code>source download URL</code>, <code>exact license ID</code>, <code>crop window (start_s, end_s)</code>, <code>WAV SHA-256</code>, <code>complete author/corpus attribution</code>, and <code>linked chapter &amp; comparison target</code> in both <code>MANIFEST.json</code> and <code>THIRD_PARTY_EN.md</code>.</li>
+<li><strong>Shared gain &amp; no hidden mastering</strong>: Whenever real anchors appear alongside denoised, quantized, or codec-processed clips, apply the same shared export gain with zero covert loudness maximizing.</li>
+<li><strong>Read-only integrity checks</strong>: Once locked into <code>MANIFEST.json</code>, quality gates check disk bytes against recorded hashes to block accidental overwrites or re-encoding drift.</li>
+</ol>
+<hr />
+<h2 id="sec-5">5. Six Zero-Install Offline Browser Labs &amp; Cross-Validation Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p><code>assets/readme/lab/</code> ships <strong>6 single-file, zero-build, zero-CDN bilingual WebAudio labs</strong> (Lab 1–Lab 6, all verified under Node v22). Every lab shares four invariants: warm high-contrast accessible styling, live <code>?lang=zh|en</code> switching compatible with <code>file://</code>, client-side 16-bit PCM WAV Blob synthesis (autoplay off, volume notice included), and at least one one-click <strong>"Critical Counterexample"</strong> toggle exposing where naive intuition breaks.</p>
+<h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs &amp; Critical Counterexamples</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID &amp; File Path</th>
+<th style="text-align: center;">Status</th>
+<th style="text-align: center;">Linked Chapters</th>
+<th style="text-align: left;">Interactive Controls &amp; Visual Canvases</th>
+<th style="text-align: left;">Mandatory "Critical Counterexample" Toggle</th>
+<th style="text-align: left;">Cross-Checked Python Kernel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Lab 1</strong><br><code>assets/readme/lab/lab01_mel_rvq_codec.html</code></td>
+<td style="text-align: center;">Published</td>
+<td style="text-align: center;"><code>00a</code>, Ch. 2, 3, 18</td>
+<td style="text-align: left;">Raw PCM / phase-less Mel / RVQ $Q \in \{1,2,4,8\}$ / FSQ toggle; frame-rate slider; live Log-Mel heatmap &amp; 2D residual-shrink trajectory</td>
+<td style="text-align: left;"><strong>"Switch to Mandarin four-tone contour"</strong>: at <code>Q=1 (75 bps)</code>, smooth rising and falling pitch contours flatten into two coarse steps, collapsing lexical tones</td>
+<td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch18/core/tonal_clinical_bio_toy.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lab 2</strong><br><code>assets/readme/lab/lab02_delay_pattern_tmrope.html</code></td>
+<td style="text-align: center;">Published</td>
+<td style="text-align: center;">Ch. 4</td>
+<td style="text-align: left;">Flatten / Parallel / Delay Pattern / RQ-Depth / Thinker–Talker modes; animated $T \times Q$ causal-cone grid &amp; 3-track TMRoPE clock; pitched codebook rhythm audio</td>
+<td style="text-align: left;"><strong>"Extend 30 s to 10 min with 75 Hz x 8 Flatten"</strong>: sequence explodes to 360,000 steps (20x length over 30 s, 400x self-attention FLOPs)</td>
+<td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lab 3</strong><br><code>assets/readme/lab/lab03_flow_matching_ode.html</code></td>
+<td style="text-align: center;">Published</td>
+<td style="text-align: center;">Ch. 6, 8, 12</td>
+<td style="text-align: left;">Straight OT-CFM vs. curved diffusion, steps $N \in \{1,2,4,8,20\}$, Euler/Midpoint/MeanFlow solvers, CFG slider, 2D $(F_1, F_2)$ formant particle flow &amp; live vowel synthesis</td>
+<td style="text-align: left;"><strong>Dual counterexamples</strong>: A. <strong>CFG $w_{\mathrm{cfg}}=8.0$</strong> triggers formant overshoot and harsh metallic clipping; B. <strong>2-step naive Euler</strong> collapses on curved diffusion (toggle 2-step MeanFlow to compare)</td>
+<td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch12/core/consistency_pruning_toy.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lab 4</strong><br><code>assets/readme/lab/lab04_duplex_latency_bargein.html</code></td>
+<td style="text-align: center;">Published</td>
+<td style="text-align: center;"><code>00a</code>, Ch. 9, 10</td>
+<td style="text-align: left;">Cascade / half-duplex / full-duplex modes; VAD hangover &amp; network latency sliders; "Barge In Now" button; V2V waterfall (500 ms threshold) &amp; dual-track five-state waveform audio</td>
+<td style="text-align: left;"><strong>"Cafe noise + user 'uh-huh / yeah' backchannel"</strong>: naive energy VAD cuts the agent off immediately, whereas semantic EOT / full-duplex keeps speaking smoothly</td>
+<td style="text-align: left;"><code>ch09/core/duplex_state_machine.py</code><br><code>ch09/core/vad_eot_hangover.py</code><br><code>ch10/core/latency_simulator.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lab 5</strong><br><code>assets/readme/lab/lab05_grpo_diffro_alignment.html</code></td>
+<td style="text-align: center;">Published</td>
+<td style="text-align: center;">Ch. 11, App. C</td>
+<td style="text-align: left;">GRPO / GSPO / DiffRO / DuplexPO modes; group size $G$, Gumbel temperature $T_g$, FCDR weight, four live canvases, and formant audio synthesis</td>
+<td style="text-align: left;"><strong>Dual counterexamples</strong>: A. <strong>All-identical rewards zero-variance collapse</strong> ($\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$); B. <strong>Over-optimized WER reward hacking</strong> (audible robotic monotone)</td>
+<td style="text-align: left;"><code>ch11/core/grpo_dpo_diffro_toy.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lab 6</strong><br><code>assets/readme/lab/lab06_quantization_vram_spatial.html</code></td>
+<td style="text-align: center;">Published</td>
+<td style="text-align: center;">Ch. 12, 14</td>
+<td style="text-align: left;">7B / 30B-A3B presets; per-subsystem precision toggles (LLM / encoder / vocoder) with VRAM/concurrency calculator; 2D FOA azimuth compass &amp; binaural playback</td>
+<td style="text-align: left;"><strong>Dual counterexamples</strong>: A. <strong>All-INT4 vocoder</strong> (PESQ plunges to 2.32 with audible metallic buzz); B. <strong>Stereo-to-mono downmix</strong> (collapses FOA azimuth completely)</td>
+<td style="text-align: left;"><code>ch12/core/kv_cache_vram.py</code><br><code>ch12/core/hetero_quantization.py</code><br><code>ch14/core/spatial_foa_bridge.py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-5-2">5.2 Node.js &lt;-&gt; Python Numerical Cross-Validation Guide (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>To keep browser JavaScript formulas locked to the pure-NumPy chapter kernels, core labs (<code>lab02</code>, <code>lab03</code>, <code>lab05</code>, <code>lab06</code>) isolate pure numerical logic from DOM/Canvas/WebAudio code so Node.js (v20+) can run headless parity checks against Python:</p>
+<pre><code class="language-javascript">// Headless check: extract &lt;script id=&quot;lab-model&quot;&gt; from lab02 or lab03 and emit JSON metrics
+import fs from &quot;node:fs&quot;;
+import vm from &quot;node:vm&quot;;
+
+const html = fs.readFileSync(&quot;assets/readme/lab/lab02_delay_pattern_tmrope.html&quot;, &quot;utf8&quot;);
+const match = html.match(/&lt;script[^&gt;]*id=[&quot;']lab-model[&quot;'][^&gt;]*&gt;([\s\S]*?)&lt;\/script&gt;/);
+if (!match) throw new Error(&quot;Missing &lt;script id='lab-model'&gt; block&quot;);
+
+const sandbox = { Math, Float64Array, Int32Array, Uint8Array, ArrayBuffer, DataView };
+vm.createContext(sandbox);
+vm.runInContext(`${match[1]}; globalThis.__EXPORT = typeof Lab !== &quot;undefined&quot; ? Lab : null;`, sandbox);
+if (!sandbox.__EXPORT) throw new Error(&quot;Lab model export not found&quot;);
+
+// Pass serialized JS outputs to Python to assert parity with ch04/core/delay_pattern.py (tol &lt;= 1e-9)
+console.log(JSON.stringify(Object.keys(sandbox.__EXPORT)));
+</code></pre>
+<pre><code class="language-bash"># Run from repo root to cross-check Node frontend models against pure-NumPy kernels
+node --input-type=module -e '/* execute extraction snippet above to emit JSON */' &gt; /tmp/lab_js_out.json
+.venv/bin/python -c '
+import json
+from codes.chapters.ch04.core.delay_pattern import schedule_delay_pattern
+# Load /tmp/lab_js_out.json and assert abs(js_val - py_val) &lt;= 1e-9 against Python core
+print(&quot;Python core ready:&quot;, schedule_delay_pattern.__name__)
+'
+</code></pre>
+<p>For early prototype labs (<code>lab01</code>, <code>lab04</code>) that have not yet factored out a standalone <code>&lt;script id="lab-model"&gt;</code> block, consolidate their DSP and scheduling functions into <code>id="lab-model"</code> during future updates so a single command tests all six labs cross-language.</p>
+<hr />
+<h2 id="h2-further-navigation">Further Navigation</h2>
+<ul>
+<li>Single-source manifest for exercises, figures, and handbooks: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>.</li>
+<li>Third-party components and real short speech anchor licenses: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
+<li>Evaluation red lines, 6 quantitative snapshots, and 141-repo four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Corpora, Benchmarks, Licenses &amp; Errata</a>.</li>
+</ul>
+    
+    <footer class="footer-meta">
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>c37dd3c7777f</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

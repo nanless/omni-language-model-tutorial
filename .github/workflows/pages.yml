@@ -45,13 +45,24 @@ jobs:
       - name: Stage course site, figures, labs and PDF
         shell: bash
         run: |
-          mkdir -p _pages/assets/readme/lab _pages/dist
+          mkdir -p _pages/assets/readme/lab _pages/dist _pages/scripts/vendor _pages/codes/chapters/ch00 _pages/reports/snapshots
           cp -R site figures _pages/
           if [ -d site_en ] && [ -f site_en/index.html ]; then
             cp -R site_en figures_en _pages/
           fi
+          cp assets/readme/course-intro*.html _pages/assets/readme/ 2>/dev/null || true
           cp assets/readme/lab/*.html _pages/assets/readme/lab/ 2>/dev/null || true
           cp dist/omni-lm-tutorial*.pdf _pages/dist/ 2>/dev/null || true
+          cp -R scripts/vendor/mathjax-3.2.2 _pages/scripts/vendor/
+          cp scripts/book_manifest.json _pages/scripts/ 2>/dev/null || true
+          cp reports/snapshots/2026-12.json _pages/reports/snapshots/ 2>/dev/null || true
+          cp codes/chapters/ch00/SOURCES.lock.json codes/chapters/ch00/COVERAGE*.md codes/chapters/ch00/THIRD_PARTY*.md _pages/codes/chapters/ch00/ 2>/dev/null || true
+          for d in codes/chapters/ch*/audio; do
+            if [ -d "$d" ]; then
+              mkdir -p "_pages/$d"
+              cp "$d"/*.wav "$d"/MANIFEST.json "_pages/$d/" 2>/dev/null || true
+            fi
+          done
           cat > _pages/index.html <<'HTML'
           <!doctype html>
           <html lang="zh-CN">
@@ -59,7 +70,7 @@ jobs:
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <meta http-equiv="refresh" content="0; url=./site/">
           <title>全模态、语音与音频语言模型及 Voice Agent · 从底层原理到工程实践</title>
-          <a href="./site/">进入中文课程站</a>
+          <p><a href="./site/">进入中文课程站</a> · <a href="./site_en/">Enter English Course Site</a></p>
           </html>
           HTML
       - uses: actions/upload-pages-artifact@v4

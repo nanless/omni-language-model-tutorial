@@ -1,5 +1,7 @@
 # Layer-2 源码剖析与 GPU 复现研究手册总索引（HB-00）
 
+🌐 **简体中文** ｜ [English](../research_en/README.md)
+
 本目录存放全书 **7 篇 Layer-2 源码与工程复现手册**，用于把重型多卡 GPU 训练/推理脚本、具体仓库文件路径与行号、张量轴序差异、四层开源许可审计与日期戳定量榜单快照，与教科书正文（Layer 1，恒久原理与零 GPU 纯 NumPy 核）清晰解耦。
 
 > **环境边界提示**：仓库根目录的 `.venv` 仅锁定 6 个零 GPU 轻量包。复现本目录中的 PyTorch/CUDA、vLLM-Omni、ms-swift、llama.cpp-omni 或 LiveKit/Pipecat 配方时，请在独立隔离的 Python/C++ 环境中运行，不要污染主 `.venv`。
