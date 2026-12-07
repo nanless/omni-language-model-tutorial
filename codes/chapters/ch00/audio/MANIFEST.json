@@ -4,17 +4,15 @@
   "seed": 2026,
   "origin": "original deterministic mathematical synthesis (pure NumPy)",
   "environment": {
-    "python": "3.13.12",
-    "numpy": "2.5.3",
-    "system": "Darwin",
-    "machine": "arm64",
-    "float_dtype": "float64"
+    "backend": "pure_numpy",
+    "float_dtype": "float64",
+    "pcm_format": "int16_le"
   },
   "rights": "Original mathematical synthesis under repository MIT license; no third-party recordings.",
   "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",
   "listening": "Start at low device volume. No automatic playback. Controlled pedagogical synthesis only.",
   "generator_inputs": {
-    "codes/chapters/ch00/examples/generate_ch00_audio.py": "3aaa16fbb6c796b3e8f9c7aeb2935e91724c92747f63d11d36814080f808c422",
+    "codes/chapters/ch00/examples/generate_ch00_audio.py": "1fb2969fe9fa0f47f987cf6f8cee525a0e21ddf8e08dc7194b8af20c4ce9434e",
     "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
     "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
   },

@@ -15,7 +15,6 @@ import io
 import json
 import math
 from pathlib import Path
-import platform
 import sys
 import wave
 
@@ -232,11 +231,9 @@ def build_manifest(files: dict[str, tuple[bytes, dict]], groups: dict[str, dict]
         "seed": SEED,
         "origin": "original deterministic mathematical synthesis (pure NumPy)",
         "environment": {
-            "python": platform.python_version(),
-            "numpy": np.__version__,
-            "system": platform.system(),
-            "machine": platform.machine(),
+            "backend": "pure_numpy",
             "float_dtype": "float64",
+            "pcm_format": "int16_le",
         },
         "rights": "Original mathematical synthesis under repository MIT license; no third-party recordings.",
         "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",

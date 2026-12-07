@@ -246,7 +246,7 @@ def site_source_digest(manifest: dict) -> str:
     for hb in authored_research(manifest):
         paths.append(RESEARCH_SRC / hb["file"])
     for p in paths:
-        h.update(str(p.relative_to(ROOT)).encode("utf-8"))
+        h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
         h.update(b"\0")
         h.update(p.read_bytes())
         h.update(b"\0")
