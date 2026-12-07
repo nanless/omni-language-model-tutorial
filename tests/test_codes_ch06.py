@@ -1,0 +1,367 @@
+"""Independent unit tests for Chapter 6 zero-GPU TTS cores, E06-01..E06-18
+experiments, and deterministic WAV + MANIFEST assets.
+"""
+from __future__ import annotations
+
+import itertools
+import math
+import time
+import unittest
+import numpy as np
+
+from codes.chapters.ch00.io_contracts import strict_json_loads
+from codes.chapters.ch06.chapter06_experiments import run_all_experiments
+from codes.chapters.ch06.core.tts_align_prosody import (
+    ar_tts_entropy_and_loop_detector,
+    attention_monotonicity_and_skip_probe,
+    classical_forced_alignment_gop,
+    ctc_forward_backward_log,
+    ctc_gop_segmentation_free,
+    factorized_attribute_orthogonality,
+    podcast_dialogue_turn_scheduler,
+    repetition_aware_sampling_logits,
+    step_shannon_entropy,
+    streaming_tts_ttfa_ms,
+    tts_reward_signal_bundle,
+    voicecraft_token_rearrangement,
+    zero_shot_prompt_concat_budget,
+)
+from codes.chapters.ch06.core.tts_flow_g2p import (
+    apply_forbidden_tokens_mask,
+    cfg_guided_velocity,
+    cfg_overshoot_probe,
+    disambiguate_mandarin_polyphones,
+    g2pw_candidate_weighted_softmax,
+    integrate_ode_trajectory,
+    marginal_gmm_ot_velocity,
+    maskgct_iterative_unmask_schedule,
+    multi_condition_cfg_velocity,
+    ot_cfm_conditional_path,
+    ot_cfm_masked_loss,
+    sanitize_pre_tts_text,
+    sway_sampling_grid,
+)
+from codes.chapters.ch06.examples.generate_ch06_audio import (
+    AUDIO_DIR,
+    EXPECTED_WAVS,
+    MANIFEST_NAME,
+    check_audio,
+)
+
+
+def _ctc_collapse(path: tuple[int, ...], blank: int = 0) -> tuple[int, ...]:
+    out = []
+    prev = None
+    for tok in path:
+        if tok != prev:
+            if tok != blank:
+                out.append(tok)
+            prev = tok
+    return tuple(out)
+
+
+class TestChapter06AlignProsodyCore(unittest.TestCase):
+    def test_step_shannon_entropy_bounds_and_detector(self):
+        # Uniform over V=8 -> exact ln(8); one-hot -> exact 0.0
+        v = 8
+        p_unif = np.full((1, v), 1.0 / v)
+        p_onehot = np.zeros((1, v))
+        p_onehot[0, 3] = 1.0
+        self.assertAlmostEqual(float(step_shannon_entropy(p_unif)[0]), math.log(v), places=12)
+        self.assertAlmostEqual(float(step_shannon_entropy(p_onehot)[0]), 0.0, places=12)
+
+        # Entropy spike + repetition loop detection
+        p_seq = np.vstack([p_unif, p_onehot, p_onehot, p_onehot, p_onehot, p_onehot])
+        toks = [0, 2, 3, 2, 3, 2]
+        res = ar_tts_entropy_and_loop_detector(p_seq, toks, ngram_n=2, ngram_window=6)
+        self.assertIn(0, res["entropy_spike_steps"])
+        self.assertTrue(res["loop_detected"])
+        self.assertTrue(res["spike_detected"])
+
+    def test_repetition_aware_sampling_hard_mask_and_penalty(self):
+        logits = np.array([1.0, 5.0, 2.0, 0.5], dtype=np.float64)
+        res = repetition_aware_sampling_logits(
+            logits, recent_tokens=[1, 1], penalty_strength=1.0, max_consecutive_same=2
+        )
+        self.assertEqual(res["hard_masked_token"], 1)
+        self.assertEqual(float(res["probs_after"][1]), 0.0)
+        self.assertAlmostEqual(float(np.sum(res["probs_after"])), 1.0, places=12)
+        self.assertGreater(res["entropy_after_nats"], res["entropy_before_nats"])
+
+    def test_attention_monotonicity_skip_and_stall(self):
+        # Perfect 1-to-1 diagonal alignment
+        eye = np.eye(5, dtype=np.float64)
+        p_eye = attention_monotonicity_and_skip_probe(eye)
+        self.assertAlmostEqual(p_eye["monotonic_ratio"], 1.0, places=12)
+        self.assertEqual(p_eye["skipped_text_indices"], [])
+        self.assertEqual(p_eye["stall_steps"], [])
+
+        # Skip token index 2 completely: frames attend to [0, 1, 3, 4]
+        a_skip = np.zeros((4, 5), dtype=np.float64)
+        for r, c in enumerate([0, 1, 3, 4]):
+            a_skip[r, c] = 1.0
+        p_skip = attention_monotonicity_and_skip_probe(a_skip, skip_jump_thresh=1.5)
+        self.assertEqual(p_skip["skipped_text_indices"], [2])
+        self.assertEqual(p_skip["jump_steps"], [2])
+
+    def test_zero_shot_prompt_concat_and_streaming_ttfa(self):
+        b = zero_shot_prompt_concat_budget(
+            prompt_text_tokens=10, target_text_tokens=20,
+            prompt_audio_s=4.0, target_audio_s=4.0,
+            codec_hz=12.5, n_codebooks=16, global_spk_prefix_tokens=32,
+        )
+        # prompt_frames = 50, target_frames = 50
+        self.assertEqual(b["prompt_audio_frames"], 50)
+        self.assertEqual(b["target_audio_frames"], 50)
+        self.assertEqual(b["prompt_codec_tokens"], 800)
+        self.assertEqual(b["concat_total_steps"], 10 + 20 + 50 + 50)
+        self.assertEqual(b["global_total_steps"], 32 + 20 + 50)
+        self.assertGreater(b["quadratic_attn_savings"], 0.35)
+
+        ttfa = streaming_tts_ttfa_ms(
+            codec_hz=12.5, first_chunk_frames=1, lookahead_frames=0,
+            text_wait_tokens=1, text_stream_tps=40.0, lm_ms_per_frame=48.0,
+            acoustic_decode_ms=24.0, ola_ms=0.0,
+        )
+        # 25 + 48 + 24 = 97.0 ms; 1st packet audio = 80 ms; steady RTF = (48+24)/80 = 0.90
+        self.assertAlmostEqual(ttfa["ttfa_ms"], 97.0, places=9)
+        self.assertAlmostEqual(ttfa["first_packet_audio_ms"], 80.0, places=9)
+        self.assertAlmostEqual(ttfa["steady_rtf"], 0.90, places=9)
+
+    def test_podcast_dialogue_overlap_and_entrainment(self):
+        turns = [
+            {"speaker_id": "A", "n_words": 5, "role": "main", "base_f0_hz": 120.0},
+            {"speaker_id": "B", "n_words": 5, "role": "main", "base_f0_hz": 200.0},
+            {"speaker_id": "A", "n_words": 5, "role": "interruption", "base_f0_hz": 120.0},
+        ]
+        res = podcast_dialogue_turn_scheduler(
+            turns, base_rate_wps=2.5, default_gap_ms=200.0,
+            interruption_overlap_ms=300.0, f0_entrainment_alpha=0.25,
+        )
+        # Turn 0: [0, 2000], f0=120
+        # Turn 1: [2200, 4200], eff_f0 = 0.75*200 + 0.25*120 = 180.0
+        # Turn 2: [3900, 5900], eff_f0 = 0.75*120 + 0.25*180 = 135.0; overlap = 300 ms
+        self.assertAlmostEqual(res["schedule"][1]["effective_f0_hz"], 180.0, places=6)
+        self.assertAlmostEqual(res["schedule"][2]["effective_f0_hz"], 135.0, places=6)
+        self.assertAlmostEqual(res["total_overlap_ms"], 300.0, places=6)
+        self.assertEqual(res["n_overlaps"], 1)
+
+    def test_voicecraft_token_rearrangement_lossless(self):
+        grid = np.arange(8 * 3, dtype=int).reshape(8, 3)
+        repl = np.full((4, 3), 99, dtype=int)
+        res = voicecraft_token_rearrangement(grid, edit_start=2, edit_end=5, replacement_tokens=repl)
+        self.assertTrue(res["bidirectional_context_visible"])
+        self.assertTrue(res["unedited_preserved_exact"])
+        self.assertEqual(res["reconstructed"].shape, (9, 3))
+        self.assertTrue(np.array_equal(res["reconstructed"][:2], grid[:2]))
+        self.assertTrue(np.array_equal(res["reconstructed"][6:], grid[5:]))
+
+    def test_ctc_forward_backward_against_brute_force_and_gop_sf_invariance(self):
+        # Independent brute-force verification on T=4, V=3 (0=blank, 1='a', 2='b'), target=[1, 2]
+        probs = np.array([
+            [0.2, 0.7, 0.1],
+            [0.3, 0.5, 0.2],
+            [0.1, 0.2, 0.7],
+            [0.4, 0.1, 0.5],
+        ], dtype=np.float64)
+        log_probs = np.log(probs)
+        target = (1, 2)
+        brute_p = 0.0
+        for path in itertools.product(range(3), repeat=4):
+            if _ctc_collapse(path, blank=0) == target:
+                p_path = 1.0
+                for t, tok in enumerate(path):
+                    p_path *= probs[t, tok]
+                brute_p += p_path
+
+        fb = ctc_forward_backward_log(log_probs, list(target), blank=0)
+        self.assertAlmostEqual(math.exp(fb["log_prob"]), brute_p, places=12)
+        self.assertLess(fb["max_frame_posterior_err"], 1e-13)
+
+        # GOP-SF must be <= 0, detect substitution error, and resist boundary shift vs FA-GOP
+        p_clean = np.array([
+            [0.05, 0.90, 0.03, 0.02],
+            [0.05, 0.90, 0.03, 0.02],
+            [0.05, 0.02, 0.90, 0.03],
+            [0.05, 0.02, 0.90, 0.03],
+            [0.05, 0.02, 0.03, 0.90],
+        ], dtype=np.float64)
+        p_shift = np.array([
+            [0.05, 0.90, 0.03, 0.02],
+            [0.05, 0.90, 0.03, 0.02],
+            [0.05, 0.90, 0.03, 0.02],  # shifted boundary by 1 frame
+            [0.05, 0.02, 0.90, 0.03],
+            [0.05, 0.02, 0.03, 0.90],
+        ], dtype=np.float64)
+        sf_c = ctc_gop_segmentation_free(np.log(p_clean), [1, 2, 3], blank=0)
+        sf_s = ctc_gop_segmentation_free(np.log(p_shift), [1, 2, 3], blank=0)
+        fa_s = classical_forced_alignment_gop(np.log(p_shift), [(1, 0, 2), (2, 2, 4), (3, 4, 5)], blank=0)
+        for item in sf_c["per_phoneme"]:
+            self.assertLessEqual(item["gop_sf"], 1e-12)
+            self.assertFalse(item["is_mispronounced"])
+        # Stale FA penalizes shifted phoneme 2 heavily, while GOP-SF stays near 0
+        self.assertLess(fa_s[1]["gop_fa"], -1.5)
+        self.assertGreater(sf_s["per_phoneme"][1]["gop_sf"], -0.1)
+
+    def test_factorized_orthogonality_and_reward_bundle(self):
+        rng = np.random.default_rng(123)
+        a = rng.standard_normal((200, 3))
+        b = rng.standard_normal((200, 3))
+        c = rng.standard_normal((200, 3))
+        orth_ind = factorized_attribute_orthogonality(a, b, c)
+        orth_dup = factorized_attribute_orthogonality(a, a + 0.01 * b, c)
+        self.assertLess(orth_ind["mean_linear_r2"], 0.1)
+        self.assertGreater(orth_dup["pairs"]["content_vs_prosody"]["linear_r2"], 0.95)
+
+        rb = tts_reward_signal_bundle(asr_wer=0.0, sim_o=1.0, duration_ratio=1.0, loop_count=0)
+        self.assertAlmostEqual(rb["composite_reward"], 1.0, places=12)
+        self.assertAlmostEqual(rb["reward_hacking_gap"], 0.0, places=12)
+
+
+class TestChapter06FlowG2PCore(unittest.TestCase):
+    def test_ot_cfm_path_endpoints_and_masked_loss_gradient(self):
+        x0 = np.array([[1.0, -2.0], [0.5, 0.5]])
+        x1 = np.array([[3.0, 2.0], [-1.5, 2.5]])
+        psi0, u = ot_cfm_conditional_path(x0, x1, tau=0.0, sigma_min=0.0)
+        psi1, _ = ot_cfm_conditional_path(x0, x1, tau=1.0, sigma_min=0.0)
+        self.assertTrue(np.allclose(psi0, x0, atol=1e-15))
+        self.assertTrue(np.allclose(psi1, x1, atol=1e-15))
+        self.assertTrue(np.allclose(u, x1 - x0, atol=1e-15))
+
+        v_pred = np.array([[10.0, -10.0], [-1.0, 1.5]])
+        mask = np.array([0.0, 1.0])
+        res = ot_cfm_masked_loss(v_pred, x0, x1, mask, sigma_min=0.0)
+        # Active row 1: u = [-2.0, 2.0], v_pred = [-1.0, 1.5], diff = [1.0, -0.5]
+        # MSE = (1.0^2 + 0.5^2) / 2 = 0.625
+        self.assertAlmostEqual(res["loss"], 0.625, places=12)
+        self.assertTrue(np.allclose(res["grad_v_pred"][0], 0.0, atol=1e-15))
+        self.assertTrue(np.allclose(res["grad_v_pred"][1], [1.0, -0.5], atol=1e-15))
+
+    def test_sway_sampling_grid_and_ode_convergence_order(self):
+        g_unif = sway_sampling_grid(8, sway_coef=0.0)
+        g_sway = sway_sampling_grid(8, sway_coef=-1.0)
+        self.assertAlmostEqual(float(g_sway[0]), 0.0, places=12)
+        self.assertAlmostEqual(float(g_sway[-1]), 1.0, places=12)
+        self.assertTrue(np.all(np.diff(g_sway) > 0.0))
+        # Sway s=-1 concentrates grid earlier than uniform (mean grid < 0.5)
+        self.assertLess(float(np.mean(g_sway)), float(np.mean(g_unif)))
+        with self.assertRaises(ValueError):
+            sway_sampling_grid(8, sway_coef=-1.1)
+
+        # Verify Euler O(h) vs Midpoint O(h^2) on analytical ODE dx/dtau = x -> x(1) = e * x(0)
+        vel_exp = lambda x, _tau: x
+        x0 = np.array([1.0, -2.0])
+        exact = math.e * x0
+        e16 = np.linalg.norm(integrate_ode_trajectory(vel_exp, x0, np.linspace(0, 1, 17), method="euler")["endpoint"] - exact)
+        e32 = np.linalg.norm(integrate_ode_trajectory(vel_exp, x0, np.linspace(0, 1, 33), method="euler")["endpoint"] - exact)
+        m16 = np.linalg.norm(integrate_ode_trajectory(vel_exp, x0, np.linspace(0, 1, 17), method="midpoint")["endpoint"] - exact)
+        m32 = np.linalg.norm(integrate_ode_trajectory(vel_exp, x0, np.linspace(0, 1, 33), method="midpoint")["endpoint"] - exact)
+        self.assertAlmostEqual(math.log2(e16 / e32), 1.0, delta=0.06)
+        self.assertAlmostEqual(math.log2(m16 / m32), 2.0, delta=0.06)
+
+    def test_cfg_identities_and_overshoot_monotonicity(self):
+        vc = np.array([2.0, -1.0])
+        vu = np.array([0.5, 0.5])
+        self.assertTrue(np.allclose(cfg_guided_velocity(vc, vu, 0.0), vu, atol=1e-15))
+        self.assertTrue(np.allclose(cfg_guided_velocity(vc, vu, 1.0), vc, atol=1e-15))
+        self.assertTrue(np.allclose(cfg_guided_velocity(vc, vu, 3.0), np.array([5.0, -4.0]), atol=1e-15))
+
+        # Multi-condition CFG reduces to v(c_txt, c_spk) at w_txt=1, w_spk=1
+        v_t = np.array([1.0, 0.0])
+        v_ts = np.array([1.5, -0.5])
+        self.assertTrue(np.allclose(multi_condition_cfg_velocity(vu, v_t, v_ts, 1.0, 1.0), v_ts, atol=1e-15))
+
+        means = np.array([[1.2, -0.8], [-1.1, 1.2], [-0.9, -1.0], [0.8, 0.9]])
+        probe = cfg_overshoot_probe(
+            np.array([-0.2, 0.2]), means[0], means, w_values=(1.0, 2.0, 8.0), cond_blur=0.40
+        )
+        # Sweet spot w=2 closer to target than w=1 and w=8; w=8 has highest radial overshoot
+        self.assertLess(probe[1]["dist_to_target"], probe[0]["dist_to_target"])
+        self.assertLess(probe[1]["dist_to_target"], probe[2]["dist_to_target"])
+        self.assertGreater(probe[2]["radial_overshoot"], probe[1]["radial_overshoot"])
+
+    def test_maskgct_and_pre_tts_hygiene_and_g2p(self):
+        mg = maskgct_iterative_unmask_schedule(seq_len=64, n_rounds=8, schedule="cosine")
+        self.assertEqual(mg["final_masked"], 0)
+        self.assertEqual(sum(mg["unmasked_per_round"]), 64)
+
+        raw = "# 标题\n**重要**：访问 https://demo.ai/v1，费用 $120.5，日期 2026-12-07。\n```py\nx=1\n```"
+        san = sanitize_pre_tts_text(raw, lang="zh")
+        self.assertEqual(san["residual_non_speakable_glyphs"], 0)
+        self.assertIn("美元", san["spoken_text"])
+        self.assertIn("二零二六年十二月七日", san["spoken_text"])
+        self.assertNotIn("https://", san["spoken_text"])
+
+        # forbidden_tokens exact renormalization identity
+        z = np.array([1.5, 2.5, 3.0, 0.5])
+        fm = apply_forbidden_tokens_mask(z, forbidden_ids=[2, 3])
+        self.assertEqual(fm["forbidden_mass_after"], 0.0)
+        self.assertLess(fm["renorm_identity_err"], 1e-14)
+        with self.assertRaises(ValueError):
+            apply_forbidden_tokens_mask(z, forbidden_ids=[0, 1, 2, 3])
+
+        # Polyphone disambiguation + inline override + g2pW candidate mask
+        poly = disambiguate_mandarin_polyphones("银行并行，重[chóng]庆")
+        readings = [(r["char"], r["pinyin"]) for r in poly["resolved"]]
+        self.assertEqual(readings, [("行", "háng"), ("行", "xíng"), ("重", "chóng")])
+
+        g2pw = g2pw_candidate_weighted_softmax(
+            np.array([0.1, 2.0, 1.0, 9.0]), np.array([False, True, True, False])
+        )
+        self.assertEqual(g2pw["pred_unconstrained"], 3)
+        self.assertEqual(g2pw["pred_g2pw"], 1)
+        self.assertEqual(g2pw["invalid_mass_g2pw"], 0.0)
+
+
+class TestChapter06ExperimentsAndAudio(unittest.TestCase):
+    def test_all_18_experiments_fast_and_deterministic(self):
+        t0 = time.perf_counter()
+        res1 = run_all_experiments()
+        elapsed = time.perf_counter() - t0
+        res2 = run_all_experiments()
+
+        expected_keys = [f"E06-{i:02d}" for i in range(1, 19)]
+        self.assertEqual(sorted(res1.keys()), expected_keys)
+        self.assertEqual(res1, res2)
+        self.assertLess(elapsed, 0.5)
+
+        # Spot-check key quantitative properties (non-circular)
+        self.assertEqual(res1["E06-01"]["rep_tok1_prob_after"], 0.0)
+        self.assertEqual(res1["E06-04"]["qwen3_12hz_ttfa_ms"], 97.0)
+        self.assertLess(res1["E06-05"]["grad_fd_err"], 1e-9)
+        self.assertGreater(res1["E06-06"]["midpoint_empirical_order"], res1["E06-06"]["euler_empirical_order"])
+        self.assertGreater(res1["E06-07"]["sway_err_reduction_pct"], 0.0)
+        self.assertLess(res1["E06-08"]["w2_dist"], res1["E06-08"]["w1_dist"])
+        self.assertGreater(res1["E06-08"]["w8_overshoot"], res1["E06-08"]["w3_overshoot"])
+        self.assertEqual(res1["E06-10"]["residual_non_speakable_glyphs"], 0)
+        self.assertEqual(res1["E06-11"]["forbidden_mass_after"], 0.0)
+        self.assertEqual(res1["E06-12"]["invalid_mass_g2pw"], 0.0)
+        self.assertTrue(res1["E06-16"]["unedited_preserved_exact"])
+        self.assertLess(res1["E06-17"]["fa_shift_vowel"], -1.0)
+        self.assertGreater(res1["E06-17"]["sf_shift_vowel"], -0.05)
+
+    def test_deterministic_audio_and_shared_gains(self):
+        check_audio(AUDIO_DIR)
+        manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
+        files = {item["filename"]: item for item in manifest["files"]}
+        self.assertEqual(tuple(files.keys()), EXPECTED_WAVS)
+
+        # Group A shared export gain & authentic prosody ordering (happy RMS > neutral > sad)
+        g_pros = {files[f]["export_gain"] for f in EXPECTED_WAVS[:3]}
+        self.assertEqual(len(g_pros), 1)
+        self.assertGreater(files["ch06_prosody_happy_high_f0.wav"]["rms_dbfs"],
+                           files["ch06_prosody_neutral.wav"]["rms_dbfs"])
+        self.assertGreater(files["ch06_prosody_neutral.wav"]["rms_dbfs"],
+                           files["ch06_prosody_sad_slow.wav"]["rms_dbfs"])
+
+        # Group B shared export gain & authentic CFG overshoot distortion at w=8
+        g_cfg = {files[f]["export_gain"] for f in EXPECTED_WAVS[3:]}
+        self.assertEqual(len(g_cfg), 1)
+        self.assertEqual(files["ch06_cfg_w3_balanced.wav"]["waveform_clip_fraction"], 0.0)
+        self.assertGreater(files["ch06_cfg_w8_overshoot.wav"]["waveform_clip_fraction"], 0.05)
+        self.assertGreater(files["ch06_cfg_w8_overshoot.wav"]["high_band_energy_ratio"],
+                           files["ch06_cfg_w3_balanced.wav"]["high_band_energy_ratio"])
+
+
+if __name__ == "__main__":
+    unittest.main()

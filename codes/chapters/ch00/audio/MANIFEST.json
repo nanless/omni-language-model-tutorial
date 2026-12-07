@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "chapter": "ch00",
+  "seed": 2026,
+  "origin": "original deterministic mathematical synthesis (pure NumPy)",
+  "environment": {
+    "python": "3.13.12",
+    "numpy": "2.5.3",
+    "system": "Darwin",
+    "machine": "arm64",
+    "float_dtype": "float64"
+  },
+  "rights": "Original mathematical synthesis under repository MIT license; no third-party recordings.",
+  "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",
+  "listening": "Start at low device volume. No automatic playback. Controlled pedagogical synthesis only.",
+  "generator_inputs": {
+    "codes/chapters/ch00/examples/generate_ch00_audio.py": "3aaa16fbb6c796b3e8f9c7aeb2935e91724c92747f63d11d36814080f808c422",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "groups": {
+    "aliasing_nyquist": {
+      "export_gain": 0.5,
+      "normalization": "shared_group_gain_no_per_file_peak_norm",
+      "signal": "2.0 s linear chirp 400 Hz -> 3600 Hz with 20 ms squared-sine fade"
+    },
+    "pcm_bitdepth_sqnr": {
+      "export_gain": 0.65,
+      "normalization": "shared_group_gain_no_per_file_peak_norm",
+      "signal": "2.0 s 3-vowel harmonic formant phrase at 16 kHz with dynamic contour",
+      "crest_factor_db": 10.3
+    }
+  },
+  "files": [
+    {
+      "file": "ch00_alias_clean_16k.wav",
+      "chapter": "ch00",
+      "sha256": "bdee611bd2b0d735203245dd1f605bc2e85aa77a5c80e95cc88b77a5e3eab6ba",
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 32000,
+      "duration_s": 2.0,
+      "export_gain": 0.5,
+      "rms_dbfs": -9.09,
+      "peak_dbfs": -6.02,
+      "byte_size": 64044,
+      "group": "aliasing_nyquist",
+      "description": "400 Hz to 3600 Hz linear chirp sampled cleanly at 16 kHz (Nyquist 8 kHz)."
+    },
+    {
+      "file": "ch00_alias_folded_4k.wav",
+      "chapter": "ch00",
+      "sha256": "5202675b15034aa7165d8c1f1a920d994a192171a29f5d04332a0dc0b8a17a66",
+      "sample_rate_hz": 4000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 8000,
+      "duration_s": 2.0,
+      "export_gain": 0.5,
+      "rms_dbfs": -9.11,
+      "peak_dbfs": -6.02,
+      "byte_size": 16044,
+      "group": "aliasing_nyquist",
+      "description": "Naive 4x decimation to 4 kHz (Nyquist 2 kHz) without anti-aliasing filter; 2000-3600 Hz folds back down to 2000-400 Hz."
+    },
+    {
+      "file": "ch00_pcm_16bit.wav",
+      "chapter": "ch00",
+      "sha256": "8b56298753ae68380339d2e2ee38d3abef7af2165f4118fb03ca69c66011aad1",
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 32000,
+      "duration_s": 2.0,
+      "export_gain": 0.65,
+      "rms_dbfs": -14.04,
+      "peak_dbfs": -3.74,
+      "byte_size": 64044,
+      "group": "pcm_bitdepth_sqnr",
+      "quant_bits": 16,
+      "theoretical_fullscale_sine_sqnr_db": 98.09,
+      "measured_sqnr_db": 90.78,
+      "description": "Speech-like formant phrase quantized to 16-bit uniform PCM."
+    },
+    {
+      "file": "ch00_pcm_4bit_quant.wav",
+      "chapter": "ch00",
+      "sha256": "8f40f4244c27b3fc28297ddb2dcbb52713702acab3c47c25dcb5703cb613d022",
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 32000,
+      "duration_s": 2.0,
+      "export_gain": 0.65,
+      "rms_dbfs": -13.97,
+      "peak_dbfs": -3.74,
+      "byte_size": 64044,
+      "group": "pcm_bitdepth_sqnr",
+      "quant_bits": 4,
+      "theoretical_fullscale_sine_sqnr_db": 25.84,
+      "measured_sqnr_db": 18.36,
+      "description": "Same phrase quantized to 4-bit (16-level) uniform PCM and stored in 16-bit WAV at identical export gain."
+    }
+  ]
+}

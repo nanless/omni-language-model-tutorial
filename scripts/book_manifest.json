@@ -1,0 +1,1409 @@
+{
+  "schema_version": "1.0",
+  "project_slug": "omni-language-model-tutorial",
+  "phase": "chinese_complete",
+  "title_zh": "全模态、语音与音频语言模型及 Voice Agent：从底层原理到工程实践",
+  "short_title_zh": "全模态与语音语言模型教程",
+  "title_en": "Omni, Speech & Audio Language Models and Real-Time Voice Agents: From Foundations to Production",
+  "short_title_en": "Omni & Speech LM Tutorial",
+  "pdf_filename_zh": "omni-lm-tutorial.pdf",
+  "pdf_filename_en": "omni-lm-tutorial-en.pdf",
+  "pdf_max_bytes": 52428800,
+  "pdf_warn_bytes": 44040192,
+  "chapter_soft_kb": 235,
+  "chapter_hard_kb": 250,
+  "denylisted_arxiv_ids": [
+    "2409.15258",
+    "2502.03613",
+    "2502.17515",
+    "2309.06824",
+    "2310.17577"
+  ],
+  "retired_acronyms": [
+    "AudioSafe",
+    "SafetyBench-Audio",
+    "LongAudioBench"
+  ],
+  "chapters": [
+    {
+      "id": "overview",
+      "topic_no": 0,
+      "file": "00_overview.md",
+      "html": "index.html",
+      "title_zh": "导读与导航",
+      "title_en": "Overview & Navigation",
+      "part_zh": "导读与预备",
+      "difficulty": "入门",
+      "gate": "None",
+      "authored": true
+    },
+    {
+      "id": "quickstart",
+      "topic_no": 0,
+      "file": "00a_quickstart.md",
+      "html": "00a_quickstart.html",
+      "title_zh": "入门前哨 · 15 分钟零 GPU 上手",
+      "title_en": "Quickstart: 15-Minute Zero-GPU Lab",
+      "part_zh": "导读与预备",
+      "difficulty": "入门",
+      "gate": "None",
+      "authored": true
+    },
+    {
+      "id": "ch00",
+      "topic_no": 0,
+      "file": "00_math-foundations.md",
+      "html": "00_math-foundations.html",
+      "title_zh": "第 0 章 · 全书数学、信号与深度学习预备",
+      "title_en": "Chapter 0: Math, Signal & Deep Learning Foundations",
+      "part_zh": "导读与预备",
+      "difficulty": "入门→进阶",
+      "gate": "Gate 1A→1B→2",
+      "authored": true
+    },
+    {
+      "id": "ch01",
+      "topic_no": 1,
+      "file": "01_problem-definition.md",
+      "html": "01_problem-definition.html",
+      "title_zh": "第 1 章 · 从波形到全模态智能：问题定义与六大范式",
+      "title_en": "Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms",
+      "part_zh": "第一部分 · 底层原理与核心架构",
+      "difficulty": "入门",
+      "gate": "Gate 1A",
+      "authored": true
+    },
+    {
+      "id": "ch02",
+      "topic_no": 2,
+      "file": "02_acoustic-frontends-ssl.md",
+      "html": "02_acoustic-frontends-ssl.html",
+      "title_zh": "第 2 章 · 听觉前端、自监督编码器与跨模态投影",
+      "title_en": "Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors",
+      "part_zh": "第一部分 · 底层原理与核心架构",
+      "difficulty": "入门→进阶",
+      "gate": "Gate 1B",
+      "authored": true
+    },
+    {
+      "id": "ch03",
+      "topic_no": 3,
+      "file": "03_neural-codecs-tokenizers.md",
+      "html": "03_neural-codecs-tokenizers.html",
+      "title_zh": "第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器",
+      "title_en": "Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders",
+      "part_zh": "第一部分 · 底层原理与核心架构",
+      "difficulty": "进阶",
+      "gate": "Gate 2a",
+      "authored": true
+    },
+    {
+      "id": "ch04",
+      "topic_no": 4,
+      "file": "04_multistream-omni-architectures.md",
+      "html": "04_multistream-omni-architectures.html",
+      "title_zh": "第 4 章 · 多流自回归与全模态主干架构",
+      "title_en": "Chapter 4: Multi-Stream Autoregressive & Omni Architectures",
+      "part_zh": "第一部分 · 底层原理与核心架构",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
+      "id": "ch05",
+      "topic_no": 5,
+      "file": "05_asr-translation-speaker.md",
+      "html": "05_asr-translation-speaker.html",
+      "title_zh": "第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能",
+      "title_en": "Chapter 5: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
+      "part_zh": "第二部分 · 核心任务体系",
+      "difficulty": "进阶",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
+      "id": "ch06",
+      "topic_no": 6,
+      "file": "06_tts-speech-generation.md",
+      "html": "06_tts-speech-generation.html",
+      "title_zh": "第 6 章 · 语音合成、零样本克隆与对话式发声",
+      "title_en": "Chapter 6: Text-to-Speech, Voice Cloning & Conversational Generation",
+      "part_zh": "第二部分 · 核心任务体系",
+      "difficulty": "进阶",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
+      "id": "ch07",
+      "topic_no": 7,
+      "file": "07_audio-understanding-reasoning.md",
+      "html": "07_audio-understanding-reasoning.html",
+      "title_zh": "第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性",
+      "title_en": "Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability",
+      "part_zh": "第二部分 · 核心任务体系",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
+      "id": "ch08",
+      "topic_no": 8,
+      "file": "08_music-sfx-av-generation.md",
+      "html": "08_music-sfx-av-generation.html",
+      "title_zh": "第 8 章 · 音乐、音效、原生音视频生成与指令分离",
+      "title_en": "Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation",
+      "part_zh": "第二部分 · 核心任务体系",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
+      "id": "ch09",
+      "topic_no": 9,
+      "file": "09_full-duplex-dialogue.md",
+      "html": "09_full-duplex-dialogue.html",
+      "title_zh": "第 9 章 · 全双工对话、轮次预测与自然打断",
+      "title_en": "Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption",
+      "part_zh": "第三部分 · 实时对话、训练与生产工程",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
+      "id": "ch10",
+      "topic_no": 10,
+      "file": "10_voice-agent-engineering.md",
+      "html": "10_voice-agent-engineering.html",
+      "title_zh": "第 10 章 · 端到端 Voice Agent 系统工程与成本经济学",
+      "title_en": "Chapter 10: End-to-End Voice Agent Engineering & Economics",
+      "part_zh": "第三部分 · 实时对话、训练与生产工程",
+      "difficulty": "进阶",
+      "gate": "Gate 1A+2b",
+      "authored": true
+    },
+    {
+      "id": "ch11",
+      "topic_no": 11,
+      "file": "11_pretraining-data-rl.md",
+      "html": "11_pretraining-data-rl.html",
+      "title_zh": "第 11 章 · 预训练、数据工程、多阶段对齐与强化学习",
+      "title_en": "Chapter 11: Pre-Training, Data Engineering, SFT & Audio RL",
+      "part_zh": "第三部分 · 实时对话、训练与生产工程",
+      "difficulty": "较难",
+      "gate": "Gate 2b+3",
+      "authored": true
+    },
+    {
+      "id": "ch12",
+      "topic_no": 12,
+      "file": "12_streaming-serving-edge.md",
+      "html": "12_streaming-serving-edge.html",
+      "title_zh": "第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署",
+      "title_en": "Chapter 12: Streaming Serving, Distillation, Quantization & Edge",
+      "part_zh": "第三部分 · 实时对话、训练与生产工程",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 1B+2b+3",
+      "authored": true
+    },
+    {
+      "id": "ch13",
+      "topic_no": 13,
+      "file": "13_evaluation-benchmarks-selection.md",
+      "html": "13_evaluation-benchmarks-selection.html",
+      "title_zh": "第 13 章 · 数据集、定量榜单、评测红线与系统选型验收",
+      "title_en": "Chapter 13: Datasets, Benchmarks, Evaluation Red Lines & Selection",
+      "part_zh": "第三部分 · 实时对话、训练与生产工程",
+      "difficulty": "进阶/查阅",
+      "gate": "Gate 1A+2b",
+      "authored": true
+    },
+    {
+      "id": "ch14",
+      "topic_no": 14,
+      "file": "14_spatial-array-enhancement-bridge.md",
+      "html": "14_spatial-array-enhancement-bridge.html",
+      "title_zh": "第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强",
+      "title_en": "Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge & Generative SE",
+      "part_zh": "第四部分 · 前沿扩展专题",
+      "difficulty": "较难",
+      "gate": "Gate 3",
+      "authored": true
+    },
+    {
+      "id": "ch15",
+      "topic_no": 15,
+      "file": "15_continuous-and-diffusion-audio-lm.md",
+      "html": "15_continuous-and-diffusion-audio-lm.html",
+      "title_zh": "第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型",
+      "title_en": "Chapter 15: Extension II — Tokenizer-Free Continuous & Discrete Diffusion LMs",
+      "part_zh": "第四部分 · 前沿扩展专题",
+      "difficulty": "较难",
+      "gate": "Gate 3",
+      "authored": true
+    },
+    {
+      "id": "ch16",
+      "topic_no": 16,
+      "file": "16_safety-watermarking-privacy.md",
+      "html": "16_safety-watermarking-privacy.html",
+      "title_zh": "第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理",
+      "title_en": "Chapter 16: Extension III — Safety, Forgery Localization, Watermarking & Privacy",
+      "part_zh": "第四部分 · 前沿扩展专题",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b+3",
+      "authored": true
+    },
+    {
+      "id": "ch17",
+      "topic_no": 17,
+      "file": "17_embodied-av-avatars-gui-agents.md",
+      "html": "17_embodied-av-avatars-gui-agents.html",
+      "title_zh": "第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA",
+      "title_en": "Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA",
+      "part_zh": "第四部分 · 前沿扩展专题",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b+3",
+      "authored": true
+    },
+    {
+      "id": "ch18",
+      "topic_no": 18,
+      "file": "18_multilingual-clinical-bioacoustics.md",
+      "html": "18_multilingual-clinical-bioacoustics.html",
+      "title_zh": "第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学",
+      "title_en": "Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro & Bioacoustics",
+      "part_zh": "第四部分 · 前沿扩展专题",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b+3",
+      "authored": true
+    },
+    {
+      "id": "appendix_a",
+      "topic_no": 19,
+      "file": "19_appendix-symbols-math.md",
+      "html": "19_appendix-symbols-math.html",
+      "title_zh": "附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱",
+      "title_en": "Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Traps",
+      "part_zh": "第五部分 · 附录工具箱",
+      "difficulty": "查阅",
+      "gate": "Reference",
+      "authored": true
+    },
+    {
+      "id": "appendix_b",
+      "topic_no": 20,
+      "file": "20_appendix-guide.md",
+      "html": "20_appendix-guide.html",
+      "title_zh": "附录 B · 学习路线、领域地图、六级排障树与综合实战",
+      "title_en": "Appendix B: Study Paths, Field Map, Fault Triage & Projects",
+      "part_zh": "第五部分 · 附录工具箱",
+      "difficulty": "查阅",
+      "gate": "Reference",
+      "authored": true
+    },
+    {
+      "id": "appendix_c",
+      "topic_no": 21,
+      "file": "21_appendix-advanced-math.md",
+      "html": "21_appendix-advanced-math.html",
+      "title_zh": "附录 C · 关卡 3 进阶数学工具箱（按需查阅）",
+      "title_en": "Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)",
+      "part_zh": "第五部分 · 附录工具箱",
+      "difficulty": "较难/查阅",
+      "gate": "Gate 3",
+      "authored": true
+    }
+  ],
+  "research_handbooks": [
+    {
+      "id": "hb00",
+      "file": "README.md",
+      "html": "index.html",
+      "title_zh": "源码与 GPU 复现研究手册总索引",
+      "authored": true
+    },
+    {
+      "id": "hb01",
+      "file": "01_codecs_and_tokenizers.md",
+      "html": "01_codecs_and_tokenizers.html",
+      "title_zh": "手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现",
+      "authored": true
+    },
+    {
+      "id": "hb02",
+      "file": "02_asr_tts_and_omni_models.md",
+      "html": "02_asr_tts_and_omni_models.html",
+      "title_zh": "手册 02 · ASR、TTS 与全模态开源模型推理源码剖析",
+      "authored": true
+    },
+    {
+      "id": "hb03",
+      "file": "03_training_sft_and_rl_recipes.md",
+      "html": "03_training_sft_and_rl_recipes.html",
+      "title_zh": "手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录",
+      "authored": true
+    },
+    {
+      "id": "hb04",
+      "file": "04_serving_edge_and_voice_agents.md",
+      "html": "04_serving_edge_and_voice_agents.html",
+      "title_zh": "手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码",
+      "authored": true
+    },
+    {
+      "id": "hb05",
+      "file": "05_exercises_audio_and_labs.md",
+      "html": "05_exercises_audio_and_labs.html",
+      "title_zh": "手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南",
+      "authored": true
+    },
+    {
+      "id": "hb06",
+      "file": "06_benchmarks_errata_and_licenses.md",
+      "html": "06_benchmarks_errata_and_licenses.html",
+      "title_zh": "手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账",
+      "authored": true
+    }
+  ],
+  "browser_labs": [
+    {
+      "id": "lab01",
+      "file": "assets/readme/lab/lab01_mel_rvq_codec.html",
+      "title_zh": "Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室",
+      "authored": true
+    },
+    {
+      "id": "lab02",
+      "file": "assets/readme/lab/lab02_delay_pattern_tmrope.html",
+      "title_zh": "Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室",
+      "authored": true
+    },
+    {
+      "id": "lab03",
+      "file": "assets/readme/lab/lab03_flow_matching_ode.html",
+      "title_zh": "Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室",
+      "authored": true
+    },
+    {
+      "id": "lab04",
+      "file": "assets/readme/lab/lab04_duplex_latency_bargein.html",
+      "title_zh": "Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室",
+      "authored": true
+    },
+    {
+      "id": "lab05",
+      "file": "assets/readme/lab/lab05_grpo_diffro_alignment.html",
+      "title_zh": "Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室",
+      "authored": true
+    },
+    {
+      "id": "lab06",
+      "file": "assets/readme/lab/lab06_quantization_vram_spatial.html",
+      "title_zh": "Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室",
+      "authored": true
+    }
+  ],
+  "figures": [
+    {
+      "id": "fig00",
+      "file": "figures/fig00_omni_overview.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "00_overview.md",
+      "authored": true
+    },
+    {
+      "id": "fig01",
+      "file": "figures/fig01_ch00_sampling_aliasing.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig02",
+      "file": "figures/fig02_ch00_stft_cola_mel.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig03",
+      "file": "figures/fig03_ch00_conv_rf_scaling.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig04",
+      "file": "figures/fig04_ch00_rope_kv_growth.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig05",
+      "file": "figures/fig05_ch00_ctc_otcfm_toy.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig06",
+      "file": "figures/fig06_ch01_rate_mismatch_ladder.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "01_problem-definition.md",
+      "authored": true
+    },
+    {
+      "id": "fig07",
+      "file": "figures/fig07_ch01_context_token_explosion.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "01_problem-definition.md",
+      "authored": true
+    },
+    {
+      "id": "fig08",
+      "file": "figures/fig08_ch01_voice_tax_gap.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "01_problem-definition.md",
+      "authored": true
+    },
+    {
+      "id": "fig09",
+      "file": "figures/fig09_ch02_htk_vs_slaney_mel.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig10",
+      "file": "figures/fig10_ch02_ssl_stride_rf_compare.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig11",
+      "file": "figures/fig11_ch02_kmeans_purity_layers.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig12",
+      "file": "figures/fig12_ch02_projector_compression.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig13",
+      "file": "figures/fig13_ch02_audio_encoder_rates.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig14",
+      "file": "figures/fig14_ch03_rvq_residual_decay.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig15",
+      "file": "figures/fig15_ch03_codebook_collapse_vs_fsq.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig16",
+      "file": "figures/fig16_ch03_codec_bitrate_pesq_pareto.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig17",
+      "file": "figures/fig17_ch03_mimi_three_bitrates.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig18",
+      "file": "figures/fig18_ch03_vocoder_streaming_ola.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig19",
+      "file": "figures/fig19_ch03_causal_vs_dit_latency.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig20",
+      "file": "figures/fig20_ch04_delay_pattern_steps.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig21",
+      "file": "figures/fig21_ch04_tmrope_40ms_timeline.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig22",
+      "file": "figures/fig22_ch04_dual_kv_memory.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig23",
+      "file": "figures/fig23_ch04_moe_active_params.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig24",
+      "file": "figures/fig24_ch04_omni_model_landscape.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig25",
+      "file": "figures/fig25_ch05_ctc_vs_aed_wer.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig26",
+      "file": "figures/fig26_ch05_rnnt_streaming_latency.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig27",
+      "file": "figures/fig27_ch05_open_asr_frontier.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig28",
+      "file": "figures/fig28_ch05_post_asr_stabilizer.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig29",
+      "file": "figures/fig29_ch05_s2st_waitk_lagging.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig30",
+      "file": "figures/fig30_ch06_ar_tts_entropy_loop.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig31",
+      "file": "figures/fig31_ch06_otcfm_nfe_tradeoff.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig32",
+      "file": "figures/fig32_ch06_cfg_formant_overshoot.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig33",
+      "file": "figures/fig33_ch06_seed_tts_frontier.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig34",
+      "file": "figures/fig34_ch06_capt_gop_scoring.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig35",
+      "file": "figures/fig35_ch07_clap_infonce_matrix.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig36",
+      "file": "figures/fig36_ch07_mmau_mmar_leaderboard.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig37",
+      "file": "figures/fig37_ch07_ser_prosody_confusion.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig38",
+      "file": "figures/fig38_ch07_audio_cot_inverted_scaling.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig39",
+      "file": "figures/fig39_ch07_mech_interp_probing_sae.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig40",
+      "file": "figures/fig40_ch08_otcfm_vs_curved_dit.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig41",
+      "file": "figures/fig41_ch08_dual_cfg_pareto.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig42",
+      "file": "figures/fig42_ch08_music_longform_drift.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig43",
+      "file": "figures/fig43_ch08_av_sync_offset_curve.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig44",
+      "file": "figures/fig44_ch08_sam_audio_stem_snr.png",
+      "script": "scripts/make_quant_part1.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig45",
+      "file": "figures/fig45_ch09_trp_human_gap_hist.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig46",
+      "file": "figures/fig46_ch09_duplex_fsm_timeline.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig47",
+      "file": "figures/fig47_ch09_vad_vs_eot_roc.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig48",
+      "file": "figures/fig48_ch09_personaplex_kv_prefill.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig49",
+      "file": "figures/fig49_ch09_fullduplex_bench_frontier.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig50",
+      "file": "figures/fig50_ch10_v2v_latency_waterfall.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig51",
+      "file": "figures/fig51_ch10_plc_hfp_spectrum_loss.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig52",
+      "file": "figures/fig52_ch10_quadratic_billing_curves.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig53",
+      "file": "figures/fig53_ch10_selfhost_breakeven_scale.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig54",
+      "file": "figures/fig54_ch11_multistage_curriculum_mix.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig55",
+      "file": "figures/fig55_ch11_emilia_data_funnel.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig56",
+      "file": "figures/fig56_ch11_grpo_zero_variance_collapse.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig57",
+      "file": "figures/fig57_ch11_diffro_gumbel_temp.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig58",
+      "file": "figures/fig58_ch11_duplexpo_fcdr_pareto.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig59",
+      "file": "figures/fig59_ch12_prefill_decode_roofline.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig60",
+      "file": "figures/fig60_ch12_voxserve_sm_partition.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig61",
+      "file": "figures/fig61_ch12_fewstep_distill_nfe.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig62",
+      "file": "figures/fig62_ch12_dynamic_token_pruning.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig63",
+      "file": "figures/fig63_ch12_hetero_quant_tmimi.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig64",
+      "file": "figures/fig64_ch12_edge_llamacpp_ram_latency.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig65",
+      "file": "figures/fig65_ch13_wer_normalizer_bias.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "13_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig66",
+      "file": "figures/fig66_ch13_proxy_vs_human_mos.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "13_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig67",
+      "file": "figures/fig67_ch13_sota_pareto_2026_12.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "13_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig68",
+      "file": "figures/fig68_ch13_license_4layer_risk.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "13_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig69",
+      "file": "figures/fig69_ch14_se_asr_opd_oa.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "14_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig70",
+      "file": "figures/fig70_ch14_foa_spatial_collapse.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "14_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig71",
+      "file": "figures/fig71_ch14_hearing_aid_comb_wall.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "14_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig72",
+      "file": "figures/fig72_ch15_sigma_vae_posterior.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "15_continuous-and-diffusion-audio-lm.md",
+      "authored": true
+    },
+    {
+      "id": "fig73",
+      "file": "figures/fig73_ch15_masked_diffusion_steps.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "15_continuous-and-diffusion-audio-lm.md",
+      "authored": true
+    },
+    {
+      "id": "fig74",
+      "file": "figures/fig74_ch15_vrpo_block_diffusion.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "15_continuous-and-diffusion-audio-lm.md",
+      "authored": true
+    },
+    {
+      "id": "fig75",
+      "file": "figures/fig75_ch16_voice_jailbreak_asr.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "16_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig76",
+      "file": "figures/fig76_ch16_partial_spoof_tfl_iou.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "16_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig77",
+      "file": "figures/fig77_ch16_watermark_codec_survival.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "16_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig78",
+      "file": "figures/fig78_ch17_lipsync_itu_bt1359.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "17_embodied-av-avatars-gui-agents.md",
+      "authored": true
+    },
+    {
+      "id": "fig79",
+      "file": "figures/fig79_ch17_audiovla_multiclock_control.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "17_embodied-av-avatars-gui-agents.md",
+      "authored": true
+    },
+    {
+      "id": "fig80",
+      "file": "figures/fig80_ch18_tonal_f0_collapse.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
+      "id": "fig81",
+      "file": "figures/fig81_ch18_stutter_vad_and_clinical_confound.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
+      "id": "fig82",
+      "file": "figures/fig82_ch18_neuro_bio_domain_shift.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
+      "id": "fig83",
+      "file": "figures/fig83_appa_numerical_traps_error.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "19_appendix-symbols-math.md",
+      "authored": true
+    },
+    {
+      "id": "fig84",
+      "file": "figures/fig84_appb_fault_triage_latency_budget.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "20_appendix-guide.md",
+      "authored": true
+    },
+    {
+      "id": "fig85",
+      "file": "figures/fig85_appc_grpo_gspo_ratio_variance.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "21_appendix-advanced-math.md",
+      "authored": true
+    },
+    {
+      "id": "fig86",
+      "file": "figures/fig86_appc_ctmc_gg1_tail_latency.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "21_appendix-advanced-math.md",
+      "authored": true
+    },
+    {
+      "id": "fig87",
+      "file": "figures/fig87_appc_hessian_quant_sensitivity.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "21_appendix-advanced-math.md",
+      "authored": true
+    },
+    {
+      "id": "fig88",
+      "file": "figures/fig88_concept_gate_roadmap.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig89",
+      "file": "figures/fig89_concept_stft_uncertainty.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig90",
+      "file": "figures/fig90_concept_causal_gqa.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig91",
+      "file": "figures/fig91_concept_rvq_fsq_geometry.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig92",
+      "file": "figures/fig92_concept_otcfm_vs_diffusion.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig93",
+      "file": "figures/fig93_concept_five_model_boundaries.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "01_problem-definition.md",
+      "authored": true
+    },
+    {
+      "id": "fig94",
+      "file": "figures/fig94_concept_six_paradigms_io.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "01_problem-definition.md",
+      "authored": true
+    },
+    {
+      "id": "fig95",
+      "file": "figures/fig95_concept_waveform_to_llm_chain.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig96",
+      "file": "figures/fig96_concept_ssl_masking_hubert_beats.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig97",
+      "file": "figures/fig97_concept_five_adapters.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "02_acoustic-frontends-ssl.md",
+      "authored": true
+    },
+    {
+      "id": "fig98",
+      "file": "figures/fig98_concept_vq_ste_gradient.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig99",
+      "file": "figures/fig99_concept_split_rvq_mimi.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig100",
+      "file": "figures/fig100_concept_code2wav_vs_dit.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "03_neural-codecs-tokenizers.md",
+      "authored": true
+    },
+    {
+      "id": "fig101",
+      "file": "figures/fig101_concept_four_ar_patterns.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig102",
+      "file": "figures/fig102_concept_thinker_talker_qwen3.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig103",
+      "file": "figures/fig103_concept_tmrope_3d_cube.png",
+      "script": "scripts/concept_part1.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig104",
+      "file": "figures/fig104_concept_llm_asr_pipeline.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig105",
+      "file": "figures/fig105_concept_rnnt_lattice_stabilizer.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig106",
+      "file": "figures/fig106_concept_sot_pit_diarization.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "05_asr-translation-speaker.md",
+      "authored": true
+    },
+    {
+      "id": "fig107",
+      "file": "figures/fig107_concept_ar_vs_cfm_maskgct.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig108",
+      "file": "figures/fig108_concept_pre_tts_text_hygiene.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig109",
+      "file": "figures/fig109_concept_podcast_dialogue_prosody.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig110",
+      "file": "figures/fig110_concept_lalm_caption_aqa.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig111",
+      "file": "figures/fig111_concept_inverted_scaling_mgrd.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig112",
+      "file": "figures/fig112_concept_audio_sae_patching.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig113",
+      "file": "figures/fig113_concept_adaln_zero_dit.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig114",
+      "file": "figures/fig114_concept_joint_av_ltx2.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig115",
+      "file": "figures/fig115_concept_sam_audio_dual_stem.png",
+      "script": "scripts/concept_part2.py",
+      "chapter": "08_music-sfx-av-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig116",
+      "file": "figures/fig116_concept_l0_l3_duplex_levels.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig117",
+      "file": "figures/fig117_concept_moshi_minicpm_tdm.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig118",
+      "file": "figures/fig118_concept_backchannel_vs_bargein.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig119",
+      "file": "figures/fig119_concept_gander_dual_brain.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig120",
+      "file": "figures/fig120_concept_bargein_rollback_state.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig121",
+      "file": "figures/fig121_concept_voice_agent_4tier_qa.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig122",
+      "file": "figures/fig122_concept_five_stage_training.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig123",
+      "file": "figures/fig123_concept_audio_rl_taxonomy.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig124",
+      "file": "figures/fig124_concept_duplexpo_mgrd_windows.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "11_pretraining-data-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig125",
+      "file": "figures/fig125_concept_disaggregated_serving.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig126",
+      "file": "figures/fig126_concept_hetero_quant_3subsystems.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig127",
+      "file": "figures/fig127_concept_llamacpp_omni_sliding_kv.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "12_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig128",
+      "file": "figures/fig128_concept_four_eval_redlines.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "13_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig129",
+      "file": "figures/fig129_concept_selection_decision_tree.png",
+      "script": "scripts/concept_part3.py",
+      "chapter": "13_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig130",
+      "file": "figures/fig130_concept_array_to_omni_bridge.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "14_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig131",
+      "file": "figures/fig131_concept_foa_so3_sing_sensing.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "14_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig132",
+      "file": "figures/fig132_concept_continuous_lm_calm_vibevoice.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "15_continuous-and-diffusion-audio-lm.md",
+      "authored": true
+    },
+    {
+      "id": "fig133",
+      "file": "figures/fig133_concept_discrete_diffusion_diffa.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "15_continuous-and-diffusion-audio-lm.md",
+      "authored": true
+    },
+    {
+      "id": "fig134",
+      "file": "figures/fig134_concept_audio_attack_defense_stack.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "16_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig135",
+      "file": "figures/fig135_concept_latent_watermark_compliance.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "16_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig136",
+      "file": "figures/fig136_concept_avatar_multiclock_sync.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "17_embodied-av-avatars-gui-agents.md",
+      "authored": true
+    },
+    {
+      "id": "fig137",
+      "file": "figures/fig137_concept_voice_gui_audiovla.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "17_embodied-av-avatars-gui-agents.md",
+      "authored": true
+    },
+    {
+      "id": "fig138",
+      "file": "figures/fig138_concept_four_domain_shift_axes.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
+      "id": "fig139",
+      "file": "figures/fig139_concept_neuro_sparc_bioacoustics.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
+      "id": "fig140",
+      "file": "figures/fig140_concept_tensor_axis_bridge.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "19_appendix-symbols-math.md",
+      "authored": true
+    },
+    {
+      "id": "fig141",
+      "file": "figures/fig141_concept_six_layer_triage_map.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "20_appendix-guide.md",
+      "authored": true
+    },
+    {
+      "id": "fig142",
+      "file": "figures/fig142_concept_gate3_math_unification.png",
+      "script": "scripts/concept_part4.py",
+      "chapter": "21_appendix-advanced-math.md",
+      "authored": true
+    }
+  ]
+}

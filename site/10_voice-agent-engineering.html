@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="b7170b2df39e">
+<title>第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 · 全模态与语音语言模型教程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">Phase: chinese_complete · 零 GPU 教学实验台</p>
+<div class="nav-part">导读与预备</div><ul class="nav-list">
+<li><a href="index.html">导读与导航</a>
+</li>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+</li>
+<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+</li>
+</ul>
+<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
+</li>
+</ul>
+<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul>
+<div class="nav-part">第三部分 · 实时对话、训练与生产工程</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li><a href="10_voice-agent-engineering.html" class="active">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+<ul class="toc-sub">
+<li><a href="#sec-10-1">10.1 三大 Voice Agent 架构范式与框架不变量</a></li>
+<li><a href="#sec-10-1-1">10.1.1 级联管线、原生 S2S 与混合双脑系统对比</a></li>
+<li><a href="#sec-10-1-2">10.1.2 生产编排框架的架构不变量：LiveKit、Pipecat 与 TEN</a></li>
+<li><a href="#sec-10-1-3">10.1.3 [★★ 进阶选读] SSOT 解剖：Gander 小脑-大脑双系统与 TaskLedger 代际围栏</a></li>
+<li><a href="#sec-10-2">10.2 实时传输协议与端到端 V2V 关键路径延迟工程</a></li>
+<li><a href="#sec-10-2-1">10.2.1 WebRTC（UDP）vs WebSocket（TCP 队头阻塞）vs SIP/PSTN</a></li>
+<li><a href="#sec-10-2-2">10.2.2 五步法推导：V2V 关键路径延迟分解与右偏尾部放大</a></li>
+<li><a href="#sec-10-2-3">10.2.3 投机预生成（EagerEndOfTurn）与自适应分句切分</a></li>
+<li><a href="#sec-10-2-4">10.2.4 Opus 丢包隐藏（PLC）与 PSTN/HFP 窄带频谱毁灭机制</a></li>
+<li><a href="#sec-10-3">10.3 异步工具调用、打断回滚与客户端音频工程陷阱</a></li>
+<li><a href="#sec-10-3-1">10.3.1 非阻塞异步工具调用、两级垫话与三区 PII 脱敏</a></li>
+<li><a href="#sec-10-3-2">10.3.2 打断上下文回滚：消除“幻影上下文”</a></li>
+<li><a href="#sec-10-3-3">10.3.3 生产级客户端音频工程陷阱：WebAudio、Chromium Bug、蓝牙与移动端</a></li>
+<li><a href="#sec-10-4">10.4 Voice Agent 成本经济学与自建 GPU 盈亏平衡（2026-12 快照）</a></li>
+<li><a href="#sec-10-4-1">10.4.1 标准 5 分钟通话基准与级联管线单分钟成本解剖</a></li>
+<li><a href="#sec-10-4-2">10.4.2 五步法推导：原生 S2S 二次方上下文计费 $O(K^2)$ 与缓存失效暴涨</a></li>
+<li><a href="#sec-10-4-3">10.4.3 自建 GPU HBM 带宽并发天花板与月量盈亏平衡曲线</a></li>
+<li><a href="#sec-10-5">10.5 [★★ 进阶选读] &amp;lt;100 ms 持久化记忆、4 层自动化 QA 与双声道取证</a></li>
+<li><a href="#sec-10-5-1">10.5.1 &amp;lt;100 ms 混合持久化记忆、投机预取与声纹隐私边界</a></li>
+<li><a href="#sec-10-5-2">10.5.2 4 层自动化语音 QA 金字塔、OTel 追踪与双声道立体声取证</a></li>
+<li><a href="#sec-10-6">10.6 失效边界总表与 18 道零 GPU 练习（E10-01 ～ E10-18）</a></li>
+<li><a href="#sec-10-6-1">10.6.1 全章核心工程机制失效边界总表</a></li>
+<li><a href="#sec-10-6-2">10.6.2 18 道零 GPU 练习（E10-01 ～ E10-18）</a></li>
+<li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
+</ul>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+</li>
+<li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li><a href="13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+</ul>
+<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
+<li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+</li>
+<li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+<li><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li><a href="18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
+</li>
+</ul>
+<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
+<li><a href="19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<li><a href="research/index.html">源码与 GPU 复现研究手册总索引</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</a></li>
+</ul>
+<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</span>
+      <span><a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+    </nav>
+    <h1>第 10 章 端到端 Voice Agent 系统工程与成本经济学</h1>
+<p>第 9 章从语音科学、轮次切换与双流神经网络的角度，剖析了全双工语音对话模型如何做到“边听边说、自然打断”。但一个在实验室里跑出 200 ms 响应的对话模型，距离真正稳定接听数十万通电话的 <strong>语音智能体（Voice Agent）</strong>，中间仍隔着一整套严酷的实时系统工程鸿沟。</p>
+<p>线上真实通话不会运行在干净的本地环回音频上。Wi-Fi 丢包、电话网 3.4 kHz 窄带滤波、蓝牙耳机强制降级、浏览器回声消除参考断连、快于实时合成引发的幻影历史、异步工具回调竞态，以及多轮对话触发的二次方账单暴涨，都会把表现优异的模型拖入生产事故。</p>
+<p>本章沿着“架构选型 → 传输与延迟 → 工具回滚与客户端陷阱 → 成本经济学 → 记忆与质量保障”的工程主线，系统拆解端到端 Voice Agent 的底层数学、物理边界与定量算账方法。</p>
+<blockquote>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b</strong>，假定读者已掌握第 0 章基础信号处理与概率直觉，并了解第 4 章全模态主干及第 9 章全双工轮次概念。正文采用双轨编排：<strong>§10.1～§10.4</strong>（跳过进阶小节）为生产上线必修主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§10.1.3</strong>（Gander 双脑架构与代际围栏）与 <strong>§10.5</strong>（百毫秒记忆与双声道取证）。建议先打开免安装的<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4（全双工打断与延迟）</a>直观感受延迟墙；本章纯 NumPy 零 GPU 核位于 <a href="../codes/chapters/ch10/core/latency_simulator.py"><code>latency_simulator.py</code></a> 与 <a href="../codes/chapters/ch10/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>，18 道练习入口为 <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>，6 段传输失真试听资产由 <a href="../codes/chapters/ch10/examples/generate_ch10_audio.py"><code>generate_ch10_audio.py</code></a> 确定性生成；真实框架代码样板与多卡部署命令归口于 Layer-2 手册 HB-04（参见<a href="research/index.html">源码研究手册索引</a>）。</p>
+<p><strong>最小操作指标盒（Voice Agent 延迟、打断与成本口径，完整评测框架见第 13 章）</strong>
+- <strong>端到端语音到语音延迟</strong> $\mathrm{V2V}\ (\downarrow)$：用户说完末音素到扬声器吐出智能体首音素的挂钟间隔（单位 $\mathrm{ms}$）。<strong>红线提醒</strong>：只看各模块中位数之和会严重掩盖串联分位尾部，生产验收须同时报告边缘实测 <code>P50 / P95 / P99</code>。
+- <strong>打断停播延迟与幻影词元比</strong> $\tau_{\mathrm{barge}}\ (\downarrow)$、$\rho_{\mathrm{phantom}}\ (\downarrow)$：用户插话起音到下行播音静默的毫秒数，以及未被听见却残留在模型历史中的文本占比。
+- <strong>回声返回损耗增强</strong> $\mathrm{ERLE}\ (\uparrow)$：回声消除器输入与输出回声功率的对数比（单位 $\mathrm{dB}$），用于度量声学回声压制深度。
+- <strong>单分钟综合单位成本与自建盈亏平衡量</strong> $c_{\mathrm{min}}\ (\$/\mathrm{min},\ \downarrow)$、$M^*\ (\mathrm{min/mo})$：在固定通话结构下折算的每分钟全链路支出，商业挂牌价均加注日期戳以便与恒久计费方程隔离。</p>
+</blockquote>
+<hr />
+<h2 id="sec-10-1">10.1 三大 Voice Agent 架构范式与框架不变量</h2>
+<p>在端到端语音大模型成熟之前，工业界只能靠串联独立语音组件拼出对话机器人；到 2026 年底，生产系统已清晰收敛为 <strong>级联管线（Cascaded）</strong>、<strong>原生语音到语音（Native S2S）</strong> 与 <strong>混合双脑（Hybrid Dual-Brain）</strong> 三大架构范式。理解它们的边界，是避免盲目追新或过度设计的第一步。</p>
+<h3 id="sec-10-1-1">10.1.1 级联管线、原生 S2S 与混合双脑系统对比</h3>
+<p>三种范式并非简单的“新旧替代”关系，而是在 <strong>交互自然度、推理与合规确定性、可观测性及单位经济性</strong> 四维空间中占据各自不可替代的帕累托区域：</p>
+<ol>
+<li><strong>级联管线（<code>VAD/EOT → ASR → LLM → Chunker → TTS</code>）</strong>：通过显式文本边界把听、想、说完全解耦。其核心优势是极强的工程可控性——任意环节可热插拔替换，敏感词正则、隐私脱敏与结构化 JSON 工具调用在文本边界上近乎确定性可靠，且每分钟文本推理成本极低。代价则是数据加工不等式决定的副语言流失（冷笑、叹气、焦急语调在转写后消失）以及多跳串行累积延迟（典型 <code>510～850 ms</code>，深度投机优化后可达 <code>270～480 ms</code>）。</li>
+<li><strong>原生语音到语音（Native S2S）</strong>：以单一端到端模型直接吞吐连续声学表征或离散语音词元，代表商业接口包括 OpenAI <code>gpt-realtime-2.1</code> 与 2026-11-19 推出的全双工独立线 <code>gpt-live-1.1</code>、Google 2026-12-02 发布的 <code>gemini-4-live</code>（0.39 s 首音延迟）及 <code>gemini-3.8-live</code>、Amazon Bedrock <code>Nova 2 Sonic</code>，开源阵营则以 Moshi、NVIDIA PersonaPlex-7B 与 Qwen3-Omni 为代表（双流神经内核详见第 4 章与第 9 章）。其优势在于原生感知语气情绪并将 V2V 延迟压入 <code>200～360 ms</code>，但存在输出前难以做确定性合规拦截、复杂长链工具调用易漂移、张量级排障不透明以及多轮音频词元二次方计费等痛点。</li>
+<li><strong>混合双脑架构（Hybrid Dual-Brain）</strong>：2026 年企业级复杂业务的工程甜蜜点。它把“实时听觉、打断节拍与安抚话术”交给轻量低延迟语音前脑（原生 S2S、小型语音模型或专用小脑），把“多步工具链、数据库检索、策略校验与长程规划”异步委托给强推理文本后脑。具体落地又分为三类变体：
+   - <strong>前脑-主管委托模式（Chat-Supervisor）</strong>：语音前脑维护对话节奏，遇到复杂政策判定或长链查询时异步调用后端推理模型。
+   - <strong>原生听觉 + 文本护栏 + 流式合成</strong>：用多模态音频编码器直听情绪副语言，先解码文本过合规与脱敏护栏，再送入低延迟流式 TTS。
+   - <strong>模型内并行专用通道</strong>：如 NVIDIA NemotronLabs VoiceChat（11B，<code>arXiv:2609.21967</code>）在全双工骨干旁开辟独立工具输出通道，或本节后文深度剖析的开源双系统架构 <strong><code>Gander</code></strong>（<code>arXiv:2609.08977</code>）。</li>
+</ol>
+<p>下表从六个生产维度汇总三大范式的核心工程权衡。实验 <code>E10-01</code> 给出了三类典型拓扑的逐跳中位延迟基准：<code>785.0 ms</code> vs. <code>370.0 ms</code> vs. <code>295.0 ms</code>，原生 S2S 较常规级联削减 <code>62.42%</code>：</p>
+<table>
+<thead>
+<tr>
+<th>工程维度</th>
+<th>常规 / 优化级联管线</th>
+<th>原生语音到语音（Native S2S）</th>
+<th>混合双脑（前脑 + 异步后脑）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>典型 V2V 延迟区间</strong></td>
+<td><code>510～850 ms</code>（优化 <code>270～480 ms</code>）</td>
+<td><code>200～360 ms</code>（含网络）</td>
+<td>实时互动 <code>200～400 ms</code>；复杂任务异步回传</td>
+</tr>
+<tr>
+<td><strong>副语言与情绪感知</strong></td>
+<td>弱（ASR 文本瓶颈丢弃韵律与笑声）</td>
+<td>强（端到端波形/编解码直入）</td>
+<td>强（语音前脑直接感知语调与打断）</td>
+</tr>
+<tr>
+<td><strong>合规护栏与 PII 拦截</strong></td>
+<td>强（LLM 与 TTS 间显式文本拦截）</td>
+<td>弱（需旁路缓冲分类，增加延迟）</td>
+<td>强（关键写操作与合规决策经后脑校验）</td>
+</tr>
+<tr>
+<td><strong>复杂多步工具与 JSON</strong></td>
+<td>高（文本前沿 LLM 稳定输出）</td>
+<td>中低（音频流中夹杂 JSON 易破节拍）</td>
+<td>高（后脑专责长程规划与确定性工具协议）</td>
+</tr>
+<tr>
+<td><strong>全链路可观测与排障</strong></td>
+<td>透明（逐段文字与音频快照齐全）</td>
+<td>黑箱较重（需同步保存双声道音频）</td>
+<td>分层清晰（前脑时间线 + 后脑任务账本）</td>
+</tr>
+<tr>
+<td><strong>典型适用业务</strong></td>
+<td>金融医疗强合规客服、低价外呼</td>
+<td>陪伴、口语教学、情绪敏感闲聊</td>
+<td>实时协作助手、电脑操作、复杂排程工单</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-10-1-2">10.1.2 生产编排框架的架构不变量：LiveKit、Pipecat 与 TEN</h3>
+<p>围绕上述三类拓扑，开源社区涌现了数十个语音编排框架。工程选型时不应迷失在具体 SDK 类名或几行安装样板中（具体代码配方与启动命令留归 Layer-2 手册 HB-04），而要盯紧决定线上稳定性的 <strong>四项底层架构不变量</strong>：<strong>媒体传输拓扑</strong>、<strong>帧流与背压语义</strong>、<strong>打断冲洗一致性</strong> 以及 <strong>开源许可边界</strong>。</p>
+<ul>
+<li><strong>LiveKit Agents（房间参与模型与 SFU/SIP 一体化）</strong>：核心抽象是把语音智能体本身视为 WebRTC 房间里的一名普通与会者（<code>AgentSession</code> 挂载到 LiveKit SFU 与 LiveKit SIP 网关）。这种设计天然统一了浏览器 WebRTC、移动端和运营商电话接入，并具备三项关键不变量：其一，内置播放进度对齐的上下文截断机制；其二，区分基于波形起音韵律的 <strong>自适应打断模式</strong> 与配合 <code>false_interruption_timeout</code> / <code>resume_false_interruption</code> 恢复的 VAD 模式；其三，支持 <code>EagerEndOfTurn</code> 预生成与房间内多智能体无缝热切换（保留对话上下文 <code>chat_ctx</code>）。需注意，其专用文本轮次检测权重 <code>livekit/turn-detector</code> 许可限定于 LiveKit 生态内使用。</li>
+<li><strong>Pipecat（Daily 维护的不可变帧流管道）</strong>：核心抽象是传输无关的 <strong>有向帧处理器管道（Frame Pipeline）</strong>，可任意对接 Daily WebRTC、LiveKit、原生 WebSocket 或 Twilio 电话流。音频块、转写文本、大模型词元与控制信号统一封装为带优先级的帧沿管线流动。当可插拔的 <code>UserTurnStartStrategy</code>（支持接入 8 MiB BSD-2 开源的音频原生 <code>Smart-Turn v3</code> 或 Krisp 打断预测）确认真实插话时，高优先级 <code>InterruptionFrame</code> 逆向/顺向穿透全部处理器，原子级清空下游 TTS 队列并取消在途推理流。对于需要严格业务流程树的企业场景，<strong>Pipecat Flows</strong> 将确定性有限状态机节点与节点内自由大模型对话融为一体。</li>
+<li><strong>TEN Framework（有向扩展图与超低微跳检测）</strong>：以 C++、Go、Python 混合有向图运行时衔接实时音视频传输网（SD-RTN / WebRTC / SIP），擅长将低延迟音频流、视频流与数字人驱动扩展拼装进统一图谱，并配套超轻量 <code>10 ms / 16 ms</code> 微跳的 <strong>TEN VAD</strong> 与三态（<code>finished / wait / unfinished</code>）轮次检测器。<strong>架构许可提醒</strong>：采用前务必核查 TEN 相关组件的非竞争附加许可条款，避免与自身云通信业务冲突。</li>
+</ul>
+<p>下表补充了 2025～2026 年主流框架的工程定位对照，便于按团队栈快速缩小选型范围：</p>
+<table>
+<thead>
+<tr>
+<th>框架 / 工具链</th>
+<th>底层媒体模型</th>
+<th>核心控制原语与不变量</th>
+<th>典型最佳定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LiveKit Agents</strong></td>
+<td>WebRTC SFU + 原生 SIP 房间</td>
+<td><code>AgentSession</code>、播放同步截断、自适应打断、预生成、房间内交接</td>
+<td>企业级 WebRTC + 电话一体化生产系统</td>
+</tr>
+<tr>
+<td><strong>Pipecat</strong></td>
+<td>传输无关有向帧流管道</td>
+<td><code>Frame</code> 优先级队列、<code>InterruptionFrame</code> 广播冲洗、<code>Pipecat Flows</code></td>
+<td>高度定制多厂商混合管线与开放协议客户端</td>
+</tr>
+<tr>
+<td><strong>TEN Framework</strong></td>
+<td>跨语言多模态有向图</td>
+<td><code>10/16 ms</code> 微跳 VAD、三态轮次图节点、音视频扩展热插拔</td>
+<td>C++/Go 高并发音视频与数字人混合编排</td>
+</tr>
+<tr>
+<td><strong>FastRTC</strong></td>
+<td>零样板 WebRTC/WS 包装</td>
+<td><code>ReplyOnPause</code> 轮次处理器、快速挂载 FastAPI / Gradio</td>
+<td>本地模型快速原型验证与交互实验</td>
+</tr>
+<tr>
+<td><strong>OpenAI Agents SDK</strong></td>
+<td>Realtime WebRTC/WS 会话</td>
+<td><code>RealtimeAgent</code> 交接、输出护栏、前脑-主管委托模式</td>
+<td>深度绑定 OpenAI Realtime 系列模型</td>
+</tr>
+<tr>
+<td><strong>Google ADK / LangGraph</strong></td>
+<td><code>LiveRequestQueue</code> / 有环状态图</td>
+<td>Gemini Live 双向流桥接 + 后端长程有环规划图</td>
+<td>混合双脑架构中的异步慢思考后端引擎</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-10-1-3">10.1.3 <code>[★★ 进阶选读]</code> SSOT 解剖：<code>Gander</code> 小脑-大脑双系统与 <code>TaskLedger</code> 代际围栏</h3>
+<p>前两节指出，纯级联难以承载自然全双工对话，而纯原生 S2S 又在长程推理、多工具编排和中途改口时频繁崩溃。<strong><code>Gander</code></strong>（<code>arXiv:2609.08977</code>，2026 年 9 月开源）是目前公开代码最清晰、工程契约最完整的 <strong>双系统（小脑-大脑）全双工多模态智能体参考架构</strong>。全书仅在此处对其做完整技术解剖，其余章节不再重复。</p>
+<h4 id="sec-1">1. 三模块职责切分与因果时间线</h4>
+<p><code>Gander</code> 的核心洞见是 <strong>“把对话体验留在一起，把快慢算力彻底拆开”</strong>：用户在同一个实时音视频会话里说话、展示屏幕、打断或改口，底层却严格划分为三个松耦合子系统：</p>
+<ol>
+<li><strong>流式小脑（Streaming Cerebellum）</strong>：基于 MiniCPM-o 4.5 改造，直接消费原始音频与带时间戳的摄像头/屏幕帧，负责一切毫秒级实时交互（倾听、发声、打断、回馈词与轻量问答），以及向运行时发出极简任务指令。</li>
+<li><strong>智能体编排运行时（Agent Orchestration Runtime）</strong>：维护可信轮次绑定、多模态时间线、任务状态账本（<code>TaskLedger</code>）、权限审批代理（<code>InteractionBroker</code>）与消息投递策略，是小脑与大脑之间的“隔离墙”。</li>
+<li><strong>可插拔后置大脑（Pluggable Back Brain）</strong>：通过标准注册接口接入强推理长程工作流（官方默认提供 Codex 提供商，可无痛替换为任意支持标准工具协议的推理代理），拥有完整的文件、终端、检索与外部应用工具面，全程在后台异步执行。</li>
+</ol>
+<p>一条真实请求沿单一因果时间线流动：客户端将麦克风音频与采样画面按源时间戳对齐上传；小脑直接听原始波形决策，同时一条独立的托管高精 ASR 旁路（<code>faster-whisper-large-v3</code>）把最终确认的用户话语转写为 <strong>可信文本指令（Trusted-Turn Binding）</strong> 交给后置大脑，防止小脑口语压缩引入的听写误差污染复杂代码或工单参数。</p>
+<h4 id="sec-2">2. 流式小脑的 1 秒因果单元与 <code>8 : 50</code> 解耦发声</h4>
+<p>为了在连续多模态流上做到确定性低延迟调度，Gander 小脑将连续输入拍平为严格的 <strong>1 秒因果单元（1-second causal unit）</strong>：</p>
+<p>$$\underbrace{[\mathrm{video}_t]\;[\mathrm{audio}_t]\;[\mathrm{task\_slate}_t]}_{\text{1 s causal observation \& active slate}} \longrightarrow \underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt},\,\mathrm{tool}\}}\;[\mathrm{content}_t] \tag{10-1}$$</p>
+<p>式 <code>(10-1)</code> 的设计包含三项精巧的工程约束：</p>
+<ul>
+<li><strong>控制先行解码（Control-First Decoding）</strong>：每个 1 秒单元先预测离散控制词元，把“要不要行动”与“具体说或做什么”解耦。<code>listen</code> 保持静默继续观察；<code>speak</code> 生成受限长度的文本片断交由发声模块；<code>interrupt</code> 立即中止不再合时宜的播报（含用户抢话）；<code>tool</code> 吐出结构化前脑任务指令交运行时执行。训练时对交互控制词元施加 <code>1.5×</code> 交叉熵加权，确保轮次纪律压倒冗长续写惯性。</li>
+<li><strong>两阶段解耦 Thinker–Talker 与 <code>8 : 50</code> 精确对齐</strong>：Stage 1 仅训练 Thinker 主干与音频投影器，每个 <code>speak</code> 单元输出 <strong>8 个文本词元</strong>；Stage 2 冻结 Thinker，训练独立的 Detached Talker 投影与解码器，从 Thinker 隐状态与对齐文本词元生成 <strong>50 个 S3 离散语音词元</strong>。该精确 <code>8 : 50</code> 对齐意味着每文本词元对应 <code>6.25</code> 个语音词元，例如实验 <code>E10-11</code> 中 10 秒对话对应 <code>80</code> 文本词元与 <code>500</code> S3 词元，随后再由因果流匹配声码器逐块渲染波形。生产部署将 Thinker、Detached Talker 与托管 ASR 分别置于 3 张独立物理卡上，确保语音渲染绝不阻塞小脑的 1 秒实时感知节拍。</li>
+<li><strong>长会话活跃任务板（<code>context_slate</code>）</strong>：小脑滑动保留最近 <code>128</code> 个因果单元与 <code>1,500</code> 个前序上下文词元（总过滤上限 <code>16,384</code> 词元）。默认服务模式采用 <code>context_slate</code>，直接将当前活跃后台任务摘要注入每步输入，无需额外部署记忆语言模型即可在长对话中稳住多任务指代。</li>
+</ul>
+<h4 id="sec-3">3. 极简三原语契约与 <code>TaskLedger</code> 代际围栏五步推导</h4>
+<p>直接让实时语音小脑去操控数十个外部 API 的复杂 JSON  schema，必然导致参数错漏与延迟失控。Gander 把小脑面向运行时的任务词汇压缩到仅有 <strong>三个原语</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>前脑任务原语</th>
+<th>语义与参数模式</th>
+<th>运行时状态与代际变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task_start</code></td>
+<td>由当前可信用户轮次创建新后台任务</td>
+<td>创建任务记录，初始化主执行代际 $g = 1$ 并启动主运行实例</td>
+</tr>
+<tr>
+<td><code>task_send</code>（<code>mode=main</code>）</td>
+<td>用户追加约束或中途改口，重定向主目标</td>
+<td>更新任务目标，<strong>原子递增主执行代际 $g \leftarrow g + 1$</strong>，启动新运行实例</td>
+</tr>
+<tr>
+<td><code>task_send</code>（<code>mode=fork</code>）</td>
+<td>发起只读旁路查询（例如顺带问行李额度）</td>
+<td>派生只读分支运行，<strong>主执行代际 $g$ 保持不变</strong>，不打断主任务</td>
+</tr>
+<tr>
+<td><code>task_resolve</code></td>
+<td>取消任务，或回复待审批权限 / 澄清问题</td>
+<td>审批通过则恢复主运行；取消或拒绝则置终态并递增代际封锁迟到回调</td>
+</tr>
+</tbody>
+</table>
+<p>当用户口头说“把刚才那个停掉”或“改成周三直飞”时，运行时不靠大模型猜测目标，而是执行 <strong>确定性目标解析器</strong>（对应 <a href="../codes/chapters/ch10/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a> 的 <code>resolve_task_target</code>）：带名称指代先查活跃任务板，再查近期完结窗口；省略名称时仅当活跃任务唯一才锁定，存在多个活跃任务则返回 <code>ambiguous</code> 并列出候选名请小脑反问；遇“全部 / all”则批量作用于活跃任务。</p>
+<p>下面按五步展开协议严格定义 Gander 运行时避免“异步竞态双讲污染”的核心安全不变量——<strong>执行代际围栏（Execution-Generation Fencing）</strong>：</p>
+<p><strong>第一步：并发竞态直觉</strong>。假设用户在第 5 秒让智能体“查周二飞东京的航班”（后台慢查询耗时 8 秒），到第 7 秒用户改口“算了，改成周三直飞”。此时周二查询仍在云端接口路上。若第 10 秒旧查询先一步返回，缺乏版本栅栏的系统会把它当作最终结果大声播报给用户，造成答非所问甚至与新任务撞车。</p>
+<p><strong>第二步：极小手算玩具例</strong>（严格对应实验 <code>E10-11</code>）。任务 <code>task_1</code>（名 <code>flight_search</code>）创建于代际 $g=1$。随后用户顺口查行李规则触发 <code>task_send(mode="fork")</code>，主代际仍维持 $g=1$；紧接着用户改口周三直飞触发 <code>task_send(mode="main")</code>，账本把当前代际推至 $g=2$。此时两份异步结果先后到达：旧分支携代际 $r=1$ 返回周二方案，新分支携代际 $r=2$ 返回周三方案。围栏规则判定 $1 \ne 2$ 将前者静默截留为 <code>stale_generation_fenced</code>，仅放行 $2 = 2$ 的后者交付小脑播报。</p>
+<p><strong>第三步：形式化状态转换与围栏判定式</strong>。记任务 $j$ 的账本状态为元组 $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$，其中 $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ 表示生命周期状态，$g_j \in \mathbb{Z}_{+}$ 为单调递增的主执行代际，$\mathcal{F}_j$ 为只读旁路集合。</p>
+<p>对任意来自后台大脑、携带运行代际 $r$ 与分支标记 $b_{\mathrm{fork}} \in \{0, 1\}$ 的异步事件 $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$，投递准入函数 $\mathcal{A}(e; \mathcal{S}_j)$ 定义为：</p>
+<p>$$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{10-2}$$</p>
+<p><strong>退化极限与安全性质自检</strong>：第一，若任务无任何中途重定向与取消，始终满足 $r = g_j = 1$ 且 $\sigma_j = \mathrm{running}$，式 <code>(10-2)</code> 恒等于 $1$，退化为普通异步回调；第二，一旦触发 <code>task_send(main)</code> 使 $g_j \leftarrow g_j + 1$，所有历史主运行的代际均满足 $r \lt  g_j$，式 <code>(10-2)</code> 严格输出 $0$，从数学上杜绝旧目标结果覆盖新目标；第三，一旦用户触发 <code>task_resolve(cancel)</code>，首因子直接归零，连同主任务与旁路查询一并封锁。</p>
+<p><strong>第四步：图示导读与大脑工具面</strong>。结合 <strong>图 119</strong> 可以清晰追踪双向控制流：小脑仅通过 3 个窄原语驱动账本；反过来，后置大脑通过 3 个厂商中立的拉取与回传工具把关键进展送回实时对话流——包括按需拉取可信轮次与屏幕帧的 <code>context_fetch</code>、检索跨会话证据的 <code>memory_search</code>，以及主动汇报已验证里程碑的 <code>share</code>。权限审批与澄清提问则经独立事件通道暂停恢复，不破坏已有执行上下文。</p>
+<p><img alt="图119 Gander 小脑-大脑双系统与 TaskLedger 代际围栏架构" src="../figures/fig119_concept_gander_dual_brain.png" /></p>
+<p><strong>第五步：一句话可证伪失效边界</strong>。若外部工具本身具备不可逆副作用（例如已向支付网关发出扣款请求），代际围栏只能阻止过期的结果被播报给用户，而无法自动撤销已经落库的外部写操作——因此所有写操作仍须经权限闸门与幂等键保护。</p>
+<p>下表汇总 <code>Gander</code>（<code>arXiv:2609.08977</code>）在 2,052 条全双工流式评测话语及多模态基准上的官方公开成绩（八要素口径：2026-09 开源发布版、全双工流式推理、2.7M 样本多阶段后训练）：</p>
+<table>
+<thead>
+<tr>
+<th>评测维度</th>
+<th>基准与子项</th>
+<th>官方公开成绩</th>
+<th>工程解读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>口语知识问答</strong></td>
+<td>SpokenQA（LlamaQ / WebQ）</td>
+<td><code>75.60</code> / <code>59.30</code></td>
+<td>全双工约束下保持较高事实问答留存</td>
+</tr>
+<tr>
+<td><strong>口语指令与对话</strong></td>
+<td>VoiceBench（AlpacaEval / SD-QA）</td>
+<td><code>3.96 / 5</code> · <code>46.84%</code></td>
+<td>兼顾自然表达与口语问答指令跟随</td>
+</tr>
+<tr>
+<td><strong>全双工轮次与打断</strong></td>
+<td>Full-Duplex-Bench v3</td>
+<td><code>100%</code> 恰当轮次 · <code>8.0%</code> 过早打断</td>
+<td>控制先行解码显著稳住插话边界</td>
+</tr>
+<tr>
+<td><strong>工具辅助任务执行</strong></td>
+<td>Full-Duplex-Bench v3</td>
+<td>工具选型 F1 <code>0.759</code> · 参数准确 <code>0.503</code> · Pass@1 <code>0.400</code></td>
+<td>在带口语犹豫的真实流中完成链式工具调用</td>
+</tr>
+<tr>
+<td><strong>连续音视频理解</strong></td>
+<td>WorldSense / Daily-Omni</td>
+<td><code>49.62%</code> / <code>78.53%</code></td>
+<td>1 秒因果时空单元保留较强跨模态理解力</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-10-2">10.2 实时传输协议与端到端 V2V 关键路径延迟工程</h2>
+<p>选定系统拓扑之后，决定用户第一秒主观感受的往往不是大模型的参数量，而是 <strong>语音包如何穿越公网或电话网</strong>，以及 <strong>每一跳延迟在串联后的尾部放大效应</strong>。</p>
+<h3 id="sec-10-2-1">10.2.1 WebRTC（UDP）vs WebSocket（TCP 队头阻塞）vs SIP/PSTN</h3>
+<p>实时语音流对网络传输的核心诉求与网页文件下载截然相反：下载文件要求字节绝对完整，哪怕卡顿三秒重传也在所不惜；而实时语音遵循“过期即作废”原则——一个迟到 300 ms 的音频帧既无法插回已经播过去的音节，还会把后面的鲜活语音全部堵死在缓冲区里。</p>
+<p>生产语音智能体在三条典型传输链路上分工明确：</p>
+<table>
+<thead>
+<tr>
+<th>传输协议栈</th>
+<th>底层传输与安全</th>
+<th>典型音频编解码与帧长</th>
+<th>NAT 穿透与媒体路由</th>
+<th>丢包与抖动行为</th>
+<th>生产定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WebRTC</strong></td>
+<td><strong>UDP</strong>（DTLS 密钥交换 + SRTP 媒体加密；SCTP DataChannel 传控制 JSON）</td>
+<td><strong>Opus</strong>（6～510 kbps 动态码率，宽带/全带，<strong>20 ms 帧</strong>）</td>
+<td><strong>ICE</strong> 联合 <strong>STUN</strong> 探测直连，受限时经 <strong>TURN</strong> 中继；服务端走 <strong>SFU</strong> 转发</td>
+<td>自适应抖动缓冲 + <strong>丢包隐藏（PLC）</strong>；丢弃迟到包绝不阻塞后续帧；内置浏览器 AEC/NS</td>
+<td>消费端“最后一公里”（浏览器/手机 $\leftrightarrow$ 边缘网关）的事实标准</td>
+</tr>
+<tr>
+<td><strong>WebSocket</strong></td>
+<td><strong>TCP</strong>（TLS 加密流）</td>
+<td>原始 PCM16（16/24 kHz）或 Base64 $\mu$-law（8 kHz）</td>
+<td>标准 HTTP 升级，天然穿透企业防火墙</td>
+<td><strong>TCP 队头阻塞（HoL Blocking）</strong>：单个丢包冻结整个接收队列直至重传成功，引发卡顿与倍速追赶</td>
+<td>仅适合机房内稳定<strong>服务端对服务端</strong>链路（编排器 $\leftrightarrow$ API）或电话桥接</td>
+</tr>
+<tr>
+<td><strong>SIP / PSTN</strong></td>
+<td>SIP 信令（UDP/TCP/TLS）+ RTP/SRTP 媒体</td>
+<td><strong>G.711</strong> 无压缩 8 kHz 8-bit 压扩（北美/日本 $\mu$-law，欧洲 A-law；<strong>64 kbps，20 ms / 160 采样帧</strong>）</td>
+<td>运营商 SIP 中继（Twilio / Telnyx 等）$\leftrightarrow$ SIP 网关</td>
+<td>300～3400 Hz 砖墙截断毁损高频擦音与情绪；支持带外 <strong>RFC 4733 DTMF</strong> 与 <strong>SIP <code>REFER</code></strong> 转接</td>
+<td>接入真实固定/移动电话号码、IVR 替代与呼叫中心</td>
+</tr>
+</tbody>
+</table>
+<p>为什么在弱网移动/Wi-Fi“最后一公里”使用 WebSocket（TCP）传输实时语音常常酿成灾变？关键在于 <strong>低码率实时流的 RTO 放大效应</strong>：语音流每 <code>20 ms</code> 才发一个小包，丢包时发送端往往来不及攒够 3 个重复 ACK 触发快速重传，被迫干等保守的 TCP 重传超时（RTO，通常 $\ge 200\ \mathrm{ms}$）。在这 200+ ms 内，后续抵达的十余个正常音频帧全部卡死在内核队列里无法交付应用层。</p>
+<p>在实验 <code>E10-04</code> 中，我们对比了单程 <code>40 ms</code>（RTT <code>80 ms</code>）、帧长 <code>20 ms</code>、WebRTC 抖动缓冲 <code>40 ms</code> 下两条链路的表现：</p>
+<ul>
+<li><strong>WebRTC（UDP）</strong>：无论 2% 还是 5% 丢包，按时交付帧的播放延迟稳定锁在 <strong><code>80.0 ms</code></strong>（<code>P95 = 80.0 ms</code>），偶发丢失帧交由 PLC 平滑补齐，绝不连累后续语音。</li>
+<li><strong>WebSocket（TCP）</strong>：2% 丢包时 <code>P95</code> 便跃升至 <strong><code>208.0 ms</code></strong>；5% 丢包时 <code>P95</code> 飙升至 <strong><code>248.0 ms</code></strong>（达 WebRTC 的 <strong><code>3.10×</code></strong>）、<code>P99</code> 冲上 <strong><code>353.6 ms</code></strong>，并在 30 秒通话内制造了 <strong><code>61</code> 次</strong> 明显听感冻结。使用 WebRTC 时还需留意一条隐藏陷阱：若企业防火墙封锁 UDP 迫使 ICE 退化为 <strong>TURN over TCP</strong>，上述队头阻塞会重新复活。</li>
+</ul>
+<h4 id="h4-电话网-pstn-sip-四项工程实务">电话网（PSTN/SIP）四项工程实务</h4>
+<p>企业外呼与客服系统无法回避存在了六十余年的公共交换电话网，上线前须落实四项协议级工程设计：</p>
+<ol>
+<li><strong>接入桥接对比（Twilio Media Streams vs LiveKit SIP Trunking）</strong>：Twilio Media Streams 通过 WebSocket 推送 Base64 编码的 8 kHz $\mu$-law 音频，业务后端须手写 $\mu$-law $\leftrightarrow$ PCM16 转码，并用 <code>clear</code> + <code>mark</code> JSON 显式清空 Twilio 1～3 秒的下行播放缓冲；LiveKit SIP Trunking 则在边缘媒体网关终结运营商 SIP/RTP 并直接映射为 WebRTC 房间成员，自动完成 G.711 $\leftrightarrow$ Opus 转码与房间级打断冲刷，还省去了每分钟 <code>$0.0040</code> 的 Media Streams 附加费。</li>
+<li><strong>带外按键信号（RFC 4733 DTMF）</strong>：采集银行卡号、密码或身份证尾号时，务必协商 <strong>RFC 4733</strong>（取代早期 RFC 2833）带外 RTP 电话事件包，而非依赖带内音频 Goertzel 音调检测——蜂窝编码与丢包极易摧毁带内双音多频。同时将按键数字直接路由至安全校验接口，避免敏感信息落入语音录音与大模型提示词。</li>
+<li><strong>答录机检测（AMD）延迟-准确率权衡</strong>：外呼智能体需区分真人接听（约 <code>0.4～0.8 s</code> 短促“喂？”后静默）与运营商语音信箱（<code>3～15 s</code> 连续播报加提示音）。若干等 <code>2.5～4.0 s</code> 才开口，真人早已挂断；若在 <code>800 ms</code> 内草率开讲，又会与信箱提示音撞车。生产拨号器采用 <strong>异步流式 AMD</strong>：在约 <code>600 ms</code> 先播极短真人问候，同时后台分类器持续监听长句语速与信箱套话，一旦侦测到语音信箱与“嘀”声立刻切换为留言模式。</li>
+<li><strong>冷转接与热转接（SIP <code>REFER</code>）</strong>：冷转接直接发 <code>SIP REFER</code> 移交号码并断连，人工坐席毫无上下文；热转接则先播放等待音乐、另起一路 SIP 接通人工坐席并做 5 秒口头摘要（或借自定义 SIP 头推送工单摘要 ID），再通过带 <code>Replaces</code> 头的 <code>SIP REFER</code> 或背靠背用户代理（B2BUA）将双方无缝桥接。</li>
+</ol>
+<h3 id="sec-10-2-2">10.2.2 五步法推导：V2V 关键路径延迟分解与右偏尾部放大</h3>
+<p>跨语言会话分析（Stivers et al., 2009，详见第 9 章）表明，人类自然对话的轮次间隔众数约为 <strong>200 ms</strong>。在语音智能体产品体验上，存在三条清晰的主观阈值线：端到端 V2V 延迟低于 <strong>500 ms</strong> 时对话干脆自然；落在 <strong>500～800 ms</strong> 区间时用户开始察觉轻微迟钝；一旦突破 <strong>1000～1200 ms</strong>，人类会默认断线或对方没听见，开始反复试探“喂？你在听吗？”，瞬间引爆灾难性的双讲冲突。</p>
+<p>下表给出 2026 年生产级 8 跳级联管线与 4 跳原生 S2S 的逐跳耗时预算分解（单位 $\mathrm{ms}$）：</p>
+<table>
+<thead>
+<tr>
+<th>关键路径跳步</th>
+<th>级联管线内部操作</th>
+<th>典型级联生产值</th>
+<th>深度优化 / 投机级联</th>
+<th>原生 S2S 对应跳步与优化值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 采集 + AEC + 封包</strong></td>
+<td>麦克风模数转换、WebRTC AEC3、20 ms Opus 打包</td>
+<td><code>20～40</code></td>
+<td><code>20</code></td>
+<td>采集 + 上行 WebRTC：<code>30～50</code>（典型 <code>50～80</code>）</td>
+</tr>
+<tr>
+<td><strong>2. 网络上行</strong></td>
+<td>客户端 UDP 至就近边缘 SFU 节点</td>
+<td><code>30～50</code></td>
+<td><code>20～30</code></td>
+<td>（已并入第 1 跳）</td>
+</tr>
+<tr>
+<td><strong>3. VAD + 语义/音频 EOT</strong></td>
+<td>静音窗 + 轮次分类（Smart-Turn v3 / LiveKit EOT / Flux）</td>
+<td><code>100～250</code></td>
+<td><code>50～120</code></td>
+<td>模型内生端点检测：<code>40～80</code>（典型 <code>80～120</code>）</td>
+</tr>
+<tr>
+<td><strong>4. 流式 ASR 定稿</strong></td>
+<td>句尾词定稿（若采用 Flux 等一体模型则与第 3 跳重叠）</td>
+<td><code>100～200</code></td>
+<td><code>50～100</code></td>
+<td>—（原生音频直入，无 ASR 跳步）</td>
+</tr>
+<tr>
+<td><strong>5. LLM 首词延迟（TTFT）</strong></td>
+<td>预填充 + 首输出词元（含前缀缓存或预生成掩盖）</td>
+<td><code>150～250</code></td>
+<td><code>80～150</code></td>
+<td>原生 V2V 推理首音 TTFA：<code>100～180</code>（典型 <code>150～250</code>）</td>
+</tr>
+<tr>
+<td><strong>6. 分句缓冲积累</strong></td>
+<td>攒齐首 3～6 词或短分句再发往 TTS</td>
+<td><code>40～80</code></td>
+<td><code>20～40</code></td>
+<td>—（原生直接流式输出音频帧）</td>
+</tr>
+<tr>
+<td><strong>7. 流式 TTS 首包（TTFB）</strong></td>
+<td>合成首帧音频（Cartesia Sonic / ElevenLabs Flash / Aura-2）</td>
+<td><code>100～150</code></td>
+<td><code>50～90</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>8. 网络下行 + 抖动缓冲</strong></td>
+<td>SFU $\to$ 客户端 UDP + 自适应抖动缓冲 + 声卡渲染</td>
+<td><code>40～80</code></td>
+<td><code>30～50</code></td>
+<td>下行 WebRTC + 渲染：<code>30～50</code>（典型 <code>40～70</code>）</td>
+</tr>
+<tr>
+<td><strong>端到端 V2V 总计</strong></td>
+<td><strong>用户末音素 $\to$ 智能体首可听音素</strong></td>
+<td><strong><code>510～850</code></strong>（宽口径 <code>580～1100</code>）</td>
+<td><strong><code>270～480</code></strong>（宽口径 <code>320～600</code>）</td>
+<td><strong><code>200～360</code></strong>（典型 <code>320～520</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>很多团队在做容量评审时，习惯把各厂商文档宣传的“中位延迟”直接相加，据此拍板能满足 800 ms 服务等级协议（SLA），上线后却发现高分位超时率惨不忍睹。以下按五步法严格推导 <strong>串联管线的右偏尾部放大（Tail Amplification）机制</strong>。</p>
+<h4 id="h4-第一步-物理与概率直觉">第一步：物理与概率直觉</h4>
+<p>单跳网络传输或 GPU 推理延迟绝不是左右对称的高斯钟形曲线：它有坚硬的物理下界（光速传播与最小矩阵乘耗时，绝不可能为负），却有长长的右侧长尾（一次丢包、一次垃圾回收停顿或一次推理队列排队就能拉高数倍）。当 $M$ 个这样的右偏环节串联在一起时，即便每个环节有 95% 的把握很快完成，整条链条只要有一跳落入尾部，最终响应就会拖慢，且中位数的和系统性地小于“和的中位数”与高分位。</p>
+<h4 id="h4-第二步-极小两跳手算例">第二步：极小两跳手算例</h4>
+<p>设一条仅含 2 个独立环节的极简管线，每跳耗时服从平移对数正态分布 $L_i = f_i + m_i \exp(Z_i)$，其中 $Z_i \sim \mathcal{N}(0, \sigma_i^2)$，$f_i$ 为确定性物理地板，$m_i$ 为超额中位数。取 $f_1=f_2=50\ \mathrm{ms}$、$m_1=m_2=100\ \mathrm{ms}$、$\sigma_1=\sigma_2=0.5$：</p>
+<ul>
+<li><strong>朴素中位数之和</strong>：$\mathrm{P50}(L_1) + \mathrm{P50}(L_2) = 150 + 150 = \mathbf{300.0\ \mathrm{ms}}$。</li>
+<li><strong>真实期望与标准差</strong>：单跳期望 $50 + 100\,e^{0.125} \approx 163.31\ \mathrm{ms}$，两跳总期望达 <strong>$326.63\ \mathrm{ms}$</strong>（已高出中位数和 <code>26.63 ms</code>）；单跳标准差 $\sqrt{100^2(e^{0.25}-1)e^{0.25}} \approx 60.15\ \mathrm{ms}$，独立相加后总标准差 $\sqrt{2}\times 60.15 \approx 85.07\ \mathrm{ms}$，高分位 <code>P95</code> 轻松跃过 <code>480 ms</code>（超过朴素和的 <code>1.6×</code>）。</li>
+</ul>
+<h4 id="h4-第三步-零跳步闭式矩方程与重叠削减推导">第三步：零跳步闭式矩方程与重叠削减推导</h4>
+<p>对于 $M$ 跳独立串联的平移对数正态延迟 $L_i = f_i + m_i \exp(Z_i)$（$Z_i \sim \mathcal{N}(0, \sigma_i^2)$），利用对数正态分布的矩母函数 $\mathbb{E}[\exp(k Z_i)] = \exp(k^2 \sigma_i^2 / 2)$，逐项写出第 $i$ 跳精确中位数、均值与方差：</p>
+<p>$$\begin{aligned}
+\mathrm{P50}_i &= f_i + m_i, \\
+\mu_i &= \mathbb{E}[L_i] = f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right), \\
+\operatorname{Var}(L_i) &= m_i^2 \left(\exp(\sigma_i^2) - 1\right)\exp(\sigma_i^2).
+\end{aligned} \tag{10-3}$$</p>
+<p>令端到端关键路径延迟为 $L_{\mathrm{V2V}} = \max\!\left(0,\; \sum_{i=1}^{M} L_i - \Delta_{\mathrm{ovl}}\right)$，其中 $\Delta_{\mathrm{ovl}} \ge 0$ 表示流式并发重叠（如一体式 CSR 同时输出词与端点、或投机预生成）掩盖掉的时长。在独立跳步与正支撑域下，总均值与总方差严格服从可加守恒律，而当引入相邻跳步的相关拥塞冲击 $S_{\mathrm{corr}}$（例如同一节点 CPU 抖动或跨机房网络闪断，概率 $p_s$ 触发附加毛刺 $\delta_s$）时，总分布呈现显著厚尾：</p>
+<p>$$\begin{aligned}
+\mathbb{E}[L_{\mathrm{V2V}}] &= \sum_{i=1}^{M}\left[f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right)\right] - \Delta_{\mathrm{ovl}} + p_s \delta_s, \\
+\operatorname{Var}\!\left(\sum_{i=1}^{M} L_i\right) &= \sum_{i=1}^{M} m_i^2 \left(\exp(\sigma_i^2) - 1\right)\exp(\sigma_i^2).
+\end{aligned} \tag{10-4}$$</p>
+<p>若要求单跳在临界阈值下同时过关的联合事件，独立串联下的“全跳无长尾”概率呈指数衰减：设每跳落入自身 <code>P95</code> 尾部之外的概率为 $\alpha = 0.05$，则 $M$ 跳串联时至少有一跳遭遇长尾的概率为：</p>
+<p>$$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{10-5}$$</p>
+<p><strong>退化极限自检</strong>：第一，当所有跳步退化为确定性常数（$\sigma_i \to 0$）时，$\exp(\sigma_i^2/2)\to 1$ 且方差归零，式 <code>(10-4)</code> 严格坍缩为 $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$；第二，考察跳数效应——$M=8$ 跳级联中单跳 <code>5%</code> 长尾会导致 $1 - 0.95^8 = \mathbf{33.66\%}$ 的对话轮次撞上至少一跳尾部，而 $M=4$ 跳原生 S2S 仅为 $1 - 0.95^4 = \mathbf{18.55\%}$。</p>
+<p>在实验 <code>E10-02</code>（6,000 次固定种子蒙特卡洛仿真）中，8 跳典型级联管线的闭式均值 <code>810.0 ms</code> 与仿真均值 <code>809.5 ms</code> 高度吻合，而各跳中位数之和虽为 <code>785.0 ms</code>（看似卡在 800 ms 线内），真实端到端结果却无情揭示了尾部放大：</p>
+<ul>
+<li><strong>典型 8 跳级联</strong>：<code>P50 = 802.8 ms</code>、<code>P95 = 927.6 ms</code>（达中位和的 <strong><code>1.182×</code></strong>）、<code>P99 = 995.8 ms</code>，800 ms SLA 通过率骤降至 <strong><code>48.25%</code></strong>！</li>
+<li><strong>深度优化 7 跳级联</strong>：合并 CSR 端点并引入投机预生成后，<code>P95</code> 压至 <strong><code>421.4 ms</code></strong>。</li>
+<li><strong>4 跳原生 S2S</strong>：<code>P50 = 297.8 ms</code>、<code>P95 = 343.9 ms</code>，500 ms 黄金流畅线通过率达 <strong><code>100.0%</code></strong>。</li>
+</ul>
+<h4 id="h4-第四步与第五步-图示导读与失效边界">第四步与第五步：图示导读与失效边界</h4>
+<p>对照 <strong>图 50</strong> 可以直观对比三条管线的逐跳瀑布与右偏长尾分布：压缩跳数（减少串联环节 $M$）与压缩单跳长尾方差 $\sigma_i$，往往比把某一跳中位数硬抠 10 ms 更能改善用户感知。</p>
+<p><img alt="图50 级联管线、优化投机管线与原生 S2S 端到端 V2V 延迟瀑布与分位尾部放大" src="../figures/fig50_ch10_v2v_latency_waterfall.png" /></p>
+<blockquote>
+<p><strong>本节失效边界</strong>：式 <code>(10-4)</code> 假定各跳延迟彼此独立；当云端服务商发生区域级网络抖动或同机 GPU 显存带宽争抢时，正相关性 $\operatorname{Cov}(L_i, L_j) > 0$ 会让总方差成倍高于独立和，实测 <code>P99</code> 将远超独立蒙特卡洛预测。</p>
+</blockquote>
+<h3 id="sec-10-2-3">10.2.3 投机预生成（<code>EagerEndOfTurn</code>）与自适应分句切分</h3>
+<p>在不放弃级联管线可控性的前提下，工业界依靠两项时序重叠技术硬生生砍掉 <code>250～400 ms</code> 关键路径耗时：</p>
+<ol>
+<li><strong>投机预生成（Preemptive / Speculative Generation）</strong>：以 Deepgram Flux 的 <code>EagerEndOfTurn</code> 与 LiveKit Agents 预生成为代表。模型不必等到最终静音窗耗尽才唤醒大模型，而是在检测到高概率语义收尾时提前 $\tau_{\mathrm{lead}}$ 启动 LLM 预填充与首词解码。记用户实际并未说完、随后继续开口（触发 <code>TurnResumed</code> 丢弃投机结果）的虚警概率为 $p_{\mathrm{res}}$，单次丢弃消耗的预填充/首词算力占常规一轮的比例为 $r_{\mathrm{spec}}$，则期望延迟收益与算力倍率满足：</li>
+</ol>
+<p>$$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(\tau_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{10-6}$$</p>
+<p>在实验 <code>E10-03</code> 中，设基准延迟 <code>680 ms</code>、LLM TTFT <code>190 ms</code>、提前触发 $\tau_{\mathrm{lead}} = 160\ \mathrm{ms}$ 且 $r_{\mathrm{spec}} = 0.65$。当 $p_{\mathrm{res}} = 10\%$ 时，仅多花 <strong><code>6.5%</code></strong> 廉价文本 LLM 算力（$\kappa_{\mathrm{comp}}=1.065$），即可净赚 <strong><code>144.0 ms</code></strong> 的端到端 V2V 削减。</p>
+<p>即便虚警续说率升至 <code>25%</code>，系统仍能净赚 <code>120.0 ms</code>（算力倍率 <code>1.1625</code>）。由于文本 LLM 在级联账单中占比不足 2%，这是一笔性价比极高的“算力换时间”交易。</p>
+<ol start="2">
+<li><strong>自适应首分句切分与有状态 TTS 延续</strong>：流式 LLM 逐词吐出，流式 TTS 若按 1～2 词碎块立即合成会丢失句法韵律（语调僵硬断续），若死等整句（如 14 词）又平白多等数百毫秒。生产标准解法分三步：首先做上游文本卫生清洗（剥离 Markdown 并保护 <code>$4.50</code> 与 <code>Dr. Smith</code>，详见第 6 章）；其次执行 <strong>首短分句 + 后续整句</strong> 调度——首块仅攒 $N_1$ 词（如 4 词或首个逗号）立即触发 TTS，趁首块音频在扬声器播放的窗口 $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ 内并行生成并合成后续整句（只要第二块就绪时刻不晚于首块播完即可无缝衔接）：</li>
+</ol>
+<p>$$\Delta L_{\mathrm{chunk}} = \frac{N_{\mathrm{sent}} - N_1}{r_{\mathrm{LLM}}}, \qquad T_{\mathrm{ready},2} \le \frac{N_1}{r_{\mathrm{spk}}} \tag{10-7}$$</p>
+<p>实验 <code>E10-03</code> 核验了典型速率配置：$r_{\mathrm{LLM}} = 35\ \mathrm{words/s}$、TTS TTFB <code>100 ms</code>、语速 $r_{\mathrm{spk}} = 2.6\ \mathrm{words/s}$。首 4 词分句将首音时刻从整句等待的 <strong><code>500.0 ms</code></strong> 压至 <strong><code>214.3 ms</code></strong>（净省 <strong><code>285.7 ms</code></strong>），且第一块长达 <code>1.54 s</code> 的播放时长充裕掩盖了后续整句生成（<code>seamless_handoff = True</code>）。</p>
+<p>最后，配合有状态 TTS 接口即可在不牺牲语调连贯性的前提下拿满延迟红利——例如 Cartesia 通过持久 <code>context_id</code> 与 <code>continue: true</code> 延续状态空间模型的韵律隐状态，而 ElevenLabs 则用 <code>chunk_length_schedule</code> 动态权衡词速与韵律前瞻。</p>
+<h3 id="sec-10-2-4">10.2.4 Opus 丢包隐藏（PLC）与 PSTN/HFP 窄带频谱毁灭机制</h3>
+<p>当音频包真正进入无线网或电话网后，两类底层的信号失真会直接击穿下游 ASR 与声学情感模型的精度——<strong>突发丢包造成的帧缺口</strong> 与 <strong>窄带 3.4 kHz 截断加 8-bit 压扩</strong>。</p>
+<h4 id="sec-1-2">1. Opus 20 ms 帧丢包与自相关门控因果 PLC</h4>
+<p>在 16 kHz 采样率下，每帧 <code>20 ms</code> Opus 包包含 $L_f = 320$ 个采样点。网络突发丢包时，朴素零填充（Zero-Fill）会在帧边界制造剧烈幅度阶跃，引入刺耳的宽带喀哒声（Click）与频谱空洞。工程级 <strong>因果丢包隐藏（Packet Loss Concealment, PLC）</strong> 利用语音的短时准周期性：对紧邻丢包前的已收历史帧计算归一化自相关寻找基音周期 $\hat{T}_0$ 与周期度 $\rho_{\max}$：</p>
+<p>$$\rho(\tau) = \frac{\sum_{n} \tilde{x}[n]\,\tilde{x}[n+\tau]}{\sqrt{\sum_n \tilde{x}[n]^2 \sum_n \tilde{x}[n+\tau]^2}}, \qquad \hat{y}_{\mathrm{PLC}}[n] = \begin{cases}
+\gamma^{c-1}\left(1 - \beta \frac{n}{L_f}\right) x_{\mathrm{hist}}[n \bmod \hat{T}_0], & \rho_{\max} \ge \rho_{\mathrm{th}}, \\
+\gamma_{\mathrm{uv}}^{c-1}\, x_{\mathrm{hist}}[-1]\, e^{-\alpha n / L_f}, & \rho_{\max} \lt  \rho_{\mathrm{th}}.
+\end{cases} \tag{10-8}$$</p>
+<p>其中 $c \ge 1$ 为连续丢包计数，$\gamma \in (0, 1)$ 控制连丢衰减防止机械嗡鸣，且在丢失帧左右边界施加短窗重叠相加以抹平阶跃跳变。注意分段门控的物理意义：浊音段（$\rho_{\max} \ge 0.45$）周期性强，按基音重复能精准保住相位与共振峰；清音擦音段（$\rho_{\max} \lt  0.45$）接近随机噪声，硬套周期重复反而因相位失配倍增均方误差，改用阻尼平滑衰减更为稳健。</p>
+<p>在实验 <code>E10-05</code>（2.56 s / 128 帧、6 帧突发丢失 $\approx 5\%$）中，因果线性 PLC 相对零填充将重建信噪比由 <code>13.50 dB</code> 抬升至 <code>14.50 dB</code>（<code>+1.00 dB</code>），对数谱距离（LSD，采用 <code>-60 dB</code> 语音动态底噪地板）从 <code>0.79 dB</code> 压降至 <strong><code>0.46 dB</code></strong>，边界喀哒阶跃均方误差剧减 <strong><code>75.46%</code></strong>（在配套 6 段试听 WAV 上增益更达 <strong><code>+3.816 dB</code></strong>、喀哒降 <strong><code>92.70%</code></strong>）。</p>
+<h4 id="sec-2-2">2. PSTN G.711 $\mu$-law 对数压扩与 3.4 kHz 擦音砖墙</h4>
+<p>PSTN 电话网同时施加两道物理改造：先用 <code>300～3400 Hz</code> 带通滤波器下采样至 <code>8 kHz</code>，再经 <strong>ITU-T G.711 $\mu$-law</strong>（$\mu = 255$）对数压扩映射为 8-bit 码字（共 64 kbps）：</p>
+<p>$$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat{x} = F^{-1}(Q_8[F(x)]) = \operatorname{sgn}(\hat{y})\frac{(1 + \mu)^{|\hat{y}|} - 1}{\mu} \tag{10-9}$$</p>
+<p>其中 $Q_8[\cdot]$ 为对称中平（Mid-Tread）8-bit 均匀量化，精确映射 $0 \mapsto 0$ 以避免静音段引入直流偏置。为什么要多此一举做对数压扩，而非直接采用 8-bit 线性 PCM？</p>
+<p>根源在于人类语音动态范围跨越 <code>40 dB</code> 以上：均匀 8-bit 量化在强元音（<code>-6 dBFS</code>）处尚有 <code>43.60 dB</code> 量化信噪比（SQNR），但在轻声辅音（<code>-32 dBFS</code>）处量子台阶瞬间吞没波形，SQNR 坍塌至 <code>18.74 dB</code>；而式 <code>(10-9)</code> 压缩大信号、拉伸小信号，把 <code>-32 dBFS</code> 轻声段的 SQNR 稳稳拉升至 <strong><code>36.23 dB</code></strong>（净优势 <strong><code>+17.48 dB</code></strong>，见实验 <code>E10-07</code>）。</p>
+<p>然而，$\mu$-law 救得了动态范围，却救不了 <strong><code>3400 Hz</code> 奈奎斯特砖墙截断</strong>。英语与汉语中区分清擦音 <code>/s/</code>、<code>/f/</code>、<code>/θ/</code>、<code>/ʃ/</code> 的核心声学能量集中在 <strong><code>4.0～8.0 kHz</code></strong> 频带，同时承载着说话人嗓音明亮度与紧张度等副语言线索。</p>
+<p>实验 <code>E10-06</code> 在含 <code>4.5～6.6 kHz</code> 擦音（占总能量 <code>18.86%</code>）的 16 kHz 宽带语音上实测：16 kHz HFP mSBC（<code>7 kHz</code> 截止）保住了 <strong><code>100.0%</code></strong> 擦音能量，而 PSTN G.711 与蓝牙 HFP 1.5 CVSD（<code>3.4 kHz</code> 截止）的擦音频带能量留存率直接归零（<strong><code>0.0%</code></strong>，衰减 <code>-112.76 dB</code>）。</p>
+<p>这正是电话客服中 <code>"F"</code> 与 <code>"S"</code>、<code>"fifteen"</code> 与 <code>"sixteen"</code>、<code>"fifty"</code> 与 <code>"sixty"</code> 反复混淆的物理元凶。工程上必须选用经 8 kHz 电话语料强化的 ASR 模型、对拼读编号强制语音复核，并在运营商支持高清语音时优先协商宽带 <strong>G.722 / AMR-WB / Opus</strong>。</p>
+<p><img alt="图51 20 ms 丢包 PLC 修复、蓝牙 HFP 与 PSTN 3.4 kHz 窄带擦音频谱损失对比" src="../figures/fig51_ch10_plc_hfp_spectrum_loss.png" /></p>
+<hr />
+<h2 id="sec-10-3">10.3 异步工具调用、打断回滚与客户端音频工程陷阱</h2>
+<p>打通传输管线并压低 V2V 延迟后，真正让上线系统“时好时坏、难以复现”的三大元凶便浮出水面：<strong>同步工具阻塞静默</strong>、<strong>打断后的幻影历史漂移</strong>，以及 <strong>占线上音频报障半壁江山的客户端硬件/浏览器陷阱</strong>。</p>
+<h3 id="sec-10-3-1">10.3.1 非阻塞异步工具调用、两级垫话与三区 PII 脱敏</h3>
+<p>在文本聊天框里，等待一次耗时 2.5 秒的订单数据库或 RAG 查询无伤大雅；在电话语音里，2.5 秒的死寂等同于链路中断。2025～2026 年生产级语音智能体通过两项协同机制根除工具死寂：</p>
+<ol>
+<li><strong>原生非阻塞工具协议（<code>NON_BLOCKING</code> Scheduling）</strong>：以 <code>gemini-3.8/4-live</code>、Amazon Nova 2 Sonic 与 NemotronLabs VoiceChat 为代表，工具声明默认采用非阻塞模式——发起外部调用后对话流不停顿，待工具异步返回时由客户端随 <code>FunctionResponse</code> 附带三选一调度指令：
+   - <strong><code>INTERRUPT</code></strong>：最高优先级，立即中止智能体当前语句并播报紧急结果（例如风控冻结警告）；
+   - <strong><code>WHEN_IDLE</code></strong>：常规业务结果，若智能体正在说话则排入待播队列，等当前句自然落地后顺畅衔接播报；
+   - <strong><code>SILENT</code></strong>：静默写入后台上下文供后续轮次参考，不打扰当前语音（例如写入 CRM 备注）。</li>
+<li><strong>两级垫话编排（Two-Tier Filler Orchestration）</strong>：第一级由模型在发出工具调用的同一轮生成贴合语境的自然前言（如“我这就帮您查周二飞上海的航班”），且提示词约束模型绝不提前编造结果；第二级由编排框架计时保护——若某在途异步工具超过阈值（通常 <code>1.5～2.5 s</code>）仍未返回，框架自动播放轻柔安抚句或极轻微环境提示音，同时全程保持打断监听，允许用户随时取消或补充条件。实验 <code>E10-10</code> 完整验证了上述三策略调度与超时垫话状态机。</li>
+</ol>
+<p>在金融、医疗与政务等强监管场景中，还须沿着语音流水线设立 <strong>三区实时个人敏感信息（PII）脱敏防线</strong>：① <strong>内联流式脱敏</strong>（流式 ASR + 轻量命名实体识别在文本入主对话历史前实时掩码卡号/证件号）；② <strong>鉴权上下文隔离</strong>（将 RFC 4733 DTMF 按键或口述验证码经动态配置直连后端校验接口，不写入大模型上下文窗口）；③ <strong>落盘异步净化</strong>（录音归档与分析日志经独立旁路对敏感时间跨度静音或蜂鸣覆盖）。</p>
+<h3 id="sec-10-3-2">10.3.2 打断上下文回滚：消除“幻影上下文”</h3>
+<p>语音系统里最具迷惑性的线上 Bug 被称为 <strong>上下文漂移（Context Drift）或“幻影转写”（Phantom Transcript）</strong>。它的物理成因非常直观：现代流式 TTS 与原生 S2S 的合成速度远超实时播放（典型实时因子 $\mathrm{RTF} \approx 0.10\sim 0.20$）。</p>
+<p>假设智能体准备播报一段长 $T_{\mathrm{gen}} = 8.0\ \mathrm{s}$ 的 24 词回复（末尾包含 6 位确认码）。TTS 仅用 $T_{\mathrm{wall}} = \mathrm{RTF}\cdot T_{\mathrm{gen}} = 0.15 \times 8.0 = 1.2\ \mathrm{s}$ 就把整段音频全部算完并塞进了客户端或电话网关的播放缓冲区，LLM 历史记录也同步写入了完整 24 词。</p>
+<p>若用户在第 $t_{\mathrm{play}} = 2.15\ \mathrm{s}$ 突然打断插话，缓冲区里尚未播出的 $5.85\ \mathrm{s}$ 音频被瞬间清空——用户根本没听见后 18 个词和确认码。若系统不回滚对话历史，下一轮模型就会信誓旦旦地说：“正如我刚才告诉您的确认码……”，让用户一头雾水。</p>
+<p>令生成话语的词级播放时间戳序列为 $\{(w_m, t_m^{\mathrm{start}}, t_m^{\mathrm{end}})\}_{m=1}^{M}$，打断瞬间客户端真实已播毫秒数为 $t_{\mathrm{play}}$。生产系统按两种粒度执行 <strong>已播前缀回滚</strong>：</p>
+<p>$$\begin{aligned}
+\mathcal{H}_{\mathrm{ms}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \frac{\max\!\left(0,\,\min(t_{\mathrm{play}}, t_m^{\mathrm{end}}) - t_m^{\mathrm{start}}\right)}{t_m^{\mathrm{end}} - t_m^{\mathrm{start}}} \ge \theta_{\mathrm{cov}} \,\right\}, \\
+\mathcal{H}_{\mathrm{mark}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \max_{k:\,\mathrm{mark}(k)=\mathrm{mark}(m)} t_k^{\mathrm{end}} \le t_{\mathrm{play}} \,\right\}.
+\end{aligned} \tag{10-10}$$</p>
+<p>其中 $\theta_{\mathrm{cov}} \approx 0.5$ 为词级可听覆盖门槛。两种回滚粒度精准对应工业界两大协议实践：</p>
+<ul>
+<li><strong>词/毫秒级精确截断（<code>conversation.item.truncate</code> 与播放对齐）</strong>：OpenAI Realtime 的 WebRTC/SIP 模式以及 LiveKit/Pipecat 均由媒体端自动跟踪播放时钟；裸 WebSocket 模式下客户端须在打断瞬间上报精确 <code>audio_end_ms</code>，调用 <code>conversation.item.truncate</code> 同步裁剪服务端存储的音频张量与对应文本历史。</li>
+<li><strong>块级标记确认（Twilio Media Streams <code>clear</code> + <code>mark</code>）</strong>：服务端每推送一小块音频附带一个 <code>mark</code> 标记，打断时下发 <code>clear</code> 清空电话网关缓冲，并仅保留此前已收到 Twilio 回执确认播完的 <code>mark</code> 对应文本（对应式 <code>10-10</code> 第二行）。</li>
+</ul>
+<p>同步地，快于实时合成还埋下了一笔容易被财务忽略的隐性支出——<strong>打断 TTS 浪费比（Barge-In TTS Waste）</strong>：</p>
+<p>$$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mathrm{heard}}} \tag{10-11}$$</p>
+<p>其中 $C_{\mathrm{synth}}$ 为 TTS 厂商已计费合成字符数，$C_{\mathrm{heard}}$ 为用户实际听到的字符数。在实验 <code>E10-09</code> 的 24 词（<code>7999.2 ms</code>、<code>1199.9 ms</code> 算完）算例中，用户在 <code>2150.0 ms</code> 打断时仍有 <code>5849.2 ms</code> 音频滞留缓冲。</p>
+<p>在此情形下，朴素不回滚会遗留 <strong><code>75.0%</code></strong> 的幻影词元；OpenAI <code>audio_end_ms</code> 精确保留前 <strong><code>6</code> 词</strong>、Twilio 块级 <code>mark</code> 保守保留前 <strong><code>4</code> 词</strong>，二者均将幻影词元压至 <strong><code>0</code></strong>。该单次打断句的 TTS 浪费比高达 <code>223.53%</code>，折算到高频打断的整通客服电话中，通常使总 TTS 账单隐性膨胀 <strong><code>15%～35%</code></strong>。</p>
+<p><img alt="图120 打断后按已播毫秒回滚上下文的状态机与幻影词元清除流程" src="../figures/fig120_concept_bargein_rollback_state.png" /></p>
+<h3 id="sec-10-3-3">10.3.3 生产级客户端音频工程陷阱：WebAudio、Chromium Bug、蓝牙与移动端</h3>
+<p>线上工单里至少有一半“AI 自己打断自己”“戴上耳机识别率腰斩”“手机端电流卡顿”的投诉，根源根本不在云端模型，而在客户端的浏览器或操作系统音频栈。</p>
+<h4 id="sec-1-3">1. WebAudio <code>AudioWorklet</code> 与无锁环形缓冲</h4>
+<p>在浏览器端直连音频流时，工程落地必须跨越四道门槛：</p>
+<ul>
+<li><strong>淘汰主线程 <code>ScriptProcessorNode</code></strong>：该废弃接口运行在浏览器 UI 主线程，一次界面重渲染或垃圾回收停顿就会导致音频回调饥饿与爆音。必须迁至运行在独立高优先级实时渲染线程的 <strong><code>AudioWorkletProcessor</code></strong>，按固定 <strong>128 样本渲染量子</strong>（48 kHz 下约 <code>2.67 ms</code>）执行，且 <code>process()</code> 回调内部做到零堆内存分配。</li>
+<li><strong>消除 <code>postMessage()</code> 抖动</strong>：高频跨线程传递 128 样本分片会不断触发对象分配与事件循环排队。标准解法是在网络 Web Worker 与 <code>AudioWorkletProcessor</code> 之间建立基于 <strong><code>SharedArrayBuffer</code> + <code>Atomics</code></strong> 的无锁单生产者单消费者（SPSC）环形缓冲区，并在页面响应头启用 <code>COOP: same-origin</code> 与 <code>COEP: require-corp</code> 跨域隔离。</li>
+<li><strong>48 kHz $\leftrightarrow$ 16/24 kHz 抗混叠重采样</strong>：浏览器麦克风与 <code>AudioContext</code> 普遍固定在 <code>48 kHz</code>（部分蓝牙/桌面设备为 <code>44.1 kHz</code>），而模型期待 <code>16/24 kHz</code> 单声道。直接每 3 点抽 1 点的朴素降采样会把 <code>8～24 kHz</code> 高频噪声严重混叠进人声频带；应在 Web Worker 内先过低通抗混叠滤波再做多相或 Sinc 重采样，避免拖垮音频实时线程。</li>
+<li><strong>自动播放死锁</strong>：浏览器挂起无用户手势创建的 <code>AudioContext</code>；在 iOS Safari / WKWebView 上，若不在“开始通话”点击事件处理器内同步调用 <code>await audioCtx.resume()</code>，状态会静默保持挂起并持续送出全零静音。</li>
+</ul>
+<h4 id="sec-2-3">2. Chromium Bug 687574 与 NLMS 回声消除冷启动瞬态</h4>
+<p>只要用户打开手机免提或笔记本外放，哪怕仅有 5% 的智能体播音漏回麦克风，前端 VAD 就会误判为人声插话，触发荒诞的 <strong>“自我打断死循环”</strong>。</p>
+<ul>
+<li><strong>Chromium Bug 687574（WebAudio 绕过浏览器 AEC 参考通路）</strong>：在 Chromium 内核浏览器中，开发者即使开启了 <code>getUserMedia({ audio: { echoCancellation: true } })</code>，若通过 <code>AudioWorklet</code> 直接把 TTS 波形输出到 <code>audioContext.destination</code>，该播放流对浏览器内置的 <code>libwebrtc</code> AEC3 <strong>完全不可见</strong>——回声消除器拿不到参考信号，彻底失效！经验证的生产修复方案有两种：首选直接通过原生 <strong>WebRTC <code>RTCPeerConnection</code></strong> 音轨播放下行语音；若必须留在 WebAudio 图中，则将输出接入 <strong><code>MediaStreamAudioDestinationNode</code></strong> 并把其 <code>stream</code> 绑定至一个隐藏但 <strong>未静音（<code>muted = false</code>）</strong> 的 <code>&lt;audio&gt;</code> 元素（设置 <code>muted = true</code> 会导致浏览器优化掉该渲染汇，再次切断 AEC 参考！）。</li>
+<li><strong>2～5 秒初始 AEC 收敛漏音</strong>：回声消除器核心是自适应滤波器（如归一化最小均方算法 <strong>NLMS</strong>），通过实时迭代估计房间脉冲响应 $\hat{\mathbf{h}}[n]$ 并从麦采信号 $d[n]$ 中减去回声估计：</li>
+</ul>
+<p>$$e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad \mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon}\, e[n]\,\mathbf{x}[n] \tag{10-12}$$</p>
+<p>冷启动 $t=0$ 时权向量 $\mathbf{w}[0] = \mathbf{0}$，无论是 Apple <code>VoiceProcessingIO</code> 还是 WebRTC AEC3，都需要 <strong>2～5 秒</strong> 的有效远端播放音频才能收敛房间脉冲响应。若在 $t=0$ 立即满音量播报开场白，初始数秒漏音会直接冲进麦克风引发误打断。生产实践通常对首句开场白施加缓起淡入、先播轻柔提示音，或在通话前 <code>1.5 s</code> 适度提高打断门限。</p>
+<p>实验 <code>E10-08</code> 对此做了定量复现：模拟 Chromium Bug 687574 无参考漏音（<code>ERLE = 0 dB</code>）时，远端纯播音段高达 <strong><code>53.19%</code></strong> 的帧触发自打断（在配套试听音频场景中更高达 <code>84.75%</code>），而接入收敛后 <code>22 dB</code> AEC3 时误打断降至 <strong><code>0.0%</code></strong>；纯 NumPy NLMS 自适应跟踪显示，前 <code>250 ms</code> 瞬态窗口内 <code>ERLE</code> 仅 <code>8.94 dB</code>，随迭代推进最终稳态收敛至 <strong><code>29.11 dB</code></strong>。</p>
+<h4 id="sec-3-2">3. 蓝牙 HFP/SCO 音质断崖与移动端 WebView 陷阱</h4>
+<p>消费级语音应用最剧烈的口碑滑坡，常常发生在用户戴上蓝牙耳机的一瞬间：</p>
+<table>
+<thead>
+<tr>
+<th>蓝牙协议配置 / 编码</th>
+<th>采样率与通道</th>
+<th>有效声学带宽</th>
+<th>典型端到端协议栈延迟</th>
+<th>对语音智能体的真实冲击</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HFP 1.5（CVSD）</strong></td>
+<td><strong>8 kHz 单声道</strong></td>
+<td><code>300～3400 Hz</code>（窄带）</td>
+<td>SCO 链路 <code>30～60 ms</code>；加系统缓冲实测 <strong><code>100～200 ms</code></strong></td>
+<td>强烈“罐头音”发闷；彻底抹除擦音，ASR 错词暴涨且情绪识别失明</td>
+</tr>
+<tr>
+<td><strong>HFP 1.6～1.8（mSBC）</strong></td>
+<td><strong>16 kHz 单声道</strong></td>
+<td><code>50～7000 Hz</code>（宽带）</td>
+<td>含抖动缓冲约 <strong><code>80～150 ms+</code></strong></td>
+<td>ASR 可懂度可用，但强压缩仍剥离高频精细谐波，削弱副语言表现</td>
+</tr>
+<tr>
+<td><strong>LE Audio / HFP 1.9（LC3-SWB）</strong></td>
+<td><strong>32 kHz</strong>（LE Audio 最高 48 kHz）</td>
+<td>最高 <strong><code>16 kHz</code></strong>（超宽带，~32 kbps）</td>
+<td>算法加协议栈 <strong><code>20～30 ms</code></strong></td>
+<td>近乎透明音质与优秀 PLC；2025～2026 年跨厂商耳机与系统普及仍不均衡</td>
+</tr>
+</tbody>
+</table>
+<p>根源在于经典蓝牙把单向高保真立体声播放（<strong>A2DP</strong>，44.1/48 kHz）与双向通话（<strong>HFP</strong>，同步 <strong>SCO/eSCO</strong> 链路）严格割裂。App 一旦打开蓝牙麦克风，操作系统便拆除 A2DP，把耳机听筒与麦克风双双拽入单声道 HFP 悬崖，不仅叠加 <code>100～200 ms</code> 延迟，还让外放 TTS 瞬间失真。</p>
+<p>在 iOS 上，<code>.allowBluetooth</code> 开启 HFP 双工（触发音质断崖），而 <code>.allowBluetoothA2DP</code> 允许耳机保持高清 A2DP 播放、录音改走手机自带 48 kHz 麦克风——手持通话时效果拔群，但手机放入口袋便失效；客户端务必监听路由切换事件动态重校 VAD 噪声底噪。</p>
+<p>移动端系统级音频同样暗礁密布。iOS 启用硬件 AEC 必须把 <code>AVAudioSession</code> 设为 <code>.playAndRecord</code> 加 <code>.voiceChat</code>（加载 <code>VoiceProcessingIO</code>），代价是系统会压低音量并可能默认切回听筒，需显式叠加 <code>.defaultToSpeaker</code>；若改回 <code>.default</code> 模式，音量虽恢复却会静默关闭硬件 AEC。</p>
+<p>此外，在 iOS WKWebView 中反复切换 <code>MediaStreamTrack.enabled</code> 常破坏底层音频图，应完整销毁并重建 <code>MediaStream</code>。在 Android 端，不同厂商 ROM 在 <code>MODE_IN_COMMUNICATION</code> 下对硬件 DSP AEC 与软件 AEC3 的衔接差异极大，常出现 <strong>双讲剪切（Double-Talk Clipping）</strong>——非线性残余抑制器把近端大声插话误判为回声予以静音，跨平台原生套壳应用常需手写原生音频会话桥接绕过 WebView 缺陷。</p>
+<h4 id="sec-4">4. 六段传输与客户端失真确定性试听对照</h4>
+<p>下表提供由 <a href="../codes/chapters/ch10/examples/generate_ch10_audio.py"><code>generate_ch10_audio.py</code></a> 确定性合成的 6 段 16 kHz 单声道试听音频。全组严格共用唯一显式导出增益 <strong><code>1.003824</code></strong>（不做逐文件峰值归一化），便于直接听辨丢包喀哒、PLC 修复、蓝牙 CVSD、PSTN 3.4 kHz 擦音消失与未消回声泄漏的真实电平关系（试听前请适当调低音量）：</p>
+<table>
+<thead>
+<tr>
+<th>试听音频链接（2.56 s，16 kHz，共享增益 <code>1.003824</code>）</th>
+<th>有效电平（dBFS）</th>
+<th>峰值电平（dBFS）</th>
+<th>关键声学诊断与听觉现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_clean_16k_wideband.wav">ch10_clean_16k_wideband.wav</a></td>
+<td><code>-17.611</code></td>
+<td><code>-2.820</code></td>
+<td>洁净 16 kHz 宽带语音，含清晰 <code>4.4～6.8 kHz</code> 清擦音起音（擦音频带占比 <code>18.385%</code>）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_loss5_zerofill.wav">ch10_loss5_zerofill.wav</a></td>
+<td><code>-17.853</code></td>
+<td><code>-2.820</code></td>
+<td>20 ms 帧 5% 突发丢包（6/128 帧）零填充：明显断续与喀哒跳变（SNR <code>12.646 dB</code>，LSD <code>0.444 dB</code>，边沿均方跳变 <code>0.019444</code>）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_loss5_linear_plc.wav">ch10_loss5_linear_plc.wav</a></td>
+<td><code>-17.709</code></td>
+<td><code>-2.820</code></td>
+<td>同丢包掩码的因果线性基音外推 PLC：SNR 升至 <code>16.462 dB</code>（<code>+3.816 dB</code>），LSD 降至 <code>0.414 dB</code>，边沿喀哒剧减 <strong><code>92.70%</code></strong></td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_bluetooth_hfp_cvsd_8k.wav">ch10_bluetooth_hfp_cvsd_8k.wav</a></td>
+<td><code>-19.437</code></td>
+<td><code>-5.743</code></td>
+<td>蓝牙 HFP 1.5 8 kHz CVSD 窄带仿真（<code>300～3400 Hz</code> + 斜率过载底噪）：发闷罐头感，擦音留存 <strong><code>0.0%</code></strong>，宽带 SNR <code>5.543 dB</code></td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_pstn_g711_mulaw_3k4.wav">ch10_pstn_g711_mulaw_3k4.wav</a></td>
+<td><code>-19.559</code></td>
+<td><code>-6.037</code></td>
+<td>PSTN G.711 <code>3.4 kHz</code> 砖墙截止 + ITU-T 8-bit $\mu$-law 压扩：清擦音完全消失（留存 <strong><code>0.0%</code></strong>），宽带 SNR <code>5.327 dB</code></td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_aec_echo_bleed.wav">ch10_aec_echo_bleed.wav</a></td>
+<td><code>-19.676</code></td>
+<td><code>-1.412</code></td>
+<td>Chromium Bug 687574 回声泄漏仿真：远端播音经三径房间脉冲漏入麦克风，纯播音段 <strong><code>84.75%</code></strong> 帧误触自打断</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-10-4">10.4 Voice Agent 成本经济学与自建 GPU 盈亏平衡（2026-12 快照）</h2>
+<p>学术论文几乎只关心字错率、主观音质与单轮延迟，却普遍忽略决定语音产品生死的两大经济物理规律：<strong>非对称模态计费</strong>（按开口字符计费的 TTS vs. 按连接时长含静音计费的 STT vs. 按高频音频词元计费的 S2S）以及 <strong>有状态原生模型的二次方上下文复利</strong>。</p>
+<blockquote>
+<p><strong>日期戳价格快照声明（核验基准日：2026-12-07）</strong>：本节推导的级联单位成本方程、$O(K^2)$ 二次方上下文增长律、HBM 带宽并发天花板与自建盈亏平衡公式属于恒久物理与数学定律；具体商业 API 挂牌单价均为 <strong>2026 年 12 月 7 日一手官方文档核验快照</strong>（详细历史价格档位归档于全书快照档案）。另需特别注明商业生命周期变更：<strong>Hume AI 的 EVI 与 Octave TTS API 已于 2026 年 11 月 13 日永久停服</strong>，本教程仅保留历史架构注记，不再列入在役选型表。</p>
+</blockquote>
+<h3 id="sec-10-4-1">10.4.1 标准 5 分钟通话基准与级联管线单分钟成本解剖</h3>
+<p>为了在级联管线、商业 S2S 接口与自建 GPU 之间做到严格同口径比较，本节全部单分钟核算均统一锚定一通标准 <strong>5.0 分钟（300 s）、10 轮企业客服/预约通话</strong>：</p>
+<ul>
+<li><strong>发言结构</strong>：每轮均值 <code>30 s</code>（用户说话 <code>12 s</code> + 智能体说话 <code>12 s</code> + 停顿与工具等待 <code>6 s</code>），即整通电话用户占 <code>2.0 min</code>（40%）、智能体占 <code>2.0 min</code>（40%）、静音占 <code>1.0 min</code>（20%）。</li>
+<li><strong>语速与打断浪费</strong>：自然英语语速约 <code>150 words/min</code>（约 <code>850 chars/min</code>），2.0 分钟有效播音对应用户实际听到 <code>1,700</code> 字符；计入标准 <strong><code>20%</code></strong> 的打断预缓冲浪费，TTS 实际计费合成 <code>2,040</code> 字符。</li>
+<li><strong>文本上下文增长</strong>：系统提示与 4～6 个工具定义占 $P_0 = 1{,}000$ 文本词元，每轮新增对话与工具文本 $\Delta_{\mathrm{txt}} = 100$ 词元，则 10 轮累计文本输入词元为 $\sum_{k=1}^{10}(1000 + 100(k-1)) = 14{,}500$（其中 <code>2,000</code> 词元未命中缓存、<code>12,500</code> 词元命中前缀缓存），累计输出 <code>500</code> 文本词元。</li>
+</ul>
+<p>由此写出级联管线每分钟综合成本 $c_{\mathrm{casc}}$（单位 <code>$/min</code>）的精确拆解方程：</p>
+<p>$$\begin{aligned}
+I_{\mathrm{txt}}(K) &= K P_0 + \frac{K(K-1)}{2}\,\Delta_{\mathrm{txt}}, \\
+c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}} + I_{\mathrm{cac}}\, p_{\mathrm{cac}} + O_{\mathrm{txt}}\, p_{\mathrm{out}}}{10^6\, T_{\mathrm{call}}} + \frac{\rho_{\mathrm{talk}}\, R_{\mathrm{char}}\,(1 + \eta_{\mathrm{waste}})}{1000}\, p_{\mathrm{TTS}} + c_{\mathrm{trans}}.
+\end{aligned} \tag{10-13}$$</p>
+<p>其中 $T_{\mathrm{call}}$ 为通话时长（分钟），$\rho_{\mathrm{talk}} = 0.40$ 为智能体发声占比，$R_{\mathrm{char}} = 850\ \mathrm{chars/min}$ 为播音字符速率，$\eta_{\mathrm{waste}} \in [0.15, 0.35]$ 为打断预缓冲浪费率，$c_{\mathrm{STT}}$ 按连接总时长（含静音）计费，$c_{\mathrm{trans}}$ 为传输/电话通道费。</p>
+<p>在实验 <code>E10-12</code> 中，我们按 2026 年 12 月一手官方费率复算了两套极具代表性的级联生产栈：</p>
+<ol>
+<li><strong>经济型 WebRTC 级联</strong>：组合 Deepgram Nova-3 流式（<code>$0.0048/min</code>）、GPT-4o-mini（<code>$0.15/$0.075/$0.60</code> 每百万词元）、Deepgram Aura-2（<code>$0.030/1k</code> 字符）与 LiveKit WebRTC（<code>$0.0015/min</code>），总成本仅 <strong><code>$0.0188/min</code></strong>（5 分钟 <code>$0.094</code>）。若换用 AssemblyAI Universal-Streaming（<code>$0.0025/min</code>），底线可压至 <strong><code>$0.016/min</code></strong> 档。其中 <strong>TTS 独占 <code>64.9%</code></strong>，而 <strong>文本 LLM 仅占 <code>1.62%</code></strong>（<code>$0.0003/min</code>）。</li>
+<li><strong>标准型 PSTN 电话级联</strong>：组合 Deepgram Flux 含一体化 EOT（<code>$0.0065/min</code>）、GPT-5-mini（<code>$0.25/$0.025/$2.00</code>）、ElevenLabs Flash / Cartesia Sonic（<code>$0.040/1k</code> 字符）与 Twilio 呼入加 Media Streams（<code>$0.0125/min</code>），总成本为 <strong><code>$0.0357/min</code></strong>（典型生产波动落在 <strong><code>$0.035～$0.046/min</code></strong>）。其中 <strong>TTS 占 <code>45.7%</code></strong>、电话传输占 <code>35.0%</code>、<strong>文本 LLM 仅占 <code>1.00%</code></strong>；若业务属于高频打断外呼（$\eta_{\mathrm{waste}}$ 从 20% 升至 35%），单分钟成本即刻抬升至 <strong><code>$0.0377/min</code></strong>。</li>
+</ol>
+<p>这引出了生产语音经济学的两条核心工程铁律：</p>
+<ul>
+<li><strong>铁律一（文本大模型几乎从不是级联瓶颈）</strong>：只要不向每轮提示词塞入上万词元未缓存 RAG 垃圾或盲目开启数百词元隐式思维链，快响应文本 LLM 在级联账单中的占比通常低于 <code>5%</code>。与其牺牲智能换极小文本模型，不如优化 TTS 预缓冲深度与改用直连 SIP 中继省去 <code>$0.004/min</code> 附加费。</li>
+<li><strong>铁律二（TTS 占 40%～65% 且自带打断税）</strong>：流式 TTS 为防播放断流通常会超前实时 <code>1～4 s</code> 合成音频，用户插话丢弃的预合成字符厂商照常收费。将下游预缓冲压紧至刚好覆盖单次网络抖动，是压低级联大头支出的直接杠杆。</li>
+</ul>
+<h3 id="sec-10-4-2">10.4.2 五步法推导：原生 S2S 二次方上下文计费 $O(K^2)$ 与缓存失效暴涨</h3>
+<p>级联管线在进入大模型前，把语音压成了稀疏文本（约 <code>2.5</code> 词元/秒）；而原生 S2S 接口为了保留韵律与情绪，把每秒 <code>10～25</code> 个音频词元（信息密度为文本的 <code>4×～10×</code>）原封不动留在会话历史里。以下按五步法推导由此引发的二次方账单机制。</p>
+<h4 id="h4-第一步-物理与计费直觉">第一步：物理与计费直觉</h4>
+<p>自回归 Transformer 没有免费的“短期记忆”：第 $k$ 轮生成回复时，注意力层必须把前面 $k-1$ 轮积攒下来的全部历史音频词元重新扫一遍。对话越长，每新增一轮都要把更长的一串旧语音再算一次——于是整通电话的输入账单不再随轮数 $K$ 线性增长，而是像等差数列求和一样按 <strong>$O(K^2)$ 二次方</strong> 滚雪球。</p>
+<h4 id="h4-第二步-极小手算例-openai-gpt-realtime-2-1-5-">第二步：极小手算例（OpenAI <code>gpt-realtime-2.1</code> 5 分钟 10 轮通话）</h4>
+<p>核对 2026-12-07 官方价目：OpenAI <code>gpt-realtime-2.1</code> 音频输入按 <strong>10 tok/s</strong>（<code>600 tok/min</code>）、音频输出按 <strong>20 tok/s</strong>（<code>1,200 tok/min</code>）切分；挂牌单价为音频未缓存输入 <strong><code>$32.00/M</code></strong>、<strong>缓存命中输入 <code>$0.40/M</code></strong>（高达 <code>98.75%</code> 折扣！）、音频输出 <strong><code>$64.00/M</code></strong>；文本单价 <code>$4.00 / $0.40 / $24.00</code> 每百万词元。</p>
+<p>代入标准 5 分钟 10 轮通话参数：每轮 <code>12 s</code> 用户语音占 $\delta_{\mathrm{in}} = 120$ 词元，<code>12 s</code> 智能体语音占 $\delta_{\mathrm{out}} = 240$ 词元，每轮净增历史 $\Delta_{\mathrm{hist}} = 360$ 音频词元，文本提示 $P_0 = 1{,}000$ 且每轮输出 <code>40</code> 文本词元：</p>
+<ul>
+<li>新增音频输入：$10 \times 120 = 1{,}200$ 词元（费用 <code>$0.0384</code>）；音频输出：$10 \times 240 = 2{,}400$ 词元（费用 <code>$0.1536</code>）。</li>
+<li><strong>重发历史音频</strong>：$\frac{10 \times 9}{2} \times 360 = \mathbf{16{,}200}$ 词元！</li>
+<li><strong>健康缓存命中</strong>：历史音频按 <code>$0.40/M</code> 仅收 <strong><code>$0.00648</code></strong>，加文本 <code>$0.0172</code>（1k 新 + 9k 缓 + 400 出），5 分钟总计 <strong><code>$0.21568</code></strong>，折合 <strong><code>$0.0431/min</code></strong>（线上叠加更高发言比、打断重试与工具轮次后常见区间为 <strong><code>$0.043～$0.11/min</code></strong>）。</li>
+<li><strong>前缀变动导致缓存失效</strong>：若开发同学在每轮动态把当前系统时间或实时 RAG 片段拼进了系统提示词 <strong>前缀</strong>，前缀哈希全部失配，16,200 历史音频词元瞬间按全价 <code>$32.00/M</code> 暴涨 80 倍至 <strong><code>$0.5184</code></strong>（仅历史一项即占整单 <code>68.2%</code>），5 分钟总计跃升至 <strong><code>$0.7600</code></strong>，折合 <strong><code>$0.1520/min</code></strong>——立涨 <strong><code>3.52×</code></strong>！</li>
+</ul>
+<h4 id="h4-第三步-零跳步一般公式与滑窗压缩封顶推导">第三步：零跳步一般公式与滑窗压缩封顶推导</h4>
+<p>设通话共 $K$ 轮，第 $k$ 轮新增音频输入 $\delta_{\mathrm{in}}$、音频输出 $\delta_{\mathrm{out}}$，单轮留存历史增量 $\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$。在无上下文压缩的常规累加模式下，整通电话的累计输入音频词元精确服从二次方求和：</p>
+<p>$$I_{\mathrm{audio}}(K) = \underbrace{K\,\delta_{\mathrm{in}}}_{\text{fresh audio in}} + \underbrace{\sum_{k=1}^{K}(k-1)\,\Delta_{\mathrm{hist}}}_{\text{re-sent audio history}} = K\,\delta_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}} \tag{10-14}$$</p>
+<p>记未缓存与缓存输入单价分别为 $p_{\mathrm{in}}$ 与 $p_{\mathrm{cac}}$，输出单价为 $p_{\mathrm{out}}$，且设前缀缓存失效系数 $\xi \in \{0, 1\}$（$\xi=0$ 为全程命中，$\xi=1$ 为全程失效），则总音频费用为：</p>
+<p>$$C_{\mathrm{audio}}(K;\,\xi) = \frac{1}{10^6}\!\left[ K\left(\delta_{\mathrm{in}} p_{\mathrm{in}} + \delta_{\mathrm{out}} p_{\mathrm{out}}\right) + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}}\,\Big((1-\xi)p_{\mathrm{cac}} + \xi\, p_{\mathrm{in}}\Big) \right] \tag{10-15}$$</p>
+<p>当平台 <strong>不支持显式上下文缓存</strong> 时（即 $p_{\mathrm{cac}} = p_{\mathrm{in}}$，如 Gemini Live），若放任对话进行到 $K = 30\sim 40$ 轮，式 <code>(10-15)</code> 的二次项会彻底主导账单。</p>
+<p>工程上必须配置 <strong>滑窗上下文压缩（<code>contextWindowCompression</code>）</strong>：当上下文长度超过触发阈值 $W_{\mathrm{trig}}$ 时，自动将历史音频截缩至固定滑窗预算 $W_{\mathrm{win}}$。记首次触达阈值的临界轮次为 $K_c = \lceil (W_{\mathrm{trig}} - P_0)/\Delta_{\mathrm{hist}}\rceil$，则 $K > K_c$ 之后每轮重算的历史词元被封顶在 $O(W_{\mathrm{win}})$ 常数级，总历史重算量从二次方 <strong>$O(K^2)$</strong> 降阶为有界线性 <strong>$O(K)$</strong>：</p>
+<p>$$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\, W_{\mathrm{win}}, \qquad K > K_c \tag{10-16}$$</p>
+<p><strong>退化极限与实盘对比（实验 <code>E10-13</code> 与 <code>E10-14</code>）</strong>：</p>
+<ol>
+<li><strong>轮次翻倍的二次方惩罚（<code>E10-13</code>）</strong>：同样 5 分钟通话（2 分钟用户语音 + 2 分钟智能体语音），若快节奏问答拆成 <strong>25 轮</strong> 且缓存失效，重发历史达 $43{,}200$ 词元，单分钟飙升至 <strong><code>$0.3368/min</code></strong>——高达健康 10 轮缓存态的 <strong><code>7.81×</code></strong>，精准复现线上 <strong><code>$0.15～$0.47+/min</code></strong> 的缓存雪崩报告。相比之下，OpenAI <code>gpt-realtime-2.1-mini</code> 缓存态理论底线为 <code>$0.0134/min</code>；而 OpenAI 于 <strong>2026 年 11 月 19 日</strong> 发布的独立全双工线 <strong><code>gpt-live-1.1</code></strong> 改用 <strong>按时长定额计费</strong>，活跃发言 <strong><code>$0.05/min</code></strong>、待机静默 <strong><code>$0.02/min</code></strong>（80% 活跃度折合 <strong><code>$0.0440/min</code></strong>），从计费模型层面消除了前缀失配导致的财务黑天鹅。</li>
+<li><strong>Google <code>gemini-4-live</code> / <code>gemini-3.8-live</code> 与 Amazon Nova 2 Sonic（<code>E10-14</code>）</strong>：Google 于 <strong>2026 年 12 月 2 日</strong> 推出旗舰 <strong><code>gemini-4-live</code></strong>（0.39 s 首音延迟、支持主动视频、典型折合约 <strong><code>$0.023/min</code></strong>），其与 <code>gemini-3.8-live</code>、Amazon <strong>Nova 2 Sonic</strong> 在语音词元单价上高度趋同——均为 <strong><code>$3.00 / $12.00</code> 每百万音频输入/输出词元</strong>，实时流按 <code>25 tok/s = 1,500 tok/min</code> 计（单程无复利底价 <code>$0.0117/min</code>）。但务必牢记 <strong>Gemini Live API 不支持上下文缓存</strong> 且 <code>gemini-3.8-live</code> 永久开启主动倾听连续计费：10 轮未压缩持续倾听通话即达 <strong><code>$0.0423/min</code></strong>；40 轮 20 分钟长通话未压缩飙升至 <strong><code>$0.1368/min</code></strong>，开启 <code>contextWindowCompression</code>（<code>trigger=25,000, window=8,000</code>）后立刻回落至 <strong><code>$0.0930/min</code></strong>（直省 <strong><code>31.98%</code></strong>）。若同时推送 <code>1 FPS</code> 低清视频流（<code>100 tok/s = 3,000 tok/turn</code>，<code>$1.00/M</code>），未压缩在 5 分钟内即额外叠加 <strong><code>+$0.0330/min</code></strong>！</li>
+</ol>
+<p>下表将 2026-12 主流架构的 5 分钟 10 轮单分钟成本纳入同一标尺（不含研发运维人力）：</p>
+<table>
+<thead>
+<tr>
+<th>架构与商业/开源栈（2026-12-07 快照）</th>
+<th>传输形态</th>
+<th>5 分钟总成本（USD）</th>
+<th>折合单分钟（USD/min）</th>
+<th>核心成本驱动项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>经济型 WebRTC 级联</strong>（Nova-3/AssemblyAI + 4o-mini + Aura-2）</td>
+<td>WebRTC</td>
+<td><code>$0.080～$0.100</code></td>
+<td><strong><code>$0.016～$0.020</code></strong></td>
+<td>TTS（~65%）</td>
+</tr>
+<tr>
+<td><strong>标准型 PSTN 级联</strong>（Flux + GPT-5-mini + Flash/Sonic + Twilio）</td>
+<td>呼入 PSTN</td>
+<td><code>$0.175～$0.230</code></td>
+<td><strong><code>$0.035～$0.046</code></strong></td>
+<td>TTS（~45%）+ PSTN（~30%）</td>
+</tr>
+<tr>
+<td><strong>OpenAI <code>gpt-realtime-2.1-mini</code>（缓存命中）</strong></td>
+<td>WebRTC</td>
+<td><code>$0.067～$0.180</code></td>
+<td><strong><code>$0.013～$0.036</code></strong></td>
+<td>音频输出（~70%）</td>
+</tr>
+<tr>
+<td><strong>OpenAI <code>gpt-realtime-2.1</code> 旗舰（缓存命中）</strong></td>
+<td>WebRTC</td>
+<td><code>$0.216～$0.550</code></td>
+<td><strong><code>$0.043～$0.110</code></strong></td>
+<td>音频输出（~70%）</td>
+</tr>
+<tr>
+<td><strong>OpenAI <code>gpt-realtime-2.1</code>（前缀突变缓存失效）</strong></td>
+<td>WebRTC</td>
+<td><code>$0.760～$2.350+</code></td>
+<td><strong><code>$0.152～$0.470+</code></strong></td>
+<td>二次方历史重算（&gt;68%）</td>
+</tr>
+<tr>
+<td><strong>OpenAI <code>gpt-live-1.1</code>（2026-11-19 定额计费）</strong></td>
+<td>WebRTC</td>
+<td><code>$0.220</code>（80% 活跃）</td>
+<td><strong><code>$0.044</code></strong>（活跃 <code>$0.05</code> / 待机 <code>$0.02</code>）</td>
+<td>按分钟连接时长</td>
+</tr>
+<tr>
+<td><strong>Google <code>gemini-4-live</code> / <code>3.8-live</code>（10 轮音频，无缓存）</strong></td>
+<td>WebRTC/WS</td>
+<td><code>$0.115～$0.211</code></td>
+<td><strong><code>$0.023～$0.042</code></strong></td>
+<td>重计音频历史（须开压缩）</td>
+</tr>
+<tr>
+<td><strong>Amazon Bedrock Nova 2 Sonic（10 轮音频）</strong></td>
+<td>SIP/WS</td>
+<td><code>$0.125～$0.210</code></td>
+<td><strong><code>$0.025～$0.042</code></strong></td>
+<td>语音输出 + 上下文（文本更低）</td>
+</tr>
+<tr>
+<td><strong>自建 H100 FP8 <code>vLLM-Omni</code>（35% 利用率，不含人力）</strong></td>
+<td>WebRTC</td>
+<td><code>$0.020～$0.040</code></td>
+<td><strong><code>$0.004～$0.008</code></strong></td>
+<td>昼夜闲置 GPU 余量</td>
+</tr>
+</tbody>
+</table>
+<h4 id="h4-第四步与第五步-图示导读与失效边界-2">第四步与第五步：图示导读与失效边界</h4>
+<p>观察 <strong>图 52</strong> 中各条曲线随轮次 $K$ 的斜率分化：缓存命中线与滑窗压缩线在长通话中始终温和可控，唯独前缀突变失效线与无压缩长通话线呈现陡峭抛物线抬升。因此，生产告警系统应当将 <strong>每轮 <code>cached_input_tokens</code> 命中率</strong> 设为一级财务告警指标——静态系统提示与呼叫初始记忆必须永久钉在前缀，动态时间戳与实时检索内容只能追加在最新用户轮次末尾。</p>
+<p><img alt="图52 级联、OpenAI Realtime 缓存命中与失效及 Gemini Live 压缩下的多轮成本曲线" src="../figures/fig52_ch10_quadratic_billing_curves.png" /></p>
+<blockquote>
+<p><strong>本节失效边界</strong>：式 <code>(10-16)</code> 的滑窗压缩以丢弃早期原始音频波形词元为代价；若业务依赖 20 分钟前用户的精确语气或未转写细节，过度激进的滑窗压缩会导致记忆遗忘，此时须搭配第 <code>10.5.1</code> 节的结构化异步摘要记忆补偿。</p>
+</blockquote>
+<h3 id="sec-10-4-3">10.4.3 自建 GPU HBM 带宽并发天花板与月量盈亏平衡曲线</h3>
+<p>每当语音调用量起飞，架构师总会面对灵魂拷问：“什么时候该放弃商业 API，改租 H100 自建开源全双工或全模态集群？”如果只拿云厂商 GPU 小时价除以纸面最大并发数，会得出严重偏乐观的误判。</p>
+<p>真实自建部署必须同时过两道硬物理约束：<strong>单卡高带宽显存（HBM）解码并发天花板</strong> 与 <strong>昼夜峰谷加高可用（HA）与运维人力摊销</strong>。</p>
+<h4 id="sec-1-4">1. HBM 带宽墙：连续全双工（4～5 路）vs 解耦 FP8（35～50 路）</h4>
+<p>语音流式解码属于典型的 <strong>显存带宽受限（Memory-Bandwidth Bound）</strong> 负载。以单张 NVIDIA H100 80 GiB SXM 为例：其峰值 HBM3 带宽 $B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$，实测有效带宽利用率 $\eta_{\mathrm{bw}} \approx 0.65$，云上按需均价 $C_{\mathrm{GPU}} \approx \$3.50/\mathrm{hr}$。模型每步自回归解码都需将整套权重 $W_{\mathrm{model}}$ 与活跃 KV 缓存从 HBM 搬入计算单元，单次权重读取下限耗时为：</p>
+<p>$$t_{\mathrm{read}} = \frac{W_{\mathrm{model}}}{\eta_{\mathrm{bw}}\, B_{\mathrm{HBM}}} \tag{10-17}$$</p>
+<p>代入 <strong>PersonaPlex-7B / Moshi-7B（FP16，约 <code>14.7 GB</code> 权重）</strong>：单次读权重即占 <code>6.75 ms</code>（实验 <code>E10-15</code>）。更致命的是，连续双流全双工模型即使在用户独自发言或双方静默期间，也必须在每个 <code>80 ms</code>（<code>12.5 Hz</code>）节拍持续执行双流解码并驻留全双工 KV 状态，导致单张 H100 FP16 在满足 <code>&lt;170 ms</code> SLA 下的安全并发上限被锁死在 <strong><code>4～5 路</code></strong>。若改用 GDDR6 带宽仅 <code>864 GB/s</code> 的 L40S，FP16 仅能扛约 <code>2 路</code>，必须量化至 4-bit Q4 才升至 <code>8～10 路</code>。</p>
+<p>相比之下，采用 <strong>解耦 Thinker/Talker 流水线图 + FP8 量化 + 跨空闲监听连续批处理</strong> 的 <strong><code>vLLM-Omni</code></strong>（Serving 架构与异构量化细节详见第 12 章），只在智能体真正需要发声的窗口调度解码槽位，让单张 H100 的活跃会话并发密度跃升 <strong><code>5×～10×</code></strong>，达到 <strong><code>35～50 路</code></strong>！</p>
+<h4 id="sec-2-4">2. 昼夜峰谷利用率与月度盈亏平衡量 $M^*$</h4>
+<p>真实电话与消费语音流量存在剧烈的 <strong>昼夜峰谷比（3:1 至 5:1）</strong>，白班高峰满载、深夜空转，全机群全天候有效利用率通常仅落在 $U_{\mathrm{eff}} \in [0.25, 0.45]$（取典型值 <code>0.35</code>）。同时，生产级高可用至少需部署 $N_{\mathrm{HA}} \ge 2$ 张跨区冗余卡（730 小时/月），外加全职 ML 基础设施/可靠性工程师与监控压测固定支出 $F_{\mathrm{ops}}$（典型 <code>$15,000/mo</code>）。于是月调用量 $M$ 分钟下的真实自建单分钟总成本与盈亏平衡点为：</p>
+<p>$$\begin{aligned}
+c_{\mathrm{self}}(M) &= \max\!\left(\frac{C_{\mathrm{GPU}}}{60\, K_{\max}(\mathrm{SLA})\, U_{\mathrm{eff}}},\; \frac{730\, N_{\mathrm{HA}}\, C_{\mathrm{GPU}}}{M}\right) + c_{\mathrm{trans}} + \frac{F_{\mathrm{ops}}}{M}, \\
+M^* &= \frac{F_{\mathrm{ops}}}{c_{\mathrm{API}} - c_{\mathrm{self,var}}}.
+\end{aligned} \tag{10-18}$$</p>
+<p>在实验 <code>E10-15</code> 中，代入上述实测参数，算出的结果对工程立项极具警示意义：</p>
+<ul>
+<li><strong>FP16 PersonaPlex 无价差陷阱</strong>：单卡 4.5 路在 <code>35%</code> 利用率下纯算力已达 <strong><code>$0.0370/min</code></strong>（4～5 路区间 <strong><code>$0.033～$0.042/min</code></strong>），甚至尚未计入运维人力就已和 <code>gemini-4-live</code> / Nova 2 Sonic 持平！不经过 FP8/INT4 量化或解耦批处理就盲目自建，反而比调商业接口更贵。</li>
+<li><strong>解耦 FP8 <code>vLLM-Omni</code> 算力底价</strong>：单卡 42 路（35～50 路区间）在 <code>35%</code> 利用率下纯算力压低至 <strong><code>$0.0040/min</code></strong>（区间 <strong><code>$0.0033～$0.0048/min</code></strong>），含传输变动成本取 $c_{\mathrm{self,var}} = \$0.006/\mathrm{min}$。</li>
+<li><strong>初创低量级 HA 地板</strong>：月量仅 <code>50,000</code> 分钟的团队，光是维持 2 张热备 H100（<code>$5,110/mo</code>）硬件底价就达 <strong><code>$0.1022/min</code></strong>，远超任意商业 API，更别提分摊工程师薪资。</li>
+<li><strong>跨过盈亏平衡的三档月调用门槛（$F_{\mathrm{ops}} = \$15{,}000/\mathrm{mo}$）</strong>：</li>
+<li>对标旗舰 <code>gpt-realtime-2.1</code> 缓存态（<code>$0.060/min</code>）：$M^* = \mathbf{277{,}778\ \mathrm{min/mo}}$（约 <strong>28 万分钟/月</strong>，均值 <code>6.3</code> 路 / 高峰 <code>~22</code> 路并发）；</li>
+<li>对标标准级联 / Gemini Live / Nova 2 Sonic（<code>$0.035/min</code>）：$M^* = \mathbf{517{,}241\ \mathrm{min/mo}}$（约 <strong>52 万分钟/月</strong>，均值 <code>11.8</code> 路 / 高峰 <code>~41</code> 路并发）；</li>
+<li>对标经济级联 / Realtime-mini（<code>$0.020/min</code>）：$M^* = \mathbf{1{,}071{,}429\ \mathrm{min/mo}}$（约 <strong>107 万分钟/月</strong>，均值 <code>24.5</code> 路 / 高峰 <code>~86</code> 路并发）。</li>
+</ul>
+<p><img alt="图53 自建 H100 FP16 与解耦 FP8 vLLM-Omni 随月分钟数演化的盈亏平衡曲线" src="../figures/fig53_ch10_selfhost_breakeven_scale.png" /></p>
+<blockquote>
+<p><strong>非经济自建前提提醒</strong>：不少金融、医疗或政务机构在月量远低于 <strong>28 万分钟</strong> 时仍选择自建，驱动力并非省钱，而是硬性合规数据不出境、零留存（HIPAA / PCI-DSS）、垂直声学微调，或规避上游云端 API 静默模型回退与限流风险。</p>
+</blockquote>
+<hr />
+<h2 id="sec-10-5">10.5 <code>[★★ 进阶选读]</code> <code>&lt;100 ms</code> 持久化记忆、4 层自动化 QA 与双声道取证</h2>
+<p>前四节闭环了“单通电话跑得快、打断不出错、账单不爆炸”。要让语音智能体升级为能记住老用户习惯、每次发版不回退、线上问题可精确归因的企业级服务，还需要补齐最后两块高阶拼图：<strong>低于 100 ms 预算的持久化记忆</strong> 与 <strong>覆盖全链路的自动化语音 QA 及边缘立体声取证</strong>。</p>
+<h3 id="sec-10-5-1">10.5.1 <code>&lt;100 ms</code> 混合持久化记忆、投机预取与声纹隐私边界</h3>
+<p>当一轮端到端 V2V 延迟预算总计只有 <code>500～800 ms</code>，而转写、大模型首词与语音合成已经吃掉 <code>450～650 ms</code> 时，留给跨会话记忆检索的同步关键路径预算严格小于 <strong><code>50～100 ms</code></strong>——最理想的状态是 <strong><code>0 ms</code> 同步阻塞</strong>。</p>
+<p>2025～2026 年三大开源记忆框架在语音场景下的延迟实况分化显著：</p>
+<table>
+<thead>
+<tr>
+<th>持久化记忆框架</th>
+<th>核心数据模型与机制</th>
+<th>相对 <code>&lt;100 ms</code> 语音预算的延迟实况</th>
+<th>生产语音落地策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mem0</strong></td>
+<td>混合向量库 + 轻量实体图；单遍异步事实增补（百万历史仍稳在约 7k 词元）</td>
+<td>区域内自建 Redis + Qdrant 多信号热路径可达 <strong><code>30～80 ms</code></strong>；跨公网调云接口叠加 RTT</td>
+<td>写入严格异步化，读取走同地域内网或投机预取</td>
+</tr>
+<tr>
+<td><strong>Zep / Graphiti</strong>（<code>arXiv:2501.13956</code>）</td>
+<td><strong>双时态知识图谱</strong>，记录每条事实的有效起止时间，干净处理状态覆盖（如“搬家换城市”）</td>
+<td>LoCoMo / LongMemEval 优化实测 <strong><code>p95 = 155～162 ms</code></strong>；原始多跳图遍历超过 100 ms</td>
+<td>演化状态准确度高，须禁止阻塞同步生成，改在起呼预热与后台投机拉取</td>
+</tr>
+<tr>
+<td><strong>Letta</strong>（原 MemGPT）</td>
+<td>类操作系统分层记忆：常驻上下文的 <strong>核心记忆块（Core Memory）</strong> + 工具分页检索的归档库</td>
+<td>工具驱动归档分页需额外一次大模型往返（<strong><code>+500～1,500 ms</code></strong>），严重破坏对话节拍</td>
+<td>仅在起呼预热核心记忆块；非必要不在轮中同步翻阅归档（若触发须配垫话）</td>
+</tr>
+</tbody>
+</table>
+<p>为了让高达 <code>155 ms</code> 的高精度图记忆无缝跑进 <code>&lt;100 ms</code> 语音预算，生产系统组合使用 <strong>四大延迟隐藏模式</strong>：</p>
+<ol>
+<li><strong>呼叫建立期核心预热（<code>0 ms</code> 轮内开销 + 保护前缀缓存）</strong>：利用 SIP 振铃或 WebRTC ICE 握手的 <code>500～1,500 ms</code> 窗口，在开场白响起之前把用户静态画像、未结工单与核心时态事实一次性预热进系统提示的 <strong>核心记忆块</strong>，且整通电话保持该前缀块只读不变，完美兼顾 <code>0 ms</code> 查询与 OpenAI Realtime 前缀缓存命中！</li>
+<li><strong>边缘 KV 极速偏好槽（<code>&lt;5 ms</code>）</strong>：将语速偏好（如长辈 <code>0.85×</code>、效率型用户 <code>1.15×</code>）、语种、专名读音表与 VIP 路由标志剥离出语义图谱，直接放进边缘 Redis / DynamoDB DAX。</li>
+<li><strong>异步事后事实抽提（<code>0 ms</code> 同步阻塞）</strong>：大语言模型执行一次事实抽取与去重耗时 <code>1～4 s</code>，务必将定稿转写投递到消息队列（Kafka / Redis Streams），在轮后或挂机后异步入库。</li>
+<li><strong>部分 STT 投机预取（Speculative Prefetch on Partial Transcripts）</strong>：不等用户说完触发 EOT，而在流式 ASR 吐出稳定前半句（例如“帮我看看上次那笔退款……”）时立刻并行发起异步向量/图检索。设查询耗时为 $L_{\mathrm{query}}$，投机提前量为 $T_{\mathrm{lead}}$（通常 <code>400～800 ms</code>），部分假设到完整轮次的意图检索命中率为 $p_{\mathrm{hit}}$，命中时本地内存读取耗时为 $L_{\mathrm{ram}} \approx 1\ \mathrm{ms}$，则有效关键路径等待期望为：</li>
+</ol>
+<p>$$\mathbb{E}\!\left[L_{\mathrm{mem,eff}}\right] = p_{\mathrm{hit}}\,\max\!\left(L_{\mathrm{ram}},\; L_{\mathrm{query}} - T_{\mathrm{lead}}\right) + (1 - p_{\mathrm{hit}})\, L_{\mathrm{query}} \tag{10-19}$$</p>
+<p>在实验 <code>E10-16</code> 中，我们对 <code>155.0 ms</code> 的双时态图查询施加提前 <code>450.0 ms</code> 的投机预取：当意图命中率仅 <code>50%</code> 时，期望等待仍已腰斩至 <code>78.0 ms</code>；当命中率达生产常见 <code>85%</code> 时，闭式期望等待骤降至 <strong><code>24.1 ms</code></strong>。4,000 次蒙特卡洛仿真同步验证了均值 <strong><code>24.2 ms</code></strong>、中位数 <strong><code>1.0 ms</code></strong> 内存直读，且 <strong><code>85.95%</code></strong> 的轮次稳稳落在 <code>100 ms</code> 红线之内。</p>
+<h4 id="h4-声学说话人记忆与生物识别隐私红线">声学说话人记忆与生物识别隐私红线</h4>
+<p>除了记住“用户说过什么”，生产智能体还可以借助轻量零样本声纹提取器（如 ECAPA-TDNN、TitaNet 或 WeSpeaker，见第 5 章），在积累 <code>2.5～4.0 s</code> 干净近端语音后通过余弦匹配识别回头客或家庭共享音箱中的具体成员，进而自动加载其个性化记忆与语速设定。</p>
+<p>然而，一旦从普通录音中提取用于唯一身份识别的声纹向量，音频在法律上即刻升级为 <strong>受严厉监管的生物识别标识（Voiceprint）</strong>。生产部署必须前置隐私设计（完整全球音频法规与水印治理剖析见第 16 章）：</p>
+<ul>
+<li><strong>伊利诺伊州 BIPA §15</strong>：明确管辖声纹，提取向量前须获书面告知与明确书面授权，公开销毁周期（目的达成或末次交互 3 年内），赋予无须举证实际损害的私人诉权（每次过失 <code>$1,000</code> / 故意 <code>$5,000</code>）。</li>
+<li><strong>欧盟 GDPR 第 9 条与第 17 条</strong>：身份识别声纹属特殊类别生物数据，须明确主动同意（默认勾选无效）；用户行使“被遗忘权”时须级联硬删除向量库中所有衍生声纹嵌入。</li>
+<li><strong>欧盟 AI Act 第 5 条与第 50 条</strong>：第 5 条已于 <strong>2025-02-02</strong> 生效，明确禁止在<strong>职场与教育场所</strong>部署情绪推断（客服坐席压力/情绪评分与教育挫折监测须剥离情绪分类器）；第 50 条已于 <strong>2026-08-02</strong> 生效（存量旧系统宽限期于 <strong>2026-12-02</strong> 届满），要求语音智能体首次交互必须明示 AI 身份，且合成语音须嵌入机器可读标识或水印。</li>
+</ul>
+<p>此外，当实时语音智能体进一步融合摄像头或屏幕共享（如 <code>gemini-4-live</code> 与 LiveKit 的自适应 <code>1.0 / 0.3 FPS</code> 抽帧）、语音操控桌面界面（Voice-to-GUI）或具身机械臂接触声反馈（Audio-VLA，如 VITA-E、SocialVLA、VoiceGuard）时，其音视频时钟对齐、数字人渲染与具身安全急停架构将于 <strong>第 17 章</strong> 展开专章剖析。</p>
+<h3 id="sec-10-5-2">10.5.2 4 层自动化语音 QA 金字塔、OTel 追踪与双声道立体声取证</h3>
+<p>传统软件单元测试检验确定性函数 $f(x) = y$，但在实时语音闭环中会沿四个耦合维度全面失灵：<strong>三重非确定性</strong>（信道噪声扰动转写 $\to$ 随机采样扰动工具与措辞 $\to$ TTS 语速改变用户打断时机）、<strong>异步竞态碰撞</strong>（过时工具迟到撞车）、<strong>回馈词 vs 打断悖论</strong>（门限过敏把用户的“嗯嗯、对”当插话切断，门限过迟又对真正纠正充耳不闻），以及 <strong>幻影转写假象</strong>（纯文本测试误以为大模型说出的每个字用户都听到了）。</p>
+<p>工业界将语音质量保障系统性地构建为 <strong>4 层自动化测试金字塔</strong>（结合 <strong>图 121</strong>）：</p>
+<table>
+<thead>
+<tr>
+<th>测试层级</th>
+<th>执行频率与耗时</th>
+<th>仿真保真度与检出范围</th>
+<th>2025～2026 代表工具链</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1：确定性轮次与工具单测</strong></td>
+<td>每次代码提交（<code>&lt;30 s</code>）</td>
+<td>纯文本无头 <code>AgentSession</code>；校验工具参数、状态跳转、护栏与语义裁判，<strong>无法检验 VAD/打断/信道</strong></td>
+<td>LiveKit Agents <code>pytest</code>/<code>Vitest</code>、Pipecat 帧单测、Vapi Evals</td>
+</tr>
+<tr>
+<td><strong>Tier 2：本地音频管线 CI</strong></td>
+<td>合并主干 / 每日构建</td>
+<td>真实音频帧贯穿管线，以零 API 费用的本地 <strong>Kokoro TTS + Moonshine/Whisper STT</strong> 跑通 VAD 与打断链路</td>
+<td>Pipecat Evals（Audio Mode）、确定性 <code>.wav</code> 夹具回放</td>
+</tr>
+<tr>
+<td><strong>Tier 3：多轮声学来电仿真与红队</strong></td>
+<td>发版前 / 夜间压测</td>
+<td>完整 WebRTC/SIP 环路，人格驱动仿真用户叠加 <code>5～15 dB</code> 噪声、多口音、慢语速停顿、<code>1%～5%</code> 丢包与 G.711 转码</td>
+<td><strong>Hamming AI</strong>、<strong>Cekura</strong>（原 Vocera）、<strong>Coval</strong>、Vapi / Synthflow 仿真</td>
+</tr>
+<tr>
+<td><strong>Tier 4：线上失败回放与持续 QA</strong></td>
+<td>上线后持续监控</td>
+<td>将每起线上故障的真实双声道音频 + 模拟工具回包冻结为永久回归夹具，叠加线上裁判打分</td>
+<td><strong>Roark</strong>、Cekura、Hamming AI、Langfuse、Arize Phoenix</td>
+</tr>
+</tbody>
+</table>
+<p>在构建 Tier 3 声学仿真器时，务必将两类插话严格分拆计分：其一是 <strong>回馈词测试集</strong>（150～300 ms 短促“嗯嗯 / 好的”，要求智能体不冲刷 TTS 继续说完）；其二是 <strong>真实打断测试集</strong>——在智能体播音的 <code>25% / 50% / 75%</code> 处分别注入 <code>&gt;400 ms</code> 实质纠正，验收 <code>&lt;200～300 ms</code> 停播且准确截断未听上下文。记回馈词得分 $\{s_i^{\mathrm{bc}}\}$ 与真实打断得分 $\{s_j^{\mathrm{bi}}\}$，决策阈值 $\theta_{\mathrm{int}}$ 下的误停率与召回率定义为：</p>
+<p>$$\mathrm{FSR}_{\mathrm{bc}}(\theta_{\mathrm{int}}) = \frac{1}{N_{\mathrm{bc}}}\sum_{i=1}^{N_{\mathrm{bc}}}\mathbb{I}\!\left[s_i^{\mathrm{bc}} \ge \theta_{\mathrm{int}}\right], \qquad \mathrm{TPR}_{\mathrm{bi}}(\theta_{\mathrm{int}}) = \frac{1}{N_{\mathrm{bi}}}\sum_{j=1}^{N_{\mathrm{bi}}}\mathbb{I}\!\left[s_j^{\mathrm{bi}} \ge \theta_{\mathrm{int}}\right] \tag{10-20}$$</p>
+<p>实验 <code>E10-17</code> 量化了这两项机制：一方面，Tier 1 到 Tier 4 对四类典型线上缺陷（工具逻辑、声学打断、丢包转码、边缘幻影漂移）的检出覆盖率依次阶梯爬升 <code>25.0% → 50.0% → 75.0% → 100.0%</code>；另一方面，激进阈值 <code>0.35</code> 令回馈词误停率飙至 <code>45.0%</code>，迟钝阈值 <code>0.80</code> 令真实打断漏检达 <code>60.0%</code>，而生产基线阈值 <code>0.55</code> 将误停率压至 <strong><code>5.0%</code></strong> 的同时维持 <strong><code>96.5%</code></strong> 的真实打断召回。</p>
+<p><img alt="图121 Voice Agent 4 层自动化语音 QA 金字塔与双声道取证闭环" src="../figures/fig121_concept_voice_agent_4tier_qa.png" /></p>
+<h4 id="h4-分层-opentelemetry-追踪与边缘双声道立体声独立裁判">分层 OpenTelemetry 追踪与边缘双声道立体声独立裁判</h4>
+<p>线上可观测性由“服务端代码埋点”与“边缘声学真值”双轨互证构成：</p>
+<ol>
+<li><strong>分层 OpenTelemetry（OTel）Span 树</strong>：LiveKit Agents（对齐 OTel GenAI 语义规范与 <code>lk.pii.*</code> 自动脱敏）与 Pipecat（<code>setup_tracing()</code>）均支持导出层级化的分布式追踪至 Langfuse、Arize Phoenix 或 Datadog：顶层为 <code>voice_session</code>（记录房间号、编解码 <code>pcmu/opus</code>），其下按轮次挂载 <code>conversation_turn</code>，并列记录 <code>vad.end_of_speech</code>、<code>stt</code>、<code>memory.prefetch_lookup</code>（标记 <code>speculative_hit</code>）、<code>llm</code>（含 <code>cached_tokens</code> 与嵌套 <code>tool.*</code> 子跨度）及 <code>tts</code>（同步上报 <code>chars_gen</code> 与 <code>chars_played</code> 以实时计算打断浪费比）。</li>
+<li><strong>边缘双声道立体声取证（Dual-Channel Stereo Forensics）与独立能量裁判时钟</strong>：服务端 OTel 存在一条致命物理盲区——服务器只知道自己何时把字节写进了网卡，并不知道音频穿越公网、客户端自适应抖动缓冲与操作系统声卡后 <strong>究竟何时真正响在用户耳边</strong>，也无法独自证伪幻影音频！</li>
+</ol>
+<p>生产级基准验收与故障定责在边缘媒体桥接层同步录制 <strong>双声道立体声真值</strong>：<strong>左声道（<code>Ch0</code>）</strong> 录纯粹的用户上行音频（AEC/NS 之后，精确还原模型真正听到的信号），<strong>右声道（<code>Ch1</code>）</strong> 录纯粹的智能体下行音频（严格反映打断截断前实际送出的声波）。离线运行一套完全脱离服务端时钟的 <strong>独立帧能量裁判</strong>（10 ms 帧移），直接从左右声道包络量出三项无可辩驳的物理真值与服务端盲区差值：</p>
+<p>$$\begin{aligned}
+\tau_{\mathrm{V2V}}^{\mathrm{true}} &= t_{\mathrm{on}}^{(\mathrm{Ch1},\,1)} - t_{\mathrm{off}}^{(\mathrm{Ch0},\,1)}, \qquad
+\Delta_{\mathrm{blind}} = \tau_{\mathrm{V2V}}^{\mathrm{true}} - \tau_{\mathrm{V2V}}^{\mathrm{OTel}}, \\
+\tau_{\mathrm{barge}}^{\mathrm{true}} &= t_{\mathrm{off}}^{(\mathrm{Ch1},\,1)} - t_{\mathrm{on}}^{(\mathrm{Ch0},\,2)}, \qquad
+\tau_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mathrm{Ch0})} \ge \theta_E \;\land\; E_m^{(\mathrm{Ch1})} \ge \theta_E\right].
+\end{aligned} \tag{10-21}$$</p>
+<p>实验 <code>E10-18</code> 构建了一段 3.0 秒 16 kHz 双声道取证波形：用户首轮发声 <code>[0.20, 0.90] s</code>，服务端 OTel 记录首包于 <code>1.35 s</code> 发出（报告延迟 <code>450.0 ms</code>），但受隐藏客户端抖动缓冲拖累，扬声器实际在 <code>1.46 s</code> 才发声；用户于 <code>2.10 s</code> 发起插话打断，智能体至 <code>2.32 s</code> 才彻底静默。独立能量裁判准确量出真实 V2V 为 <strong><code>560.0 ms</code></strong>，当场定位服务端 OTel 漏报的 <strong><code>110.0 ms</code></strong> 边缘隐藏缓冲盲区，同时给出 <strong><code>220.0 ms</code></strong> 的真实打断停播延迟与双讲重叠时长。</p>
+<hr />
+<h2 id="sec-10-6">10.6 失效边界总表与 18 道零 GPU 练习（E10-01 ～ E10-18）</h2>
+<h3 id="sec-10-6-1">10.6.1 全章核心工程机制失效边界总表</h3>
+<p>下表将本章涉及的八大核心系统机制浓缩为一句话可证伪的失效边界与替代手段，供架构评审与线上排障直接对照：</p>
+<table>
+<thead>
+<tr>
+<th>系统机制</th>
+<th>适用前提</th>
+<th>一句话可证伪失效边界</th>
+<th>工程替代 / 补救手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>朴素中位数相加评估 SLA</strong></td>
+<td>仅用于各跳接近零方差的局域网初估</td>
+<td>串联 8 跳右偏延迟时，各跳 P50 之和可落在 800 ms 以内而真实端到端 P95 突破 920 ms、SLA 通过率跌破 50%</td>
+<td>用移位对数正态蒙特卡洛与边缘双声道实测 <code>P95/P99</code> 验收，削减串联跳数</td>
+</tr>
+<tr>
+<td><strong>WebSocket（TCP）承载末公里音频</strong></td>
+<td>仅限机房内低丢包服务间链路</td>
+<td>无线末公里 5% 丢包下 TCP RTO 队头阻塞令 P95 飙升超 <code>3×</code> 并触发数十次听感冻结</td>
+<td>客户端末公里强制走 WebRTC（UDP + Opus PLC），并监控避免退化为 TURN over TCP</td>
+</tr>
+<tr>
+<td><strong>PSTN 3.4 kHz 与蓝牙 HFP 1.5 CVSD</strong></td>
+<td>仅限普通窄带语音播报与电话兼容</td>
+<td>3.4 kHz 砖墙滤波令 <code>4～8 kHz</code> 清擦音能量留存归零，导致拼读字母数字误识激增与情绪识别失明</td>
+<td>选用电话域微调 ASR、强制拼读复核与 RFC 4733 DTMF；支持时协商 G.722/Opus/LC3-SWB</td>
+</tr>
+<tr>
+<td><strong>WebAudio 直连 <code>audioContext.destination</code></strong></td>
+<td>仅限戴耳机且无外放回声的场景</td>
+<td>触发 Chromium Bug 687574 切断浏览器 AEC3 参考通路，免提播音段超 50% 帧误触自我打断死循环</td>
+<td>改走 WebRTC 原生音轨，或经 <code>MediaStreamAudioDestinationNode</code> 绑定未静音 <code>&lt;audio&gt;</code></td>
+</tr>
+<tr>
+<td><strong>无播放同步回滚的流式语音管线</strong></td>
+<td>仅限半双工按键对讲（无打断）</td>
+<td><code>RTF = 0.15</code> 预缓冲导致中途打断遗留高达 75% 未听幻影词元，诱发模型坚称“已告知确认码”的错觉</td>
+<td>实施 <code>conversation.item.truncate</code>（<code>audio_end_ms</code>）或 Twilio <code>clear</code>+<code>mark</code> 精确截断</td>
+</tr>
+<tr>
+<td><strong>无代际围栏的异步慢工具 / 双脑</strong></td>
+<td>仅限严格串行阻塞式单轮问答</td>
+<td>用户中途改口或取消后，旧目标迟到回调越权播报造成答非所问与双讲碰撞</td>
+<td>引入 Gander 式 <code>TaskLedger</code> 执行代际围栏（式 <code>10-2</code>）与不可逆写操作权限闸门</td>
+</tr>
+<tr>
+<td><strong>动态前缀注入或无压缩 S2S 长会话</strong></td>
+<td>仅限极短单轮语音指令</td>
+<td>动态拼接时间戳/RAG 进前缀令 OpenAI Realtime 账单瞬间暴涨 <code>3.5×～8×</code>；无缓存 Gemini Live 40 轮复利推高 3 倍</td>
+<td>静态系统提示与起呼记忆钉死前缀，监控缓存命中率告警；无缓存接口强制开滑窗压缩</td>
+</tr>
+<tr>
+<td><strong>低于盈亏线盲目自建 FP16 全双工 GPU</strong></td>
+<td>仅限强合规不出境等非财务诉求</td>
+<td>单卡 H100 FP16 仅扛 4～5 路连续全双工（<code>$0.037/min</code> 无价差），且 5 万分钟/月双卡 HA 底价高达 <code>$0.102/min</code></td>
+<td>商业接口验证 PMF，月量跨越 <code>280k～1.07M min</code> 后再用解耦 FP8 <code>vLLM-Omni</code> 迁移自建</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-10-6-2">10.6.2 18 道零 GPU 练习（E10-01 ～ E10-18）</h3>
+<p>本章全部 18 道练习均由纯 NumPy 零 GPU 确定性实现，核心算法位于 <a href="../codes/chapters/ch10/core/latency_simulator.py"><code>latency_simulator.py</code></a> 与 <a href="../codes/chapters/ch10/core/turn_rollback_memory.py"><code>turn_rollback_memory.py</code></a>，统一入口为 <a href="../codes/chapters/ch10/chapter10_experiments.py"><code>chapter10_experiments.py</code></a>，6 段试听音频由 <a href="../codes/chapters/ch10/examples/generate_ch10_audio.py"><code>generate_ch10_audio.py</code></a> 确定性合成。在仓库根目录执行以下命令可在 <code>0.5 s</code> 内复现全部 18 组数值结果并校验试听资产字节一致性：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch10.chapter10_experiments
+.venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --check
+</code></pre>
+<ol>
+<li><strong><code>E10-01</code> 三大 Voice Agent 范式中位延迟对比</strong>：核算 8 跳典型级联（<code>785.0 ms</code>）、7 跳投机优化级联（<code>370.0 ms</code>）与 4 跳原生 S2S（<code>295.0 ms</code>）的中位延迟总和，验证原生 S2S 较常规级联削减 <strong><code>62.42%</code></strong>。</li>
+<li><strong><code>E10-02</code> V2V 关键路径蒙特卡洛与分位尾部放大</strong>：对三类管线执行 6,000 次固定种子仿真，核验典型级联解析均值（<code>810.0 ms</code>）与仿真均值（<code>809.5 ms</code>）吻合，同时揭示 <code>P95 = 927.6 ms</code>（中位和的 <code>1.182×</code>）、<code>P99 = 995.8 ms</code> 与 800 ms SLA 通过率跌至 <strong><code>48.25%</code></strong>，对比原生 S2S <code>P95 = 343.9 ms</code>（500 ms 通过率 <code>100.0%</code>）。</li>
+<li><strong><code>E10-03</code> 投机预生成与首分句流式切分收益</strong>：验证提前 <code>160 ms</code> 触发 <code>EagerEndOfTurn</code> 在 <code>10%</code> 续说虚警下净省 <strong><code>144.0 ms</code></strong>（算力倍率仅 <code>1.065×</code>），<code>25%</code> 虚警仍净省 <code>120.0 ms</code>（<code>1.1625×</code>）；核算首 4 词分句相对 14 词整句将首音提前 <strong><code>285.7 ms</code></strong>（<code>214.3 ms</code> vs. <code>500.0 ms</code>）且无缝衔接。</li>
+<li><strong><code>E10-04</code> WebRTC（UDP）vs WebSocket（TCP 队头阻塞）丢包延迟雪崩</strong>：在 20 ms 帧长与 40 ms 单程延迟下对比 2% 与 5% 丢包，验证 WebRTC <code>P95</code> 稳守 <code>80.0 ms</code>，而 TCP 5% 丢包 <code>P95</code> 暴涨至 <strong><code>248.0 ms</code></strong>（<strong><code>3.10×</code></strong>）、<code>P99 = 353.6 ms</code> 并制造 <strong><code>61</code> 次</strong> 播放冻结。</li>
+<li><strong><code>E10-05</code> Opus 20 ms 帧 5% 突发丢包：零填充 vs 因果线性 PLC</strong>：在 128 帧（6 帧丢失）宽带语音上对比两种策略，验证自相关门控因果 PLC 将 SNR 从 <code>13.50 dB</code> 提至 <code>14.50 dB</code>（<code>+1.00 dB</code>）、LSD 从 <code>0.79 dB</code> 降至 <strong><code>0.46 dB</code></strong>，边界喀哒均方误差剧减 <strong><code>75.46%</code></strong>。</li>
+<li><strong><code>E10-06</code> 蓝牙 HFP/SCO 与 PSTN 3.4 kHz 擦音频带毁灭审计</strong>：在含 <code>18.86%</code> 清擦音能量的 16 kHz 宽带语音上，验证 HFP 1.6 mSBC（7 kHz）保住 <code>100.0%</code> 擦音，而 PSTN G.711 与 HFP 1.5 CVSD（3.4 kHz）擦音留存率跌至 <strong><code>0.0%</code></strong>（衰减 <code>-112.76 dB</code>）。</li>
+<li><strong><code>E10-07</code> ITU-T G.711 $\mu$-law 压扩 vs 8-bit 线性 PCM 动态范围实证</strong>：对比 <code>-6 dBFS</code> 强元音与 <code>-32 dBFS</code> 轻声辅音，验证对称中平 $\mu=255$ 压扩在轻声段达到 <strong><code>36.23 dB</code></strong> SQNR，较 8-bit 线性 PCM（<code>18.74 dB</code>）高出 <strong><code>+17.48 dB</code></strong>。</li>
+<li><strong><code>E10-08</code> Chromium Bug 687574 回声自打断与 NLMS 收敛瞬态</strong>：模拟无 AEC 参考通路时误触 <strong><code>53.19%</code></strong> 帧自打断，接入 <code>22 dB</code> AEC3 归零至 <strong><code>0.0%</code></strong>；追踪纯 NumPy NLMS 在非相关底噪下由前 250 ms <code>8.94 dB</code> ERLE 收敛至稳态 <strong><code>29.11 dB</code></strong>。</li>
+<li><strong><code>E10-09</code> 打断毫秒回滚与幻影上下文清除</strong>：仿真 <code>RTF = 0.15</code> 仅用 <code>1199.9 ms</code> 预生成完 <code>7999.2 ms</code> 音频后于 <code>2150.0 ms</code> 被打断（留存 <code>5849.2 ms</code> 未播缓冲），验证朴素法残余 <strong><code>75.0%</code></strong> 幻影词元，OpenAI <code>audio_end_ms</code> 精确留 <code>6</code> 词、Twilio <code>mark</code> 留 <code>4</code> 词均达成 <strong><code>0</code></strong> 幻影，单句 TTS 浪费比 <code>223.53%</code>。</li>
+<li><strong><code>E10-10</code> 异步非阻塞工具调度三策略与超时垫话</strong>：验证 <code>SILENT</code> 静默吸收、<code>WHEN_IDLE</code> 播音期入队并于句末自动冲刷、<code>INTERRUPT</code> 立即打断播报，以及超 <code>1500 ms</code> 慢查询自动触发超时垫话信号。</li>
+<li><strong><code>E10-11</code> Gander 小脑-大脑三原语与 <code>TaskLedger</code> 代际围栏</strong>：执行 <code>task_start</code>（gen=1）$\to$ <code>task_send(fork)</code>（维持 gen=1）$\to$ <code>task_send(main)</code>（推进 gen=2），验证迟到的旧 gen=1 结果被精确拦截（<code>stale_generation_fenced</code>），新 gen=2 顺利投递，并核算 10 秒小脑 <code>80</code> 文本词元对 <code>500</code> S3 词元的 <code>6.25×</code> 对齐比。</li>
+<li><strong><code>E10-12</code> 级联分钟成本拆解与打断 TTS 税</strong>：核算经济 WebRTC（<strong><code>$0.0188/min</code></strong>，TTS 占 <code>64.9%</code>，LLM 仅 <code>1.62%</code>）与标准 PSTN（<strong><code>$0.0357/min</code></strong>，TTS 占 <code>45.7%</code>，LLM 仅 <code>1.00%</code>），并验证高频 35% 打断将 PSTN 单分钟成本推高至 <code>$0.0377/min</code>。</li>
+<li><strong><code>E10-13</code> 原生 S2S 二次方账单、缓存失效暴涨与 <code>gpt-live-1.1</code></strong>：精确复算 <code>gpt-realtime-2.1</code> 10 轮缓存命中 <strong><code>$0.0431/min</code></strong> vs 缓存失效 <strong><code>$0.1520/min</code></strong>（<strong><code>3.52×</code></strong>）及 25 轮失效 <strong><code>$0.3368/min</code></strong>（<strong><code>7.81×</code></strong>），对比 <code>mini</code> 缓存底价 <code>$0.0134/min</code> 与 <code>gpt-live-1.1</code> 定额混合价 <strong><code>$0.0440/min</code></strong>。</li>
+<li><strong><code>E10-14</code> Gemini 4 Live / Nova 2 Sonic 无缓存复利与滑窗压缩</strong>：核算 <code>$3/$12</code> 无缓存下 10 轮 <code>$0.0423/min</code>、40 轮飙升至 <strong><code>$0.1368/min</code></strong>，开启 <code>contextWindowCompression</code> 后压回 <strong><code>$0.0930/min</code></strong>（节省 <strong><code>31.98%</code></strong>），并量化 1 FPS 低清视频未压缩即增 <strong><code>+$0.0330/min</code></strong>。</li>
+<li><strong><code>E10-15</code> 自建 H100 HBM 带宽天花板与月量盈亏平衡</strong>：核算 H100 FP16 单步读权重 <code>6.75 ms</code>、连续全双工 PersonaPlex 35% 利用率纯算力 <strong><code>$0.0370/min</code></strong> vs 解耦 FP8 <code>vLLM-Omni</code> <strong><code>$0.0040/min</code></strong>、5 万分钟双卡 HA 地板 <code>$0.1022/min</code>，以及对标三档 API 的精确盈亏平衡月量 <strong><code>277,778</code> / <code>517,241</code> / <code>1,071,429</code> min/mo</strong>。</li>
+<li><strong><code>E10-16</code> <code>&lt;100 ms</code> 持久化记忆与部分 STT 投机预取命中率模型</strong>：验证 155 ms 图查询在提前 <code>450 ms</code> 投机预取且命中率 <code>85%</code> 时，期望关键路径等待压降至 <strong><code>24.1 ms</code></strong>（蒙特卡洛中位数 <code>1.0 ms</code>，<code>85.95%</code> 低于 100 ms 预算）。</li>
+<li><strong><code>E10-17</code> 4 层语音 QA 金字塔覆盖与回馈词/打断混淆矩阵</strong>：量化四层测试缺陷检出率由 <code>25.0%</code> 逐级升至 <code>100.0%</code>，并验证阈值 <code>0.55</code> 将回馈词误停率压至 <strong><code>5.0%</code></strong> 且保持 <strong><code>96.5%</code></strong> 真实打断召回。</li>
+<li><strong><code>E10-18</code> 边缘双声道立体声取证与独立能量裁判时钟</strong>：在 3.0 s 双声道合成录音上验证独立能量裁判精准测得真实 V2V <code>560.0 ms</code>、揪出服务端 OTel 漏报的 <strong><code>110.0 ms</code></strong> 边缘缓冲盲区，并量出 <strong><code>220.0 ms</code></strong> 真实打断停播与双讲重叠。</li>
+</ol>
+<hr />
+<h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
+<ol>
+<li>Gander Team (2026). <em>Gander: Multimodal Duplex Interaction Agent</em> (Cerebellum–Brain Architecture &amp; TaskLedger Execution-Generation Fencing). <code>arXiv:2609.08977</code>.</li>
+<li>Lu, et al. (2026). <em>Speaking While Listening: A Survey and Empirical Audit of Full-Duplex Spoken Dialogue Systems</em>. <code>arXiv:2606.19453</code>.</li>
+<li>Roy, R., et al. (NVIDIA) (2026). <em>PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models</em>. <code>arXiv:2602.06053</code>.</li>
+<li>NVIDIA NemotronLabs (2026). <em>NemotronLabs VoiceChat: Full-Duplex Spoken Dialogue with Parallel Tool-Calling Channels</em>. <code>arXiv:2609.21967</code>.</li>
+<li>Défossez, A., Mazaré, L., Orsini, M., et al. (Kyutai) (2024). <em>Moshi: A Speech-Text Foundation Model for Real-Time Dialogue</em>. <code>arXiv:2410.00037</code>.</li>
+<li>Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen) (2025). <em>Qwen3-Omni Technical Report</em>. <code>arXiv:2509.17765</code>.</li>
+<li>OpenBMB (2026). <em>MiniCPM-o 4.5: Real-Time Omni-Modal Full-Duplex Model</em>. <code>arXiv:2604.27393</code>.</li>
+<li>Lin, G.-T., et al. (2025–2026). <em>Full-Duplex-Bench v1/v2/v3: Evaluating Interactive Turn-Taking, Disfluencies, and Chained Tool Use in Spoken Dialogue Models</em>. <code>arXiv:2503.04721</code>; <code>arXiv:2510.07838</code>; <code>arXiv:2604.04847</code>.</li>
+<li>Li, et al. (2025). <em>Mind the Gap! Static Offline Audio Benchmarks vs. Live Human Preference</em>. ACL 2025, <code>arXiv:2502.15919</code>.</li>
+<li>Stivers, T., Enfield, N. J., Brown, P., et al. (2009). <em>Universals and Cultural Variation in Turn-Taking in Conversation</em>. PNAS, 106(26), 10587–10592.</li>
+<li>Levinson, S. C. (2016). <em>Turn-Taking in Human Communication — Origins and Implications for Language Processing</em>. Trends in Cognitive Sciences, 20(1), 6–14.</li>
+<li>Rasmussen, P., et al. (2025). <em>Zep: A Temporal Knowledge Graph Architecture for Agent Memory</em> (Graphiti). <code>arXiv:2501.13956</code>.</li>
+<li>Packer, C., Wooders, S., Lin, K., et al. (2023). <em>MemGPT: Towards LLMs as Operating Systems</em> (Letta). <code>arXiv:2310.08560</code>.</li>
+<li>Valin, J.-M., Vos, K., &amp; Terriberry, T. (2012). <em>Definition of the Opus Audio Codec</em>. IETF RFC 6716.</li>
+<li>Schulzrinne, H., &amp; Taylor, T. (2006). <em>RTP Payload for DTMF Digits, Telephony Tones, and Telephony Signals</em>. IETF RFC 4733.</li>
+<li>ITU-T (1988). <em>Recommendation G.711: Pulse Code Modulation (PCM) of Voice Frequencies</em> ($\mu$-law / A-law Companding).</li>
+<li>Bluetooth SIG (2023–2025). <em>Hands-Free Profile (HFP 1.5–1.9) &amp; Low Complexity Communication Codec (LC3 / LE Audio) Specifications</em>.</li>
+<li>Chromium Project. <em>Issue 687574: WebAudio Output Played Directly to <code>AudioContext.destination</code> Bypasses <code>getUserMedia</code> Acoustic Echo Cancellation (AEC)</em>.</li>
+<li>OpenAI (2026). <em>Realtime API (<code>gpt-realtime-2.1</code> &amp; <code>conversation.item.truncate</code>) and Full-Duplex <code>gpt-live-1.1</code> Documentation &amp; Pricing</em> (Verified 2026-12-07).</li>
+<li>Google DeepMind (2026). <em>Gemini Live API (<code>gemini-4-live</code> &amp; <code>gemini-3.8-live</code>), <code>NON_BLOCKING</code> Function Calling, and <code>contextWindowCompression</code> Best Practices</em> (Verified 2026-12-07).</li>
+<li>Amazon Web Services (2026). <em>Amazon Bedrock Nova 2 Sonic Bidirectional Streaming Speech-to-Speech Documentation &amp; Pricing</em> (Verified 2026-12-07).</li>
+<li>LiveKit (2025–2026). <em>LiveKit Agents v1.x Architecture, SIP Trunking, Adaptive Interruption, and <code>AgentSession</code> Testing Harness</em>.</li>
+<li>Daily / Pipecat (2025–2026). <em>Pipecat Frame Pipeline Architecture, Smart-Turn v3 (BSD-2), and Pipecat Evals</em>.</li>
+<li>TEN Framework (2025–2026). <em>TEN Real-Time Conversational Graph &amp; TEN VAD Technical Documentation</em>.</li>
+<li>European Union (2024–2026). <em>Regulation (EU) 2024/1689 (EU AI Act, Articles 5 &amp; 50) and GDPR (Articles 9 &amp; 17)</em>; State of Illinois <em>Biometric Information Privacy Act (740 ILCS 14, Section 15)</em>.</li>
+</ol>
+    <nav class="pager" aria-label="章节翻页"><a href="09_full-duplex-dialogue.html">← 第 9 章 · 全双工对话、轮次预测与自然打断</a><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习 →</a></nav>
+    <footer class="footer-meta">
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b7170b2df39e</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

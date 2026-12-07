@@ -1,0 +1,38 @@
+"""Core pure-NumPy models for Chapter 17 multi-clock audio-driven synchronization interfaces."""
+from .multiclock_avatar_vla import (
+    adaptive_vision_token_budget,
+    audio_visual_mux_pts_plan,
+    av_asd_fusion_score,
+    av_asr_noise_resilience,
+    barge_in_motion_crossfade,
+    causal_linear_clock_resample,
+    contact_acoustic_transient_detector,
+    dual_anchor_drift_simulation,
+    dyadic_listener_backchannel_response,
+    evaluate_lipsync_window,
+    multiclock_schedule_timeline,
+    smart_glasses_edge_cloud_energy_budget,
+    social_vla_failure_gateway,
+    syncnet_lse_metrics,
+    voice_gui_dispatch_and_rollback,
+    voiceguard_brake_distance_budget,
+)
+
+__all__ = [
+    "adaptive_vision_token_budget",
+    "audio_visual_mux_pts_plan",
+    "av_asd_fusion_score",
+    "av_asr_noise_resilience",
+    "barge_in_motion_crossfade",
+    "causal_linear_clock_resample",
+    "contact_acoustic_transient_detector",
+    "dual_anchor_drift_simulation",
+    "dyadic_listener_backchannel_response",
+    "evaluate_lipsync_window",
+    "multiclock_schedule_timeline",
+    "smart_glasses_edge_cloud_energy_budget",
+    "social_vla_failure_gateway",
+    "syncnet_lse_metrics",
+    "voice_gui_dispatch_and_rollback",
+    "voiceguard_brake_distance_budget",
+]

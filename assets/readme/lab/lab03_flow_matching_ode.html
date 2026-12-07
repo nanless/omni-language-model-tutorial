@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室 / OT-CFM Flow Matching, CFG &amp; Distillation Lab</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
+    --ink:#1C1E21; --muted:#5A554D;
+    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
+    --line:#DDD7CB; --line-strong:#C5BEB0;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:60rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
+  .top-nav a:hover { text-decoration:underline; }
+  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
+  h1 { font-size:clamp(1.7rem,4vw,2.38rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
+  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
+  p { margin:.5rem 0; }
+  .sub { color:var(--muted); font-size:.93rem; }
+  .grid-two { display:grid; grid-template-columns:1.08fr .92fr; gap:1.05rem; margin-bottom:1.05rem; }
+  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  .grid-two > section { margin:0; }
+  .actions { display:flex; gap:.45rem; flex-wrap:wrap; margin:.6rem 0; }
+  button { min-height:38px; border-radius:.38rem; padding:.36rem .78rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.88rem; font-weight:600; cursor:pointer; }
+  button:hover { border-color:var(--a); color:var(--a); }
+  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
+  button.chip { min-height:31px; padding:.2rem .58rem; font-size:.82rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
+  button.secondary:hover, button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
+  .slider-block { margin:.7rem 0; padding:.62rem .78rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
+  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.9rem; font-weight:600; margin-bottom:.32rem; }
+  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
+  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
+  audio { width:100%; display:block; margin:.65rem 0 .4rem; }
+  label.toggle { display:flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.42rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.45rem; font-size:.88rem; line-height:1.4; }
+  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); flex-shrink:0; }
+  .metric-row { display:grid; grid-template-columns:8.8rem 1fr 6.6rem; gap:.55rem; align-items:center; margin:.58rem 0; font-size:.91rem; }
+  .meter { height:.68rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
+  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
+  .meter.warn span { background:var(--b); }
+  .meter.ok span { background:var(--ok); }
+  .meter.ochre span { background:var(--ochre); }
+  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.89rem; font-variant-numeric:tabular-nums; }
+  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.75rem; }
+  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
+  .viz-grid { display:grid; grid-template-columns:1.28fr .72fr; gap:.85rem; margin-top:.65rem; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.68rem; }
+  .viz-cap { font-size:.83rem; font-weight:650; color:var(--muted); margin:0 0 .42rem; }
+  canvas { width:100%; height:276px; display:block; }
+  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.4rem; }
+  .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.8rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
+  details { margin-top:.78rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.6rem .9rem; font-size:.89rem; }
+  summary { cursor:pointer; font-weight:650; color:var(--a); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:#EFECE4; padding:.08rem .32rem; border-radius:.22rem; }
+  @media (max-width:780px) { .grid-two, .viz-grid { grid-template-columns:1fr; } .metric-row { grid-template-columns:7.6rem 1fr 5.8rem; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="top-nav" aria-label="课程导航">
+    <div>
+      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
+      <a href="../../../site/06_tts-speech-generation.html" data-i18n="backCh6">返回第 6 章正文 →</a>
+    </div>
+    <button id="langBtn" type="button" lang="en">English</button>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 03</p>
+    <h1 data-i18n="title">流匹配直线轨道、CFG 过冲与少步蒸馏如何重塑语音生成？</h1>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步一致性与 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音共振峰音频。拖动积分步数 NFE（1～32）与引导强度 w_cfg（1.0～8.0），或触发“关键反例”直击 CFG 金属削波失真与 2 步弯曲扩散坍缩。</p>
+  </header>
+
+  <div class="grid-two">
+    <section aria-labelledby="ctrl-h">
+      <h2 id="ctrl-h" data-i18n="step1">01 / 选择向量场范式、NFE 步数与 CFG 强度</h2>
+      <div class="actions" role="group" aria-labelledby="ctrl-h">
+        <button type="button" data-mode="otcfm" aria-pressed="true" data-i18n="mOtcfm">OT-CFM 直线流</button>
+        <button type="button" data-mode="curved" aria-pressed="false" data-i18n="mCurved">弯曲扩散 (VP-SDE)</button>
+        <button type="button" data-mode="meanflow" aria-pressed="false" data-i18n="mMean">2 步 MeanFlow 蒸馏</button>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="nfeRange" data-i18n="lblNfe">Euler ODE 积分步数 NFE</label>
+          <output id="nfeVal">8 步</output>
+        </div>
+        <input id="nfeRange" type="range" min="1" max="32" step="1" value="8">
+        <div class="actions" style="margin:.35rem 0 0">
+          <button type="button" class="chip" data-nfe="1">1</button>
+          <button type="button" class="chip" data-nfe="2">2</button>
+          <button type="button" class="chip" data-nfe="4">4</button>
+          <button type="button" class="chip" data-nfe="8">8</button>
+          <button type="button" class="chip" data-nfe="16">16</button>
+          <button type="button" class="chip" data-nfe="32">32</button>
+        </div>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="cfgRange" data-i18n="lblCfg">无分类器引导强度 w_cfg</label>
+          <output id="cfgVal">2.0</output>
+        </div>
+        <input id="cfgRange" type="range" min="1.0" max="8.0" step="0.5" value="2.0">
+      </div>
+
+      <div class="actions" style="margin:.45rem 0 .2rem">
+        <button type="button" id="refToggle" class="secondary" aria-pressed="false" data-i18n="btnRef">对比试听：纯净目标参考音 (Oracle)</button>
+      </div>
+      <p class="sub" data-i18n="volWarn">请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益，禁用自动播放，避免响度差干扰听辨。</p>
+      <audio id="player" controls preload="metadata"></audio>
+
+      <label class="toggle">
+        <input id="ceCfgToggle" type="checkbox">
+        <span data-i18n="ceCfgLabel">关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）</span>
+      </label>
+      <label class="toggle">
+        <input id="ceCollapseToggle" type="checkbox">
+        <span data-i18n="ceColLabel">关键反例 B：2 步朴素 Euler 弯曲扩散轨线坍缩（再切“2 步 MeanFlow”听对比）</span>
+      </label>
+    </section>
+
+    <section aria-labelledby="stat-h">
+      <h2 id="stat-h" data-i18n="step2">02 / 终点误差、谱保真度与推理延迟</h2>
+      <div class="metric-row">
+        <span data-i18n="mErr">终点漂移 L₂ 误差</span>
+        <div class="meter warn"><span id="barErr" style="width:15%"></span></div>
+        <output class="val" id="outErr">0.08</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mSnr">共振峰谱 SNR</span>
+        <div class="meter ok"><span id="barSnr" style="width:82%"></span></div>
+        <output class="val" id="outSnr">19.4 dB</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mNfe">实际前向 NFE</span>
+        <div class="meter"><span id="barNfe" style="width:25%"></span></div>
+        <output class="val" id="outNfe">16 pass</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mLat">单块声码 TTFA</span>
+        <div class="meter ochre"><span id="barLat" style="width:30%"></span></div>
+        <output class="val" id="outLat">122 ms</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mClip">过冲削波能量</span>
+        <div class="meter warn"><span id="barClip" style="width:4%"></span></div>
+        <output class="val" id="outClip">0.0%</output>
+      </div>
+      <div id="explainBox" class="note-box" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="viz-h">
+    <div class="step-bar">
+      <h2 id="viz-h" style="margin:0" data-i18n="step3">03 / 2D 声学潜空间向量场轨道与共振峰包络实时对比</h2>
+      <span id="statusBadge" class="badge">OT-CFM · N=8 · w_cfg=2.0</span>
+    </div>
+    <p class="sub" data-i18n="vizDesc">左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 向量场（灰色箭头）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。</p>
+
+    <div class="viz-grid">
+      <div class="viz-wrap">
+        <p class="viz-cap" data-i18n="capField">(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)</p>
+        <canvas id="fieldCanvas" width="540" height="276"></canvas>
+      </div>
+      <div class="viz-wrap">
+        <p class="viz-cap" data-i18n="capSpec">(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)</p>
+        <canvas id="specCanvas" width="360" height="276"></canvas>
+      </div>
+    </div>
+
+    <details>
+      <summary data-i18n="mathSum">展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 0/6/8 章符号一致）</summary>
+      <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+    </details>
+  </section>
+</main>
+
+<script id="lab-model">
+const Lab3 = (function () {
+  "use strict";
+
+  // 2D Acoustic Latent Space:
+  // Prior noise sample x0 = (-1.9, -1.4)
+  // Unconditional average speech mode x_u = (0.4, -0.3)
+  // Conditional target vowel manifold x_c = (1.8, 1.4)
+  const X0 = [-1.9, -1.4];
+  const XU = [0.4, -0.3];
+  const XC = [1.8, 1.4];
+
+  function evalCondVelocity(mode, tau) {
+    const dx = XC[0] - X0[0];
+    const dy = XC[1] - X0[1];
+    if (mode === "otcfm") {
+      // Nearly straight OT-CFM velocity with small neural curvature residual (0.14)
+      return [
+        dx + 0.14 * Math.PI * Math.cos(Math.PI * tau),
+        dy - 0.10 * Math.PI * Math.cos(2 * Math.PI * tau)
+      ];
+    }
+    if (mode === "curved") {
+      // Strongly curved VP-SDE / diffusion trajectory: large 1st-order Euler error at low NFE
+      return [
+        dx - 1.35 * Math.PI * Math.cos(Math.PI * tau),
+        dy + 1.55 * Math.PI * Math.cos(Math.PI * tau) - 0.55 * Math.PI * Math.cos(2 * Math.PI * tau)
+      ];
+    }
+    // MeanFlow / Consistency distilled: direct average velocity u(x_t, r, t) -> straight exact jump
+    return [dx, dy];
+  }
+
+  function evalUncondVelocity(mode, tau) {
+    const dx = XU[0] - X0[0];
+    const dy = XU[1] - X0[1];
+    if (mode === "curved") {
+      return [
+        dx - 0.65 * Math.PI * Math.cos(Math.PI * tau),
+        dy + 0.70 * Math.PI * Math.cos(Math.PI * tau)
+      ];
+    }
+    return [dx, dy];
+  }
+
+  function trueContinuousPath(mode, nSamples) {
+    const pts = [];
+    for (let i = 0; i <= nSamples; i++) {
+      const t = i / nSamples;
+      const bx = (1 - t) * X0[0] + t * XC[0];
+      const by = (1 - t) * X0[1] + t * XC[1];
+      if (mode === "otcfm") {
+        pts.push([bx + 0.14 * Math.sin(Math.PI * t), by - 0.05 * Math.sin(2 * Math.PI * t)]);
+      } else if (mode === "curved") {
+        pts.push([
+          bx - 1.35 * Math.sin(Math.PI * t),
+          by + 1.55 * Math.sin(Math.PI * t) - 0.275 * Math.sin(2 * Math.PI * t)
+        ]);
+      } else {
+        pts.push([bx, by]);
+      }
+    }
+    return pts;
+  }
+
+  function simulateODE(mode, nSteps, wCfg) {
+    const N = Math.max(1, Math.min(32, Math.round(nSteps)));
+    const w = Math.max(1.0, Math.min(8.0, Number(wCfg)));
+    const dt = 1.0 / N;
+    const traj = [[X0[0], X0[1]]];
+    let x = X0[0], y = X0[1];
+
+    // Effective CFG guidance pull: in practice, w=2.0 pulls crisp onto conditional mode;
+    // w > 2.5 extrapolates beyond manifold along (v_c - v_u) causing overshoot!
+    const effGuide = mode === "meanflow"
+      ? (1.24 + 0.24 * Math.max(0, w - 2.0) - 0.12 * Math.max(0, 2.0 - w)) // MeanFlow distills optimal w=2 inside weights
+      : (1.0 + 0.24 * (w - 1.0));
+
+    for (let s = 0; s < N; s++) {
+      const tau = s * dt;
+      const vc = evalCondVelocity(mode, tau);
+      const vu = evalUncondVelocity(mode, tau);
+      let vx, vy;
+      if (mode === "meanflow") {
+        // Average velocity integral directly lands with tiny distillation residual ~0.04/sqrt(N)
+        const res = 0.05 / Math.sqrt(N);
+        vx = vu[0] + effGuide * (vc[0] - vu[0]) + (s === 0 ? res : 0);
+        vy = vu[1] + effGuide * (vc[1] - vu[1]) - (s === 0 ? res : 0);
+      } else {
+        // Standard CFG velocity matching math_foundations.cfg_velocity:
+        // v_cfg = v_u + w_eff * (v_c - v_u)
+        vx = vu[0] + effGuide * (vc[0] - vu[0]);
+        vy = vu[1] + effGuide * (vc[1] - vu[1]);
+      }
+      x += dt * vx;
+      y += dt * vy;
+      traj.push([x, y]);
+    }
+
+    // Ideal perceptual target sits slightly crisper than raw w=1.0 conditional mean (at w~2.0)
+    const idealX = XU[0] + 1.24 * (XC[0] - XU[0]);
+    const idealY = XU[1] + 1.24 * (XC[1] - XU[1]);
+    const errX = x - idealX;
+    const errY = y - idealY;
+    const l2Err = Math.hypot(errX, errY);
+
+    // CFG overshoot factor (zero below w=2.5, sharp growth toward w=8.0)
+    const overshoot = Math.max(0.0, w - 2.5) / 5.5;
+    // Spectral clipping energy %
+    const clipPct = Math.min(68.0, 42.0 * (overshoot ** 1.65) + (mode === "curved" && N <= 2 ? 12.0 : 0.0));
+    // Spectral SNR (dB): high (~21-23 dB) when l2Err & overshoot are small
+    const snrDb = Math.max(1.8, 23.5 - 6.8 * Math.log10(1.0 + 18.0 * (l2Err ** 2) + 45.0 * (overshoot ** 2.4)));
+
+    // Effective neural network forward evaluations (CFG requires 2x passes unless CFG-distilled!)
+    const cfgMult = (mode === "meanflow" || w <= 1.001) ? 1 : 2;
+    const effNfe = N * cfgMult;
+    // Estimated single-chunk vocoder latency (6.5 ms/NFE + 18 ms ISTFT/HiFT fixed overhead)
+    const ttfaMs = Math.round(effNfe * 6.5 + 18.0);
+
+    return {
+      mode, N, w, traj,
+      end: [x, y],
+      ideal: [idealX, idealY],
+      l2Err, overshoot, clipPct, snrDb, effNfe, ttfaMs, cfgMult
+    };
+  }
+
+  return { X0, XU, XC, evalCondVelocity, trueContinuousPath, simulateODE };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const FS = 16000;
+  const DUR = 1.8;
+  const NSAMP = Math.round(FS * DUR);
+  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL modes + reference!
+
+  let state = {
+    mode: "otcfm",
+    nfe: 8,
+    wCfg: 2.0,
+    playRef: false,
+    ceCfg: false,
+    ceCollapse: false,
+    lang: "zh"
+  };
+  let blobUrl = null;
+
+  const I18N = {
+    zh: {
+      backHome: "← 返回课程首页",
+      backCh6: "返回第 6 章正文 →",
+      kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
+      title: "流匹配直线轨道、CFG 过冲与少步蒸馏如何重塑语音生成？",
+      intro: "本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步一致性与 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音共振峰音频。拖动积分步数 NFE（1～32）与引导强度 w_cfg（1.0～8.0），或触发“关键反例”直击 CFG 金属削波失真与 2 步弯曲扩散坍缩。",
+      step1: "01 / 选择向量场范式、NFE 步数与 CFG 强度",
+      mOtcfm: "OT-CFM 直线流",
+      mCurved: "弯曲扩散 (VP-SDE)",
+      mMean: "2 步 MeanFlow 蒸馏",
+      lblNfe: "Euler ODE 积分步数 NFE",
+      lblCfg: "无分类器引导强度 w_cfg",
+      btnRef: "对比试听：纯净目标参考音 (Oracle)",
+      btnRefOn: "当前试听：纯净目标参考音（点击切回 ODE）",
+      volWarn: "请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益，禁用自动播放，避免响度差干扰听辨。",
+      ceCfgLabel: "关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）",
+      ceColLabel: "关键反例 B：2 步朴素 Euler 弯曲扩散轨线坍缩（再切“2 步 MeanFlow”听对比）",
+      step2: "02 / 终点误差、谱保真度与推理延迟",
+      mErr: "终点漂移 L₂ 误差",
+      mSnr: "共振峰谱 SNR",
+      mNfe: "实际前向 NFE",
+      mLat: "单块声码 TTFA",
+      mClip: "过冲削波能量",
+      step3: "03 / 2D 声学潜空间向量场轨道与共振峰包络实时对比",
+      vizDesc: "左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 向量场（灰色箭头）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。",
+      capField: "(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)",
+      capSpec: "(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)",
+      mathSum: "展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 0/6/8 章符号一致）"
+    },
+    en: {
+      backHome: "← Course Home",
+      backCh6: "Chapter 6 Text →",
+      kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
+      title: "How Do OT-CFM Straight Paths, CFG Overshoot & Few-Step Distillation Shape Audio?",
+      intro: "Solves three acoustic generative ODEs directly in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, and 2-Step Consistency/MeanFlow Distillation) and synthesizes a deterministic 16 kHz formant utterance from the terminal latent state. Sweep Euler NFE (1..32) and CFG scale w_cfg (1.0..8.0), or toggle the Key Counterexamples to hear CFG w=8 metallic clipping and 2-step curved diffusion collapse.",
+      step1: "01 / Choose Vector Field, NFE Steps & CFG Scale",
+      mOtcfm: "OT-CFM Straight Path",
+      mCurved: "Curved Diffusion (VP-SDE)",
+      mMean: "2-Step MeanFlow Distilled",
+      lblNfe: "Euler ODE Steps (NFE)",
+      lblCfg: "CFG Guidance Scale w_cfg",
+      btnRef: "A/B Compare: Clean Target Reference (Oracle)",
+      btnRefOn: "Listening: Clean Reference (click for ODE)",
+      volWarn: "Lower your volume before playing. All modes and the clean reference share a fixed export gain with autoplay disabled.",
+      ceCfgLabel: "Key Counterexample A: Push CFG w_cfg = 8.0 (triggers formant overshoot & metallic clipping)",
+      ceColLabel: "Key Counterexample B: 2-Step Naive Euler Collapse on Curved Diffusion (switch to MeanFlow to compare)",
+      step2: "02 / Terminal Drift, Spectral SNR & Streaming Latency",
+      mErr: "Terminal L₂ Drift",
+      mSnr: "Formant Spec SNR",
+      mNfe: "Effective Forward NFE",
+      mLat: "Chunk Vocoder TTFA",
+      mClip: "Overshoot Clipping",
+      step3: "03 / 2D Latent Vector Field Trajectory & Reconstructed Formant Envelope",
+      vizDesc: "Left: 2D latent vector field (gray arrows), continuous ODE trajectory (dashed), and discrete solver polyline (solid) from noise x₀ toward conditional speech x₁(c). Right: resulting 0–6 kHz vowel formant log-spectrum exposing few-step drift and CFG high-frequency ringing.",
+      capField: "(a) 2D Acoustic Latent Vector Field & Trajectory (z₁: F1, z₂: F2)",
+      capSpec: "(b) Synthesized Formant Log-Spectrum (dashed = target, solid = output)",
+      mathSum: "Expand Exact OT-CFM, CFG & MeanFlow Equations (consistent with Ch 0, 6 & 8)"
+    }
+  };
+
+  function computeSpectrum(sim, isRef) {
+    const nBins = 120;
+    const freqs = new Float64Array(nBins);
+    const targetDb = new Float64Array(nBins);
+    const outDb = new Float64Array(nBins);
+
+    // Map terminal latent error into formant shift & bandwidth blur
+    const dF1 = isRef ? 0 : Math.max(-280, Math.min(340, (sim.end[0] - sim.ideal[0]) * 145));
+    const dF2 = isRef ? 0 : Math.max(-450, Math.min(550, (sim.end[1] - sim.ideal[1]) * 210));
+    const blur = isRef ? 1.0 : (1.0 + 0.55 * Math.min(2.2, sim.l2Err));
+    const ov = isRef ? 0.0 : sim.overshoot;
+    const peakBoost = isRef ? 1.0 : (1.0 + 0.78 * ov);
+
+    for (let i = 0; i < nBins; i++) {
+      const f = (i / (nBins - 1)) * 6000.0;
+      freqs[i] = f;
+      const base = -14.0 - 0.0022 * f;
+      const tForm =
+        15.0 * Math.exp(-0.5 * ((f - 730) / 120) ** 2) +
+        12.0 * Math.exp(-0.5 * ((f - 1150) / 160) ** 2) +
+        8.5 * Math.exp(-0.5 * ((f - 2550) / 240) ** 2);
+      targetDb[i] = base + tForm;
+
+      const f1 = Math.max(240, 730 + dF1);
+      const f2 = Math.max(700, 1150 + dF2);
+      const f3 = 2550 + 0.45 * dF2;
+      let oForm =
+        (15.0 * peakBoost / Math.sqrt(blur)) * Math.exp(-0.5 * ((f - f1) / (120 * blur)) ** 2) +
+        (12.0 * peakBoost / Math.sqrt(blur)) * Math.exp(-0.5 * ((f - f2) / (160 * blur)) ** 2) +
+        (8.5 * (1.0 + 1.15 * ov)) * Math.exp(-0.5 * ((f - f3) / 220) ** 2);
+      // CFG high-frequency ringing / metallic ripple above 2.6 kHz
+      const ring = ov > 0.01
+        ? (13.5 * (ov ** 1.35) * Math.sin(2 * Math.PI * f / 430.0) * (1 / (1 + Math.exp(-(f - 2600) / 380))))
+        : 0.0;
+      outDb[i] = base + oForm + ring;
+    }
+    return { freqs, targetDb, outDb };
+  }
+
+  function synthesizeAudio(sim, isRef) {
+    const pcm = new Float32Array(NSAMP);
+    // 4-vowel melodic phrase /a/ -> /i/ -> /u/ -> /e/ so formant fidelity is unmistakable
+    const vowels = [
+      { f1: 730, f2: 1090, f3: 2440 },
+      { f1: 300, f2: 2250, f3: 3000 },
+      { f1: 330, f2: 880,  f3: 2250 },
+      { f1: 530, f2: 1840, f3: 2480 }
+    ];
+
+    const dF1 = isRef ? 0 : Math.max(-240, Math.min(320, (sim.end[0] - sim.ideal[0]) * 125));
+    const dF2 = isRef ? 0 : Math.max(-420, Math.min(480, (sim.end[1] - sim.ideal[1]) * 185));
+    const errMag = isRef ? 0 : sim.l2Err;
+    const ov = isRef ? 0 : sim.overshoot;
+    const bwScale = 1.0 + 0.65 * Math.min(2.0, errMag);
+
+    // Deterministic PRNG for residual noise / diffusion grain
+    let lcg = 202603;
+    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
+
+    let phase = 0.0;
+    for (let i = 0; i < NSAMP; i++) {
+      const u = i / NSAMP;
+      const seg = Math.min(3, Math.floor(u * 4));
+      const p = u * 4 - seg;
+      const v = vowels[seg];
+      // Smooth pitch inflection (slight pitch wobble if large ODE drift)
+      const f0 = 155 + 24 * Math.sin(2 * Math.PI * 0.85 * u) + (errMag > 0.7 ? 14 * Math.sin(2 * Math.PI * 6 * u) * Math.min(1.5, errMag) : 0);
+      const f1 = Math.max(220, v.f1 + dF1);
+      const f2 = Math.max(620, v.f2 + dF2);
+      const f3 = Math.max(1800, v.f3 + 0.4 * dF2);
+
+      phase += (2 * Math.PI * f0) / FS;
+      let s = 0.0;
+      const maxH = ov > 0.25 ? 24 : 18;
+      for (let h = 1; h <= maxH; h++) {
+        const fh = h * f0;
+        const g1 = 1.0 / (1.0 + ((fh - f1) / (92 * bwScale)) ** 2);
+        const g2 = 0.70 / (1.0 + ((fh - f2) / (135 * bwScale)) ** 2);
+        const g3 = (0.32 + 0.85 * ov) / (1.0 + ((fh - f3) / (180 * (1 - 0.35 * ov))) ** 2);
+        // Metallic CFG high-frequency comb overemphasis
+        const metal = ov > 0.05 && fh > 2400 ? (0.55 * (ov ** 1.4) * (h % 2 === 0 ? 1.4 : 0.2)) : 0.0;
+        s += ((g1 + g2 + g3 + metal) / Math.pow(h, 0.72 - 0.28 * ov)) * Math.sin(h * phase);
+      }
+
+      // Add residual diffusion hiss when ODE failed to converge (high l2Err)
+      const noiseFloor = isRef ? 0.0 : Math.min(0.42, 0.085 * errMag);
+      s += noiseFloor * rand();
+
+      // Hard/soft over-saturation clipping when CFG w_cfg is pushed too high!
+      if (ov > 0.15) {
+        const drive = 1.0 + 3.4 * (ov ** 1.5);
+        s = Math.tanh(s * drive) * (1.0 + 0.22 * ov);
+        // Subtle hard-clipping edge at w >= 6.5
+        if (ov > 0.65) {
+          s = Math.max(-0.82, Math.min(0.82, s * 1.35));
+        }
+      }
+
+      // Gentle syllable envelope
+      const env = (p < 0.06 ? p / 0.06 : (p > 0.90 ? (1 - p) / 0.10 : 1.0));
+      pcm[i] = EXPORT_GAIN * env * s;
+    }
+    return pcm;
+  }
+
+  function encodeWav16(samples) {
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const v = new DataView(buf);
+    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    wStr(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); wStr(8, "WAVE");
+    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, FS, true); v.setUint32(28, FS * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    wStr(36, "data"); v.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      const c = Math.max(-0.98, Math.min(0.98, samples[i]));
+      v.setInt16(44 + i * 2, Math.round(c * 32767), true);
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  function drawField(sim) {
+    const canvas = document.getElementById("fieldCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    // Coordinate mapping: x in [-3.2, 4.6], y in [-2.6, 3.9]
+    const xmin = -3.2, xmax = 4.6, ymin = -2.6, ymax = 3.9;
+    const padL = 34, padR = 16, padT = 18, padB = 26;
+    const toX = x => padL + ((x - xmin) / (xmax - xmin)) * (W - padL - padR);
+    const toY = y => H - padB - ((y - ymin) / (ymax - ymin)) * (H - padT - padB);
+
+    // Subtle coordinate grid
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    for (let gx = -2; gx <= 4; gx += 1) {
+      ctx.beginPath(); ctx.moveTo(toX(gx), padT); ctx.lineTo(toX(gx), H - padB); ctx.stroke();
+    }
+    for (let gy = -2; gy <= 3; gy += 1) {
+      ctx.beginPath(); ctx.moveTo(padL, toY(gy)); ctx.lineTo(W - padR, toY(gy)); ctx.stroke();
+    }
+
+    // Background 2D vector field arrows (reflecting chosen mode & CFG guidance direction)
+    const txTgt = sim.ideal[0], tyTgt = sim.ideal[1];
+    ctx.strokeStyle = "#C8C1B4"; ctx.fillStyle = "#C8C1B4"; ctx.lineWidth = 1.0;
+    for (let gx = -2.6; gx <= 4.1; gx += 0.72) {
+      for (let gy = -2.1; gy <= 3.3; gy += 0.68) {
+        const tauApprox = Math.max(0, Math.min(1, (gx - Lab3.X0[0]) / (Lab3.XC[0] - Lab3.X0[0])));
+        let vx = (txTgt - gx) * 0.32;
+        let vy = (tyTgt - gy) * 0.32;
+        if (state.mode === "curved") {
+          vx += -0.55 * Math.cos(Math.PI * tauApprox);
+          vy += 0.65 * Math.cos(Math.PI * tauApprox);
+        }
+        const len = Math.hypot(vx, vy) + 1e-6;
+        const sc = Math.min(15, 7 + len * 7) / len;
+        const x1 = toX(gx), y1 = toY(gy);
+        const x2 = x1 + vx * sc, y2 = y1 - vy * sc;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+    }
+
+    // Gaussian Prior Cloud p0
+    ctx.fillStyle = "rgba(78, 89, 104, 0.14)";
+    ctx.strokeStyle = "#4E5968"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.ellipse(toX(Lab3.X0[0]), toY(Lab3.X0[1]), 34, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#4E5968"; ctx.font = "11px sans-serif";
+    ctx.fillText(zh ? "先验噪声 p₀" : "Prior p₀", toX(Lab3.X0[0]) - 28, toY(Lab3.X0[1]) + 42);
+
+    // Unconditional Average Mode p1(x | uncond)
+    ctx.fillStyle = "rgba(184, 132, 40, 0.16)";
+    ctx.strokeStyle = "#B88428"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.ellipse(toX(Lab3.XU[0]), toY(Lab3.XU[1]), 24, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#8C6319"; ctx.font = "10.5px sans-serif";
+    ctx.fillText(zh ? "无条件均值" : "Uncond mean", toX(Lab3.XU[0]) - 28, toY(Lab3.XU[1]) + 29);
+
+    // Conditional Target Speech Manifold p1(x | c)
+    ctx.fillStyle = "rgba(35, 114, 99, 0.16)";
+    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(toX(sim.ideal[0]), toY(sim.ideal[1]), 30, 22, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#237263"; ctx.font = "11px sans-serif";
+    ctx.fillText(zh ? "目标声学流形 x₁(c)" : "Target x₁(c)", toX(sim.ideal[0]) - 42, toY(sim.ideal[1]) - 28);
+
+    // True Continuous Path (dashed)
+    const cont = Lab3.trueContinuousPath(state.mode, 64);
+    ctx.strokeStyle = "#6F6A61"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    cont.forEach((pt, idx) => {
+      const px = toX(pt[0]), py = toY(pt[1]);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Discrete Solver Polyline
+    const trajCol = sim.overshoot > 0.35 || sim.l2Err > 0.65 ? "#B84A2E"
+      : (state.mode === "meanflow" ? "#7A4B7B" : (state.mode === "otcfm" ? "#237263" : "#1F5A92"));
+    ctx.strokeStyle = trajCol; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    sim.traj.forEach((pt, idx) => {
+      const px = toX(pt[0]), py = toY(pt[1]);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // Draw step markers
+    const maxDraw = sim.traj.length;
+    sim.traj.forEach((pt, idx) => {
+      const px = toX(pt[0]), py = toY(pt[1]);
+      const isEnd = idx === maxDraw - 1;
+      ctx.fillStyle = isEnd ? "#B84A2E" : trajCol;
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(px, py, isEnd ? 5.6 : (maxDraw <= 10 ? 3.8 : 2.3), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    // Error vector line from ideal target to actual terminal point
+    if (sim.l2Err > 0.15) {
+      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(toX(sim.ideal[0]), toY(sim.ideal[1]));
+      ctx.lineTo(toX(sim.end[0]), toY(sim.end[1]));
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#B84A2E"; ctx.font = "11px monospace";
+      const lbl = sim.overshoot > 0.35
+        ? (zh ? `CFG 过冲 (+${sim.l2Err.toFixed(2)})` : `CFG overshoot (+${sim.l2Err.toFixed(2)})`)
+        : (zh ? `截断漂移 (${sim.l2Err.toFixed(2)})` : `Drift (${sim.l2Err.toFixed(2)})`);
+      ctx.fillText(lbl, Math.min(W - 135, Math.max(padL + 4, toX(sim.end[0]) - 20)), Math.max(24, toY(sim.end[1]) - 10));
+    }
+
+    // Axes labels
+    ctx.fillStyle = "#5A554D"; ctx.font = "11px sans-serif";
+    ctx.fillText("z₁ (F1)", W - 52, H - 8);
+    ctx.fillText("z₂ (F2)", 6, 14);
+  }
+
+  function drawSpec(spec, sim) {
+    const canvas = document.getElementById("specCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const padL = 36, padR = 12, padT = 20, padB = 26;
+    const toX = f => padL + (f / 6000.0) * (W - padL - padR);
+    const toY = db => H - padB - ((db - (-35)) / (24 - (-35))) * (H - padT - padB);
+
+    // Horizontal grid
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    [-30, -15, 0, 10].forEach(db => {
+      const y = toY(db);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillStyle = "#7A746A"; ctx.font = "10px monospace";
+      ctx.fillText(`${db}`, 4, y + 3);
+    });
+
+    // Clipping ceiling line at +10 dB
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, toY(10)); ctx.lineTo(W - padR, toY(10)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#B84A2E"; ctx.font = "10px sans-serif";
+    ctx.fillText(zh ? "削波/过饱和警戒" : "Clipping ceiling", W - 108, toY(10) - 4);
+
+    const plotCurve = (arr, col, dashed, lw) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.setLineDash(dashed ? [5, 4] : []);
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = toX(spec.freqs[i]);
+        const y = toY(Math.max(-35, Math.min(23, arr[i])));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+
+    plotCurve(spec.targetDb, "#7C8794", true, 1.8);
+    const outCol = state.playRef ? "#237263" : (sim.overshoot > 0.35 || sim.l2Err > 0.65 ? "#B84A2E" : "#1F5A92");
+    plotCurve(spec.outDb, outCol, false, 2.4);
+
+    // Frequency axis labels
+    ctx.fillStyle = "#5A554D"; ctx.font = "10.5px monospace";
+    [0, 2, 4, 6].forEach(khz => {
+      ctx.fillText(`${khz}k`, toX(khz * 1000) - 8, H - 8);
+    });
+    ctx.fillStyle = "#1F5A92"; ctx.font = "10.5px sans-serif";
+    ctx.fillText(zh ? "F1 / F2 / F3 共振峰" : "F1 / F2 / F3 formants", padL + 6, 14);
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const sim = Lab3.simulateODE(state.mode, state.nfe, state.wCfg);
+    const spec = computeSpectrum(sim, state.playRef);
+    const pcm = synthesizeAudio(sim, state.playRef);
+
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(encodeWav16(pcm));
+    const player = document.getElementById("player");
+    player.pause();
+    player.src = blobUrl;
+
+    document.getElementById("nfeRange").value = String(state.nfe);
+    document.getElementById("nfeVal").textContent = zh ? `${state.nfe} 步` : `${state.nfe} steps`;
+    document.getElementById("cfgRange").value = String(state.wCfg);
+    document.getElementById("cfgVal").textContent = state.wCfg.toFixed(1);
+
+    // Highlight matching preset chip
+    document.querySelectorAll("button.chip").forEach(b => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.nfe) === state.nfe));
+    });
+
+    const modeName = state.mode === "otcfm" ? "OT-CFM" : (state.mode === "curved" ? "Curved Diff" : "MeanFlow");
+    document.getElementById("statusBadge").textContent = state.playRef
+      ? (zh ? "Oracle 纯净参考音" : "Oracle Clean Reference")
+      : `${modeName} · N=${sim.N} · w_cfg=${sim.w.toFixed(1)}`;
+
+    // Metrics
+    const errDisp = state.playRef ? 0.0 : sim.l2Err;
+    const snrDisp = state.playRef ? Infinity : sim.snrDb;
+    const clipDisp = state.playRef ? 0.0 : sim.clipPct;
+
+    document.getElementById("outErr").textContent = errDisp.toFixed(2);
+    document.getElementById("barErr").style.width = `${Math.min(100, (errDisp / 2.2) * 100)}%`;
+
+    document.getElementById("outSnr").textContent = state.playRef ? "∞ dB" : `${snrDisp.toFixed(1)} dB`;
+    document.getElementById("barSnr").style.width = state.playRef ? "100%" : `${Math.min(100, (snrDisp / 24) * 100)}%`;
+
+    document.getElementById("outNfe").textContent = `${sim.effNfe} pass`;
+    document.getElementById("barNfe").style.width = `${Math.min(100, (sim.effNfe / 64) * 100)}%`;
+
+    document.getElementById("outLat").textContent = `${sim.ttfaMs} ms`;
+    document.getElementById("barLat").style.width = `${Math.min(100, (sim.ttfaMs / 440) * 100)}%`;
+
+    document.getElementById("outClip").textContent = `${clipDisp.toFixed(1)}%`;
+    document.getElementById("barClip").style.width = `${Math.min(100, clipDisp * 1.4)}%`;
+
+    const box = document.getElementById("explainBox");
+    if (state.playRef) {
+      box.className = "note-box";
+      box.textContent = zh
+        ? "当前播放纯净目标参考音（零 ODE 误差、零 CFG 过冲），便于与下方 ODE 求解结果做盲听对比。"
+        : "Playing clean target reference (zero ODE drift, zero CFG overshoot) for direct A/B comparison.";
+    } else if (sim.w >= 6.0) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `关键反例 A（CFG w=${sim.w.toFixed(1)} 频谱过冲）：速度外推 v_u + w(v_c - v_u) 把潜态大幅推过目标共振峰流形（漂移 ${sim.l2Err.toFixed(2)}，削波 ${sim.clipPct.toFixed(1)}%），高频谐波过饱和产生刺耳金属声——这解释了为何 F5-TTS 与音频 DiT 通常将 w_cfg 锁定在 1.5～2.5。`
+        : `Counterexample A (CFG w=${sim.w.toFixed(1)} overshoot): Linear extrapolation v_u + w(v_c - v_u) shoots far past the speech manifold (drift ${sim.l2Err.toFixed(2)}, clipping ${sim.clipPct.toFixed(1)}%), causing harsh metallic distortion—explaining why F5-TTS and audio DiTs keep w_cfg in [1.5, 2.5].`;
+    } else if (state.mode === "curved" && sim.N <= 3) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `关键反例 B（${sim.N} 步弯曲扩散坍缩）：一阶 Euler 沿初始切线大步外推，完全错过弯曲轨道终点（L₂ 漂移高达 ${sim.l2Err.toFixed(2)}，谱 SNR 跌至 ${sim.snrDb.toFixed(1)} dB），听感共振峰严重跑调且伴随去噪底噪！试着点击上方“2 步 MeanFlow 蒸馏”立刻听对比。`
+        : `Counterexample B (${sim.N}-step Curved Diffusion collapse): Coarse Euler leaps along the initial tangent miss the curved manifold badly (L₂ drift ${sim.l2Err.toFixed(2)}, SNR ${sim.snrDb.toFixed(1)} dB), smearing formants and adding hiss. Click "2-Step MeanFlow Distilled" above to compare!`;
+    } else if (state.mode === "meanflow") {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `MeanFlow / 一致性蒸馏直接拟合区间平均速度 u(x_t, r, t) 并将 CFG 吸收进单次前向（实际仅 ${sim.effNfe} pass，TTFA ${sim.ttfaMs} ms），仅用 ${sim.N} 步即精准命中目标声学流形（SNR ${sim.snrDb.toFixed(1)} dB）。`
+        : `MeanFlow / Consistency distillation parameterizes interval average velocity u(x_t, r, t) and folds CFG into a single pass (${sim.effNfe} pass, ${sim.ttfaMs} ms TTFA), landing cleanly on target in ${sim.N} step(s) (SNR ${sim.snrDb.toFixed(1)} dB).`;
+    } else if (state.mode === "otcfm") {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `OT-CFM 构造近似直线输运路径 x_τ = (1-τ)x₀ + τx₁，速度场沿程几乎恒定。当前 ${sim.N} 步 Euler（含 CFG 2× 共 ${sim.effNfe} pass，TTFA ${sim.ttfaMs} ms）即可达到 ${sim.snrDb.toFixed(1)} dB 共振峰保真度。`
+        : `OT-CFM straightens transport trajectories x_τ = (1-τ)x₀ + τx₁ so velocity stays nearly constant. At ${sim.N} Euler steps (${sim.effNfe} passes with CFG, ${sim.ttfaMs} ms TTFA), formant SNR reaches ${sim.snrDb.toFixed(1)} dB.`;
+    } else {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `弯曲扩散路径（VP-SDE）在 ${sim.N} 步下逐渐收敛（SNR ${sim.snrDb.toFixed(1)} dB），但配合 CFG 需要 ${sim.effNfe} 次神经网络前向（TTFA ${sim.ttfaMs} ms），实时语音成本明显高于 OT-CFM 与 MeanFlow。`
+        : `Curved Diffusion (VP-SDE) converges at ${sim.N} steps (SNR ${sim.snrDb.toFixed(1)} dB), yet requires ${sim.effNfe} neural passes with CFG (${sim.ttfaMs} ms TTFA)—far costlier for streaming speech than OT-CFM or MeanFlow.`;
+    }
+
+    document.getElementById("mathBody").innerHTML = zh
+      ? `<p>• <b>OT-CFM 直线流匹配</b>：令 <code>x_τ = (1-τ)x₀ + τx₁</code>，目标速度 <code>u_τ = x₁ - x₀</code> 为常向量，单步 Euler 更新 <code>x ← x + (1/N)·v_θ(x, τ, c)</code>。</p>
+         <p>• <b>无分类器引导 (CFG)</b>：<code>v_cfg = v_u + w_cfg · (v_c - v_u)</code>（与 <code>math_foundations.cfg_velocity</code> 完全一致）；开启 CFG 需两次前向（2× NFE），且过大 <code>w_cfg</code> 线性放大高频误差导致削波。</p>
+         <p>• <b>MeanFlow 恒等式 (arXiv:2505.13447)</b>：直接学习区间平均速度 <code>u(z_t, r, t) = v(z_t, t) - (t-r)·du/dt</code>，推理一步直达 <code>z₁ = z₀ + u_θ(z₀, 0, 1)</code>，并可联合去 CFG 蒸馏省去 2× 开销。</p>`
+      : `<p>• <b>OT-CFM Straight Flow</b>: <code>x_τ = (1-τ)x₀ + τx₁</code> has constant conditional velocity <code>u_τ = x₁ - x₀</code>; Euler integrates via <code>x ← x + (1/N)·v_θ(x, τ, c)</code>.</p>
+         <p>• <b>Classifier-Free Guidance (CFG)</b>: <code>v_cfg = v_u + w_cfg · (v_c - v_u)</code> (matches <code>math_foundations.cfg_velocity</code>); costs 2× NFE unless distilled, and large <code>w_cfg</code> linearly amplifies spectral errors into clipping.</p>
+         <p>• <b>MeanFlow Identity (arXiv:2505.13447)</b>: Parameterizes average velocity <code>u(z_t, r, t) = v(z_t, t) - (t-r)·du/dt</code> for 1–2 NFE jumps <code>z₁ = z₀ + u_θ(z₀, 0, 1)</code> with CFG folded in.</p>`;
+
+    drawField(sim);
+    drawSpec(spec, sim);
+  }
+
+  function syncModeButtons() {
+    document.querySelectorAll("button[data-mode]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
+    });
+  }
+
+  document.querySelectorAll("button[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      state.playRef = false;
+      if (state.mode === "meanflow" && state.nfe > 4) state.nfe = 2;
+      if (state.mode !== "curved") {
+        state.ceCollapse = false;
+        document.getElementById("ceCollapseToggle").checked = false;
+      }
+      document.getElementById("refToggle").setAttribute("aria-pressed", "false");
+      document.getElementById("refToggle").textContent = I18N[state.lang].btnRef;
+      syncModeButtons();
+      update();
+    });
+  });
+
+  document.getElementById("nfeRange").addEventListener("input", e => {
+    state.nfe = Number(e.target.value);
+    state.playRef = false;
+    document.getElementById("refToggle").setAttribute("aria-pressed", "false");
+    update();
+  });
+
+  document.querySelectorAll("button.chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.nfe = Number(btn.dataset.nfe);
+      state.playRef = false;
+      document.getElementById("refToggle").setAttribute("aria-pressed", "false");
+      update();
+    });
+  });
+
+  document.getElementById("cfgRange").addEventListener("input", e => {
+    state.wCfg = Number(e.target.value);
+    state.ceCfg = state.wCfg >= 7.9;
+    document.getElementById("ceCfgToggle").checked = state.ceCfg;
+    state.playRef = false;
+    document.getElementById("refToggle").setAttribute("aria-pressed", "false");
+    update();
+  });
+
+  document.getElementById("refToggle").addEventListener("click", e => {
+    state.playRef = !state.playRef;
+    e.currentTarget.setAttribute("aria-pressed", String(state.playRef));
+    e.currentTarget.textContent = state.playRef ? I18N[state.lang].btnRefOn : I18N[state.lang].btnRef;
+    update();
+  });
+
+  document.getElementById("ceCfgToggle").addEventListener("change", e => {
+    state.ceCfg = e.target.checked;
+    state.playRef = false;
+    if (state.ceCfg) {
+      state.ceCollapse = false;
+      document.getElementById("ceCollapseToggle").checked = false;
+      state.mode = "otcfm";
+      state.nfe = 8;
+      state.wCfg = 8.0;
+    } else {
+      state.wCfg = 2.0;
+    }
+    syncModeButtons();
+    update();
+  });
+
+  document.getElementById("ceCollapseToggle").addEventListener("change", e => {
+    state.ceCollapse = e.target.checked;
+    state.playRef = false;
+    if (state.ceCollapse) {
+      state.ceCfg = false;
+      document.getElementById("ceCfgToggle").checked = false;
+      state.mode = "curved";
+      state.nfe = 2;
+      state.wCfg = 2.0;
+    } else {
+      state.mode = "meanflow";
+      state.nfe = 2;
+      state.wCfg = 2.0;
+    }
+    syncModeButtons();
+    update();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
+    const dict = I18N[state.lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+    });
+    document.getElementById("refToggle").textContent = state.playRef ? dict.btnRefOn : dict.btnRef;
+    update();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

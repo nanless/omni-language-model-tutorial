@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="b7170b2df39e">
+<title>第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">Phase: chinese_complete · 零 GPU 教学实验台</p>
+<div class="nav-part">导读与预备</div><ul class="nav-list">
+<li><a href="index.html">导读与导航</a>
+</li>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+</li>
+<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+</li>
+</ul>
+<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
+</li>
+</ul>
+<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul>
+<div class="nav-part">第三部分 · 实时对话、训练与生产工程</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+</li>
+<li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li><a href="13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+</ul>
+<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
+<li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+</li>
+<li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+<li><a href="17_embodied-av-avatars-gui-agents.html" class="active">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+<ul class="toc-sub">
+<li><a href="#sec-17-1">17.1 统一主线：多时钟音频驱动同步接口与跨速率对齐数学</a></li>
+<li><a href="#sec-17-1-1">17.1.1 五步推导：跨时钟漂移、因果重采样与共享 PTS 复用律</a></li>
+<li><a href="#sec-17-2">17.2 实时音频驱动数字人：感知窗口、渲染谱系与双论文消歧</a></li>
+<li><a href="#sec-17-2-1">17.2.1 ITU-R BT.1359 不对称容忍窗与 SyncNet LSE-D / LSE-C 推导</a></li>
+<li><a href="#sec-17-2-2">17.2.2 实时音频驱动数字人三大技术路线、防漂移数学与许可暗礁</a></li>
+<li><a href="#sec-17-2-3">17.2.3 同名双论文严格消歧：Avatar Forcing (2601.00664) vs. AvatarForcing (2603.14331)</a></li>
+<li><a href="#sec-17-2-4">17.2.4 全双工倾听微表情与打断阻尼过渡状态机</a></li>
+<li><a href="#sec-17-3">17.3 [★★ 进阶选读] 音视频感知增强与伴随手势：ASD、AV-ASR 与躯干协同</a></li>
+<li><a href="#sec-17-3-1">17.3.1 主动说话人检测（ASD）与贝叶斯对数几率融合</a></li>
+<li><a href="#sec-17-3-2">17.3.2 音视频语音识别（AV-ASR）噪声抗性与同口型音素天花板</a></li>
+<li><a href="#sec-17-3-3">17.3.3 伴随语音手势与全身语义协同</a></li>
+<li><a href="#sec-17-4">17.4 实时摄像头 / 屏幕流与 Voice-to-GUI 智能体</a></li>
+<li><a href="#sec-17-4-1">17.4.1 实时看图看屏管线与自适应抽帧节流数学</a></li>
+<li><a href="#sec-17-4-2">17.4.2 Voice-to-GUI 异步解耦、混合定位与不可逆语音确认门控</a></li>
+<li><a href="#sec-17-5">17.5 具身 Audio-VLA 机器人与智能眼镜端云协同</a></li>
+<li><a href="#sec-17-5-1">17.5.1 从 VLA 到 VSLA：六篇 2025～2026 具身 Audio-VLA 前沿全景</a></li>
+<li><a href="#sec-17-5-2">17.5.2 接触声学微瞬态感知：听见卡扣、打滑与液位</a></li>
+<li><a href="#sec-17-5-3">17.5.3 VoiceGuard 急停运动学预算与 SocialVLA 提前干预（五步推导）</a></li>
+<li><a href="#sec-17-5-4">17.5.4 智能眼镜与可穿戴端云协同切分</a></li>
+<li><a href="#sec-17-6">17.6 失效边界总表与 12 道零 GPU 练习（E17-01 ～ E17-12）</a></li>
+<li><a href="#sec-17-6-1">17.6.1 全章核心机制失效边界总表</a></li>
+<li><a href="#sec-17-6-2">17.6.2 12 道零 GPU 练习（E17-01 ～ E17-12）</a></li>
+<li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
+</ul>
+</li>
+<li><a href="18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
+</li>
+</ul>
+<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
+<li><a href="19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<li><a href="research/index.html">源码与 GPU 复现研究手册总索引</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</a></li>
+</ul>
+<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</span>
+      <span><a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+    </nav>
+    <h1>第 17 章 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</h1>
+<p>把目光从纯声音通话移向真实世界，你会发现人类交流从来不是闭着眼进行的。面对面交谈时，听者同时注视说话人的唇形起伏、微表情与手势节拍；远程协助同事排查故障时，语音指令紧密绑定在不断变化的屏幕画面与鼠标点击上；而在工厂车间或居家助老场景里，机械臂要一边听清“快停下”的急呼，一边借由指尖接触声辨别卡扣是否扣紧、杯子是否打滑。</p>
+<p>前十六章依次打通了从波形编解码、全模态主干、全双工对话、生产 Voice Agent 到安全合规的完整链条。本章进入第四部分第四篇扩展专题——<strong>实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</strong>。全章由一条贯穿物理层与模型层的统一主线收束：<strong>多时钟音频驱动同步接口（Multi-Clock Audio-Driven Synchronization Interfaces）</strong>。</p>
+<p>无论是把 $16\sim 24\ \mathrm{kHz}$ 连续音频送往 $25\sim 90\ \mathrm{FPS}$ 渲染管线的数字人，还是衔接 $0.3\sim 10\ \mathrm{FPS}$ 屏幕流与异步界面点击的桌面代理，抑或把声学反馈耦合进 $50\sim 1{,}000\ \mathrm{Hz}$ 机械臂伺服环的具身策略，背后都在求解同一类核心矛盾：如何让速率相差四个数量级以上的异构时钟在严格因果延迟、可证伪感知门槛与物理安全边界内协同运转。</p>
+<blockquote>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b + 3（Gate 2b+3）</strong>，假定读者已熟悉第 0 章的 STFT、采样定理与基础概率推导，了解第 4 章全模态时空对齐、第 8 章音画同步基础、第 9 章全双工打断与第 10 章双脑 Voice Agent 编排。正文采用双轨编排：<strong>核心主干</strong>覆盖 §17.1、§17.2、§17.4 与 §17.5；首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 §17.3。本章纯 NumPy 算法核位于 <a href="../codes/chapters/ch17/core/multiclock_avatar_vla.py"><code>multiclock_avatar_vla.py</code></a>，12 道零 GPU 练习入口为 <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a>，4 段确定性试听音频由 <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> 生成。</p>
+<p><strong>最小操作指标盒（本章多时钟交互口径，评测红线见第 13 章）</strong>
+- <strong>口型同步提前量</strong> $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（单位 $\mathrm{ms}$）：正值表示声音早于画面，负值表示声音滞后于画面，与第 8 章式 <code>(8-12)</code> 精确互为相反数（$\Delta_{\mathrm{sync}} = -\Delta_{\mathrm{AV}}$）。特写数字人严格窗口为 $[-60, +40]\ \mathrm{ms}$。
+- <strong>SyncNet 口型误差距离与置信度</strong> $\mathrm{LSE\text{-}D}\ (\downarrow)$、$\mathrm{LSE\text{-}C}\ (\uparrow)$：跨帧偏移搜索下音画嵌入的最小平均欧氏距离，以及非同步中位距离相对最小距离的裕度。<strong>红线提醒</strong>：高 $\mathrm{LSE\text{-}C}$ 仅反映唇部节拍锁定，无法替代身份保真度与自然微表情盲评。
+- <strong>接触操作任务完成率</strong> $\mathrm{TCR}\ (\uparrow)$：具身策略在遮挡装配、拧盖或倾倒等接触敏感任务中满足物理终态判据的比例（引自 Audio-VLA）。
+- <strong>语音急停制动距离与最大安全速度</strong> $d_{\mathrm{stop}}\ (\downarrow)$、$v_{\max}\ (\uparrow)$：从用户发出急停起音到机械臂速度归零期间的总滑行位移，以及给定安全净空内的最高允许接近速度。</p>
+</blockquote>
+<hr />
+<h2 id="sec-17-1">17.1 统一主线：多时钟音频驱动同步接口与跨速率对齐数学</h2>
+<p>在纯音频对话系统中，输入输出只需围绕 $16\ \mathrm{kHz}$ 或 $24\ \mathrm{kHz}$ 音频主时钟做整数倍下采样。一旦系统长出“眼睛、面孔、光标或机械臂”，单一时钟立刻瓦解为一张跨越近五个数量级的异构时钟网。</p>
+<p>下表汇总了本章涉及的六类典型物理与神经时钟频率、单周期时长，以及采用最简单<strong>零阶保持（Zero-Order Hold, ZOH）</strong>时的最坏陈旧度与均方根相位误差，各项基准数值均由实验 <code>E17-03</code> 统一核算：</p>
+<table>
+<thead>
+<tr>
+<th>信号或执行子系统</th>
+<th>典型时钟频率 $f_k$</th>
+<th>帧周期 $T_k = 1/f_k$</th>
+<th>ZOH 最坏陈旧度</th>
+<th>ZOH 均方根陈旧度 $T_k/\sqrt{12}$</th>
+<th>核心物理约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>音频 PCM 波形</strong></td>
+<td>$16{,}000\sim 24{,}000\ \mathrm{Hz}$</td>
+<td>$0.042\sim 0.0625\ \mathrm{ms}$</td>
+<td>$0.0625\ \mathrm{ms}$</td>
+<td>$0.018\ \mathrm{ms}$</td>
+<td>连续声压与声道共振保真</td>
+</tr>
+<tr>
+<td><strong>神经语音编解码帧</strong></td>
+<td>$12.5\sim 50\ \mathrm{Hz}$</td>
+<td>$20.0\sim 80.0\ \mathrm{ms}$</td>
+<td>$80.0\ \mathrm{ms}$</td>
+<td>$23.094\ \mathrm{ms}$</td>
+<td>语义压缩与低比特率自回归</td>
+</tr>
+<tr>
+<td><strong>口型运动潜在码</strong></td>
+<td>$25\sim 30\ \mathrm{FPS}$</td>
+<td>$33.3\sim 40.0\ \mathrm{ms}$</td>
+<td>$40.0\ \mathrm{ms}$</td>
+<td>$11.547\ \mathrm{ms}$</td>
+<td>协同发音与 $[-60,+40]\ \mathrm{ms}$ 口型窗</td>
+</tr>
+<tr>
+<td><strong>AR / 3DGS 高刷渲染</strong></td>
+<td>$60\sim 90\ \mathrm{FPS}$</td>
+<td>$11.1\sim 16.7\ \mathrm{ms}$</td>
+<td>$11.1\ \mathrm{ms}$</td>
+<td>$3.208\ \mathrm{ms}$</td>
+<td>头显 $\lt 20\ \mathrm{ms}$ 动到光防眩晕</td>
+</tr>
+<tr>
+<td><strong>云端屏幕 / 视觉抽帧</strong></td>
+<td>$0.3\sim 10\ \mathrm{FPS}$</td>
+<td>$100\sim 3{,}333\ \mathrm{ms}$</td>
+<td>$3{,}333\ \mathrm{ms}$</td>
+<td>$962.25\ \mathrm{ms}$</td>
+<td>视觉词元成本与上下文上限</td>
+</tr>
+<tr>
+<td><strong>具身 VLA / 伺服控制</strong></td>
+<td>$50\ \mathrm{Hz}$ / $1{,}000\ \mathrm{Hz}$</td>
+<td>$20.0\ \mathrm{ms}$ / $1.0\ \mathrm{ms}$</td>
+<td>$20.0\ \mathrm{ms}$</td>
+<td>$5.774\ \mathrm{ms}$</td>
+<td>接触阻抗稳定与物理急停距离</td>
+</tr>
+</tbody>
+</table>
+<p>把这些彼此不互质、甚至硬件晶振各自独立的时钟接在同一条实时管道里，会立刻浮现三个通用底层难题：<strong>晶振采样率偏移（SRO）累积漂移</strong>、<strong>跨时钟重采样的因果相位滞后</strong>，以及<strong>快慢分支并发输出时的呈现时间戳（PTS）失配</strong>。</p>
+<h3 id="sec-17-1-1">17.1.1 五步推导：跨时钟漂移、因果重采样与共享 PTS 复用律</h3>
+<h4 id="h4-第一步-物理直觉">第一步：物理直觉</h4>
+<p>把多时钟音视频与机器人管道想象成一支没有总指挥、各自揣着一块机械表的乐队。哪怕两块表的走时误差只有百万分之一百（$100\ \mathrm{ppm}$），合奏一小时后也会错开三分之一秒。如果低速乐手（$25\ \mathrm{Hz}$ 口型预测）给高速乐手（$90\ \mathrm{Hz}$ 渲染器）传谱时只靠原地停留重复上一拍，高速画面就会出现阶梯顿挫；而若想偷看下一拍做平滑插值，又必须先多等整整一拍的前瞻延迟。</p>
+<h4 id="h4-第二步-极小手算玩具例">第二步：极小手算玩具例</h4>
+<p>下面三项边界算例均可直接纸笔复算，并分别对应实验 <code>E17-01</code> 与 <code>E17-03</code>：</p>
+<ol>
+<li><strong>一小时晶振漂移</strong>：设音频采集晶振基准偏差 $0\ \mathrm{ppm}$，远端渲染或摄像头时钟快 $100\ \mathrm{ppm}$。持续通话 $T = 3{,}600\ \mathrm{s}$ 后，累积时差为 $3{,}600 \times 100 \times 10^{-6} = 0.36\ \mathrm{s} = 360.0\ \mathrm{ms}$，已达到特写数字人 $+40\ \mathrm{ms}$ 声音超前红线的整整 $9$ 倍。</li>
+<li><strong>25 Hz 到 90 Hz 的非整数倍网格</strong>：频率比 $90 / 25 = 3.6$ 并非整数。若在 $t = 0.02\ \mathrm{s}$ 采样线性坡道 $y(t) = 2t$（真值 $0.04$），严格因果的零阶保持仍输出 $0.0$（误差 $0.04$，等效滞后 $20\ \mathrm{ms}$），而线性插值精确命中 $0.04$，代价是必须等到 $t = 0.04\ \mathrm{s}$ 下一帧到达，引入 $40.0\ \mathrm{ms}$ 固定算法前瞻。</li>
+<li><strong>未复用 TTS 直出的致命超前</strong>：设 TTS 首包耗时 $140\ \mathrm{ms}$，数字人工作节点需 $3$ 帧协同发音前瞻（$120\ \mathrm{ms}$）加 $130\ \mathrm{ms}$ 神经渲染，视频额外耗时共 $250\ \mathrm{ms}$。若语音直接推流而画面延后 $250\ \mathrm{ms}$ 才抵达，则 $\Delta_{\mathrm{sync}} = +250.0\ \mathrm{ms}$，远超 $+40\ \mathrm{ms}$ 上限。</li>
+</ol>
+<h4 id="h4-第三步-零跳步数学推导与退化极限">第三步：零跳步数学推导与退化极限</h4>
+<p>记参考主时钟的真实物理时刻为 $t$，第 $k$ 个子系统时钟标称频率为 $f_k$、相对主时钟的晶振频率偏差为 $\epsilon_k$（单位 $\mathrm{ppm}$）。在持续运行时长 $T$ 后，两时钟间的累积同步偏移为：</p>
+<p>$$\delta_{\mathrm{drift},k}(T) = T \cdot (\epsilon_k - \epsilon_{\mathrm{ref}}) \times 10^{-6}\ \mathrm{s} = 10^{-3}\,T\,(\epsilon_k - \epsilon_{\mathrm{ref}})\ \mathrm{ms} \tag{17-1}$$</p>
+<p>当系统将低速流 $\mathbf{x}[m]$（采样率 $f_{\mathrm{src}}$、周期 $T_{\mathrm{src}}$）重采样至高速目标时刻 $t_j$ 时，记帧索引 $m_j = \lfloor t_j f_{\mathrm{src}} \rfloor$ 与归一化小数相位 $\eta_j = t_j f_{\mathrm{src}} - m_j \in [0, 1)$。三类工程常用重采样算子分别写为：</p>
+<p>$$\begin{aligned}
+\hat{\mathbf{x}}_{\mathrm{ZOH}}(t_j) &= \mathbf{x}[m_j], & \text{lookahead} &= 0,\quad \bar{\tau}_{\mathrm{grp}} = \frac{1}{2 f_{\mathrm{src}}} \\
+\hat{\mathbf{x}}_{\mathrm{FOH}}(t_j) &= \mathbf{x}[m_j] + \eta_j\bigl(\mathbf{x}[m_j] - \mathbf{x}[m_j - 1]\bigr), & \text{lookahead} &= 0,\quad \bar{\tau}_{\mathrm{grp}} = 0 \\
+\hat{\mathbf{x}}_{\mathrm{lin}}(t_j) &= (1 - \eta_j)\,\mathbf{x}[m_j] + \eta_j\,\mathbf{x}[m_j + 1], & \text{lookahead} &= \frac{1}{f_{\mathrm{src}}},\quad \bar{\tau}_{\mathrm{grp}} = 0
+\end{aligned} \tag{17-2}$$</p>
+<p>对均匀分布的小数相位 $\eta \sim \mathcal{U}(0, 1)$，零阶保持的陈旧时间 $\tau_{\mathrm{stale}} = \eta T_{\mathrm{src}}$ 满足二阶矩 $\mathbb{E}[\tau_{\mathrm{stale}}^2] = T_{\mathrm{src}}^2/3$。减去均值平方 $(T_{\mathrm{src}}/2)^2$ 得方差 $T_{\mathrm{src}}^2/12$，开平方后即给出均方根陈旧度下界 $T_{\mathrm{src}}/\sqrt{12}$。</p>
+<p><strong>退化极限自检</strong>：当信号为恒定斜率 $\mathbf{x}(t) = \mathbf{a}t + \mathbf{b}$ 时，式 <code>(17-2)</code> 的一阶因果外推（FOH）与前瞻线性插值在内点误差精确归零。一旦信号遭遇高频拐点（如爆破音闭唇瞬间），FOH 虽保住了零前瞻，却会沿旧斜率冲过头产生过冲，因此高精度 3DGS 驱动往往付出半帧至一帧前瞻换取线性或样条平滑。</p>
+<p>再推导端到端多分支流的<strong>共享呈现时间戳（PTS）复用律</strong>。设音频支路首包抵达时刻为 $t_{\mathrm{aud}}^{(0)}$，视觉渲染支路需缓存 $L_{\mathrm{la}}$ 帧协同发音前瞻并耗时 $\tau_{\mathrm{ren}}$ 完成推理，则未做复用时视觉抵达时刻为 $t_{\mathrm{vid}} = t_{\mathrm{aud}}^{(0)} + L_{\mathrm{la}}/f_v + \tau_{\mathrm{ren}}$。</p>
+<p>为消除音画提前量 $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$，复用器必须在音频侧注入可控缓冲延时 $\tau_{\mathrm{hold}}$，使双轨按同一呈现时钟出队：</p>
+<p>$$\tau_{\mathrm{hold}}^* = \frac{L_{\mathrm{la}}}{f_v} + \tau_{\mathrm{ren}}, \qquad \bigl|\Delta_{\mathrm{sync}}^{\mathrm{mux}}\bigr| \le \frac{1}{2 f_v}, \qquad \mathrm{TTFA}_{\mathrm{AV}} = t_{\mathrm{aud}}^{(0)} + \tau_{\mathrm{hold}}^* + \tau_{\mathrm{net}} \tag{17-3}$$</p>
+<p>式 <code>(17-3)</code> 给出一条硬性的系统守恒律：<strong>数字人渲染节点必须暂存音频并与渲染帧齐步，再统一打上共享 RTP/PTS 发往 SFU</strong>。</p>
+<p>实验 <code>E17-01</code> 证实，在 $L_{\mathrm{la}}=3$、$f_v=25\ \mathrm{FPS}$、$\tau_{\mathrm{ren}}=130\ \mathrm{ms}$ 下，直发音频会产生 $+250.0\ \mathrm{ms}$ 的严重声画错位；引入 $\tau_{\mathrm{hold}}^* = 250.0\ \mathrm{ms}$ 复用后，残余量化偏斜被压进 $\le 20.0\ \mathrm{ms}$ 安全带，代价是音视频首包延迟升至 $405.0\ \mathrm{ms}$。</p>
+<p>在实验 <code>E17-03</code> 中，把 $25\ \mathrm{Hz}$ 的 $2.5\ \mathrm{Hz}$ 音节张口曲线重采样至 $90\ \mathrm{Hz}$ 3DGS 网格，三种算子落差清晰可见：因果 ZOH 的 RMSE 达 <code>0.1247</code>、最大帧间阶跃 <code>0.3090</code>；因果 FOH 把 RMSE 压至 <code>0.06468</code>；付出 <code>40.0 ms</code> 前瞻的线性插值把 RMSE 骤降十倍至 <code>0.01253</code>，最大帧间跳变收窄至 <code>0.0858</code>。</p>
+<h4 id="h4-第四步-配套图示导读">第四步：配套图示导读</h4>
+<p><img alt="图136 多时钟音频驱动同步接口全景：音频主时钟、数字人 PTS 复用、跨帧率重采样与长程防漂移" src="../figures/fig136_concept_avatar_multiclock_sync.png" /></p>
+<p>阅读<strong>图 136</strong> 时，可从左侧连续音频主时钟出发，沿三条并行分支追踪：上路经协同发音滑窗与神经渲染生成视频帧，中路经共享 PTS 延迟队列与上路重新锁相，下路演示跨晶振 SRO 补偿与 $25\ \mathrm{Hz} \to 90\ \mathrm{Hz}$ 平滑重采样如何消除长通话漂移与视觉锯齿。</p>
+<h4 id="h4-第五步-失效边界">第五步：失效边界</h4>
+<blockquote>
+<p><strong>本节失效边界</strong>：式 <code>(17-3)</code> 的共享 PTS 复用仅在视频渲染时延 $\tau_{\mathrm{ren}}$ 稳定有界且总延时 $\mathrm{TTFA}_{\mathrm{AV}}$ 低于对话容忍上限（约 $1.0\sim 1.5\ \mathrm{s}$）时成立；当 GPU 负载抖动引发渲染尾延迟突增或未在长通话中持续重锁晶振漂移时，静态缓冲会迅速耗尽并退化为卡顿跳帧或超窗失步。</p>
+</blockquote>
+<hr />
+<h2 id="sec-17-2">17.2 实时音频驱动数字人：感知窗口、渲染谱系与双论文消歧</h2>
+<p>把第 9 章和第 10 章的全双工 Voice Agent 装上一张逼真的动态面孔，远不止“把 TTS 波形接进一个口型模型”那么简单。工程落地必须同时跨过四道硬门槛：<strong>心理声学不对称口型容忍窗</strong>、<strong>秒级首帧延迟与分钟级防漂移</strong>、<strong>四层开源许可暗礁</strong>，以及<strong>双工倾听与打断瞬间的面部自然过渡</strong>。</p>
+<h3 id="sec-17-2-1">17.2.1 ITU-R BT.1359 不对称容忍窗与 SyncNet <code>LSE-D / LSE-C</code> 推导</h3>
+<h4 id="h4-第一步-物理与心理声学直觉">第一步：物理与心理声学直觉</h4>
+<p>现实世界里光速约 $3\times 10^8\ \mathrm{m/s}$，声速在常温空气中仅约 $343\ \mathrm{m/s}$。站在 $20\ \mathrm{m}$ 外听人拍手，声音天然比画面晚到约 $58.3\ \mathrm{ms}$；但自然界几乎从不发生“尚未张嘴就先听见爆破音”的因果倒置。人类大脑因此对<strong>声音早于画面（audio leading）</strong>极为敏感，而对<strong>声音略晚于画面（audio lagging）</strong>宽容得多。</p>
+<h4 id="h4-第二步-标准口径统一与极小手算玩具例">第二步：标准口径统一与极小手算玩具例</h4>
+<p>为避免文献中的正负号混淆，本章统一采用国际广播标准 <strong>ITU-R BT.1359 / EBU R37</strong> 的<strong>音频提前量口径</strong> $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（正值表示声音早到，负值表示声音晚到），并与第 8 章式 <code>(8-12)</code> 保持精确负号对应 $\Delta_{\mathrm{sync}} = -\Delta_{\mathrm{AV}}$：</p>
+<p>$$\begin{aligned}
+\text{Tight Avatar Window (EBU R37 / BT.1359 prod):} &\quad -60\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +40\ \mathrm{ms} \\
+\text{Detectability Threshold (ITU-R BT.1359-1):} &\quad -125\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms} \\
+\text{Acceptability Limit (ITU-R BT.1359-1):} &\quad -185\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +90\ \mathrm{ms}
+\end{aligned} \tag{17-4}$$</p>
+<p>对照实验 <code>E17-01</code> 的手算探针最能看清不对称性：同样是 $60\ \mathrm{ms}$ 的绝对偏移，当声音晚到 $60\ \mathrm{ms}$（$\Delta_{\mathrm{sync}} = -60\ \mathrm{ms}$）时，刚好压在特写严格口型窗边界内，观众几乎毫无察觉；而当声音早到 $60\ \mathrm{ms}$（$\Delta_{\mathrm{sync}} = +60\ \mathrm{ms}$）时，不仅击穿 $+40\ \mathrm{ms}$ 严格窗，还越过了 $+45\ \mathrm{ms}$ 的通用可察觉红线，立刻触发因果倒置的违和感。</p>
+<p>再看声音晚到 $120\ \mathrm{ms}$ 的工况，此时 $\Delta_{\mathrm{sync}} = -120\ \mathrm{ms}$ 且 $\Delta_{\mathrm{AV}} = +120\ \mathrm{ms}$。这一偏斜虽然勉强停留在远景拟音的 $-125\ \mathrm{ms}$ 通用可察觉带内，但在特写数字人嘴唇上已超出 $[-60, +40]\ \mathrm{ms}$ 严格窗整整 $60\ \mathrm{ms}$，呈现出肉眼可辨的口型滞后脱节。</p>
+<h4 id="h4-第三步-syncnet-lse-d-与-lse-c-零跳步推导">第三步：SyncNet <code>LSE-D</code> 与 <code>LSE-C</code> 零跳步推导</h4>
+<p>数字人评测广泛采用源自 <strong>SyncNet</strong> 与 <strong>Wav2Lip</strong>（<code>arXiv:2008.10010</code>）的两项客观同步指标：<strong>口型同步误差距离（LSE-D）</strong>与<strong>口型同步置信度（LSE-C）</strong>。设预训练双塔音画编码器在帧率 $f_v$（典型 $25\ \mathrm{FPS}$）上提取 $T$ 帧嘴部视觉嵌入 $\mathbf{v}_t \in \mathbb{R}^{D}$ 与对齐步长音频嵌入 $\mathbf{a}_t \in \mathbb{R}^{D}$。</p>
+<p>在候选整数帧移 $s \in \{-S, \dots, +S\}$ 上，定义有效重叠区间 $\Omega_s = \{t \mid 0 \le t \lt  T,\; 0 \le t+s \lt  T\}$ 上的平均欧氏距离曲线 $d(s)$ 与最佳偏移 $s^*$：</p>
+<p>$$d(s) = \frac{1}{|\Omega_s|} \sum_{t \in \Omega_s} \bigl\|\mathbf{v}_t - \mathbf{a}_{t+s}\bigr\|_2, \qquad s^* = \arg\min_{s \in [-S, S]} d(s) \tag{17-5}$$</p>
+<p>由此给出 $\mathrm{LSE\text{-}D}$ 与 $\mathrm{LSE\text{-}C}$ 的精确定义，以及对 $d(s)$ 谷底邻域三点做抛物线亚帧细化后的连续同步提前量估计 $\hat{\Delta}_{\mathrm{sync}}$：</p>
+<p>$$\mathrm{LSE\text{-}D} = d(s^*), \qquad \mathrm{LSE\text{-}C} = \mathrm{median}_{s \in [-S, S]} d(s) - d(s^*) \tag{17-6}$$</p>
+<p>$$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\bigr)}, \qquad \hat{\Delta}_{\mathrm{sync}} = -\frac{s^* + \delta^*}{f_v}\times 1000\ \mathrm{ms} \tag{17-7}$$</p>
+<p><strong>退化极限自检</strong>：若音画完全对齐且无噪（$\mathbf{a}_t \equiv \mathbf{v}_t$），则 $s^* = 0$ 且 $\mathrm{LSE\text{-}D} = 0$，$\mathrm{LSE\text{-}C}$ 取得高正值；若画面为静态循环或无关嘴型，距离曲线拉平且 $\mathrm{LSE\text{-}C} \to 0$。因正偏移 $s^* > 0$ 表示较晚音频匹配当前帧，式 <code>(17-7)</code> 带负号折算为音频提前量 $\hat{\Delta}_{\mathrm{sync}}$。</p>
+<p>实验 <code>E17-02</code> 在 $4.8\ \mathrm{s}$、$25\ \mathrm{FPS}$ 的单位球面唇音嵌入上验证了三类工况：零偏移对齐时 $\mathrm{LSE\text{-}D} = 0.0$、$\mathrm{LSE\text{-}C} = 1.4062$；音频滞后 $3$ 帧加噪后，搜索锁定 $s^* = 3$ 并给出 $\hat{\Delta}_{\mathrm{sync}} = -119.83\ \mathrm{ms}$，误差仅 $0.17\ \mathrm{ms}$。</p>
+<p>此时滞后加噪组的距离为 $\mathrm{LSE\text{-}D} = 0.2977$、置信度仍达 $\mathrm{LSE\text{-}C} = 1.1015$；而在完全无关的随机嘴型下，$\mathrm{LSE\text{-}D}$ 飙升至 $1.3664$，$\mathrm{LSE\text{-}C}$ 塌陷至 $0.0313$。</p>
+<h4 id="h4-第四步-图示与对比试听验证">第四步：图示与对比试听验证</h4>
+<p><img alt="图78 ITU-R BT.1359 / EBU R37 不对称口型同步窗口与 SyncNet LSE-D/LSE-C 跨偏移距离曲线" src="../figures/fig78_ch17_lipsync_itu_bt1359.png" /></p>
+<p>观察<strong>图 78</strong> 时，留意两条不对称红线：$+40\ \mathrm{ms}$（声音提前）比 $-60\ \mathrm{ms}$（声音滞后）更贴近零点。右侧 SyncNet 距离谷底一旦滑出阴影窗口，哪怕谷底本身依然尖锐（高 $\mathrm{LSE\text{-}C}$），观众也已经明显感到口型脱节——这是只看 $\mathrm{LSE\text{-}C}$ 而忽略最优偏移量与零偏移距离 $d(0)$ 时的经典盲点。</p>
+<blockquote>
+<p><strong>试听对比 A（口型同步锚点 vs. +120 ms 滞后脱节，共享导出增益 <code>0.9731</code>，请先调低音量，勿开自动播放）</strong>：以下两段由 <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 音频在 $[0.32, 0.80, 1.28, 1.76, 2.24]\ \mathrm{s}$ 放置了完全相同的 $2.6\ \mathrm{kHz}$ 视觉张口同步节拍脉冲，用于直观分辨双唇爆破音节的零偏移锁相与 $+120\ \mathrm{ms}$ 滞后听感。</p>
+<table>
+<thead>
+<tr>
+<th>音频文件</th>
+<th>共享增益</th>
+<th>RMS / Peak (dBFS)</th>
+<th>同步提前量 $\Delta_{\mathrm{sync}}$</th>
+<th>听觉辨别要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch17/audio/ch17_avatar_lipsync_anchor.wav"><code>ch17_avatar_lipsync_anchor.wav</code></a></td>
+<td><code>0.9731</code></td>
+<td>$-17.96$ / $-1.79$</td>
+<td>$0.0\ \mathrm{ms}$</td>
+<td>脉冲与双唇爆破音节完全重合，听感紧凑利落，落在 $[-60,+40]\ \mathrm{ms}$ 严格窗内</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch17/audio/ch17_avatar_desync_lag120ms.wav"><code>ch17_avatar_desync_lag120ms.wav</code></a></td>
+<td><code>0.9731</code></td>
+<td>$-18.25$ / $-1.41$</td>
+<td>$-120.0\ \mathrm{ms}$</td>
+<td>明显听出“先咔哒一响、停顿一拍才出声”的裂离感，已超特写严格窗 $60\ \mathrm{ms}$</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<h4 id="h4-第五步-失效边界-2">第五步：失效边界</h4>
+<blockquote>
+<p><strong>本节失效边界</strong>：<code>LSE-D</code> 与 <code>LSE-C</code> 在最佳平移 $s^*$ 处衡量局部相关性，若系统存在恒定全局偏移（如整条音轨滞后 $120\ \mathrm{ms}$），<code>LSE-C</code> 仍可维持高位（实验 <code>E17-02</code> 中仍达 $1.1015$）而掩盖严重失步；生产验收必须联合审计最优偏移量 $|\hat{\Delta}_{\mathrm{sync}}|$、零偏移距离 $d(0)$ 与人工近景抽检。</p>
+</blockquote>
+<h3 id="sec-17-2-2">17.2.2 实时音频驱动数字人三大技术路线、防漂移数学与许可暗礁</h3>
+<p>2024～2026 年的实时音频驱动数字人（Audio-Driven Talking Avatars）清晰分化为三层架构谱系，在首帧延迟、全身表现力、硬件成本与分钟级身份稳定性之间做出不同权衡：</p>
+<ol>
+<li><strong>第一层——隐空间局部修补、关键点运动空间与 3D 高斯泼溅（最低延迟，生产主力）</strong>：
+   语音智能体将 $20\sim 40\ \mathrm{ms}$ 的 PCM 音频流送入驱动模块，跳过昂贵的逐帧像素扩散：
+   - <strong>MuseTalk / MuseTalk 1.5</strong>（腾讯音乐 Lyra Lab，<code>2410.10122</code>）：在冻结 VAE 隐空间内单步修补下半张脸，在 V100 达到 $30+\ \mathrm{FPS}$；v1.5 引入感知损失、GAN 损失、同步损失与两阶段时空采样显著改善齿唇细节。
+   - <strong>LivePortrait</strong>（快手 KwaiVGI，<code>2407.03168</code>）：用稀疏隐式关键点配合拼接与重定向模块精确解耦眨眼、视线与唇形，运行速度达数十至上百 FPS，成为大量音频到运动管线的通用神经渲染器。
+   - <strong>Ditto</strong>（蚂蚁集团，<code>2411.19509</code>）：以<strong>运动空间扩散变换器（Motion-Space DiT）</strong>从音频流式预测与身份解耦的紧凑运动潜码，再交由 LivePortrait 风格翘曲解码器实时渲染，兼顾低延迟与细腻的视线、头姿及情绪控制。
+   - <strong>TaoAvatar</strong>（阿里巴巴，<code>2503.17032</code>）：将个性化<strong>三维高斯泼溅（3DGS）</strong>绑定到带衣着人体模板，并借助蒸馏轻量非刚性 MLP 实时驱动衣褶与微表情，在 Apple Vision Pro 等 AR 硬件实现 <strong>$90\ \mathrm{FPS}$ 全身立体实时渲染</strong>。</li>
+<li><strong>第二层——流式视频扩散变换器（DiT）与无限时长防漂移（高逼真度）</strong>：
+   早期离线肖像扩散如 <strong>Hallo / Hallo2 / Hallo3</strong>（<code>2406.08801</code> / <code>2410.07718</code> / <code>2412.00733</code>）、强调全局音频感知的 <strong>Sonic</strong>（<code>2411.16331</code>）与拓展至半身手势的 <strong>EchoMimic V1/V2/V3</strong>（V3 编号 <code>2507.03905</code>，统一至 1.3B Wan 主干）画质逼真却偏慢。2025 年底起，块级自回归蒸馏与滑窗强制推动像素级 DiT 跨入实时门槛：
+   - <strong>Live Avatar</strong>（阿里夸克，<code>2512.04677</code>）：通过算法与系统协同设计的 <strong>14B</strong> 块级自回归流式扩散架构，支持无限时长音频驱动视频生成，并可直接衔接 Qwen-Omni。
+   - <strong>PersonaLive</strong>（GVCLab，<code>2512.11253</code>）：面向单 GPU 直播推流的低延迟肖像动画框架。
+   - <strong>AvatarForcing</strong>（浙大 / 快手可灵，<code>2603.14331</code>）：单步局部未来滑窗去噪与双锚点时间强制，下一小节将与同名论文严格消歧。</li>
+<li><strong>第三层——双轨交互式与认知型数字人（真实对话临场感）</strong>：
+   <strong>OmniHuman-1 / 1.5</strong>（字节跳动，<code>2502.01061</code> / <code>2508.19209</code>）在 1.5 版引入多模态大模型认知仿真，驱动语义吻合的表情与全身动作；<strong>INFP</strong>（<code>2412.04037</code>）、<strong>DualTalk</strong>（<code>2505.18096</code>）与 <strong>Avatar Forcing</strong>（KAIST，<code>2601.00664</code>）则消费“用户 + 智能体”双轨音频，让数字人在倾听时自然点头、微笑与回应轮次。</li>
+</ol>
+<p>下表从架构层级、驱动目标、实时性与开源四层许可核验四个维度汇总 2024～2026 年代表性开源数字人系统：</p>
+<table>
+<thead>
+<tr>
+<th>模型系统</th>
+<th>核验 arXiv 编号</th>
+<th>架构路线与核心机制</th>
+<th>实时性与驱动范围</th>
+<th>四层开源许可核验要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MuseTalk 1.5</strong></td>
+<td><code>2410.10122</code></td>
+<td>单步 VAE 下半脸隐空间修补 + 同步/GAN 损失</td>
+<td><code>30+ FPS</code>（V100）；局部口型配音</td>
+<td>代码与核心权重 MIT；需核验附带 Whisper/SD-VAE/姿态检测器条款</td>
+</tr>
+<tr>
+<td><strong>LivePortrait</strong></td>
+<td><code>2407.03168</code></td>
+<td>稀疏隐式关键点 + 拼接与重定向渲染器</td>
+<td>数十至上百 FPS；肖像面部与眼唇</td>
+<td>代码与核心权重 MIT；<strong>内嵌 InsightFace 检测权重限非商用</strong></td>
+</tr>
+<tr>
+<td><strong>Ditto</strong></td>
+<td><code>2411.19509</code></td>
+<td>运动空间流式 DiT + 神经翘曲渲染（支持 TensorRT）</td>
+<td>实时流式；肖像头姿、视线与情绪</td>
+<td>代码与核心权重 Apache-2.0；<strong>须替换内嵌非商用 InsightFace 检测器</strong></td>
+</tr>
+<tr>
+<td><strong>TaoAvatar</strong></td>
+<td><code>2503.17032</code></td>
+<td>个性化衣着模板 3DGS + 蒸馏轻量非刚性 MLP</td>
+<td><strong><code>90 FPS</code></strong>（Vision Pro）；全身 3D</td>
+<td>面向 AR 空间计算的高刷渲染路线</td>
+</tr>
+<tr>
+<td><strong>Hallo3</strong></td>
+<td><code>2412.00733</code></td>
+<td>CogVideoX DiT + 因果 3D VAE 参考网络</td>
+<td>离线或准实时；动态背景非正脸</td>
+<td>MIT 代码；继承上游视频扩散骨干权重许可</td>
+</tr>
+<tr>
+<td><strong>Sonic</strong></td>
+<td><code>2411.16331</code></td>
+<td>全局音频感知扩散肖像，绕开中间 3D 瓶颈</td>
+<td>离线高表现力长片段肖像</td>
+<td><strong>非商业许可 / AFL-3.0</strong>，商用需单独授权</td>
+</tr>
+<tr>
+<td><strong>EchoMimic V3</strong></td>
+<td><code>2507.03905</code></td>
+<td>1.3B 统一多模态多任务 Wan 骨干</td>
+<td>半身肖像加伴随手势合成</td>
+<td>AAAI 2026；遵循开源代码与上游 Wan 骨干条款</td>
+</tr>
+<tr>
+<td><strong>OmniHuman-1.5</strong></td>
+<td><code>2508.19209</code></td>
+<td>全条件 DiT + 多模态大模型认知动作规划</td>
+<td>离线影棚级全身、歌唱与物人交互</td>
+<td>闭源权重演示，代表认知型数字人上限</td>
+</tr>
+<tr>
+<td><strong>Live Avatar</strong></td>
+<td><code>2512.04677</code></td>
+<td>14B 算法–系统协同块级自回归流式扩散</td>
+<td>实时无限时长；直连 Qwen-Omni</td>
+<td>阿里夸克开源，面向长程流式对话场景</td>
+</tr>
+<tr>
+<td><strong>Avatar Forcing</strong></td>
+<td><code>2601.00664</code></td>
+<td>因果扩散强迫（~500 ms）+ 无标注 DPO</td>
+<td>实时双工交互；说听双态头部微表情</td>
+<td>KAIST / CVPR 2026，聚焦双向社交响应</td>
+</tr>
+<tr>
+<td><strong>AvatarForcing</strong></td>
+<td><code>2603.14331</code></td>
+<td>单步局部未来滑窗去噪 + 双锚点时间强制</td>
+<td>实时单步推流；分钟级身份零漂移</td>
+<td>浙大 / 快手可灵，聚焦单步提速与防漂移</td>
+</tr>
+</tbody>
+</table>
+<p>在商用 WebRTC 生产架构中，主流方案普遍部署独立的<strong>数字人工作节点（Avatar Worker）</strong>。例如 LiveKit Agents 将 TTS 音频经内部媒体管线送给渲染插件，由插件按式 <code>(17-3)</code> 锁相封装音视频轨道后再推入 SFU。</p>
+<p>商业渲染插件的原始渲染底限已压低至 <code>100～150 ms</code>，例如 Beyond Presence 约 <code>100 ms</code>、Tavus CVI Phoenix-4/4.5 约 <code>134 ms</code>，以及支持外部语音流接入的 HeyGen LiveAvatar LITE 模式。但叠加语音链路、跨区网络与解码后，若未将各节点同区共址或切换为原生全模态模型，完整对话 RTT 仍常落在 <code>1.0～2.1 s</code>。</p>
+<h4 id="h4-关键工程风险-四层开源许可暗礁-liveportrait-ditto-内">关键工程风险：四层开源许可暗礁（LivePortrait / Ditto 内嵌 InsightFace 陷阱）</h4>
+<blockquote>
+<p><strong>商业部署许可审计提示（遵循全书四层许可核验规范）</strong>：开源数字人仓库根目录的宽松许可徽章往往无法涵盖整条推理链路。最典型的暗礁来自 <strong><code>KwaiVGI/LivePortrait</code></strong>（MIT）与 <strong><code>antgroup/ditto-talkinghead</code></strong>（Apache-2.0）：两者默认预处理管线均内嵌了 <strong>InsightFace</strong> 人脸检测与关键点模型，而 InsightFace 官方预训练权重明确限定<strong>仅限非商业学术研究（Non-Commercial Research Only）</strong>。商业产品上线前必须将人脸检测与对齐前置节点替换为商用清白方案（如 Apache-2.0 / MIT 许可的 MediaPipe 或自训检测器），同时核验 Sonic 非商用限制及 Hallo、MuseTalk 所依赖上游基础模型的分层许可。</p>
+</blockquote>
+<h4 id="h4-长程漂移的数学机理-开环自回归随机游走-vs-双锚点平稳有界收敛">长程漂移的数学机理：开环自回归随机游走 vs. 双锚点平稳有界收敛</h4>
+<p>为什么朴素逐块自回归视频扩散在持续对话 $30\sim 60\ \mathrm{s}$ 后会出现五官溶化、背景坍塌与身份漂移？令第 $t$ 帧（或第 $t$ 个视频块）潜状态相对参考身份流形的偏移误差为 $\mathbf{e}_t \in \mathbb{R}^{D}$，每步去噪截断引入零均值独立扰动 $\boldsymbol{\varepsilon}_t \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I}_D)$。</p>
+<p>在<strong>开环自回归（无参考锚点）</strong>下，每步仅以上一步生成结果为条件，误差无衰减地逐帧累加为随机游走：</p>
+<p>$$\mathbf{e}_{t} = \mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} \boldsymbol{\varepsilon}_j \implies \mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = t\,\sigma^2, \qquad \mathrm{RMSE}_{\mathrm{AR}}(t) = \sigma\sqrt{t} \tag{17-8}$$</p>
+<p>式 <code>(17-8)</code> 表明误差随帧数按 $\sqrt{t}$ 无界发散。为了支撑分钟级乃至无限时长推流，<strong>Live Avatar</strong>（<code>2512.04677</code>）与 <strong>AvatarForcing</strong>（<code>2603.14331</code>）引入<strong>参考帧 KV 缓存锚点与双锚点时间强制（Dual-Anchor Temporal Forcing）</strong>，每步以强度 $\alpha \in (0, 1)$ 将状态拉回初始身份锚点，误差动力学转为一阶收缩递推：</p>
+<p>$$\mathbf{e}_t = (1 - \alpha)\,\mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} (1 - \alpha)^{t-j}\,\boldsymbol{\varepsilon}_j \tag{17-9}$$</p>
+<p>利用各步扰动独立性对式 <code>(17-9)</code> 求二阶矩，再套用有限等比级数求和公式（公比 $r = (1-\alpha)^2 \lt  1$）：</p>
+<p>$$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}^{t-1} (1 - \alpha)^{2k} = \sigma^2\,\frac{1 - (1 - \alpha)^{2t}}{1 - (1 - \alpha)^2} \;\xrightarrow{t \to \infty}\; \frac{\sigma^2}{2\alpha - \alpha^2} \tag{17-10}$$</p>
+<p><strong>退化极限自检</strong>：令 $\alpha \to 0^+$，等比级数各项均趋于 $1$，式 <code>(17-10)</code> 精确退化回式 <code>(17-8)</code> 的无界线性方差 $t\sigma^2$。只要存在温和的锚点拉回 $\alpha > 0$，误差均方根便在无限时长下锁定于有界常数 $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$。</p>
+<p>在实验 <code>E17-04</code> 中，我们执行 $60\ \mathrm{s}$（$1{,}500$ 帧、$\sigma = 0.025$、$\alpha = 0.18$、64 次蒙特卡洛试验）的长程仿真：开环自回归末帧 RMS 漂移至 <strong><code>1.0049</code></strong>（贴合解析值 <code>0.9682</code>），而双锚点方案在 1,500 帧处稳稳锁死在 <strong><code>0.0446</code></strong>（解析平稳极限 <code>0.0437</code>），长程漂移幅度压低 <strong><code>22.51×</code></strong>。</p>
+<h3 id="sec-17-2-3">17.2.3 同名双论文严格消歧：<code>Avatar Forcing</code> (<code>2601.00664</code>) vs. <code>AvatarForcing</code> (<code>2603.14331</code>)</h3>
+<p>2026 年初社区在短短两个月内出现了两篇几乎完全同名、但研究机构、核心痛点与技术路线截然不同的重要工作。为防止科研引用、架构选型与复现实验发生混同，此处设立专表严格消歧：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th><em>Avatar Forcing</em>（空格分隔）</th>
+<th><em>AvatarForcing</em>（连写无空格）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>一手 arXiv 编号与日期</strong></td>
+<td><strong><code>arXiv:2601.00664</code></strong>（2026 年 1 月，<strong>CVPR 2026</strong>）</td>
+<td><strong><code>arXiv:2603.14331</code></strong>（2026 年 3 月）</td>
+</tr>
+<tr>
+<td><strong>研发机构</strong></td>
+<td>KAIST、NTU Singapore、DeepAuto.ai（Taekyung Ki 等）</td>
+<td>浙江大学、北邮、清华大学、快手可灵 Kling Team（Liyuan Cui 等）</td>
+</tr>
+<tr>
+<td><strong>论文完整标题</strong></td>
+<td><em>Avatar Forcing: Real-Time Interactive Head Avatar Generation for Natural Conversation</em></td>
+<td><em>AvatarForcing: One-Step Streaming Talking Avatars via Local-Future Sliding-Window Denoising</em></td>
+</tr>
+<tr>
+<td><strong>核心痛点</strong></td>
+<td>单向说话数字人缺乏实时双向互动反应（倾听僵硬、无回馈微表情）</td>
+<td>实时扩散数字人多步采样慢，且分钟级自回归流式生成易积累身份漂移</td>
+</tr>
+<tr>
+<td><strong>核心算法机制</strong></td>
+<td><strong>因果扩散强迫（Causal Diffusion Forcing）</strong>（约 $500\ \mathrm{ms}$ 延迟）+ <strong>无标注 DPO 偏好优化</strong></td>
+<td><strong>单步（One-Step）局部未来滑窗去噪</strong> + <strong>双锚点时间强制（Dual-Anchor Temporal Forcing）</strong></td>
+</tr>
+<tr>
+<td><strong>输入驱动模态</strong></td>
+<td>双轨实时交互信号（用户语音/画面反馈 + 数字人自身语流）</td>
+<td>单轨实时音频流 + 参考肖像身份锚点</td>
+</tr>
+<tr>
+<td><strong>典型工程定位</strong></td>
+<td>面向自然轮次切换、点头大笑等<strong>双工社交临场感</strong>的交互头模</td>
+<td>面向<strong>低步数、高吞吐、分钟级身份零漂移</strong>的实时口型肖像推流引擎</td>
+</tr>
+</tbody>
+</table>
+<p>简言之，<strong><code>2601.00664</code> 解决的是“数字人会不会像真人一样边听边互动”（社交响应性 + DPO）</strong>，而 <strong><code>2603.14331</code> 解决的是“数字人能不能 1 步去噪实时跑满几分钟还不崩脸”（推理速度 + 长程稳定）</strong>。在生产系统设计中，两者恰好互补：前端需要 <code>2601.00664</code> 式的双轨互动与倾听微表情策略，后端渲染器则受益于 <code>2603.14331</code> 式的单步滑窗与双锚点防漂移机制。</p>
+<h3 id="sec-17-2-4">17.2.4 全双工倾听微表情与打断阻尼过渡状态机</h3>
+<p>将数字人接入第 9 章的全双工对话引擎后，最容易暴露“恐怖谷”破绽的时刻往往不是数字人说话期间，而是<strong>用户正在说话的倾听态</strong>以及<strong>用户突然插话的打断瞬间（Barge-In）</strong>。</p>
+<ol>
+<li><strong>倾听态的“死鱼眼循环接缝”与双轨韵律响应</strong>：早期产品在沉默倾听时循环播放一段 3 秒点头录像，节奏与用户停顿毫无关系，每 3 秒还闪现首尾接缝。双轨交互模型（INFP、DualTalk、<code>Avatar Forcing</code> <code>2601.00664</code>）将用户实时麦克风的韵律包络与句末能量回落作为条件输入，以约 $200\ \mathrm{ms}$ 神经反应时滞因果触发点头、眨眼与挑眉。实验 <code>E17-05</code> 显示，因果双轨点头轨迹与用户短语边界的最大互相关达到 <strong><code>0.4796</code></strong>，而脱离音频的 3 秒静态循环几乎零相关（<strong><code>-0.0153</code></strong>）。</li>
+<li><strong>打断瞬间的两难陷阱</strong>：当用户在数字人说到一半时突然打断，TTS 音频缓冲可在 $\lt  50\ \mathrm{ms}$ 内立即静音，但数字人渲染器队列里通常还积压着 $4\sim 12$ 帧协同发音预渲染画面。此时两种极端做法都会酿成视觉事故：
+   - <strong>硬截断丢弃（<code>hard_drop</code>）</strong>：立即清空队列并跳回倾听中性姿势。无声动嘴时间为 $0\ \mathrm{ms}$，但嘴唇与下巴在一帧（$40\ \mathrm{ms}$）内暴力闭合，触发“下巴瞬间冻结闪跳（Snap-Freeze）”。
+   - <strong>排空余帧（<code>drain_queue</code>）</strong>：让队列剩余 $8$ 帧播完再切倾听态。画面虽连贯，但音频早已哑火，数字人却对着空气<strong>无声空嚼 $320\ \mathrm{ms}$</strong>（僵尸动嘴事故）。</li>
+</ol>
+<p>工业级解法是在紧凑运动潜在空间（Ditto 运动码、LivePortrait 关键点或 3DGS Blendshapes）内执行历时 $100\sim 150\ \mathrm{ms}$（约 $K = 3\sim 4$ 帧）的<strong>$C^1$ 升余弦阻尼交叉淡化</strong>。记打断帧为 $t_{\mathrm{int}}$、说话轨迹为 $\mathbf{m}_{\mathrm{spk}}(t)$、倾听轨迹为 $\mathbf{m}_{\mathrm{lst}}(t)$。</p>
+<p>对过渡步 $k \in \{1, \dots, K\}$ 定义归一化进度 $u_k = k / (K+1)$ 与混合权重 $w(u_k) = \tfrac{1}{2}(1 - \cos(\pi u_k))$，按如下凸组合平滑切回倾听态：</p>
+<p>$$\mathbf{m}(t_{\mathrm{int}} + k - 1) = \bigl(1 - w(u_k)\bigr)\,\mathbf{m}_{\mathrm{spk}}(t_{\mathrm{int}} + k - 1) + w(u_k)\,\mathbf{m}_{\mathrm{lst}}(t_{\mathrm{int}} + k - 1) \tag{17-11}$$</p>
+<p>升余弦在两端导数平滑趋零，能在 $120\ \mathrm{ms}$ 内自然合拢下巴并过渡至倾听微表情。实验 <code>E17-05</code> 的定量对比清晰呈现了三者差异：硬截断峰值速度 <strong><code>0.5713</code></strong>、峰值加速度 <strong><code>0.5718</code></strong>；排空队列留下 <strong><code>320.0 ms</code></strong> 无声空嚼；而 $120\ \mathrm{ms}$ 升余弦阻尼把峰值速度压低 <strong><code>1.91×</code></strong> 至 <strong><code>0.2987</code></strong>、峰值加速度压低 <strong>$3.74\times$</strong> 至 <strong><code>0.1527</code></strong>，同时把口型收尾压缩在人眼几乎无感的 $60\ \mathrm{ms}$ 半衰窗内。</p>
+<hr />
+<h2 id="sec-17-3">17.3 <code>[★★ 进阶选读]</code> 音视频感知增强与伴随手势：ASD、AV-ASR 与躯干协同</h2>
+<p>前两节聚焦“音频驱动画面”的生成端；在全模态交互的感知端，视觉画面同样能反哺音频前端，解决第 5 章与第 14 章在多人嘈杂环境下单凭麦克风难以攻克的归属与噪声瓶颈。</p>
+<h3 id="sec-17-3-1">17.3.1 主动说话人检测（ASD）与贝叶斯对数几率融合</h3>
+<p>设摄像头画面中同时出现 $M$ 张人脸（如家庭客厅、车载座舱或多人视频会议）。仅依靠单声道语音活动检测（VAD）得到人声活跃概率 $p_{\mathrm{vad}} \in [0, 1]$，系统无法辨别究竟是哪一张脸在开口，只能给出均匀归属概率 $p_{\mathrm{vad}} / M$，归属不确定度高达 $\log_2 M$ 比特。</p>
+<p><strong>主动说话人检测（Active Speaker Detection, ASD）</strong>提取第 $m$ 张人脸的唇部开合运动包络，与当前语音能量包络计算短窗互相关（或跨模态编码得分）$c_m$，在温度参数 $T_g > 0$ 下构造条件说话人归属后验：</p>
+<p>$$P(\text{speaker} = m \mid \mathbf{a}, \mathbf{V}) = p_{\mathrm{vad}} \cdot \frac{\exp(c_m / T_g)}{\sum_{j=1}^{M} \exp(c_j / T_g)}, \qquad \Delta H_{\mathrm{ASD}} = \log_2 M + \sum_{m=1}^{M} w_m \log_2 w_m \tag{17-12}$$</p>
+<p>其中 $w_m = \mathrm{softmax}(c_m / T_g)$ 为视觉唇音归属权重，$\Delta H_{\mathrm{ASD}}$ 为视觉唇动贡献的说话人归属信息增益（单位比特）。若硬件进一步配备多麦克风阵列，还可将第 14 章的波达方向（DOA）方位似然乘入式 <code>(17-12)</code>，形成“方位 + 唇动 + 声纹”三模态锁定。</p>
+<p>在实验 <code>E17-06</code> 的三人鸡尾酒会场景中，设 $p_{\mathrm{vad}} = 0.92$ 且三张脸唇音相关度为 <code>[0.08, 0.78, 0.14]</code>。纯音频 VAD 的单人最高置信度仅 <strong><code>0.3067</code></strong>，无法判定该回应谁；经式 <code>(17-12)</code> 融合后，2 号人脸后验置信度跃升至 <strong><code>0.8770</code></strong>，贡献 <strong><code>1.2668</code> 比特</strong>归属信息增益，逼近三人理论上限 $\log_2 3 \approx 1.585$ 比特。</p>
+<h3 id="sec-17-3-2">17.3.2 音视频语音识别（AV-ASR）噪声抗性与同口型音素天花板</h3>
+<p>在餐厅、工厂或车厢等低信噪比环境（$\mathrm{SNR} \in [-10, +5]\ \mathrm{dB}$），纯声学 ASR 词错率急剧攀升。<strong>音视频语音识别（AV-ASR）</strong>在编码器或融合层把唇部视觉特征与音频特征拼接或交叉注意，借助唇齿运动不受声学噪声干扰的物理独立性显著挽回可懂度。</p>
+<p>然而，视觉唇读存在一道由构音解剖学决定的不可逾越物理上限——<strong>同口型音素冲突（Homophene / Viseme Ambiguity）</strong>。双唇音 <code>/p/</code>、<code>/b/</code>、<code>/m/</code> 在嘴唇外观上呈现完全相同的闭唇再张开动作，其清浊声带振动与软腭鼻腔开合藏在口腔与喉部深处，RGB 摄像头根本看不见。</p>
+<p>记纯音频通道在信噪比 $\gamma$（单位 $\mathrm{dB}$）下的超额错率曲线为 $p_{\mathrm{exc}}(\gamma) = \bigl(1 + \exp(\beta(\gamma - \gamma_0))\bigr)^{-1}$，纯音频底限错率为 $p_{a0}$，视觉同口型不可区分下限为 $p_{\mathrm{vis}} \in (p_{a0}, 1)$。在声学与视觉噪声相互独立的理想融合下，纯音频与音视频错率满足如下解析上界：</p>
+<p>$$\mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad \mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma) \tag{17-13}$$</p>
+<p><strong>退化极限与等效信噪比增益</strong>：当 $\gamma \to +\infty$（安静环境）时，$p_{\mathrm{exc}} \to 0$，两者共同收敛至声学底限 $p_{a0}$，表明干净环境下开启视频唇读几乎没有收益却徒增算力；当 $\gamma \to -\infty$（声音被彻底淹没）时，$\mathrm{WER}_{\mathrm{A}} \to 1.0$，而 $\mathrm{WER}_{\mathrm{AV}} \to p_{\mathrm{vis}}$，直指无法仅靠唇读突破的同口型天花板。</p>
+<p>令式 <code>(17-13)</code> 等于目标错率 $e^* \in (p_{a0}, p_{\mathrm{vis}})$ 并反解信噪比差，得到视觉唇动提供的<strong>等效信噪比增益</strong>：</p>
+<p>$$\Delta \mathrm{SNR}_{\mathrm{eff}}(e^*) = \frac{1}{\beta}\left(\ln\frac{1 - e^*}{e^* - p_{a0}} - \ln\frac{p_{\mathrm{vis}} - e^*}{e^* - p_{a0}}\right) = \frac{1}{\beta}\ln\frac{1 - e^*}{p_{\mathrm{vis}} - e^*} \tag{17-14}$$</p>
+<p>在实验 <code>E17-06</code> 中，我们取 $p_{\mathrm{vis}} = 0.36$、$p_{a0} = 0.03$、$\beta = 0.30$、$\gamma_0 = -2.0\ \mathrm{dB}$。在 $-5\ \mathrm{dB}$ 强噪下，纯音频错率高达 <strong><code>71.96%</code></strong>，AV-ASR 融合将其压低至 <strong><code>26.46%</code></strong>；按 $20\%$ 目标错率核算，视觉融合带来 <strong><code>+5.36 dB</code></strong> 等效信噪比增益；但在 $-15\ \mathrm{dB}$ 极噪下，AV-ASR 错率依然卡在 <strong><code>35.35%</code></strong>，紧贴 $36\%$ 同口型天花板，无法替代近讲麦或阵列波束成形。</p>
+<h3 id="sec-17-3-3">17.3.3 伴随语音手势与全身语义协同</h3>
+<p>人类口头表达不仅动嘴，还伴随节奏性<strong>节拍手势（Beat Gestures）</strong>与指向性<strong>象似手势（Iconic / Deictic Gestures）</strong>。传统仅凭低层梅尔谱回归骨架的模型只能生成与能量包络对齐的机械挥手，无法在说出“打开左边那个小盒子”时准确比划方位与尺寸。</p>
+<p>2025～2026 年的半身与全身数字人架构采取分层耦合方案，代表作包括 <strong>EchoMimic V2/V3</strong>（<code>2411.10061</code> / <code>2507.03905</code>）与 <strong>OmniHuman-1.5</strong>（<code>2508.19209</code>）。它们让低层音频韵律以 $25\ \mathrm{Hz}$ 驱动手腕加速度与重音节拍对齐，同时由高层多模态大模型认知模块以词组级节拍规划动作意图与躯干朝向，从而把纯声学伴随手势提升为语义扎根的身体表达。</p>
+<hr />
+<h2 id="sec-17-4">17.4 实时摄像头 / 屏幕流与 Voice-to-GUI 智能体</h2>
+<p>将全模态模型接入手机摄像头或电脑桌面共享，就诞生了第二类高频多时钟交互形态：<strong>实时看屏语音助手与 Voice-to-GUI 电脑操控智能体</strong>。与数字人不同，这里的视觉流是输入端而非输出端——系统要在“连续 $16\sim 24\ \mathrm{kHz}$ 语音通话”的同时，“节制地采样高分辨率画面”，并安全操控耗时数秒至数十秒的浏览器或操作系统界面。</p>
+<h3 id="sec-17-4-1">17.4.1 实时看图看屏管线与自适应抽帧节流数学</h3>
+<p>若把 $30\ \mathrm{FPS}$ 原始屏幕录像直接推给云端多模态 Live 接口，哪怕每帧仅占 $258$ 个视觉词元，每秒也会消耗 $7{,}740$ 个输入词元——一分钟即达 $46.4$ 万词元，瞬间击穿上下文上限并引发账单雪崩。截至 2026 年 12 月，主流商业与开源看屏语音平台已全面转向<strong>低帧率脉冲抽帧 + 主动视觉静默决策</strong>架构：</p>
+<table>
+<thead>
+<tr>
+<th>平台 / 模型（核验基准 2026-12-07）</th>
+<th>视觉 + 语音架构特点</th>
+<th>抽帧与词元节流策略</th>
+<th>主动交互机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Google <code>gemini-4-live</code> / <code>gemini-3.8-live</code></strong></td>
+<td>2026-12-02 发布 <code>gemini-4-live</code>（<code>0.39 s</code> TTFA、约 <code>$0.023/min</code>），沿袭 Gemini Live 双向流架构</td>
+<td>默认 <code>1 FPS</code>（低清 <code>100</code>、高清 <code>258～300 tok/帧</code>，视觉约 <code>$1.00/1M</code>）；需启用 <code>contextWindowCompression</code> 抑制多轮复利</td>
+<td><strong>Proactive Video / Proactive Audio</strong>：自主判断画面或音频变化是否值得开口</td>
+</tr>
+<tr>
+<td><strong>OpenAI <code>gpt-realtime-2.1</code> + Vision</strong></td>
+<td>原生文本与音频双向会话中按需注入 <code>input_image</code> 画面帧</td>
+<td>应用层按 <code>0.5～1 FPS</code> 或画面变化触发注入（旗舰 <code>$5.00/1M</code>、缓存 <code>$0.50/1M</code>、mini <code>$0.80/1M</code>）</td>
+<td>依靠应用层定时巡检提示或边缘变更检测唤醒</td>
+</tr>
+<tr>
+<td><strong>MiniCPM-o 4.5</strong>（<code>arXiv:2604.27393</code>）</td>
+<td>开源 9B 端侧全双工全模态（<code>&lt;12 GB</code> 内存，SigLIP2 + Whisper + Qwen3-8B + CosyVoice2）</td>
+<td>时空词元压缩支持最高 <strong><code>10 FPS</code></strong> 连续端侧视频与最高 <code>180 万</code>像素静帧</td>
+<td>原生全双工主动监测，无需云端回传即可主动提醒</td>
+</tr>
+<tr>
+<td><strong>LiveKit Agents Vision</strong></td>
+<td>开源 WebRTC SFU 订阅音视频轨并转发至 Gemini Live / OpenAI / VLM</td>
+<td>经典<strong>双态自适应抽帧</strong>：交互活跃期 <code>1.0 FPS</code>，静默空闲期降频至 <strong><code>0.3 FPS</code></strong>（每 3.33 秒 1 帧）</td>
+<td>原生透传 <code>proactivity=True</code> 开关</td>
+</tr>
+<tr>
+<td><strong>Vision Agents（GetStream）</strong></td>
+<td>开源边缘 WebRTC 多模态 SDK（<code>&lt;500 ms</code> 传输，对接 35+ 提供商）</td>
+<td><strong>高频边缘 CV 前置门控</strong>：本地 YOLO / 姿态检测高速运行，仅在语义状态跳变时触发低频 VLM</td>
+<td>仅在姿势出错、物体掉落等离散事件时唤醒语音干预</td>
+</tr>
+</tbody>
+</table>
+<p>自适应抽帧的词元节约可通过极简解析式核算。设总会话时长为 $T$（秒），用户处于说话或高频操作活跃期的占比为 $\rho_{\mathrm{act}} \in [0, 1]$，活跃帧率为 $f_{\mathrm{act}}$、空闲帧率为 $f_{\mathrm{idle}}$，单帧视觉编码消耗 $N_{\mathrm{tok}}$ 个词元，则有效平均帧率与相对固定帧率 $f_{\mathrm{fix}}$ 的词元削减比为：</p>
+<p>$$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{act}})\,f_{\mathrm{idle}}, \qquad R_{\mathrm{save}} = 1 - \frac{f_{\mathrm{eff}}}{f_{\mathrm{fix}}}, \qquad N_{\mathrm{vis}} = T\,f_{\mathrm{eff}}\,N_{\mathrm{tok}} \tag{17-15}$$</p>
+<p>实验 <code>E17-07</code> 核算了 1 小时屏幕协助会话（每帧 $258$ 词元、视觉单价 <code>$1.00 / 1M</code>）：固定 <code>1.0 FPS</code> 推流消耗 <code>928,800</code> 词元；启用 <code>1.0 / 0.3 FPS</code> 自适应策略（活跃占比 $25\%$）后，有效帧率降至 <code>0.475 FPS</code>，词元降至 <strong><code>441,180</code></strong>，立省 <strong><code>52.50%</code></strong>。</p>
+<p>若画面全程静默空闲，该双态策略相对固定 <code>1.0 FPS</code> 可省 <strong><code>70.00%</code></strong> 词元；若对比朴素 <code>5.0 FPS</code> 连续上传，更直接砍掉 <strong><code>90.50%</code></strong> 视觉开销，每小时视觉费用从 <code>$4.644</code> 压低至 <code>$0.4412</code>。</p>
+<p>除此之外，实时看屏管线必须恪守<strong>丢旧保新原则（Drop-Stale-Frame Policy）</strong>。当网络拥塞导致视频帧排队时，发送端应当直接丢弃过期旧画面而非排队回放，否则用户口头问出“屏幕里这个红色报错怎么修”时，模型看到的却是 4 秒前尚未切换的旧页面，立刻引发跨模态时空错位。</p>
+<h3 id="sec-17-4-2">17.4.2 Voice-to-GUI 异步解耦、混合定位与不可逆语音确认门控</h3>
+<p>当助手不仅要“看懂屏幕回答问题”，还要替用户点击按钮、填写表单与导出报表时，系统面临剧烈的<strong>双向速率冲突</strong>：语音对话容忍的响应边界在 $300\sim 800\ \mathrm{ms}$，而一条跨页面 GUI 操作链（打开仪表盘 $\to$ 筛选季度 $\to$ 点击画布按钮 $\to$ 等待接口返回）常耗时 $5\sim 30\ \mathrm{s}$。</p>
+<p>借鉴第 10 章 §10.1.3 剖析过的 <strong><code>Gander</code></strong> 小脑–大脑双系统解耦思想（此处不再重复其三原语与代际围栏推导，详见第 10 章），生产级 <strong>Voice-to-GUI</strong> 智能体围绕四项核心工程模式构建安全闭环：</p>
+<ol>
+<li><strong>混合 DOM / 无障碍树与像素坐标回退定位</strong>：在浏览器或标准桌面应用中，优先解析结构化 DOM / ARIA 节点树或操作系统无障碍接口（macOS AX、Windows UIA、Linux AT-SPI），目标点击近乎确定性且耗时极短；仅当遭遇无标签 <code>&lt;canvas&gt;</code>、远程桌面画面或原生弹窗时，再回退至视觉截图坐标定位（Pixel Grounding）。</li>
+<li><strong>异步“边做边播报（Thinking Aloud）”解耦</strong>：慢速的 <code>Observe → Orient → Act → Verify</code> 执行环在后台独立运转，低延迟语音前脑把关键进展口语化播报给用户（例如“正在打开账单页，准备按第三季度筛选”），避免漫长静默让用户误以为通话断线。</li>
+<li><strong>在途语音打断与可逆状态回滚</strong>：由于语音通道全程全双工在线，用户可在操作链执行到一半时直接插话改口（“等等，改成第四季度！”）。编排器立即取消待执行动作队列，并对已执行的局部可逆草稿变更触发回滚，防止浏览器会话死锁或提交脏状态。</li>
+<li><strong>不可逆操作的强制语音确认门控（<code>AWAITING_VOICE_CONFIRMATION</code>）</strong>：凡涉及资金转账、对外发信、删库或修改权限等不可逆写操作，执行引擎将状态机硬性阻塞在确认态，由语音前脑复述关键参数，仅在捕获明确口头授权后才放行执行。</li>
+</ol>
+<p>下表对比了 Voice-to-GUI 动作环中两类定位模态的典型工程特征，便于在编排器中设定回退优先级：</p>
+<table>
+<thead>
+<tr>
+<th>定位通道</th>
+<th>典型输入与执行接口</th>
+<th>典型单步耗时与稳定性</th>
+<th>适用界面与主要失效模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>结构化 DOM / 无障碍树</strong></td>
+<td>Playwright/Puppeteer DOM、ARIA、macOS AX / Windows UIA</td>
+<td><code>0.2～0.6 s</code>；节点定位近乎确定性，词元消耗低一个量级</td>
+<td>标准网页表单与桌面原生控件；对自绘 <code>&lt;canvas&gt;</code>、远程视频流与游戏界面失效</td>
+</tr>
+<tr>
+<td><strong>视觉像素坐标定位</strong></td>
+<td>屏幕截图 $\to$ 多模态定位模型输出 <code>(x, y)</code> 归一化坐标</td>
+<td><code>1.0～2.5 s</code>；受 DPI 缩放、重叠弹窗与动态滚动影响易偏移</td>
+<td>自绘图表、跨系统远程桌面与无标签按钮；作为结构化树缺失时的回退路径</td>
+</tr>
+</tbody>
+</table>
+<p>在实验 <code>E17-08</code> 中，我们模拟了包含两步 DOM 操作（<code>0.45 s + 0.35 s</code>）、一步画布像素回退（<code>1.40 s</code>）与一步不可逆汇款点击（<code>0.40 s</code>）的四步轨迹。未获口头授权时，执行器稳健拦截在 <code>AWAITING_VOICE_CONFIRMATION</code> 并冻结 <code>submit_wire_transfer</code>；授权通过后全程耗时 <code>2.60 s</code>（单步像素回退就吃掉 <code>1.40 s</code>，占总耗时 <code>53.8%</code>）；而用户在 <code>t = 1.10 s</code> 语音打断时，系统立刻转入 <code>INTERRUPTED_AND_ROLLED_BACK</code>，回滚前两步可逆状态并取消后续两步。</p>
+<p><img alt="图137 实时看屏 Voice-to-GUI 双通道解耦与具身 Audio-VLA 多环安全控制拓扑" src="../figures/fig137_concept_voice_gui_audiovla.png" /></p>
+<p>读<strong>图 137</strong> 时，不妨把上下两半对照来看：上半部分的 Voice-to-GUI 用确认门控守住“数字世界的不可逆写操作”，下半部分的具身 Audio-VLA 则用本地硬件急停旁路守住“物理世界的不可逆碰撞”，两者共享完全一致的“快慢双环解耦 + 硬约束安全栅栏”工程哲学。</p>
+<hr />
+<h2 id="sec-17-5">17.5 具身 Audio-VLA 机器人与智能眼镜端云协同</h2>
+<p>当全模态智能体从虚拟屏幕走入物理空间，声音的角色发生了根本跃迁：它不再只是承载自然语言指令的语义载体，同时成为<strong>高带宽、零遮挡的物理接触触觉传感器</strong>与<strong>毫秒级生命安全急停信道</strong>。</p>
+<h3 id="sec-17-5-1">17.5.1 从 VLA 到 VSLA：六篇 2025～2026 具身 Audio-VLA 前沿全景</h3>
+<p>传统视觉–语言–动作模型（Vision-Language-Action, VLA）在真实物理操作中暴露出两块致命盲区：第一是<strong>精细接触时的视觉遮挡</strong>——夹爪遮住工件时，RGB 摄像头根本看不见塑料卡扣是否扣响、螺钉是否滑牙、玻璃杯是否发生微米级打滑，或容器内液位是否逼近杯口；第二是<strong>开环动作块（Action Chunking）延迟陷阱</strong>——为了轨迹平滑，主流 VLA 一次前向往往连续开环执行 $0.5\sim 2.0\ \mathrm{s}$ 的动作块，期间人类哪怕大喊“停下”，指令也会被堵在云端推理与未播完的动作块之外。</p>
+<p>2025 年 10 月至 2026 年 11 月间，六篇经一手核验的前沿研究共同奠定了<strong>具身 Audio-VLA / 视觉–声音–语言–动作（VSLA）</strong>的新范式：</p>
+<table>
+<thead>
+<tr>
+<th>模型 / 框架</th>
+<th>核验 arXiv 编号与时间</th>
+<th>核心架构与模态耦合机制</th>
+<th>解决的关键具身工程痛点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>VITA-E</code></strong></td>
+<td><code>arXiv:2510.21817</code>（2025-10）</td>
+<td>双模型主备（Active/Standby）流式具身 VLA，实现看、听、说、做四行为并发</td>
+<td>打破“听完再动、动时变聋”的串行阻塞，支持动作执行期实时打断与口语回应</td>
+</tr>
+<tr>
+<td><strong><code>Audio-VLA</code></strong></td>
+<td><code>arXiv:2511.09958</code>（2025-11）</td>
+<td>融合 DINOv2 + SigLIP 视觉编码与 <strong>AudioCLIP 接触麦声学特征</strong>，经 LoRA 接入 Llama 2 主干并提出 <strong>TCR</strong> 指标</td>
+<td>借由手腕/夹爪接触麦克风捕获遮挡状态下的撞击、摩擦与材质声学线索</td>
+</tr>
+<tr>
+<td><strong><code>HEAR</code></strong>（VSLA 范式）</td>
+<td><code>arXiv:2603.16086</code>（2026-03，<strong>IJRR</strong> 录用）</td>
+<td>正式形式化 <strong>VSLA（Vision-Sound-Language-Action）</strong>范式，将连续声学流作为低层闭环物理反馈</td>
+<td>不再把声音当一次性转写文本，而是耦合进连续闭环力位与操作阶段判定</td>
+</tr>
+<tr>
+<td><strong><code>SocialVLA</code></strong></td>
+<td><code>arXiv:2610.02360</code>（2026-10）</td>
+<td>策略无关的<strong>社交感知网关</strong>，因果融合人类倒吸气/犹豫等副语言声学信号、视觉退缩反应与口头停止指令</td>
+<td>在完整停顿词说完之前就借微表情与惊呼提前拉停 VLA，并路由口语纠偏</td>
+</tr>
+<tr>
+<td><strong><code>ListenVLA</code></strong></td>
+<td><code>arXiv:2610.16313</code>（2026-10）</td>
+<td>基于 <strong>GR00T N1.7</strong>，联合因果历史上的语义音频嵌入与<strong>原始波形声学线索</strong>及音频–动作绑定，发布 8 任务 <strong>LIBERO-Audio</strong></td>
+<td>证明仅靠高层语义嵌入会丢弃微时序细节，波形级因果历史可直接驱动连续轨迹修正</td>
+</tr>
+<tr>
+<td><strong><code>VoiceGuard</code></strong></td>
+<td><code>arXiv:2611.19984</code>（2026-11）</td>
+<td>面向轮椅搭载助残机械臂的音频原生 LLM–VLA 管线，解耦<strong>确定性本地硬件急停旁路</strong>与结构化安全校验</td>
+<td>将语音急停反应压入 $\lt 100\ \mathrm{ms}$，彻底绕过云端推理与开环动作块延迟</td>
+</tr>
+</tbody>
+</table>
+<p><code>ListenVLA</code>（<code>2610.16313</code>）与 <code>Audio-VLA</code>（<code>2511.09958</code>）共同印证了一项与第 2 章、第 18 章一脉相承的声学规律：<strong>压缩到极低帧率的纯语义语音编码器会抹去高频微瞬态</strong>。要让机械臂听出“卡扣落位”或“杯壁打滑”，声学前端必须保留 $2\sim 8\ \mathrm{kHz}$ 高频波形或短帧谱流特征，并以 $50\sim 200\ \mathrm{Hz}$ 的高节拍直连底层控制器。</p>
+<p>此外，在房间级具身音视频导航（Embodied Audio-Visual Navigation）场景中，智能体还需借助远场声源定位与混响脉冲响应（RIR）线索寻找视野之外的发声目标（如寻找鸣响的闹钟或呼救者），其麦克风阵列 DOA、SELD 与声学空间表征底座详见第 14 章。</p>
+<h3 id="sec-17-5-2">17.5.2 接触声学微瞬态感知：听见卡扣、打滑与液位</h3>
+<p>在机械臂夹爪指腹或腕部安装压电接触麦克风（Contact Microphone）后，采集信号覆盖三类视觉摄像头极难观测的物理事件：装配卡扣或旋盖落位时的<strong>短促高频撞击脉冲（Click / Impact）</strong>、夹持力不足引发的<strong>持续宽带黏滑摩擦（Stick-Slip）</strong>，以及向不透明容器注水时因空气柱缩短而持续升高的<strong>共振峰液位音高爬升（Liquid Fill）</strong>。</p>
+<p>从信号处理视角看，接触检测的核心挑战是强低频干扰下的微弱高频瞬态检出：谐波减速器与伺服电机持续辐射强烈的低频嗡鸣（典型集中于 $60\sim 800\ \mathrm{Hz}$），能量往往比轻微接触声高出 $30\ \mathrm{dB}$ 以上；而固体弹性碰撞与表面微擦刮激发的应力波则集中在 $2\sim 8\ \mathrm{kHz}$ 高频带。</p>
+<p>构建一套仅需 $10\ \mathrm{ms}$ 因果短帧（帧移 $5\ \mathrm{ms}$、采样率 $16\ \mathrm{kHz}$）的纯 NumPy 接触瞬态检测器只需三步。首先，对第 $\ell$ 帧加汉宁窗做实数 FFT，仅在高频接触带 $\mathcal{K}_{\mathrm{hf}} = \{k \mid f_k \ge f_c\}$（取 $f_c = 2{,}000\ \mathrm{Hz}$）内统计对数平均功率，物理隔绝低频电机噪声：</p>
+<p>$$E_{\mathrm{hf}}[\ell] = 10\log_{10}\!\left(\frac{1}{|\mathcal{K}_{\mathrm{hf}}|}\sum_{k \in \mathcal{K}_{\mathrm{hf}}} \bigl|X[k, \ell]\bigr|^2 + \varepsilon\right) \tag{17-16}$$</p>
+<p>其次，利用初始空载基线帧的<strong>中位数与中位绝对偏差（MAD）</strong>构造抗异常脉冲干扰的鲁棒因果 $z$ 分数：</p>
+<p>$$\tilde{\sigma}_{\mathrm{rob}} = 1.4826 \cdot \mathrm{median}\!\left(\bigl|E_{\mathrm{hf}} - \mathrm{median}(E_{\mathrm{hf}})\bigr|\right), \qquad z[\ell] = \frac{E_{\mathrm{hf}}[\ell] - \mathrm{median}(E_{\mathrm{hf}})}{\tilde{\sigma}_{\mathrm{rob}}} \tag{17-17}$$</p>
+<p>最后，对越过门限 $z[\ell] \ge z_{\mathrm{th}}$ 的连通活跃段，高通滤出高频波形 $x_{\mathrm{hf}}[n]$ 并计算四阶峰度（Kurtosis）与持续时间 $D_{\mathrm{ev}}$：</p>
+<p>$$\kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}{\left(\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^2\right)^2} \tag{17-18}$$</p>
+<p><strong>物理解析与判别基准</strong>：高斯平稳随机摩擦噪声的理论峰度精确为 $\kappa = 3.0$，且物体打滑常持续数百毫秒；而卡扣落位或硬物轻碰呈现极窄指数衰减冲击脉冲，时长仅 $10\sim 40\ \mathrm{ms}$，峰度远高于 $5.0$。</p>
+<p>在实验 <code>E17-09</code> 中，信号由 $85/170/255\ \mathrm{Hz}$ 强电机嗡鸣、$0.80\ \mathrm{s}$ 卡扣撞击与 $1.55\sim 2.00\ \mathrm{s}$ 摩擦打滑合成。高频带通实现 <strong><code>37.48 dB</code></strong> 电机嗡鸣抑制并精准捕获全部 <code>2</code> 次事件：事件 1 在 <code>0.795 s</code> 检出（起音误差仅 <strong><code>5.0 ms</code></strong>）、持续 <code>10.0 ms</code>、高频峰度 <strong><code>10.37</code></strong>（判为 <code>impact_click</code>）；事件 2 在 <code>1.550 s</code> 检出、持续 <code>445.0 ms</code>、峰度 <strong><code>3.71</code></strong>（判为 <code>frictional_slip</code>）。</p>
+<blockquote>
+<p><strong>试听对比 B（具身接触声学与 VoiceGuard 车间急停，共享导出增益 <code>0.7480</code>，请先调低音量，勿开自动播放）</strong>：以下两段 $16\ \mathrm{kHz}$ 音频由 <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> 确定性合成，供读者直接分辨伺服嗡鸣背景下的高频卡扣/打滑微瞬态与车间噪声下的紧急停止指令。</p>
+<table>
+<thead>
+<tr>
+<th>音频文件</th>
+<th>共享增益</th>
+<th>RMS / Peak (dBFS)</th>
+<th>关键声学标定指标</th>
+<th>听觉与检测观察要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch17/audio/ch17_robot_contact_slip_impact.wav"><code>ch17_robot_contact_slip_impact.wav</code></a></td>
+<td><code>0.7480</code></td>
+<td>$-12.71$ / $-4.34$</td>
+<td>嗡鸣抑制 <code>38.28 dB</code>；双事件峰度 <code>11.22</code> vs. <code>4.34</code></td>
+<td>全程低频电机嗡鸣中，$0.80\ \mathrm{s}$ 出现清脆高频“咔哒”卡扣声，$1.55\sim 2.00\ \mathrm{s}$ 出现沙沙高频打滑擦刮声</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch17/audio/ch17_voiceguard_estop_workshop.wav"><code>ch17_voiceguard_estop_workshop.wav</code></a></td>
+<td><code>0.7480</code></td>
+<td>$-17.27$ / $-1.41$</td>
+<td>指令窗 <code>[1.20, 1.56] s</code> 精确标定 <code>+3.0 dB</code> 活跃信噪比</td>
+<td>车间风扇与低频电机底噪之上，$1.20\ \mathrm{s}$ 处突发高频擦音起音与急促高音调“STOP”指令</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<h3 id="sec-17-5-3">17.5.3 <code>VoiceGuard</code> 急停运动学预算与 <code>SocialVLA</code> 提前干预（五步推导）</h3>
+<p>在轮椅搭载助残机械臂（<code>VoiceGuard</code> <code>2611.19984</code>）或桌面人机协作场景中，端到端延迟不再只是“体验好不好”的软指标，而是直接转化为厘米级物理碰撞距离的硬安全边界。</p>
+<h4 id="h4-第一步-物理直觉-2">第一步：物理直觉</h4>
+<p>行驶中的汽车在司机听见鸣笛后不会原地静止，而是先在“反应时间内匀速前冲一段”，踩死刹车后再在“匀减速阶段滑行一段”。机械臂的语音急停服从同一条牛顿运动学规律：若急停命令还要上传云端 LLM 思考、再等机械臂把当前 1 秒开环动作块跑完才生效，机械臂末端早就撞上人体或脆弱器皿了。</p>
+<h4 id="h4-第二步-极小手算玩具例-2">第二步：极小手算玩具例</h4>
+<p>设助残机械臂末端以 $v_0 = 0.35\ \mathrm{m/s}$ 接近用户面部或杯具，最大安全制动减速度 $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$，可用安全净空 $d_{\mathrm{clear}} = 0.15\ \mathrm{m}$（$15\ \mathrm{cm}$）。先算纯机械减速段：$d_{\mathrm{decel}} = 0.35^2 / (2 \times 2.5) = 0.0245\ \mathrm{m} = 2.45\ \mathrm{cm}$。</p>
+<p>现在对比实验 <code>E17-10</code> 中的两条急停通路：</p>
+<ul>
+<li><strong><code>VoiceGuard</code> 本地确定性急停旁路</strong>：音频帧 $20\ \mathrm{ms}$ 加本地轻量声学检测 $35\ \mathrm{ms}$ 加总线制动 $10\ \mathrm{ms}$，总反应时延 $t_{\mathrm{react}} = 65\ \mathrm{ms}$。反应滑行 $0.35 \times 0.065 = 2.275\ \mathrm{cm}$，总制动距离 $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$，留有逾 $10\ \mathrm{cm}$ 安全余量。</li>
+<li><strong>经云端 LLM 加 1.0 s 动作块阻塞的常规 VLA</strong>：叠加 $320\ \mathrm{ms}$ 云端推理与平均半块残余 $500\ \mathrm{ms}$，总反应时延膨胀至 $885\ \mathrm{ms}$。反应滑行冲出 $30.975\ \mathrm{cm}$，总制动距离达 <strong>$\mathbf{33.425\ \mathrm{cm}}$</strong>，超出安全净空逾两倍；最坏满块阻塞（$1{,}385\ \mathrm{ms}$）更狂冲 <strong>$50.92\ \mathrm{cm}$</strong>。</li>
+</ul>
+<h4 id="h4-第三步-零跳步运动学推导与最大安全速度闭式解">第三步：零跳步运动学推导与最大安全速度闭式解</h4>
+<p>记声学采帧、端侧检测、控制总线、高层推理与未中断动作块残余延迟之和为总反应时间 $t_{\mathrm{react}}$（单位 $\mathrm{s}$）。以恒定初速度 $v_0 \ge 0$ 匀速前冲 $t_{\mathrm{react}}$ 后施加最大制动减速度 $a_{\mathrm{brake}} > 0$，总停车距离为：</p>
+<p>$$t_{\mathrm{react}} = t_{\mathrm{frame}} + t_{\mathrm{det}} + t_{\mathrm{bus}} + t_{\mathrm{llm}} + t_{\mathrm{chunk}}, \qquad d_{\mathrm{stop}}(v_0) = \underbrace{v_0\,t_{\mathrm{react}}}_{d_{\mathrm{react}}} + \underbrace{\frac{v_0^2}{2\,a_{\mathrm{brake}}}}_{d_{\mathrm{decel}}} \tag{17-19}$$</p>
+<p>反过来，若安全规范要求 $d_{\mathrm{stop}}(v) \le d_{\mathrm{clear}}$，则最大安全接近速度 $v_{\max}$ 满足一元二次方程 $\frac{1}{2 a_{\mathrm{brake}}}v^2 + t_{\mathrm{react}}\,v - d_{\mathrm{clear}} = 0$。两边同乘 $2 a_{\mathrm{brake}}$ 得 $v^2 + 2 a_{\mathrm{brake}} t_{\mathrm{react}}\,v - 2 a_{\mathrm{brake}} d_{\mathrm{clear}} = 0$，取唯一非负求根解：</p>
+<p>$$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{brake}}\,t_{\mathrm{react}}\bigr)^2 + 2\,a_{\mathrm{brake}}\,d_{\mathrm{clear}}} = a_{\mathrm{brake}}\left(\sqrt{t_{\mathrm{react}}^2 + \frac{2\,d_{\mathrm{clear}}}{a_{\mathrm{brake}}}} - t_{\mathrm{react}}\right) \tag{17-20}$$</p>
+<p><strong>退化极限自检</strong>：当 $t_{\mathrm{react}} \to 0$ 时，式 <code>(17-20)</code> 精确退化为经典匀减速公式 $v_{\max} = \sqrt{2 a_{\mathrm{brake}} d_{\mathrm{clear}}}$。</p>
+<p>反之，当 $t_{\mathrm{react}} \gg \sqrt{2 d_{\mathrm{clear}} / a_{\mathrm{brake}}}$ 时，对根号项作一阶泰勒展开 $\sqrt{1 + u} \approx 1 + u/2$，可得 $v_{\max} \approx d_{\mathrm{clear}} / t_{\mathrm{react}}$；此时系统完全被通信与动作块延迟锁死，单纯加大电机刹车扭矩已无济于事。</p>
+<p>实验 <code>E17-10</code> 精准量化了这一作业效率差距：<code>VoiceGuard</code> 本地旁路允许机械臂在 $15\ \mathrm{cm}$ 净空下以 <strong><code>0.719 m/s</code></strong> 安全运行，而未解耦的 1.0 s 动作块最坏工况被迫将速度压死在 <strong><code>0.107 m/s</code></strong>，作业速度骤降 <strong>$6.7\times$</strong>。</p>
+<p>进一步地，<strong><code>SocialVLA</code></strong>（<code>arXiv:2610.02360</code>）把触发起点从“完整说出停止词”再次前移至<strong>人类下意识的微反应瞬间</strong>：看到机械臂快碰倒水杯时，人往往在吐出“停下！”之前 $200\sim 400\ \mathrm{ms}$ 就已发出倒吸气声并身体后仰。将副语言惊呼概率 $p_g(t)$、视觉退缩概率 $p_v(t)$ 与口头停止概率 $p_s(t)$ 转化为独立对数似然比相加：</p>
+<p>$$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{17-21}$$</p>
+<p>一旦累加对数似然比越过门限 $\theta_{\mathrm{hold}}$，网关即刻向底层控制器下发暂停保持指令。实验 <code>E17-11</code> 显示，在 <code>25 FPS</code> 帧步下，多模态社交网关在 <strong><code>240.0 ms</code></strong> 便触发暂停，而等待完整口头停止词经 ASR 确认需到 <strong><code>560.0 ms</code></strong>，整整提前 <strong><code>320.0 ms</code></strong>，在 <code>0.35 m/s</code> 臂速下直接少滑行 <strong><code>11.20 cm</code></strong>。</p>
+<h4 id="h4-第四步-配套图示导读-2">第四步：配套图示导读</h4>
+<p><img alt="图79 具身 Audio-VLA 接触声学微瞬态检测与 VoiceGuard 急停制动距离运动学包络" src="../figures/fig79_ch17_audiovla_multiclock_control.png" /></p>
+<p>观察<strong>图 79</strong> 时，重点关注两条分界线：左侧展示 $2\ \mathrm{kHz}$ 高频隔离如何在伺服低频嗡鸣之上清晰析出高冲击峰度的卡扣声与平稳打滑带；右侧直观展示随着初速度 $v_0$ 递增，开环动作块曲线迅速冲破 $15\ \mathrm{cm}$ 安全净空红线，而本地确定性 <code>VoiceGuard</code> 曲线始终稳健位于安全区内。</p>
+<h4 id="h4-第五步-失效边界-3">第五步：失效边界</h4>
+<blockquote>
+<p><strong>本节失效边界</strong>：<code>VoiceGuard</code> 局部急停旁路与 <code>SocialVLA</code> 网关虽然突破了云端推理与动作块延迟墙，但仍受限于本地声学与副语言检测的召回–误报权衡；在极端高噪工厂（$\mathrm{SNR} \lt  -5\ \mathrm{dB}$）或高惯量重载工业臂场景中，声学急停可能漏检或受背景惊呼误触，工程上必须与物理急停按钮、力矩限幅及电子安全光幕串联构成硬件冗余层。</p>
+</blockquote>
+<h3 id="sec-17-5-4">17.5.4 智能眼镜与可穿戴端云协同切分</h3>
+<p>2025～2026 年，全天候第一视角（Egocentric）多模态语音智能体正式走出实验室，分化出<strong>纯音频 AI 眼镜</strong>与<strong>带波导平视显示的 AR 眼镜</strong>两条产品线：</p>
+<ul>
+<li><strong>Meta Ray-Ban Display（<code>$799</code>）与 Meta Neural Band</strong>：在轻量化镜腿中集成开放式扬声器、1,200 万像素第一视角摄像头与单目 $600\times 600$ 波导显示（最高 $5{,}000\ \mathrm{nits}$ 亮度），配合腕部<strong>表面肌电（sEMG）Neural Band</strong> 实现静默微手势确认（sEMG 神经接口原理详见第 18 章），驱动对话助手与实时化身。</li>
+<li><strong>Google Android XR + Project Astra</strong>：联合 Samsung 与 Qualcomm 及眼镜伙伴（Warby Parker、Gentle Monster、XREAL Aura），运行 <strong>Gemini Live / Project Astra</strong>，支持基于第一视角画面的地标口语导航（如“在前面黄色房子处左转”）、实时字幕翻译与主动记忆提醒。</li>
+</ul>
+<p>智能眼镜仅配备 $150\sim 300\ \mathrm{mAh}$ 微型电池，并受限于太阳穴严苛温升红线（典型持续功耗上限 $\le 800\ \mathrm{mW}$）。在这种物理包络下，持续通过蓝牙或蜂窝链路把 $1080\mathrm{p}$ 视频与 $48\ \mathrm{kHz}$ 音频推向云端会迅速拖垮续航与散热。</p>
+<p>记电池容量为 $C_{\mathrm{mAh}}$、标称电压为 $V_{\mathrm{bat}}$，系统常耗与端侧低功耗前端（唤醒词、VAD、定向波束成形与边缘视觉变更触发）功耗分别为 $P_{\mathrm{base}}$ 与 $P_{\mathrm{edge}}$，云端全模态推流激活时的射频与编码增量功耗为 $P_{\mathrm{cloud}}$、占空比为 $\rho_{\mathrm{cloud}} \in [0, 1]$，则平均功耗与续航为：</p>
+<p>$$P_{\mathrm{avg}}(\rho_{\mathrm{cloud}}) = P_{\mathrm{base}} + P_{\mathrm{edge}} + \rho_{\mathrm{cloud}}\,P_{\mathrm{cloud}}, \qquad T_{\mathrm{run}} = \frac{60\,C_{\mathrm{mAh}}\,V_{\mathrm{bat}}}{P_{\mathrm{avg}}(\rho_{\mathrm{cloud}})}\ \mathrm{min} \tag{17-22}$$</p>
+<p>实验 <code>E17-12</code> 按 Snapdragon AR1/AR2 级典型眼镜规格核算：电池容量 $200\ \mathrm{mAh} / 3.85\ \mathrm{V}$ 折合 <code>770.0 mWh</code>。若全时开启云端音视频推流（$\rho_{\mathrm{cloud}} = 1.0$），整机功耗飙至 <strong><code>1,655.0 mW</code></strong>，严重击穿 $800\ \mathrm{mW}$ 温控天花板，电池仅撑 <strong><code>27.9 分钟</code></strong> 便耗尽。</p>
+<p>改用端云协同门控后，镜端常驻极低功耗唤醒、VAD 与局部视觉变更检测，仅在有效口语意图或场景异动时以 $\rho_{\mathrm{cloud}} = 8\%$ 占空比唤醒云端 WebSocket。此时平均功耗骤降至 <strong><code>321.0 mW</code></strong>（稳居温控安全带内），连续佩戴续航跃升 <strong><code>5.16×</code></strong> 至 <strong><code>143.9 分钟</code></strong>，同时本地波导显示维持 $\lt  20\ \mathrm{ms}$ 动到光延迟。</p>
+<hr />
+<h2 id="sec-17-6">17.6 失效边界总表与 12 道零 GPU 练习（E17-01 ～ E17-12）</h2>
+<h3 id="sec-17-6-1">17.6.1 全章核心机制失效边界总表</h3>
+<p>运行零 GPU 实验前，先用一张速查表收束本章四组多时钟音频驱动机制的一句话可证伪失效边界与工程替代手段：</p>
+<table>
+<thead>
+<tr>
+<th>机制模块</th>
+<th>适用前提</th>
+<th>一句话可证伪失效边界</th>
+<th>工程替代或补救手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>实时音频驱动数字人与 PTS 复用</strong></td>
+<td>有界渲染时延下的特写 WebRTC 交互数字人</td>
+<td>未经 PTS 锁相复用直发 TTS 会引发 $>+150\ \mathrm{ms}$ 声音超前；开环 AR 扩散无锚点时误差按 $\sqrt{t}$ 发散，60 s 后五官溶化；LivePortrait/Ditto 内嵌 InsightFace 存在非商用许可阻塞</td>
+<td>由 Avatar Worker 按式 <code>(17-3)</code> 持音锁相；启用双锚点时间强制（式 <code>(17-10)</code>）与 $120\ \mathrm{ms}$ 打断升余弦阻尼；商业上线前替换商用清白人脸检测器</td>
+</tr>
+<tr>
+<td><strong>ASD 与 AV-ASR 视觉融合</strong></td>
+<td>多人嘈杂场景（$-10\sim +5\ \mathrm{dB}$）近景正脸对话</td>
+<td>声音彻底淹没时唇读撞上约 $36\%$ 同口型音素（<code>/p,b,m/</code>）物理天花板；遮挡口罩或侧脸大偏角导致唇动信号坍塌</td>
+<td>联用第 14 章阵列波束成形与 DOA 方位锁定；干净高信噪比场景动态关闭视觉唇读分支省算力</td>
+</tr>
+<tr>
+<td><strong>实时看屏与 Voice-to-GUI</strong></td>
+<td>长耗时网页或桌面多步异步任务操控</td>
+<td>固定高帧率上传触发词元账单暴涨；网络拥塞不丢旧帧引发跨时空幻觉；无确认门控时语音误识别会直接触发不可逆付款或删库</td>
+<td>启用 <code>1.0 / 0.3 FPS</code> 自适应抽帧与丢旧保新策略；优先 DOM/a11y 树定位；强制落实 <code>AWAITING_VOICE_CONFIRMATION</code> 状态机与打断回滚</td>
+</tr>
+<tr>
+<td><strong>具身 Audio-VLA 与智能眼镜端云</strong></td>
+<td>接触敏感装配、人机协作助残机械臂与全天候可穿戴设备</td>
+<td>开环 $0.5\sim 2.0\ \mathrm{s}$ 动作块叠加云端推理会将急停距离拉长至 $>30\ \mathrm{cm}$ 击穿安全净空；智能眼镜全时云推流功耗超 $1.6\ \mathrm{W}$ 在 30 分钟内耗尽电池</td>
+<td>解耦 $\lt 100\ \mathrm{ms}$ 本地硬件急停旁路（VoiceGuard）叠加副语言网关（SocialVLA）与硬件光幕；智能眼镜改用端侧低功耗门控按需唤醒云端</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-17-6-2">17.6.2 12 道零 GPU 练习（E17-01 ～ E17-12）</h3>
+<p>以下 12 道练习均配有纯 NumPy 零 GPU 确定性实现，入口位于 <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a>，核心算法位于 <a href="../codes/chapters/ch17/core/multiclock_avatar_vla.py"><code>multiclock_avatar_vla.py</code></a>，4 段配套确定性试听音频由 <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> 生成。在仓库根目录运行以下命令即可一次性验证全部 12 组数值与音频资产（总执行耗时 $\lt  0.25\ \mathrm{s}$）：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch17.chapter17_experiments
+.venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --check
+</code></pre>
+<ol>
+<li><strong><code>E17-01</code> ITU-R BT.1359 不对称窗口与 Avatar Worker PTS 复用</strong>：检验 <code>[-150, -120, -60, 0, +40, +60] ms</code> 六组探针的分区状态（确认 <code>-60 ms</code> 与 <code>+40 ms</code> 过关、<code>-120 ms</code> 越过特写严窗但留在通用可察觉带内），核算未复用直发产生的 <code>+250.0 ms</code> 超前违例与锁相复用后 <code>20.0 ms</code> 量化上界及 <code>405.0 ms</code> 音视频首包时延。</li>
+<li><strong><code>E17-02</code> SyncNet <code>LSE-D / LSE-C</code> 偏移恢复与盲点反例</strong>：在 <code>4.8 s</code>、<code>25 FPS</code> 音画嵌入上对比零偏移对齐（<code>LSE-D = 0.0</code>、<code>LSE-C = 1.4062</code>）、滞后 3 帧加噪（精准恢复 <code>-119.83 ms</code>、<code>LSE-D = 0.2977</code>、<code>LSE-C = 1.1015</code>）与随机嘴型（<code>LSE-D = 1.3664</code>、<code>LSE-C = 0.0313</code>），验证为何高 <code>LSE-C</code> 不能单独排除恒定全局偏斜。</li>
+<li><strong><code>E17-03</code> 多时钟周期核算、一小时 100 ppm SRO 漂移与 <code>25 Hz -&gt; 90 Hz</code> 重采样</strong>：验证 <code>3DGS / 口型 = 3.6×</code> 非整数倍时钟比、60 分钟 <code>100 ppm</code> 晶振累计漂移达 <code>360.0 ms</code>、<code>25 Hz</code> 零阶保持均方根陈旧度 <code>11.547 ms</code>，以及因果 ZOH（RMSE <code>0.1247</code>、最大跳变 <code>0.3090</code>）、FOH（<code>0.06468</code>）与 1 帧前瞻线性插值（<code>0.01253</code>、前瞻 <code>40.0 ms</code>）的精度–延迟权衡。</li>
+<li><strong><code>E17-04</code> 分钟级开环自回归漂移 vs. 双锚点平稳收敛</strong>：在 <code>1,500</code> 帧（<code>60 s @ 25 FPS</code>）64 次试验上验证开环 AR 末帧 RMS 发散至 <code>1.0049</code>（解析 <code>0.9682</code>），而双锚点强制（$\alpha = 0.18$）稳态收敛在 <code>0.0446</code>（解析极限 <code>0.0437</code>），长程误差削减 <code>22.51×</code>。</li>
+<li><strong><code>E17-05</code> 全双工打断三模式对比与双轨倾听韵律相关</strong>：对比硬截断（峰值速度 <code>0.5713</code>、加速度 <code>0.5718</code>）、排空 8 帧队列（<code>320.0 ms</code> 无声空嚼）与 <code>120 ms</code> 升余弦阻尼淡化（速度降至 <code>0.2987</code> 压降 <code>1.91×</code>、加速度降至 <code>0.1527</code>），并核验因果双轨点头轨迹（峰相关 <code>0.4796</code>）相对 3 秒静态循环（<code>-0.0153</code>）的临场感提升。</li>
+<li><strong><code>E17-06</code> 三人脸主动说话人检测（ASD）与 AV-ASR 同口型天花板</strong>：验证三人场景下音频–唇动融合把目标人脸后验从纯 VAD 的 <code>0.3067</code> 推升至 <code>0.8770</code>（信息增益 <code>1.2668</code> 比特）；在 <code>-5 dB</code> 噪声下把错率从 <code>71.96%</code> 压至 <code>26.46%</code>（$20\%$ 错率点等效增益 <code>+5.36 dB</code>），同时暴露 <code>-15 dB</code> 处逼近 <code>35.35%</code> 的同口型物理天花板。</li>
+<li><strong><code>E17-07</code> 实时看屏自适应抽帧词元与费用账本</strong>：核算 1 小时屏幕助手在 <code>25%</code> 活跃占比下采用 <code>1.0 / 0.3 FPS</code> 策略的有效帧率 <code>0.475 FPS</code>、词元量 <code>441,180</code>，较固定 <code>1.0 FPS</code> 省 <code>52.50%</code>、纯空闲省 <code>70.00%</code>、较 <code>5.0 FPS</code> 省 <code>90.50%</code>，每小时视觉费用从 <code>$4.644</code> 降至 <code>$0.4412</code>。</li>
+<li><strong><code>E17-08</code> Voice-to-GUI 混合定位、打断回滚与不可逆确认门控</strong>：在四步操作轨迹上验证未授权汇款触发 <code>AWAITING_VOICE_CONFIRMATION</code> 阻塞；授权执行总耗时 <code>2.60 s</code>（其中单步像素回退占 <code>1.40 s</code>）；<code>t = 1.10 s</code> 语音插话触发 <code>INTERRUPTED_AND_ROLLED_BACK</code>，精准回滚前两步并取消后两步。</li>
+<li><strong><code>E17-09</code> Audio-VLA 接触声学高频隔离与撞击/打滑峰度鉴别</strong>：在强伺服低频嗡鸣之上验证 <code>2 kHz</code> 高频带通实现 <code>37.48 dB</code> 嗡鸣抑制，以 <code>5.0 ms</code> 起音误差准确捕获 <code>0.795 s</code> 卡扣撞击（持续 <code>10.0 ms</code>、峰度 <code>10.37</code>）与 <code>1.55 s</code> 持续打滑（持续 <code>445.0 ms</code>、峰度 <code>3.71</code>）。</li>
+<li><strong><code>E17-10</code> <code>VoiceGuard</code> 本地急停运动学包络 vs. 动作块延迟墙</strong>：在 <code>v0 = 0.35 m/s</code>、<code>a_brake = 2.5 m/s^2</code>、<code>15 cm</code> 净空下，验证 <code>65.0 ms</code> 本地急停制动距离仅 <code>4.72 cm</code>（安全，允许速度上限 <code>0.719 m/s</code>），而 <code>885.0 ms</code> 平均动作块阻塞冲出 <code>33.42 cm</code>（违例），最坏满块更达 <code>50.92 cm</code>（速度上限被迫压至 <code>0.107 m/s</code>）。</li>
+<li><strong><code>E17-11</code> <code>SocialVLA</code> 副语言惊呼与视觉退缩多模态提前干预</strong>：计算因果对数似然比融合曲线，验证多模态社交网关在 <code>240.0 ms</code> 触发暂停，较等待完整口头停止词（<code>560.0 ms</code>）抢出 <code>320.0 ms</code>，在 <code>0.35 m/s</code> 臂速下避免 <code>11.20 cm</code> 额外滑行。</li>
+<li><strong><code>E17-12</code> 智能眼镜 <code>770 mWh</code> 端云协同功耗与温控续航核算</strong>：对比全时云端推流（<code>1,655.0 mW</code> 击穿 <code>800 mW</code> 热上限，续航仅 <code>27.9 min</code>）与 <code>8%</code> 占空比端侧门控（<code>321.0 mW</code> 温控达标，续航跃升 <code>5.16×</code> 至 <code>143.9 min</code>）。</li>
+</ol>
+<hr />
+<h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
+<ol>
+<li>ITU-R Recommendation BT.1359-1 (1998). <em>Relative Timing of Sound and Vision for Broadcasting</em>; EBU Recommendation R37 (2007). <em>The Relative Timing of the Sound and Vision Components of a Television Signal</em>.</li>
+<li>Chung, J. S., &amp; Zisserman, A. (2016). <em>Out of Time: Automated Lip Sync in the Wild</em> (SyncNet). ACCV Workshop.</li>
+<li>Prajwal, K. R., Mukhopadhyay, R., Namboodiri, V. P., &amp; Jawahar, C. V. (2020). <em>A Lip Sync Expert Is All You Need for Speech to Lip Generation in the Wild</em> (Wav2Lip). <code>arXiv:2008.10010</code>.</li>
+<li>Guo, J., Zhang, D., Liu, X., et al. (2024). <em>LivePortrait: Efficient Portrait Animation with Stitching and Retargeting Control</em>. <code>arXiv:2407.03168</code>.</li>
+<li>Zhang, Y., Liu, M., Chen, Z., et al. (2024). <em>MuseTalk: Real-Time High Quality Lip Synchronization with Latent Space Inpainting</em>. <code>arXiv:2410.10122</code>.</li>
+<li>Li, T., Zheng, R., Yang, M., Chen, J., &amp; Yang, M. (2024). <em>Ditto: Motion-Space Diffusion for Controllable Realtime Talking Head Synthesis</em>. <code>arXiv:2411.19509</code>.</li>
+<li>Xu, M., Li, H., Su, Q., et al. (2024). <em>Hallo</em> / <em>Hallo2</em> / <em>Hallo3: Hierarchical Audio-Driven Portrait Image Animation</em>. <code>arXiv:2406.08801</code>; <code>arXiv:2410.07718</code>; <code>arXiv:2412.00733</code>.</li>
+<li>Ji, X., Hu, X., Xu, Z., et al. (2024). <em>Sonic: Shifting Focus to Global Audio Perception in Portrait Animation</em>. <code>arXiv:2411.16331</code>.</li>
+<li>Chen, Z., Cao, J., Chen, Z., Li, Y., &amp; Ma, C. (2024/2025). <em>EchoMimic</em> / <em>EchoMimicV2</em> / <em>EchoMimicV3: Unified Multi-Modal and Multi-Task Human Animation</em>. <code>arXiv:2407.08136</code>; <code>arXiv:2411.10061</code>; <code>arXiv:2507.03905</code>.</li>
+<li>Zhu, Y., et al. (2024). <em>INFP: Audio-Driven Interactive Head Generation in Dyadic Conversations</em>. <code>arXiv:2412.04037</code>.</li>
+<li>Lin, G., Jiang, J., Yang, J., et al. (2025). <em>OmniHuman-1</em> &amp; <em>OmniHuman-1.5: Instilling an Active Mind in Avatars via Cognitive Simulation</em>. <code>arXiv:2502.01061</code>; <code>arXiv:2508.19209</code>.</li>
+<li>Chen, J., Hu, J., Wang, G., et al. (2025). <em>TaoAvatar: Real-Time Lifelike Full-Body Talking Avatars for Augmented Reality via 3D Gaussian Splatting</em>. <code>arXiv:2503.17032</code>.</li>
+<li>Peng, Z., et al. (2025). <em>DualTalk: Dual-Speaker Interaction for 3D Talking Head Conversations</em>. <code>arXiv:2505.18096</code>.</li>
+<li>Huang, Y., Guo, H., Wu, F., et al. (2025). <em>Live Avatar: Streaming Real-time Audio-Driven Avatar Generation with Infinite Length</em>. <code>arXiv:2512.04677</code>.</li>
+<li>Li, Z., Pun, C.-M., Fang, C., Wang, J., &amp; Cun, X. (2025). <em>PersonaLive! Expressive Portrait Image Animation for Live Streaming</em>. <code>arXiv:2512.11253</code>.</li>
+<li>Ki, T., Jang, S., Jo, J., Yoon, J., &amp; Hwang, S. J. (2026). <em>Avatar Forcing: Real-Time Interactive Head Avatar Generation for Natural Conversation</em>. CVPR 2026, <code>arXiv:2601.00664</code>.</li>
+<li>Cui, L., Hu, W., Zhang, W., Yang, Z., Shi, F., &amp; Liu, X. (2026). <em>AvatarForcing: One-Step Streaming Talking Avatars via Local-Future Sliding-Window Denoising</em>. <code>arXiv:2603.14331</code>.</li>
+<li>OpenBMB Team (2026). <em>MiniCPM-o 4.5 Technical Report</em>. <code>arXiv:2604.27393</code>.</li>
+<li>Liu, X., Fu, C., Yan, C., et al. (2025). <em>VITA-E: Natural Embodied Interaction with Concurrent Seeing, Hearing, Speaking, and Acting</em>. <code>arXiv:2510.21817</code>.</li>
+<li>Wei, X., Zhang, H., Cao, X., et al. (2025). <em>Audio-VLA: Adding Contact Audio Perception to Vision-Language-Action Model for Robotic Manipulation</em>. <code>arXiv:2511.09958</code>.</li>
+<li>Nie, C., Deng, T., Wang, G., Liu, Z., &amp; Wang, H. (2026). <em>Towards the Vision-Sound-Language-Action Paradigm: The HEAR Framework for Sound-Centric Manipulation</em>. IJRR, <code>arXiv:2603.16086</code>.</li>
+<li>Konstantinova, S., Cabrera, M. A., Lykov, A., &amp; Tsetserukou, D. (2026). <em>SocialVLA: A Social Perception Gateway for Human-Reaction-Based Failure Detection and Recovery in VLA Manipulation</em>. <code>arXiv:2610.02360</code>.</li>
+<li>Fan, J., Xu, R., Xia, J., et al. (2026). <em>Listen Before Act: Audio-Conditioned Robot Manipulation with ListenVLA</em>. <code>arXiv:2610.16313</code>.</li>
+<li>Xiao, B., &amp; Cossovich, R. (2026). <em>VoiceGuard: An Audio-Native LLM-VLA Pipeline for Wheelchair-Mounted Assistive Manipulation</em>. <code>arXiv:2611.19984</code>.</li>
+</ol>
+    <nav class="pager" aria-label="章节翻页"><a href="16_safety-watermarking-privacy.html">← 第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学 →</a></nav>
+    <footer class="footer-meta">
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b7170b2df39e</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

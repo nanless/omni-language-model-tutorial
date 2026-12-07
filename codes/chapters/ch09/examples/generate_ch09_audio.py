@@ -1,0 +1,471 @@
+"""Generate 10 deterministic Chapter 9 STEREO (Ch0=User, Ch1=System) audio
+demonstrations + MANIFEST.json (zero GPU).
+
+Usage (from repository root):
+    .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio
+    .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --check
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import math
+import os
+from pathlib import Path
+import sys
+import tempfile
+import wave
+
+import numpy as np
+
+from codes.chapters.ch00.io_contracts import (
+    same_metadata,
+    strict_json_loads,
+    validate_asset_directory,
+    write_json_report,
+)
+from codes.chapters.ch09.core.vad_eot_hangover import nlms_aec_cancel
+
+SAMPLE_RATE = 16000
+DURATION_S = 3.20
+N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 51200 samples per channel
+SEED = 202609
+
+AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+MANIFEST_NAME = "MANIFEST.json"
+EXPECTED_WAVS = (
+    "ch09_01_smooth_trp_200ms.wav",
+    "ch09_02_sluggish_vad_1200ms.wav",
+    "ch09_03_hesitation_premature_cutoff.wav",
+    "ch09_04_hesitation_eot_hold.wav",
+    "ch09_05_backchannel_through_dual.wav",
+    "ch09_06_backchannel_false_halt.wav",
+    "ch09_07_true_bargein_yield.wav",
+    "ch09_08_echo_self_interrupt_loop.wav",
+    "ch09_09_aec_clean_bargein.wav",
+    "ch09_10_personaplex_440hz_prefill.wav",
+)
+EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
+
+
+def _synth_voice_track(
+    n_samples: int,
+    sample_rate: int,
+    *,
+    f0_base: float,
+    formant_scale: float,
+    syllables: list[tuple[float, float, list[tuple[float, float]], float]],
+    seed_offset: int,
+    pitch_contour: str = "falling",
+) -> np.ndarray:
+    """Deterministic formant speech-like synthesizer with controllable prosody & amplitude.
+
+    Each syllable tuple is (start_s, end_s, formants, gain).
+    """
+    t = np.arange(n_samples, dtype=np.float64) / sample_rate
+    rng = np.random.default_rng(SEED + seed_offset)
+
+    # Global prosodic pitch drift (falling = finality, rising = hesitation/question)
+    if pitch_contour == "falling":
+        drift = 1.0 + 0.08 * np.cos(np.pi * t / max(t[-1], 1e-6))
+    elif pitch_contour == "flat_hesitate":
+        drift = 1.0 + 0.02 * np.sin(2.0 * np.pi * 0.8 * t)
+    else:
+        drift = 1.0 + 0.07 * np.sin(2.0 * np.pi * 1.1 * t)
+
+    f0 = f0_base * drift + 0.05 * f0_base * np.sin(2.0 * np.pi * 2.2 * t + 0.4 * seed_offset)
+    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
+    sig = np.zeros(n_samples, dtype=np.float64)
+    max_harm = min(20, int((sample_rate * 0.42) / max(f0_base, 80.0)))
+
+    for start_s, end_s, formants, amp in syllables:
+        s0 = max(0, int(round(start_s * sample_rate)))
+        s1 = min(n_samples, int(round(end_s * sample_rate)))
+        if s1 <= s0:
+            continue
+        seg_len = s1 - s0
+        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
+        env_t = np.sin(np.pi * u) ** 0.75
+        f0_seg = f0[s0:s1]
+        ph_seg = phase[s0:s1]
+
+        seg_sig = np.zeros(seg_len, dtype=np.float64)
+        for h in range(1, max_harm + 1):
+            fh = h * f0_seg
+            spec_env = np.zeros(seg_len, dtype=np.float64)
+            for fc, bw in formants:
+                fc_s = fc * formant_scale
+                bw_s = bw * formant_scale
+                spec_env += 1.0 / (1.0 + ((fh - fc_s) / bw_s) ** 2)
+            seg_sig += (spec_env / (h ** 0.78)) * np.sin(h * ph_seg)
+
+        burst_n = min(int(0.018 * sample_rate), seg_len)
+        white = rng.standard_normal(burst_n)
+        hp = np.diff(white, prepend=white[0])
+        seg_sig[:burst_n] += 0.10 * hp * np.hanning(burst_n)
+
+        seg_peak = float(np.max(np.abs(seg_sig))) + 1e-12
+        sig[s0:s1] += amp * (seg_sig / seg_peak) * env_t
+
+    return sig
+
+
+def _encode_stereo_pcm16_wav_bytes(
+    ch0_user: np.ndarray,
+    ch1_sys: np.ndarray,
+    sample_rate: int = SAMPLE_RATE,
+) -> bytes:
+    """Interleave stereo [Ch0=User, Ch1=System] as 16-bit PCM WAV bytes."""
+    left = np.clip(ch0_user, -1.0, 1.0)
+    right = np.clip(ch1_sys, -1.0, 1.0)
+    stereo = np.stack([left, right], axis=1)
+    pcm = np.round(stereo * 32767.0).astype("<i2")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+def _channel_stats(sig: np.ndarray) -> tuple[float, float]:
+    rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-12
+    peak = float(np.max(np.abs(sig))) + 1e-12
+    return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
+
+
+def synthesize_all_ch09_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 10 deterministic stereo (Ch0=User, Ch1=System) WAVs + MANIFEST."""
+    rng = np.random.default_rng(SEED)
+    t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
+
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
+
+    # User voice: lower baritone f0=125 Hz, formant_scale=0.95 (Left / Ch0)
+    # System voice: brighter soprano f0=225 Hz, formant_scale=1.22 (Right / Ch1)
+    def usr(syls, seed_off, contour="falling"):
+        return _synth_voice_track(
+            N_SAMPLES, SAMPLE_RATE, f0_base=125.0, formant_scale=0.95,
+            syllables=syls, seed_offset=seed_off, pitch_contour=contour,
+        )
+
+    def sys_v(syls, seed_off, contour="falling"):
+        return _synth_voice_track(
+            N_SAMPLES, SAMPLE_RATE, f0_base=225.0, formant_scale=1.22,
+            syllables=syls, seed_offset=seed_off, pitch_contour=contour,
+        )
+
+    # --- Group A: Turn-Taking, Endpointing & PersonaPlex 440 Hz Prefill (5 files) ---
+    # 01: Smooth human-like 200 ms TRP gap (User [0.10, 1.35], Sys [1.55, 3.00])
+    u01 = usr([(0.10, 0.48, v_a, 0.80), (0.52, 0.90, v_e, 0.80), (0.94, 1.35, v_o, 0.78)], 11, "falling")
+    s01 = sys_v([(1.55, 1.98, v_i, 0.80), (2.04, 2.50, v_a, 0.80), (2.56, 3.00, v_u, 0.78)], 12, "falling")
+
+    # 02: Sluggish 1200 ms acoustic VAD silence timeout (User [0.10, 1.35], Sys [2.55, 3.12])
+    u02 = u01.copy()
+    s02 = sys_v([(2.55, 2.82, v_i, 0.80), (2.85, 3.12, v_a, 0.78)], 14, "falling")
+
+    # 03: Hesitation pause premature cutoff (User pauses 450 ms [0.90, 1.35]; naive VAD hijacks at 1.20 s)
+    u_hes = usr(
+        [(0.10, 0.46, v_a, 0.80), (0.50, 0.90, v_e, 0.78), (1.35, 1.80, v_o, 0.82), (1.85, 2.30, v_u, 0.80)],
+        15, "flat_hesitate",
+    )
+    s03 = sys_v([(1.20, 1.62, v_i, 0.80), (1.66, 2.08, v_a, 0.78)], 16, "falling")
+
+    # 04: Semantic/prosodic EOT hold rescue (same User hesitation; System holds WAIT and replies at 2.50 s)
+    u04 = u_hes.copy()
+    s04 = sys_v([(2.50, 2.80, v_i, 0.80), (2.84, 3.12, v_e, 0.78)], 18, "falling")
+
+    # 10: PersonaPlex 440 Hz pure-sine sentinel on Ch0 during voice+text prefill, then live duplex
+    u10 = np.zeros(N_SAMPLES, dtype=np.float64)
+    p_end = int(1.50 * SAMPLE_RATE)
+    env_440 = np.ones(p_end, dtype=np.float64)
+    fade = int(0.015 * SAMPLE_RATE)
+    env_440[:fade] = np.linspace(0.0, 1.0, fade)
+    env_440[-fade:] = np.linspace(1.0, 0.0, fade)
+    u10[:p_end] = 0.42 * np.sin(2.0 * np.pi * 440.0 * t[:p_end]) * env_440
+    # Live user turn after prefill delimiter [1.65, 2.45] s
+    u10 += usr([(1.65, 2.02, v_a, 0.80), (2.06, 2.45, v_o, 0.78)], 20, "falling")
+    # Ch1: [0.05, 1.05] voice prompt conditioning timbre; [1.10, 1.50] silence during text role prompt;
+    #      [2.52, 3.12] live PersonaPlex reply (70 ms smooth turn gap!)
+    s10 = sys_v(
+        [(0.08, 0.52, v_e, 0.76), (0.58, 1.04, v_i, 0.76), (2.52, 2.82, v_a, 0.80), (2.86, 3.12, v_o, 0.78)],
+        21, "falling",
+    )
+
+    group_a_raw = {
+        "ch09_01_smooth_trp_200ms.wav": (u01, s01),
+        "ch09_02_sluggish_vad_1200ms.wav": (u02, s02),
+        "ch09_03_hesitation_premature_cutoff.wav": (u_hes, s03),
+        "ch09_04_hesitation_eot_hold.wav": (u04, s04),
+        "ch09_10_personaplex_440hz_prefill.wav": (u10, s10),
+    }
+    peak_a = max(
+        max(float(np.max(np.abs(u))), float(np.max(np.abs(s))))
+        for u, s in group_a_raw.values()
+    )
+    gain_a = round(0.85 / max(peak_a, 1e-12), 6)
+    group_a = {k: (u * gain_a, s * gain_a) for k, (u, s) in group_a_raw.items()}
+
+    # --- Group B: Overlap, Backchannel, Barge-In & Echo/AEC Diagnostics (5 files) ---
+    # 05: Non-interrupting user backchannel ("uh-huh" [1.10, 1.42] s) while System stays fluent
+    s05 = sys_v(
+        [
+            (0.15, 0.62, v_e, 0.80),
+            (0.68, 1.18, v_a, 0.80),
+            (1.22, 1.72, v_i, 0.80),
+            (1.78, 2.30, v_o, 0.80),
+            (2.36, 2.95, v_u, 0.78),
+        ],
+        22, "falling",
+    )
+    u05 = usr([(1.10, 1.42, v_o, 0.56)], 23, "flat_hesitate")  # gentle short backchannel
+
+    # 06: Naive VAD false halt on same user backchannel (System abruptly cut at 1.18 s, awkward restart 2.15 s)
+    u06 = u05.copy()
+    s06 = sys_v(
+        [
+            (0.15, 0.62, v_e, 0.80),
+            (0.68, 1.18, v_a, 0.80),
+            # Abrupt false halt across [1.18, 2.15] s
+            (2.15, 2.58, v_i, 0.78),
+            (2.64, 3.05, v_o, 0.76),
+        ],
+        24, "falling",
+    )
+
+    # 07: True floor-seizing barge-in (System yields within 150 ms of 1.30 s interrupt and answers new intent)
+    s07 = sys_v(
+        [
+            (0.10, 0.60, v_a, 0.80),
+            (0.66, 1.18, v_e, 0.80),
+            (1.22, 1.45, v_i, 0.65),  # fades/yields promptly at 1.45 s
+            (2.65, 3.12, v_o, 0.80),  # answers new user intent
+        ],
+        25, "falling",
+    )
+    u07 = usr(
+        [(1.30, 1.66, v_a, 0.86), (1.70, 2.08, v_i, 0.86), (2.12, 2.45, v_e, 0.84)],
+        26, "falling",
+    )
+
+    # 08 & 09: Acoustic echo self-interruption loop vs NLMS AEC cleaned barge-in
+    # System speaks continuously [0.10, 1.80] s (in 08, echo causes stutter gaps; in 09, smooth until 1.65 s barge-in)
+    s08 = sys_v(
+        [
+            (0.10, 0.42, v_e, 0.80),  # self-interrupted at 0.42 s
+            (0.82, 1.16, v_a, 0.80),  # retries, self-interrupted again at 1.16 s
+            (1.56, 1.90, v_i, 0.80),  # retries, self-interrupted again at 1.90 s
+            (2.32, 2.70, v_o, 0.78),
+        ],
+        27, "falling",
+    )
+    h_room = np.zeros(48, dtype=np.float64)
+    h_room[18] = 0.40
+    h_room[25] = -0.14
+    h_room[33] = 0.07
+    u08_echo = np.convolve(s08, h_room)[:N_SAMPLES] + 0.002 * rng.standard_normal(N_SAMPLES)
+
+    # 09: Continuous far-end system speech [0.10, 1.80] s + genuine user barge-in [1.65, 2.55] s
+    #     System yields at 1.80 s and replies cleanly at [2.72, 3.12] s
+    s09 = sys_v(
+        [
+            (0.10, 0.62, v_e, 0.80),
+            (0.68, 1.22, v_a, 0.80),
+            (1.28, 1.80, v_i, 0.78),
+            (2.72, 3.12, v_u, 0.80),
+        ],
+        28, "falling",
+    )
+    u09_near = usr([(1.65, 2.08, v_a, 0.84), (2.12, 2.55, v_o, 0.82)], 29, "falling")
+    u09_mic_raw = np.convolve(s09, h_room)[:N_SAMPLES] + u09_near + 0.002 * rng.standard_normal(N_SAMPLES)
+    aec_run = nlms_aec_cancel(u09_mic_raw, s09, filter_len=48, mu=0.58, eps=1e-4)
+    u09_cleaned = aec_run["residual"]
+
+    # Measure ERLE on echo-only steady region [0.45, 1.55] s
+    c0, c1 = int(0.45 * SAMPLE_RATE), int(1.55 * SAMPLE_RATE)
+    aec_erle_db = round(
+        10.0 * math.log10(
+            (float(np.mean(u09_mic_raw[c0:c1] ** 2)) + 1e-18)
+            / (float(np.mean(u09_cleaned[c0:c1] ** 2)) + 1e-18)
+        ),
+        2,
+    )
+
+    group_b_raw = {
+        "ch09_05_backchannel_through_dual.wav": (u05, s05),
+        "ch09_06_backchannel_false_halt.wav": (u06, s06),
+        "ch09_07_true_bargein_yield.wav": (u07, s07),
+        "ch09_08_echo_self_interrupt_loop.wav": (u08_echo, s08),
+        "ch09_09_aec_clean_bargein.wav": (u09_cleaned, s09),
+    }
+    peak_b = max(
+        max(float(np.max(np.abs(u))), float(np.max(np.abs(s))))
+        for u, s in group_b_raw.values()
+    )
+    gain_b = round(0.85 / max(peak_b, 1e-12), 6)
+    group_b = {k: (u * gain_b, s * gain_b) for k, (u, s) in group_b_raw.items()}
+
+    all_stereo = {**group_a, **group_b}
+    meta_desc = {
+        "ch09_01_smooth_trp_200ms.wav": (
+            "turn_taking_eot", gain_a,
+            "Stereo Ch0=User [0.10-1.35s], Ch1=System [1.55-3.00s]: crisp 200 ms human-like TRP turn handoff",
+        ),
+        "ch09_02_sluggish_vad_1200ms.wav": (
+            "turn_taking_eot", gain_a,
+            "Stereo Ch0=User [0.10-1.35s], Ch1=System [2.55-3.12s]: awkward 1200 ms fixed acoustic VAD dead air",
+        ),
+        "ch09_03_hesitation_premature_cutoff.wav": (
+            "turn_taking_eot", gain_a,
+            "Stereo Ch0=User mid-turn 450 ms hesitation [0.90-1.35s]; Ch1=System prematurely hijacks floor at 1.20s",
+        ),
+        "ch09_04_hesitation_eot_hold.wav": (
+            "turn_taking_eot", gain_a,
+            "Stereo Ch0=User mid-turn hesitation [0.90-1.35s]; Ch1=System holds WAIT and replies smoothly at 2.50s",
+        ),
+        "ch09_05_backchannel_through_dual.wav": (
+            "overlap_bargein_aec", gain_b,
+            "Stereo Ch1=System fluent [0.15-2.95s]; Ch0=User gentle 320 ms backchannel [1.10-1.42s] in DUAL state",
+        ),
+        "ch09_06_backchannel_false_halt.wav": (
+            "overlap_bargein_aec", gain_b,
+            "Stereo Ch0=User gentle backchannel [1.10-1.42s]; naive VAD falsely halts Ch1=System across [1.18-2.15s]",
+        ),
+        "ch09_07_true_bargein_yield.wav": (
+            "overlap_bargein_aec", gain_b,
+            "Stereo Ch0=User decisive barge-in [1.30-2.45s]; Ch1=System yields within 150 ms (1.45s) and answers at 2.65s",
+        ),
+        "ch09_08_echo_self_interrupt_loop.wav": (
+            "overlap_bargein_aec", gain_b,
+            "Stereo no-AEC failure: Ch1=System leaks (-8 dB delayed echo) onto Ch0=User mic causing self-interrupt stutters",
+        ),
+        "ch09_09_aec_clean_bargein.wav": (
+            "overlap_bargein_aec", gain_b,
+            f"Stereo NLMS-AEC cleaned Ch0 (ERLE={aec_erle_db} dB): echo suppressed so genuine 1.65s barge-in yields cleanly",
+        ),
+        "ch09_10_personaplex_440hz_prefill.wav": (
+            "turn_taking_eot", gain_a,
+            "Stereo PersonaPlex prefill: Ch0=440 Hz sentinel [0.00-1.50s] during Ch1 voice/role prompt, then 70 ms live handoff",
+        ),
+    }
+
+    wav_bytes_map: dict[str, bytes] = {}
+    files_meta: list[dict] = []
+    for fname in EXPECTED_WAVS:
+        u_ch, s_ch = all_stereo[fname]
+        raw_bytes = _encode_stereo_pcm16_wav_bytes(u_ch, s_ch, SAMPLE_RATE)
+        wav_bytes_map[fname] = raw_bytes
+        sha = hashlib.sha256(raw_bytes).hexdigest()
+        u_rms, u_peak = _channel_stats(u_ch)
+        s_rms, s_peak = _channel_stats(s_ch)
+        group_name, gain_val, desc = meta_desc[fname]
+        entry: dict = {
+            "filename": fname,
+            "group": group_name,
+            "sample_rate": SAMPLE_RATE,
+            "channels": 2,
+            "channel_layout": "Ch0=User, Ch1=System",
+            "sample_width_bytes": 2,
+            "n_frames": int(u_ch.size),
+            "duration_s": round(u_ch.size / SAMPLE_RATE, 4),
+            "export_gain": gain_val,
+            "ch0_user_rms_dbfs": u_rms,
+            "ch0_user_peak_dbfs": u_peak,
+            "ch1_sys_rms_dbfs": s_rms,
+            "ch1_sys_peak_dbfs": s_peak,
+            "bytes": len(raw_bytes),
+            "sha256": sha,
+            "description": desc,
+        }
+        if fname == "ch09_09_aec_clean_bargein.wav":
+            entry["nlms_erle_db"] = aec_erle_db
+        files_meta.append(entry)
+
+    manifest = {
+        "schema_version": "1.0",
+        "chapter": "ch09",
+        "generator": "codes/chapters/ch09/examples/generate_ch09_audio.py",
+        "seed": SEED,
+        "sample_rate": SAMPLE_RATE,
+        "channels": 2,
+        "channel_layout": "Ch0=User, Ch1=System",
+        "shared_group_gains": {
+            "turn_taking_eot": gain_a,
+            "overlap_bargein_aec": gain_b,
+        },
+        "aec_diagnostics": {
+            "nlms_erle_db": aec_erle_db,
+        },
+        "files": files_meta,
+    }
+    return wav_bytes_map, manifest
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        os.replace(tmp_path, path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
+    validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    wav_bytes_map, manifest = synthesize_all_ch09_assets()
+    for fname, raw_bytes in wav_bytes_map.items():
+        _atomic_write_bytes(output_dir / fname, raw_bytes)
+    write_json_report(output_dir / MANIFEST_NAME, manifest)
+    return manifest
+
+
+def check_audio(output_dir: Path = AUDIO_DIR) -> None:
+    validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
+    wav_bytes_map, expected_manifest = synthesize_all_ch09_assets()
+    actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
+    if not same_metadata(actual_manifest, expected_manifest):
+        raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
+    for fname, expected_bytes in wav_bytes_map.items():
+        disk_bytes = (output_dir / fname).read_bytes()
+        if hashlib.sha256(disk_bytes).hexdigest() != hashlib.sha256(expected_bytes).hexdigest():
+            raise ValueError(f"WAV byte digest mismatch for {fname}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify existing stereo WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
+    args = parser.parse_args(argv)
+
+    if args.check:
+        try:
+            check_audio(args.output_dir)
+        except ValueError as exc:
+            print(f"[FAIL] ch09 audio check failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"[OK] Verified {len(EXPECTED_WAVS)} stereo WAV files and {MANIFEST_NAME} in {args.output_dir}")
+        return 0
+
+    manifest = generate_audio(args.output_dir)
+    print(f"[OK] Generated {len(manifest['files'])} stereo WAV files + {MANIFEST_NAME} in {args.output_dir}")
+    print(f"  NLMS AEC ERLE (ch09_09): {manifest['aec_diagnostics']['nlms_erle_db']:.2f} dB")
+    for item in manifest["files"]:
+        print(
+            f"  {item['filename']:<40} gain={item['export_gain']:.4f} "
+            f"Ch0={item['ch0_user_rms_dbfs']:6.2f} dBFS Ch1={item['ch1_sys_rms_dbfs']:6.2f} dBFS"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

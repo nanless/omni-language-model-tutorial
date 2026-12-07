@@ -1,0 +1,38 @@
+"""Core six-layer fault triage simulator and E20-01..E20-12 capstone diagnostics."""
+from codes.chapters.appendix_b.core.cascade_triage import (
+    LAYERS,
+    diagnose_voice_fault,
+    e20_01_client_aec_self_interrupt,
+    e20_02_hfp_pstn_fricative_wall,
+    e20_03_low_bitrate_tonal_f0_collapse,
+    e20_04_vocoder_ola_click_removal,
+    e20_05_delay_tmrope_av_sync_budget,
+    e20_06_dual_kv_vram_rope_shift,
+    e20_07_cot_inverted_scaling_grpo_collapse,
+    e20_08_reward_hacking_lexical_blindspot,
+    e20_09_bargein_phantom_rollback_fencing,
+    e20_10_v2v_tail_latency_attribution,
+    e20_11_hetero_quant_h100_concurrency,
+    e20_12_quadratic_billing_and_breakeven,
+    run_all_capstones,
+    run_six_layer_triage_suite,
+)
+
+__all__ = [
+    "LAYERS",
+    "diagnose_voice_fault",
+    "e20_01_client_aec_self_interrupt",
+    "e20_02_hfp_pstn_fricative_wall",
+    "e20_03_low_bitrate_tonal_f0_collapse",
+    "e20_04_vocoder_ola_click_removal",
+    "e20_05_delay_tmrope_av_sync_budget",
+    "e20_06_dual_kv_vram_rope_shift",
+    "e20_07_cot_inverted_scaling_grpo_collapse",
+    "e20_08_reward_hacking_lexical_blindspot",
+    "e20_09_bargein_phantom_rollback_fencing",
+    "e20_10_v2v_tail_latency_attribution",
+    "e20_11_hetero_quant_h100_concurrency",
+    "e20_12_quadratic_billing_and_breakeven",
+    "run_all_capstones",
+    "run_six_layer_triage_suite",
+]

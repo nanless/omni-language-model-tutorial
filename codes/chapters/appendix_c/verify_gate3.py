@@ -1,0 +1,741 @@
+"""Appendix C (Gate 3) independent pure-NumPy numerical verifiers for sections 21.1-21.6.
+
+Run from repository root:
+    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3
+
+Verifies:
+- 21.1 Policy Gradient baseline, DPO Gibbs cancellation, SimPO, k3 KL, GRPO/GSPO variance,
+       and Straight-Through Gumbel-Softmax DiffRO gradient/bias-variance.
+- 21.2 Absorbing-mask CTMC idempotent generator expm, continuous-time ELBO, and VRPO
+       antithetic Monte Carlo variance reduction.
+- 21.3 InfoNCE mutual-information lower bound on analytical correlated Gaussians and
+       PSD-safe Bures-Wasserstein FAD eigendecomposition under rank deficiency.
+- 21.4 FOA AmbiX active intensity DOA/diffuseness and SO(3) Wigner-D order-1 equivariance.
+- 21.5 G/G/1 Kingman tail latency (M/M/1, M/D/1, Lindley sim) and CTMC Kolmogorov forward
+       equation conservation, Chapman-Kolmogorov semigroup, and competing-risks hazard.
+- 21.6 Second-order Taylor Hessian trace quantization bound, outlier kurtosis inflation,
+       and closed-form KKT optimal heterogeneous bit allocation.
+"""
+from __future__ import annotations
+
+import json
+import math
+import time
+from typing import Any
+
+import numpy as np
+
+
+def _expm_taylor_ss(mat: np.ndarray, order: int = 18) -> np.ndarray:
+    """Pure-NumPy matrix exponential via scaling-and-squaring + Taylor series."""
+    A = np.asarray(mat, dtype=np.float64)
+    norm = float(np.linalg.norm(A, ord=np.inf))
+    s = max(0, int(math.ceil(math.log2(max(norm, 1.0)))) + 1)
+    A_scaled = A / (2.0 ** s)
+    res = np.eye(A.shape[0], dtype=np.float64)
+    term = np.eye(A.shape[0], dtype=np.float64)
+    for k in range(1, order + 1):
+        term = (term @ A_scaled) / float(k)
+        res = res + term
+    for _ in range(s):
+        res = res @ res
+    return res
+
+
+def _softmax(z: np.ndarray) -> np.ndarray:
+    zs = z - np.max(z, axis=-1, keepdims=True)
+    e = np.exp(zs)
+    return e / np.sum(e, axis=-1, keepdims=True)
+
+
+def _log_softmax(z: np.ndarray) -> np.ndarray:
+    zs = z - np.max(z, axis=-1, keepdims=True)
+    return zs - np.log(np.sum(np.exp(zs), axis=-1, keepdims=True))
+
+
+# ---------------------------------------------------------------------------
+# §21.1: Policy Gradient, DPO, SimPO, k3 KL, GRPO/GSPO, DiffRO Gumbel-Softmax
+# ---------------------------------------------------------------------------
+def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
+    """Verify exact gradient, partition cancellation, and variance identities in §21.1."""
+    # 1. REINFORCE zero-mean baseline & optimal baseline variance reduction
+    logits = np.array([0.6, -0.2, 0.1, -0.5], dtype=np.float64)
+    rewards = np.array([1.2, 0.2, 0.8, -0.3], dtype=np.float64)
+    probs = _softmax(logits)
+    # Score vectors s(a) = e_a - probs, shape (A, A)
+    scores = np.eye(probs.size) - probs[None, :]
+    # Exact expectation E[s(a) * b] must be strictly zero for any constant b
+    baseline_bias_err = float(np.max(np.abs(np.sum(probs[:, None] * scores * 3.7, axis=0))))
+
+    grad_true = np.sum((probs * rewards)[:, None] * scores, axis=0)
+    score_norm2 = np.sum(scores ** 2, axis=1)
+    b_mean = float(np.sum(probs * rewards))
+    b_opt = float(np.sum(probs * rewards * score_norm2) / np.sum(probs * score_norm2))
+
+    def pg_trace_var(b: float) -> float:
+        est = (rewards - b)[:, None] * scores
+        return float(np.sum(probs * np.sum((est - grad_true[None, :]) ** 2, axis=1)))
+
+    var_b0 = pg_trace_var(0.0)
+    var_bmean = pg_trace_var(b_mean)
+    var_bopt = pg_trace_var(b_opt)
+
+    # 2. Closed-form Gibbs optimum -> exact DPO partition cancellation + finite-diff grad
+    beta_dpo = 0.25
+    pi_ref = _softmax(np.array([0.2, 0.5, -0.3, 0.1]))
+    unnorm = pi_ref * np.exp(rewards / beta_dpo)
+    Z_x = float(np.sum(unnorm))
+    pi_star = unnorm / Z_x
+    # Verify exact cancellation of Z(x) for (y_w=0, y_l=3)
+    dpo_implicit_diff = beta_dpo * (math.log(pi_star[0] / pi_ref[0]) - math.log(pi_star[3] / pi_ref[3]))
+    dpo_partition_cancel_err = abs(dpo_implicit_diff - (rewards[0] - rewards[3]))
+
+    # DPO & SimPO analytical gradient vs centered finite difference
+    def dpo_loss(theta_w: float, theta_l: float, ref_w: float, ref_l: float, beta: float) -> float:
+        m = beta * ((theta_w - ref_w) - (theta_l - ref_l))
+        return float(math.log1p(math.exp(-m)))
+
+    tw, tl, rw, rl = -1.2, -2.1, -1.5, -1.8
+    margin_dpo = beta_dpo * ((tw - rw) - (tl - rl))
+    sig_neg = 1.0 / (1.0 + math.exp(margin_dpo))
+    grad_dpo_analytic = np.array([-beta_dpo * sig_neg, +beta_dpo * sig_neg])
+    eps = 1e-6
+    grad_dpo_fd = np.array([
+        (dpo_loss(tw + eps, tl, rw, rl, beta_dpo) - dpo_loss(tw - eps, tl, rw, rl, beta_dpo)) / (2 * eps),
+        (dpo_loss(tw, tl + eps, rw, rl, beta_dpo) - dpo_loss(tw, tl - eps, rw, rl, beta_dpo)) / (2 * eps),
+    ])
+    dpo_grad_err = float(np.max(np.abs(grad_dpo_analytic - grad_dpo_fd)))
+
+    # SimPO length-normalized margin gradient check
+    beta_simpo, gamma_simpo = 2.0, 0.5
+    lw, ll = 12.0, 20.0
+    def simpo_loss(sw: float, sl: float) -> float:
+        m = beta_simpo * (sw / lw - sl / ll) - gamma_simpo
+        return float(math.log1p(math.exp(-m)))
+
+    sw0, sl0 = -10.0, -24.0
+    m_sim = beta_simpo * (sw0 / lw - sl0 / ll) - gamma_simpo
+    s_sim = 1.0 / (1.0 + math.exp(m_sim))
+    grad_sim_analytic = np.array([-(beta_simpo / lw) * s_sim, +(beta_simpo / ll) * s_sim])
+    grad_sim_fd = np.array([
+        (simpo_loss(sw0 + eps, sl0) - simpo_loss(sw0 - eps, sl0)) / (2 * eps),
+        (simpo_loss(sw0, sl0 + eps) - simpo_loss(sw0, sl0 - eps)) / (2 * eps),
+    ])
+    simpo_grad_err = float(np.max(np.abs(grad_sim_analytic - grad_sim_fd)))
+
+    # 3. Schulman k3 KL estimator exact unbiasedness, non-negativity & lower variance than k1
+    pi_th = _softmax(np.array([0.8, 0.1, -0.4, -0.5]))
+    log_r = np.log(pi_ref / pi_th)
+    k1_vals = -log_r
+    k3_vals = np.exp(log_r) - log_r - 1.0
+    kl_exact = float(np.sum(pi_th * (np.log(pi_th) - np.log(pi_ref))))
+    k3_mean = float(np.sum(pi_th * k3_vals))
+    k1_var = float(np.sum(pi_th * (k1_vals - kl_exact) ** 2))
+    k3_var = float(np.sum(pi_th * (k3_vals - kl_exact) ** 2))
+
+    # 4. GRPO zero-sum / tie-collapse & GSPO sequence-level ratio variance compression
+    r_group = np.array([1.0, 0.0, 1.0, 0.5], dtype=np.float64)
+    adv_grpo = (r_group - np.mean(r_group)) / (np.std(r_group) + 1e-8)
+    r_tie = np.ones(8, dtype=np.float64)
+    adv_tie = (r_tie - np.mean(r_tie)) / (np.std(r_tie) + 1e-8)
+
+    rng = np.random.default_rng(2026)
+    n_seq, seq_len = 500, 64
+    # Zero-mean MoE routing log-ratio jitter (sigma=0.9 on 15% tokens)
+    mask_jit = rng.random((n_seq, seq_len)) < 0.15
+    dlogp = np.where(mask_jit, rng.normal(0.0, 0.9, size=(n_seq, seq_len)), rng.normal(0.0, 0.005, size=(n_seq, seq_len)))
+    rho_tok = np.exp(dlogp)
+    s_gspo = np.exp(np.mean(dlogp, axis=1))
+    var_log_tok = float(np.var(dlogp))
+    var_log_seq = float(np.var(np.mean(dlogp, axis=1)))
+    gspo_var_ratio = float(np.var(rho_tok) / max(np.var(s_gspo), 1e-18))
+
+    # 5. DiffRO Gumbel-Softmax analytical gradient vs finite diff + T_g bias/variance
+    z_g = np.array([1.1, 0.3, -0.4, -0.9], dtype=np.float64)
+    w_mtr = np.array([0.8, -0.5, 0.2, -1.1], dtype=np.float64)
+    u_g = rng.uniform(1e-6, 1.0 - 1e-6, size=z_g.size)
+    g_noise = -np.log(-np.log(u_g))
+    tg = 0.7
+    y_soft = _softmax((z_g + g_noise) / tg)
+    # Loss L(y) = 0.5 * (w_mtr . y)^2 -> dL/dy = (w_mtr . y) * w_mtr
+    dL_dy = float(np.dot(w_mtr, y_soft)) * w_mtr
+    grad_gs_analytic = (y_soft / tg) * (dL_dy - float(np.dot(y_soft, dL_dy)))
+    grad_gs_fd = np.zeros_like(z_g)
+    for k in range(z_g.size):
+        zp, zm = z_g.copy(), z_g.copy()
+        zp[k] += eps
+        zm[k] -= eps
+        lp = 0.5 * float(np.dot(w_mtr, _softmax((zp + g_noise) / tg))) ** 2
+        lm = 0.5 * float(np.dot(w_mtr, _softmax((zm + g_noise) / tg))) ** 2
+        grad_gs_fd[k] = (lp - lm) / (2 * eps)
+    diffro_grad_err = float(np.max(np.abs(grad_gs_analytic - grad_gs_fd)))
+
+    # Temperature variance sweep (T_g = 0.2 vs 1.0 vs 2.0)
+    u_mc = rng.uniform(1e-6, 1.0 - 1e-6, size=(2000, z_g.size))
+    g_mc = -np.log(-np.log(u_mc))
+    gs_vars = {}
+    for temp in (0.2, 1.0, 2.0):
+        ys = _softmax((z_g[None, :] + g_mc) / temp)
+        dL = (ys @ w_mtr)[:, None] * w_mtr[None, :]
+        grads = (ys / temp) * (dL - np.sum(ys * dL, axis=1, keepdims=True))
+        gs_vars[f"T_{temp}"] = round(float(np.sum(np.var(grads, axis=0))), 6)
+
+    return {
+        "section": "21.1",
+        "baseline_bias_err": baseline_bias_err,
+        "pg_var_b0": round(var_b0, 6),
+        "pg_var_bmean": round(var_bmean, 6),
+        "pg_var_bopt": round(var_bopt, 6),
+        "dpo_partition_cancel_err": dpo_partition_cancel_err,
+        "dpo_grad_err": dpo_grad_err,
+        "simpo_grad_err": simpo_grad_err,
+        "kl_exact": round(kl_exact, 6),
+        "k3_unbiased_err": abs(k3_mean - kl_exact),
+        "k3_min_val": float(np.min(k3_vals)),
+        "k1_var": round(k1_var, 6),
+        "k3_var": round(k3_var, 6),
+        "grpo_adv_sum_err": abs(float(np.sum(adv_grpo))),
+        "grpo_tie_max_abs": float(np.max(np.abs(adv_tie))),
+        "gspo_log_var_reduction_x": round(var_log_tok / max(var_log_seq, 1e-18), 2),
+        "gspo_linear_var_reduction_x": round(gspo_var_ratio, 1),
+        "diffro_grad_err": diffro_grad_err,
+        "diffro_temp_vars": gs_vars,
+    }
+
+
+# ---------------------------------------------------------------------------
+# §21.2: Absorbing-Mask Continuous-Time Discrete Diffusion ELBO & VRPO
+# ---------------------------------------------------------------------------
+def verify_sec_21_2_discrete_diffusion_elbo_vrpo() -> dict[str, Any]:
+    """Verify absorbing-mask CTMC closed-form marginal, continuous-time ELBO, and VRPO."""
+    V = 4  # 4 clean tokens + 1 absorbing [MASK] state at index V=4
+    S = V + 1
+    e_mask = np.zeros(S, dtype=np.float64)
+    e_mask[V] = 1.0
+    # Generator Q_abs: rate 1 from any clean token to MASK, 0 from MASK
+    Q_abs = np.outer(np.ones(S), e_mask) - np.eye(S)
+    # Verify idempotency Q_abs^2 = -Q_abs
+    idempotency_err = float(np.max(np.abs(Q_abs @ Q_abs + Q_abs)))
+
+    # Verify closed-form transition P(tau) = exp(Lambda * Q_abs) = alpha_bar*I + (1 - alpha_bar)*1*e_M^T
+    Lambda = 0.75
+    alpha_bar = math.exp(-Lambda)
+    P_analytic = alpha_bar * np.eye(S) + (1.0 - alpha_bar) * np.outer(np.ones(S), e_mask)
+    P_expm = _expm_taylor_ss(Lambda * Q_abs)
+    expm_match_err = float(np.max(np.abs(P_analytic - P_expm)))
+    row_sum_err = float(np.max(np.abs(np.sum(P_analytic, axis=1) - 1.0)))
+
+    # Continuous-time ELBO under linear masking schedule alpha(tau) = 1 - tau
+    # Exact analytical weight: w(tau) = -alpha'(tau) / (1 - alpha(tau)) = 1 / tau
+    # Suppose for each masked token, cross-entropy under model p_theta is c(tau) = c0 + c1 * tau
+    # (harder to predict when more tokens are masked at larger tau).
+    # Note: probability a token is masked at tau is (1 - alpha(tau)) = tau,
+    # so E[1_{x_tau=M} * (-log p_theta)] = tau * c(tau).
+    # Multiplying by w(tau) = 1/tau cancels the singularity cleanly: integrand = c(tau)!
+    # Exact integral over [0, 1] is c0 + 0.5 * c1.
+    c0, c1 = 0.40, 1.20
+    exact_nelbo_per_tok = c0 + 0.5 * c1  # 1.00 nats
+
+    # Compare discrete-time Riemann sum (N=500 steps) of discrete KL bound vs continuous integral
+    N_steps = 500
+    taus = np.linspace(1.0 / N_steps, 1.0, N_steps)
+    dt = 1.0 / N_steps
+    # Discrete step weight: (alpha_{t-1} - alpha_t) / (1 - alpha_t) = dt / tau
+    # Multiplied by mask prob (1 - alpha_t) = tau and CE c(tau) -> dt * c(tau)
+    discrete_nelbo = float(np.sum((dt / taus) * taus * (c0 + c1 * taus)))
+    elbo_conv_err = abs(discrete_nelbo - exact_nelbo_per_tok)
+
+    # VRPO antithetic Monte Carlo variance reduction for preference margin Delta_ELBO = ELBO(y_w) - ELBO(y_l)
+    # Winning sequence has lower CE curve c_w(tau) = 0.30 + 1.0*tau; losing has c_l(tau) = 0.65 + 1.1*tau
+    # True margin = -(0.80) - (-(1.20)) = +0.40
+    rng = np.random.default_rng(2026)
+    n_mc = 4000
+    K_draws = 4  # K timestep samples per preference pair
+    t_w = rng.uniform(0.0, 1.0, size=(n_mc, K_draws))
+    t_l = rng.uniform(0.0, 1.0, size=(n_mc, K_draws))
+
+    # Independent draws for y_w and y_l
+    elbo_w_ind = -np.mean(0.30 + 1.0 * t_w, axis=1)
+    elbo_l_ind = -np.mean(0.65 + 1.1 * t_l, axis=1)
+    diff_ind = elbo_w_ind - elbo_l_ind
+
+    # VRPO paired + antithetic draws: share tau between y_w and y_l AND pair (u, 1-u)
+    u_half = rng.uniform(0.0, 1.0, size=(n_mc, K_draws // 2))
+    t_anti = np.concatenate([u_half, 1.0 - u_half], axis=1)
+    elbo_w_vrpo = -np.mean(0.30 + 1.0 * t_anti, axis=1)
+    elbo_l_vrpo = -np.mean(0.65 + 1.1 * t_anti, axis=1)
+    diff_vrpo = elbo_w_vrpo - elbo_l_vrpo
+
+    # Add realistic nonlinear quadratic curvature (0.3 * tau^2) so antithetic variance is non-zero & measurable
+    elbo_w_ind_nl = -np.mean(0.30 + 1.0 * t_w + 0.35 * (t_w ** 2), axis=1)
+    elbo_l_ind_nl = -np.mean(0.65 + 1.1 * t_l + 0.40 * (t_l ** 2), axis=1)
+    diff_ind_nl = elbo_w_ind_nl - elbo_l_ind_nl
+
+    elbo_w_vrpo_nl = -np.mean(0.30 + 1.0 * t_anti + 0.35 * (t_anti ** 2), axis=1)
+    elbo_l_vrpo_nl = -np.mean(0.65 + 1.1 * t_anti + 0.40 * (t_anti ** 2), axis=1)
+    diff_vrpo_nl = elbo_w_vrpo_nl - elbo_l_vrpo_nl
+
+    true_nl_margin = (0.65 + 0.55 + 0.40 / 3.0) - (0.30 + 0.50 + 0.35 / 3.0)
+    vrpo_var_reduction = float(np.var(diff_ind_nl) / max(np.var(diff_vrpo_nl), 1e-18))
+
+    return {
+        "section": "21.2",
+        "idempotency_err": idempotency_err,
+        "expm_match_err": expm_match_err,
+        "row_sum_err": row_sum_err,
+        "exact_nelbo_nats": exact_nelbo_per_tok,
+        "discrete_to_cont_elbo_err": round(elbo_conv_err, 6),
+        "vrpo_linear_var": float(np.var(diff_vrpo)),
+        "vrpo_nl_true_margin": round(true_nl_margin, 6),
+        "vrpo_nl_est_mean": round(float(np.mean(diff_vrpo_nl)), 6),
+        "vrpo_ind_var": round(float(np.var(diff_ind_nl)), 6),
+        "vrpo_antithetic_var": round(float(np.var(diff_vrpo_nl)), 8),
+        "vrpo_var_reduction_x": round(vrpo_var_reduction, 1),
+    }
+
+
+# ---------------------------------------------------------------------------
+# §21.3: InfoNCE Mutual-Information Lower Bound & PSD-Safe FAD
+# ---------------------------------------------------------------------------
+def _psd_fad(mu_r: np.ndarray, cov_r: np.ndarray, mu_g: np.ndarray, cov_g: np.ndarray) -> tuple[float, float]:
+    """Compute PSD-safe FAD via symmetrized eigendecomposition; return (fad, min_raw_eig)."""
+    sr = 0.5 * (cov_r + cov_r.T)
+    sg = 0.5 * (cov_g + cov_g.T)
+    eig_r, vec_r = np.linalg.eigh(sr)
+    sr_sqrt = (vec_r * np.sqrt(np.maximum(eig_r, 0.0))) @ vec_r.T
+    prod_sym = sr_sqrt @ sg @ sr_sqrt
+    prod_sym = 0.5 * (prod_sym + prod_sym.T)
+    eig_m = np.linalg.eigvalsh(prod_sym)
+    tr_sqrt = float(np.sum(np.sqrt(np.maximum(eig_m, 0.0))))
+    diff = mu_r - mu_g
+    fad = float(np.dot(diff, diff) + np.trace(sr) + np.trace(sg) - 2.0 * tr_sqrt)
+    return max(fad, 0.0), float(np.min(eig_m))
+
+
+def verify_sec_21_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
+    """Verify InfoNCE MI lower bound on correlated Gaussians and PSD-safe FAD."""
+    rng = np.random.default_rng(2026)
+    # 1. Analytical 2D correlated Gaussian (A, T) with correlation rho = 0.85
+    # Exact MI: I(A; T) = -0.5 * ln(1 - rho^2) per dimension; for d=2 -> -ln(1 - rho^2)
+    rho = 0.85
+    d_mi = 2
+    true_mi = -0.5 * d_mi * math.log(1.0 - rho ** 2)
+
+    # Optimal critic f*(a, t) = log [p(a, t) / (p(a) p(t))]
+    # For standard normal marginals with corr rho:
+    # f*(a, t) = -0.5/(1-rho^2) * (rho^2*||a||^2 + rho^2*||t||^2 - 2*rho*a.t) + const
+    def estimate_infonce_bound(K: int, n_batches: int = 800) -> float:
+        a = rng.normal(size=(n_batches, K, d_mi))
+        z = rng.normal(size=(n_batches, K, d_mi))
+        t = rho * a + math.sqrt(1.0 - rho ** 2) * z
+        # Pairwise scores S[b, i, j] = f*(a[b, i], t[b, j])
+        aa = np.sum(a ** 2, axis=-1)[:, :, None]
+        tt = np.sum(t ** 2, axis=-1)[:, None, :]
+        at = np.matmul(a, np.swapaxes(t, -1, -2))
+        scores = (-0.5 / (1.0 - rho ** 2)) * (rho ** 2 * (aa + tt) - 2.0 * rho * at)
+        lsm = _log_softmax(scores)
+        pos_logp = np.diagonal(lsm, axis1=1, axis2=2)
+        loss = -float(np.mean(pos_logp))
+        return math.log(K) - loss
+
+    mi_k4 = estimate_infonce_bound(4, n_batches=600)
+    mi_k16 = estimate_infonce_bound(16, n_batches=500)
+    mi_k64 = estimate_infonce_bound(64, n_batches=300)
+
+    # Independent limit rho=0 -> exact InfoNCE = ln(K) -> bound = 0
+    zero_scores = np.zeros((10, 16, 16))
+    indep_loss = -float(np.mean(np.diagonal(_log_softmax(zero_scores), axis1=1, axis2=2)))
+    indep_mi_bound = math.log(16) - indep_loss
+
+    # 2. FAD exact diagonal Gaussian test + symmetry + rank-deficient stabilization
+    mu_r = np.array([0.0, 1.0, -0.5, 0.2])
+    mu_g = np.array([0.5, 0.2, -0.5, 0.7])
+    lam_r = np.array([1.0, 4.0, 9.0, 0.25])
+    lam_g = np.array([4.0, 1.0, 16.0, 0.25])
+    cov_r = np.diag(lam_r)
+    cov_g = np.diag(lam_g)
+    fad_diag_num, _ = _psd_fad(mu_r, cov_r, mu_g, cov_g)
+    fad_diag_exact = float(np.sum((mu_r - mu_g) ** 2) + np.sum((np.sqrt(lam_r) - np.sqrt(lam_g)) ** 2))
+    fad_diag_err = abs(fad_diag_num - fad_diag_exact)
+
+    # Random full-rank SPD symmetry & identity check
+    A = rng.normal(size=(6, 6))
+    B = rng.normal(size=(6, 6))
+    Sr = A @ A.T + 0.5 * np.eye(6)
+    Sg = B @ B.T + 0.5 * np.eye(6)
+    mr = rng.normal(size=6)
+    mg = rng.normal(size=6)
+    fad_pq, _ = _psd_fad(mr, Sr, mg, Sg)
+    fad_qp, _ = _psd_fad(mg, Sg, mr, Sr)
+    fad_pp, _ = _psd_fad(mr, Sr, mr, Sr)
+
+    # Rank-deficient n=5 < d=12 test
+    Xr = rng.normal(size=(5, 12))
+    Xg = rng.normal(size=(5, 12)) + 0.4
+    Cr = np.cov(Xr, rowvar=False)
+    Cg = np.cov(Xg, rowvar=False)
+    raw_asym_eigs = np.linalg.eigvals(Cr @ Cg)
+    raw_has_neg_or_imag = bool(np.any(np.real(raw_asym_eigs) < 0.0) or np.any(np.abs(np.imag(raw_asym_eigs)) > 1e-15))
+    fad_rankdef, min_sym_eig = _psd_fad(np.mean(Xr, axis=0), Cr, np.mean(Xg, axis=0), Cg)
+
+    return {
+        "section": "21.3",
+        "true_mi_nats": round(true_mi, 6),
+        "infonce_bound_k4": round(mi_k4, 6),
+        "infonce_bound_k16": round(mi_k16, 6),
+        "infonce_bound_k64": round(mi_k64, 6),
+        "indep_mi_bound_err": abs(indep_mi_bound),
+        "fad_diag_exact": round(fad_diag_exact, 6),
+        "fad_diag_err": fad_diag_err,
+        "fad_symmetry_err": abs(fad_pq - fad_qp),
+        "fad_identity_err": fad_pp,
+        "rankdef_raw_has_neg_or_imag": raw_has_neg_or_imag,
+        "rankdef_min_sym_eig": float(min_sym_eig),
+        "rankdef_psd_fad": round(fad_rankdef, 6),
+    }
+
+
+# ---------------------------------------------------------------------------
+# §21.4: FOA Active Intensity Vector & SO(3) Wigner-D Equivariance
+# ---------------------------------------------------------------------------
+def verify_sec_21_4_foa_intensity_and_so3() -> dict[str, Any]:
+    """Verify FOA AmbiX intensity DOA, diffuseness, and SO(3) rotational equivariance."""
+    def unit_vec(az_deg: float, el_deg: float) -> np.ndarray:
+        az, el = math.radians(az_deg), math.radians(el_deg)
+        return np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)], dtype=np.float64)
+
+    def encode_ambix_sn3d(sig: np.ndarray, u: np.ndarray) -> np.ndarray:
+        # ACN order: [W, Y, Z, X] with SN3D unit gains [1, u_y, u_z, u_x]
+        gains = np.array([1.0, u[1], u[2], u[0]], dtype=np.float64)
+        return gains[:, None] * sig[None, :]
+
+    def active_intensity(foa: np.ndarray) -> tuple[np.ndarray, float]:
+        # foa shape (4, N): [W, Y, Z, X]; velocity vector V = [X, Y, Z]
+        W = foa[0]
+        V = np.stack([foa[3], foa[1], foa[2]], axis=0)
+        Ia = np.mean(np.real(np.conj(W)[None, :] * V), axis=1)
+        energy = 0.5 * float(np.mean(np.abs(W) ** 2 + np.sum(np.abs(V) ** 2, axis=0)))
+        diffuseness = 1.0 - float(np.linalg.norm(Ia)) / max(energy, 1e-15)
+        return Ia, diffuseness
+
+    # 1. Free-field plane wave DOA recovery
+    az_true, el_true = 37.0, 22.0
+    u_true = unit_vec(az_true, el_true)
+    t = np.arange(1024, dtype=np.float64) / 16000.0
+    s_clean = np.sin(2.0 * np.pi * 600.0 * t) + 0.5 * np.cos(2.0 * np.pi * 1300.0 * t)
+    foa = encode_ambix_sn3d(s_clean, u_true)
+    Ia, diff_free = active_intensity(foa)
+    u_hat = Ia / np.linalg.norm(Ia)
+    az_hat = math.degrees(math.atan2(u_hat[1], u_hat[0]))
+    el_hat = math.degrees(math.asin(np.clip(u_hat[2], -1.0, 1.0)))
+    doa_err_deg = math.hypot(az_hat - az_true, el_hat - el_true)
+
+    # 2. Diffuse isotropic field (6 orthogonal uncorrelated plane waves along +/-x, +/-y, +/-z)
+    rng = np.random.default_rng(2026)
+    axes = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], dtype=np.float64)
+    # Build exact Gram-Schmidt orthonormal waveforms so cross-terms vanish identically!
+    raw_waves = rng.normal(size=(6, 1024))
+    Q_waves, _ = np.linalg.qr(raw_waves.T)
+    orth_waves = Q_waves.T  # shape (6, 1024), pairwise orthogonal, equal energy
+    foa_diff = sum(encode_ambix_sn3d(orth_waves[i], axes[i]) for i in range(6))
+    _, diff_isotropic = active_intensity(foa_diff)
+
+    # 3. SO(3) 3D rotation matrix & order-1 Wigner-D ACN block matrix equivariance
+    a, b, c = math.radians(48.0), math.radians(-27.0), math.radians(63.0)
+    Rz1 = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+    Ry = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+    Rz2 = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
+    R = Rz1 @ Ry @ Rz2
+    orth_err = float(np.max(np.abs(R.T @ R - np.eye(3))))
+    det_R = float(np.linalg.det(R))
+
+    # Map Cartesian [X, Y, Z] <-> ACN dipole [Y, Z, X] via permutation P_acn: [Y, Z, X] = P_acn @ [X, Y, Z]
+    P_acn = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=np.float64)
+    D1_acn = np.eye(4, dtype=np.float64)
+    D1_acn[1:, 1:] = P_acn @ R @ P_acn.T
+
+    foa_rot_via_D1 = D1_acn @ foa
+    foa_rot_direct = encode_ambix_sn3d(s_clean, R @ u_true)
+    equivariance_err = float(np.max(np.abs(foa_rot_via_D1 - foa_rot_direct)))
+
+    Ia_rot, _ = active_intensity(foa_rot_via_D1)
+    intensity_rot_err = float(np.linalg.norm(Ia_rot - R @ Ia))
+    norm_preserve_err = abs(float(np.linalg.norm(Ia_rot)) - float(np.linalg.norm(Ia)))
+
+    # 4. Mono downmix collapse: zeroing dipole channels wipes out intensity norm
+    foa_mono = np.zeros_like(foa)
+    foa_mono[0] = foa[0]
+    Ia_mono, diff_mono = active_intensity(foa_mono)
+
+    return {
+        "section": "21.4",
+        "doa_err_deg": doa_err_deg,
+        "free_field_diffuseness": round(diff_free, 12),
+        "isotropic_diffuseness": round(diff_isotropic, 12),
+        "so3_orth_err": orth_err,
+        "so3_det": round(det_R, 12),
+        "wigner_d1_equivariance_err": equivariance_err,
+        "intensity_rotation_err": intensity_rot_err,
+        "intensity_norm_preserve_err": norm_preserve_err,
+        "mono_downmix_intensity_norm": float(np.linalg.norm(Ia_mono)),
+        "mono_downmix_diffuseness": round(diff_mono, 6),
+    }
+
+
+# ---------------------------------------------------------------------------
+# §21.5: G/G/1 Kingman Tail Latency & CTMC Turn-Taking Kolmogorov Equation
+# ---------------------------------------------------------------------------
+def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
+    """Verify Kingman G/G/1 exact limits, Lindley sim, and CTMC Kolmogorov forward equation."""
+    def kingman_wq(rho: float, ca2: float, cs2: float, mean_s: float) -> float:
+        return (rho / (1.0 - rho)) * 0.5 * (ca2 + cs2) * mean_s
+
+    mean_s = 20.0  # 20 ms mean service time
+    # Exact limits at rho=0.8: M/M/1 (ca2=1, cs2=1) -> 80.0 ms; M/D/1 (ca2=1, cs2=0) -> 40.0 ms
+    wq_mm1 = kingman_wq(0.8, 1.0, 1.0, mean_s)
+    wq_md1 = kingman_wq(0.8, 1.0, 0.0, mean_s)
+
+    # Lindley discrete-event M/M/1 verification across utilizations rho in {0.5, 0.8}
+    rng = np.random.default_rng(2026)
+    n_jobs = 15000
+    sim_vs_exact = {}
+    for rho in (0.5, 0.8):
+        lam = rho / mean_s
+        inter_arr = rng.exponential(1.0 / lam, size=n_jobs)
+        serv = rng.exponential(mean_s, size=n_jobs)
+        w = 0.0
+        waits = np.empty(n_jobs, dtype=np.float64)
+        for i in range(n_jobs):
+            w = max(0.0, w + serv[i] - inter_arr[i])
+            waits[i] = w
+        # Drop burn-in 2000 jobs
+        steady = waits[2000:]
+        sim_mean = float(np.mean(steady))
+        theory = kingman_wq(rho, 1.0, 1.0, mean_s)
+        sim_vs_exact[f"rho_{rho}"] = {
+            "theory_wq_ms": round(theory, 2),
+            "sim_wq_ms": round(sim_mean, 2),
+            "sim_p95_ms": round(float(np.percentile(steady, 95)), 2),
+            "rel_err": round(abs(sim_mean - theory) / theory, 4),
+        }
+
+    # Heavy-traffic tail explosion ratio: rho=0.95 vs rho=0.50 -> (0.95/0.05)/(0.5/0.5) = 19x!
+    heavy_traffic_blowup = kingman_wq(0.95, 1.0, 1.0, mean_s) / kingman_wq(0.50, 1.0, 1.0, mean_s)
+
+    # CTMC 4-state turn-taking generator Q: [SILENCE, USER, SYSTEM, OVERLAP] (rates in 1/s)
+    Q = np.array([
+        [-3.0,  1.8,  1.2,  0.0],
+        [ 1.5, -2.5,  0.4,  0.6],
+        [ 1.2,  0.3, -2.3,  0.8],
+        [ 0.2,  3.5,  1.3, -5.0],
+    ], dtype=np.float64)
+    q_row_sum_err = float(np.max(np.abs(np.sum(Q, axis=1))))
+
+    P_02 = _expm_taylor_ss(0.2 * Q)
+    P_05 = _expm_taylor_ss(0.5 * Q)
+    P_07 = _expm_taylor_ss(0.7 * Q)
+    P_long = _expm_taylor_ss(25.0 * Q)
+
+    prob_conserv_err = float(np.max(np.abs(np.sum(P_07, axis=1) - 1.0)))
+    semigroup_err = float(np.max(np.abs(P_02 @ P_05 - P_07)))
+    nonneg_min = float(np.min(P_07))
+
+    # Exact stationary distribution pi^T Q = 0, sum(pi) = 1
+    M_stat = np.vstack([Q.T[:-1], np.ones((1, 4))])
+    rhs = np.array([0.0, 0.0, 0.0, 1.0])
+    pi_stat = np.linalg.solve(M_stat, rhs)
+    stat_resid_err = float(np.max(np.abs(pi_stat @ Q)))
+    ergodic_conv_err = float(np.max(np.abs(P_long - pi_stat[None, :])))
+
+    # Competing-risks pause hazard: user resume lambda_u = 1.2 /s, system takeover lambda_s = 2.8 /s
+    lam_u, lam_s = 1.2, 2.8
+    t_pause = 0.25  # 250 ms
+    surv_250ms = math.exp(-(lam_u + lam_s) * t_pause)
+    p_sys_win = lam_s / (lam_u + lam_s)
+    # Verify exact integral int_0^inf lambda_s * exp(-(lam_u + lam_s) t) dt via dense grid
+    t_grid = np.linspace(0.0, 10.0, 20001)
+    p_sys_quad = float(np.trapezoid(lam_s * np.exp(-(lam_u + lam_s) * t_grid), t_grid))
+    competing_risk_err = abs(p_sys_win - p_sys_quad)
+
+    return {
+        "section": "21.5",
+        "mm1_wq_rho08_ms": round(wq_mm1, 4),
+        "md1_wq_rho08_ms": round(wq_md1, 4),
+        "heavy_traffic_095_over_050_x": round(heavy_traffic_blowup, 4),
+        "lindley_sim": sim_vs_exact,
+        "q_row_sum_err": q_row_sum_err,
+        "prob_conserv_err": prob_conserv_err,
+        "semigroup_err": semigroup_err,
+        "min_transition_prob": round(nonneg_min, 6),
+        "stationary_pi": [round(float(x), 6) for x in pi_stat],
+        "stat_resid_err": stat_resid_err,
+        "ergodic_conv_err": ergodic_conv_err,
+        "surv_250ms": round(surv_250ms, 6),
+        "p_sys_takeover": round(p_sys_win, 6),
+        "competing_risk_err": competing_risk_err,
+    }
+
+
+# ---------------------------------------------------------------------------
+# §21.6: Second-Order Taylor Hessian Trace Quantization Bound & KKT Allocation
+# ---------------------------------------------------------------------------
+def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
+    """Verify E[Delta L] = (Delta^2 / 24) Tr(H), outlier kurtosis inflation, and KKT optimal bits."""
+    rng = np.random.default_rng(2026)
+
+    # 1. Quadratic exact Hessian trace identity E[0.5 * dw^T H dw] = (Delta^2 / 24) * Tr(H)
+    d = 12
+    A = rng.normal(size=(d, d))
+    H = A @ A.T + 0.5 * np.eye(d)
+    tr_H = float(np.trace(H))
+    Delta = 0.05
+    n_mc = 20000
+    dw = rng.uniform(-Delta / 2.0, Delta / 2.0, size=(n_mc, d))
+    # Exact quadratic loss increment = 0.5 * sum_i (dw_i^T H dw_i)
+    dl_samples = 0.5 * np.sum((dw @ H) * dw, axis=1)
+    mc_mean_dl = float(np.mean(dl_samples))
+    theory_dl = (Delta ** 2 / 24.0) * tr_H
+    hessian_trace_rel_err = abs(mc_mean_dl - theory_dl) / theory_dl
+
+    # 2. Outlier kurtosis dynamic-range inflation: Gaussian (kappa~3) vs heavy-tail Student-t (df=3)
+    x_gauss = rng.normal(0.0, 1.0, size=50000)
+    x_heavy = rng.standard_t(df=3.5, size=50000)
+    x_heavy /= np.std(x_heavy)  # Same unit variance, heavy tails!
+    kurt_gauss = float(np.mean(x_gauss ** 4) / (np.var(x_gauss) ** 2))
+    kurt_heavy = float(np.mean(x_heavy ** 4) / (np.var(x_heavy) ** 2))
+    # Symmetric 4-bit quantization SQNR under identical variance
+    def sym_quant_sqnr_db(x: np.ndarray, bits: int = 4) -> float:
+        qmax = (2 ** (bits - 1)) - 1
+        step = float(np.max(np.abs(x))) / qmax
+        xq = np.round(x / step) * step
+        return 10.0 * math.log10(float(np.mean(x ** 2)) / max(float(np.mean((x - xq) ** 2)), 1e-15))
+
+    sqnr_gauss_4b = sym_quant_sqnr_db(x_gauss, 4)
+    sqnr_heavy_4b = sym_quant_sqnr_db(x_heavy, 4)
+
+    # 3. Closed-form KKT optimal heterogeneous bit allocation across 3 subsystems:
+    # [LLM Backbone, Audio Encoder, Vocoder Tail]
+    # Parameter counts N_l (millions): [7000, 300, 40]
+    # Sensitivity coeff c_l = Tr(H_l) * R_l^2 / 24
+    N_l = np.array([7000.0, 300.0, 40.0], dtype=np.float64)
+    # Per-parameter weighted sensitivity rho_l = c_l / N_l: vocoder tail 1000x more sensitive than LLM
+    rho_l = np.array([1.0, 16.0, 4096.0], dtype=np.float64)
+    c_l = rho_l * N_l
+    N_tot = float(np.sum(N_l))
+    B_bar = 6.0  # average 6.0 bits/param budget
+
+    # Closed-form KKT solution: B_l* = B_bar + 0.5 * log2(rho_l / geom_mean_weighted(rho))
+    log_geom_mean = float(np.sum((N_l / N_tot) * np.log2(rho_l)))
+    B_opt = B_bar + 0.5 * (np.log2(rho_l) - log_geom_mean)
+
+    # Verify budget constraint sum(N_l * B_l*) / N_tot == B_bar
+    budget_err = abs(float(np.sum(N_l * B_opt) / N_tot) - B_bar)
+
+    # Verify KKT stationarity: d/dB_l [c_l * 4^(-B_l)] / N_l = -ln(4) * rho_l * 4^(-B_l*) must be equal across all l!
+    kkt_slopes = -math.log(4.0) * rho_l * (4.0 ** (-B_opt))
+    kkt_stationarity_err = float(np.max(kkt_slopes) - np.min(kkt_slopes))
+
+    loss_uniform = float(np.sum(c_l * (4.0 ** (-B_bar))))
+    loss_kkt_opt = float(np.sum(c_l * (4.0 ** (-B_opt))))
+    loss_reduction_x = loss_uniform / loss_kkt_opt
+
+    return {
+        "section": "21.6",
+        "theory_dl": round(theory_dl, 6),
+        "mc_mean_dl": round(mc_mean_dl, 6),
+        "hessian_trace_rel_err": round(hessian_trace_rel_err, 5),
+        "kurtosis_gauss": round(kurt_gauss, 2),
+        "kurtosis_heavy": round(kurt_heavy, 2),
+        "sqnr_4bit_gauss_db": round(sqnr_gauss_4b, 2),
+        "sqnr_4bit_heavy_db": round(sqnr_heavy_4b, 2),
+        "kkt_optimal_bits": [round(float(b), 4) for b in B_opt],
+        "kkt_budget_err": budget_err,
+        "kkt_stationarity_err": kkt_stationarity_err,
+        "loss_uniform_6b": round(loss_uniform, 4),
+        "loss_kkt_opt": round(loss_kkt_opt, 4),
+        "kkt_loss_reduction_x": round(loss_reduction_x, 2),
+    }
+
+
+def verify_all() -> dict[str, Any]:
+    """Run and assert all 6 Gate-3 proof verifiers (§21.1-§21.6)."""
+    t0 = time.perf_counter()
+    s1 = verify_sec_21_1_rl_preference_diffro()
+    s2 = verify_sec_21_2_discrete_diffusion_elbo_vrpo()
+    s3 = verify_sec_21_3_infonce_mi_and_psd_fad()
+    s4 = verify_sec_21_4_foa_intensity_and_so3()
+    s5 = verify_sec_21_5_kingman_gg1_and_ctmc_turn()
+    s6 = verify_sec_21_6_hessian_quant_bound()
+
+    # §21.1 assertions
+    assert s1["baseline_bias_err"] < 1e-14
+    assert s1["pg_var_bopt"] <= s1["pg_var_bmean"] < s1["pg_var_b0"]
+    assert s1["dpo_partition_cancel_err"] < 1e-13
+    assert s1["dpo_grad_err"] < 1e-9 and s1["simpo_grad_err"] < 1e-9
+    assert s1["k3_unbiased_err"] < 1e-14 and s1["k3_min_val"] >= 0.0 and s1["k3_var"] < s1["k1_var"]
+    assert s1["grpo_adv_sum_err"] < 1e-12 and s1["grpo_tie_max_abs"] == 0.0
+    assert s1["gspo_linear_var_reduction_x"] > 50.0
+    assert s1["diffro_grad_err"] < 1e-9
+    assert s1["diffro_temp_vars"]["T_0.2"] > s1["diffro_temp_vars"]["T_1.0"] > s1["diffro_temp_vars"]["T_2.0"]
+
+    # §21.2 assertions
+    assert s2["idempotency_err"] < 1e-15
+    assert s2["expm_match_err"] < 1e-13 and s2["row_sum_err"] < 1e-15
+    assert s2["discrete_to_cont_elbo_err"] < 2e-3
+    assert s2["vrpo_linear_var"] < 1e-28
+    assert s2["vrpo_var_reduction_x"] > 100.0
+
+    # §21.3 assertions
+    assert s3["infonce_bound_k4"] < s3["infonce_bound_k16"] < s3["infonce_bound_k64"] < s3["true_mi_nats"]
+    assert s3["indep_mi_bound_err"] < 1e-14
+    assert s3["fad_diag_err"] < 1e-12 and s3["fad_symmetry_err"] < 1e-12 and s3["fad_identity_err"] < 1e-12
+    assert s3["rankdef_psd_fad"] >= 0.0 and math.isfinite(s3["rankdef_psd_fad"])
+
+    # §21.4 assertions
+    assert s4["doa_err_deg"] < 1e-11
+    assert s4["free_field_diffuseness"] < 1e-11
+    assert abs(s4["isotropic_diffuseness"] - 1.0) < 1e-11
+    assert s4["so3_orth_err"] < 1e-14 and abs(s4["so3_det"] - 1.0) < 1e-12
+    assert s4["wigner_d1_equivariance_err"] < 1e-14
+    assert s4["intensity_rotation_err"] < 1e-14 and s4["intensity_norm_preserve_err"] < 1e-14
+    assert s4["mono_downmix_intensity_norm"] == 0.0
+
+    # §21.5 assertions
+    assert abs(s5["mm1_wq_rho08_ms"] - 80.0) < 1e-9
+    assert abs(s5["md1_wq_rho08_ms"] - 40.0) < 1e-9
+    assert abs(s5["heavy_traffic_095_over_050_x"] - 19.0) < 1e-9
+    assert s5["lindley_sim"]["rho_0.5"]["rel_err"] < 0.08
+    assert s5["q_row_sum_err"] < 1e-15 and s5["prob_conserv_err"] < 1e-13
+    assert s5["semigroup_err"] < 1e-13 and s5["min_transition_prob"] >= 0.0
+    assert s5["stat_resid_err"] < 1e-14 and s5["ergodic_conv_err"] < 1e-10
+    assert s5["competing_risk_err"] < 1e-5
+
+    # §21.6 assertions
+    assert s6["hessian_trace_rel_err"] < 0.02
+    assert s6["kurtosis_heavy"] > s6["kurtosis_gauss"] * 3.0
+    assert s6["sqnr_4bit_gauss_db"] > s6["sqnr_4bit_heavy_db"] + 6.0
+    assert s6["kkt_budget_err"] < 1e-13 and s6["kkt_stationarity_err"] < 1e-13
+    assert s6["kkt_loss_reduction_x"] > 10.0
+
+    elapsed = time.perf_counter() - t0
+    return {
+        "elapsed_s": round(elapsed, 4),
+        "sections": {
+            "21.1": s1,
+            "21.2": s2,
+            "21.3": s3,
+            "21.4": s4,
+            "21.5": s5,
+            "21.6": s6,
+        },
+    }
+
+
+def main() -> int:
+    report = verify_all()
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

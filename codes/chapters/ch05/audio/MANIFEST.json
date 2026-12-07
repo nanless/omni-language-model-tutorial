@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "chapter": "ch05",
+  "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
+  "seed": 202605,
+  "sample_rate": 16000,
+  "shared_group_gains": {
+    "asr_snr_halluc": 0.931578,
+    "speaker_overlap_diarize": 1.133333
+  },
+  "speaker_verification_diagnostics": {
+    "cos_clean_a_vs_ref_a": 0.9973,
+    "cos_clean_a_vs_ref_b": 0.6528,
+    "cos_ref_a_vs_ref_b": 0.6359
+  },
+  "files": [
+    {
+      "filename": "ch05_clean_speech_sim.wav",
+      "group": "asr_snr_halluc",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.931578,
+      "rms_dbfs": -16.068,
+      "peak_dbfs": -3.114,
+      "bytes": 81964,
+      "sha256": "254153bb8f6bedf3c24282f28670052a95d727f5fcc203418fbc12411800c393",
+      "description": "16 kHz clean syllabic formant speech simulation (Speaker A, f0~122 Hz)"
+    },
+    {
+      "filename": "ch05_noisy_snr5_sim.wav",
+      "group": "asr_snr_halluc",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.931578,
+      "rms_dbfs": -14.854,
+      "peak_dbfs": -1.412,
+      "bytes": 81964,
+      "sha256": "7baa4fa448ef89552a9352e7482e783d2bbec8b6255e018078f734e7ea6e60aa",
+      "description": "Speaker A speech corrupted with band-shaped babble noise at exact 5.0 dB SNR",
+      "target_snr_db": 5.0,
+      "measured_snr_db": 5.0
+    },
+    {
+      "filename": "ch05_silence_halluc_trigger.wav",
+      "group": "asr_snr_halluc",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.931578,
+      "rms_dbfs": -22.884,
+      "peak_dbfs": -3.046,
+      "bytes": 81964,
+      "sha256": "863c85ae383727fbd7431963a7ce451cede79a5ca6bc97d9eea615ecf3031aaf",
+      "description": "0.55 s speech onset followed by ~1.95 s low-level room hum (AED silence-hallucination trigger)",
+      "silence_tail_rms_dbfs": -49.27
+    },
+    {
+      "filename": "ch05_speaker_a_ref.wav",
+      "group": "speaker_overlap_diarize",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 1.133333,
+      "rms_dbfs": -14.736,
+      "peak_dbfs": -1.412,
+      "bytes": 81964,
+      "sha256": "a30fbdea5b3ba297af4a3e25229e38c77cecbf3f2526540847de460636f366d3",
+      "description": "Speaker A enrollment reference (f0~122 Hz, formant scale 0.95x)"
+    },
+    {
+      "filename": "ch05_speaker_b_ref.wav",
+      "group": "speaker_overlap_diarize",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 1.133333,
+      "rms_dbfs": -14.661,
+      "peak_dbfs": -1.412,
+      "bytes": 81964,
+      "sha256": "db19f5203728b7f192ecb56e4a02cb7f37a371d2814cf22d4a6f64691a6f7361",
+      "description": "Speaker B enrollment reference (f0~232 Hz, formant scale 1.24x)"
+    },
+    {
+      "filename": "ch05_overlap_two_talkers.wav",
+      "group": "speaker_overlap_diarize",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 1.133333,
+      "rms_dbfs": -16.242,
+      "peak_dbfs": -2.687,
+      "bytes": 81964,
+      "sha256": "ca897c349643c538f483fc1e5d5db2492cf58f064c28ce25ba154666bfca9751",
+      "description": "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s central overlap)",
+      "overlap_window_s": [
+        0.92,
+        1.62
+      ],
+      "overlap_duration_s": 0.7
+    }
+  ]
+}

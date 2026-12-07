@@ -1,0 +1,362 @@
+"""Independent unit tests for Chapter 5 zero-GPU ASR, simultaneous S2ST,
+speaker verification/diarization cores, E05-01..E05-18 experiments, and
+deterministic WAV + MANIFEST assets.
+"""
+from __future__ import annotations
+
+import math
+import time
+import unittest
+import numpy as np
+
+from codes.chapters.ch00.core.math_foundations import (
+    ctc_forward_logprob,
+    stable_softmax,
+)
+from codes.chapters.ch00.io_contracts import strict_json_loads
+from codes.chapters.ch05.chapter05_experiments import run_all_experiments
+from codes.chapters.ch05.core.ctc_rnnt_beam import (
+    HotwordTrie,
+    NEG_INF,
+    StreamingPartialStabilizer,
+    check_streaming_endpoint,
+    compute_audio_attention_stats,
+    compute_cer,
+    compute_wer,
+    ctc_collapse,
+    ctc_greedy_decode,
+    ctc_prefix_beam_search,
+    hallucination_subspace_project,
+    itn_require_forbid_audit,
+    longest_common_prefix,
+    measure_partial_flicker,
+    post_asr_itn_normalize,
+    rnnt_brute_force_logprob,
+    rnnt_forward_logprob,
+    rnnt_greedy_decode,
+    sanitize_cjk_reduplication,
+    sequence_edit_distance,
+    tcpgen_interpolate_probs,
+    tdt_forward_logprob,
+    tdt_greedy_decode_stats,
+    verify_ctc_against_ch00,
+)
+from codes.chapters.ch05.core.s2st_waitk_diarize import (
+    aam_softmax_loss,
+    compute_al_laal,
+    compute_cpwer,
+    compute_der,
+    compute_eer_and_mindcf,
+    compute_tcpwer,
+    cosine_similarity,
+    emma_monotonic_expected_alpha,
+    format_sot_sequence,
+    pit_binary_cross_entropy,
+    wait_k_read_write_schedule,
+)
+from codes.chapters.ch05.examples.generate_ch05_audio import (
+    AUDIO_DIR,
+    EXPECTED_WAVS,
+    MANIFEST_NAME,
+    check_audio,
+)
+
+
+class TestChapter05CtcRnntTdtCore(unittest.TestCase):
+    def test_wer_cer_exact_edit_distance_and_normalizer_sensitivity(self):
+        ed = sequence_edit_distance(["a", "b", "c", "d"], ["a", "x", "c", "d", "e"])
+        self.assertEqual((ed["n_sub"], ed["n_del"], ed["n_ins"], ed["n_ref"]), (1, 0, 1, 4))
+        self.assertAlmostEqual(float(ed["error_rate"]), 0.5, places=12)
+
+        w_raw = compute_wer("Hello, uh, world!", "hello world", normalize=False)
+        w_norm = compute_wer("Hello, uh, world!", "hello world", normalize=True)
+        self.assertGreater(float(w_raw["wer"]), 0.5)
+        self.assertAlmostEqual(float(w_norm["wer"]), 0.0, places=12)
+
+        c_zh = compute_cer("你好世界。", "你豪世界！")
+        self.assertEqual(c_zh["edits"], 1)
+        self.assertAlmostEqual(float(c_zh["cer"]), 0.25, places=12)
+
+    def test_ctc_collapse_greedy_vs_prefix_beam_and_ch00_parity(self):
+        self.assertEqual(ctc_collapse([1, 1, 0, 1, 2, 2, 0], blank=0), [1, 1, 2])
+        self.assertEqual(ctc_collapse([1, 1, 1], blank=0), [1])
+
+        # Exact 2-frame analytical counterexample: P(blank)=0.55, P(a)=0.45
+        # Best single path: (blank, blank) = 0.55^2 = 0.3025 -> ""
+        # Marginal for "a": 0.55*0.45 + 0.45*0.55 + 0.45^2 = 0.6975
+        lp = np.log(np.array([[0.55, 0.45], [0.55, 0.45]], dtype=np.float64))
+        greedy = ctc_greedy_decode(lp, blank=0)
+        beams = ctc_prefix_beam_search(lp, beam_width=4, blank=0)
+        self.assertEqual(greedy["tokens"], [])
+        self.assertAlmostEqual(greedy["best_path_prob"], 0.3025, places=12)
+        self.assertEqual(beams[0]["tokens"], [1])
+        self.assertAlmostEqual(beams[0]["acoustic_prob"], 0.6975, places=12)
+
+        # Cross-verify against ch00.ctc_forward_logprob on random 4-frame 3-vocab grid
+        rng = np.random.default_rng(101)
+        lp4 = np.log(stable_softmax(rng.standard_normal((4, 3)), axis=-1))
+        for tgt in ([], [1], [1, 2], [2, 2], [1, 2, 1]):
+            chk = verify_ctc_against_ch00(lp4, targets=tgt, blank=0)
+            self.assertLess(chk["abs_err"], 1e-12)
+            # Also confirm direct call to ch00 agrees
+            self.assertAlmostEqual(chk["ch00_logprob"], ctc_forward_logprob(lp4, tgt, blank=0), places=13)
+
+    def test_rnnt_2d_lattice_matches_brute_force_and_supports_u_gt_t(self):
+        rng = np.random.default_rng(202)
+        # Test multiple (T, U) shapes including U < T, U == T, and U > T (impossible in CTC!)
+        for t_len, targets in ((2, [1]), (3, [1, 2]), (4, [2, 1, 2]), (2, [1, 2, 1])):
+            u_len = len(targets)
+            lp = np.log(stable_softmax(rng.standard_normal((t_len, u_len + 1, 4)), axis=-1))
+            dp_lp = float(rnnt_forward_logprob(lp, targets, blank=0))
+            bf = rnnt_brute_force_logprob(lp, targets, blank=0)
+            self.assertEqual(bf["n_paths"], math.comb(t_len + u_len - 1, u_len))
+            self.assertAlmostEqual(dp_lp, bf["total_logprob"], places=12)
+
+        # Verify greedy decode respects max_symbols_per_step guard against infinite loops
+        def _always_emit_1(_t, _prefix):
+            return np.log(np.array([0.01, 0.99]))
+
+        gd = rnnt_greedy_decode(_always_emit_1, n_frames=3, blank=0, max_symbols_per_step=2)
+        self.assertEqual(len(gd["tokens"]), 6)
+        self.assertEqual(gd["n_joint_evals"], 6)
+
+    def test_tdt_degenerate_rnnt_equivalence_and_skip_speedup(self):
+        rng = np.random.default_rng(303)
+        lp = np.log(stable_softmax(rng.standard_normal((4, 3, 4)), axis=-1))
+        targets = [1, 3]
+        rnnt_lp = float(rnnt_forward_logprob(lp, targets, blank=0))
+
+        # Force non-blank d=0 and blank d=1 -> exact identity with standard RNN-T
+        dur_nb = np.full((4, 3, 2), NEG_INF, dtype=np.float64)
+        dur_nb[:, :, 0] = 0.0
+        dur_bl = np.full((4, 3, 2), NEG_INF, dtype=np.float64)
+        dur_bl[:, :, 1] = 0.0
+        tdt_lp = tdt_forward_logprob(lp, dur_nb, targets, durations=[0, 1], blank=0, blank_dur_log_probs=dur_bl)
+        self.assertAlmostEqual(tdt_lp, rnnt_lp, places=13)
+
+        # Skip speedup strictly improves as max_dur increases from 1 -> 2 -> 4
+        events = [(i + 1, i * 5 + 1, 4) for i in range(12)]
+        s1 = tdt_greedy_decode_stats(events, n_frames=80, max_dur=1)
+        s2 = tdt_greedy_decode_stats(events, n_frames=80, max_dur=2)
+        s4 = tdt_greedy_decode_stats(events, n_frames=80, max_dur=4)
+        self.assertGreater(s1["tdt_joint_evals"], s2["tdt_joint_evals"])
+        self.assertGreater(s2["tdt_joint_evals"], s4["tdt_joint_evals"])
+        self.assertGreater(s4["skip_speedup_x"], 2.5)
+
+    def test_hotword_trie_rollback_and_tcpgen_interpolation(self):
+        trie = HotwordTrie([(1, 2, 3)])
+        # Active partial (1, 2) gets intermediate bonus 2*b, but final_score rolls it back to 0!
+        self.assertAlmostEqual(trie.prefix_score((1, 2), 0.5), 1.0, places=12)
+        self.assertAlmostEqual(trie.final_score((1, 2), 0.5), 0.0, places=12)
+        # Aborting from (1, 2) to (1, 2, 4) produces exact negative rollback delta = -2*b
+        self.assertAlmostEqual(trie.transition_delta((1, 2), 4, 0.5), -1.0, places=12)
+        # Completing (1, 2, 3) locks in 3*b without double counting
+        self.assertAlmostEqual(trie.prefix_score((1, 2, 3), 0.5), 1.5, places=12)
+        self.assertAlmostEqual(trie.final_score((1, 2, 3), 0.5), 1.5, places=12)
+
+        # TCPGen convex interpolation bounds
+        p_b = np.array([0.2, 0.3, 0.5])
+        p_p = np.array([0.0, 0.9, 0.1])
+        self.assertTrue(np.allclose(tcpgen_interpolate_probs(p_b, p_p, 1.0), p_b))
+        self.assertTrue(np.allclose(tcpgen_interpolate_probs(p_b, p_p, 0.0), p_p))
+        p_mid = tcpgen_interpolate_probs(p_b, p_p, 0.25)
+        self.assertAlmostEqual(float(np.sum(p_mid)), 1.0, places=12)
+
+    def test_hallucination_subspace_projector_properties_and_attention_probes(self):
+        rng = np.random.default_rng(404)
+        cal = rng.standard_normal((20, 6))
+        h = rng.standard_normal((12, 6))
+        res = hallucination_subspace_project(h, cal, rank=2)
+        p_mat = res["proj_matrix"]
+        u_basis = res["u_basis"]
+
+        # Orthogonal projection matrix invariants: P^T = P, P^2 = P, U^T h' = 0
+        self.assertTrue(np.allclose(p_mat, p_mat.T, atol=1e-12))
+        self.assertTrue(np.allclose(p_mat @ p_mat, p_mat, atol=1e-12))
+        self.assertLess(float(np.max(np.abs(res["steered"] @ u_basis))), 1e-12)
+        self.assertLess(res["subspace_energy_after"], 1e-24)
+
+        # Attention probe bounds: uniform audio attention has norm entropy == 1.0
+        unif = compute_audio_attention_stats(np.array([0.1, 0.1, 0.1, 0.1, 0.6]), n_audio_keys=4)
+        self.assertAlmostEqual(unif["audio_ratio"], 0.4, places=12)
+        self.assertAlmostEqual(unif["audio_norm_entropy"], 1.0, places=12)
+
+    def test_streaming_endpoint_lcp_stabilizer_cjk_sanitizer_and_itn(self):
+        # 3-rule endpointing boundaries
+        self.assertFalse(check_streaming_endpoint(1.79, False, 1.79)["endpoint"])
+        self.assertEqual(check_streaming_endpoint(1.80, False, 1.80)["triggered_rule"], "rule1_initial_silence")
+        self.assertFalse(check_streaming_endpoint(0.44, True, 3.0)["endpoint"])
+        self.assertEqual(check_streaming_endpoint(0.45, True, 3.0)["triggered_rule"], "rule2_trailing_silence")
+        self.assertEqual(check_streaming_endpoint(0.0, True, 12.0)["triggered_rule"], "rule3_max_duration")
+
+        # LCP stabilizer guarantees strict monotonicity (0 rollbacks)
+        self.assertEqual(longest_common_prefix(["abcde", "abcfg", "abc"]), "abc")
+        stab = StreamingPartialStabilizer(window_size=3, min_votes=2)
+        trace = ["北", "北京", "北精", "北京天", "北京天气", "北京天气好", "北京天气好"]
+        committed = [stab.update(x)["committed"] for x in trace]
+        self.assertEqual(measure_partial_flicker(committed)["n_rollbacks"], 0)
+        self.assertEqual(committed[-1], "北京天气好")
+
+        # CJK stutter sanitizer preserves safe doubles while collapsing non-safe doubles & >=3 runs
+        self.assertEqual(sanitize_cjk_reduplication("我我查查电电脑"), "我查电脑")
+        self.assertEqual(sanitize_cjk_reduplication("爸爸妈妈看看看谢谢"), "爸爸妈妈看看谢谢")
+
+        # Post-ASR ITN REQUIRE vs FORBID verification
+        guarded = post_asr_itn_normalize("二零二六年十二月七日，三五个人花了三百五十元。", respect_forbid_spans=True)
+        naive = post_asr_itn_normalize("二零二六年十二月七日，三五个人花了三百五十元。", respect_forbid_spans=False)
+        self.assertIn("2026年12月7日", guarded)
+        self.assertIn("350元", guarded)
+        self.assertIn("三五个人", guarded)
+        self.assertNotIn("三五个人", naive)
+        audit = itn_require_forbid_audit(
+            [{"spoken": "一心一意降了百分之十二点五", "require_spans": ["12.5%"], "forbid_spans": ["一心一意"]}],
+            respect_forbid_spans=True,
+        )
+        self.assertEqual(audit["require_acc"], 1.0)
+        self.assertEqual(audit["forbid_preserve_rate"], 1.0)
+
+
+class TestChapter05S2stAndSpeakerCore(unittest.TestCase):
+    def test_waitk_al_laal_exact_closed_form_loopholes(self):
+        sched = wait_k_read_write_schedule(src_len=5, tgt_len=5, k=3, chunk_ms=320.0)
+        self.assertEqual(sched["g_steps"], [3, 4, 5, 5, 5])
+        self.assertAlmostEqual(sched["first_token_lag_ms"], 960.0, places=9)
+
+        # Analytical Wait-k with |X| = |y| = |y*| = 10, k = 3 -> d = [3..10, 10, 10], tau = 8
+        # Each term d(t) - (t-1) == 3 -> AL_hyp == AL_ref == LAAL == 3.0
+        d_w3 = [float(min(t + 2, 10)) for t in range(1, 11)]
+        r_eq = compute_al_laal(d_w3, src_len=10.0, ref_len=10)
+        self.assertEqual(r_eq["tau"], 8)
+        self.assertAlmostEqual(float(r_eq["al_hyp"]), 3.0, places=12)
+        self.assertAlmostEqual(float(r_eq["al_ref"]), 3.0, places=12)
+        self.assertAlmostEqual(float(r_eq["laal"]), 3.0, places=12)
+
+        # Over-generation loophole: |y|=20, |y*|=10, |X|=10, d(t)=0.5*t -> AL_ref = -4.25, LAAL = +0.5
+        r_over = compute_al_laal([0.5 * t for t in range(1, 21)], src_len=10.0, ref_len=10)
+        self.assertAlmostEqual(float(r_over["al_ref"]), -4.25, places=12)
+        self.assertAlmostEqual(float(r_over["laal"]), 0.5, places=12)
+
+        # Under-generation loophole: |y|=5, |y*|=10, |X|=10, d(t)=t -> AL_hyp = -1.0, LAAL = +1.0
+        r_under = compute_al_laal([1.0, 2.0, 3.0, 4.0, 5.0], src_len=10.0, ref_len=10)
+        self.assertAlmostEqual(float(r_under["al_hyp"]), -1.0, places=12)
+        self.assertAlmostEqual(float(r_under["laal"]), 1.0, places=12)
+
+    def test_emma_singularity_free_conservation(self):
+        # Include exact 0.0 and 1.0 probabilities to stress-test 0/0 stability
+        p = np.array([
+            [0.0, 1.0, 0.5, 1.0],
+            [0.0, 0.0, 0.5, 1.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ], dtype=np.float64)
+        res = emma_monotonic_expected_alpha(p)
+        alpha = res["alpha"]
+        self.assertTrue(np.all(np.isfinite(alpha)))
+        self.assertTrue(np.all(alpha >= 0.0))
+        self.assertLessEqual(float(res["max_row_sum"]), 1.0 + 1e-12)
+        # Row 0 stops deterministically at col 1; row 1 splits 0.5 at col 2 and 0.5 at col 3; row 2 stops at col 3
+        self.assertAlmostEqual(float(alpha[0, 1]), 1.0, places=12)
+        self.assertAlmostEqual(float(alpha[1, 2]), 0.5, places=12)
+        self.assertAlmostEqual(float(alpha[1, 3]), 0.5, places=12)
+        self.assertAlmostEqual(float(alpha[2, 3]), 1.0, places=12)
+
+    def test_speaker_cosine_aam_softmax_and_eer_analytical_limits(self):
+        self.assertAlmostEqual(cosine_similarity(np.array([3.0, 4.0]), np.array([6.0, 8.0])), 1.0, places=12)
+        self.assertAlmostEqual(cosine_similarity(np.array([1.0, 0.0]), np.array([0.0, 5.0])), 0.0, places=12)
+
+        # AAM-Softmax m=0 equals exact cosine softmax; m > 0 strictly increases loss when theta + m < pi
+        w = np.array([[1.0, 0.0], [math.cos(1.1), math.sin(1.1)]])
+        e = np.array([[math.cos(0.4), math.sin(0.4)]])
+        l0 = aam_softmax_loss(e, w, [0], scale=10.0, margin=0.0)["loss"]
+        l1 = aam_softmax_loss(e, w, [0], scale=10.0, margin=0.25)["loss"]
+        # Direct closed-form check for 2 classes at m=0: log(1 + exp(s*(cos(0.7) - cos(0.4))))
+        expected_l0 = math.log(1.0 + math.exp(10.0 * (math.cos(0.7) - math.cos(0.4))))
+        self.assertAlmostEqual(float(l0), expected_l0, places=11)
+        self.assertGreater(float(l1), float(l0))
+
+        # Perfect separation -> EER = 0.0, minDCF = 0.0
+        perf = compute_eer_and_mindcf([0.8, 0.9, 0.95], [0.1, 0.2, 0.3])
+        self.assertAlmostEqual(perf["eer"], 0.0, places=12)
+        self.assertAlmostEqual(perf["mindcf"], 0.0, places=12)
+
+        # Identical distributions -> EER == 0.5
+        ident = compute_eer_and_mindcf([0.2, 0.4, 0.6, 0.8], [0.2, 0.4, 0.6, 0.8])
+        self.assertAlmostEqual(ident["eer"], 0.5, places=6)
+
+    def test_pit_invariance_der_overlap_floor_sot_and_tcpwer(self):
+        rng = np.random.default_rng(505)
+        y = (rng.random((12, 3)) > 0.5).astype(np.float64)
+        p = np.clip(rng.random((12, 3)), 0.05, 0.95)
+        pit_a = pit_binary_cross_entropy(p, y)["pit_loss"]
+        # Permuting prediction columns arbitrarily must leave PIT loss strictly invariant
+        pit_b = pit_binary_cross_entropy(p[:, [2, 0, 1]], y)["pit_loss"]
+        self.assertAlmostEqual(float(pit_a), float(pit_b), places=14)
+
+        # DER exact check: 10 frames, spk0 active [0..6) (6f), spk1 active [4..10) (6f), overlap=2f, ref=12f
+        ref = np.zeros((10, 2), dtype=int)
+        ref[0:6, 0] = 1
+        ref[4:10, 1] = 1
+        hyp_single = np.zeros((10, 2), dtype=int)
+        hyp_single[0:5, 0] = 1
+        hyp_single[5:10, 1] = 1
+        der = compute_der(ref, hyp_single, frame_sec=0.1)
+        self.assertAlmostEqual(float(der["missed_rate"]), 2.0 / 12.0, places=12)
+        self.assertAlmostEqual(float(der["false_alarm_rate"]), 0.0, places=12)
+        self.assertAlmostEqual(float(der["confusion_rate"]), 0.0, places=12)
+        self.assertAlmostEqual(float(der["der"]), 2.0 / 12.0, places=12)
+
+        # SOT ordering + cpWER vs tcpWER time-collar catch
+        sot = format_sot_sequence([(5.0, "B", ["two"]), (1.0, "A", ["one"])])
+        self.assertEqual(sot, ["one", "<sc>", "two", "<eos>"])
+
+        ref_t = {"A": [("ok", 1.0), ("bye", 20.0)], "B": [("hi", 5.0)]}
+        hyp_t = {"H1": [("ok", 19.0), ("bye", 20.0)], "H2": [("hi", 5.1)]}
+        cp = compute_cpwer({"A": ["ok", "bye"], "B": ["hi"]}, {"H1": ["ok", "bye"], "H2": ["hi"]})
+        tcp = compute_tcpwer(ref_t, hyp_t, collar_s=5.0)
+        self.assertAlmostEqual(float(cp["cpwer"]), 0.0, places=12)
+        self.assertGreater(float(tcp["tcpwer"]), 0.5)
+
+
+class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
+    def test_all_18_experiments_fast_and_complete(self):
+        t0 = time.perf_counter()
+        results = run_all_experiments()
+        elapsed = time.perf_counter() - t0
+        expected_ids = [f"E05-{i:02d}" for i in range(1, 19)]
+        self.assertEqual(list(results.keys()), expected_ids)
+        self.assertLess(elapsed, 0.5, f"Chapter 5 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
+
+        # Key numerical assertions
+        self.assertEqual(results["E05-02"]["beam_top_tokens"], [1])
+        self.assertLess(results["E05-03"]["t3_u2_dp_vs_bf_err"], 1e-12)
+        self.assertLess(results["E05-04"]["tdt_rnnt_degen_err"], 1e-12)
+        self.assertTrue(results["E05-09"]["strictly_monotonic"])
+        self.assertTrue(results["E05-10"]["preserved_valid_reduplications"])
+        self.assertTrue(results["E05-10"]["removed_stutters"])
+        self.assertEqual(results["E05-11"]["guarded_forbid_preserve"], 1.0)
+        self.assertEqual(results["E05-11"]["naive_forbid_preserve"], 0.0)
+        self.assertGreater(results["E05-15"]["aam_m02_loss"], results["E05-15"]["cosine_m0_loss"])
+
+    def test_audio_manifest_and_check_mode(self):
+        check_audio(AUDIO_DIR)
+        manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
+        self.assertEqual(manifest["chapter"], "ch05")
+        names = [f["filename"] for f in manifest["files"]]
+        self.assertEqual(tuple(names), EXPECTED_WAVS)
+        # Verify shared export gains per group (no per-file peak normalization)
+        gains_by_group = {}
+        for item in manifest["files"]:
+            gains_by_group.setdefault(item["group"], set()).add(item["export_gain"])
+        for grp, gain_set in gains_by_group.items():
+            self.assertEqual(len(gain_set), 1, f"Group {grp} must share one explicit export gain")
+        # Verify speaker proxy cosine discriminates Speaker A from Speaker B cleanly
+        sv = manifest["speaker_verification_diagnostics"]
+        self.assertGreater(sv["cos_clean_a_vs_ref_a"], 0.90)
+        self.assertLess(sv["cos_clean_a_vs_ref_b"], 0.80)
+        self.assertGreater(sv["cos_clean_a_vs_ref_a"] - sv["cos_clean_a_vs_ref_b"], 0.20)
+        # Verify 5 dB SNR file calibration
+        snr_entry = [f for f in manifest["files"] if f["filename"] == "ch05_noisy_snr5_sim.wav"][0]
+        self.assertAlmostEqual(snr_entry["measured_snr_db"], 5.0, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()

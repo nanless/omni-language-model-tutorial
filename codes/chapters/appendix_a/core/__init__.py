@@ -1,0 +1,38 @@
+"""Core numerical trap verifiers for Appendix A."""
+from codes.chapters.appendix_a.core.numerical_traps import (
+    run_all_traps,
+    trap_01_softmax_overflow,
+    trap_02_log_mel_eps_underflow,
+    trap_03_htk_vs_slaney_mel_shift,
+    trap_04_even_fsq_preshift_rounding,
+    trap_05_tensor_axis_btq_vs_bqt,
+    trap_06_otcfm_vs_ddpm_sign_flip,
+    trap_07_cfg_w_vs_w_minus_1,
+    trap_08_rtf_window_vs_hop,
+    trap_09_binary_mib_vs_decimal_mb,
+    trap_10_sim_o_vs_sim_r_mismatch,
+    trap_11_ctc_blank_collapse_order,
+    trap_12_causal_vs_symmetric_conv1d,
+    trap_13_rope_theta_base_mismatch,
+    trap_14_gqa_kv_head_broadcast,
+    trap_15_whisper_normalizer_wer,
+)
+
+__all__ = [
+    "run_all_traps",
+    "trap_01_softmax_overflow",
+    "trap_02_log_mel_eps_underflow",
+    "trap_03_htk_vs_slaney_mel_shift",
+    "trap_04_even_fsq_preshift_rounding",
+    "trap_05_tensor_axis_btq_vs_bqt",
+    "trap_06_otcfm_vs_ddpm_sign_flip",
+    "trap_07_cfg_w_vs_w_minus_1",
+    "trap_08_rtf_window_vs_hop",
+    "trap_09_binary_mib_vs_decimal_mb",
+    "trap_10_sim_o_vs_sim_r_mismatch",
+    "trap_11_ctc_blank_collapse_order",
+    "trap_12_causal_vs_symmetric_conv1d",
+    "trap_13_rope_theta_base_mismatch",
+    "trap_14_gqa_kv_head_broadcast",
+    "trap_15_whisper_normalizer_wer",
+]

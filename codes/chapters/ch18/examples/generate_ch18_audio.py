@@ -1,0 +1,589 @@
+"""Generate 10 deterministic Chapter 18 audio demonstrations + MANIFEST.json (zero GPU).
+
+Usage (from repository root):
+    .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio
+    .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio --check
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import math
+import os
+from pathlib import Path
+import sys
+import tempfile
+import wave
+
+import numpy as np
+
+from codes.chapters.ch00.io_contracts import (
+    same_metadata,
+    strict_json_loads,
+    validate_asset_directory,
+    write_json_report,
+)
+from codes.chapters.ch18.core.tonal_clinical_bio_toy import (
+    bearing_bpfo_hz,
+    envelope_spectrum_bpfo_probe,
+    mandarin_four_tone_f0_contours,
+    respiratory_acoustic_features,
+    synthesize_bearing_signal,
+)
+
+SAMPLE_RATE = 16000
+DURATION_S = 2.56
+N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
+SEED = 202618
+
+AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+MANIFEST_NAME = "MANIFEST.json"
+EXPECTED_WAVS = (
+    "ch18_mandarin_4tones_clean.wav",
+    "ch18_mandarin_4tones_collapsed.wav",
+    "ch18_stutter_block_prolong.wav",
+    "ch18_dysarthric_slurred.wav",
+    "ch18_respiratory_dry_cough.wav",
+    "ch18_respiratory_wheeze.wav",
+    "ch18_birdsong_fm_chirp.wav",
+    "ch18_birdsong_aliased_8k.wav",
+    "ch18_bearing_healthy.wav",
+    "ch18_bearing_fault_bpfo.wav",
+)
+EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
+
+
+def _synth_formant_segment(
+    f0_traj_hz: np.ndarray,
+    formants_traj: list[tuple[np.ndarray, float]],
+    sample_rate: int,
+    *,
+    breathiness: float = 0.0,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """Synthesize voiced harmonic speech segment with time-varying f_0 and formants."""
+    n = f0_traj_hz.size
+    phase = 2.0 * math.pi * np.cumsum(f0_traj_hz) / sample_rate
+    max_harm = min(26, int((sample_rate * 0.44) / max(float(np.min(f0_traj_hz)), 80.0)))
+    sig = np.zeros(n, dtype=np.float64)
+    for h in range(1, max_harm + 1):
+        fh = h * f0_traj_hz
+        spec_env = np.zeros(n, dtype=np.float64)
+        for fc_arr, bw in formants_traj:
+            spec_env += 1.0 / (1.0 + ((fh - fc_arr) / bw) ** 2)
+        sig += (spec_env / (h ** 0.78)) * np.sin(h * phase)
+
+    if breathiness > 0.0 and rng is not None:
+        raw = rng.standard_normal(n)
+        hp = np.diff(raw, prepend=raw[0])
+        sig += breathiness * hp
+
+    u = np.linspace(0.0, 1.0, n, dtype=np.float64)
+    env = np.sin(math.pi * u) ** 0.65
+    sig *= env
+    return sig
+
+
+def synthesize_mandarin_4tones_pair(
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+    f_ref_hz: float = 160.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Synthesize Mandarin /ma/ 4-tone clean quartet vs coarse-quantization collapsed quartet."""
+    rng = np.random.default_rng(SEED + 1)
+    # 4 syllables cleanly spaced across 2.56 s (each 0.50 s)
+    windows_s = [(0.08, 0.58), (0.72, 1.22), (1.36, 1.86), (2.00, 2.50)]
+    tone_keys = ("T1_55", "T2_35", "T3_214", "T4_51")
+
+    clean = np.zeros(n_samples, dtype=np.float64)
+    collapsed = np.zeros(n_samples, dtype=np.float64)
+
+    # /a/ vowel formants (constant across both clean & collapsed to prove segmental preservation)
+    vowel_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    # Collapsed semantic centroid flattens lexical f_0 to mean across the 4 tones (~192 Hz)
+    f0_flat_hz = 192.0
+
+    for (t0, t1), tkey in zip(windows_s, tone_keys):
+        s0 = int(round(t0 * sample_rate))
+        s1 = int(round(t1 * sample_rate))
+        seg_n = s1 - s0
+        contours = mandarin_four_tone_f0_contours(n_frames=seg_n, f_ref_hz=f_ref_hz)
+        f0_clean = np.asarray(contours[tkey]["f0_hz"], dtype=np.float64)
+        f0_flat = np.full(seg_n, f0_flat_hz, dtype=np.float64)
+
+        formants_seg = [(np.full(seg_n, fc, dtype=np.float64), bw) for fc, bw in vowel_a]
+
+        # Short nasal /m/ onset murmur (first 45 ms)
+        m_len = min(int(round(0.045 * sample_rate)), seg_n // 3)
+        nasal_formants = [
+            (np.full(m_len, 280.0, dtype=np.float64), 70.0),
+            (np.full(m_len, 1150.0, dtype=np.float64), 130.0),
+        ]
+        m_clean = 0.45 * _synth_formant_segment(f0_clean[:m_len], nasal_formants, sample_rate)
+        m_flat = 0.45 * _synth_formant_segment(f0_flat[:m_len], nasal_formants, sample_rate)
+
+        v_clean = _synth_formant_segment(f0_clean, formants_seg, sample_rate, breathiness=0.015, rng=rng)
+        v_flat = _synth_formant_segment(f0_flat, formants_seg, sample_rate, breathiness=0.015, rng=rng)
+
+        clean[s0 : s0 + m_len] += m_clean
+        clean[s0:s1] += v_clean
+        collapsed[s0 : s0 + m_len] += m_flat
+        collapsed[s0:s1] += v_flat
+
+    return clean, collapsed
+
+
+def synthesize_stutter_and_dysarthric_pair(
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Synthesize (1) stuttering 1.25 s silent block + prolongation and (2) dysarthric slurred speech."""
+    rng = np.random.default_rng(SEED + 2)
+    t_all = np.arange(n_samples, dtype=np.float64) / sample_rate
+
+    # 1. Stuttering speech: [0.06, 0.46] initial syllable -> [0.46, 1.71] 1.25 s silent glottal block
+    #    -> [1.71, 2.50] prolonged fricative (/s/-like) + prolonged vowel
+    stutter = 0.0022 * rng.standard_normal(n_samples)  # Quiet room noise floor (~ -53 dBFS)
+    s0, s1 = int(round(0.06 * sample_rate)), int(round(0.46 * sample_rate))
+    n1 = s1 - s0
+    f0_init = 138.0 + 12.0 * np.sin(math.pi * np.linspace(0.0, 1.0, n1))
+    stutter[s0:s1] += _synth_formant_segment(
+        f0_init,
+        [(np.full(n1, 560.0), 85.0), (np.full(n1, 1780.0), 120.0), (np.full(n1, 2500.0), 175.0)],
+        sample_rate,
+    )
+
+    # Prolonged fricative burst [1.71, 2.01] s (300 ms tense /s/ prolongation)
+    p0, p1 = int(round(1.71 * sample_rate)), int(round(2.01 * sample_rate))
+    np_len = p1 - p0
+    raw_f = rng.standard_normal(np_len)
+    spec_f = np.fft.rfft(raw_f)
+    freqs_f = np.fft.rfftfreq(np_len, d=1.0 / sample_rate)
+    bp_f = np.exp(-0.5 * ((freqs_f - 4800.0) / 950.0) ** 2)
+    fric = np.fft.irfft(spec_f * bp_f, n=np_len)
+    fric /= float(np.max(np.abs(fric))) + 1e-12
+    stutter[p0:p1] += 0.42 * fric * (np.sin(math.pi * np.linspace(0.0, 1.0, np_len)) ** 0.5)
+
+    # Prolonged voiced vowel [1.98, 2.50] s (520 ms)
+    v0, v1 = int(round(1.98 * sample_rate)), int(round(2.50 * sample_rate))
+    nv_len = v1 - v0
+    f0_prol = 132.0 + 4.5 * np.sin(2.0 * math.pi * 6.0 * np.linspace(0.0, 0.52, nv_len))  # mild vocal tension tremor
+    stutter[v0:v1] += _synth_formant_segment(
+        f0_prol,
+        [(np.full(nv_len, 720.0), 95.0), (np.full(nv_len, 1140.0), 115.0), (np.full(nv_len, 2450.0), 180.0)],
+        sample_rate,
+    )
+
+    # 2. Dysarthric slurred speech: slow rate, severely centralized formants (compressed vowel space),
+    #    monotone low-variance f_0, mild breathy/hypophonic turbulence
+    dys = 0.0022 * rng.standard_normal(n_samples)
+    d0, d1 = int(round(0.12 * sample_rate)), int(round(2.44 * sample_rate))
+    nd = d1 - d0
+    u_d = np.linspace(0.0, 1.0, nd, dtype=np.float64)
+    # Slow monotone f_0 with subtle 5 Hz Parkinsonian micro-tremor
+    f0_dys = 128.0 + 3.5 * np.sin(2.0 * math.pi * 0.4 * t_all[d0:d1]) + 2.2 * np.sin(2.0 * math.pi * 5.2 * t_all[d0:d1])
+    # Slurred centralized formant glide hovering around neutral schwa (F1: 420-580 Hz, F2: 1220-1680 Hz)
+    f1_slur = 500.0 + 80.0 * np.sin(2.0 * math.pi * 1.15 * u_d)
+    f2_slur = 1450.0 + 210.0 * np.cos(2.0 * math.pi * 1.15 * u_d - 0.5)
+    f3_slur = 2480.0 + 90.0 * np.sin(2.0 * math.pi * 0.85 * u_d)
+    # Slow blurred syllabic amplitude modulation (weak consonant boundaries)
+    syll_mod = 0.62 + 0.38 * np.sin(2.0 * math.pi * 1.35 * u_d) ** 2
+    dys_core = _synth_formant_segment(
+        f0_dys,
+        [(f1_slur, 130.0), (f2_slur, 175.0), (f3_slur, 240.0)],
+        sample_rate,
+        breathiness=0.14,
+        rng=rng,
+    )
+    dys[d0:d1] += dys_core * syll_mod
+
+    return stutter, dys
+
+
+def synthesize_respiratory_cough_and_wheeze(
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Synthesize mechanism-verification (1) dry cough impulsive bursts and (2) expiratory wheeze."""
+    rng = np.random.default_rng(SEED + 3)
+    t = np.arange(n_samples, dtype=np.float64) / sample_rate
+
+    # 1. Dry cough: two sharp explosive glottal transients + broadband expulsive burst + tracheal decay
+    cough = 0.004 * rng.standard_normal(n_samples)
+    for onset_s in (0.42, 1.44):
+        s0 = int(round(onset_s * sample_rate))
+        ev_len = int(round(0.32 * sample_rate))
+        s1 = min(n_samples, s0 + ev_len)
+        ln = s1 - s0
+        te = np.arange(ln, dtype=np.float64) / sample_rate
+        # Fast attack (8 ms), sharp explosive transient + resonant broadband turbulent noise
+        env_burst = (1.0 - np.exp(-te / 0.004)) * np.exp(-te / 0.048)
+        raw_n = rng.standard_normal(ln)
+        spec_n = np.fft.rfft(raw_n)
+        freqs_n = np.fft.rfftfreq(ln, d=1.0 / sample_rate)
+        # Broadband vocal-tract cough resonance (400-3200 Hz)
+        tract_filt = (
+            1.0 / np.sqrt(1.0 + ((freqs_n - 850.0) / 550.0) ** 2)
+            + 0.75 / np.sqrt(1.0 + ((freqs_n - 2100.0) / 700.0) ** 2)
+        )
+        tract_filt[0] = 0.0
+        burst_turb = np.fft.irfft(spec_n * tract_filt, n=ln)
+        burst_turb /= float(np.max(np.abs(burst_turb))) + 1e-12
+        # Initial glottal impulse thump (15 ms)
+        thump = np.exp(-te / 0.012) * np.sin(2.0 * math.pi * 240.0 * te)
+        cough[s0:s1] += env_burst * (0.95 * burst_turb + 0.55 * thump)
+
+    # 2. Expiratory wheeze: sustained narrowband polyphonic sinusoidal harmonics over soft airflow
+    wheeze = 0.004 * rng.standard_normal(n_samples)
+    w0, w1 = int(round(0.16 * sample_rate)), int(round(2.40 * sample_rate))
+    nw = w1 - w0
+    tw = np.arange(nw, dtype=np.float64) / sample_rate
+    u_w = np.linspace(0.0, 1.0, nw, dtype=np.float64)
+    env_w = (np.sin(math.pi * u_w) ** 0.75) * (0.85 + 0.15 * np.sin(2.0 * math.pi * 0.9 * tw))
+
+    # Narrowband airway-wall oscillation frequencies (490 Hz, 770 Hz, 1110 Hz with gentle expiratory glide)
+    f_w1 = 490.0 + 38.0 * np.sin(math.pi * u_w)
+    f_w2 = 770.0 - 45.0 * u_w + 25.0 * np.sin(2.0 * math.pi * u_w)
+    f_w3 = 1110.0 - 60.0 * u_w
+    ph1 = 2.0 * math.pi * np.cumsum(f_w1) / sample_rate
+    ph2 = 2.0 * math.pi * np.cumsum(f_w2) / sample_rate
+    ph3 = 2.0 * math.pi * np.cumsum(f_w3) / sample_rate
+    tonal_wheeze = 0.58 * np.sin(ph1) + 0.42 * np.sin(ph2) + 0.28 * np.sin(ph3)
+
+    # Soft bandpass turbulent breath backdrop
+    breath_raw = rng.standard_normal(nw)
+    sp_b = np.fft.rfft(breath_raw)
+    fr_b = np.fft.rfftfreq(nw, d=1.0 / sample_rate)
+    bp_b = np.exp(-0.5 * ((fr_b - 900.0) / 600.0) ** 2)
+    breath = np.fft.irfft(sp_b * bp_b, n=nw)
+    breath /= float(np.max(np.abs(breath))) + 1e-12
+    wheeze[w0:w1] += env_w * (tonal_wheeze + 0.16 * breath)
+
+    return cough, wheeze
+
+
+def synthesize_birdsong_and_aliased_pair(
+    n_samples: int = N_SAMPLES,
+    sample_rate: int = SAMPLE_RATE,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Synthesize 3.0-7.5 kHz birdsong FM chirps vs naive 8 kHz Nyquist-aliased foldover."""
+    rng = np.random.default_rng(SEED + 4)
+    clean_bird = 0.002 * rng.standard_normal(n_samples)
+    chirp_specs = [
+        (0.12, 0.56, 3200.0, 7200.0, 24.0),   # rapid upward sweep
+        (0.76, 1.20, 7400.0, 3400.0, 20.0),   # rapid downward sweep
+        (1.40, 1.84, 3600.0, 7100.0, 28.0),   # arched trill up
+        (2.04, 2.48, 6900.0, 3100.0, 22.0),   # crisp downward whistle
+    ]
+    for t0, t1, f_start, f_end, vib_hz in chirp_specs:
+        s0 = int(round(t0 * sample_rate))
+        s1 = int(round(t1 * sample_rate))
+        nc = s1 - s0
+        tc = np.arange(nc, dtype=np.float64) / sample_rate
+        uc = np.linspace(0.0, 1.0, nc, dtype=np.float64)
+        # Smooth FM chirp sweeping strictly in [3.0, 7.5] kHz with vibrato modulation
+        f_inst = f_start + (f_end - f_start) * (uc ** 1.1) + 180.0 * np.sin(2.0 * math.pi * vib_hz * tc)
+        f_inst = np.clip(f_inst, 3000.0, 7500.0)
+        ph = 2.0 * math.pi * np.cumsum(f_inst) / sample_rate
+        env = np.sin(math.pi * uc) ** 0.7
+        clean_bird[s0:s1] += 0.85 * env * np.sin(ph)
+
+    # Naive 8 kHz capture without anti-aliasing filter: subsample every 2nd sample (f_s = 8 kHz, Nyquist = 4 kHz)
+    # and reconstruct back to 16 kHz via ideal 4 kHz LPF (keeps the folded [0, 4 kHz] aliased image!)
+    decim = clean_bird[::2]
+    # Zero-stuff upsample + ideal brick-wall LPF at 4 kHz -> exact 8 kHz DAC reconstruction at 16 kHz rate
+    up = np.zeros(n_samples, dtype=np.float64)
+    up[::2] = 2.0 * decim
+    spec_u = np.fft.rfft(up)
+    freqs_u = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
+    spec_u[freqs_u > 3950.0] = 0.0
+    aliased_bird = np.fft.irfft(spec_u, n=n_samples)
+
+    return clean_bird, aliased_bird
+
+
+def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
+    clipped = np.clip(signal, -1.0, 1.0)
+    pcm = np.round(clipped * 32767.0).astype("<i2")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
+    rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-12
+    peak = float(np.max(np.abs(sig))) + 1e-12
+    return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
+
+
+def _highband_energy_ratio(sig: np.ndarray, cutoff_hz: float = 4000.0, sample_rate: int = SAMPLE_RATE) -> float:
+    spec = np.abs(np.fft.rfft(sig * np.hanning(sig.size))) ** 2
+    freqs = np.fft.rfftfreq(sig.size, d=1.0 / sample_rate)
+    return float(np.sum(spec[freqs >= cutoff_hz]) / (np.sum(spec) + 1e-18))
+
+
+def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 10 deterministic Chapter 18 WAVs + MANIFEST dict in memory."""
+    # Group A: Mandarin 4-tone clean vs coarse semantic quantization f_0 collapse
+    tonal_clean, tonal_collapsed = synthesize_mandarin_4tones_pair(N_SAMPLES, SAMPLE_RATE)
+    group_a_raw = {
+        "ch18_mandarin_4tones_clean.wav": tonal_clean,
+        "ch18_mandarin_4tones_collapsed.wav": tonal_collapsed,
+    }
+    gain_a = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_a_raw.values()), 1e-12), 6)
+    group_a = {k: v * gain_a for k, v in group_a_raw.items()}
+
+    # Group B: Accessibility — Stuttering block/prolongation vs Dysarthric slurred formants
+    stutter_sig, dys_sig = synthesize_stutter_and_dysarthric_pair(N_SAMPLES, SAMPLE_RATE)
+    group_b_raw = {
+        "ch18_stutter_block_prolong.wav": stutter_sig,
+        "ch18_dysarthric_slurred.wav": dys_sig,
+    }
+    gain_b = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_b_raw.values()), 1e-12), 6)
+    group_b = {k: v * gain_b for k, v in group_b_raw.items()}
+
+    # Group C: Clinical respiratory synthetic dry cough vs expiratory wheeze
+    cough_sig, wheeze_sig = synthesize_respiratory_cough_and_wheeze(N_SAMPLES, SAMPLE_RATE)
+    group_c_raw = {
+        "ch18_respiratory_dry_cough.wav": cough_sig,
+        "ch18_respiratory_wheeze.wav": wheeze_sig,
+    }
+    gain_c = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_c_raw.values()), 1e-12), 6)
+    group_c = {k: v * gain_c for k, v in group_c_raw.items()}
+
+    # Group D: Bioacoustic birdsong 3.0-7.5 kHz FM chirp vs 8 kHz Nyquist-aliased foldover
+    bird_clean, bird_aliased = synthesize_birdsong_and_aliased_pair(N_SAMPLES, SAMPLE_RATE)
+    group_d_raw = {
+        "ch18_birdsong_fm_chirp.wav": bird_clean,
+        "ch18_birdsong_aliased_8k.wav": bird_aliased,
+    }
+    gain_d = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_d_raw.values()), 1e-12), 6)
+    group_d = {k: v * gain_d for k, v in group_d_raw.items()}
+
+    # Group E: Industrial rotating bearing healthy vs BPFO outer-race fault
+    bpfo = bearing_bpfo_hz(n_balls=9, shaft_hz=30.0, ball_diam_mm=8.2, pitch_diam_mm=40.0, contact_angle_deg=0.0)
+    bear_healthy = synthesize_bearing_signal(
+        N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, fault_severity=0.0, seed=SEED + 5
+    )
+    bear_fault = synthesize_bearing_signal(
+        N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, resonance_hz=3400.0, fault_severity=0.72, seed=SEED + 5
+    )
+    group_e_raw = {
+        "ch18_bearing_healthy.wav": bear_healthy,
+        "ch18_bearing_fault_bpfo.wav": bear_fault,
+    }
+    gain_e = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_e_raw.values()), 1e-12), 6)
+    group_e = {k: v * gain_e for k, v in group_e_raw.items()}
+
+    # Compute acoustic diagnostics for MANIFEST
+    cough_feat = respiratory_acoustic_features(group_c["ch18_respiratory_dry_cough.wav"], SAMPLE_RATE)
+    wheeze_feat = respiratory_acoustic_features(group_c["ch18_respiratory_wheeze.wav"], SAMPLE_RATE)
+    bird_hi_clean = round(_highband_energy_ratio(group_d["ch18_birdsong_fm_chirp.wav"], 4000.0, SAMPLE_RATE), 4)
+    bird_hi_alias = round(_highband_energy_ratio(group_d["ch18_birdsong_aliased_8k.wav"], 4000.0, SAMPLE_RATE), 4)
+    bear_h_probe = envelope_spectrum_bpfo_probe(group_e["ch18_bearing_healthy.wav"], SAMPLE_RATE, bpfo)
+    bear_f_probe = envelope_spectrum_bpfo_probe(group_e["ch18_bearing_fault_bpfo.wav"], SAMPLE_RATE, bpfo)
+
+    all_signals = {**group_a, **group_b, **group_c, **group_d, **group_e}
+    meta_desc = {
+        "ch18_mandarin_4tones_clean.wav": (
+            "tonal_f0_collapse",
+            gain_a,
+            "16 kHz synthetic Mandarin /ma/ 4-tone clean quartet (T1 55, T2 35, T3 214, T4 51)",
+        ),
+        "ch18_mandarin_4tones_collapsed.wav": (
+            "tonal_f0_collapse",
+            gain_a,
+            "Mandarin /ma/ quartet flattened to constant f0=192 Hz by coarse semantic quantization (tone collapse)",
+        ),
+        "ch18_stutter_block_prolong.wav": (
+            "accessibility_atypical",
+            gain_b,
+            "Synthetic stuttered speech: 0.40 s onset + 1.25 s silent glottal block + 0.80 s prolongation",
+        ),
+        "ch18_dysarthric_slurred.wav": (
+            "accessibility_atypical",
+            gain_b,
+            "Synthetic dysarthric speech: slowed rate, centralized slurred formants, reduced f0 excursion",
+        ),
+        "ch18_respiratory_dry_cough.wav": (
+            "clinical_respiratory",
+            gain_c,
+            "Synthetic dry cough acoustic mechanism demo (impulsive glottal bursts + broadband expulsive decay; non-clinical)",
+        ),
+        "ch18_respiratory_wheeze.wav": (
+            "clinical_respiratory",
+            gain_c,
+            "Synthetic expiratory wheeze acoustic mechanism demo (narrowband polyphonic 490-1110 Hz harmonics; non-clinical)",
+        ),
+        "ch18_birdsong_fm_chirp.wav": (
+            "bioacoustic_highfreq",
+            gain_d,
+            "16 kHz high-frequency birdsong FM chirp sequence sweeping 3.0-7.5 kHz with vibrato",
+        ),
+        "ch18_birdsong_aliased_8k.wav": (
+            "bioacoustic_highfreq",
+            gain_d,
+            "Same birdsong chirps decimated to 8 kHz without anti-aliasing filter (4.0-7.5 kHz folded below 4 kHz)",
+        ),
+        "ch18_bearing_healthy.wav": (
+            "industrial_bearing",
+            gain_e,
+            "Healthy rotating industrial bearing acoustic signature (30 Hz shaft harmonics + stationary floor)",
+        ),
+        "ch18_bearing_fault_bpfo.wav": (
+            "industrial_bearing",
+            gain_e,
+            "Outer-race faulty rotating bearing (107.325 Hz BPFO periodic strikes exciting 3.4 kHz housing resonance)",
+        ),
+    }
+
+    wav_bytes_map: dict[str, bytes] = {}
+    files_meta: list[dict] = []
+    for fname in EXPECTED_WAVS:
+        sig = all_signals[fname]
+        raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+        wav_bytes_map[fname] = raw_bytes
+        sha = hashlib.sha256(raw_bytes).hexdigest()
+        rms_db, peak_db = _signal_stats(sig)
+        group_name, gain_val, desc = meta_desc[fname]
+        entry: dict = {
+            "filename": fname,
+            "group": group_name,
+            "sample_rate": SAMPLE_RATE,
+            "channels": 1,
+            "sample_width_bytes": 2,
+            "n_samples": int(sig.size),
+            "duration_s": round(sig.size / SAMPLE_RATE, 4),
+            "export_gain": gain_val,
+            "rms_dbfs": rms_db,
+            "peak_dbfs": peak_db,
+            "bytes": len(raw_bytes),
+            "sha256": sha,
+            "description": desc,
+        }
+        if fname == "ch18_stutter_block_prolong.wav":
+            blk = sig[int(0.50 * SAMPLE_RATE) : int(1.68 * SAMPLE_RATE)]
+            blk_rms, _ = _signal_stats(blk)
+            entry["silent_block_window_s"] = [0.46, 1.71]
+            entry["silent_block_duration_s"] = 1.25
+            entry["silent_block_rms_dbfs"] = blk_rms
+        elif fname == "ch18_respiratory_dry_cough.wav":
+            entry["excess_kurtosis"] = round(cough_feat["excess_kurtosis"], 3)
+            entry["spectral_flatness"] = round(cough_feat["spectral_flatness"], 4)
+        elif fname == "ch18_respiratory_wheeze.wav":
+            entry["excess_kurtosis"] = round(wheeze_feat["excess_kurtosis"], 3)
+            entry["tonal_peak_to_median_db"] = round(wheeze_feat["tonal_peak_to_median_db"], 3)
+        elif fname == "ch18_birdsong_fm_chirp.wav":
+            entry["energy_above_4khz_ratio"] = bird_hi_clean
+        elif fname == "ch18_birdsong_aliased_8k.wav":
+            entry["energy_above_4khz_ratio"] = bird_hi_alias
+        elif fname == "ch18_bearing_healthy.wav":
+            entry["bpfo_1x_snr_db"] = round(bear_h_probe["bpfo_1x_snr_db"], 3)
+            entry["excess_kurtosis"] = round(bear_h_probe["waveform_excess_kurtosis"], 3)
+        elif fname == "ch18_bearing_fault_bpfo.wav":
+            entry["bpfo_hz"] = round(bpfo, 3)
+            entry["bpfo_1x_snr_db"] = round(bear_f_probe["bpfo_1x_snr_db"], 3)
+            entry["excess_kurtosis"] = round(bear_f_probe["waveform_excess_kurtosis"], 3)
+        files_meta.append(entry)
+
+    manifest = {
+        "schema_version": "1.0",
+        "chapter": "ch18",
+        "generator": "codes/chapters/ch18/examples/generate_ch18_audio.py",
+        "seed": SEED,
+        "sample_rate": SAMPLE_RATE,
+        "shared_group_gains": {
+            "tonal_f0_collapse": gain_a,
+            "accessibility_atypical": gain_b,
+            "clinical_respiratory": gain_c,
+            "bioacoustic_highfreq": gain_d,
+            "industrial_bearing": gain_e,
+        },
+        "physical_diagnostics": {
+            "cough_excess_kurtosis": round(cough_feat["excess_kurtosis"], 3),
+            "wheeze_excess_kurtosis": round(wheeze_feat["excess_kurtosis"], 3),
+            "cough_spectral_flatness": round(cough_feat["spectral_flatness"], 4),
+            "wheeze_tonal_peak_to_median_db": round(wheeze_feat["tonal_peak_to_median_db"], 3),
+            "birdsong_clean_gt4khz_ratio": bird_hi_clean,
+            "birdsong_aliased_gt4khz_ratio": bird_hi_alias,
+            "bearing_bpfo_hz": round(bpfo, 3),
+            "bearing_healthy_bpfo_snr_db": round(bear_h_probe["bpfo_1x_snr_db"], 3),
+            "bearing_fault_bpfo_snr_db": round(bear_f_probe["bpfo_1x_snr_db"], 3),
+        },
+        "files": files_meta,
+    }
+    return wav_bytes_map, manifest
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        os.replace(tmp_path, path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
+    validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    wav_bytes_map, manifest = synthesize_all_ch18_assets()
+    for fname, raw_bytes in wav_bytes_map.items():
+        _atomic_write_bytes(output_dir / fname, raw_bytes)
+    write_json_report(output_dir / MANIFEST_NAME, manifest)
+    return manifest
+
+
+def check_audio(output_dir: Path = AUDIO_DIR) -> None:
+    validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
+    wav_bytes_map, expected_manifest = synthesize_all_ch18_assets()
+    actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
+    if not same_metadata(actual_manifest, expected_manifest):
+        raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
+    for fname, expected_bytes in wav_bytes_map.items():
+        disk_bytes = (output_dir / fname).read_bytes()
+        if hashlib.sha256(disk_bytes).hexdigest() != hashlib.sha256(expected_bytes).hexdigest():
+            raise ValueError(f"WAV byte digest mismatch for {fname}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
+    args = parser.parse_args(argv)
+
+    if args.check:
+        try:
+            check_audio(args.output_dir)
+        except ValueError as exc:
+            print(f"[FAIL] ch18 audio check failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
+        return 0
+
+    manifest = generate_audio(args.output_dir)
+    print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
+    diag = manifest["physical_diagnostics"]
+    print(
+        f"  Cough kurt={diag['cough_excess_kurtosis']:.2f} vs Wheeze tonal={diag['wheeze_tonal_peak_to_median_db']:.2f} dB"
+        f" | Bird >4kHz: clean={diag['birdsong_clean_gt4khz_ratio']:.3f} vs aliased={diag['birdsong_aliased_gt4khz_ratio']:.3f}"
+        f" | Bearing BPFO SNR: healthy={diag['bearing_healthy_bpfo_snr_db']:.2f} vs fault={diag['bearing_fault_bpfo_snr_db']:.2f} dB"
+    )
+    for item in manifest["files"]:
+        print(
+            f"  {item['filename']:<36} gain={item['export_gain']:.4f} "
+            f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

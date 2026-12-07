@@ -1,0 +1,6 @@
+numpy==2.5.3
+matplotlib==3.11.2
+Markdown==3.10.3
+pypdf==6.19.0
+pillow==12.3.0
+fonttools==4.65.0

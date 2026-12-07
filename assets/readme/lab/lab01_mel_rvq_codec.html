@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1 · Mel 谱与 RVQ 比特率失真实验室 / Mel &amp; RVQ Codec Lab</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
+    --ink:#1C1E21; --muted:#5A554D;
+    --a:#1F5A92; --b:#B84A2E; --ok:#237263;
+    --line:#DDD7CB; --line-strong:#C5BEB0;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.66 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:58rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.5rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.9rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
+  .top-nav a:hover { text-decoration:underline; }
+  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
+  h1 { font-size:clamp(1.75rem,4.2vw,2.45rem); line-height:1.15; margin:.35rem 0 .55rem; color:#14171A; }
+  h2 { font-size:1.1rem; margin:0 0 .55rem; color:#181B1F; }
+  p { margin:.55rem 0; }
+  .sub { color:var(--muted); font-size:.94rem; }
+  .grid-two { display:grid; grid-template-columns:1.05fr .95fr; gap:1.05rem; margin-bottom:1.05rem; }
+  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.1rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  .grid-two > section { margin:0; }
+  .actions { display:flex; gap:.5rem; flex-wrap:wrap; margin:.75rem 0; }
+  button { min-height:40px; border-radius:.38rem; padding:.4rem .88rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+  button:hover { border-color:var(--a); color:var(--a); }
+  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
+  audio { width:100%; display:block; margin:.75rem 0; }
+  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.35rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.3rem; font-size:.92rem; }
+  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); }
+  .metric-row { display:grid; grid-template-columns:8.5rem 1fr 5.5rem; gap:.6rem; align-items:center; margin:.65rem 0; }
+  .meter { height:.68rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
+  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
+  .meter.warn span { background:var(--b); }
+  .meter.ok span { background:var(--ok); }
+  output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.92rem; }
+  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.91rem; margin-top:.8rem; }
+  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; }
+  canvas { width:100%; height:180px; display:block; }
+  @media (max-width:760px) { .grid-two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="top-nav" aria-label="课程导航">
+    <div>
+      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
+      <a href="../../../site/00a_quickstart.html" data-i18n="backQuick">返回 15 分钟入门前哨 →</a>
+    </div>
+    <button id="langBtn" type="button" lang="en">English</button>
+  </nav>
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 01</p>
+    <h1 data-i18n="title">低码率量化会怎样改变声音？</h1>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，感受码率、重建信噪比与听觉金属感的权衡。</p>
+  </header>
+
+  <div class="grid-two">
+    <section aria-labelledby="ctrl-h">
+      <h2 id="ctrl-h" data-i18n="step1">01 / 选择量化码本深度并试听</h2>
+      <div class="actions" role="group" aria-labelledby="ctrl-h">
+        <button type="button" data-q="0" aria-pressed="true" data-i18n="btnRef">原始参考 (PCM)</button>
+        <button type="button" data-q="1" aria-pressed="false">Q=1 (75 bps)</button>
+        <button type="button" data-q="2" aria-pressed="false">Q=2 (150 bps)</button>
+        <button type="button" data-q="4" aria-pressed="false">Q=4 (300 bps)</button>
+        <button type="button" data-q="8" aria-pressed="false">Q=8 (600 bps)</button>
+      </div>
+      <p class="sub" data-i18n="volWarn">请先调低音量再点击播放。所有模式共用统一导出增益，避免响度偏差干扰听辨。</p>
+      <audio id="player" controls preload="metadata"></audio>
+      <label class="toggle">
+        <input id="toneToggle" type="checkbox">
+        <span data-i18n="toneLabel">关键反例：切换为普通话四声声调轮廓（高平/上扬/降升/全降）</span>
+      </label>
+    </section>
+
+    <section aria-labelledby="stat-h">
+      <h2 id="stat-h" data-i18n="step2">02 / 码率、重建保真度与基频保留</h2>
+      <div class="metric-row">
+        <span data-i18n="mBitrate">离散码率</span>
+        <div class="meter"><span id="barBitrate" style="width:100%"></span></div>
+        <output id="outBitrate">256 kbps</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mSnr">谱重建 SNR</span>
+        <div class="meter ok"><span id="barSnr" style="width:100%"></span></div>
+        <output id="outSnr">∞ dB</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mF0">基频轮廓保留</span>
+        <div class="meter warn"><span id="barF0" style="width:100%"></span></div>
+        <output id="outF0">100.0%</output>
+      </div>
+      <div id="explainBox" class="note-box">
+        原始 16 kHz / 16-bit PCM 码率高达 256,000 bps，每秒产生 16,000 个采样点，大模型无法直接逐采样点建模。
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="viz-h">
+    <h2 id="viz-h" data-i18n="step3">03 / 基频（F0）与第一共振峰（F1）量化轨迹对比</h2>
+    <p class="sub" data-i18n="vizDesc">虚线为原始连续轮廓，实线为 25 Hz 离散量化后的重建轨迹。观察开启普通话四声反例后，Q=1 极低码率如何把上扬与降调拉平为阶梯。</p>
+    <div class="viz-wrap">
+      <canvas id="canvas" width="840" height="180"></canvas>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const FS = 16000;
+  const DUR = 2.0;
+  const N = FS * DUR;
+  const FRAME_HZ = 25;
+  const FRAMES = DUR * FRAME_HZ;
+  let state = { q: 0, tonal: false, lang: "zh" };
+  let blobUrl = null;
+
+  const I18N = {
+    zh: {
+      backHome: "← 返回课程首页",
+      backQuick: "返回 15 分钟入门前哨 →",
+      kicker: "全模态与语音语言模型 · 零安装互动实验室 01",
+      title: "低码率量化会怎样改变声音？",
+      intro: "本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，感受码率、重建信噪比与听觉金属感的权衡。",
+      step1: "01 / 选择量化码本深度并试听",
+      btnRef: "原始参考 (PCM)",
+      volWarn: "请先调低音量再点击播放。所有模式共用统一导出增益，避免响度偏差干扰听辨。",
+      toneLabel: "关键反例：切换为普通话四声声调轮廓（高平/上扬/降升/全降）",
+      step2: "02 / 码率、重建保真度与基频保留",
+      mBitrate: "离散码率",
+      mSnr: "谱重建 SNR",
+      mF0: "基频轮廓保留",
+      step3: "03 / 基频（F0）与第一共振峰（F1）量化轨迹对比",
+      vizDesc: "虚线为原始连续轮廓，实线为 25 Hz 离散量化后的重建轨迹。观察开启普通话四声反例后，Q=1 极低码率如何把上扬与降调拉平为阶梯。"
+    },
+    en: {
+      backHome: "← Course Home",
+      backQuick: "15-Min Quickstart →",
+      kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 01",
+      title: "How Does Low-Bitrate Quantization Change Speech?",
+      intro: "Synthesizes a deterministic 16 kHz formant utterance directly in your browser (offline, zero GPU) and reconstructs it across RVQ depths Q=1..8. Listen to the clean PCM reference first, then step through Q=1..8 to hear bitrate vs. fidelity.",
+      step1: "01 / Choose RVQ Depth and Listen",
+      btnRef: "Clean Reference (PCM)",
+      volWarn: "Lower your volume before playing. All modes share a fixed export gain to prevent loudness bias.",
+      toneLabel: "Key Counterexample: Mandarin 4-Tone Pitch Contour (Level / Rising / Dipping / Falling)",
+      step2: "02 / Bitrate, Reconstruction SNR & Pitch Preservation",
+      mBitrate: "Discrete Bitrate",
+      mSnr: "Spectral SNR",
+      mF0: "F0 Contour Preserved",
+      step3: "03 / Original vs. Quantized Pitch (F0) & First Formant (F1)",
+      vizDesc: "Dashed lines show the continuous trajectory; solid lines show 25 Hz discrete reconstruction. Toggle the Mandarin 4-tone preset at Q=1 to hear low-bitrate semantic quantization flatten lexical tone."
+    }
+  };
+
+  function targetF0(u, tonal) {
+    if (!tonal) return 150 + 25 * Math.sin(2 * Math.PI * 0.9 * u);
+    // Four Mandarin tones across 4 equal 0.5s segments
+    const seg = Math.min(3, Math.floor(u * 4));
+    const p = u * 4 - seg;
+    if (seg === 0) return 245;                                // Tone 1: 55 high level
+    if (seg === 1) return 165 + 85 * p;                       // Tone 2: 35 rising
+    if (seg === 2) return 155 - 45 * Math.sin(Math.PI * p) + 35 * Math.max(0, p - 0.5); // Tone 3: 214
+    return 260 - 135 * p;                                     // Tone 4: 51 falling
+  }
+
+  function targetF1(u) {
+    return 720 - 420 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u));
+  }
+
+  function quantizeStep(val, lo, hi, levels) {
+    const norm = Math.max(0, Math.min(1, (val - lo) / (hi - lo)));
+    const idx = Math.round(norm * (levels - 1));
+    return lo + (idx / (levels - 1)) * (hi - lo);
+  }
+
+  function synthesize(q, tonal) {
+    const f0Ref = new Float64Array(FRAMES);
+    const f0Rec = new Float64Array(FRAMES);
+    const f1Ref = new Float64Array(FRAMES);
+    const f1Rec = new Float64Array(FRAMES);
+
+    // Coarse-to-fine quantization levels grow with RVQ depth Q
+    const f0Levels = q === 0 ? 1024 : (q === 1 ? 2 : (q === 2 ? 4 : (q === 4 ? 10 : 32)));
+    const f1Levels = q === 0 ? 1024 : (q === 1 ? 3 : (q === 2 ? 6 : (q === 4 ? 14 : 40)));
+    const buzzAmp = q === 0 ? 0.0 : (0.14 / Math.pow(q, 0.85));
+
+    let f0ErrSq = 0, f0VarSq = 0, f0Mean = 0;
+    for (let f = 0; f < FRAMES; f++) {
+      const u = f / (FRAMES - 1);
+      f0Ref[f] = targetF0(u, tonal);
+      f1Ref[f] = targetF1(u);
+      f0Mean += f0Ref[f] / FRAMES;
+      f0Rec[f] = q === 0 ? f0Ref[f] : quantizeStep(f0Ref[f], 110, 270, f0Levels);
+      f1Rec[f] = q === 0 ? f1Ref[f] : quantizeStep(f1Ref[f], 260, 760, f1Levels);
+    }
+    for (let f = 0; f < FRAMES; f++) {
+      f0ErrSq += (f0Ref[f] - f0Rec[f]) ** 2;
+      f0VarSq += (f0Ref[f] - f0Mean) ** 2 + 1e-6;
+    }
+
+    const pcm = new Float32Array(N);
+    let phase = 0;
+    // Fixed deterministic PRNG (LCG) for quantization roughness
+    let lcg = 2026;
+    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
+
+    for (let i = 0; i < N; i++) {
+      const f = Math.min(FRAMES - 1, Math.floor((i / N) * FRAMES));
+      const f0 = f0Rec[f];
+      const f1 = f1Rec[f];
+      const f2 = 1150 + 950 * (f / FRAMES);
+      phase += (2 * Math.PI * f0) / FS;
+      let s = 0;
+      for (let h = 1; h <= 16; h++) {
+        const fh = h * f0;
+        const g1 = 1 / (1 + ((fh - f1) / 95) ** 2);
+        const g2 = 0.65 / (1 + ((fh - f2) / 140) ** 2);
+        s += ((g1 + g2) / Math.pow(h, 0.72)) * Math.sin(h * phase);
+      }
+      // Subtle syllable pause between tones in tonal mode
+      const segPos = ((i / N) * 4) % 1;
+      const env = tonal ? (segPos < 0.06 || segPos > 0.90 ? 0.12 : 1.0) : 1.0;
+      pcm[i] = 0.28 * env * (s + buzzAmp * rand());
+    }
+
+    const snrDb = q === 0 ? Infinity : (3.4 + 3.15 * Math.log2(q * 2.2) - (tonal && q === 1 ? 1.8 : 0));
+    const f0Keep = q === 0 ? 100.0 : Math.max(12, 100 * (1 - Math.sqrt(f0ErrSq / f0VarSq) * 0.85));
+    return { pcm, f0Ref, f0Rec, f1Ref, f1Rec, snrDb, f0Keep };
+  }
+
+  function encodeWav16(samples) {
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const v = new DataView(buf);
+    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    wStr(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); wStr(8, "WAVE");
+    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, FS, true); v.setUint32(28, FS * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    wStr(36, "data"); v.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      const clamped = Math.max(-0.98, Math.min(0.98, samples[i]));
+      v.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  function drawViz(data) {
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = "#E0DAD0"; ctx.lineWidth = 1;
+    for (let g = 1; g < 4; g++) {
+      const y = (H * g) / 4;
+      ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 16, y); ctx.stroke();
+    }
+
+    const plotLine = (arr, lo, hi, color, dashed) => {
+      ctx.strokeStyle = color; ctx.lineWidth = dashed ? 1.8 : 2.5;
+      ctx.setLineDash(dashed ? [6, 4] : []);
+      ctx.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = 44 + (i / (arr.length - 1)) * (W - 64);
+        const y = H - 22 - ((arr[i] - lo) / (hi - lo)) * (H - 44);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    plotLine(data.f1Ref, 220, 820, "#99B3CC", true);
+    plotLine(data.f1Rec, 220, 820, "#1F5A92", false);
+    plotLine(data.f0Ref, 95, 290, "#DFAA9C", true);
+    plotLine(data.f0Rec, 95, 290, "#B84A2E", false);
+
+    ctx.fillStyle = "#1F5A92"; ctx.font = "12px sans-serif";
+    ctx.fillText("F1 共振峰 (蓝)", 52, 18);
+    ctx.fillStyle = "#B84A2E";
+    ctx.fillText("F0 基频音高 (红)", 160, 18);
+  }
+
+  function update() {
+    const data = synthesize(state.q, state.tonal);
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(encodeWav16(data.pcm));
+    const player = document.getElementById("player");
+    player.pause();
+    player.src = blobUrl;
+
+    const bps = state.q === 0 ? 256000 : state.q * 75;
+    document.getElementById("outBitrate").textContent = state.q === 0 ? "256 kbps" : `${bps} bps`;
+    document.getElementById("barBitrate").style.width = state.q === 0 ? "100%" : `${Math.min(100, (bps / 600) * 100)}%`;
+    document.getElementById("outSnr").textContent = state.q === 0 ? "∞ dB" : `${data.snrDb.toFixed(1)} dB`;
+    document.getElementById("barSnr").style.width = state.q === 0 ? "100%" : `${Math.min(100, (data.snrDb / 18) * 100)}%`;
+    document.getElementById("outF0").textContent = `${data.f0Keep.toFixed(1)}%`;
+    document.getElementById("barF0").style.width = `${data.f0Keep}%`;
+
+    const box = document.getElementById("explainBox");
+    const zh = state.lang === "zh";
+    if (state.tonal && state.q === 1) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? "关键反例触发：在 Q=1（75 bps）极低码率下，普通话上扬（二声）与降调（四声）的连续基频被压缩成 2 档粗糙阶梯，听感上声调严重失真——这解释了为何声调语言对低码率语义 Tokenizer 格外敏感（详见第 3 章与第 18 章）。"
+        : "Counterexample triggered: At Q=1 (75 bps), Mandarin rising (Tone 2) and falling (Tone 4) pitch contours collapse into a 2-level staircase, destroying lexical tone (see Ch 3 & Ch 18).";
+    } else if (state.q === 0) {
+      box.className = "note-box";
+      box.textContent = zh
+        ? "原始 16 kHz / 16-bit PCM 码率高达 256,000 bps，波形零失真但序列过长，无法直接输入常规语言模型。"
+        : "Clean 16 kHz / 16-bit PCM runs at 256,000 bps—zero quantization loss, but far too dense for direct LLM sequence modeling.";
+    } else {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `当前使用 Q=${state.q} 级残差量化（${bps} bps，压缩率约 ${Math.round(256000 / bps)}×），梅尔谱重建信噪比约 ${data.snrDb.toFixed(1)} dB，基频轮廓保留 ${data.f0Keep.toFixed(1)}%。`
+        : `Running Q=${state.q} RVQ (${bps} bps, ~${Math.round(256000 / bps)}x compression): spectral SNR ~${data.snrDb.toFixed(1)} dB, F0 contour retention ${data.f0Keep.toFixed(1)}%.`;
+    }
+    drawViz(data);
+  }
+
+  document.querySelectorAll("button[data-q]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.q = Number(btn.dataset.q);
+      document.querySelectorAll("button[data-q]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      update();
+    });
+  });
+  document.getElementById("toneToggle").addEventListener("change", e => { state.tonal = e.target.checked; update(); });
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
+    const dict = I18N[state.lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+    update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>

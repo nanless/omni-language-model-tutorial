@@ -1,0 +1,401 @@
+"""Generate deterministic Chapter 5 audio demonstrations + MANIFEST.json (zero GPU).
+
+Usage (from repository root):
+    .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio
+    .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import math
+import os
+from pathlib import Path
+import sys
+import tempfile
+import wave
+
+import numpy as np
+
+from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
+from codes.chapters.ch00.io_contracts import (
+    same_metadata,
+    strict_json_loads,
+    validate_asset_directory,
+    write_json_report,
+)
+from codes.chapters.ch05.core.s2st_waitk_diarize import cosine_similarity
+
+SAMPLE_RATE = 16000
+DURATION_S = 2.56
+N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
+SEED = 202605
+
+AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
+MANIFEST_NAME = "MANIFEST.json"
+EXPECTED_WAVS = (
+    "ch05_clean_speech_sim.wav",
+    "ch05_noisy_snr5_sim.wav",
+    "ch05_silence_halluc_trigger.wav",
+    "ch05_speaker_a_ref.wav",
+    "ch05_speaker_b_ref.wav",
+    "ch05_overlap_two_talkers.wav",
+)
+EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
+
+
+def _synthesize_speaker_utterance(
+    n_samples: int,
+    sample_rate: int,
+    *,
+    f0_base: float,
+    formant_scale: float,
+    syllables: list[tuple[float, float, list[tuple[float, float]]]],
+    seed_offset: int,
+) -> np.ndarray:
+    """Deterministic syllabic formant speech-like synthesizer with distinct voice traits."""
+    t = np.arange(n_samples, dtype=np.float64) / sample_rate
+    rng = np.random.default_rng(SEED + seed_offset)
+    f0 = (
+        f0_base
+        + 0.14 * f0_base * np.sin(2.0 * np.pi * 1.15 * t + 0.3 * seed_offset)
+        + 0.05 * f0_base * np.cos(2.0 * np.pi * 2.6 * t)
+    )
+    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
+
+    sig = np.zeros(n_samples, dtype=np.float64)
+    max_harm = min(24, int((sample_rate * 0.44) / max(f0_base, 80.0)))
+
+    for start_s, end_s, formants in syllables:
+        s0 = max(0, int(round(start_s * sample_rate)))
+        s1 = min(n_samples, int(round(end_s * sample_rate)))
+        if s1 <= s0:
+            continue
+        seg_len = s1 - s0
+        # Smooth raised-cosine syllabic envelope (gentle onset/offset)
+        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
+        env_t = np.sin(np.pi * u) ** 0.85
+        f0_seg = f0[s0:s1]
+        ph_seg = phase[s0:s1]
+
+        seg_sig = np.zeros(seg_len, dtype=np.float64)
+        for h in range(1, max_harm + 1):
+            fh = h * f0_seg
+            spec_env = np.zeros(seg_len, dtype=np.float64)
+            for fc, bw in formants:
+                fc_scaled = fc * formant_scale
+                bw_scaled = bw * formant_scale
+                spec_env += 1.0 / (1.0 + ((fh - fc_scaled) / bw_scaled) ** 2)
+            seg_sig += (spec_env / (h ** 0.78)) * np.sin(h * ph_seg)
+
+        # Mild unvoiced consonant onset burst (first 25 ms of syllable)
+        burst_n = min(int(0.025 * sample_rate), seg_len)
+        white = rng.standard_normal(burst_n)
+        hp = np.diff(white, prepend=white[0])
+        seg_sig[:burst_n] += 0.12 * hp * np.hanning(burst_n)
+
+        sig[s0:s1] += seg_sig * env_t
+
+    peak = float(np.max(np.abs(sig))) + 1e-12
+    return 0.75 * (sig / peak)
+
+
+def _calibrated_snr_noise(clean: np.ndarray, snr_db: float, rng: np.random.Generator) -> np.ndarray:
+    """Add deterministic band-shaped babble-like noise calibrated to exact active-speech SNR (dB)."""
+    raw = rng.standard_normal(clean.size)
+    # 1-pole low-pass + speech-band emphasis (simple deterministic pink-ish shaping)
+    spec = np.fft.rfft(raw)
+    freqs = np.fft.rfftfreq(clean.size, d=1.0 / SAMPLE_RATE)
+    shape = 1.0 / np.sqrt(1.0 + (freqs / 900.0) ** 2)
+    shape[0] = 0.0
+    noise = np.fft.irfft(spec * shape, n=clean.size)
+
+    p_sig = float(np.mean(clean ** 2)) + 1e-12
+    p_noise_raw = float(np.mean(noise ** 2)) + 1e-12
+    target_noise_power = p_sig / (10.0 ** (snr_db / 10.0))
+    noise_scaled = noise * math.sqrt(target_noise_power / p_noise_raw)
+    return clean + noise_scaled, noise_scaled
+
+
+def _speaker_spectral_embedding(sig: np.ndarray) -> np.ndarray:
+    """Deterministic spectral-envelope speaker proxy embedding (mean log-Mel over active frames)."""
+    lm = log_mel_spectrogram(sig, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
+    frame_energy = np.mean(lm, axis=0)
+    thresh = float(np.percentile(frame_energy, 55))
+    active = lm[:, frame_energy >= thresh]
+    emb = np.mean(active, axis=1)
+    return emb - np.mean(emb)
+
+
+def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
+    clipped = np.clip(signal, -1.0, 1.0)
+    pcm = np.round(clipped * 32767.0).astype("<i2")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
+    rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-12
+    peak = float(np.max(np.abs(sig))) + 1e-12
+    return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
+
+
+def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 6 deterministic Chapter 5 WAVs + MANIFEST dict in memory."""
+    rng = np.random.default_rng(SEED)
+
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
+
+    # Group A: Clean speech (Speaker A), 5 dB SNR noisy speech, and silence-hallucination probe
+    clean_a = _synthesize_speaker_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=122.0,
+        formant_scale=0.95,
+        syllables=[
+            (0.10, 0.52, v_a),
+            (0.58, 0.98, v_i),
+            (1.12, 1.56, v_e),
+            (1.64, 2.04, v_u),
+            (2.12, 2.46, v_o),
+        ],
+        seed_offset=1,
+    )
+    noisy_snr5, noise_5db = _calibrated_snr_noise(clean_a, snr_db=5.0, rng=rng)
+    measured_snr_db = 10.0 * math.log10(
+        (float(np.mean(clean_a ** 2)) + 1e-12) / (float(np.mean(noise_5db ** 2)) + 1e-12)
+    )
+
+    # Silence hallucination trigger: brief 0.55 s speech burst + 1.95 s low-level room hum (-46 dBFS)
+    t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
+    brief_speech = _synthesize_speaker_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=122.0,
+        formant_scale=0.95,
+        syllables=[(0.08, 0.56, v_e)],
+        seed_offset=2,
+    )
+    room_hum = (
+        0.0040 * np.sin(2.0 * np.pi * 60.0 * t_all)
+        + 0.0022 * np.sin(2.0 * np.pi * 120.0 * t_all + 0.4)
+        + 0.0018 * rng.standard_normal(N_SAMPLES)
+    )
+    halluc_trigger = brief_speech + room_hum
+
+    group_a_raw = {
+        "ch05_clean_speech_sim.wav": clean_a,
+        "ch05_noisy_snr5_sim.wav": noisy_snr5,
+        "ch05_silence_halluc_trigger.wav": halluc_trigger,
+    }
+    group_a_peak = max(float(np.max(np.abs(s))) for s in group_a_raw.values())
+    gain_a = round(0.85 / max(group_a_peak, 1e-12), 6)
+    group_a = {k: v * gain_a for k, v in group_a_raw.items()}
+
+    # Group B: Speaker A enrollment, Speaker B enrollment, and 2-talker overlapping mixture
+    spk_a_ref = _synthesize_speaker_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=122.0,
+        formant_scale=0.95,
+        syllables=[
+            (0.12, 0.62, v_o),
+            (0.70, 1.18, v_a),
+            (1.30, 1.82, v_u),
+            (1.92, 2.42, v_e),
+        ],
+        seed_offset=3,
+    )
+    spk_b_ref = _synthesize_speaker_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=232.0,
+        formant_scale=1.24,
+        syllables=[
+            (0.14, 0.60, v_i),
+            (0.68, 1.16, v_e),
+            (1.26, 1.78, v_a),
+            (1.88, 2.40, v_i),
+        ],
+        seed_offset=4,
+    )
+
+    # Overlap mixture: Speaker A talks [0.08, 1.62] s; Speaker B talks [0.92, 2.46] s
+    # Central overlap region [0.92, 1.62] s = 0.70 s (~27.3% of total duration, ~30% of active speech)
+    mix_a = _synthesize_speaker_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=122.0,
+        formant_scale=0.95,
+        syllables=[(0.08, 0.56, v_a), (0.62, 1.10, v_o), (1.14, 1.62, v_e)],
+        seed_offset=5,
+    )
+    mix_b = _synthesize_speaker_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=232.0,
+        formant_scale=1.24,
+        syllables=[(0.92, 1.40, v_i), (1.44, 1.92, v_e), (1.98, 2.46, v_a)],
+        seed_offset=6,
+    )
+    overlap_mix = 0.72 * mix_a + 0.72 * mix_b
+
+    group_b_raw = {
+        "ch05_speaker_a_ref.wav": spk_a_ref,
+        "ch05_speaker_b_ref.wav": spk_b_ref,
+        "ch05_overlap_two_talkers.wav": overlap_mix,
+    }
+    group_b_peak = max(float(np.max(np.abs(s))) for s in group_b_raw.values())
+    gain_b = round(0.85 / max(group_b_peak, 1e-12), 6)
+    group_b = {k: v * gain_b for k, v in group_b_raw.items()}
+
+    # Compute speaker cosine similarity diagnostics for MANIFEST
+    emb_clean_a = _speaker_spectral_embedding(group_a["ch05_clean_speech_sim.wav"])
+    emb_a_ref = _speaker_spectral_embedding(group_b["ch05_speaker_a_ref.wav"])
+    emb_b_ref = _speaker_spectral_embedding(group_b["ch05_speaker_b_ref.wav"])
+    cos_a_vs_a = round(cosine_similarity(emb_clean_a, emb_a_ref), 4)
+    cos_a_vs_b = round(cosine_similarity(emb_clean_a, emb_b_ref), 4)
+    cos_ref_ab = round(cosine_similarity(emb_a_ref, emb_b_ref), 4)
+
+    all_signals = {**group_a, **group_b}
+    meta_desc = {
+        "ch05_clean_speech_sim.wav": ("asr_snr_halluc", gain_a, "16 kHz clean syllabic formant speech simulation (Speaker A, f0~122 Hz)"),
+        "ch05_noisy_snr5_sim.wav": ("asr_snr_halluc", gain_a, "Speaker A speech corrupted with band-shaped babble noise at exact 5.0 dB SNR"),
+        "ch05_silence_halluc_trigger.wav": ("asr_snr_halluc", gain_a, "0.55 s speech onset followed by ~1.95 s low-level room hum (AED silence-hallucination trigger)"),
+        "ch05_speaker_a_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker A enrollment reference (f0~122 Hz, formant scale 0.95x)"),
+        "ch05_speaker_b_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker B enrollment reference (f0~232 Hz, formant scale 1.24x)"),
+        "ch05_overlap_two_talkers.wav": ("speaker_overlap_diarize", gain_b, "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s central overlap)"),
+    }
+
+    wav_bytes_map: dict[str, bytes] = {}
+    files_meta: list[dict] = []
+    for fname in EXPECTED_WAVS:
+        sig = all_signals[fname]
+        raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+        wav_bytes_map[fname] = raw_bytes
+        sha = hashlib.sha256(raw_bytes).hexdigest()
+        rms_db, peak_db = _signal_stats(sig)
+        group_name, gain_val, desc = meta_desc[fname]
+        entry: dict = {
+            "filename": fname,
+            "group": group_name,
+            "sample_rate": SAMPLE_RATE,
+            "channels": 1,
+            "sample_width_bytes": 2,
+            "n_samples": int(sig.size),
+            "duration_s": round(sig.size / SAMPLE_RATE, 4),
+            "export_gain": gain_val,
+            "rms_dbfs": rms_db,
+            "peak_dbfs": peak_db,
+            "bytes": len(raw_bytes),
+            "sha256": sha,
+            "description": desc,
+        }
+        if fname == "ch05_noisy_snr5_sim.wav":
+            entry["target_snr_db"] = 5.0
+            entry["measured_snr_db"] = round(measured_snr_db, 4)
+        elif fname == "ch05_silence_halluc_trigger.wav":
+            tail = sig[int(0.70 * SAMPLE_RATE):]
+            tail_rms, _ = _signal_stats(tail)
+            entry["silence_tail_rms_dbfs"] = tail_rms
+        elif fname == "ch05_overlap_two_talkers.wav":
+            entry["overlap_window_s"] = [0.92, 1.62]
+            entry["overlap_duration_s"] = 0.7
+        files_meta.append(entry)
+
+    manifest = {
+        "schema_version": "1.0",
+        "chapter": "ch05",
+        "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
+        "seed": SEED,
+        "sample_rate": SAMPLE_RATE,
+        "shared_group_gains": {
+            "asr_snr_halluc": gain_a,
+            "speaker_overlap_diarize": gain_b,
+        },
+        "speaker_verification_diagnostics": {
+            "cos_clean_a_vs_ref_a": cos_a_vs_a,
+            "cos_clean_a_vs_ref_b": cos_a_vs_b,
+            "cos_ref_a_vs_ref_b": cos_ref_ab,
+        },
+        "files": files_meta,
+    }
+    return wav_bytes_map, manifest
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        os.replace(tmp_path, path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
+    validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    wav_bytes_map, manifest = synthesize_all_ch05_assets()
+    for fname, raw_bytes in wav_bytes_map.items():
+        _atomic_write_bytes(output_dir / fname, raw_bytes)
+    write_json_report(output_dir / MANIFEST_NAME, manifest)
+    return manifest
+
+
+def check_audio(output_dir: Path = AUDIO_DIR) -> None:
+    validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
+    wav_bytes_map, expected_manifest = synthesize_all_ch05_assets()
+    actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
+    if not same_metadata(actual_manifest, expected_manifest):
+        raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
+    for fname, expected_bytes in wav_bytes_map.items():
+        disk_bytes = (output_dir / fname).read_bytes()
+        if hashlib.sha256(disk_bytes).hexdigest() != hashlib.sha256(expected_bytes).hexdigest():
+            raise ValueError(f"WAV byte digest mismatch for {fname}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
+    args = parser.parse_args(argv)
+
+    if args.check:
+        try:
+            check_audio(args.output_dir)
+        except ValueError as exc:
+            print(f"[FAIL] ch05 audio check failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
+        return 0
+
+    manifest = generate_audio(args.output_dir)
+    print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
+    sv = manifest["speaker_verification_diagnostics"]
+    print(
+        f"  Speaker proxy cosine: A-clean vs A-ref={sv['cos_clean_a_vs_ref_a']:.4f} "
+        f"| A-clean vs B-ref={sv['cos_clean_a_vs_ref_b']:.4f} | A-ref vs B-ref={sv['cos_ref_a_vs_ref_b']:.4f}"
+    )
+    for item in manifest["files"]:
+        print(
+            f"  {item['filename']:<32} gain={item['export_gain']:.4f} "
+            f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

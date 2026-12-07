@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="b7170b2df39e">
+<title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  .main { border: none; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" }
+};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">Phase: chinese_complete · 零 GPU 教学实验台</p>
+<div class="nav-part">导读与预备</div><ul class="nav-list">
+<li><a href="../index.html">导读与导航</a>
+</li>
+<li><a href="../00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+</li>
+<li><a href="../00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+</li>
+</ul>
+<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
+<li><a href="../01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+</li>
+<li><a href="../02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li><a href="../03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+<li><a href="../04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
+</li>
+</ul>
+<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
+<li><a href="../05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li><a href="../06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+</li>
+<li><a href="../07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul>
+<div class="nav-part">第三部分 · 实时对话、训练与生产工程</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+</li>
+<li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li><a href="../13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+</ul>
+<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
+<li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+</li>
+<li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+<li><a href="../17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li><a href="../18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
+</li>
+</ul>
+<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
+<li><a href="../19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="../20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="../21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<li><a href="index.html">源码与 GPU 复现研究手册总索引</a></li>
+<li><a href="01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
+<li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
+<li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
+<li><a href="04_serving_edge_and_voice_agents.html" class="active">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、136 段音频与 6 个浏览器实验室复现指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、139 仓库四层许可与勘误总账</a></li>
+</ul>
+<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
+<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
+<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
+</ul>
+  </aside>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</span>
+      <span><a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a></span>
+    </nav>
+    <h1>手册 04 · 流式 Serving、端侧引擎与 Voice Agent 源码剖析（HB-04）</h1>
+<blockquote>
+<p><strong>手册定位</strong>：本手册对应正文第 9、10、12 章，涵盖三套本地源码逐行核验系统（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>），以及云端多阶段 Serving 引擎（<code>vLLM-Omni</code>、<code>SGLang-Omni</code>、<code>VoxServe</code>、<code>TRT-LLM + Triton</code>）、端侧推理栈、WebRTC Voice Agent 蓝图、客户端音频陷阱与四层自动化 QA 体系。
+<strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库与许可边界与 <a href="../SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 同步。</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. 隔离环境约定与推理栈选型地图（<code>[C-隔离环境复现配方]</code>）</h2>
+<p>仓库根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 基础包。复现本手册的 PyTorch/CUDA 云端服务、C++ 端侧编译、Apple Silicon MLX 或 LiveKit/Pipecat 实时语音智能体时，请按运行时类别拆分独立环境：</p>
+<pre><code class="language-bash"># 环境 A：云端多阶段 Omni Serving（vLLM-Omni / SGLang-Omni）
+python3 -m venv ~/venvs/omni-serving-cuda
+source ~/venvs/omni-serving-cuda/bin/activate
+pip install --upgrade pip
+pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot;
+
+# 环境 B：实时 WebRTC Voice Agent（LiveKit Agents 或 100% 宽松许可 Pipecat + Smart-Turn v3）
+python3 -m venv ~/venvs/omni-voice-agent
+source ~/venvs/omni-voice-agent/bin/activate
+pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
+            &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]&quot; \
+            &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
+</code></pre>
+<p>全模态推理与 Voice Agent 跨越从单台笔记本到多机 H100 集群的宽广硬件谱系。以下三节先对三套本地开源旗舰源码做逐行剖析，再系统整理云端高并发引擎、移动端/桌面端运行时与生产级实时智能体工程蓝图。</p>
+<hr />
+<h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>：1 Hz TDM 控制词表与三层服务源码（<code>[A-一手源码核验]</code>）</h2>
+<p>本节直接核验本地 <code>MiniCPM-o</code> 基础仓与 <code>MiniCPM-o-Demo-official</code> 生产仓。<code>MiniCPM-o 4.5</code>（9B）整合四大子模块：视觉侧为 27 层 <code>SigLIP2</code>（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 <code>Whisper-medium</code>（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 <code>Qwen3-8B</code>，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。</p>
+<h3 id="sec-2-1">2.1 <code>added_tokens.json</code> 1 Hz TDM 控制词元全表（<code>[A-一手源码核验]</code>）</h3>
+<p>核验 <code>MiniCPMO45/added_tokens.json</code> 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制词元：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">功能分组</th>
+<th style="text-align: left;">核验控制词元与精确 Token ID</th>
+<th style="text-align: left;">在 1 Hz 全双工循环中的作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>时间切片单元边界</strong></td>
+<td style="text-align: left;"><code>&lt;unit&gt;</code> (<code>151683</code>)、<code>&lt;/unit&gt;</code> (<code>151684</code>)</td>
+<td style="text-align: left;">界定每个 1 秒同步音视频-对话切片的起止，兼作滑窗 KV 淘汰的原子粒度</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>思维链边界</strong></td>
+<td style="text-align: left;"><code>&lt;think&gt;</code> (<code>151667</code>)、<code>&lt;/think&gt;</code> (<code>151668</code>)</td>
+<td style="text-align: left;">区分内部推理片段与可发声文本，避免把思考过程送入 TTS 支路</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>音频与说话人定界</strong></td>
+<td style="text-align: left;"><code>&lt;|audio_start|&gt;</code> (<code>151697</code>)、<code>&lt;|audio|&gt;</code> (<code>151698</code>)、<code>&lt;|audio_end|&gt;</code> (<code>151699</code>)<br><code>&lt;|spk_bos|&gt;</code> (<code>151700</code>)、<code>&lt;|spk|&gt;</code> (<code>151701</code>)、<code>&lt;|spk_eos|&gt;</code> (<code>151702</code>)</td>
+<td style="text-align: left;">标定连续 Whisper 投影特征与参考音色提示的插入位置</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>TTS 支路定界</strong></td>
+<td style="text-align: left;"><code>&lt;|tts_bos|&gt;</code> (<code>151703</code>)、<code>&lt;|tts_eos|&gt;</code> (<code>151704</code>)、<code>&lt;|tts_pad|&gt;</code> (<code>151722</code>)</td>
+<td style="text-align: left;">触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>全双工轮次原语</strong></td>
+<td style="text-align: left;"><code>&lt;|listen|&gt;</code> (<code>151705</code>)、<code>&lt;|speak|&gt;</code> (<code>151706</code>)、<code>&lt;|interrupt|&gt;</code> (<code>151707</code>)<br><code>&lt;|vad_start|&gt;</code> (<code>151708</code>)、<code>&lt;|vad_end|&gt;</code> (<code>151709</code>)</td>
+<td style="text-align: left;">每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>轮次与分块标记</strong></td>
+<td style="text-align: left;"><code>&lt;|turn_bos|&gt;</code> (<code>151716</code>)、<code>&lt;|turn_eos|&gt;</code> (<code>151717</code>)、<code>&lt;|chunk_eos|&gt;</code> (<code>151718</code>)<br><code>&lt;|chunk_bos|&gt;</code> (<code>151719</code>)、<code>&lt;|chunk_tts_bos|&gt;</code> (<code>151720</code>)、<code>&lt;|chunk_tts_eos|&gt;</code> (<code>151721</code>)</td>
+<td style="text-align: left;">对齐多块流式文本生成与逐块 TTS 声学合成时钟</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>韵律与音色控制</strong></td>
+<td style="text-align: left;"><code>&lt;|emotion_{start,end}|&gt;</code> (<code>151710</code>/<code>151711</code>)、<code>&lt;|speed_{start,end}|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;|pitch_{start,end}|&gt;</code> (<code>151714</code>/<code>151715</code>)、<code>&lt;|timbre_7|&gt;</code>～<code>&lt;|timbre_31|&gt;</code> (<code>151723</code>～<code>151747</code>)</td>
+<td style="text-align: left;">控制情感、语速、基频轮廓与离散音色锚点</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-2-2">2.2 流式音频编码、1 秒全双工循环与热切换机理（<code>[A-一手源码核验]</code>）</h3>
+<p>逐行审读 <code>MiniCPMO45/modeling_minicpmo.py</code>（4,944 行）、<code>modeling_minicpmo_unified.py</code> 与 <code>utils.py</code>（2,222 行），核心流式机制分为四环：</p>
+<ol>
+<li><strong>流式 Whisper KV 缓存与重叠裁切（<code>modeling_minicpmo.py</code> L533–L649）</strong>：音频编码器 <code>self.apm</code> 维护持久化 <code>audio_past_key_values</code>（当累计长度逼近 <code>apm.embed_positions.weight.shape[0]</code> 时自动重置），按 <code>conv2</code> 步幅 2 换算并裁除前后缀卷积重叠帧（<code>prefix_extra_frames</code> / <code>suffix_extra_frames</code>），随后经 <code>MultiModalProjector</code> 与步幅 5 的一维平均池化 <code>nn.AvgPool1d(5, stride=5)</code> 压至低帧率表征。</li>
+<li><strong>1 Hz TDM 轮次调度与声学合成（<code>modeling_minicpmo.py</code> L3014–L3268）</strong>：每个 1 秒分片依次执行 <code>duplex_prefill</code> 与 <code>duplex_generate</code>。解码端首先在 <code>&lt;|listen|&gt;</code> 与 <code>&lt;|speak|&gt;</code> 间采样，支持通过 <code>listen_prob_scale</code>、<code>listen_top_k</code> 与 <code>force_listen_count</code> 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 <code>max_new_speak_tokens_per_chunk=20</code> 个文本词元，随即追加 <code>&lt;/unit&gt;</code> 并调用 <code>enforce_window</code> 与 <code>_realign_rotary_suffix</code>（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。</li>
+<li><strong>隐态直传 TTS 与防乱码清洗（<code>utils.py</code>）</strong>：发声单元的 LLM 顶层隐态经 <code>_convert_results_to_tts_input</code> 送入 20 层 TTS 语言模型，每块稳定生成 <code>25 + 1 = 26</code> 个语音词元，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。<code>ChunkPrefillChunkGenerate</code> 内置 <code>forbidden_tokens</code> 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 <code>_validate_sampling_probs</code> 拦截多分类采样中的 <code>NaN</code> 或负概率异常。</li>
+<li><strong>单卡四模式热切换与投机快照（<code>modeling_minicpmo_unified.py</code>）</strong>：统一入口 <code>MiniCPMO</code> 组合 <code>DuplexCapability</code>，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 <code>0.5 s/unit</code>）上实现单工对话、半双工、全模态全双工与纯音频全双工的 <strong>&lt; 0.1 ms 热切换</strong>。<code>HalfDuplexView</code> 额外通过 <code>save_speculative_snapshot</code>（L1623）与 <code>restore_speculative_snapshot</code>（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。</li>
+</ol>
+<h3 id="sec-2-3">2.3 Gateway / Worker / Backend 三层生产服务拓扑（<code>[A-一手源码核验]</code>）</h3>
+<p><code>MiniCPM-o-Demo-official</code> 将高并发会话路由与重型 GPU 计算彻底分层：</p>
+<pre><code class="language-text">[Browser WebRTC/WS] ──► [gateway.py (1,574L, 无状态 FastAPI/WSS 路由)]
+                            ├─ LRU KV-Cache 会话亲和调度 (worker_pool.py)
+                            ├─ FIFO 等待队列上限 1000 + EMA 等待时间预估
+                            └─ 参考音色登记与会话录制 (ref_audio_registry / session_recording)
+                                          │
+                                          ▼
+                        [worker.py + runtime/{session,events,protocol}.py]
+                            ├─ 路径 A：py_backend/server.py (UnifiedProcessor + SileroVAD)
+                            └─ 路径 B：C++ llama-omni-server (零 Python GIL 端侧/高密度后端)
+</code></pre>
+<hr />
+<h2 id="sec-3">3. <code>llama.cpp-omni</code>：15k 行 C++ 端侧全模态运行时剖析（<code>[A-一手源码核验]</code>）</h2>
+<p>本地 <code>llama.cpp-omni/tools/omni/</code> 将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。</p>
+<h3 id="sec-3-1">3.1 五路 GGUF 权重切分与纯 C++ Token2Wav 管线（<code>[A-一手源码核验]</code>）</h3>
+<p>核验 <code>tools/omni/convert/run_convert.sh</code>，模型转换脚本先通过 <code>surgery.py</code> 把原始 Hugging Face 权重拆解为 <code>vpm/</code>、<code>apm/</code>、<code>llm/</code>、<code>tts/</code> 四组子目录，随后生成 5 个独立 GGUF 文件，使不同子网络可以独立选择量化精度或卸载至不同硬件加速器：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">GGUF 编号与模块</th>
+<th style="text-align: left;">转换脚本与核心源码</th>
+<th style="text-align: left;">张量架构与推荐精度</th>
+<th style="text-align: left;">运行期职责与细节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>#1 VPM（视觉）</strong></td>
+<td style="text-align: left;"><code>convert_vpm.py --minicpmv_version 100045</code><br><code>vision.h</code> / <code>vision.cpp</code>（87.7 KB）</td>
+<td style="text-align: left;">SigLIP2 ViT + Resampler<br>FP16（支持 CoreML ANE 卸载）</td>
+<td style="text-align: left;">处理全局缩略图与局部高分切片，输出 64×4096 视觉嵌入</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>#2 APM（听觉）</strong></td>
+<td style="text-align: left;"><code>convert_apm.py</code><br><code>audition.h</code> / <code>audition.cpp</code>（88.4 KB）</td>
+<td style="text-align: left;">Whisper-medium + 梅尔滤波器 + 投影器<br>FP16 / Q8_0</td>
+<td style="text-align: left;">16 kHz 输入，<code>n_fft=400, hop=160</code>，维护流式 Whisper KV 缓存（<code>audition_whisper_init_kv_cache</code>）</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>#3 LLM（主干）</strong></td>
+<td style="text-align: left;"><code>convert_hf_to_gguf.py</code> + <code>llama-quantize</code></td>
+<td style="text-align: left;">Qwen3-8B<br>F16 / <strong>Q8_0</strong> / <strong>Q4_K_M</strong></td>
+<td style="text-align: left;">承担多模态理解、全双工决策与语义隐态输出，是显存压缩主战场</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>#4 TTS（声学 LM）</strong></td>
+<td style="text-align: left;"><code>convert_hf_to_gguf.py --outtype f16</code></td>
+<td style="text-align: left;">20 层 768 维 TTS LM<br>F16（<code>emb_code</code> 与 <code>head_code</code> 为 6562×768）</td>
+<td style="text-align: left;">自回归预测 25 Hz 离散声学码本，并带 RAS 重复循环检测</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>#5 Projector</strong></td>
+<td style="text-align: left;"><code>convert_projector.py</code> → <code>projector.gguf</code></td>
+<td style="text-align: left;">2 层 ggml MLP（<code>4096 → 768 → 768</code>，ReLU）</td>
+<td style="text-align: left;">在 <code>omni.cpp</code> 中通过 <code>projector_forward</code> 将 LLM 隐态映射至 TTS 嵌入空间</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>+ Token2Wav</strong></td>
+<td style="text-align: left;"><code>tools/omni/token2wav/token2wav-impl.{h,cpp}</code><br>（头文件 2,188 行）</td>
+<td style="text-align: left;">纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT</td>
+<td style="text-align: left;">快路径 <code>init_from_prompt_cache_gguf()</code> + <code>feed_window()</code>：采用 <strong>28 词元滑窗</strong>（<strong>25 主词元 + 3 前瞻</strong>，首窗用 3 个静音码 <code>4218</code> 初始化，步长 25）；另提供 <code>pyt2w/token2wav_service.py</code> 独立 GPU 管道回退（约占 3.3 GiB 显存）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-3-2">3.2 三线程异步流式队列、高/低水位滑窗 KV 与 RoPE 平移（<code>[A-一手源码核验]</code>）</h3>
+<p>为避免声码器合成或视觉编码阻塞主干语言模型推理，<code>tools/omni/omni.h</code>（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：</p>
+<ul>
+<li><strong><code>llm_thread</code>（<code>LLMThreadInfo</code>）</strong>：消费由音视频编码器产出的 <code>omni_embeds*</code> 队列（含二维 <code>vision_embed</code> 与 <code>audio_embed</code>），在 <code>llama_mtx</code> 互斥锁保护下推进预填充与解码，同时把文本增量写入 <code>text_queue</code>（配 <code>std::mutex text_mtx</code> 与条件变量），并通过原子标志 <code>break_event</code>、<code>ended_with_listen</code> 与 <code>llm_generation_done</code> 响应即时打断。</li>
+<li><strong><code>tts_thread</code>（<code>TTSThreadInfo</code>）</strong>：异步接收 LLM 隐态，经 <code>projector.gguf</code> 投射后自回归生成语音码本，同时维护 <code>tts_all_generated_tokens</code> 做 RAS 重复抑制，并按每满 <strong>25 个词元</strong>向声码器队列刷新一块 <code>tts_token_buffer</code>。</li>
+<li><strong><code>t2w_thread</code>（<code>T2WThreadInfo</code>）</strong>：逐块取出携带 <code>is_chunk_end</code>、<code>is_final</code> 与 <code>round_idx</code> 标记的 <code>T2WOut*</code> 数据包，调用因果流匹配与 HiFT 声码器渲染 24 kHz 音频流。</li>
+</ul>
+<p>在长时连续通话下，<code>omni.cpp</code> 实现了两套精确的 <strong>KV 滑窗淘汰与 RoPE 位置平移</strong>机制，防止上下文溢出或位置编码断裂：</p>
+<ol>
+<li><strong>按轮次滑窗（<code>kv_cache_slide_window</code>，<code>omni.cpp</code> L805–L818）</strong>：调用 <code>llama_memory_seq_rm(mem, 0, n_keep, delete_end_pos)</code> 精准删除系统提示之后的旧历史区间 <code>[n_keep, delete_end_pos)</code>，随即执行 <strong><code>llama_memory_seq_add(mem, 0, delete_end_pos, n_past, -n_discard)</code></strong> 将存活后缀的 RoPE 位置统一左移 <code>-n_discard</code>，并同步更新 <code>n_past -= n_discard</code>。</li>
+<li><strong>全双工单元粒度迟滞滑窗（<code>omni.cpp</code> L3222–L3385）</strong>：由 <code>SlidingWindowConfig</code>、<code>UnitEntry</code> 与 <code>sliding_window_enforce</code> 共同实现，采用 <strong>高水位 4,000 词元 / 低水位 3,500 词元</strong> 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 <code>system_preserve_length</code> 长度的系统提示，按最早非系统 <code>UnitEntry</code> 整块调用 <code>llama_memory_seq_rm(mem, 0, preserve, preserve + length)</code> 驱逐，累加 <code>position_offset += length</code> 校正后续 RoPE 位置，并在驱逐后运行一致性核验。</li>
+</ol>
+<h3 id="sec-3-3">3.3 CoreML / ANE 视觉卸载与本地编译配方（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>核验 <code>tools/omni/CMakeLists.txt</code> 与 <code>tools/omni/coreml/omni_coreml.mm</code>，在 macOS 编译时传入 <code>-DENABLE_COREML=ON</code> 会自动链接 <code>Foundation</code>、<code>CoreML</code> 与 <code>Accelerate</code>（启用 <code>-fobjc-arc</code>），将 FP16 视觉模型 <code>.mlmodelc</code>（<code>coreml_minicpmo45_vit_all_f16</code>）直接卸载至 Apple Neural Engine 执行。</p>
+<p>该 CoreML 模块接收 <code>pixel_values [1, 3, 14, 14336]</code>、<code>position_ids [1, 1024]</code> 与 <code>pos_embed_2d [1024, 1, 4096]</code>，输出 <code>[1, 64, 4096]</code> 视觉特征；启动期由 <code>omni_warmup_ane</code> 预热 NPU，避免与运行在 Metal GPU 上的 LLM/TTS 争抢计算管线。</p>
+<pre><code class="language-bash"># 隔离环境编译并运行 llama.cpp-omni（macOS Apple Silicon + CoreML ANE 示例）
+git clone https://github.com/OpenBMB/llama.cpp-omni.git ~/src/llama.cpp-omni
+cd ~/src/llama.cpp-omni
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_COREML=ON
+cmake --build build --target llama-omni-cli --target llama-omni-server --target llama-omni-test-duplex -j
+
+# 启动带零样本音色提示的本地全双工流式 CLI
+./build/bin/llama-omni-cli \
+  -m /path/to/MiniCPM-o-4_5-gguf/MiniCPM-o-4_5-Q4_K_M.gguf \
+  --ref-audio /path/to/voice_prompt.wav
+</code></pre>
+<hr />
+<h2 id="sec-4">4. <code>Gander</code>：小脑-大脑分离式全双工 Voice Agent 源码（<code>[A-一手源码核验]</code>）</h2>
+<p>常规端到端语音模型若直接承担复杂代码检索、网页操作或多步外部 API 编排，长耗时工具调用会迅速卡死实时听觉循环；反之，纯级联架构又缺乏原生看听打断直觉。本地核验的 <strong><code>Gander</code></strong>（<code>arXiv:2609.08977</code>）给出了开源社区最清晰的 <strong>Cerebellum–Cerebrum（小脑-大脑）双系统分离式</strong>工程实现，全仓由 <code>minicpm_ft/mcpmft/</code>（流式小脑）与 <code>gander_runtime/gander_runtime/</code>（26 模块编排运行时）两大子系统组成。</p>
+<h3 id="sec-4-1">4.1 1 秒因果小脑与解耦 Thinker–Talker（<code>[A-一手源码核验]</code>）</h3>
+<p><code>minicpm_ft/mcpmft/</code> 基于 <code>MiniCPM-o 4.5</code> 构建，把实时音视频感知与对话控制展平为严格 1 秒因果单元：</p>
+<pre><code class="language-text">[1s Video Frame] + [1s Audio Chunk] + [Optional Active Task Context]
+        ──► [Control-First Token: listen | speak | interrupt | tool]
+        ──► [Spoken Text (8 tok/s) OR Structured 3-Primitive Tool Call]
+</code></pre>
+<ul>
+<li><strong>控制优先解码（Control-First Decoding）</strong>：先在 <code>listen</code>、<code>speak</code>、<code>interrupt</code>、<code>tool</code> 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。</li>
+<li><strong>两阶段解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code> 与 <code>s3_target.py</code>）</strong>：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制词元施加 <strong>1.5× 交叉熵加权</strong>，每秒输出 <strong>8 个文本词元</strong>；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 <strong>50 个 S3 语音词元/秒</strong>（严格 <strong>8:50 对齐</strong>），再由因果流匹配 Token2Wav 合成。生产推荐 <strong>3 卡隔离部署</strong>——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR——确保视觉听觉感知永不被语音合成阻塞。</li>
+<li><strong>无外置记忆模型的任务板上下文（<code>context_slate</code>）</strong>：小脑保留最多 <strong>128 个历史单元</strong>与 <strong>1,500 个前序上下文词元</strong>（训练过滤上限 16,384 词元且不截断），默认运行在 <code>context_slate</code> 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。</li>
+</ul>
+<h3 id="sec-4-2">4.2 三原语前脑契约、<code>TaskLedger</code> 代际围栏与 Stdio MCP 工具（<code>[A-一手源码核验]</code>）</h3>
+<p><code>gander_runtime/gander_runtime/</code> 共 26 个 Python 模块，将复杂的后台长任务异步调度浓缩为极其稳健的工程契约：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">源码模块</th>
+<th style="text-align: left;">核验规模与核心类/函数</th>
+<th style="text-align: left;">解决的 Voice Agent 核心痛点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>lean_realtime.py</code><br><code>lean_control.py</code></td>
+<td style="text-align: left;">极简三原语前脑接口：<br><code>task_start</code>、<code>task_send</code>、<code>task_resolve</code></td>
+<td style="text-align: left;">小脑只需发出三类结构化动作：<code>task_start</code> 发起新后台任务；<code>task_send</code> 支持 <code>mode=main</code>（中途改向主执行流）或 <code>mode=fork</code>（只读旁路追问）；<code>task_resolve</code> 用于取消任务或审批高风险权限，由确定性解析器绑定至 <code>ActiveTask</code> 任务板</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>supervision.py</code><br><code>gateway.py</code></td>
+<td style="text-align: left;"><code>TaskLedger</code>（2,117 行）<br>运行时网关（4,932 行）<br><code>InteractionBroker</code></td>
+<td style="text-align: left;">将对象严格分层为 <code>Projects / Tasks / Runs / Worker Events / Deliveries</code>。核心机制为<strong>执行代际围栏（Execution-Generation Fencing）</strong>：当用户在后台任务运行途中打断改向时，账本立即递增代际号，自动拦截并丢弃旧代际迟到的异步回调结果，彻底根除“双工竞态脏播报”</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>coordination.py</code><br><code>codex_coordinator.py</code></td>
+<td style="text-align: left;">策略协调层（1,491 行 + 1,065 行）</td>
+<td style="text-align: left;">可选启用协调器模式，通过 <code>NotifyPolicy</code>、<code>AskPolicy</code>、<code>AuthorityPolicy</code>、<code>DeliveryPolicy</code> 四套策略控制何时主动口头播报进度、何时请求用户澄清授权</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>asr_process.py</code><br><code>media_timeline.py</code><br><code>screen.py</code></td>
+<td style="text-align: left;"><code>AudioCaptureTimeline</code><br><code>LatestScreenFrameBuffer</code><br><code>ScreenFrameRateGate</code></td>
+<td style="text-align: left;"><strong>双轨可信绑定</strong>：小脑直接听原始波形感知停顿与打断，受管 <code>faster-whisper-large-v3</code> 则为后台大脑生成高准确度可信文本指令，并将摄像头/屏幕最新帧按统一时间戳对齐到对应语音轮次</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>providers/codex.py</code><br><code>worker_tool_router.py</code><br><code>worker_tools_mcp.py</code></td>
+<td style="text-align: left;">可插拔后台大脑 + 无依赖 Stdio MCP 工具服务</td>
+<td style="text-align: left;">后台大脑（如 <code>codex app-server --stdio</code>）通过鉴权路由反向调用 3 个与厂商解耦的拉取式工具：<code>context_fetch</code>（按需拉取历史轮次/工件/视频帧）、<code>memory_search</code>（检索跨会话记忆）与 <code>share</code>（将已核验的阶段性里程碑推送回实时口语播报）</td>
+</tr>
+</tbody>
+</table>
+<p>在 <code>Gander</code> 仓库 <code>README.md</code>（L179–L185）核验的基准成绩中，该架构在 <strong>Full-Duplex-Bench v3</strong> 上取得 <strong>100%</strong> 恰当轮次接管、仅 <strong>8.0%</strong> 过早打断、<strong>0.759</strong> 工具选择 F1、<strong>0.503</strong> 参数准确率与 <strong>0.400</strong> 严格 Pass@1；同时在全模态理解基准 <strong>Daily-Omni</strong> 达 <strong>78.53%</strong>、<strong>WorldSense</strong> 达 <strong>49.62%</strong>、VoiceBench AlpacaEval 达 <strong>3.96/5</strong>。</p>
+<hr />
+<h2 id="sec-5">5. 云端高并发 Serving 引擎与异构量化守则（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p>多模态全双工或流式 TTS 的在线服务面临典型的<strong>算力画像错配</strong>：Thinker 解码受限于 HBM 显存带宽，而音频编码器与流匹配/卷积声码器属于密集计算型算子。将二者朴素混排会互相饿死并诱发严重的尾延迟尖峰。</p>
+<h3 id="sec-5-1">5.1 四大生产级 Serving 引擎横向对比与启动配方（<code>[B-官方文档与论文]</code>）</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">引擎与官方仓库</th>
+<th style="text-align: left;">核心架构创新</th>
+<th style="text-align: left;">核验性能实测（<code>2026-12</code> 快照）</th>
+<th style="text-align: left;">典型适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/vllm-project/vllm-omni">vllm-project/vllm-omni</a></strong></td>
+<td style="text-align: left;">解耦多阶段流水线（<code>OmniRouter</code> + <code>OmniConnector</code> 异步张量面）、独立弹性池、PagedAttention 与前缀缓存、分阶段 CUDA Graph</td>
+<td style="text-align: left;"><strong>Qwen3-Omni（A100, C=1）</strong>：TTFA 从 HF 426 s 降至 <strong>1,164 ms</strong>，RTF <strong>0.21</strong>（C=10 仍维持 <strong>0.74</strong>）；<strong>Qwen3-TTS（H100/H200, C=1）</strong>：TTFA <strong>64 ms</strong>，RTF <strong>0.16</strong></td>
+<td style="text-align: left;">大规模开源全模态与 TTS 统一云端部署，原生兼容 OpenAI 接口</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/sgl-project/sglang-omni">sgl-project/sglang-omni</a></strong></td>
+<td style="text-align: left;">控制面与数据中继面分离（SHM/NCCL/NIXL/Mooncake IPC）、RadixAttention 跨轮前缀复用、原生 WebSocket <code>/v1/realtime</code> 打断支持</td>
+<td style="text-align: left;">CUDA-Graph 流式 CFM Talker 达 <strong>RTF 0.0513</strong>（19.65× 实时）；Qwen3-Omni 2 卡 2 s p99 SLO 下支持 <code>B=16</code></td>
+<td style="text-align: left;">多轮长上下文音视频对话与需要深度定制前缀缓存的高吞吐服务</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/vox-serve/vox-serve">vox-serve/vox-serve</a></strong><br><code>arXiv:2602.00269</code></td>
+<td style="text-align: left;"><strong>单卡 GPU SM 空间三分</strong>（100/32 SM 切分）+ <strong>三紧迫度异步泳道</strong>（LM 泳道、后台 Codec 泳道、全 GPU 紧急泳道优先保障首包与临近播放截止块）</td>
+<td style="text-align: left;"><strong>1×H100 跑 Qwen3-TTS-1.7B（200 ms TTFA SLO，0 播放卡顿）</strong>：扛 <strong>48 req/s (90% SLO)</strong> / <strong>44 req/s (99% SLO)</strong>，较 SGLang-Omni（32 / 12 req/s）高 <strong>1.5×～3.67×</strong></td>
+<td style="text-align: left;">单卡/中小集群高密度流式 SpeechLM 与超低首包 SLO 保障</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/NVIDIA/TensorRT-LLM">NVIDIA/TensorRT-LLM</a> + Triton</strong></td>
+<td style="text-align: left;">C++/CUDA 编译期算子融合 + Triton <strong>Decoupled gRPC</strong> 与 Business Logic Scripting（BLS）零拷贝 GPU 交接</td>
+<td style="text-align: left;"><strong>Whisper-v3-turbo</strong>：单块 4 s 音频 ~96 ms，8×H100 MIG 达 <strong>~2,400× RTFx</strong>；<strong>CosyVoice 2（L20/4090）</strong>：启用 <code>use_spk2info_cache</code> 首包 P50 <strong>~185 ms</strong>（C=1），RTF <strong>0.114</strong></td>
+<td style="text-align: left;">极致延迟敏感的企业级固定模型（ASR/TTS）私有化部署</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># 隔离环境配方：vLLM-Omni 双卡解耦部署 Qwen3-Omni-30B-A3B（Stage 0 Thinker + Stage 1 Talker）
+CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
+  --omni --port 8091 --stage-id 0 \
+  --omni-master-address 127.0.0.1 --omni-master-port 26000 &amp;
+
+CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
+  --omni --stage-id 1 --headless \
+  --omni-master-address 127.0.0.1 --omni-master-port 26000
+</code></pre>
+<h3 id="sec-5-2">5.2 三子系统异构量化工程守则（<code>[B-官方文档与论文]</code>）</h3>
+<p>正文第 12 章与 2026 年多项实证研究揭示了语音/全模态模型在量化上的剧烈非均匀性，对全部子模块一刀切压至 INT4 会直接摧毁声学与副语言能力：</p>
+<ol>
+<li><strong>LLM 主干（Thinker）——警惕“词义盲点”</strong>：<code>FP8</code> 与 <code>INT8</code> 通常无损；<code>AWQ/GPTQ INT4</code> 或 <code>Q4_K_M</code> 可大幅节省显存，但 <code>arXiv:2609.26823</code> 在 <code>Qwen2-Audio</code> 上证实，6-bit 量化时 FLEURS 翻译指标反升 +2.36 chrF，而 RAVDESS 声学情感识别已显著跌 <strong>-3.91 pp</strong>（$p=0.0148$），降至 4-bit 则全面暴跌 <strong>约 -10 pp</strong>。因此仅靠 WER/BLEU 验收量化模型会漏检副语言崩塌。</li>
+<li><strong>音频编码器（Conformer / Whisper / AuT）——守住 W4A8 / INT8 底线</strong>：<code>arXiv:2203.15952</code> 证实 <code>Conformer-L</code> 在 <code>W4A8</code> 下 <code>test-other</code> WER 保持 <code>4.6%</code> 零损失，但 <code>W4A4</code> 会使其飙升至 <code>8.2%</code>（<code>+3.6 pp</code>）；<code>arXiv:2511.08093</code> 亦表明 Whisper-small 优先选动态 INT8 PTQ，避免静态量化在 LayerNorm/Softmax 处产生剧烈失真。</li>
+<li><strong>编解码器解码端与声码器——保持末层高精度</strong>：Meta <strong><code>T-Mimi</code></strong>（<code>arXiv:2601.20094</code>，ICASSP 2026）在 12 层 Transformer Mimi 解码器上系统消融证实：全层 4-bit QAT 令 PESQ 从 <code>3.21</code> 骤降至 <code>2.32</code>（<code>-0.89</code>）；而将前 10 层量化为 8-bit、<strong>把贴近波形输出的末两层 $T_{11\text{–}12}$ 与线性头 $L$ 保留在 FP32</strong>，既可将体积压缩 58%（163.2 MB → 68.7 MB），又维持收敛 PESQ <strong>3.16</strong>，且在 Samsung Galaxy S22 手机 CPU 上解码 80 ms 音频块仅耗时 <strong>4.4 ms</strong>（较 CNN-Mimi 的 42.1 ms 快 <strong>9.6×</strong>，RTF <strong>0.055</strong>）。</li>
+</ol>
+<hr />
+<h2 id="sec-6">6. 端侧与移动端全模态/语音运行时速查（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p>当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，重点区分 Apple Silicon（Metal/ANE）、Qualcomm Hexagon NPU、手机 CPU 与浏览器 WebGPU 四类执行环境：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">端侧运行时与仓库</th>
+<th style="text-align: left;">底层后端与量化特性</th>
+<th style="text-align: left;">核验代表模型与端侧实测表现</th>
+<th style="text-align: left;">工程选型与硬件陷阱提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/google-ai-edge/LiteRT">google-ai-edge/LiteRT</a></strong></td>
+<td style="text-align: left;">原 TFLite 演进版（含 <code>LiteRT-LM</code>），支持 Android/iOS CPU/GPU/NPU</td>
+<td style="text-align: left;"><strong>Gemma 3n（E2B/E4B）</strong> 与 <strong>Gemma 4（Apache-2.0）</strong>：MatFormer + PLE 嵌入卸载使活跃内存压至 <strong>1.5～3.0 GiB</strong>（USM 音频编码器约 390 MB），旗舰安卓多模态首包 49～350 ms</td>
+<td style="text-align: left;">Gemma 3n 受 Gemma Terms of Use 约束；商用无附加条款优先升级至 <strong>Gemma 4</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/Blaizzy/mlx-audio">Blaizzy/mlx-audio</a></strong></td>
+<td style="text-align: left;">Apple Silicon MLX 统一内存零拷贝，自带 OpenAI <code>/v1/realtime</code> 服务</td>
+<td style="text-align: left;">原生支持 <strong>Qwen3-TTS-12Hz</strong>、Kokoro、CSM、Dia、Whisper、Parakeet 与 Silero VAD；另配合 <code>kyutai-labs/moshi</code> 的 <code>moshi-mlx</code>（4-bit）在 M3 Mac 上跑通全双工</td>
+<td style="text-align: left;">避免在 Apple Neural Engine 上强跑 INT4（ANE 偏好 FP16/INT8，INT4 易回退 Metal GPU）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/k2-fsa/sherpa-onnx">k2-fsa/sherpa-onnx</a></strong></td>
+<td style="text-align: left;">C++ ONNX Runtime 核 + 12 种语言绑定（含 iOS/Android/RPi/RISC-V）</td>
+<td style="text-align: left;">覆盖流式 Zipformer（X-ASR）、SenseVoice-Small、Parakeet、Kokoro-82M、Matcha-TTS、Silero VAD 与说话人日志</td>
+<td style="text-align: left;">运行时为 Apache-2.0，但须逐一复核每个导出 ONNX 模型权重本身的许可</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/pytorch/executorch">pytorch/executorch</a></strong></td>
+<td style="text-align: left;"><code>torch.export</code> 直出 + XNNPACK / CoreML / Qualcomm QNN / Vulkan</td>
+<td style="text-align: left;">官方提供 Whisper、Gemma 3n、Voxtral、Parakeet 与轻量化 TTS 端侧运行器（BSD-3-Clause）</td>
+<td style="text-align: left;">在 Qualcomm Hexagon NPU 上，STFT/梅尔前端常缺原生算子，须拆分为 CPU 前端 + NPU 主干</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/alibaba/MNN">alibaba/MNN</a></strong></td>
+<td style="text-align: left;">超轻量 C++ 移动端推理框架（<code>MNN-LLM</code> / <code>MNN-Chat</code>）</td>
+<td style="text-align: left;">原生支持手机端运行 Qwen2.5-Omni、Qwen3-Omni、Qwen2-Audio、CosyVoice 与 TaoAvatar 全栈</td>
+<td style="text-align: left;">适合国产安卓/iOS 端到端离线音视频助手深度裁剪</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/huggingface/transformers.js">huggingface/transformers.js</a></strong></td>
+<td style="text-align: left;">ONNX Runtime Web + <strong>WebGPU</strong> 着色器 + IndexedDB 离线缓存</td>
+<td style="text-align: left;">浏览器零服务端本地运行 <strong>Kokoro-82M</strong>（24 kHz TTS）、Whisper、Moonshine（27M, ~50 ms TTFT）与 Silero VAD</td>
+<td style="text-align: left;">首次加载需提示模型缓存体积，并配合 <code>AudioWorklet</code> 避免阻塞 UI 主线程</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># 隔离环境配方：Apple Silicon 本地运行 Qwen3-TTS-12Hz 与 OpenAI 兼容 Realtime 服务
+pip install -U mlx-audio
+
+# 本地 8-bit 流式合成并即时播放（Apache-2.0 权重）
+mlx_audio.tts.generate \
+  --model mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit \
+  --text &quot;Local streaming speech synthesis on Apple Silicon unified memory.&quot; \
+  --voice Vivian --lang_code English --play
+
+# 启动带 Silero VAD 的本地 /v1/realtime 音频 API 服务
+mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-vad --start-ui
+</code></pre>
+<hr />
+<h2 id="sec-7">7. Voice Agent 生产蓝图、客户端音频陷阱与四层 QA（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p>端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的实时传输、语义端点、客户端声学链路与回归测试。本节整理三大编排框架代码蓝图、最易诱发故障的浏览器/蓝牙/电话网音频陷阱，以及四层自动化验收金字塔。</p>
+<h3 id="sec-7-1">7.1 <code>LiveKit Agents</code> 与 <code>Pipecat + Smart-Turn v3</code> 最小生产蓝图（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>选择编排框架与轮次检测器时，务必同步核查许可边界：</p>
+<ul>
+<li><strong><code>livekit/agents</code></strong> 为 Apache-2.0，但其配套语义端点权重 <strong><code>livekit/turn-detector</code></strong> 采用 <strong>LiveKit Model License</strong>，仅允许在 LiveKit Agents 框架内部调用，不可抽离用于其他框架。</li>
+<li><strong><code>pipecat-ai/pipecat</code></strong> 与声学-语义一体端点模型 <strong><code>pipecat-ai/smart-turn</code>（v3，约 8 MB ONNX CPU）</strong> 均为纯 <strong>BSD-2-Clause</strong>，搭配 MIT 许可的 <strong><code>snakers4/silero-vad</code></strong> 可构建 100% 商业无捆绑栈。</li>
+<li><strong><code>TEN-framework</code> / <code>TEN-VAD</code></strong> 在 Apache-2.0 基础上附加了<strong>非 OSI 限制条款</strong>（禁止终端设备部署且含声网竞业限制），商业选型须先经法务审阅或直接改用 <code>silero-vad</code>（MIT）。</li>
+</ul>
+<h4 id="h4-蓝图-a-livekit-agents-v1-4-全双工语义轮次检测">蓝图 A：LiveKit Agents v1.4+ 全双工语义轮次检测</h4>
+<pre><code class="language-python">from dotenv import load_dotenv
+from livekit import agents
+from livekit.agents import Agent, AgentServer, AgentSession, TurnHandlingOptions
+from livekit.plugins import openai, silero
+from livekit.plugins.turn_detector.multilingual import MultilingualModel
+
+load_dotenv()
+server = AgentServer()
+
+
+@server.rtc_session()
+async def entrypoint(ctx: agents.JobContext):
+    await ctx.connect()
+    session = AgentSession(
+        vad=silero.VAD.load(),
+        llm=openai.realtime.RealtimeModel(),  # 亦可替换为级联 STT + LLM + TTS 插件
+        turn_handling=TurnHandlingOptions(turn_detection=MultilingualModel()),
+    )
+    await session.start(
+        room=ctx.room,
+        agent=Agent(instructions=&quot;You are a concise, natural full-duplex voice assistant.&quot;),
+    )
+    await session.generate_reply(instructions=&quot;Greet the user warmly.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint))
+</code></pre>
+<h4 id="h4-蓝图-b-100-宽松许可-bsd-2-clause-mit-pipec">蓝图 B：100% 宽松许可（BSD-2-Clause + MIT）Pipecat + Smart-Turn v3</h4>
+<pre><code class="language-python">import asyncio
+import os
+from dotenv import load_dotenv
+from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
+from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.audio.vad.vad_analyzer import VADParams
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.runner import PipelineRunner
+from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
+from pipecat.services.cartesia.tts import CartesiaTTSService
+from pipecat.services.deepgram.stt import DeepgramSTTService
+from pipecat.services.openai.llm import OpenAILLMService
+from pipecat.transports.daily.transport import DailyParams, DailyTransport
+from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
+from pipecat.turns.user_turn_strategies import UserTurnStrategies
+
+load_dotenv(override=True)
+
+
+async def main(room_url: str, token: str):
+    transport = DailyTransport(
+        room_url,
+        token,
+        &quot;SmartTurnBot&quot;,
+        DailyParams(
+            audio_in_enabled=True,
+            audio_out_enabled=True,
+            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
+        ),
+    )
+    strategies = UserTurnStrategies(
+        stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
+    )
+    context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Be helpful and concise.&quot;}])
+    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+    pipeline = Pipeline([
+        transport.input(),
+        DeepgramSTTService(api_key=os.getenv(&quot;DEEPGRAM_API_KEY&quot;)),
+        agg.user(),
+        OpenAILLMService(api_key=os.getenv(&quot;OPENAI_API_KEY&quot;), model=&quot;gpt-4o-mini&quot;),
+        CartesiaTTSService(api_key=os.getenv(&quot;CARTESIA_API_KEY&quot;), voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;),
+        transport.output(),
+        agg.assistant(),
+    ])
+    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
+    await PipelineRunner().run(task)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main(os.environ[&quot;DAILY_ROOM_URL&quot;], os.environ[&quot;DAILY_TOKEN&quot;]))
+</code></pre>
+<h3 id="sec-7-2">7.2 客户端声学陷阱与 Chromium Bug 687574 生产修复（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>线上工单中超过半数的“模型自言自语”或“识别漏词”实际源于终端音频栈而非神经网络本身。下表汇总五大高频客户端陷阱及工程对策：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">客户端环节</th>
+<th style="text-align: left;">根因与失效表现</th>
+<th style="text-align: left;">生产级工程修复方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>WebAudio 渲染线程</strong></td>
+<td style="text-align: left;">废弃的 <code>ScriptProcessorNode</code> 运行在 UI 主线程，重绘或 GC 触发爆音；<code>postMessage</code> 发送 128 采样块产生移动端抖动</td>
+<td style="text-align: left;">一律迁移至 <code>AudioWorkletProcessor</code>（48 kHz 下每 128 样本 2.67 ms 零 GC 分配），在网络 Worker 与 Worklet 间通过 <code>SharedArrayBuffer + Atomics</code> 建立无锁 SPSC 环形缓冲（需配 COOP/COEP 响应头）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Chromium Bug 687574（回声失控）</strong></td>
+<td style="text-align: left;">通过 <code>AudioWorklet</code> 直接播放至 <code>audioContext.destination</code> 的音频<strong>对 Chromium 内置 <code>libwebrtc</code> AEC3 不可见</strong>，即使开启 <code>echoCancellation: true</code> 也会引发剧烈自打断循环</td>
+<td style="text-align: left;">将 WebAudio 输出接入 <code>MediaStreamAudioDestinationNode</code>，再把 <code>dest.stream</code> 绑定到一个隐藏但<strong>保持非静音（<code>muted=false</code>）</strong>的 <code>&lt;audio&gt;</code> 元素；优先直接走原生 WebRTC <code>RTCPeerConnection</code> 音轨</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>蓝牙 HFP / SCO 音质断崖</strong></td>
+<td style="text-align: left;">一旦 App 申请蓝牙麦克风，经典蓝牙立刻撕毁高保真 A2DP 立体声，整副耳机降级为单声道 <strong>HFP 1.5 CVSD（8 kHz, 3.4 kHz 截止）</strong>或 <strong>HFP 1.6 mSBC（16 kHz）</strong>，并叠加 100～200 ms 链路延迟</td>
+<td style="text-align: left;">监听设备路由切换事件动态重标定 VAD 底噪；iOS 手持场景可用 <code>.allowBluetoothA2DP</code> 保留立体声输出并借用手机内置麦；逐步适配蓝牙 LE Audio（HFP 1.9 LC3-SWB，32 kHz / 20～30 ms）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>iOS <code>VoiceProcessingIO</code> 闪避两难</strong></td>
+<td style="text-align: left;">iOS 硬件 AEC 要求 <code>AVAudioSession</code> 设为 <code>.playAndRecord</code> + <code>.voiceChat</code>，会压低音量并可能路由至听筒；切回 <code>.default</code> 虽恢复响度但静默关闭硬件 AEC</td>
+<td style="text-align: left;">显式叠加 <code>.defaultToSpeaker</code>；开场前 1.5 s 放低问候语渐变音量等待 AEC 滤波器收敛；iOS Safari 禁麦重开时销毁重建 <code>MediaStream</code> 而非反复翻转 <code>track.enabled</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>PSTN G.711 窄带与 DTMF</strong></td>
+<td style="text-align: left;">传统电话网 8 kHz G.711（$\mu$-law / A-law）在 <strong>3,400 Hz</strong> 处硬截断，抹除 <code>/s/ /f/ /θ/</code> 等 4～8 kHz 擦音能量并损坏情感特征；带内按键音易受蜂窝转码破坏</td>
+<td style="text-align: left;">选用 8 kHz 电话专精 ASR 配置并支持 SIP 宽带 G.722/Opus 协商；PIN/卡号/邮编等敏感数字流强制通过 <strong>RFC 4733 带外 RTP telephone-event</strong> 采集，同时隔离 PCI/PII 录音落盘</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-javascript">// Chromium Bug 687574 生产修复：桥接 WebAudio 至 libwebrtc AEC3 参考链路
+async function bindAecSafePlayback(audioCtx, workletOutNode) {
+  // 须在用户点击“开始通话”手势回调内同步唤醒，避免 iOS Safari 静默挂起
+  if (audioCtx.state === &quot;suspended&quot;) {
+    await audioCtx.resume();
+  }
+  const dest = audioCtx.createMediaStreamDestination();
+  workletOutNode.connect(dest); // 不直接连接 audioCtx.destination！
+
+  const audioEl = document.createElement(&quot;audio&quot;);
+  audioEl.srcObject = dest.stream;
+  audioEl.autoplay = true;
+  audioEl.muted = false; // 保持非静音，否则 Chromium 会裁掉 AEC 参考支路
+  audioEl.style.display = &quot;none&quot;;
+  document.body.appendChild(audioEl);
+  await audioEl.play();
+  return { dest, audioEl };
+}
+</code></pre>
+<h3 id="sec-7-3">7.3 四层自动化 QA 金字塔、双声道取证与亚百毫秒记忆（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>传统确定性函数单测无法覆盖实时语音智能体的三重非确定性（声学抖动 × LLM 采样 × 播放时长变化）、异步工具竞态以及“幻影上下文”（用户中途打断后，70% 未播放的生成文本若未按已播毫秒数截断就会残留在对话历史中）。生产团队通常按四层金字塔构建自动化 QA：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">测试层级</th>
+<th style="text-align: left;">执行频率与耗时</th>
+<th style="text-align: left;">覆盖边界与代表工具</th>
+<th style="text-align: left;">核心断言目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Tier 1 · 确定性轮次与工具单测</strong></td>
+<td style="text-align: left;">每次 PR（&lt; 30 s）</td>
+<td style="text-align: left;"><code>LiveKit Agents</code> <code>AgentSession</code> + <code>pytest</code> / <code>Vitest</code>；Pipecat 帧级单测</td>
+<td style="text-align: left;">验证工具调用顺序、参数模式、护栏拒答与 LLM 语义裁判 <code>.judge()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tier 2 · 本地零成本音频管线 CI</strong></td>
+<td style="text-align: left;">PR 合并 / 每夜</td>
+<td style="text-align: left;">Pipecat Audio Evals + 本地 <strong>Kokoro-82M</strong> TTS 与 <strong>Moonshine/Whisper</strong> STT + 固定 <code>.wav</code> 夹具</td>
+<td style="text-align: left;">验证真实音频帧流转、异步处理器无死锁（配 <code>pytest-timeout</code>）与打断状态机</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tier 3 · 多轮声学仿真与红队</strong></td>
+<td style="text-align: left;">发布前 / 定时</td>
+<td style="text-align: left;"><strong>Hamming AI</strong>、<strong>Cekura</strong>、<strong>Coval</strong>、<strong>Bespoken</strong> + Linux <code>tc netem</code> 丢包/抖动注入</td>
+<td style="text-align: left;">拆分验证<strong>回馈词组</strong>（“嗯/对”150～300 ms 不误停）与<strong>真打断组</strong>（&gt; 400 ms 在 200～300 ms 内停播并截断历史），叠加 5～15 dB 噪声、口音与 8 kHz G.711 损伤</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tier 4 · 生产回放与双声道取证</strong></td>
+<td style="text-align: left;">线上持续观测</td>
+<td style="text-align: left;"><strong>Roark</strong> + OpenTelemetry（导出至 Langfuse / Arize Phoenix）+ <strong>边缘双声道录音</strong></td>
+<td style="text-align: left;">将线上 P0/P1 失败通话沉淀为永久回归夹具；LiveKit <code>lk.*</code> 与 Pipecat <code>setup_tracing()</code> 对齐边缘立体声 <strong><code>Ch0=用户上行 / Ch1=智能体下行</code></strong>，用离线能量裁判时钟测出真实 V2V 延迟、打断停播耗时与双讲重叠，揭穿服务端日志盲区</td>
+</tr>
+</tbody>
+</table>
+<p>在跨会话持久化记忆侧，由于语音交互要求端到端 V2V 落在 500～800 ms 以内，记忆检索在同步关键路径上的预算应控制在 <strong>&lt; 50～100 ms（理想 0 ms）</strong>。工程上常将 <code>Mem0</code>（区域内 Redis+Qdrant 约 30～80 ms）、<code>Zep/Graphiti</code>（<code>arXiv:2501.13956</code>，双时态图谱 p95 约 155～162 ms）或 <code>Letta</code> 组织为四条低延迟模式：</p>
+<ol>
+<li><strong>振铃期预热核心记忆（0 ms 轮次开销）</strong>：在 SIP 振铃或 WebRTC ICE 建链的 500～1,500 ms 窗口内一次性拉取静态画像与未决工单，钉入系统提示词且<strong>整通通话期间保持前缀不变</strong>，避免破坏 OpenAI Realtime 前缀缓存；</li>
+<li><strong>部分转写投机预取</strong>：不等端点触发，在流式 STT 吐出前半句假设词时即并行发起向量/图检索，待 EOT 到达时记忆已驻留本地内存；</li>
+<li><strong>严格异步抽提落库</strong>：将 <code>mem0.add()</code> 或图谱写入全部投递至后台消息队列，永不阻塞当前对话线程；</li>
+<li><strong>声纹记忆合规门禁</strong>：启用 <code>ECAPA-TDNN</code> / <code>TitaNet</code> / <code>WeSpeaker</code> 跨会话说话人识别前，须取得可审计的明示书面同意并支持级联硬删除（满足伊利诺伊州 BIPA §15 与欧盟 GDPR 第 9、17 条要求）。</li>
+</ol>
+<hr />
+<h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
+<ul>
+<li>全双工五态机、回馈词与打断动力学推导：详见正文第 9 章（<code>09_full-duplex-dialogue.md</code>）。</li>
+<li>Voice Agent 延迟瀑布、成本经济学与自建盈亏平衡点：详见正文第 10 章（<code>10_voice-agent-engineering.md</code>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
+<li>零 GPU 交互体验打断与异构量化：详见 <a href="05_exercises_audio_and_labs.html">手册 05 · 练习、音频与实验室指南</a> 中的 Lab 4、Lab 6 及 <code>E09</code>、<code>E10</code>、<code>E12</code> 练习组。</li>
+</ul>
+    
+    <footer class="footer-meta">
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b7170b2df39e</code>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const short = labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        paragraph.textContent.trim().length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题)/.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const hasExId = !!heading.querySelector("." + idClass);
+      const text = heading.textContent.trim();
+      const isWorked = !hasExId && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    window.ArrayTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+</body>
+</html>

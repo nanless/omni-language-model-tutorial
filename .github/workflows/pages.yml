@@ -1,0 +1,80 @@
+name: Publish course to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'scripts/book_manifest.json'
+      - 'site/**'
+      - 'site_en/**'
+      - 'figures/**'
+      - 'figures_en/**'
+      - 'dist/omni-lm-tutorial.pdf'
+      - 'dist/omni-lm-tutorial-en.pdf'
+      - 'assets/readme/lab/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - name: Install locked zero-GPU Python dependencies
+        run: pip install -r requirements.txt
+      - name: Verify exact workspace before staging
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/run_portable_ci.py
+      - uses: actions/configure-pages@v6
+      - name: Stage course site, figures, labs and PDF
+        shell: bash
+        run: |
+          mkdir -p _pages/assets/readme/lab _pages/dist
+          cp -R site figures _pages/
+          if [ -d site_en ] && [ -f site_en/index.html ]; then
+            cp -R site_en figures_en _pages/
+          fi
+          cp assets/readme/lab/*.html _pages/assets/readme/lab/ 2>/dev/null || true
+          cp dist/omni-lm-tutorial*.pdf _pages/dist/ 2>/dev/null || true
+          cat > _pages/index.html <<'HTML'
+          <!doctype html>
+          <html lang="zh-CN">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta http-equiv="refresh" content="0; url=./site/">
+          <title>全模态、语音与音频语言模型及 Voice Agent · 从底层原理到工程实践</title>
+          <a href="./site/">进入中文课程站</a>
+          </html>
+          HTML
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

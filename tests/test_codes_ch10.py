@@ -1,0 +1,362 @@
+"""Independent unit tests for Chapter 10 Voice Agent latency, DSP/transport,
+barge-in rollback, Gander TaskLedger generation fence, cost economics,
+E10-01..E10-18 experiments, and deterministic WAV + MANIFEST assets.
+"""
+from __future__ import annotations
+
+import math
+import time
+import unittest
+
+import numpy as np
+
+from codes.chapters.ch00.io_contracts import strict_json_loads
+from codes.chapters.ch10.chapter10_experiments import run_all_experiments
+from codes.chapters.ch10.core.latency_simulator import (
+    StageSpec,
+    analytic_stage_sum_moments,
+    apply_fft_bandpass,
+    cascaded_cost_per_min,
+    clause_chunker_latency_benefit,
+    fricative_band_energy_ratio,
+    hbm_bandwidth_concurrency_ceiling,
+    log_spectral_distance_db,
+    mulaw_encode_decode,
+    nlms_aec_convergence_sim,
+    preemptive_generation_savings,
+    s2s_quadratic_billing,
+    self_host_breakeven_minutes,
+    self_host_gpu_unit_cost,
+    simulate_aec_echo_bleed,
+    simulate_packet_loss_plc,
+    simulate_v2v_latency,
+    simulate_webrtc_vs_tcp_hol,
+    sqnr_db,
+    uniform_8bit_quantize,
+)
+from codes.chapters.ch10.core.turn_rollback_memory import (
+    ActiveTask,
+    GanderTaskLedger,
+    NonBlockingToolScheduler,
+    PlaybackSyncTracker,
+    SpeculativeMemoryPrefetcher,
+    WordTimestamp,
+    analyze_dual_channel_stereo,
+    evaluate_backchannel_bargein_confusion,
+    evaluate_qa_pyramid_coverage,
+    resolve_task_target,
+    simulate_memory_budget,
+    truncate_context_on_barge_in,
+)
+from codes.chapters.ch10.examples.generate_ch10_audio import (
+    AUDIO_DIR,
+    EXPECTED_WAVS,
+    MANIFEST_NAME,
+    check_audio,
+)
+
+
+class TestChapter10LatencyTransportAndEconomics(unittest.TestCase):
+    def test_v2v_lognormal_moments_and_deterministic_degenerate_limit(self):
+        # Degenerate limit: sigma_ln = 0 -> zero variance, P50 == P95 == P99 == exact sum
+        det_stages = [StageSpec("a", 30.0, 20.0, 0.0), StageSpec("b", 50.0, 40.0, 0.0)]
+        sim_det = simulate_v2v_latency(det_stages, n_trials=500, seed=1)
+        self.assertAlmostEqual(float(sim_det["p50_ms"]), 140.0, places=12)
+        self.assertAlmostEqual(float(sim_det["p95_ms"]), 140.0, places=12)
+        self.assertAlmostEqual(float(sim_det["std_ms"]), 0.0, places=12)
+
+        # Analytical mean & variance of independent shifted log-normal sum vs large Monte Carlo
+        stages = [
+            StageSpec("s1", 20.0, 80.0, 0.4),
+            StageSpec("s2", 40.0, 120.0, 0.5),
+            StageSpec("s3", 10.0, 60.0, 0.3),
+        ]
+        # Independent closed-form check: E[f + m*exp(Z)] = f + m*exp(sigma^2/2)
+        expected_mean = (
+            20.0 + 80.0 * math.exp(0.08)
+            + 40.0 + 120.0 * math.exp(0.125)
+            + 10.0 + 60.0 * math.exp(0.045)
+        )
+        expected_var = (
+            (80.0 ** 2) * (math.exp(0.16) - 1.0) * math.exp(0.16)
+            + (120.0 ** 2) * (math.exp(0.25) - 1.0) * math.exp(0.25)
+            + (60.0 ** 2) * (math.exp(0.09) - 1.0) * math.exp(0.09)
+        )
+        mom = analytic_stage_sum_moments(stages)
+        self.assertAlmostEqual(mom["analytic_mean_ms"], expected_mean, places=10)
+        self.assertAlmostEqual(mom["analytic_var_ms2"], expected_var, places=8)
+
+        sim = simulate_v2v_latency(stages, n_trials=20000, seed=42)
+        self.assertLess(abs(float(sim["mean_ms"]) - expected_mean), 3.0)
+        self.assertGreater(float(sim["p95_ms"]), float(sim["sum_stage_medians_ms"]))
+        self.assertGreater(float(sim["p99_ms"]), float(sim["p95_ms"]))
+
+    def test_preemptive_generation_and_clause_chunking_identities(self):
+        # Analytical check: p_resume = 0 masks min(lead, ttft) with compute mult = 1.0
+        pg0 = preemptive_generation_savings(600.0, llm_ttft_ms=180.0, eager_lead_ms=250.0, false_resume_prob=0.0)
+        self.assertAlmostEqual(pg0["expected_saved_ms"], 180.0, places=12)
+        self.assertAlmostEqual(pg0["effective_v2v_ms"], 420.0, places=12)
+        self.assertAlmostEqual(pg0["compute_multiplier"], 1.0, places=12)
+
+        # p_resume = 1 saves 0 ms and incurs full speculative compute fraction
+        pg1 = preemptive_generation_savings(600.0, llm_ttft_ms=180.0, eager_lead_ms=120.0, false_resume_prob=1.0, speculative_cost_fraction=0.7)
+        self.assertAlmostEqual(pg1["expected_saved_ms"], 0.0, places=12)
+        self.assertAlmostEqual(pg1["compute_multiplier"], 1.7, places=12)
+
+        # Clause chunking analytical saving = (full - first) / wps * 1000
+        cc = clause_chunker_latency_benefit(words_per_sec_llm=25.0, first_clause_words=5, full_sentence_words=15, tts_ttfb_ms=90.0)
+        self.assertAlmostEqual(cc["ttfa_saved_ms"], 400.0, places=10)
+        self.assertEqual(cc["seamless_handoff"], 1.0)
+
+    def test_webrtc_vs_tcp_hol_and_dsp_plc_mulaw_aec_invariants(self):
+        # Zero loss -> TCP has zero freeze events; 5% loss -> TCP p95 blows up far above WebRTC UDP
+        net0 = simulate_webrtc_vs_tcp_hol(n_packets=500, loss_rate=0.0, base_one_way_ms=40.0, jitter_buffer_ms=40.0, seed=7)
+        net5 = simulate_webrtc_vs_tcp_hol(n_packets=1000, loss_rate=0.05, base_one_way_ms=40.0, jitter_buffer_ms=40.0, seed=7)
+        self.assertEqual(net0["tcp_freeze_events"], 0.0)
+        self.assertGreater(net5["tcp_p95_ms"], 2.0 * net5["webrtc_p95_ms"])
+        self.assertGreater(net5["tcp_freeze_events"], 15.0)
+
+        # Pure harmonic sine PLC: causal linear pitch extrapolation must strongly beat zero-fill
+        sr = 16000
+        t = np.arange(16000, dtype=np.float64) / sr
+        sine = 0.6 * np.sin(2.0 * np.pi * 160.0 * t)
+        z = simulate_packet_loss_plc(sine, sample_rate=sr, frame_ms=20.0, loss_rate=0.06, mode="zero", seed=9)
+        p = simulate_packet_loss_plc(sine, sample_rate=sr, frame_ms=20.0, mode="linear_plc", loss_mask=z["loss_mask"])
+        self.assertGreater(float(p["snr_db"]), float(z["snr_db"]) + 5.0)
+        self.assertLess(float(p["boundary_click_mse"]), 0.1 * float(z["boundary_click_mse"]))
+        self.assertLess(float(p["lsd_db"]), float(z["lsd_db"]))
+
+        # Bandpass brick-wall removes >99.9% of 5.5 kHz tone at 3.4 kHz PSTN cutoff
+        tone_hi = np.sin(2.0 * np.pi * 5500.0 * t)
+        self.assertGreater(fricative_band_energy_ratio(tone_hi, sr), 0.99)
+        filtered = apply_fft_bandpass(tone_hi, sr, 300.0, 3400.0)
+        self.assertLess(float(np.sqrt(np.mean(filtered ** 2))), 1e-3)
+
+        # ITU-T G.711 mu-law exact endpoints F(0)=0, F(+-1)=+-1 and low-level SQNR advantage
+        self.assertAlmostEqual(float(mulaw_encode_decode(np.array([0.0]))[0]), 0.0, places=9)
+        self.assertAlmostEqual(float(mulaw_encode_decode(np.array([1.0]))[0]), 1.0, places=9)
+        self.assertAlmostEqual(float(mulaw_encode_decode(np.array([-1.0]))[0]), -1.0, places=9)
+        soft = 0.02 * np.sin(2.0 * np.pi * 500.0 * t[:2000])
+        self.assertGreater(sqnr_db(soft, mulaw_encode_decode(soft)), sqnr_db(soft, uniform_8bit_quantize(soft)) + 15.0)
+
+        # AEC bleed & NLMS convergence
+        far = 0.3 * np.sin(2.0 * np.pi * 300.0 * t[:8000])
+        near = np.zeros_like(far)
+        bleed = simulate_aec_echo_bleed(near, far, sample_rate=sr, echo_gain=0.45, aec_erle_db=0.0)
+        clean = simulate_aec_echo_bleed(near, far, sample_rate=sr, echo_gain=0.45, aec_erle_db=24.0)
+        self.assertGreater(float(bleed["false_barge_in_rate"]), 0.8)
+        self.assertEqual(float(clean["false_barge_in_rate"]), 0.0)
+
+        rng = np.random.default_rng(77)
+        x_w = rng.standard_normal(4000) * 0.25
+        h_r = np.zeros(32, dtype=np.float64)
+        h_r[8], h_r[15] = 0.5, -0.25
+        nlms = nlms_aec_convergence_sim(x_w, h_r, sample_rate=4000, filter_len=32, step_size=0.25, window_ms=250.0, ambient_noise_std=0.003, seed=78)
+        self.assertGreater(float(nlms["final_erle_db"]), float(nlms["initial_erle_db"]) + 10.0)
+
+    def test_quadratic_billing_closed_form_and_self_host_breakeven(self):
+        # Analytical O(K^2) identity: resent audio history tokens == K*(K-1)/2 * (in + out)
+        for k in (1, 5, 10, 25):
+            res = s2s_quadratic_billing(n_turns=k, audio_in_tok_per_turn=120.0, audio_out_tok_per_turn=240.0, cache_enabled=True)
+            expected_hist = k * (k - 1) / 2.0 * 360.0
+            self.assertAlmostEqual(res["resent_audio_hist_tokens"], expected_hist, places=9)
+            self.assertAlmostEqual(res["fresh_audio_in_tokens"], k * 120.0, places=9)
+
+        # OpenAI canonical 5-min 10-turn verified hand-calculation:
+        # Cached: 1200*32 + 16200*0.40 + 2400*64 + 1000*4 + 9000*0.40 + 400*24 = 215,680 / 1e6 = $0.21568 -> $0.043136/min
+        oa_c = s2s_quadratic_billing(n_turns=10, call_duration_min=5.0, cache_enabled=True)
+        self.assertAlmostEqual(oa_c["total_call_usd"], 0.21568, places=6)
+        self.assertAlmostEqual(oa_c["per_min_usd"], 0.043136, places=6)
+
+        # Uncached: history jumps 80x from $0.00648 to $0.51840; text prompt $0.04 -> $0.7600 total -> $0.1520/min
+        oa_u = s2s_quadratic_billing(n_turns=10, call_duration_min=5.0, cache_enabled=False)
+        self.assertAlmostEqual(oa_u["total_call_usd"], 0.7600, places=6)
+        self.assertAlmostEqual(oa_u["per_min_usd"], 0.1520, places=6)
+
+        # Compression strictly reduces cost on long calls once context > trigger
+        g_raw = s2s_quadratic_billing(
+            n_turns=35, call_duration_min=17.5, audio_in_tok_per_turn=750.0, audio_out_tok_per_turn=300.0,
+            audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0, cache_enabled=False,
+        )
+        g_cmp = s2s_quadratic_billing(
+            n_turns=35, call_duration_min=17.5, audio_in_tok_per_turn=750.0, audio_out_tok_per_turn=300.0,
+            audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0, cache_enabled=False,
+            compression_trigger_tokens=20000.0, compression_window_tokens=8000.0,
+        )
+        self.assertLess(g_cmp["per_min_usd"], g_raw["per_min_usd"] * 0.75)
+
+        # Self-host breakeven exact M* = F / (c_API - c_self)
+        be = self_host_breakeven_minutes(api_per_min=0.035, self_variable_per_min=0.006, monthly_ops_usd=15000.0)
+        self.assertAlmostEqual(be["breakeven_monthly_minutes"], 15000.0 / 0.029, places=6)
+        # No breakeven if API cheaper than variable self-host cost
+        be_neg = self_host_breakeven_minutes(api_per_min=0.005, self_variable_per_min=0.006, monthly_ops_usd=15000.0)
+        self.assertTrue(math.isinf(be_neg["breakeven_monthly_minutes"]))
+
+        # Cascaded barge-in waste monotonically increases TTS cost
+        c0 = cascaded_cost_per_min(barge_in_waste_ratio=0.0)
+        c2 = cascaded_cost_per_min(barge_in_waste_ratio=0.25)
+        self.assertAlmostEqual(c2["tts_per_min"], c0["tts_per_min"] * 1.25, places=12)
+
+        # HBM bandwidth read time exact: 14.7 GB / (3350 * 0.65 GB/s) * 1000 ms
+        hbm = hbm_bandwidth_concurrency_ceiling(hbm_bw_tb_s=3.35, model_weights_gb=14.7, bw_efficiency=0.65)
+        self.assertAlmostEqual(hbm["single_weight_read_ms"], 1000.0 * 14.7 / (3350.0 * 0.65), places=10)
+        self.assertGreater(
+            self_host_gpu_unit_cost(k_max_streams=4.5, monthly_ops_usd=0.0, min_ha_nodes=1)["diurnal_compute_per_min"],
+            self_host_gpu_unit_cost(k_max_streams=42.0, monthly_ops_usd=0.0, min_ha_nodes=1)["diurnal_compute_per_min"] * 8.0,
+        )
+
+
+class TestChapter10RollbackGanderMemoryAndQA(unittest.TestCase):
+    def test_barge_in_played_ms_and_twilio_mark_rollback(self):
+        words = [
+            WordTimestamp("one", 0.0, 400.0, mark_id="m0"),
+            WordTimestamp("two", 400.0, 800.0, mark_id="m0"),
+            WordTimestamp("three", 800.0, 1200.0, mark_id="m1"),
+            WordTimestamp("four", 1200.0, 1600.0, mark_id="m1"),
+        ]
+        # At 1050 ms: words 0, 1 (100% heard) and word 2 (250/400 = 62.5% >= 50%) heard -> 3 words.
+        # Twilio mark m0 ends at 800 ms (acked), m1 ends at 1600 ms (not acked) -> 2 words.
+        tr = PlaybackSyncTracker(tts_rtf=0.2)
+        self.assertAlmostEqual(tr.push_synthesized_words(words), 320.0, places=9)
+        acked = tr.advance_playout(1050.0)
+        self.assertEqual(acked, ["m0"])
+        r_oa = tr.handle_barge_in(mode="audio_end_ms")
+        r_tw = tr.handle_barge_in(mode="twilio_mark")
+        self.assertEqual(r_oa["heard_text"], "one two three")
+        self.assertEqual(r_oa["discarded_text"], "four")
+        self.assertEqual(r_tw["heard_text"], "one two")
+        self.assertEqual(r_oa["rollback_phantom_words"], 0)
+
+        # Direct call at t=0 discards everything cleanly
+        r0 = truncate_context_on_barge_in(words, played_ms=0.0, mode="audio_end_ms")
+        self.assertEqual(r0["heard_word_count"], 0)
+        self.assertEqual(r0["unheard_word_count"], 4)
+
+    def test_nonblocking_tool_scheduler_and_gander_generation_fence(self):
+        sched = NonBlockingToolScheduler()
+        sched.agent_speaking = True
+        sched.start_tool("t1", "slow_lookup", now_ms=0.0, scheduling="WHEN_IDLE", filler_threshold_ms=1000.0)
+        self.assertEqual(sched.poll_filler(900.0), [])
+        self.assertEqual(sched.poll_filler(1000.0), ["t1"])
+        self.assertEqual(sched.poll_filler(1500.0), [])  # emits filler at most once
+        self.assertEqual(sched.resolve_tool("t1", 1600.0, "ok"), "queued_until_idle")
+        self.assertEqual(len(sched.finish_current_utterance(1800.0)), 1)
+
+        # Barge-in cancels in-flight tool and prevents late delivery
+        sched.start_tool("t2", "db", now_ms=2000.0, scheduling="INTERRUPT")
+        self.assertEqual(sched.cancel_all_on_barge_in(2100.0), 1)
+        self.assertEqual(sched.resolve_tool("t2", 2500.0, "late"), "ignored_cancelled")
+
+        # Gander target resolution semantics (exact, sole omitted, ambiguous, recent terminal, all)
+        a1 = ActiveTask("task_1", "hotel")
+        a2 = ActiveTask("task_2", "flight")
+        self.assertEqual(resolve_task_target("change", None, [a1]).task_id, "task_1")
+        self.assertEqual(resolve_task_target("change", None, [a1, a2]).kind, "ambiguous")
+        self.assertEqual(resolve_task_target("stop", "all", [a1, a2]).kind, "all")
+        self.assertEqual(resolve_task_target("change", "missing", [a1]).kind, "no_such_task")
+        rec_out = resolve_task_target("reply", "hotel", [a2], recent=[a1])
+        self.assertEqual(rec_out.kind, "target")
+        self.assertTrue(rec_out.terminal)
+
+        # Gander TaskLedger generation fence invariants
+        ledger = GanderTaskLedger()
+        tid = str(ledger.task_start("deploy", "Deploy v1")["task_id"])
+        # Fork keeps gen=1
+        f = ledger.task_send("deploy", "Check cluster health", mode="fork")
+        self.assertEqual(f["generation"], 1)
+        # Main bumps gen 1 -> 2
+        m = ledger.task_send("deploy", "Switch target to v2", mode="main")
+        self.assertEqual(m["generation"], 2)
+        # Stale gen=1 blocked; fork side result allowed; gen=2 accepted
+        self.assertFalse(ledger.deliver_worker_result(tid, 1, "v1 done")["accepted"])
+        self.assertTrue(ledger.deliver_worker_result(tid, 1, "cluster green", is_final=False, is_fork=True)["accepted"])
+        # Permission gate + cancel fence
+        ledger.request_permission(tid, "Approve prod rollout?")
+        self.assertEqual(ledger.task_resolve("deploy", resolution="approve")["status"], "approved")
+        self.assertEqual(ledger.task_resolve("deploy", resolution="cancel")["status"], "cancelled")
+        # Late gen=2 result after cancel MUST also be fenced
+        self.assertFalse(ledger.deliver_worker_result(tid, 2, "v2 done")["accepted"])
+
+    def test_speculative_memory_prefetch_qa_and_dual_channel_referee(self):
+        pref = SpeculativeMemoryPrefetcher(query_latency_ms=160.0, ram_hit_read_ms=1.0)
+        # Exact closed-form: hit_rate=1.0, lead=400 >= 160 -> wait == ram_hit_read_ms == 1.0
+        self.assertAlmostEqual(pref.analytical_effective_wait(400.0, 1.0)["expected_wait_ms"], 1.0, places=12)
+        # hit_rate=0.0 -> wait == full sync query == 160.0
+        self.assertAlmostEqual(pref.analytical_effective_wait(400.0, 0.0)["expected_wait_ms"], 160.0, places=12)
+        # hit_rate=0.75, lead=100 -> 0.75*60 + 0.25*160 = 85.0 ms
+        self.assertAlmostEqual(pref.analytical_effective_wait(100.0, 0.75)["expected_wait_ms"], 85.0, places=12)
+
+        mc = simulate_memory_budget(query_median_ms=155.0, lead_time_ms=450.0, hit_rate=0.90, n_turns=2000, seed=11)
+        self.assertAlmostEqual(mc["prefetch_p50_ms"], 1.0, places=6)
+        self.assertGreater(mc["under_100ms_rate"], 0.85)
+
+        # QA pyramid strict monotonicity
+        cov = evaluate_qa_pyramid_coverage()["coverage_pct"]
+        self.assertLess(cov["tier1_text_unit"], cov["tier2_local_audio_ci"])
+        self.assertLess(cov["tier2_local_audio_ci"], cov["tier3_caller_sim"])
+        self.assertEqual(cov["tier4_edge_stereo_replay"], 100.0)
+
+        cm = evaluate_backchannel_bargein_confusion([0.1, 0.2, 0.3], [0.7, 0.8, 0.9], threshold=0.5)
+        self.assertEqual(cm["backchannel_false_stop_rate"], 0.0)
+        self.assertEqual(cm["bargein_true_stop_rate"], 1.0)
+        self.assertEqual(cm["balanced_accuracy"], 1.0)
+
+        # Dual-channel stereo exact geometry check
+        sr = 8000
+        u = np.zeros(2 * sr, dtype=np.float64)
+        a = np.zeros(2 * sr, dtype=np.float64)
+        t = np.arange(2 * sr, dtype=np.float64) / sr
+        u[int(0.10 * sr) : int(0.50 * sr)] = 0.2 * np.sin(2.0 * np.pi * 200.0 * t[int(0.10 * sr) : int(0.50 * sr)])
+        a[int(0.85 * sr) : int(1.40 * sr)] = 0.2 * np.sin(2.0 * np.pi * 300.0 * t[int(0.85 * sr) : int(1.40 * sr)])
+        u[int(1.20 * sr) : int(1.70 * sr)] = 0.2 * np.sin(2.0 * np.pi * 200.0 * t[int(1.20 * sr) : int(1.70 * sr)])
+        st = analyze_dual_channel_stereo(u, a, sample_rate=sr, hop_ms=10.0, server_reported_v2v_ms=260.0)
+        self.assertAlmostEqual(float(st["true_v2v_ms"]), 350.0, places=6)
+        self.assertAlmostEqual(float(st["edge_blindspot_ms"]), 90.0, places=6)
+        self.assertAlmostEqual(float(st["barge_in_stop_ms"]), 200.0, places=6)
+        self.assertAlmostEqual(float(st["double_talk_overlap_ms"]), 200.0, places=6)
+
+
+class TestChapter10ExperimentsAndAudioAssets(unittest.TestCase):
+    def test_all_18_experiments_fast_and_complete(self):
+        t0 = time.perf_counter()
+        results = run_all_experiments()
+        elapsed = time.perf_counter() - t0
+        expected_ids = [f"E10-{i:02d}" for i in range(1, 19)]
+        self.assertEqual(list(results.keys()), expected_ids)
+        self.assertLess(elapsed, 0.5, f"Chapter 10 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
+
+        # Key verified numerical assertions
+        self.assertGreater(results["E10-02"]["cascade_p95_ms"], results["E10-01"]["cascade_typical_sum_p50_ms"])
+        self.assertGreater(results["E10-04"]["p95_blowup_5pct_x"], 2.5)
+        self.assertGreater(results["E10-05"]["snr_gain_db"], 0.5)
+        self.assertLess(results["E10-05"]["linear_plc_lsd_db"], results["E10-05"]["zero_lsd_db"])
+        self.assertEqual(results["E10-06"]["pstn_cvsd_3k4_survival_pct"], 0.0)
+        self.assertGreater(results["E10-07"]["soft_mulaw_advantage_db"], 15.0)
+        self.assertEqual(results["E10-08"]["aec3_22db_false_bargein_pct"], 0.0)
+        self.assertEqual(results["E10-09"]["rollback_phantom_words"], 0)
+        self.assertFalse(results["E10-11"]["stale_gen1_accepted"])
+        self.assertTrue(results["E10-11"]["fresh_gen2_accepted"])
+        self.assertGreater(results["E10-13"]["surge_10t_multiplier"], 3.4)
+        self.assertGreater(results["E10-14"]["compression_savings_40t_pct"], 25.0)
+        self.assertLess(results["E10-16"]["eff_wait_hit85_ms"], 50.0)
+        self.assertAlmostEqual(results["E10-18"]["edge_blindspot_ms"], 110.0, places=6)
+
+    def test_audio_manifest_shared_gain_and_check_mode(self):
+        check_audio(AUDIO_DIR)
+        manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
+        self.assertEqual(manifest["chapter"], "ch10")
+        names = tuple(f["filename"] for f in manifest["files"])
+        self.assertEqual(names, EXPECTED_WAVS)
+
+        # Single shared explicit export gain across the entire comparison group
+        gains = {f["export_gain"] for f in manifest["files"]}
+        self.assertEqual(len(gains), 1)
+        diag = manifest["diagnostics"]
+        self.assertGreater(diag["plc_snr_gain_db"], 2.0)
+        self.assertGreater(diag["plc_click_reduction_pct"], 85.0)
+        self.assertEqual(diag["pstn_fricative_survival_pct"], 0.0)
+        self.assertGreater(diag["aec_bleed_false_barge_in_rate"], 0.70)
+
+
+if __name__ == "__main__":
+    unittest.main()

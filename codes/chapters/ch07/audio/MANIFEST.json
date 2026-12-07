@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "chapter": "ch07",
+  "sample_rate": 16000,
+  "seed": 2026,
+  "shared_export_gain": 0.55,
+  "normalization_policy": "shared_explicit_export_gain_no_per_file_peak_norm",
+  "files": [
+    {
+      "filename": "ch07_ser_excited_fast.wav",
+      "sha256": "91a61636f9cf4bd1f08114c4ceebadea7bbc1ed2427798c2e59a7e768cc1cab0",
+      "n_samples": 38400,
+      "duration_s": 2.4,
+      "rms_dbfs": -16.972,
+      "peak_dbfs": -5.811,
+      "description": "高唤醒激动副语言（高基频、宽音域、快语速、高谱质心）"
+    },
+    {
+      "filename": "ch07_ser_calm_slow.wav",
+      "sha256": "f3ebdae3a81fd830cf829c3d08061813f34674160cbfbee54f369110dae02188",
+      "n_samples": 38400,
+      "duration_s": 2.4,
+      "rms_dbfs": -21.815,
+      "peak_dbfs": -8.662,
+      "description": "低唤醒平静副语言（低稳基频、慢语速、柔和低中频谱质心）"
+    },
+    {
+      "filename": "ch07_ser_hesitant_pause.wav",
+      "sha256": "50c84ea7e1ca2ef2445ff5ea5cad4bee668c1d2b0c6bb36a0f0be94394e2ce06",
+      "n_samples": 38400,
+      "duration_s": 2.4,
+      "rms_dbfs": -24.513,
+      "peak_dbfs": -8.975,
+      "description": "犹豫停顿副语言（高频停顿占比、微抖动与句尾微升调）"
+    },
+    {
+      "filename": "ch07_scene_alarm_plus_voice.wav",
+      "sha256": "7bbc05dc8660558ea3140e7d0cd1112c2b7dcf852f346d3a2581acd113ff2b8f",
+      "n_samples": 38400,
+      "duration_s": 2.4,
+      "rms_dbfs": -20.427,
+      "peak_dbfs": -5.917,
+      "description": "复调声学场景一：人声元音流叠加高频脉冲警报声"
+    },
+    {
+      "filename": "ch07_scene_rain_plus_chime.wav",
+      "sha256": "9dc8a7d45d29f3c18c3f6cb49fe93ba0f4e7c25021d8fd18384e0faaea2c28bd",
+      "n_samples": 38400,
+      "duration_s": 2.4,
+      "rms_dbfs": -20.119,
+      "peak_dbfs": -6.303,
+      "description": "复调声学场景二：宽带雨声背景叠加谐波衰减风铃声"
+    },
+    {
+      "filename": "ch07_temporal_order_ab_vs_ba.wav",
+      "sha256": "22889b7e8ff3c61c4704651e3bb7301b8381ae5f395fecb62e5d8ef1555a982c",
+      "n_samples": 38400,
+      "duration_s": 2.4,
+      "rms_dbfs": -19.11,
+      "peak_dbfs": -7.058,
+      "description": "时序盲诊断对：前半段警报后风铃（A->B）对比后半段风铃后警报（B->A）"
+    }
+  ]
+}

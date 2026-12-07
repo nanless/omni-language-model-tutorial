@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室 / Multi-Stream Delay &amp; 3D TMRoPE Lab</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
+    --ink:#1C1E21; --muted:#5A554D;
+    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
+    --line:#DDD7CB; --line-strong:#C5BEB0;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:60rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
+  .top-nav a:hover { text-decoration:underline; }
+  .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
+  h1 { font-size:clamp(1.7rem,4vw,2.38rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
+  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
+  p { margin:.5rem 0; }
+  .sub { color:var(--muted); font-size:.93rem; }
+  .grid-two { display:grid; grid-template-columns:1.08fr .92fr; gap:1.05rem; margin-bottom:1.05rem; }
+  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  .grid-two > section { margin:0; }
+  .actions { display:flex; gap:.46rem; flex-wrap:wrap; margin:.65rem 0; }
+  button { min-height:39px; border-radius:.38rem; padding:.38rem .82rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.89rem; font-weight:600; cursor:pointer; }
+  button:hover { border-color:var(--a); color:var(--a); }
+  button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
+  button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
+  button.secondary:hover { background:var(--ok); color:#fff; }
+  button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
+  .dur-row { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:.55rem 0 .7rem; font-size:.9rem; }
+  .dur-row span.lbl { color:var(--muted); font-weight:600; }
+  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.42rem .82rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.35rem; font-size:.9rem; line-height:1.4; }
+  input[type=checkbox] { width:1.12rem; height:1.12rem; accent-color:var(--b); flex-shrink:0; }
+  .metric-row { display:grid; grid-template-columns:8.8rem 1fr 7.2rem; gap:.58rem; align-items:center; margin:.6rem 0; font-size:.92rem; }
+  .meter { height:.68rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
+  .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .22s ease; }
+  .meter.warn span { background:var(--b); }
+  .meter.ok span { background:var(--ok); }
+  .meter.ochre span { background:var(--ochre); }
+  output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.89rem; font-variant-numeric:tabular-nums; }
+  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.75rem; }
+  .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; }
+  canvas { width:100%; height:260px; display:block; }
+  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.5rem; }
+  .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.8rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
+  .cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; margin-top:.65rem; }
+  .cmp-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.72rem .85rem; }
+  .cmp-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
+  .cmp-card .k { font-size:.8rem; color:var(--muted); margin:0; }
+  .cmp-card .v { font-size:1.18rem; font-weight:750; font-family:ui-monospace,monospace; margin:.2rem 0; color:var(--ink); }
+  .cmp-card.danger .v { color:var(--b); }
+  .cmp-card .d { font-size:.8rem; color:var(--muted); margin:0; }
+  details { margin-top:.75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.6rem .9rem; font-size:.89rem; }
+  summary { cursor:pointer; font-weight:650; color:var(--a); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:#EFECE4; padding:.08rem .32rem; border-radius:.22rem; }
+  @media (max-width:780px) { .grid-two { grid-template-columns:1fr; } .cmp-grid { grid-template-columns:1fr; } .metric-row { grid-template-columns:7.5rem 1fr 6.2rem; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="top-nav" aria-label="课程导航">
+    <div>
+      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
+      <a href="../../../site/04_multistream-omni-architectures.html" data-i18n="backCh4">返回第 4 章正文 →</a>
+    </div>
+    <button id="langBtn" type="button" lang="en">English</button>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 02</p>
+    <h1 data-i18n="title">多码本怎样排布才不会撑爆上下文？</h1>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时演算五种多流自回归与音视频同步排布（Flatten 展平 / Parallel 并行 / MusicGen Delay / Moshi RQ-Depth / Qwen3-Omni 3D TMRoPE）。单步推进观察因果可见性、主干步数、首包延迟与 BF16 KV Cache 显存，并开启“关键反例”直击长音频展平灾难。</p>
+  </header>
+
+  <div class="grid-two">
+    <section aria-labelledby="ctrl-h">
+      <h2 id="ctrl-h" data-i18n="step1">01 / 选择多流调度模式与音频时长</h2>
+      <div class="actions" role="group" aria-labelledby="ctrl-h">
+        <button type="button" data-mode="flatten" aria-pressed="false" data-i18n="mFlat">Flatten 展平</button>
+        <button type="button" data-mode="parallel" aria-pressed="false" data-i18n="mPar">Parallel 并行</button>
+        <button type="button" data-mode="delay" aria-pressed="true" data-i18n="mDelay">MusicGen Delay</button>
+        <button type="button" data-mode="rq" aria-pressed="false" data-i18n="mRq">Moshi RQ-Depth</button>
+        <button type="button" data-mode="tmrope" aria-pressed="false" data-i18n="mTmrope">Qwen3 3D TMRoPE</button>
+      </div>
+
+      <div class="dur-row" role="group" aria-label="Duration selector">
+        <span class="lbl" data-i18n="durLbl">评估音频时长：</span>
+        <button type="button" data-dur="30" aria-pressed="true">30 s</button>
+        <button type="button" data-dur="120" aria-pressed="false">2 min</button>
+        <button type="button" data-dur="600" aria-pressed="false">10 min</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="stepBtn" class="secondary" data-i18n="btnStep">单步推进 +1 →</button>
+        <button type="button" id="playBtn" class="secondary" aria-pressed="false" data-i18n="btnPlay">▶ 自动步进演示</button>
+        <button type="button" id="resetBtn" data-i18n="btnReset">⏮ 重置步骤</button>
+      </div>
+
+      <label class="toggle">
+        <input id="ceToggle" type="checkbox">
+        <span data-i18n="ceLabel">关键反例：将 30 s 扩展至 10 min，并使用 75 Hz × 8 码本 Flatten 展平（EnCodec 经典配置）</span>
+      </label>
+    </section>
+
+    <section aria-labelledby="stat-h">
+      <h2 id="stat-h" data-i18n="step2">02 / 实时步数、首包延迟与 KV Cache 显存</h2>
+      <div class="metric-row">
+        <span data-i18n="mSteps">主干总步数 S</span>
+        <div class="meter"><span id="barSteps" style="width:12%"></span></div>
+        <output id="outSteps">382 steps</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mLatency">首包算法延迟</span>
+        <div class="meter ochre"><span id="barLatency" style="width:45%"></span></div>
+        <output id="outLatency">640 ms</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mKv">KV Cache (BF16)</span>
+        <div class="meter warn"><span id="barKv" style="width:10%"></span></div>
+        <output id="outKv">47.8 MiB</output>
+      </div>
+      <div class="metric-row">
+        <span data-i18n="mFlops">注意力倍率 O(S²)</span>
+        <div class="meter ok"><span id="barFlops" style="width:8%"></span></div>
+        <output id="outFlops">1.04×</output>
+      </div>
+      <div id="explainBox" class="note-box" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="viz-h">
+    <div class="step-bar">
+      <h2 id="viz-h" style="margin:0" data-i18n="step3">03 / 交互式多流调度网格与 3D TMRoPE 时钟视图</h2>
+      <span id="stepBadge" class="badge">Step 4 / 11</span>
+    </div>
+    <p id="vizSubtitle" class="sub" data-i18n="vizDesc">下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：蓝色/青色格为已发射历史词元，砖红色边框为当前自回归步，虚线箭头表示同帧码本的因果依赖关系。</p>
+    <div class="viz-wrap">
+      <canvas id="gridCanvas" width="900" height="275"></canvas>
+    </div>
+
+    <div class="cmp-grid" id="cmpGrid">
+      <div class="cmp-card" id="card30">
+        <p class="k" data-i18n="c30Title">30 s 基准（当前模式）</p>
+        <p class="v" id="c30Val">382 步 · 47.8 MiB</p>
+        <p class="d" id="c30Desc">12.5 Hz × 8 码本 · 32L GQA-8 BF16</p>
+      </div>
+      <div class="cmp-card" id="card600">
+        <p class="k" data-i18n="c600Title">10 min 扩展（当前模式）</p>
+        <p class="v" id="c600Val">7,507 步 · 938 MiB</p>
+        <p class="d" id="c600Desc">仍在 32k 上下文内，单卡轻松容纳</p>
+      </div>
+      <div class="cmp-card danger" id="cardCe">
+        <p class="k" data-i18n="cCeTitle">反例对比：75 Hz × 8 展平 (10 min)</p>
+        <p class="v" id="cCeVal">360,000 步 · 43.9 GiB</p>
+        <p class="d" id="cCeDesc">相对 30 s 注意力膨胀 400×，相对 12.5 Hz 膨胀 2,304×！</p>
+      </div>
+    </div>
+
+    <details>
+      <summary data-i18n="mathSum">展开查看精确数学公式与模型假设（与 ch00/core/math_foundations.py 严格一致）</summary>
+      <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+    </details>
+  </section>
+</main>
+
+<script id="lab-model">
+const Lab2 = (function () {
+  "use strict";
+
+  // Standard 32-layer BF16 LLM KV assumption matching math_foundations.kv_cache_bytes:
+  // 2 * L * B * H_kv * S * d_h * 2 bytes.
+  // Default: L=32, H_kv=8 (GQA-4 on 32Q), d_h=128, B=1, b=2 => 131,072 bytes = 0.125 MiB per step.
+  const KV_BYTES_PER_STEP = 2 * 32 * 1 * 8 * 1 * 128 * 2; // 131072 B = 0.125 MiB
+
+  function kvMiB(steps, mha32) {
+    const mult = mha32 ? 4 : 1; // H_kv=32 MHA is 4x larger than H_kv=8 GQA
+    return (steps * KV_BYTES_PER_STEP * mult) / (1024 * 1024);
+  }
+
+  function computeMetrics(mode, durSec, counterexample) {
+    if (counterexample) {
+      // Counterexample: 75 Hz x 8 codebooks flattened at 10 min (600 s) vs 30 s
+      const fr = 75.0, Q = 8;
+      const tFrames = Math.round(durSec * fr);
+      const steps = tFrames * Q; // 360,000 at 600 s, 18,000 at 30 s
+      const base12 = Math.round(durSec * 12.5);
+      const firstPktMs = 1000.0 / fr + 7 * 1.5; // frame + 7 serial steps
+      const kvGqa = kvMiB(steps, false);
+      const kvMha = kvMiB(steps, true);
+      const flopsMult = (steps / base12) ** 2;
+      return {
+        fr, Q, tFrames, steps, firstPktMs, kvMiB: kvGqa, kvMhaGiB: kvMha / 1024,
+        flopsMult, previewMaxStep: 32, counterexample: true
+      };
+    }
+
+    const fr = 12.5; // 2025-2026 streaming omni standard (Mimi / Qwen3-Omni)
+    const Q = 8;     // 8 codebooks (Mimi default; preview grid draws 4 CBs for clarity)
+    const tFrames = Math.round(durSec * fr);
+    let steps = tFrames;
+    let firstPktMs = 80.0;
+    let previewMaxStep = 8;
+
+    if (mode === "flatten") {
+      steps = tFrames * Q;
+      firstPktMs = 80.0 + (Q - 1) * 10.0; // must emit 8 sequential tokens (~150 ms)
+      previewMaxStep = 32; // 8 frames * 4 preview CBs
+    } else if (mode === "parallel") {
+      steps = tFrames;
+      firstPktMs = 80.0; // 1 frame, zero intra-frame lookahead (breaks RVQ coupling!)
+      previewMaxStep = 8;
+    } else if (mode === "delay") {
+      steps = tFrames + Q - 1; // exact delay_pattern_schedule shape[0]
+      firstPktMs = Q * 80.0;   // frame 0 complete only after step Q-1 (640 ms for Q=8)
+      previewMaxStep = 8 + 4 - 1; // 11 steps for T=8, Q=4 preview
+    } else if (mode === "rq") {
+      steps = tFrames;         // Moshi Temporal Transformer runs once per 80 ms!
+      firstPktMs = 160.0;      // 80 ms Mimi frame + 80 ms acoustic delay tau=1
+      previewMaxStep = 8 * 4;  // animate 8 temporal steps x 4 depth micro-steps
+    } else if (mode === "tmrope") {
+      // Qwen3-Omni: 12.5 Hz AuT audio + 2 fps video (64 compressed visual tokens/frame) + ~3.5 tok/s text
+      const audTok = Math.round(durSec * 12.5);
+      const vidTok = Math.round(durSec * 2.0) * 64;
+      const txtTok = Math.round(durSec * 3.5);
+      steps = audTok + vidTok + txtTok;
+      firstPktMs = 234.0;      // Qwen3-Omni verified cold-start first-packet latency (2509.17765)
+      previewMaxStep = 20;     // 4 seconds in 0.2 s increments (40 ms ticks 0..100)
+    }
+
+    const base12 = Math.round(durSec * 12.5);
+    const kv = kvMiB(steps, false);
+    const flopsMult = (steps / base12) ** 2;
+    return {
+      fr, Q, tFrames, steps, firstPktMs, kvMiB: kv, kvMhaGiB: (kv * 4) / 1024,
+      flopsMult, previewMaxStep, counterexample: false
+    };
+  }
+
+  return { computeMetrics, KV_BYTES_PER_STEP };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  let state = {
+    mode: "delay",
+    dur: 30,
+    ce: false,
+    step: 4,
+    playing: false,
+    timer: null,
+    lang: "zh",
+  };
+
+  const I18N = {
+    zh: {
+      backHome: "← 返回课程首页",
+      backCh4: "返回第 4 章正文 →",
+      kicker: "全模态与语音语言模型 · 零安装互动实验室 02",
+      title: "多码本怎样排布才不会撑爆上下文？",
+      intro: "本实验在浏览器本地实时演算五种多流自回归与音视频同步排布（Flatten 展平 / Parallel 并行 / MusicGen Delay / Moshi RQ-Depth / Qwen3-Omni 3D TMRoPE）。单步推进观察因果可见性、主干步数、首包延迟与 BF16 KV Cache 显存，并开启“关键反例”直击长音频展平灾难。",
+      step1: "01 / 选择多流调度模式与音频时长",
+      mFlat: "Flatten 展平",
+      mPar: "Parallel 并行",
+      mDelay: "MusicGen Delay",
+      mRq: "Moshi RQ-Depth",
+      mTmrope: "Qwen3 3D TMRoPE",
+      durLbl: "评估音频时长：",
+      btnStep: "单步推进 +1 →",
+      btnPlay: "▶ 自动步进演示",
+      btnPause: "⏸ 暂停步进",
+      btnReset: "⏮ 重置步骤",
+      ceLabel: "关键反例：将 30 s 扩展至 10 min，并使用 75 Hz × 8 码本 Flatten 展平（EnCodec 经典配置）",
+      step2: "02 / 实时步数、首包延迟与 KV Cache 显存",
+      mSteps: "主干总步数 S",
+      mLatency: "首包算法延迟",
+      mKv: "KV Cache (BF16)",
+      mFlops: "注意力倍率 O(S²)",
+      step3: "03 / 交互式多流调度网格与 3D TMRoPE 时钟视图",
+      c30Title: "30 s 基准（当前模式）",
+      c600Title: "10 min 扩展（当前模式）",
+      cCeTitle: "反例对比：75 Hz × 8 展平 (10 min)",
+      mathSum: "展开查看精确数学公式与模型假设（与 ch00/core/math_foundations.py 严格一致）"
+    },
+    en: {
+      backHome: "← Course Home",
+      backCh4: "Chapter 4 Text →",
+      kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 02",
+      title: "How Do Multi-Stream Patterns Prevent Context Explosion?",
+      intro: "Interactively step through five multi-codebook and omni-modal schedules directly in your browser (Flatten, Parallel, MusicGen Delay, Moshi RQ-Depth, and Qwen3-Omni 12.5 Hz + 2 fps 3D TMRoPE). Inspect real-time step counts, first-packet latency, BF16 KV-cache footprint, and toggle the Key Counterexample to see flattened 75 Hz sequences collapse at 10 minutes.",
+      step1: "01 / Choose Schedule Pattern & Audio Duration",
+      mFlat: "Flatten",
+      mPar: "Parallel",
+      mDelay: "MusicGen Delay",
+      mRq: "Moshi RQ-Depth",
+      mTmrope: "Qwen3 3D TMRoPE",
+      durLbl: "Audio Duration:",
+      btnStep: "Step +1 →",
+      btnPlay: "▶ Step Animation",
+      btnPause: "⏸ Pause",
+      btnReset: "⏮ Reset",
+      ceLabel: "Key Counterexample: Jump 30 s → 10 min under Flattened 8-Codebook 75 Hz Tokens (EnCodec-style)",
+      step2: "02 / Real-Time Steps, First-Packet Latency & KV-Cache MiB",
+      mSteps: "Backbone Steps S",
+      mLatency: "First-Packet Lag",
+      mKv: "KV Cache (BF16)",
+      mFlops: "Attn FLOPs O(S²)",
+      step3: "03 / Interactive Multi-Stream Grid & 3D TMRoPE 40 ms Timeline",
+      c30Title: "30 s Baseline (Active Mode)",
+      c600Title: "10 min Scaling (Active Mode)",
+      cCeTitle: "Counterexample: 75 Hz × 8 Flattened (10 min)",
+      mathSum: "Expand Exact Mathematical Equations & KV Assumptions (matches ch00/core/math_foundations.py)"
+    }
+  };
+
+  function fmtMem(mib) {
+    if (mib >= 1024) return `${(mib / 1024).toFixed(2)} GiB`;
+    return `${mib.toFixed(1)} MiB`;
+  }
+
+  function drawCanvas(metrics) {
+    const canvas = document.getElementById("gridCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const qCols = ["#1F5A92", "#237263", "#B88428", "#7A4B7B"];
+    const step = state.step;
+
+    if (!state.ce && state.mode === "tmrope") {
+      // Draw 4-second 3D TMRoPE timeline (ticks p_t = 0..100, each tick = 40 ms)
+      const curTick = Math.min(100, step * 5);
+      const x0 = 115, x1 = W - 260, span = x1 - x0;
+      const toX = (pt) => x0 + (pt / 100) * span;
+
+      // 2-second interleaved blocks background
+      ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+      ctx.fillRect(toX(0), 28, toX(50) - toX(0), 192);
+      ctx.fillStyle = "rgba(184, 132, 40, 0.09)";
+      ctx.fillRect(toX(50), 28, toX(100) - toX(50), 192);
+
+      ctx.fillStyle = "#237263"; ctx.font = "12px sans-serif";
+      ctx.fillText(zh ? "2 s 交错块 #1 (p_t ∈ [0, 50))" : "2 s Chunk #1 (p_t ∈ [0, 50))", toX(3), 22);
+      ctx.fillStyle = "#B88428";
+      ctx.fillText(zh ? "2 s 交错块 #2 (p_t ∈ [50, 100))" : "2 s Chunk #2 (p_t ∈ [50, 100))", toX(53), 22);
+
+      const tracks = [
+        { y: 66, lbl: zh ? "音频 12.5 Hz" : "Audio 12.5 Hz", col: "#237263" },
+        { y: 124, lbl: zh ? "视频 2 fps" : "Video 2 fps", col: "#B84A2E" },
+        { y: 182, lbl: zh ? "文本 (n,n,n)" : "Text (n,n,n)", col: "#7A4B7B" },
+      ];
+      tracks.forEach(tr => {
+        ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, tr.y); ctx.lineTo(x1, tr.y); ctx.stroke();
+        ctx.fillStyle = "#1C1E21"; ctx.font = "12px sans-serif";
+        ctx.fillText(tr.lbl, 14, tr.y + 4);
+      });
+
+      // Audio ticks (12.5 Hz => every 80 ms => Delta p_t = 2)
+      for (let pt = 0; pt <= 98; pt += 2) {
+        const active = pt <= curTick;
+        const isNow = Math.abs(pt - curTick) <= 2;
+        ctx.fillStyle = isNow ? "#B84A2E" : (active ? "#237263" : "#D6D1C6");
+        ctx.fillRect(toX(pt) - 3, 52, 6, 26);
+      }
+
+      // Video frames (2 fps => every 500 ms => p_t = 0, 13, 25, 38, 50, 63, 75, 88)
+      const vidPts = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5];
+      let latestVid = 0;
+      vidPts.forEach((pt, idx) => {
+        const active = pt <= curTick;
+        if (active) latestVid = idx;
+        ctx.strokeStyle = active ? "rgba(184,74,46,0.35)" : "rgba(0,0,0,0.06)";
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(toX(pt), 42); ctx.lineTo(toX(pt), 206); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = active ? "#B84A2E" : "#D6D1C6";
+        ctx.fillRect(toX(pt) - 9, 108, 18, 32);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
+        ctx.fillText(`F${idx}`, toX(pt) - 6, 128);
+      });
+
+      // Text tokens
+      for (let i = 0; i < 14; i++) {
+        const pt = Math.round(i * 7.2);
+        const active = pt <= curTick;
+        ctx.fillStyle = active ? "#7A4B7B" : "#D6D1C6";
+        ctx.beginPath();
+        ctx.arc(toX(pt), 182, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Current clock cursor
+      ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toX(curTick), 28); ctx.lineTo(toX(curTick), 222); ctx.stroke();
+      ctx.fillStyle = "#1F5A92"; ctx.font = "12px monospace";
+      ctx.fillText(`p_t=${curTick} (${(curTick * 0.04).toFixed(2)}s)`, Math.min(x1 - 110, toX(curTick) + 6), 238);
+
+      // Right inset: 4x4 2D Spatial Patch Grid sharing exact p_t
+      const px0 = x1 + 26, py0 = 56, cs = 36;
+      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 1.4;
+      ctx.fillRect(px0 - 10, 30, 212, 212); ctx.strokeRect(px0 - 10, 30, 212, 212);
+      ctx.fillStyle = "#1F5A92"; ctx.font = "12px sans-serif";
+      ctx.fillText(zh ? `当前视频帧 F${latestVid} 空间面` : `Frame F${latestVid} Spatial Grid`, px0, 48);
+      const vidPtNow = Math.round(vidPts[latestVid]);
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          ctx.fillStyle = "#EBF2F8"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 0.8;
+          ctx.fillRect(px0 + c * (cs + 4), py0 + r * (cs + 4), cs, cs);
+          ctx.strokeRect(px0 + c * (cs + 4), py0 + r * (cs + 4), cs, cs);
+          ctx.fillStyle = "#1C1E21"; ctx.font = "9.5px monospace";
+          ctx.fillText(`${vidPtNow},${r},${c}`, px0 + c * (cs + 4) + 2, py0 + r * (cs + 4) + 21);
+        }
+      }
+      ctx.fillStyle = "#5A554D"; ctx.font = "11px sans-serif";
+      ctx.fillText(`mrope_section = [16, 24, 24]`, px0, 232);
+      return;
+    }
+
+    // Multi-codebook T=8 x Q=4 preview grid for Flatten / Parallel / Delay / Moshi RQ (and CE Flatten)
+    const T = 8, Q = 4;
+    const modeEff = state.ce ? "flatten" : state.mode;
+    const leftPad = 112, topPad = 42;
+
+    // Row labels
+    for (let q = 0; q < Q; q++) {
+      ctx.fillStyle = qCols[q]; ctx.font = "12px sans-serif";
+      const lbl = q === 0 ? (zh ? "CB 1 (语义)" : "CB 1 (Sem)") : (zh ? `CB ${q + 1} (声学)` : `CB ${q + 1} (Ac)`);
+      ctx.fillText(lbl, 14, topPad + q * 46 + 24);
+    }
+
+    if (modeEff === "flatten") {
+      // Show 32 raster steps across 8 frames x 4 codebooks (compact width)
+      const cw = 22.5, ch = 36;
+      for (let t = 0; t < T; t++) {
+        ctx.fillStyle = "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillText(`t=${t}`, leftPad + t * 4 * (cw + 1) + 28, 28);
+        for (let q = 0; q < Q; q++) {
+          const s = t * Q + q;
+          const x = leftPad + s * (cw + 1);
+          const y = topPad + q * 46;
+          const done = s < step;
+          const cur = s === step;
+          ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#EAE6DD");
+          ctx.globalAlpha = done || cur ? 0.92 : 0.7;
+          ctx.fillRect(x, y, cw - 1, ch);
+          ctx.globalAlpha = 1.0;
+          ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.7;
+          ctx.strokeRect(x, y, cw - 1, ch);
+          ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#7A746A"; ctx.font = "9px monospace";
+          ctx.fillText(`${s}`, x + 4, y + 22);
+        }
+      }
+      ctx.fillStyle = "#B84A2E"; ctx.font = "12px sans-serif";
+      ctx.fillText(
+        state.ce
+          ? (zh ? "反例警告：75 Hz × 8 码本展平每分钟即达 36,000 步，10 分钟达 360,000 步！" : "Counterexample: 75 Hz × 8 flattened = 36,000 steps/min → 360,000 steps at 10 min!")
+          : (zh ? "展平模式每帧消耗 Q 个主干步 → 序列膨胀 Q 倍，注意力 FLOPs 放大 Q² 倍。" : "Flatten spends Q backbone steps per frame → Q× sequence length, Q²× attention FLOPs."),
+        leftPad, H - 16
+      );
+      return;
+    }
+
+    if (modeEff === "parallel") {
+      const cw = 74, ch = 36, gap = 14;
+      for (let t = 0; t < T; t++) {
+        const x = leftPad + t * (cw + gap);
+        ctx.fillStyle = "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillText(`s=${t}`, x + 24, 28);
+        const done = t < step;
+        const cur = t === step;
+        for (let q = 0; q < Q; q++) {
+          const y = topPad + q * 46;
+          ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#EAE6DD");
+          ctx.fillRect(x, y, cw, ch);
+          ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.8;
+          ctx.strokeRect(x, y, cw, ch);
+          ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#7A746A"; ctx.font = "11px monospace";
+          ctx.fillText(`c(${t},${q + 1})`, x + 13, y + 22);
+        }
+        if (cur) {
+          ctx.fillStyle = "#FDF5F3"; ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.4;
+          ctx.fillRect(x - 4, topPad + 186, cw + 8, 22); ctx.strokeRect(x - 4, topPad + 186, cw + 8, 22);
+          ctx.fillStyle = "#B84A2E"; ctx.font = "10.5px sans-serif";
+          ctx.fillText(zh ? "⚠ 帧内盲猜" : "⚠ Blind", x + 8, topPad + 201);
+        }
+      }
+      ctx.fillStyle = "#B84A2E"; ctx.font = "12px sans-serif";
+      ctx.fillText(zh ? "并行模式在同一步盲目预测全部 Q 码本：CB 2..Q 看不到同帧 CB 1，导致明显声学失真。"
+                      : "Parallel predicts all Q codebooks simultaneously without intra-frame conditioning → acoustic mismatch.",
+                   leftPad, H - 12);
+      return;
+    }
+
+    if (modeEff === "delay") {
+      const totalS = T + Q - 1; // 11 steps
+      const cw = 60, ch = 36, gap = 8;
+      for (let s = 0; s < totalS; s++) {
+        const x = leftPad + s * (cw + gap);
+        ctx.fillStyle = s === step ? "#B84A2E" : "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillText(`s=${s}`, x + 18, 28);
+        for (let q = 0; q < Q; q++) {
+          const t = s - q;
+          const y = topPad + q * 46;
+          const valid = t >= 0 && t < T;
+          const done = valid && s < step;
+          const cur = valid && s === step;
+          if (!valid) {
+            ctx.fillStyle = "#F0EDE6";
+            ctx.fillRect(x, y, cw, ch);
+            ctx.strokeStyle = "#D4CEC2"; ctx.setLineDash([3, 3]);
+            ctx.strokeRect(x, y, cw, ch); ctx.setLineDash([]);
+            ctx.fillStyle = "#9C9488"; ctx.font = "10px monospace";
+            ctx.fillText("PAD", x + 20, y + 22);
+          } else {
+            ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#E8E3D8");
+            ctx.fillRect(x, y, cw, ch);
+            ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.8;
+            ctx.strokeRect(x, y, cw, ch);
+            ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#6B655C"; ctx.font = "10.5px monospace";
+            ctx.fillText(`(${t},${q + 1})`, x + 13, y + 22);
+          }
+        }
+      }
+      ctx.fillStyle = "#237263"; ctx.font = "12px sans-serif";
+      ctx.fillText(zh ? "MusicGen Delay：第 q 层滞后 q-1 步，因此 c(t,q) 严格可见同帧 c(t,<q)，总步数仅增 Q-1。"
+                      : "MusicGen Delay shifts codebook q by q-1 steps: c(t,q) sees c(t,<q) with only Q-1 extra steps.",
+                   leftPad, H - 14);
+      return;
+    }
+
+    if (modeEff === "rq") {
+      // Moshi RQ-Transformer: Temporal step = floor(step / 4), Depth micro-step = step % 4
+      const curT = Math.min(T - 1, Math.floor(step / Q));
+      const curQ = step % Q;
+      const cw = 76, ch = 36, gap = 14;
+      for (let t = 0; t < T; t++) {
+        const x = leftPad + t * (cw + gap);
+        ctx.fillStyle = t === curT ? "#1F5A92" : "#5A554D"; ctx.font = "11px monospace";
+        ctx.fillText(`T=${t} (${t * 80}ms)`, x + 2, 28);
+        for (let q = 0; q < Q; q++) {
+          const y = topPad + q * 46;
+          const done = t < curT || (t === curT && q < curQ);
+          const cur = t === curT && q === curQ;
+          ctx.fillStyle = cur ? "#B84A2E" : (done ? qCols[q] : "#EAE6DD");
+          ctx.fillRect(x, y, cw, ch);
+          ctx.strokeStyle = cur ? "#111111" : "#CFC9BE"; ctx.lineWidth = cur ? 2 : 0.8;
+          ctx.strokeRect(x, y, cw, ch);
+          ctx.fillStyle = (done || cur) ? "#FFFFFF" : "#7A746A"; ctx.font = "10.5px monospace";
+          ctx.fillText(`d${q + 1}:(${t},${q + 1})`, x + 8, y + 22);
+        }
+      }
+      ctx.fillStyle = "#1F5A92"; ctx.font = "12px sans-serif";
+      ctx.fillText(zh ? `Moshi RQ-Transformer：主干每 80 ms 前进一步（当前 T=${curT}），轻量 6 层 Depth 子网串行生成微步 q=${curQ + 1}。`
+                      : `Moshi RQ-Transformer advances 7B Temporal once per 80 ms (T=${curT}), while 6L Depth runs micro-step q=${curQ + 1}.`,
+                   leftPad, H - 14);
+    }
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const durEff = state.ce ? 600 : state.dur;
+    const m = Lab2.computeMetrics(state.mode, durEff, state.ce);
+    const m30 = Lab2.computeMetrics(state.mode, 30, false);
+    const m600 = Lab2.computeMetrics(state.mode, 600, false);
+    const mCe600 = Lab2.computeMetrics("flatten", 600, true);
+
+    if (state.step >= m.previewMaxStep) state.step = 0;
+
+    document.getElementById("outSteps").textContent = `${m.steps.toLocaleString()} ${zh ? "步" : "steps"}`;
+    document.getElementById("barSteps").style.width = `${Math.min(100, (Math.log10(Math.max(10, m.steps)) / 5.6) * 100)}%`;
+
+    document.getElementById("outLatency").textContent = `${Math.round(m.firstPktMs)} ms`;
+    document.getElementById("barLatency").style.width = `${Math.min(100, (m.firstPktMs / 700) * 100)}%`;
+
+    document.getElementById("outKv").textContent = fmtMem(m.kvMiB);
+    document.getElementById("barKv").style.width = `${Math.min(100, (m.kvMiB / 8192) * 100)}%`;
+
+    const fmTxt = m.flopsMult >= 100 ? `${Math.round(m.flopsMult).toLocaleString()}×` : `${m.flopsMult.toFixed(2)}×`;
+    document.getElementById("outFlops").textContent = fmTxt;
+    document.getElementById("barFlops").style.width = `${Math.min(100, (Math.log10(Math.max(1, m.flopsMult)) / 3.5) * 100)}%`;
+
+    document.getElementById("stepBadge").textContent =
+      (!state.ce && state.mode === "tmrope")
+        ? `Clock p_t = ${Math.min(100, state.step * 5)} / 100`
+        : `Step ${state.step + 1} / ${m.previewMaxStep}`;
+
+    // Comparison cards
+    document.getElementById("c30Val").textContent = `${m30.steps.toLocaleString()} ${zh ? "步" : "st"} · ${fmtMem(m30.kvMiB)}`;
+    document.getElementById("c30Desc").textContent = zh ? `32L GQA-8 BF16（0.125 MiB/步）` : `32L GQA-8 BF16 (0.125 MiB/step)`;
+
+    document.getElementById("c600Val").textContent = `${m600.steps.toLocaleString()} ${zh ? "步" : "st"} · ${fmtMem(m600.kvMiB)}`;
+    document.getElementById("c600Desc").textContent = zh
+      ? (m600.steps <= 32768 ? "仍在 32k 上下文内，单卡轻松容纳" : "超过 32k 上下文，需长窗口或混合线性注意力")
+      : (m600.steps <= 32768 ? "Fits cleanly inside 32k context on 1 GPU" : "Exceeds 32k context — requires long-ctx or hybrid attn");
+
+    document.getElementById("cCeVal").textContent = `${mCe600.steps.toLocaleString()} ${zh ? "步" : "st"} · ${fmtMem(mCe600.kvMiB)}`;
+    document.getElementById("cCeDesc").textContent = zh
+      ? `若为 32 头 MHA 则 KV 达 ${mCe600.kvMhaGiB.toFixed(1)} GiB（击穿 80 GB 显存），注意力放大 2,304×！`
+      : `Under 32-head MHA KV hits ${mCe600.kvMhaGiB.toFixed(1)} GiB (OOMs 80 GB GPU); 2,304× attention FLOPs!`;
+
+    // Explain box
+    const box = document.getElementById("explainBox");
+    if (state.ce) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `关键反例触发：将 EnCodec 经典 75 Hz × 8 码本直接展平并拉长至 10 分钟，序列骤增至 360,000 步（相对 30 s 膨胀 20×，自注意力 FLOPs 暴涨 400×）！仅 1 路并发 BF16 KV Cache 在 GQA-8 下即占 ${fmtMem(m.kvMiB)}，在 32 头 MHA 下高达 ${m.kvMhaGiB.toFixed(1)} GiB，彻底击穿单卡推理显存——这正是工业界转向 12.5 Hz + Delay/RQ/MTP 的根本原因。`
+        : `Counterexample triggered: Flattening 75 Hz × 8-codebook tokens across 10 minutes explodes sequence length to 360,000 steps (20× vs 30 s → 400× quadratic attention FLOPs!). Even at batch size 1, BF16 KV cache reaches ${fmtMem(m.kvMiB)} under GQA-8 and ${m.kvMhaGiB.toFixed(1)} GiB under 32-head MHA, OOMing an 80 GB H100—explaining why modern omni models converged on 12.5 Hz + Delay/RQ/MTP.`;
+    } else if (state.mode === "parallel") {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `Parallel 模式把步数压到最短 (${m.steps.toLocaleString()} 步, 首包 80 ms)，但同一帧内码本 2..8 无法条件依赖于刚采样的主码本 1，破坏了残差量化的层间耦合，听感易出现金属伪影。`
+        : `Parallel minimizes steps (${m.steps.toLocaleString()} steps, 80 ms lag), but codebooks 2..8 cannot condition on codebook 1 within the same frame, breaking RVQ coupling and degrading audio fidelity.`;
+    } else if (state.mode === "flatten") {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `Flatten 展平在 12.5 Hz × 8 码本下仍使步数膨胀 8× (${m.steps.toLocaleString()} 步)，注意力计算量暴增 64×，长对话 KV 显存迅速攀升至 ${fmtMem(m.kvMiB)}。`
+        : `Even at 12.5 Hz, flattening 8 codebooks inflates steps 8× (${m.steps.toLocaleString()} steps) and attention FLOPs 64×, pushing KV cache to ${fmtMem(m.kvMiB)}.`;
+    } else if (state.mode === "delay") {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `MusicGen Delay 仅增加 Q-1=7 步 (${m.steps.toLocaleString()} 步, KV ${fmtMem(m.kvMiB)}) 即可恢复完整层间因果依赖；代价是第 0 帧全码本齐备需等待 Q=8 帧 (${m.firstPktMs} ms)。`
+        : `MusicGen Delay restores exact intra-frame RVQ conditioning with only Q-1=7 extra steps (${m.steps.toLocaleString()} steps, KV ${fmtMem(m.kvMiB)}), trading a Q-frame (${m.firstPktMs} ms) startup lag.`;
+    } else if (state.mode === "rq") {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `Moshi RQ-Transformer 主干每 80 ms 仅推进一步 (${m.steps.toLocaleString()} 步, KV ${fmtMem(m.kvMiB)})，由 6 层轻量深度子网在单帧内串行预测 Q 码本，配合 τ=1 声学延迟实现 160 ms 理论全双工延迟。`
+        : `Moshi RQ-Transformer steps its 7B Temporal backbone once per 80 ms (${m.steps.toLocaleString()} steps, KV ${fmtMem(m.kvMiB)}) while a 6L Depth Transformer predicts codebooks within each frame, achieving 160 ms theoretical latency (τ=1).`;
+    } else {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `Qwen3-Omni 3D TMRoPE 将 12.5 Hz 音频与 2 fps 视频锚定在同一 40 ms 物理时钟 p_t = ⌊τ/40 ms⌋ 上（2 秒交错分块），Thinker+Talker+Code2Wav 冷启首包延迟仅 234 ms，${durEff} s 视听总词元 ${m.steps.toLocaleString()}（KV ${fmtMem(m.kvMiB)}）。`
+        : `Qwen3-Omni 3D TMRoPE anchors 12.5 Hz audio and 2 fps video onto a shared 40 ms physical clock p_t = ⌊τ/40 ms⌋ in 2 s interleaved chunks, reaching 234 ms cold-start latency with ${m.steps.toLocaleString()} multimodal tokens (${fmtMem(m.kvMiB)} KV) over ${durEff} s.`;
+    }
+
+    // Exact math details drawer
+    document.getElementById("mathBody").innerHTML = zh
+      ? `<p>• <b>步数公式</b>：Flatten <code>S = Q·T</code>；Parallel / Moshi 主干 <code>S = T</code>；Delay <code>S = T + Q - 1</code>；TMRoPE <code>S = T_aud + N_vid·P + L_txt</code>。</p>
+         <p>• <b>KV 显存公式</b>：<code>KV_bytes = 2 · L · B · H_kv · S · d_h · b</code>。本页默认 <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code>，单步精确占 <code>131,072 B = 0.125 MiB</code>（若为 <code>H_kv=32</code> 标准 MHA 则为 <code>0.50 MiB/步</code>）。</p>
+         <p>• <b>TMRoPE 时钟坐标</b>：<code>p_t = floor(τ / 40 ms)</code>，头维旋转按 <code>mrope_section = [16, 24, 24]</code> 拆分为 32 时间维 + 48 高维 + 48 宽维，文本坐标 <code>(n, n, n)</code> 严格退化为 1D RoPE。</p>`
+      : `<p>• <b>Step Counts</b>: Flatten <code>S = Q·T</code>; Parallel / Moshi Temporal <code>S = T</code>; Delay <code>S = T + Q - 1</code>; TMRoPE <code>S = T_aud + N_vid·P + L_txt</code>.</p>
+         <p>• <b>KV Memory</b>: <code>KV_bytes = 2 · L · B · H_kv · S · d_h · b</code>. Default uses <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code> = exact <code>131,072 B = 0.125 MiB/step</code> (4× higher = <code>0.50 MiB/step</code> for 32-head MHA).</p>
+         <p>• <b>TMRoPE Clock</b>: <code>p_t = floor(τ / 40 ms)</code> with <code>mrope_section = [16, 24, 24]</code> pairs (32 T + 48 H + 48 W dims); text tokens <code>(n, n, n)</code> collapse identically to 1D RoPE.</p>`;
+
+    drawCanvas(m);
+  }
+
+  function stopAnim() {
+    state.playing = false;
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    const btn = document.getElementById("playBtn");
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = I18N[state.lang].btnPlay;
+  }
+
+  document.querySelectorAll("button[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      state.ce = false;
+      document.getElementById("ceToggle").checked = false;
+      state.step = 0;
+      document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      update();
+    });
+  });
+
+  document.querySelectorAll("button[data-dur]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.dur = Number(btn.dataset.dur);
+      document.querySelectorAll("button[data-dur]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      update();
+    });
+  });
+
+  document.getElementById("stepBtn").addEventListener("click", () => {
+    const durEff = state.ce ? 600 : state.dur;
+    const m = Lab2.computeMetrics(state.mode, durEff, state.ce);
+    state.step = (state.step + 1) % m.previewMaxStep;
+    update();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    stopAnim();
+    state.step = 0;
+    update();
+  });
+
+  document.getElementById("playBtn").addEventListener("click", () => {
+    if (state.playing) {
+      stopAnim();
+    } else {
+      state.playing = true;
+      const btn = document.getElementById("playBtn");
+      btn.setAttribute("aria-pressed", "true");
+      btn.textContent = I18N[state.lang].btnPause;
+      state.timer = setInterval(() => {
+        const durEff = state.ce ? 600 : state.dur;
+        const m = Lab2.computeMetrics(state.mode, durEff, state.ce);
+        state.step = (state.step + 1) % m.previewMaxStep;
+        update();
+      }, 420);
+    }
+  });
+
+  document.getElementById("ceToggle").addEventListener("change", e => {
+    state.ce = e.target.checked;
+    state.step = state.ce ? 12 : 4;
+    update();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
+    const dict = I18N[state.lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+    document.getElementById("playBtn").textContent = state.playing ? dict.btnPause : dict.btnPlay;
+    update();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

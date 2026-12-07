@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "chapter": "ch02",
+  "sample_rate": 16000,
+  "seed": 2026,
+  "shared_export_gain": 0.6,
+  "normalization_policy": "shared_explicit_export_gain_no_per_file_peak_norm",
+  "files": [
+    {
+      "filename": "ch02_vowel_clean.wav",
+      "sha256": "8f8130f5e670cd1bf98108344c07eb4a4f1de2f89cc793e0859ab56d7ef67c13",
+      "n_samples": 32240,
+      "duration_s": 2.015,
+      "rms_dbfs": -14.543,
+      "peak_dbfs": -4.437,
+      "description": "16 kHz 四元音与短爆发音基准波形（Clean Anchor）"
+    },
+    {
+      "filename": "ch02_stft_cola_recon.wav",
+      "sha256": "8f8130f5e670cd1bf98108344c07eb4a4f1de2f89cc793e0859ab56d7ef67c13",
+      "n_samples": 32240,
+      "duration_s": 2.015,
+      "rms_dbfs": -14.543,
+      "peak_dbfs": -4.437,
+      "description": "Hann 窗 STFT 到 iSTFT 的 COLA 精确重建"
+    },
+    {
+      "filename": "ch02_mel_40bin_inv.wav",
+      "sha256": "16cd3b308c550e4a2621dd73334d7d7af17f6ff60c691bf10412484e22899165",
+      "n_samples": 32240,
+      "duration_s": 2.015,
+      "rms_dbfs": -14.396,
+      "peak_dbfs": -2.627,
+      "description": "40 通道 HTK 梅尔谱伪逆与 Griffin-Lim 相位重建"
+    },
+    {
+      "filename": "ch02_mel_8bin_coarse.wav",
+      "sha256": "f1a0ea30e6e720219c1ee23f8fd6bea98f06d1040e6402632e502f3305a3d30b",
+      "n_samples": 32240,
+      "duration_s": 2.015,
+      "rms_dbfs": -14.152,
+      "peak_dbfs": -0.937,
+      "description": "8 通道粗粒度梅尔谱伪逆重建（共振峰与谐波模糊反例）"
+    },
+    {
+      "filename": "ch02_stride_50hz.wav",
+      "sha256": "dbb50588b046486fc2cd9d50de49bf1274c5eeaabea711024dc24d8daad1f96b",
+      "n_samples": 32240,
+      "duration_s": 2.015,
+      "rms_dbfs": -14.669,
+      "peak_dbfs": -1.616,
+      "description": "50 Hz（20 ms 步幅）时间分块平均重建"
+    },
+    {
+      "filename": "ch02_stride_12hz.wav",
+      "sha256": "c40a93190b87c195ddec9afbe4a9d8535bb53f9e0403982afe716386deb6e9a1",
+      "n_samples": 32240,
+      "duration_s": 2.015,
+      "rms_dbfs": -14.96,
+      "peak_dbfs": -4.014,
+      "description": "12.5 Hz（80 ms 步幅）时间分块平均重建（瞬态抹平反例）"
+    }
+  ]
+}

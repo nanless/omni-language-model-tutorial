@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "chapter": "ch17",
+  "generator": "codes/chapters/ch17/examples/generate_ch17_audio.py",
+  "seed": 202617,
+  "sample_rate": 16000,
+  "shared_group_gains": {
+    "avatar_lipsync_pair": 0.973055,
+    "embodied_audiovla_pair": 0.74801
+  },
+  "files": [
+    {
+      "filename": "ch17_avatar_lipsync_anchor.wav",
+      "group": "avatar_lipsync_pair",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.973055,
+      "rms_dbfs": -17.96,
+      "peak_dbfs": -1.788,
+      "bytes": 81964,
+      "sha256": "9f8eb4a73559d35c8c387fe3ca095c7a771803118abf5c8df8b718ac5fdaeb9f",
+      "description": "16 kHz bilabial-vowel lip-sync speech anchor locked at 0 ms to visual-mouth-opening click beats",
+      "visual_click_times_s": [
+        0.32,
+        0.8,
+        1.28,
+        1.76,
+        2.24
+      ],
+      "sync_lead_ms": 0.0
+    },
+    {
+      "filename": "ch17_avatar_desync_lag120ms.wav",
+      "group": "avatar_lipsync_pair",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.973055,
+      "rms_dbfs": -18.254,
+      "peak_dbfs": -1.412,
+      "bytes": 81964,
+      "sha256": "f69b76e77c952c76aa59f4273d625a6cc216a1df66265ff89e05f6ef4e0aad5f",
+      "description": "Identical visual click beats with +120 ms lagging speech (Delta_sync = -120 ms, outside [-60,+40] ms tight window)",
+      "visual_click_times_s": [
+        0.32,
+        0.8,
+        1.28,
+        1.76,
+        2.24
+      ],
+      "sync_lead_ms": -120.0,
+      "audio_lag_ms": 120.0
+    },
+    {
+      "filename": "ch17_robot_contact_slip_impact.wav",
+      "group": "embodied_audiovla_pair",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.74801,
+      "rms_dbfs": -12.709,
+      "peak_dbfs": -4.342,
+      "bytes": 81964,
+      "sha256": "ba6f848d2bc7da30a59154eca5fe94d7f88c88e777af058e18bc2c014666648c",
+      "description": "Robot gripper contact mic: low-frequency servo hum + 0.80 s snap-fit click impact + 1.55-2.00 s frictional slip",
+      "detected_events": [
+        {
+          "event_type": "impact_click",
+          "start_s": 0.795,
+          "duration_ms": 10.0,
+          "hf_kurtosis": 11.22
+        },
+        {
+          "event_type": "frictional_slip",
+          "start_s": 1.55,
+          "duration_ms": 445.0,
+          "hf_kurtosis": 4.34
+        }
+      ],
+      "hum_rejection_db": 38.28
+    },
+    {
+      "filename": "ch17_voiceguard_estop_workshop.wav",
+      "group": "embodied_audiovla_pair",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.74801,
+      "rms_dbfs": -17.271,
+      "peak_dbfs": -1.412,
+      "bytes": 81964,
+      "sha256": "9ad3389c7600405498ddcd762e992e19ab286e89d0f0337f2126c02f9deaa9ab",
+      "description": "VoiceGuard urgent spoken STOP emergency command (1.20-1.56 s) at +3.0 dB active SNR over workshop noise",
+      "command_window_s": [
+        1.2,
+        1.56
+      ],
+      "target_active_snr_db": 3.0,
+      "measured_active_snr_db": 3.0
+    }
+  ]
+}

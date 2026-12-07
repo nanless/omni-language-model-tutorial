@@ -1,0 +1,77 @@
+{
+  "snapshot_date": "2026-12-07",
+  "note": "Date-stamped commercial API lifecycle, pricing & SOTA anchor snapshot decoupled from timeless Layer-1 equations.",
+  "commercial_apis": [
+    {
+      "vendor": "Google DeepMind",
+      "model": "gemini-4-live",
+      "released": "2026-12-02",
+      "status": "active_ga",
+      "ttfa_s": 0.39,
+      "pricing_usd_per_1m_audio_in": 3.0,
+      "pricing_usd_per_1m_audio_out": 12.0,
+      "approx_usd_per_min": 0.023,
+      "notes": "Unified thinking_level, Proactive Video, >2000 preset voices; no context caching (use contextWindowCompression)."
+    },
+    {
+      "vendor": "OpenAI",
+      "model": "gpt-live-1.1",
+      "released": "2026-11-19",
+      "status": "active_ga",
+      "pricing_usd_per_min_active": 0.05,
+      "pricing_usd_per_min_standby": 0.02,
+      "notes": "Full-duplex audio frontend + separate backend LLM tokens; WebRTC Standby Mode."
+    },
+    {
+      "vendor": "OpenAI",
+      "model": "gpt-realtime-2.1",
+      "released": "2026-07-06",
+      "status": "active_ga",
+      "pricing_usd_per_1m_audio_in": 32.0,
+      "pricing_usd_per_1m_audio_in_cached": 0.4,
+      "pricing_usd_per_1m_audio_out": 64.0,
+      "notes": "256K context; prefix cache miss triggers O(K^2) multi-turn billing jump."
+    },
+    {
+      "vendor": "Amazon AWS",
+      "model": "Nova 2 Sonic",
+      "released": "2025-12-02",
+      "status": "active_ga",
+      "pricing_usd_per_1m_audio_in": 3.0,
+      "pricing_usd_per_1m_audio_out": 12.0,
+      "notes": "Followed by Nova 2.5 Sonic (Oct 2026, 256K context)."
+    },
+    {
+      "vendor": "Hume AI",
+      "model": "EVI / Octave TTS API",
+      "released": "2024-09-01",
+      "status": "permanently_sunset_2026-11-13",
+      "notes": "Historical reference only; APIs permanently shut down Nov 13, 2026."
+    }
+  ],
+  "sota_anchors": {
+    "codec_libri_clean_12hz": {
+      "model": "Qwen-TTS-Tokenizer-12Hz",
+      "arxiv": "2601.15621",
+      "frame_rate_hz": 12.5,
+      "codebooks": 16,
+      "pesq_wb": 3.21,
+      "stoi": 0.96,
+      "utmos": 4.16,
+      "wavlm_sim": 0.95
+    },
+    "open_asr_leaderboard_top": [
+      {"model": "Qwen3-ASR-1.7B", "arxiv": "2601.21337", "avg_wer_pct": 5.59},
+      {"model": "Canary-Qwen-2.5B", "avg_wer_pct": 5.63, "rtfx": 418.28},
+      {"model": "Parakeet-TDT-0.6B-v2", "arxiv": "2509.14128", "avg_wer_pct": 6.05, "rtfx": 3386.02}
+    ],
+    "quantization_lexical_blindspot": {
+      "arxiv": "2609.26823",
+      "model": "Qwen2-Audio",
+      "bitwidth": 6,
+      "fleurs_chrf_delta": 2.36,
+      "ravdess_ser_pp_delta": -3.91,
+      "p_value": 0.0148
+    }
+  }
+}
