@@ -3,6 +3,7 @@
 // annotations inside TeX formulas so every SVG carries clean English speech.
 const englishLabels = {
   "帧": "frames", "重叠": "overlap", "样本": "samples", "采样": "samples",
+  "采样点": "samples", "样本点": "samples",
   "秒": "seconds", "毫秒": "milliseconds", "满足": "satisfies",
   "万": "times ten thousand", "亿": "times one hundred million",
   "个参数": "parameters", "常数": "constant", "或": "or",
@@ -15,7 +16,28 @@ const englishLabels = {
   "目标": "target", "残差": "residual", "噪声": "noise", "干净": "clean",
   "级联": "cascaded", "全双工": "full duplex", "用户": "user", "系统": "system",
   "思考": "thinker", "发声": "talker", "显存": "memory", "带宽": "bandwidth",
-  "奖励": "reward", "优势": "advantage", "量化": "quantization"
+  "奖励": "reward", "优势": "advantage", "量化": "quantization",
+  "恰好": "exactly", "词": "words", "词元": "tokens", "字": "characters",
+  "音节": "syllables", "男": "male", "女": "female",
+  "比特": "bits", "字节": "bytes", "千字节": "kilobytes", "兆字节": "megabytes",
+  "吉字节": "gigabytes", "分贝": "decibels", "赫兹": "hertz", "千赫": "kilohertz",
+  "总": "total", "均值": "mean", "方差": "variance", "约": "approximately",
+  "即": "that is", "若": "if", "否则": "otherwise", "其他": "otherwise",
+  "其中": "where", "且": "and", "次": "times", "层": "layers",
+  "路": "channels", "通道": "channels", "声道": "channels", "帧率": "frame rate",
+  "比特率": "bitrate", "频点": "frequency bins", "头": "heads", "步": "steps",
+  "轮": "turns", "人": "speakers", "说话人": "speaker", "模型": "model",
+  "编码器": "encoder", "解码器": "decoder", "声码器": "vocoder",
+  "首包": "first packet", "首字": "first token", "端到端": "end to end",
+  "实时": "real time", "离线": "offline", "流式": "streaming",
+  "因果": "causal", "非因果": "non causal",
+  "正": "positive", "负": "negative", "高": "high", "低": "low",
+  "大": "large", "小": "small", "左": "left", "右": "right",
+  "前": "front", "后": "back", "上": "upper", "下": "lower",
+  "内": "inner", "外": "outer", "无": "none", "有": "with", "非": "not",
+  "真": "true", "假": "false", "单": "single", "双": "dual", "多": "multi",
+  "全": "full", "半": "half", "实": "real", "虚": "imaginary",
+  "零": "zero", "一": "one", "二": "two", "三": "three", "四": "four"
 };
 
 function englishFormulaSpeech(rawSpeech, identity) {
@@ -100,6 +122,12 @@ function englishFormulaSpeech(rawSpeech, identity) {
     const engine = MathJax._.a11y.sre.Sre;
     await engine.setupEngine({locale: "en", domain: "mathspeak", style: "default"});
     await engine.sreReady();
+    const setup = engine.engineSetup();
+    if (setup.locale !== "en" || setup.domain !== "mathspeak")
+      throw Error("Unexpected speech language or rule domain");
+    const probe = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math>';
+    if (engine.toSpeech(probe).replace(/\s+/g, " ").trim() !== "StartFraction a plus b Over c EndFraction")
+      throw Error("Mathematical speech rules did not initialize correctly");
     const staged = [], seen = new Set();
     for (const item of MathJax.startup.document.math) {
       const root = item.typesetRoot;
@@ -116,6 +144,10 @@ function englishFormulaSpeech(rawSpeech, identity) {
       const svgs = root.querySelectorAll(":scope > svg");
       if (!speech || svgs.length !== 1 || !svgs[0].querySelector("path,text,rect,line,polygon"))
         throw Error("Missing speech or actual SVG paint: " + source.id);
+      const decoder = document.createElement("textarea");
+      decoder.innerHTML = source.tex.replace(/</g, "\\lt ");
+      const tex = decoder.value.replace(/^\\*(\$\$?)/, "").replace(/\$\$?$/, "");
+      if (item.math !== tex) throw Error("MathJax source differs from authored TeX: " + source.id);
       staged.push({source, root, wrapper, svg: svgs[0], mml, rawSpeech, speech});
       seen.add(source.id);
     }
@@ -131,7 +163,7 @@ function englishFormulaSpeech(rawSpeech, identity) {
     }
     window.OmniPdfMath = staged.map(({source, mml, rawSpeech, speech}) => ({...source, mml, rawSpeech, speech}));
     await document.fonts.ready;
-    if (window.ArrayTutorialLayout) window.ArrayTutorialLayout.apply();
+    if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
     const maxW = Math.min(document.body.clientWidth || 680, 680);
     // 1. Clear MathJax min-width and proportionally scale any oversized math SVG (incl. nested tagged SVG) into A4 width.
     for (const {root, svg} of staged) {

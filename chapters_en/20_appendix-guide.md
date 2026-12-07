@@ -252,7 +252,7 @@ The matrix below spans all six layers from client microphone to cloud billing, m
 | Observable Production Symptom | True Root Cause | Lowest-Cost Probe | Engineering Fix |
 |---|---|---|---|
 | After 3 seconds of live AV dialogue, lip sync and visual commentary drift away from current frames | 3D TMRoPE floor truncation drift (e.g., 2 fps floored to 12 ticks instead of rounding 12.5 ticks) | Measure AV clock skew $\Delta t_{\mathrm{skew}}$ over 5+ s against the `[-60, +40] ms` ITU-R BT.1359 window | Map coordinates via exact rounding `round(t_ms / 40)` on a shared wall clock and assert timestamp monotonicity |
-| Calls running 10–15 minutes suddenly slow down, lose coherence, or hit GPU OOM | 50 Hz dual-stream KV cache explosion ($>5\ \mathrm{GiB}$ at 15 min) or sliding-window eviction missing RoPE suffix shift | Audit `kv_cache_bytes` and relative-lag dot-product invariance across eviction (`E20-06`) | Adopt 12.5 Hz low-rate codecs + FP8 KV; apply RoPE suffix position shift (`seq_add`) immediately after eviction |
+| Calls running 10–15 minutes suddenly slow down, lose coherence, or hit GPU OOM | 50 Hz dual-stream KV cache explosion ($>5\ \mathrm{GiB}$ at 15 min) or sliding-window eviction missing RoPE suffix shift | Audit multi-stream KV-cache bytes and relative-lag dot-product invariance across eviction (`E20-06`) | Adopt 12.5 Hz low-rate codecs + FP8 KV; apply RoPE suffix position shift (`seq_add`) immediately after eviction |
 | Connecting Mimi codec to a custom multi-stream LM outputs pure unintelligible noise | Silent `(B, Q, T)` vs. `(B, T, Q)` scrambling via `reshape`, or misaligned delay-pattern offsets | Run deterministic single-frame sinusoidal codebook loopback (`E19-05`) and verify SNR | Enforce `np.swapaxes(codes, 1, 2)` everywhere and assert codebook vs. time axes at module boundaries |
 | Edge or custom serving engine loads 32k long-context audio weights yet fails long-range recall | Inference engine defaults to legacy $\theta_{\mathrm{base}}=10^4$ instead of trained $10^6$, or uses `tile` in GQA | Run `E19-13` long-lag RoPE check and `E19-14` GQA head-grouping unit test | Parse `rope_theta` directly from model config and replace `tile` with `repeat` for KV head expansion |
 
@@ -306,27 +306,209 @@ Inside [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py
 
 This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–18 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py), followed by three end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.
 
+All 12 cross-chapter diagnostics are grouped into two tiers by triage layer—master physical client, codec, and backbone diagnostics first, then tackle alignment, full-duplex concurrency, and unit economics:
+
+| Exercise Tier | IDs | Prerequisites & Core Scope |
+|---|---|---|
+| **Core & Foundational Exercises** | `E20-01`–`E20-06` | Triage Layers 1–3 (Ch 3–5, 10, 12, 14, 17–18): AEC bypass, narrowband fricatives, tonal collapse, vocoder OLA clicks, TMRoPE drift, and sliding-window KV/RoPE |
+| **★ Advanced & Frontier Exercises** | `E20-07`–`E20-12` | Triage Layers 4–6 (Ch 6–7, 9–13): GRPO collapse & CoT dilution, reward hacking, phantom rollback fencing, tail-latency variance, H100 hetero quant, and $O(K^2)$ billing |
+
 <a name="sec-20-4-1"></a>
 
 ### 20.4.1 Layer 1–Layer 3 Cross-Chapter Diagnostics (E20-01–E20-06)
 
-- **`E20-01` (Layer 1 · Ch 10 + Ch 14: Client AEC Bypass Self-Interruption Attribution)**: Take downlink playback power `1.0` ($0\ \mathrm{dB}$) and uplink VAD threshold `0.05` ($-13\ \mathrm{dB}$). Healthy AEC (`24 dB` ERLE) suppresses residual echo to **`0.003981`** (well below threshold); Chromium Bug 687574 bypass ($\mathrm{ERLE} = 3\ \mathrm{dB}$) drives residual echo to **`0.501187`** (over 10× threshold, firing instant false barge-in). Even when telemetry simultaneously flags a `60%` backchannel false-interruption rate, upstream priority pins **`L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS`**.
-- **`E20-02` (Layer 1 · Ch 10 + Ch 5/7: Bluetooth HFP / PSTN 3.4 kHz Fricative Wall)**: Synthesize $24\ \mathrm{kHz}$ test speech combining $400 / 1200\ \mathrm{Hz}$ vowel formants and $5200 / 6400\ \mathrm{Hz}$ fricative bursts, then compute $4.0\text{--}7.5\ \mathrm{kHz}$ retention via Eq. `(20-1)`. Fullband WebRTC ($24\ \mathrm{kHz}$) retains **`100.00%`** and 16 kHz mSBC retains **`99.94%`**, whereas 8 kHz Bluetooth HFP / PSTN G.711 ($3.4\ \mathrm{kHz}$ cutoff) collapses to exactly **`0.00%`**, triggering **`L1_ACOUSTIC_CLIENT / HFP_OR_PSTN_NARROWBAND`**.
-- **`E20-03` (Layer 2 · Ch 3 + Ch 18: Ultra-Low-Rate Single-Codebook Tonal $f_0$ Collapse)**: Simulate standard Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours across $100\text{--}250\ \mathrm{Hz}$. A single semantic codebook pulls contours toward the speaker mean $185\ \mathrm{Hz}$, yielding **`357.96 cents`** pitch RMSE (nearly four semitones; only `2 / 4` nearest-template self-matches). Split-RVQ lowers error to **`21.31 cents`** (**`16.80×`** improvement), with the engine flagging **`L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE`**.
-- **`E20-04` (Layer 2 · Ch 3 + Ch 12: Streaming Vocoder Chunk-Boundary Click and Hann OLA Fix)**: Simulate $24\ \mathrm{kHz}$ streaming vocoder output in $80\ \mathrm{ms}$ (1920-sample) chunks where stateless decoding introduces a $180^\circ$ boundary flip (`+0.85` to `-0.85`). Raw concatenation creates a **`1.7000`** jump (`+4.61 dB` harsh click). Applying a $10\ \mathrm{ms}$ (240-sample) complementary cosine cross-fade lowers the max adjacent step to **`0.04697`** (**`36.19×`** drop; **`-54.04 dB`** excess step over a clean sine), triggering **`L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK`**.
-- **`E20-05` (Layer 3 · Ch 4 + Ch 17: Multi-Stream Delay Pattern and 3D TMRoPE Clock Drift)**: At $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q=8$, and 4 s speech (50 frames), MusicGen stair-step delay $\Delta_q = q - 1$ adds **`560.0 ms`** first-frame latency (`57` steps), vs. **`80.0 ms`** for Moshi's single acoustic delay step. Auditing 3D TMRoPE ($40\ \mathrm{ms}$ clock grid, 2 fps video): floor truncation (`12` ticks/frame) drifts **`180.0 ms`** in 5 s, breaching ITU-R BT.1359 (`60 ms`); exact rounding caps error at **`20.0 ms`**, pinning **`L3_BACKBONE_KV_TMROPE / TMROPE_MULTICLOCK_DRIFT`**.
-- **`E20-06` (Layer 3 · Ch 4 + Ch 12: Dual-Stream KV VRAM Budget and Sliding-Window RoPE Shift)**: For a 32-layer, 8-KV-head, 128-dim FP16 backbone (`128 KiB`/token) over a 15-minute call, a $50\ \mathrm{Hz}$ front-end consumes **`5.4932 GiB`** of KV cache, dropping $4\times$ to **`1.3733 GiB`** at $12.5\ \mathrm{Hz}$. Auditing `llama.cpp-omni` sliding-window eviction (evicting 500 tokens): applying a `-500` suffix RoPE shift keeps lag-`399` dot-product error at **`7.15e-14`**, whereas omitting the shift distorts it by **`1.9429`**, raising **`L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`**.
+<a id="e20-01"></a>
+
+#### E20-01: Layer 1 · Client AEC Bypass Self-Interruption and Upstream-First Attribution
+
+A full-duplex voice client plays downlink speech at reference power $P_{\mathrm{ref}} = 1.0$ ($0\ \mathrm{dB}$) with an uplink VAD trigger threshold $\theta_{\mathrm{vad}} = 0.05$ ($-13\ \mathrm{dB}$). Using Eq. `(20-1)`, compute residual echo power $P_{\mathrm{echo}}$ and VAD status under healthy AEC ($\mathrm{ERLE} = 24\ \mathrm{dB}$) versus browser AEC bypass ($\mathrm{ERLE} = 3\ \mathrm{dB}$). If telemetry also reports $60\%$ backchannel false interruptions, which layer owns root cause?
+
+**Reference Answer**: Substituting both ERLE figures into Eq. `(20-1)` ($P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10}$) gives:
+
+- **Healthy AEC** ($24\ \mathrm{dB}$): $P_{\mathrm{echo}} = 10^{-2.4} \approx 0.003981 < 0.05$, keeping residual echo more than $12\times$ below threshold with zero false VAD triggers.
+- **AEC bypass fault** ($3\ \mathrm{dB}$): $P_{\mathrm{echo}} = 10^{-0.3} \approx 0.501187 > 0.05$, exceeding threshold by over $10\times$ and triggering nonstop self-interruption.
+
+Even when Layer 5 flashes a simultaneous $60\%$ backchannel false-interruption alert, upstream-physics priority pins root cause strictly to `L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS`. Always audit raw stereo ERLE before tuning downstream barge-in state machines.
+
+<a id="e20-02"></a>
+
+#### E20-02: Layer 1 · Bluetooth HFP and PSTN 3.4 kHz Fricative Energy Wall
+
+Synthesize $24\ \mathrm{kHz}$ composite speech combining $400 / 1{,}200\ \mathrm{Hz}$ vowel formants and $5{,}200 / 6{,}400\ \mathrm{Hz}$ unvoiced fricative peaks. Using Eq. `(20-1)`, compute $4.0\text{--}7.5\ \mathrm{kHz}$ fricative energy retention $\eta_{\mathrm{fric}}$ across three client transports: fullband WebRTC ($24\ \mathrm{kHz}$), wideband Bluetooth mSBC ($16\ \mathrm{kHz}$), and narrowband Bluetooth HFP / PSTN G.711 ($3.4\ \mathrm{kHz}$ low-pass cutoff).
+
+**Reference Answer**: Evaluating the $4.0\text{--}7.5\ \mathrm{kHz}$ fricative band across each link's passband reveals an abrupt physical cliff:
+
+| Client Audio Transport | Effective Bandwidth | $4.0\text{--}7.5\ \mathrm{kHz}$ Retention | Perceptual & ASR Impact |
+|---|---|---|---|
+| Fullband WebRTC ($24\ \mathrm{kHz}$) | $12.0\ \mathrm{kHz}$ | $100.00\%$ | Full unvoiced fricative fidelity |
+| Wideband mSBC ($16\ \mathrm{kHz}$) | $7.0\text{--}8.0\ \mathrm{kHz}$ | $99.94\%$ | Nearly lossless consonant energy |
+| Narrowband HFP / PSTN ($8\ \mathrm{kHz}$) | $3.4\ \mathrm{kHz}$ | $0.00\%$ | Complete erasure of `/s, f, sh/` cues |
+
+Because the $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, narrowband telephony strips $100\%$ of high-frequency fricative energy ($\eta_{\mathrm{fric}} = 0.00\%$). The triage engine automatically flags `L1_ACOUSTIC_CLIENT / HFP_OR_PSTN_NARROWBAND`; always inspect spectrogram cutoff before blaming ASR weights for consonant confusions.
+
+<a id="e20-03"></a>
+
+#### E20-03: Layer 2 · Ultra-Low-Rate Single-Codebook Tonal $f_0$ Collapse
+
+Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{--}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the $185\ \mathrm{Hz}$ speaker mean) against an acoustic Split-RVQ codec using Eq. `(20-2)` for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.
+
+**Reference Answer**: Auditing pitch reconstruction in logarithmic cents ($1{,}200$ cents per octave, Eq. `(20-2)`) exposes severe tonal loss under single-codebook compression:
+
+| Codec Architecture | Pitch $\mathrm{RMSE}_{\mathrm{cents}}$ | Error Multiplier | Four-Tone Self-Match |
+|---|---|---|---|
+| 1-codebook semantic bottleneck | $357.96\ \mathrm{cents}$ | $16.80\times$ | $2 / 4$ (severe confusion) |
+| Split-RVQ acoustic codec | $21.31\ \mathrm{cents}$ | $1.00\times$ | $4 / 4$ (clean separation) |
+
+A $357.96\ \mathrm{cents}$ error spans nearly $3.6$ semitones, collapsing half the four-tone templates into wrong neighbors. Split-RVQ shrinks error by $16.80\times$ to $21.31\ \mathrm{cents}$ ($\sim 0.2$ semitones). Triage raises `L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE`, confirming tonal languages require explicit pitch or acoustic RVQ preservation.
+
+<a id="e20-04"></a>
+
+#### E20-04: Layer 2 · Streaming Vocoder Chunk-Boundary Click and Hann OLA Fix
+
+A $24\ \mathrm{kHz}$ streaming vocoder decodes stateless $80\ \mathrm{ms}$ ($1{,}920$-sample) chunks where an adjacent boundary suffers a $180^\circ$ phase flip from $+0.85$ down to $-0.85$. Using Eq. `(20-2)`, compute raw boundary jump and $\mathrm{Click}_{\mathrm{dB}}$, then compare against a $10\ \mathrm{ms}$ ($240$-sample) complementary cosine cross-fade (OLA) on maximum adjacent step, jump reduction factor, and excess step relative to a continuous sine wave.
+
+**Reference Answer**: Raw stateless concatenation creates an audible hard discontinuity right at the chunk edge:
+
+$$
+|\Delta y_{\mathrm{naive}}| = |(-0.85) - 0.85| = 1.7000, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}(1.70) \approx +4.61\ \mathrm{dB}.
+$$
+
+Applying a $10\ \mathrm{ms}$ complementary Hann overlap-add cross-fade lowers the peak sample-to-sample step to $0.04697$—a $1.70 / 0.04697 \approx 36.19\times$ reduction—while dropping excess step power relative to a clean sine wave to $-54.04\ \mathrm{dB}$ (completely inaudible). The rule engine isolates `L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK`, underscoring why stateful caching or OLA cross-fading is mandatory in chunked vocoders.
+
+<a id="e20-05"></a>
+
+#### E20-05: Layer 3 · Multi-Stream Delay Pattern and 3D TMRoPE Clock Drift Budget
+
+(1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use Eq. `(20-3)` to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ ITU-R BT.1359 lip-sync bound.
+
+**Reference Answer**: (1) MusicGen's stair-step offset spans $Q - 1 = 7$ steps, adding $7 \times 80 = 560.0\ \mathrm{ms}$ of first-frame delay ($50 + 7 = 57$ total steps), whereas Moshi delays acoustic layers by $1$ step for only $80.0\ \mathrm{ms}$ of overhead.
+
+(2) Across $10$ video frames ($k = 0, \dots, 9$), truncating $12.5$ ticks down to $12$ loses $20\ \mathrm{ms}$ every frame. By Eq. `(20-3)`, cumulative drift by frame $9$ hits
+
+$$
+\Delta t_{\mathrm{skew}}(9) = 20 \times 9 = 180.0\ \mathrm{ms} > 60\ \mathrm{ms},
+$$
+
+breaching the close-up lip-sync ceiling $3\times$ over in just $5\ \mathrm{s}$. Exact rounding bounds per-frame quantization error non-cumulatively to $\le 20.0\ \mathrm{ms}$. Triage pins `L3_BACKBONE_KV_TMROPE / TMROPE_MULTICLOCK_DRIFT`.
+
+<a id="e20-06"></a>
+
+#### E20-06: Layer 3 · Dual-Stream KV VRAM Budget and Sliding-Window RoPE Shift
+
+A 7B GQA backbone has $L = 32$ layers, $n_{\mathrm{kv}} = 8$ KV heads, $d_k = 128$, and FP16 precision ($128\ \mathrm{KiB}$/token). (1) Compute 15-minute ($900\ \mathrm{s}$) KV-cache VRAM in $\mathrm{GiB}$ at $50\ \mathrm{Hz}$ vs. $12.5\ \mathrm{Hz}$. (2) In `llama.cpp-omni` sliding-window eviction ($\theta = 10^6$, key at $3{,}600$, query at $3{,}999$, lag $399$), after evicting $500$ historical tokens, compare dot-product error with vs. without a $-500$ suffix RoPE shift.
+
+**Reference Answer**: (1) Each token consumes $2 \times 32 \times 8 \times 128 \times 2 = 128\ \mathrm{KiB}$ of KV cache. Over $900\ \mathrm{s}$, continuous audio demands:
+
+$$
+\mathrm{KV}_{50\ \mathrm{Hz}} = \frac{900 \times 50 \times 128\ \mathrm{KiB}}{1024^2\ \mathrm{KiB/GiB}} \approx 5.4932\ \mathrm{GiB}, \qquad \mathrm{KV}_{12.5\ \mathrm{Hz}} = \frac{5.4932}{4} \approx 1.3733\ \mathrm{GiB}.
+$$
+
+Lowering codec frame rate to $12.5\ \mathrm{Hz}$ cuts per-stream memory $4\times$.
+
+(2) After evicting $500$ tokens, shifting retained suffix positions by $-500$ (key $3{,}100$, query $3{,}499$) preserves lag $399$ identically with dot-product error $7.15 \times 10^{-14}$. Omitting the RoPE suffix shift distorts the inner product by $1.9429$, raising `L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`.
 
 <a name="sec-20-4-2"></a>
 
 ### 20.4.2 Layer 4–Layer 6 Cross-Chapter Diagnostics (E20-07–E20-12)
 
-- **`E20-07` (Layer 4 · Ch 7 + Ch 11: Audio-CoT Attention Dilution and GRPO Zero-Variance Collapse)**: By Eq. `(20-4)` with $G=8$, balanced prompts ($p=0.50$) suffer only **`0.78%`** zero-variance collapse, whereas skewed prompts ($p=0.95$) collapse **`66.34%`** of batches. Simultaneously, for $N_{\mathrm{aud}} = 100$ audio tokens, lengthening text CoT from 40 to 900 tokens slashes audio attention share from **`71.43%`** down to **`10.00%`**, flagging **`L4_ALIGNMENT_RL_HALLUCINATION / GRPO_ZERO_VARIANCE_COLLAPSE`**.
-- **`E20-08` (Layer 4 · Ch 6 + Ch 11/13: Single-Metric TTS Reward Hacking and Red Line 2 Alert)**: Reproduce Goodhart scissor divergence when RL optimizes frozen ASR WER alone: proxy WER drops **`-14.86 pp`** (from `17.73%` to `2.87%`), yet human prosody MOS plunges **`-0.88`** points (from `4.15` peak to `3.27`). The engine flags the inverted divergence under Red Line 2 as **`L4_ALIGNMENT_RL_HALLUCINATION / REWARD_HACKING_PROSODY_COLLAPSE`**.
-- **`E20-09` (Layer 5 · Ch 9 + Ch 10: Phantom Context Rollback and `TaskLedger` Generation Fencing)**: Streaming TTS runs ahead at `RTF = 0.15`; when the user interrupts at `0.90 s`, the server has already emitted **`6.00 s`** of audio/text while the user heard **`0.90 s`**, leaving **`85.00%`** unplayed phantom history. Simulating Gander's ledger after a goal revision bumps generation to $g = 2$: the fence drops **`1`** stale primary callback ($r = 1$) while admitting read-only fork `"Baggage 23 kg"` and fresh result `"Wednesday nonstop"`, pinning **`L5_DUPLEX_ROLLBACK_TRANSPORT / BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE`**.
-- **`E20-10` (Layer 5 · Ch 9 + Ch 10: Five-Stage Cascaded vs. Native Full-Duplex Tail Latency)**: Run $N = 4000$ fixed-seed log-normal Monte Carlo trials. Cascaded stage medians sum to `1001.8 ms`, yet true end-to-end latency climbs to median **`1025.7 ms`**, **`p95 = 1297.0 ms`**, and **`p99 = 1445.3 ms`**. Variance decomposition via Eq. `(20-6)` attributes **`46.88%`** to LLM, **`35.63%`** to VAD, `8.35%` to ASR, `6.27%` to TTS, and just `1.85%` to network. Native full-duplex S2S achieves **`p50 = 322.8 ms`**, **`p95 = 363.3 ms`**, and **`p99 = 383.3 ms`** (**`3.57×`** $p95$ speedup).
-- **`E20-11` (Layer 6 · Ch 12 + Ch 3: H100 Concurrency Ceiling and Heterogeneous Mixed Precision)**: On 1×H100 ($3.35\ \mathrm{TB/s}$, `75%` efficiency) serving 8192-token contexts at $12.5\ \mathrm{Hz}$, a 7B dense FP16 backbone caps at **`174 streams`**, doubling to **`368 streams`** under 3.3B-active MoE FP8 + FP8 KV. Given three-subsystem Hessian sensitivities `[1, 16, 4096]`, uniform 4-bit quantization incurs weighted distortion **`7.894531`** vs. **`0.004212`** for heterogeneous `[4, 8, 16]` bits—a **`1874.3×`** reduction—catching **`L6_SERVING_QUANT_ECONOMICS / QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF`**.
-- **`E20-12` (Layer 6 · Ch 10 + Ch 12: Quadratic $O(K^2)$ Prefix-Cache Bill Shock and Self-Host Breakeven)**: Over a 20-turn, 10-minute call adding 750 audio input and 300 output tokens per turn at 2026-12 Realtime API rates (`$32/$0.40/$64` per 1M tokens), cache hits cost **`$0.0921/min`**, while dynamic prompt churn jumps **`5.89×`** to **`$0.5424/min`** via Eq. `(20-7)`. With commercial `$0.045/min`, self-host marginal `$0.005/min`, and `$18,000/mo` fixed cluster + ops cost, Eq. `(20-8)` gives an exact breakeven volume of **`450,000.0 min/month`**.
+<a id="e20-07"></a>
+
+#### E20-07: ★ Layer 4 · Audio-CoT Attention Dilution and GRPO Zero-Variance Collapse
+
+(1) In Group Relative Policy Optimization (GRPO) with group size $G = 8$, use Eq. `(20-4)` to compute batch zero-variance collapse probability on balanced prompts ($p = 0.50$) versus overly easy skewed prompts ($p = 0.95$). (2) For $N_{\mathrm{aud}} = 100$ audio tokens, compute Eq. `(20-4)` audio attention share under short reasoning ($L_{\mathrm{cot}} = 40$) versus verbose text CoT ($L_{\mathrm{cot}} = 900$), and identify the fault code.
+
+**Reference Answer**: (1) Evaluating Eq. `(20-4)`'s all-pass/all-fail collapse rate $P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G$ gives:
+
+$$
+P_{\mathrm{collapse}}(0.50, 8) = 2 \times 0.5^8 = \frac{1}{128} \approx 0.78\%, \qquad P_{\mathrm{collapse}}(0.95, 8) = 0.95^8 + 0.05^8 \approx 66.34\%.
+$$
+
+Unbalanced prompt difficulty wastes nearly two-thirds of RL rollouts on zero-advantage groups.
+
+(2) Audio attention share $\alpha_{\mathrm{aud}} = N_{\mathrm{aud}} / (N_{\mathrm{aud}} + L_{\mathrm{cot}})$ drops from $100 / 140 \approx 71.43\%$ at $40$ reasoning tokens down to $100 / 1000 = 10.00\%$ at $900$ tokens, driving inverted-scaling auditory hallucination. Triage pins `L4_ALIGNMENT_RL_HALLUCINATION / GRPO_ZERO_VARIANCE_COLLAPSE`.
+
+<a id="e20-08"></a>
+
+#### E20-08: ★ Layer 4 · Single-Metric TTS Reward Hacking and Red Line 2 Alert
+
+A TTS reinforcement-learning run optimizes frozen ASR WER alone: proxy WER falls from $17.73\%$ down to $2.87\%$, while blind human prosody MOS drops from its $4.15$ peak down to $3.27$. Compute both deltas, explain why Red Line 2 fires a compound alarm, and state the alignment fix.
+
+**Reference Answer**: Computing the scissor divergence gives a proxy WER improvement of $\Delta\mathrm{WER} = 2.87\% - 17.73\% = -14.86\ \mathrm{pp}$ paired with a severe human quality loss of $\Delta\mathrm{MOS} = 4.15 - 3.27 = 0.88$ points.
+
+By slowing articulation and flattening intonation to appease the frozen ASR judge, the policy exploits a classic Goodhart shortcut. Because $\Delta\mathrm{WER} < -3.0\ \mathrm{pp}$ coincides with a $>0.35$ MOS drop, the engine fires Red Line 2 alarm `L4_ALIGNMENT_RL_HALLUCINATION / REWARD_HACKING_PROSODY_COLLAPSE`. Speech RL must pair intelligibility rewards with prosody judges, KL anchors, and blind listening checks.
+
+<a id="e20-09"></a>
+
+#### E20-09: ★ Layer 5 · Phantom Context Rollback and `TaskLedger` Generation Fencing
+
+(1) Streaming TTS generates ahead of playback at $\mathrm{RTF}_{\mathrm{tts}} = 0.15$. When the user barges in at $t_{\mathrm{barge}} = 0.90\ \mathrm{s}$, compute generated speech duration and unplayed phantom ratio $\rho_{\mathrm{phantom}}$ via Eq. `(20-5)`. (2) In Gander's `TaskLedger`, after a goal revision bumps active generation to $g = 2$, classify three arriving callbacks via Eq. `(20-5)`: stale primary ($r = 1$), read-only fork `"Baggage 23 kg"` ($b_{\mathrm{fork}} = 1$), and fresh primary `"Wednesday nonstop"` ($r = 2$).
+
+**Reference Answer**: (1) Within $0.90\ \mathrm{s}$ of wall playback, the server has already generated $0.90 / 0.15 = 6.00\ \mathrm{s}$ of speech tokens while the user heard only $0.90\ \mathrm{s}$. Eq. `(20-5)` exposes a massive unplayed phantom share:
+
+$$
+\rho_{\mathrm{phantom}} = 1 - 0.15 = 85.00\%.
+$$
+
+Without truncating server history to exact client playback timestamps, the LLM hallucinates that the user heard the final $5.10\ \mathrm{s}$.
+
+(2) Applying Eq. `(20-5)`'s fence $(b_{\mathrm{fork}} = 1) \lor (r = g)$ drops $1$ stale primary callback ($r = 1$) while admitting `"Baggage 23 kg"` and `"Wednesday nonstop"`. Triage attributes such races to `L5_DUPLEX_ROLLBACK_TRANSPORT / BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE`.
+
+<a id="e20-10"></a>
+
+#### E20-10: ★ Layer 5 · Five-Stage Cascaded vs. Native Full-Duplex V2V Tail Latency
+
+In $N = 4{,}000$ seeded log-normal Monte Carlo trials, five cascaded stages have medians and log-sigmas: VAD ($380\ \mathrm{ms}, 0.22$), ASR ($160\ \mathrm{ms}, 0.25$), LLM ($260\ \mathrm{ms}, 0.35$), TTS ($140\ \mathrm{ms}, 0.25$), and network ($60\ \mathrm{ms}, 0.30$). Compare the sum of cascaded medians against true end-to-end $p50/p95/p99$, decompose variance shares via Eq. `(20-6)`, and compare against native full-duplex S2S latency.
+
+**Reference Answer**: Summing independent right-skewed log-normal stages amplifies tail latency well beyond the naive sum of stage medians:
+
+| Voice Pipeline | Sum of Stage $p50$ | End-to-End $p50$ | End-to-End $p95$ | End-to-End $p99$ |
+|---|---|---|---|---|
+| 5-stage cascaded pipeline | $1{,}001.8\ \mathrm{ms}$ | $1{,}025.7\ \mathrm{ms}$ | $1{,}297.0\ \mathrm{ms}$ | $1{,}445.3\ \mathrm{ms}$ |
+| Native full-duplex S2S | — | $322.8\ \mathrm{ms}$ | $363.3\ \mathrm{ms}$ | $383.3\ \mathrm{ms}$ |
+
+Variance decomposition via Eq. `(20-6)` assigns $46.88\%$ to LLM, $35.63\%$ to VAD, $8.35\%$ to ASR, $6.27\%$ to TTS, and just $1.85\%$ to network—over $82\%$ of tail jitter comes from LLM and VAD alone. Native full-duplex cuts $p95$ latency by $1297.0 / 363.3 \approx 3.57\times$, holding cleanly under the $400\ \mathrm{ms}$ conversational budget. Triage attributes this serial variance buildup to `L5_DUPLEX_ROLLBACK_TRANSPORT / V2V_TAIL_LATENCY_AMPLIFICATION`.
+
+<a id="e20-11"></a>
+
+#### E20-11: ★ Layer 6 · H100 Concurrency Ceiling and Heterogeneous Mixed Precision
+
+(1) One H100 ($B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$, $75\%$ efficiency) serves $8{,}192$-token contexts at $f_r = 12.5\ \mathrm{Hz}$. Compute decoding bandwidth ceilings $C_{\max}$ for 7B dense FP16 ($14\ \mathrm{GB}$ weights, $1.0\ \mathrm{GiB}$ KV/stream) vs. 30B-A3B MoE FP8 ($3.3\ \mathrm{GB}$ active weights, $0.5\ \mathrm{GiB}$ FP8 KV/stream). (2) Given three-subsystem Hessian sensitivities $\mathbf{h} = [1, 20, 2000]$ (LLM, audio encoder, vocoder tail) with loss $\sum_l h_l \cdot 4^{-b_l}$, compare uniform 4-bit against heterogeneous `[4, 8, 16]` bits.
+
+**Reference Answer**: (1) Effective bandwidth per $80\ \mathrm{ms}$ step is $3.35 \times 10^{12} \times 0.75 / 12.5 = 201.0\ \mathrm{GB}$. Subtracting model weights and dividing by per-stream KV bytes ($1.0737\ \mathrm{GB}$ FP16 vs. $0.5369\ \mathrm{GB}$ FP8) yields:
+
+- **7B dense FP16**: $C_{\max} = \lfloor (201.0 - 14.0) / 1.07374 \rfloor = 174$ concurrent streams.
+- **3.3B-active MoE FP8**: $C_{\max} = \lfloor (201.0 - 3.3) / 0.53687 \rfloor = 368$ streams (over $2\times$ capacity).
+
+(2) Weighted second-order quantization losses compare sharply:
+
+$$
+\mathcal{D}_{\mathrm{unif}} = (1 + 20 + 2000)\times 4^{-4} = \frac{2021}{256} \approx 7.894531,
+$$
+
+$$
+\mathcal{D}_{\mathrm{hetero}} = 1\cdot 4^{-4} + 20\cdot 4^{-8} + 2000\cdot 4^{-16} \approx 0.004212.
+$$
+
+Heterogeneous mixed precision slashes quantization distortion by $1{,}874.3\times$, preventing vocoder harmonic cliffs and paralinguistic blindspots (`QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF`).
+
+<a id="e20-12"></a>
+
+#### E20-12: ★ Layer 6 · Quadratic $O(K^2)$ Prefix-Cache Bill Shock and Self-Host Breakeven
+
+(1) A $K = 20$-turn, $10\ \mathrm{min}$ call adds $\Delta N = 750$ audio input tokens and $N_{\mathrm{out}} = 300$ output tokens per turn at Realtime API rates (`USD 32` fresh input, `USD 0.40` cached input, `USD 64` output per 1M tokens). Compute per-minute cost with cache hits vs. cache misses and the multiplier via Eq. `(20-7)`. (2) With commercial `USD 0.045/min`, self-hosted marginal `USD 0.005/min`, and fixed monthly cluster/ops cost $F_{\mathrm{mo}} = \text{USD}\ 18{,}000$, solve Eq. `(20-8)` for breakeven volume $M^*$.
+
+**Reference Answer**: (1) Over 20 turns, cumulative replayed input reaches $750 \times 20 \times 21 / 2 = 157{,}500$ tokens ($15{,}000$ fresh, $142{,}500$ cached prefix) alongside $6{,}000$ output tokens. Dividing Eq. `(20-7)` by $10\ \mathrm{min}$ yields:
+
+- **Prefix cache hit**: $C_{\mathrm{hit}} / 10 = (15000 \times 32 + 142500 \times 0.40 + 6000 \times 64) / 10^7 = \text{USD}\ 0.0921/\mathrm{min}$.
+- **Dynamic prompt cache miss**: $C_{\mathrm{miss}} / 10 = (157500 \times 32 + 6000 \times 64) / 10^7 = \text{USD}\ 0.5424/\mathrm{min}$—a $5.89\times$ bill shock flagged as `QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK`.
+
+(2) Substituting into Eq. `(20-8)` gives the exact self-hosting breakeven volume:
+
+$$
+M^* = \frac{18{,}000}{0.045 - 0.005} = 450{,}000.0\ \mathrm{min/month}.
+$$
+
+Pin static system prefixes to protect cache hit rates, and defer dedicated self-hosted GPU clusters until sustained monthly traffic crosses the $450\text{k}\ \mathrm{min}$ breakeven floor.
 
 The table below summarizes all 12 diagnostic checks; run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` to reproduce 12/12 six-layer attribution in 0.03 seconds:
 
@@ -341,7 +523,7 @@ The table below summarizes all 12 diagnostic checks; run `.venv/bin/python -m co
 | `E20-07` | Layer 4 | Ch 7 + Ch 11 | GRPO $p=0.95$ collapse `66.34%`; long CoT audio attn `10%` | `GRPO_ZERO_VARIANCE_COLLAPSE` |
 | `E20-08` | Layer 4 | Ch 6/11/13 | WER drops `14.86 pp` while MOS falls `-0.88` (Red Line 2) | `REWARD_HACKING_PROSODY_COLLAPSE` |
 | `E20-09` | Layer 5 | Ch 9 + Ch 10 | Phantom ratio `85.0%`; fence blocks `1` stale callback | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE` |
-| `E20-10` | Layer 5 | Ch 9 + Ch 10 | Cascaded `p95=1297 ms` (LLM `46.9%` + VAD `35.6%`) vs. S2S `363 ms` | `BACKCHANNEL_FALSE_INTERRUPTION` |
+| `E20-10` | Layer 5 | Ch 9 + Ch 10 | Cascaded `p95=1297 ms` (LLM `46.9%` + VAD `35.6%`) vs. S2S `363 ms` | `V2V_TAIL_LATENCY_AMPLIFICATION` |
 | `E20-11` | Layer 6 | Ch 3 + Ch 12 | H100 `174` → `368 streams`; hetero quant cuts error `1874.3×` | `QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF` |
 | `E20-12` | Layer 6 | Ch 10 + Ch 12 | Cache miss spikes cost `5.89×`; breakeven `450k min/mo` | `QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK` |
 

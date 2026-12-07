@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "figure": "fig01_ch00_sampling_aliasing.png",
+  "chapter": "ch00",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "f_true_hz": 6500.0,
+    "f_s_hz": 8000.0,
+    "f_nyq_hz": 4000.0,
+    "f_alias_hz": 1500.0,
+    "sample_points_alias_max_diff": 0.0,
+    "bits": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      24
+    ],
+    "sqnr_theoretical_db": [
+      25.84331224,
+      37.88451207,
+      49.9257119,
+      61.96691172,
+      74.00811155,
+      86.04931138,
+      98.0905112,
+      122.17291086,
+      146.25531051
+    ],
+    "sqnr_empirical_db": [
+      23.24384078,
+      36.39670379,
+      49.11934844,
+      61.5463366,
+      73.79119757,
+      85.91508317,
+      98.063844,
+      122.11425011,
+      146.16540526
+    ],
+    "sqnr_max_abs_diff_db": 2.59947147
+  }
+}

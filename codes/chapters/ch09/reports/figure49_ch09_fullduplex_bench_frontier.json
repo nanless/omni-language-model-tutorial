@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "figure": "fig49_ch09_fullduplex_bench_frontier.png",
+  "chapter": "ch09",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+    "reports/snapshots/2026-12.json": "3588a5547106169b15b4cbc8520874934d7568f08cd2ec58f856239ef45ec6b5",
+    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+  },
+  "metrics": {
+    "models": [
+      "dGSLM (Baseline)",
+      "Moshi (7B)",
+      "Freeze-Omni",
+      "Gemini Live (v1 baseline)",
+      "NVIDIA PersonaPlex",
+      "NVIDIA NemotronLabs VoiceChat (11B)"
+    ],
+    "pareto_points": [
+      [
+        "dGSLM (Baseline)",
+        0.352,
+        0.066,
+        0.201
+      ],
+      [
+        "Moshi (7B)",
+        0.265,
+        0.015,
+        0.765
+      ],
+      [
+        "Freeze-Omni",
+        0.953,
+        0.358,
+        3.615
+      ],
+      [
+        "Gemini Live (v1 baseline)",
+        1.301,
+        0.745,
+        3.376
+      ],
+      [
+        "NVIDIA PersonaPlex",
+        0.07,
+        0.416,
+        4.21
+      ],
+      [
+        "NVIDIA NemotronLabs VoiceChat (11B)",
+        0.448,
+        0.847,
+        4.33
+      ]
+    ]
+  }
+}

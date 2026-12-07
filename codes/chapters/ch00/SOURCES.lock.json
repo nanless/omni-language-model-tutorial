@@ -1,7 +1,9 @@
 {
   "schema_version": "2.0",
   "verified_date": "2026-12-07",
+  "commit_verified_date": "2026-12-08",
   "total_repositories": 141,
+  "notes": "Fixed source revisions for independent local Layer-2 research checkouts. Acquisition does not imply runtime validation, compilation, or redistribution permission. LFS objects, submodules, and common model/audio/video/archive binaries are omitted in new sparse working trees; code, weights, training corpora, and embedded dependencies retain their respective four-layer license terms.",
   "denylisted_arxiv_ids": [
     "2409.15258",
     "2502.03613",
@@ -22,7 +24,19 @@
       "data_or_dep_notes": "Commercial OK with attribution",
       "capabilities": "**Mimi** streaming 12.5 Hz 8-RVQ split semantic/acoustic neural codec (24 kHz, 80 ms frame) + **Moshi** 7B full-duplex S2S model (PyTorch, MLX, Rust Candle).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "e6a55d2722a65870ef52a6c9f6ecfc0e90f38362",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE-APACHE",
+        "README.md",
+        "moshi",
+        "moshi_mlx",
+        "scripts"
+      ]
     },
     {
       "id": "C1-02",
@@ -36,7 +50,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "**DAC** high-fidelity universal neural audio codec (16/24/44.1 kHz RVQ with factorized & L2-normalized codes); standard acoustic baseline.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c7cfc5d2647e26471dc394f95846a0830e7bec34",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "scripts",
+        "conf",
+        "dac"
+      ]
     },
     {
       "id": "C1-03",
@@ -50,7 +77,18 @@
       "data_or_dep_notes": "Weights non-commercial; train from scratch for commercial",
       "capabilities": "**EnCodec** 24 kHz mono & 48 kHz stereo RVQ neural audio codec (1.5–24 kbps); foundational codec for VALL-E, AudioCraft, Bark.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "0e2d0aed29362c8e8f52494baf3e6f99056b214f",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "encodec"
+      ]
     },
     {
       "id": "C1-04",
@@ -64,7 +102,20 @@
       "data_or_dep_notes": "Check HuBERT distillation lineage",
       "capabilities": "**SpeechTokenizer**: unified 8-RVQ speech tokenizer distilling HuBERT semantic info into RVQ-1 and acoustic detail into RVQ-2..8 (50 Hz, 16 kHz).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "30c96fb32a9fc06a2258c98119e237def051e46c",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "speechtokenizer",
+        "scripts",
+        "config"
+      ]
     },
     {
       "id": "C1-05",
@@ -78,7 +129,20 @@
       "data_or_dep_notes": "Verify upstream dataset terms per checkpoint",
       "capabilities": "**WavTokenizer**: ultra-low-bitrate single-quantizer (1 codebook, 40/75 tokens/s, 0.48–0.9 kbps) acoustic codec for speech, audio & music.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "5cf440d91ac420ca338f117b7003a77450d64730",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "configs",
+        "data",
+        "decoder"
+      ]
     },
     {
       "id": "C1-06",
@@ -92,7 +156,20 @@
       "data_or_dep_notes": "Non-commercial weights; Wav2Vec2-BERT backbone",
       "capabilities": "**X-Codec-2.0**: single-codebook FSQ (65,536 vocab, ~99% usage), 50 Hz 16 kHz multilingual semantic-acoustic tokenizer powering LLaSA; HF `xcodec2-hf`.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "e5d3b2601146b20da39fc2f7c5a1db1418292138",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "common",
+        "config",
+        "criterions"
+      ]
     },
     {
       "id": "C1-07",
@@ -106,7 +183,19 @@
       "data_or_dep_notes": "Upstream WavLM feature extraction",
       "capabilities": "**FocalCodec**: ultra-low-bitrate (0.16–0.65 kbps) single-codebook binary spherical quantization (BSQ) speech codec using focal modulation (12.5/25/50 Hz).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "912b7f2c0cd43d54a8aed296bbcc925dec7d4ea3",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "focalcodec",
+        "audios"
+      ]
     },
     {
       "id": "C1-08",
@@ -120,7 +209,19 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "**ZipCodec**: compact, fast neural speech codec by the FocalCodec author optimized for low-bitrate speech language modeling.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7196abdba18eed95787fe5d2f72e1486a9c3751a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "zipcodec",
+        "audios"
+      ]
     },
     {
       "id": "C1-09",
@@ -134,7 +235,18 @@
       "data_or_dep_notes": "Permissive commercial",
       "capabilities": "**MiMo-Audio-Tokenizer**: 1.2B pure-Transformer 25 Hz 20-RVQ internal (first 8 RVQ layers = 200 tok/s modeled by MiMo-Audio-7B) tokenizer jointly optimized for semantic understanding & waveform reconstruction.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "3db97e726f5fbc15f556e97ed6fe8bbd3f185c54",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "mimo_audio_tokenizer"
+      ]
     },
     {
       "id": "C1-10",
@@ -148,7 +260,19 @@
       "data_or_dep_notes": "Explicitly trained for commercial SLM clearance",
       "capabilities": "**NeuCodec**: 50 Hz single-codebook FSQ (65,536 vocab, 0.8 kbps) 24 kHz speech codec built specifically without NC data taint for commercial SLMs.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "ed3e6cd1bdc374ce14a21355e5eee66a777149ce",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "neucodec",
+        "onnx"
+      ]
     },
     {
       "id": "C1-11",
@@ -162,7 +286,19 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "**Whisper** (tiny through `large-v3` & `large-v3-turbo`): 50 Hz log-Mel Conformer/Transformer audio encoder widely reused as the speech tower in Omni LLMs.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "86098128c0b4f24f0e2aa2994de830614b474227",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "whisper",
+        "data"
+      ]
     },
     {
       "id": "C1-12",
@@ -176,7 +312,19 @@
       "data_or_dep_notes": "Verify hosted `.pt` checkpoint provenance for strict enterprise",
       "capabilities": "Houses **WavLM** (Base/Large self-supervised speech representations) and **BEATs** (iterative acoustic audio tokenizer/encoder for general audio events).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "31c5b904ca1bf2afb4c234a6675c683a4e5fc7cd",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "unilm-v1",
+        "unilm",
+        "Diff-Transformer"
+      ]
     },
     {
       "id": "C1-13",
@@ -190,7 +338,20 @@
       "data_or_dep_notes": "LibriSpeech-trained",
       "capabilities": "**BigCodec**: scaled-up (159M param) single-codebook VQ neural speech codec achieving high perceptual quality at 1.04 kbps (80 Hz, 16 kHz).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "09845ab1f5bc7a3d1589c16de820ef15bc2afefe",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "common",
+        "config",
+        "criterions"
+      ]
     },
     {
       "id": "C1-14",
@@ -204,7 +365,18 @@
       "data_or_dep_notes": "Pure PyTorch module",
       "capabilities": "Canonical reference implementations of **RVQ**, **FSQ**, **LFQ**, **BSQ**, **SimVQ**, and **Grouped RVQ** used across modern neural audio codecs.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "649c7a79962a217d32d8f9ba85bfa23fbe114036",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "vector_quantize_pytorch"
+      ]
     },
     {
       "id": "C1-15",
@@ -218,7 +390,20 @@
       "data_or_dep_notes": "Legacy (superseded by `fairseq2` for new training)",
       "capabilities": "Canonical reference code & checkpoints for **wav2vec 2.0**, **HuBERT**, and **w2v-BERT**, still widely used for discrete semantic unit extraction & k-means.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "3d262bb25690e4eb2e7d3c1309b1e9c406ca4b99",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "fairseq",
+        "fairseq_cli",
+        "scripts"
+      ]
     },
     {
       "id": "C2-01",
@@ -232,7 +417,19 @@
       "data_or_dep_notes": "Do not deploy 3B commercially",
       "capabilities": "Thinker-Talker end-to-end omni model (text, image, audio, video in; streaming text + speech out) with TMRoPE time-aligned RoPE and block-wise DiT vocoder.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "d8a31ca56c0456b6edfcbcbf4bdbb6ae2200ef42",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "cookbooks",
+        "low-VRAM-mode",
+        "qwen-omni-utils"
+      ]
     },
     {
       "id": "C2-02",
@@ -246,7 +443,19 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**Qwen3-Omni-30B-A3B** (MoE Thinker-Talker, ~0.6B AuT audio encoder, 12.5 Hz multi-codebook causal ConvNet Talker, 119 text / 19 speech input / 10 speech output languages).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "e4235853125589c789f06a2dd83e9f4126df5e9d",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "cookbooks",
+        "web_demo.py",
+        "web_demo_captioner.py"
+      ]
     },
     {
       "id": "C2-03",
@@ -260,7 +469,20 @@
       "data_or_dep_notes": "Optional commercial registration questionnaire",
       "capabilities": "**MiniCPM-o 2.6 & 4.5** (~9B edge full-duplex omni: SigLIP2 + Whisper-medium + Qwen3-8B + CosyVoice2): simultaneous see/hear/speak, proactive triggers, voice cloning.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c338612890a93889f08be0155c62706c6e4d00ef",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "eval_mm",
+        "finetune",
+        "omnilmm"
+      ]
     },
     {
       "id": "C2-04",
@@ -274,7 +496,20 @@
       "data_or_dep_notes": "Custom commercial/usage terms",
       "capabilities": "End-to-end bilingual (ZH/EN) conversational voice model: 12.5 Hz Whisper-VQ speech tokenizer + 9B GLM-4 voice LLM + streaming flow-matching decoder.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "eb00ce9142e8d98b0ed7c57cd47e0d6d5dce9a1a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "cosyvoice",
+        "resources",
+        "speech_tokenizer"
+      ]
     },
     {
       "id": "C2-05",
@@ -288,7 +523,20 @@
       "data_or_dep_notes": "Qwen2.5-7B derivative notice",
       "capabilities": "**Kimi-Audio-7B** (Base & Instruct): universal audio foundation model fusing 12.5 Hz discrete semantic tokens + continuous Whisper features with flow-matching detokenizer.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "349251e1d8f4f98d58fda59246381faecd7392e0",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "pyproject.toml",
+        "requirements.txt",
+        "finetune_codes",
+        "kimia_infer",
+        "test_audios"
+      ]
     },
     {
       "id": "C2-06",
@@ -302,7 +550,20 @@
       "data_or_dep_notes": "Check model card notices per sub-checkpoint",
       "capabilities": "**Step-Audio-Chat** (130B) + **Step-Audio-TTS-3B**: dual-codebook (16.7 Hz linguistic + 25 Hz semantic interleaved) speech understanding & expressive singing/rap TTS.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "a52b94d85d418cd5bc736d696d310c990befbc79",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "cosyvoice",
+        "funasr_detach",
+        "speakers"
+      ]
     },
     {
       "id": "C2-07",
@@ -316,7 +577,18 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**Step-Audio-2-mini** (~8B): end-to-end native speech-to-speech LLM with audio RAG, search/tool calling, timbre switching, and low-latency streaming dialogue.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "76e272b56c3917a8d7188f18bbb5a65dfc8a0845",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "cosyvoice2",
+        "flashcosyvoice"
+      ]
     },
     {
       "id": "C2-08",
@@ -330,7 +602,19 @@
       "data_or_dep_notes": "Built on Qwen2.5-32B-Instruct + Qwen2 audio encoder",
       "capabilities": "**Step-Audio-R1** (33B audio CoT reasoning via Modality-Grounded Reasoning Distillation) & **Step-Audio-R1.1** (\"Dual-Brain\" streaming think-while-speaking).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c73a43cd1f64f07b5d68ef4a41a0b2e4125ae6f8",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "__pycache__",
+        "examples-vllm_r1.py",
+        "stepaudior1vllm.py"
+      ]
     },
     {
       "id": "C2-09",
@@ -344,7 +628,18 @@
       "data_or_dep_notes": "Paired with `MiMo-Audio-Tokenizer` (`C1-09`)",
       "capabilities": "**MiMo-Audio-7B** (Base & Instruct): patch-based audio language model demonstrating few-shot in-context audio learning across speech, sound & instruction tasks.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "380cb0379276b2c57f0c4d59d02c7f3e441e417c",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "src"
+      ]
     },
     {
       "id": "C2-10",
@@ -358,7 +653,16 @@
       "data_or_dep_notes": "Upstream Qwen Research / OPT-IML / OpenAI synthetic data NC terms",
       "capabilities": "**Audio Flamingo 1 / 2 / 3** (AF2/AF3): long-context audio/music/speech understanding & reasoning with AF-Whisper encoder and multi-turn audio QA.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "f4579633f5b7ceaa5001f44d49fce5247777ab1e",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "incl_licenses"
+      ]
     },
     {
       "id": "C2-11",
@@ -372,7 +676,18 @@
       "data_or_dep_notes": "Supplementary CC-BY-4.0 notice (Moshi/Mimi lineage)",
       "capabilities": "**PersonaPlex**: real-time full-duplex conversational speech model supporting customizable voice personas & role prompts with natural interruption/backchanneling.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "5eaf65760b25b076478166b62a7b84c44bb81124",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE-MIT",
+        "README.md",
+        "client",
+        "moshi"
+      ]
     },
     {
       "id": "C2-12",
@@ -386,7 +701,18 @@
       "data_or_dep_notes": "Llama 3.1 Community License",
       "capabilities": "Low-latency (~226 ms) speech-to-speech LLM coupling Whisper-large-v3 + Llama-3.1-8B-Instruct + non-autoregressive CTC discrete unit speech decoder.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "c63fd7221d1e6c2d22c85e781bc61e842835ed53",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "omni_speech"
+      ]
     },
     {
       "id": "C2-13",
@@ -400,7 +726,18 @@
       "data_or_dep_notes": "Qwen2.5 + CosyVoice2 flow-matching lineage",
       "capabilities": "**LLaMA-Omni2** (0.5B–32B family): upgraded multi-turn S2S model with autoregressive read-write streaming speech decoder and CosyVoice2 flow-matching vocoder.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "c8afa9061a9c2d2c1919f7293f5492d946869752",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "pyproject.toml",
+        "llama_omni2",
+        "cosyvoice"
+      ]
     },
     {
       "id": "C2-14",
@@ -414,7 +751,20 @@
       "data_or_dep_notes": "Verify per-checkpoint HF card (`mistralai/Voxtral-*`)",
       "capabilities": "Reference inference & tokenization stack for **Voxtral** open-weight speech understanding, real-time transcription, and Voxtral TTS models.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "9eaeb91c17450e09021b6065a1d5cc69876507c8",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "deploy",
+        "tutorials"
+      ]
     },
     {
       "id": "C2-15",
@@ -428,7 +778,20 @@
       "data_or_dep_notes": "Built on Ling MoE LLM backbone",
       "capabilities": "**Ming-Omni / Ming-flash-omni 2.0** (100B total / 6B active MoE): unified understanding + generation across text, speech, audio, image, and streaming video dialogue.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "2a0c02ae3130190160c215f89fce7de3005db483",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "AudioVAE",
+        "bizgen",
+        "data"
+      ]
     },
     {
       "id": "C2-16",
@@ -442,7 +805,20 @@
       "data_or_dep_notes": "High VRAM footprint (560B total)",
       "capabilities": "**LongCat-Flash-Omni**: 560B total / 27B active Shortcut-Connected MoE (ScMoE) unified audio-visual offline understanding & real-time conversational model.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "f6f1f0fbe40da06b25d08033bd8c6d27f352dff0",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "data",
+        "encoders",
+        "post_process"
+      ]
     },
     {
       "id": "C2-17",
@@ -456,7 +832,19 @@
       "data_or_dep_notes": "Inherits backbone LLM license (Llama / Gemma / Qwen)",
       "capabilities": "Multimodal speech-native LLM connecting Whisper/audio encoders directly into LLM embedding space for ultra-low-latency voice agents (vLLM supported).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "69ddc63b2d72be5e9a86f818315da72cec55a876",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "ultravox",
+        "scripts"
+      ]
     },
     {
       "id": "C2-18",
@@ -470,7 +858,18 @@
       "data_or_dep_notes": "Inherits Vicuna / LLaMA backbone terms",
       "capabilities": "Dual-encoder (Whisper + BEATs) Window-Level Q-Former Audio LLM enabling emergent speech, audio-event, and music comprehension.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "0d9ac440928002d153c1aa35ee2029aea53626b9",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "other_third-party_licenses",
+        "resource"
+      ]
     },
     {
       "id": "C2-19",
@@ -484,7 +883,20 @@
       "data_or_dep_notes": "Strict AUP; no commercial/production use",
       "capabilities": "**Freeze-Omni**: full-duplex S2S model keeping the text LLM frozen (preventing catastrophic forgetting) via chunk-wise streaming encoder + state prediction + AR speech decoder.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "163a24880e533b2a07038fb8dcfe02dbbb8457e6",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "License.txt",
+        "README.md",
+        "requirements.txt",
+        "models",
+        "scripts",
+        "bin"
+      ]
     },
     {
       "id": "C2-20",
@@ -498,7 +910,20 @@
       "data_or_dep_notes": "Educational/lightweight reference (0.5B)",
       "capabilities": "**Mini-Omni / Mini-Omni2**: compact open-source end-to-end vision-audio-speech omni model demonstrating parallel text/SNAC audio token \"thinking while speaking.\"",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "75f450ea4e7dc1e52a7fc0e4dcf45b4c3d45ab98",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "data",
+        "litgpt",
+        "utils"
+      ]
     },
     {
       "id": "C2-21",
@@ -512,7 +937,14 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "**Phi-4-multimodal-instruct** (5.6B): unified text + vision + speech/audio model using modality-specific LoRA adapters over a frozen Phi-4-Mini backbone.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "unverified_upstream",
+      "fetch_enabled": false,
+      "commit_sha": null,
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [],
+      "unverified_reason": "Hugging Face Hub TLS handshake failed (SSL_ERROR_SYSCALL) from verification environment on 2026-12-08; commit SHA left null rather than fabricated."
     },
     {
       "id": "C2-22",
@@ -526,7 +958,19 @@
       "data_or_dep_notes": "Check exact model generation",
       "capabilities": "**Gemma 3n** (MatFormer edge-efficient native audio/vision/text with USM audio encoder) & **Gemma 4** (Apache-2.0 open-weight multimodal family).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "19e2a13999ba10b818ee128dfe33a8d50afa1684",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "gemma",
+        "colabs"
+      ]
     },
     {
       "id": "C2-23",
@@ -540,7 +984,18 @@
       "data_or_dep_notes": "Baichuan community commercial notice",
       "capabilities": "**Baichuan-Omni-1.5** (7B): end-to-end multimodal omni model with Baichuan-Audio-Tokenizer (8-RVQ 12.5 Hz) supporting real-time bilingual speech & vision interaction.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "51f55ffe9c0c8538f7633e57343579462d3b7f99",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "baichuan-omni",
+        "web_demo"
+      ]
     },
     {
       "id": "C2-24",
@@ -554,7 +1009,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "**MOSS-Speech**: modality-based layer-splitting architecture enabling true native speech-to-speech dialogue without sacrificing text-LLM intelligence.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "3a1001ae37b731ae49a98311139fb54c49230fd9",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "cosyvoice",
+        "papers",
+        "utils"
+      ]
     },
     {
       "id": "C2-25",
@@ -568,7 +1036,19 @@
       "data_or_dep_notes": "Weights non-commercial; Expressive requires gated approval",
       "capabilities": "**SeamlessM4T v2**, **SeamlessStreaming** (EMMA monotonic attention), and **SeamlessExpressive** (~100-language expressive speech-to-speech translation).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "9a081e935c29c6b1e0e05bcbf3fcb623ad306524",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "ggml"
+      ]
     },
     {
       "id": "C3-01",
@@ -582,7 +1062,19 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**Qwen3-ASR**: Qwen3-family AuT-encoder multilingual ASR & forced alignment/timestamp models with high noise & dialect robustness.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7c6daf77a2421100f5fb066495372c00129d39ff",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "finetuning",
+        "qwen_asr"
+      ]
     },
     {
       "id": "C3-02",
@@ -596,7 +1088,19 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**Qwen3-TTS** (0.6B & 1.7B) + **`Qwen3-TTS-Tokenizer-12Hz`** (0.2B, 12.5 Hz 16-RVQ): Dual-Track streaming TTS (97 ms TTFA), 10 languages, 3 s voice clone, style instruct.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "022e286b98fbec7e1e916cb940cdf532cd9f488e",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "finetuning",
+        "qwen_tts"
+      ]
     },
     {
       "id": "C3-03",
@@ -610,7 +1114,20 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**CosyVoice / CosyVoice2 / Fun-CosyVoice3** + **S3Tokenizer**: streaming LLM + chunk-aware flow-matching zero-shot voice cloning & cross-lingual expressive TTS.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "074ca6dc9e80a2f424f1f74b48bdd7d3fea531cc",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "cosyvoice",
+        "runtime",
+        "tools"
+      ]
     },
     {
       "id": "C3-04",
@@ -624,7 +1141,20 @@
       "data_or_dep_notes": "Commercial OK with attribution per model agreement",
       "capabilities": "**SenseVoice-Small / Large**: ultra-fast non-autoregressive (15x faster than Whisper-Large) multilingual ASR + Speech Emotion Recognition (SER) + Audio Event Detection (AED).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "ed858cb6e211271244ad5765f03f36c1c638fc2d",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "runtime",
+        "data",
+        "deepspeed_conf"
+      ]
     },
     {
       "id": "C3-05",
@@ -638,7 +1168,20 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**FireRedASR-AED**, **FireRedASR-LLM**, & **FireRedASR2S**: SOTA Mandarin/English/dialect ASR (Conformer AED & Qwen-LLM hybrid).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "834635e4cf277ed8ca92049fc375b17c3dc20748",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "fireredasr",
+        "runtime",
+        "pretrained_models"
+      ]
     },
     {
       "id": "C3-06",
@@ -652,7 +1195,20 @@
       "data_or_dep_notes": "Verify per-model NGC/HF card",
       "capabilities": "Enterprise speech suite hosting **Parakeet-TDT-0.6B** (ultra-fast FastConformer TDT ASR), **Canary-1B** (multilingual ASR/AST), and **Sortformer** (streaming neural diarizer).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "ae99e602b58e6ef0e8d5d528f047fbcd37cfde85",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "nemo",
+        "scripts",
+        "tools"
+      ]
     },
     {
       "id": "C3-07",
@@ -666,7 +1222,20 @@
       "data_or_dep_notes": "Inherits Emilia dataset NC restriction",
       "capabilities": "**F5-TTS** (Flow Matching + Diffusion Transformer with ConvNeXt V2 text filler) & E2-TTS reproduction: fast zero-shot voice cloning.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "e37d1844d5f9d0aa3e8f83bdea4ca84728afe3ac",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "ckpts",
+        "data"
+      ]
     },
     {
       "id": "C3-08",
@@ -680,7 +1249,20 @@
       "data_or_dep_notes": "Non-commercial + ShareAlike weights",
       "capabilities": "**Spark-TTS** (0.5B Qwen2.5 + **BiCodec** decoupled semantic/speaker tokenizer): single-stream LLM zero-shot cloning & attribute-controlled speech generation.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "2f1ea9082400547242641f5271b6f941c9f439d1",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "src",
+        "runtime",
+        "cli"
+      ]
     },
     {
       "id": "C3-09",
@@ -694,7 +1276,20 @@
       "data_or_dep_notes": "Non-OSI; scale/revenue thresholds; bans training competing AI models",
       "capabilities": "**IndexTTS / IndexTTS2**: industrial-grade controllable TTS with pinyin/pronunciation control, duration control, and decoupled emotion-timbre synthesis.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "d9e41aac89fd00b3d71497fddb287b7f24613712",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "tools",
+        "archive",
+        "backends"
+      ]
     },
     {
       "id": "C3-10",
@@ -708,7 +1303,20 @@
       "data_or_dep_notes": "Commercial capped (<$500k/yr or custom commercial license required)",
       "capabilities": "**Fish Speech 1.5 / OpenAudio S1 / S2-Pro**: Dual-AR Transformer + VQ-GAN/DAC multilingual expressive zero-shot TTS & voice cloning.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "fish_speech",
+        "tools",
+        "awesome_webui"
+      ]
     },
     {
       "id": "C3-11",
@@ -722,7 +1330,19 @@
       "data_or_dep_notes": "Upstream Llama-3.2 + Mimi (CC-BY-4.0) terms apply",
       "capabilities": "**CSM-1B** (Conversational Speech Model): context-aware multi-turn conversational TTS using dual-transformer (backbone + depth decoder) over Mimi RVQ tokens.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "daed31e6d42cf71873999075de204fa37d2acec3",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "generator.py",
+        "models.py"
+      ]
     },
     {
       "id": "C3-12",
@@ -736,7 +1356,18 @@
       "data_or_dep_notes": "Upstream DAC / Mimi codec licenses apply",
       "capabilities": "**Dia (1.6B) & Dia2**: encoder-decoder dialogue TTS generating multi-speaker conversational audio with non-verbals (`(laughs)`, `(coughs)`).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "876125e461a03b157ec905b0fe8b57a0f8b9e7a0",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "dia"
+      ]
     },
     {
       "id": "C3-13",
@@ -750,7 +1381,18 @@
       "data_or_dep_notes": "Embeds **PerTh** watermark by default; project in public archive mode; verify demo prompt clips",
       "capabilities": "**Chatterbox / Chatterbox-Multilingual**: 0.5B Llama-backbone expressive zero-shot TTS with exaggeration/emotion control knob.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "ab55923c27757c90cfcc407baa57dc25a7d25217",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src"
+      ]
     },
     {
       "id": "C3-14",
@@ -764,7 +1406,19 @@
       "data_or_dep_notes": "Trained purely on permissive/synthetic data (clean commercial provenance!)",
       "capabilities": "**Kokoro-82M**: ultra-lightweight StyleTTS2-derived 82M-param neural TTS running faster than real-time on CPU/edge/WebGPU with high naturalness.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "kokoro.js",
+        "kokoro"
+      ]
     },
     {
       "id": "C3-15",
@@ -778,7 +1432,20 @@
       "data_or_dep_notes": "Turbulent distribution history (7B pulled over misuse concerns; 1.5B & mirrors active)",
       "capabilities": "**VibeVoice** (1.5B / multi-speaker long-form): next-token diffusion podcast/conversational TTS supporting up to ~90 min multi-speaker synthesis via 7.5 Hz continuous tokenizers.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "16fb2cb1217c9934a886e1948ffb06120caa2df5",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "vibevoice",
+        "finetuning-asr",
+        "vllm_plugin"
+      ]
     },
     {
       "id": "C3-16",
@@ -792,7 +1459,20 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**VoxCPM / VoxCPM2**: tokenizer-free end-to-end continuous diffusion-AR TTS (MiniCPM-4 backbone) for context-aware expressive speech & zero-shot cloning.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "300e4260b509066151d623dc9c0aa922cf82232b",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "scripts",
+        "conf"
+      ]
     },
     {
       "id": "C3-17",
@@ -806,7 +1486,19 @@
       "data_or_dep_notes": "Commercial OK with attribution",
       "capabilities": "**Kyutai STT / Kyutai TTS / Hibiki**: delayed-streams modeling over Mimi tokens for ultra-low-latency streaming ASR, TTS, and simultaneous speech-to-speech translation.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "4c4f65e147df056adf3346290d64c7b9649b18c9",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE-APACHE",
+        "README.md",
+        "scripts",
+        "audio",
+        "configs"
+      ]
     },
     {
       "id": "C3-18",
@@ -820,7 +1512,18 @@
       "data_or_dep_notes": "Check espeak-ng (GPLv3) system dependency isolation",
       "capabilities": "**Zonos-v0.1** (1.6B Transformer & SSM Hybrid over DAC tokens): expressive zero-shot TTS with speaking rate, pitch, and 8-axis emotion conditioning.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "weak_copyleft",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "bc40d98e1e1ab54fc65c483be127a90e3c7c0645",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "zonos"
+      ]
     },
     {
       "id": "C3-19",
@@ -834,7 +1537,19 @@
       "data_or_dep_notes": "Upstream Meta Llama 3.2 terms (700M MAU cap / attribution)",
       "capabilities": "**Orpheus-3B** (plus 1B/400M/150M): Llama-3.2-based streaming expressive TTS over SNAC tokens with vLLM serving & emotion tags (`<laugh>`, `<sigh>`).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "e64661fe6d02c414fc77c53578c9d64082614861",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "orpheus_tts_pypi",
+        "additional_inference_options",
+        "finetune"
+      ]
     },
     {
       "id": "C3-20",
@@ -848,7 +1563,20 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**Ming-omni-tts**: unified speech, music, and sound-effect generation model supporting voice cloning, text normalization, style & dialect control.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "200a1562e33492e786c23174985bb14f8e012cc6",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "audio_tokenizer",
+        "cookbooks",
+        "data"
+      ]
     },
     {
       "id": "C3-21",
@@ -862,7 +1590,20 @@
       "data_or_dep_notes": "Pretrained weights non-commercial",
       "capabilities": "**MusicGen**, **AudioGen**, **MAGNeT**, **JASCO**, & MultiBandDiffusion: foundational AR/masked-token text-to-music and text-to-SFX framework.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "audiocraft",
+        "egs",
+        "scripts"
+      ]
     },
     {
       "id": "C3-22",
@@ -876,7 +1617,20 @@
       "data_or_dep_notes": "Pretrained weights non-commercial",
       "capabilities": "**MMAudio**: multimodal joint-training flow-matching network for high-sync Video-to-Audio (Foley) and Text-to-Audio generation.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "974010a026c731054592d8f777218bd9d85a6c24",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "mmaudio",
+        "config",
+        "sets"
+      ]
     },
     {
       "id": "C3-23",
@@ -890,7 +1644,20 @@
       "data_or_dep_notes": "Corporate commercial requires separate license",
       "capabilities": "**YuE / YuE2**: open full-song lyrics-to-music foundation model (dual-track vocals + accompaniment, multi-minute song structure) using LLaMA-style AR + XCodec.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "1116bea76032bee5668e5f097294d082fa0b84f0",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "tools",
+        "skills"
+      ]
     },
     {
       "id": "C3-24",
@@ -904,7 +1671,20 @@
       "data_or_dep_notes": "Trained on licensed, public-domain & synthetic data",
       "capabilities": "**ACE-Step / ACE-Step 1.5**: fast flow-matching DiT music generation foundation model (full 4-min songs in seconds) supporting lyric editing, repainting & LoRA.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "1bee4c9f5b43e30995f8d4d33b3919197ce1bd68",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "acestep",
+        "config",
+        "data"
+      ]
     },
     {
       "id": "C3-25",
@@ -918,7 +1698,20 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**DiffRhythm / DiffRhythm2**: blazingly fast latent-diffusion full-song generator producing 4m45s vocal + instrumental tracks in ~10 seconds.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "28ad63c0f096fe2ee258bcabbcf081d5d9366afd",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE.md",
+        "Readme.md",
+        "requirements.txt",
+        "model",
+        "src",
+        "scripts"
+      ]
     },
     {
       "id": "C3-26",
@@ -932,7 +1725,14 @@
       "data_or_dep_notes": "Commercial prohibited without Tencent clearance",
       "capabilities": "**LeVo / SongGeneration / LeVo 2**: hybrid LM + diffusion full-song generator with dual-track vocal/accompaniment modeling and style transfer.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "unverified_upstream",
+      "fetch_enabled": false,
+      "commit_sha": null,
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [],
+      "unverified_reason": "GitHub repository https://github.com/tencent-ailab/SongGeneration returned HTTP 404 (removed or privatized upstream) on 2026-12-08; commit SHA left null."
     },
     {
       "id": "C3-27",
@@ -946,7 +1746,19 @@
       "data_or_dep_notes": "Custom AUP + trade controls + gated HF access",
       "capabilities": "**Meta SAM Audio**: promptable unified audio segmentation & source separation model accepting text, visual, and temporal-span prompts.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "bb4c6999d2677c7402360e426afc01ddfad6dce0",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "sam_audio",
+        "eval"
+      ]
     },
     {
       "id": "C3-28",
@@ -960,7 +1772,18 @@
       "data_or_dep_notes": "Free commercial **<$10M ARR**; paid license **>=$10M ARR**",
       "capabilities": "**LTX-2 / LTX-2.5**: open-weight joint synchronized Audio-Video DiT foundation model generating video and time-aligned dialogue/Foley/ambience simultaneously.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "c3a7efb18256cba2d76cc32f5b47811d7c9ad642",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "packages"
+      ]
     },
     {
       "id": "C3-29",
@@ -974,7 +1797,19 @@
       "data_or_dep_notes": "Commercial OK",
       "capabilities": "**Ovi**: twin-backbone symmetric cross-modal Audio-Video DiT foundation model with bidirectional audio-visual attention for synchronized speech & video synthesis.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "5b69b25a4b3115216e9ea53a37a04410be6ad39a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "ovi",
+        "example_prompts"
+      ]
     },
     {
       "id": "C4-01",
@@ -988,7 +1823,19 @@
       "data_or_dep_notes": "Inherits target model/dataset licenses",
       "capabilities": "Leading omni/audio post-training suite: native SFT/LoRA/QLoRA, DPO, **GRPO / DAPO / GSPO / RLOO** (with vLLM rollout) for `Qwen2.5-Omni`, `Qwen3-Omni`, `MiniCPM-o`, `Audio-LLMs`.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "21a259877460dd0c967dcf6f52eed81e33d4359c",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "scripts",
+        "swift"
+      ]
     },
     {
       "id": "C4-02",
@@ -1002,7 +1849,20 @@
       "data_or_dep_notes": "Inherits target model/dataset licenses",
       "capabilities": "Zero-code / CLI SFT, LoRA, QLoRA, DPO, PPO, KTO for 100+ LLMs/MLLMs including `Qwen2.5-Omni` & `MiniCPM-o` templates (`qwen2_omni`).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c43870d3a1d9f84ee57b0855ea4b74aaf9ccf8db",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "scripts",
+        "data"
+      ]
     },
     {
       "id": "C4-03",
@@ -1016,7 +1876,19 @@
       "data_or_dep_notes": "Inherits target model/dataset licenses",
       "capabilities": "Production HybridFlow RLHF/RLVR engine (PPO, GRPO, ReMax, DAPO) decoupling FSDP/Megatron training from vLLM/SGLang async rollouts.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "8fe1cc2a81fb97858342081de4aec0ecb7b3f3cd",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "verl",
+        "scripts"
+      ]
     },
     {
       "id": "C4-04",
@@ -1030,7 +1902,20 @@
       "data_or_dep_notes": "Requires `VERL_USE_EXTERNAL_MODULES=verl_omni`",
       "capabilities": "Official multimodal/omni RL extension of `verl` supporting **Qwen3-Omni** Thinker GRPO/GSPO, audio-visual QA RLVR, and diffusion RL with `vllm_omni` rollouts.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c596efdad7452faefcb4b17bf637c13351f537c3",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "verl_omni",
+        "scripts",
+        "tools"
+      ]
     },
     {
       "id": "C4-05",
@@ -1044,7 +1929,19 @@
       "data_or_dep_notes": "Inherits target model/dataset licenses",
       "capabilities": "Ray + vLLM + DeepSpeed distributed RLHF framework (PPO, GRPO, REINFORCE++, DPO) with multimodal (`OpenRLHF-M`) and multi-turn agentic RL support.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "openrlhf",
+        "dockerfile"
+      ]
     },
     {
       "id": "C4-06",
@@ -1058,7 +1955,20 @@
       "data_or_dep_notes": "Tightly coupled to `transformers` / `peft` / `accelerate`",
       "capabilities": "Standard HF post-training library (`SFTTrainer`, `DPOTrainer`, `GRPOTrainer`, `RLOOTrainer`) supporting multimodal processors & vLLM-accelerated rollouts.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "244a1e88a0c9e5228b46b8fdfa5bf0a0c64b6aeb",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "trl",
+        "scripts",
+        "skills"
+      ]
     },
     {
       "id": "C4-07",
@@ -1072,7 +1982,20 @@
       "data_or_dep_notes": "Isolate Studio UI from proprietary products",
       "capabilities": "Custom Triton kernels delivering 2x faster / 70% less VRAM LoRA, QLoRA, and GRPO fine-tuning for Whisper, Orpheus/CSM TTS, Gemma 3n/4, and Qwen multimodal models.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "weak_copyleft",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "6efff985a89127ddc5a4f8bf8a98217a8d34409e",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "COPYING",
+        "README.md",
+        "pyproject.toml",
+        "unsloth",
+        "unsloth_cli",
+        "scripts"
+      ]
     },
     {
       "id": "C4-08",
@@ -1086,7 +2009,20 @@
       "data_or_dep_notes": "Recipe datasets vary widely",
       "capabilities": "Premier academic end-to-end speech toolkit: ASR, TTS, ST, SE, S2S, **ESPnet-SpeechLM**, codec training, and hundreds of reproducible Kaldi-style recipes.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "8ae64002a8c6f71de3c86488a1d4c369b27b30b1",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "espnet",
+        "espnet2",
+        "espnet3"
+      ]
     },
     {
       "id": "C4-09",
@@ -1100,7 +2036,19 @@
       "data_or_dep_notes": "Optional sub-recipes with third-party data carry **GPL-3.0** notices",
       "capabilities": "Modular PyTorch toolkit for Speech/Audio/Music LLMs (ASR, AAC, S2S, spoken dialogue, SLAM-Omni) via lightweight audio-encoder + projector + LLM recipes.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "weak_copyleft",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "a68e78f93a12a678438c8b43974fd987abb66927",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "scripts"
+      ]
     },
     {
       "id": "C4-10",
@@ -1114,7 +2062,20 @@
       "data_or_dep_notes": "Commercial-friendly framework",
       "capabilities": "Production-first streaming & non-streaming ASR toolkit (U2/U2++ unified CTC+AED Conformer, Whisper/Paraformer fine-tuning, ONNX/LibTorch C++ runtime).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "be6ad97fdb512589df113042f7ff3a29d392fb38",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "wenet",
+        "runtime",
+        "tools"
+      ]
     },
     {
       "id": "C4-11",
@@ -1128,7 +2089,19 @@
       "data_or_dep_notes": "Companion **Emilia-Dataset** is **CC-BY-NC-4.0**!",
       "capabilities": "Open audio/music/speech generation toolkit housing **DualCodec** (`models/codec/dualcodec`), Vevo, MaskGCT, VALL-E, NaturalSpeech, singing voice conversion & vocoders.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "26f6883110181f1dbfe95c70a7c7dbaf4de5f42a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "egs",
+        "models",
+        "modules"
+      ]
     },
     {
       "id": "C4-12",
@@ -1142,7 +2115,19 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Standard speech/audio data preparation, lazy manifest (`CutSet`), dynamic bucketing, on-the-fly perturbation, and Shar distributed tar-sharding library.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "ededb916c517cfe45cb4a4941f1308c2d5908472",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "lhotse",
+        "tools"
+      ]
     },
     {
       "id": "C4-13",
@@ -1156,7 +2141,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "High-throughput POSIX-tar sequential streaming dataset format for petabyte-scale audio/video/multimodal pretraining across object storage (S3/GCS).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "e0953f9bba17b416d5792d5a263b171c266e78be",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "faqs",
+        "helpers"
+      ]
     },
     {
       "id": "C4-14",
@@ -1170,7 +2168,20 @@
       "data_or_dep_notes": "Verify dataset lineage on pretrained checkpoints",
       "capabilities": "All-in-one PyTorch conversational AI toolkit (ASR, speaker verification/ECAPA-TDNN, separation/SepFormer, enhancement, SER, TTS, SSL).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c672b6607d195b1fd2bf6e66c4b1eb281798bc02",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "speechbrain",
+        "recipes",
+        "tools"
+      ]
     },
     {
       "id": "C4-15",
@@ -1184,7 +2195,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Next-generation sequence modeling toolkit powering SeamlessM4T, SONAR, wav2vec2/W2V-BERT 2.0, and modern Meta speech/text foundation training.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7f06d6f4f5d497eec02b1a238d2071eb5dc48df3",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "recipes",
+        "tools"
+      ]
     },
     {
       "id": "C4-16",
@@ -1198,7 +2222,19 @@
       "data_or_dep_notes": "Pairs with `k2` & `lhotse`",
       "capabilities": "Next-gen Kaldi speech recipes: **Zipformer** streaming transducer/CTC ASR, pruned RNN-T, Whisper fine-tuning, and direct export to `sherpa-onnx`.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "6e15e85cd0792f89d64907dc31226f3d54ccecea",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "icefall",
+        "egs"
+      ]
     },
     {
       "id": "C5-01",
@@ -1212,7 +2248,20 @@
       "data_or_dep_notes": "Inherits deployed model weights license",
       "capabilities": "Official multi-stage omni-modality serving extension of vLLM: disaggregated Thinker-Talker pipelines (`--omni`, `--stage-id`), streaming audio/video/diffusion serving for Qwen2.5-Omni, Qwen3-Omni, Qwen3-TTS, etc.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "b01917984b48b40298006720efa464237666a858",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "vllm_omni",
+        "recipes",
+        "scripts"
+      ]
     },
     {
       "id": "C5-02",
@@ -1226,7 +2275,19 @@
       "data_or_dep_notes": "Inherits deployed model weights license",
       "capabilities": "High-throughput RadixAttention LLM/MLLM serving engine supporting multimodal audio-input models (Qwen-Audio, Qwen-Omni Thinker, Ultravox, Gemma) and RL rollout backends.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7623e374c41fda7de826adc57b8f5ae558e262c4",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "python",
+        "scripts",
+        "tools"
+      ]
     },
     {
       "id": "C5-03",
@@ -1240,7 +2301,20 @@
       "data_or_dep_notes": "Inherits deployed model weights license",
       "capabilities": "Dedicated SGLang omni-modality serving engine optimized for end-to-end multimodal audio-video-speech generation & streaming pipelines.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "5caae00e2a1478472b9e5db077f6889366135727",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "sglang_omni",
+        "sglang_omni_mlx",
+        "sglang_omni_router"
+      ]
     },
     {
       "id": "C5-04",
@@ -1254,7 +2328,19 @@
       "data_or_dep_notes": "Inherits deployed model weights license",
       "capabilities": "Streaming-native high-throughput serving engine built specifically for Speech Language Models (TTS & S2S: CSM, Orpheus, Qwen3-TTS, CosyVoice, etc.) with chunked codec scheduling.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "973eb08334d4bcce1ef441ac806ef4efb9a03175",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "vox_serve",
+        "rust"
+      ]
     },
     {
       "id": "C5-05",
@@ -1268,7 +2354,20 @@
       "data_or_dep_notes": "Containers & proprietary TensorRT runtime libs under **NVIDIA Software License Agreement**",
       "capabilities": "FP8/FP4/INT4 TensorRT-optimized GPU serving for Whisper, Canary, Parakeet, Qwen-Omni, and multimodal LLMs with in-flight batching.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "1921d69f852a4cae110b7414739a24e1d5f8d818",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "tensorrt_llm",
+        "cpp",
+        "scripts"
+      ]
     },
     {
       "id": "C5-06",
@@ -1282,7 +2381,18 @@
       "data_or_dep_notes": "Uses MIT Whisper weights converted to CTranslate2",
       "capabilities": "4x faster INT8/FP16 Whisper transcription with BatchedInferencePipeline, Silero VAD filtering, and word-level timestamps.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "6cb639e70786aea42b9233006ae60eaf07190bdb",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "faster_whisper"
+      ]
     },
     {
       "id": "C5-07",
@@ -1296,7 +2406,20 @@
       "data_or_dep_notes": "Uses MIT Whisper GGUF/GGML weights",
       "capabilities": "Zero-dependency C/C++ Whisper inference across CPU (AVX/NEON), Apple Metal/CoreML, CUDA, Vulkan, iOS, Android, and WebAssembly.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "140136efff9100c7888b276182073c138c4e4fde",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "CMakeLists.txt",
+        "models",
+        "src",
+        "scripts"
+      ]
     },
     {
       "id": "C5-08",
@@ -1310,7 +2433,20 @@
       "data_or_dep_notes": "Inherits GGUF model weights license",
       "capabilities": "Ubiquitous C/C++ quantized LLM & multimodal (`libmtmd`) inference runtime supporting audio encoders (Whisper/Ultravox/Qwen-Omni audio towers) & edge TTS backbones.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "5c28615b8266246ce5859320fad5ca622682e4aa",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "models",
+        "src",
+        "scripts"
+      ]
     },
     {
       "id": "C5-09",
@@ -1324,7 +2460,20 @@
       "data_or_dep_notes": "Modular GGUF checkpoints (MiniCPM-o / VoxCPM2)",
       "capabilities": "Full-duplex non-blocking C/C++ omni streaming engine (`llama-omni-cli`, `llama-omni-server`) splitting vision, audio, BaseLM & TTS GGUFs across CPU, Metal (+CoreML/ANE), CUDA & Vulkan.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "a64932ec615e1463158129feaf2f0752d0c07a2e",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "models",
+        "src",
+        "scripts"
+      ]
     },
     {
       "id": "C5-10",
@@ -1338,7 +2487,20 @@
       "data_or_dep_notes": "Audit each exported ONNX model's upstream license",
       "capabilities": "Premier cross-platform offline/edge speech engine (iOS/Android/Raspberry Pi/Web): streaming ASR (Zipformer, Parakeet, SenseVoice, Whisper), TTS (Kokoro, VITS, Matcha), VAD, KWS, diarization.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "eca2bc57fc7dce9e8044b3a62d0a3c88da70da78",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "setup.py",
+        "sherpa-onnx",
+        "scripts",
+        "Sources"
+      ]
     },
     {
       "id": "C5-11",
@@ -1352,7 +2514,18 @@
       "data_or_dep_notes": "Inherits MLX-converted HF weights licenses",
       "capabilities": "Apple Silicon native TTS, STT & STS framework + OpenAI-compatible `/v1/realtime` server supporting Qwen3-TTS, Kokoro, CSM, Dia, Chatterbox, Whisper, Parakeet, Silero VAD.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "602f00a469c025b8f48d6d95565f593aa49e12b6",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "mlx_audio"
+      ]
     },
     {
       "id": "C5-12",
@@ -1366,7 +2539,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Official PyTorch on-device mobile/embedded runtime (XNNPACK, CoreML, Qualcomm QNN, Vulkan) running quantized Whisper, Parakeet, and edge audio/omni LLMs on phones & wearables.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "d33affeb6a938be4611d966ee1b5ccd4f40f299b",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "runtime",
+        "scripts"
+      ]
     },
     {
       "id": "C5-13",
@@ -1380,7 +2566,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Lightweight mobile/edge neural inference engine powering on-device `Qwen2.5-Omni` / `Qwen3` / Whisper / TTS deployment on Android, iOS, and ARM Linux.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "4994cf47b3d21f63871769484705ce8358c896a6",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE.txt",
+        "README.md",
+        "CMakeLists.txt",
+        "tools",
+        "3rd_party",
+        "apps"
+      ]
     },
     {
       "id": "C5-14",
@@ -1394,7 +2593,20 @@
       "data_or_dep_notes": "Clean permissive (LiteRT-LM included)",
       "capabilities": "Next-gen TensorFlow Lite runtime (`LiteRT` & `LiteRT-LM`) providing NPU/GPU/CPU acceleration for on-device Gemma 3n/4 audio, Whisper, and mobile voice pipelines.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "2c4f416e772499ad6bbd310b4a474c0d54d07a8f",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "WORKSPACE",
+        "litert",
+        "litert_quantizer",
+        "tools"
+      ]
     },
     {
       "id": "C5-15",
@@ -1408,7 +2620,19 @@
       "data_or_dep_notes": "Inherits ONNX model weights license",
       "capabilities": "Zero-server browser & Node.js ML inference (ONNX Runtime Web + WebGPU/WASM) running Whisper, Moonshine, Kokoro-82M, Silero VAD, and audio classifiers directly in-browser.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "367b140f273584c35c2c70aecc2c44c38aa33b9c",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "package.json",
+        "scripts",
+        "packages"
+      ]
     },
     {
       "id": "C6-01",
@@ -1422,7 +2646,20 @@
       "data_or_dep_notes": "Clean Apache-2.0 framework",
       "capabilities": "Production WebRTC/SIP voice & multimodal AI agent framework (`AgentSession`, barge-in, telephony, Realtime APIs, STT-LLM-TTS plugins, Noise Cancellation).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "907160de382abb537a336b3cd4ffe2c482595ad9",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "scripts",
+        "livekit-agents",
+        "livekit-plugins"
+      ]
     },
     {
       "id": "C6-02",
@@ -1436,7 +2673,14 @@
       "data_or_dep_notes": "**LOCK-IN:** May ONLY be used with LiveKit Agents; standalone or third-party framework use prohibited",
       "capabilities": "Small open-weight multilingual semantic end-of-utterance (EOU) Transformer (ONNX CPU) predicting whether a speaker has finished their turn vs paused mid-thought.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "unverified_upstream",
+      "fetch_enabled": false,
+      "commit_sha": null,
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [],
+      "unverified_reason": "Hugging Face Hub TLS handshake failed (SSL_ERROR_SYSCALL) from verification environment on 2026-12-08; commit SHA left null rather than fabricated."
     },
     {
       "id": "C6-03",
@@ -1450,7 +2694,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Open-source frame-based pipeline framework for real-time WebRTC/WebSocket/telephony voice & multimodal agents (50+ STT/LLM/TTS/S2S/avatar transports & services).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "26981481bb69badbb359188bbef68e67f5e2da9a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "scripts",
+        "changelog"
+      ]
     },
     {
       "id": "C6-04",
@@ -1464,7 +2721,18 @@
       "data_or_dep_notes": "Clean commercial-ready alternative to LiveKit turn-detector",
       "capabilities": "Audio-native semantic & prosodic end-of-turn detector (`LocalSmartTurnAnalyzerV3`, lightweight CPU ONNX) operating directly on raw speech acoustics + intonation.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "4e12f2bbef04e47c348836f57100885f6973a5ae",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "datasets"
+      ]
     },
     {
       "id": "C6-05",
@@ -1478,7 +2746,20 @@
       "data_or_dep_notes": "**RESTRICTED:** No end-user device deployment; no competing with Agora / enabling third-party competing apps",
       "capabilities": "Low-latency multi-language graph-based real-time voice/multimodal agent runtime with visual graph designer, RTC extensions, and turn-taking modules.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "571ed3a73a543fe78371d3459260b9d9c0a64501",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "package.json",
+        "core",
+        "tools",
+        "ai_agents"
+      ]
     },
     {
       "id": "C6-06",
@@ -1492,7 +2773,20 @@
       "data_or_dep_notes": "Same Agora anti-compete & no-end-user-device clauses as `ten-framework`",
       "capabilities": "Ultra-low-latency (10 ms frame) lightweight enterprise Voice Activity Detector outperforming Silero on rapid speech-to-silence transitions.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "d3bf5b1719f89e81c91d42c9bdc6b23fa5cf6a76",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "lib",
+        "src",
+        "examples_onnx"
+      ]
     },
     {
       "id": "C6-07",
@@ -1506,7 +2800,20 @@
       "data_or_dep_notes": "Zero strings attached, no telemetry",
       "capabilities": "Industry-standard ~2 MB enterprise-grade VAD (<1 ms/chunk CPU, 8 kHz & 16 kHz, 6000+ languages) integrated into LiveKit, Pipecat, Faster-Whisper, and Sherpa-ONNX.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "datasets",
+        "files"
+      ]
     },
     {
       "id": "C6-08",
@@ -1520,7 +2827,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Minimal-boilerplate real-time WebRTC & WebSocket audio/video streaming library for Python (`ReplyOnPause`, built-in VAD, automatic Gradio UI & telephone hook).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "59ca4f77e1669a9599c0895fd0d7c39f356bf89f",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "backend",
+        "frontend",
+        "overrides"
+      ]
     },
     {
       "id": "C6-09",
@@ -1534,7 +2854,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Open-source voice agent & telephony orchestration library supporting Twilio/Vonage phone calls, Zoom, streaming transcribers, LLMs, and synthesizers.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "e054c33a72787b6a4920f91eb8598ad0bafb4240",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "vocode",
+        "apps",
+        "playground"
+      ]
     },
     {
       "id": "C6-10",
@@ -1548,7 +2881,19 @@
       "data_or_dep_notes": "Commercial API keys required for OpenAI hosted models",
       "capabilities": "Official lightweight multi-agent workflow SDK featuring `VoicePipeline`, `RealtimeAgent`, handoffs, guardrails, and built-in tracing.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "3803b782ef9be56c9b1d68f42e340b0e8fbb3f7a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "integration_tests"
+      ]
     },
     {
       "id": "C6-11",
@@ -1562,7 +2907,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Google Agent Development Kit (ADK): code-first multi-agent framework with native bidirectional audio/video streaming (`LiveRequestQueue`) over Gemini Live API.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "372c89a1aabff5dfd03a3a25c00e74877b443e9a",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "scripts",
+        "contributing"
+      ]
     },
     {
       "id": "C6-12",
@@ -1576,7 +2934,20 @@
       "data_or_dep_notes": "Clean permissive (no gating)",
       "capabilities": "Real-time 48 kHz low-complexity deep noise suppression / speech enhancement framework (`DeepFilterNet2/3`, Rust `libDF` + LADSPA/PipeWire/Python).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "7b14b895fe7fc42cab72b4a4c1e49c982bd6404b",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "DeepFilterNet",
+        "models",
+        "scripts"
+      ]
     },
     {
       "id": "C6-13",
@@ -1590,7 +2961,20 @@
       "data_or_dep_notes": "Requires HF login, accepting user conditions & `HF_TOKEN`; enterprise models separate",
       "capabilities": "SOTA neural speaker diarization, VAD, overlapped speech detection, and speaker embedding pipelines (`pyannote/speaker-diarization-3.1`, `community-1`).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "8edacbbfe59c081a444ea86af2c3bf70ba4a8e1d",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "notebook",
+        "questions"
+      ]
     },
     {
       "id": "C7-01",
@@ -1604,7 +2988,20 @@
       "data_or_dep_notes": "Upstream evaluation datasets carry mixed licenses",
       "capabilities": "Unified open-source evaluation harness for Audio/Omni foundation models spanning speech understanding, S2S generation, ASR, TTS, and neural audio codecs.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "6e842c974ffc4d154eb910435872577735726320",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "audio_evals",
+        "cli",
+        "paper"
+      ]
     },
     {
       "id": "C7-02",
@@ -1618,7 +3015,17 @@
       "data_or_dep_notes": "Audio clips inherit upstream CC/dataset terms",
       "capabilities": "**MMAU** (Massive Multi-Task Audio Understanding & Reasoning): 10k expert-level audio reasoning questions across speech, environmental sounds, and music (27 skills).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "110127f54c0dfba3faa5ec9feee4a7e4148679c5",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "evaluation.py"
+      ]
     },
     {
       "id": "C7-03",
@@ -1632,7 +3039,19 @@
       "data_or_dep_notes": "Check dataset source terms",
       "capabilities": "**CAVA** (Comprehensive Assessment of Voice Assistants): real-world voice agent benchmark evaluating turn-taking, instruction following, safety, function calling & latency.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "1af23b1d193befffba941b78743a4319cc84cd73",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "data",
+        "data_collection"
+      ]
     },
     {
       "id": "C7-04",
@@ -1646,7 +3065,19 @@
       "data_or_dep_notes": "Third-party CANDOR subset governed by **CANDOR Corpus License** (BetterUp)",
       "capabilities": "Canonical benchmark for full-duplex spoken dialogue models measuring pause handling, backchanneling, smooth turn-taking, and user barge-in/interruption recovery.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "35c6a95dfb0070341b148498d590b589e0f0ce55",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "v1_v1.5",
+        "v2",
+        "v3"
+      ]
     },
     {
       "id": "C7-05",
@@ -1660,7 +3091,18 @@
       "data_or_dep_notes": "Composite public + synthetic TTS prompts",
       "capabilities": "**VoiceBench**: LLM-based voice assistant benchmark evaluating general knowledge, instruction following, safety refusal, and robustness to noise/accents/disfluencies.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "b56154172f2a57a43d29005de7d0471d748d70d1",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "src"
+      ]
     },
     {
       "id": "C7-06",
@@ -1674,7 +3116,20 @@
       "data_or_dep_notes": "Third-party `microsoft/unilm` portions under MIT",
       "capabilities": "Unified reference-free aesthetic scorer predicting 4 axes across speech, music & SFX: Production Quality (PQ), Production Complexity (PC), Content Enjoyment (CE), Content Usefulness (CU).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "2618e9d451b456e9328b39495b5e6234678aa550",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "audiomos2025_track2",
+        "evaluation_data"
+      ]
     },
     {
       "id": "C7-07",
@@ -1688,21 +3143,44 @@
       "data_or_dep_notes": "Underlying embedding backbones (CLAP, EnCodec, MERT) have own licenses",
       "capabilities": "**FAD Toolkit**: standardized Fréchet Audio Distance computation supporting CLAP, EnCodec, VGGish, MERT, and per-song FAD-inf for music & SFX generation evaluation.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "ec74b1f96d5576ec04e721985fa0f0d14d965d9b",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "fadtk",
+        "datasets"
+      ]
     },
     {
       "id": "C7-08",
       "category": "Cat 7: Evaluation, Benchmarks & Metrics (15 Canonical Entries)",
-      "name": "MiniXC/TTSDS",
+      "name": "ttsds/ttsds",
       "org": "Christoph Minixhofer (Univ. Edinburgh)",
-      "url": "https://github.com/MiniXC/TTSDS",
+      "url": "https://github.com/ttsds/ttsds",
       "language": "Python",
       "code_license": "MIT",
       "weight_license": "N/A (benchmark suite)",
-      "data_or_dep_notes": "Reference real/noise corpora have independent licenses",
+      "data_or_dep_notes": "Reference real/noise corpora have independent licenses; canonical GitHub repository migrated from MiniXC/TTSDS to ttsds/ttsds",
       "capabilities": "**TTSDS / TTSDS2**: multilingual distribution-based objective TTS benchmark measuring prosody, speaker similarity, intelligibility, environment & generic quality against human MOS.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "8ce85ad9e1072a542dc2a6735932a991ebf6e442",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "scripts"
+      ]
     },
     {
       "id": "C7-09",
@@ -1716,7 +3194,20 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "Standard multi-speaker meeting ASR evaluation toolkit implementing **cpWER** (concatenated minimum-permutation WER), **ORC-WER**, **MIMO-WER**, and **tcpWER** (time-constrained).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "bd4e1a878dcd40ead241e0e55466315405f85bde",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "meeteval",
+        "scripts",
+        "example_files"
+      ]
     },
     {
       "id": "C7-10",
@@ -1730,7 +3221,20 @@
       "data_or_dep_notes": "Wrapped scorers (UTMOS, DNSMOS, Sheet, Whisper) carry individual licenses",
       "capabilities": "**VERSA** (Versatile Evaluation of Speech and Audio): 60+ unified objective metrics (PESQ, STOI, ViSQOL, UTMOS, DNSMOS, MCD, F0, WER, speaker sim, FAD, PAM, CLAP).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "ba953364fa1f642885136e029e4dbea1e1a8303f",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "versa",
+        "egs",
+        "scripts"
+      ]
     },
     {
       "id": "C7-11",
@@ -1744,7 +3248,19 @@
       "data_or_dep_notes": "Upstream benchmark datasets vary",
       "capabilities": "Standardized evaluation harness reproducing ASR, audio understanding, emotion recognition, and audio QA leaderboards across open-source Audio LLMs.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "a65bd4243dd280daa685e35a5cfd69c371315c06",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "almeval",
+        "data"
+      ]
     },
     {
       "id": "C7-12",
@@ -1758,7 +3274,19 @@
       "data_or_dep_notes": "Evaluation data non-commercial",
       "capabilities": "**AIR-Bench**: foundation (19 tasks) + chat (open-ended GPT-4 judged) benchmark spanning speech, natural sound, music, and mixed-audio understanding.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "36f450b83ded882cb047a9abc50bca83a21059ce",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "air_benchmark",
+        "scripts"
+      ]
     },
     {
       "id": "C7-13",
@@ -1772,7 +3300,20 @@
       "data_or_dep_notes": "Wraps 26 public datasets with individual licenses",
       "capabilities": "**AudioBench**: universal benchmark evaluating Audio LLMs across 8 task categories (speech understanding, audio scenes, paralinguistics, instruction following).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "85dcdb88c41e6ebb2bcb3ce19b15d061dfef9dba",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "src",
+        "scripts",
+        "IFEval-Audio"
+      ]
     },
     {
       "id": "C7-14",
@@ -1786,7 +3327,18 @@
       "data_or_dep_notes": "Mixed per-task: CC0, CC-BY, CC-BY-NC, MIT, GPL, ODbL",
       "capabilities": "Collaborative instruction-following speech/audio benchmark covering 180+ diverse audio processing, reasoning, and paralinguistic tasks (Dynamic-SUPERB Phase-2).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "weak_copyleft",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "56b8d59d531635708fd65a7f619c725d1426756e",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "requirements.txt",
+        "dynamic_superb",
+        "api"
+      ]
     },
     {
       "id": "C7-15",
@@ -1800,7 +3352,19 @@
       "data_or_dep_notes": "Seed-TTS model weights unreleased; speaker prompts research-only",
       "capabilities": "De facto standard zero-shot voice cloning benchmark (`test-zh`, `test-en`, `test-hard`) measuring Whisper/Paraformer WER and WavLM-Large cosine speaker similarity (SIM-o).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "752f4297f090c46bb1a55a1f7439e5944ddefe8d",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "requirements.txt",
+        "thirdparty",
+        "average_wer.py",
+        "cal_sim.sh"
+      ]
     },
     {
       "id": "C8-01",
@@ -1814,21 +3378,44 @@
       "data_or_dep_notes": "Fully commercial-ready",
       "capabilities": "**AudioSeal**: localized sample-level (1/16 kHz resolution) proactive neural speech watermarking with 16-bit payload & fast single-pass detector robust to compression/edits.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "1496f7662d6aa625602bb0dcd1b4997b63b47609",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src"
+      ]
     },
     {
       "id": "C8-02",
       "category": "Cat 8: Safety, Watermarking, Forensics & Talking Avatars (11 Canonical Entries)",
-      "name": "chenju2k/wavmark",
+      "name": "wavmark/wavmark",
       "org": "MSRA / Renmin Univ.",
-      "url": "https://github.com/chenju2k/wavmark",
+      "url": "https://github.com/wavmark/wavmark",
       "language": "Python",
       "code_license": "MIT",
       "weight_license": "MIT",
-      "data_or_dep_notes": "Clean permissive",
+      "data_or_dep_notes": "Clean permissive; canonical GitHub repository migrated from chenju2k/wavmark to wavmark/wavmark",
       "capabilities": "**WavMark**: invertible neural network embedding 32-bit imperceptible watermarks per 1-second audio chunk robust against MP3, noise, filtering & speed shifts.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "6ab3bf7ce0679e5b5cfeff3a62e8df9cd2024b37",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "src",
+        "data"
+      ]
     },
     {
       "id": "C8-03",
@@ -1842,7 +3429,19 @@
       "data_or_dep_notes": "Clean permissive",
       "capabilities": "**SilentCipher**: high-capacity (40 bits/s) psychoacoustically masked deep audio watermarking (16 kHz / 44.1 kHz) resilient to voice conversion & codec re-encoding.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c11afe0e2df73f1ac0f848e2903b8af36e6a0b10",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "Models",
+        "src"
+      ]
     },
     {
       "id": "C8-04",
@@ -1856,7 +3455,18 @@
       "data_or_dep_notes": "Academic benchmarking only; check localized script headers",
       "capabilities": "Official **ASVspoof 5** crowdsourced deepfake speech detection & spoofing-robust ASV baselines (RawNet2, AASIST), a-DCF / minDCF / EER evaluation toolkit.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "fe23d3053a0889b305d98c9e4cadf418c213d972",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "Baseline-AASIST",
+        "Baseline-RawNet2",
+        "Tool-score-fusion"
+      ]
     },
     {
       "id": "C8-05",
@@ -1870,7 +3480,20 @@
       "data_or_dep_notes": "Check bundled Whisper, SD-VAE, DWPose, S3FD third-party licenses",
       "capabilities": "**MuseTalk / MuseTalk 1.5**: real-time (30+ fps) latent-space audio-driven lip-sync model supporting multilingual speech and high-res 256×256 facial inpainting.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c7513c27150a86d8c11222a5058940269fd06196",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "musetalk",
+        "scripts",
+        "configs"
+      ]
     },
     {
       "id": "C8-06",
@@ -1884,7 +3507,19 @@
       "data_or_dep_notes": "**GOTCHA:** Bundled **InsightFace** face/landmark models are **Non-Commercial Research Only** (must swap for commercial!)",
       "capabilities": "**LivePortrait**: fast, stitching- and retargeting-controllable portrait/animal animation engine widely paired as the rendering backend for real-time voice avatars.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "9b294b3d0536135442ea73cb01e6cb3ca7029dd3",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "readme.md",
+        "requirements.txt",
+        "src",
+        "pretrained_weights"
+      ]
     },
     {
       "id": "C8-07",
@@ -1898,7 +3533,18 @@
       "data_or_dep_notes": "**GOTCHA:** Audit bundled landmark/face detectors (InsightFace NC risk if retained)",
       "capabilities": "**Ditto**: real-time streaming audio-driven talking-head diffusion model generating expressive motion latents rendered via LivePortrait-style warp decoder (TensorRT supported).",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "c3e47eee2e626500017a0556b470d6d4182f85e8",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "core",
+        "scripts"
+      ]
     },
     {
       "id": "C8-08",
@@ -1912,7 +3558,20 @@
       "data_or_dep_notes": "Verify SD1.5 / Wav2Vec / InsightFace sub-component terms",
       "capabilities": "**Hallo2**: long-duration (up to hour-scale) 4K high-resolution audio-driven portrait image animation via hierarchical audio-visual cross-attention.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "58a9aa6c9f66817a6e084f3874cfc01ac24fed3e",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "hallo",
+        "scripts",
+        "basicsr"
+      ]
     },
     {
       "id": "C8-09",
@@ -1926,7 +3585,20 @@
       "data_or_dep_notes": "Inherits CogVideoX / third-party backbone terms",
       "capabilities": "**Hallo3**: DiT-based (CogVideoX) highly dynamic full-frame audio-driven portrait video generation with natural head, hand, and background motion.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "e342dcec7ec17cdf26da6c97679c0414c9738a3c",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "hallo3",
+        "scripts",
+        "configs"
+      ]
     },
     {
       "id": "C8-10",
@@ -1940,7 +3612,20 @@
       "data_or_dep_notes": "Inherits Wan2.1/2.2 & Wav2Vec2 upstream licenses",
       "capabilities": "**InfiniteTalk**: sparse-frame video dubbing & unlimited-length audio-driven full-body/talking-head video synthesis with lip, head, and body synchronization.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "50aa0a94184315407a991ae804d9b58d6d311ba8",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE.txt",
+        "README.md",
+        "requirements.txt",
+        "src",
+        "tools",
+        "kokoro"
+      ]
     },
     {
       "id": "C8-11",
@@ -1954,7 +3639,19 @@
       "data_or_dep_notes": "Commercial requires Tencent Cloud licensing",
       "capabilities": "**Sonic**: global audio-perception talking-portrait diffusion model avoiding intermediate 3D/pose bottlenecks for natural long-clip facial expressions.",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "c1bd2d133ecc72f1a5abd990f1de101efcc3cfdb",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt",
+        "src",
+        "config"
+      ]
     },
     {
       "id": "C7-16",
@@ -1968,7 +3665,16 @@
       "data_or_dep_notes": "HF datasets/BoJack/MMAR",
       "capabilities": "Massive Multi-disciplinary Audio Reasoning benchmark (arXiv:2505.13032)",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "3bce090a967db576c8ad433b290a8da582d6d2a0",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "code"
+      ]
     },
     {
       "id": "C7-17",
@@ -1982,7 +3688,17 @@
       "data_or_dep_notes": "32 SER corpora across 14 languages",
       "capabilities": "Standardized Speech Emotion Recognition benchmark toolkit (arXiv:2406.07162)",
       "verified_date": "2026-12-07",
-      "status": "indexed_verified"
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "39c306b37302e6696d4622e23da2d32418a30491",
+      "commit_verified_date": "2026-12-08",
+      "entrypoints": [
+        "README.md",
+        "EmoBox",
+        "data"
+      ]
     }
   ]
 }

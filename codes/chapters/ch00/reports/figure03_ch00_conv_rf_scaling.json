@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "figure": "fig03_ch00_conv_rf_scaling.png",
+  "chapter": "ch00",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "layers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "hubert_rf_ms": [
+      0.625,
+      1.25,
+      2.5,
+      5.0,
+      10.0,
+      15.0,
+      25.0
+    ],
+    "hubert_stride_ms": [
+      0.3125,
+      0.625,
+      1.25,
+      2.5,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "dilated_rf_ms": [
+      0.4375,
+      0.6875,
+      1.1875,
+      2.1875,
+      4.1875,
+      8.1875,
+      16.1875
+    ],
+    "dilated_stride_ms": [
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125,
+      0.125
+    ],
+    "frontends": [
+      {
+        "name": "Log-Mel (10 ms)",
+        "stride_ms": 10.0,
+        "local_rf_ms": 25.0
+      },
+      {
+        "name": "EnCodec-24k (75 Hz)",
+        "stride_ms": 13.33,
+        "local_rf_ms": 38.0
+      },
+      {
+        "name": "HuBERT/WavLM (50 Hz)",
+        "stride_ms": 20.0,
+        "local_rf_ms": 25.0
+      },
+      {
+        "name": "Qwen2.5-Omni (25 Hz)",
+        "stride_ms": 40.0,
+        "local_rf_ms": 85.0
+      },
+      {
+        "name": "AuT / Mimi (12.5 Hz)",
+        "stride_ms": 80.0,
+        "local_rf_ms": 165.0
+      },
+      {
+        "name": "ZipCodec (6.25 Hz)",
+        "stride_ms": 160.0,
+        "local_rf_ms": 240.0
+      }
+    ]
+  }
+}

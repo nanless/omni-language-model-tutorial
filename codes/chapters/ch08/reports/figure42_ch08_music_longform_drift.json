@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "figure": "fig42_ch08_music_longform_drift.png",
+  "chapter": "ch08",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "coherence_at_60s_120s_240s": {
+      "hybrid": [
+        0.93561321,
+        0.8766591,
+        0.88753396
+      ],
+      "dit_timing": [
+        0.81324089,
+        0.80500485,
+        0.68682785
+      ],
+      "ar_sliding": [
+        0.49715843,
+        0.33600095,
+        0.08408318
+      ]
+    },
+    "ssm_chorus_c1_c2_mean_cosine": 0.98962035
+  }
+}

@@ -16,9 +16,12 @@
   body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
   main { max-width:62rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
   .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
+  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
+  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
+  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
   h1 { font-size:clamp(1.66rem,3.9vw,2.32rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
   h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
@@ -78,13 +81,13 @@
 </head>
 <body>
 <main>
-  <nav class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
-      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
-      <a href="../../../site/12_streaming-serving-edge.html" data-i18n="backCh12">第 12 章正文</a>
-      <a href="../../../site/14_spatial-array-enhancement-bridge.html" data-i18n="backCh14">第 14 章正文 →</a>
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/12_streaming-serving-edge.html" data-site-page="12_streaming-serving-edge.html" data-i18n="backCh12">第 12 章正文</a>
+      <a href="../../../site/14_spatial-array-enhancement-bridge.html" data-site-page="14_spatial-array-enhancement-bridge.html" data-i18n="backCh14">第 14 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en">English</button>
+    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
 
   <header>
@@ -156,7 +159,7 @@
         </div>
 
         <div class="vol-warn" data-i18n="volWarnA">🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。点击“反例 A”即可立闻全 INT4 高频金属蜂鸣。</div>
-        <audio id="vocPlayer" controls preload="metadata"></audio>
+        <audio id="vocPlayer" controls preload="metadata" aria-labelledby="pa-h"></audio>
       </div>
 
       <div>
@@ -211,11 +214,11 @@
     <div class="viz-grid">
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capVram">(a1) 显存分量拆解（GiB，注意声码器权重仅占极小比例）与 H100 并发上限对比</p>
-        <canvas id="vramCanvas" width="520" height="252"></canvas>
+        <canvas id="vramCanvas" width="520" height="252" role="img" aria-labelledby="pa-h"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capQuant">(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 量化悬崖</p>
-        <canvas id="quantCanvas" width="520" height="252"></canvas>
+        <canvas id="quantCanvas" width="520" height="252" role="img" aria-labelledby="pa-h"></canvas>
       </div>
     </div>
   </section>
@@ -260,7 +263,7 @@
         </div>
 
         <div class="vol-warn" data-i18n="volWarnB">🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +45° / -45° 再点“反例 B”听声像瞬间塌缩正中。</div>
-        <audio id="foaPlayer" controls preload="metadata"></audio>
+        <audio id="foaPlayer" controls preload="metadata" aria-labelledby="pb-h"></audio>
       </div>
 
       <div>
@@ -315,11 +318,11 @@
     <div class="viz-grid">
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capCompass">(b1) 可拖拽 2D 方位角罗盘（点击或拖动声源 · 箭头为有功声强矢量 I_a）</p>
-        <canvas id="compassCanvas" class="interactive" width="520" height="252"></canvas>
+        <canvas id="compassCanvas" class="interactive" width="520" height="252" role="img" aria-labelledby="pb-h"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capBfmt">(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比</p>
-        <canvas id="bfmtCanvas" width="520" height="252"></canvas>
+        <canvas id="bfmtCanvas" width="520" height="252" role="img" aria-labelledby="pb-h"></canvas>
       </div>
     </div>
 
@@ -509,15 +512,260 @@ const Lab6 = (function () {
     };
   }
 
-  return { computeQuantSystem, computeFOA, GIB, H100_VRAM_GIB };
+  const FS = 16000;
+  const EXPORT_GAIN = 0.24; // Shared fixed export gain across all audio clips (no per-clip boost!)
+
+  // Uniform Symmetric Quantization SQNR vs Outlier Kurtosis (Ch 12 §12.3.1, E12-07)
+  // Deterministic 32x64 Gaussian weight matrix where channel 0 is amplified by outlierScale.
+  function computeUniformQuantSqnr(bits, outlierScale) {
+    const B = Math.max(2, Math.min(16, Math.round(bits)));
+    const scale = Math.max(1.0, Number(outlierScale));
+    const nCh = 32, nCol = 64, total = nCh * nCol;
+    const mat = new Float64Array(total);
+    let s = 20261207;
+    const randU = () => { s = (1664525 * s + 1013904223) >>> 0; return (s + 0.5) / 4294967296; };
+    for (let i = 0; i < total; i += 2) {
+      const u1 = Math.max(1e-7, randU());
+      const u2 = randU();
+      const r = Math.sqrt(-2.0 * Math.log(u1));
+      mat[i] = r * Math.cos(2 * Math.PI * u2);
+      mat[i + 1] = r * Math.sin(2 * Math.PI * u2);
+    }
+    for (let c = 0; c < nCol; c++) mat[c] *= scale; // Outlier channel 0
+
+    let mean = 0;
+    for (let i = 0; i < total; i++) mean += mat[i];
+    mean /= total;
+    let m2 = 0, m4 = 0, sigPower = 0;
+    for (let i = 0; i < total; i++) {
+      const d = mat[i] - mean;
+      const d2 = d * d;
+      m2 += d2;
+      m4 += d2 * d2;
+      sigPower += mat[i] * mat[i];
+    }
+    m2 /= total;
+    m4 /= total;
+    const excessKurtosis = (m4 / Math.max(1e-12, m2 * m2)) - 3.0;
+
+    const qMax = (1 << (B - 1)) - 1;
+    let maxAbs = 0;
+    for (let i = 0; i < total; i++) {
+      const a = Math.abs(mat[i]);
+      if (a > maxAbs) maxAbs = a;
+    }
+    const stepTensor = maxAbs / qMax;
+    let errTensor = 0;
+    for (let i = 0; i < total; i++) {
+      const q = Math.max(-qMax, Math.min(qMax, Math.round(mat[i] / stepTensor))) * stepTensor;
+      const e = q - mat[i];
+      errTensor += e * e;
+    }
+    const sqnrPerTensorDb = 10.0 * Math.log10(sigPower / Math.max(1e-18, errTensor));
+
+    let errCh = 0;
+    for (let ch = 0; ch < nCh; ch++) {
+      let chMax = 0;
+      const off = ch * nCol;
+      for (let c = 0; c < nCol; c++) {
+        const a = Math.abs(mat[off + c]);
+        if (a > chMax) chMax = a;
+      }
+      const st = chMax / qMax;
+      for (let c = 0; c < nCol; c++) {
+        const x = mat[off + c];
+        const q = Math.max(-qMax, Math.min(qMax, Math.round(x / st))) * st;
+        const e = q - x;
+        errCh += e * e;
+      }
+    }
+    const sqnrPerChannelDb = 10.0 * Math.log10(sigPower / Math.max(1e-18, errCh));
+    return {
+      bits: B,
+      outlierScale: scale,
+      excessKurtosis,
+      sqnrPerTensorDb,
+      sqnrPerChannelDb,
+      perChannelGainDb: sqnrPerChannelDb - sqnrPerTensorDb
+    };
+  }
+
+  // Synthesize Vocoder Audio (Panel A): INT4 metallic checkerboard + Snake buzz vs T-Mimi clean audio
+  function synthesizeVocoderAudio(vocPrec) {
+    const dur = 1.9;
+    const nSamp = Math.round(FS * dur);
+    const pcm = new Float32Array(nSamp);
+    const vowels = [
+      { f1: 720, f2: 1120, f3: 2480 },
+      { f1: 310, f2: 2220, f3: 2980 },
+      { f1: 520, f2: 1840, f3: 2520 },
+      { f1: 360, f2: 920,  f3: 2300 }
+    ];
+    let phase = 0.0;
+    let lcg = 20260612;
+    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
+
+    for (let i = 0; i < nSamp; i++) {
+      const u = i / nSamp;
+      const seg = Math.min(3, Math.floor(u * 4));
+      const p = u * 4 - seg;
+      const v = vowels[seg];
+      const f0 = 158 + 26 * Math.sin(2 * Math.PI * 0.9 * u) - 18 * u;
+      phase += (2 * Math.PI * f0) / FS;
+
+      let s = 0.0;
+      for (let h = 1; h <= 18; h++) {
+        const fh = h * f0;
+        const g1 = 1.0 / (1.0 + ((fh - v.f1) / 88) ** 2);
+        const g2 = 0.72 / (1.0 + ((fh - v.f2) / 132) ** 2);
+        const g3 = 0.34 / (1.0 + ((fh - v.f3) / 185) ** 2);
+        s += ((g1 + g2 + g3) / Math.pow(h, 0.74)) * Math.sin(h * phase);
+      }
+      const env = p < 0.06 ? p / 0.06 : (p > 0.90 ? (1 - p) / 0.10 : 1.0);
+      let y = env * s;
+
+      if (vocPrec === "tmimi") {
+        y += 0.004 * rand();
+      } else if (vocPrec === "int8") {
+        const q = Math.round(y * 36) / 36;
+        y = 0.72 * q + 0.28 * y + 0.015 * env * Math.sin(2 * Math.PI * 4100 * (i / FS));
+      } else if (vocPrec === "int4") {
+        const q4 = Math.round(Math.max(-1.0, Math.min(1.0, y)) * 7.0) / 7.0;
+        const tSec = i / FS;
+        const snakeBuzz = 0.24 * Math.sin(2 * Math.PI * 3680 * tSec + 2.8 * q4)
+                        + 0.19 * Math.sin(2 * Math.PI * 5120 * tSec) * (i % 2 === 0 ? 1.0 : -0.65)
+                        + 0.14 * Math.sin(2 * Math.PI * 6400 * tSec);
+        y = q4 + env * (snakeBuzz + 0.065 * rand());
+      }
+      pcm[i] = EXPORT_GAIN * y;
+    }
+    return pcm;
+  }
+
+  // Synthesize Stereo Binaural FOA Audio (Panel B): exact fractional Woodworth ITD + ILD + Front/Back pinna notch
+  function synthesizeBinauralFOA(foa) {
+    const dur = 2.0;
+    const nSamp = Math.round(FS * dur);
+    const monoSrc = new Float32Array(nSamp);
+
+    let phase = 0.0;
+    let lcg = 20260614;
+    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
+
+    const backFactor = foa.collapsed ? 0.0 : Math.max(0.0, -foa.X);
+
+    for (let i = 0; i < nSamp; i++) {
+      const u = i / nSamp;
+      const seg = Math.min(2, Math.floor(u * 3));
+      const p = u * 3 - seg;
+      const f0 = (seg === 1 ? 195 : 162) + 18 * Math.sin(2 * Math.PI * p);
+      phase += (2 * Math.PI * f0) / FS;
+
+      const clickEnv = p < 0.03 ? Math.exp(-p * 120) : 0.0;
+      const bodyEnv = p < 0.04 ? p / 0.04 : (p > 0.78 ? Math.max(0, (0.90 - p) / 0.12) : 1.0);
+
+      let s = 0.0;
+      for (let h = 1; h <= 22; h++) {
+        const fh = h * f0;
+        const g1 = 1.0 / (1.0 + ((fh - 620) / 110) ** 2);
+        const g2 = 0.78 / (1.0 + ((fh - 1650) / 180) ** 2);
+        const g3 = 0.45 / (1.0 + ((fh - 3100) / 320) ** 2);
+        const rearAtten = fh > 2200 ? (1.0 - 0.55 * backFactor) : 1.0;
+        s += rearAtten * ((g1 + g2 + g3) / Math.pow(h, 0.70)) * Math.sin(h * phase);
+      }
+      const click = clickEnv * 0.65 * rand() * (1.0 - 0.45 * backFactor);
+      monoSrc[i] = bodyEnv * s + click;
+    }
+
+    const left = new Float32Array(nSamp);
+    const right = new Float32Array(nSamp);
+
+    if (foa.collapsed) {
+      for (let i = 0; i < nSamp; i++) {
+        const val = EXPORT_GAIN * monoSrc[i];
+        left[i] = val;
+        right[i] = val;
+      }
+    } else {
+      const itdSamp = (foa.itdMs / 1000.0) * FS;
+      const delayL = Math.max(0.0, -itdSamp);
+      const delayR = Math.max(0.0, itdSamp);
+
+      const ratio = Math.pow(10.0, foa.ildDb / 20.0);
+      const norm = Math.sqrt(0.5 * (ratio * ratio + 1.0));
+      const gainL = ratio / norm;
+      const gainR = 1.0 / norm;
+
+      const sampleAt = (buf, idx) => {
+        if (idx < 0 || idx >= nSamp - 1) return 0.0;
+        const i0 = Math.floor(idx);
+        const frac = idx - i0;
+        return buf[i0] * (1 - frac) + buf[i0 + 1] * frac;
+      };
+
+      const shadowL = Math.max(0.0, -foa.Y) * 0.42;
+      const shadowR = Math.max(0.0, foa.Y) * 0.42;
+      let lpL = 0.0, lpR = 0.0;
+
+      for (let i = 0; i < nSamp; i++) {
+        const rawL = sampleAt(monoSrc, i - delayL);
+        const rawR = sampleAt(monoSrc, i - delayR);
+        lpL = (1 - shadowL) * rawL + shadowL * lpL;
+        lpR = (1 - shadowR) * rawR + shadowR * lpR;
+        left[i] = EXPORT_GAIN * gainL * lpL;
+        right[i] = EXPORT_GAIN * gainR * lpR;
+      }
+    }
+
+    let sqL = 0, sqR = 0;
+    for (let i = 0; i < nSamp; i++) { sqL += left[i] * left[i]; sqR += right[i] * right[i]; }
+    const rmsLDbfs = 20 * Math.log10(Math.sqrt(sqL / nSamp) + 1e-12);
+    const rmsRDbfs = 20 * Math.log10(Math.sqrt(sqR / nSamp) + 1e-12);
+
+    return { left, right, rmsLDbfs, rmsRDbfs };
+  }
+
+  function encodeWav16Bytes(channels) {
+    const nCh = channels.length;
+    const nSamp = channels[0].length;
+    const dataBytes = nSamp * nCh * 2;
+    const bytes = new Uint8Array(44 + dataBytes);
+    const v = new DataView(bytes.buffer);
+    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    wStr(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); wStr(8, "WAVE");
+    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+    v.setUint32(24, FS, true); v.setUint32(28, FS * nCh * 2, true);
+    v.setUint16(32, nCh * 2, true); v.setUint16(34, 16, true);
+    wStr(36, "data"); v.setUint32(40, dataBytes, true);
+    let ptr = 44;
+    for (let i = 0; i < nSamp; i++) {
+      for (let c = 0; c < nCh; c++) {
+        const s = Math.max(-0.98, Math.min(0.98, channels[c][i]));
+        v.setInt16(ptr, Math.round(s * 32767), true);
+        ptr += 2;
+      }
+    }
+    return bytes;
+  }
+
+  return {
+    FS, EXPORT_GAIN, GIB, H100_VRAM_GIB,
+    computeQuantSystem, computeUniformQuantSqnr, computeFOA,
+    synthesizeVocoderAudio, synthesizeBinauralFOA, encodeWav16Bytes
+  };
 })();
 </script>
 
 <script>
 (function () {
   "use strict";
-  const FS = 16000;
-  const EXPORT_GAIN = 0.24; // Shared fixed export gain across all audio clips (no per-clip boost!)
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+    } catch (_) {}
+    return "zh";
+  }
 
   let state = {
     model: "7b",
@@ -529,16 +777,20 @@ const Lab6 = (function () {
     monoDownmix: false,
     ceA: false,
     ceB: false,
-    lang: "zh"
+    lang: detectInitialLang()
   };
 
   let vocBlobUrl = null;
   let foaBlobUrl = null;
+  let lastFoaKey = null;
+  let lastFoaBin = null;
   let draggingCompass = false;
 
   const I18N = {
     zh: {
-      backHome: "← 返回课程首页",
+      pageTitle: "Lab 6 · 三子系统异构量化显存与 FOA 空间声场坍缩实验室",
+      navLabel: "课程导航",
+      backHome: "← 中文课程站",
       backCh12: "第 12 章正文",
       backCh14: "第 14 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 06",
@@ -583,7 +835,9 @@ const Lab6 = (function () {
       mathSum: "展开查看异构量化显存公式、T-Mimi 声码器与 AmbiX FOA 有功声强方程（第 12 & 14 章）"
     },
     en: {
-      backHome: "← Course Home",
+      pageTitle: "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Audio Lab",
+      navLabel: "Course navigation",
+      backHome: "← English Site",
       backCh12: "Chapter 12 Text",
       backCh14: "Chapter 14 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 06",
@@ -629,176 +883,8 @@ const Lab6 = (function () {
     }
   };
 
-  // Synthesize Vocoder Audio (Panel A): demonstrates INT4 metallic checkerboard + Snake buzz vs T-Mimi clean audio
-  function synthesizeVocoderAudio(vocPrec) {
-    const dur = 1.9;
-    const nSamp = Math.round(FS * dur);
-    const pcm = new Float32Array(nSamp);
-    const vowels = [
-      { f1: 720, f2: 1120, f3: 2480 },
-      { f1: 310, f2: 2220, f3: 2980 },
-      { f1: 520, f2: 1840, f3: 2520 },
-      { f1: 360, f2: 920,  f3: 2300 }
-    ];
-    let phase = 0.0;
-    let lcg = 20260612;
-    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-
-    for (let i = 0; i < nSamp; i++) {
-      const u = i / nSamp;
-      const seg = Math.min(3, Math.floor(u * 4));
-      const p = u * 4 - seg;
-      const v = vowels[seg];
-      const f0 = 158 + 26 * Math.sin(2 * Math.PI * 0.9 * u) - 18 * u;
-      phase += (2 * Math.PI * f0) / FS;
-
-      let s = 0.0;
-      for (let h = 1; h <= 18; h++) {
-        const fh = h * f0;
-        const g1 = 1.0 / (1.0 + ((fh - v.f1) / 88) ** 2);
-        const g2 = 0.72 / (1.0 + ((fh - v.f2) / 132) ** 2);
-        const g3 = 0.34 / (1.0 + ((fh - v.f3) / 185) ** 2);
-        s += ((g1 + g2 + g3) / Math.pow(h, 0.74)) * Math.sin(h * phase);
-      }
-      const env = p < 0.06 ? p / 0.06 : (p > 0.90 ? (1 - p) / 0.10 : 1.0);
-      let y = env * s;
-
-      if (vocPrec === "tmimi") {
-        // Near-transparent 8-bit inner + FP32 tail (SI-SDR ~38.6 dB)
-        y += 0.004 * rand();
-      } else if (vocPrec === "int8") {
-        // Uniform 8-bit: light quantization floor + subtle high-freq edge
-        const q = Math.round(y * 36) / 36;
-        y = 0.72 * q + 0.28 * y + 0.015 * env * Math.sin(2 * Math.PI * 4100 * (i / FS));
-      } else if (vocPrec === "int4") {
-        // Full INT4 Cliff (Ch 12 §12.3.4):
-        // 1) Coarse 15-level {-7..+7} quantization
-        const q4 = Math.round(Math.max(-1.0, Math.min(1.0, y)) * 7.0) / 7.0;
-        // 2) Transposed-conv polyphase checkerboard aliasing + Snake_alpha nonlinear metallic buzz!
-        const tSec = i / FS;
-        const snakeBuzz = 0.24 * Math.sin(2 * Math.PI * 3680 * tSec + 2.8 * q4)
-                        + 0.19 * Math.sin(2 * Math.PI * 5120 * tSec) * (i % 2 === 0 ? 1.0 : -0.65)
-                        + 0.14 * Math.sin(2 * Math.PI * 6400 * tSec);
-        y = q4 + env * (snakeBuzz + 0.065 * rand());
-      }
-      pcm[i] = EXPORT_GAIN * y;
-    }
-    return pcm;
-  }
-
-  // Synthesize Stereo Binaural FOA Audio (Panel B): exact fractional Woodworth ITD + ILD + Front/Back pinna notch
-  function synthesizeBinauralFOA(foa) {
-    const dur = 2.0;
-    const nSamp = Math.round(FS * dur);
-    const monoSrc = new Float32Array(nSamp);
-
-    // Rich broadband 3-burst acoustic speech-like ping (formant voice + crisp transient onset click for razor-sharp ITD)
-    let phase = 0.0;
-    let lcg = 20260614;
-    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-
-    const backFactor = foa.collapsed ? 0.0 : Math.max(0.0, -foa.X); // 0 in front, 1 directly behind
-
-    for (let i = 0; i < nSamp; i++) {
-      const u = i / nSamp;
-      const seg = Math.min(2, Math.floor(u * 3));
-      const p = u * 3 - seg;
-      const f0 = (seg === 1 ? 195 : 162) + 18 * Math.sin(2 * Math.PI * p);
-      phase += (2 * Math.PI * f0) / FS;
-
-      // Crisp broadband onset click (first 15 ms of each burst) + harmonic speech body
-      const clickEnv = p < 0.03 ? Math.exp(-p * 120) : 0.0;
-      const bodyEnv = p < 0.04 ? p / 0.04 : (p > 0.78 ? Math.max(0, (0.90 - p) / 0.12) : 1.0);
-
-      let s = 0.0;
-      for (let h = 1; h <= 22; h++) {
-        const fh = h * f0;
-        const g1 = 1.0 / (1.0 + ((fh - 620) / 110) ** 2);
-        const g2 = 0.78 / (1.0 + ((fh - 1650) / 180) ** 2);
-        const g3 = 0.45 / (1.0 + ((fh - 3100) / 320) ** 2);
-        // Pinna spectral dimming for rear sound sources (helps front/back discrimination!)
-        const rearAtten = fh > 2200 ? (1.0 - 0.55 * backFactor) : 1.0;
-        s += rearAtten * ((g1 + g2 + g3) / Math.pow(h, 0.70)) * Math.sin(h * phase);
-      }
-      // High-freq consonant burst
-      const click = clickEnv * 0.65 * rand() * (1.0 - 0.45 * backFactor);
-      monoSrc[i] = bodyEnv * s + click;
-    }
-
-    const left = new Float32Array(nSamp);
-    const right = new Float32Array(nSamp);
-
-    if (foa.collapsed) {
-      // Exact Stereo-to-Mono Collapse: L[n] === R[n] bit-for-bit!
-      for (let i = 0; i < nSamp; i++) {
-        const val = EXPORT_GAIN * monoSrc[i];
-        left[i] = val;
-        right[i] = val;
-      }
-    } else {
-      // Positive ITD = Left ear earlier, Right ear delayed by itdSamp; Positive ILD = Left ear louder
-      const itdSamp = (foa.itdMs / 1000.0) * FS;
-      const delayL = Math.max(0.0, -itdSamp);
-      const delayR = Math.max(0.0, itdSamp);
-
-      // Symmetric power-preserving ILD gain split (fixed overall loudness!)
-      const ratio = Math.pow(10.0, foa.ildDb / 20.0); // gL / gR
-      const norm = Math.sqrt(0.5 * (ratio * ratio + 1.0));
-      const gainL = ratio / norm;
-      const gainR = 1.0 / norm;
-
-      const sampleAt = (buf, idx) => {
-        if (idx < 0 || idx >= nSamp - 1) return 0.0;
-        const i0 = Math.floor(idx);
-        const frac = idx - i0;
-        return buf[i0] * (1 - frac) + buf[i0 + 1] * frac;
-      };
-
-      // Simple 1-pole head-shadow low-pass on contralateral (farther) ear for realistic binaural feel
-      const shadowL = Math.max(0.0, -foa.Y) * 0.42;
-      const shadowR = Math.max(0.0, foa.Y) * 0.42;
-      let lpL = 0.0, lpR = 0.0;
-
-      for (let i = 0; i < nSamp; i++) {
-        const rawL = sampleAt(monoSrc, i - delayL);
-        const rawR = sampleAt(monoSrc, i - delayR);
-        lpL = (1 - shadowL) * rawL + shadowL * lpL;
-        lpR = (1 - shadowR) * rawR + shadowR * lpR;
-        left[i] = EXPORT_GAIN * gainL * lpL;
-        right[i] = EXPORT_GAIN * gainR * lpR;
-      }
-    }
-
-    // Measure actual RMS dBFS of Left and Right channels
-    let sqL = 0, sqR = 0;
-    for (let i = 0; i < nSamp; i++) { sqL += left[i] * left[i]; sqR += right[i] * right[i]; }
-    const rmsLDbfs = 20 * Math.log10(Math.sqrt(sqL / nSamp) + 1e-12);
-    const rmsRDbfs = 20 * Math.log10(Math.sqrt(sqR / nSamp) + 1e-12);
-
-    return { left, right, rmsLDbfs, rmsRDbfs };
-  }
-
   function encodeWav16(channels) {
-    const nCh = channels.length;
-    const nSamp = channels[0].length;
-    const dataBytes = nSamp * nCh * 2;
-    const buf = new ArrayBuffer(44 + dataBytes);
-    const v = new DataView(buf);
-    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
-    wStr(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); wStr(8, "WAVE");
-    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
-    v.setUint32(24, FS, true); v.setUint32(28, FS * nCh * 2, true);
-    v.setUint16(32, nCh * 2, true); v.setUint16(34, 16, true);
-    wStr(36, "data"); v.setUint32(40, dataBytes, true);
-    let ptr = 44;
-    for (let i = 0; i < nSamp; i++) {
-      for (let c = 0; c < nCh; c++) {
-        const s = Math.max(-0.98, Math.min(0.98, channels[c][i]));
-        v.setInt16(ptr, Math.round(s * 32767), true);
-        ptr += 2;
-      }
-    }
-    return new Blob([buf], { type: "audio/wav" });
+    return new Blob([Lab6.encodeWav16Bytes(channels)], { type: "audio/wav" });
   }
 
   function drawVramCanvas(sys) {
@@ -1240,7 +1326,7 @@ const Lab6 = (function () {
     }
 
     if (rebuildAudio) {
-      const pcm = synthesizeVocoderAudio(state.vocPrec);
+      const pcm = Lab6.synthesizeVocoderAudio(state.vocPrec);
       if (vocBlobUrl) URL.revokeObjectURL(vocBlobUrl);
       vocBlobUrl = URL.createObjectURL(encodeWav16([pcm]));
       const vp = document.getElementById("vocPlayer");
@@ -1299,7 +1385,12 @@ const Lab6 = (function () {
       : (zh ? `打破 ${Math.round(foa.mirrorAz)}° 混淆锥` : `Breaks ${Math.round(foa.mirrorAz)}° cone`);
     document.getElementById("cardFisher").className = foa.collapsed ? "cmp-card danger" : "cmp-card";
 
-    const bin = synthesizeBinauralFOA(foa);
+    const foaKey = `${foa.azDeg}:${foa.elDeg}:${foa.monoDownmix}`;
+    if (foaKey !== lastFoaKey || !lastFoaBin) {
+      lastFoaBin = Lab6.synthesizeBinauralFOA(foa);
+      lastFoaKey = foaKey;
+    }
+    const bin = lastFoaBin;
     if (rebuildAudio) {
       if (foaBlobUrl) URL.revokeObjectURL(foaBlobUrl);
       foaBlobUrl = URL.createObjectURL(encodeWav16([bin.left, bin.right]));
@@ -1337,11 +1428,15 @@ const Lab6 = (function () {
     document.getElementById("globalBadge").textContent =
       `${state.model.toUpperCase()} · Voc:${vocShort} · ${foa.collapsed ? "MONO COLLAPSE" : `FOA ${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}°`}`;
 
+    const sqClean = Lab6.computeUniformQuantSqnr(4, 1.0);
+    const sqOutlier = Lab6.computeUniformQuantSqnr(4, 12.0);
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>双流全模态显存账本与 H100 并发（式 12-3～12-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；单卡并发上限受容量与带宽短板约束：<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。</p>
+         <p>• <b>均匀量化 SQNR 与离群通道峰度（式 12-11，E12-07）</b>：当 32×64 权重通道 0 放大 <code>12×</code> 时，超额峰度由 <code>${sqClean.excessKurtosis.toFixed(1)}</code> 飙升至 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>，INT4 每张量 SQNR 由 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code> 暴跌至 <code>${sqOutlier.sqnrPerTensorDb.toFixed(2)} dB</code>，而每通道缩放立刻挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（达 <code>${sqOutlier.sqnrPerChannelDb.toFixed(2)} dB</code>）。</p>
          <p>• <b>三子系统异构量化律（§12.3）</b>：LLM INT4 触发词义盲点（<code>arXiv:2609.26823</code>，翻译 chrF 不降而情感 SER 跌 <code>-10 pp</code>）；编码器 <code>W4A4</code> 损伤高频擦音；声码器仅占 <code>1%～6%</code> 权重，全 INT4 使 <code>T-Mimi</code> PESQ 从 <code>3.21 → 2.32</code>，而内层 INT8 + 末两层与线性头 FP32 稳守 <code>3.16</code> 并减容 <code>58%</code>。</p>
          <p>• <b>AmbiX FOA 有功声强与单声道零 Fisher 信息（式 14-12～14-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；混缩为单声道 <code>W_FOA</code> 时 <code>∂W_FOA/∂φ ≡ 0 ⇒ I_Fisher = 0</code> 且 <code>I_a ≡ 0</code>。</p>`
       : `<p>• <b>Omni VRAM Ledger &amp; H100 Streams (Eqs 12-3–12-4)</b>: Uses binary <code>GiB = 2³⁰ B</code>; concurrent streams equal <code>min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz.</p>
+         <p>• <b>Uniform Quantization SQNR vs. Outlier Kurtosis (Eq 12-11, E12-07)</b>: Scaling channel 0 of a 32×64 tensor by <code>12×</code> pushes excess kurtosis from <code>${sqClean.excessKurtosis.toFixed(1)}</code> to <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>, crashing per-tensor INT4 SQNR from <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code> to <code>${sqOutlier.sqnrPerTensorDb.toFixed(2)} dB</code>; per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (to <code>${sqOutlier.sqnrPerChannelDb.toFixed(2)} dB</code>).</p>
          <p>• <b>Three-Subsystem Heterogeneous Quantization (§12.3)</b>: LLM INT4 hits the Lexical Blindspot (<code>arXiv:2609.26823</code>, flat chrF but <code>-10 pp</code> SER); Encoder W4A4 crushes fricatives; Vocoder full INT4 crashes <code>T-Mimi</code> PESQ from <code>3.21 → 2.32</code>, whereas <code>T-Mimi</code> Mixed INT8+FP32 tail holds <code>3.16</code> at <code>-58%</code> size.</p>
          <p>• <b>AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs 14-12–14-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
   }
@@ -1453,17 +1548,38 @@ const Lab6 = (function () {
     updateAll(true, true);
   });
 
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    const nav = document.getElementById("topNav");
+    if (nav) nav.setAttribute("aria-label", dict.navLabel);
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(a => {
+      a.setAttribute("href", siteBase + a.dataset.sitePage);
+    });
+  }
+
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
-    const dict = I18N[state.lang];
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
-    });
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
     updateAll(false, false);
   });
 
+  applyLang();
   updateAll(true, true);
 })();
 </script>

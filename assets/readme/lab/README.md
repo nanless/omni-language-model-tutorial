@@ -13,4 +13,4 @@
 | **Lab 5** | [`lab05_grpo_diffro_alignment.html`](lab05_grpo_diffro_alignment.html) | 第 11 章、附录 C（§21.1） | GRPO 组相对优势与零方差坍塌律 $p^G+(1-p)^G$、GSPO 序列级 MoE 方差压缩、DiffRO 直通 Gumbel-Softmax 温度 $T_g$ 偏差–方差权衡、DuplexPO FCDR 临界窗口解耦与 WER–韵律帕累托语音试听；反例 A：全相同奖励组 $\hat{A}_j \equiv 0$ 零方差坍塌；反例 B：单指标 WER 过优化奖励黑客（可试听机器人平调） | 已发布 |
 | **Lab 6** | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html) | 第 12、14 章 | 面板 A：三子系统异构量化与 H100 二进制 `GiB` 显存/并发计算器（7B / 30B-A3B、LLM 词义盲点 `arXiv:2609.26823`、`T-Mimi` PESQ `3.21 → 3.16 vs 2.32`）；面板 B：可拖拽 2D 方位角罗盘、AmbiX FOA $(W_{\mathrm{FOA}}, Y, Z, X)$ 有功声强 DOA 与双耳立体声渲染；反例 A：声码器全 INT4 高频金属蜂鸣与 PESQ 断崖；反例 B：立体声/FOA 单声道混缩导致有功声强归零与声像坍缩正中 | 已发布 |
 
-> **离线打开方式**：直接在本地文件系统双击任意 `.html` 文件，或从 [`site/index.html`](../../../site/index.html) 导航入口点击打开即可交互运行。含音频试听的实验室（Lab 1、3、5、6）请先调低设备音量，Lab 6 面板 B 推荐佩戴耳机体验双耳立体声方位变化。
+> **离线打开方式**：直接在本地文件系统双击任意 `.html` 文件，或从 [`site/index.html`](../../../site/index.html) 导航入口点击打开即可交互运行。含音频试听的实验室（Lab 1、3、4、5、6）请先调低设备音量，Lab 6 面板 B 推荐佩戴耳机体验双耳立体声方位变化。

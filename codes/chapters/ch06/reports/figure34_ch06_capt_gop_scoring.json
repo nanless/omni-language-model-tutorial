@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "figure": "fig34_ch06_capt_gop_scoring.png",
+  "chapter": "ch06",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "alarm_threshold_nats": -1.0,
+    "phoneme_gop_scores": [
+      {
+        "phoneme": "/s/",
+        "gop_sf_nats": 0.0,
+        "gop_shift1_nats": -1.84443973
+      },
+      {
+        "phoneme": "/p/",
+        "gop_sf_nats": 0.0,
+        "gop_shift1_nats": -1.84443973
+      },
+      {
+        "phoneme": "/i:/ (误读)",
+        "gop_sf_nats": -2.21524601,
+        "gop_shift1_nats": -2.63042881
+      },
+      {
+        "phoneme": "/tʃ/",
+        "gop_sf_nats": 0.0,
+        "gop_shift1_nats": -1.22962648
+      }
+    ]
+  }
+}

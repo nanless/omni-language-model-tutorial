@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f4e59cb7439">
+<meta name="tutorial-source-digest" content="d4087be3fd40">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -88,10 +178,14 @@ window.MathJax = {
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳至正文</a>
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
@@ -189,16 +283,20 @@ window.MathJax = {
 <li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</span>
       <span class="lang-pill">
-        <a href="../site_en/19_appendix-symbols-math.html">English</a>
+        <a href="../site_en/19_appendix-symbols-math.html" lang="en" hreflang="en">English</a>
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <h1>附录 A 全局符号基准、张量轴序桥接、术语词典与数值陷阱</h1>
+    <div class="content">
+      <h1>附录 A 全局符号基准、张量轴序桥接、术语词典与数值陷阱</h1>
 <p>阅读跨越数字信号处理、神经网络架构、神经音频编解码器、最优传输流匹配、强化学习对齐与空间声学六大领域的系统教材时，最大的认知阻力往往不是单个定理本身的难度，而是同一字母在不同论文里反复变换含义。例如字母 $t$ 在扩散论文里指连续噪声时刻，在语音识别里指声学帧号，在信号处理里又指物理秒数；字母 $Q$ 在注意力公式里是查询矩阵，在残差向量量化里是码本层数，在离散扩散里又代表吸收态马尔可夫转移矩阵。</p>
 <p>本附录是全书 24 篇主文档的<strong>单一符号事实来源（SSOT）</strong>与跨仓库工程查阅手册。全篇由五部分构成：§19.1 给出消除六大领域撞车的全局符号铁律 <code>N1</code>～<code>N9</code> 与完整分类符号表；§19.2 构建跨仓库张量轴序与实现约定桥接表；§19.3 提供贯通第 0～21 篇的中英双语核心术语词典；§19.4 凝练四张单页可打印的核心公式速查卡；§19.5 则通过 15 道纯 NumPy 零 GPU 数值陷阱复算题（<code>E19-01</code>～<code>E19-15</code>），把论文与开源实现中最容易静默出错的约定偏差逐一拆解并量化验证。</p>
 <blockquote>
@@ -209,13 +307,13 @@ window.MathJax = {
 <p>本节集中登记全书各章共同遵守的符号规范。正文写作过程中，凡涉及跨章复用的记号均以本节定义为最终准绳；若个别章节因承接原始论文记号而在局部小节使用临时变体，该小节必在首次出现时给出与本表的显式映射关系。</p>
 <h3 id="sec-19-1-1">19.1.1 九条全局符号消歧铁律（N1–N9）</h3>
 <p>为根治多学科记号混用，本教程建立九条全局无冲突命名规则 <code>N1</code>～<code>N9</code>。规则 <code>N1</code>～<code>N8</code> 锁定正文数学排版与物理量纲，规则 <code>N9</code> 专门桥接公式下标顺序与上游开源代码库的实际张量内存布局。</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（规则编号 / 规范维度）"><table>
 <thead>
 <tr>
-<th>规则编号</th>
-<th>规范维度</th>
-<th>全书统一记号与量纲约定</th>
-<th>明确排除与防混用约束</th>
+<th scope="col">规则编号</th>
+<th scope="col">规范维度</th>
+<th scope="col">全书统一记号与量纲约定</th>
+<th scope="col">明确排除与防混用约束</th>
 </tr>
 </thead>
 <tbody>
@@ -274,16 +372,16 @@ window.MathJax = {
 <td>禁止使用 <code>reshape</code> 替代 <code>swapaxes / transpose</code> 转换 <code>(B, Q, T)</code> 与 <code>(B, T, Q)</code>；禁止混淆 <code>np.repeat</code> 与 <code>np.tile</code> 展开 GQA 键值头</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-19-1-2">19.1.2 跨学科高频撞车符号总对照表</h3>
 <p>下表专门整理文献调研中撞车频率最高的 16 组字母与希腊符号，标注其在不同子领域原始论文中的冲突用法以及本书执行的唯一消歧方案。查阅外部论文或复现代码时，可将本表置于案头逐项映射。</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（原始撞车符号 / 跨领域文献常见冲突含义）"><table>
 <thead>
 <tr>
-<th>原始撞车符号</th>
-<th>跨领域文献常见冲突含义</th>
-<th>本书唯一消歧记号</th>
-<th>主要出现章节</th>
+<th scope="col">原始撞车符号</th>
+<th scope="col">跨领域文献常见冲突含义</th>
+<th scope="col">本书唯一消歧记号</th>
+<th scope="col">主要出现章节</th>
 </tr>
 </thead>
 <tbody>
@@ -384,17 +482,17 @@ window.MathJax = {
 <td>Ch 0, 5, 6, 8, 14, App C</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-19-1-3">19.1.3 全书六大领域分层符号速查手册</h3>
 <p>为方便按章节快速检索，以下按技术模块将全书核心记号拆分为六张紧凑速查表，每条均给出精确符号、数学定义或物理含义、典型单位与首次主讲章节。</p>
 <h4 id="sec-1">1. 信号前端、时频变换与自监督表征（第 0～2 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义与数学定义</th>
-<th>单位 / 取值域</th>
-<th>归属章节</th>
+<th scope="col">符号</th>
+<th scope="col">含义与数学定义</th>
+<th scope="col">单位 / 取值域</th>
+<th scope="col">归属章节</th>
 </tr>
 </thead>
 <tbody>
@@ -447,15 +545,15 @@ window.MathJax = {
 <td>Ch 1–3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="sec-2">2. 神经音频编解码器、量化与声码器（第 3 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义与数学定义</th>
-<th>单位 / 取值域</th>
-<th>归属章节</th>
+<th scope="col">符号</th>
+<th scope="col">含义与数学定义</th>
+<th scope="col">单位 / 取值域</th>
+<th scope="col">归属章节</th>
 </tr>
 </thead>
 <tbody>
@@ -502,15 +600,15 @@ window.MathJax = {
 <td>Ch 3, Ch 12</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="sec-3">3. 全模态主干、注意力、位置编码与语音对齐（第 4～6 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义与数学定义</th>
-<th>单位 / 取值域</th>
-<th>归属章节</th>
+<th scope="col">符号</th>
+<th scope="col">含义与数学定义</th>
+<th scope="col">单位 / 取值域</th>
+<th scope="col">归属章节</th>
 </tr>
 </thead>
 <tbody>
@@ -569,15 +667,15 @@ window.MathJax = {
 <td>Ch 5 §5.3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="sec-4">4. 生成式流匹配、对比学习与离散扩散（第 6、7、8、15 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义与数学定义</th>
-<th>单位 / 取值域</th>
-<th>归属章节</th>
+<th scope="col">符号</th>
+<th scope="col">含义与数学定义</th>
+<th scope="col">单位 / 取值域</th>
+<th scope="col">归属章节</th>
 </tr>
 </thead>
 <tbody>
@@ -624,15 +722,15 @@ window.MathJax = {
 <td>Ch 15 §15.2, App C §21.2</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="sec-5">5. 全双工对话、Voice Agent 工程与流式 Serving（第 9、10、12 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义与数学定义</th>
-<th>单位 / 取值域</th>
-<th>归属章节</th>
+<th scope="col">符号</th>
+<th scope="col">含义与数学定义</th>
+<th scope="col">单位 / 取值域</th>
+<th scope="col">归属章节</th>
 </tr>
 </thead>
 <tbody>
@@ -685,15 +783,15 @@ window.MathJax = {
 <td>Ch 12 §12.3, App C §21.6</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="sec-6">6. 强化学习、评测指标、空间声学与前沿专题（第 11、13、14、16～18 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
-<th>符号</th>
-<th>含义与数学定义</th>
-<th>单位 / 取值域</th>
-<th>归属章节</th>
+<th scope="col">符号</th>
+<th scope="col">含义与数学定义</th>
+<th scope="col">单位 / 取值域</th>
+<th scope="col">归属章节</th>
 </tr>
 </thead>
 <tbody>
@@ -752,12 +850,12 @@ window.MathJax = {
 <td>Ch 16</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-19-2">19.2 跨仓库张量轴序与实现约定桥接表（N9）</h2>
 <p>真实工程落地时，算法工程师几乎不可能从头训练全套音频编码器、编解码器、全模态语言模型与流式声码器，而是必须把来自不同机构的开源组件拼接成一条流水线——例如把 <code>Mimi</code> 编解码器接到 <code>Moshi</code> 或自定义 <code>Qwen</code> 主干，把 <code>Whisper</code> 特征提取器接到 <code>FunASR</code> 或 <code>ESPnet</code> 解码器，或者把 <code>F5-TTS</code> 流匹配速度场接入 <code>CosyVoice</code> 声码器。此时最隐蔽的线上事故并非程序崩溃，而是<strong>形状偶然兼容、代码静默通过但声学语义完全错位</strong>。</p>
-<p><img alt="图140 跨仓库音频张量轴序、流时间方向与 CFG 参数化桥接拓扑" src="../figures/fig140_concept_tensor_axis_bridge.png" /></p>
-<p>读 <strong>图 140</strong> 时，请沿数据从声卡流入到波形流出的四个交界处核查以下桥接规则：</p>
+<figure id="fig-140" class="book-figure"><a class="figure-original" href="../figures/fig140_concept_tensor_axis_bridge.png" title="点击查看原尺寸图"><img alt="图140 跨仓库音频张量轴序、流时间方向与 CFG 参数化桥接拓扑" src="../figures/fig140_concept_tensor_axis_bridge.png" /></a><figcaption>图140 跨仓库音频张量轴序、流时间方向与 CFG 参数化桥接拓扑</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-140">图 140</a></strong> 时，请沿数据从声卡流入到波形流出的四个交界处核查以下桥接规则：</p>
 <ul>
 <li><strong>波形与频谱接口</strong>：<code>soundfile</code> 读取立体声为 <code>(N_sig, C)</code>，而 <code>torchaudio</code> 与本书内核约定 <code>(C, N_sig)</code>；梅尔谱在 <code>Whisper</code> 为 <code>(B, B_mel, L_stft)</code>，而在 <code>ESPnet</code> 与 <code>Kaldi</code> 习惯 <code>(B, L_stft, B_mel)</code>。</li>
 <li><strong>编解码器与语言模型接口</strong>：<code>EnCodec</code>、<code>DAC</code> 与 <code>Mimi</code> 输出离散码本索引的默认轴序是码本优先 <code>(B, Q, T)</code>，而自回归多流语言模型与延迟模式排布要求时间优先 <code>(B, T, Q)</code>；当某批音频恰好满足 $T = Q$ 时，错用 <code>reshape</code> 不会抛出任何异常，却会把粗粒度语义码本与细粒度声学码本沿时间轴彻底绞碎。</li>
@@ -765,14 +863,14 @@ window.MathJax = {
 <li><strong>空间音频声道接口</strong>：现代空间音频 LLM 普遍采用 AmbiX（ACN/SN3D：<code>[W, Y, Z, X]</code>），而早期传统声学数据集使用 FuMa（<code>[W, X, Y, Z]</code> 且 $W$ 含 $1/\sqrt{2}$ 缩放）。</li>
 </ul>
 <h3 id="sec-19-2-1">19.2.1 主流音频与全模态开源框架张量轴序总对照</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（数学对象与符号 / 本书纯 NumPy 规范轴序）"><table>
 <thead>
 <tr>
-<th>数学对象与符号</th>
-<th>本书纯 NumPy 规范轴序</th>
-<th>主流上游开源库实际布局</th>
-<th>安全桥接转换操作</th>
-<th>高危静默失效场景</th>
+<th scope="col">数学对象与符号</th>
+<th scope="col">本书纯 NumPy 规范轴序</th>
+<th scope="col">主流上游开源库实际布局</th>
+<th scope="col">安全桥接转换操作</th>
+<th scope="col">高危静默失效场景</th>
 </tr>
 </thead>
 <tbody>
@@ -821,18 +919,18 @@ window.MathJax = {
 <tr>
 <td>一阶全景声 FOA</td>
 <td><code>(4, N_sig)</code> ACN <code>[W, Y, Z, X]</code></td>
-<td>AmbiX（ACN/SN3D）：<code>[W, Y, Z, X]</code>；FuMa：<code>[W/\sqrt{2}, X, Y, Z]</code></td>
+<td>AmbiX（ACN/SN3D）：<code>[W, Y, Z, X]</code>；FuMa：$[W/\sqrt{2}, X, Y, Z]$</td>
 <td>通道重排 <code>[0, 2, 3, 1]</code> 并对 FuMa $W$ 乘以 $\sqrt{2}$</td>
 <td>通道未换算导致声源方位角偏转 $90^\circ$ 且俯仰角反转</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-19-2-2">19.2.2 跨仓数学约定精确换算公式</h3>
 <p>在代码审查与复现比对中，六类最常见的跨仓约定差异均可用闭式恒等式精确转换，彻底杜绝凭直觉猜测参数：</p>
 <ol>
 <li><strong>HTK 与 Slaney 梅尔标度换算</strong>：HTK 全频带采用单一对数曲线，而 Whisper 与 <code>librosa</code> 默认的 Slaney 标度在 $1000\ \mathrm{Hz}$ 以下为线性分段、以上为对数分段，且对每个三角滤波器施加面积归一化因子 $2 / (f_{m+1} - f_{m-1})$：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-1" class="equation-anchor">$$\begin{aligned}
 m_{\mathrm{HTK}}(f) &= 2595 \log_{10}\!\left(1 + \frac{f}{700}\right), \\
 m_{\mathrm{Slaney}}(f) &= \begin{cases}
 \dfrac{3 f}{200}, & f \lt  1000\ \mathrm{Hz}, \\[6pt]
@@ -842,37 +940,37 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 <ol start="2">
 <li><strong>偶数级 FSQ 预平移取整（Mentzer 规范 vs. 第 0 章规范）</strong>：当某维级数 $L_j$ 为偶数（例如 $L_j = 4$，半宽 $h_j = (L_j - 1)/2 = 1.5$）时，直接对 $h_j\tanh(z)$ 四舍五入只能覆盖 $\{-1, 0, +1\}$ 三个整数，丢失全部边界码点。必须采用先平移再取整，或引入 Mentzer 偏移 $\delta_j = 0.5$ 与 $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-2" class="equation-anchor">$$\begin{aligned}
 d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
 \hat{z}_j^{\mathrm{Mentzer}} &= \operatorname{round}\!\bigl(\tilde{h}_j\tanh(z + \psi_j) - \delta_j\bigr),\qquad \tilde{h}_j = \frac{(L_j - 1)(1 - \varepsilon)}{2}.
 \end{aligned} \tag{19-2}$$</p>
 <ol start="3">
 <li><strong>OT-CFM 正向时间 $\tau:0\to 1$ 与 DDPM/Rectified 逆向时间 $s:1\to 0$ 换算</strong>：令 $s = 1 - \tau$，当从噪声 $\mathbf{x}_0$ 走向数据 $\mathbf{x}_1$ 时，两种约定下的速度场严格互为相反数：</li>
 </ol>
-<p>$$\mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{v}_{\mathrm{OT}}(\mathbf{x}_\tau, \tau) = -\,\mathbf{v}_{\mathrm{rev}}(\mathbf{x}_{1-s}, s) = \mathbf{x}_1 - \mathbf{x}_0 \tag{19-3}$$</p>
+<p id="eq-19-3" class="equation-anchor">$$\mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{v}_{\mathrm{OT}}(\mathbf{x}_\tau, \tau) = -\,\mathbf{v}_{\mathrm{rev}}(\mathbf{x}_{1-s}, s) = \mathbf{x}_1 - \mathbf{x}_0 \tag{19-3}$$</p>
 <ol start="4">
 <li><strong>无分类器引导（CFG）两套等价参数化换算</strong>：本书全局采用以无条件速度为锚点的形式 A（$w_{\mathrm{cfg}} = 1$ 为无引导）；部分扩散与音乐仓库采用以条件速度为锚点的形式 B（$\alpha_{\mathrm{cfg}} = 0$ 为无引导），二者精确换算为 $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$：</li>
 </ol>
-<p>$$\tilde{\mathbf{v}}_{\mathrm{A}}(w_{\mathrm{cfg}}) = \mathbf{v}_u + w_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_c + (w_{\mathrm{cfg}} - 1)(\mathbf{v}_c - \mathbf{v}_u) = \tilde{\mathbf{v}}_{\mathrm{B}}(\alpha_{\mathrm{cfg}}) \tag{19-4}$$</p>
+<p id="eq-19-4" class="equation-anchor">$$\tilde{\mathbf{v}}_{\mathrm{A}}(w_{\mathrm{cfg}}) = \mathbf{v}_u + w_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_c + (w_{\mathrm{cfg}} - 1)(\mathbf{v}_c - \mathbf{v}_u) = \tilde{\mathbf{v}}_{\mathrm{B}}(\alpha_{\mathrm{cfg}}) \tag{19-4}$$</p>
 <ol start="5">
 <li><strong>流式实时因子帧移归一化与队列积压律</strong>：对窗长 $D_{\mathrm{win}}$、帧移 $D_{\mathrm{hop}}$、单步计算耗时 $T_{\mathrm{comp}}$ 的流式系统，真实实时率与持续 $T_{\mathrm{stream}}$ 秒后的累积队列滞后满足：</li>
 </ol>
-<p>$$\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{comp}}}{D_{\mathrm{hop}}} = \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}\,\mathrm{RTF}_{\mathrm{win}}, \qquad L_{\mathrm{queue}}(T_{\mathrm{stream}}) = \max\!\left(0,\; \bigl(\mathrm{RTF}_{\mathrm{hop}} - 1\bigr)\,T_{\mathrm{stream}}\right) \tag{19-5}$$</p>
+<p id="eq-19-5" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{comp}}}{D_{\mathrm{hop}}} = \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}\,\mathrm{RTF}_{\mathrm{win}}, \qquad L_{\mathrm{queue}}(T_{\mathrm{stream}}) = \max\!\left(0,\; \bigl(\mathrm{RTF}_{\mathrm{hop}} - 1\bigr)\,T_{\mathrm{stream}}\right) \tag{19-5}$$</p>
 <ol start="6">
 <li><strong>十进制比特率与二进制显存精确换算系数</strong>：在显存核算与带宽估算中，必须严格区分 $10^3$ 幂次与 $2^{10}$ 幂次：</li>
 </ol>
-<p>$$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{19-6}$$</p>
+<p id="eq-19-6" class="equation-anchor">$$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{19-6}$$</p>
 <hr />
 <h2 id="sec-19-3">19.3 全书中英双语核心术语词典（覆盖第 0～21 篇）</h2>
 <p>本词典收录全书最核心的 120 余项中英双语专业术语，按技术主题分六组排列，并标注规范英文简称与主讲归属章节（SSOT），既可作为阅读英文顶会论文时的速查表，也可作为撰写双语工程设计文档的命名基准。</p>
 <h4 id="h4-组-1-信号处理-听觉前端与自监督表征-第-0-2-章">组 1：信号处理、听觉前端与自监督表征（第 0～2 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
-<th>中文规范术语</th>
-<th>英文规范术语</th>
-<th>常用简称</th>
-<th>主讲章节</th>
+<th scope="col">中文规范术语</th>
+<th scope="col">英文规范术语</th>
+<th scope="col">常用简称</th>
+<th scope="col">主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -961,15 +1059,15 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 2 §2.5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-组-2-神经音频编解码器-离散-tokenizer-与声码器-第-3-章">组 2：神经音频编解码器、离散 Tokenizer 与声码器（第 3 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
-<th>中文规范术语</th>
-<th>英文规范术语</th>
-<th>常用简称</th>
-<th>主讲章节</th>
+<th scope="col">中文规范术语</th>
+<th scope="col">英文规范术语</th>
+<th scope="col">常用简称</th>
+<th scope="col">主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -1052,15 +1150,15 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 3 §3.5</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-组-3-全模态主干-asr-tts-通用理解与音视频生成-第-4-8-章">组 3：全模态主干、ASR、TTS、通用理解与音视频生成（第 4～8 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
-<th>中文规范术语</th>
-<th>英文规范术语</th>
-<th>常用简称</th>
-<th>主讲章节</th>
+<th scope="col">中文规范术语</th>
+<th scope="col">英文规范术语</th>
+<th scope="col">常用简称</th>
+<th scope="col">主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -1215,15 +1313,15 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 8 §8.4</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-组-4-全双工对话-voice-agent-与生产工程-第-9-10-章">组 4：全双工对话、Voice Agent 与生产工程（第 9～10 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
-<th>中文规范术语</th>
-<th>英文规范术语</th>
-<th>常用简称</th>
-<th>主讲章节</th>
+<th scope="col">中文规范术语</th>
+<th scope="col">英文规范术语</th>
+<th scope="col">常用简称</th>
+<th scope="col">主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -1330,15 +1428,15 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 1, Ch 10</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-组-5-预训练-音频强化学习-流式推理-量化与评测-第-11-13-章">组 5：预训练、音频强化学习、流式推理、量化与评测（第 11～13 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
-<th>中文规范术语</th>
-<th>英文规范术语</th>
-<th>常用简称</th>
-<th>主讲章节</th>
+<th scope="col">中文规范术语</th>
+<th scope="col">英文规范术语</th>
+<th scope="col">常用简称</th>
+<th scope="col">主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -1457,15 +1555,15 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 9, Ch 13</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-组-6-空间声学-连续与扩散模型-安全合规与跨域前沿-第-14-18-章">组 6：空间声学、连续与扩散模型、安全合规与跨域前沿（第 14～18 章）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（中文规范术语 / 英文规范术语）"><table>
 <thead>
 <tr>
-<th>中文规范术语</th>
-<th>英文规范术语</th>
-<th>常用简称</th>
-<th>主讲章节</th>
+<th scope="col">中文规范术语</th>
+<th scope="col">英文规范术语</th>
+<th scope="col">常用简称</th>
+<th scope="col">主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -1566,7 +1664,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 18 §18.4</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-19-4">19.4 四张核心公式速查卡</h2>
 <p>本节将全书最常被翻阅的核心方程压缩为四张按子系统划分的速查卡，每条公式均保持全局符号 <code>N1</code>～<code>N8</code> 严格一致，便于复习推导、设计系统容量与现场排障。</p>
@@ -1574,7 +1672,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <ol>
 <li><strong>奈奎斯特混叠、PCM 量化信噪比与码率</strong>：采样率 $f_s$、位深 $B_{\mathrm{bit}}$、通道数 $C$ 的原始音频与 $Q$ 级离散词元的码率对照关系如下：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-7" class="equation-anchor">$$\begin{aligned}
 f_{\mathrm{alias}}(f, f_s) &= \left\lvert f - \operatorname{round}\!\left(\frac{f}{f_s}\right) f_s \right\rvert, \qquad
 \mathrm{SQNR}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}, \\
 R_{\mathrm{PCM}} &= f_s B_{\mathrm{bit}} C, \qquad
@@ -1583,30 +1681,30 @@ R_{\mathrm{aud}} = f_r \sum_{q=1}^{Q} \log_2 V_q.
 <ol start="2">
 <li><strong>STFT 完美重建（COLA）与稳定对数梅尔谱</strong>：使用对称 Hann 窗与 $50\%$ 重叠满足 $\sum_\ell w_{\mathrm{win}}^2[n - \ell H] = C$，对数梅尔特征采用下界钳位防止静音区负无穷与梯度爆炸：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-8" class="equation-anchor">$$\begin{aligned}
 X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]\, e^{-\mathrm{j} 2\pi k n / N_{\mathrm{fft}}}, \\
 \mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2,\; \varepsilon_{\mathrm{floor}}\right)\right).
 \end{aligned} \tag{19-8}$$</p>
 <ol start="3">
 <li><strong>多层 1D 卷积累积步幅、感受野与因果左填充</strong>：给定 $L$ 层核宽 $k_l$、步幅 $s_l$、膨胀率 $d_l$，初值 $S_0 = 1, R_0 = 1$：</li>
 </ol>
-<p>$$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{19-9}$$</p>
+<p id="eq-19-9" class="equation-anchor">$$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{19-9}$$</p>
 <h3 id="sec-19-4-2">19.4.2 速查卡二：神经编解码、多流自回归、GQA 与 3D TMRoPE</h3>
 <ol>
 <li><strong>VQ-VAE 直通估计器与 RVQ 能量单调递减</strong>：给定编码潜向量 $\mathbf{z}_t$，每级残差更新与直通反向路径写为：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-10" class="equation-anchor">$$\begin{aligned}
 \mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
 \hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \|\mathbf{r}_{t,q}\|_2^2 \le \|\mathbf{r}_{t,q-1}\|_2^2.
 \end{aligned} \tag{19-10}$$</p>
 <ol start="2">
 <li><strong>多流延迟模式（Delay Pattern）联合概率与流式延迟</strong>：设第 $q$ 层码本偏移 $\Delta_q \in \mathbb{Z}_{\ge 0}$，总步数为 $T + \max_q \Delta_q$，首帧全码本可解码附加延迟为 $\max_q \Delta_q / f_r$：</li>
 </ol>
-<p>$$P(\mathbf{a}_{1:T,1:Q}) = \prod_{s=1}^{T + \Delta_{\max}} \prod_{q=1}^{Q} P\!\left(a_{s-\Delta_q,\, q} \,\Big|\, \{a_{s'-\Delta_{q'},\, q'} : s' \lt  s\}\right) \tag{19-11}$$</p>
+<p id="eq-19-11" class="equation-anchor">$$P(\mathbf{a}_{1:T,1:Q}) = \prod_{s=1}^{T + \Delta_{\max}} \prod_{q=1}^{Q} P\!\left(a_{s-\Delta_q,\, q} \,\Big|\, \{a_{s'-\Delta_{q'},\, q'} : s' \lt  s\}\right) \tag{19-11}$$</p>
 <ol start="3">
 <li><strong>GQA 注意力、1D RoPE 相对位移不变性与 KV 缓存字节账本</strong>：旋转频率 $\theta_j = \theta_{\mathrm{base}}^{-2(j-1)/d_k}$，纯文本 3D TMRoPE 取 $(t,t,t)$ 精确退化为 1D RoPE：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-12" class="equation-anchor">$$\begin{aligned}
 \mathbf{R}(\theta_j m)^\top \mathbf{R}(\theta_j n) &= \mathbf{R}\!\bigl(\theta_j(n - m)\bigr), \\
 \mathrm{VRAM}_{\mathrm{KV}} &= 2 \cdot L_{\mathrm{lyr}} \cdot B \cdot n_{\mathrm{kv}} \cdot T \cdot d_k \cdot \frac{b_{\mathrm{kv}}}{8}\ \mathrm{bytes}.
 \end{aligned} \tag{19-12}$$</p>
@@ -1614,11 +1712,11 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <ol>
 <li><strong>CTC 路径折叠概率与精确对数几率梯度</strong>：扩展标签序列 $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$，前向后向求和得总似然：</li>
 </ol>
-<p>$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{19-13}$$</p>
+<p id="eq-19-13" class="equation-anchor">$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{19-13}$$</p>
 <ol start="2">
 <li><strong>OT-CFM 直线流匹配、Dual-CFG 与吸收态离散扩散 ELBO</strong>：流时间 $\tau \in [0, 1]$，从高斯噪声 $\mathbf{x}_0$ 匀速直达数据 $\mathbf{x}_1$：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-14" class="equation-anchor">$$\begin{aligned}
 \mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
 \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr), \\
 -\ln p_\theta(\mathbf{x}_0) &\le \int_0^1 \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau,i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_\tau)\right]\mathrm{d}\tau.
@@ -1626,7 +1724,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <ol start="3">
 <li><strong>DPO、GRPO、GSPO 与 DiffRO 核心目标</strong>（完整证明见附录 C §21.1）：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-15" class="equation-anchor">$$\begin{aligned}
 \mathcal{L}_{\mathrm{DPO}}(\theta) &= -\mathbb{E}\!\left[\ln \sigma\!\left(\beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)} - \beta_{\mathrm{DPO}}\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)\right], \\
 \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
 \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
@@ -1635,11 +1733,11 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <ol>
 <li><strong>Roofline 算术强度与 HBM 带宽并发上限</strong>：硬件拐点 $I^* = P_{\max}/B_{\mathrm{HBM}}$，在帧率 $f_r$ 下每路保持上下文长度 $S$：</li>
 </ol>
-<p>$$I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) = \frac{2}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)}, \qquad C_{\max} = \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor \tag{19-16}$$</p>
+<p id="eq-19-16" class="equation-anchor">$$I(M, d_{\mathrm{in}}, d_{\mathrm{out}}) = \frac{2}{\dfrac{b_w}{M} + b_a\!\left(\dfrac{1}{d_{\mathrm{in}}} + \dfrac{1}{d_{\mathrm{out}}}\right)}, \qquad C_{\max} = \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor \tag{19-16}$$</p>
 <ol start="2">
 <li><strong>二阶海森量化损失上界、KKT 最优混合比特分配与 Kingman 排队延迟</strong>（完整证明见附录 C §21.5–§21.6）：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-17" class="equation-anchor">$$\begin{aligned}
 \mathbb{E}[\Delta\mathcal{L}_\ell] &\approx \frac{\Delta_\ell^2}{24}\operatorname{Tr}(\mathbf{H}_\ell), \qquad
 B_\ell^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_\ell}{\prod_m \rho_m^{N_m / N_{\mathrm{tot}}}}\right), \\
 W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S].
@@ -1647,48 +1745,306 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <ol start="3">
 <li><strong>音频评测核心口径与 PSD 安全 FAD</strong>：严格区分原始参考 <code>SIM-o</code> 与重建参考 <code>SIM-r</code>，并在对称化特征分解后截断微负特征值 $\lambda_k^+ = \max(\lambda_k, 0)$：</li>
 </ol>
-<p>$$\begin{aligned}
+<p id="eq-19-18" class="equation-anchor">$$\begin{aligned}
 \mathrm{WER} &= \frac{N_S + N_D + N_I}{N_{\mathrm{ref}}}, \qquad \mathrm{SIM\text{-}o} = \frac{\mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{orig}}}{\|\mathbf{e}_{\mathrm{gen}}\|_2 \|\mathbf{e}_{\mathrm{orig}}\|_2}, \\
 \mathrm{FAD}_{\mathrm{PSD}} &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\sum_{k=1}^{d}\sqrt{\lambda_k^+\!\left(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\right)}.
 \end{aligned} \tag{19-18}$$</p>
 <hr />
 <h2 id="sec-19-5">19.5 十五道数值与工程口径陷阱复算题（E19-01～E19-15）</h2>
 <p>理论公式写成纸面代码时，最昂贵的故障往往不是算法选型错误，而是<strong>半精度溢出、静音下溢、标度偏移、轴序误改、符号反转与评测口径错配</strong>。本节精选全模态与语音工程中复发率最高的 15 类真实陷阱，每道题均给出问题设定、错误写法与规范写法的定量对照，以及由 <a href="../codes/chapters/appendix_a/verify_appendix_a.py"><code>verify_appendix_a.py</code></a> 确定的可复算数值。</p>
-<p><img alt="图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比" src="../figures/fig83_appa_numerical_traps_error.png" /></p>
-<p>读 <strong>图 83</strong> 时，建议将 15 个陷阱按三大失效机理分组审视：第一组（<code>E19-01</code>～<code>E19-05</code>）发生在声学前端、量化与张量内存层，极易诱发 <code>NaN</code>、死码或负信噪比；第二组（<code>E19-06</code>～<code>E19-10</code>）发生在生成式 ODE、吞吐实时率、显存计费与说话人指标层，常表现为“程序正常跑完但结论完全反向”；第三组（<code>E19-11</code>～<code>E19-15</code>）潜伏在 CTC 解码、流式因果卷积、长窗 RoPE、GQA 注意力与 ASR 文本归一化内部，是最容易漏过常规冒烟测试的隐蔽缺陷。</p>
-<h3 id="sec-19-5-1">19.5.1 前端数值稳定性、量化与张量轴序陷阱（E19-01～E19-05）</h3>
-<ul>
-<li><strong><code>E19-01</code>（半精度 Softmax 指数上溢与对数和指数稳定化）</strong>：取基准对数几率 $\mathbf{z} = [2.0, 1.0, 0.0]^\top$，在混合精度训练中常因残差累积产生平移 $\mathbf{z} + 100$（<code>float16</code>）或 $\mathbf{z} + 1000$（<code>float64</code>）。由于 <code>float16</code> 最大有限数为 $65504$，其指数安全上限仅为 $\ln 65504 \approx \mathbf{11.0899}$，朴素 <code>exp(z)/sum(exp(z))</code> 在 <code>fp16</code> 和 <code>fp64</code> 平移后均产生 <code>inf / inf = NaN</code>。改用最大值减法 $\mathbf{z} - \max(\mathbf{z})$ 并在 <code>float32/float64</code> 累积后，精确恢复参考概率 <code>[0.665241, 0.244728, 0.090031]</code>，两精度最大误差均为 <strong><code>0.0</code></strong>。</li>
-<li><strong><code>E19-02</code>（Log-Mel 静音零点对数下溢与梯度爆炸）</strong>：给定含数字静音帧 <code>0.0</code> 的梅尔能量 <code>[1.0, 0.25, 1e-4, 0.0]</code>，直接取对数立刻输出 <code>-inf</code>。若按习惯写成 <code>np.log(E + 1e-12)</code>，静音帧落至 <strong><code>-27.6310 nats</code></strong>，单帧动态范围膨胀至 <code>27.6310 nats</code>，且在 $E=0$ 处导数 $1/\varepsilon$ 飙升至 <strong><code>1.0e12</code></strong>，同时把整句 CMVN 标准化后的有效语音帧偏移 <strong><code>0.825242</code></strong>（$L_2$ 范数）。改用能量下限钳位 <code>np.log(np.maximum(E, 1e-5))</code> 后，静音压平在 <strong><code>-11.5129 nats</code></strong>，动态范围收窄逾 $2.4\times$，且静音死区梯度精确归 <strong><code>0.0</code></strong>。</li>
-<li><strong><code>E19-03</code>（HTK 与 Slaney 梅尔滤波器组混用偏移）</strong>：在 $f_s = 16\ \mathrm{kHz}$、$N_{\mathrm{fft}} = 512$、$B_{\mathrm{mel}} = 80$ 条件下，对同一段含三组共振峰（$700 / 1200 / 2500\ \mathrm{Hz}$）的合成浊音帧分别计算 HTK 与 Slaney（Whisper 默认）对数梅尔谱。第 10 号频带中心频率从 HTK 的 <strong><code>285.65 Hz</code></strong> 剧烈偏移至 Slaney 的 <strong><code>409.63 Hz</code></strong>，全频段最大中心频差高达 <strong><code>262.15 Hz</code></strong>（位于第 63 频带），$F_1$ 能量主峰频带号由 <strong><code>21</code></strong> 滑移到 <strong><code>18</code></strong>，且因 Slaney 施加面积归一化，对数梅尔谱平均绝对误差高达 <strong><code>3.4452 nats</code></strong>。跨仓复用预训练声学编码器时，必须逐字节核对梅尔标度与面积归一化开关。</li>
-<li><strong><code>E19-04</code>（偶数级 FSQ 先取整后平移导致的 68.36% 死码陷阱）</strong>：对偶数级数 $L = 4$（半宽 $h = 1.5$）在 $[-6, 6]$ 上做有限标量量化。若错误地先对 $1.5\tanh(z)\in(-1.5, +1.5)$ 直接 <code>round</code>，由于区间开端点测度为零，输出永远只覆盖 <code>{-1, 0, +1}</code> 仅 <strong>3 级</strong>；在常见四维配置 <code>[4, 4, 4, 4]</code> 下，有效词表萎缩至 $3^4 = 81$，高达 <strong><code>68.3594%</code></strong> 的词表永久死亡！反之若改乘 $L/2 = 2.0$ 再 <code>round</code>，又会产生 <code>{-2, -1, 0, +1, +2}</code> 共 <strong>5 级</strong>导致查表索引越界。采用第 0 章的<strong>预平移取整</strong> <code>round(bounded + 1.5)</code> 或 Mentzer 偏移 $\psi = \operatorname{atanh}(0.5 / \tilde{h})$ 后，均精确覆盖全部 <strong>4 级</strong>，前者在对称网格 <code>{-1.5, -0.5, +0.5, +1.5}</code> 上对称均值误差为 <strong><code>0.0</code></strong>，后者在 $z=0$ 处精确映射到 <strong><code>0.0</code></strong> 从而避开半整数跳变悬崖。</li>
-<li><strong><code>E19-05</code>（<code>(B, Q, T)</code> 与 <code>(B, T, Q)</code> 误用 <code>reshape</code> 触发静默负信噪比）</strong>：构造批大小 $B=2$、$Q=8$ 级几何衰减 RVQ 码本、且恰好 $T=8$ 帧的 <code>EnCodec / Mimi</code> 风格张量 <code>(2, 8, 8)</code>。用 <code>codes.reshape(2, 8, 8)</code> 冒充转置送入时间优先解码器时，代码无任何报错静默运行，但词元位置错配率高达 <strong><code>82.81%</code></strong>，重建特征信噪比从无损直接崩塌至 <strong><code>-2.2324 dB</code></strong>（误差能量超过信号本身）。改用 <code>np.swapaxes(codes, 1, 2)</code> 或 <code>np.transpose(codes, (0, 2, 1))</code> 后，重建误差严格为 <strong><code>0.0</code></strong>。</li>
-</ul>
-<h3 id="sec-19-5-2">19.5.2 流匹配方向、CFG、实时率、单位与说话人指标陷阱（E19-06～E19-10）</h3>
-<ul>
-<li><strong><code>E19-06</code>（OT-CFM $\tau:0\to 1$ 与 DDPM $t:1\to 0$ 速度符号反转）</strong>：设二维噪声起点 $\mathbf{x}_0 = [-1.0, 0.5]^\top$、数据终点 $\mathbf{x}_1 = [2.0, -1.5]^\top$（弦长 $\sqrt{13} \approx 3.6056$）。正确按式 <code>(19-3)</code> 用 4 步 Euler 积分 $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$ 或逆向减去 $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$，终点误差均精确为 <strong><code>0.0</code></strong>。一旦把 DDPM 约定的预测速度 $\mathbf{x}_0 - \mathbf{x}_1$ 直接送入正向 <code>+ dt * v</code> 积分循环，样本会被推向对称反方向 $2\mathbf{x}_0 - \mathbf{x}_1 = [-4.0, 2.5]^\top$，终点误差精确等于两倍弦长 <strong><code>7.211103</code></strong>。</li>
-<li><strong><code>E19-07</code>（CFG 形式 A $w$ 与形式 B $\alpha = w - 1$ 错配过引导）</strong>：取无条件速度 $\mathbf{v}_u = [0.4, -0.2]^\top$、条件速度 $\mathbf{v}_c = [1.6, 0.8]^\top$，目标引导强度 $w_{\mathrm{cfg}} = 3.0$。按式 <code>(19-4)</code> 将 $\alpha = w - 1 = 2.0$ 传入形式 B，与形式 A 的偏差仅为浮点舍入 <strong><code>8.88e-16</code></strong>（速度范数 <code>4.882622</code>）。若直接把 <code>3.0</code> 误传给形式 B，实际生效引导权重暗升至 <strong><code>4.0</code></strong>，速度向量的 $L_2$ 偏差达 <strong><code>1.562050</code></strong>（范数膨胀至 <code>6.440497</code>，引发声码器高频过饱和）；更隐蔽的是，向形式 B 传入 <code>1.0</code> 期望关闭引导时，实际却悄悄施加了 $2\times$ 引导，偏差同样达 <strong><code>1.562050</code></strong>。</li>
-<li><strong><code>E19-08</code>（流式 RTF 误除重叠窗长而非新增帧移时长）</strong>：设某流式语音模块窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、单步实测耗时 $T_{\mathrm{comp}} = 100\ \mathrm{ms}$。若按常见错误公式除以窗长，得出 $\mathrm{RTF}_{\mathrm{win}} = 100/320 = \mathbf{0.3125}$（号称 <code>3.2×</code> 快于实时）；但按 <code>N7</code> 规范除以帧移后，真实实时率为 $\mathrm{RTF}_{\mathrm{hop}} = 100/80 = \mathbf{1.2500} > 1$（<code>RTFx = 0.8</code>），每步净欠账 $20\ \mathrm{ms}$，仅连续通话 $10\ \mathrm{s}$ 就会在线上积压 <strong><code>2500.0 ms</code></strong> 无法消化的排队死延迟。</li>
-<li><strong><code>E19-09</code>（二进制 <code>MiB/GiB</code> 与十进制 <code>MB/GB</code> 显存及码率换算失算）</strong>：<code>GiB</code> 相对 <code>GB</code> 存在 <strong><code>+7.3742%</code></strong> 差额，<code>MiB</code> 相对 <code>MB</code> 存在 <strong><code>+4.8576%</code></strong> 差额。若某全模态服务按二进制分配 <code>23.0 GiB</code>（约 <code>24.6961</code> 十进制 <code>GB</code>）却误以为能装进按十进制标称的 <code>24 GB</code> 内存池，上线立刻触发 <strong><code>-663.82 MiB</code></strong> 显存溢出（OOM）；同时，若把 <code>Mimi</code> 8 码本的 <code>1.1 kbps</code>（真实字节速率 <strong><code>137.50 B/s</code></strong>）错按 <code>1.1 KiB/s</code> 估算存储与网络流量，系统误差高达 <strong><code>8.1920×</code></strong>。</li>
-<li><strong><code>E19-10</code>（<code>SIM-o</code> 与 <code>SIM-r</code> 说话人参考基准错配虚增相似度）</strong>：在 192 维单位声纹空间中，设低码率编解码器对原始音色引入正交信道偏移 $\alpha_{\mathrm{codec}} = 0.55$，合成声学主干另引入独立误差 $\beta_{\mathrm{syn}} = 0.40$。按真实原始参考波形计算的 <strong><code>SIM-o = 0.826898</code></strong>；若改用经过同一编解码器重建后的参考波形计算 <code>SIM-r</code>，共享的信道偏移在点积中彼此相互“迎合”，将分数凭空虚抬 <strong><code>+0.116817</code></strong> 至 <strong><code>0.943715</code></strong>（与闭式解析值误差仅 <code>3.33e-16</code>）。跨模型对比音色克隆时，必须锁定全员报告 <code>SIM-o</code>。</li>
-</ul>
-<h3 id="sec-19-5-3">19.5.3 CTC 折叠、因果卷积、RoPE 基数、GQA 广播与 WER 归一化陷阱（E19-11～E19-15）</h3>
-<ul>
-<li><strong><code>E19-11</code>（CTC 空白折叠顺序颠倒吞噬全部双写字母）</strong>：标准 CTC 映射 $\mathcal{B}$ 必须<strong>先合并相邻重复字符、再删去空白符 $\varnothing$</strong>。在四组标准路径 <code>["a","a","_"]</code>、<code>["a","_","a"]</code>、<code>["h","e","l","l","_","l","o"]</code> 与 <code>["b","o","_","o","k"]</code> 上，规范顺序 100% 精确还原为 <code>"a"</code>、<code>"aa"</code>、<code>"hello"</code>、<code>"book"</code>。若手写后处理时先过滤空白再合并重复，后三条路径全部出错（错误数 <code>3 / 4</code>），分别被破坏为 <code>"a"</code>、<code>"helo"</code> 与 <code>"bok"</code>，造成系统性漏字。</li>
-<li><strong><code>E19-12</code>（对称 Same 填充 1D 卷积引发 7 采样点未来泄漏）</strong>：构造三层膨胀卷积 <code>[(k=3, d=1), (3, 2), (3, 4)]</code>，仅对严格未来时刻 $t_0 + 1$ 施加幅值 <code>+5.0</code> 的阶跃微扰。采用对称填充时，右侧填充累计前瞻 $\sum (k_l - 1)d_l / 2 = 1 + 2 + 4 = \mathbf{7}$ 个采样点，导致 $t \le t_0$ 区间内有 <strong>7 个历史/当前输出步</strong>被未来信息污染，最大泄漏幅值达 <strong><code>1.410685</code></strong>；这种模型离线测试分高，一旦改为逐帧流式推理却会瞬间崩塌。换用严格左填充（$P_{\mathrm{left}} = (k_l - 1)d_l, P_{\mathrm{right}} = 0$）后，过去与当前输出的最大未来泄漏精确为 <strong><code>0.0</code></strong>。</li>
-<li><strong><code>E19-13</code>（长上下文 RoPE 基数混用错相）</strong>：在 64 维注意力头与 5 分钟 $25\ \mathrm{Hz}$ 音频上下文（位置 $m = 4000$）中，同一语义向量的自点积在正确长窗基数 $\theta_{\mathrm{base}} = 10^6$ 下，于滞后 <code>1024</code> 与 <code>3000</code> 步处仍分别维持正向强相关 <strong><code>+0.703245</code></strong> 与 <strong><code>+0.635807</code></strong>；若部署引擎沿用旧默认值 $\theta_{\mathrm{base}} = 10^4$，高频通道快速退相干，使滞后 <code>1024</code> 处跌至 <strong><code>+0.382638</code></strong>、滞后 <code>3000</code> 处直接翻转为负值 <strong><code>-0.164554</code></strong>。更致命的是，若增量解码期查询向量与缓存键向量使用了不同基数，RoPE 相对平移不变性彻底破坏（同基数平移误差 <strong><code>0.0</code></strong>，混基数在位置 100 与 500 处偏差 <strong><code>0.039195</code></strong>）。</li>
-<li><strong><code>E19-14</code>（GQA 键值头展开误用 <code>tile</code> 替代 <code>repeat</code> 导致半数头错配）</strong>：设 $n_h = 8$ 查询头、$n_{\mathrm{kv}} = 2$ 键值头（每组 4 个查询头共享 1 个键值头），两个键值头的值特征分别为 <code>+1.0</code> 与 <code>-3.0</code>。规范展开 <code>np.repeat(KV, 4, axis=0)</code> 形成分组 <code>[0, 0, 0, 0, 1, 1, 1, 1]</code>，查询头 1 输出 <strong><code>+1.0</code></strong>；而误用 <code>np.tile(KV, (4, 1, 1))</code> 会生成交替排列 <code>[0, 1, 0, 1, 0, 1, 0, 1]</code>，直接污染索引为 <strong><code>[1, 3, 4, 6]</code></strong> 的 <strong>4 个查询头</strong>（占比 50%），使查询头 1 翻转输出 <strong><code>-3.0</code></strong>，最大绝对误差达 <strong><code>4.0</code></strong>。</li>
-<li><strong><code>E19-15</code>（Whisper 文本归一化器制造高达 100 pp 的幽灵 WER 波动）</strong>：对声学内容完全等价的英文参考句 <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code> 与识别转写 <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code> 分别施加三套打分流水线。原始逐词比对产出 9 替换 + 4 插入，<strong><code>WER = 100.00%</code></strong>；仅去标点小写后仍高达 <strong><code>84.62%</code></strong>；经过 Whisper 英文规则归一化（数字、货币、缩写、连读、英美拼写与语气词同步标准化）后，编辑错误清零至 <strong><code>0.00%</code></strong>，三者之间凭空拉开高达 <strong><code>100.00 pp</code></strong> 的幽灵落差。跨论文比较 ASR 模型时，必须锁定同版本文本归一化脚本。</li>
-</ul>
-<p>下表汇总全部 15 道复算题的核验指标与快速复现方式，读者可运行 <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> 逐行复查：</p>
-<table>
+<figure id="fig-83" class="book-figure"><a class="figure-original" href="../figures/fig83_appa_numerical_traps_error.png" title="点击查看原尺寸图"><img alt="图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比" src="../figures/fig83_appa_numerical_traps_error.png" /></a><figcaption>图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-83">图 83</a></strong> 时，建议将 15 个陷阱按三大失效机理分组审视：第一组（<code>E19-01</code>～<code>E19-05</code>）发生在声学前端、量化与张量内存层，极易诱发 <code>NaN</code>、死码或负信噪比；第二组（<code>E19-06</code>～<code>E19-10</code>）发生在生成式 ODE、吞吐实时率、显存计费与说话人指标层，常表现为“程序正常跑完但结论完全反向”；第三组（<code>E19-11</code>～<code>E19-15</code>）潜伏在 CTC 解码、流式因果卷积、长窗 RoPE、GQA 注意力与 ASR 文本归一化内部，是最容易漏过常规冒烟测试的隐蔽缺陷。</p>
+<p>全部 15 道复算题按排查门槛分为两层，运行 <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> 可一次性核验全部数值：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（练习分层 / 题号范围）"><table>
 <thead>
 <tr>
-<th>练习编号</th>
-<th>陷阱类别</th>
-<th>错用基线实测结果</th>
-<th>规范修正实测结果</th>
-<th>关联章节</th>
+<th scope="col">练习分层</th>
+<th scope="col">题号范围</th>
+<th scope="col">建议先修与核心主题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基础与核心练习</strong></td>
+<td><code>E19-01</code>～<code>E19-03</code>、<code>E19-05</code>、<code>E19-08</code>、<code>E19-09</code>、<code>E19-11</code>、<code>E19-12</code>、<code>E19-15</code></td>
+<td>混合精度数值稳定、Log-Mel 与滤波器标度、张量轴序、流式 RTF、二进制单位、CTC 折叠、因果卷积与 WER 归一化</td>
+</tr>
+<tr>
+<td><strong>★ 进阶与前沿延伸练习</strong></td>
+<td><code>E19-04</code>、<code>E19-06</code>、<code>E19-07</code>、<code>E19-10</code>、<code>E19-13</code>、<code>E19-14</code></td>
+<td>偶数级 FSQ 死码率、OT-CFM 速度符号、CFG 双形式换算、<code>SIM-o</code>/<code>SIM-r</code> 几何偏差、长窗 RoPE 错相与 GQA 头广播</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-19-5-1">19.5.1 前端数值稳定性、量化与张量轴序陷阱（E19-01～E19-05）</h3>
+<p><a id="e19-01"></a></p>
+<h4 id="e19-01-heading">E19-01：半精度 Softmax 指数上溢与对数和指数稳定化</h4>
+<p>设原始对数几率 $\mathbf{z} = [2.0, 1.0, 0.0]^\top$，在混合精度训练中因残差平移变为 $\mathbf{z} + 100$（<code>float16</code>）与 $\mathbf{z} + 1000$（<code>float64</code>）。已知 <code>float16</code> 最大有限数为 $65{,}504$。</p>
+<p>求 <code>float16</code> 指数安全上限、直接计算 $\exp(z_i) / \sum_j \exp(z_j)$ 的故障现象，以及采用最大值平移稳定化后的参考概率与两精度最大绝对误差。</p>
+<p><strong>参考答案</strong>：<code>float16</code> 指数运算不发生上溢的临界阈值仅为 $\ln 65504 \approx 11.0899$；类似地，<code>float64</code> 临界阈值为 $\ln(1.7977 \times 10^{308}) \approx 709.78$。因此平移后的 $\mathbf{z} + 100$（<code>float16</code>）与 $\mathbf{z} + 1000$（<code>float64</code>）在朴素指数求值下全部溢成 $+\infty$，相除后双双产出 <code>NaN</code>。</p>
+<p>利用 Softmax 的平移不变性，先减去每行最大值 $m = \max_j z_j$，再在高精度下累加分母：</p>
+<p>$$
+\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{[e^0, e^{-1}, e^{-2}]_i}{1 + e^{-1} + e^{-2}} \approx [0.665241,\; 0.244728,\; 0.090031].
+$$</p>
+<p>稳定实现在 <code>float16</code> 与 <code>float64</code> 平移输入上的最大误差均为 $0.0$。凡在混合精度下计算概率归一化或交叉熵，必须始终内置最大值平移与 <code>float32/float64</code> 归约。</p>
+<p><a id="e19-02"></a></p>
+<h4 id="e19-02-heading">E19-02：Log-Mel 静音零点对数下溢与梯度爆炸</h4>
+<p>某短句的梅尔帧能量序列为 $\mathbf{E} = [1.0, 0.25, 10^{-4}, 0.0]$，尾帧为精确数字静音。比较三种对数前端：（a）直接取 $\ln E$；（b）加极小常数 $\ln(E + 10^{-12})$；（c）下限钳位 $\ln\max(E, 10^{-5})$。</p>
+<p>核算各方案的静音对数值、动态范围、$E = 0$ 处导数，以及两种安全写法对整句 CMVN 标准化后前 3 个语音帧造成的 $L_2$ 特征偏移。</p>
+<p><strong>参考答案</strong>：直接取 $\ln 0$ 立即产生 $-\infty$，污染整批前向传播。两种防下溢策略的定量对比如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（保护写法 / 静音帧对数值）"><table>
+<thead>
+<tr>
+<th scope="col">保护写法</th>
+<th scope="col">静音帧对数值</th>
+<th scope="col">帧内动态范围</th>
+<th scope="col">$E=0$ 处梯度</th>
+<th scope="col">特征与训练影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加常数 $\ln(E + 10^{-12})$</td>
+<td>$-27.6310\ \mathrm{nats}$</td>
+<td>$27.6310\ \mathrm{nats}$</td>
+<td>$1.0 \times 10^{12}$</td>
+<td>极端负值拖偏均值方差，反向传播梯度爆炸</td>
+</tr>
+<tr>
+<td>钳位 $\ln\max(E, 10^{-5})$</td>
+<td>$-11.5129\ \mathrm{nats}$</td>
+<td>$11.5129\ \mathrm{nats}$</td>
+<td>$0.0$</td>
+<td>动态范围收窄逾 $2.4\times$，静音死区零梯度</td>
+</tr>
+</tbody>
+</table></div>
+<p>实测表明，极小加性常数将有效语音帧经整句 CMVN 标准化后的特征拉偏了 $0.825242$（$L_2$ 范数）。声学前端应当使用能量下限钳位（如 $10^{-5}$），兼顾动态范围收敛与数值梯度的零泄漏保护。</p>
+<p><a id="e19-03"></a></p>
+<h4 id="e19-03-heading">E19-03：HTK 与 Slaney 梅尔滤波器组混用偏移</h4>
+<p>在 $f_s = 16\ \mathrm{kHz}$、$N_{\mathrm{fft}} = 512$、$B_{\mathrm{mel}} = 80$ 下，对同一段含三组共振峰（$700 / 1{,}200 / 2{,}500\ \mathrm{Hz}$、基频 $140\ \mathrm{Hz}$）的合成浊音帧分别计算 HTK 标度与 Slaney 标度（含面积归一化 $2 / (f_r - f_l)$）对数梅尔谱。</p>
+<p>对比第 $10$ 频带中心频率、全频段最大中心频差及其频带索引、$F_1$ 能量主峰频带号以及全谱平均绝对误差（MAE）。</p>
+<p><strong>参考答案</strong>：HTK 全频段沿用对数公式 $2595\log_{10}(1 + f / 700)$，而 Slaney（Whisper 默认）在 $1\ \mathrm{kHz}$ 以下线性分格、以上改用自然对数步进并乘以面积归一化因子，导致同一音频产生显著频谱漂移：</p>
+<ul>
+<li><strong>中心频率偏移</strong>：第 $10$ 频带中心由 HTK 的 $285.65\ \mathrm{Hz}$ 跳升至 Slaney 的 $409.63\ \mathrm{Hz}$；全频段最大频差出现在第 $63$ 频带，高达 $262.15\ \mathrm{Hz}$。</li>
+<li><strong>能量峰与幅度偏移</strong>：$700\ \mathrm{Hz}$ 的 $F_1$ 主峰由第 $21$ 频带滑移至第 $18$ 频带；叠加面积归一化缩放后，两者对数梅尔谱 MAE 达 $3.4452\ \mathrm{nats}$。</li>
+</ul>
+<p>跨仓库复用预训练声学编码器时，必须逐项对齐梅尔标度公式、边界频率与面积归一化开关，否则会引入隐蔽的分布失配。</p>
+<p><a id="e19-04"></a></p>
+<h4 id="e19-04-heading">E19-04：★ 偶数级 FSQ 先取整后平移导致的 68.36% 死码陷阱</h4>
+<p>在连续输入 $z \in [-6, 6]$ 上实现偶数级数 $L = 4$（半宽 $h = 1.5$）的有限标量量化（FSQ）。对比四种实现：（a）直接对 $1.5\tanh(z)$ 取整；（b）对 $2.0\tanh(z)$ 取整；（c）预平移取整 $\operatorname{round}(1.5\tanh(z) + 1.5) - 1.5$；（d）Mentzer 偏移 $\psi = \operatorname{atanh}(0.5 / \tilde{h})$。</p>
+<p>求各实现的实际量化级数、四维配置 <code>[4, 4, 4, 4]</code> 下实现（a）的死码率、预平移的对称均值误差及 Mentzer 方案在 $z = 0$ 处的输出值。</p>
+<p><strong>参考答案</strong>：因为 $\tanh(z)$ 严格落在开区间 $(-1, +1)$ 内，乘以半宽 $1.5$ 后取值范围为 $(-1.5, +1.5)$，开端点测度为零，直接四舍五入永远只能产出 $\{-1, 0, +1\}$ 共 $3$ 级。在四维词表上，有效码字从 $4^4 = 256$ 萎缩至 $3^4 = 81$，死码率高达</p>
+<p>$$
+R_{\mathrm{dead}} = \left(1 - \frac{3^4}{4^4}\right)\times 100\% = \frac{175}{256}\times 100\% = 68.3594\%.
+$$</p>
+<p>若盲目改乘 $L / 2 = 2.0$ 再取整，则会产出 $\{-2, -1, 0, +1, +2\}$ 共 $5$ 级，直接导致嵌入表索引越界。采用预平移取整或 Mentzer 偏移后，两者均精确覆盖全部 $4$ 级：前者在 $\{-1.5, -0.5, +0.5, +1.5\}$ 上对称均值误差精确为 $0.0$，后者在 $z = 0$ 处精确输出 $0.0$，平稳避开半整数跳变悬崖。</p>
+<p><a id="e19-05"></a></p>
+<h4 id="e19-05-heading">E19-05：<code>(B, Q, T)</code> 与 <code>(B, T, Q)</code> 误用 <code>reshape</code> 触发静默负信噪比</h4>
+<p>设某 <code>EnCodec / Mimi</code> 风格编解码器输出离散码流张量形状为 $(B, Q, T) = (2, 8, 8)$，其中 $Q = 8$ 级残差向量量化（RVQ）码本按 $0.65^q$ 几何衰减，下游声学解码器期望时间优先布局 $(B, T, Q)$。</p>
+<p>对比误用内存视图重塑（<code>reshape</code>）与规范轴转置（<code>swapaxes</code> / <code>transpose</code>）后的词元错配率、重建特征信噪比与无损还原误差。</p>
+<p><strong>参考答案</strong>：由于码本层数 $Q = 8$ 恰好等于帧数 $T = 8$，调用 <code>reshape(2, 8, 8)</code> 不会抛出任何维度异常，却按行优先顺序将原本属于不同时间帧的粗细层码字错误交错映射。</p>
+<p>实测显示，这种静默错配污染了 $82.81\%$ 的词元位置，使解码重建特征的信噪比由无穷大直接崩塌至 $-2.2324\ \mathrm{dB}$（误差功率反超真实信号功率）。换用规范转置操作后，重建误差精确归零（$0.0$）。凡涉及方阵或等长张量维度的布局切换，必须显式转置并辅以非对称维度单元测试。</p>
+<h3 id="sec-19-5-2">19.5.2 流匹配方向、CFG、实时率、单位与说话人指标陷阱（E19-06～E19-10）</h3>
+<p><a id="e19-06"></a></p>
+<h4 id="e19-06-heading">E19-06：★ OT-CFM $\tau:0\to 1$ 与 DDPM $t:1\to 0$ 速度符号反转</h4>
+<p>设二维高斯噪声起点 $\mathbf{x}_0 = [-1.0, 0.5]^\top$，目标数据点 $\mathbf{x}_1 = [2.0, -1.5]^\top$，采用 $4$ 步 Euler 积分（步长 $\Delta \tau = 0.25$）。</p>
+<p>按<a class="eq-ref" href="#eq-19-3">式 (19-3)</a> 对比三种积分写法：（a）正向积分 $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$；（b）逆向减去 $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$；（c）将 $\mathbf{v}_{\mathrm{rev}}$ 误送入正向 <code>+ dt * v</code> 循环。求三者的终点坐标与终点误差。</p>
+<p><strong>参考答案</strong>：真实路径向量 $\mathbf{x}_1 - \mathbf{x}_0 = [3.0, -2.0]^\top$，其欧氏弦长为 $\sqrt{3^2 + (-2)^2} = \sqrt{13} \approx 3.6056$。</p>
+<ul>
+<li><strong>规范写法（a）与（b）</strong>：按<a class="eq-ref" href="#eq-19-3">式 (19-3)</a> 正向累加 $\Delta\tau(\mathbf{x}_1 - \mathbf{x}_0)$ 或逆向减去 $\Delta\tau(\mathbf{x}_0 - \mathbf{x}_1)$，4 步后均精确落于 $\mathbf{x}_1 = [2.0, -1.5]^\top$，终点误差严格为 $0.0$。</li>
+<li><strong>符号反转故障（c）</strong>：将反向速度直接送入正向循环，终点被推至镜像反点</li>
+</ul>
+<p>$$
+\mathbf{x}_{\mathrm{flip}} = \mathbf{x}_0 + (\mathbf{x}_0 - \mathbf{x}_1) = 2\mathbf{x}_0 - \mathbf{x}_1 = [-4.0,\; 2.5]^\top.
+$$</p>
+<p>由此产生的终点误差 $\|\mathbf{x}_{\mathrm{flip}} - \mathbf{x}_1\|_2 = 2\|\mathbf{x}_1 - \mathbf{x}_0\|_2 = 2\sqrt{13} \approx 7.211103$，精确等于两倍弦长。混用流匹配与扩散代码库时，必须在接口文档锁定时间轴方向与速度符号。</p>
+<p><a id="e19-07"></a></p>
+<h4 id="e19-07-heading">E19-07：★ CFG 形式 A（$w$）与形式 B（$\alpha = w - 1$）错配过引导</h4>
+<p>给定无条件速度 $\mathbf{v}_u = [0.4, -0.2]^\top$、条件速度 $\mathbf{v}_c = [1.6, 0.8]^\top$ 及目标引导强度 $w_{\mathrm{cfg}} = 3.0$。形式 A 定义为 $\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$，形式 B 定义为 $\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$。</p>
+<p>按<a class="eq-ref" href="#eq-19-4">式 (19-4)</a> 验证 $\alpha = w - 1$ 换算后的等价精度，并计算直接把 $w = 3.0$ 误传给形式 B、以及传入 $1.0$ 试图关闭引导时的实际生效权重与 $L_2$ 速度误差。</p>
+<p><strong>参考答案</strong>：记差向量 $\Delta \mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2, 1.0]^\top$，其模长为 $\|\Delta\mathbf{v}\|_2 = \sqrt{1.44 + 1.00} \approx 1.562050$。</p>
+<ul>
+<li><strong>规范换算</strong>：按<a class="eq-ref" href="#eq-19-4">式 (19-4)</a> 向形式 B 传入 $\alpha = 3.0 - 1.0 = 2.0$，与形式 A 均给出 $[4.0, 2.8]^\top$（范数 $4.882622$），两者偏差仅为浮点舍入 $8.88 \times 10^{-16}$。</li>
+<li><strong>直接错传 $3.0$</strong>：形式 B 实际等价于 $w_{\mathrm{eff}} = 3.0 + 1.0 = 4.0$，输出向量膨胀至 $[5.2, 3.8]^\top$（范数 $6.440497$），$L_2$ 误差精确等于 $\|\Delta\mathbf{v}\|_2 = 1.562050$，极易导致声码器高频过饱和。</li>
+<li><strong>误关引导</strong>：向形式 B 传入 $1.0$ 期望得到无引导 $\mathbf{v}_c$，实际却悄悄施加了 $2\times$ 引导，产生同样的 $1.562050$ 误差。跨仓移植超参数前务必核实无引导对应的零点是 $1$ 还是 $0$。</li>
+</ul>
+<p><a id="e19-08"></a></p>
+<h4 id="e19-08-heading">E19-08：流式实时率误除重叠窗长而非新增帧移时长</h4>
+<p>某流式语音推理模块采用重叠分帧，分析窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$，帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$，实测每步计算耗时 $T_{\mathrm{comp}} = 100\ \mathrm{ms}$。</p>
+<p>对比误除窗长与按规范 <code>N7</code>（<a class="eq-ref" href="#eq-19-5">式 (19-5)</a>）除帧移得到的实时率（$\mathrm{RTF}$）及倒数速率（$\mathrm{RTFx}$），并计算连续推流 $T_{\mathrm{stream}} = 10\ \mathrm{s}$ 后积压的排队死延迟。</p>
+<p><strong>参考答案</strong>：若错误地按分析窗长归一化，会算出虚假的乐观指标：</p>
+<p>$$
+\mathrm{RTF}_{\mathrm{win}} = \frac{100}{320} = 0.3125 \quad (\mathrm{RTFx}_{\mathrm{win}} = 3.20).
+$$</p>
+<p>但系统每 $80\ \mathrm{ms}$ 就必须消费一帧新音频，按<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 除以帧移才能反映真实吞吐：</p>
+<p>$$
+\mathrm{RTF}_{\mathrm{hop}} = \frac{100}{80} = 1.2500 > 1 \quad (\mathrm{RTFx}_{\mathrm{hop}} = 0.80).
+$$</p>
+<p>由于单步净欠账 $100 - 80 = 20\ \mathrm{ms}$，在 $10\ \mathrm{s}$（共 $125$ 个帧移步）连续语音内，积压队列延迟无界攀升至</p>
+<p>$$
+L_{\mathrm{queue}}(10\ \mathrm{s}) = (1.25 - 1.0) \times 10{,}000 = 2{,}500.0\ \mathrm{ms}.
+$$</p>
+<p>流式模块必须按新增音频时长（帧移）核算 $\mathrm{RTF}_{\mathrm{hop}}$，否则纸面“3 倍实时”的模型上线几秒即发生拥塞雪崩。</p>
+<p><a id="e19-09"></a></p>
+<h4 id="e19-09-heading">E19-09：二进制 <code>MiB/GiB</code> 与十进制 <code>MB/GB</code> 显存及码率换算失算</h4>
+<p>（1）按<a class="eq-ref" href="#eq-19-6">式 (19-6)</a> 核算 <code>GiB</code> 相对 <code>GB</code>、<code>MiB</code> 相对 <code>MB</code> 的百分比差额；若某模型服务分配了 $23.0\ \mathrm{GiB}$ 显存，却误判可装入按十进制标称的 $24\ \mathrm{GB}$ 内存池，求其实际十进制容量与溢出赤字（$\mathrm{MiB}$），同时换算 $24.5\ \mathrm{GB}$ 对应的 <code>GiB</code> 值。（2）将 <code>Mimi</code> 8 码本的 $1.1\ \mathrm{kbps}$ 码率换算为真实字节速率（$\mathrm{B/s}$），并求误当成 $1.1\ \mathrm{KiB/s}$ 时的系统放大倍数。</p>
+<p><strong>参考答案</strong>：（1）由<a class="eq-ref" href="#eq-19-6">式 (19-6)</a> 可得二进制相对十进制的固有溢价：<code>GiB</code> 高出 <code>GB</code> $7.3742\%$，<code>MiB</code> 高出 <code>MB</code> $4.8576\%$。据此核算显存账目：</p>
+<ul>
+<li>$24.5\ \mathrm{GB}$ 换算为二进制仅合 $24.5 \times 10^9 / 2^{30} \approx 22.8174\ \mathrm{GiB}$。</li>
+<li>分配 $23.0\ \mathrm{GiB}$ 实际占用 $23.0 \times 2^{30} / 10^9 \approx 24.6961\ \mathrm{GB}$，放入十进制 $24\ \mathrm{GB}$ 池内直接触发 $(24 \times 10^9 - 23 \times 2^{30}) / 2^{20} \approx -663.82\ \mathrm{MiB}$ 的显存溢出（OOM）。</li>
+</ul>
+<p>（2）网络与编解码码率遵循十进制比特约定，$1.1\ \mathrm{kbps}$ 对应真实字节流为 $1.1 \times 1000 / 8 = 137.50\ \mathrm{B/s}$。若误当成 $1.1\ \mathrm{KiB/s} = 1{,}126.4\ \mathrm{B/s}$，流量与存储预算将被系统性放大 $1126.4 / 137.50 = 8.192\times$。</p>
+<p><a id="e19-10"></a></p>
+<h4 id="e19-10-heading">E19-10：★ <code>SIM-o</code> 与 <code>SIM-r</code> 说话人参考基准错配虚增相似度</h4>
+<p>在 $192$ 维单位声纹空间中，设原始参考音色为单位向量 $\mathbf{e}_o$，编解码器引入正交信道染色 $\alpha_{\mathrm{codec}} \mathbf{u}_c$（$\alpha_{\mathrm{codec}} = 0.55$），合成声学主干另引入正交误差 $\beta_{\mathrm{syn}} \mathbf{u}_s$（$\beta_{\mathrm{syn}} = 0.40$）。</p>
+<p>其中经编解码重建的参考向量为 $\mathbf{e}_r \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c$，合成向量为 $\mathbf{e}_g \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c + \beta_{\mathrm{syn}}\mathbf{u}_s$。推导并计算 $\mathrm{SIM\text{-}o}$、$\mathrm{SIM\text{-}r}$ 及虚增幅度。</p>
+<p><strong>参考答案</strong>：利用 $\mathbf{e}_o$、$\mathbf{u}_c$、$\mathbf{u}_s$ 两两正交且均为单位向量，闭式求出两个余弦相似度：</p>
+<p>$$
+\mathrm{SIM\text{-}o} = \mathbf{e}_g^\top \mathbf{e}_o = \frac{1}{\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \frac{1}{\sqrt{1 + 0.3025 + 0.16}} \approx 0.826898,
+$$</p>
+<p>$$
+\mathrm{SIM\text{-}r} = \mathbf{e}_g^\top \mathbf{e}_r = \frac{1 + \alpha_{\mathrm{codec}}^2}{\sqrt{1 + \alpha_{\mathrm{codec}}^2}\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \sqrt{1 + \alpha_{\mathrm{codec}}^2}\,\mathrm{SIM\text{-}o} \approx 0.943715.
+$$</p>
+<p>仿真结果与解析值偏差仅 $3.33 \times 10^{-16}$。由于 $\mathbf{e}_g$ 与 $\mathbf{e}_r$ 共享同一编解码器的信道偏置 $\alpha_{\mathrm{codec}} \mathbf{u}_c$，内积中平白多出 $\alpha_{\mathrm{codec}}^2$ 的同源迎合项，将分数凭空虚抬 $+0.116817$。跨模型对比声音克隆保真度时，必须统一以原始提示音频核算 $\mathrm{SIM\text{-}o}$。</p>
+<h3 id="sec-19-5-3">19.5.3 CTC 折叠、因果卷积、RoPE 基数、GQA 广播与 WER 归一化陷阱（E19-11～E19-15）</h3>
+<p><a id="e19-11"></a></p>
+<h4 id="e19-11-heading">E19-11：CTC 空白折叠顺序颠倒吞噬全部双写字母</h4>
+<p>已知四条 CTC 帧级对齐路径（下划线表示空白符 $\varnothing$）：<code>["a","a","_"]</code>、<code>["a","_","a"]</code>、<code>["h","e","l","l","_","l","o"]</code> 与 <code>["b","o","_","o","k"]</code>。</p>
+<p>分别按标准 CTC 折叠映射 $\mathcal{B}$（先合并相邻重复字符、再移除空白符）与错误逆序（先删空白符、再合并重复）解码四条路径，统计错误条数并解释双写字母丢失机理。</p>
+<p><strong>参考答案</strong>：两种折叠顺序的逐例解码结果对比如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（原始对齐路径 / 规范顺序（先合并再去空白））"><table>
+<thead>
+<tr>
+<th scope="col">原始对齐路径</th>
+<th scope="col">规范顺序（先合并再去空白）</th>
+<th scope="col">逆序写法（先去空白再合并）</th>
+<th scope="col">是否一致</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>["a","a","_"]</code></td>
+<td><code>"a"</code></td>
+<td><code>"a"</code></td>
+<td>一致</td>
+</tr>
+<tr>
+<td><code>["a","_","a"]</code></td>
+<td><code>"aa"</code></td>
+<td><code>"a"</code></td>
+<td>错误（吞双字母）</td>
+</tr>
+<tr>
+<td><code>["h","e","l","l","_","l","o"]</code></td>
+<td><code>"hello"</code></td>
+<td><code>"helo"</code></td>
+<td>错误（漏 <code>l</code>）</td>
+</tr>
+<tr>
+<td><code>["b","o","_","o","k"]</code></td>
+<td><code>"book"</code></td>
+<td><code>"bok"</code></td>
+<td>错误（漏 <code>o</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 CTC 设计中，空白符 $\varnothing$ 的核心职责之一正是分隔相邻的同种字符（如 <code>l_l</code> 与 <code>o_o</code>）。若先滤除空白符，原本被隔开的两个独立字符立刻紧挨在一起，随后的去重步骤便将其错误合并，导致 $4$ 条中多达 $3$ 条漏字。手写解码器务必严格遵循“先去重、后删空”次序。</p>
+<p><a id="e19-12"></a></p>
+<h4 id="e19-12-heading">E19-12：对称 Same 填充 1D 卷积引发 7 采样点未来泄漏</h4>
+<p>构造三层膨胀 1D 卷积堆叠，各层卷积核尺寸与膨胀率依次为 $(k_1, d_1) = (3, 1)$、$(k_2, d_2) = (3, 2)$ 与 $(k_3, d_3) = (3, 4)$。在输入序列严格未来时刻 $t_0 + 1$ 处施加 $+5.0$ 的阶跃微扰。</p>
+<p>按<a class="eq-ref" href="#eq-19-9">式 (19-9)</a> 对比对称 <code>same</code> 填充与严格因果左填充在 $t \le t_0$ 区间内的未来前瞻采样数、受污染步数与最大泄漏幅值。</p>
+<p><strong>参考答案</strong>：采用对称填充时，每层向右侧借用 $(k_l - 1) d_l / 2$ 个未来采样点，三层累计右前瞻为</p>
+<p>$$
+L_{\mathrm{right}} = \frac{(3-1)\times 1}{2} + \frac{(3-1)\times 2}{2} + \frac{(3-1)\times 4}{2} = 1 + 2 + 4 = 7\ \text{采样点}.
+$$</p>
+<p>因此 $t_0 + 1$ 处的微扰会向过去反渗，精确污染 $t \le t_0$ 内的 $7$ 个历史与当前输出步，实测最大泄漏幅值高达 $1.410685$。这类网络在离线整句评估中表现虚高，切换为逐帧流式推理后会因看不到未来帧而严重失真。</p>
+<p>改按<a class="eq-ref" href="#eq-19-9">式 (19-9)</a> 在每层施加严格左填充 $P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$、$P_{\mathrm{right}}^{(l)} = 0$ 后，未来脉冲无法跨越 $t_0$ 边界，$t \le t_0$ 上的最大泄漏严格为 $0.0$。</p>
+<p><a id="e19-13"></a></p>
+<h4 id="e19-13-heading">E19-13：★ 长上下文 RoPE 基数混用与高频退相干错相</h4>
+<p>在 $d = 64$ 维注意力头与 $5\ \mathrm{min}$ 长度的 $25\ \mathrm{Hz}$ 音频上下文中（查询位置 $m = 4{,}000$），取相同语义向量 $\mathbf{q} = \mathbf{k}$。</p>
+<p>（1）比较长窗基数 $\theta_{\mathrm{base}} = 10^6$ 与旧默认值 $\theta_{\mathrm{base}} = 10^4$ 在滞后 $1{,}024$ 与 $3{,}000$ 步处的自点积得分。（2）比较同基数与混基数（查询用 $10^6$、缓存键用 $10^4$）在位置 $100$ 与 $500$ 处的相对平移不变性误差。</p>
+<p><strong>参考答案</strong>：（1）在位置 $m = 4{,}000$ 处，两种 RoPE 基数的长距离自相关得分如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（相对滞后步数 / 长窗基数）"><table>
+<thead>
+<tr>
+<th scope="col">相对滞后步数</th>
+<th scope="col">长窗基数 $\theta_{\mathrm{base}} = 10^6$</th>
+<th scope="col">旧默认基数 $\theta_{\mathrm{base}} = 10^4$</th>
+<th scope="col">物理表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>滞后 $1{,}024$ 步</td>
+<td>$+0.703245$</td>
+<td>$+0.382638$</td>
+<td>低基数高频分量快速失相</td>
+</tr>
+<tr>
+<td>滞后 $3{,}000$ 步</td>
+<td>$+0.635807$</td>
+<td>$-0.164554$</td>
+<td>低基数远程自相关直接翻负</td>
+</tr>
+</tbody>
+</table></div>
+<p>（2）同基数下，零滞后内积仅取决于相对位移 $m - n = 0$，位置 $100$ 与 $500$ 的点积差值严格为 $0.0$。一旦增量解码期查询与缓存键混用两套基数，旋转角差 $(\omega_i^{(q)} - \omega_i^{(k)})m$ 不再随绝对位置抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 <code>rope_theta</code>。</p>
+<p><a id="e19-14"></a></p>
+<h4 id="e19-14-heading">E19-14：★ GQA 键值头展开误用 <code>tile</code> 替代 <code>repeat</code> 导致半数头错配</h4>
+<p>某分组查询注意力（GQA）层含 $n_h = 8$ 个查询头与 $n_{\mathrm{kv}} = 2$ 个键值头（每组 $4$ 个查询头共享 $1$ 个键值头），两个键值头的值特征分别恒为 $+1.0$ 与 $-3.0$。</p>
+<p>对比规范按组重复（<code>np.repeat</code>）与误用周期平铺（<code>np.tile</code>）生成的头映射序列，找出被污染的查询头索引、查询头 $1$ 的输出变化及最大绝对误差。</p>
+<p><strong>参考答案</strong>：两种展开方式将两个键值头映射到 $8$ 个查询头的顺序截然不同：</p>
+<ul>
+<li><strong>规范分组展开</strong>（<code>repeat</code>）：映射为 $[0, 0, 0, 0, 1, 1, 1, 1]$，前 $4$ 个查询头绑定值 $+1.0$，后 $4$ 个绑定值 $-3.0$；查询头 $1$ 精确输出 $+1.0$。</li>
+<li><strong>错误平铺展开</strong>（<code>tile</code>）：映射变为交替周期 $[0, 1, 0, 1, 0, 1, 0, 1]$，直接污染索引为 $\{1, 3, 4, 6\}$ 的 $4$ 个查询头（占全部头的 $50\%$），使查询头 $1$ 翻转为 $-3.0$，最大绝对误差高达 $|1.0 - (-3.0)| = 4.0$。</li>
+</ul>
+<p>由于两类展开输出张量形状完全一致，该缺陷不会引发任何运行时报错；导出或重写注意力算子时必须对每个查询头的分组索引做显式断言。</p>
+<p><a id="e19-15"></a></p>
+<h4 id="e19-15-heading">E19-15：Whisper 文本归一化器制造高达 100 pp 的幽灵 WER 波动</h4>
+<p>考察语义与读音完全等价的英文参考句 <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code>（$N = 13$ 词）与转写结果 <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code>。</p>
+<p>对比原始逐词比对、基础去标点小写与 Whisper 英文规则归一化三种流水线的编辑操作与词错率（WER），说明跨论文评测的规范要求。</p>
+<p><strong>参考答案</strong>：同一对参考与转写文本在三套文本预处理下的实测 WER 差异悬殊：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（文本归一化流水线 / 替换 / 删除 / 插入）"><table>
+<thead>
+<tr>
+<th scope="col">文本归一化流水线</th>
+<th scope="col">替换 / 删除 / 插入</th>
+<th scope="col">实测 WER</th>
+<th scope="col">误差根源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始逐词比对</td>
+<td>$S=9,\ D=0,\ I=4$</td>
+<td>$100.00\%$</td>
+<td>大小写、标点、数字、货币、缩写与英美拼写全判错</td>
+</tr>
+<tr>
+<td>基础去标点小写</td>
+<td>—</td>
+<td>$84.62\%$</td>
+<td>仍将 <code>2026</code>、<code>Dr.</code>、<code>$20</code>、<code>colour</code>、<code>gonna</code> 与 <code>uh</code> 计为错词</td>
+</tr>
+<tr>
+<td>Whisper 英文规则归一化</td>
+<td>$S=0,\ D=0,\ I=0$</td>
+<td>$0.00\%$</td>
+<td>同步标准化数字、货币、称谓、连读、拼写与语气词</td>
+</tr>
+</tbody>
+</table></div>
+<p>未锁定归一化规则就在原始打分与 Whisper 规则间凭空拉出 $100.00\ \mathrm{pp}$ 的幽灵 WER 波动。跨模型与跨论文对比 ASR 精度时，必须固定并披露同一版本的文本归一化脚本。</p>
+<p>下表汇总全部 15 道复算题的核验指标与快速复现方式，读者可运行 <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> 逐行复查：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（练习编号 / 陷阱类别）"><table>
+<thead>
+<tr>
+<th scope="col">练习编号</th>
+<th scope="col">陷阱类别</th>
+<th scope="col">错用基线实测结果</th>
+<th scope="col">规范修正实测结果</th>
+<th scope="col">关联章节</th>
 </tr>
 </thead>
 <tbody>
@@ -1798,15 +2154,15 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <td>Ch 5, Ch 13</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-19-5-4">19.5.4 四条音频评测红线与八要素定量口径速查卡</h3>
 <p>在跨章复核论文表格或验收线上语音模型时，除上述 15 项代码级约定陷阱外，所有定量性能主张还须同时满足全书统一的<strong>四条音频评测红线</strong>与<strong>八要素口径检查单</strong>（详细协议、代理校准曲线与选型树见<a href="13_evaluation-benchmarks-selection.html">第 13 章</a>）。</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（核查项目 / 强制验收标准）"><table>
 <thead>
 <tr>
-<th>核查项目</th>
-<th>强制验收标准</th>
-<th>典型违规反例</th>
+<th scope="col">核查项目</th>
+<th scope="col">强制验收标准</th>
+<th scope="col">典型违规反例</th>
 </tr>
 </thead>
 <tbody>
@@ -1836,13 +2192,14 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <td>仅给出单一裸分且省略文本归一化版本、采样率或置信区间</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>若团队希望把本附录全部 15 项陷阱接入持续集成门禁，可在仓库根目录执行以下零 GPU 命令并在 0.1 秒内输出完整 JSON 核验报告：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a
 </code></pre>
+    </div>
     <nav class="pager" aria-label="章节翻页"><a href="18_multilingual-clinical-bioacoustics.html">← 第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a><a href="20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f4e59cb7439</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
     </footer>
   </main>
 </div>
@@ -1949,9 +2306,9 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -1960,7 +2317,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -1968,7 +2325,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -2032,7 +2389,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -2046,8 +2403,47 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

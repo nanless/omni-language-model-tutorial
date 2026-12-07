@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "figure": "fig25_ch05_ctc_vs_aed_wer.png",
+  "chapter": "ch05",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "mandarin_cer_pct": [
+      {
+        "model": "Whisper-v3 (1.6B AED)",
+        "aishell2": 4.96,
+        "wenetspeech_net": 10.48,
+        "wenetspeech_meeting": 18.87
+      },
+      {
+        "model": "Paraformer-L (0.2B NAR-CIF)",
+        "aishell2": 2.85,
+        "wenetspeech_net": 6.74,
+        "wenetspeech_meeting": 6.97
+      },
+      {
+        "model": "SenseVoice-L (1.6B CTC)",
+        "aishell2": 3.04,
+        "wenetspeech_net": 6.01,
+        "wenetspeech_meeting": 6.73
+      },
+      {
+        "model": "FireRed-AED (1.1B AED)",
+        "aishell2": 2.52,
+        "wenetspeech_net": 4.88,
+        "wenetspeech_meeting": 4.76
+      },
+      {
+        "model": "FireRed-LLM (8.3B Enc-LLM)",
+        "aishell2": 2.15,
+        "wenetspeech_net": 4.6,
+        "wenetspeech_meeting": 4.67
+      }
+    ],
+    "silence_hallucination_prob_pct": {
+      "at_15s": {
+        "aed_novad": 52.93558542,
+        "llm_novad": 26.21628053,
+        "vad_gated_llm": 1.6719071,
+        "ctc_rnnt": 1.05365188
+      },
+      "at_25s": {
+        "aed_novad": 82.1282268,
+        "llm_novad": 48.35222943,
+        "vad_gated_llm": 2.17523555,
+        "ctc_rnnt": 1.29699708
+      }
+    }
+  }
+}

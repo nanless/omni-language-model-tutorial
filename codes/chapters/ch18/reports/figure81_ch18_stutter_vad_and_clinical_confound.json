@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "figure": "fig81_ch18_stutter_vad_and_clinical_confound.png",
+  "chapter": "ch18",
+  "seed": 1804,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+  },
+  "metrics": {
+    "stutter_500ms_cutoff_pct": 82.47,
+    "stutter_1500ms_cutoff_pct": 8.2,
+    "naive_auc": {
+      "random": 0.8646,
+      "device_leak": 0.985,
+      "balanced": 0.4786,
+      "inverted": 0.1067
+    },
+    "deconf_auc": {
+      "balanced": 0.5879,
+      "inverted": 0.5559
+    }
+  }
+}

@@ -6,21 +6,27 @@ Usage (from repository root):
 """
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections import Counter
 import hashlib
-from html import escape
+from html import escape, unescape
 import os
 from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.build_markdown_helpers import (
+    HTML_TAG_RE,
+    _inside_sorted_ranges,
+    _math_ranges,
+    _merge_ranges,
     render_markdown,
     validate_url_schemes,
 )
@@ -34,6 +40,8 @@ SRC = ROOT / "chapters"
 RESEARCH_SRC = ROOT / "codes" / "chapters" / "ch00" / "research"
 OUT = ROOT / "site"
 INLINE_LAYOUT_PATH = ROOT / "scripts" / "inline_layout.js"
+COURSE_HOME_ROOT = ROOT / "scripts" / "course_home"
+COURSE_HOME_FILES = ("index.html", "home.css", "home.js")
 
 SITE_CSS = """
 :root {
@@ -57,12 +65,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -78,48 +101,461 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 """
 
-HEADING_HTML_RE = re.compile(r"<h([2-4])>(.*?)</h\1>", re.S)
+HEADING_HTML_RE = re.compile(r"<h([2-4])(\b[^>]*)>(.*?)</h\1>", re.S)
 NUM_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)*)\b")
+EXERCISE_H4_RE = re.compile(r"^(?:(?:练习|Exercise)\s+)?(E\d{2}-\d{2})(?=$|[\s：:（(—–-])", re.I)
+ID_ATTR_RE = re.compile(r'\bid=(["\'])([^"\']+)\1')
+TAG_NAME_RE = re.compile(r"</?([A-Za-z][A-Za-z0-9:-]*)")
+WAV_LINK_RE = re.compile(r'<a\b[^>]*\bhref=(["\'])([^"\']+)\1[^>]*>(.*?)</a>', re.S | re.I)
+DISPLAY_EQ_P_RE = re.compile(r"<p>(\s*\$\$(?:(?!\$\$|</?p\b).)*?\$\$\s*)</p>", re.S)
+DISPLAY_EQ_ANY_RE = re.compile(r"\$\$(?:(?!\$\$).)*?\$\$", re.S)
+EQ_TAG_RE = re.compile(r"\\tag\{(\d+-\d+)\}")
+EQ_REF_ZH_RE = re.compile(r"(公?式)[ \t]*(?:<code>\((\d+-\d+)\)</code>|\((\d+-\d+)\))")
+EQ_REF_EN_RE = re.compile(r"\b(Eqs?\.|Equations?)[ \t]*(?:<code>\((\d+-\d+)\)</code>|\((\d+-\d+)\))")
+STANDALONE_IMG_P_RE = re.compile(r"<p>\s*(<img\b[^>]*>)\s*</p>", re.S)
+IMG_SRC_RE = re.compile(r'\bsrc=(["\'])([^"\']+)\1', re.I)
+IMG_ALT_RE = re.compile(r'\balt=(["\'])([^"\']*)\1', re.I)
+FIG_NUM_IN_SRC_RE = re.compile(r"fig(\d+)_")
+ALT_SUBFIG_ZH_RE = re.compile(r"^图[ \t]*(\d+-\d+)\b")
+ALT_SUBFIG_EN_RE = re.compile(r"^(?:Fig\.?|Figure)[ \t]*(\d+-\d+)\b")
+FIG_REF_ZH_RE = re.compile(r"图[ \t]*(\d+(?:-\d+)?)(?!\d)")
+FIG_REF_EN_RE = re.compile(r"\b((?:Fig\.|Figure)[ \t]*)(\d+(?:-\d+)?)(?!\d)")
+THEAD_RE = re.compile(r"(<thead\b[^>]*>)(.*?)(</thead>)", re.S | re.I)
+TH_NO_SCOPE_RE = re.compile(r"<th(?=[\s>])(?![^>]*\bscope=)([^>]*)>", re.S | re.I)
+TABLE_RE = re.compile(r"<table\b[^>]*>.*?</table>", re.S | re.I)
 
 
 def strip_tags(raw: str) -> str:
-    return re.sub(r"<[^>]+>", "", raw).strip()
+    return unescape(re.sub(r"<[^>]+>", "", raw)).strip()
 
 
-def heading_id_for(level: int, inner_html: str, seen: Counter) -> str:
+def _collect_existing_ids(html_body: str) -> set[str]:
+    return {m.group(2) for m in ID_ATTR_RE.finditer(html_body)}
+
+
+def _tag_block_ranges(html_body: str, tag_names: frozenset[str]) -> list[tuple[int, int]]:
+    """Return merged (start, end) ranges covering elements in ``tag_names`` and HTML comments."""
+    stack: list[tuple[str, int]] = []
+    ranges: list[tuple[int, int]] = []
+    for match in HTML_TAG_RE.finditer(html_body):
+        raw = match.group(0)
+        if raw.startswith("<!--"):
+            ranges.append((match.start(), match.end()))
+            continue
+        tag_match = TAG_NAME_RE.match(raw)
+        if not tag_match:
+            continue
+        tag = tag_match.group(1).lower()
+        if tag not in tag_names:
+            continue
+        if raw.startswith("</"):
+            for idx in range(len(stack) - 1, -1, -1):
+                if stack[idx][0] == tag:
+                    _, start = stack[idx]
+                    del stack[idx:]
+                    ranges.append((start, match.end()))
+                    break
+        elif not raw.endswith("/>"):
+            stack.append((tag, match.start()))
+    ranges.extend((start, len(html_body)) for _, start in stack)
+    return _merge_ranges(ranges)
+
+
+def _mask_ranges(text: str, ranges: list[tuple[int, int]]) -> str:
+    """Replace each (start, end) span with equal-length spaces, preserving newlines."""
+    if not ranges:
+        return text
+    parts: list[str] = []
+    cursor = 0
+    for start, end in ranges:
+        parts.append(text[cursor:start])
+        parts.append(re.sub(r"[^\n]", " ", text[start:end]))
+        cursor = end
+    parts.append(text[cursor:])
+    return "".join(parts)
+
+
+def _overlaps_sorted_ranges(starts: list[int], ends: list[int], start: int, end: int) -> bool:
+    idx = bisect_right(starts, start) - 1
+    if idx >= 0 and ends[idx] > start:
+        return True
+    nxt = idx + 1
+    if nxt < len(starts) and starts[nxt] < end:
+        return True
+    return False
+
+
+def _prose_protected_ranges(html_body: str) -> tuple[list[int], list[int]]:
+    """Sorted (starts, ends) spans where prose auto-linking must never run."""
+    block_ranges = _tag_block_ranges(
+        html_body,
+        frozenset({"pre", "code", "a", "audio", "figcaption", "script", "style", "h1", "h2", "h3", "h4", "h5", "h6"}),
+    )
+    tag_spans = [(m.start(), m.end()) for m in HTML_TAG_RE.finditer(html_body)]
+    masked = _mask_ranges(html_body, _merge_ranges(block_ranges + tag_spans))
+    math_spans = _math_ranges(masked)
+    merged = _merge_ranges(block_ranges + tag_spans + math_spans)
+    return [a for a, _ in merged], [b for _, b in merged]
+
+
+def inject_audio_players(html_body: str, *, english: bool = False) -> str:
+    """Append an inline accessible <audio controls preload="none"> player after every local .wav link."""
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+    fallback = "Use the WAV link above to download." if english else "请使用上方 WAV 链接下载。"
+
+    def add_player(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        href = unescape(match.group(2)).strip()
+        parsed = urlsplit(href)
+        if parsed.scheme or parsed.netloc or not parsed.path.lower().endswith(".wav"):
+            return match.group(0)
+        if html_body[match.end():match.end() + 24].lstrip().lower().startswith("<audio"):
+            return match.group(0)
+        raw_label = unescape(re.sub(r"<[^>]+>", "", match.group(3)))
+        clean_label = re.sub(r"\s+", " ", raw_label).strip() or Path(parsed.path).name
+        safe_href = escape(href, quote=True)
+        safe_label = escape(clean_label, quote=True)
+        return (
+            f"{match.group(0)}"
+            f'<audio class="audio-sample" controls preload="none" '
+            f'aria-label="{safe_label}" src="{safe_href}">{fallback}</audio>'
+        )
+
+    return WAV_LINK_RE.sub(add_player, html_body)
+
+
+def anchor_numbered_equations(html_body: str) -> tuple[str, set[str]]:
+    """Anchor every display equation carrying \\tag{c-k} with unique id="eq-c-k"."""
+    existing_ids = _collect_existing_ids(html_body)
+    anchored_ids: set[str] = set()
+
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+
+    def anchor_p(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        formula = match.group(1)
+        tag_m = EQ_TAG_RE.search(formula)
+        if not tag_m:
+            return match.group(0)
+        eq_id = f"eq-{tag_m.group(1)}"
+        if eq_id in existing_ids:
+            return match.group(0)
+        existing_ids.add(eq_id)
+        anchored_ids.add(eq_id)
+        return f'<p id="{eq_id}" class="equation-anchor">{formula}</p>'
+
+    html_body = DISPLAY_EQ_P_RE.sub(anchor_p, html_body)
+
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    tag_spans = [(m.start(), m.end()) for m in HTML_TAG_RE.finditer(html_body)]
+    blocked = _merge_ranges(code_ranges + tag_spans)
+    b_starts = [a for a, _ in blocked]
+    b_ends = [b for _, b in blocked]
+
+    def anchor_embedded(match: re.Match) -> str:
+        if _inside_sorted_ranges(b_starts, b_ends, match.start()):
+            return match.group(0)
+        formula = match.group(0)
+        tag_m = EQ_TAG_RE.search(formula)
+        if not tag_m:
+            return formula
+        eq_id = f"eq-{tag_m.group(1)}"
+        if eq_id in existing_ids:
+            return formula
+        existing_ids.add(eq_id)
+        anchored_ids.add(eq_id)
+        return f'<span id="{eq_id}" class="equation-anchor">{formula}</span>'
+
+    html_body = DISPLAY_EQ_ANY_RE.sub(anchor_embedded, html_body)
+    return html_body, anchored_ids
+
+
+def link_equation_references(html_body: str, eq_ids: set[str], *, english: bool = False) -> str:
+    """Auto-link same-page prose equation citations to #eq-c-k."""
+    if not eq_ids:
+        return html_body
+    p_starts, p_ends = _prose_protected_ranges(html_body)
+    pattern = EQ_REF_EN_RE if english else EQ_REF_ZH_RE
+
+    def repl(match: re.Match) -> str:
+        prefix = match.group(1)
+        code_num = match.group(2)
+        plain_num = match.group(3)
+        num = code_num or plain_num
+        eq_id = f"eq-{num}"
+        if eq_id not in eq_ids:
+            return match.group(0)
+        if code_num is not None:
+            if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.start() + len(prefix)):
+                return match.group(0)
+        else:
+            if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
+                return match.group(0)
+        return f'<a class="eq-ref" href="#{eq_id}">{prefix} ({num})</a>'
+
+    return pattern.sub(repl, html_body)
+
+
+def wrap_and_anchor_figures(html_body: str, *, english: bool = False) -> tuple[str, dict[str, str]]:
+    """Wrap numbered figure paragraphs in <figure id="fig-N" class="book-figure"> with <figcaption>."""
+    existing_ids = _collect_existing_ids(html_body)
+    fig_map: dict[str, str] = {}
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+    zoom_title = "Open full-size figure" if english else "点击查看原尺寸图"
+
+    def wrap_fig(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        img_tag = match.group(1)
+        src_m = IMG_SRC_RE.search(img_tag)
+        if not src_m:
+            return match.group(0)
+        src = unescape(src_m.group(2))
+        num_m = FIG_NUM_IN_SRC_RE.search(src)
+        if not num_m:
+            return match.group(0)
+        fig_num = int(num_m.group(1))
+        fig_id = f"fig-{fig_num}"
+        id_attr = ""
+        if fig_id not in existing_ids:
+            existing_ids.add(fig_id)
+            id_attr = f' id="{fig_id}"'
+            fig_map[str(fig_num)] = fig_id
+        alt_m = IMG_ALT_RE.search(img_tag)
+        alt_text = unescape(alt_m.group(2)).strip() if alt_m else ""
+        if id_attr and alt_text:
+            sub_m = (ALT_SUBFIG_EN_RE if english else ALT_SUBFIG_ZH_RE).match(alt_text)
+            if sub_m and sub_m.group(1) not in fig_map:
+                fig_map[sub_m.group(1)] = fig_id
+        safe_src = escape(src, quote=True)
+        caption_html = f"<figcaption>{escape(alt_text)}</figcaption>" if alt_text else ""
+        return (
+            f'<figure{id_attr} class="book-figure">'
+            f'<a class="figure-original" href="{safe_src}" title="{zoom_title}">{img_tag}</a>'
+            f"{caption_html}</figure>"
+        )
+
+    html_body = STANDALONE_IMG_P_RE.sub(wrap_fig, html_body)
+    return html_body, fig_map
+
+
+def link_figure_references(html_body: str, fig_map: dict[str, str], *, english: bool = False) -> str:
+    """Auto-link same-page prose figure mentions to #fig-N outside code/links/captions/math."""
+    if not fig_map:
+        return html_body
+    p_starts, p_ends = _prose_protected_ranges(html_body)
+
+    if english:
+        def repl_en(match: re.Match) -> str:
+            if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
+                return match.group(0)
+            raw_key = match.group(2)
+            norm_key = str(int(raw_key)) if raw_key.isdigit() else raw_key
+            fig_id = fig_map.get(norm_key)
+            if not fig_id:
+                return match.group(0)
+            return f'<a class="fig-ref" href="#{fig_id}">{match.group(0)}</a>'
+
+        return FIG_REF_EN_RE.sub(repl_en, html_body)
+
+    def repl_zh(match: re.Match) -> str:
+        if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
+            return match.group(0)
+        raw_key = match.group(1)
+        norm_key = str(int(raw_key)) if raw_key.isdigit() else raw_key
+        fig_id = fig_map.get(norm_key)
+        if not fig_id:
+            return match.group(0)
+        return f'<a class="fig-ref" href="#{fig_id}">{match.group(0)}</a>'
+
+    return FIG_REF_ZH_RE.sub(repl_zh, html_body)
+
+
+def enhance_tables(html_body: str, *, english: bool = False) -> str:
+    """Add scope='col' on <thead> <th> cells and wrap every <table> in an accessible .table-wrap region."""
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+
+    def add_thead_scope(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        inner = TH_NO_SCOPE_RE.sub(r'<th scope="col"\1>', match.group(2))
+        return f"{match.group(1)}{inner}{match.group(3)}"
+
+    html_body = THEAD_RE.sub(add_thead_scope, html_body)
+
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
+    base_label = "Data table" if english else "数据表"
+    ordinal = 0
+
+    def plain_header(markup: str) -> str:
+        text = unescape(re.sub(r"<[^>]+>", "", markup))
+        text = re.sub(r"(?<!\\)\$[^$]+(?<!\\)\$", "", text)
+        return " ".join(text.split())
+
+    def wrap_table(match: re.Match) -> str:
+        nonlocal ordinal
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
+        preceding = html_body[max(0, match.start() - 160):match.start()]
+        if re.search(r'<div\b[^>]*class="[^"]*\btable-wrap\b[^"]*"[^>]*>\s*$', preceding):
+            return match.group(0)
+        ordinal += 1
+        table_html = match.group(0)
+        row_m = re.search(r"<tr\b[^>]*>(.*?)</tr>", table_html, re.S | re.I)
+        headers = re.findall(r"<th\b[^>]*>(.*?)</th>", row_m.group(1), re.S | re.I) if row_m else []
+        labels = [lbl for lbl in (plain_header(h) for h in headers) if lbl]
+        ctx = " / ".join(labels[:2])
+        if ctx:
+            aria = f"{base_label} {ordinal} ({ctx})" if english else f"{base_label} {ordinal}（{ctx}）"
+        else:
+            aria = f"{base_label} {ordinal}"
+        return (
+            f'<div class="table-wrap" tabindex="0" role="region" '
+            f'aria-label="{escape(aria, quote=True)}">{table_html}</div>'
+        )
+
+    return TABLE_RE.sub(wrap_table, html_body)
+
+
+def heading_id_for(level: int, inner_html: str, seen: Counter, used_ids: set[str] | None = None) -> str:
     plain = strip_tags(inner_html)
+    if level == 4:
+        ex_m = EXERCISE_H4_RE.match(plain)
+        if ex_m:
+            ex_id = ex_m.group(1).lower()
+            if used_ids is None or ex_id not in used_ids:
+                seen[ex_id] += 1
+                if used_ids is not None:
+                    used_ids.add(ex_id)
+                return ex_id
+            base = f"{ex_id}-heading"
+            seen[base] += 1
+            cand = base if seen[base] == 1 else f"{base}-{seen[base]}"
+            while used_ids is not None and cand in used_ids:
+                seen[base] += 1
+                cand = f"{base}-{seen[base]}"
+            if used_ids is not None:
+                used_ids.add(cand)
+            return cand
     m = NUM_PREFIX_RE.match(plain)
     if m:
         base = "sec-" + m.group(1).replace(".", "-")
@@ -127,22 +563,66 @@ def heading_id_for(level: int, inner_html: str, seen: Counter) -> str:
         slug = re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "-", plain).strip("-").lower()
         base = f"h{level}-{slug[:36]}" if slug else f"h{level}-section"
     seen[base] += 1
-    return base if seen[base] == 1 else f"{base}-{seen[base]}"
+    cand = base if seen[base] == 1 else f"{base}-{seen[base]}"
+    while used_ids is not None and cand in used_ids:
+        seen[base] += 1
+        cand = f"{base}-{seen[base]}"
+    if used_ids is not None:
+        used_ids.add(cand)
+    return cand
 
 
 def assign_heading_ids(html_body: str) -> tuple[str, list[tuple[int, str, str]]]:
     seen: Counter = Counter()
+    used_ids = _collect_existing_ids(html_body)
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style"}))
+    c_starts = [a for a, _ in code_ranges]
+    c_ends = [b for _, b in code_ranges]
     toc: list[tuple[int, str, str]] = []
 
     def repl(match: re.Match) -> str:
+        if _inside_sorted_ranges(c_starts, c_ends, match.start()):
+            return match.group(0)
         level = int(match.group(1))
-        inner = match.group(2)
-        hid = heading_id_for(level, inner, seen)
-        toc.append((level, hid, strip_tags(inner)))
-        return f'<h{level} id="{hid}">{inner}</h{level}>'
+        attrs = match.group(2)
+        inner = match.group(3)
+        plain = strip_tags(inner)
+        existing_m = ID_ATTR_RE.search(attrs)
+        if existing_m:
+            hid = existing_m.group(2)
+            toc.append((level, hid, plain))
+            return match.group(0)
+        hid = heading_id_for(level, inner, seen, used_ids)
+        toc.append((level, hid, plain))
+        return f'<h{level} id="{hid}"{attrs}>{inner}</h{level}>'
 
     updated = HEADING_HTML_RE.sub(repl, html_body)
     return updated, toc
+
+
+def enhance_body_html(html_body: str, *, english: bool = False) -> tuple[str, list[tuple[int, str, str]]]:
+    """Run all site HTML enhancements (audio, equations, figures, tables, heading/exercise IDs)."""
+    html_body = inject_audio_players(html_body, english=english)
+    html_body, eq_ids = anchor_numbered_equations(html_body)
+    html_body = link_equation_references(html_body, eq_ids, english=english)
+    html_body, fig_map = wrap_and_anchor_figures(html_body, english=english)
+    html_body = link_figure_references(html_body, fig_map, english=english)
+    html_body = enhance_tables(html_body, english=english)
+    html_body, toc = assign_heading_ids(html_body)
+    return html_body, toc
+
+
+def load_course_home(course_home_dir: Path) -> tuple[str, str, str] | None:
+    """Load optional (html_fragment, home_css, home_js) for the interactive course landing page."""
+    index_path = course_home_dir / "index.html"
+    if not index_path.is_file():
+        return None
+    html_fragment = index_path.read_text(encoding="utf-8")
+    css_path = course_home_dir / "home.css"
+    js_path = course_home_dir / "home.js"
+    home_css = css_path.read_text(encoding="utf-8") if css_path.is_file() else ""
+    home_js = js_path.read_text(encoding="utf-8") if js_path.is_file() else ""
+    return html_fragment, home_css, home_js
 
 
 def rewrite_links_for_site(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
@@ -186,7 +666,10 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
     prefix = "../" if in_research else ""
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_zh"])}</a>',
-        f'<p class="brand-sub">Phase: {escape(manifest["phase"])} · 零 GPU 教学实验台</p>',
+        '<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>',
+        '<details class="sidebar-drawer" open>',
+        '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
+        '<nav class="sidebar-nav" aria-label="章节与实验导航">',
     ]
     current_part = None
     in_list = False
@@ -230,6 +713,7 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
             lab_prefix = "../../" if in_research else "../"
             parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}">{escape(lab["title_zh"])}</a></li>')
     parts_html.append("</ul>")
+    parts_html.append("</nav></details>")
     return "\n".join(parts_html)
 
 
@@ -241,6 +725,10 @@ def site_source_digest(manifest: dict) -> str:
         ROOT / "scripts" / "build_markdown_helpers.py",
         INLINE_LAYOUT_PATH,
     ]
+    for name in COURSE_HOME_FILES:
+        candidate = COURSE_HOME_ROOT / name
+        if candidate.is_file():
+            paths.append(candidate)
     for ch in authored_chapters(manifest):
         paths.append(SRC / ch["file"])
     for hb in authored_research(manifest):
@@ -263,10 +751,26 @@ def render_page(
     en_counterpart_rel: str = "../site_en/index.html",
     pager_html: str = "",
     in_research: bool = False,
+    course_home: tuple[str, str, str] | None = None,
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
     inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8")
+    body_class = ""
+    course_html = ""
+    extra_css = ""
+    course_script_tag = ""
+    if course_home is not None:
+        course_html, home_css, home_js = course_home
+        body_class = ' class="course-page"'
+        if home_css:
+            extra_css = "\n" + home_css
+        if home_js:
+            course_script_tag = f"\n<script>{home_js}</script>"
+        if re.search(r"<h1\b", course_html, re.I):
+            body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
+    main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
+    content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
     page = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -274,7 +778,7 @@ def render_page(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="tutorial-source-digest" content="{digest}">
 <title>{escape(title)} · 全模态与语音语言模型教程</title>
-<style>{SITE_CSS}</style>
+<style>{SITE_CSS}{extra_css}</style>
 <script>
 window.MathJax = {{
   tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
@@ -283,27 +787,32 @@ window.MathJax = {{
 </script>
 <script defer src="{mathjax_local}"></script>
 </head>
-<body>
+<body{body_class}>
+<a class="skip-link" href="#main-content">跳至正文</a>
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     {sidebar_html}
   </aside>
-  <main class="main">
+  <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
+  {main_open}
+    {course_html}
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="{prefix}index.html">首页</a> / {escape(breadcrumb_label)}</span>
       <span class="lang-pill">
-        <a href="{escape(en_counterpart_rel)}">English</a>
+        <a href="{escape(en_counterpart_rel)}" lang="en" hreflang="en">English</a>
         <a href="{prefix}../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    {body_html}
+    {content_open}
+      {body_html}
+    </div>
     {pager_html}
     <footer class="footer-meta">
       代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code>
     </footer>
   </main>
 </div>
-<script>{inline_js}</script>
+<script>{inline_js}</script>{course_script_tag}
 </body>
 </html>
 """
@@ -316,16 +825,19 @@ def build() -> int:
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     digest = site_source_digest(manifest)
+    course_home = load_course_home(COURSE_HOME_ROOT)
 
     tmp_dir = Path(tempfile.mkdtemp(prefix=".site-build-", dir=ROOT))
+    os.chmod(tmp_dir, 0o755)
     try:
         (tmp_dir / "research").mkdir(parents=True, exist_ok=True)
+        os.chmod(tmp_dir / "research", 0o755)
         for idx, ch in enumerate(chapters):
             md_path = SRC / ch["file"]
             raw_md = md_path.read_text(encoding="utf-8")
             html_body = render_markdown(raw_md)
             html_body = rewrite_links_for_site(html_body, manifest, in_research=False)
-            html_body, toc = assign_heading_ids(html_body)
+            html_body, toc = enhance_body_html(html_body, english=False)
             sidebar = render_sidebar(manifest, ch["html"], toc, in_research=False)
 
             pager = ""
@@ -347,6 +859,7 @@ def build() -> int:
                 en_counterpart_rel=f'../site_en/{ch["html"]}',
                 pager_html=pager,
                 in_research=False,
+                course_home=course_home if ch["html"] == "index.html" else None,
             )
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
@@ -355,7 +868,7 @@ def build() -> int:
             raw_md = md_path.read_text(encoding="utf-8")
             html_body = render_markdown(raw_md)
             html_body = rewrite_links_for_site(html_body, manifest, in_research=True)
-            html_body, toc = assign_heading_ids(html_body)
+            html_body, toc = enhance_body_html(html_body, english=False)
             sidebar = render_sidebar(manifest, hb["html"], toc, in_research=True)
             page_html = render_page(
                 title=hb["title_zh"],

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "figure": "fig08_ch01_voice_tax_gap.png",
+  "chapter": "ch01",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "voice_tax_benchmarks": [
+      {
+        "benchmark": "VERA 竞赛数学 (2509.26542)",
+        "text_pct": 74.8,
+        "voice_pct": 6.1,
+        "drop_pp": -68.7
+      },
+      {
+        "benchmark": "Big-Bench Audio GPT-4o (2024 基线)",
+        "text_pct": 92.0,
+        "voice_pct": 66.0,
+        "drop_pp": -26.0
+      }
+    ],
+    "s2t_vs_s2s_bigbench_audio": [
+      {
+        "model": "MiMo-Audio 7B",
+        "s2t_pct": 72.9,
+        "s2s_pct": 60.2,
+        "gap_pp": -12.7
+      },
+      {
+        "model": "Gemini 2.5 Flash",
+        "s2t_pct": 70.2,
+        "s2s_pct": 67.2,
+        "gap_pp": -3.0
+      },
+      {
+        "model": "Kimi-Audio 7B",
+        "s2t_pct": 59.4,
+        "s2s_pct": 51.0,
+        "gap_pp": -8.4
+      },
+      {
+        "model": "Qwen2.5 Omni-7B",
+        "s2t_pct": 54.2,
+        "s2s_pct": 53.6,
+        "gap_pp": -0.6
+      },
+      {
+        "model": "Step-Audio 2-mini-7B",
+        "s2t_pct": 50.9,
+        "s2s_pct": 47.5,
+        "gap_pp": -3.4
+      }
+    ]
+  }
+}

@@ -500,20 +500,247 @@ All 14 exercises run deterministically in pure NumPy without a GPU via [`tonal_c
 .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio --check
 ```
 
-1. **`E18-01` Mandarin Four-Tone $f_0$ Contours & Speaker-Normalized Semitone Invariance**: Synthesize Chao 55/35/214/51 contours via Eqs. `(18-1)`–`(18-2)`, verify Tone 1 mean $+7.0\ \mathrm{st}$, Tone 2 slope $+5.5953\ \mathrm{st}$, Tone 3 curvature $+16.0\ \mathrm{st}$, and Tone 4 slope $-10.0132\ \mathrm{st}$, and confirm cross-speaker transposition from male $130\ \mathrm{Hz}$ ($194.78\ \mathrm{Hz}$) to female $230\ \mathrm{Hz}$ ($344.61\ \mathrm{Hz}$) holds semitone error below $10^{-14}\ \mathrm{st}$.
-2. **`E18-02` Low-Bitrate Semantic Tone Collapse vs. ToneUnit FSQ & Residual Pitch Recovery**: Across 120 distractor-bearing Mandarin four-tone samples, verify coarse K-means preserves only $2.40\%$ of $f_0$ variance (RMSE $3.5378\ \mathrm{st}$, accuracy $23.33\%$), while ToneUnit $5\times 5\times 5$ FSQ (RMSE $1.4773\ \mathrm{st}$) and 16-entry residual $f_0$ VQ (RMSE $0.4768\ \mathrm{st}$) both restore $100.0\%$ four-tone accuracy.
-3. **`E18-03` Code-Switching (ZH–EN) BPE Fertility, CMI & Monolingual LID Prior Drift**: Verify Yorùbá's $3.04\times$ BPE expansion drops the $12.5\ \mathrm{Hz}$ audio-to-text ratio from $3.3333$ to $1.0965$ (Eq. `(18-5)`), ZH–EN CMI equals $37.5\%$, and LAL flips the embedded English word margin from $-1.200$ to $+1.595$.
-4. **`E18-04` Stuttering Silent-Block Default VAD Cutoffs vs. Adaptive Hangover Rescue**: Across 200 log-normal blocks, check Eq. `(18-6)`'s $78.37\%$ theoretical $600\ \mathrm{ms}$ cutoff rate and verify Eq. `(18-7)` slashes empirical interruptions from $75.0\%$ to $4.5\%$ ($94.0\%$ rescued) while holding fluent turn-ends at $670.0\ \mathrm{ms}$.
-5. **`E18-05` Dysarthric VSA Collapse, FCR Elevation & Whisper 30 s Truncation**: Compute Eq. `(18-8)` from healthy ($308{,}600\ \mathrm{Hz}^2$, FCR $0.8377$) to moderate–severe dysarthria ($59{,}700\ \mathrm{Hz}^2$, FCR $1.3418$, $80.65\%$ collapse), and confirm a 35-word utterance at $48\ \mathrm{WPM}$ lasts $43.75\ \mathrm{s}$, losing $31.43\%$ of its tail to a $30\ \mathrm{s}$ window.
-6. **`E18-06` Coppock (2024) Clinical Device/SNR Confounding Shortcut & Orthogonal Deconfounding**: Reproduce the cliff from random-split $\mathrm{AUC} = 0.8646$ (device leakage $0.9850$) down to $0.4786$ (balanced) and $0.1067$ (reversed) under $0.90$ device confounding, then verify Eq. `(18-10)` stabilizes balanced ($0.5879$) and reversed ($0.5559$) generalization.
-7. **`E18-07` Synthetic Dry-Cough Impulses vs. Expiratory Wheeze Harmonics**: Confirm dry-cough excess kurtosis ($77.490$), crest factor ($21.468$), and spectral flatness ($0.4276$) against expiratory wheeze low kurtosis ($0.941$), minimal flatness ($0.0005$), and $64.610\ \mathrm{dB}$ narrowband peak-to-median ratio.
-8. **`E18-08` 80 ms Causal Streaming ECoG vs. Utterance-Buffered End-to-End Latency**: Verify via Eq. `(18-11)` that $80\ \mathrm{ms}$ streaming hits $210.0\ \mathrm{ms}$ onset ($<1\ \mathrm{s}$) versus $3{,}630.0\ \mathrm{ms}$ utterance buffering ($17.29\times$ speedup), while noting it remains $42.0\times$ the $5\ \mathrm{ms}$ hearing-aid comb-filtering limit.
-9. **`E18-09` SPARC Ill-Posed Acoustic-to-Articulatory Inversion & Kinematic Smoothing**: Solve Eq. `(18-15)` at $\kappa(\mathbf{A}) = 25.0$, confirming KKT residual $< 10^{-11}$ while $5\text{--}15\ \mathrm{Hz}$ smoothing drops RMSE from $0.7590$ to $0.2640$ ($2.88\times$ gain).
-10. **`E18-10` SPARC (50 Hz) vs. Sylber 2.0 (4.5 Hz) 60-Second Sequence & Bitrate Ledger**: Verify 60 s token counts across 50 Hz SSL/SPARC ($3{,}000$), 12.5 Hz Mimi ($750$), and 4.5 Hz Sylber 2.0 ($270$ units; $11.11\times$ reduction, ~54.0 bps).
-11. **`E18-11` High-Frequency Birdsong/Ultrasound Aliasing & 80-Bin Mel Broadening Law**: Verify Eq. `(18-16)` widens 80-bin Mel bandwidth from $31.11\ \mathrm{Hz}$ at $300\ \mathrm{Hz}$ to $208.44\ \mathrm{Hz}$ at $6{,}000\ \mathrm{Hz}$ ($6.70\times$) versus $82.70\ \mathrm{Hz}$ at $32\ \mathrm{kHz}$ / 256 bins, and confirm $6.2\ \mathrm{kHz}$ (@ $8\ \mathrm{kHz}$) folds to $1{,}800.0\ \mathrm{Hz}$ while $45\ \mathrm{kHz}$ (@ $16\ \mathrm{kHz}$) folds to $3{,}000.0\ \mathrm{Hz}$.
-12. **`E18-12` Perch 2.0 "Bittern Lesson" Cross-Taxa Prototype Transfer**: Confirm fine-grained supervised embeddings (effective rank $16.0$) lift unseen marine 5-shot accuracy from coarse-supervision $55.33\%$ (rank $2.18$) to $98.67\%$ ($+43.33\ \mathrm{pp}$).
-13. **`E18-13` Rolling-Bearing BPFO Analytical Calculation & Hilbert Envelope Detection**: Verify Eq. `(18-17)` yields $\mathrm{BPFO} = 107.325\ \mathrm{Hz}$, $2\text{--}6.5\ \mathrm{kHz}$ bandpass Hilbert envelope locks at $107.422\ \mathrm{Hz}$, and 1× SNR climbs from $6.52\ \mathrm{dB}$ (healthy) to $38.60\ \mathrm{dB}$ (2× harmonic $33.74\ \mathrm{dB}$).
-14. **`E18-14` DCASE Task 2 Domain-Shift Mahalanobis/PCA-AE & Dual-Mic Noise Cancellation**: Verify mixed regime shift inflates Eq. `(18-19)` by $62.58$ analytic ($60.17$ empirical), dropping Mahalanobis $\mathrm{pAUC}_{0.1}$ from $1.0000$ to $0.6957$ (PCA-AE $0.7175$), restored to $0.9997$ via Eq. `(18-20)` dual-center adaptation; confirm DCASE 2026 dual-mic cancellation raises workshop-noise $\mathrm{pAUC}_{0.1}$ from $0.5432$ to $0.9937$.
+All 14 exercises mirror the chapter's dual-track layout—solve the core tonal, code-switching, and clinical set first, then tackle the advanced neural and bio/industrial acoustics problems:
+
+| Exercise Tier | IDs | Prerequisites & Core Scope |
+|---|---|---|
+| **Core & Foundational Exercises** | `E18-01`–`E18-07` | Core track (§18.1–§18.2): Mandarin semitone invariance, tone collapse, code-switching, stuttering VAD, dysarthric VSA/FCR, clinical deconfounding, and respiratory probes |
+| **★ Advanced & Frontier Exercises** | `E18-08`–`E18-14` | Advanced `[★★]` track (§18.3–§18.4): 80 ms streaming ECoG, SPARC smooth inversion, Sylber 2.0 rate ledger, high-frequency aliasing, Perch 2.0 transfer, and DCASE bearings |
+
+<a id="e18-01"></a>
+
+#### E18-01: Mandarin Four-Tone $f_0$ Contours and Speaker-Normalized Semitone Invariance
+
+Over $40$ frames, synthesize Chao 55 (Tone 1), 35 (Tone 2), 214 (Tone 3), and 51 (Tone 4) pitch contours using Eqs. `(18-1)`–`(18-2)` for a male reference $f_{\mathrm{ref}} = 130\ \mathrm{Hz}$ and a female reference $f_{\mathrm{ref}} = 230\ \mathrm{Hz}$. Report the orthogonal polynomial features ($c_0$, $c_1$, $c_2$), male vs. female Tone 1 frequencies, and the maximum cross-speaker transposition error in semitones.
+
+**Reference Answer**: In speaker-normalized semitone coordinates, the four Mandarin tones separate cleanly by low-order polynomial moments: Tone 1 holds flat at mean $c_0 = +7.0\ \mathrm{st}$; Tone 2 rises with slope $c_1 = +5.5953\ \mathrm{st}$; Tone 3 dips with positive curvature $c_2 = +16.0\ \mathrm{st}$; and Tone 4 falls steeply with slope $c_1 = -10.0132\ \mathrm{st}$.
+
+Inverting Eq. `(18-1)` as $f_0 = f_{\mathrm{ref}} \cdot 2^{p_{\mathrm{st}}/12}$ at $+7.0\ \mathrm{st}$ gives absolute Tone 1 frequencies:
+
+$$
+f_{0,\text{male}} = 130 \times 2^{7/12} \approx 194.78\ \mathrm{Hz}, \qquad f_{0,\text{female}} = 230 \times 2^{7/12} \approx 344.61\ \mathrm{Hz}.
+$$
+
+Although absolute pitch shifts by nearly $150\ \mathrm{Hz}$, normalizing each speaker by their own $f_{\mathrm{ref}}$ collapses cross-speaker error to $3.55 \times 10^{-15}\ \mathrm{st}$ (machine epsilon). Relative semitone coding cleanly decouples lexical tone identity from speaker pitch register.
+
+<a id="e18-02"></a>
+
+#### E18-02: Low-Bitrate Semantic Tone Collapse vs. ToneUnit FSQ and Residual Pitch Recovery
+
+On $120$ Mandarin four-tone trajectories ($30$ per tone) mixed with strong formant timbre distractors, compare three discrete quantizers: (1) 4-cluster semantic K-means with pitch weight $w_{f_0} = 0.05$; (2) ToneUnit $5 \times 5 \times 5$ Finite Scalar Quantization (FSQ); and (3) a 16-entry residual pitch VQ codebook. Compare $f_0$ reconstruction RMSE and four-tone classification accuracy.
+
+**Reference Answer**: Deterministic evaluation across all $120$ distractor-bearing trajectories yields:
+
+| Discretization Scheme | $f_0$ RMSE (Semitones) | Four-Tone Accuracy | Underlying Mechanism |
+|---|---|---|---|
+| Coarse semantic K-means ($w_{f_0}=0.05$) | $3.5378\ \mathrm{st}$ | $23.33\%$ | Retains only $2.40\%$ of $f_0$ variance; chance-level collapse |
+| ToneUnit $5\times 5\times 5$ FSQ | $1.4773\ \mathrm{st}$ | $100.0\%$ | Explicit polynomial grid quantization via Eq. `(18-4)` |
+| 16-entry residual $f_0$ VQ | $0.4768\ \mathrm{st}$ | $100.0\%$ | Dedicated pitch codebook preserves fine contour detail |
+
+Under Eq. `(18-3)`, dominant segmental formant energy overwhelms $w_{f_0}^2 D_{f_0}$, leaving coarse K-means with just $2.40\%$ pitch variance and near-chance accuracy ($23.33\%$). Decoupling lexical tone into explicit FSQ or residual pitch codes restores $100.0\%$ accuracy, proving tonal languages require dedicated prosodic discretization.
+
+<a id="e18-03"></a>
+
+#### E18-03: Code-Switching (ZH–EN) BPE Fertility, CMI, and Monolingual LID Prior Drift
+
+A $4.0\ \mathrm{s}$ utterance contains $12$ words encoded at $12.5\ \mathrm{Hz}$ ($50$ audio tokens), with BPE fertilities $1.25$ (English), $1.95$ (ZH–EN), and $3.80$ (Yorùbá). (1) Using Eq. `(18-5)`, compute Yorùbá's fertility multiplier vs. English, all three audio-to-text token ratios, and the CMI of an 8-word ZH–EN clause (5 ZH, 3 EN). (2) For an embedded English word ($\ln P_{\mathrm{ac}} = -1.2$ vs. Chinese homophone $-2.6$, $\gamma = 0.65$), compare monolingual Chinese priors ($-5.4$ vs. $-1.4$) against LAL ($-2.1$ vs. $-2.4$).
+
+**Reference Answer**: (1) Yorùbá incurs $3.80 / 1.25 = 3.04\times$ higher BPE fertility than English. Evaluating $50 / (12 \Phi_L)$ drops the audio-to-text ratio from $3.3333$ (English) to $2.1368$ (ZH–EN) and $1.0965$ (Yorùbá). For 5 Chinese and 3 English words, Eq. `(18-5)` yields
+
+$$
+\mathrm{CMI} = 100 \times \left(1 - \frac{5}{8}\right) = 37.5\%.
+$$
+
+(2) Scoring $s = \ln P_{\mathrm{ac}} + 0.65 \ln P_{\mathrm{LM}}$ yields the English-minus-homophone margin:
+
+- **Monolingual Chinese LID prior**: English scores $-4.71$ vs. homophone $-3.51$, giving margin $-1.200 < 0$ and a forced homophone substitution error.
+- **Frame-level LAL**: English scores $-2.565$ vs. homophone $-4.160$, flipping the margin to $+1.595 > 0$ and recovering the true English word.
+
+Relaxing utterance-level monolingual priors via frame-level LAL prevents code-switching overwrites while highlighting the need to rebalance low-resource BPE fertility.
+
+<a id="e18-04"></a>
+
+#### E18-04: Stuttering Silent-Block Default VAD Cutoffs vs. Adaptive Hangover Rescue
+
+A speaker who stutters exhibits $200$ mid-clause silent blocks distributed as $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$ in $\mathrm{ms}$ (median $\approx 854\ \mathrm{ms}$). Compute theoretical cutoff probabilities at $600\ \mathrm{ms}$ and $1{,}800\ \mathrm{ms}$ via Eq. `(18-6)`. Then apply Eq. `(18-7)` adaptive hangover ($T_{\mathrm{base}} = 600\ \mathrm{ms}$, $\Delta T_{\max} = 1{,}400\ \mathrm{ms}$, $\alpha_{\mathrm{sed}} = 0.5$, $p_{\mathrm{cont}} \in [0.68, 0.96]$, $s_{\mathrm{disf}} \in [0.55, 0.95]$) and check fluent turn-end latency ($p_{\mathrm{cont}} = 0.05$, $s_{\mathrm{disf}} = 0$).
+
+**Reference Answer**: Evaluating Eq. `(18-6)` gives theoretical tail cutoff probabilities of $78.37\%$ at a default $600\ \mathrm{ms}$ hangover and only $4.88\%$ when patience expands to $1{,}800\ \mathrm{ms}$.
+
+Across the $200$ simulated blocks, fixed $600\ \mathrm{ms}$ VAD prematurely cuts off $75.0\%$ of utterances ($150$ interruptions). Syntax–SED adaptive hangover slashes premature cutoffs to $4.5\%$ ($9$ interruptions), rescuing $94.0\%$ of lost turns. At a fluent turn ending, hangover remains crisp:
+
+$$
+T_{\mathrm{hang}}^{\mathrm{adapt}} = 600 + 1400 \times 0.05 = 670.0\ \mathrm{ms}.
+$$
+
+Coupling syntactic completeness with disfluency detection protects speakers who stutter from chronic barge-in cutoffs without adding sluggish pause lag to fluent turn transitions.
+
+<a id="e18-05"></a>
+
+#### E18-05: Dysarthric Vowel Space Area Collapse, FCR Elevation, and 30 s Truncation
+
+Canonical healthy adult corner vowels $(F_1, F_2)$ sit at $/a/(730, 1090)$, $/i/(270, 2290)$, and $/u/(300, 870)\ \mathrm{Hz}$; moderate–severe dysarthria centralizes them to $/a/(580, 1260)$, $/i/(380, 1790)$, and $/u/(400, 1140)\ \mathrm{Hz}$. (1) Compute Vowel Space Area (VSA), collapse percentage, and Formant Centralization Ratio (FCR) via Eq. `(18-8)`. (2) Compare durations of a $35$-word sentence at $140\ \mathrm{WPM}$ vs. $48\ \mathrm{WPM}$ and the tail lost to a rigid $30\ \mathrm{s}$ chunk.
+
+**Reference Answer**: (1) Applying Eq. `(18-8)` directly to both formant triangles gives:
+
+- **Healthy speech**: $\mathrm{VSA} = 308{,}600.0\ \mathrm{Hz}^2$, $\mathrm{FCR} = (870 + 1090 + 270 + 300) / (2290 + 730) = 0.8377$.
+- **Dysarthric speech**: $\mathrm{VSA} = 59{,}700.0\ \mathrm{Hz}^2$, $\mathrm{FCR} = (1140 + 1260 + 380 + 400) / (1790 + 580) = 1.3418$.
+
+Dysarthria collapses acoustic vowel space by $(1 - 59700 / 308600) \times 100\% = 80.65\%$ while sharply elevating FCR due to reduced articulatory range.
+
+(2) A $35$-word sentence takes $35 / 140 \times 60 = 15.0\ \mathrm{s}$ at $140\ \mathrm{WPM}$ (fitting cleanly inside $30\ \mathrm{s}$), but stretches to $43.75\ \mathrm{s}$ at $48\ \mathrm{WPM}$, causing a $30\ \mathrm{s}$ encoder window to truncate $(43.75 - 30) / 43.75 = 31.43\%$ of the utterance. Accessible ASR must avoid hard $30\ \mathrm{s}$ clipping and personalize acoustic adaptation.
+
+<a id="e18-06"></a>
+
+#### E18-06: Coppock (2024) Clinical Device Confounding Shortcut and Orthogonal Deconfounding
+
+In a simulated respiratory cohort ($400$ train, $400$ test), true biological signal is modest (effect $0.55$), whereas recording device correlates with positive diagnosis at probability $0.90$ in training (device shift $3.2$). Using Eq. `(18-9)`, evaluate a naive ridge classifier and Eq. `(18-10)` within-class orthogonal deconfounding on random-split, device-balanced, and device-inverted hospital splits, alongside device-leakage AUC.
+
+**Reference Answer**: Classifier AUC across the three evaluation regimes exposes classic shortcut learning:
+
+| Classifier Pipeline | Random-Split AUC | Device Leakage AUC | Balanced-Site AUC | Inverted-Site AUC |
+|---|---|---|---|---|
+| Naive ridge classifier | $0.8646$ | $0.9850$ | $0.4786$ | $0.1067$ |
+| Within-class orthogonal projection | — | — | $0.5879$ | $0.5559$ |
+
+The naive model reports an inflated random-split AUC of $0.8646$ purely by fingerprinting microphone hardware (device leakage AUC $0.9850$). On a device-balanced test set it drops below chance ($0.4786$), and when hospital device assignments invert it plunges to $0.1067$.
+
+Projecting out the within-class device direction $\hat{\mathbf{u}}_{\mathrm{dev}}$ via Eq. `(18-10)` restores consistent above-chance generalization on both balanced ($0.5879$) and inverted ($0.5559$) sites. Clinical audio benchmarks must enforce subject-, device-, and site-disjoint evaluation splits.
+
+<a id="e18-07"></a>
+
+#### E18-07: Synthetic Dry-Cough Impulses vs. Expiratory Wheeze Narrowband Harmonics
+
+On deterministic $16\ \mathrm{kHz}$ synthetic dry-cough and expiratory-wheeze probes, compute time-domain excess kurtosis, crest factor (peak-to-RMS ratio), spectral flatness, and narrowband peak-to-median ratio ($\mathrm{dB}$). Contrast the physical acoustic signatures of both events and state the clinical scope boundary.
+
+**Reference Answer**: Time–frequency descriptors cleanly separate impulsive airway clearance from resonant airway obstruction:
+
+| Respiratory Acoustic Probe | Excess Kurtosis | Crest Factor | Spectral Flatness | Peak-to-Median Ratio |
+|---|---|---|---|---|
+| Synthetic dry cough | $77.490$ | $21.468$ | $0.4276$ | $16.493\ \mathrm{dB}$ |
+| Synthetic expiratory wheeze | $0.941$ | $3.958$ | $0.0005$ | $64.610\ \mathrm{dB}$ |
+
+Dry cough releases an explosive glottal burst with broadband noise energy, driving extreme excess kurtosis ($77.490$), high crest factor ($21.468$), and moderate flatness ($0.4276$). Expiratory wheeze reflects sustained airway self-oscillation, producing low kurtosis ($0.941$), near-zero flatness ($0.0005$), and a $64.610\ \mathrm{dB}$ narrowband harmonic spike.
+
+While these interpretable cues validate signal-processing pipelines, they serve strictly for educational and auxiliary screening research—never as standalone medical diagnoses.
+
+<a id="e18-08"></a>
+
+#### E18-08: ★ 80 ms Causal Streaming ECoG vs. Utterance-Buffered Latency Budget
+
+A cortical ECoG brain-to-voice pipeline spends $28\ \mathrm{ms}$ in the encoder, $22\ \mathrm{ms}$ in the transducer decoder, $45\ \mathrm{ms}$ in the neural vocoder, and $35\ \mathrm{ms}$ in playback buffering. Using Eq. `(18-11)`, compare $80\ \mathrm{ms}$ causal streaming against $3{,}500\ \mathrm{ms}$ utterance batching on onset latency, speedup ratio, and ratio against the $5\ \mathrm{ms}$ open-fit hearing-aid comb-filtering limit.
+
+**Reference Answer**: Fixed compute and buffering stages sum to $28 + 22 + 45 + 35 = 130.0\ \mathrm{ms}$. Substituting into Eq. `(18-11)` yields:
+
+- **$80\ \mathrm{ms}$ causal streaming**: $L_{\mathrm{stream}} = 80 + 130 = 210.0\ \mathrm{ms}$, well under the $1{,}000\ \mathrm{ms}$ conversational ceiling (requiring pipelined compute since sequential RTF is $95 / 80 = 1.1875$).
+- **Utterance batching**: $L_{\mathrm{utt}} = 3500 + 130 = 3{,}630.0\ \mathrm{ms}$, breaking natural turn-taking cadence.
+
+Causal streaming cuts onset latency by $3630.0 / 210.0 = 17.29\times$, restoring sub-second conversational voice synthesis. Nevertheless, $210.0\ \mathrm{ms}$ remains $42.0\times$ above the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.
+
+<a id="e18-09"></a>
+
+#### E18-09: ★ SPARC Ill-Posed Acoustic-to-Articulatory Inversion and Kinematic Smoothing
+
+A $1.0\ \mathrm{s}$, $50\ \mathrm{Hz}$ ($T = 50$ frames) 4-channel smooth articulatory trajectory ($2\text{--}4.5\ \mathrm{Hz}$) passes through an ill-conditioned $6 \times 4$ vocal-tract forward map $\mathbf{A}$ with singular values $(1.5, 0.9, 0.35, 0.06)$ plus Gaussian observation noise ($\sigma = 0.08$). Solve Eqs. `(18-13)`–`(18-15)` for unregularized inversion ($\lambda_{\mathrm{kin}} = 0$) versus second-difference kinematic smoothing ($\lambda_{\mathrm{kin}} = 0.35$). Report $\kappa(\mathbf{A})$, RMSE reduction, and the KKT gradient norm.
+
+**Reference Answer**: The forward vocal-tract matrix has condition number
+
+$$
+\kappa(\mathbf{A}) = \frac{1.5}{0.06} = 25.0.
+$$
+
+Without temporal regularization ($\lambda_{\mathrm{kin}} = 0$), inverting the tiny $0.06$ singular value severely amplifies observation noise across frames, yielding RMSE $0.7590$. Adding second-difference smoothing ($\lambda_{\mathrm{kin}} = 0.35$) and solving spectrally via Eq. `(18-15)` achieves KKT gradient norm $8.56 \times 10^{-12}$ (exact global optimum) while slashing RMSE to $0.2640$—a $2.88\times$ error reduction. Exploiting the physical $5\text{--}15\ \mathrm{Hz}$ low-pass mechanics of human articulators stabilizes ill-posed acoustic inversion.
+
+<a id="e18-10"></a>
+
+#### E18-10: ★ SPARC (50 Hz) vs. Sylber 2.0 (4.5 Hz) 60-Second Sequence and Bitrate Ledger
+
+For $60\ \mathrm{s}$ of continuous speech, compare token counts and estimated bitrates across four representations: $50\ \mathrm{Hz}$ SSL (HuBERT), $50\ \mathrm{Hz}$ SPARC articulatory features, $12.5\ \mathrm{Hz}$ Mimi (8 codebooks, $1.10\ \mathrm{kbps}$), and $4.5\ \mathrm{Hz}$ Sylber 2.0 syllabic units (at 12 bits per unit). Compute the compression factor of Sylber 2.0 relative to $50\ \mathrm{Hz}$ frames.
+
+**Reference Answer**: Multiplying each representation's frame or unit rate by $60\ \mathrm{s}$ gives the sequence-length and bitrate ladder below:
+
+| Speech Representation | Frame / Unit Rate | 60 s Sequence Length | Compression vs. 50 Hz | Estimated Bitrate |
+|---|---|---|---|---|
+| 50 Hz SSL (HuBERT) | $50.0\ \mathrm{Hz}$ | $3{,}000$ frames | $1.00\times$ | $450.0\ \mathrm{bps}$ |
+| 50 Hz SPARC (14 EMA + 3 source) | $50.0\ \mathrm{Hz}$ | $3{,}000$ frames | $1.00\times$ | $6{,}800.0\ \mathrm{bps}$ |
+| 12.5 Hz Mimi (8 codebooks) | $12.5\ \mathrm{Hz}$ | $750$ frames | $4.00\times$ | $1{,}100.0\ \mathrm{bps}$ |
+| 4.5 Hz Sylber 2.0 (syllabic) | $4.5\ \mathrm{Hz}$ | $270$ units | $11.11\times$ | $54.0\ \mathrm{bps}$ |
+
+Aligning discretization to the natural $4.5\ \mathrm{Hz}$ syllabic tempo shrinks 60-second sequences from $3{,}000$ frames to $270$ units ($50 / 4.5 = 11.11\times$ shorter) at an ultra-low $4.5 \times 12 = 54.0\ \mathrm{bps}$, drastically easing long-context attention and KV-cache pressure.
+
+<a id="e18-11"></a>
+
+#### E18-11: ★ High-Frequency Birdsong/Ultrasound Aliasing and 80-Bin Mel Broadening Law
+
+(1) Using Eq. `(18-16)`, compute local bin widths $\Delta f(f)$ of an 80-bin HTK Mel bank ($0\text{--}8\ \mathrm{kHz}$) at $300$, $6{,}000$, and $7{,}500\ \mathrm{Hz}$, the $6\ \mathrm{kHz}$-to-$300\ \mathrm{Hz}$ broadening factor, and compare against a 256-bin $32\ \mathrm{kHz}$ front end ($f_{\max} = 16\ \mathrm{kHz}$) at $6{,}000\ \mathrm{Hz}$. (2) Compute Nyquist foldover frequencies for a $6.2\ \mathrm{kHz}$ bird call sampled at $8\ \mathrm{kHz}$ and a $45\ \mathrm{kHz}$ bat call sampled at $16\ \mathrm{kHz}$.
+
+**Reference Answer**: (1) Across $0\text{--}8\ \mathrm{kHz}$, $m(8000) \approx 2840.02\ \mathrm{mel}$ gives step $\Delta m = 2840.02 / 81 \approx 35.06\ \mathrm{mel}$. Eq. `(18-16)` scales width linearly with $700 + f$:
+
+- Local 80-bin width widens from $31.11\ \mathrm{Hz}$ at $300\ \mathrm{Hz}$ to $208.44\ \mathrm{Hz}$ at $6{,}000\ \mathrm{Hz}$ and $255.11\ \mathrm{Hz}$ at $7{,}500\ \mathrm{Hz}$.
+- The $6\ \mathrm{kHz}$ broadening factor is exact: $(700 + 6000) / (700 + 300) = 6.70\times$. Upgrading to a 256-bin $32\ \mathrm{kHz}$ bank sharpens $6\ \mathrm{kHz}$ width to $82.70\ \mathrm{Hz}$.
+
+(2) Applying Eq. `(18-16)`'s foldover law gives the aliased tones:
+
+$$
+f_{\mathrm{alias}}(6200;\, 8000) = |6200 - 8000 \times 1| = 1{,}800.0\ \mathrm{Hz},
+$$
+
+$$
+f_{\mathrm{alias}}(45000;\, 16000) = |45000 - 16000 \times 3| = 3{,}000.0\ \mathrm{Hz}.
+$$
+
+Reusing $8\text{--}16\ \mathrm{kHz}$ speech Mel front ends in bioacoustics simultaneously smears fine high-frequency harmonics and aliases ultrasonic calls into spurious in-band artifacts.
+
+<a id="e18-12"></a>
+
+#### E18-12: ★ Perch 2.0 "Bittern Lesson" Cross-Taxa Prototype Transfer Simulation
+
+In a 16-D embedding space, compare two audio encoders on 5-shot prototype transfer to $6$ unseen marine taxa ($25$ queries per class): Encoder A trained with fine-grained 48-species labels versus Encoder B trained only with coarse high-level class labels (collapsing representation rank). Report effective rank, unseen marine accuracy, and transfer gain.
+
+**Reference Answer**: Evaluation across the $150$ unseen marine test queries highlights the geometric effect of supervision granularity:
+
+| Pretraining Supervision | Embedding Effective Rank | Unseen Marine 5-Shot Acc | Transfer Gain |
+|---|---|---|---|
+| Fine-grained 48-species labels | $16.00$ | $98.67\%$ | $+43.33\ \mathrm{pp}$ |
+| Coarse broad-class labels | $2.18$ | $55.33\%$ | Baseline |
+
+Coarse supervision lets the encoder collapse into a low-rank subspace (effective rank $2.18$), discarding orthogonal acoustic dimensions needed to separate unfamiliar taxa. High-cardinality fine-grained supervision keeps all $16.00$ embedding dimensions active, enabling $98.67\%$ 5-shot accuracy even after crossing into underwater marine soundscapes—the core mechanism behind Perch 2.0's "Bittern Lesson."
+
+<a id="e18-13"></a>
+
+#### E18-13: ★ Rolling-Bearing BPFO Analytical Calculation and Hilbert Envelope Detection
+
+An industrial rolling bearing has $N_b = 9$ balls, shaft rate $f_{\mathrm{shaft}} = 30.0\ \mathrm{Hz}$, ball diameter $d_b = 8.2\ \mathrm{mm}$, pitch diameter $D_p = 40.0\ \mathrm{mm}$, and contact angle $\phi = 0^\circ$. Compute the analytical Ball Pass Frequency Outer (BPFO) via Eq. `(18-17)`. On $16\ \mathrm{kHz}$ synthetic healthy and faulty (severity $0.72$) signals, run $2\text{--}6.5\ \mathrm{kHz}$ bandpass Hilbert envelope analysis and compare peak frequency, 1×/2× SNR, and excess kurtosis.
+
+**Reference Answer**: Substituting bearing geometry into Eq. `(18-17)` yields the exact outer-race fault frequency:
+
+$$
+\mathrm{BPFO} = \frac{9}{2} \times 30.0 \times \left(1 - \frac{8.2}{40.0}\cos 0^\circ\right) = 135.0 \times 0.795 = 107.325\ \mathrm{Hz}.
+$$
+
+Demodulating the $2\text{--}6.5\ \mathrm{kHz}$ structural resonance band via the Hilbert envelope separates healthy operation from outer-race spalling cleanly:
+
+| Bearing State | Detected Peak | 1× BPFO Envelope SNR | 2× BPFO Envelope SNR | Waveform Excess Kurtosis |
+|---|---|---|---|---|
+| Healthy baseline | — | $6.52\ \mathrm{dB}$ | — | $-0.490$ |
+| Outer-race fault | $107.422\ \mathrm{Hz}$ | $38.60\ \mathrm{dB}$ | $33.74\ \mathrm{dB}$ | $+1.135$ |
+
+The envelope peak locks onto $107.422\ \mathrm{Hz}$ (within $0.1\ \mathrm{Hz}$ of theory), boosting 1× SNR by over $32\ \mathrm{dB}$ alongside a strong 2× harmonic ($33.74\ \mathrm{dB}$) and positive impulsive kurtosis. High-frequency bandpass demodulation is essential because ball impacts excite high-frequency housing resonances rather than baseband tones directly.
+
+<a id="e18-14"></a>
+
+#### E18-14: ★ DCASE Task 2 Domain-Shift Anomaly Detection and Dual-Mic Noise Cancellation
+
+In a 12-D anisotropic industrial embedding, target-domain normal machines shift by norm $3.4$ relative to source normal data, while structural faults perturb a low-variance orthogonal subspace (norm $1.65$). (1) Using Eqs. `(18-18)`–`(18-20)`, compare source, unadapted mixed-domain, and 16-shot dual-center adapted Mahalanobis $\mathrm{pAUC}_{0.1}$ and PCA-AE AUC, plus Eq. `(18-19)`'s analytic vs. empirical shift inflation. (2) Compare single-mic vs. dual-mic noise cancellation in DCASE 2026 workshop noise.
+
+**Reference Answer**: (1) On in-domain source data, Mahalanobis whitening achieves $\mathrm{AUC} = 1.0000$ and $\mathrm{pAUC}_{0.1} = 1.0000$. Under mixed domain shift, Eq. `(18-19)` predicts an analytic mean-distance inflation of $62.58$ (empirical $60.17$), flooding normal target samples with false alarms:
+
+| Evaluation Regime | Mahalanobis $\mathrm{pAUC}_{0.1}$ | PCA-AE AUC | Governing Mechanism |
+|---|---|---|---|
+| Source domain (no shift) | $1.0000$ | — | Whitening isolates low-variance fault subspace |
+| Mixed domain (unadapted) | $0.6957$ | $0.7175$ | Regime shift inflates normal score by $60.17$ |
+| Mixed domain (16-shot adapted) | $0.9997$ | $1.0000$ | Eq. `(18-20)` dual-center min distance removes bias |
+
+(2) Under heavy workshop ambient noise (DCASE 2026), single-mic detection degrades to $\mathrm{pAUC}_{0.1} = 0.5432$, whereas dual-mic ambient subspace cancellation restores $\mathrm{pAUC}_{0.1} = 0.9937$. Few-shot target recalibration and dual-mic noise awareness form the two pillars of field-ready industrial anomaly detection.
 
 ---
 

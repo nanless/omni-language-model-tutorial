@@ -11,7 +11,7 @@
 
 本项目是一套中英双语开源系统教材《全模态、语音与音频语言模型及 Voice Agent：从底层原理到工程实践》（`omni-language-model-tutorial`），对标姊妹书《麦克风阵列信号处理》，服务于本科生/研一初学者、算法研究者与实时语音系统工程师。
 
-全书规划 **24 篇双语主文档**（导读 + 15 分钟入门前哨 + 第 0 章数学与深度学习预备 + 13 章核心主线 + 5 篇前沿扩展专题 + 3 篇附录工具箱）与 **7 篇 Layer-2 源码与 GPU 复现研究手册**（阶段式推进：Phase 0～4 先闭环完整中文版、站点与 PDF，Phase 5 统一交付英文版）。
+全书完整双语版本已全部交付并由 `scripts/run_portable_ci.py` 持续守卫：涵盖 **24 篇中文 + 24 篇英文主文档**（导读 + 15 分钟入门前哨 + 第 0 章数学与深度学习预备 + 13 章核心主线 + 5 篇前沿扩展专题 + 3 篇附录工具箱）、**7 + 7 篇 Layer-2 源码与 GPU 复现研究手册**、**331 道可运行练习**、**143 + 143 张双语编号图**、**88 份分图 JSON 数值核验报告**、**102 段确定性 WAV**、**6 个双语浏览器实验室**、离线课程站（`site/` + `site_en/`）以及 PDF/UA 合订本（`dist/omni-lm-tutorial*.pdf`）。
 
 每章正文均同时交付四项内容：
 
@@ -27,14 +27,14 @@
 | 资产类别 | 权威路径与产物 | 作用 | 修改与核验规则 |
 |---|---|---|---|
 | **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节、手册、实验室、插图、黑名单与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
-| **正文源** | `chapters/*.md`（Phase 5 同步 `chapters_en/*.md`） | 24 篇主文档 | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与 `\tag{c-k}` 连续性 |
+| **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 24 + 24 篇双语主文档 | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
 | **零 GPU 教学代码核** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 35 个纯 NumPy 算法核、331 道稳定编号练习（`E00`–`E20`）与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json` 与各章 `audio/` | 102 段确定性纯 NumPy 合成 WAV（15 章）+ 16 段 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
-| **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`SOURCES.lock.json`、`COVERAGE.md`、`THIRD_PARTY.md`、`reports/snapshots/*.json` | 7 篇真实源码/GPU 复现手册、141 个上游仓库四层许可锁表、日期戳榜单/价格快照 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
-| **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/concept_part{1..4}.py` → `figures/` | 143 张确定性编号 PNG（88 定量 + 55 概念 256 色量化） | 固定种子并嵌入 `SourceScript`/`SourceScriptDigest`；严禁手改 PNG 或在图面烘焙审计术语 |
+| **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、`reports/snapshots/*.json` | 7 + 7 篇真实源码/GPU 复现手册、141 个上游仓库四层许可锁表、日期戳榜单/价格快照 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
+| **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/concept_part{1..4}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 143 + 143 张双语确定性编号 PNG（各 88 定量 + 55 概念 256 色量化）与 88 份 JSON 报告 | 固定种子并嵌入 `SourceScript`/`SourceScriptDigest` 与 `TranslationTableDigest`；严禁手改 PNG 或在图面烘焙审计术语 |
 | **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html` | 6 个零安装离线双语 WebAudio 互动实验室 | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证 |
-| **构建与发布门禁** | `scripts/build_{site,pdf}.py`、`quality_check.py`、`style_lint.py`、`chapter_anchors.py`、`run_portable_ci.py`、`vendor/mathjax-3.2.2/` | 静态课程站、离线 MathJax SVG 标签化 A4 PDF 与自动化质量门禁 | `mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
-| **编译产物** | `site/**`、`dist/combined.html`、`dist/omni-lm-tutorial.pdf` | 衍生生成物 | 禁止手改；`combined.html` 不入 Git，正式 PDF 入库并写 `/SourceDigest`、`/HTMLInputSHA256`、`/BuildDate` |
+| **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`run_portable_ci.py`、`vendor/mathjax-3.2.2/` | 中英静态课程站、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化质量门禁 | `mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
+| **编译产物** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/omni-lm-tutorial.pdf`、`dist/omni-lm-tutorial-en.pdf` | 衍生生成物 | 禁止手改；`combined*.html` 不入 Git，中英正式 PDF 入库并写 `/SourceDigest`、`/HTMLInputSHA256`、`/BuildDate` |
 
 ### 1.3 高频构建与核验命令
 
@@ -54,9 +54,11 @@
 .venv/bin/python scripts/build_site.py
 .venv/bin/python scripts/build_pdf.py --build-date 2026-12-07
 
-# 4. 执行文风审计、发布质量门禁与全量便携 CI
+# 4. 执行文风审计、图/报告核验、双语发布质量门禁与全量便携 CI
 .venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/portable_figure_report_checks.py
 .venv/bin/python scripts/quality_check.py
+.venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
@@ -66,7 +68,7 @@
 
 - **遵守系统安全与数据完整边界**：不执行越权或破坏性操作，不覆写用户已有改动或破坏 Git 历史。
 - **遵守任务范围与授权边界**：绝不为填表、补数字或迎合语气编造事实、公式、基准分、URL 或 arXiv 编号；未公开超参明确标注边界。
-- **保证事实与数学准确**：每篇引用均须对应核验通过的一手来源；严禁写入已剔除的 5 个错误 arXiv ID（`2409.15258`、`2502.03613`、`2502.17515`、`2309.06824`、`2310.17577`）或 3 个非规范虚构简称（`AudioSafe`、`SafetyBench-Audio`、`LongAudioBench`）。
+- **保证事实与数学准确**：每篇引用均须对应核验通过的一手来源；严禁写入已剔除的 6 个错误 arXiv ID（`2409.15258`、`2502.03613`、`2502.17515`、`2309.06824`、`2310.17577`、`2406.14606`）或 3 个非规范虚构简称（`AudioSafe`、`SafetyBench-Audio`、`LongAudioBench`）。
 
 满足上述硬约束后，质量权衡按严格顺位：**① 原始来源可靠与结果可复现 → ② 读者可理解与自然教学叙事 → ③ 跨章一致与生成物同步 → ④ 版式与局部润色**。
 
@@ -103,4 +105,4 @@
 ## 5. 双重许可与多轮对抗收敛
 
 - **双重许可**：原创代码、脚本与测试采用 **MIT 许可证**（[`LICENSE`](LICENSE)）；原创正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0**（[`LICENSE-DOCS`](LICENSE-DOCS)）；第三方源码（本地 `mathjax-3.2.2/`）、真实短语音锚点及 `_downloads/` 严格保留原许可，绝不重新许可。
-- **多轮对抗收敛**：章节或全书级交付必须经独立只读对抗复查并返工至 **`0 P0 / 0 P1`** 收敛，且通过 `style_lint.py --strict`、`quality_check.py` 与 `run_portable_ci.py` 全部门禁。
+- **多轮对抗收敛**：章节或全书级交付必须经独立只读对抗复查并返工至 **`0 P0 / 0 P1`** 收敛，且通过 `style_lint.py --strict`、`portable_figure_report_checks.py`、`quality_check.py`、`quality_check_en.py` 与 `run_portable_ci.py` 全部门禁。

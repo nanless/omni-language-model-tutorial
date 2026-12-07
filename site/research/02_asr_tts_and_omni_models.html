@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f4e59cb7439">
+<meta name="tutorial-source-digest" content="d4087be3fd40">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -88,10 +178,14 @@ window.MathJax = {
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳至正文</a>
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="../index.html">导读与导航</a>
 </li>
@@ -169,16 +263,20 @@ window.MathJax = {
 <li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="../index.html">首页</a> / 源码手册 / 手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</span>
       <span class="lang-pill">
-        <a href="../../site_en/research/02_asr_tts_and_omni_models.html">English</a>
+        <a href="../../site_en/research/02_asr_tts_and_omni_models.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <h1>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析（HB-02）</h1>
+    <div class="content">
+      <h1>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析（HB-02）</h1>
 <blockquote>
 <p><strong>手册定位</strong>：本手册对应正文第 5～8 章，覆盖本地源码核验的四套流式 ASR 系统（<code>qwen3-asr-streaming</code>、<code>FunASR</code>、<code>X-ASR</code>、<code>sherpa-asr-mic</code>），以及六大上游旗舰模型——<code>Qwen3-Omni</code>、<code>CosyVoice 3</code>、<code>F5-TTS</code>、<code>Audio Flamingo 3</code>、<code>Step-Audio-R1</code> 与 <code>Meta SAM Audio</code>——的架构契约、四层许可审计、隔离环境推理配方与 <code>2026-12</code> 核验榜单快照。
 <strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；所有上游仓库 URL 与许可证均与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐。</p>
@@ -198,14 +296,14 @@ source ~/venvs/omni-asr-edge/bin/activate
 pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&quot; &quot;fastapi&quot; &quot;uvicorn&quot; &quot;websockets&quot;
 </code></pre>
 <p>下表给出各代表模型的最小推荐显存与精度配置，便于在拉取权重前核对硬件预算：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（模型 / 运行时 / 参数规模）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型 / 运行时</th>
-<th style="text-align: center;">参数规模</th>
-<th style="text-align: left;">推荐精度与后端</th>
-<th style="text-align: center;">最小显存 / 内存预算</th>
-<th style="text-align: left;">典型交互定位</th>
+<th scope="col" style="text-align: left;">模型 / 运行时</th>
+<th scope="col" style="text-align: center;">参数规模</th>
+<th scope="col" style="text-align: left;">推荐精度与后端</th>
+<th scope="col" style="text-align: center;">最小显存 / 内存预算</th>
+<th scope="col" style="text-align: left;">典型交互定位</th>
 </tr>
 </thead>
 <tbody>
@@ -259,19 +357,19 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;">声学锚定长思维链推理（MGRD）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-2">2. 上游旗舰与本地参考仓库四层许可审计（<code>[B-官方文档与论文]</code>）</h2>
 <p>部署语音与全模态模型前，须同步核对<strong>代码许可、权重许可、上游数据或教师依赖、商用准入判定</strong>四层边界。尤其需要留意多款热门开源模型存在“代码 MIT/Apache-2.0、权重非商用 NC 或门控”的分裂条款（核验日期：<code>2026-12-07</code>）。</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（模型 / 仓库 / 官方源码与主论文）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型 / 仓库</th>
-<th style="text-align: left;">官方源码与主论文</th>
-<th style="text-align: center;">任务主责章节</th>
-<th style="text-align: left;">代码许可</th>
-<th style="text-align: left;">权重许可</th>
-<th style="text-align: left;">关键依赖与商用准入提示</th>
+<th scope="col" style="text-align: left;">模型 / 仓库</th>
+<th scope="col" style="text-align: left;">官方源码与主论文</th>
+<th scope="col" style="text-align: center;">任务主责章节</th>
+<th scope="col" style="text-align: left;">代码许可</th>
+<th scope="col" style="text-align: left;">权重许可</th>
+<th scope="col" style="text-align: left;">关键依赖与商用准入提示</th>
 </tr>
 </thead>
 <tbody>
@@ -364,18 +462,18 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;">须在 HF 申请授权并遵守自定义 AUP 条款</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-3">3. 四套本地流式 ASR 仓库逐行源码剖析（<code>[A-一手源码核验]</code>）</h2>
 <p>语音识别工程从端侧纯 CPU Transducer 到 Apple Silicon 编码器-LLM 跨越了完整架构谱系。以下四套本地核验仓库分别代表一条典型路线，适合作为第 5 章的源码对照实验。</p>
 <h3 id="sec-3-1">3.1 四套仓库架构与流式稳定机制总览</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（本地仓库 / 范式与核心源码文件）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">本地仓库</th>
-<th style="text-align: left;">范式与核心源码文件</th>
-<th style="text-align: left;">流式分块、端点与防闪烁机制</th>
-<th style="text-align: left;">典型延迟与精度特点</th>
+<th scope="col" style="text-align: left;">本地仓库</th>
+<th scope="col" style="text-align: left;">范式与核心源码文件</th>
+<th scope="col" style="text-align: left;">流式分块、端点与防闪烁机制</th>
+<th scope="col" style="text-align: left;">典型延迟与精度特点</th>
 </tr>
 </thead>
 <tbody>
@@ -404,7 +502,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;">仅 263 行自包含教学代码，可直接在笔记本 CPU/CoreML 稳定运行</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-3-2">3.2 <code>qwen3-asr-streaming</code>：Encoder-LLM 的三种流式折中与双阶段 VAD</h3>
 <p>直接将自回归 LLM-ASR 改造为流式服务时，常遇到两个矛盾：逐块短前瞻容易在中文边界拼接错字，而反复全量重译又可能改写已上屏前缀。核验 <code>server_mlx.py</code> 中的 <code>MLXStreamingSession</code> 可见三种清晰取舍：</p>
 <ol>
@@ -422,16 +520,16 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </ul>
 <h3 id="sec-3-4">3.4 <code>X-ASR-fork</code>：统一多块 Zipformer 的延迟-精度实测曲线</h3>
 <p><code>X-ASR-zh-en</code> 约 160M 参数，基于 <code>icefall/k2</code> Zipformer Transducer 训练约 100 万小时中英语音（Apache-2.0），其最大工程价值在于<strong>单检查点同时覆盖多种流式前瞻窗口与离线模式</strong>，且内置标点与大小写输出。直接核验其仓库评测表（贪婪搜索；英文 WER %，中文 CER %，越低越好）：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（解码模式 / 流式分块前瞻）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">解码模式</th>
-<th style="text-align: center;">流式分块前瞻</th>
-<th style="text-align: center;">LS-clean (WER)</th>
-<th style="text-align: center;">LS-other (WER)</th>
-<th style="text-align: center;">GigaSpeech (WER)</th>
-<th style="text-align: center;">WenetSpeech-net (CER)</th>
-<th style="text-align: center;">WenetSpeech-meeting (CER)</th>
+<th scope="col" style="text-align: left;">解码模式</th>
+<th scope="col" style="text-align: center;">流式分块前瞻</th>
+<th scope="col" style="text-align: center;">LS-clean (WER)</th>
+<th scope="col" style="text-align: center;">LS-other (WER)</th>
+<th scope="col" style="text-align: center;">GigaSpeech (WER)</th>
+<th scope="col" style="text-align: center;">WenetSpeech-net (CER)</th>
+<th scope="col" style="text-align: center;">WenetSpeech-meeting (CER)</th>
 </tr>
 </thead>
 <tbody>
@@ -481,7 +579,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: center;"><strong>7.06</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>对比可见：前瞻从 <code>160 ms</code> 放宽至 <code>480 ms</code> 即可收回近一半流式精度损失（例如 WenetSpeech-meeting 由 <code>10.47%</code> 降至 <code>9.11%</code>），而继续放宽至 <code>1920 ms</code> 的边际收益递减。其本地演示 <code>X-ASR-zh-en/deployment/x-asr-live-demo</code> 采用“麦克风 → FireRedVAD 端点检测 → X-ASR 流式解码 → 句末提交”闭环，体现了 VAD 与流式 Transducer 分工的典型生产范式。</p>
 <h3 id="sec-3-5">3.5 <code>sherpa-asr-mic</code>：263 行纯 CPU 流式端点与部分结果稳定器剖析</h3>
 <p>对于初次实现本地麦克风听写的工程师，<code>sherpa-asr-mic/stream_asr.py</code> 展示了无须 GPU 即可实现流畅交互的四个关键细节（均可直接对应第 5 章图 28 与图 105）：</p>
@@ -631,15 +729,15 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <h2 id="sec-5">5. <code>2026-12</code> 核验定量榜单快照（<code>[B-官方文档与论文]</code>）</h2>
 <p>为严格遵守单一事实归属与同口径对比原则，下表仅收录已核验一手论文与官方榜单的日期戳锚点；缺失统一口径评测的单元格显式标为 <code>N/A</code>。</p>
 <h3 id="sec-5-1">5.1 Open ASR Leaderboard（英文 8 数据集宏平均 WER % 与 RTFx）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（模型 / 参数量）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型</th>
-<th style="text-align: center;">参数量</th>
-<th style="text-align: left;">架构路线</th>
-<th style="text-align: center;">Open ASR 宏平均 WER (%) $\downarrow$</th>
-<th style="text-align: center;">RTFx $\uparrow$</th>
-<th style="text-align: left;">核验来源</th>
+<th scope="col" style="text-align: left;">模型</th>
+<th scope="col" style="text-align: center;">参数量</th>
+<th scope="col" style="text-align: left;">架构路线</th>
+<th scope="col" style="text-align: center;">Open ASR 宏平均 WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;">RTFx $\uparrow$</th>
+<th scope="col" style="text-align: left;">核验来源</th>
 </tr>
 </thead>
 <tbody>
@@ -700,18 +798,18 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <td style="text-align: left;">Open ASR Leaderboard</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-5-2">5.2 Seed-TTS-Eval 零样本声音克隆快照（中英词错率与 SIM-o）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（模型 / 开源）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型</th>
-<th style="text-align: center;">开源</th>
-<th style="text-align: left;">架构范式</th>
-<th style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
-<th style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
-<th style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
-<th style="text-align: left;">核验来源</th>
+<th scope="col" style="text-align: left;">模型</th>
+<th scope="col" style="text-align: center;">开源</th>
+<th scope="col" style="text-align: left;">架构范式</th>
+<th scope="col" style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
+<th scope="col" style="text-align: left;">核验来源</th>
 </tr>
 </thead>
 <tbody>
@@ -779,17 +877,17 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <td style="text-align: left;">IndexTTS / ModelScope</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-5-3">5.3 通用音频理解与多步声学推理快照（MMAU / MMAR / Step-Audio-R1 同套件）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（模型 / 开源）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型</th>
-<th style="text-align: center;">开源</th>
-<th style="text-align: center;">MMAU (%) $\uparrow$</th>
-<th style="text-align: center;">MMAR (%) $\uparrow$</th>
-<th style="text-align: center;">Step-R1 同套件五项均值 (%) $\uparrow$</th>
-<th style="text-align: left;">核验来源</th>
+<th scope="col" style="text-align: left;">模型</th>
+<th scope="col" style="text-align: center;">开源</th>
+<th scope="col" style="text-align: center;">MMAU (%) $\uparrow$</th>
+<th scope="col" style="text-align: center;">MMAR (%) $\uparrow$</th>
+<th scope="col" style="text-align: center;">Step-R1 同套件五项均值 (%) $\uparrow$</th>
+<th scope="col" style="text-align: left;">核验来源</th>
 </tr>
 </thead>
 <tbody>
@@ -850,7 +948,7 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-6">6. 推理复现高频排障清单</h2>
 <ol>
@@ -871,9 +969,10 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <li>Xu K., et al. <em>FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration</em>. <code>arXiv:2501.14350</code>, 2025.</li>
 <li>Abouelenin A., et al. <em>Phi-4-Mini Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-LoRAs</em>. <code>arXiv:2503.01743</code>, 2025.</li>
 </ol>
+    </div>
     
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f4e59cb7439</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
     </footer>
   </main>
 </div>
@@ -980,9 +1079,9 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -991,7 +1090,7 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -999,7 +1098,7 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1063,7 +1162,7 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1077,8 +1176,47 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

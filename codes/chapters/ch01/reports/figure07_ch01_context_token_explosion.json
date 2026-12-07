@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "figure": "fig07_ch01_context_token_explosion.png",
+  "chapter": "ch01",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "tokens_by_duration": [
+      {
+        "label": "EnCodec 8-RVQ 展平 (600 tok/s)",
+        "rate_hz": 600.0,
+        "tokens_1m": 36000.0,
+        "tokens_10m": 360000.0,
+        "tokens_60m": 2160000.0
+      },
+      {
+        "label": "Mimi 8-RVQ 展平 (100 tok/s)",
+        "rate_hz": 100.0,
+        "tokens_1m": 6000.0,
+        "tokens_10m": 60000.0,
+        "tokens_60m": 360000.0
+      },
+      {
+        "label": "Whisper / SSL 连续 (50 tok/s)",
+        "rate_hz": 50.0,
+        "tokens_1m": 3000.0,
+        "tokens_10m": 30000.0,
+        "tokens_60m": 180000.0
+      },
+      {
+        "label": "Qwen3 AuT / Mimi 帧 (12.5 tok/s)",
+        "rate_hz": 12.5,
+        "tokens_1m": 750.0,
+        "tokens_10m": 7500.0,
+        "tokens_60m": 45000.0
+      },
+      {
+        "label": "ZipCodec / Patch (6.25 tok/s)",
+        "rate_hz": 6.25,
+        "tokens_1m": 375.0,
+        "tokens_10m": 3750.0,
+        "tokens_60m": 22500.0
+      },
+      {
+        "label": "人类口语文本 BPE (~3.5 tok/s)",
+        "rate_hz": 3.5,
+        "tokens_1m": 210.0,
+        "tokens_10m": 2100.0,
+        "tokens_60m": 12600.0
+      }
+    ],
+    "quadratic_flops_multipliers": [
+      {
+        "name": "BPE 文本 (3.5 Hz)",
+        "rate_hz": 3.5,
+        "flops_mult_vs_text": 1.0
+      },
+      {
+        "name": "ZipCodec (6.25 Hz)",
+        "rate_hz": 6.25,
+        "flops_mult_vs_text": 3.18877551
+      },
+      {
+        "name": "AuT / Mimi (12.5 Hz)",
+        "rate_hz": 12.5,
+        "flops_mult_vs_text": 12.75510204
+      },
+      {
+        "name": "S3Tok (25 Hz)",
+        "rate_hz": 25.0,
+        "flops_mult_vs_text": 51.02040816
+      },
+      {
+        "name": "Whisper (50 Hz)",
+        "rate_hz": 50.0,
+        "flops_mult_vs_text": 204.08163265
+      },
+      {
+        "name": "EnCodec 展平 (600 Hz)",
+        "rate_hz": 600.0,
+        "flops_mult_vs_text": 29387.75510204
+      }
+    ]
+  }
+}

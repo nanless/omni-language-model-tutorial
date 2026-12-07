@@ -16,9 +16,13 @@
   body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
   main { max-width:60rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
   .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
+  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
+  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
+  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
+  .vol-warn { font-size:.85rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.36rem; padding:.42rem .72rem; margin:.5rem 0 .35rem; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
   h1 { font-size:clamp(1.7rem,4vw,2.38rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
   h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
@@ -64,12 +68,12 @@
 </head>
 <body>
 <main>
-  <nav class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
-      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
-      <a href="../../../site/06_tts-speech-generation.html" data-i18n="backCh6">返回第 6 章正文 →</a>
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/06_tts-speech-generation.html" data-site-page="06_tts-speech-generation.html" data-i18n="backCh6">返回第 6 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en">English</button>
+    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
 
   <header>
@@ -114,8 +118,8 @@
       <div class="actions" style="margin:.45rem 0 .2rem">
         <button type="button" id="refToggle" class="secondary" aria-pressed="false" data-i18n="btnRef">对比试听：纯净目标参考音 (Oracle)</button>
       </div>
-      <p class="sub" data-i18n="volWarn">请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益，禁用自动播放，避免响度差干扰听辨。</p>
-      <audio id="player" controls preload="metadata"></audio>
+      <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益（0.24），严格禁用自动播放，避免响度差干扰听辨。</div>
+      <audio id="player" controls preload="metadata" aria-labelledby="ctrl-h"></audio>
 
       <label class="toggle">
         <input id="ceCfgToggle" type="checkbox">
@@ -168,11 +172,11 @@
     <div class="viz-grid">
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capField">(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)</p>
-        <canvas id="fieldCanvas" width="540" height="276"></canvas>
+        <canvas id="fieldCanvas" width="540" height="276" role="img" aria-labelledby="viz-h"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capSpec">(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)</p>
-        <canvas id="specCanvas" width="360" height="276"></canvas>
+        <canvas id="specCanvas" width="360" height="276" role="img" aria-labelledby="viz-h"></canvas>
       </div>
     </div>
 
@@ -310,89 +314,10 @@ const Lab3 = (function () {
     };
   }
 
-  return { X0, XU, XC, evalCondVelocity, trueContinuousPath, simulateODE };
-})();
-</script>
-
-<script>
-(function () {
-  "use strict";
   const FS = 16000;
   const DUR = 1.8;
   const NSAMP = Math.round(FS * DUR);
-  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL modes + reference!
-
-  let state = {
-    mode: "otcfm",
-    nfe: 8,
-    wCfg: 2.0,
-    playRef: false,
-    ceCfg: false,
-    ceCollapse: false,
-    lang: "zh"
-  };
-  let blobUrl = null;
-
-  const I18N = {
-    zh: {
-      backHome: "← 返回课程首页",
-      backCh6: "返回第 6 章正文 →",
-      kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
-      title: "流匹配直线轨道、CFG 过冲与少步蒸馏如何重塑语音生成？",
-      intro: "本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步一致性与 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音共振峰音频。拖动积分步数 NFE（1～32）与引导强度 w_cfg（1.0～8.0），或触发“关键反例”直击 CFG 金属削波失真与 2 步弯曲扩散坍缩。",
-      step1: "01 / 选择向量场范式、NFE 步数与 CFG 强度",
-      mOtcfm: "OT-CFM 直线流",
-      mCurved: "弯曲扩散 (VP-SDE)",
-      mMean: "2 步 MeanFlow 蒸馏",
-      lblNfe: "Euler ODE 积分步数 NFE",
-      lblCfg: "无分类器引导强度 w_cfg",
-      btnRef: "对比试听：纯净目标参考音 (Oracle)",
-      btnRefOn: "当前试听：纯净目标参考音（点击切回 ODE）",
-      volWarn: "请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益，禁用自动播放，避免响度差干扰听辨。",
-      ceCfgLabel: "关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）",
-      ceColLabel: "关键反例 B：2 步朴素 Euler 弯曲扩散轨线坍缩（再切“2 步 MeanFlow”听对比）",
-      step2: "02 / 终点误差、谱保真度与推理延迟",
-      mErr: "终点漂移 L₂ 误差",
-      mSnr: "共振峰谱 SNR",
-      mNfe: "实际前向 NFE",
-      mLat: "单块声码 TTFA",
-      mClip: "过冲削波能量",
-      step3: "03 / 2D 声学潜空间向量场轨道与共振峰包络实时对比",
-      vizDesc: "左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 向量场（灰色箭头）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。",
-      capField: "(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)",
-      capSpec: "(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)",
-      mathSum: "展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 0/6/8 章符号一致）"
-    },
-    en: {
-      backHome: "← Course Home",
-      backCh6: "Chapter 6 Text →",
-      kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
-      title: "How Do OT-CFM Straight Paths, CFG Overshoot & Few-Step Distillation Shape Audio?",
-      intro: "Solves three acoustic generative ODEs directly in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, and 2-Step Consistency/MeanFlow Distillation) and synthesizes a deterministic 16 kHz formant utterance from the terminal latent state. Sweep Euler NFE (1..32) and CFG scale w_cfg (1.0..8.0), or toggle the Key Counterexamples to hear CFG w=8 metallic clipping and 2-step curved diffusion collapse.",
-      step1: "01 / Choose Vector Field, NFE Steps & CFG Scale",
-      mOtcfm: "OT-CFM Straight Path",
-      mCurved: "Curved Diffusion (VP-SDE)",
-      mMean: "2-Step MeanFlow Distilled",
-      lblNfe: "Euler ODE Steps (NFE)",
-      lblCfg: "CFG Guidance Scale w_cfg",
-      btnRef: "A/B Compare: Clean Target Reference (Oracle)",
-      btnRefOn: "Listening: Clean Reference (click for ODE)",
-      volWarn: "Lower your volume before playing. All modes and the clean reference share a fixed export gain with autoplay disabled.",
-      ceCfgLabel: "Key Counterexample A: Push CFG w_cfg = 8.0 (triggers formant overshoot & metallic clipping)",
-      ceColLabel: "Key Counterexample B: 2-Step Naive Euler Collapse on Curved Diffusion (switch to MeanFlow to compare)",
-      step2: "02 / Terminal Drift, Spectral SNR & Streaming Latency",
-      mErr: "Terminal L₂ Drift",
-      mSnr: "Formant Spec SNR",
-      mNfe: "Effective Forward NFE",
-      mLat: "Chunk Vocoder TTFA",
-      mClip: "Overshoot Clipping",
-      step3: "03 / 2D Latent Vector Field Trajectory & Reconstructed Formant Envelope",
-      vizDesc: "Left: 2D latent vector field (gray arrows), continuous ODE trajectory (dashed), and discrete solver polyline (solid) from noise x₀ toward conditional speech x₁(c). Right: resulting 0–6 kHz vowel formant log-spectrum exposing few-step drift and CFG high-frequency ringing.",
-      capField: "(a) 2D Acoustic Latent Vector Field & Trajectory (z₁: F1, z₂: F2)",
-      capSpec: "(b) Synthesized Formant Log-Spectrum (dashed = target, solid = output)",
-      mathSum: "Expand Exact OT-CFM, CFG & MeanFlow Equations (consistent with Ch 0, 6 & 8)"
-    }
-  };
+  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL modes + reference (no per-clip peak normalization)
 
   function computeSpectrum(sim, isRef) {
     const nBins = 120;
@@ -400,7 +325,6 @@ const Lab3 = (function () {
     const targetDb = new Float64Array(nBins);
     const outDb = new Float64Array(nBins);
 
-    // Map terminal latent error into formant shift & bandwidth blur
     const dF1 = isRef ? 0 : Math.max(-280, Math.min(340, (sim.end[0] - sim.ideal[0]) * 145));
     const dF2 = isRef ? 0 : Math.max(-450, Math.min(550, (sim.end[1] - sim.ideal[1]) * 210));
     const blur = isRef ? 1.0 : (1.0 + 0.55 * Math.min(2.2, sim.l2Err));
@@ -420,11 +344,10 @@ const Lab3 = (function () {
       const f1 = Math.max(240, 730 + dF1);
       const f2 = Math.max(700, 1150 + dF2);
       const f3 = 2550 + 0.45 * dF2;
-      let oForm =
+      const oForm =
         (15.0 * peakBoost / Math.sqrt(blur)) * Math.exp(-0.5 * ((f - f1) / (120 * blur)) ** 2) +
         (12.0 * peakBoost / Math.sqrt(blur)) * Math.exp(-0.5 * ((f - f2) / (160 * blur)) ** 2) +
         (8.5 * (1.0 + 1.15 * ov)) * Math.exp(-0.5 * ((f - f3) / 220) ** 2);
-      // CFG high-frequency ringing / metallic ripple above 2.6 kHz
       const ring = ov > 0.01
         ? (13.5 * (ov ** 1.35) * Math.sin(2 * Math.PI * f / 430.0) * (1 / (1 + Math.exp(-(f - 2600) / 380))))
         : 0.0;
@@ -435,7 +358,6 @@ const Lab3 = (function () {
 
   function synthesizeAudio(sim, isRef) {
     const pcm = new Float32Array(NSAMP);
-    // 4-vowel melodic phrase /a/ -> /i/ -> /u/ -> /e/ so formant fidelity is unmistakable
     const vowels = [
       { f1: 730, f2: 1090, f3: 2440 },
       { f1: 300, f2: 2250, f3: 3000 },
@@ -449,7 +371,6 @@ const Lab3 = (function () {
     const ov = isRef ? 0 : sim.overshoot;
     const bwScale = 1.0 + 0.65 * Math.min(2.0, errMag);
 
-    // Deterministic PRNG for residual noise / diffusion grain
     let lcg = 202603;
     const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
 
@@ -459,7 +380,6 @@ const Lab3 = (function () {
       const seg = Math.min(3, Math.floor(u * 4));
       const p = u * 4 - seg;
       const v = vowels[seg];
-      // Smooth pitch inflection (slight pitch wobble if large ODE drift)
       const f0 = 155 + 24 * Math.sin(2 * Math.PI * 0.85 * u) + (errMag > 0.7 ? 14 * Math.sin(2 * Math.PI * 6 * u) * Math.min(1.5, errMag) : 0);
       const f1 = Math.max(220, v.f1 + dF1);
       const f2 = Math.max(620, v.f2 + dF2);
@@ -473,35 +393,30 @@ const Lab3 = (function () {
         const g1 = 1.0 / (1.0 + ((fh - f1) / (92 * bwScale)) ** 2);
         const g2 = 0.70 / (1.0 + ((fh - f2) / (135 * bwScale)) ** 2);
         const g3 = (0.32 + 0.85 * ov) / (1.0 + ((fh - f3) / (180 * (1 - 0.35 * ov))) ** 2);
-        // Metallic CFG high-frequency comb overemphasis
         const metal = ov > 0.05 && fh > 2400 ? (0.55 * (ov ** 1.4) * (h % 2 === 0 ? 1.4 : 0.2)) : 0.0;
         s += ((g1 + g2 + g3 + metal) / Math.pow(h, 0.72 - 0.28 * ov)) * Math.sin(h * phase);
       }
 
-      // Add residual diffusion hiss when ODE failed to converge (high l2Err)
       const noiseFloor = isRef ? 0.0 : Math.min(0.42, 0.085 * errMag);
       s += noiseFloor * rand();
 
-      // Hard/soft over-saturation clipping when CFG w_cfg is pushed too high!
       if (ov > 0.15) {
         const drive = 1.0 + 3.4 * (ov ** 1.5);
         s = Math.tanh(s * drive) * (1.0 + 0.22 * ov);
-        // Subtle hard-clipping edge at w >= 6.5
         if (ov > 0.65) {
           s = Math.max(-0.82, Math.min(0.82, s * 1.35));
         }
       }
 
-      // Gentle syllable envelope
       const env = (p < 0.06 ? p / 0.06 : (p > 0.90 ? (1 - p) / 0.10 : 1.0));
       pcm[i] = EXPORT_GAIN * env * s;
     }
     return pcm;
   }
 
-  function encodeWav16(samples) {
-    const buf = new ArrayBuffer(44 + samples.length * 2);
-    const v = new DataView(buf);
+  function encodeWav16Bytes(samples) {
+    const bytes = new Uint8Array(44 + samples.length * 2);
+    const v = new DataView(bytes.buffer);
     const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
     wStr(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); wStr(8, "WAVE");
     wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -511,7 +426,102 @@ const Lab3 = (function () {
       const c = Math.max(-0.98, Math.min(0.98, samples[i]));
       v.setInt16(44 + i * 2, Math.round(c * 32767), true);
     }
-    return new Blob([buf], { type: "audio/wav" });
+    return bytes;
+  }
+
+  return { X0, XU, XC, FS, DUR, NSAMP, EXPORT_GAIN, evalCondVelocity, trueContinuousPath, simulateODE, computeSpectrum, synthesizeAudio, encodeWav16Bytes };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+    } catch (_) {}
+    return "zh";
+  }
+
+  let state = {
+    mode: "otcfm",
+    nfe: 8,
+    wCfg: 2.0,
+    playRef: false,
+    ceCfg: false,
+    ceCollapse: false,
+    lang: detectInitialLang()
+  };
+  let blobUrl = null;
+
+  const I18N = {
+    zh: {
+      pageTitle: "Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室",
+      navLabel: "课程导航",
+      backHome: "← 中文课程站",
+      backCh6: "返回第 6 章正文 →",
+      kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
+      title: "流匹配直线轨道、CFG 过冲与少步蒸馏如何重塑语音生成？",
+      intro: "本实验在浏览器本地实时求解三种声学生成常微分方程（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步一致性与 MeanFlow 蒸馏），并将终点潜态合成为 16 kHz 元音共振峰音频。拖动积分步数 NFE（1～32）与引导强度 w_cfg（1.0～8.0），或触发“关键反例”直击 CFG 金属削波失真与 2 步弯曲扩散坍缩。",
+      step1: "01 / 选择向量场范式、NFE 步数与 CFG 强度",
+      mOtcfm: "OT-CFM 直线流",
+      mCurved: "弯曲扩散 (VP-SDE)",
+      mMean: "2 步 MeanFlow 蒸馏",
+      lblNfe: "Euler ODE 积分步数 NFE",
+      lblCfg: "无分类器引导强度 w_cfg",
+      btnRef: "对比试听：纯净目标参考音 (Oracle)",
+      btnRefOn: "当前试听：纯净目标参考音（点击切回 ODE）",
+      volWarn: "🔊 音量安全提示：请先调低音量再点击播放。所有模式与参考音均采用统一固定导出增益（0.24），严格禁用自动播放，避免响度差干扰听辨。",
+      ceCfgLabel: "关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）",
+      ceColLabel: "关键反例 B：2 步朴素 Euler 弯曲扩散轨线坍缩（再切“2 步 MeanFlow”听对比）",
+      step2: "02 / 终点误差、谱保真度与推理延迟",
+      mErr: "终点漂移 L₂ 误差",
+      mSnr: "共振峰谱 SNR",
+      mNfe: "实际前向 NFE",
+      mLat: "单块声码 TTFA",
+      mClip: "过冲削波能量",
+      step3: "03 / 2D 声学潜空间向量场轨道与共振峰包络实时对比",
+      vizDesc: "左图展示先验噪声 x₀ 到条件目标声学流形 x₁(c) 的 2D 向量场（灰色箭头）、真实连续轨道（虚线）与离散求解轨迹（实线折点）；右图展示将终点潜态映射回 0～6 kHz 的对数共振峰包络，直观呈现少步截断漂移与 CFG 高频过冲。",
+      capField: "(a) 2D 声学潜空间向量场与 ODE 积分轨道 (z₁: F1, z₂: F2)",
+      capSpec: "(b) 合成元音共振峰对数频谱 (虚线=理想目标, 实线=当前输出)",
+      mathSum: "展开查看精确 ODE 速度场、CFG 与 MeanFlow 恒等式（与第 0/6/8 章符号一致）"
+    },
+    en: {
+      pageTitle: "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation Lab",
+      navLabel: "Course navigation",
+      backHome: "← English Site",
+      backCh6: "Chapter 6 Text →",
+      kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
+      title: "How Do OT-CFM Straight Paths, CFG Overshoot & Few-Step Distillation Shape Audio?",
+      intro: "Solves three acoustic generative ODEs directly in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, and 2-Step Consistency/MeanFlow Distillation) and synthesizes a deterministic 16 kHz formant utterance from the terminal latent state. Sweep Euler NFE (1..32) and CFG scale w_cfg (1.0..8.0), or toggle the Key Counterexamples to hear CFG w=8 metallic clipping and 2-step curved diffusion collapse.",
+      step1: "01 / Choose Vector Field, NFE Steps & CFG Scale",
+      mOtcfm: "OT-CFM Straight Path",
+      mCurved: "Curved Diffusion (VP-SDE)",
+      mMean: "2-Step MeanFlow Distilled",
+      lblNfe: "Euler ODE Steps (NFE)",
+      lblCfg: "CFG Guidance Scale w_cfg",
+      btnRef: "A/B Compare: Clean Target Reference (Oracle)",
+      btnRefOn: "Listening: Clean Reference (click for ODE)",
+      volWarn: "🔊 Volume Safety Notice: Lower your volume before playing. All modes and the clean reference share a fixed export gain (0.24) with autoplay strictly disabled.",
+      ceCfgLabel: "Key Counterexample A: Push CFG w_cfg = 8.0 (triggers formant overshoot & metallic clipping)",
+      ceColLabel: "Key Counterexample B: 2-Step Naive Euler Collapse on Curved Diffusion (switch to MeanFlow to compare)",
+      step2: "02 / Terminal Drift, Spectral SNR & Streaming Latency",
+      mErr: "Terminal L₂ Drift",
+      mSnr: "Formant Spec SNR",
+      mNfe: "Effective Forward NFE",
+      mLat: "Chunk Vocoder TTFA",
+      mClip: "Overshoot Clipping",
+      step3: "03 / 2D Latent Vector Field Trajectory & Reconstructed Formant Envelope",
+      vizDesc: "Left: 2D latent vector field (gray arrows), continuous ODE trajectory (dashed), and discrete solver polyline (solid) from noise x₀ toward conditional speech x₁(c). Right: resulting 0–6 kHz vowel formant log-spectrum exposing few-step drift and CFG high-frequency ringing.",
+      capField: "(a) 2D Acoustic Latent Vector Field & Trajectory (z₁: F1, z₂: F2)",
+      capSpec: "(b) Synthesized Formant Log-Spectrum (dashed = target, solid = output)",
+      mathSum: "Expand Exact OT-CFM, CFG & MeanFlow Equations (consistent with Ch 0, 6 & 8)"
+    }
+  };
+
+  function encodeWav16(samples) {
+    return new Blob([Lab3.encodeWav16Bytes(samples)], { type: "audio/wav" });
   }
 
   function drawField(sim) {
@@ -686,17 +696,41 @@ const Lab3 = (function () {
     ctx.fillText(zh ? "F1 / F2 / F3 共振峰" : "F1 / F2 / F3 formants", padL + 6, 14);
   }
 
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    const nav = document.getElementById("topNav");
+    if (nav) nav.setAttribute("aria-label", dict.navLabel);
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(a => {
+      a.setAttribute("href", siteBase + a.dataset.sitePage);
+    });
+  }
+
   function update() {
     const zh = state.lang === "zh";
     const sim = Lab3.simulateODE(state.mode, state.nfe, state.wCfg);
-    const spec = computeSpectrum(sim, state.playRef);
-    const pcm = synthesizeAudio(sim, state.playRef);
+    const spec = Lab3.computeSpectrum(sim, state.playRef);
+    const pcm = Lab3.synthesizeAudio(sim, state.playRef);
 
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     blobUrl = URL.createObjectURL(encodeWav16(pcm));
     const player = document.getElementById("player");
     player.pause();
     player.src = blobUrl;
+
+    const refBtn = document.getElementById("refToggle");
+    refBtn.setAttribute("aria-pressed", String(state.playRef));
+    refBtn.textContent = state.playRef ? I18N[state.lang].btnRefOn : I18N[state.lang].btnRef;
 
     document.getElementById("nfeRange").value = String(state.nfe);
     document.getElementById("nfeVal").textContent = zh ? `${state.nfe} 步` : `${state.nfe} steps`;
@@ -868,16 +902,16 @@ const Lab3 = (function () {
 
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
-    const dict = I18N[state.lang];
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
-    });
-    document.getElementById("refToggle").textContent = state.playRef ? dict.btnRefOn : dict.btnRef;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
     update();
   });
 
+  applyLang();
   update();
 })();
 </script>

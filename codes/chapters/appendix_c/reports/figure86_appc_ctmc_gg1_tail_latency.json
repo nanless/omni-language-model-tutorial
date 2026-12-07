@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "figure": "fig86_appc_ctmc_gg1_tail_latency.png",
+  "chapter": "appendix_c",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+  },
+  "metrics": {
+    "mm1_wq_rho08_ms": 80.0,
+    "md1_wq_rho08_ms": 40.0,
+    "heavy_traffic_blowup_x": 19.0,
+    "sim_p99_rho094_ms": 1820.9,
+    "ctmc_surv_250ms": 0.3679
+  }
+}

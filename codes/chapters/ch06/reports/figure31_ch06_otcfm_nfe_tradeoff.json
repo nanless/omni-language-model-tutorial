@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "figure": "fig31_ch06_otcfm_nfe_tradeoff.png",
+  "chapter": "ch06",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "nfes": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "err_curved_euler": [
+      5.89553756,
+      1.18770169,
+      0.57523486,
+      0.28380507,
+      0.1410599,
+      0.0703334
+    ],
+    "err_curved_midpoint": [
+      4.16296886,
+      0.10752907,
+      0.02688227,
+      0.00672057,
+      0.00168014,
+      0.00042004
+    ],
+    "err_ot_cfm_euler": [
+      0.42148888,
+      0.18849556,
+      0.09424778,
+      0.04712389,
+      0.02356194,
+      0.01178097
+    ],
+    "err_meanflow": [
+      0.032,
+      0.02510669,
+      0.01969831,
+      0.01545498,
+      0.01212573,
+      0.00951366
+    ],
+    "modes_latency": [
+      {
+        "mode": "弯曲扩散 32步+CFG",
+        "effective_nfe": 64,
+        "latency_ms": 434.0
+      },
+      {
+        "mode": "OT-CFM 16步+CFG",
+        "effective_nfe": 32,
+        "latency_ms": 226.0
+      },
+      {
+        "mode": "OT-CFM 10步+CFG",
+        "effective_nfe": 20,
+        "latency_ms": 148.0
+      },
+      {
+        "mode": "MeanFlow 2步(去CFG)",
+        "effective_nfe": 2,
+        "latency_ms": 31.0
+      },
+      {
+        "mode": "单步蒸馏 1步(去CFG)",
+        "effective_nfe": 1,
+        "latency_ms": 24.5
+      }
+    ]
+  }
+}

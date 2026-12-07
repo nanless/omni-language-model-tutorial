@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="6bb8be22bf57">
+<meta name="tutorial-source-digest" content="0171019ebacb">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -84,6 +174,419 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 .lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.course-page { --course-paper:#FAF8F3; background:#F6F4EF; }
+.course-page .breadcrumb { display:none; }
+.course-page .course-wrap { scroll-margin-top:18px; border-top:1.5px solid #D5CFC2; }
+
+.course {
+  --ink:#1C1E21; --quiet:#5A554D; --line:#DDD7CB; --line-strong:#C5BEB0;
+  --paper:#FAF8F3; --canvas:#F6F4EF; --stone:#EFEAE0; --card:#FFFFFF;
+  --blue:#1F5A92; --blue-deep:#16436E;
+  --red:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
+  --graphite:#24282E;
+  background:var(--canvas); color:var(--ink);
+  container-type:inline-size; min-width:0; max-width:100%;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  font-size:17px; line-height:1.68;
+}
+.course-width { width:min(100% - 64px, 1220px); margin-inline:auto; }
+.course a { color:var(--blue); text-underline-offset:.22em; }
+.course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
+.course :is(.course-plot-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
+
+/* Header & Language Switcher */
+.course-header {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px;
+  padding-block:18px; border-bottom:1px solid var(--line);
+}
+.course-header nav { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; }
+.course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
+.course-header a:hover { color:var(--blue); text-decoration:underline; }
+.course-header .course-brand {
+  display:inline-flex; align-items:center; gap:9px; white-space:nowrap; flex-shrink:0;
+  font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
+}
+.course-header .course-lang {
+  padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px;
+  background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700;
+}
+.course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
+.course-mark {
+  display:grid; place-items:center; width:30px; height:30px; border-radius:6px;
+  background:var(--graphite); color:var(--paper); font-size:19px; line-height:1;
+}
+
+/* Hero & Intro */
+.course-hero {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(28px,4.5vw,52px);
+  padding-block:clamp(32px,4.6vw,60px) clamp(34px,4.4vw,56px);
+}
+.course-hero > *, .course-intro > * { min-width:0; }
+.course .course-kicker {
+  margin:0 0 10px; font-size:.8rem; letter-spacing:.08em; font-weight:750;
+  color:var(--red); text-transform:uppercase;
+}
+.course h1,
+.course-hero h1 {
+  font-size:clamp(1.65rem,2.6vw,2.35rem); letter-spacing:-.03em; line-height:1.16;
+  margin:0; border:0; padding:0; color:#14171A; text-wrap:balance;
+}
+.course h1 span { color:var(--blue); }
+.course-online-note { display:none; }
+main.course .course-online-note {
+  display:block; margin:14px 0 0; padding:9px 13px; border-radius:6px;
+  background:var(--stone); border:1px solid #D5CFC2; border-left:3px solid var(--amber);
+  font-size:.9rem; color:#3B3E42;
+}
+.course-deck {
+  margin:18px 0 22px; max-width:37rem;
+  font-size:clamp(1rem,1.4vw,1.09rem); color:#323539; line-height:1.72;
+}
+.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+.course .course-cta {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:9px 18px;
+  background:var(--blue); color:#FFFFFF; text-decoration:none; border-radius:6px;
+  font-weight:680; font-size:.94rem; transition:background .15s ease;
+}
+.course .course-cta:hover { background:var(--blue-deep); color:#FFFFFF; }
+.course .course-secondary {
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px;
+  background:var(--card); color:var(--ink); border:1px solid var(--line-strong);
+  border-radius:6px; text-decoration:none; font-weight:620; font-size:.91rem;
+}
+.course .course-secondary:hover { border-color:var(--blue); color:var(--blue); background:var(--paper); }
+.course-quiet {
+  min-height:44px; display:inline-flex; align-items:center; gap:5px;
+  font-weight:640; font-size:.92rem; padding-inline:6px; color:#3D4147 !important;
+}
+.course-quiet:hover { color:var(--red) !important; }
+
+.course-stats {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px;
+  margin:22px 0 10px;
+}
+.course-stats > div {
+  background:var(--card); border:1px solid var(--line); border-left:3px solid var(--blue);
+  border-radius:5px; padding:10px 13px;
+}
+.course-stats > div:nth-child(2) { border-left-color:var(--green); }
+.course-stats > div:nth-child(3) { border-left-color:var(--red); }
+.course-stats > div:nth-child(4) { border-left-color:var(--plum); }
+.course-stats strong { display:block; font-size:.95rem; color:#181B1F; line-height:1.28; }
+.course-stats span { display:block; font-size:.8rem; color:var(--quiet); margin-top:3px; }
+.course .course-note { color:var(--quiet); font-size:.84rem; margin:10px 0 0; }
+
+/* Interactive Mechanism Workbench Figure */
+.course-demo {
+  min-width:0; margin:0; background:var(--card); border:1px solid #D3CDC0;
+  border-radius:12px; padding:14px 14px 13px;
+  box-shadow:0 12px 32px rgba(28,30,33,.06); color:var(--ink);
+}
+.course-demo-heading {
+  display:flex; justify-content:space-between; flex-wrap:wrap;
+  padding:0 4px 10px; gap:8px; font-size:.83rem; font-weight:700; color:#4A4640;
+}
+.course-demo-heading span:first-child { color:var(--ink); }
+.course-demo-heading span:last-child {
+  color:var(--blue); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:650;
+}
+.course-plot-caption { margin:0 0 10px; font-size:.87rem; color:var(--quiet); }
+.course-plot-scroll { max-width:100%; overflow-x:auto; }
+.course-plot { display:block; width:100%; min-width:780px; height:auto; border-radius:8px; }
+.course-demo figcaption { padding:11px 2px 0; }
+.course-switch:not([hidden]) { display:flex; flex-wrap:wrap; gap:7px; }
+.course-switch button {
+  min-height:38px; padding:5px 12px; border-radius:5px;
+  border:1px solid var(--line-strong); font:inherit; font-size:.84rem; font-weight:620;
+  color:#2C2F33; background:var(--canvas); cursor:pointer;
+}
+.course-switch button:hover { border-color:var(--blue); color:var(--blue); }
+.course-switch button[aria-pressed=true] {
+  color:#FFFFFF; background:var(--blue); border-color:var(--blue); font-weight:680;
+}
+.course-switch button[data-course-mode="cascade"][aria-pressed=true] {
+  background:var(--red); border-color:var(--red);
+}
+.course-switch button[data-course-mode="bargein"][aria-pressed=true] {
+  background:var(--green); border-color:var(--green);
+}
+.course-arrival { font-size:.86rem; margin:9px 2px 0; color:#3B3E42; }
+
+/* 3-Mode SVG Visibility Matrix (duplex | cascade | bargein) */
+.course-demo[data-mode="duplex"] :is(.mode-cascade,.mode-bargein) { display:none; }
+.course-demo[data-mode="cascade"] :is(.mode-duplex,.mode-bargein) { display:none; }
+.course-demo[data-mode="bargein"] :is(.mode-duplex,.mode-cascade) { display:none; }
+
+.course-pulse { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .course-demo.course-playing .course-pulse-scan {
+    animation:course-scan 2.2s ease-in-out 1;
+  }
+  .course-demo.course-playing .course-pulse-dot {
+    animation:course-blink .7s ease-out 3;
+  }
+  @keyframes course-scan {
+    0% { opacity:0; transform:translateX(0); }
+    12% { opacity:.85; }
+    88% { opacity:.85; }
+    100% { opacity:0; transform:translateX(395px); }
+  }
+  @keyframes course-blink {
+    0%,100% { opacity:.15; }
+    45% { opacity:1; }
+  }
+}
+
+/* Shared Section Headings */
+.course h2 {
+  font-size:clamp(1.65rem,3vw,2.4rem); line-height:1.2; letter-spacing:-.026em;
+  border:0; margin:0 0 12px; padding:0; color:#14171A;
+}
+.course h3 { font-size:1.13rem; line-height:1.35; margin:6px 0; color:#181B1F; }
+.course-section-intro { max-width:54rem; margin:0 0 24px; color:#3B3E42; }
+
+/* Section 2: #course-cases (4 A/B Audition Contrasts) */
+.course-cases { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
+.course-safety-banner {
+  margin:0 0 18px; padding:11px 16px; border-radius:7px;
+  background:var(--stone); border:1px solid #D6CFC0; border-left:3.5px solid var(--amber);
+  font-size:.9rem; color:#323539;
+}
+.course-safety-banner strong { color:#181B1F; }
+.course-ab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.course-ab-card {
+  min-width:0; display:flex; flex-direction:column; gap:12px;
+  padding:clamp(16px,2.4vw,24px); background:var(--card);
+  border:1px solid var(--line); border-top:3px solid var(--blue); border-radius:8px;
+}
+.course-ab-card[data-accent="green"] { border-top-color:var(--green); }
+.course-ab-card[data-accent="red"] { border-top-color:var(--red); }
+.course-ab-card[data-accent="plum"] { border-top-color:var(--plum); }
+.course-ab-head {
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 10px;
+}
+.course-ab-tag {
+  margin:0; font-size:.79rem; font-weight:750; letter-spacing:.03em; color:var(--red);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.course-ab-badge {
+  font-size:.77rem; font-weight:640; color:#45423C;
+  background:#F3F0E8; border:1px solid #E2DDD1; padding:2px 8px; border-radius:4px;
+}
+.course-ab-card h3 { margin:0; font-size:1.15rem; color:#14171A; }
+.course-ab-desc { margin:0; font-size:.91rem; color:#3F4246; }
+.course-ab-pair { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.course-ab-track {
+  padding:11px 13px; border-radius:6px;
+  background:var(--paper); border:1px solid #E0DBD0; border-left:3px solid var(--red);
+}
+.course-ab-track.is-clean {
+  background:#EEF6F4; border-color:#BCD9D2; border-left-color:var(--green);
+}
+.course-ab-track-head {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;
+  gap:4px 10px; margin:0 0 7px;
+}
+.course-ab-track h4 { margin:0; font-size:.89rem; color:#181B1F; }
+.course-ab-metric {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.77rem; font-weight:700; color:var(--red);
+}
+.course-ab-track.is-clean .course-ab-metric { color:var(--green); }
+.course-ab-track audio { display:block; width:100%; max-width:none; height:40px; margin:0; }
+.course-ab-links {
+  display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:auto; padding-top:4px;
+  font-size:.87rem; font-weight:650;
+}
+.course-ab-links a { text-decoration:none; }
+.course-ab-links a:hover { text-decoration:underline; }
+
+/* Section 3: #course-tasks (6 Core Pillars Grid) */
+.course-tasks { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
+.course-task-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.course-task-card {
+  min-width:0; display:flex; flex-direction:column; padding:20px 20px 18px;
+  background:var(--card); border:1px solid var(--line);
+  border-top:3px solid var(--blue); border-radius:7px;
+}
+.course-task-card:nth-child(2) { border-top-color:var(--green); }
+.course-task-card:nth-child(3) { border-top-color:var(--red); }
+.course-task-card:nth-child(4) { border-top-color:var(--amber); }
+.course-task-card:nth-child(5) { border-top-color:var(--plum); }
+.course-task-card:nth-child(6) { border-top-color:var(--graphite); }
+.course-task-meta {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  font-size:.78rem; margin-bottom:7px;
+}
+.course-task-meta span {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--red);
+}
+.course-task-meta strong {
+  font-weight:620; color:#45423C; background:#F3F0E8; border:1px solid #E2DDD1;
+  padding:2px 8px; border-radius:4px;
+}
+.course-task-card h3 { font-size:1.13rem; margin:2px 0 8px; color:#14171A; }
+.course-task-card p { margin:0 0 14px; font-size:.92rem; color:#3F4246; flex:1; }
+.course-task-links { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.88rem; font-weight:660; }
+.course-task-links a { text-decoration:none; }
+.course-task-links a:hover { text-decoration:underline; }
+
+.course-frontier-bar {
+  margin-top:18px; padding:14px 18px; background:var(--stone);
+  border:1px solid #D6CFC0; border-left:3.5px solid var(--plum); border-radius:6px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; font-size:.89rem;
+}
+.course-frontier-bar > span { font-weight:760; color:#181B1F; }
+.course-frontier-bar a { font-weight:620; text-decoration:none; }
+.course-frontier-bar a:hover { text-decoration:underline; }
+
+/* Section 4: #course-labs (6 Zero-Install Browser Labs Strip) */
+.course-labs { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
+.course-labs-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.course-lab-card {
+  min-width:0; display:flex; flex-direction:column; gap:7px; padding:16px 18px;
+  background:var(--card); border:1px solid var(--line); border-left:3.5px solid var(--green);
+  border-radius:7px; text-decoration:none; color:var(--ink);
+  transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.course-lab-card:hover {
+  border-color:var(--blue); box-shadow:0 6px 18px rgba(28,30,33,.07);
+  transform:translateY(-1px);
+}
+.course-lab-top {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.77rem; font-weight:700;
+}
+.course-lab-id { color:var(--green); }
+.course-lab-ch { color:var(--quiet); }
+.course-lab-card strong { font-size:.99rem; color:#14171A; line-height:1.34; }
+.course-lab-card span.course-lab-desc { font-size:.87rem; color:#44474B; line-height:1.54; flex:1; }
+.course-lab-fail {
+  font-size:.8rem; color:var(--red); font-weight:640;
+  padding-top:6px; border-top:1px dashed var(--line);
+}
+.course-lab-footer {
+  margin-top:16px; display:flex; flex-wrap:wrap; align-items:center;
+  justify-content:space-between; gap:10px 20px; font-size:.9rem; color:var(--quiet);
+}
+.course-lab-footer a { font-weight:660; }
+
+/* Section 5: #course-path (Three Reading Tracks + Reference Strip) */
+.course-path { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,68px); }
+.course-routes {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px;
+  list-style:none; margin:0 0 24px; padding:0;
+}
+.course-routes li {
+  min-width:0; display:flex; flex-direction:column; padding:18px 18px 16px;
+  border:1px solid var(--line); border-top:3px solid var(--blue);
+  border-radius:7px; background:var(--card);
+}
+.course-routes li:nth-child(2) { border-top-color:var(--green); }
+.course-routes li:nth-child(3) { border-top-color:var(--plum); }
+.course-route-meta {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;
+}
+.course-route-id {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.8rem; font-weight:750; color:var(--red);
+}
+.course-route-time {
+  font-size:.77rem; font-weight:650; color:#45423C;
+  background:#F3F0E8; border:1px solid #E2DDD1; padding:2px 8px; border-radius:4px;
+}
+.course-routes h3 { margin:2px 0 8px; font-size:1.1rem; color:#14171A; }
+.course-routes p { font-size:.91rem; margin:0 0 12px; color:#3F4246; flex:1; }
+.course-route-chips { display:flex; flex-wrap:wrap; gap:6px 8px; }
+.course-route-chips a {
+  font-size:.83rem; font-weight:620; padding:3px 9px;
+  background:#F5F2EB; border:1px solid #DFDAD0; border-radius:4px;
+  text-decoration:none; color:#1E4E7E;
+}
+.course-route-chips a:hover { background:#EBE6DB; border-color:var(--blue); text-decoration:underline; }
+
+.course-extra {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px;
+  margin:18px 0 0; padding:14px 16px; background:var(--paper);
+  border:1px solid var(--line); border-radius:6px; font-size:.9rem;
+}
+.course-extra > span { font-weight:750; color:#181B1F; }
+
+/* Section 6: #course-engineering (Matte Architectural Charcoal) */
+.course-engineering {
+  background:#1E2227; color:#F2EFE8; padding-block:clamp(40px,5.6vw,70px);
+}
+.course-engineering .course-kicker { color:#D99B52; }
+.course-engineering h2 { color:#FAF8F3; }
+.course-engineering .course-section-intro { color:#C8C3B8; }
+.course-engineering a { color:#9AC0E6; text-decoration:none; }
+.course-engineering a:hover { text-decoration:underline; }
+.course-engineering a:focus-visible { outline-color:#D99B52; }
+.course-engineering-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.course-engineering-grid article {
+  min-width:0; padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E;
+  border-radius:7px; background:#262B31; display:flex; flex-direction:column;
+}
+.course-engineering-grid h3 { margin-top:0; color:#FAF8F3; font-size:1.1rem; }
+.course-engineering-grid p { margin:8px 0 14px; color:#C8C3B8; font-size:.92rem; flex:1; }
+.course-engineering-grid article div {
+  display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.88rem; font-weight:620;
+}
+.course-bridge {
+  margin-top:24px; padding-top:18px; border-top:1px solid #353B43;
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:12px 24px; font-size:.92rem;
+}
+.course-bridge-down { font-weight:700; color:#E7BA78 !important; }
+
+/* Responsive Layout (Container-Query Driven for Embedded + Standalone Parity) */
+@container (min-width:960px) {
+  .course-intro {
+    display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    column-gap:clamp(24px,3.6cqi,52px);
+    align-items:start;
+  }
+  .course-intro > * { grid-column:1; }
+  .course-intro .course-kicker { grid-column:1 / -1; }
+  .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:start; margin:4px 0 0; }
+  .course-intro .course-note { grid-column:2; grid-row:4; align-self:start; margin-top:12px; }
+}
+@container (max-width:959px) {
+  .course-hero { gap:26px; }
+  .course-task-grid,.course-labs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:820px) {
+  .course-ab-grid,.course-routes,.course-engineering-grid { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:680px) {
+  .course-width { width:calc(100% - 32px); }
+  .course-hero { padding-block:26px 32px; }
+  .course-task-grid,.course-labs-grid { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:640px) {
+  .course-header { padding-block:8px 9px; gap:6px 12px; }
+  .course-header .course-brand { font-size:15.5px; gap:7px; }
+  .course-mark { width:24px; height:24px; font-size:15px; }
+  .course-header nav {
+    width:100%; min-width:0; max-width:100%;
+    flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px;
+  }
+  .course-header nav::-webkit-scrollbar { display:none; }
+  .course-header nav a { white-space:nowrap; flex-shrink:0; font-size:13.5px; padding-block:3px; }
+  .course-header .course-lang { padding:2px 9px; font-size:12.5px; }
+  .course-hero { padding-block:14px 28px; }
+  .course .course-kicker { margin:0 0 6px; font-size:.73rem; letter-spacing:.04em; line-height:1.38; }
+}
+@container (max-width:520px) {
+  .course-stats { grid-template-columns:minmax(0,1fr); }
+  .course-demo { padding:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .course-lab-card { transition:none; }
+  .course-lab-card:hover { transform:none; }
+}
 </style>
 <script>
 window.MathJax = {
@@ -93,11 +596,15 @@ window.MathJax = {
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
-<body>
+<body class="course-page">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
 <li><a href="index.html" class="active">Overview &amp; Navigation</a>
 <ul class="toc-sub">
@@ -180,16 +687,709 @@ window.MathJax = {
 <li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
+</nav></details>
   </aside>
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
   <main class="main">
+    <div class="course" id="course-home" tabindex="-1">
+  <header class="course-header course-width">
+    <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> Omni &amp; Speech LMs</a>
+    <nav aria-label="Course navigation">
+      <a href="#course-cases">Audio Contrasts</a>
+      <a href="#course-tasks">Six Pillars</a>
+      <a href="#course-labs">6 Browser Labs</a>
+      <a href="#course-path">Tracks</a>
+      <a href="#course-engineering">Production</a>
+      <a href="#main-content">Overview</a>
+      <a href="../dist/omni-lm-tutorial-en.pdf">PDF</a>
+      <a href="https://github.com/nanless/omni-language-model-tutorial">GitHub</a>
+      <a class="course-lang" tabindex="0" href="../site/index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    </nav>
+  </header>
+
+  <section class="course-hero course-width" aria-labelledby="course-title">
+    <div class="course-intro">
+      <p class="course-kicker">Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</p>
+      <h1 id="course-title" tabindex="-1">Omni, Speech &amp; Audio<br> <span>Language Models &amp; Voice Agents</span></h1>
+      <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 6 browser labs, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
+      <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human language carries only 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this monograph builds step by step across neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and streaming production serving.</p>
+      <div class="course-actions">
+        <a class="course-cta" href="00a_quickstart.html">15-Min Zero-GPU Quickstart <span aria-hidden="true">→</span></a>
+        <a class="course-secondary" href="00_math-foundations.html">Ch 0 · 4-Gate Math Ladder</a>
+        <a class="course-secondary" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">▶ 6 Zero-Install Browser Labs</a>
+        <a class="course-quiet" href="#course-cases">🔊 Hear 4 Failure-Mode Contrasts <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="course-stats" aria-label="Monograph scope overview">
+        <div><strong>24 Core Docs + 7 Handbooks</strong><span>Overview, Quickstart, Ch 0–18, App A–C &amp; GPU guides</span></div>
+        <div><strong>331 Zero-GPU Exercises</strong><span>Hand-worked anchors + 35 pure-NumPy kernels</span></div>
+        <div><strong>102 Audition WAVs + 6 Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
+        <div><strong>143 Bilingual Figs + 88 Reports</strong><span>Deterministic ZH/EN diagrams &amp; verification ledgers</span></div>
+      </div>
+      <p class="course-note">24 core chapters · 7 Layer-2 source handbooks · 331 runnable exercises · 143 bilingual figures · 102 WAV clips · 6 offline labs · 141-repo four-layer license lockfile</p>
+    </div>
+
+    <figure class="course-demo" data-mode="duplex">
+      <div class="course-demo-heading">
+        <span>From Cascaded Waiting to Full-Duplex Interaction</span>
+        <span>16 kHz Audio → 12.5 Hz Dual-Stream → V2V Latency &amp; Rollback</span>
+      </div>
+      <p class="course-plot-caption">Switch between the three operating modes below to compare native Thinker-Talker full-duplex (320 ms), a three-stage cascaded pipeline (1150 ms), and five-state barge-in rollback (150 ms yield). Scroll sideways on narrow screens.</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="Real-time voice and omni interaction mechanism diagram">
+      <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
+        <title id="course-plot-title">Comparison of cascaded pipeline, native full-duplex dual-stream, and barge-in KV rollback</title>
+        <desc id="course-plot-desc">Top left shows user and system stereo waveforms from 0 to 2000 ms; bottom left shows the matching Thinker-Talker dual-stream, serial cascade, or five-state barge-in architecture; right panel summarizes voice-to-voice latency waterfalls and key numbers.</desc>
+        <defs>
+          <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
+          </pattern>
+        </defs>
+        <rect x="1" y="1" width="858" height="442" rx="10" fill="#FAF8F3" stroke="#D5CFC2" stroke-width="1.5"/>
+        <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
+
+        <!-- Top 3-step pipeline banner -->
+        <rect x="16" y="14" width="828" height="32" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
+        <g font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="11.6" font-weight="700">
+          <text x="26" y="34.5" fill="#1F5A92">01 · 16 kHz Audio → 12.5 Hz Codec</text>
+          <text x="258" y="34.5" fill="#8A8275">──▶</text>
+          <text x="294" y="34.5" fill="#237263">02 · Thinker–Talker / Cascaded Core</text>
+          <text x="546" y="34.5" fill="#8A8275">──▶</text>
+          <text x="582" y="34.5" fill="#B84A2E">03 · V2V Latency &amp; Barge-In State</text>
+        </g>
+
+        <!-- Panel 1 (Top-Left): Dual-Channel Real-Time Timeline (0-2000 ms, x=68..488, 0.21 px/ms) -->
+        <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <g font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="11.8" font-weight="700" fill="#4A4640">
+          <text class="mode-duplex" x="30" y="77">Dual-Channel Timeline · Native Thinker–Talker Full-Duplex (320 ms)</text>
+          <text class="mode-cascade" x="30" y="77">Dual-Channel Timeline · Three-Stage Serial Cascade (1150 ms)</text>
+          <text class="mode-bargein" x="30" y="77">Dual-Channel Timeline · Backchannel Hold + 150 ms Barge-In Yield</text>
+        </g>
+
+        <!-- Time grid lines -->
+        <g stroke="#E6E1D6" stroke-width="1">
+          <path d="M68 88V226M173 88V226M278 88V226M383 88V226M488 88V226" stroke-dasharray="3 3"/>
+          <path d="M68 124H488M68 188H488"/>
+        </g>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" font-weight="700" fill="#5D5951">
+          <text x="24" y="122" fill="#1F5A92">Ch0</text>
+          <text x="24" y="135" font-family="'Helvetica Neue',Arial,sans-serif" font-size="9.6" fill="#6E695F">User</text>
+          <text x="24" y="186" fill="#237263">Ch1</text>
+          <text x="24" y="199" font-family="'Helvetica Neue',Arial,sans-serif" font-size="9.6" fill="#6E695F">System</text>
+        </g>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#6E695F" text-anchor="middle">
+          <text x="68" y="241">0 ms</text>
+          <text x="173" y="241">500 ms</text>
+          <text x="278" y="241">1000 ms</text>
+          <text x="383" y="241">1500 ms</text>
+          <text x="482" y="241">2000 ms</text>
+        </g>
+
+        <!-- Mode A: Duplex waveform + 320 ms latency band -->
+        <g class="mode-duplex">
+          <rect x="205" y="92" width="67" height="132" rx="4" fill="#237263" fill-opacity=".12"/>
+          <path d="M205 90V226M272 90V226" stroke="#237263" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <path d="M89 124l6-9 6 18 7-24 7 30 7-26 7 20 7-16 7 25 7-28 7 24 7-18 7 14 7-22 7 18 6-12 7 8 6-6 3 3" fill="none" stroke="#1F5A92" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M272 188l6-12 7 24 7-28 7 26 7-22 7 25 7-27 7 21 7-19 7 26 7-24 7 20 7-25 7 23 7-19 7 22 7-18 7 15 7-18 7 14 7-12 7 10 7-8 6 6 5-4 5 2" fill="none" stroke="#237263" stroke-width="2.2" stroke-linejoin="round"/>
+          <g stroke="#237263" stroke-width="1.2" opacity=".6">
+            <path d="M272 213v6M289 213v6M306 213v6M323 213v6M340 213v6M357 213v6M374 213v6M391 213v6M408 213v6"/>
+          </g>
+          <rect x="190" y="95" width="98" height="20" rx="4" fill="#237263"/>
+          <text x="239" y="109" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">Δt = 320 ms</text>
+          <text x="366" y="160" text-anchor="middle" fill="#237263" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.6" font-weight="700">12.5 Hz causal streaming frames</text>
+          <circle class="course-pulse course-pulse-dot" cx="272" cy="188" r="5" fill="#237263"/>
+        </g>
+
+        <!-- Mode B: Cascade waveform + 1150 ms dead air -->
+        <g class="mode-cascade">
+          <rect x="205" y="92" width="241" height="132" rx="4" fill="#B84A2E" fill-opacity=".10"/>
+          <path d="M205 90V226M446 90V226" stroke="#B84A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <path d="M89 124l6-9 6 18 7-24 7 30 7-26 7 20 7-16 7 25 7-28 7 24 7-18 7 14 7-22 7 18 6-12 7 8 6-6 3 3" fill="none" stroke="#1F5A92" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M446 188l5-11 6 22 6-24 6 20 6-18 6 16 5-10 2 5" fill="none" stroke="#A8761A" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="242" y="95" width="168" height="20" rx="4" fill="#B84A2E"/>
+          <text x="326" y="109" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">Dead Air Δt = 1150 ms</text>
+          <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" text-anchor="middle">
+            <rect x="209" y="148" width="58" height="20" rx="3" fill="#B84A2E" fill-opacity=".18" stroke="#B84A2E"/>
+            <text x="238" y="161.5" fill="#8C331D">VAD 300</text>
+            <rect x="270" y="148" width="40" height="20" rx="3" fill="#A8761A" fill-opacity=".18" stroke="#A8761A"/>
+            <text x="290" y="161.5" fill="#7D5611">ASR</text>
+            <rect x="313" y="148" width="69" height="20" rx="3" fill="#1F5A92" fill-opacity=".16" stroke="#1F5A92"/>
+            <text x="347.5" y="161.5" fill="#16436E">LLM 350</text>
+            <rect x="385" y="148" width="57" height="20" rx="3" fill="#6F4B7E" fill-opacity=".16" stroke="#6F4B7E"/>
+            <text x="413.5" y="161.5" fill="#51345D">TTS+Net</text>
+          </g>
+          <circle class="course-pulse course-pulse-dot" cx="446" cy="188" r="5" fill="#B84A2E"/>
+        </g>
+
+        <!-- Mode C: Barge-in & Backchannel -->
+        <g class="mode-bargein">
+          <rect x="163" y="92" width="35" height="132" rx="4" fill="#A8761A" fill-opacity=".13"/>
+          <rect x="272" y="92" width="31" height="132" rx="4" fill="#B84A2E" fill-opacity=".15"/>
+          <path d="M272 90V226M303 90V226" stroke="#B84A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <path d="M163 124l6-7 6 14 6-12 6 10 5-7 6 2" fill="none" stroke="#A8761A" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M272 124l6-12 7 25 7-29 7 27 7-24 7 26 7-22 7 24 7-26 7 20 7-18 7 22 7-19 7 14 7-12 7 9 7-7 6 5 4-3" fill="none" stroke="#B84A2E" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M98 188l7-12 7 24 7-26 7 23 7-22 7 24 7-25 7 22 7-21 7 25 7-24 7 20 7-22 7 24 7-23 7 21 7-20 7 22 7-19 7 17 7-18 7 15 7-14 7 11 7-8 7 6 7-4 6 2" fill="none" stroke="#237263" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M306 188H438" stroke="#9C9588" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <path d="M438 188l6-11 6 22 7-24 7 20 6-16 6 14 5-8 3 3" fill="none" stroke="#237263" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="108" y="94" width="144" height="19" rx="4" fill="#A8761A"/>
+          <text x="180" y="107" text-anchor="middle" fill="#FFFFFF" font-family="'Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="700">"Uh-huh" · DUAL Hold</text>
+          <rect x="256" y="203" width="166" height="19" rx="4" fill="#B84A2E"/>
+          <text x="339" y="216" text-anchor="middle" fill="#FFFFFF" font-family="'Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="700">150 ms Yield + KV Rollback</text>
+          <circle class="course-pulse course-pulse-dot" cx="303" cy="188" r="5" fill="#B84A2E"/>
+        </g>
+
+        <!-- Animated time scanline -->
+        <line class="course-pulse course-pulse-scan" x1="74" y1="90" x2="74" y2="224" stroke="#1F5A92" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+        <!-- Panel 2 (Bottom-Left): Internal Architecture Flow -->
+        <rect x="16" y="264" width="496" height="166" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+
+        <g class="mode-duplex">
+          <text x="30" y="285" fill="#4A4640" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.8" font-weight="700">Causal Dual-Stream Core · Thinker (Text) // Talker (Acoustic)</text>
+          <g font-family="'Helvetica Neue',Arial,sans-serif" text-anchor="middle">
+            <rect x="28" y="304" width="94" height="62" rx="6" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="75" y="328" font-size="11" font-weight="700" fill="#1F5A92">Causal Codec</text>
+            <text x="75" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" fill="#4A4640">12.5 Hz / 80ms</text>
+
+            <path d="M122 335H142" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="142,335 136,331.5 136,338.5" fill="#8A8275"/>
+
+            <rect x="144" y="302" width="136" height="30" rx="5" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="212" y="321" font-size="10.6" font-weight="700" fill="#1F5A92">Thinker · Text Hidden</text>
+            <rect x="144" y="338" width="136" height="30" rx="5" fill="#EAF4F2" stroke="#237263" stroke-width="1.4"/>
+            <text x="212" y="357" font-size="10.6" font-weight="700" fill="#237263">Talker · Causal RVQ</text>
+
+            <path d="M280 335H300" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="300,335 294,331.5 294,338.5" fill="#8A8275"/>
+
+            <rect x="302" y="304" width="96" height="62" rx="6" fill="#FBF4E7" stroke="#A8761A" stroke-width="1.4"/>
+            <text x="350" y="328" font-size="11" font-weight="700" fill="#8A5F12">Vocoder</text>
+            <text x="350" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" fill="#4A4640">Code2Wav 60ms</text>
+
+            <path d="M398 335H416" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="416,335 410,331.5 410,338.5" fill="#8A8275"/>
+
+            <rect x="418" y="304" width="80" height="62" rx="6" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
+            <text x="458" y="328" font-size="11" font-weight="700" fill="#6F4B7E">WebRTC</text>
+            <text x="458" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" fill="#4A4640">80 ms jitter</text>
+          </g>
+          <text x="30" y="395" fill="#237263" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="700">No text choke point · Acoustic prosody &amp; text advance on a shared 3D TMRoPE clock</text>
+          <text x="30" y="414" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.6">80 (Codec) + 100 (Thinker//Talker) + 60 (Vocoder) + 80 (Net) = 320 ms</text>
+        </g>
+
+        <g class="mode-cascade">
+          <text x="30" y="285" fill="#4A4640" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.8" font-weight="700">Three-Stage Serial Cascade · Blocking Upstream Boundaries</text>
+          <g font-family="'Helvetica Neue',Arial,sans-serif" text-anchor="middle">
+            <rect x="28" y="306" width="82" height="54" rx="5" fill="#FBECE8" stroke="#B84A2E" stroke-width="1.4"/>
+            <text x="69" y="329" font-size="10.8" font-weight="700" fill="#B84A2E">VAD EOT</text>
+            <text x="69" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">300 ms</text>
+
+            <rect x="124" y="306" width="82" height="54" rx="5" fill="#FBF4E7" stroke="#A8761A" stroke-width="1.4"/>
+            <text x="165" y="329" font-size="10.8" font-weight="700" fill="#8A5F12">ASR Final</text>
+            <text x="165" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">200 ms</text>
+
+            <rect x="220" y="306" width="86" height="54" rx="5" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="263" y="329" font-size="10.8" font-weight="700" fill="#1F5A92">LLM TTFT</text>
+            <text x="263" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">350 ms</text>
+
+            <rect x="320" y="306" width="84" height="54" rx="5" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
+            <text x="362" y="329" font-size="10.8" font-weight="700" fill="#6F4B7E">TTS Chunk</text>
+            <text x="362" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">220 ms</text>
+
+            <rect x="418" y="306" width="80" height="54" rx="5" fill="#F1EDE4" stroke="#5A554D" stroke-width="1.4"/>
+            <text x="458" y="329" font-size="10.8" font-weight="700" fill="#323539">Network</text>
+            <text x="458" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">80 ms</text>
+
+            <path d="M110 333H124M206 333H220M306 333H320M404 333H418" stroke="#B84A2E" stroke-width="1.8"/>
+          </g>
+          <rect x="28" y="372" width="470" height="24" rx="4" fill="#FBECE8" stroke="#E6BFB5"/>
+          <text x="38" y="388" fill="#8C331D" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.6" font-weight="700">Text choke point strips tone, laughter &amp; hesitation; five tail latencies sum serially</text>
+          <text x="30" y="415" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2">300 + 200 + 350 + 220 + 80 = 1150 ms (5.75x slower than ~200 ms human gap)</text>
+        </g>
+
+        <g class="mode-bargein">
+          <text x="30" y="285" fill="#4A4640" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.8" font-weight="700">Five-State Full-Duplex FSM + NLMS-AEC Echo Cancellation Loop</text>
+          <g font-family="'Helvetica Neue',Arial,sans-serif" text-anchor="middle">
+            <rect x="28" y="305" width="104" height="58" rx="6" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="80" y="328" font-size="10.8" font-weight="700" fill="#1F5A92">NLMS-AEC</text>
+            <text x="80" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" fill="#4A4640">ERLE 30.6 dB</text>
+
+            <path d="M132 334H148" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="148,334 142,330.5 142,337.5" fill="#8A8275"/>
+
+            <rect x="150" y="305" width="106" height="58" rx="6" fill="#EAF4F2" stroke="#237263" stroke-width="1.4"/>
+            <text x="203" y="328" font-size="10.8" font-weight="700" fill="#237263">DUAL Hold</text>
+            <text x="203" y="346" font-size="9.8" fill="#4A4640">Pass backchannels</text>
+
+            <path d="M256 334H272" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="272,334 266,330.5 266,337.5" fill="#8A8275"/>
+
+            <rect x="274" y="305" width="106" height="58" rx="6" fill="#FBECE8" stroke="#B84A2E" stroke-width="1.4"/>
+            <text x="327" y="328" font-size="10.8" font-weight="700" fill="#B84A2E">BARGE-IN</text>
+            <text x="327" y="346" font-size="9.8" fill="#4A4640">Semantic floor cut</text>
+
+            <path d="M380 334H396" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="396,334 390,330.5 390,337.5" fill="#8A8275"/>
+
+            <rect x="398" y="305" width="100" height="58" rx="6" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
+            <text x="448" y="328" font-size="10.8" font-weight="700" fill="#6F4B7E">KV Rollback</text>
+            <text x="448" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" fill="#4A4640">≤ 150 ms flush</text>
+          </g>
+          <text x="30" y="394" fill="#1F5A92" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.8" font-weight="700">Truncate unplayed tokens at client playback timestamp to prevent phantom history</text>
+          <text x="30" y="414" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2">Without AEC, -8 dB speaker leakage triggers repeated self-interrupt stutters</text>
+        </g>
+
+        <!-- Panel 3 (Right): End-to-End V2V Latency Waterfall & Quantitative Ledger -->
+        <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="540" y="77" fill="#4A4640" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.8" font-weight="700">V2V Latency Waterfall &amp; Quantitative Ledger</text>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" fill="#6B655B">
+          <text class="mode-duplex" x="540" y="95">V2V_duplex = 80+100+60+80 = 320 ms</text>
+          <text class="mode-cascade" x="540" y="95">V2V_cascade = 300+200+350+220+80 = 1150 ms</text>
+          <text class="mode-bargein" x="540" y="95">t_yield = 150 ms · NLMS ERLE = 30.57 dB</text>
+        </g>
+
+        <!-- Waterfall axes (x=548..818 -> 0..1200 ms, 0.225 px/ms) -->
+        <g stroke="#E6E1D6" stroke-width="1">
+          <path d="M548 118V312M615.5 118V312M683 118V312M750.5 118V312M818 118V312" stroke-dasharray="2 3"/>
+        </g>
+        <!-- Human 200ms reference line (x=593), segmented cleanly around bar title bands -->
+        <path d="M593 116V131M593 147V171M593 190V219M593 238V267M593 286V312" stroke="#237263" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <rect x="595" y="116" width="196" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="597" y="126" fill="#237263" font-family="'Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="700">Human conversational gap ~200 ms</text>
+
+        <!-- Bar 1: Human baseline (200 ms = 45px) -->
+        <rect x="546" y="132" width="276" height="14" fill="#FFFFFF"/>
+        <text x="548" y="143" fill="#4A4640" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.6" font-weight="700">Face-to-face human turn gap</text>
+        <rect x="548" y="148" width="45" height="18" rx="3" fill="#237263" fill-opacity=".28" stroke="#237263"/>
+        <rect x="596" y="150" width="54" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="599" y="161" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">~200 ms</text>
+
+        <!-- Bar 2: Native Full-Duplex (320 ms = 72px) -->
+        <rect x="546" y="174" width="276" height="15" fill="#FFFFFF"/>
+        <text x="548" y="186" fill="#1F5A92" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.8" font-weight="700">Native Thinker–Talker Full-Duplex (3.59×)</text>
+        <g>
+          <rect x="548" y="192" width="18" height="22" fill="#1F5A92"/>
+          <rect x="566" y="192" width="22.5" height="22" fill="#237263"/>
+          <rect x="588.5" y="192" width="13.5" height="22" fill="#A8761A"/>
+          <rect x="602" y="192" width="18" height="22" fill="#6F4B7E"/>
+          <rect class="mode-duplex" x="546.5" y="190.5" width="75" height="25" rx="3" fill="none" stroke="#1F5A92" stroke-width="2"/>
+        </g>
+        <rect x="624" y="196" width="48" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="627" y="207" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="700">320 ms</text>
+
+        <!-- Bar 3: Cascaded Pipeline (1150 ms = 258.75px) -->
+        <rect x="546" y="222" width="276" height="15" fill="#FFFFFF"/>
+        <text x="548" y="234" fill="#B84A2E" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.8" font-weight="700">Classic Cascade (VAD+ASR+LLM+TTS)</text>
+        <g>
+          <rect x="548" y="240" width="67.5" height="22" fill="#B84A2E"/>
+          <rect x="615.5" y="240" width="45" height="22" fill="#A8761A"/>
+          <rect x="660.5" y="240" width="78.8" height="22" fill="#1F5A92"/>
+          <rect x="739.3" y="240" width="49.5" height="22" fill="#6F4B7E"/>
+          <rect x="788.8" y="240" width="18" height="22" fill="#5A554D"/>
+          <rect class="mode-cascade" x="546.5" y="238.5" width="261.8" height="25" rx="3" fill="none" stroke="#B84A2E" stroke-width="2"/>
+        </g>
+        <text x="807" y="234" text-anchor="end" fill="#B84A2E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="700">1150 ms</text>
+
+        <!-- Bar 4: Barge-In Yield Budget (150 ms = 33.75px) -->
+        <rect x="546" y="270" width="276" height="15" fill="#FFFFFF"/>
+        <text x="548" y="282" fill="#237263" font-family="'Helvetica Neue',Arial,sans-serif" font-size="10.6" font-weight="700">Decisive barge-in yield + KV flush budget</text>
+        <rect x="548" y="287" width="33.8" height="18" rx="3" fill="#237263"/>
+        <rect class="mode-bargein" x="546.5" y="285.5" width="36.8" height="21" rx="3" fill="none" stroke="#B84A2E" stroke-width="2"/>
+        <rect x="596" y="289" width="48" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="599" y="300" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">150 ms</text>
+
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#7D766B" text-anchor="middle">
+          <text x="548" y="321">0</text>
+          <text x="615.5" y="321">300</text>
+          <text x="683" y="321">600</text>
+          <text x="750.5" y="321">900</text>
+          <text x="815" y="321">1200ms</text>
+        </g>
+
+        <!-- Mode Summary Ledger Box -->
+        <rect x="540" y="330" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
+        <g class="mode-duplex" font-family="'Helvetica Neue',Arial,sans-serif">
+          <text x="552" y="352" fill="#237263" font-size="11" font-weight="700">● 320 ms vs. 1150 ms: 3.59× faster V2V turn</text>
+          <text x="552" y="374" fill="#1F5A92" font-size="11" font-weight="700">● 12.5 Hz dual streams retain tone &amp; affect</text>
+          <text x="552" y="396" fill="#5D5951" font-size="10.4">See Ch 4 Omni Backbones · Ch 9 Full-Duplex</text>
+        </g>
+        <g class="mode-cascade" font-family="'Helvetica Neue',Arial,sans-serif">
+          <text x="552" y="352" fill="#B84A2E" font-size="11" font-weight="700">● Main bottleneck: VAD 300 + LLM TTFT 350 ms</text>
+          <text x="552" y="374" fill="#8A5F12" font-size="11" font-weight="700">● Information loss: text flattens prosody</text>
+          <text x="552" y="396" fill="#5D5951" font-size="10.4">See Ch 1 Paradigms · Ch 10 Critical Path</text>
+        </g>
+        <g class="mode-bargein" font-family="'Helvetica Neue',Arial,sans-serif">
+          <text x="552" y="352" fill="#237263" font-size="11" font-weight="700">● Backchannel: 320 ms "uh-huh" holds DUAL</text>
+          <text x="552" y="374" fill="#B84A2E" font-size="11" font-weight="700">● True barge-in: 150 ms halt + KV truncate</text>
+          <text x="552" y="396" fill="#5D5951" font-size="10.4">Front-end guard: NLMS-AEC 30.57 dB ERLE</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>
+        <div class="course-switch" role="group" aria-label="Switch real-time voice interaction mechanism mode" hidden>
+          <button type="button" data-course-mode="duplex" aria-pressed="true">Thinker–Talker Full-Duplex (320 ms)</button>
+          <button type="button" data-course-mode="cascade" aria-pressed="false">Cascaded Pipeline (1150 ms)</button>
+          <button type="button" data-course-mode="bargein" aria-pressed="false">Barge-In &amp; KV Rollback</button>
+          <button type="button" data-course-replay aria-label="Replay mechanism scan animation">Replay Pulse</button>
+        </div>
+        <p class="course-arrival" aria-live="polite">Active mode: Native Thinker-Talker full-duplex (320 ms). Causal 12.5 Hz codec frames advance paired text and acoustic streams in parallel, cutting V2V latency 3.59x while preserving tone, laughter, and prosody.</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
+    <p class="course-kicker">Deterministic Failure-Mode Contrasts × Locked Export Gain</p>
+    <h2 id="course-cases-title">Hear When Models Fail Before Reading a Single Proof</h2>
+    <p class="course-section-intro">Strong offline benchmarks often hide catastrophic production failures. All four A/B audio contrasts below are synthesized deterministically on CPU with strictly locked within-pair export gains, letting you hear streaming chunk clicks, full-duplex backchannel vs. barge-in dynamics, vocoder quantization cliffs, and Mandarin pitch-contour collapse in seconds.</p>
+    <p class="course-safety-banner" role="note"><strong>Volume Safety Notice:</strong> Lower your device volume before pressing Play. Autoplay is strictly disabled and only one track plays at a time. Case 2 is stereo full-duplex (Left ear = User mic, Right ear = System output); headphones are recommended.</p>
+    <div class="course-ab-grid">
+      <article class="course-ab-card" data-accent="blue">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 01 · Ch 3 RVQ &amp; Streaming OLA</p>
+          <span class="course-ab-badge">16 kHz Mono · Gain 0.862</span>
+        </div>
+        <h3>Hard Chunk-Seam Clicks vs. Complementary Hann OLA</h3>
+        <p class="course-ab-desc">Concatenating 160 ms causal chunks without phase crossfading injects sharp boundary clicks (<code>click_ratio = 57.38</code>). Applying a complementary Hann overlap-add window (<code>w<sub>out</sub> + w<sub>in</sub> = 1</code>) cuts seam discontinuities by 19x.</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case01-a">A · Failure: 160 ms Hard-Cut Chunk Clicks</h4>
+              <span class="course-ab-metric">click_ratio = 57.38</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case01-a" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
+          </div>
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case01-b">B · Fix: Complementary Hann OLA Crossfade</h4>
+              <span class="course-ab-metric">click_ratio = 3.06 (-18.7x)</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case01-b" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="03_neural-codecs-tokenizers.html#sec-3-5">Read Ch 3 · Streaming Vocoders →</a>
+          <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Open Lab 1</a>
+          <a href="../codes/chapters/ch03/audio/MANIFEST.json">ch03 Manifest</a>
+        </div>
+      </article>
+
+      <article class="course-ab-card" data-accent="green">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 02 · Ch 9 Full-Duplex Stereo</p>
+          <span class="course-ab-badge">Stereo L=User / R=System · Gain 1.037</span>
+        </div>
+        <h3>Backchannel Continuation vs. True Barge-In Rollback</h3>
+        <p class="course-ab-desc">In full-duplex dialogue, a gentle 320 ms user backchannel (1.10–1.42 s) stays in <code>DUAL</code> state so the assistant finishes fluently; a decisive user barge-in at 1.30 s yields within 150 ms, rolls back unplayed KV history, and pivots cleanly at 2.65 s.</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case02-a">A · Backchannel Hold: Fluent DUAL Continuation</h4>
+              <span class="course-ab-metric">320 ms backchannel</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case02-a" src="../codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav"></audio>
+          </div>
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case02-b">B · True Barge-In: 150 ms Yield &amp; Rollback</h4>
+              <span class="course-ab-metric">yield = 150 ms</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case02-b" src="../codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="09_full-duplex-dialogue.html#sec-9-2">Read Ch 9 · EOT &amp; Barge-In →</a>
+          <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Lab 4</a>
+          <a href="../codes/chapters/ch09/audio/MANIFEST.json">ch09 Manifest</a>
+        </div>
+      </article>
+
+      <article class="course-ab-card" data-accent="red">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 03 · Ch 12 Heterogeneous Quantization</p>
+          <span class="course-ab-badge">16 kHz Mono · Gain 1.024</span>
+        </div>
+        <h3>Full-INT4 Vocoder Buzz vs. Hybrid INT8 + FP32 Tail</h3>
+        <p class="course-ab-desc">While LLM backbones tolerate W4A8, quantizing a neural vocoder with periodic Snake activations to uniform INT4 triggers severe metallic buzz (<code>+18.1 dB</code> HF error). Keeping only the waveform-adjacent tail in FP32 restores SI-SDR from 9.89 dB to 38.63 dB.</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case03-a">A · Failure: Uniform Full-INT4 Vocoder Buzz</h4>
+              <span class="course-ab-metric">SI-SDR 9.89 dB · HF +18.1 dB</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case03-a" src="../codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav"></audio>
+          </div>
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case03-b">B · Fix: Mixed INT8 + FP32 Waveform Tail</h4>
+              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.7 dB)</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case03-b" src="../codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="12_streaming-serving-edge.html#sec-12-3">Read Ch 12 · Heterogeneous Quantization →</a>
+          <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Open Lab 6</a>
+          <a href="../codes/chapters/ch12/audio/MANIFEST.json">ch12 Manifest</a>
+        </div>
+      </article>
+
+      <article class="course-ab-card" data-accent="plum">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 04 · Ch 18 Tonal Pitch Collapse</p>
+          <span class="course-ab-badge">16 kHz Mandarin /ma/ Quartet · Gain 0.803</span>
+        </div>
+        <h3>Mandarin 4-Tone f₀ Preserved vs. Coarse Quantization Collapse</h3>
+        <p class="course-ab-desc">Ultra-low-bitrate single-stream semantic tokenizers trained predominantly on non-tonal speech often discard fundamental frequency. Flattening the Mandarin /ma/ four-tone quartet (T1 55, T2 35, T3 214, T4 51) to a constant 192 Hz destroys lexical meaning.</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case04-a">A · Clean Reference: Mandarin 4-Tone f₀ Preserved</h4>
+              <span class="course-ab-metric">T1(55) · T2(35) · T3(214) · T4(51)</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case04-a" src="../codes/chapters/ch18/audio/ch18_mandarin_4tones_clean.wav"></audio>
+          </div>
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case04-b">B · Failure: Pitch Flattened to Constant f₀ = 192 Hz</h4>
+              <span class="course-ab-metric">Tone collapse · Lexical loss</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case04-b" src="../codes/chapters/ch18/audio/ch18_mandarin_4tones_collapsed.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">Read Ch 18 · Tonal &amp; Multilingual Shift →</a>
+          <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Open Lab 1</a>
+          <a href="../codes/chapters/ch18/audio/MANIFEST.json">ch18 Manifest</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="course-tasks course-width" id="course-tasks" aria-labelledby="course-tasks-title">
+    <p class="course-kicker">Architecture &amp; Core Curriculum</p>
+    <h2 id="course-tasks-title">From 1D Waveforms to Full-Duplex Voice Agents: Six Core Pillars</h2>
+    <p class="course-section-intro">Audio and omni-modal foundation models are far more than a text LLM with a speech adapter bolted on. This monograph organizes the complete stack into six pillars, pairing zero-skip derivations with pure-NumPy verification kernels and failure boundaries.</p>
+    <div class="course-task-grid">
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>01 · Ch 2–3</span><strong>Waveforms → Tokens</strong></div>
+        <h3>Acoustic Front-Ends &amp; Neural Codecs</h3>
+        <p>Master STFT/Mel filterbanks, causal receptive fields, HuBERT/WavLM/AuT self-supervised encoders, VQ/RVQ/Split-RVQ/FSQ, Mimi and Qwen-TTS-12Hz semantic distillation, and causal vocoders.</p>
+        <div class="course-task-links">
+          <a href="02_acoustic-frontends-ssl.html">Ch 2 · Front-Ends &amp; SSL →</a>
+          <a href="03_neural-codecs-tokenizers.html">Ch 3 · Neural Codecs →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>02 · Ch 4</span><strong>Spatiotemporal Sync</strong></div>
+        <h3>Multi-Stream &amp; Omni-Modal Backbones</h3>
+        <p>Reconcile text (~4 Hz), speech (12.5–75 Hz), and video frame rates across Flatten, Parallel, MusicGen Delay Pattern, Moshi RQ-Transformer, Thinker–Talker decoupling, and Qwen3/3.5-Omni 3D TMRoPE.</p>
+        <div class="course-task-links">
+          <a href="04_multistream-omni-architectures.html">Enter Ch 4 · Multi-Stream Omni Backbones →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>03 · Ch 5–8</span><strong>Listen, Reason &amp; Generate</strong></div>
+        <h3>Core Speech &amp; General Audio Tasks</h3>
+        <p>Unify LLM-ASR / RNN-T / Hibiki simultaneous translation, AR + OT-CFM zero-shot TTS, CLAP, Audio CoT inverted scaling and mechanistic interpretability, plus music/SFX, LTX-2 AV diffusion, and SAM Audio.</p>
+        <div class="course-task-links">
+          <a href="05_asr-translation-speaker.html">Ch 5 ASR</a>
+          <a href="06_tts-speech-generation.html">Ch 6 TTS</a>
+          <a href="07_audio-understanding-reasoning.html">Ch 7 Reasoning</a>
+          <a href="08_music-sfx-av-generation.html">Ch 8 Music/AV →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>04 · Ch 9–10</span><strong>320 ms Live Dialogue</strong></div>
+        <h3>Full-Duplex Dialogue &amp; Voice Agents</h3>
+        <p>Dissect the L0–L3 full-duplex hierarchy, five-state turn machine, Smart-Turn semantic EOT, and backchannel discrimination, then engineer WebRTC/SIP pipelines, barge-in rollback, and <code>$/min</code> unit economics.</p>
+        <div class="course-task-links">
+          <a href="09_full-duplex-dialogue.html">Ch 9 · Full-Duplex →</a>
+          <a href="10_voice-agent-engineering.html">Ch 10 · Voice Agents →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>05 · Ch 11–12</span><strong>RL &amp; Streaming Serve</strong></div>
+        <h3>Pre-Training, Audio RL &amp; Edge Serving</h3>
+        <p>Build Emilia data pipelines, prevent "speech tax" forgetting, and apply DPO/GRPO/GSPO/DiffRO/DuplexPO alignment alongside vLLM-Omni/VoxServe disaggregation, 2-step distillation, and heterogeneous quantization.</p>
+        <div class="course-task-links">
+          <a href="11_pretraining-data-rl.html">Ch 11 · Training &amp; RL →</a>
+          <a href="12_streaming-serving-edge.html">Ch 12 · Serving &amp; Edge →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>06 · Ch 13–18</span><strong>Red Lines &amp; Frontiers</strong></div>
+        <h3>Evaluation, Safety &amp; Five Frontier Extensions</h3>
+        <p>Enforce four audio evaluation red lines and six apples-to-apples SOTA matrices, then extend into mic-array front-ends, CALM/DIFFA-2 continuous/diffusion LMs, AudioSeal forensics, embodied Audio-VLA, and vertical acoustics.</p>
+        <div class="course-task-links">
+          <a href="13_evaluation-benchmarks-selection.html">Ch 13 · Eval &amp; Selection →</a>
+          <a href="14_spatial-array-enhancement-bridge.html">Ch 14–18 Frontiers →</a>
+        </div>
+      </article>
+    </div>
+    <div class="course-frontier-bar" aria-label="Five frontier extension chapters">
+      <span>Frontier Extensions I–V:</span>
+      <a href="14_spatial-array-enhancement-bridge.html">Ch 14 · Spatial Audio &amp; Array Bridge</a>
+      <a href="15_continuous-and-diffusion-audio-lm.html">Ch 15 · Continuous &amp; Diffusion Audio LMs</a>
+      <a href="16_safety-watermarking-privacy.html">Ch 16 · Safety, Watermarking &amp; Forensics</a>
+      <a href="17_embodied-av-avatars-gui-agents.html">Ch 17 · Avatars, GUI &amp; Embodied Audio-VLA</a>
+      <a href="18_multilingual-clinical-bioacoustics.html">Ch 18 · Tonal, Clinical &amp; Bioacoustics</a>
+    </div>
+  </section>
+
+  <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
+    <p class="course-kicker">Single-File Offline HTML5 + WebAudio · One-Click Failure Toggles</p>
+    <h2 id="course-labs-title">6 Zero-Install Interactive Browser Labs</h2>
+    <p class="course-section-intro">No GPU and no Python installation required. Launch any lab directly in your browser to sweep live parameters, inspect Canvas spectrograms and waveforms, and trigger one-click critical counterexamples (with built-in EN/ZH switching).</p>
+    <div class="course-labs-grid">
+      <a class="course-lab-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">Quickstart · Ch 2, 3, 18</span></div>
+        <strong>Mel Spectrogram &amp; RVQ / FSQ Rate–Distortion</strong>
+        <span class="course-lab-desc">Sweep residual codebook depth Q = 1–8 and listen live to bitrate vs. Mel reconstruction SNR.</span>
+        <span class="course-lab-fail">Counterexample: Mandarin 4-tone f₀ flattening at Q = 1</span>
+      </a>
+      <a class="course-lab-card" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">Ch 4</span></div>
+        <strong>Multi-Stream Delay Pattern &amp; 3D TMRoPE</strong>
+        <span class="course-lab-desc">Compare Flatten, Parallel, MusicGen Delay, Moshi RQ-Depth, and 40 ms AV positional clocks side by side.</span>
+        <span class="course-lab-fail">Counterexample: 10-min 75 Hz × 8 Flatten KV explosion</span>
+      </a>
+      <a class="course-lab-card" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">Ch 6, 8, 12</span></div>
+        <strong>OT-CFM Flow Matching, CFG &amp; Distillation</strong>
+        <span class="course-lab-desc">Tune ODE step count and CFG guidance across straight flows, curved VP-SDE, and 2-step MeanFlow with live audio.</span>
+        <span class="course-lab-fail">Counterexample: CFG 8.0 clipping &amp; 2-step Euler collapse</span>
+      </a>
+      <a class="course-lab-card" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 04</span><span class="course-lab-ch">Quickstart · Ch 9, 10</span></div>
+        <strong>Full-Duplex Barge-In, Backchannels &amp; V2V Waterfall</strong>
+        <span class="course-lab-desc">Contrast 1150 ms cascade against 320 ms full-duplex five-state dynamics and trace live KV rollback.</span>
+        <span class="course-lab-fail">Counterexample: Cafe noise + "uh-huh" false interruption</span>
+      </a>
+      <a class="course-lab-card" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 05</span><span class="course-lab-ch">Ch 11 · App C</span></div>
+        <strong>GRPO Zero-Variance Collapse, DiffRO &amp; DuplexPO</strong>
+        <span class="course-lab-desc">Explore group size G, Gumbel-Softmax temperature, and audible WER–prosody Pareto speech trade-offs.</span>
+        <span class="course-lab-fail">Counterexample: Zero-variance collapse &amp; monotone reward hack</span>
+      </a>
+      <a class="course-lab-card" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 06</span><span class="course-lab-ch">Ch 12, 14</span></div>
+        <strong>Heterogeneous Quantization, H100 VRAM &amp; FOA Spatial</strong>
+        <span class="course-lab-desc">Budget 7B / 30B-A3B GiB concurrency and drag a 2D azimuth compass to hear binaural stereo and FOA active intensity.</span>
+        <span class="course-lab-fail">Counterexample: INT4 vocoder buzz &amp; mono spatial collapse</span>
+      </a>
+    </div>
+    <p class="course-lab-footer">
+      <span>Every lab has zero external dependencies and runs directly from local disk.</span>
+      <a href="../assets/readme/lab/README_EN.md">Browse the full 6-lab guide and offline instructions →</a>
+    </p>
+  </section>
+
+  <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
+    <p class="course-kicker">Structured Study Map by Role &amp; Time Budget</p>
+    <h2 id="course-path-title">Three Reading Tracks: Choose Your Entry Point</h2>
+    <p class="course-section-intro">The textbook separates its linear core spine (Gates 1A→2b) from on-demand graduate proofs (Gate 3 in Appendix C). Pick the track that matches your schedule, whether you want an executive weekend pass or full multi-GPU reproduction.</p>
+    <ol class="course-routes">
+      <li>
+        <div class="course-route-meta"><span class="course-route-id">TRACK A</span><span class="course-route-time">Weekend · 6–8 hours</span></div>
+        <h3>Weekend Architecture &amp; Selection Sprint</h3>
+        <p>Built for tech leads, product architects, and cross-domain readers: finish the 15-minute zero-GPU quickstart plus Labs 1 &amp; 4, internalize the six paradigms, V2V critical-path latency, per-minute economics, and four evaluation red lines.</p>
+        <div class="course-route-chips">
+          <a href="00a_quickstart.html">00a Quickstart</a>
+          <a href="00_math-foundations.html#sec-0-1">Gate 1A</a>
+          <a href="01_problem-definition.html">01 Paradigms</a>
+          <a href="09_full-duplex-dialogue.html">09 Duplex</a>
+          <a href="10_voice-agent-engineering.html">10 Agents</a>
+          <a href="13_evaluation-benchmarks-selection.html">13 Selection</a>
+        </div>
+      </li>
+      <li>
+        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Track · 6 weeks</span></div>
+        <h3>6-Week Core Algorithms &amp; Voice Agent Track</h3>
+        <p>Built for speech, audio, and LLM engineers: unlock Gates 1A → 1B → 2a → 2b linearly through Chapters 1–13 (skipping advanced optional sections and Appendix C on pass one) while verifying codecs, TMRoPE, OT-CFM, duplex FSMs, and quantization in pure NumPy.</p>
+        <div class="course-route-chips">
+          <a href="00_math-foundations.html">00 4-Gate Math</a>
+          <a href="02_acoustic-frontends-ssl.html">02–03 Codecs</a>
+          <a href="04_multistream-omni-architectures.html">04 Backbones</a>
+          <a href="05_asr-translation-speaker.html">05–08 Tasks</a>
+          <a href="11_pretraining-data-rl.html">11–12 RL &amp; Serve</a>
+          <a href="20_appendix-guide.html#sec-20-1">Dual-Track Map</a>
+        </div>
+      </li>
+      <li>
+        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">Full Monograph · 10–14 weeks</span></div>
+        <h3>Full Frontier Research &amp; GPU Source Track</h3>
+        <p>Built for researchers and full-stack builders: complete Track B, work through all six Gate 3 proofs in Appendix C, study Frontier Extensions I–V (Chapters 14–18), and reproduce Mimi, Qwen3-Omni, ms-swift, vLLM-Omni, and Gander via the 7 Layer-2 handbooks.</p>
+        <div class="course-route-chips">
+          <a href="21_appendix-advanced-math.html">App C Gate 3</a>
+          <a href="14_spatial-array-enhancement-bridge.html">14 Spatial</a>
+          <a href="15_continuous-and-diffusion-audio-lm.html">15 Continuous</a>
+          <a href="16_safety-watermarking-privacy.html">16 Safety</a>
+          <a href="17_embodied-av-avatars-gui-agents.html">17 Embodied AV</a>
+          <a href="18_multilingual-clinical-bioacoustics.html">18 Tonal/Bio</a>
+          <a href="research/index.html">7 Source Handbooks</a>
+        </div>
+      </li>
+    </ol>
+    <p class="course-extra">
+      <span>Permanent Reference Shelf:</span>
+      <a href="00_math-foundations.html#sec-0-6">§0.6 Equation Index</a>
+      <a href="19_appendix-symbols-math.html">Appendix A · Global Symbols &amp; Tensor Axes</a>
+      <a href="20_appendix-guide.html">Appendix B · Study Paths &amp; 6-Layer Fault Triage</a>
+      <a href="21_appendix-advanced-math.html">Appendix C · Gate 3 Advanced Proofs</a>
+      <a href="research/index.html">Layer-2 Source Handbooks (7)</a>
+      <a href="../dist/omni-lm-tutorial-en.pdf">Download Complete English PDF</a>
+    </p>
+  </section>
+
+  <section class="course-engineering" id="course-engineering" aria-labelledby="course-engineering-title">
+    <div class="course-width">
+      <p class="course-kicker">From Prototyping to Live Production</p>
+      <h2 id="course-engineering-title">Production Voice Agent &amp; Streaming Serving Loop</h2>
+      <p class="course-section-intro">An offline demo is only the beginning. Before shipping a real-time speech or omni-modal system to phones, meeting rooms, or edge devices, lock down media transport latency, heterogeneous quantization budgets, apples-to-apples acceptance criteria, and deterministic fault triage.</p>
+      <div class="course-engineering-grid">
+        <article>
+          <h3>01 · Media Transport, Rollback &amp; Unit Economics</h3>
+          <p>Compare WebRTC, SIP, and WebSocket jitter, budget end-to-end V2V critical paths and async tool-call rollback, eliminate Bluetooth HFP 3.4 kHz traps, and model <code>$/min</code> break-even against self-hosted GPUs using the 2026-12 snapshot.</p>
+          <div>
+            <a href="10_voice-agent-engineering.html">Enter Ch 10 →</a>
+            <a href="10_voice-agent-engineering.html#sec-10-3">Rollback &amp; Client Traps</a>
+            <a href="10_voice-agent-engineering.html#sec-10-4">Unit Economics</a>
+          </div>
+        </article>
+        <article>
+          <h3>02 · Disaggregated Serving &amp; Heterogeneous Quantization</h3>
+          <p>Profile encoder, Thinker prefill/decode, Talker, and vocoder roofline limits plus dual-stream KV memory ledgers, then deploy vLLM-Omni / VoxServe stage disaggregation, 2-step MeanFlow distillation, and mixed-precision vocoder tails.</p>
+          <div>
+            <a href="12_streaming-serving-edge.html">Enter Ch 12 →</a>
+            <a href="12_streaming-serving-edge.html#sec-12-2">Disaggregated Engines</a>
+            <a href="12_streaming-serving-edge.html#sec-12-3">Quantization Law</a>
+          </div>
+        </article>
+        <article>
+          <h3>03 · Four Red Lines, License Audit &amp; 6-Layer Triage</h3>
+          <p>Prevent mismatched benchmark comparisons and inflated <code>SIM-r</code> scores with the hard-constraint Pareto selection tree and four-layer license matrix; diagnose live latency spikes, echo loops, or quality cliffs top-down with Appendix B.</p>
+          <div>
+            <a href="13_evaluation-benchmarks-selection.html">Ch 13 · Eval &amp; Selection →</a>
+            <a href="20_appendix-guide.html">Appendix B · Fault Triage →</a>
+            <a href="20_appendix-guide.html#sec-20-3">Jump to §20.3 Triage Tree</a>
+          </div>
+        </article>
+      </div>
+      <div class="course-bridge">
+        <a href="research/04_serving_edge_and_voice_agents.html">HB-04 Source Handbook · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit Deep Dive →</a>
+        <a class="course-bridge-down" href="#main-content">↓ Continue Reading: Full 24-Document Overview, Figure 0 &amp; Complete Chapter Table</a>
+      </div>
+    </div>
+  </section>
+</div>
+
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Overview &amp; Navigation</span>
       <span class="lang-pill">
-        <a href="../site/index.html">简体中文</a>
+        <a href="../site/index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    <h1>Omni, Speech &amp; Audio Language Models and Real-Time Voice Agents: Overview &amp; Navigation</h1>
+    <div id="main-content" class="content" tabindex="-1">
+      <h2>Omni, Speech &amp; Audio Language Models and Real-Time Voice Agents: Overview &amp; Navigation</h2>
 <p>You whisper to your phone, "Check tomorrow's flights for me." Before the screen even lights up, the voice assistant has already picked up the hesitation in your pause and begins answering in under half a second. In richer settings, it must watch a live camera feed, notice a whistling kettle in the kitchen, detect urgency in your tone, and yield the floor the instant you interrupt.</p>
 <p>This book starts from one-dimensional acoustic waveform sampling and builds step by step to the mathematical foundations, training and reinforcement learning methods, and real-time systems engineering of speech, general-audio, and omni-modal language models.</p>
 <ul>
@@ -201,13 +1401,13 @@ window.MathJax = {
 <h2 id="sec-1">1. What Kind of Tutorial Is This?</h2>
 <p>Traditional voice interaction relies on a three-stage cascade: automatic speech recognition (ASR), a text large language model (LLM), and text-to-speech synthesis (TTS). Although this pipeline plugs easily into existing text capabilities, it flattens tone, laughter, pauses, and ambient audio into plain text while stacking more than a second of serial waiting time.</p>
 <p>Modern speech, audio, and omni-modal language models bridge acoustic waveforms and semantic reasoning directly. The table below organizes the six core pillars of this book by real-world task, mechanism, and chapter span:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Core Pillar / Real-World Problem Addressed)"><table>
 <thead>
 <tr>
-<th>Core Pillar</th>
-<th>Real-World Problem Addressed</th>
-<th>Key Principles &amp; Core Mechanisms</th>
-<th>Planned Chapters</th>
+<th scope="col">Core Pillar</th>
+<th scope="col">Real-World Problem Addressed</th>
+<th scope="col">Key Principles &amp; Core Mechanisms</th>
+<th scope="col">Planned Chapters</th>
 </tr>
 </thead>
 <tbody>
@@ -248,31 +1448,31 @@ window.MathJax = {
 <td>Chapters 13–18</td>
 </tr>
 </tbody>
-</table>
-<p>Before turning to formal equations, examine Figure 0 below. Generated deterministically by the repository's zero-GPU quickstart script, it places the three foundational tensions of this book side by side:</p>
-<p><img alt="Figure 0: Modality rate mismatch, RVQ bitrate-distortion trade-off, and full-duplex latency comparison" src="../figures_en/fig00_omni_overview.png" /></p>
-<p>When reading Figure 0, trace the causal chain connecting all three panels:</p>
+</table></div>
+<p>Before turning to formal equations, examine <a class="fig-ref" href="#fig-0">Figure 0</a> below. Generated deterministically by the repository's zero-GPU quickstart script, it places the three foundational tensions of this book side by side:</p>
+<figure id="fig-0" class="book-figure"><a class="figure-original" href="../figures_en/fig00_omni_overview.png" title="Open full-size figure"><img alt="Figure 0: Modality rate mismatch, RVQ bitrate-distortion trade-off, and full-duplex latency comparison" src="../figures_en/fig00_omni_overview.png" /></a><figcaption>Figure 0: Modality rate mismatch, RVQ bitrate-distortion trade-off, and full-duplex latency comparison</figcaption></figure>
+<p>When reading <a class="fig-ref" href="#fig-0">Figure 0</a>, trace the causal chain connecting all three panels:</p>
 <ul>
 <li><strong>(a) Modality rate mismatch</strong>: A 24 kHz raw waveform carries 24,000 samples per second. Log-Mel spectrograms reduce this to 100 frames/s, self-supervised encoders to 50 frames/s, and modern neural audio codecs to 12.5 frames/s—still roughly three times the rate of natural spoken text (about 4 tokens/s). Bridging these three orders of magnitude is the central subject of Chapters 2–3.</li>
 <li><strong>(b) 25 Hz multi-stage RVQ bitrate–fidelity trade-off</strong>: On the same 2.56 s four-vowel synthetic speech clip, single-stage quantization ($Q=1$, 50 bps) captures only a coarse spectral envelope with a Mel reconstruction SNR of 3.35 dB. Stacking residual codebooks up to $Q=4$ (200 bps) raises reconstruction SNR monotonically to 9.43 dB while exhibiting clear diminishing marginal returns.</li>
 <li><strong>(c) Cascaded pipeline vs. native full-duplex latency breakdown</strong>: A standard cascaded system waits sequentially through endpointing, transcription, first LLM token, first synthesized audio packet, and network buffering, totaling 1150 ms end to end. A native full-duplex model advances paired causal codec streams directly, cutting latency to 320 ms—close to the natural human conversational gap of roughly 200 ms.</li>
 </ul>
 <blockquote>
-<p><strong>Scope &amp; Reproducibility Note</strong>: The quantization curve in Figure 0 is computed from a fixed-seed synthetic vowel sequence to isolate the bitrate–distortion relationship cleanly without background noise. Quantitative results for real neural audio codecs and foundation models are compiled separately in Chapter 13 with date-stamped snapshots.</p>
+<p><strong>Scope &amp; Reproducibility Note</strong>: The quantization curve in <a class="fig-ref" href="#fig-0">Figure 0</a> is computed from a fixed-seed synthetic vowel sequence to isolate the bitrate–distortion relationship cleanly without background noise. Quantitative results for real neural audio codecs and foundation models are compiled separately in Chapter 13 with date-stamped snapshots.</p>
 </blockquote>
 <hr />
 <h2 id="sec-2">2. Overview of All 24 Core Documents and 7 Research Handbooks</h2>
 <p>The tutorial enforces strict three-layer separation. Twenty-four core chapters cover durable principles, step-by-step derivations, hand-worked anchor examples, and failure boundaries. Seven Layer-2 research handbooks dissect real multi-GPU training/serving recipes and upstream source repositories, while Layer-3 maintains machine contracts, lockfiles, and cross-platform tests.</p>
 <p>The repository includes all <strong>24 core chapters, 7 source-code research handbooks, 35 zero-GPU pure-NumPy kernels, 331 exercises, 143 numbered figures, 102 shared-gain audition WAV clips, and 6 zero-install interactive browser labs</strong>:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (No. / Canonical File)"><table>
 <thead>
 <tr>
-<th>No.</th>
-<th>Canonical File</th>
-<th>Difficulty</th>
-<th>Prerequisite Gate</th>
-<th>Core Topics</th>
-<th>Status</th>
+<th scope="col">No.</th>
+<th scope="col">Canonical File</th>
+<th scope="col">Difficulty</th>
+<th scope="col">Prerequisite Gate</th>
+<th scope="col">Core Topics</th>
+<th scope="col">Status</th>
 </tr>
 </thead>
 <tbody>
@@ -469,7 +1669,7 @@ window.MathJax = {
 <td>Published</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-3">3. Choosing Your Reading Path by Background</h2>
 <p>This tutorial deliberately separates the core introductory spine from deeper frontier topics. Readers from different backgrounds can follow a tailored entry route without reading every appendix up front:</p>
@@ -479,9 +1679,10 @@ window.MathJax = {
 <li><strong>Pure-text LLM engineers</strong>: If you already know self-attention, KV caching, and reinforcement learning, focus in Chapter 0 on sampling, time–frequency analysis, Mel filterbanks, and residual vector quantization. Then prioritize Chapters 1–3, Chapters 9–10 on full-duplex dialogue and client-side pitfalls, and Chapter 12 on heterogeneous quantization.</li>
 <li><strong>Engineering leaders and product architects (weekend executive pass)</strong>: Read the <a href="00a_quickstart.html">Quickstart</a> and Chapter 1 to establish a clean mental model, proceed directly to Chapters 9–10 for latency budgets, barge-in dynamics, and per-minute cost economics, and finish with the four evaluation red lines and selection tree in Chapter 13.</li>
 </ol>
+    </div>
     
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>6bb8be22bf57</code>
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
     </footer>
   </main>
 </div>
@@ -588,9 +1789,9 @@ window.MathJax = {
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -599,7 +1800,7 @@ window.MathJax = {
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -607,7 +1808,7 @@ window.MathJax = {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -671,7 +1872,7 @@ window.MathJax = {
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -685,8 +1886,47 @@ window.MathJax = {
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -704,6 +1944,99 @@ window.MathJax = {
     if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+<script>(() => {
+  const peer = document.querySelector(".course-lang");
+  if (peer) {
+    const rawHref = peer.getAttribute("href");
+    if (rawHref && !rawHref.startsWith("#")) {
+      const sharedAnchors = new Set([
+        "course-home",
+        "course-cases",
+        "course-tasks",
+        "course-labs",
+        "course-path",
+        "course-engineering",
+        "main-content",
+      ]);
+      function keepCoursePosition() {
+        let anchor = location.hash.slice(1);
+        try {
+          anchor = decodeURIComponent(anchor);
+        } catch {
+          // Literal percent signs remain valid in fragment identifiers.
+        }
+        const base = rawHref.split("#", 1)[0];
+        const section = anchor ? document.getElementById(anchor) : null;
+        const keep = section && (section.closest(".course") || sharedAnchors.has(anchor));
+        peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
+      }
+      keepCoursePosition();
+      window.addEventListener("hashchange", keepCoursePosition);
+    }
+  }
+
+  const scene = document.querySelector(".course-demo");
+  if (scene) {
+    const switches = scene.querySelector(".course-switch");
+    const arrival = scene.querySelector(".course-arrival");
+    const modeButtons = [...scene.querySelectorAll("[data-course-mode]")];
+    const replay = scene.querySelector("[data-course-replay]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const modeNotes = {
+      duplex:
+        "Active mode: Native Thinker-Talker full-duplex (320 ms). Causal 12.5 Hz codec frames advance paired text and acoustic streams in parallel, cutting V2V latency 3.59x while preserving tone, laughter, and prosody.",
+      cascade:
+        "Active mode: Classic three-stage cascade (1150 ms). VAD endpointing (300 ms), ASR finalization (200 ms), LLM first token (350 ms), TTS first packet (220 ms), and network jitter (80 ms) stack serially while flattening paralinguistics at the text bottleneck.",
+      bargein:
+        "Active mode: Five-state barge-in with KV rollback. Front-end NLMS-AEC suppresses speaker echo by 30.6 dB; a gentle listener backchannel at 450 ms stays in DUAL mode without halting, whereas a decisive barge-in at 970 ms yields and rolls back KV state within 150 ms.",
+    };
+
+    if (switches) switches.hidden = false;
+
+    function animate() {
+      scene.classList.remove("course-playing");
+      if (reduced.matches) return;
+      void scene.offsetWidth;
+      scene.classList.add("course-playing");
+    }
+
+    function motionPreferenceChanged() {
+      if (replay) replay.hidden = reduced.matches;
+      animate();
+    }
+
+    for (const button of modeButtons) {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.courseMode;
+        if (!mode || !modeNotes[mode]) return;
+        scene.dataset.mode = mode;
+        for (const option of modeButtons) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
+        if (arrival) arrival.textContent = modeNotes[mode];
+        animate();
+      });
+    }
+
+    if (replay) replay.addEventListener("click", animate);
+    if (typeof reduced.addEventListener === "function") {
+      reduced.addEventListener("change", motionPreferenceChanged);
+    }
+    motionPreferenceChanged();
+  }
+
+  // Mutual exclusion across all A/B audition players: never overlap clips, zero autoplay.
+  const clips = [...document.querySelectorAll(".course audio")];
+  for (const clip of clips) {
+    clip.addEventListener("play", () => {
+      for (const other of clips) {
+        if (other !== clip && !other.paused) other.pause();
+      }
+    });
+  }
 })();
 </script>
 </body>

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "figure": "fig23_ch04_moe_active_params.png",
+  "chapter": "ch04",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "models": [
+      {
+        "name": "Moshi-7B (Dense)",
+        "total_b": 7.7,
+        "active_b": 7.7,
+        "active_pct": 100.0,
+        "is_moe": false,
+        "bf16_vram_gb": 15.4
+      },
+      {
+        "name": "MiMo-Audio-7B (Dense)",
+        "total_b": 8.2,
+        "active_b": 8.2,
+        "active_pct": 100.0,
+        "is_moe": false,
+        "bf16_vram_gb": 16.4
+      },
+      {
+        "name": "MiniCPM-o 4.5 (Dense)",
+        "total_b": 9.0,
+        "active_b": 9.0,
+        "active_pct": 100.0,
+        "is_moe": false,
+        "bf16_vram_gb": 18.0
+      },
+      {
+        "name": "Qwen2.5-Omni-7B (Dense)",
+        "total_b": 11.0,
+        "active_b": 11.0,
+        "active_pct": 100.0,
+        "is_moe": false,
+        "bf16_vram_gb": 22.0
+      },
+      {
+        "name": "Ming-Lite-Omni (MoE)",
+        "total_b": 19.0,
+        "active_b": 2.8,
+        "active_pct": 14.73684211,
+        "is_moe": true,
+        "bf16_vram_gb": 38.0
+      },
+      {
+        "name": "Qwen3-Omni-30B (MoE)",
+        "total_b": 30.5,
+        "active_b": 3.3,
+        "active_pct": 10.81967213,
+        "is_moe": true,
+        "bf16_vram_gb": 61.0
+      },
+      {
+        "name": "Ming-Flash-Omni 2.0",
+        "total_b": 100.0,
+        "active_b": 6.1,
+        "active_pct": 6.1,
+        "is_moe": true,
+        "bf16_vram_gb": 200.0
+      },
+      {
+        "name": "LongCat-Flash-Omni",
+        "total_b": 560.0,
+        "active_b": 27.0,
+        "active_pct": 4.82142857,
+        "is_moe": true,
+        "bf16_vram_gb": 1120.0
+      }
+    ]
+  }
+}

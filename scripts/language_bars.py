@@ -25,8 +25,11 @@ RS_EN = ROOT / "codes" / "chapters" / "ch00" / "research_en"
 _SUFFIXED = (
     "AGENTS.md",
     "README.md",
+    "scripts/README.md",
+    "codes/chapters/README.md",
     "codes/chapters/ch00/COVERAGE.md",
     "codes/chapters/ch00/THIRD_PARTY.md",
+    "codes/chapters/ch00/upstream/README.md",
     "assets/readme/lab/README.md",
 )
 
@@ -84,7 +87,7 @@ def sync(check: bool) -> list[str]:
                 if check:
                     problems.append(f"language bar missing or stale: {path.relative_to(ROOT)}")
                 else:
-                    path.write_text(new, encoding="utf-8")
+                    path.write_text(new, encoding="utf-8", newline="\n")
     return problems
 
 

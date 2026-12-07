@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "figure": "fig39_ch07_mech_interp_probing_sae.png",
+  "chapter": "ch07",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "layers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "p_acoustic": [
+      0.88,
+      0.91,
+      0.89,
+      0.84,
+      0.77,
+      0.68,
+      0.61,
+      0.56,
+      0.53,
+      0.52,
+      0.54,
+      0.58
+    ],
+    "p_phonetic": [
+      0.42,
+      0.54,
+      0.66,
+      0.76,
+      0.84,
+      0.9,
+      0.92,
+      0.91,
+      0.88,
+      0.81,
+      0.72,
+      0.6
+    ],
+    "p_semantic": [
+      0.22,
+      0.28,
+      0.36,
+      0.47,
+      0.58,
+      0.69,
+      0.78,
+      0.85,
+      0.9,
+      0.91,
+      0.86,
+      0.68
+    ],
+    "sae_operating_point": {
+      "alpha": 1.25,
+      "halluc_remaining_pct": 29.81322005,
+      "halluc_drop_pct": 70.18677995,
+      "clean_delta_wer_pp": 0.00717572
+    }
+  }
+}

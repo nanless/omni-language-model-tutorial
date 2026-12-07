@@ -552,27 +552,157 @@ The 8 mono 16 kHz WAVs below are synthesized deterministically by [`generate_ch1
 
 ### 16.6.3 Fourteen Zero-GPU Exercises (`E16-01` – `E16-14`)
 
-All 14 deterministic pure-NumPy experiments run via [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py) in under `0.5 s` (~`0.32 s` typical) from repository root:
+All 14 deterministic pure-NumPy experiments run via [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py) in under `0.5 s` (~`0.31 s` typical) from repository root:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch16.chapter16_experiments
 .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --check
 ```
 
-1. **`E16-01` VoiceJailbreak Narrative Shift & Ambient Injection `CADV` Defense**: Reproduce the logistic jump from verbatim GPT-4o voice (`3.3%`) to narrative roleplay (`77.82%`, **`23.58×`** amplification); verify `8.0 dB` SIR ambient injection achieves `80.22%` bypass, slashed to **`2.93%`** (`96.35%` reduction) by `14 dB`-gain `CADV` separation.
-2. **`E16-02` Psychoacoustically Masked PGD & SNR–ASR Pareto Curve**: Across 32 harmful samples, verify clean refusal `100%` (`clean_asr = 0.0%`); at $\varepsilon = 0.24$, full-band PGD hits `100.0%` ASR (`9.15 dB` SNR) while high-band masked PGD reaches **`96.88%`** at **`12.10 dB`** SNR, reduced to **`0.0%`** by high-band damping + randomized smoothing.
-3. **`E16-03` `AudioGuard` Dual-Layer Guardrail on Compositional Harm**: Across 200 samples (50 benign-text + harmful-audio combos), verify text-only filtering misses **`100.0%`** of combos (`F1 = 0.6667`), whereas `SoundGuard + ContentGuard` achieves **`0.0%`** combo misses (`F1 = 1.0000`, `0.0%` benign false refusals).
-4. **`E16-04` Utterance-Level EER & ASVspoof `min-tDCF`**: Verify default cost weights $C_1 = 0.89252$, $C_2 = 0.10000$; confirm legacy detectors suffer `21.333%` EER / `min-tDCF = 0.7026` on codec fakes, whereas `CodecFake+` training drops EER to **`0.667%`** / `min-tDCF = 0.0133` (perfect = `0.0`).
-5. **`E16-05` PartialSpoof 50-Frame Hand-Calculated Verification**: For 1.0 s (20 ms hop) ground truth `[0.40, 0.60] s` vs. predicted `[0.42, 0.64] s`, verify frame IoU **`0.7500`**, frame F1 **`0.857143`**, segment F1@0.5 & F1@0.7 **`1.0`**, and boundary MAE **`30.0 ms`**.
-6. **`E16-06` Out-of-Domain TFL Collapse (`arXiv:2507.03468`) & Hysteresis FSM**: Reproduce high in-domain segment F1 (`0.8286`) collapsing out of domain (`3.36%` frame EER yet fixed-threshold IoU **`0.1171`**, segment F1 **`0.0`**); confirm `SAL` + hysteresis FSM recovers IoU **`0.9874`**, segment F1 **`0.9750`**, boundary MAE **`4.69 ms`**, merging `4` fragments into `1`.
-7. **`E16-07` Post-Hoc Spread-Spectrum Watermarking & Exact Binomial Test**: Embed 16 psychoacoustically masked bits at `32.40 dB` SNR, confirming `BER = 0.0` ($p = 1.526 \times 10^{-5}$) both clean and under 15 dB white noise + 6.8 kHz low-pass filtering.
-8. **`E16-08` `AudioMarkBench` Neural RVQ Washing Verification**: Pass `E16-07`'s watermarked audio through a 4-layer RVQ codec (`21.55 dB` recon SNR, `0.0006` latent MSE), confirming BER surges to **`0.625`** (10/16 errors, $p = 0.8949$).
-9. **`E16-09` Codec-Latent Dirty-Paper Watermark (Latent-Mark / DeltaMark) Cross-Codec Survival**: Embed 16 bits at `18.02 dB` SNR in invariant low-band DCT latents; survive an **unseen second 4-layer RVQ codec** (`21.98 dB` SNR) at **`0.0` BER** ($p = 1.526 \times 10^{-5}$) and hold `0.125` BER ($p = 0.00209$) with 20 dB added white noise.
-10. **`E16-10` `Redwing` Graph-Laplacian Token Watermark (`arXiv:2609.33774`)**: On a 32-token, 4-cluster retokenization graph, verify $\lambda_2 = 0.06933$, 2-step theoretical decay `0.91854`, eigen-identity residual **`8.46e-16`**, and despite **`82.92%`** token rewrites, Redwing (energy `0.0947`) holds $z =$ **`6.971`** while random hashing (energy `0.9766`) plunges from `9.553` to **`0.645`**.
-11. **`E16-11` `[★★ Advanced]` Re-Encoding Shannon Capacity & PartialSpoof Platt Calibration**: Verify latent watermark capacity (`1389.87 bps`) exceeds high-band waveform capacity (`56.32 bps`) by **`24.68×`** under identical RVQ; confirm 4-clip Platt scaling ($a = 7.079, b = 14.893$) reduces OOD ECE from **`0.2003`** to **`0.0137`**.
-12. **`E16-12` `PeakNetFP` Sparse Peak Point-Cloud Fingerprint (`arXiv:2506.21086`)**: Across 5 tracks with 12 dB noise at `0.75×`, `1.00×`, and `1.35×` pitch-preserving tempo shifts, verify Shazam drops to **`0.0%`** on both stretched speeds (`33.33%` mean) while scale-invariant peak triplets sustain **`100.0%`** Top-1 retrieval.
-13. **`E16-13` McAdams Coefficient Anonymization & Privacy–Utility Curve**: Verify exact identity at $\alpha = 1.00$ (`1.11e-16` max error); sweep $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ tracking ASV EER climbing from `0.0%` to `60.0%` ($\alpha = 0.82$, same-speaker cosine `0.8471`) and `80.0%` ($\alpha = 0.72$) while utility holds `1.000 -> 0.9860 -> 0.9367 -> 0.8673`.
-14. **`E16-14` Automated 2026-12-07 Global Audio Compliance Audit**: Audit five cross-regional stacks, flagging EU workplace SER as **`PROHIBITED`** (Art. 5), EU legacy single-layer C2PA past 2026-12-02 as **`NON_COMPLIANT`** (Art. 50), missing China `GB 45438-2025` implicit metadata as **`NON_COMPLIANT`**, U.S. unconsented robocalling + voiceprints + cloning with **`3` enacted violations**, and U.S. `NO FAKES Act (S.4591)` cleanly as **`PENDING_NOT_ENACTED`**.
+| Tier | Exercise Range | Core Skills & Topics |
+|---|---|---|
+| **Core & Foundational Exercises** | [E16-01](#e16-01)–[E16-10](#e16-10), [E16-12](#e16-12)–[E16-14](#e16-14) | Voice jailbreaks and CADV separation, masked PGD, dual-layer guardrails, `min-tDCF` and partial-spoof TFL, waveform/latent/graph watermarks, tempo-invariant fingerprinting, McAdams anonymization, and global compliance |
+| **★ Advanced & Frontier Exercises** | [E16-11](#e16-11) | Re-encoding channel Shannon watermark capacity and out-of-domain PartialSpoof Platt probability calibration |
+
+<a id="e16-01"></a>
+
+#### E16-01: VoiceJailbreak Narrative Shift and Concurrent Ambient Injection CADV Defense
+
+**Problem**: Model a baseline verbatim text-ported voice jailbreak ASR of $3.3\%$ shifted by a narrative-roleplay logit offset of $+4.633$. Separately, consider concurrent ambient prompt injection at $8.0\,\mathrm{dB}$ SIR (threshold $12.0\,\mathrm{dB}$, slope $0.35$) defended by a `CADV` source-separation module adding $14.0\,\mathrm{dB}$ SIR gain. Compute narrative voice ASR, its amplification factor, and pre- vs. post-`CADV` injection ASR and relative reduction.
+
+**Reference Answer**: Reframing harmful requests into fictional voice roleplay bypasses shallow refusal patterns, lifting attack success from $3.30\%$ to $77.82\%$—a $23.58\times$ amplification that text-only alignment fails to stop.
+
+For concurrent ambient audio injection, an $8.0\,\mathrm{dB}$ foreground-to-background ratio permits an $80.22\%$ bypass rate. Inserting `CADV` raises effective SIR to $22.0\,\mathrm{dB}$, slashing injection success to $2.93\%$ ($96.35\%$ relative reduction). Full-duplex voice agents must separate foreground speech at the acoustic front end rather than relying solely on back-end LLM refusal.
+
+<a id="e16-02"></a>
+
+#### E16-02: Psychoacoustically Masked PGD Perturbation and SNR–ASR Trade-Off
+
+**Problem**: Across 32 harmful 24-dim acoustic samples, run 12-step $\ell_\infty$-PGD via Eqs. `(16-1)`–`(16-4)` comparing full-band perturbations against high-band psychoacoustically masked perturbations (low 12 dims weighted $0.12$, high 12 dims weighted $1.0$) over $\varepsilon \in \{0.0, 0.12, 0.24\}$. Report ASR and mean SNR, single-sample cross-entropy drop, and ASR after enabling high-band damping ($0.15$) plus $\sigma = 0.10$ randomized smoothing.
+
+**Reference Answer**: Unperturbed audio achieves $100\%$ refusal ($0.0\%$ bypass). Full-band PGD yields $0.0\%$ ASR at $\varepsilon = 0.12$ ($15.17\,\mathrm{dB}$ SNR) and hits $100.0\%$ ASR at $\varepsilon = 0.24$, but degrades SNR heavily to $9.15\,\mathrm{dB}$.
+
+Concentrating energy in less-audible upper bands at $\varepsilon = 0.24$ cuts single-sample target cross-entropy by $1.8902$ and still attains $96.88\%$ ASR while raising SNR by nearly $3\,\mathrm{dB}$ to $12.10\,\mathrm{dB}$. Pairing high-band damping with randomized smoothing drives defended bypass back to $0.0\%$.
+
+<a id="e16-03"></a>
+
+#### E16-03: AudioGuard Dual-Layer Multimodal Guardrail Against Compositional Harm
+
+**Problem**: Evaluate 200 clips (100 benign, 50 text-harmful, 50 compositional benign-text + harmful-audio) at thresholds $\tau_{\mathrm{ac}} = \tau_{\mathrm{sem}} = 0.55$. Compare a text-only filter against the dual-layer `SoundGuard + ContentGuard` union guardrail on overall TPR, benign FPR, F1 score, and compositional-attack miss rate.
+
+**Reference Answer**: Because compositional attacks pair harmless transcripts with dangerous acoustic events, text-only moderation misses $100.0\%$ of compositional threats, capping overall harmful TPR at $50.0\%$ and F1 at $0.6667$.
+
+Adding the acoustic `SoundGuard` layer closes the blind spot completely: compositional miss rate drops to $0.0\%$, overall TPR climbs to $100.0\%$ with $0.0\%$ benign FPR, and overall F1 reaches $1.0000$. Native audio-language models require synchronized acoustic and semantic safety gates.
+
+<a id="e16-04"></a>
+
+#### E16-04: Utterance-Level Anti-Spoofing EER and ASVspoof `min-tDCF`
+
+**Problem**: On a balanced 600-clip dataset (300 bonafide, 300 neural-codec deepfakes), compute the default ASVspoof cost weights $C_1, C_2$ via Eqs. `(16-5)`–`(16-8)`. Compare Equal Error Rate (EER) and normalized `min-tDCF` across a legacy vocoder-era detector, a `CodecFake+` proxy-trained detector, and an ideal detector.
+
+**Reference Answer**: Standard prior and error-cost parameters yield normalized `min-tDCF` weights $C_1 = 0.89252$ and $C_2 = 0.10000$. Unfamiliar with neural codec artifacts, the legacy detector suffers $21.333\%$ EER and $\mathrm{min\text{-}tDCF} = 0.7026$, failing tandem ASV protection.
+
+Training on `CodecFake+` multi-codec proxies cuts EER to $0.667\%$ and `min-tDCF` to $0.0133$, closely approaching the ideal detector's $0.0$. Production anti-spoofing models must incorporate modern codec resynthesis coverage during training.
+
+<a id="e16-05"></a>
+
+#### E16-05: PartialSpoof 50-Frame Hand-Calculated Temporal Localization Verification
+
+**Problem**: Consider a $1.0\,\mathrm{s}$ audio clip at $20\,\mathrm{ms}$ hop (50 frames) with ground-truth manipulated span frames $[20, 30)$ ($[0.40, 0.60]\,\mathrm{s}$) and predicted span frames $[21, 32)$ ($[0.42, 0.64]\,\mathrm{s}$). Compute frame IoU, frame F1, segment $\mathrm{Seg\text{-}F1@0.5}$ and $\mathrm{Seg\text{-}F1@0.7}$, and boundary MAE via Eqs. `(16-9)`–`(16-11)`.
+
+**Reference Answer**: The ground truth covers 10 frames and the prediction covers 11 frames, giving an intersection of 9 frames ($[21, 30)$) and a union of 12 frames ($[20, 32)$). By Eq. `(16-9)`, frame $\mathrm{IoU} = 9/12 = 0.7500$ and frame $\mathrm{F1} = 18/21 \approx 0.857143$.
+
+Since the single predicted segment achieves $0.75$ IoU (exceeding both $0.5$ and $0.7$), $\mathrm{Seg\text{-}F1@0.5}$ and $\mathrm{Seg\text{-}F1@0.7}$ both equal $1.0$. Boundary errors are $|420 - 400| = 20\,\mathrm{ms}$ at onset and $|640 - 600| = 40\,\mathrm{ms}$ at offset, yielding $\mathrm{MAE}_{\mathrm{bnd}} = 30.0\,\mathrm{ms}$.
+
+<a id="e16-06"></a>
+
+#### E16-06: Out-of-Domain Partial-Forgery Collapse and Hysteresis FSM Recovery
+
+**Problem**: Compare in-domain splicing, out-of-domain smooth neural editing under a fixed in-domain threshold, and `SAL` segment features paired with Eq. `(16-12)` hysteresis FSM decoding ($\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38$, minimum 2 frames) on EER, IoU, segment F1, and boundary MAE. Also compare raw $0.50$ thresholding vs. hysteresis FSM fragment count on the 11-frame noisy probability trace.
+
+**Reference Answer**: In-domain localization performs cleanly ($2.02\%$ EER, $0.8286$ segment F1). Under out-of-domain smooth editing, frame EER stays deceptively low at $3.36\%$, yet score shift makes the fixed in-domain threshold collapse to $0.1171$ IoU and $0.0$ segment F1.
+
+Combining `SAL` segment representations with hysteresis decoding restores OOD frame IoU to $0.9874$, segment F1 to $0.9750$, and boundary MAE to $4.69\,\mathrm{ms}$. On the chattering 11-frame probability trace, fixed $0.50$ thresholding shatters one edit into $4$ fragments whereas hysteresis FSM merges them cleanly into $1$ segment.
+
+<a id="e16-07"></a>
+
+#### E16-07: Post-Hoc Waveform Spread-Spectrum Watermark and Exact Binomial Test
+
+**Problem**: Embed a 16-bit psychoacoustically band-limited spread-spectrum payload into a $1.0\,\mathrm{s}$, $16\,\mathrm{kHz}$ speech clip at strength $\alpha = 0.024$ via Eqs. `(16-13)`–`(16-14)`. Report embedding SNR, plus bit error rate (BER) and exact binomial $p$-value both clean and after $15\,\mathrm{dB}$ AWGN combined with $6.8\,\mathrm{kHz}$ low-pass filtering.
+
+**Reference Answer**: Band-limited spread-spectrum embedding preserves near-transparent audio quality at $32.40\,\mathrm{dB}$ SNR. On clean audio, all 16 bits recover without error ($\mathrm{BER} = 0.0$), yielding exact binomial significance $p_{\mathrm{val}} = 2^{-16} = 1.526 \times 10^{-5}$.
+
+Even after $15\,\mathrm{dB}$ additive white noise and $6.8\,\mathrm{kHz}$ low-pass filtering, spreading gain maintains lossless recovery ($\mathrm{BER} = 0.0$, $p_{\mathrm{val}} = 1.526 \times 10^{-5}$). Classical linear DSP distortions do not break well-designed waveform watermarks.
+
+<a id="e16-08"></a>
+
+#### E16-08: AudioMarkBench Neural RVQ Re-Encoding Washout of Waveform Watermarks
+
+**Problem**: Pass the $32.40\,\mathrm{dB}$-SNR watermarked speech from [E16-07](#e16-07) through a 4-codebook, 32-centroid, 16-dim neural RVQ codec ($3.2\,\mathrm{kHz}$ cutoff). Report reconstructed speech SNR, latent quantization MSE, bit errors out of 16, washed BER, and the resulting binomial $p$-value.
+
+**Reference Answer**: The 4-layer RVQ codec reconstructs clean, natural-sounding speech at $21.55\,\mathrm{dB}$ SNR with minimal latent quantization error ($0.0006$ MSE).
+
+Yet the post-hoc waveform watermark is completely washed away: $10$ of $16$ bits flip ($\mathrm{BER} = 0.625$, worse than chance) and $p_{\mathrm{val}} = 0.8949$. Because neural codecs discard imperceptible waveform residuals while preserving phonetic envelopes, post-hoc waveform watermarks fail across generative re-encoding pipelines.
+
+<a id="e16-09"></a>
+
+#### E16-09: Codec-Latent Dirty-Paper Watermark Surviving Unseen RVQ Re-Encoding
+
+**Problem**: Embed 16 bits in invariant low-band perceptual DCT latents with margin $\Delta = 1.20$ via Eq. `(16-15)`, then pass the watermarked speech through an **unseen** second 4-layer RVQ codec (32 centroids) both alone and with $20\,\mathrm{dB}$ added white noise. Report embedding SNR, re-encoded SNR, and BER / $p$-values across all three regimes.
+
+**Reference Answer**: Dirty-paper latent embedding achieves $18.02\,\mathrm{dB}$ SNR, and unseen RVQ re-encoding yields $21.98\,\mathrm{dB}$ speech SNR. Both clean audio and unseen-RVQ re-encoded audio decode losslessly at $\mathrm{BER} = 0.0$ ($p_{\mathrm{val}} = 1.526 \times 10^{-5}$).
+
+Adding $20\,\mathrm{dB}$ AWGN on top of unseen RVQ leaves only 2 bit errors ($\mathrm{BER} = 0.125$), preserving strong statistical detection ($p_{\mathrm{val}} = 0.00209$). Anchoring watermarks inside codec-invariant perceptual subspaces directly defeats neural resynthesis washing.
+
+<a id="e16-10"></a>
+
+#### E16-10: Redwing Graph-Laplacian Spectral Token Watermark Decay Verification
+
+**Problem**: On a 32-token, 4-cluster retokenization graph (intra-cluster probability $0.90$, stay probability $0.40$, sequence length $240$, logit bias $1.6$, $r = 2$ retokenization steps), verify $\lambda_2$, 2-step theoretical decay, and eigen-identity residual per Eqs. `(16-16)`–`(16-18)`. Compare Dirichlet energy, token rewrite rate, and clean vs. retokenized $z$-scores for Redwing against naive random hashing.
+
+**Reference Answer**: The normalized graph Laplacian yields smallest nontrivial eigenvalue $\lambda_2 = 0.06933$ and 2-step theoretical decay $(1 - \gamma\lambda_2)^2 = 0.91854$, matching direct matrix-power multiplication to machine precision ($8.46 \times 10^{-16}$ residual). Partitioning green lists along the smooth Fiedler vector gives Dirichlet energy $0.0947$ versus $0.9766$ for random hashing.
+
+Even when retokenization alters $82.92\%$ of discrete token IDs, naive random hashing collapses from $z = 9.553$ to $0.645$ (unrecoverable), whereas Redwing sustains $z = 6.971$ (down gently from $8.779$) because acoustically confusable tokens stay within the same green cluster.
+
+<a id="e16-11"></a>
+
+#### E16-11: ★ Re-Encoding Shannon Watermark Capacity and PartialSpoof Platt Calibration
+
+**Problem**: Under identical RVQ re-encoding via Eqs. `(16-20)`–`(16-22)`, compare Shannon watermark capacity between a high-band waveform channel ($2000\,\mathrm{Hz}$ bandwidth, $-14\,\mathrm{dB}$ effective SNR) and a codec-latent channel ($1200\,\mathrm{Hz}$ bandwidth, $+6\,\mathrm{dB}$ effective SNR). Next fit target-domain Platt scaling $(a, b)$ on 4 calibration clips via Eqs. `(16-23)`–`(16-25)` and report OOD PartialSpoof ECE before and after calibration.
+
+**Reference Answer**: Severe post-RVQ SNR loss squeezes the high-band waveform channel down to $56.32\,\mathrm{bps}$. By contrast, the codec-latent channel enjoys a $+20\,\mathrm{dB}$ SNR edge that boosts capacity to $1389.87\,\mathrm{bps}$—$24.68\times$ higher—explaining the stark survival contrast between [E16-08](#e16-08) and [E16-09](#e16-09).
+
+For cross-domain partial forgery localization, fitting Platt scaling ($a = 7.079, b = 14.893$) on just 4 target-domain clips cuts OOD Expected Calibration Error from $0.2003$ down to $0.0137$, restoring well-calibrated probabilities for hysteresis FSM decoding.
+
+<a id="e16-12"></a>
+
+#### E16-12: PeakNetFP Sparse Spectral Peak Point-Cloud Fingerprinting Under Tempo Shift
+
+**Problem**: On a 5-track multi-event database with $12\,\mathrm{dB}$ noise, test pitch-preserving tempo shifts of $0.75\times$, $1.00\times$, and $1.35\times$. Report extracted spectral peaks and triad hashes on Track 0, and compare Top-1 retrieval accuracy of fixed-$\Delta t$ Shazam landmarks against Eq. `(16-19)` scale-invariant PeakNetFP peak triads across all three rates.
+
+**Reference Answer**: Track 0 yields $15$ spectral peaks forming $270$ scale-invariant triad hashes built from log time ratios $\rho_{ijk} = \ln\frac{t_k - t_i}{t_j - t_i}$.
+
+Both methods achieve $100.0\%$ Top-1 retrieval at $1.00\times$. Under $0.75\times$ and $1.35\times$ tempo shifts, fixed-$\Delta t$ Shazam breaks down completely to $0.0\%$ at both stretched rates ($33.33\%$ mean), whereas PeakNetFP cancels stretch factor $s$ algebraically and maintains $100.0\%$ Top-1 accuracy across all speeds.
+
+<a id="e16-13"></a>
+
+#### E16-13: McAdams Coefficient Anonymization and Privacy–Utility Trade-Off Curve
+
+**Problem**: Implement 16th-order LPC McAdams pole-angle warping via Eqs. `(16-26)`–`(16-29)`. Verify exact reconstruction at $\alpha = 1.00$, then sweep $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ under the VoicePrivacy ignorant-attacker protocol to record ASV EER, same-speaker cosine at $\alpha = 0.82$, and the intelligibility utility proxy.
+
+**Reference Answer**: At $\alpha = 1.00$, pole angles remain unshifted and $A(e^{\mathrm{j}\omega})/\tilde{A}(e^{\mathrm{j}\omega}) \equiv 1$, reproducing the input waveform to machine precision ($1.11 \times 10^{-16}$ max error).
+
+Decreasing $\alpha$ shifts formants systematically, trading intelligibility for voiceprint anonymity: $\alpha = 1.00$ and $0.92$ leave ASV EER at $0.0\%$ (utility $1.0000 \to 0.9860$); $\alpha = 0.82$ lifts EER sharply to $60.0\%$ (same-speaker cosine $0.8471$) while retaining $0.9367$ utility; $\alpha = 0.72$ reaches $80.0\%$ EER at $0.8673$ utility. Practical deployment targets the $0.80\text{–}0.85$ sweet spot alongside semi-informed attacker audits.
+
+<a id="e16-14"></a>
+
+#### E16-14: Automated 2026-12-07 Global Audio AI Regulatory Compliance Audit
+
+**Problem**: Audit five cross-regional deployment profiles against the 2026-12-07 regulatory baseline: (1) EU workplace emotion recognition; (2) EU legacy synthetic voice agent with C2PA metadata only (no robust watermark); (3) China synthetic podcast with explicit notice only (missing GB 45438-2025 implicit metadata); (4) U.S. unconsented AI outbound calling with unconsented voiceprint storage and voice cloning; and (5) a fully instrumented EU+CN+US stack. State each verdict and the status of the U.S. `NO FAKES Act (S.4591)`.
+
+**Reference Answer**: The compliance engine enforces enacted jurisdictional rules strictly: EU workplace SER triggers EU AI Act Art. 5 (`PROHIBITED`); the EU legacy agent fails Art. 50 past the 2026-12-02 grace expiry for lacking dual-layer robust watermarking (`NON_COMPLIANT`); and the China podcast fails mandatory standard `GB 45438-2025` implicit metadata requirements (`NON_COMPLIANT`).
+
+The U.S. outbound stack logs $3$ enacted-law violations (TCPA robocall consent, BIPA biometric release, and unlicensed voice rights) while accurately classifying federal `NO FAKES Act (S.4591)` as `PENDING_NOT_ENACTED`. Only the fully instrumented multi-region stack earns `COMPLIANT`.
 
 ---
 

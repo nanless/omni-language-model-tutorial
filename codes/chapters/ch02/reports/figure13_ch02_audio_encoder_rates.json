@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "figure": "fig13_ch02_audio_encoder_rates.png",
+  "chapter": "ch02",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "encoders": [
+      {
+        "name": "Whisper-v3 / turbo",
+        "native_hz": 50.0,
+        "llm_hz": 50.0,
+        "compression_x": 1.0
+      },
+      {
+        "name": "HuBERT / WavLM",
+        "native_hz": 50.0,
+        "llm_hz": 50.0,
+        "compression_x": 1.0
+      },
+      {
+        "name": "w2v-BERT 2.0",
+        "native_hz": 50.0,
+        "llm_hz": 50.0,
+        "compression_x": 1.0
+      },
+      {
+        "name": "Qwen2.5-Omni Enc",
+        "native_hz": 50.0,
+        "llm_hz": 25.0,
+        "compression_x": 2.0
+      },
+      {
+        "name": "MiniCPM-o 4.5 Enc",
+        "native_hz": 50.0,
+        "llm_hz": 10.0,
+        "compression_x": 5.0
+      },
+      {
+        "name": "Voxtral Realtime",
+        "native_hz": 50.0,
+        "llm_hz": 12.5,
+        "compression_x": 4.0
+      },
+      {
+        "name": "FastConformer / Parakeet",
+        "native_hz": 12.5,
+        "llm_hz": 12.5,
+        "compression_x": 1.0
+      },
+      {
+        "name": "Phi-4-Multimodal Enc",
+        "native_hz": 12.5,
+        "llm_hz": 12.5,
+        "compression_x": 1.0
+      },
+      {
+        "name": "Qwen3-Omni AuT",
+        "native_hz": 12.5,
+        "llm_hz": 12.5,
+        "compression_x": 1.0
+      },
+      {
+        "name": "Ultravox (Whisper+Stack8)",
+        "native_hz": 50.0,
+        "llm_hz": 6.25,
+        "compression_x": 8.0
+      }
+    ]
+  }
+}

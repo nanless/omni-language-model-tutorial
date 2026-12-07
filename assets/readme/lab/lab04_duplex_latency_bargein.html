@@ -16,8 +16,13 @@
   body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.66 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
   main { max-width:58rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.5rem); }
   .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.9rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
+  .top-nav a:hover { text-decoration:underline; }
+  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
+  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
+  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
+  .vol-warn { font-size:.86rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.36rem; padding:.44rem .75rem; margin:.65rem 0 .45rem; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
   h1 { font-size:clamp(1.75rem,4.2vw,2.45rem); line-height:1.15; margin:.35rem 0 .55rem; color:#14171A; }
   h2 { font-size:1.1rem; margin:0 0 .55rem; color:#181B1F; }
@@ -33,26 +38,36 @@
   button.barge:hover { background:var(--b); color:#fff; }
   label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.35rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.3rem; font-size:.92rem; }
   input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); }
-  .bar-stack { display:flex; height:28px; border-radius:4px; overflow:hidden; border:1px solid #262A30; margin:.65rem 0; font-size:11px; color:#fff; font-weight:700; }
-  .bar-stack span { display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; }
+  .bar-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.2rem .6rem; margin:.65rem 0 .32rem; font-size:.82rem; color:var(--muted); }
+  .bar-total { font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .bar-stack { display:flex; height:28px; border-radius:4px; overflow:hidden; border:1px solid #262A30; background:var(--stone); margin:0 0 .55rem; font-size:11px; color:#fff; font-weight:700; font-variant-numeric:tabular-nums; }
+  .bar-stack .bar-seg { display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; flex:0 0 auto; }
+  .bar-stack .bar-seg + .bar-seg { box-shadow:inset 1px 0 0 rgba(255,255,255,.32); }
+  .bar-legend { display:flex; flex-wrap:wrap; gap:.38rem .48rem; margin:0 0 .7rem; }
+  .legend-item { display:inline-flex; align-items:center; gap:.35rem; padding:.22rem .52rem; border-radius:.34rem; background:var(--panel-soft); border:1px solid var(--line); font-size:.8rem; line-height:1.35; color:var(--ink); max-width:100%; }
+  .legend-swatch { width:10px; height:10px; border-radius:2px; flex:0 0 auto; border:1px solid rgba(28,30,33,.2); }
+  .legend-name { font-weight:620; }
+  .legend-val { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .fsm-row { display:flex; gap:.45rem; flex-wrap:wrap; margin:.7rem 0; }
   .fsm-pill { padding:.25rem .65rem; border-radius:999px; border:1px solid var(--line-strong); background:var(--panel-soft); font-size:.84rem; font-family:ui-monospace,monospace; }
   .fsm-pill.active { background:var(--ok); color:#fff; border-color:var(--ok); font-weight:700; }
   .fsm-pill.err { background:var(--b); color:#fff; border-color:var(--b); font-weight:700; }
   .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.91rem; margin-top:.75rem; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .log { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.84rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.7rem .85rem; min-height:110px; line-height:1.55; }
+  .log { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.84rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.7rem .85rem; min-height:110px; line-height:1.58; white-space:pre-wrap; word-break:break-word; }
+  .log.is-ready { color:var(--muted); }
   @media (max-width:760px) { .grid-two { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
-  <nav class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
-      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
-      <a href="../../../site/00a_quickstart.html" data-i18n="backQuick">返回 15 分钟入门前哨 →</a>
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/00a_quickstart.html" data-site-page="00a_quickstart.html" data-i18n="backQuick">15 分钟入门前哨</a>
+      <a href="../../../site/09_full-duplex-dialogue.html" data-site-page="09_full-duplex-dialogue.html" data-i18n="backCh9">第 9 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en">English</button>
+    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 04</p>
@@ -63,13 +78,15 @@
   <div class="grid-two">
     <section aria-labelledby="c-h">
       <h2 id="c-h" data-i18n="step1">01 / 选择语音智能体架构并模拟对话</h2>
-      <div class="actions">
+      <div class="actions" role="group" aria-labelledby="c-h">
         <button type="button" data-mode="cascaded" aria-pressed="true" data-i18n="mCas">级联管线 (1150 ms)</button>
         <button type="button" data-mode="duplex" aria-pressed="false" data-i18n="mDup">原生全双工 (320 ms)</button>
       </div>
+      <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。</div>
       <div class="actions">
         <button type="button" id="runBtn" data-i18n="runTurn">▶ 发送一轮用户提问</button>
         <button type="button" id="bargeBtn" class="barge" data-i18n="bargeIn">✋ 立即打断 / 回馈词</button>
+        <button type="button" id="resetBtn" data-i18n="resetBtn">↺ 重置</button>
       </div>
       <label class="toggle">
         <input id="cafeToggle" type="checkbox">
@@ -86,48 +103,121 @@
         <span class="fsm-pill" data-st="SPEAK">SPEAK</span>
         <span class="fsm-pill" data-st="DUAL">DUAL</span>
       </div>
-      <div id="latencyBar" class="bar-stack"></div>
-      <div id="summaryBox" class="note-box"></div>
+      <div class="bar-head">
+        <span id="barScaleLabel" class="bar-scale"></span>
+        <span id="barTotalBadge" class="bar-total"></span>
+      </div>
+      <div id="latencyBar" class="bar-stack" role="img"></div>
+      <div id="latencyLegend" class="bar-legend" role="list"></div>
+      <div id="summaryBox" class="note-box" aria-live="polite"></div>
     </section>
   </div>
 
   <section aria-labelledby="l-h">
     <h2 id="l-h" data-i18n="step3">03 / 实时事件时间线与打断回滚追踪</h2>
-    <div id="eventLog" class="log"></div>
+    <div id="eventLog" class="log" aria-live="polite"></div>
   </section>
 </main>
+<script id="lab-model">
+const Lab4 = (function () {
+  "use strict";
+  const HUMAN_TURN_GAP_MS = 200;
+  const BEEP_GAIN = 0.06; // Fixed explicit low gain across all WebAudio cue tones (no autoplay)
+  const CASCADED_STAGES = [
+    { id: "vad", n: "VAD 300", zh: "声学 VAD 静音判定", en: "Acoustic VAD Endpointing", v: 300, c: "#4E5968" },
+    { id: "asr", n: "ASR 200", zh: "流式 ASR 定稿", en: "Streaming ASR Finalize", v: 200, c: "#1F5A92" },
+    { id: "llm", n: "LLM 350", zh: "LLM 首词 (TTFT)", en: "LLM First Token (TTFT)", v: 350, c: "#B84A2E" },
+    { id: "tts", n: "TTS 220", zh: "TTS 首包合成", en: "TTS First Chunk", v: 220, c: "#9A6B19" },
+    { id: "net", n: "Net 80", zh: "网络往返 (Net)", en: "Network RTT", v: 80, c: "#7A4B7B" }
+  ];
+  const DUPLEX_STAGES = [
+    { id: "codec", n: "Codec 80", zh: "因果 Codec 编码", en: "Causal Codec Frame", v: 80, c: "#237263" },
+    { id: "dual", n: "Dual 100", zh: "双流主干推理", en: "Dual-Stream Backbone", v: 100, c: "#1F5A92" },
+    { id: "voc", n: "Voc 60", zh: "因果声码器", en: "Causal Vocoder", v: 60, c: "#9A6B19" },
+    { id: "net", n: "Net 80", zh: "网络往返 (Net)", en: "Network RTT", v: 80, c: "#7A4B7B" }
+  ];
+
+  function computePipeline(mode) {
+    const isCascaded = mode === "cascaded";
+    const stages = isCascaded ? CASCADED_STAGES : DUPLEX_STAGES;
+    const totalMs = stages.reduce((acc, s) => acc + s.v, 0);
+    const cascadedTotalMs = CASCADED_STAGES.reduce((acc, s) => acc + s.v, 0);
+    const duplexTotalMs = DUPLEX_STAGES.reduce((acc, s) => acc + s.v, 0);
+    return {
+      mode: isCascaded ? "cascaded" : "duplex",
+      stages,
+      totalMs,
+      cascadedTotalMs,
+      duplexTotalMs,
+      speedupVsCascaded: cascadedTotalMs / totalMs,
+      ratioToHuman: totalMs / HUMAN_TURN_GAP_MS
+    };
+  }
+
+  function simulateBargeIn(mode, cafe) {
+    const isCascaded = mode === "cascaded";
+    if (cafe) {
+      if (isCascaded) {
+        return { mode: "cascaded", cafe: true, nextFsm: "LISTEN", isError: true, flushedBuffer: true, truncatedMs: 620, outcome: "false_barge_in" };
+      }
+      return { mode: "duplex", cafe: true, nextFsm: "DUAL", isError: false, flushedBuffer: false, truncatedMs: 0, outcome: "backchannel_continue" };
+    }
+    return { mode: isCascaded ? "cascaded" : "duplex", cafe: false, nextFsm: "LISTEN", isError: false, flushedBuffer: true, truncatedMs: 0, outcome: "true_barge_in" };
+  }
+
+  return { HUMAN_TURN_GAP_MS, BEEP_GAIN, CASCADED_STAGES, DUPLEX_STAGES, computePipeline, simulateBargeIn };
+})();
+</script>
 <script>
 (function () {
   "use strict";
-  let state = { mode: "cascaded", cafe: false, lang: "zh", fsm: "IDLE", timers: [] };
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+    } catch (_) {}
+    return "zh";
+  }
+
+  let state = { mode: "cascaded", cafe: false, lang: detectInitialLang(), fsm: "IDLE", timers: [], logs: [] };
 
   const I18N = {
     zh: {
-      backHome: "← 返回课程首页",
-      backQuick: "返回 15 分钟入门前哨 →",
+      pageTitle: "Lab 4 · 全双工打断与 V2V 延迟瀑布实验室",
+      navLabel: "课程导航",
+      backHome: "← 中文课程站",
+      backQuick: "15 分钟入门前哨",
+      backCh9: "第 9 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 04",
       title: "为什么 1 秒延迟会毁掉自然对话？",
       intro: "人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，触发一轮对话并尝试中途点击“立即打断”，对比两种架构的等待瀑布与五态机反应。",
       step1: "01 / 选择语音智能体架构并模拟对话",
       mCas: "级联管线 (1150 ms)",
       mDup: "原生全双工 (320 ms)",
+      volWarn: "🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。",
       runTurn: "▶ 发送一轮用户提问",
       bargeIn: "✋ 立即打断 / 回馈词",
+      resetBtn: "↺ 重置",
       cafeLabel: "关键反例：咖啡馆噪声 + 用户说“嗯/对”回馈词（非真实打断）",
       step2: "02 / 全双工五态机与当前总延迟",
       step3: "03 / 实时事件时间线与打断回滚追踪"
     },
     en: {
-      backHome: "← Course Home",
-      backQuick: "15-Min Quickstart →",
+      pageTitle: "Lab 4 · Full-Duplex Barge-In & V2V Latency Lab",
+      navLabel: "Course navigation",
+      backHome: "← English Site",
+      backQuick: "15-Min Quickstart",
+      backCh9: "Chapter 9 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 04",
       title: "Why Does a 1-Second Latency Break Natural Conversation?",
       intro: "Human face-to-face turn gaps average ~200 ms. Toggle Cascaded vs. Native Full-Duplex, start a turn, and trigger a mid-utterance barge-in to watch latency stages and the 5-state duplex FSM.",
       step1: "01 / Pick Voice Agent Mode & Simulate Turn",
       mCas: "Cascaded (1150 ms)",
       mDup: "Native Full-Duplex (320 ms)",
+      volWarn: "🔊 Volume Safety Notice: Lower your volume first. Autoplay is disabled; clicking Send or Barge-In plays a brief fixed low-gain (0.06) WebAudio cue tone to mark first-packet onset.",
       runTurn: "▶ Send User Utterance",
       bargeIn: "✋ Barge-In / Backchannel",
+      resetBtn: "↺ Reset",
       cafeLabel: "Key Counterexample: Café Noise + User Backchannel ('Uh-huh', non-interrupting)",
       step2: "02 / 5-State Duplex FSM & Latency Breakdown",
       step3: "03 / Live Event Timeline & Barge-In Context Rollback"
@@ -142,7 +232,7 @@
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.frequency.value = freq;
-      g.gain.value = 0.06;
+      g.gain.value = Lab4.BEEP_GAIN;
       osc.connect(g); g.connect(ctx.destination);
       osc.start();
       setTimeout(() => { osc.stop(); ctx.close(); }, ms);
@@ -161,31 +251,95 @@
     });
   }
 
-  function log(line) {
+  function renderLog() {
     const el = document.getElementById("eventLog");
-    el.textContent += (el.textContent ? "\n" : "") + line;
+    if (state.logs.length === 0) {
+      const pipe = Lab4.computePipeline(state.mode);
+      const isZh = state.lang === "zh";
+      const modeName = isZh
+        ? (state.mode === "cascaded" ? "级联管线" : "原生全双工")
+        : (state.mode === "cascaded" ? "Cascaded" : "Native Full-Duplex");
+      el.className = "log is-ready";
+      el.textContent = isZh
+        ? `就绪（${modeName}，端到端 ${pipe.totalMs} ms）：点击“▶ 发送一轮用户提问”运行对话仿真，或在发声途中点击“✋ 立即打断 / 回馈词”观察延迟、五态机与回滚日志。`
+        : `Ready (${modeName}, ${pipe.totalMs} ms V2V): click "▶ Send User Utterance" to run a turn simulation, or trigger "✋ Barge-In / Backchannel" mid-utterance to inspect latency, FSM transitions, and rollback logs.`;
+      return;
+    }
+    el.className = "log";
+    el.textContent = state.logs.map(entry => entry[state.lang]).join("\n");
+  }
+
+  function log(zhLine, enLine) {
+    state.logs.push({ zh: zhLine, en: enLine });
+    renderLog();
+  }
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    const nav = document.getElementById("topNav");
+    if (nav) nav.setAttribute("aria-label", dict.navLabel);
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(a => {
+      a.setAttribute("href", siteBase + a.dataset.sitePage);
+    });
+    renderLog();
   }
 
   function renderStatic() {
     const bar = document.getElementById("latencyBar");
+    const legend = document.getElementById("latencyLegend");
+    const scaleLabel = document.getElementById("barScaleLabel");
+    const totalBadge = document.getElementById("barTotalBadge");
     const box = document.getElementById("summaryBox");
     const zh = state.lang === "zh";
-    const parts = state.mode === "cascaded"
-      ? [
-          { n: "VAD 300", v: 300, c: "#4E5968" },
-          { n: "ASR 200", v: 200, c: "#1F5A92" },
-          { n: "LLM 350", v: 350, c: "#B84A2E" },
-          { n: "TTS 220", v: 220, c: "#B88428" },
-          { n: "Net 80", v: 80, c: "#7A4B7B" }
-        ]
-      : [
-          { n: "Codec 80", v: 80, c: "#237263" },
-          { n: "Dual 100", v: 100, c: "#1F5A92" },
-          { n: "Voc 60", v: 60, c: "#B88428" },
-          { n: "Net 80", v: 80, c: "#7A4B7B" }
-        ];
-    const total = parts.reduce((a, b) => a + b.v, 0);
-    bar.innerHTML = parts.map(p => `<span style="width:${(p.v / 1150) * 100}%;background:${p.c}">${p.n}</span>`).join("");
+    const pipe = Lab4.computePipeline(state.mode);
+    const total = pipe.totalMs;
+    const saved = pipe.cascadedTotalMs - total;
+
+    if (scaleLabel) {
+      scaleLabel.textContent = zh
+        ? `延迟瀑布（按 ${pipe.cascadedTotalMs} ms 级联基准等比例绘制）`
+        : `Latency waterfall (scaled to ${pipe.cascadedTotalMs} ms cascade baseline)`;
+    }
+    if (totalBadge) {
+      totalBadge.textContent = zh
+        ? (saved > 0 ? `总计 ${total} ms · 省 ${saved} ms` : `总计 ${total} ms`)
+        : (saved > 0 ? `Total ${total} ms · −${saved} ms` : `Total ${total} ms`);
+    }
+
+    bar.innerHTML = pipe.stages.map(p => {
+      const name = zh ? p.zh : p.en;
+      const trackPct = (p.v / pipe.cascadedTotalMs) * 100;
+      const sharePct = (p.v / total) * 100;
+      const tip = `${name}: ${p.v} ms (${sharePct.toFixed(1)}%)`;
+      const segText = trackPct >= 14 ? `${p.v} ms` : "";
+      return `<span class="bar-seg" style="width:${trackPct.toFixed(3)}%;background:${p.c}" title="${tip}" aria-label="${tip}">${segText}</span>`;
+    }).join("");
+    bar.setAttribute(
+      "aria-label",
+      zh
+        ? `端到端语音延迟堆叠条：当前总计 ${total} ms，对比基准 ${pipe.cascadedTotalMs} ms`
+        : `End-to-end voice latency stacked bar: ${total} ms total against ${pipe.cascadedTotalMs} ms baseline`
+    );
+
+    if (legend) {
+      legend.setAttribute("aria-label", zh ? "各阶段延迟图例" : "Latency stage legend");
+      legend.innerHTML = pipe.stages.map(p => {
+        const name = zh ? p.zh : p.en;
+        const sharePct = (p.v / total) * 100;
+        return `<span class="legend-item" role="listitem"><span class="legend-swatch" style="background:${p.c}" aria-hidden="true"></span><span class="legend-name">${name}</span><span class="legend-val">${p.v} ms (${sharePct.toFixed(1)}%)</span></span>`;
+      }).join("");
+    }
 
     if (state.cafe && state.mode === "cascaded") {
       box.className = "note-box alert";
@@ -195,70 +349,90 @@
     } else if (state.mode === "duplex") {
       box.className = "note-box";
       box.textContent = zh
-        ? `当前总延迟 ${total} ms（较级联快 3.59×）。原生双流模型在 DUAL 态边听边说，可结合语义与韵律区分“嗯”类回馈词与真实打断。`
-        : `Total V2V: ${total} ms (3.59x faster than cascaded). Dual-stream model listens while speaking in DUAL state, distinguishing backchannels from true interruptions.`;
+        ? `当前总延迟 ${total} ms（较级联快 ${pipe.speedupVsCascaded.toFixed(2)}×）。原生双流模型在 DUAL 态边听边说，可结合语义与韵律区分“嗯”类回馈词与真实打断。`
+        : `Total V2V: ${total} ms (${pipe.speedupVsCascaded.toFixed(2)}x faster than cascaded). Dual-stream model listens while speaking in DUAL state, distinguishing backchannels from true interruptions.`;
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `当前总延迟 ${total} ms（约为人类自然停顿 200 ms 的 5.75 倍），串行等待 VAD 静音超时与 ASR 定稿是主要延迟来源。`
-        : `Total V2V: ${total} ms (~5.75x human ~200 ms gap). Serial VAD endpointing and ASR finalization dominate the critical path.`;
+        ? `当前总延迟 ${total} ms（约为人类自然停顿 200 ms 的 ${pipe.ratioToHuman.toFixed(2)} 倍），串行等待 VAD 静音超时与 ASR 定稿是主要延迟来源。`
+        : `Total V2V: ${total} ms (~${pipe.ratioToHuman.toFixed(2)}x human ~200 ms gap). Serial VAD endpointing and ASR finalization dominate the critical path.`;
     }
+    if (state.logs.length === 0) renderLog();
   }
 
   document.getElementById("runBtn").addEventListener("click", () => {
     clearTimers();
-    document.getElementById("eventLog").textContent = "";
-    const zh = state.lang === "zh";
+    state.logs = [];
+    renderLog();
     setFsm("LISTEN");
-    log(zh ? "[t=0 ms] 用户结束提问，进入 LISTEN -> WAIT" : "[t=0 ms] User finishes utterance: LISTEN -> WAIT");
+    log("[t=0 ms] 用户结束提问，进入 LISTEN -> WAIT", "[t=0 ms] User finishes utterance: LISTEN -> WAIT");
     if (state.mode === "cascaded") {
-      state.timers.push(setTimeout(() => { setFsm("WAIT"); log(zh ? "[t=300 ms] 声学 VAD 静音超时确认句末" : "[t=300 ms] VAD silence timeout confirms EOT"); }, 300));
-      state.timers.push(setTimeout(() => { log(zh ? "[t=500 ms] 流式 ASR 定稿完成 -> 发送文本至 LLM" : "[t=500 ms] Streaming ASR finalized -> dispatch to LLM"); }, 500));
-      state.timers.push(setTimeout(() => { log(zh ? "[t=850 ms] LLM 首词到达 (TTFT) -> 切句送入 TTS" : "[t=850 ms] LLM TTFT -> chunked to TTS"); }, 850));
-      state.timers.push(setTimeout(() => { setFsm("SPEAK"); beep(520, 120); log(zh ? "[t=1150 ms] 扬声器播放首包语音 (TTFA=1150 ms) — 可尝试点击打断" : "[t=1150 ms] First audio packet played (V2V=1150 ms) — try barge-in"); }, 1150));
+      state.timers.push(setTimeout(() => { setFsm("WAIT"); log("[t=300 ms] 声学 VAD 静音超时确认句末", "[t=300 ms] VAD silence timeout confirms EOT"); }, 300));
+      state.timers.push(setTimeout(() => { log("[t=500 ms] 流式 ASR 定稿完成 -> 发送文本至 LLM", "[t=500 ms] Streaming ASR finalized -> dispatch to LLM"); }, 500));
+      state.timers.push(setTimeout(() => { log("[t=850 ms] LLM 首词到达 (TTFT) -> 切句送入 TTS", "[t=850 ms] LLM TTFT -> chunked to TTS"); }, 850));
+      state.timers.push(setTimeout(() => { setFsm("SPEAK"); beep(520, 120); log("[t=1150 ms] 扬声器播放首包语音 (TTFA=1150 ms) — 可尝试点击打断", "[t=1150 ms] First audio packet played (V2V=1150 ms) — try barge-in"); }, 1150));
     } else {
-      state.timers.push(setTimeout(() => { setFsm("WAIT"); log(zh ? "[t=80 ms] 12.5 Hz 因果 Codec 首帧编码完成" : "[t=80 ms] 12.5 Hz causal codec frame ready"); }, 80));
-      state.timers.push(setTimeout(() => { log(zh ? "[t=180 ms] 双流主干预测轮次转换并输出首组音频 token" : "[t=180 ms] Dual-stream backbone predicts turn yield & emits audio tokens"); }, 180));
-      state.timers.push(setTimeout(() => { setFsm("SPEAK"); beep(660, 120); log(zh ? "[t=320 ms] 因果声码器首包发声 (V2V=320 ms) — 接近人类自然停顿" : "[t=320 ms] Causal vocoder plays first packet (V2V=320 ms)"); }, 320));
+      state.timers.push(setTimeout(() => { setFsm("WAIT"); log("[t=80 ms] 12.5 Hz 因果 Codec 首帧编码完成", "[t=80 ms] 12.5 Hz causal codec frame ready"); }, 80));
+      state.timers.push(setTimeout(() => { log("[t=180 ms] 双流主干预测轮次转换并输出首组音频 token", "[t=180 ms] Dual-stream backbone predicts turn yield & emits audio tokens"); }, 180));
+      state.timers.push(setTimeout(() => { setFsm("SPEAK"); beep(660, 120); log("[t=320 ms] 因果声码器首包发声 (V2V=320 ms) — 接近人类自然停顿", "[t=320 ms] Causal vocoder plays first packet (V2V=320 ms)"); }, 320));
     }
   });
 
   document.getElementById("bargeBtn").addEventListener("click", () => {
     clearTimers();
-    const zh = state.lang === "zh";
-    if (state.cafe) {
-      if (state.mode === "cascaded") {
-        setFsm("LISTEN", true);
-        beep(240, 160);
-        log(zh ? "[反例触发] 用户仅轻声附和“嗯”，但纯声学 VAD 误判为打断！已粗暴清空 TTS 缓冲并截断 620 ms 未播历史。" : "[Counterexample] User only said 'uh-huh', yet acoustic VAD triggered a false barge-in, flushing TTS buffer!");
-      } else {
-        setFsm("DUAL");
-        beep(740, 90);
-        log(zh ? "[全双工处理] 进入 DUAL 态：双流语义判定“嗯”为非打断回馈词，继续平稳播报不丢上下文。" : "[Full-Duplex] Entered DUAL state: recognized 'uh-huh' as a non-interrupting backchannel and continued smoothly.");
-      }
+    const res = Lab4.simulateBargeIn(state.mode, state.cafe);
+    setFsm(res.nextFsm, res.isError);
+    if (res.outcome === "false_barge_in") {
+      beep(240, 160);
+      log(
+        "[反例触发] 用户仅轻声附和“嗯”，但纯声学 VAD 误判为打断！已粗暴清空 TTS 缓冲并截断 620 ms 未播历史。",
+        "[Counterexample] User only said 'uh-huh', yet acoustic VAD triggered a false barge-in, flushing TTS buffer and dropping 620 ms!"
+      );
+    } else if (res.outcome === "backchannel_continue") {
+      beep(740, 90);
+      log(
+        "[全双工处理] 进入 DUAL 态：双流语义判定“嗯”为非打断回馈词，继续平稳播报不丢上下文。",
+        "[Full-Duplex] Entered DUAL state: recognized 'uh-huh' as a non-interrupting backchannel and continued smoothly."
+      );
     } else {
-      setFsm("LISTEN");
       beep(390, 110);
-      log(zh ? "[真实打断] 立即停止扬声器播放，并按实际已播毫秒数执行 conversation.item.truncate 回滚未播文本，防止大模型产生幻影记忆。" : "[True Barge-In] Stopped playback and truncated unplayed assistant tokens from history to prevent phantom context.");
+      log(
+        "[真实打断] 立即停止扬声器播放，并按实际已播毫秒数执行 conversation.item.truncate 回滚未播文本，防止大模型产生幻影记忆。",
+        "[True Barge-In] Stopped playback and truncated unplayed assistant tokens from history to prevent phantom context."
+      );
     }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    clearTimers();
+    state.logs = [];
+    setFsm("IDLE");
+    renderLog();
   });
 
   document.querySelectorAll("button[data-mode]").forEach(btn => {
     btn.addEventListener("click", () => {
+      clearTimers();
       state.mode = btn.dataset.mode;
+      state.logs = [];
+      setFsm("IDLE");
       document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       renderStatic();
+      renderLog();
     });
   });
   document.getElementById("cafeToggle").addEventListener("change", e => { state.cafe = e.target.checked; renderStatic(); });
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
-    const dict = I18N[state.lang];
-    document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
     renderStatic();
   });
+  applyLang();
   renderStatic();
 })();
 </script>

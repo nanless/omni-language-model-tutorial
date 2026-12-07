@@ -1,0 +1,388 @@
+"""Adversarial quality-gate regression tests (positive invariants + negative mutation tests).
+
+Covers:
+1. `scripts/portable_figure_report_checks.py` positive baseline (143 ZH, 143 EN, 88 reports,
+   37 oracles, 555 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+   / in-memory copies (NEVER modifying real repository files).
+2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
+   unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
+3. Course Home, README SVGs, language bars, chapter anchors, and browser labs `--check` gates.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from PIL import Image
+from PIL.PngImagePlugin import PngInfo
+
+from codes.chapters.ch00.io_contracts import strict_json_loads
+from codes.chapters.ch00.upstream import fetch_upstreams
+from scripts import portable_figure_report_checks as pfrc
+
+ROOT = Path(__file__).resolve().parent.parent
+FETCH_SCRIPT = ROOT / "codes" / "chapters" / "ch00" / "upstream" / "fetch_upstreams.py"
+LOCK_FILE = ROOT / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
+
+
+def _copy_png_with_text(
+    src_path: Path,
+    dst_path: Path,
+    *,
+    overrides: dict[str, str] | None = None,
+    convert_mode: str | None = None,
+) -> None:
+    """Copy a PNG into a temporary path while preserving or overriding tEXt provenance chunks."""
+    with Image.open(src_path) as img:
+        raw_info = dict(img.info)
+        meta = PngInfo()
+        for key, val in raw_info.items():
+            if key in pfrc.PNG_STANDARD_INFO_KEYS or not isinstance(val, str):
+                continue
+            new_val = overrides[key] if (overrides and key in overrides) else val
+            meta.add_text(key, new_val)
+        if overrides:
+            for key, val in overrides.items():
+                if key not in raw_info:
+                    meta.add_text(key, val)
+        out_img = img.convert(convert_mode) if convert_mode else img.copy()
+        out_img.save(dst_path, format="PNG", pnginfo=meta)
+
+
+class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
+    """Positive & negative mutation coverage for `scripts/portable_figure_report_checks.py`."""
+
+    def test_positive_full_baseline_check(self) -> None:
+        summary = pfrc.run_portable_figure_report_checks(root=ROOT, check_en=True)
+        self.assertTrue(summary["ok"], f"Unexpected figure/report errors: {summary['errors'][:5]}")
+        self.assertEqual(summary["error_count"], 0)
+        self.assertEqual(summary["errors"], [])
+
+        verified = summary["verified"]
+        self.assertEqual(verified["zh_figures"], 143)
+        self.assertEqual(verified["zh_quant_figures"], 88)
+        self.assertEqual(verified["zh_concept_figures"], 55)
+        self.assertEqual(verified["en_figures"], 143)
+        self.assertEqual(verified["en_quant_figures"], 88)
+        self.assertEqual(verified["en_concept_figures"], 55)
+        self.assertEqual(verified["reports"], 88)
+        self.assertEqual(verified["report_oracles"], 37)
+        self.assertEqual(verified["numeric_schema_paths"], 555)
+        self.assertGreaterEqual(verified["live_digests_checked"], 1500)
+
+    def test_negative_rejects_stale_fig56_4p36_value(self) -> None:
+        contract = pfrc.CONTRACTS_BY_NUMBER[56]
+        assert contract.report_path is not None
+        report_path = ROOT / contract.report_path
+        report = strict_json_loads(report_path.read_bytes())
+
+        # Unmodified report passes cleanly
+        pfrc.validate_single_report(56, copy.deepcopy(report), root=ROOT)
+
+        # Mutated stale 4.36% value MUST be rejected
+        stale = copy.deepcopy(report)
+        stale["metrics"]["guarded_final_wer_pct"] = 4.36
+        with self.assertRaisesRegex(ValueError, r"4\.36|4\.46"):
+            pfrc.validate_single_report(56, stale, root=ROOT)
+
+    def test_negative_rejects_nan_infinity_and_duplicate_json_key(self) -> None:
+        with self.assertRaisesRegex(ValueError, r"duplicate"):
+            strict_json_loads('{"guarded_final_wer_pct": 4.46, "guarded_final_wer_pct": 4.36}')
+        for nonfinite in ('{"x": NaN}', '{"x": Infinity}', '{"x": -Infinity}'):
+            with self.subTest(payload=nonfinite):
+                with self.assertRaises(ValueError):
+                    strict_json_loads(nonfinite)
+
+        # In-memory NaN float inside a real report must be rejected by validate_single_report
+        contract = pfrc.CONTRACTS_BY_NUMBER[0]
+        assert contract.report_path is not None
+        report = strict_json_loads((ROOT / contract.report_path).read_bytes())
+        bad_nan = copy.deepcopy(report)
+        first_key = next(iter(bad_nan["metrics"]))
+        bad_nan["metrics"][first_key] = float("nan")
+        with self.assertRaisesRegex(ValueError, r"non-finite|NaN"):
+            pfrc.validate_single_report(0, bad_nan, root=ROOT)
+
+    def test_negative_rejects_corrupted_source_sha256_and_report_digest_png_text(self) -> None:
+        contract = pfrc.CONTRACTS_BY_NUMBER[0]
+        src_png = ROOT / "figures" / contract.filename
+
+        with tempfile.TemporaryDirectory(prefix="omni-pfrc-neg-") as tmp:
+            tmp_dir = Path(tmp)
+            # 1. Faithful copy passes (control check)
+            good_copy = tmp_dir / "good.png"
+            _copy_png_with_text(src_png, good_copy)
+            pfrc.verify_png_provenance(good_copy, contract, is_en=False, root=ROOT)
+
+            # 2. Corrupted SourceScriptSHA256 rejected
+            bad_src_sha = tmp_dir / "bad_src_sha.png"
+            _copy_png_with_text(src_png, bad_src_sha, overrides={"SourceScriptSHA256": "0" * 64})
+            with self.assertRaisesRegex(ValueError, r"SourceScriptSHA256"):
+                pfrc.verify_png_provenance(bad_src_sha, contract, is_en=False, root=ROOT)
+
+            # 3. Corrupted NumericalReportDigest rejected
+            bad_rep_sha = tmp_dir / "bad_rep_sha.png"
+            _copy_png_with_text(src_png, bad_rep_sha, overrides={"NumericalReportDigest": "f" * 64})
+            with self.assertRaisesRegex(ValueError, r"NumericalReportDigest"):
+                pfrc.verify_png_provenance(bad_rep_sha, contract, is_en=False, root=ROOT)
+
+    def test_negative_rejects_non_palette_rgba_concept_png(self) -> None:
+        contract = pfrc.CONTRACTS_BY_NUMBER[88]
+        self.assertEqual(contract.kind, "concept")
+        src_png = ROOT / "figures" / contract.filename
+
+        with tempfile.TemporaryDirectory(prefix="omni-concept-neg-") as tmp:
+            tmp_dir = Path(tmp)
+            # Control: palette-P copy passes
+            good_p = tmp_dir / "good_p.png"
+            _copy_png_with_text(src_png, good_p)
+            pfrc.verify_png_provenance(good_p, contract, is_en=False, root=ROOT)
+
+            # Mutated RGBA concept PNG with intact provenance MUST be rejected
+            bad_rgba = tmp_dir / "bad_rgba.png"
+            _copy_png_with_text(src_png, bad_rgba, convert_mode="RGBA")
+            with self.assertRaisesRegex(ValueError, r"mode='P'|RGBA"):
+                pfrc.verify_png_provenance(bad_rgba, contract, is_en=False, root=ROOT)
+
+    def test_negative_rejects_cjk_leakage_into_en_png_text_metadata(self) -> None:
+        # Build a miniature isolated temp_root where all digests match so the ONLY failure
+        # triggered inside `verify_png_provenance(..., is_en=True)` is CJK in EN tEXt metadata!
+        real_contract = pfrc.CONTRACTS_BY_NUMBER[88]
+        real_en_png = ROOT / "figures_en" / real_contract.filename
+
+        with tempfile.TemporaryDirectory(prefix="omni-en-cjk-neg-") as tmp:
+            tmp_root = Path(tmp)
+            # Control: unmodified EN copy passes against real ROOT
+            control_png = tmp_root / "control_en.png"
+            _copy_png_with_text(real_en_png, control_png)
+            pfrc.verify_png_provenance(control_png, real_contract, is_en=True, root=ROOT)
+
+            # Synthetic self-consistent temp root with a CJK filename in FigureFilename tEXt
+            src_script = tmp_root / "scripts" / "concept_mock.py"
+            trans_script = tmp_root / pfrc.EN_TRANSLATION_SCRIPT
+            trans_table = tmp_root / pfrc.EN_TRANSLATION_TABLE
+            for p, content in (
+                (src_script, b"# mock concept generator\n"),
+                (trans_script, b"# mock en translator\n"),
+                (trans_table, b'{"schema_version": 1, "exact": {"\xe6\xb5\x8b\xe8\xaf\x95": "Test"}, "figure_overrides": {}}\n'),
+            ):
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(content)
+
+            src_sha = hashlib.sha256(src_script.read_bytes()).hexdigest()
+            trans_sha = hashlib.sha256(trans_script.read_bytes()).hexdigest()
+            table_sha = hashlib.sha256(trans_table.read_bytes()).hexdigest()
+
+            cjk_filename = "fig88_中文泄漏.png"
+            cjk_contract = pfrc.FigureContract(
+                number=88,
+                filename=cjk_filename,
+                kind="concept",
+                source_script="scripts/concept_mock.py",
+                chapter=None,
+                report_path=None,
+                expected_seed=None,
+                expected_inputs=("scripts/concept_mock.py",),
+            )
+            leaked_png = tmp_root / cjk_filename
+            _copy_png_with_text(
+                real_en_png,
+                leaked_png,
+                overrides={
+                    "FigureFilename": cjk_filename,
+                    "SourceScript": "scripts/concept_mock.py",
+                    "SourceScriptDigest": src_sha[:16],
+                    "SourceScriptSHA256": src_sha,
+                    "GeneratorInputs": json.dumps({"scripts/concept_mock.py": src_sha}),
+                    "TranslationScript": pfrc.EN_TRANSLATION_SCRIPT,
+                    "TranslationScriptDigest": trans_sha[:16],
+                    "TranslationScriptSHA256": trans_sha,
+                    "TranslationTableDigest": table_sha[:16],
+                    "TranslationTableSHA256": table_sha,
+                },
+            )
+            with self.assertRaisesRegex(ValueError, r"CJK|fullwidth"):
+                pfrc.verify_png_provenance(leaked_png, cjk_contract, is_en=True, root=tmp_root)
+
+            # Also verify EN translation table gate catches CJK in EN values
+            trans_table.write_text(
+                json.dumps(
+                    {"schema_version": 1, "exact": {"测试": "Leaked 中文 text"}, "figure_overrides": {}},
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            table_errors: list[str] = []
+            pfrc._check_en_translation_table(tmp_root, table_errors)
+            self.assertTrue(
+                any("CJK" in err or "fullwidth" in err for err in table_errors),
+                f"Expected CJK rejection on EN translation table, got {table_errors}",
+            )
+
+
+class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
+    """Tests for `codes/chapters/ch00/upstream/fetch_upstreams.py` and `SOURCES.lock.json`."""
+
+    def _run_fetcher(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(FETCH_SCRIPT), *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+
+    def test_verify_report_valid_and_pinned_real_40_char_shas(self) -> None:
+        proc = self._run_fetcher("--verify", "--report")
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        payload = strict_json_loads(proc.stdout)
+        self.assertTrue(payload["lockfile_valid"])
+        self.assertEqual(payload["lockfile_errors"], [])
+        self.assertGreaterEqual(payload["summary"]["pinned"], 135)
+
+        sha_re = re.compile(r"^[0-9a-f]{40}$")
+        pinned_entries = [r for r in payload["repositories"] if r["fetch_status"] == "pinned"]
+        self.assertEqual(len(pinned_entries), payload["summary"]["pinned"])
+        for entry in pinned_entries:
+            sha = entry["commit_sha"]
+            self.assertIsInstance(sha, str)
+            self.assertRegex(sha, sha_re, f"Invalid commit_sha for {entry['id']}: {sha!r}")
+
+    def test_refuses_non_commercial_research_without_opt_in(self) -> None:
+        # Tier refusal without --allow-non-commercial
+        proc_tier = self._run_fetcher("--dry-run", "--tier", "non_commercial_research")
+        self.assertNotEqual(proc_tier.returncode, 0)
+        self.assertIn("REFUSED", proc_tier.stderr)
+        self.assertIn("--allow-non-commercial", proc_tier.stderr)
+
+        # Find a real pinned non_commercial_research project ID dynamically from lockfile
+        _data, by_id, errors = fetch_upstreams.load_lockfile(LOCK_FILE)
+        self.assertEqual(errors, [])
+        nc_pinned = [
+            e for e in by_id.values()
+            if e["license_tier"] == "non_commercial_research" and e["fetch_status"] == "pinned"
+        ]
+        self.assertTrue(nc_pinned, "Expected at least one pinned non_commercial_research entry")
+        sample_id = str(nc_pinned[0]["id"])
+
+        # Explicit project dry-run refused without --allow-non-commercial
+        proc_no_flag = self._run_fetcher("--dry-run", "--project", sample_id)
+        self.assertNotEqual(proc_no_flag.returncode, 0)
+        self.assertIn("REFUSED", proc_no_flag.stderr)
+
+        # With --allow-non-commercial, dry-run succeeds cleanly
+        proc_opt_in = self._run_fetcher("--dry-run", "--project", sample_id, "--allow-non-commercial")
+        self.assertEqual(proc_opt_in.returncode, 0, msg=proc_opt_in.stderr)
+
+    def test_refuses_closed_api_metadata_only_unconditionally(self) -> None:
+        for extra in ((), ("--allow-non-commercial",)):
+            with self.subTest(extra=extra):
+                proc = self._run_fetcher("--dry-run", "--tier", "closed_api_metadata_only", *extra)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("REFUSED", proc.stderr)
+
+        # Policy function & fetch_entry MUST refuse even with allow_non_commercial=True
+        closed_entry = {
+            "id": "API-01",
+            "name": "Closed Commercial Realtime API",
+            "license_tier": "closed_api_metadata_only",
+            "fetch_status": "metadata_only",
+            "fetch_enabled": False,
+            "commit_sha": None,
+            "url": "https://example.org/closed-api",
+        }
+        refusal = fetch_upstreams.check_fetch_policy(closed_entry, allow_non_commercial=True)
+        self.assertIsNotNone(refusal)
+        self.assertIn("REFUSED", refusal)
+        with tempfile.TemporaryDirectory(prefix="omni-closed-api-") as tmp:
+            with self.assertRaisesRegex(ValueError, r"REFUSED"):
+                fetch_upstreams.fetch_entry(closed_entry, Path(tmp), allow_non_commercial=True)
+
+    def test_refuses_unverified_upstream_entries_cleanly(self) -> None:
+        _data, by_id, errors = fetch_upstreams.load_lockfile(LOCK_FILE)
+        self.assertEqual(errors, [])
+        unverified = [e for e in by_id.values() if e["fetch_status"] == "unverified_upstream"]
+        self.assertTrue(unverified, "Expected unverified_upstream entries in lockfile")
+
+        for entry in unverified:
+            self.assertIsNone(entry["commit_sha"])
+            self.assertFalse(entry["fetch_enabled"])
+            refusal = fetch_upstreams.check_fetch_policy(entry, allow_non_commercial=True)
+            self.assertIsNotNone(refusal)
+            self.assertIn("unverified_upstream", refusal)
+
+        sample_id = str(unverified[0]["id"])
+        proc = self._run_fetcher("--dry-run", "--project", sample_id, "--allow-non-commercial")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("unverified_upstream", proc.stderr)
+
+    def test_sparse_binary_exclusions_and_git_lfs_skip_smudge(self) -> None:
+        exclusions = [p for p in fetch_upstreams.sparse_patterns({}) if p.startswith("!**/")]
+        self.assertGreaterEqual(len(exclusions), 40)
+        for ext in ("wav", "mp3", "pt", "safetensors", "onnx", "gguf", "bin", "zip"):
+            self.assertIn(f"!**/*.{ext}", exclusions)
+        self.assertIn("!**/*.tar.*", exclusions)
+
+        env = fetch_upstreams.clean_git_env()
+        self.assertEqual(env["GIT_LFS_SKIP_SMUDGE"], "1")
+        self.assertEqual(env["GIT_TERMINAL_PROMPT"], "0")
+
+        proc = self._run_fetcher("--dry-run", "--project", "C1-01")
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        self.assertIn("GIT_LFS_SKIP_SMUDGE=1", proc.stdout)
+        self.assertIn("sparse-checkout set --no-cone", proc.stdout)
+        self.assertIn("!**/*.safetensors", proc.stdout)
+
+
+class TestPortablePublicationCheckGates(unittest.TestCase):
+    """Subprocess verification of all portable publication `--check` gates."""
+
+    def _assert_check_passes(self, cmd: list[str]) -> subprocess.CompletedProcess[str]:
+        proc = subprocess.run(
+            cmd,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            msg=f"Command failed: {' '.join(cmd)}\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+        )
+        return proc
+
+    def test_course_home_zh_export_portable_check(self) -> None:
+        self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "course_home" / "export_portable.py"), "--check"])
+
+    def test_course_home_en_export_portable_check(self) -> None:
+        self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "course_home_en" / "export_portable.py"), "--check"])
+
+    def test_generate_readme_svgs_check(self) -> None:
+        self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "generate_readme_svgs.py"), "--check"])
+
+    def test_language_bars_check_78_docs(self) -> None:
+        proc = self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "language_bars.py"), "--check"])
+        self.assertIn("78", proc.stdout)
+
+    def test_chapter_anchors_check(self) -> None:
+        self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "chapter_anchors.py"), "--check"])
+
+    @unittest.skipIf(shutil.which("node") is None, "node runtime not available in PATH")
+    def test_browser_labs_export_check(self) -> None:
+        node_bin = shutil.which("node")
+        assert node_bin is not None
+        proc = self._assert_check_passes([node_bin, str(ROOT / "assets" / "readme" / "lab" / "export-labs.mjs"), "--check"])
+        self.assertIn("All 6 interactive browser labs passed", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

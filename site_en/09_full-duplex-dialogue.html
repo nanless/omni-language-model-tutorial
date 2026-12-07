@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="6bb8be22bf57">
+<meta name="tutorial-source-digest" content="0171019ebacb">
 <title>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -94,10 +184,14 @@ window.MathJax = {
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
@@ -129,24 +223,24 @@ window.MathJax = {
 <div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
 <li><a href="09_full-duplex-dialogue.html" class="active">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 <ul class="toc-sub">
-<li><a href="#sec-9-1">9.1 Human Turn-Taking Dynamics &amp;amp; the Full-Duplex Architecture Hierarchy</a></li>
-<li><a href="#sec-9-1-1">9.1.1 Human TRP Turn-Taking Laws &amp;amp; the 200 ms Cognitive Paradox</a></li>
-<li><a href="#sec-9-1-2">9.1.2 Four Evolution Stages &amp;amp; the Lu et al. L0–L3 Full-Duplex Hierarchy</a></li>
-<li><a href="#sec-9-1-3">9.1.3 Five-State FSM Transitions &amp;amp; Four Overlap Classes: Five-Step Derivation</a></li>
-<li><a href="#sec-9-2">9.2 Acoustic VAD, Semantic/Prosodic EOT &amp;amp; Interruption Rollback</a></li>
-<li><a href="#sec-9-2-1">9.2.1 Acoustic VAD Taxonomy, Schmitt Hysteresis &amp;amp; the Hangover Latency Tax</a></li>
-<li><a href="#sec-9-2-2">9.2.2 Semantic &amp;amp; Prosodic EOT Taxonomy and Adaptive Timeout Derivation</a></li>
-<li><a href="#sec-9-2-3">9.2.3 Speaker-Echo Self-Interruption Loop, NLMS AEC Rescue &amp;amp; Millisecond Context Rollback</a></li>
+<li><a href="#sec-9-1">9.1 Human Turn-Taking Dynamics &amp; the Full-Duplex Architecture Hierarchy</a></li>
+<li><a href="#sec-9-1-1">9.1.1 Human TRP Turn-Taking Laws &amp; the 200 ms Cognitive Paradox</a></li>
+<li><a href="#sec-9-1-2">9.1.2 Four Evolution Stages &amp; the Lu et al. L0–L3 Full-Duplex Hierarchy</a></li>
+<li><a href="#sec-9-1-3">9.1.3 Five-State FSM Transitions &amp; Four Overlap Classes: Five-Step Derivation</a></li>
+<li><a href="#sec-9-2">9.2 Acoustic VAD, Semantic/Prosodic EOT &amp; Interruption Rollback</a></li>
+<li><a href="#sec-9-2-1">9.2.1 Acoustic VAD Taxonomy, Schmitt Hysteresis &amp; the Hangover Latency Tax</a></li>
+<li><a href="#sec-9-2-2">9.2.2 Semantic &amp; Prosodic EOT Taxonomy and Adaptive Timeout Derivation</a></li>
+<li><a href="#sec-9-2-3">9.2.3 Speaker-Echo Self-Interruption Loop, NLMS AEC Rescue &amp; Millisecond Context Rollback</a></li>
 <li><a href="#sec-9-3">9.3 Deep Anatomy of Flagship Full-Duplex Neural Architectures</a></li>
-<li><a href="#sec-9-3-1">9.3.1 Moshi (arXiv:2410.00037): Lock-Step Dual-Stream RQ-Transformer &amp;amp; Inner Monologue</a></li>
-<li><a href="#sec-9-3-2">9.3.2 NVIDIA PersonaPlex-7B (arXiv:2602.06053): Hybrid System Prompt, KV Pinning &amp;amp; 440 Hz Sentinel</a></li>
-<li><a href="#sec-9-3-3">9.3.3 [★★ Advanced] Five-Step Mathematical Anatomy of PersonaPlex KV Pinning &amp;amp; 440 Hz Prefill</a></li>
+<li><a href="#sec-9-3-1">9.3.1 Moshi (arXiv:2410.00037): Lock-Step Dual-Stream RQ-Transformer &amp; Inner Monologue</a></li>
+<li><a href="#sec-9-3-2">9.3.2 NVIDIA PersonaPlex-7B (arXiv:2602.06053): Hybrid System Prompt, KV Pinning &amp; 440 Hz Sentinel</a></li>
+<li><a href="#sec-9-3-3">9.3.3 [★★ Advanced] Five-Step Mathematical Anatomy of PersonaPlex KV Pinning &amp; 440 Hz Prefill</a></li>
 <li><a href="#sec-9-3-4">9.3.4 MiniCPM-o 4.5 (arXiv:2604.27393): 9B On-Device Omni-Flow 1 Hz Active TDM</a></li>
-<li><a href="#sec-9-3-5">9.3.5 SyncLLM, Freeze-Omni, SALMONN-omni &amp;amp; NemotronLabs VoiceChat</a></li>
-<li><a href="#sec-9-4">9.4 [★★ Advanced] Continuous-Time Markov Turn Hazard Rates &amp;amp; Voice Activity Projection (VAP)</a></li>
-<li><a href="#sec-9-5">9.5 Full-Duplex Quantitative Frontier, Licensing &amp;amp; 18 Zero-GPU Exercises</a></li>
-<li><a href="#sec-9-5-1">9.5.1 Full-Duplex-Bench Frontier &amp;amp; the &quot;Realization Gap&quot;</a></li>
-<li><a href="#sec-9-5-2">9.5.2 Four-Layer Open-Source Licensing Traps &amp;amp; Chapter Failure-Boundary Summary</a></li>
+<li><a href="#sec-9-3-5">9.3.5 SyncLLM, Freeze-Omni, SALMONN-omni &amp; NemotronLabs VoiceChat</a></li>
+<li><a href="#sec-9-4">9.4 [★★ Advanced] Continuous-Time Markov Turn Hazard Rates &amp; Voice Activity Projection (VAP)</a></li>
+<li><a href="#sec-9-5">9.5 Full-Duplex Quantitative Frontier, Licensing &amp; 18 Zero-GPU Exercises</a></li>
+<li><a href="#sec-9-5-1">9.5.1 Full-Duplex-Bench Frontier &amp; the &quot;Realization Gap&quot;</a></li>
+<li><a href="#sec-9-5-2">9.5.2 Four-Layer Open-Source Licensing Traps &amp; Chapter Failure-Boundary Summary</a></li>
 <li><a href="#sec-9-5-3">9.5.3 18 Zero-GPU Exercises (E09-01 – E09-18)</a></li>
 <li><a href="#h2-primary-references-and-further-readi">Primary References and Further Reading</a></li>
 </ul>
@@ -197,26 +291,32 @@ window.MathJax = {
 <li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</span>
       <span class="lang-pill">
-        <a href="../site/09_full-duplex-dialogue.html">简体中文</a>
+        <a href="../site/09_full-duplex-dialogue.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    <h1>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</h1>
+    <div class="content">
+      <h1>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</h1>
 <p>Parts I and II established the core representations of speech and audio (Chapters 1–4) and covered single-turn tasks spanning recognition, synthesis, understanding, reasoning, generation, and separation (Chapters 5–8). From this chapter onward we enter Part III—<strong>Real-Time Dialogue, Training &amp; Production Engineering</strong>. We begin with the hardest open problem in spoken human-machine interaction: <strong>enabling a model to listen and speak at the same time, handling turn-taking, backchannels, and natural interruption on a 200-millisecond rhythm</strong>.</p>
 <p>Drop a single-turn "listen first, answer later" pipeline into a phone call or face-to-face conversation, and users immediately notice an awkward walkie-talkie stiffness. A half-second thinking pause triggers an intrusive cut-in. A casual "mm-hmm" halts the system mid-sentence, or speaker echo causes the model to interrupt itself repeatedly. Every one of these failures stems from <strong>treating spoken dialogue as turn-based text chat wrapped in an audio shell</strong>.</p>
 <blockquote>
 <p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes familiarity with Chapter 3 neural codecs (such as Mimi <code>12.5 Hz</code> streaming codebooks) and Chapter 4 multi-stream autoregressive backbones. The chapter follows a dual-track layout: the <strong>core track</strong> covers human turn-taking dynamics, the L0–L3 architectural hierarchy, the five-state decision machine, acoustic VAD vs. semantic EOT, and flagship full-duplex models (Moshi, PersonaPlex-7B, MiniCPM-o 4.5); first-time readers may skip the <code>[★★ Advanced]</code> derivations in <code>§9.3.3</code> and <code>§9.4</code>. All zero-GPU NumPy kernels live in <a href="../codes/chapters/ch09/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> and <a href="../codes/chapters/ch09/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>, with 18 exercises in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a>, 10 deterministic stereo audio demos (<a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a>), and the zero-install browser lab <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In &amp; V2V Latency Waterfall Lab</a>.</p>
-<p><strong>Minimal Metric Box #4 (Full-Duplex Turn-Taking Evaluation; full protocols and leaderboards in Chapter 13)</strong>
-- <strong>Pause Takeover Rate</strong> $\mathrm{Pause\ TOR}\ (\downarrow)$: Fraction of mid-utterance pauses or hesitations where the system falsely assumes the turn ended and seizes the floor (lower indicates stronger restraint; standard splits include synthetic pauses and CANDOR human dialogues, <code>→ Chapter 13</code>).
-- <strong>Backchannel Metrics</strong> $\mathrm{BC\ TOR}\ (\downarrow)$ / $\mathrm{BC\ Freq}\ (\uparrow)$ / $\mathrm{BC\ JSD}\ (\downarrow)$ / <strong>Backchannel Resumption</strong> $\mathrm{BC\ Resumption}\ (\uparrow)$: Measure false floor seizure on user "mm-hmm/yeah" cues, natural system backchannel frequency, Jensen–Shannon divergence against human backchannel timing, and the Full-Duplex-Bench v1.5 rate at which the system speaks smoothly across user backchannels (<code>→ Chapter 13</code>).
-- <strong>Smooth Turn-Taking</strong> $\mathrm{Smooth\ Turn\ TOR}\ (\uparrow)$ &amp; <strong>Turn-Switch Latency</strong> $\Delta_{\mathrm{turn}}\ (\downarrow)$: Fraction of completed user turns where the system takes the floor cleanly, and elapsed time from the user's final phoneme to the system's first phoneme in seconds or milliseconds (<code>→ Chapter 13</code>).
-- <strong>Interruption Management</strong> $\mathrm{Interruption\ TOR}\ (\uparrow)$, <strong>Post-Interruption Latency</strong> $\Delta_{\mathrm{int}}\ (\downarrow)$ &amp; <strong>Semantic Coherence</strong> ($0$–$5$, $\uparrow$): Rate at which the system yields cleanly to genuine user barge-ins, time required to answer the new intent after yielding, and semantic relevance of the post-interruption response (<code>→ Chapter 13</code>).
-- <strong>Evaluation Red Line</strong>: <em>Mind the Gap!</em> (<code>arXiv:2502.15919</code>) demonstrates that static offline WER and MOS correlate weakly with live human interactive preference. Full-duplex evaluation must lock dual-channel clocks under matched baselines and never substitute offline audio QA scores for live turn-taking metrics (<code>→ Chapter 13</code>).</p>
+<p><strong>Minimal Metric Box #4 (Full-Duplex Turn-Taking Evaluation; full protocols and leaderboards in Chapter 13)</strong></p>
+<ul>
+<li><strong>Pause Takeover Rate</strong> $\mathrm{Pause\ TOR}\ (\downarrow)$: Fraction of mid-utterance pauses or hesitations where the system falsely assumes the turn ended and seizes the floor (lower indicates stronger restraint; standard splits include synthetic pauses and CANDOR human dialogues, <code>→ Chapter 13</code>).</li>
+<li><strong>Backchannel Metrics</strong> $\mathrm{BC\ TOR}\ (\downarrow)$ / $\mathrm{BC\ Freq}\ (\uparrow)$ / $\mathrm{BC\ JSD}\ (\downarrow)$ / <strong>Backchannel Resumption</strong> $\mathrm{BC\ Resumption}\ (\uparrow)$: Measure false floor seizure on user "mm-hmm/yeah" cues, natural system backchannel frequency, Jensen–Shannon divergence against human backchannel timing, and the Full-Duplex-Bench v1.5 rate at which the system speaks smoothly across user backchannels (<code>→ Chapter 13</code>).</li>
+<li><strong>Smooth Turn-Taking</strong> $\mathrm{Smooth\ Turn\ TOR}\ (\uparrow)$ &amp; <strong>Turn-Switch Latency</strong> $\Delta_{\mathrm{turn}}\ (\downarrow)$: Fraction of completed user turns where the system takes the floor cleanly, and elapsed time from the user's final phoneme to the system's first phoneme in seconds or milliseconds (<code>→ Chapter 13</code>).</li>
+<li><strong>Interruption Management</strong> $\mathrm{Interruption\ TOR}\ (\uparrow)$, <strong>Post-Interruption Latency</strong> $\Delta_{\mathrm{int}}\ (\downarrow)$ &amp; <strong>Semantic Coherence</strong> ($0$–$5$, $\uparrow$): Rate at which the system yields cleanly to genuine user barge-ins, time required to answer the new intent after yielding, and semantic relevance of the post-interruption response (<code>→ Chapter 13</code>).</li>
+<li><strong>Evaluation Red Line</strong>: <em>Mind the Gap!</em> (<code>arXiv:2502.15919</code>) demonstrates that static offline WER and MOS correlate weakly with live human interactive preference. Full-duplex evaluation must lock dual-channel clocks under matched baselines and never substitute offline audio QA scores for live turn-taking metrics (<code>→ Chapter 13</code>).</li>
+</ul>
 </blockquote>
 <hr />
 <h2 id="sec-9-1">9.1 Human Turn-Taking Dynamics &amp; the Full-Duplex Architecture Hierarchy</h2>
@@ -231,23 +331,23 @@ window.MathJax = {
 </ol>
 <p>Stivers et al. (2009, <em>PNAS</em>) measured spontaneous turn transitions across 10 typologically diverse languages and uncovered a striking human universal. Although mean transition gaps vary mildly across cultures, the <strong>modal inter-turn offset</strong> clusters tightly near <strong>$200\ \mathrm{ms}$</strong> in every language, accompanied by roughly $10\%$–$15\%$ zero-gap latches and brief overlaps to the left of $0\ \mathrm{ms}$.</p>
 <p>This empirical timing directly poses psycholinguist Levinson's (2016) famous <strong>200 ms cognitive paradox</strong>. Neuroimaging and behavioral measurements consistently show that conceptualizing semantics, retrieving lexical items, encoding phonology, and initiating articulation requires <strong>$T_{\mathrm{plan}} > 600\ \mathrm{ms}$</strong> in the human brain. If a listener waited until the speaker finished completely before starting to plan a reply, the lower bound on turn-switch delay would satisfy:</p>
-<p>$$\Delta_{\mathrm{reactive}} \ge T_{\mathrm{plan}} + T_{\mathrm{init}} \approx 600\ \mathrm{ms} \gg \Delta_{\mathrm{TRP}} \approx 200\ \mathrm{ms} \tag{9-1}$$</p>
+<p id="eq-9-1" class="equation-anchor">$$\Delta_{\mathrm{reactive}} \ge T_{\mathrm{plan}} + T_{\mathrm{init}} \approx 600\ \mathrm{ms} \gg \Delta_{\mathrm{TRP}} \approx 200\ \mathrm{ms} \tag{9-1}$$</p>
 <p>The only physically viable explanation for $200\ \mathrm{ms}$ human responses is <strong>anticipatory processing</strong>. While still listening to the incoming utterance's final words, the listener predicts the approaching TRP and starts formulating a response at least $T_{\mathrm{lead}}$ milliseconds ahead of turn completion:</p>
-<p>$$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TRP}} \tag{9-2}$$</p>
+<p id="eq-9-2" class="equation-anchor">$$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TRP}} \tag{9-2}$$</p>
 <p>Plugging in typical values $T_{\mathrm{plan}} = 600\ \mathrm{ms}$, $T_{\mathrm{init}} = 0\ \mathrm{ms}$, and $\Delta_{\mathrm{TRP}} = 200\ \mathrm{ms}$ shows that a listener must begin concurrent response preparation at least $T_{\mathrm{lead}} = 400\ \mathrm{ms}$ early—covering $66.67\%$ of total planning time.</p>
 <p>In zero-GPU experiment <code>E09-01</code>, we reproduce a Stivers-style cross-linguistic gap histogram across $N = 2{,}000$ dialogue turns. The mode falls at <code>212.5 ms</code>, the median at <code>190.5 ms</code>, the <code>0–400 ms</code> band accounts for <code>77.0%</code> of transitions, and negative-offset overlaps (<code>&lt; 0 ms</code>) account for <code>12.95%</code>.</p>
-<p><img alt="Figure 45 Cross-linguistic human turn-transition gap (TRP) distribution and the 600 ms anticipatory planning cognitive paradox" src="../figures_en/fig45_ch09_trp_human_gap_hist.png" /></p>
-<p>Inspecting <strong>Figure 45</strong> reveals why classic sequential pipelines ("finish listening $\to$ wait in silence $\to$ think $\to$ speak") feel inherently stiff. They convert $400\ \mathrm{ms}$ of planning that humans overlap with the speaker's tail into exposed dead air.</p>
+<figure id="fig-45" class="book-figure"><a class="figure-original" href="../figures_en/fig45_ch09_trp_human_gap_hist.png" title="Open full-size figure"><img alt="Figure 45 Cross-linguistic human turn-transition gap (TRP) distribution and the 600 ms anticipatory planning cognitive paradox" src="../figures_en/fig45_ch09_trp_human_gap_hist.png" /></a><figcaption>Figure 45 Cross-linguistic human turn-transition gap (TRP) distribution and the 600 ms anticipatory planning cognitive paradox</figcaption></figure>
+<p>Inspecting <strong><a class="fig-ref" href="#fig-45">Figure 45</a></strong> reveals why classic sequential pipelines ("finish listening $\to$ wait in silence $\to$ think $\to$ speak") feel inherently stiff. They convert $400\ \mathrm{ms}$ of planning that humans overlap with the speaker's tail into exposed dead air.</p>
 <p>Once end-to-end silence crosses the $1{,}000$–$1{,}200\ \mathrm{ms}$ psychological threshold, users instinctively suspect a dropped call and probe with "Hello? Are you still there?" That probe collides head-on with the delayed model reply, triggering a messy double-talk breakdown.</p>
 <h3 id="sec-9-1-2">9.1.2 Four Evolution Stages &amp; the Lu et al. L0–L3 Full-Duplex Hierarchy</h3>
 <p>Between 2020 and 2026, spoken interaction systems progressed through four distinct regimes that steadily approach human conversational mechanics:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Interaction Regime / Concurrent Listen/Speak Mechanism)"><table>
 <thead>
 <tr>
-<th>Interaction Regime</th>
-<th>Concurrent Listen/Speak Mechanism</th>
-<th>Turn-Boundary Detection</th>
-<th>Core Capability &amp; Typical Failure Mode</th>
+<th scope="col">Interaction Regime</th>
+<th scope="col">Concurrent Listen/Speak Mechanism</th>
+<th scope="col">Turn-Boundary Detection</th>
+<th scope="col">Core Capability &amp; Typical Failure Mode</th>
 </tr>
 </thead>
 <tbody>
@@ -276,7 +376,7 @@ window.MathJax = {
 <td>Natively handles overlapping speech, bidirectional backchannels, hesitation holds, and $\lt 300\ \mathrm{ms}$ handoffs; constrained by data scarcity and tool-calling complexity</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Industry teams often lump VAD-interruptible cascades and native dual-stream neural models together under the single label "full-duplex." To resolve this ambiguity, Lu et al. (June 2026, <em>Speaking While Listening</em>, <code>arXiv:2606.19453</code>) introduced the field's first formal three-dimensional taxonomy, factoring full-duplex systems along three orthogonal axes:</p>
 <ol>
 <li><strong>L0–L3 Architectural Hierarchy</strong>: Identifies which layer of the stack owns the duplex "when to speak, when to stop" decision.
@@ -287,24 +387,24 @@ window.MathJax = {
 <li><strong>$T \times I \times R$ Interaction Ontology</strong>: Maps every conversational event to a triple—<strong>Timing $T$</strong> (gap, latch, overlap), <strong>User Intent $I$</strong> (floor seizure, non-interrupting backchannel, side-talk, ambient noise), and <strong>System Response $R$</strong> (yield floor, smooth continuation, emit backchannel, repair utterance).</li>
 <li><strong>5-State Decision FSM</strong>: Replaces coarse two-state <code>LISTEN / SPEAK</code> switching with five explicit states: <strong><code>IDLE</code></strong> (mutual silence), <strong><code>LISTEN</code></strong> (attending to user), <strong><code>WAIT</code></strong> (hesitation hold), <strong><code>SPEAK</code></strong> (system monologue), and <strong><code>DUAL</code></strong> (simultaneous double-talk).</li>
 </ol>
-<p><img alt="Figure 116 Comparison of L0–L3 full-duplex architectural hierarchy and control-plane placement" src="../figures_en/fig116_concept_l0_l3_duplex_levels.png" /></p>
-<p><strong>Figure 116</strong> makes the architectural trajectory from L0 to L3 unmistakable: the control plane steadily migrates inward from external pipelines into neural weights. Each inward step trims inter-module buffering delay and preserves richer prosody, yet raises debugging opacity and guardrail integration complexity. Chapter 10's production systems therefore frequently adopt an asynchronous split combining an L1/L2 "speech cerebellum" with a deliberate reasoning "cerebrum."</p>
+<figure id="fig-116" class="book-figure"><a class="figure-original" href="../figures_en/fig116_concept_l0_l3_duplex_levels.png" title="Open full-size figure"><img alt="Figure 116 Comparison of L0–L3 full-duplex architectural hierarchy and control-plane placement" src="../figures_en/fig116_concept_l0_l3_duplex_levels.png" /></a><figcaption>Figure 116 Comparison of L0–L3 full-duplex architectural hierarchy and control-plane placement</figcaption></figure>
+<p><strong><a class="fig-ref" href="#fig-116">Figure 116</a></strong> makes the architectural trajectory from L0 to L3 unmistakable: the control plane steadily migrates inward from external pipelines into neural weights. Each inward step trims inter-module buffering delay and preserves richer prosody, yet raises debugging opacity and guardrail integration complexity. Chapter 10's production systems therefore frequently adopt an asynchronous split combining an L1/L2 "speech cerebellum" with a deliberate reasoning "cerebrum."</p>
 <h3 id="sec-9-1-3">9.1.3 Five-State FSM Transitions &amp; Four Overlap Classes: Five-Step Derivation</h3>
 <p>Why must a production dialogue controller expand from two states to five? We walk through the five-step derivation of its state-transition dynamics and tackle full-duplex dialogue's central discrimination task: separating casual backchannels from genuine floor-seizing barge-ins.</p>
-<h4 id="h4-step-1-physical-amp-interaction-intu">Step 1: Physical &amp; Interaction Intuition</h4>
+<h4 id="h4-step-1-physical-interaction-intuitio">Step 1: Physical &amp; Interaction Intuition</h4>
 <p>A two-state machine provides only two chairs—<code>LISTEN</code> and <code>SPEAK</code>—creating two unsolvable conflicts. First, whenever a user pauses mid-sentence to think, silence forces a binary gamble between cutting in immediately or waiting sluggishly.</p>
 <p>Second, when a user responds "mm-hmm" or "yeah" while the system is explaining a plan, any microphone energy immediately kicks a two-state controller back to <code>LISTEN</code>, abruptly halting a valid response. Adding <strong><code>WAIT</code></strong> creates a quiet holding room for mid-sentence hesitation, while adding <strong><code>DUAL</code></strong> creates a parallel observation room for brief overlap: confirmed backchannels return cleanly to <code>SPEAK</code>, whereas confirmed barge-ins flush playback and yield to <code>LISTEN</code>.</p>
 <h4 id="h4-step-2-minimal-hand-worked-trajector">Step 2: Minimal Hand-Worked Trajectory ($80\ \mathrm{ms}$ Frame Step)</h4>
 <p>Align the discrete clock with Mimi at $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$ per frame) and set gating thresholds: VAD activation $\theta_{\mathrm{vad}} = 0.50$, semantic endpoint commit $\theta_{\mathrm{eot}} = 0.65$, and interruption intent $\theta_{\mathrm{int}} = 0.60$.</p>
 <p>To balance responsiveness against false aborts, we require $K_{\mathrm{int}} = 2$ consecutive frames ($160\ \mathrm{ms}$) of high-intent overlap to confirm barge-in, and allow at most $K_{\mathrm{bc}} = 6$ frames ($480\ \mathrm{ms}$) of backchannel overlap. Below we trace a 21-frame dialogue containing hesitation, smooth handoff, user backchannel, and genuine barge-in (matching experiment <code>E09-05</code>):</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Frame Span (/frame) / Ground-Truth Event)"><table>
 <thead>
 <tr>
-<th>Frame Span ($80\ \mathrm{ms}$/frame)</th>
-<th>Ground-Truth Event</th>
-<th>Observations $(p^{(\mathrm{usr})}_t, p^{\mathrm{EOT}}_t, p^{\mathrm{int}}_t)$</th>
-<th>Naive 2-State VAD Reaction</th>
-<th>5-State Full-Duplex FSM Trajectory</th>
+<th scope="col">Frame Span ($80\ \mathrm{ms}$/frame)</th>
+<th scope="col">Ground-Truth Event</th>
+<th scope="col">Observations $(p^{(\mathrm{usr})}_t, p^{\mathrm{EOT}}_t, p^{\mathrm{int}}_t)$</th>
+<th scope="col">Naive 2-State VAD Reaction</th>
+<th scope="col">5-State Full-Duplex FSM Trajectory</th>
 </tr>
 </thead>
 <tbody>
@@ -365,23 +465,23 @@ window.MathJax = {
 <td>Enters <code>DUAL</code> at $t=19$; confirms barge-in at $t=20$ ($K_{\mathrm{int}}=2$), yields to <code>LISTEN</code> and rolls back context</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-step-3-step-by-step-transition-equat">Step 3: Step-by-Step Transition Equations &amp; Four-Class Overlap Discrimination</h4>
 <p>Let $s_t \in \{\mathrm{IDLE}, \mathrm{LISTEN}, \mathrm{WAIT}, \mathrm{SPEAK}, \mathrm{DUAL}\}$ denote the state at frame $t$, let $v^{(\mathrm{usr})}_t = \mathbb{I}[p^{(\mathrm{usr})}_t \ge \theta_{\mathrm{vad}}]$ be the binary user voice activity indicator, and let $r^{(\mathrm{sys})}_t \in \mathbb{N}$ track remaining system playback frames. We maintain three integer counters: hesitation wait steps $c^{\mathrm{wait}}_t$, active overlap duration $c^{\mathrm{ov}}_t$, and consecutive high-intent interruption steps $c^{\mathrm{int}}_t$.</p>
 <p>Transitions out of <code>LISTEN</code> and <code>WAIT</code> follow semantic gating backed by a maximum wait bound:</p>
-<p>$$s_{t} = \begin{cases}
+<p id="eq-9-3" class="equation-anchor">$$s_{t} = \begin{cases}
 \mathrm{LISTEN}, & s_{t-1}\in\{\mathrm{LISTEN},\mathrm{WAIT}\},\ v^{(\mathrm{usr})}_t = 1, \\
 \mathrm{SPEAK}, & s_{t-1}\in\{\mathrm{LISTEN},\mathrm{WAIT}\},\ v^{(\mathrm{usr})}_t = 0,\ \big(p^{\mathrm{EOT}}_t \ge \theta_{\mathrm{eot}} \lor c^{\mathrm{wait}}_t \ge K_{\mathrm{wait}}\big), \\
 \mathrm{WAIT}, & s_{t-1}\in\{\mathrm{LISTEN},\mathrm{WAIT}\},\ v^{(\mathrm{usr})}_t = 0,\ p^{\mathrm{EOT}}_t \lt  \theta_{\mathrm{eot}},\ c^{\mathrm{wait}}_t \lt  K_{\mathrm{wait}}.
 \end{cases} \tag{9-3}$$</p>
 <p>Transitions out of <code>SPEAK</code> and <code>DUAL</code> yield rapidly without breaking on backchannels. Whenever $s_{t-1}\in\{\mathrm{SPEAK}, \mathrm{DUAL}\}$ and $v^{(\mathrm{usr})}_t = 1$, we increment $c^{\mathrm{ov}}_t = c^{\mathrm{ov}}_{t-1} + 1$, increment $c^{\mathrm{int}}_t = c^{\mathrm{int}}_{t-1} + 1$ if $p^{\mathrm{int}}_t \ge \theta_{\mathrm{int}}$ (else reset to zero), and transition via:</p>
-<p>$$s_{t} = \begin{cases}
-\mathrm{LISTEN}\ (\text{flush \& rollback}), & v^{(\mathrm{usr})}_t = 1,\ \big(c^{\mathrm{int}}_t \ge K_{\mathrm{int}} \lor c^{\mathrm{ov}}_t > K_{\mathrm{bc}}\big), \\
+<p id="eq-9-4" class="equation-anchor">$$s_{t} = \begin{cases}
+\mathrm{LISTEN}\ (\text{flush + rollback}), & v^{(\mathrm{usr})}_t = 1,\ \big(c^{\mathrm{int}}_t \ge K_{\mathrm{int}} \lor c^{\mathrm{ov}}_t > K_{\mathrm{bc}}\big), \\
 \mathrm{DUAL}\ (\text{keep speaking}), & v^{(\mathrm{usr})}_t = 1,\ c^{\mathrm{int}}_t \lt  K_{\mathrm{int}},\ c^{\mathrm{ov}}_t \le K_{\mathrm{bc}},\ r^{(\mathrm{sys})}_t > 0, \\
 \mathrm{SPEAK}\ (\text{BC-through}), & v^{(\mathrm{usr})}_t = 0,\ r^{(\mathrm{sys})}_t > 0, \\
 \mathrm{IDLE}, & v^{(\mathrm{usr})}_t = 0,\ r^{(\mathrm{sys})}_t = 0.
 \end{cases} \tag{9-4}$$</p>
-<p>To produce a reliable interruption score $p^{\mathrm{int}}_t$ for Eq. <code>(9-4)</code>, a production controller must separate <strong>four acoustic overlap classes</strong> that look nearly identical to a raw energy VAD:</p>
+<p>To produce a reliable interruption score $p^{\mathrm{int}}_t$ for <a class="eq-ref" href="#eq-9-4">Eq. (9-4)</a>, a production controller must separate <strong>four acoustic overlap classes</strong> that look nearly identical to a raw energy VAD:</p>
 <ol>
 <li><strong>Non-interrupting backchannel</strong>: Short affirmations like "mm-hmm", "yeah", or "right" lasting $150$–$450\ \mathrm{ms}$ with gentle onset slope and high lexical backchannel prior; stay in <code>DUAL</code> and speak smoothly through (<code>CONTINUE_DUAL</code>).</li>
 <li><strong>Floor-seizing barge-in</strong>: Direct interventions such as "Wait a second" or "No, change it to Tuesday" carrying steep onset slope, fresh semantic entities, or duration above $450\ \mathrm{ms}$; flush audio buffers, cancel in-flight generation, and roll back unheard history within $100$–$160\ \mathrm{ms}$ (<code>YIELD_AND_ROLLBACK</code>).</li>
@@ -389,55 +489,55 @@ window.MathJax = {
 <li><strong>Side-talk and far-field voices</strong>: The user turning aside to address someone else or background television speech, exhibiting low near-field SNR (e.g., $\lt 3\ \mathrm{dB}$) or mismatched speaker identity; suppress via background voice cancellation (BVC) or gating (<code>IGNORE</code>).</li>
 </ol>
 <p>In <code>classify_overlap_event</code> within <a href="../codes/chapters/ch09/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>, signals that pass harmonicity gating ($\eta_{\mathrm{harm}} \ge 0.35$) and near-field SNR gating ($\mathrm{SNR} \ge 3.0\ \mathrm{dB}$) receive a weighted barge-in score combining normalized overlap duration $f_{\mathrm{dur}}$, onset energy slope $f_{\mathrm{slope}}$, and non-backchannel lexical prior $1 - p_{\mathrm{lex\text{-}bc}}$:</p>
-<p>$$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathrm{slope}}(g_{\mathrm{onset}}) + 0.35\,\big(1 - p_{\mathrm{lex\text{-}bc}}\big) \tag{9-5}$$</p>
+<p id="eq-9-5" class="equation-anchor">$$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathrm{slope}}(g_{\mathrm{onset}}) + 0.35\,\big(1 - p_{\mathrm{lex\text{-}bc}}\big) \tag{9-5}$$</p>
 <p>Experiment <code>E09-06</code> confirms crisp separation across all four classes. A gentle $280\ \mathrm{ms}$ backchannel ($7\ \mathrm{dB}/100\mathrm{ms}$ slope, prior $0.92$) scores just <code>0.0801</code> (<code>CONTINUE_DUAL</code>), while a steep $520\ \mathrm{ms}$ barge-in ($18\ \mathrm{dB}/100\mathrm{ms}$ slope) scores <code>0.8554</code> (<code>YIELD_AND_ROLLBACK</code>). Far-field side-talk (<code>1.2 dB</code> SNR) and a transient cough (harmonicity <code>0.18</code>) are rejected at the gate with scores of <code>0.15</code> and <code>0.05</code>.</p>
-<p><strong>Degenerate-limit check</strong>: Setting $K_{\mathrm{wait}} = 0$ (removing wait states) alongside $K_{\mathrm{int}} = 1,\ \theta_{\mathrm{int}} = 0$ (aborting on any single frame of user voice) eliminates both <code>WAIT</code> and <code>DUAL</code> from Eqs. <code>(9-3)</code> and <code>(9-4)</code>. The five-state FSM collapses exactly into a naive two-state VAD controller, reproducing the <code>2</code> hesitation cut-ins and <code>1</code> false backchannel halt observed in <code>E09-05</code>.</p>
-<h4 id="h4-steps-4-amp-5-visual-guide-stereo-li">Steps 4 &amp; 5: Visual Guide, Stereo Listening Demos &amp; Failure Boundary</h4>
-<p><img alt="Figure 46 Full-duplex five-state FSM (IDLE/LISTEN/WAIT/SPEAK/DUAL) timeline and state-transition trajectory" src="../figures_en/fig46_ch09_duplex_fsm_timeline.png" /></p>
-<p><img alt="Figure 118 Acoustic-semantic discrimination mechanism between non-interrupting backchannels and floor-seizing barge-ins" src="../figures_en/fig118_concept_backchannel_vs_bargein.png" /></p>
-<p>Compare <strong>Figure 46</strong> and <strong>Figure 118</strong> while listening with headphones to the <strong>5 deterministic stereo demos</strong> below. Left channel <code>Ch0</code> carries a low male user voice ($f_0 \approx 125\ \mathrm{Hz}$) and right channel <code>Ch1</code> carries a brighter female system voice ($f_0 \approx 225\ \mathrm{Hz}$); all five clips share one export gain (<code>1.0667</code>) without per-file peak normalization—lower your volume first:</p>
-<table>
+<p><strong>Degenerate-limit check</strong>: Setting $K_{\mathrm{wait}} = 0$ (removing wait states) alongside $K_{\mathrm{int}} = 1,\ \theta_{\mathrm{int}} = 0$ (aborting on any single frame of user voice) eliminates both <code>WAIT</code> and <code>DUAL</code> from <a class="eq-ref" href="#eq-9-3">Eqs. (9-3)</a> and <code>(9-4)</code>. The five-state FSM collapses exactly into a naive two-state VAD controller, reproducing the <code>2</code> hesitation cut-ins and <code>1</code> false backchannel halt observed in <code>E09-05</code>.</p>
+<h4 id="h4-steps-4-5-visual-guide-stereo-listen">Steps 4 &amp; 5: Visual Guide, Stereo Listening Demos &amp; Failure Boundary</h4>
+<figure id="fig-46" class="book-figure"><a class="figure-original" href="../figures_en/fig46_ch09_duplex_fsm_timeline.png" title="Open full-size figure"><img alt="Figure 46 Full-duplex five-state FSM (IDLE/LISTEN/WAIT/SPEAK/DUAL) timeline and state-transition trajectory" src="../figures_en/fig46_ch09_duplex_fsm_timeline.png" /></a><figcaption>Figure 46 Full-duplex five-state FSM (IDLE/LISTEN/WAIT/SPEAK/DUAL) timeline and state-transition trajectory</figcaption></figure>
+<figure id="fig-118" class="book-figure"><a class="figure-original" href="../figures_en/fig118_concept_backchannel_vs_bargein.png" title="Open full-size figure"><img alt="Figure 118 Acoustic-semantic discrimination mechanism between non-interrupting backchannels and floor-seizing barge-ins" src="../figures_en/fig118_concept_backchannel_vs_bargein.png" /></a><figcaption>Figure 118 Acoustic-semantic discrimination mechanism between non-interrupting backchannels and floor-seizing barge-ins</figcaption></figure>
+<p>Compare <strong><a class="fig-ref" href="#fig-46">Figure 46</a></strong> and <strong><a class="fig-ref" href="#fig-118">Figure 118</a></strong> while listening with headphones to the <strong>5 deterministic stereo demos</strong> below. Left channel <code>Ch0</code> carries a low male user voice ($f_0 \approx 125\ \mathrm{Hz}$) and right channel <code>Ch1</code> carries a brighter female system voice ($f_0 \approx 225\ \mathrm{Hz}$); all five clips share one export gain (<code>1.0667</code>) without per-file peak normalization—lower your volume first:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Stereo Audio Demo (3.20 s, 16 kHz, Ch0=User / Ch1=System, shared gain 1.0667) / Ch0 RMS (dBFS))"><table>
 <thead>
 <tr>
-<th>Stereo Audio Demo (<code>3.20 s</code>, <code>16 kHz</code>, <code>Ch0=User / Ch1=System</code>, shared gain <code>1.0667</code>)</th>
-<th><code>Ch0</code> RMS (dBFS)</th>
-<th><code>Ch1</code> RMS (dBFS)</th>
-<th>Auditory Phenomenon &amp; Turn-Taking Diagnosis</th>
+<th scope="col">Stereo Audio Demo (<code>3.20 s</code>, <code>16 kHz</code>, <code>Ch0=User / Ch1=System</code>, shared gain <code>1.0667</code>)</th>
+<th scope="col"><code>Ch0</code> RMS (dBFS)</th>
+<th scope="col"><code>Ch1</code> RMS (dBFS)</th>
+<th scope="col">Auditory Phenomenon &amp; Turn-Taking Diagnosis</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_01_smooth_trp_200ms.wav">ch09_01_smooth_trp_200ms.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_01_smooth_trp_200ms.wav">ch09_01_smooth_trp_200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_01_smooth_trp_200ms.wav" src="../codes/chapters/ch09/audio/ch09_01_smooth_trp_200ms.wav">Use the WAV link above to download.</audio></td>
 <td>$-18.643$</td>
 <td>$-16.603$</td>
 <td>Left user finishes with falling pitch across $[0.10, 1.35]\ \mathrm{s}$; after a golden $200\ \mathrm{ms}$ TRP gap, right system enters crisply at $1.55\ \mathrm{s}$</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_02_sluggish_vad_1200ms.wav">ch09_02_sluggish_vad_1200ms.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_02_sluggish_vad_1200ms.wav">ch09_02_sluggish_vad_1200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_02_sluggish_vad_1200ms.wav" src="../codes/chapters/ch09/audio/ch09_02_sluggish_vad_1200ms.wav">Use the WAV link above to download.</audio></td>
 <td>$-18.643$</td>
 <td>$-20.456$</td>
 <td>Same user turn followed by a fixed $1{,}200\ \mathrm{ms}$ silence timer; right system waits until $2.55\ \mathrm{s}$, creating pronounced dead air</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_03_hesitation_premature_cutoff.wav">ch09_03_hesitation_premature_cutoff.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_03_hesitation_premature_cutoff.wav">ch09_03_hesitation_premature_cutoff.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_03_hesitation_premature_cutoff.wav" src="../codes/chapters/ch09/audio/ch09_03_hesitation_premature_cutoff.wav">Use the WAV link above to download.</audio></td>
 <td>$-16.378$</td>
 <td>$-17.648$</td>
 <td>Left user hesitates for $450\ \mathrm{ms}$ across $[0.90, 1.35]\ \mathrm{s}$; a short VAD timer lets the system cut in at $1.20\ \mathrm{s}$, colliding with user continuation</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_04_hesitation_eot_hold.wav">ch09_04_hesitation_eot_hold.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_04_hesitation_eot_hold.wav">ch09_04_hesitation_eot_hold.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_04_hesitation_eot_hold.wav" src="../codes/chapters/ch09/audio/ch09_04_hesitation_eot_hold.wav">Use the WAV link above to download.</audio></td>
 <td>$-16.378$</td>
 <td>$-20.377$</td>
 <td>Under the identical hesitation, semantic/prosodic EOT holds the system in <code>WAIT</code> and replies $200\ \mathrm{ms}$ after true completion ($2.30\ \mathrm{s}$)</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_10_personaplex_440hz_prefill.wav">ch09_10_personaplex_440hz_prefill.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_10_personaplex_440hz_prefill.wav">ch09_10_personaplex_440hz_prefill.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_10_personaplex_440hz_prefill.wav" src="../codes/chapters/ch09/audio/ch09_10_personaplex_440hz_prefill.wav">Use the WAV link above to download.</audio></td>
 <td>$-12.580$</td>
 <td>$-16.400$</td>
 <td>Left channel injects a $440\ \mathrm{Hz}$ sine sentinel over $[0.00, 1.50]\ \mathrm{s}$ during prefill while right loads voice and role prompts before shifting into $70\ \mathrm{ms}$ live dialogue (<code>§9.3.2</code>)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: When speakers exhibit severe stuttering, extended mid-utterance inhalation pauses ($>1.5\ \mathrm{s}$), or ultra-brief urgent single-word barge-ins (e.g., shouting "Stop!" for just $180\ \mathrm{ms}$), fixed frame thresholds $K_{\mathrm{wait}}$ and $K_{\mathrm{int}}$ still fail via premature takeover or missed interruption. Production systems must pair them with a keyword fast-path for urgent stop commands and speaker-adaptive speaking-rate calibration (see Chapter 18 for stuttering accessibility).</p>
 </blockquote>
@@ -446,16 +546,16 @@ window.MathJax = {
 <p>Whether building an L0 cascaded voice agent or a hybrid dual-brain system with external safety guardrails, three foundational layers remain indispensable. <strong>Acoustic Voice Activity Detection (VAD)</strong> tracks speech onsets and offsets at millisecond granularity. <strong>Semantic and prosodic End-of-Turn (EOT)</strong> separates "finished speaking" from "still thinking," while <strong>Acoustic Echo Cancellation (AEC)</strong> and playback rollback prevent self-interruption loops and corrupted dialogue memory.</p>
 <h3 id="sec-9-2-1">9.2.1 Acoustic VAD Taxonomy, Schmitt Hysteresis &amp; the Hangover Latency Tax</h3>
 <p>Acoustic VAD answers one strictly physical question: <strong>"Does this short $10$–$30\ \mathrm{ms}$ audio frame contain human voice?"</strong> Four VAD engines dominate 2025–2026 production stacks:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (VAD Engine / Core Architecture)"><table>
 <thead>
 <tr>
-<th>VAD Engine</th>
-<th>Core Architecture</th>
-<th>Model Size</th>
-<th>Frame Hop &amp; Compute</th>
-<th>Sample Rate</th>
-<th>Noise Robustness</th>
-<th>License &amp; Compliance Notes</th>
+<th scope="col">VAD Engine</th>
+<th scope="col">Core Architecture</th>
+<th scope="col">Model Size</th>
+<th scope="col">Frame Hop &amp; Compute</th>
+<th scope="col">Sample Rate</th>
+<th scope="col">Noise Robustness</th>
+<th scope="col">License &amp; Compliance Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -496,14 +596,14 @@ window.MathJax = {
 <td><code>Apache-2.0</code> (suited for server-side ASR preprocessing; heavy for browsers)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Whether driven by classical energy features or neural Silero/TEN probabilities $p^{(\mathrm{usr})}_t$, thresholding raw probabilities with a single cutoff flickers during voiceless plosive closures (<code>/p/</code>, <code>/t/</code>, <code>/k/</code>, where energy drops for $50$–$100\ \mathrm{ms}$), shattering single sentences into fragments. Production pipelines therefore apply a <strong>dual-threshold Schmitt trigger with a hangover countdown</strong>:</p>
 <ol>
 <li><strong>Onset debounce</strong>: While inactive, require $N_{\mathrm{on}}$ consecutive frames satisfying $p^{(\mathrm{usr})}_t \ge \theta_{\mathrm{hi}}$ (e.g., $0.65$) before activating, filtering impulsive clicks.</li>
 <li><strong>Hangover hold</strong>: While active, any frame with $p^{(\mathrm{usr})}_t \ge \theta_{\mathrm{lo}}$ (e.g., $0.35$) resets the hangover counter $h_t = N_{\mathrm{hang}}$; endpoint closure fires only after $p^{(\mathrm{usr})}_t \lt  \theta_{\mathrm{lo}}$ persists until $h_t = 0$.</li>
 </ol>
 <p>This classic hysteresis imposes a rigid physical bill—the <strong>Hangover Latency Tax</strong>. Extending the hangover window by $N_{\mathrm{hang}}$ frames of hop $H_{\mathrm{ms}}$ bridges longer word gaps, yet unconditionally adds pure waiting latency to <strong>every normally completed utterance</strong>:</p>
-<p>$$\Delta_{\mathrm{hang}} = N_{\mathrm{hang}} \cdot H_{\mathrm{ms}} \tag{9-6}$$</p>
+<p id="eq-9-6" class="equation-anchor">$$\Delta_{\mathrm{hang}} = N_{\mathrm{hang}} \cdot H_{\mathrm{ms}} \tag{9-6}$$</p>
 <p>In experiment <code>E09-02</code>, we sweep three hangover settings across a test utterance ($H_{\mathrm{ms}}=20\ \mathrm{ms}$) containing an $80\ \mathrm{ms}$ plosive micro-gap and a $240\ \mathrm{ms}$ mid-sentence pause:</p>
 <ul>
 <li>$N_{\mathrm{hang}} = 1$ (<code>20.0 ms</code> tax): The utterance fragments into <code>3</code> spurious endpoints across both the plosive closure and short pause.</li>
@@ -513,15 +613,15 @@ window.MathJax = {
 <p><strong>This exposes the fundamental ceiling of acoustic silence timers</strong>: acoustic VAD cannot see syntax or intonation. A $400\ \mathrm{ms}$ silence after "What's the weather like in Seattle today?" (semantically complete—answer now) looks physically identical to a $400\ \mathrm{ms}$ silence after "I'd like to book next Tuesday, uh..." (incomplete—keep waiting). No fixed silence threshold can simultaneously minimize false cutoffs and dead air.</p>
 <h3 id="sec-9-2-2">9.2.2 Semantic &amp; Prosodic EOT Taxonomy and Adaptive Timeout Derivation</h3>
 <p>To break the standoff between premature cut-ins and sluggish dead air, modern voice agents layer <strong>Semantic and Prosodic End-of-Turn (EOT)</strong> models atop fast acoustic VAD. The table below surveys eight foundational and production EOT systems along with their licensing boundaries:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (EOT / Turn-Detection System / Input Modality)"><table>
 <thead>
 <tr>
-<th>EOT / Turn-Detection System</th>
-<th>Input Modality</th>
-<th>Architecture &amp; Footprint</th>
-<th>Typical Inference Latency</th>
-<th>Output Mechanism &amp; Key Properties</th>
-<th>License &amp; Deployment Scope</th>
+<th scope="col">EOT / Turn-Detection System</th>
+<th scope="col">Input Modality</th>
+<th scope="col">Architecture &amp; Footprint</th>
+<th scope="col">Typical Inference Latency</th>
+<th scope="col">Output Mechanism &amp; Key Properties</th>
+<th scope="col">License &amp; Deployment Scope</th>
 </tr>
 </thead>
 <tbody>
@@ -590,27 +690,27 @@ window.MathJax = {
 <td>Built into closed OpenAI Realtime sessions</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>Complementarity of text EOT and audio-native EOT</strong>: Text-based EOT (like LiveKit Turn Detector) excels at catching incomplete syntax ("Because..."), yet must wait for streaming ASR tokens and remains blind to acoustic ambiguity—such as a falling-pitch final "Okay." versus a flat trailing "Okay—and one more thing." Audio-native EOT (like the <code>8 MB</code> <strong>Smart-Turn v3</strong>) reads pitch contour, final lengthening, and filler cadence directly from the waveform in <code>~12 ms</code> on CPU, bypassing ASR delay altogether.</p>
 <h4 id="h4-adaptive-semantic-prosodic-eot-timeo">Adaptive Semantic-Prosodic EOT Timeout &amp; Speculative Prefill Derivation</h4>
 <p>During a pause, fuse the semantic closure probability $p_{\mathrm{sem}} \in [0, 1]$ and prosodic completion probability $p_{\mathrm{pros}} \in [0, 1]$ into a combined confidence $p_{\mathrm{eot}} = w_{\mathrm{sem}} p_{\mathrm{sem}} + w_{\mathrm{pros}} p_{\mathrm{pros}}$ (e.g., $w_{\mathrm{sem}} = 0.65,\ w_{\mathrm{pros}} = 0.35$). Then replace the fixed silence cutoff with a monotonically decreasing <strong>adaptive endpoint wait window</strong>:</p>
-<p>$$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{9-7}$$</p>
+<p id="eq-9-7" class="equation-anchor">$$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{9-7}$$</p>
 <p>Here $\tau_{\min}$ (typically <code>180 ms</code>) sets the rapid-response floor for complete turns, $\tau_{\max}$ (typically <code>1200 ms</code>) sets the patience ceiling for incomplete clauses, and curvature exponent $\gamma$ (typically <code>1.5</code>) governs tightening across mid-confidence cases. Endpoint commit triggers once accumulated silence reaches $d_{\mathrm{sil}} \ge \tau_{\mathrm{end}}(p_{\mathrm{eot}})$.</p>
 <p><strong>Degenerate limits &amp; hand check (<code>E09-03</code>)</strong>: Set $\tau_{\min}=180\ \mathrm{ms},\ \tau_{\max}=1200\ \mathrm{ms},\ \gamma=1.5$.</p>
 <ul>
 <li>Limit 1 (certain completion, $p_{\mathrm{eot}} = 1$): $(1 - 1)^{1.5} = 0 \implies \tau_{\mathrm{end}} = 180\ \mathrm{ms}$, matching the human $200\ \mathrm{ms}$ cadence.</li>
 <li>Limit 2 (mid-clause pause, $p_{\mathrm{eot}} = 0$): $(1 - 0)^{1.5} = 1 \implies \tau_{\mathrm{end}} = 1200\ \mathrm{ms}$, generously shielding hesitation.</li>
-<li>Concrete examples: For a complete question ($p_{\mathrm{sem}}=0.90,\ p_{\mathrm{pros}}=0.85$), $p_{\mathrm{eot}}=0.8825$, so Eq. <code>(9-7)</code> yields $\tau_{\mathrm{end}} = 180 + 1020 \times 0.1175^{1.5} = \mathbf{221.08\ \mathrm{ms}}$, triggering decisively by $320\ \mathrm{ms}$. For a mid-sentence hesitation ($p_{\mathrm{sem}}=0.15,\ p_{\mathrm{pros}}=0.20$), $p_{\mathrm{eot}}=0.1675$, yielding $\tau_{\mathrm{end}} = 180 + 1020 \times 0.8325^{1.5} = \mathbf{954.78\ \mathrm{ms}}$, holding quietly through a $420\ \mathrm{ms}$ pause.</li>
+<li>Concrete examples: For a complete question ($p_{\mathrm{sem}}=0.90,\ p_{\mathrm{pros}}=0.85$), $p_{\mathrm{eot}}=0.8825$, so <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a> yields $\tau_{\mathrm{end}} = 180 + 1020 \times 0.1175^{1.5} = \mathbf{221.08\ \mathrm{ms}}$, triggering decisively by $320\ \mathrm{ms}$. For a mid-sentence hesitation ($p_{\mathrm{sem}}=0.15,\ p_{\mathrm{pros}}=0.20$), $p_{\mathrm{eot}}=0.1675$, yielding $\tau_{\mathrm{end}} = 180 + 1020 \times 0.8325^{1.5} = \mathbf{954.78\ \mathrm{ms}}$, holding quietly through a $420\ \mathrm{ms}$ pause.</li>
 </ul>
-<p>In the $N = 400$ overlapping-pause benchmark of <code>E09-03</code>, true turn completions average $460\ \mathrm{ms}$ while mid-sentence hesitations average $410\ \mathrm{ms}$. On this overlapping distribution, a pure acoustic silence timer achieves a ROC <strong>AUC of only <code>0.5895</code></strong>, falsely chopping <strong><code>59.5%</code></strong> of hesitations at a $400\ \mathrm{ms}$ cutoff. Adding Eq. <code>(9-7)</code> adaptive semantic-prosodic EOT lifts <strong>AUC to <code>0.9918</code></strong> (<code>+0.4023</code>), slashes false cutoffs to <strong><code>3.0%</code></strong>, and shrinks average wait on true completions from <code>400.0 ms</code> down to <strong><code>269.69 ms</code></strong>.</p>
-<p><img alt="Figure 47 ROC and latency trade-off curves comparing acoustic VAD silence timers against semantic/prosodic EOT" src="../figures_en/fig47_ch09_vad_vs_eot_roc.png" /></p>
+<p>In the $N = 400$ overlapping-pause benchmark of <code>E09-03</code>, true turn completions average $460\ \mathrm{ms}$ while mid-sentence hesitations average $410\ \mathrm{ms}$. On this overlapping distribution, a pure acoustic silence timer achieves a ROC <strong>AUC of only <code>0.5895</code></strong>, falsely chopping <strong><code>59.5%</code></strong> of hesitations at a $400\ \mathrm{ms}$ cutoff. Adding <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a> adaptive semantic-prosodic EOT lifts <strong>AUC to <code>0.9918</code></strong> (<code>+0.4023</code>), slashes false cutoffs to <strong><code>3.0%</code></strong>, and shrinks average wait on true completions from <code>400.0 ms</code> down to <strong><code>269.69 ms</code></strong>.</p>
+<figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures_en/fig47_ch09_vad_vs_eot_roc.png" title="Open full-size figure"><img alt="Figure 47 ROC and latency trade-off curves comparing acoustic VAD silence timers against semantic/prosodic EOT" src="../figures_en/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>Figure 47 ROC and latency trade-off curves comparing acoustic VAD silence timers against semantic/prosodic EOT</figcaption></figure>
 <p>Going one step further, <strong>speculative (preemptive) generation</strong> in systems such as <strong>Deepgram Flux</strong> and <strong>LiveKit Agents</strong> trades modest compute for human-grade latency. Once semantic confidence crosses a lower early-trigger threshold $\theta_{\mathrm{eager}} \lt  \theta_{\mathrm{eot}}$ (emitting <code>EagerEndOfTurn</code>), the orchestrator kicks off LLM prefill and first-token decoding $\Delta_{\mathrm{eager}}$ milliseconds early.</p>
 <p>If the user indeed stops speaking (hit rate $p_{\mathrm{hit}}$), perceived latency drops by $\min(\Delta_{\mathrm{eager}}, T_{\mathrm{TTFT}})$. If the user resumes (<code>TurnResumed</code>, probability $1 - p_{\mathrm{hit}}$), the system quietly discards the $N_{\mathrm{spec}}$ speculative tokens. Expected latency saved and wasted compute fraction follow:</p>
-<p>$$\mathbb{E}[\Delta_{\mathrm{saved}}] = p_{\mathrm{hit}}\,\min\!\big(\Delta_{\mathrm{eager}},\, T_{\mathrm{TTFT}}\big), \qquad \rho_{\mathrm{waste}} = (1 - p_{\mathrm{hit}})\,\frac{N_{\mathrm{spec}}}{N_{\mathrm{turn}}} \tag{9-8}$$</p>
+<p id="eq-9-8" class="equation-anchor">$$\mathbb{E}[\Delta_{\mathrm{saved}}] = p_{\mathrm{hit}}\,\min\!\big(\Delta_{\mathrm{eager}},\, T_{\mathrm{TTFT}}\big), \qquad \rho_{\mathrm{waste}} = (1 - p_{\mathrm{hit}})\,\frac{N_{\mathrm{spec}}}{N_{\mathrm{turn}}} \tag{9-8}$$</p>
 <p>In experiment <code>E09-04</code> ($\Delta_{\mathrm{eager}} = 180\ \mathrm{ms}$, $T_{\mathrm{TTFT}} = 200\ \mathrm{ms}$, $N_{\mathrm{spec}} = 12$, $N_{\mathrm{turn}} = 60$), a hit rate of $p_{\mathrm{hit}} = 0.78$ trims <strong><code>140.4 ms</code></strong> per turn while wasting only <strong><code>4.4%</code></strong> compute. Even if $p_{\mathrm{hit}}$ drops to $0.50$, the system still saves <code>90.0 ms</code> at just <code>10.0%</code> compute overhead.</p>
 <h3 id="sec-9-2-3">9.2.3 Speaker-Echo Self-Interruption Loop, NLMS AEC Rescue &amp; Millisecond Context Rollback</h3>
 <p>Enabling barge-in on speakerphones, laptops, or smart glasses hits an immediate physical wall: the <strong>Self-Interruption Echo Loop</strong>. Far-end system playback $x_{\mathrm{ref}}[n]$ propagates through the room impulse response $\mathbf{h}_{\mathrm{room}}$ back into the local microphone, mixing with true near-end user speech $s_{\mathrm{near}}[n]$:</p>
-<p>$$d[n] = s_{\mathrm{near}}[n] + \sum_{l=0}^{L-1} h_{\mathrm{room}}[l]\,x_{\mathrm{ref}}[n - l] + \varepsilon[n] \tag{9-9}$$</p>
+<p id="eq-9-9" class="equation-anchor">$$d[n] = s_{\mathrm{near}}[n] + \sum_{l=0}^{L-1} h_{\mathrm{room}}[l]\,x_{\mathrm{ref}}[n - l] + \varepsilon[n] \tag{9-9}$$</p>
 <p>Without acoustic echo cancellation, the microphone's VAD mistakes the system's own leaked voice for a user barge-in and cuts playback instantaneously. Once the echo vanishes, the system restarts speaking, triggers itself again, and locks into an unusable stutter loop. Conversely, muting the microphone during playback (half-duplex echo suppression) completely disables barge-in.</p>
 <p>Full-duplex capture pipelines must therefore enforce <strong>one exact front-end ordering</strong> directly at the client hardware boundary—never on the server, where unpredictable network jitter destroys reference clock alignment:</p>
 <pre><code class="language-text">[Playback ref x_ref] ──(hardware clock sync)──┐
@@ -619,8 +719,8 @@ window.MathJax = {
 </code></pre>
 <p>Engineers frequently get one causal ordering wrong here: <strong>neural noise suppressors (RNNoise, DeepFilterNet, Krisp NS) do not take the speaker reference signal $x_{\mathrm{ref}}[n]$ and cannot replace AEC</strong>. They must sit strictly downstream of AEC to strip HVAC hum, keyboard clicks, and background talkers (Krisp BVC).</p>
 <p>The foundational linear echo canceller is the <strong>Normalized Least Mean Squares (NLMS)</strong> adaptive filter (multi-channel arrays and nonlinear suppression are covered in Chapter 14 and our sister monograph <em>Microphone Array Signal Processing</em>). At each sample, weights $\mathbf{w}[n] \in \mathbb{R}^{L}$ estimate echo $\hat{y}[n] = \mathbf{w}[n]^\top \mathbf{x}_{\mathrm{ref}}[n]$, form error residual $e[n] = d[n] - \hat{y}[n]$, and update with step size $\mu \in (0, 2)$:</p>
-<p>$$\mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu\,e[n]}{\|\mathbf{x}_{\mathrm{ref}}[n]\|_2^2 + \epsilon}\,\mathbf{x}_{\mathrm{ref}}[n], \qquad \mathrm{ERLE}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\mathbb{E}[d^2]}{\mathbb{E}[e^2]}\right) \tag{9-10}$$</p>
-<p>Echo Return Loss Enhancement ($\mathrm{ERLE}_{\mathrm{dB}}$) measures steady-state echo attenuation during echo-only segments without near-end speech. In experiment <code>E09-07</code>, running Eq. <code>(9-10)</code> on a delayed multipath room model produces <strong><code>32</code> frames</strong> of false self-interruption without AEC. Enabling a 48-tap NLMS filter achieves <strong><code>27.76 dB</code> ERLE</strong>, reduces false self-interruptions to <strong><code>0</code> frames</strong>, and preserves all <strong><code>15</code> frames</strong> of genuine late user barge-in.</p>
+<p id="eq-9-10" class="equation-anchor">$$\mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu\,e[n]}{\|\mathbf{x}_{\mathrm{ref}}[n]\|_2^2 + \epsilon}\,\mathbf{x}_{\mathrm{ref}}[n], \qquad \mathrm{ERLE}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\mathbb{E}[d^2]}{\mathbb{E}[e^2]}\right) \tag{9-10}$$</p>
+<p>Echo Return Loss Enhancement ($\mathrm{ERLE}_{\mathrm{dB}}$) measures steady-state echo attenuation during echo-only segments without near-end speech. In experiment <code>E09-07</code>, running <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> on a delayed multipath room model produces <strong><code>32</code> frames</strong> of false self-interruption without AEC. Enabling a 48-tap NLMS filter achieves <strong><code>27.76 dB</code> ERLE</strong>, reduces false self-interruptions to <strong><code>0</code> frames</strong>, and preserves all <strong><code>15</code> frames</strong> of genuine late user barge-in.</p>
 <p>Beyond acoustic front-ends, production frameworks (<strong>LiveKit Agents</strong> and <strong>Pipecat</strong>) add two software safety nets against false halts:</p>
 <ul>
 <li><strong>LiveKit Agents</strong>: Offers both <strong>Adaptive mode</strong> (a lightweight audio classifier scores onset steepness and prosody during the initial few hundred milliseconds to filter backchannels before halting playback) and <strong>VAD mode</strong>. Under VAD mode, <code>false_interruption_timeout</code> paired with <code>resume_false_interruption=True</code> briefly pauses audio on suspected speech and seamlessly resumes if no valid ASR words materialize before timeout.</li>
@@ -631,64 +731,64 @@ window.MathJax = {
 <p>Experiment <code>E09-08</code> aligns and truncates an 18-word, $8{,}000\ \mathrm{ms}$ flight announcement (synthesized in $1{,}200\ \mathrm{ms}$) interrupted at $2{,}000\ \mathrm{ms}$. Cutting at $t_{\mathrm{heard}} = 2{,}080\ \mathrm{ms}$ retains exactly <strong><code>5</code> heard words</strong> (<code>"Your flight to Chicago departs"</code>) and prunes <strong><code>13</code> unheard phantom words</strong> (<strong><code>72.22%</code></strong> of the utterance).</p>
 <p>Production agents must therefore reconcile dialogue history against measured playback timestamps—for example via OpenAI Realtime WebSocket's <code>conversation.item.truncate</code> (supplying <code>audio_end_ms</code>) or Twilio Media Streams' <code>clear</code> + <code>mark</code> ledger, whose transport state machines are detailed in Chapter 10.</p>
 <p>Below are the <strong>5 Group B stereo demos</strong> accompanying this section (shared export gain <code>1.0374</code>), contrasting backchannel pass-through, false halts, clean barge-in, uncancelled echo stutter loops, and NLMS AEC rescue. Lower your volume before playback:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Stereo Audio Demo (3.20 s, 16 kHz, Ch0=User / Ch1=System, shared gain 1.0374) / Ch0 RMS (dBFS))"><table>
 <thead>
 <tr>
-<th>Stereo Audio Demo (<code>3.20 s</code>, <code>16 kHz</code>, <code>Ch0=User / Ch1=System</code>, shared gain <code>1.0374</code>)</th>
-<th><code>Ch0</code> RMS (dBFS)</th>
-<th><code>Ch1</code> RMS (dBFS)</th>
-<th>Auditory Phenomenon &amp; Overlap / Echo Diagnosis</th>
+<th scope="col">Stereo Audio Demo (<code>3.20 s</code>, <code>16 kHz</code>, <code>Ch0=User / Ch1=System</code>, shared gain <code>1.0374</code>)</th>
+<th scope="col"><code>Ch0</code> RMS (dBFS)</th>
+<th scope="col"><code>Ch1</code> RMS (dBFS)</th>
+<th scope="col">Auditory Phenomenon &amp; Overlap / Echo Diagnosis</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav">ch09_05_backchannel_through_dual.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav">ch09_05_backchannel_through_dual.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_05_backchannel_through_dual.wav" src="../codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav">Use the WAV link above to download.</audio></td>
 <td>$-27.883$</td>
 <td>$-14.001$</td>
 <td>Right system speaks smoothly across $[0.15, 2.95]\ \mathrm{s}$; left user adds a $320\ \mathrm{ms}$ soft backchannel over $[1.10, 1.42]\ \mathrm{s}$ while the system stays in <code>DUAL</code> without breaking</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_06_backchannel_false_halt.wav">ch09_06_backchannel_false_halt.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_06_backchannel_false_halt.wav">ch09_06_backchannel_false_halt.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_06_backchannel_false_halt.wav" src="../codes/chapters/ch09/audio/ch09_06_backchannel_false_halt.wav">Use the WAV link above to download.</audio></td>
 <td>$-27.883$</td>
 <td>$-15.977$</td>
 <td>Under the identical soft backchannel, naive VAD mistakes affirmation for barge-in, halting right playback across $[1.18, 2.15]\ \mathrm{s}$ for nearly $1\ \mathrm{s}$ of awkward silence</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav">ch09_07_true_bargein_yield.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav">ch09_07_true_bargein_yield.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_07_true_bargein_yield.wav" src="../codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav">Use the WAV link above to download.</audio></td>
 <td>$-18.319$</td>
 <td>$-16.631$</td>
 <td>Left user cuts in firmly at $1.30\ \mathrm{s}$; right system yields within $150\ \mathrm{ms}$ ($1.45\ \mathrm{s}$), listens silently, and addresses the new intent at $2.65\ \mathrm{s}$</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_08_echo_self_interrupt_loop.wav">ch09_08_echo_self_interrupt_loop.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_08_echo_self_interrupt_loop.wav">ch09_08_echo_self_interrupt_loop.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_08_echo_self_interrupt_loop.wav" src="../codes/chapters/ch09/audio/ch09_08_echo_self_interrupt_loop.wav">Use the WAV link above to download.</audio></td>
 <td>$-23.970$</td>
 <td>$-16.741$</td>
 <td>Classic no-AEC failure: right playback reflects through the room into left mic, causing repeated self-interruption stutters</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch09/audio/ch09_09_aec_clean_bargein.wav">ch09_09_aec_clean_bargein.wav</a></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_09_aec_clean_bargein.wav">ch09_09_aec_clean_bargein.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_09_aec_clean_bargein.wav" src="../codes/chapters/ch09/audio/ch09_09_aec_clean_bargein.wav">Use the WAV link above to download.</audio></td>
 <td>$-19.697$</td>
 <td>$-15.293$</td>
 <td>After NLMS AEC (measured $\mathrm{ERLE} = \mathbf{30.57\ \mathrm{dB}}$): early leaked echo is fully silenced, yielding cleanly only when real user barge-in arrives at $1.65\ \mathrm{s}$</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Linear NLMS AEC relies on strict sample-clock lock between microphone and speaker plus linear amplifier playback. Whenever a smartphone speaker is driven to maximum volume with severe nonlinear clipping—or when browser WebAudio bypasses the OS AEC mixer (see Chapter 10 Chromium Bug 687574)—linear $\mathrm{ERLE}$ collapses below $6\ \mathrm{dB}$, requiring nonlinear Acoustic Echo Suppression (AES) and hardware-aligned client capture pipelines.</p>
 </blockquote>
 <hr />
 <h2 id="sec-9-3">9.3 Deep Anatomy of Flagship Full-Duplex Neural Architectures</h2>
 <p>Between 2022 and 2026, research labs and industry teams explored unifying simultaneous listening and speaking inside one neural network, producing several landmark full-duplex paradigms. As this book's single authoritative deep dive into full-duplex model internals, this section maps the L0–L3 landscape and latency floors before dissecting Moshi, PersonaPlex-7B, MiniCPM-o 4.5, SyncLLM, Freeze-Omni, SALMONN-omni, and NemotronLabs VoiceChat.</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Model Family / Year &amp; Primary Source)"><table>
 <thead>
 <tr>
-<th>Model Family</th>
-<th>Year &amp; Primary Source</th>
-<th>Duplex Level</th>
-<th>Audio Representation &amp; Backbone</th>
-<th>Core Duplex Control Mechanism</th>
-<th>Key Latency / Distinguishing Feature</th>
-<th>Open Status</th>
+<th scope="col">Model Family</th>
+<th scope="col">Year &amp; Primary Source</th>
+<th scope="col">Duplex Level</th>
+<th scope="col">Audio Representation &amp; Backbone</th>
+<th scope="col">Core Duplex Control Mechanism</th>
+<th scope="col">Key Latency / Distinguishing Feature</th>
+<th scope="col">Open Status</th>
 </tr>
 </thead>
 <tbody>
@@ -801,8 +901,8 @@ window.MathJax = {
 <td>Open source</td>
 </tr>
 </tbody>
-</table>
-<p>In experiment <code>E09-09</code>, we audit the voice-to-voice (V2V) latency floor across architectural levels. A typical 8-hop L0 cascade (capture, uplink, VAD+EOT, ASR finalization, LLM TTFT, sentence chunking, TTS first packet, downlink render) totals <strong><code>785.0 ms</code></strong>—and still requires <strong><code>425.0 ms</code></strong> even with aggressive speculative prefill. An L1 chunked sidecar reaches <strong><code>370.0 ms</code></strong>, whereas L2 lock-step Moshi hits a <strong><code>160.0 ms</code></strong> theoretical floor (measured <strong><code>~200.0 ms</code></strong>), delivering a <strong><code>3.92×</code></strong> speedup over a typical cascade.</p>
+</table></div>
+<p>In experiment <code>E09-09</code>, we audit the voice-to-voice (V2V) latency floor across architectural levels. A typical 8-hop L0 cascade (capture, uplink, VAD+EOT, ASR finalization, LLM TTFT, sentence chunking, TTS first packet, downlink render) totals <strong><code>785.0 ms</code></strong>—and still requires <strong><code>425.0 ms</code></strong> even with aggressive speculative prefill. An L1 chunked sidecar reaches <strong><code>370.0 ms</code></strong>, whereas L2 lock-step Moshi hits a <strong><code>160.0 ms</code></strong> theoretical floor (measured <strong><code>~200.0 ms</code></strong>), delivering a <strong><code>3.925×</code></strong> speedup over a typical cascade.</p>
 <h3 id="sec-9-3-1">9.3.1 Moshi (<code>arXiv:2410.00037</code>): Lock-Step Dual-Stream RQ-Transformer &amp; Inner Monologue</h3>
 <p>Kyutai's <strong>Moshi</strong> defined the canonical blueprint for token-level native full-duplex models (L2). It simultaneously remedies the missing world knowledge of textless dGSLM and the latency ceiling of half-duplex cascades using three pillars (Mimi's Split-RVQ and distillation live in Chapter 3; here we focus on the dual-stream dialogue clock):</p>
 <ol>
@@ -810,14 +910,14 @@ window.MathJax = {
 <li><strong>Time-aligned Inner Monologue text prefix</strong>: At every $80\ \mathrm{ms}$ step $t$, the system maintains one forced-aligned subword stream $W_t$ alongside its own audio (filling silence or continuation frames with <code>&lt;PAD&gt;</code> and marking word onsets with <code>&lt;EPAD&gt;</code>). Predicting $W_t$ before the acoustic codebooks injects LLM reasoning and factual knowledge into speech while yielding live transcripts for free.</li>
 <li><strong>17-stream aggregation + acoustic delay $\Delta_a$ in an RQ-Transformer</strong>: To avoid stretching the 7B context window $17\times$, Moshi assigns cross-time modeling to a <strong>7B Temporal Transformer</strong> (32 layers, $d=4096$, 32 heads) and within-step codebook modeling to a lightweight <strong>6-layer Depth Transformer</strong> ($d=1024$, 16 heads). Acoustic codebooks $q \in \{2,\dots,8\}$ lag behind text $W_t$ and the first semantic codebook by $\Delta_a$ frames so semantic planning leads acoustic rendering:</li>
 </ol>
-<p>$$\tilde{c}^{(\mathrm{sys})}_{t,1} = c^{(\mathrm{sys})}_{t,1}, \qquad \tilde{c}^{(\mathrm{sys})}_{t,q} = c^{(\mathrm{sys})}_{t - \Delta_a,\, q} \quad (q \in \{2,\dots,8\}) \tag{9-11}$$</p>
+<p id="eq-9-11" class="equation-anchor">$$\tilde{c}^{(\mathrm{sys})}_{t,1} = c^{(\mathrm{sys})}_{t,1}, \qquad \tilde{c}^{(\mathrm{sys})}_{t,q} = c^{(\mathrm{sys})}_{t - \Delta_a,\, q} \quad (q \in \{2,\dots,8\}) \tag{9-11}$$</p>
 <p>At each $80\ \mathrm{ms}$ clock tick $t$, the Temporal Transformer sums the previous step's Inner Monologue embedding and all 16 dual-speaker codebook embeddings, then advances hidden state $\mathbf{h}_t \in \mathbb{R}^{4096}$:</p>
-<p>$$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{8} \mathbf{E}_q^{(\mathrm{sys})}\!\left(\tilde{c}^{(\mathrm{sys})}_{t-1,q}\right) + \sum_{q=1}^{8} \mathbf{E}_q^{(\mathrm{usr})}\!\left(\tilde{c}^{(\mathrm{usr})}_{t-1,q}\right), \qquad \mathbf{h}_t = \mathrm{TemporalTF}_{32\mathrm{L}}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{9-12}$$</p>
+<p id="eq-9-12" class="equation-anchor">$$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{8} \mathbf{E}_q^{(\mathrm{sys})}\!\left(\tilde{c}^{(\mathrm{sys})}_{t-1,q}\right) + \sum_{q=1}^{8} \mathbf{E}_q^{(\mathrm{usr})}\!\left(\tilde{c}^{(\mathrm{usr})}_{t-1,q}\right), \qquad \mathbf{h}_t = \mathrm{TemporalTF}_{32\mathrm{L}}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{9-12}$$</p>
 <p>Following the exact chain rule, the temporal backbone samples $W_t$ first and the depth sub-network sequentially samples the system audio codebooks, while real user microphone tokens $\tilde{c}^{(\mathrm{usr})}_{t,1:8}$ are <strong>teacher-forced</strong> straight into the inference history:</p>
-<p>$$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{\lt t}\right) = P\!\left(W_t \mid \mathbf{h}_t\right) \prod_{q=1}^{8} P\!\left(\tilde{c}^{(\mathrm{sys})}_{t,q} \mid \mathbf{h}_t,\, W_t,\, \tilde{c}^{(\mathrm{sys})}_{t,1:q-1}\right) \tag{9-13}$$</p>
+<p id="eq-9-13" class="equation-anchor">$$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{\lt t}\right) = P\!\left(W_t \mid \mathbf{h}_t\right) \prod_{q=1}^{8} P\!\left(\tilde{c}^{(\mathrm{sys})}_{t,q} \mid \mathbf{h}_t,\, W_t,\, \tilde{c}^{(\mathrm{sys})}_{t,1:q-1}\right) \tag{9-13}$$</p>
 <p><strong>Theoretical latency floor (<code>E09-10</code>)</strong>: Moshi pre-trains with $\Delta_a = 2$ ($160\ \mathrm{ms}$ acoustic offset) and fine-tunes down to <strong>$\Delta_a = 1$ ($80\ \mathrm{ms}$)</strong>. Because decoding output audio requires buffering one $80\ \mathrm{ms}$ Mimi frame plus waiting $\Delta_a$ steps for aligned acoustic codebooks, its algorithmic latency floor is:</p>
-<p>$$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathrm{Hz}} = \mathbf{160\ \mathrm{ms}} \qquad (\Delta_a = 2 \Rightarrow 240\ \mathrm{ms}) \tag{9-14}$$</p>
-<p>Adding single-step GPU forward pass and transport overhead (~$40\ \mathrm{ms}$), Moshi achieves <strong><code>~200 ms</code></strong> end-to-end latency on a single NVIDIA L4—matching human TRP rhythm. In <code>E09-10</code>, a toy RQ-Transformer confirms Eq. <code>(9-13)</code> exactly: text log-probability <code>-5.860649</code> plus the 8-codebook sum <code>-21.886163</code> equals joint log-probability <code>-27.746813</code> (residual <code>0.0</code>). Because $\mathbf{h}_t$ observes live user audio tokens every $80\ \mathrm{ms}$, Moshi handles barge-in and backchannels natively without external VAD.</p>
+<p id="eq-9-14" class="equation-anchor">$$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathrm{Hz}} = \mathbf{160\ \mathrm{ms}} \qquad (\Delta_a = 2 \Rightarrow 240\ \mathrm{ms}) \tag{9-14}$$</p>
+<p>Adding single-step GPU forward pass and transport overhead (~$40\ \mathrm{ms}$), Moshi achieves <strong><code>~200 ms</code></strong> end-to-end latency on a single NVIDIA L4—matching human TRP rhythm. In <code>E09-10</code>, a toy RQ-Transformer confirms <a class="eq-ref" href="#eq-9-13">Eq. (9-13)</a> exactly: text log-probability <code>-5.860649</code> plus the 8-codebook sum <code>-21.886163</code> equals joint log-probability <code>-27.746813</code> (residual <code>0.0</code>). Because $\mathbf{h}_t$ observes live user audio tokens every $80\ \mathrm{ms}$, Moshi handles barge-in and backchannels natively without external VAD.</p>
 <h3 id="sec-9-3-2">9.3.2 NVIDIA PersonaPlex-7B (<code>arXiv:2602.06053</code>): Hybrid System Prompt, KV Pinning &amp; 440 Hz Sentinel</h3>
 <p>Despite its fluid dual-stream dynamics, vanilla Moshi suffers a critical commercial limitation: voice timbre and personality are baked into pre-trained weights, preventing runtime customization of agent roles, policies, or speaker voices. NVIDIA's <strong>PersonaPlex-7B</strong> (<code>personaplex-7b-v1</code>, <code>MIT</code> code, NVIDIA Open Model License weights) builds directly on Moshi-7B + Mimi (<code>dep_q = 16</code>) and unlocks zero-shot voice and role control through three crisp mechanisms:</p>
 <ol>
@@ -828,7 +928,7 @@ window.MathJax = {
 <p>For training, PersonaPlex starts from pre-trained Moshi-7B and blends <strong>1,217 hours of real full-duplex telephone dialogues</strong> (7,303 calls from Fisher English Corpus augmented with silence injection and negative-offset perturbations to sharpen overlap, backchannels, and barge-in) with LLM+TTS synthetic multi-turn role-play data (exact learning rates and prompt/dialogue loss weights <code>[not disclosed in paper]</code>). On Full-Duplex-Bench v1, PersonaPlex-7B drives smooth turn latency down to <strong><code>70 ms</code></strong> (<code>Smooth Turn TOR = 0.992</code>), achieves <strong><code>1.000</code></strong> interruption yielding, and boosts post-interruption GPT-4o coherence from vanilla Moshi's <code>0.765</code> to <strong><code>4.210</code></strong>.</p>
 <h3 id="sec-9-3-3">9.3.3 <code>[★★ Advanced]</code> Five-Step Mathematical Anatomy of PersonaPlex KV Pinning &amp; 440 Hz Prefill</h3>
 <p>To understand why these two seemingly simple mechanisms make or break long-horizon full-duplex customization, we analyze both quantitatively via the five-step protocol.</p>
-<h4 id="h4-step-1-physical-amp-attention-intuit">Step 1: Physical &amp; Attention Intuition</h4>
+<h4 id="h4-step-1-physical-attention-intuition">Step 1: Physical &amp; Attention Intuition</h4>
 <p>Inside a bounded sliding attention window of size $W$, all visible positions compete for a unit Softmax probability budget. Once FIFO eviction pushes prompt prefix $[0, S_p)$ out of the window, query vector $\mathbf{q}_t$ loses every key-value anchor defining "who I am and how I sound," dropping prompt attention mass straight to zero.</p>
 <p>The <code>440 Hz</code> sentinel exploits the complementary spectral geometry. Natural speech spreads energy across fundamental harmonics shaped by broad vocal-tract formants, and ambient silence looks like low-energy flat white or pink noise. Only a pure sinusoid packs virtually $100\%$ of its power into one razor-thin frequency bin, creating maximal latent separation from both silence and speech.</p>
 <h4 id="h4-step-2-minimal-hand-worked-example-s">Step 2: Minimal Hand-Worked Example ($S_p = 16,\ W = 64,\ t \in \{24, 63, 80, 239\}$)</h4>
@@ -837,28 +937,28 @@ window.MathJax = {
 <li>Before overflow ($t = 24 \lt  64$ and $t = 63 \lt  64$), FIFO and KV pinning expose identical index sets $[0, t]$, giving identical prompt attention mass $\alpha_{\mathrm{prompt}}$. Experiment <code>E09-11</code> measures <code>0.718616</code> and <code>0.302610</code>, with output cosine similarity to $\mathbf{u}_{\mathrm{p}}$ reaching <code>0.978935</code> and <code>0.870378</code>.</li>
 <li>Past overflow ($t = 80 \ge 64$), FIFO retains only $[17, 80]$, <strong>evicting all prompt slots $[0, 15]$</strong>: $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ collapses to <strong><code>0.0</code></strong>, and anchor cosine drops to <strong><code>-0.121553</code></strong> (<code>0.014141</code> at $t = 239$). KV pinning retains $[0, 15] \cup [33, 80]$, holding prompt attention mass steady at <strong><code>0.323659</code></strong> (<strong><code>0.271385</code></strong> at $t = 239$) and preserving timbre anchor cosine at <strong><code>0.865233</code></strong> and <strong><code>0.877110</code></strong>.</li>
 </ul>
-<h4 id="h4-step-3-step-by-step-derivation-amp-d">Step 3: Step-by-Step Derivation &amp; Degenerate-Limit Check</h4>
+<h4 id="h4-step-3-step-by-step-derivation-degen">Step 3: Step-by-Step Derivation &amp; Degenerate-Limit Check</h4>
 <p>Let $\mathcal{I}_t$ ($|\mathcal{I}_t| \le W$) be the visible KV index set at step $t$. FIFO sliding window and PersonaPlex KV pinning define:</p>
-<p>$$\mathcal{I}_t^{\mathrm{FIFO}} = \big\{\max(0,\, t - W + 1),\dots, t\big\}, \qquad \mathcal{I}_t^{\mathrm{pin}} = \underbrace{\{0,\dots, S_p - 1\}}_{\text{pinned prompt sink}} \cup \underbrace{\big\{\max(S_p,\, t - (W - S_p) + 1),\dots, t\big\}}_{\text{sliding dialogue window}} \tag{9-15}$$</p>
+<p id="eq-9-15" class="equation-anchor">$$\mathcal{I}_t^{\mathrm{FIFO}} = \big\{\max(0,\, t - W + 1),\dots, t\big\}, \qquad \mathcal{I}_t^{\mathrm{pin}} = \underbrace{\{0,\dots, S_p - 1\}}_{\text{pinned prompt sink}} \cup \underbrace{\big\{\max(S_p,\, t - (W - S_p) + 1),\dots, t\big\}}_{\text{sliding dialogue window}} \tag{9-15}$$</p>
 <p>Single-head scaled dot-product weights and total prompt attention mass are:</p>
-<p>$$a_{t,j} = \frac{\exp\!\big(\mathbf{q}_t^\top \mathbf{k}_j / \sqrt{d_h}\big)}{\sum_{m \in \mathcal{I}_t} \exp\!\big(\mathbf{q}_t^\top \mathbf{k}_m / \sqrt{d_h}\big)}, \qquad \alpha_{\mathrm{prompt}}(t) = \sum_{j \in \mathcal{I}_t \cap [0, S_p)} a_{t,j} \tag{9-16}$$</p>
+<p id="eq-9-16" class="equation-anchor">$$a_{t,j} = \frac{\exp\!\big(\mathbf{q}_t^\top \mathbf{k}_j / \sqrt{d_h}\big)}{\sum_{m \in \mathcal{I}_t} \exp\!\big(\mathbf{q}_t^\top \mathbf{k}_m / \sqrt{d_h}\big)}, \qquad \alpha_{\mathrm{prompt}}(t) = \sum_{j \in \mathcal{I}_t \cap [0, S_p)} a_{t,j} \tag{9-16}$$</p>
 <p>Let $\mu_p > 0$ be the mean scaled dot product on prompt keys and $\mu_d \approx 0$ on dialogue keys. For $t \ge W$:
 - Under FIFO, $\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, S_p) = \varnothing$, forcing $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}(t) \equiv 0$ identically.
 - Under KV pinning, all $S_p$ prompt frames remain present beside $W - S_p$ recent dialogue frames, guaranteeing a strictly positive asymptotic attention floor:</p>
-<p>$$\alpha_{\mathrm{prompt}}^{\mathrm{pin}}(t) \approx \frac{S_p \exp(\mu_p)}{S_p \exp(\mu_p) + (W - S_p)\exp(\mu_d)} = \frac{1}{1 + \frac{W - S_p}{S_p}\exp(\mu_d - \mu_p)} > 0 \tag{9-17}$$</p>
+<p id="eq-9-17" class="equation-anchor">$$\alpha_{\mathrm{prompt}}^{\mathrm{pin}}(t) \approx \frac{S_p \exp(\mu_p)}{S_p \exp(\mu_p) + (W - S_p)\exp(\mu_d)} = \frac{1}{1 + \frac{W - S_p}{S_p}\exp(\mu_d - \mu_p)} > 0 \tag{9-17}$$</p>
 <p>Next, quantify <strong><code>440 Hz</code> sentinel spectral separation</strong>. Applying a Hann-windowed DFT to user signal $x^{(\mathrm{usr})}[n]$ yields power spectrum $P(f)$, from which we define narrowband $440\ \mathrm{Hz}$ concentration $C_{440}$ and Wiener spectral flatness $\mathrm{SF}$ (geometric mean over arithmetic mean):</p>
-<p>$$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln P(f)\right)}{\frac{1}{F}\sum_{f} P(f)} \tag{9-18}$$</p>
+<p id="eq-9-18" class="equation-anchor">$$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln P(f)\right)}{\frac{1}{F}\sum_{f} P(f)} \tag{9-18}$$</p>
 <p>Experiment <code>E09-12</code> measures $(C_{440}, \mathrm{SF})$ and prefill premature-speech probability across three signals:</p>
 <ul>
 <li><strong>Low-noise room silence</strong>: $C_{440} = 0.00373$, $\mathrm{SF} = 0.57456$ (nearly white-flat), fooling the duplex backbone into speaking early with probability <strong><code>0.845765</code></strong>.</li>
 <li><strong>Broadband formant speech</strong>: $C_{440} = 0.000272$, $\mathrm{SF} = 0.033996$ (multi-harmonic broadband spectrum).</li>
 <li><strong><code>440 Hz</code> pure-sine sentinel</strong>: $C_{440} = \mathbf{0.999999}$, $\mathrm{SF} \approx 0.0$—nearly three orders of magnitude removed from both silence and speech—suppressing premature prefill speech down to <strong><code>0.000611</code></strong>.</li>
 </ul>
-<p><strong>Degenerate-limit check</strong>: Setting $S_p = 0$ in Eq. <code>(9-15)</code> gives $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$, collapsing exactly to a standard sliding window. Letting $W \to \infty$ (unbounded cache) also makes both sets identical at finite $t$, showing that KV pinning trades a fixed slot budget $S_p$ for non-decaying long-horizon persona anchoring.</p>
-<h4 id="h4-steps-4-amp-5-visual-guide-amp-failu">Steps 4 &amp; 5: Visual Guide &amp; Failure Boundary</h4>
-<p><img alt="Figure 48 PersonaPlex-7B hybrid system prompt, permanent KV-cache pinning, and 440 Hz sine-wave anti-cut-in prefill mechanism" src="../figures_en/fig48_ch09_personaplex_kv_prefill.png" /></p>
+<p><strong>Degenerate-limit check</strong>: Setting $S_p = 0$ in <a class="eq-ref" href="#eq-9-15">Eq. (9-15)</a> gives $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$, collapsing exactly to a standard sliding window. Letting $W \to \infty$ (unbounded cache) also makes both sets identical at finite $t$, showing that KV pinning trades a fixed slot budget $S_p$ for non-decaying long-horizon persona anchoring.</p>
+<h4 id="h4-steps-4-5-visual-guide-failure-bound">Steps 4 &amp; 5: Visual Guide &amp; Failure Boundary</h4>
+<figure id="fig-48" class="book-figure"><a class="figure-original" href="../figures_en/fig48_ch09_personaplex_kv_prefill.png" title="Open full-size figure"><img alt="Figure 48 PersonaPlex-7B hybrid system prompt, permanent KV-cache pinning, and 440 Hz sine-wave anti-cut-in prefill mechanism" src="../figures_en/fig48_ch09_personaplex_kv_prefill.png" /></a><figcaption>Figure 48 PersonaPlex-7B hybrid system prompt, permanent KV-cache pinning, and 440 Hz sine-wave anti-cut-in prefill mechanism</figcaption></figure>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Stuffing multi-page SOP manuals into the hybrid system prompt so that $S_p$ approaches or exceeds half of $W$ severely shrinks the live dialogue window $W - S_p$ in Eq. <code>(9-15)</code>. The agent retains its voice and persona yet forgets order details spoken two turns ago; long policy retrieval must instead live in an asynchronous backend brain (Chapter 10).</p>
+<p><strong>Section Failure Boundary</strong>: Stuffing multi-page SOP manuals into the hybrid system prompt so that $S_p$ approaches or exceeds half of $W$ severely shrinks the live dialogue window $W - S_p$ in <a class="eq-ref" href="#eq-9-15">Eq. (9-15)</a>. The agent retains its voice and persona yet forgets order details spoken two turns ago; long policy retrieval must instead live in an asynchronous backend brain (Chapter 10).</p>
 </blockquote>
 <h3 id="sec-9-3-4">9.3.4 MiniCPM-o 4.5 (<code>arXiv:2604.27393</code>): 9B On-Device Omni-Flow 1 Hz Active TDM</h3>
 <p>Moshi and PersonaPlex process bidirectional audio alone. When an edge device (<code>&lt;12 GB</code> RAM) must <strong>watch a live camera feed, listen to a microphone, and speak proactively</strong>, standard omni LLMs suffer severe <strong>half-duplex blocking</strong>: once the backbone begins generating text tokens, incoming video and audio frames stall waiting for <code>&lt;EOS&gt;</code>.</p>
@@ -870,29 +970,29 @@ window.MathJax = {
 <li><strong>Decoupled speech head (CosyVoice2, <code>~0.3B</code>)</strong>: Takes backbone hidden states and text chunks to synthesize <code>24 kHz</code> speech asynchronously via a <strong><code>25 Hz</code> single-codebook FSQ</strong> ($3^8 = 6{,}561$ vocab) and streaming Flow Matching vocoder.</li>
 </ul>
 <p><strong>Omni-Flow <code>1 Hz</code> active TDM formulation</strong>: Wall-clock time is partitioned into macro-slices $k = 1, 2, \dots$ of period $\Delta T = 1.0\ \mathrm{s}$ (finer sub-slice millisecond boundaries <code>[not disclosed in paper]</code>). Each slice packs one second of asynchronous audiovisual input $\mathbf{I}_k = [\langle\mathrm{vis}\rangle, \mathbf{V}_k, \langle\mathrm{aud}\rangle, \mathbf{A}_k]$ ($64 + 10 + 2 = 76$ tokens) and <strong>appends it non-blockingly to Qwen3-8B's KV cache at the slice boundary even while the previous slice is playing</strong>, creating a strictly interleaved timeline:</p>
-<p>$$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \mathbf{O}_2,\; \dots,\; \mathbf{I}_k,\; \mathbf{O}_k \,\Big], \qquad g_k \in \big\{\langle\mathrm{SPEAK}\rangle,\; \langle\mathrm{LISTEN}\rangle\big\} \tag{9-19}$$</p>
+<p id="eq-9-19" class="equation-anchor">$$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \mathbf{O}_2,\; \dots,\; \mathbf{I}_k,\; \mathbf{O}_k \,\Big], \qquad g_k \in \big\{\langle\mathrm{SPEAK}\rangle,\; \langle\mathrm{LISTEN}\rangle\big\} \tag{9-19}$$</p>
 <p>Immediately after ingesting $\mathbf{I}_k$, Qwen3-8B predicts one <strong><code>1 Hz</code> active gate token $g_k$</strong>:</p>
 <ul>
 <li>If $g_k = \langle\mathrm{LISTEN}\rangle$: $\mathbf{O}_k = [\langle\mathrm{LISTEN}\rangle]$; playback halts immediately if user barge-in is detected, otherwise the model quietly keeps seeing and listening.</li>
 <li>If $g_k = \langle\mathrm{SPEAK}\rangle$: Qwen3-8B rapidly produces the <code>1 s</code> text and hidden-state chunk and hands it off to the asynchronous <code>0.3B</code> CosyVoice2 head to stream <code>25</code> FSQ speech tokens, freeing the backbone immediately for the next perception slice $\mathbf{I}_{k+1}$.</li>
 </ul>
 <p>In experiment <code>E09-13</code>, we trace a 6-second video call with gate sequence <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code>. Perception costs exactly <strong><code>76</code> tokens/slice</strong>, total 6-second backbone KV reaches <strong><code>477</code> tokens</strong>, and the decoupled speech head emits <strong><code>75</code> FSQ tokens</strong>. At a <code>50%</code> speaking duty cycle, continuous audiovisual KV grows at <strong><code>4,770</code> tokens/minute</strong>, fitting comfortably within <code>&lt;12 GB</code> edge RAM under sliding KV management (see Chapter 12 <code>llama.cpp-omni</code> internals).</p>
-<p><img alt="Figure 117 Architectural contrast between Moshi synchronous dual-stream clock and MiniCPM-o 4.5 1 Hz active TDM" src="../figures_en/fig117_concept_moshi_minicpm_tdm.png" /></p>
-<p><strong>Figure 117</strong> highlights the structural split between the two L2 designs. Moshi trades higher visual-integration cost for <code>12.5 Hz</code> ($80\ \mathrm{ms}$) lock-step audio precision and razor-sharp barge-in. MiniCPM-o 4.5 packs tri-modal see-listen-speak interaction into one 9B edge model via <code>1 Hz</code> TDM and a decoupled small speech head—ideal for proactive camera/screen assistants—though its macro-slice cadence slightly trails <code>80 ms</code> lock-step reaction on sub-second cut-ins.</p>
+<figure id="fig-117" class="book-figure"><a class="figure-original" href="../figures_en/fig117_concept_moshi_minicpm_tdm.png" title="Open full-size figure"><img alt="Figure 117 Architectural contrast between Moshi synchronous dual-stream clock and MiniCPM-o 4.5 1 Hz active TDM" src="../figures_en/fig117_concept_moshi_minicpm_tdm.png" /></a><figcaption>Figure 117 Architectural contrast between Moshi synchronous dual-stream clock and MiniCPM-o 4.5 1 Hz active TDM</figcaption></figure>
+<p><strong><a class="fig-ref" href="#fig-117">Figure 117</a></strong> highlights the structural split between the two L2 designs. Moshi trades higher visual-integration cost for <code>12.5 Hz</code> ($80\ \mathrm{ms}$) lock-step audio precision and razor-sharp barge-in. MiniCPM-o 4.5 packs tri-modal see-listen-speak interaction into one 9B edge model via <code>1 Hz</code> TDM and a decoupled small speech head—ideal for proactive camera/screen assistants—though its macro-slice cadence slightly trails <code>80 ms</code> lock-step reaction on sub-second cut-ins.</p>
 <h3 id="sec-9-3-5">9.3.5 SyncLLM, Freeze-Omni, SALMONN-omni &amp; NemotronLabs VoiceChat</h3>
 <p>Beyond the three mainlines above, four specialized architectures tackle <strong>WAN RTT jitter</strong>, <strong>LLM catastrophic forgetting</strong>, <strong>discrete codec bottlenecks</strong>, and <strong>parallel tool calling during full-duplex speech</strong>:</p>
 <ol>
 <li><strong>SyncLLM (<code>arXiv:2409.15594</code>, Meta AI &amp; UW, EMNLP 2024) — Wall-Clock Sync Chunks &amp; RTT Absorption</strong>:
    Adapts Llama-3-8B into a full-duplex model by inserting fixed wall-clock synchronization tokens every $T_c \in [160, 240]\ \mathrm{ms}$, trained on <code>212k</code> hours of synthetic duplex audio plus <code>2k</code> hours of real calls to <strong>jointly predict $L_a$ future chunks for both speakers</strong>. To avoid audio underruns over wide-area networks, the lookahead buffer $L_a T_c$ must cover one-way network transit plus per-chunk server compute:
-   $$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{9-20}$$
+   <span id="eq-9-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{9-20}$$</span>
    In experiment <code>E09-14</code> ($T_c = 200\ \mathrm{ms}$, $T_{\mathrm{infer}} = 45\ \mathrm{ms}$), $L_a = 1$ tolerates up to <strong><code>310.0 ms</code></strong> RTT without stutter, while an intercontinental <code>420.0 ms</code> RTT causes a <strong><code>55.0 ms</code></strong> underrun stall. Raising lookahead to $L_a = 2$ expands the stall-free ceiling to <strong><code>710.0 ms</code></strong> at the price of one extra chunk of interaction lag.</li>
 <li><strong>Freeze-Omni (<code>arXiv:2411.00774</code>, Tencent / VITA-MLLM) — L1 Frozen-Backbone Sidecar</strong>:
-   End-to-end dual-stream fine-tuning often degrades core text reasoning (the "voice tax" of Chapter 1). Freeze-Omni keeps the pre-trained Qwen2 text backbone <strong>strictly frozen</strong> ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$), training only a chunked streaming encoder, a TiCodec autoregressive speech decoder, and an L1 duplex state classifier on chunk hidden states (continue listening, start speaking, stop on barge-in). Experiment <code>E09-15</code> verifies clean three-state classification under zero backbone gradient (<code>llm_backbone_grad_norm = 0.0</code>). On Full-Duplex-Bench v1, Freeze-Omni achieves <code>3.615/5</code> post-interruption coherence (far above vanilla Moshi's <code>0.765</code>), trading off higher smooth-turn delay (<code>0.953 s</code>) from chunk buffering.</li>
+   End-to-end dual-stream fine-tuning often degrades core text reasoning (the "voice tax" of Chapter 1). Freeze-Omni keeps the pre-trained Qwen2 text backbone <strong>strictly frozen</strong> ($\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$), training only a chunked streaming encoder, a TiCodec autoregressive speech decoder, and an L1 duplex state classifier on chunk hidden states (continue listening, start speaking, stop on barge-in). Experiment <code>E09-15</code> verifies clean three-state classification with the backbone gradient norm strictly equal to $0.0$. On Full-Duplex-Bench v1, Freeze-Omni achieves <code>3.615/5</code> post-interruption coherence (far above vanilla Moshi's <code>0.765</code>), trading off higher smooth-turn delay (<code>0.953 s</code>) from chunk buffering.</li>
 <li><strong>SALMONN-omni (<code>arXiv:2505.17060</code>, ByteDance / Tsinghua University, NeurIPS 2025) — Codec-Free Continuous Streaming &amp; Dynamic Thinking</strong>:
    Eliminates discrete audio codec tokens from the LLM vocabulary entirely, coupling LLaMA-3-8B directly to a continuous streaming encoder and synthesizer. An internal dynamic <code>thinking</code> state transitions seamlessly across listening, thinking, and speaking within continuous latent representations, unifying turn-taking, backchannels, echo suppression, and barge-in.</li>
 <li><strong>NemotronLabs VoiceChat (11B, <code>arXiv:2609.21967</code>, NVIDIA) — Dedicated Parallel Tool-Calling Channel</strong>:
    Early 2024–2025 native full-duplex models broke down whenever JSON function calls had to be spliced into a clock-locked audio stream, causing dead air or malformed syntax. VoiceChat pairs a streaming Fast Conformer front-end with a hybrid Mamba/Transformer <code>Nemotron-Nano-9B</code> backbone and splits outputs into three <strong>isolated parallel channels</strong>: incremental RNN-T user transcripts, continuous speech synthesis, and a <strong>dedicated tool-calling output channel</strong>. While an external flight or database query runs for $T_{\mathrm{tool}}$, the speech track delivers natural filler speech of duration $T_{\mathrm{hold}}$, compressing exposed dead air to:
-   $$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{9-21}$$
+   <span id="eq-9-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{9-21}$$</span>
    In experiment <code>E09-15</code> ($T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$, $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$, $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$), blocking serial calls expose <strong><code>1,580.0 ms</code></strong> of dead air, whereas parallel channels cut perceived silence to <strong><code>480.0 ms</code></strong> (a <strong><code>69.62%</code></strong> reduction). On Full-Duplex-Bench, VoiceChat-11B sets open-source SOTA across key dimensions: synthetic Pause TOR <strong><code>0.153</code></strong> (CANDOR <strong><code>0.255</code></strong>), Interruption TOR <strong><code>100%</code></strong>, GPT-4o coherence <strong><code>4.330/5</code></strong>, and FDB v1.5 backchannel resumption <strong><code>93.0%</code></strong>.</li>
 </ol>
 <blockquote>
@@ -901,12 +1001,12 @@ window.MathJax = {
 <hr />
 <h2 id="sec-9-4">9.4 <code>[★★ Advanced]</code> Continuous-Time Markov Turn Hazard Rates &amp; Voice Activity Projection (VAP)</h2>
 <p>Discrete five-state machines and heuristic thresholds enable fast engineering deployment, yet leave a deeper mathematical question open: <strong>"Starting $t$ milliseconds after a pause begins, how do the competing probabilities of user continuation versus system takeover evolve continuously over future time?"</strong> Answering this requires <strong>Continuous-Time Markov Chains (CTMC)</strong> and self-supervised <strong>Voice Activity Projection (VAP)</strong>. Below we develop the physical intuition, hand example, and core equations; full proofs of semigroup convergence, spectral decomposition, and competing-risk limits appear in <code>[Appendix C §21.5]</code>.</p>
-<h4 id="h4-step-1-physical-amp-stochastic-proce">Step 1: Physical &amp; Stochastic-Process Intuition</h4>
+<h4 id="h4-step-1-physical-stochastic-process-i">Step 1: Physical &amp; Stochastic-Process Intuition</h4>
 <p>Compress dual-channel voice activity at any instant into a binary pair $(A(t), B(t)) \in \{0,1\}^2$, defining four mutually exclusive states: $0=(0,0)$ mutual silence, $1=(1,0)$ user solo, $2=(0,1)$ system solo, and $3=(1,1)$ double-talk overlap.</p>
 <p>Picture independent exponential alarm clocks hanging outside each state, ticking at instantaneous <strong>hazard rates</strong> $\lambda_{ij} \ge 0$; whichever clock rings first triggers an immediate jump to state $j$. From mutual silence $(0,0)$, the "user continues" clock ($\lambda_{01}$) races directly against the "system takes floor" clock ($\lambda_{02}$)—the classic statistical <strong>competing risks</strong> model.</p>
 <h4 id="h4-step-2-minimal-hand-worked-example-4">Step 2: Minimal Hand-Worked Example ($4 \times 4$ Generator $\mathbf{Q}$ &amp; $200\ \mathrm{ms}$ Evolution)</h4>
 <p>Choose a $4 \times 4$ instantaneous transition-rate generator matrix $\mathbf{Q}$ calibrated to natural conversational tempo (units $\mathrm{s}^{-1}$, matching <code>E09-17</code>):</p>
-<p>$$\mathbf{Q} = \begin{pmatrix}
+<p id="eq-9-22" class="equation-anchor">$$\mathbf{Q} = \begin{pmatrix}
 -4.5 & 1.5 & 3.0 & 0.0 \\
 1.6 & -2.0 & 0.0 & 0.4 \\
 1.4 & 0.0 & -2.2 & 0.8 \\
@@ -919,13 +1019,13 @@ window.MathJax = {
 </ol>
 <h4 id="h4-step-3-step-by-step-kolmogorov-forwa">Step 3: Step-by-Step Kolmogorov Forward Equation &amp; VAP Discrete Projection</h4>
 <p>Let row vector $\mathbf{p}(t) = [p_0(t), p_1(t), p_2(t), p_3(t)]$ denote the four-state probability distribution at time $t$. Over an infinitesimal interval $\delta t \to 0^+$, jumping from $i$ to $j \ne i$ has probability $Q_{ij}\delta t + o(\delta t)$, and staying in $i$ has probability $1 + Q_{ii}\delta t + o(\delta t)$ where $Q_{ii} = -\sum_{j\ne i} Q_{ij}$. Expanding $\mathbf{p}(t + \delta t)$ by total probability and taking $\delta t \to 0^+$ yields:</p>
-<p>$$\begin{aligned}
+<p id="eq-9-23" class="equation-anchor">$$\begin{aligned}
 p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\,Q_{ij}\delta t + o(\delta t), \\
 \frac{d\mathbf{p}(t)}{dt} &= \lim_{\delta t \to 0^+} \frac{\mathbf{p}(t + \delta t) - \mathbf{p}(t)}{\delta t} = \mathbf{p}(t)\,\mathbf{Q}.
 \end{aligned} \tag{9-23}$$</p>
 <p>This linear ODE system (the Kolmogorov forward equation) admits the unique matrix-exponential solution:</p>
-<p>$$\mathbf{p}(t) = \mathbf{p}(0)\exp(t\mathbf{Q}) = \mathbf{p}(0)\sum_{m=0}^{\infty} \frac{t^m}{m!}\,\mathbf{Q}^m \tag{9-24}$$</p>
-<p>In experiment <code>E09-17</code>, we solve Eq. <code>(9-24)</code> in pure NumPy via scaling-and-squaring Taylor expansion from initial TRP silence $\mathbf{p}(0) = [1, 0, 0, 0]$:</p>
+<p id="eq-9-24" class="equation-anchor">$$\mathbf{p}(t) = \mathbf{p}(0)\exp(t\mathbf{Q}) = \mathbf{p}(0)\sum_{m=0}^{\infty} \frac{t^m}{m!}\,\mathbf{Q}^m \tag{9-24}$$</p>
+<p>In experiment <code>E09-17</code>, we solve <a class="eq-ref" href="#eq-9-24">Eq. (9-24)</a> in pure NumPy via scaling-and-squaring Taylor expansion from initial TRP silence $\mathbf{p}(0) = [1, 0, 0, 0]$:</p>
 <ul>
 <li>At $t = 0.20\ \mathrm{s}$: $\mathbf{p}(0.20) = [0.4724,\ 0.1711,\ 0.3278,\ 0.0287]$ (system floor-takeover probability climbs rapidly to <code>32.78%</code>).</li>
 <li>At $t = 0.50\ \mathrm{s}$: $\mathbf{p}(0.50) = [0.2739,\ 0.2420,\ 0.4146,\ 0.0695]$.</li>
@@ -935,9 +1035,9 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <p><strong>Degenerate-limit check</strong>: Collapsing the four states to a two-state alternating chain $\mathbf{Q}_2 = \begin{pmatrix}-a & a \\ b & -b\end{pmatrix}$ yields the closed form $p_0(t) = \frac{b + a e^{-(a+b)t}}{a + b}$, matching our numerical solver to six decimal places at $t = 0.40\ \mathrm{s}$. Moreover, as $t \to 0^+$, $\exp(t\mathbf{Q}) = \mathbf{I} + t\mathbf{Q} + O(t^2)$, recovering the instantaneous hazard rates exactly.</p>
 <p><strong>Bridging to neural models — Voice Activity Projection (VAP, <code>arXiv:2205.09812</code>)</strong>: In real speech, transition hazards $\mathbf{Q}(t)$ are never static constants; they depend heavily on intonation, cadence, and semantic context. Ekstedt and Skantze partition the upcoming $2.0\ \mathrm{s}$ into 4 non-uniform bins (<code>0.2 s, 0.4 s, 0.6 s, 0.8 s</code>) and encode the binary activity of both speakers across all 4 bins into $2^{2 \times 4} = 256$ joint projection states.</p>
 <p>A causal Transformer trained self-supervised on stereo dialogue audio outputs the 256-class posterior $\mathbf{p}_{\mathrm{VAP}}(t) \in \Delta^{255}$. Aggregating activity-weighted state probabilities yields future turn-shift probability $P_{\mathrm{shift}}$ and user-hold probability $P_{\mathrm{hold}}$:</p>
-<p>$$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p_{\mathrm{VAP}, s}(t), \qquad P_{\mathrm{hold}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}} p_{\mathrm{VAP}, s}(t) \tag{9-25}$$</p>
+<p id="eq-9-25" class="equation-anchor">$$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p_{\mathrm{VAP}, s}(t), \qquad P_{\mathrm{hold}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}} p_{\mathrm{VAP}, s}(t) \tag{9-25}$$</p>
 <p>In experiment <code>E09-18</code>, partitioning all 256 states mutually exclusively conserves probability to exact <strong><code>1.0</code></strong>. At a phrase-final TRP, $P_{\mathrm{shift}} = \mathbf{0.9074}$ dominates $P_{\mathrm{hold}} = 0.0570$, and both flip symmetrically during a mid-utterance hold—a formulation that later inspired Smart-Turn and label-free pre-training of multi-stream duplex models.</p>
-<h4 id="h4-steps-4-amp-5-advanced-cross-referen">Steps 4 &amp; 5: Advanced Cross-Reference &amp; Failure Boundary</h4>
+<h4 id="h4-steps-4-5-advanced-cross-reference-f">Steps 4 &amp; 5: Advanced Cross-Reference &amp; Failure Boundary</h4>
 <p>For formal proofs of Perron–Frobenius stationary uniqueness for $\mathbf{Q}$, semigroup composition $\mathbf{P}(s+t)=\mathbf{P}(s)\mathbf{P}(t)$, and inhomogeneous time-varying hazard integrals, see <code>[Appendix C §21.5]</code>.</p>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Homogeneous CTMCs assume memoryless exponential sojourn times independent of elapsed state duration, whereas human turn durations follow unimodal log-normal distributions. Homogeneous chains therefore serve best for sub-second local hazard analysis or analytical baselines; production turn predictors must use neural architectures (such as VAP or full-duplex Transformers) emitting context-dependent time-varying hazards.</p>
@@ -950,21 +1050,21 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <li><strong>Protocol &amp; Splits</strong>: Full-Duplex-Bench v1 (4 automated single-turn dimensions: synthetic and CANDOR human pauses, backchannels, smooth turns, user interruptions) and FDB v1.5 (overlap stress tests: backchannel pass-through <code>BC-Through</code> and interruption answering <code>Int. Ans.</code>).</li>
 <li><strong>Metric Directions</strong>: <code>Pause TOR</code> ($\downarrow$ lower = greater restraint), <code>BC TOR</code> ($\downarrow$), <code>BC JSD</code> ($\downarrow$), <code>Smooth Turn TOR</code> ($\uparrow$), <code>Smooth Lat.</code> ($\downarrow$ s), <code>Int. TOR</code> ($\uparrow$), <code>Int. GPT-4o</code> ($0$–$5$, $\uparrow$), <code>Int. Lat.</code> ($\downarrow$ s).</li>
 </ul>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Model / Primary Source &amp; Version)"><table>
 <thead>
 <tr>
-<th>Model</th>
-<th>Primary Source &amp; Version</th>
-<th>Pause TOR Synth $\downarrow$</th>
-<th>Pause TOR CANDOR $\downarrow$</th>
-<th>BC TOR $\downarrow$</th>
-<th>BC JSD $\downarrow$</th>
-<th>Smooth Turn TOR $\uparrow$</th>
-<th>Smooth Lat. (s) $\downarrow$</th>
-<th>Int. TOR $\uparrow$</th>
-<th>Int. GPT-4o (0–5) $\uparrow$</th>
-<th>Int. Lat. (s) $\downarrow$</th>
-<th>FDB v1.5 Add-On Metrics</th>
+<th scope="col">Model</th>
+<th scope="col">Primary Source &amp; Version</th>
+<th scope="col">Pause TOR Synth $\downarrow$</th>
+<th scope="col">Pause TOR CANDOR $\downarrow$</th>
+<th scope="col">BC TOR $\downarrow$</th>
+<th scope="col">BC JSD $\downarrow$</th>
+<th scope="col">Smooth Turn TOR $\uparrow$</th>
+<th scope="col">Smooth Lat. (s) $\downarrow$</th>
+<th scope="col">Int. TOR $\uparrow$</th>
+<th scope="col">Int. GPT-4o (0–5) $\uparrow$</th>
+<th scope="col">Int. Lat. (s) $\downarrow$</th>
+<th scope="col">FDB v1.5 Add-On Metrics</th>
 </tr>
 </thead>
 <tbody>
@@ -1067,9 +1167,9 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td>BC-through <strong><code>52.0%</code></strong>; Int. Ans. <strong><code>66.0%</code></strong></td>
 </tr>
 </tbody>
-</table>
-<p><img alt="Figure 49 Full-Duplex-Bench Pareto frontier across turn latency, pause restraint (Pause TOR), and interruption response" src="../figures_en/fig49_ch09_fullduplex_bench_frontier.png" /></p>
-<p>Examining the table and <strong>Figure 49</strong> alongside experiment <code>E09-16</code>'s Pareto audit yields three core architectural lessons:</p>
+</table></div>
+<figure id="fig-49" class="book-figure"><a class="figure-original" href="../figures_en/fig49_ch09_fullduplex_bench_frontier.png" title="Open full-size figure"><img alt="Figure 49 Full-Duplex-Bench Pareto frontier across turn latency, pause restraint (Pause TOR), and interruption response" src="../figures_en/fig49_ch09_fullduplex_bench_frontier.png" /></a><figcaption>Figure 49 Full-Duplex-Bench Pareto frontier across turn latency, pause restraint (Pause TOR), and interruption response</figcaption></figure>
+<p>Examining the table and <strong><a class="fig-ref" href="#fig-49">Figure 49</a></strong> alongside experiment <code>E09-16</code>'s Pareto audit yields three core architectural lessons:</p>
 <ol>
 <li><strong>Speed vs. restraint trade-off</strong>: Early native dual-stream <strong>Moshi</strong> achieved <code>1.000</code> interruption yielding and <code>0.265 s</code> turn latency, yet seized the floor on nearly every pause (<code>Pause TOR = 0.985</code>, <code>BC TOR = 1.000</code>) while post-interruption coherence collapsed to <code>0.765/5</code>. Conversely, early half-duplex-leaning commercial baselines (Gemini Live v1) exhibited strong pause restraint (<code>Pause TOR = 0.255</code>) at the expense of <code>1.301 s</code> smooth-turn dead air.</li>
 <li><strong>The 2026 Pareto duo</strong>: In the <code>(Pause TOR, Smooth Latency)</code> plane, experiment <code>E09-16</code> confirms that <strong>PersonaPlex-7B</strong> (ultra-low <strong><code>0.070 s</code></strong> latency, best backchannel timing <code>JSD = 0.649</code>) and <strong>NemotronLabs VoiceChat-11B</strong> (tightest pause restraint <strong><code>0.153</code></strong>, highest coherence <strong><code>4.330</code></strong>, <strong><code>93.0%</code></strong> backchannel resumption) jointly anchor the 2026 open-source Pareto frontier.</li>
@@ -1077,13 +1177,13 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 </ol>
 <h3 id="sec-9-5-2">9.5.2 Four-Layer Open-Source Licensing Traps &amp; Chapter Failure-Boundary Summary</h3>
 <p>When assembling a production full-duplex stack, algorithmic accuracy is only the first gate. Teams must audit <strong>code license × weight license × data heritage × vendor lock-in clauses</strong> (verified programmatically in <code>E09-18</code>):</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Component / Role)"><table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
-<th>Code / Weight License</th>
-<th>Production Compliance Verdict</th>
+<th scope="col">Component</th>
+<th scope="col">Role</th>
+<th scope="col">Code / Weight License</th>
+<th scope="col">Production Compliance Verdict</th>
 </tr>
 </thead>
 <tbody>
@@ -1124,15 +1224,15 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td><strong>Commercially friendly</strong>; suited for on-device / private real-time audiovisual assistants</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Finally, the table below summarizes one-sentence falsifiable failure boundaries and engineering remedies across all six core mechanisms in this chapter for design reviews and incident triage:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Mechanism / Operating Premise)"><table>
 <thead>
 <tr>
-<th>Mechanism</th>
-<th>Operating Premise</th>
-<th>One-Sentence Falsifiable Failure Boundary</th>
-<th>Engineering Alternative / Remedy</th>
+<th scope="col">Mechanism</th>
+<th scope="col">Operating Premise</th>
+<th scope="col">One-Sentence Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Alternative / Remedy</th>
 </tr>
 </thead>
 <tbody>
@@ -1173,32 +1273,378 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td>Use VoiceChat parallel tool channels (Eq. <code>9-21</code>) or Chapter 10 cerebellum-cerebrum decoupling</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-9-5-3">9.5.3 18 Zero-GPU Exercises (E09-01 – E09-18)</h3>
 <p>All 18 exercises execute via deterministic zero-GPU NumPy scripts. Kernels live in <a href="../codes/chapters/ch09/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> and <a href="../codes/chapters/ch09/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>, the unified driver is <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a>, and all 10 stereo demos are synthesized by <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a>. Run the following from the repository root to verify all 18 numerical tables and 10 WAV files in under <code>0.5 s</code>:</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch09.chapter09_experiments
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --check
 </code></pre>
+<p>The 18 exercises mirror the chapter's dual-track layout in two difficulty tiers below. Complete the core full-duplex pipeline and architecture problems first, then tackle the advanced PersonaPlex, CTMC, and VAP extensions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Exercise Tier / IDs)"><table>
+<thead>
+<tr>
+<th scope="col">Exercise Tier</th>
+<th scope="col">IDs</th>
+<th scope="col">Core Topics &amp; Linked Sections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core &amp; Foundational Exercises</strong></td>
+<td><code>E09-01</code>–<code>E09-10</code>, <code>E09-13</code>–<code>E09-16</code></td>
+<td>Human TRP &amp; 5-state FSM (§9.1), acoustic VAD, semantic EOT, AEC &amp; rollback (§9.2), L0–L3 latency &amp; Moshi/MiniCPM-o/SyncLLM/VoiceChat (§9.3), FDB Pareto audit (§9.5)</td>
+</tr>
+<tr>
+<td><strong>★ Advanced &amp; Frontier Exercises</strong></td>
+<td><code>E09-11</code>, <code>E09-12</code>, <code>E09-17</code>, <code>E09-18</code></td>
+<td>PersonaPlex permanent KV pinning &amp; $440\ \mathrm{Hz}$ sentinel (§9.3.3), 4-state CTMC turn-hazard ODE &amp; VAP 256-state marginal conservation plus license filtering (§9.4, §9.5)</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e09-01"></a></p>
+<h4 id="e09-01-heading">E09-01: Human TRP Gap Distribution and Levinson's Cognitive Paradox</h4>
+<p>On $N = 2{,}000$ simulated cross-linguistic turn gaps (seed $901$, $25\ \mathrm{ms}$ bins), report the mode, median, negative-offset overlap share, and share within $[0, 400]\ \mathrm{ms}$. Then apply <a class="eq-ref" href="#eq-9-1">Eqs. (9-1)</a>–<code>(9-2)</code> for $T_{\mathrm{plan}} = 600.0\ \mathrm{ms}$ and modal gap $\Delta_{\mathrm{TRP}} = 200.0\ \mathrm{ms}$ to compute the required anticipatory planning lead time and overlap ratio.</p>
+<p><strong>Reference Answer</strong>: The simulated cross-linguistic distribution peaks at a mode of $212.5\ \mathrm{ms}$ with median $190.5\ \mathrm{ms}$. Exactly $77.0\%$ ($0.7700$) of turn transfers fall inside $[0, 400]\ \mathrm{ms}$, while $12.95\%$ ($0.1295$) occur as brief negative-offset overlaps.</p>
+<p>Plugging $T_{\mathrm{plan}} = 600.0\ \mathrm{ms}$ and $\Delta_{\mathrm{TRP}} = 200.0\ \mathrm{ms}$ into <a class="eq-ref" href="#eq-9-2">Eq. (9-2)</a> gives</p>
+<p>$$
+T_{\mathrm{lead}} = T_{\mathrm{plan}} - \Delta_{\mathrm{TRP}} = 600.0 - 200.0 = 400.0\ \mathrm{ms}, \qquad
+\frac{T_{\mathrm{lead}}}{T_{\mathrm{plan}}} = \frac{400.0}{600.0} \approx 0.6667.
+$$</p>
+<p>Humans thus execute at least $66.67\%$ of response planning while still listening. Natural full-duplex agents must likewise anticipate turn endings rather than waiting passively for prolonged silence.</p>
+<p><a id="e09-02"></a></p>
+<h4 id="e09-02-heading">E09-02: Acoustic VAD Schmitt Hysteresis and the Hangover Latency Tax</h4>
+<p>Evaluate a dual-threshold Schmitt VAD (high $0.65$, low $0.35$, onset $2$ frames, $20\ \mathrm{ms}$ hop) on a $61$-frame speech trace containing an $80\ \mathrm{ms}$ plosive closure, a $240\ \mathrm{ms}$ mid-sentence hesitation, and $300\ \mathrm{ms}$ final silence. Test hangover settings $N_{\mathrm{hang}} \in \{1, 5, 13\}$ frames and compute each setting's endpoint count and latency tax (<a class="eq-ref" href="#eq-9-6">Eq. (9-6)</a>).</p>
+<p><strong>Reference Answer</strong>: Increasing hangover frames trades false fragmentation directly against fixed endpointing lag:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Hangover / Hangover Tax)"><table>
+<thead>
+<tr>
+<th scope="col">Hangover $N_{\mathrm{hang}}$</th>
+<th scope="col">Hangover Tax $\Delta_{\mathrm{hang}}$</th>
+<th scope="col">Detected Endpoints</th>
+<th scope="col">Segmentation Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1$ frame</td>
+<td>$20.0\ \mathrm{ms}$</td>
+<td>$3$</td>
+<td>Breaks on both the $80\ \mathrm{ms}$ plosive and $240\ \mathrm{ms}$ pause</td>
+</tr>
+<tr>
+<td>$5$ frames</td>
+<td>$100.0\ \mathrm{ms}$</td>
+<td>$2$</td>
+<td>Bridges the plosive, still cuts off on hesitation</td>
+</tr>
+<tr>
+<td>$13$ frames</td>
+<td>$260.0\ \mathrm{ms}$</td>
+<td>$1$</td>
+<td>Preserves the turn, but adds a fixed $260.0\ \mathrm{ms}$ tax</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pure acoustic hangover cannot beat this trade-off: suppressing a $240\ \mathrm{ms}$ thinking pause forces a $260\ \mathrm{ms}$ tax on every completed turn, already exceeding the $200\ \mathrm{ms}$ human cadence.</p>
+<p><a id="e09-03"></a></p>
+<h4 id="e09-03-heading">E09-03: Fixed Acoustic Silence Timer vs. Adaptive Semantic/Prosodic EOT</h4>
+<p>Using <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a> ($\tau_{\min} = 180\ \mathrm{ms}$, $\tau_{\max} = 1{,}200\ \mathrm{ms}$, $\gamma = 1.5$) with $p_{\mathrm{eot}} = 0.65 p_{\mathrm{sem}} + 0.35 p_{\mathrm{pros}}$:</p>
 <ol>
-<li><strong><code>E09-01</code> Human TRP gap distribution &amp; Levinson's cognitive paradox</strong>: On $N = 2{,}000$ cross-linguistic turn gaps, verify mode <code>212.5 ms</code>, median <code>190.5 ms</code>, <code>0–400 ms</code> share <code>77.0%</code>, and negative-offset overlap <code>12.95%</code>; confirm $600\ \mathrm{ms}$ planning requires at least <code>400.0 ms</code> (<code>66.67%</code>) anticipatory lead time.</li>
-<li><strong><code>E09-02</code> Acoustic VAD Schmitt hysteresis &amp; hangover latency tax</strong>: On an utterance with an <code>80 ms</code> plosive closure and <code>240 ms</code> mid-clause pause, verify <code>20 ms / 100 ms / 260 ms</code> hangover settings reduce fragmented endpoints from <code>3</code> to <code>2</code> to <code>1</code> while exposing the <code>260.0 ms</code> latency tax.</li>
-<li><strong><code>E09-03</code> Fixed acoustic timer vs. adaptive semantic/prosodic EOT (ROC)</strong>: Verify adaptive timeouts of <code>221.08 ms</code> for complete questions (firing at $320\ \mathrm{ms}$) and <code>954.78 ms</code> for hesitations (holding at $420\ \mathrm{ms}$); on the $N = 400$ benchmark, confirm AUC climbs from <code>0.5895</code> to <code>0.9918</code> (<code>+0.4023</code>), false cutoffs drop from <code>59.5%</code> to <code>3.0%</code>, and mean wait on completions drops to <code>269.69 ms</code>.</li>
-<li><strong><code>E09-04</code> Deepgram Flux <code>EagerEndOfTurn</code> speculative savings &amp; cancel ledger</strong>: With $180\ \mathrm{ms}$ lead window and $200\ \mathrm{ms}$ TTFT, verify $p_{\mathrm{hit}} = 0.78$ saves <code>140.4 ms</code> at <code>4.4%</code> compute waste, while $p_{\mathrm{hit}} = 0.50$ still saves <code>90.0 ms</code> at <code>10.0%</code> waste.</li>
-<li><strong><code>E09-05</code> Lu et al. 5-state FSM vs. naive 2-state VAD trajectory</strong>: Across the 21-frame hesitation/handoff/backchannel/barge-in scenario, verify the 5-state FSM traverses <code>IDLE / LISTEN / WAIT / SPEAK / DUAL</code> with <code>0</code> hesitation cut-ins, <code>1</code> backchannel pass-through, and <code>1</code> clean barge-in yield, whereas naive 2-state VAD incurs <code>2</code> cut-in frames and <code>1</code> false backchannel halt.</li>
-<li><strong><code>E09-06</code> Four-class acoustic-semantic overlap discrimination</strong>: Verify soft short backchannel scores <code>0.0801</code> (<code>CONTINUE_DUAL</code>), steep barge-in scores <code>0.8554</code> (<code>YIELD_AND_ROLLBACK</code>), and far-field side-talk (<code>0.15</code>) plus low-harmonicity cough (<code>0.05</code>) are both <code>IGNORE</code>.</li>
-<li><strong><code>E09-07</code> Speaker-echo self-interruption loop &amp; NLMS AEC rescue</strong>: On a delayed multipath room model, verify uncancelled playback triggers <code>32</code> false self-interruption frames; a 48-tap NLMS filter achieves <strong><code>27.76 dB</code></strong> ERLE, cuts false self-interruptions to <code>0</code> frames, and detects all <strong><code>15</code> frames</strong> of genuine user barge-in.</li>
-<li><strong><code>E09-08</code> Faster-than-real-time phantom context &amp; <code>audio_end_ms</code> rollback</strong>: For <code>RTF = 0.15</code> synthesis of an <code>8,000 ms</code> turn interrupted at <code>2,000 ms</code> (<code>80 ms</code> flush), verify <code>audio_end_ms = 2080.0 ms</code> keeps the <code>5</code> heard words and prunes <code>13</code> unheard phantom words (preventing <strong><code>72.22%</code></strong> context corruption).</li>
-<li><strong><code>E09-09</code> L0–L3 architectural V2V latency-floor ledger</strong>: Audit typical L0 cascade (<code>785.0 ms</code>), speculative L0 (<code>425.0 ms</code>), L1 sidecar chunking (<code>370.0 ms</code>), and L2 Moshi (theoretical <code>160.0 ms</code> / measured <code>200.0 ms</code>), quantifying L2's <code>3.92×</code> speedup over standard cascades.</li>
-<li><strong><code>E09-10</code> Moshi <code>12.5 Hz</code> dual-stream RQ-Transformer delay &amp; chain-rule check</strong>: Verify $\Delta_a = 1 \to 160.0\ \mathrm{ms}$, $\Delta_a = 2 \to 240.0\ \mathrm{ms}$, <code>1.1 kbps</code>/stream, 17 concurrent streams, and zero residual (<code>0.0</code>) between temporal text log-prob (<code>-5.860649</code>) plus 8-codebook depth sum (<code>-21.886163</code>) and joint log-likelihood.</li>
-<li><strong><code>E09-11</code> <code>[★★]</code> PersonaPlex permanent KV pinning vs. FIFO eviction</strong>: Tracking $S_p = 16, W = 64$ to $t = 239$, confirm FIFO prompt attention collapses to <code>0.0</code> (anchor cosine <code>-0.121553 / 0.014141</code>), while KV pinning sustains <code>0.323659 / 0.271385</code> attention mass and <code>0.865233 / 0.877110</code> timbre cosine.</li>
-<li><strong><code>E09-12</code> <code>[★★]</code> PersonaPlex <code>440 Hz</code> pure-sine sentinel spectral separation</strong>: Verify narrowband concentration <code>0.999999</code> (vs. silence <code>0.00373</code> and speech <code>0.000272</code>), suppressing prefill premature-speech probability from <code>0.845765</code> down to <code>0.000611</code>.</li>
-<li><strong><code>E09-13</code> MiniCPM-o 4.5 Omni-Flow <code>1 Hz</code> active TDM token &amp; KV ledger</strong>: Verify <code>76</code> perception tokens/slice (<code>64</code> vision + <code>10</code> audio + <code>2</code> delimiters), <code>477</code> total backbone KV tokens and <code>75</code> CosyVoice2 FSQ tokens over 6 seconds, and <code>4,770</code> KV tokens/min at <code>50%</code> speaking duty cycle.</li>
-<li><strong><code>E09-14</code> SyncLLM (<code>arXiv:2409.15594</code>) chunk lookahead &amp; WAN RTT bound</strong>: At $T_c = 200\ \mathrm{ms}$, $T_{\mathrm{infer}} = 45\ \mathrm{ms}$, verify $L_a = 1$ supports <code>310.0 ms</code> max RTT (<code>55.0 ms</code> underrun at <code>420 ms</code> RTT), while $L_a = 2$ raises the stall-free bound to <code>710.0 ms</code> (zero underrun at <code>420 ms</code> RTT).</li>
-<li><strong><code>E09-15</code> Freeze-Omni L1 zero-backbone-gradient head &amp; VoiceChat parallel tool channel</strong>: Confirm L1 head classifies all 3 states with <code>0.0</code> backbone gradient norm; confirm VoiceChat parallel filler (<code>1,100 ms</code>) during a <code>1,400 ms</code> tool call trims dead air from <code>1,580.0 ms</code> to <code>480.0 ms</code> (<strong><code>69.62%</code></strong> reduction).</li>
-<li><strong><code>E09-16</code> Full-Duplex-Bench metrics &amp; Pareto frontier audit</strong>: Verify toy-dialogue <code>Pause TOR = 0.2</code>, <code>BC JSD = 0.0029</code>, <code>BC Resumption = 90.0%</code>, and zero self-JSD, then extract the dual 2026 Pareto frontier (<code>PersonaPlex-7B</code> and <code>NemotronLabs-VoiceChat-11B</code>) across 5 verified flagship models.</li>
-<li><strong><code>E09-17</code> <code>[★★]</code> Four-state CTMC turn hazard evolution</strong>: Solve Eq. <code>(9-22)</code> at <code>0.20 / 0.50 / 2.00 s</code>; verify expected sojourn times <code>[0.2222, 0.5000, 0.4545, 0.2000] s</code>, competing-risk jump probabilities <code>0.6667 / 0.5600</code>, conservation error <code>3.77e-15</code>, and Kolmogorov ODE residual <code>8.04e-10</code>.</li>
-<li><strong><code>E09-18</code> VAP 256-state marginal conservation &amp; 4-layer license compliance filter</strong>: Verify exact <code>1.0</code> conservation across the 256-state partition, symmetric TRP/hold inversion (<code>0.9074</code> vs. <code>0.0570</code>), and extraction of the 4 vendor-lock-free commercial components (<code>Silero-VAD</code>, <code>Smart-Turn-v3</code>, <code>PersonaPlex-7B</code>, <code>MiniCPM-o-4.5</code>) from 6 major candidates.</li>
+<li>Compute adaptive timeouts and trigger decisions for a complete turn ($p_{\mathrm{sem}} = 0.90$, $p_{\mathrm{pros}} = 0.85$, silence $320\ \mathrm{ms}$) and a hesitation ($p_{\mathrm{sem}} = 0.15$, $p_{\mathrm{pros}} = 0.20$, silence $420\ \mathrm{ms}$).</li>
+<li>On the $N = 400$ overlapping-pause benchmark (seed $903$), compare a fixed $400\ \mathrm{ms}$ acoustic timer against adaptive EOT on ROC AUC, false-cutoff rate, and mean completion wait.</li>
 </ol>
+<p><strong>Reference Answer</strong>: The complete turn yields $p_{\mathrm{eot}} = 0.8825$ and an adaptive timeout of $221.08\ \mathrm{ms}$, firing cleanly at $320\ \mathrm{ms}$. The hesitation yields $p_{\mathrm{eot}} = 0.1675$ and stretches its timeout to $954.78\ \mathrm{ms}$, holding patiently at $420\ \mathrm{ms}$.</p>
+<p>On the $400$-sample benchmark where pause durations overlap heavily, adaptive EOT raises ROC AUC from $0.5895$ to $0.9918$ ($+0.4023$ gain). False cutoffs fall from $59.5\%$ down to $3.0\%$, while mean wait on genuine completions drops from $400\ \mathrm{ms}$ to $269.69\ \mathrm{ms}$.</p>
+<p>Semantic and prosodic finality cues dissolve the acoustic speed-vs.-restraint dilemma.</p>
+<p><a id="e09-04"></a></p>
+<h4 id="e09-04-heading">E09-04: Deepgram Flux Speculative Pre-Computation and Cancel Ledger</h4>
+<p>An eager EOT detector fires $\Delta_{\mathrm{eager}} = 180.0\ \mathrm{ms}$ ahead of final confirmation to pre-launch an LLM with $T_{\mathrm{TTFT}} = 200.0\ \mathrm{ms}$. If the user resumes speaking, $12$ speculative tokens are discarded versus a $60$-token normal turn ($20\%$ cost on miss). Apply <a class="eq-ref" href="#eq-9-8">Eq. (9-8)</a> for hit probabilities $p_{\mathrm{hit}} = 0.78$ and $p_{\mathrm{hit}} = 0.50$.</p>
+<p><strong>Reference Answer</strong>: Each hit hides $\min(180.0, 200.0) = 180.0\ \mathrm{ms}$ of latency, while each false alarm discards $12 / 60 = 20.0\%$ of a normal turn's tokens. Evaluating <a class="eq-ref" href="#eq-9-8">Eq. (9-8)</a> gives:</p>
+<ul>
+<li>At $p_{\mathrm{hit}} = 0.78$: expected latency saved is $0.78 \times 180.0 = 140.4\ \mathrm{ms}$, at only $(1 - 0.78) \times 20.0\% = 4.4\%$ wasted compute.</li>
+<li>At $p_{\mathrm{hit}} = 0.50$: expected latency saved remains $90.0\ \mathrm{ms}$, at $10.0\%$ wasted compute.</li>
+</ul>
+<p>Trading under $5\%$ extra inference tokens for over $140\ \mathrm{ms}$ of perceived latency reduction makes speculative EOT one of the highest-leverage optimizations in cascaded voice agents.</p>
+<p><a id="e09-05"></a></p>
+<h4 id="e09-05-heading">E09-05: Lu et al. Five-State Full-Duplex FSM vs. Naive Binary VAD</h4>
+<p>Run a $21$-frame ($80\ \mathrm{ms}$/tick) dialogue containing a $320\ \mathrm{ms}$ hesitation ($p_{\mathrm{eot}} = 0.20$), a clean TRP ($p_{\mathrm{eot}} = 0.88$), a $240\ \mathrm{ms}$ soft backchannel ($p_{\mathrm{int}} = 0.18$), and a strong barge-in ($p_{\mathrm{int}} = 0.85$, 2-frame confirm). Compare the 5-state FSM (<a class="eq-ref" href="#eq-9-3">Eqs. (9-3)</a>–<code>(9-4)</code>) against a naive 2-state VAD on visited states and error counts.</p>
+<p><strong>Reference Answer</strong>: The 5-state FSM visits all five states (<code>IDLE</code>, <code>LISTEN</code>, <code>WAIT</code>, <code>SPEAK</code>, <code>DUAL</code>) with zero errors. It holds <code>WAIT</code> during hesitation ($0$ premature takeovers), passes smoothly through <code>DUAL</code> for $1$ uninterrupted backchannel resumption, and yields cleanly on $1$ confirmed barge-in.</p>
+<p>Without <code>WAIT</code> or <code>DUAL</code> states, the naive 2-state VAD triggers $2$ premature hesitation takeover frames and suffers $1$ false halt during the gentle user backchannel. Dedicated hesitation and dual-speech states are the minimal structural safeguard for natural conversational etiquette.</p>
+<p><a id="e09-06"></a></p>
+<h4 id="e09-06-heading">E09-06: Four-Class Acoustic-Semantic Overlap Discrimination</h4>
+<p>Apply <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> plus the physical front-end gates (harmonicity $\lt  0.35$ for ambient noise, SNR $\lt  3.0\ \mathrm{dB}$ for side-talk, barge-in cutoff $0.55$) to four overlap events during system playback:</p>
+<ol>
+<li>Gentle backchannel: $280\ \mathrm{ms}$, slope $7.0\ \mathrm{dB}/100\ \mathrm{ms}$, lexical BC prior $0.92$, SNR $14.0\ \mathrm{dB}$, harmonicity $0.80$.</li>
+<li>Strong barge-in: $520\ \mathrm{ms}$, slope $18.0\ \mathrm{dB}/100\ \mathrm{ms}$, lexical BC prior $0.05$, SNR $16.0\ \mathrm{dB}$, harmonicity $0.82$.</li>
+<li>Far-field side-talk: $900\ \mathrm{ms}$, SNR $1.2\ \mathrm{dB}$, harmonicity $0.72$.</li>
+<li>Cough transient: $190\ \mathrm{ms}$, slope $22.0\ \mathrm{dB}/100\ \mathrm{ms}$, SNR $15.0\ \mathrm{dB}$, harmonicity $0.18$.</li>
+</ol>
+<p><strong>Reference Answer</strong>: Combining the physical gates with <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> separates all four classes cleanly:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Overlap Event / Gate &amp; Barge-In Score)"><table>
+<thead>
+<tr>
+<th scope="col">Overlap Event</th>
+<th scope="col">Gate &amp; Barge-In Score $S_{\mathrm{barge}}$</th>
+<th scope="col">Predicted Class</th>
+<th scope="col">System Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gentle backchannel</td>
+<td>Passes gates; score $0.0801 \lt  0.55$</td>
+<td>Backchannel</td>
+<td>Continue dual speech</td>
+</tr>
+<tr>
+<td>Strong barge-in</td>
+<td>Passes gates; score $0.8554 \ge 0.55$</td>
+<td>Barge-in</td>
+<td>Yield and roll back</td>
+</tr>
+<tr>
+<td>Far-field side-talk</td>
+<td>Fails SNR ($1.2 \lt  3.0\ \mathrm{dB}$); score $0.15$</td>
+<td>Side-talk</td>
+<td>Ignore and continue</td>
+</tr>
+<tr>
+<td>Cough transient</td>
+<td>Fails harmonicity ($0.18 \lt  0.35$); score $0.05$</td>
+<td>Ambient noise</td>
+<td>Ignore and continue</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cheap physical gates discard coughs and bystanders immediately, leaving duration, onset slope, and lexical priors to resolve backchannels versus genuine floor seizures.</p>
+<p><a id="e09-07"></a></p>
+<h4 id="e09-07-heading">E09-07: Speaker-Echo Self-Interruption Loop and NLMS AEC Rescue</h4>
+<p>Simulate a $16\ \mathrm{kHz}$, $1.60\ \mathrm{s}$ multipath room coupling model (<a class="eq-ref" href="#eq-9-9">Eq. (9-9)</a>, direct lag $18$ samples at gain $0.42$ plus two late reflections, seed $907$) with system speech across $[0.05, 1.55]\ \mathrm{s}$ and user barge-in starting at $1.05\ \mathrm{s}$. Apply a $48$-tap NLMS AEC ($\mu = 0.60$, $\epsilon = 10^{-4}$, <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a>) and compare ERLE, echo-only false self-interruptions ($[0.35, 1.00]\ \mathrm{s}$), and detected barge-in frames ($20\ \mathrm{ms}$ hop, VAD threshold $0.60$).</p>
+<p><strong>Reference Answer</strong>: Without echo cancellation, loudspeaker leakage back into the microphone trips the acoustic VAD across $32$ frames during echo-only playback, locking the agent into a self-interruption loop.</p>
+<p>Adding the $48$-tap NLMS canceller achieves $27.76\ \mathrm{dB}$ ERLE over the steady echo-only window. False self-interruption frames drop from $32$ down to exact $0$, while genuine near-end barge-in remains fully intact with $15$ detected frames.</p>
+<p>Hardware-boundary AEC is therefore non-negotiable for speakerphone full-duplex deployment; downstream semantic models cannot reliably untangle raw uncancelled self-echo.</p>
+<p><a id="e09-08"></a></p>
+<h4 id="e09-08-heading">E09-08: Faster-Than-Real-Time Phantom Context and Heard-Prefix Rollback</h4>
+<p>A streaming TTS engine ($\mathrm{RTF} = 0.15$) synthesizes an $18$-word, $8{,}000.0\ \mathrm{ms}$ flight announcement. The user interrupts at $2{,}000.0\ \mathrm{ms}$ with an $80.0\ \mathrm{ms}$ buffer flush delay, and words whose midpoints occur by the cutoff count as heard. Compute wall-clock synthesis time, played cutoff $t_{\mathrm{end}}$, heard word count, pruned phantom words, and corruption prevented.</p>
+<p><strong>Reference Answer</strong>: Running nearly $7\times$ faster than real time, synthesis finishes all $8{,}000.0\ \mathrm{ms}$ of audio in just $1{,}200.0\ \mathrm{ms}$—a full $800\ \mathrm{ms}$ before the user even speaks.</p>
+<p>Adding the $80.0\ \mathrm{ms}$ flush delay places the played-audio cutoff at $t_{\mathrm{end}} = 2{,}080.0\ \mathrm{ms}$. Only the first $5$ words ("Your flight to Chicago departs", ending at $1{,}980\ \mathrm{ms}$) pass the midpoint test, whereas word $6$ centers at $2{,}090\ \mathrm{ms}$.</p>
+<p>Truncating history at $t_{\mathrm{end}}$ prunes $13$ unheard phantom words—preventing $13/18 = 72.22\%$ context corruption so the model never falsely claims it already announced the gate or confirmation code.</p>
+<p><a id="e09-09"></a></p>
+<h4 id="e09-09-heading">E09-09: L0–L3 Full-Duplex Architectural Latency-Floor Ledger</h4>
+<p>Audit end-to-end voice-to-voice response latency across four architectures:</p>
+<ol>
+<li>Typical L0 cascade: $20 + 35 + 180 + 140 + 180 + 60 + 120 + 50\ \mathrm{ms}$.</li>
+<li>Speculative L0 cascade: $20 + 25 + 90 + 60 + 95 + 30 + 65 + 40\ \mathrm{ms}$.</li>
+<li>L1 frozen-LLM sidecar chunking: $80 + 120 + 110 + 60\ \mathrm{ms}$.</li>
+<li>L2 lockstep dual-stream Moshi ($12.5\ \mathrm{Hz}$, $\Delta_a = 1$, plus $40.0\ \mathrm{ms}$ compute overhead).</li>
+</ol>
+<p>Compute each tier's latency and L2's speedup over the typical L0 cascade.</p>
+<p><strong>Reference Answer</strong>: Summing every pipeline stage exposes the architectural latency hierarchy:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Architecture Tier / End-to-End Latency)"><table>
+<thead>
+<tr>
+<th scope="col">Architecture Tier</th>
+<th scope="col">End-to-End Latency</th>
+<th scope="col">Comparison vs. $200\ \mathrm{ms}$ Human Rhythm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Typical L0 cascade</td>
+<td>$785.0\ \mathrm{ms}$</td>
+<td>Noticeably sluggish ($\approx 4\times$ human gap)</td>
+</tr>
+<tr>
+<td>Speculative L0 cascade</td>
+<td>$425.0\ \mathrm{ms}$</td>
+<td>Usable, yet still noticeably delayed</td>
+</tr>
+<tr>
+<td>L1 sidecar chunking</td>
+<td>$370.0\ \mathrm{ms}$</td>
+<td>Trims stage handoffs while preserving frozen LLM</td>
+</tr>
+<tr>
+<td>L2 Moshi dual-stream</td>
+<td>$160.0\ \mathrm{ms}$ theory / $200.0\ \mathrm{ms}$ practical</td>
+<td>Matches natural cadence ($3.925\times$ faster than L0)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Eliminating sequential module handoffs lets L2 compress typical L0 latency by $785.0 / 200.0 = 3.925\times \approx 3.93\times$ right down to the $200\ \mathrm{ms}$ human turn-taking floor.</p>
+<p><a id="e09-10"></a></p>
+<h4 id="e09-10-heading">E09-10: Moshi 12.5 Hz RQ-Transformer Acoustic Delay and Chain-Rule Check</h4>
+<p>For Moshi ($f_r = 12.5\ \mathrm{Hz}$, $Q = 8$ codebooks per speaker, vocabulary $2{,}048$), use <a class="eq-ref" href="#eq-9-11">Eqs. (9-11)</a>–<code>(9-14)</code> to find algorithmic latency at $\Delta_a \in \{1, 2\}$, single-stream bitrate, total concurrent streams, and verify exact chain-rule factorization on one toy tick (seed $910$).</p>
+<p><strong>Reference Answer</strong>: With $80.0\ \mathrm{ms}$ frame ticks, <a class="eq-ref" href="#eq-9-14">Eq. (9-14)</a> yields theoretical latency $160.0\ \mathrm{ms}$ at $\Delta_a = 1$ and $240.0\ \mathrm{ms}$ at $\Delta_a = 2$. Each audio stream carries $12.5 \times 8 \times \log_2(2{,}048) = 1{,}100\ \mathrm{bps} = 1.1\ \mathrm{kbps}$, and the model tracks $1 + 2\times 8 = 17$ concurrent streams (1 Inner Monologue plus 16 dual-channel codebooks).</p>
+<p>On the toy tick, the temporal text log-probability ($-5.86064941$) plus the 8-codebook depth sum ($-21.88616320$) equals the joint log-likelihood ($-27.74681261$) with exact $0.0$ residual. Hierarchical RQ factorization thus achieves $80\ \mathrm{ms}$ synchronous decoding without approximating the joint distribution.</p>
+<p><a id="e09-11"></a></p>
+<h4 id="e09-11-heading">E09-11: ★ PersonaPlex Permanent KV Pinning vs. FIFO Sliding Eviction</h4>
+<p>Track a Temporal Transformer head with window capacity $W = 64$, voice/role prompt length $S_p = 16$, and head dim $32$ out to step $239$ (seed $911$). Using <a class="eq-ref" href="#eq-9-15">Eqs. (9-15)</a>–<code>(9-17)</code>, compare FIFO sliding eviction against permanent KV pinning at checkpoints $t \in \{24, 63, 80, 239\}$ on prompt attention mass $\alpha_{\mathrm{prompt}}(t)$ and persona cosine alignment.</p>
+<p><strong>Reference Answer</strong>: Comparing both cache policies across the window boundary pinpoints long-turn persona drift:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Checkpoint Step / FIFO Prompt Mass)"><table>
+<thead>
+<tr>
+<th scope="col">Checkpoint Step $t$</th>
+<th scope="col">FIFO Prompt Mass</th>
+<th scope="col">Pinned Prompt Mass</th>
+<th scope="col">FIFO Persona Cosine</th>
+<th scope="col">Pinned Persona Cosine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$24$ (in-window)</td>
+<td>$0.718616$</td>
+<td>$0.718616$</td>
+<td>$0.978935$</td>
+<td>$0.978935$</td>
+</tr>
+<tr>
+<td>$63$ (boundary)</td>
+<td>$0.302610$</td>
+<td>$0.302610$</td>
+<td>$0.870378$</td>
+<td>$0.870378$</td>
+</tr>
+<tr>
+<td>$80$ (post-window)</td>
+<td>$0.000000$</td>
+<td>$0.323659$</td>
+<td>$-0.121553$</td>
+<td>$0.865233$</td>
+</tr>
+<tr>
+<td>$239$ (long call)</td>
+<td>$0.000000$</td>
+<td>$0.271385$</td>
+<td>$0.014141$</td>
+<td>$0.877110$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once $t \ge W$, FIFO evicts all $16$ prompt tokens: prompt attention drops to $0.0$ and persona alignment collapses into noise. Reserving $16$ permanent sink slots keeps attention mass at $0.27$–$0.32$ and preserves $> 0.86$ timbre-role consistency indefinitely.</p>
+<p><a id="e09-12"></a></p>
+<h4 id="e09-12-heading">E09-12: ★ PersonaPlex 440 Hz Pure-Sine Sentinel Spectral Separation</h4>
+<p>Over $0.32\ \mathrm{s}$ at $16\ \mathrm{kHz}$ (seed $912$), compare three user-channel prefill inputs: a $440\ \mathrm{Hz}$ pure sine sentinel, $-50\ \mathrm{dBFS}$ room silence, and broadband $130\ \mathrm{Hz}$ formant speech. Compute $\pm 20\ \mathrm{Hz}$ band concentration $C_{440}$ and Wiener spectral flatness $\mathrm{SF}$ (<a class="eq-ref" href="#eq-9-18">Eq. (9-18)</a>), plus calibrated prefill premature-speech probability.</p>
+<p><strong>Reference Answer</strong>: Spectral separation cleanly isolates the artificial sentinel from both natural silence and speech:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (User-Channel Input / Concentration)"><table>
+<thead>
+<tr>
+<th scope="col">User-Channel Input</th>
+<th scope="col">$440\ \mathrm{Hz}$ Concentration $C_{440}$</th>
+<th scope="col">Spectral Flatness $\mathrm{SF}$</th>
+<th scope="col">Prefill Premature-Speak Prob.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$440\ \mathrm{Hz}$ pure sine</td>
+<td>$0.999999$</td>
+<td>$0.000000$</td>
+<td>$0.000611$</td>
+</tr>
+<tr>
+<td>Quiet room silence</td>
+<td>$0.003730$</td>
+<td>$0.574560$</td>
+<td>$0.845765$</td>
+</tr>
+<tr>
+<td>Broadband formant speech</td>
+<td>$0.000272$</td>
+<td>$0.033996$</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>In duplex pretraining data, user silence acts as a strong TRP cue inviting the model to speak immediately ($0.845765$ premature probability). Injecting an unmistakable out-of-distribution $440\ \mathrm{Hz}$ pure tone suppresses premature speech by over $1{,}000\times$ down to $0.000611$.</p>
+<p><a id="e09-13"></a></p>
+<h4 id="e09-13-heading">E09-13: MiniCPM-o 4.5 Omni-Flow 1 Hz Proactive TDM Token and KV Budget</h4>
+<p>Using <a class="eq-ref" href="#eq-9-19">Eq. (9-19)</a>, audit MiniCPM-o 4.5's $1\ \mathrm{Hz}$ Omni-Flow TDM schedule: each $1.0\ \mathrm{s}$ slice encodes $64$ vision tokens, $10$ audio tokens, $2$ delimiters, and $1$ gate token; <code>SPEAK</code> slices emit $5$ LLM text tokens and hand off $25\ \mathrm{Hz}$ FSQ tokens to CosyVoice2. Evaluate the $6\ \mathrm{s}$ trace <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code> and $1$-minute KV growth at $50\%$ speaking duty cycle.</p>
+<p><strong>Reference Answer</strong>: Every $1.0\ \mathrm{s}$ slice requires $64 + 10 + 2 = 76$ perception tokens. Adding the gate and output tokens gives $77$ LLM KV tokens per <code>LISTEN</code> slice and $82$ per <code>SPEAK</code> slice (plus $25$ decoupled CosyVoice2 FSQ tokens).</p>
+<p>Across $3$ <code>LISTEN</code> and $3$ <code>SPEAK</code> slices ($6\ \mathrm{s}$ total), backbone KV grows by $3\times 77 + 3\times 82 = 477$ tokens while CosyVoice2 emits $75$ FSQ tokens. At $50\%$ speaking duty cycle ($79.5$ KV tokens/s), $1$-minute growth is $4{,}770.0$ tokens/min.</p>
+<p>Offloading high-rate acoustic synthesis to a decoupled lightweight head keeps on-device multimodal KV caches compact over extended live sessions.</p>
+<p><a id="e09-14"></a></p>
+<h4 id="e09-14-heading">E09-14: SyncLLM Synchronous Chunk Lookahead and WAN RTT Bound</h4>
+<p>For SyncLLM with chunk duration $T_c = 200.0\ \mathrm{ms}$ and server inference $T_{\mathrm{infer}} = 45.0\ \mathrm{ms}$, evaluate <a class="eq-ref" href="#eq-9-20">Eq. (9-20)</a> over RTTs $\{40, 160, 310, 420\}\ \mathrm{ms}$ for lookahead $L_a \in \{1, 2\}$. Report each setting's maximum stall-free RTT and underrun duration at $420\ \mathrm{ms}$ RTT.</p>
+<p><strong>Reference Answer</strong>: Substituting into <a class="eq-ref" href="#eq-9-20">Eq. (9-20)</a>, $\mathrm{RTT}_{\max} = 2(L_a T_c - T_{\mathrm{infer}})$, gives both operating envelopes:</p>
+<ul>
+<li><strong>$L_a = 1$ ($200.0\ \mathrm{ms}$ buffer)</strong>: Maximum stall-free RTT is $2(200.0 - 45.0) = 310.0\ \mathrm{ms}$. At $420\ \mathrm{ms}$ RTT, arrival time $210.0 + 45.0 = 255.0\ \mathrm{ms}$ overruns the buffer, causing a $55.0\ \mathrm{ms}$ playback stall.</li>
+<li><strong>$L_a = 2$ ($400.0\ \mathrm{ms}$ buffer)</strong>: Maximum stall-free RTT expands to $2(400.0 - 45.0) = 710.0\ \mathrm{ms}$, achieving $0.0\ \mathrm{ms}$ underrun at $420\ \mathrm{ms}$ RTT.</li>
+</ul>
+<p>Production deployments should adapt $L_a$ to live client RTT, absorbing WAN jitter without paying unnecessary latency on fast local links.</p>
+<p><a id="e09-15"></a></p>
+<h4 id="e09-15-heading">E09-15: Freeze-Omni L1 Sidecar Isolation and VoiceChat Parallel Tool Channel</h4>
+<p>Evaluate two practical production mechanisms:</p>
+<ol>
+<li>Classify three 4D chunk hidden states representing ongoing user speech, turn completion, and barge-in through a Freeze-Omni L1 sidecar head and audit the frozen LLM backbone gradient norm.</li>
+<li>During a $T_{\mathrm{tool}} = 1{,}400.0\ \mathrm{ms}$ API call ($T_{\mathrm{TTFP}} = 180.0\ \mathrm{ms}$), compare serial blocking dead air against NemotronLabs VoiceChat (<a class="eq-ref" href="#eq-9-21">Eq. (9-21)</a>) speaking a $T_{\mathrm{hold}} = 1{,}100.0\ \mathrm{ms}$ parallel on-hold phrase.</li>
+</ol>
+<p><strong>Reference Answer</strong>: The L1 sidecar cleanly predicts <code>CONTINUE_LISTEN</code>, <code>START_SPEAK</code>, and <code>STOP_SPEAK_BARGEIN</code> while maintaining an exact $0.0$ gradient norm on the frozen LLM backbone, protecting core reasoning fidelity.</p>
+<p>For external tool execution, serial blocking exposes $1{,}400.0 + 180.0 = 1{,}580.0\ \mathrm{ms}$ of dead air. Speaking the $1{,}100.0\ \mathrm{ms}$ filler in parallel via <a class="eq-ref" href="#eq-9-21">Eq. (9-21)</a> cuts total silence to</p>
+<p>$$
+\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = 180.0 + \max(0,\; 1{,}400.0 - 1{,}100.0) = 480.0\ \mathrm{ms},
+$$</p>
+<p>a $69.62\%$ dead-air reduction ($1{,}100.0\ \mathrm{ms}$ masked) that eliminates awkward pauses in tool-calling voice agents.</p>
+<p><a id="e09-16"></a></p>
+<h4 id="e09-16-heading">E09-16: Full-Duplex-Bench Metric Calculation and Pareto Frontier Audit</h4>
+<p>Complete a two-part benchmark audit:</p>
+<ol>
+<li>Compute Full-Duplex-Bench v1/v1.5 metrics on a 10-trial toy dialogue ($2/10$ pause takeovers, $1/10$ BC takeover, emitted vs. human BC histograms $(0.10, 0.35, 0.35, 0.15, 0.05)$ vs. $(0.12, 0.38, 0.30, 0.14, 0.06)$, $9/10$ smooth turns at $0.2022\ \mathrm{s}$, $10/10$ interruptions at $0.37\ \mathrm{s}$, $9/10$ v1.5 BC resumptions) and check identical-distribution JSD.</li>
+<li>Extract the 2D Pareto frontier minimizing both Pause TOR and Smooth Turn Latency across five verified models: Moshi-7B ($0.985, 0.265\ \mathrm{s}$), Freeze-Omni ($0.642, 0.953\ \mathrm{s}$), Gemini-Live-v1 ($0.255, 1.301\ \mathrm{s}$), PersonaPlex-7B ($0.584, 0.070\ \mathrm{s}$), and NemotronLabs-VoiceChat-11B ($0.153, 0.448\ \mathrm{s}$).</li>
+</ol>
+<p><strong>Reference Answer</strong>: The toy audit yields $\mathrm{Pause\ TOR} = 0.20$, $\mathrm{BC\ TOR} = 0.10$, $\mathrm{BC\ JSD} = 0.0029$ (with exact $0.0$ self-JSD), $\mathrm{Smooth\ Turn\ TOR} = 0.90$ ($0.2022\ \mathrm{s}$), $\mathrm{Interruption\ TOR} = 1.00$ ($0.3700\ \mathrm{s}$), and v1.5 $\mathrm{BC\ Resumption} = 90.0\%$.</p>
+<p>Checking pairwise dominance, PersonaPlex-7B strictly beats Moshi-7B and Freeze-Omni on both axes, while NemotronLabs-VoiceChat-11B strictly beats Freeze-Omni and Gemini-Live-v1. The verified Pareto frontier consists solely of <strong><code>PersonaPlex-7B</code></strong> ($70\ \mathrm{ms}$ speed leader) and <strong><code>NemotronLabs-VoiceChat-11B</code></strong> ($0.153$ restraint leader).</p>
+<p>Selecting a full-duplex model therefore means choosing an operating point on the speed-vs.-restraint frontier rather than chasing a single scalar score.</p>
+<p><a id="e09-17"></a></p>
+<h4 id="e09-17-heading">E09-17: ★ Four-State CTMC Turn-Taking Hazard Evolution</h4>
+<p>Given the 4-state joint voice-activity generator $\mathbf{Q}$ in <a class="eq-ref" href="#eq-9-22">Eq. (9-22)</a> (states $(0,0)$ silence, $(1,0)$ user, $(0,1)$ system, $(1,1)$ overlap; exit rates $4.5, 2.0, 2.2, 5.0\ \mathrm{s}^{-1}$; silence-to-sys rate $3.0\ \mathrm{s}^{-1}$; overlap-to-usr rate $2.8\ \mathrm{s}^{-1}$), start from mutual silence $\mathbf{p}(0) = (1, 0, 0, 0)$. Compute sojourn times, competing-risk probabilities, transient distributions at $t \in \{0.20, 0.50, 2.00\}\ \mathrm{s}$ (<a class="eq-ref" href="#eq-9-23">Eqs. (9-23)</a>–<code>(9-24)</code>), conservation error, and Kolmogorov ODE residual.</p>
+<p><strong>Reference Answer</strong>: Expected sojourn times $\mathbb{E}[T_i] = 1/(-Q_{ii})$ are $0.222222\ \mathrm{s}$, $0.500000\ \mathrm{s}$, $0.454545\ \mathrm{s}$, and $0.200000\ \mathrm{s}$. Competing-risk jump probabilities equal $3.0 / 4.5 = 0.666667$ for silence-to-system takeover and $2.8 / 5.0 = 0.560000$ for user barge-in resolution from overlap.</p>
+<p>Matrix exponentiation $\mathbf{p}(t) = \mathbf{p}(0)\exp(t\mathbf{Q})$ yields the transient evolution:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Horizon / Silence)"><table>
+<thead>
+<tr>
+<th scope="col">Horizon $t$</th>
+<th scope="col">Silence $(0,0)$</th>
+<th scope="col">User $(1,0)$</th>
+<th scope="col">System $(0,1)$</th>
+<th scope="col">Overlap $(1,1)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0.20\ \mathrm{s}$</td>
+<td>$0.472378$</td>
+<td>$0.171111$</td>
+<td>$0.327806$</td>
+<td>$0.028706$</td>
+</tr>
+<tr>
+<td>$0.50\ \mathrm{s}$</td>
+<td>$0.273903$</td>
+<td>$0.241990$</td>
+<td>$0.414568$</td>
+<td>$0.069540$</td>
+</tr>
+<tr>
+<td>$2.00\ \mathrm{s}$</td>
+<td>$0.229548$</td>
+<td>$0.290836$</td>
+<td>$0.393325$</td>
+<td>$0.086290$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Maximum probability conservation error is $3.77\times 10^{-15}$, and the Kolmogorov forward ODE residual is $8.04\times 10^{-10}$. Modeling dialogue as a continuous-time hazard process explains smoothly why takeover likelihood rises monotonically with pause duration.</p>
+<p><a id="e09-18"></a></p>
+<h4 id="e09-18-heading">E09-18: ★ VAP 256-State Marginal Conservation and License Compliance Filter</h4>
+<p>Solve two complementary problems:</p>
+<ol>
+<li>Over the $256$-state Voice Activity Projection space ($2^{2\times 4}$ over $0.2, 0.4, 0.6, 0.8\ \mathrm{s}$ bins, <a class="eq-ref" href="#eq-9-25">Eq. (9-25)</a>), evaluate $P_{\mathrm{shift}}$, $P_{\mathrm{hold}}$, and total probability conservation for TRP logits ($1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$) versus hold logits ($1.2 S_{\mathrm{usr}} - 1.1 S_{\mathrm{sys}}$).</li>
+<li>Filter six major components for OSI-clean, vendor-lock-free commercial deployment: Silero-VAD (MIT), TEN-VAD (non-compete clause), LiveKit-Turn-Detector (platform-locked), Smart-Turn-v3 (BSD-2-Clause), PersonaPlex-7B (MIT + NVIDIA Open Model), and MiniCPM-o-4.5 (Apache-2.0).</li>
+</ol>
+<p><strong>Reference Answer</strong>: Summing shift, hold, and tie partitions over all $256$ states confirms exact $1.000000$ probability conservation. Under TRP logits, $P_{\mathrm{shift}} = 0.907412$ and $P_{\mathrm{hold}} = 0.057039$; under mid-turn hold logits, the probabilities invert symmetrically to $P_{\mathrm{shift}} = 0.057039$ and $P_{\mathrm{hold}} = 0.907412$.</p>
+<p>Applying the 4-layer commercial compliance gate excludes TEN-VAD (non-compete rider) and LiveKit-Turn-Detector (vendor lock-in), yielding four unrestricted components: <strong><code>Silero-VAD</code></strong>, <strong><code>Smart-Turn-v3</code></strong>, <strong><code>PersonaPlex-7B</code></strong>, and <strong><code>MiniCPM-o-4.5</code></strong>. Auditing licensing alongside turn-taking accuracy prevents costly production rewrites.</p>
 <hr />
 <h2 id="h2-primary-references-and-further-readi">Primary References and Further Reading</h2>
 <ol>
@@ -1227,9 +1673,10 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <li><em>DuplexPO: Decoupling When to Speak and What to Say in Full-Duplex Spoken Dialogue Models via Reinforcement Learning</em> (2026). <code>arXiv:2607.07148</code>.</li>
 <li>NVIDIA NemotronLabs (2026). <em>NemotronLabs VoiceChat: Full-Duplex Spoken Dialogue with Parallel Tool Calling</em>. <code>arXiv:2609.21967</code>.</li>
 </ol>
+    </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>6bb8be22bf57</code>
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
     </footer>
   </main>
 </div>
@@ -1336,9 +1783,9 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -1347,7 +1794,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -1355,7 +1802,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1419,7 +1866,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1433,8 +1880,47 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

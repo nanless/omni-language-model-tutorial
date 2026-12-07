@@ -16,9 +16,12 @@
   body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
   main { max-width:62rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
   .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
-  .top-nav div { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; }
+  .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
+  .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
+  .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
+  :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
   h1 { font-size:clamp(1.68rem,3.9vw,2.34rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
   h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
@@ -79,12 +82,12 @@
 </head>
 <body>
 <main>
-  <nav class="top-nav" aria-label="课程导航">
+  <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
-      <a href="../../../site/index.html" data-i18n="backHome">← 返回课程首页</a>
-      <a href="../../../site/11_pretraining-data-rl.html" data-i18n="backCh11">返回第 11 章正文 →</a>
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/11_pretraining-data-rl.html" data-site-page="11_pretraining-data-rl.html" data-i18n="backCh11">返回第 11 章正文 →</a>
     </div>
-    <button id="langBtn" type="button" lang="en">English</button>
+    <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
 
   <header>
@@ -227,7 +230,7 @@
         <button type="button" id="abPolicyBtn" class="secondary" aria-pressed="true" data-i18n="btnAudioCur">当前策略语音（随 w_pro / 反例 B 实时变化）</button>
         <button type="button" id="abRefBtn" class="secondary" aria-pressed="false" data-i18n="btnAudioRef">自然表现力参考音 (Natural Prosody)</button>
       </div>
-      <audio id="player" controls preload="metadata"></audio>
+      <audio id="player" controls preload="metadata" aria-labelledby="stat-h"></audio>
 
       <div id="explainBox" class="note-box" aria-live="polite"></div>
     </section>
@@ -243,22 +246,22 @@
     <div class="viz-grid">
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capA">(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO 词元级 vs GSPO 序列级）</p>
-        <canvas id="grpoCanvas" width="520" height="248"></canvas>
+        <canvas id="grpoCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capB">(b) 零方差坍塌律 P_collapse = p^G + (1-p)^G 与 DuplexPO 临界窗口收益</p>
-        <canvas id="collapseCanvas" width="520" height="248"></canvas>
+        <canvas id="collapseCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
       </div>
     </div>
 
     <div class="viz-grid">
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capC">(c) DiffRO 直通 Gumbel-Softmax：梯度方差 vs L₂ 偏差（T_g ∈ [0.1, 3.0]）</p>
-        <canvas id="diffroCanvas" width="520" height="248"></canvas>
+        <canvas id="diffroCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capD">(d) WER–韵律帕累托剪刀叉（式 11-16）与实时合成 F0 语调轮廓</p>
-        <canvas id="paretoCanvas" width="520" height="248"></canvas>
+        <canvas id="paretoCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
       </div>
     </div>
 
@@ -582,12 +585,105 @@ const Lab5 = (function () {
     };
   }
 
+  const FS = 16000;
+  const DUR = 2.4;
+  const NSAMP = Math.round(FS * DUR);
+  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL audio modes (no per-clip peak normalization)
+
+  function synthesizeProsodyAudio(werSim, forceNatural) {
+    const pcm = new Float32Array(NSAMP);
+    const hackLevel = forceNatural ? 0.0 : Math.min(1.0, Math.max(0.0, werSim.finalUd / 1.75));
+    const syls = [
+      { f1: 310, f2: 2150, f3: 2900, pitchMul: 1.05, stress: 0.92 },
+      { f1: 680, f2: 1180, f3: 2520, pitchMul: 1.32, stress: 1.15 },
+      { f1: 420, f2: 1850, f3: 2640, pitchMul: 1.16, stress: 0.88 },
+      { f1: 520, f2: 1920, f3: 2680, pitchMul: 1.44, stress: 1.20 },
+      { f1: 480, f2: 1480, f3: 2500, pitchMul: 1.02, stress: 0.95 },
+      { f1: 600, f2: 1620, f3: 2580, pitchMul: 0.84, stress: 1.10 }
+    ];
+    const nSyl = syls.length;
+    const f0Trace = [];
+
+    let phase = 0.0;
+    let lcg = 202605;
+    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
+
+    for (let i = 0; i < NSAMP; i++) {
+      const u = i / NSAMP;
+      const sylPos = u * nSyl;
+      const idx = Math.min(nSyl - 1, Math.floor(sylPos));
+      const p = sylPos - idx;
+      const cur = syls[idx];
+      const nxt = syls[Math.min(nSyl - 1, idx + 1)];
+
+      const phraseArc = 1.0 + 0.16 * Math.sin(Math.PI * u) - 0.12 * u;
+      const sylGlide = (1 - p) * cur.pitchMul + p * (0.72 * cur.pitchMul + 0.28 * nxt.pitchMul);
+      const vibrato = 3.2 * Math.sin(2 * Math.PI * 5.6 * (i / FS));
+      const f0Natural = 152.0 * phraseArc * sylGlide + vibrato;
+
+      const f0Robotic = 142.0;
+      const f0 = (1.0 - hackLevel) * f0Natural + hackLevel * f0Robotic;
+      if (i % 160 === 0) f0Trace.push({ u, f0, f0Natural, f0Robotic });
+
+      const coart = (1.0 - hackLevel) * Math.max(0, (p - 0.72) / 0.28);
+      const f1 = cur.f1 * (1 - coart) + nxt.f1 * coart;
+      const f2 = cur.f2 * (1 - coart) + nxt.f2 * coart;
+      const f3 = cur.f3 * (1 - coart) + nxt.f3 * coart;
+
+      const bwScale = 1.0 - 0.38 * hackLevel;
+      const pauseCut = 0.94 - 0.28 * hackLevel;
+      let env;
+      if (p < 0.05) {
+        env = p / 0.05;
+      } else if (p > pauseCut) {
+        env = Math.max(0.0, (pauseCut + 0.04 - p) / 0.04);
+      } else {
+        env = 1.0;
+      }
+      const ampMod = (1.0 - hackLevel) * cur.stress + hackLevel * 1.0;
+
+      phase += (2 * Math.PI * f0) / FS;
+      let s = 0.0;
+      const maxH = 18;
+      for (let h = 1; h <= maxH; h++) {
+        const fh = h * f0;
+        const g1 = 1.0 / (1.0 + ((fh - f1) / (86 * bwScale)) ** 2);
+        const g2 = 0.72 / (1.0 + ((fh - f2) / (128 * bwScale)) ** 2);
+        const g3 = (0.30 + 0.22 * hackLevel) / (1.0 + ((fh - f3) / (175 * bwScale)) ** 2);
+        const tilt = Math.pow(h, 0.76 - 0.16 * hackLevel);
+        s += ((g1 + g2 + g3) / tilt) * Math.sin(h * phase);
+      }
+
+      s += (1.0 - hackLevel) * 0.014 * rand();
+      pcm[i] = EXPORT_GAIN * env * ampMod * s;
+    }
+    return { pcm, f0Trace };
+  }
+
+  function encodeWav16MonoBytes(samples) {
+    const bytes = new Uint8Array(44 + samples.length * 2);
+    const v = new DataView(bytes.buffer);
+    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    wStr(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); wStr(8, "WAVE");
+    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, FS, true); v.setUint32(28, FS * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    wStr(36, "data"); v.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      const c = Math.max(-0.98, Math.min(0.98, samples[i]));
+      v.setInt16(44 + i * 2, Math.round(c * 32767), true);
+    }
+    return bytes;
+  }
+
   return {
+    FS, DUR, NSAMP, EXPORT_GAIN,
     computeGrpoGroup,
     computeGspoStats,
     computeDiffRO,
     simulateWerProsody,
-    computeDuplexPO
+    computeDuplexPO,
+    synthesizeProsodyAudio,
+    encodeWav16MonoBytes
   };
 })();
 </script>
@@ -595,10 +691,13 @@ const Lab5 = (function () {
 <script>
 (function () {
   "use strict";
-  const FS = 16000;
-  const DUR = 2.4;
-  const NSAMP = Math.round(FS * DUR);
-  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL audio modes
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+    } catch (_) {}
+    return "zh";
+  }
 
   let state = {
     G: 8,
@@ -612,13 +711,15 @@ const Lab5 = (function () {
     ceA: false,
     ceB: false,
     audioMode: "policy", // "policy" | "ref"
-    lang: "zh"
+    lang: detectInitialLang()
   };
   let blobUrl = null;
 
   const I18N = {
     zh: {
-      backHome: "← 返回课程首页",
+      pageTitle: "Lab 5 · GRPO/GSPO 组相对优势、DiffRO 温度与 DuplexPO 对齐实验室",
+      navLabel: "课程导航",
+      backHome: "← 中文课程站",
       backCh11: "返回第 11 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 05",
       title: "音频强化学习为何会梯度归零、方差爆炸或学会“机器人腔”？",
@@ -659,7 +760,9 @@ const Lab5 = (function () {
       mathSum: "展开查看 GRPO / GSPO / DiffRO / DuplexPO 核心公式（与第 11 章 & 附录 C §21.1 符号一致）"
     },
     en: {
-      backHome: "← Course Home",
+      pageTitle: "Lab 5 · GRPO, GSPO, DiffRO & DuplexPO Audio Alignment Lab",
+      navLabel: "Course navigation",
+      backHome: "← English Site",
       backCh11: "Chapter 11 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 05",
       title: "Why Does Audio RL Collapse to Zero Gradient, Explode in Variance, or Sound Robotic?",
@@ -715,98 +818,8 @@ const Lab5 = (function () {
   const PARETO_HACK = Lab5.simulateWerProsody(0.0, 0.001);
   const PARETO_GUARD = Lab5.simulateWerProsody(0.8, 0.025);
 
-  function synthesizeProsodyAudio(werSim, forceNatural) {
-    const pcm = new Float32Array(NSAMP);
-    // hackLevel in [0, 1]: 0 = natural expressive prosody, 1 = WER-hacked robotic monotone staccato
-    const hackLevel = forceNatural ? 0.0 : Math.min(1.0, Math.max(0.0, werSim.finalUd / 1.75));
-    // 6-syllable phrase formants: /ni/ /hao/ /shi/ /jie/ /zhen/ /mei/ (expressive contour!)
-    const syls = [
-      { f1: 310, f2: 2150, f3: 2900, pitchMul: 1.05, stress: 0.92 },
-      { f1: 680, f2: 1180, f3: 2520, pitchMul: 1.32, stress: 1.15 },
-      { f1: 420, f2: 1850, f3: 2640, pitchMul: 1.16, stress: 0.88 },
-      { f1: 520, f2: 1920, f3: 2680, pitchMul: 1.44, stress: 1.20 },
-      { f1: 480, f2: 1480, f3: 2500, pitchMul: 1.02, stress: 0.95 },
-      { f1: 600, f2: 1620, f3: 2580, pitchMul: 0.84, stress: 1.10 }
-    ];
-    const nSyl = syls.length;
-    const f0Trace = [];
-
-    let phase = 0.0;
-    let lcg = 202605;
-    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-
-    for (let i = 0; i < NSAMP; i++) {
-      const u = i / NSAMP;
-      const sylPos = u * nSyl;
-      const idx = Math.min(nSyl - 1, Math.floor(sylPos));
-      const p = sylPos - idx;
-      const cur = syls[idx];
-      const nxt = syls[Math.min(nSyl - 1, idx + 1)];
-
-      // Expressive natural F0: lively rise-fall intonation + phrasing arc + gentle vibrato
-      const phraseArc = 1.0 + 0.16 * Math.sin(Math.PI * u) - 0.12 * u;
-      const sylGlide = (1 - p) * cur.pitchMul + p * (0.72 * cur.pitchMul + 0.28 * nxt.pitchMul);
-      const vibrato = 3.2 * Math.sin(2 * Math.PI * 5.6 * (i / FS));
-      const f0Natural = 152.0 * phraseArc * sylGlide + vibrato;
-
-      // Robotic WER-hacked F0: completely flat monotone 142 Hz with zero intonation!
-      const f0Robotic = 142.0;
-      const f0 = (1.0 - hackLevel) * f0Natural + hackLevel * f0Robotic;
-      if (i % 160 === 0) f0Trace.push({ u, f0, f0Natural, f0Robotic });
-
-      // Coarticulation disappears under WER hacking -> hyper-separated rigid vowels
-      const coart = (1.0 - hackLevel) * Math.max(0, (p - 0.72) / 0.28);
-      const f1 = cur.f1 * (1 - coart) + nxt.f1 * coart;
-      const f2 = cur.f2 * (1 - coart) + nxt.f2 * coart;
-      const f3 = cur.f3 * (1 - coart) + nxt.f3 * coart;
-
-      // Hyper-articulated sharp resonant formants + rigid pause gaps between every syllable in hack mode
-      const bwScale = 1.0 - 0.38 * hackLevel;
-      const pauseCut = 0.94 - 0.28 * hackLevel; // robotic staccato inserts dead silence gaps!
-      let env;
-      if (p < 0.05) {
-        env = p / 0.05;
-      } else if (p > pauseCut) {
-        env = Math.max(0.0, (pauseCut + 0.04 - p) / 0.04);
-      } else {
-        env = 1.0;
-      }
-      // Natural stress loudness variation collapses to uniform robotic amplitude
-      const ampMod = (1.0 - hackLevel) * cur.stress + hackLevel * 1.0;
-
-      phase += (2 * Math.PI * f0) / FS;
-      let s = 0.0;
-      const maxH = 18;
-      for (let h = 1; h <= maxH; h++) {
-        const fh = h * f0;
-        const g1 = 1.0 / (1.0 + ((fh - f1) / (86 * bwScale)) ** 2);
-        const g2 = 0.72 / (1.0 + ((fh - f2) / (128 * bwScale)) ** 2);
-        const g3 = (0.30 + 0.22 * hackLevel) / (1.0 + ((fh - f3) / (175 * bwScale)) ** 2);
-        // Subtle buzzy synthetic glottal sharpness in robotic mode
-        const tilt = Math.pow(h, 0.76 - 0.16 * hackLevel);
-        s += ((g1 + g2 + g3) / tilt) * Math.sin(h * phase);
-      }
-
-      // Natural warm breathiness vanishes into sterile robotic voice
-      s += (1.0 - hackLevel) * 0.014 * rand();
-      pcm[i] = EXPORT_GAIN * env * ampMod * s;
-    }
-    return { pcm, f0Trace };
-  }
-
   function encodeWav16Mono(samples) {
-    const buf = new ArrayBuffer(44 + samples.length * 2);
-    const v = new DataView(buf);
-    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
-    wStr(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); wStr(8, "WAVE");
-    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, FS, true); v.setUint32(28, FS * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-    wStr(36, "data"); v.setUint32(40, samples.length * 2, true);
-    for (let i = 0; i < samples.length; i++) {
-      const c = Math.max(-0.98, Math.min(0.98, samples[i]));
-      v.setInt16(44 + i * 2, Math.round(c * 32767), true);
-    }
-    return new Blob([buf], { type: "audio/wav" });
+    return new Blob([Lab5.encodeWav16MonoBytes(samples)], { type: "audio/wav" });
   }
 
   function drawGrpoAndGspo(grpo, gspo) {
@@ -1311,7 +1324,7 @@ const Lab5 = (function () {
       `G=${state.G} · ${state.clipMode.toUpperCase()} · T_g=${state.Tg.toFixed(2)} · w_pro=${state.wPro.toFixed(2)}`;
 
     // Synthesize Audio (NEVER auto-play!)
-    const synth = synthesizeProsodyAudio(werSim, state.audioMode === "ref");
+    const synth = Lab5.synthesizeProsodyAudio(werSim, state.audioMode === "ref");
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     blobUrl = URL.createObjectURL(encodeWav16Mono(synth.pcm));
     const player = document.getElementById("player");
@@ -1449,17 +1462,38 @@ const Lab5 = (function () {
     state.audioMode = "ref"; update();
   });
 
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+    const nav = document.getElementById("topNav");
+    if (nav) nav.setAttribute("aria-label", dict.navLabel);
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    const siteBase = isEn ? "../../../site_en/" : "../../../site/";
+    document.querySelectorAll("a[data-site-page]").forEach(a => {
+      a.setAttribute("href", siteBase + a.dataset.sitePage);
+    });
+  }
+
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.getElementById("langBtn").textContent = state.lang === "zh" ? "English" : "简体中文";
-    const dict = I18N[state.lang];
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
-    });
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
     update();
   });
 
+  applyLang();
   update();
 })();
 </script>

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "figure": "fig85_appc_grpo_gspo_ratio_variance.png",
+  "chapter": "appendix_c",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+  },
+  "metrics": {
+    "token_ratio_var": 0.4437,
+    "gspo_seq_ratio_var": 0.00178,
+    "gspo_var_reduction_x": 249.5,
+    "diffro_var_T0p25": 0.07419,
+    "diffro_var_T1p0": 0.00799
+  }
+}

@@ -2,7 +2,8 @@
 """Manifest-driven English A4 tagged PDF monograph builder (dist/omni-lm-tutorial-en.pdf).
 
 Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pdf
-+ lossless Form XObject glyph deduplication and ISO 32000-1 /ObjStm compression.
++ PDF/UA accessibility post-processing (/Formula, /ActualText, /LBody, /RoleMap, XMP)
++ lossless Form XObject glyph deduplication, PNG Up image recompression, and /ObjStm streams.
 
 Usage (from repository root):
     .venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-07
@@ -11,60 +12,45 @@ Usage (from repository root):
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import datetime
 import hashlib
-from html import escape
-import json
 import os
 from pathlib import Path
-import re
 import sys
-
-from pypdf import PdfReader, PdfWriter
-from pypdf.generic import Fit, NameObject, TextStringObject
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.build_markdown_helpers import (
-    render_markdown,
-    validate_url_schemes,
-)
 from scripts.build_pdf import (
-    HEADING_HTML_RE,
     INLINE_LAYOUT_SCRIPT,
-    NUM_PREFIX_RE,
     OUT,
-    PDF_CSS,
     PDF_MATH_SCRIPT,
-    _instrument_math_sources,
-    _rewrite_pdf_links,
-    _strip_tags,
+    build_combined_html_for_edition,
     check_mathjax_assets,
+    postprocess_and_validate_pdf,
     print_pdf_with_chrome,
 )
 from scripts.manifest_utils import authored_chapters, load_manifest
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
+    require_unchanged_pdf_input,
     verify_canonical_html_input,
 )
-from scripts.pdf_optimize import write_pdf_with_object_streams
 
 SRC_EN = ROOT / "chapters_en"
 
 PDF_EN_EXTRA_CSS = """
 body {
-  font-family: "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 15.5px;
   line-height: 1.62;
 }
 code, pre {
-  font-family: Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+  font-family: Menlo, Monaco, Consolas, "DejaVu Sans Mono", "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", monospace;
 }
 mjx-container[jax="SVG"] svg text {
-  font-family: "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif !important;
+  font-family: "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
 }
 """
 
@@ -77,6 +63,8 @@ def pdf_en_source_digest(manifest: dict | None = None) -> str:
         ROOT / "scripts" / "build_pdf.py",
         ROOT / "scripts" / "build_pdf_en.py",
         ROOT / "scripts" / "build_markdown_helpers.py",
+        ROOT / "scripts" / "pdf_optimize.py",
+        ROOT / "scripts" / "pdf_input_identity.py",
         PDF_MATH_SCRIPT,
         INLINE_LAYOUT_SCRIPT,
     ]
@@ -92,95 +80,14 @@ def pdf_en_source_digest(manifest: dict | None = None) -> str:
 
 def build_combined_html_en(build_date: str, manifest: dict | None = None) -> tuple[str, list[dict]]:
     cfg = manifest or load_manifest()
-    chapters = authored_chapters(cfg)
-    ch_id_by_file = {ch["file"]: f"ch-{ch['id']}" for ch in chapters}
     digest = pdf_en_source_digest(cfg)
-
-    math_sources: list[dict] = []
-    outline: list[dict] = []
-    chapter_blocks: list[str] = []
-
-    for ch in chapters:
-        ch_anchor = f"ch-{ch['id']}"
-        raw_md = (SRC_EN / ch["file"]).read_text(encoding="utf-8")
-        body_html = render_markdown(raw_md)
-        body_html = _rewrite_pdf_links(body_html, ch_id_by_file)
-
-        seen: Counter = Counter()
-        h2_children: list[dict] = []
-        current_h2: dict | None = None
-
-        def assign_h(match: re.Match) -> str:
-            nonlocal current_h2
-            level = int(match.group(1))
-            inner = match.group(2)
-            plain = _strip_tags(inner)
-            if level == 1:
-                return f'<h1 id="{ch_anchor}">{inner}</h1>'
-            m = NUM_PREFIX_RE.match(plain)
-            base = f"{ch_anchor}-sec-" + m.group(1).replace(".", "-") if m else f"{ch_anchor}-h{level}-{len(seen)}"
-            seen[base] += 1
-            hid = base if seen[base] == 1 else f"{base}-{seen[base]}"
-            if level == 2:
-                node = {"id": hid, "title": plain, "children": []}
-                h2_children.append(node)
-                current_h2 = node
-            elif level == 3 and current_h2 is not None:
-                current_h2["children"].append({"id": hid, "title": plain})
-            return f'<h{level} id="{hid}">{inner}</h{level}>'
-
-        body_html = HEADING_HTML_RE.sub(assign_h, body_html)
-        body_html = _instrument_math_sources(body_html, ch["id"], math_sources)
-        outline.append({"id": ch_anchor, "title": ch["title_en"], "children": h2_children})
-        chapter_blocks.append(f'<section class="chap" data-chapter-id="{ch["id"]}">\n{body_html}\n</section>')
-
-    toc_lines = ['<section class="toc-page"><h2>Table of Contents</h2><ul class="toc-list">']
-    for item in outline:
-        toc_lines.append(f'<li><a href="#{item["id"]}"><strong>{escape(item["title"])}</strong></a></li>')
-        for sec in item["children"]:
-            toc_lines.append(f'<li class="toc-l2"><a href="#{sec["id"]}">{escape(sec["title"])}</a></li>')
-            for sub in sec["children"]:
-                toc_lines.append(f'<li class="toc-l3"><a href="#{sub["id"]}">{escape(sub["title"])}</a></li>')
-    toc_lines.append("</ul></section>")
-    toc_html = _instrument_math_sources("".join(toc_lines), "toc", math_sources)
-
-    pdf_math_js = PDF_MATH_SCRIPT.read_text(encoding="utf-8")
-    inline_js = INLINE_LAYOUT_SCRIPT.read_text(encoding="utf-8")
-    sources_json = json.dumps(math_sources, ensure_ascii=False)
-    end_banner = "— End of Monograph —"
-
-    html = f"""<!doctype html>
-<html lang="en" data-tutorial-print-layout="a4">
-<head>
-<meta charset="utf-8">
-<meta name="tutorial-source-digest" content="{digest}">
-<meta name="tutorial-build-date" content="{build_date}">
-<title>{escape(cfg["title_en"])}</title>
-<style>{PDF_CSS}\n{PDF_EN_EXTRA_CSS}</style>
-<script id="pdf-math-sources" type="application/json">{sources_json}</script>
-<script>{inline_js}</script>
-<script>{pdf_math_js}</script>
-<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
-</head>
-<body>
-<section class="cover">
-  <p class="cover-kicker">OPEN-SOURCE MONOGRAPH &amp; ZERO-GPU LAB</p>
-  <h1>{escape(cfg["title_en"])}</h1>
-  <p class="cover-sub">{escape(cfg["title_zh"])}</p>
-  <div class="cover-meta">
-    <div>Edition: <strong>{escape(cfg["phase"])}</strong> ({len(chapters)} chapters + 7 Layer-2 source handbooks + 6 zero-install browser labs)</div>
-    <div>Build Date: {escape(build_date)} · Source Digest: <code>{digest}</code></div>
-    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0</div>
-  </div>
-</section>
-{toc_html}
-{"".join(chapter_blocks)}
-<p class="end-mark">{end_banner}</p>
-</body>
-</html>
-"""
-    validate_url_schemes(html)
-    return html, outline
+    return build_combined_html_for_edition(
+        build_date,
+        cfg,
+        english=True,
+        digest=digest,
+        extra_css=PDF_EN_EXTRA_CSS,
+    )
 
 
 def add_bookmarks_and_metadata_en(
@@ -189,84 +96,30 @@ def add_bookmarks_and_metadata_en(
     outline: list[dict],
     identity: PDFInputIdentity,
     manifest: dict,
+    *,
+    html_text: str,
+    min_pages: int = 1,
 ) -> int:
-    reader = PdfReader(str(raw_pdf))
-    omni_math_count = 0
-    visited_ids: set[int] = set()
-
-    def _count_math_alts(node):
-        nonlocal omni_math_count
-        if hasattr(node, "get_object"):
-            node = node.get_object()
-        if isinstance(node, list):
-            for item in node:
-                _count_math_alts(item)
-            return
-        if not isinstance(node, dict):
-            return
-        nid = id(node)
-        if nid in visited_ids:
-            return
-        visited_ids.add(nid)
-        alt = node.get("/Alt")
-        if alt and str(alt).startswith("OMNI-MATH:"):
-            omni_math_count += 1
-        if "/K" in node:
-            _count_math_alts(node["/K"])
-
-    if "/StructTreeRoot" in reader.trailer["/Root"]:
-        _count_math_alts(reader.trailer["/Root"]["/StructTreeRoot"])
-    if omni_math_count < 100 and len(outline) >= 10:
-        raise RuntimeError(f"Expected OMNI-MATH Alt tags in EN PDF StructTreeRoot, found only {omni_math_count}")
-    print(f"Verified {omni_math_count} OMNI-MATH SVG Alt accessibility tags in EN PDF StructTreeRoot")
-
-    writer = PdfWriter()
-    writer.clone_document_from_reader(reader)
-    named = reader.named_destinations
-
-    def add_heading(title: str, anchor_id: str, parent=None):
-        dest = named.get(anchor_id) or named.get("/" + anchor_id)
-        if dest is None:
-            raise RuntimeError(f"Missing EN PDF named destination for heading id={anchor_id!r}")
-        page_num = reader.get_destination_page_number(dest)
-        target = dest.dest_array
-        return writer.add_outline_item(
-            title, page_num, parent=parent, fit=Fit(str(target[1]), tuple(target[2:]))
-        )
-
-    count = 0
-    for ch in outline:
-        parent = add_heading(ch["title"], ch["id"])
-        count += 1
-        for sec in ch["children"]:
-            sec_item = add_heading(sec["title"], sec["id"], parent=parent)
-            count += 1
-            for sub in sec["children"]:
-                add_heading(sub["title"], sub["id"], parent=sec_item)
-                count += 1
-
-    meta = {
-        "/Title": manifest["title_en"],
-        "/Author": "omni-language-model-tutorial contributors",
-        "/Creator": "omni-language-model-tutorial build_pdf_en.py",
-        **identity.metadata(),
-    }
-    writer.add_metadata(meta)
-    writer.root_object[NameObject("/Lang")] = TextStringObject("en-US")
-    writer.pdf_header = "%PDF-1.7"
-    with final_pdf.open("wb") as fh:
-        opt = write_pdf_with_object_streams(writer, fh)
-    print(
-        f"EN PDF optimized losslessly: {opt['forms_deduplicated']} glyph forms, "
-        f"{opt['images_recompressed']} images (-{opt['image_bytes_saved'] / 1024:.1f} KiB)"
+    stats = postprocess_and_validate_pdf(
+        raw_pdf,
+        final_pdf,
+        html_text=html_text,
+        outline=outline,
+        identity=identity,
+        manifest=manifest,
+        lang="en-US",
+        creator_tool="scripts/build_pdf_en.py",
+        expected_font_size=15.5,
+        min_pages=min_pages,
     )
-    return count
+    return int(stats["bookmark_total"])
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html-only", action="store_true")
     parser.add_argument("--build-date", default=None)
+    parser.add_argument("--min-pages", type=int, default=1)
     args = parser.parse_args(argv)
 
     check_mathjax_assets()
@@ -299,17 +152,27 @@ def main(argv: list[str] | None = None) -> int:
     val_pdf = OUT / f"validated-en-{os.getpid()}.pdf"
     target_pdf = OUT / manifest["pdf_filename_en"]
     try:
+        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_en_source_digest(manifest))
         print_pdf_with_chrome(combined_html, tmp_pdf)
-        bm_count = add_bookmarks_and_metadata_en(tmp_pdf, val_pdf, outline, identity, manifest)
-        size = val_pdf.stat().st_size
-        max_bytes = int(manifest["pdf_max_bytes"])
-        if size >= max_bytes:
-            raise RuntimeError(f"EN PDF size {size} exceeds budget {max_bytes}")
+        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_en_source_digest(manifest))
+        stats = postprocess_and_validate_pdf(
+            tmp_pdf,
+            val_pdf,
+            html_text=html_text,
+            outline=outline,
+            identity=identity,
+            manifest=manifest,
+            lang="en-US",
+            creator_tool="scripts/build_pdf_en.py",
+            expected_font_size=15.5,
+            min_pages=args.min_pages,
+        )
+        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_en_source_digest(manifest))
         os.replace(val_pdf, target_pdf)
-        pages = len(PdfReader(str(target_pdf)).pages)
         print(
-            f"Built {target_pdf.relative_to(ROOT)}: {pages} pages, {bm_count} bookmarks, "
-            f"{size / 1024:.1f} KiB, digest={identity.source_digest}, date={build_date}"
+            f"Built {target_pdf.relative_to(ROOT)}: {stats['pages']['pages']} pages, "
+            f"{stats['bookmark_total']} bookmarks, {stats['final_bytes'] / 1024:.1f} KiB, "
+            f"digest={identity.source_digest}, date={build_date}"
         )
     finally:
         tmp_pdf.unlink(missing_ok=True)

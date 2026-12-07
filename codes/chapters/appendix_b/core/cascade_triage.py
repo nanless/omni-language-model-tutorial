@@ -141,6 +141,16 @@ def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
             "Inspect 5-state FSM DUAL-state dwell frames and distinguish short <350 ms backchannels from barge-in",
             "Enable DUAL state with semantic intent gate (K_int >= 2 frames) instead of binary energy-only VAD cutoff",
         ))
+    v2v_p95_ms = float(telemetry.get("v2v_p95_ms", telemetry.get("cascade_p95_ms", 0.0)))
+    if v2v_p95_ms > 800.0:
+        sev = min((v2v_p95_ms - 800.0) * 0.02, 25.0) + 31.0
+        candidates.append((
+            sev,
+            "L5_DUPLEX_ROLLBACK_TRANSPORT",
+            "V2V_TAIL_LATENCY_AMPLIFICATION",
+            "Cascaded log-normal serial variance accumulation (LLM + VAD dominate p95); run dual-channel edge OTel span variance decomposition",
+            "Target top-two variance stages (LLM chunking & VAD silence) via semantic EOT, speculative pre-generation, or native full-duplex S2S",
+        ))
 
     # Layer 6: Serving / Quantization / Economics
     rtf_hop = float(telemetry.get("rtf_hop", 0.3))
@@ -529,7 +539,7 @@ def e20_10_v2v_tail_latency_attribution() -> dict[str, Any]:
     )
     casc_p50, casc_p95, casc_p99 = [round(float(x), 1) for x in np.percentile(casc_total, [50, 95, 99])]
     dupl_p50, dupl_p95, dupl_p99 = [round(float(x), 1) for x in np.percentile(dupl_total, [50, 95, 99])]
-    diag = diagnose_voice_fault({"bc_false_interrupt_rate": 0.42})
+    diag = diagnose_voice_fault({"v2v_p95_ms": casc_p95})
 
     return {
         "id": "E20-10",

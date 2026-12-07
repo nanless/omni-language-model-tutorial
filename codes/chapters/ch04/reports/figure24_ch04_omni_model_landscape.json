@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "figure": "fig24_ch04_omni_model_landscape.png",
+  "chapter": "ch04",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "audio_landscape": [
+      {
+        "model": "Qwen3.5-Omni-Plus",
+        "mmau_pct": 82.2,
+        "voicebench": 93.1,
+        "open_weights": false
+      },
+      {
+        "model": "Gemini 3.1 Pro",
+        "mmau_pct": 81.1,
+        "voicebench": 88.9,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3.5-Omni-Flash",
+        "mmau_pct": 80.4,
+        "voicebench": 87.8,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3-Omni-30B-Think",
+        "mmau_pct": 77.6,
+        "voicebench": 89.5,
+        "open_weights": true
+      },
+      {
+        "model": "Gemini 2.5 Pro",
+        "mmau_pct": 77.4,
+        "voicebench": 89.6,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3-Omni-30B-Inst",
+        "mmau_pct": 76.5,
+        "voicebench": 85.5,
+        "open_weights": true
+      },
+      {
+        "model": "GPT-4o Audio",
+        "mmau_pct": 72.9,
+        "voicebench": 86.8,
+        "open_weights": false
+      },
+      {
+        "model": "Kimi-Audio-7B",
+        "mmau_pct": 68.2,
+        "voicebench": 76.9,
+        "open_weights": true
+      },
+      {
+        "model": "Qwen2.5-Omni-7B",
+        "mmau_pct": 65.6,
+        "voicebench": 74.1,
+        "open_weights": true
+      }
+    ],
+    "av_landscape": [
+      {
+        "model": "Qwen3.5-Omni-Plus",
+        "worldsense_pct": 62.8,
+        "daily_omni_pct": 84.7,
+        "open_weights": false
+      },
+      {
+        "model": "Gemini 3.1 Pro",
+        "worldsense_pct": 65.5,
+        "daily_omni_pct": 82.8,
+        "open_weights": false
+      },
+      {
+        "model": "MiniCPM-o 4.5 (9B)",
+        "worldsense_pct": 55.7,
+        "daily_omni_pct": 80.2,
+        "open_weights": true
+      },
+      {
+        "model": "Qwen3-Omni-30B-Think",
+        "worldsense_pct": 54.1,
+        "daily_omni_pct": 73.6,
+        "open_weights": true
+      },
+      {
+        "model": "Gemini 2.5 Flash",
+        "worldsense_pct": 52.3,
+        "daily_omni_pct": 73.1,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3-Omni-30B-Inst",
+        "worldsense_pct": 54.0,
+        "daily_omni_pct": 71.9,
+        "open_weights": true
+      },
+      {
+        "model": "Qwen2.5-Omni-7B",
+        "worldsense_pct": 45.4,
+        "daily_omni_pct": 62.1,
+        "open_weights": true
+      }
+    ]
+  }
+}

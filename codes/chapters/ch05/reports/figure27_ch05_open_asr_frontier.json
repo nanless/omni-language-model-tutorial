@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "figure": "fig27_ch05_open_asr_frontier.png",
+  "chapter": "ch05",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "open_asr_ranking": [
+      {
+        "model": "Qwen3-ASR-1.7B",
+        "macro_wer_pct": 5.59
+      },
+      {
+        "model": "Canary-Qwen-2.5B",
+        "macro_wer_pct": 5.63
+      },
+      {
+        "model": "Granite-Speech-3.3-8B",
+        "macro_wer_pct": 5.85
+      },
+      {
+        "model": "Parakeet-TDT-0.6B v2",
+        "macro_wer_pct": 6.05
+      },
+      {
+        "model": "Phi-4-Multimodal (5.6B)",
+        "macro_wer_pct": 6.14
+      },
+      {
+        "model": "Parakeet-TDT-0.6B v3",
+        "macro_wer_pct": 6.32
+      },
+      {
+        "model": "Whisper-large-v3 (1.55B)",
+        "macro_wer_pct": 7.44
+      },
+      {
+        "model": "Whisper-v3-turbo (809M)",
+        "macro_wer_pct": 7.83
+      }
+    ],
+    "rtfx_pareto": [
+      {
+        "model": "Parakeet-TDT v2 (0.6B)",
+        "rtfx": 3386.02,
+        "macro_wer_pct": 6.05
+      },
+      {
+        "model": "Parakeet-TDT v3 (0.6B)",
+        "rtfx": 3332.74,
+        "macro_wer_pct": 6.32
+      },
+      {
+        "model": "Canary-Qwen-2.5B",
+        "rtfx": 418.28,
+        "macro_wer_pct": 5.63
+      },
+      {
+        "model": "Whisper-v3-turbo",
+        "rtfx": 200.0,
+        "macro_wer_pct": 7.83
+      },
+      {
+        "model": "Whisper-large-v3",
+        "rtfx": 145.51,
+        "macro_wer_pct": 7.44
+      },
+      {
+        "model": "Granite-3.3-8B",
+        "rtfx": 31.0,
+        "macro_wer_pct": 5.85
+      }
+    ]
+  }
+}

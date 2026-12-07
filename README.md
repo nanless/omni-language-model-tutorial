@@ -2,19 +2,46 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-一套面向初学者、算法研究者与实时语音系统工程师的开源系统教材、零 GPU 可运行实验台与交互式课程站点，承袭《麦克风阵列信号处理》教材体例编写。初次接触音频与全模态大模型时，可以先在浏览器里亲耳听低码率量化如何改变元音和声调、感受级联与全双工之间的 1 秒延迟鸿沟，再用 **15 分钟入门前哨** 跑通纯 NumPy 端到端实验。
+一套面向初学者、算法研究者与实时语音系统工程师的双语开源系统教材、零 GPU 可运行实验台与交互式课程站点，承袭《麦克风阵列信号处理》教材体例编写。初次接触音频与全模态大模型时，可以先在浏览器里亲耳听低码率残差量化如何抹平普通话四声、感受级联管线与原生全双工之间超过一秒的延迟鸿沟，再用 **15 分钟入门前哨** 跑通纯 NumPy 端到端实验。第 0 章按关卡 1A、1B、2a、2b 线性补齐先修数学，附录 C 的关卡 3 按需查阅；正文贯穿**声学编解码、多流全模态主干、核心听觉与发声任务、全双工对话与 Voice Agent、预训练与音频强化学习、流式端侧部署**，进而延伸至**评测红线、麦克风阵列衔接、连续与扩散音频模型、安全水印、音视频具身与垂直声学**五大前沿专题。
 
-**[🌐 在线中文课程站](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[🌐 English Online Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)** · **[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[全书 24 篇导读目录](chapters/00_overview.md)** · **[▶ 6 个免安装交互实验室](assets/readme/lab/README.md)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · **[English PDF](dist/omni-lm-tutorial-en.pdf)**
+**[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[在线交互式课程站 →](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[🔊 在线试听与失效对照](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)** · **[▶ 零安装 Mel/RVQ 实验室](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · [全书 24 篇导读目录](chapters/00_overview.md) · **[English Edition](README_EN.md)**
 
-**中英双语完整版已交付：2 × 24 篇主文档（导读 + 入门前哨 + 第 0～18 章 + 附录 A/B/C）· 2 × 7 篇 Layer-2 源码与 GPU 复现手册 · 35 个零 GPU 纯 NumPy 内核 · 331 道可运行练习 · 2 × 143 张确定性中英双语插图 · 102 段确定性试听 WAV（及 16 段 CC0/CC-BY 真实锚点规范）· 6 个免安装双语交互实验室 · 中英双语静态课程站与标签化 A4 PDF · 141 个上游开源仓四层许可锁表**。
+**2 × 24 篇主文档 · 2 × 7 篇 Layer-2 源码手册 · 35 个零 GPU 纯 NumPy 内核 · 331 道可运行练习 · 2 × 143 张双语编号图 · 88 份分图数值核验报告 · 102 段确定性试听 WAV · 6 个免安装双语浏览器实验室 · 141 个上游仓库索引**（另附 [15 分钟入门前哨](chapters/00a_quickstart.md)、按需进阶 [附录 C：高阶数学工具箱](chapters/21_appendix-advanced-math.md) 及 16 段 CC0/CC-BY 真实锚点规范）
 
-代码采用 [MIT 许可证](LICENSE)，原创正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。
+代码采用 [MIT 许可证](LICENSE)，原创正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。克隆或下载仓库后，本地双语静态课程站 [`site/index.html`](site/index.html) / [`site_en/index.html`](site_en/index.html) 与标签化 A4 合订本 PDF [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf) / [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) 均内置离线 MathJax SVG 排版且零 CDN 依赖，直接用浏览器或阅读器打开即可完全离线阅读正文、公式并试听确定性音频。
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still.svg">
+  <img alt="全模态与语音语言模型三步核心机制：左上方展示 24 kHz 连续波形经 100 Hz 梅尔谱与 Split-RVQ 压缩为 12.5 Hz 离散词元；左下方展示 Thinker–Talker 解耦架构、3D TMRoPE 时钟与因果 Code2Wav 声码；右侧对比 1150 ms 级联管线与 320 ms 原生全双工（快 3.59 倍）及回馈词与打断回滚。" src="assets/readme/course-cover.svg">
+</picture>
+
+---
+
+## 先听为快：无需安装环境的在线交互实验与失效对照
+
+不装 Python 也不下权重，直接在浏览器里先听见关键机制与真实失效边界：
+
+- **[🔊 在线交互试听与关键失效对照展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**：把全书 102 段共享固定增益的确定性试听 WAV 按场景组织为可切换 A/B 案例，覆盖极低码率量化失真与声调坍塌、OT-CFM 过高 CFG 金属削波、全双工回馈词误打断、声码器 INT4 电流声与立体声单声道混缩坍塌。
+- **半双工级联（1150 ms）vs 原生全双工（320 ms，快 3.59×）时序机制一览**（对应 [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 与[第 9～10 章](chapters/09_full-duplex-dialogue.md)）：
+
+![半双工级联管线（1150 ms 串行静默墙与重叠截断）与原生全双工双流（用户音频、内心独白与系统音频三轨同步，320 ms 首响、快 3.59 倍，支持回馈词保持与真实打断 KV 回滚）时序对比](assets/readme/duplex-compare.svg)
+
+全部 **6 个免安装单文件双语浏览器实验室**均内置一键中英切换与“关键反例”开关，严格禁用自动播放（总览说明见 [`assets/readme/lab/README.md`](assets/readme/lab/README.md)）：
+
+| 实验室 | 在线运行（GitHub Pages） | 离线本地打开 | 亲手验证的核心机制与一键失效反例 |
+|---|---|---|---|
+| **Lab 1** | [▶ Mel 谱与 RVQ 码率失真](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html) | [`lab01_mel_rvq_codec.html`](assets/readme/lab/lab01_mel_rvq_codec.html) | 调节 $Q=1\sim 8$ 听辨码率–失真；**反例**：$Q=1$ 极低码率抹平普通话四声 $f_0$ 轮廓 |
+| **Lab 2** | [▶ 多流延迟模式与 3D TMRoPE](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab02_delay_pattern_tmrope.html) | [`lab02_delay_pattern_tmrope.html`](assets/readme/lab/lab02_delay_pattern_tmrope.html) | 对比 Flatten / Parallel / Delay / RQ-Depth / 3D TMRoPE；**反例**：10 分钟 75 Hz × 8 码本展平致 KV Cache 爆炸 |
+| **Lab 3** | [▶ OT-CFM 流匹配与少步蒸馏](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html) | [`lab03_flow_matching_ode.html`](assets/readme/lab/lab03_flow_matching_ode.html) | 对比直线流、弯曲 VP-SDE 与 2 步 MeanFlow 共振峰合成；**反例**：$w_{\mathrm{cfg}}=8.0$ 过冲削波 / 2 步弯曲扩散坍缩 |
+| **Lab 4** | [▶ 全双工打断与 V2V 延迟瀑布](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) | [`lab04_duplex_latency_bargein.html`](assets/readme/lab/lab04_duplex_latency_bargein.html) | 1150 ms 级联 vs 320 ms 全双工五态机与打断回滚；**反例**：咖啡馆噪声叠加“嗯/对”回馈词误打断 |
+| **Lab 5** | [▶ GRPO/GSPO、DiffRO 与对齐](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html) | [`lab05_grpo_diffro_alignment.html`](assets/readme/lab/lab05_grpo_diffro_alignment.html) | 零方差坍塌律 $p^G+(1-p)^G$、$T_g$ 权衡与 DuplexPO；**反例**：全同奖励梯度归零 / 单 WER 奖励黑客机器人平调 |
+| **Lab 6** | [▶ 异构量化显存与 FOA 空间声场](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html) | [`lab06_quantization_vram_spatial.html`](assets/readme/lab/lab06_quantization_vram_spatial.html) | H100 `GiB` 显存并发计算器与双耳 FOA 罗盘；**反例**：声码器 INT4 金属蜂鸣 / 单声道混缩致声像坍缩正中 |
 
 ---
 
 ## 3 行命令本地跑通（无需 GPU）
 
-在包含 `requirements.txt` 的仓库根目录打开终端（需 Python 3.12+，推荐 3.13）：
+在包含 `requirements.txt` 的仓库根目录打开终端。下面三行适用于 macOS 和 Linux；先运行 `python3 --version`，如低于 3.12，第一行改用已安装的新版解释器（例如 `python3.13`）。Windows PowerShell 命令与常见环境排查见[15 分钟入门前哨](chapters/00a_quickstart.md)。
 
 ```bash
 python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
@@ -22,7 +49,14 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-第二行会合成 16 kHz 元音共振峰信号、计算 100 Hz 对数梅尔谱、演示 25 Hz 多级残差向量量化（$Q=1\sim 4$）的码率与重建信噪比权衡，并对比级联（1150 ms）与全双工（320 ms）的语音到语音延迟。第三行测试全部打印 `OK` 即表示入门与构建自检通过。
+第二行会用固定种子合成 16 kHz 元音共振峰信号、计算 100 Hz 对数梅尔谱、演示 25 Hz 多级残差向量量化（$Q=1\sim 4$，码率 50～200 bps，梅尔重建 SNR 从 3.35 dB 升至 9.43 dB），并对比级联（1150 ms）与原生全双工（320 ms，快 3.59×）的端到端语音延迟。第三行测试全部以 `OK` 结束时，说明零 GPU 实验台与跨章自检全部通过。
+
+想继续运行第 0 章 16 道基础数学练习或一键执行全仓跨平台回归门禁，可再运行：
+
+```bash
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python scripts/run_portable_ci.py
+```
 
 ---
 
@@ -30,34 +64,51 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 
 原始麦克风波形每秒包含 16,000～48,000 个采样点，而人类口语语义速率仅约 3～5 个文本词元每秒。现代音频、语音与全模态语言模型的核心任务，就是在跨越三个数量级的速率鸿沟的同时，保住词义、音色、情感副语言、多模态时空同步与亚秒级交互节拍。
 
-| 核心环节 | 解决什么实际问题 | 关键原理与代表路线 | 对应章节 |
+| 核心环节 | 解决什么实际问题 | 关键原理与代表路线 | 交付输出与直达章节 |
 |---|---|---|---|
-| **声学表征与神经编解码** | 怎样把高采样率连续波形压缩为 LLM 可建模且可还原的低帧率序列？ | STFT/Mel、HuBERT/WavLM/AuT 自监督编码、VQ/RVQ/Split-RVQ/FSQ、Mimi/Qwen-TTS-12Hz 与因果声码器 | 第 2～3 章 |
-| **多流与全模态主干架构** | 文本、语音、通用音频与视频帧率各异，如何在一个模型中时空对齐并同步输出？ | Delay Pattern、RQ-Transformer、Thinker–Talker 解耦、3D TMRoPE、Qwen3/3.5-Omni 与 MiMo-Audio | 第 4 章 |
-| **核心听觉与发声任务** | 如何统一覆盖识别、合成、翻译、情感、声学推理、音乐/音效与通用提示分离？ | LLM-ASR/RNN-T/Hibiki、AR+OT-CFM TTS、Audio CoT 与倒置扩展、音频机理可解释性、LTX-2 与 SAM Audio | 第 5～8 章 |
-| **全双工对话与 Voice Agent** | 如何在“边听边说”中分辨回馈词与真实打断，并把端到端延迟压到 300 ms 左右？ | L0–L3 全双工、Moshi/PersonaPlex/MiniCPM-o 4.5、Smart-Turn EOT、WebRTC/Gander、打断回滚与 `$/min` 经济学 | 第 9～10 章 |
-| **训练、RL 与流式端侧部署** | 怎样防止“语音税”遗忘、用强化学习突破声学瓶颈并把模型塞进边缘设备？ | Emilia 数据管线、DPO/GRPO/GSPO/DiffRO/DuplexPO、vLLM-Omni/VoxServe、少步蒸馏与三子系统异构量化 | 第 11～12 章 |
-| **客观评测、安全与跨学科前沿** | 怎样避免评测陷阱与裁判偏差，并衔接阵列前端、连续/扩散模型、水印与垂直声学？ | 四条评测红线、六大同口径 SOTA 矩阵、麦克风阵列衔接、CALM/DIFFA-2、AudioSeal/局部伪造定位与声调/临床/生物声学 | 第 13～18 章 |
+| **声学表征与神经编解码** | 怎样把高采样率连续波形压缩为 LLM 可建模且可还原的低帧率序列？ | STFT/Mel、HuBERT/WavLM/AuT 自监督编码、VQ/RVQ/Split-RVQ/FSQ、Mimi/Qwen-TTS-12Hz 与因果声码器 | 连续声学特征与低帧率离散词元 · [第 2 章](chapters/02_acoustic-frontends-ssl.md) · [第 3 章](chapters/03_neural-codecs-tokenizers.md) |
+| **多流与全模态主干架构** | 文本、语音、通用音频与视频帧率各异，如何在一个模型中时空对齐并同步输出？ | Delay Pattern、RQ-Transformer、Thinker–Talker 解耦、3D TMRoPE、Qwen3/3.5-Omni 与 MiMo-Audio | 跨模态时空对齐主干与并行流解码 · [第 4 章](chapters/04_multistream-omni-architectures.md) |
+| **核心听觉与发声任务** | 如何统一覆盖识别、合成、翻译、情感、声学推理、音乐/音效与通用提示分离？ | LLM-ASR/RNN-T/Hibiki、AR+OT-CFM TTS、Audio CoT 与倒置扩展、音频机理可解释性、LTX-2 与 SAM Audio | 听觉理解、可控发声与音视频生成 · [05](chapters/05_asr-translation-speaker.md) · [06](chapters/06_tts-speech-generation.md) · [07](chapters/07_audio-understanding-reasoning.md) · [08](chapters/08_music-sfx-av-generation.md) |
+| **全双工对话与 Voice Agent** | 如何在“边听边说”中分辨回馈词与真实打断，并把端到端延迟压到 300 ms 左右？ | L0–L3 全双工、Moshi/PersonaPlex/MiniCPM-o 4.5、Smart-Turn EOT、WebRTC/Gander、打断回滚与 `$/min` 经济学 | 亚秒级实时语音智能体与成本模型 · [第 9 章](chapters/09_full-duplex-dialogue.md) · [第 10 章](chapters/10_voice-agent-engineering.md) |
+| **训练、RL 与流式端侧部署** | 怎样防止“语音税”遗忘、用强化学习突破声学瓶颈并把模型塞进边缘设备？ | Emilia 数据管线、DPO/GRPO/GSPO/DiffRO/DuplexPO、vLLM-Omni/VoxServe、少步蒸馏与三子系统异构量化 | 可扩展训练配方与低显存流式部署 · [第 11 章](chapters/11_pretraining-data-rl.md) · [第 12 章](chapters/12_streaming-serving-edge.md) |
+| **客观评测、安全与跨学科前沿** | 怎样避免评测陷阱与裁判偏差，并衔接阵列前端、连续/扩散模型、水印与垂直声学？ | 四条评测红线、六大同口径 SOTA 矩阵、麦克风阵列衔接、CALM/DIFFA-2、AudioSeal/局部伪造定位与声调/临床/生物声学 | 选型决策树与五大前沿扩展专题 · [13](chapters/13_evaluation-benchmarks-selection.md) · [14](chapters/14_spatial-array-enhancement-bridge.md) · [15](chapters/15_continuous-and-diffusion-audio-lm.md) · [16](chapters/16_safety-watermarking-privacy.md) · [17](chapters/17_embodied-av-avatars-gui-agents.md) · [18](chapters/18_multilingual-clinical-bioacoustics.md) |
 
 ---
 
 ## 本书的四个教学设计亮点
 
-- **15 分钟零 GPU 上手 + 四关卡渐进阶梯**：先在免安装浏览器实验室里听见 RVQ 失真与 1 秒延迟墙，再按第 0 章**关卡 1A（采样与概率）→ 关卡 1B（时频、卷积与注意力/TMRoPE）→ 关卡 2（VQ/RVQ/FSQ、CTC、延迟模式与 OT-CFM）**严格线性通关，把 RL 证明、离散扩散 ELBO、FOA 空间声学与排队论等**关卡 3**工具独立归档于附录 C 按需查阅。
-- **不跳步五步推导 + 35 个零 GPU 纯 NumPy 内核**：所有核心公式均先给物理/信息论直觉与极小手算例，再零跳步展开并由不依赖 GPU 的纯 NumPy 教学核交叉核验；重型 GPU 配方、真实仓源码行号与 141 个开源项目许可锁表清晰隔离于 **7 篇 Layer-2 源码研究手册**。
-- **专讲“什么时候会失效”的 6 个互动实验室与 102 段确定性音频**：用受控机制音频和一键反例开关直观复现普通话低码率声调坍塌、咖啡馆回馈词误打断、GRPO 零方差坍塌、声码器 INT4 高频电流声与立体声下混空间坍缩。
-- **四条评测红线与可复现工程门禁**：承袭姊妹书的静态课程站、离线 MathJax 3.2.2 SVG 标签化 A4 PDF、三平台 CI、文风审计与错误 arXiv ID 零容忍黑名单。
+- **15 分钟零 GPU 上手 + 四关卡线性数学阶梯**：先用[入门前哨](chapters/00a_quickstart.md)与免安装浏览器实验室建立听觉直觉，再按[第 0 章](chapters/00_math-foundations.md)的**关卡 1A（采样与概率）→ 关卡 1B（时频、卷积与注意力/TMRoPE）→ 关卡 2a/2b（VQ/RVQ/FSQ、CTC、延迟模式与 OT-CFM）**循序解锁主线章节，把 RL 证明、离散扩散 ELBO、FOA 空间声学与海森量化等**关卡 3**工具独立归档于[附录 C](chapters/21_appendix-advanced-math.md)按需查阅。
+- **不跳步五步推导 + 35 个纯 NumPy 内核 + 88 份分图数值核验报告**：所有核心公式均按“物理/信息论直觉 → 极小手算例 → 零跳步展开 → 图表核对 → 失效边界”拆解，全书 **2 × 143 张双语编号图**与 **331 道可运行练习**全部由确定性脚本生成并附 **88 份 JSON 数值核验报告**；重型多卡 GPU 配方、真实仓库源码行号与 141 个上游仓库四层许可锁表清晰解耦至 **[7 篇 Layer-2 源码手册](codes/chapters/ch00/research/README.md)**。
+- **专讲“什么时候会失效”的 6 个互动实验室与 102 段确定性音频**：用统一固定增益的受控机制音频和一键反例开关直观复现普通话低码率声调坍塌、10 分钟展平 KV 爆炸、咖啡馆回馈词误打断、GRPO 零方差坍塌、声码器 INT4 高频金属蜂鸣与立体声下混空间坍缩。
+- **四条评测红线与端到端可复现工程门禁**：统一同口径 SOTA 榜单与日期戳定价快照（[`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)），配套中英双语静态课程站、离线 MathJax 3.2.2 SVG 标签化 A4 合订本 PDF、便携式跨平台 CI（[`scripts/run_portable_ci.py`](scripts/run_portable_ci.py)）、文风审计与错误 arXiv ID 零容忍黑名单。
 
 ---
 
-## 仓库资源地图
+## 全书结构与按背景选读路线
 
-- **全书导读与 24 篇规划地图**：[`chapters/00_overview.md`](chapters/00_overview.md)
-- **15 分钟零 GPU 入门前哨**：[`chapters/00a_quickstart.md`](chapters/00a_quickstart.md)
-- **全书单一清单 SSOT**：[`scripts/book_manifest.json`](scripts/book_manifest.json)
-- **上游 141 仓库锁表与四层许可矩阵**：[`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json)
-- **日期戳定量榜单与商业定价快照**：[`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
-- **6 个免安装交互实验室总索引**：[`assets/readme/lab/README.md`](assets/readme/lab/README.md)
-- **算法覆盖矩阵与第三方许可**：[`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md)
-- **Layer-2 源码与 GPU 复现手册索引**：[`codes/chapters/ch00/research/README.md`](codes/chapters/ch00/research/README.md)
-- **长期协作与质量规范**：[`AGENTS.md`](AGENTS.md)
+| 阶段 | 章节范围 | 核心内容 | 快速入口 |
+|---|---|---|---|
+| **热身与渐进底座** | 导读、入门前哨、第 0～1 章 | 15 分钟零 GPU 端到端起手、主线数学关卡 1A/1B/2a/2b、五类模型边界、模态速率鸿沟与六大范式 | [导读](chapters/00_overview.md) · [入门前哨](chapters/00a_quickstart.md) · [第 0 章数学](chapters/00_math-foundations.md) · [01 问题定义](chapters/01_problem-definition.md) |
+| **表征、编解码与多流主干** | 第 2～4 章 | STFT/Mel 与语音/音频 SSL、VQ/RVQ/Split-RVQ/FSQ 与因果声码器、Delay Pattern / RQ-Transformer / Thinker–Talker / 3D TMRoPE | [02 前端与 SSL](chapters/02_acoustic-frontends-ssl.md) · [03 神经编解码](chapters/03_neural-codecs-tokenizers.md) · [04 全模态主干](chapters/04_multistream-omni-architectures.md) |
+| **核心听觉与发声任务** | 第 5～8 章 | LLM-ASR 与同声传译、AR+OT-CFM 语音合成与零样本克隆、Audio CoT 与机理可解释性、音乐/音效/原生 AV 生成与 SAM Audio | [05 识别与同传](chapters/05_asr-translation-speaker.md) · [06 语音合成](chapters/06_tts-speech-generation.md) · [07 理解与推理](chapters/07_audio-understanding-reasoning.md) · [08 音乐与 AV](chapters/08_music-sfx-av-generation.md) |
+| **全双工、训练与生产工程** | 第 9～13 章 | L0–L3 全双工与语义端点、WebRTC/SIP 与 `$/min` 经济学、多阶段预训练与音频 RL、解耦 Serving 与异构量化、评测红线与选型树 | [09 全双工](chapters/09_full-duplex-dialogue.md) · [10 Voice Agent](chapters/10_voice-agent-engineering.md) · [11 训练与 RL](chapters/11_pretraining-data-rl.md) · [12 流式与端侧](chapters/12_streaming-serving-edge.md) · [13 评测与选型](chapters/13_evaluation-benchmarks-selection.md) |
+| **五大前沿扩展与附录工具箱** | 第 14～18 章、附录 A/B/C | 麦克风阵列前端衔接、无分词器连续与扩散 LM、音频安全与水印、数字人/GUI/Audio-VLA、多语临床与生物声学；符号/排障/高阶数学 | [14 空间与阵列](chapters/14_spatial-array-enhancement-bridge.md) · [15 连续与扩散](chapters/15_continuous-and-diffusion-audio-lm.md) · [16 安全水印](chapters/16_safety-watermarking-privacy.md) · [17 具身 AV](chapters/17_embodied-av-avatars-gui-agents.md) · [18 垂直声学](chapters/18_multilingual-clinical-bioacoustics.md) · [附录 A](chapters/19_appendix-symbols-math.md) · [附录 B](chapters/20_appendix-guide.md) · [附录 C](chapters/21_appendix-advanced-math.md) |
+
+- **入门读者**：先用[15 分钟入门前哨](chapters/00a_quickstart.md)与 [Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html) / [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 建立听觉与延迟直觉；学完[关卡 1A](chapters/00_math-foundations.md#sec-0-1)即可阅读[第 1 章](chapters/01_problem-definition.md)，再顺次推进[关卡 1B](chapters/00_math-foundations.md#sec-0-2) → [第 2 章](chapters/02_acoustic-frontends-ssl.md) → [关卡 2a](chapters/00_math-foundations.md#sec-0-3) → [第 3 章](chapters/03_neural-codecs-tokenizers.md) → [关卡 2b](chapters/00_math-foundations.md#sec-0-4) → 第 4～13 章，首遍可跳过进阶选读与附录 C。
+- **算法与科研读者**：从[第 0 章 §0.6 数学检索表](chapters/00_math-foundations.md#sec-0-6)与[附录 A 符号与张量轴序基准](chapters/19_appendix-symbols-math.md)统一记号，直奔第 3～9 章、第 11 章音频强化学习与第 14～18 章前沿专题，按需翻阅[附录 C 高阶推导](chapters/21_appendix-advanced-math.md)、[附录 B 领域全景地图](chapters/20_appendix-guide.md#sec-20-2)及 [Layer-2 源码与 RL 配方手册](codes/chapters/ch00/research/README.md)。
+- **Voice Agent 与端侧工程师**：直达[第 9 章全双工对话](chapters/09_full-duplex-dialogue.md)、[第 10 章 Voice Agent 工程](chapters/10_voice-agent-engineering.md)、[第 12 章流式推理与异构量化](chapters/12_streaming-serving-edge.md)、[第 13 章评测红线与选型树](chapters/13_evaluation-benchmarks-selection.md)、[附录 B 六级全链路排障树](chapters/20_appendix-guide.md#sec-20-3)与 [HB-04 部署与智能体实战手册](codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)。
+
+---
+
+## 仓库资源地图与许可
+
+- **全书 24 篇导读与 15 分钟入门前哨**：[`chapters/00_overview.md`](chapters/00_overview.md) · [`chapters/00a_quickstart.md`](chapters/00a_quickstart.md)
+- **6 个免安装双语浏览器实验室总索引**：[`assets/readme/lab/README.md`](assets/readme/lab/README.md)
+- **Layer-2 源码剖析与 GPU 复现手册（7 篇）**：[`codes/chapters/ch00/research/README.md`](codes/chapters/ch00/research/README.md)
+- **22 套零 GPU 纯 NumPy 代码、331 道练习、102 段 WAV 与 88 份报告总索引**：[`codes/chapters/README.md`](codes/chapters/README.md) · [`codes/chapters/ch00/research/05_exercises_audio_and_labs.md`](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)
+- **构建、制图、站点、PDF/UA 与 CI 脚本总索引、SSOT 清单及跨平台门禁**：[`scripts/README.md`](scripts/README.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json) · [`scripts/run_portable_ci.py`](scripts/run_portable_ci.py)
+- **141 仓上游四层许可锁表（138 仓锁定实测 SHA）、`fetch_upstreams.py` 指南与日期戳快照**：[`codes/chapters/ch00/upstream/README.md`](codes/chapters/ch00/upstream/README.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
+- **算法覆盖矩阵与第三方开源许可声明**：[`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md)
+- **协作者规范、离线课程站与完整英文版**：[`AGENTS.md`](AGENTS.md) · [`site/index.html`](site/index.html) · [`README_EN.md`](README_EN.md) · [`chapters_en/`](chapters_en/00_overview.md) · [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)
+
+本仓库原创软件代码与脚本采用 [MIT 许可证](LICENSE)，原创教材正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)；引用的第三方开源实现、公开音频数据集与商业 API 定价基准均严格保留各自原始许可与日期戳条款。

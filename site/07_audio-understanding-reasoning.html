@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f4e59cb7439">
+<meta name="tutorial-source-digest" content="d4087be3fd40">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -88,10 +178,14 @@ window.MathJax = {
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳至正文</a>
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
@@ -196,16 +290,20 @@ window.MathJax = {
 <li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</span>
       <span class="lang-pill">
-        <a href="../site_en/07_audio-understanding-reasoning.html">English</a>
+        <a href="../site_en/07_audio-understanding-reasoning.html" lang="en" hreflang="en">English</a>
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <h1>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</h1>
+    <div class="content">
+      <h1>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</h1>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的余弦相似度、Softmax、交叉熵与岭回归线性代数，并了解第 2 章的听觉前端与跨模态适配器。正文采用双轨编排：<strong>§7.1～§7.4</strong> 为工程必修主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§7.5</strong>（机理可解释性与 AudioSAE）。本章不展开强化学习策略梯度或组相对优势公式推导，凡涉及可验证奖励强化学习之处均作为黑箱接口归口第 11 章 §11.4 与附录 C §21.1。全部纯 NumPy 零 GPU 验证代码位于 <a href="../codes/chapters/ch07/chapter07_experiments.py"><code>chapter07_experiments.py</code></a>。</p>
 </blockquote>
@@ -220,13 +318,13 @@ window.MathJax = {
 <li><strong>声学场景分类（Acoustic Scene Classification，ASC）</strong>：根据全局环境背景统计特征识别录音场所，例如机场、地铁、雨夜公园或办公室。</li>
 <li><strong>音频文本检索与自动音频字幕（Audio-Text Retrieval &amp; AAC）</strong>：在声音与自由自然语言之间建立跨模态双向映射，代表性语料包括 AudioCaps（约 5.1 万条，ACL <code>N19-1011</code>）、Clotho（约 5000 条 Freesound 片段各配 5 条人工描述，<code>arXiv:1910.09387</code>）与 WavCaps（约 40 万条大语言模型过滤弱标注片段，<code>arXiv:2303.17395</code>）。</li>
 </ul>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（预训练音频编码器 / 年份与出处）"><table>
 <thead>
 <tr>
-<th>预训练音频编码器</th>
-<th>年份与出处</th>
-<th>核心机制</th>
-<th>在大型音频语言模型中的定位</th>
+<th scope="col">预训练音频编码器</th>
+<th scope="col">年份与出处</th>
+<th scope="col">核心机制</th>
+<th scope="col">在大型音频语言模型中的定位</th>
 </tr>
 </thead>
 <tbody>
@@ -255,7 +353,7 @@ window.MathJax = {
 <td>高效通用声学自监督预训练主干</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>上述编码器把声波变成了稠密向量，却仍停留在封闭类别空间。<strong>对比语言音频预训练（CLAP）</strong> 将音频编码器与文本编码器共同投影到共享单位超球面，把开放词汇分类、跨模态检索与生成奖励打分统一为一次余弦内积查询。</p>
 <p>CLAP 家族经历了三次关键演进。Elizalde 等人于 2022 年提出初代 <strong>CLAP</strong>（<code>arXiv:2206.04769</code>），以 CNN14 与 BERT 在 12.8 万对数据上验证了对称对比交叉熵的有效性。</p>
 <p>同年 <strong>LAION-CLAP</strong>（<code>arXiv:2211.06687</code>）扩展至 LAION-Audio-630K，改用分层令牌语义音频 Transformer（HTSAT）与 RoBERTa，并通过<strong>特征融合</strong>把全局下采样梅尔谱与三段局部裁剪经注意力融合，解决变长音频截断难题，同时引入 T5 关键词扩写字幕缓解数据稀缺。随后 <strong>MS-CLAP</strong>（<code>arXiv:2309.05767</code>）将规模推升至 460 万音频文本对，成为 Pengi 与 Audio Flamingo 等模型的零样本听觉底座及评测打分器。</p>
@@ -263,13 +361,13 @@ window.MathJax = {
 <p><strong>第一步：信息论与几何直觉</strong>。想象在一个装满 $B$ 张黑胶唱片与 $B$ 张纸质说明卡片的房间里做配对游戏：对称对比学习同时朝两个方向施力——拿着第 $i$ 段声音在全部文本卡片中把唯一真配对拉近、将其余 $B-1$ 个负例推远；再反过来拿着第 $i$ 段文字在全部声音里做同样的拉近与推远。所有向量先被归一化到半径为 $1$ 的单位超球面，使语义相近性完全由夹角余弦而非向量模长决定。</p>
 <p><strong>第二步：极小手算玩具例</strong>（严格对应实验 <code>E07-01</code>）。设批大小 $B=2$，二维单位音频嵌入矩阵为 $\hat{\mathbf{A}} = \mathbf{I}_2$，单位文本嵌入矩阵两行分别为 $\hat{\mathbf{t}}_1 = (0.8, 0.6)$ 与 $\hat{\mathbf{t}}_2 = (0.6, 0.8)$，温度 $T_{\mathrm{temp}} = 0.5$。</p>
 <p>余弦相似度矩阵为 $S_{11} = S_{22} = 0.8$、$S_{12} = S_{21} = 0.6$。除以温度得到对数几率 $L_{11} = L_{22} = 1.6$、$L_{12} = L_{21} = 1.2$。第 1 行 Softmax 概率分子为 $e^{1.6}$，分母为 $e^{1.6} + e^{1.2}$，因此音频到文本交叉熵为：</p>
-<p>$$
+<p id="eq-7-1" class="equation-anchor">$$
 -\ln\frac{e^{1.6}}{e^{1.6} + e^{1.2}} = \ln\!\left(1 + e^{-0.4}\right) \approx 0.513015\ \mathrm{nats}
 \tag{7-1}
 $$</p>
 <p>由于 $S$ 对称，文本到音频损失同样为 $0.513015\ \mathrm{nats}$，双向对称平均损失 $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$，相对随机上限 $\ln 2 \approx 0.693147\ \mathrm{nats}$ 提取出 $0.180132\ \mathrm{nats}$ 的跨模态互信息下界。</p>
 <p><strong>第三步：零跳步推导与退化极限自检</strong>。给定批内 $B$ 对音频嵌入 $\{\mathbf{a}_i\}_{i=1}^B \subset \mathbb{R}^d$ 与文本嵌入 $\{\mathbf{t}_j\}_{j=1}^B \subset \mathbb{R}^d$，先沿特征维度施加单位球面归一化，并由关卡 1A 的余弦相似度与温度 $T_{\mathrm{temp}} > 0$ 构造 $B\times B$ 对数几率矩阵 $\mathbf{L}$：</p>
-<p>$$
+<p id="eq-7-2" class="equation-anchor">$$
 \hat{\mathbf{a}}_i = \frac{\mathbf{a}_i}{\|\mathbf{a}_i\|_2}, \qquad
 \hat{\mathbf{t}}_j = \frac{\mathbf{t}_j}{\|\mathbf{t}_j\|_2}, \qquad
 S_{ij} = \hat{\mathbf{a}}_i^\top \hat{\mathbf{t}}_j, \qquad
@@ -277,7 +375,7 @@ L_{ij} = \frac{S_{ij}}{T_{\mathrm{temp}}}
 \tag{7-2}
 $$</p>
 <p>分别对矩阵 $\mathbf{L}$ 的每一行（音频检索文本）与每一列（文本检索音频）施加 Softmax，并取对角线真配对的负对数似然均值，即可写出两行闭式批内对称 InfoNCE 损失：</p>
-<p>$$
+<p id="eq-7-3" class="equation-anchor">$$
 \begin{aligned}
 P^{(a\to t)}_{ij} &= \frac{\exp(L_{ij})}{\sum_{k=1}^{B}\exp(L_{ik})}, \qquad
 P^{(t\to a)}_{ij} = \frac{\exp(L_{ji})}{\sum_{k=1}^{B}\exp(L_{ki})}, \\
@@ -288,14 +386,14 @@ P^{(t\to a)}_{ij} = \frac{\exp(L_{ji})}{\sum_{k=1}^{B}\exp(L_{ki})}, \\
 \end{aligned}
 \tag{7-3}
 $$</p>
-<p>将式 <code>(7-3)</code> 展开为对数配分函数形式并直接对任意元素 $L_{mn}$ 求偏导，因为 $\frac{\partial}{\partial L_{mn}}\ln\sum_k e^{L_{mk}} = P^{(a\to t)}_{mn}$ 且 $\frac{\partial}{\partial L_{mn}}\ln\sum_k e^{L_{kn}} = P^{(t\to a)}_{nm}$，得到极为整洁的闭式梯度：</p>
-<p>$$
+<p>将<a class="eq-ref" href="#eq-7-3">式 (7-3)</a> 展开为对数配分函数形式并直接对任意元素 $L_{mn}$ 求偏导，因为 $\frac{\partial}{\partial L_{mn}}\ln\sum_k e^{L_{mk}} = P^{(a\to t)}_{mn}$ 且 $\frac{\partial}{\partial L_{mn}}\ln\sum_k e^{L_{kn}} = P^{(t\to a)}_{nm}$，得到极为整洁的闭式梯度：</p>
+<p id="eq-7-4" class="equation-anchor">$$
 \frac{\partial \mathcal{L}_{\mathrm{CLAP}}}{\partial L_{mn}}
 = \frac{1}{2B}\left(P^{(a\to t)}_{mn} + P^{(t\to a)}_{nm} - 2\delta_{mn}\right)
 \tag{7-4}
 $$</p>
 <p>其中 $\delta_{mn}$ 为克罗内克符号。再经链式法则回传过缩放 $L = S / T_{\mathrm{temp}}$ 与单位球面投影 $\hat{\mathbf{u}} = \mathbf{u}/\|\mathbf{u}\|_2$，利用球面投影雅可比矩阵 $\frac{1}{\|\mathbf{u}\|_2}(\mathbf{I} - \hat{\mathbf{u}}\hat{\mathbf{u}}^\top)$，得到原始未归一化音频嵌入与温度参数的解析梯度：</p>
-<p>$$
+<p id="eq-7-5" class="equation-anchor">$$
 \begin{aligned}
 \mathbf{g}_{\hat{\mathbf{a}}, i} &= \frac{1}{T_{\mathrm{temp}}}\sum_{j=1}^{B}\frac{\partial \mathcal{L}_{\mathrm{CLAP}}}{\partial L_{ij}}\,\hat{\mathbf{t}}_j, \qquad
 \nabla_{\mathbf{a}_i}\mathcal{L}_{\mathrm{CLAP}} = \frac{\mathbf{g}_{\hat{\mathbf{a}}, i} - (\mathbf{g}_{\hat{\mathbf{a}}, i}^\top \hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i}{\|\mathbf{a}_i\|_2}, \\
@@ -303,7 +401,7 @@ $$</p>
 \end{aligned}
 \tag{7-5}
 $$</p>
-<p>式 <code>(7-5)</code> 揭示了超球面对比优化的几何本质：括号内减去的投影项把径向分量精确清零，使梯度始终与单位球面相切，只旋转嵌入夹角而不浪费步长去拉伸模长。在实验 <code>E07-02</code> 中，该解析梯度与中心有限差分的逐元素最大误差仅为 $1.62\times 10^{-9}$（音频嵌入）与 $3.75\times 10^{-8}$（温度标量）。</p>
+<p><a class="eq-ref" href="#eq-7-5">式 (7-5)</a> 揭示了超球面对比优化的几何本质：括号内减去的投影项把径向分量精确清零，使梯度始终与单位球面相切，只旋转嵌入夹角而不浪费步长去拉伸模长。在实验 <code>E07-02</code> 中，该解析梯度与中心有限差分的逐元素最大误差仅为 $1.62\times 10^{-9}$（音频嵌入）与 $3.75\times 10^{-8}$（温度标量）。</p>
 <p><strong>退化极限与互信息界自检</strong>：</p>
 <ol>
 <li><strong>正交或高温退化极限</strong>：当跨模态嵌入彼此正交（$S_{ij} \equiv 0$）或温度 $T_{\mathrm{temp}} \to +\infty$ 时，所有对数几率趋零，Softmax 退化为均匀分布 $1/B$，损失精确收敛至 $\mathcal{L}_{\mathrm{CLAP}} = \ln B$。在 <code>E07-01</code> 中，$B=4$ 正交批实测损失为 $1.386294$，与 $\ln 4$ 的绝对误差为精确 $0.0$。</li>
@@ -311,13 +409,13 @@ $$</p>
 <li><strong>温度锐度权衡</strong>：在对齐良好的批上（<code>E07-02</code>），将 $T_{\mathrm{temp}}$ 从 $0.50$ 收紧至 $0.07$ 再到 $0.02$，损失从 $0.364548$ 降至 $1.1\times 10^{-5}$ 乃至接近 $0$；但若训练初期 $T_{\mathrm{temp}}$ 过小，梯度会完全集中在极少数难负例上引发训练震荡，因此工程实现常把 $\ln(1/T_{\mathrm{temp}})$ 设为可学习标量并截断上限（如 $\le \ln 100$）。</li>
 </ol>
 <p>推理阶段，CLAP 无需任何微调即可执行<strong>零样本分类</strong>与跨模态检索：为 $C$ 个候选声音类别构造文本提示原型 $\{\hat{\mathbf{t}}_c\}_{c=1}^{C}$（如 <code>"a sound of {class}"</code>），对输入音频 $\hat{\mathbf{a}}$ 计算缩放后余弦 Softmax 后验：</p>
-<p>$$
+<p id="eq-7-6" class="equation-anchor">$$
 P(c \mid \mathbf{a}) = \frac{\exp\!\left(\hat{\mathbf{a}}^\top \hat{\mathbf{t}}_c / T_{\mathrm{temp}}\right)}{\sum_{c'=1}^{C}\exp\!\left(\hat{\mathbf{a}}^\top \hat{\mathbf{t}}_{c'} / T_{\mathrm{temp}}\right)}
 \tag{7-6}
 $$</p>
 <p><strong>第四步：图示导读</strong>。</p>
-<p><img alt="图35 CLAP 对称批内余弦相似度矩阵、InfoNCE 温度锐度与零样本分类边距" src="../figures/fig35_ch07_clap_infonce_matrix.png" /></p>
-<p>读图 35 时，请重点观察三处联系：左侧批内相似度矩阵的对角线高亮对应真配对拉近，非对角线压暗对应双方向推远；中间曲线展示了温度 $T_{\mathrm{temp}}$ 对 Softmax 锐度与损失斜率的调控；右侧零样本分类余弦边距图对应 <code>E07-03</code> 的 6 类场景实验，其中声学形态相近的警报（alarm）与警笛（siren）把最小分类边距压低至 $0.3608$（均值 $0.6341$），提示工程选型中需为易混淆声学概念设计更细致的文本提示。</p>
+<figure id="fig-35" class="book-figure"><a class="figure-original" href="../figures/fig35_ch07_clap_infonce_matrix.png" title="点击查看原尺寸图"><img alt="图35 CLAP 对称批内余弦相似度矩阵、InfoNCE 温度锐度与零样本分类边距" src="../figures/fig35_ch07_clap_infonce_matrix.png" /></a><figcaption>图35 CLAP 对称批内余弦相似度矩阵、InfoNCE 温度锐度与零样本分类边距</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-35">图 35</a> 时，请重点观察三处联系：左侧批内相似度矩阵的对角线高亮对应真配对拉近，非对角线压暗对应双方向推远；中间曲线展示了温度 $T_{\mathrm{temp}}$ 对 Softmax 锐度与损失斜率的调控；右侧零样本分类余弦边距图对应 <code>E07-03</code> 的 6 类场景实验，其中声学形态相近的警报（alarm）与警笛（siren）把最小分类边距压低至 $0.3608$（均值 $0.6341$），提示工程选型中需为易混淆声学概念设计更细致的文本提示。</p>
 <h3 id="sec-7-1-2">7.1.2 音频标签与事件检测的分辨率裂痕</h3>
 <p>为何片段级对比检索无法取代细粒度声音事件检测？因为 CLAP 与多数片段级分类器在编码器末端施加了<strong>全局时间池化</strong>，把整段音频压缩为单个固定维向量，时间位置随之永久消失。</p>
 <p>实验 <code>E07-04</code> 直观量化了这道裂痕：在 6 段各含 40 帧的测试音频上，逐帧预测器既取得片段级标签 <code>AP = 1.0000</code>，又保持帧级事件检测 <code>F1 = 1.0000</code> 与 <code>IoU = 1.0000</code>。一旦改为全局最大池化后再广播回帧级，片段级标签 <code>AP</code> 仍稳居 <code>1.0000</code>，帧级 <code>F1</code> 却腰斩至 <code>0.3158</code>，<code>IoU</code> 暴跌至 <code>0.1875</code>。</p>
@@ -327,8 +425,8 @@ $$</p>
 <hr />
 <h2 id="sec-7-2">7.2 大型音频语言模型：音频字幕与音频问答（SSOT：SALMONN、Qwen2-Audio、Audio Flamingo 2/3）</h2>
 <p>CLAP 把声音与文本映射到同一向量点，适合检索和打分，却无法完成开放式多轮对话、长篇音频字幕以及需要多步逻辑推理的音频问答（AQA）。2023～2026 年间，研究者将第 2 章讨论的听觉编码器、跨模态适配器与大语言模型主干结合，形成了<strong>大型音频语言模型（Large Audio-Language Models，LALMs）</strong>的技术谱系。</p>
-<p><img alt="图110 大型音频语言模型执行音频字幕与音频问答的典型架构流与感知瓶颈" src="../figures/fig110_concept_lalm_caption_aqa.png" /></p>
-<p>读图 110 时，留意从声波到自然语言回答的三段式路径：听觉前级把原始波形变为连续声学帧，适配器按时间窗口或帧拼接降采样并对齐维度，语言主干在文本指令引导下自回归解码答案。下面按演进脉络对本节唯一归口（SSOT）的旗舰系统逐一解剖。</p>
+<figure id="fig-110" class="book-figure"><a class="figure-original" href="../figures/fig110_concept_lalm_caption_aqa.png" title="点击查看原尺寸图"><img alt="图110 大型音频语言模型执行音频字幕与音频问答的典型架构流与感知瓶颈" src="../figures/fig110_concept_lalm_caption_aqa.png" /></a><figcaption>图110 大型音频语言模型执行音频字幕与音频问答的典型架构流与感知瓶颈</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-110">图 110</a> 时，留意从声波到自然语言回答的三段式路径：听觉前级把原始波形变为连续声学帧，适配器按时间窗口或帧拼接降采样并对齐维度，语言主干在文本指令引导下自回归解码答案。下面按演进脉络对本节唯一归口（SSOT）的旗舰系统逐一解剖。</p>
 <h3 id="sec-7-2-1">7.2.1 从任务标签到通用指令：早期先驱与三代 SSOT 旗舰</h3>
 <p>早期探索证明了“编码器加投影器加冻结或 LoRA 大模型”的可行性。<strong>LTU</strong>（<code>arXiv:2305.10790</code>）以 AST 编码器与线性投影衔接 LLaMA-7B，并构造含 560 万条问答对的 OpenAQA-5M 与“感知到推理”课程；其后继 <strong>LTU-AS</strong>（<code>arXiv:2309.14405</code>）换用 Whisper 编码器加时层联合 Transformer（TLTR），首次在单一前端同时覆盖口语与非人声。</p>
 <p>同期 <strong>Pengi</strong>（<code>arXiv:2305.11834</code>）用 CLAP 的 HTSAT 编码器将标签、字幕与问答统一为前缀条件文本生成；<strong>GAMA</strong>（<code>arXiv:2406.11768</code>）则提出多层级音频 Q-Former 与复杂推理指令集 CompA-R，强化多事件因果问答。</p>
@@ -340,13 +438,13 @@ $$</p>
 <li><strong>DeSTA2.5-Audio（<code>arXiv:2507.02768</code>）——自生成跨模态对齐防遗忘</strong>。常规音频指令微调常用外部模型编写训练答案，分布漂移容易破坏基座大语言模型原有的文本推理与指令遵循能力。DeSTA2.5-Audio 让基座语言模型自己基于音频元信息生成跨模态训练目标（构建含 500 万样本、源自 7000 小时音频的 <strong>DeSTA-AQA5M</strong>），在冻结或保护文本能力的同时实现了高性价比的通用音频对齐，在 MMAU <code>test-mini</code> 上以 8B 规模取得 <code>66.00%</code>（论文表 II）。</li>
 </ol>
 <p>需要强调单一事实归口边界：同样在通用音频榜单表现突出的 <strong>Kimi-Audio</strong>（<code>arXiv:2504.18425</code>，混合 12.5 Hz 离散语义词元与连续 Whisper 特征）、<strong>Qwen3-Omni / Qwen3.5-Omni</strong>（<code>arXiv:2509.17765</code>，双系统 Thinker–Talker）与 <strong>MiMo-Audio</strong>（<code>arXiv:2512.23808</code>，超亿小时预训练块编码涌现）的完整主干架构归口第 4 章，本节仅将其定量成绩纳入同口径榜单对比。</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（代表模型 / 参数与开源）"><table>
 <thead>
 <tr>
-<th>代表模型</th>
-<th>参数与开源</th>
-<th>听觉前端与适配器</th>
-<th>关键设计突破与最长窗口</th>
+<th scope="col">代表模型</th>
+<th scope="col">参数与开源</th>
+<th scope="col">听觉前端与适配器</th>
+<th scope="col">关键设计突破与最长窗口</th>
 </tr>
 </thead>
 <tbody>
@@ -387,20 +485,20 @@ $$</p>
 <td>基座自生成 DeSTA-AQA5M 对齐，抑制文本能力退化</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-7-2-2">7.2.2 通用音频理解与推理定量榜单（2025～2026 快照）</h3>
 <p>遵循本书第 3 节八要素性能口径与音频评测红线，在横向读取通用音频榜单时，必须首先警惕 <strong>MMAU 版本与划分漂移</strong>。初代 MMAU（<code>arXiv:2410.19168</code>）的 <code>test-mini</code> 包含 1000 道四选一题（333 音效 / 334 音乐 / 333 语音），完整 <code>test</code> 为 9000 题；2025 年修正标注错误后发布 <strong><code>MMAU-v05.15.25</code></strong>，且不同论文在直接解码与思考模式（<code>+Think</code>）之间口径不一。例如 <code>Qwen2.5-Omni-7B</code> 在自报论文中为 <code>65.60%</code>，在 MiMo-Audio 评测 harness 下为 <code>64.4%</code>，而在 <code>v05.15.25</code> 社区复测中为 <code>71.0%～71.5%</code>。</p>
 <p>下表严格保留各数值对应的原始划分与一手来源（数据快照截至 2026 年 12 月，各基准详细构造与防刷榜规程归口第 13 章）：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模型 / 规模与开放度）"><table>
 <thead>
 <tr>
-<th>模型</th>
-<th>规模与开放度</th>
-<th>MMAU (%) $\uparrow$</th>
-<th>MMAU-Pro (%) $\uparrow$</th>
-<th>MMAR (%) $\uparrow$</th>
-<th>VoiceBench $\uparrow$</th>
-<th>一手来源与划分说明</th>
+<th scope="col">模型</th>
+<th scope="col">规模与开放度</th>
+<th scope="col">MMAU (%) $\uparrow$</th>
+<th scope="col">MMAU-Pro (%) $\uparrow$</th>
+<th scope="col">MMAR (%) $\uparrow$</th>
+<th scope="col">VoiceBench $\uparrow$</th>
+<th scope="col">一手来源与划分说明</th>
 </tr>
 </thead>
 <tbody>
@@ -513,15 +611,15 @@ $$</p>
 <td><code>arXiv:2507.02768</code></td>
 </tr>
 </tbody>
-</table>
-<p><img alt="图36 2025～2026 主流开源与闭源音频语言模型在 MMAU、MMAU-Pro 与 MMAR 上的能力分布" src="../figures/fig36_ch07_mmau_mmar_leaderboard.png" /></p>
-<p>读图 36 可以发现两条清晰规律。第一，开源 7B 模型在传统 MMAU 上已突破 73%～78%，但在抗纯文本捷径的 <strong>MMAU-Pro</strong>（<code>arXiv:2508.13992</code>）与千题多跳深度推理 <strong>MMAR</strong>（<code>arXiv:2505.13032</code>）上仍比前沿闭源及大模型落后约 10～20 个百分点。第二，开启思考模式对复杂推理增益显著，如 Audio Flamingo 3 在 MMAU <code>test-mini</code> 从 <code>73.30%</code> 升至 <code>74.26%</code> 且 MMAR 达 <code>60.1%</code>，但也对音频锚定提出了更高要求。</p>
+</table></div>
+<figure id="fig-36" class="book-figure"><a class="figure-original" href="../figures/fig36_ch07_mmau_mmar_leaderboard.png" title="点击查看原尺寸图"><img alt="图36 2025～2026 主流开源与闭源音频语言模型在 MMAU、MMAU-Pro 与 MMAR 上的能力分布" src="../figures/fig36_ch07_mmau_mmar_leaderboard.png" /></a><figcaption>图36 2025～2026 主流开源与闭源音频语言模型在 MMAU、MMAU-Pro 与 MMAR 上的能力分布</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-36">图 36</a> 可以发现两条清晰规律。第一，开源 7B 模型在传统 MMAU 上已突破 73%～78%，但在抗纯文本捷径的 <strong>MMAU-Pro</strong>（<code>arXiv:2508.13992</code>）与千题多跳深度推理 <strong>MMAR</strong>（<code>arXiv:2505.13032</code>）上仍比前沿闭源及大模型落后约 10～20 个百分点。第二，开启思考模式对复杂推理增益显著，如 Audio Flamingo 3 在 MMAU <code>test-mini</code> 从 <code>73.30%</code> 升至 <code>74.26%</code> 且 MMAR 达 <code>60.1%</code>，但也对音频锚定提出了更高要求。</p>
 <h3 id="sec-7-2-3">7.2.3 三大结构性感知盲区：时序盲、计数塌陷与复调幻觉</h3>
 <p>即便在 MMAU 总分突破 75% 的大型音频语言模型上，三类基础物理感知问题依然频频失手，催生了 2026 年的 <strong>TEMPO</strong>（<code>arXiv:2608.29999</code>，原子时间戳词元与真实时钟编码）、<strong>TAG-Bench</strong>（<code>arXiv:2609.01542</code>，细粒度起止边界定位）与 <strong>TEROS</strong>（事件参照关系推理及静音对照测试）等专项诊断基准。</p>
 <ol>
 <li><strong>时序顺序盲（Temporal Ordering Blindness）</strong>。设一段录音仅包含先后发生的两个独立声音事件 $A$（高频警报）与 $B$（低中频风铃），另一段录音将二者顺序对调为 $B \to A$。若前端对整段声谱做时间平均池化（即“声学词袋”），由于加法满足交换律，两段顺序完全相反的音频产生完全相同的平均谱向量：</li>
 </ol>
-<p>$$
+<p id="eq-7-7" class="equation-anchor">$$
 \bar{\mathbf{x}}_{A\to B} = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{A\to B}[\ell]
 = \frac{1}{T}\sum_{\ell=1}^{T}\mathbf{x}_{B\to A}[\ell] = \bar{\mathbf{x}}_{B\to A}
 \tag{7-7}
@@ -536,36 +634,36 @@ $$</p>
 </li>
 </ol>
 <p>请结合下方同组共享导出增益（<code>SHARED_EXPORT_GAIN = 0.55</code>，无逐文件峰值归一化；试听前请先调低耳机音量）的三段场景与时序试听音频，亲耳验证复调叠加与 $A\to B$ 对比 $B\to A$ 的听觉线索：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（试听音频链接（2.400 s，16 kHz 单声道） / 有效电平（dBFS））"><table>
 <thead>
 <tr>
-<th>试听音频链接（2.400 s，16 kHz 单声道）</th>
-<th>有效电平（dBFS）</th>
-<th>峰值电平（dBFS）</th>
-<th>对应物理机制与听觉观察要点</th>
+<th scope="col">试听音频链接（2.400 s，16 kHz 单声道）</th>
+<th scope="col">有效电平（dBFS）</th>
+<th scope="col">峰值电平（dBFS）</th>
+<th scope="col">对应物理机制与听觉观察要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">ch07_scene_alarm_plus_voice.wav</a></td>
+<td><a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">ch07_scene_alarm_plus_voice.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-20.427$</td>
 <td>$-5.917$</td>
 <td>复调叠加：人声共振峰流上叠加 5 次高频双音脉冲警报</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">ch07_scene_rain_plus_chime.wav</a></td>
+<td><a href="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">ch07_scene_rain_plus_chime.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_rain_plus_chime.wav" src="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-20.119$</td>
 <td>$-6.303$</td>
 <td>复调场景：持续宽带雨声背景叠加 4 次谐波衰减风铃声</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav">ch07_temporal_order_ab_vs_ba.wav</a></td>
+<td><a href="../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav">ch07_temporal_order_ab_vs_ba.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_temporal_order_ab_vs_ba.wav" src="../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.110$</td>
 <td>$-7.058$</td>
 <td>时序诊断对：前半段警报后风铃，后半段风铃后警报（<code>E07-05</code> 全局池化余弦 1.0）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>
 <p><strong>本节失效边界</strong>：只要大型音频语言模型使用时间跨度大于事件间隔的池化或窗口适配器，即便其在片段级音频字幕中流畅自然，也必然在快速重复计数（$f_r \lt  2 / \Delta t_{\mathrm{event}}$）与子秒级前后排序任务上出现系统性误判。</p>
 </blockquote>
@@ -582,7 +680,7 @@ $$</p>
 <ol>
 <li><strong>基频统计与微扰（$f_0$ Mean/Std/Range 与 Jitter）</strong>：声带紧张度越高，基频均值 $\bar{f}_0$ 越高、动态起伏 $\sigma_{f_0}$ 越宽；发声颤抖或犹豫时，相邻有声帧间的相对周期微扰（Jitter）上升：</li>
 </ol>
-<p>$$
+<p id="eq-7-8" class="equation-anchor">$$
 \mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{|\mathcal{V}_{\mathrm{pair}}|\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left|f_0[\ell+1] - f_0[\ell]\right|
 \tag{7-8}
 $$</p>
@@ -592,7 +690,7 @@ $$</p>
 <li><strong>语速包络（Speaking Rate）</strong>：对平滑短时均方根包络检测音节核局部极大值并除以总时长（单位 $\mathrm{Hz}$，即每秒音节脉冲数）。</li>
 <li><strong>频谱质心（Spectral Centroid）</strong>：功率谱能量加权平均频率，量化音色“明亮度”（高唤醒紧张发声伴随高频泛音增强，质心显著上移）：</li>
 </ol>
-<p>$$
+<p id="eq-7-9" class="equation-anchor">$$
 f_{\mathrm{cent}}[\ell] = \frac{\sum_{k=0}^{N_{\mathrm{fft}}/2} f_k\, |X[k, \ell]|^2}{\sum_{k=0}^{N_{\mathrm{fft}}/2} |X[k, \ell]|^2 + \epsilon}
 \tag{7-9}
 $$</p>
@@ -600,21 +698,21 @@ $$</p>
 <p><strong>最小操作指标盒（SER 评测口径，完整定义与红线详见第 13 章）</strong>：情感语料普遍存在严重的类别不平衡（例如中性样本常占 50% 以上）。记混淆矩阵第 $c$ 类样本数 $N_c$、正确预测数 $\mathrm{TP}_c$，<strong>加权准确率（Weighted Accuracy，WA）</strong>等于总体微平均准确率 $\frac{\sum_c \mathrm{TP}_c}{\sum_c N_c}$，极易被多数类虚高；<strong>非加权准确率（Unweighted Accuracy，UA）</strong>即各类召回率的宏平均 $\frac{1}{C}\sum_{c=1}^{C}\frac{\mathrm{TP}_c}{N_c}$；<strong>Macro-F1</strong> 为各类 F1 的宏平均。跨语料情感评测必须同时报告 UA 与 Macro-F1，不得仅用 WA 代替。</p>
 </blockquote>
 <p>下面的三段试听音频均采用完全相同的四元音内容轨迹与统一导出增益 <code>0.55</code>，仅改变声学韵律参数（实验 <code>E07-07</code> 直接从这三段波形提取物理特征）：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频链接（2.400 s，16 kHz） / 有效电平 / 峰值（dBFS））"><table>
 <thead>
 <tr>
-<th>试听音频链接（2.400 s，16 kHz）</th>
-<th>有效电平 / 峰值（dBFS）</th>
-<th>$\bar{f}_0$（Hz）</th>
-<th>语速（Hz）</th>
-<th>停顿比</th>
-<th>谱质心（Hz）</th>
-<th>副语言听觉特征</th>
+<th scope="col">试听音频链接（2.400 s，16 kHz）</th>
+<th scope="col">有效电平 / 峰值（dBFS）</th>
+<th scope="col">$\bar{f}_0$（Hz）</th>
+<th scope="col">语速（Hz）</th>
+<th scope="col">停顿比</th>
+<th scope="col">谱质心（Hz）</th>
+<th scope="col">副语言听觉特征</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">ch07_ser_excited_fast.wav</a></td>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">ch07_ser_excited_fast.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_excited_fast.wav" src="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-16.972$ / $-5.811$</td>
 <td>$251.34$</td>
 <td>$4.58$</td>
@@ -623,7 +721,7 @@ $$</p>
 <td>高唤醒激动：高音调、快节奏、高频明亮</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">ch07_ser_calm_slow.wav</a></td>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">ch07_ser_calm_slow.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_calm_slow.wav" src="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-21.815$ / $-8.662$</td>
 <td>$129.98$</td>
 <td>$2.08$</td>
@@ -632,7 +730,7 @@ $$</p>
 <td>低唤醒平静：低稳音高、慢节奏、自然呼吸停顿</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">ch07_ser_hesitant_pause.wav</a></td>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">ch07_ser_hesitant_pause.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_hesitant_pause.wav" src="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-24.513$ / $-8.975$</td>
 <td>$167.16$</td>
 <td>$1.67$</td>
@@ -641,7 +739,7 @@ $$</p>
 <td>犹豫停顿：超半数静音停顿、相对微扰 <code>0.0116</code> 与句尾微升</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-7-3-2">7.3.2 情感与副语言旗舰系统解剖（SSOT）</h3>
 <p>2023～2026 年，语音情感理解从“手工 OpenSMILE 特征加浅层分类头”全面转向自监督通用情感底座与多模态情感推理大模型：</p>
 <ol>
@@ -657,15 +755,15 @@ $$</p>
 <p>根本原因之一在于<strong>基线漂移与通道缩放</strong>：不同语料库的平均基频、麦克风增益与基础语速存在系统偏移，导致绝对阈值失效。实验 <code>E07-08</code> 在类别不平衡（中性占多数）的 4 维韵律空间复现了这一现象：源域内测 <code>WA = 0.9152</code>、<code>UA = 0.8875</code>；施加目标域偏移与缩放后直接迁移，指标骤降至 <code>WA = 0.6970</code>、<code>UA = 0.7042</code>；仅对目标域特征做<strong>按语料或按说话人零均值单位方差标准化（z-normalization）</strong>，无需重新训练任何权重即可将 <code>UA</code> 迅速拉回 <code>0.8819</code>（<code>WA = 0.9152</code>）。</p>
 <p><strong>陷阱二：文本捷径主导与反讽失明（Text-Shortcut Dominance）</strong>。预训练大语言模型拥有极强的文本语义先验。当话语字面意思（如“干得太漂亮了！”）与真实声学语气（愤怒冷笑）冲突时，记模型综合对数几率为声学证据 $\mathbf{z}_{\mathrm{aud}}$ 与文本先验 $\mathbf{z}_{\mathrm{txt}}$ 的凸组合 $\mathbf{z}(\alpha) = (1 - \alpha)\mathbf{z}_{\mathrm{aud}} + \alpha\mathbf{z}_{\mathrm{txt}}$。</p>
 <p>设真实声学类 $c_a$ 与文本捷径类 $c_t$ 在各自模态上的领先边距分别为 $\Delta_a = z_{\mathrm{aud}, c_a} - z_{\mathrm{aud}, c_t} > 0$ 与 $\Delta_t = z_{\mathrm{txt}, c_t} - z_{\mathrm{txt}, c_a} > 0$。令 $z_{c_a}(\alpha) = z_{c_t}(\alpha)$，解得文本捷径反超声音真相的<strong>精确临界权重</strong>：</p>
-<p>$$
+<p id="eq-7-10" class="equation-anchor">$$
 (1 - \alpha^*)\,\Delta_a = \alpha^*\,\Delta_t
 \quad\Longrightarrow\quad
 \alpha^* = \frac{\Delta_a}{\Delta_a + \Delta_t}
 \tag{7-10}
 $$</p>
-<p>在实验 <code>E07-09</code> 中，设定愤怒语气边距 $\Delta_a = 2.4 - (-0.8) = 3.2$、褒义文字边距 $\Delta_t = 3.0 - (-1.0) = 4.0$，代入式 <code>(7-10)</code> 得精确翻转阈值 $\alpha^* = 3.2 / 7.2 = 4/9 \approx 0.4444$。当文本先验权重为 $0.35$ 时模型仍正确判为愤怒反讽；一旦升至 $0.50$，模型即被字面含义劫持并误判为高兴。工程缓解手段包括 SECap 的互信息解耦、构造“同文异情”对比样本对（相同文本配截然不同的声学情感）以及推理前强制模型先描述物理韵律再下结论。</p>
-<p><img alt="图37 语音情感韵律特征分离、跨语料域偏移混淆矩阵与文本捷径反讽翻转阈值" src="../figures/fig37_ch07_ser_prosody_confusion.png" /></p>
-<p>读图 37 时，重点对照左、中、右三栏：左栏呈现三类副语言在基频、语速与停顿三维上的清晰分离；中栏展示跨语料迁移中未经归一化的多数类坍塌与 z-norm 修复后的对角线恢复；右栏给出式 <code>(7-10)</code> 临界翻转点 $\alpha^* = 0.4444$ 两侧后验概率的陡峭交叉。</p>
+<p>在实验 <code>E07-09</code> 中，设定愤怒语气边距 $\Delta_a = 2.4 - (-0.8) = 3.2$、褒义文字边距 $\Delta_t = 3.0 - (-1.0) = 4.0$，代入<a class="eq-ref" href="#eq-7-10">式 (7-10)</a> 得精确翻转阈值 $\alpha^* = 3.2 / 7.2 = 4/9 \approx 0.4444$。当文本先验权重为 $0.35$ 时模型仍正确判为愤怒反讽；一旦升至 $0.50$，模型即被字面含义劫持并误判为高兴。工程缓解手段包括 SECap 的互信息解耦、构造“同文异情”对比样本对（相同文本配截然不同的声学情感）以及推理前强制模型先描述物理韵律再下结论。</p>
+<figure id="fig-37" class="book-figure"><a class="figure-original" href="../figures/fig37_ch07_ser_prosody_confusion.png" title="点击查看原尺寸图"><img alt="图37 语音情感韵律特征分离、跨语料域偏移混淆矩阵与文本捷径反讽翻转阈值" src="../figures/fig37_ch07_ser_prosody_confusion.png" /></a><figcaption>图37 语音情感韵律特征分离、跨语料域偏移混淆矩阵与文本捷径反讽翻转阈值</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-37">图 37</a> 时，重点对照左、中、右三栏：左栏呈现三类副语言在基频、语速与停顿三维上的清晰分离；中栏展示跨语料迁移中未经归一化的多数类坍塌与 z-norm 修复后的对角线恢复；右栏给出<a class="eq-ref" href="#eq-7-10">式 (7-10)</a> 临界翻转点 $\alpha^* = 0.4444$ 两侧后验概率的陡峭交叉。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：在跨语料或开放麦部署中，若未执行说话人级韵律归一化，且未在训练集引入“字面与语气相反”的反讽对比样本，语音情感模型将在陌生说话人上出现超过 15 个百分点的 UA 滑坡，并在高置信度下把反讽误判为字面情绪。</p>
 </blockquote>
@@ -703,42 +801,42 @@ $$</p>
 <li>当 $s = 500$（长思维链末端）：文本权重项飙升至 $500 \times e^{3.6} \approx 18{,}299$，单步音频注意力占比彻底坍缩至 <strong>$1.08\%$</strong>！</li>
 </ul>
 <p><strong>第三步：零跳步建模与退化极限自检</strong>。记第 $s$ 步解码器自注意力分配给 $T_a$ 个音频键的总概率质量为 $A_{\mathrm{aud}}(s)$，整条长度为 $L_{\mathrm{cot}}$ 的思维链上的平均声学锚定强度为 $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$：</p>
-<p>$$
+<p id="eq-7-11" class="equation-anchor">$$
 A_{\mathrm{aud}}(s) = \frac{T_a}{T_a + s\,\exp\!\left(\Delta_{\mathrm{mod}} + \lambda_{\mathrm{echo}} s\right)}, \qquad
 \bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{1}{L_{\mathrm{cot}}}\sum_{s=1}^{L_{\mathrm{cot}}} A_{\mathrm{aud}}(s)
 \tag{7-11}
 $$</p>
 <p>与此同时，延长推理步数在纯逻辑维度上带来边际递减的多跳增益 $G(L_{\mathrm{cot}}) = 1 - \exp(-L_{\mathrm{cot}} / L_0)$。设充分锚定声音时的理想准确率为 $p_{\mathrm{ideal}}(L_{\mathrm{cot}}) = p_0 + \Delta p_{\mathrm{reason}}\, G(L_{\mathrm{cot}})$，而完全脱离声音、仅靠文本先验猜测的准确率跌落至 $p_{\mathrm{surr}} \lt  p_0$。综合声学锚定概率 $g(L_{\mathrm{cot}})$，期望问答准确率写作：</p>
-<p>$$
+<p id="eq-7-12" class="equation-anchor">$$
 \mathrm{Acc}(L_{\mathrm{cot}}) = g(L_{\mathrm{cot}})\, p_{\mathrm{ideal}}(L_{\mathrm{cot}}) + \left(1 - g(L_{\mathrm{cot}})\right) p_{\mathrm{surr}}
 \tag{7-12}
 $$</p>
-<p>对式 <code>(7-11)</code> 与式 <code>(7-12)</code> 做两项关键极限检验：</p>
+<p>对<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 与<a class="eq-ref" href="#eq-7-12">式 (7-12)</a> 做两项关键极限检验：</p>
 <ol>
 <li><strong>短链区（$L_{\mathrm{cot}} \ll L_0$）</strong>：$\bar{A}_{\mathrm{aud}} \approx 1$，逻辑增益 $G(L_{\mathrm{cot}})$ 的正斜率主导全局，准确率随思考步数上升。</li>
 <li><strong>长链区（$L_{\mathrm{cot}} \to \infty$）</strong>：对于朴素未锚定模型，$g_{\mathrm{naive}}(L_{\mathrm{cot}}) = \bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}}) \to 0$，导致 $\mathrm{Acc}_{\mathrm{naive}}(L_{\mathrm{cot}}) \to p_{\mathrm{surr}} \lt  p_0$——准确率越过峰值 $L^*$ 后持续下滑，<strong>精确复现倒置扩展</strong>！反之，若通过模态锚定机制维持声学回看下限 $g_{\mathrm{MGRD}}(L_{\mathrm{cot}}) \ge g_{\mathrm{floor}}$，则当 $L_{\mathrm{cot}}$ 增大时，$G(L_{\mathrm{cot}}) \to 1$ 驱动准确率单调趋近高位上限 $g_{\mathrm{floor}}(p_0 + \Delta p_{\mathrm{reason}}) + (1 - g_{\mathrm{floor}})p_{\mathrm{surr}}$，把倒置扩展扭转为正向测试时扩展。</li>
 </ol>
 <p>在实验 <code>E07-10</code> 与 <code>E07-11</code> 中，固定 $T_a=200$、$\Delta_{\mathrm{mod}}=1.6$ 与 $\lambda_{\mathrm{echo}}=0.004$，朴素音频思维链的平均音频注意力从 $L=20$ 的 <code>0.7964</code> 跌至 $L=500$ 的 <code>0.1381</code>。准确率在 $L^* = 40$ 词元达到峰值 <strong><code>0.6613</code></strong>，到 $L = 400$ 时反跌至 <strong><code>0.5044</code></strong>（倒置下跌 $15.69$ 个百分点）；引入声学锚定下限后，$L = 400$ 处准确率单调攀升至 <strong><code>0.8100</code></strong>，相对朴素长链净胜 <strong><code>+30.55</code> 个百分点</strong>。</p>
 <p><strong>第四步：图示导读</strong>。</p>
-<p><img alt="图38 音频思维链长度扩展下的声学注意力衰减与倒置扩展 vs MGRD 正向扩展曲线" src="../figures/fig38_ch07_audio_cot_inverted_scaling.png" /></p>
-<p><img alt="图111 文本替代推理诱发倒置扩展与 MGRD 模态锚定过滤机理概念图" src="../figures/fig111_concept_inverted_scaling_mgrd.png" /></p>
-<p>读图 38 与图 111 时，请把定量曲线与架构流对照来看：图 38 左图对应式 <code>(7-11)</code> 的音频注意力坍塌，右图清晰标出朴素思维链在 $L^* = 40$ 处由升转降的倒置拐点；图 111 则从推理轨迹层面拆解了“凭虚假文字剧本猜中答案”的捷径路径如何被模态锚定过滤器识别并剔除。</p>
+<figure id="fig-38" class="book-figure"><a class="figure-original" href="../figures/fig38_ch07_audio_cot_inverted_scaling.png" title="点击查看原尺寸图"><img alt="图38 音频思维链长度扩展下的声学注意力衰减与倒置扩展 vs MGRD 正向扩展曲线" src="../figures/fig38_ch07_audio_cot_inverted_scaling.png" /></a><figcaption>图38 音频思维链长度扩展下的声学注意力衰减与倒置扩展 vs MGRD 正向扩展曲线</figcaption></figure>
+<figure id="fig-111" class="book-figure"><a class="figure-original" href="../figures/fig111_concept_inverted_scaling_mgrd.png" title="点击查看原尺寸图"><img alt="图111 文本替代推理诱发倒置扩展与 MGRD 模态锚定过滤机理概念图" src="../figures/fig111_concept_inverted_scaling_mgrd.png" /></a><figcaption>图111 文本替代推理诱发倒置扩展与 MGRD 模态锚定过滤机理概念图</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-38">图 38</a> 与<a class="fig-ref" href="#fig-111">图 111</a> 时，请把定量曲线与架构流对照来看：<a class="fig-ref" href="#fig-38">图 38</a> 左图对应<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 的音频注意力坍塌，右图清晰标出朴素思维链在 $L^* = 40$ 处由升转降的倒置拐点；<a class="fig-ref" href="#fig-111">图 111</a> 则从推理轨迹层面拆解了“凭虚假文字剧本猜中答案”的捷径路径如何被模态锚定过滤器识别并剔除。</p>
 <h3 id="sec-7-4-3">7.4.3 破解倒置扩展的三大 SSOT 路线：Step-Audio-R1、Audio-DeepThinker 与 Audio-R1</h3>
 <p>2025 年底至 2026 年，三篇代表性工作分别从“模态锚定过滤”、“免冷启动自我涌现”与“自监督免费可验证奖励”三条路径攻克了声学推理难题：</p>
 <ol>
 <li><strong>Step-Audio-R1（<code>arXiv:2511.15848</code>）——模态锚定推理蒸馏（MGRD）</strong>。主干采用冻结的 Qwen2 音频编码器配 <strong>Qwen2.5-32B</strong> 语言基座。其核心思想 <strong>MGRD（Modality-Grounded Reasoning Distillation）</strong> 并非盲目拉长思考链，而是在迭代优化循环中引入一道概念级<strong>声学锚定过滤器</strong>：候选推理轨迹不仅要通过黑箱可验证答案检验（具体优化算法见第 11 章 §11.4），还必须剔除那些“不听声音、仅靠文本替代剧本碰巧猜对答案”的捷径样本，只保留推理步骤真正引用并依赖原始声学证据的高质量轨迹进行蒸馏与迭代。在实验 <code>E07-12</code> 的 20 条候选轨迹模拟中，12 条答案正确的轨迹混杂了 5 条低锚定文本替身捷径；经 MGRD 过滤剔除这 5 条捷径后，保留轨迹的平均声学锚定度从 <code>0.5967</code> 跃升至 <code>0.8171</code>。</li>
 </ol>
 <p>在完全相同的评测 harness 下（<code>arXiv:2511.15848</code> 表 1，语音到文本推理套件），Step-Audio-R1 彻底打破倒置扩展，以开源模型击败 Gemini 2.5 Pro 并逼近 Gemini 3 Pro：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（同 Harness 对比模型（2511.15848 表 1，%） / 五项均分）"><table>
 <thead>
 <tr>
-<th>同 Harness 对比模型（<code>2511.15848</code> 表 1，%）</th>
-<th>五项均分 $\uparrow$</th>
-<th>Big-Bench Audio (S2T)</th>
-<th>Spoken MQA</th>
-<th>MMSU</th>
-<th>MMAU</th>
-<th>Wild Speech</th>
+<th scope="col">同 Harness 对比模型（<code>2511.15848</code> 表 1，%）</th>
+<th scope="col">五项均分 $\uparrow$</th>
+<th scope="col">Big-Bench Audio (S2T)</th>
+<th scope="col">Spoken MQA</th>
+<th scope="col">MMSU</th>
+<th scope="col">MMAU</th>
+<th scope="col">Wild Speech</th>
 </tr>
 </thead>
 <tbody>
@@ -779,7 +877,7 @@ $$</p>
 <td><strong>76.4</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>其后续演进 <em>Step-Audio-R1.5</em> 进一步探索了实时交互中的“边听边想边说”异步推理，与第 9 章全双工双速架构形成呼应。</p>
 <ol start="2">
 <li><strong>Audio-DeepThinker（<code>arXiv:2604.18187</code>）——免推理冷启动的渐进涌现</strong>。传统音频推理模型往往先依赖昂贵的合成思维链做监督冷启动。Audio-DeepThinker 设计了两阶段渐进可验证奖励课程（外接混合推理相似度与答案判别信号，优化算法归口第 11 章），在<strong>零人工或合成思维链 SFT 数据</strong>的前提下诱导出高质量声学思考过程；更值得注意的是，其内部机理分析发现，这种对齐并非改写底层声学感知，而是精准重塑了高层稀疏专家（MoE）的门控路由。</li>
@@ -797,12 +895,12 @@ $$</p>
 <h3 id="sec-7-5-1">7.5.1 层级线性探针：声学到语义梯度与深层说话人重现</h3>
 <p><strong>第一步：表征可读性直觉</strong>。如果一个深度音频编码器有 $L$ 层隐藏状态 $\mathbf{H}^{(\ell)} \in \mathbb{R}^{N \times d}$，如何知道第 $\ell$ 层究竟“显式编码了什么”？最干净的测量尺是<strong>线性探针（Linear Probe）</strong>：固定主干权重不变，只在第 $\ell$ 层特征上拟合一个容量极低的正则化线性分类器。若极简线性超平面即可高准确率分开某项声学属性，说明该层已将该属性线性解耦。</p>
 <p><strong>第二步与第三步：闭式 L2 岭回归探针推导</strong>。设第 $\ell$ 层中心化隐藏矩阵为 $\tilde{\mathbf{H}}^{(\ell)} \in \mathbb{R}^{N \times d}$，中心化独热标签矩阵为 $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$，正则强度 $\lambda > 0$。岭回归最小化目标函数：</p>
-<p>$$
+<p id="eq-7-13" class="equation-anchor">$$
 \min_{\mathbf{W} \in \mathbb{R}^{d \times C}} \left\| \tilde{\mathbf{H}}^{(\ell)}\mathbf{W} - \tilde{\mathbf{Y}} \right\|_{F}^{2} + \lambda \left\| \mathbf{W} \right\|_{F}^{2}
 \tag{7-13}
 $$</p>
 <p>对 $\mathbf{W}$ 求矩阵梯度并令其为零，得到 $2(\tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{H}}^{(\ell)} + \lambda \mathbf{I}_d)\mathbf{W} = 2\tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{Y}}$。因 $\lambda > 0$ 保证左侧矩阵严格对称正定，唯一全局闭式解及截距项为：</p>
-<p>$$
+<p id="eq-7-14" class="equation-anchor">$$
 \mathbf{W}^{*(\ell)} = \left(\tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{H}}^{(\ell)} + \lambda \mathbf{I}_d\right)^{-1} \tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{Y}}, \qquad
 \mathbf{b}^{*(\ell)} = \bar{\mathbf{y}} - \bar{\mathbf{h}}^{(\ell)\top}\mathbf{W}^{*(\ell)}
 \tag{7-14}
@@ -817,7 +915,7 @@ $$</p>
 <p>在实验 <code>E07-13</code> 的 12 层五属性正交子空间探针基准中，声学峰值位于 <strong>第 2 层</strong>、韵律峰值位于 <strong>第 6 层</strong>、音素峰值位于 <strong>第 7 层</strong>、语义峰值位于 <strong>第 11 层</strong>，而说话人探针准确率由第 1 层的 <code>0.8452</code> 跌至第 7 层的 <code>0.2262</code>，随后在第 12 层显著重现至 <strong><code>0.6429</code></strong>。</p>
 <h3 id="sec-7-5-2">7.5.2 Logit Lens 与 <code>LatentLens</code>：看清“听见了却乱说”的语义错配</h3>
 <p><strong>Logit Lens</strong> 将第 $\ell$ 层隐藏状态经输出归一化（RMSNorm）后直接乘以语言模型共享解嵌入矩阵 $\mathbf{W}_U \in \mathbb{R}^{V \times d}$，在每一层提前“偷看”模型的词汇概率分布及距终层的 KL 散度收敛过程：</p>
-<p>$$
+<p id="eq-7-15" class="equation-anchor">$$
 \mathbf{p}^{(\ell)} = \operatorname{Softmax}\!\left(\mathbf{W}_U\,\operatorname{RMSNorm}\!\left(\mathbf{h}^{(\ell)}\right)\right), \qquad
 d_{\mathrm{KL}}^{(\ell)} = D_{\mathrm{KL}}\!\left(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(\ell)}\right)
 \tag{7-15}
@@ -829,7 +927,7 @@ $$</p>
 <p><strong>第一步：外科手术替换直觉</strong>。准备一对仅在音频输入上不同的样本：干净音频（含警报，模型正确输出警报）与受损对照音频（如时间反转或换成风铃，模型误判为干扰项）。先运行受损前向过程，再把第 $\ell$ 层的隐藏激活强行替换为干净前向过程中缓存的激活。如果只修补第 $\ell$ 层就能让最终输出概率瞬间“起死回生”，那么第 $\ell$ 层就是这条跨模态决策链路的关键因果枢纽。</p>
 <p><strong>第二步与第三步：间接效应与归一化恢复度定义</strong>。记模型输出对目标正确答案 $y_{\mathrm{true}}$ 与干扰项 $y_{\mathrm{foil}}$ 的对数几率差为 $m = \operatorname{logit}(y_{\mathrm{true}}) - \operatorname{logit}(y_{\mathrm{foil}})$。</p>
 <p>分别测得干净运行 $m_{\mathrm{clean}}$、受损运行 $m_{\mathrm{corrupt}}$ 以及在受损运行中将第 $\ell$ 层激活覆写为 $\mathbf{h}_{\mathrm{clean}}^{(\ell)}$ 后的修补输出 $m_{\mathrm{patch}}^{(\ell)}$，定义第 $\ell$ 层的<strong>因果间接效应（Indirect Effect）</strong>、<strong>归一化恢复度</strong>与<strong>逐层边际注入量</strong>：</p>
-<p>$$
+<p id="eq-7-16" class="equation-anchor">$$
 \mathrm{IE}(\ell) = m_{\mathrm{patch}}^{(\ell)} - m_{\mathrm{corrupt}}, \qquad
 \mathrm{IE}_{\mathrm{norm}}(\ell) = \frac{m_{\mathrm{patch}}^{(\ell)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}}, \qquad
 \Delta\mathrm{IE}(\ell) = \mathrm{IE}(\ell) - \mathrm{IE}(\ell - 1)
@@ -840,7 +938,7 @@ $$</p>
 <h3 id="sec-7-5-4">7.5.4 <code>AudioSAE</code> 稀疏自编码器与推理期表征干预</h3>
 <p>即便定位到了关键层，单个神经元往往呈现<strong>多义叠加（Polysemantic Superposition）</strong>：由于 $d_{\mathrm{model}}$ 维空间要塞进远超维度数量的真实声学概念（语音音素、笑声、耳语、警报、雨声、静音幻觉触发器等），概念以近乎正交的线性方向叠加在一起，直接修改单个神经元会同时伤及多种正常语音能力。</p>
 <p>2025～2026 年的重大突破是将<strong>过完备稀疏自编码器（Sparse Autoencoder，SAE）</strong>引入音频与语音基础模型。设隐藏激活 $\mathbf{x} \in \mathbb{R}^{d_{\mathrm{model}}}$，选择过完备字典维度 $d_{\mathrm{sae}} \gg d_{\mathrm{model}}$（例如扩展 $4\times$～$16\times$），编解码映射与 $L_1$ 稀疏重构目标定义为：</p>
-<p>$$
+<p id="eq-7-17" class="equation-anchor">$$
 \begin{aligned}
 \mathbf{z} &= \operatorname{ReLU}\!\left(\mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{enc}}\right) \in \mathbb{R}_{\ge 0}^{d_{\mathrm{sae}}}, \qquad
 \hat{\mathbf{x}} = \mathbf{W}_{\mathrm{dec}}\mathbf{z} + \mathbf{b}_{\mathrm{dec}}, \\
@@ -850,13 +948,13 @@ $$</p>
 \tag{7-17}
 $$</p>
 <p>强迫解码字典每一列保持单位模长（防止网络靠放大解码权值来作弊缩小 $\|\mathbf{z}\|_1$）配合 $L_1$ 惩罚，能把多义叠加特征分解为高度<strong>单义（Monosemantic）</strong>的稀疏潜在基元。</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（2025～2026 音频 SAE 与干预代表工作 / 出处与验证 arXiv ID）"><table>
 <thead>
 <tr>
-<th>2025～2026 音频 SAE 与干预代表工作</th>
-<th>出处与验证 arXiv ID</th>
-<th>目标模型</th>
-<th>核心机理发现与干预效果</th>
+<th scope="col">2025～2026 音频 SAE 与干预代表工作</th>
+<th scope="col">出处与验证 arXiv ID</th>
+<th scope="col">目标模型</th>
+<th scope="col">核心机理发现与干预效果</th>
 </tr>
 </thead>
 <tbody>
@@ -897,24 +995,24 @@ $$</p>
 <td>固定音频、对比文本指令构造干预向量，<strong>免训练重定向时间交叉注意力至目标时间戳</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>在推理期实施 <strong>AudioSAE 残差保留干预</strong>时，将识别出的幻觉单义潜变量 $z_{j^*}$ 缩放为 $\alpha z_{j^*}$，同时加回未重构残差 $(\mathbf{x} - \hat{\mathbf{x}})$ 以保住原有声学细节：</p>
-<p>$$
+<p id="eq-7-18" class="equation-anchor">$$
 \tilde{\mathbf{x}} = \mathbf{x} + \left(\hat{\mathbf{x}}_{\mathrm{steered}} - \hat{\mathbf{x}}\right) = \mathbf{x} + (\alpha - 1)\, z_{j^*}\, \mathbf{W}_{\mathrm{dec}, :, j^*}
 \tag{7-18}
 $$</p>
 <p>留意退化极限与一个微妙的工程细节：当 $\alpha = 1$ 时，$\tilde{\mathbf{x}} \equiv \mathbf{x}$ 严格恒等；而由于 $L_1$ 惩罚会系统性压缩活跃潜变量幅值（即著名的 <strong>$L_1$ 收缩偏置</strong>），残差 $(\mathbf{x} - \hat{\mathbf{x}})$ 中仍可能残留一小部分幻觉分量，因此工程上常取 $\alpha = 0$（硬置零）或轻微负值（如 $\alpha = -0.15$）以彻底抵消收缩残余。</p>
 <p>针对大型音频语言模型的安全与注意力干预，还需特别处理音频投影引入的<strong>跨模态激活偏移</strong>。<strong><code>SARSteer</code></strong>（<code>arXiv:2510.17633</code>）指出，直接把纯文本拒答向量 $\mathbf{v}_{\mathrm{ref}}$ 加到 Qwen2-Audio 隐状态上会误伤正常音频理解（严重过拒答）；只需先将 $\mathbf{v}_{\mathrm{ref}}$ 沿良性安全子空间正交基 $\mathbf{Q}_{\mathrm{safe}}$ 消融投影：</p>
-<p>$$
+<p id="eq-7-19" class="equation-anchor">$$
 \mathbf{v}_{\perp} = \frac{\left(\mathbf{I} - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top\right)\mathbf{v}_{\mathrm{ref}}}{\left\|\left(\mathbf{I} - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top\right)\mathbf{v}_{\mathrm{ref}}\right\|_2}, \qquad
 \mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_{\perp}
 \tag{7-19}
 $$</p>
 <p>即可在几乎零扰动良性音频表征的前提下恢复对有害音频指令的安全校准；配套噪声鲁棒推理加固见 <code>Rebellion</code>（<code>arXiv:2511.09682</code>），更完整的语音安全与深度伪造治理归口第 16 章。而 <strong><code>Steering Where to Listen</code></strong>（<code>arXiv:2606.11400</code>）则保持同一段音频不变、仅对比不同文本指令的隐状态差值作为干预向量，在不更新任何权重的情况下直接牵引解码器时间注意力对准正确声音事件区间。</p>
-<p>实验 <code>E07-16</code> 在 8 维空间中叠加 12 个稀疏声学概念，训练 20 维过完备 <code>AudioSAE</code>：重构解释方差 $R^2 = 0.9628$，平均活跃特征数 $L_0 = 3.638$，单义方向恢复平均余弦相关性 <strong><code>MCC = 0.9660</code></strong>。仅对单条幻觉潜变量施加式 <code>(7-18)</code> 干预（$\alpha = -0.15$），非人声幻觉触发率从 <code>1.000</code> 骤降至 <strong><code>0.050</code></strong>（相对降幅 <strong><code>95.0%</code></strong>），同时干净语音保留率维持 <strong><code>1.000 -&gt; 1.000</code></strong>；同实验验证式 <code>(7-19)</code> 的 <code>SARSteer</code> 正交消融，将良性安全子空间漂移从朴素干预的 <code>0.6802</code> 精确归零至 <strong><code>0.000000</code></strong>。</p>
-<p><img alt="图39 12 层表征探针演化、因果激活修补间接效应与 AudioSAE 稀疏幻觉抑制效果" src="../figures/fig39_ch07_mech_interp_probing_sae.png" /></p>
-<p><img alt="图112 因果激活修补与 AudioSAE 过完备字典拆解及推理期精准干预概念图" src="../figures/fig112_concept_audio_sae_patching.png" /></p>
-<p>读图 39 与图 112 时，请把三条机理线索串为闭环：先由层级探针锁定属性富集层（声学浅层、韵律中层、语义与说话人重现深层），再由因果修补验证真正的决策路由层（避免被“相关性高却不起因果作用”的冗余层误导），最后用 AudioSAE 在该层把多义激活拆成单义特征并实施低副作用干预。</p>
+<p>实验 <code>E07-16</code> 在 8 维空间中叠加 12 个稀疏声学概念，训练 20 维过完备 <code>AudioSAE</code>：重构解释方差 $R^2 = 0.9628$，平均活跃特征数 $L_0 = 3.638$，单义方向恢复平均余弦相关性 <strong><code>MCC = 0.9660</code></strong>。仅对单条幻觉潜变量施加<a class="eq-ref" href="#eq-7-18">式 (7-18)</a> 干预（$\alpha = -0.15$），非人声幻觉触发率从 <code>1.000</code> 骤降至 <strong><code>0.050</code></strong>（相对降幅 <strong><code>95.0%</code></strong>），同时干净语音保留率维持 <strong><code>1.000 -&gt; 1.000</code></strong>；同实验验证<a class="eq-ref" href="#eq-7-19">式 (7-19)</a> 的 <code>SARSteer</code> 正交消融，将良性安全子空间漂移从朴素干预的 <code>0.6802</code> 精确归零至 <strong><code>0.000000</code></strong>。</p>
+<figure id="fig-39" class="book-figure"><a class="figure-original" href="../figures/fig39_ch07_mech_interp_probing_sae.png" title="点击查看原尺寸图"><img alt="图39 12 层表征探针演化、因果激活修补间接效应与 AudioSAE 稀疏幻觉抑制效果" src="../figures/fig39_ch07_mech_interp_probing_sae.png" /></a><figcaption>图39 12 层表征探针演化、因果激活修补间接效应与 AudioSAE 稀疏幻觉抑制效果</figcaption></figure>
+<figure id="fig-112" class="book-figure"><a class="figure-original" href="../figures/fig112_concept_audio_sae_patching.png" title="点击查看原尺寸图"><img alt="图112 因果激活修补与 AudioSAE 过完备字典拆解及推理期精准干预概念图" src="../figures/fig112_concept_audio_sae_patching.png" /></a><figcaption>图112 因果激活修补与 AudioSAE 过完备字典拆解及推理期精准干预概念图</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-39">图 39</a> 与<a class="fig-ref" href="#fig-112">图 112</a> 时，请把三条机理线索串为闭环：先由层级探针锁定属性富集层（声学浅层、韵律中层、语义与说话人重现深层），再由因果修补验证真正的决策路由层（避免被“相关性高却不起因果作用”的冗余层误导），最后用 AudioSAE 在该层把多义激活拆成单义特征并实施低副作用干预。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：若在未验证激活修补因果效应之前仅凭探针准确率高就粗暴修改某层隐状态，或在 $L_1$ 稀疏系数过大引发严重死亡特征与收缩残余时直接实施单步硬置零干预，不仅无法稳定消除非人声幻觉，还会破坏正常语音音素与副语言保真度。</p>
 </blockquote>
@@ -933,13 +1031,13 @@ $$</p>
 <li><strong>未消融的跨模态安全干预过拒答</strong>：将纯文本拒答向量直接注入音频语言模型残差流而不做良性安全子空间正交消融时，良性安全子空间将遭受显著偏移并诱发大量正常音频误拒答。</li>
 </ol>
 <h3 id="sec-7-6-2">7.6.2 工程选型矩阵：音频理解、情感、推理与诊断工具对照</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（业务需求与核心约束 / 推荐起点模型或技术路线）"><table>
 <thead>
 <tr>
-<th>业务需求与核心约束</th>
-<th>推荐起点模型或技术路线</th>
-<th>关键配置与防失效要点</th>
-<th>跨章衔接</th>
+<th scope="col">业务需求与核心约束</th>
+<th scope="col">推荐起点模型或技术路线</th>
+<th scope="col">关键配置与防失效要点</th>
+<th scope="col">跨章衔接</th>
 </tr>
 </thead>
 <tbody>
@@ -974,31 +1072,331 @@ $$</p>
 <td>第 5 章 Whisper 幻觉；第 16 章安全</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-7-6-3">7.6.3 本章 16 道零 GPU 动手练习（<code>E07-01</code> ～ <code>E07-16</code>）</h3>
-<p>在仓库根目录执行以下命令，可在普通笔记本 CPU 上约 0.36 秒内一次性复现全部 16 道确定性实验（算法核位于 <code>codes/chapters/ch07/core/</code>）并完成 6 段试听音频的字节级核验：</p>
+<p>在仓库根目录执行以下命令，可在普通笔记本 CPU 上约 $0.36\ \mathrm{s}$ 内一次性复现全部 16 道确定性实验（算法核位于 <code>codes/chapters/ch07/core/</code>）并完成 6 段试听音频的字节级核验：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch07.chapter07_experiments
 .venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio --check
 </code></pre>
-<p>以下逐题列出实验目标与固定种子（<code>seed=2026</code>）下的参考数值：</p>
+<p>全部 16 道练习按先修门槛与主题深度划分为两层，建议先完成基础与核心题，再攻克模态锚定过滤与机理可解释性进阶题：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（练习分层 / 题号范围）"><table>
+<thead>
+<tr>
+<th scope="col">练习分层</th>
+<th scope="col">题号范围</th>
+<th scope="col">核心主题与对应小节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基础与核心练习</strong></td>
+<td><code>E07-01</code> ～ <code>E07-11</code></td>
+<td>CLAP 对比损失与零样本检索（§7.1）、SED 与时序计数盲区（§7.2）、SER 韵律与跨语料反讽（§7.3）、Audio-CoT 衰减与倒置扩展（§7.4）</td>
+</tr>
+<tr>
+<td><strong>★ 进阶与前沿延伸练习</strong></td>
+<td><code>E07-12</code> ～ <code>E07-16</code></td>
+<td>MGRD 声学锚定轨迹过滤（§7.4）、12 层岭回归探针、Logit/LatentLens 幻觉错配、因果激活修补与 AudioSAE/SARSteer 干预（§7.5）</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e07-01"></a></p>
+<h4 id="e07-01-heading">E07-01：CLAP 对称 InfoNCE 手算与正交退化极限</h4>
+<p>设批大小 $B = 2$，单位化音频嵌入为 $\hat{\mathbf{a}}_1 = (1, 0)^\top$、$\hat{\mathbf{a}}_2 = (0, 1)^\top$，单位化文本嵌入为 $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$、$\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$，温度参数 $T_{\mathrm{temp}} = 0.5$。</p>
+<ol>
+<li>按<a class="eq-ref" href="#eq-7-1">式 (7-1)</a>～<code>(7-3)</code> 分别计算音到文损失 $\mathcal{L}_{a\to t}$、文到音损失 $\mathcal{L}_{t\to a}$、对称总损失 $\mathcal{L}_{\mathrm{CLAP}}$ 及互信息下界 $\ln B - \mathcal{L}_{\mathrm{CLAP}}$。</li>
+<li>当批大小增至 $B = 4$ 且音频与文本子空间严格正交（$S_{ij} \equiv 0$，$T_{\mathrm{temp}} = 0.07$）时，求精确损失值并说明其物理含义。</li>
+</ol>
+<p><strong>参考答案</strong>：对于 $2\times 2$ 算例，余弦相似度矩阵对角元为 $0.8$、非对角元为 $0.6$。除以温度 $T_{\mathrm{temp}} = 0.5$ 得对数几率矩阵对角元 $1.6$、非对角元 $1.2$。因矩阵对称，按行与按列求 Softmax 结果完全一致：</p>
+<p>$$
+\mathcal{L}_{a\to t} = \mathcal{L}_{t\to a} = -\ln\frac{e^{1.6}}{e^{1.6} + e^{1.2}} = \ln\!\left(1 + e^{-0.4}\right) \approx 0.513015\ \mathrm{nats}.
+$$</p>
+<p>因此对称差为精确 $0.0$，总损失 $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$，互信息下界为 $\ln 2 - 0.513015 = 0.180132\ \mathrm{nats}$。当 $B = 4$ 且跨模态嵌入严格正交时，所有对数几率均为 $0$，Softmax 退化为均匀分布 $1/4$，损失精确等于 $\ln 4 \approx 1.386294\ \mathrm{nats}$（与解析值误差为 $0.0$）。</p>
+<p>这一退化检验表明：批大小 $B$ 决定了对比损失的随机猜测上界 $\ln B$，只有在正样本对角相似度显著拉开非对角负例后，互信息下界才会转为正值。</p>
+<p><a id="e07-02"></a></p>
+<h4 id="e07-02-heading">E07-02：CLAP 超球面解析梯度核验与温度锐度扫参</h4>
+<p>在固定随机种子 $2026$ 下生成 $5\times 6$ 的未归一化音频与文本嵌入矩阵，取 $T_{\mathrm{temp}} = 0.07$，利用步长 $\epsilon = 10^{-6}$ 的中心有限差分核验<a class="eq-ref" href="#eq-7-5">式 (7-5)</a> 的音频嵌入解析梯度与温度标量解析梯度；随后在轻度扰动的对齐 $4\times 4$ 批（$\mathbf{I}_4 + 0.1\mathbf{E}$）上比较 $T_{\mathrm{temp}} \in \{0.02, 0.07, 0.50\}$ 时的损失变化。</p>
+<p><strong>参考答案</strong>：<a class="eq-ref" href="#eq-7-5">式 (7-5)</a> 经由单位球面归一化雅可比 $\left(\mathbf{I} - \hat{\mathbf{a}}_i\hat{\mathbf{a}}_i^\top\right)/\|\mathbf{a}_i\|_2$ 将梯度投影到超球面切空间，仅旋转方向而不拉伸模长。与中心有限差分比对，音频嵌入梯度的逐元素最大绝对误差仅为 $1.62\times 10^{-9}$，温度标量梯度误差为 $3.75\times 10^{-8}$，证实链式法则推导精确无误。</p>
+<p>在对齐批上扫参温度，测得损失随温度变化如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（温度参数 / 对称 InfoNCE 损失（nats））"><table>
+<thead>
+<tr>
+<th scope="col">温度参数 $T_{\mathrm{temp}}$</th>
+<th scope="col">对称 InfoNCE 损失（nats）</th>
+<th scope="col">Softmax 分布形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0.02$</td>
+<td>$0.000000$</td>
+<td>极度尖锐，梯度集中于极少数难负例</td>
+</tr>
+<tr>
+<td>$0.07$</td>
+<td>$0.000011$</td>
+<td>经典平衡点，兼顾排序锐度与梯度平稳</td>
+</tr>
+<tr>
+<td>$0.50$</td>
+<td>$0.364548$</td>
+<td>分布过于平缓，正负样本区分力度不足</td>
+</tr>
+</tbody>
+</table></div>
+<p>工程训练中通常将对数逆温度 $\ln(1/T_{\mathrm{temp}})$ 设为可学习参数并截断上限，既避免低温梯度爆炸，又防止高温欠拟合。</p>
+<p><a id="e07-03"></a></p>
+<h4 id="e07-03-heading">E07-03：零样本六类声学概念检索与近义混淆边距</h4>
+<p>在 $\mathbb{R}^{12}$ 空间中构造 6 个声学概念（警报、雨声、风铃、语音、犬吠、警笛）的文本原型，其中先取 6 组正交基，再令警笛原型与警报方向混合 $\mathbf{t}_6 = 0.85\mathbf{q}_6 + 0.35\mathbf{q}_1$ 以模拟声学近义性。各音频嵌入在对应原型上叠加标准差 $0.18$ 的高斯噪声（种子 $2026$，$T_{\mathrm{temp}} = 0.07$）。按<a class="eq-ref" href="#eq-7-6">式 (7-6)</a> 评估零样本准确率、双向 Recall@1 与 Top-1 余弦边距。</p>
+<p><strong>参考答案</strong>：计算 $6\times 6$ 单位化余弦相似度矩阵后，6 段音频在各自真实概念上的得分均排第一，零样本 Top-1 准确率达到 $1.0000$（$6/6$），音到文与文到音双向 Recall@1 同为 $1.0000$。</p>
+<p>进一步统计每个样本“最高余弦分减去次高余弦分”的分类边距：六类平均余弦边距为 $0.6341$，而最小边距被压缩至 $0.3608$。最小边距恰好出现在共享声学分量的警报与警笛这对近义概念之间。</p>
+<p>这解释了零样本 CLAP 部署中的常见规律：粗粒度场景（雨声对比语音）极易分离，但近义声学事件高度依赖精细化文本提示模板（例如显式描述频率扫频特征）来拉大决策边距。</p>
+<p><a id="e07-04"></a></p>
+<h4 id="e07-04-heading">E07-04：片段级音频标签 mAP 与帧级事件检测 SED 的割裂</h4>
+<p>设有 6 段各含 40 帧的音频（总计 240 帧），其中前 4 段分别包含单个事件区间 $[6, 14)$、$[18, 28)$、$[24, 30)$ 与 $[4, 10)$（共 30 个正例帧），后 2 段为无事件负例。帧级模型在真实事件帧输出 $0.85$、其余帧输出 $0.12$（判定阈值 $0.5$）。分别计算帧级 SED 与“全局最大池化后再广播到整段”的片段级 AP、帧级 F1 与帧级 IoU。</p>
+<p><strong>参考答案</strong>：两种方案在片段级聚合时均正确给出前 4 段高分（$0.85$）与后 2 段低分（$0.12$），因此片段级音频标签平均精度均为 $\mathrm{AP} = 1.0000$。逐帧预测器精确命中全部 30 个正例帧且无误报，帧级 F1 与 IoU 均为 $1.0000$。</p>
+<p>然而将全局最大池化分数广播回 40 帧时，前 4 段共 $4\times 40 = 160$ 帧全部被标为正例，产生 $\mathrm{TP} = 30$、$\mathrm{FP} = 130$、$\mathrm{FN} = 0$：</p>
+<p>$$
+\mathrm{F1}_{\mathrm{pool}} = \frac{2 \times 30}{2 \times 30 + 130} = \frac{60}{190} \approx 0.3158, \qquad
+\mathrm{IoU}_{\mathrm{pool}} = \frac{30}{30 + 130} = \frac{30}{160} = 0.1875.
+$$</p>
+<p>这一对比直观说明：片段级 mAP 达到满分并不代表模型知道事件何时起止，强定位任务必须保留未压缩的时间轴并辅以帧级监督。</p>
+<p><a id="e07-05"></a></p>
+<h4 id="e07-05-heading">E07-05：时序顺序盲诊断（$A\to B$ 对比 $B\to A$）</h4>
+<p>将 $2.4\ \mathrm{s}$（$16\ \mathrm{kHz}$）试听文件 <code>ch07_temporal_order_ab_vs_ba.wav</code> 沿中点 $1.2\ \mathrm{s}$ 切分为前半段（$A\to B$：高频警报后接低频风铃）与后半段（$B\to A$：低频风铃后接高频警报），在 STFT（窗长 $400$、帧移 $160$）幅度谱上验证<a class="eq-ref" href="#eq-7-7">式 (7-7)</a>：对比全局时间均值池化与保留帧序列展平的余弦相似度，并计算低频带（$350$～$1200\ \mathrm{Hz}$）相对高频带（$\ge 2000\ \mathrm{Hz}$）的能量时间质心差。</p>
+<p><strong>参考答案</strong>：全局时间均值池化按<a class="eq-ref" href="#eq-7-7">式 (7-7)</a> 对所有帧做无序求和平均，完全抹去先后位置信息，因此两段反向序列的池化谱余弦相似度高达 $1.000000$。一旦取消池化、直接沿时间轴对齐比较整幅时频图，展平余弦相似度骤降至 $0.0001$，几乎正交。</p>
+<p>进一步计算两频带的能量时间质心差 $\Delta t = t_{\mathrm{low}} - t_{\mathrm{high}}$：在前半段（先警报后风铃）中，低频风铃晚于高频警报出现，$\Delta t = +0.4112\ \mathrm{s}$；在后半段（先风铃后警报）中，时间差精确反号为 $\Delta t = -0.6488\ \mathrm{s}$。</p>
+<p>可见只要编码器末端包含全局无序池化或过粗时间下采样，模型便在几何上退化为“声学词袋”，无法回答“谁先发生”的因果时序问题。</p>
+<p><a id="e07-06"></a></p>
+<h4 id="e07-06-heading">E07-06：高速重复瞬态脉冲在低帧率池化下的计数塌陷</h4>
+<p>在 $100\ \mathrm{Hz}$（$10\ \mathrm{ms}$ 帧移）包络网格上构造 5 次重复高斯瞬态脉冲，相邻脉冲中心间隔 $110\ \mathrm{ms}$、半高全宽 $35\ \mathrm{ms}$。将包络分别平均池化至输出帧率 $\{100, 50, 12.5, 3\}\ \mathrm{Hz}$，统计高于峰值幅度 $35\%$ 的局部极大值个数，并解释计数塌陷的物理极限。</p>
+<p><strong>参考答案</strong>：按目标帧率对应的下采样步长（依次为 $1, 2, 8, 33$ 帧）执行非重叠均值池化后，四档输出帧率的脉冲计数结果如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（输出帧率 / 等效帧步长）"><table>
+<thead>
+<tr>
+<th scope="col">输出帧率</th>
+<th scope="col">等效帧步长</th>
+<th scope="col">检出脉冲数</th>
+<th scope="col">相对真值（5 次）结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$100\ \mathrm{Hz}$</td>
+<td>$10\ \mathrm{ms}$</td>
+<td>$5$</td>
+<td>精确计数</td>
+</tr>
+<tr>
+<td>$50\ \mathrm{Hz}$</td>
+<td>$20\ \mathrm{ms}$</td>
+<td>$5$</td>
+<td>精确计数</td>
+</tr>
+<tr>
+<td>$12.5\ \mathrm{Hz}$</td>
+<td>$80\ \mathrm{ms}$</td>
+<td>$2$</td>
+<td>严重漏计，相邻波峰合并</td>
+</tr>
+<tr>
+<td>$3\ \mathrm{Hz}$</td>
+<td>$330\ \mathrm{ms}$</td>
+<td>$1$</td>
+<td>彻底塌陷为单团能量</td>
+</tr>
+</tbody>
+</table></div>
+<p>要分辨间距 $110\ \mathrm{ms}$ 的交替峰谷，采样帧移必须显著短于半周期 $55\ \mathrm{ms}$（即帧率高于约 $18.2\ \mathrm{Hz}$）。当适配器压缩至 $12.5\ \mathrm{Hz}$ 或 $3\ \mathrm{Hz}$ 时，脉冲间的静音谷底被池化窗抹平，后续语言主干再强也无法从已丢失的信号里恢复准确计数。</p>
+<p><a id="e07-07"></a></p>
+<h4 id="e07-07-heading">E07-07：三段受控 SER 试听音轨的声学韵律物理量提取</h4>
+<p>对同词同增益（$0.55$）合成的三段 $2.4\ \mathrm{s}$ 语音情感音轨（激动快语速、平静慢语速、犹豫多停顿），使用 $512$ 样点分析窗（$32\ \mathrm{ms}$）、$160$ 样点帧移（$10\ \mathrm{ms}$）与相对峰值 $-18\ \mathrm{dB}$ 的活跃帧门限，按<a class="eq-ref" href="#eq-7-8">式 (7-8)</a> 与 <code>(7-9)</code> 提取平均基频 $\bar{f}_0$、音节语速、停顿占比、谱质心及微扰。</p>
+<p><strong>参考答案</strong>：三段波形的物理声学测量结果汇总于下表，清晰勾勒出高唤醒、低唤醒与犹豫态的副语言指纹：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（试听音轨 / 平均基频）"><table>
+<thead>
+<tr>
+<th scope="col">试听音轨</th>
+<th scope="col">平均基频 $\bar{f}_0$</th>
+<th scope="col">语速（峰值率）</th>
+<th scope="col">停顿占比</th>
+<th scope="col">活跃帧谱质心</th>
+<th scope="col">相对基频微扰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>激动快语速</td>
+<td>$251.34\ \mathrm{Hz}$</td>
+<td>$4.58\ \mathrm{Hz}$</td>
+<td>$0.000$</td>
+<td>$1523.6\ \mathrm{Hz}$</td>
+<td>—</td>
+</tr>
+<tr>
+<td>平静慢语速</td>
+<td>$129.98\ \mathrm{Hz}$</td>
+<td>$2.08\ \mathrm{Hz}$</td>
+<td>$0.211$</td>
+<td>$674.7\ \mathrm{Hz}$</td>
+<td>—</td>
+</tr>
+<tr>
+<td>犹豫多停顿</td>
+<td>$167.16\ \mathrm{Hz}$</td>
+<td>—</td>
+<td>$0.557$</td>
+<td>—</td>
+<td>$0.0116$</td>
+</tr>
+</tbody>
+</table></div>
+<p>对比可见：激动音轨的基频与语速约为平静音轨的 $2$ 倍，谱质心高达 $1523.6\ \mathrm{Hz}$（高频谐波更明亮）且几乎无停顿；犹豫音轨超过一半时长处于静默停顿（$55.7\%$），并伴随 $1.16\%$ 的局部基频微扰。这些非文字声学量正是 ASR 转写必然丢失的情感证据。</p>
+<p><a id="e07-08"></a></p>
+<h4 id="e07-08-heading">E07-08：SER 类别不平衡下的跨语料偏移与说话人 z-norm 修复</h4>
+<p>构造 4 类情感（中性 180 条、高兴 60 条、愤怒 45 条、悲伤 45 条，每划分共 330 条，种子 $2026$）的四维韵律空间最近质心分类实验。目标语料施加通道与说话人仿射偏移 $\boldsymbol{\mu}_{\mathrm{shift}} = (1.25, 0.65, 0.75, -1.05)$ 及缩放 $(1.25, 1.15, 0.85, 1.30)$。对比源域、裸迁移与按域 z-norm 标准化迁移后的加权准确率（WA）与非加权准确率（UA）。</p>
+<p><strong>参考答案</strong>：各评测条件下的准确率表现如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（评测条件 / 加权准确率 WA）"><table>
+<thead>
+<tr>
+<th scope="col">评测条件</th>
+<th scope="col">加权准确率 WA</th>
+<th scope="col">非加权准确率 UA</th>
+<th scope="col">相对源域变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源域内测</td>
+<td>$0.9152$</td>
+<td>$0.8875$</td>
+<td>基准</td>
+</tr>
+<tr>
+<td>裸跨语料迁移</td>
+<td>$0.6970$</td>
+<td>$0.7042$</td>
+<td>WA 降 $21.82$ 个百分点，UA 降 $18.33$ 个百分点</td>
+</tr>
+<tr>
+<td>域内 z-norm 迁移</td>
+<td>$0.9152$</td>
+<td>$0.8819$</td>
+<td>基本完全恢复源域精度</td>
+</tr>
+</tbody>
+</table></div>
+<p>因为中性类样本占总体 $54.5\%$，仅盯 WA 容易被多数类掩盖少数情绪的崩溃；同时，绝对基频与麦克风增益的系统偏移会直接把目标域特征推过源域判别边界。按说话人或语料执行零均值单位方差标准化后，几何相对位置得以对齐，迁移性能随即恢复。</p>
+<p><a id="e07-09"></a></p>
+<h4 id="e07-09-heading">E07-09：反讽语音中文本捷径翻转的临界权重阈值</h4>
+<p>针对“愤怒语气说出褒义词”的三分类场景（类别 $0$ 愤怒反讽、$1$ 高兴、$2$ 中性），设声学分支对数几率为 $\mathbf{z}_a = (2.4, -0.8, 0.2)^\top$，文本分支为 $\mathbf{z}_t = (-1.0, 3.0, 0.1)^\top$，融合对数几率为 $\mathbf{z}(\alpha) = (1 - \alpha)\mathbf{z}_a + \alpha \mathbf{z}_t$。按<a class="eq-ref" href="#eq-7-10">式 (7-10)</a> 推导临界翻转权重 $\alpha^*$，并给出 $\alpha \in \{0.35, 0.50, 0.70\}$ 时的预测类别。</p>
+<p><strong>参考答案</strong>：先提取声学真实类（类 $0$）相对文本捷径类（类 $1$）在双分支上的对数几率优势：</p>
+<p>$$
+\Delta_a = z_{a,0} - z_{a,1} = 2.4 - (-0.8) = 3.2, \qquad
+\Delta_t = z_{t,1} - z_{t,0} = 3.0 - (-1.0) = 4.0.
+$$</p>
+<p>代入<a class="eq-ref" href="#eq-7-10">式 (7-10)</a> 得到精确翻转阈值：</p>
+<p>$$
+\alpha^* = \frac{\Delta_a}{\Delta_a + \Delta_t} = \frac{3.2}{3.2 + 4.0} = \frac{4}{9} \approx 0.4444.
+$$</p>
+<p>当 $\alpha = 0.35 \lt  4/9$ 时，模型保留声学真相预测类 $0$；当 $\alpha = 0.50$ 或 $0.70$（均大于 $4/9$）时，文本先验反超并翻转为错误的类 $1$（高兴）。由于文本语料规模远大于带副语言标注的语音，若训练阶段缺乏声文冲突样本，融合权重极易越过 $\alpha^*$ 导致模型听词不听音。</p>
+<p><a id="e07-10"></a></p>
+<h4 id="e07-10-heading">E07-10：长声学思维链中的音频注意力质量衰减</h4>
+<p>设输入音频前缀长度 $T_a = 200$ 词元，跨模态文本对数几率优势 $\Delta_{\mathrm{mod}} = 1.6$，自回声漂移率 $\lambda_{\mathrm{echo}} = 0.004$。按<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 计算思考链长度 $L_{\mathrm{cot}} \in \{0, 20, 60, 120, 250, 500\}$ 时的全链平均音频注意力 $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$ 与末端单步音频注意力 $A_{\mathrm{aud}}(L_{\mathrm{cot}})$。</p>
+<p><strong>参考答案</strong>：在第 $s$ 个生成步，音频键以常数总权 $T_a = 200$ 竞争不断增长且受自回声指数放大的文本键权 $s\,\exp(1.6 + 0.004 s)$。逐点代入<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 得到完整衰减轨迹：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（思维链长度 / 全链平均音频注意力）"><table>
+<thead>
+<tr>
+<th scope="col">思维链长度 $L_{\mathrm{cot}}$</th>
+<th scope="col">全链平均音频注意力 $\bar{A}_{\mathrm{aud}}$</th>
+<th scope="col">末端单步音频注意力 $A_{\mathrm{aud}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0$</td>
+<td>$1.0000$</td>
+<td>$1.0000$</td>
+</tr>
+<tr>
+<td>$20$</td>
+<td>$0.7964$</td>
+<td>$0.6508$</td>
+</tr>
+<tr>
+<td>$60$</td>
+<td>$0.5791$</td>
+<td>$0.3461$</td>
+</tr>
+<tr>
+<td>$120$</td>
+<td>$0.4114$</td>
+<td>$0.1723$</td>
+</tr>
+<tr>
+<td>$250$</td>
+<td>$0.2496$</td>
+<td>$0.0561$</td>
+</tr>
+<tr>
+<td>$500$</td>
+<td>$0.1381$</td>
+<td>$0.0108$</td>
+</tr>
+</tbody>
+</table></div>
+<p>当思考链拉长至 $500$ 词元时，全链平均音频注意力萎缩至 $13.81\%$，最后一步留给原始声学前缀的注意力更是跌至 $1.08\%$。模型几乎完全在“读自己写的文字”，这正是长 Audio-CoT 滋生文本替代幻觉的机制根源。</p>
+<p><a id="e07-11"></a></p>
+<h4 id="e07-11-heading">E07-11：朴素长思维链倒置扩展对比 MGRD 正向扩展</h4>
+<p>延续 <code>E07-10</code> 的注意力参数，按<a class="eq-ref" href="#eq-7-12">式 (7-12)</a> 在 $L_{\mathrm{cot}} \in \{0, 20, 40, 60, 100, 200, 400\}$ 上评估推理准确率：取理想锚定准确率 $p_{\mathrm{ideal}}(L) = 0.58 + 0.34(1 - e^{-L/45})$ 与纯文本替代下限 $p_{\mathrm{surr}} = 0.42$，而 MGRD 通过声学锚定约束维持下界 $g_{\mathrm{MGRD}}(L) = \max\bigl(g_{\mathrm{naive}}(L), 0.78\bigr)$。求朴素链峰值位置、长链跌落幅度与 MGRD 在 $L = 400$ 处的净增益。</p>
+<p><strong>参考答案</strong>：朴素音频思维链同时受到两种相反力量牵引：初期（$L \le 40$）多跳推理收益 $1 - e^{-L/45}$ 快速上升，准确率在 $L^* = 40$ 达到峰值 $0.6613$；此后声学注意力 $g_{\mathrm{naive}}(L)$ 持续衰减，向纯文本替代下限 $0.42$ 滑落，至 $L_{\mathrm{cot}} = 400$ 时降至 $0.5044$，较峰值出现 $-0.1569$（$-15.69$ 个百分点）的<strong>倒置扩展</strong>退化。</p>
+<p>与之相反，MGRD 将声学锚定度锁在不低于 $0.78$ 的水平，随链长增加持续兑现多跳推理增益，在 $L_{\mathrm{cot}} = 400$ 处达到 $0.8100$，相对朴素长链净胜 $+0.3055$（$+30.55$ 个百分点）。工程启示在于：音频测试时计算扩展必须先保住声学锚定，否则盲目拉长思考预算只会适得其反。</p>
+<p><a id="e07-12"></a></p>
+<h4 id="e07-12-heading">E07-12：★ 概念级 MGRD 声学锚定轨迹过滤器</h4>
+<p>某音频推理题采样得到 20 条候选思维链，其中 8 条答案错误、12 条最终答案正确。这 12 条正确轨迹包含 7 条高声学锚定轨迹，得分依次为 $0.88, 0.84, 0.79, 0.76, 0.91, 0.72, 0.82$；以及 5 条靠文本先验蒙对的低锚定捷径，得分依次为 $0.21, 0.34, 0.18, 0.42, 0.29$。若 MGRD 锚定门限设为 $\tau_g = 0.65$，对比朴素筛选与双重筛选的保留条数与平均声学锚定度。</p>
+<p><strong>参考答案</strong>：仅看最终答案对错的朴素拒绝采样会保留全部 $12$ 条正确轨迹，其平均声学锚定度被 5 条捷径轨迹拉低至</p>
+<p>$$
+\bar{g}_{\mathrm{naive}} = \frac{(0.88+0.84+0.79+0.76+0.91+0.72+0.82) + (0.21+0.34+0.18+0.42+0.29)}{12} = \frac{7.16}{12} \approx 0.5967.
+$$</p>
+<p>启用 MGRD 双重门限（答案正确且锚定分 $\ge 0.65$）后，5 条文本替代捷径被精准剔除，保留 $7$ 条高质量轨迹，平均声学锚定度由 $0.5967$ 跃升至 $5.72 / 7 \approx 0.8171$（净增 $+0.2204$）。</p>
+<p>在黑盒强化学习或蒸馏数据构建中，如果不剔除“答对但未听声”的假阳性轨迹，后续训练会进一步放大倒置扩展顽疾。</p>
+<p><a id="e07-13"></a></p>
+<h4 id="e07-13-heading">E07-13：★ 12 层岭回归线性探针与深层说话人重现</h4>
+<p>构造 12 层隐藏状态，$N = 240$ 样本、维度 $d = 24$，内嵌 5 组彼此正交的四维属性子空间（每属性 4 类，前 $65\%$ 训练、后 $35\%$ 测试，种子 $2026$）。使用正则系数 $\lambda = 0.5$ 按<a class="eq-ref" href="#eq-7-13">式 (7-13)</a>～<code>(7-14)</code> 逐层拟合闭式岭回归线性探针，找出声学、韵律、音素与语义四属性的准确率峰值层，并定量检验说话人信息是否呈现 U 形深层重现。</p>
+<p><strong>参考答案</strong>：逐层求解闭式正规方程并评测留出集 Top-1 准确率，五类属性呈现出清晰的由浅入深层级分工：</p>
 <ul>
-<li><strong><code>E07-01</code>（CLAP 对称 InfoNCE 与正交极限）</strong>：复算式 <code>(7-1)</code> 的 $2\times 2$ 手算算例与 $B=4$ 正交批极限。输出：<code>toy2_loss=0.513015</code>，<code>toy2_symmetry_diff=0.0</code>，<code>toy2_mi_lb_nats=0.180132</code>，<code>orth4_loss=1.386294</code>（与 $\ln 4$ 误差 <code>0.0</code>）。</li>
-<li><strong><code>E07-02</code>（CLAP 解析梯度校验与温度扫参）</strong>：对比式 <code>(7-5)</code> 与中心有限差分，并扫参 $T_{\mathrm{temp}} \in \{0.02, 0.07, 0.50\}$。输出：<code>grad_audio_max_err=1.62e-09</code>，<code>grad_temp_err=3.75e-08</code>，损失依次为 <code>0.0 / 1.1e-05 / 0.364548</code>。</li>
-<li><strong><code>E07-03</code>（零样本 6 类声音检索与边距）</strong>：在 6 类声学概念上评估零样本分类、双向 Recall@1 与难负例边距。输出：<code>top1_acc=1.0</code>，<code>r1_a2t=1.0</code>，<code>r1_t2a=1.0</code>，<code>min_cosine_margin=0.3608</code>，<code>mean_cosine_margin=0.6341</code>。</li>
-<li><strong><code>E07-04</code>（音频标签 mAP 对比帧级 SED）</strong>：量化全局最大池化广播在时间边界定位上的坍塌。输出：<code>clip_tagging_ap=1.0</code>，<code>sed_frame_f1=1.0</code>，<code>sed_frame_iou=1.0</code>，而全局池化广播仅得 <code>pooled_frame_f1=0.3158</code>、<code>pooled_frame_iou=0.1875</code>。</li>
-<li><strong><code>E07-05</code>（时序顺序盲诊断 <code>A-&gt;B</code> vs <code>B-&gt;A</code>）</strong>：在 <code>ch07_temporal_order_ab_vs_ba.wav</code> 上检验式 <code>(7-7)</code>。输出：<code>pooled_cosine=1.0</code>，<code>temporal_cosine=0.0001</code>，低高频质心时延由 <code>+0.4112 s</code> 精确反号为 <code>-0.6488 s</code>。</li>
-<li><strong><code>E07-06</code>（高频重复脉冲计数塌陷）</strong>：对间隔 110 ms 的 5 次瞬态脉冲在不同输出帧率下计数。输出：<code>100Hz: 5</code>，<code>50Hz: 5</code>，<code>12.5Hz: 2</code>，<code>3Hz: 1</code>。</li>
-<li><strong><code>E07-07</code>（三段 SER 试听音轨的韵律物理量提取）</strong>：实测高唤醒激动、低唤醒平静与犹豫停顿三轨参数。输出：激动 $f_0 = 251.34\ \mathrm{Hz}$ / 语速 <code>4.58 Hz</code> / 停顿 <code>0.0</code> / 质心 <code>1523.6 Hz</code>；平静 $f_0 = 129.98\ \mathrm{Hz}$ / 语速 <code>2.08 Hz</code> / 停顿 <code>0.211</code> / 质心 <code>674.7 Hz</code>；犹豫 $f_0 = 167.16\ \mathrm{Hz}$ / 停顿 <code>0.557</code> / 微扰 <code>0.0116</code>。</li>
-<li><strong><code>E07-08</code>（跨语料域偏移与 z-norm 修复）</strong>：对比类别不平衡下的源域、裸迁移与标准化迁移表现。输出：源域 <code>WA=0.9152 / UA=0.8875</code>，裸迁移跌至 <code>WA=0.6970 / UA=0.7042</code>，z-norm 恢复至 <code>WA=0.9152 / UA=0.8819</code>。</li>
-<li><strong><code>E07-09</code>（反讽文本捷径临界翻转点）</strong>：验证式 <code>(7-10)</code> 在愤怒语气配褒义台词上的精确翻转阈值。输出：<code>critical_alpha_star=0.4444</code>（即 $4/9$），<code>alpha=0.35</code> 预测 <code>0</code>（声学真相），<code>alpha=0.50</code> 与 <code>0.70</code> 翻转为 <code>1</code>（文本捷径）。</li>
-<li><strong><code>E07-10</code>（声学注意力随 CoT 长度衰减）</strong>：按式 <code>(7-11)</code> 追踪 $L_{\mathrm{cot}} \in \{0, 20, 60, 120, 250, 500\}$ 的音频注意力占比。输出：均值由 <code>1.0 -&gt; 0.7964 -&gt; 0.5791 -&gt; 0.4114 -&gt; 0.2496 -&gt; 0.1381</code>，末端单步跌至 <code>0.0108</code>。</li>
-<li><strong><code>E07-11</code>（倒置扩展对比 MGRD 正向扩展）</strong>：按式 <code>(7-12)</code> 对比朴素长思维链与声学锚定曲线。输出：朴素链在 <code>L*=40</code> 达峰 <code>0.6613</code>，在 <code>L=400</code> 跌至 <code>0.5044</code>（倒置下跌 <code>0.1569</code>）；MGRD 在 <code>L=400</code> 升至 <code>0.8100</code>（净胜 <code>+0.3055</code>）。</li>
-<li><strong><code>E07-12</code>（概念级 MGRD 声学锚定过滤）</strong>：从 20 条候选轨迹（12 正确含 5 条低锚定捷径）中筛选高锚定样本。输出：<code>n_naive_keep=12</code>，<code>n_mgrd_keep=7</code>，<code>n_surrogate_filtered=5</code>，平均声学锚定度由 <code>0.5967</code> 提升至 <code>0.8171</code>。</li>
-<li><strong><code>E07-13</code>（12 层岭回归探针与深层说话人重现）</strong>：用式 <code>(7-14)</code> 扫描 5 类正交属性层级峰值。输出：峰值层分别为声学第 <code>2</code> 层、韵律第 <code>6</code> 层、音素第 <code>7</code> 层、语义第 <code>11</code> 层；说话人曲线 <code>L1=0.8452 -&gt; L7=0.2262 -&gt; L12=0.6429</code>（重现为真）。</li>
-<li><strong><code>E07-14</code>（Logit Lens 收敛与 LatentLens 语义错配）</strong>：复算式 <code>(7-15)</code> 的层 KL 收敛与声音幻觉诊断。输出：<code>logit_lens_kl</code> 由 <code>4.1672</code> 降至 <code>0.0</code>；幻觉案例中真实帧注意力达 <code>0.8000</code>，而解码语义余弦仅 <code>0.1848</code>、JSD 错配 <code>0.3642 nats</code>。</li>
-<li><strong><code>E07-15</code>（因果激活修补间接效应）</strong>：按式 <code>(7-16)</code> 计算 6 层音频残差回路恢复度与退化零检验。输出：<code>m_clean=1.9693</code>，<code>m_corrupt=-1.3541</code>，<code>ie_norm</code> 在第 3 层跃升至 <code>0.7191</code>（锁定关键层 <code>3</code>），退化最大误差 <code>0.0</code>。</li>
-<li><strong><code>E07-16</code>（AudioSAE 幻觉抑制与 SARSteer 正交投影）</strong>：复算式 <code>(7-17)</code>～<code>(7-19)</code> 的字典恢复与双干预效果。输出：<code>sae_r2=0.9628</code>，<code>sae_l0_mean=3.638</code>，<code>sae_mcc=0.9660</code>，幻觉率由 <code>1.0</code> 降至 <code>0.05</code>（降幅 <code>95.0%</code>）且干净语音保持 <code>1.0</code>；SARSteer 良性漂移由 <code>0.6802</code> 降至精确 <code>0.0</code>。</li>
+<li><strong>四类核心属性峰值层</strong>（自第 1 层起计）：低层声学峰值位于第 $2$ 层，韵律峰值位于第 $6$ 层，音素峰值位于第 $7$ 层，高层语义峰值位于第 $11$ 层。</li>
+<li><strong>说话人 U 形重现</strong>：说话人线性可读性在第 $1$ 层高达 $0.8452$，行至负责语言抽象的第 $7$ 层时大幅压低至 $0.2262$，随后在接近输出重建与语境整合的第 $12$ 层再度回升至 $0.6429$（较第 7 层回升 $+0.4167$，满足重现判据）。</li>
 </ul>
+<p>这一层级图谱是模型微调与特征抽取的选层指南：说话人验证宜取浅层或深层，情感与音素任务则应重点汇聚中层隐藏状态。</p>
+<p><a id="e07-14"></a></p>
+<h4 id="e07-14-heading">E07-14：★ Logit Lens 深度收敛与 LatentLens 声音幻觉诊断</h4>
+<p>本题分两步诊断音频解码内部机理：</p>
+<ol>
+<li>对 6 层轨迹状态 $\mathbf{h}^{(1)},\dots,\mathbf{h}^{(6)} \in \mathbb{R}^6$ 与共享解嵌入矩阵 $\mathbf{W}_U = 2.5\mathbf{I}_6$，按<a class="eq-ref" href="#eq-7-15">式 (7-15)</a> 计算各层 Top-1 词元编号及相对最终层的 KL 散度变化。</li>
+<li>某 8 帧音频仅在第 2～4 帧出现真实警报（概念 0 概率 $0.88$），其余背景帧以环境音（概念 3，概率 $0.70$）为主；解码器跨模态注意力权重为 $(0.04, 0.06, 0.28, 0.32, 0.20, 0.05, 0.03, 0.02)$，却输出错误分布 $(0.08, 0.07, 0.80, 0.05)$（幻觉出概念 2）。计算真实帧注意力总质量、被关注概念与解码分布的余弦对齐度及 Jensen–Shannon 散度。</li>
+</ol>
+<p><strong>参考答案</strong>：在 Logit Lens 轨迹中，前 2 层受浅层干扰尚指向词元 $1$，自第 3 层起稳定锁定目标词元 $0$，六层 Top-1 序列为 $[1, 1, 0, 0, 0, 0]$；各层分布相对最终层的 KL 散度从第 1 层的 $4.1672\ \mathrm{nats}$ 单调收敛至第 6 层的精确 $0.0\ \mathrm{nats}$。</p>
+<p>在 LatentLens 幻觉案例中，跨模态注意力落在真实警报帧上的总质量为 $0.28 + 0.32 + 0.20 = 0.8000$（高达 $80\%$），说明编码器与注意力并未“看漏”事件。然而注意力加权混合概念分布与最终解码分布之间的余弦相似度仅为 $0.1848$，Jensen–Shannon 散度达 $0.3642\ \mathrm{nats}$。</p>
+<p>这一诊断拆穿了常见误区：音频幻觉往往不是注意力定位失败，而是深层语言先验强行覆盖了已正确读入的声学表征。</p>
+<p><a id="e07-15"></a></p>
+<h4 id="e07-15-heading">E07-15：★ 因果激活修补与精确间接效应 $\mathrm{IE}(\ell)$ 定位</h4>
+<p>在 6 层确定性音频残差回路（$d = 12$，种子 $2026$，第 3 层音频增益 $1.65$）上，输入干净音频 $\mathbf{e}_1$、干扰音频 $\mathbf{e}_2$ 与文本提示 $0.3\mathbf{e}_3$，以真实类与干扰类的对数几率差为指标。按<a class="eq-ref" href="#eq-7-16">式 (7-16)</a> 计算干净基线 $m_{\mathrm{clean}}$、干扰基线 $m_{\mathrm{corrupt}}$、逐层归一化间接效应 $\mathrm{IE}_{\mathrm{norm}}(\ell)$、关键因果层，以及退化情形 $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$ 下的最大绝对效应。</p>
+<p><strong>参考答案</strong>：前向传播得到干净基线 $m_{\mathrm{clean}} = 1.9693$、干扰基线 $m_{\mathrm{corrupt}} = -1.3541$，总因果效应为 $3.3234$。逐层将干净激活修补进干扰前向通路，得到 6 层归一化恢复度序列：</p>
+<p>$$
+\mathrm{IE}_{\mathrm{norm}}(1\text{--}6) = [0.0246,\; 0.0546,\; 0.7191,\; 0.9346,\; 0.9646,\; 1.0000].
+$$</p>
+<p>计算相邻层边际增量 $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell)$ 可见，第 3 层单独贡献了 $0.7191 - 0.0546 = 0.6645$ 的最大跃升，从而精准锁定第 $3$ 层为跨模态音频写入的核心因果层。在干扰与干净输入完全一致的退化边界检验中，全部层的绝对间接效应最大值为精确 $0.0$。</p>
+<p>相比只能测相关性的线性探针，因果激活修补直接验证了某一层激活对最终决策的必要性，是实施精准干预前的关键前置步骤。</p>
+<p><a id="e07-16"></a></p>
+<h4 id="e07-16-heading">E07-16：★ AudioSAE 幻觉特征钳制与 SARSteer 正交安全投影</h4>
+<p>本题联合验证两类免重训表征干预：</p>
+<ol>
+<li>将 $12$ 个稀疏单义声学概念（每样本激活 $2$ 个，概念 $0$ 为非语音幻觉诱因）叠加进 $\mathbb{R}^8$（$N = 320$，种子 $2026$），按<a class="eq-ref" href="#eq-7-17">式 (7-17)</a> 训练过完备 ReLU 稀疏自编码器（字典宽 $20$，$L_1$ 系数 $0.25$，$160$ 步 Adam）。随后用<a class="eq-ref" href="#eq-7-18">式 (7-18)</a> 保留残差干预（系数 $\alpha = -0.15$）钳制幻觉潜元，在 $100$ 条幻觉与 $100$ 条干净语音测试向量上对比干预前后指标。</li>
+<li>在 $\mathbb{R}^8$ 中设三维良性安全子空间 $\mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_{8\times 3}$，原始拒绝方向为 $(0.55, 0.35, 0.20, 0.70, 0.20, 0.10, 0, 0)^\top$，步长 $\eta = 1.0$。对比朴素拒绝引导与<a class="eq-ref" href="#eq-7-19">式 (7-19)</a> SARSteer 正交投影在良性子空间上的漂移量。</li>
+</ol>
+<p><strong>参考答案</strong>：AudioSAE 训练收敛后重建决定系数 $R^2 = 0.9628$，平均激活稀疏度 $L_0 = 3.638$，与真实底层概念字典的平均余弦相关性达 $\mathrm{MCC} = 0.9660$，成功在过完备空间解开多义叠加。</p>
+<p>对匹配到的幻觉潜元实施保留残差钳制后，幻觉触发率由 $1.000$（$100\%$）骤降至 $0.050$（$5\%$），相对降幅达 $95.0\%$；与此同时，干净语音识别保持率在干预前后始终维持 $1.000$（$100\%$）零损伤。在 SARSteer 安全投影中，直接叠加原始拒绝向量会给良性子空间带来 $0.6802$ 的特征漂移；经 $\mathbf{I} - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top$ 正交消除后，良性子空间漂移量降为精确 $0.0$。</p>
+<p>两项实验共同验证了现代音频模型治理的核心原则：利用稀疏字典定位单一故障因子，再以残差保留或子空间正交约束切除副作用，可在不重训主干的前提下实现外科手术式纠偏。</p>
 <hr />
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
 <ol>
@@ -1008,9 +1406,10 @@ $$</p>
 <li><strong>声学推理、倒置扩展与模态锚定</strong>：Ma, Z. et al. (2025), <em>Audio-CoT</em> (<a href="https://arxiv.org/abs/2501.07246">arXiv:2501.07246</a>); Xie, Z. et al. (2025), <em>Audio-Reasoner</em> (<a href="https://arxiv.org/abs/2503.02318">arXiv:2503.02318</a>); Li, G. et al. (2025), <em>R1-AQA</em> (<a href="https://arxiv.org/abs/2503.11197">arXiv:2503.11197</a>); <em>Omni-R1</em> (<a href="https://arxiv.org/abs/2505.09439">arXiv:2505.09439</a>, <a href="https://arxiv.org/abs/2505.20256">arXiv:2505.20256</a>, <a href="https://arxiv.org/abs/2601.09536">arXiv:2601.09536</a>); Wu, J. et al. (2025), <em>Audio-Thinker</em> (<a href="https://arxiv.org/abs/2508.08039">arXiv:2508.08039</a>); NVIDIA (2025), <em>Audio Flamingo Sound-CoT</em> (<a href="https://arxiv.org/abs/2508.11818">arXiv:2508.11818</a>); StepFun AI (2025), <em>Step-Audio-R1</em> (<a href="https://arxiv.org/abs/2511.15848">arXiv:2511.15848</a>); <em>Audio-DeepThinker</em> (<a href="https://arxiv.org/abs/2604.18187">arXiv:2604.18187</a>); Jeong, H., Ravanelli, M. et al. (2026), <em>Audio-R1</em> (<a href="https://arxiv.org/abs/2610.34609">arXiv:2610.34609</a>)。</li>
 <li><strong>机理可解释性、AudioSAE 与表征干预</strong>：Pasad, A. et al. (2021/2022), <em>Layer-wise Analysis of Self-Supervised Speech Representations</em> (<a href="https://arxiv.org/abs/2107.04734">arXiv:2107.04734</a>, <a href="https://arxiv.org/abs/2211.03929">arXiv:2211.03929</a>); <em>Beyond Transcription: Mechanistic Interpretability in ASR</em> (<a href="https://arxiv.org/abs/2508.15882">arXiv:2508.15882</a>); Ma, Y. et al. (2025), <em>Mechanistic Interpretability of LoRA-adapted Whisper for SER</em> (<a href="https://arxiv.org/abs/2509.08454">arXiv:2509.08454</a>); Mariotte, T. et al. (2025), <em>Sparse Autoencoders Make Audio Foundation Models more Explainable</em> (<a href="https://arxiv.org/abs/2509.24793">arXiv:2509.24793</a>); <em>SARSteer</em> (<a href="https://arxiv.org/abs/2510.17633">arXiv:2510.17633</a>); <em>Rebellion</em> (<a href="https://arxiv.org/abs/2511.09682">arXiv:2511.09682</a>); <em>LatentLens</em> (<a href="https://arxiv.org/abs/2602.00462">arXiv:2602.00462</a>); <em>Causal Subspaces in Brain-to-Speech Decoders</em> (<a href="https://arxiv.org/abs/2602.01247">arXiv:2602.01247</a>, <a href="https://arxiv.org/abs/2609.31992">arXiv:2609.31992</a>); Aparin, A. et al. (2026), <em>AudioSAE</em> (<a href="https://arxiv.org/abs/2602.05027">arXiv:2602.05027</a>) &amp; <em>Whisper Hallucination Steering</em> (<a href="https://arxiv.org/abs/2606.07473">arXiv:2606.07473</a>); Pluth, M. et al. (2026), <em>Interpretability of Whisper Encodings Using SAEs</em> (<a href="https://arxiv.org/abs/2605.12225">arXiv:2605.12225</a>); <em>Steering Where to Listen</em> (<a href="https://arxiv.org/abs/2606.11400">arXiv:2606.11400</a>)。</li>
 </ol>
+    </div>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f4e59cb7439</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
     </footer>
   </main>
 </div>
@@ -1117,9 +1516,9 @@ $$</p>
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -1128,7 +1527,7 @@ $$</p>
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -1136,7 +1535,7 @@ $$</p>
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1200,7 +1599,7 @@ $$</p>
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1214,8 +1613,47 @@ $$</p>
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

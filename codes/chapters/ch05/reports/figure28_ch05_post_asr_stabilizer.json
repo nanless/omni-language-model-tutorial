@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "figure": "fig28_ch05_post_asr_stabilizer.png",
+  "chapter": "ch05",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "stabilizer_configs": [
+      {
+        "window": 1,
+        "repeat_k": 1,
+        "flicker_rate_pct": 24.33333333,
+        "avg_lag_ms": 0.0
+      },
+      {
+        "window": 2,
+        "repeat_k": 2,
+        "flicker_rate_pct": 5.16666667,
+        "avg_lag_ms": 57.33333333
+      },
+      {
+        "window": 4,
+        "repeat_k": 2,
+        "flicker_rate_pct": 3.0,
+        "avg_lag_ms": 49.66666667
+      },
+      {
+        "window": 5,
+        "repeat_k": 3,
+        "flicker_rate_pct": 2.16666667,
+        "avg_lag_ms": 58.0
+      }
+    ],
+    "ece_uncalibrated": 0.11,
+    "ece_calibrated": 0.008,
+    "confidence_bins": [
+      0.05,
+      0.15,
+      0.25,
+      0.35,
+      0.45,
+      0.55,
+      0.65,
+      0.75,
+      0.85,
+      0.95
+    ],
+    "accuracy_uncalibrated": [
+      0.06,
+      0.14,
+      0.21,
+      0.29,
+      0.36,
+      0.43,
+      0.5,
+      0.57,
+      0.64,
+      0.72
+    ],
+    "accuracy_calibrated": [
+      0.05,
+      0.15,
+      0.25,
+      0.34,
+      0.44,
+      0.54,
+      0.64,
+      0.74,
+      0.84,
+      0.93
+    ]
+  }
+}

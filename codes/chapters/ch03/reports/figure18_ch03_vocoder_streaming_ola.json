@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "figure": "fig18_ch03_vocoder_streaming_ola.png",
+  "chapter": "ch03",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "sample_rate_hz": 24000,
+    "boundary_sample": 480,
+    "naive_boundary_jump_abs": 0.39835756,
+    "ola_boundary_jump_abs": 0.03550008,
+    "causal_ring_buffer_max_abs_err": 0.0,
+    "ola_overlap_pct": [
+      0.0,
+      5.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0
+    ],
+    "ola_extra_compute_pct": [
+      0.0,
+      5.26315789,
+      11.11111111,
+      25.0,
+      42.85714286,
+      66.66666667,
+      100.0
+    ],
+    "ola_boundary_error_db": [
+      -6.0,
+      -18.0,
+      -28.0,
+      -40.0,
+      -48.0,
+      -54.0,
+      -58.0
+    ]
+  }
+}

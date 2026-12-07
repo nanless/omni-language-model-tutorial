@@ -31,20 +31,40 @@ from pypdf.generic import (
 )
 
 
+@lru_cache(maxsize=65536)
+def _format_round_trip_float(value: float) -> str:
+    if not math.isfinite(value):
+        raise ValueError("PDF operands must be finite")
+    result = format(Decimal(repr(value)), "f")
+    result = result if "." in result else result + ".0"
+    if len(result) > 47:
+        raise ValueError("PDF decimal exceeds the paired reader numeric-token limit")
+    return result
+
+
 @lru_cache(maxsize=1)
 def _pdf_round_trip_float_type():
     class RoundTripFloat(FloatObject):
         def myrepr(self):
-            value = float(self)
-            if not math.isfinite(value):
-                raise ValueError("PDF operands must be finite")
-            result = format(Decimal(repr(value)), "f")
-            result = result if "." in result else result + ".0"
-            if len(result) > 47:
-                raise ValueError("PDF decimal exceeds the paired reader numeric-token limit")
-            return result
+            return _format_round_trip_float(float(self))
 
     return RoundTripFloat
+
+
+def _serialize_numeric_path_ops(operations) -> bytes:
+    """Bit-identical fast serializer for pure numeric path ops (m/l/c/v/y/re/h)."""
+    parts: list[bytes] = []
+    for operands, operator in operations:
+        if operands:
+            for val in operands:
+                if isinstance(val, FloatObject):
+                    parts.append(_format_round_trip_float(float(val)).encode("ascii"))
+                else:
+                    parts.append(str(int(val)).encode("ascii"))
+                parts.append(b" ")
+        parts.append(operator)
+        parts.append(b"\n")
+    return b"".join(parts)
 
 
 def pdf_content_bytes_losslessly(operations, pdf) -> bytes:
@@ -212,7 +232,7 @@ def deduplicate_pdf_vector_glyphs(writer) -> int:
         )
 
     def serialized(operations):
-        return pdf_content_bytes_losslessly(operations, writer)
+        return _serialize_numeric_path_ops(operations)
 
     def inherited(page, name, default=None):
         node, seen = page, set()
@@ -249,11 +269,17 @@ def deduplicate_pdf_vector_glyphs(writer) -> int:
         )
         return result if max(map(abs, result)) <= budget else None
 
-    def number_interval(value):
-        number = exact_number(value)
-        if number is None or abs(number) > budget:
+    @lru_cache(maxsize=65536)
+    def _number_interval_cached(value: float):
+        number = Fraction(value)
+        if abs(number) > budget:
             return None
         return (number, number) if number == 0 else enclosed(number, number)
+
+    def number_interval(value):
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            return _number_interval_cached(float(value))
+        return None
 
     def multiply(left, right):
         if left is None or right is None:

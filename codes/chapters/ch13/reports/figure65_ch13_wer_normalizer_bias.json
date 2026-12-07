@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "figure": "fig65_ch13_wer_normalizer_bias.png",
+  "chapter": "ch13",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+  },
+  "metrics": {
+    "e13_02_wer_pct": {
+      "raw": 62.5,
+      "basic": 44.12,
+      "whisper_bilateral": 3.03,
+      "unilateral_mismatch": 71.88
+    },
+    "e13_03_cs_equiv_pct": {
+      "unsafe_regex": 40.0,
+      "cer": 9.09,
+      "mer": 0.0
+    },
+    "e13_03_cs_1word_pct": {
+      "cer": 50.0,
+      "mer": 16.67
+    }
+  }
+}

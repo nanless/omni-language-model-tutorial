@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "figure": "fig37_ch07_ser_prosody_confusion.png",
+  "chapter": "ch07",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "classes": [
+      "中性",
+      "喜悦",
+      "愤怒",
+      "悲伤"
+    ],
+    "cm_text_only": [
+      [
+        0.82,
+        0.08,
+        0.05,
+        0.05
+      ],
+      [
+        0.41,
+        0.48,
+        0.06,
+        0.05
+      ],
+      [
+        0.36,
+        0.07,
+        0.5,
+        0.07
+      ],
+      [
+        0.44,
+        0.05,
+        0.06,
+        0.45
+      ]
+    ],
+    "cm_prosody_audio": [
+      [
+        0.86,
+        0.05,
+        0.04,
+        0.05
+      ],
+      [
+        0.08,
+        0.84,
+        0.05,
+        0.03
+      ],
+      [
+        0.05,
+        0.06,
+        0.87,
+        0.02
+      ],
+      [
+        0.09,
+        0.03,
+        0.03,
+        0.85
+      ]
+    ],
+    "macro_recall_text_pct": 56.25,
+    "macro_recall_audio_pct": 85.5,
+    "va_centers": {
+      "中性": [
+        0.05,
+        -0.05
+      ],
+      "喜悦": [
+        0.68,
+        0.58
+      ],
+      "愤怒": [
+        -0.65,
+        0.72
+      ],
+      "悲伤": [
+        -0.58,
+        -0.62
+      ]
+    }
+  }
+}

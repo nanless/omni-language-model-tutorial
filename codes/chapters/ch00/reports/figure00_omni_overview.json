@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "figure": "fig00_omni_overview.png",
+  "chapter": "ch00",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "modality_ladder_rates_hz": {
+      "pcm_24k": 24000.0,
+      "log_mel": 100.0,
+      "ssl": 50.0,
+      "neural_codec": 12.5,
+      "spoken_text": 4.0
+    },
+    "rvq_rows": [
+      {
+        "Q": 1,
+        "bitrate_bps": 50.0,
+        "mel_snr_db": 3.34971255
+      },
+      {
+        "Q": 2,
+        "bitrate_bps": 100.0,
+        "mel_snr_db": 6.32205344
+      },
+      {
+        "Q": 3,
+        "bitrate_bps": 150.0,
+        "mel_snr_db": 7.98109303
+      },
+      {
+        "Q": 4,
+        "bitrate_bps": 200.0,
+        "mel_snr_db": 9.42582191
+      }
+    ],
+    "cascaded_v2v_ms": 1150.0,
+    "duplex_v2v_ms": 320.0,
+    "v2v_speedup": 3.59375
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "figure": "fig38_ch07_audio_cot_inverted_scaling.png",
+  "chapter": "ch07",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "think_token_budgets": [
+      0.0,
+      48.0,
+      128.0,
+      256.0,
+      512.0,
+      1024.0
+    ],
+    "acc_stt_pct": [
+      68.3,
+      69.8,
+      67.5,
+      64.1,
+      60.4,
+      56.8
+    ],
+    "acc_mgrd_pct": [
+      68.3,
+      75.4,
+      79.8,
+      82.4,
+      83.6,
+      84.3
+    ],
+    "acc_short_cot_pct": [
+      68.3,
+      74.2,
+      75.0,
+      74.1,
+      72.5,
+      71.0
+    ],
+    "audio_attn_share_pct": {
+      "t_0": {
+        "att": 80.64516129,
+        "stt": 80.64516129
+      },
+      "t_100": {
+        "att": 58.53668746,
+        "stt": 22.33484003
+      },
+      "t_302": {
+        "att": 33.30506865,
+        "stt": 2.44560752
+      },
+      "t_600": {
+        "att": 18.21003289,
+        "stt": 0.15475773
+      }
+    }
+  }
+}

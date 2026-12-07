@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f4e59cb7439">
+<meta name="tutorial-source-digest" content="d4087be3fd40">
 <title>手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -88,10 +178,14 @@ window.MathJax = {
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳至正文</a>
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="../index.html">导读与导航</a>
 </li>
@@ -169,16 +263,20 @@ window.MathJax = {
 <li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</span>
       <span class="lang-pill">
-        <a href="../../site_en/research/06_benchmarks_errata_and_licenses.html">English</a>
+        <a href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <h1>手册 06 · 权威语料全表、定量榜单快照、141 仓许可与勘误总账（HB-06）</h1>
+    <div class="content">
+      <h1>手册 06 · 权威语料全表、定量榜单快照、141 仓许可与勘误总账（HB-06）</h1>
 <blockquote>
 <p><strong>手册定位</strong>：本手册对应正文第 13 章与第 16 章，集中托管全书四项高密度查阅资产——55+ 个权威语音/音频/全模态数据集分类全表、绑定 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 的日期戳定量榜单与商业定价快照、绑定 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>141 仓库四层开源许可审计</strong>，以及全书权威引用与技术规格勘误总账。
 <strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[B-官方文档与论文]</code></strong>；所有数字均回溯至原始论文表格、官方模型卡或日期戳快照，跨文献未覆盖交叉格统一留 <code>—</code>，不做插值补数。</p>
@@ -187,14 +285,14 @@ window.MathJax = {
 <h2 id="sec-1">1. 权威语音、音频与全模态数据集分类全表（<code>[B-官方文档与论文]</code>）</h2>
 <p>为方便研究选型与合规审计，本节将全书涉及的 <strong>58 组权威训练与基准语料</strong>按任务域归入七大类别，并单列<strong>许可与商业使用边界</strong>。</p>
 <h3 id="sec-1-1">1.1 ASR 与大规模语音预训练语料（15 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（数据集 / 规模与语种）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集</th>
-<th style="text-align: left;">规模与语种</th>
-<th style="text-align: left;">声学域与标注特点</th>
-<th style="text-align: left;">许可与商业边界</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集</th>
+<th scope="col" style="text-align: left;">规模与语种</th>
+<th scope="col" style="text-align: left;">声学域与标注特点</th>
+<th scope="col" style="text-align: left;">许可与商业边界</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -304,16 +402,16 @@ window.MathJax = {
 <td style="text-align: left;">MLMI 2005；<code>2110.07393</code>；<code>2306.13734</code> / <code>2407.16447</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-1-2">1.2 TTS、零样本克隆与副语言情感语料（9 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（数据集 / 规模与语种）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集</th>
-<th style="text-align: left;">规模与语种</th>
-<th style="text-align: left;">声学域与标注特点</th>
-<th style="text-align: left;">许可与商业边界</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集</th>
+<th scope="col" style="text-align: left;">规模与语种</th>
+<th scope="col" style="text-align: left;">声学域与标注特点</th>
+<th scope="col" style="text-align: left;">许可与商业边界</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -381,16 +479,16 @@ window.MathJax = {
 <td style="text-align: left;"><code>2406.07162</code> / <code>2205.03433</code> / <code>2509.14946</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-1-3">1.3 口语对话、语音助手与全双工语料（9 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（数据集 / 规模与语种）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集</th>
-<th style="text-align: left;">规模与语种</th>
-<th style="text-align: left;">交互模态与声学特点</th>
-<th style="text-align: left;">许可与商业边界</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集</th>
+<th scope="col" style="text-align: left;">规模与语种</th>
+<th scope="col" style="text-align: left;">交互模态与声学特点</th>
+<th scope="col" style="text-align: left;">许可与商业边界</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -458,16 +556,16 @@ window.MathJax = {
 <td style="text-align: left;"><code>2509.04093</code> / <code>2604.21406</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-1-4">1.4 通用音频事件、描述、QA 与声学推理语料（8 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（数据集 / 规模）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集</th>
-<th style="text-align: left;">规模</th>
-<th style="text-align: left;">标注类型与任务用途</th>
-<th style="text-align: left;">许可与来源风险</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集</th>
+<th scope="col" style="text-align: left;">规模</th>
+<th scope="col" style="text-align: left;">标注类型与任务用途</th>
+<th scope="col" style="text-align: left;">许可与来源风险</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -528,16 +626,16 @@ window.MathJax = {
 <td style="text-align: left;"><code>2505.07609</code> / <code>2310.08753</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-1-5">1.5 音乐与音视频联合（Omni）语料（7 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（数据集 / 规模）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集</th>
-<th style="text-align: left;">规模</th>
-<th style="text-align: left;">核心用途与模态耦合</th>
-<th style="text-align: left;">许可与商业边界</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集</th>
+<th scope="col" style="text-align: left;">规模</th>
+<th scope="col" style="text-align: left;">核心用途与模态耦合</th>
+<th scope="col" style="text-align: left;">许可与商业边界</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -591,16 +689,16 @@ window.MathJax = {
 <td style="text-align: left;"><code>arXiv:2110.07058</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-1-6">1.6 空间音频、语音增强与具身/工业声学语料（5 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（数据集 / 挑战赛语料 / 规模与形态）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集 / 挑战赛语料</th>
-<th style="text-align: left;">规模与形态</th>
-<th style="text-align: left;">核心用途</th>
-<th style="text-align: left;">许可与边界</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集 / 挑战赛语料</th>
+<th scope="col" style="text-align: left;">规模与形态</th>
+<th scope="col" style="text-align: left;">核心用途</th>
+<th scope="col" style="text-align: left;">许可与边界</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -640,16 +738,16 @@ window.MathJax = {
 <td style="text-align: left;"><code>arXiv:2404.09956</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-1-7">1.7 安全伪造、多语声调、临床病理与生物声学语料（5 项）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（数据集 / 基准语料 / 规模与任务）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">数据集 / 基准语料</th>
-<th style="text-align: left;">规模与任务</th>
-<th style="text-align: left;">核心评估维度</th>
-<th style="text-align: left;">许可与边界</th>
-<th style="text-align: left;">原始出处</th>
+<th scope="col" style="text-align: left;">数据集 / 基准语料</th>
+<th scope="col" style="text-align: left;">规模与任务</th>
+<th scope="col" style="text-align: left;">核心评估维度</th>
+<th scope="col" style="text-align: left;">许可与边界</th>
+<th scope="col" style="text-align: left;">原始出处</th>
 </tr>
 </thead>
 <tbody>
@@ -689,7 +787,7 @@ window.MathJax = {
 <td style="text-align: left;"><code>2508.04665</code> / <code>2512.03219</code> / <code>2411.07186</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-2">2. <code>2026-12</code> SOTA 榜单与商业定价日期戳快照（<code>[B-官方文档与论文]</code>）</h2>
 <p>商业模型版本、API 价格与公开榜单随时间快速漂移。为贯彻全书“恒久原理与易变快照分离”原则，全部时间敏感数据均锁定在 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（核验基准日 <strong><code>2026-12-07</code></strong>），且每组矩阵均遵守第 13 章八要素披露标准与四条音频评测红线。</p>
@@ -702,15 +800,15 @@ window.MathJax = {
 </ul>
 <h3 id="sec-2-2">2.2 六大核心同口径 SOTA 榜单精华矩阵（<code>reports/snapshots/2026-12.json</code>）</h3>
 <h4 id="h4-矩阵-a-asr-开源榜单-hf-open-asr-8-英文集均值-中英">矩阵 A：ASR 开源榜单（HF Open ASR 8 英文集均值 + 中英多集同框架）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（模型 / 参数量）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型</th>
-<th style="text-align: center;">参数量</th>
-<th style="text-align: left;">架构</th>
-<th style="text-align: center;">Open ASR 均 WER (%) $\downarrow$</th>
-<th style="text-align: center;">RTFx $\uparrow$</th>
-<th style="text-align: center;">Qwen3-ASR 同框 LS-other / AISHELL-2 / SpeechIO</th>
+<th scope="col" style="text-align: left;">模型</th>
+<th scope="col" style="text-align: center;">参数量</th>
+<th scope="col" style="text-align: left;">架构</th>
+<th scope="col" style="text-align: center;">Open ASR 均 WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;">RTFx $\uparrow$</th>
+<th scope="col" style="text-align: center;">Qwen3-ASR 同框 LS-other / AISHELL-2 / SpeechIO</th>
 </tr>
 </thead>
 <tbody>
@@ -771,20 +869,20 @@ window.MathJax = {
 <td style="text-align: center;">—</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>中文四集同框架（AISHELL-1/2 与 WenetSpeech 两子集均值 CER，源 <code>arXiv:2501.14350</code>）：<strong><code>FireRedASR2-LLM</code> 2.89%</strong>、<code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>、<code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>、<code>Seed-ASR</code> <strong>3.33%</strong>、<code>SenseVoice-L</code> <strong>4.47%</strong>、<code>Paraformer-Large</code> <strong>4.56%</strong>、<code>Whisper-large-v3</code> <strong>9.86%</strong>。</p>
 <h4 id="h4-矩阵-b-零样本-tts-seed-tts-eval-与神经编解码器重建">矩阵 B：零样本 TTS（<code>Seed-TTS-Eval</code>）与神经编解码器重建（<code>LibriSpeech test-clean</code>）</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（零样本 TTS 模型 / 开源）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">零样本 TTS 模型</th>
-<th style="text-align: center;">开源</th>
-<th style="text-align: center;">参数量</th>
-<th style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
-<th style="text-align: center;"><code>test-en</code> SIM-o $\uparrow$</th>
-<th style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
-<th style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
-<th style="text-align: center;"><code>test-hard</code> CER (%) $\downarrow$</th>
+<th scope="col" style="text-align: left;">零样本 TTS 模型</th>
+<th scope="col" style="text-align: center;">开源</th>
+<th scope="col" style="text-align: center;">参数量</th>
+<th scope="col" style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;"><code>test-en</code> SIM-o $\uparrow$</th>
+<th scope="col" style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
+<th scope="col" style="text-align: center;"><code>test-hard</code> CER (%) $\downarrow$</th>
 </tr>
 </thead>
 <tbody>
@@ -859,18 +957,18 @@ window.MathJax = {
 <td style="text-align: center;">—</td>
 </tr>
 </tbody>
-</table>
-<table>
+</table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（神经编解码器（LibriSpeech test-clean） / 因果）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">神经编解码器（<code>LibriSpeech test-clean</code>）</th>
-<th style="text-align: center;">因果</th>
-<th style="text-align: center;">帧率 / 码率</th>
-<th style="text-align: center;">PESQ-WB $\uparrow$</th>
-<th style="text-align: center;">STOI $\uparrow$</th>
-<th style="text-align: center;">UTMOS $\uparrow$</th>
-<th style="text-align: center;">SIM $\uparrow$</th>
-<th style="text-align: center;">dWER / Recon WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: left;">神经编解码器（<code>LibriSpeech test-clean</code>）</th>
+<th scope="col" style="text-align: center;">因果</th>
+<th scope="col" style="text-align: center;">帧率 / 码率</th>
+<th scope="col" style="text-align: center;">PESQ-WB $\uparrow$</th>
+<th scope="col" style="text-align: center;">STOI $\uparrow$</th>
+<th scope="col" style="text-align: center;">UTMOS $\uparrow$</th>
+<th scope="col" style="text-align: center;">SIM $\uparrow$</th>
+<th scope="col" style="text-align: center;">dWER / Recon WER (%) $\downarrow$</th>
 </tr>
 </thead>
 <tbody>
@@ -925,20 +1023,20 @@ window.MathJax = {
 <td style="text-align: center;"><strong>2.83</strong>（Whisper-s）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4 id="h4-矩阵-c-音频理解推理-全双工-voice-agent-与全模态基准快照">矩阵 C：音频理解推理、全双工 Voice Agent 与全模态基准快照</h4>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（模型 / 开源）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">模型</th>
-<th style="text-align: center;">开源</th>
-<th style="text-align: center;">MMAU (%)</th>
-<th style="text-align: center;">MMAR (%)</th>
-<th style="text-align: center;">VoiceBench</th>
-<th style="text-align: center;">Big-Bench Audio (S2T)</th>
-<th style="text-align: center;">WorldSense (%)</th>
-<th style="text-align: center;">Daily-Omni (%)</th>
-<th style="text-align: center;">Video-MME (%)（严格标定模式）</th>
+<th scope="col" style="text-align: left;">模型</th>
+<th scope="col" style="text-align: center;">开源</th>
+<th scope="col" style="text-align: center;">MMAU (%)</th>
+<th scope="col" style="text-align: center;">MMAR (%)</th>
+<th scope="col" style="text-align: center;">VoiceBench</th>
+<th scope="col" style="text-align: center;">Big-Bench Audio (S2T)</th>
+<th scope="col" style="text-align: center;">WorldSense (%)</th>
+<th scope="col" style="text-align: center;">Daily-Omni (%)</th>
+<th scope="col" style="text-align: center;">Video-MME (%)（严格标定模式）</th>
 </tr>
 </thead>
 <tbody>
@@ -1042,7 +1140,7 @@ window.MathJax = {
 <td style="text-align: center;">64.3（w/o sub）/ 72.4（w/ sub）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>全双工与 Voice Agent 关键快照：</p>
 <ul>
 <li><strong>Full-Duplex-Bench v1</strong>：<code>NVIDIA PersonaPlex</code> 平滑轮次延迟低至 <strong>0.070 s</strong>（Smooth TOR <code>0.992</code>，打断 TOR <code>1.000</code>）；<code>NVIDIA NemotronLabs VoiceChat (11B)</code> 将停顿误抢话压至 <strong>0.153</strong>（合成）/ <strong>0.255</strong>（CANDOR），并在 v1.5 达 <strong>93.0%</strong> 回馈词恢复率。</li>
@@ -1053,13 +1151,13 @@ window.MathJax = {
 </ul>
 <h3 id="sec-2-3">2.3 商业 Voice API 与自建 GPU 单位成本经济学快照（<code>2026-12</code>）</h3>
 <p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 词元系统提示词：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（架构与代表栈 / 传输层）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">架构与代表栈</th>
-<th style="text-align: left;">传输层</th>
-<th style="text-align: center;">综合每分钟成本（USD/min）</th>
-<th style="text-align: left;">主导成本因子与工程警示</th>
+<th scope="col" style="text-align: left;">架构与代表栈</th>
+<th scope="col" style="text-align: left;">传输层</th>
+<th scope="col" style="text-align: center;">综合每分钟成本（USD/min）</th>
+<th scope="col" style="text-align: left;">主导成本因子与工程警示</th>
 </tr>
 </thead>
 <tbody>
@@ -1118,18 +1216,18 @@ window.MathJax = {
 <td style="text-align: left;">单卡可扛 35～50 路并发；计入 <code>$15,000/月</code> MLOps 人力后，月通话量须跨过 <strong>27.8 万分钟</strong>（对标 <code>$0.06</code> API）、<strong>51.7 万分钟</strong>（对标 <code>$0.035</code>）或 <strong>107.1 万分钟</strong>（对标 <code>$0.020</code>）才达到盈亏平衡</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-3">3. 141 仓库四层开源许可审计总账（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
 <p>在语音与全模态开源生态中，仅凭 GitHub 根目录的 <code>LICENSE</code> 徽章判断商用合规性极易导致法务风险。本仓库 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 共锁定核验了 <strong>141 个权威开源项目</strong>（<code>verified_date: 2026-12-07</code>），对每条记录统一执行<strong>四层边界审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 八大分类统计概览（总计 141 仓）</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（分类编号 / 领域分类）"><table>
 <thead>
 <tr>
-<th style="text-align: center;">分类编号</th>
-<th style="text-align: left;">领域分类</th>
-<th style="text-align: center;">锁定仓库数</th>
-<th style="text-align: left;">代表高关注许可模式</th>
+<th scope="col" style="text-align: center;">分类编号</th>
+<th scope="col" style="text-align: left;">领域分类</th>
+<th scope="col" style="text-align: center;">锁定仓库数</th>
+<th scope="col" style="text-align: left;">代表高关注许可模式</th>
 </tr>
 </thead>
 <tbody>
@@ -1182,17 +1280,17 @@ window.MathJax = {
 <td style="text-align: left;"><code>AudioSeal</code> 转全 MIT；<code>LivePortrait</code>/<code>Ditto</code> 捆绑非商用 InsightFace 检测器；<code>asvspoof5</code> 缺根 LICENSE</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-3-2">3.2 十四类高风险开源许可陷阱清单（<code>L01</code>～<code>L14</code>）</h3>
 <p>下表与 <code>reports/snapshots/2026-12.json</code> 中的 <code>four_layer_license_gotchas</code> 逐条对应，建议作为项目立项前的强制合规自查表：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（编号 / 涉及项目 / 仓库）"><table>
 <thead>
 <tr>
-<th style="text-align: center;">编号</th>
-<th style="text-align: left;">涉及项目 / 仓库</th>
-<th style="text-align: left;">代码许可</th>
-<th style="text-align: left;">隐藏的权重 / 数据 / 依赖陷阱</th>
-<th style="text-align: left;">商用生产合规建议</th>
+<th scope="col" style="text-align: center;">编号</th>
+<th scope="col" style="text-align: left;">涉及项目 / 仓库</th>
+<th scope="col" style="text-align: left;">代码许可</th>
+<th scope="col" style="text-align: left;">隐藏的权重 / 数据 / 依赖陷阱</th>
+<th scope="col" style="text-align: left;">商用生产合规建议</th>
 </tr>
 </thead>
 <tbody>
@@ -1295,15 +1393,15 @@ window.MathJax = {
 <td style="text-align: left;">严格限定于内部学术评测，不直接打包进入商业发行物</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-3-3">3.3 已核验的 15 组上游规范仓库迁移路径</h3>
 <p>撰文与自动化拉取脚本应统一采用下表右侧的规范权威地址，避免沿用旧组织名或论文简称导致 404 或指向非官方镜像：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
 <thead>
 <tr>
-<th style="text-align: left;">常见旧简称 / 迁移前路径</th>
-<th style="text-align: left;">核验规范权威地址（写入 <code>SOURCES.lock.json</code>）</th>
-<th style="text-align: left;">迁移与核验说明</th>
+<th scope="col" style="text-align: left;">常见旧简称 / 迁移前路径</th>
+<th scope="col" style="text-align: left;">核验规范权威地址（写入 <code>SOURCES.lock.json</code>）</th>
+<th scope="col" style="text-align: left;">迁移与核验说明</th>
 </tr>
 </thead>
 <tbody>
@@ -1383,17 +1481,17 @@ window.MathJax = {
 <td style="text-align: left;">经实时一手核验锁定（MIT 许可）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-4">4. 权威引用与技术规格勘误总账（<code>[B-官方文档与论文]</code>）</h2>
 <p>全书在编撰前通过多轮实时一手检索，建立了零容忍 CI 引用门禁。以下两表仅列出<strong>经一手源逐条核验的唯一权威正解</strong>，凡后续修订、英文版翻译或二次引用均须严格对齐本账。</p>
 <h3 id="sec-4-1">4.1 高易错论文编号与规范基准名权威正解表</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（研究对象 / 权威核验编号 / 规范名称）"><table>
 <thead>
 <tr>
-<th style="text-align: left;">研究对象</th>
-<th style="text-align: left;">权威核验编号 / 规范名称</th>
-<th style="text-align: left;">常见混淆陷阱与防错要点</th>
+<th scope="col" style="text-align: left;">研究对象</th>
+<th scope="col" style="text-align: left;">权威核验编号 / 规范名称</th>
+<th scope="col" style="text-align: left;">常见混淆陷阱与防错要点</th>
 </tr>
 </thead>
 <tbody>
@@ -1438,14 +1536,14 @@ window.MathJax = {
 <td style="text-align: left;">统一区分小时级长音频检索与长程多轮语音记忆三套正式基准</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-4-2">4.2 十项关键技术规格与同名文献消歧真值表</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（序号 / 模型 / 文献）"><table>
 <thead>
 <tr>
-<th style="text-align: center;">序号</th>
-<th style="text-align: left;">模型 / 文献</th>
-<th style="text-align: left;">权威核验真值（全书唯一口径）</th>
+<th scope="col" style="text-align: center;">序号</th>
+<th scope="col" style="text-align: left;">模型 / 文献</th>
+<th scope="col" style="text-align: left;">权威核验真值（全书唯一口径）</th>
 </tr>
 </thead>
 <tbody>
@@ -1500,7 +1598,7 @@ window.MathJax = {
 <td style="text-align: left;">闭源模型未公开超参（如 <code>Qwen3.5-Omni</code> 精确总参、<code>PersonaPlex</code> 与 <code>SAM Audio</code> 部分内部超参）、双盲在审文献作者（<code>TEROS</code>）与 YouTube 实时存量（<code>AudioCaps</code>/<code>MusicCaps</code>）均明确标注未公开或非平稳边界，不作主观猜测</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
@@ -1508,9 +1606,10 @@ window.MathJax = {
 <li>安全攻防、局部篡改定位、潜空间水印与 2026 年底法规实况：详见正文第 16 章（<code>16_safety-watermarking-privacy.md</code>）。</li>
 <li>机器可读原始快照与锁表：<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>、<a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 与 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>codes/chapters/ch00/THIRD_PARTY.md</code></a>。</li>
 </ul>
+    </div>
     
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f4e59cb7439</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
     </footer>
   </main>
 </div>
@@ -1617,9 +1716,9 @@ window.MathJax = {
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -1628,7 +1727,7 @@ window.MathJax = {
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -1636,7 +1735,7 @@ window.MathJax = {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1700,7 +1799,7 @@ window.MathJax = {
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1714,8 +1813,47 @@ window.MathJax = {
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

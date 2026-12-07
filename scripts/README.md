@@ -1,0 +1,162 @@
+# Scripts：插图生成、课程站点与合订本 PDF 构建工具链
+
+🌐 **简体中文** ｜ [English](README_EN.md)
+
+**[← 返回项目主页](../README.md)** · **[全书导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[中文合订本 PDF](../dist/omni-lm-tutorial.pdf)**
+
+本目录集中存放全书 **2 × 143 张编号插图绘图流水线**（6 个中文确定性制图脚本与无损英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**6 张主页架构 SVG 生成器**（[`generate_readme_svgs.py`](generate_readme_svgs.py)）、**中英文离线静态课程站点构建器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)）以及**中英文标签化 A4 合订本 PDF 构建器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)）。同时，全仓单源清单与自动化质量门禁也统一维护在本目录。
+
+算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 35 个纯 NumPy 模块、331 道练习、15 套共 102 段确定性音频与 88 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
+
+<a id="course-entrypoints"></a>
+
+## 课程入口、单文件简介与自动化发布
+
+读者可在线访问 [GitHub Pages 中文课程站](https://nanless.github.io/omni-language-model-tutorial/site/) 或 [English Course Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)，按基础、核心任务、实时工程与前沿专题阅读，并直接启动 6 个免安装双语浏览器实验室（总索引见 [`assets/readme/lab/README.md`](../assets/readme/lab/README.md)）。
+
+本地克隆仓库后，直接打开 [`site/index.html`](../site/index.html) 或 [`site_en/index.html`](../site_en/index.html) 即可完全离线阅读。中英文静态站点与双语合订本 PDF 均直接引用本地固化的 [`vendor/mathjax-3.2.2/`](vendor/mathjax-3.2.2/README.md) 离线 SVG 资源，零外部 CDN 依赖，无需联网即可渲染全部数学公式并试听 102 段确定性 WAV。
+
+推送更新至 `main` 分支后，[CI 质量门禁工作流](../.github/workflows/ci.yml)会在 `ubuntu-latest`、`macos-15` 与 `windows-latest` 三平台运行 [`run_portable_ci.py`](run_portable_ci.py)；[GitHub Pages 工作流](../.github/workflows/pages.yml)先在 `ubuntu-latest` 上复跑全套门禁，通过后再打包发布 `site/`、`site_en/`、双语插图、102 段音频、6 个浏览器实验室与两份合订本 PDF。
+
+中英文课程首页源文件位于 [`course_home/`](course_home/) 与 [`course_home_en/`](course_home_en/)，各含 `index.html`、`home.css`、`home.js` 与 `export_portable.py`。修改首页模板、样式、交互或 README 主图后，从仓库根目录运行：
+
+```bash
+.venv/bin/python scripts/generate_readme_svgs.py
+.venv/bin/python scripts/generate_readme_svgs.py --check
+.venv/bin/python scripts/course_home/export_portable.py
+.venv/bin/python scripts/course_home/export_portable.py --check
+.venv/bin/python scripts/course_home_en/export_portable.py
+.venv/bin/python scripts/course_home_en/export_portable.py --check
+.venv/bin/python scripts/build_site.py
+.venv/bin/python scripts/build_site_en.py
+```
+
+`export_portable.py` 会将首页模板、样式与脚本内联导出为单文件 [`assets/readme/course-intro.html`](../assets/readme/course-intro.html) 与 [`assets/readme/course-intro-en.html`](../assets/readme/course-intro-en.html)，校验站内相对路径与零自动播放约束，英文版还会检查零残留 CJK 字符。只改 `course_home/` 样式或脚本不影响合订本 PDF。
+
+## 工具链脚本分类清单
+
+### 1. 单一事实清单（SSOT）与文档卫生
+
+| 文件 | 职责与核心规则 | 常用参数 / 产出 |
+|---|---|---|
+| [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 24 篇主文档、7 篇研究手册、6 个浏览器实验室、143 张图、6 个禁用 arXiv ID、3 个废弃简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
+| [`manifest_utils.py`](manifest_utils.py) | 共享严格 JSON 加载器，通过 `strict_json_loads` 拒绝重复键与非有限浮点，提供 `authored_*` 过滤函数 | 供脚本导入，无独立输出 |
+| [`language_bars.py`](language_bars.py) | 同步全仓 **78 份双语配对文档**（39 对：8 份根/导航文档 + 24 篇正文 + 7 篇研究手册）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
+| [`chapter_anchors.py`](chapter_anchors.py) | 在 `chapters/` 与 `chapters_en/` 编号标题前自动维护 GitHub 可见的 `<a name="sec-..."></a>` 显式锚点 | `--write` 同步；`--check` 只读核验 |
+| [`style_lint.py`](style_lint.py) | 只读教学文风、反幻觉与防膨胀审计：硬阻断 >250 KB 章节、TeX 中文标点、禁用 arXiv ID、废弃简称、40 位 SHA、占位符与测试泄漏，软提醒长段落与嵌套括号 | `--strict`、`--en`、`--verbose`；可传入指定文件或目录 |
+| [`build_markdown_helpers.py`](build_markdown_helpers.py) | 共享 Markdown 数学与代码块边界保护器、锚点清理及 TeX 中文标点检查，防止表格解析误切公式内竖线 | 供构建器与文风器导入 |
+
+### 2. 编号插图、架构 SVG 与英文重绘流水线
+
+全书 **143 张编号插图**由以下 6 个自包含制图脚本确定性生成。所有脚本共享统一六色学术色盘与固定随机种子，并向 PNG 内嵌 `SourceScript` 与 `SourceScriptDigest` 溯源块；前 2 个定量脚本同步写出 88 份分图 JSON 核验报告，后 4 个概念脚本采用 256 色自适应调色板压缩：
+
+| 脚本 | 负责图号（张数） | 对应章节范围 | 同步输出产物 |
+|---|---|---|---|
+| [`make_quant_part1.py`](make_quant_part1.py) | `fig00`～`fig44`（45 张定量图） | 导读、第 0～8 章 | `figures/fig00`～`fig44_*.png` + 45 份 `codes/chapters/ch00`～`ch08/reports/*.json` |
+| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87`（43 张定量图） | 第 9～18 章、附录 A～C | `figures/fig45`～`fig87_*.png` + 43 份 `codes/chapters/ch09`～`appendix_c/reports/*.json` |
+| [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～4 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
+| [`concept_part2.py`](concept_part2.py) | `fig104`～`fig115`（12 张概念/视觉证明图） | 第 5～8 章 | `figures/fig104`～`fig115_*.png`（256 色量化） |
+| [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～13 章 | `figures/fig116`～`fig129_*.png`（256 色量化） |
+| [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 14～18 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
+
+除上述 6 个中文制图脚本外，本类还包含 3 个配套资产：
+
+| 文件 | 作用 | 参数 / 产出 |
+|---|---|---|
+| [`make_figures_en.py`](make_figures_en.py) | 无损英文插图流水线：在进程内运行全部 6 个绘图脚本并将输出重定向至 `figures_en/`，将报告隔离至临时目录，校验零残留中文/全角字符并执行版面溢出检测 | 可指定子脚本；支持 `--check-layout`、`--strict-layout`、`--extract-missing` |
+| [`figure_en_translations.json`](figure_en_translations.json) | 全部 143 张英文图的图题、图例、轴标与注释词表；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
+| [`generate_readme_svgs.py`](generate_readme_svgs.py) | 确定性生成并校验 6 张主页架构 SVG（中英动静封面图 4 张 + 双工时序对比图 2 张），支持 `prefers-reduced-motion` | 无参重建；`--check` 只读逐字节比对 |
+
+### 3. 课程首页、静态站点与标签化 PDF 构建器
+
+| 文件 | 作用 | 输出产物 |
+|---|---|---|
+| [`course_home/export_portable.py`](course_home/export_portable.py)、[`course_home_en/export_portable.py`](course_home_en/export_portable.py) | 将 `course_home{,_en}/` 下的 `index.html`、`home.css`、`home.js` 导出为独立单文件简介并校验链接与零自动播放 | [`assets/readme/course-intro.html`](../assets/readme/course-intro.html)、[`assets/readme/course-intro-en.html`](../assets/readme/course-intro-en.html) |
+| [`build_site.py`](build_site.py) | 构建中文离线静态课程站：24 篇主文档 + 7 篇研究手册（共 31 个 HTML），内联课程首页、绑定本地 MathJax SVG 并写入源摘要 | [`site/`](../site/index.html)（31 个 HTML） |
+| [`build_site_en.py`](build_site_en.py) | 构建英文离线静态课程站：24 篇英文文档 + 7 篇英文研究手册（共 31 个 HTML），引用 `../figures_en/` 与本地 MathJax SVG | [`site_en/`](../site_en/index.html)（31 个 HTML） |
+| [`build_pdf.py`](build_pdf.py) | 构建中文标签化 A4 合订本：合并 24 篇正文、离线 MathJax SVG + SRE 4.0.6 + 无头 Chrome `--export-tagged-pdf` + 多级书签 | `dist/combined.html`（临时）、[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) |
+| [`build_pdf_en.py`](build_pdf_en.py) | 构建英文标签化 A4 合订本：合并 `chapters_en/` 24 篇与 `figures_en/` 143 张图，写入 `en-US` 元数据与多级书签 | `dist/combined_en.html`（临时）、[`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
+| [`pdf_input_identity.py`](pdf_input_identity.py) | 在打印前后核对规范 HTML 与源摘要，写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate` 防止源产物漂移 | 供 PDF 构建器与门禁导入 |
+| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 中文 ~39.0 MiB（881 页，无损 -58.4%）/ 英文 ~36.0 MiB（921 页，无损 -60.1%） |
+| [`inline_layout.js`](inline_layout.js)、[`pdf_math.js`](pdf_math.js) | 行内公式与练习编号防断行脚本；合订本公式 TeX 摘要绑定、MathML→SRE 英文语义校验与中文标注词表翻译 | 嵌入静态页与合订 HTML 并计入源摘要 |
+| [`vendor/mathjax-3.2.2/`](vendor/mathjax-3.2.2/README.md) | 固化的 Apache-2.0 MathJax 3.2.2 SVG、WOFF 度量字体与 SRE 4.0.6 英文规则，提供离线公式排版与无障碍文本 | 由站点与 PDF 构建器直接加载并核对 SHA-256 |
+
+### 4. 自动化质量门禁与跨平台便携 CI
+
+| 脚本 | 核验范围 | 失败阻断条件 |
+|---|---|---|
+| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 143 张中文图、143 张英文图与 88 份分图 JSON 报告（555 项数值模式与 37 条物理回归断言） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
+| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 141 个上游项目、138 仓锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
+| [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`） | 零依赖 Node 契约核验全部 6 个双语浏览器实验室：离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配或英文界面/Canvas 残留 CJK |
+| [`quality_check.py`](quality_check.py) | 中文主发布门禁：24 篇正文、`\tag{c-k}` 单调性、相对链接、143 张中文图与 88 份报告、6 个实验室、`SOURCES.lock.json`、31 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
+| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：78 份双语顶栏、24 篇英文正文 + 7 篇英文手册、中英 `\tag` 与练习锚点一致、143 张英文图、31 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、顶栏、双语文风（含 4 对顶层 README）、首页/SVG、浏览器实验室、上游锁表、分图报告、全部零 GPU 实验、15 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
+
+<a id="rebuild-and-check"></a>
+
+## 常用一键命令：只读核验与全量重建
+
+### 只读快速核验（零写入，随时可运行）
+
+以下只读命令不会修改任何磁盘文件，适合提交前与排查漂移时快速运行：
+
+```bash
+.venv/bin/python scripts/chapter_anchors.py --check
+.venv/bin/python scripts/language_bars.py --check
+.venv/bin/python scripts/generate_readme_svgs.py --check
+.venv/bin/python scripts/course_home/export_portable.py --check
+.venv/bin/python scripts/course_home_en/export_portable.py --check
+node assets/readme/lab/export-labs.mjs --check
+.venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --report
+.venv/bin/python scripts/portable_figure_report_checks.py
+.venv/bin/python scripts/style_lint.py --strict chapters codes/chapters/ch00/research README.md scripts/README.md codes/chapters/README.md codes/chapters/ch00/upstream/README.md
+.venv/bin/python scripts/style_lint.py --strict --en chapters_en codes/chapters/ch00/research_en README_EN.md scripts/README_EN.md codes/chapters/README_EN.md codes/chapters/ch00/upstream/README_EN.md
+.venv/bin/python scripts/quality_check.py
+.venv/bin/python scripts/quality_check_en.py
+.venv/bin/python scripts/run_portable_ci.py
+```
+
+### 从源码全量重生成顺序
+
+修改音频生成器、制图脚本、翻译表或正文源后，按以下顺序从仓库根目录重建衍生资产并执行终验：
+
+```bash
+# 1. 重生成 15 套共 102 段确定性音频（仅检查时追加 --check）
+for m in ch00 ch02 ch03 ch05 ch06 ch07 ch08 ch09 ch10 ch12 ch14 ch15 ch16 ch17 ch18; do
+  .venv/bin/python -m "codes.chapters.${m}.examples.generate_${m}_audio"
+done
+
+# 2. 重绘 143 张中文插图（同步写出 88 份 JSON 数值报告）与 143 张英文插图
+.venv/bin/python scripts/make_quant_part1.py
+.venv/bin/python scripts/make_quant_part2.py
+.venv/bin/python scripts/concept_part1.py
+.venv/bin/python scripts/concept_part2.py
+.venv/bin/python scripts/concept_part3.py
+.venv/bin/python scripts/concept_part4.py
+.venv/bin/python scripts/make_figures_en.py --strict-layout
+
+# 3. 同步 README SVG、单文件简介、显式章节锚点与 78 份双语顶栏
+.venv/bin/python scripts/generate_readme_svgs.py
+.venv/bin/python scripts/course_home/export_portable.py
+.venv/bin/python scripts/course_home_en/export_portable.py
+.venv/bin/python scripts/chapter_anchors.py --write
+.venv/bin/python scripts/language_bars.py
+
+# 4. 构建中英静态课程站（各 31 HTML）与标签化 A4 合订本 PDF
+.venv/bin/python scripts/build_site.py
+.venv/bin/python scripts/build_site_en.py
+.venv/bin/python scripts/build_pdf.py --build-date 2026-12-07
+.venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-07
+
+# 5. 运行全仓跨平台便携 CI 终验
+.venv/bin/python scripts/run_portable_ci.py
+```
+
+> **Windows PowerShell 说明**：在 Windows 终端中，先执行 `$env:PYTHONUTF8 = "1"` 确保 UTF-8 字节一致，再将 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`。循环重建 15 套音频可写为 `foreach ($m in 'ch00','ch02','ch03','ch05','ch06','ch07','ch08','ch09','ch10','ch12','ch14','ch15','ch16','ch17','ch18') { .\.venv\Scripts\python.exe -m "codes.chapters.$m.examples.generate_${m}_audio" }`。
+
+## 发布与排版验收说明
+
+- **PDF 构建参数与临时产物边界**：`build_pdf.py` 与 `build_pdf_en.py` 均支持 `--build-date YYYY-MM-DD` 固定封面日期，以及 `--html-only` 仅生成中间合订 HTML 供调试。`dist/combined.html` 与 `dist/combined_en.html` 已由 [`.gitignore`](../.gitignore) 忽略，不提交入库；正式入库的两份 PDF 均写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate`，跨日 CI 按 PDF 自身日期复算核对。
+- **防整书缩页与字号门禁**：中文合订本正文为 `16 px`，英文合订本正文为 `15.5 px`，均加载本地 `MathJax_Math-Regular.woff` 标定 TeX `ex` 高度。门禁通过 `pypdf` 抽检页面文字变换矩阵（CSS 像素到 PDF 点正常比例 `0.75`），只要检测到缩放比低于 `0.74` 立即失败，阻断宽表或长公式引发的 Chrome 整书缩小。
+- **离线公式与无障碍说明**：所有 PDF 公式均由离线 MathJax 3.2.2 生成 SVG 路径，并经 SRE 4.0.6 英文规则写出非空 `ActualText` 与 `/StructTreeRoot` 结构树。中文公式内的自然语言标注须登记在 [`pdf_math.js`](pdf_math.js) 的 `englishLabels` 词表中，未登记汉字会阻断打印；详细资源校验与辅助技术边界见 [`vendor/mathjax-3.2.2/README.md`](vendor/mathjax-3.2.2/README.md)。
+- **高频修改联动提示**：改动 [`figure_en_translations.json`](figure_en_translations.json) 后须全量重跑 `make_figures_en.py` 刷新全部 143 张英文图的 `TranslationTableDigest`；改动任一正文或研究手册后须同步重建对应静态站；改动正文后还须重打对应语种 PDF，使门禁校验的源摘要保持一致。

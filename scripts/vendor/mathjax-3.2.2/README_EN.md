@@ -1,8 +1,8 @@
-# MathJax 3.2.2 and SRE 4.0.6: Offline Formula Assets for the Combined PDF
+# MathJax 3.2.2 and SRE 4.0.6: Offline Formula Assets for Static Sites and Combined PDFs
 
 🌐 [简体中文](README.md) ｜ **English**
 
-This directory supplies offline math-rendering assets for `scripts/build_pdf.py` and `scripts/build_pdf_en.py` when printing the Chinese and English combined monograph PDFs. Formulas are rendered into SVG glyph paths by MathJax 3.2.2 and annotated with complete MathML structural descriptions using the English rule set of Speech Rule Engine (SRE) 4.0.6. The static course websites continue to load their online formula assets through their own site builders. Versions here are pinned strictly for deterministic build reproduction; we do not claim that they are the latest upstream releases.
+This directory is loaded directly with zero CDN dependency by both the offline static course sites (`site/`, `site_en/`, built by `scripts/build_site*.py`) and both tagged A4 monograph PDFs (`dist/omni-lm-tutorial*.pdf`, built by `scripts/build_pdf*.py`). Formulas render to SVG glyph paths from this vendored MathJax 3.2.2 bundle, while the combined PDFs also use Speech Rule Engine (SRE) 4.0.6 English rules for complete MathML structural descriptions. Versions here are pinned strictly for deterministic reproduction; we do not claim they are the latest upstream releases.
 
 ## Official Provenance and Licenses
 

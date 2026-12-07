@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "figure": "fig06_ch01_rate_mismatch_ladder.png",
+  "chapter": "ch01",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "rungs": [
+      {
+        "label": "口语文本 BPE",
+        "rate_hz": 3.5
+      },
+      {
+        "label": "变帧率 VFR (FlexiCodec)",
+        "rate_hz": 4.5
+      },
+      {
+        "label": "超低帧率 (Zip/TaDiCodec)",
+        "rate_hz": 6.25
+      },
+      {
+        "label": "主流流式 (Mimi/Qwen3)",
+        "rate_hz": 12.5
+      },
+      {
+        "label": "语义 Codec (S3Tokenizer)",
+        "rate_hz": 25.0
+      },
+      {
+        "label": "语音 SSL (HuBERT/Whisper)",
+        "rate_hz": 50.0
+      },
+      {
+        "label": "Log-Mel 谱 (10 ms 帧移)",
+        "rate_hz": 100.0
+      },
+      {
+        "label": "展平 8-RVQ (EnCodec 75Hz)",
+        "rate_hz": 600.0
+      },
+      {
+        "label": "原始波形 PCM (24 kHz)",
+        "rate_hz": 24000.0
+      }
+    ],
+    "max_to_min_ratio": 6857.14285714,
+    "operating_points": [
+      {
+        "label": "U-Codec 5 Hz (200 ms)",
+        "frame_rate_hz": 5.0,
+        "min_delay_ms": 200.0
+      },
+      {
+        "label": "ZipCodec / TaDiCodec 6.25 Hz (160 ms)",
+        "frame_rate_hz": 6.25,
+        "min_delay_ms": 160.0
+      },
+      {
+        "label": "2025–2026 流式甜点 Mimi / Qwen3-Omni (80 ms)",
+        "frame_rate_hz": 12.5,
+        "min_delay_ms": 80.0
+      },
+      {
+        "label": "S3Tokenizer / Qwen2.5 25 Hz (40 ms)",
+        "frame_rate_hz": 25.0,
+        "min_delay_ms": 40.0
+      },
+      {
+        "label": "HuBERT / Whisper 50 Hz (20 ms)",
+        "frame_rate_hz": 50.0,
+        "min_delay_ms": 20.0
+      },
+      {
+        "label": "EnCodec 75 Hz",
+        "frame_rate_hz": 75.0,
+        "min_delay_ms": 13.33
+      }
+    ]
+  }
+}

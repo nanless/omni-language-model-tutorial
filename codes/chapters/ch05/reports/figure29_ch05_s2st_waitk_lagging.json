@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "figure": "fig29_ch05_s2st_waitk_lagging.png",
+  "chapter": "ch05",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "ks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "al_equal_s": [
+      0.32,
+      0.64,
+      0.96,
+      1.28,
+      1.6,
+      1.92,
+      2.24,
+      2.56,
+      2.88,
+      3.2
+    ],
+    "al_long_1p3x_s": [
+      1.02153846,
+      1.30461538,
+      1.58769231,
+      1.87076923,
+      2.15384615,
+      2.43692308,
+      2.72,
+      3.00307692,
+      3.28615385,
+      3.56923077
+    ],
+    "al_short_0p7x_s": [
+      -0.57142857,
+      -0.25142857,
+      0.06857143,
+      0.38857143,
+      0.70857143,
+      1.02857143,
+      1.34857143,
+      1.73714286,
+      2.12571429,
+      2.51428571
+    ],
+    "laal_short_0p7x_s": [
+      0.32,
+      0.64,
+      0.96,
+      1.28,
+      1.6,
+      1.92,
+      2.24,
+      2.56,
+      2.88,
+      3.2
+    ],
+    "waitk_pareto": {
+      "laal_s": [
+        0.85,
+        1.35,
+        1.95,
+        2.65,
+        3.45
+      ],
+      "bleu": [
+        21.2,
+        25.4,
+        28.0,
+        29.5,
+        30.3
+      ]
+    },
+    "emma_pareto": {
+      "laal_s": [
+        0.8,
+        1.25,
+        1.75,
+        2.35,
+        3.1
+      ],
+      "bleu": [
+        24.1,
+        27.6,
+        29.7,
+        30.8,
+        31.3
+      ]
+    },
+    "offline_ceiling_bleu": 31.8
+  }
+}

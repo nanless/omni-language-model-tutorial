@@ -2,103 +2,240 @@
 
 🌐 [简体中文](../chapters/00a_quickstart.md) ｜ **English**
 
-Before diving into long derivations or configuring a GPU cluster, spend 15 minutes listening to the core trade-offs of audio language models and running your first end-to-end experiment on a standard laptop CPU. None of the steps below require a dedicated GPU or external foundation-model weights.
+> Quickstart · Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0 Math, Signal & Deep Learning Foundations](00_math-foundations.md) | [Appendix C Advanced Math Toolbox](21_appendix-advanced-math.md)
 
 ---
 
-## 1. Minutes 0–3: Zero-Install Interactive Browser Labs
+Right after finishing [Overview & Navigation](00_overview.md), spend 15 minutes before Chapter 0 to hear the core tensions of audio language models and run your first end-to-end CPU experiment. Newcomers rarely stall because the math is hard; they stall because they hit cross-disciplinary notation before ever hearing quantization distortion or feeling a one-second latency wall.
 
-Without installing Python, open the following two offline single-file HTML labs directly in your browser (please lower your playback volume before pressing play):
-
-1. **[Lab 1: Mel Spectrogram & RVQ Bitrate-Distortion Lab](../assets/readme/lab/lab01_mel_rvq_codec.html)**. Increase the residual codebook depth step by step from $Q=1$ to $Q=2$, $Q=4$, and $Q=8$, watching the reconstruction SNR climb while the metallic quantization noise recedes. Then enable the **"Critical Counterexample: Mandarin Four-Tone Preset"** at the bottom to hear how ultra-low-bitrate quantization flattens fundamental frequency ($F_0$) contours and distorts lexical tones.
-2. **[Lab 4: Full-Duplex Barge-In & V2V Latency Waterfall Lab](../assets/readme/lab/lab04_duplex_latency_bargein.html)**. Compare the wait time of a 1150 ms cascaded voice assistant against a 320 ms native full-duplex system, click **"Barge In Now"** to inspect response switching, and turn on **"Critical Counterexample: Cafe Noise & Backchannels"** to observe why silence-only endpointing misclassifies natural listener affirmations.
+This guide skips heavy proofs and downloads zero model weights. It walks you through four immediate wins: zero-install browser demos, a five-minute pure-NumPy setup, a standalone 50-line speech lab, and a study track matched to your time budget.
 
 ---
 
-## 2. Minutes 3–8: Setting Up the Zero-GPU Local Virtual Environment
+## 1. Zero-Install Audition & 5-Minute Local Setup
 
-Open a terminal in the repository root directory containing `requirements.txt`. Run `python3 --version` first to confirm Python 3.12 or newer (if the system default is older, substitute an installed `python3.13` binary).
+Before opening a terminal, spend three minutes in the repository's zero-install, single-file browser labs. Each page synthesizes 16 kHz audio locally using pure client-side math and WebAudio, with no Python installation, no microphone permission, and autoplay strictly disabled (please lower your playback volume before pressing play).
 
-**macOS / Linux commands:**
+1. **Lab 1 (Mel & RVQ Bitrate-Distortion)**: [Run Lab 1 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), or open [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html) offline (click the in-page English toggle or append `?lang=en` in your browser bar). Step residual depth across $Q=1, 2, 4, 8$ as metallic noise fades; then enable **"Critical Counterexample: Mandarin Four-Tone Preset"** to hear pitch collapse.
+2. **Lab 4 (Full-Duplex Barge-In & V2V Latency)**: [Run Lab 4 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), or open [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html) offline. Compare the 1150 ms cascade against the 320 ms native full-duplex path, click **"Barge In Now"** to trace rollback, and toggle **"Critical Counterexample: Cafe Noise & Backchannels"**. See all six labs in the [Browser Labs Index](../assets/readme/lab/README_EN.md).
+3. **Four A/B failure-mode cases on the course homepage**: Open the [online showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) or local [`site_en/index.html#course-cases`](../site_en/index.html#course-cases). Export gain is locked within each pair so four production failures stand out immediately:
+   - **Case 01 (Ch. 3)**: 160 ms hard-cut chunk clicks (`57.38`) vs. complementary Hann OLA crossfade (`3.06`, `18.7x` lower).
+   - **Case 02 (Ch. 9, headphones recommended)**: Stereo L = user, R = assistant; 320 ms backchannel `DUAL` hold vs. 150 ms barge-in yield.
+   - **Case 03 (Ch. 12)**: Uniform full-INT4 vocoder metallic buzz (`SI-SDR 9.89 dB`) vs. INT8 + FP32 tail (`38.63 dB`).
+   - **Case 04 (Ch. 18)**: Mandarin `/ma/` four-tone $f_0$ preservation vs. coarse quantization flattened to `192 Hz`.
+
+Once you clone the repository, five top-level folders show where everything lives:
+
+| Folder | What Lives Inside | Typical Use |
+|---|---|---|
+| `chapters/` & `chapters_en/` | 24 bilingual Chinese and English chapters, overview, and Appendices A–C | Primary reading and formula lookup |
+| `codes/chapters/` | 35 pure-NumPy kernels, 331 exercises, 102 WAVs, and 7 research handbooks | Verifying examples, running labs, listening, checking GPU recipes |
+| `assets/readme/lab/` | Six zero-install standalone bilingual browser labs | Instant listening walkthroughs or classroom demos |
+| `figures/` & `figures_en/` | 2 × 143 high-resolution Chinese and English numbered PNG figures | Inspecting curves and architecture details up close |
+| `scripts/` & `tests/` | Style linter, site/PDF builders, and cross-platform regression tests | Checking setup health or verifying edits |
+
+Next, set up the zero-GPU local Python environment. The root `requirements.txt` pins only six lightweight packages (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`) and usually finishes in under thirty seconds. On **macOS or Linux**, confirm `python3 --version` is `3.12+` (substitute `python3.13` if older) in the repository root, then run:
 
 ```bash
 python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 ```
 
-**Windows PowerShell commands:**
+In **Windows PowerShell**, run the matching four commands from the repository root:
 
 ```powershell
 py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m codes.chapters.ch00.quickstart_demo
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 ```
 
-The base `requirements.txt` installs only six lightweight packages—`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`—and typically finishes in under thirty seconds. If you encounter an issue during setup, consult the quick troubleshooting table below:
+The final command runs all 16 zero-GPU foundational math exercises in Chapter 0 (`E00-01` through `E00-16`) in under half a second, exiting with code `0` and printing deterministic verification values. If your first setup hits a snag, consult the four-row troubleshooting table below:
 
-| Common Symptom | Likely Cause | Suggested Fix |
+| Common Symptom | Likely Cause | One-Step Fix |
 |---|---|---|
-| `python3: command not found` | Python 3.12+ is not installed or missing from `PATH` | Invoke the explicit interpreter path, or install Python 3.13 and retry |
-| `No module named 'codes'` | Command was not run from the repository root or omitted `-m` | Change to the root directory containing `requirements.txt` and pass `-m` |
-| `pip install` download timeout | Transient network congestion on the default package index | Retry or configure a nearby mirror index for `pip` |
-| Import error despite prior installation | Terminal invoked the global system `python` instead of `.venv` | Explicitly call `.venv/bin/python` (or `.\.venv\Scripts\python.exe` on Windows) |
+| `python3: command not found` | Python `3.12+` is not installed, or the binary is named `py` / `python` on Windows | Check `python --version` (`3.12+`) or invoke the explicit interpreter path |
+| `No module named 'codes'` | Command was launched from a subfolder (`chapters/` or `codes/`) or omitted `-m` | `cd` back to the repository root containing `requirements.txt` and keep `-m` |
+| Slow or timed-out `pip` downloads | Transient congestion on the default PyPI index | Retry or pass a nearby PyPI mirror via `-i <mirror_url>` |
+| Missing `numpy` after installation | Terminal invoked the global system `python` instead of `.venv` | Always invoke `.venv/bin/python` (`.\.venv\Scripts\python.exe` on Windows) |
+
+Once the Chapter 0 check passes, run your first end-to-end speech experiment below.
 
 ---
 
-## 3. Minutes 8–15: Running and Reading Your First End-to-End Experiment
+## 2. Your First 15-Minute Omni Speech Lab (End-to-End Pure NumPy)
 
-Before inspecting the terminal output, work through two quick pencil-and-paper estimates so you know what numbers to expect:
+In roughly 50 lines of standalone pure NumPy—with zero repository imports—you can build a miniature speech tokenization and turn-taking workbench from scratch. The script walks through the four physical pillars of this book in one run: **waveform sampling → Log-Mel compression → multi-stage RVQ quantization → end-to-end response latency budgeting**.
 
-- **Estimate 1 (bitrate arithmetic)**: If an audio stream is compressed to 25 frames/s and each codebook stage has $K=4$ centroids (requiring $\log_2 4 = 2$ bits per stage), stacking $Q=4$ stages should yield a total bitrate of $25 \times 2 \times 4 = 200\ \mathrm{bps}$.
-- **Estimate 2 (latency ratio)**: If a cascaded pipeline spends 300, 200, 350, 220, and 80 ms across its five stages while a native full-duplex system spends 80, 100, 60, and 80 ms, their end-to-end latency ratio should be close to $1150 / 320 \approx 3.59\times$.
-
-Running `.venv/bin/python -m codes.chapters.ch00.quickstart_demo` produces the deterministic fixed-seed (`seed=2026`) result summarized below (labels shown in English):
+Trace the signal flow and rate-reduction stages first so every printed number matches your mental model:
 
 ```text
-=== 15-Minute Zero-GPU Quickstart Experiment (seed=2026) ===
-1. 16 kHz vowel waveform: 40960 samples (2.56 s)
-2. 100 Hz Log-Mel spectrogram: shape=(40, 254) -> 4x downsampled 25 Hz frames: shape=(63, 40)
-3. 25 Hz multi-stage RVQ (K=4, 50 bps per stage):
-   Q=1: bitrate =  50.0 bps | Mel reconstruction SNR =  3.35 dB
-   Q=2: bitrate = 100.0 bps | Mel reconstruction SNR =  6.32 dB
-   Q=3: bitrate = 150.0 bps | Mel reconstruction SNR =  7.98 dB
-   Q=4: bitrate = 200.0 bps | Mel reconstruction SNR =  9.43 dB
-4. Voice-to-Voice (V2V) end-to-end latency comparison:
-   Cascaded pipeline (VAD+ASR+LLM+TTS+Network): 1150 ms
-   Native full-duplex (Codec+Dual-Stream+Causal Vocoder+Network): 320 ms (3.59x faster)
+  16 kHz Synthetic Vowel Waveform (40,960 samples, 2.56 s; f0 + /a/->/i/->/u/->/e/)
+        |
+        v  25 ms Hann window (N_fft=400), 10 ms hop (H=160), 40-band HTK Mel filterbank
+  100 Hz Log-Mel Spectrogram (40 x 254 frames) -----> 100 Hz fidelity reference ref
+        |
+        v  2x temporal average pooling (pool=2 -> 20 ms token hop)
+   50 Hz Acoustic Frames (127 frames x 40 dims, zero-mean centered)
+        |
+        v  Q = 1, 2, 4, 8 Residual Vector Quantization stages (K = 2^3 = 8 centroids)
+  Multi-Stage Token Stream ----> Bitrate (kbps), 100 Hz Mel SNR (dB), staircase delay (ms)
+        |
+        v  End-to-End Time-to-First-Audio (TTFA) Turn-Taking Budget
+  Cascaded Pipeline (1150 ms)  vs.  Native Full-Duplex Dual-Stream (320 ms, 3.59x faster)
 ```
 
-These four items capture the core tensions of the entire book. Items 1 and 2 illustrate rate convergence from a 16,000 Hz waveform to a 100 Hz Log-Mel spectrogram and then to 25 Hz frames.
+Before executing the script, work through three quick pencil-and-paper predictions:
 
-Item 3 shows how residual vector quantization (RVQ) improves reconstruction SNR from 3.35 dB to 9.43 dB as stages accumulate, while per-stage gains narrow from +2.97 dB down to +1.45 dB. Item 4 highlights the structural latency gap between serial cascaded stages and causal dual-stream execution.
+1. **Nyquist frequency and frame hop**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, the highest alias-free frequency is the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_{\mathrm{tok}} = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
+2. **RVQ bitrate, staircase delay, and PCM baseline**: Each codebook holds $K = 2^b = 2^3 = 8$ centroids ($\log_2 K = 3\ \mathrm{bits}$). Stacking $Q$ residual stages gives theoretical bitrate and full-staircase delay-pattern wait time:
 
-Next, run the 16 zero-GPU foundational math exercises from Chapter 0 together with the automated unit-test suite to verify that your local workbench is healthy:
+$$
+R = f_{\mathrm{tok}} \cdot Q \cdot \log_2 K = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
+\Delta L_{\mathrm{delay}} = \frac{Q - 1}{f_{\mathrm{tok}}}.
+$$
 
-```bash
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
-.venv/bin/python -m unittest discover -s tests -v
+Evaluating $Q \in \{1, 2, 4, 8\}$ predicts bitrates of **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$** with staircase delays of **$0.0$, $20.0$, $60.0$, and $140.0\ \mathrm{ms}$**. Compared to uncompressed $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ achieves over $200\times$ bitrate compression.
+
+3. **Cascaded vs. native full-duplex TTFA budget**: A half-duplex cascade waits serially through endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. A native full-duplex model advances causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $320\ \mathrm{ms}$:
+
+$$
+\frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
+$$
+
+Save the complete standalone script below as `first_omni_lab.py` and run `.venv/bin/python first_omni_lab.py` from the repository root (in Windows PowerShell, use `.\.venv\Scripts\python.exe first_omni_lab.py`):
+
+```python
+import numpy as np
+
+fs, dur, n_fft, hop, n_mels = 16000, 2.56, 400, 160, 40
+pool, bits, q_max, vad_eot = 2, 3, 8, 300.0
+rng = np.random.default_rng(2026)
+
+# 1. Deterministic 16 kHz voiced vowel trajectory (/a/ -> /i/ -> /u/ -> /e/)
+n = int(round(fs * dur))
+t = np.arange(n, dtype=np.float64) / fs
+f0 = 135.0 + 35.0 * np.sin(2 * np.pi * 0.75 * t) + 12.0 * np.cos(2 * np.pi * 1.9 * t)
+phase = 2 * np.pi * np.cumsum(f0) / fs
+f1, f2, f3 = [np.interp(t, [0, 0.85, 1.71, dur], v) for v in (
+    [730, 270, 300, 530], [1090, 2290, 870, 1840], [2440, 3010, 2240, 2480])]
+wav = sum((1 / (1 + ((h * f0 - f1) / 85) ** 2) + 1 / (1 + ((h * f0 - f2) / 115) ** 2)
+           + 1 / (1 + ((h * f0 - f3) / 175) ** 2)) / (h ** 0.7) * np.sin(h * phase) for h in range(1, 28))
+wav += 0.025 * np.std(wav) * rng.standard_normal(n)
+wav = 0.7 * wav / (np.max(np.abs(wav)) + 1e-12)
+
+# 2. 100 Hz Log-Mel spectrogram -> temporal pooling to f_tok = (fs / hop) / pool
+win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n_fft) / n_fft)
+n_frames = 1 + (n - n_fft) // hop
+frames = np.lib.stride_tricks.sliding_window_view(wav, n_fft)[::hop][:n_frames] * win
+power = np.abs(np.fft.rfft(frames, n=n_fft, axis=1).T) ** 2
+mel_pts = np.linspace(0.0, 2595.0 * np.log10(1.0 + fs / 1400.0), n_mels + 2)
+hz_pts, freqs = 700.0 * (10.0 ** (mel_pts / 2595.0) - 1.0), np.linspace(0.0, fs / 2.0, n_fft // 2 + 1)
+fb = np.maximum(0.0, np.minimum(
+    (freqs[None, :] - hz_pts[:-2, None]) / np.maximum(hz_pts[1:-1, None] - hz_pts[:-2, None], 1e-12),
+    (hz_pts[2:, None] - freqs[None, :]) / np.maximum(hz_pts[2:, None] - hz_pts[1:-1, None], 1e-12)))
+log_mel = np.log(np.maximum(fb @ power, 1e-10))
+f_tok, t_tok = (fs / hop) / pool, n_frames // pool
+ref = log_mel[:, : t_tok * pool]
+ref -= ref.mean(axis=1, keepdims=True)
+x = ref.reshape(n_mels, t_tok, pool).mean(axis=2).T
+
+# 3. Deterministic multi-stage RVQ (Q = 1..q_max, codebook size K = 2**bits)
+k_size, sig_pow = 1 << bits, float(np.mean(ref ** 2))
+residual, recon = x.copy(), np.zeros_like(x)
+print(f"Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} Hz ({t_tok} frames, K={k_size})")
+for q in range(1, q_max + 1):
+    cb = residual[rng.choice(t_tok, size=k_size, replace=False)].copy()
+    for _ in range(12):
+        idx = np.argmin(np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1), axis=-1)
+        for c in range(k_size):
+            if np.any(idx == c): cb[c] = residual[idx == c].mean(axis=0)
+    q_vec = cb[np.argmin(np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1), axis=-1)]
+    recon += q_vec; residual -= q_vec
+    if q in (1, 2, 4, 8) or q == q_max:
+        snr = 10.0 * np.log10(sig_pow / max(float(np.mean((ref - np.repeat(recon.T, pool, axis=1)) ** 2)), 1e-12))
+        print(f"  Q={q} | bitrate={f_tok * q * bits / 1000.0:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={(q - 1) * 1000 / f_tok:5.1f} ms")
+
+# 4. Turn-taking TTFA latency budget: Cascaded vs Native Full-Duplex
+cascaded_ms, duplex_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0, 80.0 + 100.0 + 60.0 + 80.0
+print(f"TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | Speedup={cascaded_ms / duplex_ms:.2f}x")
 ```
 
-### Change One Line: Four Quick Exploration Tasks
+With the fixed seed (`seed=2026`) and default settings above, the script prints the exact verified output below:
 
-If you have a few spare minutes, modify one parameter at a time in a temporary copy of `quickstart_demo.py` to test your intuition:
+```text
+Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
+  Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | delay=  0.0 ms
+  Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | delay= 20.0 ms
+  Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | delay= 60.0 ms
+  Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | delay=140.0 ms
+TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
+```
 
-| Parameter Change | Expected Observation | Deep-Dive Chapter |
+If `sliding_window_view`, HTK Mel filterbanks, or residual quantization are new to you, these four rows explain each block cleanly:
+
+| Code Block | Role | Beginner Reading Tip |
 |---|---|---|
-| Change `k=4` to `k=8` (3 bits per stage) | Bitrate rises to 75 bps per stage; reconstruction SNR improves sharply at the same depth, with a larger vocabulary | Chapter 3 |
-| Change `hop_length=160` to `320` (20 ms hop) | Mel frame rate halves to 50 Hz, coarsening temporal resolution | Chapter 2 |
-| Increase cascaded `VAD_EOT` from 300 to 700 ms | Total latency jumps to 1550 ms, illustrating why endpointing often dominates the critical path | Chapters 9–10 |
-| Set `duration_s` to 10.0 s and count 25 Hz frames | Just 10 seconds produces 250 frames; extrapolate the context pressure for a 1-hour recording | Chapters 4 & 12 |
+| Block 1 (`f0 / f1..f3 / wav`) | Synthesizes a 16 kHz voiced four-vowel formant trajectory | Modulates 27 harmonics with three smoothly moving vocal-tract resonances plus light aspiration noise |
+| Block 2 (`frames / fb / ref, x`) | Computes a 100 Hz Log-Mel spectrogram and pools to 50 Hz | Applies a periodic Hann window, takes `rfft` power, and multiplies by 40 triangular Mel bands; keeps `ref` so SNR always scores against the same 100 Hz target |
+| Block 3 (`cb / residual / recon`) | Fits sequential residual codebooks and logs SNR & delay | Each stage clusters only the remaining `residual` via $k$-means, sums `recon`, and upsamples back to 100 Hz with `np.repeat` |
+| Block 4 (`cascaded_ms / duplex_ms`) | Tallies cascaded vs. native full-duplex TTFA budgets | Contrasts serial waiting across VAD/ASR/LLM/TTS against causal dual-stream stepping |
+
+Keep three physical takeaways from these six lines of output:
+
+1. **Three-stage rate convergence anchors every audio LM**: The same $2.56\ \mathrm{s}$ utterance shrinks from $40960$ samples at $16\ \mathrm{kHz}$ to $254$ frames at $100\ \mathrm{Hz}$ and $127$ pooled tokens at $50\ \mathrm{Hz}$. Every step down slashes quadratic Transformer attention cost, while coarsening temporal detail.
+2. **RVQ raises fidelity with diminishing marginal gains and growing delay**: Moving from $Q=1$ to $Q=2$ adds `+2.13 dB`, $Q=2 \to 4$ averages `+1.62 dB`/stage, and $Q=4 \to 8$ averages only `+0.74 dB`/stage—while full staircase delay climbs from `0.0 ms` to `140.0 ms`. Separating semantic content into stage 1 and acoustic detail into later stages is the core topic of [Chapter 3](03_neural-codecs-tokenizers.md) and [Chapter 4](04_multistream-omni-architectures.md).
+3. **Serial waiting—not single-step compute—builds the half-duplex wall**: Even with an identical `80 ms` network buffer, the cascaded VAD hangover alone (`300 ms`) nearly equals the entire native full-duplex budget (`320 ms`).
+
+### Change One Line: Four Verified Intuition Experiments
+
+Starting from the original script each time, change **one parameter** on line 4 and re-run to verify four system laws directly on your machine:
+
+| One-Line Edit (from Original Script) | Verified Output | System Principle Revealed (Chapter Link) |
+|---|---|---|
+| Change `q_max = 8` to `q_max = 1` | Bitrate drops $8\times$ (`1.20` → `0.15 kbps`) and delay drops to `0.0 ms`, but 100 Hz Mel SNR falls `-8.33 dB` (`15.19` → `6.86 dB`) | Single-stage VQ maximizes compression and removes staircase delay, but strips timbre and pitch detail ([Ch. 3 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)) |
+| Change `pool = 2` to `pool = 8` (`50.0 Hz` → `12.5 Hz`) | Frame count drops from `127` to `31`, $Q=8$ bitrate drops $4\times$ (`1.20` → `0.30 kbps`), 100 Hz Mel SNR drops `-2.13 dB` (`15.19` → `13.06 dB`), and staircase delay jumps $4\times$ (`140.0` → `560.0 ms`) | Ultra-low frame rates slash backbone context length, but 80 ms frames make full staircase delay prohibitive, motivating $\Delta=1$ or Depth Transformers ([Ch. 4 §4.2](04_multistream-omni-architectures.md#sec-4-2)) |
+| Change `bits = 3` to `bits = 2` ($K=8 \to 4$) | At $Q=8$, bitrate falls by one-third (`1.20` → `0.80 kbps`) and 100 Hz Mel SNR drops `-2.98 dB` (`15.19` → `12.21 dB`); at $Q=1$, SNR drops from `6.86` to `3.71 dB` | Removing one bit per stage halves codebook capacity $K = 2^b$, sharply coarsening stage-1 acoustic clustering ([Ch. 0 §0.3](00_math-foundations.md#sec-0-3), [Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)) |
+| Change `vad_eot = 300.0` to `vad_eot = 700.0` | Cascaded TTFA jumps `+400 ms` (`1150` → `1550 ms`) while full-duplex remains `320 ms`, widening speedup from `3.59x` to `4.84x` | Conservative silence hangover reduces premature cutoffs but locks conversations behind a sluggish pause, motivating semantic EOT ([Ch. 9 §9.2](09_full-duplex-dialogue.md#sec-9-2), [Ch. 10 §10.2](10_voice-agent-engineering.md#sec-10-2)) |
 
 ---
 
-## 4. Next-Step Study Paths & One-Page Quick Reference
+## 3. Time-Budget Study Paths & Smoke-Test Reading Guide
 
-Choose the track below that best fits your background and goals:
+Core prerequisites progress strictly linearly inside [Chapter 0](00_math-foundations.md) (**Gate 1A → 1B → 2a → 2b**, zero forward jumps). Specialized **Gate 3** tools (audio RL, discrete diffusion, FOA acoustics, Hessian quantization) live in [Appendix C](21_appendix-advanced-math.md)—skip them on your first pass and consult on demand.
 
-- **Track A (Weekend Architecture & Decision Overview, 6–8 hours)**: Finish this guide → Chapter 0 Gate 1A → Chapter 1 (six paradigms) → Chapters 9–10 (full-duplex experience, latency budgets, per-minute cost) → Chapter 13 (evaluation red lines and selection tree).
-- **Track B (Core Algorithm & Voice Agent Engineer, 6-week main track)**: Progress sequentially through Gate 1A → Chapter 1 → Gate 1B → Chapter 2 → Gate 2a → Chapter 3 → Gate 2b → Chapters 4–13 (skip advanced optional subsections and Appendix C on your first pass).
-- **Track C (Frontier Researcher & Full-Book Study)**: Build on Track B by consulting Appendix C (Gate 3 math toolbox) on demand, reading the five frontier extensions in Chapters 14–18, and running real GPU recipes from the [Layer-2 Source Code & GPU Reproduction Handbooks](../codes/chapters/ch00/research_en/README.md).
+| Study Track | Time Budget | Exact Reading Path | What You Gain |
+|---|---|---|---|
+| **Fast 1-Weekend Track** | ~6–8 hours (1 weekend) | This guide → [Ch. 0 Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Chapters 9–10](09_full-duplex-dialogue.md) → [Chapter 13](13_evaluation-benchmarks-selection.md) | Clear mental model of rate mismatch, six paradigms, full-duplex latency, unit economics, and evaluation red lines |
+| **Core 2-Week Engineer Track** | ~2 weeks focused study | [Gate 1A](00_math-foundations.md#sec-0-1) → [Ch. 1](01_problem-definition.md) → [Gate 1B](00_math-foundations.md#sec-0-2) → [Ch. 2](02_acoustic-frontends-ssl.md) → [Gate 2a](00_math-foundations.md#sec-0-3) → [Ch. 3](03_neural-codecs-tokenizers.md) → [Gate 2b](00_math-foundations.md#sec-0-4) → [Chapters 4–13](04_multistream-omni-architectures.md) (skip optional advanced sections and Appendix C first pass) | End-to-end command of codecs, omni backbones, ASR/TTS/reasoning, full-duplex barge-in, quantization, and serving |
+| **Deep Full-Book Research Track** | Extended study & reproduction | Core Track + [Appendix C Gate 3](21_appendix-advanced-math.md) + [Extension Chapters 14–18](14_spatial-array-enhancement-bridge.md) + [7 Layer-2 GPU Handbooks](../codes/chapters/ch00/research_en/README.md) | Mastery of mic-array bridging, continuous & diffusion LMs, watermarking, embodied AV, tonal/clinical speech, and GPU recipes |
 
-Whenever you need to double-check notation conventions or the complete document index, return to the [Overview & Navigation](00_overview.md).
+Inspect plots and anchor calculations before algebra; look up unfamiliar symbols in [Appendix A](19_appendix-symbols-math.md), and consult the six-level fault-triage table in [Appendix B §20.3](20_appendix-guide.md#sec-20-3) when debugging streaming latency, clicks, or quantization drops.
+
+### Audio Listening Safety & Smoke-Test Reading Guide
+
+> **Scope & Listening Safety Note**: Lower your device volume before opening any of the 102 companion `.wav` clips—pure tones, clicks, and buzz counterexamples sound louder than speech. Each A/B pair locks export gain to isolate one physical mechanism; headphones are recommended for stereo full-duplex (Case 02) and binaural FOA (Lab 6 Panel B).
+
+Copy any command below from the repository root to verify the starter demo, Chapter 0 exercises, unit tests, strict style lint, or portable CI (replace `.venv/bin/python` with `.\.venv\Scripts\python.exe` in Windows PowerShell):
+
+```bash
+.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/run_portable_ci.py
+```
+
+On your first run, check these landmarks to confirm a healthy local workbench:
+
+- **`quickstart_demo` (Figure 0 source)**: Prints `40960` waveform samples, `shape=(40, 254)` Log-Mel pooled to 25 Hz `shape=(63, 40)`, $Q=1\text{--}4$ ($K=4$, 50–200 bps) Mel SNR climbing `3.35` → `9.43 dB`, and cascaded `1150 ms` vs. full-duplex `320 ms` (`3.59x`).
+- **`chapter00_exercises` (16 zero-GPU problems)**: Verify `E00-01` (`49.9257 / 98.0905 dB`), `E00-04` STFT error `6.66e-16`, `E00-10` RoPE error `4.44e-16`, `E00-13` exact CTC prob `0.8`, and `E00-16` KV cache `147456` bytes.
+- **`run_portable_ci.py` (portable CI gate)**: Chains chapter anchors, language bars, strict ZH/EN style lint, all chapter experiment scripts, audio manifest `--check`, unit tests, and ZH/EN quality gates; each stage prints `<<< [Stage] OK`, ending with `ALL PORTABLE CI GATES PASSED`.
+
+Full entry points for all 331 exercises, 102 WAV clips, and 6 interactive browser labs live in the [Exercises, Audio & Labs Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md). Your workbench is ready—continue into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) or [Chapter 1](01_problem-definition.md).
+
+---
+
+> 📄 Page Info: 0 figures | Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0 Math, Signal & Deep Learning Foundations](00_math-foundations.md)

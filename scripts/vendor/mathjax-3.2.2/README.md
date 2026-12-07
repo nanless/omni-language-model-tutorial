@@ -1,8 +1,8 @@
-# MathJax 3.2.2 与 SRE 4.0.6：合订 PDF 的离线公式资源
+# MathJax 3.2.2 与 SRE 4.0.6：静态站点与合订 PDF 的离线公式资源
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-本目录供 `scripts/build_pdf.py` 与 `scripts/build_pdf_en.py` 打印中英双语合订本使用。当前公式由 MathJax 3.2.2 生成 SVG 字形，并用 Speech Rule Engine（SRE）4.0.6 的英文规则描述完整 MathML 结构。网页站点仍由自身构建器加载在线公式资源。这里固定版本用于复现，不声称它们是最新版本。
+本目录由离线静态课程站（`site/`、`site_en/`）与双语标签化 A4 合订本 PDF（`dist/omni-lm-tutorial*.pdf`）直接加载，零外部 CDN 依赖；对应构建脚本为 `scripts/build_site{,_en}.py` 与 `scripts/build_pdf{,_en}.py`。公式均由本目录固化的 MathJax 3.2.2 SVG 资源渲染，合订本 PDF 另由 Speech Rule Engine（SRE）4.0.6 英文规则描述完整 MathML 结构。这里固定版本用于确定性复现，不声称它们是最新版本。
 
 ## 官方来源与许可
 

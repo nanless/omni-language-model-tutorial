@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "figure": "fig35_ch07_clap_infonce_matrix.png",
+  "chapter": "ch07",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "labels": [
+      "人声朗读",
+      "钢琴独奏",
+      "雨声环境",
+      "狗吠声",
+      "警笛长鸣",
+      "脚步声"
+    ],
+    "diag_sim_mean": 0.87166667,
+    "off_diag_sim_max": 0.34,
+    "hard_neg_grad_peak_tau": 0.29418369,
+    "hard_neg_grad_peak_val": 0.39153838,
+    "sample_losses": {
+      "tau_0.05": 1.962e-05,
+      "tau_0.07": 0.00045227,
+      "tau_0.20": 0.15272439,
+      "tau_0.50": 0.80953508
+    }
+  }
+}

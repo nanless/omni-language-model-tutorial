@@ -240,8 +240,114 @@ def unshield_math(html, repo):
     return re.sub(re.escape(repo.prefix) + r"(\d+)@@", restore, html)
 
 
+_BQ_LINE_RE = re.compile(r"^([ \t]*>(?:[ \t]*>)*)(.*)$")
+_BQ_FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+_BQ_LIST_ITEM_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+\.)[ \t]+\S")
+_BQ_HR_RE = re.compile(r"^[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$")
+
+
+def normalize_blockquote_lists(text):
+    """Ensure a blank blockquote separator line precedes a list inside a blockquote.
+
+    Python-Markdown merges ``> - item`` or ``> 1. item`` into the preceding
+    blockquote paragraph unless separated by a blank ``>`` line. Applied only
+    outside fenced code blocks and raw ``<pre>``/``<code>`` blocks.
+    """
+    if ">" not in text:
+        return text
+    ranges = _merge_ranges(code_block_ranges(text))
+    starts = [a for a, _ in ranges]
+    ends = [b for _, b in ranges]
+
+    out = []
+    offset = 0
+    bq_fence_char = None
+    bq_fence_len = 0
+    prev_bq_depth = 0
+    prev_bq_nonblank = False
+    in_bq_list = False
+
+    for raw_line in text.splitlines(keepends=True):
+        line_start = offset
+        offset += len(raw_line)
+        if raw_line.endswith("\r\n"):
+            line, eol = raw_line[:-2], "\r\n"
+        elif raw_line.endswith("\n"):
+            line, eol = raw_line[:-1], "\n"
+        elif raw_line.endswith("\r"):
+            line, eol = raw_line[:-1], "\r"
+        else:
+            line, eol = raw_line, ""
+
+        if _inside_sorted_ranges(starts, ends, line_start):
+            prev_bq_depth = 0
+            prev_bq_nonblank = False
+            in_bq_list = False
+            out.append(raw_line)
+            continue
+
+        match = _BQ_LINE_RE.match(line)
+        if not match:
+            bq_fence_char = None
+            bq_fence_len = 0
+            prev_bq_depth = 0
+            prev_bq_nonblank = False
+            in_bq_list = False
+            out.append(raw_line)
+            continue
+
+        prefix, rest = match.group(1), match.group(2)
+        depth = prefix.count(">")
+
+        fence_m = _BQ_FENCE_RE.match(rest)
+        if fence_m:
+            marker = fence_m.group(1)
+            if bq_fence_char is None:
+                bq_fence_char = marker[0]
+                bq_fence_len = len(marker)
+            elif marker[0] == bq_fence_char and len(marker) >= bq_fence_len and rest[fence_m.end():].strip() == "":
+                bq_fence_char = None
+                bq_fence_len = 0
+            prev_bq_depth = depth
+            prev_bq_nonblank = False
+            in_bq_list = False
+            out.append(raw_line)
+            continue
+
+        if bq_fence_char is not None:
+            out.append(raw_line)
+            continue
+
+        if not rest.strip():
+            prev_bq_depth = depth
+            prev_bq_nonblank = False
+            in_bq_list = False
+            out.append(raw_line)
+            continue
+
+        is_hr = bool(_BQ_HR_RE.match(rest))
+        is_list_item = (not is_hr) and bool(_BQ_LIST_ITEM_RE.match(rest))
+
+        if is_list_item:
+            if prev_bq_nonblank and prev_bq_depth == depth and not in_bq_list:
+                out.append(prefix + (eol or "\n"))
+            in_bq_list = True
+            prev_bq_nonblank = True
+        else:
+            if depth != prev_bq_depth or rest.lstrip().startswith("#"):
+                in_bq_list = False
+            if not in_bq_list:
+                prev_bq_nonblank = not is_hr
+
+        prev_bq_depth = depth
+        out.append(raw_line)
+
+    return "".join(out)
+
+
 def render_markdown(text):
     protected, repo = shield_math(text)
+    protected = normalize_blockquote_lists(protected)
     html = markdown.markdown(protected, extensions=MARKDOWN_EXTENSIONS)
     return unshield_math(html, repo)
 

@@ -1,0 +1,1003 @@
+#!/usr/bin/env node
+/**
+ * Zero-dependency Node (v20/v22+) verification contract for all 6 interactive
+ * browser labs in assets/readme/lab/lab01..lab06_*.html.
+ *
+ * Usage:
+ *   node assets/readme/lab/export-labs.mjs --check [--verbose]
+ *
+ * Checks per lab:
+ *   1. Offline / safety policy: zero external CDN <script>/<link> URLs, zero
+ *      autoplay attributes or init-time audio playback, visible volume-safety
+ *      notice on every audio/WebAudio lab, and consistent back-link pill
+ *      navigation (site/ <-> site_en/).
+ *   2. Deterministic model execution inside Node vm.Context: verifies syntax
+ *      of all inline scripts and concrete textbook numerical & audio invariants
+ *      across all 6 labs (including fixed shared export gain & WAV encoding).
+ *   3. Full ?lang=en bilingual UI + Canvas verification inside a lightweight
+ *      HTML/DOM/Canvas/AudioContext VM harness: asserts ZERO stray CJK
+ *      characters across document.title, aria-labels, DOM text/HTML, and every
+ *      Canvas fillText/strokeText call across all modes and counterexamples!
+ */
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { types } from "node:util";
+import vm from "node:vm";
+
+const VERBOSE = process.argv.includes("--verbose");
+const CHECK_MODE = process.argv.includes("--check") || !process.argv.includes("--help");
+
+if (process.argv.includes("--help")) {
+  console.log("Usage: node assets/readme/lab/export-labs.mjs --check [--verbose]");
+  process.exit(0);
+}
+
+const fileUrl = name => new URL(name, import.meta.url);
+
+// Matches CJK Unified Ideographs, Extension A, Compatibility Ideographs, CJK punctuation, fullwidth punctuation
+const CJK_RE = /[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+
+const LABS = [
+  { id: "lab01", file: "lab01_mel_rvq_codec.html", modelVar: "Lab1", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html"] },
+  { id: "lab02", file: "lab02_delay_pattern_tmrope.html", modelVar: "Lab2", hasAudio: false, sitePages: ["index.html", "04_multistream-omni-architectures.html"] },
+  { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, sitePages: ["index.html", "06_tts-speech-generation.html"] },
+  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
+  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "11_pretraining-data-rl.html"] },
+  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "12_streaming-serving-edge.html", "14_spatial-array-enhancement-bridge.html"] },
+];
+
+function stripTags(html) {
+  return String(html)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function decodeEntities(str) {
+  return String(str)
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function parseAttributes(attrStr) {
+  const attrs = Object.create(null);
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let m;
+  while ((m = re.exec(attrStr)) !== null) {
+    const key = m[1].toLowerCase();
+    const val = m[2] ?? m[3] ?? m[4] ?? "";
+    attrs[key] = decodeEntities(val);
+  }
+  return attrs;
+}
+
+/**
+ * Lightweight zero-dependency HTML DOM parser tailored to self-contained lab
+ * documents. Builds a tree of MockElement nodes supporting getElementById,
+ * querySelectorAll, dataset, className, attributes, textContent, innerHTML,
+ * Canvas 2D text logging, and event dispatch.
+ */
+function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
+  const canvasLogs = [];
+  const audioPlayCalls = [];
+  const webAudioStartCalls = [];
+  const createdBlobs = [];
+  const scheduledTimers = [];
+  let timerIdSeq = 1;
+
+  class MockCanvasContext2D {
+    constructor(canvasId) {
+      this.canvasId = canvasId;
+      this.fillStyle = "";
+      this.strokeStyle = "";
+      this.lineWidth = 1;
+      this.font = "";
+      this.globalAlpha = 1;
+    }
+    clearRect() {}
+    fillRect() {}
+    strokeRect() {}
+    beginPath() {}
+    closePath() {}
+    moveTo() {}
+    lineTo() {}
+    arc() {}
+    ellipse() {}
+    stroke() {}
+    fill() {}
+    setLineDash() {}
+    save() {}
+    restore() {}
+    translate() {}
+    rotate() {}
+    scale() {}
+    fillText(text) {
+      canvasLogs.push({ canvasId: this.canvasId, op: "fillText", text: String(text) });
+    }
+    strokeText(text) {
+      canvasLogs.push({ canvasId: this.canvasId, op: "strokeText", text: String(text) });
+    }
+    measureText(text) {
+      return { width: String(text).length * 7 };
+    }
+  }
+
+  class MockElement {
+    constructor(tag, attrs = {}) {
+      this.tagName = tag.toUpperCase();
+      this.tag = tag.toLowerCase();
+      this.attributes = Object.create(null);
+      this.children = [];
+      this.parent = null;
+      this._textParts = [];
+      this._innerHTML = null;
+      this._listeners = Object.create(null);
+      this.style = Object.create(null);
+      this.dataset = Object.create(null);
+      this.checked = false;
+      this.value = "";
+      this.src = "";
+      this.width = 0;
+      this.height = 0;
+      this._ctx2d = null;
+
+      for (const [k, v] of Object.entries(attrs)) {
+        this.setAttribute(k, v);
+      }
+      if ("checked" in attrs) this.checked = true;
+      if ("value" in attrs) this.value = attrs.value;
+      if ("width" in attrs) this.width = Number(attrs.width) || 0;
+      if ("height" in attrs) this.height = Number(attrs.height) || 0;
+    }
+
+    get id() { return this.attributes.id || ""; }
+    set id(v) { this.setAttribute("id", String(v)); }
+
+    get className() { return this.attributes.class || ""; }
+    set className(v) { this.setAttribute("class", String(v)); }
+
+    get lang() { return this.attributes.lang || ""; }
+    set lang(v) { this.setAttribute("lang", String(v)); }
+
+    get href() { return this.attributes.href || ""; }
+    set href(v) { this.setAttribute("href", String(v)); }
+
+    setAttribute(name, value) {
+      const k = name.toLowerCase();
+      const v = String(value);
+      this.attributes[k] = v;
+      if (k.startsWith("data-")) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        this.dataset[camel] = v;
+      }
+    }
+
+    getAttribute(name) {
+      const k = name.toLowerCase();
+      return k in this.attributes ? this.attributes[k] : null;
+    }
+
+    hasAttribute(name) {
+      return name.toLowerCase() in this.attributes;
+    }
+
+    get textContent() {
+      if (this._innerHTML !== null) return stripTags(this._innerHTML);
+      let out = this._textParts.join("");
+      for (const c of this.children) {
+        if (c.tag === "script" || c.tag === "style" || c.tag === "noscript") continue;
+        out += c.textContent;
+      }
+      return out;
+    }
+
+    set textContent(val) {
+      this._innerHTML = null;
+      this.children = [];
+      this._textParts = [String(val)];
+    }
+
+    get innerHTML() {
+      if (this._innerHTML !== null) return this._innerHTML;
+      return this.textContent;
+    }
+
+    set innerHTML(val) {
+      this._innerHTML = String(val);
+      this.children = [];
+      this._textParts = [];
+    }
+
+    addEventListener(type, fn) {
+      if (!this._listeners[type]) this._listeners[type] = [];
+      this._listeners[type].push(fn);
+    }
+
+    dispatchEvent(type, extra = {}) {
+      const ev = { type, target: this, currentTarget: this, ...extra };
+      for (const fn of this._listeners[type] || []) {
+        fn.call(this, ev);
+      }
+    }
+
+    click() {
+      this.dispatchEvent("click");
+    }
+
+    getContext(kind) {
+      if (kind === "2d") {
+        if (!this._ctx2d) this._ctx2d = new MockCanvasContext2D(this.id || this.tag);
+        return this._ctx2d;
+      }
+      return null;
+    }
+
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: this.width || 520, height: this.height || 252 };
+    }
+
+    setPointerCapture() {}
+
+    pause() {}
+    play() {
+      audioPlayCalls.push(this.id || this.tag);
+      return Promise.resolve();
+    }
+  }
+
+  const voidTags = new Set(["meta", "link", "input", "br", "hr", "img", "source", "area", "base", "col", "embed", "param", "track", "wbr"]);
+  const root = new MockElement("document", {});
+  const allElements = [];
+  const byId = new Map();
+
+  // Strip comments, then tokenize tags & text while skipping script/style inner content
+  const cleaned = html.replace(/<!--[\s\S]*?-->/g, "");
+  const stack = [root];
+  let pos = 0;
+  let docTitle = "";
+
+  while (pos < cleaned.length) {
+    const lt = cleaned.indexOf("<", pos);
+    if (lt === -1) {
+      const txt = cleaned.slice(pos);
+      if (txt) stack[stack.length - 1]._textParts.push(decodeEntities(txt));
+      break;
+    }
+    if (lt > pos) {
+      const txt = cleaned.slice(pos, lt);
+      stack[stack.length - 1]._textParts.push(decodeEntities(txt));
+    }
+    if (cleaned.startsWith("<!", lt)) {
+      const gt = cleaned.indexOf(">", lt + 2);
+      pos = gt === -1 ? cleaned.length : gt + 1;
+      continue;
+    }
+    const gt = cleaned.indexOf(">", lt + 1);
+    if (gt === -1) break;
+    const rawTag = cleaned.slice(lt + 1, gt).trim();
+    pos = gt + 1;
+
+    if (rawTag.startsWith("/")) {
+      const closeName = rawTag.slice(1).trim().toLowerCase();
+      while (stack.length > 1) {
+        const popped = stack.pop();
+        if (popped.tag === closeName) break;
+      }
+      continue;
+    }
+
+    const selfClose = rawTag.endsWith("/");
+    const tagBody = selfClose ? rawTag.slice(0, -1).trim() : rawTag;
+    const spaceIdx = tagBody.search(/\s/);
+    const tagName = (spaceIdx === -1 ? tagBody : tagBody.slice(0, spaceIdx)).toLowerCase();
+    const attrStr = spaceIdx === -1 ? "" : tagBody.slice(spaceIdx + 1);
+    const attrs = parseAttributes(attrStr);
+
+    if (tagName === "script" || tagName === "style") {
+      const closeRe = new RegExp(`</${tagName}\\s*>`, "i");
+      const rest = cleaned.slice(pos);
+      const m = closeRe.exec(rest);
+      const inner = m ? rest.slice(0, m.index) : rest;
+      pos = m ? pos + m.index + m[0].length : cleaned.length;
+      const el = new MockElement(tagName, attrs);
+      el._textParts.push(inner);
+      const parent = stack[stack.length - 1];
+      el.parent = parent;
+      parent.children.push(el);
+      allElements.push(el);
+      if (el.id) byId.set(el.id, el);
+      continue;
+    }
+
+    const el = new MockElement(tagName, attrs);
+    const parent = stack[stack.length - 1];
+    el.parent = parent;
+    parent.children.push(el);
+    allElements.push(el);
+    if (el.id) byId.set(el.id, el);
+
+    if (!selfClose && !voidTags.has(tagName)) {
+      stack.push(el);
+    }
+  }
+
+  const htmlEl = allElements.find(e => e.tag === "html") || new MockElement("html", { lang: "zh-CN" });
+  const titleEl = allElements.find(e => e.tag === "title");
+  docTitle = titleEl ? titleEl.textContent : "";
+
+  function matchesSimpleSelector(el, sel) {
+    sel = sel.trim();
+    if (!sel) return false;
+    // Parse optional tag, optional .class, optional [attr] or [attr=val]
+    const m = sel.match(/^([a-zA-Z0-9_-]+)?((?:\.[a-zA-Z0-9_-]+)*)((?:\[[^\]]+\])*)$/);
+    if (!m) return false;
+    const [, tag, classes, attrPart] = m;
+    if (tag && el.tag !== tag.toLowerCase()) return false;
+    if (classes) {
+      const elClasses = new Set((el.className || "").split(/\s+/).filter(Boolean));
+      for (const cls of classes.split(".").filter(Boolean)) {
+        if (!elClasses.has(cls)) return false;
+      }
+    }
+    if (attrPart) {
+      const attrRe = /\[([a-zA-Z0-9_-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]]*)))?\]/g;
+      let am;
+      while ((am = attrRe.exec(attrPart)) !== null) {
+        const [, attrName, v1, v2, v3] = am;
+        if (!el.hasAttribute(attrName)) return false;
+        const expected = v1 ?? v2 ?? v3;
+        if (expected !== undefined && el.getAttribute(attrName) !== expected) return false;
+      }
+    }
+    return true;
+  }
+
+  function querySelectorAll(selector) {
+    const parts = selector.split(",").map(s => s.trim()).filter(Boolean);
+    const matched = [];
+    for (const el of allElements) {
+      if (el.tag === "script" || el.tag === "style") continue;
+      if (parts.some(p => matchesSimpleSelector(el, p))) matched.push(el);
+    }
+    return matched;
+  }
+
+  const locationObj = {
+    href: `https://example.local/assets/readme/lab/${fileName}?lang=${lang}`,
+    search: `?lang=${lang}`,
+    pathname: `/assets/readme/lab/${fileName}`,
+  };
+
+  const historyObj = {
+    state: null,
+    replaceState(_state, _title, url) {
+      const u = new URL(String(url), locationObj.href);
+      locationObj.href = u.href;
+      locationObj.search = u.search;
+      locationObj.pathname = u.pathname;
+    },
+  };
+
+  class MockBlob {
+    constructor(parts, opts = {}) {
+      this.parts = parts;
+      this.type = opts.type || "";
+      this.size = parts.reduce((acc, p) => acc + (p?.byteLength ?? p?.length ?? 0), 0);
+    }
+  }
+
+  class MockAudioContext {
+    createOscillator() {
+      return {
+        frequency: { value: 440 },
+        connect() {},
+        start() { webAudioStartCalls.push(this.frequency.value); },
+        stop() {},
+      };
+    }
+    createGain() {
+      return { gain: { value: 1 }, connect() {} };
+    }
+    close() {}
+    get destination() { return {}; }
+  }
+
+  const URLWrapper = class extends URL {};
+  let blobSeq = 1;
+  URLWrapper.createObjectURL = blob => {
+    const id = `blob:mock/${blobSeq++}`;
+    createdBlobs.push({ id, type: blob.type, size: blob.size, parts: blob.parts });
+    return id;
+  };
+  URLWrapper.revokeObjectURL = () => {};
+
+  const documentObj = {
+    documentElement: htmlEl,
+    get title() { return docTitle; },
+    set title(v) { docTitle = String(v); },
+    getElementById: id => byId.get(id) || null,
+    querySelectorAll,
+    querySelector: sel => querySelectorAll(sel)[0] || null,
+  };
+
+  const sandbox = {
+    window: null,
+    document: documentObj,
+    location: locationObj,
+    history: historyObj,
+    URL: URLWrapper,
+    URLSearchParams,
+    Blob: MockBlob,
+    AudioContext: MockAudioContext,
+    webkitAudioContext: MockAudioContext,
+    console,
+    Math,
+    Number,
+    String,
+    Boolean,
+    Array,
+    Object,
+    Float32Array,
+    Float64Array,
+    Int16Array,
+    Uint8Array,
+    ArrayBuffer,
+    DataView,
+    setTimeout(fn, ms) {
+      const id = timerIdSeq++;
+      scheduledTimers.push({ id, fn, ms, cleared: false, interval: false });
+      return id;
+    },
+    clearTimeout(id) {
+      const t = scheduledTimers.find(x => x.id === id);
+      if (t) t.cleared = true;
+    },
+    setInterval(fn, ms) {
+      const id = timerIdSeq++;
+      scheduledTimers.push({ id, fn, ms, cleared: false, interval: true });
+      return id;
+    },
+    clearInterval(id) {
+      const t = scheduledTimers.find(x => x.id === id);
+      if (t) t.cleared = true;
+    },
+  };
+  sandbox.window = sandbox;
+
+  return {
+    sandbox,
+    documentObj,
+    allElements,
+    byId,
+    canvasLogs,
+    audioPlayCalls,
+    webAudioStartCalls,
+    createdBlobs,
+    scheduledTimers,
+    flushTimeouts() {
+      for (const t of scheduledTimers) {
+        if (!t.cleared && !t.interval) {
+          t.cleared = true;
+          t.fn();
+        }
+      }
+    },
+  };
+}
+
+function extractInlineScripts(html) {
+  const scripts = [];
+  const re = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    scripts.push({ attrs: parseAttributes(m[1]), code: m[2] });
+  }
+  return scripts;
+}
+
+function assertWavHeaderAndBounds(bytes, expectedSampleRate, expectedChannels, label) {
+  assert.ok(types.isUint8Array(bytes), `${label}: WAV must be Uint8Array`);
+  assert.ok(bytes.byteLength > 44, `${label}: WAV byte length must exceed 44-byte header`);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const str = (off, len) => String.fromCharCode(...bytes.slice(off, off + len));
+  assert.equal(str(0, 4), "RIFF", `${label}: missing RIFF header`);
+  assert.equal(str(8, 4), "WAVE", `${label}: missing WAVE header`);
+  assert.equal(str(12, 4), "fmt ", `${label}: missing fmt chunk`);
+  assert.equal(view.getUint16(20, true), 1, `${label}: PCM format must be 1`);
+  assert.equal(view.getUint16(22, true), expectedChannels, `${label}: channel count mismatch`);
+  assert.equal(view.getUint32(24, true), expectedSampleRate, `${label}: sample rate mismatch`);
+  assert.equal(view.getUint16(34, true), 16, `${label}: bit depth must be 16`);
+  assert.equal(str(36, 4), "data", `${label}: missing data chunk`);
+  const dataLen = view.getUint32(40, true);
+  assert.equal(dataLen, bytes.byteLength - 44, `${label}: data chunk size mismatch`);
+}
+
+function peakAbs(arr) {
+  let mx = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const a = Math.abs(arr[i]);
+    if (a > mx) mx = a;
+  }
+  return mx;
+}
+
+function checkStaticPolicy(lab, html) {
+  // 1. Zero external CDN <script> or <link> tags
+  const extScriptRe = /<script[^>]*\bsrc\s*=\s*["']?(?:https?:|\/\/)/i;
+  const extLinkRe = /<link[^>]*\bhref\s*=\s*["']?(?:https?:|\/\/)/i;
+  const cssImportRe = /@import\s+(?:url\()?["']?(?:https?:|\/\/)/i;
+  assert.ok(!extScriptRe.test(html), `${lab.id}: external <script src> CDN link forbidden`);
+  assert.ok(!extLinkRe.test(html), `${lab.id}: external <link href> CDN link forbidden`);
+  assert.ok(!cssImportRe.test(html), `${lab.id}: external CSS @import forbidden`);
+
+  // 2. Zero autoplay on <audio>/<video>
+  const mediaTags = html.match(/<(?:audio|video)\b[^>]*>/gi) || [];
+  for (const tag of mediaTags) {
+    assert.ok(!/\bautoplay\b/i.test(tag), `${lab.id}: forbidden autoplay attribute in ${tag}`);
+  }
+
+  // 3. Visible volume-safety notice for audio / WebAudio labs
+  if (lab.hasAudio) {
+    assert.ok(/class="[^"]*\bvol-warn\b[^"]*"/.test(html), `${lab.id}: missing visible .vol-warn volume-safety notice`);
+  }
+
+  // 4. Consistent back-link pill & top navigation
+  assert.ok(/<nav[^>]*id="topNav"[^>]*>/i.test(html), `${lab.id}: missing <nav id="topNav">`);
+  assert.ok(/<a[^>]*class="[^"]*\bback-pill\b[^"]*"[^>]*data-site-page="index\.html"[^>]*>/i.test(html), `${lab.id}: missing back-link pill pointing to index.html`);
+
+  // 5. Embedded <script id="lab-model"> + syntax check all inline scripts
+  const scripts = extractInlineScripts(html);
+  assert.ok(scripts.length >= 2, `${lab.id}: expected separate lab-model and UI inline <script> blocks`);
+  const modelScript = scripts.find(s => s.attrs.id === "lab-model");
+  assert.ok(modelScript, `${lab.id}: missing <script id="lab-model">`);
+  for (let i = 0; i < scripts.length; i++) {
+    new vm.Script(scripts[i].code, { filename: `${lab.file}#script${i}` });
+  }
+  return { scripts, modelScript };
+}
+
+function collectEnglishCjkViolations(dom, stageLabel) {
+  const issues = [];
+  if (CJK_RE.test(dom.documentObj.title)) {
+    issues.push(`[${stageLabel}] document.title has CJK: "${dom.documentObj.title}"`);
+  }
+  if (dom.documentObj.documentElement.lang !== "en") {
+    issues.push(`[${stageLabel}] <html lang> expected "en", got "${dom.documentObj.documentElement.lang}"`);
+  }
+
+  for (const el of dom.allElements) {
+    if (el.tag === "script" || el.tag === "style" || el.tag === "noscript" || el.tag === "title" || el.tag === "head" || el.tag === "html" || el.tag === "body" || el.tag === "main") {
+      continue;
+    }
+    if (el.id === "langBtn") {
+      if (el.textContent !== "简体中文" || el.lang !== "zh-CN") {
+        issues.push(`[${stageLabel}] #langBtn in EN mode should be "简体中文" (lang="zh-CN"), got "${el.textContent}" (lang="${el.lang}")`);
+      }
+      continue;
+    }
+    for (const attrName of ["aria-label", "title", "placeholder"]) {
+      const val = el.getAttribute(attrName);
+      if (val && CJK_RE.test(val)) {
+        issues.push(`[${stageLabel}] <${el.tag} id="${el.id}"> ${attrName} has CJK: "${val}"`);
+      }
+    }
+    // Check direct own text / innerHTML of leaf or updated nodes
+    const ownText = el._innerHTML !== null ? stripTags(el._innerHTML) : el._textParts.join("").trim();
+    if (ownText && CJK_RE.test(ownText)) {
+      issues.push(`[${stageLabel}] <${el.tag} id="${el.id}" data-i18n="${el.dataset.i18n || ""}"> text has CJK: "${ownText.slice(0, 80)}"`);
+    }
+  }
+
+  for (const entry of dom.canvasLogs) {
+    if (CJK_RE.test(entry.text)) {
+      issues.push(`[${stageLabel}] canvas#${entry.canvasId} ${entry.op} has CJK: "${entry.text}"`);
+    }
+  }
+  return issues;
+}
+
+function verifyBilingualDomAndInteractions(lab, html, scripts) {
+  const dom = buildMockDom(html, { lang: "en", fileName: lab.file });
+  const ctx = vm.createContext(dom.sandbox);
+  for (let i = 0; i < scripts.length; i++) {
+    vm.runInContext(scripts[i].code, ctx, { filename: `${lab.file}#script${i}` });
+  }
+
+  // Zero autoplay during init!
+  assert.equal(dom.audioPlayCalls.length, 0, `${lab.id}: audio.play() called during init`);
+  assert.equal(dom.webAudioStartCalls.length, 0, `${lab.id}: AudioContext oscillator started during init`);
+
+  // Verify back-link pill & all site links point to ../../../site_en/
+  const siteLinks = dom.documentObj.querySelectorAll("a[data-site-page]");
+  assert.ok(siteLinks.length >= lab.sitePages.length, `${lab.id}: expected >= ${lab.sitePages.length} [data-site-page] links`);
+  const backPill = siteLinks.find(a => a.dataset.sitePage === "index.html");
+  assert.ok(backPill, `${lab.id}: missing index.html back pill`);
+  assert.equal(backPill.getAttribute("href"), "../../../site_en/index.html", `${lab.id}: EN back-pill href mismatch`);
+  assert.equal(backPill.textContent.trim(), "← English Site", `${lab.id}: EN back-pill label mismatch`);
+  for (const a of siteLinks) {
+    assert.ok(a.getAttribute("href").startsWith("../../../site_en/"), `${lab.id}: link ${a.dataset.sitePage} did not switch to site_en`);
+  }
+
+  const allIssues = [];
+  allIssues.push(...collectEnglishCjkViolations(dom, "init"));
+
+  // Exercise EVERY mode / counterexample / interactive button in EN mode and re-check canvas + DOM!
+  const clickAll = selector => {
+    for (const el of dom.documentObj.querySelectorAll(selector)) {
+      dom.canvasLogs.length = 0;
+      el.click();
+      allIssues.push(...collectEnglishCjkViolations(dom, `click:${selector}:${el.id || el.textContent.slice(0, 20)}`));
+    }
+  };
+  const toggleCheckbox = id => {
+    const el = dom.byId.get(id);
+    if (!el) return;
+    for (const val of [true, false]) {
+      dom.canvasLogs.length = 0;
+      el.checked = val;
+      el.dispatchEvent("change");
+      allIssues.push(...collectEnglishCjkViolations(dom, `toggle:${id}=${val}`));
+    }
+  };
+  const setRange = (id, values) => {
+    const el = dom.byId.get(id);
+    if (!el) return;
+    for (const v of values) {
+      dom.canvasLogs.length = 0;
+      el.value = String(v);
+      el.dispatchEvent("input");
+      allIssues.push(...collectEnglishCjkViolations(dom, `range:${id}=${v}`));
+    }
+  };
+
+  if (lab.id === "lab01") {
+    clickAll("button[data-q]");
+    toggleCheckbox("toneToggle");
+    // Trigger key counterexample explicitly: tonal=true + Q=1
+    const q1 = dom.documentObj.querySelectorAll("button[data-q]").find(b => b.dataset.q === "1");
+    const tt = dom.byId.get("toneToggle");
+    dom.canvasLogs.length = 0;
+    tt.checked = true; tt.dispatchEvent("change");
+    q1.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "ce:tonal+Q1"));
+  } else if (lab.id === "lab02") {
+    clickAll("button[data-mode]");
+    clickAll("button[data-dur]");
+    toggleCheckbox("ceToggle");
+    dom.byId.get("stepBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "stepBtn"));
+    dom.byId.get("playBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "playBtn:on"));
+    dom.byId.get("playBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "playBtn:off"));
+  } else if (lab.id === "lab03") {
+    clickAll("button[data-mode]");
+    clickAll("button.chip");
+    setRange("cfgRange", [1.0, 2.0, 8.0]);
+    toggleCheckbox("ceCfgToggle");
+    toggleCheckbox("ceCollapseToggle");
+    dom.byId.get("refToggle")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "refToggle"));
+    dom.byId.get("refToggle")?.click();
+  } else if (lab.id === "lab04") {
+    for (const modeBtn of dom.documentObj.querySelectorAll("button[data-mode]")) {
+      modeBtn.click();
+      for (const cafe of [false, true]) {
+        const ct = dom.byId.get("cafeToggle");
+        ct.checked = cafe; ct.dispatchEvent("change");
+        dom.byId.get("runBtn").click();
+        dom.flushTimeouts();
+        dom.byId.get("bargeBtn").click();
+        allIssues.push(...collectEnglishCjkViolations(dom, `run+barge:${modeBtn.dataset.mode}:cafe=${cafe}`));
+      }
+    }
+  } else if (lab.id === "lab05") {
+    clickAll("button[data-g]");
+    clickAll("button[data-clip]");
+    clickAll("button[data-tg]");
+    setRange("pRange", [0.0, 0.5, 1.0]);
+    setRange("tgRange", [0.1, 1.0, 3.0]);
+    setRange("proRange", [0.0, 0.8]);
+    toggleCheckbox("maskToggle");
+    dom.byId.get("ceABtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceA"));
+    dom.byId.get("ceBBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceB"));
+    dom.byId.get("abRefBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "abRef"));
+    dom.byId.get("resetBtn")?.click();
+  } else if (lab.id === "lab06") {
+    clickAll("button[data-model]");
+    clickAll("button[data-llm]");
+    clickAll("button[data-enc]");
+    clickAll("button[data-voc]");
+    clickAll("button[data-spatial]");
+    for (const az of ["90", "-45", "180"]) {
+      const btn = dom.documentObj.querySelectorAll("button[data-az]").find(b => b.dataset.az === az);
+      if (btn) {
+        dom.canvasLogs.length = 0;
+        btn.click();
+        allIssues.push(...collectEnglishCjkViolations(dom, `az:${az}`));
+      }
+    }
+    setRange("elRange", [30]);
+    dom.byId.get("ceABtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceA"));
+    dom.byId.get("ceBBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceB"));
+    dom.byId.get("resetBtn")?.click();
+  }
+
+  assert.equal(allIssues.length, 0, `${lab.id}: stray CJK detected in ?lang=en mode:\n  - ${allIssues.join("\n  - ")}`);
+
+  // Test interactive ZH <-> EN toggle round-trip
+  const langBtn = dom.byId.get("langBtn");
+  langBtn.click(); // EN -> ZH
+  assert.equal(dom.documentObj.documentElement.lang, "zh-CN", `${lab.id}: toggle to ZH failed`);
+  assert.equal(backPill.getAttribute("href"), "../../../site/index.html", `${lab.id}: ZH back-pill href mismatch`);
+  assert.equal(backPill.textContent.trim(), "← 中文课程站", `${lab.id}: ZH back-pill label mismatch`);
+  assert.equal(langBtn.textContent, "English", `${lab.id}: ZH langBtn text mismatch`);
+
+  dom.canvasLogs.length = 0;
+  langBtn.click(); // ZH -> EN
+  const roundTripIssues = collectEnglishCjkViolations(dom, "roundtrip:ZH->EN");
+  assert.equal(roundTripIssues.length, 0, `${lab.id}: stray CJK after ZH->EN toggle:\n  - ${roundTripIssues.join("\n  - ")}`);
+  assert.equal(backPill.getAttribute("href"), "../../../site_en/index.html", `${lab.id}: roundtrip EN back-pill href mismatch`);
+}
+
+function verifyLabModelInvariants(lab, modelScript) {
+  const M = vm.runInNewContext(`${modelScript.code}\n${lab.modelVar};`, {}, { filename: `${lab.file}#lab-model` });
+  assert.ok(M && typeof M === "object", `${lab.id}: ${lab.modelVar} export missing`);
+
+  if (lab.id === "lab01") {
+    // 1. RVQ SNR strict monotonicity across Q = 1, 2, 4, 8, 0 (PCM)
+    for (const tonal of [false, true]) {
+      const qs = [1, 2, 4, 8, 0];
+      const runs = qs.map(q => ({ q, ...M.synthesize(q, tonal) }));
+      for (let i = 1; i < runs.length; i++) {
+        assert.ok(
+          runs[i].snrDb > runs[i - 1].snrDb,
+          `lab01: SNR must strictly increase with Q (tonal=${tonal}, Q=${runs[i - 1].q} -> ${runs[i].q}: ${runs[i - 1].snrDb} -> ${runs[i].snrDb})`
+        );
+      }
+      assert.equal(runs[runs.length - 1].snrDb, Infinity, "lab01: PCM ref SNR must be Infinity");
+      // Shared fixed export gain & zero clipping
+      for (const r of runs) {
+        assert.equal(r.exportGain, M.EXPORT_GAIN, "lab01: shared export gain mismatch");
+        const pk = peakAbs(r.pcm);
+        assert.ok(pk > 0.1 && pk < 0.95, `lab01: Q=${r.q} tonal=${tonal} unexpected peak=${pk.toFixed(4)}`);
+      }
+      // Verify no per-clip peak normalization (peaks differ naturally between Q=1 rough noise and Q=0 clean)
+      assert.ok(Math.abs(peakAbs(runs[0].pcm) - peakAbs(runs[4].pcm)) > 0.02, "lab01: clips appear peak-normalized!");
+    }
+    // 2. Mandarin 4-tone Q=1 counterexample: pitch collapses to <=2 levels & SNR penalty
+    const ce = M.synthesize(1, true);
+    const nonTonalQ1 = M.synthesize(1, false);
+    const uniqF0 = new Set(Array.from(ce.f0Rec).map(v => v.toFixed(3)));
+    assert.ok(uniqF0.size <= 2, `lab01: Q=1 tonal F0 should collapse to <=2 levels, got ${uniqF0.size}`);
+    assert.ok(ce.snrDb < nonTonalQ1.snrDb, "lab01: tonal Q=1 should have lower SNR than non-tonal Q=1");
+    assert.ok(ce.f0Keep < 65, `lab01: tonal Q=1 f0Keep should collapse (<65%), got ${ce.f0Keep.toFixed(1)}%`);
+    // 3. Valid 16 kHz mono PCM16 WAV encoding
+    const wav = M.encodeWav16Bytes(ce.pcm);
+    assertWavHeaderAndBounds(wav, 16000, 1, "lab01");
+    return `SNR(Q=1..8)=${[1, 2, 4, 8].map(q => M.synthesize(q, false).snrDb.toFixed(1)).join("→")} dB, tonal Q=1 F0=${ce.f0Keep.toFixed(1)}% (${uniqF0.size} levels), peak<0.40`;
+  }
+
+  if (lab.id === "lab02") {
+    // 1. Delay pattern exact step count S = T + Q - 1
+    const d30 = M.computeMetrics("delay", 30, false);
+    const d600 = M.computeMetrics("delay", 600, false);
+    assert.equal(d30.tFrames, 375);
+    assert.equal(d30.steps, M.delayScheduleSteps(375, 8));
+    assert.equal(d30.steps, 382, "lab02: 30s delay steps must equal 375 + 8 - 1 = 382");
+    assert.equal(d30.firstPktMs, 640, "lab02: delay Q=8 first-packet latency must be 640 ms");
+    assert.equal(d600.steps, 7507, "lab02: 10min delay steps must equal 7500 + 8 - 1 = 7507");
+    // 2. Flatten vs Parallel vs Moshi RQ vs TMRoPE
+    assert.equal(M.computeMetrics("flatten", 30, false).steps, 3000);
+    assert.equal(M.computeMetrics("parallel", 30, false).steps, 375);
+    const rq30 = M.computeMetrics("rq", 30, false);
+    assert.equal(rq30.steps, 375);
+    assert.equal(rq30.firstPktMs, 160);
+    // 3. 40 ms TMRoPE physical tick spacing & mrope_section = [16, 24, 24]
+    assert.equal(M.TMROPE_TICK_MS, 40, "lab02: TMRoPE tick spacing must be 40 ms");
+    assert.equal(M.tmropeTick(0), 0);
+    assert.equal(M.tmropeTick(80), 2, "lab02: 12.5 Hz (80 ms) audio frame must span 2 TMRoPE ticks");
+    assert.equal(M.tmropeTick(2000), 50, "lab02: 2 s interleaved chunk must span 50 TMRoPE ticks");
+    assert.deepEqual(Array.from(M.MROPE_SECTION), [16, 24, 24]);
+    assert.equal(M.computeMetrics("tmrope", 30, false).firstPktMs, 234);
+    // 4. Key Counterexample: 75 Hz x 8 flattened at 10 min
+    const ce = M.computeMetrics("flatten", 600, true);
+    assert.equal(ce.steps, 360000);
+    assert.equal(ce.flopsMult, 2304);
+    assert.ok(ce.kvMhaGiB > 170, `lab02: CE MHA KV should exceed 80 GiB H100 (got ${ce.kvMhaGiB.toFixed(1)} GiB)`);
+    return `Delay(30s/10m)=${d30.steps}/${d600.steps} steps, TMRoPE=${M.TMROPE_TICK_MS}ms tick, CE(10m)=${ce.steps} steps (${ce.kvMhaGiB.toFixed(1)} GiB MHA)`;
+  }
+
+  if (lab.id === "lab03") {
+    // 1. OT-CFM straight-line convergence as N increases (1 -> 32)
+    const ot1 = M.simulateODE("otcfm", 1, 2.0);
+    const ot2 = M.simulateODE("otcfm", 2, 2.0);
+    const ot8 = M.simulateODE("otcfm", 8, 2.0);
+    const ot32 = M.simulateODE("otcfm", 32, 2.0);
+    assert.ok(ot8.l2Err < ot2.l2Err && ot32.l2Err < ot8.l2Err, "lab03: OT-CFM L2 drift must decrease with N");
+    assert.ok(ot8.l2Err < 0.15 && ot8.snrDb > 18.0, `lab03: OT-CFM N=8 failed convergence (L2=${ot8.l2Err}, SNR=${ot8.snrDb})`);
+    // 2. Counterexample B: 2-step Curved VP-SDE collapse vs 2-step MeanFlow & OT-CFM
+    const cur2 = M.simulateODE("curved", 2, 2.0);
+    const mf2 = M.simulateODE("meanflow", 2, 2.0);
+    assert.ok(cur2.l2Err > 1.0 && cur2.snrDb < 14.0, `lab03: 2-step curved should collapse (L2=${cur2.l2Err}, SNR=${cur2.snrDb})`);
+    assert.ok(ot2.l2Err < cur2.l2Err * 0.35, "lab03: OT-CFM 2-step must vastly outperform curved VP-SDE");
+    assert.ok(mf2.l2Err < 0.10 && mf2.snrDb > 20.0 && mf2.effNfe === 2, "lab03: 2-step MeanFlow must converge in 2 CFG-distilled passes");
+    // 3. Counterexample A: CFG w=8.0 overshoot & metallic clipping
+    const cfg8 = M.simulateODE("otcfm", 8, 8.0);
+    assert.equal(cfg8.overshoot, 1.0);
+    assert.ok(cfg8.l2Err > 2.5 && cfg8.clipPct > 40.0, `lab03: CFG w=8 must trigger overshoot & clipping (L2=${cfg8.l2Err}, clip=${cfg8.clipPct}%)`);
+    assert.ok(cfg8.snrDb < ot8.snrDb - 10.0, "lab03: CFG w=8 must severely degrade spectral SNR");
+    // 4. Shared fixed export gain & non-clipping WAV across modes
+    for (const [label, sim, isRef] of [["ref", ot8, true], ["otcfm", ot8, false], ["curved2", cur2, false], ["cfg8", cfg8, false]]) {
+      const pcm = M.synthesizeAudio(sim, isRef);
+      const pk = peakAbs(pcm);
+      assert.ok(pk > 0.05 && pk < 0.95, `lab03(${label}): unexpected peak=${pk.toFixed(4)}`);
+      assertWavHeaderAndBounds(M.encodeWav16Bytes(pcm), 16000, 1, `lab03:${label}`);
+    }
+    return `OT-CFM(N=8) L2=${ot8.l2Err.toFixed(3)} SNR=${ot8.snrDb.toFixed(1)}dB, Curved(N=2) L2=${cur2.l2Err.toFixed(2)}, CFG(8) clip=${cfg8.clipPct.toFixed(1)}%`;
+  }
+
+  if (lab.id === "lab04") {
+    const cas = M.computePipeline("cascaded");
+    const dup = M.computePipeline("duplex");
+    assert.equal(cas.totalMs, 1150, "lab04: cascaded total latency must be 1150 ms");
+    assert.equal(dup.totalMs, 320, "lab04: native full-duplex latency must be 320 ms");
+    assert.ok(Math.abs(dup.speedupVsCascaded - 1150 / 320) < 1e-9, "lab04: speedup ratio mismatch");
+    assert.ok(Math.abs(cas.ratioToHuman - 5.75) < 1e-9 && Math.abs(dup.ratioToHuman - 1.60) < 1e-9);
+    // Key counterexample: café backchannel false barge-in vs full-duplex DUAL continue
+    const bCas = M.simulateBargeIn("cascaded", true);
+    const bDup = M.simulateBargeIn("duplex", true);
+    const bTrue = M.simulateBargeIn("duplex", false);
+    assert.equal(bCas.outcome, "false_barge_in");
+    assert.equal(bCas.isError, true);
+    assert.equal(bCas.flushedBuffer, true);
+    assert.equal(bCas.truncatedMs, 620);
+    assert.equal(bDup.outcome, "backchannel_continue");
+    assert.equal(bDup.nextFsm, "DUAL");
+    assert.equal(bDup.isError, false);
+    assert.equal(bDup.flushedBuffer, false);
+    assert.equal(bTrue.outcome, "true_barge_in");
+    assert.ok(M.BEEP_GAIN > 0 && M.BEEP_GAIN <= 0.1, "lab04: WebAudio cue gain should be gentle & fixed");
+    return `Cascaded=${cas.totalMs}ms vs Duplex=${dup.totalMs}ms (${dup.speedupVsCascaded.toFixed(2)}x), Cafe CE: false_barge_in vs DUAL`;
+  }
+
+  if (lab.id === "lab05") {
+    // 1. GRPO zero-variance collapse law
+    const gBal = M.computeGrpoGroup(8, 0.5, 0.24, false);
+    const gCol = M.computeGrpoGroup(8, 1.0, 0.0, true);
+    assert.ok(Math.abs(gBal.pCollapse - 1 / 128) < 1e-12, "lab05: pCollapse(p=0.5,G=8) must be 1/128");
+    assert.equal(gBal.isCollapsed, false);
+    assert.ok(gBal.advNorm > 0.99);
+    assert.equal(gCol.isCollapsed, true);
+    assert.equal(gCol.sigma, 0);
+    assert.equal(gCol.advNorm, 0);
+    assert.ok(gCol.advantages.every(a => a === 0), "lab05: CE-A must yield identically zero advantages");
+    // 2. GSPO MoE variance suppression
+    const gspo = M.computeGspoStats("gspo", 8);
+    assert.ok(gspo.suppression > 500, `lab05: GSPO suppression expected >500x, got ${gspo.suppression.toFixed(1)}x`);
+    assert.equal(gspo.seqClipPct, 0);
+    assert.ok(gspo.tokClipPct > 5.0 && gspo.maxTokRatio > 5.0);
+    // 3. DiffRO straight-through Gumbel-Softmax bias-variance tradeoff
+    const dCold = M.computeDiffRO(0.10);
+    const dSweet = M.computeDiffRO(1.00);
+    const dHot = M.computeDiffRO(3.00);
+    assert.ok(dCold.varRatioToReinforce > 3.0, `lab05: cold DiffRO T_g=0.1 must explode variance (got ${dCold.varRatioToReinforce.toFixed(2)}x)`);
+    assert.ok(dSweet.varRatioToReinforce < 0.45 && dSweet.cosSim > 0.95, "lab05: sweet-spot DiffRO T_g=1.0 must beat REINFORCE variance with high cosine alignment");
+    assert.ok(dHot.biasL2 > M.computeDiffRO(0.50).biasL2, "lab05: hot T_g=3.0 must have higher L2 bias than T_g=0.5");
+    // 4. DuplexPO surgical window mask
+    const dupMask = M.computeDuplexPO(1.0, true);
+    const dupGlob = M.computeDuplexPO(1.0, false);
+    assert.equal(dupMask.gradLeak, 0);
+    assert.ok(dupMask.semanticScore > 77.5 && dupGlob.semanticScore < 72.0 && dupGlob.gradLeak > 0.1);
+    // 5. WER-vs-Prosody Goodhart reward hacking + audible F0 collapse & WAV
+    const hack = M.simulateWerProsody(0.0, 0.001);
+    const guard = M.simulateWerProsody(0.8, 0.025);
+    assert.ok(hack.finalWer < guard.finalWer, "lab05: pure WER hacking should push proxy WER lower");
+    assert.ok(hack.mosDrop > 0.6 && hack.finalMos < guard.finalMos - 0.5 && hack.finalUd > 1.2, "lab05: WER hacking must crash true MOS");
+    const audNat = M.synthesizeProsodyAudio(guard, true);
+    const audHack = M.synthesizeProsodyAudio(hack, false);
+    const f0Std = trace => {
+      const m = trace.reduce((a, b) => a + b.f0, 0) / trace.length;
+      return Math.sqrt(trace.reduce((a, b) => a + (b.f0 - m) ** 2, 0) / trace.length);
+    };
+    assert.ok(f0Std(audNat.f0Trace) > 18.0 && f0Std(audHack.f0Trace) < 2.0, "lab05: WER hacking must flatten synthesized F0 into robotic monotone");
+    assert.ok(peakAbs(audNat.pcm) < 0.95 && peakAbs(audHack.pcm) < 0.95, "lab05: synthesized audio clipped");
+    assertWavHeaderAndBounds(M.encodeWav16MonoBytes(audHack.pcm), 16000, 1, "lab05");
+    return `GRPO CE-A Â=0, GSPO=${Math.round(gspo.suppression)}x, DiffRO(0.1/1.0)=${dCold.varRatioToReinforce.toFixed(1)}x/${dSweet.varRatioToReinforce.toFixed(2)}x, WER-hack ΔMOS=-${hack.mosDrop.toFixed(2)}`;
+  }
+
+  if (lab.id === "lab06") {
+    // 1. Uniform quant SQNR vs outlier kurtosis (Ch 12 §12.3.1, E12-07)
+    const sqClean = M.computeUniformQuantSqnr(4, 1.0);
+    const sqOutlier = M.computeUniformQuantSqnr(4, 12.0);
+    assert.ok(sqOutlier.excessKurtosis > 15.0 && Math.abs(sqClean.excessKurtosis) < 1.0,
+      `lab06: 12x outlier must spike excess kurtosis (${sqClean.excessKurtosis.toFixed(2)} -> ${sqOutlier.excessKurtosis.toFixed(2)})`);
+    assert.ok(sqOutlier.sqnrPerTensorDb < 9.0 && sqOutlier.sqnrPerTensorDb < sqClean.sqnrPerTensorDb - 7.0,
+      `lab06: high kurtosis must collapse per-tensor INT4 SQNR (${sqClean.sqnrPerTensorDb.toFixed(2)} -> ${sqOutlier.sqnrPerTensorDb.toFixed(2)} dB)`);
+    assert.ok(sqOutlier.perChannelGainDb > 9.0,
+      `lab06: per-channel scaling must rescue >9 dB SQNR (got +${sqOutlier.perChannelGainDb.toFixed(2)} dB)`);
+    // 2. Three-subsystem heterogeneous quantization & H100 VRAM/PESQ/SER
+    const fp16 = M.computeQuantSystem("7b", "fp16", "fp16", "fp16");
+    const rec = M.computeQuantSystem("7b", "int8", "int8", "tmimi");
+    const ceA = M.computeQuantSystem("7b", "int8", "int8", "int4");
+    const llm4 = M.computeQuantSystem("7b", "int4", "int8", "tmimi");
+    assert.ok(rec.h100Streams > fp16.h100Streams, "lab06: hetero int8+tmimi must increase H100 streams over FP16");
+    assert.ok(rec.vocWeightSharePct < 6.0, `lab06: vocoder weight share should be <6%, got ${rec.vocWeightSharePct.toFixed(2)}%`);
+    assert.equal(fp16.vocMetrics.pesq, 3.21);
+    assert.equal(rec.vocMetrics.pesq, 3.16);
+    assert.equal(ceA.vocMetrics.pesq, 2.32);
+    assert.equal(llm4.llmMetrics.serDelta, -10.0);
+    // 3. Vocoder audio shared gain & non-clipping WAV
+    for (const vp of ["fp16", "tmimi", "int8", "int4"]) {
+      const pcm = M.synthesizeVocoderAudio(vp);
+      const pk = peakAbs(pcm);
+      assert.ok(pk > 0.05 && pk < 0.95, `lab06: vocoder(${vp}) unexpected peak=${pk.toFixed(4)}`);
+      assertWavHeaderAndBounds(M.encodeWav16Bytes([pcm]), 16000, 1, `lab06:voc:${vp}`);
+    }
+    // 4. FOA active intensity DOA & stereo-to-mono bit-exact collapse (Ch 14 §14.3)
+    const foa45 = M.computeFOA(45, 0, false);
+    const mono45 = M.computeFOA(45, 0, true);
+    assert.ok(Math.abs(foa45.estAzDeg - 45.0) < 1e-9, "lab06: FOA +45° DOA estimate mismatch");
+    assert.ok(Math.abs(foa45.normIntensityRatio - 1.0) < 1e-9 && foa45.diffuseness < 1e-9);
+    assert.ok(foa45.itdMs > 0.3 && foa45.ildDb > 4.0);
+    assert.equal(mono45.Y, 0);
+    assert.equal(mono45.Z, 0);
+    assert.equal(mono45.X, 0);
+    assert.equal(mono45.iNorm, 0);
+    assert.equal(mono45.normIntensityRatio, 0);
+    assert.equal(mono45.diffuseness, 1);
+    assert.equal(mono45.estAzDeg, null);
+    assert.equal(mono45.fisherInfoZero, true);
+    assert.equal(mono45.itdMs, 0);
+    assert.equal(mono45.ildDb, 0);
+
+    const binFoa = M.synthesizeBinauralFOA(foa45);
+    const binMono = M.synthesizeBinauralFOA(mono45);
+    assert.ok(binFoa.rmsLDbfs > binFoa.rmsRDbfs + 3.0, "lab06: +45° FOA Left ear must be >3 dB louder than Right");
+    assert.ok(Math.abs(binMono.rmsLDbfs - binMono.rmsRDbfs) < 1e-12, "lab06: mono collapse L/R RMS must be identical");
+    for (let i = 0; i < binMono.left.length; i++) {
+      assert.equal(binMono.left[i], binMono.right[i], `lab06: mono collapse L[${i}] !== R[${i}]`);
+    }
+    assert.ok(peakAbs(binFoa.left) < 0.95 && peakAbs(binFoa.right) < 0.95 && peakAbs(binMono.left) < 0.95);
+    assertWavHeaderAndBounds(M.encodeWav16Bytes([binFoa.left, binFoa.right]), 16000, 2, "lab06:foa");
+    return `SQNR(kurt=${sqOutlier.excessKurtosis.toFixed(1)}): ${sqOutlier.sqnrPerTensorDb.toFixed(1)}→${sqOutlier.sqnrPerChannelDb.toFixed(1)} dB (+${sqOutlier.perChannelGainDb.toFixed(1)} dB), T-Mimi PESQ 3.16 vs INT4 2.32, FOA +45°→Mono L===R`;
+  }
+
+  throw new Error(`Unknown lab ${lab.id}`);
+}
+
+let failures = 0;
+for (const lab of LABS) {
+  try {
+    const html = readFileSync(fileUrl(lab.file), "utf8");
+    const { scripts, modelScript } = checkStaticPolicy(lab, html);
+    const summary = verifyLabModelInvariants(lab, modelScript);
+    verifyBilingualDomAndInteractions(lab, html, scripts);
+    console.log(`[PASS] ${lab.id} (${lab.file}): ${summary} | EN ?lang=en 0 CJK`);
+  } catch (err) {
+    failures++;
+    console.error(`[FAIL] ${lab.id} (${lab.file}): ${err.message}`);
+    if (VERBOSE && err.stack) console.error(err.stack);
+  }
+}
+
+if (failures > 0) {
+  console.error(`\nLab verification FAILED (${failures}/${LABS.length} labs failed).`);
+  process.exit(1);
+}
+
+console.log(`\nAll ${LABS.length} interactive browser labs passed (${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);

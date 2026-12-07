@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="6bb8be22bf57">
+<meta name="tutorial-source-digest" content="0171019ebacb">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -94,10 +184,14 @@ window.MathJax = {
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
 <li><a href="index.html">Overview &amp; Navigation</a>
 </li>
@@ -123,22 +217,22 @@ window.MathJax = {
 <li><a href="#sec-3-2-3">3.2.3 The Single-Codebook Wave: WavTokenizer, BigCodec, and Single-Codec</a></li>
 <li><a href="#sec-3-2-4">3.2.4 Paradigm Leap: Lookup-Free Implicit Scalar Quantization (FSQ, LFQ, BSQ) and NeuCodec</a></li>
 <li><a href="#sec-3-2-5">3.2.5 Listening Comparison (Group A): Increasing RVQ Depth vs. FSQ Grid Density</a></li>
-<li><a href="#sec-3-3">3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers (SSOT: Mimi, Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0)</a></li>
+<li><a href="#sec-3-3-2">3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers (SSOT: Mimi, Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0)</a></li>
 <li><a href="#sec-3-3-1">3.3.1 Serial Distillation Conflict and Mimi&#x27;s Causal Split-RVQ (SSOT Dissection)</a></li>
-<li><a href="#sec-3-3-2">3.3.2 The Other Four Pillars: Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0, and DualCodec</a></li>
+<li><a href="#sec-3-3-2-2">3.3.2 The Other Four Pillars: Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0, and DualCodec</a></li>
 <li><a href="#sec-3-3-3">3.3.3 Matched-Protocol Benchmark Matrix and Bitrate-Quality Pareto Frontier</a></li>
-<li><a href="#sec-3-4">3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers</a></li>
+<li><a href="#sec-3-4-2">3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers</a></li>
 <li><a href="#sec-3-4-1">3.4.1 Physical Latency Floor of Frame-Rate Compression</a></li>
-<li><a href="#sec-3-4-2">3.4.2 Ultra-Low Fixed Rates and Streaming Breakthroughs: FocalCodec, ZipCodec, TaDiCodec, and U-Codec</a></li>
+<li><a href="#sec-3-4-2-2">3.4.2 Ultra-Low Fixed Rates and Streaming Breakthroughs: FocalCodec, ZipCodec, TaDiCodec, and U-Codec</a></li>
 <li><a href="#sec-3-4-3">3.4.3 Variable Frame Rate (VFR), Text/LM Alignment, and Acoustic BPE</a></li>
 <li><a href="#sec-3-5">3.5 Neural Vocoders and Streaming Reconstruction: Sliding-Window DiT vs. Causal Conv Code2Wav</a></li>
 <li><a href="#sec-3-5-1">3.5.1 Time-Domain GANs vs. Spectral iSTFT: Checkerboard Aliasing and Snake Activation</a></li>
 <li><a href="#sec-3-5-2">3.5.2 The 2025 Architectural Fork: Sliding-Window DiT / Flow Matching vs. Causal Conv Code2Wav</a></li>
 <li><a href="#sec-3-5-3">3.5.3 Click-Free Streaming Engineering: Causal Ring Buffers vs. Complementary Hann OLA Crossfade</a></li>
 <li><a href="#sec-3-5-4">3.5.4 First-Packet Streaming Latency Decomposition Across Four Flagships</a></li>
-<li><a href="#sec-3-6">3.6 Failure Boundaries, Codec Selection, and 18 Exercises (E03-01 to E03-18)</a></li>
+<li><a href="#sec-3-6-2">3.6 Failure Boundaries, Codec Selection, and 18 Exercises (E03-01 to E03-18)</a></li>
 <li><a href="#sec-3-6-1">3.6.1 Red Line #4 Out-of-Domain Artifact Probe and Chapter Failure Ledger</a></li>
-<li><a href="#sec-3-6-2">3.6.2 Engineering Selection Matrix: Recommended Starting Points Across Six Workloads</a></li>
+<li><a href="#sec-3-6-2-2">3.6.2 Engineering Selection Matrix: Recommended Starting Points Across Six Workloads</a></li>
 <li><a href="#sec-3-6-3">3.6.3 Eighteen Zero-GPU Exercises and Reference Outputs (E03-01 to E03-18)</a></li>
 <li><a href="#h2-primary-references-and-further-readi">Primary References and Further Reading</a></li>
 </ul>
@@ -205,27 +299,33 @@ window.MathJax = {
 <li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="index.html">Home</a> / Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</span>
       <span class="lang-pill">
-        <a href="../site/03_neural-codecs-tokenizers.html">简体中文</a>
+        <a href="../site/03_neural-codecs-tokenizers.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    <h1>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</h1>
+    <div class="content">
+      <h1>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</h1>
 <blockquote>
 <p><strong>Scope &amp; Reproducibility</strong>: This chapter covers <strong>Gate 2a</strong>, building on Chapter 0's quantization mathematics (<a href="00_math-foundations.html#sec-0-3">§0.3</a>) and Chapter 2's acoustic front-ends. It is the Single Source of Truth (SSOT) dissection of <strong>Mimi, Qwen-TTS-Tokenizer-12Hz, S3Tokenizer, X-Codec 2.0, and Code2Wav</strong>. Multi-codebook autoregressive layouts reside in Chapter 4, full-duplex state machines in Chapter 9, full benchmark ledgers in Chapter 13, and tokenizer-free continuous approaches in Chapter 15. All 18 zero-GPU experiments and 8 audio clips live in <a href="../codes/chapters/ch03/chapter03_experiments.py"><code>chapter03_experiments.py</code></a> and <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>MANIFEST.json</code></a>, with interactive visualizations in <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>.</p>
 </blockquote>
 <p>Chapter 2 addressed how models <em>listen</em> to sound waves. Yet whenever a model must <strong>speak aloud or handle listening and speaking inside a unified discrete vocabulary</strong>, it needs a symmetric bidirectional discrete pathway: an encoder compressing waveforms into ultra-low-bitrate integer symbols, and a decoder or vocoder restoring high-fidelity audio within tens of milliseconds without boundary clicks. This chapter dissects training losses and quantization gradients, acoustic codecs and lookup-free scalar quantization, semantic-acoustic disentangled tokenizers, ultra-low and variable frame-rate frontiers, and streaming vocoder architectures.</p>
 <blockquote>
-<p><strong>Minimal Operational Metric Box #1 (Codec Reconstruction Quick Reference; Full Definitions &amp; Red Lines -&gt; Chapter 13)</strong>
-- <strong><code>PESQ-WB / PESQ-NB ↑</code></strong>: ITU-T P.862 intrusive speech quality score, capped at $4.64$ (wideband) and $4.55$ (narrowband), strongly sensitive to sample-level temporal and phase alignment.
-- <strong><code>STOI ↑</code></strong>: Short-Time Objective Intelligibility in $[0, 1]$, measuring time-frequency envelope correlation between reconstructed and reference speech.
-- <strong><code>UTMOS ↑</code></strong>: Neural reference-free naturalness predictor ($1\sim 5$); a proxy metric only—<strong>never equivalent to human blind-listening MOS</strong>, and absolute scores across separate listening panels are never directly comparable.
-- <strong><code>dWER ↓</code></strong>: Decoded Word Error Rate (%), obtained by transcribing reconstructed audio with a frozen ASR model against ground truth to measure linguistic fidelity.
-- <strong><code>WavLM SIM ↑</code></strong>: Cosine similarity in $[0, 1]$ (or $0\sim 100\%$) between reconstructed and reference speaker embeddings from a speaker-verification fine-tuned WavLM model.</p>
+<p><strong>Minimal Operational Metric Box #1 (Codec Reconstruction Quick Reference; Full Definitions &amp; Red Lines → Chapter 13)</strong></p>
+<ul>
+<li><strong><code>PESQ-WB / PESQ-NB ↑</code></strong>: ITU-T P.862 intrusive speech quality score, capped at $4.64$ (wideband) and $4.55$ (narrowband), strongly sensitive to sample-level temporal and phase alignment.</li>
+<li><strong><code>STOI ↑</code></strong>: Short-Time Objective Intelligibility in $[0, 1]$, measuring time-frequency envelope correlation between reconstructed and reference speech.</li>
+<li><strong><code>UTMOS ↑</code></strong>: Neural reference-free naturalness predictor ($1\sim 5$); a proxy metric only—<strong>never equivalent to human blind-listening MOS</strong>, and absolute scores across separate listening panels are never directly comparable.</li>
+<li><strong><code>dWER ↓</code></strong>: Decoded Word Error Rate (%), obtained by transcribing reconstructed audio with a frozen ASR model against ground truth to measure linguistic fidelity.</li>
+<li><strong><code>WavLM SIM ↑</code></strong>: Cosine similarity in $[0, 1]$ (or $0\sim 100\%$) between reconstructed and reference speaker embeddings from a speaker-verification fine-tuned WavLM model.</li>
+</ul>
 </blockquote>
 <p>Keep two evaluation red lines in mind while reading the quantitative tables below. High proxy scores can conceal localized metallic artifacts and must be verified with listening checks and out-of-domain probes. Likewise, <code>streaming</code> and <code>strictly causal</code> are distinct properties whose latency must be broken into chunk buffering, lookahead, and compute overhead (all four red lines are detailed in Chapter 13).</p>
 <hr />
@@ -234,9 +334,9 @@ window.MathJax = {
 <h3 id="sec-3-1-1">3.1.1 Multi-Resolution STFT Loss: Why Time-Domain L2 Fails Under Phase Shifts</h3>
 <p><strong>Physical intuition</strong>. Human hearing is largely insensitive to a global phase offset on a steady vowel: as long as the harmonic amplitude envelope and local group delay match, the sound remains natural. In raw waveform space, however, shifting a sinusoid by half a cycle inflates sample-wise $L_2$ error to four times the original signal energy, forcing networks to output near-zero averages in hard-to-predict high frequencies.</p>
 <p>Neural codecs and vocoders therefore optimize a <strong>Multi-Resolution STFT (MR-STFT) loss</strong>. Let $x[n]$ and $\hat{x}[n]$ denote ground-truth and reconstructed waveforms, and choose $M$ STFT configurations $\{(N_{\mathrm{fft}}^{(m)}, H^{(m)}, N_{\mathrm{win}}^{(m)})\}_{m=1}^{M}$ spanning short and long windows. Writing linear magnitude spectrograms at scale $m$ as $\mathbf{S}_m = |X_m[k,\ell]|$ and $\hat{\mathbf{S}}_m = |\hat{X}_m[k,\ell]|$, single-scale <strong>spectral convergence</strong> and <strong>log-magnitude $L_1$</strong> losses are:</p>
-<p>$$\mathcal{L}_{\mathrm{sc}}^{(m)}(x, \hat{x}) = \frac{\|\mathbf{S}_m - \hat{\mathbf{S}}_m\|_{F}}{\|\mathbf{S}_m\|_{F} + \varepsilon}, \qquad \mathcal{L}_{\mathrm{mag}}^{(m)}(x, \hat{x}) = \frac{1}{N_m}\left\|\ln(\mathbf{S}_m + \varepsilon) - \ln(\hat{\mathbf{S}}_m + \varepsilon)\right\|_{1} \tag{3-1}$$</p>
+<p id="eq-3-1" class="equation-anchor">$$\mathcal{L}_{\mathrm{sc}}^{(m)}(x, \hat{x}) = \frac{\|\mathbf{S}_m - \hat{\mathbf{S}}_m\|_{F}}{\|\mathbf{S}_m\|_{F} + \varepsilon}, \qquad \mathcal{L}_{\mathrm{mag}}^{(m)}(x, \hat{x}) = \frac{1}{N_m}\left\|\ln(\mathbf{S}_m + \varepsilon) - \ln(\hat{\mathbf{S}}_m + \varepsilon)\right\|_{1} \tag{3-1}$$</p>
 <p>Here $\|\cdot\|_F$ is the Frobenius norm, $N_m$ is the total number of time-frequency bins, and $\varepsilon = 10^{-7}$ prevents logarithmic overflow. Averaging across all $M$ scales yields the total MR-STFT objective:</p>
-<p>$$\mathcal{L}_{\mathrm{MR\text{-}STFT}}(x, \hat{x}) = \frac{1}{M}\sum_{m=1}^{M}\left(\mathcal{L}_{\mathrm{sc}}^{(m)}(x, \hat{x}) + \mathcal{L}_{\mathrm{mag}}^{(m)}(x, \hat{x})\right) \tag{3-2}$$</p>
+<p id="eq-3-2" class="equation-anchor">$$\mathcal{L}_{\mathrm{MR\text{-}STFT}}(x, \hat{x}) = \frac{1}{M}\sum_{m=1}^{M}\left(\mathcal{L}_{\mathrm{sc}}^{(m)}(x, \hat{x}) + \mathcal{L}_{\mathrm{mag}}^{(m)}(x, \hat{x})\right) \tag{3-2}$$</p>
 <p><strong>Complementary roles and degenerate check</strong>. Spectral convergence $\mathcal{L}_{\mathrm{sc}}^{(m)}$ emphasizes high-energy fundamentals and low-frequency formants, whereas $\mathcal{L}_{\mathrm{mag}}^{(m)}$ magnifies faint high-frequency harmonics and fricatives on a logarithmic scale. Short windows lock onto plosive transients, while long windows resolve closely spaced harmonics. When $\hat{x} \equiv x$, $\mathbf{S}_m \equiv \hat{\mathbf{S}}_m$ and every term vanishes identically.</p>
 <p><strong>Numerical verification (<code>E03-01</code>)</strong>. At $f_s = 16\ \mathrm{kHz}$, form a $2048$-sample two-harmonic reference $y_{\mathrm{clean}} = 0.6\sin(2\pi\cdot 220 t) + 0.3\sin(2\pi\cdot 880 t)$. Compare two perturbations: $y_{\mathrm{phase}}$, which adds only $+0.8 / -1.1\ \mathrm{rad}$ phase shifts, and $y_{\mathrm{env}}$, which replaces the upper harmonic with $0.12\sin(2\pi\cdot 1200 t)$.</p>
 <p>Across the three STFT scales $(256,64,256)$, $(512,128,512)$, and $(1024,256,1024)$, <code>multi_resolution_stft_loss</code> outputs:</p>
@@ -248,14 +348,14 @@ window.MathJax = {
 <h3 id="sec-3-1-2">3.1.2 Adversarial GAN Hinge Loss, Feature Matching, and Gradient Balancing</h3>
 <p>Magnitude spectra discard fine phase coupling, so at $1\sim 3\ \mathrm{kbps}$ MR-STFT alone often leaves metallic buzzing. Modern codecs therefore pair multi-discriminator adversarial training—typically combining a <strong>Multi-Period Discriminator (MPD)</strong> checking pitch periodicity with a <strong>Multi-Scale Complex STFT Discriminator (MS-STFTD)</strong> checking real/imaginary phase coherence.</p>
 <p>Denote $K_D$ discriminators by $\{\mathcal{D}_{\phi, k}\}_{k=1}^{K_D}$ (global notation <code>N6</code>) and generated waveforms by $\hat{x} = \mathcal{G}_\theta(x)$. The hinge adversarial objectives are:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-3" class="equation-anchor">$$\begin{aligned}
 \mathcal{L}_{\mathcal{D}}^{\mathrm{hinge}} &= \frac{1}{K_D}\sum_{k=1}^{K_D}\left(\mathbb{E}_{x}\!\left[\max\!\left(0,\, 1 - \mathcal{D}_{\phi, k}(x)\right)\right] + \mathbb{E}_{\hat{x}}\!\left[\max\!\left(0,\, 1 + \mathcal{D}_{\phi, k}(\hat{x})\right)\right]\right), \\
 \mathcal{L}_{\mathcal{G}}^{\mathrm{codec}} &= \frac{1}{K_D}\sum_{k=1}^{K_D}\mathbb{E}_{\hat{x}}\!\left[\max\!\left(0,\, 1 - \mathcal{D}_{\phi, k}(\hat{x})\right)\right], \qquad
 \mathcal{L}_{\mathcal{G}}^{\mathrm{std}} = -\frac{1}{K_D}\sum_{k=1}^{K_D}\mathbb{E}_{\hat{x}}\!\left[\mathcal{D}_{\phi, k}(\hat{x})\right]
 \end{aligned} \tag{3-3}$$</p>
 <p>SoundStream, EnCodec, and Mimi use the margin-clipped generator objective $\mathcal{L}_{\mathcal{G}}^{\mathrm{codec}}$: once synthetic audio scores above $1$, adversarial gradients halt, preventing runaway score chasing that degrades audio quality. By contrast, the standard Lim-Ye formulation $\mathcal{L}_{\mathcal{G}}^{\mathrm{std}}$ is unbounded above.</p>
 <p>To feed intermediate perceptual features from the discriminators back to the generator, training adds a <strong>normalized feature-matching loss</strong>. Letting $\mathcal{D}_{\phi,k}^{(\ell)}$ denote layer $\ell$ (out of $L_k$) of discriminator $k$:</p>
-<p>$$\mathcal{L}_{\mathrm{FM}}(\mathcal{G}_\theta) = \frac{1}{K_D}\sum_{k=1}^{K_D}\frac{1}{L_k}\sum_{\ell=1}^{L_k} \frac{\left\|\mathcal{D}_{\phi, k}^{(\ell)}(x) - \mathcal{D}_{\phi, k}^{(\ell)}(\hat{x})\right\|_{1}}{\left\|\mathcal{D}_{\phi, k}^{(\ell)}(x)\right\|_{1} + \varepsilon} \tag{3-4}$$</p>
+<p id="eq-3-4" class="equation-anchor">$$\mathcal{L}_{\mathrm{FM}}(\mathcal{G}_\theta) = \frac{1}{K_D}\sum_{k=1}^{K_D}\frac{1}{L_k}\sum_{\ell=1}^{L_k} \frac{\left\|\mathcal{D}_{\phi, k}^{(\ell)}(x) - \mathcal{D}_{\phi, k}^{(\ell)}(\hat{x})\right\|_{1}}{\left\|\mathcal{D}_{\phi, k}^{(\ell)}(x)\right\|_{1} + \varepsilon} \tag{3-4}$$</p>
 <p>EnCodec (<code>arXiv:2210.13438</code>) further introduced a <strong>gradient loss balancer</strong> at the decoder output, normalizing each loss gradient by its moving norm so reconstruction, adversarial, and feature-matching ratios stay scale-invariant. At $1.1\ \mathrm{kbps}$, Mimi (<code>arXiv:2410.00037</code>) showed that dropping pointwise reconstruction losses entirely—relying purely on adversarial hinge, feature matching, and semantic distillation—produces crisper, more natural speech.</p>
 <p><strong>Hand-worked toy example (<code>E03-02</code>)</strong>. Take real discriminator logits $[1.2, 0.8, 0.5, 1.5]$, weak fake logits $[-0.9, -0.4, -1.3, -0.2]$, and strong fake logits $[0.8, 0.9, 1.1, 0.7]$:</p>
 <ol>
@@ -265,11 +365,11 @@ window.MathJax = {
 </ol>
 <h3 id="sec-3-1-3">3.1.3 Quantization Gradient Flow: Exact STE Backprop, EMA Dead-Code Reset, SimVQ, and the Rotation Trick</h3>
 <p>Standard VQ-VAE training suffers two chronic pathologies in audio codecs: <strong>codebook collapse</strong> (most entries become inactive—early CosyVoice 1 VQ utilized only ~23% of its codes) and <strong>geometric distortion from STE's identity Jacobian</strong>. Four generations of systematic fixes emerged to address them.</p>
-<p><img alt="Figure 98: Non-differentiable discrete forward break in VQ-VAE alongside Straight-Through Estimator, Rotation Trick, and SimVQ gradient flows" src="../figures_en/fig98_concept_vq_ste_gradient.png" /></p>
-<p>When reading <strong>Figure 98</strong>, follow the dashed red backward arrow and the three bottom panels. Forward nearest-neighbor $\arg\min$ has zero derivative almost everywhere, so STE copies $\partial\mathcal{L}/\partial\mathbf{z}_q$ directly to $\mathbf{z}_e$. The three boxes below correspond to (1) codebook/commitment losses with EMA resets, (2) the Rotation Trick restoring angle and norm alignment, and (3) SimVQ linear coupling alongside lookup-free quantization.</p>
+<figure id="fig-98" class="book-figure"><a class="figure-original" href="../figures_en/fig98_concept_vq_ste_gradient.png" title="Open full-size figure"><img alt="Figure 98: Non-differentiable discrete forward break in VQ-VAE alongside Straight-Through Estimator, Rotation Trick, and SimVQ gradient flows" src="../figures_en/fig98_concept_vq_ste_gradient.png" /></a><figcaption>Figure 98: Non-differentiable discrete forward break in VQ-VAE alongside Straight-Through Estimator, Rotation Trick, and SimVQ gradient flows</figcaption></figure>
+<p>When reading <strong><a class="fig-ref" href="#fig-98">Figure 98</a></strong>, follow the dashed red backward arrow and the three bottom panels. Forward nearest-neighbor $\arg\min$ has zero derivative almost everywhere, so STE copies $\partial\mathcal{L}/\partial\mathbf{z}_q$ directly to $\mathbf{z}_e$. The three boxes below correspond to (1) codebook/commitment losses with EMA resets, (2) the Rotation Trick restoring angle and norm alignment, and (3) SimVQ linear coupling alongside lookup-free quantization.</p>
 <h4 id="sec-1">1. Element-Wise Analytical Gradient Check for VQ-VAE (<code>E03-03</code>)</h4>
 <p>Given latent vectors $\mathbf{Z}_e \in \mathbb{R}^{T \times D}$ and codebook $\mathbf{E} \in \mathbb{R}^{V \times D}$, let $k_t^* = \arg\min_k \|\mathbf{z}_{e,t} - \mathbf{e}_k\|_2^2$ and $\mathbf{z}_{q,t} = \mathbf{e}_{k_t^*}$. Under mean normalization over all $TD$ elements, the forward surrogate, auxiliary losses, and analytical gradients are:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-5" class="equation-anchor">$$\begin{aligned}
 \mathbf{z}_{q,t}^{\mathrm{STE}} &= \mathbf{z}_{e,t} + \operatorname{sg}\!\left[\mathbf{z}_{q,t} - \mathbf{z}_{e,t}\right], \\
 \mathcal{L}_{\mathrm{cb}} &= \frac{1}{TD}\sum_{t=1}^{T}\left\|\operatorname{sg}[\mathbf{z}_{e,t}] - \mathbf{e}_{k_t^*}\right\|_2^2, \qquad
 \mathcal{L}_{\mathrm{cmt}} = \frac{\beta}{TD}\sum_{t=1}^{T}\left\|\mathbf{z}_{e,t} - \operatorname{sg}[\mathbf{e}_{k_t^*}]\right\|_2^2, \\
@@ -280,31 +380,31 @@ window.MathJax = {
 <p>The two squared-error norms are $0.2^2 + 0.3^2 = 0.13$ and $0.2^2 + (-0.1)^2 = 0.05$; dividing by $TD = 4$ gives $\mathcal{L}_{\mathrm{cb}} = \mathbf{0.045}$. The analytical commitment derivative with respect to $z_{e,0,0}$ is $\frac{2\times 0.25}{4}\times 0.2 = 0.025$, matching centered finite differences to <strong>$2.75 \times 10^{-12}$</strong>.</p>
 <h4 id="sec-2">2. Diagnosing Codebook Collapse and EMA Dead-Code Reset (<code>E03-04</code>)</h4>
 <p>Codebook health requires tracking both <strong>active utilization $U$</strong> and <strong>codebook perplexity $\mathrm{PPL}$</strong>. Let $p_k$ be the empirical usage probability of code $k$ in a batch:</p>
-<p>$$U = \frac{1}{V}\sum_{k=1}^{V}\mathbb{I}(p_k > 0), \qquad H = -\sum_{k:\, p_k > 0} p_k \ln p_k, \qquad \mathrm{PPL} = \exp(H) \in [1, V] \tag{3-6}$$</p>
+<p id="eq-3-6" class="equation-anchor">$$U = \frac{1}{V}\sum_{k=1}^{V}\mathbb{I}(p_k > 0), \qquad H = -\sum_{k:\, p_k > 0} p_k \ln p_k, \qquad \mathrm{PPL} = \exp(H) \in [1, V] \tag{3-6}$$</p>
 <p>Under uniform usage, $H = \ln V$ and $\mathrm{PPL} = V$. SoundStream and EnCodec replace codebook gradients with online $k$-means EMA updates, Laplace-smoothed counts, and dead-code resets below threshold $\tau_{\mathrm{dead}}$:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-7" class="equation-anchor">$$\begin{aligned}
 N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^{(t)} = \gamma \mathbf{m}_k^{(t-1)} + (1 - \gamma)\sum_{i:\, k_i^* = k} \mathbf{z}_{e,i}, \\
 \tilde{N}_k^{(t)} &= \frac{N_k^{(t)} + \varepsilon}{N_{\mathrm{tot}}^{(t)} + V\varepsilon}\, N_{\mathrm{tot}}^{(t)}, \qquad \mathbf{e}_k^{(t)} = \frac{\mathbf{m}_k^{(t)}}{\max(\tilde{N}_k^{(t)}, \varepsilon)}, \qquad N_k^{(t)} \lt  \tau_{\mathrm{dead}} \implies \mathbf{e}_k^{(t)} \leftarrow \mathbf{z}_{e, r_k}
 \end{aligned} \tag{3-7}$$</p>
 <p>Here $r_k$ is sampled randomly from active encoder vectors in the current batch. In <code>E03-04</code>'s drift simulation ($V=32, D=4$) where 28 initial codes start off-manifold, naive lookup activates only $4/32$ codes ($U = \mathbf{0.125}$, $\mathrm{PPL} = \mathbf{3.595}$); after 4 EMA + reset steps (<strong>$33$</strong> resets total), utilization climbs to <strong>$1.0$</strong> and perplexity reaches <strong>$29.021$</strong>.</p>
-<p><img alt="Figure 15: Evolution of active codebook utilization and normalized entropy under naive VQ, EMA dead-code reset, and FSQ" src="../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png" /></p>
-<p>In <strong>Figure 15</strong>, compare utilization (left) and normalized entropy (right) under feature drift. Naive VQ-VAE stalls at $44\%\sim 65\%$ active codes because unselected entries receive zero gradient, whereas EMA dead-code reset pushes utilization to $90\%\sim 98\%$ and normalized entropy near $95\%$.</p>
-<p>By contrast, implicit-grid FSQ ($L=[4,4,4]$) sustains $95\%\sim 100\%$ utilization and $93\%\sim 98\%$ normalized entropy from step 0 with zero codebook parameters or reset heuristics. When implementing even levels ($L_j = 4$), add the half-width $h_j = 1.5$ before rounding per §3.2.4 Eq. <code>(3-15)</code> so round-to-even never collapses four levels into two.</p>
+<figure id="fig-15" class="book-figure"><a class="figure-original" href="../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png" title="Open full-size figure"><img alt="Figure 15: Evolution of active codebook utilization and normalized entropy under naive VQ, EMA dead-code reset, and FSQ" src="../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png" /></a><figcaption>Figure 15: Evolution of active codebook utilization and normalized entropy under naive VQ, EMA dead-code reset, and FSQ</figcaption></figure>
+<p>In <strong><a class="fig-ref" href="#fig-15">Figure 15</a></strong>, compare utilization (left) and normalized entropy (right) under feature drift. Naive VQ-VAE stalls at $44\%\sim 65\%$ active codes because unselected entries receive zero gradient, whereas EMA dead-code reset pushes utilization to $90\%\sim 98\%$ and normalized entropy near $95\%$.</p>
+<p>By contrast, implicit-grid FSQ ($L=[4,4,4]$) sustains $95\%\sim 100\%$ utilization and $93\%\sim 98\%$ normalized entropy from step 0 with zero codebook parameters or reset heuristics. When implementing even levels ($L_j = 4$), add the half-width $h_j = 1.5$ before rounding per §3.2.4 <a class="eq-ref" href="#eq-3-15">Eq. (3-15)</a> so round-to-even never collapses four levels into two.</p>
 <h4 id="sec-3">3. SimVQ: Coupling Every Codeword via One Linear Layer (<code>E03-05</code>)</h4>
-<p>The final line of Eq. <code>(3-5)</code> reveals the algebraic root of VQ collapse: $\partial\mathcal{L}_{\mathrm{cb}}/\partial\mathbf{e}_k$ is non-zero only for codes selected in the current batch, leaving all others frozen. In <strong>SimVQ</strong> (ICCV 2025, <code>arXiv:2411.02038</code>), Zhu et al. freeze a random basis matrix $\mathbf{C} \in \mathbb{R}^{V \times D_c}$ and generate the effective codebook through one shared linear layer $\mathbf{W} \in \mathbb{R}^{D_c \times D}$: $\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}$.</p>
+<p>The final line of <a class="eq-ref" href="#eq-3-5">Eq. (3-5)</a> reveals the algebraic root of VQ collapse: $\partial\mathcal{L}_{\mathrm{cb}}/\partial\mathbf{e}_k$ is non-zero only for codes selected in the current batch, leaving all others frozen. In <strong>SimVQ</strong> (ICCV 2025, <code>arXiv:2411.02038</code>), Zhu et al. freeze a random basis matrix $\mathbf{C} \in \mathbb{R}^{V \times D_c}$ and generate the effective codebook through one shared linear layer $\mathbf{W} \in \mathbb{R}^{D_c \times D}$: $\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}$.</p>
 <p>Writing the direct gradient on the effective codebook as $\mathbf{G}_{\mathrm{eff}} = \frac{\partial \mathcal{L}}{\partial \mathbf{C}_{\mathrm{eff}}}$, the matrix chain rule yields the update on $\mathbf{W}$ and the resulting simultaneous shift across all $V$ effective codes at step size $\eta$:</p>
-<p>$$\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}, \qquad \frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \mathbf{C}^\top \mathbf{G}_{\mathrm{eff}}, \qquad \Delta \mathbf{C}_{\mathrm{eff}} = \mathbf{C}\left(\mathbf{W} - \eta \frac{\partial \mathcal{L}}{\partial \mathbf{W}}\right) - \mathbf{C}\mathbf{W} = -\eta\left(\mathbf{C}\mathbf{C}^\top\right)\mathbf{G}_{\mathrm{eff}} \tag{3-8}$$</p>
+<p id="eq-3-8" class="equation-anchor">$$\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}, \qquad \frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \mathbf{C}^\top \mathbf{G}_{\mathrm{eff}}, \qquad \Delta \mathbf{C}_{\mathrm{eff}} = \mathbf{C}\left(\mathbf{W} - \eta \frac{\partial \mathcal{L}}{\partial \mathbf{W}}\right) - \mathbf{C}\mathbf{W} = -\eta\left(\mathbf{C}\mathbf{C}^\top\right)\mathbf{G}_{\mathrm{eff}} \tag{3-8}$$</p>
 <p><strong>Algebraic insight and degenerate check</strong>. Whenever the rows of $\mathbf{C}$ are not mutually orthogonal, the Gram matrix $\mathbf{C}\mathbf{C}^\top$ is dense almost everywhere. Even if a batch hits <strong>only $1$ single codeword</strong>, the gradient through $\mathbf{W}$ rotates and rescales <strong>all $V$ effective codewords together</strong>.</p>
-<p>In <code>E03-05</code> ($V=16, D=4$, single frame hitting 1 code), direct VQ moves just <strong>$1$</strong> entry while SimVQ updates all <strong>$16/16$</strong> effective codewords. Degenerate limit: setting $\mathbf{C} = \mathbf{I}_V$ gives $\mathbf{C}\mathbf{C}^\top = \mathbf{I}_V$, reducing Eq. <code>(3-8)</code> identically to isolated standard VQ.</p>
+<p>In <code>E03-05</code> ($V=16, D=4$, single frame hitting 1 code), direct VQ moves just <strong>$1$</strong> entry while SimVQ updates all <strong>$16/16$</strong> effective codewords. Degenerate limit: setting $\mathbf{C} = \mathbf{I}_V$ gives $\mathbf{C}\mathbf{C}^\top = \mathbf{I}_V$, reducing <a class="eq-ref" href="#eq-3-8">Eq. (3-8)</a> identically to isolated standard VQ.</p>
 <h4 id="sec-4">4. Rotation Trick: Angle- and Norm-Preserving Gradient Transport (<code>E03-06</code>)</h4>
 <p>Standard STE forces $\partial \mathbf{z}_q / \partial \mathbf{z}_e = \mathbf{I}$, discarding the angle and magnitude ratio between $\mathbf{z}_e$ and $\mathbf{z}_q$. In the <strong>Rotation Trick</strong> (ICLR 2025, <code>arXiv:2410.06424</code>), Fifty et al. construct a frame-specific orthogonal rotation $\mathbf{R}$ and scalar rescaling $\lambda$ satisfying $\mathbf{z}_q = \lambda\mathbf{R}\mathbf{z}_e$ identically, then apply stop-gradient to $\lambda\mathbf{R}$.</p>
 <p>Let unit vectors be $\hat{\mathbf{z}}_e = \mathbf{z}_e / \|\mathbf{z}_e\|_2$, $\hat{\mathbf{z}}_q = \mathbf{z}_q / \|\mathbf{z}_q\|_2$, and their bisector $\hat{\mathbf{r}} = \frac{\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q}{\|\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q\|_2}$ (for the antipodal degenerate case $\hat{\mathbf{z}}_q = -\hat{\mathbf{z}}_e$, set $\mathbf{R} = -\mathbf{I}$). Two Householder reflections yield:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-9" class="equation-anchor">$$\begin{aligned}
 \lambda &= \frac{\|\mathbf{z}_q\|_2}{\|\mathbf{z}_e\|_2}, \qquad \mathbf{R} = \mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top + 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_e^\top, \\
 \mathbf{z}_q^{\mathrm{rot}} &= \operatorname{sg}\!\left[\lambda \mathbf{R}\right]\mathbf{z}_e, \qquad \frac{\partial \mathcal{L}}{\partial \mathbf{z}_e} = \left(\lambda \mathbf{R}\right)^\top \frac{\partial \mathcal{L}}{\partial \mathbf{z}_q} = \lambda \mathbf{R}^\top \frac{\partial \mathcal{L}}{\partial \mathbf{z}_q}
 \end{aligned} \tag{3-9}$$</p>
 <p><strong>Zero-skip proof</strong>. Write $c = \hat{\mathbf{z}}_e^\top \hat{\mathbf{z}}_q$, so $\|\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q\|_2^2 = 2(1 + c)$ and $\hat{\mathbf{r}}^\top \hat{\mathbf{z}}_e = \hat{\mathbf{r}}^\top \hat{\mathbf{z}}_q = \sqrt{(1 + c)/2}$. Expanding $\mathbf{R}\hat{\mathbf{z}}_e$ and $\mathbf{R}^\top \mathbf{R}$ term by term:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-10" class="equation-anchor">$$\begin{aligned}
 \mathbf{R}\hat{\mathbf{z}}_e &= \hat{\mathbf{z}}_e - 2\left(\hat{\mathbf{r}}^\top \hat{\mathbf{z}}_e\right)\hat{\mathbf{r}} + 2\hat{\mathbf{z}}_q\left(\hat{\mathbf{z}}_e^\top \hat{\mathbf{z}}_e\right) = \hat{\mathbf{z}}_e - (\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q) + 2\hat{\mathbf{z}}_q = \hat{\mathbf{z}}_q, \\
 \mathbf{R}^\top \mathbf{R} &= \left(\mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top + 2\hat{\mathbf{z}}_e\hat{\mathbf{z}}_q^\top\right)\left(\mathbf{I} - 2\hat{\mathbf{r}}\hat{\mathbf{r}}^\top + 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_e^\top\right) \\
 &= \mathbf{I} + 2\hat{\mathbf{z}}_e\hat{\mathbf{z}}_q^\top + 2\hat{\mathbf{z}}_q\hat{\mathbf{z}}_e^\top - 4(\hat{\mathbf{r}}^\top\hat{\mathbf{z}}_q)\hat{\mathbf{r}}\hat{\mathbf{z}}_e^\top - 4(\hat{\mathbf{z}}_q^\top\hat{\mathbf{r}})\hat{\mathbf{z}}_e\hat{\mathbf{r}}^\top + 4\hat{\mathbf{z}}_e\hat{\mathbf{z}}_e^\top \\
@@ -321,13 +421,13 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 <p>Acoustic codecs evolved along two axes between 2021 and 2026: bitrates fell from $6\sim 24\ \mathrm{kbps}$ to sub-kbps single codebooks, while quantization shifted from explicit lookup tables toward <strong>implicit lookup-free scalar quantization</strong>.</p>
 <h3 id="sec-3-2-1">3.2.1 Discrete Bitrate Arithmetic, Tensor Axis Bridging, and Multi-Stage RVQ Decay</h3>
 <p>Given sampling rate $f_s$ and cumulative stride $S$, the frame rate is $f_r = f_s / S$. When each frame emits $Q$ codebooks of sizes $V_q$, the decimal bitrate $R$ (in <code>bps</code>, convention <code>N7</code>) is:</p>
-<p>$$f_r = \frac{f_s}{S}, \qquad R = f_r \sum_{q=1}^{Q} \log_2(V_q)\ \mathrm{bps} \tag{3-11}$$</p>
+<p id="eq-3-11" class="equation-anchor">$$f_r = \frac{f_s}{S}, \qquad R = f_r \sum_{q=1}^{Q} \log_2(V_q)\ \mathrm{bps} \tag{3-11}$$</p>
 <p><strong>Tensor axis bridging (convention <code>N9</code>)</strong>. Language-model training pipelines typically use time-first layout <code>(B, T, Q)</code>, whereas codec repositories such as EnCodec, DAC, and Mimi commonly return codebook-first layout <code>(B, Q, T)</code>. Our helper <code>swap_time_codebook_axes</code> in <code>vq_rvq_fsq.py</code> converts explicitly between both layouts so codebook axes are never mistakenly fed into temporal attention.</p>
 <p><strong>Multi-stage RVQ and Quantizer Dropout</strong>. During training, each utterance samples a random truncation depth $Q_{\mathrm{drop}} \sim \mathcal{U}\{1, \dots, Q\}$ and sums only the first $Q_{\mathrm{drop}}$ stages into the decoder:</p>
-<p>$$\mathbf{r}_0 = \mathbf{z}_e, \qquad \mathbf{q}_q = \mathcal{Q}_q(\mathbf{r}_{q-1}), \qquad \mathbf{r}_q = \mathbf{r}_{q-1} - \mathbf{q}_q, \qquad \hat{\mathbf{z}}_{1:Q_{\mathrm{drop}}} = \sum_{q=1}^{Q_{\mathrm{drop}}}\mathbf{q}_q, \qquad \mathrm{SNR}_q = 10\log_{10}\frac{\mathbb{E}[\|\mathbf{z}_e\|_2^2]}{\mathbb{E}[\|\mathbf{r}_q\|_2^2]} \tag{3-12}$$</p>
+<p id="eq-3-12" class="equation-anchor">$$\mathbf{r}_0 = \mathbf{z}_e, \qquad \mathbf{q}_q = \mathcal{Q}_q(\mathbf{r}_{q-1}), \qquad \mathbf{r}_q = \mathbf{r}_{q-1} - \mathbf{q}_q, \qquad \hat{\mathbf{z}}_{1:Q_{\mathrm{drop}}} = \sum_{q=1}^{Q_{\mathrm{drop}}}\mathbf{q}_q, \qquad \mathrm{SNR}_q = 10\log_{10}\frac{\mathbb{E}[\|\mathbf{z}_e\|_2^2]}{\mathbb{E}[\|\mathbf{r}_q\|_2^2]} \tag{3-12}$$</p>
 <p>Quantizer Dropout yields two advantages: a single checkpoint supports elastic bitrate truncation at inference time, while early stages are forced to absorb the highest-variance skeleton first in a strict coarse-to-fine hierarchy. In <code>E03-08</code>, an 8-stage $K=8$ RVQ on $128 \times 8$ features reaches SNRs of <strong><code>[2.256, 4.482, 8.975, 18.116]</code> dB</strong> at $Q=1,2,4,8$, with exact stage-4 truncation equivalence and transposed shape <code>[8, 128]</code>.</p>
-<p><img alt="Figure 14: Geometric decay of RVQ residual energy across codebook depth and diminishing marginal SNR gains" src="../figures_en/fig14_ch03_rvq_residual_decay.png" /></p>
-<p>In <strong>Figure 14</strong> (25 Hz, $K=8$, $75\ \mathrm{bps}$/stage on four-vowel log-Mel latents), compare the two panels. Left: residual energy ratio decays geometrically with factor $\rho = 0.63$ per stage. Right: the first two stages contribute $+5.4\ \mathrm{dB}$ and $+4.4\ \mathrm{dB}$, whereas stages $4\sim 8$ taper to roughly $+1.4\ \mathrm{dB}$ each (reaching $19.4\ \mathrm{dB}$ cumulatively), explaining why LLM trunks often predict only shallow layers directly.</p>
+<figure id="fig-14" class="book-figure"><a class="figure-original" href="../figures_en/fig14_ch03_rvq_residual_decay.png" title="Open full-size figure"><img alt="Figure 14: Geometric decay of RVQ residual energy across codebook depth and diminishing marginal SNR gains" src="../figures_en/fig14_ch03_rvq_residual_decay.png" /></a><figcaption>Figure 14: Geometric decay of RVQ residual energy across codebook depth and diminishing marginal SNR gains</figcaption></figure>
+<p>In <strong><a class="fig-ref" href="#fig-14">Figure 14</a></strong> (25 Hz, $K=8$, $75\ \mathrm{bps}$/stage on four-vowel log-Mel latents), compare the two panels. Left: residual energy ratio decays geometrically with factor $\rho = 0.63$ per stage. Right: the first two stages contribute $+5.4\ \mathrm{dB}$ and $+4.4\ \mathrm{dB}$, whereas stages $4\sim 8$ taper to roughly $+1.4\ \mathrm{dB}$ each (reaching $19.4\ \mathrm{dB}$ cumulatively), explaining why LLM trunks often predict only shallow layers directly.</p>
 <h3 id="sec-3-2-2">3.2.2 Acoustic Codec Evolution: SoundStream, EnCodec, DAC, and Grouped / Multi-Scale Topologies</h3>
 <p>First-generation acoustic codecs prioritized full-bandwidth waveform fidelity across speech, music, and environmental sound:</p>
 <ul>
@@ -335,12 +435,12 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 <li><strong>Descript Audio Codec (DAC, 2023, <code>arXiv:2306.06546</code>)</strong>: High-fidelity general-audio benchmark whose 44.1 kHz model uses strides $(2,4,8,8)=512$ ($86.13\ \mathrm{Hz}$), $Q=9, V=1024$ (~$7.75\sim 8.0\ \mathrm{kbps}$). DAC drives utilization near $100\%$ via BigVGAN Snake activations (§3.5.1), upgraded discriminators, and <strong>low-dimensional factorized $\ell_2$-normalized codebooks</strong>.</li>
 </ul>
 <p><strong>Deriving DAC's spherical identity and scale invariance (<code>E03-07</code>)</strong>. DAC projects features through $\mathbf{W}_{\mathrm{in}} \in \mathbb{R}^{D \times d_c}$ into a compact space (e.g., $d_c=8$), then normalizes both $\mathbf{u}_t = \mathbf{z}_{e,t}\mathbf{W}_{\mathrm{in}}$ and codewords $\mathbf{e}_k$ onto the unit hypersphere $\mathbb{S}^{d_c-1}$:</p>
-<p>$$\hat{\mathbf{u}}_t = \frac{\mathbf{u}_t}{\|\mathbf{u}_t\|_2}, \qquad \hat{\mathbf{e}}_k = \frac{\mathbf{e}_k}{\|\mathbf{e}_k\|_2}, \qquad \|\hat{\mathbf{u}}_t - \hat{\mathbf{e}}_k\|_2^2 = \|\hat{\mathbf{u}}_t\|_2^2 + \|\hat{\mathbf{e}}_k\|_2^2 - 2\langle \hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k \rangle = 2 - 2\langle \hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k \rangle \tag{3-13}$$</p>
+<p id="eq-3-13" class="equation-anchor">$$\hat{\mathbf{u}}_t = \frac{\mathbf{u}_t}{\|\mathbf{u}_t\|_2}, \qquad \hat{\mathbf{e}}_k = \frac{\mathbf{e}_k}{\|\mathbf{e}_k\|_2}, \qquad \|\hat{\mathbf{u}}_t - \hat{\mathbf{e}}_k\|_2^2 = \|\hat{\mathbf{u}}_t\|_2^2 + \|\hat{\mathbf{e}}_k\|_2^2 - 2\langle \hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k \rangle = 2 - 2\langle \hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k \rangle \tag{3-13}$$</p>
 <p>Scaling any input by $\alpha > 0$ leaves $\hat{\mathbf{u}}_t$ unchanged, making Euclidean nearest-neighbor search equivalent to maximizing cosine similarity and immune to norm drift. In <code>E03-07</code>, spherical identity error is <strong>$8.88 \times 10^{-16}$</strong> with identical indices under $5\times$ scaling. Yet DAC collapses at ultra-low bitrates: truncating to $1\ \mathrm{kbps}$ (<code>DAC-1k</code>) on LibriSpeech <code>test-clean</code> drops <code>PESQ-WB</code> from $2.59$ (<code>DAC-4k</code>) to $1.25$ and <code>SIM</code> to $0.44$.</p>
 <p>Three additional acoustic topologies broadened codebook depth and bandwidth:</p>
 <ul>
 <li><strong>HiFi-Codec (2023, <code>arXiv:2305.02765</code>) Group RVQ (GRVQ)</strong>: Splits channels into $G$ parallel groups with shallow $Q'$-stage RVQ, cutting total depth to 4 layers (50 Hz, $2.0\ \mathrm{kbps}$):
-  $$\mathbf{z}_e = \left[\mathbf{z}_e^{(1)},\, \dots,\, \mathbf{z}_e^{(G)}\right], \qquad \hat{\mathbf{z}}_e^{(g)} = \sum_{q=1}^{Q'} \mathcal{Q}_{g,q}\!\left(\mathbf{r}_{q-1}^{(g)}\right), \qquad \hat{\mathbf{z}}_e = \left[\hat{\mathbf{z}}_e^{(1)},\, \dots,\, \hat{\mathbf{z}}_e^{(G)}\right] \tag{3-14}$$</li>
+  <span id="eq-3-14" class="equation-anchor">$$\mathbf{z}_e = \left[\mathbf{z}_e^{(1)},\, \dots,\, \mathbf{z}_e^{(G)}\right], \qquad \hat{\mathbf{z}}_e^{(g)} = \sum_{q=1}^{Q'} \mathcal{Q}_{g,q}\!\left(\mathbf{r}_{q-1}^{(g)}\right), \qquad \hat{\mathbf{z}}_e = \left[\hat{\mathbf{z}}_e^{(1)},\, \dots,\, \hat{\mathbf{z}}_e^{(G)}\right] \tag{3-14}$$</span></li>
 <li><strong>APCodec / APCodec+ (2024, <code>arXiv:2402.10533</code>, <code>2410.22807</code>)</strong>: Encodes amplitude and phase spectra in parallel on ConvNeXt v2 and reconstructs via iSTFT, reaching <strong>48 kHz</strong> at $4.5\sim 6.0\ \mathrm{kbps}$ ($150\ \mathrm{Hz}$); streaming APCodec-S lowers latency via non-causal-to-causal distillation.</li>
 <li><strong>SNAC (2024, <code>arXiv:2410.14411</code>)</strong>: Multi-scale RVQ assigns coarser-to-finer temporal rates across stages—12 Hz, 23 Hz, and 47 Hz for 24 kHz speech (~$0.98\ \mathrm{kbps}$ total).</li>
 </ul>
@@ -354,8 +454,8 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 <h3 id="sec-3-2-4">3.2.4 Paradigm Leap: Lookup-Free Implicit Scalar Quantization (FSQ, LFQ, BSQ) and NeuCodec</h3>
 <p>Recent single-codebook tokenizers increasingly abandon explicit $V \times D$ lookup tables in favor of <strong>implicit integer-grid quantization</strong>, which is structurally immune to codebook collapse.</p>
 <h4 id="sec-1-2">1. Parity-Unified Mapping for Finite Scalar Quantization (FSQ, <code>arXiv:2309.15505</code>)</h4>
-<p>To prevent the even-level round-to-even collapse exposed in Figure 15, for any level count $L_j \ge 2$ (odd or even), always <strong>shift by half-width $h_j = (L_j - 1)/2$ before rounding</strong>, then index via lossless mixed-radix bijection:</p>
-<p>$$\begin{aligned}
+<p>To prevent the even-level round-to-even collapse exposed in <a class="fig-ref" href="#fig-15">Figure 15</a>, for any level count $L_j \ge 2$ (odd or even), always <strong>shift by half-width $h_j = (L_j - 1)/2$ before rounding</strong>, then index via lossless mixed-radix bijection:</p>
+<p id="eq-3-15" class="equation-anchor">$$\begin{aligned}
 u_j &= h_j \tanh(z_j) \in (-h_j,\, +h_j), \qquad
 d_j = \operatorname{clip}\!\left(\operatorname{round}(u_j + h_j),\; 0,\; L_j - 1\right), \\
 \hat{z}_j &= \frac{d_j - h_j}{h_j} \in [-1, +1], \qquad
@@ -369,86 +469,86 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 </ul>
 <h4 id="sec-2-2">2. Lookup-Free Quantization (LFQ, <code>arXiv:2310.05737</code>) and Entropy Regularization</h4>
 <p>Setting $L_j = 2$ on every dimension recovers MAGVIT-v2's binary <strong>LFQ</strong>: $\hat{\mathbf{z}} = \operatorname{sign}(\mathbf{z}) \in \{-1, +1\}^d$ ($V=2^d$). With independent bit probabilities $P(b_j=1\mid z_j) = \sigma(2z_j / T_{\mathrm{temp}})$ at temperature $T_{\mathrm{temp}}$, a two-term entropy regularizer balances per-sample sharpness against batch marginal diversity:</p>
-<p>$$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\left(q(c \mid \mathbf{z})\right)\right]}_{\text{sample certainty}} - \gamma\, \underbrace{H\!\left(\mathbb{E}_{\mathbf{z}}\!\left[q(c \mid \mathbf{z})\right]\right)}_{\text{batch diversity}} \tag{3-16}$$</p>
-<p>At $d=6$, <code>E03-09</code> verifies that a uniform active distribution scores strictly lower $\mathcal{L}_{\mathrm{ent}}$ than a collapsed distribution (<code>lfq_uniform_lt_collapsed = True</code>).</p>
-<h4 id="sec-3-2">3. Binary Spherical Quantization (BSQ, <code>arXiv:2406.07548</code>) and Bounded-Error Theorem</h4>
+<p id="eq-3-16" class="equation-anchor">$$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\left(q(c \mid \mathbf{z})\right)\right]}_{\text{sample certainty}} - \gamma\, \underbrace{H\!\left(\mathbb{E}_{\mathbf{z}}\!\left[q(c \mid \mathbf{z})\right]\right)}_{\text{batch diversity}} \tag{3-16}$$</p>
+<p>At $d=6$, <code>E03-09</code> confirms that uniform bit usage incurs a strictly lower entropy penalty $\mathcal{L}_{\mathrm{ent}}$ than a collapsed codebook, naturally discouraging dead codes.</p>
+<h4 id="sec-3-3">3. Binary Spherical Quantization (BSQ, <code>arXiv:2406.07548</code>) and Bounded-Error Theorem</h4>
 <p>Because standard LFQ inputs have unbounded norm, quantization error can diverge. <strong>BSQ</strong> (ICLR 2025) first projects features onto the unit hypersphere $\mathbf{u} = \mathbf{z} / \|\mathbf{z}\|_2 \in \mathbb{S}^{d-1}$, then quantizes onto inscribed hypercube vertices $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$.</p>
 <p>Since $\|\mathbf{u}\|_2 = \|\hat{\mathbf{u}}\|_2 = 1$ and $u_j\operatorname{sign}(u_j) = |u_j|$, we have $\langle\mathbf{u},\hat{\mathbf{u}}\rangle = \frac{1}{\sqrt{d}}\|\mathbf{u}\|_1$. By the norm inequality $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$ (attained only when $\mathbf{u}$ aligns with a coordinate axis), squared quantization error is strictly bounded:</p>
-<p>$$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \qquad \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 = 2 - 2\langle \mathbf{u}, \hat{\mathbf{u}} \rangle = 2 - \frac{2}{\sqrt{d}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{d}}\right) \tag{3-17}$$</p>
+<p id="eq-3-17" class="equation-anchor">$$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \qquad \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 = 2 - 2\langle \mathbf{u}, \hat{\mathbf{u}} \rangle = 2 - \frac{2}{\sqrt{d}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{d}}\right) \tag{3-17}$$</p>
 <p><strong>Degenerate check and verification (<code>E03-09</code>)</strong>. At $d=1$ the bound is $0$. At $d=13$ (FocalCodec, $V=8{,}192$), the worst-case theoretical bound is <strong>$1.445300$</strong>, while <code>E03-09</code> measures a maximum squared error of only <strong>$0.626744$</strong>. Operating directly on the unit sphere makes BSQ a natural partner for WavLM cosine distillation.</p>
 <h3 id="sec-3-2-5">3.2.5 Listening Comparison (Group A): Increasing RVQ Depth vs. FSQ Grid Density</h3>
 <p>These six deterministic 16 kHz, 2.56 s synthesized clips are produced by <a href="../codes/chapters/ch03/examples/generate_ch03_audio.py"><code>generate_ch03_audio.py</code></a> using a <strong>single shared export gain of <code>0.585951</code></strong> (no per-file peak normalization; lower device volume before playback):</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Audio Clip (16 kHz, 2.56 s, shared gain 0.585951) / RMS (dBFS))"><table>
 <thead>
 <tr>
-<th>Audio Clip (16 kHz, 2.56 s, shared gain <code>0.585951</code>)</th>
-<th style="text-align: right;">RMS (dBFS)</th>
-<th style="text-align: right;">Peak (dBFS)</th>
-<th style="text-align: right;">MR-STFT Loss</th>
-<th>Perceptual Cue &amp; Mechanism</th>
+<th scope="col">Audio Clip (16 kHz, 2.56 s, shared gain <code>0.585951</code>)</th>
+<th scope="col" style="text-align: right;">RMS (dBFS)</th>
+<th scope="col" style="text-align: right;">Peak (dBFS)</th>
+<th scope="col" style="text-align: right;">MR-STFT Loss</th>
+<th scope="col">Perceptual Cue &amp; Mechanism</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_ref_clean.wav"><code>ch03_ref_clean.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_ref_clean.wav"><code>ch03_ref_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_ref_clean.wav" src="../codes/chapters/ch03/audio/ch03_ref_clean.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-18.293$</td>
 <td style="text-align: right;">$-6.581$</td>
 <td style="text-align: right;">$0.0000$</td>
 <td>Clean four-vowel formants with voiceless fricative burst at $t=1.25\ \mathrm{s}$</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_rvq_q1_50bps.wav"><code>ch03_rvq_q1_50bps.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_rvq_q1_50bps.wav"><code>ch03_rvq_q1_50bps.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_rvq_q1_50bps.wav" src="../codes/chapters/ch03/audio/ch03_rvq_q1_50bps.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-22.191$</td>
 <td style="text-align: right;">$-8.980$</td>
 <td style="text-align: right;">$1.0253$</td>
 <td>25 Hz RVQ $Q=1$ (50 bps): coarse contour, boxy stepping and dullness</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_rvq_q2_100bps.wav"><code>ch03_rvq_q2_100bps.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_rvq_q2_100bps.wav"><code>ch03_rvq_q2_100bps.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_rvq_q2_100bps.wav" src="../codes/chapters/ch03/audio/ch03_rvq_q2_100bps.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-21.557$</td>
 <td style="text-align: right;">$-6.581$</td>
 <td style="text-align: right;">$0.9138$</td>
 <td>25 Hz RVQ $Q=2$ (100 bps): clearer formant paths, loss drops $10.9\%$</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav"><code>ch03_rvq_q4_200bps.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav"><code>ch03_rvq_q4_200bps.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_rvq_q4_200bps.wav" src="../codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-20.470$</td>
 <td style="text-align: right;">$-6.264$</td>
 <td style="text-align: right;">$0.8268$</td>
 <td>25 Hz RVQ $Q=4$ (200 bps): high-frequency brightness returns, stepping fades</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_fsq_3level.wav"><code>ch03_fsq_3level.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_fsq_3level.wav"><code>ch03_fsq_3level.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_fsq_3level.wav" src="../codes/chapters/ch03/audio/ch03_fsq_3level.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-18.121$</td>
 <td style="text-align: right;">$-1.412$</td>
 <td style="text-align: right;">$1.0672$</td>
 <td>25 Hz FSQ $[3]^6$ ($V=729$): coarse 3-level grid yields audible pitch steps</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_fsq_8level.wav"><code>ch03_fsq_8level.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_fsq_8level.wav"><code>ch03_fsq_8level.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_fsq_8level.wav" src="../codes/chapters/ch03/audio/ch03_fsq_8level.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-20.344$</td>
 <td style="text-align: right;">$-4.849$</td>
 <td style="text-align: right;">$0.7873$</td>
 <td>25 Hz FSQ $[8]^6$ ($V=262{,}144$): dense grid sounds smooth with lowest loss</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
-<h2 id="sec-3-3">3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers (SSOT: Mimi, Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0)</h2>
+<h2 id="sec-3-3-2">3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers (SSOT: Mimi, Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0)</h2>
 <p>Feeding purely acoustic codec tokens directly into an LLM routinely inflates word error rates and causes dropped syllables (<em>Codec Does Matter</em>, <code>arXiv:2408.17175</code>): minor shifts in reverberation or timbre map the same spoken word to entirely different codes, diluting linguistic capacity. Four flagship architectures now anchor semantic-acoustic speech tokenization.</p>
 <h3 id="sec-3-3-1">3.3.1 Serial Distillation Conflict and Mimi's Causal Split-RVQ (SSOT Dissection)</h3>
 <p><strong>SpeechTokenizer</strong> (<code>arXiv:2308.16692</code>) operates at 16 kHz, 50 Hz, with 8-stage RVQ ($V=1024, 4.0\ \mathrm{kbps}$) and pioneered distilling frozen HuBERT features into RVQ-1. While building Moshi, however, Kyutai discovered a <strong>gradient conflict in serial RVQ distillation</strong>: forcing RVQ-1 to shed timbre and pitch for semantic alignment inflates the first residual $\mathbf{r}_1$, noticeably lowering reconstructed <code>PESQ</code> and <code>UTMOS</code>.</p>
 <p><strong>Mimi</strong> (Kyutai, <code>arXiv:2410.00037</code>) established the streaming speech codec benchmark through three coordinated design choices:</p>
 <h4 id="sec-1-3">1. Strictly Causal Stride Chain and Exact Receptive Field Arithmetic (<code>E03-10</code>)</h4>
 <p>Ingesting $24\ \mathrm{kHz}$ mono audio with zero lookahead, Mimi's encoder runs four causal SEANet downsampling blocks $(4, 5, 6, 8)$ to $25\ \mathrm{Hz}$ ($512$ channels), an 8-layer causal Transformer ($d=512$, 8 heads, 250-frame sliding window $= 20\ \mathrm{s}$), and a final stride-2 causal convolution down to <strong>$12.5\ \mathrm{Hz}$</strong> ($80\ \mathrm{ms}$/frame). Using kernel widths $k_\ell = 2 s_\ell$, the receptive field recurrence gives:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-18" class="equation-anchor">$$\begin{aligned}
 R_{\mathrm{Mimi}} &= 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1{,}920} \implies f_r = \frac{24{,}000}{1{,}920} = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
 R_1 &= 8,\quad R_2 = 44,\quad R_3 = 264,\quad R_4 = 2{,}064,\quad R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944\ \text{samples}}
 \end{aligned} \tag{3-18}$$</p>
 <p>The decoder mirrors the encoder strictly: stride-2 causal transposed convolution $\to$ 8-layer causal Transformer $\to$ reverse $(8, 6, 5, 4)$ SEANet upsampling, restoring 24 kHz waveforms frame by frame without clicks.</p>
 <h4 id="sec-2-3">2. Parallel Split-RVQ Disentanglement and WavLM Layer-6 Cosine Distillation</h4>
 <p>At its bottleneck, Mimi projects $\mathbf{z}_t \in \mathbb{R}^{512}$ separately into a $d_q = 256$ <strong>semantic 1-VQ branch</strong> and a parallel <strong>acoustic $(Q-1)$-RVQ branch</strong>. Crucially, the acoustic branch quantizes the original $\mathbf{z}_t$ rather than the semantic residual, and both branches project back to $\mathbb{R}^{512}$ and sum linearly:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-19" class="equation-anchor">$$\begin{aligned}
 v_{t,1} &= \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{z}_t \mathbf{W}_{\mathrm{in}}^{\mathrm{sem}} - \mathbf{e}_{1,k}\right\|_2^2, \qquad
 \hat{\mathbf{z}}_t^{\mathrm{sem}} = \mathbf{e}_{1, v_{t,1}} \mathbf{W}_{\mathrm{out}}^{\mathrm{sem}}, \\
 \mathbf{r}_t^{(1)} &= \mathbf{z}_t \mathbf{W}_{\mathrm{in}}^{\mathrm{ac}}, \qquad
@@ -457,20 +557,20 @@ v_{t,q} = \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{r}_t^{(q-1)} - \mathb
 \hat{\mathbf{z}}_t^{\mathrm{ac}} &= \left(\sum_{q=2}^{Q}\mathbf{e}_{q, v_{t,q}}\right)\mathbf{W}_{\mathrm{out}}^{\mathrm{ac}}, \qquad
 \hat{\mathbf{z}}_t = \hat{\mathbf{z}}_t^{\mathrm{sem}} + \hat{\mathbf{z}}_t^{\mathrm{ac}} \in \mathbb{R}^{512}
 \end{aligned} \tag{3-19}$$</p>
-<p><img alt="Figure 99: Comparison between standard serial RVQ distillation conflict and Mimi's parallel causal Split-RVQ architecture" src="../figures_en/fig99_concept_split_rvq_mimi.png" /></p>
-<p>Comparing panels <code>(a)</code> and <code>(b)</code> of <strong>Figure 99</strong> clarifies the disentanglement mechanism. Only Mimi's single semantic branch receives supervision from frozen <strong>WavLM-Large layer 6</strong>. The 50 Hz teacher states $\mathbf{h}_{\mathrm{WavLM}}^{(6)} \in \mathbb{R}^{4T\times 1024}$ are $4\times$ average-pooled to $12.5\ \mathrm{Hz}$ ($\bar{\mathbf{h}}_t^{(6)}$) and aligned through projection $\mathbf{P} \in \mathbb{R}^{512\times 1024}$ via cosine-distance distillation:</p>
-<p>$$\mathcal{L}_{\mathrm{distill}} = \frac{1}{T}\sum_{t=1}^{T}\left(1 - \frac{\left\langle \hat{\mathbf{z}}_t^{\mathrm{sem}}\mathbf{P},\; \bar{\mathbf{h}}_t^{(6)}\right\rangle}{\left\|\hat{\mathbf{z}}_t^{\mathrm{sem}}\mathbf{P}\right\|_2\, \left\|\bar{\mathbf{h}}_t^{(6)}\right\|_2}\right) \tag{3-20}$$</p>
-<p><strong>Verification (<code>E03-10</code>)</strong>. On 8D orthogonal semantic/acoustic toy latents, <code>split_rvq_encode_decode</code> reproduces <code>mimi_stride = 1920</code>, <code>mimi_hz = 12.5</code>, <code>mimi_rf_samples = 4944</code>, <code>split_rvq_mse = 0.184119</code>, and <code>wavlm_cosine_distill_loss = 0.178144</code>. Mimi itself has $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\tau=1$) gives $160\ \mathrm{ms}$ theoretical latency and ~200 ms measured latency (Moshi full-duplex details reside in Chapters 4 and 9).</p>
-<h4 id="sec-3-3">3. Literature Pitfall: Mimi's Three Truncated Bitrates (0.83 / 1.10 / 2.20 kbps)</h4>
-<p>Official Mimi weights support up to $Q=32$ codebooks with inference-time truncation. Papers often evaluate different depths, causing silent cross-table apples-to-oranges errors. Substituting $f_r=12.5\ \mathrm{Hz}$ and $V_q=2048$ (11 bits/token) into Eq. <code>(3-11)</code> reveals the three common operating points:</p>
-<p>$$\begin{aligned}
+<figure id="fig-99" class="book-figure"><a class="figure-original" href="../figures_en/fig99_concept_split_rvq_mimi.png" title="Open full-size figure"><img alt="Figure 99: Comparison between standard serial RVQ distillation conflict and Mimi's parallel causal Split-RVQ architecture" src="../figures_en/fig99_concept_split_rvq_mimi.png" /></a></figure>
+<p>Comparing panels <code>(a)</code> and <code>(b)</code> of <strong><a class="fig-ref" href="#fig-99">Figure 99</a></strong> clarifies the disentanglement mechanism. Only Mimi's single semantic branch receives supervision from frozen <strong>WavLM-Large layer 6</strong>. The 50 Hz teacher states $\mathbf{h}_{\mathrm{WavLM}}^{(6)} \in \mathbb{R}^{4T\times 1024}$ are $4\times$ average-pooled to $12.5\ \mathrm{Hz}$ ($\bar{\mathbf{h}}_t^{(6)}$) and aligned through projection $\mathbf{P} \in \mathbb{R}^{512\times 1024}$ via cosine-distance distillation:</p>
+<p id="eq-3-20" class="equation-anchor">$$\mathcal{L}_{\mathrm{distill}} = \frac{1}{T}\sum_{t=1}^{T}\left(1 - \frac{\left\langle \hat{\mathbf{z}}_t^{\mathrm{sem}}\mathbf{P},\; \bar{\mathbf{h}}_t^{(6)}\right\rangle}{\left\|\hat{\mathbf{z}}_t^{\mathrm{sem}}\mathbf{P}\right\|_2\, \left\|\bar{\mathbf{h}}_t^{(6)}\right\|_2}\right) \tag{3-20}$$</p>
+<p><strong>Verification (<code>E03-10</code>)</strong>. On 8D orthogonal semantic/acoustic toy latents, parallel Split-RVQ encode–decode verification reproduces Mimi's exact spatiotemporal parameters and losses: a cumulative stride of $1920$ samples, a $12.5\ \mathrm{Hz}$ frame rate, a $4944$-sample receptive field, a Split-RVQ reconstruction MSE of $0.184119$, and a WavLM cosine distillation loss of $0.178144$. Mimi itself has $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\tau=1$) gives $160\ \mathrm{ms}$ theoretical latency and ~200 ms measured latency (Moshi full-duplex details reside in Chapters 4 and 9).</p>
+<h4 id="sec-3-4">3. Literature Pitfall: Mimi's Three Truncated Bitrates (0.83 / 1.10 / 2.20 kbps)</h4>
+<p>Official Mimi weights support up to $Q=32$ codebooks with inference-time truncation. Papers often evaluate different depths, causing silent cross-table apples-to-oranges errors. Substituting $f_r=12.5\ \mathrm{Hz}$ and $V_q=2048$ (11 bits/token) into <a class="eq-ref" href="#eq-3-11">Eq. (3-11)</a> reveals the three common operating points:</p>
+<p id="eq-3-21" class="equation-anchor">$$\begin{aligned}
 R_{\mathrm{Mimi}}(Q=6) &= 12.5 \times 6 \times 11 = \mathbf{825\ \mathrm{bps}}\ (\approx 0.83\ \mathrm{kbps},\ 75\ \mathrm{tok/s}), \\
 R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}}\ (1.10\ \mathrm{kbps},\ 100\ \mathrm{tok/s},\ \text{Moshi default}), \\
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$</p>
-<p><img alt="Figure 17: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz" src="../figures_en/fig17_ch03_mimi_three_bitrates.png" /></p>
-<p><strong>Figure 17</strong> makes the gap unmistakable. The exact same Mimi checkpoint scores <code>PESQ-WB</code> $1.99$, <code>UTMOS</code> $3.43$, and <code>STOI</code> $0.89$ at 6 codebooks ($0.83\ \mathrm{kbps}$), rises to $2.26 / 3.50 / 0.90$ at Moshi's default 8 codebooks ($1.10\ \mathrm{kbps}$), and jumps to $2.88 / 3.87 / 0.94$ at 16 codebooks ($2.20\ \mathrm{kbps}$). Only at the matched $2.20\ \mathrm{kbps}$ (200 tok/s) column on the right does Qwen-TTS-12Hz's genuine architectural leap stand out cleanly.</p>
-<h3 id="sec-3-3-2">3.3.2 The Other Four Pillars: Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0, and DualCodec</h3>
+<figure id="fig-17" class="book-figure"><a class="figure-original" href="../figures_en/fig17_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img alt="Figure 17: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz" src="../figures_en/fig17_ch03_mimi_three_bitrates.png" /></a></figure>
+<p><strong><a class="fig-ref" href="#fig-17">Figure 17</a></strong> makes the gap unmistakable. The exact same Mimi checkpoint scores <code>PESQ-WB</code> $1.99$, <code>UTMOS</code> $3.43$, and <code>STOI</code> $0.89$ at 6 codebooks ($0.83\ \mathrm{kbps}$), rises to $2.26 / 3.50 / 0.90$ at Moshi's default 8 codebooks ($1.10\ \mathrm{kbps}$), and jumps to $2.88 / 3.87 / 0.94$ at 16 codebooks ($2.20\ \mathrm{kbps}$). Only at the matched $2.20\ \mathrm{kbps}$ (200 tok/s) column on the right does Qwen-TTS-12Hz's genuine architectural leap stand out cleanly.</p>
+<h3 id="sec-3-3-2-2">3.3.2 The Other Four Pillars: Qwen-TTS-12Hz, S3Tokenizer, X-Codec 2.0, and DualCodec</h3>
 <ol>
 <li><strong>Qwen-TTS-Tokenizer-12Hz (Alibaba, <code>arXiv:2601.15621</code>; aligned with Qwen3-Omni <code>2509.17765</code>)</strong>: Causal 24 kHz, <strong>$12.5\ \mathrm{Hz}$</strong>, <strong>$Q=16$ RVQ</strong> ($V=2048$, 1 semantic + 15 acoustic, <strong>$2.20\ \mathrm{kbps}$</strong>). In Qwen3-TTS Table 4 on LibriSpeech <code>test-clean</code>, it achieves <strong><code>PESQ-WB</code> $3.21$, <code>PESQ-NB</code> $3.68$, <code>STOI</code> $0.96$, <code>UTMOS</code> $4.16$, and <code>WavLM SIM</code> $0.95$</strong>, outperforming matched-bitrate Mimi 16-cb ($2.88 / 0.94 / 3.87 / 0.87$) across the board. At inference, the main Talker emits layer-0 semantic codes, a 5-layer MTP head completes the remaining 15 layers, and causal <strong>Code2Wav</strong> decodes from frame 1 (§3.5.2).</li>
 <li><strong>S3Tokenizer (CosyVoice 1/2/3, <code>2407.05407</code>, <code>2412.10117</code>, <code>2505.17589</code>)</strong>: Represents the <strong>supervised ASR-bottleneck route</strong>, inserting a discrete bottleneck inside a multilingual <strong>SenseVoice-Large</strong> encoder. CosyVoice 2/3 replaces early VQ with 8D FSQ (<strong>$3^8 = 6{,}561$</strong>, ~100% utilization), producing 16 kHz single-stream <strong>$25\ \mathrm{Hz}$</strong> semantic tokens at <strong>$316.9925\ \mathrm{bps}$</strong> (<code>E03-11</code>); because speaker timbre is stripped, a flow-matching detokenizer clones voice at synthesis (Chapter 6). Related ASR-bottleneck tokenizers <strong>GLM-4-Voice</strong> (<code>2412.02612</code>) and <strong>Kimi-Audio</strong> (<code>2504.18425</code>) insert a single VQ into Whisper at $12.5\ \mathrm{Hz}, V=16{,}384$ (<strong>$175.0\ \mathrm{bps}$</strong>).</li>
@@ -481,20 +581,20 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <h3 id="sec-3-3-3">3.3.3 Matched-Protocol Benchmark Matrix and Bitrate-Quality Pareto Frontier</h3>
 <p>Following our eight-element reporting standard, Table 3-1 groups primary LibriSpeech <code>test-clean</code> ($N=2{,}620$, zero-shot reconstruction) numbers by shared evaluation harness. Ultra-low-bitrate generative codecs appear separately in §3.4 Table 3-2.</p>
 <p><strong>Table 3-1: LibriSpeech <code>test-clean</code> Neural Audio Codec Reconstruction Benchmarks (Signal-Level + Perceptual Proxies)</strong></p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Codec / Tokenizer / Shared-Harness Source)"><table>
 <thead>
 <tr>
-<th>Codec / Tokenizer</th>
-<th>Shared-Harness Source</th>
-<th>Causal / Latency</th>
-<th>$f_s$ / Frame Rate</th>
-<th>Codebook $Q \times V$</th>
-<th style="text-align: right;">Bitrate (kbps)</th>
-<th style="text-align: right;">PESQ-WB $\uparrow$</th>
-<th style="text-align: right;">STOI $\uparrow$</th>
-<th style="text-align: right;">UTMOS $\uparrow$</th>
-<th style="text-align: right;">SIM $\uparrow$</th>
-<th>Notes (MUSHRA / WER)</th>
+<th scope="col">Codec / Tokenizer</th>
+<th scope="col">Shared-Harness Source</th>
+<th scope="col">Causal / Latency</th>
+<th scope="col">$f_s$ / Frame Rate</th>
+<th scope="col">Codebook $Q \times V$</th>
+<th scope="col" style="text-align: right;">Bitrate (kbps)</th>
+<th scope="col" style="text-align: right;">PESQ-WB $\uparrow$</th>
+<th scope="col" style="text-align: right;">STOI $\uparrow$</th>
+<th scope="col" style="text-align: right;">UTMOS $\uparrow$</th>
+<th scope="col" style="text-align: right;">SIM $\uparrow$</th>
+<th scope="col">Notes (MUSHRA / WER)</th>
 </tr>
 </thead>
 <tbody>
@@ -694,19 +794,19 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <td>Illustrates low-bitrate collapse</td>
 </tr>
 </tbody>
-</table>
-<p><img alt="Figure 16: Bitrate-vs-PESQ Pareto frontier on LibriSpeech test-clean comparing causal streaming and offline neural codecs" src="../figures_en/fig16_ch03_codec_bitrate_pesq_pareto.png" /></p>
-<p>In <strong>Figure 16</strong>, trace three takeaways. The dashed teal Pareto frontier climbs from <code>X-Codec 2.0 (0.80 kbps, 2.43)</code>, <code>DualCodec 12.5 Hz (0.93 kbps, 2.54)</code>, and <code>BigCodec (1.04 kbps, 2.68)</code> up to causal streaming <code>Qwen-TTS-12Hz (2.20 kbps, 3.21)</code>, clearly dominating older $4\sim 6\ \mathrm{kbps}$ codecs.</p>
+</table></div>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_codec_bitrate_pesq_pareto.png" title="Open full-size figure"><img alt="Figure 16: Bitrate-vs-PESQ Pareto frontier on LibriSpeech test-clean comparing causal streaming and offline neural codecs" src="../figures_en/fig16_ch03_codec_bitrate_pesq_pareto.png" /></a><figcaption>Figure 16: Bitrate-vs-PESQ Pareto frontier on LibriSpeech test-clean comparing causal streaming and offline neural codecs</figcaption></figure>
+<p>In <strong><a class="fig-ref" href="#fig-16">Figure 16</a></strong>, trace three takeaways. The dashed teal Pareto frontier climbs from <code>X-Codec 2.0 (0.80 kbps, 2.43)</code>, <code>DualCodec 12.5 Hz (0.93 kbps, 2.54)</code>, and <code>BigCodec (1.04 kbps, 2.68)</code> up to causal streaming <code>Qwen-TTS-12Hz (2.20 kbps, 3.21)</code>, clearly dominating older $4\sim 6\ \mathrm{kbps}$ codecs.</p>
 <p>The dotted blue trajectory tracks the same Mimi checkpoint across 6, 8, and 16 codebooks. Comparing squares (causal streaming) against circles (offline) confirms that recent causal streaming codecs at $2.2\ \mathrm{kbps}$ now surpass earlier high-bitrate offline baselines.</p>
 <hr />
-<h2 id="sec-3-4">3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers</h2>
+<h2 id="sec-3-4-2">3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers</h2>
 <p>While $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame) has become the streaming standard for Mimi, Qwen3-Omni, GLM-4-Voice, and Voxtral Realtime, recent research pushes past the fixed $12.5\ \mathrm{Hz}$ grid along four fronts: ultra-low fixed rates, dynamic variable frame rates (VFR), text/LM alignment, and acoustic BPE compression.</p>
 <h3 id="sec-3-4-1">3.4.1 Physical Latency Floor of Frame-Rate Compression</h3>
 <p>Reducing frame rate from $f_{r,1}$ to $f_{r,2}$ shrinks downstream self-attention compute quadratically, yet simultaneously raises an immovable physical buffering floor—the encoder must collect one complete frame before emitting its first token:</p>
-<p>$$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C_{\mathrm{attn}}(f_{r,2})} = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2 \tag{3-22}$$</p>
+<p id="eq-3-22" class="equation-anchor">$$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C_{\mathrm{attn}}(f_{r,2})} = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2 \tag{3-22}$$</p>
 <p>Checking the five rates in <code>E03-12</code>: $50\ \mathrm{Hz}$ requires $20.0\ \mathrm{ms}$, $25\ \mathrm{Hz}$ requires $40.0\ \mathrm{ms}$, $12.5\ \mathrm{Hz}$ requires $80.0\ \mathrm{ms}$, $6.25\ \mathrm{Hz}$ requires <strong>$160.0\ \mathrm{ms}$</strong>, and $5.0\ \mathrm{Hz}$ requires <strong>$200.0\ \mathrm{ms}$</strong>.</p>
 <p>Dropping to $6.25\ \mathrm{Hz}$ cuts attention compute another $4\times$, yet spends $160\ \mathrm{ms}$ buffering before audio even enters the neural network—crowding the ~200 ms human conversational turn-taking gap.</p>
-<h3 id="sec-3-4-2">3.4.2 Ultra-Low Fixed Rates and Streaming Breakthroughs: FocalCodec, ZipCodec, TaDiCodec, and U-Codec</h3>
+<h3 id="sec-3-4-2-2">3.4.2 Ultra-Low Fixed Rates and Streaming Breakthroughs: FocalCodec, ZipCodec, TaDiCodec, and U-Codec</h3>
 <ol>
 <li><strong>FocalCodec &amp; FocalCodec-Stream (Mila, 2025, <code>arXiv:2502.04465</code>, <code>2509.16195</code>)</strong>: Combines focal modulation networks with $d=13$ <strong>BSQ</strong> ($Q=1, V=2^{13}=8{,}192$) distilled from WavLM. Offline 16 kHz variants run at $50 / 25 / 12.5\ \mathrm{Hz}$, reaching $12.5 \times 13 = \mathbf{162.5\ \mathrm{bps}}$ (~$0.16\ \mathrm{kbps}$, <code>E03-11</code>). Via multi-stage causal distillation, <strong>FocalCodec-Stream</strong> achieves <strong>$80\ \mathrm{ms}$</strong> theoretical latency and $97.0\%$ speaker similarity at $0.55\sim 0.80\ \mathrm{kbps}$.</li>
 <li><strong>ZipCodec (2026, <code>arXiv:2609.11642</code>)</strong>: Tackles ultra-low-rate streaming directly by uniting large-scale WavLM distillation, Transformers, scalar spherical quantization, and a latency-aware streaming decoder. At <strong>$6.25\ \mathrm{Hz}$</strong> ($0.80\ \mathrm{kbps}$, <strong>$160\ \mathrm{ms}$</strong> causal latency), it scores <code>UTMOS</code> <strong>$3.89$</strong> and <code>dWER</code> <strong>$2.83\%$</strong>; despite $842\ \mathrm{M}$ parameters, single-stream inference runs in real time on a consumer CPU.</li>
@@ -715,17 +815,17 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 </ol>
 <p>Table 3-2 compiles LibriSpeech <code>test-clean</code> ($N=2{,}620$) benchmarks for ultra-low-bitrate generative codecs. Because generative decoders relax sample-accurate phase alignment to preserve naturalness at extreme compression, authors intentionally omit <code>PESQ/STOI</code> and report <code>Whisper-small dWER</code>, <code>UTMOS</code>, and <code>WavLM SIM</code>:</p>
 <p><strong>Table 3-2: LibriSpeech <code>test-clean</code> Benchmarks for Ultra-Low-Bitrate and Streaming Generative Codecs</strong></p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Codec Variant / Streaming / Latency)"><table>
 <thead>
 <tr>
-<th>Codec Variant</th>
-<th>Streaming / Latency</th>
-<th style="text-align: right;">Rate (Hz)</th>
-<th>Quantizer Setup</th>
-<th style="text-align: right;">Bitrate (kbps)</th>
-<th style="text-align: right;">UTMOS $\uparrow$</th>
-<th style="text-align: right;">dWER (%) $\downarrow$</th>
-<th style="text-align: right;">SIM (%) $\uparrow$</th>
+<th scope="col">Codec Variant</th>
+<th scope="col">Streaming / Latency</th>
+<th scope="col" style="text-align: right;">Rate (Hz)</th>
+<th scope="col">Quantizer Setup</th>
+<th scope="col" style="text-align: right;">Bitrate (kbps)</th>
+<th scope="col" style="text-align: right;">UTMOS $\uparrow$</th>
+<th scope="col" style="text-align: right;">dWER (%) $\downarrow$</th>
+<th scope="col" style="text-align: right;">SIM (%) $\uparrow$</th>
 </tr>
 </thead>
 <tbody>
@@ -810,7 +910,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <td style="text-align: right;">Not publicly reported</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-3-4-3">3.4.3 Variable Frame Rate (VFR), Text/LM Alignment, and Acoustic BPE</h3>
 <p>Fixed temporal grids waste tokens on silence and steady-state vowels. Three non-uniform compression methods break the uniform clock:</p>
 <ol>
@@ -819,7 +919,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <li><strong>Acoustic BPE (<code>2310.14580</code>, <code>2407.03892</code>)</strong>: Iteratively applies byte-pair merging to frequent discrete speech code sequences. Open-source <code>codec_bpe</code> flattens multi-stage RVQ streams into Unicode and trains BPE, compressing sequence lengths $2\sim 5\times$ on unmodified vLLM stacks.</li>
 </ol>
 <p>Both VFR merging and Acoustic BPE sequence reduction are measured uniformly by compression ratio:</p>
-<p>$$\rho_{\mathrm{VFR}} = \frac{T_{\mathrm{fixed}}}{T_{\mathrm{VFR}}}, \qquad \rho_{\mathrm{BPE}} = \frac{L_{\mathrm{raw}}}{L_{\mathrm{merged}}} \tag{3-23}$$</p>
+<p id="eq-3-23" class="equation-anchor">$$\rho_{\mathrm{VFR}} = \frac{T_{\mathrm{fixed}}}{T_{\mathrm{VFR}}}, \qquad \rho_{\mathrm{BPE}} = \frac{L_{\mathrm{raw}}}{L_{\mathrm{merged}}} \tag{3-23}$$</p>
 <p><strong>Hand-worked example (<code>E03-12</code>)</strong>. Merging identical adjacent frames in the 20-frame sequence <code>[0,0,0,0,1,2,2,2,3,4,4,4,4,5,5,0,0,0,6,7]</code> up to cap $L_{\max}=4$ yields 9 units, giving $\rho_{\mathrm{VFR}} = 20 / 9 = \mathbf{2.2222}$.</p>
 <p>In a separate 14-token sequence <code>[1,2,3,1,2,3,4,1,2,3,5,1,2,3]</code>, replacing the four occurrences of bigram <code>(1,2)</code> with symbol <code>100</code> leaves 10 tokens, giving $\rho_{\mathrm{BPE}} = 14 / 10 = \mathbf{1.4}$.</p>
 <blockquote>
@@ -836,19 +936,19 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 </ul>
 <h4 id="sec-1-4">1. Transposed-Convolution Checkerboard Aliasing and Divisibility Criterion (<code>E03-13</code>)</h4>
 <p>When a unit-weight transposed convolution of stride $S$ and kernel size $K$ upsamples $N_{\mathrm{in}}$ frames, the kernel-overlap multiplicity at output sample $n$ is:</p>
-<p>$$m[n] = \sum_{t=0}^{N_{\mathrm{in}}-1} \mathbb{I}\!\left(tS \le n \lt  tS + K\right) \tag{3-24}$$</p>
+<p id="eq-3-24" class="equation-anchor">$$m[n] = \sum_{t=0}^{N_{\mathrm{in}}-1} \mathbb{I}\!\left(tS \le n \lt  tS + K\right) \tag{3-24}$$</p>
 <p>Whenever $K \bmod S = 0$, interior multiplicity stays constant at $m[n] \equiv K/S$. When $K \bmod S \ne 0$, $m[n]$ oscillates with period $S$, injecting periodic checkerboard artifacts at $f_s / S$ and its harmonics. <code>E03-13</code> confirms that $K=5, S=2$ fluctuates over <strong><code>[2.0, 3.0]</code></strong> internally, whereas $K=4, S=2$ remains flat at <strong><code>[2.0, 2.0]</code></strong>.</p>
 <h4 id="sec-2-4">2. BigVGAN Snake Activation and Monotonicity Proof (<code>E03-13</code>)</h4>
 <p>Speech and music are built from periodic harmonics, whereas ReLU lacks periodic inductive bias. BigVGAN uses the learnable-frequency ($\alpha > 0$) Snake activation:</p>
-<p>$$f_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad f_\alpha'(x) = 1 + \frac{2\alpha\sin(\alpha x)\cos(\alpha x)}{\alpha} = 1 + \sin(2\alpha x) \ge 0 \tag{3-25}$$</p>
-<p>Because $f_\alpha(0) = 0$ and $f_\alpha'(x) \ge 0$ everywhere, Snake is strictly non-decreasing—injecting controllable periodic structure without the sign-flipping gradients of raw $\sin(x)$. As $\alpha \to 0^+$, it smoothly reduces to the identity map $x$. At $\alpha=2.0$, <code>E03-13</code> verifies <code>snake_zero_point = 0.0</code> and <code>snake_monotone_nonneg_deriv = True</code>.</p>
-<h4 id="sec-3-4">3. Spectral iSTFT Synthesis and Streaming OLA Tail Cache (<code>E03-14</code>)</h4>
+<p id="eq-3-25" class="equation-anchor">$$f_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad f_\alpha'(x) = 1 + \frac{2\alpha\sin(\alpha x)\cos(\alpha x)}{\alpha} = 1 + \sin(2\alpha x) \ge 0 \tag{3-25}$$</p>
+<p>Because $f_\alpha(0) = 0$ and $f_\alpha'(x) \ge 0$ everywhere, Snake is strictly non-decreasing—injecting controllable periodic structure without the sign-flipping gradients of raw $\sin(x)$. As $\alpha \to 0^+$, it smoothly reduces to the identity map $x$. At $\alpha=2.0$, <code>E03-13</code> numerically confirms $f_\alpha(0) = 0$ at the origin and a strictly non-negative derivative $f_\alpha'(x) \ge 0$ across the full input grid.</p>
+<h4 id="sec-3-6">3. Spectral iSTFT Synthesis and Streaming OLA Tail Cache (<code>E03-14</code>)</h4>
 <p>Vocos and HiFTNet predict log-magnitude $\hat{a}[k,\ell]$ and phase $\hat{\phi}[k,\ell]$ to synthesize complex spectra. Because window size exceeds hop ($N_{\mathrm{fft}} > H$), streaming iSTFT must carry a persistent overlap-add tail buffer across chunks:</p>
-<p>$$\hat{X}[k,\ell] = \exp\!\left(\hat{a}[k,\ell]\right)\left(\cos\hat{\phi}[k,\ell] + \mathrm{j}\sin\hat{\phi}[k,\ell]\right), \qquad L_{\mathrm{tail}} = N_{\mathrm{fft}} - H \tag{3-26}$$</p>
+<p id="eq-3-26" class="equation-anchor">$$\hat{X}[k,\ell] = \exp\!\left(\hat{a}[k,\ell]\right)\left(\cos\hat{\phi}[k,\ell] + \mathrm{j}\sin\hat{\phi}[k,\ell]\right), \qquad L_{\mathrm{tail}} = N_{\mathrm{fft}} - H \tag{3-26}$$</p>
 <p>For $N_{\mathrm{fft}} = 1024$ and $H = 256$, <code>E03-14</code> computes an exact tail buffer length of <strong>$768$</strong> samples ($48\ \mathrm{ms}$ at 16 kHz).</p>
 <h3 id="sec-3-5-2">3.5.2 The 2025 Architectural Fork: Sliding-Window DiT / Flow Matching vs. Causal Conv Code2Wav</h3>
-<p><img alt="Figure 100: Comparison between two-stage sliding-window DiT flow-matching detokenizers and zero-lookahead single-step causal Code2Wav" src="../figures_en/fig100_concept_code2wav_vs_dit.png" /></p>
-<p>Comparing the top and bottom pipelines in <strong>Figure 100</strong> reveals the major detokenizer paradigm shift:</p>
+<figure id="fig-100" class="book-figure"><a class="figure-original" href="../figures_en/fig100_concept_code2wav_vs_dit.png" title="Open full-size figure"><img alt="Figure 100: Comparison between two-stage sliding-window DiT flow-matching detokenizers and zero-lookahead single-step causal Code2Wav" src="../figures_en/fig100_concept_code2wav_vs_dit.png" /></a><figcaption>Figure 100: Comparison between two-stage sliding-window DiT flow-matching detokenizers and zero-lookahead single-step causal Code2Wav</figcaption></figure>
+<p>Comparing the top and bottom pipelines in <strong><a class="fig-ref" href="#fig-100">Figure 100</a></strong> reveals the major detokenizer paradigm shift:</p>
 <ol>
 <li><strong>Path A: Two-Stage Generative Detokenizer</strong> (single-stream semantic tokens $\to$ sliding-window DiT / OT-CFM $\to$ Mel spectrogram $\to$ vocoder $\to$ waveform). Because single-stream semantic tokens (S3Tokenizer, GLM-4-Voice, Kimi-Audio, Qwen2.5-Omni) drop speaker timbre, conditional flow matching (Chapter 6) uses reference audio to restore Mel spectra before vocoding. <strong>CosyVoice 2</strong> (<code>2412.10117</code>) pairs chunk-causal OT-CFM (2-3 token lookahead) with HiFTNet for ~<strong>$150\ \mathrm{ms}$</strong> first-packet TTS latency. <strong>Qwen2.5-Omni</strong> (<code>2503.20215</code>) uses a <strong>22-layer sliding-window DiT</strong> (<code>block_size=24</code>, attention span $[b-2, b+1]$ with 2-block lookback and 1-block lookahead), ~10 Euler ODE steps, and BigVGAN—requiring a <strong>48-token</strong> first window plus multi-step ODE integration.</li>
 <li><strong>Path B: Zero-Lookahead Single-Step Causal Direct Decoding</strong> (multi-codebook semantic + acoustic tokens $\to$ causal Conv / Transformer $\to$ waveform). <strong>Qwen3-Omni</strong> (<code>2509.17765</code>) and <strong>Qwen3-TTS</strong> (<code>2601.15621</code>) retire sliding-window DiT completely: a $12.5\ \mathrm{Hz}$ MoE Talker emits layer-0 semantic codes, a lightweight 5-layer MTP head (~80M) fills all 16 RVQ layers per frame, and a ~<strong>200M strictly causal convolutional Code2Wav</strong> decodes 24 kHz audio in one pass. Its two-stage upsampling <code>[8,5,4,3]</code> ($480\times$) $\times$ <code>[2,2]</code> ($4\times$) equals exact <strong>$1{,}920\times$</strong> (matching Mimi's <code>[2,8,6,5,4]</code> product), with zero lookahead and zero ODE steps—achieving ~<strong>$97\ \mathrm{ms}$</strong> TTS first-packet latency and <strong>$234\ \mathrm{ms}$</strong> omni cold-start latency (sub-stage breakdown of 234 ms is undisclosed in the report).</li>
@@ -857,12 +957,12 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>Running a non-causal vocoder chunk by chunk with zero padding creates harsh phase clicks at every chunk seam. Production engines enforce boundary continuity through two mathematically exact mechanisms.</p>
 <h4 id="sec-1-5">1. Strictly Causal Conv1D with Per-Layer Ring State Caches (<code>E03-14</code>)</h4>
 <p>For a strictly causal layer $\ell$ of kernel size $K_\ell$ and dilation $d_\ell$, apply left-only zero padding $P_{\mathrm{left},\ell} = (K_\ell - 1)d_\ell$ (zero right padding):</p>
-<p>$$\mathbf{y}_t^{(\ell)} = \mathbf{b}_\ell + \sum_{k=0}^{K_\ell - 1} \mathbf{W}_{\ell, k}\,\mathbf{x}_{t - (K_\ell - 1 - k)d_\ell}^{(\ell)}, \qquad C_\ell = (K_\ell - 1)d_\ell \tag{3-27}$$</p>
+<p id="eq-3-27" class="equation-anchor">$$\mathbf{y}_t^{(\ell)} = \mathbf{b}_\ell + \sum_{k=0}^{K_\ell - 1} \mathbf{W}_{\ell, k}\,\mathbf{x}_{t - (K_\ell - 1 - k)d_\ell}^{(\ell)}, \qquad C_\ell = (K_\ell - 1)d_\ell \tag{3-27}$$</p>
 <p><strong>Bit-exact equivalence proof</strong>. Each layer keeps a zero-initialized ring cache $\mathbf{B}_\ell$ of length $C_\ell$. When a new chunk $\mathbf{X}_{\mathrm{chunk}}$ arrives, concatenate $\mathbf{U} = [\mathbf{B}_\ell, \mathbf{X}_{\mathrm{chunk}}]$, run valid causal convolution, and update $\mathbf{B}_\ell$ with the last $C_\ell$ frames of $\mathbf{U}$.</p>
-<p>Because every output frame reads the exact same $K_\ell$ historical inputs as full-sequence offline inference, streaming and offline outputs agree bit for bit with <strong>exact $0\%$ redundant compute</strong>. On a two-layer dilated causal Conv1D (<code>cache_frames = [2, 4]</code>) fed uneven chunks <code>[1,3,5,7,11,13]</code>, <code>E03-14</code> measures a maximum absolute error of <strong>$1.33 \times 10^{-15}$</strong>.</p>
+<p>Because every output frame reads the exact same $K_\ell$ historical inputs as full-sequence offline inference, streaming and offline outputs agree bit for bit with <strong>exact $0\%$ redundant compute</strong>. On a two-layer dilated causal Conv1D with cache sizes of <code>[2, 4]</code> frames fed uneven chunks <code>[1,3,5,7,11,13]</code>, <code>E03-14</code> measures a maximum absolute error of <strong>$1.33 \times 10^{-15}$</strong>.</p>
 <h4 id="sec-2-5">2. Complementary Hann OLA Crossfade for Non-Causal Chunks (<code>E03-15</code>)</h4>
 <p>When reusing non-causal checkpoints (such as stock HiFi-GAN or BigVGAN), pad each chunk with an overlap margin $L_{\mathrm{ovl}}$, crop zero-padded edges, and blend consecutive overlaps using a <strong>complementary half-Hann crossfade window</strong>:</p>
-<p>$$\begin{aligned}
+<p id="eq-3-28" class="equation-anchor">$$\begin{aligned}
 w_{\mathrm{in}}[n] &= \frac{1}{2}\!\left(1 - \cos\frac{\pi (n + 0.5)}{L_{\mathrm{ovl}}}\right), \qquad
 w_{\mathrm{out}}[n] = 1 - w_{\mathrm{in}}[n] \implies w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] \equiv 1, \\
 y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{in}}[n]\, y_{\mathrm{next}}[n], \qquad
@@ -870,24 +970,24 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 \end{aligned} \tag{3-28}$$</p>
 <p>Because $w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] \equiv 1$ pointwise, in-phase seams suffer zero amplitude ripple while phase jumps blend smoothly under a cosine taper. Writing overlap fraction as $\rho = L_{\mathrm{ovl}} / L_{\mathrm{chunk}}$, advancing by $(1-\rho)L_{\mathrm{chunk}}$ still computes a full $L_{\mathrm{chunk}}$, adding redundant compute overhead $\Omega(\rho) = \frac{\rho}{1-\rho}$ (doubling compute at $\rho = 50\%$).</p>
 <p>On four 240 Hz chunks with $0.75\ \mathrm{rad}$ phase shifts (<code>E03-15</code>), window-sum error is exact <strong><code>0.0</code></strong>, while maximum seam jump drops from <strong><code>0.3435</code></strong> (hard cut) to <strong><code>0.0677</code></strong> under 128-sample Hann OLA—a <strong><code>5.08×</code></strong> click reduction.</p>
-<p><img alt="Figure 18: Waveform boundary continuity comparison for streaming vocoders and OLA redundant-compute overhead curve" src="../figures_en/fig18_ch03_vocoder_streaming_ola.png" /></p>
-<p>In <strong>Figure 18</strong>, compare both panels. Left: at the $20.0\ \mathrm{ms}$ seam, stateless hard cutting (red dotted) creates a sharp vertical cliff, 4 ms Hann OLA (blue dashed) smooths it sharply, and causal ring caching (solid teal) overlaps offline ground truth identically. Right: raising OLA overlap from $0\%$ to $50\%$ drives redundant compute to $100\%$, whereas strict causal caching stays at zero overhead and zero error.</p>
-<h4 id="sec-3-5">3. Listening Comparison (Group B): Hard-Cut Clicks vs. Complementary Hann OLA</h4>
+<figure id="fig-18" class="book-figure"><a class="figure-original" href="../figures_en/fig18_ch03_vocoder_streaming_ola.png" title="Open full-size figure"><img alt="Figure 18: Waveform boundary continuity comparison for streaming vocoders and OLA redundant-compute overhead curve" src="../figures_en/fig18_ch03_vocoder_streaming_ola.png" /></a><figcaption>Figure 18: Waveform boundary continuity comparison for streaming vocoders and OLA redundant-compute overhead curve</figcaption></figure>
+<p>In <strong><a class="fig-ref" href="#fig-18">Figure 18</a></strong>, compare both panels. Left: at the $20.0\ \mathrm{ms}$ seam, stateless hard cutting (red dotted) creates a sharp vertical cliff, 4 ms Hann OLA (blue dashed) smooths it sharply, and causal ring caching (solid teal) overlaps offline ground truth identically. Right: raising OLA overlap from $0\%$ to $50\%$ drives redundant compute to $100\%$, whereas strict causal caching stays at zero overhead and zero error.</p>
+<h4 id="sec-3-7">3. Listening Comparison (Group B): Hard-Cut Clicks vs. Complementary Hann OLA</h4>
 <p>These two 16 kHz, 2.56 s harmonic vowel streams (alternating $2.2\ \mathrm{rad}$ phase offsets every 160 ms chunk) share export gain <strong><code>0.861948</code></strong> (lower device volume before listening):</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audio Clip (16 kHz, 2.56 s, shared gain 0.861948) / RMS (dBFS))"><table>
 <thead>
 <tr>
-<th>Audio Clip (16 kHz, 2.56 s, shared gain <code>0.861948</code>)</th>
-<th style="text-align: right;">RMS (dBFS)</th>
-<th style="text-align: right;">Peak (dBFS)</th>
-<th style="text-align: right;">Max Seam Diff</th>
-<th style="text-align: right;">Click Ratio</th>
-<th>Perceptual Impression</th>
+<th scope="col">Audio Clip (16 kHz, 2.56 s, shared gain <code>0.861948</code>)</th>
+<th scope="col" style="text-align: right;">RMS (dBFS)</th>
+<th scope="col" style="text-align: right;">Peak (dBFS)</th>
+<th scope="col" style="text-align: right;">Max Seam Diff</th>
+<th scope="col" style="text-align: right;">Click Ratio</th>
+<th scope="col">Perceptual Impression</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"><code>ch03_chunk_hard_click.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"><code>ch03_chunk_hard_click.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_hard_click.wav" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-8.279$</td>
 <td style="text-align: right;">$-1.412$</td>
 <td style="text-align: right;"><strong>$1.0580$</strong></td>
@@ -895,7 +995,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td>Harsh periodic electronic ticking/popping every 160 ms</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"><code>ch03_chunk_ola_smooth.wav</code></a></td>
+<td><a href="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"><code>ch03_chunk_ola_smooth.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_ola_smooth.wav" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-8.445$</td>
 <td style="text-align: right;">$-1.412$</td>
 <td style="text-align: right;"><strong>$0.0555$</strong></td>
@@ -903,31 +1003,31 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td>16 ms complementary Hann OLA eliminates pops; $19\times$ lower seam jump</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-3-5-4">3.5.4 First-Packet Streaming Latency Decomposition Across Four Flagships</h3>
 <p>Combining chunk buffering, lookahead, acoustic delay offset, and compute yields total first-packet latency alongside Code2Wav's upsampling product:</p>
-<p>$$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chunk}}} + \underbrace{\frac{B_{\mathrm{la}}}{f_r}}_{L_{\mathrm{lookahead}}} + \underbrace{\frac{\tau_{\mathrm{ac}}}{f_r}}_{L_{\mathrm{delay}}} + L_{\mathrm{compute}}, \qquad U_{\mathrm{Code2Wav}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 1{,}920 \tag{3-29}$$</p>
-<p><img alt="Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification" src="../figures_en/fig19_ch03_causal_vs_dit_latency.png" /></p>
-<p>Read <strong>Figure 19</strong> alongside the exact accounting in <code>E03-16</code>:</p>
+<p id="eq-3-29" class="equation-anchor">$$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chunk}}} + \underbrace{\frac{B_{\mathrm{la}}}{f_r}}_{L_{\mathrm{lookahead}}} + \underbrace{\frac{\tau_{\mathrm{ac}}}{f_r}}_{L_{\mathrm{delay}}} + L_{\mathrm{compute}}, \qquad U_{\mathrm{Code2Wav}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 1{,}920 \tag{3-29}$$</p>
+<figure id="fig-19" class="book-figure"><a class="figure-original" href="../figures_en/fig19_ch03_causal_vs_dit_latency.png" title="Open full-size figure"><img alt="Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification" src="../figures_en/fig19_ch03_causal_vs_dit_latency.png" /></a><figcaption>Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-19">Figure 19</a></strong> alongside the exact accounting in <code>E03-16</code>:</p>
 <ul>
 <li><strong>Qwen3-TTS-12Hz Code2Wav</strong>: $80\ \mathrm{ms}$ single frame + zero lookahead + ~17 ms compute = <strong><code>97.0 ms</code></strong> (zero ODE steps, constant $1\times$ compute).</li>
 <li><strong>Mimi + Moshi ($\tau=1$)</strong>: $80\ \mathrm{ms}$ single frame + $80\ \mathrm{ms}$ acoustic offset = <strong><code>160.0 ms</code></strong> theoretical algorithmic latency (~200 ms measured).</li>
-<li><strong>CosyVoice 2 Chunk OT-CFM</strong>: ~<strong>$150\ \mathrm{ms}$</strong> with 2-token lookahead plus compute at $25\ \mathrm{Hz}$ (Figure 19a); 3-token lookahead (<code>E03-16</code>) yields $(1+3)\times 40 = \mathbf{160.0\ \mathrm{ms}}$ algorithmic latency.</li>
-<li><strong>Qwen2.5-Omni Sliding-Window DiT (48-token window)</strong>: At a 50 Hz clock (Figure 19a), buffering requires $960\ \mathrm{ms}$ plus ~80 ms compute (~$1{,}040\ \mathrm{ms}$ total); on a 25 Hz coarse clock (<code>E03-16</code>), 48 tokens span <strong><code>1920.0 ms</code></strong>. Figure 19b further shows that 10 ODE steps with dual-pass CFG amplify vocoder compute roughly $17\times$ over single-step causal convolutions.</li>
+<li><strong>CosyVoice 2 Chunk OT-CFM</strong>: ~<strong>$150\ \mathrm{ms}$</strong> with 2-token lookahead plus compute at $25\ \mathrm{Hz}$ (<a class="fig-ref" href="#fig-19">Figure 19</a>a); 3-token lookahead (<code>E03-16</code>) yields $(1+3)\times 40 = \mathbf{160.0\ \mathrm{ms}}$ algorithmic latency.</li>
+<li><strong>Qwen2.5-Omni Sliding-Window DiT (48-token window)</strong>: At a 50 Hz clock (<a class="fig-ref" href="#fig-19">Figure 19</a>a), buffering requires $960\ \mathrm{ms}$ plus ~80 ms compute (~$1{,}040\ \mathrm{ms}$ total); on a 25 Hz coarse clock (<code>E03-16</code>), 48 tokens span <strong><code>1920.0 ms</code></strong>. <a class="fig-ref" href="#fig-19">Figure 19</a>b further shows that 10 ODE steps with dual-pass CFG amplify vocoder compute roughly $17\times$ over single-step causal convolutions.</li>
 </ul>
 <hr />
-<h2 id="sec-3-6">3.6 Failure Boundaries, Codec Selection, and 18 Exercises (E03-01 to E03-18)</h2>
+<h2 id="sec-3-6-2">3.6 Failure Boundaries, Codec Selection, and 18 Exercises (E03-01 to E03-18)</h2>
 <h3 id="sec-3-6-1">3.6.1 Red Line #4 Out-of-Domain Artifact Probe and Chapter Failure Ledger</h3>
 <p>Evaluation Red Line #4 requires testing low-bitrate codecs on out-of-domain acoustics (polyphonic music, sharp fricatives, laughter, and lexical tones). Codecs trained exclusively on clean read speech with speech-SSL distillation (such as Mimi, BigCodec, and S3Tokenizer) pack their codebooks into low-frequency formant subspaces, suffering chord collapse on active high-frequency inputs. Define the out-of-domain SNR drop:</p>
-<p>$$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{SNR}_{\mathrm{OOD}} \tag{3-30}$$</p>
+<p id="eq-3-30" class="equation-anchor">$$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{SNR}_{\mathrm{OOD}} \tag{3-30}$$</p>
 <p>In <code>E03-17</code>, training a $K=16$ codebook on low-frequency speech features achieves <strong><code>3.692 dB</code></strong> in-domain SNR, yet plunges to <strong><code>0.455 dB</code></strong> on high-frequency out-of-domain inputs—a systematic <strong><code>3.237 dB</code></strong> drop. The ledger below summarizes all six falsifiable failure boundaries in this chapter:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Mechanism / Valid Regime)"><table>
 <thead>
 <tr>
-<th>Mechanism</th>
-<th>Valid Regime</th>
-<th>One-Sentence Falsifiable Failure Boundary</th>
-<th>Engineering Remedy / Alternative</th>
+<th scope="col">Mechanism</th>
+<th scope="col">Valid Regime</th>
+<th scope="col">One-Sentence Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Remedy / Alternative</th>
 </tr>
 </thead>
 <tbody>
@@ -941,7 +1041,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td><strong>Even-level FSQ</strong></td>
 <td>Any integer $L_j \ge 2$</td>
 <td>Rounding before adding half-width $h_j$ on even $L_j$ lets round-to-even permanently kill half of every dimension's levels</td>
-<td>Strictly add $h_j$ before rounding per Eq. <code>(3-15)</code></td>
+<td>Strictly add $h_j$ before rounding per <a class="eq-ref" href="#eq-3-15">Eq. (3-15)</a></td>
 </tr>
 <tr>
 <td><strong>Serial RVQ distillation</strong></td>
@@ -968,17 +1068,17 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td>Switch to causal ring caches (Code2Wav / Mimi) or add complementary Hann OLA</td>
 </tr>
 </tbody>
-</table>
-<h3 id="sec-3-6-2">3.6.2 Engineering Selection Matrix: Recommended Starting Points Across Six Workloads</h3>
+</table></div>
+<h3 id="sec-3-6-2-2">3.6.2 Engineering Selection Matrix: Recommended Starting Points Across Six Workloads</h3>
 <p>Balancing latency budgets, acoustic domains, and four-layer license compliance (registry in <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, detailed audit in Chapter 13), the matrix below maps six production scenarios to strong starting architectures:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Workload / Recommended Codec / Tokenizer)"><table>
 <thead>
 <tr>
-<th>Workload</th>
-<th>Recommended Codec / Tokenizer</th>
-<th>Recommended Vocoder / Decoder</th>
-<th>Rate / Bitrate / Latency</th>
-<th>Primary Engineering Rationale</th>
+<th scope="col">Workload</th>
+<th scope="col">Recommended Codec / Tokenizer</th>
+<th scope="col">Recommended Vocoder / Decoder</th>
+<th scope="col">Rate / Bitrate / Latency</th>
+<th scope="col">Primary Engineering Rationale</th>
 </tr>
 </thead>
 <tbody>
@@ -1025,68 +1125,199 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <td>Slashes quadratic long-context compute when sub-100 ms interactivity is unneeded</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-3-6-3">3.6.3 Eighteen Zero-GPU Exercises and Reference Outputs (<code>E03-01</code> to <code>E03-18</code>)</h3>
 <p>All 18 deterministic experiments (<code>seed=202603</code>, runtime $\lt  0.3\ \mathrm{s}$) reside in <a href="../codes/chapters/ch03/core/vq_rvq_fsq.py"><code>vq_rvq_fsq.py</code></a> and <a href="../codes/chapters/ch03/core/vocoder_gan_flow.py"><code>vocoder_gan_flow.py</code></a>, invoked via <a href="../codes/chapters/ch03/chapter03_experiments.py"><code>chapter03_experiments.py</code></a>. Run from the repository root:</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch03.chapter03_experiments
 .venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --check
 </code></pre>
-<ol>
-<li><strong><code>E03-01</code> MR-STFT sensitivity to phase shift vs. envelope distortion</strong>: Evaluate 3-scale MR-STFT on the 16 kHz two-harmonic test signal.<blockquote>
-<p><strong>Reference output</strong>: <code>identical_total = 0.0</code>; pure phase shift <code>phase_shift_sc = 0.0021</code>, <code>phase_shift_total = 0.349</code>; envelope distortion <code>envelope_shift_sc = 0.4814</code>, <code>envelope_shift_total = 1.3313</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-02</code> Hand-checked GAN hinge and normalized feature matching</strong>: Compute Eqs. <code>(3-3)</code> and <code>(3-4)</code> by hand and verify in code.<blockquote>
-<p><strong>Reference output</strong>: <code>d_loss_weak_g = 0.55</code>, <code>g_loss_weak_codec_hinge = 1.7</code>, <code>g_loss_strong_codec_hinge = 0.15</code>, <code>fm_loss_norm = 0.15</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-03</code> VQ-VAE STE forward equivalence and analytical commitment gradient</strong>: Check finite differences on the $2\times 2$ latent matrix and 3-entry codebook ($\beta=0.25$).<blockquote>
-<p><strong>Reference output</strong>: <code>indices = [0, 1]</code>, <code>forward_ste_diff = 0.0</code>, <code>loss_codebook = 0.045</code>, <code>commit_grad_err = 2.75e-12</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-04</code> Codebook collapse and EMA + dead-code reset recovery</strong>: Compare naive lookup vs. 4 EMA reset steps when 28/32 codes drift off-manifold.<blockquote>
-<p><strong>Reference output</strong>: <code>util_before = 0.125</code>, <code>ppl_before = 3.595</code>; after <code>total_resets = 33</code>, <code>util_after = 1.0</code>, <code>ppl_after = 29.021</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-05</code> SimVQ $\mathbf{C}_{\mathrm{eff}}=\mathbf{C}\mathbf{W}$ global coupled updates</strong>: Compare moved-code counts when a single frame hits only 1 codeword.<blockquote>
-<p><strong>Reference output</strong>: <code>direct_vq_updated_codes = 1</code>, <code>simvq_coupled_moved_codes = 16</code> (<code>vocab_size = 16</code>).</p>
-</blockquote>
-</li>
-<li><strong><code>E03-06</code> Rotation Trick orthogonality, forward identity, and gradient rotation</strong>: Verify the frame-0 $90^\circ$ rotation matrix and backward gradient.<blockquote>
-<p><strong>Reference output</strong>: <code>ortho_err = 4.44e-16</code>, <code>forward_err = 4.44e-16</code>, <code>scale_frame0 = 0.75</code>, <code>grad_frame0 = [0.0, -0.75, 0.0]</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-07</code> DAC factorized $\ell_2$-VQ spherical identity and scale invariance</strong>: Verify Eq. <code>(3-13)</code> and exact index match under $5\times$ scaling.<blockquote>
-<p><strong>Reference output</strong>: <code>sphere_identity_err = 8.88e-16</code>, <code>scale_invariant_match = True</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-08</code> 8-stage RVQ decay, truncation equivalence, and <code>N9</code> axis bridge</strong>: Measure SNR at $Q=1,2,4,8$ and check stage-4 truncation and transposition.<blockquote>
-<p><strong>Reference output</strong>: <code>snr_q1_q2_q4_q8_db = [2.256, 4.482, 8.975, 18.116]</code>, <code>truncation_q4_matches_full_stage4 = True</code>, <code>swapped_shape_qt = [8, 128]</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-09</code> Comprehensive implicit quantizer checks (FSQ / LFQ / BSQ)</strong>: Verify vocab sizes, NeuCodec bitrate, FSQ round-trip, BSQ bound, and LFQ entropy ordering.<blockquote>
-<p><strong>Reference output</strong>: <code>s3_vocab = 6561</code>, <code>xcodec2_vocab = 65536</code>, <code>neucodec_vocab = 65536</code>, <code>neucodec_bps_50hz = 800.0</code>, <code>fsq_roundtrip_err = 0.0</code>, <code>bsq_d13_max_sq_err = 0.626744 &lt;= bsq_d13_bound = 1.4453</code>, <code>lfq_uniform_lt_collapsed = True</code>.</p>
-</blockquote>
-</li>
-<li><strong><code>E03-10</code> Mimi stride-chain RF, Split-RVQ, and WavLM cosine distillation</strong>: Recompute the 5-stage causal stride chain and orthogonal latent disentanglement.
-    &gt; <strong>Reference output</strong>: <code>mimi_stride = 1920</code>, <code>mimi_hz = 12.5</code>, <code>mimi_rf_samples = 4944</code>, <code>split_rvq_mse = 0.184119</code>, <code>wavlm_cosine_distill_loss = 0.178144</code>.</li>
-<li><strong><code>E03-11</code> Mimi three-bitrate pitfall and major tokenizer bitrate arithmetic</strong>: Verify eight decimal bitrates using Eq. <code>(3-11)</code>.
-    &gt; <strong>Reference output</strong>: <code>mimi_6cb_kbps = 0.825</code>, <code>mimi_8cb_kbps = 1.1</code>, <code>mimi_16cb_kbps = 2.2</code>, <code>qwen_tts_12hz_kbps = 2.2</code>, <code>single_codec_bps = 304.6875</code>, <code>s3tokenizer_bps = 316.9925</code>, <code>focalcodec_12hz_bps = 162.5</code>, <code>tadicodec_6hz_bps = 87.5</code>.</li>
-<li><strong><code>E03-12</code> Ultra-low frame-rate latency floor, VFR, and Acoustic BPE compression</strong>: Compute all five frame floors and toy compression ratios.
-    &gt; <strong>Reference output</strong>: <code>frame_floor_ms = {'50Hz': 20.0, '25Hz': 40.0, '12.5Hz': 80.0, '6.25Hz': 160.0, '5Hz': 200.0}</code>, <code>vfr_compression_ratio = 2.2222</code>, <code>bpe_compression_ratio = 1.4</code>.</li>
-<li><strong><code>E03-13</code> Transposed-conv checkerboard aliasing and BigVGAN Snake monotonicity</strong>: Compare $K=5,S=2$ vs. $K=4,S=2$ and check Snake's derivative.
-    &gt; <strong>Reference output</strong>: <code>uneven_k5_s2_interior_min_max = [2.0, 3.0]</code>, <code>divisible_k4_s2_interior_min_max = [2.0, 2.0]</code>, <code>snake_zero_point = 0.0</code>, <code>snake_monotone_nonneg_deriv = True</code>.</li>
-<li><strong><code>E03-14</code> Two-layer dilated causal Conv1D ring cache and iSTFT tail length</strong>: Verify streaming equivalence on uneven chunks and $N_{\mathrm{fft}}=1024,H=256$ tail length.
-    &gt; <strong>Reference output</strong>: <code>max_abs_err = 1.33e-15</code>, <code>cache_frames_l1_l2 = [2, 4]</code>, <code>istft_tail_n1024_h256 = 768</code>.</li>
-<li><strong><code>E03-15</code> Hard seam cutting vs. complementary Hann OLA crossfade</strong>: Verify unity-sum window error and click suppression factor on phase-shifted chunks.
-    &gt; <strong>Reference output</strong>: <code>ola_unity_err = 0.0</code>, <code>hard_max_seam_diff = 0.3435</code>, <code>ola_max_seam_diff = 0.0677</code>, <code>click_suppression_x = 5.08</code>.</li>
-<li><strong><code>E03-16</code> Streaming vocoder upsampling chain and first-packet latency budget</strong>: Recompute Code2Wav/Mimi upsampling products and four flagship latencies.
-    &gt; <strong>Reference output</strong>: <code>code2wav_upsample = 1920</code>, <code>mimi_upsample = 1920</code>, <code>mimi_moshi_algo_ms = 160.0</code>, <code>code2wav_tts_demo_ms = 97.0</code>, <code>cosyvoice2_algo_ms = 160.0</code>, <code>qwen25_dit_block_window_ms = 1920.0</code>.</li>
-<li><strong><code>E03-17</code> Red Line #4 out-of-domain artifact probe</strong>: Measure SNR drop of a speech codebook evaluated on high-frequency music/fricative inputs.
-    &gt; <strong>Reference output</strong>: <code>speech_in_domain_snr_db = 3.692</code>, <code>music_ood_snr_db = 0.455</code>, <code>ood_snr_drop_db = 3.237</code>.</li>
-<li><strong><code>E03-18</code> End-to-end chapter integration check</strong>: Jointly verify Split-RVQ, active FSQ codes, causal ring cache, OLA click ratio, and 12.5 Hz first-packet latency.
-    &gt; <strong>Reference output</strong>: <code>split_rvq_mse = 0.184119</code>, <code>fsq_active_codes = 63</code>, <code>causal_stream_err = 1.33e-15</code>, <code>ola_click_ratio = 1.469</code> vs. <code>hard_click_ratio = 7.281</code>, <code>e2e_12hz_ms = 97.0</code>.</li>
-</ol>
+<p>The $18$ exercises below are organized into two difficulty tiers spanning objectives, quantization, disentangled tokenizers, and streaming vocoders:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Study Tier / Exercise IDs)"><table>
+<thead>
+<tr>
+<th scope="col">Study Tier</th>
+<th scope="col">Exercise IDs</th>
+<th scope="col">Core Skills</th>
+<th scope="col">Text Sections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core &amp; Foundational Exercises</strong></td>
+<td><a href="#e03-01">E03-01</a>–<a href="#e03-09">E03-09</a></td>
+<td>MR-STFT, GAN hinge &amp; feature matching, VQ-VAE STE, EMA reset, SimVQ, Rotation Trick, $\ell_2$-VQ, RVQ &amp; implicit quantizers</td>
+<td>§§3.1–3.2</td>
+</tr>
+<tr>
+<td><strong>★ Advanced &amp; Frontier Exercises</strong></td>
+<td><a href="#e03-10">E03-10</a>–<a href="#e03-18">E03-18</a></td>
+<td>Mimi Split-RVQ &amp; distillation, 3-bitrate trap, ultra-low/VFR/BPE, checkerboard/Snake, causal cache, OLA, latency &amp; OOD probe</td>
+<td>§§3.3–3.6</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e03-01"></a></p>
+<h4 id="e03-01-heading">E03-01: Multi-Resolution STFT Sensitivity to Phase Shift vs. Envelope Distortion</h4>
+<p><strong>Problem</strong>: Synthesize a $2{,}048$-sample, $16\ \mathrm{kHz}$ two-harmonic reference signal $y(t) = 0.6\sin(2\pi\cdot 220 t) + 0.3\sin(2\pi\cdot 880 t)$, alongside a pure phase-shifted version ($+0.8$ and $-1.1\ \mathrm{rad}$ offsets) and an envelope-distorted version (replacing the second harmonic with $0.12\sin(2\pi\cdot 1200 t)$). Using <a class="eq-ref" href="#eq-3-1">Eqs. (3-1)</a> and (3-2) across $(256, 64, 256)$, $(512, 128, 512)$, and $(1024, 256, 1024)$, compare spectral convergence and total MR-STFT loss across all three cases.</p>
+<p><strong>Reference Answer</strong>: Averaging spectral convergence and log-magnitude $L_1$ across the three STFT scales:</p>
+<ul>
+<li><strong>Identical signal vs. pure phase shift</strong>: Identical signals yield a total MR-STFT loss of strictly $0.0$. Pure phase shifting introduces only minor finite-window leakage, yielding spectral convergence $0.0021$ and total loss $0.349$ (driven mostly by near-silent log-magnitude bins).</li>
+<li><strong>Envelope and harmonic distortion</strong>: Shifting the upper harmonic frequency and amplitude raises spectral convergence over $200\times$ to $0.4814$ and lifts total MR-STFT loss to $1.3313$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: MR-STFT forgives perceptually inaudible global phase offsets while heavily penalizing formant and harmonic envelope errors, avoiding the muffled averaging artifacts of raw time-domain $L_2$.</p>
+<p><a id="e03-02"></a></p>
+<h4 id="e03-02-heading">E03-02: Hand-Verified GAN Hinge Objectives and Normalized Feature Matching</h4>
+<p><strong>Problem</strong>: Suppose a discriminator outputs $[1.2, 0.8, 0.5, 1.5]$ on real audio, $[-0.9, -0.4, -1.3, -0.2]$ on a weak generator, and $[0.8, 0.9, 1.1, 0.7]$ on a strong generator. Also consider two intermediate feature maps: Layer 1 real $\begin{bmatrix}1.0 & -2.0\\ 0.5 & 1.5\end{bmatrix}$ vs. fake $\begin{bmatrix}0.9 & -1.8\\ 0.6 & 1.4\end{bmatrix}$, and Layer 2 real $[0.8, 0.2]$ vs. fake $[0.7, 0.3]$. Using <a class="eq-ref" href="#eq-3-3">Eqs. (3-3)</a> and (3-4), hand-compute discriminator hinge loss, weak/strong codec generator hinge losses, and normalized feature matching loss.</p>
+<p><strong>Reference Answer</strong>: Evaluating each margin clamp $\max(0, \cdot)$ and normalized $L_1$ ratio:</p>
+<ul>
+<li><strong>Discriminator and generator hinge terms</strong>: Under the weak generator, real margin losses are $[0, 0.2, 0.5, 0]$ (mean $0.175$) and fake margin losses are $[0.1, 0.6, 0, 0.8]$ (mean $0.375$), totaling $0.55$. The codec generator hinge $\mathbb{E}[\max(0, 1 - D(\hat{x}))]$ equals $(1.9 + 1.4 + 2.3 + 1.2)/4 = 1.7$ for the weak generator and drops sharply to $(0.2 + 0.1 + 0 + 0.3)/4 = 0.15$ for the strong generator.</li>
+<li><strong>Normalized feature matching</strong>: Layer 1 mean absolute error $0.125$ divided by mean real magnitude $1.25$ gives $0.10$; Layer 2 gives $0.10 / 0.50 = 0.20$; averaging across layers gives $0.15$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Hinge margins stop saturating gradients beyond $\pm 1$, while normalized feature matching supplies stable multi-layer perceptual targets for the waveform generator.</p>
+<p><a id="e03-03"></a></p>
+<h4 id="e03-03-heading">E03-03: VQ-VAE STE Forward Equivalence and Analytical Commitment Gradient</h4>
+<p><strong>Problem</strong>: Given encoder latents $\mathbf{Z}_e = \begin{bmatrix}1.2 & -0.7\\ -0.8 & 0.9\end{bmatrix}$, codebook $\mathbf{E} = \begin{bmatrix}1.0 & -1.0\\ -1.0 & 1.0\\ 0.0 & 0.0\end{bmatrix}$, and commitment weight $\beta = 0.25$, use <a class="eq-ref" href="#eq-3-5">Eq. (3-5)</a> to find nearest indices, forward STE discrepancy $\max|\mathbf{Z}_q^{\mathrm{STE}} - \mathbf{Z}_q|$, element-averaged codebook loss, and the analytical commitment gradient w.r.t. $z_{e,0,0}$ checked against central finite differences ($\epsilon = 10^{-6}$).</p>
+<p><strong>Reference Answer</strong>: Computing Euclidean distances and analytical partial derivatives:</p>
+<ul>
+<li><strong>Indices and forward identity</strong>: Frame $0$ ($[1.2, -0.7]$) sits closest to entry $0$ (squared distance $0.04 + 0.09 = 0.13$) and frame $1$ ($[-0.8, 0.9]$) sits closest to entry $1$ (squared distance $0.04 + 0.01 = 0.05$), yielding indices $[0, 1]$. The STE surrogate $\mathbf{Z}_e + \mathrm{sg}[\mathbf{Z}_q - \mathbf{Z}_e]$ matches $\mathbf{Z}_q$ with forward difference $0.0$.</li>
+<li><strong>Codebook loss and gradient check</strong>: Averaging squared error over $TD = 4$ elements gives codebook loss $(0.13 + 0.05)/4 = 0.045$. The analytical commitment derivative $\frac{2\beta}{TD}(z_{e,0,0} - z_{q,0,0}) = \frac{0.5}{4}(0.2) = 0.025$ matches central finite differences within $2.75 \times 10^{-12}$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: STE restores gradient flow across $\arg\min$ via an identity Jacobian approximation, making the commitment penalty essential to bind encoder latents to their assigned codewords.</p>
+<p><a id="e03-04"></a></p>
+<h4 id="e03-04-heading">E03-04: Codebook Collapse Under Drift and EMA + Dead-Code Reset Recovery</h4>
+<p><strong>Problem</strong>: Take a codebook of size $V = 32$ in $D = 4$ dimensions initialized with $28$ entries shifted by $+6.0$ off the zero-mean data manifold ($160$ latent frames, $\sigma = 0.5$). Using <a class="eq-ref" href="#eq-3-6">Eqs. (3-6)</a> and (3-7), compare codebook utilization and perplexity under naive lookup versus $4$ steps of EMA updates (decay $\gamma = 0.8$, dead-code threshold $1.5$, resampling from active batch latents) and report total resets.</p>
+<p><strong>Reference Answer</strong>: Contrasting collapsed initialization against online EMA recovery:</p>
+<ul>
+<li><strong>Initial collapse</strong>: All $28$ drifted codewords fail to win a single assignment; only $4/32$ codes fire, producing utilization $0.125$ ($12.5\%$) and perplexity $3.595$.</li>
+<li><strong>EMA + dead-code recovery</strong>: Over $4$ update steps triggering $33$ cumulative dead-code resets, inactive vectors relocate onto the data manifold, raising utilization to $1.0$ ($100\%$) and perplexity to $29.021$ (out of $32$).</li>
+</ul>
+<p><strong>Failure boundary</strong>: Under pure gradient-descent VQ, unvisited codewords receive identically zero gradient and stay dead forever; EMA combined with dead-code expiration is the standard safeguard for large codebooks.</p>
+<p><a id="e03-05"></a></p>
+<h4 id="e03-05-heading">E03-05: SimVQ Global Coupled Codebook Updates via $\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}$</h4>
+<p><strong>Problem</strong>: Construct an effective codebook $\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}$ (Eq. 3-8) from a frozen basis $\mathbf{C} \in \mathbb{R}^{16 \times 4}$ and trainable projection $\mathbf{W} \in \mathbb{R}^{4 \times 4}$ initialized to $\mathbf{I}_4$. Feed a single latent frame that hits only codeword $0$ and apply one gradient step with learning rate $0.5$. Compare how many of the $16$ codewords move under direct VQ versus SimVQ.</p>
+<p><strong>Reference Answer</strong>: Comparing sparse lookup updates against coupled linear reparameterization:</p>
+<ul>
+<li><strong>Direct VQ update</strong>: Because only row $0$ of $\mathbf{G}_{\mathrm{eff}}$ is non-zero, standard VQ moves just $1$ codeword out of $16$, leaving $15$ frozen.</li>
+<li><strong>SimVQ coupled update</strong>: Under <a class="eq-ref" href="#eq-3-8">Eq. (3-8)</a>, $\partial\mathcal{L}/\partial\mathbf{W} = \mathbf{C}^\top\mathbf{G}_{\mathrm{eff}}$ writes the error from codeword $0$ into shared matrix $\mathbf{W}$, shifting every effective codeword non-orthogonal to $\mathbf{c}_0$; all $16$ out of $16$ codewords move simultaneously.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Reparameterizing a frozen basis through one shared linear projection couples gradients across the entire vocabulary, suppressing codebook collapse without heuristic resets.</p>
+<p><a id="e03-06"></a></p>
+<h4 id="e03-06-heading">E03-06: Rotation Trick Orthogonality, Forward Equivalence, and Gradient Rotation</h4>
+<p><strong>Problem</strong>: Apply the Rotation Trick (Eqs. 3-9 and 3-10) to frame $0$ with $\mathbf{z}_e = [2.0, 0.0, 0.0]^\top$, $\mathbf{z}_q = [0.0, 1.5, 0.0]^\top$, and upstream gradient $\mathbf{g} = [1.0, 0.0, 0.0]^\top$ (paired with a second general 3D frame). Verify frame-$0$ norm scaling $\lambda_0$, rotation orthogonality error, forward reconstruction error, and backward gradient $\nabla_{\mathbf{z}_e}\mathcal{L}$.</p>
+<p><strong>Reference Answer</strong>: Applying the two-Householder orthogonal transform from <a class="eq-ref" href="#eq-3-9">Eqs. (3-9)</a>–(3-10):</p>
+<ul>
+<li><strong>Scale factor and exact forward match</strong>: Frame $0$ has norm ratio $\lambda_0 = \|\mathbf{z}_q\| / \|\mathbf{z}_e\| = 1.5 / 2.0 = 0.75$. The matrix $\mathbf{R}_0$ rotates $+x$ by $+90^\circ$ onto $+y$, with both orthogonality error $\max|\mathbf{R}_0^\top\mathbf{R}_0 - \mathbf{I}_3|$ and forward reconstruction error at $4.44 \times 10^{-16}$ (machine zero).</li>
+<li><strong>Rotated backward gradient</strong>: <a class="eq-ref" href="#eq-3-10">Eq. (3-10)</a> gives $\nabla_{\mathbf{z}_e}\mathcal{L} = \lambda_0\mathbf{R}_0^\top\mathbf{g} = 0.75\cdot[0.0, -1.0, 0.0]^\top = [0.0, -0.75, 0.0]^\top$, rotating and scaling the gradient instead of copying $[1.0, 0.0, 0.0]^\top$ blindly as STE does.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: The Rotation Trick preserves exact forward discrete outputs while injecting quantization angle and norm geometry into backpropagation, improving utilization and reconstruction fidelity.</p>
+<p><a id="e03-07"></a></p>
+<h4 id="e03-07-heading">E03-07: DAC Factorized $\ell_2$-Normalized VQ Spherical Identity and Scale Invariance</h4>
+<p><strong>Problem</strong>: Project $24$ frames of $16$-dim latents into an $8$-dim subspace ($\mathbf{W}_{\mathrm{in}} \in \mathbb{R}^{16 \times 8}$) and quantize against $32$ unit-normalized codewords via <a class="eq-ref" href="#eq-3-13">Eq. (3-13)</a>. Verify: (1) maximum numerical error of $\|\hat{\mathbf{u}}_t - \hat{\mathbf{e}}_k\|_2^2 = 2 - 2\langle\hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k\rangle$; (2) whether scaling all input latents by $5\times$ preserves every discrete index identically.</p>
+<p><strong>Reference Answer</strong>: Checking unit-hypersphere geometry and positive homogeneity:</p>
+<ul>
+<li><strong>(1) Unit-sphere identity</strong>: Because $\|\hat{\mathbf{u}}_t\|_2 = \|\hat{\mathbf{e}}_k\|_2 = 1$, squared Euclidean distance reduces identically to $2 - 2\langle\hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k\rangle$; across all $24 \times 32$ pairs, maximum error is $8.88 \times 10^{-16}$.</li>
+<li><strong>(2) Exact scale invariance</strong>: Scaling $\mathbf{z}_e \mapsto 5\mathbf{z}_e$ cancels identically during $\ell_2$ normalization, yielding $100\%$ identical discrete indices across all $24$ frames.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Low-dimensional factorized projection paired with unit-sphere normalization removes magnitude drift between encoder and codebook, underpinning DAC's high codebook utilization.</p>
+<p><a id="e03-08"></a></p>
+<h4 id="e03-08-heading">E03-08: Eight-Stage RVQ SNR Decay, Truncation Equivalence, and Axis Bridging</h4>
+<p><strong>Problem</strong>: Quantize $128$ frames of $8$-dim Gaussian latents with an $8$-stage RVQ ($8$ codewords per stage) using <a class="eq-ref" href="#eq-3-12">Eq. (3-12)</a>. Report cumulative SNR ($\mathrm{dB}$) at $Q = 1, 2, 4, 8$, verify that truncated $Q_{\mathrm{drop}} = 4$ inference matches stage $4$ of the full $8$-stage run identically, and swap the time-major index tensor $(128, 8)$ into codebook-major layout.</p>
+<p><strong>Reference Answer</strong>: Tracking residual energy removal across stages:</p>
+<ul>
+<li><strong>Monotonic SNR growth</strong>: Cumulative SNR rises smoothly across $Q = 1, 2, 4, 8$ from $2.256\ \mathrm{dB}$ to $4.482\ \mathrm{dB}$, $8.975\ \mathrm{dB}$, and $18.116\ \mathrm{dB}$ (roughly $+2.2\text{–}2.3\ \mathrm{dB}$ per added stage).</li>
+<li><strong>Exact prefix truncation and layout bridge</strong>: Because stage $q$ depends solely on stages $1 \dots q - 1$, $4$-stage truncated MSE agrees with stage $4$ of the full run within $\lt  10^{-12}$. Transposing time-major $(128, 8)$ to EnCodec/Mimi codebook-major convention yields shape $(8, 128)$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Training with quantizer dropout lets one deployed RVQ model dynamically shed higher codebooks under bandwidth constraints without retraining.</p>
+<p><a id="e03-09"></a></p>
+<h4 id="e03-09-heading">E03-09: Implicit Lookup-Free Quantizers — FSQ, LFQ, and BSQ Error Bounds</h4>
+<p><strong>Problem</strong>: Verify four lookup-free quantization properties via <a class="eq-ref" href="#eq-3-15">Eqs. (3-15)</a>–(3-17): (1) implicit vocabulary sizes for S3Tokenizer $[3]^8$, X-Codec 2.0 $[4]^8$, and NeuCodec $[8, 8, 8, 8, 4, 4]$, plus NeuCodec's $50\ \mathrm{Hz}$ bitrate; (2) NeuCodec FSQ mixed-radix round-trip error; (3) BSQ maximum squared error on $64$ frames in $d = 13$ versus <a class="eq-ref" href="#eq-3-17">Eq. (3-17)</a>'s bound $2(1 - 1/\sqrt{d})$; (4) LFQ ($d = 6, \gamma = 1.0$) entropy loss ordering between spread vs. collapsed inputs.</p>
+<p><strong>Reference Answer</strong>: Evaluating each implicit quantizer analytically and numerically:</p>
+<ul>
+<li><strong>(1)–(2) FSQ vocabularies, bitrate, and bijection</strong>: Vocabularies equal $3^8 = 6{,}561$ (S3Tokenizer), $4^8 = 65{,}536$ (X-Codec 2.0), and $8^4 \times 4^2 = 65{,}536$ (NeuCodec, carrying $16\ \mathrm{bits/frame} \implies 50 \times 16 = 800.0\ \mathrm{bps}$). Mixed-radix encoding and inversion have $0.0$ round-trip error.</li>
+<li><strong>(3)–(4) BSQ bound and LFQ entropy penalty</strong>: At $d = 13$, <a class="eq-ref" href="#eq-3-17">Eq. (3-17)</a>'s upper bound is $2(1 - 1/\sqrt{13}) \approx 1.4453$, strictly above the measured worst-case squared error of $0.626744$. Under LFQ, uniform spread achieves higher marginal entropy than constant collapsed inputs, producing a strictly lower <a class="eq-ref" href="#eq-3-16">Eq. (3-16)</a> entropy loss.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Lookup-free scalar and spherical quantizers remove explicit embedding tables entirely, making $65\mathrm{k}$-scale single-codebook vocabularies immune to traditional codebook collapse.</p>
+<p><a id="e03-10"></a></p>
+<h4 id="e03-10-heading">E03-10: Mimi Stride Chain, Parallel Split-RVQ, and WavLM Cosine Distillation</h4>
+<p><strong>Problem</strong>: Verify Mimi's $5$-stage causal SEANet downsampling chain <code>[(8,4,1), (10,5,1), (12,6,1), (16,8,1), (4,2,1)]</code> at $24\ \mathrm{kHz}$ (stride, frame rate, and receptive field). Then evaluate parallel Split-RVQ (1 semantic VQ + 3 acoustic RVQ stages, $V = 8$ each) on $64 \times 8$ orthogonal semantic/acoustic latents via <a class="eq-ref" href="#eq-3-18">Eqs. (3-18)</a>–(3-20), reporting total reconstruction MSE and WavLM-L6 cosine distillation loss.</p>
+<p><strong>Reference Answer</strong>: Computing temporal geometry and subspace decoupling losses:</p>
+<ul>
+<li><strong>Mimi stride and receptive field</strong>: Total downsampling stride equals $4 \times 5 \times 6 \times 8 \times 2 = 1{,}920$ samples, yielding $24{,}000 / 1{,}920 = 12.5\ \mathrm{Hz}$ and a receptive field of $4{,}944$ samples ($206.0\ \mathrm{ms}$).</li>
+<li><strong>Split-RVQ and distillation loss</strong>: Quantizing semantic dims $0\text{–}3$ and acoustic dims $4\text{–}7$ along parallel projected branches yields a total reconstruction MSE of $0.184119$, while <a class="eq-ref" href="#eq-3-20">Eq. (3-20)</a>'s mean cosine distillation distance on the semantic branch equals $0.178144$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Parallel Split-RVQ prevents semantic distillation gradients from fighting waveform reconstruction inside the same codebook, reconciling linguistic clarity with rich acoustic detail at $12.5\ \mathrm{Hz}$.</p>
+<p><a id="e03-11"></a></p>
+<h4 id="e03-11-heading">E03-11: The Mimi Three-Bitrate Trap and Major Tokenizer Bitrate Arithmetic</h4>
+<p><strong>Problem</strong>: Using <a class="eq-ref" href="#eq-3-11">Eq. (3-11)</a> in decimal units ($1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$), compute exact bitrates for eight landmark configurations: Mimi ($12.5\ \mathrm{Hz}, V_q = 2{,}048$) at $6$, $8$, and $16$ codebooks; Qwen3-TTS-Tokenizer-12Hz ($12.5\ \mathrm{Hz}, 16 \times 2{,}048$); Single-Codec ($24{,}000/1{,}024\ \mathrm{Hz}, V = 8{,}192$); S3Tokenizer ($25\ \mathrm{Hz}, V = 3^8$); FocalCodec ($12.5\ \mathrm{Hz}, V = 2^{13}$); and TaDiCodec ($6.25\ \mathrm{Hz}, V = 2^{14}$).</p>
+<p><strong>Reference Answer</strong>: Multiplying frame rates by $\sum_q \log_2 V_q$:</p>
+<ul>
+<li><strong>Mimi tiers and Qwen3-TTS-12Hz</strong>: Each $2{,}048$-entry codebook contributes $11\ \mathrm{bits/frame}$, so Mimi spans $0.825\ \mathrm{kbps}$ ($6$ codebooks), $1.1\ \mathrm{kbps}$ ($8$ codebooks), and $2.2\ \mathrm{kbps}$ ($16$ codebooks); Qwen3-TTS-12Hz ($16$ codebooks at $12.5\ \mathrm{Hz}$) likewise equals $2.2\ \mathrm{kbps}$.</li>
+<li><strong>Ultra-low single-stream tokenizers</strong>: Single-Codec yields $23.4375 \times 13 = 304.6875\ \mathrm{bps}$; S3Tokenizer yields $25 \times \log_2(6{,}561) \approx 316.9925\ \mathrm{bps}$; FocalCodec yields $12.5 \times 13 = 162.5\ \mathrm{bps}$; TaDiCodec reaches $6.25 \times 14 = 87.5\ \mathrm{bps}$.</li>
+</ul>
+<p><strong>Failure boundary</strong>: Benchmark tables frequently cite Mimi without specifying whether $6$, $8$, or $16$ codebooks were decoded—a $2.67\times$ bitrate spread that invalidates apples-to-apples comparisons if unchecked.</p>
+<p><a id="e03-12"></a></p>
+<h4 id="e03-12-heading">E03-12: Ultra-Low Frame-Rate Latency Floors, VFR Merging, and Acoustic BPE</h4>
+<p><strong>Problem</strong>: (1) Compute single-frame latency floors $T_{\mathrm{frame}} = 1/f_r$ ($\mathrm{ms}$, Eq. 3-22) for $50$, $25$, $12.5$, $6.25$, and $5\ \mathrm{Hz}$. (2) Merge identical adjacent runs (max span $4$) on the $20$-frame sequence <code>[0,0,0,0, 1, 2,2,2, 3, 4,4,4,4, 5,5, 0,0,0, 6, 7]</code> to find $\rho_{\mathrm{VFR}}$ (Eq. 3-23). (3) Merge adjacent pair <code>(1, 2)</code> on the $14$-token sequence <code>[1,2,3, 1,2,3, 4, 1,2,3, 5, 1,2,3]</code> to find $\rho_{\mathrm{BPE}}$.</p>
+<p><strong>Reference Answer</strong>: Computing physical frame floors and compression ratios:</p>
+<ul>
+<li><strong>(1) Frame-period latency floors</strong>: Even with zero lookahead and zero compute, buffering one frame takes $20.0\ \mathrm{ms}$ ($50\ \mathrm{Hz}$), $40.0\ \mathrm{ms}$ ($25\ \mathrm{Hz}$), $80.0\ \mathrm{ms}$ ($12.5\ \mathrm{Hz}$), $160.0\ \mathrm{ms}$ ($6.25\ \mathrm{Hz}$), and $200.0\ \mathrm{ms}$ ($5\ \mathrm{Hz}$).</li>
+<li><strong>(2)–(3) VFR and BPE compression</strong>: Collapsing runs reduces $20$ fixed frames to $9$ VFR units ($\rho_{\mathrm{VFR}} = 20 / 9 \approx 2.2222\times$). Merging the $4$ occurrences of <code>(1, 2)</code> shrinks $14$ tokens to $10$ ($\rho_{\mathrm{BPE}} = 14 / 10 = 1.4\times$).</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Pushing frame rates to $5\text{–}6.25\ \mathrm{Hz}$ slashes offline quadratic attention but drives the single-frame floor near the $200\ \mathrm{ms}$ conversational limit, suiting audiobooks over full-duplex chat.</p>
+<p><a id="e03-13"></a></p>
+<h4 id="e03-13-heading">E03-13: Transposed-Conv1D Checkerboard Aliasing and BigVGAN Snake Activation</h4>
+<p><strong>Problem</strong>: (1) For $N_{\mathrm{in}} = 8$ and stride $S = 2$, use <a class="eq-ref" href="#eq-3-24">Eq. (3-24)</a> to compute interior kernel overlap multiplicity (excluding $4$ samples on each end) for non-divisible $K = 5$ vs. divisible $K = 4$. (2) Evaluate BigVGAN's Snake activation $f_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x)$ (Eq. 3-25) at $\alpha = 2.0$ over $9$ uniform points on $[-2, 2]$, verifying $f_2(0)$ and strict monotonicity.</p>
+<p><strong>Reference Answer</strong>: Auditing upsampling uniformity and periodic activation derivatives:</p>
+<ul>
+<li><strong>(1) Checkerboard overlap</strong>: When $K = 5, S = 2$ ($K \bmod S \neq 0$), interior samples alternate between $2$ and $3$ overlapping kernels ($[2.0, 3.0]$), creating periodic spectral replicas at $f_s / S$. Choosing divisible $K = 4, S = 2$ flattens interior overlap strictly to $[2.0, 2.0]$.</li>
+<li><strong>(2) Snake properties</strong>: At $x = 0$, $f_2(0) = 0.0$. Its derivative $f_\alpha'(x) = 1 + \sin(2\alpha x) \ge 0$ is everywhere non-negative and zero only at isolated points, yielding strictly positive grid differences and periodic inductive bias.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Neural vocoders enforce $K \bmod S = 0$ (typically $K = 2S$) to prevent structural checkerboard hiss, while Snake activations improve harmonic extrapolation to unseen pitches and instruments.</p>
+<p><a id="e03-14"></a></p>
+<h4 id="e03-14-heading">E03-14: Dilated Causal Conv1D Ring-Buffer Equivalence and Streaming iSTFT Tail</h4>
+<p><strong>Problem</strong>: Feed a $(3, 40)$ signal through a $2$-layer strictly causal Conv1D stack: Layer 1 ($K_1 = 3, d_1 = 1$, $4$ out channels) and Layer 2 ($K_2 = 3, d_2 = 2$, $2$ out channels). Using <a class="eq-ref" href="#eq-3-27">Eq. (3-27)</a>, find each layer's ring-buffer length $C_\ell = (K_\ell - 1)d_\ell$ and check maximum absolute error between offline causal execution and uneven chunk streaming <code>[1, 3, 5, 7, 11, 13]</code>. Also find <a class="eq-ref" href="#eq-3-26">Eq. (3-26)</a>'s streaming iSTFT tail for $N_{\mathrm{fft}} = 1{,}024, H = 256$.</p>
+<p><strong>Reference Answer</strong>: Computing persistent state lengths and streaming equivalence:</p>
+<ul>
+<li><strong>Ring-buffer lengths and exact parity</strong>: Layer 1 caches $(3 - 1) \times 1 = 2$ frames and Layer 2 caches $(3 - 1) \times 2 = 4$ frames. Carrying both ring buffers across arbitrary chunk boundaries matches offline causal output to $1.33 \times 10^{-15}$ (double-precision machine zero).</li>
+<li><strong>Streaming iSTFT tail</strong>: For $N_{\mathrm{fft}} = 1{,}024$ and hop $H = 256$, Vocos-style streaming iSTFT requires a persistent overlap-add tail of $L_{\mathrm{tail}} = 1{,}024 - 256 = 768$ samples.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Streaming vocoder deployments must guarantee sample-exact parity with offline causal passes across irregular chunk sizes; omitting any layer cache or iSTFT tail injects periodic boundary clicks.</p>
+<p><a id="e03-15"></a></p>
+<h4 id="e03-15-heading">E03-15: Chunk-Boundary Hard Cut vs. Complementary Hann OLA Crossfade</h4>
+<p><strong>Problem</strong>: Generate $4$ chunks of a $16\ \mathrm{kHz}$, $240\ \mathrm{Hz}$ sinusoid (amplitude $0.7$, hop $640$ samples $= 40\ \mathrm{ms}$) with an alternating $0.75\ \mathrm{rad}$ phase offset on odd chunks to mimic non-causal chunk boundary drift. Apply <a class="eq-ref" href="#eq-3-28">Eq. (3-28)</a>'s $128$-sample ($8\ \mathrm{ms}$) complementary half-Hann OLA crossfade, verify $\max|w_{\mathrm{out}} + w_{\mathrm{in}} - 1|$, and compare maximum seam first-differences and click suppression factor against hard cutting.</p>
+<p><strong>Reference Answer</strong>: Quantifying window unity and seam discontinuity suppression:</p>
+<ul>
+<li><strong>Unity-sum verification</strong>: Complementary half-Hann weights satisfy $w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] = 1$ with error strictly $0.0$, guaranteeing zero amplitude ripple on phase-coherent signals.</li>
+<li><strong>Click suppression</strong>: Hard cutting leaves a sharp $0.3435$ first-difference jump at phase-mismatched seams; $8\ \mathrm{ms}$ complementary Hann OLA lowers peak seam difference to $0.0677$, suppressing boundary clicks by $5.08\times$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Whenever chunked vocoders or block diffusion decoders lack strict causality across boundaries, an overlap region with complementary Hann crossfading eliminates audible seam pops cheaply.</p>
+<p><a id="e03-16"></a></p>
+<h4 id="e03-16-heading">E03-16: Streaming Vocoder Upsampling Chains and First-Packet Latency Budgets</h4>
+<p><strong>Problem</strong>: Using <a class="eq-ref" href="#eq-3-29">Eq. (3-29)</a>: (1) verify that Code2Wav's upsampling chain $(8, 5, 4, 3)$ plus $(2, 2)$ and Mimi's chain $(2, 8, 6, 5, 4)$ both map $12.5\ \mathrm{Hz}$ to $24\ \mathrm{kHz}$; (2) compute algorithmic or total first-packet latencies for Mimi in Moshi ($12.5\ \mathrm{Hz}, B_{\mathrm{blk}} = 1, B_{\mathrm{la}} = 0, \tau_{\mathrm{ac}} = 1$), Code2Wav TTS demo ($12.5\ \mathrm{Hz}, B_{\mathrm{blk}} = 1, B_{\mathrm{la}} = 0, L_{\mathrm{compute}} = 17.0\ \mathrm{ms}$), CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}} = 1, B_{\mathrm{la}} = 3$), and Qwen2.5-Omni sliding-window DiT ($25\ \mathrm{Hz}, B_{\mathrm{blk}} = 24, B_{\mathrm{la}} = 24$).</p>
+<p><strong>Reference Answer</strong>: Multiplying stage factors and summing frame-period budgets:</p>
+<ul>
+<li><strong>(1) Upsampling parity</strong>: Code2Wav yields $(8 \times 5 \times 4 \times 3) \times (2 \times 2) = 1{,}920$ and Mimi yields $2 \times 8 \times 6 \times 5 \times 4 = 1{,}920$; multiplying $12.5\ \mathrm{Hz}$ by $1{,}920$ recovers $24{,}000\ \mathrm{Hz}$ exactly.</li>
+<li><strong>(2) Four-system latency comparison</strong>: Mimi in Moshi incurs $(1 + 0 + 1) \times 80 = 160.0\ \mathrm{ms}$ algorithmic latency; strictly causal Code2Wav totals $80.0 + 17.0 = 97.0\ \mathrm{ms}$ end-to-end; CosyVoice 2 ($40\ \mathrm{ms}$ frame) incurs $(1 + 3) \times 40 = 160.0\ \mathrm{ms}$ algorithmic latency; Qwen2.5-Omni sliding-window DiT spans $(24 + 24) \times 40 = 1{,}920.0\ \mathrm{ms}$.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: Replacing block-windowed diffusion DiTs with lightweight strictly causal convolutional vocoders cuts algorithmic buffering by an order of magnitude, unlocking sub-$100\ \mathrm{ms}$ speech onset.</p>
+<p><a id="e03-17"></a></p>
+<h4 id="e03-17-heading">E03-17: Red Line #4 Out-of-Domain Probe — Speech Codebooks on Music and Sibilants</h4>
+<p><strong>Problem</strong>: Fit a $16$-code codebook on $8$-dim speech latents concentrated in low-frequency dims $0\text{–}3$ ($\sigma = 1.2$, dims $4\text{–}7$ at $\sigma = 0.1$). Evaluate quantization SNR ($\mathrm{dB}$) on in-domain speech versus out-of-domain music/sibilant inputs activating dims $4\text{–}7$ ($\sigma = 1.5$, dims $0\text{–}3$ at $\sigma = 0.8$), and compute $\Delta\mathrm{SNR}_{\mathrm{OOD}}$ via <a class="eq-ref" href="#eq-3-30">Eq. (3-30)</a>.</p>
+<p><strong>Reference Answer</strong>: Measuring residual distortion inside and outside the training subspace:</p>
+<ul>
+<li><strong>In-domain vs. OOD SNR</strong>: In-domain speech aligns with the learned subspace and achieves $3.692\ \mathrm{dB}$ SNR, whereas music/sibilant energy in unpopulated dims $4\text{–}7$ collapses SNR down to $0.455\ \mathrm{dB}$.</li>
+<li><strong>OOD degradation</strong>: <a class="eq-ref" href="#eq-3-30">Eq. (3-30)</a> quantifies the drop as $\Delta\mathrm{SNR}_{\mathrm{OOD}} = 3.692 - 0.455 = 3.237\ \mathrm{dB}$.</li>
+</ul>
+<p><strong>Failure boundary</strong>: High UTMOS and low dWER on clean speech mask severe spectral collapse on singing, music harmonics, and fricative-rich audio—mandating out-of-domain probes before omni-modal deployment.</p>
+<p><a id="e03-18"></a></p>
+<h4 id="e03-18-heading">E03-18: End-to-End Chapter Capstone — Quantization, Streaming, and Latency Closure</h4>
+<p><strong>Problem</strong>: Chain five core subsystems from this chapter into one end-to-end regression check: (1) Mimi-style Split-RVQ reconstruction MSE on $64 \times 8$ orthogonal latents; (2) active code count of $6$-dim FSQ $[4]^6$ ($V = 4{,}096$) across $64$ frames; (3) $2$-layer causal Conv1D ring-buffer streaming error; (4) complementary Hann OLA vs. hard-cut boundary click ratio (peak seam diff divided by interior median diff); (5) $12.5\ \mathrm{Hz}$ Code2Wav first-packet latency.</p>
+<p><strong>Reference Answer</strong>: Summarizing all five end-to-end acceptance gates:</p>
+<ul>
+<li><strong>Quantization health</strong>: Split-RVQ retains clean subspace separation at MSE $0.184119$, while $6$-dim FSQ activates $63$ unique codes across $64$ frames with zero collapse.</li>
+<li><strong>Streaming and latency closure</strong>: Two-layer causal ring-buffer streaming matches offline execution to $1.33 \times 10^{-15}$. Complementary Hann OLA compresses boundary click ratio from $7.281$ (hard cut) down to $1.469$, while $12.5\ \mathrm{Hz}$ Code2Wav achieves a $97.0\ \mathrm{ms}$ end-to-end first-packet latency.</li>
+</ul>
+<p><strong>Physical takeaway</strong>: A production omni-modal speech tokenizer and vocoder must clear all five gates together—disentangled quantization, collapse-free utilization, exact causal streaming, click-free stitching, and sub-$100\ \mathrm{ms}$ onset.</p>
 <hr />
 <h2 id="h2-primary-references-and-further-readi">Primary References and Further Reading</h2>
 <ol>
@@ -1096,9 +1327,10 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <li><strong>Ultra-Low Frame Rate, VFR, and Acoustic BPE</strong>: Acoustic BPE (<code>arXiv:2310.14580</code>, <code>2407.03892</code>); FocalCodec / Stream / ZipCodec (<code>arXiv:2502.04465</code>, <code>2509.16195</code>, <code>2609.11642</code>); TASTE / Streaming / TASTE2 (<code>arXiv:2504.07053</code>, <code>2603.12350</code>, <code>2609.08956</code>); TaDiCodec (<code>arXiv:2508.16790</code>); VARSTok (<code>arXiv:2509.04685</code>); FlexiCodec (<code>arXiv:2510.00981</code>); U-Codec (<code>arXiv:2510.16718</code>); DyCAST (<code>arXiv:2601.23174</code>); LLM-Codec (<code>arXiv:2604.17852</code>).</li>
 <li><strong>Neural Vocoders &amp; Streaming Reconstruction</strong>: HiFi-GAN (<code>arXiv:2010.05646</code>); BigVGAN (<code>arXiv:2206.04658</code>); Vocos (<code>arXiv:2306.00814</code>); HiFTNet (<code>arXiv:2309.09493</code>); APNet2 (<code>arXiv:2311.11545</code>); Qwen2.5-Omni Sliding-Window DiT (<code>arXiv:2503.20215</code>).</li>
 </ol>
+    </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>6bb8be22bf57</code>
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
     </footer>
   </main>
 </div>
@@ -1205,9 +1437,9 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -1216,7 +1448,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -1224,7 +1456,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1288,7 +1520,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1302,8 +1534,47 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

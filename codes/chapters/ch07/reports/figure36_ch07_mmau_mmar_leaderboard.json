@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "figure": "fig36_ch07_mmau_mmar_leaderboard.png",
+  "chapter": "ch07",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "mmau_mmar": [
+      {
+        "model": "Gemini 3.1 Pro",
+        "mmau_pct": 81.1,
+        "mmar_pct": 83.7,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3.5-Omni-Plus",
+        "mmau_pct": 82.2,
+        "mmar_pct": 80.0,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3.5-Omni-Flash",
+        "mmau_pct": 80.4,
+        "mmar_pct": 74.0,
+        "open_weights": false
+      },
+      {
+        "model": "Gemini 2.5 Pro",
+        "mmau_pct": 77.4,
+        "mmar_pct": 74.7,
+        "open_weights": false
+      },
+      {
+        "model": "Qwen3-Omni-30B-Think",
+        "mmau_pct": 77.6,
+        "mmar_pct": 66.4,
+        "open_weights": true
+      },
+      {
+        "model": "GPT-4o Audio",
+        "mmau_pct": 72.9,
+        "mmar_pct": 63.5,
+        "open_weights": false
+      },
+      {
+        "model": "Audio Flamingo 3 (+Think)",
+        "mmau_pct": 74.3,
+        "mmar_pct": 60.1,
+        "open_weights": true
+      },
+      {
+        "model": "Qwen2.5-Omni-7B",
+        "mmau_pct": 65.6,
+        "mmar_pct": 56.7,
+        "open_weights": true
+      }
+    ],
+    "step_audio_r1_suite": {
+      "tasks": [
+        "Big-Bench Audio",
+        "Spoken MQA",
+        "MMSU",
+        "MMAU",
+        "Wild Speech",
+        "平均 Avg"
+      ],
+      "step_audio_2": [
+        59.1,
+        88.8,
+        64.3,
+        78.0,
+        51.1,
+        68.3
+      ],
+      "gemini_2p5_pro": [
+        96.1,
+        94.8,
+        79.3,
+        77.4,
+        60.0,
+        81.5
+      ],
+      "step_audio_r1": [
+        98.7,
+        95.2,
+        75.9,
+        77.7,
+        70.6,
+        83.6
+      ],
+      "gemini_3_pro": [
+        92.1,
+        95.3,
+        82.9,
+        78.9,
+        76.4,
+        85.1
+      ]
+    }
+  }
+}

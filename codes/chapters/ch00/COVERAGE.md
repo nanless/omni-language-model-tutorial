@@ -15,7 +15,7 @@
 | 通用音频理解、SER 与推理 | CLAP、SALMONN、Qwen2-Audio、Audio Flamingo 3、Emotion2Vec、Step-Audio-R1 倒置扩展、音频机理可解释性（AudioSAE） | 第 7 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch07/core/` + HB-02 |
 | 音乐、音效、原生 AV 与分离 | AudioLDM 2、MusicGen、YuE、ACE-Step 1.5、MMAudio、LTX-2、Meta SAM Audio | 第 8 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch08/core/` + Lab 3 + HB-02 |
 | 全双工对话与轮次控制 | L0–L3 分级、五态机、Moshi、PersonaPlex、MiniCPM-o 4.5、Smart-Turn v3/Deepgram Flux、回馈词分辨 | 第 9 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch09/core/` + Lab 4 + HB-04 |
-| Voice Agent 系统工程 | WebRTC/SIP、V2V 延迟分解、异步工具与打断回滚、Gander 小脑-大脑、亚百毫秒记忆、客户端/蓝牙 HFP 陷阱、$/min 经济学 | 第 10 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 4 + HB-04 |
+| Voice Agent 系统工程 | WebRTC/SIP、V2V 延迟分解、异步工具与打断回滚、Gander 小脑-大脑、亚百毫秒记忆、客户端/蓝牙 HFP 陷阱、`$/min` 经济学 | 第 10 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 4 + HB-04 |
 | 预训练、数据与音频 RL | Emilia/YODAS v3、遗忘抑制、DPO/SimPO/KTO、GRPO/GSPO、DiffRO、MGRD、DuplexPO | 第 11 章 + 附录 C | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch11/core/` + Lab 5 + HB-03 |
 | 流式推理、蒸馏与端侧 | vLLM-Omni/SGLang-Omni/VoxServe、少步 MeanFlow/LSD、动态剪枝、三子系统异构量化（T-Mimi）、llama.cpp-omni | 第 12 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch12/core/` + Lab 6 + HB-04 |
 | 评测、榜单与选型 | 6 组同口径 SOTA 矩阵、四条评测红线、WER 归一化与 Audio-LLM 裁判陷阱、四层许可与帕累托选型树 | 第 13 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch13/core/` + HB-06 + `2026-12.json` |

@@ -274,10 +274,15 @@ def generate(destination: Path = DEFAULT_AUDIO_DIR, check: bool = False) -> dict
             (destination / filename).write_bytes(blob)
         manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         strict_json_loads(manifest_text)
-        manifest_path.write_text(manifest_text, encoding="utf-8")
+        manifest_path.write_text(manifest_text, encoding="utf-8", newline="\n")
+
+    try:
+        dest_label = destination.relative_to(ROOT).as_posix()
+    except ValueError:
+        dest_label = destination.as_posix()
 
     return {
-        "destination": str(destination.relative_to(ROOT)),
+        "destination": dest_label,
         "files": len(files),
         "groups": len(groups),
         "total_wav_bytes": sum(len(blob) for blob, _ in files.values()),

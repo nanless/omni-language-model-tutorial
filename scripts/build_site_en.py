@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import Counter
 import hashlib
 from html import escape
+import os
 from pathlib import Path
 import re
 import shutil
@@ -24,9 +25,18 @@ from scripts.build_markdown_helpers import (
     validate_url_schemes,
 )
 from scripts.build_site import (
+    COURSE_HOME_FILES,
     INLINE_LAYOUT_PATH,
     SITE_CSS,
+    anchor_numbered_equations,
     assign_heading_ids,
+    enhance_body_html,
+    enhance_tables,
+    inject_audio_players,
+    link_equation_references,
+    link_figure_references,
+    load_course_home,
+    wrap_and_anchor_figures,
 )
 from scripts.manifest_utils import (
     authored_chapters,
@@ -37,6 +47,7 @@ from scripts.manifest_utils import (
 SRC_EN = ROOT / "chapters_en"
 RESEARCH_SRC_EN = ROOT / "codes" / "chapters" / "ch00" / "research_en"
 OUT_EN = ROOT / "site_en"
+COURSE_HOME_EN_ROOT = ROOT / "scripts" / "course_home_en"
 
 PART_EN_MAP = {
     "导读与预备": "Overview & Foundations",
@@ -123,7 +134,10 @@ def render_sidebar_en(
     prefix = "../" if in_research else ""
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
-        f'<p class="brand-sub">Edition: {escape(manifest["phase"])} · Zero-GPU Textbook &amp; Lab</p>',
+        '<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>',
+        '<details class="sidebar-drawer" open>',
+        '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
+        '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
     ]
     current_part = None
     in_list = False
@@ -169,6 +183,7 @@ def render_sidebar_en(
             lab_prefix = "../../" if in_research else "../"
             parts_html.append(f'<li><a href="{lab_prefix}{lab["file"]}?lang=en">{escape(title)}</a></li>')
     parts_html.append("</ul>")
+    parts_html.append("</nav></details>")
     return "\n".join(parts_html)
 
 
@@ -176,10 +191,15 @@ def site_en_source_digest(manifest: dict) -> str:
     h = hashlib.sha256()
     paths = [
         ROOT / "scripts" / "book_manifest.json",
+        ROOT / "scripts" / "build_site.py",
         ROOT / "scripts" / "build_site_en.py",
         ROOT / "scripts" / "build_markdown_helpers.py",
         INLINE_LAYOUT_PATH,
     ]
+    for name in COURSE_HOME_FILES:
+        candidate = COURSE_HOME_EN_ROOT / name
+        if candidate.is_file():
+            paths.append(candidate)
     for ch in authored_chapters(manifest):
         paths.append(SRC_EN / ch["file"])
     for hb in authored_research(manifest):
@@ -202,10 +222,26 @@ def render_page_en(
     zh_counterpart_rel: str,
     pager_html: str = "",
     in_research: bool = False,
+    course_home: tuple[str, str, str] | None = None,
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
     inline_js = INLINE_LAYOUT_PATH.read_text(encoding="utf-8")
+    body_class = ""
+    course_html = ""
+    extra_css = ""
+    course_script_tag = ""
+    if course_home is not None:
+        course_html, home_css, home_js = course_home
+        body_class = ' class="course-page"'
+        if home_css:
+            extra_css = "\n" + home_css
+        if home_js:
+            course_script_tag = f"\n<script>{home_js}</script>"
+        if re.search(r"<h1\b", course_html, re.I):
+            body_html = re.sub(r"<h1(\b[^>]*>.*?)</h1>", r"<h2\1</h2>", body_html, count=1, flags=re.S)
+    main_open = '<main class="main">' if course_home is not None else '<main class="main" id="main-content" tabindex="-1">'
+    content_open = '<div id="main-content" class="content" tabindex="-1">' if course_home is not None else '<div class="content">'
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -213,7 +249,7 @@ def render_page_en(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="tutorial-source-digest" content="{digest}">
 <title>{escape(title)} · Omni &amp; Speech LM Tutorial</title>
-<style>{SITE_CSS}\n{SITE_EN_EXTRA_CSS}</style>
+<style>{SITE_CSS}\n{SITE_EN_EXTRA_CSS}{extra_css}</style>
 <script>
 window.MathJax = {{
   tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
@@ -222,27 +258,32 @@ window.MathJax = {{
 </script>
 <script defer src="{mathjax_local}"></script>
 </head>
-<body>
+<body{body_class}>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     {sidebar_html}
   </aside>
-  <main class="main">
+  <script>(function(){{if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){{var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}}}})();</script>
+  {main_open}
+    {course_html}
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="{prefix}index.html">Home</a> / {escape(breadcrumb_label)}</span>
       <span class="lang-pill">
-        <a href="{escape(zh_counterpart_rel)}">简体中文</a>
+        <a href="{escape(zh_counterpart_rel)}" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="{prefix}../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    {body_html}
+    {content_open}
+      {body_html}
+    </div>
     {pager_html}
     <footer class="footer-meta">
       Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code>
     </footer>
   </main>
 </div>
-<script>{inline_js}</script>
+<script>{inline_js}</script>{course_script_tag}
 </body>
 </html>
 """
@@ -255,16 +296,19 @@ def build() -> int:
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     digest = site_en_source_digest(manifest)
+    course_home = load_course_home(COURSE_HOME_EN_ROOT)
 
     tmp_dir = Path(tempfile.mkdtemp(prefix=".site-en-build-", dir=ROOT))
+    os.chmod(tmp_dir, 0o755)
     try:
         (tmp_dir / "research").mkdir(parents=True, exist_ok=True)
+        os.chmod(tmp_dir / "research", 0o755)
         for idx, ch in enumerate(chapters):
             md_path = SRC_EN / ch["file"]
             raw_md = md_path.read_text(encoding="utf-8")
             html_body = render_markdown(raw_md)
             html_body = rewrite_links_for_site_en(html_body, manifest, in_research=False)
-            html_body, toc = assign_heading_ids(html_body)
+            html_body, toc = enhance_body_html(html_body, english=True)
             sidebar = render_sidebar_en(manifest, ch["html"], toc, in_research=False)
 
             pager = ""
@@ -286,6 +330,7 @@ def build() -> int:
                 zh_counterpart_rel=f'../site/{ch["html"]}',
                 pager_html=pager,
                 in_research=False,
+                course_home=course_home if ch["html"] == "index.html" else None,
             )
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
@@ -294,7 +339,7 @@ def build() -> int:
             raw_md = md_path.read_text(encoding="utf-8")
             html_body = render_markdown(raw_md)
             html_body = rewrite_links_for_site_en(html_body, manifest, in_research=True)
-            html_body, toc = assign_heading_ids(html_body)
+            html_body, toc = enhance_body_html(html_body, english=True)
             sidebar = render_sidebar_en(manifest, hb["html"], toc, in_research=True)
             title = hb.get("title_en") or HB_TITLE_EN.get(hb["id"], hb["title_zh"])
             page_html = render_page_en(

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="6bb8be22bf57">
+<meta name="tutorial-source-digest" content="0171019ebacb">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -94,10 +184,14 @@ window.MathJax = {
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Edition: bilingual_complete · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
 <li><a href="../index.html">Overview &amp; Navigation</a>
 </li>
@@ -175,16 +269,20 @@ window.MathJax = {
 <li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <span><a href="../index.html">Home</a> / Research Handbooks / HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span>
       <span class="lang-pill">
-        <a href="../../site/research/03_training_sft_and_rl_recipes.html">简体中文</a>
+        <a href="../../site/research/03_training_sft_and_rl_recipes.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
       </span>
     </nav>
-    <h1>Handbook 03: Pre-Training, Multimodal SFT &amp; Audio RL Recipes (HB-03)</h1>
+    <div class="content">
+      <h1>Handbook 03: Pre-Training, Multimodal SFT &amp; Audio RL Recipes (HB-03)</h1>
 <blockquote>
 <p><strong>Handbook Scope</strong>: Companion to Chapter 11 and Appendix C <code>§21.1</code>, covering isolated multi-GPU training environments, local <code>ms-swift-fork</code> source auditing, DeepSpeed ZeRO-3 audio-output deadlock mechanics, <code>verl-omni</code> distributed reinforcement learning, <code>Lhotse</code>/<code>Emilia-Pipe</code> data engineering, and a comparative selection matrix of open-source audio training frameworks.
 <strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repository URLs and four-layer licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
@@ -210,14 +308,14 @@ git clone https://github.com/verl-project/verl-omni.git ~/src/verl-omni
 pip install -e ~/src/verl-omni --no-deps
 </code></pre>
 <p>Omni-modal training memory is governed jointly by backbone weights, optimizer states, variable-length audio activations, and optional Talker or rollout engines. The table below summarizes measured GPU counts and per-GPU VRAM baselines across all recipes in this handbook:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Training Job &amp; Model / Framework &amp; Parallelism)"><table>
 <thead>
 <tr>
-<th style="text-align: left;">Training Job &amp; Model</th>
-<th style="text-align: left;">Framework &amp; Parallelism</th>
-<th style="text-align: left;">Precision &amp; Key Flags</th>
-<th style="text-align: center;">Measured GPUs x VRAM</th>
-<th style="text-align: left;">Primary Memory Bottleneck</th>
+<th scope="col" style="text-align: left;">Training Job &amp; Model</th>
+<th scope="col" style="text-align: left;">Framework &amp; Parallelism</th>
+<th scope="col" style="text-align: left;">Precision &amp; Key Flags</th>
+<th scope="col" style="text-align: center;">Measured GPUs x VRAM</th>
+<th scope="col" style="text-align: left;">Primary Memory Bottleneck</th>
 </tr>
 </thead>
 <tbody>
@@ -271,21 +369,21 @@ pip install -e ~/src/verl-omni --no-deps
 <td style="text-align: left;">16-way 8k CoT rollouts and KV-cache footprint</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-2">2. <code>ms-swift-fork</code> Source Audit &amp; Training Recipes (<code>[A-Source Verified]</code>)</h2>
 <p>Every file path, class name, environment variable, and CLI flag in this section is verified line by line against the local <code>ms-swift-fork</code> repository. The framework registers audio and omni models across <code>swift/model/models/</code> and <code>swift/template/templates/</code>, letting uniform <code>swift sft</code>, <code>megatron sft</code>, and <code>swift rlhf</code> commands drive multiple model generations.</p>
 <h3 id="sec-2-1">2.1 Registry of 11 Audio &amp; Omni Model Families (<code>[A-Source Verified]</code>)</h3>
 <p>Auditing <code>swift/model/models/</code> and its companion templates confirms native support for 11 audio and omni model families spanning pure audio understanding, streaming ASR, Thinker–Talker omni models, and on-device full-duplex architectures:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (No. / Model Type Key)"><table>
 <thead>
 <tr>
-<th style="text-align: center;">No.</th>
-<th style="text-align: left;">Model Type Key</th>
-<th style="text-align: left;">Source File</th>
-<th style="text-align: left;">Loader / Template Class</th>
-<th style="text-align: left;">Supported Modalities &amp; Checkpoints</th>
-<th style="text-align: left;">Key Dependencies &amp; Training Notes</th>
+<th scope="col" style="text-align: center;">No.</th>
+<th scope="col" style="text-align: left;">Model Type Key</th>
+<th scope="col" style="text-align: left;">Source File</th>
+<th scope="col" style="text-align: left;">Loader / Template Class</th>
+<th scope="col" style="text-align: left;">Supported Modalities &amp; Checkpoints</th>
+<th scope="col" style="text-align: left;">Key Dependencies &amp; Training Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -378,7 +476,7 @@ pip install -e ~/src/verl-omni --no-deps
 <td style="text-align: left;">Relies on a dedicated alignment projector for the audio branch</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-2-2">2.2 Single-GPU Audio LM LoRA Fine-Tuning Recipe (<code>[A-Source Verified]</code>)</h3>
 <p>For audio understanding or domain ASR adaptation, <code>examples/train/multimodal/audio.sh</code> gives the cleanest production baseline. Freezing the vision/audio encoder tower and cross-modal aligner while attaching <code>rank=8, alpha=32</code> LoRA adapters to backbone linear layers fine-tunes <code>Qwen2-Audio-7B-Instruct</code> on a single 24–48 GiB GPU:</p>
 <pre><code class="language-bash"># Source path: ms-swift-fork/examples/train/multimodal/audio.sh
@@ -616,13 +714,13 @@ python3 -m verl_omni.trainer.main_omni \
 </code></pre>
 <h3 id="sec-3-2">3.2 Verifiable Audio Reward Plugin (RLVR) Design Templates (<code>[B-Official Docs &amp; Paper]</code>)</h3>
 <p>As Chapter 11 explains, coarse rule rewards paired with unbounded text CoTs drive audio reasoning models into inverted scaling via text-proxy hallucination (<code>Step-Audio-R1</code>, <code>arXiv:2511.15848</code>). In <code>ms-swift</code> <code>--external_plugins</code> or custom <code>verl-omni</code> <code>reward_manager</code> hooks, combine task-specific verifiable signals as follows:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Task Family / Primary Verifiable Accuracy Reward)"><table>
 <thead>
 <tr>
-<th style="text-align: left;">Task Family</th>
-<th style="text-align: left;">Primary Verifiable Accuracy Reward $R_{\mathrm{acc}}$</th>
-<th style="text-align: left;">Auxiliary Format &amp; Anti-Collapse Penalty</th>
-<th style="text-align: left;">Anti-Hacking Safeguards</th>
+<th scope="col" style="text-align: left;">Task Family</th>
+<th scope="col" style="text-align: left;">Primary Verifiable Accuracy Reward $R_{\mathrm{acc}}$</th>
+<th scope="col" style="text-align: left;">Auxiliary Format &amp; Anti-Collapse Penalty</th>
+<th scope="col" style="text-align: left;">Anti-Hacking Safeguards</th>
 </tr>
 </thead>
 <tbody>
@@ -657,7 +755,7 @@ python3 -m verl_omni.trainer.main_omni \
 <td style="text-align: left;">Prevents degenerate always-silent policies or aggressive interruptive policies</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <pre><code class="language-python"># Minimal temporal grounding + format RLVR plugin skeleton (compatible with ms-swift / verl-omni)
 import re
 
@@ -727,14 +825,14 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
 <hr />
 <h2 id="sec-5">5. Open-Source Speech &amp; Omni Training Frameworks Comparison (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Beyond <code>ms-swift</code> and <code>verl-omni</code>, the open-source training landscape splits cleanly between full-stack speech suites (<code>ESPnet</code>, <code>WeNet</code>, <code>NeMo</code>) and rapid research or lightweight fine-tuning toolkits (<code>SLAM-LLM</code>, <code>Amphion</code>, <code>LLaMA-Factory</code>, <code>Unsloth</code>). Seven major frameworks are compared below against <code>SOURCES.lock.json</code> Cat 4:</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Framework &amp; Official Repo / Core Scope &amp; Representative Models)"><table>
 <thead>
 <tr>
-<th style="text-align: left;">Framework &amp; Official Repo</th>
-<th style="text-align: left;">Core Scope &amp; Representative Models</th>
-<th style="text-align: left;">Data &amp; Distributed Features</th>
-<th style="text-align: left;">License &amp; Commercial Compliance Alerts</th>
-<th style="text-align: left;">Recommended Use Case</th>
+<th scope="col" style="text-align: left;">Framework &amp; Official Repo</th>
+<th scope="col" style="text-align: left;">Core Scope &amp; Representative Models</th>
+<th scope="col" style="text-align: left;">Data &amp; Distributed Features</th>
+<th scope="col" style="text-align: left;">License &amp; Commercial Compliance Alerts</th>
+<th scope="col" style="text-align: left;">Recommended Use Case</th>
 </tr>
 </thead>
 <tbody>
@@ -788,17 +886,17 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
 <td style="text-align: left;">Single-GPU fine-tuning of discrete-token TTS and compact multimodal models; keep Studio UI out of proprietary stacks</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="sec-6">6. Five Anti-Forgetting Strategies &amp; Training Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h2>
 <p>Adapting a strong text LLM to speech or omni modalities exposes three regressions: the "speech tax", catastrophic forgetting, and narrow task overfitting. Combining Chapter 11 principles with the frameworks above, the two tables below map five anti-forgetting mechanisms to concrete config knobs and diagnose seven common multi-GPU training failures.</p>
 <h3 id="sec-6-1">6.1 Concrete Engineering Anchors for Five Anti-Forgetting Mechanisms</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Anti-Forgetting Mechanism / Representative Models &amp; Papers)"><table>
 <thead>
 <tr>
-<th style="text-align: left;">Anti-Forgetting Mechanism</th>
-<th style="text-align: left;">Representative Models &amp; Papers</th>
-<th style="text-align: left;">Implementation in <code>ms-swift</code> / <code>NeMo</code> / Custom Scripts</th>
+<th scope="col" style="text-align: left;">Anti-Forgetting Mechanism</th>
+<th scope="col" style="text-align: left;">Representative Models &amp; Papers</th>
+<th scope="col" style="text-align: left;">Implementation in <code>ms-swift</code> / <code>NeMo</code> / Custom Scripts</th>
 </tr>
 </thead>
 <tbody>
@@ -828,15 +926,15 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
 <td style="text-align: left;">Keep the reasoning backbone predicting only text tokens and high-level hidden states while confining speech-token cross-entropy gradients to a separate Talker</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-6-2">6.2 Multi-GPU Audio &amp; Omni Training Troubleshooting Matrix</h3>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symptom / Most Likely Root Cause)"><table>
 <thead>
 <tr>
-<th style="text-align: left;">Symptom</th>
-<th style="text-align: left;">Most Likely Root Cause</th>
-<th style="text-align: left;">Diagnostic Action</th>
-<th style="text-align: left;">Recommended Engineering Fix</th>
+<th scope="col" style="text-align: left;">Symptom</th>
+<th scope="col" style="text-align: left;">Most Likely Root Cause</th>
+<th scope="col" style="text-align: left;">Diagnostic Action</th>
+<th scope="col" style="text-align: left;">Recommended Engineering Fix</th>
 </tr>
 </thead>
 <tbody>
@@ -883,7 +981,7 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
 <td style="text-align: left;">Pin processor package versions (e.g., <code>qwen_omni_utils&gt;=0.0.9</code>) and restore 30%–50% pure-text replay</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
@@ -891,9 +989,10 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
 <li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html">Handbook 05</a> exercises <code>E11-01</code>–<code>E11-18</code> and Lab 5.</li>
 <li>Upstream training framework and license ledger: see <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>.</li>
 </ul>
+    </div>
     
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>6bb8be22bf57</code>
+      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
     </footer>
   </main>
 </div>
@@ -1000,9 +1099,9 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -1011,7 +1110,7 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -1019,7 +1118,7 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1083,7 +1182,7 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1097,8 +1196,47 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

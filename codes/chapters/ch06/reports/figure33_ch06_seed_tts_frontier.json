@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "figure": "fig33_ch06_seed_tts_frontier.png",
+  "chapter": "ch06",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "en_zh_intelligibility": [
+      {
+        "model": "Qwen3-TTS-12Hz-1.7B",
+        "test_en_wer_pct": 1.24,
+        "test_zh_cer_pct": 0.77,
+        "open_weights": true
+      },
+      {
+        "model": "CosyVoice 3 (Tab.5)",
+        "test_en_wer_pct": 1.45,
+        "test_zh_cer_pct": 0.71,
+        "open_weights": true
+      },
+      {
+        "model": "MiniMax-Speech",
+        "test_en_wer_pct": 1.65,
+        "test_zh_cer_pct": 0.83,
+        "open_weights": false
+      },
+      {
+        "model": "VoxCPM2 (48k)",
+        "test_en_wer_pct": 1.84,
+        "test_zh_cer_pct": 0.97,
+        "open_weights": true
+      },
+      {
+        "model": "F5-TTS",
+        "test_en_wer_pct": 1.83,
+        "test_zh_cer_pct": 1.56,
+        "open_weights": true
+      },
+      {
+        "model": "FireRedTTS 2",
+        "test_en_wer_pct": 1.95,
+        "test_zh_cer_pct": 1.14,
+        "open_weights": true
+      },
+      {
+        "model": "Human Ref",
+        "test_en_wer_pct": 2.14,
+        "test_zh_cer_pct": 1.26,
+        "open_weights": null
+      },
+      {
+        "model": "IndexTTS 2",
+        "test_en_wer_pct": 2.23,
+        "test_zh_cer_pct": 1.03,
+        "open_weights": true
+      },
+      {
+        "model": "MaskGCT",
+        "test_en_wer_pct": 2.62,
+        "test_zh_cer_pct": 2.27,
+        "open_weights": true
+      },
+      {
+        "model": "VibeVoice-1.5B",
+        "test_en_wer_pct": 3.04,
+        "test_zh_cer_pct": 1.16,
+        "open_weights": true
+      }
+    ],
+    "zh_speaker_similarity_sim_o": [
+      {
+        "model": "Seed-TTS",
+        "test_zh_cer_pct": 1.12,
+        "sim_o": 0.796,
+        "open_weights": false
+      },
+      {
+        "model": "VoxCPM2",
+        "test_zh_cer_pct": 0.97,
+        "sim_o": 0.795,
+        "open_weights": true
+      },
+      {
+        "model": "MiniMax",
+        "test_zh_cer_pct": 0.83,
+        "sim_o": 0.783,
+        "open_weights": false
+      },
+      {
+        "model": "CosyVoice 3 (1.5B)",
+        "test_zh_cer_pct": 1.12,
+        "sim_o": 0.781,
+        "open_weights": true
+      },
+      {
+        "model": "MaskGCT",
+        "test_zh_cer_pct": 2.27,
+        "sim_o": 0.774,
+        "open_weights": true
+      },
+      {
+        "model": "IndexTTS 2",
+        "test_zh_cer_pct": 1.03,
+        "sim_o": 0.765,
+        "open_weights": true
+      },
+      {
+        "model": "CosyVoice 2",
+        "test_zh_cer_pct": 1.45,
+        "sim_o": 0.757,
+        "open_weights": true
+      },
+      {
+        "model": "Human Ref",
+        "test_zh_cer_pct": 1.26,
+        "sim_o": 0.755,
+        "open_weights": null
+      },
+      {
+        "model": "VibeVoice-1.5B",
+        "test_zh_cer_pct": 1.16,
+        "sim_o": 0.744,
+        "open_weights": true
+      },
+      {
+        "model": "F5-TTS",
+        "test_zh_cer_pct": 1.52,
+        "sim_o": 0.741,
+        "open_weights": true
+      },
+      {
+        "model": "Spark-TTS",
+        "test_zh_cer_pct": 1.2,
+        "sim_o": 0.66,
+        "open_weights": true
+      }
+    ]
+  }
+}

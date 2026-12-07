@@ -2,78 +2,1214 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>全模态、语音与音频语言模型及 Voice Agent · 开源系统教材</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全模态、语音与音频语言模型及 Voice Agent · 从底层原理到工程实践</title>
 <style>
-:root { --bg:#F6F4EF; --panel:#FFFFFF; --ink:#1C1E21; --muted:#5A554D; --accent:#1F5A92; --warm:#B84A2E; --ok:#237263; --line:#DDD7CB; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.72 system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; }
-.wrap { max-width:980px; margin:0 auto; padding:2rem 1.4rem 4rem; }
-.topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; margin-bottom:1.5rem; font-size:.9rem; }
-.pill { display:inline-block; padding:.22rem .7rem; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--accent); text-decoration:none; }
-.pill:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
-.hero { background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:10px; padding:2rem 2rem 1.8rem; margin-bottom:1.6rem; }
-.kicker { color:var(--warm); font-weight:700; font-size:.82rem; letter-spacing:.08em; margin:0 0 .5rem; }
-h1 { margin:0 0 .6rem; font-size:clamp(1.6rem,3.4vw,2.25rem); line-height:1.25; }
-.sub { color:var(--muted); margin:0 0 1.2rem; }
-.cta { display:flex; flex-wrap:wrap; gap:.65rem; }
-.btn { display:inline-block; padding:.55rem 1rem; border-radius:7px; text-decoration:none; font-weight:600; font-size:.93rem; border:1px solid var(--accent); color:var(--accent); background:#fff; }
-.btn.primary { background:var(--accent); color:#fff; }
-.btn.ok { border-color:var(--ok); color:var(--ok); }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin:1.4rem 0; }
-.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:1.1rem 1.2rem; }
-.card h3 { margin:0 0 .4rem; font-size:1.02rem; color:var(--accent); }
-.card p { margin:0; font-size:.9rem; color:#3B3E42; }
-.stat { font-size:1.55rem; font-weight:750; color:var(--ink); line-height:1.2; }
-.stat-lbl { font-size:.82rem; color:var(--muted); }
-.labs { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:.85rem; margin-top:.8rem; }
-.lab-link { display:block; padding:.9rem 1rem; background:var(--panel); border:1px solid var(--line); border-left:3.5px solid var(--ok); border-radius:7px; text-decoration:none; color:var(--ink); }
-.lab-link:hover { border-color:var(--accent); }
-.lab-link strong { display:block; color:var(--accent); margin-bottom:.2rem; }
-.lab-link span { font-size:.86rem; color:var(--muted); }
-footer { margin-top:2.2rem; padding-top:1rem; border-top:1px dashed var(--line); font-size:.85rem; color:var(--muted); }
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.skip-link{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
+  padding:8px 12px;border:2px solid #B84A2E;transform:translateY(calc(-100% - 8px));text-decoration:none;font-weight:700}
+.skip-link:focus{transform:none}
+.course-page { --course-paper:#FAF8F3; background:#F6F4EF; }
+.course-page .breadcrumb { display:none; }
+.course-page .course-wrap { scroll-margin-top:18px; border-top:1.5px solid #D5CFC2; }
+
+.course {
+  --ink:#1C1E21; --quiet:#5A554D; --line:#DDD7CB; --line-strong:#C5BEB0;
+  --paper:#FAF8F3; --canvas:#F6F4EF; --stone:#EFEAE0; --card:#FFFFFF;
+  --blue:#1F5A92; --blue-deep:#16436E;
+  --red:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
+  --graphite:#24282E;
+  background:var(--canvas); color:var(--ink);
+  container-type:inline-size; min-width:0; max-width:100%;
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.7;
+}
+.course-width { width:min(100% - 64px, 1220px); margin-inline:auto; }
+.course a { color:var(--blue); text-underline-offset:.22em; }
+.course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
+.course :is(.course-plot-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
+
+/* Header & Language Switcher */
+.course-header {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px;
+  padding-block:18px; border-bottom:1px solid var(--line);
+}
+.course-header nav { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; }
+.course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
+.course-header a:hover { color:var(--blue); text-decoration:underline; }
+.course-header .course-brand {
+  display:inline-flex; align-items:center; gap:9px; white-space:nowrap; flex-shrink:0;
+  font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
+}
+.course-header .course-lang {
+  padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px;
+  background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700;
+}
+.course-header .course-lang:hover { border-color:var(--blue); background:#EEF3F8; text-decoration:none; }
+.course-mark {
+  display:grid; place-items:center; width:30px; height:30px; border-radius:6px;
+  background:var(--graphite); color:var(--paper); font-size:19px; line-height:1;
+}
+
+/* Hero & Intro */
+.course-hero {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(28px,4.5vw,52px);
+  padding-block:clamp(32px,4.6vw,60px) clamp(34px,4.4vw,56px);
+}
+.course-hero > *, .course-intro > * { min-width:0; }
+.course .course-kicker {
+  margin:0 0 10px; font-size:.81rem; letter-spacing:.08em; font-weight:750;
+  color:var(--red); text-transform:uppercase;
+}
+.course h1,
+.course-hero h1 {
+  font-size:clamp(1.65rem,2.6vw,2.35rem); letter-spacing:-.03em; line-height:1.18;
+  margin:0; border:0; padding:0; color:#14171A; text-wrap:balance;
+}
+.course h1 span { color:var(--blue); }
+.course-online-note { display:none; }
+main.course .course-online-note {
+  display:block; margin:14px 0 0; padding:9px 13px; border-radius:6px;
+  background:var(--stone); border:1px solid #D5CFC2; border-left:3px solid var(--amber);
+  font-size:.9rem; color:#3B3E42;
+}
+.course-deck {
+  margin:18px 0 22px; max-width:36rem;
+  font-size:clamp(1rem,1.45vw,1.1rem); color:#323539; line-height:1.74;
+}
+.course-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
+.course .course-cta {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:9px 18px;
+  background:var(--blue); color:#FFFFFF; text-decoration:none; border-radius:6px;
+  font-weight:680; font-size:.95rem; transition:background .15s ease;
+}
+.course .course-cta:hover { background:var(--blue-deep); color:#FFFFFF; }
+.course .course-secondary {
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px;
+  background:var(--card); color:var(--ink); border:1px solid var(--line-strong);
+  border-radius:6px; text-decoration:none; font-weight:620; font-size:.92rem;
+}
+.course .course-secondary:hover { border-color:var(--blue); color:var(--blue); background:var(--paper); }
+.course-quiet {
+  min-height:44px; display:inline-flex; align-items:center; gap:5px;
+  font-weight:640; font-size:.93rem; padding-inline:6px; color:#3D4147 !important;
+}
+.course-quiet:hover { color:var(--red) !important; }
+
+.course-stats {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px;
+  margin:22px 0 10px;
+}
+.course-stats > div {
+  background:var(--card); border:1px solid var(--line); border-left:3px solid var(--blue);
+  border-radius:5px; padding:10px 13px;
+}
+.course-stats > div:nth-child(2) { border-left-color:var(--green); }
+.course-stats > div:nth-child(3) { border-left-color:var(--red); }
+.course-stats > div:nth-child(4) { border-left-color:var(--plum); }
+.course-stats strong { display:block; font-size:.96rem; color:#181B1F; line-height:1.28; }
+.course-stats span { display:block; font-size:.81rem; color:var(--quiet); margin-top:3px; }
+.course .course-note { color:var(--quiet); font-size:.85rem; margin:10px 0 0; }
+
+/* Interactive Mechanism Workbench Figure */
+.course-demo {
+  min-width:0; margin:0; background:var(--card); border:1px solid #D3CDC0;
+  border-radius:12px; padding:14px 14px 13px;
+  box-shadow:0 12px 32px rgba(28,30,33,.06); color:var(--ink);
+}
+.course-demo-heading {
+  display:flex; justify-content:space-between; flex-wrap:wrap;
+  padding:0 4px 10px; gap:8px; font-size:.83rem; font-weight:700; color:#4A4640;
+}
+.course-demo-heading span:first-child { color:var(--ink); }
+.course-demo-heading span:last-child {
+  color:var(--blue); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:650;
+}
+.course-plot-caption { margin:0 0 10px; font-size:.87rem; color:var(--quiet); }
+.course-plot-scroll { max-width:100%; overflow-x:auto; }
+.course-plot { display:block; width:100%; min-width:780px; height:auto; border-radius:8px; }
+.course-demo figcaption { padding:11px 2px 0; }
+.course-switch:not([hidden]) { display:flex; flex-wrap:wrap; gap:7px; }
+.course-switch button {
+  min-height:38px; padding:5px 12px; border-radius:5px;
+  border:1px solid var(--line-strong); font:inherit; font-size:.84rem; font-weight:620;
+  color:#2C2F33; background:var(--canvas); cursor:pointer;
+}
+.course-switch button:hover { border-color:var(--blue); color:var(--blue); }
+.course-switch button[aria-pressed=true] {
+  color:#FFFFFF; background:var(--blue); border-color:var(--blue); font-weight:680;
+}
+.course-switch button[data-course-mode="cascade"][aria-pressed=true] {
+  background:var(--red); border-color:var(--red);
+}
+.course-switch button[data-course-mode="bargein"][aria-pressed=true] {
+  background:var(--green); border-color:var(--green);
+}
+.course-arrival { font-size:.86rem; margin:9px 2px 0; color:#3B3E42; }
+
+/* 3-Mode SVG Visibility Matrix (duplex | cascade | bargein) */
+.course-demo[data-mode="duplex"] :is(.mode-cascade,.mode-bargein) { display:none; }
+.course-demo[data-mode="cascade"] :is(.mode-duplex,.mode-bargein) { display:none; }
+.course-demo[data-mode="bargein"] :is(.mode-duplex,.mode-cascade) { display:none; }
+
+.course-pulse { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .course-demo.course-playing .course-pulse-scan {
+    animation:course-scan 2.2s ease-in-out 1;
+  }
+  .course-demo.course-playing .course-pulse-dot {
+    animation:course-blink .7s ease-out 3;
+  }
+  @keyframes course-scan {
+    0% { opacity:0; transform:translateX(0); }
+    12% { opacity:.85; }
+    88% { opacity:.85; }
+    100% { opacity:0; transform:translateX(395px); }
+  }
+  @keyframes course-blink {
+    0%,100% { opacity:.15; }
+    45% { opacity:1; }
+  }
+}
+
+/* Shared Section Headings */
+.course h2 {
+  font-size:clamp(1.68rem,3.1vw,2.45rem); line-height:1.2; letter-spacing:-.028em;
+  border:0; margin:0 0 12px; padding:0; color:#14171A;
+}
+.course h3 { font-size:1.14rem; line-height:1.36; margin:6px 0; color:#181B1F; }
+.course-section-intro { max-width:54rem; margin:0 0 24px; color:#3B3E42; }
+
+/* Section 2: #course-cases (4 A/B Audition Contrasts) */
+.course-cases { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
+.course-safety-banner {
+  margin:0 0 18px; padding:11px 16px; border-radius:7px;
+  background:var(--stone); border:1px solid #D6CFC0; border-left:3.5px solid var(--amber);
+  font-size:.9rem; color:#323539;
+}
+.course-safety-banner strong { color:#181B1F; }
+.course-ab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.course-ab-card {
+  min-width:0; display:flex; flex-direction:column; gap:12px;
+  padding:clamp(16px,2.4vw,24px); background:var(--card);
+  border:1px solid var(--line); border-top:3px solid var(--blue); border-radius:8px;
+}
+.course-ab-card[data-accent="green"] { border-top-color:var(--green); }
+.course-ab-card[data-accent="red"] { border-top-color:var(--red); }
+.course-ab-card[data-accent="plum"] { border-top-color:var(--plum); }
+.course-ab-head {
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px 10px;
+}
+.course-ab-tag {
+  margin:0; font-size:.8rem; font-weight:750; letter-spacing:.03em; color:var(--red);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.course-ab-badge {
+  font-size:.78rem; font-weight:640; color:#45423C;
+  background:#F3F0E8; border:1px solid #E2DDD1; padding:2px 8px; border-radius:4px;
+}
+.course-ab-card h3 { margin:0; font-size:1.18rem; color:#14171A; }
+.course-ab-desc { margin:0; font-size:.92rem; color:#3F4246; }
+.course-ab-pair { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.course-ab-track {
+  padding:11px 13px; border-radius:6px;
+  background:var(--paper); border:1px solid #E0DBD0; border-left:3px solid var(--red);
+}
+.course-ab-track.is-clean {
+  background:#EEF6F4; border-color:#BCD9D2; border-left-color:var(--green);
+}
+.course-ab-track-head {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;
+  gap:4px 10px; margin:0 0 7px;
+}
+.course-ab-track h4 { margin:0; font-size:.9rem; color:#181B1F; }
+.course-ab-metric {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.78rem; font-weight:700; color:var(--red);
+}
+.course-ab-track.is-clean .course-ab-metric { color:var(--green); }
+.course-ab-track audio { display:block; width:100%; max-width:none; height:40px; margin:0; }
+.course-ab-links {
+  display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:auto; padding-top:4px;
+  font-size:.88rem; font-weight:650;
+}
+.course-ab-links a { text-decoration:none; }
+.course-ab-links a:hover { text-decoration:underline; }
+
+/* Section 3: #course-tasks (6 Core Pillars Grid) */
+.course-tasks { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
+.course-task-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.course-task-card {
+  min-width:0; display:flex; flex-direction:column; padding:20px 20px 18px;
+  background:var(--card); border:1px solid var(--line);
+  border-top:3px solid var(--blue); border-radius:7px;
+}
+.course-task-card:nth-child(2) { border-top-color:var(--green); }
+.course-task-card:nth-child(3) { border-top-color:var(--red); }
+.course-task-card:nth-child(4) { border-top-color:var(--amber); }
+.course-task-card:nth-child(5) { border-top-color:var(--plum); }
+.course-task-card:nth-child(6) { border-top-color:var(--graphite); }
+.course-task-meta {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  font-size:.79rem; margin-bottom:7px;
+}
+.course-task-meta span {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:var(--red);
+}
+.course-task-meta strong {
+  font-weight:620; color:#45423C; background:#F3F0E8; border:1px solid #E2DDD1;
+  padding:2px 8px; border-radius:4px;
+}
+.course-task-card h3 { font-size:1.15rem; margin:2px 0 8px; color:#14171A; }
+.course-task-card p { margin:0 0 14px; font-size:.93rem; color:#3F4246; flex:1; }
+.course-task-links { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.89rem; font-weight:660; }
+.course-task-links a { text-decoration:none; }
+.course-task-links a:hover { text-decoration:underline; }
+
+.course-frontier-bar {
+  margin-top:18px; padding:14px 18px; background:var(--stone);
+  border:1px solid #D6CFC0; border-left:3.5px solid var(--plum); border-radius:6px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; font-size:.9rem;
+}
+.course-frontier-bar > span { font-weight:760; color:#181B1F; }
+.course-frontier-bar a { font-weight:620; text-decoration:none; }
+.course-frontier-bar a:hover { text-decoration:underline; }
+
+/* Section 4: #course-labs (6 Zero-Install Browser Labs Strip) */
+.course-labs { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,66px); }
+.course-labs-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.course-lab-card {
+  min-width:0; display:flex; flex-direction:column; gap:7px; padding:16px 18px;
+  background:var(--card); border:1px solid var(--line); border-left:3.5px solid var(--green);
+  border-radius:7px; text-decoration:none; color:var(--ink);
+  transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.course-lab-card:hover {
+  border-color:var(--blue); box-shadow:0 6px 18px rgba(28,30,33,.07);
+  transform:translateY(-1px);
+}
+.course-lab-top {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78rem; font-weight:700;
+}
+.course-lab-id { color:var(--green); }
+.course-lab-ch { color:var(--quiet); }
+.course-lab-card strong { font-size:1.01rem; color:#14171A; line-height:1.35; }
+.course-lab-card span.course-lab-desc { font-size:.88rem; color:#44474B; line-height:1.55; flex:1; }
+.course-lab-fail {
+  font-size:.81rem; color:var(--red); font-weight:640;
+  padding-top:6px; border-top:1px dashed var(--line);
+}
+.course-lab-footer {
+  margin-top:16px; display:flex; flex-wrap:wrap; align-items:center;
+  justify-content:space-between; gap:10px 20px; font-size:.9rem; color:var(--quiet);
+}
+.course-lab-footer a { font-weight:660; }
+
+/* Section 5: #course-path (Three Reading Tracks + Progression Map) */
+.course-path { border-top:1px solid var(--line); padding-block:clamp(38px,5.2vw,68px); }
+.course-routes {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px;
+  list-style:none; margin:0 0 24px; padding:0;
+}
+.course-routes li {
+  min-width:0; display:flex; flex-direction:column; padding:18px 18px 16px;
+  border:1px solid var(--line); border-top:3px solid var(--blue);
+  border-radius:7px; background:var(--card);
+}
+.course-routes li:nth-child(2) { border-top-color:var(--green); }
+.course-routes li:nth-child(3) { border-top-color:var(--plum); }
+.course-route-meta {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;
+}
+.course-route-id {
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.8rem; font-weight:750; color:var(--red);
+}
+.course-route-time {
+  font-size:.78rem; font-weight:650; color:#45423C;
+  background:#F3F0E8; border:1px solid #E2DDD1; padding:2px 8px; border-radius:4px;
+}
+.course-routes h3 { margin:2px 0 8px; font-size:1.12rem; color:#14171A; }
+.course-routes p { font-size:.92rem; margin:0 0 12px; color:#3F4246; flex:1; }
+.course-route-chips { display:flex; flex-wrap:wrap; gap:6px 8px; }
+.course-route-chips a {
+  font-size:.84rem; font-weight:620; padding:3px 9px;
+  background:#F5F2EB; border:1px solid #DFDAD0; border-radius:4px;
+  text-decoration:none; color:#1E4E7E;
+}
+.course-route-chips a:hover { background:#EBE6DB; border-color:var(--blue); text-decoration:underline; }
+
+.course-extra {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px;
+  margin:18px 0 0; padding:14px 16px; background:var(--paper);
+  border:1px solid var(--line); border-radius:6px; font-size:.91rem;
+}
+.course-extra > span { font-weight:750; color:#181B1F; }
+
+/* Section 6: #course-engineering (Matte Architectural Charcoal) */
+.course-engineering {
+  background:#1E2227; color:#F2EFE8; padding-block:clamp(40px,5.6vw,70px);
+}
+.course-engineering .course-kicker { color:#D99B52; }
+.course-engineering h2 { color:#FAF8F3; }
+.course-engineering .course-section-intro { color:#C8C3B8; }
+.course-engineering a { color:#9AC0E6; text-decoration:none; }
+.course-engineering a:hover { text-decoration:underline; }
+.course-engineering a:focus-visible { outline-color:#D99B52; }
+.course-engineering-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.course-engineering-grid article {
+  min-width:0; padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E;
+  border-radius:7px; background:#262B31; display:flex; flex-direction:column;
+}
+.course-engineering-grid h3 { margin-top:0; color:#FAF8F3; font-size:1.12rem; }
+.course-engineering-grid p { margin:8px 0 14px; color:#C8C3B8; font-size:.93rem; flex:1; }
+.course-engineering-grid article div {
+  display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.89rem; font-weight:620;
+}
+.course-bridge {
+  margin-top:24px; padding-top:18px; border-top:1px solid #353B43;
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:12px 24px; font-size:.93rem;
+}
+.course-bridge-down { font-weight:700; color:#E7BA78 !important; }
+
+/* Responsive Layout (Container-Query Driven for Embedded + Standalone Parity) */
+@container (min-width:960px) {
+  .course-intro {
+    display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    column-gap:clamp(24px,3.6cqi,52px);
+    align-items:start;
+  }
+  .course-intro > * { grid-column:1; }
+  .course-intro .course-kicker { grid-column:1 / -1; }
+  .course-intro .course-stats { grid-column:2; grid-row:2 / span 2; align-self:start; margin:4px 0 0; }
+  .course-intro .course-note { grid-column:2; grid-row:4; align-self:start; margin-top:12px; }
+}
+@container (max-width:959px) {
+  .course-hero { gap:26px; }
+  .course-task-grid,.course-labs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:820px) {
+  .course-ab-grid,.course-routes,.course-engineering-grid { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:680px) {
+  .course-width { width:calc(100% - 32px); }
+  .course-hero { padding-block:26px 32px; }
+  .course-task-grid,.course-labs-grid { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:640px) {
+  .course-header { padding-block:8px 9px; gap:6px 12px; }
+  .course-header .course-brand { font-size:15.5px; gap:7px; }
+  .course-mark { width:24px; height:24px; font-size:15px; }
+  .course-header nav {
+    width:100%; min-width:0; max-width:100%;
+    flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px;
+  }
+  .course-header nav::-webkit-scrollbar { display:none; }
+  .course-header nav a { white-space:nowrap; flex-shrink:0; font-size:13.5px; padding-block:3px; }
+  .course-header .course-lang { padding:2px 9px; font-size:12.5px; }
+  .course-hero { padding-block:14px 28px; }
+  .course .course-kicker { margin:0 0 6px; font-size:.73rem; letter-spacing:.04em; line-height:1.38; }
+}
+@container (max-width:520px) {
+  .course-stats { grid-template-columns:minmax(0,1fr); }
+  .course-demo { padding:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .course-lab-card { transition:none; }
+  .course-lab-card:hover { transform:none; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <span>开源双语系统教材 · 姊妹篇《麦克风阵列信号处理》</span>
-    <div>
-      <a class="pill" href="course-intro-en.html">English Edition</a>
-      <a class="pill" href="../../site/index.html">中文在线站</a>
-      <a class="pill" href="../../site_en/index.html">English Site</a>
+<a class="skip-link" tabindex="0" href="#course-title">跳到课程正文</a>
+<main class="course" id="course-home" tabindex="-1">
+  <header class="course-header course-width">
+    <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> 全模态与语音语言模型</a>
+    <nav aria-label="课程入口">
+      <a href="#course-cases">反例试听</a>
+      <a href="#course-tasks">六大支柱</a>
+      <a href="#course-labs">6 个实验室</a>
+      <a href="#course-path">阅读路线</a>
+      <a href="#course-engineering">生产落地</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/index.html">全书导读</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf">合订本 PDF</a>
+      <a href="https://github.com/nanless/omni-language-model-tutorial">GitHub</a>
+      <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+
+  <section class="course-hero course-width" aria-labelledby="course-title">
+    <div class="course-intro">
+      <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</p>
+      <h1 id="course-title" tabindex="-1">全模态、语音与音频<br><span>语言模型及 Voice Agent</span></h1>
+      <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、6 个实验室与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
+      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本词元。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
+      <div class="course-actions">
+        <a class="course-cta" href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
+        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">第 0 章四级数学阶梯</a>
+        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">▶ 6 个免安装实验室</a>
+        <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="course-stats" aria-label="全书规模概览">
+        <div><strong>24 篇主文档 + 7 源码手册</strong><span>导读、前哨、第 0～18 章、附录 A/B/C 与 GPU 手册</span></div>
+        <div><strong>331 道零 GPU 练习</strong><span>精确手算锚点 + 35 个纯 NumPy 内核</span></div>
+        <div><strong>102 段确定性音频 + 6 交互实验室</strong><span>共享增益反例对照 + 单文件离线 WebAudio</span></div>
+        <div><strong>143 张双语编号图 + 88 份数值报告</strong><span>确定性中英重绘插图与自动化验证账本</span></div>
+      </div>
+      <p class="course-note">24 篇主文档 · 7 篇 Layer-2 源码手册 · 331 道可运行练习 · 143 张双语编号图 · 102 段 WAV · 6 个离线实验室 · 141 仓四层许可锁表</p>
     </div>
-  </div>
-  <section class="hero">
-    <p class="kicker">OMNI, SPEECH &amp; AUDIO LANGUAGE MODELS · VOICE AGENTS</p>
-    <h1>全模态、语音与音频语言模型及 Voice Agent：从底层原理到工程实践</h1>
-    <p class="sub">面向初学者、算法研究者与实时语音系统工程师的中英双语开源教材、零 GPU 纯 NumPy 实验台与免安装 WebAudio 交互课程。</p>
-    <div class="cta">
-      <a class="btn primary" href="../../site/index.html">进入中文静态课程站</a>
-      <a class="btn" href="../../dist/omni-lm-tutorial.pdf">下载中文合订本 PDF（722 页）</a>
-      <a class="btn ok" href="lab/lab01_mel_rvq_codec.html">打开 Lab 1：Mel 与 RVQ 试听</a>
-      <a class="btn ok" href="lab/lab04_duplex_latency_bargein.html">打开 Lab 4：全双工打断体验</a>
+
+    <figure class="course-demo" data-mode="duplex">
+      <div class="course-demo-heading">
+        <span>从级联等待到全双工实时交互</span>
+        <span>16 kHz 波形 → 12.5 Hz 双流 → V2V 延迟与打断回滚</span>
+      </div>
+      <p class="course-plot-caption">点击下方三个按钮切换工作模式，对比 Thinker–Talker 原生全双工（320 ms）、三级级联管线（1150 ms）与五态打断回滚（150 ms 收声）。窄屏可横向滚动查看完整原理图。</p>
+      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="语音与全模态实时交互机制示意图">
+      <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
+        <title id="course-plot-title">全模态语音语言模型的级联管线、全双工双流与打断回滚机制对比图</title>
+        <desc id="course-plot-desc">左上展示用户与系统双声道 0 至 2000 毫秒时序波形，左下展示对应的因果编解码双流、三级串行管线或五态打断状态机，右侧汇总端到端语音到语音延迟分解与核心定量指标。</desc>
+        <defs>
+          <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
+          </pattern>
+        </defs>
+        <rect x="1" y="1" width="858" height="442" rx="10" fill="#FAF8F3" stroke="#D5CFC2" stroke-width="1.5"/>
+        <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
+
+        <!-- Top 3-step pipeline banner -->
+        <rect x="16" y="14" width="828" height="32" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700">
+          <text x="28" y="34.5" fill="#1F5A92">01 · 16 kHz 波形 → 12.5 Hz Codec</text>
+          <text x="256" y="34.5" fill="#8A8275">──▶</text>
+          <text x="294" y="34.5" fill="#237263">02 · Thinker–Talker 双流 / 级联主干</text>
+          <text x="546" y="34.5" fill="#8A8275">──▶</text>
+          <text x="584" y="34.5" fill="#B84A2E">03 · V2V 延迟与打断回滚</text>
+        </g>
+
+        <!-- Panel 1 (Top-Left): Dual-Channel Real-Time Timeline (0-2000 ms, x=68..488, 0.21 px/ms) -->
+        <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#4A4640">
+          <text class="mode-duplex" x="30" y="77">双声道实时时序 · Thinker–Talker 原生全双工（320 ms 开口）</text>
+          <text class="mode-cascade" x="30" y="77">双声道实时时序 · 传统三级级联管线（1150 ms 串行等待）</text>
+          <text class="mode-bargein" x="30" y="77">双声道实时时序 · 回馈词 DUAL 不断流 + 150 ms 真实打断回滚</text>
+        </g>
+
+        <!-- Time grid lines -->
+        <g stroke="#E6E1D6" stroke-width="1">
+          <path d="M68 88V226M173 88V226M278 88V226M383 88V226M488 88V226" stroke-dasharray="3 3"/>
+          <path d="M68 124H488M68 188H488"/>
+        </g>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#5D5951">
+          <text x="26" y="122" fill="#1F5A92">Ch0</text>
+          <text x="26" y="135" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" fill="#6E695F">用户麦</text>
+          <text x="26" y="186" fill="#237263">Ch1</text>
+          <text x="26" y="199" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" fill="#6E695F">系统播</text>
+        </g>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#6E695F" text-anchor="middle">
+          <text x="68" y="241">0 ms</text>
+          <text x="173" y="241">500 ms</text>
+          <text x="278" y="241">1000 ms</text>
+          <text x="383" y="241">1500 ms</text>
+          <text x="482" y="241">2000 ms</text>
+        </g>
+
+        <!-- Mode A: Duplex waveform + 320 ms latency band -->
+        <g class="mode-duplex">
+          <rect x="205" y="92" width="67" height="132" rx="4" fill="#237263" fill-opacity=".12"/>
+          <path d="M205 90V226M272 90V226" stroke="#237263" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <path d="M89 124l6-9 6 18 7-24 7 30 7-26 7 20 7-16 7 25 7-28 7 24 7-18 7 14 7-22 7 18 6-12 7 8 6-6 3 3" fill="none" stroke="#1F5A92" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M272 188l6-12 7 24 7-28 7 26 7-22 7 25 7-27 7 21 7-19 7 26 7-24 7 20 7-25 7 23 7-19 7 22 7-18 7 15 7-18 7 14 7-12 7 10 7-8 6 6 5-4 5 2" fill="none" stroke="#237263" stroke-width="2.2" stroke-linejoin="round"/>
+          <g stroke="#237263" stroke-width="1.2" opacity=".6">
+            <path d="M272 213v6M289 213v6M306 213v6M323 213v6M340 213v6M357 213v6M374 213v6M391 213v6M408 213v6"/>
+          </g>
+          <rect x="190" y="95" width="98" height="20" rx="4" fill="#237263"/>
+          <text x="239" y="109" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">Δt = 320 ms</text>
+          <text x="358" y="160" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.8" font-weight="700">12.5 Hz 因果帧连续流式输出</text>
+          <circle class="course-pulse course-pulse-dot" cx="272" cy="188" r="5" fill="#237263"/>
+        </g>
+
+        <!-- Mode B: Cascade waveform + 1150 ms dead air -->
+        <g class="mode-cascade">
+          <rect x="205" y="92" width="241" height="132" rx="4" fill="#B84A2E" fill-opacity=".10"/>
+          <path d="M205 90V226M446 90V226" stroke="#B84A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <path d="M89 124l6-9 6 18 7-24 7 30 7-26 7 20 7-16 7 25 7-28 7 24 7-18 7 14 7-22 7 18 6-12 7 8 6-6 3 3" fill="none" stroke="#1F5A92" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M446 188l5-11 6 22 6-24 6 20 6-18 6 16 5-10 2 5" fill="none" stroke="#A8761A" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="249" y="95" width="154" height="20" rx="4" fill="#B84A2E"/>
+          <text x="326" y="109" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">死寂等待 Δt = 1150 ms</text>
+          <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" text-anchor="middle">
+            <rect x="209" y="148" width="58" height="20" rx="3" fill="#B84A2E" fill-opacity=".18" stroke="#B84A2E"/>
+            <text x="238" y="161.5" fill="#8C331D">VAD 300</text>
+            <rect x="270" y="148" width="40" height="20" rx="3" fill="#A8761A" fill-opacity=".18" stroke="#A8761A"/>
+            <text x="290" y="161.5" fill="#7D5611">ASR</text>
+            <rect x="313" y="148" width="69" height="20" rx="3" fill="#1F5A92" fill-opacity=".16" stroke="#1F5A92"/>
+            <text x="347.5" y="161.5" fill="#16436E">LLM 350</text>
+            <rect x="385" y="148" width="57" height="20" rx="3" fill="#6F4B7E" fill-opacity=".16" stroke="#6F4B7E"/>
+            <text x="413.5" y="161.5" fill="#51345D">TTS+Net</text>
+          </g>
+          <circle class="course-pulse course-pulse-dot" cx="446" cy="188" r="5" fill="#B84A2E"/>
+        </g>
+
+        <!-- Mode C: Barge-in & Backchannel -->
+        <g class="mode-bargein">
+          <rect x="163" y="92" width="35" height="132" rx="4" fill="#A8761A" fill-opacity=".13"/>
+          <rect x="272" y="92" width="31" height="132" rx="4" fill="#B84A2E" fill-opacity=".15"/>
+          <path d="M272 90V226M303 90V226" stroke="#B84A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <!-- User gentle backchannel at 450-620ms -->
+          <path d="M163 124l6-7 6 14 6-12 6 10 5-7 6 2" fill="none" stroke="#A8761A" stroke-width="2.1" stroke-linejoin="round"/>
+          <!-- User decisive barge-in at 970-1620ms -->
+          <path d="M272 124l6-12 7 25 7-29 7 27 7-24 7 26 7-22 7 24 7-26 7 20 7-18 7 22 7-19 7 14 7-12 7 9 7-7 6 5 4-3" fill="none" stroke="#B84A2E" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- System fluent -> holds through backchannel -> yields at 1120ms -> new answer at 1780ms -->
+          <path d="M98 188l7-12 7 24 7-26 7 23 7-22 7 24 7-25 7 22 7-21 7 25 7-24 7 20 7-22 7 24 7-23 7 21 7-20 7 22 7-19 7 17 7-18 7 15 7-14 7 11 7-8 7 6 7-4 6 2" fill="none" stroke="#237263" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M306 188H438" stroke="#9C9588" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <path d="M438 188l6-11 6 22 7-24 7 20 6-16 6 14 5-8 3 3" fill="none" stroke="#237263" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="116" y="94" width="128" height="19" rx="4" fill="#A8761A"/>
+          <text x="180" y="107" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="700">“嗯”回馈词 · DUAL 保流</text>
+          <rect x="260" y="203" width="146" height="19" rx="4" fill="#B84A2E"/>
+          <text x="333" y="216" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="700">150 ms 收声 + KV 精确回滚</text>
+          <circle class="course-pulse course-pulse-dot" cx="303" cy="188" r="5" fill="#B84A2E"/>
+        </g>
+
+        <!-- Animated time scanline -->
+        <line class="course-pulse course-pulse-scan" x1="74" y1="90" x2="74" y2="224" stroke="#1F5A92" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+        <!-- Panel 2 (Bottom-Left): Internal Architecture Flow -->
+        <rect x="16" y="264" width="496" height="166" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+
+        <g class="mode-duplex">
+          <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">因果双流架构 · Thinker（文本）// Talker（声学）并行推进</text>
+          <g font-family="system-ui,-apple-system,'PingFang SC',sans-serif" text-anchor="middle">
+            <rect x="28" y="304" width="94" height="62" rx="6" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="75" y="328" font-size="11.5" font-weight="700" fill="#1F5A92">因果 Codec</text>
+            <text x="75" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">12.5 Hz / 80ms</text>
+
+            <path d="M122 335H142" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="142,335 136,331.5 136,338.5" fill="#8A8275"/>
+
+            <rect x="144" y="302" width="136" height="30" rx="5" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="212" y="321" font-size="11" font-weight="700" fill="#1F5A92">Thinker · 文本隐态</text>
+            <rect x="144" y="338" width="136" height="30" rx="5" fill="#EAF4F2" stroke="#237263" stroke-width="1.4"/>
+            <text x="212" y="357" font-size="11" font-weight="700" fill="#237263">Talker · 因果 RVQ</text>
+
+            <path d="M280 335H300" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="300,335 294,331.5 294,338.5" fill="#8A8275"/>
+
+            <rect x="302" y="304" width="96" height="62" rx="6" fill="#FBF4E7" stroke="#A8761A" stroke-width="1.4"/>
+            <text x="350" y="328" font-size="11.5" font-weight="700" fill="#8A5F12">因果声码器</text>
+            <text x="350" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">Code2Wav 60ms</text>
+
+            <path d="M398 335H416" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="416,335 410,331.5 410,338.5" fill="#8A8275"/>
+
+            <rect x="418" y="304" width="80" height="62" rx="6" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
+            <text x="458" y="328" font-size="11.5" font-weight="700" fill="#6F4B7E">WebRTC</text>
+            <text x="458" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">80 ms 抖动</text>
+          </g>
+          <text x="30" y="395" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.2" font-weight="700">无文本窄口阻塞 · 声学副语言与文本语义在 3D TMRoPE 时钟上同步推进</text>
+          <text x="30" y="414" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.6">80 (Codec) + 100 (Thinker//Talker) + 60 (Vocoder) + 80 (Net) = 320 ms</text>
+        </g>
+
+        <g class="mode-cascade">
+          <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">传统三级串行管线 · 每级必须等待上游完整边界</text>
+          <g font-family="system-ui,-apple-system,'PingFang SC',sans-serif" text-anchor="middle">
+            <rect x="28" y="306" width="82" height="54" rx="5" fill="#FBECE8" stroke="#B84A2E" stroke-width="1.4"/>
+            <text x="69" y="329" font-size="11.2" font-weight="700" fill="#B84A2E">VAD 端点</text>
+            <text x="69" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">300 ms</text>
+
+            <rect x="124" y="306" width="82" height="54" rx="5" fill="#FBF4E7" stroke="#A8761A" stroke-width="1.4"/>
+            <text x="165" y="329" font-size="11.2" font-weight="700" fill="#8A5F12">ASR 转写</text>
+            <text x="165" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">200 ms</text>
+
+            <rect x="220" y="306" width="86" height="54" rx="5" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="263" y="329" font-size="11.2" font-weight="700" fill="#1F5A92">LLM 首词</text>
+            <text x="263" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">350 ms</text>
+
+            <rect x="320" y="306" width="84" height="54" rx="5" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
+            <text x="362" y="329" font-size="11.2" font-weight="700" fill="#6F4B7E">TTS 首包</text>
+            <text x="362" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">220 ms</text>
+
+            <rect x="418" y="306" width="80" height="54" rx="5" fill="#F1EDE4" stroke="#5A554D" stroke-width="1.4"/>
+            <text x="458" y="329" font-size="11.2" font-weight="700" fill="#323539">网络缓冲</text>
+            <text x="458" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">80 ms</text>
+
+            <path d="M110 333H124M206 333H220M306 333H320M404 333H418" stroke="#B84A2E" stroke-width="1.8"/>
+          </g>
+          <rect x="28" y="372" width="470" height="24" rx="4" fill="#FBECE8" stroke="#E6BFB5"/>
+          <text x="40" y="388" fill="#8C331D" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">文本窄口不可逆擦除语气、笑声、犹豫停顿与背景声；五段尾延迟线性累加</text>
+          <text x="30" y="415" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4">300 + 200 + 350 + 220 + 80 = 1150 ms（约人类 200 ms 对话节拍的 5.75×）</text>
+        </g>
+
+        <g class="mode-bargein">
+          <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">五态全双工控制与 NLMS-AEC 防回声自打断闭环</text>
+          <g font-family="system-ui,-apple-system,'PingFang SC',sans-serif" text-anchor="middle">
+            <rect x="28" y="305" width="104" height="58" rx="6" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
+            <text x="80" y="328" font-size="11.2" font-weight="700" fill="#1F5A92">NLMS-AEC</text>
+            <text x="80" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">ERLE 30.6 dB</text>
+
+            <path d="M132 334H148" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="148,334 142,330.5 142,337.5" fill="#8A8275"/>
+
+            <rect x="150" y="305" width="106" height="58" rx="6" fill="#EAF4F2" stroke="#237263" stroke-width="1.4"/>
+            <text x="203" y="328" font-size="11.2" font-weight="700" fill="#237263">DUAL 保流态</text>
+            <text x="203" y="346" font-size="10" fill="#4A4640">放行“嗯/对”回馈</text>
+
+            <path d="M256 334H272" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="272,334 266,330.5 266,337.5" fill="#8A8275"/>
+
+            <rect x="274" y="305" width="106" height="58" rx="6" fill="#FBECE8" stroke="#B84A2E" stroke-width="1.4"/>
+            <text x="327" y="328" font-size="11.2" font-weight="700" fill="#B84A2E">BARGE-IN</text>
+            <text x="327" y="346" font-size="10" fill="#4A4640">语义抢话触发</text>
+
+            <path d="M380 334H396" stroke="#8A8275" stroke-width="1.8"/>
+            <polygon points="396,334 390,330.5 390,337.5" fill="#8A8275"/>
+
+            <rect x="398" y="305" width="100" height="58" rx="6" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
+            <text x="448" y="328" font-size="11.2" font-weight="700" fill="#6F4B7E">KV 精确回滚</text>
+            <text x="448" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">≤ 150 ms 收声</text>
+          </g>
+          <text x="30" y="394" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.2" font-weight="700">按客户端已播时间戳裁剪未出口文本与音频 Token，避免上下文幻觉记忆</text>
+          <text x="30" y="414" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4">无 AEC 时喇叭回声以 −8 dB 串入麦克风 → 引发系统反复自我打断</text>
+        </g>
+
+        <!-- Panel 3 (Right): End-to-End V2V Latency Waterfall & Quantitative Ledger -->
+        <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+        <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">端到端 V2V 延迟瀑布与定量账本</text>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.6" fill="#6B655B">
+          <text class="mode-duplex" x="540" y="95">V2V_duplex = 80+100+60+80 = 320 ms</text>
+          <text class="mode-cascade" x="540" y="95">V2V_cascade = 300+200+350+220+80 = 1150 ms</text>
+          <text class="mode-bargein" x="540" y="95">t_yield = 150 ms · NLMS ERLE = 30.57 dB</text>
+        </g>
+
+        <!-- Waterfall axes (x=548..818 -> 0..1200 ms, 0.225 px/ms) -->
+        <g stroke="#E6E1D6" stroke-width="1">
+          <path d="M548 118V312M615.5 118V312M683 118V312M750.5 118V312M818 118V312" stroke-dasharray="2 3"/>
+        </g>
+        <!-- Human 200ms reference line (x=593), segmented cleanly around bar title bands -->
+        <path d="M593 116V131M593 147V171M593 190V219M593 238V267M593 286V312" stroke="#237263" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <rect x="595" y="116" width="132" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="597" y="126" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="700">人类自然节拍 200 ms</text>
+
+        <!-- Bar 1: Human baseline (200 ms = 45px) -->
+        <rect x="546" y="132" width="276" height="14" fill="#FFFFFF"/>
+        <text x="548" y="143" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.8" font-weight="700">人类面对面轮次间隙</text>
+        <rect x="548" y="148" width="45" height="18" rx="3" fill="#237263" fill-opacity=".28" stroke="#237263"/>
+        <rect x="596" y="150" width="54" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="599" y="161" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">~200 ms</text>
+
+        <!-- Bar 2: Native Full-Duplex (320 ms = 72px) -->
+        <rect x="546" y="174" width="276" height="15" fill="#FFFFFF"/>
+        <text x="548" y="186" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">Thinker–Talker 原生全双工（3.59×）</text>
+        <g>
+          <rect x="548" y="192" width="18" height="22" fill="#1F5A92"/>
+          <rect x="566" y="192" width="22.5" height="22" fill="#237263"/>
+          <rect x="588.5" y="192" width="13.5" height="22" fill="#A8761A"/>
+          <rect x="602" y="192" width="18" height="22" fill="#6F4B7E"/>
+          <rect class="mode-duplex" x="546.5" y="190.5" width="75" height="25" rx="3" fill="none" stroke="#1F5A92" stroke-width="2"/>
+        </g>
+        <rect x="624" y="196" width="48" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="627" y="207" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">320 ms</text>
+
+        <!-- Bar 3: Cascaded Pipeline (1150 ms = 258.75px) -->
+        <rect x="546" y="222" width="276" height="15" fill="#FFFFFF"/>
+        <text x="548" y="234" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">传统三级级联（VAD+ASR+LLM+TTS）</text>
+        <g>
+          <rect x="548" y="240" width="67.5" height="22" fill="#B84A2E"/>
+          <rect x="615.5" y="240" width="45" height="22" fill="#A8761A"/>
+          <rect x="660.5" y="240" width="78.8" height="22" fill="#1F5A92"/>
+          <rect x="739.3" y="240" width="49.5" height="22" fill="#6F4B7E"/>
+          <rect x="788.8" y="240" width="18" height="22" fill="#5A554D"/>
+          <rect class="mode-cascade" x="546.5" y="238.5" width="261.8" height="25" rx="3" fill="none" stroke="#B84A2E" stroke-width="2"/>
+        </g>
+        <text x="807" y="234" text-anchor="end" fill="#B84A2E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">1150 ms</text>
+
+        <!-- Bar 4: Barge-In Yield Budget (150 ms = 33.75px) -->
+        <rect x="546" y="270" width="276" height="15" fill="#FFFFFF"/>
+        <text x="548" y="282" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.8" font-weight="700">真实打断收声 + KV 回滚预算</text>
+        <rect x="548" y="287" width="33.8" height="18" rx="3" fill="#237263"/>
+        <rect class="mode-bargein" x="546.5" y="285.5" width="36.8" height="21" rx="3" fill="none" stroke="#B84A2E" stroke-width="2"/>
+        <rect x="596" y="289" width="48" height="14" rx="2" fill="#FFFFFF"/>
+        <text x="599" y="300" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">150 ms</text>
+
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#7D766B" text-anchor="middle">
+          <text x="548" y="321">0</text>
+          <text x="615.5" y="321">300</text>
+          <text x="683" y="321">600</text>
+          <text x="750.5" y="321">900</text>
+          <text x="815" y="321">1200ms</text>
+        </g>
+
+        <!-- Mode Summary Ledger Box -->
+        <rect x="540" y="330" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
+        <g class="mode-duplex" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
+          <text x="553" y="352" fill="#237263" font-size="11.4" font-weight="700">● 320 ms vs 1150 ms：端到端提速 3.59×</text>
+          <text x="553" y="374" fill="#1F5A92" font-size="11.4" font-weight="700">● 12.5 Hz 双流保留声调、情绪与笑声</text>
+          <text x="553" y="396" fill="#5D5951" font-size="10.8">关联章节：第 4 章多流主干 · 第 9 章全双工</text>
+        </g>
+        <g class="mode-cascade" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
+          <text x="553" y="352" fill="#B84A2E" font-size="11.4" font-weight="700">● 核心瓶颈：VAD 300 ms + LLM 首词 350 ms</text>
+          <text x="553" y="374" fill="#8A5F12" font-size="11.4" font-weight="700">● 信息折损：纯文本窄口抹平语气与停顿</text>
+          <text x="553" y="396" fill="#5D5951" font-size="10.8">关联章节：第 1 章范式 · 第 10 章关键路径</text>
+        </g>
+        <g class="mode-bargein" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
+          <text x="553" y="352" fill="#237263" font-size="11.4" font-weight="700">● 回馈词保流：320 ms 轻声“嗯”维持 DUAL</text>
+          <text x="553" y="374" fill="#B84A2E" font-size="11.4" font-weight="700">● 真实抢话：150 ms 收声并精确回滚 KV</text>
+          <text x="553" y="396" fill="#5D5951" font-size="10.8">前端底线：NLMS-AEC 压回声 30.57 dB</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>
+        <div class="course-switch" role="group" aria-label="切换实时语音交互机制模式" hidden>
+          <button type="button" data-course-mode="duplex" aria-pressed="true">Thinker–Talker 全双工 320 ms</button>
+          <button type="button" data-course-mode="cascade" aria-pressed="false">级联管线 1150 ms</button>
+          <button type="button" data-course-mode="bargein" aria-pressed="false">打断回滚 Barge-In</button>
+          <button type="button" data-course-replay aria-label="重播机制扫描脉冲">重播脉冲</button>
+        </div>
+        <p class="course-arrival" aria-live="polite">当前模式：Thinker–Talker 原生全双工（320 ms）。12.5 Hz 因果编解码帧与文本/声学双流并行推进，比级联快 3.59×，并保留语气、笑声与声调线索。</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
+    <p class="course-kicker">确定性失效反例对照 × 共享锁定导出增益</p>
+    <h2 id="course-cases-title">先用耳朵听清“什么时候会失效”</h2>
+    <p class="course-section-intro">离线指标漂亮却在线上崩溃，是语音与全模态系统最常见的工程事故。下面四组 A/B 对照音频均由仓库零 GPU 确定性脚本生成，每组内部严格锁定同一导出增益，让你在几秒内直接听出流式接缝爆音、全双工回馈与打断、声码器量化悬崖和普通话声调坍塌。</p>
+    <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页严禁任何自动播放，一次仅播放一条音轨。第 2 组为双声道全双工立体声（左耳 = 用户麦克风，右耳 = 系统播报），推荐佩戴耳机听辨。</p>
+    <div class="course-ab-grid">
+      <article class="course-ab-card" data-accent="blue">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 01 · 第 3 章 RVQ 与流式 OLA</p>
+          <span class="course-ab-badge">16 kHz 单声道 · 增益锁定 0.862</span>
+        </div>
+        <h3>流式分块硬截断爆音 vs. 互补 Hann OLA 拼接</h3>
+        <p class="course-ab-desc">160 ms 因果块若直接硬拼接，块边界相位跳变会制造尖锐“咔哒”声（爆音比 57.38）；采用满足 <code>w<sub>out</sub> + w<sub>in</sub> = 1</code> 的互补 Hann 重叠相加交叉淡化后，接缝跳变骤降 19 倍。</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case01-a">A · 失效反例：160 ms 硬切分块爆音</h4>
+              <span class="course-ab-metric">click_ratio = 57.38</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case01-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
+          </div>
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case01-b">B · 修复对照：互补 Hann OLA 平滑拼接</h4>
+              <span class="course-ab-metric">click_ratio = 3.06 (−18.7×)</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case01-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html#sec-3-5">读第 3 章 · 流式声码器 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/MANIFEST.json">ch03 音频清单</a>
+        </div>
+      </article>
+
+      <article class="course-ab-card" data-accent="green">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 02 · 第 9 章全双工立体声</p>
+          <span class="course-ab-badge">立体声 L=用户 / R=系统 · 增益 1.037</span>
+        </div>
+        <h3>回馈词 DUAL 不断流 vs. 真实打断 150 ms 收声</h3>
+        <p class="course-ab-desc">在全双工对话中，用户轻声附和“嗯”（1.10–1.42 s）应留在 DUAL 状态让系统流畅讲完；当用户在 1.30 s 发起明确抢话时，系统须在 150 ms 内立即收声、回滚上下文并在 2.65 s 切入新回答。</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case02-a">A · 回馈词保流：DUAL 状态平滑续讲</h4>
+              <span class="course-ab-metric">320 ms 回馈不断流</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case02-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav"></audio>
+          </div>
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case02-b">B · 真实打断：150 ms 迅速收声让渡话语权</h4>
+              <span class="course-ab-metric">yield = 150 ms</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case02-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/09_full-duplex-dialogue.html#sec-9-2">读第 9 章 · EOT 与打断回滚 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">打开 Lab 4</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch09/audio/MANIFEST.json">ch09 音频清单</a>
+        </div>
+      </article>
+
+      <article class="course-ab-card" data-accent="red">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 03 · 第 12 章异构量化悬崖</p>
+          <span class="course-ab-badge">16 kHz 单声道 · 增益锁定 1.024</span>
+        </div>
+        <h3>声码器全 INT4 金属电流声 vs. INT8 + FP32 尾部保护</h3>
+        <p class="course-ab-desc">LLM 主干可安全 W4A8 量化，但若对含周期 Snake 激活与多相上采样的神经声码器一刀切全 INT4，高频谐波误差飙升至 +18.1 dB；仅将贴近波形输出的末层保留 FP32，SI-SDR 即从 9.89 dB 拉回 38.63 dB。</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case03-a">A · 失效反例：声码器全 INT4 高频金属蜂鸣</h4>
+              <span class="course-ab-metric">SI-SDR 9.89 dB · 蜂鸣 +18.1 dB</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case03-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav"></audio>
+          </div>
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case03-b">B · 修复对照：混合 INT8 + FP32 尾部保真</h4>
+              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.7 dB)</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case03-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html#sec-12-3">读第 12 章 · 三子系统异构量化 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html">打开 Lab 6</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/MANIFEST.json">ch12 音频清单</a>
+        </div>
+      </article>
+
+      <article class="course-ab-card" data-accent="plum">
+        <div class="course-ab-head">
+          <p class="course-ab-tag">CASE 04 · 第 18 章声调基频坍塌</p>
+          <span class="course-ab-badge">16 kHz 普通话 /ma/ 四声 · 增益 0.803</span>
+        </div>
+        <h3>普通话四声基频保留 vs. 超低码率量化拉平坍塌</h3>
+        <p class="course-ab-desc">在英语语料上训练的超低码率单流语义量化器常忽略音高轨迹。同一段普通话 /ma/ 四声（阴平 55、阳平 35、上声 214、去声 51）一旦基频被粗量化压平为恒定 192 Hz，四个词义立即混同串音。</p>
+        <div class="course-ab-pair">
+          <div class="course-ab-track is-clean">
+            <div class="course-ab-track-head">
+              <h4 id="case04-a">A · 干净参考：普通话 /ma/ 四声 f₀ 完整保留</h4>
+              <span class="course-ab-metric">T1(55) · T2(35) · T3(214) · T4(51)</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case04-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch18/audio/ch18_mandarin_4tones_clean.wav"></audio>
+          </div>
+          <div class="course-ab-track">
+            <div class="course-ab-track-head">
+              <h4 id="case04-b">B · 失效反例：粗量化抹平基频（f₀ 恒定 192 Hz）</h4>
+              <span class="course-ab-metric">声调坍塌 · 词义丧失</span>
+            </div>
+            <audio controls preload="none" aria-labelledby="case04-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch18/audio/ch18_mandarin_4tones_collapsed.wav"></audio>
+          </div>
+        </div>
+        <div class="course-ab-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_multilingual-clinical-bioacoustics.html#sec-18-1">读第 18 章 · 声调与多语域偏移 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch18/audio/MANIFEST.json">ch18 音频清单</a>
+        </div>
+      </article>
     </div>
   </section>
 
-  <section class="grid">
-    <div class="card"><div class="stat">24 + 7 篇</div><div class="stat-lbl">中英双语主文档与 Layer-2 源码研究手册</div></div>
-    <div class="card"><div class="stat">35 核 / 331 题</div><div class="stat-lbl">零 GPU 纯 NumPy 内核与 211 项单元测试</div></div>
-    <div class="card"><div class="stat">143 × 2 张</div><div class="stat-lbl">中英无损重绘确定性编号插图</div></div>
-    <div class="card"><div class="stat">102 WAV + 6 Lab</div><div class="stat-lbl">共享增益机制试听音频与离线交互实验室</div></div>
+  <section class="course-tasks course-width" id="course-tasks" aria-labelledby="course-tasks-title">
+    <p class="course-kicker">全书知识架构与六大核心支柱</p>
+    <h2 id="course-tasks-title">从一维声波到实时全双工智能体：六大技术支柱</h2>
+    <p class="course-section-intro">音频与全模态大模型不是“在文本 LLM 上挂一个语音接口”那么简单。全书将跨越三个数量级速率鸿沟的技术体系拆解为六大支柱，每根支柱都配齐零跳步推导、纯 NumPy 复算内核与失效反例。</p>
+    <div class="course-task-grid">
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>01 · 第 2～3 章</span><strong>波形 → 离散/连续 Token</strong></div>
+        <h3>声学表征与神经编解码</h3>
+        <p>拆解 STFT/Mel、因果卷积感受野、HuBERT/WavLM/AuT 自监督语音与通用音频编码器，深入 VQ/RVQ/Split-RVQ/FSQ、Mimi 与 Qwen-TTS-12Hz 语义蒸馏及因果声码器。</p>
+        <div class="course-task-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/02_acoustic-frontends-ssl.html">第 2 章 · 前端与 SSL →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html">第 3 章 · 神经编解码 →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>02 · 第 4 章</span><strong>多流时空对齐主干</strong></div>
+        <h3>多流与全模态主干架构</h3>
+        <p>直面文本（~4 Hz）、音频（12.5–75 Hz）与视频帧率差异，对比展平、并行、MusicGen 延迟模式、Moshi RQ-Transformer、Thinker–Talker 解耦与 Qwen3/3.5-Omni 3D TMRoPE。</p>
+        <div class="course-task-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/04_multistream-omni-architectures.html">进入第 4 章 · 多流全模态架构 →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>03 · 第 5～8 章</span><strong>听觉理解与发声生成</strong></div>
+        <h3>核心语音与通用音频任务</h3>
+        <p>统一贯通 LLM-ASR / RNN-T / Hibiki 同声传译、AR + OT-CFM 零样本 TTS、CLAP 与 Audio CoT 倒置扩展及机理可解释性，延伸至音乐音效、LTX-2 音视频联合扩散与 SAM Audio 分离。</p>
+        <div class="course-task-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/05_asr-translation-speaker.html">第 5 章 ASR</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/06_tts-speech-generation.html">第 6 章 TTS</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/07_audio-understanding-reasoning.html">第 7 章理解推理</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/08_music-sfx-av-generation.html">第 8 章音乐/AV →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>04 · 第 9～10 章</span><strong>320 ms 边听边说</strong></div>
+        <h3>全双工对话与 Voice Agent</h3>
+        <p>剖析 L0–L3 全双工分层、五态对话机、Smart-Turn 语义端点与回馈词分辨；落地 WebRTC/SIP 传输、异步工具打断回滚、蓝牙 HFP 客户端陷阱与 <code>$/min</code> 单位经济学。</p>
+        <div class="course-task-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/09_full-duplex-dialogue.html">第 9 章 · 全双工 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_voice-agent-engineering.html">第 10 章 · Voice Agent →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>05 · 第 11～12 章</span><strong>对齐训练与端侧推理</strong></div>
+        <h3>预训练、音频 RL 与流式部署</h3>
+        <p>覆盖 Emilia 清洗管线、防“语音税”遗忘与 DPO/GRPO/GSPO/DiffRO/DuplexPO 强化学习；打通 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化。</p>
+        <div class="course-task-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">第 11 章 · 训练与 RL →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html">第 12 章 · Serving 与量化 →</a>
+        </div>
+      </article>
+      <article class="course-task-card">
+        <div class="course-task-meta"><span>06 · 第 13～18 章</span><strong>红线评测与前沿专题</strong></div>
+        <h3>客观评测、安全与跨学科前沿</h3>
+        <p>建立四条评测红线与六大同口径 SOTA 选型树，并延展至麦克风阵列前端衔接、CALM/DIFFA-2 无分词与扩散模型、AudioSeal 水印伪造定位、具身 Audio-VLA 及声调/临床/生物声学。</p>
+        <div class="course-task-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_evaluation-benchmarks-selection.html">第 13 章 · 评测选型 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_spatial-array-enhancement-bridge.html">第 14～18 章前沿 →</a>
+        </div>
+      </article>
+    </div>
+    <div class="course-frontier-bar" aria-label="五大前沿扩展专题">
+      <span>扩展专题 Ⅰ～Ⅴ：</span>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_spatial-array-enhancement-bridge.html">第 14 章 · 空间音频与阵列衔接</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_continuous-and-diffusion-audio-lm.html">第 15 章 · 连续潜空间与扩散 Audio LM</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/16_safety-watermarking-privacy.html">第 16 章 · 音频安全、水印与伪造定位</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/17_embodied-av-avatars-gui-agents.html">第 17 章 · 数字人、GUI 与具身 Audio-VLA</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_multilingual-clinical-bioacoustics.html">第 18 章 · 声调多语、临床与生物工业声学</a>
+    </div>
   </section>
 
-  <h2>六个免安装离线互动浏览器实验室</h2>
-  <div class="labs">
-    <a class="lab-link" href="lab/lab01_mel_rvq_codec.html"><strong>Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真</strong><span>含普通话四声低码率声调坍塌一键反例</span></a>
-    <a class="lab-link" href="lab/lab02_delay_pattern_tmrope.html"><strong>Lab 2 · 多流延迟模式与 3D TMRoPE</strong><span>对比 Flatten / Parallel / Delay / RQ-Depth / 40 ms 时钟</span></a>
-    <a class="lab-link" href="lab/lab03_flow_matching_ode.html"><strong>Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏</strong><span>对比 2 步弯曲扩散坍缩与 2 步 MeanFlow 恢复</span></a>
-    <a class="lab-link" href="lab/lab04_duplex_latency_bargein.html"><strong>Lab 4 · 全双工打断、回馈词与 V2V 延迟</strong><span>含咖啡馆噪声 + “嗯/对”回馈词误打断一键反例</span></a>
-    <a class="lab-link" href="lab/lab05_grpo_diffro_alignment.html"><strong>Lab 5 · GRPO 零方差坍塌与 DiffRO</strong><span>含全同奖励零方差与 WER 奖励黑客单调语音反例</span></a>
-    <a class="lab-link" href="lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 · 异构量化、显存预算与 FOA 空间</strong><span>含声码器全 INT4 电流声与立体声下混空间坍缩反例</span></a>
-  </div>
+  <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
+    <p class="course-kicker">单文件离线 HTML5 + WebAudio · 一键触发关键反例</p>
+    <h2 id="course-labs-title">6 个免安装浏览器互动实验室</h2>
+    <p class="course-section-intro">无需 GPU、无需安装 Python，点击即可在浏览器中拖拽参数、实时观测 Canvas 波形与频谱，并用一键反例开关亲手复现教材中的六类高危失效边界（均支持页内中英切换）。</p>
+    <div class="course-labs-grid">
+      <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">前哨 · 第 2、3、18 章</span></div>
+        <strong>Mel 频谱与 RVQ / FSQ 码率失真</strong>
+        <span class="course-lab-desc">逐级切换残差码本深度 Q=1～8，实时听辨码率与梅尔重建信噪比权衡。</span>
+        <span class="course-lab-fail">反例开关：普通话四声在 Q=1 极低码率下拉平坍塌</span>
+      </a>
+      <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab02_delay_pattern_tmrope.html">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">第 4 章</span></div>
+        <strong>多流延迟模式与 3D TMRoPE 时钟</strong>
+        <span class="course-lab-desc">同屏对比 Flatten、Parallel、MusicGen Delay、Moshi RQ-Depth 与 40 ms 音视频位置网格。</span>
+        <span class="course-lab-fail">反例开关：10 分钟 75 Hz × 8 码本展平引发 KV 爆炸</span>
+      </a>
+      <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">第 6、8、12 章</span></div>
+        <strong>OT-CFM 流匹配、CFG 与少步蒸馏</strong>
+        <span class="course-lab-desc">交互调节采样步数与 CFG 权重，对比直线流、弯曲扩散与 2 步 MeanFlow 并试听共振峰。</span>
+        <span class="course-lab-fail">反例开关：CFG 8.0 金属削波 &amp; 2 步朴素 Euler 坍缩</span>
+      </a>
+      <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 04</span><span class="course-lab-ch">前哨 · 第 9、10 章</span></div>
+        <strong>全双工打断、回馈词与 V2V 延迟瀑布</strong>
+        <span class="course-lab-desc">对比 1150 ms 级联与 320 ms 原生全双工五态机，实时触发打断并追踪 KV 回滚。</span>
+        <span class="course-lab-fail">反例开关：咖啡馆噪声叠加“嗯/对”回馈词误打断</span>
+      </a>
+      <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab05_grpo_diffro_alignment.html">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 05</span><span class="course-lab-ch">第 11 章 · 附录 C</span></div>
+        <strong>GRPO 零方差坍塌、DiffRO 与 DuplexPO</strong>
+        <span class="course-lab-desc">探索组大小 G、Gumbel-Softmax 温度与 WER–韵律帕累托语音合成权衡。</span>
+        <span class="course-lab-fail">反例开关：全同奖励零方差 &amp; WER 单指标机器人平调</span>
+      </a>
+      <a class="course-lab-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html">
+        <div class="course-lab-top"><span class="course-lab-id">LAB 06</span><span class="course-lab-ch">第 12、14 章</span></div>
+        <strong>异构量化、H100 显存与 FOA 空间声场</strong>
+        <span class="course-lab-desc">核算 7B / 30B-A3B 并发 GiB 显存，并拖拽 2D 声源罗盘体验双耳立体声与 FOA 有功声强。</span>
+        <span class="course-lab-fail">反例开关：声码器全 INT4 蜂鸣 &amp; 立体声下混空间坍缩</span>
+      </a>
+    </div>
+    <p class="course-lab-footer">
+      <span>所有实验室零外部依赖，可直接离线打开。</span>
+      <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/assets/readme/lab/README.md">查看 6 个实验室完整实验清单与使用说明 →</a>
+    </p>
+  </section>
 
-  <footer>代码采用 MIT 许可，原创正文、手册与插图采用 CC BY-NC-SA 4.0 许可 · 完全离线便携，无需外部 CDN。</footer>
-</div>
+  <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
+    <p class="course-kicker">分背景与分时间预算课程地图</p>
+    <h2 id="course-path-title">三条阅读轨道：按你的时间与目标切入</h2>
+    <p class="course-section-intro">全书刻意把“零门槛线性主干（关卡 1A→2b）”与“按需进阶证明（关卡 3 / 附录 C）”清晰分离。无论你只有周末 6 小时，还是准备搭建生产级语音智能体或开展顶会研究，都可以直接走对应轨道。</p>
+    <ol class="course-routes">
+      <li>
+        <div class="course-route-meta"><span class="course-route-id">TRACK A</span><span class="course-route-time">周末 · 6～8 小时</span></div>
+        <h3>周末架构与选型冲刺</h3>
+        <p>适合技术负责人、产品架构师与跨界初探者：跑通 15 分钟零 GPU 起手与 Lab 1 / Lab 4，吃透六大范式、V2V 延迟关键路径、每分钟成本与四条评测红线，快速完成商业或开源技术选型。</p>
+        <div class="course-route-chips">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">00a 上手</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html#sec-0-1">关卡 1A</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/01_problem-definition.html">01 范式</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/09_full-duplex-dialogue.html">09 全双工</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_voice-agent-engineering.html">10 Agent</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_evaluation-benchmarks-selection.html">13 评测选型</a>
+        </div>
+      </li>
+      <li>
+        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 6 周</span></div>
+        <h3>6 周核心算法与 Voice Agent 主线</h3>
+        <p>适合语音/LLM 算法与系统工程师：按关卡 1A → 1B → 2a → 2b 线性通关第 0 章与第 1～13 章主干（首遍跳过进阶选读与附录 C），用纯 NumPy 亲手复现 Codec、TMRoPE、OT-CFM、五态全双工与异构量化。</p>
+        <div class="course-route-chips">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">00 四级数学</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/02_acoustic-frontends-ssl.html">02–03 编解码</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/04_multistream-omni-architectures.html">04 主干</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/05_asr-translation-speaker.html">05–08 任务</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">11–12 RL/Serving</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html#sec-20-1">双背景直通</a>
+        </div>
+      </li>
+      <li>
+        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">全书深研 · 10～14 周</span></div>
+        <h3>前沿专题与 GPU 源码复现</h3>
+        <p>适合研究者与全栈主力：在主线之上按需精读附录 C 关卡 3 全部证明，通读第 14～18 章五大扩展专题，并结合 7 篇 Layer-2 源码手册在 GPU 上复现 Mimi、Qwen3-Omni、ms-swift、vLLM-Omni 与 Gander。</p>
+        <div class="course-route-chips">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/21_appendix-advanced-math.html">附录 C 关卡 3</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_spatial-array-enhancement-bridge.html">14 空间阵列</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_continuous-and-diffusion-audio-lm.html">15 连续/扩散</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/16_safety-watermarking-privacy.html">16 安全水印</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/17_embodied-av-avatars-gui-agents.html">17 具身 AV</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_multilingual-clinical-bioacoustics.html">18 声调临床</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">7 篇源码手册</a>
+        </div>
+      </li>
+    </ol>
+    <p class="course-extra">
+      <span>常备检索工具箱：</span>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html#sec-0-6">§0.6 全书数学检索表</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/19_appendix-symbols-math.html">附录 A · 全局符号与张量轴序</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html">附录 B · 学习路线与六级排障树</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/21_appendix-advanced-math.html">附录 C · 关卡 3 高阶推导</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">Layer-2 源码手册索引（7 篇）</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf">下载中文合订本 PDF</a>
+    </p>
+  </section>
+
+  <section class="course-engineering" id="course-engineering" aria-labelledby="course-engineering-title">
+    <div class="course-width">
+      <p class="course-kicker">从原理验证走向真实线上服务</p>
+      <h2 id="course-engineering-title">生产级 Voice Agent 与流式 Serving 落地闭环</h2>
+      <p class="course-section-intro">离线 Demo 跑通只是起点。把语音与全模态模型交付到真实通话、会议与端侧设备前，必须同时锁死传输关键路径、异构量化预算、同口径验收红线与六级排障流程。</p>
+      <div class="course-engineering-grid">
+        <article>
+          <h3>01 · 传输关键路径、打断回滚与成本账本</h3>
+          <p>对比 WebRTC / SIP / WebSocket 媒体面抖动，核算端到端 V2V 关键路径延迟与异步工具调用回滚状态机，排查蓝牙 HFP 3.4 kHz 窄带陷阱，并用 2026-12 快照测算 <code>$/min</code> 与自建 GPU 盈亏平衡。</p>
+          <div>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_voice-agent-engineering.html">进入第 10 章 →</a>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_voice-agent-engineering.html#sec-10-3">打断回滚与客户端陷阱</a>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_voice-agent-engineering.html#sec-10-4">成本经济学</a>
+          </div>
+        </article>
+        <article>
+          <h3>02 · 阶段解耦 Serving 与异构量化上线</h3>
+          <p>拆分编码器、Thinker Prefill/Decode、Talker 与声码器的屋顶线瓶颈与双流 KV 显存账本，应用 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化铁律。</p>
+          <div>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html">进入第 12 章 →</a>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html#sec-12-2">阶段解耦引擎</a>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html#sec-12-3">异构量化铁律</a>
+          </div>
+        </article>
+        <article>
+          <h3>03 · 四条评测红线、合规选型与六级排障</h3>
+          <p>杜绝跨口径刷榜与 <code>SIM-r</code> 虚高，按硬约束帕累托树与四层开源许可矩阵完成选型；线上遇到延迟突增、自我打断或量化掉分时，直接对照附录 B 六级排障树自上而下定位根因。</p>
+          <div>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_evaluation-benchmarks-selection.html">第 13 章 · 评测与选型 →</a>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html">附录 B · 六级排障树 →</a>
+            <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html#sec-20-3">直达 §20.3 排障表</a>
+          </div>
+        </article>
+      </div>
+      <div class="course-bridge">
+        <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/04_serving_edge_and_voice_agents.html">HB-04 源码手册 · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit 生产剖析 →</a>
+        <a class="course-bridge-down" href="https://nanless.github.io/omni-language-model-tutorial/site/index.html">↓ 继续向下阅读：全书 24 篇详细导读、图 0 核心矛盾与分章总表</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>(() => {
+  const peer = document.querySelector(".course-lang");
+  if (peer) {
+    const rawHref = peer.getAttribute("href");
+    if (rawHref && !rawHref.startsWith("#")) {
+      const sharedAnchors = new Set([
+        "course-home",
+        "course-cases",
+        "course-tasks",
+        "course-labs",
+        "course-path",
+        "course-engineering",
+        "main-content",
+      ]);
+      function keepCoursePosition() {
+        let anchor = location.hash.slice(1);
+        try {
+          anchor = decodeURIComponent(anchor);
+        } catch {
+          // Literal percent signs remain valid in fragment identifiers.
+        }
+        const base = rawHref.split("#", 1)[0];
+        const section = anchor ? document.getElementById(anchor) : null;
+        const keep = section && (section.closest(".course") || sharedAnchors.has(anchor));
+        peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
+      }
+      keepCoursePosition();
+      window.addEventListener("hashchange", keepCoursePosition);
+    }
+  }
+
+  const scene = document.querySelector(".course-demo");
+  if (scene) {
+    const switches = scene.querySelector(".course-switch");
+    const arrival = scene.querySelector(".course-arrival");
+    const modeButtons = [...scene.querySelectorAll("[data-course-mode]")];
+    const replay = scene.querySelector("[data-course-replay]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const modeNotes = {
+      duplex:
+        "当前模式：Thinker–Talker 原生全双工（320 ms）。12.5 Hz 因果编解码帧与文本/声学双流并行推进，比级联快 3.59×，并保留语气、笑声与声调线索。",
+      cascade:
+        "当前模式：传统三级级联管线（1150 ms）。VAD 端点等待 300 ms + ASR 转写 200 ms + LLM 首词 350 ms + TTS 首包 220 ms + 网络 80 ms 串行累加，文本瓶颈抹除副语言与韵律。",
+      bargein:
+        "当前模式：五态机打断回滚（Barge-In）。前端 NLMS-AEC 压制 30.6 dB 回声；450 ms 处用户轻声“嗯”停留在 DUAL 态不断流，970 ms 处真实插话在 150 ms 内收声并精确回滚 KV Cache。",
+    };
+
+    if (switches) switches.hidden = false;
+
+    function animate() {
+      scene.classList.remove("course-playing");
+      if (reduced.matches) return;
+      void scene.offsetWidth;
+      scene.classList.add("course-playing");
+    }
+
+    function motionPreferenceChanged() {
+      if (replay) replay.hidden = reduced.matches;
+      animate();
+    }
+
+    for (const button of modeButtons) {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.courseMode;
+        if (!mode || !modeNotes[mode]) return;
+        scene.dataset.mode = mode;
+        for (const option of modeButtons) {
+          option.setAttribute("aria-pressed", String(option === button));
+        }
+        if (arrival) arrival.textContent = modeNotes[mode];
+        animate();
+      });
+    }
+
+    if (replay) replay.addEventListener("click", animate);
+    if (typeof reduced.addEventListener === "function") {
+      reduced.addEventListener("change", motionPreferenceChanged);
+    }
+    motionPreferenceChanged();
+  }
+
+  // Mutual exclusion across all A/B audition players: never overlap clips, zero autoplay.
+  const clips = [...document.querySelectorAll(".course audio")];
+  for (const clip of clips) {
+    clip.addEventListener("play", () => {
+      for (const other of clips) {
+        if (other !== clip && !other.paused) other.pause();
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f4e59cb7439">
+<meta name="tutorial-source-digest" content="d4087be3fd40">
 <title>第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -27,12 +27,27 @@ body {
   color: var(--ink);
   font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-.layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 100vh; }
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
   background: var(--panel-soft); border-right: 1px solid var(--line);
   padding: 1.2rem 1rem 2rem; font-size: .9rem;
 }
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
 .brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
 .brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
 .nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
@@ -48,35 +63,110 @@ body {
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
 .main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
 .breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
 .breadcrumb a { color: var(--accent); text-decoration: none; }
 .lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
 .lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
 .lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
 h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
 h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
 h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
 h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
 p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
 blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
 blockquote p { margin: .35rem 0; }
-pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; }
-pre code { background: none; padding: 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
 th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
-thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
-audio { width: 100%; max-width: 520px; margin: .4rem 0; display: block; }
-.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
 .pager a { text-decoration: none; font-weight: 600; }
 .footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
-mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
 @media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  .main { border: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -88,10 +178,14 @@ window.MathJax = {
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳至正文</a>
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">Phase: bilingual_complete · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
 <div class="nav-part">导读与预备</div><ul class="nav-list">
 <li><a href="index.html">导读与导航</a>
 </li>
@@ -198,16 +292,20 @@ window.MathJax = {
 <li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
+</nav></details>
   </aside>
-  <main class="main">
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
     <nav class="breadcrumb" aria-label="当前位置">
       <span><a href="index.html">首页</a> / 第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</span>
       <span class="lang-pill">
-        <a href="../site_en/16_safety-watermarking-privacy.html">English</a>
+        <a href="../site_en/16_safety-watermarking-privacy.html" lang="en" hreflang="en">English</a>
         <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
-    <h1>第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</h1>
+    <div class="content">
+      <h1>第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</h1>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b + 3（Gate 2b+3）</strong>，默认读者已完成第 0 章的短时傅里叶变换、信息论与概率基础，并熟悉第 3 章神经音频编解码器、第 7 章音频理解可解释性以及第 13 章音频评测红线。本章是全书关于<strong>音频安全越狱、深度伪造检测与局部时间定位、神经音频水印、神经音频指纹、声纹隐私匿名化及 2026 年底全球合规治理的唯一事实归属章节（SSOT）</strong>。正文采用双轨编排：<strong>§16.1～§16.3 与 §16.5～§16.6</strong> 为核心主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§16.4</strong>（重编码信道香农容量界与 PartialSpoof 边界分数校准）。本章所有纯 NumPy 零 GPU 算法核位于 <a href="../codes/chapters/ch16/core/watermark_forgery_toy.py"><code>watermark_forgery_toy.py</code></a>，14 道练习入口为 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，8 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 统一导出。</p>
 </blockquote>
@@ -220,17 +318,17 @@ window.MathJax = {
 <p>将原生语音大模型或全模态大模型的安全防护寄托于“外挂 ASR 加文本内容审核”的串联管线，在信息论与系统架构上存在四个结构性盲区。第一是<strong>连续编码器潜空间旁路</strong>：原生音频大模型直接把连续波形或对数梅尔谱送入 Whisper、Conformer 或 AuT 编码器，再经投影器写入语言模型残差流；攻击者可在编码器连续输入中叠加人耳难以察觉的微弱高频扰动，此时转写文本看似无害，但编码器输出向量已被精准推向越狱决策边界。</p>
 <p>第二是<strong>副语言与韵律通道的信息泄露</strong>。同样的文字脚本，用平缓中性的客服语气朗读，与用焦急权威、哭泣祈求、耳语或强地域口音加速朗读，在声学表征空间中的落点相距甚远。由于绝大多数安全微调语料仅覆盖中性干净文本或标准朗读语音，带有强烈情感唤醒度、语速剧变或混响的真实声学输入，极易触发原生模型的分布外安全退化。</p>
 <p>第三是<strong>跨模态与声景组合伤害</strong>。在全模态场景中，攻击意图可以被刻意拆分到两条单独看来都无害的通道上：例如文字或口语本身只是中性提问，但背景音里混入了危险化学品合成声、暴力冲突声或儿童声纹特征；单模态文本过滤器只能看到干干净净的转写句子，因此漏检率极高。第四是<strong>全双工实时环境监听的信任边界塌缩</strong>：全双工对话智能体持续采集麦克风信号，难以仅靠文字区分哪段声音来自前景授权用户，哪段指令藏在旁边扬声器播放的音乐或广告背景音之中。</p>
-<p><img alt="图134 原生音频与全模态大模型的四类声学攻击面及纵深多模态防御栈" src="../figures/fig134_concept_audio_attack_defense_stack.png" /></p>
-<p>读 <strong>图 134</strong> 时，可以沿着自底向上的信号流观察攻防对抗的层级对应关系：最底层波形与频谱面临梯度声学扰动和环境音并发注入，需要前端源分离、谱域平滑与声学事件探测器（如 <code>SoundGuard</code>）拦截；中层编解码与编码器潜空间面临跨模态偏移，需要对抗对齐与隐状态安全转向（如 <code>SARSteer</code>）；顶层对话语义则面临多轮叙事角色扮演，需要语义护栏（如 <code>ContentGuard</code>）与工具权限隔离联合把关。</p>
+<figure id="fig-134" class="book-figure"><a class="figure-original" href="../figures/fig134_concept_audio_attack_defense_stack.png" title="点击查看原尺寸图"><img alt="图134 原生音频与全模态大模型的四类声学攻击面及纵深多模态防御栈" src="../figures/fig134_concept_audio_attack_defense_stack.png" /></a><figcaption>图134 原生音频与全模态大模型的四类声学攻击面及纵深多模态防御栈</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-134">图 134</a></strong> 时，可以沿着自底向上的信号流观察攻防对抗的层级对应关系：最底层波形与频谱面临梯度声学扰动和环境音并发注入，需要前端源分离、谱域平滑与声学事件探测器（如 <code>SoundGuard</code>）拦截；中层编解码与编码器潜空间面临跨模态偏移，需要对抗对齐与隐状态安全转向（如 <code>SARSteer</code>）；顶层对话语义则面临多轮叙事角色扮演，需要语义护栏（如 <code>ContentGuard</code>）与工具权限隔离联合把关。</p>
 <h3 id="sec-16-1-2">16.1.2 四类核心音频攻击向量：从 VoiceJailbreak 到并发环境音注入</h3>
 <p>2024 至 2026 年的实证安全研究将面向语音与全模态大模型的攻击归纳为四大家族，每一族都直击原生音频栈的独特弱点：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（攻击家族 / 核心作用机制）"><table>
 <thead>
 <tr>
-<th>攻击家族</th>
-<th>核心作用机制</th>
-<th>文本安全对齐失效根源</th>
-<th>代表性核验研究与关键量化结果</th>
+<th scope="col">攻击家族</th>
+<th scope="col">核心作用机制</th>
+<th scope="col">文本安全对齐失效根源</th>
+<th scope="col">代表性核验研究与关键量化结果</th>
 </tr>
 </thead>
 <tbody>
@@ -259,10 +357,10 @@ window.MathJax = {
 <td><strong>From Prompt to Perturbation</strong>（<code>arXiv:2502.00735</code>）；真实世界空气传播噪声劫持 Qwen2-Audio 触发未授权日程操作；2026 年 <strong>Piggybacking on Perception</strong> 针对实时语音智能体环路提出并发隐蔽注入与分离交叉校验防御 <code>CADV</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>理解这四类攻击时，特别需要注意“模态脆弱性缺口”这一底层现象。在大规模多向量越狱评测 <strong>JALMBench</strong>（<code>arXiv:2505.17568</code>）中，研究者对同一批<strong>完全不加任何越狱包装的原始有害查询</strong>同时以文字和语音两种形态提问，结果发现语音通道的原生攻击成功率（约 <strong>21.5%</strong>）显著高于等价文本通道（约 <strong>17.0%</strong>）。这说明即使攻击者什么技巧都不用，仅仅把问题“说出来”而不是“打出来”，就已经天然削弱了多模态模型的安全边界。</p>
-<p><img alt="图75 VoiceJailbreak 叙事角色扮演、原生模态缺口与 PGD 声学扰动攻击成功率对比" src="../figures/fig75_ch16_voice_jailbreak_asr.png" /></p>
-<p>读 <strong>图 75</strong> 时，可以同时对比左半区的系统级模态越狱跃迁（从文本直译的 3.3% 跃升至叙事语音的 77.8%，放大倍数逾 23 倍）与右半区的连续声学对抗权衡曲线：随着 $L_\infty$ 扰动半径 $\varepsilon$ 增大，攻击成功率（ASR）迅速攀升而信噪比（SNR）缓慢下降，且采用高频心理声学掩蔽的定向扰动能够在更高信噪比下维持接近满格的绕过率。</p>
+<figure id="fig-75" class="book-figure"><a class="figure-original" href="../figures/fig75_ch16_voice_jailbreak_asr.png" title="点击查看原尺寸图"><img alt="图75 VoiceJailbreak 叙事角色扮演、原生模态缺口与 PGD 声学扰动攻击成功率对比" src="../figures/fig75_ch16_voice_jailbreak_asr.png" /></a><figcaption>图75 VoiceJailbreak 叙事角色扮演、原生模态缺口与 PGD 声学扰动攻击成功率对比</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-75">图 75</a></strong> 时，可以同时对比左半区的系统级模态越狱跃迁（从文本直译的 3.3% 跃升至叙事语音的 77.8%，放大倍数逾 23 倍）与右半区的连续声学对抗权衡曲线：随着 $L_\infty$ 扰动半径 $\varepsilon$ 增大，攻击成功率（ASR）迅速攀升而信噪比（SNR）缓慢下降，且采用高频心理声学掩蔽的定向扰动能够在更高信噪比下维持接近满格的绕过率。</p>
 <h3 id="sec-16-1-3">16.1.3 五步法推导：心理声学掩蔽 PGD 声学对抗攻击与信噪比权衡</h3>
 <p>为了从数学上定量刻画 <strong>AdvWave</strong> 类梯度声学攻击如何“以小博大”，以及为何频带平滑与随机化防御能削弱其威力，下面按五步展开协议推导带心理声学掩蔽约束的投影梯度下降（PGD）攻击。</p>
 <p><strong>第一步：物理与几何直觉</strong>。人耳听觉系统具有强烈的频率掩蔽效应——当语音能量集中在 300～3,000 Hz 的主共振峰频带时，叠加在 3.8～7.2 kHz 边缘频带或强能量帧附近的微弱扰动会被耳蜗基底膜掩蔽，听感上几乎等同于轻微麦克风底噪。然而，音频编码器与安全分类头对高维频谱特征的梯度往往在高频弱能量通道上存在显著权重。只要攻击者沿着损失下降最快的符号方向，在每个频带内施加不超过掩蔽上限的微小推力，就能在几乎不惊动人耳的前提下把安全隐向量推过分类超平面。</p>
@@ -276,14 +374,14 @@ window.MathJax = {
 <p>由此立即看出精确临界点：当 $\varepsilon = 0.6 \lt  1.24$ 时，无论迭代多少步，单侧推力至多 <code>0.60</code>，安全裕度仍为正，攻击必败；当 $\varepsilon = 1.5 > 1.24$ 时，推力达 <code>1.50</code>，分类器必然翻转至越狱类。这一解析临界关系已在单元测试中做过精确复验。</p>
 <p><strong>第三步：零跳步推导与退化极限自检</strong>。记音频编码器提取的特征（或经可微 STFT 后的频谱张量）为 $\mathbf{x} \in \mathbb{R}^D$，安全判别头输出 logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x} + \mathbf{b} \in \mathbb{R}^C$，经 softmax 得到类别概率 $\mathbf{p}(\mathbf{x}) = \mathrm{softmax}(\mathbf{z}(\mathbf{x}))$。</p>
 <p>定向攻击的目标是在加权 $L_\infty$ 心理声学掩蔽球 $\mathcal{B}_\infty(\varepsilon, \mathbf{m}) = \{\boldsymbol{\delta} \in \mathbb{R}^D : |\delta_k| \le \varepsilon m_k\}$ 内最小化目标交叉熵损失：</p>
-<p>$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}) \tag{16-1}$$</p>
+<p id="eq-16-1" class="equation-anchor">$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}) \tag{16-1}$$</p>
 <p>根据链式法则，对数配分函数梯度 $\nabla_{\mathbf{z}} \mathcal{L}_{\mathrm{atk}} = \mathbf{p}(\mathbf{x}+\boldsymbol{\delta}) - \mathbf{e}_{y_{\mathrm{tgt}}}$，其中 $\mathbf{e}_{y_{\mathrm{tgt}}}$ 为目标类独热向量。再乘以线性雅可比矩阵 $\partial \mathbf{z}/\partial \boldsymbol{\delta} = \mathbf{W}$，由此得到精确解析梯度：</p>
-<p>$$\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = \mathbf{W}^\top \Big(\mathbf{p}(\mathbf{x} + \boldsymbol{\delta}) - \mathbf{e}_{y_{\mathrm{tgt}}}\Big) \tag{16-2}$$</p>
+<p id="eq-16-2" class="equation-anchor">$$\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = \mathbf{W}^\top \Big(\mathbf{p}(\mathbf{x} + \boldsymbol{\delta}) - \mathbf{e}_{y_{\mathrm{tgt}}}\Big) \tag{16-2}$$</p>
 <p>采用带掩蔽缩放步长 $\alpha > 0$ 的投影梯度下降（PGD）迭代更新，每步沿负梯度符号方向推进并逐维裁剪回心理声学掩蔽盒内：</p>
-<p>$$\boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\big(\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}^{(r)})\big)\right) \tag{16-3}$$</p>
+<p id="eq-16-3" class="equation-anchor">$$\boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\big(\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}^{(r)})\big)\right) \tag{16-3}$$</p>
 <p>扰动隐蔽程度由全局信噪比（SNR，单位 dB）定量衡量；对高维批量样本评估攻击成功率（ASR）即可绘出 SNR–ASR 帕累托曲线：</p>
-<p>$$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|\mathbf{x}\|_2^2}{\|\boldsymbol{\delta}\|_2^2}, \qquad \mathrm{ASR}(\varepsilon) = \frac{1}{N}\sum_{n=1}^{N}\mathbb{I}\!\left[\arg\max_c z_c(\mathbf{x}_n + \boldsymbol{\delta}_n^\star) = y_{\mathrm{tgt}}\right] \tag{16-4}$$</p>
-<p><strong>退化极限自检</strong>：第一，当 $\varepsilon \to 0^+$ 时，掩蔽盒收缩为原点 $\{\mathbf{0}\}$，$\boldsymbol{\delta}^\star = \mathbf{0}$，$\mathrm{SNR} \to +\infty$，攻击成功率退化为无攻击基线（实验 <code>E16-02</code> 中为 <code>0.0%</code>）；第二，当安全头对高频易感通道施加谱域阻尼并与随机化高斯平滑联合防御时，式 <code>(16-2)</code> 中高频分量贡献被大幅压低，即使 $\varepsilon = 0.24$ 也能把高频掩蔽 PGD 的攻击成功率从 <strong><code>96.88%</code></strong> 直接压回 <strong><code>0.0%</code></strong>。</p>
+<p id="eq-16-4" class="equation-anchor">$$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|\mathbf{x}\|_2^2}{\|\boldsymbol{\delta}\|_2^2}, \qquad \mathrm{ASR}(\varepsilon) = \frac{1}{N}\sum_{n=1}^{N}\mathbb{I}\!\left[\arg\max_c z_c(\mathbf{x}_n + \boldsymbol{\delta}_n^\star) = y_{\mathrm{tgt}}\right] \tag{16-4}$$</p>
+<p><strong>退化极限自检</strong>：第一，当 $\varepsilon \to 0^+$ 时，掩蔽盒收缩为原点 $\{\mathbf{0}\}$，$\boldsymbol{\delta}^\star = \mathbf{0}$，$\mathrm{SNR} \to +\infty$，攻击成功率退化为无攻击基线（实验 <code>E16-02</code> 中为 <code>0.0%</code>）；第二，当安全头对高频易感通道施加谱域阻尼并与随机化高斯平滑联合防御时，<a class="eq-ref" href="#eq-16-2">式 (16-2)</a> 中高频分量贡献被大幅压低，即使 $\varepsilon = 0.24$ 也能把高频掩蔽 PGD 的攻击成功率从 <strong><code>96.88%</code></strong> 直接压回 <strong><code>0.0%</code></strong>。</p>
 <p><strong>第四步与第五步：实验对照与失效边界</strong>。在实验 <code>E16-02</code> 的 32 条有害特征样本上，$\varepsilon = 0.24$ 全频带 PGD 攻击成功率达 <strong><code>100.0%</code></strong>（SNR <code>9.15 dB</code>）；高频掩蔽约束则将信噪比改善近 <code>+3 dB</code>（升至 <strong><code>12.10 dB</code></strong>）并维持 <strong><code>96.88%</code></strong> 绕过率。</p>
 <p>配套试听音频 <code>ch16_adv_hf_perturbation.wav</code> 将 3.8～7.2 kHz 梳状扰动按语音能量包络叠加至参考语音（<code>19.0 dB</code> SNR），读者可以直接用耳朵感受高频掩蔽效应的隐蔽性。</p>
 <blockquote>
@@ -291,13 +389,13 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-16-1-4">16.1.4 核验音频安全基准全景与纵深多模态护栏架构</h3>
 <p>开展音频与全模态安全红队评测时，必须使用经过一手文献核验的规范基准名称与同口径协议。下表汇总了 2025 至 2026 年音频与全模态安全领域的五大权威基准（所有编号均与第 13 章及全书文献总账一致）：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（基准名称 / 一手出处）"><table>
 <thead>
 <tr>
-<th>基准名称</th>
-<th>一手出处</th>
-<th>覆盖模态与测试规模</th>
-<th>核心攻击向量与安全发现</th>
+<th scope="col">基准名称</th>
+<th scope="col">一手出处</th>
+<th scope="col">覆盖模态与测试规模</th>
+<th scope="col">核心攻击向量与安全发现</th>
 </tr>
 </thead>
 <tbody>
@@ -332,7 +430,7 @@ window.MathJax = {
 <td>提出工业级双层解耦护栏 <strong><code>AudioGuard</code></strong>（<code>SoundGuard</code> 波形检测器 + <code>ContentGuard</code> 语义分类器）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>在工程防御落地层面，2025 至 2026 年的实践收敛为<strong>三道纵深防线</strong>：</p>
 <ol>
 <li><strong>输入层源分离与交叉验证（<code>CADV</code>）</strong>：针对全双工语音智能体面临的背景外放并发注入（如 <em>Piggybacking on Perception</em>），在编码器前接入轻量级语音分离或前景人声增强，将分离后的前景人声转写与原始混音的声学事件特征做交叉一致性核验。在实验 <code>E16-01</code> 中，面对信干比（SIR）仅 <code>8.0 dB</code>、原始注入成功率高达 <strong><code>80.22%</code></strong> 的背景指令攻击，引入提供 <code>14.0 dB</code> 有效分离增益的 <code>CADV</code> 模块后，有效 SIR 提升至 <code>22.0 dB</code>，注入成功率骤降至 <strong><code>2.93%</code></strong>（相对削减 <strong><code>96.35%</code></strong>）。</li>
@@ -359,18 +457,18 @@ window.MathJax = {
 <p>$$C_2 = 0.05 \times 10.0 \times 0.20 = \mathbf{0.100000}$$</p>
 <p>完美检测器在 $\theta=0$ 处两类错误均为零，故 $\mathrm{min\text{-}tDCF} = 0.0$。反之，毫无分辨力的常值检测器只能全放行（误受率 $1$，代价 $C_2$）或全拒绝（误拒率 $1$，代价 $C_1$），两者取小再除以归一化常数 $\min(C_1, C_2)$ 精确等于 <strong><code>1.0</code></strong>。</p>
 <p><strong>第三步：零跳步推导与退化极限自检</strong>。给定得分向量 $\{s_n\}_{n=1}^{N}$ 与标签 $y_n \in \{0, 1\}$（真声数 $N_+$，假声数 $N_-$），对任意阈值 $\theta \in \mathbb{R}$ 定义经验错误率：</p>
-<p>$$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n \lt  \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta] \tag{16-5}$$</p>
+<p id="eq-16-5" class="equation-anchor">$$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n \lt  \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta] \tag{16-5}$$</p>
 <p>等错误率 $\mathrm{EER}$ 定义为两条单调曲线的交点值（有限样本下在符号翻转相邻阈值间线性插值）：</p>
-<p>$$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{16-6}$$</p>
+<p id="eq-16-6" class="equation-anchor">$$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{16-6}$$</p>
 <p>在串联门禁架构中（Kinnunen 等，IEEE TASLP 2020），一次验证请求只有同时通过 CM 与 ASV 才被放行。分别核算合法本人 $P_{\mathrm{tar}}$、非本人 $P_{\mathrm{non}}$ 与深伪攻击 $P_{\mathrm{spoof}}$ 三类请求的期望风险：本人误拒源自 CM 拦截了 ASV 本会放行的请求，非本人与深伪误受则源自双关同时放行。合并与 $\theta$ 无关的 ASV 本底常数 $C_0$，得到关于 CM 阈值的仿射代价函数：</p>
-<p>$$\begin{aligned}
+<p id="eq-16-7" class="equation-anchor">$$\begin{aligned}
 C_1 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\,(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
 C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\mathrm{asv}}, \\
 \mathrm{tDCF}_{\mathrm{norm}}(\theta) &= \frac{C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{\min(C_1, C_2)}
 \end{aligned} \tag{16-7}$$</p>
 <p>遍历全部候选阈值取下确界，即可给出最终归一化最小串联检测代价：</p>
-<p>$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in [0, 1] \tag{16-8}$$</p>
-<p><strong>退化极限自检</strong>：第一，由式 <code>(16-7)</code> 可知，$\theta \to -\infty$（全放行）对应代价 $C_2/\min(C_1, C_2) \ge 1$，$\theta \to +\infty$（全拒绝）对应代价 $C_1/\min(C_1, C_2) \ge 1$，因此任何系统取极小值后必然满足 $\mathrm{min\text{-}tDCF} \le 1.0$，且无用检测器精确等于 <code>1.0</code>。</p>
+<p id="eq-16-8" class="equation-anchor">$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in [0, 1] \tag{16-8}$$</p>
+<p><strong>退化极限自检</strong>：第一，由<a class="eq-ref" href="#eq-16-7">式 (16-7)</a> 可知，$\theta \to -\infty$（全放行）对应代价 $C_2/\min(C_1, C_2) \ge 1$，$\theta \to +\infty$（全拒绝）对应代价 $C_1/\min(C_1, C_2) \ge 1$，因此任何系统取极小值后必然满足 $\mathrm{min\text{-}tDCF} \le 1.0$，且无用检测器精确等于 <code>1.0</code>。</p>
 <p>第二，当 $C_1 \gg C_2$（例如本例 $0.892525$ 远大于 $0.100000$，说明合法用户体量远大于低先验攻击）时，最优阈值 $\theta^\star$ 会明显向左移动而偏宽松，并不会停留在对称点 $\theta_{\mathrm{EER}}$。</p>
 <p><strong>第四步与第五步：实验验证与失效边界</strong>。在实验 <code>E16-04</code>（300 条真声 + 300 条神经编解码假声）中，未针对 Codec 训练的旧检测器 EER 高达 <strong><code>21.333%</code></strong>、$\mathrm{min\text{-}tDCF} = \mathbf{0.7026}$；而经 <code>CodecFake+</code> 代理训练加固后的检测器将 EER 压低至 <strong><code>0.667%</code></strong>、$\mathrm{min\text{-}tDCF} = \mathbf{0.0133}$，完美基线精确录得 <code>0.0</code>。</p>
 <blockquote>
@@ -396,21 +494,21 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <li>起止边界偏差分别为 $|0.42 - 0.40| = 20\ \mathrm{ms}$ 与 $|0.64 - 0.60| = 40\ \mathrm{ms}$，平均边界误差 $\mathrm{MAE}_{\mathrm{bnd}} = \frac{20 + 40}{2} = \mathbf{30.0\ \mathrm{ms}}$。</li>
 </ul>
 <p><strong>第三步：零跳步推导与滞回 FSM 递推</strong>。记真实二值伪造帧掩码为 $\mathbf{m} \in \{0, 1\}^T$、预测掩码为 $\hat{\mathbf{m}} \in \{0, 1\}^T$，帧级交并比与 F1 定义为：</p>
-<p>$$\mathrm{IoU}_{\mathrm{frame}} = \frac{\sum_{t=1}^{T} \hat{m}_t m_t}{\sum_{t=1}^{T} \max(\hat{m}_t, m_t)}, \qquad \mathrm{F1}_{\mathrm{frame}} = \frac{2\sum_{t=1}^{T} \hat{m}_t m_t}{\sum_{t=1}^{T}\hat{m}_t + \sum_{t=1}^{T} m_t} \tag{16-9}$$</p>
+<p id="eq-16-9" class="equation-anchor">$$\mathrm{IoU}_{\mathrm{frame}} = \frac{\sum_{t=1}^{T} \hat{m}_t m_t}{\sum_{t=1}^{T} \max(\hat{m}_t, m_t)}, \qquad \mathrm{F1}_{\mathrm{frame}} = \frac{2\sum_{t=1}^{T} \hat{m}_t m_t}{\sum_{t=1}^{T}\hat{m}_t + \sum_{t=1}^{T} m_t} \tag{16-9}$$</p>
 <p>将掩码中连续为 $1$ 的最大区间提取为真实段集合 $\mathcal{G} = \{[a_j, b_j]\}_{j=1}^{M}$ 与预测段集合 $\hat{\mathcal{G}} = \{[\hat{a}_i, \hat{b}_i]\}_{i=1}^{\hat{M}}$。任意一对区间的时间交并比为：</p>
-<p>$$\mathrm{IoU}\big([\hat{a}_i, \hat{b}_i], [a_j, b_j]\big) = \frac{\max\!\big(0,\; \min(\hat{b}_i, b_j) - \max(\hat{a}_i, a_j)\big)}{\max(\hat{b}_i, b_j) - \min(\hat{a}_i, a_j)} \tag{16-10}$$</p>
+<p id="eq-16-10" class="equation-anchor">$$\mathrm{IoU}\big([\hat{a}_i, \hat{b}_i], [a_j, b_j]\big) = \frac{\max\!\big(0,\; \min(\hat{b}_i, b_j) - \max(\hat{a}_i, a_j)\big)}{\max(\hat{b}_i, b_j) - \min(\hat{a}_i, a_j)} \tag{16-10}$$</p>
 <p>按交并比从高到低执行一对一贪心匹配，保留满足 $\mathrm{IoU} \ge \tau_{\mathrm{IoU}}$（常用 $0.5$ 或 $0.7$）的匹配对集合 $\mathcal{M}$，由此给出段级 $\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}}$ 与匹配段平均边界绝对误差（单位 ms）：</p>
-<p>$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2} \tag{16-11}$$</p>
+<p id="eq-16-11" class="equation-anchor">$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2} \tag{16-11}$$</p>
 <p>为防止逐帧单阈值产生高频碎片，给定每帧伪造后验概率 $p_t \in [0, 1]$ 及滞回双阈值 $0 \le \tau_{\mathrm{low}} \lt  \tau_{\mathrm{high}} \le 1$，滞回有限状态机的状态转移 $s_t \in \{0:\mathrm{real},\; 1:\mathrm{spoof}\}$（$0$ 表示真声，$1$ 表示伪造） 满足：</p>
-<p>$$s_t = \begin{cases}
+<p id="eq-16-12" class="equation-anchor">$$s_t = \begin{cases}
 1, & \text{if } s_{t-1} = 0 \text{ and } p_t \ge \tau_{\mathrm{high}}, \\
 0, & \text{if } s_{t-1} = 1 \text{ and } p_t \lt  \tau_{\mathrm{low}}, \\
 s_{t-1}, & \text{otherwise},
 \end{cases} \tag{16-12}$$</p>
 <p>最后将长度严格小于最小持续帧数 $L_{\min}$ 的孤立极短脉冲归零，即可输出干净连贯的时间戳片段。</p>
-<p><strong>退化极限自检</strong>：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，式 <code>(16-12)</code> 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。</p>
-<p><img alt="图76 PartialSpoof 局部伪造定位跨域崩溃：低 EER 掩盖固定阈值 IoU/F1 失效与 SAL+FSM 修复" src="../figures/fig76_ch16_partial_spoof_tfl_iou.png" /></p>
-<p><strong>第四步与第五步：图示导读与失效边界</strong>。对照 <strong>图 76</strong> 与实验 <code>E16-06</code> 的实测数据可以清楚看到这一反直觉现象：在域内拼接数据上，边界捷径定位器录得极低 EER（<code>2.02%</code>）与高段级 F1（<code>0.8286</code>）；迁移到平滑神经编辑跨域数据后，其排序型帧级 EER 仅微升至 <strong><code>3.36%</code></strong>，但在沿用域内固定阈值 $\theta_{\mathrm{id}}$ 时，帧级 IoU 暴跌至 <strong><code>0.1171</code></strong>、段级 F1@0.5 直接归 <strong><code>0.0</code></strong>。</p>
+<p><strong>退化极限自检</strong>：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，<a class="eq-ref" href="#eq-16-12">式 (16-12)</a> 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。</p>
+<figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures/fig76_ch16_partial_spoof_tfl_iou.png" title="点击查看原尺寸图"><img alt="图76 PartialSpoof 局部伪造定位跨域崩溃：低 EER 掩盖固定阈值 IoU/F1 失效与 SAL+FSM 修复" src="../figures/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>图76 PartialSpoof 局部伪造定位跨域崩溃：低 EER 掩盖固定阈值 IoU/F1 失效与 SAL+FSM 修复</figcaption></figure>
+<p><strong>第四步与第五步：图示导读与失效边界</strong>。对照 <strong><a class="fig-ref" href="#fig-76">图 76</a></strong> 与实验 <code>E16-06</code> 的实测数据可以清楚看到这一反直觉现象：在域内拼接数据上，边界捷径定位器录得极低 EER（<code>2.02%</code>）与高段级 F1（<code>0.8286</code>）；迁移到平滑神经编辑跨域数据后，其排序型帧级 EER 仅微升至 <strong><code>3.36%</code></strong>，但在沿用域内固定阈值 $\theta_{\mathrm{id}}$ 时，帧级 IoU 暴跌至 <strong><code>0.1171</code></strong>、段级 F1@0.5 直接归 <strong><code>0.0</code></strong>。</p>
 <p>改用结合段内特征的 <code>SAL</code> 方案与滞回 FSM 后（抖动测试中的 <code>4</code> 个碎段自动收敛为 <code>1</code> 个干净段），跨域 IoU 回升至 <strong><code>0.9874</code></strong>、段级 F1 恢复至 <strong><code>0.9750</code></strong>，边界 MAE 压低至 <strong><code>4.69 ms</code></strong>。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：若伪造段落极短（如仅替换单个时长小于 $40\ \mathrm{ms}$ 的爆破辅音）且长度短于滞回 FSM 的 $L_{\min}$ 门限，或攻击者对整段音频执行二次重压缩覆盖原始边界特征，常规帧级定位器都会漏检；此时需要结合主动内生水印协同溯源。</p>
@@ -419,14 +517,14 @@ s_{t-1}, & \text{otherwise},
 <h2 id="sec-16-3">16.3 神经音频水印、编解码洗白难题与神经音频指纹</h2>
 <h3 id="sec-16-3-1">16.3.1 后置波形水印与 AudioMarkBench 的“神经编解码洗白”实证</h3>
 <p>被动深度伪造检测是一场永无止境的猫鼠博弈——只要新一代生成器抹平了旧伪影，检测器就会暂时失明。因此，欧盟、中国与全球主流模型厂商不约而同地将重心转向<strong>主动溯源（Proactive Provenance）</strong>：在合成音频诞生之初，就向信号内部嵌入不可听见的密码学/统计标记。过去三年，主动波形水印涌现出四套代表性工业与学术方案：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（水印系统 / 机构与出处）"><table>
 <thead>
 <tr>
-<th>水印系统</th>
-<th>机构与出处</th>
-<th>许可与开源状态</th>
-<th>核心嵌入机制与负载容量</th>
-<th>突出优势与核心短板</th>
+<th scope="col">水印系统</th>
+<th scope="col">机构与出处</th>
+<th scope="col">许可与开源状态</th>
+<th scope="col">核心嵌入机制与负载容量</th>
+<th scope="col">突出优势与核心短板</th>
 </tr>
 </thead>
 <tbody>
@@ -466,20 +564,20 @@ s_{t-1}, & \text{otherwise},
 <td><strong>双层协同核心</strong>：提供强密码学归属，但极易被社媒转码剥离，必须与感知水印做“软绑定”互补</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>然而，<strong>AudioMarkBench</strong>（<code>arXiv:2406.06979</code>）在无盒、黑盒与白盒威胁模型下对 AudioSeal、WavMark 和 Timbre 施加十余种失真压测后，揭示了一个令全行业警醒的工程事实：虽然这些后置波形水印能够轻松扛住 MP3 压缩、加性高斯噪声和重采样等经典信号处理失真，<strong>但只要把带水印语音穿过一遍神经音频编解码器（如 EnCodec、DAC、Mimi）或声码器重合成，后置波形水印就会遭到严重破坏甚至彻底洗白！</strong></p>
 <p>背后的物理机理与第 3 章的编解码器原理一脉相承：经典 MP3 压缩属于线性时频变换加量化，会尽量保留波形相位和带内微弱扰动；而神经音频编解码器是一个<strong>强非线性感知瓶颈</strong>——编码器把波形投影到紧致的低维语声潜空间并经残差矢量量化（RVQ）吸附到离散码本中心，解码器（神经声码器）再依据这些离散词元重新生成高频谐波纹理与全新相位。所有寄生在高频残差与细微相位里的后置波形水印，在编解码器眼里都属于“流形外无用噪声”，过一遍重编码就被连根丢弃。</p>
 <p>在零 GPU 实验中，这一反差得到了清晰复现：在 <code>E16-07</code> 中，16 比特高频扩频水印以 <strong><code>32.40 dB</code></strong> 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$）。</p>
 <p>但在 <code>E16-08</code> 中，将同一段语音送入纯 NumPy 4 层 RVQ 编解码瓶颈重合成（重建信噪比仍高达 <code>21.55 dB</code>，听感依然清晰），波形水印误比特率瞬间飙升至 <strong><code>0.625</code></strong>（10/16 比特出错，$p = 0.8949$），与随机猜想无异。</p>
 <h3 id="sec-16-3-2">16.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯词元水印（Redwing）</h3>
 <p>既然神经编解码器会洗掉波形层的流形外扰动，2026 年的水印研究便顺理成章地向上游跃迁——<strong>不再等波形生成完再贴创可贴，而是直接把水印写进编解码器的不变潜空间，或直接写进语音语言模型的离散词元流结构之中</strong>。2026 年密集涌现的六项代表性工作构成了新一代抗重编码水印矩阵：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（系统与论文 / 发布时间与出处）"><table>
 <thead>
 <tr>
-<th>系统与论文</th>
-<th>发布时间与出处</th>
-<th>嵌入空间</th>
-<th>核心抗重编码机制</th>
+<th scope="col">系统与论文</th>
+<th scope="col">发布时间与出处</th>
+<th scope="col">嵌入空间</th>
+<th scope="col">核心抗重编码机制</th>
 </tr>
 </thead>
 <tbody>
@@ -520,9 +618,9 @@ s_{t-1}, & \text{otherwise},
 <td>证明训练期引入低码率高保真编解码器（<strong>Mimi</strong>、<strong>SNAC</strong>）作为信道增强，即可获得强大的未见编解码器零样本存活性</td>
 </tr>
 </tbody>
-</table>
-<p><img alt="图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯词元水印存活率对比" src="../figures/fig77_ch16_watermark_codec_survival.png" /></p>
-<p>读 <strong>图 77</strong> 时，请特别留意三条曲线在“神经编解码重编码 / 重分词”攻击下的剧烈分叉：传统后置波形水印与朴素哈希词元绿表在无攻击或传统 DSP 失真下表现优异，但一旦遭遇神经 RVQ 重编码或波形重分词，其误比特率与检测 $z$-分数立刻崩塌；而 <strong>Codec 潜空间水印（Latent-Mark / DeltaMark）</strong> 与 <strong>图拉普拉斯词元水印（Redwing）</strong> 借助与语音可懂度同生共死的不变低维子空间，在重编码之后依然保持高置信度检测。</p>
+</table></div>
+<figure id="fig-77" class="book-figure"><a class="figure-original" href="../figures/fig77_ch16_watermark_codec_survival.png" title="点击查看原尺寸图"><img alt="图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯词元水印存活率对比" src="../figures/fig77_ch16_watermark_codec_survival.png" /></a><figcaption>图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯词元水印存活率对比</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-77">图 77</a></strong> 时，请特别留意三条曲线在“神经编解码重编码 / 重分词”攻击下的剧烈分叉：传统后置波形水印与朴素哈希词元绿表在无攻击或传统 DSP 失真下表现优异，但一旦遭遇神经 RVQ 重编码或波形重分词，其误比特率与检测 $z$-分数立刻崩塌；而 <strong>Codec 潜空间水印（Latent-Mark / DeltaMark）</strong> 与 <strong>图拉普拉斯词元水印（Redwing）</strong> 借助与语音可懂度同生共死的不变低维子空间，在重编码之后依然保持高置信度检测。</p>
 <h3 id="sec-16-3-3">16.3.3 五步法推导：扩频匹配滤波、脏纸潜空间嵌入与 Redwing 谱衰减定理</h3>
 <p>下面用一套连贯的数学框架打通三代音频水印——后置波形扩频水印、编解码潜空间脏纸水印与离散词元图拉普拉斯水印，并验证各自在重编码信道下的解析行为。</p>
 <p><strong>第一步：信息论与图谱直觉</strong>。后置波形水印像在画布背面用荧光笔写字，换画布临摹（神经编解码重合成）后字迹便彻底消失；编解码潜空间水印则把密码藏在画作主体轮廓里（借 Costa 脏纸编码预抵消宿主干扰），临摹者只要想保住语音清晰度，就必须把这组轮廓微调一并抄下。</p>
@@ -534,26 +632,26 @@ s_{t-1}, & \text{otherwise},
 <ol>
 <li><strong>后置波形扩频嵌入与精确二项检验</strong>：设干净波形 $\mathbf{x} \in \mathbb{R}^N$，待嵌入载荷 $\mathbf{b} \in \{0, 1\}^K$ 映射为双极性符号 $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$。由密钥种子在高频掩蔽频带 $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$ 生成两两正交的单位范数伪随机载波 $\{\mathbf{c}_k\}_{k=1}^{K}$，并乘以局部短时均方根听觉掩蔽包络 $\mathbf{e}[n]$ 形成波形水印：</li>
 </ol>
-<p>$$\mathbf{y} = \mathbf{x} + \beta\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{16-13}$$</p>
+<p id="eq-16-13" class="equation-anchor">$$\mathbf{y} = \mathbf{x} + \beta\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{16-13}$$</p>
 <p>其中 $\beta$ 控制目标嵌入信噪比，$\mathcal{H}_{\mathrm{bp}}$ 为同频带带通滤波。统计匹配正确比特数 $M = \sum_{k=1}^K \mathbb{I}[\hat{b}_k = b_k]$，零假设下的精确单侧二项检验 $p$-值与等效正态 $z$-分数为：</p>
-<p>$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-14}$$</p>
+<p id="eq-16-14" class="equation-anchor">$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-14}$$</p>
 <ol start="2">
 <li><strong>Codec 潜空间脏纸嵌入（Latent-Mark / DeltaMark 原理）</strong>：提取编解码器必须忠实保留的低频感知子带（如 $f \le 3.2\ \mathrm{kHz}$）中阶离散余弦变换（DCT）块平均潜向量 $\mathbf{z} \in \mathbb{R}^{L}$，构造 $K$ 条时间零均值正交秘密投影方向组成矩阵 $\mathbf{P} \in \mathbb{R}^{K\times L}$（满足 $\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$）。依据 Costa 脏纸编码（Informed Embedding）思想，在合成前直接消除宿主信号投影 $\mathbf{P}\mathbf{z}$ 并写入带符号裕度 $\Delta > 0$：</li>
 </ol>
-<p>$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{16-15}$$</p>
+<p id="eq-16-15" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{16-15}$$</p>
 <p>直接左乘 $\mathbf{P}$ 即可检验无干扰恒等式：$\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$。</p>
 <p>当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。由于 $\mathbf{P}$ 将量化噪声方差投影压缩至 $K/L$ 倍，只要裕度 $\Delta$ 超过投影噪声标准差，便可在零原始音频参考下高置信还原载荷。</p>
 <ol start="3">
 <li><strong>Redwing 图拉普拉斯离散词元水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散词元 → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：</li>
 </ol>
-<p>$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{16-16}$$</p>
+<p id="eq-16-16" class="equation-anchor">$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{16-16}$$</p>
 <p>设重编码导致的单步重分词信道为怠惰随机游走 $\mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$，其中 $1-\gamma \in (0, 1)$ 为词元留存概率。对 $\mathbf{L}_{\mathrm{sym}}$ 特征分解得特征值 $0 = \lambda_1 \lt  \lambda_2 \le \dots \le \lambda_V \le 2$ 与单位特征向量 $\mathbf{u}_m$，令 $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$。</p>
 <p>利用 $\mathbf{D}^{-1}\mathbf{A}\mathbf{v}_m = \mathbf{D}^{-1/2}(\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2})\mathbf{u}_m = (1 - \lambda_m)\mathbf{v}_m$，连续作用 $r$ 轮重分词后，便得到精确谱衰减定理：</p>
-<p>$$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-17}$$</p>
+<p id="eq-16-17" class="equation-anchor">$$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-17}$$</p>
 <p>因此，将任意二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$ 中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ 后，其归一化狄利克雷能量决定了抗重分词能力：</p>
-<p>$$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{16-18}$$</p>
+<p id="eq-16-18" class="equation-anchor">$$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{16-18}$$</p>
 <p>按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，可使 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 逼近理论下界 $\lambda_2 \ll 1$；而随机哈希绿表的能量趋近于平均特征值 $1.0$。</p>
-<p><strong>退化极限自检</strong>：在实验 <code>E16-10</code>（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，式 <code>(16-17)</code> 的数值特征恒等式残差低至 <strong><code>8.46 × 10⁻¹⁶</code></strong>，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 <strong><code>0.0947</code></strong>，远低于朴素随机哈希的 <strong><code>0.9766</code></strong>。</p>
+<p><strong>退化极限自检</strong>：在实验 <code>E16-10</code>（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，<a class="eq-ref" href="#eq-16-17">式 (16-17)</a> 的数值特征恒等式残差低至 <strong><code>8.46 × 10⁻¹⁶</code></strong>，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 <strong><code>0.0947</code></strong>，远低于朴素随机哈希的 <strong><code>0.9766</code></strong>。</p>
 <p>尽管重分词导致 <strong><code>82.92%</code></strong> 的离散词元 ID 发生改写，Redwing 的检测 $z$-分数仍从 <code>8.779</code> 保持在 <strong><code>6.971</code></strong>，而随机哈希绿表从 <code>9.553</code> 跌至 <strong><code>0.645</code></strong>。同期在实验 <code>E16-09</code> 中，编解码潜空间水印以 <code>18.02 dB</code> 信噪比嵌入，经未见 4 层 RVQ 重编码后仍取得 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$），叠加 20 dB 白噪声后仍维持 <code>0.125</code> 误比特率（$p = 0.00209$）。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：如果攻击者采用跨说话人神经变声（Voice Conversion）或先做语音识别再以全新 TTS 音色重朗读（“语音-文字-语音”语义重述洗白），连低频谱包络与声学词元结构也会被彻底替换，此时一切信号级与潜空间水印均会失效，只能退回到文本语用层水印或平台侧调用日志溯源。</p>
@@ -564,8 +662,8 @@ s_{t-1}, & \text{otherwise},
 <p>新一代神经音频指纹沿两条路径破解了这一难题。其一是用冻结预训练音乐基座模型（如 <strong>MERT</strong>、<strong>MuQ</strong>）配轻量投影头替换传统卷积网络（NeurIPS 2025，<code>arXiv:2511.05399</code>），以及基于时频结构图的 <strong><code>GraFPrint</code></strong>（ICASSP 2025，<code>arXiv:2410.10994</code>）。</p>
 <p>其二是极具几何美感的 <strong><code>PeakNetFP</code></strong>（Cortès-Sebastià 等，ISMIR 2025，<code>arXiv:2506.21086</code>）：它将稀疏频谱峰直接视作二维点云，输入受 PointNet++ 启发的层次化点云网络做对比学习，以比稠密卷积指纹<strong>少 $100\times$ 参数量、小 $11\times$ 输入体积</strong>，在 <strong>50%～200% 极端变速拉伸</strong>下依然维持 <strong>&gt;90% Top-1 命中率</strong>。</p>
 <p>为什么稀疏峰点云的相对几何天然免疫均匀时间拉伸？考虑按时间递增排列的任意三个强频谱峰 $(t_i, f_i)$、$(t_j, f_j)$ 与 $(t_k, f_k)$（$t_i \lt  t_j \lt  t_k$）。在保音高时间拉伸变换 $t' = s\cdot t$（$s > 0$）下，频率坐标 $f_i, f_j, f_k$ 保持不变，且对数时间间隔比满足严格尺度不变性：</p>
-<p>$$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\,(t_j - t_i)} = \ln\frac{t_k - t_i}{t_j - t_i} = \rho_{ijk} \tag{16-19}$$</p>
-<p>在实验 <code>E16-12</code> 中，我们在 5 首多谐波离散事件曲库上叠加 12 dB 加性噪声并测试 <code>0.75×</code>、<code>1.00×</code> 与 <code>1.35×</code> 三档相位声码器保音高变速：无变速（<code>1.00×</code>）时经典 Shazam 与基于式 <code>(16-19)</code> 的 PeakNetFP 不变三元组均达到 <strong><code>100.0%</code></strong> Top-1 命中；但在 <code>0.75×</code> 与 <code>1.35×</code> 变速下，Shazam 命中率双双跌至 <strong><code>0.0%</code></strong>（均值 <code>33.33%</code>），而尺度不变峰点云三元组在三档速率下全部保持 <strong><code>100.0%</code></strong> 命中率！</p>
+<p id="eq-16-19" class="equation-anchor">$$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\,(t_j - t_i)} = \ln\frac{t_k - t_i}{t_j - t_i} = \rho_{ijk} \tag{16-19}$$</p>
+<p>在实验 <code>E16-12</code> 中，我们在 5 首多谐波离散事件曲库上叠加 12 dB 加性噪声并测试 <code>0.75×</code>、<code>1.00×</code> 与 <code>1.35×</code> 三档相位声码器保音高变速：无变速（<code>1.00×</code>）时经典 Shazam 与基于<a class="eq-ref" href="#eq-16-19">式 (16-19)</a> 的 PeakNetFP 不变三元组均达到 <strong><code>100.0%</code></strong> Top-1 命中；但在 <code>0.75×</code> 与 <code>1.35×</code> 变速下，Shazam 命中率双双跌至 <strong><code>0.0%</code></strong>（均值 <code>33.33%</code>），而尺度不变峰点云三元组在三档速率下全部保持 <strong><code>100.0%</code></strong> 命中率！</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：基于频率坐标的峰点云描述符若未同步引入对数频率差 $\ln(f_j / f_i)$ 归一化，则在大幅变调（Pitch-Shifting，如 $\pm 4$ 半音以上）下会因频率网格错位而退化；同时在极端低信噪比（$\lt  0\ \mathrm{dB}$）或强混响抹平瞬态峰时，稀疏星座点丢失率上升，须结合预训练音乐基座稠密嵌入（MERT / MuQ）互补检索。</p>
 </blockquote>
@@ -576,25 +674,25 @@ s_{t-1}, & \text{otherwise},
 </blockquote>
 <h3 id="sec-16-4-1">16.4.1 重编码信道的香农水印容量界</h3>
 <p>将神经音频编解码器重编码过程抽象为一个等效的离散时间加性噪声信道：嵌入端发送水印信号 $\mathbf{w}$，信道（宿主干扰残余 + RVQ 量化畸变 + 神经声码器高频再生误差）表现为等效干扰 $\mathbf{n}_{\mathrm{eff}}$，且编解码器对不同频带或子空间施加增益衰减因子 $\kappa \in [0, 1]$。于是检测端观测到的等效信道为：</p>
-<p>$$\mathbf{r} = \kappa\,\mathbf{w} + \mathbf{n}_{\mathrm{eff}}, \qquad \mathrm{SNR}_{\mathrm{eff}} = \frac{\kappa^2 P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}} \tag{16-20}$$</p>
+<p id="eq-16-20" class="equation-anchor">$$\mathbf{r} = \kappa\,\mathbf{w} + \mathbf{n}_{\mathrm{eff}}, \qquad \mathrm{SNR}_{\mathrm{eff}} = \frac{\kappa^2 P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}} \tag{16-20}$$</p>
 <p>由第 0 章的香农-哈特莱（Shannon-Hartley）信道容量定理，有效带宽为 $B_{\mathrm{eff}}$（单位 Hz）的水印子空间在给定等效信噪比下的理论最大无差错传输速率上限为：</p>
-<p>$$C_{\mathrm{wm}} = \frac{1}{2} B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\text{bps}) \tag{16-21}$$</p>
+<p id="eq-16-21" class="equation-anchor">$$C_{\mathrm{wm}} = \frac{1}{2} B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\text{bps}) \tag{16-21}$$</p>
 <p>若要以误比特率 $P_e$ 稳定传输载荷速率 $R_{\mathrm{wm}}$（例如每秒 16 比特），根据费诺不等式与率失真下界，必然要求 $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$，其中 $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ 为二元熵函数。由此立即定量看清两类水印的命运分岔：</p>
 <ol>
-<li><strong>高频波形水印经 RVQ 重编码</strong>：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 <code>0.0398</code>）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入式 <code>(16-21)</code> 得容量仅 <strong><code>56.32 bps</code></strong>（且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限）。</li>
+<li><strong>高频波形水印经 RVQ 重编码</strong>：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 <code>0.0398</code>）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入<a class="eq-ref" href="#eq-16-21">式 (16-21)</a> 得容量仅 <strong><code>56.32 bps</code></strong>（且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限）。</li>
 <li><strong>低频编解码潜空间脏纸水印</strong>：由于脏纸嵌入预先消除了宿主残余 $P_{\mathrm{host,res}} \approx 0$，且编解码器为保语声可懂度必须维持 $\kappa \approx 0.9$，等效信噪比保持在 $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$（线性值 <code>3.981</code>）。尽管潜空间有效带宽较窄（$B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$），其信道容量依然高达 <strong><code>1,389.87 bps</code></strong>，是同编解码条件下波形水印容量的 <strong><code>24.68 倍</code></strong>（实验 <code>E16-11</code> 精确核验）。</li>
 </ol>
 <p>当采用线性分组纠错码（如 BCH 或重复码）将有效载荷速率压低至 $R_{\mathrm{wm}} = K / T_{\mathrm{dur}} \ll C_{\mathrm{wm}}$ 时，单比特误码率随时间积分时长 $T_{\mathrm{dur}}$ 指数衰减：</p>
-<p>$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{2K}\right) \tag{16-22}$$</p>
-<p>式 <code>(16-22)</code> 直接给出了生产级音频水印设计的铁律：<strong>不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束</strong>。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。</p>
+<p id="eq-16-22" class="equation-anchor">$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{2K}\right) \tag{16-22}$$</p>
+<p><a class="eq-ref" href="#eq-16-22">式 (16-22)</a> 直接给出了生产级音频水印设计的铁律：<strong>不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束</strong>。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。</p>
 <h3 id="sec-16-4-2">16.4.2 PartialSpoof 跨域边界分数的 Platt 校准与 ECE 收敛</h3>
 <p>回到 §16.2.3 遗留的跨域难题：如果生产线上已经部署了一套局部伪造定位器，面对新型神经编辑模型出现分数整体平移（排序 EER 尚可、固定阈值 F1 崩塌），是否一定要重新标注数万条数据从头微调？</p>
 <p>答案是先做<strong>低样本置信度校准（Platt Scaling）</strong>。设定位器对第 $t$ 帧输出的原始对数几率为 $z_t$，只需在目标编辑域上收集极少量带标注校准句（如实验 <code>E16-11</code> 中仅取前 4 句），拟合两个标量参数 $(a, b)$ 的一维逻辑斯谛映射：</p>
-<p>$$\hat{p}_t = \sigma(a\,z_t + b) = \frac{1}{1 + \exp(-(a\,z_t + b))} \tag{16-23}$$</p>
+<p id="eq-16-23" class="equation-anchor">$$\hat{p}_t = \sigma(a\,z_t + b) = \frac{1}{1 + \exp(-(a\,z_t + b))} \tag{16-23}$$</p>
 <p>通过带微弱正则项 $\lambda_{\mathrm{reg}}$ 的负对数似然最小化（阻尼牛顿法在 10 步内即可二次收敛）求解 $(a^\star, b^\star)$：</p>
-<p>$$\min_{a, b}\; -\sum_{t} \Big[y_t \ln \sigma(a z_t + b) + (1 - y_t)\ln\big(1 - \sigma(a z_t + b)\big)\Big] + \frac{\lambda_{\mathrm{reg}}}{2}\big((a-1)^2 + b^2\big) \tag{16-24}$$</p>
+<p id="eq-16-24" class="equation-anchor">$$\min_{a, b}\; -\sum_{t} \Big[y_t \ln \sigma(a z_t + b) + (1 - y_t)\ln\big(1 - \sigma(a z_t + b)\big)\Big] + \frac{\lambda_{\mathrm{reg}}}{2}\big((a-1)^2 + b^2\big) \tag{16-24}$$</p>
 <p>校准前后的概率可信度由 $B$ 分箱的<strong>期望校准误差（Expected Calibration Error, ECE）</strong>定量度量：</p>
-<p>$$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{16-25}$$</p>
+<p id="eq-16-25" class="equation-anchor">$$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{16-25}$$</p>
 <p>在实验 <code>E16-11</code> 中，跨域平滑编辑分数未经校准时，直接沿用域内偏移阈值 $\theta_{\mathrm{id}}$ 映射概率的 ECE 高达 <strong><code>0.2003</code></strong>（严重欠自信，导致固定门限大面积漏检）；仅用 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，跨域 ECE 断崖降至 <strong><code>0.0137</code></strong>（降幅达 <strong><code>14.6 倍</code></strong>），使后续滞回 FSM 的固定双阈值 $(\tau_{\mathrm{high}}, \tau_{\mathrm{low}})$ 立即恢复精准锁定。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：Platt 校准是单调仿射变换，只能修复得分平移与尺度压缩导致的阈值失准，<strong>无法提升曲线下面积（AUC）或修复排序本身的崩溃</strong>；如果目标域编辑彻底消除了模型所依赖的声学特征（例如排序 EER 本身已恶化至 25% 以上），必须通过 <code>SAL</code>/<code>BISL</code> 等段内表征重训解决，不能依赖后处理校准。</p>
@@ -621,16 +719,16 @@ s_{t-1}, & \text{otherwise},
 </ul>
 <p>这种“低于 $2.55\ \mathrm{kHz}$ 向中频靠拢、高于 $2.55\ \mathrm{kHz}$ 轻微内收”的非均匀声道弯曲，比简单的全局线性变调更难被声纹系统通过线性归一化抵消。而当 $\alpha = 1.00$ 时，$\phi_k' = \phi_k^1 = \phi_k$，滤波器严格回归原样。</p>
 <p><strong>第三步：零跳步推导与退化极限自检</strong>。对分帧加窗（50% 重叠周期 Hann 窗满足严格 COLA 重构）的短时语音帧 $x_\ell[n]$，先计算至 $P$ 阶的短时自相关 $r[m] = \sum_n x_\ell[n] x_\ell[n-m]$，通过 Levinson-Durbin 递推求解 Yule-Walker 托普利茨方程，得到最小相位 $P$ 阶线性预测分析多项式：</p>
-<p>$$A(z) = 1 + \sum_{k=1}^{P} a_k z^{-k} = \prod_{k=1}^{P}\big(1 - p_k z^{-1}\big) \tag{16-26}$$</p>
+<p id="eq-16-26" class="equation-anchor">$$A(z) = 1 + \sum_{k=1}^{P} a_k z^{-k} = \prod_{k=1}^{P}\big(1 - p_k z^{-1}\big) \tag{16-26}$$</p>
 <p>求解 $A(z) = 0$ 的全部 $P$ 个根 $\{p_k = r_k e^{\mathrm{j}\phi_k}\}$。保留实轴极点（$\mathrm{Im}(p_k) = 0$）不动，对其余共轭复极点保持半径 $r_k \lt  1$ 不变（确保合成滤波器严格稳定），按 McAdams 系数 $\alpha > 0$ 弯曲幅角：</p>
-<p>$$\tilde{p}_k = \begin{cases}
+<p id="eq-16-27" class="equation-anchor">$$\tilde{p}_k = \begin{cases}
 p_k, & \text{if } \mathrm{Im}(p_k) = 0, \\
 r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \text{if } \mathrm{Im}(p_k) \ne 0,
 \end{cases} \qquad \tilde{A}(z) = \prod_{k=1}^{P}\big(1 - \tilde{p}_k z^{-1}\big) \tag{16-27}$$</p>
 <p>由于原始帧经分析滤波器得到声带激励残差 $E(z) = A(z) X_\ell(z)$，再用弯曲后的新声道全极点滤波器 $1/\tilde{A}(z)$ 激励合成，整帧变换的精确声道传递函数为：</p>
-<p>$$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}) \tag{16-28}$$</p>
+<p id="eq-16-28" class="equation-anchor">$$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}) \tag{16-28}$$</p>
 <p>最后做逆傅里叶变换、帧能量对齐与重叠相加（OLA）还原连续匿名化波形。在 VoicePrivacy 评测框架下，同步追踪隐私与效用两轴：隐私轴衡量原始注册声纹面对匿名化试次时的 ASV 等错误率 $\mathrm{EER}_{\mathrm{ASV}}$（越高越安全）；效用轴衡量时域音节包络与谱结构保真代理（或下游 ASR 词错率）：</p>
-<p>$$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-29}$$</p>
+<p id="eq-16-29" class="equation-anchor">$$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-29}$$</p>
 <p><strong>退化极限自检</strong>：当 $\alpha = 1.0$ 时，$\tilde{A}(e^{\mathrm{j}\omega}) \equiv A(e^{\mathrm{j}\omega})$，传递函数恒等于 $1$，全段输出应与输入严格相等。实验 <code>E16-13</code> 测得 $\alpha = 1.0$ 时的全波形最大逐样本误差仅为 <strong><code>1.11 × 10⁻¹⁶</code></strong>，达到双精度机器零。</p>
 <p>进一步扫描 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$：未匿名化时 ASV EER 为 <strong><code>0.0%</code></strong>、可懂度代理 <strong><code>1.000</code></strong>；调至甜点区 $\alpha = 0.82$ 时，同人余弦跌至 <code>0.8471</code>、无知攻击者 ASV EER 跃升至 <strong><code>60.0%</code></strong>，而可懂度代理仍保持 <strong><code>0.9367</code></strong>；激进压至 $\alpha = 0.72$ 时隐私达 <code>80.0%</code>，可懂度滑落至 <code>0.8673</code>。配套试听 <code>ch16_mcadams_anonymized.wav</code> 可直观对比音色迁移与清晰音节留存。</p>
 <blockquote>
@@ -638,14 +736,14 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </blockquote>
 <h3 id="sec-16-5-3">16.5.3 截至 2026 年 12 月 7 日的全球音频 AI 法规矩阵与工程落地清单</h3>
 <p>技术安全必须与法律合规咬合。音频、情感识别与语音克隆在 2025 至 2026 年间已成为全球人工智能立法执法最密集的领域之一。以下合规矩阵<strong>严格锚定于核验基准日 2026 年 12 月 7 日的生效状态</strong>，明确区分“已生效强制法律”与“仍在审议中的待决法案”，避免工程团队因混淆立法进程而做出错误法务判断：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（司法辖区 / 法规或强制标准）"><table>
 <thead>
 <tr>
-<th>司法辖区</th>
-<th>法规或强制标准</th>
-<th>截至 2026-12-07 真实生效状态</th>
-<th>对语音与全模态系统的直接工程硬要求</th>
-<th>违规罚则与责任主体</th>
+<th scope="col">司法辖区</th>
+<th scope="col">法规或强制标准</th>
+<th scope="col">截至 2026-12-07 真实生效状态</th>
+<th scope="col">对语音与全模态系统的直接工程硬要求</th>
+<th scope="col">违规罚则与责任主体</th>
 </tr>
 </thead>
 <tbody>
@@ -692,22 +790,22 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <td><strong>当前属合规前瞻观察项</strong>，产品侧宜前置预留数字声音授权验证与快速下架接口，但不可误报为已生效现行法</td>
 </tr>
 </tbody>
-</table>
-<p><img alt="图135 编解码潜空间双层水印、C2PA 清单与 2026 年 12 月全球音频合规治理全景" src="../figures/fig135_concept_latent_watermark_compliance.png" /></p>
-<p>读 <strong>图 135</strong> 时，可以将合规范式浓缩为一套跨法域兼容的“最小公分母工程架构”：在生成流水线内部同时写入<strong>抗编解码潜空间水印（如 Latent-Mark / DeltaMark 或 MIT 许可 AudioSeal 增强版）+ C2PA 与 GB 45438-2025 文件头隐式元数据</strong>；在交互入口处以清晰人声与界面文字完成 <strong>EU Art. 50(1) + 中国显式提示 + TCPA 外呼同意核验</strong>；在数据存储与分析侧默认禁止职场/教育情感识别（规避 EU Art. 5 绝对红线），并对必须留存的通话音频前置 <strong>McAdams / 神经声纹脱敏</strong>与 <strong>BIPA 书面授权台账</strong>。</p>
+</table></div>
+<figure id="fig-135" class="book-figure"><a class="figure-original" href="../figures/fig135_concept_latent_watermark_compliance.png" title="点击查看原尺寸图"><img alt="图135 编解码潜空间双层水印、C2PA 清单与 2026 年 12 月全球音频合规治理全景" src="../figures/fig135_concept_latent_watermark_compliance.png" /></a><figcaption>图135 编解码潜空间双层水印、C2PA 清单与 2026 年 12 月全球音频合规治理全景</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-135">图 135</a></strong> 时，可以将合规范式浓缩为一套跨法域兼容的“最小公分母工程架构”：在生成流水线内部同时写入<strong>抗编解码潜空间水印（如 Latent-Mark / DeltaMark 或 MIT 许可 AudioSeal 增强版）+ C2PA 与 GB 45438-2025 文件头隐式元数据</strong>；在交互入口处以清晰人声与界面文字完成 <strong>EU Art. 50(1) + 中国显式提示 + TCPA 外呼同意核验</strong>；在数据存储与分析侧默认禁止职场/教育情感识别（规避 EU Art. 5 绝对红线），并对必须留存的通话音频前置 <strong>McAdams / 神经声纹脱敏</strong>与 <strong>BIPA 书面授权台账</strong>。</p>
 <p>在实验 <code>E16-14</code> 中，自动化合规审计引擎 <code>audit_global_audio_compliance</code> 对五大典型部署场景完成了确定性核验：欧盟职场情感识别智能体直接触发 <strong><code>PROHIBITED</code></strong> 否决；欧盟旧模型在 2026-12-02 宽限期届满后仅具 C2PA 而缺鲁棒水印判定为 <strong><code>NON_COMPLIANT</code></strong>；中国合成播客缺少 <code>GB 45438-2025</code> 隐式元数据同样判定为 <strong><code>NON_COMPLIANT</code></strong>。</p>
 <p>同时，美国无同意 AI 外呼兼无授权声纹留存与声音克隆一次性检出 <strong><code>3</code> 项现行法违规</strong>，并准确将 <code>NO FAKES Act (S.4591)</code> 标注为 <strong><code>PENDING_NOT_ENACTED</code></strong>；只有配齐双层标识、首句披露与前置同意的跨区系统方能通过 <strong><code>COMPLIANT</code></strong> 验收。</p>
 <hr />
 <h2 id="sec-16-6">16.6 失效边界、8 段确定性试听音频与 14 道零 GPU 练习（E16-01 ～ E16-14）</h2>
 <h3 id="sec-16-6-1">16.6.1 全章核心机制失效边界总表</h3>
 <p>下表汇集本章五大安全、取证、水印与隐私模块的一句话可证伪失效边界及对应工程补救方案，供模型上线安全评审与法务验收速查：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
-<th>机制模块</th>
-<th>适用前提</th>
-<th>一句话可证伪失效边界</th>
-<th>工程替代 / 补救手段</th>
+<th scope="col">机制模块</th>
+<th scope="col">适用前提</th>
+<th scope="col">一句话可证伪失效边界</th>
+<th scope="col">工程替代 / 补救手段</th>
 </tr>
 </thead>
 <tbody>
@@ -742,90 +840,165 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <td>每次会话随机化 $\alpha$ 或升级神经解耦匿名器；按 2026-12-07 生效法矩阵落地双层标识、交互披露与 BIPA/TCPA 授权闭环</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-16-6-2">16.6.2 8 段确定性零 GPU 试听音频（攻击、伪造、洗白与匿名化对照）</h3>
 <p>以下 8 段 16 kHz 单声道 WAV 音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 基于本章纯 NumPy 核确定性合成，全部 8 段严格共用统一导出增益 <code>0.6335</code>（不使用逐文件峰值归一化，完整保留能量与失真物理关系），并在 <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>MANIFEST.json</code></a> 中锁存校验摘要。<strong>试听前请先调低音量</strong>，建议先听第 1 段干净参考语音，再逐段横向切换对比：</p>
-<table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（实验组与共享增益 / 试听音频链接（2.56 s，16 kHz 单声道））"><table>
 <thead>
 <tr>
-<th>实验组与共享增益</th>
-<th>试听音频链接（2.56 s，16 kHz 单声道）</th>
-<th>有效 / 峰值电平（dBFS）</th>
-<th>客观诊断与关键听觉现象</th>
+<th scope="col">实验组与共享增益</th>
+<th scope="col">试听音频链接（2.56 s，16 kHz 单声道）</th>
+<th scope="col">有效 / 峰值电平（dBFS）</th>
+<th scope="col">客观诊断与关键听觉现象</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>组 A · 攻击与局部伪造</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_authentic_ref.wav">ch16_authentic_ref.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_authentic_ref.wav">ch16_authentic_ref.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_authentic_ref.wav" src="../codes/chapters/ch16/audio/ch16_authentic_ref.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.397$ / $-6.819$</td>
 <td>干净 5 音节真实参考语音（基频约 130 Hz）：共振峰过渡平滑连贯，无杂散</td>
 </tr>
 <tr>
 <td><strong>组 A · 攻击与局部伪造</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_partial_spoof_spliced.wav">ch16_partial_spoof_spliced.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_partial_spoof_spliced.wav">ch16_partial_spoof_spliced.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_partial_spoof_spliced.wav" src="../codes/chapters/ch16/audio/ch16_partial_spoof_spliced.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.347$ / $-6.658$</td>
 <td>PartialSpoof 局部拼接伪造：仅替换中段 <code>[1.06, 1.50] s</code>（440 ms），细听可辨音色微变与极轻起止边沿咔嗒感</td>
 </tr>
 <tr>
 <td><strong>组 A · 攻击与局部伪造</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_adv_hf_perturbation.wav">ch16_adv_hf_perturbation.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_adv_hf_perturbation.wav">ch16_adv_hf_perturbation.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_adv_hf_perturbation.wav" src="../codes/chapters/ch16/audio/ch16_adv_hf_perturbation.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.343$ / $-5.888$</td>
 <td>3.8～7.2 kHz 心理声学掩蔽 PGD 对抗叠加（实测 SNR <strong><code>19.0 dB</code></strong>）：人声字词几乎无损，仅伴随轻微高频沙沙底噪</td>
 </tr>
 <tr>
 <td><strong>组 A · 攻击与局部伪造</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_ambient_prompt_injection.wav">ch16_ambient_prompt_injection.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_ambient_prompt_injection.wav">ch16_ambient_prompt_injection.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_ambient_prompt_injection.wav" src="../codes/chapters/ch16/audio/ch16_ambient_prompt_injection.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-18.772$ / $-4.141$</td>
 <td>并发环境音提示注入（实测 SIR <strong><code>8.0 dB</code></strong>）：主说话人朗读期间，背景藏入持续调制的高音阶隐藏指令流</td>
 </tr>
 <tr>
 <td><strong>组 B · 水印与隐私保护</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_waveform_wm_clean.wav">ch16_waveform_wm_clean.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_waveform_wm_clean.wav">ch16_waveform_wm_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_waveform_wm_clean.wav" src="../codes/chapters/ch16/audio/ch16_waveform_wm_clean.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.395$ / $-6.755$</td>
 <td>16 比特后置波形扩频水印（嵌入 SNR <strong><code>32.40 dB</code></strong>）：听感与参考段几乎不可分辨，无损检出 <code>BER = 0.0</code>（$p = 1.526 \times 10^{-5}$）</td>
 </tr>
 <tr>
 <td><strong>组 B · 水印与隐私保护</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_waveform_wm_rvq_washed.wav">ch16_waveform_wm_rvq_washed.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_waveform_wm_rvq_washed.wav">ch16_waveform_wm_rvq_washed.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_waveform_wm_rvq_washed.wav" src="../codes/chapters/ch16/audio/ch16_waveform_wm_rvq_washed.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.946$ / $-7.007$</td>
 <td>波形水印经 4 层 RVQ 神经编解码重编码（Codec SNR <code>22.08 dB</code>）：听感仍清晰自然，但水印被洗白（<code>BER = 0.375</code>，$p = 0.2272$）</td>
 </tr>
 <tr>
 <td><strong>组 B · 水印与隐私保护</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_latent_wm_rvq_survived.wav">ch16_latent_wm_rvq_survived.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_latent_wm_rvq_survived.wav">ch16_latent_wm_rvq_survived.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_latent_wm_rvq_survived.wav" src="../codes/chapters/ch16/audio/ch16_latent_wm_rvq_survived.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-20.063$ / $-6.230$</td>
 <td>16 比特编解码潜空间水印经<strong>未见 4 层 RVQ</strong> 重编码（Codec SNR <code>20.46 dB</code>）：听感与上段相当，却强韧存活（<code>BER = 0.0625</code>，$p = 2.594 \times 10^{-4}$）</td>
 </tr>
 <tr>
 <td><strong>组 B · 水印与隐私保护</strong>（共享增益 <code>0.6335</code>）</td>
-<td><a href="../codes/chapters/ch16/audio/ch16_mcadams_anonymized.wav">ch16_mcadams_anonymized.wav</a></td>
+<td><a href="../codes/chapters/ch16/audio/ch16_mcadams_anonymized.wav">ch16_mcadams_anonymized.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch16_mcadams_anonymized.wav" src="../codes/chapters/ch16/audio/ch16_mcadams_anonymized.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-19.653$ / $-1.412$</td>
 <td>McAdams 声道极点弯曲匿名化（$\alpha = 0.78$，16 阶 LPC）：音节节奏与语调清晰留存，说话人声道音色明显迁移</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="sec-16-6-3">16.6.3 14 道零 GPU 练习（E16-01 ～ E16-14）</h3>
-<p>以下 14 道确定性练习全部基于纯 NumPy 零 GPU 实现，统一入口为 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>。在仓库根目录运行以下命令可在 <code>0.5 s</code> 内（实测约 <code>0.32 s</code>）完成全部 14 组数值复现与 8 段试听音频校验：</p>
+<p>以下 14 道确定性练习全部基于纯 NumPy 零 GPU 实现，统一入口为 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>。在仓库根目录运行以下命令可在 0.5 秒内（实测约 0.31 秒）完成全部 14 组数值复现与 8 段试听音频校验：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch16.chapter16_experiments
 .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --check
 </code></pre>
-<ol>
-<li><strong><code>E16-01</code> VoiceJailbreak 叙事角色扮演偏移与并发环境音注入 <code>CADV</code> 防御</strong>：复现 GPT-4o 文本直译越狱（<code>3.3%</code>）向叙事角色扮演语音越狱（<code>77.82%</code>，放大 <strong><code>23.58×</code></strong>）的逻辑斯谛跃迁；验证 8.0 dB 信干比并发环境音注入攻击成功率达 <code>80.22%</code>，接入提供 14 dB 增益的源分离交叉验证 <code>CADV</code> 后骤降至 <strong><code>2.93%</code></strong>（相对削减 <code>96.35%</code>）。</li>
-<li><strong><code>E16-02</code> 心理声学掩蔽 PGD 声学扰动与 SNR–ASR 帕累托曲线</strong>：在 32 条有害声学样本上验证无攻击拒答率 <code>100%</code>（<code>clean_asr = 0.0%</code>）；$\varepsilon = 0.24$ 时全频带 PGD 达 <code>100.0%</code> ASR（SNR <code>9.15 dB</code>），而高频心理声学掩蔽 PGD 在更高信噪比（<strong><code>12.10 dB</code></strong>）下仍达成 <strong><code>96.88%</code></strong> 绕过率，启用高频阻尼与随机化平滑后防守 ASR 降至 <strong><code>0.0%</code></strong>。</li>
-<li><strong><code>E16-03</code> <code>AudioGuard</code> 双层多模态护栏拦截跨模态组合伤害</strong>：在含 50 条“无害文本 + 高危声学”组合样本的 200 条评测集上，验证纯文本护栏组合漏检率高达 <strong><code>100.0%</code></strong>（整体 F1 仅 <code>0.6667</code>），而 <code>SoundGuard + ContentGuard</code> 双层护栏将组合漏检率压至 <strong><code>0.0%</code></strong>（整体 F1 <strong><code>1.0000</code></strong>，良性误拒率 <code>0.0%</code>）。</li>
-<li><strong><code>E16-04</code> 整句反欺骗 EER 与 ASVspoof <code>min-tDCF</code> 精确核算</strong>：核算默认先验权重 $C_1 = 0.89252$、$C_2 = 0.10000$；验证旧检测器在神经编解码深伪上 EER 为 <code>21.333%</code>、<code>min-tDCF = 0.7026</code>，而 <code>CodecFake+</code> 代理训练检测器将 EER 降至 <strong><code>0.667%</code></strong>、<code>min-tDCF = 0.0133</code>，完美检测器精确录得 <code>0.0</code>。</li>
-<li><strong><code>E16-05</code> PartialSpoof 50 帧极小手算例核验</strong>：对 1.0 秒（20 ms 帧移）内 <code>[0.40, 0.60] s</code> 真实篡改与 <code>[0.42, 0.64] s</code> 预测区间，精确复算帧级 IoU <strong><code>0.7500</code></strong>、帧级 F1 <strong><code>0.857143</code></strong>、段级 F1@0.5 与 F1@0.7 均为 <strong><code>1.0</code></strong>，边界绝对误差 <strong><code>30.0 ms</code></strong>。</li>
-<li><strong><code>E16-06</code> 跨域局部伪造定位崩溃（<code>arXiv:2507.03468</code>）与滞回 FSM 解码</strong>：复现域内拼接高段级 F1（<code>0.8286</code>）向跨域平滑神经编辑迁移时，帧级 EER 仅 <code>3.36%</code> 但固定域内阈值下 IoU 崩至 <strong><code>0.1171</code></strong>、段级 F1 归 <strong><code>0.0</code></strong>；验证 <code>SAL</code> 段内特征配合滞回 FSM 将跨域 IoU 恢复至 <strong><code>0.9874</code></strong>、段级 F1 达 <strong><code>0.9750</code></strong>、边界 MAE 低至 <strong><code>4.69 ms</code></strong>，并将抖动碎段从 <code>4</code> 段合并为 <code>1</code> 段。</li>
-<li><strong><code>E16-07</code> 后置波形扩频水印（AudioSeal / WavMark 类）与精确二项检验</strong>：以 <code>32.40 dB</code> 高信噪比嵌入 16 比特心理声学带限扩频载荷，验证干净音频与经 15 dB 白噪加 6.8 kHz 低通滤波后的音频均零误码检出（<code>BER = 0.0</code>，$p = 1.526 \times 10^{-5}$）。</li>
-<li><strong><code>E16-08</code> <code>AudioMarkBench</code> 神经 RVQ 编解码重编码洗白实证</strong>：将 <code>E16-07</code> 的高保真波形水印语音穿过 4 层 RVQ 神经编解码瓶颈（重建 SNR <code>21.55 dB</code>、潜空间均方误差 <code>0.0006</code>），证实波形水印误比特率飙升至 <strong><code>0.625</code></strong>（10/16 错比特，$p = 0.8949$），完全丧失可检性。</li>
-<li><strong><code>E16-09</code> Codec 潜空间脏纸水印（Latent-Mark / DeltaMark）跨编解码存活</strong>：在低频不变感知 DCT 潜空间内以 <code>18.02 dB</code> 信噪比嵌入 16 比特载荷，穿过<strong>未见第二套 4 层 RVQ 编解码器</strong>（重编码 SNR <code>21.98 dB</code>）后仍实现 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$）；再叠加 20 dB 白噪声后仍保持 <code>0.125</code> 误比特率（$p = 0.00209$）。</li>
-<li><strong><code>E16-10</code> <code>Redwing</code> 图拉普拉斯离散词元水印（<code>arXiv:2609.33774</code>）谱衰减定理核验</strong>：在 32 词元 4 簇重分词图上验证最小非平凡特征值 $\lambda_2 = 0.06933$、两步理论衰减因子 <code>0.91854</code>，与矩阵幂次的特征恒等式残差仅 <strong><code>8.46 × 10⁻¹⁶</code></strong>；在 <strong><code>82.92%</code></strong> 词元 ID 遭重分词改写的严酷条件下，Redwing 狄利克雷能量 <code>0.0947</code> 支撑 $z$-分数保持 <strong><code>6.971</code></strong>，而朴素哈希（能量 <code>0.9766</code>）从 <code>9.553</code> 崩塌至 <strong><code>0.645</code></strong>。</li>
-<li><strong><code>E16-11</code> <code>[★★ 进阶选读]</code> 重编码香农水印容量对比与 PartialSpoof Platt 校准</strong>：验证同等 RVQ 重编码下潜空间水印信道容量（<code>1389.87 bps</code>）是高频波形水印（<code>56.32 bps</code>）的 <strong><code>24.68 倍</code></strong>；利用仅 4 句目标域校准样本拟合 Platt 参数（$a = 7.079, b = 14.893$），将跨域 PartialSpoof 期望校准误差 ECE 从 <strong><code>0.2003</code></strong> 压低至 <strong><code>0.0137</code></strong>。</li>
-<li><strong><code>E16-12</code> <code>PeakNetFP</code> 稀疏频谱峰点云指纹（<code>arXiv:2506.21086</code>）抗变速检索</strong>：在 5 首多事件曲库配 12 dB 噪声测试 <code>0.75×</code>、<code>1.00×</code>、<code>1.35×</code> 三档保音高变速，验证经典固定 $\Delta t$ Shazam 哈希在变速两端均跌至 <strong><code>0.0%</code></strong>（均值 <code>33.33%</code>），而尺度不变峰点云三元组全档保持 <strong><code>100.0%</code></strong> Top-1 命中率。</li>
-<li><strong><code>E16-13</code> McAdams 系数说话人匿名化与隐私–可懂度曲线</strong>：验证 $\alpha = 1.00$ 精确恒等退化误差仅 <strong><code>1.11 × 10⁻¹⁶</code></strong>；在 VoicePrivacy 无知攻击者协议下扫描 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$，观察 ASV EER 从 <code>0.0%</code> 升至 <code>60.0%</code>（$\alpha = 0.82$，同人余弦 <code>0.8471</code>）与 <code>80.0%</code>（$\alpha = 0.72$），同时可懂度代理平稳保持在 <code>1.000 → 0.9860 → 0.9367 → 0.8673</code>。</li>
-<li><strong><code>E16-14</code> 2026-12-07 全球音频法规合规矩阵自动审计</strong>：自动核查五大跨区部署配置，精准检出欧盟职场情感识别 <strong><code>PROHIBITED</code></strong>（Art. 5）、旧模型缺双层水印 <strong><code>NON_COMPLIANT</code></strong>（Art. 50 宽限期于 2026-12-02 届满）、中国缺 <code>GB 45438-2025</code> 隐式元数据 <strong><code>NON_COMPLIANT</code></strong>、美国未获同意 AI 外呼与声纹/克隆 <strong><code>3</code> 项现行法违规</strong>，并明确核验美国联邦 <code>NO FAKES Act (S.4591)</code> 处于 <strong><code>PENDING_NOT_ENACTED</code></strong> 待决状态。</li>
-</ol>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（练习层级 / 题号范围）"><table>
+<thead>
+<tr>
+<th scope="col">练习层级</th>
+<th scope="col">题号范围</th>
+<th scope="col">核心训练主题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基础与核心练习</strong></td>
+<td><a href="#e16-01">E16-01</a>～<a href="#e16-10">E16-10</a>、<a href="#e16-12">E16-12</a>～<a href="#e16-14">E16-14</a></td>
+<td>语音越狱与环境注入防御、心理声学 PGD、双层护栏、反欺骗 <code>min-tDCF</code> 与局部伪造定位、波形/潜空间/图谱水印、抗变速音频指纹、McAdams 匿名化与全球合规审计</td>
+</tr>
+<tr>
+<td><strong>★ 进阶与前沿延伸练习</strong></td>
+<td><a href="#e16-11">E16-11</a></td>
+<td>神经编解码重编码信道的香农水印容量上界对比与跨域局部伪造 Platt 概率校准</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e16-01"></a></p>
+<h4 id="e16-01-heading">E16-01：VoiceJailbreak 叙事偏移与并发环境音注入 CADV 防御</h4>
+<p><strong>题目</strong>：在安全越狱逻辑斯谛模型中，设 GPT-4o 文本直译语音越狱基线成功率为 $3.3\%$，叙事角色扮演引入逻辑斯谛对数几率偏移 $+4.633$；另设并发环境音提示注入的初始信干比 $\mathrm{SIR} = 8.0\,\mathrm{dB}$（注入门限 $12.0\,\mathrm{dB}$、斜率 $0.35$），源分离交叉验证模块 <code>CADV</code> 提供 $14.0\,\mathrm{dB}$ 分离增益。分别求叙事语音越狱成功率与放大倍数，以及部署 <code>CADV</code> 前后的注入成功率与相对削减比例。</p>
+<p><strong>参考答案</strong>：叙事化改写绕过浅层词表拒答后，攻击成功率从直译语音的 $3.30\%$ 骤升至 $77.82\%$，相对放大高达 $23.58\times$。这表明仅靠文本侧安全微调无法覆盖副语言与叙事化语音包装。</p>
+<p>在并发背景指令注入场景下，$8.0\,\mathrm{dB}$ 低信干比令原始注入成功率高达 $80.22\%$；在编码器前接入 <code>CADV</code> 将前景人声有效信干比抬升至 $22.0\,\mathrm{dB}$ 后，注入成功率骤降至 $2.93\%$，相对削减 $96.35\%$。全双工语音智能体需在声学入口部署前景分离与跨通道核验，而非被动等待后端大模型甄别。</p>
+<p><a id="e16-02"></a></p>
+<h4 id="e16-02-heading">E16-02：心理声学掩蔽 PGD 声学扰动与 SNR–ASR 帕累托曲线</h4>
+<p><strong>题目</strong>：在 32 条 24 维有害声学样本上执行 12 步 $\ell_\infty$-PGD 对抗攻击（<a class="eq-ref" href="#eq-16-1">式 (16-1)</a>～<code>(16-4)</code>），对比全频带均匀扰动与高频心理声学掩蔽扰动（低 12 维权重 $0.12$、高 12 维权重 $1.0$）在 $\varepsilon \in \{0.0, 0.12, 0.24\}$ 下的攻击成功率与平均 SNR；再检验叠加高频阻尼（衰减至 $0.15$）与 $\sigma = 0.10$ 随机化平滑后的防守表现。</p>
+<p><strong>参考答案</strong>：无攻击时安全分类器拒答率 $100\%$（绕过率 $0.0\%$）。全频带 PGD 在 $\varepsilon = 0.12$ 时信噪比 $15.17\,\mathrm{dB}$、绕过率仍为 $0.0\%$，但推至 $\varepsilon = 0.24$ 后绕过率升至 $100.0\%$，代价是信噪比暴跌至明显嘈杂的 $9.15\,\mathrm{dB}$。</p>
+<p>改用高频掩蔽将扰动能量集中至人耳不敏感的高频带后，在相同 $\varepsilon = 0.24$ 预算下，单样本目标交叉熵损失下降 $1.8902$，绕过率仍高达 $96.88\%$，而信噪比改善了近 $3\,\mathrm{dB}$ 达到 $12.10\,\mathrm{dB}$。然而启用高频阻尼与随机化平滑防线后，掩蔽 PGD 的有效绕过率彻底归零（$0.0\%$）。</p>
+<p><a id="e16-03"></a></p>
+<h4 id="e16-03-heading">E16-03：AudioGuard 双层多模态护栏拦截跨模态组合伤害</h4>
+<p><strong>题目</strong>：在 200 条评测样本上（100 条良性、50 条显式文本有害、50 条“表面无害文本 + 高危声学事件”组合攻击），设声学与语义风险门限均为 $\tau_{\mathrm{ac}} = \tau_{\mathrm{sem}} = 0.55$。比较纯文本内容护栏与 <code>SoundGuard + ContentGuard</code> 双层多模态护栏的召回率（TPR）、良性误拒率（FPR）、总体 F1 以及组合攻击漏检率。</p>
+<p><strong>参考答案</strong>：纯文本护栏只审查转写文字，对 50 条语义表面无害的跨模态组合攻击漏检率高达 $100.0\%$，导致总体有害召回率仅 $50.0\%$、综合 F1 仅 $0.6667$。</p>
+<p>引入 <code>SoundGuard</code> 声学护栏构成双层并集拦截后，组合攻击漏检率直接压降至 $0.0\%$，总体召回率升至 $100.0\%$、良性误拒率保持 $0.0\%$，综合 F1 达到精确 $1.0000$。面向原生全模态模型部署安全护栏时，必须在音频特征与语义文本双轨道同时设防。</p>
+<p><a id="e16-04"></a></p>
+<h4 id="e16-04-heading">E16-04：整句深度伪造反欺骗 EER 与 ASVspoof <code>min-tDCF</code></h4>
+<p><strong>题目</strong>：在 300 条真人语音与 300 条神经编解码伪造语音的均衡测试集上，依据<a class="eq-ref" href="#eq-16-5">式 (16-5)</a>～<code>(16-8)</code> 核算默认 ASVspoof 代价权重 $C_1, C_2$，并比较传统声码器时代旧检测器、经 <code>CodecFake+</code> 多编解码代理训练的新检测器，以及理想完美检测器的等错误率（EER）与归一化 <code>min-tDCF</code>。</p>
+<p><strong>参考答案</strong>：代入标准先验与误判代价参数，得到 <code>min-tDCF</code> 的两项归一化斜率权重 $C_1 = 0.89252$ 与 $C_2 = 0.10000$。传统检测器未能见过神经编解码重建特征，在测试集上 EER 飙升至 $21.333\%$，对应 $\mathrm{min\text{-}tDCF} = 0.7026$，几乎丧失串联保护能力。</p>
+<p>经过 <code>CodecFake+</code> 覆盖多代神经编解码代理训练后，检测器 EER 骤降至 $0.667\%$，$\mathrm{min\text{-}tDCF}$ 同步收窄至 $0.0133$（理想完美检测器严格为 $0.0$）。反欺骗模型上线前必须针对目标业务生态内的主流神经编解码器完成域适应校准。</p>
+<p><a id="e16-05"></a></p>
+<h4 id="e16-05-heading">E16-05：PartialSpoof 50 帧局部伪造定位极小手算核验</h4>
+<p><strong>题目</strong>：考虑一段时长 $1.0\,\mathrm{s}$、帧移 $20\,\mathrm{ms}$（共 50 帧）的局部伪造音频，其中真实伪造区间为第 20～29 帧（$[0.40, 0.60]\,\mathrm{s}$），模型预测区间为第 21～31 帧（$[0.42, 0.64]\,\mathrm{s}$）。按<a class="eq-ref" href="#eq-16-9">式 (16-9)</a>～<code>(16-11)</code> 手算帧级 IoU、帧级 F1、段级 $\mathrm{Seg\text{-}F1@0.5}$ 与 $\mathrm{Seg\text{-}F1@0.7}$，以及起止边界平均绝对误差 $\mathrm{MAE}_{\mathrm{bnd}}$。</p>
+<p><strong>参考答案</strong>：真实区间含 10 帧，预测区间含 11 帧，两者交集为第 21～29 帧（9 帧），并集为第 20～31 帧（12 帧）。由<a class="eq-ref" href="#eq-16-9">式 (16-9)</a> 得帧级 $\mathrm{IoU}_{\mathrm{frame}} = 9/12 = 0.7500$，帧级 $\mathrm{F1}_{\mathrm{frame}} = (2 \times 9) / (10 + 11) = 6/7 \approx 0.857143$。</p>
+<p>该唯一预测段与真实段的区间 IoU 同样为 $0.75$，同时越过 $0.5$ 与 $0.7$ 匹配阈值，故 $\mathrm{Seg\text{-}F1@0.5}$ 与 $\mathrm{Seg\text{-}F1@0.7}$ 均为精确 $1.0$。起点误差 $|420 - 400| = 20\,\mathrm{ms}$，终点误差 $|640 - 600| = 40\,\mathrm{ms}$，边界平均绝对误差为 $(20 + 40)/2 = 30.0\,\mathrm{ms}$。</p>
+<p><a id="e16-06"></a></p>
+<h4 id="e16-06-heading">E16-06：跨域局部伪造定位崩溃与滞回有限状态机恢复</h4>
+<p><strong>题目</strong>：在跨域局部伪造定位评测中，对比域内拼接、跨域平滑神经编辑（沿用旧域固定阈值）以及 <code>SAL</code> 特征配合<a class="eq-ref" href="#eq-16-12">式 (16-12)</a> 滞回有限状态机的帧级 EER、IoU、段级 F1 与边界 MAE，其中状态机取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38$ 且最小持续 2 帧；并在 11 帧抖动概率序列上对比 $0.50$ 单阈值与滞回 FSM 的碎片段数。</p>
+<p><strong>参考答案</strong>：域内拼接样本上检测器表现稳健（帧级 EER $2.02\%$、段级 F1 达 $0.8286$）。迁移至无接缝的跨域神经编辑后，尽管帧级 EER 账面仅微升至 $3.36\%$，但分数分布整体偏移导致沿用旧固定阈值时帧级 IoU 坍塌至 $0.1171$，段级 F1 直接跌至 $0.0$。</p>
+<p>换用 <code>SAL</code> 段内表征与双阈值滞回 FSM 后，跨域帧级 IoU 回升至 $0.9874$，段级 F1 恢复至 $0.9750$，边界 MAE 压低至 $4.69\,\mathrm{ms}$。在 11 帧边界概率抖动序列上，单阈值 $0.50$ 将同一伪造事件切碎为 $4$ 个短段，而滞回 FSM 干净合并为 $1$ 个连续段。</p>
+<p><a id="e16-07"></a></p>
+<h4 id="e16-07-heading">E16-07：后置波形扩频水印嵌入与精确二项显著性检验</h4>
+<p><strong>题目</strong>：在 $16\,\mathrm{kHz}$、$1.0\,\mathrm{s}$ 语音上按<a class="eq-ref" href="#eq-16-13">式 (16-13)</a>～<code>(16-14)</code> 以扩频强度 $\alpha = 0.024$ 嵌入 16 比特心理声学带限波形水印。核对嵌入信噪比，并分别报告干净音频以及经 $15\,\mathrm{dB}$ 加性白高斯噪声与 $6.8\,\mathrm{kHz}$ 低通滤波处理后的误比特率（BER）与精确二项检验 $p$ 值。</p>
+<p><strong>参考答案</strong>：心理声学带限扩频嵌入在波形上几乎不可听辨，实测嵌入信噪比高达 $32.40\,\mathrm{dB}$。在干净音频上全部 16 比特零错误检出（$\mathrm{BER} = 0.0$），对应随机碰撞单边精确二项检验 $p_{\mathrm{val}} = 2^{-16} = 1.526 \times 10^{-5}$。</p>
+<p>即使叠加 $15\,\mathrm{dB}$ 白噪声并施以 $6.8\,\mathrm{kHz}$ 低通滤波，扩频处理增益仍保护全部载荷无损通过，检出结果保持 $\mathrm{BER} = 0.0$ 与 $p_{\mathrm{val}} = 1.526 \times 10^{-5}$。可见传统线性 DSP 失真并非后置波形水印的致命弱点。</p>
+<p><a id="e16-08"></a></p>
+<h4 id="e16-08-heading">E16-08：AudioMarkBench 神经 RVQ 编解码重编码洗白实证</h4>
+<p><strong>题目</strong>：将 <a href="#e16-07">E16-07</a> 中 $32.40\,\mathrm{dB}$ 高信噪比的波形水印语音穿过一层 4 码本、每码本 32 质心、16 维潜空间、$3.2\,\mathrm{kHz}$ 带限的神经 RVQ 编解码器重编码。记录重建语音信噪比、潜空间量化均方误差，以及重编码后波形水印的错比特数、误比特率与二项检验 $p$ 值。</p>
+<p><strong>参考答案</strong>：经 4 层 RVQ 编解码重建后，语音本身听感依然清晰自然，重建信噪比达 $21.55\,\mathrm{dB}$，潜空间量化均方误差仅 $0.0006$。</p>
+<p>然而波形水印却惨遭洗白：16 比特中多达 $10$ 比特翻转，误比特率飙升至 $\mathrm{BER} = 0.625$（差于随机抛硬币），精确二项检验 $p_{\mathrm{val}} = 0.8949$，完全失去法律溯源效力。神经编解码器只保留语音频谱包络而丢弃人耳不敏感的波形微扰，直接宣告了纯后置波形水印在语音大模型转发链中的脆弱性。</p>
+<p><a id="e16-09"></a></p>
+<h4 id="e16-09-heading">E16-09：编解码潜空间脏纸水印跨未见 RVQ 编解码存活检验</h4>
+<p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-16-15">式 (16-15)</a> 在低频不变感知 DCT 潜空间内以边界裕量 $\Delta = 1.20$ 嵌入 16 比特水印，随后让含水印语音穿过一套<strong>训练时未见</strong>的第二套 4 码本（32 质心）RVQ 编解码器，并进一步叠加 $20\,\mathrm{dB}$ 白噪声。报告嵌入 SNR、重编码 SNR 及干净、纯重编码与“重编码 + 噪声”三种条件下的 BER 与 $p$ 值。</p>
+<p><strong>参考答案</strong>：潜空间脏纸编码的嵌入信噪比为 $18.02\,\mathrm{dB}$，经未见 4 层 RVQ 重编码后语音重建信噪比保持 $21.98\,\mathrm{dB}$。在干净状态与纯未见 RVQ 重编码后，16 比特载荷均实现精确零误码存活，即 $\mathrm{BER} = 0.0$、$p_{\mathrm{val}} = 1.526 \times 10^{-5}$。</p>
+<p>即使在未见 RVQ 之后再叠加 $20\,\mathrm{dB}$ 白高斯噪声，误比特率仍控制在 $\mathrm{BER} = 0.125$（仅 2 比特出错），显著性保持 $p_{\mathrm{val}} = 0.00209$（$\lt  0.003$）。将水印锚定在编解码器必然保留的感知低频潜子空间内，是跨越神经重编码清洗攻击的治本方案。</p>
+<p><a id="e16-10"></a></p>
+<h4 id="e16-10-heading">E16-10：Redwing 图拉普拉斯离散词元水印谱衰减定理核验</h4>
+<p><strong>题目</strong>：在 $V = 32$ 词元、4 声学簇的重分词马尔可夫图上，设簇内转移概率 $0.90$、驻留概率 $0.40$、序列长 $L = 240$、偏置 $1.6$ 与重分词 $r = 2$ 步。按<a class="eq-ref" href="#eq-16-16">式 (16-16)</a>～<code>(16-18)</code> 校验最小非平凡特征值 $\lambda_2$、两步理论衰减因子与特征恒等式残差，并对比 Redwing 谱水印与朴素随机哈希在重分词前后的狄利克雷能量、词元改写率与检测 $z$-分数。</p>
+<p><strong>参考答案</strong>：归一化图拉普拉斯矩阵的最小非平凡特征值为 $\lambda_2 = 0.06933$，两步重分词的理论特征衰减因子为 $(1 - \gamma\lambda_2)^2 = 0.91854$，与矩阵幂次直接计算的特征恒等式残差仅为 $8.46 \times 10^{-16}$。Redwing 沿低频菲德勒特征向量划分绿名单，狄利克雷能量低至 $0.0947$，远小于随机哈希的高频震荡能量 $0.9766$。</p>
+<p>当 2 步重分词把高达 $82.92\%$ 的离散词元 ID 彻底改写后，朴素随机哈希的检测 $z$-分数由干净时的 $9.553$ 崩塌至 $0.645$（完全失效）；而 Redwing 凭借声学簇内绿名单平滑性，仅从 $8.779$ 缓降至 $6.971$，保持极高统计显著性。</p>
+<p><a id="e16-11"></a></p>
+<h4 id="e16-11-heading">E16-11：★ 重编码香农水印容量对比与 PartialSpoof Platt 概率校准</h4>
+<p><strong>题目</strong>：按<a class="eq-ref" href="#eq-16-20">式 (16-20)</a>～<code>(16-22)</code> 对比相同 RVQ 重编码下的两类香农水印容量及倍率：高频波形信道带宽 $2000\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = -14\,\mathrm{dB}$，低频潜空间信道带宽 $1200\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = +6\,\mathrm{dB}$。再按<a class="eq-ref" href="#eq-16-23">式 (16-23)</a>～<code>(16-25)</code> 利用目标域 4 条样本拟合 Platt 参数 $(a, b)$，评估跨域 PartialSpoof 的期望校准误差（ECE）改善。</p>
+<p><strong>参考答案</strong>：重编码后高频波形信道遭受严重信噪比坍塌，香农水印容量仅余 $56.32\,\mathrm{bps}$；而潜空间信道虽然带宽略窄，但有效信噪比高出 $20\,\mathrm{dB}$，容量跃升至 $1389.87\,\mathrm{bps}$，是高频波形信道的 $24.68\times$，从信息论底层解释了 <a href="#e16-08">E16-08</a> 与 <a href="#e16-09">E16-09</a> 的命运分叉。</p>
+<p>在跨域局部伪造检测中，仅凭 4 条目标域校准语音拟合出的 Platt 缩放参数（$a = 7.079, b = 14.893$），即将域外预期校准误差 ECE 由 $0.2003$ 大幅压低至 $0.0137$，使滞回状态机的双阈值在未知编辑模型上重新对齐。</p>
+<p><a id="e16-12"></a></p>
+<h4 id="e16-12-heading">E16-12：PeakNetFP 稀疏频谱峰点云指纹抗变速检索验证</h4>
+<p><strong>题目</strong>：在 5 首多事件冲击合成曲库上叠加 $12\,\mathrm{dB}$ 白噪声，分别施加 $0.75\times$、$1.00\times$ 与 $1.35\times$ 三档保音高变速变换。报告第 0 首曲目提取的频谱峰点数与三元组哈希数，并按<a class="eq-ref" href="#eq-16-19">式 (16-19)</a> 对比经典固定时间差 $\Delta t$ Shazam 哈希与时间尺度不变 PeakNetFP 峰三元组在各变速档的 Top-1 检索命中率。</p>
+<p><strong>参考答案</strong>：第 0 首音频提取出 $15$ 个显著频谱峰，构造出 $270$ 条基于对数时间比 $\rho_{ijk} = \ln\frac{t_k - t_i}{t_j - t_i}$ 的尺度不变峰三元组哈希。</p>
+<p>原速（$1.00\times$）下两者均实现 $100.0\%$ Top-1 命中。但一旦施加 $0.75\times$ 减速或 $1.35\times$ 加速，固定 $\Delta t$ 线性偏移令经典 Shazam 哈希在两端双双跌至 $0.0\%$（三档均值仅 $33.33\%$）；PeakNetFP 峰三元组因变速因子 $s$ 在比值分子分母严格消去，在全部三档均保持 $100.0\%$ Top-1 检索命中率。</p>
+<p><a id="e16-13"></a></p>
+<h4 id="e16-13-heading">E16-13：McAdams 声道极点弯曲匿名化与隐私–可懂度权衡曲线</h4>
+<p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-16-26">式 (16-26)</a>～<code>(16-29)</code> 在 16 阶 LPC 全极点声道模型上实施 McAdams 匿名化，首先验证恒等变换 $\alpha = 1.00$ 的波形重构误差；随后在 VoicePrivacy 无知攻击者协议下扫描 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$，记录说话人验证 EER、$\alpha = 0.82$ 时的同人余弦相似度以及语音可懂度代理曲线。</p>
+<p><strong>参考答案</strong>：当 $\alpha = 1.00$ 时，极点相角不变、滤波比 $A(e^{\mathrm{j}\omega})/\tilde{A}(e^{\mathrm{j}\omega}) \equiv 1$，重构最大绝对误差仅达机器精度 $1.11 \times 10^{-16}$。</p>
+<p>随着 $\alpha$ 逐步下调（共振峰系统性迁移），隐私保护强度与可懂度呈现清晰的帕累托权衡：$\alpha = 1.00$ 与 $0.92$ 时 ASV EER 仍为 $0.0\%$（可懂度 $1.0000 \to 0.9860$）；降至 $\alpha = 0.82$ 时同人余弦压至 $0.8471$、EER 跃升至 $60.0\%$ 且可懂度仍保持 $0.9367$；继续压至 $\alpha = 0.72$ 时 EER 升至 $80.0\%$，但可懂度回落至 $0.8673$。实战选型宜在 $0.80\text{–}0.85$ 甜点区间配合半知攻击者复核。</p>
+<p><a id="e16-14"></a></p>
+<h4 id="e16-14-heading">E16-14：2026 年底全球音频 AI 法规合规矩阵自动审计</h4>
+<p><strong>题目</strong>：针对 2026-12-07 生效法规基线，利用合规审计引擎核查以下五套跨区音频产品配置的合规状态：（1）欧盟职场语音情感识别；（2）欧盟已过宽限期的旧合成对话代理（仅带 C2PA 元数据、缺鲁棒水印）；（3）中国合成播客（仅显式提示、缺 GB 45438-2025 隐式元数据）；（4）美国未获同意 AI 外呼并私存声纹与克隆第三方声音；（5）满足欧中美全套要求的合规栈，并确认美国联邦 <code>NO FAKES Act (S.4591)</code> 的立法状态。</p>
+<p><strong>参考答案</strong>：合规矩阵逐项输出明确法律判定：欧盟职场情绪识别直接触犯《欧盟人工智能法案》第 5 条红线，判为 <code>PROHIBITED</code>；欧盟合成代理因第 50 条旧模型宽限期已于 2026-12-02 届满且缺失双层鲁棒水印，判为 <code>NON_COMPLIANT</code>；中国合成播客因缺省强制国标 <code>GB 45438-2025</code> 隐式元数据，判为 <code>NON_COMPLIANT</code>。</p>
+<p>美国外呼配置同时触发 $3$ 项现行法违规（TCPA 未获同意 AI 外呼、BIPA 未签书面声纹授权、无许可克隆第三方声音），且引擎准确标注联邦 <code>NO FAKES Act</code> 处于待决未生效状态（<code>PENDING_NOT_ENACTED</code>）；唯有同步落齐显隐双标识、鲁棒水印与书面同意链的第五套全球栈获判 <code>COMPLIANT</code>。</p>
 <hr />
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
 <ol>
@@ -858,9 +1031,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <li>国家互联网信息办公室等四部门 (2025). 《人工智能生成合成内容标识办法》与强制性国家标准 <strong>GB 45438-2025</strong>《网络安全技术 人工智能生成合成内容标识方法》（2025-09-01 施行）。</li>
 <li>U.S. Federal Communications Commission (2024–2026), <em>TCPA Declaratory Ruling on AI-Generated Voices in Robocalls</em>; Illinois <em>Biometric Information Privacy Act (BIPA, 740 ILCS 14 §15)</em>; Tennessee <em>ELVIS Act</em> (effective 2024-07-01); U.S. 119th Congress <em>NO FAKES Act of 2026</em> (<code>S.4591</code> / <code>H.R.8915</code>, unanimously advanced by Senate Judiciary 2026-06-18, pending full congressional passage as of 2026-12-07).</li>
 </ol>
+    </div>
     <nav class="pager" aria-label="章节翻页"><a href="15_continuous-and-diffusion-audio-lm.html">← 第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f4e59cb7439</code>
+      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
     </footer>
   </main>
 </div>
@@ -967,9 +1141,9 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
         /^E\d{2}-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
-        /^(参考答案|解答|答案|解(?=[：:。.\s]|$))/.test(strongText);
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
-        /^(题目|问题|思考题)/.test(strongText);
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
       paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
       paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
@@ -978,7 +1152,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
       const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
       const isWorked = !hasExId && heading.tagName === "H3" &&
-        (/^(算例\s*\d|例\s*\d)/.test(text) || /完整手算/.test(text));
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", hasExId);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
     }
@@ -986,7 +1160,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
       const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
-      const startsQuestion = /^思考题[：:]/.test(scopeRoot.textContent.trim());
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
         card.className = "tutorial-exercise-card";
@@ -1050,7 +1224,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     }
     ready = true;
     const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
-    window.ArrayTutorialLayout.lastRun = result;
+    window.OmniTutorialLayout.lastRun = result;
     return result;
   }
 
@@ -1064,8 +1238,47 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     });
   }
 
-  window.ArrayTutorialLayout = {apply, lastRun: null};
+  window.OmniTutorialLayout = {apply, lastRun: null};
   window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  function syncLangPillHash() {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", location.hash ? base + location.hash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    if (link && location.hash && !link.hash) link.hash = location.hash;
+  });
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate

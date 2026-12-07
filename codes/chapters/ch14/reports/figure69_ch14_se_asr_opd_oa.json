@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "figure": "fig69_ch14_se_asr_opd_oa.png",
+  "chapter": "ch14",
+  "seed": 1403,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+  },
+  "metrics": {
+    "raw_sdr_db": 3.0,
+    "nonlin_sdr_db": 11.43,
+    "nonlin_absdr_db": 2.15,
+    "mvdr_sdr_db": 13.01,
+    "oa_best_alpha": 0.48,
+    "oa_best_wer_pct": 13.15,
+    "pure_se_wer_pct": 20.85
+  }
+}

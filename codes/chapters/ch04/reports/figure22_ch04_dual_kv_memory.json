@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "figure": "fig22_ch04_dual_kv_memory.png",
+  "chapter": "ch04",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "concurrency": 8,
+    "deltanet_const_gib": 0.2109375,
+    "at_30min_gib": {
+      "dual_full": 29.33349609,
+      "hybrid_3to1": 7.54431152,
+      "moshi_cap": 11.71875,
+      "moshi_uncapped": 87.890625
+    },
+    "at_60min_gib": {
+      "dual_full": 58.66699219,
+      "hybrid_3to1": 14.87768555,
+      "moshi_cap": 11.71875,
+      "moshi_uncapped": 175.78125
+    }
+  }
+}

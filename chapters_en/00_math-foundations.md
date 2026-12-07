@@ -954,12 +954,9 @@ Check every boundary point and cross-repository convention in Eq. (0-26):
 >
 > **Part 2 (1D marginal Gaussian OT transport & CFG overshoot)**: Transport $\mathcal{N}(0, 1)$ to $\mathcal{N}(\mu, \sigma_1^2)$ with $\sigma_1 = 0.5$, unconditional mean $\mu_u = 0.0$, and conditional mean $\mu_c = 2.0$. The exact marginal OT velocity is $v(x, \tau; \mu) = \mu - \frac{1 - \sigma_1}{1 - (1 - \sigma_1)\tau}(x - \tau \mu) = \mu - \frac{0.5}{1 - 0.5\tau}(x - \tau \mu)$. Starting at $x_0 = -1.0$ with $N = 2$ Euler steps ($\Delta\tau = 0.5$):
 >
-> - **Unguided ($w_{\mathrm{cfg}} = 1.0$)**:
->   Step 1 ($\tau = 0.0$): $v_c = 2.0 - 0.5(-1.0) = 2.5000$, $x_{0.5} = -1.0 + 0.5 \times 2.5000 = \mathbf{0.2500}$.
->   Step 2 ($\tau = 0.5$): $v_c = 2.0 - \frac{0.5}{0.75}(0.25 - 1.0) = 2.0 - (-0.5) = 2.5000$ (constant velocity!), $x_1 = 0.25 + 0.5 \times 2.5000 = \mathbf{1.5000}$. Against the exact OT endpoint $\mu_c + \sigma_1 x_0 = 2.0 + 0.5(-1.0) = 1.5000$, **discretization error is strictly zero**.
-> - **Strong guidance ($w_{\mathrm{cfg}} = 2.0$)**:
->   Step 1 ($\tau = 0.0$): $v_u = 0 - 0.5(-1.0) = 0.5000$, $v_c = 2.5000$, $\tilde{v} = 0.5 + 2.0(2.5 - 0.5) = 4.5000$, $x_{0.5} = -1.0 + 0.5 \times 4.5000 = \mathbf{1.2500}$.
->   Step 2 ($\tau = 0.5$): $v_u = 0 - \frac{0.5}{0.75}(1.25) = -0.8333$, $v_c = 2.0 - \frac{0.5}{0.75}(1.25 - 1.0) = 1.8333$, $\tilde{v} = -0.8333 + 2.0(1.8333 + 0.8333) = 4.5000$, $x_1 = 1.25 + 0.5 \times 4.5000 = \mathbf{3.5000}$.
+> - **Unguided ($w_{\mathrm{cfg}} = 1.0$)**: Step 1 ($\tau = 0.0$) gives $v_c = 2.0 - 0.5(-1.0) = 2.5000$ and $x_{0.5} = -1.0 + 0.5 \times 2.5000 = \mathbf{0.2500}$; Step 2 ($\tau = 0.5$) gives $v_c = 2.0 - \frac{0.5}{0.75}(0.25 - 1.0) = 2.0 - (-0.5) = 2.5000$ (constant velocity!) and $x_1 = 0.25 + 0.5 \times 2.5000 = \mathbf{1.5000}$. Against the exact OT endpoint $\mu_c + \sigma_1 x_0 = 2.0 + 0.5(-1.0) = 1.5000$, **discretization error is strictly zero**.
+>
+> - **Strong guidance ($w_{\mathrm{cfg}} = 2.0$)**: Step 1 ($\tau = 0.0$) gives $v_u = 0 - 0.5(-1.0) = 0.5000$, $v_c = 2.5000$, $\tilde{v} = 0.5 + 2.0(2.5 - 0.5) = 4.5000$, and $x_{0.5} = -1.0 + 0.5 \times 4.5000 = \mathbf{1.2500}$; Step 2 ($\tau = 0.5$) gives $v_u = 0 - \frac{0.5}{0.75}(1.25) = -0.8333$, $v_c = 2.0 - \frac{0.5}{0.75}(1.25 - 1.0) = 1.8333$, $\tilde{v} = -0.8333 + 2.0(1.8333 + 0.8333) = 4.5000$, and $x_1 = 1.25 + 0.5 \times 4.5000 = \mathbf{3.5000}$.
 
 Comparing those two endpoints is eye-opening: $w_{\mathrm{cfg}} = 1.0$ lands squarely within $1\sigma_1$ of $\mathcal{N}(2.0, 0.5^2)$ at $1.50$, whereas $w_{\mathrm{cfg}} = 2.0$ slingshots the sample out to $3.50$ ($+3\sigma_1$ beyond the mean). In Mel spectrogram synthesis, such overshoot saturates high-frequency energy and triggers harsh metallic ringing and hiss through the neural vocoder.
 
@@ -997,83 +994,197 @@ The table below maps all 26 numbered equations in this chapter to downstream cor
 
 <a name="sec-0-6-2"></a>
 
-### 0.6.2 16 Zero-GPU Foundation Exercises & Exact Numerical Verification (E00-01 to E00-16)
+### 0.6.2 Chapter Exercises (E00-01 to E00-16)
 
-Run the following command from the repository root to execute all 16 exercises deterministically on CPU in under half a second and compare your pencil-and-paper results:
+This section collects all 16 deterministic zero-GPU exercises for Chapter 0 in their original `E00-01`–`E00-16` order. To support progressive self-testing without changing any ID or anchor, the table below organizes them into two tiers:
+
+| Tier | Recommended Exercises | Core Topics Covered |
+|---|---|---|
+| **Core & Foundational Exercises** | `E00-01`–`E00-09`, `E00-11`, `E00-12`, `E00-14` | PCM SQNR & decibels, stable Softmax/CE/PPL, KL asymmetry, STFT COLA perfect reconstruction, Log-Mel spectrograms, wav2vec 2.0 & Mimi receptive fields, causal attention, GQA & KV cache, 2-stage RVQ, FSQ mixed-radix coding, and Delay Pattern grids |
+| **★ Advanced & Frontier Exercises** | `E00-10`, `E00-13`, `E00-15`, `E00-16` | 1D RoPE relative shift invariance & 3D TMRoPE audio-video clock sync, 3-frame exact CTC forward DP, OT-CFM Euler straight-line exactness & CFG boundaries, and Gate 2 end-to-end integration (Log-Mel → Delay Grid → Causal KV memory) |
+
+> **Scope & Reproduction Note**: All 16 exercises are verified deterministically in pure NumPy by [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) and [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py); shared environment and listening conventions appear in the [15-Minute Quickstart](00a_quickstart.md). Run the command below from the repository root to check every answer on CPU in under half a second:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 ```
 
-Each exercise statement, derivation key, and verified script value is listed below (implemented in [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py) and [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py)):
+<a id="e00-01"></a>
 
-1. **`E00-01` (PCM SQNR and power vs. amplitude dB)**: Using Eqs. (0-2) and (0-4), compute full-scale sinusoidal SQNR for $8\ \mathrm{bit}$ and $16\ \mathrm{bit}$ uniform PCM, plus dB values for a $2\times$ power ratio and $2\times$ equal-impedance amplitude ratio.
-   - **Derivation & exact values**: $6.0206 \times 8 + 1.7609 = \mathbf{49.9257\ \mathrm{dB}}$, $6.0206 \times 16 + 1.7609 = \mathbf{98.0905\ \mathrm{dB}}$; $10\log_{10} 2 = \mathbf{3.0103\ \mathrm{dB}}$, $20\log_{10} 2 = \mathbf{6.0206\ \mathrm{dB}}$.
+#### E00-01: Why Does Each PCM Bit Add 6.02 dB While Power and Amplitude Differ by 2×?
 
-2. **`E00-02` (Stable Softmax shift invariance, cross-entropy & perplexity)**: For logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ (target index $0$), compute $p_0$, maximum absolute error after shifting all logits by $+1000.0$, cross-entropy, and perplexity.
-   - **Derivation & exact values**: By Anchor Calculation 0-1, shifted partition sum $Z = 1 + e^{-1} + e^{-2} = 1.503215$, giving $p_0 = 1 / Z = \mathbf{0.665241}$, shift error $\mathbf{0.0}$, $\mathcal{L}_{\mathrm{CE}} = \ln Z = \mathbf{0.407606\ \mathrm{nats}}$, and $\mathrm{PPL} = e^{\mathcal{L}_{\mathrm{CE}}} = \mathbf{1.503215}$.
+Using Eqs. (0-2) and (0-4), compute the theoretical full-scale sinusoidal signal-to-quantization-noise ratio (SQNR, in $\mathrm{dB}$) for $8$-bit and $16$-bit uniform linear PCM. Then compute the decibel equivalents of a $2\times$ power ratio and a $2\times$ equal-impedance amplitude ratio, explaining why the two logarithmic prefactors differ by a factor of two.
 
-3. **`E00-03` (KL divergence asymmetry check)**: Compute forward $D_{\mathrm{KL}}(p \| q)$ and reverse $D_{\mathrm{KL}}(q \| p)$ for binary distributions $p = [0.8, 0.2]^\top$ and $q = [0.5, 0.5]^\top$.
-   - **Derivation & exact values**: $D_{\mathrm{KL}}(p \| q) = 0.8\ln 1.6 + 0.2\ln 0.4 = \mathbf{0.192745\ \mathrm{nats}}$; $D_{\mathrm{KL}}(q \| p) = 0.5\ln(0.625 \times 2.5) = \mathbf{0.223144\ \mathrm{nats}}$, directly confirming asymmetry.
+**Reference Answer**: Substituting $B = 8$ and $B = 16$ into $\mathrm{SQNR}_{\mathrm{dB}} = 6.0206\,B + 1.7609$ gives an SQNR of $\mathbf{49.9257\ \mathrm{dB}}$ for $8$-bit uniform PCM and $\mathbf{98.0905\ \mathrm{dB}}$ for $16$-bit uniform PCM. Every extra bit adds $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$ (so $8$ extra bits add $+48.1648\ \mathrm{dB}$).
 
-4. **`E00-04` (STFT → inverse STFT Hann COLA perfect reconstruction)**: At $16\ \mathrm{kHz}$, synthesize a $1680 = 400 + 8 \times 160$-sample two-tone signal ($440\ \mathrm{Hz}$ sine plus $0.5\times$ $1000\ \mathrm{Hz}$ cosine), apply real STFT ($N_{\mathrm{fft}} = 400$, $H = 160$) and WOLA inversion via Eq. (0-9), and check maximum absolute error over interior interval $[400, 1280)$.
-   - **Derivation & exact values**: Non-negative bins $= 400 / 2 + 1 = 201$, frames $= 1 + (1680 - 400) / 160 = 9$, giving shape **`(201, 9)`**; maximum interior error is **`6.661338e-16`** (double-precision machine zero).
+Decibels always measure power ratios: doubling power yields $10\log_{10} 2 \approx \mathbf{3.0103\ \mathrm{dB}}$, whereas doubling amplitude at equal impedance quadruples power and yields $20\log_{10} 2 \approx \mathbf{6.0206\ \mathrm{dB}}$. Boundary condition: this SQNR formula assumes a full-scale input with uniform white quantization error; quiet speech $20\ \mathrm{dB}$ below full scale loses $20\ \mathrm{dB}$ of effective SQNR.
 
-5. **`E00-05` (Log-Mel spectrogram shape and frame rate)**: Pass the $16\ \mathrm{kHz}$ signal above through an $80$-band HTK Mel filterbank ($N_{\mathrm{fft}} = 400, H = 160$) and find output shape and frame rate.
-   - **Derivation & exact values**: $80$ Mel bands by $9$ frames gives shape **`(80, 9)`**; frame rate $f_{\mathrm{stft}} = 16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$.
+<a id="e00-02"></a>
 
-6. **`E00-06` (wav2vec 2.0 7-layer convolutional stride and receptive field)**: Apply Eq. (0-11) to compute cumulative stride, receptive field, and output frame rate for wav2vec 2.0's 7-layer encoder at $16\ \mathrm{kHz}$.
-   - **Derivation & exact values**: From §0.2.3 Case A, cumulative stride is $\mathbf{320}$ samples ($20\ \mathrm{ms}$), receptive field is $\mathbf{400}$ samples ($25\ \mathrm{ms}$), and frame rate is $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$.
+#### E00-02: Why Is Numerically Stable Softmax Invariant to Additive Shifts?
 
-7. **`E00-07` (Mimi SEANet 5-stage downsampling stride and receptive field)**: Apply Eq. (0-11) to Mimi's five strides $(4, 5, 6, 8, 2)$ and kernels $(8, 10, 12, 16, 4)$ at $24\ \mathrm{kHz}$.
-   - **Derivation & exact values**: From §0.2.3 Case B, cumulative stride is $4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1920}$ samples, frame rate is $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$, and receptive field is $\mathbf{4944}$ samples ($206.0\ \mathrm{ms}$).
+Given logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with target class index $0$, use Eqs. (0-5) and (0-6) to compute the leading probability $p_0$, cross-entropy loss $\mathcal{L}_{\mathrm{CE}}$ (in $\mathrm{nats}$), and perplexity $\mathrm{PPL}$. Then add $+1000.0$ to every entry of $\mathbf{z}$ and verify the maximum absolute discrepancy after max-shift stabilization.
 
-8. **`E00-08` ($2 \times 2$ causal scaled dot-product attention)**: For $\mathbf{Q} = \mathbf{K} = \mathbf{I}_2$ and $\mathbf{V} = \begin{bmatrix}10 & 0\\ 0 & 20\end{bmatrix}$ with causal masking, find row-$0$ weights $w_{0,0}, w_{0,1}$ and first output coordinate.
-   - **Derivation & exact values**: Masking $s = 1$ with $-\infty$ yields $w_{0,0} = \mathbf{1.0}$, $w_{0,1} = \mathbf{0.0}$, and row-$0$ first entry $\mathbf{10.0}$; row $1$ has weights $[0.330238, 0.669762]$ and output $[3.302385, 13.395231]$.
+**Reference Answer**: Subtracting $m = 2.0$ shifts the logits to $[0.0, -1.0, -2.0]^\top$, yielding partition sum $Z = 1 + e^{-1} + e^{-2} \approx 1.503215$. This gives $p_0 = 1 / Z \approx \mathbf{0.665241}$ (with $p_1 \approx 0.244728$ and $p_2 \approx 0.090031$), cross-entropy loss $\mathcal{L}_{\mathrm{CE}} = -\ln p_0 = \ln Z \approx \mathbf{0.407606\ \mathrm{nats}}$, and perplexity $\mathrm{PPL} = e^{\mathcal{L}_{\mathrm{CE}}} = Z \approx \mathbf{1.503215}$.
 
-9. **`E00-09` (GQA head sharing and KV-cache memory)**: With $H_q = 4, H_{\mathrm{kv}} = 2$, KV group $0$ values all $1.0$, and KV group $1$ values all $5.0$, verify outputs for query heads $0$ and $2$; then compute KV memory via Eq. (0-13) for $L = 32, H_{\mathrm{kv}} = 8, d_h = 128, S = 4096, B = 1, b_{\mathrm{elem}} = 2$.
-   - **Derivation & exact values**: Each group has $g = 2$ query heads, so head $0$ outputs $\mathbf{1.0}$ and head $2$ outputs $\mathbf{5.0}$; KV memory is $2 \times 32 \times 8 \times 4096 \times 128 \times 2 / 2^{20} = \mathbf{512.0\ \mathrm{MiB}}$.
+Adding any constant $c = 1000.0$ raises the maximum to $m + c$, so every difference $(z_k + c) - (m + c) = z_k - m$ remains bit-for-bit identical and the maximum absolute probability error is strictly $\mathbf{0.0}$. Without max-subtraction, evaluating $e^{1002}$ overflows IEEE 754 double precision to `inf`, producing `inf / inf = NaN`.
 
-10. **`E00-10` (1D RoPE shift invariance and 3D TMRoPE clock ticks)**: Verify RoPE inner-product discrepancy between $(0, 3)$ and $(7, 10)$ for $\mathbf{a} = [1, 2, -1, 0.5]^\top$ and $\mathbf{b} = [0.5, -1.5, 2, 1]^\top$; compute audio and video tick sequences over $2.0\ \mathrm{s}$ at $25\ \mathrm{Hz}$ audio, $2\ \mathrm{fps}$ video, and $40\ \mathrm{ms}$ ticks.
-    - **Derivation & exact values**: From Anchor Calculation 0-2, both inner products equal $1.388447$ with discrepancy **`4.440892e-16`**; audio produces **`50`** ticks and video maps to **`[0, 12, 25, 38]`**.
+<a id="e00-03"></a>
 
-11. **`E00-11` (Two-stage RVQ indices and zero residual)**: Quantize $\mathbf{z}^{(0)} = [1.2, -0.8]^\top$ and $\mathbf{z}^{(1)} = [-0.9, 1.1]^\top$ using $\mathcal{C}_1 = \{[1,-1]^\top, [-1,1]^\top\}$ and $\mathcal{C}_2 = \{[0.2, 0.2]^\top, [0.1, 0.1]^\top\}$; find indices and final MSE.
-    - **Derivation & exact values**: From Anchor Calculation 0-3 Part 1, indices are $(0, 0)$ and $(1, 1)$ with exact reconstruction $\mathrm{MSE} = \mathbf{0.0}$.
+#### E00-03: Why Does Swapping the Arguments of KL Divergence Change Its Value?
 
-12. **`E00-12` (FSQ implicit vocabulary and mixed-radix encoding)**: Compute implicit vocabularies for S3Tokenizer-style $[3]^8$ and NeuCodec-style $[8, 8, 8, 8, 4, 4]$, and encode $[0, 0, 0]^\top$ and $[5, 5, 5]^\top$ under $L = [3, 3, 3]$.
-    - **Derivation & exact values**: $3^8 = \mathbf{6561}$ and $8^4 \times 4^2 = \mathbf{65536}$; from Anchor Calculation 0-3 Part 3 with strides $[9, 3, 1]$, token IDs are **`[13, 26]`**.
+Take two binary probability distributions $p = [0.8, 0.2]^\top$ and $q = [0.5, 0.5]^\top$. Using Eq. (0-7), evaluate both the forward divergence $D_{\mathrm{KL}}(p \| q)$ and the reverse divergence $D_{\mathrm{KL}}(q \| p)$ in $\mathrm{nats}$, and explain what this asymmetry implies for audio model distillation and reinforcement learning regularization.
 
-13. **`E00-13` (3-frame CTC forward DP vs. brute force)**: Over $\{\varnothing, \mathrm{a}\}$ with frame probabilities $[0.5, 0.5]$, $[0.4, 0.6]$, $[0.7, 0.3]$, compute marginal probability of `"a"` via log-space DP (Eq. (0-21)) and complement enumeration.
-    - **Derivation & exact values**: From Anchor Calculation 0-4, forward DP yields $0.24 + 0.56 = \mathbf{0.8}$ and complement gives $1 - 0.14 - 0.06 = \mathbf{0.8}$, with error strictly **`0.0`**.
+**Reference Answer**: Weighting log-ratios by $p$ gives the forward KL divergence:
 
-14. **`E00-14` (MusicGen delay-pattern scheduling grid)**: Build the delay grid ($\Delta_q = q - 1$) for $T = 4$ frames and $Q = 4$ codebooks; report grid shape and source-frame indices at steps $0$ and $3$.
-    - **Derivation & exact values**: From §0.4.2, total steps equal $4 + 4 - 1 = 7$ giving shape **`(7, 4)`**; step $0$ is **`[0, -1, -1, -1]`** and steady-state step $3$ is **`[3, 2, 1, 0]`**.
+$$
+D_{\mathrm{KL}}(p \| q) = 0.8\ln\!\left(\frac{0.8}{0.5}\right) + 0.2\ln\!\left(\frac{0.2}{0.5}\right) = 0.8\ln 1.6 + 0.2\ln 0.4 \approx \mathbf{0.192745\ \mathrm{nats}}.
+$$
 
-15. **`E00-15` (OT-CFM 1D Euler exactness and CFG boundary)**: Integrate $x_0 = -1.0 \to x_1 = 3.0$ in $4$ Euler steps, and evaluate CFG velocity for $v_c = 2.0, v_u = 0.5$ at $w_{\mathrm{cfg}} = 1.0$ and $3.0$.
-    - **Derivation & exact values**: From Anchor Calculation 0-5 Part 1, Euler reaches **`3.0`** exactly; CFG velocity equals **`2.0`** at $w_{\mathrm{cfg}} = 1.0$ and **`5.0`** at $w_{\mathrm{cfg}} = 3.0$.
+Weighting by $q$ instead yields the reverse KL divergence:
 
-16. **`E00-16` (End-to-end Gate 2 integration: Log-Mel → Delay Grid → Causal KV Memory)**: Extract a $16$-band Log-Mel spectrogram from `E00-04`'s $1680$-sample signal, schedule it through a $Q = 4$ delay pattern, and compute total KV-cache bytes for $L = 12, H_{\mathrm{kv}} = 4, d_h = 64, B = 1, b_{\mathrm{elem}} = 2$.
-    - **Derivation & exact values**: Log-Mel yields $T = \mathbf{9}$ frames; the $Q = 4$ delay pattern expands this to $S = 9 + 4 - 1 = \mathbf{12}$ steps; Eq. (0-13) gives $2 \times 12 \times 1 \times 4 \times 12 \times 64 \times 2 = \mathbf{147{,}456\ \mathrm{bytes}}$ (exactly $144.0\ \mathrm{KiB}$).
+$$
+D_{\mathrm{KL}}(q \| p) = 0.5\ln\!\left(\frac{0.5}{0.8}\right) + 0.5\ln\!\left(\frac{0.5}{0.2}\right) = 0.5\ln(0.625 \times 2.5) \approx \mathbf{0.223144\ \mathrm{nats}}.
+$$
 
-The full deterministic terminal summary is reproduced below for line-by-line checking:
+The gap of $0.030399\ \mathrm{nats}$ confirms that KL divergence is asymmetric and not a true metric. Minimizing forward KL encourages mode-covering behavior across the target support, whereas minimizing reverse KL favors mode-seeking concentration around a dominant peak, so distillation and RL penalties must specify direction explicitly.
 
-```text
-  E00-01: {'sqnr_8bit_db': 49.9257, 'sqnr_16bit_db': 98.0905, 'power_2x_db': 3.0103, 'amp_2x_db': 6.0206}
-  E00-02: {'p0': 0.665241, 'shift_err': 0.0, 'ce_nats': 0.407606, 'ppl': 1.503215}
-  E00-03: {'kl_pq': 0.192745, 'kl_qp': 0.223144}
-  E00-04: {'spec_shape': [201, 9], 'interior_max_err': 6.661338147750939e-16}
-  E00-05: {'mel_shape': [80, 9], 'frame_rate_hz': 100.0}
-  E00-06: {'cum_stride_samples': 320, 'receptive_field_samples': 400, 'frame_rate_hz': 50.0}
-  E00-07: {'mimi_stride': 1920, 'mimi_hz': 12.5, 'mimi_rf_samples': 4944}
-  E00-08: {'w00': 1.0, 'w01_masked': 0.0, 'out0_x': 10.0}
-  E00-09: {'head0_val': 1.0, 'head2_val': 5.0, 'kv_mib': 512.0}
-  E00-10: {'rope_shift_err': 4.440892098500626e-16, 'aud_ticks': 50, 'vid_ticks': [0, 12, 25, 38]}
-  E00-11: {'indices': [[0, 0], [1, 1]], 'mse_after_q2': 0.0}
-  E00-12: {'s3_vocab': 6561, 'neucodec_vocab': 65536, 'toy_ids': [13, 26]}
-  E00-13: {'ctc_dp_prob': 0.8, 'ctc_brute_prob': 0.8, 'err': 0.0}
-  E00-14: {'grid_shape': [7, 4], 'step0': [0, -1, -1, -1], 'step3': [3, 2, 1, 0]}
-  E00-15: {'euler_end': 3.0, 'cfg_w1': 2.0, 'cfg_w3': 5.0}
-  E00-16: {'mel_frames': 9, 'delayed_steps': 12, 'kv_bytes': 147456}
-```
+<a id="e00-04"></a>
+
+#### E00-04: How Do Hann-Windowed STFT and WOLA Achieve Machine-Zero Reconstruction?
+
+At $f_s = 16\ \mathrm{kHz}$, synthesize a $1680$-sample ($400 + 8 \times 160$) two-tone signal $x[n] = \sin(2\pi \cdot 440\,n / f_s) + 0.5\cos(2\pi \cdot 1000\,n / f_s)$. Compute its one-sided real STFT with a periodic Hann window of length $N_{\mathrm{fft}} = 400$ ($25\ \mathrm{ms}$) and hop $H = 160$ ($10\ \mathrm{ms}$), invert via Eq. (0-9) WOLA, and find the spectrogram dimensions and maximum absolute error over interior interval $[400, 1280)$.
+
+**Reference Answer**: One-sided frequency bins equal $N_{\mathrm{fft}} / 2 + 1 = 400 / 2 + 1 = 201$, and unpadded complete frames equal $1 + (1680 - 400) / 160 = 9$, giving a complex spectrogram of shape $\mathbf{201 \times 9}$. At hop $H = 160$ ($60\%$ overlap), the squared periodic Hann window sum $\sum_\ell w^2[n - \ell H]$ is strictly positive throughout the interior.
+
+Pointwise squared-window normalization in inverse STFT achieves a maximum interior reconstruction error of $\mathbf{6.66 \times 10^{-16}}$ (exact script value $6.661338 \times 10^{-16}$), at the double-precision rounding floor. Boundary note: the first and last $400$ samples lack full overlap, and substituting a symmetric window or omitting squared-window normalization introduces amplitude ripple.
+
+<a id="e00-05"></a>
+
+#### E00-05: Does Projecting a Power Spectrogram onto 80 Mel Bands Change Frame Rate?
+
+Pass the $16\ \mathrm{kHz}$, $1680$-sample signal from E00-04 through an $80$-band HTK triangular Mel filterbank ($N_{\mathrm{fft}} = 400$, $H = 160$, log floor $10^{-10}$) following Eq. (0-10). Determine the output Log-Mel matrix dimensions and its temporal frame rate.
+
+**Reference Answer**: Multiplying the $80 \times 201$ Mel filterbank matrix into the $201 \times 9$ STFT power spectrogram compresses only the frequency axis from $201$ linear bins to $80$ perceptual Mel bands while preserving all $9$ time frames, producing shape $\mathbf{80 \times 9}$.
+
+The temporal frame rate depends solely on sampling rate and hop size: $f_{\mathrm{stft}} = f_s / H = 16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$ ($10\ \mathrm{ms}$ per frame). Because Mel pooling discards complex phase and merges high-frequency linear bins irreversibly, waveform synthesis must rely on a neural vocoder (Chapters 3 and 6).
+
+<a id="e00-06"></a>
+
+#### E00-06: Tracing Cumulative Stride and Receptive Field in wav2vec 2.0
+
+The wav2vec 2.0 convolutional front end processes $16\ \mathrm{kHz}$ waveforms through seven 1D convolutional layers with `(kernel, stride)` pairs $(10, 5)$, $(3, 2)$, $(3, 2)$, $(3, 2)$, $(3, 2)$, $(2, 2)$, and $(2, 2)$ (all dilation $1$). Apply Eq. (0-11) layer by layer to obtain cumulative stride, receptive field (in samples and milliseconds), and output frame rate.
+
+**Reference Answer**: Starting from $S_0 = 1$ and $R_0 = 1$ with $R_\ell = R_{\ell-1} + (k_\ell - 1) S_{\ell-1}$ and $S_\ell = S_{\ell-1} s_\ell$, layer $1$ yields $R_1 = 10, S_1 = 5$. The next four $(3, 2)$ layers step through $R = 20, 40, 80, 160$ and $S = 10, 20, 40, 80$, and the final two $(2, 2)$ layers reach $R_6 = 240, S_6 = 160$ and terminal values $R_7 = \mathbf{400}$ and $S_7 = \mathbf{320}$.
+
+At $16\ \mathrm{kHz}$, a cumulative stride of $320$ samples equals $\mathbf{20.0\ \mathrm{ms}}$ (frame rate $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$), and the receptive field of $400$ samples equals $\mathbf{25.0\ \mathrm{ms}}$. Thus wav2vec 2.0's convolutional front end deliberately mirrors the classic $25\ \mathrm{ms}$ window and $20\ \mathrm{ms}$ hop of short-time speech analysis.
+
+<a id="e00-07"></a>
+
+#### E00-07: How Does Mimi Compress 24 kHz Waveforms Down to 12.5 Hz?
+
+Mimi's SEANet encoder stacks five strided 1D convolutions on $24\ \mathrm{kHz}$ audio with kernel widths $(8, 10, 12, 16, 4)$ and strides $(4, 5, 6, 8, 2)$ (all dilation $1$). Use Eq. (0-11) to compute the total downsampling factor, token frame rate, and receptive field duration, and contrast the streaming latency implications against E00-06.
+
+**Reference Answer**: Multiplying all five strides yields a total downsampling factor of $S_5 = 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1920}$ samples. At $24\ \mathrm{kHz}$, each frame spans $1920 / 24000 = 80.0\ \mathrm{ms}$, producing an exact token rate of $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$.
+
+Accumulating receptive field via Eq. (0-11) progresses through $1 \to 8 \to 44 \to 264 \to 2064 \to \mathbf{4944}$ samples, or $\mathbf{206.0\ \mathrm{ms}}$. Compared with E00-06's $50\ \mathrm{Hz}$ rate, $12.5\ \mathrm{Hz}$ shrinks sequence length by $4\times$ and quadratic attention cost by $16\times$, while committing $80.0\ \mathrm{ms}$ of inherent algorithmic framing delay per step.
+
+<a id="e00-08"></a>
+
+#### E00-08: Hand-Checking 2 × 2 Causal Scaled Dot-Product Attention
+
+Let single-head query and key matrices be $\mathbf{Q} = \mathbf{K} = \mathbf{I}_2$ ($d_k = 2$) and value matrix be $\mathbf{V} = \operatorname{diag}(10, 20)$. Apply strict upper-triangular causal masking via Eq. (0-12), then compute row-$0$ attention weights $w_{0,0}, w_{0,1}$, row-$0$'s leading output entry, and row-$1$'s full weight and output vectors.
+
+**Reference Answer**: Unmasked scaled scores equal $\mathbf{Q}\mathbf{K}^\top / \sqrt{2} = \operatorname{diag}(1/\sqrt{2}, 1/\sqrt{2})$. Causal masking sets future entry $(0, 1)$ to $-\infty$, forcing Softmax weights $w_{0,0} = \mathbf{1.0}$ and $w_{0,1} = \mathbf{0.0}$, so row $0$ outputs $[10.0, 0.0]$ with leading entry $\mathbf{10.0}$.
+
+Row $1$ attends to both positions $0$ and $1$ with scaled scores $[0, 1/\sqrt{2}] \approx [0, 0.707107]$, yielding weights $[0.330238, 0.669762]$ and output $[3.302385, 13.395231]$. Setting masked scores to $0$ instead of $-\infty$ would leave $e^0 = 1$, leaking future token $1$'s values into step $0$ and breaking autoregression.
+
+<a id="e00-09"></a>
+
+#### E00-09: How Does Grouped-Query Attention Map Query Heads and Shrink KV Memory?
+
+Consider Grouped-Query Attention (GQA) with $H_q = 4$ query heads and $H_{\mathrm{kv}} = 2$ key–value heads ($T = 3$, $d_h = 2$). All query and key entries equal $1.0$, KV group $0$ values are all $1.0$, and KV group $1$ values are all $5.0$. Find the causal outputs of query heads $0$ and $2$, then compute KV-cache VRAM (in binary $\mathrm{MiB}$) via Eq. (0-13) for $L = 32$, $H_{\mathrm{kv}} = 8$, $d_h = 128$, $S = 4096$, $B = 1$, and $b_{\mathrm{elem}} = 2$.
+
+**Reference Answer**: Each KV head serves a group of $g = H_q / H_{\mathrm{kv}} = 2$ query heads. Query heads $0$ and $1$ read KV head $0$, so any convex combination of its constant-$1.0$ values outputs $\mathbf{1.0}$; query heads $2$ and $3$ read KV head $1$ and output $\mathbf{5.0}$.
+
+By Eq. (0-13), KV-cache size equals $2 \times 32 \times 1 \times 8 \times 4096 \times 128 \times 2 = 536{,}870{,}912\ \mathrm{bytes}$, which divides by $2^{20}$ to exactly $\mathbf{512.0\ \mathrm{MiB}}$. Compared to standard multi-head attention ($H_{\mathrm{kv}} = 32$ requiring $2048\ \mathrm{MiB}$), $4:1$ grouping saves $75\%$ of long-context audio KV memory while scaling linearly with $S$.
+
+<a id="e00-10"></a>
+
+#### E00-10: Verifying 1D RoPE Shift Invariance and 3D TMRoPE Clock Alignment
+
+Take $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top$ and $\mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ with rotation base $\theta_0 = 10000$. Using Eq. (0-14), compute the 1D RoPE rotated inner products at position pairs $(0, 3)$ and $(7, 10)$ and their absolute discrepancy. Then, using Eq. (0-15) for a $2.0\ \mathrm{s}$ audio–video stream ($25\ \mathrm{Hz}$ audio, $2\ \mathrm{fps}$ video, $40\ \mathrm{ms}$ clock tick), find the audio tick count and video tick sequence.
+
+**Reference Answer**: Both $(0, 3)$ and $(7, 10)$ share relative displacement $\Delta m = 3$, and orthogonality guarantees $\mathbf{R}_{m_1}^\top \mathbf{R}_{m_2} = \mathbf{R}_{m_2 - m_1}$. Evaluating both 2D rotation blocks (Anchor Calculation 0-2) gives an inner product of $\mathbf{1.388447}$ in both cases, with double-precision discrepancy $\mathbf{4.44 \times 10^{-16}}$ (script value $4.440892 \times 10^{-16}$).
+
+On a shared $40\ \mathrm{ms}$ clock, $25\ \mathrm{Hz}$ audio steps by exactly $1$ tick per frame, yielding $\mathbf{50}$ consecutive ticks ($0, 1, \dots, 49$). Video at $2\ \mathrm{fps}$ steps by $500\ \mathrm{ms}$ ($12.5$ ticks), rounding timestamps $0, 0.5, 1.0, 1.5\ \mathrm{s}$ onto ticks $\mathbf{0, 12, 25, 38}$ so both modalities lock to wall-clock time despite a $12.5\times$ rate mismatch.
+
+<a id="e00-11"></a>
+
+#### E00-11: How Does Two-Stage RVQ Drive Residual Reconstruction Error to Zero?
+
+Given two feature frames $\mathbf{z}^{(0)} = [1.2, -0.8]^\top$ and $\mathbf{z}^{(1)} = [-0.9, 1.1]^\top$ with stage-$1$ codebook $\mathcal{C}_1 = \{[1.0, -1.0]^\top, [-1.0, 1.0]^\top\}$ and stage-$2$ codebook $\mathcal{C}_2 = \{[0.2, 0.2]^\top, [0.1, 0.1]^\top\}$, run two-stage nearest-neighbor RVQ via Eq. (0-18). Report both frames' codebook index pairs and compare per-coordinate mean-squared error (MSE) after stage $1$ and stage $2$.
+
+**Reference Answer**: At stage $1$, $\mathbf{z}^{(0)}$ is closest to $\mathbf{e}_{1,0} = [1.0, -1.0]^\top$ (index $0$), leaving residual $\mathbf{r}_1^{(0)} = [0.2, 0.2]^\top$; $\mathbf{z}^{(1)}$ is closest to $\mathbf{e}_{1,1} = [-1.0, 1.0]^\top$ (index $1$), leaving $\mathbf{r}_1^{(1)} = [0.1, 0.1]^\top$. Stage-$1$ per-coordinate MSE is $(0.2^2 + 0.2^2 + 0.1^2 + 0.1^2) / 4 = 0.025$.
+
+At stage $2$, $\mathbf{r}_1^{(0)}$ matches index $0$ and $\mathbf{r}_1^{(1)}$ matches index $1$ identically, giving index pairs $\mathbf{(0, 0)}$ and $\mathbf{(1, 1)}$. Summing both stages reconstructs the original vectors exactly, driving final MSE to $\mathbf{0.0}$ and illustrating how early RVQ stages capture coarse structure while later stages absorb shrinking residuals.
+
+<a id="e00-12"></a>
+
+#### E00-12: Implicit FSQ Vocabulary Size and Collision-Free Mixed-Radix Coding
+
+Using Eq. (0-19), compute the implicit vocabulary sizes of S3Tokenizer-style $[3]^8$ and NeuCodec-style $[8, 8, 8, 8, 4, 4]$ Finite Scalar Quantization (FSQ). Then, for a three-dimensional toy grid $L = [3, 3, 3]$, compute the single mixed-radix token IDs produced by $\tanh$-bounded rounding for inputs $[0.0, 0.0, 0.0]^\top$ and $[5.0, 5.0, 5.0]^\top$.
+
+**Reference Answer**: The implicit vocabulary is the product of per-axis levels $|\mathcal{V}| = \prod_d L_d$. S3Tokenizer-style $[3]^8$ yields $3^8 = \mathbf{6561}$ codes, while NeuCodec-style $[8, 8, 8, 8, 4, 4]$ yields $8^4 \times 4^2 = 4096 \times 16 = \mathbf{65536}$ codes (an exact $16$-bit codebook).
+
+For $L = [3, 3, 3]$, each axis has half-width $(L_d - 1)/2 = 1$, digits in $\{0, 1, 2\}$, and mixed-radix strides $(9, 3, 1)$. Input $[0.0, 0.0, 0.0]^\top$ rounds to digits $(1, 1, 1)$ with token ID $9 + 3 + 1 = \mathbf{13}$, whereas saturated $[5.0, 5.0, 5.0]^\top$ rounds to $(2, 2, 2)$ with ID $18 + 6 + 2 = \mathbf{26}$. FSQ eliminates dead-code EMA resets, provided latent variance spans each bounded axis.
+
+<a id="e00-13"></a>
+
+#### E00-13: 3-Frame Exact CTC Forward Dynamic Programming vs. Complement Enumeration
+
+Over alphabet $\{\varnothing, \mathrm{a}\}$ (indices $0$ and $1$) with target transcript $\mathbf{y} = (\mathrm{a})$, suppose three frames emit probabilities $[0.5, 0.5]$, $[0.4, 0.6]$, and $[0.7, 0.3]$. Compute marginal probability $P(\mathrm{a} \mid \mathbf{X})$ via both Eq. (0-21) log-space forward DP and complement path enumeration, verifying their exact discrepancy and resulting CTC loss.
+
+**Reference Answer**: With extended sequence $\mathbf{y}' = (\varnothing, \mathrm{a}, \varnothing)$, filling the forward DP lattice (Anchor Calculation 0-4) produces $\alpha_1 = (0.50, 0.50, 0.00)$, $\alpha_2 = (0.20, 0.60, 0.20)$, and $\alpha_3 = (0.14, 0.24, 0.56)$. Terminal summation yields $P(\mathrm{a} \mid \mathbf{X}) = \alpha_3(2) + \alpha_3(3) = 0.24 + 0.56 = \mathbf{0.8}$.
+
+Among all $2^3 = 8$ paths, only two fail to collapse to `"a"`: $(\varnothing, \varnothing, \varnothing)$ with probability $0.5 \times 0.4 \times 0.7 = 0.14$ and $(\mathrm{a}, \varnothing, \mathrm{a})$ with probability $0.5 \times 0.4 \times 0.3 = 0.06$. Their complement gives $1.0 - 0.14 - 0.06 = \mathbf{0.8}$ with exact discrepancy $\mathbf{0.0}$ and loss $-\ln 0.8 \approx 0.223144\ \mathrm{nats}$. Skipping from $s = 1$ to blank state $s = 3$ is forbidden, otherwise the all-blank path leaks into the target sum.
+
+<a id="e00-14"></a>
+
+#### E00-14: Building a MusicGen Delay-Pattern Grid and Locating First-Audio Readiness
+
+For an audio clip of $T = 4$ frames and $Q = 4$ RVQ codebooks, construct the Delay Pattern scheduling grid ($\Delta_q = q - 1$, $q = 1, \dots, 4$) from Eq. (0-22), using $-1$ for inactive padding slots. Find the total backbone steps, grid dimensions, startup slice at step $0$, and steady-state slice at step $3$.
+
+**Reference Answer**: Total macro steps equal $S = T + Q - 1 = 4 + 4 - 1 = 7$, forming a $\mathbf{7 \times 4}$ scheduling matrix where entry $(s, q)$ reads source frame $t = s - (q - 1)$ if $0 \le t < T$ and $-1$ otherwise.
+
+At step $0$, source indices are $\mathbf{(0, -1, -1, -1)}$ as only the coarsest codebook starts. By step $3$, indices reach $\mathbf{(3, 2, 1, 0)}$—every codebook is active and frame $0$ holds all four codebooks for the first time, letting a causal vocoder emit the first audio packet. Full staircase delay restores intra-frame conditioning in $Q - 1$ extra steps, at a streaming wait of $(Q - 1)/f_r$ (reaching $560\ \mathrm{ms}$ at $12.5\ \mathrm{Hz}$ with $Q = 8$).
+
+<a id="e00-15"></a>
+
+#### E00-15: Verifying 1D OT-CFM Euler Exactness and CFG Extrapolation Boundaries
+
+Take a 1D Optimal-Transport Conditional Flow Matching path from noise $x_0 = -1.0$ to target $x_1 = 3.0$ with constant velocity $u = x_1 - x_0 = 4.0$. Integrate $N = 4$ forward Euler steps ($\Delta\tau = 0.25$) via Eq. (0-25) and check the endpoint error; then evaluate Eq. (0-26) Classifier-Free Guidance velocity for $v_c = 2.0$ and $v_u = 0.5$ at scales $w_{\mathrm{cfg}} = 1.0$ and $w_{\mathrm{cfg}} = 3.0$.
+
+**Reference Answer**: Each Euler step adds $\Delta\tau \cdot u = 0.25 \times 4.0 = 1.0$, stepping along $-1.0 \to 0.0 \to 1.0 \to 2.0 \to \mathbf{3.0}$ and reaching $x_1 = 3.0$ with zero discretization error because all second and higher trajectory derivatives vanish along a straight line.
+
+Evaluating $\tilde{v} = v_u + w_{\mathrm{cfg}}(v_c - v_u)$ yields $\mathbf{2.0}$ at $w_{\mathrm{cfg}} = 1.0$ (recovering unguided conditional velocity $v_c$ identically) and $\mathbf{5.0}$ at $w_{\mathrm{cfg}} = 3.0$. Boundary note: real marginal audio flows retain slight curvature, and pushing $w_{\mathrm{cfg}}$ too high overshoots the Mel spectrogram support (Anchor Calculation 0-5 Part 2), causing metallic vocoder ringing.
+
+<a id="e00-16"></a>
+
+#### E00-16: End-to-End Gate 2 Capstone (Log-Mel → Delay Grid → Causal KV Memory)
+
+Feed E00-04's $16\ \mathrm{kHz}$, $1680$-sample signal into a $16$-band HTK Log-Mel front end ($N_{\mathrm{fft}} = 400$, $H = 160$), schedule the resulting frames with a $Q = 4$ Delay Pattern, and pass the delayed sequence length $S$ into a lightweight causal decoder ($L = 12$, $H_{\mathrm{kv}} = 4$, $d_h = 64$, $B = 1$, $b_{\mathrm{elem}} = 2$). Compute the Log-Mel frame count $T$, delayed step count $S$, and exact KV-cache memory in bytes.
+
+**Reference Answer**: First, windowing $1680$ samples with $N_{\mathrm{fft}} = 400$ and hop $H = 160$ yields $T = 1 + (1680 - 400) / 160 = \mathbf{9}$ Log-Mel frames (choosing $16$ Mel bands affects feature width, not temporal count).
+
+Second, applying a $Q = 4$ staircase delay pattern (Eq. (0-22)) expands the sequence to $S = T + Q - 1 = 9 + 4 - 1 = \mathbf{12}$ macro steps. Third, substituting $S = 12$ into Eq. (0-13) yields exact KV-cache memory:
+
+$$
+M_{\mathrm{KV}} = 2 \times 12 \times 1 \times 4 \times 12 \times 64 \times 2 = \mathbf{147{,}456\ \mathrm{bytes}} \quad (\text{exactly } 144.0\ \mathrm{KiB}).
+$$
+
+This end-to-end chain links acoustic hop size, multi-codebook scheduling, and GQA cache sizing into a single closed-form budget—allowing engineers to compute memory and first-packet latency bounds before launching a single training run.
+
+---
 
 To turn these quantization and Mel-spectrogram derivations into hands-on auditory intuition, open the zero-install [Browser Lab 1 (Mel & RVQ Quantization)](../assets/readme/lab/lab01_mel_rvq_codec.html), or continue to [Chapter 1](01_problem-definition.md) to examine the six architectural paradigms linking raw waveforms to omni-modal intelligence.

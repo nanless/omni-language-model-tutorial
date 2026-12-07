@@ -176,7 +176,7 @@ When reading **Figure 140**, inspect the four handoff boundaries from microphone
 | Discrete audio tokens $a_{t,q}$ | `(B, T, Q)` (time-first) | `EnCodec` / `DAC` / `Mimi`: `(B, Q, T)`; `Moshi` LM / `Qwen-TTS`: `(B, T, Q)` | Enforce `np.swapaxes(codes, 1, 2)`; never use `reshape` | When $T = Q$, `reshape` passes silently and collapses SNR below $0\ \mathrm{dB}$ |
 | Transformer hidden state $\mathbf{h}_t$ | `(B, T, d_model)` | `HF Transformers`: `(B, T, D)`; `FlashAttention varlen`: `(T_total, D)` + `cu_seqlens` | Unpack per sequence via `cu_seqlens` and verify `max_seqlen` | Omitting `cu_seqlens` causes cross-speaker attention leakage across sequences |
 | GQA KV cache | `(L_lyr, 2, B, n_kv, T, d_k)` | `vLLM-Omni` PagedAttention: `(num_blocks, block_size, n_kv, d_k)`; HF: `(B, n_kv, T, d_k)` | Expand KV groups via `np.repeat(K, n_h // n_kv, axis=head_axis)` | Misusing `np.tile` pairs half the query heads with the wrong KV heads |
-| First-Order Ambisonics (FOA) | `(4, N_sig)` ACN `[W, Y, Z, X]` | AmbiX (ACN/SN3D): `[W, Y, Z, X]`; FuMa: `[W/\sqrt{2}, X, Y, Z]` | Reorder channels `[0, 2, 3, 1]` and multiply FuMa $W$ by $\sqrt{2}$ | Unconverted channels rotate azimuth by $90^\circ$ and invert elevation |
+| First-Order Ambisonics (FOA) | `(4, N_sig)` ACN `[W, Y, Z, X]` | AmbiX (ACN/SN3D): `[W, Y, Z, X]`; FuMa: $[W/\sqrt{2}, X, Y, Z]$ | Reorder channels `[0, 2, 3, 1]` and multiply FuMa $W$ by $\sqrt{2}$ | Unconverted channels rotate azimuth by $90^\circ$ and invert elevation |
 
 <a name="sec-19-2-2"></a>
 
@@ -476,35 +476,253 @@ When reading **Figure 83**, group the 15 traps into three failure families. Grou
 
 Group 2 (`E19-06`–`E19-10`) hits generative ODE loops, real-time factors, memory billing, and speaker metrics, where scripts finish cleanly yet invert engineering conclusions. Group 3 (`E19-11`–`E19-15`) hides inside CTC decoding, causal convolutions, long-context RoPE, GQA broadcasting, and ASR text normalization, slipping past casual smoke tests.
 
+All 15 verification exercises are grouped into two difficulty tiers below; run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` to audit every figure locally:
+
+| Exercise Tier | IDs | Prerequisites & Core Scope |
+|---|---|---|
+| **Core & Foundational Exercises** | `E19-01`–`E19-03`, `E19-05`, `E19-08`, `E19-09`, `E19-11`, `E19-12`, `E19-15` | Mixed-precision stability, Log-Mel/filterbanks, tensor axes, hop-normalized RTF, binary units, CTC collapsing, causal convs, and WER normalization |
+| **★ Advanced & Frontier Exercises** | `E19-04`, `E19-06`, `E19-07`, `E19-10`, `E19-13`, `E19-14` | Even-level FSQ dead codes, OT-CFM sign flips, CFG parameterization, `SIM-o`/`SIM-r` geometry, long-context RoPE decoherence, and GQA KV-head broadcasting |
+
 <a name="sec-19-5-1"></a>
 
 ### 19.5.1 Front-End Numerical Stability, Quantization, and Tensor Axis Traps (E19-01–E19-05)
 
-- **`E19-01` (Half-Precision Softmax Exponential Overflow and Log-Sum-Exp Stabilization)**: Take baseline logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$, shifted in mixed-precision training by residual accumulation to $\mathbf{z} + 100$ (`float16`) or $\mathbf{z} + 1000$ (`float64`). Because the largest finite `float16` number is $65504$, its safe exponential threshold is only $\ln 65504 \approx \mathbf{11.0899}$, so naive `exp(z)/sum(exp(z))` produces `inf / inf = NaN` in both `fp16` and `fp64`. Subtracting $\max(\mathbf{z})$ and accumulating in `float32/float64` recovers the exact probabilities `[0.665241, 0.244728, 0.090031]` with maximum error **`0.0`** in both precisions.
-- **`E19-02` (Log-Mel Silence Underflow and Gradient Explosion)**: Given Mel energies `[1.0, 0.25, 1e-4, 0.0]` containing digital silence `0.0`, taking a bare logarithm immediately outputs `-inf`. Adding a tiny constant `np.log(E + 1e-12)` pushes silence to **`-27.6310 nats`**, inflates frame dynamic range to `27.6310 nats`, spikes the derivative $1/\varepsilon$ at $E=0$ to **`1.0e12`**, and shifts CMVN-normalized speech frames by **`0.825242`** ($L_2$ norm). Clamping via `np.log(np.maximum(E, 1e-5))` anchors silence at **`-11.5129 nats`**, narrows dynamic range by over $2.4\times$, and sets the dead-zone gradient cleanly to **`0.0`**.
-- **`E19-03` (HTK vs. Slaney Mel-Filterbank Mismatch)**: At $f_s = 16\ \mathrm{kHz}$, $N_{\mathrm{fft}} = 512$, and $B_{\mathrm{mel}} = 80$, compute HTK and Slaney (Whisper default) Log-Mel spectra on the same voiced frame containing three formants ($700 / 1200 / 2500\ \mathrm{Hz}$). Bin 10's center frequency jumps from **`285.65 Hz`** (HTK) to **`409.63 Hz`** (Slaney), the maximum center-frequency discrepancy hits **`262.15 Hz`** (at bin 63), the $F_1$ energy peak shifts from bin **`21`** to **`18`**, and Slaney area normalization drives Log-Mel MAE to **`3.4452 nats`**. Always audit Mel scale and area-normalization flags byte-for-byte when reusing pretrained encoders.
-- **`E19-04` (68.36% Dead-Code Trap from Naive Rounding in Even-Level FSQ)**: Consider finite scalar quantization with even level count $L = 4$ (half-width $h = 1.5$) over $[-6, 6]$. Directly rounding $1.5\tanh(z)\in(-1.5, +1.5)$ only hits `{-1, 0, +1}` (**3 levels**) because open endpoints have measure zero; in a 4D `[4, 4, 4, 4]` config, active vocabulary collapses to $3^4 = 81$, leaving **`68.3594%`** of codes permanently dead. Scaling by $L/2 = 2.0$ instead yields **5 levels** `{-2, -1, 0, +1, +2}`, causing out-of-bounds table lookups. Either Chapter 0's **pre-shift rounding** `round(bounded + 1.5)` or the Mentzer shift $\psi = \operatorname{atanh}(0.5 / \tilde{h})$ covers all **4 levels** exactly; the former achieves **`0.0`** symmetric mean error on `{-1.5, -0.5, +0.5, +1.5}`, while the latter maps $z=0$ cleanly to **`0.0`** away from half-integer jump boundaries.
-- **`E19-05` (Silent Negative SNR from Using `reshape` Between `(B, Q, T)` and `(B, T, Q)`)**: Build an `EnCodec / Mimi`-style tensor `(2, 8, 8)` with batch size $B=2$, $Q=8$ geometrically decaying RVQ levels, and $T=8$ frames. Calling `codes.reshape(2, 8, 8)` instead of transposing into a time-first decoder succeeds silently with zero runtime error, yet scrambles **`82.81%`** of token positions and collapses reconstructed feature SNR to **`-2.2324 dB`** (error energy exceeds signal energy). Replacing it with `np.swapaxes(codes, 1, 2)` or `np.transpose(codes, (0, 2, 1))` restores **`0.0`** reconstruction error.
+<a id="e19-01"></a>
+
+#### E19-01: Half-Precision Softmax Exponential Overflow and Log-Sum-Exp Stabilization
+
+Take baseline logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$, shifted during mixed-precision residual accumulation to $\mathbf{z} + 100$ (`float16`) and $\mathbf{z} + 1000$ (`float64`). Given that the largest finite `float16` value is $65{,}504$, find the `float16` exponential overflow threshold, explain why naive $\exp(z_i)/\sum_j \exp(z_j)$ fails on both shifted inputs, and compute the max-shifted stabilized probabilities and errors.
+
+**Reference Answer**: The safe exponential ceiling in `float16` is only $\ln 65504 \approx 11.0899$ (and $\approx 709.78$ in `float64`). Consequently, naive exponentiation overflows to $+\infty$ on both $\mathbf{z} + 100$ (`float16`) and $\mathbf{z} + 1000$ (`float64`), producing `inf / inf = NaN` in both precisions.
+
+Subtracting $m = \max_j z_j$ before exponentiation and accumulating in `float32/float64` exploits Softmax shift invariance:
+
+$$
+\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{[e^0, e^{-1}, e^{-2}]_i}{1 + e^{-1} + e^{-2}} \approx [0.665241,\; 0.244728,\; 0.090031].
+$$
+
+Both `float16` and `float64` shifted inputs recover the reference probabilities with $0.0$ maximum error. Production Softmax and cross-entropy kernels must always embed max-subtraction with high-precision accumulation.
+
+<a id="e19-02"></a>
+
+#### E19-02: Log-Mel Silence Underflow, Dynamic-Range Distortion, and Gradient Explosion
+
+Consider a Mel frame energy sequence $\mathbf{E} = [1.0, 0.25, 10^{-4}, 0.0]$ whose last frame is exact digital silence. Compare three front ends: (a) bare $\ln E$; (b) additive $\ln(E + 10^{-12})$; and (c) floor clamping $\ln\max(E, 10^{-5})$. Evaluate silence values, dynamic range, derivative at $E = 0$, and the resulting $L_2$ CMVN shift across the three active speech frames.
+
+**Reference Answer**: Bare $\ln 0$ immediately emits $-\infty$ and corrupts downstream tensors. Comparing the two finite guards reveals a sharp numerical gap:
+
+| Stabilization Guard | Silence Floor Value | Dynamic Range | Gradient at $E=0$ | Practical Impact |
+|---|---|---|---|---|
+| Additive $\ln(E + 10^{-12})$ | $-27.6310\ \mathrm{nats}$ | $27.6310\ \mathrm{nats}$ | $1.0 \times 10^{12}$ | Skews utterance stats; backprop gradient spikes |
+| Clamp $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | Cuts dynamic range $>2.4\times$; zero dead-zone gradient |
+
+The extreme $-27.6310\ \mathrm{nats}$ outlier pulls per-utterance CMVN statistics so hard that active speech frames shift by $0.825242$ in $L_2$ norm. Acoustic front ends should enforce explicit energy floor clamping (such as $10^{-5}$) to bound feature scale and silence gradients cleanly.
+
+<a id="e19-03"></a>
+
+#### E19-03: HTK vs. Slaney Mel-Filterbank Mismatch Across Pretrained Encoders
+
+At $f_s = 16\ \mathrm{kHz}$, $N_{\mathrm{fft}} = 512$, and $B_{\mathrm{mel}} = 80$, compute HTK and Slaney (Whisper default, with area normalization $2 / (f_r - f_l)$) Log-Mel spectra on one voiced frame ($f_0 = 140\ \mathrm{Hz}$) containing three formants at $700$, $1{,}200$, and $2{,}500\ \mathrm{Hz}$. Report bin 10's center-frequency shift, peak center difference and bin index, $F_1$ peak bin shift, and Log-Mel MAE.
+
+**Reference Answer**: HTK follows $2595\log_{10}(1 + f / 700)$ across the entire band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$, logarithmically above $1\ \mathrm{kHz}$, and scales triangles by inverse bandwidth. Evaluating both on the identical voiced frame yields:
+
+- **Center-frequency shift**: Bin 10 jumps from $285.65\ \mathrm{Hz}$ (HTK) to $409.63\ \mathrm{Hz}$ (Slaney); maximum discrepancy reaches $262.15\ \mathrm{Hz}$ at bin 63.
+- **Spectral mismatch**: The $700\ \mathrm{Hz}$ $F_1$ peak shifts from bin $21$ (HTK) to bin $18$ (Slaney), and area normalization drives full-spectrum Log-Mel MAE to $3.4452\ \mathrm{nats}$.
+
+Reusing any pretrained audio encoder across repositories requires byte-for-byte verification of both Mel frequency scale and filterbank area normalization.
+
+<a id="e19-04"></a>
+
+#### E19-04: ★ 68.36% Dead-Code Trap from Naive Rounding in Even-Level FSQ
+
+Implement even-level Finite Scalar Quantization ($L = 4$, half-width $h = 1.5$) over $z \in [-6, 6]$ using four variants: (a) rounding $1.5\tanh(z)$ directly; (b) rounding $2.0\tanh(z)$; (c) pre-shift rounding $\operatorname{round}(1.5\tanh(z) + 1.5) - 1.5$; and (d) Mentzer offset $\psi = \operatorname{atanh}(0.5 / \tilde{h})$. Compute active level counts, 4D `[4, 4, 4, 4]` dead-code percentage for (a), symmetric mean error for (c), and output at $z = 0$ for (d).
+
+**Reference Answer**: Because $\tanh(z) \in (-1, +1)$ strictly, $1.5\tanh(z)$ never hits $\pm 1.5$ with positive measure, so direct rounding reaches only $\{-1, 0, +1\}$ ($3$ levels). In a 4D codebook, active states shrink from $4^4 = 256$ to $3^4 = 81$, leaving
+
+$$
+R_{\mathrm{dead}} = \left(1 - \frac{3^4}{4^4}\right)\times 100\% = \frac{175}{256}\times 100\% = 68.3594\%
+$$
+
+of codes permanently dead. Scaling by $L / 2 = 2.0$ instead emits $5$ levels $\{-2, -1, 0, +1, +2\}$, causing out-of-bounds index errors. Both pre-shift rounding and Mentzer's offset cover all $4$ levels cleanly: pre-shift attains $0.0$ symmetric mean error over $\{-1.5, -0.5, +0.5, +1.5\}$, while Mentzer maps $z = 0$ cleanly to $0.0$ away from half-integer tie boundaries.
+
+<a id="e19-05"></a>
+
+#### E19-05: Silent Negative SNR from Using `reshape` Between `(B, Q, T)` and `(B, T, Q)`
+
+An `EnCodec / Mimi`-style discrete code tensor has shape $(B, Q, T) = (2, 8, 8)$ with $Q = 8$ geometrically decaying RVQ codebooks (scale $0.65^q$), while the downstream decoder expects time-first layout $(B, T, Q)$. Compare misusing `reshape(2, 8, 8)` against proper axis transposition (`swapaxes` / `transpose`) on token mismatch rate, reconstructed feature SNR, and round-trip error.
+
+**Reference Answer**: Because $Q = T = 8$ forms a square inner slice, `reshape(2, 8, 8)` passes shape validation silently without raising an exception, yet reads row-major memory across mismatched time frames and quantizer depths.
+
+Measurements show that `reshape` scrambles $82.81\%$ of token coordinates and collapses decoded feature SNR to $-2.2324\ \mathrm{dB}$ (error power exceeds signal power). Replacing `reshape` with `swapaxes(1, 2)` or `transpose(0, 2, 1)` restores exact $0.0$ reconstruction error. Always transpose explicitly and unit-test axis bridges using non-square shapes ($Q \ne T$).
 
 <a name="sec-19-5-2"></a>
 
 ### 19.5.2 Flow Direction, CFG, Real-Time Factor, Unit, and Speaker Metric Traps (E19-06–E19-10)
 
-- **`E19-06` (Velocity Sign Inversion Between OT-CFM $\tau:0\to 1$ and DDPM $t:1\to 0$)**: Set 2D noise start $\mathbf{x}_0 = [-1.0, 0.5]^\top$ and data target $\mathbf{x}_1 = [2.0, -1.5]^\top$ (chord length $\sqrt{13} \approx 3.6056$). Following Eq. `(19-3)` with 4-step Euler integration—either adding $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$ forward or subtracting $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$ backward—yields **`0.0`** terminal error. Feeding a DDPM-convention velocity $\mathbf{x}_0 - \mathbf{x}_1$ into a forward `+ dt * v` loop drives the sample to the mirrored opposite point $2\mathbf{x}_0 - \mathbf{x}_1 = [-4.0, 2.5]^\top$, producing a terminal error of exactly twice the chord length: **`7.211103`**.
-- **`E19-07` (Accidental Over-Guidance from Mixing CFG Form A $w$ and Form B $\alpha = w - 1$)**: Given unconditional velocity $\mathbf{v}_u = [0.4, -0.2]^\top$, conditional velocity $\mathbf{v}_c = [1.6, 0.8]^\top$, and target guidance $w_{\mathrm{cfg}} = 3.0$, passing $\alpha = w - 1 = 2.0$ to Form B via Eq. `(19-4)` matches Form A to floating-point machine precision **`8.88e-16`** (velocity norm `4.882622`). Passing `3.0` raw into Form B secretly amplifies effective guidance to **`4.0`**, creating an $L_2$ error of **`1.562050`** (norm inflated to `6.440497`, causing vocoder high-frequency clipping). Worse, passing `1.0` to Form B expecting unguided inference secretly applies $2\times$ guidance with the same **`1.562050`** error.
-- **`E19-08` (Dividing Streaming RTF by Overlapping Window Length Instead of Hop Duration)**: Take a streaming module with window $D_{\mathrm{win}} = 320\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, and measured step compute $T_{\mathrm{comp}} = 100\ \mathrm{ms}$. Dividing erroneously by window length reports $\mathrm{RTF}_{\mathrm{win}} = 100/320 = \mathbf{0.3125}$ (claiming `3.2×` faster than real time). Normalizing by hop duration under rule `N7` reveals the true $\mathrm{RTF}_{\mathrm{hop}} = 100/80 = \mathbf{1.2500} > 1$ (`RTFx = 0.8`), accruing $20\ \mathrm{ms}$ of deficit every step and piling up **`2500.0 ms`** of unrecoverable queue lag after just $10\ \mathrm{s}$ of speech.
-- **`E19-09` (Binary `MiB/GiB` vs. Decimal `MB/GB` Memory and Bitrate Accounting Errors)**: Binary `GiB` exceeds decimal `GB` by **`+7.3742%`**, and `MiB` exceeds `MB` by **`+4.8576%`**. Allocating `23.0 GiB` (about `24.6961` decimal `GB`) for an omni service while assuming it fits inside a decimal `24 GB` pool immediately triggers a **`-663.82 MiB`** out-of-memory failure. Likewise, mistaking `Mimi`'s 8-codebook `1.1 kbps` bitrate (true byte rate **`137.50 B/s`**) for `1.1 KiB/s` inflates storage and network estimates by **`8.1920×`**.
-- **`E19-10` (Inflated Speaker Similarity from Substituting `SIM-r` for `SIM-o`)**: In a 192-dimensional unit speaker-embedding space, let a low-bitrate codec introduce orthogonal channel drift $\alpha_{\mathrm{codec}} = 0.55$ and the acoustic generator add independent error $\beta_{\mathrm{syn}} = 0.40$. Evaluating against the true original prompt gives **`SIM-o = 0.826898`**. Evaluating against the codec-reconstructed prompt allows the shared channel drift to reinforce itself in the dot product, artificially inflating the score by **`+0.116817`** to **`SIM-r = 0.943715`** (matching the closed-form formula to `3.33e-16`). Cross-model voice-cloning benchmarks must lock strictly on `SIM-o`.
+<a id="e19-06"></a>
+
+#### E19-06: ★ Velocity Sign Inversion Between OT-CFM $\tau:0\to 1$ and DDPM $t:1\to 0$
+
+Start from 2D noise $\mathbf{x}_0 = [-1.0, 0.5]^\top$ targeting data $\mathbf{x}_1 = [2.0, -1.5]^\top$ over $4$ Euler steps ($\Delta \tau = 0.25$). Using Eq. `(19-3)`, compare: (a) forward integration with $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$; (b) reverse subtraction of $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$; and (c) feeding $\mathbf{v}_{\mathrm{rev}}$ into a forward `+ dt * v` loop. Find terminal endpoints and Euclidean errors.
+
+**Reference Answer**: The true chord vector is $\mathbf{x}_1 - \mathbf{x}_0 = [3.0, -2.0]^\top$ with Euclidean length $\sqrt{3^2 + (-2)^2} = \sqrt{13} \approx 3.6056$.
+
+- **Canonical paths (a) and (b)**: Adding $\Delta\tau(\mathbf{x}_1 - \mathbf{x}_0)$ forward or subtracting $\Delta\tau(\mathbf{x}_0 - \mathbf{x}_1)$ backward lands exactly on $\mathbf{x}_1 = [2.0, -1.5]^\top$ with $0.0$ error.
+- **Sign-flip bug (c)**: Adding $\mathbf{v}_{\mathrm{rev}}$ forward pushes the trajectory to the mirrored opposite point
+
+$$
+\mathbf{x}_{\mathrm{flip}} = \mathbf{x}_0 + (\mathbf{x}_0 - \mathbf{x}_1) = 2\mathbf{x}_0 - \mathbf{x}_1 = [-4.0,\; 2.5]^\top.
+$$
+
+The resulting terminal error is $\|\mathbf{x}_{\mathrm{flip}} - \mathbf{x}_1\|_2 = 2\sqrt{13} \approx 7.211103$—exactly twice the chord length. Always lock time direction and velocity sign when bridging OT-CFM and DDPM repositories.
+
+<a id="e19-07"></a>
+
+#### E19-07: ★ Accidental Over-Guidance from Mixing CFG Form A ($w$) and Form B ($\alpha = w - 1$)
+
+Given unconditional velocity $\mathbf{v}_u = [0.4, -0.2]^\top$, conditional velocity $\mathbf{v}_c = [1.6, 0.8]^\top$, and target guidance $w_{\mathrm{cfg}} = 3.0$, compare Form A ($\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$) against Form B ($\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$). Verify equivalence via Eq. `(19-4)`, then compute effective guidance and $L_2$ velocity error when passing $3.0$ or $1.0$ raw into Form B.
+
+**Reference Answer**: The guidance difference vector $\Delta \mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2, 1.0]^\top$ has Euclidean norm $\|\Delta\mathbf{v}\|_2 = \sqrt{2.44} \approx 1.562050$.
+
+- **Converted Form B**: Setting $\alpha = w - 1 = 2.0$ via Eq. `(19-4)` matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision ($8.88 \times 10^{-16}$).
+- **Raw pass of $3.0$**: Form B secretly enforces $w_{\mathrm{eff}} = 4.0$, inflating the velocity norm to $6.440497$ with $L_2$ error $1.562050$ and risking vocoder high-frequency clipping.
+- **Misconfigured unguided pass**: Passing $1.0$ to Form B expecting no guidance secretly applies $2\times$ guidance, producing the exact same $1.562050$ error. Always verify whether unguided inference corresponds to $1$ or $0$ before porting hyperparameters.
+
+<a id="e19-08"></a>
+
+#### E19-08: Dividing Streaming RTF by Overlapping Window Length Instead of Hop Duration
+
+A streaming speech processor uses an overlapping window $D_{\mathrm{win}} = 320\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, and measured step compute time $T_{\mathrm{comp}} = 100\ \mathrm{ms}$. Compare erroneous window-normalized $\mathrm{RTF}_{\mathrm{win}}$ against canonical hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ (Eq. `(19-5)`), report both $\mathrm{RTFx}$ speeds, and compute the backlog accrued over $T_{\mathrm{stream}} = 10\ \mathrm{s}$.
+
+**Reference Answer**: Dividing compute time by window length fabricates an illusory real-time margin:
+
+$$
+\mathrm{RTF}_{\mathrm{win}} = \frac{100}{320} = 0.3125 \quad (\mathrm{RTFx}_{\mathrm{win}} = 3.20).
+$$
+
+Because new audio arrives every $80\ \mathrm{ms}$, Eq. `(19-5)` reveals that the true hop-normalized load exceeds real time:
+
+$$
+\mathrm{RTF}_{\mathrm{hop}} = \frac{100}{80} = 1.2500 > 1 \quad (\mathrm{RTFx}_{\mathrm{hop}} = 0.80).
+$$
+
+Each hop accrues $20\ \mathrm{ms}$ of compute debt; across $10\ \mathrm{s}$ ($125$ hops), unrecoverable queue lag grows to
+
+$$
+L_{\mathrm{queue}}(10\ \mathrm{s}) = (1.25 - 1.0) \times 10{,}000 = 2{,}500.0\ \mathrm{ms}.
+$$
+
+Streaming pipelines must always normalize RTF by incremental hop duration rather than overlapping window span.
+
+<a id="e19-09"></a>
+
+#### E19-09: Binary `MiB/GiB` vs. Decimal `MB/GB` Memory and Bitrate Accounting Errors
+
+(1) Using Eq. `(19-6)`, compute percentage premiums of `GiB` over `GB` and `MiB` over `MB`. Convert $24.5\ \mathrm{GB}$ into `GiB`, then compute the decimal `GB` footprint and OOM deficit (in `MiB`) when allocating $23.0\ \mathrm{GiB}$ inside a decimal $24\ \mathrm{GB}$ memory pool. (2) Convert `Mimi`'s $1.1\ \mathrm{kbps}$ bitrate into true $\mathrm{B/s}$ and compute the error factor from mistaking it for $1.1\ \mathrm{KiB/s}$.
+
+**Reference Answer**: (1) Eq. `(19-6)` shows `GiB` exceeds `GB` by $7.3742\%$ and `MiB` exceeds `MB` by $4.8576\%$:
+
+- $24.5\ \mathrm{GB}$ converts to only $24.5 \times 10^9 / 2^{30} \approx 22.8174\ \mathrm{GiB}$.
+- Conversely, allocating $23.0\ \mathrm{GiB}$ consumes $23.0 \times 2^{30} / 10^9 \approx 24.6961\ \mathrm{GB}$, immediately triggering an OOM deficit of $(24 \times 10^9 - 23 \times 2^{30}) / 2^{20} \approx -663.82\ \mathrm{MiB}$ inside a $24\ \mathrm{GB}$ pool.
+
+(2) Audio bitrates follow decimal bits per second: $1.1\ \mathrm{kbps}$ equals $1.1 \times 1000 / 8 = 137.50\ \mathrm{B/s}$. Treating $1.1\ \mathrm{kbps}$ as $1.1\ \mathrm{KiB/s}$ ($1{,}126.4\ \mathrm{B/s}$) inflates network and storage budgets by exactly $8.192\times$.
+
+<a id="e19-10"></a>
+
+#### E19-10: ★ Inflated Speaker Similarity from Substituting `SIM-r` for `SIM-o`
+
+In a 192-D unit speaker-embedding space, let the clean prompt embedding be unit vector $\mathbf{e}_o$, codec coloration be orthogonal drift $\alpha_{\mathrm{codec}} \mathbf{u}_c$ ($\alpha_{\mathrm{codec}} = 0.55$), and acoustic synthesis error be orthogonal drift $\beta_{\mathrm{syn}} \mathbf{u}_s$ ($\beta_{\mathrm{syn}} = 0.40$). With reconstructed prompt $\mathbf{e}_r \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c$ and generated speech $\mathbf{e}_g \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c + \beta_{\mathrm{syn}}\mathbf{u}_s$, derive and evaluate $\mathrm{SIM\text{-}o}$, $\mathrm{SIM\text{-}r}$, and the inflation gap.
+
+**Reference Answer**: Mutual orthogonality of unit vectors $\mathbf{e}_o$, $\mathbf{u}_c$, and $\mathbf{u}_s$ yields exact closed-form cosine similarities:
+
+$$
+\mathrm{SIM\text{-}o} = \mathbf{e}_g^\top \mathbf{e}_o = \frac{1}{\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \frac{1}{\sqrt{1 + 0.3025 + 0.16}} \approx 0.826898,
+$$
+
+$$
+\mathrm{SIM\text{-}r} = \mathbf{e}_g^\top \mathbf{e}_r = \frac{1 + \alpha_{\mathrm{codec}}^2}{\sqrt{1 + \alpha_{\mathrm{codec}}^2}\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \sqrt{1 + \alpha_{\mathrm{codec}}^2}\,\mathrm{SIM\text{-}o} \approx 0.943715.
+$$
+
+Simulation matches theory to $3.33 \times 10^{-16}$. Because $\mathbf{e}_g$ and $\mathbf{e}_r$ share the same codec coloration $\alpha_{\mathrm{codec}}\mathbf{u}_c$, their dot product rewards shared distortion and inflates similarity by $+0.116817$. Voice-cloning evaluations must lock strictly on original-prompt $\mathrm{SIM\text{-}o}$.
 
 <a name="sec-19-5-3"></a>
 
 ### 19.5.3 CTC Collapsing, Causal Convolution, RoPE Base, GQA Broadcast, and WER Normalization Traps (E19-11–E19-15)
 
-- **`E19-11` (Reversed CTC Collapse Order Erasing All Double Letters)**: The canonical CTC map $\mathcal{B}$ must **merge consecutive duplicates first, then remove blanks $\varnothing$**. Across the four test paths `["a","a","_"]`, `["a","_","a"]`, `["h","e","l","l","_","l","o"]`, and `["b","o","_","o","k"]`, the standard order recovers `"a"`, `"aa"`, `"hello"`, and `"book"` with 100% accuracy. Filtering blanks before merging duplicates breaks the last three paths (`3 / 4` wrong), corrupting them into `"a"`, `"helo"`, and `"bok"` and causing systematic character drops.
-- **`E19-12` (7-Sample Future Leakage in Symmetric Same-Padded 1D Convolutions)**: Build a three-layer dilated conv stack `[(k=3, d=1), (3, 2), (3, 4)]` and inject a `+5.0` step perturbation strictly at future time $t_0 + 1$. Symmetric padding accumulates right lookahead $\sum (k_l - 1)d_l / 2 = 1 + 2 + 4 = \mathbf{7}$ samples, contaminating **7 past/current output steps** ($t \le t_0$) with maximum leakage magnitude **`1.410685`**; such models look strong offline yet collapse in frame-by-frame streaming. Switching to strict left padding ($P_{\mathrm{left}} = (k_l - 1)d_l, P_{\mathrm{right}} = 0$) drives maximum future leakage across $t \le t_0$ identically to **`0.0`**.
-- **`E19-13` (Long-Context RoPE Base Mismatch and Phase Decoherence)**: In a 64-dim attention head over 5 minutes of $25\ \mathrm{Hz}$ audio (position $m = 4000$), self-dot-product correlation under the long-context base $\theta_{\mathrm{base}} = 10^6$ stays strongly positive at **`+0.703245`** (lag `1024`) and **`+0.635807`** (lag `3000`). If the serving engine falls back to legacy $\theta_{\mathrm{base}} = 10^4$, high-frequency channels decohere rapidly, dropping lag `1024` to **`+0.382638`** and flipping lag `3000` negative to **`-0.164554`**. Worse, mixing bases between decoding queries and cached keys breaks RoPE relative-shift invariance (`0.0` error when matched vs. **`0.039195`** drift between positions 100 and 500 when mismatched).
-- **`E19-14` (Half-Head Corruption from Expanding GQA KV Heads with `tile` Instead of `repeat`)**: Take $n_h = 8$ query heads and $n_{\mathrm{kv}} = 2$ KV heads (4 query heads per KV group) carrying value features `+1.0` and `-3.0`. Correct expansion via `np.repeat(KV, 4, axis=0)` yields `[0, 0, 0, 0, 1, 1, 1, 1]`, giving query head 1 output **`+1.0`**. Misusing `np.tile(KV, (4, 1, 1))` produces interleaved `[0, 1, 0, 1, 0, 1, 0, 1]`, corrupting **4 query heads** (`[1, 3, 4, 6]`, 50% of all heads), flipping query head 1 to **`-3.0`**, and creating a maximum absolute error of **`4.0`**.
-- **`E19-15` (100 pp Phantom WER Swings from Whisper Text Normalization)**: Score the acoustically equivalent English reference `"In 2026, Dr. Lee is going to buy the color kit for $20."` against hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` under three pipelines. Raw word matching yields 9 substitutions + 4 insertions (**`WER = 100.00%`**); basic lowercasing and punctuation stripping still yields **`84.62%`**; applying Whisper's English text normalizer (standardizing numbers, currency, titles, contractions, UK/US spelling, and fillers) drops edits to **`0.00%`**, opening a **`100.00 pp`** phantom spread. Always pin identical text-normalization code across ASR comparisons.
+<a id="e19-11"></a>
+
+#### E19-11: Reversed CTC Blank-Collapse Order Erasing All Double Letters
+
+Evaluate four CTC frame paths (with underscore `_` denoting blank $\varnothing$): `["a","a","_"]`, `["a","_","a"]`, `["h","e","l","l","_","l","o"]`, and `["b","o","_","o","k"]`. Decode all four under canonical CTC mapping $\mathcal{B}$ (merge consecutive duplicates first, then strip blanks) versus reversed order (strip blanks first, then merge duplicates), counting corrupted outputs and explaining the failure.
+
+**Reference Answer**: Comparing both decoding orders across all four test paths shows immediate double-letter loss:
+
+| Frame Alignment Path | Canonical (Merge, Then Strip) | Reversed (Strip, Then Merge) | Match? |
+|---|---|---|---|
+| `["a","a","_"]` | `"a"` | `"a"` | Pass |
+| `["a","_","a"]` | `"aa"` | `"a"` | Fail (drops `a`) |
+| `["h","e","l","l","_","l","o"]` | `"hello"` | `"helo"` | Fail (drops `l`) |
+| `["b","o","_","o","k"]` | `"book"` | `"bok"` | Fail (drops `o`) |
+
+In CTC, the blank symbol $\varnothing$ explicitly separates consecutive identical tokens (`l_l`, `o_o`). Removing blanks first collapses separated duplicates together, corrupting $3$ of $4$ cases systematically. Custom CTC decoders must always deduplicate before blank removal.
+
+<a id="e19-12"></a>
+
+#### E19-12: 7-Sample Future Leakage in Symmetric Same-Padded 1D Convolutions
+
+Build a 3-layer dilated 1D convolution stack with `(kernel, dilation)` pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using Eq. `(19-9)`, compare symmetric `same` padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.
+
+**Reference Answer**: Under symmetric padding, each layer peeks $(k_l - 1)d_l / 2$ samples into the future, giving total right lookahead:
+
+$$
+L_{\mathrm{right}} = \frac{(3-1)\times 1}{2} + \frac{(3-1)\times 2}{2} + \frac{(3-1)\times 4}{2} = 1 + 2 + 4 = 7\ \text{samples}.
+$$
+
+Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing Eq. `(19-9)`'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.
+
+<a id="e19-13"></a>
+
+#### E19-13: ★ Long-Context RoPE Base Mismatch and High-Frequency Phase Decoherence
+
+In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare relative-shift invariance errors between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).
+
+**Reference Answer**: (1) Self-correlation scores at query position $m = 4{,}000$ reveal severe phase collapse under the legacy base:
+
+| Relative Lag | Long-Context $\theta_{\mathrm{base}} = 10^6$ | Legacy $\theta_{\mathrm{base}} = 10^4$ | Physical Effect |
+|---|---|---|---|
+| Lag $1{,}024$ | $+0.703245$ | $+0.382638$ | Fast high-frequency decoherence |
+| Lag $3{,}000$ | $+0.635807$ | $-0.164554$ | Long-range correlation flips negative |
+
+(2) When query and key share $\theta_{\mathrm{base}} = 10^6$, zero-lag dot products are identical at positions $100$ and $500$ (shift error $0.0$). Mixing bases leaves an uncanceled phase drift $(\omega_i^{(q)} - \omega_i^{(k)})m$, breaking translation invariance with error $0.039195$. Inference engines must pin `rope_theta` identically to the checkpoint config.
+
+<a id="e19-14"></a>
+
+#### E19-14: ★ Half-Head Corruption from Expanding GQA KV Heads with `tile` Instead of `repeat`
+
+A Grouped-Query Attention (GQA) layer has $n_h = 8$ query heads sharing $n_{\mathrm{kv}} = 2$ KV heads ($4$ query heads per group), whose value tensors equal $+1.0$ and $-3.0$, respectively. Compare canonical grouped expansion (`np.repeat`) against periodic tiling (`np.tile`), reporting the head mapping, corrupted query head indices, head 1 output, and maximum absolute error.
+
+**Reference Answer**: The two broadcasting operators assign completely different KV heads to the 8 query heads:
+
+- **Canonical `np.repeat`**: Produces grouped mapping $[0, 0, 0, 0, 1, 1, 1, 1]$, binding heads 0–3 to $+1.0$ and heads 4–7 to $-3.0$; query head 1 outputs $+1.0$.
+- **Buggy `np.tile`**: Produces interleaved mapping $[0, 1, 0, 1, 0, 1, 0, 1]$, corrupting $4$ of $8$ query heads ($\{1, 3, 4, 6\}$, $50\%$ of all heads), flipping head 1 to $-3.0$, and creating maximum error $|1.0 - (-3.0)| = 4.0$.
+
+Because both tensors share identical shape, no runtime error fires; custom GQA kernels must explicitly assert per-head group indices.
+
+<a id="e19-15"></a>
+
+#### E19-15: 100 pp Phantom WER Swings from Whisper Text Normalization
+
+Score the acoustically equivalent English reference `"In 2026, Dr. Lee is going to buy the color kit for $20."` ($N = 13$ words) against hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` under three pipelines: raw word matching, basic punctuation/case stripping, and Whisper's English text normalizer. Compare edit counts and WER, stating the benchmarking rule.
+
+**Reference Answer**: Three normalization settings produce wildly divergent headline WERs on the exact same transcript pair:
+
+| Normalization Pipeline | Edits ($S / D / I$) | Measured WER | Error Source |
+|---|---|---|---|
+| Raw exact matching | $S=9,\ D=0,\ I=4$ | $100.00\%$ | Case, punctuation, digits, currency, titles, and spelling mismatch |
+| Basic lowercase + strip | — | $84.62\%$ | Still penalizes `2026`, `Dr.`, `$20`, `colour`, `gonna`, and `uh` |
+| Whisper English normalizer | $S=0,\ D=0,\ I=0$ | $0.00\%$ | Standardizes numbers, currency, titles, contractions, spelling, and fillers |
+
+Changing only the text normalizer creates a $100.00\ \mathrm{pp}$ phantom WER swing without altering a single acoustic weight. Cross-paper ASR benchmarks must pin and publish the exact normalizer version.
 
 The summary table below gathers all 15 verification benchmarks; run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` to audit every number locally:
 

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "figure": "fig12_ch02_projector_compression.png",
+  "chapter": "ch02",
+  "seed": null,
+  "source_script": "scripts/make_quant_part1.py",
+  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "generator_inputs": {
+    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
+    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+  },
+  "metrics": {
+    "projectors": [
+      {
+        "name": "原始 Whisper 输出 (50 Hz, 1×)",
+        "rate_hz": 50.0,
+        "tokens_per_min": 3000.0,
+        "attn_flops_saving_x": 1.0
+      },
+      {
+        "name": "Stride-2 Pool Qwen2-Audio (25 Hz)",
+        "rate_hz": 25.0,
+        "tokens_per_min": 1500.0,
+        "attn_flops_saving_x": 4.0
+      },
+      {
+        "name": "8×Conv / Stack-4 AuT / Voxtral (12.5 Hz)",
+        "rate_hz": 12.5,
+        "tokens_per_min": 750.0,
+        "attn_flops_saving_x": 16.0
+      },
+      {
+        "name": "5× MLP 压缩 MiniCPM-o 4.5 (10 Hz)",
+        "rate_hz": 10.0,
+        "tokens_per_min": 600.0,
+        "attn_flops_saving_x": 25.0
+      },
+      {
+        "name": "Stack-8 SwiGLU Ultravox (6.25 Hz)",
+        "rate_hz": 6.25,
+        "tokens_per_min": 375.0,
+        "attn_flops_saving_x": 64.0
+      },
+      {
+        "name": "C-Former / CIF X-LLM (~3.2 Hz 自适应)",
+        "rate_hz": 3.2,
+        "tokens_per_min": 192.0,
+        "attn_flops_saving_x": 244.140625
+      },
+      {
+        "name": "Window Q-Former SALMONN (~3.0 Hz)",
+        "rate_hz": 3.0,
+        "tokens_per_min": 180.0,
+        "attn_flops_saving_x": 277.77777778
+      }
+    ]
+  }
+}

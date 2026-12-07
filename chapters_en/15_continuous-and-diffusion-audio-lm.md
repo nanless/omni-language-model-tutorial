@@ -576,20 +576,150 @@ All 14 pure-NumPy, zero-GPU experiments live in [`chapter15_experiments.py`](../
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 ```
 
-1. **`E15-01` Discrete Multi-Codebook Cost vs. Continuous Gaussian Latent Capacity**: On $10\ \mathrm{s}$ at $24\ \mathrm{kHz} / 12.5\ \mathrm{Hz}$ ($1{,}920\times$), audit 8-CB $2{,}048$-vocab RVQ (`1100.0 bps`, `560.0 ms` delay lag, `1000` flat tokens) against 32-dim $20\ \mathrm{dB}$ continuous latents (`125` frames, `1331.6 bps` Shannon capacity, $1.211\times$).
-2. **`E15-02` Diagonal/Isotropic Gaussian NLL Collapse & MELLE Spectrogram Flux**: Confirm exact `0.0` discrepancy between diagonal and isotropic NLL under constant variance, and verify on a $24 \times 16$ spectrogram that frame copying yields $\mathcal{L}_{\mathrm{flux}} = 0.0$ (total `0.3532`) while dynamic tracking drops flux to `-3.4561` (total `-1.5601`).
-3. **`E15-03` Continuous AR Exposure-Bias Drift vs. $\sigma$-VAE Stability & Collapse**: On 120 steps (8-dim), verify $\sigma_{\min} = 0.1414$; compare no injection ($\lambda_{\mathrm{cl}}=1.04$, final RMS `12.6183`), $\sigma=0.35$ ($\lambda_{\mathrm{cl}}=0.8353$, final RMS `0.0944`), and excessive $\sigma=2.0$ (`0.0849 bits/dim` collapse).
-4. **`E15-04` Microsoft VibeVoice Exact `[8, 5, 5, 4, 2, 2]` Stride Chain & 64k Horizon**: Confirm $3{,}200\times$ downsampling to $7.5\ \mathrm{Hz}$ (`133.333 ms`/frame), `40500` frames per 90 min, and 64k-context max durations: VibeVoice `116.51 min` vs. 12.5 Hz single stream `69.90 min` vs. 50 Hz flat 8-RVQ `2.18 min`.
-5. **`E15-05` Kyutai CALM / LSD (`2505.18825`) 1-Step Flow Map vs. Multi-Step CFM**: On the $\omega = 2.4$ spiral flow, verify LSD 1-step error `0.0`, semigroup error `0.0`, and Lagrangian PDE residual `1.41e-10` vs. CFM Euler 1/4/16-step errors (`8.0829 -> 1.3596 -> 0.0408`) and midpoint 4/16-step errors (`0.2126 -> 0.0153`).
-6. **`E15-06` Pocket-TTS Temperature Prior, Latent CFG, & CPU RTF**: Verify $T_{\mathrm{temp}} = 0.7$ prior std `0.83666` and latent CFG velocity norm; confirm on an $80\ \mathrm{ms}$ CPU budget that 1-step LSD achieves $\mathrm{RTF} = 0.1625$ (`6.154×` real-time) vs. 16-step CFG flow matching $\mathrm{RTF} = 0.9375$ (`5.769×` speedup).
-7. **`E15-07` OpenBMB VoxCPM2 Asymmetric 16→48 kHz AudioVAE V2 & 512d 9-Level FSQ**: Verify encoder strides `[2,5,8,8]` ($640\times$) vs. decoder strides `[8,6,5,2,2,2]` ($1{,}920\times$) for `3.0×` asymmetric upsampling, `+16.0 kHz` Nyquist expansion, `6.25 Hz` patch rate, and `1623.0 bits/patch` FSQ capacity utilizing all 9 grid levels.
-8. **`E15-08` Absorbing Discrete Diffusion Linear & Cosine Schedules**: Verify $\tau = 0.25$ linear weight `4.0` vs. cosine mask rate `0.0761` / weight `7.8969`, $\tau = 0.50$ cosine mask rate `0.2929`, and empirical mask rates across 20,000 draws (`0.4037` vs. `0.40`; `0.2946` vs. `0.2929`).
-9. **`E15-09` Parallel Iterative Unmasking Step Curve & Scoring Strategies**: On 64 locally coupled frames, trace confidence unmasking across $S \in \{1, 2, 4, 8, 16\}$ (`0.4779 -> 0.7240 -> 0.9909 -> 0.9961 -> 1.0000`) and verify at 8 steps that confidence (`0.9961`) and Omni-Diffusion negative entropy (`0.8503`) dominate random (`0.6901`).
-10. **`E15-10` Omni-Diffusion Tail Position Penalty & LLaDA-TTS Zero-Shot Word Editing**: Verify $\gamma_p = 0.5$ shifts mean unmasking step of the last 40 tokens ($L=140$) from `4.725` to `7.900`; verify LLaDA-TTS replacement with $C = 5$ masks `22` tokens with `0` outside edits and `100%` infill accuracy.
-11. **`E15-11` Block Diffusion Streaming KV Cache, TTFA Speedup, & Dual-Limit Checks**: For $L=128, L_p=32$, verify Block Diffusion ($B_{\mathrm{blk}}=16, S_{\mathrm{blk}}=4$) compresses TTFA from `455.68 ms` to `17.23 ms` (`26.45×` faster) and attention compute by `15.38×`, with exact `0.0` reduction errors to AR ($B=1, S=1$) and full diffusion ($B=L, L_p=0$).
-12. **`E15-12` VRPO Discrete-Diffusion DPO-ELBO Loss & Analytical Gradient Check**: Evaluate 4-draw DPO-ELBO loss (`0.779502`) and advantage margin (`-1.105607`), verifying analytical policy-logit gradients match central finite differences within max error `8.79e-11`.
-13. **`E15-13` VRPO Fixed-Budget Variance Reduction & Nonlinear Jensen Bias**: At fixed $N_{\mathrm{mc}} = 8$, compare naive $1 \times 8$ (variance `3.4186`, bias `0.02284`), optimal $8 \times 1$ (variance `0.9498`), and VRPO antithetic pairing ($\rho = -0.4769$, variance `0.5753` for `5.94×` reduction, Jensen bias `0.00356` for `6.4×` reduction).
-14. **`E15-14` `[★★]` Continuous-Time Absorbing ELBO Two-Token Zero-Gap Theorem**: On a coupled $4 \times 4$ joint distribution ($H = 2.044659$ nats, $I = 0.521609$ nats), verify machine-zero Bayes-optimal gaps under linear (`0.0`) and cosine (`8.88e-16`) schedules, and exact `0.0` excess-to-mutual-information error for independent factorization.
+| Tier | Exercise Range | Core Skills & Topics |
+|---|---|---|
+| **Core & Foundational Exercises** | [E15-01](#e15-01)–[E15-11](#e15-11) | Continuous vs. discrete capacity, MELLE spectrogram flux, $\sigma$-VAE Lyapunov stability, VibeVoice 64k horizon, CALM/LSD 1-step flow & Pocket-TTS RTF, VoxCPM2 asymmetric super-resolution, absorbing discrete diffusion, and Block Diffusion streaming |
+| **★ Advanced & Frontier Exercises** | [E15-12](#e15-12)–[E15-14](#e15-14) | VRPO DPO-ELBO analytical gradient verification, fixed-budget antithetic variance and Jensen-bias reduction, and the continuous-time absorbing ELBO zero-gap theorem |
+
+<a id="e15-01"></a>
+
+#### E15-01: Discrete Multi-Codebook Overhead Versus Continuous Gaussian Latent Capacity
+
+**Problem**: Consider a $10\,\mathrm{s}$ audio stream sampled at $24\,\mathrm{kHz}$ and compressed to $12.5\,\mathrm{Hz}$. Using Eq. `(15-1)`, compare: (1) an 8-codebook, $2{,}048$-vocab discrete RVQ stream (compression ratio, bitrate, delay-pattern lag, flattened tokens); and (2) a 32-dim continuous Gaussian latent stream at $20\,\mathrm{dB}$ SNR (frame count, Shannon capacity, and continuous-to-discrete capacity ratio).
+
+**Reference Answer**: Downsampling $24\,\mathrm{kHz}$ to $12.5\,\mathrm{Hz}$ yields a $1{,}920\times$ compression ratio ($80\,\mathrm{ms}$/frame, $125$ frames per $10\,\mathrm{s}$). An 8-codebook RVQ stream ($11\,\mathrm{bits/code}$) consumes $12.5 \times 8 \times 11 = 1{,}100.0\,\mathrm{bps}$, incurs $(8 - 1) \times 80 = 560.0\,\mathrm{ms}$ of delay-pattern lag, and flattens to $1{,}000$ backbone tokens.
+
+At the same $12.5\,\mathrm{Hz}$, the 32-dim continuous stream stays at $125$ frames ($8\times$ shorter sequence, zero delay lag) while achieving $12.5 \times 16 \log_2(101) = 1{,}331.6\,\mathrm{bps}$ Shannon capacity—$1.211\times$ the discrete bitrate. Continuous latents pack high acoustic fidelity into compact single-stream sequences.
+
+<a id="e15-02"></a>
+
+#### E15-02: Diagonal-to-Isotropic Gaussian NLL Reduction and MELLE Spectrogram Flux
+
+**Problem**: First verify on a 4-dim toy frame with constant variance $\sigma = 0.5$ that diagonal Gaussian NLL in Eqs. `(15-2)`–`(15-3)` matches the isotropic closed form exactly. Next evaluate Eq. `(15-4)` ($\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$) on a $24 \times 16$ evolving mel spectrogram comparing stagnant previous-frame copying ($\mathbf{y}_{t-1}^{\mathrm{gt}}$) against dynamic trajectory tracking.
+
+**Reference Answer**: Setting every diagonal log-variance to $\ln(0.5^2)$ yields an exact $0.0$ discrepancy between diagonal Gaussian NLL and the isotropic closed-form expression, confirming strict algebraic reduction.
+
+On the $24 \times 16$ spectrogram, a stagnant decoder copying $\mathbf{y}_{t-1}^{\mathrm{gt}}$ gets zero flux credit ($\mathcal{L}_{\mathrm{flux}} = 0.0$) and a total loss of $0.3532$. Tracking the true temporal dynamics drops $\mathcal{L}_{\mathrm{flux}}$ to $-3.4561$ ($-3.456075$) and total loss to $-1.5601$, demonstrating how spectrogram flux regularization prevents continuous regression models from collapsing into frozen frames.
+
+<a id="e15-03"></a>
+
+#### E15-03: Open-Loop Exposure-Bias Drift Versus $\sigma$-VAE Stability and Posterior Collapse
+
+**Problem**: Simulate a 120-step, 8-dim continuous AR rollout ($a = 0.96$, unregularized feedback gain $\eta = 0.08$, step noise $0.035$, 40 trials). Using Eqs. `(15-5)` and `(15-26)`–`(15-27)`, derive the Lyapunov stability threshold $\sigma_{\min}$ and compare closed-loop eigenvalue $\lambda_{\mathrm{cl}}$, final RMS error, and per-dimension capacity across $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$.
+
+**Reference Answer**: Eq. `(15-26)` gives the critical stability floor $\sigma_{\min} = \sigma_z\sqrt{a + \eta - 1} = 0.1414$. Without noise injection ($\sigma_{\mathrm{inj}} = 0.0$), the closed-loop multiplier $\lambda_{\mathrm{cl}} = 1.04 > 1$ amplifies exposure errors exponentially, driving final RMS to $12.6183$.
+
+Injecting moderate $\sigma$-VAE noise ($\sigma_{\mathrm{inj}} = 0.35$) contracts the closed-loop eigenvalue to $\lambda_{\mathrm{cl}} = 0.8353 < 1$, stabilizing final RMS at $0.0944$ (latent encoding SNR $5.932\,\mathrm{dB}$). Pushing injection too high ($\sigma_{\mathrm{inj}} = 2.0$) collapses channel capacity to $0.0849\,\mathrm{bits/dim}$ (posterior collapse). Designers must tune $\sigma_{\mathrm{inj}}$ strictly inside $(\sigma_{\min}, \sigma_{\max}]$.
+
+<a id="e15-04"></a>
+
+#### E15-04: Microsoft VibeVoice Exact Stride Chain and 64k Context Horizon
+
+**Problem**: Using Eq. `(15-6)`, verify total compression ratio, frame rate, frame duration, and 90-minute frame count for VibeVoice's $24\,\mathrm{kHz}$ stride chain $[8, 5, 5, 4, 2, 2]$. Inside a 64k ($65{,}536$) context window with $20\%$ text overhead, compare maximum audio duration across VibeVoice ($7.5\,\mathrm{Hz}$), a $12.5\,\mathrm{Hz}$ single-stream model, and a $50\,\mathrm{Hz}$ flattened 8-RVQ stream.
+
+**Reference Answer**: Multiplying the six strides gives $8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200\times$ downsampling, yielding $f_r = 7.5\,\mathrm{Hz}$ ($133.333\,\mathrm{ms}$/frame). A 90-minute podcast spans $90 \times 60 \times 7.5 = 40{,}500$ frames, fitting comfortably within a 64k backbone window.
+
+With $52{,}428$ audio slots remaining after text overhead, VibeVoice stretches to $116.51\,\mathrm{min}$, compared with $69.90\,\mathrm{min}$ for $12.5\,\mathrm{Hz}$ single-stream models and just $2.18\,\mathrm{min}$ for $50\,\mathrm{Hz}$ flattened 8-RVQ ($400\,\mathrm{tokens/s}$). Ultra-low-rate continuous latents directly unlock hour-scale multi-speaker generation.
+
+<a id="e15-05"></a>
+
+#### E15-05: Kyutai CALM / LSD One-Step Flow Map Versus Multi-Step CFM ODE Solvers
+
+**Problem**: On the 4-dim curved spiral trajectory in Eqs. `(15-8)` and `(15-10)` ($\omega = 2.4$), evaluate the Lagrangian Self-Distillation (LSD) flow map's 1-step jump error, semigroup self-consistency error, and central-difference Lagrangian PDE residual. Contrast these with Conditional Flow Matching (CFM) Euler integration (1, 4, 16 steps) and Midpoint integration (4, 16 steps).
+
+**Reference Answer**: Because the two-time flow map integrates curved streamlines analytically, 1-step LSD transport ($\tau: 0 \to 1$) and semigroup composition ($0 \to 0.35 \to 0.8$) both achieve exact $0.0$ error, while the central-difference Lagrangian PDE residual at $\tau = 0.45$ sits at $1.41 \times 10^{-10}$.
+
+By contrast, discretizing curved trajectories with standard CFM accumulates curvature drift: Euler integration yields errors of $8.0829$ (1 step), $1.3596$ (4 steps), and $0.0408$ (16 steps), while second-order Midpoint reaches $0.2126$ (4 steps) and $0.0153$ (16 steps). Self-distilling a two-time flow map collapses multi-step ODE curvature error into a single forward pass.
+
+<a id="e15-06"></a>
+
+#### E15-06: Pocket-TTS Gaussian Temperature Prior, Latent CFG, and CPU Real-Time Budget
+
+**Problem**: Continuing [E15-05](#e15-05), evaluate Eq. `(15-11)` at temperature $T_{\mathrm{temp}} = 0.7$ and latent CFG weight $w = 2.0$ ($\tau = 0.25$) for prior standard deviation and guided velocity norm. Under an $80\,\mathrm{ms}$ CPU frame budget ($11.0\,\mathrm{ms}$ backbone, $2.0\,\mathrm{ms}$ per head NFE), compare RTF and real-time factor speedup between 1-step LSD and 16-step CFG flow matching.
+
+**Reference Answer**: Scaling Gaussian variance by $T_{\mathrm{temp}} = 0.7$ sets prior standard deviation to $\sqrt{0.7} = 0.83666$ to curb tail outliers, and latent CFG at $\tau = 0.25$ produces a guided velocity norm of $14.0597$.
+
+Within the $80\,\mathrm{ms}$ budget, 1-step LSD takes $11.0 + 2.0 = 13.0\,\mathrm{ms}$ per frame ($\mathrm{RTF} = 0.1625$, or $6.154\times$ real-time on CPU). Sixteen-step CFG requires 32 head NFEs ($75.0\,\mathrm{ms}$/frame, $\mathrm{RTF} = 0.9375$), right against the real-time ceiling. Single-step LSD thus yields a $5.769\times$ end-to-end CPU speedup.
+
+<a id="e15-07"></a>
+
+#### E15-07: OpenBMB VoxCPM2 Asymmetric 16→48 kHz AudioVAE V2 and 512-d 9-Level FSQ
+
+**Problem**: Verify Eq. `(15-12)` for VoxCPM2's asymmetric AudioVAE V2 ($16\,\mathrm{kHz}$ input, $48\,\mathrm{kHz}$ output, encoder strides $[2, 5, 8, 8]$, decoder strides $[8, 6, 5, 2, 2, 2]$, patch size $P = 4$, and 512-dim $L = 9$ FSQ bottleneck). Compute $R_{\mathrm{enc}}$, $R_{\mathrm{dec}}$, asymmetry ratio, latent rate, LM patch rate, Nyquist bandwidth gain, FSQ bits per patch, and utilized FSQ levels.
+
+**Reference Answer**: Encoder downsampling totals $R_{\mathrm{enc}} = 2 \times 5 \times 8 \times 8 = 640$ while decoder upsampling totals $R_{\mathrm{dec}} = 8 \times 6 \times 5 \times 2 \times 2 \times 2 = 1{,}920$, giving a $3.0\times$ asymmetry ratio that extends Nyquist bandwidth by $+16.0\,\mathrm{kHz}$ (from $8.0\,\mathrm{kHz}$ to $24.0\,\mathrm{kHz}$).
+
+Both sides meet at a $25.0\,\mathrm{Hz}$ latent rate, which patch packing ($P = 4$) lowers to a $6.25\,\mathrm{Hz}$ backbone LM rate. The 512-dim, 9-level FSQ bottleneck encodes $512 \log_2 9 = 1{,}623.0\,\mathrm{bits/patch}$ and actively uses all 9 quantization levels via STE, coupling semantic stability with studio-grade 48 kHz synthesis.
+
+<a id="e15-08"></a>
+
+#### E15-08: Absorbing Discrete-Diffusion Schedules and Empirical Corruption Rates
+
+**Problem**: Using Eqs. `(15-13)`–`(15-14)`, compare linear ($\alpha_\tau = 1 - \tau$) and cosine ($\alpha_\tau = \cos(\frac{\pi}{2}\tau)$) schedules: compute linear ELBO weight, cosine mask probability, and cosine ELBO weight at $\tau = 0.25$, plus cosine mask probability at $\tau = 0.50$. Verify empirical mask rates across $20{,}000$ draws for linear ($\tau = 0.40$) and cosine ($\tau = 0.50$).
+
+**Reference Answer**: Under the linear schedule, $w(\tau) = 1/\tau$, giving $w(0.25) = 4.0$. The cosine schedule masks far fewer tokens early: at $\tau = 0.25$, mask probability is only $1 - \cos(\pi/8) = 0.0761$ while ELBO weight rises to $7.8969$; at $\tau = 0.50$, theoretical mask probability equals $1 - \sqrt{2}/2 = 0.2929$.
+
+Forward corruption over $20{,}000$ tokens records empirical mask rates of $0.4037$ for linear ($\tau = 0.40$) and $0.2946$ for cosine ($\tau = 0.50$), matching theory within Monte Carlo error. Cosine scheduling allocates greater refinement density to low-mask acoustic polishing.
+
+<a id="e15-09"></a>
+
+#### E15-09: Parallel Iterative Unmasking Step Curve and Scoring Strategies
+
+**Problem**: On a locally coupled 64-frame acoustic sequence ($V = 12$, averaged over 12 seeds), run parallel absorbing discrete diffusion with a cosine schedule. Trace token accuracy for confidence unmasking across $S \in \{1, 2, 4, 8, 16\}$ steps, and compare confidence, Eq. `(15-15)` negative entropy, and random unmasking at $S = 8$ steps.
+
+**Reference Answer**: Because unmasked neighbors sharpen bidirectional acoustic conditionals, iterative refinement improves accuracy dramatically: confidence unmasking rises from $0.4779$ at $S = 1$ step to $0.7240$ at 2 steps, jumps to $0.9909$ at 4 steps, reaches $0.9961$ at 8 steps, and attains $1.0000$ at 16 steps.
+
+At fixed $S = 8$ steps, uncertainty-aware ordering outperforms random unmasking cleanly: confidence achieves $0.9961$ and Omni-Diffusion negative entropy achieves $0.8503$, versus only $0.6901$ for random order. Using 4–8+ guided steps prevents independent-sampling seam glitches.
+
+<a id="e15-10"></a>
+
+#### E15-10: Omni-Diffusion Tail Position Penalty and LLaDA-TTS Zero-Shot Word Editing
+
+**Problem**: Run two discrete-diffusion control tests: (1) on an $L = 140$ sequence (10 linear entropy steps, tail $i \ge 100$), measure how Eq. `(15-17)`'s position penalty $\gamma_p = 0.5$ shifts the mean unmasking step of the last 40 tokens; (2) on $L = 100$, apply LLaDA-TTS substitution editing to span $[40, 52)$ with margin $C = 5$ (8 steps), checking masked count, outside changes, and infill accuracy.
+
+**Reference Answer**: With $\gamma_p = 0.0$, the final 40 tokens unmask early at mean step $4.725$, risking boundary-inward prosody seams. Activating $\gamma_p = 0.5$ shifts the tail's mean unmasking step back to $7.900$, anchoring earlier acoustic context before closing the utterance.
+
+For LLaDA-TTS zero-shot substitution, padding $[40, 52)$ by $C = 5$ tokens on both sides creates an edit span $[35, 57)$ of $22$ masked tokens. The surrounding 78 tokens remain strictly frozen ($0$ outside changes) while bidirectional infilling achieves $1.0$ ($100\%$) accuracy—demonstrating native zero-shot editing impossible in strictly causal AR models.
+
+<a id="e15-11"></a>
+
+#### E15-11: Block Diffusion Streaming KV Cache, TTFA Speedup, and Dual-Limit Checks
+
+**Problem**: For $L_p = 32$, $L = 128$, and $12.5\,\mathrm{Hz}$, apply Eq. `(15-16)` to compare full-sequence diffusion ($S_{\mathrm{full}} = 32$), Block Diffusion ($B_{\mathrm{blk}} = 16, S_{\mathrm{blk}} = 4$), and pure AR on TTFA and total attention pair reduction. Verify dual boundary limits on $L = 64$: $B = 1, S_{\mathrm{blk}} = 1$ matching AR total latency, and $B = L, L_p = 0$ matching full diffusion TTFA.
+
+**Reference Answer**: Full-sequence diffusion cannot cache prefixes and must finish all 128 tokens before playback, incurring $455.68\,\mathrm{ms}$ TTFA. Block Diffusion caches finalized prefix blocks causally and runs 4 bidirectional steps per 16-token block, emitting the first audio chunk in $17.23\,\mathrm{ms}$ ($26.45\times$ faster, close to AR's $4.01\,\mathrm{ms}$) while cutting total attention pairs by $15.38\times$.
+
+Both boundary checks close with exact $0.0$ error ($B = 1, S_{\mathrm{blk}} = 1$ matches AR total time; $B = L, L_p = 0$ matches full diffusion TTFA). Block size $B_{\mathrm{blk}}$ thus provides a continuous knob unifying streaming AR and parallel diffusion.
+
+<a id="e15-12"></a>
+
+#### E15-12: ★ VRPO Discrete-Diffusion DPO-ELBO Loss and Analytical Gradient Verification
+
+**Problem**: Given $N_{\mathrm{mc}} = 4$ Monte Carlo mask draws ($\tau \in \{0.2, 0.4, 0.6, 0.8\}$), sequence length $L = 6$, vocabulary $V = 5$, and $\beta = 0.15$, evaluate Eqs. `(15-19)`–`(15-21)` for the DPO-ELBO loss and preference margin $\hat{\Delta}_{\mathrm{ELBO}}$. Verify analytical policy-logit gradients for both preferred and dispreferred outputs against central finite differences ($\epsilon = 10^{-6}$).
+
+**Reference Answer**: Combining the four weighted Monte Carlo ELBO realizations produces a preference margin of $\hat{\Delta}_{\mathrm{ELBO}} = -1.105607$ and a corresponding log-sigmoid DPO-ELBO loss of $0.779502$.
+
+Across five probed coordinates spanning both preferred and dispreferred policy logits, the analytical gradients from Eq. `(15-21)` match central finite differences to a maximum error of $8.79 \times 10^{-11}$. This verifies an exact, unbiased backpropagation path for preference alignment on masked diffusion LMs.
+
+<a id="e15-13"></a>
+
+#### E15-13: ★ VRPO Fixed-Budget Variance Reduction and Nonlinear Jensen-Bias Audit
+
+**Problem**: Under fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$ ($L = 16, \beta = 0.25$, 240 trials), compare three estimators via Eqs. `(15-18)` and `(15-22)`–`(15-23)` on ELBO margin variance and Jensen bias $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$: (1) naive $1 \times 8$; (2) optimal $8 \times 1$; and (3) VRPO optimal with antithetic $(\tau, 1 + \epsilon_\tau - \tau)$ and complementary-mask pairing.
+
+**Reference Answer**: By the law of total variance Eq. `(15-22)`, outer timestep variance shrinks only as $1/n_\tau$. Naive $1 \times 8$ sampling wastes budget on a single $\tau$, producing margin variance $3.4186$ and Jensen bias $0.02284$; switching to $8 \times 1$ slashes variance immediately to $0.9498$.
+
+Adding antithetic pairing induces strong negative correlation ($\rho = -0.4769$), cutting variance further to $0.5753$ ($5.94\times$ below naive) and reducing Jensen bias to $0.00356$ ($6.4\times$ lower). Maximizing distinct timesteps with antithetic pairs stabilizes diffusion preference optimization at zero extra compute cost.
+
+<a id="e15-14"></a>
+
+#### E15-14: ★ Continuous-Time Absorbing-Mask ELBO Two-Token Zero-Gap Theorem
+
+**Problem**: For the coupled $4 \times 4$ two-token distribution $p(x_1, x_2)$, compute exact joint entropy $H(X_1, X_2)$ and mutual information $I(X_1; X_2)$. Integrate Eq. `(15-24)`–`(15-25)` via 400-point Gauss–Legendre quadrature to verify the Bayes-optimal ELBO gap under linear and cosine schedules, and compare the excess loss of an independent factorized denoiser against $I(X_1; X_2)$.
+
+**Reference Answer**: Exact evaluation yields joint entropy $H(X_1, X_2) = 2.044659\,\mathrm{nats}$ and mutual information $I(X_1; X_2) = 0.521609\,\mathrm{nats}$. Under the Bayes-optimal denoiser, the continuous-time absorbing ELBO equals $H(X_1, X_2)$ to machine precision regardless of monotone schedule—leaving a gap of exact $0.0$ (linear) and $8.88 \times 10^{-16}$ (cosine).
+
+By contrast, a factorized denoiser ignoring neighbor coupling yields an ELBO of $2.566268\,\mathrm{nats}$, exceeding $H(X_1, X_2)$ by exactly $I(X_1; X_2)$ with $0.0$ discrepancy. Continuous-time masked diffusion has zero variational slack in principle; any practical NLL gap stems solely from the denoiser's imperfect modeling of inter-token dependencies.
 
 ---
 

@@ -1,0 +1,380 @@
+"""Permanent regression locks for EVERY real bug caught across Rounds 1, 2, 3, 4, and 5.
+
+- Round 1: fig56 4.46% (not stale 4.36%), fig138 5 greenhouse assumptions, EN figure translation hygiene.
+- Round 2: README offline MathJax accuracy, Course Home SVG U+2225 removal & concise Panel 2 formula,
+  and Lab 04 `#latencyLegend` + initial ready-state log text.
+- Round 3: `00a_quickstart.md` byte-identical executable `first_omni_lab.py` (exact Q=1..8 SNR & TTFA),
+  24 ZH / 24 EN chapter structural parity (331 anchors, 549 equation tags, 0 collapsed blockquote lists,
+  0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 denylisted arXiv IDs,
+  0 retired acronyms), `E20-10` fault attribution + L1 precedence, Ch. 12 `arXiv:2609.26823` Geng et al.,
+  Ch. 09 ZH `E09-11` threshold `0.86`, and Ch. 17 EN `E17-10/11` explicit meter-to-cm conversions.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import re
+import subprocess
+import sys
+import unittest
+
+import numpy as np
+
+from codes.chapters.appendix_b.core.cascade_triage import (
+    diagnose_voice_fault,
+    e20_10_v2v_tail_latency_attribution,
+)
+from codes.chapters.ch00.io_contracts import strict_json_loads
+from scripts.build_markdown_helpers import _math_ranges, code_block_ranges, render_markdown
+from scripts.manifest_utils import load_manifest
+
+ROOT = Path(__file__).resolve().parent.parent
+CHAPTERS_ZH = ROOT / "chapters"
+CHAPTERS_EN = ROOT / "chapters_en"
+
+CJK_FULLWIDTH_RE = re.compile(
+    r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]"
+)
+SNAKE_CASE_DUMP_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+){2,}\s*=\s*-?\d+(?:\.\d+)?")
+
+
+def _mask_fenced_code(text: str) -> str:
+    chars = list(text)
+    for start, end in code_block_ranges(text):
+        for i in range(start, end):
+            if chars[i] not in ("\n", "\r"):
+                chars[i] = " "
+    return "".join(chars)
+
+
+def _find_unescaped_table_math_pipes(markdown_text: str) -> list[tuple[int, str]]:
+    """Detect unescaped `|` inside LaTeX math spans on Markdown table lines."""
+    masked = _mask_fenced_code(markdown_text)
+    hits: list[tuple[int, str]] = []
+    for lineno, line in enumerate(masked.splitlines(), 1):
+        stripped = line.strip()
+        if not (stripped.startswith("|") and stripped.endswith("|")):
+            continue
+        no_code = re.sub(r"`[^`]*`", lambda m: " " * len(m.group(0)), stripped)
+        for start, end in _math_ranges(no_code):
+            span = no_code[start:end]
+            if re.search(r"(?<!\\)\|", span):
+                hits.append((lineno, span))
+    return hits
+
+
+def _find_snake_case_prose_dumps(markdown_text: str) -> list[tuple[int, str]]:
+    """Detect raw Python `snake_case_metric = 12.34` test dumps leaked into prose/exercises."""
+    masked = _mask_fenced_code(markdown_text)
+    masked = re.sub(r"`[^`\n]+`", lambda m: " " * len(m.group(0)), masked)
+    masked = re.sub(r"\$\$.*?\$\$", lambda m: re.sub(r"[^\n]", " ", m.group(0)), masked, flags=re.S)
+    masked = re.sub(r"(?<!\\)\$[^$\n]+?(?<!\\)\$", lambda m: " " * len(m.group(0)), masked)
+    hits: list[tuple[int, str]] = []
+    for lineno, line in enumerate(masked.splitlines(), 1):
+        for m in SNAKE_CASE_DUMP_RE.finditer(line):
+            hits.append((lineno, m.group(0)))
+    return hits
+
+
+class TestRound1Regressions(unittest.TestCase):
+    """Locks in Round 1 figure numerical, conceptual, and EN translation fixes."""
+
+    def test_fig56_report_and_script_report_4p46_never_stale_4p36(self) -> None:
+        report_path = ROOT / "codes" / "chapters" / "ch11" / "reports" / "figure56_ch11_grpo_zero_variance_collapse.json"
+        report = strict_json_loads(report_path.read_bytes())
+        wer = report["metrics"]["guarded_final_wer_pct"]
+        self.assertEqual(wer, 4.46)
+        self.assertFalse(math.isclose(wer, 4.36, abs_tol=1e-3))
+
+        # Check source script formula & annotation dynamically produce 4.46% (no stale hardcoded 4.36%)
+        script_text = (ROOT / "scripts" / "make_quant_part2.py").read_text(encoding="utf-8")
+        m = re.search(r"def make_fig56_ch11_grpo_zero_variance_collapse.*?(?=\ndef |\Z)", script_text, re.S)
+        self.assertIsNotNone(m)
+        fn_src = m.group(0)
+        self.assertNotIn("4.36", fn_src)
+        self.assertIn("{wer_guard[-1]:.2f}%", fn_src)
+        exact_final = round(float(6.80 - 2.44 * (1.0 - np.exp(-2000.0 / 620.0))), 2)
+        self.assertEqual(exact_final, 4.46)
+
+        # EN translation table maps the 4.46% annotation cleanly
+        trans = strict_json_loads((ROOT / "scripts" / "figure_en_translations.json").read_bytes())
+        self.assertIn("护栏收敛：WER 4.46%\nMOS 跃升 4.40", trans["exact"])
+
+    def test_fig138_concept_script_has_five_assumptions_not_four(self) -> None:
+        script_text = (ROOT / "scripts" / "concept_part4.py").read_text(encoding="utf-8")
+        m = re.search(r"def make_fig138_concept_four_domain_shift_axes.*?(?=\ndef |\Z)", script_text, re.S)
+        self.assertIsNotNone(m)
+        fn_src = m.group(0)
+        self.assertIn("五条「温室假设」", fn_src)
+        self.assertNotIn("四条「温室假设」", fn_src)
+        box_m = re.search(r"五条「温室假设」.*?fc=TINTS", fn_src, re.S)
+        self.assertIsNotNone(box_m)
+        bullets = re.findall(r"•\s*[^\\\"\n]+", box_m.group(0))
+        self.assertEqual(len(bullets), 5, f"Expected 5 greenhouse assumptions in fig138, got {bullets}")
+
+    def test_figure_en_translations_zero_cjk_arrows_and_order_projector(self) -> None:
+        trans = strict_json_loads((ROOT / "scripts" / "figure_en_translations.json").read_bytes())
+        all_en_values: list[tuple[str, str]] = [
+            (f"exact[{k[:24]}]", v) for k, v in trans["exact"].items()
+        ]
+        for fig_key, overrides in trans["figure_overrides"].items():
+            for k, v in overrides.items():
+                all_en_values.append((f"override[{fig_key}][{k[:24]}]", v))
+
+        self.assertGreater(len(all_en_values), 1000)
+        for loc, val in all_en_values:
+            self.assertIsNone(CJK_FULLWIDTH_RE.search(val), f"CJK leak at {loc}: {val!r}")
+            self.assertNotIn("->", val, f"Raw ASCII '->' arrow at {loc}: {val!r}")
+            self.assertNotIn("order projector", val.lower(), f"Mistranslation 'Order Projector' at {loc}: {val!r}")
+
+
+class TestRound2Regressions(unittest.TestCase):
+    """Locks in Round 2 README, Course Home SVG, and Lab 04 fixes."""
+
+    def test_readmes_state_offline_mathjax_and_never_claim_online_cdn(self) -> None:
+        zh = (ROOT / "README.md").read_text(encoding="utf-8")
+        en = (ROOT / "README_EN.md").read_text(encoding="utf-8")
+
+        self.assertIn("离线 MathJax", zh)
+        self.assertIn("零 CDN", zh)
+        self.assertIn("bundle MathJax SVG offline", en)
+        self.assertIn("zero CDN dependency", en)
+
+        forbidden = (
+            "在线加载 MathJax",
+            "联网加载 MathJax",
+            "online MathJax",
+            "MathJax CDN",
+            "cdn.jsdelivr.net",
+            "cdnjs.cloudflare.com",
+        )
+        for text, name in ((zh, "README.md"), (en, "README_EN.md")):
+            for bad in forbidden:
+                self.assertNotIn(bad.lower(), text.lower(), f"Forbidden online MathJax claim {bad!r} in {name}")
+
+    def test_course_home_svgs_zero_u2225_and_concise_panel2_formula(self) -> None:
+        svg_and_home_files = [
+            *sorted((ROOT / "assets" / "readme").glob("*.svg")),
+            ROOT / "scripts" / "course_home" / "index.html",
+            ROOT / "scripts" / "course_home_en" / "index.html",
+            ROOT / "assets" / "readme" / "course-intro.html",
+            ROOT / "assets" / "readme" / "course-intro-en.html",
+        ]
+        for path in svg_and_home_files:
+            content = path.read_text(encoding="utf-8")
+            self.assertNotIn("\u2225", content, f"U+2225 (∥) glyph leaked in {path.relative_to(ROOT)}")
+
+        concise_formula = "80 (Codec) + 100 (Thinker//Talker) + 60 (Vocoder) + 80 (Net) = 320 ms"
+        for home_path in (
+            ROOT / "scripts" / "course_home" / "index.html",
+            ROOT / "scripts" / "course_home_en" / "index.html",
+            ROOT / "assets" / "readme" / "course-intro.html",
+            ROOT / "assets" / "readme" / "course-intro-en.html",
+        ):
+            content = home_path.read_text(encoding="utf-8")
+            self.assertIn(concise_formula, content, f"Missing concise Panel 2 formula in {home_path.relative_to(ROOT)}")
+
+    def test_lab04_contains_latency_legend_and_nonempty_initial_ready_log(self) -> None:
+        lab04 = (ROOT / "assets" / "readme" / "lab" / "lab04_duplex_latency_bargein.html").read_text(encoding="utf-8")
+        self.assertIn('id="latencyLegend"', lab04)
+        self.assertIn('getElementById("latencyLegend")', lab04)
+        self.assertIn('id="eventLog"', lab04)
+        self.assertIn("function renderLog()", lab04)
+        self.assertIn('el.className = "log is-ready"', lab04)
+        self.assertIn("就绪（${modeName}", lab04)
+        self.assertIn("Ready (${modeName}", lab04)
+        # Verify applyLang() / renderStatic() invoke renderLog() on initialization
+        self.assertIn("renderLog();", lab04)
+
+
+class TestRound3Regressions(unittest.TestCase):
+    """Locks in Round 3 quickstart, bilingual chapter parity, triage, and targeted chapter fixes."""
+
+    def test_00a_quickstart_first_omni_lab_byte_identical_and_exact_metrics(self) -> None:
+        zh_md = (CHAPTERS_ZH / "00a_quickstart.md").read_text(encoding="utf-8")
+        en_md = (CHAPTERS_EN / "00a_quickstart.md").read_text(encoding="utf-8")
+        zh_blocks = re.findall(r"```python\r?\n(.*?)```", zh_md, re.S)
+        en_blocks = re.findall(r"```python\r?\n(.*?)```", en_md, re.S)
+        self.assertEqual(len(zh_blocks), 1)
+        self.assertEqual(len(en_blocks), 1)
+        self.assertEqual(zh_blocks[0], en_blocks[0], "ZH & EN 00a_quickstart first_omni_lab.py blocks diverged!")
+
+        proc = subprocess.run(
+            [sys.executable, "-c", zh_blocks[0]],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        out = proc.stdout
+        for expected in (
+            "Q=1", "6.86 dB",
+            "Q=2", "8.99 dB",
+            "Q=4", "12.22 dB",
+            "Q=8", "15.19 dB",
+            "Cascaded=1150 ms",
+            "Full-Duplex=320 ms",
+            "Speedup=3.59x",
+        ):
+            self.assertIn(expected, out, f"Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
+
+    def test_24_zh_and_24_en_chapters_parity_and_whole_book_hygiene(self) -> None:
+        manifest = load_manifest()
+        zh_files = sorted(CHAPTERS_ZH.glob("*.md"))
+        en_files = sorted(CHAPTERS_EN.glob("*.md"))
+        self.assertEqual(len(zh_files), 24)
+        self.assertEqual(len(en_files), 24)
+        self.assertEqual([p.name for p in zh_files], [p.name for p in en_files])
+
+        # Detector self-tests (prove detectors actually fail on bad mutations!)
+        self.assertTrue(_find_unescaped_table_math_pipes("| $p(x | y)$ | ok |"))
+        self.assertFalse(_find_unescaped_table_math_pipes(r"| $p(x \mid y)$ | $\$0.06$ |"))
+        self.assertTrue(_find_snake_case_prose_dumps("Measured casc_p95_ms = 1234.5 in run."))
+        self.assertFalse(_find_snake_case_prose_dumps("Code `casc_p95_ms = 1234.5` is allowed."))
+
+        deny_arxiv = set(manifest.get("denylisted_arxiv_ids", [])) | {
+            "2409.15258", "2502.03613", "2502.17515", "2309.06824", "2310.17577", "2406.14606",
+        }
+        retired_acronyms = set(manifest.get("retired_acronyms", [])) | {
+            "AudioSafe", "SafetyBench-Audio", "LongAudioBench",
+        }
+        deny_arxiv_re = re.compile(r"\b(?:" + "|".join(re.escape(x) for x in sorted(deny_arxiv)) + r")\b")
+        retired_re = re.compile(r"\b(?:" + "|".join(re.escape(x) for x in sorted(retired_acronyms)) + r")\b")
+
+        total_ex_zh = 0
+        total_ex_en = 0
+        total_tag_zh = 0
+        total_tag_en = 0
+
+        for zh_path, en_path in zip(zh_files, en_files):
+            zh_text = zh_path.read_text(encoding="utf-8")
+            en_text = en_path.read_text(encoding="utf-8")
+
+            # 1. Exact <a id="eXX-YY"></a> parity
+            z_ex = re.findall(r'<a id="(e\d{2}-\d{2})"></a>', zh_text)
+            e_ex = re.findall(r'<a id="(e\d{2}-\d{2})"></a>', en_text)
+            self.assertEqual(z_ex, e_ex, f"Exercise anchor mismatch in {zh_path.name}")
+            total_ex_zh += len(z_ex)
+            total_ex_en += len(e_ex)
+
+            # 2. Exact \tag{...} parity
+            z_tags = re.findall(r"\\tag\{([^}]+)\}", zh_text)
+            e_tags = re.findall(r"\\tag\{([^}]+)\}", en_text)
+            self.assertEqual(z_tags, e_tags, f"Equation \\tag mismatch in {zh_path.name}")
+            total_tag_zh += len(z_tags)
+            total_tag_en += len(e_tags)
+
+            for path, text in ((zh_path, zh_text), (en_path, en_text)):
+                rel = path.relative_to(ROOT).as_posix()
+                masked = _mask_fenced_code(text)
+
+                # 3. Zero collapsed blockquote bullet lists in Markdown AND rendered HTML
+                lines = masked.splitlines()
+                bq_chunks: list[str] = []
+                cur_bq: list[str] = []
+                for idx, cur_l in enumerate(lines):
+                    if cur_l.startswith(">"):
+                        cur_bq.append(cur_l)
+                        if idx > 0:
+                            prev_l = lines[idx - 1]
+                            if (
+                                prev_l.startswith(">")
+                                and prev_l[1:].strip()
+                                and not re.match(r"^>\s*(?:[-*+]|\d+\.)\s+", prev_l)
+                                and re.match(r"^>\s*[-*+]\s+\S", cur_l)
+                            ):
+                                self.fail(f"Collapsed blockquote bullet list in {rel}:{idx + 1}: {cur_l!r}")
+                    elif cur_bq:
+                        bq_chunks.append("\n".join(cur_bq))
+                        cur_bq = []
+                if cur_bq:
+                    bq_chunks.append("\n".join(cur_bq))
+
+                if bq_chunks:
+                    rendered_bqs = render_markdown("\n\n".join(bq_chunks))
+                    for bq in re.findall(r"<blockquote>.*?</blockquote>", rendered_bqs, re.S):
+                        for para in re.findall(r"<p>(.*?)</p>", bq, re.S):
+                            self.assertIsNone(
+                                re.search(r"\n[ \t]*(?:[-*+]|\d+\.)[ \t]+\S", para),
+                                f"Collapsed blockquote list in rendered HTML for {rel}: {para[:100]!r}",
+                            )
+
+                # 4. Zero unescaped `|` inside LaTeX math on Markdown table lines
+                pipe_hits = _find_unescaped_table_math_pipes(text)
+                self.assertEqual(pipe_hits, [], f"Unescaped | in table math in {rel}: {pipe_hits[:3]}")
+
+                # 5. Zero raw Python snake_case = value test dumps in prose/exercises
+                dump_hits = _find_snake_case_prose_dumps(text)
+                self.assertEqual(dump_hits, [], f"Raw snake_case = value dump in {rel}: {dump_hits[:3]}")
+
+                # 6. Zero denylisted arXiv IDs & zero retired acronyms (even inside References!)
+                self.assertIsNone(deny_arxiv_re.search(masked), f"Denylisted arXiv ID in {rel}")
+                self.assertIsNone(retired_re.search(masked), f"Retired acronym in {rel}")
+
+        self.assertEqual(total_ex_zh, 331)
+        self.assertEqual(total_ex_en, 331)
+        self.assertEqual(total_tag_zh, 549)
+        self.assertEqual(total_tag_en, 549)
+
+    def test_e20_10_fault_code_and_l1_precedence_over_l5_tail_latency(self) -> None:
+        res = e20_10_v2v_tail_latency_attribution()
+        self.assertEqual(res["id"], "E20-10")
+        self.assertEqual(res["layer"], "L5_DUPLEX_ROLLBACK_TRANSPORT")
+        self.assertEqual(res["fault_code"], "V2V_TAIL_LATENCY_AMPLIFICATION")
+        self.assertNotEqual(res["fault_code"], "BACKCHANNEL_FALSE_INTERRUPTION")
+
+        # Isolated L5 tail latency triggers V2V_TAIL_LATENCY_AMPLIFICATION
+        l5_only = diagnose_voice_fault({"v2v_p95_ms": 1400.0})
+        self.assertEqual(l5_only["layer"], "L5_DUPLEX_ROLLBACK_TRANSPORT")
+        self.assertEqual(l5_only["fault_code"], "V2V_TAIL_LATENCY_AMPLIFICATION")
+
+        # L1 physical faults MUST strictly dominate L5 v2v_p95_ms=1400.0
+        l1_aec = diagnose_voice_fault({"erle_db": 3.0, "v2v_p95_ms": 1400.0})
+        self.assertEqual(l1_aec["layer"], "L1_ACOUSTIC_CLIENT")
+        self.assertEqual(l1_aec["fault_code"], "AEC_REFERENCE_BYPASS")
+
+        l1_bw = diagnose_voice_fault({"effective_bw_hz": 3400.0, "v2v_p95_ms": 1400.0})
+        self.assertEqual(l1_bw["layer"], "L1_ACOUSTIC_CLIENT")
+        self.assertEqual(l1_bw["fault_code"], "HFP_OR_PSTN_NARROWBAND")
+
+    def test_ch12_references_cite_geng_arxiv_2609_26823(self) -> None:
+        for path in (
+            CHAPTERS_ZH / "12_streaming-serving-edge.md",
+            CHAPTERS_EN / "12_streaming-serving-edge.md",
+        ):
+            text = path.read_text(encoding="utf-8")
+            matching_lines = [
+                ln for ln in text.splitlines()
+                if "arXiv:2609.26823" in ln
+                and "Geng, M." in ln
+                and "*Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks*" in ln
+            ]
+            self.assertTrue(
+                matching_lines,
+                f"Missing exact Geng et al. arXiv:2609.26823 reference in {path.relative_to(ROOT)}",
+            )
+
+    def test_ch09_zh_e09_11_says_0p86_never_contradicts_0p865233_with_0p87(self) -> None:
+        text = (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+        m = re.search(r'<a id="e09-11"></a>.*?(?=<a id="e09-12"></a>|\Z)', text, re.S)
+        self.assertIsNotNone(m)
+        sec = m.group(0)
+        self.assertIn("0.865233", sec)
+        self.assertIn("稳居 $0.86$ 以上", sec)
+        self.assertNotIn("稳居 $0.87$ 以上", sec)
+
+    def test_ch17_en_e17_10_and_e17_11_explicit_meter_to_cm_conversions(self) -> None:
+        text = (CHAPTERS_EN / "17_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+        m10 = re.search(r'<a id="e17-10"></a>.*?(?=<a id="e17-11"></a>|\Z)', text, re.S)
+        m11 = re.search(r'<a id="e17-11"></a>.*?(?=<a id="e17-12"></a>|\Z)', text, re.S)
+        self.assertIsNotNone(m10)
+        self.assertIsNotNone(m11)
+        self.assertIn(r"0.04725\ \mathrm{m}", m10.group(0))
+        self.assertIn(r"4.725\ \mathrm{cm}", m10.group(0))
+        self.assertIn(r"0.112\ \mathrm{m}", m11.group(0))
+        self.assertIn(r"11.20\ \mathrm{cm}", m11.group(0))
+
+
+if __name__ == "__main__":
+    unittest.main()

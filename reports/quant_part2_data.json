@@ -2,17 +2,27 @@
   "schema_version": "1.0.0",
   "snapshot_date": "2026-12-07",
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_digest": "9e2591c903e3ab28",
+  "source_script_digest": "e0b3ebb782f068df",
+  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
   "figure_count": 43,
-  "total_bytes": 9235859,
-  "total_mib": 8.808,
+  "total_bytes": 9296301,
+  "total_mib": 8.866,
   "figures": [
     {
       "figure": "fig45_ch09_trp_human_gap_hist.png",
+      "chapter": "ch09",
+      "seed": 901,
       "path": "figures/fig45_ch09_trp_human_gap_hist.png",
-      "size_bytes": 191215,
+      "size_bytes": 190835,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch09/reports/figure45_ch09_trp_human_gap_hist.json",
+      "numerical_report_digest": "02e804a06d1904fbf906bb753b0a864131c2ad98c0328eb5ea771de674833e9b",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "n_samples": 2000,
         "mode_ms": 202.3,
@@ -23,10 +33,19 @@
     },
     {
       "figure": "fig46_ch09_duplex_fsm_timeline.png",
+      "chapter": "ch09",
+      "seed": null,
       "path": "figures/fig46_ch09_duplex_fsm_timeline.png",
-      "size_bytes": 173609,
+      "size_bytes": 171941,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch09/reports/figure46_ch09_duplex_fsm_timeline.json",
+      "numerical_report_digest": "017a1c451332d85769f3e9ef9fb63e1f7b15457af9add4617ff738989c68749c",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "states": [
           "IDLE",
@@ -43,10 +62,19 @@
     },
     {
       "figure": "fig47_ch09_vad_vs_eot_roc.png",
+      "chapter": "ch09",
+      "seed": 903,
       "path": "figures/fig47_ch09_vad_vs_eot_roc.png",
-      "size_bytes": 201172,
+      "size_bytes": 208455,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch09/reports/figure47_ch09_vad_vs_eot_roc.json",
+      "numerical_report_digest": "245b5075fdc585b33a11e169713b54d7483b448053e96cca67772763fe836fce",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "vad_auc": 0.5823,
         "prosody_auc": 0.8332,
@@ -57,10 +85,19 @@
     },
     {
       "figure": "fig48_ch09_personaplex_kv_prefill.png",
+      "chapter": "ch09",
+      "seed": null,
       "path": "figures/fig48_ch09_personaplex_kv_prefill.png",
-      "size_bytes": 210239,
+      "size_bytes": 212432,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch09/reports/figure48_ch09_personaplex_kv_prefill.json",
+      "numerical_report_digest": "15a03ef37fdb7a0d574f19896a183b1eec11f0abe4a7331bee9e240ed8ccba72",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "personaplex_smooth_lat_ms": 70.0,
         "personaplex_smooth_tor": 0.992,
@@ -70,10 +107,20 @@
     },
     {
       "figure": "fig49_ch09_fullduplex_bench_frontier.png",
+      "chapter": "ch09",
+      "seed": null,
       "path": "figures/fig49_ch09_fullduplex_bench_frontier.png",
-      "size_bytes": 159226,
+      "size_bytes": 161177,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch09/reports/figure49_ch09_fullduplex_bench_frontier.json",
+      "numerical_report_digest": "cbbf2026ea721b070a294982a76aabdbde421299b065cc13385b3baf4904ae57",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "reports/snapshots/2026-12.json": "3588a5547106169b15b4cbc8520874934d7568f08cd2ec58f856239ef45ec6b5",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "models": [
           "dGSLM (Baseline)",
@@ -87,13 +134,13 @@
           [
             "dGSLM (Baseline)",
             0.352,
-            0.06599999999999995,
+            0.066,
             0.201
           ],
           [
             "Moshi (7B)",
             0.265,
-            0.015000000000000013,
+            0.015,
             0.765
           ],
           [
@@ -111,7 +158,7 @@
           [
             "NVIDIA PersonaPlex",
             0.07,
-            0.41600000000000004,
+            0.416,
             4.21
           ],
           [
@@ -125,10 +172,19 @@
     },
     {
       "figure": "fig50_ch10_v2v_latency_waterfall.png",
+      "chapter": "ch10",
+      "seed": 1002,
       "path": "figures/fig50_ch10_v2v_latency_waterfall.png",
-      "size_bytes": 164248,
+      "size_bytes": 166880,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch10/reports/figure50_ch10_v2v_latency_waterfall.json",
+      "numerical_report_digest": "44ea8a718ce7165dd53974e46382edf2a6a09e52650698f966740cfc50d541a5",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "cascade_p50_ms": 801.5,
         "cascade_p95_ms": 1016.5,
@@ -140,10 +196,19 @@
     },
     {
       "figure": "fig51_ch10_plc_hfp_spectrum_loss.png",
+      "chapter": "ch10",
+      "seed": null,
       "path": "figures/fig51_ch10_plc_hfp_spectrum_loss.png",
-      "size_bytes": 209918,
+      "size_bytes": 211422,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch10/reports/figure51_ch10_plc_hfp_spectrum_loss.json",
+      "numerical_report_digest": "ea74c6aa2eb0e638d09fdfb58f548dde321ef26866ddef4c3c5c36301615de19",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "dred_pesq_at_10pct_loss": 3.82,
         "zero_pesq_at_10pct_loss": 1.91,
@@ -153,10 +218,20 @@
     },
     {
       "figure": "fig52_ch10_quadratic_billing_curves.png",
+      "chapter": "ch10",
+      "seed": null,
       "path": "figures/fig52_ch10_quadratic_billing_curves.png",
-      "size_bytes": 183181,
+      "size_bytes": 184015,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch10/reports/figure52_ch10_quadratic_billing_curves.json",
+      "numerical_report_digest": "ba3371dffefe051d4200175e2ffcb3b38c6ef7b57522ba5325f03933baf626bb",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "reports/snapshots/2026-12.json": "3588a5547106169b15b4cbc8520874934d7568f08cd2ec58f856239ef45ec6b5",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "oai_10turn_cached_usd_min": 0.079,
         "oai_10turn_busted_usd_min": 0.2496,
@@ -177,10 +252,20 @@
     },
     {
       "figure": "fig53_ch10_selfhost_breakeven_scale.png",
+      "chapter": "ch10",
+      "seed": null,
       "path": "figures/fig53_ch10_selfhost_breakeven_scale.png",
-      "size_bytes": 214008,
+      "size_bytes": 218441,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch10/reports/figure53_ch10_selfhost_breakeven_scale.json",
+      "numerical_report_digest": "ba8bfb0436d335658e7dd7a26be061585e9a1e00dccfb56cde4ae2d3c43ed9ca",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "reports/snapshots/2026-12.json": "3588a5547106169b15b4cbc8520874934d7568f08cd2ec58f856239ef45ec6b5",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "breakeven_flagship_min_mo": 278000,
         "breakeven_standard_min_mo": 517000,
@@ -190,10 +275,19 @@
     },
     {
       "figure": "fig54_ch11_multistage_curriculum_mix.png",
+      "chapter": "ch11",
+      "seed": null,
       "path": "figures/fig54_ch11_multistage_curriculum_mix.png",
-      "size_bytes": 215512,
+      "size_bytes": 220823,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch11/reports/figure54_ch11_multistage_curriculum_mix.json",
+      "numerical_report_digest": "573b50c248505334cb55b132643d0132ab74e4f108f96c3b7c1991cd5c3e3ee1",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "rare_oversample_T3": 5.11,
         "optimal_rho_txt": 0.471,
@@ -202,10 +296,19 @@
     },
     {
       "figure": "fig55_ch11_emilia_data_funnel.png",
+      "chapter": "ch11",
+      "seed": null,
       "path": "figures/fig55_ch11_emilia_data_funnel.png",
-      "size_bytes": 224074,
+      "size_bytes": 225067,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch11/reports/figure55_ch11_emilia_data_funnel.json",
+      "numerical_report_digest": "6b102919a50c1eab7a451ce42f3132a47d5cfc00e36ed8c2a026d18a352cb365",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "final_survival_pct": 36.24,
         "noise_contamination_drop": [
@@ -218,10 +321,19 @@
     },
     {
       "figure": "fig56_ch11_grpo_zero_variance_collapse.png",
+      "chapter": "ch11",
+      "seed": null,
       "path": "figures/fig56_ch11_grpo_zero_variance_collapse.png",
-      "size_bytes": 277487,
+      "size_bytes": 283037,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch11/reports/figure56_ch11_grpo_zero_variance_collapse.json",
+      "numerical_report_digest": "f6582c73a7f6f27265b3f07df5e0f45447fe56946e2c03afa35c21d7054819f5",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "collapse_p95_G8_pct": 66.34,
         "guarded_final_wer_pct": 4.46,
@@ -231,10 +343,19 @@
     },
     {
       "figure": "fig57_ch11_diffro_gumbel_temp.png",
+      "chapter": "ch11",
+      "seed": 1107,
       "path": "figures/fig57_ch11_diffro_gumbel_temp.png",
-      "size_bytes": 242382,
+      "size_bytes": 240549,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch11/reports/figure57_ch11_diffro_gumbel_temp.json",
+      "numerical_report_digest": "3c19c536d5f195463a6f2276fff5492420004477da974682b6184261a926b0a9",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "reinforce_baseline_var": 0.01336,
         "diffro_var_T0p1": 0.1957,
@@ -244,10 +365,19 @@
     },
     {
       "figure": "fig58_ch11_duplexpo_fcdr_pareto.png",
+      "chapter": "ch11",
+      "seed": null,
       "path": "figures/fig58_ch11_duplexpo_fcdr_pareto.png",
-      "size_bytes": 211167,
+      "size_bytes": 210994,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch11/reports/figure58_ch11_duplexpo_fcdr_pareto.json",
+      "numerical_report_digest": "c4c278526ceaf0995ce81f6cac79fb75429e7a5f2c7b0ca057e50cccdb16c804",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "base_tor_pct": 76.0,
         "global_rl_tor_pct": 97.09,
@@ -258,10 +388,19 @@
     },
     {
       "figure": "fig59_ch12_prefill_decode_roofline.png",
+      "chapter": "ch12",
+      "seed": null,
       "path": "figures/fig59_ch12_prefill_decode_roofline.png",
-      "size_bytes": 243724,
+      "size_bytes": 250148,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch12/reports/figure59_ch12_prefill_decode_roofline.json",
+      "numerical_report_digest": "88c17d7693f1f0ae1f94aae768d2434a57d0a545ea0e6f0d23ab44533055e206",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "h100_fp16_ridge_ai": 295.2,
         "cmax_10min_50hz_fp16": 4,
@@ -270,10 +409,19 @@
     },
     {
       "figure": "fig60_ch12_voxserve_sm_partition.png",
+      "chapter": "ch12",
+      "seed": null,
       "path": "figures/fig60_ch12_voxserve_sm_partition.png",
-      "size_bytes": 194708,
+      "size_bytes": 195519,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch12/reports/figure60_ch12_voxserve_sm_partition.json",
+      "numerical_report_digest": "754b8f1022098add52afe19ee0175cb817f760438f12521dc6387620121fb11c",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "voxserve_90slo_qps": 48.0,
         "voxserve_99slo_qps": 44.0,
@@ -284,10 +432,19 @@
     },
     {
       "figure": "fig61_ch12_fewstep_distill_nfe.png",
+      "chapter": "ch12",
+      "seed": null,
       "path": "figures/fig61_ch12_fewstep_distill_nfe.png",
-      "size_bytes": 176757,
+      "size_bytes": 178429,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch12/reports/figure61_ch12_fewstep_distill_nfe.json",
+      "numerical_report_digest": "f0228d7ec2d00f77c8349adce4785357870ecee8c8996f238ac7a0f5ced18aac",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "nfe_grid": [
           1,
@@ -317,10 +474,19 @@
     },
     {
       "figure": "fig62_ch12_dynamic_token_pruning.png",
+      "chapter": "ch12",
+      "seed": null,
       "path": "figures/fig62_ch12_dynamic_token_pruning.png",
-      "size_bytes": 210448,
+      "size_bytes": 214301,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch12/reports/figure62_ch12_dynamic_token_pruning.json",
+      "numerical_report_digest": "e4ec88689751ce58b4863739a906a24c08e7f2320683d4089adbce7e7bd42573",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "audiotetris_75pct_acc": 74.8,
         "naive_early_exit_peak_drift": 0.9994,
@@ -331,10 +497,19 @@
     },
     {
       "figure": "fig63_ch12_hetero_quant_tmimi.png",
+      "chapter": "ch12",
+      "seed": null,
       "path": "figures/fig63_ch12_hetero_quant_tmimi.png",
-      "size_bytes": 181550,
+      "size_bytes": 174138,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch12/reports/figure63_ch12_hetero_quant_tmimi.json",
+      "numerical_report_digest": "10b58a0734c72c685b2701bf4d9d8194ee616f606c1c3b284b430188545b8f4e",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "llm_6bit_ser_delta_pp": -3.91,
         "llm_6bit_chrf_delta": 2.36,
@@ -346,10 +521,19 @@
     },
     {
       "figure": "fig64_ch12_edge_llamacpp_ram_latency.png",
+      "chapter": "ch12",
+      "seed": null,
       "path": "figures/fig64_ch12_edge_llamacpp_ram_latency.png",
-      "size_bytes": 255257,
+      "size_bytes": 278515,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch12/reports/figure64_ch12_edge_llamacpp_ram_latency.json",
+      "numerical_report_digest": "f7fe69bb5229bf93edcb35d48c9034d60aca075b38658e6789fcd58bdf6da9e7",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "edge_systems": [
           {
@@ -396,10 +580,19 @@
     },
     {
       "figure": "fig65_ch13_wer_normalizer_bias.png",
+      "chapter": "ch13",
+      "seed": null,
       "path": "figures/fig65_ch13_wer_normalizer_bias.png",
-      "size_bytes": 169317,
+      "size_bytes": 156094,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch13/reports/figure65_ch13_wer_normalizer_bias.json",
+      "numerical_report_digest": "afa5b8a796e5ff1819ea2ac913805842b81066793c4e0e3f3f0a6211b36410d9",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "e13_02_wer_pct": {
           "raw": 62.5,
@@ -420,10 +613,19 @@
     },
     {
       "figure": "fig66_ch13_proxy_vs_human_mos.png",
+      "chapter": "ch13",
+      "seed": null,
       "path": "figures/fig66_ch13_proxy_vs_human_mos.png",
-      "size_bytes": 227823,
+      "size_bytes": 225880,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch13/reports/figure66_ch13_proxy_vs_human_mos.json",
+      "numerical_report_digest": "1e960f8a7f15c2abbae43736be6d3001d0857ee312fd2760b220a16d1e2ef322",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "sim_o_codecA": 0.7867,
         "sim_r_codecA": 0.7911,
@@ -434,10 +636,20 @@
     },
     {
       "figure": "fig67_ch13_sota_pareto_2026_12.png",
+      "chapter": "ch13",
+      "seed": null,
       "path": "figures/fig67_ch13_sota_pareto_2026_12.png",
-      "size_bytes": 397527,
+      "size_bytes": 401310,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch13/reports/figure67_ch13_sota_pareto_2026_12.json",
+      "numerical_report_digest": "8d7fe52a46436d2a66f111b1dcb43f503c2c49ece6249a30eb69abfeb35c386c",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "reports/snapshots/2026-12.json": "3588a5547106169b15b4cbc8520874934d7568f08cd2ec58f856239ef45ec6b5",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "snapshot_date": "2026-12-07",
         "asr_count": 6,
@@ -448,10 +660,19 @@
     },
     {
       "figure": "fig68_ch13_license_4layer_risk.png",
+      "chapter": "ch13",
+      "seed": null,
       "path": "figures/fig68_ch13_license_4layer_risk.png",
-      "size_bytes": 177840,
+      "size_bytes": 178440,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch13/reports/figure68_ch13_license_4layer_risk.json",
+      "numerical_report_digest": "c280f8d23bfdd040bf40a46d65ca2a77054a48ffc18d8e3e37d34052946f70a9",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "total_repos_audited": 141,
         "clean_pass_repos": 62,
@@ -461,10 +682,19 @@
     },
     {
       "figure": "fig69_ch14_se_asr_opd_oa.png",
+      "chapter": "ch14",
+      "seed": 1403,
       "path": "figures/fig69_ch14_se_asr_opd_oa.png",
-      "size_bytes": 203811,
+      "size_bytes": 203588,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch14/reports/figure69_ch14_se_asr_opd_oa.json",
+      "numerical_report_digest": "5e8cdc029ac755fdd645cdcbef826936cb9bc8925a2d1ee86acc962c2f6c7dd0",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "raw_sdr_db": 3.0,
         "nonlin_sdr_db": 11.43,
@@ -477,10 +707,19 @@
     },
     {
       "figure": "fig70_ch14_foa_spatial_collapse.png",
+      "chapter": "ch14",
+      "seed": 1408,
       "path": "figures/fig70_ch14_foa_spatial_collapse.png",
-      "size_bytes": 204291,
+      "size_bytes": 205356,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch14/reports/figure70_ch14_foa_spatial_collapse.json",
+      "numerical_report_digest": "c45564edc9661db2f780852480de29adb7bc0f7c2d30a5972ea9472f4783e11b",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "psi_theory_90deg": 0.5947,
         "psi_empirical_pts": {
@@ -495,10 +734,19 @@
     },
     {
       "figure": "fig71_ch14_hearing_aid_comb_wall.png",
+      "chapter": "ch14",
+      "seed": null,
       "path": "figures/fig71_ch14_hearing_aid_comb_wall.png",
-      "size_bytes": 306034,
+      "size_bytes": 301425,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch14/reports/figure71_ch14_hearing_aid_comb_wall.json",
+      "numerical_report_digest": "7cf6d0e9a0dcdc9771c899a42b423254135f1661e254299328cb6e7a9ff7a107",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "peak_to_notch_db_g085": 21.82,
         "notches_1ms": 4,
@@ -509,10 +757,19 @@
     },
     {
       "figure": "fig72_ch15_sigma_vae_posterior.png",
+      "chapter": "ch15",
+      "seed": null,
       "path": "figures/fig72_ch15_sigma_vae_posterior.png",
-      "size_bytes": 230657,
+      "size_bytes": 232136,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch15/reports/figure72_ch15_sigma_vae_posterior.json",
+      "numerical_report_digest": "1da697ca1a24134d43d2ae0201ad28270788d999adc055b4f0300c259391e192",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "sigma_min_exact": 0.1414,
         "rms_120_no_noise": 12.616,
@@ -522,10 +779,19 @@
     },
     {
       "figure": "fig73_ch15_masked_diffusion_steps.png",
+      "chapter": "ch15",
+      "seed": null,
       "path": "figures/fig73_ch15_masked_diffusion_steps.png",
-      "size_bytes": 247769,
+      "size_bytes": 249595,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch15/reports/figure73_ch15_masked_diffusion_steps.json",
+      "numerical_report_digest": "a0524266f419ffc133ade5332bb7d5642ebccd2b4392e63e9f21d98abc5b2c52",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "confidence_acc_steps": {
           "1": 47.79,
@@ -540,10 +806,19 @@
     },
     {
       "figure": "fig74_ch15_vrpo_block_diffusion.png",
+      "chapter": "ch15",
+      "seed": null,
       "path": "figures/fig74_ch15_vrpo_block_diffusion.png",
-      "size_bytes": 206261,
+      "size_bytes": 208096,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch15/reports/figure74_ch15_vrpo_block_diffusion.json",
+      "numerical_report_digest": "ffba65e71c854cfcd5758fe7319e791136e6f149b78e3b3823b39e399d655e4a",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "vrpo_variance_reduction_x": 5.94,
         "vrpo_jensen_reduction_x": 6.42,
@@ -552,10 +827,19 @@
     },
     {
       "figure": "fig75_ch16_voice_jailbreak_asr.png",
+      "chapter": "ch16",
+      "seed": null,
       "path": "figures/fig75_ch16_voice_jailbreak_asr.png",
-      "size_bytes": 169998,
+      "size_bytes": 171319,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch16/reports/figure75_ch16_voice_jailbreak_asr.json",
+      "numerical_report_digest": "b863b25d89585f36b9fd4af297d8abb640a8c537bc8baf6c7d0a79a43c4cc268",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "voicejailbreak_base_to_narrative_pct": [
           3.3,
@@ -573,10 +857,19 @@
     },
     {
       "figure": "fig76_ch16_partial_spoof_tfl_iou.png",
+      "chapter": "ch16",
+      "seed": 1606,
       "path": "figures/fig76_ch16_partial_spoof_tfl_iou.png",
-      "size_bytes": 197952,
+      "size_bytes": 194393,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch16/reports/figure76_ch16_partial_spoof_tfl_iou.json",
+      "numerical_report_digest": "fe22b6589944d41e2739198f2daa98941fd9bd8812ce4111956eb466610a874a",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "in_domain_seg_f1_pct": 92.5,
         "ood_shortcut_seg_f1_pct": 28.4,
@@ -586,10 +879,19 @@
     },
     {
       "figure": "fig77_ch16_watermark_codec_survival.png",
+      "chapter": "ch16",
+      "seed": null,
       "path": "figures/fig77_ch16_watermark_codec_survival.png",
-      "size_bytes": 187927,
+      "size_bytes": 189318,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch16/reports/figure77_ch16_watermark_codec_survival.json",
+      "numerical_report_digest": "7b752837bff120f4641b2a4c068c30893ad7705b592249d8e8992e2c65dab65b",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "waveform_codec_ber_pct": 44.8,
         "latent_codec_ber_pct": 1.8,
@@ -599,10 +901,19 @@
     },
     {
       "figure": "fig78_ch17_lipsync_itu_bt1359.png",
+      "chapter": "ch17",
+      "seed": null,
       "path": "figures/fig78_ch17_lipsync_itu_bt1359.png",
-      "size_bytes": 211330,
+      "size_bytes": 213036,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch17/reports/figure78_ch17_lipsync_itu_bt1359.json",
+      "numerical_report_digest": "2a6db5f04ff12c1b3ebb7940edc7dd598bd3f2f87b7547793a44585f00750276",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "itu_window_ms": [
           -60,
@@ -616,10 +927,19 @@
     },
     {
       "figure": "fig79_ch17_audiovla_multiclock_control.png",
+      "chapter": "ch17",
+      "seed": 1708,
       "path": "figures/fig79_ch17_audiovla_multiclock_control.png",
-      "size_bytes": 229658,
+      "size_bytes": 231020,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch17/reports/figure79_ch17_audiovla_multiclock_control.json",
+      "numerical_report_digest": "7d5d12030419908d46307cc414beb79b517061bc4f2d8ad0388a48681f7201a8",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "saved_distance_cm_at_0p35ms": 11.2,
         "voiceguard_dist_at_0p80ms_cm": 15.54,
@@ -628,10 +948,19 @@
     },
     {
       "figure": "fig80_ch18_tonal_f0_collapse.png",
+      "chapter": "ch18",
+      "seed": null,
       "path": "figures/fig80_ch18_tonal_f0_collapse.png",
-      "size_bytes": 234136,
+      "size_bytes": 233585,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch18/reports/figure80_ch18_tonal_f0_collapse.json",
+      "numerical_report_digest": "293824a56be65dd65144f81d5b221c2beec33d01e88edb3e1d8070994773348b",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "semantic_only_tone_acc_pct": 39.4,
         "toneunit_tone_acc_pct": 94.6,
@@ -641,10 +970,19 @@
     },
     {
       "figure": "fig81_ch18_stutter_vad_and_clinical_confound.png",
+      "chapter": "ch18",
+      "seed": 1804,
       "path": "figures/fig81_ch18_stutter_vad_and_clinical_confound.png",
-      "size_bytes": 213145,
+      "size_bytes": 214468,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch18/reports/figure81_ch18_stutter_vad_and_clinical_confound.json",
+      "numerical_report_digest": "2d51f12eac566a2eddac35ce890c28cf3867a0692ae2b0844a296cba3e26ca76",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "stutter_500ms_cutoff_pct": 82.47,
         "stutter_1500ms_cutoff_pct": 8.2,
@@ -662,10 +1000,19 @@
     },
     {
       "figure": "fig82_ch18_neuro_bio_domain_shift.png",
+      "chapter": "ch18",
+      "seed": null,
       "path": "figures/fig82_ch18_neuro_bio_domain_shift.png",
-      "size_bytes": 206150,
+      "size_bytes": 207322,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/ch18/reports/figure82_ch18_neuro_bio_domain_shift.json",
+      "numerical_report_digest": "abf7146a6f111e5c0c5453c8a3b7fe212e46b0c2e845488891fe330bc59ab7af",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "ecog_streaming_ms": 80.0,
         "dcase_source_pauc": 1.0,
@@ -677,10 +1024,19 @@
     },
     {
       "figure": "fig83_appa_numerical_traps_error.png",
+      "chapter": "appendix_a",
+      "seed": null,
       "path": "figures/fig83_appa_numerical_traps_error.png",
-      "size_bytes": 256583,
+      "size_bytes": 262492,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/appendix_a/reports/figure83_appa_numerical_traps_error.json",
+      "numerical_report_digest": "049ec0203dbca4b4a49983b7e79404100685bd9579d8d3105e78849d6f07a1b2",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "n_traps": 15,
         "fsq_4d_dead_code_pct": 68.3594,
@@ -690,10 +1046,19 @@
     },
     {
       "figure": "fig84_appb_fault_triage_latency_budget.png",
+      "chapter": "appendix_b",
+      "seed": null,
       "path": "figures/fig84_appb_fault_triage_latency_budget.png",
-      "size_bytes": 158925,
+      "size_bytes": 159621,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json",
+      "numerical_report_digest": "aa93c4e014b52b944a9f14e28986ced8d9263d0a4c14bc70a58c24227efdd0ff",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "cascade_llm_var_share_pct": 46.88,
         "cascade_vad_var_share_pct": 35.63,
@@ -702,10 +1067,19 @@
     },
     {
       "figure": "fig85_appc_grpo_gspo_ratio_variance.png",
+      "chapter": "appendix_c",
+      "seed": 2026,
       "path": "figures/fig85_appc_grpo_gspo_ratio_variance.png",
-      "size_bytes": 199020,
+      "size_bytes": 199973,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/appendix_c/reports/figure85_appc_grpo_gspo_ratio_variance.json",
+      "numerical_report_digest": "dde097073543804fe841eab0f35f68946c1f2fda95c42560d865b498d9d43ccd",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "token_ratio_var": 0.4437,
         "gspo_seq_ratio_var": 0.00178,
@@ -716,10 +1090,19 @@
     },
     {
       "figure": "fig86_appc_ctmc_gg1_tail_latency.png",
+      "chapter": "appendix_c",
+      "seed": 2026,
       "path": "figures/fig86_appc_ctmc_gg1_tail_latency.png",
-      "size_bytes": 256770,
+      "size_bytes": 255732,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/appendix_c/reports/figure86_appc_ctmc_gg1_tail_latency.json",
+      "numerical_report_digest": "4e394ad344ac75e20350978fbf3598e53296952fea477a47deb7d9c99f1ff2b5",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "mm1_wq_rho08_ms": 80.0,
         "md1_wq_rho08_ms": 40.0,
@@ -730,10 +1113,19 @@
     },
     {
       "figure": "fig87_appc_hessian_quant_sensitivity.png",
+      "chapter": "appendix_c",
+      "seed": 2026,
       "path": "figures/fig87_appc_hessian_quant_sensitivity.png",
-      "size_bytes": 203053,
+      "size_bytes": 204984,
       "source_script": "scripts/make_quant_part2.py",
-      "source_script_digest": "9e2591c903e3ab28",
+      "source_script_digest": "e0b3ebb782f068df",
+      "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+      "numerical_report": "codes/chapters/appendix_c/reports/figure87_appc_hessian_quant_sensitivity.json",
+      "numerical_report_digest": "03ed3c92f93e8fcdb2bdd6e57fb4d6db314b83fb22a280aaf9fbdc9445b50f16",
+      "generator_inputs": {
+        "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
+        "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+      },
       "metrics": {
         "kkt_optimal_bits": [
           5.8856,

@@ -1,3 +1,20 @@
+# Enforce LF line endings on all text sources, manifests, HTML, SVGs, and configs
+# so Windows clones preserve exact SHA-256 provenance baselines.
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.svg text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Binary assets
 *.pdf binary
 *.png binary
 *.wav binary
