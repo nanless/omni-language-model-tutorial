@@ -500,7 +500,7 @@ def compute_cpwer(
 
     # Identity (unpermuted) assignment cost
     id_edits = sum(pair_res[i][i]["edit_distance"] for i in range(k))
-    unpermuted_wer = id_edits / tot_ref if tot_ref > 0 else 0.0
+    unpermuted_wer = id_edits / tot_ref if tot_ref > 0 else (0.0 if id_edits == 0 else float("inf"))
 
     best_edits = None
     best_perm = None
@@ -517,7 +517,7 @@ def compute_cpwer(
     mapping = {ref_slots[i]: hyp_slots[best_perm[i]] for i in range(k)}
 
     return {
-        "cpwer": best_edits / tot_ref if tot_ref > 0 else 0.0,
+        "cpwer": best_edits / tot_ref if tot_ref > 0 else (0.0 if best_edits == 0 else float("inf")),
         "unpermuted_wer": unpermuted_wer,
         "n_ref": tot_ref,
         "n_sub": n_sub,
@@ -1061,10 +1061,27 @@ def compute_fad_psd_safe(
     """
     xr = np.asarray(emb_ref, dtype=np.float64)
     xg = np.asarray(emb_gen, dtype=np.float64)
+    if xr.ndim == 1:
+        xr = xr[:, None]
+    if xg.ndim == 1:
+        xg = xg[:, None]
+    if xr.ndim != 2 or xg.ndim != 2 or xr.shape[0] < 1 or xg.shape[0] < 1:
+        raise ValueError("emb_ref and emb_gen must be non-empty 1D or 2D arrays")
+    if xr.shape[1] != xg.shape[1]:
+        raise ValueError("emb_ref and emb_gen must have matching feature dimensions")
+    dim = xr.shape[1]
     mu_r = np.mean(xr, axis=0)
     mu_g = np.mean(xg, axis=0)
-    cov_r = np.cov(xr, rowvar=False, ddof=1)
-    cov_g = np.cov(xg, rowvar=False, ddof=1)
+    cov_r = (
+        np.zeros((dim, dim), dtype=np.float64)
+        if xr.shape[0] == 1
+        else np.atleast_2d(np.cov(xr, rowvar=False, ddof=1)).astype(np.float64)
+    )
+    cov_g = (
+        np.zeros((dim, dim), dtype=np.float64)
+        if xg.shape[0] == 1
+        else np.atleast_2d(np.cov(xg, rowvar=False, ddof=1)).astype(np.float64)
+    )
     cov_r = 0.5 * (cov_r + cov_r.T)
     cov_g = 0.5 * (cov_g + cov_g.T)
 
@@ -1238,11 +1255,44 @@ DEFAULT_LICENSE_CATALOG: dict[str, dict[str, Any]] = {
         "data": "Clean-Commercial",
         "dep": "None",
     },
+    # Legacy offline Sortformer v1 checkpoint (CC-BY-NC-4.0, L04); commercial deployments
+    # should use NeMo-Streaming-Sortformer-v2 (CC-BY-4.0) or v2.1 (NVIDIA Open Model License).
+    "NeMo-Sortformer-v1-Legacy": {
+        "code": "Apache-2.0",
+        "weight": "CC-BY-NC-4.0",
+        "data": "Clean-Commercial",
+        "dep": "None",
+    },
+    # Backward-compatible alias for legacy offline Sortformer v1 (used by E13-10).
     "NeMo-Sortformer": {
         "code": "Apache-2.0",
         "weight": "CC-BY-NC-4.0",
         "data": "Clean-Commercial",
         "dep": "None",
+    },
+    "NeMo-Streaming-Sortformer-v2": {
+        "code": "Apache-2.0",
+        "weight": "CC-BY-4.0",
+        "data": "Clean-Commercial",
+        "dep": "None",
+    },
+    "NeMo-Streaming-Sortformer-v2.1": {
+        "code": "Apache-2.0",
+        "weight": "NVIDIA-Open-Model-License",
+        "data": "Clean-Commercial",
+        "dep": "None",
+    },
+    "Plachtaa/seed-vc": {
+        "code": "GPL-3.0",
+        "weight": "GPL-3.0",
+        "data": "Clean-Commercial",
+        "dep": "None",
+    },
+    "Baichuan-Omni-1.5": {
+        "code": "Apache-2.0",
+        "weight": "Baichuan-Community-1M-DAU",
+        "data": "Clean-Commercial",
+        "dep": "Written-Commercial-Approval",
     },
     "LTX-2": {
         "code": "Apache-2.0",
@@ -1264,7 +1314,28 @@ DEFAULT_LICENSE_CATALOG: dict[str, dict[str, Any]] = {
     },
 }
 
-_NON_COMMERCIAL_TOKENS = ("NC", "Research-Only", "Academic-Only")
+_NON_COMMERCIAL_RE = re.compile(
+    r"(?<![A-Za-z0-9])(NC|NonCommercial|Non-Commercial|Research-Only|Academic-Only)(?![A-Za-z0-9])"
+)
+_STRONG_COPYLEFT_RE = re.compile(
+    r"(?<![A-Za-z0-9-])(GPL-3\.0|GPL-2\.0|AGPL-3\.0)(?![A-Za-z0-9-])"
+)
+_VERIFIED_PERMISSIVE_TAGS = frozenset(
+    {
+        "MIT",
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "ISC",
+        "NCSA",
+        "CC0-1.0",
+        "MPL-2.0",
+        "Unlicense",
+        "Clean-Commercial",
+        "Permissive-Synthetic",
+        "None",
+    }
+)
 
 
 def _audit_single_layer(
@@ -1272,15 +1343,36 @@ def _audit_single_layer(
     tag: str,
     policy: dict[str, Any],
 ) -> tuple[str, str]:
-    """Return (verdict, reason) in {'PASS', 'WARN', 'BLOCK'} for one license layer."""
+    """Return (verdict, reason) in {'PASS', 'WARN', 'BLOCK'} for one license layer.
+
+    Fails CLOSED under commercial policy on unknown or unverified license tags,
+    and uses token-boundary matching for non-commercial markers so OSI-approved
+    licenses like 'NCSA' are not falsely blocked.
+    """
     commercial = bool(policy.get("commercial", True))
     on_device = bool(policy.get("on_device_edge", False))
     framework = str(policy.get("framework", "custom")).lower()
     arr_usd = float(policy.get("revenue_arr_usd", 0.0))
     allow_aup = bool(policy.get("allow_custom_aup", True))
 
-    if commercial and any(tok in tag for tok in _NON_COMMERCIAL_TOKENS):
+    if commercial and _NON_COMMERCIAL_RE.search(tag):
         return "BLOCK", f"{layer_name}={tag} prohibits commercial deployment"
+
+    if _STRONG_COPYLEFT_RE.search(tag):
+        if commercial and not bool(policy.get("allow_strong_copyleft", False)):
+            return "BLOCK", f"{layer_name}={tag} triggers strong-copyleft share-alike obligations"
+        return "WARN", f"{layer_name}={tag} requires strong-copyleft source disclosure compliance"
+
+    if "Baichuan-Community-1M-DAU" in tag or "Written-Commercial-Approval" in tag:
+        dau = float(policy.get("dau", 0.0))
+        if commercial and (dau >= 1_000_000.0 or not bool(policy.get("baichuan_written_license", False))):
+            return "BLOCK", f"{layer_name}={tag} requires <1M DAU and formal written commercial approval"
+        return "WARN", f"{layer_name}={tag} requires Baichuan Community DAU (<1M) & written-license tracking"
+
+    if "NVIDIA-Open-Model-License" in tag:
+        if not allow_aup:
+            return "BLOCK", f"{layer_name}={tag} rejected by strict OSI-only policy"
+        return "WARN", f"{layer_name}={tag} commercial OK under NVIDIA Open Model License terms"
 
     if "LiveKit-Agents-Only" in tag or "LiveKit-Framework-Lock" in tag:
         if framework != "livekit":
@@ -1307,7 +1399,12 @@ def _audit_single_layer(
     if "CC-BY-4.0" in tag:
         return "WARN", f"{layer_name}={tag} requires commercial attribution notice"
 
-    return "PASS", "Permissive / cleared"
+    if tag in _VERIFIED_PERMISSIVE_TAGS:
+        return "PASS", "Permissive / cleared"
+
+    if commercial:
+        return "BLOCK", f"{layer_name}={tag} is unknown or unverified for commercial deployment"
+    return "WARN", f"{layer_name}={tag} is unknown or unverified (manual legal review required)"
 
 
 def evaluate_four_layer_license(
@@ -1525,6 +1622,7 @@ def build_selection_scenarios() -> dict[str, dict[str, Any]]:
                 {"name": "Canary-Qwen-2.5B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.63, "rtfx": 418.28},
                 {"name": "Parakeet-TDT-0.6B-v2+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 6.05, "rtfx": 3386.02},
                 {"name": "Whisper-large-v3+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 7.44, "rtfx": 145.51},
+                # Legacy offline Sortformer v1 (CC-BY-NC-4.0, L04); Streaming Sortformer v2/v2.1 are commercial OK
                 {"name": "Parakeet-v2+Sortformer-NC", "commercial_ok": False, "on_prem": True, "open_asr_wer": 6.05, "rtfx": 2800.0},
                 {"name": "GPT-4o-Transcribe-Cloud", "commercial_ok": True, "on_prem": False, "open_asr_wer": 5.80, "rtfx": 500.0},
             ],

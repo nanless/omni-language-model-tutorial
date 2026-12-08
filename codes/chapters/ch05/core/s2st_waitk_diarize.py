@@ -174,17 +174,23 @@ def aam_softmax_loss(
         raise ValueError("embeddings (N, D) and weights (C, D) must share width D")
     if y.shape != (e.shape[0],) or np.any(y < 0) or np.any(y >= w.shape[0]):
         raise ValueError("labels must have shape (N,) within [0, C-1]")
-    if scale <= 0.0 or margin < 0.0:
-        raise ValueError("require scale > 0 and margin >= 0")
+    if scale <= 0.0 or not math.isfinite(scale) or margin < 0.0 or not math.isfinite(margin) or margin >= math.pi:
+        raise ValueError("require finite scale > 0 and 0 <= margin < pi")
 
     e_norm = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
     w_norm = w / np.maximum(np.linalg.norm(w, axis=1, keepdims=True), 1e-12)
     cos_theta = np.clip(e_norm @ w_norm.T, -1.0 + 1e-12, 1.0 - 1e-12)
 
     logits = scale * cos_theta.copy()
-    target_thetas = np.arccos(cos_theta[np.arange(e.shape[0]), y])
-    margin_cos = np.cos(target_thetas + margin)
-    logits[np.arange(e.shape[0]), y] = scale * margin_cos
+    row_idx = np.arange(e.shape[0])
+    target_cos = cos_theta[row_idx, y]
+    target_thetas = np.arccos(target_cos)
+    # Standard ArcFace piecewise monotonic tail for theta_y + m > pi (Deng et al. 2019):
+    # preserves strict monotonic decrease across the full [0, pi] angular domain.
+    th = math.cos(math.pi - margin)
+    mm = max(math.sin(math.pi - margin) * margin, 1.0 - math.cos(margin))
+    margin_cos = np.where(target_cos >= th, np.cos(target_thetas + margin), target_cos - mm)
+    logits[row_idx, y] = scale * margin_cos
 
     # Stable per-sample cross-entropy
     m_max = np.max(logits, axis=1, keepdims=True)

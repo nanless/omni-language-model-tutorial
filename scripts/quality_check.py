@@ -2,13 +2,13 @@
 """Publication quality gate for omni-language-model-tutorial (Chinese edition).
 
 Independent hardcoded-baseline verifier covering:
-- 24 authored chapters & 7 research handbooks (monotonic \\tag{c-k}, 549 total
+- 25 authored chapters & 8 research handbooks (monotonic \\tag{c-k}, total
   \\tag equations, 331 unique exercise anchors, blockquote/table math hygiene,
-  relative links, denylisted arXiv IDs, and retired acronyms)
+  relative links, 21 denylisted arXiv IDs, and 6 retired acronyms)
 - 143 ZH PNG figures & 88 strict JSON numerical reports via
   ``scripts.portable_figure_report_checks``
 - 6 offline interactive browser labs (zero autoplay, zero external CDN URLs)
-- ``SOURCES.lock.json`` (141 entries, >=135 pinned 40-hex SHAs) & ``fetch_upstreams.py``
+- ``SOURCES.lock.json`` (247 entries, 247 pinned 40-hex SHAs) & ``fetch_upstreams.py``
 - 102 audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial.pdf`` structure, CTM scale,
   links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
@@ -51,33 +51,51 @@ from scripts.pdf_input_identity import verify_pdf_input_metadata
 # Hardcoded Publication Baselines (NEVER derived solely from globs/manifests)
 # ---------------------------------------------------------------------------
 
-EXPECTED_CHAPTERS = 24
-EXPECTED_RESEARCH = 7
+EXPECTED_CHAPTERS = 25
+EXPECTED_RESEARCH = 8
 EXPECTED_FIGURES = 143
 EXPECTED_LABS = 6
 EXPECTED_AUDIO_WAVS = 102
 EXPECTED_EXERCISES = 331
-EXPECTED_EQUATIONS = 549
+EXPECTED_EQUATIONS = 559
 EXPECTED_SITE_AUDIO_TAGS = 110
 EXPECTED_SITE_MIN_EQ_ANCHORS = 500
 EXPECTED_PDF_MIN_PAGES = 500
 EXPECTED_PDF_MIN_FORMULAS = 15000
 EXPECTED_PDF_MIN_LBODY = 500
-EXPECTED_LOCKFILE_TOTAL = 141
-EXPECTED_LOCKFILE_MIN_PINNED = 135
+EXPECTED_LOCKFILE_TOTAL = 247
+EXPECTED_LOCKFILE_MIN_PINNED = 247
 
 DENYLISTED_ARXIV_IDS: tuple[str, ...] = (
+    "1906.06735",
+    "1909.06249",
+    "1911.01262",
+    "2111.09348",
+    "2309.06824",
+    "2309.10185",
+    "2310.17577",
+    "2401.16247",
+    "2404.09839",
+    "2406.14606",
     "2409.15258",
+    "2410.18558",
     "2502.03613",
     "2502.17515",
-    "2309.06824",
-    "2310.17577",
-    "2406.14606",
+    "2503.01799",
+    "2505.11581",
+    "2509.04499",
+    "2601.11659",
+    "2606.13477",
+    "2609.11919",
+    "2610.07823",
 )
 RETIRED_ACRONYMS: tuple[str, ...] = (
     "AudioSafe",
     "SafetyBench-Audio",
     "LongAudioBench",
+    "ComplexBench-Audio",
+    "AudioToolBench",
+    "FLEURS-ST",
 )
 FORBIDDEN_CDN_SUBSTRINGS: tuple[str, ...] = (
     "https://cdn.",
@@ -99,7 +117,7 @@ LOCKFILE_REQUIRED_TEXT_FIELDS: tuple[str, ...] = (
     "commit_verified_date",
 )
 
-TAG_RE = re.compile(r"\\tag\{(\d+)-(\d+)\}")
+TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?)-(\d+)\}")
 ALL_TAG_RE = re.compile(r"\\tag\{([^}]+)\}")
 EXERCISE_ANCHOR_RE = re.compile(r'<a\s+id="(e\d{2}-\d{2})"[^>]*></a>')
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
@@ -273,7 +291,7 @@ class SiteDomInspector(HTMLParser):
             self.exercise_ids.add(elem_id)
         if t == "figure" and re.fullmatch(r"fig-\d+", elem_id):
             self.figure_ids.add(elem_id)
-        if re.fullmatch(r"eq-\d+-\d+", elem_id):
+        if re.fullmatch(r"eq-\d+[a-z]?-\d+", elem_id):
             self.equation_ids.add(elem_id)
 
         if t == "a" and "skip-link" in cls_tokens:
@@ -658,8 +676,8 @@ def check_chapters(manifest: dict, errors: list[str]) -> None:
             continue
         text = path.read_text(encoding="utf-8")
 
-        # Monotonic numeric \tag{c-k} within each chapter + exact whole-book \tag count
-        numeric_tags = [(int(m.group(1)), int(m.group(2))) for m in TAG_RE.finditer(text)]
+        # Monotonic numeric \tag{c-k} (including NNx suffix chapters like 10a-1) + exact whole-book \tag count
+        numeric_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(text)]
         if numeric_tags:
             ks = [k for _, k in numeric_tags]
             if ks != list(range(1, len(ks) + 1)):

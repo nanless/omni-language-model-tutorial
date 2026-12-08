@@ -554,7 +554,32 @@ function checkStaticPolicy(lab, html) {
   assert.ok(/<nav[^>]*id="topNav"[^>]*>/i.test(html), `${lab.id}: missing <nav id="topNav">`);
   assert.ok(/<a[^>]*class="[^"]*\bback-pill\b[^"]*"[^>]*data-site-page="index\.html"[^>]*>/i.test(html), `${lab.id}: missing back-link pill pointing to index.html`);
 
-  // 5. Embedded <script id="lab-model"> + syntax check all inline scripts
+  // 5. Responsive non-squished <canvas> CSS contract (zero fixed pixel canvas height, explicit aspect-ratio)
+  const styleMatch = html.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+  const styleCss = styleMatch ? styleMatch[1] : "";
+  const canvasTags = [...html.matchAll(/<canvas\b([^>]*)>/gi)];
+  if (canvasTags.length > 0) {
+    assert.ok(
+      !/canvas\s*\{[^}]*\bheight\s*:\s*\d+px/i.test(styleCss),
+      `${lab.id}: forbidden fixed pixel canvas height in CSS (causes anamorphic squishing)`
+    );
+    assert.ok(
+      /canvas\s*\{[^}]*\bheight\s*:\s*auto\b/i.test(styleCss),
+      `${lab.id}: canvas CSS must set height:auto`
+    );
+    assert.ok(
+      /\baspect-ratio\s*:/i.test(styleCss),
+      `${lab.id}: canvas CSS must declare explicit aspect-ratio matching native buffer`
+    );
+    if (lab.id === "lab01" || lab.id === "lab02") {
+      assert.ok(
+        /class="[^"]*\bcanvas-scroll\b[^"]*"/.test(html),
+        `${lab.id}: wide canvas must be wrapped in .canvas-scroll for mobile readability without page overflow`
+      );
+    }
+  }
+
+  // 6. Embedded <script id="lab-model"> + syntax check all inline scripts
   const scripts = extractInlineScripts(html);
   assert.ok(scripts.length >= 2, `${lab.id}: expected separate lab-model and UI inline <script> blocks`);
   const modelScript = scripts.find(s => s.attrs.id === "lab-model");

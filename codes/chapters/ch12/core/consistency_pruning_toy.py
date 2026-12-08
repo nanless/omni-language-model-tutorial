@@ -76,7 +76,7 @@ def curved_flow_velocity(
 
 
 def exact_meanflow_avg_velocity(
-    z_dst: np.ndarray,
+    z_src: np.ndarray,
     tau_src: float,
     tau_dst: float,
     z_target: np.ndarray,
@@ -84,22 +84,23 @@ def exact_meanflow_avg_velocity(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> np.ndarray:
-    """Exact MeanFlow average velocity u(z_dst, tau_src, tau_dst) over [tau_src, tau_dst].
+    """Exact forward lower-endpoint MeanFlow average velocity u(z_src, tau_src, tau_dst).
 
-    By definition:
-        u(z(tau_dst), tau_src, tau_dst) = (z(tau_dst) - z(tau_src)) / (tau_dst - tau_src)
-                                        = (z_dst - X_{tau_dst, tau_src}(z_dst)) / (tau_dst - tau_src).
-    As tau_dst -> tau_src, u converges cleanly to instantaneous velocity v(z_dst, tau_dst).
+    Under Rule N2 (tau=0 noise z_0 -> tau=1 clean audio z_1, tau_src <= tau_dst):
+        u(z(tau_src), tau_src, tau_dst) = (z(tau_dst) - z(tau_src)) / (tau_dst - tau_src)
+                                        = (X_{tau_src, tau_dst}(z_src) - z_src) / (tau_dst - tau_src),
+    so direct 1-step forward generation is z_1 = z_0 + u(z_0, 0, 1).
+    As tau_dst -> tau_src, u converges cleanly to instantaneous velocity v(z_src, tau_src).
     """
     dt = float(tau_dst - tau_src)
     if abs(dt) < 1e-10:
-        return curved_flow_velocity(z_dst, tau_dst, z_target, omega=omega, decay=decay)
-    z_src = curved_flow_exact_map(z_dst, tau_dst, tau_src, z_target, omega=omega, decay=decay)
-    return (np.asarray(z_dst, dtype=np.float64) - z_src) / dt
+        return curved_flow_velocity(z_src, tau_src, z_target, omega=omega, decay=decay)
+    z_dst = curved_flow_exact_map(z_src, tau_src, tau_dst, z_target, omega=omega, decay=decay)
+    return (z_dst - np.asarray(z_src, dtype=np.float64)) / dt
 
 
 def verify_meanflow_identity(
-    z_dst: np.ndarray,
+    z_src: np.ndarray,
     tau_src: float,
     tau_dst: float,
     z_target: np.ndarray,
@@ -108,22 +109,22 @@ def verify_meanflow_identity(
     decay: float = 1.6,
     eps: float = 1e-6,
 ) -> dict[str, float]:
-    """Numerically verify the exact MeanFlow PDE Identity (Geng et al., arXiv:2505.13447):
+    """Numerically verify the forward lower-endpoint MeanFlow PDE Identity (Rule N2):
 
-        u(z, tau_src, tau_dst) = v(z, tau_dst) - (tau_dst - tau_src) * (d/dtau_dst) u(z, tau_src, tau_dst),
-    where the total derivative along the flow is:
-        (d/dtau_dst) u = (partial_z u) @ v + partial_{tau_dst} u.
+        u(z, tau_src, tau_dst) = v(z, tau_src) + (tau_dst - tau_src) * (d/dtau_src) u(z, tau_src, tau_dst),
+    where the total derivative along the forward flow at the lower endpoint is:
+        (d/dtau_src) u = (partial_z u) @ v(z, tau_src) + partial_{tau_src} u.
     """
-    z = np.asarray(z_dst, dtype=np.float64)
+    z = np.asarray(z_src, dtype=np.float64)
     u_val = exact_meanflow_avg_velocity(z, tau_src, tau_dst, z_target, omega=omega, decay=decay)
-    v_val = curved_flow_velocity(z, tau_dst, z_target, omega=omega, decay=decay)
+    v_val = curved_flow_velocity(z, tau_src, z_target, omega=omega, decay=decay)
 
-    # Central-difference directional derivative along trajectory (z + eps*v, tau_dst + eps)
-    u_plus = exact_meanflow_avg_velocity(z + eps * v_val, tau_src, tau_dst + eps, z_target, omega=omega, decay=decay)
-    u_minus = exact_meanflow_avg_velocity(z - eps * v_val, tau_src, tau_dst - eps, z_target, omega=omega, decay=decay)
-    du_dtau = (u_plus - u_minus) / (2.0 * eps)
+    # Central-difference total derivative along forward trajectory (z + eps*v, tau_src + eps)
+    u_plus = exact_meanflow_avg_velocity(z + eps * v_val, tau_src + eps, tau_dst, z_target, omega=omega, decay=decay)
+    u_minus = exact_meanflow_avg_velocity(z - eps * v_val, tau_src - eps, tau_dst, z_target, omega=omega, decay=decay)
+    du_dtau_src = (u_plus - u_minus) / (2.0 * eps)
 
-    rhs = v_val - (tau_dst - tau_src) * du_dtau
+    rhs = v_val + (tau_dst - tau_src) * du_dtau_src
     residual = float(np.linalg.norm(u_val - rhs))
     return {
         "lhs_norm": float(np.linalg.norm(u_val)),

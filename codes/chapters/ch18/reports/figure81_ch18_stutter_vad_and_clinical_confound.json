@@ -4,14 +4,15 @@
   "chapter": "ch18",
   "seed": 1804,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "source_script_sha256": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f",
   "generator_inputs": {
-    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
-    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f"
   },
   "metrics": {
-    "stutter_500ms_cutoff_pct": 82.47,
-    "stutter_1500ms_cutoff_pct": 8.2,
+    "stutter_600ms_cutoff_pct": 75.0,
+    "stutter_adaptive_cutoff_pct": 4.5,
+    "stutter_rescued_pct": 94.0,
     "naive_auc": {
       "random": 0.8646,
       "device_leak": 0.985,
@@ -19,6 +20,8 @@
       "inverted": 0.1067
     },
     "deconf_auc": {
+      "random": 0.5343,
+      "device_leak": 0.5763,
       "balanced": 0.5879,
       "inverted": 0.5559
     }

@@ -2,9 +2,9 @@
 """English-edition publication quality gate for omni-language-model-tutorial.
 
 Independent hardcoded-baseline verifier covering:
-- 78 bilingual language-bar Markdown documents via ``scripts.language_bars``
-- 24 EN chapters & 7 EN research handbooks (zero stray CJK, exact ZH==EN
-  549 \\tag equation & 331 <a id="eXX-YY"></a> anchor parity, zero ../figures/
+- 82 bilingual language-bar Markdown documents via ``scripts.language_bars``
+- 25 EN chapters & 8 EN research handbooks (zero stray CJK, exact ZH==EN
+  \\tag equation & 331 <a id="eXX-YY"></a> anchor parity, zero ../figures/
   leaks, zero collapsed blockquote bullet lists, zero unescaped table math |,
   zero broken links, zero denylisted arXiv IDs, zero retired acronyms)
 - 143 EN figures & provenance parity via ``scripts.portable_figure_report_checks``
@@ -45,14 +45,14 @@ from scripts.quality_check import (
 # Hardcoded Publication Baselines (NEVER derived solely from globs/manifests)
 # ---------------------------------------------------------------------------
 
-EXPECTED_CHAPTERS = 24
-EXPECTED_RESEARCH = 7
+EXPECTED_CHAPTERS = 25
+EXPECTED_RESEARCH = 8
 EXPECTED_FIGURES = 143
 EXPECTED_EXERCISES = 331
-EXPECTED_EQUATIONS = 549
+EXPECTED_EQUATIONS = 559
 EXPECTED_SITE_AUDIO_TAGS = 110
 EXPECTED_SITE_MIN_EQ_ANCHORS = 500
-EXPECTED_LANGUAGE_BAR_DOCS = 78
+EXPECTED_LANGUAGE_BAR_DOCS = 82
 EXPECTED_PDF_MIN_PAGES = 500
 EXPECTED_PDF_MIN_FORMULAS = 15000
 EXPECTED_PDF_MIN_LBODY = 500
@@ -128,9 +128,9 @@ def check_chapters_en(manifest: dict, errors: list[str]) -> None:
         zh_path = ROOT / "chapters" / ch["file"]
         zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
 
-        # Exact ZH == EN \tag parity (both monotonic numeric \tag{c-k} and all \tag{...})
-        zh_num_tags = [(int(m.group(1)), int(m.group(2))) for m in TAG_RE.finditer(zh_text)]
-        en_num_tags = [(int(m.group(1)), int(m.group(2))) for m in TAG_RE.finditer(text)]
+        # Exact ZH == EN \tag parity (both monotonic \tag{c-k} / \tag{10a-k} and all \tag{...})
+        zh_num_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(zh_text)]
+        en_num_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(text)]
         if en_num_tags:
             ks = [k for _, k in en_num_tags]
             if ks != list(range(1, len(ks) + 1)):

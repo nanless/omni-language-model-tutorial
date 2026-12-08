@@ -9,9 +9,11 @@
 
 ### 1.1 Tutorial Positioning & Pedagogical Commitment
 
-This project is a bilingual (Chinese and English) open-source textbook titled *Omni, Speech & Audio Language Models and Real-Time Voice Agents: From Foundations to Production* (`omni-language-model-tutorial`). Modeled on its companion monograph *Microphone Array Signal Processing*, it serves undergraduate/first-year graduate beginners, algorithm researchers, and real-time voice systems engineers.
+This bilingual open-source textbook—*Omni, Speech & Audio Language Models and Real-Time Voice Agents: From Foundations to Production* (`omni-language-model-tutorial`)—follows its companion *Microphone Array Signal Processing* to serve beginners, researchers, and voice systems engineers.
 
-The full bilingual release is complete and continuously guarded by `scripts/run_portable_ci.py`: it delivers **24 Chinese + 24 English core documents** (Overview + 15-Minute Quickstart + Chapter 0 math & deep learning foundations + 13 core spine chapters + 5 frontier extension topics + 3 appendix toolboxes), **7 + 7 Layer-2 source-code and GPU reproduction handbooks**, **331 worked exercises**, **143 + 143 bilingual numbered figures**, **88 JSON numerical reports**, **102 deterministic WAVs**, **6 bilingual browser labs**, offline static course sites (`site/` + `site_en/`), and tagged PDF/UA monographs (`dist/omni-lm-tutorial*.pdf`).
+Guarded by `scripts/run_portable_ci.py`, the bilingual release delivers **25 ZH + 25 EN chapters** (Overview, Quickstart, Ch. 0, 14 spine chapters incl. `10a`, 5 frontier topics, 3 appendices), **8 + 8 Layer-2 handbooks** (`HB-00`–`HB-07`), and **247 pinned repos** (9 categories, 5 tiers incl. `strong_copyleft`; 185 default + 62 opt-in).
+
+The catalog spans **88 datasets + 88 benchmarks**, **17 closed-source systems**, **7 SOTA matrices**, `L01–L25` gotchas, **331 worked exercises**, **143 + 143 bilingual figures**, **88 JSON reports**, **102 shipped WAVs** (+ 16 real-anchor specs), **6 browser labs**, **33 HTML pages/site**, **82 language-bar docs**, and tagged PDF/UA monographs.
 
 Every core chapter simultaneously delivers four elements:
 
@@ -26,14 +28,14 @@ Before editing any file, determine whether it is an **authoritative source** or 
 
 | Asset Class | Authoritative Paths & Outputs | Role | Edit & Verification Rules |
 |---|---|---|---|
-| **Book Manifest (SSOT)** | `scripts/book_manifest.json` | Single authoritative config for chapters, handbooks, labs, figures, denylists, and size caps | Update `authored` flags whenever adding or completing chapters/figures; read jointly by builders and gates |
-| **Core Chapter Sources** | `chapters/*.md` and `chapters_en/*.md` | 24 + 24 core bilingual documents | Soft cap `<= 235 KB` per chapter, **CI hard cap `250 KB`**; verify cross-links, heading levels, and monotonic ZH/EN `\tag{c-k}` parity |
-| **Zero-GPU Instructional Kernels** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 35 pure-NumPy algorithm kernels, 331 stably numbered exercises (`E00`–`E20`), and `io_contracts.py` | Edit only the single canonical implementation; per-chapter run `<= 0.6 s` (full CPU CI `< 20 s`); never write circular self-comparing tests |
+| **Book Manifest (SSOT)** | `scripts/book_manifest.json` | Single authoritative config for 25 chapters (`+10a`), 8 handbooks (`+HB-07`), 6 labs, 143 figures, 21 denylisted arXiv IDs, 6 retired acronyms, and size caps | Update `authored` flags whenever adding or completing chapters/figures; read jointly by builders and gates |
+| **Core Chapter Sources** | `chapters/*.md` and `chapters_en/*.md` | 25 + 25 core bilingual documents (adding `10a` audio data engineering & pretraining; refocusing Ch. 11 on SFT & RL) | Soft cap `<= 235 KB` per chapter, **CI hard cap `250 KB`**; verify cross-links, heading levels, and monotonic ZH/EN `\tag{c-k}` parity |
+| **Zero-GPU Instructional Kernels** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 35 pure-NumPy kernels, 331 stably numbered exercises (`E00`–`E20`; `10a` shares `ch11/core/` data kernels), and `io_contracts.py` | Edit only the single canonical implementation; per-chapter run `<= 0.6 s` (full CPU CI `< 20 s`); never write circular self-comparing tests |
 | **Audition Audio Assets** | `codes/chapters/ch00/audio/MANIFEST.json` and per-chapter `audio/` | 102 deterministic pure-NumPy synthetic WAV clips (15 chapters) + specs for 16 CC0/CC-BY real short anchors | Share an explicit export gain within each comparison group; never per-file peak-normalize; disable HTML `<audio>` autoplay and include volume warnings |
-| **Layer-2 Handbooks & Lockfiles** | `codes/chapters/ch00/research/*.md`, `research_en/*.md`, `SOURCES.lock.json`, `COVERAGE{,_EN}.md`, `THIRD_PARTY{,_EN}.md`, `reports/snapshots/*.json` | 7 + 7 real-source/GPU reproduction handbooks, 141-repo four-layer license lockfile, and date-stamped benchmark/pricing snapshots | Record only first-party official sources and four-layer licenses (code/weights/data/dependencies); isolate volatile prices and leaderboards in date-stamped snapshots |
-| **Figure Scripts & Numbered Figures** | `scripts/make_quant_part{1,2}.py`, `scripts/concept_part{1..4}.py`, `scripts/make_figures_en.py` -> `figures/` & `figures_en/` | 143 + 143 bilingual deterministic numbered PNGs (88 quantitative + 55 conceptual, 256-color quantized each) + 88 JSON reports | Fix RNG seeds and embed `SourceScript`/`SourceScriptDigest` and `TranslationTableDigest`; never hand-edit PNGs or bake internal audit labels into graphics |
+| **Layer-2 Handbooks & Lockfiles** | `codes/chapters/ch00/research/*.md`, `research_en/*.md`, `SOURCES.lock.json`, `COVERAGE{,_EN}.md`, `THIRD_PARTY{,_EN}.md`, `reports/snapshots/*.json` | 8 + 8 handbooks (incl. `HB-07`), 247-repo 100%-pinned 5-tier 4-layer lockfile (9 categories incl. `strong_copyleft`, `L01–L25`), 88 datasets + 88 benchmarks + 17 closed-source systems + 7 SOTA matrices | Record only first-party official sources and four-layer licenses (code/weights/data/dependencies); isolate volatile prices and leaderboards in date-stamped snapshots |
+| **Figure Scripts & Numbered Figures** | `scripts/make_quant_part{1,2}.py`, `scripts/concept_part{1..4}.py`, `scripts/make_figures_en.py` → `figures/` & `figures_en/` | 143 + 143 bilingual deterministic numbered PNGs (88 quantitative + 55 conceptual, 256-color quantized each) + 88 JSON reports | Fix RNG seeds and embed `SourceScript`/`SourceScriptDigest` and `TranslationTableDigest`; never hand-edit PNGs or bake internal audit labels into graphics |
 | **Interactive Browser Labs** | `assets/readme/lab/lab01..lab06_*.html` | 6 zero-install offline bilingual WebAudio interactive labs | Every lab must include a "critical counterexample" toggle and shared-gain synthesis, cross-validated against its Python kernel |
-| **Build & Release Gates** | `scripts/build_{site,pdf}{,_en}.py`, `quality_check.py`, `quality_check_en.py`, `portable_figure_report_checks.py`, `style_lint.py`, `chapter_anchors.py`, `language_bars.py`, `run_portable_ci.py`, `vendor/mathjax-3.2.2/` | Bilingual static course sites, offline MathJax SVG tagged PDF/UA monographs, and automated quality gates | Preserve `mathjax-3.2.2/` byte-for-byte under Apache-2.0; enforce PDF `< 50 MiB` and body CTM `>= 0.74` |
+| **Build & Release Gates** | `scripts/build_{site,pdf}{,_en}.py`, `quality_check.py`, `quality_check_en.py`, `portable_figure_report_checks.py`, `style_lint.py`, `chapter_anchors.py`, `language_bars.py`, `run_portable_ci.py`, `vendor/mathjax-3.2.2/` | 33-page/site bilingual static sites, 82 language-bar docs, offline MathJax SVG tagged PDF/UA monographs, and automated gates | Preserve `mathjax-3.2.2/` byte-for-byte under Apache-2.0; enforce PDF `< 50 MiB` and body CTM `>= 0.74` |
 | **Compiled Outputs** | `site/**`, `site_en/**`, `dist/combined*.html`, `dist/omni-lm-tutorial.pdf`, `dist/omni-lm-tutorial-en.pdf` | Derived build outputs | Never hand-edit; keep `combined*.html` untracked; commit release PDFs with `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` |
 
 ### 1.3 Frequent Build & Verification Commands
@@ -46,13 +48,14 @@ Run all commands from the repository root using `.venv` (which locks only six ze
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Generate figures and synchronize chapter anchors
+# 2. Generate figures, sync chapter anchors, and verify all 82 language bars
 .venv/bin/python scripts/make_quant_part1.py
 .venv/bin/python scripts/chapter_anchors.py --write
+.venv/bin/python scripts/language_bars.py --check
 
-# 3. Build static course site and offline MathJax tagged A4 PDF
+# 3. Build static course site (33 HTML pages) and offline MathJax tagged A4 PDF
 .venv/bin/python scripts/build_site.py
-.venv/bin/python scripts/build_pdf.py --build-date 2026-12-07
+.venv/bin/python scripts/build_pdf.py --build-date 2026-12-08
 
 # 4. Run style linter, figure/report verifier, bilingual publication gates, and full portable CI
 .venv/bin/python scripts/style_lint.py --strict
@@ -68,15 +71,15 @@ Run all commands from the repository root using `.venv` (which locks only six ze
 
 - **System security and data integrity**: Never execute unauthorized or destructive operations, overwrite existing user work, or corrupt Git history.
 - **Task scope and factual honesty**: Never fabricate facts, equations, benchmark scores, URLs, or arXiv IDs to fill tables or smooth prose; mark undisclosed hyperparameters explicitly.
-- **Factual and mathematical accuracy**: Every citation must map to a verified primary source. Never insert any of the six denylisted erroneous arXiv IDs (`2409.15258`, `2502.03613`, `2502.17515`, `2309.06824`, `2310.17577`, `2406.14606`) or the three retired fabricated acronyms (`AudioSafe`, `SafetyBench-Audio`, `LongAudioBench`).
+- **Factual and mathematical accuracy**: Every citation must map to a verified primary source. Never insert any of the **21 denylisted arXiv IDs** (`denylisted_arxiv_ids`) or **6 retired acronyms** (`retired_acronyms`) registered in [`scripts/book_manifest.json`](scripts/book_manifest.json) and audited in `HB-06`.
 
-Once these three hard constraints hold, quality trade-offs follow strict precedence: **1. Primary-source reliability & reproducibility -> 2. Reader comprehension & natural teaching narrative -> 3. Cross-chapter consistency & synced build outputs -> 4. Layout & local polish**.
+Once these three hard constraints hold, quality trade-offs follow strict precedence: **1. Primary-source reliability & reproducibility → 2. Reader comprehension & natural teaching narrative → 3. Cross-chapter consistency & synced build outputs → 4. Layout & local polish**.
 
 ### 2.2 Single Source of Truth (SSOT) Anti-Duplication Rules
 
-- **Unique chapter ownership for models, algorithms, and benchmarks**: Each flagship model (e.g., `Mimi` in Ch. 3, `Qwen3/3.5-Omni` in Ch. 4, `Moshi/PersonaPlex/MiniCPM-o 4.5` in Ch. 9, `Gander` in Ch. 10, `Audio Flamingo 3/Step-Audio-R1` in Ch. 7, `Meta SAM Audio` in Ch. 8, `VibeVoice/VoxCPM2/DIFFA-2` in Ch. 15), core algorithm family (audio RL derivations reside exclusively in Ch. 11 and Appendix C `§21.1`; Ch. 6/7/9 never preempt RL derivations), and benchmark matrix (exclusively in Ch. 13) receives **full anatomical coverage only in its owning chapter**. Other chapters give at most 1–3 comparative sentences plus a cross-reference `[see Chapter X, §X.Y]`.
+- **Unique chapter ownership for models, algorithms, and benchmarks**: Each flagship model or pillar gets full anatomical coverage only in its owning chapter (`Mimi`/`NeuCodec` in Ch. 3, `Qwen3/3.5-Omni` in Ch. 4, `Audio Flamingo 3`/`Step-Audio-R1` in Ch. 7, `Meta SAM Audio` in Ch. 8, `Moshi`/`PersonaPlex`/`MiniCPM-o 4.5` in Ch. 9, `Gander` in Ch. 10, audio data engineering & pretraining in **Ch. 10a**, multimodal SFT & audio RL derivations exclusively in **Ch. 11** + Appendix C `§21.1`, 7 SOTA matrices + 88 datasets/88 benchmarks in Ch. 13 + `HB-06`, `VibeVoice`/`VoxCPM2`/`DIFFA-2` in Ch. 15, end-to-end capstones in **`HB-07`**). Other chapters give at most 1–3 comparative sentences plus a cross-reference. **Ch. 18 `§18.1`** (Tonal $f_0$ & Code-Switching) is promoted as a Track B Core Extension alongside **Ch. 5 `§5.3`**.
 - **Zero Prior-Use-Before-Definition (Zero-PUBD)**: When Chapters 3, 5, 8, or 9 first mention an evaluation metric, they must include a five-line "minimal operational metric box" pointing to Chapter 13; never leak Gate 3 mathematics into Chapter 0.
-- **Zero-placeholder releases**: Released Markdown, HTML, and PDF files must never contain placeholders such as `TODO`, `TBD`, or `FIXME`.
+- **Zero-placeholder releases**: Released Markdown, HTML, and PDF files must never retain unfinished placeholder markers or unfilled links.
 
 ## 3. Four Audio Evaluation Red Lines & Eight-Element Reporting Standard
 
@@ -89,7 +92,7 @@ Every quantitative metric in prose or tables must disclose eight elements—data
 
 ## 4. Five-Step Deep Math Protocol, Global Notation (`N1–N9`) & Style Charter
 
-- **Five-step derivation protocol**: (1) physical or information-theoretic intuition ($\le 120$ Chinese characters / $\le 75$ English words, zero undefined symbols) -> (2) minimal 1D/2D hand-worked toy example -> (3) zero-skip `aligned` derivation with limiting-case sanity check -> (4) guided walkthrough of the companion figure -> (5) one-sentence falsifiable failure boundary.
+- **Five-step derivation protocol**: (1) physical or information-theoretic intuition ($\le 120$ Chinese characters / $\le 75$ English words, zero undefined symbols) → (2) minimal 1D/2D hand-worked toy example → (3) zero-skip `aligned` derivation with limiting-case sanity check → (4) guided walkthrough of the companion figure → (5) one-sentence falsifiable failure boundary.
 - **Global notation standard `N1–N9`** (detailed in Appendix A, `19_appendix-symbols-math.md`):
   - `N1`: waveform sample $n$ ($f_s$), STFT $[k,\ell]$, discrete token step $t$ ($f_r$), codebook level $q\in\{1,\dots,Q\}$, text index $i$, RNN-T label $u$;
   - `N2`: continuous flow time $\tau\in[0,1]$ (endpoints $\tau_{\mathrm{src}},\tau_{\mathrm{dst}}$), delay offset $\Delta$;

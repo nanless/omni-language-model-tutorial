@@ -148,6 +148,13 @@ class TestChapter17BargeInGuiAndAudioVlaCore(unittest.TestCase):
         self.assertTrue(np.allclose(dy["nod_dyadic"][:45], 0.0))
         self.assertGreater(float(np.max(dy["nod_dyadic"][45:])), 0.5)
 
+        # P1-21: RMS entrainment convolution must also be strictly causal (impulse at t=25 -> zero at t<=24)
+        rms_imp = np.zeros(60)
+        rms_imp[25] = 1.0
+        dy_imp = dyadic_listener_backchannel_response(rms_imp, np.zeros(60), fps=25.0)
+        self.assertTrue(np.allclose(dy_imp["nod_dyadic"][:25], 0.0))
+        self.assertGreater(float(dy_imp["nod_dyadic"][25]), 0.0)
+
     def test_asd_and_av_asr_analytical_limits(self):
         # Equal lip correlations => 0 bits information gain, uniform posterior
         asd_eq = av_asd_fusion_score(0.9, np.array([0.3, 0.3, 0.3]), temperature=0.2)
@@ -166,6 +173,13 @@ class TestChapter17BargeInGuiAndAudioVlaCore(unittest.TestCase):
         self.assertAlmostEqual(float(res["wer_audio_only"][1]), 0.03, places=6)
         self.assertAlmostEqual(float(res["wer_av_fusion"][1]), 0.03, places=6)
         self.assertGreater(res["effective_snr_gain_20pct_db"], 4.0)
+
+        # P1-22: av_asr_noise_resilience guards viseme_homophene_floor <= 0.20, slope <= 0, and extreme SNRs
+        res_low_v = av_asr_noise_resilience([-10000.0, 10000.0], viseme_homophene_floor=0.15, audio_floor=0.03)
+        self.assertTrue(np.all(np.isfinite(res_low_v["wer_av_fusion"])))
+        self.assertTrue(math.isinf(res_low_v["effective_snr_gain_20pct_db"]))
+        with self.assertRaises(ValueError):
+            av_asr_noise_resilience([0.0], slope=0.0)
 
     def test_adaptive_vision_budget_and_gui_confirmation_gate(self):
         # Exact formula check: 100% idle @ 0.3 FPS vs 1.0 FPS saves exactly 70.0%
@@ -228,6 +242,12 @@ class TestChapter17BargeInGuiAndAudioVlaCore(unittest.TestCase):
         self.assertEqual(sv["fused_trigger_ms"], 40.0)
         self.assertEqual(sv["verbal_only_trigger_ms"], 80.0)
         self.assertEqual(sv["latency_saved_ms"], 40.0)
+
+        # P1-22: social_vla_failure_gateway rejects invalid prior_fail in {0.0, 1.0}
+        with self.assertRaises(ValueError):
+            social_vla_failure_gateway(pg, pv, ps, prior_fail=0.0)
+        with self.assertRaises(ValueError):
+            social_vla_failure_gateway(pg, pv, ps, prior_fail=1.0)
 
         # Smart glasses exact energy conservation check
         sg = smart_glasses_edge_cloud_energy_budget(

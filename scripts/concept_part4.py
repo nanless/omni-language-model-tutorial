@@ -247,22 +247,22 @@ def make_fig130_concept_array_to_omni_bridge() -> Path:
 
     # Visual mechanism 2: Iwamoto OPD Nonlinear Enhancement Paradox (stacked bar comparison)
     draw_box(ax, 4.84, 4.46, 4.04, 1.14, "", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.05, rounding=0.07)
-    ax.text(4.96, 5.42, "Iwamoto OPD 实证警示（非线性增强悖论）", ha="left", va="center", fontsize=7.35, fontweight=600, color=PALETTE["rust"], zorder=5)
-    ax.text(4.96, 5.20, "激进神经掩码引入的「处理伪影」\n比平稳残余噪声更致命地拉高\n后端 ASR 词错率（WER）！",
-            ha="left", va="top", fontsize=6.85, color=PALETTE["ink"], linespacing=1.32, zorder=5)
-    # Mini stacked bars on right side of OPD card
-    bx0 = 7.26
-    ax.text(bx0 + 0.72, 5.28, "ASR 错误归因对比", ha="center", va="center", fontsize=6.4, color=PALETTE["muted"], zorder=5)
+    ax.text(4.92, 5.43, "Iwamoto OPD 实证警示（非线性增强悖论）", ha="left", va="center", fontsize=7.3, fontweight=600, color=PALETTE["rust"], zorder=5)
+    ax.text(4.92, 5.24, "激进神经掩码引入的「处理伪影」\n比平稳残余噪声更致命地拉高\n后端 ASR 词错率（WER）！",
+            ha="left", va="top", fontsize=6.45, color=PALETTE["ink"], linespacing=1.34, zorder=5)
+    # Mini stacked bars on right side of OPD card (shifted right for generous >= 12 px clearance)
+    bx0 = 7.64
+    ax.text(bx0 + 0.56, 5.29, "ASR 错误归因对比", ha="center", va="center", fontsize=6.3, color=PALETTE["muted"], zorder=5)
     # Bar 1: Aggressive mask
-    ax.add_patch(Rectangle((bx0, 4.92), 0.24, 0.20, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.75, zorder=5))
-    ax.add_patch(Rectangle((bx0 + 0.24, 4.92), 1.10, 0.20, facecolor=PALETTE["rust"], edgecolor="none", alpha=0.88, zorder=5))
-    ax.text(bx0 - 0.06, 5.02, "激进掩码", ha="right", va="center", fontsize=6.1, color=PALETTE["rust"], zorder=5)
-    ax.text(bx0 + 0.79, 5.02, "高伪影", ha="center", va="center", fontsize=5.8, color="#FFFFFF", zorder=6)
+    ax.add_patch(Rectangle((bx0, 4.92), 0.20, 0.20, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.75, zorder=5))
+    ax.add_patch(Rectangle((bx0 + 0.20, 4.92), 0.92, 0.20, facecolor=PALETTE["rust"], edgecolor="none", alpha=0.88, zorder=5))
+    ax.text(bx0 - 0.06, 5.02, "激进掩码", ha="right", va="center", fontsize=6.05, color=PALETTE["rust"], zorder=5)
+    ax.text(bx0 + 0.66, 5.02, "高伪影", ha="center", va="center", fontsize=5.8, color="#FFFFFF", zorder=6)
     # Bar 2: OA / Gen SE
-    ax.add_patch(Rectangle((bx0, 4.62), 0.34, 0.20, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.75, zorder=5))
-    ax.add_patch(Rectangle((bx0 + 0.34, 4.62), 0.22, 0.20, facecolor=PALETTE["teal"], edgecolor="none", alpha=0.90, zorder=5))
-    ax.text(bx0 - 0.06, 4.72, "OA / Gen", ha="right", va="center", fontsize=6.1, color=PALETTE["teal"], zorder=5)
-    ax.text(bx0 + 0.66, 4.72, "WER 降", ha="left", va="center", fontsize=6.0, color=PALETTE["teal"], fontweight=600, zorder=6)
+    ax.add_patch(Rectangle((bx0, 4.62), 0.28, 0.20, facecolor=PALETTE["slate"], edgecolor="none", alpha=0.75, zorder=5))
+    ax.add_patch(Rectangle((bx0 + 0.28, 4.62), 0.19, 0.20, facecolor=PALETTE["teal"], edgecolor="none", alpha=0.90, zorder=5))
+    ax.text(bx0 - 0.06, 4.72, "OA / Gen", ha="right", va="center", fontsize=6.05, color=PALETTE["teal"], zorder=5)
+    ax.text(bx0 + 0.54, 4.72, "WER 降", ha="left", va="center", fontsize=6.0, color=PALETTE["teal"], fontweight=600, zorder=6)
 
     # Path A: Observation Adding with explicit visual Mixer diagram
     draw_box(ax, 4.84, 3.06, 4.04, 1.24, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, rounding=0.07)
@@ -1202,7 +1202,7 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=6.8)
 
     # ---- Top-Right Band: Co-articulation -> Audio2Motion -> Renderer -> Listener Feedback ----
-    draw_box(ax, 2.84, 5.02, 10.18, 1.60, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.25, rounding=0.09)
+    draw_box(ax, 2.84, 5.09, 10.18, 1.53, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.25, rounding=0.09)
     draw_box(ax, 2.98, 6.24, 6.62, 0.28,
              "上路：协同发音滑窗 → 动作潜态生成 → 实时神经渲染（3DGS / 交互扩散）",
              fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=7.45, text_color="#FFFFFF", rounding=0.05, fontweight=600)
@@ -1230,8 +1230,9 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
              fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=7.45, text_color="#FFFFFF", rounding=0.05, fontweight=600)
 
     # Clean vertical drop arrow from Neural Renderer down into the timeline (in open space x=9.55, zero text collision!)
-    draw_arrow(ax, (9.55, 5.14), (9.55, 4.78), color=PALETTE["blue"], lw=1.45)
-    ax.text(9.70, 4.925, "渲染帧带源 PTS 注入", ha="left", va="center", fontsize=6.0, color=PALETTE["blue"], fontweight=600)
+    draw_arrow(ax, (9.55, 5.15), (9.55, 4.78), color=PALETTE["blue"], lw=1.45, zorder=7)
+    ax.text(9.70, 4.97, "渲染帧带源 PTS 注入", ha="left", va="center", fontsize=6.0, color=PALETTE["blue"], fontweight=600,
+            bbox=dict(boxstyle="round,pad=0.11", fc="#FFFFFF", ec="none", alpha=0.96), zorder=8)
 
     # Framed timeline chart inside center band
     draw_box(ax, 2.98, 2.38, 9.88, 2.00, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.9, rounding=0.06)
@@ -1990,7 +1991,7 @@ def make_fig142_concept_gate3_math_unification() -> Path:
          PALETTE["rust"], TINTS["rust"]),
         ("§21.2 吸收态离散扩散 CTMC",
          "幂等转移生成元 " + r"$\mathbf{Q}_{\mathrm{abs}}$" + " 矩阵指数\n连续时间加权掩码交叉熵紧致 ELBO\nVRPO 对偶蒙特卡洛方差缩减定理",
-         r"$e^{t\mathbf{Q}_{\mathrm{abs}}},\ \ \mathcal{L}_{\mathrm{ELBO}} = \int w_t\,\mathcal{L}_{\mathrm{mask}}\,\mathrm{d}t$",
+         r"$e^{\Lambda(\tau)\mathbf{Q}_{\mathrm{abs}}},\ \ \mathcal{L}_{\mathrm{ELBO}} = \int w_\tau\,\mathcal{L}_{\mathrm{mask}}\,\mathrm{d}\tau$",
          "连续时间变分紧界 · VRPO 对偶降方差",
          "第 15 章（无分词器连续与离散扩散 LM）\n支撑 DIFFA-2、LLaDA-TTS 与块扩散 KV",
          PALETTE["plum"], TINTS["plum"]),
@@ -2001,9 +2002,9 @@ def make_fig142_concept_gate3_math_unification() -> Path:
          "第 13 章（评测红线与客观指标内核）\n+ 第 7 章 CLAP 对比 · 第 8 章音效分布评测",
          PALETTE["blue"], TINTS["blue"]),
         (r"§21.4 FOA 球谐函数与 $\mathrm{SO}(3)$ 群",
-         "AmbiX ACN/SN3D 四通道声压-质点振速\n有功声强矢量 " + r"$\vec{I}_a$" + " 与声场扩散度 " + r"$\psi$" + "\n一阶 Wigner-" + r"$D$" + " 阵 " + r"$\mathbf{D}^{(1)}(\mathbf{R})$" + " 旋转等变",
-         r"$\vec{I}_a = \mathrm{Re}\{W^*\vec{v}\},\ \ \mathbf{b}' = \mathbf{D}^{(1)}(\mathbf{R})\,\mathbf{b}$",
-         r"$4\times 4$ 正交群等变 · 物理前端零失真衔接",
+         "AmbiX ACN/SN3D 四通道声压-质点振速\n有功声强矢量 " + r"$\vec{I}_a$" + " 与声场扩散度 " + r"$\psi$" + "\n块对角 Wigner-" + r"$D$" + "（" + r"$1\oplus 3$" + "）旋转等变",
+         r"$\vec{I}_a = \mathrm{Re}\{W^*\vec{v}\},\ \ \mathbf{b}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\,\mathbf{b}$",
+         r"$\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \mathrm{diag}(1,\mathbf{D}^{(1)}(\mathbf{R}))$ · $4\times 4$ 正交等变",
          "第 14 章（空间音频与阵列前端衔接）\n直连姊妹书《麦克风阵列信号处理》",
          PALETTE["teal"], TINTS["teal"]),
         ("§21.5 排队论尾延迟与轮次 CTMC",

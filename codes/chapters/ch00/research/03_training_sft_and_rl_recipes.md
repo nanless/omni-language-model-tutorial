@@ -2,103 +2,113 @@
 
 🌐 **简体中文** ｜ [English](../research_en/03_training_sft_and_rl_recipes.md)
 
-> **手册定位**：本手册对应正文第 11 章与附录 C `§21.1`，系统整理多卡 GPU 隔离训练环境、本地 `ms-swift-fork` 源码审计、DeepSpeed ZeRO-3 语音输出陷阱机理、`verl-omni` 分布式强化学习、`Lhotse`/`Emilia-Pipe` 数据管线，以及五大开源语音训练框架的工程选型对照。
-> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。
+> **手册定位**：本手册对应正文 [第 10a 章](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、第 11 章（对齐与音频 RL）及附录 C `§21.1`，系统整理按模型隔离的 GPU 训练环境、上游 `modelscope/ms-swift`（基于本地审计快照逐行核验）源码与配方、DeepSpeed ZeRO-3 语音输出死锁机理、`verl-omni` 分布式后训练、`DAPO`/`Dr. GRPO`/`SAPO`/`CISPO`/`Flow-GRPO` 与 2026 后 RLVR 音频 RLHF 配方、`Emilia-Pipe`/`Lhotse` 数据管线，以及九大开源语音训练框架（含 `TRL` 与 `OpenRLHF`）工程选型。
+>
+> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。端到端双语 LoRA 综合实战详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
 
 ---
 
 ## 1. 隔离 GPU 训练环境与硬件显存基线（`[C-隔离环境复现配方]`）
 
-教程根目录的 `.venv` 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 331 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。复现 PyTorch、DeepSpeed、Megatron-Core 或 `verl-omni` 多卡训练配方时，请按训练框架在仓库外创建独立虚拟环境，避免反向污染主 `.venv`。
+教程根目录的 `.venv` 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 331 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频检查点对 `transformers` 主版本存在互斥约束：现代 `Qwen3-ASR` / `Qwen2.5-Omni` / `Qwen3-Omni` 需 `transformers>=4.50`，而旧版 `Qwen2-Audio-7B` 脚本锁定 `transformers==4.48.*`。请按模型家族用 `uv` 或 `venv` 创建独立环境，避免反向污染主 `.venv` 或触发版本冲突。
 
 ```bash
-# 环境 A：ms-swift 音频/全模态 SFT 与 GRPO/GSPO（PyTorch + DeepSpeed + vLLM）
-python3 -m venv ~/venvs/omni-train-swift
+# 环境 A（现代旗舰）：Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral（transformers>=4.50）
+uv venv ~/venvs/omni-train-swift --python 3.11
 source ~/venvs/omni-train-swift/bin/activate
-pip install --upgrade pip
-pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=4.50" "deepspeed>=0.15"
-pip install "qwen-omni-utils>=0.0.9" "soundfile" "decord" "trl" "math_verify"
-pip install "git+https://github.com/modelscope/ms-swift.git"
+uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=4.50" "deepspeed>=0.15"
+uv pip install "qwen-omni-utils>=0.0.9" "soundfile" "decord" "trl" "math_verify"
+uv pip install "git+https://github.com/modelscope/ms-swift.git"
+
+# 环境 A-Legacy（版本隔离）：仅用于复现旧版 Qwen2-Audio-7B 脚本（强制锁定 transformers==4.48.*）
+uv venv ~/venvs/omni-train-qwen2audio --python 3.10
+source ~/venvs/omni-train-qwen2audio/bin/activate
+uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers==4.48.*" "soundfile" "deepspeed>=0.15"
+uv pip install "git+https://github.com/modelscope/ms-swift.git"
 
 # 环境 B：verl + verl-omni 分布式多卡强化学习（FSDP/Megatron + vllm-omni Rollout）
-python3 -m venv ~/venvs/omni-rl-verl
+uv venv ~/venvs/omni-rl-verl --python 3.11
 source ~/venvs/omni-rl-verl/bin/activate
-pip install --upgrade pip
-pip install "ray[default]" "vllm" "vllm-omni" "verl" "soundfile" "librosa"
+uv pip install "ray[default]" "vllm" "vllm-omni" "verl" "soundfile" "librosa"
 # 安装 verl-omni 扩展并声明 VERL_USE_EXTERNAL_MODULES=verl_omni
 git clone https://github.com/verl-project/verl-omni.git ~/src/verl-omni
-pip install -e ~/src/verl-omni --no-deps
+uv pip install -e ~/src/verl-omni --no-deps
 ```
 
 全模态训练的显存开销由主干权重、优化器状态、变长音频序列激活与可选的 Talker/Rollout 引擎共同决定。下表汇总本手册全部典型配方的实测卡数与单卡显存基线，便于在启动作业前核对集群预算：
 
 | 训练任务与模型 | 框架与并行策略 | 精度与关键特性 | 实测卡数 × 单卡显存 | 核心显存瓶颈 |
 | :--- | :--- | :--- | :---: | :--- |
-| **Qwen2-Audio-7B 单卡 LoRA** | `ms-swift` 单卡 `swift sft` | BF16，冻结音频塔与对齐器，`r=8` | 1×24～48 GiB | 变长梅尔激活与 `max_length=2048` |
+| **Qwen3-ASR-1.7B 单卡 LoRA（现代旗舰）** | `ms-swift` 单卡 `swift sft`（Env A） | BF16，AuT 12.5 Hz，`r=8`，`transformers>=4.50` | 1×16～24 GiB | 变长梅尔特征与多语长句注意力 |
+| **Qwen2.5-Omni-7B Thinker 单卡 LoRA** | `ms-swift` 单卡 `swift sft`（Env A） | BF16，`ENABLE_AUDIO_OUTPUT=0`，冻结编码塔，`r=8` | 1×24～48 GiB | 卸载 Talker 后仅余 7B Thinker 与音视频激活 |
+| **Qwen2-Audio-7B 单卡 LoRA（兼容基线）** | `ms-swift`（**独立 Env A-Legacy**） | BF16，冻结音频塔，`transformers==4.48.*` | 1×24～48 GiB | 变长梅尔激活与 `max_length=2048` |
 | **Qwen2.5-Omni-7B 四模态 SFT** | `ms-swift` + DeepSpeed ZeRO-2 | BF16，LoRA `all-linear`，`ENABLE_AUDIO_OUTPUT=1` | 4×35 GiB | 音视频混合批激活与未卸载 Talker |
 | **Qwen3-Omni-30B-A3B Transformers SFT** | `ms-swift` + FlashAttention 打包 | BF16，LoRA，`--packing true` | 2×48 GiB | 30.5B MoE 全权重驻留与专家激活 |
-| **Qwen3-Omni-30B-A3B ZeRO-3 SFT** | `ms-swift` + DeepSpeed ZeRO-3 | BF16，`--experts_impl grouped_mm --padding_free true` | 2×60 GiB | ZeRO-3 跨卡参数收集与批大小 8 |
+| **Qwen3-Omni-30B-A3B ZeRO-3 SFT** | `ms-swift` + DeepSpeed ZeRO-3 | BF16，`ENABLE_AUDIO_OUTPUT=0`，`grouped_mm` | 2×60 GiB | ZeRO-3 跨卡参数收集与批大小 8 |
 | **Qwen3-Omni-30B-A3B Megatron MoE** | `ms-swift` `megatron sft`（`EP=2`） | BF16，`ENABLE_AUDIO_OUTPUT=0`，SP + 全重计算 | 2×50 GiB | 专家并行 All-to-All 通信与打包长度 |
-| **Qwen2.5-Omni-7B 多模态 GRPO** | `ms-swift` `swift rlhf` + ZeRO-2 | BF16，LoRA，`G=8`，`max_length=8192` | 4×50 GiB | 8 路长回复采样激活与策略比率缓存 |
-| **GSPO 序列级全参数 RLVR** | `ms-swift` / `verl-omni` + vLLM | BF16，colocate vLLM，`sleep_level=1`，`G=16` | 8×80 GiB | 16 路 8k 思维链 Rollout 与 KV 显存 |
+| **Qwen2.5-Omni-7B 多模态 GRPO/DAPO** | `ms-swift` `swift rlhf` + ZeRO-2 | BF16，LoRA，`G=8`，`max_length=8192` | 4×50 GiB | 8 路长回复采样激活与策略比率缓存 |
+| **GSPO / SAPO 序列级全参数 RL** | `ms-swift` / `verl-omni` + vLLM | BF16，colocate vLLM，`sleep_level=1`，`G=16` | 8×80 GiB | 16 路 8k 思维链 Rollout 与 KV 显存 |
 
 ---
 
-## 2. `ms-swift-fork` 一手源码审计与训练配方（`[A-一手源码核验]`）
+## 2. `modelscope/ms-swift` 一手源码审计与训练配方（`[A-一手源码核验]`）
 
-本节所有源码路径、类名、环境变量与 CLI 参数均逐行核验自本地 `ms-swift-fork` 仓库。该框架将音频与全模态模型统一注册在 `swift/model/models/` 与 `swift/template/templates/` 两层抽象中，使同一套 `swift sft`、`megatron sft` 与 `swift rlhf` 命令行能够直接驱动多代音频及全模态主干。
+本节所有源码路径、类名、环境变量与 CLI 参数均逐行核验自上游 [`modelscope/ms-swift`](https://github.com/modelscope/ms-swift)（Apache-2.0；行号对应本地审计快照）。框架将音频与全模态模型统一注册在 `swift/model/models/` 与 `swift/template/templates/` 两层抽象中，使同一套 `swift sft`、`megatron sft` 与 `swift rlhf` 命令行能够直接驱动多代音频及全模态主干。
 
-### 2.1 11 个音频与全模态模型家族注册表（`[A-一手源码核验]`）
+### 2.1 主流音频与全模态模型家族注册表（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
-直接核查 `swift/model/models/` 与对应模板定义，本地 `ms-swift-fork` 原生支持 11 个音频与全模态模型家族，覆盖纯音频理解、流式 ASR、端到端全模态 Thinker–Talker 与全双工端侧架构：
+核查 `swift/model/models/` 注册表与 2025–2026 主流生态演进，下表聚焦现役主力家族（将早期 2023–2024 历史检查点收拢至末行兼容注记）：
 
-| 序号 | 注册类型标识 | 源码定义文件 | 核心加载器 / 模板类 | 支持模态与典型检查点 | 关键依赖与训练注意事项 |
+| 序号 | 注册类型标识 | 源码定义文件 / 生态支持 | 核心加载器 / 模板要点 | 支持模态与典型检查点 | 关键依赖与许可注意事项 |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `qwen_audio` | `swift/model/models/qwen.py` | `QwenAudioLoader` | 音频 + 文本（Qwen-Audio） | 早期 Whisper 编码器接口，固定 30 s 窗 |
-| 2 | `qwen2_audio` | `swift/model/models/qwen.py` | `Qwen2AudioLoader` | 音频 + 文本（Qwen2-Audio-7B） | 示例脚本要求匹配 `transformers==4.48.*` |
-| 3 | `qwen2_5_omni` | `swift/model/models/qwen.py` | `Qwen2_5OmniLoader` / `Qwen2_5OmniTemplate` | 文本 + 图像 + 音频 + 视频（3B / 7B） | 须装 `qwen_omni_utils`、`decord`；3B 权重非商用 |
-| 4 | `qwen3_omni_moe` | `swift/model/models/qwen.py` | `Qwen3OmniLoader` / `Qwen3OmniTemplate` | 四模态 MoE（30B-A3B Instruct/Thinking/Captioner） | 须装 `qwen_omni_utils>=0.0.9`；自动挂接混排补丁 |
-| 5 | `qwen3_asr` | `swift/model/models/qwen.py` | `Qwen3ASR` 加载器与模板 | 多语语音转写与时间戳（0.6B / 1.7B） | AuT 12.5 Hz 编码器，Apache-2.0 全开放 |
-| 6 | `minicpmo` | `swift/model/models/minicpm.py` | MiniCPM-o 系列加载器与模板 | 音视频全双工端侧（MiniCPM-o 2.6 / 4.5） | 需区分单工对话与 1 Hz 分片数据模板 |
-| 7 | `step_audio` | `swift/model/models/stepfun.py` | Step-Audio 加载器与模板 | 双码本语音理解与对话（Step-Audio-Chat） | 16.7 Hz 语义与 25 Hz 声学 2:3 交错流 |
-| 8 | `step_audio2_mini` | `swift/model/models/stepfun.py` | Step-Audio 2 mini 加载器 | 8B 原生语音对话与工具调用 | Apache-2.0，轻量级原生 S2S 微调优选 |
-| 9 | `llama3_1_omni` | `swift/model/models/llama.py` | LLaMA-Omni 加载器与模板 | Whisper + Llama-3.1-8B 语音对话 | 上游权重受学术非商用与 Llama 社区条款约束 |
-| 10 | `megrez_omni` | `swift/model/models/mllm.py` / `megrez.py` | Megrez-Omni 加载器与模板 | 轻量端侧图文音三模态模型 | 适合单卡端侧压缩与多模态指令微调 |
-| 11 | `xcomposer2_5_ol_audio` | `swift/model/models/internlm.py` | InternLM-XComposer2.5-OL 音频分支 | 图文音实时交互主干 | 依赖音频分支独立对齐投影器 |
+| 1 | `qwen3_5_omni` | `modelscope/ms-swift` & `vllm-omni` | 3:1 Gated DeltaNet 混合 MoE + **ARIA** 对齐 | 四模态 256K 长上下文（`Qwen3.5-Omni`，`arXiv:2604.15804`） | **Plus/Flash/Light 为闭源 API**；适配开源变体需 `transformers>=4.50` 与新版 `qwen-omni-utils` |
+| 2 | `qwen3_omni_moe` | `swift/model/models/qwen.py` | `Qwen3OmniLoader` / `Qwen3OmniTemplate` | 四模态 MoE（30B-A3B Thinker / ~35.3B 完整包，Apache-2.0） | 须装 `qwen-omni-utils>=0.0.9`；ZeRO-3 须设 `ENABLE_AUDIO_OUTPUT=0` |
+| 3 | `qwen3_asr` | `swift/model/models/qwen.py` | `Qwen3ASR` 加载器与模板 | 多语语音转写与时间戳（0.6B / 1.7B，Apache-2.0） | AuT 12.5 Hz 编码器，原生兼容 `transformers>=4.50` 单卡旗舰 |
+| 4 | `qwen2_5_omni` | `swift/model/models/qwen.py` | `Qwen2_5OmniLoader` / `Qwen2_5OmniTemplate` | 文本 + 图像 + 音频 + 视频（3B / 7B） | 须装 `qwen-omni-utils` 与 `decord`；7B 为 Apache-2.0，3B 权重非商用 |
+| 5 | `minicpmo` | `swift/model/models/minicpm.py` | MiniCPM-o 系列加载器与模板 | 音视频全双工端侧（MiniCPM-o 2.6 / 4.5） | 需区分单工对话与 1 Hz 分片数据模板 |
+| 6 | `step_audio` / `step_audio2_mini` | `swift/model/models/stepfun.py` | Step-Audio & Step-Audio 2 mini 加载器 | 8B 原生 S2S 对话与工具调用（Apache-2.0） | 轻量原生 S2S 微调优选；注意 `Step-Audio-R1.5`（32B）权重闭源 |
+| 7 | `gemma4` / `voxtral` | 上游 `ms-swift` / `trl` + `mistral-common` | 原生音频编码塔 + 因果流式适配 | `Gemma 4`（`2607.02770`）；`Voxtral-Mini-4B-Realtime`（`2602.11298`） | **仅 Gemma 4 `E2B/E4B/12B Unified` 支持原生音频**（26B/31B 无音频）；均 Apache-2.0 |
+| 8 | `qwen2_audio` | `swift/model/models/qwen.py` | `Qwen2AudioLoader` | 音频 + 文本（Qwen2-Audio-7B-Instruct） | **版本隔离**：须在独立 Env A-Legacy（`transformers==4.48.*`）运行 |
+| — | *2023–2024 历史兼容* | `qwen.py` / `llama.py` / `mllm.py` / `internlm.py` | `qwen_audio`、`llama3_1_omni`、`megrez_omni`、`xcomposer2_5_ol_audio` | 早期 30 s 固定窗音频或三模态基座 | 保留向后兼容；`llama3_1_omni` 受学术 NC 与 Llama 条款约束，新项目优先选上表 2–7 |
 
-### 2.2 单卡 Audio LM LoRA 微调配方（`[A-一手源码核验]`）
+### 2.2 现代单卡 Audio / Omni LoRA 微调配方（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-针对音频理解或领域 ASR 适配，核验 `examples/train/multimodal/audio.sh` 可见最简生产基线：冻结视觉/音频编码塔与跨模态对齐器，仅在主干线性层挂载 `rank=8, alpha=32` 的 LoRA 适配器，即可在单张 24～48 GiB GPU 上完成 `Qwen2-Audio-7B-Instruct` 的领域微调。
+为彻底消除环境依赖冲突，推荐直接在 **Env A（`transformers>=4.50`）** 中以 Apache-2.0 商业洁净检查点起步：纯语音转写与领域热词适配优先选 **`Qwen3-ASR-1.7B`**（1×16～24 GiB）；多模态理解与音频指令微调优先选 **`Qwen2.5-Omni-7B` Thinker** 并前置 `ENABLE_AUDIO_OUTPUT=0`（跳过 Talker 加载，单张 24～48 GiB GPU 即可稳定收敛）：
 
 ```bash
-# 源码位置：ms-swift-fork/examples/train/multimodal/audio.sh
+# 现代旗舰配方（Env A，transformers>=4.50，Apache-2.0 商用洁净）：
+# 选项 1：Qwen3-ASR-1.7B 单卡领域 ASR LoRA（1 * 16-24 GiB）
 CUDA_VISIBLE_DEVICES=0 \
 swift sft \
-    --model Qwen/Qwen2-Audio-7B-Instruct \
+    --model Qwen/Qwen3-ASR-1.7B \
     --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#20000' \
     --load_from_cache_file true \
     --split_dataset_ratio 0.01 \
     --tuner_type lora \
     --torch_dtype bfloat16 \
     --num_train_epochs 1 \
-    --per_device_train_batch_size 1 \
-    --per_device_eval_batch_size 1 \
+    --per_device_train_batch_size 2 \
+    --gradient_accumulation_steps 8 \
     --learning_rate 1e-4 \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --freeze_vit true \
-    --freeze_aligner true \
-    --gradient_accumulation_steps 16 \
-    --eval_steps 100 \
-    --save_steps 100 \
-    --save_total_limit 2 \
-    --logging_steps 5 \
-    --max_length 2048 \
-    --output_dir output/qwen2_audio_lora \
-    --warmup_ratio 0.05 \
-    --dataloader_num_workers 4
+    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --max_length 2048 --warmup_ratio 0.05 \
+    --output_dir output/qwen3_asr_lora
+
+# 选项 2：Qwen2.5-Omni-7B Thinker 单卡音频/多模态 LoRA（1 * 24-48 GiB）
+CUDA_VISIBLE_DEVICES=0 \
+ENABLE_AUDIO_OUTPUT=0 \
+swift sft \
+    --model Qwen/Qwen2.5-Omni-7B \
+    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
+              'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
+    --tuner_type lora --torch_dtype bfloat16 \
+    --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
+    --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_vit true --freeze_aligner true --max_length 2048 \
+    --output_dir output/qwen25_omni_thinker_1gpu_lora
 ```
+
+> **旧版 `Qwen2-Audio-7B-Instruct` 兼容注记**：若须复现 `examples/train/multimodal/audio.sh`，请先激活 **Env A-Legacy（`transformers==4.48.*`）**，将 `--model` 设为 `Qwen/Qwen2-Audio-7B-Instruct` 并移除 `ENABLE_AUDIO_OUTPUT=0` 即可，避免与 `transformers>=4.50` 主环境混装。
 
 自定义音频指令微调数据集统一采用 JSONL 格式，消息正文中以 `<audio>` 占位符标示音频插入位置，并在同级 `audios` 字段中按顺序填入音频绝对路径。微调阶段若需保留通用文本能力，建议把 `freeze_aligner` 设为 `false` 的同时混入 30%～50% 纯文本指令回放样本。
 
@@ -111,7 +121,7 @@ swift sft \
 当同一批次同时混入文本、图像、音频与视频四类样本时，视觉帧数与分辨率上限会直接决定激活显存峰值。核验 `examples/train/multimodal/omni/sft.sh` 可见官方 4×35 GiB 标准配方通过环境变量显式收紧 `VIDEO_MAX_PIXELS`、`FPS_MAX_FRAMES` 与 `MAX_PIXELS`，并配合 `--deepspeed zero2` 完成四模态联训：
 
 ```bash
-# 源码位置：ms-swift-fork/examples/train/multimodal/omni/sft.sh（4 * 35 GiB）
+# 源码位置：ms-swift/examples/train/multimodal/omni/sft.sh（4 * 35 GiB）
 nproc_per_node=4
 
 # 注意：若切换至 DeepSpeed ZeRO-3，必须改为 ENABLE_AUDIO_OUTPUT=0（机理见 §2.4）
@@ -165,7 +175,7 @@ swift sft \
 3. **ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁**：在 **DeepSpeed ZeRO-2** 下，模型参数本身不跨卡切分，未参与前向的 `talker` 参数只多占一份静态显存，不会阻断梯度归约；但在 **DeepSpeed ZeRO-3** 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 `all-gather` 生命周期钩子。由于 `talker` 参数既被 ZeRO-3 切分纳管，又被 `use_submodel_func` 永久绕过，极易在参数收集计数、混合精度检查点保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。
 
 ```python
-# 关键核验片段：ms-swift-fork/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
+# 关键核验片段：ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
 def get_config(self, model_dir: str):
     self._check_qwen_omni_utils()
     config = super().get_config(model_dir)
@@ -192,14 +202,14 @@ def get_model(self, model_dir: str, config, processor, model_kwargs):
 
 ### 2.5 Qwen3-Omni-30B-A3B MoE 的三种并行配方（`[A-一手源码核验]`）
 
-面对 `Qwen3-Omni-30B-A3B-Instruct` 这类 30.5B 总参、3.3B 激活的稀疏专家全模态模型，`ms-swift-fork` 提供了从 Transformers 到 Megatron-Core 的三级阶梯配方，且在 `examples/ascend/train/qwen3_omni/` 中同步收录了昇腾 NPU 适配脚本：
+面对 `Qwen3-Omni-30B-A3B-Instruct` 这类 30.5B Thinker（完整包约 35.3B、3.3B 激活）的稀疏专家全模态模型，`ms-swift` 提供了从 Transformers 到 Megatron-Core 的三级阶梯配方，且在 `examples/ascend/train/qwen3_omni/` 中同步收录了昇腾 NPU 适配脚本：
 
 - **阶梯一（Transformers + Packing，2×48 GiB）**：`examples/models/qwen3_omni/transformers.sh`，开启 `--packing true --attn_impl flash_attn --gradient_checkpointing true`，适合中小规模指令验证。
 - **阶梯二（Transformers + ZeRO-3 + Grouped MM，2×60 GiB）**：`examples/models/qwen3_omni/zero3.sh`，核心在于引入 `--experts_impl grouped_mm --padding_free true --deepspeed zero3`，把稀疏专家路由矩阵乘合并为单次分组 GEMM，避免逐专家小核启动开销（实战启动时建议同步显式附加 `ENABLE_AUDIO_OUTPUT=0`）。
 - **阶梯三（Megatron-Core 专家并行 `EP=2`，2×50 GiB）**：`examples/megatron/multimodal/omni/moe.sh`，在长序列高吞吐场景下综合效率最高，核心 CLI 如下：
 
 ```bash
-# 源码位置：ms-swift-fork/examples/megatron/multimodal/omni/moe.sh（2 * 50 GiB）
+# 源码位置：ms-swift/examples/megatron/multimodal/omni/moe.sh（2 * 50 GiB）
 PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
 ENABLE_AUDIO_OUTPUT=0 \
 NPROC_PER_NODE=2 \
@@ -251,16 +261,16 @@ megatron sft \
 
 该配方有四个面向 MoE 全模态的精细开关：`--moe_permute_fusion true` 与 `--moe_grouped_gemm true` 融合词元重排和分组专家乘加；`--moe_shared_expert_overlap true` 把共享专家计算与跨卡专家通信重叠掩盖；`--moe_aux_loss_coeff 1e-3` 防止音频词元全部塌缩进少数专家导致负载失衡；`--cross_entropy_loss_fusion true` 消除大词表 `logits` 显存尖峰。
 
-### 2.6 Omni GRPO 与 GSPO 后训练源码与配方（`[A-一手源码核验]`）
+### 2.6 Omni GRPO、GSPO、DAPO/SAPO/CISPO 与 2026 后 RLVR 配方（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
-核验 `swift/rl_core/grpo_algorithm.py`、`swift/rlhf_trainers/grpo_trainer.py`、`swift/megatron/trainers/grpo_trainer.py` 与 `swift/ray/megatron/grpo_trainer.py`，`ms-swift-fork` 已将在线强化学习从单机 Hugging Face 扩展到 Megatron 与 Ray 共置/分离架构，并原生覆盖 **GRPO**、**GSPO**、**RLOO**、**REINFORCE++**、**SAPO**、**CHORD**、**FIPO** 与 **TreePO** 等策略族。
+核验 `swift/rl_core/grpo_algorithm.py`、`swift/rlhf_trainers/grpo_trainer.py`、`swift/megatron/trainers/grpo_trainer.py` 与 `swift/ray/megatron/grpo_trainer.py`，`ms-swift` 已将在线强化学习从单机扩展到 Megatron 与 Ray 架构，原生覆盖 **GRPO**、**GSPO**、**DAPO**、**Dr. GRPO**、**SAPO**、**CISPO**、**RLOO** 与 **REINFORCE++** 等策略族。
 
-在 `swift/rl_core/grpo_algorithm.py` 中，`compute_rewards_per_func()` 接收批内在线生成的 `GRPOSample` 列表，自动检测每个奖励函数属于同步规则校验器、异步协程（经 `asyncio.run` 执行）还是神经网络 `nn.Module` 奖励插件，最终拼出形状 `[N, n_funcs]` 的奖励矩阵并加权计算组内相对优势。
+在 `swift/rl_core/grpo_algorithm.py` 中，`compute_rewards_per_func()` 接收批内在线生成的 `GRPOSample` 列表，自动分派同步规则校验器、异步协程或神经网络 `nn.Module` 奖励插件，拼出形状 `[N, n_funcs]` 的奖励矩阵并计算组内相对优势。
 
 #### 配方 A：Qwen2.5-Omni-7B 多模态 GRPO（4×50 GiB，ZeRO-2）
 
 ```bash
-# 源码位置：ms-swift-fork/examples/train/grpo/qwen2_5_omni/grpo.sh（4 * 50 GiB）
+# 源码位置：ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh（4 * 50 GiB）
 MAX_PIXELS=1003520 \
 NPROC_PER_NODE=4 \
 ENABLE_AUDIO_OUTPUT=1 \
@@ -295,15 +305,25 @@ swift rlhf \
     --output_dir output/qwen25_omni_grpo
 ```
 
-#### 配方 B：GSPO 序列级重要性采样核心开关（`[A-一手源码核验]`）
+#### 配方 B：GSPO、DAPO、Dr. GRPO、SAPO 与 CISPO 策略开关对照（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
-对于 MoE 全模态主干（如 Qwen3-Omni），词元级重要性采样比率在专家路由抖动与长思维链下极易发生高方差崩塌。核验 `examples/train/grpo/internal/gspo.sh`，GSPO（`arXiv:2507.18071`）在 `ms-swift` 中通过五个精准超参切换：
+针对 MoE 路由抖动、组内零方差坍塌与长回复长度偏置，2025–2026 主流策略优化算法在 `ms-swift`、`verl` 与 `TRL` 中对应以下核心开关（数学推导见正文第 11 章 `§11.4` 与附录 C `§21.1`）：
 
-- `--importance_sampling_level sequence`：将重要性比率从词元级切换为长度归一化的序列几何平均 $\bar{\rho}_j(\theta)$；
-- `--epsilon 3e-4 --epsilon_high 4e-4`：采用显著收窄的序列级非对称裁剪区间（远小于常规 PPO/GRPO 的 `0.2`）；
-- `--beta 0.0`：在纯可验证规则奖励任务中关闭静态参考模型 KL 惩罚，允许策略自由探索更优声学推理路径；
-- `--steps_per_generation 32`：对应论文第 5.1 节把每批 Rollout 切分为 4 个小批更新（在 HF GRPO 引擎下按微批计数，即 `4 * gradient_accumulation_steps`）；
-- `--use_vllm true --vllm_mode colocate --offload_optimizer true --offload_model true --sleep_level 1`：在采样与训练间同卡休眠腾挪显存，大幅提升长思维链吞吐。
+| 策略算法与出处 | 核心机制修正 | `ms-swift` / `verl` / `TRL` 关键配置开关 | 适用语音/全模态场景 |
+| :--- | :--- | :--- | :--- |
+| **GSPO**<br>`arXiv:2507.18071` | 序列级几何平均重要性比率 $s_j(\theta)$ + 收窄非对称裁剪 | `--importance_sampling_level sequence --epsilon 3e-4 --epsilon_high 4e-4 --beta 0.0 --steps_per_generation 32` | 30B+ MoE 全模态长思维链 RL，抑制路由抖动方差 |
+| **DAPO**<br>`arXiv:2503.14476` | **Clip-Higher** + **动态重采样**（剔除全对/全错组）+ **词元级策略损失** + 过长截断软惩罚 | `verl`：`algorithm.filter_groups.enable=True` + `clip_ratio_high=0.28` + `loss_agg_mode=token-mean` | 根治 GRPO 零方差坍塌与长音视频回复长度偏置 |
+| **Dr. GRPO**<br>`arXiv:2503.20783` | 去除长度归一化与组标准差除数偏置，避免难题被稀释 | `TRL` `GRPOConfig(loss_type="dr_grpo", scale_rewards=False)` | 短音频感知题与长推理题混训的均衡梯度 |
+| **SAPO**<br>`arXiv:2511.20347` | 以温度可控软门控取代硬裁剪，平滑压制离群比率 | `ms-swift` `--loss_type sapo`（配合 colocate vLLM `sleep_level=1`） | MoE 稀疏专家策略更新的平滑稳定替代 |
+| **CISPO**<br>`arXiv:2506.13585` | 直接裁剪重要性采样权重而非目标比率，保护罕见反思词元梯度 | 自定义或 `verl` IS-weight clip 钩子（保留低频推理词元梯度） | 多步声学推理与复杂跨模态工具调用纠错 |
+
+#### 配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（`[B-官方文档与论文]`）
+
+除离散词元自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 11 章 `§11.4–11.5`）：
+
+- **连续流匹配在线 RL——`Flow-GRPO`（`arXiv:2505.05470`）与 `DanceGRPO`（`arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 `F5R-TTS` `arXiv:2504.02407` 底层机理）。
+- **少步分布匹配蒸馏 + 直接指标 RL——`DMOSpeech`（`arXiv:2410.11097`）与 `DMOSpeech 2`（`arXiv:2507.14988`）**：先以 `DMD2` 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。
+- **后 RLVR 反思与 Rubric 生成式奖励音频 RLHF**：`Omni-R1`（`arXiv:2505.09439`）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；**`Step-Audio-R1.5`**（`arXiv:2604.25719`，32B 权重闭源，区别于双脑流式的 `Step-Audio-R1.1`）进一步揭示**“可验证奖励陷阱”**——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 **Rubric 生成式奖励模型**执行音频 **RLHF**（8 项音频基准均分 `77.97`，`MMSU 98.30`、`MMAU 77.90`、`Audio MC 41.15`）。配套的 **`StepAudio 2.5`**（`arXiv:2605.23463`）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多词元预测；**`Qwen3.5-Omni`**（`arXiv:2604.15804`）则以 **ARIA** 自适应速率交错对齐稳定流式语音生成。
 
 ---
 
@@ -319,12 +339,12 @@ swift rlhf \
 export VERL_USE_EXTERNAL_MODULES=verl_omni
 
 python3 -m verl_omni.trainer.main_omni \
-  config=omni_trainer.yaml \
+  --config-name=omni_trainer \
   data.train_files="$HOME/data/avqa_r1/train.parquet" \
   data.val_files="$HOME/data/avqa_r1/test.parquet" \
   actor_rollout_ref.model.path="Qwen/Qwen3-Omni-30B-A3B-Instruct" \
   actor_rollout_ref.actor.strategy=fsdp \
-  actor_rollout_ref.actor.ppo_mini_batch_size=15 \
+  actor_rollout_ref.actor.ppo_mini_batch_size=16 \
   actor_rollout_ref.rollout.name=vllm_omni \
   actor_rollout_ref.rollout.tensor_parallel_size=2 \
   algorithm.adv_estimator=grpo \
@@ -335,16 +355,16 @@ python3 -m verl_omni.trainer.main_omni \
   trainer.default_local_dir="./checkpoints/qwen3_omni_rlvr"
 ```
 
-### 3.2 面向音频任务的可验证奖励插件（RLVR）设计模板（`[B-官方文档与论文]`）
+### 3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（`[B-官方文档与论文]`）
 
-正文第 11 章指出，音频推理模型若仅用粗放规则奖励且放任无限长文本思维链，容易陷入“文本代理推理”导致的倒置扩展（见 Step-Audio-R1 `arXiv:2511.15848`）。在 `ms-swift` 的 `--external_plugins` 或 `verl-omni` 的自定义 `reward_manager` 中，推荐按任务类型组合以下可验证信号：
+正文第 11 章指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
 
-| 任务类别 | 主可验证准确率奖励 $R_{\mathrm{acc}}$ | 辅助格式与防退化惩罚 | 工程防作弊要点 |
+| 任务类别 | 主可验证准确率奖励 $R_{\mathrm{acc}}$ | 辅助格式 / 生成式 Rubric 裁判 | 工程防作弊要点 |
 | :--- | :--- | :--- | :--- |
-| **ASR / 语码转换转写** | $\max(0, 1 - \mathrm{WER}(y, y^*))$ 或 $\mathbb{I}[\mathrm{WER} < \tau]$ | 语种脚本一致性惩罚（防中英混说拉丁化） | 统一文本归一化规则，避免标点差异引发虚假梯度 |
+| **ASR / 语码转换转写** | $\max(0, 1 - \mathrm{WER}(y, y^*))$ 或 $\mathbb{I}[\mathrm{WER} < \tau]$ | 语种脚本一致性惩罚 + `StepAudio 2.5` 可验证 MTP 约束 | 统一文本归一化规则，避免标点差异引发虚假梯度 |
 | **声音事件定位（SED）** | 时间区间交并比 $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$ | 事件集合 F1 + 严格 JSON 时间戳解析校验 | 毫秒级边界无法靠语言先验蒙对，强迫模型锚定声学帧 |
-| **多选题音频推理（MMAU/AVQA）** | 精确选项匹配 $\mathbb{I}[\hat{c} = c^*] \in \{0, 1\}$ | `<think>...</think><answer>...</answer>` 格式分 | 对简单感知题引入自适应长度惩罚，防无意义冗余思考 |
-| **零样本 TTS 与表达力** | 冻结 ASR WER + WavLM `SIM-o` + UTMOS / SER | 非言语发声 `NV-CER`（笑声/叹息）与时长异常惩罚 | 若使用离散词元，可优先用 CosyVoice 3 的 **DiffRO** 可微直通梯度替代黑盒采样 |
+| **多选题与开放式音频对话** | 客观题精确匹配 + **Rubric 生成式 RM**（韵律/共情/多轮连贯） | `<think>...</think><answer>...</answer>` + 长度惩罚 | 平衡分析准确度与自然口语交互，避开“答题机”退化 |
+| **零样本 TTS 与表达力** | 冻结 ASR WER + WavLM `SIM-o` + UTMOS / SER | 非言语发声 `NV-CER` 与时长异常惩罚 | 离散词元优先用 `DiffRO` 可微直通梯度；连续流模型对接 `Flow-GRPO` / `DMOSpeech 2` |
 | **全双工轮次控制（DuplexPO）** | 仅在动态关键窗口计算因子化对话奖励 `FCDR` | 分离“何时说/退让”与“说什么”两条奖励轴 | 防止模型靠一直沉默刷低误打断率，或靠强行抢话刷高信息量 |
 
 ```python
@@ -374,20 +394,35 @@ def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) 
 
 ## 4. 大规模音频数据工程：`Emilia-Pipe`、`Lhotse` 与 `varlen` 打包（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-当音频预训练规模从千小时（LibriSpeech）跃迁至十万至百万小时级别（Emilia 101k+ h、YODAS v3 1.1M+ h、MiMo-Audio 100M+ h）时，常规 POSIX 零散小文件随机读取会迅速击穿文件系统 inode 与磁盘 IOPS，而固定批大小则会因音频时长方差巨大（2 s 与 30 s 同批）造成超过 60% 的 GPU 计算浪费。
+语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 [第 10a 章](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
 
-### 4.1 `Emilia-Pipe` 与 `Emilia2` 野外音频清洗六阶段流水线（`[B-官方文档与论文]`）
+### 4.1 `Emilia-Pipe` 清洗运行配方与 `Emilia-YODAS` 商用子集隔离（`[C-隔离环境复现配方]`）
 
-由 Amphion 开源的 `Emilia-Pipe`（`arXiv:2407.05361`）源码位于 `open-mmlab/Amphion/tree/main/preprocessors/Emilia`，与其 2026 年演进版 `Emilia2`（`arXiv:2611.13614`）共同确立了从播客、访谈等野外音轨构建高保真 TTS 与语音模型语料的六步标准：
+Amphion 开源的 `Emilia-Pipe`（`arXiv:2407.05361`）源码位于 `open-mmlab/Amphion/tree/main/preprocessors/Emilia`，与长对话演进版 `Emilia2`（`arXiv:2611.13614`，229k h）同为 24 kHz 野外音频清洗主流流水线。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 `Emilia`（101k h）与 `Emilia2` 均为 **CC-BY-NC-4.0**，而 `Emilia-Large` 中的 **`Emilia-YODAS` 子集（`arXiv:2501.15907`，114k+ h）遵循 CC-BY-4.0**，仅当隔离加载时才满足商业洁净要求：
 
-1. **格式与响度标准化**：将异构封装（MP3/M4A/Opus/MP4）统一解码重采样为 **24 kHz 单声道 WAV** 并执行目标响度归一化。
-2. **背景音乐与人声分离**：剥离片头片尾配乐、环境伴奏与过渡音效，仅保留干净前景人声，防止后续生成模型在静默处幻觉出背景乐。
-3. **说话人日志（Diarization）**：将多方访谈流切分为单一说话人片段，确保零样本音色克隆训练样本内部音色纯净。
-4. **精细 VAD 切句**：按自然语流停顿裁切为 **3～30 秒**片段，过短样本缺乏韵律上下文，过长样本则推高注意力显存峰值。
-5. **批量 ASR 与词级对齐（`WhisperX`）**：结合 VAD 分块批量转写并生成词级时间戳，同时支持语种自动识别与置信度打分。
-6. **多维质检过滤**：剔除字符/时长比例异常、解码循环重复以及 **DNSMOS 综合分低于 3.0** 的低信噪比片段。
+```bash
+# 配方 1：运行 Emilia-Pipe 清洗自有授权或 CC0/CC-BY 原始音源（MIT 工具链）
+git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
+cd ~/src/Amphion/preprocessors/Emilia
+# config.json 关键质检门槛：sample_rate=24000, min_dur=3.0, max_dur=30.0, dnsmos_ovrl>=3.0
+python main.py \
+  --config_path config.json \
+  --batch_size 16 \
+  --compute_type float16 \
+  --whisper_arch medium \
+  --threads 8
 
-> **合规提醒（数据许可传染）**：`Emilia-Pipe` 工具链代码本身遵循 MIT 许可，但公开预处理的 `amphion/Emilia-Dataset` 权重/数据归属 **CC-BY-NC-4.0** 非商用条款。多个热门开源模型（如 `F5-TTS`、`Spark-TTS`、`X-Codec 2.0`）正是由于直接使用了 Emilia 语料，导致代码虽为 MIT/Apache-2.0 而预训练权重只能限定为非商用。构建商业模型时，应使用 `Emilia-Pipe` 流水线清洗自有授权或 CC0/CC-BY 洁净音源，而不要直接混入 NC 数据集。
+# 配方 2：商业模型仅拉取 Emilia-YODAS（CC-BY-4.0），禁止混入原版 Emilia（CC-BY-NC-4.0）
+python3 -c '
+from datasets import load_dataset
+ds = load_dataset(
+    "amphion/Emilia-Dataset",
+    data_files={"train": "Emilia-YODAS/EN/*.tar"},  # 严格限定 CC-BY-4.0 子目录
+    streaming=True,
+)
+print(next(iter(ds["train"])).keys())
+'
+```
 
 ### 4.2 `Lhotse` 动态时长分桶、`WebDataset` 顺序分片与 `varlen` 序列打包（`[C-隔离环境复现配方]`）
 
@@ -404,8 +439,8 @@ from lhotse.dataset.sampling import DynamicCutSampler
 import numpy as np
 
 
-def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0, token_hz: float = 12.5):
-    cuts = CutSet.from_shar(in_dir=shar_dirs[0], shuffle_shards=True)
+def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_hz: float = 12.5):
+    cuts = CutSet.from_shar(in_dir=shar_dir, shuffle_shards=True)
     sampler = DynamicCutSampler(
         cuts,
         max_duration=max_duration,
@@ -423,52 +458,87 @@ def build_lhotse_varlen_batch(shar_dirs: list[str], max_duration: float = 180.0,
 
 ---
 
-## 5. 主流开源语音与全模态训练框架横评（`[B-官方文档与论文]`）
+## 5. 主流开源语音与全模态训练框架横评（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-除 `ms-swift` 与 `verl-omni` 之外，语音与全模态训练生态形成了清晰的纵向分工：一端是以 `ESPnet`、`WeNet`、`NeMo` 为代表的经典语音全栈框架，另一端是以 `SLAM-LLM`、`Amphion`、`LLaMA-Factory`、`Unsloth` 为代表的快速科研与轻量微调框架。下表对照 7 个高频开源框架（许可边界核验自 `SOURCES.lock.json` Cat 4）：
+除 `ms-swift` 与 `verl-omni` 之外，开源训练生态在语音全栈（`ESPnet`、`WeNet`、`NeMo`）、轻量微调与编解码（`SLAM-LLM`、`Amphion`、`LLaMA-Factory`、`Unsloth`）及通用后训练对齐（**`TRL`**、**`OpenRLHF`**）三条主线上分工清晰。下表对照 9 个高频开源框架（许可边界核验自 `SOURCES.lock.json` Cat 4）：
 
 | 框架与官方仓库 | 核心定位与代表模型 | 数据与分布式能力 | 许可与商业合规提醒 | 适用场景建议 |
 | :--- | :--- | :--- | :--- | :--- |
+| **[huggingface/trl](https://github.com/huggingface/trl)** | Hugging Face 官方后训练库（`SFTTrainer`、`DPOTrainer`、`GRPOTrainer`，原生支持音频多模态处理器） | 内置 `Dr. GRPO` / `DAPO` 损失、PEFT LoRA、DeepSpeed 与 vLLM 采样加速 | 代码 Apache-2.0，继承目标模型与数据许可 | 中小集群快速搭建音频 SFT/DPO/GRPO 实验与自定义奖励函数 |
+| **[OpenRLHF/OpenRLHF](https://github.com/OpenRLHF/OpenRLHF)** | 基于 Ray + vLLM + DeepSpeed 的大规模分布式 RLHF 引擎（含 `OpenRLHF-M` 多模态管线） | Actor/Critic/RM/vLLM 异构解耦编排、Ring Attention 长序列与 GRPO/RLOO/REINFORCE++ | 代码 Apache-2.0，商用友好 | 30B+ 多机大规模音频 RLHF（含 Rubric 生成式奖励模型联合训练） |
 | **[espnet/espnet](https://github.com/espnet/espnet)** | 学术界全能语音工具箱（ASR、TTS、ST、SE、Codec、**ESPnet-SpeechLM**） | Kaldi 风格多阶段配方，对接 `Lhotse` 与 VERSA 评测 | 代码 Apache-2.0；各配方数据与检查点许可差异大 | 端到端语音论文复现、编解码器训练与标准基线对照 |
 | **[X-LANCE/SLAM-LLM](https://github.com/X-LANCE/SLAM-LLM)** | 轻量化 `音频编码器 + 投影器 + LLM` 科研框架（SLAM-ASR / SLAM-Omni） | 模块化 PyTorch 配方，快速替换 Whisper/WavLM 与投影器 | 核心 MIT；**部分第三方数据子配方含 GPL-3.0 声明** | 教学实验与快速验证跨模态适配器/投影器消融 |
-| **[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion)** | 语音与音乐生成及预处理全栈（`DualCodec`、`MaskGCT`、`Vevo`、`Emilia-Pipe`） | 内置野外语料清洗引擎与多款神经声码器/编解码器 | 代码 MIT；**配套 Emilia 预训练权重/语料受 CC-BY-NC-4.0 约束** | 自研神经编解码器、歌声转换与清洗自有商业语料 |
+| **[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion)** | 语音与音乐生成及预处理全栈（`DualCodec`、`MaskGCT`、`Vevo`、`Emilia-Pipe`） | 内置野外语料清洗引擎与多款神经声码器/编解码器 | 代码 MIT；**原版 Emilia 与 Emilia2 语料为 CC-BY-NC-4.0，仅 `Emilia-YODAS` 为 CC-BY-4.0** | 自研神经编解码器、歌声转换与清洗自有商业语料 |
 | **[wenet-e2e/wenet](https://github.com/wenet-e2e/wenet)** | 工业级流式/离线统一 ASR（U2/U2++ DCT Conformer、OSUM 多任务语音理解） | 原生 WebDataset 分片流式加载 + 生产级 ONNX/C++ 导出 | 代码 Apache-2.0，商用友好 | 企业级低延迟流式 ASR 与自研中文/方言多任务语音模型 |
-| **[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)** | 企业级语音与多模态套件（Parakeet-TDT、Canary、Sortformer） | 深度集成 `Lhotse` Shar、Megatron-Core 与 FP8 训练 | 代码 Apache-2.0；**Parakeet v2/v3 与 Canary v2 为 CC-BY-4.0，但 Sortformer 与 Canary v1 为 CC-BY-NC-4.0** | 大规模工业 ASR 训练与直连 TensorRT-LLM/Triton 生产部署 |
+| **[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)** | 企业级语音与多模态套件（Parakeet-TDT、Canary、Streaming Sortformer） | 深度集成 `Lhotse` Shar、Megatron-Core 与 FP8 训练 | 代码 Apache-2.0；**Parakeet v2/v3、Canary v2、Canary-Qwen-2.5B 与 Streaming Sortformer v2 为 CC-BY-4.0（v2.1 为 NVIDIA Open Model License，可商用）；仅离线 Sortformer v1 与 Canary v1 为 NC** | 大规模工业 ASR/日志训练与直连 TensorRT-LLM/Triton 生产部署 |
 | **[hiyouga/LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory)** | 低门槛 YAML 驱动微调套件（支持 Qwen2-Audio、Qwen2.5-Omni、MiniCPM-o） | 支持 LoRA/QLoRA、DPO、PPO、DeepSpeed/FSDP | 代码 Apache-2.0，继承目标模型与数据许可 | 团队已有 YAML 工程体系且侧重单工多模态 SFT/DPO |
 | **[unslothai/unsloth](https://github.com/unslothai/unsloth)** | 单卡极致显存优化 LoRA/QLoRA/GRPO（Whisper、Orpheus/CSM TTS、Gemma 3n/4） | 自定义 Triton 内核，最高 2× 加速与 70% 显存降幅 | **分层许可**：核心库 `unsloth/*` 为 Apache-2.0，**Studio UI 与 CLI 为 AGPL-3.0** | 单卡快速微调离散词元 TTS 与轻量多模态模型；商用勿打包 Studio UI |
 
+```python
+# 最小 TRL Dr. GRPO 音频后训练配置片段（Env A：pip install "trl[vllm]" peft）
+from trl import GRPOConfig, GRPOTrainer
+
+grpo_args = GRPOConfig(
+    output_dir="output/audio_dr_grpo",
+    loss_type="dr_grpo",        # Dr. GRPO（2503.20783）消除长度与组标准差偏置
+    scale_rewards=False,
+    epsilon=0.2,
+    epsilon_high=0.28,          # DAPO Clip-Higher（2503.14476）鼓励低概率声学探索
+    num_generations=8,
+    max_completion_length=1024,
+    beta=0.0,
+    bf16=True,
+    use_vllm=True,
+)
+# trainer = GRPOTrainer(model=model, processing_class=processor,
+#                       reward_funcs=[audio_temporal_rlvr_reward], args=grpo_args, train_dataset=ds)
+```
+
+```bash
+# 最小 OpenRLHF Ray + vLLM 分布式音频 RLHF/GRPO 启动骨架（独立 OpenRLHF 环境）
+ray job submit --address="http://127.0.0.1:8265" -- \
+  python3 -m openrlhf.cli.train_ppo_ray \
+  --pretrain Qwen/Qwen2.5-Omni-7B \
+  --advantage_estimator group_norm \
+  --n_samples_per_prompt 8 --colocate_all_models --vllm_enable_sleep \
+  --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
+```
+
 ---
 
-## 6. 五大抗遗忘策略与训练排障检查清单（`[C-隔离环境复现配方]`）
+## 6. 抗遗忘配置增量与多卡排障矩阵（`[C-隔离环境复现配方]`）
 
-将强文本 LLM 适配至语音或全模态领域时，常面临“语音税”、灾难性遗忘与任务过拟合三大退化。综合第 11 章原理与上述框架实操，下表给出五类抗遗忘机制的工程落点与七项高频训练故障的快速定位表。
+五大抗遗忘机制的理论推导——涵盖 MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦——详见正文 [第 10a 章](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md) 与第 11 章 `§11.1–11.2`。本节只保留可直接套入命令行的配置差分表与多卡故障定位表。
 
-### 6.1 五类抗遗忘机制的训练配置落点
+### 6.1 抗遗忘与后 RLVR 对齐的关键配置差分
 
-| 抗遗忘机制 | 代表模型与出处 | 在 `ms-swift` / `NeMo` / 自定义脚本中的落地方式 |
+| 工程目标 | 对应机制与论文 | `ms-swift` / `TRL` / `OpenRLHF` 直接落地配置差分 |
 | :--- | :--- | :--- |
-| **冻结主干 + 模态专属路由（MoLoRA）** | `Phi-4-Multimodal`（`2503.01743`）、`Freeze-Omni`（`2411.00774`） | 锁死基座 LLM 权重，为音频和视觉分配独立 LoRA 适配器与投影器，彻底隔绝跨模态梯度冲突 |
-| **Stage 3 激活调优（Activation Tuning）** | `SALMONN`（`2310.13289`） | 当短任务 SFT 导致跨模态推理钝化时，推理期调低 LoRA 缩放因子 $\alpha / r$ 生成长回复，再微调约 12 步恢复泛化 |
-| **自生成跨模态上下文蒸馏** | `DiVA`（`2410.02678`）、`DeSTA2.5-Audio`（`2507.02768`） | 以原冻结文本 LLM 对转写/元数据生成的分布为教师，通过 KL 蒸馏对齐音频侧条件输出，保持原分布零偏移 |
-| **高比例纯文本回放与交错预训练** | `Moshi`（50% 文本）、`MiMo-Audio`（2.6T 文本 : 2.4T 音频） | 全参数持续预训练阶段维持 40%～50% 纯文本或合成文本-语音词元交错批，守住数学、代码与指令遵循底线 |
-| **Thinker–Talker 双系统解耦** | `Qwen2.5/3-Omni`、`MiniCPM-o 4.5`、`Gander` | 推理主干仅预测文本词元与高层隐态，语音词元交叉熵梯度限定在独立 Talker 内部，不冲击语义空间 |
+| **零文本遗忘轻量适配** | MoLoRA（`2503.01743` / `2411.00774`） | `--tuner_type lora --freeze_llm true --freeze_vit true --freeze_aligner false`（或为音频分支挂载独立 `adapter_name="audio"`） |
+| **全参数/LoRA 守住代码与数学** | 文本回放（`2404.00685` / `2305.13009`） | 在 `--dataset` 中按 30%～50% 比例混入纯文本指令回放分片，配合 `--packing true` 消除短句填充 |
+| **修复短任务 SFT 泛化钝化** | Activation Tuning（`2310.13289`） | 推理采样阶段临时将 LoRA `lora_alpha / lora_rank` 缩至 0.5× 生成长回复，再低学习率微调约 12 步 |
+| **保护语义空间免受声学梯度冲击** | Thinker–Talker 解耦（`Qwen3/3.5-Omni`） | 训练 Thinker 始终前置 `ENABLE_AUDIO_OUTPUT=0`；Talker 独立二阶段对齐（配合 `ARIA` 速率交错或 `Gander` 8:50 对齐） |
+| **避开“可验证奖励陷阱”** | Rubric 音频 RLHF（`2604.25719` / `2605.23463`） | 在 `--reward_funcs` 中将规则准确分与外部生成式 Rubric 裁判（韵律/情绪/自然度）按加权组合，避免单一 WER/MCQ 刷分 |
 
 ### 6.2 多卡音频/全模态训练高频排障矩阵
 
 | 故障现象 | 高概率根因 | 验证与定位动作 | 推荐工程修复 |
 | :--- | :--- | :--- | :--- |
 | **ZeRO-3 启动后卡死或保存报错** | Qwen-Omni 未设 `ENABLE_AUDIO_OUTPUT=0`，Talker 参数被分片但未前向 | 检查日志中是否加载 `talker` 模块与 `use_submodel_func` 路径 | 前置 `ENABLE_AUDIO_OUTPUT=0`；或退回 ZeRO-2 / 切至 Megatron `EP` |
+| **导入模型报 `transformers` 属性错** | `Qwen2-Audio`（需 `4.48.*`）与 `Qwen3-ASR`/`Qwen3-Omni`（需 `>=4.50`）混装在同一环境 | 执行 `python -c "import transformers; print(transformers.__version__)"` | 按 §1 用 `uv venv` 拆分 Env A（`>=4.50`）与 Env A-Legacy（`4.48.*`） |
 | **偶发 OOM 且显存随步数剧烈震荡** | 混入超长音频/高帧率视频未限幅，或未启用动态分桶与 packing | 统计批内音频最大秒数与视觉词元数 | 限制 `FPS_MAX_FRAMES` 与 `VIDEO_MAX_PIXELS`，改用 `DynamicCutSampler` 或 `--packing true` |
-| **MoE 音频 SFT / RL 损失突然发散** | 音频词元路由集中到少数专家，或词元级重要性比率方差爆炸 | 监控各层专家负载熵与最大 IS 比率 `max_ratio` | 开启 `--moe_aux_loss_coeff 1e-3`；RL 阶段改用 **GSPO**（`--importance_sampling_level sequence`） |
-| **GRPO 奖励停滞且梯度趋近于零** | 同组 $G$ 条候选全对或全错，组内奖励标准差 $\sigma_r = 0$（零方差坍塌） | 记录每步 `zero_std_ratio` 指标 | 增大组大小 $G \ge 8$、提高采样温度或引入连续分档奖励（如 `tIoU`、`1 - WER`）与难度过滤 |
-| **音频 CoT 越长准确率反而越低** | 触发倒置扩展，模型忽略声学细节仅靠粗糙转写过度推理 | 抽检 `<think>` 是否引用具体声学事件、音高或时间戳 | 引入 **MGRD** 声学锚定蒸馏数据，并对简单感知题施加自适应思考长度惩罚 |
-| **微调后模型正常，但商用审核被拒** | 训练混合集混入了 Emilia / WenetSpeech / AudioFlamingo 等 NC 数据或权重 | 核查训练清单与 `SOURCES.lock.json` 四层许可矩阵 | 仅使用 Apache-2.0/MIT/CC-BY 商业洁净基座，并用 `Emilia-Pipe` 重洗自有或 CC0/CC-BY 音源 |
-| **LoRA 合并后 ASR/语音指令表现倒退** | 误改了音频编码器降采样率、缺失 `pad_token_id` 补丁或文本回放比例过低 | 对比微调前后在标准文本基准与音频基准的同步变化 | 固定检查点处理器版本（如 `qwen_omni_utils>=0.0.9`），并补足 30%～50% 纯文本回放 |
+| **MoE 音频 SFT / RL 损失突然发散** | 音频词元路由集中到少数专家，或词元级重要性比率方差爆炸 | 监控各层专家负载熵与最大 IS 比率 `max_ratio` | 开启 `--moe_aux_loss_coeff 1e-3`；RL 切至 **GSPO**、**SAPO**（`2511.20347`）或 **CISPO**（`2506.13585`） |
+| **GRPO 奖励停滞且梯度趋近于零** | 同组 $G$ 条候选全对或全错，组内奖励标准差 $\sigma_r = 0$（零方差坍塌） | 记录每步 `zero_std_ratio` 指标 | 启用 **DAPO**（`2503.14476`）动态重采样与 Clip-Higher，或引入连续奖励（`tIoU`、`1 - WER`） |
+| **音频 CoT 越长准确率反而越低或语调机械** | 触发倒置扩展（`2511.15848`）或可验证奖励陷阱（`2604.25719`） | 抽检 `<think>` 声学锚定细节，并盲听生成语音自然度 | 引入 **MGRD** 声学锚定数据 + 长度惩罚，并在对话任务引入 Rubric 生成式 RM 音频 RLHF |
+| **微调后模型正常，但商用审核被拒** | 混入原版 `Emilia` / `Emilia2` / `WenetSpeech` / `AudioSkills-XL` 等 NC 语料或权重 | 核查训练清单与 `SOURCES.lock.json` 四层许可矩阵 | 仅用 Apache-2.0/MIT/CC-BY 基座，并用 `Emilia-Pipe` 重洗自有音源或严格隔离 `Emilia-YODAS`（CC-BY-4.0） |
+| **LoRA 合并后 ASR/语音指令表现倒退** | 误改了音频编码器降采样率、缺失 `pad_token_id` 补丁或文本回放比例过低 | 对比微调前后在标准文本基准与音频基准的同步变化 | 固定检查点处理器版本（如 `qwen-omni-utils>=0.0.9`），并补足 30%～50% 纯文本回放 |
 
 ---
 
 ## 延伸与关联导航
 
-- 数学原理与 RL 完整推导：详见正文第 11 章与附录 C `§21.1`。
+- 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 10a 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md)。
+- 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文第 11 章与附录 C `§21.1`。
+- 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
 - 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E11-01`～`E11-18` 与 Lab 5。
 - 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md)。

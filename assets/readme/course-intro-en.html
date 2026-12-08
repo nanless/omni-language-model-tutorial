@@ -17,7 +17,7 @@
   --ink:#1C1E21; --quiet:#5A554D; --line:#DDD7CB; --line-strong:#C5BEB0;
   --paper:#FAF8F3; --canvas:#F6F4EF; --stone:#EFEAE0; --card:#FFFFFF;
   --blue:#1F5A92; --blue-deep:#16436E;
-  --red:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
+  --red:#B84A2E; --accent-warm:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
   --graphite:#24282E;
   background:var(--canvas); color:var(--ink);
   container-type:inline-size; min-width:0; max-width:100%;
@@ -26,15 +26,18 @@
 }
 .course-width { width:min(100% - 64px, 1220px); margin-inline:auto; }
 .course a { color:var(--blue); text-underline-offset:.22em; }
-.course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
+.course :is(a, button, audio):focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 .course :is(.course-plot-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
 
 /* Header & Language Switcher */
 .course-header {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
   padding-block:18px; border-bottom:1px solid var(--line);
 }
-.course-header nav { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; }
+.course-header nav {
+  display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center;
+  margin-inline-start:auto;
+}
 .course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
 .course-header .course-brand {
@@ -42,6 +45,7 @@
   font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
 }
 .course-header .course-lang {
+  flex-shrink:0; white-space:nowrap;
   padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px;
   background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700;
 }
@@ -356,7 +360,8 @@ main.course .course-online-note {
 .course-engineering .course-section-intro { color:#C8C3B8; }
 .course-engineering a { color:#9AC0E6; text-decoration:none; }
 .course-engineering a:hover { text-decoration:underline; }
-.course-engineering a:focus-visible { outline-color:#D99B52; }
+.course-engineering :is(a, button, audio):focus-visible { outline-color:#D99B52; }
+.course-engineering code { background: #323842; color: #FAF8F3; border: 1px solid #454D59; padding: 0.1em 0.35em; border-radius: 4px; }
 .course-engineering-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .course-engineering-grid article {
   min-width:0; padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E;
@@ -399,17 +404,19 @@ main.course .course-online-note {
   .course-task-grid,.course-labs-grid { grid-template-columns:minmax(0,1fr); }
 }
 @container (max-width:640px) {
-  .course-header { padding-block:8px 9px; gap:6px 12px; }
+  .course-header { padding-block:8px 9px; gap:6px 10px; justify-content:space-between; }
   .course-header .course-brand { font-size:15.5px; gap:7px; }
   .course-mark { width:24px; height:24px; font-size:15px; }
+  .course-header .course-lang { margin-inline-start:auto; padding:2px 9px; font-size:12.5px; }
   .course-header nav {
-    width:100%; min-width:0; max-width:100%;
+    width:100%; min-width:0; max-width:100%; margin-inline-start:0;
     flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
-    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px;
+    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px 28px;
+    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
   }
   .course-header nav::-webkit-scrollbar { display:none; }
   .course-header nav a { white-space:nowrap; flex-shrink:0; font-size:13.5px; padding-block:3px; }
-  .course-header .course-lang { padding:2px 9px; font-size:12.5px; }
   .course-hero { padding-block:14px 28px; }
   .course .course-kicker { margin:0 0 6px; font-size:.73rem; letter-spacing:.04em; line-height:1.38; }
 }
@@ -428,6 +435,7 @@ main.course .course-online-note {
 <main class="course" id="course-home" tabindex="-1">
   <header class="course-header course-width">
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> Omni &amp; Speech LMs</a>
+    <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/site/index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     <nav aria-label="Course navigation">
       <a href="#course-cases">Audio Contrasts</a>
       <a href="#course-tasks">Six Pillars</a>
@@ -437,29 +445,28 @@ main.course .course-online-note {
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html">Overview</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">PDF</a>
       <a href="https://github.com/nanless/omni-language-model-tutorial">GitHub</a>
-      <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/site/index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
   </header>
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker">Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</p>
+      <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">Cutoff: 2026-12-08</span></p>
       <h1 id="course-title" tabindex="-1">Omni, Speech &amp; Audio<br> <span>Language Models &amp; Voice Agents</span></h1>
       <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 6 browser labs, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
       <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human language carries only 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this monograph builds step by step across neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and streaming production serving.</p>
       <div class="course-actions">
         <a class="course-cta" href="https://nanless.github.io/omni-language-model-tutorial/site_en/00a_quickstart.html">15-Min Zero-GPU Quickstart <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">Ch 0 · 4-Gate Math Ladder</a>
-        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">▶ 6 Zero-Install Browser Labs</a>
+        <a class="course-secondary" href="#course-labs">▶ 6 Zero-Install Browser Labs</a>
         <a class="course-quiet" href="#course-cases">🔊 Hear 4 Failure-Mode Contrasts <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope overview">
-        <div><strong>24 Core Docs + 7 Handbooks</strong><span>Overview, Quickstart, Ch 0–18, App A–C &amp; GPU guides</span></div>
-        <div><strong>331 Zero-GPU Exercises</strong><span>Hand-worked anchors + 35 pure-NumPy kernels</span></div>
-        <div><strong>102 Audition WAVs + 6 Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
-        <div><strong>143 Bilingual Figs + 88 Reports</strong><span>Deterministic ZH/EN diagrams &amp; verification ledgers</span></div>
+        <div><strong>25 Chapters + 8 Handbooks</strong><span>Overview, Quickstart, Ch 0–18 (incl. 10a), App A–C &amp; HB-07</span></div>
+        <div><strong>331 Exercises · 247 Pinned Repos</strong><span>35 pure-NumPy kernels + 9-category 5-tier license lockfile</span></div>
+        <div><strong>102 Audio Demos + 6 Browser Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
+        <div><strong>143 Bilingual Figs + 88 Reports</strong><span>88 datasets, 88 benchmarks, 7 SOTA matrices &amp; CI ledgers</span></div>
       </div>
-      <p class="course-note">24 core chapters · 7 Layer-2 source handbooks · 331 runnable exercises · 143 bilingual figures · 102 WAV clips · 6 offline labs · 141-repo four-layer license lockfile</p>
+      <p class="course-note">25 chapters (incl. 10a) · 8 Layer-2 handbooks (incl. HB-07) · 247 pinned repos (9 categories, L01–L25) · 143 figures · 102 audio demos · 6 browser labs<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
@@ -838,22 +845,22 @@ main.course .course-online-note {
       <article class="course-ab-card" data-accent="red">
         <div class="course-ab-head">
           <p class="course-ab-tag">CASE 03 · Ch 12 Heterogeneous Quantization</p>
-          <span class="course-ab-badge">16 kHz Mono · Gain 1.024</span>
+          <span class="course-ab-badge">16 kHz Mono · Gain 1.048</span>
         </div>
         <h3>Full-INT4 Vocoder Buzz vs. Hybrid INT8 + FP32 Tail</h3>
-        <p class="course-ab-desc">While LLM backbones tolerate W4A8, quantizing a neural vocoder with periodic Snake activations to uniform INT4 triggers severe metallic buzz (<code>+18.1 dB</code> HF error). Keeping only the waveform-adjacent tail in FP32 restores SI-SDR from 9.89 dB to 38.63 dB.</p>
+        <p class="course-ab-desc">While LLM backbones tolerate W4A8, quantizing a neural vocoder with periodic Snake activations to uniform INT4 triggers severe metallic buzz (<code>+17.9 dB</code> HF error). Keeping only the waveform-adjacent tail in FP32 restores SI-SDR from 10.10 dB to 38.63 dB.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case03-a">A · Failure: Uniform Full-INT4 Vocoder Buzz</h4>
-              <span class="course-ab-metric">SI-SDR 9.89 dB · HF +18.1 dB</span>
+              <span class="course-ab-metric">SI-SDR 10.10 dB · HF +17.9 dB</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
               <h4 id="case03-b">B · Fix: Mixed INT8 + FP32 Waveform Tail</h4>
-              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.7 dB)</span>
+              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.5 dB)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav"></audio>
           </div>
@@ -940,18 +947,19 @@ main.course .course-online-note {
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>05 · Ch 11–12</span><strong>RL &amp; Streaming Serve</strong></div>
-        <h3>Pre-Training, Audio RL &amp; Edge Serving</h3>
-        <p>Build Emilia data pipelines, prevent "speech tax" forgetting, and apply DPO/GRPO/GSPO/DiffRO/DuplexPO alignment alongside vLLM-Omni/VoxServe disaggregation, 2-step distillation, and heterogeneous quantization.</p>
+        <div class="course-task-meta"><span>05 · Ch 10a–12</span><strong>Data, RL &amp; Serving</strong></div>
+        <h3>Data Pretraining, Audio RL &amp; Edge Serving</h3>
+        <p>New Ch 10a dissects Emilia/YODAS v3 curation, deduplication, and 4-modality pretraining; Ch 11 focuses on multimodal SFT and DPO/GRPO/GSPO/DiffRO/DuplexPO; Ch 12 covers vLLM-Omni/VoxServe disaggregation, distillation, and quantization.</p>
         <div class="course-task-links">
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_pretraining-data-rl.html">Ch 11 · Training &amp; RL →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/10a_data-engineering-and-multimodal-pretraining.html">Ch 10a · Data &amp; Pretraining →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_pretraining-data-rl.html">Ch 11 · SFT &amp; RL →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/12_streaming-serving-edge.html">Ch 12 · Serving &amp; Edge →</a>
         </div>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>06 · Ch 13–18</span><strong>Red Lines &amp; Frontiers</strong></div>
         <h3>Evaluation, Safety &amp; Five Frontier Extensions</h3>
-        <p>Enforce four audio evaluation red lines and six apples-to-apples SOTA matrices, then extend into mic-array front-ends, CALM/DIFFA-2 continuous/diffusion LMs, AudioSeal forensics, embodied Audio-VLA, and vertical acoustics.</p>
+        <p>Enforce four audio evaluation red lines, seven like-for-like SOTA matrices (88 datasets + 88 benchmarks), and L01–L25 license selection, then extend into mic-array front-ends, CALM/DIFFA-2, AudioSeal forensics, embodied Audio-VLA, and vertical acoustics.</p>
         <div class="course-task-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/13_evaluation-benchmarks-selection.html">Ch 13 · Eval &amp; Selection →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_spatial-array-enhancement-bridge.html">Ch 14–18 Frontiers →</a>
@@ -1037,20 +1045,22 @@ main.course .course-online-note {
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Track · 6 weeks</span></div>
         <h3>6-Week Core Algorithms &amp; Voice Agent Track</h3>
-        <p>Built for speech, audio, and LLM engineers: unlock Gates 1A → 1B → 2a → 2b linearly through Chapters 1–13 (skipping advanced optional sections and Appendix C on pass one) while verifying codecs, TMRoPE, OT-CFM, duplex FSMs, and quantization in pure NumPy.</p>
+        <p>Built for speech, audio, and LLM engineers: unlock Gates 1A → 1B → 2a → 2b linearly through Chapters 0–13 (including new Ch 10a data &amp; pretraining; skip Appendix C on pass one), pairing Ch 18 §18.1 (tonal f₀ &amp; code-switching) as a Core Extension alongside Ch 5 §5.3.</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html">00 4-Gate Math</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/02_acoustic-frontends-ssl.html">02–03 Codecs</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/04_multistream-omni-architectures.html">04 Backbones</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_asr-translation-speaker.html">05–08 Tasks</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_pretraining-data-rl.html">11–12 RL &amp; Serve</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/05_asr-translation-speaker.html#sec-5-3">05–08 Tasks (incl. §5.3)</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/10a_data-engineering-and-multimodal-pretraining.html">10a Data/Pretrain</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/11_pretraining-data-rl.html">11–12 SFT/RL/Serve</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/18_multilingual-clinical-bioacoustics.html#sec-18-1">18.1 Tonal/CS</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/20_appendix-guide.html#sec-20-1">Dual-Track Map</a>
         </div>
       </li>
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">Full Monograph · 10–14 weeks</span></div>
-        <h3>Full Frontier Research &amp; GPU Source Track</h3>
-        <p>Built for researchers and full-stack builders: complete Track B, work through all six Gate 3 proofs in Appendix C, study Frontier Extensions I–V (Chapters 14–18), and reproduce Mimi, Qwen3-Omni, ms-swift, vLLM-Omni, and Gander via the 7 Layer-2 handbooks.</p>
+        <h3>Frontier Research, GPU Recipes &amp; HB-07 Capstone</h3>
+        <p>Built for researchers and full-stack builders: complete Track B, master all six Gate 3 proofs in Appendix C and Frontier Extensions I–V (Ch 14–18), reproduce Mimi, Qwen3-Omni, ms-swift, and vLLM-Omni via 8 Layer-2 handbooks, and ship the HB-07 Voice Agent &amp; Omni SFT Capstone.</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/21_appendix-advanced-math.html">App C Gate 3</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/14_spatial-array-enhancement-bridge.html">14 Spatial</a>
@@ -1058,17 +1068,20 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/16_safety-watermarking-privacy.html">16 Safety</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/17_embodied-av-avatars-gui-agents.html">17 Embodied AV</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/18_multilingual-clinical-bioacoustics.html">18 Tonal/Bio</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">7 Source Handbooks</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">8 Source Handbooks</a>
         </div>
       </li>
     </ol>
     <p class="course-extra">
       <span>Permanent Reference Shelf:</span>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/00_math-foundations.html#sec-0-6">§0.6 Equation Index</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/10a_data-engineering-and-multimodal-pretraining.html">Ch 10a · Data Engineering &amp; Pretraining</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/19_appendix-symbols-math.html">Appendix A · Global Symbols &amp; Tensor Axes</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/20_appendix-guide.html">Appendix B · Study Paths &amp; 6-Layer Fault Triage</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/21_appendix-advanced-math.html">Appendix C · Gate 3 Advanced Proofs</a>
-      <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">Layer-2 Source Handbooks (7)</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · Voice Agent &amp; Omni SFT Capstone</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/index.html">Layer-2 Source Handbooks (8)</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial-en.pdf">Download Complete English PDF</a>
     </p>
   </section>
@@ -1108,9 +1121,11 @@ main.course .course-online-note {
         </article>
       </div>
       <div class="course-bridge">
-        <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/04_serving_edge_and_voice_agents.html">HB-04 Source Handbook · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit Deep Dive →</a>
-        <a class="course-bridge-down" href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html">↓ Continue Reading: Full 24-Document Overview, Figure 0 &amp; Complete Chapter Table</a>
+        <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone · End-to-End Full-Duplex WebRTC Voice Agent &amp; Omni LoRA SFT →</a>
+        <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/research/04_serving_edge_and_voice_agents.html">HB-04 Handbook · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit →</a>
+        <a class="course-bridge-down" href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html">↓ Continue Reading: Full 25-Document Overview (incl. 10a), Figure 0 &amp; Complete Chapter Table</a>
       </div>
+      <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">Information cutoff: 2026-12-08</strong> · All content, benchmarks, pinned repository snapshots, and pricing reflect only information published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</p>
     </div>
   </section>
 </main>

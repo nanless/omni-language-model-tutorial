@@ -62,9 +62,9 @@
   .note-box { padding:.65rem .88rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.88rem; margin-top:.7rem; line-height:1.55; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
   .viz-grid { display:grid; grid-template-columns:1fr 1fr; gap:.88rem; margin-top:.65rem; }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; min-width:0; }
   .viz-cap { font-size:.82rem; font-weight:660; color:var(--muted); margin:0 0 .38rem; }
-  canvas { width:100%; height:248px; display:block; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:520 / 248; }
   .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.35rem; }
   .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.79rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
   .cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; margin-top:.65rem; }
@@ -218,7 +218,7 @@
           <p class="d" id="subDrawl">自然语调</p>
         </div>
         <div class="cmp-card" id="cardLeak">
-          <p class="k" data-i18n="kLeak">窗口外梯度泄漏</p>
+          <p class="k" data-i18n="kLeak">窗外梯度泄漏</p>
           <p class="v" id="valLeak">0.0000</p>
           <p class="d" id="subLeak">DuplexPO 零泄漏</p>
         </div>
@@ -747,7 +747,7 @@ const Lab5 = (function () {
       mMos: "合成语音真实 MOS",
       kWer: "代理 ASR WER",
       kDrawl: "机械顿读量 u_d",
-      kLeak: "窗口外梯度泄漏",
+      kLeak: "窗外梯度泄漏",
       volWarn: "🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验禁止自动播放，自然参考音与当前策略音频严格共用固定导出增益（0.24），无响度差干扰。",
       btnAudioCur: "当前策略语音（随 w_pro / 反例 B 实时变化）",
       btnAudioRef: "自然表现力参考音 (Natural Prosody)",
@@ -878,8 +878,8 @@ const Lab5 = (function () {
     if (grpo.isCollapsed) {
       ctx.fillStyle = "rgba(184, 74, 46, 0.12)";
       ctx.fillRect(padL, zeroY - 22, lw, 44);
-      ctx.fillStyle = "#B84A2E"; ctx.font = "bold 11.5px sans-serif";
-      ctx.fillText(zh ? "σ_R = 0 → 所有 Â_j = 0（零梯度坍塌!）" : "σ_R = 0 → All Â_j = 0 (Zero-Grad Collapse!)", padL + 6, zeroY - 6);
+      ctx.fillStyle = "#B84A2E"; ctx.font = "bold 10.5px sans-serif";
+      ctx.fillText(zh ? "σ_R = 0 → 所有 Â_j = 0（零梯度坍塌！）" : "σ_R = 0 → All Â_j = 0 (Zero-Grad Collapse!)", padL + 4, zeroY - 6);
     }
 
     // RIGHT HALF: MoE Importance Ratio Jitter (Token GRPO vs Sequence GSPO)
@@ -1009,7 +1009,9 @@ const Lab5 = (function () {
     ctx.fillText("p=0.5", toX(0.5) - 14, H - 10);
     ctx.fillText("p=1", toX(1.0) - 18, H - 10);
     ctx.fillStyle = grpo.pCollapse > 0.5 ? "#B84A2E" : "#1F5A92";
-    ctx.fillText(`G=${grpo.G}: ${(grpo.pCollapse * 100).toFixed(1)}%`, padL + 8, padT + 14);
+    ctx.textAlign = "center";
+    ctx.fillText(`G=${grpo.G}: ${(grpo.pCollapse * 100).toFixed(1)}%`, toX(0.5), padT + 14);
+    ctx.textAlign = "left";
 
     // RIGHT: DuplexPO FCDR Critical-Window Pareto (Yield Rate vs Semantic Reasoning)
     const rL = midX + 34, rR = 12, rT = 26, rB = H - 28;
@@ -1079,8 +1081,6 @@ const Lab5 = (function () {
     // Sweet spot zone T_g in [0.5, 1.0]
     ctx.fillStyle = "rgba(35, 114, 99, 0.13)";
     ctx.fillRect(toX(0.5), padT, toX(1.0) - toX(0.5), ph);
-    ctx.fillStyle = "#237263"; ctx.font = "10px sans-serif";
-    ctx.fillText(zh ? "甜蜜区 [0.5, 1.0]" : "Sweet spot", toX(0.52), padT + 13);
 
     // Grid
     ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
@@ -1133,6 +1133,20 @@ const Lab5 = (function () {
     ctx.beginPath(); ctx.arc(cx, toYVar(diff.stVar), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#B84A2E";
     ctx.beginPath(); ctx.arc(cx, toYBias(diff.biasL2), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Sweet-spot badge cleanly centered inside [0.5, 1.0] band, clear of T_g=1.0 vertical cursor
+    const bandMidX = (toX(0.5) + toX(1.0)) * 0.5;
+    const pillW = 60, pillH = 26, pillX = bandMidX - pillW * 0.5, pillY = padT + 4;
+    ctx.fillStyle = "rgba(238, 246, 244, 0.94)";
+    ctx.fillRect(pillX, pillY, pillW, pillH);
+    ctx.strokeStyle = "#9AC3BA"; ctx.lineWidth = 0.9;
+    ctx.strokeRect(pillX, pillY, pillW, pillH);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1E6356"; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(zh ? "甜蜜区" : "Sweet spot", bandMidX, pillY + 11);
+    ctx.fillStyle = "#237263"; ctx.font = "8.5px monospace";
+    ctx.fillText("[0.5, 1.0]", bandMidX, pillY + 22);
+    ctx.textAlign = "left";
 
     // X axis labels & legend
     ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
@@ -1245,7 +1259,7 @@ const Lab5 = (function () {
     ctx.fillText(
       state.audioMode === "ref"
         ? (zh ? "自然抑扬参考" : "Natural contour")
-        : (isFlat ? (zh ? "机器人平调 142 Hz!" : "Flat robotic 142 Hz!") : (zh ? "保韵律语调" : "Preserved prosody")),
+        : (isFlat ? (zh ? "机器人平调 142 Hz！" : "Flat robotic 142 Hz!") : (zh ? "保韵律语调" : "Preserved prosody")),
       rL + 4, H - 10
     );
   }
@@ -1311,13 +1325,13 @@ const Lab5 = (function () {
     document.getElementById("cardWer").className = "cmp-card";
 
     document.getElementById("valDrawl").textContent = werSim.finalUd.toFixed(2);
-    document.getElementById("subDrawl").textContent = hacking ? (zh ? "机器人顿读!" : "Robotic drawl!") : (zh ? "自然抑扬" : "Natural flow");
+    document.getElementById("subDrawl").textContent = hacking ? (zh ? "机器人顿读！" : "Robotic drawl!") : (zh ? "自然抑扬" : "Natural flow");
     document.getElementById("cardDrawl").className = hacking ? "cmp-card danger" : "cmp-card";
 
     document.getElementById("valLeak").textContent = dup.gradLeak.toFixed(4);
     document.getElementById("subLeak").textContent = dup.useWindowMask
       ? (zh ? `退让率 ${dup.yieldRate.toFixed(1)}%` : `Yield ${dup.yieldRate.toFixed(1)}%`)
-      : (zh ? "语义梯度污染!" : "Semantic drift!");
+      : (zh ? "语义梯度污染！" : "Semantic drift!");
     document.getElementById("cardLeak").className = dup.useWindowMask ? "cmp-card" : "cmp-card danger";
 
     document.getElementById("statusBadge").textContent =

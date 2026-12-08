@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -220,12 +289,14 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -259,7 +330,8 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -284,8 +356,8 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 01: Neural Audio Codecs &amp; Speech Tokenizer Reproduction (HB-01)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to Chapters 2 and 3, covering isolated-environment reproduction recipes, four-layer open-source license audits, cross-repo tensor axis bridging, sample-rate and streaming-chunk troubleshooting, and a <code>2026-12</code> verified benchmark snapshot for seven flagship neural audio codecs and speech tokenizers.
-<strong>Evidence Badges</strong>: Architectural parameters, repository paths, and benchmark figures follow <a href="index.html"><code>README.md</code></a> with <strong><code>[B-Official Docs &amp; Paper]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong> tags; all repositories and license fields match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
+<p><strong>Handbook Scope</strong>: Companion to Chapters 2 and 3, covering isolated-environment reproduction recipes, four-layer open-source license audits, cross-repo tensor axis bridging, sample-rate and streaming-chunk troubleshooting, and a reference taxonomy of music, multilingual, and general-audio SSL encoders.</p>
+<p><strong>Evidence Badges &amp; Canonical Sources</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[B-Official Docs &amp; Paper]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all repositories and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, and <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 serves as the canonical numeric baseline.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Environment Isolation &amp; Pre-Reproduction Setup</h2>
@@ -312,8 +384,8 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
     return wav.unsqueeze(0)  # (B=1, C=1, T_wav)
 </code></pre>
 <hr />
-<h2 id="sec-2">2. Seven Flagship Codecs &amp; Four-Layer License Audit</h2>
-<p>In the open-source audio ecosystem, checking only the GitHub root <code>LICENSE</code> badge misses major commercial compliance risks. The table below audits <strong>code license, weight license, upstream data and teacher lineage, and production clearance</strong> for seven core targets and six common baselines (verified <code>2026-12-07</code>).</p>
+<h2 id="sec-2">2. Flagship Codecs, Continuous VAEs &amp; SSL Four-Layer License Audit</h2>
+<p>In open-source audio, checking only the GitHub root <code>LICENSE</code> badge misses major commercial compliance risks. The tables below audit <strong>code license, weight license, upstream data and teacher lineage, and production clearance</strong> across seven core targets, extended 2023–2026 codecs, continuous VAEs, and SSL encoders (verified <code>2026-12-08</code>).</p>
 <h3 id="sec-2-1">2.1 Seven Core Reproduction Targets (<code>[B-Official Docs &amp; Paper]</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Model / Tokenizer / Official Repo &amp; Primary Paper)"><table>
 <thead>
@@ -335,7 +407,7 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: left;"><a href="https://github.com/kyutai-labs/moshi">kyutai-labs/moshi</a><br><code>arXiv:2410.00037</code></td>
 <td style="text-align: center;">24 kHz<br>12.5 Hz</td>
 <td style="text-align: left;">Split-RVQ: 1 semantic + 7–31 acoustic<br>$V=2048$; default 8-cb = <strong>1.10 kbps</strong></td>
-<td style="text-align: left;">Strictly causal<br><strong>80 ms</strong> frame</td>
+<td style="text-align: left;">Strictly causal<br><strong>80 ms</strong> frame (250-frame window = <strong>10 s @ 25 Hz</strong>)</td>
 <td style="text-align: left;">MIT (Py) /<br>Apache-2.0 (Rust)</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong></td>
 <td style="text-align: left;">WavLM-Large L6 distillation; no NC data taint declared</td>
@@ -343,25 +415,25 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 </tr>
 <tr>
 <td style="text-align: left;"><strong>S3Tokenizer / CosyVoice 3</strong></td>
-<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br><code>arXiv:2407.05407</code>, <code>2412.10117</code>, <code>2505.17589</code></td>
+<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br>Standalone: <a href="https://github.com/xingchensong/S3Tokenizer">xingchensong/S3Tokenizer</a><br><code>arXiv:2407.05407</code>, <code>2412.10117</code>, <code>2505.17589</code></td>
 <td style="text-align: center;">16 kHz in /<br>24 kHz out<br>25 Hz</td>
-<td style="text-align: left;">Supervised SenseVoice bottleneck<br>8D FSQ ($3^8=6561$), <strong>0.32 kbps</strong></td>
+<td style="text-align: left;">Supervised SenseVoice bottleneck<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$), <strong>0.32 kbps</strong></td>
 <td style="text-align: left;">Chunk-aware causal flow matching<br>~150 ms first packet</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">SenseVoice-Large speech features and multilingual corpora</td>
+<td style="text-align: left;">SenseVoice-Large multilingual features and multi-task supervision</td>
 <td style="text-align: left;">Commercial-friendly</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0</strong></td>
-<td style="text-align: left;"><a href="https://github.com/zhenye234/X-Codec-2.0">zhenye234/X-Codec-2.0</a><br>Hub: <a href="https://github.com/HKUSTAudio/xcodec2">HKUSTAudio/xcodec2</a><br><code>arXiv:2502.04128</code>, <code>2601.20185</code></td>
-<td style="text-align: center;">16 kHz (50 Hz)<br>2026 update: 24 kHz / 25 Hz</td>
-<td style="text-align: left;">Single-layer FSQ ($4^8=65536$)<br>~99% codebook utilization, <strong>0.80 kbps</strong></td>
+<td style="text-align: left;"><a href="https://github.com/zhenye234/X-Codec-2.0">zhenye234/X-Codec-2.0</a><br>Hub: <a href="https://huggingface.co/HKUSTAudio/xcodec2">HKUSTAudio/xcodec2</a><br><code>arXiv:2502.04128</code></td>
+<td style="text-align: center;">16 kHz<br>50 Hz</td>
+<td style="text-align: left;">Single-layer 8D FSQ <code>(4,4,4,4,4,4,4,4)</code><br>$4^8=65{,}536$, <strong>0.80 kbps</strong></td>
 <td style="text-align: left;">Non-streaming offline<br>(w2v-BERT2 + Vocos)</td>
 <td style="text-align: left;">MIT</td>
 <td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
 <td style="text-align: left;">Inherits multilingual public speech and Emilia NC restriction</td>
-<td style="text-align: left;">Research only; retrain on clean data for commercial use</td>
+<td style="text-align: left;">Research only; use <strong>NeuCodec</strong> or clean retraining commercially</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz</strong></td>
@@ -378,7 +450,7 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: left;"><strong>FocalCodec / -Stream</strong></td>
 <td style="text-align: left;"><a href="https://github.com/lucadellalib/focalcodec">lucadellalib/focalcodec</a><br><code>arXiv:2502.04465</code>, <code>2509.16195</code></td>
 <td style="text-align: center;">16 kHz<br>50 / 25 / 12.5 Hz</td>
-<td style="text-align: left;">Single-codebook Binary Spherical Quantization (BSQ)<br>$V=2^{13}=8192$, <strong>0.16–0.80 kbps</strong></td>
+<td style="text-align: left;">Single-codebook Binary Spherical Quantization (BSQ)<br>$V=2^{13}=8192$ / $2^{16}=65536$, <strong>0.16–0.80 kbps</strong></td>
 <td style="text-align: left;">Offline / causal Stream<br><strong>80 ms</strong> delay</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;">Apache-2.0</td>
@@ -386,87 +458,168 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: left;">Commercial-friendly (check upstream WavLM terms)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>ZipCodec</strong></td>
-<td style="text-align: left;"><a href="https://github.com/lucadellalib/zipcodec">lucadellalib/zipcodec</a><br><code>arXiv:2609.11642</code></td>
-<td style="text-align: center;">16 kHz<br><strong>6.25 Hz</strong></td>
-<td style="text-align: left;">Scalar spherical quantization + latency-aware decoder<br><strong>0.80 kbps</strong>, single-stream real-time on CPU</td>
-<td style="text-align: left;">Strictly causal streaming<br><strong>160 ms</strong> delay</td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (CAT)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/OpenMOSS/MOSS-Audio-Tokenizer">OpenMOSS/MOSS-Audio-Tokenizer</a><br><code>arXiv:2602.10934</code></td>
+<td style="text-align: center;">24 kHz mono (v1)<br>48 kHz stereo (v2)<br><strong>12.5 Hz</strong></td>
+<td style="text-align: left;">32-layer factorized RVQ ($V=1024$/layer)<br>Variable <strong>0.125–4.0 kbps</strong></td>
+<td style="text-align: left;">CNN-free strictly causal Transformer<br><strong>80 ms</strong> frame (1.6B/2B/Nano)</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Large-scale WavLM distillation; lightweight license chain</td>
-<td style="text-align: left;">Commercial-friendly</td>
+<td style="text-align: left;">Trained from scratch on 3M hrs speech + SFX + music</td>
+<td style="text-align: left;">Commercial-friendly (unified causal flagship)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>NeuCodec</strong></td>
 <td style="text-align: left;"><a href="https://github.com/neuphonic/neucodec">neuphonic/neucodec</a><br><code>arXiv:2509.09550</code></td>
-<td style="text-align: center;">16 / 24 kHz<br>50 Hz</td>
-<td style="text-align: left;">Single-codebook FSQ ($V=65536$)<br><strong>0.80 kbps</strong>, includes distilled edge variant</td>
-<td style="text-align: left;">Low-latency / edge-friendly</td>
+<td style="text-align: center;">16 kHz in /<br>24 kHz out<br>50 Hz</td>
+<td style="text-align: left;">Single-codebook 8D FSQ <code>(4,4,4,4,4,4,4,4)</code><br>$4^8=65{,}536$, <strong>800 bps (0.80 kbps)</strong></td>
+<td style="text-align: left;">Low-latency / includes 42M <code>Distill-NeuCodec</code></td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Built specifically on NC-free datasets for commercial speech LMs</td>
-<td style="text-align: left;">Commercial-friendly (zero NC taint by design)</td>
+<td style="text-align: left;">NC-free commercial speech dataset; bit-flip transmission robust</td>
+<td style="text-align: left;">Commercial-friendly (NC-free replacement for X-Codec 2.0)</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 Common Reference Baselines &amp; Quantization Libraries (<code>SOURCES.lock.json</code> Cat 1)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Repository / Role)"><table>
+<h3 id="sec-2-2">2.2 Extended Codecs, Continuous VAEs, Benchmarks &amp; Quantization Libraries (<code>[B-Official Docs &amp; Paper]</code>)</h3>
+<p>Beyond the seven core reproduction targets, production selection benefits from tracking the following 2023–2026 discrete codecs, continuous VAEs, classic baselines, and standardized evaluation suites:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model / Repository / Paper &amp; Architectural Role)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Repository</th>
-<th scope="col" style="text-align: left;">Role</th>
+<th scope="col" style="text-align: left;">Model / Repository</th>
+<th scope="col" style="text-align: left;">Paper &amp; Architectural Role</th>
 <th scope="col" style="text-align: left;">Code / Weight License</th>
-<th scope="col" style="text-align: left;">Key Notes</th>
+<th scope="col" style="text-align: left;">Key Engineering &amp; Compliance Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="https://github.com/descriptinc/descript-audio-codec">descriptinc/descript-audio-codec</a> (<code>DAC</code>)</td>
-<td style="text-align: left;">44.1 kHz high-fidelity general audio &amp; music baseline (9-RVQ, ~8 kbps)</td>
-<td style="text-align: left;">MIT / MIT</td>
-<td style="text-align: left;">Non-causal default; uses Snake activations and factorized $\ell_2$-normalized codebooks</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="https://github.com/facebookresearch/encodec">facebookresearch/encodec</a> (<code>EnCodec</code>)</td>
-<td style="text-align: left;">Classic 24 kHz (75 Hz) / 48 kHz (150 Hz) causal RVQ baseline</td>
-<td style="text-align: left;">MIT / <strong>CC-BY-NC-4.0</strong></td>
-<td style="text-align: left;">Pre-trained weights are non-commercial; flattening 75 Hz rapidly blows up long contexts</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="https://github.com/ZhangXInFD/SpeechTokenizer">ZhangXInFD/SpeechTokenizer</a></td>
-<td style="text-align: left;">50 Hz 8-RVQ (HuBERT distilled into RVQ-1)</td>
+<td style="text-align: left;"><strong>MingTok-Audio (<code>AudioVAE</code>)</strong><br><a href="https://github.com/inclusionAI/MingTok-Audio">inclusionAI/MingTok-Audio</a></td>
+<td style="text-align: left;"><code>arXiv:2511.05516</code>; ~1B CNN-free strictly causal Transformer continuous VAE (50 Hz)</td>
 <td style="text-align: left;">Apache-2.0 / Apache-2.0</td>
-<td style="text-align: left;">Serial RVQ exhibits a slight trade-off between semantic and acoustic objectives</td>
+<td style="text-align: left;">Unified understanding, generation, and editing continuous benchmark against 1B+ RVQ codecs</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="https://github.com/jishengpeng/WavTokenizer">jishengpeng/WavTokenizer</a></td>
-<td style="text-align: left;">24 kHz single-codebook iSTFT codec (40/75 Hz)</td>
+<td style="text-align: left;"><strong>LongCat-Audio-Codec</strong><br><a href="https://github.com/meituan-longcat/LongCat-Audio-Codec">meituan-longcat/LongCat-Audio-Codec</a></td>
+<td style="text-align: left;"><code>arXiv:2510.15227</code>; 16.67 Hz, 0.43–0.87 kbps, decoupled 1 semantic + parallel/residual acoustic codebooks</td>
 <td style="text-align: left;">MIT / MIT</td>
-<td style="text-align: left;">Verify corpus license per published checkpoint</td>
+<td style="text-align: left;">Streaming low-latency detokenizer (~100 ms) designed specifically for speech LLMs</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="https://github.com/Aria-K-Alethia/BigCodec">Aria-K-Alethia/BigCodec</a></td>
-<td style="text-align: left;">Large 159M-parameter single-codebook encoder (80 Hz, 1.04 kbps)</td>
+<td style="text-align: left;"><strong>FlowDec</strong><br><a href="https://github.com/facebookresearch/FlowDec">facebookresearch/FlowDec</a></td>
+<td style="text-align: left;"><code>arXiv:2503.01485</code> (ICLR 2025); 48 kHz full-band non-adversarial discrete codec + few-step CFM postfilter</td>
+<td style="text-align: left;">Check repo license</td>
+<td style="text-align: left;">Bridges classical discrete coding with stochastic conditional flow-matching refinement</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Higgs Audio v2 Tokenizer</strong><br>HF: <code>bosonai/higgs-audio-v2-tokenizer</code></td>
+<td style="text-align: left;"><a href="https://github.com/boson-ai/higgs-audio">boson-ai/higgs-audio</a>; 24 kHz, <strong>25 Hz</strong> (hop 960) unified speech + music + SFX RVQ</td>
+<td style="text-align: left;"><strong>Boson Higgs Audio 2 Community License</strong></td>
+<td style="text-align: left;">Fast non-diffusion transposed-conv decoder; commercial use requires inquiry with Boson AI</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FACodec (NaturalSpeech 3)</strong><br><a href="https://github.com/open-mmlab/Amphion">open-mmlab/Amphion</a></td>
+<td style="text-align: left;"><code>arXiv:2403.03100</code> (Microsoft Research); Factorized VQ disentangling content, prosody, timbre, and detail</td>
+<td style="text-align: left;">MIT / verify checkpoints</td>
+<td style="text-align: left;">Supervised losses + gradient reversal establish a foundational disentangled codec paradigm</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LFSC (NVIDIA)</strong><br><a href="https://github.com/NVIDIA/NeMo">NVIDIA/NeMo</a></td>
+<td style="text-align: left;"><code>arXiv:2409.12117</code>; 21.5 Hz, 1.89 kbps FSQ + adversarial training low-frame-rate speech codec</td>
+<td style="text-align: left;">Apache-2.0 / per checkpoint</td>
+<td style="text-align: left;">Demonstrates fast Speech LLM training and inference via low-rate FSQ</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SoundStorm / AudioLM</strong></td>
+<td style="text-align: left;"><code>arXiv:2305.09636</code> / <code>2209.03143</code> (Google); MaskGIT-style parallel non-AR RVQ acoustic token generation</td>
+<td style="text-align: left;">Closed weights (community reimpls)</td>
+<td style="text-align: left;">Established hierarchical semantic + acoustic coding and parallel masked decoding (precursor to MaskGCT)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Stable Audio Open (<code>Oobleck VAE</code>)</strong><br><a href="https://github.com/Stability-AI/stable-audio-tools">Stability-AI/stable-audio-tools</a></td>
+<td style="text-align: left;"><code>arXiv:2407.14358</code>; canonical 44.1 kHz stereo continuous Audio-VAE</td>
+<td style="text-align: left;">MIT / <strong>Stability Community License (&lt;1M USD ARR)</strong></td>
+<td style="text-align: left;">Continuous-latent general-audio counterpart to discrete DAC/EnCodec; watch ARR threshold</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>ZipCodec</strong><br><a href="https://github.com/lucadellalib/zipcodec">lucadellalib/zipcodec</a></td>
+<td style="text-align: left;"><code>arXiv:2609.11642</code>; 16 kHz, <strong>6.25 Hz</strong> (160 ms causal hop, 0.80 kbps) scalar spherical quantization</td>
+<td style="text-align: left;">Apache-2.0 / Apache-2.0</td>
+<td style="text-align: left;">842M research ultra-low-frame-rate codec, single-stream CPU real-time; check exported API class</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>XY-Tokenizer / FireRedTTS-2</strong></td>
+<td style="text-align: left;"><code>arXiv:2506.23325</code> (12.5 Hz 8-RVQ 1.00 kbps); <code>arXiv:2509.02020</code> (12.5 Hz 16-RVQ 2.20 kbps)</td>
+<td style="text-align: left;">Verify repo root licenses</td>
+<td style="text-align: left;"><code>XY-Tokenizer</code> mitigates semantic-acoustic conflict; <code>FireRedTTS-2</code> streams at ~140 ms TTFA</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DAC</strong><br><a href="https://github.com/descriptinc/descript-audio-codec">descriptinc/descript-audio-codec</a></td>
+<td style="text-align: left;"><code>arXiv:2306.06546</code>; 44.1 kHz high-fidelity general audio &amp; music baseline (9-RVQ, ~8 kbps)</td>
 <td style="text-align: left;">MIT / MIT</td>
-<td style="text-align: left;">Non-causal BiLSTM demonstrating model capacity traded for single-codebook fidelity</td>
+<td style="text-align: left;">Non-causal default; Snake activations and factorized $\ell_2$-normalized codebooks</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="https://github.com/XiaomiMiMo/MiMo-Audio-Tokenizer">XiaomiMiMo/MiMo-Audio-Tokenizer</a></td>
-<td style="text-align: left;">1.2B pure Transformer (25 Hz, 20-RVQ internally / top 8 layers for LM)</td>
+<td style="text-align: left;"><strong>EnCodec</strong><br><a href="https://github.com/facebookresearch/encodec">facebookresearch/encodec</a></td>
+<td style="text-align: left;"><code>arXiv:2210.13438</code>; 24 kHz mono (75 Hz, <strong>causal</strong>) / 48 kHz stereo (150 Hz, <strong>non-causal</strong>)</td>
+<td style="text-align: left;">MIT / <strong>CC-BY-NC-4.0</strong></td>
+<td style="text-align: left;">Encoder downsampling strides are <strong><code>(2, 4, 5, 8)</code></strong> (decoder reversed <code>(8, 5, 4, 2)</code>); NC weights</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>BigCodec</strong><br><a href="https://github.com/Aria-K-Alethia/BigCodec">Aria-K-Alethia/BigCodec</a></td>
+<td style="text-align: left;"><code>arXiv:2409.05377</code> (<strong>Univ. of Tokyo &amp; Microsoft Research</strong>); 159M single-codebook (80 Hz, 1.04 kbps)</td>
+<td style="text-align: left;">MIT / MIT</td>
+<td style="text-align: left;"><strong>Non-causal</strong> BiLSTM demonstrating encoder capacity traded for single-codebook quality</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SpeechTokenizer / WavTokenizer / DualCodec / MiMo</strong></td>
+<td style="text-align: left;"><code>SpeechTokenizer</code> (50 Hz 8-RVQ); <code>WavTokenizer</code> (single-codebook iSTFT); <code>DualCodec</code> (<code>Amphion</code>); <code>MiMo-Audio-Tokenizer</code> (1.2B 25 Hz)</td>
+<td style="text-align: left;">Apache-2.0 / MIT (watch <code>DualCodec</code> Emilia NC)</td>
+<td style="text-align: left;"><code>MiMo-Audio-Tokenizer</code> pairs with 4x patch aggregation (6.25 Hz) in MiMo-Audio-7B</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Codec-SUPERB, DASB &amp; VQ Library</strong></td>
+<td style="text-align: left;"><code>Codec-SUPERB</code> (<code>arXiv:2402.13071</code>); <code>DASB</code> (<code>arXiv:2406.14294</code>); <a href="https://github.com/lucidrains/vector-quantize-pytorch"><code>vector-quantize-pytorch</code></a></td>
 <td style="text-align: left;">Apache-2.0 / MIT</td>
-<td style="text-align: left;">Paired with 4x patch aggregation (6.25 Hz) in MiMo-Audio-7B</td>
+<td style="text-align: left;">Multi-task codec evaluation suites beyond raw PESQ plus pure-PyTorch quantization reference code</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-3">2.3 Landmark SSL Encoders: Music, Massively Multilingual, JEPA &amp; Syllabic (<code>[B-Official Docs &amp; Paper]</code>)</h3>
+<p>Complementing Chapter 2's speech SSL coverage (<code>HuBERT</code>, <code>WavLM</code>, <code>Whisper</code>), the table below indexes three essential encoder lineages:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Encoder Lineage / Landmark Models &amp; Verified Papers)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Encoder Lineage</th>
+<th scope="col" style="text-align: left;">Landmark Models &amp; Verified Papers</th>
+<th scope="col" style="text-align: left;">Official Repos / Ecosystem</th>
+<th scope="col" style="text-align: left;">Architectural Significance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Music SSL &amp; Cross-Modal MIR</strong></td>
+<td style="text-align: left;"><strong>MERT</strong> (<code>2306.00107</code>), <strong>MuQ / MuQ-MuLan</strong> (<code>2501.01108</code>), <strong>CLaMP 2</strong> (<code>2410.13267</code>), <strong>CLaMP 3</strong> (<code>2502.10362</code>)</td>
+<td style="text-align: left;"><code>yizhilll/MERT</code>, <code>tencent-ailab/MuQ</code>, <code>sanderwood/clamp3</code></td>
+<td style="text-align: left;"><code>MERT</code> blends RVQ-VAE + CQT music teachers; <code>MuQ</code> adds bilingual music-text alignment; <code>CLaMP 3</code> unifies audio, MIDI, sheet music, and text</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="https://github.com/open-mmlab/Amphion">open-mmlab/Amphion</a> (<code>DualCodec</code>)</td>
-<td style="text-align: left;">12.5 / 25 Hz dual-stream SSL + waveform codec</td>
-<td style="text-align: left;">MIT / per checkpoint</td>
-<td style="text-align: left;">Watch for inherited <strong>CC-BY-NC-4.0</strong> restrictions from Emilia datasets</td>
+<td style="text-align: left;"><strong>Massively Multilingual Speech SSL</strong></td>
+<td style="text-align: left;"><strong>Google USM</strong> (<code>2303.01037</code>, 2B / 12M h / 300+ langs), <strong>XLS-R</strong> (<code>2111.09296</code>, 128 langs), <strong>Meta MMS</strong> (<code>2305.13516</code>, 1,000+ langs), <strong>Omnilingual ASR</strong> (<code>2511.09690</code>, 7B / 1,600+ langs)</td>
+<td style="text-align: left;"><code>facebookresearch/omnilingual-asr</code> (<strong>Apache-2.0</strong>), HF <code>facebook/mms-*</code></td>
+<td style="text-align: left;">Maps SSL scaling from 960 h English to 12M h and 1,600+ languages; <code>Omnilingual ASR</code> ships Apache-2.0 weights</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="https://github.com/lucidrains/vector-quantize-pytorch">lucidrains/vector-quantize-pytorch</a></td>
-<td style="text-align: left;">Reference PyTorch implementations of RVQ / FSQ / LFQ / BSQ / SimVQ / GRVQ</td>
-<td style="text-align: left;">MIT / No weights</td>
-<td style="text-align: left;">Go-to pure PyTorch library for teaching and custom codec prototyping</td>
+<td style="text-align: left;"><strong>General Audio JEPA &amp; Event Probing</strong></td>
+<td style="text-align: left;"><strong>Audio-JEPA</strong> (<code>2507.02915</code>), <strong>WavJEPA</strong> (<code>2509.23238</code>, raw-waveform latent prediction), <strong>Whisper-AT</strong> (<code>2307.03183</code>)</td>
+<td style="text-align: left;"><code>LudovicTuncay/Audio-JEPA</code>, <code>labhamlet/wavjepa</code>, <code>YorickHe/Whisper-AT</code></td>
+<td style="text-align: left;"><code>Audio-JEPA</code>/<code>WavJEPA</code> predict abstract latents without waveform reconstruction; <code>Whisper-AT</code> proves frozen Whisper encoders retain strong audio event cues</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Syllabic &amp; Articulatory Coding</strong></td>
+<td style="text-align: left;"><strong>Sylber</strong> (<code>2410.07168</code>, ~4–5 Hz syllabic embeddings), <strong>SPARC</strong> (<code>2406.12998</code>, 14-ch 50 Hz vocal-tract kinematics)</td>
+<td style="text-align: left;"><code>Berkeley-Speech-Group/sylber</code>, <code>cheoljun95/Speech-Articulatory-Coding</code></td>
+<td style="text-align: left;">Compresses speech to near-text syllabic or articulatory rates, linking Chapter 3 ultra-low rates and Chapter 18 clinical speech</td>
 </tr>
 </tbody>
 </table></div>
@@ -474,7 +627,7 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <h2 id="sec-3">3. Cross-Repo Tensor Axis Bridge &amp; Numerical Contracts (<code>N9</code>)</h2>
 <p>Open-source audio repositories disagree sharply on tensor axis ordering for waveforms, discrete codebooks, and acoustic frames. Passing one library's codes straight into another library's scheduler or LLM embedding table can silently transpose $Q$ and $T$: the forward pass still executes, but outputs collapse into noise.</p>
 <h3 id="sec-3-1">3.1 Input/Output Tensor Contract Matrix for Seven Codecs</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Codec / Wrapper API / Encode Input Waveform)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Codec / Wrapper API / Encode Input Waveform)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Codec / Wrapper API</th>
@@ -506,7 +659,7 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: left;"><strong>X-Codec 2.0 (<code>xcodec2</code>)</strong></td>
 <td style="text-align: left;"><code>(B, T_wav)</code></td>
 <td style="text-align: left;"><strong><code>(B, 1, T)</code></strong> or <code>(B, T)</code></td>
-<td style="text-align: left;">$Q = 1$, <code>0..65535</code> ($4^8$)</td>
+<td style="text-align: left;">$Q = 1$, <code>0..65535</code> (8D FSQ $4^8$)</td>
 <td style="text-align: left;"><code>(B, 1, T_wav)</code></td>
 <td style="text-align: center;">320 (@16 kHz)</td>
 </tr>
@@ -527,18 +680,18 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: center;">320 / 640 / 1,280</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>ZipCodec</strong></td>
-<td style="text-align: left;"><code>(B, T_wav)</code></td>
-<td style="text-align: left;"><strong><code>(B, T)</code></strong> or <code>(B, Q, T)</code></td>
-<td style="text-align: left;">Compact scalar spherical stream (6.25 Hz)</td>
-<td style="text-align: left;"><code>(B, T_wav)</code> @16 kHz</td>
-<td style="text-align: center;">2,560 (@16 kHz)</td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (CAT)</strong></td>
+<td style="text-align: left;"><code>(B, C, T_wav)</code></td>
+<td style="text-align: left;"><strong><code>(Q, B, T)</code></strong> (slice top-$k$ RVQ)</td>
+<td style="text-align: left;">$Q \le 32$, <code>0..1023</code></td>
+<td style="text-align: left;"><code>(B, C, T_wav)</code> @24/48 kHz</td>
+<td style="text-align: center;">1,920 (@24k) / 3,840 (@48k)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>NeuCodec</strong></td>
 <td style="text-align: left;"><code>(B, 1, T_wav)</code></td>
 <td style="text-align: left;"><strong><code>(B, 1, T)</code></strong></td>
-<td style="text-align: left;">$Q = 1$, <code>0..65535</code> (FSQ)</td>
+<td style="text-align: left;">$Q = 1$, <code>0..65535</code> (8D FSQ <code>[4]*8</code>)</td>
 <td style="text-align: left;"><code>(B, 1, T_wav)</code> @24 kHz</td>
 <td style="text-align: center;">320 (@16k) / 480 (@24k)</td>
 </tr>
@@ -557,21 +710,66 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <pre><code class="language-python">import torch
 
 
-def to_canonical_bqt(codes: torch.Tensor, expected_q: int, vocab_size: int) -&gt; torch.Tensor:
-    &quot;&quot;&quot;Convert (B, T), (T, Q), (B, T, Q), or (B, Q, T) to (B, Q, T) and validate range.&quot;&quot;&quot;
-    if codes.ndim == 1:
+def to_canonical_bqt(
+    codes: torch.Tensor,
+    expected_q: int,
+    vocab_size: int,
+    src_layout: str | None = None,
+) -&gt; torch.Tensor:
+    &quot;&quot;&quot;Convert 1D-3D discrete codes to (B, Q, T) with non-empty, layout, and range checks (Appendix A Rule N9).&quot;&quot;&quot;
+    if codes.numel() == 0:
+        raise ValueError(&quot;Discrete code tensor must be non-empty (numel == 0)&quot;)
+
+    if src_layout is not None:
+        layout = src_layout.upper()
+        if layout == &quot;T&quot;:
+            if codes.ndim != 1 or expected_q != 1:
+                raise ValueError(f&quot;src_layout='T' requires 1D tensor and expected_q=1, got {tuple(codes.shape)}, q={expected_q}&quot;)
+            codes = codes.unsqueeze(0).unsqueeze(0)
+        elif layout == &quot;BT&quot;:
+            if codes.ndim != 2 or expected_q != 1:
+                raise ValueError(f&quot;src_layout='BT' requires 2D tensor and expected_q=1, got {tuple(codes.shape)}, q={expected_q}&quot;)
+            codes = codes.unsqueeze(1)
+        elif layout == &quot;TQ&quot;:
+            if codes.ndim != 2 or codes.shape[1] != expected_q:
+                raise ValueError(f&quot;src_layout='TQ' mismatch for shape {tuple(codes.shape)} (expected_q={expected_q})&quot;)
+            codes = codes.transpose(0, 1).unsqueeze(0).contiguous()
+        elif layout == &quot;QT&quot;:
+            if codes.ndim != 2 or codes.shape[0] != expected_q:
+                raise ValueError(f&quot;src_layout='QT' mismatch for shape {tuple(codes.shape)} (expected_q={expected_q})&quot;)
+            codes = codes.unsqueeze(0)
+        elif layout == &quot;BQT&quot;:
+            if codes.ndim != 3 or codes.shape[1] != expected_q:
+                raise ValueError(f&quot;src_layout='BQT' mismatch for shape {tuple(codes.shape)} (expected_q={expected_q})&quot;)
+        elif layout == &quot;BTQ&quot;:
+            if codes.ndim != 3 or codes.shape[2] != expected_q:
+                raise ValueError(f&quot;src_layout='BTQ' mismatch for shape {tuple(codes.shape)} (expected_q={expected_q})&quot;)
+            codes = codes.transpose(1, 2).contiguous()
+        else:
+            raise ValueError(f&quot;Unsupported src_layout={src_layout!r} (expected one of T/BT/TQ/QT/BQT/BTQ)&quot;)
+    elif codes.ndim == 1:
+        if expected_q != 1:
+            raise ValueError(f&quot;1D code tensor requires single-codebook expected_q=1, got expected_q={expected_q}&quot;)
         codes = codes.unsqueeze(0).unsqueeze(0)  # (T,) -&gt; (1, 1, T)
     elif codes.ndim == 2:
         if expected_q == 1:
             codes = codes.unsqueeze(1)  # (B, T) -&gt; (B, 1, T)
+        elif codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
+            raise ValueError(
+                f&quot;Ambiguous square 2D shape {tuple(codes.shape)} for (T, Q)/(Q, T); pass explicit src_layout to prevent Appendix A N9 swap&quot;
+            )
         elif codes.shape[1] == expected_q:
-            codes = codes.transpose(0, 1).unsqueeze(0)  # (T, Q) -&gt; (1, Q, T)
+            codes = codes.transpose(0, 1).unsqueeze(0).contiguous()  # (T, Q) -&gt; (1, Q, T)
         elif codes.shape[0] == expected_q:
             codes = codes.unsqueeze(0)  # (Q, T) -&gt; (1, Q, T)
         else:
             raise ValueError(f&quot;Cannot disambiguate 2D shape {tuple(codes.shape)} (expected_q={expected_q})&quot;)
     elif codes.ndim == 3:
-        if codes.shape[1] == expected_q:
+        if codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
+            raise ValueError(
+                f&quot;Ambiguous square 3D shape {tuple(codes.shape)} for (B, Q, T)/(B, T, Q); pass explicit src_layout to prevent Appendix A N9 swap&quot;
+            )
+        elif codes.shape[1] == expected_q:
             pass  # Already (B, Q, T)
         elif codes.shape[2] == expected_q:
             codes = codes.transpose(1, 2).contiguous()  # (B, T, Q) -&gt; (B, Q, T)
@@ -596,7 +794,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <ol>
 <li><strong>Silent input sample-rate mismatch (16 kHz vs. 24 kHz)</strong>: Feeding raw 16 kHz audio into 24 kHz codecs like Mimi or Qwen-TTS-Tokenizer-12Hz without resampling makes the model interpret the clip at 1.5x speed and pitch, destroying phonemes. Conversely, feeding 24 kHz audio into 16 kHz X-Codec 2.0 or FocalCodec shifts all formants down by 0.67x.</li>
 <li><strong>Asymmetric encode vs. decode sample rates</strong>: S3Tokenizer (CosyVoice 2/3) and several NeuCodec checkpoints take <strong>16 kHz</strong> input (matching SenseVoice / Wav2Vec2 front-ends) yet decode <strong>24 kHz</strong> output waveforms. Always resample both reference and reconstructed audio to the metric's mandated rate (wideband PESQ-WB requires 16 kHz).</li>
-<li><strong>Streaming chunk length misaligned to cumulative stride</strong>: One Mimi frame (24 kHz, 12.5 Hz) equals <code>1920</code> samples, and one ZipCodec frame (16 kHz, 6.25 Hz) equals <code>2560</code> samples. Passing streaming chunks whose length is not an integer multiple of the frame hop injects zero-padding remainders that cause periodic phase jumps and audible clicks.</li>
+<li><strong>Streaming chunk alignment and sliding-window clock-rate traps</strong>: Both Mimi and MOSS-Audio-Tokenizer (24 kHz, 12.5 Hz) use a <code>1920</code>-sample hop, while LongCat-Audio-Codec (24 kHz, 16.67 Hz) uses <code>1440</code> samples; non-multiple chunks inject zero-padding phase clicks. Furthermore, Mimi's <code>encoder_transformer</code> runs at <strong>25 Hz</strong> before stride-2 downsampling, so its <code>250</code>-frame sliding window equals <strong><code>10.0 s</code></strong> (not 20 s). Likewise, EnCodec's encoder uses strides <code>(2, 4, 5, 8)</code> (decoder reversed), and its 48 kHz stereo checkpoint is <strong>non-causal</strong>.</li>
 <li><strong>Mimi variable-codebook truncation drift</strong>: One Mimi checkpoint supports inference-time <code>num_quantizers</code> of <code>6</code> (0.83 kbps), <code>8</code> (1.10 kbps), or <code>16</code> (2.20 kbps). Always print active codebook count and resulting bitrate in evaluation logs so 6-codebook runs are never compared against 2.20 kbps competitors on PESQ.</li>
 <li><strong>Mixing HTK and Slaney Mel filterbanks</strong>: When training custom vocoders or extracting 128-bin Log-Mel features for S3Tokenizer, mixing <code>librosa</code>'s default equal-area Slaney normalization during training with equal-peak HTK filters at inference introduces more than 10 dB of high-frequency spectral tilt (see Chapter 2, Figure 9).</li>
 </ol>
@@ -606,7 +804,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <h3 id="sec-5-1">5.1 Mimi (Kyutai 12.5 Hz Causal Split-RVQ)</h3>
 <ul>
 <li><strong>Official Repo</strong>: <a href="https://github.com/kyutai-labs/moshi"><code>kyutai-labs/moshi</code></a> · Hugging Face: <code>kyutai/mimi</code></li>
-<li><strong>Core Architecture</strong>: 24 kHz causal SEANet <code>(4,5,6,8)</code> + 8-layer causal Transformer + stride-2 downsampling (total $1920\times$) -&gt; 1 semantic VQ (WavLM-Large L6 distilled) + 7–31 parallel acoustic RVQ levels.</li>
+<li><strong>Core Architecture</strong>: 24 kHz causal SEANet <code>(4, 5, 6, 8)</code> downsamples to <strong>25 Hz</strong>, feeds an 8-layer causal Transformer (<code>d=512</code>, 8 heads, <code>250</code>-frame sliding window = <strong><code>10.0 s</code> at 25 Hz</strong>, not 20 s), and applies a stride-2 causal conv to reach <strong>12.5 Hz</strong> ($1920\times$ total) → 1 semantic VQ (WavLM-Large L6 distilled) + 7–31 parallel acoustic RVQ levels.</li>
 </ul>
 <pre><code class="language-bash"># Option A: via Hugging Face Transformers (zero build step, fastest reproduction)
 pip install &quot;transformers&gt;=4.49&quot; &quot;torch&gt;=2.4&quot; &quot;torchaudio&gt;=2.4&quot; &quot;soundfile&quot;
@@ -615,12 +813,11 @@ pip install moshi
 </code></pre>
 <pre><code class="language-python">import soundfile as sf
 import torch
-from transformers import AutoFeatureExtractor, MimiModel
+from transformers import MimiModel
 
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model_id = &quot;kyutai/mimi&quot;
 model = MimiModel.from_pretrained(model_id).to(device).eval()
-fe = AutoFeatureExtractor.from_pretrained(model_id)
 
 # Strictly 24 kHz mono input, truncated to an integer multiple of 1920 samples
 wav_24k = load_mono_audio(&quot;sample.wav&quot;, target_sr=24000)  # (1, 1, T)
@@ -639,8 +836,8 @@ with torch.no_grad():
 </code></pre>
 <h3 id="sec-5-2">5.2 S3Tokenizer / CosyVoice 3 (25 Hz Supervised 8D FSQ)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a></li>
-<li><strong>Core Architecture</strong>: Inserts an 8-dimensional Finite Scalar Quantization bottleneck (FSQ, $L=[3]^8 \implies V=6561$, nearly 100% utilization) inside the multilingual SenseVoice-Large ASR encoder, emitting a clean 25 Hz single-stream semantic token sequence decoded to 24 kHz speech via chunk-aware causal OT-CFM + HiFTNet.</li>
+<li><strong>Official Repo</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> · Standalone wrapper: <a href="https://github.com/xingchensong/S3Tokenizer"><code>xingchensong/S3Tokenizer</code></a> (Apache-2.0)</li>
+<li><strong>Core Architecture &amp; Versioning</strong>: <code>v1</code> uses 50/25 Hz single-codebook VQ ($V=4096$); <code>v2</code> inserts an 8D FSQ bottleneck ($L=[3]^8 \implies V=6561$, 25 Hz) inside SenseVoice-Large; <code>v3</code> (CosyVoice 3) extends 25 Hz 8D FSQ with multi-task supervision, decoded to 24 kHz via chunk-aware causal OT-CFM + HiFTNet.</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice
@@ -649,7 +846,6 @@ pip install -r requirements.txt
 </code></pre>
 <pre><code class="language-python">import sys
 import torch
-import torchaudio
 
 # Run from the root of the cloned CosyVoice repository
 sys.path.append(&quot;third_party/Matcha-TTS&quot;)
@@ -666,8 +862,8 @@ print(f&quot;[S3Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, ra
 </code></pre>
 <h3 id="sec-5-3">5.3 X-Codec 2.0 (50 Hz Single-Codebook 65,536-Vocab FSQ)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/zhenye234/X-Codec-2.0"><code>zhenye234/X-Codec-2.0</code></a> · Hub: <a href="https://github.com/HKUSTAudio/xcodec2"><code>HKUSTAudio/xcodec2</code></a></li>
-<li><strong>Core Architecture</strong>: Fuses multilingual w2v-BERT 2.0 semantic features with an acoustic encoder through a single $4^8 = 65536$ FSQ codebook (50 Hz, 0.80 kbps) and a Vocos iSTFT decoder, avoiding multi-codebook flattening. Note that pre-trained weights carry <strong>CC-BY-NC-4.0</strong>.</li>
+<li><strong>Official Repo</strong>: <a href="https://github.com/zhenye234/X-Codec-2.0"><code>zhenye234/X-Codec-2.0</code></a> · Hub: <a href="https://huggingface.co/HKUSTAudio/xcodec2"><code>HKUSTAudio/xcodec2</code></a> · Paper: <code>arXiv:2502.04128</code></li>
+<li><strong>Core Architecture</strong>: Fuses multilingual w2v-BERT 2.0 semantic features with an acoustic encoder through a single 8D FSQ <code>(4, 4, 4, 4, 4, 4, 4, 4)</code> codebook ($4^8 = 65{,}536$, 50 Hz, 0.80 kbps) and a Vocos iSTFT decoder. Because weights carry <strong>CC-BY-NC-4.0</strong> (Emilia NC inheritance), commercial products should switch to Apache-2.0 <strong>NeuCodec</strong> in §5.7.</li>
 </ul>
 <pre><code class="language-bash">pip install xcodec2  # Use an isolated venv pinned to the transformers version specified in the repo README
 </code></pre>
@@ -703,7 +899,8 @@ tokenizer = Qwen3TTSTokenizer.from_pretrained(&quot;Qwen/Qwen3-TTS-Tokenizer-12H
 enc = tokenizer.encode(&quot;sample_24k.wav&quot;)
 # Official API returns time-major 16-codebook tensor (T, 16) or a list wrapper
 codes_tq = enc.audio_codes[0] if isinstance(enc.audio_codes, list) else enc.audio_codes
-codes_bqt = to_canonical_bqt(codes_tq, expected_q=16, vocab_size=2048)
+layout = &quot;TQ&quot; if codes_tq.ndim == 2 else &quot;BTQ&quot;
+codes_bqt = to_canonical_bqt(codes_tq, expected_q=16, vocab_size=2048, src_layout=layout)
 print(f&quot;[Qwen-TTS-12Hz] raw={tuple(codes_tq.shape)} -&gt; canonical={tuple(codes_bqt.shape)}, 2.20 kbps&quot;)
 
 wavs, sr = tokenizer.decode(enc)
@@ -732,37 +929,45 @@ with torch.no_grad():
 print(f&quot;[FocalCodec] codes={tuple(toks.shape)}, BSQ single stream&quot;)
 sf.write(&quot;out_focalcodec.wav&quot;, recon, 16000)
 </code></pre>
-<h3 id="sec-5-6">5.6 ZipCodec (6.25 Hz Ultra-Low-Frame-Rate Causal Streaming, 0.80 kbps)</h3>
+<h3 id="sec-5-6">5.6 MOSS-Audio-Tokenizer (12.5 Hz CNN-Free Causal Transformer, Apache-2.0)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/lucadellalib/zipcodec"><code>lucadellalib/zipcodec</code></a> · Paper: <code>arXiv:2609.11642</code></li>
-<li><strong>Core Architecture</strong>: A 2026 causal streaming codec designed for short-sequence speech language models. Operating at 16 kHz and <strong>6.25 Hz</strong> (2,560 samples = 160 ms per frame) with scalar spherical quantization and a latency-aware streaming decoder, it combines low reconstruction dWER (2.83%) at 0.80 kbps with real-time single-stream inference on consumer CPUs.</li>
+<li><strong>Official Repo</strong>: <a href="https://github.com/OpenMOSS/MOSS-Audio-Tokenizer"><code>OpenMOSS/MOSS-Audio-Tokenizer</code></a> · Paper: <code>arXiv:2602.10934</code> (OpenMOSS / Fudan Univ.)</li>
+<li><strong>Core Architecture</strong>: A homogeneous, CNN-free strictly causal Transformer (CAT) trained from scratch on 3M hours of speech, sound effects, and music. It emits 12.5 Hz, 32-layer factorized RVQ tokens ($V=1024$/layer) with inference-time bitrate scaling from <strong>0.125 to 4.0 kbps</strong> across v1 (1.6B 24 kHz mono), v2 (2B 48 kHz stereo), and Nano (~20–22M) Apache-2.0 checkpoints.</li>
 </ul>
-<pre><code class="language-bash">git clone https://github.com/lucadellalib/zipcodec.git
-cd zipcodec &amp;&amp; pip install -e .
+<pre><code class="language-bash">pip install &quot;torch&gt;=2.4&quot; &quot;torchaudio&gt;=2.4&quot; &quot;transformers&gt;=4.49&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
 <pre><code class="language-python">import soundfile as sf
 import torch
-from zipcodec import ZipCodec  # Confirm exported class name in zipcodec/__init__.py after install
+import torchaudio
+from transformers import AutoModel
 
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
-codec = ZipCodec.from_pretrained(&quot;lucadellalib/zipcodec&quot;).to(device).eval()
+model_id = &quot;OpenMOSS-Team/MOSS-Audio-Tokenizer&quot;
+model = AutoModel.from_pretrained(
+    model_id, trust_remote_code=True, low_cpu_mem_usage=True
+).eval().to(device)
 
-# 16 kHz input aligned to 6.25 Hz hop of 2560 samples
-wav_16k = load_mono_audio(&quot;sample.wav&quot;, target_sr=16000).squeeze(1)
-n_frames = wav_16k.shape[-1] // 2560
-wav_16k = wav_16k[:, : n_frames * 2560].to(device)
+wav, sr = torchaudio.load(&quot;sample.wav&quot;)
+if sr != model.sampling_rate:
+    wav = torchaudio.functional.resample(wav, sr, model.sampling_rate)
+n_ch = model.config.number_channels
+wav = wav.repeat(n_ch, 1) if wav.shape[0] == 1 else wav[:n_ch]
+wav = wav.unsqueeze(0).to(device)  # (B=1, C, T_wav)
 
 with torch.no_grad():
-    codes = codec.encode(wav_16k)
-    recon = codec.decode(codes).squeeze().cpu().numpy()
-
-print(f&quot;[ZipCodec] 6.25 Hz frames={n_frames}, codes={tuple(codes.shape)}, algo_delay=160 ms&quot;)
-sf.write(&quot;out_zipcodec.wav&quot;, recon, 16000)
+    # Pass chunk_duration=0.08 for streaming long-form audio chunks
+    enc = model.encode(wav, return_dict=True)
+    # Compare full 32-RVQ (4.0 kbps) against truncated 8-RVQ (1.0 kbps)
+    for n_q in (8, 32):
+        dec = model.decode(enc.audio_codes[:n_q], return_dict=True)
+        audio_np = dec.audio.squeeze(0).transpose(0, 1).cpu().numpy()
+        print(f&quot;[MOSS-CAT n_q={n_q}] codes={tuple(enc.audio_codes[:n_q].shape)}, bitrate={12.5 * n_q * 10 / 1000:.2f} kbps&quot;)
+        sf.write(f&quot;out_moss_q{n_q}.wav&quot;, audio_np, model.sampling_rate)
 </code></pre>
-<h3 id="sec-5-7">5.7 NeuCodec (0.80 kbps NC-Free Commercial Single-Codebook FSQ)</h3>
+<h3 id="sec-5-7">5.7 NeuCodec (50 Hz 8D FSQ NC-Free Commercial Single-Codebook, 800 bps)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/neuphonic/neucodec"><code>neuphonic/neucodec</code></a> · Paper: <code>arXiv:2509.09550</code></li>
-<li><strong>Core Architecture</strong>: Built specifically for speech LMs requiring a clean commercial license chain. It uses 50 Hz single-codebook FSQ ($V = 65536$, 0.80 kbps), encoding 16 kHz speech and reconstructing 24 kHz waveforms, alongside an edge-oriented <code>Distill-NeuCodec</code> checkpoint.</li>
+<li><strong>Official Repo</strong>: <a href="https://github.com/neuphonic/neucodec"><code>neuphonic/neucodec</code></a> · Paper: <code>arXiv:2509.09550</code> (Julian et al., Neuphonic)</li>
+<li><strong>Core Architecture</strong>: Built for speech LMs requiring an NC-free commercial license chain. It uses <strong>8D FSQ <code>(4, 4, 4, 4, 4, 4, 4, 4)</code></strong> ($4^8 = 65{,}536$, 50 Hz x 16 bits = <strong>800 bps / 0.80 kbps</strong>), encoding 16 kHz speech and reconstructing 24 kHz waveforms. Built-in FSQ coordinate redundancy preserves intelligibility under 10%–20% channel bit flips; a 42M <code>Distill-NeuCodec</code> (<code>encRTF = 0.003</code>) serves edge targets.</li>
 </ul>
 <pre><code class="language-bash">pip install neucodec
 </code></pre>
@@ -773,20 +978,20 @@ from neucodec import NeuCodec
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 codec = NeuCodec.from_pretrained(&quot;neuphonic/neucodec&quot;).to(device).eval()
 
-# Note: NeuCodec encodes 16 kHz (B, 1, T) and decodes 24 kHz waveforms
+# NeuCodec encodes 16 kHz (B, 1, T) and decodes 24 kHz waveforms
 wav_16k = load_mono_audio(&quot;sample.wav&quot;, target_sr=16000).to(device)  # (1, 1, T_16k)
 with torch.no_grad():
-    fsq_codes = codec.encode_code(wav_16k)  # (1, 1, T_50hz)
+    fsq_codes = codec.encode_code(wav_16k)  # (1, 1, T_50hz), 8D FSQ [4]*8 -&gt; 0..65535
     recon_24k = codec.decode_code(fsq_codes).squeeze().cpu().numpy()
 
-print(f&quot;[NeuCodec] codes={tuple(fsq_codes.shape)}, 0.80 kbps FSQ -&gt; 24 kHz output&quot;)
+print(f&quot;[NeuCodec] codes={tuple(fsq_codes.shape)}, 8D FSQ [4]*8 = 800 bps -&gt; 24 kHz&quot;)
 sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </code></pre>
 <hr />
-<h2 id="sec-6">6. LibriSpeech <code>test-clean</code> Verified Benchmark Snapshot (<code>2026-12</code>, <code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>All figures below come directly from primary paper tables evaluated on LibriSpeech <code>test-clean</code> (2,620 English read-speech utterances). Because sample-aligned signal metrics (PESQ/STOI) and phase-relaxed generative low-bitrate metrics (UTMOS/dWER/SIM) follow distinct evaluation protocols, they are split into two like-for-like subtables with explicit citations.</p>
-<h3 id="sec-6-1">6.1 Signal-Level &amp; Perceptual Protocol (PESQ-WB / STOI / UTMOS / SIM)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Codec / Tokenizer / Source Table)"><table>
+<h2 id="sec-6">6. Reproduction Pareto Anchors &amp; Canonical Benchmark Pointer (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>To eliminate drift across duplicated tables, <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>) serve as the canonical numeric reference for exhaustive codec comparisons. The compact tables below retain only Pareto anchors directly matching §5 recipes, collapsing <code>FocalCodec</code> to two Pareto points.</p>
+<h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> Signal &amp; Perceptual Anchors (Synced to <code>2026-12.json</code> Matrix 3)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Codec / Tokenizer / Source Table)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Codec / Tokenizer</th>
@@ -813,10 +1018,21 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">1.00</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer v2 (32-cb)</strong></td>
+<td style="text-align: left;"><code>arXiv:2602.10934</code></td>
+<td style="text-align: left;">Causal / 12.5 Hz</td>
+<td style="text-align: left;">$32 \times 1024$ RVQ</td>
+<td style="text-align: center;">4.00</td>
+<td style="text-align: center;"><strong>~3.75</strong></td>
+<td style="text-align: center;"><strong>~0.97</strong></td>
+<td style="text-align: center;">N/A</td>
+<td style="text-align: center;"><strong>~0.97</strong></td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz</strong></td>
 <td style="text-align: left;">Qwen3-TTS Tab. 4 (<code>2601.15621</code>)</td>
 <td style="text-align: left;">Causal / 12.5 Hz</td>
-<td style="text-align: left;">$16 \times 2048$</td>
+<td style="text-align: left;">$16 \times 2048$ RVQ</td>
 <td style="text-align: center;">2.20</td>
 <td style="text-align: center;"><strong>3.21</strong></td>
 <td style="text-align: center;"><strong>0.96</strong></td>
@@ -827,7 +1043,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: left;"><strong>Mimi (16-cb)</strong></td>
 <td style="text-align: left;">Qwen3-TTS Tab. 4 (<code>2601.15621</code>)</td>
 <td style="text-align: left;">Causal / 12.5 Hz</td>
-<td style="text-align: left;">$16 \times 2048$</td>
+<td style="text-align: left;">$16 \times 2048$ RVQ</td>
 <td style="text-align: center;">2.20</td>
 <td style="text-align: center;">2.88</td>
 <td style="text-align: center;">0.94</td>
@@ -835,112 +1051,49 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">0.87</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>FireRedTTS-2 Tokenizer</strong></td>
-<td style="text-align: left;">Qwen3-TTS Tab. 4 (<code>2601.15621</code>)</td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (8-cb)</strong></td>
+<td style="text-align: left;"><code>arXiv:2602.10934</code></td>
 <td style="text-align: left;">Causal / 12.5 Hz</td>
-<td style="text-align: left;">$16 \times 2048$</td>
-<td style="text-align: center;">2.20</td>
-<td style="text-align: center;">2.73</td>
-<td style="text-align: center;">0.94</td>
-<td style="text-align: center;">3.88</td>
-<td style="text-align: center;">0.87</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>EnCodec-6k (Baseline)</strong></td>
-<td style="text-align: left;">BigCodec Tab. I (<code>2409.05377</code>)</td>
-<td style="text-align: left;">Causal / 75.0 Hz</td>
-<td style="text-align: left;">$8 \times 1024$</td>
-<td style="text-align: center;">6.00</td>
-<td style="text-align: center;">2.72</td>
-<td style="text-align: center;">0.94</td>
+<td style="text-align: left;">$8 \times 1024$ RVQ</td>
+<td style="text-align: center;">1.00</td>
+<td style="text-align: center;">~2.87</td>
+<td style="text-align: center;">~0.94</td>
 <td style="text-align: center;">N/A</td>
-<td style="text-align: center;">0.92</td>
+<td style="text-align: center;">~0.88</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>BigCodec (159M)</strong></td>
-<td style="text-align: left;">BigCodec Tab. I (<code>2409.05377</code>)</td>
-<td style="text-align: left;">Non-streaming / 80.0 Hz</td>
-<td style="text-align: left;">$1 \times 8192$</td>
-<td style="text-align: center;">1.04</td>
-<td style="text-align: center;">2.68</td>
-<td style="text-align: center;">0.93</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;">0.84</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>SpeechTokenizer</strong></td>
-<td style="text-align: left;">Qwen3-TTS Tab. 4 (<code>2601.15621</code>)</td>
+<td style="text-align: left;"><strong>X-Codec 2.0</strong> <em>(NC weights)</em></td>
+<td style="text-align: left;"><code>2502.04128</code> / Qwen3-TTS Tab. 4</td>
 <td style="text-align: left;">Non-streaming / 50.0 Hz</td>
-<td style="text-align: left;">$8 \times 1024$</td>
-<td style="text-align: center;">4.00</td>
-<td style="text-align: center;">2.60</td>
-<td style="text-align: center;">0.92</td>
-<td style="text-align: center;">3.90</td>
-<td style="text-align: center;">0.85</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>DAC-4k (Baseline)</strong></td>
-<td style="text-align: left;">BigCodec Tab. I (<code>2409.05377</code>)</td>
-<td style="text-align: left;">Non-streaming / 50.0 Hz</td>
-<td style="text-align: left;">$8 \times 1024$</td>
-<td style="text-align: center;">4.00</td>
-<td style="text-align: center;">2.59</td>
-<td style="text-align: center;">0.93</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;">0.91</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>DualCodec 12.5Hz</strong></td>
-<td style="text-align: left;">DualCodec Tab. 3 (Interspeech 25)</td>
-<td style="text-align: left;">Non-streaming / 12.5 Hz</td>
-<td style="text-align: left;">6-RVQ</td>
-<td style="text-align: center;">0.93</td>
-<td style="text-align: center;">2.54</td>
-<td style="text-align: center;">0.92</td>
-<td style="text-align: center;">4.11</td>
-<td style="text-align: center;">N/A</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>X-Codec 2.0</strong></td>
-<td style="text-align: left;">Qwen3-TTS Tab. 4 / <code>2502.04128</code></td>
-<td style="text-align: left;">Non-streaming / 50.0 Hz</td>
-<td style="text-align: left;">$1 \times 65536$ FSQ</td>
+<td style="text-align: left;">8D FSQ <code>[4]*8</code></td>
 <td style="text-align: center;">0.80</td>
-<td style="text-align: center;">2.43</td>
+<td style="text-align: center;">2.44</td>
 <td style="text-align: center;">0.92</td>
 <td style="text-align: center;">4.13</td>
 <td style="text-align: center;">0.82</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Mimi (8-cb Default)</strong></td>
-<td style="text-align: left;">Moshi (<code>2410.00037</code>) / BiMTokenizer</td>
+<td style="text-align: left;">Moshi (<code>2410.00037</code>)</td>
 <td style="text-align: left;">Causal / 12.5 Hz</td>
-<td style="text-align: left;">$8 \times 2048$</td>
+<td style="text-align: left;">$8 \times 2048$ RVQ</td>
 <td style="text-align: center;">1.10</td>
 <td style="text-align: center;">2.26</td>
 <td style="text-align: center;">0.90</td>
 <td style="text-align: center;">3.50</td>
 <td style="text-align: center;">0.70</td>
 </tr>
-<tr>
-<td style="text-align: left;"><strong>Mimi (6-cb Truncated)</strong></td>
-<td style="text-align: left;">DualCodec Tab. 3 (Interspeech 25)</td>
-<td style="text-align: left;">Causal / 12.5 Hz</td>
-<td style="text-align: left;">$6 \times 2048$</td>
-<td style="text-align: center;">0.83</td>
-<td style="text-align: center;">1.99</td>
-<td style="text-align: center;">0.89</td>
-<td style="text-align: center;">3.43</td>
-<td style="text-align: center;">N/A</td>
-</tr>
 </tbody>
 </table></div>
-<h3 id="sec-6-2">6.2 Ultra-Low-Bitrate Generative Decoding Protocol (UTMOS / dWER / WavLM SIM)</h3>
-<p>At ultra-low bitrates, FocalCodec and ZipCodec relax sample-level phase alignment to maximize intelligibility and naturalness. Following community practice, their papers omit PESQ/STOI and report <code>Whisper-small</code> differential word error rate (<code>dWER</code>) and speaker similarity (<code>SIM</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Codec Variant / Source Paper)"><table>
+<blockquote>
+<p><strong>NeuCodec Separate Protocol Note (<code>arXiv:2509.09550</code> Tab. 2)</strong>: The paper reports clean reconstruction on a <strong>CMU-Arctic subset</strong>—<code>NeuCodec</code> (635M, 24 kHz decode) scores STOI <code>0.90</code>, PESQ <code>2.04</code>, WER <code>2.6%</code>, <code>encRTF = 0.018</code>, while <code>Distill-NeuCodec</code> (42M, 24 kHz) achieves STOI <code>0.91</code>, PESQ <code>2.12</code>, WER <code>2.8%</code>, <code>encRTF = 0.003</code>. LibriSpeech <code>test-clean</code> is evaluated under 10%–20% bit-flip channel noise; keep protocols separate from clean LibriSpeech rows.</p>
+</blockquote>
+<h3 id="sec-6-2">6.2 Ultra-Low-Bitrate Generative Pareto Pair (UTMOS / <code>Whisper-small</code> dWER / SIM)</h3>
+<p>At ultra-low bitrates, <code>FocalCodec</code> relaxes sample-level phase alignment. We retain strictly two Pareto anchors—the <strong>offline extreme</strong> and <strong>80 ms causal streaming</strong> checkpoints (see <code>2026-12.json</code> Matrix 3, <code>Codec-SUPERB</code>, and <code>DASB</code> for full sweeps):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Codec Anchor / Source Paper)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Codec Variant</th>
+<th scope="col" style="text-align: left;">Codec Anchor</th>
 <th scope="col" style="text-align: left;">Source Paper</th>
 <th scope="col" style="text-align: left;">Streaming &amp; Algo Delay</th>
 <th scope="col" style="text-align: center;">Frame Rate (Hz)</th>
@@ -952,17 +1105,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>FocalCodec @50</strong></td>
-<td style="text-align: left;"><code>arXiv:2502.04465</code></td>
-<td style="text-align: left;">Offline non-streaming</td>
-<td style="text-align: center;">50.0</td>
-<td style="text-align: center;">0.65</td>
-<td style="text-align: center;">4.05</td>
-<td style="text-align: center;"><strong>2.18</strong></td>
-<td style="text-align: center;"><strong>97.4</strong></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>FocalCodec @12.5</strong></td>
+<td style="text-align: left;"><strong>FocalCodec @12.5 (Offline Extreme)</strong></td>
 <td style="text-align: left;"><code>arXiv:2502.04465</code></td>
 <td style="text-align: left;">Offline non-streaming</td>
 <td style="text-align: center;">12.5</td>
@@ -972,24 +1115,14 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">93.9</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>FocalCodec-S@50-65k</strong></td>
+<td style="text-align: left;"><strong>FocalCodec-S@50-65k (Causal Stream)</strong></td>
 <td style="text-align: left;"><code>arXiv:2509.16195</code></td>
 <td style="text-align: left;">Causal streaming / <strong>80 ms</strong></td>
 <td style="text-align: center;">50.0</td>
 <td style="text-align: center;">0.80</td>
 <td style="text-align: center;">3.85</td>
-<td style="text-align: center;">3.68</td>
+<td style="text-align: center;"><strong>3.68</strong></td>
 <td style="text-align: center;"><strong>97.0</strong></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>ZipCodec</strong></td>
-<td style="text-align: left;"><code>arXiv:2609.11642</code></td>
-<td style="text-align: left;">Causal streaming / <strong>160 ms</strong></td>
-<td style="text-align: center;"><strong>6.25</strong></td>
-<td style="text-align: center;">0.80</td>
-<td style="text-align: center;"><strong>3.89</strong></td>
-<td style="text-align: center;"><strong>2.83</strong></td>
-<td style="text-align: center;">N/A</td>
 </tr>
 </tbody>
 </table></div>
@@ -997,27 +1130,38 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <h2 id="sec-7">7. Engineering Selection Checklist</h2>
 <p>Filter candidates top-down by hard product constraints rather than chasing a single leaderboard headline score:</p>
 <ul>
-<li><strong>Strict full-duplex low latency with end-to-end causal decoding</strong>: Prefer <strong>Qwen-TTS-Tokenizer-12Hz</strong> (Apache-2.0, 2.20 kbps, 97 ms TTS first packet) or <strong>Mimi</strong> (CC-BY-4.0, 80 ms frame, 1.10 kbps compact token budget).</li>
-<li><strong>Single-codebook flat vocabulary plugged directly into a standard text LLM</strong>: For commercial compliance, choose <strong>NeuCodec</strong> (Apache-2.0, zero NC data taint), <strong>S3Tokenizer / CosyVoice 3</strong> (Apache-2.0 with flow-matching vocoder), or <strong>FocalCodec / ZipCodec</strong> (Apache-2.0). For academic LLaSA reproduction, <strong>X-Codec 2.0</strong> is an option (noting CC-BY-NC-4.0 weights).</li>
-<li><strong>Music, polyphonic vocals, and complex environmental SFX</strong>: Speech-distilled codecs degrade chords and upper harmonics; switch to <strong>DAC (44.1 kHz)</strong>, <strong>APCodec (48 kHz)</strong>, or unified continuous latent representations (see Chapters 3 and 8).</li>
+<li><strong>Strict full-duplex low latency with end-to-end causal decoding</strong>: Prefer <strong>MOSS-Audio-Tokenizer</strong> (Apache-2.0, 12.5 Hz CNN-free causal, unified speech + SFX + music with variable bitrate), <strong>Qwen-TTS-Tokenizer-12Hz</strong> (Apache-2.0, 2.20 kbps, 97 ms TTFA), <strong>LongCat-Audio-Codec</strong> (MIT, 16.67 Hz, ~100 ms), or <strong>Mimi</strong> (CC-BY-4.0, 80 ms frame, 1.10 kbps).</li>
+<li><strong>Single-codebook flat vocabulary plugged directly into a standard text LLM</strong>: For commercial compliance, choose <strong>NeuCodec</strong> (Apache-2.0, 8D FSQ <code>[4]*8</code>, zero NC data taint), <strong>S3Tokenizer / CosyVoice 3</strong> (Apache-2.0 with causal flow matching), or <strong>FocalCodec</strong> (Apache-2.0). For academic LLaSA reproduction, <strong>X-Codec 2.0</strong> remains available (CC-BY-NC-4.0 weights).</li>
+<li><strong>Music, polyphonic vocals, complex SFX, or continuous latents</strong>: Switch to <strong>MOSS-Audio-Tokenizer v2 (48 kHz)</strong>, <strong>DAC (44.1 kHz)</strong>, <strong>FlowDec (48 kHz)</strong>, <strong>MingTok-Audio (50 Hz causal continuous VAE)</strong>, or <strong>Stable Audio Open Oobleck VAE (44.1 kHz stereo)</strong> (respecting ARR license terms).</li>
 </ul>
 <hr />
 <h2 id="h2-references">References</h2>
 <ol>
 <li>Défossez A., Mazaré L., Orsini M., et al. <em>Moshi: a speech-text foundation model for real-time dialogue</em>. <code>arXiv:2410.00037</code>, 2024.</li>
-<li>Du Z., Chen Q., Zhang S., et al. <em>CosyVoice: A Scalable Multilingual Zero-shot Text-to-speech Synthesizer based on Supervised Semantic Tokens</em> (<code>arXiv:2407.05407</code>); <em>CosyVoice 2</em> (<code>arXiv:2412.10117</code>); <em>CosyVoice 3</em> (<code>arXiv:2505.17589</code>).</li>
-<li>Ye Z., Sun P., Lei J., et al. <em>Codec Does Matter: Exploring the Semantic Shortcoming of Codec for Audio Language Model</em> (<code>arXiv:2408.17175</code>); <em>Llasa / X-Codec 2.0</em> (<code>arXiv:2502.04128</code>); <em>Improving X-Codec-2.0: 25 Hz Latent Rate and 24 kHz Sampling</em> (<code>arXiv:2601.20185</code>).</li>
-<li>Xu J., et al. (Qwen Team). <em>Qwen3-Omni Technical Report</em> (<code>arXiv:2509.17765</code>); <em>Qwen3-TTS Technical Report</em> (<code>arXiv:2601.15621</code>).</li>
-<li>Della Libera L., et al. <em>FocalCodec: Low-Bitrate Speech Coding via Focal Modulation Networks</em> (<code>arXiv:2502.04465</code>); <em>FocalCodec-Stream</em> (<code>arXiv:2509.16195</code>); <em>ZipCodec</em> (<code>arXiv:2609.11642</code>).</li>
-<li>Neuphonic Team. <em>NeuCodec: Lightweight Commercial-Ready FSQ Neural Speech Codec</em>. <code>arXiv:2509.09550</code>, 2025.</li>
-<li>Kumar R., Seetharaman P., Luebs A., Kumar I., Kumar K. <em>High-Fidelity Audio Compression with Improved RVQGAN (DAC)</em>. <code>arXiv:2306.06546</code>, 2023.</li>
-<li>Xin D., Tan X., Takamichi S., Saruwatari H. <em>BigCodec: Pushing the Limits of Low-Bitrate Neural Speech Codec</em>. <code>arXiv:2409.05377</code>, 2024.</li>
-<li>Li J., et al. <em>DualCodec: Low-Frame-Rate, Semantically-Enhanced Neural Audio Codec for Speech Generation</em>. <code>arXiv:2505.13000</code>, Interspeech 2025.</li>
+<li>Du Z., Chen Q., Zhang S., et al. <em>CosyVoice</em> (<code>arXiv:2407.05407</code>); <em>CosyVoice 2</em> (<code>arXiv:2412.10117</code>); <em>CosyVoice 3</em> (<code>arXiv:2505.17589</code>).</li>
+<li>Ye Z., Sun P., Lei J., et al. <em>Codec Does Matter: Exploring the Semantic Shortcoming of Codec for Audio Language Model</em> (<code>arXiv:2408.17175</code>); <em>Llasa: Scaling Train-Time and Inference-Time Compute for Llama-based Speech Synthesis (X-Codec 2.0)</em> (<code>arXiv:2502.04128</code>).</li>
+<li>Xu J., et al. (Qwen Team). <em>Qwen3-Omni Technical Report</em> (<code>arXiv:2509.17765</code>); Hu H., et al. (Qwen Team). <em>Qwen3-TTS Technical Report</em> (<code>arXiv:2601.15621</code>).</li>
+<li>Della Libera L., et al. <em>FocalCodec</em> (<code>arXiv:2502.04465</code>); <em>FocalCodec-Stream</em> (<code>arXiv:2509.16195</code>); <em>ZipCodec</em> (<code>arXiv:2609.11642</code>).</li>
+<li>Julian H., Beeson R., Konathala L., Ulin J., Gao J. (Neuphonic). <em>Finite Scalar Quantization Enables Redundant and Transmission-Robust Neural Audio Compression at Low Bit-rates</em>. <code>arXiv:2509.09550</code>, 2025.</li>
+<li>Gong Y., et al. (OpenMOSS Team, Fudan Univ.). <em>MOSS-Audio-Tokenizer: Scaling Audio Tokenizers for Future Audio Foundation Models</em>. <code>arXiv:2602.10934</code>, 2026.</li>
+<li>Yan C., et al. (inclusionAI / Ant Group). <em>Ming-UniAudio: Speech LLM for Joint Understanding, Generation and Editing with Unified Representation (MingTok-Audio)</em>. <code>arXiv:2511.05516</code>, 2025.</li>
+<li>Zhao X., et al. (Meituan LongCat Team). <em>LongCat-Audio-Codec: An Audio Tokenizer and Detokenizer Solution Designed for Speech Large Language Models</em>. <code>arXiv:2510.15227</code>, 2025.</li>
+<li>Welker S., Le M., Chen R. T. Q., et al. <em>FlowDec: A flow-based full-band general audio codec with high perceptual quality</em>. <code>arXiv:2503.01485</code>, ICLR 2025.</li>
+<li>Ju Z., et al. (Microsoft Research). <em>NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models (FACodec)</em>. <code>arXiv:2403.03100</code>, 2024.</li>
+<li>Casanova E., et al. (NVIDIA). <em>Low Frame-rate Speech Codec (LFSC)</em>. <code>arXiv:2409.12117</code>, 2024.</li>
+<li>Borsos Z., et al. (Google). <em>AudioLM</em> (<code>arXiv:2209.03143</code>); <em>SoundStorm: Efficient Parallel Audio Generation</em> (<code>arXiv:2305.09636</code>).</li>
+<li>Evans Z., Pons J., et al. (Stability AI). <em>Stable Audio Open (Oobleck VAE)</em>. <code>arXiv:2407.14358</code>, 2024.</li>
+<li>Défossez A., Copet J., Synnaeve G., Adi Y. <em>High Fidelity Neural Audio Compression (EnCodec)</em>. <code>arXiv:2210.13438</code>, 2022; Kumar R., et al. <em>DAC</em>. <code>arXiv:2306.06546</code>, 2023.</li>
+<li>Xin D., Tan X., Takamichi S., Saruwatari H. (Univ. of Tokyo &amp; Microsoft Research). <em>BigCodec: Pushing the Limits of Low-Bitrate Neural Speech Codec</em>. <code>arXiv:2409.05377</code>, 2024.</li>
+<li>Li J., et al. <em>DualCodec</em> (<code>arXiv:2505.13000</code>); Gong Y., et al. <em>XY-Tokenizer</em> (<code>arXiv:2506.23325</code>); FireRedTeam. <em>FireRedTTS-2</em> (<code>arXiv:2509.02020</code>).</li>
+<li>Wu H., et al. <em>Codec-SUPERB</em> (<code>arXiv:2402.13071</code>); Mousavi P., et al. <em>DASB: Discrete Audio and Speech Benchmark</em> (<code>arXiv:2406.14294</code>).</li>
+<li>Music, Multilingual &amp; JEPA SSL Landmarks: <em>MERT</em> (<code>arXiv:2306.00107</code>); <em>MuQ</em> (<code>arXiv:2501.01108</code>); <em>CLaMP 2/3</em> (<code>arXiv:2410.13267</code>, <code>2502.10362</code>); <em>Google USM</em> (<code>arXiv:2303.01037</code>); <em>XLS-R</em> (<code>arXiv:2111.09296</code>); <em>MMS</em> (<code>arXiv:2305.13516</code>); <em>Omnilingual ASR</em> (<code>arXiv:2511.09690</code>); <em>Audio-JEPA</em> (<code>arXiv:2507.02915</code>); <em>WavJEPA</em> (<code>arXiv:2509.23238</code>); <em>Whisper-AT</em> (<code>arXiv:2307.03183</code>); <em>Sylber</em> (<code>arXiv:2410.07168</code>); <em>SPARC</em> (<code>arXiv:2406.12998</code>).</li>
 </ol>
     </div>
     
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -1027,6 +1171,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1059,11 +1205,11 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1074,6 +1220,44 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1108,12 +1292,19 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1132,12 +1323,23 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1155,6 +1357,60 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1164,9 +1420,11 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1206,7 +1464,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1247,21 +1505,48 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1280,6 +1565,240 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

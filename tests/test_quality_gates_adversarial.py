@@ -2,7 +2,7 @@
 
 Covers:
 1. `scripts/portable_figure_report_checks.py` positive baseline (143 ZH, 143 EN, 88 reports,
-   37 oracles, 555 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+   37 oracles, 581 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
@@ -75,22 +76,22 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(verified["en_concept_figures"], 55)
         self.assertEqual(verified["reports"], 88)
         self.assertEqual(verified["report_oracles"], 37)
-        self.assertEqual(verified["numeric_schema_paths"], 555)
+        self.assertEqual(verified["numeric_schema_paths"], 581)
         self.assertGreaterEqual(verified["live_digests_checked"], 1500)
 
-    def test_negative_rejects_stale_fig56_4p36_value(self) -> None:
+    def test_negative_rejects_stale_fig56_4p46_value(self) -> None:
         contract = pfrc.CONTRACTS_BY_NUMBER[56]
         assert contract.report_path is not None
         report_path = ROOT / contract.report_path
         report = strict_json_loads(report_path.read_bytes())
 
-        # Unmodified report passes cleanly
+        # Unmodified report (live E11-12 4.36%) passes cleanly
         pfrc.validate_single_report(56, copy.deepcopy(report), root=ROOT)
 
-        # Mutated stale 4.36% value MUST be rejected
+        # Mutated stale synthetic 4.46% value MUST be rejected
         stale = copy.deepcopy(report)
-        stale["metrics"]["guarded_final_wer_pct"] = 4.36
-        with self.assertRaisesRegex(ValueError, r"4\.36|4\.46"):
+        stale["metrics"]["guarded_final_wer_pct"] = 4.46
+        with self.assertRaisesRegex(ValueError, r"4\.46|4\.36"):
             pfrc.validate_single_report(56, stale, root=ROOT)
 
     def test_negative_rejects_nan_infinity_and_duplicate_json_key(self) -> None:
@@ -246,7 +247,8 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
         payload = strict_json_loads(proc.stdout)
         self.assertTrue(payload["lockfile_valid"])
         self.assertEqual(payload["lockfile_errors"], [])
-        self.assertGreaterEqual(payload["summary"]["pinned"], 135)
+        self.assertGreaterEqual(payload["summary"]["pinned"], 247)
+        self.assertEqual(payload["summary"]["unverified_upstream"], 0)
 
         sha_re = re.compile(r"^[0-9a-f]{40}$")
         pinned_entries = [r for r in payload["repositories"] if r["fetch_status"] == "pinned"]
@@ -282,6 +284,76 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
         proc_opt_in = self._run_fetcher("--dry-run", "--project", sample_id, "--allow-non-commercial")
         self.assertEqual(proc_opt_in.returncode, 0, msg=proc_opt_in.stderr)
 
+    def test_refuses_strong_copyleft_without_opt_in_and_requires_fetch_disabled(self) -> None:
+        self.assertIn("strong_copyleft", fetch_upstreams.VALID_LICENSE_TIERS)
+
+        # CLI tier refusal without --allow-copyleft (even if --allow-non-commercial is passed)
+        for extra in ((), ("--allow-non-commercial",)):
+            with self.subTest(extra=extra):
+                proc_tier = self._run_fetcher("--dry-run", "--tier", "strong_copyleft", *extra)
+                self.assertNotEqual(proc_tier.returncode, 0)
+                self.assertIn("REFUSED", proc_tier.stderr)
+                self.assertIn("--allow-copyleft", proc_tier.stderr)
+
+        # CLI dry-run succeeds when --allow-copyleft is explicitly provided
+        proc_opt_in = self._run_fetcher("--dry-run", "--tier", "strong_copyleft", "--allow-copyleft")
+        self.assertEqual(proc_opt_in.returncode, 0, msg=proc_opt_in.stderr)
+
+        # W8-03 [P1-02] & [P1-03]: C4-07 (AGPL-3.0 split) and C7-14 (L14 no root LICENSE) must fail closed
+        proc_c4_07 = self._run_fetcher("--dry-run", "--ids", "C4-07")
+        self.assertNotEqual(proc_c4_07.returncode, 0)
+        self.assertIn("REFUSED", proc_c4_07.stderr)
+        self.assertIn("--allow-copyleft", proc_c4_07.stderr)
+
+        proc_c7_14 = self._run_fetcher("--dry-run", "--ids", "C7-14")
+        self.assertNotEqual(proc_c7_14.returncode, 0)
+        self.assertIn("REFUSED", proc_c7_14.stderr)
+        self.assertIn("--allow-non-commercial", proc_c7_14.stderr)
+
+        base_entry = {
+            "id": "C9-99",
+            "category": "Cat 9 · Voice Conversion & Editing",
+            "name": "Plachtaa/seed-vc",
+            "org": "Plachtaa",
+            "url": "https://github.com/Plachtaa/seed-vc",
+            "code_license": "GPL-3.0",
+            "weight_license": "GPL-3.0",
+            "license_tier": "strong_copyleft",
+            "fetch_status": "pinned",
+            "fetch_enabled": False,
+            "commit_sha": "a" * 40,
+            "commit_verified_date": "2026-12-08",
+            "entrypoints": ["README.md"],
+        }
+
+        # Lockfile validation requires fetch_enabled=False on strong_copyleft entries
+        self.assertEqual(fetch_upstreams.validate_entry(base_entry), [])
+        bad_enabled = {**base_entry, "fetch_enabled": True}
+        val_errors = fetch_upstreams.validate_entry(bad_enabled)
+        self.assertTrue(
+            any("strong_copyleft" in err and "fetch_enabled" in err for err in val_errors),
+            f"Expected strong_copyleft fetch_enabled rejection, got {val_errors}",
+        )
+
+        # Policy function & fetch_entry refuse without allow_copyleft=True (even with allow_non_commercial=True)
+        for allow_nc in (False, True):
+            refusal = fetch_upstreams.check_fetch_policy(
+                base_entry, allow_non_commercial=allow_nc, allow_copyleft=False
+            )
+            self.assertIsNotNone(refusal)
+            self.assertIn("REFUSED", refusal)
+            self.assertIn("--allow-copyleft", refusal)
+        with tempfile.TemporaryDirectory(prefix="omni-strong-copyleft-") as tmp:
+            with self.assertRaisesRegex(ValueError, r"REFUSED"):
+                fetch_upstreams.fetch_entry(
+                    base_entry, Path(tmp), allow_non_commercial=True, allow_copyleft=False
+                )
+
+        # Explicit allow_copyleft=True clears policy check
+        self.assertIsNone(
+            fetch_upstreams.check_fetch_policy(base_entry, allow_non_commercial=False, allow_copyleft=True)
+        )
+
     def test_refuses_closed_api_metadata_only_unconditionally(self) -> None:
         for extra in ((), ("--allow-non-commercial",)):
             with self.subTest(extra=extra):
@@ -307,22 +379,82 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
                 fetch_upstreams.fetch_entry(closed_entry, Path(tmp), allow_non_commercial=True)
 
     def test_refuses_unverified_upstream_entries_cleanly(self) -> None:
+        # Live lockfile must be 100% pinned (247/247) with zero unverified_upstream entries
         _data, by_id, errors = fetch_upstreams.load_lockfile(LOCK_FILE)
         self.assertEqual(errors, [])
+        self.assertEqual(len(by_id), 247)
         unverified = [e for e in by_id.values() if e["fetch_status"] == "unverified_upstream"]
-        self.assertTrue(unverified, "Expected unverified_upstream entries in lockfile")
+        self.assertEqual(unverified, [], f"Expected 0 unverified_upstream entries in live lockfile, got {unverified}")
 
-        for entry in unverified:
-            self.assertIsNone(entry["commit_sha"])
-            self.assertFalse(entry["fetch_enabled"])
-            refusal = fetch_upstreams.check_fetch_policy(entry, allow_non_commercial=True)
-            self.assertIsNotNone(refusal)
-            self.assertIn("unverified_upstream", refusal)
+        # Verify unverified_upstream validation and refusal via a synthetic temporary lockfile fixture
+        synthetic_entry = {
+            "id": "C9-98",
+            "category": "Cat 9: Synthetic Verification Fixture",
+            "name": "example/unverified-audio-repo",
+            "org": "Example Lab",
+            "url": "https://github.com/example/unverified-audio-repo",
+            "code_license": "MIT",
+            "weight_license": "MIT",
+            "license_tier": "permissive",
+            "fetch_status": "unverified_upstream",
+            "fetch_enabled": False,
+            "commit_sha": None,
+            "commit_verified_date": "2026-12-08",
+            "unverified_reason": "synthetic test fixture without pinned SHA",
+            "entrypoints": ["README.md"],
+        }
+        self.assertEqual(fetch_upstreams.validate_entry(synthetic_entry), [])
+        self.assertTrue(
+            fetch_upstreams.validate_entry({**synthetic_entry, "fetch_enabled": True}),
+            "unverified_upstream entry with fetch_enabled=True must fail validation",
+        )
+        self.assertTrue(
+            fetch_upstreams.validate_entry({**synthetic_entry, "commit_sha": "a" * 40}),
+            "unverified_upstream entry with non-null commit_sha must fail validation",
+        )
 
-        sample_id = str(unverified[0]["id"])
-        proc = self._run_fetcher("--dry-run", "--project", sample_id, "--allow-non-commercial")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("unverified_upstream", proc.stderr)
+        refusal = fetch_upstreams.check_fetch_policy(
+            synthetic_entry, allow_non_commercial=True, allow_copyleft=True
+        )
+        self.assertIsNotNone(refusal)
+        self.assertIn("unverified_upstream", refusal)
+
+        with tempfile.TemporaryDirectory(prefix="omni-unverified-") as tmp:
+            tmp_dir = Path(tmp)
+            with self.assertRaisesRegex(ValueError, r"unverified_upstream"):
+                fetch_upstreams.fetch_entry(
+                    synthetic_entry, tmp_dir, allow_non_commercial=True, allow_copyleft=True
+                )
+
+            tmp_lock = tmp_dir / "SOURCES.lock.json"
+            tmp_lock.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "2.1",
+                        "verified_date": "2026-12-08",
+                        "commit_verified_date": "2026-12-08",
+                        "total_repositories": 1,
+                        "repositories": [synthetic_entry],
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            _, loaded_by_id, load_errors = fetch_upstreams.load_lockfile(tmp_lock)
+            self.assertEqual(load_errors, [])
+            self.assertIn("C9-98", loaded_by_id)
+
+            import io
+            from contextlib import redirect_stderr, redirect_stdout
+
+            out_buf, err_buf = io.StringIO(), io.StringIO()
+            with mock.patch.object(fetch_upstreams, "LOCK_FILE", tmp_lock):
+                with redirect_stdout(out_buf), redirect_stderr(err_buf):
+                    rc = fetch_upstreams.main(
+                        ["--dry-run", "--project", "C9-98", "--allow-non-commercial", "--allow-copyleft"]
+                    )
+            self.assertNotEqual(rc, 0)
+            self.assertIn("unverified_upstream", err_buf.getvalue())
 
     def test_sparse_binary_exclusions_and_git_lfs_skip_smudge(self) -> None:
         exclusions = [p for p in fetch_upstreams.sparse_patterns({}) if p.startswith("!**/")]
@@ -369,9 +501,9 @@ class TestPortablePublicationCheckGates(unittest.TestCase):
     def test_generate_readme_svgs_check(self) -> None:
         self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "generate_readme_svgs.py"), "--check"])
 
-    def test_language_bars_check_78_docs(self) -> None:
+    def test_language_bars_check_82_docs(self) -> None:
         proc = self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "language_bars.py"), "--check"])
-        self.assertIn("78", proc.stdout)
+        self.assertIn("82", proc.stdout)
 
     def test_chapter_anchors_check(self) -> None:
         self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "chapter_anchors.py"), "--check"])

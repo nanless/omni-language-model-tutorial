@@ -42,8 +42,8 @@
   button.ce-btn:hover { background:#FBE8E3; border-color:var(--b); color:#641F0E; }
   button.ce-btn[aria-pressed="true"] { background:var(--b); border-color:var(--b); color:#fff; }
   .subsys-box { padding:.58rem .75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; margin:.5rem 0; }
-  .subsys-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.88rem; font-weight:660; margin-bottom:.34rem; }
-  .subsys-head span.tag { font-family:ui-monospace,monospace; font-size:.78rem; color:var(--muted); font-weight:600; }
+  .subsys-head { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.88rem; font-weight:660; margin-bottom:.34rem; }
+  .subsys-head span.tag { font-family:ui-monospace,monospace; font-size:.77rem; color:var(--muted); font-weight:600; white-space:nowrap; flex-shrink:0; }
   .slider-block { margin:.55rem 0; padding:.56rem .75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
   .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.88rem; font-weight:620; margin-bottom:.25rem; }
   .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
@@ -61,22 +61,28 @@
   .cmp-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .72rem; }
   .cmp-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
   .cmp-card .k { font-size:.76rem; color:var(--muted); margin:0; }
-  .cmp-card .v { font-size:1.05rem; font-weight:750; font-family:ui-monospace,monospace; margin:.16rem 0; color:var(--ink); }
+  .cmp-card .v { font-size:clamp(.9rem,1.25vw,1.0rem); font-weight:750; font-family:ui-monospace,monospace; margin:.16rem 0; color:var(--ink); }
   .cmp-card.danger .v { color:var(--b); }
   .cmp-card .d { font-size:.76rem; color:var(--muted); margin:0; }
+  #subWall { word-break:keep-all; }
   .note-box { padding:.64rem .86rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.87rem; margin-top:.65rem; line-height:1.54; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
   .viz-grid { display:grid; grid-template-columns:1fr 1fr; gap:.88rem; margin-top:.65rem; }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; }
+  .viz-grid.panel-b-viz { grid-template-columns:0.72fr 1.28fr; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; min-width:0; }
   .viz-cap { font-size:.82rem; font-weight:660; color:var(--muted); margin:0 0 .38rem; }
-  canvas { width:100%; height:252px; display:block; }
+  canvas { display:block; width:100%; height:auto; }
+  #vramCanvas, #quantCanvas { aspect-ratio:520 / 252; }
+  #compassCanvas { aspect-ratio:1 / 1; max-width:276px; margin:0 auto; }
+  #bfmtCanvas { aspect-ratio:520 / 272; }
   canvas.interactive { cursor:crosshair; touch-action:none; }
   .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.32rem; }
   .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.79rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
   details { margin-top:.72rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .86rem; font-size:.87rem; }
   summary { cursor:pointer; font-weight:650; color:var(--a); }
   code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em; background:#EFECE4; padding:.08rem .3rem; border-radius:.22rem; }
-  @media (max-width:820px) { .grid-two, .viz-grid, .cmp-grid, .ce-bar { grid-template-columns:1fr; } .metric-row { grid-template-columns:8.2rem 1fr 5.8rem; } }
+  @media (max-width:820px) { .grid-two, .viz-grid, .viz-grid.panel-b-viz, .cmp-grid, .ce-bar { grid-template-columns:1fr; } .metric-row { grid-template-columns:8.2rem 1fr 5.8rem; } }
+  @media (max-width:520px) { .subsys-head { flex-direction:column; align-items:flex-start; gap:.18rem; } .subsys-head span.tag { white-space:normal; } }
 </style>
 </head>
 <body>
@@ -203,7 +209,7 @@
           <div class="cmp-card" id="cardWall">
             <p class="k" data-i18n="kWall">H100 主瓶颈</p>
             <p class="v" id="valWall">VRAM</p>
-            <p class="d" id="subWall">BW vs 容量</p>
+            <p class="d" id="subWall">显存&nbsp;140 · 带宽&nbsp;359</p>
           </div>
         </div>
 
@@ -315,14 +321,14 @@
       </div>
     </div>
 
-    <div class="viz-grid">
+    <div class="viz-grid panel-b-viz">
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capCompass">(b1) 可拖拽 2D 方位角罗盘（点击或拖动声源 · 箭头为有功声强矢量 I_a）</p>
-        <canvas id="compassCanvas" class="interactive" width="520" height="252" role="img" aria-labelledby="pb-h"></canvas>
+        <canvas id="compassCanvas" class="interactive" width="400" height="400" role="img" aria-labelledby="pb-h"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capBfmt">(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比</p>
-        <canvas id="bfmtCanvas" width="520" height="252" role="img" aria-labelledby="pb-h"></canvas>
+        <canvas id="bfmtCanvas" width="520" height="272" role="img" aria-labelledby="pb-h"></canvas>
       </div>
     </div>
 
@@ -947,7 +953,7 @@ const Lab6 = (function () {
       { lbl: zh ? "当前配置" : "Current", val: sys.h100Streams, col: "#1F5A92", sub: `${sys.bottleneck}` },
       { lbl: zh ? "全 FP16 基线" : "All FP16", val: fp16Ref.h100Streams, col: "#7C8794", sub: `${fp16Ref.totalVram1StreamGib.toFixed(1)}G` },
       { lbl: zh ? "推荐异构(T-Mimi)" : "Rec Hetero", val: recRef.h100Streams, col: "#237263", sub: "PESQ 3.16" },
-      { lbl: zh ? "全 INT4 (禁!)" : "All INT4 (!)", val: all4Ref.h100Streams, col: "#B84A2E", sub: "PESQ 2.32" }
+      { lbl: zh ? "全 INT4 (禁！)" : "All INT4 (!)", val: all4Ref.h100Streams, col: "#B84A2E", sub: "PESQ 2.32" }
     ];
     const maxS = Math.max(50, ...rows.map(r => r.val)) * 1.15;
     rows.forEach((r, idx) => {
@@ -1074,11 +1080,11 @@ const Lab6 = (function () {
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
-    const cx = W * 0.50, cy = H * 0.52;
-    const R = Math.min(W, H) * 0.37;
+    const cx = W * 0.50, cy = H * 0.51;
+    const R = Math.min(W, H) * 0.275;
 
     // Outer rings
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1.3;
     [0.35, 0.70, 1.0].forEach(f => {
       ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke();
     });
@@ -1089,11 +1095,19 @@ const Lab6 = (function () {
     ctx.stroke();
 
     // Cardinal direction labels (AmbiX Right-Handed: +x Front up, +y Left left!)
-    ctx.fillStyle = "#5A554D"; ctx.font = "bold 10.5px monospace";
-    ctx.fillText(zh ? "0° 正前 (+X)" : "0° Front (+X)", cx - 34, cy - R - 11);
-    ctx.fillText(zh ? "±180° 后 (-X)" : "±180° Back (-X)", cx - 38, cy + R + 19);
-    ctx.fillText(zh ? "+90° 左 (+Y)" : "+90° L (+Y)", cx - R - 76, cy + 4);
-    ctx.fillText(zh ? "-90° 右 (-Y)" : "-90° R (-Y)", cx + R + 10, cy + 4);
+    ctx.fillStyle = "#5A554D"; ctx.font = "bold 11.5px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(zh ? "0° 正前 (+X)" : "0° Front (+X)", cx, cy - R - 16);
+    ctx.fillText(zh ? "±180° 后 (-X)" : "±180° Back (-X)", cx, cy + R + 24);
+    ctx.textAlign = "right";
+    ctx.fillText(zh ? "+90° 左" : "+90° L", cx - R - 12, cy - 2);
+    ctx.font = "10.5px monospace";
+    ctx.fillText("(+Y)", cx - R - 12, cy + 13);
+    ctx.textAlign = "left";
+    ctx.font = "bold 11.5px monospace";
+    ctx.fillText(zh ? "-90° 右" : "-90° R", cx + R + 12, cy - 2);
+    ctx.font = "10.5px monospace";
+    ctx.fillText("(-Y)", cx + R + 12, cy + 13);
 
     // Map azimuth phi (0=up, +90=left, -90=right) to canvas (x, y)
     const azToXY = (deg, radScale) => {
@@ -1106,63 +1120,73 @@ const Lab6 = (function () {
     if (!foa.collapsed && Math.abs(Math.abs(foa.azDeg) - 90) > 4) {
       const [sx, sy] = azToXY(foa.azDeg, 1.0);
       const [mx, my] = azToXY(foa.mirrorAz, 1.0);
-      ctx.strokeStyle = "rgba(184, 132, 40, 0.55)"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(184, 132, 40, 0.55)"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(mx, my); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#8C6319"; ctx.font = "9.5px sans-serif";
-      ctx.fillText(zh ? "双耳混淆锥镜像" : "Cone mirror", mx + (mx < cx ? -68 : 8), my + 3);
+      ctx.fillStyle = "#8C6319"; ctx.font = "10.5px sans-serif";
+      ctx.textAlign = mx < cx ? "right" : "left";
+      const labelX = Math.max(82, Math.min(W - 82, mx + (mx < cx ? -8 : 8)));
+      const labelY = Math.abs(my - cy) < 22 ? (my < cy ? my - 14 : my + 20) : (my + 4);
+      ctx.fillText(zh ? "双耳混淆锥镜像" : "Cone mirror", labelX, labelY);
+      ctx.textAlign = "left";
     }
 
     // Listener head at center with nose pointing UP (0° Front) and Left/Right ear ILD indicators
     const earGlowL = foa.collapsed ? 0.2 : Math.max(0.15, Math.min(1.0, 0.5 + foa.ildDb / 14));
     const earGlowR = foa.collapsed ? 0.2 : Math.max(0.15, Math.min(1.0, 0.5 - foa.ildDb / 14));
     ctx.fillStyle = `rgba(31, 90, 146, ${earGlowL})`;
-    ctx.beginPath(); ctx.ellipse(cx - 17, cy, 4.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - 19, cy, 5, 9.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = `rgba(31, 90, 146, ${earGlowR})`;
-    ctx.beginPath(); ctx.ellipse(cx + 17, cy, 4.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 19, cy, 5, 9.5, 0, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = "#EFEAE0"; ctx.strokeStyle = "#262A30"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(cx, cy, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#EFEAE0"; ctx.strokeStyle = "#262A30"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     // Nose triangle
     ctx.fillStyle = "#262A30";
-    ctx.beginPath(); ctx.moveTo(cx, cy - 21); ctx.lineTo(cx - 5, cy - 14); ctx.lineTo(cx + 5, cy - 14); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy - 24); ctx.lineTo(cx - 5.5, cy - 16); ctx.lineTo(cx + 5.5, cy - 16); ctx.closePath(); ctx.fill();
 
     // True source handle on perimeter
     const [srcX, srcY] = azToXY(foa.azDeg, 1.0);
     ctx.fillStyle = foa.collapsed ? "#9A9386" : "#1F5A92";
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(srcX, srcY, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(srcX, srcY, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     // Active Intensity Vector I_a arrow!
     if (foa.collapsed) {
       // Intensity vector vanishes completely -> red collapsed dot at head center!
-      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.moveTo(cx - 9, cy - 9); ctx.lineTo(cx + 9, cy + 9);
-      ctx.moveTo(cx + 9, cy - 9); ctx.lineTo(cx - 9, cy + 9);
+      ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 10, cy + 10);
+      ctx.moveTo(cx + 10, cy - 10); ctx.lineTo(cx - 10, cy + 10);
       ctx.stroke();
-      ctx.fillStyle = "#B84A2E"; ctx.font = "bold 11px sans-serif";
-      ctx.fillText(zh ? "I_a = (0,0,0) · 声像坍缩正中!" : "I_a = (0,0,0) · Center Collapse!", 12, 20);
+      ctx.fillStyle = "#B84A2E"; ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(zh ? "I_a = (0,0,0) · 声像坍缩正中！" : "I_a = (0,0,0) · Center Collapse!", cx, 24);
+      ctx.textAlign = "left";
     } else {
       const horizLen = Math.hypot(foa.Ia[0], foa.Ia[1]);
-      const [ix, iy] = azToXY(foa.estAzDeg, Math.max(0.18, horizLen * 0.88));
-      ctx.strokeStyle = "#237263"; ctx.lineWidth = 3.2;
+      const [ix, iy] = azToXY(foa.estAzDeg, Math.max(0.20, horizLen * 0.88));
+      ctx.strokeStyle = "#237263"; ctx.lineWidth = 3.4;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ix, iy); ctx.stroke();
       // Arrowhead
       const ang = Math.atan2(iy - cy, ix - cx);
       ctx.fillStyle = "#237263";
       ctx.beginPath();
       ctx.moveTo(ix, iy);
-      ctx.lineTo(ix - 11 * Math.cos(ang - 0.42), iy - 11 * Math.sin(ang - 0.42));
-      ctx.lineTo(ix - 11 * Math.cos(ang + 0.42), iy - 11 * Math.sin(ang + 0.42));
+      ctx.lineTo(ix - 12 * Math.cos(ang - 0.42), iy - 12 * Math.sin(ang - 0.42));
+      ctx.lineTo(ix - 12 * Math.cos(ang + 0.42), iy - 12 * Math.sin(ang + 0.42));
       ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = "#237263"; ctx.font = "bold 10.5px monospace";
-      ctx.fillText(`I_a → φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}°`, 12, 20);
+      ctx.fillStyle = "#237263"; ctx.font = "bold 12px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`I_a → φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}°`, cx, 24);
+      ctx.textAlign = "left";
     }
 
-    ctx.fillStyle = "#5A554D"; ctx.font = "10px sans-serif";
-    ctx.fillText(zh ? "提示：直接点击或拖动罗盘移动声源" : "Tip: Click/drag compass to move source", 12, H - 8);
+    ctx.fillStyle = "#5A554D"; ctx.font = "11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(zh ? "提示：直接点击或拖动罗盘移动声源" : "Tip: Click/drag compass to move source", cx, H - 14);
+    ctx.textAlign = "left";
   }
 
   function drawBfmtCanvas(foa, bin) {
@@ -1182,7 +1206,7 @@ const Lab6 = (function () {
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "AmbiX B-Format 4 通道增益" : "AmbiX B-Format 4-Ch Gains", 10, 16);
 
-    const padL = 34, padR = 12, top = 30, bot = H - 28;
+    const padL = 34, padR = 12, top = 30, bot = H - 34;
     const zeroY = top + (bot - top) * 0.50;
     const scaleY = (bot - top) * 0.42;
     ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1.1;
@@ -1211,14 +1235,16 @@ const Lab6 = (function () {
       } else {
         ctx.fillRect(cx - bw / 2, zeroY, bw, -bh);
       }
+      ctx.textAlign = "center";
       ctx.fillStyle = "#181B1F"; ctx.font = "9.5px monospace";
-      ctx.fillText(c.val.toFixed(2), cx - 14, bh >= 0 ? (zeroY - bh - 5) : (zeroY - bh + 11));
+      ctx.fillText(c.val.toFixed(2), cx, bh >= 0 ? (zeroY - bh - 5) : (zeroY - bh + 11));
       ctx.fillStyle = "#5A554D";
-      ctx.fillText(c.lbl, cx - 18, H - 10);
+      ctx.fillText(c.lbl, cx, H - 12);
     });
+    ctx.textAlign = "left";
 
     // RIGHT: Binaural Left vs Right Ear RMS (dBFS)
-    const rL = midX + 26, rR = 14, rTop = 36, rBot = H - 34;
+    const rL = midX + 26, rR = 14, rTop = 36, rBot = H - 56;
     const rw = W - rL - rR;
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "双耳合成电平 (dBFS)" : "Binaural L/R RMS (dBFS)", midX + 12, 16);
@@ -1236,6 +1262,7 @@ const Lab6 = (function () {
       { lbl: zh ? "左耳 L" : "Left L", db: bin.rmsLDbfs, col: foa.collapsed ? "#B84A2E" : "#1F5A92" },
       { lbl: zh ? "右耳 R" : "Right R", db: bin.rmsRDbfs, col: foa.collapsed ? "#B84A2E" : "#237263" }
     ];
+    ctx.textAlign = "center";
     ears.forEach((e, idx) => {
       const cx = rL + rw * (idx === 0 ? 0.30 : 0.72);
       const bw = 42;
@@ -1243,9 +1270,9 @@ const Lab6 = (function () {
       ctx.fillStyle = e.col;
       ctx.fillRect(cx - bw / 2, y, bw, rBot - y);
       ctx.fillStyle = "#181B1F"; ctx.font = "bold 9.5px monospace";
-      ctx.fillText(`${e.db.toFixed(1)}`, cx - 16, y - 5);
+      ctx.fillText(`${e.db.toFixed(1)}`, cx, y - 5);
       ctx.fillStyle = "#5A554D"; ctx.font = "10px sans-serif";
-      ctx.fillText(e.lbl, cx - 16, H - 14);
+      ctx.fillText(e.lbl, cx, rBot + 16);
     });
 
     ctx.fillStyle = foa.collapsed ? "#B84A2E" : "#237263";
@@ -1253,8 +1280,9 @@ const Lab6 = (function () {
     const diffDb = bin.rmsLDbfs - bin.rmsRDbfs;
     ctx.fillText(
       foa.collapsed ? "L === R (Δ=0.00 dB)" : `Δ(L-R)=${diffDb >= 0 ? "+" : ""}${diffDb.toFixed(2)} dB`,
-      rL + 10, H - 2
+      rL + rw * 0.5, H - 12
     );
+    ctx.textAlign = "left";
   }
 
   function updatePanelA(rebuildAudio) {
@@ -1289,16 +1317,18 @@ const Lab6 = (function () {
     // Cards
     const blindspot = state.llmPrec === "int4";
     document.getElementById("valLex").textContent = `${sys.llmMetrics.lexDelta >= 0 ? "+" : ""}${sys.llmMetrics.lexDelta.toFixed(2)}`;
-    document.getElementById("subLex").textContent = blindspot ? (zh ? "词义盲点! SER -10pp" : "Blindspot! SER -10pp") : "arXiv:2609.26823";
+    document.getElementById("subLex").textContent = blindspot ? (zh ? "词义盲点！SER -10pp" : "Blindspot! SER -10pp") : "arXiv:2609.26823";
     document.getElementById("cardLex").className = blindspot ? "cmp-card danger" : "cmp-card";
 
     const encBad = state.encPrec === "int4";
     document.getElementById("valFric").textContent = `+${sys.encMetrics.werDelta.toFixed(1)} pp`;
-    document.getElementById("subFric").textContent = encBad ? (zh ? "高频擦音受损!" : "Fricatives crushed!") : (zh ? "擦音保真" : "Clean fricatives");
+    document.getElementById("subFric").textContent = encBad ? (zh ? "高频擦音受损！" : "Fricatives crushed!") : (zh ? "擦音保真" : "Clean fricatives");
     document.getElementById("cardFric").className = encBad ? "cmp-card danger" : "cmp-card";
 
     document.getElementById("valWall").textContent = sys.bottleneck;
-    document.getElementById("subWall").textContent = `V:${sys.cMaxVram} / B:${sys.cMaxBw}`;
+    document.getElementById("subWall").textContent = zh
+      ? `显存\u00A0${sys.cMaxVram} · 带宽\u00A0${sys.cMaxBw}`
+      : `VRAM\u00A0${sys.cMaxVram} · BW\u00A0${sys.cMaxBw}`;
     document.getElementById("cardWall").className = sys.h100Streams < 20 ? "cmp-card danger" : "cmp-card";
 
     // Diagnostic box
@@ -1355,7 +1385,7 @@ const Lab6 = (function () {
     document.getElementById("elVal").textContent = `${state.elDeg >= 0 ? "+" : ""}${Math.round(state.elDeg)}°`;
 
     document.getElementById("pbBadge").textContent = foa.collapsed
-      ? (zh ? "单声道混缩 · I_a=0 · 空间坍缩!" : "Mono Downmix · I_a=0 · Collapsed!")
+      ? (zh ? "单声道混缩 · I_a=0 · 空间坍缩！" : "Mono Downmix · I_a=0 · Collapsed!")
       : `AmbiX FOA · φ=${foa.azDeg >= 0 ? "+" : ""}${foa.azDeg.toFixed(0)}° · ||I_a||/E=${foa.normIntensityRatio.toFixed(2)}`;
 
     document.getElementById("outDoa").textContent = foa.collapsed
@@ -1381,7 +1411,7 @@ const Lab6 = (function () {
 
     document.getElementById("valFisher").textContent = foa.collapsed ? "0.000" : "Full 3D";
     document.getElementById("subFisher").textContent = foa.collapsed
-      ? (zh ? "方位互信息=0!" : "Mutual info = 0!")
+      ? (zh ? "方位互信息=0！" : "Mutual info = 0!")
       : (zh ? `打破 ${Math.round(foa.mirrorAz)}° 混淆锥` : `Breaks ${Math.round(foa.mirrorAz)}° cone`);
     document.getElementById("cardFisher").className = foa.collapsed ? "cmp-card danger" : "cmp-card";
 
@@ -1448,7 +1478,7 @@ const Lab6 = (function () {
     const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
     const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
     const cx = canvas.width * 0.50;
-    const cy = canvas.height * 0.52;
+    const cy = canvas.height * 0.51;
     const dx = px - cx;
     const dy = py - cy;
     // 0° = up (dy < 0), +90° = left (dx < 0), -90° = right (dx > 0)

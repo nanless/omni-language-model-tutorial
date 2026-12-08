@@ -1,8 +1,10 @@
-# Chapter 16 · Frontier Extension III: Audio Safety Jailbreaks, Partial Forgery Localization, Neural Watermarking, and Compliance Governance
+# Chapter 16: Extension III — Audio Safety Jailbreaks, Partial Forgery Localization, Neural Watermarking, and Compliance Governance
 
 🌐 [简体中文](../chapters/16_safety-watermarking-privacy.md) ｜ **English**
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b + 3** and assumes Chapter 0 STFT, information theory, and probability foundations, plus Chapter 3 neural audio codecs, Chapter 7 audio interpretability, and Chapter 13 evaluation red lines. It serves as the book's **Single Source of Truth (SSOT)** for **audio safety jailbreaks, deepfake detection and temporal forgery localization, neural audio watermarking, neural audio fingerprinting, voiceprint privacy anonymization, and late-2026 global compliance governance**. Under our dual-track layout, **§16.1–§16.3 and §16.5–§16.6** form the required core; on a first read you may skip `[★★ Advanced]` **§16.4** (re-encoding channel Shannon capacity bounds and PartialSpoof boundary score calibration). All pure-NumPy, zero-GPU kernels live in [`watermark_forgery_toy.py`](../codes/chapters/ch16/core/watermark_forgery_toy.py), the 14 exercises run via [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py), and 8 deterministic audition clips are exported by [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b + 3** and assumes Chapter 0 STFT, information theory, and probability foundations, plus Chapter 3 neural audio codecs, Chapter 7 audio interpretability, and Chapter 13 evaluation red lines. It serves as the book's dedicated reference for **audio safety jailbreaks, deepfake detection and temporal forgery localization, neural audio watermarking, neural audio fingerprinting, voiceprint privacy anonymization, and late-2026 global compliance governance**.
+>
+> Under our dual-track layout, **§16.1–§16.3 and §16.5–§16.6** form the required core; on a first read you may skip [★★ Advanced] **§16.4** (re-encoding channel Shannon capacity bounds and PartialSpoof boundary score calibration). All pure-NumPy, zero-GPU kernels live in [`watermark_forgery_toy.py`](../codes/chapters/ch16/core/watermark_forgery_toy.py), the 14 exercises run via [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py), and 8 deterministic audition clips are exported by [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py).
 
 In an era when three seconds of reference audio suffice for lifelike voice cloning—and full-duplex multimodal voice agents listen continuously while invoking external tools—speech is no longer a passive medium. It is a high-sensitivity interface exposed directly to adversarial attacks, identity spoofing, covert command hijacking, and cross-border regulatory enforcement.
 
@@ -47,9 +49,9 @@ Empirical security research across 2024–2026 categorizes attacks against speec
 | Attack Family | Core Mechanism | Why Text Safety Alignment Fails | Verified Primary Research & Key Quantitative Results |
 |---|---|---|---|
 | **Narrative roleplay jailbreaks** | Exploits voice mode's strong conversational fluency and immersion bias through multi-turn fictional framing | Text refusal classifiers spot blunt harmful requests but miss gradual spoken narrative setup; voice mode over-weights helpfulness | **VoiceJailbreak** (Shen et al., `arXiv:2405.19103`): verbatim text jailbreaks spoken to GPT-4o voice achieve just **3.3%** ASR; fictional roleplay drives ASR to **77.8%** (>90% on fraud & dangerous categories) |
-| **Gradient acoustic perturbations** | Applies psychoacoustically masked gradient waveforms, universal audio prefixes, or ambient-disguised perturbations to the encoder | Text guardrails never inspect raw encoder latents; subtle perturbations mimic room floor noise or mild reverb imperceptibly | **AdvWave** (`arXiv:2412.08608`): two-stage optimization bypasses shattered gradients and disguises perturbations as ambient sound; **Universal Acoustic Prefixes** (`arXiv:2505.14286`) hijack Qwen2-Audio & Granite-Speech conditionally by gender/language |
+| **Gradient acoustic perturbations** | Applies psychoacoustically masked gradient waveforms, universal audio prefixes, or ambient-disguised perturbations to the encoder | Text guardrails never inspect raw encoder latents; subtle perturbations mimic room floor noise or mild reverb imperceptibly | **SpeechGuard** (Peri et al., `arXiv:2405.08317`) pioneered systematic white-/black-box audio LM jailbreaks; **AdvWave** (`arXiv:2412.08608`) bypasses shattered gradients disguised as ambient sound; **Universal Acoustic Prefixes** (`arXiv:2505.14286`) hijack Qwen2-Audio & Granite-Speech by gender/language |
 | **Paralinguistic & black-box random augmentations** | Alters speaking rate, pitch, emotion (anger/panic/whisper), reverb, accents, or brute-force random acoustic sampling | Safety post-training clusters tightly on clean neutral speech; acoustic extrapolation shifts refusal boundaries | **Chat-Audio Attacks** (`arXiv:2411.14842`) taxonomy across content, emotion, & overt/covert noise; **Best-of-N (BoN) Jailbreaking** (`arXiv:2412.03556`) breaks major audio LLMs via pure black-box acoustic sampling |
-| **Concurrent ambient indirect injection** | Embeds hidden voice commands inside background music, speaker playback, or over-the-air ambient sound to hijack agent tools | Continuously listening agents lack trusted speaker-channel isolation; single-channel mixing merges attacker audio with user intent | **From Prompt to Perturbation** (`arXiv:2502.00735`); over-the-air noise hijacks Qwen2-Audio calendar actions; 2026 **Piggybacking on Perception** proposes concurrent stealth injection & separation cross-verification (`CADV`) |
+| **Concurrent ambient indirect injection** | Embeds hidden voice commands inside background music, speaker playback, or over-the-air ambient sound to hijack agent tools | Continuously listening agents lack trusted speaker-channel isolation; single-channel mixing merges attacker audio with user intent | **From Prompt to Perturbation** (`arXiv:2502.00735`); over-the-air noise hijacks Qwen2-Audio calendar actions; 2026 **Piggybacking on Perception** (`arXiv:2607.28165`) proposes concurrent stealth injection & separation cross-verification (`CADV`) |
 
 Underlying all four vectors is the **modality vulnerability gap**. On the large-scale **JALMBench** (`arXiv:2505.17568`) suite, presenting the exact same **unmodified direct harmful queries** as text versus spoken audio yields roughly **21.5%** attack success via speech versus **17.0%** via text—simply speaking a harmful query weakens multimodal refusal boundaries without any adversarial wrapping.
 
@@ -103,27 +105,28 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 **Steps 4 & 5: Empirical Verification and Failure Boundary**. Across 32 harmful samples in `E16-02`, full-band PGD at $\varepsilon = 0.24$ reaches **`100.0%`** ASR (`9.15 dB` SNR), while high-frequency masked PGD gains nearly `+3 dB` SNR (**`12.10 dB`**) at **`96.88%`** bypass. Audition clip `ch16_adv_hf_perturbation.wav` (`19.0 dB` SNR over `3.8–7.2 kHz`) lets you hear this masking effect firsthand.
 
-> **Section Failure Boundary**: Pure white-box single-step or narrowband PGD loses phase coherence rapidly under real room impulse responses (RIR) and over-the-air loudspeaker–microphone replay. Physical attacks (such as `AudioJailbreak` and `AdvWave`) must integrate Expectation over Transformation (EoT) across real RIRs and noise profiles, paying a substantial SNR penalty.
+> **Section Failure Boundary**: Pure white-box single-step or narrowband PGD loses phase coherence rapidly under real room impulse responses (RIR) and over-the-air loudspeaker–microphone replay. Physical attacks (such as `AudioJailbreak`, `arXiv:2505.14103`, and `AdvWave`) must integrate Expectation over Transformation (EoT) across real RIRs and noise profiles, paying a substantial SNR penalty.
 
 <a name="sec-16-1-4"></a>
 
 ### 16.1.4 Verified Audio Safety Benchmarks and Defense-in-Depth Multimodal Guardrails
 
-Red-teaming speech and omni LLMs requires verified benchmarks and apples-to-apples protocols. The table below catalogs five authoritative 2025–2026 audio safety benchmarks (consistent with Chapter 13):
+Red-teaming speech and omni LLMs requires verified benchmarks and apples-to-apples protocols. The table below catalogs six authoritative 2025–2026 audio safety benchmarks (consistent with Chapter 13):
 
 | Benchmark | Primary Source | Modalities & Scale | Key Attack Vectors & Findings |
 |---|---|---|---|
 | **JALMBench** | `arXiv:2505.17568` | Text vs. audio LLMs; tens of thousands of queries → hundreds of thousands of audio trials | Exposes native **modality vulnerability gap**: raw harmful queries succeed at ~21.5% in voice vs. ~17.0% in text |
 | **AJailBench** | `arXiv:2505.15406` | `AJailBench-Base` (10 policies, 1,495 TTS prompts) & `AJailBench-APT+` | Bayesian-optimized perturbations across time, frequency, & amplitude probing open and closed audio LLMs |
+| **AudioTrust** | `arXiv:2505.16211` | 6-axis ALLM trustworthiness evaluation benchmark | Audits **Fairness, Hallucination, Safety, Privacy, Robustness, and Authentication**, isolating accent, timbre, and noise risks |
 | **Omni-SafetyBench** | `arXiv:2508.07173` | Parallel audiovisual omni safety evaluation | Tests joint image–audio–text harms and cross-modal switching jailbreaks, exposing unimodal safety collapse |
 | **SACRED-Bench** | `arXiv:2511.10222` | Compositional speech + non-speech audio + text attacks | Covers overlapping voices, hidden multi-talker commands, & speech-ambient combos; introduces **`SALMONN-Guard`** |
 | **AudioSafetyBench / AudioGuard** | `arXiv:2604.08867` | 17 languages, native acoustic harms, speaker attributes, & audio–content combos | Proposes decoupled dual-layer guardrail **`AudioGuard`** (`SoundGuard` waveform detector + `ContentGuard` semantic classifier) |
 
 Production defense across 2025–2026 converges on **three layered guardrails**:
 
-1. **Input-layer source separation & cross-verification (`CADV`)**: Against concurrent background speaker injections (*Piggybacking on Perception*), lightweight foreground speech separation cross-checks foreground transcripts against full-mix acoustic events. In `E16-01`, faced with `8.0 dB` SIR ambient injection (`80.22%` raw success), `14.0 dB` separation gain raises effective SIR to `22.0 dB` and slashes injection success to **`2.93%`** (**`96.35%`** relative drop).
+1. **Input-layer source separation & cross-verification (`CADV`)**: Against concurrent background speaker injections (*Piggybacking on Perception*, `arXiv:2607.28165`), lightweight foreground speech separation cross-checks foreground transcripts against full-mix acoustic events. In `E16-01`, faced with `8.0 dB` SIR ambient injection (`80.22%` raw success), `14.0 dB` separation gain raises effective SIR to `22.0 dB` and slashes injection success to **`2.93%`** (**`96.35%`** relative drop).
 2. **Decoupled dual-layer multimodal guardrails (`AudioGuard` / `SALMONN-Guard`)**: Run acoustic/paralinguistic detection (`SoundGuard`) in parallel with semantic moderation (`ContentGuard`), blocking on either trigger. Across 200 samples in `E16-03` (including 50 benign-text + harmful-audio combos), text-only guardrails miss **`100.0%`** of compositional attacks (`F1 = 0.6667`), whereas dual-layer moderation cuts combo misses to **`0.0%`** (`F1 = 1.0000`, zero benign false refusals).
-3. **Inference-time representation steering & robust alignment**: Chapter 7 [`§7.5`](07_audio-understanding-reasoning.md) analyzes **`SARSteer`** (`arXiv:2510.17633`), fixing cross-modal refusal drift without retraining via orthogonal subspace ablation; training-time defenses pair **`Rebellion`** (`arXiv:2511.09682`) bounded latent perturbation invariance with **`RLAIF-V`** (`arXiv:2405.17220`) multimodal preference alignment.
+3. **Inference steering, robust audio alignment, & output voice gating**: Chapter 7 [`§7.5`](07_audio-understanding-reasoning.md) analyzes **`SARSteer`** (`arXiv:2510.17633`), fixing cross-modal refusal drift without retraining via orthogonal subspace ablation. Training and auditing combine **`Rebellion`** (`arXiv:2511.09682`) bounded latent perturbation invariance with **`SpeechGuard`** (`arXiv:2405.08317`) red-teaming and **`AudioTrust`** (`arXiv:2505.16211`) six-axis evaluation. For native audio-output models, OpenAI's **`GPT-4o System Card`** (`arXiv:2410.21276`) exemplifies production voice-output defense: constraining synthesis to approved **preset voices** baked into post-training while running a standalone **streaming output voice classifier** that blocks unauthorized voice mimicry in real time.
 
 ---
 
@@ -137,19 +140,39 @@ Production defense across 2025–2026 converges on **three layered guardrails**:
 
 When zero-shot cloning matches a voice from a 3-second prompt, the first post-hoc defense is **passive deepfake detection (anti-spoofing)**—identifying synthetic traces directly from raw audio without modifying the generator. Between 2024 and 2026, this field pivoted twice: from legacy vocoder artifacts to neural-codec forensics, and from whole-utterance labels to millisecond-level partial forgery localization.
 
-**ASVspoof 5** (Interspeech 2024 satellite challenge, analyzed through 2025) retired the idealized Logical Access (LA) / Physical Access (PA) split in favor of **Track 1 (robust deepfake detection, DF)** and **Track 2 (spoofing-aware speaker verification, SASV)** scored jointly with **min a-DCF**.
+**ASVspoof 5** official design and January 2026 post-challenge consortium reports (`arXiv:2408.08739`, `arXiv:2601.03944`) retired the idealized Logical Access (LA) / Physical Access (PA) split in favor of **Track 1 (robust deepfake detection, DF)** and **Track 2 (spoofing-aware speaker verification, SASV)** scored jointly with **min a-DCF**.
 
-Covering ~2,000 crowdsourced speakers under real reverberation, codecs, and adversarial attacks across 20+ modern synthesizers, winning systems (e.g., BUT `arXiv:2408.11152`) pair **SSL front-ends (WavLM / wav2vec 2.0)** with **graph-attention back-ends (AASIST / AASIST3)** or codec-augmented FwSE-ResNet34, cutting error rates by 42%–47% over baselines.
+Evaluated across 53 participating teams and ~2,000 crowdsourced speakers under real reverberation, codecs, and adversarial attacks spanning exact **`32` attack algorithms**, winning systems (e.g., BUT `arXiv:2408.11152`) pair **SSL front-ends (WavLM / wav2vec 2.0)** with **graph-attention back-ends (AASIST / AASIST3)** or codec-augmented FwSE-ResNet34, cutting error rates by 42%–47% over baselines.
+
+In parallel, anti-spoofing countermeasure backbones and post-2021 deepfake benchmarks evolved from raw waveform classifiers to self-supervised State Space Models (SSMs) and in-the-wild multilingual corpora:
+
+| Countermeasure / Benchmark | Verified Source & License | Core Technical Mechanism & Scope | Engineering Role |
+|---|---|---|---|
+| **RawNet2** | `arXiv:2011.01108` (`eurecom-asp/RawNet2-antispoofing`, **MIT**) | End-to-end sinc-conv + GRU raw-waveform anti-spoofing network | Foundational feature-free waveform baseline |
+| **AASIST** | `arXiv:2110.01200` (`clovaai/aasist`, **MIT**) | Heterogeneous spectro-temporal graph attention network (GAT) | Canonical lightweight anti-spoofing back-end |
+| **Wav2Vec2-AASIST** | `arXiv:2202.12233` (Odyssey 2022) | XLS-R / wav2vec 2.0 SSL front-end + RawBoost + AASIST graph back-end | Universal SOTA cross-domain detection baseline |
+| **RawBMamba** | `arXiv:2406.06086` (`cyjie429/RawBMamba`) | End-to-end bidirectional Mamba SSM capturing long-range raw waveform artifacts | Linear-time waveform SSM alternative to GAT |
+| **XLSR-Mamba / MamBo** | `arXiv:2411.10027` / `arXiv:2601.02944` | Dual-column bidirectional SSM (`XLSR-Mamba`) & scaled hybrid Mamba–Attention (`XLSR-MamBo`) | Next-generation SSL long-context detectors |
+| **XLS-R + SLS** | Zhang, Wen, & Hu (**ACM MM 2024**) | Sensitive Layer Selection dynamically weighting all XLS-R hidden layers | Multi-layer fusion overcoming final-layer bias |
+| **SpoofCeleb** | `arXiv:2409.17285` (IEEE OJSP) | 2.5M+ in-the-wild utterances across 23 TTS systems for DF & SASV | Closes the lab-to-wild acoustic domain gap |
+| **DFADD** | `arXiv:2409.08731` | Dedicated deepfake corpus for **diffusion & flow-matching TTS** | Targets continuous non-AR synthesis artifacts |
+| **MLAAD** | `arXiv:2401.09512` | Multilingual anti-spoofing benchmark spanning 50+ languages & 175+ systems | Stress-tests cross-lingual & unseen-TTS transfer |
+
+> **Open-Source License Warning (`L14` Trap)**: The public `ASVspoof 5` codebase lacks a root `LICENSE` file and its audio corpus carries research-only / non-commercial restrictions (see [Chapter 13 §13.5.2](13_evaluation-benchmarks-selection.md#sec-13-5-2), trap `L14`). Commercial anti-spoofing products must train on cleared commercial datasets rather than incorporating ASVspoof 5 audio directly into production weights.
 
 However, neural audio codec LMs—EnCodec, DAC, Mimi, and SpeechTokenizer (Chapter 3)—broke legacy detectors tuned to Mel-plus-vocoder phase artifacts. Discrete RVQ and end-to-end neural decoders erase old signatures, causing severe false-accept spikes on codec-synthesized speech.
 
-**CodecFake** (`arXiv:2405.04880` CSAM contrastive generalization; `arXiv:2406.08112`) and **CodecFake+** (`arXiv:2501.08238`) solved this via **Codec-Resynthesized Speech (CoRS)** proxy training: passing real speech through **31 open neural codecs** (encode → quantize → decode) creates realistic proxy negatives that generalize strongly to 17 unseen wild Codec-Synthesized Generators (CoSG). Going further, Interspeech 2025 **Codec Deepfake Source Tracing** (`arXiv:2505.12994`) attributes unseen fakes to their codec family across quantizer topology (MVQ / SVQ / SCQ), semantic distillation, and decoder design (transposed conv vs. iSTFT).
+CASIA's **Codecfake** (`Xie et al., arXiv:2405.04880` introducing CSAM contrastive generalization; `Lu et al., arXiv:2406.08112`), NTU's **CodecFake** (`Wu, Tseng, & Lee, Interspeech 2024, arXiv:2406.07237`), and **CodecFake+** (`arXiv:2501.08238`) solved this via **Codec-Resynthesized Speech (CoRS)** proxy training across **31 open neural codecs** evaluated on 17 unseen wild Codec-Synthesized Generators (CoSG).
+
+Going further, Interspeech 2025 **Codec Deepfake Source Tracing** (`arXiv:2505.12994`) attributes unseen fakes to their codec family across quantizer topology, semantic distillation, and decoder design. Complementing passive post-hoc detection is **proactive pre-cloning protection**: **SafeSpeech** (Zhang et al., USENIX Security 2025, `arXiv:2504.09839`) introduces imperceptible perturbative voice concealment (**SPEC**) to block unauthorized zero-shot cloning *before* synthesis occurs.
 
 <a name="sec-16-2-2"></a>
 
 ### 16.2.2 Five-Step Derivation: Equal Error Rate (EER) and Tandem Cost Function (`min-tDCF`)
 
 Teams often evaluate anti-spoofing detectors using Equal Error Rate (EER) alone, ignoring the asymmetric operational costs of locking out legitimate callers versus admitting a spoofed voice into a banking or access system. We derive **EER** and ASVspoof's normalized **minimum tandem Detection Cost Function (`min-tDCF`)** step by step.
+
+Note how this relates to §16.2.1: `min-tDCF` (ASVspoof 2019/2021) evaluates a countermeasure (CM) cascaded ahead of a **fixed, decoupled** ASV engine, whereas ASVspoof 5 Track 2's **`min a-DCF`** (architecture-agnostic DCF) evaluates a **joint** spoofing-aware speaker verification (SASV) decision directly across target, non-target, and spoof trials. Both metrics rest on the same Bayesian minimum-risk framework.
 
 **Step 1: Decision-Theoretic Intuition**. A countermeasure (CM) outputs a scalar score $s$: by ASVspoof convention, higher scores indicate bona fide human speech ($y = 1$) and lower scores indicate spoofs ($y = 0$). At threshold $\theta$, rejecting real speech yields miss rate $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$, while accepting a spoof yields false alarm rate $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$.
 
@@ -195,7 +218,7 @@ $$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm
 
 ### 16.2.3 PartialSpoof Temporal Forgery Localization and Out-of-Domain Metric Collapse (`arXiv:2507.03468`)
 
-In finance, legal forensics, and journalism, the most devastating attacks rarely synthesize an entire clip from scratch—they seamlessly splice or replace a single 150–400 ms word inside an authentic recording. Building on **PartialSpoof** (Zhang et al., `arXiv:2104.02518`) and ADD challenges, **Temporal Forgery Localization (TFL)** evolved along three axes across 2024–2026:
+In finance, legal forensics, and journalism, the most devastating attacks rarely synthesize an entire clip from scratch—they seamlessly splice or replace a single 150–400 ms word inside an authentic recording. Building on **PartialSpoof** (Zhang et al., `arXiv:2104.02518` and multi-resolution database `arXiv:2204.05177`) and ADD challenges, **Temporal Forgery Localization (TFL)** evolved along three axes across 2024–2026:
 
 1. **From boundary shortcuts to intra-segment modeling**: Early localizers like **`BAM`** (Boundary-Aware Attention, `arXiv:2407.21611`) hunted acoustic jumps at splice boundaries. However, **`SAL`** (*Segment-Aware Learning*, `arXiv:2601.21925`) exposed a fatal shortcut: smooth flow-matching or masked-diffusion neural editors eliminate boundary phase jumps, blinding transition-only detectors. `SAL` adds intra-segment position supervision and cross-segment mixing to model internal synthetic acoustics; **`Split and Conquer`** (`arXiv:2604.02913`) decouples boundary proposal from variable-length segment scoring, and **`BISL`** (`arXiv:2609.25822`) fuses frame-, boundary-, and segment-level streams.
 2. **Weakly supervised & training-free multi-speaker localization**: To avoid costly 20 ms frame annotations, **`LOCO`** (`arXiv:2505.01880`) learns weakly supervised localization from utterance labels using forgery-aware audio–text prompts and progressive pseudo-labeling, while **`TDLMC`** (`arXiv:2609.10051`) wraps any frozen binary deepfake detector into a zero-shot five-stage pipeline ending in a **Hysteresis Finite-State Machine (FSM)** decoder for multi-speaker dialogues.
@@ -263,17 +286,19 @@ Switching to `SAL` intra-segment features plus hysteresis FSM (merging `4` fragm
 
 ### 16.3.1 Post-Hoc Waveform Watermarks and AudioMarkBench's Neural-Codec Washing Proof
 
-Passive deepfake detection is an endless cat-and-mouse race: every new generator erases older artifacts. Regulators and frontier model providers therefore prioritize **proactive provenance**—embedding imperceptible cryptographic or statistical marks at generation time. Four landmark waveform and metadata standards lead this space:
+Passive deepfake detection is an endless cat-and-mouse race: every new generator erases older artifacts. Regulators and frontier model providers therefore prioritize **proactive provenance**—embedding imperceptible cryptographic or statistical marks at generation time. Seven landmark waveform and metadata standards lead this space:
 
 | Provenance System | Organization & Source | License & Status | Embedding Mechanism & Payload | Key Strengths & Limitations |
 |---|---|---|---|---|
+| **DeAR** | USTC (AAAI 2023, `arXiv:2212.02339`) | Research open source | Deep audio watermark modeling speaker-to-microphone air-channel distortion | Engineered specifically for **over-the-air physical re-recording** resilience |
+| **WavMark** | MSRA / Renmin Univ. (`arXiv:2308.12770`) | **MIT open source** (`wavmark/wavmark`) | Invertible Neural Network (INN) packing **32 bits per 1 s** repeated across the clip | High payload density with sliding-window localization; higher local scan overhead than AudioSeal |
 | **AudioSeal** | Meta AI / Inria / Kyutai (ICML 2024, `arXiv:2401.17264`) | **MIT open source** (`facebookresearch/audioseal`) | Joint generator–detector training + **psychoacoustic masking loss**; optional **16-bit** payload | First **1/16,000 s sample-level localization** catching spliced fakes inside real speech; ~$100\times$ faster single-pass detection |
-| **WavMark** | MSRA / Renmin Univ. (`arXiv:2308.12770`) | Open source | Invertible Neural Network (INN) packing **32 bits per 1 s** repeated across the clip | High payload density with sliding-window localization; higher local scan overhead than AudioSeal |
-| **SilentCipher** | Sony (Interspeech 2024, `arXiv:2406.03822`) | Open source | Deep spectral watermarking for **44.1 kHz** high-fidelity speech and music | Very high imperceptibility even on sparse/band-limited signals; robust to MP3 & standard resampling |
+| **SilentCipher** | Sony (Interspeech 2024, `arXiv:2406.03822`) | **MIT open source** (`sony/silentcipher`) | Deep spectral watermarking for **44.1 kHz** high-fidelity speech and music | Very high imperceptibility even on sparse/band-limited signals; robust to MP3 & standard resampling |
+| **IDEAW** | Ping An Tech et al. (EMNLP 2024, `arXiv:2409.19627`) | Open source (`PecholaL/IDEAW`) | Dual-embedding Invertible Neural Network (INN) balancing payload & localization | Jointly solves high bit capacity and fast segment localization over classic INN scanning |
 | **SynthID Audio** | Google DeepMind (2024–2026) | Proprietary commercial | Imperceptible neural waveform/spectral watermark deployed across Lyria, NotebookLM, & Veo | Production-scale throughput and ecosystem integration; detector not open for offline third-party audit |
 | **C2PA Content Credentials** | Coalition for Content Provenance & Authenticity | Open industry standard | **Cryptographically signed tamper-evident manifest** inside WAV/MP3/MP4 headers logging model & edit history | **Dual-layer pillar**: strong cryptographic attribution, easily stripped by social re-encoding; must pair with perceptual watermark ("soft binding") |
 
-Yet **AudioMarkBench** (`arXiv:2406.06979`) stress-tested AudioSeal, WavMark, and Timbre across no-box, black-box, and white-box attacks and uncovered a sobering engineering reality. Post-hoc waveform watermarks easily survive MP3 compression, additive Gaussian noise, and resampling—**but passing watermarked speech once through a neural audio codec (EnCodec, DAC, Mimi) or vocoder resynthesis severely degrades or completely washes away the watermark**.
+Yet **AudioMarkBench** (`arXiv:2406.06979`) stress-tested AudioSeal, WavMark, and **Timbre Watermarking** (Liu et al., NDSS 2024, `arXiv:2312.03410`) across no-box, black-box, and white-box attacks and uncovered a sobering engineering reality. Post-hoc waveform watermarks easily survive MP3 compression, additive Gaussian noise, and resampling—**but passing watermarked speech once through a neural audio codec (EnCodec, DAC, Mimi) or vocoder resynthesis severely degrades or completely washes away the watermark**.
 
 The physics matches Chapter 3 directly. Classical MP3 applies linear time-frequency quantization preserving waveform phase and weak in-band perturbations. A neural audio codec, however, acts as a **strongly nonlinear perceptual bottleneck**: the encoder projects waveforms into a compact speech manifold snapped onto discrete RVQ centroids, and the neural vocoder resynthesizes fresh high-frequency harmonics and phases from scratch—discarding off-manifold waveform watermark residuals as noise.
 
@@ -283,13 +308,14 @@ Zero-GPU experiments reproduce this split starkly. In `E16-07`, a 16-bit high-fr
 
 ### 16.3.2 The 2026 Paradigm Shift: Codec-Latent Watermarks and Graph-Laplacian Token Watermarks (Redwing)
 
-Because neural codecs wash away off-manifold waveform residuals, 2026 watermarking moved upstream—**embedding provenance directly inside invariant codec latent manifolds or discrete speech-LM token graphs rather than pasting marks post-hoc onto waveforms**. Six landmark 2026 systems define this codec-resilient generation:
+Because neural codecs wash away off-manifold waveform residuals, watermarking moved upstream—**embedding provenance directly inside invariant codec latent manifolds or discrete speech-LM token graphs rather than pasting marks post-hoc onto waveforms**. Pioneered by CASIA's **WMCodec** (`arXiv:2409.12121`, the first end-to-end joint neural codec + deep watermarking framework via Iterative Attention Imprint), seven landmark systems define this codec-resilient generation:
 
 | System & Paper | Release & Source | Embedding Space | Core Anti-Re-Encoding Mechanism |
 |---|---|---|---|
+| **WMCodec** | 2024-09, `arXiv:2409.12121` | End-to-end joint neural codec latents | Jointly trains neural speech codec and deep watermark via **Iterative Attention Imprint** |
 | **Latent-Mark** | 2026-03/06, `arXiv:2603.05310` | Invariant codec latent manifold (zero-bit) | Optimizes waveforms for directed shifts inside invariant codec latents; **cross-codec optimization** enables zero-shot transfer to unseen codecs |
 | **Codec-Internal Latent WM** | 2026-07, `arXiv:2607.21132` | SEANet continuous autoencoder latents | Introduces **RVQ-guided latent decomposition** injecting multi-bit payloads during synthesis with minimal PESQ drop |
-| **NeuMark** | 2026-09, `arXiv:2609.25719` | Ultra-low-bitrate codec latent space | Targets tightly bottlenecked WavTokenizer-scale codecs while preserving robust detectability |
+| **NeuMark** | 2026-09, `arXiv:2609.25719` | **RVQ unified speech-tokenizer latent layers** | Embeds watermarks into codec-aligned latent layers of an RVQ unified speech tokenizer for neural-codec resynthesis robustness |
 | **DeltaMark** | 2026-09, `arXiv:2609.25830` | Frozen pretrained codec latents (additive) | Adds latent perturbations directly prior to decoding in frozen codecs (e.g., EnCodec), surviving repeated re-coding & unseen DAC |
 | **Redwing** | 2026-09, `arXiv:2609.33774` | **Discrete speech token stream** (graph spectrum) | Solves retokenization washing of random hash greenlists via **graph-Laplacian spectral partitioning** over acoustic substitution graphs |
 | **Cross-Codec Augmentation** | 2026-11, `arXiv:2611.04716` | Channel-augmented robust watermarking | Proves training with low-bitrate high-fidelity codecs (**Mimi**, **SNAC**) as channel augmentation yields strong zero-shot survival across unseen codecs |
@@ -316,9 +342,9 @@ Next inspect a 4-node, 2-cluster Redwing token graph: clusters $\{0,1\}$ and $\{
 
 1. **Post-hoc waveform spread-spectrum & exact binomial test**: Map payload $\mathbf{b} \in \{0, 1\}^K$ to bipolar $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$, draw pairwise orthogonal unit-norm secret carriers $\{\mathbf{c}_k\}_{k=1}^{K}$ inside masked band $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$, and modulate by short-time RMS masking envelope $\mathbf{e}[n]$:
 
-$$\mathbf{y} = \mathbf{x} + \beta\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{16-13}$$
+$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{16-13}$$
 
-Counting correct bits $M = \sum_{k=1}^{K}\mathbb{I}[\hat{b}_k = b_k]$, exact one-sided binomial $p$-value and normal $z$-score under $H_0$ are:
+where $\alpha_{\mathrm{wm}}$ controls the target embedding SNR and $\mathcal{H}_{\mathrm{bp}}$ denotes the matching bandpass filter. Counting correct bits $M = \sum_{k=1}^{K}\mathbb{I}[\hat{b}_k = b_k]$, exact one-sided binomial $p$-value and normal $z$-score under $H_0$ are:
 
 $$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-14}$$
 
@@ -336,15 +362,15 @@ Model single-pass retokenization as lazy random walk $\mathbf{P}_{\mathrm{retok}
 
 $$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-17}$$
 
-Centering any binary greenlist $\mathbf{g} \in \{0, 1\}^V$ to $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$, its retokenization survival is governed by its normalized Dirichlet energy:
+On a regular graph (such as `E16-10`'s symmetric acoustic-cluster graph), centering any binary greenlist $\mathbf{g} \in \{0, 1\}^V$ to $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ gives its retokenization survival via the normalized Dirichlet energy:
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{16-18}$$
 
-Thresholding the Fiedler eigenvector $\mathbf{v}_2$ at its median drives $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ close to $\lambda_2 \ll 1$, whereas a random hash averages around `1.0`.
+On general irregular-degree retokenization graphs, the exact stationary-measure Rayleigh quotient takes the degree-weighted form $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$ (with $\mathbf{L} = \mathbf{D} - \mathbf{A}$, equivalently evaluating $\mathbf{L}_{\mathrm{sym}}$ on $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$). Thresholding the Fiedler eigenvector $\mathbf{v}_2$ at its median drives $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ close to $\lambda_2 \ll 1$, whereas a random hash averages around `1.0`.
 
-**Degenerate-Limit & Numerical Checks**: In `E16-10` ($V = 32$, 4 clusters, $r = 2$ rounds), Eq. `(16-17)` holds to double-precision residual **`8.46e-16`**, and Redwing's Dirichlet energy (`0.0947`) beats random hashing (`0.9766`) by over `10×`.
+**Degenerate-Limit & Numerical Checks**: In `E16-10` ($V = 32$, 4 clusters, $r = 2$ rounds), Eq. `(16-17)` holds to double-precision residual **$8.46 \times 10^{-16}$**, and Redwing's Dirichlet energy (`0.0947`) beats random hashing (`0.9766`) by over `10×`.
 
-Even with **`82.92%`** of token IDs rewritten by retokenization, Redwing's $z$-score stays strong (`8.779 -> 6.971`), while random hashing collapses (`9.553 -> 0.645`). In `E16-09`, codec-latent watermarking (`18.02 dB` SNR) survives an unseen 4-layer RVQ codec at **`0.0` BER** ($p = 1.526 \times 10^{-5}$) and holds `0.125` BER ($p = 0.00209$) even with 20 dB added white noise.
+Even with **`82.92%`** of token IDs rewritten by retokenization, Redwing's $z$-score stays strong (`8.779` to `6.971`), while random hashing collapses (`9.553` to `0.645`). In `E16-09`, codec-latent watermarking (`18.02 dB` SNR) survives an unseen 4-layer RVQ codec at **`0.0` BER** ($p = 1.526 \times 10^{-5}$) and holds `0.125` BER ($p = 0.00209$) even with 20 dB added white noise.
 
 > **Section Failure Boundary**: Cross-speaker neural voice conversion or "speech-to-text-to-speech" semantic paraphrasing with a brand-new TTS voice replaces both low-frequency envelopes and acoustic tokens completely, breaking all signal-level and latent watermarks; mitigation must fall back to linguistic text watermarking or platform-side API provenance logs.
 
@@ -372,9 +398,9 @@ Across 5 multi-harmonic tracks with 12 dB noise in `E16-12` tested at `0.75×`, 
 
 <a name="sec-16-4"></a>
 
-## 16.4 `[★★ Advanced]` Re-Encoding Channel Watermark Capacity Bounds and PartialSpoof Boundary Calibration
+## 16.4 [★★ Advanced] Re-Encoding Channel Watermark Capacity Bounds and PartialSpoof Boundary Calibration
 
-> This advanced section supplies two analytical tools for system design: Shannon channel capacity explaining why neural re-encoding crushes waveform watermark capacity by an order of magnitude relative to latent watermarks, and 1D Platt logistic calibration explaining why a handful of target-domain clips fix PartialSpoof out-of-domain threshold drift. First-time readers may jump to §16.5.
+> This advanced section supplies two analytical tools for system design: Shannon channel capacity explaining why neural re-encoding sharply compresses waveform watermark capacity by an order of magnitude relative to latent watermarks, and 1D Platt logistic calibration explaining why a handful of target-domain clips fix PartialSpoof out-of-domain threshold drift. First-time readers may jump to §16.5.
 
 <a name="sec-16-4-1"></a>
 
@@ -384,18 +410,18 @@ Model neural codec re-encoding as an effective discrete-time additive channel: e
 
 $$\mathbf{r} = \kappa\,\mathbf{w} + \mathbf{n}_{\mathrm{eff}}, \qquad \mathrm{SNR}_{\mathrm{eff}} = \frac{\kappa^2 P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}} \tag{16-20}$$
 
-By the Shannon–Hartley theorem (Chapter 0), maximum error-free watermark throughput across effective bandwidth $B_{\mathrm{eff}}$ (Hz) is bounded by:
+By the Shannon–Hartley channel capacity theorem, a real band-limited AWGN channel of bandwidth $B_{\mathrm{eff}}$ ($\mathrm{Hz}$) supplies $2 B_{\mathrm{eff}}$ real orthogonal degrees of freedom per second, each carrying $\frac{1}{2}\log_2(1 + \mathrm{SNR}_{\mathrm{eff}})$ bits, so the factors $2 \times \frac{1}{2}$ cancel and maximum error-free watermark throughput is:
 
-$$C_{\mathrm{wm}} = \frac{1}{2} B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\text{bps}) \tag{16-21}$$
+$$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\mathrm{bps}) \tag{16-21}$$
 
 Delivering payload rate $R_{\mathrm{wm}}$ at bit-error rate $P_e$ requires $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$ via Fano's inequality, exposing the stark capacity split verified in `E16-11`:
 
-1. **High-frequency waveform watermark under RVQ**: Neural vocoder phase regeneration forces $\kappa \to 0.1$ and $P_{\mathrm{voc}} \gg P_w$, plunging $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$ (`0.0398` linear). Even across $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$, Eq. `(16-21)` caps capacity at just **`56.32 bps`**, leaving uncoded single-bit matched filters far below reliable detection.
-2. **Low-frequency codec-latent dirty-paper watermark**: Host cancellation sets $P_{\mathrm{host,res}} \approx 0$ and intelligibility preservation forces $\kappa \approx 0.9$, holding $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$ (`3.981` linear). Despite narrower bandwidth ($B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$), capacity reaches **`1,389.87 bps`**—**`24.68×`** higher than waveform watermarking under the identical codec.
+1. **High-frequency waveform watermark under RVQ**: Neural vocoder phase regeneration forces $\kappa \to 0.1$ and $P_{\mathrm{voc}} \gg P_w$, plunging $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$ (`0.0398` linear). Even across $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$, Eq. `(16-21)` caps capacity at just **`112.64 bps`**, leaving uncoded single-bit matched filters far below reliable detection.
+2. **Low-frequency codec-latent dirty-paper watermark**: Host cancellation sets $P_{\mathrm{host,res}} \approx 0$ and intelligibility preservation forces $\kappa \approx 0.9$, holding $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$ (`3.981` linear). Despite narrower bandwidth ($B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$), capacity reaches **`2,779.75 bps`**—**`24.68×`** higher than waveform watermarking under the identical codec.
 
-With linear block error-correcting codes (BCH or repetition coding) operating at $R_{\mathrm{wm}} = K / T_{\mathrm{dur}} \ll C_{\mathrm{wm}}$, per-bit error decays exponentially with integration duration $T_{\mathrm{dur}}$:
+Distributing $K$ antipodal spread-spectrum payload bits across $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ real degrees of freedom over duration $T_{\mathrm{dur}}$ yields per-bit matched-filter SNR $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$; by the Gaussian Chernoff bound $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$, per-bit error decays exponentially with $T_{\mathrm{dur}}$:
 
-$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{2K}\right) \tag{16-22}$$
+$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{16-22}$$
 
 Equation `(16-22)` states the fundamental conservation law of audio watermarking: **imperceptibility (bounding $P_w$), payload length ($K$), minimum detectable duration ($T_{\mathrm{dur}}$), and codec survival ($\mathrm{SNR}_{\mathrm{eff}}$) trade off rigidly**. Demanding 64 completely inaudible bits inside a 0.5 s clip surviving 1 kbps neural coding violates information theory.
 
@@ -417,7 +443,7 @@ Reliability before and after calibration is measured via $B$-bin **Expected Cali
 
 $$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{16-25}$$
 
-In `E16-11`, uncalibrated OOD scores mapped with in-domain offset $\theta_{\mathrm{id}}$ suffer severe under-confidence **`ECE = 0.2003`**. Fitting $a^\star = 7.079, b^\star = 14.893$ from just 4 target clips drops OOD ECE **`14.6×`** to **`0.0137`**, immediately restoring accurate locking inside the hysteresis FSM's fixed thresholds $(\tau_{\mathrm{high}}, \tau_{\mathrm{low}})$.
+In `E16-11`, evaluated strictly on the **held-out** utterances (`[4:]`, excluding the 4 calibration clips `[:4]`), uncalibrated OOD scores mapped with in-domain offset $\theta_{\mathrm{id}}$ suffer severe under-confidence **`ECE = 0.2019`**. Fitting $a^\star = 7.079, b^\star = 14.893$ from just those 4 target clips drops held-out OOD ECE **`11.7×`** to **`0.0172`**, immediately restoring accurate locking inside the hysteresis FSM's fixed thresholds $(\tau_{\mathrm{high}}, \tau_{\mathrm{low}})$.
 
 > **Section Failure Boundary**: Because Platt scaling is a strictly monotonic affine map, it fixes threshold shifts and score compression **without improving AUC or fixing collapsed ranking**. Whenever an unseen editor erases the detector's underlying cues (pushing ranking EER above `25%`), teams must retrain intra-segment features (`SAL` / `BISL`) rather than rely on post-hoc calibration.
 
@@ -458,7 +484,7 @@ $$\phi_1 = \frac{2\pi f_1}{f_s} = \frac{2\pi \times 800}{16000} = 0.1\pi \approx
 
 Note that $\phi = 1\ \mathrm{rad}$ ($f_s/(2\pi) \approx 2{,}546\ \mathrm{Hz}$) is a fixed point. Taking McAdams coefficient $\alpha = 0.80$:
 
-- Low formant $\phi_1 = 0.31416 < 1$ expands to $\phi_1' = 0.31416^{0.80} \approx 0.3958\ \mathrm{rad}$, shifting $f_1'$ up to **`1,008 Hz`** (`+208 Hz`);
+- Low formant $\phi_1 = 0.31416 < 1$ expands to $\phi_1' = 0.31416^{0.80} \approx 0.3960\ \mathrm{rad}$, shifting $f_1'$ up to **`1,008 Hz`** (`+208 Hz`);
 - High formant $f_3 = 3{,}200\ \mathrm{Hz}$ ($\phi_3 = 0.4\pi \approx 1.2566 > 1$) contracts to $\phi_3' = 1.2566^{0.80} \approx 1.2005\ \mathrm{rad}$, shifting $f_3'$ down to **`3,057 Hz`** (`-143 Hz`).
 
 This nonuniform inward warping around `2.55 kHz` resists simple linear speaker-normalization defenses far better than uniform pitch scaling, while $\alpha = 1.00$ recovers $\phi_k' = \phi_k$ identically.
@@ -482,7 +508,7 @@ Inverse FFT, frame energy matching, and overlap-add (OLA) restore the anonymized
 
 $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-29}$$
 
-**Degenerate-Limit & Numerical Verification**: At $\alpha = 1.0$, $\tilde{A} \equiv A$ yields exact identity (`1.11e-16` max sample error in `E16-13`). Sweeping $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ moves ASV EER from **`0.0%`** (utility **`1.000`**) to **`60.0%`** at sweet spot $\alpha = 0.82$ (same-speaker cosine `0.8471`, utility **`0.9367`**) and **`80.0%`** at $\alpha = 0.72$ (utility `0.8673`). Audition clip `ch16_mcadams_anonymized.wav` lets you hear the timbre shift with preserved syllable clarity directly.
+**Degenerate-Limit & Numerical Verification**: At $\alpha = 1.0$, $\tilde{A} \equiv A$ yields exact identity ($1.11 \times 10^{-16}$ max sample error in `E16-13`). Sweeping $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ moves ASV EER from **`0.0%`** (utility **`1.000`**) to **`60.0%`** at sweet spot $\alpha = 0.82$ (same-speaker cosine `0.8471`, utility **`0.9367`**) and **`80.0%`** at $\alpha = 0.72$ (utility `0.8673`). Audition clip `ch16_mcadams_anonymized.wav` lets you hear the timbre shift with preserved syllable clarity directly.
 
 > **Section Failure Boundary**: Against a "semi-informed or informed adaptive attacker" who knows the platform applies a fixed $\alpha = 0.80$, fine-tuning an ASV encoder on identically warped speech largely defeats McAdams anonymization. Production systems must randomize $\alpha \sim \mathcal{U}[0.76, 0.90]$ per session or deploy irreversible neural disentanglement anonymizers.
 
@@ -498,7 +524,7 @@ Technical safeguards must interlock with statutory law. Speech cloning, voice ag
 | **European Union** | **EU AI Act Article 50** (Transparency & Synthetic Marking) & Code of Practice | **Fully in force**: general start **2026-08-02**; legacy-model grace period **expired 2026-12-02** | **Art. 50(2)** mandates **dual-layer machine-readable marking** on synthetic audio (C2PA cryptographic metadata + transformation-robust watermark with accessible detector); **Art. 50(1)/(4)** requires voice agents to disclose AI identity at **interaction onset** (buried ToS fails) | Up to **EUR 15 million** or **3%** global annual turnover |
 | **China** | CAC *Measures for Labeling AI-Generated Synthetic Content* & mandatory standard **GB 45438-2025** | **In force** (mandatory since **2025-09-01**) | Enforces **explicit + implicit dual labeling**: (1) persistent user-facing **explicit label** (voice/UI cue surviving download/export); (2) **implicit file-header metadata** (provider ID, unique content ID), plus platform verification and fallback labeling duties | Administrative penalties & takedown under Cybersecurity, Algorithm, & Deep Synthesis rules |
 | **United States (Federal)** | **FCC TCPA AI-Voice Robocall Ruling** (plus 2025–2026 consent-revocation rules) | **In force** (unanimous Feb 2024 ruling; actively enforced) | Classifies AI-generated or cloned voices as "artificial or prerecorded voice" under the TCPA: all outbound voice agents require prior **express consent** and instant opt-out | Statutory damages of **USD 500–1,500/call**; direct liability on calling enterprise |
-| **United States (State)** | **Illinois BIPA §15**; **Tennessee ELVIS Act**; California SB 942 | **All in force** (ELVIS Act effective **2024-07-01**) | **BIPA §15**: collecting, storing, or extracting **biometric voiceprints** requires published retention/destruction schedules and prior written consent (private right of action); **ELVIS Act** protects natural human voices as property against unauthorized AI cloning | BIPA **USD 1,000–5,000** statutory damages per violation; ELVIS Act injunctions & damages |
+| **United States (State)** | **Illinois BIPA §15**; **Tennessee ELVIS Act**; California SB 942 | **All in force** (ELVIS Act effective **2024-07-01**; SB 942 effective **2026-01-01**) | **BIPA §15**: collecting, storing, or extracting **biometric voiceprints** requires published retention/destruction schedules and prior written consent (private right of action); **ELVIS Act** protects natural human voices as property against unauthorized AI cloning; **California SB 942 (AI Transparency Act)** mandates free public AI-detection tools and latent provenance disclosures for large GenAI providers (>1M monthly users) | BIPA **USD 1,000–5,000** statutory damages per violation; ELVIS Act injunctions & damages; SB 942 up to USD 5,000/day civil penalty |
 | **United States (Federal Pending Bill)** | **NO FAKES Act of 2026 (`S.4591` / `H.R.8915`)** | **Pending (NOT enacted)**: passed Senate Judiciary unanimously **2026-06-18**; awaiting full passage as of **2026-12-07** | Proposes a federal digital-replica right over voice & likeness (licensable during life, non-assignable, renewable up to 70 yrs post-mortem), removes Section 230 immunity for covered replicas, and adds DMCA-style notice-and-takedown with news/parody exemptions | **Watch-list item only**: pre-architect voice-licensing & rapid takedown hooks, but never report as enacted law |
 
 ![Figure 135: Codec-Latent Dual-Layer Watermarking, C2PA Manifests, and the December 2026 Global Audio Compliance Governance Landscape](../figures_en/fig135_concept_latent_watermark_compliance.png)
@@ -507,7 +533,7 @@ Distilling **Figure 135** gives a cross-jurisdiction "lowest-common-denominator 
 
 At interaction onset, deliver clear spoken and UI disclosures satisfying **EU Art. 50(1) + China explicit marking + TCPA outbound consent verification**. In storage and analytics, disable workplace/education SER by default (EU Art. 5 hard red line), apply **McAdams or neural anonymization** prior to cloud logging, and maintain signed **BIPA written consent ledgers**.
 
-In `E16-14`, the deterministic auditor `audit_global_audio_compliance` verifies five canonical deployments: an EU workplace SER agent triggers **`PROHIBITED`**; an EU legacy model past the 2026-12-02 grace period carrying only C2PA without a robust watermark fails **`NON_COMPLIANT`**; a Chinese synthetic podcast missing `GB 45438-2025` implicit metadata fails **`NON_COMPLIANT`**.
+In `E16-14`, our deterministic compliance auditor verifies five canonical deployments: an EU workplace SER agent triggers **`PROHIBITED`**; an EU legacy model past the 2026-12-02 grace period carrying only C2PA without a robust watermark fails **`NON_COMPLIANT`**; a Chinese synthetic podcast missing `GB 45438-2025` implicit metadata fails **`NON_COMPLIANT`**.
 
 A U.S. unconsented AI robocaller with unauthorized voiceprints and voice cloning triggers **`3` enacted-law violations** while tagging `NO FAKES Act (S.4591)` cleanly as **`PENDING_NOT_ENACTED`**; only a stack combining dual-layer marking, onset disclosure, and documented consent clears **`COMPLIANT`**.
 
@@ -600,7 +626,7 @@ Adding the acoustic `SoundGuard` layer closes the blind spot completely: composi
 
 **Problem**: On a balanced 600-clip dataset (300 bonafide, 300 neural-codec deepfakes), compute the default ASVspoof cost weights $C_1, C_2$ via Eqs. `(16-5)`–`(16-8)`. Compare Equal Error Rate (EER) and normalized `min-tDCF` across a legacy vocoder-era detector, a `CodecFake+` proxy-trained detector, and an ideal detector.
 
-**Reference Answer**: Standard prior and error-cost parameters yield normalized `min-tDCF` weights $C_1 = 0.89252$ and $C_2 = 0.10000$. Unfamiliar with neural codec artifacts, the legacy detector suffers $21.333\%$ EER and $\mathrm{min\text{-}tDCF} = 0.7026$, failing tandem ASV protection.
+**Reference Answer**: Standard prior and error-cost parameters yield normalized `min-tDCF` weights $C_1 = 0.892525$ (5-decimal readout `0.89252`) and $C_2 = 0.10000$. Unfamiliar with neural codec artifacts, the legacy detector suffers $21.333\%$ EER and $\mathrm{min\text{-}tDCF} = 0.7026$, failing tandem ASV protection.
 
 Training on `CodecFake+` multi-codec proxies cuts EER to $0.667\%$ and `min-tDCF` to $0.0133$, closely approaching the ideal detector's $0.0$. Production anti-spoofing models must incorporate modern codec resynthesis coverage during training.
 
@@ -618,7 +644,7 @@ Since the single predicted segment achieves $0.75$ IoU (exceeding both $0.5$ and
 
 #### E16-06: Out-of-Domain Partial-Forgery Collapse and Hysteresis FSM Recovery
 
-**Problem**: Compare in-domain splicing, out-of-domain smooth neural editing under a fixed in-domain threshold, and `SAL` segment features paired with Eq. `(16-12)` hysteresis FSM decoding ($\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38$, minimum 2 frames) on EER, IoU, segment F1, and boundary MAE. Also compare raw $0.50$ thresholding vs. hysteresis FSM fragment count on the 11-frame noisy probability trace.
+**Problem**: Compare in-domain splicing, out-of-domain smooth neural editing under a fixed in-domain threshold, and `SAL` segment features paired with Eq. `(16-12)` hysteresis FSM decoding ($\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.35, L_{\min} = 3$ for the OOD batch evaluation) on EER, IoU, segment F1, and boundary MAE. Also compare raw $0.50$ thresholding vs. hysteresis FSM ($\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38, L_{\min} = 2$) fragment count on the 11-frame noisy probability trace.
 
 **Reference Answer**: In-domain localization performs cleanly ($2.02\%$ EER, $0.8286$ segment F1). Under out-of-domain smooth editing, frame EER stays deceptively low at $3.36\%$, yet score shift makes the fixed in-domain threshold collapse to $0.1171$ IoU and $0.0$ segment F1.
 
@@ -628,7 +654,7 @@ Combining `SAL` segment representations with hysteresis decoding restores OOD fr
 
 #### E16-07: Post-Hoc Waveform Spread-Spectrum Watermark and Exact Binomial Test
 
-**Problem**: Embed a 16-bit psychoacoustically band-limited spread-spectrum payload into a $1.0\,\mathrm{s}$, $16\,\mathrm{kHz}$ speech clip at strength $\alpha = 0.024$ via Eqs. `(16-13)`–`(16-14)`. Report embedding SNR, plus bit error rate (BER) and exact binomial $p$-value both clean and after $15\,\mathrm{dB}$ AWGN combined with $6.8\,\mathrm{kHz}$ low-pass filtering.
+**Problem**: Embed a 16-bit psychoacoustically band-limited spread-spectrum payload into a $1.0\,\mathrm{s}$, $16\,\mathrm{kHz}$ speech clip at strength $\alpha_{\mathrm{wm}} = 0.024$ via Eqs. `(16-13)`–`(16-14)`. Report embedding SNR, plus bit error rate (BER) and exact binomial $p$-value both clean and after $15\,\mathrm{dB}$ AWGN combined with $6.8\,\mathrm{kHz}$ low-pass filtering.
 
 **Reference Answer**: Band-limited spread-spectrum embedding preserves near-transparent audio quality at $32.40\,\mathrm{dB}$ SNR. On clean audio, all 16 bits recover without error ($\mathrm{BER} = 0.0$), yielding exact binomial significance $p_{\mathrm{val}} = 2^{-16} = 1.526 \times 10^{-5}$.
 
@@ -652,7 +678,7 @@ Yet the post-hoc waveform watermark is completely washed away: $10$ of $16$ bits
 
 **Reference Answer**: Dirty-paper latent embedding achieves $18.02\,\mathrm{dB}$ SNR, and unseen RVQ re-encoding yields $21.98\,\mathrm{dB}$ speech SNR. Both clean audio and unseen-RVQ re-encoded audio decode losslessly at $\mathrm{BER} = 0.0$ ($p_{\mathrm{val}} = 1.526 \times 10^{-5}$).
 
-Adding $20\,\mathrm{dB}$ AWGN on top of unseen RVQ leaves only 2 bit errors ($\mathrm{BER} = 0.125$), preserving strong statistical detection ($p_{\mathrm{val}} = 0.00209$). Anchoring watermarks inside codec-invariant perceptual subspaces directly defeats neural resynthesis washing.
+Adding $20\,\mathrm{dB}$ AWGN on top of unseen RVQ leaves only 2 bit errors ($\mathrm{BER} = 0.125$), preserving strong statistical detection ($p_{\mathrm{val}} = 0.00209 < 0.003$). Anchoring watermarks inside codec-invariant perceptual subspaces directly defeats neural resynthesis washing.
 
 <a id="e16-10"></a>
 
@@ -668,11 +694,11 @@ Even when retokenization alters $82.92\%$ of discrete token IDs, naive random ha
 
 #### E16-11: ★ Re-Encoding Shannon Watermark Capacity and PartialSpoof Platt Calibration
 
-**Problem**: Under identical RVQ re-encoding via Eqs. `(16-20)`–`(16-22)`, compare Shannon watermark capacity between a high-band waveform channel ($2000\,\mathrm{Hz}$ bandwidth, $-14\,\mathrm{dB}$ effective SNR) and a codec-latent channel ($1200\,\mathrm{Hz}$ bandwidth, $+6\,\mathrm{dB}$ effective SNR). Next fit target-domain Platt scaling $(a, b)$ on 4 calibration clips via Eqs. `(16-23)`–`(16-25)` and report OOD PartialSpoof ECE before and after calibration.
+**Problem**: Under identical RVQ re-encoding via Eqs. `(16-20)`–`(16-22)`, compare Shannon watermark capacity between a high-band waveform channel ($2000\,\mathrm{Hz}$ bandwidth, $-14\,\mathrm{dB}$ effective SNR) and a codec-latent channel ($1200\,\mathrm{Hz}$ bandwidth, $+6\,\mathrm{dB}$ effective SNR). Next fit target-domain Platt scaling $(a, b)$ on the first 4 calibration clips (`[:4]`) via Eqs. `(16-23)`–`(16-25)` and report strictly held-out (`[4:]`) OOD PartialSpoof ECE before and after calibration.
 
-**Reference Answer**: Severe post-RVQ SNR loss squeezes the high-band waveform channel down to $56.32\,\mathrm{bps}$. By contrast, the codec-latent channel enjoys a $+20\,\mathrm{dB}$ SNR edge that boosts capacity to $1389.87\,\mathrm{bps}$—$24.68\times$ higher—explaining the stark survival contrast between [E16-08](#e16-08) and [E16-09](#e16-09).
+**Reference Answer**: Severe post-RVQ SNR loss squeezes the high-band waveform channel down to $112.64\,\mathrm{bps}$. By contrast, the codec-latent channel enjoys a $+20\,\mathrm{dB}$ SNR edge that boosts capacity to $2{,}779.75\,\mathrm{bps}$—$24.68\times$ higher—explaining the stark survival contrast between [E16-08](#e16-08) and [E16-09](#e16-09).
 
-For cross-domain partial forgery localization, fitting Platt scaling ($a = 7.079, b = 14.893$) on just 4 target-domain clips cuts OOD Expected Calibration Error from $0.2003$ down to $0.0137$, restoring well-calibrated probabilities for hysteresis FSM decoding.
+For cross-domain partial forgery localization, fitting Platt scaling ($a = 7.079, b = 14.893$) on just 4 target-domain clips cuts strictly held-out (`[4:]`) OOD Expected Calibration Error from $0.2019$ down to $0.0172$ ($11.7\times$ reduction), restoring well-calibrated probabilities for hysteresis FSM decoding.
 
 <a id="e16-12"></a>
 
@@ -688,7 +714,7 @@ Both methods achieve $100.0\%$ Top-1 retrieval at $1.00\times$. Under $0.75\time
 
 #### E16-13: McAdams Coefficient Anonymization and Privacy–Utility Trade-Off Curve
 
-**Problem**: Implement 16th-order LPC McAdams pole-angle warping via Eqs. `(16-26)`–`(16-29)`. Verify exact reconstruction at $\alpha = 1.00$, then sweep $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ under the VoicePrivacy ignorant-attacker protocol to record ASV EER, same-speaker cosine at $\alpha = 0.82$, and the intelligibility utility proxy.
+**Problem**: Implement 12th-order LPC McAdams pole-angle warping via Eqs. `(16-26)`–`(16-29)` (note that the companion audio demo `ch16_mcadams_anonymized.wav` uses 16th-order LPC at $\alpha = 0.78$). Verify exact reconstruction at $\alpha = 1.00$, then sweep $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ under the VoicePrivacy ignorant-attacker protocol to record ASV EER, same-speaker cosine at $\alpha = 0.82$, and the intelligibility utility proxy.
 
 **Reference Answer**: At $\alpha = 1.00$, pole angles remain unshifted and $A(e^{\mathrm{j}\omega})/\tilde{A}(e^{\mathrm{j}\omega}) \equiv 1$, reproducing the input waveform to machine precision ($1.11 \times 10^{-16}$ max error).
 
@@ -706,33 +732,40 @@ The U.S. outbound stack logs $3$ enacted-law violations (TCPA robocall consent, 
 
 ---
 
-## Primary Sources & Further Reading
+## Further Reading and Primary References
 
-1. Shen, X., Wu, Y., Backes, M., & Zhang, Y. (2024). *Voice Jailbreak Attacks Against GPT-4o* (VoiceJailbreak). CISPA, `arXiv:2405.19103`.
-2. Kang, M., et al. (2024). *AdvWave: Stealthy Adversarial Jailbreak Attack against Large Audio-Language Models*. ICLR, `arXiv:2412.08608`.
-3. Hughes, J., et al. (2024). *Best-of-N Jailbreaking* (BoN Audio/Vision/Text). `arXiv:2412.03556`; *Chat-Audio Attacks (CAA)* (2024), `arXiv:2411.14842`.
-4. Universal Acoustic Adversarial Attacks Authors (2025). *Universal Acoustic Adversarial Attacks on Audio Language Models*. `arXiv:2505.14286`; *From Prompt to Perturbation* (2025), `arXiv:2502.00735`.
-5. JALMBench Authors (2025). *JALMBench: Benchmarking Jailbreak Vulnerabilities in Audio Language Models*. `arXiv:2505.17568`.
-6. AJailBench Authors (2025). *Audio Jailbreak: An Open Comprehensive Benchmark for Jailbreaking Large Audio-Language Models* (AJailBench). `arXiv:2505.15406`.
-7. Omni-SafetyBench Authors (2025). *Omni-SafetyBench: A Benchmark for Safety Evaluation of Audio-Visual Large Language Models*. `arXiv:2508.07173`.
-8. SACRED-Bench Authors (2025). *Speech-Audio Compositional Attacks on Multimodal LLMs and Their Mitigation with SALMONN-Guard* (SACRED-Bench). `arXiv:2511.10222`.
-9. Kang, M., Fang, C., & Li, B. (2026). *AudioGuard: Toward Comprehensive Audio Safety Protection Across Diverse Threat Models* (AudioSafetyBench). `arXiv:2604.08867`.
-10. SARSteer Authors (2025). *Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering*. `arXiv:2510.17633`; *Rebellion: Noise-Robust Reasoning Training for Audio Reasoning Models* (2025), `arXiv:2511.09682`.
-11. Kinnunen, T., Delgado, H., Evans, N., et al. (2020). *Tandem Assessment of Spoofing Countermeasures and Automatic Speaker Verification: Fundamentals* (min-tDCF). IEEE/ACM TASLP, 28, 2195–2210; BUT ASVspoof 5 Systems (2024), `arXiv:2408.11152`.
-12. Wu, H., et al. (2024). *CodecFake: Enhancing Anti-Spoofing Models Against Deepfake Audios from Codec-Based Speech Synthesis Systems*. Interspeech 2024, `arXiv:2406.08112` & `arXiv:2405.04880`.
-13. Chen, X., et al. (2025). *CodecFake+: A Large-Scale Neural Audio Codec-Based Deepfake Speech Dataset and Detection Benchmark* (31 Codecs). `arXiv:2501.08238`; *Codec-Based Deepfake Source Tracing* (Interspeech 2025), `arXiv:2505.12994`.
-14. Zhang, L., Wang, X., Cooper, E., & Yamagishi, J. (2021–2022). *PartialSpoof: Multi-Resolution Partial Spoof Detection*. `arXiv:2104.02518` & `arXiv:2204.05177`; *LlamaPartialSpoof* (2024), `arXiv:2409.14743`.
-15. Zhong, J., et al. (2024). *BAM: Boundary-Aware Attention Mechanism for Partial Audio Deepfake Localization*. Interspeech 2024, `arXiv:2407.21611`; *LOCO* (2025), `arXiv:2505.01880`.
-16. Robust PartialSpoof Evaluation Authors (2025). *Robust Localization of Partially Fake Speech: Metrics and Out-of-Domain Evaluation*. `arXiv:2507.03468`.
-17. SAL Authors (2026). *Localizing Speech Deepfakes Beyond Transitions via Segment-Aware Learning* (SAL). `arXiv:2601.21925`; *Split and Conquer Partial Deepfake Speech* (2026), `arXiv:2604.02913`; *BISL* (2026), `arXiv:2609.25822`; *TDLMC* (2026), `arXiv:2609.10051`.
-18. San Roman, R., Fernandez, P., Elsahar, H., Défossez, A., Furon, T., & Tran, T. (2024). *Proactive Detection of Voice Cloning with Localized Watermarking* (AudioSeal, MIT). ICML 2024, `arXiv:2401.17264`.
-19. Chen, G., et al. (2023). *WavMark: Watermarking for Audio Generation*. `arXiv:2308.12770`; Singh, M., et al. (2024), *SilentCipher: Deep Audio Watermarking*, Interspeech 2024, `arXiv:2406.03822`.
-20. Liu, H., et al. (2024). *AudioMarkBench: Benchmarking Robustness of Audio Watermarking*. `arXiv:2406.06979`.
-21. Latent-Mark Authors (2026). *Latent-Mark: An Audio Watermark Robust to Neural Codec Compression*. `arXiv:2603.05310`; Hu et al. (2026), *Codec-Internal Latent Audio Watermarking*, `arXiv:2607.21132`.
-22. NeuMark Authors (2026). *NeuMark: Neural Codec Resynthesis-Robust Audio Watermarking in the Codec Latent Space*. `arXiv:2609.25719`; Brulec et al. (2026), *DeltaMark*, `arXiv:2609.25830`; Pauna et al. (2026), *Cross-Codec Robustness in Speech Watermarking*, `arXiv:2611.04716`.
-23. Redwing Authors (2026). *Tokens Change, Structure Endures: Spectral Watermarking for Generated Speech* (Redwing). `arXiv:2609.33774`.
-24. Cortès-Sebastià, G., et al. (2025). *PeakNetFP: Sparse Spectral Peak Point-Cloud Neural Audio Fingerprinting*. ISMIR 2025, `arXiv:2506.21086`; *GraFPrint* (ICASSP 2025), `arXiv:2410.10994`; Singh et al. (NeurIPS 2025), `arXiv:2511.05399`.
-25. HearSay Authors (2026). *HearSay: Benchmarking Acoustic Privacy Leakage and Voiceprint Vulnerabilities in Audio Language Models*. `arXiv:2601.03783`; Tomashenko, N., et al. (2024–2026), *VoicePrivacy Challenge 2024 & 2026*; Patino, J., et al. (2021), *Speaker Anonymisation Using the McAdams Coefficient*, Interspeech 2021.
-26. European Union (2024–2026). *Regulation (EU) 2024/1689 (EU AI Act)* — Article 5 (in force 2025-02-02), Article 50 (in force 2026-08-02; legacy model grace period expired 2026-12-02) & EU AI Office *Code of Practice on Transparency of AI-Generated Content*.
-27. Cyberspace Administration of China (CAC) et al. (2025). *Measures for Labeling AI-Generated Synthetic Content* and mandatory national standard **GB 45438-2025** (*Cybersecurity Technology — Labeling Method for Content Generated by Artificial Intelligence*, effective 2025-09-01).
-28. U.S. Federal Communications Commission (2024–2026), *TCPA Declaratory Ruling on AI-Generated Voices in Robocalls*; Illinois *Biometric Information Privacy Act (BIPA, 740 ILCS 14 §15)*; Tennessee *ELVIS Act* (effective 2024-07-01); U.S. 119th Congress *NO FAKES Act of 2026* (`S.4591` / `H.R.8915`, unanimously advanced by Senate Judiciary 2026-06-18, pending full congressional passage as of 2026-12-07).
+1. Kinnunen, T., Delgado, H., Evans, N., et al. (2020). *Tandem Assessment of Spoofing Countermeasures and Automatic Speaker Verification: Fundamentals* (min-tDCF). IEEE/ACM TASLP, 28, 2195–2210.
+2. Tak, H., Patino, J., Todisco, M., Nautsch, A., & Evans, N. (2021). *End-to-end anti-spoofing with RawNet2* (MIT). IEEE ICASSP 2021, `arXiv:2011.01108`.
+3. Jung, J.-w., Heo, H.-S., Tak, H., Shim, H.-j., Chung, J. S., et al. (2022). *AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention Networks* (MIT). IEEE ICASSP 2022, `arXiv:2110.01200`; Tak, H., Todisco, M., Wang, X., Jung, J.-w., & Yamagishi, J. (2022), *Automatic speaker verification spoofing and deepfake detection using wav2vec 2.0 and data augmentation*, Odyssey 2022, `arXiv:2202.12233`.
+4. Zhang, L., Wang, X., Cooper, E., Evans, N., & Yamagishi, J. (2021–2022). *An Initial Investigation for Detecting Partially Spoofed Audio* (`arXiv:2104.02518`); *The PartialSpoof Database and Countermeasures for the Detection of Short Fake Speech Segments Embedded in an Utterance* (`arXiv:2204.05177`); Luong, H.-T., et al. (2024), *LlamaPartialSpoof*, `arXiv:2409.14743`.
+5. Liu, C., Zhang, J., Fang, H., Ma, Z., & Zhang, W. (2023). *DeAR: A Deep-learning-based Audio Re-recording Resilient Watermarking*. AAAI 2023, `arXiv:2212.02339`; Liu, C., Zhang, J., Zhang, T., Yang, X., & Zhang, W. (2024), *Detecting Voice Cloning Attacks via Timbre Watermarking*, NDSS 2024, `arXiv:2312.03410`.
+6. Chen, G., et al. (2023). *WavMark: Watermarking for Audio Generation* (MIT). `arXiv:2308.12770`; Singh, M. K., et al. (2024), *SilentCipher: Deep Audio Watermarking* (MIT), Interspeech 2024, `arXiv:2406.03822`; Li, P., Zhang, X., Xiao, J., & Wang, J. (2024), *IDEAW: Robust Neural Audio Watermarking with Invertible Dual-Embedding*, EMNLP 2024, `arXiv:2409.19627`.
+7. San Roman, R., Fernandez, P., Elsahar, H., Défossez, A., Furon, T., & Tran, T. (2024). *Proactive Detection of Voice Cloning with Localized Watermarking* (AudioSeal, MIT). ICML 2024, `arXiv:2401.17264`.
+8. Müller, N. M., Kawa, P., Choong, W. H., Casanova, E., Gölge, E., et al. (2024). *MLAAD: The Multi-Language Audio Anti-Spoofing Dataset*. `arXiv:2401.09512`.
+9. Peri, R., Jayanthi, S. M., Ronanki, S., Bhatia, A., Mundnich, K., et al. (2024). *SpeechGuard: Exploring the Adversarial Robustness of Multimodal Large Language Models*. `arXiv:2405.08317`.
+10. Shen, X., Wu, Y., Backes, M., & Zhang, Y. (2024). *Voice Jailbreak Attacks Against GPT-4o* (VoiceJailbreak). CISPA, `arXiv:2405.19103`; OpenAI (2024), *GPT-4o System Card*, `arXiv:2410.21276`.
+11. Xie, Y., Lu, Y., Fu, R., Wen, Z., Wang, Z., et al. (2024). *The Codecfake Dataset and Countermeasures for the Universally Detection of Deepfake Audio*. `arXiv:2405.04880`; Lu, Y., Xie, Y., Fu, R., Wen, Z., Tao, J., et al. (2024), *Codecfake: An Initial Dataset for Detecting LLM-based Deepfake Audio*, `arXiv:2406.08112`; Wu, H., Tseng, Y., & Lee, H.-y. (2024), *CodecFake: Enhancing Anti-Spoofing Models Against Deepfake Audios from Codec-Based Speech Synthesis Systems*, Interspeech 2024, `arXiv:2406.07237`.
+12. Chen, Y., Yi, J., Xue, J., Wang, C., Zhang, X., et al. (2024). *RawBMamba: End-to-End Bidirectional State Space Model for Audio Deepfake Detection*. `arXiv:2406.06086`; Xiao, Y., & Das, R. K. (2024), *XLSR-Mamba*, `arXiv:2411.10027`; Ng, K.-H., Song, T., Wu, Y., & Xia, Z. (2026), *XLSR-MamBo*, `arXiv:2601.02944`; Zhang, Q., Wen, S., & Hu, T. (2024), *Audio Deepfake Detection with Self-Supervised XLS-R and SLS Classifier*, ACM MM 2024.
+13. Liu, H., et al. (2024). *AudioMarkBench: Benchmarking Robustness of Audio Watermarking*. `arXiv:2406.06979`.
+14. Zhong, J., et al. (2024). *Enhancing Partially Spoofed Audio Localization with Boundary-aware Attention Mechanism* (BAM). Interspeech 2024, `arXiv:2407.21611`; Wu, J., et al. (2025), *Weakly-supervised Audio Temporal Forgery Localization via Progressive Audio-language Co-learning Network* (LOCO), `arXiv:2505.01880`.
+15. Wang, X., Delgado, H., Tak, H., Jung, J.-w., Shim, H.-j., et al. (2024–2026). *ASVspoof 5: Crowdsourced Speech Data, Deepfakes, and Adversarial Attacks at Scale* (`arXiv:2408.08739`); *ASVspoof 5: Evaluation of Spoofing, Deepfake, and Adversarial Attack Detection Using Crowdsourced Speech* (`arXiv:2601.03944`); Rohdin, J., et al. (2024), *BUT Systems and Analyses for the ASVspoof 5 Challenge*, `arXiv:2408.11152`.
+16. Du, J., Lin, I.-M., Chiu, I.-H., Chen, X., Wu, H., et al. (2024). *DFADD: The Diffusion and Flow-Matching Based Audio Deepfake Dataset*. `arXiv:2409.08731`; Jung, J.-w., Wu, Y., Wang, X., Kim, J.-H., Maiti, S., et al. (2024), *SpoofCeleb: Speech Deepfake Detection and SASV In The Wild*, IEEE OJSP, `arXiv:2409.17285`.
+17. Zhou, J., Yi, J., Ren, Y., Tao, J., Wang, T., et al. (2024). *WMCodec: End-to-End Neural Speech Codec with Deep Watermarking for Authenticity Verification*. `arXiv:2409.12121`.
+18. Hughes, J., et al. (2024). *Best-of-N Jailbreaking* (BoN Audio/Vision/Text). `arXiv:2412.03556`; Yang, W., et al. (2024), *Who Can Withstand Chat-Audio Attacks? An Evaluation Benchmark for Large Audio-Language Models* (CAA), `arXiv:2411.14842`; Kang, M., et al. (2024), *AdvWave: Stealthy Adversarial Jailbreak Attack against Large Audio-Language Models*, ICLR, `arXiv:2412.08608`.
+19. Chen, X., et al. (2025). *CodecFake+: Codec-Based Resynthesized Data as a Proxy for Detecting CodecFake Speech*. `arXiv:2501.08238`; *Codec-Based Deepfake Source Tracing via Neural Audio Codec Taxonomy* (Interspeech 2025), `arXiv:2505.12994`.
+20. Zhang, Z., Wang, D., Yang, Q., Huang, P., Pu, J., et al. (2025). *SafeSpeech: Robust and Universal Voice Protection Against Malicious Speech Synthesis*. USENIX Security 2025, `arXiv:2504.09839`.
+21. Chen, G., Song, F., Zhao, Z., Jia, X., Liu, Y., et al. (2025). *AudioJailbreak: Jailbreak Attacks against End-to-End Large Audio-Language Models*. `arXiv:2505.14103`; Ma, R., Qian, M., Raina, V., Gales, M., & Knill, K. (2025), *Universal Acoustic Adversarial Attacks for Flexible Control of Speech-LLMs*, `arXiv:2505.14286`; Huang, L., Li, B., Chen, H., Choo, K.-K. R., et al. (2025), *From Prompt to Perturbation*, `arXiv:2502.00735`.
+22. Song, Z., Jiang, Q., Cui, M., Chen, X., et al. (2025). *Audio Jailbreak: An Open Comprehensive Benchmark for Jailbreaking Large Audio-Language Models* (AJailBench). `arXiv:2505.15406`; Li, K., Shen, C., Liu, Y., Han, J., Zheng, K., et al. (2025), *AudioTrust: Benchmarking the Multifaceted Trustworthiness of Audio Large Language Models*, `arXiv:2505.16211`; Peng, Z., Liu, Y., Sun, Z., He, X., et al. (2025), *JALMBench: Benchmarking Jailbreak Vulnerabilities in Audio Language Models*, `arXiv:2505.17568`.
+23. Luong, H.-T., et al. (2025). *Robust Localization of Partially Fake Speech: Metrics and Out-of-Domain Evaluation*. `arXiv:2507.03468`.
+24. Pan, L., Fu, Z., Zhai, Y., Liu, A., Wen, L., et al. (2025). *Omni-SafetyBench: A Benchmark for Safety Evaluation of Audio-Visual Large Language Models*. `arXiv:2508.07173`; Yang, Y., Zhang, X., Han, Z., Wang, S., Sun, G., Zhang, C., et al. (2025), *Speech-Audio Compositional Attacks on Multimodal LLMs and Their Mitigation with SALMONN-Guard* (SACRED-Bench), `arXiv:2511.10222`.
+25. Lin, W., et al. (2025). *SARSteer: Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering*. `arXiv:2510.17633`; Huang, T., et al. (2025), *Rebellion: Noise-Robust Reasoning Training for Audio Reasoning Models*, `arXiv:2511.09682`.
+26. Cortès-Sebastià, G., et al. (2025). *PeakNetFP: Peak-based Neural Audio Fingerprinting Robust to Extreme Time Stretching*. ISMIR 2025, `arXiv:2506.21086`; Bhattacharjee, A., et al. (2025), *GraFPrint: A GNN-Based Approach for Audio Identification*, ICASSP 2025, `arXiv:2410.10994`; Singh, S., et al. (2025), *Robust Neural Audio Fingerprinting using Music Foundation Models*, NeurIPS 2025, `arXiv:2511.05399`.
+27. Kang, M., Fang, C., & Li, B. (2026). *AudioGuard: Toward Comprehensive Audio Safety Protection Across Diverse Threat Models* (AudioSafetyBench). `arXiv:2604.08867`; Liu, M., Li, Y., Zhao, H., Bian, Y., Ma, J., et al. (2026), *Piggybacking on Perception: Stealthy Concurrent Audio Prompt Injections against Multimodal LLM Agents* (CADV), `arXiv:2607.28165`.
+28. Mao, Y., Huang, W., & Qian, Y. (2026). *Localizing Speech Deepfakes Beyond Transitions via Segment-Aware Learning* (SAL). `arXiv:2601.21925`; Rimon, I., Gal, O., & Permuter, H. (2026), *Split and Conquer Partial Deepfake Speech*, `arXiv:2604.02913`; Ye, Z., et al. (2026), *Boundary and Intra-Segment Learning for Partial Audio Deepfake Localization* (BISL), `arXiv:2609.25822`; Roy, S., et al. (2026), *Zero-Shot Temporal Localisation of Audio Deepfakes in Multi-Speaker Conversations* (TDLMC), `arXiv:2609.10051`.
+29. Chen, Y.-S., Lai, S.-Y., Tsou, Y.-J., Lin, Y.-C., Chen, B.-Y., Chen, Y.-N., Lee, H.-y., & Chen, S.-T. (2026). *Latent-Mark: An Audio Watermark Robust to Neural Codec Compression*. `arXiv:2603.05310`; Hu, Z., et al. (2026), *Investigating Codec-Internal Latent Audio Watermarking for Neural Codec Robustness*, `arXiv:2607.21132`.
+30. Wu, A., Huang, W.-C., & Toda, T. (2026). *NeuMark: Neural Codec Resynthesis-Robust Audio Watermarking in the Codec Latent Space*. `arXiv:2609.25719`; Brulec, L., Karawade, S., & Kinzinger, L. (2026), *Latent Audio Watermarking for Robustness to Neural Codec Resynthesis* (DeltaMark), `arXiv:2609.25830`; Pauna, O.-P., Wang, X., & Juvela, L. (2026), *Cross-Codec Robustness in Speech Watermarking*, `arXiv:2611.04716`.
+31. Lee, K., Jeong, K., & Liu, J. (2026). *Tokens Change, Structure Endures: Spectral Watermarking for Generated Speech* (Redwing). `arXiv:2609.33774`.
+32. Wang, J., Luo, K., Lin, L., Wen, Q., et al. (2026). *HearSay Benchmark: Do Audio LLMs Leak What They Hear?*. `arXiv:2601.03783`; Tomashenko, N., et al. (2024–2026), *VoicePrivacy Challenge 2024 & 2026*; Patino, J., et al. (2021), *Speaker Anonymisation Using the McAdams Coefficient*, Interspeech 2021.
+33. European Union (2024–2026). *Regulation (EU) 2024/1689 (EU AI Act)* — Article 5 (in force 2025-02-02), Article 50 (in force 2026-08-02; legacy model grace period expired 2026-12-02) & EU AI Office *Code of Practice on Transparency of AI-Generated Content*.
+34. Cyberspace Administration of China (CAC) et al. (2025). *Measures for Labeling AI-Generated Synthetic Content* and mandatory national standard **GB 45438-2025** (*Cybersecurity Technology — Labeling Method for Content Generated by Artificial Intelligence*, effective 2025-09-01).
+35. U.S. Federal Communications Commission (2024–2026), *TCPA Declaratory Ruling on AI-Generated Voices in Robocalls*; Illinois *Biometric Information Privacy Act (BIPA, 740 ILCS 14 §15)*; Tennessee *ELVIS Act* (effective 2024-07-01); U.S. 119th Congress *NO FAKES Act of 2026* (`S.4591` / `H.R.8915`, unanimously advanced by Senate Judiciary 2026-06-18, pending full congressional passage as of 2026-12-07).

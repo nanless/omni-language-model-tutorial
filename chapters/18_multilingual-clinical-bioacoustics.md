@@ -15,15 +15,17 @@
 
 读**图 138** 时，请留意这四条轴并非孤立存在，而是共享同一底层诊断视角：任何音频或全模态基础模型的迁移极限，都取决于其前端采样率 $f_s$、时频滤波核、量化瓶颈及时间窗口假设与目标声学物理机制的匹配程度。沿着这四条轴逐一拆解，你将真正理解“通用音频与全模态基础模型”的边界何在。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b＋3（Gate 2b+3）**，默认读者已掌握第 0 章的采样混叠与梅尔滤波器、第 3 章的 VQ/RVQ/FSQ 离散量化、第 5 章的 ASR 解码与流式窗口、第 9 章的 VAD/EOT 端点检测，以及第 13 章的四条音频评测红线与第 16 章的生物特征隐私框架。正文采用双轨编排：**核心主干**覆盖 §18.1、§18.2 与 §18.5；首遍阅读可按需跳过标有 `[★★ 进阶选读]` 的 §18.3 与 §18.4。全部 14 道零 GPU 纯 NumPy 确定性实验位于 [`chapter18_experiments.py`](../codes/chapters/ch18/chapter18_experiments.py)，10 段共享增益机制验证音频由 [`generate_ch18_audio.py`](../codes/chapters/ch18/examples/generate_ch18_audio.py) 生成。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b＋3（Gate 2b+3）**，默认读者已掌握第 0 章的采样混叠与梅尔滤波器、第 3 章的 VQ/RVQ/FSQ 离散量化、[第 5 章 §5.3](05_asr-translation-speaker.md#sec-5-3)的多语与同传解码、第 9 章的 VAD/EOT 端点检测，以及第 13 章的四条音频评测红线与第 16 章的生物特征隐私框架。正文按本书主干路由双轨收束：**§18.1 标为 `[Track B 核心必读延伸]`**（与[第 3 章 §3.3](03_neural-codecs-tokenizers.md#sec-3-3)和[第 5 章 §5.3](05_asr-translation-speaker.md#sec-5-3)双向联动，凡做中文/东亚或双语产品均应精读）；**§18.2–§18.4 聚焦包容性、临床与非人类边缘声学**（首遍可跳过 `[★★ 进阶选读]` §18.3 与 §18.4）。全部 14 道零 GPU 实验见 [`chapter18_experiments.py`](../codes/chapters/ch18/chapter18_experiments.py)，10 段音频由 [`generate_ch18_audio.py`](../codes/chapters/ch18/examples/generate_ch18_audio.py) 生成。
 
 ---
 
 <a name="sec-18-1"></a>
 
-## 18.1 域偏移轴一：声调语言基频坍塌、语码转换与超多语种扩展
+## 18.1 `[Track B 核心必读延伸]` 域偏移轴一：声调语言基频坍塌、语码转换与超多语种扩展
 
-在英语、德语等重音计时语言中，基频 $f_0$ 的高低升降主要承载语调、重音或情绪，几乎不改变单词的字典词义。因此，许多围绕英语语料设计的语音语言模型与低码率离散分词器（详见第 3 章 §3.3）自然而然地建立起一套“内容—韵律解耦”偏置：让离散语义词元专心编码辅音与元音共振峰，把基频与音色留给下游声码器或参考提示自由发挥。一旦把这套偏置直接搬到声调语言与多语混说场景，灾难便会悄无声息地发生。
+> **与 Track B 主干双向联动**：本节承接[第 3 章 §3.3](03_neural-codecs-tokenizers.md#sec-3-3)的低码率离散分词器与[第 5 章 §5.3](05_asr-translation-speaker.md#sec-5-3)的多语/语码转换解码主线，是构建中英双语、东亚声调语与区域方言产品的必读延伸模块。
+
+在英语、德语等重音计时语言中，基频 $f_0$ 的高低升降主要承载语调、重音或情绪，几乎不改变单词的字典词义。因此，许多围绕英语语料设计的语音语言模型与低码率离散分词器自然建立了“内容—韵律解耦”偏置：让离散语义词元专心编码辅音与元音共振峰，把基频与音色留给下游声码器或参考提示自由发挥。一旦把这套偏置直接搬到声调语言与多语混说场景，灾难便会悄无声息地发生。
 
 <a name="sec-18-1-1"></a>
 
@@ -42,7 +44,7 @@
 为了把“声调为何在量化时消失”与“双语混说为何让解码器错认词条”落到纸笔可复算的精度，先做三道微型算例（分别对应实验 `E18-01`、`E18-02` 与 `E18-03`）。
 
 1. **说话人归一化半音手算**：记说话人基线基频为 $f_{\mathrm{ref}}$，将瞬时基频 $f_0(t)$ 换算为相对半音（Semitones）$p_{\mathrm{st}}(t) = 12\log_2(f_0(t) / f_{\mathrm{ref}})$。设普通话阴平（55 调）处于相对基线 $+7.0\ \mathrm{st}$。对于男声基线 $f_{\mathrm{ref}} = 130\ \mathrm{Hz}$，阴平基频为 $130 \times 2^{7/12} \approx 194.78\ \mathrm{Hz}$；对于女声基线 $f_{\mathrm{ref}} = 230\ \mathrm{Hz}$，阴平基频升至 $230 \times 2^{7/12} \approx 344.61\ \mathrm{Hz}$。两者在赫兹域相差近 $150\ \mathrm{Hz}$，换算到半音域后却严格重合于 $+7.0\ \mathrm{st}$，实验 `E18-01` 跨说话人移调误差仅 $3.55\times 10^{-15}\ \mathrm{st}$。
-2. **欧氏 K-means 中的基频淹没手算**：设某帧特征拼接了 6 维高方差音段共振峰向量 $\mathbf{s}$ 与 3 维基频轮廓描述子 $\mathbf{p}$。若音段差异的平方距离为 $\|\Delta \mathbf{s}\|_2^2 = 32.0$，而在英语中心语义特征空间中基频权重 $w_{f_0} = 0.05$，则四声间即便存在 $\|\Delta \mathbf{p}\|_2^2 = 4.0$ 的剧烈声调差异，对欧氏聚类距离的贡献也仅剩 $w_{f_0}^2 \|\Delta \mathbf{p}\|_2^2 = 0.0025 \times 4.0 = 0.01$，不足音段项的万分之三。聚类中心必然完全按说话人音段划分，把四个声调混装入同一个语义簇，其簇均值 $f_0$ 斜率彼此抵消归零。
+2. **欧氏 K-means 中的基频淹没手算**：设某帧特征拼接了 6 维高方差音段共振峰向量 $\mathbf{s}$ 与 3 维基频轮廓描述子 $\mathbf{p}$。若音段差异的平方距离为 $\|\Delta \mathbf{s}\|_2^2 = 32.0$，而在英语中心语义特征空间中基频权重 $w_{f_0} = 0.05$，则四声间即便存在 $\|\Delta \mathbf{p}\|_2^2 = 4.0$ 的剧烈声调差异，对欧氏聚类距离的贡献也仅剩 $w_{f_0}^2 \|\Delta \mathbf{p}\|_2^2 = 0.0025 \times 4.0 = 0.01$，仅占音段项的 $0.031\%$（约万分之三）。聚类中心必然完全按说话人音段划分，把四个声调混装入同一个语义簇，其簇均值 $f_0$ 斜率彼此抵消归零。
 3. **语码转换（Code-Switching）混语指数与先验劫持手算**：考察真实双语口语“我们 明天 sync 一下 这个 PR 的 timeline”，全句含 8 个实义词（5 个中文词、3 个英文词）。其**语码混合指数（CMI）**为 $100 \times (1 - 5/8) = 37.5\%$。解码到英文词 `sync` 时，假设声学模型给出准确对数似然 $\log P_{\mathrm{ac}}(\text{sync}) = -1.20$，明显高于中文近音词“星克”的 $-2.60$；但若单语中文语言模型（LID 锁死为 `zh`）给英文词施加苛刻先验 $-5.40$（中文词为 $-1.40$），取语言模型权重 $\gamma = 0.65$ 合成总分：
    - 英文正确词总分：$-1.20 + 0.65 \times (-5.40) = -4.71$；
    - 中文谐音误词总分：$-2.60 + 0.65 \times (-1.40) = -3.51 > -4.71$。
@@ -101,7 +103,9 @@ $$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \t
 
 现代缓解方案包括：借助多语语音克隆 TTS 结合等价约束理论（SECT）定向合成高 CMI 训练语料、引入无需手工帧标注的**语言对齐损失（LAL）**监督帧级语种切换，并在评测端用**语义感知错误率（SAER，`arXiv:2506.00087`）**补充传统混合错误率（MER）。在实验 `E18-03` 中，接入 LAL 将 `sync` 相对中文谐音词的打分边际从 $-1.200$ 翻转为 $+1.595$，精准挽救了被单语先验覆盖的嵌入外语词。
 
-![图80 普通话四声基频在粗粒度语义量化下的声调坍塌、ToneUnit 残差恢复及语码转换词元膨胀](../figures/fig80_ch18_tonal_f0_collapse.png)
+![图80 普通话四声基频在粗粒度语义量化下的声调坍塌、ToneUnit/残差恢复及语码转换词元膨胀与 LAL 边际翻转](../figures/fig80_ch18_tonal_f0_collapse.png)
+
+阅读**图 80** 时，请区分三幅子图的物理机制：左图展示粗语义单码本如何将四声压扁为平调；中图呼应实验 `E18-02`，对比粗语义（$23.33\%$ / $3.54\ \mathrm{st}$）与 ToneUnit FSQ、残差 VQ（$100\%$ / $1.48\sim 0.48\ \mathrm{st}$）的恢复精度；右图呼应实验 `E18-03`，将脚本固有的 BPE 膨胀（$1.25 / 1.95 / 3.80$）与帧级 LAL 翻转解码边际（$-1.20 \to +1.595$）清晰分开——LAL 修正的是声学与语言先验对齐，而非改变静态文本切词。
 
 > **试听对比（Group A 共享导出增益 `0.8028`，请先调低音量，勿开自动播放）**：以下两段由 [`generate_ch18_audio.py`](../codes/chapters/ch18/examples/generate_ch18_audio.py) 确定性合成的 $16\ \mathrm{kHz}$ 机制验证音频包含完全相同的四组 `/ma/` 元音共振峰序列，唯一差异在于是否保留四声 $f_0$ 轮廓。
 >
@@ -126,7 +130,8 @@ $$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \t
 | **CosyVoice 3** | 2025, `arXiv:2505.17589` | 多语种与汉语区域方言 | 规模化预训练与后训练，支撑野外零样本跨口音与方言语音合成（详见第 6 章） |
 | **Qwen3-ASR** | 2026, `arXiv:2601.21337` | 全球主语种＋数十汉语方言 | 0.6B/1.7B 多模态 LLM 底座显式覆盖粤语、四川话、吴语、闽南语等区域方言 |
 | **ASCEND / CS-Dialogue / SwitchLingua** | 2021–2025, `2112.06223` / `2502.18913` / `2506.00087` | 中英自发混说与 12 语 CS | 补齐真实双语对话评测（CS-Dialogue 104 h；SwitchLingua 提出 SAER 指标） |
-| **FLEURS / AfriSpeech / IndicVoices / MERaLiON / SEACrowd** | 2022–2025, `2205.12446` / `2310.00274` / `2403.01926` / `2412.11538` / `2406.10118` | 全球 102 语及非洲、南亚、东南亚口音 | 打破欧美单一评测偏置，覆盖临床泛非英语、印度多语及新加坡/东南亚多语声学生态 |
+| **FLEURS / AfriSpeech / IndicVoices** | 2022–2025, `2205.12446` / `2310.00274`, `2502.03945`, `2511.14255` / `2403.01926`, `2409.05356` | 102 语及泛非、南亚多口音生态 | 覆盖临床泛非英语、多轮对话与多任务基准（`AfriSpeech-200/Dialog/MultiBench`）及印度自然口语与合成语料（`IndicVoices / -R`） |
+| **MERaLiON / SEACrowd** | 2024–2025, `2412.11538`, `2412.09818`, `2511.04914` / `2406.10118` | 新加坡与东南亚多语声学与情感生态 | 涵盖 `MERaLiON-SpeechEncoder / AudioLLM / SER` 三件套与 `SEACrowd` 东南亚开放语料中心，打破欧美单语评测偏置 |
 
 需要特别指出一个尚未完全闭合的前沿空白：目前关于离散词元声调坍塌的定量探针文献（`2403.16865`、`2406.08989`、`2604.07467`）主要集中在普通话、粤语与约鲁巴语；而针对**越南语（含嘎裂、喉塞发声态声调）与泰语**在 2025～2026 年主流全模态大模型中的声调错误率系统基准仍十分稀缺，是极有价值的一线实证研究方向。
 
@@ -156,9 +161,9 @@ $$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \t
 
 面向上述系统性排斥，学术界与工业界推动了三项里程碑式无障碍工程：
 
-- **Google Project Euphonia（`arXiv:2409.09190`）**：累计采集超过 **150 万条非典型语音、覆盖约 3,000 名言语障碍说话人**并扩展至西/日/法/印地语，实证证明仅需针对单名用户的轻量个性化微调（10～30 分钟个人语音与纠错回流），便能在重度构音障碍场景大幅压低词错率，远胜零样本通用大模型。
-- **UIUC Speech Accessibility Project（SAP）与 Interspeech 2025 SAP 挑战赛（`arXiv:2507.22047`）**：联合五大科技机构构建涵盖多种病因的逾 **400 小时、500+ 说话人**共享语料（并携手 AImpower.org 纳入真实口吃语料），且创新性地将 **SemScore（语义意图保留分）** 与逐字 WER 并列评测——因为对辅助沟通设备而言，准确理解用户意图比计较口吃重复音节更有意义。
-- **口吃识别与事件检测统一 LLM 架构（`arXiv:2505.22005`，Interspeech 2025）**：在 AS-70 口吃语料上把 ASR 分支（CTC 软提示）与**口吃事件检测（SED）分支**融合，向大模型显式注入**口吃嵌入（Stutter Embeddings）**，在同步定位阻塞、延长、重复事件的同时显著压低字符错率与解码幻觉。
+- **Google Project Euphonia（`arXiv:2409.09190`，Jiang 等）**：累计采集超过 **150 万条非典型语音、覆盖约 3,000 名言语障碍说话人**并扩展至西/日/法/印地语，实证证明仅需针对单名用户的轻量个性化微调（10～30 分钟个人语音与纠错回流），便能在重度构音障碍场景大幅压低词错率，远胜零样本通用大模型。
+- **UIUC Speech Accessibility Project（SAP）与 Interspeech 2025 挑战赛（`arXiv:2507.22047`，Zheng 等）**：联合五大科技机构构建涵盖 **5 类病因的 415 小时、524 名说话人**共享语料（携手 AImpower.org 纳入口吃数据），并将 **SemScore（语义意图保留分）** 与逐字 WER 并列评测，衡量辅助沟通中的真实意图理解。
+- **口吃识别与事件检测统一 LLM（`arXiv:2505.22005`）与经典临床评测语料**：前者在 AS-70 上融合 CTC 软提示与**口吃事件检测（SED）**分支，显著压低阻塞与重复幻觉；研究端常用开放评测底座还包括 **`SEP-28k`**（`arXiv:2102.12394`，2.8 万段口吃事件标注）、构音障碍基准 **`TORGO`** 与 **`UASpeech`**、失语症语料 **`AphasiaBank`**，以及呼吸肺音基准 **`ICBHI 2017`**。
 
 <a name="sec-18-2-2"></a>
 
@@ -166,7 +171,7 @@ $$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \t
 
 通过三组紧凑算例，把无障碍交互失效与临床混杂陷阱的数学骨架彻底算清（分别对应实验 `E18-04`、`E18-05` 与 `E18-06`）。
 
-1. **口吃静默阻塞与自适应宽容挂起手算**：假设某口吃用户句中静默阻塞时长 $T_{\mathrm{block}}$ 服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75,\; 0.45^2)$（中位数 $e^{6.75} \approx 854\ \mathrm{ms}$）。对默认 $600\ \mathrm{ms}$ 静音阈值，标准化分位数 $z = (\ln 600 - 6.75)/0.45 \approx -0.785$，右尾截断概率高达 $78.37\%$——十次卡顿近八次会被误打断！若结合句法未完成度 $p_{\mathrm{cont}} = 0.90$ 与 SED 紧绷置信度 $s_{\mathrm{disf}} = 0.80$ 将宽容挂起动态扩展至 $1{,}800\ \mathrm{ms}$，标准化分位数跃升至 $z = (\ln 1800 - 6.75)/0.45 \approx +1.657$，右尾截断率骤降至 **$4.88\%$**。
+1. **口吃静默阻塞与自适应宽容挂起手算**：假设某口吃用户句中静默阻塞时长 $T_{\mathrm{block}}$ 服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75,\; 0.45^2)$（中位数 $e^{6.75} \approx 854\ \mathrm{ms}$）。对默认 $600\ \mathrm{ms}$ 静音阈值，标准化分位数 $z = (\ln 600 - 6.75)/0.45 \approx -0.785$，右尾截断概率高达 $78.37\%$（十次卡顿近八次会被误打断）。若结合句法未完成度 $p_{\mathrm{cont}} = 0.90$ 与 SED 紧绷置信度 $s_{\mathrm{disf}} = 0.80$ 将宽容挂起动态扩展至 $1{,}800\ \mathrm{ms}$，标准化分位数跃升至 $z = (\ln 1800 - 6.75)/0.45 \approx +1.657$，右尾截断率骤降至 **$4.88\%$**。
 2. **元音三角形面积（VSA）塌缩手算**：在 $(F_1, F_2)$ 共振峰平面上取健康成人三顶点 `/a/=(730, 1090)`、`/i/=(270, 2290)`、`/u/=(300, 870)`（单位 Hz）。用二维鞋带行列式公式计算面积：
    $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
    当构音障碍使三顶点收缩至 `/a/=(580, 1260)`、`/i/=(380, 1790)`、`/u/=(400, 1140)`，同一公式算得 $\mathrm{VSA}_{\mathrm{dys}} = 59{,}700\ \mathrm{Hz}^2$，可用发音辨识空间骤缩 **$80.65\%$**。
@@ -220,6 +225,8 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 ![图81 口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比](../figures/fig81_ch18_stutter_vad_and_clinical_confound.png)
 
+观察**图 81** 时，左侧对应实验 `E18-04` 的对数正态阻塞分布与误截曲线：默认短静音阈值拦截绝大多数句中阻塞，将容忍窗放宽至 $1{,}500\ \mathrm{ms}$ 可把截断率降至约 $8.2\%$（救援率为 $91.8\%$，而非超过 $92\%$），结合句法–SED 动态挂起至 $1{,}800\sim 2{,}000\ \mathrm{ms}$ 则进一步压至 $4.5\%$（救援 $94.0\%$）；右侧对照实验 `E18-06`，朴素模型在随机拆分（$0.8646$）与设备泄漏（$0.9850$）上虚高，在均衡/反转站点跌至 $0.4786 / 0.1067$，而正交去混杂稳守 $0.5879 / 0.5559$。
+
 > **试听对比（Groups B & C 机制验证合成音频，各组内共享导出增益，请先调低音量，勿开自动播放）**：遵照本书双资产试听章程，以下四段 $16\ \mathrm{kHz}$ 音频均为纯 NumPy 确定性合成的**机制验证音频**（不含任何真实患者隐私录音），分别演示口吃静默阻塞与构音共振峰塌缩、以及干咳瞬态冲击与哮鸣音窄带谐波的声学物理对比。
 >
 > | 音频文件 | 组别与共享增益 | RMS / Peak (dBFS) | 关键量化特征与听觉观察要点 |
@@ -237,15 +244,17 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 | 模型或基准计划 | 年份与核验出处 | 预训练数据与骨干架构 | 临床研究目标与核心工程启发 |
 |---|---|---|---|
-| **Google HeAR** | 2024, `arXiv:2403.02522` | ViT 掩码自编码器，预训练于 **3.13 亿段** 2 秒非语言健康发声（咳嗽、呼吸、清嗓） | 面向结核病、肺功能等少标注呼吸筛查任务，证明大规模非语言人声预训练可显著提升小样本泛化 |
-| **OPERA** | 2024, `arXiv:2406.16148` | 开源预训练与统一评测套件（`OPERA-CT/CE/GT`），覆盖约 **13.6 万条（440 h）** 呼吸音频 | 首次建立跨 19+ 项呼吸健康任务的可复现开放基准，降低临床声学研究门槛 |
+| **Audio-MAE** | 2022, `arXiv:2207.06405` | 80% 高掩码率频谱图 ViT 掩码自编码器（NeurIPS 2022） | 奠定非语言健康与通用环境声频谱 MAE 范式，是 Google `HeAR` 等临床编码器的直接架构先驱 |
+| **Google HeAR** | 2024, `arXiv:2403.02522` | ViT MAE，预训练于 **3.13 亿段** 2 秒非语言健康发声（咳嗽、呼吸、清嗓） | 面向结核病、肺功能等少标注呼吸筛查；许可暗礁 `L25`：代码 Apache-2.0，权重受 **HAI-DEF** 临床条款门控 |
+| **OPERA** | 2024, `arXiv:2406.16148` | 开源预训练与统一评测套件（`OPERA-CT/CE/GT`），含 `ICBHI 2017` 等 **13.6 万条（440 h）** 呼吸音频 | 首次建立跨 19+ 项呼吸健康任务的可复现开放基准，降低临床声学研究门槛 |
 | **RespLLM** | 2024, `arXiv:2410.05361` | 跨模态注意力＋指令微调临床音频 LLM，联合输入呼吸音频与患者人口学/症状病史 | 实证揭示**纯音频单独输入明显弱于“音频＋临床上下文”多模态联合推理** |
 | **心肺声学基础模型探针** | 2025, `arXiv:2504.18004` / `2505.20745` | 在心音图与肺部听诊上系统探测 HuBERT、wav2vec 2.0、WavLM、Whisper 等语音基础模型 | 定位哪些隐藏层最完整地保留心率周期、心脏杂音与哮鸣/湿啰音等心肺声学线索 |
 | **Bridge2AI-Voice & MARVEL** | 2025, `arXiv:2508.20717` | NIH 多中心临床嗓音—电子病历联合数据集；`MARVEL` 多任务主干仅在派生声学特征上运行 | 探索神经、呼吸与嗓音病变联合筛查，通过**不传输原始语音波形**从架构层面降低隐私风险 |
+| **ElevenLabs Scribe v3 Live Medical** | 2026（闭源商业 API） | 90+ 语种实时/批处理转写，带词级时间戳、说话人分离、非语音事件标定与临床医学专版 | 工业界医疗问诊记录与专有术语转写标杆，须严格评估 BAA 合规边界与端侧脱敏需求 |
 
 > **科学严谨性与医疗合规警示盒（Coppock 等 2024 混杂审计与非诊断声明）**：
 > 1. **“聪明汉斯”混杂快捷学习陷阱（Coppock 等，*Nature Machine Intelligence*, 2024）**：对英国政府逾 **67,000 条**真实人群录音的大规模审计表明，此前文献中广受赞誉的 $>85\%$ AUC 咳嗽新冠分类器大多学到了**招募偏置、自报症状混杂、环境背景噪声与智能手机麦克风硬件指纹**，而非真正的呼吸道病毒声学病理特征。一旦严格控制上述混杂变量，音频分类器的筛查性能反而不如简单的症状问询表。任何临床声学研发都须强制执行**说话人隔离（Subject-Disjoint）、设备隔离（Device-Disjoint）与医疗机构隔离（Site-Disjoint）**测试划分，使用式 `(18-9)` 与 `(18-10)` 审计嵌入特征对设备/噪声的可预测性，并始终以非音频临床基线作对照。
-> 2. **双重生物识别隐私边界（PII + PHI）**：原始人类语音乃至短促的咳嗽与呼吸声，同时具备**声纹身份重识别能力（PII）**与**受保护健康状态敏感属性（PHI）**，双重触及美国 HIPAA 与欧盟 GDPR 生物特征条款（合规与声纹脱敏机制详见第 16 章 §16.4）。工程系统应优先在端侧提取不可逆嵌入或采用 MARVEL 式的派生特征接口，避免云端明文留存原始呼吸录音。
+> 2. **双重生物识别隐私边界（PII + PHI）**：原始人类语音乃至短促的咳嗽与呼吸声，同时具备**声纹身份重识别能力（PII）**与**受保护健康状态敏感属性（PHI）**，双重触及美国 HIPAA 与欧盟 GDPR 生物特征条款（合规与声纹脱敏机制详见第 16 章 §16.5）。工程系统应优先在端侧提取不可逆嵌入或采用 MARVEL 式的派生特征接口，避免云端明文留存原始呼吸录音。
 > 3. **明确非诊断免责与 FDA SaMD 监管底线**：本章介绍的全部临床声学模型、统计探针与零 GPU 仿真代码**仅限学术研究、教学机理演示与早期筛查辅助探索，不构成任何医疗诊断、治疗建议或临床决策依据，不得替代执业医师的正式检查与诊断**。任何试图进入临床实践的产品均须通过医疗器械软件（如 FDA SaMD 与预设变更控制计划 PCCP）的多中心前瞻性临床试验、跨年龄/性别/口音/手机型号校准与监管审批，且应明确限定在临床医生辅助分诊定位之内。
 
 <a name="sec-18-2-5"></a>
@@ -258,7 +267,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 <a name="sec-18-3"></a>
 
-## 18.3 [★★ 进阶选读] 域偏移轴三：神经/无声语音解码与构音运动学编码
+## 18.3 `[★★ 进阶选读]` 域偏移轴三：神经/无声语音解码与构音运动学编码
 
 > **明确范围边界说明**：本节仅从信号处理、延迟建模与表征编码视角剖析神经/无声语音解码与构音运动学压缩原理，不涉及神经外科电极植入手术方案或临床医疗器械操作规程。
 
@@ -268,14 +277,14 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 ### 18.3.1 物理与信息论直觉：构音器官的 5～15 Hz 带宽与脑机语音的因果延迟墙
 
-声压波形以每秒数万次的高频振荡充满空气，但其背后的物理发声引擎——舌尖、舌面、舌背、上下唇、下颌、软腭与声门——是一套受肌肉质量与惯性严格约束的**低维平滑物理动力学系统**。人类说话时，这些构音器官的机械运动轨迹带宽被天然限制在 **$5\sim 15\ \mathrm{Hz}$** 之内！声学波形的高频细节，本质上只是低频缓慢变化的声道几何形状调制声带激励或湍流噪声所产生的次生结果。
+声压波形以每秒数万次的高频振荡充满空气，但其背后的物理发声引擎——舌尖、舌面、舌背、上下唇、下颌、软腭与声门——是一套受肌肉质量与惯性严格约束的**低维平滑物理动力学系统**。人类说话时，这些构音器官的机械运动轨迹带宽被天然限制在 **$5\sim 15\ \mathrm{Hz}$** 之内。声学波形的高频细节，本质上只是低频缓慢变化的声道几何形状调制声带激励或湍流噪声所产生的次生结果。
 
 这一物理事实直接连接了神经语音接口与下一代超低码率语音编码器两条前沿支线：
 
 - **有创神经假体突破流式延迟墙**：Card 等（*NEJM*, 2024）在重度 ALS 患者运动皮层植入微电极阵列，仅需约 $30\ \mathrm{min}$ 校准即支持 **125,000 词大词表、约 $32\ \mathrm{WPM}$** 的高精度文本解码。然而，早期脑机语音合成往往需要等待整句说完才能输出声音，带来长达数秒的交互停滞。2025 年，Littlejohn、Anumanchipalli、Chang 等（*Nature Neuroscience*, 2025）在高密度皮层脑电（ECoG）上引入**循环神经换能器（Recurrent Neural Transducer）**，以 **$80\ \mathrm{ms}$ 因果增量**把意图言语实时流式解码为连续、大词表、个性化的合成语音，首次将脑机发声延迟压入 **1 秒以内**，彻底打通了实时自然对话的可能。
-- **无创脑磁/脑电与共享因果子空间**：Meta 团队（d'Ascoli、King 等，`arXiv:2412.17829`）在 **723 名受试者、逾 500 万词**的无创记录上验证了跨人群对数线性缩放规律，并证实脑磁图（MEG）信息密度大幅高于头皮脑电（EEG）；随后的 **Brain2Qwerty v1/v2**（`2502.17480`、`2608.18114`）将无创解码推进到开放词表打字生成（MEG 平均字符错率 $32\%$、最优受试者 $19\%$，EEG 为 $67\%$）。更值得注意的是，2026 年的机理可解释性研究（`2602.01247`、`2609.31992`，呼应第 7 章 §7.5）通过跨模式激活修补证明，**有声朗读、无声口型默念与纯想象言语在脑机解码器中共享一个紧凑的连续因果流形**。
+- **无创脑磁/脑电与共享因果子空间**：Meta 团队 d'Ascoli 等（`arXiv:2412.17829`）在 **723 名受试者、逾 500 万词**的无创记录上验证了跨人群对数线性缩放规律，并证实 MEG 信息密度远高于头皮 EEG；随后 Lévy 等（`2502.17480`）的打字式脑转文模型与 Zhang 等（`2608.18114`）的自然句无创解码将开放词表性能推进到 MEG 平均 CER $32\%$（最优 $19\%$，EEG 为 $67\%$）。2026 年的机理可解释性研究（`2602.01247`、`2609.31992`）进一步借跨模式激活修补证明，**有声朗读、无声口型默念与纯想象言语共享紧凑的连续因果流形**。
 - **表面肌电（sEMG）无声语音接口**：相比头皮 EEG，贴附于面部和颈部的 sEMG 传感器无需开颅，却能以高得多的信噪比捕捉无声口型运动时的肌肉电势。**`emg2speech`**（Gowda 等，`2510.23969`）直接把 sEMG 映射到自监督语音表征（S3）实现端到端无声语音合成（已在 ALS 受试者上验证）；**`EMG-to-Speech with Fewer Channels`**（`2602.06460`）通过预训练期随机通道丢弃让极简穿戴阵列保持清晰可懂度；`arXiv:2603.11877` 则系统梳理了大语言模型如何借潜语义对齐弥补肌电信号稀疏性。
-- **从构音物理出发的语音编码（SPARC 与 Sylber 2.0）**：UC Berkeley 团队提出的 **SPARC**（Cho 等，`arXiv:2406.12998`，*IEEE JSTSP* 2024）直接从原始语音反演 **12～14 路类似电磁构音仪（EMA）的物理声道运动轨迹**（$50\ \mathrm{Hz}$）外加 3 路低速率声源特征（基频、周期性、响度）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 **Sylber**（`2410.07168`）与 **Sylber 2.0**（`2601.22306`）进一步将构音平滑归纳偏置推进至**约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率**，在不牺牲发音连贯性的前提下把语音词元序列压缩了一个数量级！
+- **从构音物理出发的语音编码（SPARC 与 Sylber 2.0）**：UC Berkeley 团队提出的 **SPARC**（Cho 等，`arXiv:2406.12998`，*IEEE JSTSP* 2024）直接从原始语音反演 **12 路类似电磁构音仪（EMA）的物理声道运动轨迹**（$50\ \mathrm{Hz}$）外加 **2 路主声源特征**（基频与响度，合共 14 维标准构音特征，另可附周期性辅助声源）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 **Sylber**（`2410.07168`）与 **Sylber 2.0**（`2601.22306`）进一步将构音平滑归纳偏置推进至**约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率**，在不牺牲发音连贯性的前提下把语音词元序列压缩了一个数量级。
 
 <a name="sec-18-3-2"></a>
 
@@ -283,7 +292,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 先用三组简洁算例把握本节的延迟、正则反演与码率直觉（分别对应实验 `E18-08`、`E18-09` 与 `E18-10`）。
 
-1. **80 ms 流式 ECoG vs. 整句缓存延迟手算**：设一条尝试口语句子总长 $D_{\mathrm{utt}} = 3{,}500\ \mathrm{ms}$，神经编码器耗时 $28\ \mathrm{ms}$、因果换能器耗时 $22\ \mathrm{ms}$、流式声码器耗时 $45\ \mathrm{ms}$、音频播放缓冲 $35\ \mathrm{ms}$。若采用传统整句解码，系统必须苦等整句结束才启动解码，发声总延迟高达 $3{,}500 + 28 + 22 + 45 + 35 = 3{,}630\ \mathrm{ms}$；改用 $80\ \mathrm{ms}$ 因果流式增量后，首包起音延迟骤降至 $80 + 28 + 22 + 45 + 35 = 210\ \mathrm{ms}$（提速 **$17.29\times$**，稳稳落入 $<1\ \mathrm{s}$ 实时对话窗内）。但也请对比第 14 章 §14.4 讨论的助听器 $<5\ \mathrm{ms}$ 梳状滤波物理墙（`arXiv:2409.10358`）：$210\ \mathrm{ms}$ 仍是助听器上限的 $42\times$，两者分属截然不同的生理反馈闭环。
+1. **80 ms 流式 ECoG vs. 整句缓存延迟手算**：设一条尝试口语句子总长 $D_{\mathrm{utt}} = 3{,}500\ \mathrm{ms}$，神经编码器耗时 $28\ \mathrm{ms}$、因果换能器耗时 $22\ \mathrm{ms}$、流式声码器耗时 $45\ \mathrm{ms}$、音频播放缓冲 $35\ \mathrm{ms}$。若采用传统整句解码，系统必须苦等整句结束才启动解码，发声总延迟高达 $3{,}500 + 28 + 22 + 45 + 35 = 3{,}630\ \mathrm{ms}$；改用 $80\ \mathrm{ms}$ 因果流式增量后，首包起音延迟骤降至 $80 + 28 + 22 + 45 + 35 = 210\ \mathrm{ms}$（提速 **$17.29\times$**，稳稳落入 $<1\ \mathrm{s}$ 实时对话窗内）。但也请对比[第 14 章 §14.4](14_spatial-array-enhancement-bridge.md#sec-14-4)讨论的助听器 $<5\ \mathrm{ms}$ 梳状滤波物理墙：$210\ \mathrm{ms}$ 仍是助听器上限的 $42\times$，两者分属截然不同的生理反馈闭环。
 2. **声学—构音病态反演直觉**：同一组声学共振峰有时可由略有不同的舌位与唇形组合产生（声道—声学多对一映射），数学上表现为前向矩阵 $\mathbf{A}$ 存在极小奇异值（例如条件数 $\kappa(\mathbf{A}) = 1.5 / 0.06 = 25$）。若不做平滑约束直接逐帧求逆，幅度仅 $0.08$ 的观测噪声沿最小奇异方向会被放大 $1/0.06 \approx 16.7$ 倍，把原本平滑的舌位曲线撕成剧烈高频锯齿；加入 $5\sim 15\ \mathrm{Hz}$ 物理加速度平滑项后，高频噪声瞬间被滤平。
 3. **60 秒语音序列压缩账本**：对一段 $60\ \mathrm{s}$ 连续口语，50 Hz SSL 编码器或 SPARC 轨迹输出 $3{,}000$ 帧，12.5 Hz Mimi 编解码器输出 $750$ 帧，而 $4.5\ \mathrm{Hz}$ 的 Sylber 2.0 音节级表征仅需 **$270$ 个单元**，较 50 Hz 压缩 **$11.11\times$**。按每音节单元约 12 bit 折算，其等效码率仅约 $54\ \mathrm{bps}$，极大缓解了长上下文语音语言模型的二次注意力负担。
 
@@ -337,9 +346,9 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 |---|---|---|---|
 | **皮层内微电极阵列** | Card 等（*NEJM*, 2024） | 有创高信噪比单神经元尖峰脉冲 | ALS 患者约 30 min 校准，支持 **125,000 词**词表与约 $32\ \mathrm{WPM}$ 对话速度 |
 | **高密度 ECoG 流式脑机语音** | Littlejohn、Anumanchipalli、Chang 等（*Nature Neuroscience*, 2025） | 皮层表面高密度阵列＋循环神经换能器 | **$80\ \mathrm{ms}$ 因果增量**连续流式输出个性化语音，端到端延迟压至 **$<1\ \mathrm{s}$** |
-| **无创 MEG / EEG 跨人群缩放** | d'Ascoli、King 等（Meta, `2412.17829`；`2502.17480` / `2608.18114`） | 非侵入式脑磁/脑电对比对齐至语音与 LLM 空间 | 跨 **723 名受试者**验证对数线性缩放；Brain2Qwerty 打字生成 MEG 均 CER $32\%$（最优 $19\%$）远胜 EEG（$67\%$） |
+| **无创 MEG / EEG 跨人群解码** | d'Ascoli 等（`2412.17829`）；Lévy 等（`2502.17480`）；Zhang 等（`2608.18114`） | 非侵入式脑磁/脑电对比对齐至语音、打字与自然句空间 | 跨 **723 名受试者**验证对数线性缩放；打字与自然句解码中 MEG 均 CER $32\%$（最优 $19\%$）远胜 EEG（$67\%$） |
 | **表面肌电（sEMG）无声语音** | `emg2speech`（`2510.23969`）、少通道丢弃（`2602.06460`）、LLM 综述（`2603.11877`） | 非侵入式面颈肌肉电势，信噪比远高于头皮 EEG | 端到端映射至 S3 语音表征并在 ALS 受试者验证；受电极贴附漂移与跨人差异制约 |
-| **构音运动学编码（SPARC）** | Cho 等（UC Berkeley, `2406.12998`, *IEEE JSTSP* 2024） | 12～14 维 EMA 声道轨迹（$50\ \mathrm{Hz}$）＋声源＋说话人嵌入 | 连续、紧凑、物理可编辑（微调舌尖高度即改发音部位），零样本跨说话人/语种合成 |
+| **构音运动学编码（SPARC）** | Cho 等（UC Berkeley, `2406.12998`, *IEEE JSTSP* 2024） | 12 维 EMA 声道轨迹＋2 维主声源（合共 14 维，$50\ \mathrm{Hz}$）＋说话人嵌入 | 连续、紧凑、物理可编辑（微调舌尖高度即改发音部位），零样本跨说话人/语种合成 |
 | **音节级构音编码（Sylber / 2.0）** | Cho 等（`2410.07168`；`2601.22306`） | 将构音连续性先验压缩至 **$4\sim 5\ \mathrm{Hz}$ 音节级单元** | 较 $50\ \mathrm{Hz}$ SSL 缩减序列长度约 **$11\times$**，为超长语音对话语言模型提供紧凑物理原语 |
 
 <a name="sec-18-3-5"></a>
@@ -352,7 +361,7 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 
 <a name="sec-18-4"></a>
 
-## 18.4 [★★ 进阶选读] 域偏移轴四：生物声学与工业旋转机械声学异常检测
+## 18.4 `[★★ 进阶选读]` 域偏移轴四：生物声学与工业旋转机械声学异常检测
 
 把视野彻底移出人类口腔，我们迎来验证“通用音频基础模型”成色的终极试金石——**自然界生物声学（Bioacoustics / Ecoacoustics）**与**工业旋转机械无监督异常声检测（UASD）**。这两个看似遥远的领域，共享同一场物理革命：完全相同的频谱图块掩码自编码器、自监督 Transformer 与音频—语言跨模态对齐原语，既能听懂人类言语，也能听懂热带雨林里的鸟鸣、深海里的鲸歌，以及精密轴承外圈上刚裂开的一道微米级剥落坑。但前提是，工程师必须先打破语音前端强加给机器的采样率与梅尔频率牢笼。
 
@@ -375,7 +384,7 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 
 1. **梅尔滤波器高频带宽展宽比手算**：由 HTK 梅尔公式 $m(f) = 2595\log_{10}(1 + f/700)$ 求导，局部频宽 $\Delta f(f)$ 严格正比于 $(700 + f)$。因此，同样在 80 维梅尔滤波器组中，高频 $6{,}000\ \mathrm{Hz}$ 与低频 $300\ \mathrm{Hz}$ 的单通道带宽之比无需查表即可口算：
    $$\frac{\Delta f(6000)}{\Delta f(300)} = \frac{700 + 6000}{700 + 300} = \frac{6700}{1000} = 6.70\times$$
-   具体代入 $f_{\max} = 8{,}000\ \mathrm{Hz}$ 的 80 维梅尔组（实验 `E18-11`），$300\ \mathrm{Hz}$ 处带宽仅 $31.11\ \mathrm{Hz}$，而 $6{,}000\ \mathrm{Hz}$ 处暴涨至 **$208.44\ \mathrm{Hz}$**（$7{,}500\ \mathrm{Hz}$ 处达 $255.11\ \mathrm{Hz}$）——一对间隔 $107\ \mathrm{Hz}$ 的轴承边带在低频清晰分立，在高频却彻底挤进同一通道！
+   具体代入 $f_{\max} = 8{,}000\ \mathrm{Hz}$ 的 80 维梅尔组（实验 `E18-11`），$300\ \mathrm{Hz}$ 处带宽仅 $31.11\ \mathrm{Hz}$，而 $6{,}000\ \mathrm{Hz}$ 处暴涨至 **$208.44\ \mathrm{Hz}$**（$7{,}500\ \mathrm{Hz}$ 处达 $255.11\ \mathrm{Hz}$）——一对间隔 $107\ \mathrm{Hz}$ 的轴承边带在低频清晰分立，在高频却挤进同一通道。
 2. **奈奎斯特高频折叠手算**：若一条 $6.2\ \mathrm{kHz}$ 鸟鸣被 $f_s = 8\ \mathrm{kHz}$ 窄带采样器直接捕获（无抗混叠滤除），其折叠频率为 $|6200 - 8000 \times \mathrm{round}(6200/8000)| = |6200 - 8000| = 1{,}800\ \mathrm{Hz}$；同理，$45\ \mathrm{kHz}$ 蝙蝠超声落在 $16\ \mathrm{kHz}$ 语音采样器下会折叠至 $|45000 - 16000 \times 3| = 3{,}000\ \mathrm{Hz}$，伪装成一段人声高频擦音。
 3. **滚动轴承外圈故障频率（BPFO）手算**：取一台常见工业 9 滚珠轴承（$N_b = 9$），主轴转速 $1{,}800\ \mathrm{RPM}$（即 $f_{\mathrm{shaft}} = 30\ \mathrm{Hz}$），滚珠直径 $d_b = 8.2\ \mathrm{mm}$，节圆直径 $D_p = 40.0\ \mathrm{mm}$，接触角 $\phi = 0^\circ$。外圈剥落坑每秒被滚珠撞击的次数为：
    $$\mathrm{BPFO} = \frac{9}{2}\times 30 \times \left(1 - \frac{8.2}{40.0}\right) = 135 \times 0.795 = 107.325\ \mathrm{Hz}$$
@@ -389,7 +398,10 @@ $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\
 
 对第 0 章定义的 HTK 梅尔映射 $m(f) = 2595\log_{10}(1 + f/700)$ 两端关于物理频率 $f$ 求导，再取倒数乘以均匀梅尔步长 $\Delta m = \bigl(m(f_{\max}) - m(f_{\min})\bigr)/(M + 1)$，得到单个梅尔通道在频率 $f$ 处的解析局部物理频宽，并与任意高频 $f$ 在采样率 $f_s$ 下的精确折叠频率并列：
 
-$$\Delta f(f) = \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \frac{\ln 10}{2595}\bigl(700 + f\bigr)\,\Delta m, \qquad f_{\mathrm{alias}}(f;\,f_s) = \left|f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right)\right| \in \left[0,\; \frac{f_s}{2}\right] \tag{18-16}$$
+$$\begin{aligned}
+\Delta f(f) &= \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \frac{\ln 10}{2595}\bigl(700 + f\bigr)\,\Delta m, \\
+f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right)\right| \in \left[0,\; \frac{f_s}{2}\right]
+\end{aligned} \tag{18-16}$$
 
 因此，现代生物声学基础模型（如 **BirdNET**、**Perch 2.0**）将前端提升至 $32\ \mathrm{kHz}$ 甚至更高采样率，并加密频谱分辨率，避免在第一层就永久丢失窄带鸟鸣与海洋动物调制结构。实验 `E18-11` 显示，升级为 $32\ \mathrm{kHz}$ / 256 维前端可将 $6\ \mathrm{kHz}$ 处局部带宽从 $208.44\ \mathrm{Hz}$ 细化至 $82.70\ \mathrm{Hz}$。
 
@@ -403,31 +415,31 @@ $$\Delta f(f) = \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \fra
 
 而高基数细粒度物种监督迫使网络撑开全部正交方向（$r_{\mathrm{eff}} = 16.0$），未见海洋类群的 5-shot 原型分类准确率跃升至 **$98.67\%$**（净增 $+43.33\ \mathrm{pp}$）。
 
-与之互补，地球物种计划推出的 **NatureLM-audio**（`arXiv:2411.07186`）把微调后的 BEATs 音频编码器接入 Llama-3.1-8B-Instruct，在生物声学、人类语音与音乐混合图文对上联合训练并推出 `BEANS-Zero`，证明人类语音与音乐知识同样对跨物种计数与生命阶段问答产生正向迁移。
+与之互补，地球物种计划推出的 **NatureLM-audio**（`arXiv:2411.07186`）把微调后的 BEATs 编码器接入 Llama-3.1-8B-Instruct，在生物声学、语音与音乐混合图文对上训练并发布 `BEANS-Zero`，证明人声与音乐知识向跨物种计数与生命阶段问答正向迁移；2026 年 10 月推出的 **`BEANS-Next`**（`arXiv:2610.10663`，**45 项任务 / 37,718 条样本**）与鸟类大规模开放评测集 **`BirdSet`**（`arXiv:2403.10380`，逾 52 万段焦距录音与 8 处声景）进一步统一了生物声学多模态评测标尺。
 
-#### 3. 轴承 BPFO 包络谱与 DCASE Task 2 域偏移异常检测
+#### 3. 轴承 BPFO 域偏移反例与 DCASE Task 2 异常检测
 
-在工业预测性维护中，工厂几乎无法在灾难性停机前攒齐足够多的带标签故障录音，因此 **DCASE Task 2** 严格界定为**无监督异常声检测（UASD）**：训练期仅提供正常运转录音，测试期须在工况切换（负载、转速或车间背景噪声改变，即**域偏移 Domain Shift**）下精准识别早期异常，并以低误报率区间 $p = 0.1$ 上的标准化**部分 ROC 曲线下面积（$\mathrm{pAUC}_{0.1}$）**为核心验收指标。
+工业旋转机械故障诊断的经典振动力学与包络解调全推导属于姊妹篇《麦克风阵列信号处理》（MASP 第 12 章）范畴；本节仅将其作为**高频窄带域偏移的物理反例**接入音频基础模型框架。工厂难以在停机前攒齐带标签故障录音，**DCASE Task 2** 因此界定为**无监督异常声检测（UASD）**：训练期仅给正常录音，测试期须在负载、转速或环境噪声**域偏移**下识别早期异常，并以低误报率 $p = 0.1$ 上的标准化 **$\mathrm{pAUC}_{0.1}$** 为验收指标。
 
-对滚动轴承外圈故障，除利用精确运动学频率
+滚动轴承外圈故障频率与高频结构共振包络分析由式 `(18-17)` 锚定（对应实验 `E18-13`）。现代 DCASE 系统则先借 **PANNs**（`1912.10211`）、**Audio-MAE**（`2207.06405`）、**BEATs**（`2212.09058`）与 **EAT**（`2401.03497`）等通用音频编码器抽取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建正则化**马氏距离**或 **PCA-AE** 重构误差分（对应 `E18-14`）：
 
 $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\phi\right) \tag{18-17}$$
-
-结合高频共振带希尔伯特解析包络谱做物理诊断外，现代 DCASE 系统普遍在预训练自监督编码器（**BEATs** `2212.09058`、**EAT** `2401.03497`）提取的帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$ 上，分别构建正则化**马氏距离（Mahalanobis Distance）**或低秩主成分自编码器（PCA-AE）重构误差异常分：
 
 $$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{18-18}$$
 
 下面一步步推导**域偏移为何会击穿未适配的马氏异常检测器**。
 
-设目标工况使正常机器嵌入整体平移 $\boldsymbol{\delta}_{\mathrm{dom}}$，记 $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$，其中 $\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$ 且 $\operatorname{Cov}(\boldsymbol{\eta}) = \boldsymbol{\Sigma}$。代入源域马氏距离展开期望：
+记正则化协方差 $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$。
+
+设目标工况使正常嵌入平移 $\boldsymbol{\delta}_{\mathrm{dom}}$，记 $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$，其中 $\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$ 且 $\operatorname{Cov}(\boldsymbol{\eta}) = \boldsymbol{\Sigma}$。将其代入式 `(18-18)` 的源域正则化马氏距离展开期望：
 
 $$\begin{aligned}
 \mathbb{E}\!\left[d_M^2(\mathbf{z}_{\mathrm{tgt}};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}})\right]
-&= \mathbb{E}\!\left[(\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})^\top \boldsymbol{\Sigma}_{\mathrm{src}}^{-1} (\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})\right] \\
-&= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \boldsymbol{\Sigma}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \boldsymbol{\Sigma}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \boldsymbol{\Sigma}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
+&= \mathbb{E}\!\left[(\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1} (\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})\right] \\
+&= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
 \end{aligned} \tag{18-19}$$
 
-上式第一项 $d_{\mathrm{base}}^2$ 为源域正常基准分，第三项 $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top \boldsymbol{\Sigma}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ 则是域偏移膨胀惩罚项。只要工况偏移在正常方差较小的特征轴上具有非零分量，$\Delta_{\mathrm{shift}}$ 就会急剧放大，把大批目标域正常样本的异常分推高至源域故障样本之上，致使共享阈值下的 $\mathrm{pAUC}_{0.1}$ 严重崩盘。
+上式第一项 $d_{\mathrm{base}}^2$ 为源域正常基准分，第三项 $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top (\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I})^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ 则是域偏移膨胀惩罚项。只要工况偏移在正常方差较小的特征轴上具有非零分量，$\Delta_{\mathrm{shift}}$ 就会急剧放大，把大批目标域正常样本的异常分推高至源域故障样本之上，致使共享阈值下的 $\mathrm{pAUC}_{0.1}$ 严重崩盘。
 
 针对这一痛点，**DCASE 2024–2025（`2406.07250`、`2506.10097`）“First-Shot”赛道**推动了无需针对单台机器人工调参的子簇/目标少样本双中心最小距离适配：
 
@@ -439,7 +451,9 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 引入 16 条目标域正常参考执行双中心适配后，马氏 $\mathrm{pAUC}_{0.1}$ 立即回升至 **$0.9997$**，PCA-AE AUC 恢复 $1.0000$；在高强车间噪声突袭下，DCASE 2026 双麦噪声抵消更将单麦崩溃的 $\mathrm{pAUC}_{0.1}$ 由 **$0.5432$** 拉升至 **$0.9937$**。
 
-![图82 80 ms 流式 ECoG 延迟与构音反演误差、高频鸟鸣梅尔带宽展宽及 DCASE 轴承异常域偏移 pAUC 对比](../figures/fig82_ch18_neuro_bio_domain_shift.png)
+![图82 因果流式 ECoG 脑机起音延迟、8 kHz 高频鸟鸣奈奎斯特混叠折叠及 DCASE 轴承异常域偏移 pAUC 对比](../figures/fig82_ch18_neuro_bio_domain_shift.png)
+
+读**图 82** 时，三幅子图分别对应实验 `E18-08`、`E18-11` 与 `E18-14`：左图对比 $80\ \mathrm{ms}$ 因果增量步长（端到端起音 $210.0\ \mathrm{ms}$）与整句批处理（$3{,}630.0\ \mathrm{ms}$）的延迟悬殊；中图展示 $8\ \mathrm{kHz}$ 窄带采样在 $4\ \mathrm{kHz}$ 奈奎斯特临界线上将高频鸟鸣镜像倒折为低频幽灵音；右图对比混合工况与强噪下的 $\mathrm{pAUC}_{0.1}$（以 $y=0.5$ 虚线为随机猜测基准线），直观呈现双中心适配与 DCASE 2026 双麦抵消的恢复幅度。
 
 > **试听对比（Groups D & E 机制验证合成音频，各组内共享导出增益，请先调低音量，勿开自动播放）**：以下四段 $16\ \mathrm{kHz}$ 音频直观演示高频鸟鸣遭遇 $8\ \mathrm{kHz}$ 窄带采样混叠后的“幽灵降调折叠”，以及健康轴承与外圈剥落故障轴承在 $107.325\ \mathrm{Hz}$ 周期冲击谐波上的听觉剧变。
 >
@@ -456,12 +470,14 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 | 模型或挑战赛 | 机构与核验出处 | 核心架构与训练范式 | 领域突破与工程选型启示 |
 |---|---|---|---|
-| **BirdNET** | Cornell Lab / Chemnitz（*Ecol. Inform.*, 2021） | 高效轻量化频谱图 CNN 分类器 | 全球生物多样性端侧实时监测事实标准，验证边缘部署可行性 |
-| **BEANS / AVES** | Earth Species Project（`2210.12300` / `2210.14493`） | 多类群统一基准 + HuBERT 风格动物自监督 Transformer | 首次系统证明语音风格掩码预测 SSL 可直接迁移至鸟类、哺乳与昆虫发声 |
+| **PANNs / Audio-MAE** | Kong 等（`1912.10211`） / Huang 等（`2207.06405`） | AudioSet 大规模 CNN14 / Wavegram-Logmel 与 80% 掩码 ViT 频谱自编码器 | 通用环境声与非人类声学迁移的两大经典底座，支撑临床、生物与工业下游表征抽取 |
+| **BirdNET / 3.0+** | Cornell Lab / Chemnitz（*Ecol. Inform.*, 2021） | 高效轻量化频谱图 CNN 分类器（$32\ \mathrm{kHz}$ 前端） | 端侧生物多样性监测事实标准；许可暗礁 `L25`：**3.0+** 为 **Apache-2.0 + AUP**，旧版 $\le 2.4$ 为 **CC-BY-NC-SA-4.0** |
+| **BirdSet** | Rauch 等（`2403.10380`） | 逾 **52 万段**焦距录音（$>6{,}800\ \mathrm{h}$ 训练 $+ >400\ \mathrm{h}$ 8 声景评测） | 鸟类生物声学最系统的跨区域开放基准，专门评测焦距训练向野外远场声景的域偏移 |
+| **BEANS / AVES / BEANS-Next** | Earth Species Project（`2210.12300` / `2210.14493` / `2610.10663`） | 多类群基准＋HuBERT 动物 SSL $\to$ **BEANS-Next**（**45 任务 / 37,718 样本**） | 将动物声学从单标签分类推向跨物种音频—语言问答与开放指令评测 |
 | **BioLingual** | Robinson 等 / ESP（`2308.04978`） | CLAP 风格对比声文预训练（*AnimalSpeak* 字幕语料） | 打开零样本文本提示驱动的野生动物物种检索与分类 |
-| **NatureLM-audio** | Earth Species Project（`2411.07186`） | 微调 BEATs + Llama-3.1-8B-Instruct（生物＋语音＋音乐混合训练） | 首个生物声学音频 LLM，推出 `BEANS-Zero`，证人声/音乐知识向未知物种正迁移 |
-| **Google Perch 2.0** | Google Research / DeepMind（`2508.04665` / `2512.03219`） | **14,597 物种**细粒度监督＋自蒸馏＋原型学习＋声源预测 | “麻鳽教训”：极细粒度监督表征零/少样本横扫水下珊瑚礁与海洋哺乳动物任务 |
-| **DCASE 2024–2026 Task 2** | DCASE 工业界联盟（`2406.07250` / `2506.10097` / `2606.01578`） | 2024–2025 First-Shot 跨域 UASD $\to$ 2026 双通道噪声感知 UASD | 淘汰逐机调参，融合 BEATs/EAT 嵌入、马氏/KNN 密度评分与近远场双麦抑噪 |
+| **NatureLM-audio** | Earth Species Project（`2411.07186`） | 微调 BEATs + Llama-3.1-8B-Instruct（生物＋语音＋音乐混合训练） | 首个生物声学音频 LLM，推出 `BEANS-Zero`；许可暗礁 `L25`：代码 MIT，权重 **CC-BY-NC-SA-4.0 + Llama-3.1**（限非商） |
+| **Google Perch 2.0** | Google Research / DeepMind（`2508.04665` / `2512.03219`） | **14,597 物种**细粒度监督＋自蒸馏＋原型学习＋声源预测 | “麻鳽教训”：极细粒度监督表征在零/少样本水下珊瑚礁与海洋哺乳动物任务上显著领先 |
+| **DCASE 2024–2026 Task 2** | Nishida、Harada 等（`2406.07250` / `2506.10097` / `2606.01578`） | 2024–2025 First-Shot 跨域 UASD $\to$ 2026 双通道噪声感知 UASD | 淘汰逐机调参，融合 BEATs/EAT 嵌入、马氏/KNN 密度评分与近远场双麦抑噪 |
 | **FD-LLM & AeroGPT** | 工业诊断前沿（`2412.01218` / `2506.16225`） | 频域统计/振动信号对齐（VSA）＋生成式故障诊断 LLM | 从不透明标量异常分跃迁至自然语言根因推理与航空发动机轴承运维建议 |
 
 <a name="sec-18-4-5"></a>
@@ -520,7 +536,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 由式 `(18-1)` 反解 $f_0 = f_{\mathrm{ref}} \cdot 2^{p_{\mathrm{st}}/12}$，代入阴平 $+7.0\ \mathrm{st}$ 得男声与女声绝对频率：
 
 $$
-f_{0,\text{男}} = 130 \times 2^{7/12} \approx 194.78\ \mathrm{Hz}, \qquad f_{0,\text{女}} = 230 \times 2^{7/12} \approx 344.61\ \mathrm{Hz}.
+f_{0,\mathrm{male}} = 130 \times 2^{7/12} \approx 194.78\ \mathrm{Hz}, \qquad f_{0,\mathrm{female}} = 230 \times 2^{7/12} \approx 344.61\ \mathrm{Hz}.
 $$
 
 尽管两者绝对基频相差近 $150\ \mathrm{Hz}$，重新按各自 $f_{\mathrm{ref}}$ 投影回半音域后，四声轨迹的跨说话人最大偏差仅为 $3.55 \times 10^{-15}\ \mathrm{st}$（双精度机器零）。在半音相对空间建模词汇声调，可彻底解耦说话人音域差异与声调语义。
@@ -662,22 +678,22 @@ $$
 \kappa(\mathbf{A}) = \frac{1.5}{0.06} = 25.0.
 $$
 
-由于最小奇异值仅 $0.06$，直接逐帧求逆（$\lambda_{\mathrm{kin}} = 0$）会把观测噪声沿病态奇异方向剧烈放大，导致反演 RMSE 飙升至 $0.7590$。施加二阶差分平滑正则 $\lambda_{\mathrm{kin}} = 0.35$ 并通过式 `(18-15)` 谱解耦求解后，一阶最优性 KKT 梯度范数低至 $8.56 \times 10^{-12}$（达到精确全局最优），同时将高频抖动压平，反演 RMSE 降至 $0.2640$，误差缩减 $2.88\times$。利用舌唇肌肉的物理低通先验，是稳定求解病态声道反演的核心数学机制。
+由于最小奇异值仅 $0.06$，直接逐帧求逆（$\lambda_{\mathrm{kin}} = 0$）会把观测噪声沿病态奇异方向剧烈放大，导致反演 RMSE 飙升至 $0.7590$。施加二阶差分平滑正则 $\lambda_{\mathrm{kin}} = 0.35$ 并通过式 `(18-15)` 谱解耦求解后，一阶最优性 KKT 梯度范数低至 $8.56 \times 10^{-12}$（达到精确全局最优），同时将高频抖动压平，反演 RMSE 降至 $0.2640$，误差缩减 $2.88\times$。利用舌唇肌肉的 $5\sim 15\ \mathrm{Hz}$ 物理低通先验，是稳定求解病态声道反演的核心数学机制。
 
 <a id="e18-10"></a>
 
 #### E18-10：★ SPARC（50 Hz）vs. Sylber 2.0（4.5 Hz）60 秒序列长度与信息率账本
 
-对比一段 $60\ \mathrm{s}$ 连续口语在四种表征方案下的序列长度与码率：50 Hz 自监督帧（SSL）、50 Hz 连续构音轨迹（SPARC）、12.5 Hz 神经语音编解码（Mimi，8 码本、$1.10\ \mathrm{kbps}$）与 4.5 Hz 音节级构音编码（Sylber 2.0，按每单元 12 比特估算）。核算各方案的 60 秒总帧数/单元数、Sylber 2.0 相对 50 Hz 的压缩倍数与有效码率。
+对比一段 $60\ \mathrm{s}$ 连续口语在四种表征下的序列长度与码率：50 Hz HuBERT（每帧 $9\ \mathrm{bits}$ 对应 512 码字）、50 Hz SPARC（12 维 EMA + 2 维主声源 = 14 通道，各 $8\ \mathrm{bits}$；脚本按 17 通道记）、12.5 Hz Mimi（8 码本、$1.10\ \mathrm{kbps}$）与 4.5 Hz Sylber 2.0（每单元 12 比特）。核算 60 秒总步数、压缩倍数与有效码率。
 
-**参考答案**：按时间时长 $60\ \mathrm{s}$ 与各方案帧率逐项核算如下表：
+**参考答案**：按时间时长 $60\ \mathrm{s}$、帧率与各方案位宽假设逐项核算如下表：
 
 | 语音表征方案 | 帧率 / 单元率 | 60 秒序列长度 | 相对 50 Hz 压缩比 | 估算有效码率 |
 |---|---|---|---|---|
-| 50 Hz SSL（HuBERT） | $50.0\ \mathrm{Hz}$ | $3{,}000$ 帧 | $1.00\times$ | $450.0\ \mathrm{bps}$ |
-| 50 Hz SPARC（14 构音 + 3 声源） | $50.0\ \mathrm{Hz}$ | $3{,}000$ 帧 | $1.00\times$ | $6{,}800.0\ \mathrm{bps}$ |
+| 50 Hz SSL（HuBERT，9 bits/帧） | $50.0\ \mathrm{Hz}$ | $3{,}000$ 帧 | $1.00\times$ | $450.0\ \mathrm{bps}$ |
+| 50 Hz SPARC（12 EMA + 2 声源，8 bits/通道） | $50.0\ \mathrm{Hz}$ | $3{,}000$ 帧 | $1.00\times$ | $5{,}600.0\ \mathrm{bps}$（17 通道扩展 $6{,}800.0\ \mathrm{bps}$） |
 | 12.5 Hz Mimi（8 码本） | $12.5\ \mathrm{Hz}$ | $750$ 帧 | $4.00\times$ | $1{,}100.0\ \mathrm{bps}$ |
-| 4.5 Hz Sylber 2.0（音节单元） | $4.5\ \mathrm{Hz}$ | $270$ 单元 | $11.11\times$ | $54.0\ \mathrm{bps}$ |
+| 4.5 Hz Sylber 2.0（音节单元，12 bits/单元） | $4.5\ \mathrm{Hz}$ | $270$ 单元 | $11.11\times$ | $54.0\ \mathrm{bps}$ |
 
 将表征粒度从固定 $50\ \mathrm{Hz}$ 帧推向与人类音节节拍对齐的 $4.5\ \mathrm{Hz}$ 构音单元，60 秒序列从 $3{,}000$ 步骤减至 $270$ 步（压缩 $50 / 4.5 \approx 11.11\times$），有效码率仅 $4.5 \times 12 = 54.0\ \mathrm{bps}$。这大幅缓解了长对话音频大模型的二次注意力与 KV 缓存瓶颈。
 
@@ -766,13 +782,13 @@ $$
 
 ## 延伸阅读与核心文献
 
-1. Yuan, J., Cai, X., Holzenberger, N., et al. (2024). *Encoding of Lexical Tone in Self-Supervised Models of Spoken Language*. `arXiv:2403.16865`.
-2. ToneUnit Authors (2024). *ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis*. `arXiv:2406.08989`.
+1. Shen, G., Watkins, M., Alishahi, A., Bisazza, A., & Chrupała, G. (2024). *Encoding of Lexical Tone in Self-Supervised Models of Spoken Language*. `arXiv:2403.16865`.
+2. Tao, D., Tan, D., Yeung, Y. T., Chen, X., & Lee, T. (2024). *ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis*. `arXiv:2406.08989`.
 3. Mentzer, F., Minnen, D., Agustsson, E., & Tschannen, M. (2023). *Finite Scalar Quantization: VQ-VAE Made Simple*. `arXiv:2309.15505`.
-4. Probing Tonal Units Team (2026). *Lexical Tone is Hard to Quantize: Probing Discrete Speech Units in Mandarin and Yorùbá*. `arXiv:2604.07467`.
+4. Osakuade, O., & King, S. (2026). *Lexical Tone is Hard to Quantize: Probing Discrete Speech Units in Mandarin and Yorùbá*. `arXiv:2604.07467`.
 5. Lovenia, H., Cahyawijaya, S., Winata, G., et al. (2021). *ASCEND: A Spontaneous Chinese-English Dataset for Code-Switching in Multi-Turn Conversation*. `arXiv:2112.06223`.
-6. CS-Dialogue Team (2025). *CS-Dialogue: A 104-Hour Dataset of Spontaneous Mandarin-English Code-Switching Dialogues for Speech Recognition*. `arXiv:2502.18913`.
-7. SwitchLingua Team (2025). *SwitchLingua: A Multi-Ethnic Multilingual Code-Switching Speech Benchmark and Semantic-Aware Evaluation*. `arXiv:2506.00087`.
+6. Zhou, J., Guo, Y., Zhao, S., et al. (2025). *CS-Dialogue: A 104-Hour Dataset of Spontaneous Mandarin-English Code-Switching Dialogues for Speech Recognition*. `arXiv:2502.18913`.
+7. Xie, P., Liu, X., Chan, T. W., Bie, Y., Wang, Y., & Song, Y. (2025). *SwitchLingua: The First Large-Scale Multilingual and Multi-Ethnic Code-Switching Dataset*. `arXiv:2506.00087`.
 8. Pratap, V., Tjandra, A., Shi, B., et al. (2023). *Scaling Speech Technology to 1,000+ Languages* (Meta MMS). `arXiv:2305.13516`.
 9. Seamless Communication Team (2023). *SeamlessM4T: Massively Multilingual & Multimodal Machine Translation*. `arXiv:2308.11596`.
 10. Meta Omnilingual ASR Team (2025). *Omnilingual ASR: Open-Source Multilingual Speech Recognition for 1,600+ Languages*. `arXiv:2511.09690`.
@@ -780,31 +796,31 @@ $$
 12. Du, Z., Gao, C., et al. (2025). *CosyVoice 3: Towards In-the-Wild Speech Generation via Scaling-Up and Post-Training*. `arXiv:2505.17589`.
 13. Qwen Team (2026). *Qwen3-ASR Technical Report*. `arXiv:2601.21337`.
 14. Conneau, A., Ma, M., Khanuja, S., et al. (2022). *FLEURS: Few-Shot Learning Evaluation of Universal Representations of Speech*. `arXiv:2205.12446`.
-15. Olatunji, T., Afonja, T., Yadavalli, A., et al. (2023/2025). *AfriSpeech-200*, *AfriSpeech-Dialog* & *AfriSpeech-MultiBench*. `arXiv:2310.00274`; `arXiv:2502.03945`; `arXiv:2511.14255`.
-16. Javed, T., Nawale, J. A., George, E. I., et al. (2024). *IndicVoices* & *IndicVoices-R*. `arXiv:2403.01926`; `arXiv:2409.05356`.
-17. He, Y., Liu, Z., et al. (2024/2025). *MERaLiON-AudioLLM* & *SEACrowd*. `arXiv:2412.11538`; `arXiv:2412.09818`; `arXiv:2511.04914`; `arXiv:2406.10118`.
-18. MacDonald, R. L., Jiang, P.-P., Cattiau, J., et al. (2024). *Project Euphonia: Scaling Personalized Speech Recognition for Disordered Speech*. `arXiv:2409.09190`.
-19. Hasegawa-Johnson, M., et al. (2025). *The Interspeech 2025 Speech Accessibility Project Challenge*. `arXiv:2507.22047`.
-20. Stuttering LLM Team (2025). *Leveraging LLM for Stuttering Speech: A Unified Architecture Bridging Recognition and Event Detection*. `arXiv:2505.22005`.
-21. Baur, S., Nabulsi, Z., Weng, W.-H., et al. (2024). *HeAR — Health Acoustic Representations*. `arXiv:2403.02522`.
-22. Zhang, Y., Xia, T., Han, J., et al. (2024). *Towards Open Respiratory Acoustic Foundation Models: Pretraining and Benchmarking* (OPERA). `arXiv:2406.16148`.
-23. Zhang, Y., et al. (2024). *RespLLM: Unifying Audio and Text with Multimodal LLMs for Generalized Respiratory Health Prediction*. `arXiv:2410.05361`.
-24. Heart & Lung FM Probing Teams (2025). *Benchmarking Audio Foundation Models on Phonocardiograms and Respiratory Auscultation*. `arXiv:2504.18004`; `arXiv:2505.20745`.
-25. Bridge2AI-Voice & MARVEL Consortium (2025). *Bridge2AI-Voice and MARVEL: Privacy-Preserving Clinical Voice Foundation Models*. `arXiv:2508.20717`.
-26. Coppock, H., Nicholson, G., Kiskin, I., et al. (2024). *Audio-based AI classifiers show no evidence of improved COVID-19 screening over simple symptoms checkers*. *Nature Machine Intelligence*, 6, 229–242.
-27. Card, N. S., Wairagkar, M., Iacobacci, C., et al. (2024). *An Accurate and Rapidly Calibrating Speech Neuroprosthesis*. *New England Journal of Medicine*, 391(7), 609–618.
-28. Littlejohn, K. T., Cho, C. J., Liu, J. R., Silva, A. B., Yu, B., Anderson, V. R., Slutzky, C. M., Anumanchipalli, G. K., & Chang, E. F. (2025). *A streaming brain-to-voice neuroprosthesis to restore naturalistic communication*. *Nature Neuroscience*, 28, 902–912.
-29. d'Ascoli, S., Bel, C., Rapin, J., Banville, H., Benchetrit, Y., Pallier, C., & King, J.-R. (2024/2025/2026). *Decoding individual words from non-invasive brain recordings across 723 participants* & *Brain2Qwerty v1/v2*. `arXiv:2412.17829`; `arXiv:2502.17480`; `arXiv:2608.18114`.
-30. Brain-to-Speech Interpretability Teams (2026). *Mechanistic Interpretability of Brain-to-Speech Models Across Speech Modes*. `arXiv:2602.01247`; `arXiv:2609.31992`.
-31. Gowda, H., et al. (2025). *emg2speech: Direct Synthesis of Speech from Surface Electromyography via Self-Supervised Speech Representations*. `arXiv:2510.23969`.
-32. Hwang, et al. (2026) & Xu, et al. (2026). *EMG-to-Speech with Fewer Channels* & *Silent Speech Interfaces in the Era of Large Language Models*. `arXiv:2602.06460`; `arXiv:2603.11877`.
-33. Cho, C. J., Wu, P., Prabhune, T. S., Agarwal, D., & Anumanchipalli, G. K. (2024). *Coding Speech through Vocal Tract Kinematics* (SPARC). *IEEE JSTSP*, `arXiv:2406.12998`.
-34. Cho, C. J., et al. (2024/2026). *Sylber: Syllabic Embedding Representation of Speech from Raw Audio* & *Sylber 2.0*. `arXiv:2410.07168`; `arXiv:2601.22306`.
-35. Ultra-Low Latency SE Authors (2024). *Ultra-Low Latency Speech Enhancement — A Comprehensive Study*. `arXiv:2409.10358`.
-36. Kahl, S., Wood, C. M., Eibl, M., & Klinck, H. (2021). *BirdNET: A deep learning solution for avian diversity monitoring*. *Ecological Informatics*, 61, 101236.
-37. Hagiwara, M., Hoffman, B., Liu, J.-Y., et al. (2022). *BEANS: The Benchmark of Animal Sounds* & *AVES: Animal Vocalization Encoder based on Self-Supervision*. `arXiv:2210.12300`; `arXiv:2210.14493`.
+15. Olatunji, T., Afonja, T., Yadavalli, A., et al. (2023). *AfriSpeech-200*. `arXiv:2310.00274`; Sanni, M., et al. (2025). *Afrispeech-Dialog*. `arXiv:2502.03945`; Ashungafac, G. Z., et al. (2025). *AfriSpeech-MultiBench*. `arXiv:2511.14255`.
+16. Javed, T., Nawale, J. A., George, E. I., et al. (2024). *IndicVoices*. `arXiv:2403.01926`; Sankar, A., et al. (2024). *IndicVoices-R*. `arXiv:2409.05356`.
+17. Huzaifah, M., Lin, G., Liu, T., et al. (2024). *MERaLiON-SpeechEncoder*. `arXiv:2412.11538`; He, Y., Liu, Z., Sun, S., et al. (2024). *MERaLiON-AudioLLM*. `arXiv:2412.09818`; Sailor, H. B., Ti, A. A., et al. (2025). *MERaLiON-SER*. `arXiv:2511.04914`; Lovenia, H., Mahendra, R., et al. (2024). *SEACrowd*. `arXiv:2406.10118`.
+18. Jiang, P.-P., Tobin, J., Tomanek, K., MacDonald, R. L., et al. (2024). *Learnings from Curating a Trustworthy, Well-Annotated, and Useful Dataset of Disordered English Speech* (Project Euphonia). `arXiv:2409.09190`.
+19. Zheng, X., Phukon, B., Na, J., ..., & Hasegawa-Johnson, M. (2025). *The Interspeech 2025 Speech Accessibility Project Challenge*. `arXiv:2507.22047`.
+20. Huang, S., Deng, J., Kang, J., & Zheng, R. (2025). *Leveraging LLM for Stuttering Speech: A Unified Architecture Bridging Recognition and Event Detection*. `arXiv:2505.22005`; Lea, C., Mitra, V., Joshi, A., Kajarekar, S., et al. (2021). *SEP-28k: A Dataset for Stuttering Event Detection From Podcasts With People Who Stutter*. `arXiv:2102.12394`.
+21. Huang, P.-Y., Xu, H., Li, J., Baevski, A., et al. (2022). *Masked Autoencoders that Listen* (Audio-MAE). NeurIPS 2022, `arXiv:2207.06405`; Kong, Q., Cao, Y., Iqbal, T., Wang, Y., et al. (2020). *PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition*. *IEEE/ACM TASLP*, `arXiv:1912.10211`.
+22. Baur, S., Nabulsi, Z., Weng, W.-H., et al. (2024). *HeAR — Health Acoustic Representations*. `arXiv:2403.02522`.
+23. Zhang, Y., Xia, T., Han, J., et al. (2024). *Towards Open Respiratory Acoustic Foundation Models: Pretraining and Benchmarking* (OPERA). `arXiv:2406.16148`.
+24. Zhang, Y., et al. (2024). *RespLLM: Unifying Audio and Text with Multimodal LLMs for Generalized Respiratory Health Prediction*. `arXiv:2410.05361`.
+25. Niizumi, D., Takeuchi, D., Yasuda, M., et al. (2025). *Assessing the Utility of Audio Foundation Models for Heart and Respiratory Sound Analysis*. `arXiv:2504.18004`; Nie, J., Tran, T. D., Thakkar, K., et al. (2025). *Foundation Model Hidden Representations for Heart Rate Estimation from Auscultation*. `arXiv:2505.20745`.
+26. Piao, R., Lu, Y., Kemps, H., Xia, T., & Saeed, A. (2025). *Unified Acoustic Representations for Screening Neurological and Respiratory Pathologies from Voice* (MARVEL on Bridge2AI-Voice). `arXiv:2508.20717`.
+27. Coppock, H., Nicholson, G., Kiskin, I., et al. (2024). *Audio-based AI classifiers show no evidence of improved COVID-19 screening over simple symptoms checkers*. *Nature Machine Intelligence*, 6, 229–242.
+28. Card, N. S., Wairagkar, M., Iacobacci, C., et al. (2024). *An Accurate and Rapidly Calibrating Speech Neuroprosthesis*. *New England Journal of Medicine*, 391(7), 609–618.
+29. Littlejohn, K. T., Cho, C. J., Liu, J. R., Silva, A. B., Yu, B., Anderson, V. R., Slutzky, C. M., Anumanchipalli, G. K., & Chang, E. F. (2025). *A streaming brain-to-voice neuroprosthesis to restore naturalistic communication*. *Nature Neuroscience*, 28, 902–912.
+30. d'Ascoli, S., Bel, C., Rapin, J., Banville, H., Benchetrit, Y., Pallier, C., & King, J.-R. (2024). *Decoding Individual Words from Non-Invasive Brain Recordings across 723 Participants*. `arXiv:2412.17829`; Lévy, J., Zhang, M., Pinet, S., et al. (2025). *Brain-to-Text Decoding: A Non-invasive Approach via Typing*. `arXiv:2502.17480`; Zhang, M., Lévy, J., Rommel, C., et al. (2026). *Accurate Decoding of Natural Sentences from Non-Invasive Brain Recordings*. `arXiv:2608.18114`.
+31. Maghsoudi, M., & Mishra, A. (2026). *Mechanistic Interpretability of Brain-to-Speech Models Across Speech Modes*. `arXiv:2602.01247`; Maghsoudi, M., Mishra, A., & Dutta, S. (2026). *Mechanistic Interpretability Reveals Shared Causal Subspaces in Brain-to-Speech Decoders*. `arXiv:2609.31992`.
+32. Gowda, H., et al. (2025). *emg2speech: Direct Synthesis of Speech from Surface Electromyography via Self-Supervised Speech Representations*. `arXiv:2510.23969`.
+33. Hwang, I., Lee, J., & Lee, K. (2026). *EMG-to-Speech with Fewer Channels*. `arXiv:2602.06460`; Xu, K., et al. (2026). *Silent Speech Interfaces in the Era of Large Language Models: A Comprehensive Taxonomy and Systematic Review*. `arXiv:2603.11877`.
+34. Cho, C. J., Wu, P., Prabhune, T. S., Agarwal, D., & Anumanchipalli, G. K. (2024). *Coding Speech through Vocal Tract Kinematics* (SPARC). *IEEE JSTSP*, `arXiv:2406.12998`.
+35. Cho, C. J., et al. (2024/2026). *Sylber: Syllabic Embedding Representation of Speech from Raw Audio* & *Sylber 2.0*. `arXiv:2410.07168`; `arXiv:2601.22306`.
+36. Kahl, S., Wood, C. M., Eibl, M., & Klinck, H. (2021). *BirdNET: A deep learning solution for avian diversity monitoring*. *Ecological Informatics*, 61, 101236; Rauch, L., Schwinger, R., Wirth, M., Heinrich, R., et al. (2024/2025). *BirdSet: A Large-Scale Dataset for Audio Classification in Avian Bioacoustics*. `arXiv:2403.10380`.
+37. Hagiwara, M., Hoffman, B., Liu, J.-Y., et al. (2022). *BEANS: The Benchmark of Animal Sounds* & *AVES: Animal Vocalization Encoder based on Self-Supervision*. `arXiv:2210.12300`; `arXiv:2210.14493`; Plachouras, C., Robinson, D., Miron, M., Narula, G., et al. (2026). *BEANS-Next and ROOTS: Broadening Audio-Language Capabilities for Bioacoustics*. `arXiv:2610.10663`.
 38. Robinson, D., Robinson, A., & Akrapongpisak, L. (2023/2024). *BioLingual* & *NatureLM-audio: An Audio-Language Foundation Model for Bioacoustics*. `arXiv:2308.04978`; `arXiv:2411.07186`.
-39. Van Merriënboer, B., Hamer, J., Dumoulin, V., Triantafillou, E., & Denton, T. (2025). *Perch 2.0: The Bittern Lesson for Bioacoustics* & *Cross-Taxa Marine Bioacoustic Transfer*. `arXiv:2508.04665`; `arXiv:2512.03219`.
-40. Harada, N., Niizumi, D., Ohishi, Y., Takeuchi, D., & Yasuda, M. (2024/2025/2026). *DCASE Challenge Task 2: First-Shot and Noise-Aware Unsupervised Anomalous Sound Detection for Machine Condition Monitoring*. `arXiv:2406.07250`; `arXiv:2506.10097`; `arXiv:2606.01578`.
+39. van Merriënboer, B., Dumoulin, V., Hamer, J., Triantafillou, E., & Denton, T. (2025). *Perch 2.0: The Bittern Lesson for Bioacoustics*. `arXiv:2508.04665`; Burns, A., Harrell, L., et al. (2025). *Perch 2.0 Transfers 'Whale' to Underwater Tasks*. `arXiv:2512.03219`.
+40. Nishida, T., Harada, N., Niizumi, D., Ohishi, Y., Takeuchi, D., & Yasuda, M. (2024/2025/2026). *DCASE Challenge Task 2: First-Shot and Noise-Aware Unsupervised Anomalous Sound Detection for Machine Condition Monitoring*. `arXiv:2406.07250`; `arXiv:2506.10097`; `arXiv:2606.01578`.
 41. Chen, S., Wu, Y., Wang, C., et al. (2022) & Chen, W., et al. (2024). *BEATs* & *EAT: Self-Supervised Pre-Training with Efficient Audio Transformer*. `arXiv:2212.09058`; `arXiv:2401.03497`.
-42. FD-LLM & AeroGPT Authors (2024/2025). *FD-LLM: Large Language Model for Machine Fault Diagnosis* & *AeroGPT: Adapting Large Audio Models to Aero-Engine Bearing Fault Diagnosis*. `arXiv:2412.01218`; `arXiv:2506.16225`.
+42. Qaid, H. A. A. M., Zhang, B., Li, D., Ng, S.-K., & Li, W. (2024). *FD-LLM: Large Language Model for Fault Diagnosis of Machines*. `arXiv:2412.01218`; Liu, J., Peng, D., Wang, H., et al. (2025). *AeroGPT: Leveraging Large-Scale Audio Model for Aero-Engine Bearing Fault Diagnosis*. `arXiv:2506.16225`.

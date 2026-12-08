@@ -143,6 +143,15 @@ class TestChapter05CtcRnntTdtCore(unittest.TestCase):
         self.assertGreater(s2["tdt_joint_evals"], s4["tdt_joint_evals"])
         self.assertGreater(s4["skip_speedup_x"], 2.5)
 
+        # P1-09: all-NEG_INF or all-(-inf) positive durations must stay impossible (not uniform 1/K or NaN)
+        for bad_fill in (NEG_INF, -np.inf):
+            dur_imposs = np.full((2, 2, 3), bad_fill, dtype=np.float64)
+            dur_imposs[:, :, 0] = 0.0  # only d=0 allowed; blanks need d>=1 so terminal frame T=2 is unreachable
+            lp_small = np.log(stable_softmax(rng.standard_normal((2, 2, 3)), axis=-1))
+            out_lp = tdt_forward_logprob(lp_small, dur_imposs, targets=[1], durations=[0, 1, 2], blank=0)
+            self.assertFalse(math.isnan(out_lp))
+            self.assertLessEqual(out_lp, NEG_INF / 2.0)
+
     def test_hotword_trie_rollback_and_tcpgen_interpolation(self):
         trie = HotwordTrie([(1, 2, 3)])
         # Active partial (1, 2) gets intermediate bonus 2*b, but final_score rolls it back to 0!
@@ -196,6 +205,32 @@ class TestChapter05CtcRnntTdtCore(unittest.TestCase):
         committed = [stab.update(x)["committed"] for x in trace]
         self.assertEqual(measure_partial_flicker(committed)["n_rollbacks"], 0)
         self.assertEqual(committed[-1], "北京天气好")
+
+        # P0-05: Divergence must never prepend full partial onto committed, and all candidates >= min_votes count
+        stab_div = StreamingPartialStabilizer(window_size=4, min_votes=2)
+        stab_div.update("今天天气")
+        stab_div.update("今天天气")
+        r_rev = stab_div.update("今天天汽不错")
+        self.assertEqual(r_rev["committed"], "今天天气")
+        self.assertEqual(r_rev["display"], "今天天气不错")
+        self.assertNotIn("今天天气今天天", r_rev["display"])
+
+        stab_short = StreamingPartialStabilizer(window_size=4, min_votes=2)
+        stab_short.update("hello world")
+        stab_short.update("hello world")
+        r_short = stab_short.update("hello wor")
+        self.assertEqual(r_short["unstable_tail"], "")
+        self.assertEqual(r_short["display"], "hello world")
+        r_roll = stab_short.update("world today")
+        self.assertEqual(r_roll["display"], "hello world today")
+
+        stab_vote = StreamingPartialStabilizer(window_size=5, min_votes=2)
+        stab_vote.update("ab")
+        stab_vote.update("ab")
+        self.assertEqual(stab_vote.committed, "ab")
+        for p in ("xx", "xx", "xx", "abcd", "abcd"):
+            r_v = stab_vote.update(p)
+        self.assertEqual(r_v["committed"], "abcd")
 
         # CJK stutter sanitizer preserves safe doubles while collapsing non-safe doubles & >=3 runs
         self.assertEqual(sanitize_cjk_reduplication("我我查查电电脑"), "我查电脑")
@@ -272,6 +307,21 @@ class TestChapter05S2stAndSpeakerCore(unittest.TestCase):
         expected_l0 = math.log(1.0 + math.exp(10.0 * (math.cos(0.7) - math.cos(0.4))))
         self.assertAlmostEqual(float(l0), expected_l0, places=11)
         self.assertGreater(float(l1), float(l0))
+
+        # P1-08: ArcFace piecewise monotonic tail for theta_y + m > pi
+        # Keep competitor class orthogonal in 3D (constant 0 logit) so monotonicity reflects target margin cleanly
+        w_arc = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+        thetas = [0.3, 1.5, 2.5, 2.75, 2.95, 3.08, 3.13]
+        target_logits = []
+        losses = []
+        for th in thetas:
+            res_th = aam_softmax_loss(
+                np.array([[math.cos(th), math.sin(th), 0.0]]), w_arc, [0], scale=10.0, margin=0.5
+            )
+            target_logits.append(float(res_th["logits"][0, 0]))
+            losses.append(float(res_th["loss"]))
+        self.assertTrue(all(target_logits[i] > target_logits[i + 1] for i in range(len(thetas) - 1)))
+        self.assertTrue(all(losses[i] < losses[i + 1] for i in range(len(thetas) - 1)))
 
         # Perfect separation -> EER = 0.0, minDCF = 0.0
         perf = compute_eer_and_mindcf([0.8, 0.9, 0.95], [0.1, 0.2, 0.3])

@@ -2,8 +2,8 @@
 """Manifest-driven A4 tagged PDF monograph builder using offline MathJax 3.2.2 SVG + Chrome + pypdf.
 
 Usage (from repository root):
-    .venv/bin/python scripts/build_pdf.py --build-date 2026-12-07
-    .venv/bin/python scripts/build_pdf.py --html-only --build-date 2026-12-07
+    .venv/bin/python scripts/build_pdf.py --build-date 2026-12-08
+    .venv/bin/python scripts/build_pdf.py --html-only --build-date 2026-12-08
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ from scripts.build_site import (
     link_equation_references,
     link_figure_references,
 )
-from scripts.manifest_utils import authored_chapters, load_manifest
+from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
     html_input_identity,
@@ -145,21 +145,38 @@ h1 { font-size: 24px; line-height: 1.28; margin: 0 0 12px; color: #121518; borde
 h2 { font-size: 19.5px; margin: 24px 0 10px; color: #16191D; border-left: 3.5px solid #1F5A92; border-bottom: 1px solid #DDD7CB; padding: 1px 0 5px 10px; break-after: avoid; }
 h3 { font-size: 17px; margin: 20px 0 8px; color: #1F5A92; break-after: avoid; }
 h4 { font-size: 15.5px; margin: 16px 0 6px; color: #2D333B; border-left: 2.5px solid #B84A2E; padding-left: 8px; break-after: avoid; }
-p { margin: 0 0 1em; orphans: 2; widows: 2; }
+p { margin: 0 0 0.96em; orphans: 3; widows: 3; }
 ul, ol { margin: 0.45em 0 1em; padding-left: 1.55em; }
-li { margin: 0.32em 0; }
+li { margin: 0.24em 0; }
+ol.tutorial-bib-list, ul.tutorial-bib-list { font-size: 0.89em; line-height: 1.40; }
+ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.08em 0; orphans: 3; widows: 3; }
+/* Per-chapter bibliography fine-fit for isolated 2–4 line chapter-end tails (scoped by lang & chapter). */
+html[lang="zh-CN"] section.chap[data-chapter-id="ch02"] .tutorial-bib-list,
+html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list,
+html[lang="zh-CN"] section.chap[data-chapter-id="ch18"] .tutorial-bib-list,
+html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list {
+  font-size: 0.84em; line-height: 1.32;
+}
+html[lang="zh-CN"] section.chap[data-chapter-id="ch02"] .tutorial-bib-list li,
+html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list li,
+html[lang="zh-CN"] section.chap[data-chapter-id="ch18"] .tutorial-bib-list li,
+html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list li {
+  margin: 0.03em 0;
+}
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
-blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: avoid; }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"], a.eq-ref { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
 figure, .callout, .metric-box { break-inside: avoid; }
-pre { background: #F4F1EA; border: 1px solid #DDD7CB; border-radius: 3px; padding: 9px 12px; font-size: 12.5px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; break-inside: auto; }
+pre { background: #F4F1EA; border: 1px solid #DDD7CB; border-radius: 3px; margin: 0.65em 0; padding: 8px 11px; font-size: 12.5px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; break-inside: auto; }
 code { font-family: Menlo, Monaco, Consolas, "STHeiti", "Hiragino Sans GB", "Microsoft YaHei", monospace; font-variant-ligatures: none; font-size: 0.86em; background: #F4F1EA; padding: 1px 4px; border-radius: 2px; overflow-wrap: anywhere; word-break: break-word; }
+code.tutorial-ex-id, .tutorial-nowrap-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; font-size: 1em; }
-table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 12px 0 14px; font-size: 12.5px; border-top: 1.4px solid #262A30; border-bottom: 1.4px solid #262A30; table-layout: auto; }
+table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 0.65em 0; font-size: 12.5px; border-top: 1.4px solid #262A30; border-bottom: 1.4px solid #262A30; table-layout: auto; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { font-size: inherit; padding: 5px 7px; border-bottom: 0.6px solid #E2DDD2; text-align: left; vertical-align: top; word-break: normal; overflow-wrap: break-word; }
 td code, th code { font-size: 0.90em; }
-td code, th code, td a, th a { overflow-wrap: anywhere; word-break: break-word; }
+td code, th code, td a, th a { overflow-wrap: break-word; word-break: normal; }
 thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; word-break: keep-all; overflow-wrap: normal; }
 img { max-width: 100%; max-height: 220mm; height: auto; display: block; margin: 12px auto; object-fit: contain; }
 mjx-container { font-size: 100% !important; max-width: 100%; min-width: 0 !important; break-inside: avoid; page-break-inside: avoid; }
@@ -178,7 +195,9 @@ td mjx-container[jax="SVG"] svg, th mjx-container[jax="SVG"] svg { max-width: 10
 .tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
 .tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
 .tutorial-table-label { white-space: nowrap; overflow-wrap: normal; }
-.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; font-family: Menlo, Monaco, Consolas, monospace; font-size: .92em; color: #B84A2E; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: Menlo, Monaco, Consolas, monospace; font-size: .92em; color: #B84A2E; }
+a .tutorial-exercise-id { color: inherit; }
+td a .tutorial-exercise-id, th a .tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 .toc-list .tutorial-exercise-id { color: inherit; font-size: inherit; font-family: inherit; }
 h3.tutorial-worked-heading { background: #FAF8F3; border-top: 1.5px solid #237263; border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid #237263; color: #1A574B; padding: 5px 11px; border-radius: 2px; }
 h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid #1F5A92; border-bottom: 1px solid #DDD7CB; border-left: 4px solid #1F5A92; color: #14171A; padding: 6px 12px; border-radius: 2px; }
@@ -186,10 +205,38 @@ p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid #1F5A92;
 .tutorial-exercise-card { background: #FAF8F3; border: 1px solid #E0DBD0; border-left: 3.5px solid #1F5A92; border-radius: 3px; padding: 9px 13px; }
 .tutorial-exercise-card > :first-child { margin-top: 0; }
 .tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: 8px 0 10px; padding: 7px 11px; border-left: 3px solid #1F5A92; background: #F7FAFC; border-radius: 0 3px 3px 0; break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: 8px 0 14px; padding: 7px 11px; border-left: 3.5px solid #237263; background: #F3F6F4; border-radius: 0 3px 3px 0; break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid #237263; padding: 6px 11px; border-radius: 0 3px 3px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 p.tutorial-problem-lead { border-left: 2.5px solid #1F5A92; padding-left: 10px; }
 p.tutorial-problem-lead > strong:first-child { color: #1F5A92; }
+p.tutorial-solution-lead,
+p.tutorial-problem-lead,
+p.tutorial-short-lead,
+.tutorial-problem-box > p:first-child:not(:last-child),
+.tutorial-solution-box > p:first-child:not(:last-child),
+blockquote > p:first-child:not(:last-child) {
+  break-inside: avoid; page-break-inside: avoid;
+  break-after: avoid; page-break-after: avoid;
+}
+p:has(+ pre),
+.tutorial-solution-box > p:has(+ table),
+.tutorial-problem-box > p:has(+ table),
+blockquote > p:has(+ ol),
+blockquote > p:has(+ ul),
+blockquote > p:has(+ table) {
+  break-inside: avoid; page-break-inside: avoid;
+  break-after: avoid; page-break-after: avoid;
+}
+.tutorial-problem-box > p.tutorial-problem-lead:last-child,
+.tutorial-solution-box > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
 .book-ending { break-inside: avoid; page-break-inside: avoid; }
 .book-end-list { margin-top: 0; }
 .book-end, .end-mark { margin-top: 16px; margin-bottom: 4px; text-align: center; font-weight: 700; color: #5A554D; border-top: 1px solid #DDD7CB; padding-top: 8px; break-before: avoid; page-break-before: avoid; }
@@ -197,9 +244,29 @@ p.tutorial-problem-lead > strong:first-child { color: #1F5A92; }
   body { max-width: none; margin: 0; padding: 0; }
   h1, h2, h3, h4 { break-after: avoid; break-inside: avoid; page-break-inside: avoid; }
   .chap p.tutorial-anchor-only { margin: 0; break-after: avoid; page-break-after: avoid; }
-  .chap p.tutorial-short-lead, p.tutorial-exercise-lead { break-after: avoid; page-break-after: avoid; }
+  .chap p.tutorial-short-lead, p.tutorial-exercise-lead,
+  p.tutorial-solution-lead, p.tutorial-problem-lead, p.tutorial-short-lead,
+  .tutorial-problem-box > p:first-child:not(:last-child),
+  .tutorial-solution-box > p:first-child:not(:last-child),
+  blockquote > p:first-child:not(:last-child) {
+    break-inside: avoid; page-break-inside: avoid;
+    break-after: avoid; page-break-after: avoid;
+  }
+  p:has(+ pre),
+.tutorial-solution-box > p:has(+ table),
+.tutorial-problem-box > p:has(+ table),
+blockquote > p:has(+ ol),
+blockquote > p:has(+ ul),
+blockquote > p:has(+ table) {
+  break-inside: avoid; page-break-inside: avoid;
+  break-after: avoid; page-break-after: avoid;
+}
+  .tutorial-problem-box > p.tutorial-problem-lead:last-child,
+  .tutorial-solution-box > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
+  .tutorial-problem-box, .tutorial-solution-box { orphans: 3; widows: 3; }
   .cover, .cover *, h1, h2, h3, h4, th, td, code, pre, blockquote,
-  .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card, .tutorial-solution-lead {
+  .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card,
+  .tutorial-problem-box, .tutorial-solution-box, .tutorial-solution-lead {
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }
@@ -207,7 +274,7 @@ p.tutorial-problem-lead > strong:first-child { color: #1F5A92; }
 
 HEADING_HTML_RE = re.compile(r"<h([1-4])(\b[^>]*)>(.*?)</h\1>", re.S)
 HEADING_ANY_HTML_RE = re.compile(r"<h([1-6])(\b[^>]*)>(.*?)</h\1>", re.S | re.I)
-NUM_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)*)\b")
+NUM_PREFIX_RE = re.compile(r"^(\d+[a-z]?(?:\.\d+)*)\b")
 
 
 def check_mathjax_assets() -> None:
@@ -949,16 +1016,29 @@ def build_combined_html_for_edition(
     outline: list[dict] = []
     chapter_blocks: list[str] = []
 
-    for pos, ch in enumerate(chapters):
+    # Pass 1: Render and anchor equations & figures across all chapters to build book-wide
+    # target maps so cross-chapter citations (e.g. (0-23), (8-12), Figure 0) resolve cleanly.
+    staged_chapters: list[tuple[dict, str, Path, str]] = []
+    all_eq_targets: dict[str, str] = {}
+    all_fig_targets: dict[str, str] = {}
+    for ch in chapters:
         ch_anchor = f"ch-{ch['id']}"
         md_path = src_dir / ch["file"]
         raw_md = md_path.read_text(encoding="utf-8")
         body_html = render_markdown(raw_md)
         body_html = strip_per_chapter_chrome(body_html)
         body_html, eq_ids = anchor_numbered_equations(body_html)
-        body_html = link_equation_references(body_html, eq_ids, english=english)
         body_html, fig_map = anchor_pdf_figures(body_html, english=english)
-        body_html = link_figure_references(body_html, fig_map, english=english)
+        for eq_id in eq_ids:
+            all_eq_targets.setdefault(eq_id, f"{ch_anchor}-{eq_id}")
+        for fig_key, fig_id in fig_map.items():
+            all_fig_targets.setdefault(fig_key, f"{ch_anchor}-{fig_id}")
+        staged_chapters.append((ch, ch_anchor, md_path, body_html))
+
+    # Pass 2: Link equations & figures with book-wide maps, prefix chapter IDs, and rewrite links.
+    for pos, (ch, ch_anchor, md_path, body_html) in enumerate(staged_chapters):
+        body_html = link_equation_references(body_html, all_eq_targets, english=english)
+        body_html = link_figure_references(body_html, all_fig_targets, english=english)
         body_html = _prefix_explicit_ids(body_html, ch_anchor)
 
         code_ranges = _html_code_and_tag_ranges(body_html, include_tags=False)
@@ -1066,8 +1146,9 @@ def build_combined_html_for_edition(
             f'  <h1>{escape(cfg["title_en"])}</h1>\n'
             f'  <p class="cover-sub">{escape(cfg["title_zh"])}</p>\n'
             '  <div class="cover-meta">\n'
-            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} chapters + 7 Layer-2 source handbooks + 6 zero-install browser labs)</div>\n'
+            f'    <div>Edition: <strong>Bilingual Edition · Zero-GPU Textbook &amp; Lab</strong> ({len(chapters)} chapters + {len(authored_research(cfg))} Layer-2 source handbooks + 6 zero-install browser labs)</div>\n'
             f'    <div>Build Date: {escape(build_date)} · Source Digest: <code>{source_digest_val}</code></div>\n'
+            '    <div><strong>Information Cutoff: 2026-12-08</strong>. This monograph incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</div>\n'
             '    <div>License: Code MIT | Prose &amp; Figures CC BY-NC-SA 4.0</div>\n'
             '  </div>\n'
             '</section>'
@@ -1079,8 +1160,9 @@ def build_combined_html_for_edition(
             f'  <h1>{escape(cfg["title_zh"])}</h1>\n'
             f'  <p class="cover-sub">{escape(cfg["title_en"])}</p>\n'
             '  <div class="cover-meta">\n'
-            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录全书 {len(chapters)} 篇正文 + 7 篇 Layer-2 源码研究手册 + 6 个免安装交互实验室）</div>\n'
+            f'    <div>版本状态：<strong>双语完整版 · 零 GPU 教学实验台</strong>（收录全书 {len(chapters)} 篇正文 + {len(authored_research(cfg))} 篇 Layer-2 源码研究手册 + 6 个免安装交互实验室）</div>\n'
             f'    <div>构建日期：{escape(build_date)} · 源指纹：<code>{source_digest_val}</code></div>\n'
+            '    <div><strong>信息截止日期：2026-12-08</strong>。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。</div>\n'
             '    <div>许可协议：代码 MIT ｜ 正文与插图 CC BY-NC-SA 4.0</div>\n'
             '  </div>\n'
             '</section>'
@@ -1732,7 +1814,7 @@ def normalize_pdf_semantics(
                     description = ("Jump to: " if english else "跳转到：") + titles[target]
                 elif (ex_m := re.search(r"e\d{2}-\d{2}$", resolved_target, re.I)) is not None:
                     description = ("View exercise: " if english else "查看练习：") + ex_m.group(0).upper()
-                elif (eq_m := re.search(r"eq-(\d+-\d+)$", resolved_target)) is not None:
+                elif (eq_m := re.search(r"eq-(\d+[a-z]?-\d+)$", resolved_target)) is not None:
                     description = (
                         f"Jump to: Equation ({eq_m.group(1)})" if english else f"跳转到：公式 ({eq_m.group(1)})"
                     )

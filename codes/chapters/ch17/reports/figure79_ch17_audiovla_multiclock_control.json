@@ -2,16 +2,18 @@
   "schema_version": 1,
   "figure": "fig79_ch17_audiovla_multiclock_control.png",
   "chapter": "ch17",
-  "seed": 1708,
+  "seed": 1709,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "source_script_sha256": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f",
   "generator_inputs": {
-    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
-    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f"
   },
   "metrics": {
     "saved_distance_cm_at_0p35ms": 11.2,
-    "voiceguard_dist_at_0p80ms_cm": 15.54,
-    "asr_wait_dist_at_0p35ms_cm": 21.35
+    "voiceguard_dist_at_0p35ms_cm": 4.72,
+    "voiceguard_v_max_safe_mps": 0.719,
+    "chunk_avg_dist_at_0p35ms_cm": 33.42,
+    "asr_wait_dist_at_0p35ms_cm": 22.05
   }
 }

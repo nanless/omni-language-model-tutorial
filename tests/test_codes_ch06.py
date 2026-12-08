@@ -7,6 +7,7 @@ import itertools
 import math
 import time
 import unittest
+import wave
 import numpy as np
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
@@ -203,6 +204,21 @@ class TestChapter06AlignProsodyCore(unittest.TestCase):
         self.assertLess(fa_s[1]["gop_fa"], -1.5)
         self.assertGreater(sf_s["per_phoneme"][1]["gop_sf"], -0.1)
 
+        # P0-06: Deleted phoneme with include_deletion=True sets is_deleted=True and is_mispronounced=True
+        p_del = np.array([
+            [0.05, 0.90, 0.03, 0.02],
+            [0.05, 0.90, 0.03, 0.02],
+            [0.92, 0.02, 0.04, 0.02],  # phoneme 2 deleted (mostly blank, slight edge to 2 among non-blanks)
+            [0.92, 0.02, 0.04, 0.02],
+            [0.05, 0.02, 0.03, 0.90],
+            [0.05, 0.02, 0.03, 0.90],
+        ], dtype=np.float64)
+        sf_del = ctc_gop_segmentation_free(np.log(p_del), [1, 2, 3], blank=0, include_deletion=True)
+        mid = sf_del["per_phoneme"][1]
+        self.assertTrue(mid["is_deleted"])
+        self.assertTrue(mid["is_mispronounced"])
+        self.assertFalse(sf_c["per_phoneme"][1]["is_deleted"])
+
     def test_factorized_orthogonality_and_reward_bundle(self):
         rng = np.random.default_rng(123)
         a = rng.standard_normal((200, 3))
@@ -236,6 +252,21 @@ class TestChapter06FlowG2PCore(unittest.TestCase):
         self.assertAlmostEqual(res["loss"], 0.625, places=12)
         self.assertTrue(np.allclose(res["grad_v_pred"][0], 0.0, atol=1e-15))
         self.assertTrue(np.allclose(res["grad_v_pred"][1], [1.0, -0.5], atol=1e-15))
+
+        # P0-07: Soft mask [0.5, 1.0] analytic gradient must match central finite differences < 1e-6
+        soft_mask = np.array([0.5, 1.0])
+        res_soft = ot_cfm_masked_loss(v_pred, x0, x1, soft_mask, sigma_min=1e-4)
+        eps = 1e-6
+        for r in range(v_pred.shape[0]):
+            for c in range(v_pred.shape[1]):
+                vp_p, vp_m = v_pred.copy(), v_pred.copy()
+                vp_p[r, c] += eps
+                vp_m[r, c] -= eps
+                fd = (
+                    ot_cfm_masked_loss(vp_p, x0, x1, soft_mask, sigma_min=1e-4)["loss"]
+                    - ot_cfm_masked_loss(vp_m, x0, x1, soft_mask, sigma_min=1e-4)["loss"]
+                ) / (2.0 * eps)
+                self.assertLess(abs(float(res_soft["grad_v_pred"][r, c]) - fd), 1e-8)
 
     def test_sway_sampling_grid_and_ode_convergence_order(self):
         g_unif = sway_sampling_grid(8, sway_coef=0.0)
@@ -312,6 +343,42 @@ class TestChapter06FlowG2PCore(unittest.TestCase):
         self.assertEqual(g2pw["pred_g2pw"], 1)
         self.assertEqual(g2pw["invalid_mass_g2pw"], 0.0)
 
+        # P1-02 / P1-10 regressions across both Ch06 modules:
+        # 1. g2pW ignores w=0 candidates when shifting by m_max
+        g2pw_z = g2pw_candidate_weighted_softmax(
+            np.array([1000.0, 2.0, 1.0]),
+            np.array([True, True, True]),
+            prior_weights=np.array([0.0, 1.0, 1.0]),
+        )
+        self.assertEqual(float(g2pw_z["probs_g2pw"][0]), 0.0)
+        self.assertAlmostEqual(float(g2pw_z["probs_g2pw"][1]), 1.0 / (1.0 + math.exp(-1.0)), places=12)
+
+        # 2. apply_forbidden_tokens_mask renorm identity holds on dominant forbidden logit & tiny temperature
+        fm_dom = apply_forbidden_tokens_mask(np.array([1.0, 2.0, 1000.0]), forbidden_ids=[2])
+        self.assertEqual(fm_dom["forbidden_mass_after"], 0.0)
+        self.assertLess(fm_dom["renorm_identity_err"], 1e-13)
+        fm_tiny = apply_forbidden_tokens_mask(
+            np.array([1.0, 2.0, 5.0]), forbidden_ids=[2], temperature=1e-310
+        )
+        self.assertTrue(np.all(np.isfinite(fm_tiny["probs_masked"])))
+        self.assertTrue(np.allclose(fm_tiny["probs_masked"], [0.0, 1.0, 0.0], atol=1e-15))
+
+        # 3. repetition_aware_sampling_logits tiny temperature no NaN
+        rep_tiny = repetition_aware_sampling_logits(
+            np.array([1.0, 5.0, 2.0, 0.5]), recent_tokens=[1, 1], temperature=1e-310
+        )
+        self.assertTrue(np.all(np.isfinite(rep_tiny["probs_before"])))
+        self.assertTrue(np.all(np.isfinite(rep_tiny["probs_after"])))
+        self.assertTrue(np.allclose(rep_tiny["probs_after"], [0.0, 0.0, 1.0, 0.0], atol=1e-15))
+
+        # 4. marginal_gmm_ot_velocity guard at tau=1, target_std=0, sigma_min=0
+        means_dirac = np.array([[1.0, 0.0], [-1.0, 0.0]])
+        v_dirac = marginal_gmm_ot_velocity(
+            np.array([1.0, 0.0]), 1.0, means_dirac, target_std=0.0, sigma_min=0.0
+        )
+        self.assertTrue(np.all(np.isfinite(v_dirac)))
+        self.assertTrue(np.allclose(v_dirac, [1.0, 0.0], atol=1e-12))
+
 
 class TestChapter06ExperimentsAndAudio(unittest.TestCase):
     def test_all_18_experiments_fast_and_deterministic(self):
@@ -353,6 +420,20 @@ class TestChapter06ExperimentsAndAudio(unittest.TestCase):
                            files["ch06_prosody_neutral.wav"]["rms_dbfs"])
         self.assertGreater(files["ch06_prosody_neutral.wav"]["rms_dbfs"],
                            files["ch06_prosody_sad_slow.wav"]["rms_dbfs"])
+
+        # P2-01: Sad-slow genuinely has darker spectrum (lower centroid < 1840 Hz) than happy-fast
+        def _mag_centroid_hz(path) -> float:
+            with wave.open(str(path), "rb") as wf:
+                sr = wf.getframerate()
+                x = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float64) / 32767.0
+            mag = np.abs(np.fft.rfft(x))
+            freqs = np.fft.rfftfreq(x.size, d=1.0 / sr)
+            return float(np.sum(freqs * mag) / np.sum(mag))
+
+        cent_happy = _mag_centroid_hz(AUDIO_DIR / "ch06_prosody_happy_high_f0.wav")
+        cent_sad = _mag_centroid_hz(AUDIO_DIR / "ch06_prosody_sad_slow.wav")
+        self.assertLess(cent_sad, cent_happy)
+        self.assertLess(cent_sad, 1840.0)
 
         # Group B shared export gain & authentic CFG overshoot distortion at w=8
         g_cfg = {files[f]["export_gain"] for f in EXPECTED_WAVS[3:]}

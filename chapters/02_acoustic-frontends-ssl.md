@@ -12,11 +12,11 @@
 
 ## 2.1 从声波到对数梅尔谱：HTK/Slaney 标度、MFCC 与物理信息保留
 
-即使在端到端神经网络主导听觉建模的今天，经典数字信号处理前端依然承担着两项不可替代的职责。其一，它是 Whisper、SenseVoice、FastConformer、Qwen3-Omni AuT 与 Voxtral 等绝大多数工业编码器的直接输入格式；其二，它构成了第 3 章神经音频编解码器与声码器多分辨率频谱重建损失的物理度量基准。
+即使在端到端神经网络主导听觉建模的今天，经典数字信号处理前端依然承担着两项不可替代的职责。其一，它是 Whisper、SenseVoice、FastConformer、Qwen3-Omni 的音频 Transformer（AuT，Audio Transformer）与 Voxtral 等绝大多数工业编码器的直接输入格式；其二，它构成了第 3 章神经音频编解码器与声码器多分辨率频谱重建损失的物理度量基准。
 
 ![图95 从原始声波到全模态大语言模型输入链路的五级速率与表征压缩](../figures/fig95_concept_waveform_to_llm_chain.png)
 
-读图 95 时，留意纵贯全链路的**五级速率压缩**：原始 16 kHz 脉冲编码调制波形经短时分析变为 100 Hz 对数梅尔谱（$160\times$ 压缩），再经卷积前端或自监督编码器降至 50 Hz、16.67 Hz 或 12.5 Hz，最后通过跨模态投影适配器送入大语言模型主干。每一级压缩都在时间分辨率、频谱细粒度与上下文计算量之间做出明确权衡。
+读图 95 时，留意纵贯全链路的**五级速率压缩**：原始 16 kHz、16-bit（`int16`，256 kbps）脉冲编码调制波形经短时分析变为 100 Hz 对数梅尔谱（$160\times$ 压缩），再经卷积前端或自监督编码器降至 50 Hz、16.67 Hz 或 12.5 Hz，最后通过跨模态投影适配器送入大语言模型主干。每一级压缩都在时间分辨率、频谱细粒度与上下文计算量之间做出明确权衡。
 
 <a name="sec-2-1-1"></a>
 
@@ -52,7 +52,7 @@ m_{\mathrm{HTK}}(f) = 2595 \log_{10}\!\left(1 + \frac{f}{700}\right), \qquad f_{
 \tag{2-2}
 $$
 
-Slaney 标度在 $f_{\mathrm{sp}} = 1000\ \mathrm{Hz}$ 以下采用步长 $200/3\ \mathrm{Hz/mel}$ 的严格线性映射，在 $1000\ \mathrm{Hz}$ 以上切换为对数映射，使每 27 个梅尔刻度频率翻倍至 $6.4$ 倍：
+Slaney 标度在 $f_{\mathrm{sp}} = 1000\ \mathrm{Hz}$ 以下采用步长 $200/3\ \mathrm{Hz/mel}$ 的严格线性映射，在 $1000\ \mathrm{Hz}$ 以上切换为对数映射，使每 27 个梅尔刻度频率乘以 $6.4$ 倍：
 
 $$
 m_{\mathrm{Slaney}}(f) =
@@ -65,14 +65,16 @@ $$
 
 对式 (2-3) 在分段点 $f = 1000\ \mathrm{Hz}$ 做连续性与导数自检：左极限为 $3 \times 1000 / 200 = 15.0$，右极限为 $15 + 0 = 15.0$，函数严格连续；左导数为 $3/200 = 0.01500\ \mathrm{mel/Hz}$，右导数为 $27 / (1000\ln 6.4) \approx 0.01455\ \mathrm{mel/Hz}$，斜率仅相差 $3\%$，过渡平滑。
 
-比频率刻度更重要的是**归一化差异**。设第 $b$ 个三角形滤波器在频率轴上的左端、中心与右端分别为 $(f_b, f_{b+1}, f_{b+2})$，原始单位峰值三角形权重为 $T_b(f) = \max\!\left(0,\; \min\!\left(\frac{f - f_b}{f_{b+1} - f_b},\; \frac{f_{b+2} - f}{f_{b+2} - f_{b+1}}\right)\right)$。HTK 默认保留单位峰值高度 1，而 Slaney（`librosa` 与 Whisper 预处理默认）额外乘以宽度倒数因子，使每个三角形的连续面积恒等于 1：
+比频率刻度更重要的是**归一化差异**。设第 $b$ 个三角形滤波器在频率轴上的左端、中心与右端分别为 $(f_b, f_{b+1}, f_{b+2})$，原始单位峰值三角形权重为 $T_b(f) = \max\!\left(0,\; \min\!\left(\frac{f - f_b}{f_{b+1} - f_b},\; \frac{f_{b+2} - f}{f_{b+2} - f_{b+1}}\right)\right)$。
+
+沿用全书全局符号 `N3`，记梅尔滤波器组矩阵为 $\mathbf{W}_{\mathrm{mel}}$、对数梅尔谱为 $\mathbf{M}_{\mathrm{mel}}$。HTK 默认保留单位峰值高度 1，而 Slaney（`librosa` 与 Whisper 预处理默认）额外乘以宽度倒数因子，使每个三角形的连续面积恒等于 1：
 
 $$
-M_{\mathrm{HTK}}[b, k] = T_b(f_k), \qquad M_{\mathrm{Slaney}}[b, k] = \frac{2}{f_{b+2} - f_b}\, T_b(f_k)
+W_{\mathrm{HTK}}[b, k] = T_b(f_k), \qquad W_{\mathrm{Slaney}}[b, k] = \frac{2}{f_{b+2} - f_b}\, T_b(f_k)
 \tag{2-4}
 $$
 
-**退化极限与白噪声倾斜检验**。当输入平坦白噪声 $|X[k, \ell]|^2 \equiv 1$ 时，第 $b$ 通道输出功率等于该行权重和 $\sum_k M[b, k]$。单位峰值 HTK 滤波器在高频底宽指数拉宽，覆盖的频率箱数成倍增加，导致高频能量陡升；Slaney 面积归一化以 $2/(f_{b+2} - f_b)$ 精确抵消宽度增长，使全频带维持平坦响应。
+**退化极限与白噪声倾斜检验**。当输入平坦白噪声 $|X[k, \ell]|^2 \equiv 1$ 时，第 $b$ 通道输出功率等于该行权重和 $\sum_k W_{\mathrm{mel}}[b, k]$。单位峰值 HTK 滤波器在高频底宽指数拉宽，覆盖的频率箱数成倍增加，导致高频能量陡升；Slaney 面积归一化以 $2/(f_{b+2} - f_b)$ 精确抵消宽度增长，使全频带维持平坦响应。
 
 运行本章代码核 `stft_mel.py` 的 `compare_htk_slaney` 可复现 `E02-01`（16 kHz, 512 点, 80 通道）：
 
@@ -90,7 +92,7 @@ $$
 随后对梅尔滤波器组聚合后的功率谱施加对数动态范围压缩，以模拟人耳响度感知的韦伯-费希纳对数规律，并用下限 $\epsilon > 0$（典型取值 $10^{-10}$）防止静音帧取对数产生负无穷：
 
 $$
-S_{\mathrm{mel}}[b, \ell] = \ln\!\left(\max\!\left(\sum_{k=0}^{N_{\mathrm{fft}}/2} M_{\mathrm{mel}}[b, k]\, |X[k, \ell]|^2,\; \epsilon\right)\right), \qquad b \in \{0, \dots, K_{\mathrm{mel}} - 1\}
+M_{\mathrm{mel}}[b, \ell] = \ln\!\left(\max\!\left(\sum_{k=0}^{N_{\mathrm{fft}}/2} W_{\mathrm{mel}}[b, k]\, |X[k, \ell]|^2,\; \epsilon\right)\right), \qquad b \in \{0, \dots, K_{\mathrm{mel}} - 1\}
 \tag{2-5}
 $$
 
@@ -100,11 +102,11 @@ $$
 
 <a name="sec-2-1-3"></a>
 
-### 2.1.3 正交 DCT-II、39 维 MFCC 去相关与深度编码器的范式转移
+### 2.1.3 正交 DCT-II、39 维 MFCC 去相关与深度编码器的输入转向
 
 **物理直觉**。相邻梅尔三角形滤波器在频率轴上重叠高达 $50\%$，导致同一时刻相邻梅尔通道高度相关。传统混合高斯-隐马尔可夫模型常假设特征协方差矩阵为对角阵，因此需要对对数梅尔谱沿频率轴做离散余弦变换（DCT-II），把相关频带旋转为近似不相关的倒谱系数（MFCC）。
 
-设单帧对数梅尔向量为 $\mathbf{s}_\ell \in \mathbb{R}^{K_{\mathrm{mel}}}$。正交归一化的第二类离散余弦变换矩阵 $\mathbf{C} \in \mathbb{R}^{N_{\mathrm{mfcc}} \times K_{\mathrm{mel}}}$ 及其静态倒谱输出 $\mathbf{c}_\ell$ 定义为：
+设单帧对数梅尔向量为 $\mathbf{m}_\ell = M_{\mathrm{mel}}[:, \ell] \in \mathbb{R}^{K_{\mathrm{mel}}}$。正交归一化的第二类离散余弦变换矩阵 $\mathbf{C} \in \mathbb{R}^{N_{\mathrm{mfcc}} \times K_{\mathrm{mel}}}$ 及其静态倒谱输出 $\mathbf{c}_\ell$ 定义为：
 
 $$
 C[c, b] = \alpha_c \cos\!\left(\frac{\pi c (2b + 1)}{2 K_{\mathrm{mel}}}\right), \qquad
@@ -113,7 +115,7 @@ C[c, b] = \alpha_c \cos\!\left(\frac{\pi c (2b + 1)}{2 K_{\mathrm{mel}}}\right),
 \sqrt{1 / K_{\mathrm{mel}}}, & c = 0, \\
 \sqrt{2 / K_{\mathrm{mel}}}, & c \ge 1,
 \end{cases}
-\qquad \mathbf{c}_\ell = \mathbf{C}\mathbf{s}_\ell
+\qquad \mathbf{c}_\ell = \mathbf{C}\mathbf{m}_\ell
 \tag{2-6}
 $$
 
@@ -153,23 +155,25 @@ E_{\mathrm{dB}}[\ell] = 20 \log_{10}\!\left(\max\!\left(E_{\mathrm{rms}}[\ell],\
 \tag{2-9}
 $$
 
-**探针二：归一化自相关基频估计**。浊音元音由声带周期性振动驱动，基频 $f_0$ 决定语调、情绪与汉语四声声调（成年男性约 80～180 Hz，成年女性约 165～255 Hz）。对去均值帧 $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$，在搜索滞后区间 $\tau \in [\lfloor f_s / f_{0,\max} \rfloor,\; \lceil f_s / f_{0,\min} \rceil]$ 上计算滞后归一化自相关，并在主峰 $\tau^*$ 附近做三点抛物线插值获得亚采样点精度：
+**探针二：归一化自相关基频估计**。浊音元音由声带周期性振动驱动，基频 $f_0$ 决定语调、情绪与汉语四声声调（成年男性约 80～180 Hz，成年女性约 165～255 Hz）。对去均值帧 $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$，在搜索滞后区间 $m \in [\lfloor f_s / f_{0,\max} \rfloor,\; \lceil f_s / f_{0,\min} \rceil]$ 上计算滞后归一化自相关，并在主峰 $m^*$ 附近做三点抛物线插值获得亚采样点精度：
 
 $$
-r_\ell[\tau] = \frac{\sum_{n=0}^{N_{\mathrm{win}}-1-\tau} \tilde{x}_\ell[n]\,\tilde{x}_\ell[n+\tau]}{\sqrt{\sum_{n=0}^{N_{\mathrm{win}}-1-\tau}\tilde{x}_\ell[n]^2 \cdot \sum_{n=0}^{N_{\mathrm{win}}-1-\tau}\tilde{x}_\ell[n+\tau]^2} + \epsilon}, \qquad
-\hat{f}_0[\ell] = \frac{f_s}{\tau^* + \delta_{\mathrm{parab}}}
+r_\ell[m] = \frac{\sum_{n=0}^{N_{\mathrm{win}}-1-m} \tilde{x}_\ell[n]\,\tilde{x}_\ell[n+m]}{\sqrt{\sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n]^2 \cdot \sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n+m]^2} + \epsilon}, \qquad
+\hat{f}_0[\ell] = \frac{f_s}{m^* + \delta_{\mathrm{parab}}}
 \tag{2-10}
 $$
 
-其中抛物线偏移为 $\delta_{\mathrm{parab}} = \frac{r_\ell[\tau^*-1] - r_\ell[\tau^*+1]}{2(r_\ell[\tau^*-1] - 2r_\ell[\tau^*] + r_\ell[\tau^*+1])}$。
+其中抛物线偏移为 $\delta_{\mathrm{parab}} = \frac{r_\ell[m^*-1] - r_\ell[m^*+1]}{2(r_\ell[m^*-1] - 2r_\ell[m^*] + r_\ell[m^*+1])}$。
 
-工程实现中存在一个经典隐患——**半倍频误判**：周期信号在真周期 $T_0$ 和倍周期 $2T_0$ 处均有高自相关峰，噪声常使 $2T_0$ 处略高而把基频误估为 $f_0/2$。在 `stft_mel.py` 的 `estimate_f0_autocorr` 中，选取满足 $r_\ell[\tau] \ge 0.92 \max r_\ell$ 的**最早局部极大值**可有效消除半倍频跳变，在 `E02-04` 上实现了 $0.092\ \mathrm{Hz}$ 的平均绝对基频误差。
+工程实现中存在一个经典隐患——**半倍频误判**：周期信号在真周期 $T_0$ 和倍周期 $2T_0$ 处均有高自相关峰，噪声常使 $2T_0$ 处略高而把基频误估为 $f_0/2$。在 `stft_mel.py` 的 `estimate_f0_autocorr` 中，选取满足 $r_\ell[m] \ge 0.92 \max r_\ell$ 的**最早局部极大值**可有效消除半倍频跳变，在 `E02-04` 上实现了 $0.092\ \mathrm{Hz}$ 的平均绝对基频误差。
 
-**探针三：梅尔伪逆与 Griffin-Lim 相位重建**。为了直观检验不同通道数梅尔谱究竟丢弃了多少物理细节，我们将梅尔功率矩阵 $\mathbf{P}_{\mathrm{mel}} = \mathbf{M}_{\mathrm{mel}} |X|^2$ 通过阻尼右伪逆映射回线性频率箱，再复用第 0 章的 `stft_1d` 与 `istft_1d` 执行确定性 Griffin-Lim 迭代相位恢复，并用逐帧对数谱距离（LSD）衡量幅度失真：
+**探针三：梅尔伪逆与 Griffin-Lim 相位重建**。为了直观检验不同通道数梅尔谱究竟丢弃了多少物理细节，我们将梅尔功率矩阵 $\mathbf{P}_{\mathrm{mel}} = \mathbf{W}_{\mathrm{mel}} |\mathbf{X}|^2$ 通过阻尼右伪逆映射回线性频率箱，再复用第 0 章的 `stft_1d` 与 `istft_1d` 执行确定性 Griffin-Lim 迭代相位恢复，并用逐帧对数谱距离（LSD）衡量幅度失真：
 
 $$
-\hat{\mathbf{P}} = \max\!\left(\mathbf{M}_{\mathrm{mel}}^\top (\mathbf{M}_{\mathrm{mel}}\mathbf{M}_{\mathrm{mel}}^\top + \lambda \mathbf{I})^{-1}\mathbf{P}_{\mathrm{mel}},\; 0\right), \qquad
-\mathrm{LSD}_{\mathrm{dB}} = \frac{1}{L}\sum_{\ell=0}^{L-1}\sqrt{\frac{1}{N_{\mathrm{bins}}}\sum_{k=0}^{N_{\mathrm{bins}}-1}\left(20\log_{10}|X[k,\ell]| - 20\log_{10}|\hat{X}[k,\ell]|\right)^2}
+\begin{aligned}
+\hat{\mathbf{P}} &= \max\!\left(\mathbf{W}_{\mathrm{mel}}^\top (\mathbf{W}_{\mathrm{mel}}\mathbf{W}_{\mathrm{mel}}^\top + \lambda \mathbf{I})^{-1}\mathbf{P}_{\mathrm{mel}},\; 0\right), \\
+\mathrm{LSD}_{\mathrm{dB}} &= \frac{1}{L}\sum_{\ell=0}^{L-1}\sqrt{\frac{1}{N_{\mathrm{bins}}}\sum_{k=0}^{N_{\mathrm{bins}}-1}\bigl(20\log_{10}|X[k,\ell]| - 20\log_{10}|\hat{X}[k,\ell]|\bigr)^2}
+\end{aligned}
 \tag{2-11}
 $$
 
@@ -314,7 +318,7 @@ $$
 - 双轴感受野均为 $R_3^{(t)} = R_3^{(f)} = 15$；折算波形感受野 $R_{\mathrm{wav}} = 400 + 14\times 160 = \mathbf{2640}$ 采样点 $= \mathbf{165.0\ \mathrm{ms}}$，居中前瞻 $70.0\ \mathrm{ms}$。
 - 后端采用动态块注意力窗口，支持流式分块与任意时长音频，消除了 Whisper 的 30 秒补零浪费。
 
-**架构五：Voxtral Realtime 严格因果编码器（12.5 Hz，零前瞻）**。Mistral 的 Voxtral Realtime（`arXiv:2602.11298`）先用严格因果 50 Hz 编码器处理 100 Hz 梅尔谱，再接因果时间池化 $p = 4$ 输出 **$12.5\ \mathrm{Hz}$**。按典型因果前级 $[(3, 1, 1), (3, 2, 1)]$ 接因果池化 $(4, 4, 1)$ 复算：
+**架构五：Voxtral Realtime 严格因果编码器（12.5 Hz，零前瞻）**。Mistral 在 Voxtral（`arXiv:2507.13264`）之后推出 Voxtral Realtime（`arXiv:2602.11298`），先用严格因果 50 Hz 编码器处理 100 Hz 梅尔谱，再接因果时间池化 $p = 4$ 输出 **$12.5\ \mathrm{Hz}$**。按典型因果前级 $[(3, 1, 1), (3, 2, 1)]$ 接因果池化 $(4, 4, 1)$ 复算：
 
 - 累积步幅 $S_3 = 1 \times 2 \times 4 = 8$，输出帧率 $\mathbf{12.5\ \mathrm{Hz}}$，帧移 $80.0\ \mathrm{ms}$（1280 采样点）。
 - 感受野 $R_1 = 3 \to R_2 = 5 \to R_3 = 5 + 3\times 2 = \mathbf{11}$ 梅尔帧，波形感受野 $R_{\mathrm{wav}} = 400 + 10\times 160 = \mathbf{2000}$ 采样点 $= \mathbf{125.0\ \mathrm{ms}}$。
@@ -338,7 +342,7 @@ $$
 
 <a name="sec-2-3"></a>
 
-## 2.3 自监督语音与通用音频编码器（SSOT：HuBERT、WavLM、Whisper 编码器、BEATs/EAT/AuT）
+## 2.3 自监督语音与通用音频编码器（HuBERT、WavLM、Whisper 编码器、BEATs/EAT/AuT）
 
 仅靠梅尔谱与局部步幅卷积还不足以让大语言模型听懂语音内容与复杂环境声。现代音频大模型通常在前端之上接入大规模预训练编码器，承担两重角色：一是作为连续前端经适配器直连大模型（如 Qwen3-Omni、SALMONN、Voxtral），二是作为语义教师指导第 3 章离散编解码器蒸馏，例如 WavLM 指导 Mimi、w2v-BERT 2.0 指导 X-Codec 2.0。
 
@@ -351,9 +355,9 @@ $$
 > 4. **掩码离散交叉熵（HuBERT）**：用离线 $k$-means 伪标签 $z_t$ 替代在线负采样，在 $t \in \mathcal{M}$ 处对 $K$ 个聚类嵌入做多分类交叉熵预测。
 > 5. **下游边界**：自监督预训练仅学习通用听觉表征；下游 Wav2Vec2-CTC 语音识别微调与解码归口第 5 章。
 
-![图96 自监督掩码预测机制对比：wav2vec 2.0 对比学习、HuBERT 离线聚类与 BEATs 迭代分词](../figures/fig96_concept_ssl_masking_hubert_beats.png)
+![图96 三类自监督掩码预测机制对比：HuBERT/WavLM 离线聚类、BEST-RQ 随机投影量化与 Audio-MAE/BEATs 二维谱块建模](../figures/fig96_concept_ssl_masking_hubert_beats.png)
 
-读图 96 时，把握三条路线的核心演进脉络：wav2vec 2.0 通过在线乘积量化和句内负样本对比学习声学单元，HuBERT 通过迭代离线 $k$-means 聚类将问题转化为更稳定的掩码分类，而 BEATs 与 EAT 将掩码自监督推广到了二维梅尔频谱块与通用非人声领域。
+读图 96 时，把握三类掩码预测路线的核心差异：（a）HuBERT 与 WavLM 通过迭代离线 $k$-means 聚类将自监督转为稳定的掩码分类；（b）BEST-RQ 以冻结随机投影与冻结码本省去多轮聚类，便于扩展至千万小时语料；（c）Audio-MAE 与 BEATs 将掩码自监督推广到二维梅尔谱块——其中 Audio-MAE 的 ViT 编码器仅处理可见块并由解码器重建掩码块（MSE），而 BEATs 将含 `[MASK]` 词元的完整序列送入编码器并预测迭代分词器的离散标签。
 
 <a name="sec-2-3-1"></a>
 
@@ -364,9 +368,11 @@ $$
 给定 $T$ 个特征向量 $\{\mathbf{h}_t\}_{t=1}^T \subset \mathbb{R}^D$，Lloyd 算法最小化如下聚类惯量目标：
 
 $$
-\mathcal{J}_{\mathrm{km}}\!\left(\{\boldsymbol{\mu}_c\}_{c=1}^K,\; \{z_t\}_{t=1}^T\right) = \sum_{t=1}^{T} \|\mathbf{h}_t - \boldsymbol{\mu}_{z_t}\|_2^2, \qquad
-z_t^{(s)} = \arg\min_{c \in \{1,\dots,K\}} \|\mathbf{h}_t - \boldsymbol{\mu}_c^{(s-1)}\|_2^2, \qquad
+\begin{aligned}
+&\mathcal{J}_{\mathrm{km}}\!\left(\{\boldsymbol{\mu}_c\}_{c=1}^K,\; \{z_t\}_{t=1}^T\right) = \sum_{t=1}^{T} \|\mathbf{h}_t - \boldsymbol{\mu}_{z_t}\|_2^2, \\
+&z_t^{(s)} = \arg\min_{c \in \{1,\dots,K\}} \|\mathbf{h}_t - \boldsymbol{\mu}_c^{(s-1)}\|_2^2, \qquad
 \boldsymbol{\mu}_c^{(s)} = \frac{1}{|C_c^{(s)}|}\sum_{t \in C_c^{(s)}} \mathbf{h}_t
+\end{aligned}
 \tag{2-19}
 $$
 
@@ -386,6 +392,8 @@ $$
 <a name="sec-2-3-2"></a>
 
 ### 2.3.2 wav2vec 2.0 对比 InfoNCE 与 HuBERT 掩码离散预测
+
+> **前置微桥接：InfoNCE 与 Gumbel-Softmax 直觉**。在读入式 (2-21) 之前，只需把握两件工具的直觉：**InfoNCE** 把无标注表示学习转化为一场“$1$ 个正例对 $N_{\mathrm{neg}}$ 个干扰项”的分类竞赛，用温度 $\kappa$ 控制相似度尖锐度，拉近配对特征并推远干扰特征（双塔互信息下界与跨模态对比对齐详见第 7 章 §7.1 与第 11 章）；**Gumbel-Softmax**（`arXiv:1611.01144`）在离散对数几率上叠加 Gumbel 噪声并施以退火 Softmax，使前向近似离散选码而反向仍可平滑传梯（离散量化机理详见第 3 章 §3.1）。
 
 **wav2vec 2.0 掩码对比学习**（`arXiv:2006.11477`）。七层卷积输出 50 Hz 潜向量 $\mathbf{z}_t$ 后分出两路：一路送入 Gumbel-Softmax 乘积量化模块得到离散目标 $\mathbf{q}_t$（量化数学归口第 3 章），另一路将掩码跨度 $\mathcal{M}$ 替换为掩码嵌入再经双向 Transformer 得到上下文向量 $\mathbf{c}_t$。
 
@@ -412,10 +420,10 @@ $$
 
 1. **第 1 轮迭代**：在无标注语料的 39 维 MFCC 特征上运行离线 $k$-means（$K = 100$），生成每帧伪标签 $z_t$；
 2. **第 2 轮及以后**：抽取上一轮 HuBERT 中间层（如 Base 模型第 6 或第 9 层）特征重新聚类（$K = 500$），获得音素纯度远高于 MFCC 的伪标签；
-3. **掩码预测目标**：仅在掩码位置 $t \in \mathcal{M}$ 上计算上下文投影 $\mathbf{W}_p \mathbf{c}_t$ 与 $K$ 个聚类嵌入 $\{\mathbf{e}_c\}_{c=1}^K$ 的缩放余弦交叉熵（温度 $\tau_{\mathrm{hub}} = 0.1$）：
+3. **掩码预测目标**：仅在掩码位置 $t \in \mathcal{M}$ 上计算上下文投影 $\mathbf{W}_p \mathbf{c}_t$ 与 $K$ 个聚类嵌入 $\{\mathbf{e}_c\}_{c=1}^K$ 的缩放余弦交叉熵（温度 $T_{\mathrm{hub}} = 0.1$，遵从 `N5`）：
 
 $$
-\mathcal{L}_{\mathrm{HuBERT}} = -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}} \ln \frac{\exp\!\left(\mathrm{sim}(\mathbf{W}_p \mathbf{c}_t, \mathbf{e}_{z_t})/\tau_{\mathrm{hub}}\right)}{\sum_{c=1}^{K}\exp\!\left(\mathrm{sim}(\mathbf{W}_p \mathbf{c}_t, \mathbf{e}_c)/\tau_{\mathrm{hub}}\right)}
+\mathcal{L}_{\mathrm{HuBERT}} = -\frac{1}{|\mathcal{M}|}\sum_{t \in \mathcal{M}} \ln \frac{\exp\!\left(\mathrm{sim}(\mathbf{W}_p \mathbf{c}_t, \mathbf{e}_{z_t})/T_{\mathrm{hub}}\right)}{\sum_{c=1}^{K}\exp\!\left(\mathrm{sim}(\mathbf{W}_p \mathbf{c}_t, \mathbf{e}_c)/T_{\mathrm{hub}}\right)}
 \tag{2-23}
 $$
 
@@ -425,32 +433,35 @@ $$
 
 ### 2.3.3 语音主干谱系：WavLM、w2v-BERT 2.0、BEST-RQ、Whisper 与 AuT
 
-在 wav2vec 2.0 与 HuBERT 奠基之后，语音与全模态编码器分化出三条互补的技术主线，各有清晰的单一事实定位：
+在 wav2vec 2.0 与 HuBERT 奠基之后，语音与全模态编码器分化出三条互补的技术主线，各有清晰的工程定位：
 
 - **WavLM（微软，`arXiv:2110.13900`）**：在 HuBERT 基础上新增**语料混合去噪预训练**（叠加干扰说话人与噪声，仅预测主说话人干净伪标签）及**门控相对位置偏置**，兼顾识别、说话人与副语言，成为 Mimi、FocalCodec 与 ZipCodec 首选语义教师（见第 3 章）。
-- **w2v-BERT 2.0、BEST-RQ 与 Data2Vec**：w2v-BERT 2.0（`arXiv:2312.05187`，约 600M Conformer）联合对比与掩码双目标覆盖 143+ 语种，支撑 X-Codec 2.0 与 DualCodec；BEST-RQ（`arXiv:2202.01855`）用冻结随机投影与冻结码本消除坍缩，扩展至千万小时预训练；Data2Vec（`arXiv:2202.03555`）则回归 EMA 教师的顶层连续表征。
-- **Whisper 编码器、SenseVoice、FastConformer 与 AuT**：Whisper（`arXiv:2212.04356`）凭借大规模弱监督获得强抗噪能力，`v3-turbo` 保留完整 32 层编码器并将解码器裁至 4 层（809M），但受限于 30 秒补零且压制说话人与环境声；SenseVoice（`arXiv:2407.04051`）联合多任务补足副语言；FastConformer（`arXiv:2305.05084`）经 $8\times$ 深度可分离 Conv2D 降至 12.5 Hz 支持缓存流式；Qwen3-Omni 的 **AuT**（`arXiv:2509.17765`，0.6B）基于两千万小时混合音频从零训练，原生输出 12.5 Hz。
+- **w2v-BERT、BEST-RQ 与 Data2Vec 2.0**：结合卷积与自注意力的 **Conformer**（`arXiv:2005.08100`）奠定了现代语音编码器主干；w2v-BERT 1.0/2.0（`arXiv:2108.06209`、`2312.05187`，约 600M）联合对比与掩码双目标覆盖 143+ 语种，支撑 X-Codec 2.0 与 DualCodec；BEST-RQ（`arXiv:2202.01855`）用冻结随机投影与冻结码本消除坍缩；Data2Vec 与 **Data2Vec 2.0**（`arXiv:2202.03555`、`2212.07525`）回归 EMA 教师连续表征，后者仅编码可见帧并复用摊销教师，将预训练提速 $2\text{–}16\times$。
+- **大规模多语种语音 SSL 谱系**：从千小时英语扩展至全球语种形成了清晰阶梯——Meta 的 **XLS-R**（`arXiv:2111.09296`，2B wav2vec 2.0，128 语种）与 **MMS**（`arXiv:2305.13516`，1,000+ 语种）、**Google USM**（`arXiv:2303.01037`，2B Conformer + BEST-RQ，1,200 万小时、300+ 语种）、开源轻量的 **mHuBERT-147**（`arXiv:2406.06371`，147 语种）、CMU/ESPnet 的 **XEUS**（`arXiv:2407.00837`，4,000+ 语种、100 万小时且含去混响目标），以及 **Meta Omnilingual ASR**（`arXiv:2511.09690`，7B Apache-2.0 开源多语种 SSL，覆盖 1,600+ 语种）。
+- **发音器官与音节级极低率表征**：**SPARC**（`arXiv:2406.12998`）将语音解码为 50 Hz 的 14 通道声道运动学与基频响度变量，实现说话人与发音动作显式解耦；**Sylber**（`arXiv:2410.07168`）直接从波形提取约 $4\text{–}5\ \mathrm{Hz}$ 的音节级嵌入，把语音编码器与第 3 章超低帧率词元及第 18 章发音生理建模贯通起来。
+- **Whisper 编码器、SenseVoice、FastConformer 与 AuT**：Whisper（`arXiv:2212.04356`）凭借弱监督获得强抗噪能力，`v3-turbo` 保留 32 层编码器并将解码器裁至 4 层（809M），但受限于 30 秒补零；**Whisper-AT**（`arXiv:2307.03183`）证实其冻结编码器内部仍保留丰富环境声线索（加轻量头即可在 AudioSet 标注获高分），真正过滤非人声的是顶层 ASR 文本解码瓶颈。SenseVoice（`arXiv:2407.04051`）补足副语言；FastConformer（`arXiv:2305.05084`）以 $8\times$ Conv2D 支持缓存流式；Qwen3-Omni 的 **AuT**（`arXiv:2509.17765`，约 0.6B）在两千万小时混合音频上从零训练，原生输出 12.5 Hz。
 
 | 编码器家族 | 预训练监督信号 | 输入与原生输出率 | 优势领域 | 典型下游角色与结构局限 |
 |---|---|---|---|---|
 | **HuBERT** | 迭代离线 $k$-means 掩码 CE | 16 kHz PCM $\to$ 50 Hz | 音素分离与无文本语音建模 | GSLM 与 SpeechTokenizer 教师；非流式、弱于非人声 |
 | **WavLM** | 掩码 CE + 混合说话人去噪 | 16 kHz PCM $\to$ 50 Hz | 全谱语音（ASR + 说话人 + 抗混叠） | Mimi / FocalCodec 首选语义教师；非流式、非通用音效 |
 | **w2v-BERT 2.0** | 对比 + 掩码双目标 Conformer | 16 kHz Fbank $\to$ 50 Hz | 143+ 语种跨语言语义对齐 | X-Codec 2.0 / DualCodec 语义干路；参数量较大（~600M） |
-| **BEST-RQ** | 冻结随机投影量化 + 掩码 CE | 16 kHz Mel $\to$ 25～50 Hz | 千万小时级可扩展预训练 | 无码本坍缩、无需多轮聚类；常作底层预训练基座 |
-| **Whisper 编码器** | 大规模弱监督多语种转写/翻译 | 16 kHz Mel $\to$ 50 Hz | 强噪声与多口音语音内容理解 | 众多 LALM 起点；30 s 固定补零、压制说话人与环境音 |
+| **BEST-RQ / USM / Omnilingual** | 冻结随机投影或大规模多语种 SSL | 16 kHz Mel/PCM $\to$ 25～50 Hz | 300～4,000+ 语种与千万小时可扩展底座 | USM/XEUS/Omnilingual ASR（7B）；重计算、通常非因果 |
+| **SPARC / Sylber** | 声道运动学回归 / 音节自监督切分 | 16 kHz PCM $\to$ 50 Hz / 4～5 Hz | 发音生理可解释解耦与极低率音节语义 | 衔接低率编解码器与临床语音；不适合通用环境声景 |
+| **Whisper 编码器** | 大规模弱监督多语种转写/翻译 | 16 kHz Mel $\to$ 50 Hz | 强噪声多口音语音；冻结编码器仍存环境线索 | 众多 LALM 起点；30 s 固定补零、ASR 顶层瓶颈过滤非人声 |
 | **Qwen3-Omni AuT** | 两千万小时混合语音与通用音频 | 16 kHz 128-Mel $\to$ 12.5 Hz | 原生低帧率语音与通用声学兼顾 | 免 30 s 补零、动态窗口流式；完整主干见第 4 章 |
 
 <a name="sec-2-3-4"></a>
 
 ### 2.3.4 层级演化规律：从底层声学到中高层语言
 
-理解自监督编码器时，有一个常见的工程误区：默认直接抽取 Transformer **最后一层**隐藏状态送入下游聚类或适配器。大量层级探测（如 SUPERB 对 HuBERT 与 WavLM 的剖析）揭示了一个稳定的“倒 U 形”规律：
+理解自监督编码器时，有一个常见的工程误区：默认直接抽取 Transformer **最后一层**隐藏状态送入下游聚类或适配器。**SUPERB** 基准（`arXiv:2105.01051`）与 **Pasad 等人**的经典层级探测（`arXiv:2107.04734`、`2211.03929`）对 wav2vec 2.0、HuBERT 与 WavLM 的剖析揭示了一个稳定的“倒 U 形”规律：
 
 1. **底层（第 1～3 层）**：仍紧贴卷积特征提取器，密集编码局部频谱包络、基频 $f_0$、信道混响与说话人身份信息，此时按音素聚类的纯度很低。
 2. **中高层（约总层数的 60%～80%，如 12 层模型的第 6～9 层，24 层模型的第 15～21 层）**：跨帧注意力完成去噪与上下文消歧，声学无关的说话人差异被逐步压平，**音素与词级语义纯度达到峰值**。
 3. **最顶层（最后 1～2 层）**：为了迎合预训练损失（重构被掩码的底层 MFCC 或聚类目标），表征反而向原始声学目标轻微回折，音素纯度往往略低于中高层。
 
-在本章受控三层合成探测实验 `E02-11` 中，浅层由说话人特征主导，中层由音素原型主导，顶层叠加目标回归扰动。用相同确定性 $k$-means 探测三层输出，得到清晰的分层曲线：音素纯度按浅→中→顶依次为 **`0.2500 -> 1.0000 -> 0.7969`**（中层封顶、顶层回落），而说话人纯度从浅层的 **`1.0000`** 骤降至中层的 **`0.2500`**。
+在本章受控三层合成探测实验 `E02-11` 中，浅层由说话人特征主导，中层由音素原型主导，顶层叠加目标回归扰动。用相同确定性 $k$-means 探测三层输出，得到清晰的分层曲线：音素纯度按浅→中→顶依次为 **`0.2500 → 1.0000 → 0.7969`**（中层封顶、顶层回落），而说话人纯度从浅层的 **`1.0000`** 骤降至中层的 **`0.2500`**。
 
 ![图11 自监督语音编码器各层 k-means 音素纯度与说话人信息分层演化](../figures/fig11_ch02_kmeans_purity_layers.png)
 
@@ -471,11 +482,11 @@ $$
 
 **为什么纯语音 SSL 在音乐与环境音上会大幅退化**？语音具有鲜明的“单声部、一维时间顺序”特征：每一时刻几乎只有一个声道在发声，因此 wav2vec 2.0 与 HuBERT 只沿时间轴做一维帧切分。然而现实中的音乐与环境声（如 AudioSet 中的雨声叠加吉他与犬吠）是**多声部、二维时频重叠**的：不同频带在同一时刻承载着彼此独立的声源。一旦用一维时间帧把全频带压缩成单一向量，多声源信息就会互相污染。
 
-因此，通用音频编码器普遍借用视觉 Transformer（ViT）范式，将二维对数梅尔谱切分为 $16 \times 16$ 的局部时频块（Patch）后进行二维注意力建模。2021～2026 年间形成了四条关键技术路线：
+因此，通用音频编码器普遍借用视觉 Transformer（ViT）范式，将二维对数梅尔谱切分为 $16 \times 16$ 的局部时频块（Patch）后进行二维注意力建模。沿着 CNN 基线到 ViT、JEPA 与音乐专用编码器，形成了六条互补路线：
 
-1. **AST 与 Audio-MAE**：AST（`arXiv:2104.01778`）以无卷积纯 ViT 建模二维梅尔块；Audio-MAE（`arXiv:2207.06405`）以 $80\%$ 掩码率重建被遮蔽梅尔块，充当 SemantiCodec 的通用语义骨干（见第 3 章）。
-2. **BEATs（微软，`arXiv:2212.09058`）**：提出**迭代声学预训练**，交替优化离散声学分词器与掩码标签预测 ViT，避免像素重建把容量耗费在高频背景噪声上；SALMONN 将 Whisper 与 BEATs 并联以兼顾语音与环境声。
-3. **EAT（`arXiv:2401.03497`）与 EMA 自蒸馏**：结合二维**逆块掩码**与 Data2Vec 式自蒸馏，学生 $\boldsymbol{\theta}_{\mathrm{stu}}$ 仅见稀疏可见块，同时回归 EMA 教师 $\boldsymbol{\theta}_{\mathrm{tea}}$（$\eta \in (0.99, 0.9999)$）的帧级与句级完整表征：
+1. **PANNs、AST 与 Audio-MAE**：**PANNs**（`arXiv:1912.10211`）奠定了大规模 AudioSet 卷积标注基线；AST（`arXiv:2104.01778`）以无卷积纯 ViT 建模二维梅尔块；Audio-MAE（`arXiv:2207.06405`）以 $80\%$ 掩码率重建被遮蔽梅尔块，充当 SemantiCodec 的通用语义骨干（见第 3 章）。
+2. **BEATs（微软，`arXiv:2212.09058`）与 Whisper-AT**：BEATs 提出**迭代声学预训练**，交替优化离散声学分词器与掩码标签预测 ViT，避免像素重建把容量耗费在高频背景噪声上；SALMONN 将 Whisper 与 BEATs 并联兼顾语音与环境声。另一方面，**Whisper-AT**（`arXiv:2307.03183`）表明冻结 Whisper 编码器加轻量时间注意头即可做强环境声标注，打破了“Whisper 完全抹除环境音”的常见误解。
+3. **EAT（`arXiv:2401.03497`）与 EMA 自蒸馏**：沿袭 Data2Vec 2.0（`arXiv:2212.07525`）思想并结合二维**逆块掩码**，学生 $\boldsymbol{\theta}_{\mathrm{stu}}$ 仅见稀疏可见块，同时回归 EMA 教师 $\boldsymbol{\theta}_{\mathrm{tea}}$（$\eta \in (0.99, 0.9999)$）的帧级与句级完整表征：
 
 $$
 \boldsymbol{\theta}_{\mathrm{tea}} \leftarrow \eta\, \boldsymbol{\theta}_{\mathrm{tea}} + (1 - \eta)\, \boldsymbol{\theta}_{\mathrm{stu}}, \qquad
@@ -484,6 +495,8 @@ $$
 $$
 
 4. **Dasheng 与 CLAP**：Dasheng（`arXiv:2406.06992`）将通用音频 MAE 扩展至 1.2B 参数（衍生编解码器 DashengTokenizer 见第 3 章）；对比对齐音文的 **CLAP**（`arXiv:2206.04769`、`2211.06687`）及其评测指标归口第 7 与第 13 章。
+5. **音频潜空间预测 JEPA（Audio-JEPA 与 WavJEPA）**：联合嵌入预测架构（JEPA）放弃像素级频谱重构，转为在抽象潜空间预测被遮蔽块表征。**Audio-JEPA**（`arXiv:2507.02915`）将掩码潜空间预测引入梅尔频谱块，**WavJEPA**（`arXiv:2509.23238`）进一步直接在原始波形上执行语义潜空间预测，规避频谱丢相损失并统一语音与环境声表征。
+6. **音乐专用 SSL 与跨模态音乐编码器**：针对和声、节奏与长程曲式结构，**MERT**（`arXiv:2306.00107`）融合 RVQ-VAE 声学教师与恒 Q 变换（CQT）乐理教师；**MusicFM**（`arXiv:2311.03318`）以 BEST-RQ 构建音乐基础模型；**MuQ / MuQ-MuLan**（`arXiv:2501.01108`）以梅尔残差量化自监督联合中英音乐-文本对比对齐；**CLaMP 2**（`arXiv:2410.13267`）与 **CLaMP 3**（`arXiv:2502.10362`）将音频、MIDI、乐谱与百余语种文本对齐至统一检索空间（音乐生成归口第 8 章）。
 
 ---
 
@@ -521,7 +534,7 @@ $$
 
 $$
 \tilde{\mathbf{H}} = \operatorname{Reshape}\!\left(\mathbf{H}_a,\; \left[B,\; \lceil T'/r \rceil,\; r d_a\right]\right), \qquad
-\mathbf{Z}_a = \mathbf{W}_2\,\sigma\!\left(\mathbf{W}_1 \tilde{\mathbf{H}} + \mathbf{b}_1\right) + \mathbf{b}_2 \in \mathbb{R}^{B \times \lceil T'/r \rceil \times d_{\mathrm{llm}}}
+\mathbf{Z}_a = \sigma\!\left(\tilde{\mathbf{H}}\mathbf{W}_1 + \mathbf{b}_1\right)\mathbf{W}_2 + \mathbf{b}_2 \in \mathbb{R}^{B \times \lceil T'/r \rceil \times d_{\mathrm{llm}}}
 \tag{2-27}
 $$
 
@@ -533,7 +546,9 @@ $$
 
 ### 2.4.2 第二类：步幅一维卷积与平均池化下采样（Strided Conv1D / AvgPool）
 
-**机制与精确张量操作**。代表作包括 Qwen-Audio / Qwen2-Audio（步幅 2 平均池化将 50 Hz 降至 25 Hz 再接线性层）、Qwen3-Omni AuT（前级 $8\times$ Conv2D 原生 12.5 Hz）与 Voxtral Realtime（因果步幅池化 $p=4$ 将 50 Hz 降至 12.5 Hz）。对输入 $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$，核宽 $k$、步幅 $r$、权重 $\mathbf{W}_{\mathrm{conv}} \in \mathbb{R}^{d_{\mathrm{llm}} \times d_a \times k}$ 的步幅一维卷积定义为：
+**机制与精确张量操作**。代表作包括 Qwen-Audio（`arXiv:2311.07919`）、Qwen2-Audio（`arXiv:2407.10759`，步幅 2 平均池化降至 25 Hz 再接线性层）、Qwen3-Omni AuT（前级 $8\times$ Conv2D 原生 12.5 Hz）与 Voxtral Realtime（因果池化 $p=4$ 降至 12.5 Hz）。
+
+对输入 $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$，核宽 $k$、步幅 $r$、权重 $\mathbf{W}_{\mathrm{conv}} \in \mathbb{R}^{d_{\mathrm{llm}} \times d_a \times k}$ 的步幅一维卷积定义为：
 
 $$
 \mathbf{Z}_a[b, t, o] = b_o + \sum_{c=1}^{d_a}\sum_{u=0}^{k-1} W_{\mathrm{conv}}[o, c, u]\, \mathbf{H}_a^{\mathrm{pad}}[b,\; r t + u,\; c], \qquad T_a = \left\lfloor \frac{T' + p_L + p_R - k}{r} \right\rfloor + 1
@@ -546,44 +561,46 @@ $$
 
 ### 2.4.3 第三类：窗口级 Q-Former 交叉注意力重采样（Window Q-Former）
 
-**机制与精确张量操作**。全局 Q-Former 试图用固定数量的查询向量压缩整段音频，一旦推理时长远超训练时长，查询就会被过度稀释而发生**长度泛化崩溃**。
+**机制与精确张量操作**。源于 **BLIP-2**（`arXiv:2301.12597`）的全局 Q-Former（以及 **Flamingo** `arXiv:2204.14198` 的 **Perceiver Resampler**）用固定数量的可学习查询向量压缩变长输入；但若直接作用于整段音频，一旦推理时长远超训练时长，查询就会被过度稀释而发生**长度泛化崩溃**。
 
 SALMONN（`arXiv:2310.13289`）提出的窗口级 Q-Former 化解了这一矛盾：将 50 Hz Whisper + BEATs 拼接特征切分为 $M_w = \lceil T' / W \rceil$ 个固定窗口 $\mathbf{H}_a^{(w)} \in \mathbb{R}^{W \times d_a}$（典型取 $W = 17$ 帧，约 $0.34\ \mathrm{s}$），在每窗内独立用 $N_q$ 个查询 $\mathbf{Q} \in \mathbb{R}^{N_q \times d_q}$ 做交叉注意力再按序拼回：
 
 $$
-\mathbf{Z}_a^{(w)} = \operatorname{Softmax}\!\left(\frac{\mathbf{Q}\left(\mathbf{H}_a^{(w)}\mathbf{W}_K\right)^\top}{\sqrt{d_q}}\right)\left(\mathbf{H}_a^{(w)}\mathbf{W}_V\right)\mathbf{W}_O \in \mathbb{R}^{N_q \times d_{\mathrm{llm}}}, \qquad
-\mathbf{Z}_a = \operatorname{Concat}_{w=1}^{M_w}\!\left(\mathbf{Z}_a^{(w)}\right) \in \mathbb{R}^{B \times (M_w N_q) \times d_{\mathrm{llm}}}
+\begin{aligned}
+\mathbf{Z}_a^{(w)} &= \operatorname{Softmax}\!\left(\frac{\mathbf{Q}\left(\mathbf{H}_a^{(w)}\mathbf{W}_K\right)^\top}{\sqrt{d_q}}\right)\left(\mathbf{H}_a^{(w)}\mathbf{W}_V\right)\mathbf{W}_O \in \mathbb{R}^{N_q \times d_{\mathrm{llm}}}, \\
+\mathbf{Z}_a &= \operatorname{Concat}_{w=1}^{M_w}\!\left(\mathbf{Z}_a^{(w)}\right) \in \mathbb{R}^{B \times (M_w N_q) \times d_{\mathrm{llm}}}
+\end{aligned}
 \tag{2-29}
 $$
 
-**数字算例与权衡**。当 $W = 17$、$N_q = 1$ 时，输入 102 帧（2.04 秒）压缩为 $M_w = 6$ 个词元（压缩比 $17\times$，等效帧率仅 **$2.94\ \mathrm{Hz}$**，见 `E02-13`）；在 10 分钟录音上仅生成 $1{,}765$ 个词元，与纯文本长度处于同一量级！但极致压缩的代价是**窗内时间定位模糊**：若一个 $0.34\ \mathrm{s}$ 窗口内连续出现两个快速音节或短打断，单个查询向量会把它们的精确起止时间戳揉合在一起，因此窗口 Q-Former 非常适合长音频理解与摘要，却不适合毫秒级时间戳对齐或全双工打断控制。
+**数字算例与权衡**。当 $W = 17$、$N_q = 1$ 时，输入 102 帧（2.04 秒）压缩为 $M_w = 6$ 个词元（压缩比 $17\times$，等效帧率仅 **$2.94\ \mathrm{Hz}$**，见 `E02-13`）；在 10 分钟录音上仅生成 $1{,}765$ 个词元，与纯文本长度处于同一量级。但极致压缩的代价是**窗内时间定位模糊**：若一个 $0.34\ \mathrm{s}$ 窗口内连续出现两个快速音节或短打断，单个查询向量会把它们的精确起止时间戳揉合在一起，因此窗口 Q-Former 非常适合长音频理解与摘要，却不适合毫秒级时间戳对齐或全双工打断控制。
 
 <a name="sec-2-4-4"></a>
 
 ### 2.4.4 第四类：CIF / C-Former 内容自适应软积分（Adaptive Variable Rate）
 
-**物理直觉**。前三类适配器都采用**固定时钟下采样**：无论用户是在快速念绕口令，还是陷入了三秒钟的安静停顿，它们都机械地以相同频率输出词元，既浪费静音上下文，又在快语速辅音簇上捉襟见肘。X-LLM（`arXiv:2305.04160`）引入的 **C-Former**（连续积分发放 CIF + Transformer）像神经元的膜电位一样工作：每一帧根据信息密度贡献一个权重 $\alpha_t \in (0, 1)$，静音帧权重趋近于 0，有效语音帧权重较大，每当累积电位跨过阈值 $\beta$（通常取 $\beta = 1.0$），便“发放”一个对齐词级边界的融合向量。
+**物理直觉**。前三类适配器都采用**固定时钟下采样**：无论用户是在快速念绕口令，还是陷入了三秒钟的安静停顿，它们都机械地以相同频率输出词元，既浪费静音上下文，又在快语速辅音簇上捉襟见肘。借鉴端到端识别中的**连续积分发放 CIF**（Dong & Xu，`arXiv:1905.11235`），X-LLM（`arXiv:2305.04160`）引入 **C-Former**（CIF + Transformer），像神经元膜电位一样工作：每一帧按信息密度贡献权重 $\alpha_t \in (0, 1)$，静音帧权重趋近于 0，有效语音帧权重较大，每当累积电位跨过阈值 $\beta_{\mathrm{cif}}$（通常取 $1.0$），便发放一个对齐词级边界的融合向量。
 
 **零跳步数学推导**。对单条语料的连续特征 $\mathbf{h}_t \in \mathbb{R}^{d_a}$（$t = 1, \dots, T'$），先预测每帧发放权重 $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0, 1)$。维护标量累积权重 $a$ 与向量累积器 $\mathbf{c}$（初值均为 0），逐帧扫描更新：
 
 $$
 \begin{aligned}
-&\text{if } a + \alpha_t < \beta: \quad a \leftarrow a + \alpha_t, \qquad \mathbf{c} \leftarrow \mathbf{c} + \alpha_t \mathbf{h}_t, \\
-&\text{if } a + \alpha_t \ge \beta: \quad \alpha_{t,1} = \beta - a, \quad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \quad
-\mathbf{z}_j = \frac{1}{\beta}\left(\mathbf{c} + \alpha_{t,1}\mathbf{h}_t\right)\mathbf{W}_p, \quad
+&\text{if } a + \alpha_t < \beta_{\mathrm{cif}}: \quad a \leftarrow a + \alpha_t, \qquad \mathbf{c} \leftarrow \mathbf{c} + \alpha_t \mathbf{h}_t, \\
+&\text{if } a + \alpha_t \ge \beta_{\mathrm{cif}}: \quad \alpha_{t,1} = \beta_{\mathrm{cif}} - a, \quad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \\
+&\qquad\qquad\qquad\quad \mathbf{z}_j = \frac{1}{\beta_{\mathrm{cif}}}\left(\mathbf{c} + \alpha_{t,1}\mathbf{h}_t\right)\mathbf{W}_p, \quad
 a \leftarrow \alpha_{t,2}, \quad \mathbf{c} \leftarrow \alpha_{t,2}\mathbf{h}_t
 \end{aligned}
 \tag{2-30}
 $$
 
-当 $\beta = 1.0$ 时，每次发放的权重恰好凑满 1，因此未投影前的融合向量 $\mathbf{c} + \alpha_{t,1}\mathbf{h}_t$ 严格是参与帧的**凸组合**，跨边界帧则按 $(\alpha_{t,1}, \alpha_{t,2})$ 无缝劈分给前后两个词元，使全过程对 $\alpha_t$ 几乎处处可微。此外，由于每一帧权重 $\alpha_t$ 要么并入某次发放（消耗总量 $\beta$），要么留存在末尾残余累加器 $a_{\mathrm{rem}} \in [0, \beta)$ 中，由此必然满足精确的**权重守恒定理**：
+当 $\beta_{\mathrm{cif}} = 1.0$ 时，每次发放的权重恰好凑满 1，因此未投影前的融合向量 $\mathbf{c} + \alpha_{t,1}\mathbf{h}_t$ 严格是参与帧的**凸组合**，跨边界帧则按 $(\alpha_{t,1}, \alpha_{t,2})$ 无缝劈分给前后两个词元，使全过程对 $\alpha_t$ 几乎处处可微。此外，由于每一帧权重 $\alpha_t$ 要么并入某次发放（消耗总量 $\beta_{\mathrm{cif}}$），要么留存在末尾残余累加器 $a_{\mathrm{rem}} \in [0, \beta_{\mathrm{cif}})$ 中，由此必然满足精确的**权重守恒定理**：
 
 $$
-\tilde{L}\,\beta + a_{\mathrm{rem}} = \sum_{t=1}^{T'} \alpha_t, \qquad \tilde{L} = \left\lfloor \frac{1}{\beta}\sum_{t=1}^{T'} \alpha_t \right\rfloor
+\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=1}^{T'} \alpha_t, \qquad \tilde{L} = \left\lfloor \frac{1}{\beta_{\mathrm{cif}}}\sum_{t=1}^{T'} \alpha_t \right\rfloor
 \tag{2-31}
 $$
 
-**极小手算玩具例**（严格对应 `E02-14`）。设 10 帧语音的权重序列为：前 3 帧静音 $(0.05, 0.05, 0.05)$，第 3～5 帧为第一词 $(0.40, 0.50, 0.30)$，第 6～7 帧静音 $(0.05, 0.05)$，第 8～9 帧为第二词 $(0.60, 0.70)$，阈值 $\beta = 1.0$。逐帧累加如下：
+**极小手算玩具例**（严格对应 `E02-14`）。设 10 帧语音的权重序列为：前 3 帧静音 $(0.05, 0.05, 0.05)$，第 3～5 帧为第一词 $(0.40, 0.50, 0.30)$，第 6～7 帧静音 $(0.05, 0.05)$，第 8～9 帧为第二词 $(0.60, 0.70)$，阈值 $\beta_{\mathrm{cif}} = 1.0$。逐帧累加如下：
 
 - $t = 0, 1, 2$：累积 $a$ 依次为 $0.05 \to 0.10 \to 0.15 < 1$（静音不发放）；
 - $t = 3$：$a = 0.55 < 1$；$t = 4$：$0.55 + 0.50 = 1.05 \ge 1$，在 **$t = 4$ 首次发放**（劈分 $0.45 / 0.05$），残余 $a \leftarrow 0.05$；
@@ -591,7 +608,7 @@ $$
 - $t = 8$：$0.45 + 0.60 = 1.05 \ge 1$，在 **$t = 8$ 第二次发放**（劈分 $0.55 / 0.05$），残余 $a \leftarrow 0.05$；
 - $t = 9$：$a = 0.05 + 0.70 = 0.75 < 1$，扫描结束。
 
-检验式 (2-31) 守恒：权重总和 $\sum \alpha_t = 2.75$，发放词元数 $\tilde{L} = 2$（索引 `[4, 8]`），末尾残余 $a_{\mathrm{rem}} = 0.75$，$2 \times 1.0 + 0.75 = 2.75$，守恒误差为精确 $0.0$！CIF 把输出速率自适应对齐到约 2.5～4 Hz 语速，但工程上的主要脆弱点在于**训练与推理长度缩放失配**：训练期常借助目标文本长度对 $\alpha_t$ 施加缩放归一化，而推理期无参考长度可用，一旦遇到强背景噪声或长停顿，微小正偏置的 $\alpha_t$ 会在长时间累积后触发幽灵词元（幻觉发放）。
+检验式 (2-31) 守恒：权重总和 $\sum \alpha_t = 2.75$，发放词元数 $\tilde{L} = 2$（索引 `[4, 8]`），末尾残余 $a_{\mathrm{rem}} = 0.75$，$2 \times 1.0 + 0.75 = 2.75$，守恒误差为精确 $0.0$。CIF 把输出速率自适应对齐到约 2.5～4 Hz 语速，但工程上的主要脆弱点在于**训练与推理长度缩放失配**：训练期常借助目标文本长度对 $\alpha_t$ 施加缩放归一化，而推理期无参考长度可用，一旦遇到强背景噪声或长停顿，微小正偏置的 $\alpha_t$ 会在长时间累积后触发幽灵词元（幻觉发放）。
 
 <a name="sec-2-4-5"></a>
 
@@ -599,7 +616,7 @@ $$
 
 **机制与精确张量操作**。前四类适配器都把音频向量作为前缀词元并入大模型自注意力序列，随着音频变长，自注意力计算量与 KV 缓存同步膨胀。
 
-Audio Flamingo 1（`arXiv:2402.01831`）与 Audio Flamingo 2（`arXiv:2503.03983`）借用 Flamingo 架构，将音频表征 $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ **留在自注意力主干之外**，仅在交错层中用双曲正切门控 $\tanh(\gamma_\ell)$ 经交叉注意力注入文本隐藏状态 $\mathbf{X}_{\mathrm{txt}}^{(\ell)}$：
+Audio Flamingo 1（`arXiv:2402.01831`）与 Audio Flamingo 2（`arXiv:2503.03983`）借用 **Flamingo**（`arXiv:2204.14198`）的门控交叉注意力架构，将音频表征 $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ **留在自注意力主干之外**，仅在交错层中用双曲正切门控 $\tanh(\gamma_\ell)$ 经交叉注意力注入文本隐藏状态 $\mathbf{X}_{\mathrm{txt}}^{(\ell)}$：
 
 $$
 \mathbf{Y}_{\mathrm{txt}}^{(\ell)} = \mathbf{X}_{\mathrm{txt}}^{(\ell)} + \tanh(\gamma_\ell)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(\ell)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
@@ -624,7 +641,7 @@ $$
 \tag{2-34}
 $$
 
-而在门控交叉注意力模式下，**文本自注意力的 KV 缓存完全独立于音频时长 $T_a$**！在 `E02-16` 的 10 分钟（$600\ \mathrm{s}$）长音频综合算例（$L_{\mathrm{txt}} = 128$）中，五类适配器的精确开销对比如下：
+而在门控交叉注意力模式下，**文本自注意力的 KV 缓存完全独立于音频时长 $T_a$**。在 `E02-16` 的 10 分钟（$600\ \mathrm{s}$）长音频综合算例（$L_{\mathrm{txt}} = 128$）中，五类适配器的精确开销对比如下：
 
 | 适配器配置（10 分钟音频，50 Hz 编码器，$L_{\mathrm{txt}}=128$） | 音频词元数 $T_a$ | 等效帧率（Hz） | 注意力计算对数 | 相对 50 Hz 原始计算缩减 | 自注意力 KV 缓存（MiB） |
 |---|---|---|---|---|---|
@@ -646,6 +663,8 @@ $$
 
 读图 13 可以看清 2020～2026 年连续前端与适配器帧率的宏观收敛曲线：从 100 Hz 梅尔谱和 50 Hz 自监督编码器起步，经 25 Hz 过渡，最终全面汇聚在 **12.5 Hz（80 ms/帧）** 这一全双工流式实时标准，以及面向超长上下文与低成本推理的 **6.25 Hz（160 ms/帧）** 极简前沿。
 
+> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）协同进入同一主干**。在真正的全模态大模型中，上述 12.5–25 Hz 音频编码器并非孤立运行，而是与可变分辨率视觉编码器并行接入同一大语言模型——例如 MiniCPM-o 4.5 与 Gemma 4 采用支持原生宽高比的 **SigLIP 2**（`arXiv:2502.14786`），Qwen3-Omni 采用支持动态时空分块的 **Qwen-ViT**（`arXiv:2509.17765`）。三模态速率量级差异悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tokens/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tokens/s}$，而 $2\ \mathrm{fps}$ 视频流经空间合并后仍高达 $130\text{–}500\ \mathrm{tokens/s}$。如何用三维时间位置编码（TMRoPE）对齐音视双流详见第 4 章 §4.3，如何在预训练期防止高密度视频梯度淹没稀疏音频梯度详见第 10a 章 §10a.4。
+
 ---
 
 <a name="sec-2-5"></a>
@@ -659,12 +678,12 @@ $$
 把本章所有算法从纸面推向线上服务之前，请用以下七条可证伪判据逐项自检：
 
 1. **梅尔标度与归一化错配**：若将 HTK 单位峰值特征与 Slaney 面积归一化特征混用于训练和推理，白噪声高低频比值会立刻偏离 $6.5$ 倍（$+8.1\ \mathrm{dB}$），无需改动模型即可观测到识别率显著下滑。
-2. **极低通道梅尔信息坍塌**：将梅尔滤波器数压至 8 通道以下时，40 通道到 8 通道的对数谱距离飙升超过 $+21\ \mathrm{dB}$，相邻共振峰与基频谐波混叠，任何后级线性伪逆都无法恢复元音区分度。
+2. **极低通道梅尔信息坍塌**：将梅尔滤波器数压至 8 通道以下时，40 通道到 8 通道的对数谱距离上升超过 $+21\ \mathrm{dB}$，相邻共振峰与基频谐波混叠，任何后级线性伪逆都无法恢复元音区分度。
 3. **伪因果流式前瞻泄漏**：在声称流式的编码器或适配器中若残留任意一层居中卷积或块内双向注意力，仅修改未来帧输入即可在当前及历史输出帧测出非零数值漂移。
-4. **纯语音编码器域外失聪**：将仅经语音转写或纯人声 SSL 预训练的 Whisper/HuBERT 单独用于多声部音乐、环境音效或情绪识别时，因训练目标主动压制非人声与说话人差异，跨任务探测精度会出现系统性上限。
+4. **纯语音编码器域外失聪与顶层瓶颈**：将仅经语音转写或纯人声 SSL 预训练的 Whisper/HuBERT 单独用于多声部音乐或复合环境声景时，虽然 `Whisper-AT`（`arXiv:2307.03183`）表明冻结 Whisper 编码器内部仍保留环境声线索，但纯 ASR 解码瓶颈或一维时间帧切分仍会带来系统性上限，需并联二维通用音频或音乐编码器。
 5. **错选 SSL 顶层提取特征**：在语音内容聚类或语义蒸馏中直接抽取自监督编码器最后一层而非 60%～80% 中高层时，受预训练重构目标回折影响，音素聚类纯度往往低于中高层。
 6. **高压缩窗口适配器时间戳模糊**：当窗口 Q-Former 的单窗跨度超过 $0.3\ \mathrm{s}$ 且每窗仅分配 1 个查询时，窗内多个瞬态声学事件的精确起止时间发生不可逆混合，无法胜任词级时间戳或毫秒级打断决策。
-7. **CIF 推理期长度缩放失配**：在强噪声或长静音音频上运行无外部长度约束的 CIF 适配器时，若背景帧权重 $\alpha_t$ 存在微小正向偏置，长时长累积超过 $\beta$ 会触发虚假词元发放。
+7. **CIF 推理期长度缩放失配**：在强噪声或长静音音频上运行无外部长度约束的 CIF 适配器时，若背景帧权重 $\alpha_t$ 存在微小正向偏置，长时长累积超过 $\beta_{\mathrm{cif}}$ 会触发虚假词元发放。
 
 <a name="sec-2-5-2"></a>
 
@@ -709,7 +728,7 @@ $$
 - **（1）$1\ \mathrm{kHz}$ 标度锚点**：HTK 标度给出 $2595 \log_{10}(1 + 1000/700) \approx 999.986\ \mathrm{Mel}$；Slaney 线性段斜率为 $200/3\ \mathrm{Hz/Mel}$，在 $1\ \mathrm{kHz}$ 拐点处精确等于 $15.0\ \mathrm{Mel}$。
 - **（2）$1\ \mathrm{kHz}$ 以下通道数与白噪声倾斜**：HTK 在 $1\ \mathrm{kHz}$ 以下分配 $28$ 个通道，Slaney 分配 $26$ 个通道。由于高频三角滤波器支撑带宽随频率指数拉宽，单位峰值 HTK 汇集更多频点，导致白噪声高低频能量比高达 $6.515\times$；而 Slaney 施加 $2/(f_{b+2}-f_b)$ 面积归一化后，高低频比稳定在 $1.005\times$。
 
-**物理启示**：不应混用两套滤波器提取与推理权重；Whisper 与 `librosa` 默认采用面积归一化的 Slaney 谱，若误喂未归一化的 HTK 梅尔谱会人为引入超过 $8\ \mathrm{dB}$ 的高频倾斜。
+**物理启示**：不应混用两套滤波器提取与推理权重；Whisper 与 `librosa` 默认采用面积归一化的 Slaney 谱，若误输入未归一化的 HTK 梅尔谱会人为引入超过 $8\ \mathrm{dB}$ 的高频倾斜。
 
 <a id="e02-02"></a>
 
@@ -748,7 +767,7 @@ $$
 **参考答案**：逐项核算声学探针指标：
 
 - **（1）能量与基频追踪**：该全浊音轨迹的平均帧 RMS 能量为 $-12.56\ \mathrm{dB}$；自相关检测出 $100\%$ 浊音帧（浊音占比 $1.0$），抛物线亚采样精修将基频平均绝对误差压低至 $0.092\ \mathrm{Hz}$。
-- **（2）通道数对谱包络保真的影响**：经阻尼伪逆与 16 轮相位迭代还原后，$40$ 通道梅尔谱的对数谱距离为 $26.428\ \mathrm{dB}$，而压缩至 $8$ 通道时失真飙升至 $47.777\ \mathrm{dB}$。
+- **（2）通道数对谱包络保真的影响**：经阻尼伪逆与 16 轮相位迭代还原后，$40$ 通道梅尔谱的对数谱距离为 $26.428\ \mathrm{dB}$，而压缩至 $8$ 通道时失真升至 $47.777\ \mathrm{dB}$。
 
 **物理启示**：梅尔滤波器组的多对一加权求和与丢弃相位均属不可逆信息折损；过低的梅尔通道数会彻底抹平声道共振峰与精细谐波结构，令下游声码器或理解模块失去音色辨识依据。
 
@@ -808,7 +827,7 @@ $$
 
 #### E02-09：确定性 $k$-means++ 惯量单调下降与四元音聚类纯度
 
-**题目**：将 `E02-03` 得到的 $80 \times 40$ 对数梅尔谱矩阵（$4$ 个合成元音各占连续 $20$ 帧）作为输入，以固定随机种子 `2026` 和 $K = 4$ 运行 $k$-means++ 初始化与 Lloyd 迭代（式 2-19）。核验迭代收敛步数、初始与终止类内平方和惯量是否严格单调不增，并按式(2-20)计算相对真值元音标签的聚类纯度。
+**题目**：将 `E02-03` 得到的 $80 \times 40$ 对数梅尔谱矩阵（$4$ 个合成元音各占连续 $20$ 帧）作为输入，以固定随机种子 `2026` 和 $K = 4$ 运行 $k$-means++ 初始化与 Lloyd 迭代（式 (2-19)）。核验迭代收敛步数、初始与终止类内平方和惯量是否严格单调不增，并按式(2-20)计算相对真值元音标签的聚类纯度。
 
 **参考答案**：结合 Lloyd 交替极小化理论与脚本实测：
 
@@ -834,7 +853,7 @@ $$
 
 #### E02-11：HuBERT 掩码交叉熵与浅、中、顶三层表征纯度演化
 
-**题目**：构造 $T = 64$ 帧、含 $4$ 种音素与 $4$ 位说话人正交组合的合成表征，设定浅层以说话人原型为主（权重 $0.85$）、中层以音素原型为主（权重 $0.85$）、顶层叠加噪声与部分声学回流（权重 $0.65$）。按式(2-23)对中层偶数掩码帧计算温度 $\tau_{\mathrm{hub}} = 0.1$ 的 HuBERT 掩码交叉熵，并对三层分别做 $K = 4$ 聚类，对比音素纯度与说话人纯度的层级演化趋势。
+**题目**：构造 $T = 64$ 帧、含 $4$ 种音素与 $4$ 位说话人正交组合的合成表征，设定浅层以说话人原型为主（权重 $0.85$）、中层以音素原型为主（权重 $0.85$）、顶层叠加噪声与部分声学回流（权重 $0.65$）。按式(2-23)对中层偶数掩码帧计算温度 $T_{\mathrm{hub}} = 0.1$ 的 HuBERT 掩码交叉熵，并对三层分别做 $K = 4$ 聚类，对比音素纯度与说话人纯度的层级演化趋势。
 
 **参考答案**：逐层解析聚类纯度与掩码预测损失：
 
@@ -873,7 +892,7 @@ $$
 
 #### E02-14：CIF 自适应静音跳过与权重精确守恒验证
 
-**题目**：考虑长度 $T' = 10$ 帧的音频序列，其中第 $0 \sim 2$ 与第 $6 \sim 7$ 帧为静音，其余为两个有效词段，逐帧预测权重向量为 $\boldsymbol{\alpha} = [0.05, 0.05, 0.05, 0.40, 0.50, 0.30, 0.05, 0.05, 0.60, 0.70]$，发射阈值 $\beta = 1.0$。按式(2-30)与式(2-31)手算逐帧累积过程，给出总权重、发射词元数、触发帧下标、尾部剩余权重以及权重守恒误差。
+**题目**：考虑长度 $T' = 10$ 帧的音频序列，其中第 $0 \sim 2$ 与第 $6 \sim 7$ 帧为静音，其余为两个有效词段，逐帧预测权重向量为 $\boldsymbol{\alpha} = [0.05, 0.05, 0.05, 0.40, 0.50, 0.30, 0.05, 0.05, 0.60, 0.70]$，发射阈值 $\beta_{\mathrm{cif}} = 1.0$。按式(2-30)与式(2-31)手算逐帧累积过程，给出总权重、发射词元数、触发帧下标、尾部剩余权重以及权重守恒误差。
 
 **参考答案**：逐帧追踪累积器 $a$ 的演化轨迹：
 
@@ -887,7 +906,7 @@ $$
 
 #### E02-15：门控交叉注意力 XATTN-Dense 的零初始化恒等性检验
 
-**题目**：参照 Audio Flamingo 的门控交叉注意力机制（式 2-32），给定文本隐藏状态 $(B = 1, L_{\mathrm{txt}} = 8, d_{\mathrm{llm}} = 16)$ 与音频上下文 $(B = 1, T_a = 25, d_{\mathrm{llm}} = 16)$。分别在标量门控 $\gamma = 0.0$ 与 $\gamma = 0.8$ 下执行前向计算，求输出相对原文本隐藏状态的最大绝对变化量及交叉注意力矩阵形状。
+**题目**：参照 Audio Flamingo 的门控交叉注意力机制（式 (2-32)），给定文本隐藏状态 $(B = 1, L_{\mathrm{txt}} = 8, d_{\mathrm{llm}} = 16)$ 与音频上下文 $(B = 1, T_a = 25, d_{\mathrm{llm}} = 16)$。分别在标量门控 $\gamma = 0.0$ 与 $\gamma = 0.8$ 下执行前向计算，求输出相对原文本隐藏状态的最大绝对变化量及交叉注意力矩阵形状。
 
 **参考答案**：代入式(2-32) $\mathbf{Y}_{\mathrm{txt}} = \mathbf{X}_{\mathrm{txt}} + \tanh(\gamma)\,\mathrm{CrossAttn}(\mathbf{X}_{\mathrm{txt}}, \mathbf{Z}_a)$：
 
@@ -917,7 +936,7 @@ $$
 ## 原始资料与延伸阅读
 
 1. **短时分析、梅尔标度与相位重建**：Griffin, D. W., & Lim, J. S. (1984), *Signal Estimation from Modified Short-Time Fourier Transform*, IEEE TASSP; Slaney, M. (1998), *Auditory Toolbox*, Interval Research Technical Report #1998-010; Young, S. et al., *The HTK Book* (HTK Mel 标度与 $\Delta/\Delta^2$ 回归差分标准定义)。
-2. **语音自监督编码器**：Baevski, A. et al. (2020), *wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations* ([arXiv:2006.11477](https://arxiv.org/abs/2006.11477)); Hsu, W.-N. et al. (2021), *HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units* ([arXiv:2106.07447](https://arxiv.org/abs/2106.07447)); Chen, S. et al. (2022), *WavLM: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing* ([arXiv:2110.13900](https://arxiv.org/abs/2110.13900)); Baevski, A. et al. (2022), *data2vec* ([arXiv:2202.03555](https://arxiv.org/abs/2202.03555)); Chiu, C.-C. et al. (2022), *BEST-RQ: Self-Supervised Learning with Random-Projection Quantizer* ([arXiv:2202.01855](https://arxiv.org/abs/2202.01855)); Chung, Y.-A. et al. (2021) / Seamless Comm. (2023), *w2v-BERT 1.0 & 2.0* ([arXiv:2108.06209](https://arxiv.org/abs/2108.06209), [arXiv:2312.05187](https://arxiv.org/abs/2312.05187))。
-3. **弱监督、流式低帧率与全能听觉编码器**：Radford, A. et al. (2022), *Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)* ([arXiv:2212.04356](https://arxiv.org/abs/2212.04356)); Rekesh, D. et al. (2023), *Fast Conformer with Linearly Scalable Attention* ([arXiv:2305.05084](https://arxiv.org/abs/2305.05084)); An, K. et al. (2024), *FunAudioLLM / SenseVoice* ([arXiv:2407.04051](https://arxiv.org/abs/2407.04051)); Xu, J. et al. (2025), *Qwen3-Omni Technical Report (AuT)* ([arXiv:2509.17765](https://arxiv.org/abs/2509.17765)); Mistral AI (2025/2026), *Voxtral & Voxtral Realtime* ([arXiv:2507.13264](https://arxiv.org/abs/2507.13264), [arXiv:2602.11298](https://arxiv.org/abs/2602.11298))。
-4. **通用音频编码器（音乐与环境声）**：Gong, Y. et al. (2021), *AST: Audio Spectrogram Transformer* ([arXiv:2104.01778](https://arxiv.org/abs/2104.01778)); Huang, P.-Y. et al. (2022), *Masked Autoencoders that Listen (Audio-MAE)* ([arXiv:2207.06405](https://arxiv.org/abs/2207.06405)); Chen, S. et al. (2022), *BEATs: Audio Pre-Training with Acoustic Tokenizers* ([arXiv:2212.09058](https://arxiv.org/abs/2212.09058)); Chen, W. et al. (2024), *EAT: Self-Supervised Pre-Training with Efficient Audio Transformer* ([arXiv:2401.03497](https://arxiv.org/abs/2401.03497)); Dinkel, H. et al. (2024), *Scaling Up Masked Audio Encoder Learning (Dasheng)* ([arXiv:2406.06992](https://arxiv.org/abs/2406.06992))。
-5. **五类跨模态投影适配器**：Chen, F. et al. (2023), *X-LLM (C-Former / CIF)* ([arXiv:2305.04160](https://arxiv.org/abs/2305.04160)); Gong, Y. et al. (2023), *LTU* ([arXiv:2305.10790](https://arxiv.org/abs/2305.10790)); Tang, C. et al. (2023), *SALMONN (Window Q-Former)* ([arXiv:2310.13289](https://arxiv.org/abs/2310.13289)); Chu, Y. et al. (2023/2024), *Qwen-Audio & Qwen2-Audio* ([arXiv:2311.07919](https://arxiv.org/abs/2311.07919), [arXiv:2407.10759](https://arxiv.org/abs/2407.10759)); Ma, Z. et al. (2024), *SLAM-ASR* ([arXiv:2402.08846](https://arxiv.org/abs/2402.08846)); Kong, Z. et al. (2024) / Ghosh, S. et al. (2025) / Goel, A. et al. (2025), *Audio Flamingo 1, 2 & 3* ([arXiv:2402.01831](https://arxiv.org/abs/2402.01831), [arXiv:2503.03983](https://arxiv.org/abs/2503.03983), [arXiv:2507.08128](https://arxiv.org/abs/2507.08128))。
+2. **语音自监督编码器与层级探测**：Jang, E., Gu, S., & Poole, B. (2016), *Categorical Reparameterization with Gumbel-Softmax* ([arXiv:1611.01144](https://arxiv.org/abs/1611.01144)); Gulati, A. et al. (2020), *Conformer* ([arXiv:2005.08100](https://arxiv.org/abs/2005.08100)); Baevski, A. et al. (2020), *wav2vec 2.0* ([arXiv:2006.11477](https://arxiv.org/abs/2006.11477)); Yang, S.-W. et al. (2021), *SUPERB* ([arXiv:2105.01051](https://arxiv.org/abs/2105.01051)); Hsu, W.-N. et al. (2021), *HuBERT* ([arXiv:2106.07447](https://arxiv.org/abs/2106.07447)); Pasad, A., Chou, J.-C., & Livescu, K. (2021) / Pasad, A., Shi, B., & Livescu, K. (2022), *Layer-wise Analysis of Self-Supervised Speech Models* ([arXiv:2107.04734](https://arxiv.org/abs/2107.04734), [arXiv:2211.03929](https://arxiv.org/abs/2211.03929)); Chen, S. et al. (2022), *WavLM* ([arXiv:2110.13900](https://arxiv.org/abs/2110.13900)); Baevski, A. et al. (2022), *data2vec & data2vec 2.0* ([arXiv:2202.03555](https://arxiv.org/abs/2202.03555), [arXiv:2212.07525](https://arxiv.org/abs/2212.07525)); Chiu, C.-C. et al. (2022), *BEST-RQ* ([arXiv:2202.01855](https://arxiv.org/abs/2202.01855)); Chung, Y.-A. et al. (2021) / Seamless Comm. (2023), *w2v-BERT 1.0 & 2.0* ([arXiv:2108.06209](https://arxiv.org/abs/2108.06209), [arXiv:2312.05187](https://arxiv.org/abs/2312.05187)); Cho, C. J. et al. (2024), *SPARC* ([arXiv:2406.12998](https://arxiv.org/abs/2406.12998)) & *Sylber* ([arXiv:2410.07168](https://arxiv.org/abs/2410.07168))。
+3. **大规模多语种 SSL、弱监督与全能编码器**：Babu, A. et al. (2021), *XLS-R* ([arXiv:2111.09296](https://arxiv.org/abs/2111.09296)); Radford, A. et al. (2022), *Whisper* ([arXiv:2212.04356](https://arxiv.org/abs/2212.04356)); Zhang, Y. et al. (2023), *Google USM* ([arXiv:2303.01037](https://arxiv.org/abs/2303.01037)); Pratap, V. et al. (2023), *MMS* ([arXiv:2305.13516](https://arxiv.org/abs/2305.13516)); Rekesh, D. et al. (2023), *FastConformer* ([arXiv:2305.05084](https://arxiv.org/abs/2305.05084)); Gong, Y. et al. (2023), *Whisper-AT* ([arXiv:2307.03183](https://arxiv.org/abs/2307.03183)); Boito, M. Z. et al. (2024), *mHuBERT-147* ([arXiv:2406.06371](https://arxiv.org/abs/2406.06371)); Chen, W. et al. (2024), *XEUS* ([arXiv:2407.00837](https://arxiv.org/abs/2407.00837)); An, K. et al. (2024), *FunAudioLLM / SenseVoice* ([arXiv:2407.04051](https://arxiv.org/abs/2407.04051)); Tschannen, M. et al. (2025), *SigLIP 2* ([arXiv:2502.14786](https://arxiv.org/abs/2502.14786)); Xu, J. et al. (2025), *Qwen3-Omni Technical Report (AuT)* ([arXiv:2509.17765](https://arxiv.org/abs/2509.17765)); Omnilingual ASR Team (2025), *Omnilingual ASR* ([arXiv:2511.09690](https://arxiv.org/abs/2511.09690)); Liu, A. H. et al. / Mistral AI (2025/2026), *Voxtral & Voxtral Realtime* ([arXiv:2507.13264](https://arxiv.org/abs/2507.13264), [arXiv:2602.11298](https://arxiv.org/abs/2602.11298))。
+4. **通用音频、JEPA 与音乐自监督编码器**：Kong, Q. et al. (2019), *PANNs* ([arXiv:1912.10211](https://arxiv.org/abs/1912.10211)); Gong, Y. et al. (2021), *AST* ([arXiv:2104.01778](https://arxiv.org/abs/2104.01778)); Elizalde, B. et al. (2022) / Wu, Y. et al. (2022), *CLAP* ([arXiv:2206.04769](https://arxiv.org/abs/2206.04769), [arXiv:2211.06687](https://arxiv.org/abs/2211.06687)); Huang, P.-Y. et al. (2022), *Audio-MAE* ([arXiv:2207.06405](https://arxiv.org/abs/2207.06405)); Chen, S. et al. (2022), *BEATs* ([arXiv:2212.09058](https://arxiv.org/abs/2212.09058)); Li, Y. et al. (2023), *MERT* ([arXiv:2306.00107](https://arxiv.org/abs/2306.00107)); Won, M. et al. (2023), *MusicFM* ([arXiv:2311.03318](https://arxiv.org/abs/2311.03318)); Chen, W. et al. (2024), *EAT* ([arXiv:2401.03497](https://arxiv.org/abs/2401.03497)); Dinkel, H. et al. (2024), *Dasheng* ([arXiv:2406.06992](https://arxiv.org/abs/2406.06992)); Wu, S. et al. (2024/2025), *CLaMP 2 & CLaMP 3* ([arXiv:2410.13267](https://arxiv.org/abs/2410.13267), [arXiv:2502.10362](https://arxiv.org/abs/2502.10362)); Zhu, H. et al. (2025), *MuQ & MuQ-MuLan* ([arXiv:2501.01108](https://arxiv.org/abs/2501.01108)); Tuncay, L. et al. (2025), *Audio-JEPA* ([arXiv:2507.02915](https://arxiv.org/abs/2507.02915)); Yuksel, G. et al. (2025), *WavJEPA* ([arXiv:2509.23238](https://arxiv.org/abs/2509.23238))。
+5. **五类跨模态投影适配器**：Dong, L., & Xu, B. (2019), *CIF: Continuous Integrate-and-Fire* ([arXiv:1905.11235](https://arxiv.org/abs/1905.11235)); Alayrac, J.-B. et al. (2022), *Flamingo* ([arXiv:2204.14198](https://arxiv.org/abs/2204.14198)); Li, J. et al. (2023), *BLIP-2* ([arXiv:2301.12597](https://arxiv.org/abs/2301.12597)); Chen, F. et al. (2023), *X-LLM (C-Former / CIF)* ([arXiv:2305.04160](https://arxiv.org/abs/2305.04160)); Gong, Y. et al. (2023), *LTU* ([arXiv:2305.10790](https://arxiv.org/abs/2305.10790)); Tang, C. et al. (2023), *SALMONN (Window Q-Former)* ([arXiv:2310.13289](https://arxiv.org/abs/2310.13289)); Chu, Y. et al. (2023/2024), *Qwen-Audio & Qwen2-Audio* ([arXiv:2311.07919](https://arxiv.org/abs/2311.07919), [arXiv:2407.10759](https://arxiv.org/abs/2407.10759)); Ma, Z. et al. (2024), *SLAM-ASR* ([arXiv:2402.08846](https://arxiv.org/abs/2402.08846)); Kong, Z. et al. (2024) / Ghosh, S. et al. (2025) / Goel, A. et al. (2025), *Audio Flamingo 1, 2 & 3* ([arXiv:2402.01831](https://arxiv.org/abs/2402.01831), [arXiv:2503.03983](https://arxiv.org/abs/2503.03983), [arXiv:2507.08128](https://arxiv.org/abs/2507.08128))。

@@ -441,7 +441,8 @@ def multistream_ce_loss_masked(
     logp_txt = _log_softmax(logits_txt, axis=-1)
     nll_txt = -logp_txt[np.arange(t_len), targets_txt]
     txt_weights = np.where(np.asarray(pad_mask_txt, dtype=bool), pad_weight, 1.0)
-    loss_txt_weighted = float(np.sum(txt_weights * nll_txt) / np.sum(txt_weights))
+    txt_weight_sum = float(np.sum(txt_weights))
+    loss_txt_weighted = float(np.sum(txt_weights * nll_txt) / txt_weight_sum) if txt_weight_sum > 0.0 else 0.0
 
     logp_rvq = _log_softmax(logits_rvq, axis=-1)
     per_q_losses = np.zeros(q_cnt, dtype=np.float64)
@@ -454,12 +455,24 @@ def multistream_ce_loss_masked(
 
     loss_sem = float(per_q_losses[0])
     loss_aco_mean = float(np.mean(per_q_losses[1:])) if q_cnt > 1 else 0.0
-    loss_audio_weighted = float(np.sum(q_weights * per_q_losses) / max(float(np.sum(q_weights)), 1.0)) if audio_loss_enabled else 0.0
-    total_loss = alpha_txt * loss_txt_weighted + (float(np.sum(q_weights * per_q_losses)) / float(np.sum(q_weights)) if audio_loss_enabled else 0.0)
+    q_weight_sum = float(np.sum(q_weights))
+    loss_audio_weighted = (
+        float(np.sum(q_weights * per_q_losses) / q_weight_sum)
+        if audio_loss_enabled and q_weight_sum > 0.0
+        else 0.0
+    )
+
+    # Exact Eq. (11-7) normalized multi-stream cross-entropy with joint weight denominator Z_w
+    num_txt = float(alpha_txt) * float(np.sum(txt_weights * nll_txt))
+    den_txt = float(alpha_txt) * txt_weight_sum
+    num_aud = float(t_len) * float(np.sum(q_weights * per_q_losses)) if audio_loss_enabled else 0.0
+    den_aud = float(t_len) * q_weight_sum if audio_loss_enabled else 0.0
+    z_w = den_txt + den_aud
+    total_loss = (num_txt + num_aud) / z_w if z_w > 0.0 else 0.0
 
     sem_grad_share = (
-        float(q_weights[0] / np.sum(q_weights))
-        if audio_loss_enabled and float(np.sum(q_weights)) > 0.0
+        float(q_weights[0] / q_weight_sum)
+        if audio_loss_enabled and q_weight_sum > 0.0
         else 0.0
     )
 

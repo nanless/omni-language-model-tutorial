@@ -330,8 +330,8 @@ def cif_adapter(
         num_emitted * beta + residual_weight == sum(alphas).
     """
     arr = np.asarray(h, dtype=np.float64)
-    if arr.ndim != 2 or beta <= 0.0:
-        raise ValueError("h must have shape (T, d_a) and beta > 0")
+    if arr.ndim != 2 or not math.isfinite(beta) or beta <= 0.0:
+        raise ValueError("h must have shape (T, d_a) and beta must be finite and > 0")
     t_len, d_a = arr.shape
     if alphas is None:
         if w_alpha is None:
@@ -339,27 +339,30 @@ def cif_adapter(
         a_vec = _sigmoid(arr @ np.asarray(w_alpha, dtype=np.float64) + b_alpha)
     else:
         a_vec = np.asarray(alphas, dtype=np.float64)
-        if a_vec.shape != (t_len,) or np.any(a_vec < 0.0) or np.any(a_vec > beta):
-            raise ValueError("alphas must have shape (T,) with entries in [0, beta]")
+        if a_vec.shape != (t_len,) or not np.all(np.isfinite(a_vec)) or np.any(a_vec < 0.0):
+            raise ValueError("alphas must have shape (T,) with finite non-negative entries")
 
     accum_a = 0.0
     accum_c = np.zeros(d_a, dtype=np.float64)
     emitted_raw: list[np.ndarray] = []
     fire_indices: list[int] = []
+    tol = min(1e-12, 1e-6 * beta)
 
     for t in range(t_len):
-        alpha_t = float(a_vec[t])
-        if accum_a + alpha_t < beta - 1e-12:
-            accum_a += alpha_t
-            accum_c += alpha_t * arr[t]
-        else:
-            alpha_1 = beta - accum_a
-            alpha_2 = alpha_t - alpha_1
-            token_vec = (accum_c + alpha_1 * arr[t]) / beta
+        rem = float(a_vec[t])
+        while accum_a + rem >= beta - tol:
+            need = max(0.0, beta - accum_a)
+            take = min(rem, need)
+            denom = accum_a + take
+            token_vec = (accum_c + take * arr[t]) / denom
             emitted_raw.append(token_vec)
             fire_indices.append(t)
-            accum_a = max(0.0, alpha_2)
-            accum_c = accum_a * arr[t]
+            rem = max(0.0, rem - take)
+            accum_a = 0.0
+            accum_c = np.zeros(d_a, dtype=np.float64)
+        if rem > 0.0:
+            accum_a += rem
+            accum_c += rem * arr[t]
 
     if emitted_raw:
         emitted_mat = np.stack(emitted_raw, axis=0)

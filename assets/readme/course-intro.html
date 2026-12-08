@@ -17,7 +17,7 @@
   --ink:#1C1E21; --quiet:#5A554D; --line:#DDD7CB; --line-strong:#C5BEB0;
   --paper:#FAF8F3; --canvas:#F6F4EF; --stone:#EFEAE0; --card:#FFFFFF;
   --blue:#1F5A92; --blue-deep:#16436E;
-  --red:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
+  --red:#B84A2E; --accent-warm:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
   --graphite:#24282E;
   background:var(--canvas); color:var(--ink);
   container-type:inline-size; min-width:0; max-width:100%;
@@ -26,15 +26,18 @@
 }
 .course-width { width:min(100% - 64px, 1220px); margin-inline:auto; }
 .course a { color:var(--blue); text-underline-offset:.22em; }
-.course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
+.course :is(a, button, audio):focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 .course :is(.course-plot-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
 
 /* Header & Language Switcher */
 .course-header {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
   padding-block:18px; border-bottom:1px solid var(--line);
 }
-.course-header nav { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; }
+.course-header nav {
+  display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center;
+  margin-inline-start:auto;
+}
 .course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
 .course-header .course-brand {
@@ -42,6 +45,7 @@
   font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
 }
 .course-header .course-lang {
+  flex-shrink:0; white-space:nowrap;
   padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px;
   background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700;
 }
@@ -356,7 +360,8 @@ main.course .course-online-note {
 .course-engineering .course-section-intro { color:#C8C3B8; }
 .course-engineering a { color:#9AC0E6; text-decoration:none; }
 .course-engineering a:hover { text-decoration:underline; }
-.course-engineering a:focus-visible { outline-color:#D99B52; }
+.course-engineering :is(a, button, audio):focus-visible { outline-color:#D99B52; }
+.course-engineering code { background: #323842; color: #FAF8F3; border: 1px solid #454D59; padding: 0.1em 0.35em; border-radius: 4px; }
 .course-engineering-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .course-engineering-grid article {
   min-width:0; padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E;
@@ -399,17 +404,19 @@ main.course .course-online-note {
   .course-task-grid,.course-labs-grid { grid-template-columns:minmax(0,1fr); }
 }
 @container (max-width:640px) {
-  .course-header { padding-block:8px 9px; gap:6px 12px; }
+  .course-header { padding-block:8px 9px; gap:6px 10px; justify-content:space-between; }
   .course-header .course-brand { font-size:15.5px; gap:7px; }
   .course-mark { width:24px; height:24px; font-size:15px; }
+  .course-header .course-lang { margin-inline-start:auto; padding:2px 9px; font-size:12.5px; }
   .course-header nav {
-    width:100%; min-width:0; max-width:100%;
+    width:100%; min-width:0; max-width:100%; margin-inline-start:0;
     flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
-    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px;
+    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px 28px;
+    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
   }
   .course-header nav::-webkit-scrollbar { display:none; }
   .course-header nav a { white-space:nowrap; flex-shrink:0; font-size:13.5px; padding-block:3px; }
-  .course-header .course-lang { padding:2px 9px; font-size:12.5px; }
   .course-hero { padding-block:14px 28px; }
   .course .course-kicker { margin:0 0 6px; font-size:.73rem; letter-spacing:.04em; line-height:1.38; }
 }
@@ -428,6 +435,7 @@ main.course .course-online-note {
 <main class="course" id="course-home" tabindex="-1">
   <header class="course-header course-width">
     <a class="course-brand" href="#course-home"><span class="course-mark" aria-hidden="true">∿</span> 全模态与语音语言模型</a>
+    <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html" lang="en" hreflang="en">English</a>
     <nav aria-label="课程入口">
       <a href="#course-cases">反例试听</a>
       <a href="#course-tasks">六大支柱</a>
@@ -437,29 +445,28 @@ main.course .course-online-note {
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/index.html">全书导读</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf">合订本 PDF</a>
       <a href="https://github.com/nanless/omni-language-model-tutorial">GitHub</a>
-      <a class="course-lang" tabindex="0" href="https://nanless.github.io/omni-language-model-tutorial/site_en/index.html" lang="en" hreflang="en">English</a>
     </nav>
   </header>
 
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker">开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</p>
+      <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">信息截止 2026-12-08</span></p>
       <h1 id="course-title" tabindex="-1">全模态、语音与音频<br><span>语言模型及 Voice Agent</span></h1>
       <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、6 个实验室与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
       <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本词元。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">第 0 章四级数学阶梯</a>
-        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">▶ 6 个免安装实验室</a>
+        <a class="course-secondary" href="#course-labs">▶ 6 个免安装实验室</a>
         <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>24 篇主文档 + 7 源码手册</strong><span>导读、前哨、第 0～18 章、附录 A/B/C 与 GPU 手册</span></div>
-        <div><strong>331 道零 GPU 练习</strong><span>精确手算锚点 + 35 个纯 NumPy 内核</span></div>
+        <div><strong>25 篇主文档 + 8 源码手册</strong><span>导读、前哨、第 0～18 章（含 10a）、附录 A/B/C 与 HB-07 实战</span></div>
+        <div><strong>331 道零 GPU 练习 · 247 锁定仓</strong><span>35 个纯 NumPy 内核 + 9 大领域 5 级四层许可锁表</span></div>
         <div><strong>102 段确定性音频 + 6 交互实验室</strong><span>共享增益反例对照 + 单文件离线 WebAudio</span></div>
-        <div><strong>143 张双语编号图 + 88 份数值报告</strong><span>确定性中英重绘插图与自动化验证账本</span></div>
+        <div><strong>143 张双语编号图 + 88 份数值报告</strong><span>88 语料 / 88 基准 / 7 组 SOTA 矩阵与自动化门禁</span></div>
       </div>
-      <p class="course-note">24 篇主文档 · 7 篇 Layer-2 源码手册 · 331 道可运行练习 · 143 张双语编号图 · 102 段 WAV · 6 个离线实验室 · 141 仓四层许可锁表</p>
+      <p class="course-note">25 篇主文档（含 10a） · 8 篇 Layer-2 源码手册（含 HB-07） · 247 仓 100% 锁定四层许可（L01–L25） · 143 张双语编号图 · 102 段音频 · 6 个离线实验室<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">信息截止日期：2026-12-08</strong>。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
@@ -841,22 +848,22 @@ main.course .course-online-note {
       <article class="course-ab-card" data-accent="red">
         <div class="course-ab-head">
           <p class="course-ab-tag">CASE 03 · 第 12 章异构量化悬崖</p>
-          <span class="course-ab-badge">16 kHz 单声道 · 增益锁定 1.024</span>
+          <span class="course-ab-badge">16 kHz 单声道 · 增益锁定 1.048</span>
         </div>
         <h3>声码器全 INT4 金属电流声 vs. INT8 + FP32 尾部保护</h3>
-        <p class="course-ab-desc">LLM 主干可安全 W4A8 量化，但若对含周期 Snake 激活与多相上采样的神经声码器一刀切全 INT4，高频谐波误差飙升至 +18.1 dB；仅将贴近波形输出的末层保留 FP32，SI-SDR 即从 9.89 dB 拉回 38.63 dB。</p>
+        <p class="course-ab-desc">LLM 主干可安全 W4A8 量化，但若对含周期 Snake 激活与多相上采样的神经声码器一刀切全 INT4，高频谐波误差升至 +17.9 dB；仅将贴近波形输出的末层保留 FP32，SI-SDR 即从 10.10 dB 拉回 38.63 dB。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case03-a">A · 失效反例：声码器全 INT4 高频金属蜂鸣</h4>
-              <span class="course-ab-metric">SI-SDR 9.89 dB · 蜂鸣 +18.1 dB</span>
+              <span class="course-ab-metric">SI-SDR 10.10 dB · 蜂鸣 +17.9 dB</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-a" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
               <h4 id="case03-b">B · 修复对照：混合 INT8 + FP32 尾部保真</h4>
-              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.7 dB)</span>
+              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.5 dB)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav"></audio>
           </div>
@@ -943,18 +950,19 @@ main.course .course-online-note {
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>05 · 第 11～12 章</span><strong>对齐训练与端侧推理</strong></div>
-        <h3>预训练、音频 RL 与流式部署</h3>
-        <p>覆盖 Emilia 清洗管线、防“语音税”遗忘与 DPO/GRPO/GSPO/DiffRO/DuplexPO 强化学习；打通 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化。</p>
+        <div class="course-task-meta"><span>05 · 第 10a～12 章</span><strong>数据、RL 与端侧推理</strong></div>
+        <h3>数据预训练、音频 RL 与流式部署</h3>
+        <p>新增第 10a 章剖析 Emilia / YODAS v3 数据治理、去重防污染与四模态预训练；第 11 章聚焦多模态 SFT 与 DPO/GRPO/GSPO/DiffRO/DuplexPO；第 12 章打通 vLLM-Omni / VoxServe 解耦、少步蒸馏与异构量化。</p>
         <div class="course-task-links">
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">第 11 章 · 训练与 RL →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 数据与预训练 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">第 11 章 · 微调与 RL →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html">第 12 章 · Serving 与量化 →</a>
         </div>
       </article>
       <article class="course-task-card">
         <div class="course-task-meta"><span>06 · 第 13～18 章</span><strong>红线评测与前沿专题</strong></div>
         <h3>客观评测、安全与跨学科前沿</h3>
-        <p>建立四条评测红线与六大同口径 SOTA 选型树，并延展至麦克风阵列前端衔接、CALM/DIFFA-2 无分词与扩散模型、AudioSeal 水印伪造定位、具身 Audio-VLA 及声调/临床/生物声学。</p>
+        <p>建立四条评测红线、七大同口径 SOTA 矩阵（88 语料 + 88 基准）与 L01–L25 选型树，并延展至麦克风阵列前端衔接、CALM/DIFFA-2 无分词与扩散模型、AudioSeal 水印定位、具身 Audio-VLA 及声调/临床/生物声学。</p>
         <div class="course-task-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_evaluation-benchmarks-selection.html">第 13 章 · 评测选型 →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_spatial-array-enhancement-bridge.html">第 14～18 章前沿 →</a>
@@ -1040,20 +1048,22 @@ main.course .course-online-note {
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 6 周</span></div>
         <h3>6 周核心算法与 Voice Agent 主线</h3>
-        <p>适合语音/LLM 算法与系统工程师：按关卡 1A → 1B → 2a → 2b 线性通关第 0 章与第 1～13 章主干（首遍跳过进阶选读与附录 C），用纯 NumPy 亲手复现 Codec、TMRoPE、OT-CFM、五态全双工与异构量化。</p>
+        <p>适合语音/LLM 算法与系统工程师：按关卡 1A → 1B → 2a → 2b 线性通关第 0～13 章（含新增 10a 数据与预训练，首遍跳过附录 C），并将第 18 章 §18.1（声调 f₀ 与语码转换）作为核心扩展与第 5 章 §5.3 联动研读。</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">00 四级数学</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/02_acoustic-frontends-ssl.html">02–03 编解码</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/04_multistream-omni-architectures.html">04 主干</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/05_asr-translation-speaker.html">05–08 任务</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">11–12 RL/Serving</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/05_asr-translation-speaker.html#sec-5-3">05–08 任务（含 §5.3）</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10a_data-engineering-and-multimodal-pretraining.html">10a 数据/预训练</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">11–12 SFT/RL/Serving</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_multilingual-clinical-bioacoustics.html#sec-18-1">18.1 声调/语码</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html#sec-20-1">双背景直通</a>
         </div>
       </li>
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">全书深研 · 10～14 周</span></div>
-        <h3>前沿专题与 GPU 源码复现</h3>
-        <p>适合研究者与全栈主力：在主线之上按需精读附录 C 关卡 3 全部证明，通读第 14～18 章五大扩展专题，并结合 7 篇 Layer-2 源码手册在 GPU 上复现 Mimi、Qwen3-Omni、ms-swift、vLLM-Omni 与 Gander。</p>
+        <h3>前沿专题、GPU 复现与 HB-07 综合实战</h3>
+        <p>适合研究者与全栈主力：在主线之上精读附录 C 关卡 3 与第 14～18 章五大扩展专题，结合 8 篇 Layer-2 源码手册在 GPU 复现 Mimi、Qwen3-Omni、ms-swift、vLLM-Omni，并以 HB-07 完成端到端 Voice Agent 与全模态微调实战。</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/21_appendix-advanced-math.html">附录 C 关卡 3</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_spatial-array-enhancement-bridge.html">14 空间阵列</a>
@@ -1061,17 +1071,20 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/16_safety-watermarking-privacy.html">16 安全水印</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/17_embodied-av-avatars-gui-agents.html">17 具身 AV</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_multilingual-clinical-bioacoustics.html">18 声调临床</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">7 篇源码手册</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 综合实战</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">8 篇源码手册</a>
         </div>
       </li>
     </ol>
     <p class="course-extra">
       <span>常备检索工具箱：</span>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html#sec-0-6">§0.6 全书数学检索表</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 数据工程与预训练</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/19_appendix-symbols-math.html">附录 A · 全局符号与张量轴序</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html">附录 B · 学习路线与六级排障树</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/21_appendix-advanced-math.html">附录 C · 关卡 3 高阶推导</a>
-      <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">Layer-2 源码手册索引（7 篇）</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · 端到端 Voice Agent 与全模态微调实战</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">Layer-2 源码手册索引（8 篇）</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf">下载中文合订本 PDF</a>
     </p>
   </section>
@@ -1111,9 +1124,11 @@ main.course .course-online-note {
         </article>
       </div>
       <div class="course-bridge">
-        <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/04_serving_edge_and_voice_agents.html">HB-04 源码手册 · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit 生产剖析 →</a>
-        <a class="course-bridge-down" href="https://nanless.github.io/omni-language-model-tutorial/site/index.html">↓ 继续向下阅读：全书 24 篇详细导读、图 0 核心矛盾与分章总表</a>
+        <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端实战 · WebRTC 全双工 Voice Agent + ms-swift 全模态微调闭环 →</a>
+        <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/04_serving_edge_and_voice_agents.html">HB-04 源码手册 · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit →</a>
+        <a class="course-bridge-down" href="https://nanless.github.io/omni-language-model-tutorial/site/index.html">↓ 继续向下阅读：全书 25 篇详细导读（含 10a）、图 0 核心矛盾与分章总表</a>
       </div>
+      <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">信息截止日期：2026-12-08</strong> · 本站所有正文、基准榜单、锁定仓库快照与商业价格均仅采用 2026-12-08 及之前公开发布的信息，不包含该日期之后的模型发布、接口变更或价格调整。</p>
     </div>
   </section>
 </main>

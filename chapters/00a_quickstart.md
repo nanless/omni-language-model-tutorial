@@ -19,17 +19,17 @@
 1. **Lab 1（Mel 与 RVQ 码率失真）**：[在线运行 Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)，或克隆后离线打开 [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html)。依次将深度从 $Q=1$ 切到 $2, 4, 8$，听见金属量化噪声退去；再开启**“关键反例：普通话四声声调预设”**，感受极低码率抹平基频带来的声调混同。
 2. **Lab 4（全双工打断与 V2V 延迟瀑布）**：[在线运行 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html)，或离线打开 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。对比 1150 ms 级联与 320 ms 全双工的首响等待，点击**“立即打断”**观察状态回滚，再开启**“关键反例：咖啡馆噪声与回馈词”**。全部 6 个实验室见[总索引](../assets/readme/lab/README.md)。
 3. **首页 4 组 A/B 失效对照展区**：访问[在线失效对照区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或离线打开 [`site/index.html#course-cases`](../site/index.html#course-cases)，组内锁定同一导出增益，直接听辨四类线上事故：
-   - **Case 01（第 3 章）**：160 ms 因果块硬切爆音（`57.38`）对比互补 Hann OLA 平滑拼接（`3.06`，降 `18.7x`）。
+   - **Case 01（第 3 章）**：160 ms 因果块硬切爆音（咔哒比 `57.38×`）对比互补 Hann OLA 平滑拼接（`3.06×`，降 `18.7×`）。
    - **Case 02（第 9 章，建议戴耳机）**：左耳用户、右耳系统，对比 320 ms 回馈词 `DUAL` 续讲与 150 ms 真实打断收声。
-   - **Case 03（第 12 章）**：声码器全 INT4 金属蜂鸣（SI-SDR `9.89 dB`）对比 INT8 + FP32 末层保护（`38.63 dB`）。
+   - **Case 03（第 12 章）**：声码器全 INT4 金属蜂鸣（尺度不变信失真比 SI-SDR `10.10 dB`）对比 INT8 + FP32 末层保护（`38.63 dB`）。
    - **Case 04（第 18 章）**：普通话 `/ma/` 四声基频保留对比极低码率压平为恒定 `192 Hz` 的词义丧失。
 
 把仓库克隆到本地后，只需认清下面 5 个核心目录，就能顺畅定位正文、代码、实验室与插图：
 
 | 仓库目录 | 里面放了什么 | 常用场景 |
 |---|---|---|
-| `chapters/` 与 `chapters_en/` | 24 篇中英双语正文、导读与附录 A/B/C | 日常阅读学习与查公式 |
-| `codes/chapters/` | 35 个纯 NumPy 核、331 道练习、102 段 WAV 与 7 篇研究手册 | 复算算例、跑练习、试听与查 GPU 配方 |
+| `chapters/` 与 `chapters_en/` | 25 篇中英双语正文（含 `Ch 10a`）、导读与附录 A/B/C | 日常阅读学习与查公式 |
+| `codes/chapters/` | 35 个纯 NumPy 核、331 道练习、88 份报告、102 段 WAV、8 篇手册与 247 仓锁表 | 复算算例、跑练习、试听与查 GPU 配方 |
 | `assets/readme/lab/` | 6 个免安装单文件双语浏览器实验室 | 零基础试听或课堂演示 |
 | `figures/` 与 `figures_en/` | 2 × 143 张中英文高清编号 PNG 插图 | 放大查看曲线与架构细节 |
 | `scripts/` 与 `tests/` | 文风审计、站点/PDF 构建与跨平台回归测试 | 核验环境健康或检查改动 |
@@ -89,17 +89,17 @@ py -3.13 -m venv .venv
 
 在运行脚本之前，先用三步纸笔心算预判程序应该打印什么数字：
 
-1. **奈奎斯特频率与帧率算术**：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，词元帧率为 $f_{\mathrm{tok}} = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。
-2. **RVQ 码率、阶梯延迟与 PCM 基线**：每级码本含 $K = 2^b = 2^3 = 8$ 个码字（需 $\log_2 K = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间分别为：
+1. **奈奎斯特频率与帧率算术**：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，词元帧率为 $f_r = 50\ \mathrm{Hz}$（脚本变量记为 `f_tok`，每帧 $20\ \mathrm{ms}$）。
+2. **RVQ 码率、阶梯延迟与 PCM 基线**：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（脚本打印为 `K=8`，需 $\log_2 V_q = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间（每级偏移 $\Delta = 1$ 帧，共偏移 $Q-1$ 帧）分别为：
 
 $$
-R = f_{\mathrm{tok}} \cdot Q \cdot \log_2 K = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-\Delta L_{\mathrm{delay}} = \frac{Q - 1}{f_{\mathrm{tok}}}.
+R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
+L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
 $$
 
 代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，阶梯延迟依次为 **$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$**。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM（$256\ \mathrm{kbps}$，理论 SQNR 约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 意味着超过 $200\times$ 压缩。
 
-3. **级联管线与原生全双工 TTFA 预算**：传统半双工级联须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$），合计 $1150\ \mathrm{ms}$；原生全双工按因果编解码帧（$80\ \mathrm{ms}$）、双流主干步进（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，合计 $320\ \mathrm{ms}$，理论提速比应为：
+3. **级联管线与原生全双工首响延迟（TTFA，Time-to-First-Audio）预算**：传统半双工级联须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$），合计 $1150\ \mathrm{ms}$；原生全双工按因果编解码帧（$80\ \mathrm{ms}$）、双流主干步进（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，合计 $320\ \mathrm{ms}$，理论提速比应为：
 
 $$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
@@ -174,6 +174,8 @@ Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
+> **参数口径对齐说明**：上方独立脚本 `first_omni_lab.py` 采用 `50 Hz / Q=8`（`pool=2, bits=3`），码率 `0.15–1.20 kbps`、SNR `6.86–15.19 dB`，专用于直观展示深层阶梯延迟并原样锁定以保 CI 回归确定性。仓库脚本 `codes/chapters/ch00/quickstart_demo.py`（图 0 数据源）则取 `25 Hz / Q=4`（`pool=4, bits=2`），码率 `50–200 bps`、SNR `3.35–9.43 dB`，两者共享同一段波形与 1150 ms / 320 ms 延迟口径。
+
 如果你第一次见到 `sliding_window_view`、HTK 梅尔滤波器组或残差迭代量化，对照下面四行就能一眼看清整段代码的分工：
 
 | 代码段 | 做的事情 | 新手读懂要点 |
@@ -196,9 +198,9 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 | 随手改一行代码（每次从原脚本改一处） | 复跑实测结果 | 背后揭示的系统规律（对应章节） |
 |---|---|---|
 | 将 `q_max = 8` 改为 `q_max = 1` | 码率骤降 $8\times$（`1.20` → `0.15 kbps`），阶梯延迟归零（`0.0 ms`），但 100 Hz 梅尔 SNR 跌去 `-8.33 dB`（`15.19` → `6.86 dB`） | 单级量化极度省码率与零阶梯等待，但会丢失音色与基频细节（[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)） |
-| 将 `pool = 2` 改为 `pool = 8`（`50.0 Hz` → `12.5 Hz`） | 帧数减至 `31` 帧，$Q=8$ 码率降 $4\times$（`1.20` → `0.30 kbps`），100 Hz 梅尔 SNR 降 `-2.13 dB`（`15.19` → `13.06 dB`），全阶梯延迟飙升 $4\times$（`140.0` → `560.0 ms`） | 超低帧率大幅减轻主干上下文压力，但 80 ms 帧长使纯阶梯延迟不可接受，迫使架构改用 $\Delta=1$ 或 Depth Transformer（[第 4 章 §4.2](04_multistream-omni-architectures.md#sec-4-2)） |
-| 将 `bits = 3` 改为 `bits = 2`（$K=8 \to 4$） | $Q=8$ 码率降三分之一（`1.20` → `0.80 kbps`），100 Hz 梅尔 SNR 跌 `-2.98 dB`（`15.19` → `12.21 dB`）；$Q=1$ 更是由 `6.86` 跌至 `3.71 dB` | 每级少 1 比特就会使码本容量减半，首级语义聚类粒度随之显著变粗（[第 0 章 §0.3](00_math-foundations.md#sec-0-3)、[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)） |
-| 将 `vad_eot = 300.0` 改为 `vad_eot = 700.0` | 级联 TTFA 暴涨 `+400 ms`（`1150` → `1550 ms`），全双工维持 `320 ms`，两者速度差拉大至 `4.84x` | 保守静音拖尾窗口可减少误截断，却会立刻把对话拉入明显迟滞区，催生语义端点预测（[第 9 章 §9.2](09_full-duplex-dialogue.md#sec-9-2)、[第 10 章 §10.2](10_voice-agent-engineering.md#sec-10-2)） |
+| 将 `pool = 2` 改为 `pool = 8`（`50.0 Hz` → `12.5 Hz`） | 帧数减至 `31` 帧，$Q=8$ 码率降 $4\times$（`1.20` → `0.30 kbps`），100 Hz 梅尔 SNR 降 `-2.13 dB`（`15.19` → `13.06 dB`），全阶梯延迟增至 $4\times$（`140.0` → `560.0 ms`） | 超低帧率大幅减轻主干上下文压力，但 80 ms 帧长使纯阶梯延迟不可接受，迫使架构改用 $\Delta=1$ 或 Depth Transformer（[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)） |
+| 将 `bits = 3` 改为 `bits = 2`（$V_q = 8 \to 4$） | $Q=8$ 码率降三分之一（`1.20` → `0.80 kbps`），100 Hz 梅尔 SNR 跌 `-2.98 dB`（`15.19` → `12.21 dB`）；$Q=1$ 更是由 `6.86` 跌至 `3.71 dB` | 每级少 1 比特就会使码本容量减半，首级语义聚类粒度随之显著变粗（[第 0 章 §0.3](00_math-foundations.md#sec-0-3)、[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)） |
+| 将 `vad_eot = 300.0` 改为 `vad_eot = 700.0` | 级联 TTFA 增加 `+400 ms`（`1150` → `1550 ms`），全双工维持 `320 ms`，两者速度差拉大至 `4.84×` | 保守静音拖尾窗口可减少误截断，却会立刻把对话拉入明显迟滞区，催生语义端点预测（[第 9 章 §9.2](09_full-duplex-dialogue.md#sec-9-2)、[第 10 章 §10.2](10_voice-agent-engineering.md#sec-10-2)） |
 
 ---
 
@@ -208,11 +210,11 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 | 学习路线 | 建议投入 | 精确阅读顺序 | 完成后收获 |
 |---|---|---|---|
-| **周末直觉与选型速通** | 约 6～8 小时（1 个周末） | 本篇 → [第 0 章关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [第 9～10 章](09_full-duplex-dialogue.md) → [第 13 章](13_evaluation-benchmarks-selection.md) | 吃透速率鸿沟、六大范式、全双工延迟预算、分钟成本与四条评测红线 |
-| **核心算法与 Voice Agent 工程师主线** | 约 2 周集中精读 | [关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [关卡 1B](00_math-foundations.md#sec-0-2) → [第 2 章](02_acoustic-frontends-ssl.md) → [关卡 2a](00_math-foundations.md#sec-0-3) → [第 3 章](03_neural-codecs-tokenizers.md) → [关卡 2b](00_math-foundations.md#sec-0-4) → [第 4～13 章](04_multistream-omni-architectures.md)（首遍跳过进阶选读与附录 C） | 贯通编解码、多流主干、ASR/TTS/推理、全双工打断、异构量化与流式部署 |
-| **全书通读与前沿研究深潜** | 长期精读与复现 | 核心主线 ＋ [附录 C 关卡 3](21_appendix-advanced-math.md) ＋ [第 14～18 章五大专题](14_spatial-array-enhancement-bridge.md) ＋ [7 篇 Layer-2 源码手册](../codes/chapters/ch00/research/README.md) | 覆盖麦克风阵列、连续与扩散 LM、水印、具身 AV、临床声调与多卡源码复现 |
+| **周末直觉与选型速通（Track A）** | 约 6～8 小时（1 个周末） | 本篇 → [第 0 章关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [第 9～10 章](09_full-duplex-dialogue.md) → [第 10a 章 §10a.2](10a_data-engineering-and-multimodal-pretraining.md) → [第 13 章](13_evaluation-benchmarks-selection.md) | 吃透速率鸿沟、六大范式、全双工延迟预算、分钟成本与四条评测红线 |
+| **核心算法与 Voice Agent 工程师主线（Track B）** | 约 6 周（核心主干） | [关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [关卡 1B](00_math-foundations.md#sec-0-2) → [第 2 章](02_acoustic-frontends-ssl.md) → [关卡 2a](00_math-foundations.md#sec-0-3) → [第 3 章](03_neural-codecs-tokenizers.md) → [关卡 2b](00_math-foundations.md#sec-0-4) → [第 4～10、10a、11～13 章](04_multistream-omni-architectures.md) ＋ [第 18 章 §18.1](18_multilingual-clinical-bioacoustics.md#sec-18-1) ＋ [HB-07 实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) | 贯通编解码、多流主干、数据预训练、全双工打断、声调语码与量化部署 |
+| **全书通读与前沿研究深潜（Track D）** | 长期精读与复现 | 核心主线 ＋ [附录 C 关卡 3](21_appendix-advanced-math.md) ＋ [第 14～18 章五大专题](14_spatial-array-enhancement-bridge.md) ＋ [8 篇 Layer-2 源码手册](../codes/chapters/ch00/research/README.md)与 [247 仓锁表](../codes/chapters/ch00/SOURCES.lock.json) | 覆盖麦克风阵列、连续与扩散 LM、水印、具身 AV、临床声调与多卡源码复现 |
 
-阅读时建议先看配图与锚点手算再顺推导；查陌生符号翻[附录 A](19_appendix-symbols-math.md)，排查流式延迟、爆音或量化掉点翻[附录 B 六级排障表](20_appendix-guide.md#sec-20-3)。
+完整 Track A～D 路线基准（含双背景跳读）见[全书导读](00_overview.md)第 3 节。阅读时建议先看配图与锚点手算再顺推导；查陌生符号翻[附录 A](19_appendix-symbols-math.md)，排查流式延迟、爆音或量化掉点翻[附录 B 六级排障表](20_appendix-guide.md#sec-20-3)。学完第三部分准备上线真实亚 400 ms WebRTC Voice Agent 与全模态 LoRA 的读者，可直接进入 [HB-07 端到端综合实战手册](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 ### 音频试听安全与本地回归自检读法
 
@@ -230,11 +232,11 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 第一次运行上述自检脚本时，对照以下读数即可快速确认本地环境健康：
 
-- **`quickstart_demo`（与图 0 同源）**：输出 `40960` 点元音波形、`shape=(40, 254)` 到 25 Hz 帧 `shape=(63, 40)`、$Q=1\text{--}4$（$K=4$，50～200 bps）梅尔 SNR 从 `3.35 dB` 升至 `9.43 dB`，以及级联 `1150 ms` 对比全双工 `320 ms`（`3.59x`）。
+- **`quickstart_demo`（与图 0 同源）**：输出 `40960` 点元音波形、`shape=(40, 254)` 到 25 Hz 帧 `shape=(63, 40)`、$Q=1\text{–}4$（$V_q = 4$，50～200 bps）梅尔 SNR 从 `3.35 dB` 升至 `9.43 dB`，以及级联 `1150 ms` 对比全双工 `320 ms`（`3.59×`）。
 - **`chapter00_exercises`（16 道零 GPU 练习）**：核对 `E00-01`（`49.9257 / 98.0905 dB`）、`E00-04` STFT 重建误差 `6.66e-16`、`E00-10` RoPE 误差 `4.44e-16`、`E00-13` CTC 概率 `0.8` 与 `E00-16` KV 显存 `147456` 字节。
 - **`run_portable_ci.py`（全仓跨平台门禁）**：依次串联锚点、双语栏、中英严格文风检查、全书各章实验与音频清单 `--check`、单元测试及中英发布质量门禁；每步打印 `<<< [步骤名] OK`，全通过时以 `ALL PORTABLE CI GATES PASSED` 结束。
 
-全书 331 道练习、102 段试听 WAV 与 6 个实验室索引见[练习、音频与实验室总手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。环境已就绪，按选定路线进入[第 0 章关卡 1A](00_math-foundations.md#sec-0-1) 或[第 1 章](01_problem-definition.md)吧。
+全书 25 篇主文档、331 道练习、102 段试听 WAV（另含 16 段规划真实锚点规格）与 6 个实验室索引见[练习、音频与实验室总手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)；全部 8 篇源码手册见 [HB-00 总索引](../codes/chapters/ch00/research/README.md)。环境已就绪，按选定路线进入[第 0 章关卡 1A](00_math-foundations.md#sec-0-1) 或[第 1 章](01_problem-definition.md)吧。
 
 ---
 

@@ -4,11 +4,11 @@
   "chapter": "ch09",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "source_script_sha256": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f",
   "generator_inputs": {
-    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
-    "reports/snapshots/2026-12.json": "3588a5547106169b15b4cbc8520874934d7568f08cd2ec58f856239ef45ec6b5",
-    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "reports/snapshots/2026-12.json": "eb04174a217737abedfd01ae5921fbf059071bdc59c82b1e9d180cb494420918",
+    "scripts/make_quant_part2.py": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f"
   },
   "metrics": {
     "models": [

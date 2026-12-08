@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -220,12 +289,14 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -293,7 +364,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -317,7 +389,7 @@ window.MathJax = {
     </nav>
     <div class="content">
       <h1>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</h1>
-<p>Chapter 0 covers sampling, time–frequency analysis, attention and positional embeddings, neural quantization, CTC alignment, and optimal-transport flow matching linearly across Gates 1A, 1B, 2a, and 2b. That toolkit is fully sufficient for reading Chapters 1–10 and Chapter 13 from start to finish.</p>
+<p>Chapter 0 covers sampling, time–frequency analysis, attention and positional embeddings, neural quantization, CTC alignment, and optimal-transport flow matching linearly across Gates 1A, 1B, 2a, and 2b. That toolkit is fully sufficient for reading Chapters 1–10a and Chapter 13 from start to finish.</p>
 <p>When diving deeper into audio reinforcement learning (Chapter 11), heterogeneous mixed-precision quantization (Chapter 12), distributional evaluation distances (Chapter 13), spatial Ambisonics rotations (Chapter 14), absorbing-state discrete diffusion (Chapter 15), or queueing tail latency and turn-taking hazards (Chapters 9–10), you will want step-by-step proofs and tight variance bounds.</p>
 <p>This appendix forms the book's <strong>Gate 3 on-demand advanced math toolbox</strong>. To preserve zero forward mathematical dependencies, all six self-contained modules are isolated outside Chapter 0 and can be skipped on a first read of the core spine. Each module builds intuition with a hand-worked toy example, gives complete <code>aligned</code> derivations with degenerate-limit checks, and is independently verified in under 0.1 s by <a href="../codes/chapters/appendix_c/verify_gate3.py"><code>verify_gate3.py</code></a>.</p>
 <blockquote>
@@ -382,7 +454,7 @@ window.MathJax = {
 \mathcal{L}_{\mathrm{SimPO}}(\theta) &= -\ln\sigma\!\left(\frac{\beta_{\mathrm{SimPO}}}{|y_w|}\ln\pi_\theta(y_w\mid x) - \frac{\beta_{\mathrm{SimPO}}}{|y_l|}\ln\pi_\theta(y_l\mid x) - \gamma_{\mathrm{SimPO}}\right), \\
 \nabla_\theta \mathcal{L}_{\mathrm{SimPO}}(\theta) &= -\beta_{\mathrm{SimPO}}\,\sigma(-m_{\mathrm{SimPO}})\!\left[\frac{1}{|y_w|}\nabla_\theta\ln\pi_\theta(y_w\mid x) - \frac{1}{|y_l|}\nabla_\theta\ln\pi_\theta(y_l\mid x)\right].
 \end{aligned} \tag{21-10}$$</p>
-<p>In <code>verify_gate3.py</code>, the analytical gradients of <a class="eq-ref" href="#eq-21-9">Eqs. (21-9)</a> and <code>(21-10)</code> match central finite differences to maximum elementwise errors of <strong><code>7.92e-12</code></strong> and <strong><code>2.20e-11</code></strong>, respectively.</p>
+<p>In <code>verify_gate3.py</code>, the analytical gradients of Eqs. <a class="eq-ref" href="#eq-21-9">(21-9)</a> and <a class="eq-ref" href="#eq-21-10">(21-10)</a> match central finite differences to maximum elementwise errors of <strong><code>7.92e-12</code></strong> and <strong><code>2.20e-11</code></strong>, respectively.</p>
 <h3 id="sec-21-1-5">21.1.5 Schulman $k_3$ KL Estimator, GRPO Zero-Variance Collapse, and GSPO Variance Compression</h3>
 <p>Online audio RL estimates $D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}}) = \mathbb{E}_{y\sim\pi_\theta}[-\ln r(y)]$ along sampled rollouts $y \sim \pi_\theta$, where $r(y) = \pi_{\mathrm{ref}}(y)/\pi_\theta(y)$. Naive $k_1 = -\ln r$ can go negative per sample and carries high variance. Schulman's $k_3(r) = r - \ln r - 1$ is both pointwise non-negative and strictly unbiased:</p>
 <p id="eq-21-11" class="equation-anchor">$$\begin{aligned}
@@ -391,14 +463,14 @@ window.MathJax = {
 \end{aligned} \tag{21-11}$$</p>
 <p>Near $r = 1$, the linear terms of $r - 1$ and $-\ln r$ cancel exactly, leaving a quadratic Taylor leading term $\frac{1}{2}(r-1)^2$ that acts as an intrinsic control variate. On <code>verify_gate3.py</code> (true KL <code>0.123622</code>), $k_3$ achieves unbiased error <code>4.16e-17</code>, minimum pointwise value <code>0.003019 &gt; 0</code>, and slashes variance from $k_1$'s <strong><code>0.251042</code></strong> down to <strong><code>0.004016</code></strong> (<strong><code>62.5×</code></strong> reduction).</p>
 <p>For GRPO group-relative advantages $\hat{A}_j = (r_j - \mu_R)/(\sigma_R + \delta)$, within-group advantages always sum to zero ($\sum_{j=1}^G \hat{A}_j = 0$, verified to <code>1.11e-16</code>). Whenever all $G$ rollouts tie on reward (all right or all wrong), every numerator vanishes and gradients freeze completely (zero-variance collapse, with maximum absolute advantage strictly $0.0$).</p>
-<p>In sparse MoE omni models, router-boundary flips inject zero-mean, variance-$\sigma_{\mathrm{jit}}^2$ log-probability spikes $\Delta_{j,t} = \ln\frac{\pi_\theta(y_{j,t}\mid\cdot)}{\pi_{\mathrm{old}}(y_{j,t}\mid\cdot)}$ on individual tokens. Compare the second moments of token ratio $\rho_{j,t} = e^{\Delta_{j,t}}$ against <strong>GSPO</strong>'s length-normalized sequence geometric ratio $s_j = \exp\!\left(\frac{1}{L}\sum_{t=1}^L \Delta_{j,t}\right)$:</p>
+<p>In sparse MoE omni models, router-boundary flips inject independent log-probability spikes $\Delta_{j,t} = \ln\frac{\pi_\theta(y_{j,t}\mid\cdot)}{\pi_{\mathrm{old}}(y_{j,t}\mid\cdot)}$ on individual tokens. Under the i.i.d. Gaussian perturbation model $\Delta_{j,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_{\mathrm{jit}}^2)$, both token ratio $\rho_{j,t} = e^{\Delta_{j,t}}$ and <strong>GSPO</strong>'s length-normalized sequence geometric ratio $s_j = \exp\!\left(\frac{1}{L}\sum_{t=1}^L \Delta_{j,t}\right)$ are log-normal, yielding closed-form second moments:</p>
 <p id="eq-21-12" class="equation-anchor">$$\begin{aligned}
 \operatorname{Var}(\ln s_j) &= \operatorname{Var}\!\left(\frac{1}{L}\sum_{t=1}^{L}\Delta_{j,t}\right) = \frac{\sigma_{\mathrm{jit}}^2}{L}, \\
 \operatorname{Var}(\rho_{j,t}) &= e^{\sigma_{\mathrm{jit}}^2}\!\left(e^{\sigma_{\mathrm{jit}}^2} - 1\right), \qquad
 \operatorname{Var}(s_j) = e^{\sigma_{\mathrm{jit}}^2/L}\!\left(e^{\sigma_{\mathrm{jit}}^2/L} - 1\right) \approx \frac{\sigma_{\mathrm{jit}}^2}{L}.
 \end{aligned} \tag{21-12}$$</p>
 <p>Log-domain variance contracts by exactly $L\times$, while linear-domain variance contracts by hundreds of times because $e^{\sigma_{\mathrm{jit}}^2}$ amplifies heavy tails exponentially.</p>
-<p>On <code>verify_gate3.py</code> ($L=64$, 15% tokens with $\sigma=0.9$ routing jitter), GSPO compresses log-variance by <strong><code>69.05×</code></strong> and linear ratio variance by <strong><code>249.5×</code></strong>. Since $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$, this explains why GSPO tightens its clip bound $\varepsilon_{\mathrm{GSPO}}$ by three orders of magnitude from PPO's <code>0.2</code> down to $3\times 10^{-4}\text{--}4\times 10^{-4}$.</p>
+<p>On <code>verify_gate3.py</code> ($L=64$, non-Gaussian mixture where 15% of tokens incur $\sigma=0.9$ routing spikes—heavier-tailed with roughly $3\times$ larger token linear variance than a matched-variance Gaussian), GSPO compresses log-variance by <strong><code>69.05×</code></strong> and linear ratio variance by <strong><code>249.5×</code></strong>. Since $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$, this explains why GSPO tightens its clip bound $\varepsilon_{\mathrm{GSPO}}$ by three orders of magnitude from PPO's <code>0.2</code> down to $3\times 10^{-4}\text{–}4\times 10^{-4}$.</p>
 <p>In full-duplex <strong>DuplexPO</strong>, timing advantage $\hat{A}^{\mathrm{time}}$ multiplies only tokens inside turn-transition and barge-in windows, while semantic advantage $\hat{A}^{\mathrm{cont}}$ governs content windows. Orthogonal temporal masking prevents interruption penalties from washing out knowledge-QA gradients.</p>
 <h3 id="sec-21-1-6">21.1.6 DiffRO Straight-Through Gumbel-Softmax Distribution and Jacobian Proof</h3>
 <p><strong>DiffRO</strong> reparameterizes discrete speech tokens over $\{1,\dots,V\}$ using the Gumbel-Max trick. Draw $u_v \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{U}(0,1)$ and set $g_v = -\ln(-\ln u_v)$, which has PDF $f(g) = e^{-g - e^{-g}}$ and CDF $F(g) = e^{-e^{-g}}$. Proving that $\arg\max_v(z_v + g_v)$ follows Softmax line by line:</p>
@@ -489,9 +561,10 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 </tr>
 </tbody>
 </table></div>
+<p>Building on this unified ratio-and-variance foundation, <a href="11_pretraining-data-rl.html#sec-11-4">Chapter 11 §11.4</a> covers modern variants including <strong>DAPO</strong> (Clip-Higher and dynamic sampling), <strong>Dr. GRPO</strong> (debiased length/std normalization), <strong>SAPO</strong> (smooth soft gating), and <strong>Flow-GRPO</strong> for continuous flow-matching SDE rollouts.</p>
 <hr />
 <h2 id="sec-21-2">21.2 Absorbing-Mask Continuous-Time Discrete Diffusion ELBO and VRPO Bounds</h2>
-<p>This section gives complete derivations for absorbing-mask discrete diffusion audio and omni models in Chapter 15 (DIFFA, DIFFA-2, LLaDA-TTS, Omni-Diffusion): generator idempotence, closed-form transition exponentials, the continuous-time variational ELBO, and VRPO antithetic variance reduction.</p>
+<p>This section gives complete derivations for absorbing-mask discrete diffusion audio and omni models in Chapter 15 (DIFFA, DIFFA-2, LLaDA-TTS, Omni-Diffusion): generator anti-idempotence, closed-form transition exponentials, the continuous-time variational ELBO, and VRPO antithetic variance reduction.</p>
 <h3 id="sec-21-2-1">21.2.1 Intuition, Minimal Toy Example, and Closed-Form Generator Exponential</h3>
 <p>Consider a length-$L$ discrete audio token sequence $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$. Following discrete-diffusion convention, $\tau=0$ here denotes clean tokens and $\tau=1$ denotes the fully masked state so integration follows forward corruption.</p>
 <p>As $\tau$ increases from $0$ to $1$, each position independently jumps at rate $\sigma(\tau) \ge 0$ into an absorbing mask state $\mathrm{[M]}$ (index $V+1$) from which it never leaves.</p>
@@ -501,7 +574,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 <p>For general vocabulary size $V$ ($S = V + 1$), write the base generator $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I} \in \mathbb{R}^{S\times S}$, where $\mathbf{1}$ is the all-ones vector and $\mathbf{e}_{\mathrm{M}}$ is the absorbing-state one-hot vector.</p>
 <p>First confirm row-sum conservation $\mathbf{Q}_{\mathrm{abs}}\mathbf{1} = \mathbf{1}(\mathbf{e}_{\mathrm{M}}^\top \mathbf{1}) - \mathbf{1} = \mathbf{0}$, then use $\mathbf{e}_{\mathrm{M}}^\top \mathbf{1} = 1$ to square the generator:</p>
 <p id="eq-21-16" class="equation-anchor">$$\mathbf{Q}_{\mathrm{abs}}^2 = \bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)^2 = \mathbf{1}(\mathbf{e}_{\mathrm{M}}^\top \mathbf{1})\mathbf{e}_{\mathrm{M}}^\top - 2\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top + \mathbf{I} = -\bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr) = -\mathbf{Q}_{\mathrm{abs}} \tag{21-16}$$</p>
-<p>By induction, $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$ for every integer $k \ge 1$. Defining $\Lambda(\tau) = \int_0^\tau \sigma(u)\,\mathrm{d}u$, expanding the matrix exponential $\mathbf{P}(\tau) = \exp(\Lambda(\tau)\mathbf{Q}_{\mathrm{abs}})$ term by term closes in one step:</p>
+<p>Thus $\mathbf{Q}_{\mathrm{abs}}$ is <strong>anti-idempotent</strong> ($\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$, equivalently $-\mathbf{Q}_{\mathrm{abs}}$ is an idempotent projection). By induction, $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$ for every integer $k \ge 1$. Defining $\Lambda(\tau) = \int_0^\tau \sigma(u)\,\mathrm{d}u$, expanding the matrix exponential $\mathbf{P}(\tau) = \exp(\Lambda(\tau)\mathbf{Q}_{\mathrm{abs}})$ term by term closes in one step:</p>
 <p id="eq-21-17" class="equation-anchor">$$\begin{aligned}
 \mathbf{P}(\tau)
 &= \mathbf{I} + \sum_{k=1}^{\infty} \frac{\Lambda(\tau)^k}{k!}\,\mathbf{Q}_{\mathrm{abs}}^k
@@ -509,7 +582,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 &= \mathbf{I} - \bigl(e^{-\Lambda(\tau)} - 1\bigr)\bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)
 = \bar{\alpha}_\tau\,\mathbf{I} + (1 - \bar{\alpha}_\tau)\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
 \end{aligned} \tag{21-17}$$</p>
-<p>where $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ is the exact probability that a clean token survives unmasked at time $\tau$. On <code>verify_gate3.py</code> ($V=4,\ \Lambda=0.75$), idempotence error is <strong><code>0.0</code></strong>, deviation from scaling-and-squaring matrix exponential is <strong><code>2.22e-16</code></strong>, and row-sum error is <strong><code>0.0</code></strong>.</p>
+<p>where $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ is the exact probability that a clean token survives unmasked at time $\tau$. On <code>verify_gate3.py</code> ($V=4,\ \Lambda=0.75$), anti-idempotence error is <strong><code>0.0</code></strong>, deviation from scaling-and-squaring matrix exponential is <strong><code>2.22e-16</code></strong>, and row-sum error is <strong><code>0.0</code></strong>.</p>
 <h3 id="sec-21-2-2">21.2.2 Step-by-Step Continuous-Time Discrete Diffusion ELBO Proof</h3>
 <p>Divide $[0, 1]$ into $N$ steps of size $\delta = 1/N$ with $\tau_k = k\delta$ and $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$. In the forward absorbing chain, any token still clean at $\tau_k$ must have been the exact same clean token at $\tau_{k-1}$, making its reverse step deterministic with zero entropy.</p>
 <p>Uncertainty arises only when $x_k = \mathrm{[M]}$: clean token $x_0$ was masked specifically during step $k$ with probability $\bar{\alpha}_{k-1} - \bar{\alpha}_k$, out of total mask probability $1 - \bar{\alpha}_k$. Bayes' rule gives the exact single-step posterior:</p>
@@ -520,12 +593,12 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\ln\frac{\frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}}{\frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\hat{p}_\theta(x_0\mid \mathbf{x}_k)} \\
 &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\bigl(-\ln \hat{p}_\theta(x_0\mid \mathbf{x}_k)\bigr).
 \end{aligned} \tag{21-19}$$</p>
-<p>Summing across all $L$ positions and taking $\delta \to 0^+$ with $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$ yields the <strong>weighted masked cross-entropy continuous-time ELBO</strong> (the core theorem of MDLM and absorbing discrete diffusion):</p>
+<p>Summing across all $L$ positions under boundary conditions $\bar{\alpha}_0 = 1$ (clean start) and $\bar{\alpha}_1 = 0$ (fully masked terminal prior, vanishing prior and reconstruction boundary terms), and taking $\delta \to 0^+$ with $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$, yields the <strong>weighted masked cross-entropy continuous-time ELBO</strong> (the core theorem of MDLM and absorbing discrete diffusion):</p>
 <p id="eq-21-20" class="equation-anchor">$$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau,i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{21-20}$$</p>
 <p><strong>Singularity cancellation and convergence check</strong>: Under a linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the prefactor $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ looks singular as $\tau \to 0^+$. Yet the marginal mask indicator probability is $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$, cancelling $1/\tau$ identically in expectation.</p>
 <p>For per-mask cross-entropy $c(\tau) = 0.40 + 1.20\tau$, <a class="eq-ref" href="#eq-21-20">Eq. (21-20)</a> integrates exactly to $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$. A 500-step discrete KL sum in <code>verify_gate3.py</code> converges within <strong><code>0.0012</code></strong>.</p>
 <h3 id="sec-21-2-3">21.2.3 VRPO Discrete-Diffusion Preference Optimization and Antithetic Variance Reduction</h3>
-<p>Discrete diffusion audio models (such as DIFFA-2) lack exact autoregressive log-likelihoods $\ln \pi_\theta(y\mid x)$, relying instead on Monte Carlo ELBO estimates $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$. Denote the single-time unbiased negative loss on preferred and dispreferred outputs by $g_w(\tau)$ and $g_l(\tau)$.</p>
+<p>Discrete diffusion audio models—such as <code>DIFFA-2</code>, which adopts <strong>VRPO</strong> originally introduced by <code>LLaDA 1.5</code> for masked diffusion LMs—lack exact autoregressive log-likelihoods $\ln \pi_\theta(y\mid x)$, relying instead on Monte Carlo ELBO estimates $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$. Denote the single-time unbiased negative loss on preferred and dispreferred outputs by $g_w(\tau)$ and $g_l(\tau)$.</p>
 <p>Drawing $K$ independent uniform times $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$ for each response makes the variance of $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ the direct sum of both variances:</p>
 <p id="eq-21-21" class="equation-anchor">$$\operatorname{Var}\!\left(\widehat{\Delta}_{\mathrm{ind}}\right) = \frac{1}{K}\Bigl(\operatorname{Var}(g_w) + \operatorname{Var}(g_l)\Bigr) \tag{21-21}$$</p>
 <p><strong>Variance-Reduced Preference Optimization (VRPO)</strong> applies two stacked variance-cancellation layers. First, share identical times $\tau_k$ across $(y_w, y_l)$ so positively correlated mask-rate trends cancel out. Second, couple the $K$ times into <strong>antithetic pairs</strong> $(u_m, 1 - u_m)$ for $m = 1,\dots,K/2$.</p>
@@ -551,8 +624,8 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 <td>Independent draws</td>
 <td>$(0.20,\ 0.85)$</td>
 <td>$(0.70,\ 0.15)$</td>
-<td>$+0.3075$</td>
-<td>$-0.0925$ (high noise)</td>
+<td>$+0.2925$</td>
+<td>$-0.1075$ (high noise)</td>
 </tr>
 <tr>
 <td>Shared times (no antithetic pairing)</td>
@@ -591,14 +664,16 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p id="eq-21-24" class="equation-anchor">$$\mathcal{L}_{\mathrm{InfoNCE}}(f; K) = -\mathbb{E}\!\left[\ln\frac{e^{f(a, t_1)}}{e^{f(a, t_1)} + \sum_{j=2}^{K} e^{f(a, t_j)}}\right] \tag{21-24}$$</p>
 <p>First solve for the Bayes-optimal critic $f^*$ at finite $K$. By Bayes' theorem, the exact posterior probability that candidate 1 is the true positive is:</p>
 <p id="eq-21-25" class="equation-anchor">$$P(\text{pos}=1 \mid a, t_{1:K}) = \frac{p(t_1\mid a)\prod_{j=2}^K p(t_j)}{\sum_{m=1}^K p(t_m\mid a)\prod_{j\ne m} p(t_j)} = \frac{\dfrac{p(t_1\mid a)}{p(t_1)}}{\sum_{m=1}^K \dfrac{p(t_m\mid a)}{p(t_m)}} \tag{21-25}$$</p>
-<p>Cross-entropy attains its global minimum when predicted probabilities match this posterior, giving $e^{f^*(a,t)} \propto \frac{p(t\mid a)}{p(t)} = \frac{p(a,t)}{p(a)p(t)}$. To establish the strict <strong>non-asymptotic lower bound</strong> (Poole's variational bound), apply $\ln Z(a) \le \frac{Z(a)}{c(a)} + \ln c(a) - 1$ to $Z(a) = \frac{1}{K}\sum_{m=1}^K e^{f(a,t_m)}$ with optimal $c^*(a) = \mathbb{E}[Z(a)]$:</p>
+<p>Cross-entropy attains its global minimum when predicted probabilities match this posterior, giving $e^{f^*(a,t)} \propto \frac{p(t\mid a)}{p(t)} = \frac{p(a,t)}{p(a)p(t)}$. We now establish the strict <strong>non-asymptotic mutual-information lower bound</strong> for <strong>every</strong> critic $f(a,t)$ via Poole et al. (2019)'s exchangeability argument and Donsker–Varadhan duality.</p>
+<p>Let $P = p(a, t_1)\prod_{j=2}^K p(t_j)$ denote the batch joint law and $Q = p(a)\prod_{m=1}^K p(t_m)$ denote the decoupled product law, and define the bounded log-ratio $g(a, t_1; t_{2:K}) = \ln\frac{K\, e^{f(a, t_1)}}{\sum_{m=1}^K e^{f(a, t_m)}}$.</p>
+<p>Under $Q$, $t_1,\dots,t_K$ are i.i.d. (exchangeable) and independent of $a$, so $\mathbb{E}_Q[e^g] = \sum_{m=1}^K \mathbb{E}_Q\!\left[\frac{e^{f(a, t_m)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \mathbb{E}_Q[1] = 1$, whence $\ln\mathbb{E}_Q[e^g] = 0$. Applying the Donsker–Varadhan representation $D_{\mathrm{KL}}(P \,\|\, Q) = \sup_h\{\mathbb{E}_P[h] - \ln\mathbb{E}_Q[e^h]\}$ gives:</p>
 <p id="eq-21-26" class="equation-anchor">$$\begin{aligned}
 \ln K - \mathcal{L}_{\mathrm{InfoNCE}}(f; K)
-&= \mathbb{E}\!\left[f(a, t_1) - \ln\!\left(\frac{1}{K}e^{f(a, t_1)} + \frac{1}{K}\sum_{j=2}^{K}e^{f(a, t_j)}\right)\right] \\
-&\le \mathbb{E}_{p(a,t_1)}\!\left[f^*(a, t_1)\right] - \mathbb{E}_{p(a)}\!\left[\ln\mathbb{E}_{p(t)}\!\left[e^{f^*(a,t)}\right]\right] = I(A; T).
+&= \mathbb{E}_{P}\!\left[g(a, t_1; t_{2:K})\right] - \ln\mathbb{E}_{Q}\!\left[e^{g(a, t_1; t_{2:K})}\right] \\
+&\le D_{\mathrm{KL}}\!\left(P \,\|\, Q\right) = I(A; T_1 \mid T_{2:K}) = I(A; T).
 \end{aligned} \tag{21-26}$$</p>
-<p>The final equality applies the Donsker–Varadhan variational formula $I(A;T) = \sup_f\{\mathbb{E}_{p(a,t)}[f] - \ln\mathbb{E}_{p(a)p(t)}[e^f]\}$. Because $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$, <a class="eq-ref" href="#eq-21-26">Eq. (21-26)</a> also exposes a fundamental ceiling: the InfoNCE bound can never exceed $\ln K$, giving $0 \le \ln K - \mathcal{L}_{\mathrm{InfoNCE}} \le \min(I(A;T),\, \ln K)$.</p>
-<p>In symmetric CLAP training with temperature-scaled cosine similarity $f(a,t) = \mathbf{u}_a^\top \mathbf{v}_t / T_{\mathrm{temp}}$, the row-loss gradient with respect to audio embedding $\mathbf{u}_a$ is:</p>
+<p>This bound holds for every critic $f$, not only $f^*$. Because $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$, <a class="eq-ref" href="#eq-21-26">Eq. (21-26)</a> also exposes a fundamental ceiling: the InfoNCE bound can never exceed $\ln K$, giving $0 \le \ln K - \mathcal{L}_{\mathrm{InfoNCE}} \le \min(I(A;T),\, \ln K)$.</p>
+<p>In symmetric CLAP training, let $\mathbf{u}_a, \mathbf{v}_{t_j} \in \mathbb{S}^{d-1}$ be $\ell_2$-normalized embeddings ($\|\mathbf{u}_a\|_2 = \|\mathbf{v}_{t_j}\|_2 = 1$) with temperature-scaled cosine similarity $f(a,t) = \mathbf{u}_a^\top \mathbf{v}_t / T_{\mathrm{temp}}$ and softmax confusion probabilities $p_{1j} = \frac{\exp(f(a, t_j))}{\sum_{m=1}^K \exp(f(a, t_m))}$. The row-loss gradient with respect to normalized $\mathbf{u}_a$ is:</p>
 <p id="eq-21-27" class="equation-anchor">$$\frac{\partial \mathcal{L}_{\mathrm{InfoNCE}}}{\partial \mathbf{u}_a} = \frac{1}{T_{\mathrm{temp}}}\!\left(\sum_{j=1}^{K} p_{1j}\,\mathbf{v}_{t_j} - \mathbf{v}_{t_1}\right) \tag{21-27}$$</p>
 <p>Geometrically, this pulls $\mathbf{u}_a$ toward positive text $\mathbf{v}_{t_1}$ while pushing hardest against whichever false negatives carry the highest confusion probabilities $p_{1j}$.</p>
 <p><strong>Degenerate check and 2D Gaussian verification</strong>: When $A \perp T$, $I(A;T) = 0$ and $f^* \equiv 0$ yields $\mathcal{L}_{\mathrm{InfoNCE}} = \ln K$, giving an exact lower bound of <code>0.0</code> (verified to <code>0.0</code>).</p>
@@ -608,7 +683,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p id="eq-21-28" class="equation-anchor">$$W_2^2(P_r, P_g) = \inf_{\gamma \in \Pi(P_r, P_g)} \mathbb{E}_{(\mathbf{x},\mathbf{y})\sim\gamma}\!\left[\|\mathbf{x} - \mathbf{y}\|_2^2\right] \tag{21-28}$$</p>
 <p>Centering via $\tilde{\mathbf{x}} = \mathbf{x} - \boldsymbol{\mu}_r$ and $\tilde{\mathbf{y}} = \mathbf{y} - \boldsymbol{\mu}_g$ eliminates the cross term $\mathbb{E}[(\boldsymbol{\mu}_r - \boldsymbol{\mu}_g)^\top(\tilde{\mathbf{x}} - \tilde{\mathbf{y}})] = 0$, splitting mean and covariance coupling cleanly:</p>
 <p id="eq-21-29" class="equation-anchor">$$W_2^2(P_r, P_g) = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r) + \operatorname{Tr}(\boldsymbol{\Sigma}_g) - 2\sup_{\mathbf{C}}\operatorname{Tr}(\mathbf{C}) \tag{21-29}$$</p>
-<p>Here cross-covariance $\mathbf{C} = \mathbb{E}[\tilde{\mathbf{x}}\tilde{\mathbf{y}}^\top]$ must keep the joint covariance block positive semidefinite, expressed via the Schur complement as:</p>
+<p>Assume first that $\boldsymbol{\Sigma}_r, \boldsymbol{\Sigma}_g \succ \mathbf{0}$ (the rank-deficient PSD case follows by continuity via $+\varepsilon\mathbf{I}$ or pseudoinverses). Cross-covariance $\mathbf{C} = \mathbb{E}[\tilde{\mathbf{x}}\tilde{\mathbf{y}}^\top]$ must keep the joint covariance block positive semidefinite, expressed via the Schur complement as:</p>
 <p id="eq-21-30" class="equation-anchor">$$\begin{bmatrix} \boldsymbol{\Sigma}_r & \mathbf{C} \\ \mathbf{C}^\top & \boldsymbol{\Sigma}_g \end{bmatrix} \succeq \mathbf{0} \iff \boldsymbol{\Sigma}_g - \mathbf{C}^\top \boldsymbol{\Sigma}_r^{-1} \mathbf{C} \succeq \mathbf{0} \tag{21-30}$$</p>
 <p>Setting $\mathbf{U} = \boldsymbol{\Sigma}_r^{-1/2}\mathbf{C}$ gives $\mathbf{U}^\top\mathbf{U} \preceq \boldsymbol{\Sigma}_g$, so $\mathbf{U} = \mathbf{V}\boldsymbol{\Sigma}_g^{1/2}$ for some contraction $\|\mathbf{V}\|_2 \le 1$. By von Neumann's trace inequality and nuclear norm $\|\mathbf{X}\|_* = \operatorname{Tr}((\mathbf{X}^\top\mathbf{X})^{1/2})$:</p>
 <p id="eq-21-31" class="equation-anchor">$$\operatorname{Tr}(\mathbf{C}) = \operatorname{Tr}\!\left(\boldsymbol{\Sigma}_r^{1/2}\mathbf{V}\boldsymbol{\Sigma}_g^{1/2}\right) = \operatorname{Tr}\!\left(\mathbf{V}\boldsymbol{\Sigma}_g^{1/2}\boldsymbol{\Sigma}_r^{1/2}\right) \le \bigl\|\boldsymbol{\Sigma}_g^{1/2}\boldsymbol{\Sigma}_r^{1/2}\bigr\|_* = \operatorname{Tr}\!\left(\bigl(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\bigr)^{1/2}\right) \tag{21-31}$$</p>
@@ -622,7 +697,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p><a href="13_evaluation-benchmarks-selection.html">Chapter 13</a> §13.7.3 observed empirically that sample $\widehat{\mathrm{FAD}}(n)$ systematically overestimates the asymptotic truth $\mathrm{FAD}_\infty$, requiring $1/n$ linear extrapolation. That positive bias is a theorem driven jointly by sample-mean variance and <strong>strict operator concavity of the matrix square-root trace</strong>.</p>
 <p>Given i.i.d. reference and generated samples with unbiased estimators $\mathbb{E}[\hat{\boldsymbol{\mu}}_r] = \boldsymbol{\mu}_r$ and $\mathbb{E}[\widehat{\boldsymbol{\Sigma}}_r] = \boldsymbol{\Sigma}_r$, expanding the mean squared distance gives:</p>
 <p id="eq-21-33" class="equation-anchor">$$\mathbb{E}\!\left[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2\right] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_r)}{n_r} + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_g)}{n_g} \tag{21-33}$$</p>
-<p>Now examine the cross term $-2\operatorname{Tr}((\widehat{\boldsymbol{\Sigma}}_r^{1/2}\widehat{\boldsymbol{\Sigma}}_g\widehat{\boldsymbol{\Sigma}}_r^{1/2})^{1/2})$. By the Löwner–Heinz theorem, $\Phi(\mathbf{X}, \mathbf{Y}) = \operatorname{Tr}((\mathbf{X}^{1/2}\mathbf{Y}\mathbf{X}^{1/2})^{1/2})$ is <strong>jointly concave</strong> over the PSD cone $\mathbb{S}_+^d \times \mathbb{S}_+^d$. Multivariate Jensen's inequality therefore forces:</p>
+<p>Now examine the cross term $-2\operatorname{Tr}((\widehat{\boldsymbol{\Sigma}}_r^{1/2}\widehat{\boldsymbol{\Sigma}}_g\widehat{\boldsymbol{\Sigma}}_r^{1/2})^{1/2})$. By the SDP variational representation in Eqs. <a class="eq-ref" href="#eq-21-30">(21-30)</a>–<a class="eq-ref" href="#eq-21-31">(21-31)</a> (equivalently Uhlmann–Lieb joint concavity of fidelity), $\Phi(\mathbf{X}, \mathbf{Y}) = \operatorname{Tr}((\mathbf{X}^{1/2}\mathbf{Y}\mathbf{X}^{1/2})^{1/2})$ maximizes linear $\operatorname{Tr}(\mathbf{C})$ over a convex PSD block constraint and is therefore <strong>jointly concave</strong> over $\mathbb{S}_+^d \times \mathbb{S}_+^d$. Multivariate Jensen's inequality forces:</p>
 <p id="eq-21-34" class="equation-anchor">$$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\boldsymbol{\Sigma}}_g\right)\right] \le \Phi\!\left(\mathbb{E}[\widehat{\boldsymbol{\Sigma}}_r],\, \mathbb{E}[\widehat{\boldsymbol{\Sigma}}_g]\right) = \Phi(\boldsymbol{\Sigma}_r,\, \boldsymbol{\Sigma}_g) \tag{21-34}$$</p>
 <p>Because the cross term enters with a minus sign, covariance fluctuations contribute an extra $+O(d/n)$ bias on top of <a class="eq-ref" href="#eq-21-33">Eq. (21-33)</a>, proving $\mathbb{E}[\widehat{\mathrm{FAD}}(n)] = \mathrm{FAD}_\infty + \frac{c}{n} + O(n^{-2}) > \mathrm{FAD}_\infty$ and grounding <code>fadtk</code>'s $1/n$ linear extrapolation from first principles.</p>
 <blockquote>
@@ -647,11 +722,14 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p>Second, an isotropic diffuse reverberant field formed by six uncorrelated equal-energy plane waves along $\pm x, \pm y, \pm z$ cancels opposing dipoles so $\mathbb{E}[\vec{I}_a] = \mathbf{0}$ while $\mathbb{E}[E] > 0$, yielding $\psi = 1$. On <code>verify_gate3.py</code> at $(\phi=37^\circ, \theta=22^\circ)$, free-field DOA error is <strong><code>3.55e-15°</code></strong>, free-field diffuseness is <strong><code>0.0</code></strong>, and six-wave diffuse field $\psi$ is exactly <strong><code>1.0</code></strong>.</p>
 <h3 id="sec-21-4-3">21.4.3 $\mathrm{SO}(3)$ Wigner-D Equivariance and Codec Phase-Distortion Bound</h3>
 <p>Suppose a headset or robot head undergoes 3D rotation $\mathbf{R} \in \mathrm{SO}(3)$ ($\mathbf{R}^\top\mathbf{R} = \mathbf{I}_3$, $\det\mathbf{R} = +1$), rotating the source to $\vec{u}' = \mathbf{R}\vec{u}$. Let $\mathbf{P}_{\mathrm{acn}}$ permute Cartesian $[X, Y, Z]^\top$ into AmbiX ACN dipole order $[Y, Z, X]^\top$:</p>
-<p id="eq-21-39" class="equation-anchor">$$\mathbf{P}_{\mathrm{acn}} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \qquad \mathbf{D}^{(1)}(\mathbf{R}) = \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{P}_{\mathrm{acn}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{acn}}^\top \end{bmatrix} \in \mathrm{SO}(4) \tag{21-39}$$</p>
-<p>Check a toy rotation: place the source dead ahead at $\vec{u} = [1, 0, 0]^\top$ (ACN $[1, 0, 0, 1]^\top S$) and rotate $90^\circ$ counter-clockwise about $Z$ ($\mathbf{R}_z(\pi/2)\vec{u} = [0, 1, 0]^\top$). Applying $\mathbf{D}^{(1)}(\mathbf{R}_z(\pi/2))$ leaves $W_{\mathrm{FOA}}=S$ and $Z=0$ invariant while mapping $X=S$ cleanly to $Y'=S, X'=0$, giving $[1, 1, 0, 0]^\top S$.</p>
+<p id="eq-21-39" class="equation-anchor">$$\begin{aligned}
+\mathbf{P}_{\mathrm{acn}} &= \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \qquad \mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{acn}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{acn}}^\top \in \mathrm{SO}(3), \\
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) &= \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{D}^{(1)}(\mathbf{R}) \end{bmatrix} \in \mathrm{SO}(4)
+\end{aligned} \tag{21-39}$$</p>
+<p>Here $\mathbf{D}^{(1)}(\mathbf{R}) \in \mathrm{SO}(3)$ denotes the $3\times 3$ first-order dipole Wigner-D block, which pairs with scalar order 0 to form the $4\times 4$ block-diagonal operator $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ (matching Chapter 14 Eq. <code>(14-21)</code>). Check a toy rotation: place the source dead ahead at $\vec{u} = [1, 0, 0]^\top$ (ACN $[1, 0, 0, 1]^\top S$) and rotate $90^\circ$ counter-clockwise about $Z$ ($\mathbf{R}_z(\pi/2)\vec{u} = [0, 1, 0]^\top$). Applying $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_z(\pi/2))$ leaves $W_{\mathrm{FOA}}=S$ and $Z=0$ invariant while mapping $X=S$ cleanly to $Y'=S, X'=0$, giving $[1, 1, 0, 0]^\top S$.</p>
 <p>For any $\mathbf{R} \in \mathrm{SO}(3)$, <strong>first-order AmbiX rotational equivariance</strong> follows immediately:</p>
 <p id="eq-21-40" class="equation-anchor">$$\begin{aligned}
-\mathbf{D}^{(1)}(\mathbf{R})\,\mathbf{b}_{\mathrm{FOA}}(\vec{u})
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\,\mathbf{b}_{\mathrm{FOA}}(\vec{u})
 &= \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{P}_{\mathrm{acn}}\mathbf{R}\mathbf{P}_{\mathrm{acn}}^\top \end{bmatrix}
 \begin{bmatrix} 1 \\ \mathbf{P}_{\mathrm{acn}}\vec{u} \end{bmatrix} S
 = \begin{bmatrix} 1 \\ \mathbf{P}_{\mathrm{acn}}\mathbf{R}(\mathbf{P}_{\mathrm{acn}}^\top \mathbf{P}_{\mathrm{acn}})\vec{u} \end{bmatrix} S \\
@@ -678,7 +756,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 \begin{bmatrix} W_{\mathrm{FuMa}} \\ X \\ Y \\ Z \end{bmatrix} = \mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}\,\mathbf{b}_{\mathrm{FuMa}} \tag{21-43}$$</p>
 <p>Generalizing to $N$-th order spherical harmonics (<strong>Higher-Order Ambisonics, HOA</strong>), each order $n \in \{0, 1, \dots, N\}$ spans $2n + 1$ orthogonal basis functions for $\sum_{n=0}^N (2n + 1) = (N + 1)^2$ total channels. Under any 3D rotation $\mathbf{R} \in \mathrm{SO}(3)$, distinct orders never mix, giving a clean <strong>block-diagonal Wigner-D operator</strong>:</p>
 <p id="eq-21-44" class="equation-anchor">$$\mathbf{D}_{\mathrm{HOA}}^{(N)}(\mathbf{R}) = \operatorname{diag}\!\Big(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\Big) \in \mathrm{SO}\!\bigl((N+1)^2\bigr) \tag{21-44}$$</p>
-<p>Any neural architecture that preserves spherical-harmonic norms inside each block therefore inherits exact 3D head-rotation generalization without exhaustive 3D rotation augmentation.</p>
+<p>At $N = 1$, <a class="eq-ref" href="#eq-21-44">Eq. (21-44)</a> reduces cleanly to the $1 \oplus 3$ block-diagonal matrix $\mathbf{D}_{\mathrm{HOA}}^{(1)}(\mathbf{R}) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) \in \mathrm{SO}(4)$. Any neural architecture that preserves spherical-harmonic norms inside each block therefore inherits exact 3D head-rotation generalization without exhaustive 3D rotation augmentation.</p>
 <hr />
 <h2 id="sec-21-5">21.5 G/G/1 Kingman Queueing Tail Latency and Continuous-Time Markov Turn Hazards</h2>
 <p>This section derives the continuous-time full-duplex turn dynamics of <a href="09_full-duplex-dialogue.html">Chapter 9</a> and concurrent queueing tail latency of <a href="10_voice-agent-engineering.html">Chapter 10</a>, explaining heavy-traffic latency cliffs and probability conservation across bidirectional dialogue states.</p>
@@ -686,7 +764,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p>Model a single real-time speech inference node (streaming ASR, Thinker, or vocoder server). Inter-arrival times $A_n$ have mean $1/\lambda$ and squared coefficient of variation $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$; service times $S_n$ have mean $\mathbb{E}[S] = 1/\mu$ and squared CV $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$; server utilization is $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] \lt  1$.</p>
 <p>Queueing waiting times $W_n$ obey <strong>Lindley's recursion</strong>:</p>
 <p id="eq-21-45" class="equation-anchor">$$W_{n+1} = \max\!\bigl(0,\; W_n + S_n - A_{n+1}\bigr) \tag{21-45}$$</p>
-<p>Let net increment $U_n = S_n - A_{n+1}$ with mean $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) \lt  0$ and variance $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$. Introducing idle period $I_n = \max(0, -(W_n + U_n))$, we have $W_{n+1} - I_n = W_n + U_n$ and mutual exclusivity $W_{n+1}I_n \equiv 0$. Squaring both sides and taking stationary expectations ($W_{n+1} \stackrel{d}{=} W_n$) yields:</p>
+<p>Let net increment $U_n = S_n - A_{n+1}$ with mean $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) \lt  0$ and variance $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$. Introducing idle period $I_n = \max(0, -(W_n + U_n))$, we have $W_{n+1} - I_n = W_n + U_n$ and mutual exclusivity $W_{n+1}I_n \equiv 0$. Assuming finite stationary second moment $\mathbb{E}[W^2] \lt  \infty$ (ensured under $\rho_{\mathrm{util}} \lt  1$ with finite arrival and service higher moments), squaring both sides and taking stationary expectations ($W_{n+1} \stackrel{d}{=} W_n$) yields:</p>
 <p id="eq-21-46" class="equation-anchor">$$\begin{aligned}
 \mathbb{E}[W^2] + \mathbb{E}[I^2]
 &= \mathbb{E}[W^2] + 2\,\mathbb{E}[W]\,\mathbb{E}[U] + \mathbb{E}[U^2] \\
@@ -701,28 +779,28 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <li><strong>Heavy-traffic latency cliff</strong>: Raising utilization from <code>0.50</code> to <code>0.95</code> (under $2\times$ traffic) drives $\frac{\rho}{1-\rho}$ from $1$ to $19$—a <strong><code>19.0×</code></strong> waiting-time surge. A 15,000-step Lindley simulation in <code>verify_gate3.py</code> confirms <code>20.0 ms</code> theory vs. <code>18.93 ms</code> simulated mean at $\rho=0.5$ ($p95 = 88.30\ \mathrm{ms}$), jumping to <strong><code>p95 = 237.98 ms</code></strong> at $\rho=0.8$.</li>
 </ol>
 <h3 id="sec-21-5-2">21.5.2 Turn-Taking CTMC Kolmogorov Forward Equation, Semigroup, and Competing Risks</h3>
-<p>At any instant $t \ge 0$, a full-duplex conversation occupies one of four states $\mathcal{S} = \{\mathrm{SILENCE},\, \mathrm{USER},\, \mathrm{SYSTEM},\, \mathrm{OVERLAP}\}$. In rate generator $\mathbf{Q} \in \mathbb{R}^{4\times 4}$, off-diagonal hazards satisfy $Q_{ij} \ge 0$ and diagonal exit rates satisfy $Q_{ii} = -\sum_{j\ne i} Q_{ij} \le 0$, so $\mathbf{Q}\mathbf{1} = \mathbf{0}$.</p>
-<p>Write transition probabilities $P_{ij}(t) = P(X_t = j \mid X_0 = i)$. Over infinitesimal step $h \to 0^+$, the Markov property gives $\mathbf{P}(t + h) = \mathbf{P}(t)(\mathbf{I} + h\mathbf{Q} + o(h))$. Dividing by $h$ yields the <strong>Kolmogorov forward ODE</strong> and matrix exponential solution:</p>
-<p id="eq-21-48" class="equation-anchor">$$\frac{\mathrm{d}\mathbf{P}(t)}{\mathrm{d}t} = \mathbf{P}(t)\mathbf{Q}, \qquad \mathbf{P}(0) = \mathbf{I} \quad\Longrightarrow\quad \mathbf{P}(t) = \exp(t\mathbf{Q}) = \sum_{k=0}^{\infty}\frac{t^k}{k!}\mathbf{Q}^k \tag{21-48}$$</p>
+<p>At any instant $t \ge 0$, a full-duplex conversation occupies one of four states $\mathcal{S} = \{\mathrm{SILENCE},\, \mathrm{USER},\, \mathrm{SYSTEM},\, \mathrm{OVERLAP}\}$. In rate generator $\mathbf{Q}_{\mathrm{ctmc}} \in \mathbb{R}^{4\times 4}$, off-diagonal hazards satisfy $Q_{ij} \ge 0$ and diagonal exit rates satisfy $Q_{ii} = -\sum_{j\ne i} Q_{ij} \le 0$, so $\mathbf{Q}_{\mathrm{ctmc}}\mathbf{1} = \mathbf{0}$.</p>
+<p>Write transition probabilities $P_{ij}(t) = P(X_t = j \mid X_0 = i)$. Over infinitesimal step $h \to 0^+$, the Markov property gives $\mathbf{P}(t + h) = \mathbf{P}(t)(\mathbf{I} + h\mathbf{Q}_{\mathrm{ctmc}} + o(h))$. Dividing by $h$ yields the <strong>Kolmogorov forward ODE</strong> and matrix exponential solution:</p>
+<p id="eq-21-48" class="equation-anchor">$$\frac{\mathrm{d}\mathbf{P}(t)}{\mathrm{d}t} = \mathbf{P}(t)\mathbf{Q}_{\mathrm{ctmc}}, \qquad \mathbf{P}(0) = \mathbf{I} \quad\Longrightarrow\quad \mathbf{P}(t) = \exp(t\mathbf{Q}_{\mathrm{ctmc}}) = \sum_{k=0}^{\infty}\frac{t^k}{k!}\mathbf{Q}_{\mathrm{ctmc}}^k \tag{21-48}$$</p>
 <p>Three exact conservation laws follow immediately:</p>
 <ol>
-<li><strong>Unit probability conservation</strong>: Because $\mathbf{Q}\mathbf{1} = \mathbf{0}$ implies $\mathbf{Q}^k\mathbf{1} = \mathbf{0}$ for all $k\ge 1$, $\mathbf{P}(t)\mathbf{1} = \mathbf{1}$ holds identically for all $t \ge 0$.</li>
-<li><strong>Chapman–Kolmogorov semigroup</strong>: Since $t_1\mathbf{Q}$ and $t_2\mathbf{Q}$ commute, $\mathbf{P}(t_1)\mathbf{P}(t_2) = e^{t_1\mathbf{Q}}e^{t_2\mathbf{Q}} = \mathbf{P}(t_1 + t_2)$.</li>
-<li><strong>Stationary balance &amp; ergodicity</strong>: Any finite irreducible chain admits a unique stationary distribution $\boldsymbol{\pi}^\top\mathbf{Q} = \mathbf{0}$, $\boldsymbol{\pi}^\top\mathbf{1} = 1$, with $\mathbf{P}(t) \to \mathbf{1}\boldsymbol{\pi}^\top$ as $t \to \infty$.</li>
+<li><strong>Unit probability conservation</strong>: Because $\mathbf{Q}_{\mathrm{ctmc}}\mathbf{1} = \mathbf{0}$ implies $\mathbf{Q}_{\mathrm{ctmc}}^k\mathbf{1} = \mathbf{0}$ for all $k\ge 1$, $\mathbf{P}(t)\mathbf{1} = \mathbf{1}$ holds identically for all $t \ge 0$.</li>
+<li><strong>Chapman–Kolmogorov semigroup</strong>: Since $t_1\mathbf{Q}_{\mathrm{ctmc}}$ and $t_2\mathbf{Q}_{\mathrm{ctmc}}$ commute, $\mathbf{P}(t_1)\mathbf{P}(t_2) = e^{t_1\mathbf{Q}_{\mathrm{ctmc}}}e^{t_2\mathbf{Q}_{\mathrm{ctmc}}} = \mathbf{P}(t_1 + t_2)$.</li>
+<li><strong>Stationary balance &amp; ergodicity</strong>: Any finite irreducible chain admits a unique stationary distribution $\boldsymbol{\pi}^\top\mathbf{Q}_{\mathrm{ctmc}} = \mathbf{0}$, $\boldsymbol{\pi}^\top\mathbf{1} = 1$, with $\mathbf{P}(t) \to \mathbf{1}\boldsymbol{\pi}^\top$ as $t \to \infty$.</li>
 </ol>
 <p>Inspect the four-state dialogue generator verified in <code>verify_gate3.py</code> (units $\mathrm{s}^{-1}$):</p>
-<p id="eq-21-49" class="equation-anchor">$$\mathbf{Q} = \begin{bmatrix}
+<p id="eq-21-49" class="equation-anchor">$$\mathbf{Q}_{\mathrm{ctmc}} = \begin{bmatrix}
 -3.0 & 1.8 & 1.2 & 0.0 \\
 1.5 & -2.5 & 0.4 & 0.6 \\
 1.2 & 0.3 & -2.3 & 0.8 \\
 0.2 & 3.5 & 1.3 & -5.0
 \end{bmatrix} \tag{21-49}$$</p>
-<p>In row 4 (<code>OVERLAP</code>), the agent yields back to <code>USER</code> at $3.5\ \mathrm{s}^{-1}$—nearly triple its floor-grab rate of $1.3\ \mathrm{s}^{-1}$—naturally capping steady-state double-talk. Solving $\boldsymbol{\pi}^\top \mathbf{Q} = \mathbf{0}$ gives unique stationary probabilities <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong> (<code>8.53%</code> overlap), with verified row-sum error <strong><code>2.22e-16</code></strong>, conservation error <strong><code>1.44e-15</code></strong>, semigroup error <strong><code>1.50e-15</code></strong>, stationary residual <strong><code>1.43e-16</code></strong>, and ergodic error <strong><code>1.89e-15</code></strong>.</p>
+<p>In row 4 (<code>OVERLAP</code>), the agent yields back to <code>USER</code> at $3.5\ \mathrm{s}^{-1}$—nearly triple its floor-grab rate of $1.3\ \mathrm{s}^{-1}$—naturally capping steady-state double-talk. Solving $\boldsymbol{\pi}^\top \mathbf{Q}_{\mathrm{ctmc}} = \mathbf{0}$ gives unique stationary probabilities <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong> (<code>8.53%</code> overlap), with verified row-sum error <strong><code>2.22e-16</code></strong>, conservation error <strong><code>1.44e-15</code></strong>, semigroup error <strong><code>1.50e-15</code></strong>, stationary residual <strong><code>1.43e-16</code></strong>, and ergodic error <strong><code>1.89e-15</code></strong>.</p>
 <p>Next derive <a href="09_full-duplex-dialogue.html">Chapter 9</a>'s <strong>non-homogeneous competing-risk pause equation</strong>. Once the user pauses at $t=0$, user-resumption hazard is $\lambda_{\mathrm{usr}}(t)$ and agent take-over hazard is $\lambda_{\mathrm{sys}}(t)$. Joint silence survival $S(t)$ satisfies $\frac{\mathrm{d}S}{\mathrm{d}t} = -(\lambda_{\mathrm{usr}}(t) + \lambda_{\mathrm{sys}}(t))S(t)$, integrating to:</p>
 <p id="eq-21-50" class="equation-anchor">$$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t \tag{21-50}$$</p>
 <p>For constant hazards $\lambda_{\mathrm{usr}} = 1.2\ \mathrm{s}^{-1}$ and $\lambda_{\mathrm{sys}} = 2.8\ \mathrm{s}^{-1}$, silence survival at $250\ \mathrm{ms}$ is $e^{-1} \approx \mathbf{0.367879}$ and exact agent take-over probability is $\frac{2.8}{1.2 + 2.8} = \mathbf{0.700000}$ (trapezoidal quadrature error <strong><code>2.33e-07</code></strong> in <code>verify_gate3.py</code>).</p>
 <figure id="fig-86" class="book-figure"><a class="figure-original" href="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" title="Open full-size figure"><img alt="Figure 86: G/G/1 Kingman heavy-traffic tail-latency divergence curves and four-state turn-taking CTMC probability evolution" src="../figures_en/fig86_appc_ctmc_gg1_tail_latency.png" /></a><figcaption>Figure 86: G/G/1 Kingman heavy-traffic tail-latency divergence curves and four-state turn-taking CTMC probability evolution</figcaption></figure>
-<p>In <strong><a class="fig-ref" href="#fig-86">Figure 86</a></strong>, the left panel traces the vertical asymptote beyond 80% utilization while showing deterministic service ($c_s^2 = 0$) halving waiting time vs. exponential service ($c_s^2 = 1$). The right panel shows four-state turn probabilities relaxing exponentially from initial silence to equilibrium within about one second.</p>
+<p>In <strong><a class="fig-ref" href="#fig-86">Figure 86</a></strong>, the left panel traces the vertical asymptote beyond 80% utilization—where the <strong><code>19.0×</code></strong> surge from $\rho_{\mathrm{util}}=0.50$ to $0.95$ refers to the blue M/M/1 theoretical mean-wait curve (<code>20 → 380 ms</code>, distinct from the red simulated $p99$ points)—while deterministic service ($c_s^2 = 0$) halves waiting time vs. exponential service ($c_s^2 = 1$). The right panel shows four-state turn probabilities relaxing exponentially to equilibrium within one second alongside competing-risk pause survival $S(t)$.</p>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Kingman's approximation can underpredict jitter under ultra-low load or bursty correlated arrivals. Homogeneous CTMCs assume memoryless exponential dwell times, whereas real human pauses evolve non-monotonically; production turn-taking models feed neural time-varying hazards into <a class="eq-ref" href="#eq-21-50">Eq. (21-50)</a>.</p>
 </blockquote>
@@ -760,8 +838,9 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <h3 id="sec-21-6-2">21.6.2 Heavy-Tailed Outlier Kurtosis $\kappa$ and 4-Bit SQNR Collapse</h3>
 <p>Even at comparable Hessian trace, high-frequency fricative activations in audio encoders and periodic <code>Snake</code> activations in neural vocoders break far faster at 4 bits than near-Gaussian LLM weights. The reason is that uniform step size scales with full dynamic span $R_\ell = 2 x_{\max,\ell}$:</p>
 <p id="eq-21-56" class="equation-anchor">$$\Delta_\ell(B_\ell) = \frac{R_\ell}{2^{B_\ell} - 1} \approx R_\ell\, 2^{-B_\ell} \quad\Longrightarrow\quad \Delta_\ell^2 \approx R_\ell^2 \cdot 4^{-B_\ell} \tag{21-56}$$</p>
-<p>At fixed unit variance $\sigma^2 = 1$, larger kurtosis $\kappa = \mathbb{E}[x^4]/\sigma^4 \gg 3$ sends a handful of outlier channels far out on the tail, stretching $x_{\max}$ and forcing 99% of ordinary values into a few coarse quantization bins.</p>
-<p>Under equal variance in <code>verify_gate3.py</code>, standard Gaussian samples (kurtosis <strong><code>3.03</code></strong>) hold <strong><code>14.22 dB</code></strong> SQNR at symmetric 4-bit quantization, whereas heavy-tailed Student-$t$ activations ($\mathrm{df}=3.5$, kurtosis <strong><code>17.79</code></strong>) plunge <strong><code>-10.40 dB</code></strong> to <strong><code>3.82 dB</code></strong>. This explains quantitatively why Chapter 12 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.</p>
+<p>At fixed unit variance $\sigma^2 = 1$, larger kurtosis $\kappa = \mathbb{E}[x^4]/\sigma^4 \gg 3$ (standard Gaussian baseline $3$) sends a handful of outlier channels far out on the tail, stretching $x_{\max}$ and forcing 99% of ordinary values into a few coarse quantization bins.</p>
+<p>To ensure strictly finite moments of all orders and closed-form analytical kurtosis, <code>verify_gate3.py</code> models heavy-tailed outlier activations via a unit-variance two-component Gaussian scale mixture $(1-p)\mathcal{N}(0,1) + p\mathcal{N}(0,s^2)$ ($p=0.02, s=7.0$, $N=50{,}000$, seed <code>2026</code>, theoretical kurtosis <strong><code>38.27</code></strong>).</p>
+<p>Under equal symmetric 4-bit quantization, standard Gaussian samples (empirical kurtosis <strong><code>2.98</code></strong>) hold <strong><code>15.55 dB</code></strong> SQNR, whereas heavy-tailed outlier activations (empirical kurtosis <strong><code>34.14</code></strong>) plunge <strong><code>11.04 dB</code></strong> to <strong><code>4.51 dB</code></strong>. Across <code>2–8</code> bits, the heavy-tail penalty spans <code>-0.03, 5.62, 11.04, 11.82, 11.79, 11.81, 11.83 dB</code>, explaining quantitatively why Chapter 12 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.</p>
 <h3 id="sec-21-6-3">21.6.3 Closed-Form KKT Optimal Cross-Subsystem Bit Allocation Theorem</h3>
 <p>Substituting <a class="eq-ref" href="#eq-21-56">Eq. (21-56)</a> into <a class="eq-ref" href="#eq-21-54">Eq. (21-54)</a>, define total subsystem sensitivity $c_\ell = \frac{1}{24}\operatorname{Tr}(\mathbf{H}_\ell) R_\ell^2 > 0$ and per-parameter sensitivity $\rho_\ell = c_\ell / N_\ell > 0$. Under average bit budget $\bar{B}$ across $N_{\mathrm{tot}} = \sum_{\ell=1}^L N_\ell$ parameters, solve the strictly convex problem:</p>
 <p id="eq-21-57" class="equation-anchor">$$\min_{\{B_\ell\}} \sum_{\ell=1}^{L} c_\ell\, 4^{-B_\ell} \qquad \text{s.t.}\quad \sum_{\ell=1}^{L} N_\ell B_\ell \le N_{\mathrm{tot}}\,\bar{B} \tag{21-57}$$</p>
@@ -773,7 +852,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 \end{aligned} \tag{21-58}$$</p>
 <p>Plugging <a class="eq-ref" href="#eq-21-58">Eq. (21-58)</a> into the tight budget constraint $\sum_{\ell=1}^L \frac{N_\ell}{N_{\mathrm{tot}}} B_\ell^* = \bar{B}$ solves $-\frac{1}{2}\log_2(\nu/\ln 4) = \bar{B} - \frac{1}{2}\sum_{m=1}^L \frac{N_m}{N_{\mathrm{tot}}}\log_2 \rho_m$, yielding the <strong>closed-form KKT optimal heterogeneous bit-allocation theorem</strong>:</p>
 <p id="eq-21-59" class="equation-anchor">$$B_\ell^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_\ell}{\prod_{m=1}^{L} \rho_m^{N_m / N_{\mathrm{tot}}}}\right) \tag{21-59}$$</p>
-<p><strong>Degenerate check and three-subsystem audit</strong>: When all subsystems share equal sensitivity ($\rho_1 = \dots = \rho_L$), the logarithm vanishes and <a class="eq-ref" href="#eq-21-59">Eq. (21-59)</a> collapses to uniform allocation $B_\ell^* \equiv \bar{B}$.</p>
+<p><strong>Degenerate check, box constraints, and three-subsystem audit</strong>: Eqs. <a class="eq-ref" href="#eq-21-57">(21-57)</a>–<a class="eq-ref" href="#eq-21-59">(21-59)</a> solve the unconstrained continuous relaxation ($B_\ell \in \mathbb{R}$); under hardware box constraints $B_{\min} \le B_\ell \le B_{\max}$ and discrete tensor-core formats, KKT yields water-filling projection onto active bounds followed by discrete rounding. When all subsystems share equal sensitivity ($\rho_1 = \dots = \rho_L$), the logarithm vanishes and <a class="eq-ref" href="#eq-21-59">Eq. (21-59)</a> collapses to uniform allocation $B_\ell^* \equiv \bar{B}$.</p>
 <p>Evaluate a canonical omni stack under $\bar{B} = 6.0\ \mathrm{bit}$: LLM backbone $N_1 = 7000\mathrm{M}$, audio encoder $N_2 = 300\mathrm{M}$, and vocoder tail $N_3 = 40\mathrm{M}$, with sensitivities $\boldsymbol{\rho} = [1,\, 16,\, 4096]$. <a class="eq-ref" href="#eq-21-59">Eq. (21-59)</a> compares against uniform 6-bit and practical discrete hardware tiers <code>[6, 8, 16]</code> below:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Subsystem Module / Param Share)"><table>
 <thead>
@@ -821,21 +900,21 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </tr>
 </tbody>
 </table></div>
-<p>In <code>verify_gate3.py</code>, both budget residual and KKT stationarity slope spread are exactly <strong><code>0.0</code></strong>. Trimming just <code>0.114 bit</code> from the 95%-share LLM funds nearly <code>8-bit</code> on the encoder and <code>12+ bit</code> on the tiny vocoder tail, slashing total quantization loss by <strong><code>20.42×</code></strong> at identical memory cost.</p>
-<figure id="fig-87" class="book-figure"><a class="figure-original" href="../figures_en/fig87_appc_hessian_quant_sensitivity.png" title="Open full-size figure"><img alt="Figure 87: Second-order Hessian-trace perturbation, heavy-tailed outlier kurtosis SQNR drop, and KKT optimal heterogeneous bit allocation" src="../figures_en/fig87_appc_hessian_quant_sensitivity.png" /></a><figcaption>Figure 87: Second-order Hessian-trace perturbation, heavy-tailed outlier kurtosis SQNR drop, and KKT optimal heterogeneous bit allocation</figcaption></figure>
-<p>In <strong><a class="fig-ref" href="#fig-87">Figure 87</a></strong>, the left panel confirms exact linearity of quantization loss in Hessian trace times $\Delta^2$; the center panel shows the <code>10.4 dB</code> heavy-tail SQNR cliff at matched variance; and the right panel shows the <code>20.42×</code> distortion cut from KKT bit reallocation under fixed VRAM.</p>
+<p>In <code>verify_gate3.py</code>, both budget residual and KKT stationarity slope spread are exactly <strong><code>0.0</code></strong>. Trimming just <code>0.114 bit</code> from the 95%-share LLM funds nearly <code>8-bit</code> on the encoder and nearly <code>12-bit</code> (<code>11.89 bit</code>) on the tiny vocoder tail, slashing total quantization loss by <strong><code>20.42×</code></strong> at identical memory cost.</p>
+<figure id="fig-87" class="book-figure"><a class="figure-original" href="../figures_en/fig87_appc_hessian_quant_sensitivity.png" title="Open full-size figure"><img alt="Figure 87: Per-subsystem Hessian sensitivity with KKT optimal bit allocation and heavy-tailed activation SQNR cliff across bit-widths" src="../figures_en/fig87_appc_hessian_quant_sensitivity.png" /></a><figcaption>Figure 87: Per-subsystem Hessian sensitivity with KKT optimal bit allocation and heavy-tailed activation SQNR cliff across bit-widths</figcaption></figure>
+<p>In <strong><a class="fig-ref" href="#fig-87">Figure 87</a></strong>, the left panel <code>(a)</code> overlays per-subsystem log Hessian sensitivity $\rho_\ell$ with uniform 6-bit vs. KKT optimal bit allocation (<code>[5.89, 7.89, 11.89] bit</code>), illustrating the <strong><code>20.42×</code></strong> distortion cut under fixed VRAM. The right panel <code>(b)</code> contrasts symmetric <code>2–8 bit</code> SQNR for matched-variance Gaussian ($\kappa = 2.98$) vs. heavy-tailed outlier activations ($\kappa = 34.14$), highlighting the <strong><code>11.04 dB</code></strong> 4-bit cliff (<code>15.55 dB</code> down to <code>4.51 dB</code>).</p>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: <a class="eq-ref" href="#eq-21-53">Eqs. (21-53)</a> and <code>(21-59)</code> assume a local quadratic basin and cross-layer error independence. At ultra-low precision ($B_\ell \le 2\ \mathrm{bit}$), weights exit the local basin and static diagonal Hessian traces underpredict degradation; pair with Quantization-Aware Training (QAT) and blind paralinguistic probes.</p>
+<p><strong>Section Failure Boundary</strong>: Eqs. <a class="eq-ref" href="#eq-21-53">(21-53)</a> and <a class="eq-ref" href="#eq-21-59">(21-59)</a> assume a local quadratic basin and cross-layer error independence. At ultra-low precision ($B_\ell \le 2\ \mathrm{bit}$), weights exit the local basin and static diagonal Hessian traces underpredict degradation; pair with Quantization-Aware Training (QAT) and blind paralinguistic probes.</p>
 </blockquote>
 <h3 id="sec-21-6-4">21.6.4 Equivalent Outlier-Channel Smoothing (SmoothQuant) and Group Dynamic-Range Compression</h3>
-<p>Beyond raising bit width for heavy-tailed audio encoder activations ($\kappa = 17.79$ in §21.6.2), diagonal per-channel rescaling $\mathbf{S} = \operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$ migrates outlier difficulty from activations into smoother weights without altering floating-point outputs:</p>
+<p>Beyond raising bit width for heavy-tailed audio encoder activations ($\kappa = 34.14$ in §21.6.2), diagonal per-channel rescaling $\mathbf{S} = \operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$ migrates outlier difficulty from activations into smoother weights without altering floating-point outputs:</p>
 <p id="eq-21-60" class="equation-anchor">$$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)\bigl(\mathbf{S}\mathbf{W}^\top\bigr) = \widehat{\mathbf{X}}\widehat{\mathbf{W}}^\top, \qquad s_j = \frac{\max_t \lvert X_{t,j}\rvert^{\alpha_{\mathrm{sq}}}}{\max_o \lvert W_{o,j}\rvert^{1 - \alpha_{\mathrm{sq}}}} \tag{21-60}$$</p>
-<p>Migration exponent $\alpha_{\mathrm{sq}} \in [0, 1]$ balances both sides: at $\alpha_{\mathrm{sq}} = 0.5$, rescaled activation peaks match rescaled weight column peaks identically. Combining SmoothQuant with fine-grained group quantization ($G_{\mathrm{grp}} = 64$ or $128$) shrinks per-group span $R_\ell$ several-fold, keeping Conformer and Whisper encoders nearly lossless under <code>W4A8</code> or dynamic <code>INT8</code>.</p>
+<p>Migration exponent $\alpha_{\mathrm{sq}} \in [0, 1]$ balances both sides: at $\alpha_{\mathrm{sq}} = 0.5$, rescaled activation peaks match rescaled weight column peaks identically, minimizing both the maximum and the sum of the two dynamic-range peaks (while their product remains invariant to $s_j$). Combining SmoothQuant with fine-grained group quantization ($G_{\mathrm{grp}} = 64$ or $128$) shrinks per-group span $R_\ell$ several-fold, keeping Conformer and Whisper encoders nearly lossless under <code>W4A8</code> or dynamic <code>INT8</code>.</p>
 <hr />
 <h2 id="sec-21-7">21.7 Gate 3 Mathematical Unification and Zero-GPU Verification Summary</h2>
 <p>Looking back from Chapter 0 to Appendix C, dozens of equations spanning acoustic signal processing, neural codecs, omni backbones, core audio-visual tasks, full-duplex agents, RL alignment, and streaming deployment converge onto three unifying mathematical pillars.</p>
 <p>First is energy and phase conservation in time–frequency and spherical-harmonic spaces (Gates 1A/1B + §21.4). Second is discrete quantization, mutual-information bounds, and continuous/discrete probability transport under information bottlenecks (Gates 2a/2b + §21.2 + §21.3). Third is online policy-gradient variance control, continuous-time stochastic processes, and second-order curvature allocation (§21.1 + §21.5 + §21.6).</p>
-<figure id="fig-142" class="book-figure"><a class="figure-original" href="../figures_en/fig142_concept_gate3_math_unification.png" title="Open full-size figure"><img alt="Figure 142: Unified theoretical mapping between the six Gate 3 advanced math branches and all 24 core monograph chapters" src="../figures_en/fig142_concept_gate3_math_unification.png" /></a><figcaption>Figure 142: Unified theoretical mapping between the six Gate 3 advanced math branches and all 24 core monograph chapters</figcaption></figure>
+<figure id="fig-142" class="book-figure"><a class="figure-original" href="../figures_en/fig142_concept_gate3_math_unification.png" title="Open full-size figure"><img alt="Figure 142: Unified theoretical mapping between the six Gate 3 advanced math branches and the core engineering and frontier chapters" src="../figures_en/fig142_concept_gate3_math_unification.png" /></a><figcaption>Figure 142: Unified theoretical mapping between the six Gate 3 advanced math branches and the core engineering and frontier chapters</figcaption></figure>
 <p>When reading <strong><a class="fig-ref" href="#fig-142">Figure 142</a></strong>, treat the four foundational gates as the engine that lets a model hear clearly, compress tightly, align accurately, and speak fluently, while Gate 3 acts as the precision dashboard keeping live systems stable, affordable, and perceptually intact. Run the command below from the repository root to re-verify all six modules in 0.08 seconds:</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_c.verify_gate3
 </code></pre>
@@ -858,8 +937,8 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </tr>
 <tr>
 <td><strong>§21.2</strong></td>
-<td>Absorbing CTMC idempotence, continuous ELBO &amp; VRPO antithetics</td>
-<td>Idempotence <code>0.0</code>; matrix exp err <code>2.22e-16</code>; ELBO err <code>0.0012</code>; VRPO var cut <code>12,475×</code></td>
+<td>Absorbing CTMC anti-idempotence, continuous ELBO &amp; VRPO antithetics</td>
+<td>Anti-idempotence <code>0.0</code>; matrix exp err <code>2.22e-16</code>; ELBO err <code>0.0012</code>; VRPO var cut <code>12,475×</code></td>
 <td>Ch 15 (DIFFA-2 / Omni-Diffusion)</td>
 </tr>
 <tr>
@@ -883,7 +962,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <tr>
 <td><strong>§21.6</strong></td>
 <td>Second-order Hessian trace, Hutchinson, kurtosis &amp; KKT bits</td>
-<td>Hessian trace rel err <code>0.161%</code>; heavy-tail 4-bit <code>-10.40 dB</code>; KKT <code>[5.89, 7.89, 11.89]</code> cuts loss <code>20.42×</code></td>
+<td>Hessian trace rel err <code>0.161%</code>; heavy-tail ($\kappa=34.14$) 4-bit <code>-11.04 dB</code>; KKT <code>[5.89, 7.89, 11.89]</code> cuts loss <code>20.42×</code></td>
 <td>Ch 12 (hetero quant &amp; <code>T-Mimi</code>)</td>
 </tr>
 </tbody>
@@ -937,12 +1016,13 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </tr>
 </tbody>
 </table></div>
-<p>With these three reference appendices, our journey from waveform sampling and decibels through acoustic front-ends, neural codecs, omni backbones, core audio-visual tasks, full-duplex agents, audio RL, streaming deployment, evaluation red lines, and five frontier domains reaches complete closure across global notation, full-stack triage, and advanced mathematics.</p>
+<p>With these three reference appendices, our journey from waveform sampling and decibels through acoustic front-ends, neural codecs, omni backbones, core audio-visual tasks, full-duplex agents, large-scale data engineering and multimodal pre-training (Chapter 10a), audio RL, streaming deployment, evaluation red lines, and five frontier domains reaches complete closure across global notation, full-stack triage, and advanced mathematics.</p>
 <p>Open checkpoints, serving engines, and commercial APIs will keep evolving rapidly over the coming years, yet the physical conservation laws, information bottlenecks, and real-time engineering discipline governing speech and omni intelligence endure. May every zero-GPU verification kernel and falsifiable failure boundary in this monograph serve as a dependable compass for your long-term exploration of speech, audio, and omni-modal intelligence.</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -952,6 +1032,8 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -984,11 +1066,11 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -999,6 +1081,44 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1033,12 +1153,19 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1057,12 +1184,23 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1080,6 +1218,60 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1089,9 +1281,11 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1131,7 +1325,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1172,21 +1366,48 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1205,6 +1426,240 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

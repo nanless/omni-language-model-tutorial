@@ -69,6 +69,8 @@ def ot_cfm_masked_loss(
         m_b = m
     else:
         raise ValueError("mask shape must match v_pred or its leading time axis")
+    if not (0.0 <= sigma_min < 1.0):
+        raise ValueError("sigma_min must lie in [0, 1)")
     if np.any((m_b < 0.0) | (m_b > 1.0)):
         raise ValueError("mask values must lie in [0, 1]")
 
@@ -78,7 +80,8 @@ def ot_cfm_masked_loss(
     if active_elems <= 0.0:
         raise ValueError("mask must select at least one active element")
 
-    sq_err = (m_b * diff) ** 2
+    # Weighted MSE sum(m * (v_pred - u)^2) / sum(m): exact analytic gradient matches FD for any soft mask in [0, 1]
+    sq_err = m_b * (diff ** 2)
     loss = float(np.sum(sq_err) / active_elems)
     grad_v_pred = (2.0 / active_elems) * (m_b * diff)
     return {
@@ -138,22 +141,46 @@ def marginal_gmm_ot_velocity(
     if x2.ndim != 2 or x2.shape[1] != dim:
         raise ValueError("x must have shape (D,) or (B, D) matching means")
 
+    if not (0.0 <= tau <= 1.0) or not math.isfinite(tau):
+        raise ValueError("flow time tau must lie in [0, 1]")
+    if target_std < 0.0 or not math.isfinite(target_std):
+        raise ValueError("target_std must be finite and non-negative")
+    if not (0.0 <= sigma_min < 1.0) or not math.isfinite(sigma_min):
+        raise ValueError("sigma_min must lie in [0, 1)")
+
     if weights is None:
         pi = np.full(m_cnt, 1.0 / m_cnt, dtype=np.float64)
     else:
         pi = np.asarray(weights, dtype=np.float64)
+        if pi.shape != (m_cnt,) or np.any(pi < 0.0) or float(np.sum(pi)) <= 0.0:
+            raise ValueError("weights must be non-negative with positive sum")
         pi = pi / np.sum(pi)
 
     c = 1.0 - sigma_min
     a_tau = 1.0 - c * tau
     var_tau = a_tau ** 2 + (tau * target_std) ** 2
 
-    # Log Bayes posteriors log p(m | X_tau = x): shape (B, M)
     diff = x2[:, None, :] - tau * mu[None, :, :]  # (B, M, D)
     sq_dist = np.sum(diff ** 2, axis=-1)  # (B, M)
-    log_w = np.log(np.maximum(pi, 1e-30))[None, :] - 0.5 * sq_dist / var_tau
+
+    # Degenerate zero-variance Dirac endpoint guard (tau == 1, target_std == 0, sigma_min == 0):
+    # posterior collapses onto nearest active mode(s) and E[X_0 | X_1=x, m] = 0, E[X_1 | X_1=x, m] = mu_m.
+    if var_tau <= 1e-30:
+        active_m = pi > 0.0
+        masked_sq = np.where(active_m[None, :], sq_dist, np.inf)
+        min_sq = np.min(masked_sq, axis=1, keepdims=True)
+        is_min = active_m[None, :] & (masked_sq <= min_sq + 1e-12)
+        post = np.where(is_min, pi[None, :], 0.0)
+        post /= np.sum(post, axis=1, keepdims=True)
+        v_marg = post @ mu
+        return v_marg[0] if single else v_marg
+
+    # Log Bayes posteriors log p(m | X_tau = x): shape (B, M)
+    active_m = pi > 0.0
+    log_pi = np.where(active_m, np.log(np.where(active_m, pi, 1.0)), -np.inf)
+    log_w = log_pi[None, :] - 0.5 * sq_dist / var_tau
     log_w -= np.max(log_w, axis=1, keepdims=True)
-    post = np.exp(log_w)
+    post = np.where(active_m[None, :], np.exp(np.where(active_m[None, :], log_w, 0.0)), 0.0)
     post /= np.sum(post, axis=1, keepdims=True)  # (B, M)
 
     # Exact E[X_1 | X_tau=x, m] and E[X_0 | X_tau=x, m] for Gaussian pair (X_0, X_1)
@@ -574,10 +601,14 @@ def apply_forbidden_tokens_mask(
     if len(forbid_set) >= z.size:
         raise ValueError("cannot mask all vocabulary tokens to -inf")
 
-    scaled = z / temperature
-    raw_shift = scaled - float(np.max(scaled))
-    raw_exp = np.exp(raw_shift)
-    probs_raw = raw_exp / float(np.sum(raw_exp))
+    # Subtract max BEFORE dividing by temperature to prevent overflow/NaN at tiny temperature
+    raw_max = float(np.max(z))
+    with np.errstate(over="ignore", under="ignore"):
+        raw_shift = (z - raw_max) / temperature
+        raw_exp = np.exp(raw_shift)
+    raw_sum = float(np.sum(raw_exp))
+    probs_raw = raw_exp / raw_sum
+    log_p_raw = raw_shift - math.log(raw_sum)
     forbid_mass = float(sum(probs_raw[i] for i in forbid_set))
 
     masked_logits = z.copy()
@@ -585,13 +616,27 @@ def apply_forbidden_tokens_mask(
         masked_logits[idx] = -np.inf
 
     allowed = np.isfinite(masked_logits)
-    m_scaled = np.where(allowed, masked_logits / temperature, -np.inf)
-    m_max = float(np.max(m_scaled[allowed]))
-    m_exp = np.where(allowed, np.exp(np.where(allowed, m_scaled - m_max, 0.0)), 0.0)
+    m_max = float(np.max(masked_logits[allowed]))
+    with np.errstate(over="ignore", under="ignore"):
+        m_shift = np.where(
+            allowed,
+            (np.where(allowed, masked_logits, m_max) - m_max) / temperature,
+            -np.inf,
+        )
+        m_exp = np.where(allowed, np.exp(m_shift), 0.0)
     probs_masked = m_exp / float(np.sum(m_exp))
 
-    # Closed-form renormalization verification on allowed tokens
-    expected_allowed = probs_raw[allowed] / max(1.0 - forbid_mass, 1e-15)
+    # Closed-form renormalization verification in log space (avoids 1 - forbid_mass
+    # cancellation and raw probability underflow when forbidden logits dominate)
+    log_p_allowed = log_p_raw[allowed]
+    if np.any(np.isfinite(log_p_allowed)):
+        la_max = float(np.max(log_p_allowed))
+        with np.errstate(over="ignore", under="ignore"):
+            la_exp = np.exp(log_p_allowed - la_max)
+        log_allowed_mass = la_max + math.log(float(np.sum(la_exp)))
+        expected_allowed = np.exp(log_p_allowed - log_allowed_mass)
+    else:
+        expected_allowed = probs_masked[allowed]
     renorm_err = float(np.max(np.abs(probs_masked[allowed] - expected_allowed)))
     forbid_leak = float(sum(probs_masked[i] for i in forbid_set))
 
@@ -738,26 +783,27 @@ def g2pw_candidate_weighted_softmax(
     """
     z = np.asarray(logits, dtype=np.float64)
     mask = np.asarray(candidate_mask, dtype=bool)
-    if z.ndim != 1 or mask.shape != z.shape or not np.any(mask):
-        raise ValueError("logits and candidate_mask must be matching 1D arrays with >=1 True")
+    if z.ndim != 1 or mask.shape != z.shape or not np.any(mask) or not np.all(np.isfinite(z)):
+        raise ValueError("logits and candidate_mask must be matching finite 1D arrays with >=1 True")
     if prior_weights is None:
         w = np.ones_like(z)
     else:
         w = np.asarray(prior_weights, dtype=np.float64)
-        if w.shape != z.shape or np.any(w < 0.0):
-            raise ValueError("prior_weights must match logits and be non-negative")
+        if w.shape != z.shape or not np.all(np.isfinite(w)) or np.any(w < 0.0):
+            raise ValueError("prior_weights must match logits and be finite non-negative")
 
     # Unconstrained softmax (baseline that can hallucinate impossible readings)
     z_shift = z - float(np.max(z))
     p_unconstrained = np.exp(z_shift) / float(np.sum(np.exp(z_shift)))
 
-    # Candidate-masked weighted softmax (g2pW eq.)
-    z_cand = np.where(mask, z, -np.inf)
-    m_max = float(np.max(z_cand[mask]))
-    numer = np.where(mask, w * np.exp(np.where(mask, z - m_max, 0.0)), 0.0)
-    denom = float(np.sum(numer))
-    if denom <= 0.0:
+    # Candidate-masked weighted softmax (g2pW eq.): ignore w == 0 candidates in m_max shift
+    active = mask & (w > 0.0)
+    if not np.any(active):
         raise ValueError("positive weight required on at least one valid candidate")
+    log_terms = np.where(active, z + np.log(np.where(active, w, 1.0)), -np.inf)
+    m_max = float(np.max(log_terms[active]))
+    numer = np.where(active, np.exp(np.where(active, log_terms - m_max, 0.0)), 0.0)
+    denom = float(np.sum(numer))
     p_g2pw = numer / denom
 
     return {

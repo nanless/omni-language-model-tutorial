@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4087be3fd40">
+<meta name="tutorial-source-digest" content="d725e32e762e">
 <title>第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -172,7 +234,15 @@ mjx-assistive-mml {
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -182,7 +252,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -219,7 +289,9 @@ window.MathJax = {
 </li>
 <li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -235,17 +307,18 @@ window.MathJax = {
 <li><a href="#sec-15-1-1">15.1.1 物理与信息论直觉：离散音频分词器的三重结构性代价</a></li>
 <li><a href="#sec-15-1-2">15.1.2 范式 F 的两条技术路线与跨范式坐标</a></li>
 <li><a href="#sec-15-1-3">15.1.3 失效边界</a></li>
-<li><a href="#sec-15-2">15.2 无分词器连续潜空间音频语言模型（SSOT：MELLE、CALM、VibeVoice、VoxCPM2）</a></li>
+<li><a href="#sec-15-2">15.2 无分词器连续潜空间音频语言模型（MELLE、CALM、VibeVoice、VoxCPM2）</a></li>
 <li><a href="#sec-15-2-1">15.2.1 连续自回归高斯似然与 MELLE 变分频谱通量（arXiv:2407.08551）</a></li>
 <li><a href="#sec-15-2-2">15.2.2 $\sigma$-VAE 固定方差噪声注入与 VibeVoice 7.5 Hz 超长播客（arXiv:2508.19205）</a></li>
 <li><a href="#sec-15-2-3">15.2.3 Kyutai CALM 与 Pocket-TTS：连续 Mimi-VAE 与 LSD 单步流头（2509.06926、2505.18825）</a></li>
 <li><a href="#sec-15-2-4">15.2.4 OpenBMB VoxCPM2：非对称 16 kHz→48 kHz AudioVAE V2 与 LocDiT（arXiv:2606.06928）</a></li>
 <li><a href="#sec-15-2-5">15.2.5 连续潜空间路线的失效边界</a></li>
-<li><a href="#sec-15-3">15.3 吸收掩码离散扩散音频与全模态模型及 VRPO 偏好对齐（SSOT：DIFFA-2、LLaDA-TTS、Omni-Diffusion、VRPO）</a></li>
+<li><a href="#sec-15-3">15.3 吸收掩码离散扩散音频与全模态模型及 VRPO 偏好对齐（DIFFA-2、LLaDA-TTS、Omni-Diffusion、VRPO）</a></li>
 <li><a href="#sec-15-3-1">15.3.1 吸收态 [MASK] 前向加噪、余弦调度与并行置信度重掩码</a></li>
 <li><a href="#sec-15-3-2">15.3.2 块扩散流式 KV 缓存与三大旗舰：DIFFA-2、LLaDA-TTS 与 Omni-Diffusion</a></li>
-<li><a href="#sec-15-3-3">15.3.3 VRPO：离散扩散反义 ELBO 方差缩减偏好优化（SSOT）</a></li>
-<li><a href="#sec-15-3-4">15.3.4 离散扩散与块扩散路线的失效边界</a></li>
+<li><a href="#sec-15-3-3">15.3.3 VRPO：离散扩散反义 ELBO 方差缩减偏好优化</a></li>
+<li><a href="#sec-15-3-4">15.3.4 语音编辑与声音转换全景（衔接第 6 章四象限 TTS 地图与 §6.4.3）</a></li>
+<li><a href="#sec-15-3-5">15.3.5 离散扩散与块扩散路线的失效边界</a></li>
 <li><a href="#sec-15-4">15.4 [★★ 进阶选读] 连续时间吸收态 ELBO 似然界与 $\sigma$-VAE 暴露偏差稳定性分析</a></li>
 <li><a href="#sec-15-4-1">15.4.1 连续时间吸收态 ELBO 的精确紧性与调度不变性（→ 附录 C §21.2）</a></li>
 <li><a href="#sec-15-4-2">15.4.2 $\sigma$-VAE 暴露偏差李雅普诺夫稳定下界与后验坍缩上界</a></li>
@@ -278,7 +351,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -306,7 +380,7 @@ window.MathJax = {
 <p>本章作为前沿扩展专题 Ⅱ，系统剖析第 1 章确立的<strong>范式 F（Paradigm F）</strong>，从两个正交维度突破上述束缚。第一条路线取消离散量化瓶颈，让语言模型直接预测连续声学潜向量，代表系统为 <strong>MELLE、Kyutai CALM / Pocket-TTS、Microsoft VibeVoice 与 OpenBMB VoxCPM2</strong>。</p>
 <p>第二条路线则把自回归主干替换为双向<strong>吸收掩码离散扩散模型（MDM / dLLM）</strong>，代表系统包括 <strong>DIFFA / DIFFA-2、LLaDA-TTS 与 Omni-Diffusion</strong>。围绕该路线，本章还将深入剖析降低流式首包延迟的<strong>块扩散（Block Diffusion）</strong>与扩散偏好对齐算法 <strong>VRPO</strong>。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的连续流匹配、高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，第 6 章的流式与掩码 TTS，第 11 章的离线偏好优化 DPO，以及第 12 章的少步流蒸馏思想。正文采用双轨编排：<strong>§15.1～§15.3</strong> 为核心主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§15.4</strong>。本章是 <strong>MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO</strong> 的单一事实来源（SSOT）；连续时间吸收态 ELBO 的完整测度与生成器证明归口 <strong>附录 C §21.2</strong>。全部 14 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>，配套 6 段确定性试听音频由 <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a> 生成。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 0 章的连续流匹配、高斯似然与 KL 散度，第 3 章的 RVQ/FSQ 编解码器，第 6 章的流式与掩码 TTS，第 11 章的离线偏好优化 DPO，以及第 12 章的少步流蒸馏思想。正文采用双轨编排：<strong>§15.1～§15.3</strong> 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§15.4</strong>。本章系统归口 <strong>MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、DIFFA/DIFFA-2、LLaDA-TTS、Omni-Diffusion 与 VRPO</strong>；连续时间吸收态 ELBO 的完整测度与生成器证明见<a href="21_appendix-advanced-math.html#sec-21-2">附录 C §21.2</a>。全部 14 道零 GPU 纯 NumPy 实验位于 <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>，配套 6 段确定性试听音频由 <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a> 生成。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（阅读轨道 / 建议覆盖范围）"><table>
 <thead>
@@ -320,7 +394,7 @@ window.MathJax = {
 <tr>
 <td><strong>算法与架构工程师主干</strong></td>
 <td>§15.1 → §15.2（连续潜空间与 $\sigma$-VAE/LSD/非对称 VAE）→ §15.3（离散扩散、块扩散与 VRPO）→ §15.5</td>
-<td>首遍可跳过 §15.4 <code>[★★]</code> 与附录 C §21.2</td>
+<td>首遍可跳过 §15.4 [★★] 与附录 C §21.2</td>
 </tr>
 <tr>
 <td><strong>前沿研究者全章深读</strong></td>
@@ -341,7 +415,10 @@ window.MathJax = {
 <li><strong>离散 8 码本 RVQ（Mimi 默认口径，$V_q = 2{,}048$）</strong>：每码 $11\ \mathrm{bit}$，每帧承载 $8 \times 11 = 88\ \mathrm{bit}$，码率为 $12.5 \times 88 = 1{,}100\ \mathrm{bps}$。展平序列长达 $125 \times 8 = 1{,}000$ 词元；采用延迟模式需额外付出 $(8 - 1) \times 80 = 560\ \mathrm{ms}$ 对齐滞后。</li>
 <li><strong>连续高斯潜向量（CALM 语音口径，$D = 32$ 维）</strong>：每帧仅占语言模型 <strong>1 个序列位置</strong>（$10\ \mathrm{s}$ 仅 $125$ 帧，比展平离散流短 $8\times$），且零深度子网延迟。设连续潜通道信噪比为 $20\ \mathrm{dB}$（线性信噪比 $\mathrm{SNR} = 100$），由香农高斯信道容量公式可得每帧有效容量与等效码率：</li>
 </ol>
-<p id="eq-15-1" class="equation-anchor">$$C_{\mathrm{frame}} = \frac{D}{2}\log_2\!\bigl(1 + \mathrm{SNR}\bigr) = 16 \times \log_2(101) \approx 106.53\ \mathrm{bits/frame}, \qquad R_{\mathrm{cont}} = f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps} \tag{15-1}$$</p>
+<p id="eq-15-1" class="equation-anchor">$$\begin{aligned}
+C_{\mathrm{frame}} &= \frac{D}{2}\log_2\!\bigl(1 + \mathrm{SNR}\bigr) = 16 \times \log_2(101) \approx 106.53\ \mathrm{bits/frame}, \\
+R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
+\end{aligned} \tag{15-1}$$</p>
 <p>在不增加语言模型步数、也不引入多码本延迟的前提下，单个 $32$ 维连续潜向量已拥有 $1.211\times$ 于 8 码本 RVQ 的信息容量，并且保留了端到端可微的平滑流形几何。</p>
 <h3 id="sec-15-1-2">15.1.2 范式 F 的两条技术路线与跨范式坐标</h3>
 <p>跳出“离散词元 + 从左到右自回归”的双重定式后，2024～2026 年的范式 F 清晰分化出两条互补的前沿主线：</p>
@@ -410,7 +487,7 @@ window.MathJax = {
 <p><strong>本节失效边界</strong>：抛弃离散词元并不意味着“免费午餐”。若任务核心需求是极低码率通信（如 <code>&lt; 500 bps</code> 弱网语音传输）或依赖成熟文本推理引擎的无改动词表复用（直接接入标准 <code>vLLM</code> 离散采样内核），传统低帧率离散编解码器（第 3 章）在工程兼容性上依然占优；盲目改用未加噪声正则化的连续自回归架构，反而在长句上暴露出比离散采样更剧烈的漂移失稳。</p>
 </blockquote>
 <hr />
-<h2 id="sec-15-2">15.2 无分词器连续潜空间音频语言模型（SSOT：MELLE、CALM、VibeVoice、VoxCPM2）</h2>
+<h2 id="sec-15-2">15.2 无分词器连续潜空间音频语言模型（MELLE、CALM、VibeVoice、VoxCPM2）</h2>
 <p>当语言模型不再输出词表上的离散概率分布，而是直接输出连续向量 $\mathbf{z}_t \in \mathbb{R}^{D}$ 时，三个在离散模型中几乎被掩盖的数学问题会迎面扑来：第一，<strong>单峰均值回归模糊与帧停滞</strong>（为什么不能只用 $L_2$ 回归预测下一帧）；第二，<strong>开环连续暴露偏差</strong>（微小预测误差如何在几十秒后把状态推出声学流形）；第三，<strong>多峰分布采样的步数延迟</strong>（如何避免每帧跑 20 步扩散把实时率拖垮）。本节依次剖析四座里程碑系统，展示学术界与工业界如何逐一破解这三道关卡。</p>
 <h3 id="sec-15-2-1">15.2.1 连续自回归高斯似然与 MELLE 变分频谱通量（<code>arXiv:2407.08551</code>）</h3>
 <h4 id="sec-1">1. 物理直觉：为何纯 MSE 回归会陷入“模糊复读”</h4>
@@ -435,9 +512,11 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <p>当 $\boldsymbol{\mu}_t = \mathbf{0}$ 且 $\boldsymbol{\sigma}_t = \sigma_p \mathbf{1}$ 时，KL 散度严格归零。实验 <code>E15-02</code> 验证了对角公式与各向同性闭式解之间的数值偏差精确为 $0.0$。</p>
 <p>MELLE 的完整训练损失将重建回归、变分 KL、<strong>频谱通量损失</strong>与停止预测二元交叉熵组合为一体：</p>
 <p id="eq-15-4" class="equation-anchor">$$\mathcal{L}_{\mathrm{MELLE}} = \underbrace{\frac{1}{T}\sum_{t=0}^{T-1}\Big(\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_1 + \|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_2^2\Big)}_{\mathcal{L}_{\mathrm{reg}}} + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \underbrace{-\frac{\lambda_{\mathrm{flux}}}{T-1}\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1}_{\lambda_{\mathrm{flux}}\mathcal{L}_{\mathrm{flux}}} + \mathcal{L}_{\mathrm{stop}} \tag{15-4}$$</p>
-<p>实验 <code>E15-02</code> 在 $24\times 16$ 正弦演化频谱上实测：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失 $0.3532$，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 $-3.4561$、总损失降至 $-1.5601$，强力驱动自回归步向前演进。</p>
-<p>尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以精准拟合高度非高斯的声学后验分布。随后涌现的 <strong>SALAD</strong>（<code>2410.16048</code>）、<strong>DiTAR</strong>（<code>2502.03930</code>）与通用多模态混合架构 <strong>Transfusion</strong>（<code>2408.11039</code>）迈出了关键一步。</p>
-<p>它们把高斯预测头升级为<strong>逐词元或逐块条件扩散/流匹配头</strong>：宏观因果 Transformer 提取历史条件 $\mathbf{h}_m$，微观扩散小网络再以 $\mathbf{h}_m$ 为条件生成多峰连续潜块，由此打开了 VibeVoice、CALM 与 VoxCPM2 的爆发窗口。</p>
+<p>注意<a class="eq-ref" href="#eq-15-4">式 (15-4)</a> 中逐帧向量范数 $\|\cdot\|_1$ 与 $\|\cdot\|_2^2$ 均沿特征维 $D$ <strong>求和</strong>——即代码 <code>melle_composite_loss</code> 的 <code>sum(axis=-1)</code> 再对时间步 $T$ 取均值，而非对通道取均值——从而与 $\mathcal{L}_{\mathrm{KL}}$ 及 $\mathcal{L}_{\mathrm{flux}}$ 保持同一量纲。</p>
+<p>实验 <code>E15-02</code> 在 $24\times 16$ 正弦演化频谱上实测：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失高达 <strong><code>4.2101</code></strong>，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 <strong><code>-3.4561</code></strong>（精确 <code>-3.456075</code>）、总损失骤降至 <strong><code>-0.4836</code></strong>，强力驱动自回归步向前演进。</p>
+<p>尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以精准拟合高度非高斯的声学后验分布。为此，微软研究院后续推出直接继任者 <strong>FELLE</strong>（<code>arXiv:2502.11128</code>），将 MELLE 的对角高斯头替换为<strong>逐词元粗到细流匹配（Token-Wise Coarse-to-Fine Flow Matching）</strong>与动态先验条件，彻底消除单峰高斯导致的频谱模糊。</p>
+<p>同期沿连续潜扩散路线演进的还包括：以音素速率 VAE-GAN 潜扩散统一合成、零样本适配与文本语音编辑的 <strong>DiffVoice</strong>（<code>arXiv:2304.11750</code>），以及消除显式音素对齐与时长预测器的可扩展潜扩散 DiT 架构 <strong>DiTTo-TTS</strong>（<code>arXiv:2406.11427</code>，ICLR 2025）。</p>
+<p>逐词元/逐块条件扩散架构 <strong>SALAD</strong>（<code>arXiv:2410.16048</code>）、<strong>DiTAR</strong>（<code>arXiv:2502.03930</code>）与多模态 <strong>Transfusion</strong>（<code>arXiv:2408.11039</code>）更进一步：宏观因果 Transformer 提取历史条件 $\mathbf{h}_m$，微观扩散小网络再以 $\mathbf{h}_m$ 为条件生成多峰连续潜块，由此打开了 VibeVoice、CALM 与 VoxCPM2 的爆发窗口。</p>
 <h3 id="sec-15-2-2">15.2.2 $\sigma$-VAE 固定方差噪声注入与 VibeVoice 7.5 Hz 超长播客（<code>arXiv:2508.19205</code>）</h3>
 <h4 id="sec-1-2">1. 物理直觉：为何连续自回归长句会滚雪球崩溃，以及 $\sigma$-VAE 的防漂移护栏</h4>
 <p>离散语言模型在每一步采样后，输入下一步的一定是词表里某一个<strong>严格合法的码字嵌入</strong>——即便选错了词，向量本身也仍然稳稳落在训练流形之内。连续自回归模型却没有这个“安全网”：第 $t$ 步生成的潜向量 $\hat{\mathbf{z}}_t$ 只要偏离训练分布哪怕 $2\%$，被原样送入第 $t+1$ 步时就会触发轻微分布外误差，第 $t+2$ 步误差进一步放大，几十秒后就会滑出声学流形，变成金属啸叫或彻底沉默。这就是连续空间的<strong>暴露偏差漂移（Exposure-Bias Drift）</strong>。</p>
@@ -445,10 +524,10 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <figure id="fig-132" class="book-figure"><a class="figure-original" href="../figures/fig132_concept_continuous_lm_calm_vibevoice.png" title="点击查看原尺寸图"><img alt="图132 范式 F 无分词器连续潜空间两大旗舰架构对照：Kyutai CALM/Pocket-TTS 连续 Mimi-VAE + LSD 单步流头 vs. Microsoft VibeVoice 7.5 Hz 双路连续编码器 + 4 层 Next-Token Diffusion" src="../figures/fig132_concept_continuous_lm_calm_vibevoice.png" /></a><figcaption>图132 范式 F 无分词器连续潜空间两大旗舰架构对照：Kyutai CALM/Pocket-TTS 连续 Mimi-VAE + LSD 单步流头 vs. Microsoft VibeVoice 7.5 Hz 双路连续编码器 + 4 层 Next-Token Diffusion</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-132">图 132</a></strong> 时，请对照左右两翼的设计哲学：右侧 <strong>VibeVoice</strong> 将超低帧率（$7.5\ \mathrm{Hz}$）双路连续编码器送入 Qwen2.5 骨干，再以 4 层轻量逐词元扩散头建模多峰连续潜向量；左侧 <strong>Kyutai CALM / Pocket-TTS</strong> 则直接在连续 Mimi-VAE（$12.5\ \mathrm{Hz}$）上用 1 步 LSD 流映射头消除多步扩散延迟。</p>
 <h4 id="sec-2-2">2. 极小手算玩具例：开环特征值放大 vs. 噪声注入岭收缩</h4>
-<p>考虑一维零均值连续声学潜轨迹 $z_{t+1} = a z_t + u_t$，取平稳自回归系数 $a = 0.96$、信号方差 $\sigma_z^2 = 0.50$。若预测器在无噪声的干净流形上用教师强制训练，遇分布外误差产生微小正反馈增益 $\eta = 0.08$，则开环误差满足 $e_{t+1} = (a + \eta) e_t = 1.04\,e_t$。短短 $120$ 步（仅 $16\ \mathrm{s}$）后，初始单步误差会被放大 $1.04^{120} \approx 110.7$ 倍！</p>
+<p>考虑一维零均值连续声学潜轨迹 $z_{t+1} = a z_t + u_t$，取平稳自回归系数 $a = 0.96$、信号方差 $\sigma_z^2 = 0.50$。若预测器在无噪声的干净流形上用教师强制训练，遇分布外误差产生微小正反馈增益 $\eta = 0.08$，则开环误差满足 $e_{t+1} = (a + \eta) e_t = 1.04\,e_t$。短短 $120$ 步（仅 $16\ \mathrm{s}$）后，初始单步误差会被放大 $1.04^{120} \approx 110.7$ 倍。</p>
 <p>如果在编码端启用 $\sigma$-VAE，向训练输入注入方差 $\sigma_{\mathrm{inj}}^2 = 0.35^2 = 0.1225$ 的独立高斯噪声，最优最小二乘预测器自动获得维纳/岭收缩系数：</p>
 <p>$$\gamma(\sigma_{\mathrm{inj}}) = \frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 \lt  1$$</p>
-<p>只要闭环误差特征值被压到严格小于 $1$，任何单步随机预测误差都会以 $0.8353^k$ 的指数速率迅速衰减，即使生成 90 分钟长播客也稳态有界！</p>
+<p>只要闭环误差特征值被压到严格小于 $1$，任何单步随机预测误差都会以 $0.8353^k$ 的指数速率迅速衰减，即使生成 90 分钟长播客也稳态有界。</p>
 <h4 id="sec-3-2">3. 零跳步数学推导：$\sigma$-VAE、VibeVoice 3200 倍步长链与逐词元扩散头</h4>
 <p><strong>第一步：$\sigma$-VAE 编码与噪声管半径</strong>。记连续编码器输出均值为 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$。与常规 VAE 学习每个样本专属的 $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$ 不同，$\sigma$-VAE 从预设零均值高斯分布抽取全局或帧级噪声尺度 $\sigma \sim \mathcal{N}(0, C_\sigma^2)$（取幅值 $|\sigma|$），构造带噪潜表示：</p>
 <p id="eq-15-5" class="equation-anchor">$$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{15-5}$$</p>
@@ -469,7 +548,7 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <h4 id="sec-1-3">1. 物理直觉：用一步“时空传送门”取代每帧十步 ODE</h4>
 <p>VibeVoice 证明了“因果主干 + 逐帧扩散头”的高保真威力，但如果每生成一帧音频都要在扩散头上迭代 10～20 步 ODE（叠加 CFG 后高达 20～40 次前向评估 NFE），在单核 CPU 或轻端侧芯片上实时率依然吃紧。能否既享受连续潜空间的零量化失真与多峰表达力，又把逐帧扩散头压缩到 <strong>1 步前向（1 NFE）</strong>？</p>
 <p>Kyutai 提出的 <strong>CALM（Continuous Audio Language Models，<code>2509.06926</code>）</strong> 及其蒸馏出的 100M 级端侧模型 <strong>Pocket-TTS</strong> 给出了优雅解答。CALM 首先把第 3 章 Mimi 的 Split-RVQ 替换为<strong>连续 Mimi-VAE</strong>：语音端以 $24\ \mathrm{kHz} \to 12.5\ \mathrm{Hz}$（$1{,}920\times$ 压缩）输出 $32$ 维潜向量，音乐端以 $25\ \mathrm{Hz}$ 输出 $128$ 维潜向量。</p>
-<p>与此同时，CALM 移除了 Moshi 的多码本深度变换器，换用一台轻量 MLP 一致性流头，借助 Boffi 等人在 NeurIPS 2025 提出的<strong>拉格朗日自蒸馏（LSD，<code>arXiv:2505.18825</code>）</strong>，直接学习从 $\tau_{\mathrm{src}} = 0$ 一步直达 $\tau_{\mathrm{dst}} = 1$ 的双时间流映射。</p>
+<p>与此同时，CALM 移除了 Moshi 的多码本深度变换器，换用一台轻量 MLP 一致性流头，借助 Boffi 等人在随机插值流映射理论（<code>arXiv:2406.07507</code>）与 NeurIPS 2025 <strong>拉格朗日自蒸馏（LSD，<code>arXiv:2505.18825</code>）</strong>上的进展，直接学习从 $\tau_{\mathrm{src}} = 0$ 一步直达 $\tau_{\mathrm{dst}} = 1$ 的双时间流映射。</p>
 <h4 id="sec-2-3">2. 极小手算玩具例：弯曲流上的 1 步欧拉飞离 vs. LSD 一步直达</h4>
 <p>设二维弯曲流场让噪声起点 $\mathbf{x}_0$ 沿半径线性收缩且以角速度 $\omega = 2.4\ \mathrm{rad}$ 旋转的螺线飞向目标潜向量 $\mathbf{z}_t$：</p>
 <p id="eq-15-8" class="equation-anchor">$$\mathbf{x}(\tau) = \mathbf{z}_t + (1 - \tau)\,\mathbf{R}(\omega\tau)\,(\mathbf{x}_0 - \mathbf{z}_t), \qquad \tau \in [0, 1] \tag{15-8}$$</p>
@@ -492,7 +571,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <h3 id="sec-15-2-4">15.2.4 OpenBMB VoxCPM2：非对称 16 kHz→48 kHz AudioVAE V2 与 LocDiT（<code>arXiv:2606.06928</code>）</h3>
 <h4 id="sec-1-4">1. 物理直觉：为何让编码器听 16 kHz，却让解码器原生唱出 48 kHz</h4>
 <p>现实中绝大多数开源语音预训练语料与用户麦克风录音仅包含 $16\ \mathrm{kHz}$ 宽带信号（奈奎斯特带宽 $8\ \mathrm{kHz}$），但专业广播、有声书与发烧级语音助手期待 $48\ \mathrm{kHz}$ 录音室全频带输出（奈奎斯特带宽 $24\ \mathrm{kHz}$，涵括人声空气感与清脆齿擦音）。传统做法是先合成 $16\ \mathrm{kHz}$ 或 $24\ \mathrm{kHz}$ 波形，再外挂一套独立神经带宽扩展（BWE）超分模型，既增加延迟又产生级联伪影。</p>
-<p>面壁智能与清华大学开源的 <strong>VoxCPM2</strong>（Zhou 等，<code>arXiv:2606.06928</code>）提出了一种简洁却极其巧妙的结构——<strong>非对称 AudioVAE V2</strong>：编码器只按 $16\ \mathrm{kHz}$ 输入步幅下采样至 $25\ \mathrm{Hz}$ 连续潜空间，解码器却采用 <strong>3 倍深度的非对称上采样步幅链</strong>直接把同一份 $25\ \mathrm{Hz}$ 潜表示还原为 $48\ \mathrm{kHz}$ 波形，把神经带宽扩展原生融进了自编码器解码端！</p>
+<p>面壁智能与清华大学开源的 <strong>VoxCPM2</strong>（Zhou 等，<code>arXiv:2606.06928</code>）提出了一种简洁却极其巧妙的结构——<strong>非对称 AudioVAE V2</strong>：编码器只按 $16\ \mathrm{kHz}$ 输入步幅下采样至 $25\ \mathrm{Hz}$ 连续潜空间，解码器却采用 <strong>3 倍深度的非对称上采样步幅链</strong>直接把同一份 $25\ \mathrm{Hz}$ 潜表示还原为 $48\ \mathrm{kHz}$ 波形，把神经带宽扩展原生融进了自编码器解码端。</p>
 <h4 id="sec-2-4">2. 非对称步幅链算术与四阶段 2B 连续-半离散层级架构</h4>
 <p>先验算 AudioVAE V2 的精确采样率变换（对应实验 <code>E15-07</code>）：</p>
 <ul>
@@ -636,7 +715,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p><strong>本节失效边界</strong>：无分词器连续潜空间模型存在三条硬边界：第一，若未配置足够宽的 $\sigma$-VAE 训练噪声裕度（或块级扩散重锚定），开环自回归长度一旦超过数分钟，连续暴露偏差会令输出跌出解码器流形并爆发金属畸变；第二，将极高帧率（如 $25\ \mathrm{Hz}$）直接配多步 CFG 扩散头（$> 10$ NFE/帧）时，端侧 CPU 难以维持 $\mathrm{RTF} \lt  1$，必须借助块打包（如 VoxCPM2 $6.25\ \mathrm{Hz}$）或单步 LSD 蒸馏（如 CALM / Pocket-TTS）；第三，非对称 $16\ \mathrm{kHz}\to 48\ \mathrm{kHz}$ 超分本质是生成式先验补全，对训练分布外的高频乐器泛音或特殊声学指纹无法保证物理保真还原。</p>
 </blockquote>
 <hr />
-<h2 id="sec-15-3">15.3 吸收掩码离散扩散音频与全模态模型及 VRPO 偏好对齐（SSOT：DIFFA-2、LLaDA-TTS、Omni-Diffusion、VRPO）</h2>
+<h2 id="sec-15-3">15.3 吸收掩码离散扩散音频与全模态模型及 VRPO 偏好对齐（DIFFA-2、LLaDA-TTS、Omni-Diffusion、VRPO）</h2>
 <p>如果说 §15.2 打破的是“离散词元”前提，本节要打破的则是“严格从左到右自回归”前提。在语音理解、长句并行合成与局部音频编辑中，声学信号天生具有双向依赖——句尾语调牵动句首重音，句中换词需同时贴合左右两端的协同发音过渡。</p>
 <p><strong>吸收掩码离散扩散模型（MDM / dLLM）</strong>以双向 Transformer 为主干，把生成重构为从全 <code>[MASK]</code> 画布出发的多步并行解蔽，并迅速落地至音频理解（<strong>DIFFA / DIFFA-2</strong>）、语音合成与编辑（<strong>LLaDA-TTS</strong>）及图文音统一全模态（<strong>Omni-Diffusion</strong>）。</p>
 <h3 id="sec-15-3-1">15.3.1 吸收态 <code>[MASK]</code> 前向加噪、余弦调度与并行置信度重掩码</h3>
@@ -645,19 +724,19 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <figure id="fig-133" class="book-figure"><a class="figure-original" href="../figures/fig133_concept_discrete_diffusion_diffa.png" title="点击查看原尺寸图"><img alt="图133 吸收掩码离散扩散音频与全模态模型架构（DIFFA-2、LLaDA-TTS 与 Omni-Diffusion）：双向 dLLM 并行解蔽、双语义-声学适配器与块扩散因果 KV 缓存拓扑" src="../figures/fig133_concept_discrete_diffusion_diffa.png" /></a><figcaption>图133 吸收掩码离散扩散音频与全模态模型架构（DIFFA-2、LLaDA-TTS 与 Omni-Diffusion）：双向 dLLM 并行解蔽、双语义-声学适配器与块扩散因果 KV 缓存拓扑</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-133">图 133</a></strong> 时，注意三条核心数据通路的互补性：上层为 <strong>DIFFA-2</strong> 的双语义-声学适配器对接双向 LLaDA 理解骨干；中层为 <strong>LLaDA-TTS</strong> 冻结编辑区间外上下文、在双向注意力下原位填空的机制；下层则展示<strong>块扩散</strong>如何以块间因果掩码与块内双向掩码同时赢得 KV 缓存与局域并行。</p>
 <h4 id="sec-2-5">2. 极小手算玩具例：前向留存概率、ELBO 权重与多步解蔽增益</h4>
-<p>遵循全书符号规范 <code>N1–N2</code>：<strong>连续扩散时间一律记为 $\tau \in (0, 1]$</strong>，序列词元位置记为 $i \in \{1, \dots, L\}$，避免与离散帧步 $t$ 混淆。对比两种常用留存概率调度（$\alpha_\tau$ 从 $\alpha_0 = 1$ 单调降至 $\alpha_1 = 0$）：</p>
+<p>遵循全书符号规范 <code>N1–N2</code>：<strong>连续扩散时间一律记为 $\tau \in (0, 1]$</strong>，序列词元位置记为 $i \in \{1, \dots, L\}$，避免与离散帧步 $t$ 混淆。需要留意时间方向约定：§15.2.3 连续流匹配沿 $\tau = 0$（噪声）$\to \tau = 1$（数据）演化，而本节吸收态离散扩散沿前向加噪文献惯例取 $\tau = 0$（洁净词元）$\to \tau = 1$（全掩码态 $[\mathrm{M}]$），与<a href="21_appendix-advanced-math.html#sec-21-2">附录 C §21.2</a>一致，留存概率统一记为 $\bar{\alpha}_\tau$（从 $\bar{\alpha}_0 = 1$ 单调降至 $\bar{\alpha}_1 = 0$）。对比两种常用调度：</p>
 <ol>
-<li><strong>线性调度</strong>：$\alpha_\tau = 1 - \tau$，导数 $\alpha'_\tau = -1$。在 $\tau = 0.25$ 处，掩码率为 $1 - \alpha_{0.25} = 0.25$，连续时间 ELBO 权重 $w(\tau) = -\alpha'_\tau / (1 - \alpha_\tau) = 1 / 0.25 = 4.0$。</li>
-<li><strong>余弦调度</strong>：$\alpha_\tau = \cos\!\bigl(\frac{\pi}{2}\tau\bigr)$，导数 $\alpha'_\tau = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau\bigr)$。在 $\tau = 0.25$ 处，留存率高达 $\cos(\pi/8) \approx 0.9239$，掩码率仅 $0.0761$，权重 $w(0.25) \approx 7.8969$；在 $\tau = 0.50$ 处，掩码率仅 $1 - \frac{\sqrt{2}}{2} \approx 0.2929$。可见余弦调度在低噪声段（$\tau$ 较小）保留了更细腻的局部声学细化预算，避免了线性调度在收尾阶段过早耗尽解蔽步数（对应实验 <code>E15-08</code>）。</li>
+<li><strong>线性调度</strong>：$\bar{\alpha}_\tau = 1 - \tau$，导数 $\bar{\alpha}'_\tau = -1$。在 $\tau = 0.25$ 处，掩码率为 $1 - \bar{\alpha}_{0.25} = 0.25$，连续时间 ELBO 权重 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / 0.25 = 4.0$。</li>
+<li><strong>余弦调度</strong>：$\bar{\alpha}_\tau = \cos\!\bigl(\frac{\pi}{2}\tau\bigr)$，导数 $\bar{\alpha}'_\tau = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau\bigr)$。在 $\tau = 0.25$ 处，留存率高达 $\cos(\pi/8) \approx 0.9239$，掩码率仅 $0.0761$，权重 $w(0.25) \approx 7.8969$；在 $\tau = 0.50$ 处，掩码率仅 $1 - \frac{\sqrt{2}}{2} \approx 0.2929$。可见余弦调度在低噪声段（$\tau$ 较小）保留了更细腻的局部声学细化预算，避免了线性调度在收尾阶段过早耗尽解蔽步数（对应实验 <code>E15-08</code>）。</li>
 </ol>
 <h4 id="sec-3-5">3. 零跳步数学推导：吸收态前向核、连续时间 ELBO 与并行置信度重掩码</h4>
 <p>设干净离散词元序列为 $\mathbf{x}_0 = (x_{0,1}, \dots, x_{0,L}) \in \mathcal{V}^L$，扩充吸收掩码态 $[\mathrm{M}]$ 得到词表 $\mathcal{V}_{\mathrm{M}} = \mathcal{V} \cup \{[\mathrm{M}]\}$。</p>
-<p><strong>第一步：独立坐标吸收态马尔可夫前向核</strong>。在扩散时间 $\tau \in (0, 1]$，每个词元以留存概率 $\alpha_\tau$ 保持原值，以掩码概率 $1 - \alpha_\tau$ 落入吸收态 $[\mathrm{M}]$：</p>
-<p id="eq-15-13" class="equation-anchor">$$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \alpha_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \alpha_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{15-13}$$</p>
-<p><strong>第二步：条件连续时间负 ELBO 目标（完整连续时间马尔可夫链证明见附录 C §21.2）</strong>。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按<a class="eq-ref" href="#eq-15-13">式 (15-13)</a> 加噪得 $\mathbf{r}_\tau$。连续时间吸收态扩散的变分负对数似然上界收敛为极其简洁的<strong>加权掩码交叉熵</strong>：</p>
-<p id="eq-15-14" class="equation-anchor">$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\alpha'_\tau}{1 - \alpha_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{15-14}$$</p>
-<p><strong>退化极限与数值自检</strong>：代入线性调度 $\alpha_\tau = 1 - \tau$，权重恰好化简为 $-\alpha'_\tau / (1 - \alpha_\tau) = 1 / \tau$——这正是 LLaDA、DIFFA-2 与 LLaDA-TTS 的核心训练公式！直观上，随机掩码下期望被掩盖的词元数正比于 $\tau$，乘以 $1/\tau$ 恰好抵消掩码数量缩放，使每个扩散时间尺度对总似然界的贡献严格平衡（进阶选读 §15.4.1 将证明该界在贝叶斯最优去噪器下与真实联合负对数似然精确零间隙相等）。</p>
-<p><strong>第三步：反向并行解蔽与置信度/负熵重掩码（ReMDM）</strong>。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$。</p>
+<p><strong>第一步：独立坐标吸收态马尔可夫前向核</strong>。在扩散时间 $\tau \in (0, 1]$，每个词元以留存概率 $\bar{\alpha}_\tau$ 保持原值，以掩码概率 $1 - \bar{\alpha}_\tau$ 落入吸收态 $[\mathrm{M}]$：</p>
+<p id="eq-15-13" class="equation-anchor">$$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{15-13}$$</p>
+<p><strong>第二步：条件连续时间负 ELBO 目标（完整证明见<a href="21_appendix-advanced-math.html#sec-21-2">附录 C §21.2</a>）</strong>。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按<a class="eq-ref" href="#eq-15-13">式 (15-13)</a> 加噪得 $\mathbf{r}_\tau$。由 <strong>MDLM</strong>（Sahoo 等，NeurIPS 2024，<code>arXiv:2406.07524</code>，Apache-2.0）系统化简的 Rao-Blackwellized 连续时间吸收态变分下界收敛为简洁的<strong>加权掩码交叉熵</strong>：</p>
+<p id="eq-15-14" class="equation-anchor">$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{15-14}$$</p>
+<p><strong>退化极限与数值自检</strong>：代入线性调度 $\bar{\alpha}_\tau = 1 - \tau$，权重恰好化简为 $-\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / \tau$——这正是 8B 开源掩码扩散语言模型基座 <strong>LLaDA</strong>（Nie 等，<code>arXiv:2502.09992</code>，MIT）以及构建于其上的 DIFFA-2 与 LLaDA-TTS 的核心训练公式。直观上，随机掩码下期望被掩盖的词元数正比于 $\tau$，乘以 $1/\tau$ 恰好抵消掩码数量缩放，使每个扩散时间尺度对总似然界的贡献严格平衡（进阶选读 §15.4.1 将证明该界在贝叶斯最优去噪器下与真实联合负对数似然精确零间隙相等）。</p>
+<p><strong>第三步：反向并行解蔽与置信度/负熵重掩码（ReMDM，<code>arXiv:2503.00307</code>）</strong>。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$；Wang 等人提出的 <strong>ReMDM</strong> 进一步允许对已解蔽但低置信的词元执行迭代重掩码纠错，解锁推理期算力扩展（Inference-Time Scaling）。</p>
 <p>在第 $s$ 步从 $\tau_{\mathrm{src}} = \tau_{s-1}$ 推进至 $\tau_{\mathrm{dst}} = \tau_s$ 时，双向 Transformer 仅做 <strong>1 次前向</strong>即可并行输出全部当前掩码集合 $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$ 的后验分布 $p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$：</p>
 <ol>
 <li>对所有 $i \in \mathcal{M}_s$，以温度 $T_{\mathrm{temp}}$（或核采样 top-$p$）采样候选词元 $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$；</li>
@@ -665,17 +744,17 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </ol>
 <p id="eq-15-15" class="equation-anchor">$$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}}), \qquad \mathrm{Score}_i^{\mathrm{ent}} = -H_i \tag{15-15}$$</p>
 <ol start="3">
-<li>依据调度目标剩余掩码数 $\lfloor L' (1 - \alpha_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。</li>
+<li>依据调度目标剩余掩码数 $\lfloor L' (1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。</li>
 </ol>
 <p>为什么步数过少会触发严重语音毛刺？因为同一轮中并行解蔽的所有词元彼此<strong>条件独立采样</strong>——若 $S = 1$ 或 $S = 2$，相邻两个声学帧在看不到彼此结果的情况下同时落子，极易拼出不合法的共振峰跳变与音节断裂。</p>
 <p>实验 <code>E15-09</code> 在 64 帧局部耦合序列上给出清晰的步数相变：置信度解蔽准确率随 $S$ 从 <code>47.79%</code>（$S=1$）、<code>72.40%</code>（$S=2$）跃升至 <code>99.09%</code>（$S=4$）、<code>99.61%</code>（$S=8$）与 <code>100.00%</code>（$S=16$）。同等 8 步下，置信度（<code>99.61%</code>）与负熵（<code>85.03%</code>）均大幅领先随机解蔽（<code>69.01%</code>）。</p>
 <figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures/fig73_ch15_masked_diffusion_steps.png" title="点击查看原尺寸图"><img alt="图73 吸收掩码离散扩散步数精度曲线与调度对比：左图对比 1～16 步并行解蔽下置信度、负熵与随机策略的准确率爬升，右图对比线性与余弦调度的留存概率及 ELBO 权重分布" src="../figures/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>图73 吸收掩码离散扩散步数精度曲线与调度对比：左图对比 1～16 步并行解蔽下置信度、负熵与随机策略的准确率爬升，右图对比线性与余弦调度的留存概率及 ELBO 权重分布</figcaption></figure>
-<p>读<strong><a class="fig-ref" href="#fig-73">图 73</a></strong> 时，左图展示了 $S = 2 \to 4 \to 8$ 之间的陡峭精度爬坡，说明局部耦合词元只需少量迭代即可建立双向上下文一致性；右图对比了线性与余弦调度的掩码率及权重曲线，解释为何余弦调度在低噪声收尾区提供更细致的精修步数。</p>
+<p>读<strong><a class="fig-ref" href="#fig-73">图 73</a></strong> 时，左图展示了 $S = 2 \to 4 \to 8$ 之间的陡峭精度爬坡，说明局部耦合词元只需少量迭代即可建立双向上下文一致性；右图精确绘制了线性 $\bar{\alpha}_{\mathrm{lin}}(\tau) = 1 - \tau$ 与余弦 $\bar{\alpha}_{\mathrm{cos}}(\tau) = \cos(\frac{\pi}{2}\tau)$（$\tau = 0.5$ 时掩码率 <code>0.2929</code>，与 <code>E15-08</code> 一致）的留存率及权重曲线，解释为何余弦调度在低噪声收尾区提供更细致的精修步数。</p>
 <h3 id="sec-15-3-2">15.3.2 块扩散流式 KV 缓存与三大旗舰：DIFFA-2、LLaDA-TTS 与 Omni-Diffusion</h3>
 <h4 id="sec-1-6">1. 块扩散（Block Diffusion）：打破全序列扩散的流式延迟僵局</h4>
 <p>标准全序列离散扩散面临两道生产死穴：第一，所有 $L$ 个位置都参与双向自注意力，每一步都会改动上下文，导致常规自回归的 <strong>KV 缓存完全失效</strong>，总注意力计算量高达 $S_{\mathrm{full}}(L_p + L)^2$；第二，必须等整句全部 $S_{\mathrm{full}}$ 步解蔽完毕才能吐出第 1 帧可播放音频，导致首包音频延迟（TTFA）等于整句生成时长，且无法支持开放式不定长流式输出。</p>
-<p><strong>块扩散（Block Diffusion）</strong>在自回归与全序列扩散之间切出一条黄金折中：将目标序列切分为连续定长块 $\mathrm{Blk}_1, \dots, \mathrm{Blk}_{N_b}$，每块宽 $B_{\mathrm{blk}}$ 个词元。</p>
-<p><strong>块间采用严格因果注意力</strong>，已解蔽的历史块 $\mathrm{Blk}_{\lt b}$ 像自回归一样永久冻结于 KV 缓存；<strong>当前活跃块 $\mathrm{Blk}_b$ 内部保持双向注意力</strong>，并行执行 $S_{\mathrm{blk}}$ 步解蔽，首块一旦定稿立即送入流式声码器出声！</p>
+<p><strong>块扩散（Block Diffusion / BD3-LM</strong>，<code>arXiv:2503.09573</code>）由 Arriola 等人于 ICLR 2025 提出（Apache-2.0），在自回归与全序列扩散之间切出一条黄金折中：将目标序列切分为连续定长块 $\mathrm{Blk}_1, \dots, \mathrm{Blk}_{N_b}$，每块宽 $B_{\mathrm{blk}}$ 个词元。</p>
+<p><strong>块间采用严格因果注意力</strong>，已解蔽的历史块 $\mathrm{Blk}_{\lt b}$ 像自回归一样永久冻结于 KV 缓存；<strong>当前活跃块 $\mathrm{Blk}_b$ 内部保持双向注意力</strong>，并行执行 $S_{\mathrm{blk}}$ 步解蔽，首块一旦定稿立即送入流式声码器出声。</p>
 <p>对比三种架构的总注意力计算对数（记提示长为 $L_p$，生成总长为 $L = N_b B_{\mathrm{blk}}$）：</p>
 <p id="eq-15-16" class="equation-anchor">$$\begin{aligned}
 \mathcal{C}_{\mathrm{full}} &= S_{\mathrm{full}}\,(L_p + L)^2, \\
@@ -683,8 +762,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \mathcal{C}_{\mathrm{AR}} &= \sum_{t=0}^{L - 1} \bigl(L_p + t + 1\bigr)
 \end{aligned} \tag{15-16}$$</p>
 <p><strong>双极限自检（实验 <code>E15-11</code>）</strong>：令 $B_{\mathrm{blk}} = 1$、$S_{\mathrm{blk}} = 1$，<a class="eq-ref" href="#eq-15-16">式 (15-16)</a> 的 $\mathcal{C}_{\mathrm{block}}$ 精确退化为纯自回归 $\mathcal{C}_{\mathrm{AR}}$（误差 <code>0.0</code>）；令 $B_{\mathrm{blk}} = L$、$S_{\mathrm{blk}} = S_{\mathrm{full}}$ 且 $L_p = 0$，它又精确退化为全序列扩散 $\mathcal{C}_{\mathrm{full}}$（误差 <code>0.0</code>）。</p>
-<p>在 $L = 128$ 帧（$12.5\ \mathrm{Hz}$ 约 $10.2\ \mathrm{s}$）、提示 $L_p = 32$ 的流式任务上，相比 $32$ 步全序列扩散，取 $B_{\mathrm{blk}} = 16$（每块 $1.28\ \mathrm{s}$）、$S_{\mathrm{blk}} = 4$ 的块扩散将 TTFA 从 <strong><code>455.68 ms</code></strong> 压至 <strong><code>17.23 ms</code></strong>（加速 <strong><code>26.45×</code></strong>），并借 KV 缓存复用把总注意力计算削减 <strong><code>15.38×</code></strong>！</p>
-<h4 id="sec-2-6">2. 三大离散扩散旗舰架构剖析（SSOT）</h4>
+<p>在 $L = 128$ 帧（$12.5\ \mathrm{Hz}$ 约 $10.2\ \mathrm{s}$）、提示 $L_p = 32$ 的流式任务上，相比 $32$ 步全序列扩散，取 $B_{\mathrm{blk}} = 16$（每块 $1.28\ \mathrm{s}$）、$S_{\mathrm{blk}} = 4$ 的块扩散将 TTFA 从 <strong><code>455.68 ms</code></strong> 压至 <strong><code>17.23 ms</code></strong>（加速 <strong><code>26.45×</code></strong>），并借 KV 缓存复用把总注意力计算削减 <strong><code>15.38×</code></strong>。</p>
+<h4 id="sec-2-6">2. 三大离散扩散旗舰架构剖析</h4>
 <ol>
 <li><strong>DIFFA（<code>arXiv:2507.18452</code>）与 DIFFA-2（<code>arXiv:2601.23161</code>）——离散扩散通用音频理解</strong>：
    - 将冻结的 <strong>Whisper-Large-V3</strong> 编码器接入 <strong>LLaDA-8B</strong> 双向掩码离散扩散骨干。
@@ -693,16 +772,16 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>LLaDA-TTS（<code>arXiv:2603.26364</code>，BRVoice）——固定步数并行合成与零样本词级语音编辑</strong>：
    - <strong>AR 到 dLLM 无缝迁移</strong>：直接以自回归 <strong>CosyVoice 3（<code>Qwen2-0.5B</code>）</strong> 权重初始化，工作于 $25\ \mathrm{Hz}$ 单码本 FSQ 语音词元（$3^8 = 6{,}561$ 词表），把下三角因果掩码替换为全双向自注意力（仅掩蔽填充位），大幅降低从零预训练成本。
    - <strong>固定 $S = 64$ 步解耦时长与延迟</strong>：无论合成 3 秒短句还是 15 秒长句，均在固定 $64$ 步并行解蔽内经线性调度、温度核采样与 top-$K$ 置信度选择收束，再送入 CosyVoice 声码器还原 $24\ \mathrm{kHz}$ 波形。
-   - <strong>原生零样本词级语音编辑（插、删、替零重训）</strong>：研究发现特定内部注意力头（如 <code>L16-H2</code> 与 <code>L11-H5</code>）精确承载了文本词与语音词元的跨模态对齐。执行编辑时，系统先借这些对齐头定位目标词的语音词元跨度，再向外各扩展一段<strong>协同发音边界裕量</strong>——替换任务两侧各扩 <strong>$C = 5$ 个词元</strong>，插入与删除任务各扩 <strong>$S = 3$ 个词元</strong>——随后冻结区间外全部声学词元，仅对带裕量的掩码区间跑常规双向解蔽，实现零接缝原位换词！实验 <code>E15-10</code> 复现了 $[40, 52)$ 词跨度配 $C=5$ 裕量（共 $22$ 个掩码词元）的编辑流程，外部改动数严格为 <strong><code>0</code></strong>，区间填充准确率达 <strong><code>100%</code></strong>。</li>
+   - <strong>原生零样本词级语音编辑（插、删、替零重训）</strong>：研究发现特定内部注意力头（如 <code>L16-H2</code> 与 <code>L11-H5</code>）精确承载了文本词与语音词元的跨模态对齐。执行编辑时，系统先借这些对齐头定位目标词的语音词元跨度，再向外各扩展一段<strong>协同发音边界裕量</strong>——替换任务两侧各扩 <strong>$C = 5$ 个词元</strong>，插入与删除任务各扩 <strong>$S = 3$ 个词元</strong>——随后冻结区间外全部声学词元，仅对带裕量的掩码区间跑常规双向解蔽，实现零接缝原位换词。实验 <code>E15-10</code> 复现了 $[40, 52)$ 词跨度配 $C=5$ 裕量（共 $22$ 个掩码词元）的编辑流程，外部改动数严格为 <strong><code>0</code></strong>，区间填充准确率达 <strong><code>100%</code></strong>。</li>
 <li><strong>Omni-Diffusion（<code>arXiv:2603.06577</code>）——首个统一图文音多模态离散扩散全模态模型</strong>：
    - 以 <strong>Dream-7B-Instruct</strong> 双向 dLLM 为共享底座，统一接管文本 BPE、视觉 <strong>MAGViT-v2</strong> 离散词元，以及语音理解 <strong>SenseVoiceSmall</strong> 与语音生成 <strong>GLM-4-Voice</strong> 离散词元，成为首个完全无自回归解码器的任意到任意（Any-to-Any）离散扩散全模态模型。
    - <strong>衰减尾填充掩码（Attenuated Tail-Pad Masking）</strong>：为防止变长多模态序列在训练期过度拟合尾部 <code>[PAD]</code> 词元，系统对尾部填充位的掩码损失显式乘以精确衰减系数 <strong>$\gamma = 0.6$</strong>。
-   - <strong>负熵解码与防两端向内坍缩的位置惩罚</strong>：双向扩散在长序列上极易同时从句首和句尾向中间推进解蔽，导致两股生成流在序列中段碰撞出语法或韵律接缝。Omni-Diffusion 在负熵得分上叠加尾段<strong>位置惩罚</strong>（基准权重 <strong>$\gamma_p = 0.5$</strong>，作用于末尾 $N^T = L - 100$ 个词元），配合对话控制符预填充（Special Token Pre-Infilling），引导序列呈现健康的全局到局部展开：</li>
+   - <strong>负熵解码与防两端向内坍缩的位置惩罚</strong>：双向扩散在长序列上极易同时从句首和句尾向中间推进解蔽，导致两股生成流在序列中段碰撞出语法或韵律接缝。Omni-Diffusion 在负熵得分上叠加尾段<strong>位置惩罚</strong>，采用零基索引 $i \in \{0, \dots, L-1\}$ 并以权重 <strong>$\gamma_p = 0.5$</strong> 作用于末尾 $N^T = L - 100$ 个词元，配合对话控制符预填充（Special Token Pre-Infilling），引导序列呈现健康的全局到局部展开：</li>
 </ol>
-<p id="eq-15-17" class="equation-anchor">$$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\gamma_p\,\frac{i}{L} \tag{15-17}$$</p>
+<p id="eq-15-17" class="equation-anchor">$$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\gamma_p\,\frac{i}{L}, \qquad i \in \{0, \dots, L - 1\} \tag{15-17}$$</p>
 <p>实验 <code>E15-10</code> 在 $L = 140$ 序列上实测：启用 $\gamma_p = 0.5$ 后，末尾 40 个词元的平均解蔽轮次由无惩罚时的第 <strong><code>4.725</code></strong> 步平稳后移至第 <strong><code>7.900</code></strong> 步，有效抑制了尾端抢跑与中段碰撞。</p>
-<p>在语音识别侧，还有音频条件掩码扩散模型 <strong>Whisper-LLaDA</strong>（<code>2509.16622</code>）以及采用<strong>均匀随机转移</strong>（非吸收态掩码）的 26B MoE 语音识别模型 <strong>DiffusionGemma ASR</strong>（<code>2607.13013</code>），共同拓宽了非自回归语音语言模型的生态边界。</p>
-<p>为便于横向查阅，下表收束本章 SSOT 归口的七大范式 F 代表系统规格总账（所有参数均经一手论文核验）：</p>
+<p>在语音识别与高效离散扩散主干侧，有两项需明确区分的前沿进展：其一是剑桥大学提出的音频条件掩码扩散语音识别与反思精炼模型 <strong>Whisper-LLaDA</strong>（Wang 等，<code>arXiv:2509.16622</code>）；其二是 Google DeepMind 发布的 <strong>DiffusionGemma</strong>（<code>arXiv:2608.00146</code>），采用总参 <strong>25.2B / 激活 3.8B</strong> MoE 离散扩散主干，单张 H100 推理吞吐约 <code>1,500 tok/s</code>，而 Khurdula 等人（<code>arXiv:2607.13013</code>）在此冻结离散扩散主干之上构建了音频原生语音识别适配模型 <code>diffusion-gemma-asr-small</code>。</p>
+<p>为便于横向查阅，下表收束本章归口的七大范式 F 代表系统规格总账（所有参数均经一手论文核验）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（系统名称与 arXiv / 采样率与帧率）"><table>
 <thead>
 <tr>
@@ -773,74 +852,146 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-15-3-3">15.3.3 VRPO：离散扩散反义 ELBO 方差缩减偏好优化（SSOT）</h3>
+<h3 id="sec-15-3-3">15.3.3 VRPO：离散扩散反义 ELBO 方差缩减偏好优化</h3>
 <blockquote>
-<p><strong>单一事实来源跨章分工声明</strong>：第 11 章（§11.3～§11.4）已系统建立自回归与流匹配音频模型的强化学习与偏好优化体系（DPO、SimPO、KTO、GRPO、GSPO、DiffRO、MGRD 与 DuplexPO）。离散扩散模型不存在精确的逐词元自回归对数似然，无法直接套用标准 DPO；其专属的<strong>方差缩减偏好优化（VRPO，DIFFA-2，<code>arXiv:2601.23161</code>）</strong>唯一归口本节剖析，底层连续时间 ELBO 证明见 <strong>附录 C §21.2</strong>。</p>
+<p><strong>跨章分工声明</strong>：<a href="11_pretraining-data-rl.html">第 11 章 §11.3～§11.4</a> 已系统建立自回归与流匹配音频模型的强化学习与偏好优化体系（DPO、SimPO、KTO、GRPO、GSPO、DiffRO、MGRD 与 DuplexPO）。离散扩散模型缺乏精确的逐词元自回归对数似然，无法直接套用标准 DPO；由 <strong>LLaDA 1.5</strong>（Zhu 等，<code>arXiv:2505.19223</code>）率先提出并被 <strong>DIFFA-2</strong>（<code>arXiv:2601.23161</code>）引入音频对齐的<strong>方差缩减偏好优化（VRPO）</strong>集中在本节剖析，底层连续时间 ELBO 证明见<a href="21_appendix-advanced-math.html#sec-21-2">附录 C §21.2</a>。</p>
 </blockquote>
 <h4 id="sec-1-7">1. 物理与统计直觉：为何把含噪 ELBO 塞进 DPO 会既“抖动”又“跑偏”</h4>
 <p>回忆第 11 章 §11.3 的 DPO 目标：给定音频提示 $\mathbf{x}$ 与偏好对 $(\mathbf{y}_w, \mathbf{y}_l)$（$\mathbf{y}_w$ 胜出、$\mathbf{y}_l$ 落败），DPO 依赖策略相对参考模型的精确对数似然比 $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$ 之差。</p>
 <p>然而双向离散扩散模型缺乏闭式 $\ln \pi_\theta(\mathbf{y} \mid \mathbf{x})$，只能借随机扩散时间 $\tau$ 与掩码 $\mathbf{m}$ 构造蒙特卡洛 <strong>ELBO 估计量</strong> $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$。</p>
 <p>这里潜藏着一个关键统计陷阱：<strong>即便 $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ 对真实 ELBO 无偏，代入严格凸函数 $f(z) = -\ln\sigma(z) = \ln(1 + e^{-z})$ 后，由琴生不等式必然引发系统性正向偏差</strong>：</p>
-<p id="eq-15-18" class="equation-anchor">$$\mathbb{E}\!\bigl[-\ln\sigma(\beta\,\hat{\Delta})\bigr] > -\ln\sigma\!\bigl(\beta\,\mathbb{E}[\hat{\Delta}]\bigr) \tag{15-18}$$</p>
-<p>二阶泰勒展开立即揭示，这种非线性偏差与梯度的随机抖动都正比于估计量的方差 $\mathrm{Var}(\hat{\Delta})$！当训练步数宝贵、每条样本只允许做少量蒙特卡洛前向（例如总预算 $N_{\mathrm{mc}} = 8$ 次）时，朴素采样会让方差暴涨、偏好边界漂移甚至训练发散。<strong>VRPO（Variance-Reduced Preference Optimization）</strong> 通过两根支柱从根源上压碎方差。</p>
+<p id="eq-15-18" class="equation-anchor">$$\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta})\bigr] > -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}]\bigr) \tag{15-18}$$</p>
+<p>二阶泰勒展开表明，这种非线性偏差与梯度的随机抖动都正比于估计量的方差 $\mathrm{Var}(\hat{\Delta})$。当训练步数宝贵、每条样本只允许做少量蒙特卡洛前向（例如总预算 $N_{\mathrm{mc}} = 8$ 次）时，朴素采样会让方差暴涨、偏好边界漂移甚至训练发散。<strong>VRPO（Variance-Reduced Preference Optimization）</strong>通过两根支柱从根源上压缩方差。</p>
 <h4 id="sec-2-7">2. 极小手算玩具例：反义配对如何凭空消灭一半以上方差</h4>
 <p>设某蒙特卡洛估计量 $X$ 在随机时间 $\tau \in (0, 1]$ 上单调递减，即 $\tau$ 越大上下文越稀薄、策略相对参考的优势越小，记作 $X(\tau) = 1 - \tau$，单次抽样方差为 $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$。</p>
 <ol>
 <li><strong>两次独立抽样平均</strong>：$\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_1) + X(\tau_2))$，方差减半为 $\frac{1}{24} \approx 0.0417$。</li>
-<li><strong>反义配对（Antithetic Pairing）</strong>：令 $\tau_2 = 1 - \tau_1$，构造 $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$！因为两次抽样呈负相关（$\rho = -1$），组合方差 $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ 直接坍缩为 <strong><code>0</code></strong>！在真实的含随机掩码扩散 ELBO 中，$\rho$ 虽不至于达到 $-1$，但仍能稳定落在强烈负相关区间（如 $\rho \approx -0.48$），零额外算力即可斩断近半方差。</li>
+<li><strong>反义配对（Antithetic Pairing）</strong>：令 $\tau_2 = 1 - \tau_1$，构造 $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$。因为两次抽样呈负相关（$\rho = -1$），组合方差 $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ 直接坍缩为 <strong><code>0</code></strong>。在真实的含随机掩码扩散 ELBO 中，$\rho$ 虽不至于达到 $-1$，但仍能稳定落在强烈负相关区间（如 $\rho \approx -0.48$），零额外算力即可斩断近半方差。</li>
 </ol>
 <h4 id="sec-3-6">3. 零跳步数学推导：DPO-ELBO 解析梯度、最优预算分配与反义估计量</h4>
-<p><strong>第一步：DPO-ELBO 目标与精确解析梯度</strong>。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_k \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_k) = -\alpha'_{\tau_k} / (1 - \alpha_{\tau_k})$，则条件 ELBO 估计为：</p>
+<p><strong>第一步：DPO-ELBO 目标与精确解析梯度</strong>。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_k \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_k) = -\bar{\alpha}'_{\tau_k} / (1 - \bar{\alpha}_{\tau_k})$，则条件 ELBO 估计为：</p>
 <p id="eq-15-19" class="equation-anchor">$$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_k)\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_k}\bigr) \tag{15-19}$$</p>
 <p>记策略与冻结参考模型的 ELBO 净优势差为 $\hat{\Delta}_{\mathrm{ELBO}} = \bigl(\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)\bigr) - \bigl(\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l)\bigr)$，则离散扩散的 DPO-ELBO 损失为：</p>
-<p id="eq-15-20" class="equation-anchor">$$\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln \sigma\!\bigl(\beta\,\hat{\Delta}_{\mathrm{ELBO}}\bigr) = \ln\!\bigl(1 + \exp(-\beta\,\hat{\Delta}_{\mathrm{ELBO}})\bigr) \tag{15-20}$$</p>
+<p id="eq-15-20" class="equation-anchor">$$\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln \sigma\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr) = \ln\!\bigl(1 + \exp(-\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr) \tag{15-20}$$</p>
 <p>下面逐步推导<a class="eq-ref" href="#eq-15-20">式 (15-20)</a> 对策略第 $k$ 次实现、第 $i$ 位、第 $v$ 维词表 logits $u_{k,i,v}^{(w)}$（胜出）与 $u_{k,i,v}^{(l)}$（落败）的精确解析梯度。</p>
 <p>利用 $\frac{\mathrm{d}}{\mathrm{d}z}\ln(1 + e^{-z}) = -(1 - \sigma(z))$ 与 $\frac{\partial \ln p_\theta(y_i)}{\partial u_{k,i,v}} = \mathbb{I}[v = y_i] - p_\theta(v)$，链式法则给出：</p>
 <p id="eq-15-21" class="equation-anchor">$$\begin{aligned}
-\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta\,\bigl(1 - \sigma(\beta\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_k})\Bigr), \\
-\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta\,\bigl(1 - \sigma(\beta\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_k})\Bigr)
+\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(w)}} &= -\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(w)}\,\Bigl(\mathbb{I}[v = y_{w,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{w,\tau_k})\Bigr), \\
+\frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_k})\Bigr)
 \end{aligned} \tag{15-21}$$</p>
 <p>实验 <code>E15-12</code> 对<a class="eq-ref" href="#eq-15-21">式 (15-21)</a> 的全部胜出与落败梯度分量执行中心有限差分校验，最大偏差低至 <strong><code>8.79e-11</code></strong>，确认推导精确无误。</p>
 <p><strong>第二步：VRPO 支柱一——全方差定理证明 $n_{\mathrm{mask}} = 1$ 最优</strong>。设总前向预算固定为 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$：抽取 $n_\tau$ 个独立时间 $\tau_j$，每个时间点下再抽 $n_{\mathrm{mask}}$ 个独立掩码。</p>
 <p>记条件期望 $\mu(\tau) = \mathbb{E}[Z \mid \tau]$、条件方差 $v(\tau) = \mathrm{Var}(Z \mid \tau)$，应用全方差定律展开样本均值 $\bar{Z}_{n_\tau, n_{\mathrm{mask}}}$ 的总方差：</p>
 <p id="eq-15-22" class="equation-anchor">$$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{15-22}$$</p>
-<p>仔细审视<a class="eq-ref" href="#eq-15-22">式 (15-22)</a> 的右端：在固定总预算 $N_{\mathrm{mc}}$ 下，第二项 $\mathbb{E}_\tau[v(\tau)] / N_{\mathrm{mc}}$ 是一个<strong>完全不随分配比例改变的常数</strong>！而第一项 $\mathrm{Var}_\tau(\mu(\tau)) / n_\tau$ 严格随时间采样数 $n_\tau$ 增大而单调缩小。因此，在任何正整数因子分解中，将时间采样拉满、每个时间点仅抽单次掩码——即 <strong>$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$</strong>——是严格全局方差最小解！</p>
-<p><strong>第三步：VRPO 支柱二——反义采样（Antithetic Sampling）</strong>。在 $n_{\mathrm{mask}} = 1$ 基础上，把 $N_{\mathrm{mc}}$ 次前向两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_k$ 与均匀随机数 $\mathbf{u}_k$，构造对称反义搭档 $\tau'_k = 1 - \tau_k$ 与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$。</p>
-<p>若时间采样截断于 $[\epsilon_\tau, 1]$ 以避免奇异点，则对称点相应改为 $1 + \epsilon_\tau - \tau_k$。将两路共享给策略与参考模型，便得到反义 ELBO 估计量与方差公式：</p>
-<p id="eq-15-23" class="equation-anchor">$$\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{2}\Bigl[\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y};\, \tau, \mathbf{u}) + \hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y};\, \tau', \mathbf{1}-\mathbf{u})\Bigr], \qquad \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) = \frac{1 + \rho}{2}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}\bigr) \tag{15-23}$$</p>
-<p>只要反义对相关系数 $\rho \lt  0$，方差便在最优分配的基础上再度收窄，进而同步压低<a class="eq-ref" href="#eq-15-18">式 (15-18)</a> 中的非线性琴生偏差。</p>
+<p>仔细审视<a class="eq-ref" href="#eq-15-22">式 (15-22)</a> 的右端：在固定总预算 $N_{\mathrm{mc}}$ 下，第二项 $\mathbb{E}_\tau[v(\tau)] / N_{\mathrm{mc}}$ 是一个<strong>完全不随分配比例改变的常数</strong>；而第一项 $\mathrm{Var}_\tau(\mu(\tau)) / n_\tau$ 严格随时间采样数 $n_\tau$ 增大而单调缩小。因此，在任何正整数因子分解中，将时间采样拉满、每个时间点仅抽单次掩码——即 <strong>$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$</strong>——是严格全局方差最小解。</p>
+<p><strong>第三步：VRPO 支柱二——反义采样（Antithetic Sampling）</strong>。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。</p>
+<p>在 $n_{\mathrm{mask}} = 1$ 基础上，把偶数预算 $N_{\mathrm{mc}}$ 两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_k$ 与均匀随机数 $\mathbf{u}_k$，构造对称反义搭档 $\tau'_k = 1 - \tau_k$（截断于 $[\epsilon_\tau, 1]$ 时改取 $1 + \epsilon_\tau - \tau_k$）与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$，并共享给策略与参考模型（同构于<a href="21_appendix-advanced-math.html#sec-21-2-3">附录 C 式 <code>(21-22)</code></a>）：</p>
+<p id="eq-15-23" class="equation-anchor">$$\begin{aligned}
+\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
+\mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
+\end{aligned} \tag{15-23}$$</p>
+<p>只要反义对相关系数 $\rho \lt  0$，总方差就在同预算 $N_{\mathrm{mc}}$ 次独立抽样 $\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$ 基础上再乘以压缩因子 $(1 + \rho)$，进而同步压低<a class="eq-ref" href="#eq-15-18">式 (15-18)</a> 中的非线性琴生偏差。</p>
 <p>实验 <code>E15-13</code> 在固定预算 $N_{\mathrm{mc}} = 8$ 上完成三组同预算实测：朴素分配 $1\times 8$ 的 ELBO 优势方差高达 <strong><code>3.4186</code></strong>、琴生偏差 <code>0.02284</code>；切换至 VRPO 最优分配 $8\times 1$ 后方差骤降至 <strong><code>0.9498</code></strong>（缩小 <code>3.60×</code>）。</p>
-<p>叠加反义配对后，实测反义对相关性达 <strong>$\rho = -0.4769$</strong>，总方差进一步压至 <strong><code>0.5753</code></strong>（累计降噪 <strong><code>5.94×</code></strong>），琴生偏差骤降至 <strong><code>0.00356</code></strong>（误差缩小 <strong><code>6.4×</code></strong>）！</p>
+<p>叠加反义配对后，实测反义对相关性达 <strong>$\rho = -0.4769$</strong>，总方差进一步压至 <strong><code>0.5753</code></strong>（累计降噪 <strong><code>5.94×</code></strong>），琴生偏差骤降至 <strong><code>0.00356</code></strong>（误差缩小 <strong><code>6.4×</code></strong>）。</p>
 <figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures/fig74_ch15_vrpo_block_diffusion.png" title="点击查看原尺寸图"><img alt="图74 离散扩散 VRPO 方差缩减与块扩散流式延迟对照：左图对比固定预算下朴素采样、最优分配与 VRPO 反义采样的 ELBO 方差与琴生偏差，右图展示块扩散相对全序列扩散的 26 倍 TTFA 压缩" src="../figures/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>图74 离散扩散 VRPO 方差缩减与块扩散流式延迟对照：左图对比固定预算下朴素采样、最优分配与 VRPO 反义采样的 ELBO 方差与琴生偏差，右图展示块扩散相对全序列扩散的 26 倍 TTFA 压缩</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-74">图 74</a></strong> 时，左图把“相同 8 次前向算力”下的方差阶梯一眼呈现：单是改写预算分配便砍掉逾七成方差，再配反义采样连非线性琴生偏差也一并抹平；右图则把全序列扩散、块扩散与纯自回归的首包音频延迟放在同一对数坐标下，直观凸显块扩散对实时语音交互的解锁作用。</p>
-<h3 id="sec-15-3-4">15.3.4 离散扩散与块扩散路线的失效边界</h3>
+<h3 id="sec-15-3-4">15.3.4 语音编辑与声音转换全景（衔接第 6 章四象限 TTS 地图与 §6.4.3）</h3>
+<p>局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）天生需要同时关照左右声学上下文或实现内容-音色正交解耦，因此成为连接<a href="06_tts-speech-generation.html#sec-6-4-3">第 6 章四象限 TTS 谱系及 §6.4.3</a>（<code>VoiceCraft</code> 词元重排、<code>SSR-Speech</code>、<code>FreeVC</code>、<code>OpenVoice</code>）、<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>（通用音频编辑分离）与本章连续流/离散扩散架构的天然枢纽。</p>
+<p>下表以单一权威总账收束 2023～2026 年最具工程代表性的八大语音编辑与声音转换系统，涵盖免训练近邻检索、流匹配/扩散转换、迭代指令编辑与终身发音适配四类范式：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（系统与核验 arXiv / 开源与许可风险）"><table>
+<thead>
+<tr>
+<th scope="col">系统与核验 arXiv</th>
+<th scope="col">开源与许可风险</th>
+<th scope="col">核心架构与编辑/转换机制</th>
+<th scope="col">典型定位与优势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>kNN-VC</strong>（<code>arXiv:2305.18975</code>）</td>
+<td><code>bshall/knn-vc</code>（<strong>MIT</strong>）</td>
+<td>免训练多对多 VC：用目标说话人 WavLM 第 6 层 $k$-近邻帧直接替换源帧 + HiFi-GAN</td>
+<td>极简零训练教学基线，直观对照神经流式 VC</td>
+</tr>
+<tr>
+<td><strong>FluentEditor / 2</strong>（<code>2309.11725</code> / <code>2410.03719</code>）</td>
+<td><code>Ai-S2-Lab/FluentEditor</code></td>
+<td>文本引导语音编辑，显式约束跨编辑边界的多尺度声学平滑与全局韵律一致</td>
+<td>缓解传统局域补全在编辑接缝处的基频跳变与语速割裂</td>
+</tr>
+<tr>
+<td><strong>Audiobox</strong>（<code>arXiv:2312.15821</code>）</td>
+<td>Meta（主权重闭源；配套美学打分器 <code>CC-BY-4.0</code>）</td>
+<td>统一流匹配框架：支持自然语言与音频提示联合驱动语音/音效生成与局域填空编辑</td>
+<td>连接通用声音生成与美学评估生态的关键流匹配先驱</td>
+</tr>
+<tr>
+<td><strong>Seed-VC</strong>（<code>arXiv:2411.09943</code>）</td>
+<td><code>Plachtaa/seed-vc</code>（<strong><code>GPL-3.0</code> 强传染许可警告</strong>）</td>
+<td>Whisper 内容特征 + 说话人嵌入 + Diffusion Transformer 条件流匹配</td>
+<td>兼顾低延迟语音与歌声零样本转换；<strong><code>GPL-3.0</code> 强传染条款不兼容闭源商用分发</strong></td>
+</tr>
+<tr>
+<td><strong>Vevo</strong>（<code>arXiv:2502.07243</code>，ICLR 2025）</td>
+<td><code>open-mmlab/Amphion</code>（代码 <strong>MIT</strong>；公开预训练权重继承 Emilia <strong><code>CC-BY-NC-4.0</code></strong>，<code>L05</code> 非商用限制）</td>
+<td>自监督码本信息瓶颈解耦内容与风格，级联流匹配统一零样本模仿与转换</td>
+<td>单框架统一零样本 VC、口音转换、风格迁移与表现力 TTS；<strong>商用部署须以洁净数据从零重训</strong></td>
+</tr>
+<tr>
+<td><strong>Step-Audio-EditX</strong>（<code>arXiv:2511.03601</code>）</td>
+<td><code>stepfun-ai/Step-Audio-EditX</code>（<strong>Apache-2.0</strong> 代码与权重）</td>
+<td>3B 音频 LLM + 大间隔合成 RL 后训练，无需额外风格嵌入实现多轮迭代编辑</td>
+<td>精准迭代调控情绪、语风、副语言、语速与人声气口</td>
+</tr>
+<tr>
+<td><strong>Audio-Omni</strong>（<code>arXiv:2604.10708</code>）</td>
+<td>arXiv 预印本</td>
+<td>融合 Qwen2.5-Omni 多模态理解与 DiT 扩散生成，构建通用音频编辑体系 <code>AudioEdit</code></td>
+<td>打通音频理解推理与通用连续扩散编辑的统一多模态接口</td>
+</tr>
+<tr>
+<td><strong>FlowEdit</strong>（<code>arXiv:2606.20518</code>）</td>
+<td>arXiv 预印本</td>
+<td>引入现代 Hopfield 联想记忆模块，在冻结流匹配 TTS 主干上执行终身发音修订</td>
+<td>免重训增量纠正专有名词与罕见词发音，避免主干权重遗忘</td>
+</tr>
+</tbody>
+</table></div>
+<p>将此表与 §15.3.2 的 <strong>LLaDA-TTS</strong>（<code>arXiv:2603.26364</code>，借助内部对齐头加双向边界裕量实现免重训零样本词级填空）及<a href="06_tts-speech-generation.html#sec-6-4-3">第 6 章 §6.4.3</a> 的因果重排方案合并对照，工程选型脉络清晰可循。</p>
+<p>需直接开箱的宽松许可商用声音转换优先 <strong>kNN-VC（MIT）</strong>；若选用 <strong>Vevo</strong>（Amphion <strong>MIT</strong> 代码），则须避开其继承 Emilia <strong><code>CC-BY-NC-4.0</code></strong>（<code>L05</code>）的公开预训练权重，并在洁净合规语料上重新训练（同时严守 <strong>Seed-VC</strong> 的 <strong><code>GPL-3.0</code> <code>strong_copyleft</code></strong> 合规边界）；需多轮情感与副语言精修优先 <strong>Step-Audio-EditX（Apache-2.0）</strong>；需双侧无缝字词替换则启用 <strong>LLaDA-TTS</strong> 或 <strong>FluentEditor2</strong>。</p>
+<h3 id="sec-15-3-5">15.3.5 离散扩散与块扩散路线的失效边界</h3>
 <blockquote>
 <p><strong>本节失效边界</strong>：吸收掩码离散扩散仍有三处显著工程短板：第一，全序列双向模型要求生成前预估目标总长度 $L$，过短会截断话语，过长则浪费大量尾部填充算力，且不兼容实时流式播放（必须切换为块扩散）；第二，当并行解蔽步数被压得过低（$S \le 2$）时，跨词元条件独立采样会引发明显的音素拼缝与局部跳变；第三，在块扩散中若单块过小（$B_{\mathrm{blk}} \le 2$），多步迭代开销反而超过纯自回归单步前向，丧失并行吞吐优势。</p>
 </blockquote>
 <hr />
-<h2 id="sec-15-4">15.4 <code>[★★ 进阶选读]</code> 连续时间吸收态 ELBO 似然界与 $\sigma$-VAE 暴露偏差稳定性分析</h2>
-<p>本节面向希望追根溯源的研究型读者，给出两条核心数学结论的零跳步推导：其一，为什么<a class="eq-ref" href="#eq-15-14">式 (15-14)</a> 中的加权掩码交叉熵在连续时间极限下是精确紧致的变分似然界（完整连续时间马尔可夫链生成器测度证明见 <strong>附录 C §21.2</strong>）；其二，$\sigma$-VAE 如何在暴露偏差发散与后验信息坍缩之间切出一条可计算的设计走廊。</p>
+<h2 id="sec-15-4">15.4 [★★ 进阶选读] 连续时间吸收态 ELBO 似然界与 $\sigma$-VAE 暴露偏差稳定性分析</h2>
+<p>本节面向希望追根溯源的研究型读者，给出两条核心数学结论的零跳步推导：其一，为什么<a class="eq-ref" href="#eq-15-14">式 (15-14)</a> 中的加权掩码交叉熵在连续时间极限下是精确紧致的变分似然界（完整连续时间马尔可夫链生成器证明见<a href="21_appendix-advanced-math.html#sec-21-2">附录 C §21.2</a>）；其二，$\sigma$-VAE 如何在暴露偏差发散与后验信息坍缩之间切出一条可计算的设计走廊。</p>
 <h3 id="sec-15-4-1">15.4.1 连续时间吸收态 ELBO 的精确紧性与调度不变性（→ 附录 C §21.2）</h3>
-<p>在离散时间 $N$ 步吸收态马尔可夫链中，令步长 $\Delta\tau = 1 / N$、网格点 $\tau_k = k / N$。由贝叶斯规则，在条件 $\mathbf{x}_0$ 已知时，从 $\tau$ 退一步至 $\tau_{\mathrm{dst}} = \tau - \Delta\tau$ 的真实单坐标后验转移只有两种情形：若当前位置尚未被掩码（$x_{\tau,i} \neq [\mathrm{M}]$），由于吸收态不可逆，上一时刻必然仍是 $x_{0,i}$，后验概率为 $1$（KL 项精确为 $0$）；若当前位置处于吸收态（$x_{\tau,i} = [\mathrm{M}]$），它以条件概率</p>
-<p>$$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\alpha_{\tau - \Delta\tau} - \alpha_\tau}{1 - \alpha_\tau} \approx \frac{-\alpha'_\tau\,\Delta\tau}{1 - \alpha_\tau}$$</p>
+<p>在离散时间 $N$ 步吸收态马尔可夫链中（遵循 <strong>MDLM</strong>，<code>arXiv:2406.07524</code>），令步长 $\Delta\tau = 1 / N$、网格点 $\tau_k = k / N$。由贝叶斯规则，在 $\mathbf{x}_0$ 已知时，从 $\tau$ 退至 $\tau_{\mathrm{dst}} = \tau - \Delta\tau$ 的真实单坐标后验转移只有两种情形：若当前位未掩码（$x_{\tau,i} \neq [\mathrm{M}]$），由于吸收态不可逆，上一时刻必为 $x_{0,i}$，后验概率为 $1$（KL 为 $0$）；若处于吸收态（$x_{\tau,i} = [\mathrm{M}]$），则以概率</p>
+<p>$$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$</p>
 <p>脱掩回到真实词元 $x_{0,i}$，并以互补概率 $1 - p_{\mathrm{unmask}}$ 继续留在 $[\mathrm{M}]$。将参数化反向转移 $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ 设为：以同样速率 $p_{\mathrm{unmask}}$ 按去噪器预测 $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$ 脱掩。此时单步 KL 散度在所有已掩码位置上展开，保留至 $O(\Delta\tau)$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分形式：</p>
-<p id="eq-15-24" class="equation-anchor">$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\alpha'_\tau}{1 - \alpha_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{15-24}$$</p>
-<p>下面在一个可完全手算的 <strong>2 词元耦合联合分布 $p(x_1, x_2)$</strong> 上检验<a class="eq-ref" href="#eq-15-24">式 (15-24)</a> 的两项深刻性质（对应实验 <code>E15-14</code>，更高维度的连续时间马尔可夫生成器推广详见 <strong>附录 C §21.2</strong>）。</p>
-<p>对任意严格单调的调度函数 $\alpha_\tau$（$\alpha_0 = 1, \alpha_1 = 0$），设贝叶斯最优去噪器精确输出条件后验 $p^*(x_{0,i} \mid \mathbf{x}_\tau)$。在时间 $\tau$，四个掩码事件对应的条件交叉熵期望分别为：</p>
+<p id="eq-15-24" class="equation-anchor">$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{15-24}$$</p>
+<p>下面在一个可完全手算的 <strong>2 词元耦合联合分布 $p(x_1, x_2)$</strong> 上检验<a class="eq-ref" href="#eq-15-24">式 (15-24)</a> 的两项深刻性质（对应实验 <code>E15-14</code>，一般 $L$ 维连续时间生成器推广见<a href="21_appendix-advanced-math.html#sec-21-2">附录 C §21.2</a>）。</p>
+<p>对任意严格单调的调度函数 $\bar{\alpha}_\tau$（$\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$），设贝叶斯最优去噪器精确输出条件后验 $p^*(x_{0,i} \mid \mathbf{x}_\tau)$。在时间 $\tau$，四个掩码事件对应的条件交叉熵期望分别为：</p>
 <ul>
-<li>仅第 1 位被掩码：概率 $(1 - \alpha_\tau)\alpha_\tau$，交叉熵 $H(X_1 \mid X_2)$；</li>
-<li>仅第 2 位被掩码：概率 $\alpha_\tau(1 - \alpha_\tau)$，交叉熵 $H(X_2 \mid X_1)$；</li>
-<li>两位同时被掩码：概率 $(1 - \alpha_\tau)^2$，交叉熵 $H(X_1) + H(X_2)$；</li>
+<li>仅第 1 位被掩码：概率 $(1 - \bar{\alpha}_\tau)\bar{\alpha}_\tau$，交叉熵 $H(X_1 \mid X_2)$；</li>
+<li>仅第 2 位被掩码：概率 $\bar{\alpha}_\tau(1 - \bar{\alpha}_\tau)$，交叉熵 $H(X_2 \mid X_1)$；</li>
+<li>两位同时被掩码：概率 $(1 - \bar{\alpha}_\tau)^2$，交叉熵 $H(X_1) + H(X_2)$；</li>
 <li>两位均未掩码：交叉熵为 $0$。</li>
 </ul>
-<p>代入<a class="eq-ref" href="#eq-15-24">式 (15-24)</a>，先消去公因子 $(1 - \alpha_\tau)$，再做变量代换 $u = \alpha_\tau$。由于 $\mathrm{d}u = \alpha'_\tau\,\mathrm{d}\tau$ 且积分限从 $u(0) = 1$ 翻至 $u(1) = 0$，负号恰好消去：</p>
+<p>代入<a class="eq-ref" href="#eq-15-24">式 (15-24)</a>，先消去公因子 $(1 - \bar{\alpha}_\tau)$，再做变量代换 $u = \bar{\alpha}_\tau$。由于 $\mathrm{d}u = \bar{\alpha}'_\tau\,\mathrm{d}\tau$ 且积分限从 $u(0) = 1$ 翻至 $u(1) = 0$，负号恰好消去：</p>
 <p id="eq-15-25" class="equation-anchor">$$\begin{aligned}
-\mathcal{L}_{\mathrm{ELBO}}^{\infty}(p^*) &= \int_{0}^{1} (-\alpha'_\tau)\Bigl[\alpha_\tau\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) + (1 - \alpha_\tau)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}\tau \\
-&= \int_{0}^{1} \Bigl[u\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) + (1 - u)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}u \\
-&= \frac{1}{2}\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) + \frac{1}{2}\bigl(H(X_1) + H(X_2)\bigr) \\
-&= \frac{1}{2}\bigl(H(X_1) + H(X_2 \mid X_1)\bigr) + \frac{1}{2}\bigl(H(X_2) + H(X_1 \mid X_2)\bigr) = H(X_1, X_2)
+&\mathcal{L}_{\mathrm{ELBO}}^{\infty}(p^*) \\
+&\quad = \int_{0}^{1} (-\bar{\alpha}'_\tau)\Bigl[\bar{\alpha}_\tau\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
+&\qquad\qquad\qquad + (1 - \bar{\alpha}_\tau)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}\tau \\
+&\quad = \int_{0}^{1} \Bigl[u\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) \\
+&\qquad\qquad + (1 - u)\bigl(H(X_1) + H(X_2)\bigr)\Bigr]\mathrm{d}u \\
+&\quad = \frac{1}{2}\bigl(H(X_1 \mid X_2) + H(X_2 \mid X_1)\bigr) + \frac{1}{2}\bigl(H(X_1) + H(X_2)\bigr) \\
+&\quad = \frac{1}{2}\bigl(H(X_1) + H(X_2 \mid X_1)\bigr) + \frac{1}{2}\bigl(H(X_2) + H(X_1 \mid X_2)\bigr) \\
+&\quad = H(X_1, X_2)
 \end{aligned} \tag{15-25}$$</p>
-<p><a class="eq-ref" href="#eq-15-25">式 (15-25)</a> 揭示了两条深刻结论。第一，<strong>连续时间吸收态 ELBO 对调度函数 $\alpha_\tau$ 严格不变</strong>：只要去噪器足够强，线性、余弦与余弦平方调度享有完全相同的紧致似然界，最优值精确等于真实联合熵 $H(X_1, X_2)$（零变分间隙）。</p>
+<p><a class="eq-ref" href="#eq-15-25">式 (15-25)</a> 揭示了两条深刻结论。第一，<strong>连续时间吸收态 ELBO 对调度函数 $\bar{\alpha}_\tau$ 严格不变</strong>：只要去噪器足够强，线性、余弦与余弦平方调度享有完全相同的紧致似然界，最优值精确等于真实联合熵 $H(X_1, X_2)$（零变分间隙）。</p>
 <p>第二，若参数化模型退化为忽略双向上下文耦合的独立分解模型 $q(x_{0,i} \mid \mathbf{x}_\tau) = p(x_i)$，第一项中的条件熵变为边缘熵，积分结果精确为 $H(X_1) + H(X_2) = H(X_1, X_2) + I(X_1; X_2)$，超额损失恰好等于互信息 $I(X_1; X_2)$。</p>
 <p>实验 <code>E15-14</code> 在强相关 $4\times 4$ 联合分布上以 400 点高斯-勒让德求积验算（联合熵 <code>2.044659</code>，互信息 <code>0.521609</code> nats）：线性与余弦调度的贝叶斯最优间隙分别为 <code>0.0</code> 与 <code>8.88e-16</code>，独立分解模型 ELBO 为 <code>2.566268 nats</code>，超额部分与互信息偏差精确为 <code>0.0</code>。</p>
 <h3 id="sec-15-4-2">15.4.2 $\sigma$-VAE 暴露偏差李雅普诺夫稳定下界与后验坍缩上界</h3>
@@ -855,12 +1006,12 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>后验坍缩容量上界（防信息瓶颈塌陷）</strong>：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。为不失真地承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），单帧容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：</li>
 </ol>
 <p id="eq-15-27" class="equation-anchor">$$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{15-27}$$</p>
-<p>合二为一，<strong>$\sigma$-VAE 的可行工程走廊即闭区间 $(\sigma_{\min}, \sigma_{\max}]$</strong>。若模型将帧率压得过低（$f_r$ 过小）且通道维数 $D$ 过窄，指数项 $2^{2 R_{\min}/(D f_r)}$ 会迅速放大并把 $\sigma_{\max}$ 压到 $\sigma_{\min}$ 以下，导致稳定区间彻底消失——这正是 VibeVoice 在压低到 $7.5\ \mathrm{Hz}$ 时把连续声学潜维设到宽裕的 $D = 64$、并额外并联无 VAE 瓶颈的 $340\mathrm{M}$ 语义编码器的深层数学缘由！</p>
+<p>合二为一，<strong>$\sigma$-VAE 的可行工程走廊即半开区间 $(\sigma_{\min}, \sigma_{\max}]$</strong>。若模型将帧率压得过低（$f_r$ 过小）且通道维数 $D$ 过窄，指数项 $2^{2 R_{\min}/(D f_r)}$ 会迅速放大并把 $\sigma_{\max}$ 压到 $\sigma_{\min}$ 以下，导致稳定区间彻底消失——这正是 VibeVoice 在压低到 $7.5\ \mathrm{Hz}$ 时把连续声学潜维设到宽裕的 $D = 64$、并额外并联无 VAE 瓶颈的 $340\mathrm{M}$ 语义编码器的深层数学缘由。</p>
 <hr />
 <h2 id="sec-15-5">15.5 失效边界总账、6 段试听音频与 14 道零 GPU 练习（E15-01 ～ E15-14）</h2>
 <h3 id="sec-15-5-1">15.5.1 全章核心机制失效边界与范式选型总表</h3>
 <p>在进入听觉对照与动手实验前，用一张总表收束范式 F 四组核心机制的适用场景、一句话可证伪失效边界与工程替代手段：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（机制与代表系统 / 最佳适用场景）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（机制与代表系统 / 最佳适用场景）"><table>
 <thead>
 <tr>
 <th scope="col">机制与代表系统</th>
@@ -900,7 +1051,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <blockquote>
 <p><strong>机制验证合成音频试听提示（六轨共用导出增益 <code>1.3255</code>，请先调低音量，禁用自动播放）</strong>：以下 6 段 $16\ \mathrm{kHz}$ 单声道音频由 <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a> 从同一条 $2.56\ \mathrm{s}$、$25\ \mathrm{Hz}$（$64$ 帧）连续五元音共振峰潜轨迹确定性合成，全程严格禁用逐文件峰值归一化，完整元数据记录于 <a href="../codes/chapters/ch15/audio/MANIFEST.json"><code>MANIFEST.json</code></a>。它们将本章三大物理机制直接转化为可听辨的对照。</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（音频文件 / 共享增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（音频文件 / 共享增益）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -960,7 +1111,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch15.chapter15_experiments
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 </code></pre>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（练习层级 / 题号范围）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（练习层级 / 题号范围）"><table>
 <thead>
 <tr>
 <th scope="col">练习层级</th>
@@ -988,14 +1139,14 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>在同等 $12.5\,\mathrm{Hz}$ 下，32 维连续流仅占 $125$ 帧（零延迟滞后、序列短 $8\times$），由<a class="eq-ref" href="#eq-15-1">式 (15-1)</a> 得香农信道容量 $12.5 \times 16 \log_2(101) = 1{,}331.6\,\mathrm{bps}$，容量为离散方案的 $1.211\times$。连续潜表征能以极短单流序列承载高信息密度，直接缓解长音频注意力瓶颈。</p>
 <p><a id="e15-02"></a></p>
 <h4 id="e15-02-heading">E15-02：对角高斯 NLL 退化校验与 MELLE 频谱通量防停滞</h4>
-<p><strong>题目</strong>：首先在 4 维玩具帧上，设对角高斯各维同方差 $\sigma = 0.5$，核验<a class="eq-ref" href="#eq-15-2">式 (15-2)</a>～<code>(15-3)</code> 的对角高斯 NLL 是否与各向同性闭式解严格一致。随后在 $24 \times 16$ 演化频谱上取 $\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$，按<a class="eq-ref" href="#eq-15-4">式 (15-4)</a> 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹”两类预测的通量损失与总损失。</p>
+<p><strong>题目</strong>：首先在 4 维玩具帧上，设对角高斯各维同方差 $\sigma = 0.5$，核验式 <a class="eq-ref" href="#eq-15-2">(15-2)</a>～<a class="eq-ref" href="#eq-15-3">(15-3)</a> 的对角高斯 NLL 是否与各向同性闭式解严格一致。随后在 $24 \times 16$ 演化频谱上取 $\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$，按<a class="eq-ref" href="#eq-15-4">式 (15-4)</a> 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹”两类预测的通量损失与总损失。</p>
 <p><strong>参考答案</strong>：当各维对数方差均设为 $\ln(0.5^2)$ 时，逐维对角高斯 NLL 与各向同性解析式之间的数值误差精确为 $0.0$，验证两者在常方差极限下完全等价。</p>
-<p>在 $24 \times 16$ 演化梅尔谱上，若解码器退化为偷懒抄写上一真值帧，频谱通量项 $\mathcal{L}_{\mathrm{flux}} = 0.0$，总损失停留在 $0.3532$；反之，紧跟真实动态演化的预测将频谱通量项拉低至 $-3.4561$（$-3.456075$），总损失显著降至 $-1.5601$。引入显式通量奖励可有效打破连续回归模型的“帧停滞”局部最优。</p>
+<p>在 $24 \times 16$ 演化梅尔谱上（按<a class="eq-ref" href="#eq-15-4">式 (15-4)</a> 沿 16 个梅尔通道求和并对时间步取均值），若解码器退化为偷懒抄写上一真值帧，频谱通量项 $\mathcal{L}_{\mathrm{flux}} = 0.0$，总损失高达 $4.2101$；反之，紧跟真实动态演化的预测将频谱通量项拉低至 $-3.4561$（精确 $-3.456075$），总损失显著降至 $-0.4836$。引入显式通量奖励可有效打破连续回归模型的“帧停滞”局部最优。</p>
 <p><a id="e15-03"></a></p>
 <h4 id="e15-03-heading">E15-03：连续自回归暴露偏差漂移与 $\sigma$-VAE 李雅普诺夫稳态</h4>
-<p><strong>题目</strong>：在 $120$ 步、$8$ 维周期潜轨迹上设定真实转移系数 $a = 0.96$、未正则反馈增益 $\eta = 0.08$、单步预测噪声 $0.035$（40 次试验）。按<a class="eq-ref" href="#eq-15-5">式 (15-5)</a> 与<a class="eq-ref" href="#eq-15-26">式 (15-26)</a>～<code>(15-27)</code> 计算临界噪声下界 $\sigma_{\min}$，并对比 $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$ 三档下的闭环特征值 $\lambda_{\mathrm{cl}}$、末帧误差 RMS 及高噪声下的单维信道容量。</p>
+<p><strong>题目</strong>：在 $120$ 步、$8$ 维周期潜轨迹上设定真实转移系数 $a = 0.96$、未正则反馈增益 $\eta = 0.08$、单步预测噪声 $0.035$（40 次试验）。按<a class="eq-ref" href="#eq-15-5">式 (15-5)</a> 与式 <a class="eq-ref" href="#eq-15-26">(15-26)</a>～<a class="eq-ref" href="#eq-15-27">(15-27)</a> 计算临界噪声下界 $\sigma_{\min}$，并对比 $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$ 三档下的闭环特征值 $\lambda_{\mathrm{cl}}$、末帧误差 RMS 及高噪声下的单维信道容量。</p>
 <p><strong>参考答案</strong>：由<a class="eq-ref" href="#eq-15-26">式 (15-26)</a> 求得临界稳定下界 $\sigma_{\min} = \sigma_z\sqrt{a + \eta - 1} = 0.1414$。无噪声注入（$\sigma_{\mathrm{inj}} = 0.0$）时闭环放大因子 $\lambda_{\mathrm{cl}} = 1.04 > 1$，微小暴露偏差在 120 步内呈指数失控，末帧误差 RMS 飙升至 $12.6183$。</p>
-<p>施加适度 $\sigma$-VAE 训练噪声（$\sigma_{\mathrm{inj}} = 0.35 > \sigma_{\min}$）后，维纳收缩将闭环特征值压至 $\lambda_{\mathrm{cl}} = 0.8353 \lt  1$，末帧 RMS 稳稳收敛在 $0.0944$（样本潜空间信噪比 $5.932\,\mathrm{dB}$）。若过度加大至 $\sigma_{\mathrm{inj}} = 2.0$，虽仍稳定，但单维信道容量坍塌至 $0.0849\,\mathrm{bits/dim}$，触发后验坍缩与音质发闷。工程上须把注入噪声精确锁定在稳态走廊 $(\sigma_{\min}, \sigma_{\max}]$ 内。</p>
+<p>施加适度 $\sigma$-VAE 训练噪声（$\sigma_{\mathrm{inj}} = 0.35 > \sigma_{\min}$）后，维纳收缩将闭环特征值压至 $\lambda_{\mathrm{cl}} = 0.8353 \lt  1$，含微弱岭收缩偏置项与单步噪声 <code>0.035</code> 的末帧 RMS 稳稳收敛在 $0.0944$（样本潜空间信噪比 $5.932\,\mathrm{dB}$）。若过度加大至 $\sigma_{\mathrm{inj}} = 2.0$，虽仍稳定，但单维信道容量坍塌至 $0.0849\,\mathrm{bits/dim}$，触发后验坍缩与音质发闷。工程上须把注入噪声精确锁定在稳态走廊 $(\sigma_{\min}, \sigma_{\max}]$ 内。</p>
 <p><a id="e15-04"></a></p>
 <h4 id="e15-04-heading">E15-04：VibeVoice 精确步幅链与 64k 上下文 90 分钟续航核算</h4>
 <p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-15-6">式 (15-6)</a> 核对 Microsoft VibeVoice 在 $24\,\mathrm{kHz}$ 采样率、六级下采样步幅链 $[8, 5, 5, 4, 2, 2]$ 下的总压缩比、帧率、单帧时长与 90 分钟语音总帧数。设主干上下文上限为 $65{,}536$ 词元并预留 $20\%$ 文本开销，对比 VibeVoice $7.5\,\mathrm{Hz}$、$12.5\,\mathrm{Hz}$ 单流模型与 $50\,\mathrm{Hz}$ 8 码本展平流各自支持的最大音频分钟数。</p>
@@ -1003,12 +1154,12 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>扣除 20% 文本后剩余 $52{,}428$ 音频词元预算：VibeVoice 最长可连续承载 $116.51\,\mathrm{min}$ 语音；$12.5\,\mathrm{Hz}$ 单流上限为 $69.90\,\mathrm{min}$；而 $50\,\mathrm{Hz}$ 8-RVQ 展平流每秒消耗 400 词元，续航骤缩至 $2.18\,\mathrm{min}$。超低帧率连续潜表征是突破小时级多说话人长音频上下文墙的钥匙。</p>
 <p><a id="e15-05"></a></p>
 <h4 id="e15-05-heading">E15-05：CALM / LSD 单步流映射与多步 CFM 数值积分精度对比</h4>
-<p><strong>题目</strong>：在<a class="eq-ref" href="#eq-15-8">式 (15-8)</a> 与 <code>(15-10)</code> 定义的 4 维弯曲螺线流（角速度 $\omega = 2.4$）上，分别检验拉格朗日自蒸馏（LSD）流映射的单步跳转误差、半群自洽误差与中心差分拉格朗日 PDE 残差，再与传统条件流匹配（CFM）欧拉法（1/4/16 步）和中点法（4/16 步）的终点误差对比。</p>
+<p><strong>题目</strong>：在式 <a class="eq-ref" href="#eq-15-8">(15-8)</a> 与 <a class="eq-ref" href="#eq-15-10">(15-10)</a> 定义的 4 维弯曲螺线流（角速度 $\omega = 2.4$）上，分别检验拉格朗日自蒸馏（LSD）流映射的单步跳转误差、半群自洽误差与中心差分拉格朗日 PDE 残差，再与传统条件流匹配（CFM）欧拉法（1/4/16 步）和中点法（4/16 步）的终点误差对比。</p>
 <p><strong>参考答案</strong>：解析流映射满足精确半群演化，在单步跳转（$\tau: 0 \to 1$）与两段复合（$0 \to 0.35 \to 0.8$）校验中误差均为精确 $0.0$；在 $\tau = 0.45$ 处的中心差分拉格朗日 PDE 残差仅 $1.41 \times 10^{-10}$，确认流映射与瞬时速度场严格自洽。</p>
 <p>相比之下，沿弯曲流线作数值积分的 CFM 面临明显的曲率离散误差：欧拉法 1 步误差高达 $8.0829$，增至 4 步仍有 $1.3596$，直至 16 步才降至 $0.0408$；二阶中点法 4 步与 16 步误差分别为 $0.2126$ 与 $0.0153$。通过自蒸馏直接学习双时间流映射，可把多步弯曲积分一步坍缩为零曲率误差。</p>
 <p><a id="e15-06"></a></p>
 <h4 id="e15-06-heading">E15-06：Pocket-TTS 高斯温度先验、潜空间 CFG 与 CPU 实时率核算</h4>
-<p><strong>题目</strong>：在 <a href="#e15-05">E15-05</a> 的连续流模型上，依据<a class="eq-ref" href="#eq-15-11">式 (15-11)</a> 取高斯温度 $T_{\mathrm{temp}} = 0.7$、在 $\tau = 0.25$ 处取潜空间无分类器引导权重 $w = 2.0$，计算先验标准差与 CFG 速度矢量范数。在 $12.5\,\mathrm{Hz}$（$80\,\mathrm{ms}$/帧）CPU 推理预算下（主干 $11.0\,\mathrm{ms}$、单次流头前向 $2.0\,\mathrm{ms}$），对比单步 LSD 头与 16 步 CFG 流匹配头的 RTF 与综合加速比。</p>
+<p><strong>题目</strong>：在 <a href="#e15-05">E15-05</a> 的连续流模型上，依据<a class="eq-ref" href="#eq-15-11">式 (15-11)</a> 取高斯温度 $T_{\mathrm{temp}} = 0.7$、在 $\tau = 0.25$ 处取潜空间无分类器引导权重 $w_{\mathrm{cfg}} = 2.0$，计算先验标准差与 CFG 速度矢量范数。在 $12.5\,\mathrm{Hz}$（$80\,\mathrm{ms}$/帧）CPU 推理预算下（主干 $11.0\,\mathrm{ms}$、单次流头前向 $2.0\,\mathrm{ms}$），对比单步 LSD 头与 16 步 CFG 流匹配头的 RTF 与综合加速比。</p>
 <p><strong>参考答案</strong>：温度 $T_{\mathrm{temp}} = 0.7$ 将初始高斯采样标准差柔和收缩至 $\sqrt{0.7} = 0.83666$，抑制尾部奇异采样；在 $\tau = 0.25$ 处无分类器引导组合出的潜空间速度范数为 $14.0597$。</p>
 <p>落到 $80\,\mathrm{ms}$ 帧预算上：单步 LSD 头仅需 $11.0 + 1 \times 2.0 = 13.0\,\mathrm{ms}$，实测 $\mathrm{RTF} = 0.1625$（达到 $6.154\times$ CPU 实时吞吐）；而 16 步 CFG 流匹配需 $32$ 次头前向，单帧耗时 $11.0 + 32 \times 2.0 = 75.0\,\mathrm{ms}$（$\mathrm{RTF} = 0.9375$，逼近卡顿红线）。LSD 单步蒸馏带来了 $5.769\times$ 端到端 CPU 推理加速。</p>
 <p><a id="e15-07"></a></p>
@@ -1018,8 +1169,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>两侧在瓶颈处完美对齐于 $16{,}000 / 640 = 25.0\,\mathrm{Hz}$ 潜帧率；经 $P = 4$ 打包后，主干自回归步率进一步压低至 $6.25\,\mathrm{Hz}$。512 维 9 级 FSQ 单块信息容量高达 $512 \log_2 9 = 1{,}623.0\,\mathrm{bits/patch}$，且经直通估计器测试全部 9 个离散格点均被充分激活，兼顾语义稳定与 48 kHz 高保真。</p>
 <p><a id="e15-08"></a></p>
 <h4 id="e15-08-heading">E15-08：吸收态离散扩散线性与余弦调度及经验掩码率核验</h4>
-<p><strong>题目</strong>：按<a class="eq-ref" href="#eq-15-13">式 (15-13)</a>～<code>(15-14)</code> 对比吸收态离散扩散的线性调度 $\alpha_\tau = 1 - \tau$ 与余弦调度 $\alpha_\tau = \cos(\frac{\pi}{2}\tau)$：计算 $\tau = 0.25$ 处的线性 ELBO 权重、余弦掩码概率与余弦 ELBO 权重，以及 $\tau = 0.50$ 处的余弦掩码概率；并在 $20{,}000$ 词元前向加噪抽样上核验线性（$\tau = 0.40$）与余弦（$\tau = 0.50$）的经验掩码率。</p>
-<p><strong>参考答案</strong>：在线性调度下，$\alpha'_\tau = -1$ 且 $1 - \alpha_\tau = \tau$，故 $\tau = 0.25$ 处 ELBO 权重为 $1 / 0.25 = 4.0$。切换至余弦调度后，低噪声区掩码演进更平缓：$\tau = 0.25$ 处掩码概率仅 $1 - \cos(\pi/8) = 0.0761$，但分母收缩使权重升至 $7.8969$；$\tau = 0.50$ 处理论掩码概率为 $1 - \sqrt{2}/2 = 0.2929$。</p>
+<p><strong>题目</strong>：按式 <a class="eq-ref" href="#eq-15-13">(15-13)</a>～<a class="eq-ref" href="#eq-15-14">(15-14)</a> 对比吸收态离散扩散的线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 与余弦调度 $\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$：计算 $\tau = 0.25$ 处的线性 ELBO 权重、余弦掩码概率与余弦 ELBO 权重，以及 $\tau = 0.50$ 处的余弦掩码概率；并在 $20{,}000$ 词元前向加噪抽样上核验线性（$\tau = 0.40$）与余弦（$\tau = 0.50$）的经验掩码率。</p>
+<p><strong>参考答案</strong>：在线性调度下，$\bar{\alpha}'_\tau = -1$ 且 $1 - \bar{\alpha}_\tau = \tau$，故 $\tau = 0.25$ 处 ELBO 权重为 $1 / 0.25 = 4.0$。切换至余弦调度后，低噪声区掩码演进更平缓：$\tau = 0.25$ 处掩码概率仅 $1 - \cos(\pi/8) = 0.0761$，但分母收缩使权重升至 $7.8969$；$\tau = 0.50$ 处理论掩码概率为 $1 - \sqrt{2}/2 = 0.2929$。</p>
 <p>对 $20{,}000$ 词元执行独立伯努利吸收加噪，测得线性 $\tau = 0.40$ 经验掩码率为 $0.4037$（理论 $0.4000$），余弦 $\tau = 0.50$ 经验掩码率为 $0.2946$（理论 $0.2929$），均在蒙特卡洛标准误内精确吻合。余弦调度把更多精修预算集中在低掩码高上下文阶段，有利于声学细节收敛。</p>
 <p><a id="e15-09"></a></p>
 <h4 id="e15-09-heading">E15-09：并行迭代解蔽步数曲线与置信度、负熵及随机策略对比</h4>
@@ -1038,45 +1189,60 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>双极限自检给出精确零误差：$B = 1, S_{\mathrm{blk}} = 1$ 时总延迟与纯 AR 偏差精确为 $0.0$；$B = L, L_p = 0$ 时 TTFA 与全序列扩散偏差精确为 $0.0$。块扩散以单一块长超参连续贯通了自回归流式与并行扩散两端。</p>
 <p><a id="e15-12"></a></p>
 <h4 id="e15-12-heading">E15-12：★ VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验</h4>
-<p><strong>题目</strong>：在 $N_{\mathrm{mc}} = 4$ 组蒙特卡洛掩码实现（$\tau \in \{0.2, 0.4, 0.6, 0.8\}$）、序列长 $L = 6$、词表 $V = 5$、偏好温度 $\beta = 0.15$ 的设置下，依据<a class="eq-ref" href="#eq-15-19">式 (15-19)</a>～<code>(15-21)</code> 计算离散扩散 DPO-ELBO 损失值与偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$，并利用步长 $\epsilon = 10^{-6}$ 的中心有限差分逐项核验胜出与落败策略 logits 的解析梯度精度。</p>
+<p><strong>题目</strong>：在 $N_{\mathrm{mc}} = 4$ 组蒙特卡洛掩码实现（$\tau \in \{0.2, 0.4, 0.6, 0.8\}$）、序列长 $L = 6$、词表 $V = 5$、偏好温度 $\beta_{\mathrm{DPO}} = 0.15$ 的设置下，依据式 <a class="eq-ref" href="#eq-15-19">(15-19)</a>～<a class="eq-ref" href="#eq-15-21">(15-21)</a> 计算离散扩散 DPO-ELBO 损失值与偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$，并利用步长 $\epsilon = 10^{-6}$ 的中心有限差分逐项核验胜出与落败策略 logits 的解析梯度精度。</p>
 <p><strong>参考答案</strong>：代入四组掩码实现对胜出与落败响应分别估算带权 ELBO 差值，求得偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}} = -1.105607$，经对数 Sigmoid 映射得精确 DPO-ELBO 损失 $\mathcal{L}_{\mathrm{DPO\text{-}E}} = 0.779502$。</p>
 <p>将<a class="eq-ref" href="#eq-15-21">式 (15-21)</a> 推出的解析梯度 $\nabla_{\theta_w}\mathcal{L}$、$\nabla_{\theta_l}\mathcal{L}$ 与中心有限差分在胜出与落败 logits 的 5 组抽检坐标上逐一比对，最大绝对误差仅为 $8.79 \times 10^{-11}$。该检验确认了离散扩散偏好优化反向传播梯度的严格正确性，为后续方差缩减提供无偏梯度基座。</p>
 <p><a id="e15-13"></a></p>
 <h4 id="e15-13-heading">E15-13：★ VRPO 固定预算方差缩减与非线性琴生偏差实证</h4>
-<p><strong>题目</strong>：在固定前向预算 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$（$L = 16, \beta = 0.25$、240 次重复试验）下，按<a class="eq-ref" href="#eq-15-18">式 (15-18)</a> 与 <code>(15-22)</code>～<code>(15-23)</code> 对比三种蒙特卡洛分配方案的偏好边际方差与非线性琴生偏差 $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$：（1）朴素 $1 \times 8$；（2）VRPO 最优 $8 \times 1$；（3）最优配对反义采样（$\tau$ 与 $1 + \epsilon_\tau - \tau$ 互补配对及掩码反向偶合）。</p>
+<p><strong>题目</strong>：在固定预算 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$（$L = 16, \beta_{\mathrm{DPO}} = 0.25$、240 次试验）下，按式 <a class="eq-ref" href="#eq-15-18">(15-18)</a> 与 <a class="eq-ref" href="#eq-15-22">(15-22)</a>～<a class="eq-ref" href="#eq-15-23">(15-23)</a> 对比三组方案的偏好边际方差与琴生偏差 $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$：（1）朴素 $1 \times 8$；（2）VRPO 最优 $8 \times 1$；（3）反义配对（$\tau$ 与 $1 + \epsilon_\tau - \tau$ 互补且掩码反向偶合）。</p>
 <p><strong>参考答案</strong>：依据全方差分解<a class="eq-ref" href="#eq-15-22">式 (15-22)</a>，外层时间步方差仅随 $1/n_\tau$ 下降，内层掩码方差则已按 $1/N_{\mathrm{mc}}$ 固定。朴素 $1 \times 8$ 仅采单个 $\tau$，导致边际方差高达 $3.4186$、经凸损失放大产生 $0.02284$ 的琴生正偏；改用 VRPO 最优分配 $8 \times 1$ 后，方差立即骤降至 $0.9498$。</p>
 <p>进一步引入反义互补配对后，成对样本呈现显著负相关（$\rho = -0.4769$），把方差再压低至 $0.5753$（相对朴素方案缩减 $5.94\times$），非线性琴生偏差同步降至 $0.00356$（缩减 $6.4\times$）。在同等显存与算力下，最大化独立时间步采样并配合反义配对是稳定离散扩散 RL/DPO 训练的必备手段。</p>
 <p><a id="e15-14"></a></p>
 <h4 id="e15-14-heading">E15-14：★ 连续时间吸收态 ELBO 双词元精确零间隙与互信息定理</h4>
-<p><strong>题目</strong>：在给定强相关 $4 \times 4$ 双词元联合分布 $p(x_1, x_2)$ 上，计算精确联合熵 $H(X_1, X_2)$ 与互信息 $I(X_1; X_2)$。采用 400 点高斯—勒让德数值求积计算<a class="eq-ref" href="#eq-15-24">式 (15-24)</a>～<code>(15-25)</code> 的连续时间吸收态 ELBO：分别检验线性与余弦调度下贝叶斯最优去噪器的 ELBO 间隙，并求忽略词元耦合的独立分解模型的 ELBO 及其相对联合熵的超额量。</p>
+<p><strong>题目</strong>：在给定强相关 $4 \times 4$ 双词元联合分布 $p(x_1, x_2)$ 上，计算精确联合熵 $H(X_1, X_2)$ 与互信息 $I(X_1; X_2)$。采用 400 点高斯—勒让德数值求积计算式 <a class="eq-ref" href="#eq-15-24">(15-24)</a>～<a class="eq-ref" href="#eq-15-25">(15-25)</a> 的连续时间吸收态 ELBO：分别检验线性与余弦调度下贝叶斯最优去噪器的 ELBO 间隙，并求忽略词元耦合的独立分解模型的 ELBO 及其相对联合熵的超额量。</p>
 <p><strong>参考答案</strong>：该强相关双词元分布的精确联合熵为 $H(X_1, X_2) = 2.044659\,\mathrm{nats}$，两词元间互信息为 $I(X_1; X_2) = 0.521609\,\mathrm{nats}$。对贝叶斯最优去噪器积分发现，无论线性调度还是余弦调度，连续时间 ELBO 与精确联合负对数似然之间的间隙均达到机器零（线性为精确 $0.0$，余弦为 $8.88 \times 10^{-16}$），印证连续时间吸收态 ELBO 的无松弛紧致性与调度无关性。</p>
 <p>反之，当去噪模型错误假设两词元条件独立时，其 ELBO 升至 $2.566268\,\mathrm{nats}$，超出联合熵的松弛量恰好等于互信息 $0.521609\,\mathrm{nats}$（偏差精确 $0.0$）。这从信息论上证明，离散扩散逼近似然下界的成败完全取决于双向网络捕获跨词元互信息的能力。</p>
 <hr />
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
 <ol>
+<li>Liu, Z., Guo, Y., &amp; Yu, K. (2023). <em>DiffVoice: Text-to-Speech with Latent Diffusion</em>. IEEE ICASSP, <code>arXiv:2304.11750</code>.</li>
+<li>Baas, M., van Niekerk, B., &amp; Kamper, H. (2023). <em>Voice Conversion With Just Nearest Neighbors</em> (kNN-VC, MIT). Interspeech 2023, <code>arXiv:2305.18975</code>.</li>
+<li>Liu, R., Xi, J., Jiang, Z., &amp; Li, H. (2023–2024). <em>FluentEditor: Text-based Speech Editing by Considering Acoustic and Prosody Consistency</em> (<code>arXiv:2309.11725</code>); <em>FluentEditor2: Text-based Speech Editing by Modeling Multi-Scale Acoustic and Prosody Consistency</em> (<code>arXiv:2410.03719</code>).</li>
+<li>Vyas, A., Shi, B., Le, M., Tjandra, A., Wu, Y.-C., et al. (Meta, 2023). <em>Audiobox: Unified Audio Generation with Natural Language Prompts</em>. <code>arXiv:2312.15821</code>.</li>
+<li>Boffi, N. M., Albergo, M. S., &amp; Vanden-Eijnden, E. (2024–2025). <em>Flow map matching with stochastic interpolants: A mathematical framework for consistency models</em> (<code>arXiv:2406.07507</code>); <em>How to build a consistency model: Learning flow maps via self-distillation</em> (LSD, NeurIPS 2025, <code>arXiv:2505.18825</code>).</li>
+<li>Sahoo, S. S., Arriola, M., Schiff, Y., Gokaslan, A., Marroquin, E., et al. (2024). <em>Simple and Effective Masked Diffusion Language Models</em> (MDLM, Apache-2.0). NeurIPS 2024, <code>arXiv:2406.07524</code>.</li>
+<li>Lee, K., Kim, D. W., Kim, J., Chung, S., &amp; Cho, J. (2025). <em>DiTTo-TTS: Diffusion Transformers for Scalable Text-to-Speech without Domain-Specific Factors</em>. ICLR 2025, <code>arXiv:2406.11427</code>.</li>
 <li>Meng, L., Zhou, L., Liu, S., Chen, S., Han, B., Hu, S., Liu, Y., Li, J., Zhao, S., Wu, X., Meng, H., &amp; Wei, F. (2024). <em>Autoregressive Speech Synthesis without Vector Quantization</em> (MELLE). <code>arXiv:2407.08551</code>.</li>
 <li>Zhou, C., Yu, L., Babu, A., et al. (2024). <em>Transfusion: Predict the Next Token and Diffuse Images with One Multi-Modal Model</em>. <code>arXiv:2408.11039</code>.</li>
-<li>Turetzky, A., Shabtay, N., Shechtman, S., et al. (2024). <em>Continuous Speech Synthesis using per-token Latent Diffusion</em> (SALAD). <code>arXiv:2410.16048</code>.</li>
-<li>Zhang, J., Jia, H., et al. (ByteDance Seed, 2025). <em>DiTAR: Diffusion Transformer Autoregressive Modeling for Speech Generation</em>. <code>arXiv:2502.03930</code>.</li>
-<li>Boffi, N. M., Albergo, M. S., &amp; Vanden-Eijnden, E. (2025). <em>Flow Map Matching with Stochastic Interpolants / Lagrangian Self-Distillation (LSD)</em>. NeurIPS 2025, <code>arXiv:2505.18825</code>.</li>
-<li>Rouard, S., Orsini, M., Roebel, A., Zeghidour, N., &amp; Défossez, A. (Kyutai, 2025/2026). <em>Continuous Audio Language Models (CALM) &amp; Pocket-TTS</em>. ICLR 2026, <code>arXiv:2509.06926</code>.</li>
-<li>Peng, Z., Yu, J., Wang, W., Chang, Y., Sun, Y., Dong, L., Zhu, Y., Xu, W., Bao, H., Wang, Z., Huang, S., Xia, Y., &amp; Wei, F. (Microsoft Research, 2025). <em>VibeVoice Technical Report</em>. <code>arXiv:2508.19205</code>.</li>
-<li>Zhou, Y., Zeng, G., Liu, X., Li, X., Yu, R., Gui, J., Wu, J., Wang, Z., et al. (OpenBMB, 2026). <em>VoxCPM2 Technical Report</em>. <code>arXiv:2606.06928</code>.</li>
+<li>Turetzky, A., Shabtay, N., Shechtman, S., et al. (2024). <em>Speech Synthesis From Continuous Features Using Per-Token Latent Diffusion</em> (SALAD). <code>arXiv:2410.16048</code>.</li>
+<li>Liu, S. (2024). <em>Zero-shot Voice Conversion with Diffusion Transformers</em> (Seed-VC, GPL-3.0). <code>arXiv:2411.09943</code>.</li>
+<li>Jia, D., Chen, Z., Chen, J., Du, C., Wu, J., et al. (ByteDance Seed, 2025). <em>DiTAR: Diffusion Transformer Autoregressive Modeling for Speech Generation</em>. <code>arXiv:2502.03930</code>.</li>
+<li>Zhang, X., Zhang, X., Peng, K., Tang, Z., Manohar, V., et al. (2025). <em>Vevo: Controllable Zero-Shot Voice Imitation with Self-Supervised Disentanglement</em> (Amphion, MIT code; pretrained weights CC-BY-NC-4.0 via Emilia). ICLR 2025, <code>arXiv:2502.07243</code>.</li>
+<li>Nie, S., Zhu, F., You, Z., Zhang, X., Ou, J., et al. (2025). <em>Large Language Diffusion Models</em> (LLaDA, MIT). <code>arXiv:2502.09992</code>.</li>
+<li>Wang, H., Liu, S., Meng, L., Li, J., Yang, Y., et al. (Microsoft Research, 2025). <em>FELLE: Autoregressive Speech Synthesis with Token-Wise Coarse-to-Fine Flow Matching</em>. <code>arXiv:2502.11128</code>.</li>
+<li>Wang, G., Schiff, Y., Sahoo, S. S., &amp; Kuleshov, V. (2025). <em>Remasking Discrete Diffusion Models with Inference-Time Scaling</em> (ReMDM). <code>arXiv:2503.00307</code>.</li>
+<li>Arriola, M., Gokaslan, A., Chiu, J. T., Yang, Z., Qi, Z., et al. (2025). <em>Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models</em> (BD3-LM, Apache-2.0). ICLR 2025, <code>arXiv:2503.09573</code>.</li>
+<li>Zhu, F., Wang, R., Nie, S., Zhang, X., Wu, C., et al. (2025). <em>LLaDA 1.5: Variance-Reduced Preference Optimization for Large Language Diffusion Models</em> (VRPO). <code>arXiv:2505.19223</code>.</li>
 <li>Zhou, J., Chen, H., Zhao, S., Kang, J., Li, J., Wang, E., Guo, Y., Sun, H., Wang, H., Kong, A., Qin, Y., &amp; Li, X. (2025). <em>DIFFA: Large Language Diffusion Models Can Listen and Understand</em>. <code>arXiv:2507.18452</code>.</li>
-<li>Zhou, J., Cheng, X., Zhao, S., Jia, Y., Liu, C., Zeng, K., Cai, X., &amp; Qin, Y. (2026). <em>DIFFA-2: A Practical Diffusion Large Language Model for General Audio Understanding</em>. <code>arXiv:2601.23161</code>.</li>
-<li>Fan, X., Xie, H., Zou, W., &amp; Chen, Y. (BRVoice Team, 2026). <em>LLaDA-TTS: Unifying Speech Synthesis and Zero-Shot Editing via Masked Diffusion Modeling</em>. <code>arXiv:2603.26364</code>.</li>
-<li>Li, L., Long, Z., Shen, Y., Gao, H., Cao, H., Sun, X., Shan, C., He, R., &amp; Fu, C. (2026). <em>Omni-Diffusion: Unified Multimodal Understanding and Generation with Masked Discrete Diffusion</em>. <code>arXiv:2603.06577</code>.</li>
-<li>Whisper-LLaDA Team (2025). <em>Audio-Conditioned Masked Discrete Diffusion Language Model for Speech Recognition</em> (Whisper-LLaDA). <code>arXiv:2509.16622</code>.</li>
-<li>Khurdula, et al. (2026). <em>DiffusionGemma Audio-Native ASR: Adapting Uniform Discrete-Diffusion MoE LLMs for Parallel Speech Recognition</em>. <code>arXiv:2607.13013</code>.</li>
-<li>Wang, Y., Zhan, H., Liu, L., et al. (2024). <em>MaskGCT: Zero-Shot Text-to-Speech with Masked Generative Codec Transformer</em>. <code>arXiv:2409.00750</code>.</li>
-<li>Chen, Y., Niu, Z., Ma, Z., et al. (2024). <em>F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</em>. <code>arXiv:2410.06885</code>.</li>
-<li>Défossez, A., Mazaré, L., Orsini, M., et al. (Kyutai, 2024). <em>Moshi: A Speech-Text Foundation Model for Real-Time Dialogue</em>. <code>arXiv:2410.00037</code>.</li>
+<li>Peng, Z., Yu, J., Wang, W., Chang, Y., Sun, Y., Dong, L., Zhu, Y., Xu, W., Bao, H., Wang, Z., Huang, S., Xia, Y., &amp; Wei, F. (Microsoft Research, 2025). <em>VibeVoice Technical Report</em>. <code>arXiv:2508.19205</code>.</li>
+<li>Rouard, S., Orsini, M., Roebel, A., Zeghidour, N., &amp; Défossez, A. (Kyutai, 2025/2026). <em>Continuous Audio Language Models</em> (CALM &amp; Pocket-TTS). ICLR 2026, <code>arXiv:2509.06926</code>.</li>
+<li>Wang, M., Liu, Z., Jin, Z., Sun, G., Zhang, C., &amp; Woodland, P. C. (2025). <em>Audio-Conditioned Diffusion LLMs for ASR and Deliberation Processing</em> (Whisper-LLaDA). <code>arXiv:2509.16622</code>.</li>
+<li>Yan, C., Wu, B., Yang, P., Tan, P., Hu, G., et al. (StepFun, 2025). <em>Step-Audio-EditX Technical Report</em> (Apache-2.0). <code>arXiv:2511.03601</code>.</li>
 <li>Qwen Team (2026). <em>Qwen3-TTS Technical Report</em>. <code>arXiv:2601.15621</code>.</li>
+<li>Zhou, J., Cheng, X., Zhao, S., Jia, Y., Liu, C., Zeng, K., Cai, X., &amp; Qin, Y. (2026). <em>DIFFA-2: A Practical Diffusion Large Language Model for General Audio Understanding</em>. <code>arXiv:2601.23161</code>.</li>
+<li>Li, L., Long, Z., Shen, Y., Gao, H., Cao, H., Sun, X., Shan, C., He, R., &amp; Fu, C. (2026). <em>Omni-Diffusion: Unified Multimodal Understanding and Generation with Masked Discrete Diffusion</em>. <code>arXiv:2603.06577</code>.</li>
+<li>Fan, X., Xie, H., Zou, W., &amp; Chen, Y. (BRVoice Team, 2026). <em>LLaDA-TTS: Unifying Speech Synthesis and Zero-Shot Editing via Masked Diffusion Modeling</em>. <code>arXiv:2603.26364</code>.</li>
+<li>Tian, Z., Yang, B., Liu, Z., Zhang, J., Yuan, R., et al. (2026). <em>Audio-Omni: Extending Multi-modal Understanding to Versatile Audio Generation and Editing</em>. <code>arXiv:2604.10708</code>.</li>
+<li>Zhou, Y., Zeng, G., Liu, X., Li, X., Yu, R., Gui, J., Wu, J., Wang, Z., et al. (OpenBMB, 2026). <em>VoxCPM2 Technical Report</em>. <code>arXiv:2606.06928</code>.</li>
+<li>Singh, H., Singh, A. P., &amp; Mathur, N. (2026). <em>FlowEdit: Associative Memory for Lifelong Pronunciation Adaptation in Flow-Matching TTS</em>. <code>arXiv:2606.20518</code>.</li>
+<li>Khurdula, H. V., Singh, A. K., Khemlani, Y. D., &amp; Agarwal, V. (2026). <em>Audio-Native Speech Recognition with a Frozen Discrete-Diffusion Language Model</em>. <code>arXiv:2607.13013</code>.</li>
+<li>DiffusionGemma Team, Taïga, A. A., Assiene, J., Calandriello, D., Chaabouni, R., et al. (Google DeepMind, 2026). <em>DiffusionGemma Technical Report</em>. <code>arXiv:2608.00146</code>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="14_spatial-array-enhancement-bridge.html">← 第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
     </footer>
   </main>
 </div>
@@ -1086,6 +1252,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1118,11 +1286,11 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1133,6 +1301,44 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1167,12 +1373,19 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1191,12 +1404,23 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1214,6 +1438,60 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1223,9 +1501,11 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1265,7 +1545,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1306,21 +1586,48 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1340,5 +1647,240 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 </script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

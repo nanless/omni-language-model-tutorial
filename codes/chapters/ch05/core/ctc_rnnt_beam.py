@@ -424,12 +424,22 @@ def tdt_forward_logprob(
         if bdlp.shape != dlp.shape:
             raise ValueError("blank_dur_log_probs must match dur_log_probs shape")
     else:
-        # Renormalize dur_log_probs over positive durations d >= 1 for blanks
+        # Renormalize dur_log_probs over positive durations d >= 1 for blanks;
+        # leave cells where all positive durations are impossible (<= NEG_INF/2 or -inf) as NEG_INF.
         bdlp = np.full_like(dlp, NEG_INF)
         pos_slice = dlp[:, :, pos_d_indices]
-        m = np.max(pos_slice, axis=-1, keepdims=True)
-        log_z = m + np.log(np.sum(np.exp(pos_slice - m), axis=-1, keepdims=True))
-        bdlp[:, :, pos_d_indices] = pos_slice - log_z
+        valid = np.isfinite(pos_slice) & (pos_slice > NEG_INF / 2.0)
+        has_valid = np.any(valid, axis=-1, keepdims=True)
+        safe_pos = np.where(valid, pos_slice, -np.inf)
+        m = np.where(has_valid, np.max(safe_pos, axis=-1, keepdims=True), 0.0)
+        diff = np.where(valid, pos_slice, 0.0) - m
+        sum_exp = np.sum(
+            np.where(valid, np.exp(np.where(valid, diff, 0.0)), 0.0),
+            axis=-1,
+            keepdims=True,
+        )
+        log_z = np.where(has_valid, np.log(np.maximum(sum_exp, 1e-300)), 0.0)
+        bdlp[:, :, pos_d_indices] = np.where(valid, diff - log_z, NEG_INF)
 
     # alpha[t, u] for t in [0, T], where t == T is the absorbing terminal frame
     alpha = np.full((t_len + 1, u_len + 1), NEG_INF, dtype=np.float64)
@@ -726,17 +736,49 @@ class StreamingPartialStabilizer:
         self._history.append(partial)
         candidate = self.committed
         counts = Counter(self._history)
-        top_text, top_cnt = counts.most_common(1)[0]
-        if top_cnt >= self.min_votes and len(top_text) >= len(candidate):
-            # Only extend monotonically from existing committed prefix
-            if top_text.startswith(self.committed):
-                candidate = top_text
+        last_seen: dict[str, int] = {}
+        for idx, text in enumerate(self._history):
+            last_seen[text] = idx
+
+        # Evaluate ALL candidates meeting min_votes that monotonically extend self.committed
+        eligible = [
+            (len(text), cnt, last_seen[text], text)
+            for text, cnt in counts.items()
+            if cnt >= self.min_votes
+            and text.startswith(self.committed)
+            and len(text) > len(candidate)
+        ]
+        if eligible:
+            _, _, _, candidate = max(eligible)
+
         if len(self._history) >= self.window_size:
             lcp = longest_common_prefix(list(self._history))
             if lcp.startswith(self.committed) and len(lcp) > len(candidate):
                 candidate = lcp
         self.committed = candidate
-        unstable_tail = partial[len(self.committed):] if partial.startswith(self.committed) else partial
+
+        if partial.startswith(self.committed):
+            unstable_tail = partial[len(self.committed):]
+        else:
+            lcp_cur = longest_common_prefix([self.committed, partial])
+            if lcp_cur:
+                # Partial shares utterance start but revised characters inside committed prefix:
+                # expose only characters strictly beyond committed length (never duplicate prefix).
+                unstable_tail = partial[len(self.committed):]
+            else:
+                # Check maximal suffix-prefix overlap (e.g., sliding-window rollover)
+                overlap = 0
+                max_k = min(len(self.committed), len(partial))
+                for k in range(max_k, 0, -1):
+                    if self.committed.endswith(partial[:k]):
+                        overlap = k
+                        break
+                if overlap > 0:
+                    unstable_tail = partial[overlap:]
+                else:
+                    # Complete divergence: never prepend full partial onto committed
+                    unstable_tail = partial[len(self.committed):]
+
         return {
             "committed": self.committed,
             "unstable_tail": unstable_tail,

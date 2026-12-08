@@ -303,14 +303,14 @@ def run_all_experiments() -> dict[str, dict]:
     }
 
     # E12-13: MeanFlow PDE Identity, Shortcut Binary Consistency, LSD 1-Step & RTFx Gain
-    z_mid = curved_flow_exact_map(z0, 0.0, 0.75, z_tgt, omega=2.4, decay=1.6)
-    mf_chk = verify_meanflow_identity(z_mid, 0.25, 0.75, z_tgt, omega=2.4, decay=1.6)
+    z_src_mf = curved_flow_exact_map(z0, 0.0, 0.25, z_tgt, omega=2.4, decay=1.6)
+    mf_chk = verify_meanflow_identity(z_src_mf, 0.25, 0.75, z_tgt, omega=2.4, decay=1.6)
     sc_chk = verify_shortcut_binary_consistency(z0, 0.0, 0.5, z_tgt, omega=2.4, decay=1.6)
-    # 1-step LSD / MeanFlow forward jump from tau=0 -> 1 using exact forward average velocity
-    z1_lsd = z0 + 1.0 * shortcut_forward_avg_velocity(z0, 0.0, 1.0, z_tgt, omega=2.4, decay=1.6)
-    # 2-step MeanFlow reverse/forward consistency check (z0 -> z0.5 -> z1)
-    z_half = z0 + 0.5 * shortcut_forward_avg_velocity(z0, 0.0, 0.5, z_tgt, omega=2.4, decay=1.6)
-    z1_mf2 = z_half + 0.5 * shortcut_forward_avg_velocity(z_half, 0.5, 0.5, z_tgt, omega=2.4, decay=1.6)
+    # 1-step MeanFlow / LSD forward jump from tau=0 -> 1: z_1 = z_0 + u(z_0, 0, 1)
+    z1_lsd = z0 + 1.0 * exact_meanflow_avg_velocity(z0, 0.0, 1.0, z_tgt, omega=2.4, decay=1.6)
+    # 2-step genuine MeanFlow forward jump (z0 -> z0.5 -> z1)
+    z_half = z0 + 0.5 * exact_meanflow_avg_velocity(z0, 0.0, 0.5, z_tgt, omega=2.4, decay=1.6)
+    z1_mf2 = z_half + 0.5 * exact_meanflow_avg_velocity(z_half, 0.5, 1.0, z_tgt, omega=2.4, decay=1.6)
     rtfx_rows = few_step_distill_rtfx_table(step_ms=3.2, hop_ms=80.0)
     out["E12-13"] = {
         "meanflow_pde_residual": mf_chk["identity_residual"],

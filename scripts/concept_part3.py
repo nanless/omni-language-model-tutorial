@@ -186,7 +186,7 @@ def make_fig116_concept_l0_l3_duplex_levels() -> Path:
          "• 边车头读入音频与隐藏态 $h_t$\n• 实时判别「听 / 开口 / 退让」\n• 纯文本骨干推理零退化\n• 延迟：300–500 ms 级",
          "代表：Freeze-Omni / 边车双工", TINTS["blue"], PALETTE["blue"]),
         (6.52, "L2 词元级双流同步", "共享主干统一建模双通道",
-         "• 用户流 + 系统流锁步或 TDM\n• 轮次切换与回馈词内生于词元\n• 极速打断（80 ms / 1 Hz 节拍）\n• 护栏与外部工具需异步旁路",
+         "• 用户流 + 系统流锁步或 TDM\n• 轮次切换与回馈词内生于词元\n• 极速打断（80 ms 锁步 / 1 s TDM）\n• 护栏与外部工具需异步旁路",
          "代表：Moshi / SyncLLM / MiniCPM-o", TINTS["teal"], PALETTE["teal"]),
         (9.60, "L3 连续共享对话潜态", "无显式开关的连续协同场",
          "• 听、思、说共享连续动力学状态\n• 非词元同步的亚帧级韵律耦合\n• 逼近人类 ~200 ms 预判交叠\n• 现状：开放探索前沿（未商用）",
@@ -329,10 +329,10 @@ def make_fig117_concept_moshi_minicpm_tdm() -> Path:
                  fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.0, rounding=0.05)
 
     # Causal 1-step alignment offset arrow from Inner Monologue ("好", t=2) to System Audio (S_3, t=3)
-    draw_arrow(ax, (2.94, 3.54), (3.62, 3.33), color=PALETTE["rust"], lw=1.2,
+    draw_arrow(ax, (2.86, 3.55), (3.76, 3.31), color=PALETTE["rust"], lw=1.2,
                style="-|>,head_length=4.2,head_width=2.6", zorder=6)
-    ax.text(3.26, 3.45, "延迟1步", ha="center", va="center", fontsize=6.0, color=PALETTE["rust"],
-            bbox=dict(boxstyle="round,pad=0.08", fc=PALETTE["bg"], ec="none"), zorder=7)
+    ax.text(3.30, 3.43, "延迟1步", ha="center", va="center", fontsize=6.0, color=PALETTE["rust"],
+            bbox=dict(boxstyle="round,pad=0.14", fc=PALETTE["bg"], ec="none", alpha=0.95), zorder=8)
 
     ax.text(0.38, 4.46, "用户音频\nMimi 8 码本", ha="left", va="center", fontsize=7.25, color=PALETTE["blue"])
     ax.text(0.38, 3.78, "内心独白\n文本前缀", ha="left", va="center", fontsize=7.25, color=PALETTE["ochre"])
@@ -528,11 +528,11 @@ def make_fig119_concept_gander_dual_brain() -> Path:
 
     # Generation fence rule card
     draw_box(ax, 4.46, 3.14, 3.88, 1.12,
-             "代际围栏准入判据（式 20-5）：\n"
-             + r"$\mathrm{Accept}(e)\ \Leftrightarrow\ (b_{\mathrm{fork}} = 1)\ \vee\ (r = g_j)$" + "\n"
-             + r"• 过时回调（$r < g_j$）：静默丢弃，杜绝“张冠李戴”" + "\n"
-             + r"• 只读旁路（$b_{\mathrm{fork}} = 1$）：允许安全回流补充背景",
-             fc="#FFFFFF", ec=PALETTE["rust"], lw=1.15, fontsize=7.15)
+             "代际围栏准入判据（式 10-2）：\n"
+             + r"$\mathrm{Accept}(e)\ \Leftrightarrow\ (\sigma_j \neq \mathrm{cancelled})\ \wedge\ (b_{\mathrm{fork}} = 1\ \vee\ r = g_j)$" + "\n"
+             + r"• 过时/取消（$r < g_j$ 或已取消）：静默丢弃，杜绝“张冠李戴”" + "\n"
+             + r"• 只读旁路（$b_{\mathrm{fork}} = 1$ 且未取消）：允许安全回流补充背景",
+             fc="#FFFFFF", ec=PALETTE["rust"], lw=1.15, fontsize=6.8)
 
     # Visual timeline example inside ledger (replaces text wall)
     draw_box(ax, 4.46, 1.52, 3.88, 1.44, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.95, rounding=0.07)
@@ -800,7 +800,7 @@ def make_fig122_concept_five_stage_training() -> Path:
          "• 数据：ASR / 音频字幕\n• 目标：拉齐声学表征到\n  文本嵌入空间\n• 损失：标准交叉熵 CE",
          TINTS["slate"], PALETTE["slate"]),
         (2.83, "阶段 2 · 交错续训", "全量解冻 + 50% 文本回放",
-         "• 数据：>1 亿小时视听文\n  （Moshi / MiMo 级）\n• 核心：50% 文本回放\n  强力抑制“语音税”",
+         "• 数据：千万～亿小时视听文\n  (Moshi 7M / MiMo >100M)\n• 核心：50% 文本回放\n  强力抑制“语音税”",
          TINTS["blue"], PALETTE["blue"]),
         (5.32, "阶段 3 · 发声头预训", "冻 Thinker · 训 Talker",
          "• 桥接 Thinker 隐状态\n• 训练多码本 AR / MTP\n  与流匹配/因果声码器\n• 保障 12.5 Hz 低延迟",
@@ -1237,12 +1237,13 @@ def make_fig126_concept_hetero_quant_3subsystems() -> Path:
         ),
         (
             2.10, "子系统 2：音频编码器\n(Whisper / Conformer / AuT)",
-            PALETTE["teal"], 8.38,
-            2.36, 5.90, "安全区：BF16 / W4A8 / Dynamic INT8\n" + r"保留声学激活离群值动态范围（高峰度 $\kappa$）",
-            8.50, 3.92,
-            "警戒红区：W4A4 或粗粒度 NF4\n"
-            "激活异常峰值被硬截断，洁净集看似尚可，\n"
-            "嘈杂环境与口音测试集 WER 急剧飙升！",
+            PALETTE["teal"], 10.44,
+            2.36, 7.96, "安全区：BF16 / W4A8 / Dynamic INT8\n" + r"保留声学激活离群值动态范围（高峰度 $\kappa$）",
+            10.56, 1.86,
+            "警戒红区：全 W4A4 / NF4\n"
+            "激活峰值被硬截断，洁净集\n"
+            "看似尚可，但嘈杂环境与\n"
+            "口音集 WER 急剧飙升！",
         ),
         (
             0.54, "子系统 3：Codec 与声码器\n(Mimi / Code2Wav / DiT)",
@@ -1338,9 +1339,9 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
 
     # Before eviction bar
     ax.text(8.52, 5.14, "1. 触达高水位（4000 词元）：触发驱逐", ha="left", va="center", fontsize=7.3, color=PALETTE["ink"])
-    draw_box(ax, 8.52, 4.46, 0.82, 0.52, "锚点 Sink\n" + r"$[0, S]$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.8, rounding=0.04, zorder=4)
+    draw_box(ax, 8.52, 4.46, 0.82, 0.52, "锚点 Sink\n" + r"$[0, S)$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.8, rounding=0.04, zorder=4)
     draw_box(ax, 9.38, 4.46, 0.96, 0.52, "最旧窗口\n驱逐 500 词元", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, ls="--", fontsize=6.65, text_color=PALETTE["rust"], rounding=0.04, zorder=4)
-    draw_box(ax, 10.38, 4.46, 2.04, 0.52, "保留近期后缀历史\n" + r"$[S+500,\, 4000]$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=6.85, rounding=0.04, zorder=4)
+    draw_box(ax, 10.38, 4.46, 2.04, 0.52, "保留近期后缀历史\n" + r"$[S+500,\, 4000)$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=6.85, rounding=0.04, zorder=4)
 
     # Visual RoPE shift trapezoid + correspondence guides (clean empty corridor y=3.50..4.44, ZERO text collision!)
     shift_poly = Polygon([(10.38, 4.44), (12.42, 4.44), (11.42, 3.48), (9.38, 3.48)],
@@ -1355,15 +1356,15 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
             bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.75), zorder=6)
 
     # After eviction + RoPE shift bar (caption cleanly below bar at y=2.76!)
-    draw_box(ax, 8.52, 2.94, 0.82, 0.52, "锚点 Sink\n" + r"$[0, S]$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.8, rounding=0.04, zorder=4)
-    draw_box(ax, 9.38, 2.94, 2.04, 0.52, "平移后无缝衔接\n" + r"新坐标 $[S,\, 3500]$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=6.85, rounding=0.04, zorder=4)
+    draw_box(ax, 8.52, 2.94, 0.82, 0.52, "锚点 Sink\n" + r"$[0, S)$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.8, rounding=0.04, zorder=4)
+    draw_box(ax, 9.38, 2.94, 2.04, 0.52, "平移后无缝衔接\n" + r"新坐标 $[S,\, 3500)$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=6.85, rounding=0.04, zorder=4)
     draw_box(ax, 11.46, 2.94, 0.96, 0.52, "腾出空间\n+500 槽", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.0, ls=":", fontsize=6.8, rounding=0.04, zorder=4)
     ax.text(8.52, 2.74, "2. 回落至低水位（3500 词元）：位置坐标连续无缝", ha="left", va="center", fontsize=7.25, color=PALETTE["teal"])
 
     # Implementation details card
     draw_box(ax, 8.52, 0.38, 3.90, 2.20,
              "llama.cpp-omni 关键实现要点：\n"
-             + r"• 永久钉住系统提示与音色锚点 $[0, S]$，" + "\n"
+             + r"• 永久钉住系统提示与音色锚点 $[0, S)$，" + "\n"
              "  避免长对话遗忘人设与说话人音色\n"
              + r"• 滞回双水位（$4000 \to 3500$）避免每步" + "\n"
              "  都触发全量 KV 拷贝，平摊开销极低\n"
@@ -1421,7 +1422,7 @@ def make_fig128_concept_four_eval_redlines() -> Path:
          "强制规范：\n" + r"明示前瞻帧数、SKU 与并发 $C$，" + "\n" + r"一律按帧移算 $\mathrm{RTF}_{\mathrm{hop}} = T / H$",
          TINTS["blue"], PALETTE["blue"]),
         (9.72, "红线 4 · 强制伪影探针",
-         "陷阱：\n降噪、量化与低码率编解码常现\n「WER 升而情感/声调崩」\n(6-bit 情感跌 -3.91 pp)！",
+         "陷阱：\n降噪、量化与低码率编解码常现\n「WER 稳/降而情感/声调崩」\n(6-bit 情感跌 -3.91 pp)！",
          "强制规范：\n放行前必测三探针：\n" + r"副语言情感 + 声调 $f_0$ + 4–8 kHz 擦音",
          TINTS["teal"], PALETTE["teal"]),
     ]
@@ -1495,7 +1496,7 @@ def make_fig129_concept_selection_decision_tree() -> Path:
          "• Gemma 3n E2B (2.0 GiB, 49 ms)\n"
          "• Gemma 4 Edge INT4\n"
          "  (2.6 GiB, Apache-2.0 能力最高)",
-         "淘汰：MiniCPM-o 6.5G / Qwen2.5-3B NC",
+         "淘汰：MiniCPM-o 6.5 GiB / Qwen2.5-3B NC",
          TINTS["teal"], PALETTE["teal"]),
         (6.44, "场景 S3 · 演播室多语商用 TTS",
          r"硬约束：零 Emilia NC 遗传" + "\n" + r"EN WER $\leq 2.2\%$ · ZH CER $\leq 1.3\%$",

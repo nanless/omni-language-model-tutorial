@@ -24,7 +24,7 @@ $$\mathbf{C} \in \prod_{q=1}^{Q}\{1,\dots,V_q\}^{T_a}, \qquad T_a = \lfloor f_r 
 
 $$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(<s)}\right) \tag{4-2}$$
 
-式 `(4-2)` 揭示了多流自回归的核心矛盾：若每步只预测一个码元，上下文依赖完全精确，但序列长度膨胀 $Q$ 倍；若每步把同一帧的 $Q$ 个码元一股脑同时吐出，序列长度最短，却被迫假设同一帧内各码本条件独立，进而诱发严重的声学失真。接下来我们按五步法逐一解剖展平、并行、延迟模式与 RQ-Transformer 四种主流分解方案。
+式 (4-2) 揭示了多流自回归的核心矛盾：若每步只预测一个码元，上下文依赖完全精确，但序列长度膨胀 $Q$ 倍；若每步把同一帧的 $Q$ 个码元一股脑同时吐出，序列长度最短，却被迫假设同一帧内各码本条件独立，进而诱发严重的声学失真。接下来我们按五步法逐一解剖展平、并行、延迟模式与 RQ-Transformer 四种主流分解方案。
 
 <a name="sec-4-1-1"></a>
 
@@ -61,7 +61,7 @@ $$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\le
 - **精确耦合分解**（展平、延迟或 RQ-Transformer）：可完美拟合 $P(c_1)P(c_2\mid c_1)$，理论最小交叉熵等于联合熵：
   $$H(c_1, c_2) = -2\times 0.45\ln 0.45 - 2\times 0.05\ln 0.05 \approx 1.018230\ \mathrm{nats}$$
   对应联合困惑度 $\mathrm{PPL}_{\mathrm{exact}} = e^{1.018230} \approx 2.7683$。
-- **并行独立分解**：无论参数多大，最优并行头只能输出边缘乘积 $P_{\mathrm{par}}(c_1,c_2) = 0.5\times 0.5 = 0.25$，最小交叉熵为 $\ln 4 \approx 1.386294\ \mathrm{nats}$，对应困惑度飙升至 $\mathrm{PPL}_{\mathrm{par}} = 4.0000$，凭空多出 $1.386294 - 1.018230 = 0.368064\ \mathrm{nats}$（即 $0.5310\ \mathrm{bits}$）的不可消除惩罚！
+- **并行独立分解**：无论参数多大，最优并行头只能输出边缘乘积 $P_{\mathrm{par}}(c_1,c_2) = 0.5\times 0.5 = 0.25$，最小交叉熵为 $\ln 4 \approx 1.386294\ \mathrm{nats}$，对应困惑度升至 $\mathrm{PPL}_{\mathrm{par}} = 4.0000$，凭空多出 $1.386294 - 1.018230 = 0.368064\ \mathrm{nats}$（即 $0.5310\ \mathrm{bits}$）的不可消除惩罚。
 
 <a name="sec-4-1-3"></a>
 
@@ -78,12 +78,13 @@ $$P_{\mathrm{flat}}(\mathbf{C}) = \prod_{t=1}^{T_a} \prod_{q=1}^{Q} P_{\theta}\!
 当 $T_a \gg 1$ 时，全局自注意力计算量按 $Q^2$ 倍急剧膨胀（$Q=8$ 时膨胀约 $64$ 倍）。若改用并行模式 $P_{\mathrm{par}}(\mathbf{C}) = \prod_{t=1}^{T_a}\prod_{q=1}^{Q} Q_{\theta}^{(q)}(c_{t,q} \mid \mathbf{C}_{<t})$，记第 $t$ 帧在给定历史 $\mathbf{C}_{<t}$ 下的真实联合分布为 $P(c_{t,1}, c_{t,2})$（以 $Q=2$ 为例，高维可直接推广为总相关性），任意可分解模型 $Q_1(c_{t,1})Q_2(c_{t,2})$ 相对真实分布的 KL 散度逐步展开如下：
 
 $$\begin{aligned}
-D_{\mathrm{KL}}\!\left(P(c_{t,1},c_{t,2}) \,\|\, Q_1(c_{t,1})Q_2(c_{t,2})\right)
-&= \sum_{c_1, c_2} P(c_1,c_2) \log \frac{P(c_1,c_2)}{Q_1(c_1)Q_2(c_2)} \\
-&= \sum_{c_1, c_2} P(c_1,c_2) \log \left[ \frac{P(c_1,c_2)}{P(c_1)P(c_2)} \cdot \frac{P(c_1)}{Q_1(c_1)} \cdot \frac{P(c_2)}{Q_2(c_2)} \right] \\
-&= \sum_{c_1, c_2} P(c_1,c_2) \log \frac{P(c_1,c_2)}{P(c_1)P(c_2)} + \sum_{c_1} P(c_1)\log\frac{P(c_1)}{Q_1(c_1)} + \sum_{c_2} P(c_2)\log\frac{P(c_2)}{Q_2(c_2)} \\
-&= I(c_{t,1};\, c_{t,2}) + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right) \\
-&\ge I(c_{t,1};\, c_{t,2})
+&D_{\mathrm{KL}}\!\left(P(c_{t,1},c_{t,2}) \,\|\, Q_1(c_{t,1})Q_2(c_{t,2})\right) \\
+&\quad = \sum_{c_1, c_2} P(c_1,c_2) \log \frac{P(c_1,c_2)}{Q_1(c_1)Q_2(c_2)} \\
+&\quad = \sum_{c_1, c_2} P(c_1,c_2) \log \left[ \frac{P(c_1,c_2)}{P(c_1)P(c_2)} \cdot \frac{P(c_1)}{Q_1(c_1)} \cdot \frac{P(c_2)}{Q_2(c_2)} \right] \\
+&\quad = \sum_{c_1, c_2} P(c_1,c_2) \log \frac{P(c_1,c_2)}{P(c_1)P(c_2)} + \sum_{c_1} P(c_1)\log\frac{P(c_1)}{Q_1(c_1)} \\
+&\qquad + \sum_{c_2} P(c_2)\log\frac{P(c_2)}{Q_2(c_2)} \\
+&\quad = I(c_{t,1};\, c_{t,2}) + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right) \\
+&\quad \ge I(c_{t,1};\, c_{t,2})
 \end{aligned} \tag{4-4}$$
 
 **退化极限自检**：由于后两项 KL 散度恒非负，当且仅当 $Q_1=P(c_{t,1})$ 且 $Q_2=P(c_{t,2})$ 时取等号，说明并行模式存在一个**与模型容量无关的理论下界** $I(c_{t,1};c_{t,2})$。当 $c_{t,1}$ 与 $c_{t,2}$ 统计独立时，$I=0$，偏差归零；当二者在 RVQ 残差空间强相关时，无论把 Transformer 扩大到多少亿参数，并行头都在声学细节上存在不可磨灭的困惑度膨胀与金属伪影。
@@ -98,7 +99,7 @@ $$S_{\mathrm{delay}} = T_a + \max_{1 \le q \le Q}\Delta_q, \qquad L_{\mathrm{del
 
 $$\Delta_{q'} < \Delta_q \quad \forall\, 1 \le q' < q \le Q \tag{4-6}$$
 
-最小满足式 `(4-6)` 的整数偏移正是 MusicGen 的线性延迟 $\Delta_q = q - 1$，此时 $S_{\mathrm{delay}} = T_a + Q - 1$，联合概率与每步输入嵌入聚合分别写作：
+最小满足式 (4-6) 的整数偏移正是 MusicGen 的线性延迟 $\Delta_q = q - 1$，此时 $S_{\mathrm{delay}} = T_a + Q - 1$，联合概率与每步输入嵌入聚合分别写作：
 
 $$\begin{aligned}
 P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\theta}\!\left(c_{s-q+1,\,q} \;\middle|\; \{c_{s'-q'+1,\,q'}\}_{s' < s,\, 1 \le q' \le Q}\right), \\
@@ -107,26 +108,26 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 
 其中越界索引 $s-q \notin [1, T_a]$ 映射至专用起始/填充嵌入；主干输出隐状态 $\mathbf{h}_s$ 后，由 $Q$ 个并行线性头 $\mathbf{W}_q \in \mathbb{R}^{V_q \times d_{\mathrm{llm}}}$ 同时给出各码本 logits。
 
-**退化极限自检**：当 $\Delta_q \equiv 0$ 时，式 `(4-5)` 与 `(4-7)` 退化为并行模式（$S = T_a$，帧内因果覆盖率为 $0$）；当 $Q=1$ 时，展平、并行与延迟三者重合为标准单流自回归（$S = T_a$）。
+**退化极限自检**：当 $\Delta_q \equiv 0$ 时，式 (4-5) 与式 (4-7) 退化为并行模式（$S = T_a$，帧内因果覆盖率为 $0$）；当 $Q=1$ 时，展平、并行与延迟三者重合为标准单流自回归（$S = T_a$）。
 
 以实验 `E04-01` 的 8 秒语音为例（$f_r = 12.5\ \mathrm{Hz},\ T_a = 100,\ Q = 8$）：展平需 $800$ 步，延迟模式仅需 $107$ 步，自注意力对数仅为展平的 $1.80\%$（加速 $55.4\times$），代价是第 1 帧完整声学延迟由 $80\ \mathrm{ms}$ 增至 $640\ \mathrm{ms}$。
 
-#### 3. RQ-Transformer（时空深度分层）与声学延迟 $\tau$
+#### 3. RQ-Transformer（时空深度分层）与声学延迟 $\Delta_{\mathrm{ac}}$
 
-对实时全双工对话而言，线性延迟在 $Q=8$ 时的 $640\ \mathrm{ms}$ 首帧等待仍过长。Moshi（`arXiv:2410.00037`，其完整全双工状态机与双流交互归口第 9 章）采用 **RQ-Transformer** 将全局时间建模与帧内码本建模解耦为两级 Transformer，并在时间步 $t$ 引入时间对齐的**内心独白（Inner Monologue）**文本词元 $W_t$：
+对实时全双工对话而言，线性延迟在 $Q=8$ 时的 $640\ \mathrm{ms}$ 首帧等待仍过长。Moshi（`arXiv:2410.00037`，其完整全双工状态机与双流交互详见第 9 章）采用 **RQ-Transformer** 将全局时间建模与帧内码本建模解耦为两级 Transformer，并在时间步 $t$ 引入时间对齐的**内心独白（Inner Monologue）**文本词元 $W_t$：
 
 1. **时间主干（Temporal Transformer，每帧运行一次）**：将上一帧所有流（文本、系统音频与用户音频）的嵌入相加送入大型主干（Moshi 中为 32 层、$d_{\mathrm{temp}}=4096$ 的 7B Helium）：
    $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$
 2. **深度主干（Depth Transformer，每帧内串行跑 $Q$ 微步）**：先由 $\mathbf{h}_t$ 预测内心独白文本词元 $W_t$，再通过轻量 6 层深度网络（$d_{\mathrm{dep}}=1024$，按深度步 $q$ 独立配权重 $\mathbf{W}^{(q)}$）依次自回归生成同帧各层码本：
    $$P\!\left(W_t, \tilde{\mathbf{c}}_t \;\middle|\; \mathbf{h}_t\right) = P_{\mathrm{temp}}\!\left(W_t \;\middle|\; \mathbf{h}_t\right) \prod_{q=1}^{Q} P_{\mathrm{dep}}^{(q)}\!\left(\tilde{c}_{t,q} \;\middle|\; \mathbf{h}_t,\, W_t,\, \tilde{c}_{t,1:q-1}\right) \tag{4-9}$$
 
-为进一步缓解第 1 层语义码本与第 $2\dots Q$ 层声学码本在同一瞬间既要定语义又要定声学的张力，Moshi 在 Depth 内部叠加了轻度**声学延迟（Acoustic Delay）** $\tau$：仅将 $q \ge 2$ 整体后移 $\tau$ 帧，即 $\boldsymbol{\Delta} = (0, \tau, \tau, \dots, \tau)$，使理论首帧算法延迟压缩为：
+为进一步缓解第 1 层语义码本与第 $2\dots Q$ 层声学码本在同一瞬间既要定语义又要定声学的张力，Moshi 在 Depth 内部叠加了轻度**声学延迟（Acoustic Delay）** $\Delta_{\mathrm{ac}}$：仅将 $q \ge 2$ 整体后移 $\Delta_{\mathrm{ac}}$ 帧，即 $\boldsymbol{\Delta} = (0, \Delta_{\mathrm{ac}}, \Delta_{\mathrm{ac}}, \dots, \Delta_{\mathrm{ac}})$，使理论首帧算法延迟压缩为：
 
-$$L_{\mathrm{RQ}} = \frac{1 + \tau}{f_r} \tag{4-10}$$
+$$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
 
-当 $f_r = 12.5\ \mathrm{Hz}$ 且微调至 $\tau = 1$ 时，$L_{\mathrm{RQ}} = 2 \times 80 = 160\ \mathrm{ms}$（预训练 $\tau=2$ 时为 $240\ \mathrm{ms}$，见实验 `E04-02`），比 $Q=8$ 线性延迟模式的 $640\ \mathrm{ms}$ 整整缩短了 $480\ \mathrm{ms}$。
+当 $f_r = 12.5\ \mathrm{Hz}$ 且微调至 $\Delta_{\mathrm{ac}} = 1$ 时，$L_{\mathrm{RQ}} = 2 \times 80 = 160\ \mathrm{ms}$，预训练 $\Delta_{\mathrm{ac}}=2$ 时为 $240\ \mathrm{ms}$（见实验 `E04-02`），比 $Q=8$ 线性延迟模式的 $640\ \mathrm{ms}$ 整整缩短了 $480\ \mathrm{ms}$。
 
-不过这一速度也有显存带宽代价（见实验 `E04-04`）：Depth Transformer 为每个深度索引配置独立权重后，参数量从共享 6 层的约 $75.5\ \mathrm{M}$ 膨胀到 8 路独立的约 $604.0\ \mathrm{M}$，在单路推理下会成为带宽热点。
+不过这一速度也有显存带宽代价（见实验 `E04-04`）：Depth Transformer 为每个深度索引配置独立权重后，参数量从共享 6 层的约 $75.5\ \mathrm{M}$ 膨胀到 8 路独立的约 $604.0\ \mathrm{M}$，在单路推理下会成为带宽热点。在此基础上，**MoshiVis**（`arXiv:2503.15633`）将冻结 7B Moshi 与冻结 400M PaliGemma2 SigLIP 视觉编码器通过约 206M 门控交叉注意力适配器衔接，把 RQ-Transformer 拓展为实时视觉全双工对话架构。
 
 下表汇总四种多流自回归模式及后文 MiMo-Audio 块分组在 $T_a=100,\ Q=8,\ f_r=12.5\ \mathrm{Hz}$ 下的精确对比（数值可由 `E04-01` 与 `E04-05` 复现）：
 
@@ -135,7 +136,7 @@ $$L_{\mathrm{RQ}} = \frac{1 + \tau}{f_r} \tag{4-10}$$
 | **展平（Flatten）** | $Q T_a = 800$ | $100.0\%$ | 是 | $80\ \mathrm{ms}$（需 $Q$ 次大主干前向） | 序列膨胀 $Q$ 倍，注意力膨胀 $Q^2$ 倍 |
 | **并行（Parallel）** | $T_a = 100$ | $1.58\%$ | **否**（偏差 $\ge I$） | $80\ \mathrm{ms}$ | 同帧 RVQ 独立假设导致音质失真 |
 | **线性延迟（MusicGen）** | $T_a + Q - 1 = 107$ | $1.80\%$ | 是 | $Q / f_r = 640\ \mathrm{ms}$ | 码本层数多时首帧延迟线性累加 |
-| **RQ-Transformer（Moshi）** | $T_a = 100$（+ 深度微步） | $1.58\%$ | 是 | $(1+\tau)/f_r = 160\ \mathrm{ms}$ | 深度独立权重带宽高；定拍难长思考 |
+| **RQ-Transformer（Moshi）** | $T_a = 100$（+ 深度微步） | $1.58\%$ | 是 | $(1+\Delta_{\mathrm{ac}})/f_r = 160\ \mathrm{ms}$ | 深度独立权重带宽高；定拍难长思考 |
 | **块编码分组（MiMo $P=4$）** | $\lceil T_a / P \rceil = 25$ | $0.10\%$ | 是（Patch 解码器内） | $P / f_r = 320\ \mathrm{ms}$（25 Hz 时 $160\ \mathrm{ms}$） | 需先攒满 $P$ 帧才产出首块 |
 
 <a name="sec-4-1-4"></a>
@@ -148,20 +149,20 @@ $$L_{\mathrm{RQ}} = \frac{1 + \tau}{f_r} \tag{4-10}$$
 
 ![图101 展平、并行、延迟模式与 RQ-Transformer 概念拓扑对比](../figures/fig101_concept_four_ar_patterns.png)
 
-- 在**图 20** 中，重点对比横轴时长增长时，展平曲线的二次方斜率如何把长音频注意力推向算力天花板，而延迟模式与 RQ-Transformer 几乎贴着并行模式的下界运行；再切到延迟子图，即可一眼看清“延迟模式随 $Q$ 线性爬升、RQ-Transformer 借 $\tau=1$ 压至 $160\ \mathrm{ms}$”的分叉点。
+- 在**图 20** 中，重点对比横轴时长增长时，展平曲线的二次方斜率如何把长音频注意力推向算力天花板，而延迟模式与 RQ-Transformer 几乎贴着并行模式的下界运行；再切到延迟子图，即可一眼看清“延迟模式随 $Q$ 线性爬升、RQ-Transformer 借 $\Delta_{\mathrm{ac}}=1$ 压至 $160\ \mathrm{ms}$”的分叉点。
 - 在**图 101** 中，沿着每个箭头追踪信息流：展平把二维网格拉成单条长蛇；并行切断了同列竖向依赖；延迟模式借对角阶梯把竖向依赖转成横向因果；RQ-Transformer 则在每个垂直切片内部架设了微型深度接力梯。
 
 <a name="sec-4-1-5"></a>
 
 ### 4.1.5 失效边界
 
-> **本节失效边界**：当编解码器码本深度增至 $Q \ge 16$ 且帧率固定在 $12.5\ \mathrm{Hz}$ 时，经典线性延迟模式的首帧完整就绪延迟将突破 $1.28\ \mathrm{s}$，直接越过实时对话约 $300\ \mathrm{ms}$ 的心理阈值；此时必须改用深度子网络（RQ-Transformer / MTP）或将声学细节卸载至低帧率单码本 + 流式流匹配解码器。
+> **本节失效边界**：当编解码器码本深度增至 $Q \ge 16$ 且帧率固定在 $12.5\ \mathrm{Hz}$ 时，经典线性延迟模式的首帧完整就绪延迟将超过 $1.28\ \mathrm{s}$，直接越过实时对话约 $300\ \mathrm{ms}$ 的心理阈值；此时必须改用深度子网络（RQ-Transformer / MTP）或将声学细节卸载至低帧率单码本 + 流式流匹配解码器。
 
 ---
 
 <a name="sec-4-2"></a>
 
-## 4.2 单流与交错式语音-文本自回归架构（SSOT：GLM-4-Voice、Step-Audio、Kimi-Audio）
+## 4.2 单流与交错式语音-文本自回归架构：GLM-4-Voice、Step-Audio 与 Kimi-Audio
 
 多码本分解解决了“如何在一个 Transformer 里生成高码率声学码本”，但另一条极具影响力的路线提出了一个更激进的问题：如果把音频编解码器压到**单码本或极少码本**，能否直接把语音离散词元并入文本大模型的词表，像学一门“外语”一样用原生单流因果语言模型统一处理听、想、说？
 
@@ -169,7 +170,9 @@ $$L_{\mathrm{RQ}} = \frac{1 + \tau}{f_r} \tag{4-10}$$
 
 $$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$
 
-早期工作如 SpeechGPT（`arXiv:2305.11000`）与 AnyGPT（`arXiv:2402.12226`）采用整段模态切换（先吐完一整段文本回答，再吐整段语音词元），导致首包延迟高达数秒。2024～2025 年的三款里程碑开源模型——**GLM-4-Voice**、**Step-Audio** 与 **Kimi-Audio**——各自从交错比例、双码本节拍对齐和混合连续输入三个方向，把单流/准单流范式推到了工业可用高度。
+早期工作如 **Unified-IO 2**（`arXiv:2312.17172`，首个从零统一视觉、语言、音频与动作的自回归多模态 Transformer）、**SpeechGPT**（`arXiv:2305.11000`）与 **AnyGPT**（`arXiv:2402.12226`）大多采用整段模态切换（先吐完一整段文本再吐整段语音词元），首包延迟高达数秒。
+
+随后 OpenMOSS 团队的 **SpeechGPT 2.0-preview** 以 $750\ \mathrm{bps}$ 流式编解码器加块拼接（Codec Patchify）压至亚 $200\ \mathrm{ms}$ 响应，**MOSS-Speech**（`arXiv:2510.00499`，Apache-2.0）则靠模态分层切分实现无文本引导的纯语音交互。在此脉络上，**GLM-4-Voice**、**Step-Audio** 与 **Kimi-Audio** 分别从交错比例、双码本节拍与混合输入切入，把单流架构推向工业可用高度。
 
 <a name="sec-4-2-1"></a>
 
@@ -199,7 +202,9 @@ $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qqu
 
 每 $120\ \mathrm{ms}$ 恰好对应 $2$ 个语义词元与 $3$ 个声学词元，时间错位精确归零。合并后的单流音频速率为 $16.7 + 25 = 41.7\ \mathrm{tokens/s}$，总比特率为 $(50/3)\times 10 + 25\times 12 \approx 466.7\ \mathrm{bps}$（标称 $16.7\ \mathrm{Hz}$ 下为 $467\ \mathrm{bps}$）。
 
-这一设计赋予了 Step-Audio-Chat 极强的歌唱与方言表达力，但也暴露了单流展平的代价：$41.7\ \mathrm{tokens/s}$ 约为纯文本语速的 $14$ 倍，长对话上下文被迅速吃满。后续 Step-Audio 2（`arXiv:2507.16632`）转向 8B 潜在声学编码与工具调用，Step-Audio-R1 的声学推理归口第 7 章与第 11 章。
+这一设计赋予了 Step-Audio-Chat 极强的歌唱与方言表达力，但也暴露了单流展平的代价：$41.7\ \mathrm{tokens/s}$ 约为纯文本语速的 $14$ 倍，长对话上下文被迅速吃满。
+
+后续演进清晰收敛：**Step-Audio-AQAA**（`arXiv:2506.08967`）以端到端语音问答与 DPO 衔接一代，**Step-Audio 2**（`arXiv:2507.16632`）转向 8B 潜在声学编码与工具调用，**StepAudio 3 Realtime**（`arXiv:2609.14005`）进一步引入并行私有“边说边想”全双工循环，在 Full-Duplex 评测获 `98.9`、$\tau$-Voice 达 `56.0%`；Step-Audio-R1 的声学推理详见第 7 章与第 11 章。
 
 <a name="sec-4-2-3"></a>
 
@@ -234,7 +239,7 @@ Kimi-Audio 刻意将输出头拆为独立的文本头与音频头，背后藏着
 在统一词表模型中，哪怕当前步理应只输出一个文本词元，分母配分函数仍不得不把整个音频词表的指数项全加进来。设当前步正确目标为文本词元 $y^* = 0$，文本 logits 为 $\boldsymbol{\ell}_{\mathrm{txt}} = [2.5, 1.0, 0.2, -0.5]^\top$，音频 logits 为 $\boldsymbol{\ell}_{\mathrm{aud}} = [1.2, 0.8, 0.5, 0.1, -0.2, -0.6]^\top$（对应实验 `E04-08`）：
 
 - **分离并行头**：文本头只对 $\boldsymbol{\ell}_{\mathrm{txt}}$ 求 softmax，配分函数 $Z_{\mathrm{txt}} = e^{2.5}+e^{1.0}+e^{0.2}+e^{-0.5} \approx 16.720$，正确词元概率 $p_{\mathrm{sep}}(y^*) \approx 0.7282$，负对数似然 $\mathcal{L}_{\mathrm{sep}} \approx 0.3171\ \mathrm{nats}$。无论音频头权重如何漂移，$\mathcal{L}_{\mathrm{sep}}$ 纹丝不动。
-- **统一词表头**：配分函数变为 $Z_{\mathrm{uni}} = Z_{\mathrm{txt}} + Z_{\mathrm{aud}}$，基线状态 $Z_{\mathrm{aud}} \approx 9.662$，文本总质量被稀释到 $16.720 / (16.720+9.662) = 63.38\%$，有 $36.62\%$ 的概率泄漏到了音频词表，损失升至 $\mathcal{L}_{\mathrm{uni}} \approx 0.7732\ \mathrm{nats}$。若高频音频梯度把音频 logits 整体抬高 $+2.0$，音频配分函数扩大 $e^2 \approx 7.39$ 倍，音频泄漏骤增至 $81.02\%$，文本损失暴涨至 $1.9791\ \mathrm{nats}$！
+- **统一词表头**：配分函数变为 $Z_{\mathrm{uni}} = Z_{\mathrm{txt}} + Z_{\mathrm{aud}}$，基线状态 $Z_{\mathrm{aud}} \approx 9.662$，文本总质量被稀释到 $16.720 / (16.720+9.662) = 63.38\%$，有 $36.62\%$ 的概率泄漏到了音频词表，损失升至 $\mathcal{L}_{\mathrm{uni}} \approx 0.7732\ \mathrm{nats}$。若高频音频梯度把音频 logits 整体抬高 $+2.0$，音频配分函数扩大 $e^2 \approx 7.39$ 倍，音频泄漏增至 $81.02\%$，文本损失升至 $1.9791\ \mathrm{nats}$。
 
 #### 2. 零跳步精确推导与梯度耦合
 
@@ -291,7 +296,10 @@ $$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}},\, 
 
 $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{<t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,<q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$
 
-这一解耦设计同样催生了多种轻量化变体：例如 **Freeze-Omni**（`arXiv:2411.00774`）干脆冻结 Thinker 全部权重（$\nabla_{\theta_T}\mathcal{L} = \mathbf{0}$），实现零文本遗忘并外挂 L1 分块双工分类头；**LLaMA-Omni 2**（`arXiv:2505.02625`）以门控融合衔接读写交替流式解码器；而 **MiniCPM-o 4.5**（`arXiv:2604.27393`）将单主干 Qwen3-8B 的时间片隐状态送入仅约 $0.3\ \mathrm{B}$ 的轻量 CosyVoice2 语音头，以 9B 总规模实现边看边听边说（其 Omni-Flow 时分复用全双工机理详见第 9 章）。
+这一解耦与渐进对齐思路催生了丰富的开源全模态变体：
+
+- **冻结主干与双分辨解耦路线**：**Freeze-Omni**（`arXiv:2411.00774`）冻结 Thinker 全部权重（$\nabla_{\theta_T}\mathcal{L} = \mathbf{0}$）实现零文本遗忘；**LLaMA-Omni 2**（`arXiv:2505.02625`）以门控融合衔接读写交替流式解码器；通义 **Fun-Audio-Chat**（`arXiv:2512.20156`，Apache-2.0，提供 8B、30B-A3B 与 Duplex 版）提出双分辨语音表征与 Core-Cocktail 训练化解语-文速率失配（8B 在 VoiceBench 达 `83.21%`，30B-A3B 在 MMAU 达 `77.9%`）；**MGM-Omni**（`arXiv:2509.25131`）采用解耦“脑-口”双轨，将长程语音理解拓展至 1 小时以上并支持分块零样本克隆。
+- **渐进模态对齐与端侧时分复用**：**VITA-1.5**（`arXiv:2501.01957`）、**Ola**（`arXiv:2502.04328`）与 **OpenOmni**（`arXiv:2501.04561`，辅以情感 DPO 流式语音解码）通过分阶段对齐缓和跨模态梯度冲击。端侧代表 **MiniCPM-o** 两代结构不可混为一谈：**MiniCPM-o 2.6**（8B）由 SigLIP-400M + Whisper-medium + Qwen2.5-7B + ChatTTS-200M 组成；**MiniCPM-o 4.5**（`arXiv:2604.27393`，9B）则升级为 SigLIP 2 + Whisper-medium + Qwen3-8B + 约 $0.3\ \mathrm{B}$ CosyVoice2 语音头，实现边看边听边说的全双工交互（Omni-Flow 详见第 9 章）。
 
 ![图102 Qwen3-Omni 解耦 Thinker–Talker 双系统与连续隐状态桥接拓扑](../figures/fig102_concept_thinker_talker_qwen3.png)
 
@@ -305,7 +313,7 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 
 #### 1. 物理直觉：为什么 1D RoPE 会撕裂音画同步？
 
-标准 1D RoPE 只按序列计数器 $m = 0,1,2,\dots$ 给每个词元分配旋转角度，注意力得分只取决于词元序号之差 $m - n$。然而在真实音视频流里，不同模态的“信息密度”天差地别：一段 $2\ \mathrm{s}$ 的 $25\ \mathrm{Hz}$ 音频仅占 $50$ 个词元，而同期的 $2\ \mathrm{fps}$、$16\times 16$ 分块视频要占 $4 \times 256 = 1{,}024$ 个词元！在 1D 序号坐标系下，物理时刻同为 $\tau = 1.0\ \mathrm{s}$ 的嘴唇画面与对应语音竟相距数百个位置索引，且一旦视频帧率或分辨率变动，相对位置规律就会彻底失效。
+标准 1D RoPE 只按序列计数器 $m = 0,1,2,\dots$ 给每个词元分配旋转角度，注意力得分只取决于词元序号之差 $m - n$。然而在真实音视频流里，不同模态的“信息密度”天差地别：一段 $2\ \mathrm{s}$ 的 $25\ \mathrm{Hz}$ 音频仅占 $50$ 个词元，而同期的 $2\ \mathrm{fps}$、$16\times 16$ 分块视频要占 $4 \times 256 = 1{,}024$ 个词元。在 1D 序号坐标系下，物理时刻同为 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 的嘴唇画面与对应语音相距数百个位置索引，且一旦视频帧率或分辨率变动，相对位置规律就会失效。
 
 **M-RoPE**（Qwen2-VL，`arXiv:2409.12191`）迈出了第一步：把每个注意力头的旋转维度拆成时间、高度、宽度三组正交子空间，但它的时间维仍按视频“帧序号”加一，与音频挂钟脱节。**Qwen2.5-Omni**（`arXiv:2503.20215`）进一步提出 **TMRoPE（Time-Aligned Multimodal RoPE）**，把时间维坐标直接锁死到统一的**物理挂钟刻度**（默认每刻度 $\Delta t_{\mathrm{tick}} = 40\ \mathrm{ms}$），并按 $2\ \mathrm{s}$ 物理窗口交错排列音视频块。
 
@@ -314,9 +322,9 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 考虑一段 $4\ \mathrm{s}$ 的音视频输入：音频以 $25\ \mathrm{Hz}$ 编码（每 $40\ \mathrm{ms}$ 一词元，共 $100$ 个词元），视频以 $2\ \mathrm{fps}$ 采样（时刻 $0.0, 0.5, 1.0, \dots, 3.5\ \mathrm{s}$ 共 $8$ 帧），每帧切分为 $16\times 16 = 256$ 个空间块（共 $2{,}048$ 个视觉词元）。系统按 $2\ \mathrm{s}$ 切为两个时间块，块内先排视频再排音频（对应实验 `E04-11`）：
 
 - **第 0 块（$[0, 2)\ \mathrm{s}$）**：包含 4 帧视频（1D 索引 $0\sim 1023$）与 50 个音频词元（1D 索引 $1024\sim 1073$）。
-- **检验 $\tau = 1.0\ \mathrm{s}$ 时刻的同帧对齐**：
-  - 1D RoPE 视角：$\tau = 1.0\ \mathrm{s}$ 是第 2 帧视频，其左上角块 `(0,0)` 位于序号 $512$；而 $\tau = 1.0\ \mathrm{s}$ 对应的第 25 个音频词元位于序号 $1024 + 25 = 1049$，两者在 1D 序列上相距 **537 个位置**（同一块内 $\tau = 0.0\ \mathrm{s}$ 的音画更是相距 **1,024 个位置**）！
-  - 3D TMRoPE 视角：按 $40\ \mathrm{ms}$ 量化，视频帧与音频词元在 $\tau = 1.0\ \mathrm{s}$ 处的时间刻度均为 $\lfloor 1000 / 40 \rfloor = 25$，视频左上角坐标为 $(25, 0, 0)$，音频坐标为 $(25, 25, 25)$，时间维相对偏移精确为 **$25 - 25 = 0$**！
+- **检验 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 时刻的同帧对齐**：
+  - 1D RoPE 视角：$t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 是第 2 帧视频，其左上角块 `(0,0)` 位于序号 $512$；而 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 对应的第 25 个音频词元位于序号 $1024 + 25 = 1049$，两者在 1D 序列上相距 **537 个位置**（同一块内 $t_{\mathrm{c}} = 0.0\ \mathrm{s}$ 的音画相距 **1,024 个位置**）。
+  - 3D TMRoPE 视角：按 $40\ \mathrm{ms}$ 量化，视频帧与音频词元在 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 处的时间刻度均为 $\lfloor 1000 / 40 \rfloor = 25$，视频左上角坐标为 $(25, 0, 0)$，音频坐标为 $(25, 25, 25)$，时间维相对偏移精确为 **$25 - 25 = 0$**。
 
 #### 3. 零跳步精确数学推导：`[16, 24, 24]` 分裂旋转与双性质证明
 
@@ -330,8 +338,8 @@ $$\mathbf{R}_{\Theta}(\mathbf{p}) = \operatorname{diag}\!\Big(\underbrace{\mathb
 
 $$\begin{aligned}
 \mathbf{p}_{\mathrm{txt}}(n) &= (n,\; n,\; n), \\
-\mathbf{p}_{\mathrm{aud}}(\tau) &= \big(p_t(\tau),\; p_t(\tau),\; p_t(\tau)\big), \qquad p_t(\tau) = \left\lfloor \frac{\tau}{\Delta t_{\mathrm{tick}}} \right\rfloor + p_0, \\
-\mathbf{p}_{\mathrm{vid}}(\tau, r, c) &= \big(p_t(\tau),\; r,\; c\big)
+\mathbf{p}_{\mathrm{aud}}(t_{\mathrm{c}}) &= \big(p_t(t_{\mathrm{c}}),\; p_t(t_{\mathrm{c}}),\; p_t(t_{\mathrm{c}})\big), \qquad p_t(t_{\mathrm{c}}) = \left\lfloor \frac{t_{\mathrm{c}}}{\Delta t_{\mathrm{tick}}} \right\rfloor + p_0, \\
+\mathbf{p}_{\mathrm{vid}}(t_{\mathrm{c}}, r, c) &= \big(p_t(t_{\mathrm{c}}),\; r,\; c\big)
 \end{aligned} \tag{4-21}$$
 
 接下来不跳步验证 TMRoPE 的两条核心代数性质。将查询 $\mathbf{q}$ 与键 $\mathbf{k}$ 按三个子空间拆为 $\mathbf{q} = [\mathbf{q}^{(t)};\mathbf{q}^{(h)};\mathbf{q}^{(w)}]$ 与 $\mathbf{k} = [\mathbf{k}^{(t)};\mathbf{k}^{(h)};\mathbf{k}^{(w)}]$，由于分块对角旋转满足正交群转置恒等式 $\mathbf{R}_2(\phi)^\top \mathbf{R}_2(\psi) = \mathbf{R}_2(\psi - \phi)$，经旋转后的内积逐步展开为：
@@ -345,9 +353,9 @@ $$\begin{aligned}
 
 **退化极限与数值验证**（见实验 `E04-10`）：
 
-1. **文本退化恒等性**：当输入为纯文本词元 $\mathbf{p}_{\mathrm{txt}}(n) = (n, n, n)$ 时，三段子空间的坐标系数完全相等，式 `(4-20)` 的全频率谱拼接与 1D RoPE 严丝合缝，最大绝对误差为 $0.0$（机器精度内完全等价），因此直接继承预训练文本 LLM 的全部位置外推先验！
-2. **三维相对平移不变性**：由式 `(4-22)`，将查询与键同时平移任意三维向量 $(\delta_t, \delta_h, \delta_w)$ 后，三项相位差 $(p_{k,a} - p_{q,a})$ 均严格不变，且正交变换精确保持 $\|\mathbf{R}_\Theta(\mathbf{p})\mathbf{q}\|_2 = \|\mathbf{q}\|_2$（实验 `E04-10` 实测内积平移误差仅 $7.1\times 10^{-15}$）。
-3. **频率分配的物理直觉**：之所以将前 $16$ 对高频旋转分给时间维、后 $48$ 对低频旋转分给高宽空间维，是因为实时音频与唇动变化对毫秒级局部相对时间极其敏感（需要高频分辨率），而单帧图像网格坐标 $(r, c)$ 跨度有界，低频段足以区分二维空间相对关系。
+1. **文本退化恒等性**：当输入为纯文本词元 $\mathbf{p}_{\mathrm{txt}}(n) = (n, n, n)$ 时，三段子空间的坐标系数完全相等，式 (4-20) 的全频率谱拼接与 1D RoPE 严丝合缝，最大绝对误差为 $0.0$（机器精度内完全等价），因此直接继承预训练文本 LLM 的全部位置外推先验。
+2. **三维相对平移不变性**：由式 (4-22)，将查询与键同时平移任意三维向量 $(\delta_t, \delta_h, \delta_w)$ 后，三项相位差 $(p_{k,a} - p_{q,a})$ 均严格不变，且正交变换精确保持 $\|\mathbf{R}_\Theta(\mathbf{p})\mathbf{q}\|_2 = \|\mathbf{q}\|_2$（实验 `E04-10` 实测内积平移误差仅 $7.1\times 10^{-15}$）。
+3. **频率分配与广播同步口径（ITU-R BT.1359）**：之所以将前 $16$ 对高频旋转分给时间维、后 $48$ 对低频旋转分给高宽空间维，是因为实时音频与唇动对毫秒级相对时间极其敏感。参照国际广播标准 **ITU-R BT.1359-1 / EBU R37**，按第 8 章 §8.3 口径 $\Delta_{\mathrm{AV}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}$（声音晚到为正，与第 17 章 §17.2 的 $\Delta_{\mathrm{sync}}$ 互为相反数），通用可察觉窗为 $[-45, +125]\ \mathrm{ms}$、特写口型严苛窗为 $[-40, +60]\ \mathrm{ms}$——TMRoPE 将物理时钟锁在 $40\ \mathrm{ms}$ 刻度，恰好贴合声音超前的最严心理声学边界。
 
 ![图21 1D RoPE 与 3D TMRoPE 40 ms 物理时钟 2 秒交错块对齐对比](../figures/fig21_ch04_tmrope_40ms_timeline.png)
 
@@ -373,7 +381,7 @@ $$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_
 | **10 分钟（600 s）** | 9,600 / 900.00 MiB | 4,800 / 225.00 MiB | 100 / 15.62 MiB | **1,140.62 MiB（1.11 GiB）** | 78.90% |
 | **60 分钟（3600 s）** | 57,600 / 5.2734 GiB | 28,800 / 1.3184 GiB | 100 / 15.62 MiB | **6.6071 GiB** | 79.82% |
 
-若进一步开启 $2\ \mathrm{fps}$ 视频流（例如每帧压缩后占 64 个视觉词元，每秒新增 128 词元），Thinker 的序列增速将再暴涨 $9$ 倍，单路 10 分钟音视频会话就会吃掉近 $10\ \mathrm{GiB}$ 显存！这直接引出了第 4.4 节中 Qwen3.5-Omni 引入 3:1 混合线性注意力的核心工程动因（长上下文显存与动态剪枝部署优化详见第 12 章）。
+若进一步开启 $2\ \mathrm{fps}$ 视频流（例如每帧压缩后占 64 个视觉词元，每秒新增 128 词元），Thinker 的序列增速将增至 $9$ 倍，单路 10 分钟音视频会话总缓存达约 $8.15\ \mathrm{GiB}$（仅 Thinker 扩至 $9\times$，Talker 与编码器不变）。这直接引出了第 4.4 节中 Qwen3.5-Omni 引入 3:1 混合线性注意力的核心工程动因（长上下文显存与动态剪枝部署优化详见第 12 章）。
 
 ![图22 Thinker + Talker + 流式编码器双系统 KV 缓存显存随会话时长增长曲线](../figures/fig22_ch04_dual_kv_memory.png)
 
@@ -389,9 +397,11 @@ $$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_
 
 <a name="sec-4-4"></a>
 
-## 4.4 开源全模态旗舰深度剖析（SSOT：Qwen2.5/3/3.5/3.8-Omni、MiMo-Audio、Gemma 4）
+## 4.4 开源全模态旗舰深度剖析：Qwen2.5/3/3.5/3.8-Omni、MiMo-Audio 与 Gemma 4
 
-2025 年下半年起，开源全模态主干迎来一次根本性的算力范式迁移：从稠密（Dense）Transformer 全面转向**稀疏混合专家（Sparse MoE）**与**混合线性注意力**。原因非常现实——全模态模型既要装下多语种世界知识、视觉细粒度感知，又要兼顾低延迟流式语音生成，若采用稠密 30B～500B 参数，单步解码显存带宽将把首包延迟拖垮至秒级；而稀疏 MoE 让总知识容量与单步计算开销解耦。在解剖 Qwen-Omni 家族之前，先补齐稀疏 Top-$k$ MoE 的最小数学底座。
+2025 年下半年起，开源全模态主干迎来一次关键的算力架构演进：从稠密（Dense）Transformer 全面转向**稀疏混合专家（Sparse MoE）**与**混合线性注意力**。原因非常现实——全模态模型既要装下多语种世界知识、视觉细粒度感知，又要兼顾低延迟流式语音生成，若采用稠密 30B～500B 参数，单步解码显存带宽将把首包延迟拖垮至秒级；而稀疏 MoE 让总知识容量与单步计算开销解耦。在解剖 Qwen-Omni 家族之前，先建立两项现代主干原语的直觉桥接。
+
+> **前置微桥接：稀疏 Top-$k$ MoE 路由与 Gated DeltaNet 线性状态直觉**。在读入式 (4-24) 至式 (4-30) 之前，先抓住两个核心杠杆：**稀疏 MoE** 用 $E$ 个小型前馈专家替换单块稠密 FFN，轻量路由器每次仅唤醒得分最高的 $k$ 个专家，从而把“海量知识容量”与“低单步算力”解耦，并用均衡辅助损失防止所有词元挤爆同一专家；**Gated DeltaNet** 则把历史键值压缩进固定尺寸状态矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，靠衰减门 $\alpha_t$ 遗忘旧背景、靠擦写步长 $\beta_t$ 精准覆盖旧键，与全 Softmax GQA 按 3:1 混排即可在 256k 上下文下削减约四分之三的 KV 显存。
 
 <a name="sec-4-4-1"></a>
 
@@ -401,7 +411,7 @@ $$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_
 
 稀疏 MoE 用 $E$ 个小型并行前馈子网（称为“专家”）替换 Transformer 原本硕大的单个稠密 FFN，并在每层前放置一个轻量线性门控路由器 $\mathbf{W}_r \in \mathbb{R}^{E \times d}$。每个词元进入该层时，路由器只挑出得分最高的 $k$ 个专家（$k \ll E$）参与计算，其余 $E - k$ 个专家保持休眠。不同模态词元（文本、语音、图像块）因此可以自发分流到专长各异的子空间，避免互相挤压容量。
 
-手算一个 $E=8,\ k=1$ 的负载均衡极值例（对应实验 `E04-13`）：当一批 8 个词元均匀分配给 8 个专家（每专家分得比例 $f_e = 1/8$，平均路由概率 $P_e = 1/8$）时，负载均衡辅助损失 $\mathcal{L}_{\mathrm{aux}} = 8 \sum_{e=1}^8 (1/8)(1/8) = 1.0$；一旦路由器发生**专家坍塌**（所有词元以概率 $1$ 全部涌向 0 号专家，$f_0=1, P_0=1$，其余为 $0$），损失瞬间飙升至 $\mathcal{L}_{\mathrm{aux}} = 8 \times (1\times 1) = 8.0$！
+手算一个 $E=8,\ k=1$ 的负载均衡极值例（对应实验 `E04-13`）：当一批 8 个词元均匀分配给 8 个专家（每专家分得比例 $f_e = 1/8$，平均路由概率 $P_e = 1/8$）时，负载均衡辅助损失 $\mathcal{L}_{\mathrm{aux}} = 8 \sum_{e=1}^8 (1/8)(1/8) = 1.0$；一旦路由器发生**专家坍塌**（所有词元以概率 $1$ 全部涌向 0 号专家，$f_0=1, P_0=1$，其余为 $0$），损失升至 $\mathcal{L}_{\mathrm{aux}} = 8 \times (1\times 1) = 8.0$。
 
 #### 2. 零跳步数学推导与界限证明
 
@@ -433,17 +443,17 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 1. **Qwen2.5-Omni（`arXiv:2503.20215`，2025 年 3 月）**：确立了 Thinker–Talker + TMRoPE 的现代标准范式。输入端沿用 Whisper-large-v3 派生的 25 Hz 音频编码器（2 秒分块注意力）；主干为稠密 Qwen2.5-7B Thinker 配 24 层（$d=896$）Talker；波形渲染采用 **22 层滑窗流匹配 DiT** 后接改进型 BigVGAN。其 DiT 每块含 `block_size = 24` 词元，受限块掩码覆盖前看 2 块、当前 1 块与后看 1 块（共 4 块感受野），开源默认 10 步 Euler 积分（论文未披露默认步数）。
    - **选型许可警示**：Qwen2.5-Omni 权重采用**分裂许可**——7B 版本为 Apache-2.0（可商用），但 3B 版本为 Qwen Research License（非商用），工程落地时不宜误将 3B 权重投入生产环境。
 2. **Qwen3-Omni（`arXiv:2509.17765`，2025 年 9 月，全系 Apache-2.0）**：把音频前端、双系统主干和声码器全部推倒重铸，实现冷启动理论首包延迟 **234 ms**（音频-only 约 211 ms，音视频约 507 ms；论文未披露 234 ms 在各子模块间的逐毫秒拆分）：
-   - **AuT（Audio Transformer，约 0.65B）**：彻底放弃 ASR 偏向严重的 Whisper，从零在 **2,000 万小时**监督音频上预训练；128 维梅尔谱（100 Hz）经 Conv2D **$8\times$ 降采样**至 **$12.5\ \mathrm{Hz}$**，并采用 **1 s ～ 8 s 动态块注意力窗口**支持最高 40 分钟流式音频缓存（内部精确层数与宽度论文未披露）。
-   - **全 MoE Thinker + MoE Talker + 5 层 MTP**：Thinker 升级为 **30B-A3B** 稀疏 MoE；Talker 同步升级为 **3B-A0.3B** MoE（精确层数与专家宽度论文未披露），负责在 $12.5\ \mathrm{Hz}$ 上预测主码本 $a_{t,0}$；紧随其后的 **5 层 MTP 子网（约 80M）**在单帧内串行补齐剩余 15 层残差码本（共 16 层、$K=2048$）。
+   - **AuT（Audio Transformer，约 0.6B）**：彻底放弃 ASR 偏向严重的 Whisper，从零在 **2,000 万小时**监督音频上预训练；128 维梅尔谱（100 Hz）经 Conv2D **$8\times$ 降采样**至 **$12.5\ \mathrm{Hz}$**，并采用 **1 s ～ 8 s 动态块注意力窗口**支持最高 40 分钟流式音频缓存（内部精确层数与宽度论文未披露）。
+   - **全 MoE Thinker + MoE Talker + 5 层 MTP（整包约 35.3B）**：Thinker 升级为 **30.5B（3.3B 活跃）**稀疏 MoE；Talker 同步升级为 **3B-A0.3B** MoE，负责在 $12.5\ \mathrm{Hz}$ 上预测主码本 $a_{t,0}$；紧随其后的 **5 层 MTP 子网（约 80M）**在单帧内补齐剩余 15 层残差码本（共 16 层、$V_q=2048$）。部署显存核算须留意：`30.5B` 仅指 Thinker 主干，完整 `Instruct` 权重（含 Talker、AuT、ViT、MTP 与 Code2Wav）合计约 **35.3B 参数**，BF16 静态权重即占约 $70+\ \mathrm{GiB}$。
    - **Code2Wav 严格因果卷积声码器（约 200M）**：彻底砍掉 Qwen2.5-Omni 必须攒齐当前块加 1 块前瞻（共 48 词元，实验 `E04-15`）且要跑多步 ODE 积分的滑窗 DiT，改用零前瞻的轻量因果卷积网络（`hidden_size=1024`），经两级因果上采样直出 $24\ \mathrm{kHz}$ 波形：
      $$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$
-     只要第 1 帧 16 码本向量从 MTP 吐出，Code2Wav 无需等待任何未来帧即可立刻渲染首段 $80\ \mathrm{ms}$ 波形！
+     只要第 1 帧 16 码本向量从 MTP 吐出，Code2Wav 无需等待任何未来帧即可立刻渲染首段 $80\ \mathrm{ms}$ 波形。
 
 | 维度 | Qwen2.5-Omni (`2503.20215`) | Qwen3-Omni (`2509.17765`) | Qwen3.5-Omni (`2604.15804`) | Qwen3.8-Omni-Flash (`2609.25611`) |
 |---|---|---|---|---|
 | **权重开放性** | 7B Apache-2.0 / 3B NC | 开源（Apache-2.0） | 闭源 API（公开技术报告） | 闭源 API（开源 Harness） |
-| **参数规模** | 7B 稠密（含 Talker 约 11B） | Thinker **30B-A3B** / Talker **3B-A0.3B** | **数千亿级 MoE**（精确值未披露） | **约 125B 总 / 约 6B 活跃** MoE |
-| **音频前端** | Whisper-large-v3（25 Hz） | AuT 0.65B（20M 小时，12.5 Hz） | AuT + 多码本（支持 >10 小时音频） | 原生多通道音频 + 空间音视频 |
+| **参数规模** | 7B 稠密（含 Talker 约 11B） | Thinker **30.5B-A3.3B** / Talker 3B-A0.3B（整包 **约 35.3B**） | **数千亿级 MoE**（精确值未披露） | 沿用 Qwen3.8-Flash-Next 约 **125B / 6B 活跃**布局（全模态总参未单列） |
+| **音频前端** | Whisper-large-v3（25 Hz） | AuT 约 0.6B（20M 小时，12.5 Hz） | AuT + 多码本（支持 >10 小时音频） | 原生多通道音频 + 空间音视频 |
 | **主干注意力** | 全 Softmax GQA + TMRoPE | 全 Softmax GQA MoE + TMRoPE | **3:1 混合注意力**（DeltaNet+GQA） | 稀疏 MoE（原生 **1M** 上下文） |
 | **声码器与对齐** | 滑窗 DiT（LB=2/LA=1）+ BigVGAN | 5L MTP + **Code2Wav 因果卷积（234 ms）** | 混合 MoE Talker + **ARIA** 交错对齐 | 低延迟流式 + 智能体规划/工具调用 |
 | **强化学习路线** | SFT / RLHF（细节未披露） | **GSPO 序列级策略优化**（→ 第 11 章） | GSPO 家族 RL（细节未披露，→ 第 11 章） | 多模态智能体推理 RL（→ 第 11 章） |
@@ -456,12 +466,12 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 
 #### 1. Gated DeltaNet 线性状态递推（五步剖析）
 
-在第 4.3.3 节我们看到，48 层全 Softmax GQA 模型在 256k 上下文下的单路 KV 缓存高达 **$24.00\ \mathrm{GiB}$**（实验 `E04-16`），连单张 24 GB 显卡都放不下一条会话的缓存。Qwen3.5-Omni 在 Thinker 与 Talker 中均采用 **3:1 混合注意力拓扑**：每 4 层包含 **3 层 Gated DeltaNet 线性注意力**（`arXiv:2412.06464`）与 **1 层全 Softmax GQA 注意力**。
+在第 4.3.3 节我们看到，48 层全 Softmax GQA 模型在 256k 上下文下的单路 KV 缓存高达 **$24.00\ \mathrm{GiB}$**（实验 `E04-16`），连单张 24 GiB 显卡都放不下一条会话的缓存。Qwen3.5-Omni 在 Thinker 与 Talker 中均采用 **3:1 混合注意力拓扑**：每 4 层包含 **3 层 Gated DeltaNet 线性注意力**（`arXiv:2412.06464`）与 **1 层全 Softmax GQA 注意力**。
 
 - **物理直觉**：普通加性线性注意力按 $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t \mathbf{k}_t^\top$ 把所有历史键值对累加到一块固定矩阵里，像一块永不擦除的白板——写到第 10 万个词元时，新旧笔迹糊成一团串扰噪声。Gated DeltaNet 给这块状态矩阵装上了两个数据驱动阀门：**全局遗忘衰减门 $\alpha_t \in (0,1)$** 与**按需擦写步长 $\beta_t \in (0,1)$**，每次写入新键前先把沿该键方向残留的旧值精准擦掉，再写进新值。
 - **极小手算玩具例**（对应实验 `E04-16`）：设单位范数键 $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$（$\|\mathbf{k}\|_2=1$）。第 1 步写入旧值 $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$；第 2 步对**同一个键**覆写新值 $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$，再用查询 $\mathbf{q} = \mathbf{k}$ 读取：
-  - 普通加性线性注意力给出 $\mathbf{o}_{\mathrm{add}} = (\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top + \mathbf{v}_{\mathrm{new}}\mathbf{k}^\top)\mathbf{k} = \mathbf{v}_{\mathrm{old}} + \mathbf{v}_{\mathrm{new}} = [1.5, 3, 4, -1.5]^\top$，串扰误差 $\|\mathbf{o}_{\mathrm{add}} - \mathbf{v}_{\mathrm{new}}\|_2 = \|\mathbf{v}_{\mathrm{old}}\|_2 \approx \mathbf{3.7749}$！
-  - Gated DeltaNet 在 $\alpha_t = 1, \beta_t = 1$ 下精准擦除旧值，读取结果 $\mathbf{o}_{\mathrm{delta}} = \mathbf{v}_{\mathrm{new}}$，覆写误差精确归零（实测 $1.1\times 10^{-16}$）！
+  - 普通加性线性注意力给出 $\mathbf{o}_{\mathrm{add}} = (\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top + \mathbf{v}_{\mathrm{new}}\mathbf{k}^\top)\mathbf{k} = \mathbf{v}_{\mathrm{old}} + \mathbf{v}_{\mathrm{new}} = [1.5, 3, 4, -1.5]^\top$，串扰误差 $\|\mathbf{o}_{\mathrm{add}} - \mathbf{v}_{\mathrm{new}}\|_2 = \|\mathbf{v}_{\mathrm{old}}\|_2 \approx \mathbf{3.7749}$。
+  - Gated DeltaNet 在 $\alpha_t = 1, \beta_t = 1$ 下精准擦除旧值，读取结果 $\mathbf{o}_{\mathrm{delta}} = \mathbf{v}_{\mathrm{new}}$，覆写误差精确归零（实测 $1.1\times 10^{-16}$）。
 - **零跳步精确推导与退化自检**：设每个头的固定尺寸联想记忆状态矩阵为 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，单步状态转移与输出读出定义为：
   $$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$
   直接展开矩阵乘积，即可清晰暴露“**全局衰减 $-$ 精准擦除 $+$ 写入新值**”三项语义，并检验单位键覆写时的精确性：
@@ -472,10 +482,10 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
   &= \alpha_t (\mathbf{S}_{t-1}\mathbf{k}_t)\!\left(1 - \beta_t \|\mathbf{k}_t\|_2^2\right) + \beta_t \|\mathbf{k}_t\|_2^2\,\mathbf{v}_t
   \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
   \end{aligned} \tag{4-29}$$
-  **退化自检**：若任意另一历史键 $\mathbf{k}_{\perp}$ 与 $\mathbf{k}_t$ 正交（$\mathbf{k}_t^\top \mathbf{k}_{\perp} = 0$），则 $(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)\mathbf{k}_{\perp} = \mathbf{k}_{\perp}$，对 $\mathbf{k}_t$ 的覆写完全不破坏正交键上的记忆！训练时还可借 Householder 矩阵的 WY 分解实现分块并行，推理时单步复杂度恒为 $O(d_k d_v)$。
+  **退化自检**：若任意另一历史键 $\mathbf{k}_{\perp}$ 与 $\mathbf{k}_t$ 正交（$\mathbf{k}_t^\top \mathbf{k}_{\perp} = 0$），则 $(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)\mathbf{k}_{\perp} = \mathbf{k}_{\perp}$，对 $\mathbf{k}_t$ 的覆写完全不破坏正交键上的记忆。训练时还可借 Householder 矩阵的 WY 分解实现分块并行，推理时单步复杂度恒为 $O(d_k d_v)$。
 - **3:1 混合显存账本**：将 48 层模型中 36 层换为 Gated DeltaNet，每层仅保留固定 FP32 状态 $H_{\mathrm{lin}} d_v d_k \cdot 4\ \mathrm{B}$，其余 12 层维持随长度线性增长的全量 KV 缓存：
   $$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$
-  在实验 `E04-16` 的 256k 上下文测试中，全量 GQA 缓存需 **$24.0000\ \mathrm{GiB}$**，3:1 混合注意力连同 36 层恒定 FP32 状态（仅占约 $36\ \mathrm{MiB}$）总共只占 **$6.0352\ \mathrm{GiB}$**，直降 **$74.85\%$**！
+  在实验 `E04-16` 的 256k 上下文测试中，全量 GQA 缓存需 **$24.0000\ \mathrm{GiB}$**，3:1 混合注意力连同 36 层恒定 FP32 状态（仅占约 $36\ \mathrm{MiB}$）总共只占 **$6.0352\ \mathrm{GiB}$**，节省 **$74.85\%$**。
 
 #### 2. ARIA 自适应速率交错对齐（Adaptive Rate Interleave Alignment）
 
@@ -485,7 +495,7 @@ $$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})}
 
 只要追加下一帧语音不会让当前前缀语速比超过全局比例 $R_{\mathrm{global}}$，就发射语音帧；否则优先推进文本词元。实验 `E04-17` 验证了两种极端场景：在数字密集流（40 文本词元对 50 语音帧，$R_{\mathrm{global}}=1.25$）下，固定 `1:2` 交错产生了高达 **$+0.75$** 的语音抢跑超调，而 ARIA 的超调严格为 **$0.0$**；在慢速抒情流（20 文本词元对 85 语音帧，$R_{\mathrm{global}}=4.25$）下，固定 `1:2` 在末尾留下 **47 帧**未交错长尾，而 ARIA 将尾部压缩至仅 **5 帧**。
 
-紧随其后的 **Qwen3.8-Omni-Flash**（`arXiv:2609.25611`，2026 年 9 月）则将稀疏 MoE 架构推进至 **约 125B 总参 / 约 6B 活跃**与原生 **1M 词元多模态上下文**，在保持前沿文本与代码能力的同时，将空间音视频声源定位与长程视频编辑智能体规划原生融入主干，并配套开源了上层编排框架 `Qwen-Live-Harness` 与 `Qwen-MM-Plugins`。
+紧随其后的 **Qwen3.8-Omni-Flash**（`arXiv:2609.25611`，2026 年 9 月）承袭 `Qwen3.8-Flash-Next` 约 **125B 总参 / 约 6B 活跃**的稀疏 MoE 主干布局（论文未单独拆分全模态扩展后精确总参）并原生支持 **1M 词元多模态上下文**，在保持前沿文本与代码能力的同时，将空间音视频声源定位与长程视频编辑智能体规划原生融入主干，并配套开源了上层编排框架 `Qwen-Live-Harness` 与 `Qwen-MM-Plugins`。
 
 <a name="sec-4-4-4"></a>
 
@@ -521,15 +531,19 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 | 模型家族 | 论文 / 许可 | 总参 / 活跃参 | 音频与多模态架构特色 | 输出模态 |
 |---|---|---|---|---|
-| **Gemma 4**（Google） | `2607.02770` · **Apache-2.0**（重大转向！） | `E2B` / `E4B` / `12B Unified` / `26B-A4B` / `31B` | 端侧 MatFormer + PLE；连续音频编码器缩至 **约 305M**（无 VQ 瓶颈）；**12B Unified** 探索无编码器原生架构 | 文本（含可调思考模式） |
-| **Ming-Flash-Omni / 2.0**（蚂蚁） | `2510.24821` · MIT / CC BY 4.0 | **100B–104B / 约 6.1B 活跃** | Ling-Flash 稀疏 MoE + **跨模态双平衡路由（Dual-Balanced）**；统一语音、音效、音乐与图像生成编辑 | 文本 + 语音/音频/音乐 + 图像 |
+| **Gemma 4**（Google） | `2607.02770` · **Apache-2.0** | `E2B` / `E4B` / `12B Unified`（**仅此三档支持音频**）；`26B-A4B` / `31B`（**无音频**） | 端侧 MatFormer + PLE；`E2B`/`E4B` 配约 **305M** 连续音频编码器，**12B Unified** 为无编码器原生块；**`26B-A4B` 与 `31B` 仅支持图文视频、不支持音频输入** | 文本（含可调思考模式） |
+| **Fun-Audio-Chat**（阿里通义） | `2512.20156` · **Apache-2.0** | `8B` / `30B-A3B` / `Duplex` | 双分辨语音表征 + Core-Cocktail 训练，兼顾 S2S 对话与音频理解（8B VoiceBench `83.21%`） | 文本 + 流式语音 |
+| **MiDashengLM**（小米） | `2508.03983` · **Apache-2.0** | `7B`（公开数据全复现） | Dasheng 通用音频编码器 + `ACAVCaps` 广义标注，融合语音/音效/音乐（MMAU `74.90%`） | 文本（理解与推理） |
+| **Liquid AI LFM2 / 2.5 / 3-Audio** | `2511.23404` · **LFM Open v1.0（年营收 `≤ $10M` 免费商用，`L15`）** | `1.5B`（LFM2/2.5）/ `2B`（LFM3） | 端侧混合门控短卷积 + GQA 交错 S2S；LFM2 配 FastConformer+Mimi，LFM3 自研因果编码器 + 74M `LiquidCodec` | 文本 + 交错语音 |
+| **Ming-Omni & Ming-Flash-Omni / 2.0**（蚂蚁） | `2506.09344` & `2510.24821` · MIT / CC BY 4.0 | **100B–104B / 约 6.1B 活跃** | Ling-Flash 稀疏 MoE + **跨模态双平衡路由**；统一语音、音效、音乐与图像生成编辑 | 文本 + 语音/音频/音乐 + 图像 |
 | **LongCat-Flash-Omni**（美团） | `2511.00279` · **MIT** | **560B / 27B 活跃** | **捷径连接 MoE（ScMoE）+ 零计算专家**，支持低延迟实时流式语音重建 | 文本 + 流式语音 |
+| **Baichuan-Omni-1.5**（百川） | `2501.15368` · **Apache-2.0 + 社区许可（<1M DAU 免费商用，非无条件 Apache-2.0）** | `11B` 级全模态 | $12.5\ \mathrm{Hz}$ 8 层 RVQ 统一语音-视觉-文本架构；商用前须核验 DAU 门槛条款 | 文本 + 语音 |
 | **Phi-4-Multimodal**（微软） | `2503.01743` · **MIT** | **约 5.6B**（128K 上下文） | 冻结 Phi-4-Mini 主干 + **Mixture-of-LoRAs** + 24 层 Conformer 编码器（$12.5\ \mathrm{Hz}$） | 文本 |
-| **Llama 4 Scout / Maverick**（Meta，对照） | `2601.11659` · Llama 4 Community | 109B-A17B / 400B-A17B | 早融合视觉-文本 MoE；**官方开源权重明确不含原生音频输入输出** | 文本 + 代码（无原生音频） |
+| **Llama 4 Scout / Maverick**（Meta，对照） | [Meta 官方博客](https://ai.meta.com/blog/llama-4-multimodal-intelligence/)（2025-04）· Llama 4 Community | 109B-A17B / 400B-A17B | 早融合视觉-文本 MoE；**官方开源权重明确不含原生公开音频 S2S 输入输出** | 文本 + 代码（无原生音频） |
 
 ![图23 2025–2026 全模态 MoE 旗舰总参数、活跃参数与端侧/云端部署带对比](../figures/fig23_ch04_moe_active_params.png)
 
-观察**图 23** 可以看清一条分明的结构规律：纵轴总参数量从 5B 跨度到 560B（两个数量级），但横轴单步活跃参数量却高度收敛在 **2B ～ 27B** 的流式可解码区间内。同时，**Meta Llama 4**（以及 Chameleon、Emu3、Janus 等视觉-文本统一模型）未将原生音频纳入开源权重，并非偶然疏忽，而是因为**把静态 2D 视觉架构直接照搬到实时音频会撞上三堵硬墙**：
+观察**图 23** 可以看清一条分明的结构规律：纵轴总参数量从 1.5B～5B 跨度到 560B（两个数量级），但横轴单步活跃参数量却高度收敛在 **2B ～ 27B** 的流式可解码区间内。同时，**Meta Llama 4** 与 **Chameleon**（`2405.09818`）、**Emu3**（`2409.18869`）等视觉-文本统一模型未将原生音频纳入开源权重，并非偶然疏忽，而是因为**把静态 2D 视觉架构直接照搬到实时音频会撞上三堵硬墙**：
 
 1. **严格一维因果时钟**：图像是离线可全图双向观察的静态网格；流式语音是 $40\sim 80\ \mathrm{ms}$ 滴答推进的因果流。
 2. **语义与声学二元对立**：文本词元纯属离散符号；语音同时缠绕着离散字词与连续基频、音色、空间混响。
@@ -539,7 +553,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 ### 4.4.6 失效边界
 
-> **本节失效边界**：稀疏 MoE 全模态模型虽将单步算力压低至 $5\%\sim 11\%$，但在单并发本地推理时仍须将**全部总参数**驻留显存——例如 `30B-A3B` 在 BF16 下仍需约 $60\ \mathrm{GiB}$ 权重显存，`560B-A27B` 需多卡集群；且专家路由抖动会给词元级强化学习带来剧烈方差（需改用第 11 章的序列级 GSPO）。此外，MiMo-Audio 的 $P=4$ 块编码天然引入 $160\ \mathrm{ms}$ 攒块延迟，并不适合要求低于 $100\ \mathrm{ms}$ 亚块级反应的超低延迟全双工场景。
+> **本节失效边界**：稀疏 MoE 全模态模型虽将单步算力压低至 $5\%\sim 11\%$，但在单并发本地推理时仍须将**全部总参数**驻留显存——例如 `Qwen3-Omni-30B-A3B` 完整 Instruct 整包约 `35.3B`，BF16 权重即占约 $70+\ \mathrm{GiB}$（单卡 80 GiB 在未开 FP8 或解耦前余量紧绷），`560B-A27B` 则需多卡集群；且专家路由抖动会给词元级强化学习带来剧烈方差（需改用第 11 章的序列级 GSPO）。此外，MiMo-Audio 的 $P=4$ 块编码天然引入 $160\ \mathrm{ms}$ 攒块延迟，并不适合要求低于 $100\ \mathrm{ms}$ 亚块级反应的超低延迟全双工场景。
 
 ---
 
@@ -553,21 +567,24 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 ### 4.5.1 商业前沿演进与三大架构收敛范型（2026-12 快照）
 
-自 2024 年 5 月 OpenAI **GPT-4o** 揭开原生多模态实时语音帷幕以来，闭源商业模型用两年半时间完成了从“单一端到端演示”向“全双工、可调深度思考、主动音视频感知”的跨越。截至 2026 年 12 月，主流商业体系清晰分化并收敛为三大工程范型：
+自 2024 年 OpenAI **GPT-4o**（系统卡 `arXiv:2410.21276`，奠定原生多模态语音交互与声音克隆安全评测基准）与 Google **Gemini 1.5**（`arXiv:2403.05530`，以 1M～2M 上下文稀疏 MoE 率先解锁长达 19 小时原生音频理解）揭开帷幕以来，闭源商业体系迅速从单一端到端演示演进至全双工、可调深度思考与主动音视频感知。随后 **Gemini 2.5**（`arXiv:2507.06261`）进一步实现大语言模型原生语音词元生成与自然语言提示韵律控制，而截至 2026 年 12 月，主流商业前沿已分化并收敛为三大工程范型：
 
 | 商业体系 / 旗舰代号 | 发布时间（快照） | 输入 / 输出模态 | 上下文与延迟口径 | 核心系统架构特征 |
 |---|---|---|---|---|
-| **OpenAI `gpt-realtime-2.1` & `gpt-live-1.1`** | 2026-07-06（2.1）；**2026-11-19**（live-1.1） | `2.1`: 音频/文本/图像 → 音频/文本/工具；`live-1.1`: 全双工音频 ↔ 音频（+转写） | `2.1`: 128K；`live-1.1`: 官方文档**未公开精确毫秒延迟**，支持 WebRTC 待机唤醒 | **解耦双层全双工范型**：实时全双工音频媒体前端（含轻量 `Quip` 档与 5～60 s WebRTC Standby 待机降本）+ 异步后端深度推理/工具模型 |
-| **Google `gemini-4-live`**（承接 2.5 / `3.8-live`） | **2026-12-02**（3.8-live 为 2026-09-15） | 文本、图像、音频、实时视频 → 文本、原生音频、工具 | 131K 输入 / 65K 输出；官方公开 **0.39 s 首包音频延迟（TTFA）** | **统一“边说边想”实时端点范型**：单端点内置可调 `thinking_level` 后台异步思考 + **Proactive Video** 主动音视频触发（面向智能眼镜与屏幕助手） |
-| **Alibaba `Qwen3.5-Omni` & `Qwen3.8-Omni-Flash`** | 2026-03（3.5）；2026-09-22（3.8-Flash） | 文本、图像、视频、多通道/空间音频 → 流式文本、语音、工具 | 3.5 为 256K（>10 小时音频）；3.8-Flash 达 **1M 词元** | **超长上下文稀疏 MoE 智能体范型**：3:1 混合注意力与 ~125B/6B MoE 共训，开源上层编排框架 `Qwen-Live-Harness` |
-| **Amazon `Nova 2 / 2.5 Sonic`** | 2025-12（2.0）；2026-10（2.5） | 语音、文本 → 多语种表现力语音、文本、工具 | Nova 2.5 扩展至 **256K 上下文**（AWS Bedrock 托管） | 事件驱动双向流式 S2S，针对字母数字、邮箱与地址幻觉进行专项压制，侧重企业级客服与工具链集成 |
+| **OpenAI `gpt-realtime-2.1` & `gpt-live-1.1`**（承接 GPT-4o `2410.21276`） | 2026-07-06（2.1）；**2026-11-19**（live-1.1） | `2.1`: 音频/文本/图像 → 音频/文本/工具；`live-1.1`: 全双工音频 ↔ 音频（+转写） | `2.1`: 128K；`live-1.1`: 官方文档**未公开精确毫秒延迟**，支持 WebRTC 待机唤醒 | **解耦双层全双工范型**：实时全双工音频媒体前端（含轻量 `Quip` 档与 5～60 s WebRTC Standby 待机降本）+ 异步后端深度推理/工具模型 |
+| **Google `Gemini 3.8 Live` & `Gemini 4 Live`**（承接 1.5 `2403.05530` / 2.5 `2507.06261`） | 2026-09-15（3.8 Live）；**2026-12-02**（4 Live） | 文本、图像、音频、实时视频 → 文本、原生音频、工具 | 131K 输入 / 65K 输出；Gemini 4 Live 官方公开 **0.39 s 首包音频延迟（TTFA）** | **统一“边说边想”实时端点范型**：内置可调 `thinking_level` 后台异步思考（3.8 Live 另提供 Extended Thinking）+ **Proactive Video** 主动音视频触发 |
+| **Alibaba `Qwen3.5-Omni` & `Qwen3.8-Omni-Flash`** | 2026-03（3.5）；2026-09-22（3.8-Flash） | 文本、图像、视频、多通道/空间音频 → 流式文本、语音、工具 | 3.5 为 256K（>10 小时音频）；3.8-Flash 达 **1M 词元** | **超长上下文稀疏 MoE 智能体范型**：3:1 混合注意力与 MoE 共训，开源上层编排框架 `Qwen-Live-Harness` 与 `Qwen-MM-Plugins` |
+| **Amazon `Nova 2.5 Sonic`**（承接 Nova 2 Sonic） | 2025-12（2.0）；**2026-10-05**（2.5） | 语音、文本 → 7 语种表现力语音、文本、异步工具 | 扩展至 **256K 上下文**（AWS Bedrock 托管，音频 `$3/$12` 价格不变） | 统一语音编码器 + LLM + 语音渲染器事件驱动双向流式 S2S，支持非阻塞异步工具调用与字母数字/地址防幻觉 |
+| **xAI `Grok Voice`**（`Grok Voice 3.0` / `think-fast`） | 2025～2026 持续迭代 | 20+ 语种双向语音 ↔ 语音 + 工具 | 实时 WebSocket S2S（直连 API `$0.08/min` 音频输入） | 原生双向 WebSocket 语音智能体，内置打断处理与快速思考模式（`grok-voice-think-fast-1.0`） |
+| **Mistral `Voxtral 3` 商业语音栈** | **2026-10-20** | 50+ 语种流式语音/文本 → 35+ 语种可控语音 + 工具 | 企业级 WebRTC/SIP 实时 SDK | 混合语音栈整合 Transcribe 3（带说话人分离与上下文偏置）、Mini TTS 3 与 Voice Agent SDK（语义 VAD/EOT） |
 | **ByteDance `SeedRealtime`** | **2026-08-05**（商用发布，无公开 arXiv 白皮书） | 连续音频 + 实时视频 + 文本 → 流式语音 + 文本 | 低延迟实时流式（精确毫秒指标未公开发表） | 原生**音视频全双工**（由 *Seeduplex* 演进），支持边看边听边说、视觉同音词消歧与无提示主动发言 |
+| **Apple `AFM` 封闭生态边界**（`2507.13575`） | 2025-07 技术报告；2026 迭代 | 端侧紧凑模型 + Private Cloud Compute 服务端 | 端侧 KV 共享量化 + 服务端 PT-MoE（**无公开可下载音频权重**） | 封闭端云协同体系；苹果在公开研究侧另发表 **SpeLangy**（`arXiv:2510.20860`，3.8B 数据中心交错预训练）与 **SALAD**（`arXiv:2510.13632`，跨模态蒸馏防文本遗忘） |
 | **Hume AI `EVI 2/3` & `Octave`（历史注记）** | 2024-09 ～ 2025-07；**2026-11-13 永久停服** | 语音、韵律、文本 → 共情语音、文本 | 历史参考（公共 EVI 与 TTS API 已下线） | 早期探索情感韵律端到端 S2S 与零样本共情声音定制的先驱；**仅作历史架构对照，不应列入现役选型** |
 
 从上述商业格局中，可以提炼出两条超越单家厂商生命周期的**恒久架构规律**：
 
 1. **“快嘴”与“深脑”的异步解耦成为必选项**：单靠一个死锁在 $80\ \mathrm{ms}$ 帧钟上的全双工主干，难以在复杂数学推理或长链工具调用中保住高准确率（即第 1 章提及的 VERA 低延迟平台效应）。无论像 `gemini-4-live` 那样在统一模型内部引入后台异步 `thinking_level`，还是像 `gpt-live-1.1` 那样把实时音频前端与后端深度推理大模型彻底拆成两套计费与调度层级，本质都在用**双速计算**打破“低延迟”与“高智商”的零和博弈。
-2. **输入从“听觉被动轮询”迈向“音视频主动触发”**：`gemini-4-live` 的 Proactive Video、`SeedRealtime` 的主动插话以及开源侧 MiniCPM-o 4.5 的 1 Hz 主动门控共同证明，全模态交互的终点不再是等用户说完再回答，而是让模型持续注视画面与环境声、自行判断“此刻是否应该开口”（具体全双工五态机与回馈词判别归口第 9 章）。
+2. **输入从“听觉被动轮询”迈向“音视频主动触发”**：`gemini-4-live` 的 Proactive Video、`SeedRealtime` 的主动插话以及开源侧 MiniCPM-o 4.5 的 1 Hz 主动门控共同证明，全模态交互的终点不再是等用户说完再回答，而是让模型持续注视画面与环境声、自行判断“此刻是否应该开口”（具体全双工五态机与回馈词判别详见第 9 章）。
 
 ![图24 2024–2026 开源与闭源全模态语言模型架构谱系与能力边界总览](../figures/fig24_ch04_omni_model_landscape.png)
 
@@ -586,9 +603,9 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 | 工程场景画像 | 核心硬约束 | 推荐架构路线与代表模型 | 常见选型陷阱提醒 |
 |---|---|---|---|
 | **端侧离线全模态交互** | 内存 $<12\ \mathrm{GiB}$、可商用开源、需语音输出 | 轻量单主干 TDM + 轻量语音头（如 **MiniCPM-o 4.5**，Apache-2.0，9B） | 避开仅开源 7B 商用的 Qwen2.5-Omni-3B（3B 为非商用研究许可） |
-| **私有化低延迟生产客服** | 单卡 80 GiB（H100/H200）、TTFA $<250\ \mathrm{ms}$、商用开源 | 全 MoE Thinker–Talker + 因果卷积（如 **Qwen3-Omni-30B-A3B**，Apache-2.0，234 ms） | 不宜只看 3B 活跃参数而按 16 GiB 采购显卡——MoE 总权重仍需约 60 GiB 显存 |
+| **私有化低延迟生产客服** | 单卡 80 GiB（H100/H200）、TTFA $<250\ \mathrm{ms}$、商用开源 | 全 MoE Thinker–Talker + 因果卷积（如 **Qwen3-Omni-30B-A3B**，Apache-2.0，234 ms） | 完整 Instruct 整包约 `35.3B`（BF16 权重即占 $70+\ \mathrm{GiB}$），单张 80 GiB 卡须配 FP8 量化或双卡解耦 |
 | **超长会议/视频理解（>2 小时）** | 连续音频 $\ge 10\ \mathrm{h}$、256K～1M 上下文 | 混合线性注意力 MoE 云端 API（**Qwen3.5-Omni / 3.8-Omni-Flash**）或前端动态剪枝（第 12 章） | 开源技术报告不等于开放权重——Qwen3.5/3.8-Omni 仅为闭源 API |
-| **端侧听觉理解转文本/工具** | 内存 $<8\ \mathrm{GiB}$、仅需文本/工具输出 | 紧凑连续编码器 + MatFormer / LoRA（**Gemma 4 E2B/E4B** Apache-2.0；**Phi-4-Multimodal** MIT） | 注意 Audio Flamingo 3 为非商用许可；Llama 4 开源权重不含原生音频 |
+| **端侧听觉理解转文本/工具** | 内存 $<8\ \mathrm{GiB}$、仅需文本/工具输出 | 紧凑连续编码器 + MatFormer / LoRA：**Gemma 4 E2B/E4B/12B Unified**（Apache-2.0）、**Phi-4-Multimodal**（MIT） | 注意 Gemma 4 的 **`26B-A4B` 与 `31B` 不支持音频**；Audio Flamingo 3 为非商用；Llama 4 开源权重不含原生音频 |
 
 <a name="sec-4-5-3"></a>
 
@@ -610,7 +627,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 | 机制模块 | 适用前提 | 一句话可证伪失效边界 | 工程替代/补救手段 |
 |---|---|---|---|
-| **线性延迟模式 $\Delta_q=q-1$** | 离线或中等延迟多码本生成（$Q \le 4$） | 当 $Q \ge 16$ 且 $f_r=12.5\ \mathrm{Hz}$ 时首帧延迟 $\ge 1.28\ \mathrm{s}$，突破实时对话 $300\ \mathrm{ms}$ 阈值 | 改用深度子网络（RQ-Transformer / 5 层 MTP） |
+| **线性延迟模式 $\Delta_q=q-1$** | 离线或中等延迟多码本生成（$Q \le 4$） | 当 $Q \ge 16$ 且 $f_r=12.5\ \mathrm{Hz}$ 时首帧延迟 $\ge 1.28\ \mathrm{s}$，超过实时对话 $300\ \mathrm{ms}$ 阈值 | 改用深度子网络（RQ-Transformer / 5 层 MTP） |
 | **统一词表单流交错** | 具备大规模文本回放与稳定归一化 | 音频帧率远超文本且无 QK-Norm/z-loss 时，配分函数竞争引发文本损失漂移与“语音税” | 分离并行输出头（Kimi-Audio）或 Thinker–Talker 解耦 |
 | **Thinker–Talker 与 40 ms TMRoPE** | 半双工或配状态同步的实时音视频交互 | Thinker 不感知 Talker 实际打断截断位置会导致声学反馈盲区；$40\ \mathrm{ms}$ 刻度无法分辨亚帧瞬态 | 增加打断截断回写机制（第 9～10 章）或提高时钟精度 |
 | **稀疏 Top-$k$ MoE 与 3:1 DeltaNet** | 高并发云端 Serving 或 256k+ 超长上下文 | 单路部署仍须全量总权重驻留显存；线性状态在超容量键值碰撞时回忆精度弱于全 Softmax | 保留 1/4 全注意力层周期刷新 + 异构量化（第 12 章） |
@@ -637,35 +654,37 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-01：四种多流自回归步数、注意力开销与首帧延迟对比
 
-**题目**：给定一段 $D = 8\ \mathrm{s}$、帧率 $f_r = 12.5\ \mathrm{Hz}$（$T_a = 100$ 帧）、$Q = 8$ 个码本的离散语音流。依据式 `(4-3)`、`(4-5)` 与 `(4-10)`，分别计算展平、并行、MusicGen 线性延迟（$\Delta_q = q - 1$）与 RQ-Transformer（声学延迟 $\tau = 1$）的：（1）全局自回归步数 $S$；（2）全局因果注意力对数及线性延迟相对展平的占比；（3）第 1 帧全部 $Q$ 个码本完整就绪的理论延迟。
+**题目**：给定一段 $D = 8\ \mathrm{s}$、帧率 $f_r = 12.5\ \mathrm{Hz}$（$T_a = 100$ 帧）、$Q = 8$ 个码本的离散语音流。依据式 (4-3)、式 (4-5) 与式 (4-10)，分别计算展平、并行、MusicGen 线性延迟（$\Delta_q = q - 1$）与 RQ-Transformer（声学延迟 $\Delta_{\mathrm{ac}} = 1$）的：（1）全局自回归步数 $S$；（2）全局因果注意力对数及线性延迟相对展平的占比；（3）第 1 帧全部 $Q$ 个码本完整就绪的理论延迟。
 
 **参考答案**：每帧时长为 $1/f_r = 80.0\ \mathrm{ms}$，逐项代入核对：
 
 - **全局步数**：展平需 $S_{\mathrm{flat}} = Q T_a = 800$ 步；并行与 RQ-Transformer 全局主干均为 $S = T_a = 100$ 步；线性延迟为 $S_{\mathrm{delay}} = T_a + Q - 1 = 107$ 步。
 - **因果注意力对数**：展平为 $800 \times 801 / 2 = 320{,}400$ 对，线性延迟为 $107 \times 108 / 2 = 5{,}778$ 对，占比仅 $5{,}778 / 320{,}400 = 0.018034$（约 $1.80\%$，二次注意力缩减约 $55.45\times$）。
-- **首帧完整就绪延迟**：展平与并行为 $80.0\ \mathrm{ms}$；线性延迟须待最末码本到达，达 $8 \times 80.0 = 640.0\ \mathrm{ms}$；RQ-Transformer 为 $(1 + \tau)/f_r = 160.0\ \mathrm{ms}$。
+- **首帧完整就绪延迟**：展平与并行为 $80.0\ \mathrm{ms}$；线性延迟须待最末码本到达，达 $8 \times 80.0 = 640.0\ \mathrm{ms}$；RQ-Transformer 为 $(1 + \Delta_{\mathrm{ac}})/f_r = 160.0\ \mathrm{ms}$。
 
-工程启示：线性延迟虽将全局二次注意力压至展平的 $1.80\%$，但 $640.0\ \mathrm{ms}$ 首帧滞后突破实时对话 $300\ \mathrm{ms}$ 红线；RQ-Transformer 借局部深度解码器将首帧延迟稳控在 $160.0\ \mathrm{ms}$。
+工程启示：线性延迟虽将全局二次注意力压至展平的 $1.80\%$，但 $640.0\ \mathrm{ms}$ 首帧滞后越过实时对话 $300\ \mathrm{ms}$ 红线；RQ-Transformer 借局部深度解码器将首帧延迟稳控在 $160.0\ \mathrm{ms}$。
 
 <a id="e04-02"></a>
 
 #### E04-02：广义延迟偏移 $\Delta_q$ 的帧内因果验证与 Moshi 声学延迟对比
 
-**题目**：设 $Q = 8$、$f_r = 12.5\ \mathrm{Hz}$。（1）依据式 `(4-6)` 的因果充要条件 $\Delta_{q'} < \Delta_q$，核验 MusicGen 线性延迟 $\Delta_q = q - 1$ 与 Moshi 声学延迟 $\boldsymbol{\Delta} = (0, \tau, \dots, \tau)$ 各能通过时间步覆盖多少对帧内因果关系；（2）计算 MusicGen 与 Moshi 在 $\tau = 1$ 和 $\tau = 2$ 下的完整帧就绪延迟；（3）在 $T_a = 4, Q = 4$ 线性延迟玩具网格中，写出网格维度与第 4 步（零基索引 $s = 3$）各码本输出的帧号。
+**题目**：设 $Q = 8$、$f_r = 12.5\ \mathrm{Hz}$。（1）依据式 (4-6) 的因果充要条件 $\Delta_{q'} < \Delta_q$，核验 MusicGen 线性延迟 $\Delta_q = q - 1$ 与 Moshi 声学延迟 $\boldsymbol{\Delta} = (0, \Delta_{\mathrm{ac}}, \dots, \Delta_{\mathrm{ac}})$ 各能通过时间步覆盖多少对帧内因果关系；
+
+（2）计算 MusicGen 与 Moshi 在 $\Delta_{\mathrm{ac}} = 1$ 和 $\Delta_{\mathrm{ac}} = 2$ 下的完整帧就绪延迟；（3）在 $T_a = 4, Q = 4$ 线性延迟玩具网格中，写出网格维度与第 4 步（零基索引 $s = 3$）各码本输出的帧号。
 
 **参考答案**：总帧内有序码本对数为 $\binom{8}{2} = 28$ 对：
 
-- **帧内因果覆盖**：MusicGen 满足严格递增，覆盖全部 $28$ 对（严格因果成立）；Moshi 仅在语义码本 $q'=0$ 与 $7$ 个声学码本之间满足 $0 < \tau$，故时间步仅覆盖 $7$ 对，其余 $21$ 对声学内部依赖须由 Depth Transformer 在帧内展开。
-- **首帧完整延迟**：按 $(1 + \max_q \Delta_q)/f_r$ 计算，MusicGen 为 $8 \times 80 = 640.0\ \mathrm{ms}$，Moshi 在 $\tau = 1$ 时为 $160.0\ \mathrm{ms}$、$\tau = 2$ 时为 $240.0\ \mathrm{ms}$，每增 1 帧语义前置就多付 $80.0\ \mathrm{ms}$ 延迟。
+- **帧内因果覆盖**：MusicGen 满足严格递增，覆盖全部 $28$ 对（严格因果成立）；Moshi 仅在语义码本 $q'=0$ 与 $7$ 个声学码本之间满足 $0 < \Delta_{\mathrm{ac}}$，故时间步仅覆盖 $7$ 对，其余 $21$ 对声学内部依赖须由 Depth Transformer 在帧内展开。
+- **首帧完整延迟**：按 $(1 + \max_q \Delta_q)/f_r$ 计算，MusicGen 为 $8 \times 80 = 640.0\ \mathrm{ms}$，Moshi 在 $\Delta_{\mathrm{ac}} = 1$ 时为 $160.0\ \mathrm{ms}$、$\Delta_{\mathrm{ac}} = 2$ 时为 $240.0\ \mathrm{ms}$，每增 1 帧语义前置就多付 $80.0\ \mathrm{ms}$ 延迟。
 - **玩具调度网格**：总步数 $S = 4 + 3 = 7$，网格形状为 $7 \times 4$；在 $s = 3$ 步由 $t = s - \Delta_q$ 算出四路帧号为 $(3, 2, 1, 0)$，恰好凑齐第 $0$ 帧全部码本。
 
-工程启示：Moshi 把时间延迟严格固定在 $\tau \in \{1, 2\}$，以恒定低延迟换取语义先行的规划窗口，并将剩余帧内耦合交由局部深度网络求解。
+工程启示：Moshi 把时间延迟严格固定在 $\Delta_{\mathrm{ac}} \in \{1, 2\}$，以恒定低延迟换取语义先行的规划窗口，并将剩余帧内耦合交由局部深度网络求解。
 
 <a id="e04-03"></a>
 
 #### E04-03：并行条件独立假设的不可消除互信息下界
 
-**题目**：构造强耦合双码本联合分布：$P(0, 0) = P(1, 1) = 0.45$，$P(0, 1) = P(1, 0) = 0.05$。分别计算：（1）联合熵 $H(c_1, c_2)$ 及精确耦合模型（展平/延迟/RQ）的最优困惑度；（2）并行独立头 $P(c_1)P(c_2)$ 的最小交叉熵与困惑度；（3）依据式 `(4-4)` 求出不可消除的 KL 散度下界（比特）及困惑度膨胀倍率。
+**题目**：构造强耦合双码本联合分布：$P(0, 0) = P(1, 1) = 0.45$，$P(0, 1) = P(1, 0) = 0.05$。分别计算：（1）联合熵 $H(c_1, c_2)$ 及精确耦合模型（展平/延迟/RQ）的最优困惑度；（2）并行独立头 $P(c_1)P(c_2)$ 的最小交叉熵与困惑度；（3）依据式 (4-4) 求出不可消除的 KL 散度下界（比特）及困惑度膨胀倍率。
 
 **参考答案**：由对称性得边缘分布均为 $P(c_1) = P(c_2) = (0.5, 0.5)$，乘积分布四格均为 $0.25$：
 
@@ -673,13 +692,13 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 - **并行独立下界**：最优并行交叉熵等于边缘熵之和 $H(c_1) + H(c_2) = 2\ln 2 = 1.386294\ \mathrm{nats}$，对应困惑度 $\exp(2\ln 2) = 4.0000$。
 - **互信息惩罚**：不可消除 KL 散度精确等于互信息 $I(c_1; c_2) = 1.386294 - 1.018230 = 0.368064\ \mathrm{nats}$，除以 $\ln 2$ 得 $0.531004\ \mathrm{bits}$；困惑度膨胀倍率为 $4.0000 / 2.7683 = 1.4449\times$。
 
-工程启示：只要残差码本间存在显著互信息，无论并行头主干参数扩多大，都无法突破 $I(c_1; c_2)$ 的理论误差地板，这正是音频听感出现相位毛刺的根源。
+工程启示：只要残差码本间存在显著互信息，无论并行头主干参数扩多大，都无法越过 $I(c_1; c_2)$ 的理论误差地板，这正是音频听感出现相位毛刺的根源。
 
 <a id="e04-04"></a>
 
 #### E04-04：RQ-Transformer 链式法则验证与深度独立权重膨胀
 
-**题目**：（1）在微型时间–深度主干上取 $d_{\mathrm{temp}} = 8$、$d_{\mathrm{dep}} = 4$、$V_{\mathrm{txt}} = 6$、$V_{\mathrm{aud}} = 4$、$Q = 4$，核验式 `(4-9)` 的内心独白文本与四层残差码本条件对数概率之和是否严格等于帧联合对数概率；（2）对 6 层 $d = 1024$ 的 Depth Transformer（每层约 $12 d^2$ 参数），比较共享权重与 $K = 8$ 路深度独立权重的总参数规模。
+**题目**：（1）在微型时间–深度主干上取 $d_{\mathrm{temp}} = 8$、$d_{\mathrm{dep}} = 4$、$V_{\mathrm{txt}} = 6$、$V_{\mathrm{aud}} = 4$、$Q = 4$，核验式 (4-9) 的内心独白文本与四层残差码本条件对数概率之和是否严格等于帧联合对数概率；（2）对 6 层 $d = 1024$ 的 Depth Transformer（每层约 $12 d^2$ 参数），比较共享权重与 $K = 8$ 路深度独立权重的总参数规模。
 
 **参考答案**：在给定种子与目标文本及四路码元 $(1, 0, 3, 2)$ 下分步求值：
 
@@ -706,7 +725,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-06：GLM-4-Voice `13:26` 交错调度与 175 bps 起播缓冲
 
-**题目**：GLM-4-Voice 采用 $f_r = 12.5\ \mathrm{Hz}$、词表 $V_a = 16{,}384$ 的单码本语音流，并按 `13:26` 固定比例交错输出文本与语音。给定 $26$ 个文本词元与 $52$ 个语音词元，依据式 `(4-12)` 与 `(4-13)` 求：（1）单语音词元比特数与精确比特率；（2）交错总序列长度；（3）第 10 个语音词元在全局生成流中的步数位置及 $10$ 词元对应的起播音频时长。
+**题目**：GLM-4-Voice 采用 $f_r = 12.5\ \mathrm{Hz}$、词表 $V_a = 16{,}384$ 的单码本语音流，并按 `13:26` 固定比例交错输出文本与语音。给定 $26$ 个文本词元与 $52$ 个语音词元，依据式 (4-12) 与式 (4-13) 求：（1）单语音词元比特数与精确比特率；（2）交错总序列长度；（3）第 10 个语音词元在全局生成流中的步数位置及 $10$ 词元对应的起播音频时长。
 
 **参考答案**：逐项核算比特率与交错时序：
 
@@ -720,7 +739,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-07：Step-Audio `2:3` 双码本谐频对齐与总码率核算
 
-**题目**：Step-Audio 将语义码本（$V_{\mathrm{sem}} = 1{,}024$）与声学码本（$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 `2:3` 交错。依据式 `(4-14)`：（1）以精确谐频 $50/3\ \mathrm{Hz}$ 代入，验证单块周期与两流时间错位；（2）以论文标称四舍五入值 $16.7\ \mathrm{Hz}$ 计算合并词元速率；（3）分别计算精确谐频与标称频率下的总比特率。
+**题目**：Step-Audio 将语义码本（$V_{\mathrm{sem}} = 1{,}024$）与声学码本（$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 `2:3` 交错。依据式 (4-14)：（1）以精确谐频 $50/3\ \mathrm{Hz}$ 代入，验证单块周期与两流时间错位；（2）以论文标称四舍五入值 $16.7\ \mathrm{Hz}$ 计算合并词元速率；（3）分别计算精确谐频与标称频率下的总比特率。
 
 **参考答案**：语义与声学码元分别承载 $\log_2 1{,}024 = 10\ \mathrm{bits}$ 与 $\log_2 4{,}096 = 12\ \mathrm{bits}$：
 
@@ -734,13 +753,13 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-08：统一词表 Softmax 配分竞争与跨模态梯度泄漏
 
-**题目**：设文本 logits 为 $[2.5, 1.0, 0.2, -0.5]$（真实标签为第 $0$ 项），音频 logits 为 $[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]$。对比分离并行头与统一词表头在音频 logits 零漂移与整体上漂 $+2.0$ 两种情形下的文本负对数似然与音频概率泄漏，并验证式 `(4-16)` 的精确差值关系。
+**题目**：设文本 logits 为 $[2.5, 1.0, 0.2, -0.5]$（真实标签为第 $0$ 项），音频 logits 为 $[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]$。对比分离并行头与统一词表头在音频 logits 零漂移与整体上漂 $+2.0$ 两种情形下的文本负对数似然与音频概率泄漏，并验证式 (4-16) 的精确差值关系。
 
 **参考答案**：先算文本配分函数 $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.7294$：
 
 - **分离并行头不变性**：文本损失恒为 $\mathcal{L}_{\mathrm{sep}} = -\ln(e^{2.5}/Z_T) = 0.317126\ \mathrm{nats}$，音频上漂前后差值严格为 $0.0$。
-- **统一词表基准（无漂移）**：音频子空间吸走总概率的 $P_{\mathrm{leak}}^{\mathrm{aud}} = 0.366236$，文本损失按式 `(4-16)` 抬升至 $0.317126 - \ln(1 - 0.366236) = 0.773205\ \mathrm{nats}$。
-- **音频上漂 $+2.0$ 劣化**：音频泄漏概率飙升至 $0.810245$，文本损失暴涨至 $1.979147\ \mathrm{nats}$（为分离头的 $6.24\times$），且反向传播向音频维度灌入等量跨模态干扰梯度。
+- **统一词表基准（无漂移）**：音频子空间吸走总概率的 $P_{\mathrm{leak}}^{\mathrm{aud}} = 0.366236$，文本损失按式 (4-16) 抬升至 $0.317126 - \ln(1 - 0.366236) = 0.773205\ \mathrm{nats}$。
+- **音频上漂 $+2.0$ 劣化**：音频泄漏概率升至 $0.810245$，文本损失增至 $1.979147\ \mathrm{nats}$（为分离头的 $6.24\times$），且反向传播向音频维度灌入等量跨模态干扰梯度。
 
 工程启示：统一词表在高频音频主导梯度时极易诱发“语音税”，生产训练须配合 QK-Norm、$z$-loss 抑漂，或直接采用分离并行输出头。
 
@@ -750,7 +769,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 **题目**：两条回复共享完全相同的文字嵌入 $\mathbf{e}_{\mathrm{txt}} = [1.0, 0.5, -0.5, 0.2]^\top$，但 Thinker 在真诚与反讽语境下的隐状态分别为 $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ 与 $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$。
 
-按式 `(4-18)` 线性桥接 $\mathbf{c}_i = \alpha \mathbf{h}_i + (1 - \alpha)\mathbf{e}_{\mathrm{txt}}$，计算原始 Thinker 间距，并对比 $\alpha = 0$（硬文本级联）与 $\alpha = 0.5$（连续桥接）下 Talker 条件向量的欧氏距离。
+按式 (4-18) 线性桥接 $\mathbf{c}_i = \alpha \mathbf{h}_i + (1 - \alpha)\mathbf{e}_{\mathrm{txt}}$，计算原始 Thinker 间距，并对比 $\alpha = 0$（硬文本级联）与 $\alpha = 0.5$（连续桥接）下 Talker 条件向量的欧氏距离。
 
 **参考答案**：计算两状态差分向量 $\mathbf{h}_1 - \mathbf{h}_2 = [1.6, 1.2, 0.0, 0.0]^\top$：
 
@@ -764,7 +783,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-10：3D TMRoPE `[16, 24, 24]` 正交性、一维退化与三维平移不变性
 
-**题目**：对 $d_h = 128$ 维查询向量 $\mathbf{q}$ 与键向量 $\mathbf{k}$ 施加 `[16, 24, 24]` 分裂三维旋转（式 `4-20`～`4-22`）。从代数与数值两方面验证：（1）纯文本坐标 $(37, 37, 37)$ 与标准 1D RoPE 位置 $37$ 的最大绝对误差；（2）旋转前后向量欧氏范数变化；（3）将 $\mathbf{p}_q = (10, 2, 3)$ 与 $\mathbf{p}_k = (25, 5, 1)$ 同步平移 $(+15, +4, +7)$ 后的内积误差。
+**题目**：对 $d_h = 128$ 维查询向量 $\mathbf{q}$ 与键向量 $\mathbf{k}$ 施加 `[16, 24, 24]` 分裂三维旋转（式 (4-20) 至式 (4-22)）。从代数与数值两方面验证：（1）纯文本坐标 $(37, 37, 37)$ 与标准 1D RoPE 位置 $37$ 的最大绝对误差；（2）旋转前后向量欧氏范数变化；（3）将 $\mathbf{p}_q = (10, 2, 3)$ 与 $\mathbf{p}_k = (25, 5, 1)$ 同步平移 $(+15, +4, +7)$ 后的内积误差。
 
 **参考答案**：$16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 
@@ -778,13 +797,13 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-11：40 ms 物理时钟 2 秒音视频交错分块的对齐验证
 
-**题目**：一段 $4.0\ \mathrm{s}$ 音视频包含 $25\ \mathrm{Hz}$ 音频流与 $2\ \mathrm{fps}$、$16 \times 16$ 分块视频流，按 $2.0\ \mathrm{s}$ 时间块交错排布（每块先放视频后放音频），TMRoPE 时间步长为 $40.0\ \mathrm{ms}$。求：（1）总块数、音频词元数与视频词元数；（2）在 $\tau = 1.0\ \mathrm{s}$ 处音画对应词元的 TMRoPE 刻度与 1D 序号鸿沟；（3）全段最大 1D 序号鸿沟与最大 TMRoPE 刻度错位。
+**题目**：一段 $4.0\ \mathrm{s}$ 音视频包含 $25\ \mathrm{Hz}$ 音频流与 $2\ \mathrm{fps}$、$16 \times 16$ 分块视频流，按 $2.0\ \mathrm{s}$ 时间块交错排布（每块先放视频后放音频），TMRoPE 时间步长为 $40.0\ \mathrm{ms}$。求：（1）总块数、音频词元数与视频词元数；（2）在 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 处音画对应词元的 TMRoPE 刻度与 1D 序号鸿沟；（3）全段最大 1D 序号鸿沟与最大 TMRoPE 刻度错位。
 
 **参考答案**：逐块盘点多模态词元排布：
 
 - **词元规模**：$4.0\ \mathrm{s}$ 分为 $2$ 个 $2\ \mathrm{s}$ 块；音频共 $4 \times 25 = 100$ 词元，视频共 $8$ 帧 $\times 256$ 块 $= 2{,}048$ 词元（每块 $1{,}024$ 视频 + $50$ 音频）。
-- **$\tau = 1.0\ \mathrm{s}$ 处对比**：物理刻度为 $p_t = \lfloor 1{,}000 / 40 \rfloor = 25$。块 0 中第 $2$ 帧视频起于 1D 索引 $512$，对应第 $25$ 号音频词元排在全部 $1{,}024$ 视频词元之后（索引 $1{,}024 + 25 = 1{,}049$），1D 序号鸿沟高达 $537$ 词元。
-- **全段极值**：在每块起点（如 $\tau = 0.0\ \mathrm{s}$），音画 1D 间隔触达峰值 $1{,}024$ 词元，而 TMRoPE 最大时间刻度错位严格为 $0$。
+- **$t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 处对比**：物理刻度为 $p_t = \lfloor 1{,}000 / 40 \rfloor = 25$。块 0 中第 $2$ 帧视频起于 1D 索引 $512$，对应第 $25$ 号音频词元排在全部 $1{,}024$ 视频词元之后（索引 $1{,}024 + 25 = 1{,}049$），1D 序号鸿沟高达 $537$ 词元。
+- **全段极值**：在每块起点（如 $t_{\mathrm{c}} = 0.0\ \mathrm{s}$），音画 1D 间隔触达峰值 $1{,}024$ 词元，而 TMRoPE 最大时间刻度错位严格为 $0$。
 
 工程启示：若仅靠 1D 序列索引编码音画位置，视频高密度空间块会把同时刻声画强行撕开逾千步；绝对物理时钟 $p_t$ 把二者锁回同一时间锚点。
 
@@ -794,7 +813,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 **题目**：在单路 BF16（$b = 2\ \mathrm{B}$）会话中，各子系统配置如下：Thinker 为 $48$ 层、$H_{\mathrm{kv}}=4$、$d_h=128$，接收 $12.5\ \mathrm{Hz}$ 音频与 $3.5\ \mathrm{Hz}$ 文本；Talker 为 $24$ 层、$H_{\mathrm{kv}}=4$、$d_h=128$，以 $50\%$ 占空比发声；AuT 编码器为 $32$ 层、$H_{\mathrm{kv}}=16$、$d_h=80$，固定滑窗 $8.0\ \mathrm{s}$。
 
-依据式 `(4-23)` 计算 $1\ \mathrm{min}$、$10\ \mathrm{min}$ 与 $60\ \mathrm{min}$ 总 KV 缓存，并核算 $60\ \mathrm{min}$ 时三模块显存占比。
+依据式 (4-23) 计算 $1\ \mathrm{min}$、$10\ \mathrm{min}$ 与 $60\ \mathrm{min}$ 总 KV 缓存，并核算 $60\ \mathrm{min}$ 时三模块显存占比。
 
 **参考答案**：先算单词元字节成本：Thinker 为 $98{,}304\ \mathrm{B/tok}$（$16\ \mathrm{tok/s}$），Talker 为 $49{,}152\ \mathrm{B/tok}$（$8\ \mathrm{tok/s}$），编码器为 $163{,}840\ \mathrm{B/tok}$ 但受 $8\ \mathrm{s}$ 窗限死在 $100$ 帧，常驻 $16{,}384{,}000\ \mathrm{B} = 15.62\ \mathrm{MiB}$：
 
@@ -808,13 +827,13 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-13：★ 稀疏 Top-$k$ MoE 路由器前向与负载均衡损失界限
 
-**题目**：在 $E = 8$ 专家、$k = 1$、$N = 8$ 词元的玩具 MoE 层中，依据式 `(4-24)` 与 `(4-25)` 验证：（1）当 $8$ 个词元均匀路由至 $8$ 个不同专家（$f_e = P_e = 1/8$）时，辅助负载均衡损失 $\mathcal{L}_{\mathrm{aux}}$ 的精确数值；（2）当全部词元坍塌至第 $0$ 号专家（$f_0 = P_0 = 1$）时的 $\mathcal{L}_{\mathrm{aux}}$ 上界；（3）Top-$k$ 归一化门控权重和的守恒误差。
+**题目**：在 $E = 8$ 专家、$k = 1$、$N = 8$ 词元的玩具 MoE 层中，依据式 (4-24) 与式 (4-25) 验证：（1）当 $8$ 个词元均匀路由至 $8$ 个不同专家（$f_e = P_e = 1/8$）时，辅助负载均衡损失 $\mathcal{L}_{\mathrm{aux}}$ 的精确数值；（2）当全部词元坍塌至第 $0$ 号专家（$f_0 = P_0 = 1$）时的 $\mathcal{L}_{\mathrm{aux}}$ 上界；（3）Top-$k$ 归一化门控权重和的守恒误差。
 
 **参考答案**：代入 Switch 辅助损失定义 $\mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e$：
 
 - **完全均衡下界**：各专家均分派发比例与平均路由概率 $1/8$，得 $\mathcal{L}_{\mathrm{aux}} = 8 \times 8 \times (1/64) = 1.000000$，达到柯西–施瓦茨不等式给出的理论下界 $1.0$。
 - **单专家坍塌上界**：全部概率与派发集中于单一专家，得 $\mathcal{L}_{\mathrm{aux}} = 8 \times 1 \times 1 = 8.000000$，触发 $8\times$ 惩罚梯度。
-- **权重归一化守恒**：经式 `(4-24)` 局部重归一化后，各词元 Top-$k$ 权重之和与 $1.0$ 的最大误差严格为 $0.0$。
+- **权重归一化守恒**：经式 (4-24) 局部重归一化后，各词元 Top-$k$ 权重之和与 $1.0$ 的最大误差严格为 $0.0$。
 
 工程启示：辅助负载均衡损失将“均匀分流”刻画为唯一的全局极小值 $1.0$，防止多模态训练中音频高频词元抢占全部专家而饿死文本路由。
 
@@ -822,7 +841,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-14：★ 开源全模态 MoE 总参、活跃参与稀疏加速算术
 
-**题目**：设 Qwen3-Omni Thinker 为 $48$ 层、$d = 2048$、$E = 128$、Top-$8$、SwiGLU $d_{\mathrm{ff}} = 768$、$H_q = 32$、$H_{\mathrm{kv}} = 4$、$d_h = 128$ 且非绑定词表 $151{,}936$。依据式 `(4-26)` 核算总参数量、活跃参数量与 FFN 稀疏加速比，并比较五款旗舰全模态 MoE 模型的活跃参数占比。
+**题目**：设 Qwen3-Omni Thinker 为 $48$ 层、$d = 2048$、$E = 128$、Top-$8$、SwiGLU $d_{\mathrm{ff}} = 768$、$H_q = 32$、$H_{\mathrm{kv}} = 4$、$d_h = 128$ 且非绑定词表 $151{,}936$。依据式 (4-26) 核算总参数量、活跃参数量与 FFN 稀疏加速比，并比较五款旗舰全模态 MoE 模型的活跃参数占比。
 
 **参考答案**：单个 SwiGLU 专家含 $3 \times 2048 \times 768 = 4.719\ \mathrm{M}$ 参数，每层 $128$ 个专家共 $603.98\ \mathrm{M}$、单词元仅激活 $8$ 个专家（$37.75\ \mathrm{M}$）；叠加每层注意力与路由（约 $19.14\ \mathrm{M}$）及双端词表（$622.33\ \mathrm{M}$）：
 
@@ -835,7 +854,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-15：★ Code2Wav 严格因果上采样链对比滑窗 DiT 前瞻等待
 
-**题目**：（1）核算 Qwen3-Omni Code2Wav 因果卷积解码器将 $12.5\ \mathrm{Hz}$ 语音码元经 `[8, 5, 4, 3]` 与 `[2, 2]` 两级上采样后的总倍率、输出采样率与最小起播延迟（式 `4-27`）；（2）对比 Qwen2.5-Omni 滑窗 DiT（块长 $24$ 词元、后看 $2$ 块、前看 $1$ 块，按 $50\ \mathrm{Hz}$ 折算）的感受野块数与首块必等词元数及延迟。
+**题目**：（1）核算 Qwen3-Omni Code2Wav 因果卷积解码器将 $12.5\ \mathrm{Hz}$ 语音码元经 `[8, 5, 4, 3]` 与 `[2, 2]` 两级上采样后的总倍率、输出采样率与最小起播延迟（式 (4-27)）；（2）对比 Qwen2.5-Omni 滑窗 DiT（块长 $24$ 词元、后看 $2$ 块、前看 $1$ 块，按 $50\ \mathrm{Hz}$ 折算）的感受野块数与首块必等词元数及延迟。
 
 **参考答案**：分别核算两套声码器的算法起播门槛：
 
@@ -848,9 +867,9 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-16：★ Gated DeltaNet 单步擦写恒等式与 256k 混合显存削减
 
-**题目**：请完成 Gated DeltaNet 的三项数值核验：（1）在 $\alpha_t = 0.9, \beta_t = 0.7$ 下检验式 `(4-28)` 与式 `(4-29)` 三项展开的等价误差；（2）对单位键 $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$ 先写 $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ 再覆写 $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$（$\alpha = \beta = 1$），对比加性线性注意力与 DeltaNet 的回读误差。
+**题目**：请完成 Gated DeltaNet 的三项数值核验：（1）在 $\alpha_t = 0.9, \beta_t = 0.7$ 下检验式 (4-28) 与式 (4-29) 三项展开的等价误差；（2）对单位键 $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$ 先写 $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ 再覆写 $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$（$\alpha_t = \beta_t = 1$），对比加性线性注意力与 DeltaNet 的回读误差。
 
-（3）按式 `(4-30)` 计算 $48$ 层模型在 $256\mathrm{k}$（$262{,}144$）上下文下，3:1 混合注意力相对全 Softmax GQA 的单路显存节省率。
+（3）按式 (4-30) 计算 $48$ 层模型在 $256\mathrm{k}$（$262{,}144$）上下文下，3:1 混合注意力相对全 Softmax GQA 的单路显存节省率。
 
 **参考答案**：逐项校验代数恒等式与长上下文显存账本：
 
@@ -864,7 +883,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-17：★ ARIA 自适应交错对比固定 `1:2` 交错鲁棒性
 
-**题目**：在数字密集流（$40$ 文本 / $50$ 语音，$R_{\mathrm{global}} = 1.25$）与慢速抒情流（$20$ 文本 / $85$ 语音，$R_{\mathrm{global}} = 4.25$）两种极端语速分布下，分别运行式 `(4-31)` 的 ARIA 调度器与固定 `1:2` 交错调度器。定量比较：（1）数字密集段的前缀速率超调量；（2）慢速抒情段末尾未交错纯语音长尾帧数。
+**题目**：在数字密集流（$40$ 文本 / $50$ 语音，$R_{\mathrm{global}} = 1.25$）与慢速抒情流（$20$ 文本 / $85$ 语音，$R_{\mathrm{global}} = 4.25$）两种极端语速分布下，分别运行式 (4-31) 的 ARIA 调度器与固定 `1:2` 交错调度器。定量比较：（1）数字密集段的前缀速率超调量；（2）慢速抒情段末尾未交错纯语音长尾帧数。
 
 **参考答案**：按前缀速率不变量 $(N_{\mathrm{sp}} + 1)/N_{\mathrm{txt}} \le R_{\mathrm{global}}$ 逐步调度：
 
@@ -877,7 +896,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 #### E04-18：★ 多约束全模态架构选型审计
 
-**题目**：依据式 `(4-33)` 的可行域判定准则，在 MiniCPM-o-4.5、Qwen3-Omni-30B-A3B、Qwen3.5-Omni-API、Gemma-4-E4B 与 Qwen2.5-Omni-3B 五款模型中，为下列四个画像执行硬约束筛选：
+**题目**：依据式 (4-33) 的可行域判定准则，在 MiniCPM-o-4.5、Qwen3-Omni-30B-A3B、Qwen3.5-Omni-API、Gemma-4-E4B 与 Qwen2.5-Omni-3B 五款模型中，为下列四个画像执行硬约束筛选：
 
 - **画像 1（端侧笔记本）**：显存 $\le 12\ \mathrm{GiB}$、TTFA $\le 500\ \mathrm{ms}$、音频 $\ge 0.1\ \mathrm{h}$、可商用开源且支持语音输出；
 - **画像 2（单卡自托管）**：显存 $\le 80\ \mathrm{GiB}$、TTFA $\le 250\ \mathrm{ms}$、音频 $\ge 0.5\ \mathrm{h}$、可商用开源且支持语音输出；
@@ -897,23 +916,8 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 ## 延伸阅读与核心文献
 
-1. Copet, J., Kreuk, F., Gat, I., Remez, T., Kant, D., Synnaeve, G., Adi, Y., & Défossez, A. (2023). *Simple and Controllable Music Generation* (MusicGen). `arXiv:2306.05284`.
-2. Défossez, A., Mazaré, L., Orsini, M., et al. (2024). *Moshi: a speech-text foundation model for real-time dialogue*. `arXiv:2410.00037`.
-3. Chameleon Team (2024). *Chameleon: Mixed-Modal Early-Fusion Foundation Models*. `arXiv:2405.09818`.
-4. Zeng, A., Du, Z., Liu, M., et al. (2024). *GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot*. `arXiv:2412.02612`.
-5. Huang, A., Wu, B., Wang, B., et al. (2025). *Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction*. `arXiv:2502.11946`.
-6. KimiTeam (2025). *Kimi-Audio Technical Report*. `arXiv:2504.18425`.
-7. Xu, J., Guo, Z., He, J., et al. (2025). *Qwen2.5-Omni Technical Report*. `arXiv:2503.20215`.
-8. Xu, J., Guo, Z., Hu, H., et al. (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`.
-9. Yang, S., Kautz, J., & Hatamizadeh, A. (2024). *Gated Delta Networks: Improving Mamba2 with Delta Rule*. `arXiv:2412.06464`.
-10. Qwen Team (2026). *Qwen3.5-Omni Technical Report*. `arXiv:2604.15804`.
-11. Qwen Team (2026). *Qwen3.8-Omni-Flash Technical Report*. `arXiv:2609.25611`.
-12. Xiaomi MiMo Team (2025). *MiMo-Audio: Audio Language Models are Few-Shot Learners*. `arXiv:2512.23808`.
-13. Google DeepMind (2026). *Gemma 4 Technical Report*. `arXiv:2607.02770`.
-14. InclusionAI / Ant Group (2025). *Ming-Flash-Omni: A Sparse, Unified Architecture for Multimodal Perception and Generation*. `arXiv:2510.24821`.
-15. Meituan LongCat Team (2025). *LongCat-Flash-Omni Technical Report*. `arXiv:2511.00279`.
-16. Microsoft (2025). *Phi-4-Mini Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-LoRAs*. `arXiv:2503.01743`.
-17. Meta Llama Team (2026). *The Llama 4 Herd* (open weights exclude native audio I/O). `arXiv:2601.11659`.
-18. Wang, X., Li, Y., Fu, C., et al. (2024). *Freeze-Omni: A Smart and Low Latency Speech-to-speech Dialogue Model with Frozen LLM*. `arXiv:2411.00774`.
-19. Fang, Q., Guo, S., Zhou, Y., et al. (2025). *LLaMA-Omni 2: LLM-based Real-time Spoken Chatbot with Autoregressive Streaming Speech Synthesis*. `arXiv:2505.02625`.
-20. OpenBMB / ModelBest (2026). *MiniCPM-o 4.5 Technical Report*. `arXiv:2604.27393`.
+1. **多流因子分解与早期统一架构**：Copet, J., Kreuk, F., Gat, I., et al. (2023). *Simple and Controllable Music Generation* (MusicGen). `arXiv:2306.05284`; Zhang, D., Li, S., Zhang, X., et al. (2023). *SpeechGPT*. `arXiv:2305.11000`; Lu, J., Clark, C., Lee, S., et al. (2023). *Unified-IO 2: Scaling Autoregressive Multimodal Models with Vision, Language, Audio, and Action*. `arXiv:2312.17172`; Zhan, J., Dai, J., Ye, J., et al. (2024). *AnyGPT*. `arXiv:2402.12226`; Chameleon Team (2024). *Chameleon: Mixed-Modal Early-Fusion Foundation Models*. `arXiv:2405.09818`; Wang, X., Zhang, X., Luo, Z., et al. (2024). *Emu3: Next-Token Prediction is All You Need*. `arXiv:2409.18869`; Défossez, A., Mazaré, L., Orsini, M., et al. (2024). *Moshi*. `arXiv:2410.00037`; Royer, A., Böhle, M., de Marmiesse, G., et al. (2025). *Vision-Speech Models (MoshiVis)*. `arXiv:2503.15633`.
+2. **单流交错、混合双头与语音对齐**：Zeng, A., Du, Z., Liu, M., et al. (2024). *GLM-4-Voice*. `arXiv:2412.02612`; Huang, A., Wu, B., Wang, B., et al. (2025). *Step-Audio*. `arXiv:2502.11946`; Huang, A., Li, B., Wang, B., et al. (2025). *Step-Audio-AQAA*. `arXiv:2506.08967`; Wu, B., Yan, C., Hu, C., et al. (2025). *Step-Audio 2 Technical Report*. `arXiv:2507.16632`; Lin, B., Zhao, B., Zhang, B., et al. (2026). *StepAudio 3 Realtime Technical Report*. `arXiv:2609.14005`; KimiTeam, Ding, D., Ju, Z., et al. (2025). *Kimi-Audio Technical Report*. `arXiv:2504.18425`; Zhao, X., Xu, Z., Cheng, Q., et al. (2025). *MOSS-Speech*. `arXiv:2510.00499`.
+3. **Thinker–Talker、TMRoPE 与渐进对齐架构**：Wang, P., Bai, S., Tan, S., et al. (2024). *Qwen2-VL (M-RoPE)*. `arXiv:2409.12191`; Wang, X., Li, Y., Fu, C., et al. (2024). *Freeze-Omni*. `arXiv:2411.00774`; Fu, C., Lin, H., Wang, X., et al. (2025). *VITA-1.5*. `arXiv:2501.01957`; Luo, R., Lin, T.-E., Zhang, H., et al. (2025). *OpenOmni*. `arXiv:2501.04561`; Liu, Z., Dong, Y., Wang, J., et al. (2025). *Ola*. `arXiv:2502.04328`; Xu, J., Guo, Z., He, J., et al. (2025). *Qwen2.5-Omni Technical Report*. `arXiv:2503.20215`; Fang, Q., Zhou, Y., Guo, S., et al. (2025). *LLaMA-Omni2*. `arXiv:2505.02625`; Wang, C., Zhong, Z., Peng, B., et al. (2025). *MGM-Omni*. `arXiv:2509.25131`; Xu, J., Guo, Z., Hu, H., et al. (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`; Tongyi Fun Team, Chen, Q., Cheng, L., et al. (2025). *Fun-Audio-Chat Technical Report*. `arXiv:2512.20156`; Cui, J., Xu, B., Wang, C., et al. (2026). *MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction*. `arXiv:2604.27393`.
+4. **稀疏 MoE、Gated DeltaNet 与多元开源全模态生态**：Yang, S., Kautz, J., & Hatamizadeh, A. (2024). *Gated Delta Networks: Improving Mamba2 with Delta Rule*. `arXiv:2412.06464`; Li, Y., Liu, J., Zhang, T., et al. (2025). *Baichuan-Omni-1.5 Technical Report*. `arXiv:2501.15368`; Microsoft, Abouelenin, A., et al. (2025). *Phi-4-Mini Technical Report*. `arXiv:2503.01743`; Inclusion AI, Gong, B., Zou, C., et al. (2025). *Ming-Omni*. `arXiv:2506.09344`; Dinkel, H., Li, G., Liu, J., et al. (2025). *MiDashengLM*. `arXiv:2508.03983`; Inclusion AI, Ma, B., et al. (2025). *Ming-Flash-Omni*. `arXiv:2510.24821`; Meituan LongCat Team, Wang, B., et al. (2025). *LongCat-Flash-Omni Technical Report*. `arXiv:2511.00279`; Amini, A., Banaszak, A., Benoit, H., et al. (2025). *LFM2 Technical Report*. `arXiv:2511.23404`; Xiaomi MiMo Core Team, Zhang, D., Wang, G., et al. (2025). *MiMo-Audio*. `arXiv:2512.23808`; Qwen Team (2026). *Qwen3.5-Omni Technical Report*. `arXiv:2604.15804`; Gemma Team, Abd, S. E., Aggarwal, V., et al. (2026). *Gemma 4 Technical Report*. `arXiv:2607.02770`; Qwen Team (2026). *Qwen3.8-Omni: Towards Native Omni-Modal Agents*. `arXiv:2609.25611`; Meta AI (2025). *The Llama 4 Herd: The Beginning of a New Era of Natively Multimodal AI Innovation* (官方发布博客，开源权重不含原生音频：`https://ai.meta.com/blog/llama-4-multimodal-intelligence/`).
+5. **闭源商业全模态前沿、广播同步与语音对齐研究**：Gemini Team, Georgiev, P., Lei, V. I., et al. (2024). *Gemini 1.5*. `arXiv:2403.05530`; OpenAI, Hurst, A., et al. (2024). *GPT-4o System Card*. `arXiv:2410.21276`; Comanici, G., Bieber, E., Schaekermann, M., et al. (2025). *Gemini 2.5*. `arXiv:2507.06261`; Li, E., Larsen, A. B. L., Zhang, C., et al. (2025). *Apple Intelligence Foundation Language Models: Tech Report 2025*. `arXiv:2507.13575`; Cuervo, S., Seto, S., de Seyssel, M., et al. (2025). *Closing the Gap Between Text and Speech Understanding in LLMs (SALAD)*. `arXiv:2510.13632`; Udandarao, V., Lu, Z., Chang, X., et al. (2025). *Data-Centric Lessons To Improve Speech-Language Pretraining (SpeLangy)*. `arXiv:2510.20860`; ITU-R Recommendation BT.1359-1 (1998) & EBU Recommendation R37 (2007).

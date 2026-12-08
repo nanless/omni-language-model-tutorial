@@ -14,6 +14,7 @@ from codes.chapters.ch00.io_contracts import strict_json_loads
 from codes.chapters.ch10.chapter10_experiments import run_all_experiments
 from codes.chapters.ch10.core.latency_simulator import (
     StageSpec,
+    _generate_loss_mask,
     analytic_stage_sum_moments,
     apply_fft_bandpass,
     cascaded_cost_per_min,
@@ -90,6 +91,27 @@ class TestChapter10LatencyTransportAndEconomics(unittest.TestCase):
         self.assertLess(abs(float(sim["mean_ms"]) - expected_mean), 3.0)
         self.assertGreater(float(sim["p95_ms"]), float(sim["sum_stage_medians_ms"]))
         self.assertGreater(float(sim["p99_ms"]), float(sim["p95_ms"]))
+
+        # P0-09: correlated spike terms (+p_s * delta_s, +p_s*(1-p_s)*delta_s^2) in analytic mean/std
+        p_s, delta_s = 0.20, 250.0
+        sim_sp = simulate_v2v_latency(
+            det_stages, n_trials=20000, seed=43,
+            correlated_jitter_prob=p_s, correlated_spike_ms=delta_s,
+        )
+        self.assertAlmostEqual(float(sim_sp["analytic_mean_ms"]), 140.0 + p_s * delta_s, places=10)
+        self.assertAlmostEqual(
+            float(sim_sp["analytic_std_ms"]),
+            math.sqrt(p_s * (1.0 - p_s) * (delta_s ** 2)),
+            places=10,
+        )
+        self.assertLess(abs(float(sim_sp["mean_ms"]) - float(sim_sp["analytic_mean_ms"])), 4.0)
+        self.assertLess(abs(float(sim_sp["std_ms"]) - float(sim_sp["analytic_std_ms"])), 4.0)
+
+        # P0-08: _generate_loss_mask must terminate cleanly even when n_frames <= 4 or loss_rate >= 0.99
+        for nf, lr in ((0, 0.5), (3, 0.8), (4, 0.9), (10, 0.99), (20, 1.0)):
+            m_mask = _generate_loss_mask(nf, lr, burst_prob=0.5, seed=10)
+            self.assertEqual(m_mask.size, nf)
+            self.assertLessEqual(int(np.sum(m_mask)), max(0, nf - 4))
 
     def test_preemptive_generation_and_clause_chunking_identities(self):
         # Analytical check: p_resume = 0 masks min(lead, ttft) with compute mult = 1.0
@@ -276,6 +298,29 @@ class TestChapter10RollbackGanderMemoryAndQA(unittest.TestCase):
         self.assertEqual(ledger.task_resolve("deploy", resolution="cancel")["status"], "cancelled")
         # Late gen=2 result after cancel MUST also be fenced
         self.assertFalse(ledger.deliver_worker_result(tid, 2, "v2 done")["accepted"])
+
+        # P1-16: task_send / task_resolve MUST reject already-terminal tasks and keep recent_terminal deduplicated
+        gen_after_cancel = ledger.tasks[tid].current_generation
+        rej_send = ledger.task_send("deploy", "steer cancelled task", mode="main")
+        self.assertEqual(rej_send["status"], "task_terminal")
+        self.assertEqual(ledger.tasks[tid].status, "cancelled")
+        self.assertEqual(ledger.tasks[tid].current_generation, gen_after_cancel)
+
+        rej_approve = ledger.task_resolve("deploy", resolution="approve")
+        self.assertEqual(rej_approve["status"], "task_terminal")
+        self.assertEqual(ledger.tasks[tid].status, "cancelled")
+
+        rej_cancel_again = ledger.task_resolve("deploy", resolution="cancel")
+        self.assertEqual(rej_cancel_again["status"], "task_terminal")
+        self.assertEqual([t.task_id for t in ledger.recent_terminal].count(tid), 1)
+
+        # Also test completed task cannot be steered/resolved and is not duplicated in recent_terminal
+        tid2 = str(ledger.task_start("report", "Build Q4 report")["task_id"])
+        self.assertTrue(ledger.deliver_worker_result(tid2, 1, "done", is_final=True)["accepted"])
+        self.assertEqual(ledger.tasks[tid2].status, "completed")
+        self.assertEqual(ledger.task_send("report", "edit completed")["status"], "task_terminal")
+        self.assertEqual(ledger.task_resolve("report", resolution="cancel")["status"], "task_terminal")
+        self.assertEqual([t.task_id for t in ledger.recent_terminal].count(tid2), 1)
 
     def test_speculative_memory_prefetch_qa_and_dual_channel_referee(self):
         pref = SpeculativeMemoryPrefetcher(query_latency_ms=160.0, ram_hit_read_ms=1.0)

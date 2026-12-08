@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/01_problem-definition.md) ｜ **English**
 
-> **Prerequisite Gate**: Chapter 0, Gate 1A (basic real arithmetic, logarithms and decibels, discrete probability, and information entropy). This chapter deliberately omits internal formulas for residual quantization, attention matrices, flow matching, or reinforcement learning; every architecture is analyzed from black-box I/O contracts, temporal rates, and information-theoretic intuition, with explicit pointers to later deep-dive chapters.
+> **Prerequisite Gate**: Chapter 0, Gate 1A (basic real arithmetic, logarithms and decibels, discrete probability, and information entropy). This chapter strictly respects Gate 1A and omits internal derivations of quantizers, attention matrices, or RL; a few scaling laws for delay patterns, KV caches, and information bottlenecks are framed as **`[Forward Preview]`** intuition boxes with full proofs deferred to later gates, Chapters 3–4, Chapter 12, and Appendix C.
 
 When you say to your phone, "Push my flight to Shanghai tomorrow morning back by two hours," the microphone does not receive a dozen words. It captures a continuous air-pressure wave fluctuating tens of thousands of times per second.
 
@@ -93,7 +93,9 @@ Let mono audio have duration $D$ seconds, frame rate $f_r\ \mathrm{Hz}$, and $Q$
 
 $$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$
 
-Using a 1-step diagonal **delay pattern** across adjacent codebooks (analyzed in Chapter 4) or parallel temporal steps with hierarchical intra-frame decoding reduces backbone step counts to:
+> **`[Forward Preview]` Delay-Pattern Intuition**: Concatenating $Q$ parallel streams end to end multiplies sequence length by $Q$. A **delay pattern** staggers adjacent codebooks by one step—like voices entering a musical canon—so all $Q$ streams advance concurrently at the cost of only $Q - 1$ warm-up steps; see [Ch. 0 §0.4](00_math-foundations.md#sec-0-4) and [Ch. 4 §4.1](04_multistream-omni-architectures.md#sec-4-1) for full scheduling mechanics.
+
+Accordingly, diagonal delay patterns or parallel temporal steps reduce backbone step counts to:
 
 $$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\mathrm{aud}}. \tag{1-3}$$
 
@@ -123,7 +125,7 @@ Figure 1-2 visualizes this stepwise compression ladder spanning nearly four orde
 
 ![Figure 1-2: Audio-to-text modality rate mismatch compression ladder](../figures_en/fig06_ch01_rate_mismatch_ladder.png)
 
-Watch two steep drops in Figure 1-2: compressing 24 kHz waveforms to 100 Hz Mel spectrograms removes $240\times$ redundancy (Chapter 2), and compressing further to 12.5 Hz codecs removes another $8\times$ (Chapter 3)—whereas flattening $Q = 8$ codebooks instantly pushes token rate back up into the dense regime.
+Watch two steep drops in Figure 1-2: compressing 24 kHz waveforms to 100 Hz Mel spectrograms removes $240\times$ redundancy (Chapter 2), and compressing further to 12.5 Hz codecs removes another $8\times$ (Chapter 3)—whereas flattening $Q = 8$ codebooks instantly pushes token rate back up into the dense regime. Note: This section and exercises use a round $4.0\ \mathrm{tok/s}$ spoken text baseline for mental arithmetic, whereas Figures 1-2 and 1-3 plot a slower $3.5\ \mathrm{tok/s}$ conversational rate ($6{,}857\times$ vs. 24 kHz PCM; 210 tokens/min).
 
 <a name="sec-1-2-2"></a>
 
@@ -138,10 +140,10 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 Applying Eqs. (1-4) and (1-5) verifies six representative tokenizers (detailed in Chapter 3; matches `E01-05` to the last digit):
 
 - **GLM-4-Voice** (`arXiv:2412.02612`): $12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$ gives $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$—a **$1{,}462.86\times$** compression against 16 kHz 16-bit PCM ($256{,}000\ \mathrm{bps}$).
-- **Single-Codec** (`arXiv:2406.07422`): $24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$ gives $R = \mathbf{304.6875\ \mathrm{bps}}$.
-- **NeuCodec** (`arXiv:2509.09550`): $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ gives $R = \mathbf{800.0\ \mathrm{bps}}$.
+- **Single-Codec** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$ gives $R = \mathbf{304.6875\ \mathrm{bps}}$.
+- **NeuCodec** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ gives $R = \mathbf{800.0\ \mathrm{bps}}$.
 - **Mimi** (`arXiv:2410.00037`): $12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$ gives $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$—a **$349.09\times$** compression against 24 kHz 16-bit PCM ($384{,}000\ \mathrm{bps}$).
-- **EnCodec 24 kHz**: $75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$ gives $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$—a **$64.0\times$** compression against 24 kHz PCM.
+- **EnCodec 24 kHz** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$ gives $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$—a **$64.0\times$** compression against 24 kHz PCM.
 - **Step-Audio dual stream** (`arXiv:2502.11946`): 16.7 Hz semantic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz acoustic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.
 
 Across 1-minute, 10-minute, and 1-hour clips, multi-codebook flattening quickly overflows a standard $128\mathrm{k} = 131{,}072$-token context window (Exercise `E01-03`):
@@ -159,13 +161,15 @@ Switching from flattened 75 Hz streams to parallel 12.5 Hz temporal steps boosts
 
 ### 1.2.3 Quadratic Attention Compute and KV-Cache Memory Scaling
 
-Sequence length $N$ amplifies both compute and memory. Dense global self-attention forms $N^2$ token pairs with per-layer multiply-add cost proportional to $4 N^2 d_{\mathrm{model}}$, so cutting frame rate from $f_{r,1}$ to $f_{r,2}$ reduces attention compute quadratically:
+> **`[Forward Preview]` Two Scaling Laws Accessible with Gate 1A Arithmetic**: First, dense global self-attention compares every pair of positions ($N \times N = N^2$ pairs), so halving frame rate cuts pairwise compute by $4\times$. Second, streaming decoding stores two fixed-size lookup vectors (Key and Value) per token per layer, so total cache bytes scale linearly as tokens times bytes per token; full GQA tensor derivations and memory rooflines appear in [Ch. 0 §0.2](00_math-foundations.md#sec-0-2), [Chapter 4](04_multistream-omni-architectures.md), and [Ch. 12 §12.1](12_streaming-serving-edge.md#sec-12-1).
+
+Under this black-box scaling law, per-layer attention floating-point operations (FLOPs, corresponding to $2 N^2 d_{\mathrm{model}}$ multiply-accumulates, MACs) scale as $4 N^2 d_{\mathrm{model}}$, so cutting frame rate from $f_{r,1}$ to $f_{r,2}$ reduces compute quadratically:
 
 $$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$
 
 For 10 minutes of audio with $d_{\mathrm{model}} = 4{,}096$ (Exercise `E01-04`), 100 Hz Mel (60,000 frames) generates $3.6 \times 10^9$ pairs and $58{,}982.4\ \mathrm{GFLOPs}$ per layer. Dropping to 50 Hz cuts compute by $4\times$, and dropping to 12.5 Hz (7,500 steps) cuts it by **$64\times$** to $921.6\ \mathrm{GFLOPs}$; compared against 4 tok/s text, 100 Hz Mel remains **$625\times$** costlier.
 
-During streaming autoregressive decoding, historical key–value (KV) caches grow linearly with $N$ (detailed in Chapters 4 and 12). For a Grouped-Query Attention backbone with $L$ layers, batch size $B$, $H_{\mathrm{kv}}$ KV heads, head dimension $d_h$, and $b_{\mathrm{elem}}$ bytes per element:
+Likewise, for a Grouped-Query Attention (GQA) backbone with $L$ layers, batch size $B$, $H_{\mathrm{kv}}$ KV heads, head dimension $d_h$, and $b_{\mathrm{elem}}$ bytes per element, historical KV-cache memory scales linearly with $N$ (the factor of $2$ accounts for both Key and Value vectors):
 
 $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$
 
@@ -198,19 +202,17 @@ Driven by these modality boundaries and rate constraints, audio and omni-modal l
 
 ### 1.3.1 Five Evolutionary Eras (2021–2026)
 
-The table below organizes milestone models chronologically by architectural breakthrough and remaining bottleneck, leaving internal tensor mechanics to each dedicated chapter:
+The table below organizes milestone models chronologically by core architectural advance and remaining bottleneck, leaving internal tensor mechanics to each dedicated chapter:
 
-| Evolutionary Era | Timeframe | Milestone Models (Primary Verified Citations) | Core Architectural Breakthrough | Remaining Bottleneck |
+| Evolutionary Era | Timeframe | Milestone Models (Curated Primary Landmarks) | Core Architectural Advance | Remaining Bottleneck |
 |---|---|---|---|---|
 | **Era 0: Cascaded Industrial Baseline** | Pre-2021–present | Whisper / Conformer + text LLM + VITS / HiFi-GAN | Clean modular decoupling, zero text-intelligence loss, easy hot-swapping and audit trails | Text bottleneck erases prosody and emotion; serial latency often exceeds 1 s |
-| **Era 1: Textless Speech & Codec LMs** | 2021–2023 | GSLM (`2102.01192`), dGSLM (`2203.16502`), AudioLM (`2209.03143`), VALL-E (`2301.02111`), TWIST (`2305.13009`), MusicGen (`2306.05284`), AudioPaLM (`2306.12925`) | Proved discrete acoustic tokens support LM modeling; introduced text warm-start and multi-codebook delay patterns | Speech-only training lacks world knowledge; multi-stage cascades hinder live interaction |
-| **Era 2: Encoder–Adapter Understanding** | 2023–mid-2024 | LTU (`2305.10790`), SALMONN (`2310.13289`), Qwen-Audio (`2311.07919`), Spirit-LM (`2402.05755`), SLAM-ASR (`2402.08846`), Qwen2-Audio (`2407.10759`) | Connected continuous audio encoders via MLP, strided conv, or window Q-Former; word-level speech–text interleaving | Mostly understanding-only (text output); ASR bias weakens environmental audio perception |
-| **Era 3: Native End-to-End & Full-Duplex Inflection** | May 2024–early 2025 | GPT-4o, LSLM (`2408.02622`), Mini-Omni (`2408.16725`), LLaMA-Omni (`2409.06666`), SyncLLM (`2409.15594`), Moshi (`2410.00037`), Freeze-Omni (`2411.00774`), GLM-4-Voice (`2412.02612`), CosyVoice 2 (`2412.10117`), Hibiki (`2502.03382`) | Sub-300 ms native speech dialogue and L1/L2 full-duplex surge; 12.5 Hz tokenizers and Inner Monologue matured | Overlapping full-duplex data scarce; complex reasoning drops sharply under lockstep clocks |
-| **Era 4: MoE Omni, Audio RL & Diffusion Frontier** | 2025–late 2026 | Step-Audio (`2502.11946`), Qwen2.5/3/3.5-Omni (`2503.20215` / `2509.17765` / `2604.15804`), SALMONN-omni (`2505.17060`), Audio Flamingo 3 (`2507.08128`), MiMo-Audio (`2512.23808`), DIFFA-2 (`2601.23161`), PersonaPlex (`2602.06053`), MiniCPM-o 4.5 (`2604.27393`) | Thinker–Talker MoE decoupling curbing forgetting; Audio RL unlocking reasoning; tokenizer-free continuous & discrete diffusion | Dual-backbone KV memory and batch scheduling complexity; tension between non-AR diffusion and open-ended streaming |
+| **Era 1: Textless Speech & Codec LMs** | 2021–2023 | GSLM (`2102.01192`), dGSLM (`2203.16502`), AudioLM (`2209.03143`), TWIST (`2305.13009`), MusicGen (`2306.05284`), AudioPaLM (`2306.12925`) | Proved discrete acoustic tokens support LM modeling; introduced hierarchical acoustic prediction, text warm-start, and delay patterns | Speech-only training lacks world knowledge; multi-stage cascades hinder live interaction |
+| **Era 2: Encoder–Adapter & Long-Context Multimodal** | 2023–mid-2024 | Spirit-LM (`2402.05755`), Google Gemini 1.5 (`2403.05530`), Qwen2-Audio (`2407.10759`); plus LTU, SALMONN | Connected continuous audio encoders to LLMs; introduced word-level interleaving and million-token native audiovisual understanding | Understanding-only paths cannot speak natively; ASR bias weakens ambient audio perception |
+| **Era 3: Native End-to-End & Full-Duplex Inflection** | May 2024–early 2025 | OpenAI GPT-4o (`2410.21276`), SyncLLM (`2409.15594`), Moshi (`2410.00037`), GLM-4-Voice (`2412.02612`); plus LLaMA-Omni, Freeze-Omni | Closed and open systems crossed sub-300 ms native speech dialogue and L1/L2 full-duplex; 12.5 Hz tokenizers and Inner Monologue matured | Overlapping full-duplex data scarce; complex reasoning drops sharply under lockstep clocks |
+| **Era 4: MoE Omni, Frontier Reasoning & Diffusion** | 2025–late 2026 | Step-Audio (`2502.11946`), Google Gemini 2.5 (`2507.06261`), Qwen3/3.5-Omni (`2509.17765` / `2604.15804`), MiniCPM-o 4.5 (`2604.27393`) | Thinker–Talker MoE decoupling curbing forgetting; frontier closed-source native audio reasoning, open Audio RL, and continuous/discrete diffusion | Dual-backbone KV memory and batch scheduling complexity; tension between non-AR diffusion and streaming |
 
-Two frequently misquoted flagship specifications deserve explicit clarification. First, open-weight **Qwen3-Omni** (`arXiv:2509.17765`) uses a **30B-A3B** MoE Thinker paired with an approximately 3B MoE Talker, a 12.5 Hz AuT encoder, and a causal convolutional vocoder (Code2Wav) achieving 234 ms theoretical cold-start TTFA. Its successor **Qwen3.5-Omni** (`arXiv:2604.15804`) scales to a **hundreds-of-billions-parameter hybrid-attention MoE** supporting a 256k context window and over 10 hours of continuous audio.
-
-Second, **MiMo-Audio** (`arXiv:2512.23808`) trains its 1.2B tokenizer at 25 Hz with 20 residual codebook layers, whereas the MiMo-Audio-7B language backbone models only the first 8 layers (200 tok/s) compressed $4\times$ by patch grouping into 6.25 Hz steps. Always distinguish full tokenizer depth from backbone-modeled depth.
+Closed-source milestones (GPT-4o, Gemini 1.5 and 2.5) alongside open landmarks (AudioLM, AudioPaLM, Moshi, Qwen3/3.5-Omni, MiniCPM-o 4.5) trace one clear arc from cascades to native four-modality duplex interaction. Detailed model parameters, tokenizer-depth splits (e.g., Qwen3-Omni and MiMo-Audio), and late-2026 quantitative tables live in [Chapters 3–4](03_neural-codecs-tokenizers.md), [Chapter 13](13_evaluation-benchmarks-selection.md), and Layer-2 Handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 <a name="sec-1-3-2"></a>
 
@@ -329,20 +331,21 @@ By contrast, a "streaming" module using 3 lookahead frames pays an extra $3 \tim
 
 Cross-linguistic empirical work by Stivers et al. (2009) across ten languages found that natural human turn-taking pauses cluster around **$200\ \mathrm{ms}$**. Levinson (2016) further observed that planning even a single spoken word in the human brain takes over $600\ \mathrm{ms}$, meaning humans respond rapidly by predicting turn completion and formulating replies while still listening.
 
-A Paradigm A cascade, by contrast, waits serially across five stages, yielding an end-to-end Voice-to-Voice (V2V) critical path of:
+A Paradigm A cascade, by contrast, waits serially across five stages—Voice Activity / End-of-Turn detection (VAD/EOT), ASR, LLM, TTS, and network transport—yielding an end-to-end Voice-to-Voice (V2V) critical path of:
 
 $$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$
 
-Check the baseline numbers from the Quickstart and Exercise `E01-10`:
+Evaluating the book's unified three-scenario V2V latency baseline (reconciled across [Overview](00_overview.md), `E01-10`, and Chapter 10 `E10-01`):
 
-- **Standard cascaded pipeline**: $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$, overshooting the 200 ms human cadence by **$950\ \mathrm{ms}$**. Extending silence endpointing to $650\ \mathrm{ms}$ in noisy environments pushes total latency to **$1{,}500\ \mathrm{ms}$**, with endpoint waiting alone taking $43.33\%$.
-- **Native full-duplex system**: Advancing on 80 ms causal codec frames totals $80 + 100 + 60 + 80 = \mathbf{320\ \mathrm{ms}}$—**$3.59\times$** faster than the cascade and within $120\ \mathrm{ms}$ of human turn-taking. Experience this gap directly in the offline [Browser Lab 4: Full-Duplex Barge-In & V2V Latency Waterfall](../assets/readme/lab/lab04_duplex_latency_bargein.html).
+- **Scenario 1 — Legacy Unoptimized Cascade (`1,150 ms`)**: The didactic 5-stage budget totals $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$, overshooting human pacing by **$950\ \mathrm{ms}$** (rising to **$1{,}500\ \mathrm{ms}$** with $650\ \mathrm{ms}$ noisy-room VAD hangover, where endpointing takes $43.33\%$). A typical 8-hop production cascade sums to `785.0 ms` in stage medians (`P95 = 927.6 ms`, Ch. 10 `E10-01/02`).
+- **Scenario 2 — Optimized Speculative Cascade (`370–410 ms`)**: Merging conversational semantic EOT with preemptive LLM generation and fast clause-streamed TTS drops the 7-hop sum of medians to **`370.0 ms`** in Ch. 10 `E10-01` (typical production window **`370–410 ms`**, `P95 = 421.4 ms` in `E10-02`).
+- **Scenario 3 — Native Full-Duplex S2S (`240–295 ms`)**: The pure causal neural loop runs in `240 ms` ($80 + 100 + 60\ \mathrm{ms}$), giving a 4-hop median sum of **`295.0 ms`** (`P95 = 343.9 ms` in `E10-01/02`) or **`320 ms`** under `E01-10`'s $80\ \mathrm{ms}$ network buffer (**$3.59\times$** faster than the legacy cascade). Hear this gap in [Browser Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html).
 
 <a name="sec-1-4-3"></a>
 
 ### 1.4.3 Data Processing Inequality Toy Proof: Why 0% WER Still Loses Tone
 
-**Information-theoretic intuition**: Speech carries both literal words and prosodic cues. Once a front-end collapses speech into plain text, discarded acoustic information can never be recovered by any downstream LLM—an exact consequence of the **Data Processing Inequality (DPI)**.
+> **`[Forward Preview]` Information Conservation Using Only Gate 1A Entropy**: The **Data Processing Inequality (DPI)** states a simple rule—no downstream model can invent acoustic cues already discarded by an upstream text bottleneck. This subsection uses only Gate 1A binary entropy $H(Y)$ and conditional uncertainty $H(Y \mid \hat{W})$ to compute exact bit loss; the general KL-divergence proof lives in [Appendix C §21.3](21_appendix-advanced-math.md#sec-21-3).
 
 Construct a minimal binary model (Exercise `E01-11`): true intent $Y \in \{0, 1\}$ is the XOR of literal word polarity $W \in \{0, 1\}$ and independent sarcastic prosody $S \in \{0, 1\}$, i.e., $Y = W \oplus S$, with $P(W = 1) = 0.5$ and sarcasm rate $P(S = 1) = p_{\mathrm{irony}} = 0.25$.
 
@@ -400,7 +403,7 @@ Four mitigation strategies have emerged in response: decoupled or frozen Thinker
 
 ### 1.5.1 Key Quantitative Takeaways & Preliminary Selection Intuition
 
-This chapter rests on four testable anchors. First, modality domains (Eq. 1-1) and L0–L3 duplex tiers cleanly separate ALM, SLM, SDM, OLM, and Voice Agent.
+This chapter rests on four testable anchors. First, modality domains in Eq. (1-1) and L0–L3 duplex tiers cleanly separate ALM, SLM, SDM, OLM, and Voice Agent.
 
 Second, 24 kHz PCM is $6{,}000\times$ denser than 4 tok/s speech; lowering frame rate to 12.5 Hz without flattening codebooks controls $O(N^2)$ compute and KV-cache growth. Third, Paradigms A–F trade off latency, fidelity, and reasoning retention along distinct Pareto frontiers. Fourth, `RTF` must normalize by hop $T_{\mathrm{hop}}$ while separating lookahead $N_{\mathrm{look}}$, and architectures must balance DPI loss against Voice Tax.
 
@@ -413,6 +416,8 @@ Before Chapter 13's full selection decision tree, build preliminary intuition wi
 | **Ultra-low-latency empathetic chat & barge-in companion** | Paradigm D (Temporal–Depth L2 full-duplex) | 160–250 ms response approaches human 200 ms cadence | Measured V2V $\le 350\ \mathrm{ms}$; backchannels do not falsely interrupt |
 | **On-device real-time audiovisual assistant** | Paradigm E (edge Thinker–Talker TDM) | Audio–video–text sync, decoupled reasoning retention, bounded memory | Hop-normalized $\mathrm{RTF} \le 0.8$; zero dropped AV duplex frames |
 | **Podcast-grade synthesis & seamless local audio editing** | Paradigm F (continuous patches / discrete diffusion) | Avoids low-bitrate codec artifacts; bidirectional context edits cleanly | Click-free boundaries; consistent speaker timbre and prosody |
+
+> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 9–10), **[Chapter 10a (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](10a_data-engineering-and-multimodal-pretraining.md)**, [Chapter 11 (Multimodal SFT, Preference Optimization & Audio RL)](11_pretraining-data-rl.md), and serving/evaluation (Chapters 12–13). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [247-repo lockfile](../codes/chapters/ch00/SOURCES.lock.json).
 
 <a name="sec-1-5-2"></a>
 
@@ -605,20 +610,28 @@ The $12$ exercises below are organized into two difficulty tiers matching the ch
 
 1. **Arora, S., Chang, K.-W., Chien, C.-M., et al.** (2025). *On The Landscape of Spoken Language Models: A Comprehensive Survey*. `arXiv:2504.08528`.
 2. **Cui, W., Yu, D., Jiao, X., et al.** (2024). *Recent Advances in Speech Language Models: A Survey*. `arXiv:2410.03751`.
-3. **Ji, S., Zhao, Z., et al.** (2024). *WavChat: A Survey of Spoken Dialogue Models*. `arXiv:2411.13577`.
-4. **Jiang, S., Liang, J., Wang, J., et al.** (2024). *From Specific-MLLMs to Omni-MLLMs: A Survey on MLLMs Aligned with Multi-modalities*. `arXiv:2412.11694`.
-5. **Su, Y., Bai, J., Xu, K., et al.** (2025). *Audio-Language Models for Audio-Centric Tasks: A Systematic Survey*. `arXiv:2501.15177`.
-6. **Chen, Y., & Yu, H.** (2025). *From Turn-Taking to Synchronous Dialogue: A Survey of Full-Duplex Spoken Language Models*. `arXiv:2509.14515`.
-7. **Luo, K., Zhou, Z., Wang, L., et al.** (2026). *A Survey of Large Audio Language Models: Generalization, Trustworthiness, and Outlook*. `arXiv:2605.20266`.
-8. **Lu, J., et al.** (2026). *A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine*. `arXiv:2606.19453`.
-9. **Negi, S., Rawat, A., & Jain, R.** (2026). *Evaluating Real-Time Voice Agents: A Survey from Component Quality to Grounded Outcomes*. `arXiv:2609.30798`.
-10. **Défossez, A., Mazaré, L., Orsini, M., et al.** (2024). *Moshi: a speech-text foundation model for real-time dialogue*. `arXiv:2410.00037`.
-11. **Zeng, A., Du, Z., Liu, M., et al.** (2024). *GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot*. `arXiv:2412.02612`.
-12. **Veluri, B., et al.** (2024). *Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents (SyncLLM)*. `arXiv:2409.15594`.
-13. **Huang, A., et al. (StepFun)** (2025). *Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction*. `arXiv:2502.11946`.
-14. **Xu, J., et al. (Alibaba Qwen)** (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`; **Qwen3.5-Omni** (2026), `arXiv:2604.15804`.
-15. **OpenBMB / ModelBest** (2026). *MiniCPM-o 4.5 Technical Report*. `arXiv:2604.27393`.
-16. **VERA Team** (2025). *VERA: Voice-Native Reasoning Benchmark*. `arXiv:2509.26542`.
-17. **Fang, Q., et al.** (2025). *S2SBench: Quantifying Intelligence Degradation in Speech-to-Speech Models*. `arXiv:2505.14438`.
-18. **Mechanistic Modality Gap Studies**: *Direction vs. Magnitude Divergence in Speech-Text Representations* (`arXiv:2510.12116`); **Hsu et al.** (2026), *Geometric Alignment Without Functional Equivalence* (`arXiv:2603.01502`); **Wang et al.** (2026), *TARS* (`arXiv:2601.05543`).
-19. **Stivers, T., Enfield, N. J., Brown, P., et al.** (2009). *Universals and cultural variation in turn-taking in conversation*. PNAS, 106(26), 10587–10592; **Levinson, S. C.** (2016). *Turn-taking in human communication*. Trends in Cognitive Sciences, 20(1), 6–14.
+3. **Lu, J., Wang, Y., Luo, J., et al.** (2026). *A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine*. `arXiv:2606.19453`.
+4. **Negi, S., Rawat, A., & Jain, R.** (2026). *Evaluating Real-Time Voice Agents: A Survey from Component Quality to Grounded Outcomes*. `arXiv:2609.30798`.
+5. **Lakhotia, K., Kharitonov, E., Hsu, W.-N., et al.** (2021). *Generative Spoken Language Modeling from Raw Audio* (GSLM). `arXiv:2102.01192`.
+6. **Nguyen, T. A., Kharitonov, E., Copet, J., et al.** (2022). *Generative Spoken Dialogue Language Modeling* (dGSLM). `arXiv:2203.16502`.
+7. **Borsos, Z., Marinier, R., Vincent, D., et al.** (2022). *AudioLM: a Language Modeling Approach to Audio Generation*. `arXiv:2209.03143`.
+8. **Hassid, M., Remez, T., Nguyen, T. A., et al.** (2023). *Textually Pretrained Speech Language Models* (TWIST). `arXiv:2305.13009`.
+9. **Copet, J., Kreuk, F., Gat, I., et al.** (2023). *Simple and Controllable Music Generation* (MusicGen). `arXiv:2306.05284`.
+10. **Rubenstein, P. K., Asawaroengchai, C., Nguyen, D. D., et al.** (2023). *AudioPaLM: A Large Language Model That Can Speak and Listen*. `arXiv:2306.12925`.
+11. **Nguyen, T. A., Muller, B., Yu, B., et al.** (2024). *Spirit LM: Interleaved Spoken and Written Language Model*. `arXiv:2402.05755`.
+12. **Gemini Team, Georgiev, P., Lei, V. I., et al.** (2024). *Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context*. `arXiv:2403.05530`.
+13. **Chu, Y., Xu, J., Yang, Q., et al.** (2024). *Qwen2-Audio Technical Report*. `arXiv:2407.10759`.
+14. **OpenAI: Hurst, A., et al.** (2024). *GPT-4o System Card*. `arXiv:2410.21276`.
+15. **Veluri, B., Peloquin, B. N., Yu, B., et al.** (2024). *Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents* (SyncLLM). `arXiv:2409.15594`.
+16. **Défossez, A., Mazaré, L., Orsini, M., et al.** (2024). *Moshi: a speech-text foundation model for real-time dialogue*. `arXiv:2410.00037`.
+17. **Zeng, A., Du, Z., Liu, M., et al.** (2024). *GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot*. `arXiv:2412.02612`.
+18. **Huang, A., Wu, B., Wang, B., et al. (StepFun)** (2025). *Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction*. `arXiv:2502.11946`.
+19. **Comanici, G., Bieber, E., Schaekermann, M., et al. (Gemini Team)** (2025). *Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities*. `arXiv:2507.06261`.
+20. **Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen)** (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`; **Qwen Team** (2026), *Qwen3.5-Omni Technical Report*, `arXiv:2604.15804`.
+21. **Cui, J., Xu, B., Wang, C., et al. (OpenBMB)** (2026). *MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction*. `arXiv:2604.27393`.
+22. **Lin, Y., Hu, Z., Wang, Q., et al.** (2025). *Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap* (VERA). `arXiv:2509.26542`.
+23. **Fang, Y., Sun, H., Liu, J., et al.** (2025). *S2SBench: A Benchmark for Quantifying Intelligence Degradation in Speech-to-Speech Large Language Models*. `arXiv:2505.14438`.
+24. **Xiang, B., Zhao, S., Guo, T., et al.** (2025). *Understanding the Modality Gap: An Empirical Study on the Speech-Text Alignment Mechanism of Large Speech Language Models*. `arXiv:2510.12116`.
+25. **Hsu, M.-H., Tian, X., Zhang, J., et al.** (2026). *Geometric Alignment without Functional Equivalence: A Layer-wise Analysis of the Speech-Text Modality Gap*. `arXiv:2603.01502`.
+26. **Wang, C., Lu, H., Zhang, X., et al.** (2026). *Closing the Modality Reasoning Gap for Speech Large Language Models* (TARS). `arXiv:2601.05543`.
+27. **Stivers, T., Enfield, N. J., Brown, P., et al.** (2009). *Universals and cultural variation in turn-taking in conversation*. PNAS, 106(26), 10587–10592; **Levinson, S. C.** (2016). *Turn-taking in human communication*. Trends in Cognitive Sciences, 20(1), 6–14.

@@ -508,8 +508,6 @@ def simulate_moe_routing_jitter_compare(
         small_step = rng.normal(0.0, base_drift_std, size=(group_size, seq_len))
         flips = rng.random((group_size, seq_len)) < jitter_prob
         spikes = np.where(flips, rng.normal(0.0, jitter_log_std, size=(group_size, seq_len)), 0.0)
-        # Center per-sequence routing flip noise to isolate zero-mean routing variance from true drift
-        spikes = spikes - np.mean(spikes, axis=1, keepdims=True)
         lp_new = lp_old + small_step + spikes
 
         res = gspo_vs_grpo_moe_stability(lp_new, lp_old, rewards, eps_grpo=0.2, eps_gspo=4e-4)
@@ -720,6 +718,8 @@ def diffro_temperature_bias_variance(
                 "st_bias_l2": st_bias,
                 "st_var": st_var,
                 "st_grad_cos": st_cos,
+                "soft_var_reduction_vs_reinforce": float(rf_var / max(soft_var, 1e-15)),
+                "st_var_reduction_vs_reinforce": float(rf_var / max(st_var, 1e-15)),
                 "var_reduction_vs_reinforce": float(rf_var / max(soft_var, 1e-15)),
             }
         )

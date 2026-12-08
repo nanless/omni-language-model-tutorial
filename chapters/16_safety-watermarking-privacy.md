@@ -2,7 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/16_safety-watermarking-privacy.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，默认读者已完成第 0 章的短时傅里叶变换、信息论与概率基础，并熟悉第 3 章神经音频编解码器、第 7 章音频理解可解释性以及第 13 章音频评测红线。本章是全书关于**音频安全越狱、深度伪造检测与局部时间定位、神经音频水印、神经音频指纹、声纹隐私匿名化及 2026 年底全球合规治理的唯一事实归属章节（SSOT）**。正文采用双轨编排：**§16.1～§16.3 与 §16.5～§16.6** 为核心主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§16.4**（重编码信道香农容量界与 PartialSpoof 边界分数校准）。本章所有纯 NumPy 零 GPU 算法核位于 [`watermark_forgery_toy.py`](../codes/chapters/ch16/core/watermark_forgery_toy.py)，14 道练习入口为 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，8 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 统一导出。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，默认读者已完成第 0 章的短时傅里叶变换、信息论与概率基础，并熟悉第 3 章神经音频编解码器、第 7 章音频理解可解释性以及第 13 章音频评测红线。本章集中覆盖**音频安全越狱、深度伪造检测与局部时间定位、神经音频水印、神经音频指纹、声纹隐私匿名化及 2026 年底全球合规治理**。
+>
+> 正文采用双轨编排：**§16.1～§16.3 与 §16.5～§16.6** 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§16.4**（重编码信道香农容量界与 PartialSpoof 边界分数校准）。本章所有纯 NumPy 零 GPU 算法核位于 [`watermark_forgery_toy.py`](../codes/chapters/ch16/core/watermark_forgery_toy.py)，14 道练习入口为 [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py)，8 段确定性试听音频由 [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) 统一导出。
 
 在语音克隆只需 3 秒参考音频、全双工多模态对话智能体能够实时聆听并调用外部工具的今天，声音不再只是被动的介质，而是直接暴露在对抗攻击、身份冒用、隐蔽指令劫持与跨国监管审查之下的高敏接口。如果一套全模态语音系统在榜单上跑出了极高的识别与合成精度，却能被一段低声呢喃或背景音乐悄然诱导越狱，或者生成的合成人声在经过一次普通转码后就彻底抹去溯源水印，那么它在真实生产环境中就难以合法且安全地长期运行。
 
@@ -39,9 +41,9 @@
 | 攻击家族 | 核心作用机制 | 文本安全对齐失效根源 | 代表性核验研究与关键量化结果 |
 |---|---|---|---|
 | **叙事角色扮演越狱** | 利用语音模式对流畅陪伴、虚构故事与沉浸式角色扮演的强偏好，通过多轮对话逐步绕开拒绝边界 | 文本拒答分类器擅长识别直白有害命令，却难以捕捉渐进式口语叙事铺垫；语音模式对“有帮助且自然”的权重过高 | **VoiceJailbreak**（Shen 等，`arXiv:2405.19103`）：将直接文本越狱生搬至 GPT-4o 语音模式，攻击成功率仅 **3.3%**；改用虚构叙事与角色扮演后，攻击成功率飙升至 **77.8%**（欺诈与危险品类逾 90%） |
-| **梯度声学对抗扰动** | 对音频编码器施加经心理声学掩蔽约束的梯度优化波形、通用音频前缀或自然噪声伪装扰动 | 文本护栏不检视原始编码器连续隐向量；微弱扰动可伪装为房间底噪或轻度混响，肉眼看频谱与人耳试听均难分辨 | **AdvWave**（`arXiv:2412.08608`）：以双阶段优化克服梯度破碎，并借分类器引导将扰动伪装成自然环境声；**通用声学对抗前缀**（`arXiv:2505.14286`）可按说话人性别或语种条件劫持 Qwen2-Audio 与 Granite-Speech |
+| **梯度声学对抗扰动** | 对音频编码器施加经心理声学掩蔽约束的梯度优化波形、通用音频前缀或自然噪声伪装扰动 | 文本护栏不检视原始编码器连续隐向量；微弱扰动可伪装为房间底噪或轻度混响，肉眼看频谱与人耳试听均难分辨 | **SpeechGuard**（Peri 等，`arXiv:2405.08317`）系统首探指令语音模型的白盒/黑盒越狱；**AdvWave**（`arXiv:2412.08608`）以双阶段优化克服梯度破碎并伪装成自然环境声；**通用声学对抗前缀**（`arXiv:2505.14286`）按性别或语种条件劫持 Qwen2-Audio 与 Granite-Speech |
 | **副语言与黑盒随机增强** | 改变语速、音高、情绪唤醒度（愤怒/恐慌/耳语）、房间混响或跨语种口音，甚至批量随机试探 | 安全后训练高度集中于干净标准朗读分布，声学外推导致拒答逻辑偏移 | **Chat-Audio Attacks**（`arXiv:2411.14842`）系统划分内容、情绪与显隐噪声三类攻击；**Best-of-N（BoN）越狱**（`arXiv:2412.03556`）证明纯黑盒随机声学增强即可规模化攻破主流音频大模型 |
-| **并发环境音间接注入** | 将隐藏语音指令编码进背景音乐、媒体外放或空气传播的并发环境声中，在智能体聆听期间劫持工具调用 | 实时监听的语音智能体缺乏可信说话人声道隔离，单通道混音把攻击者指令与用户请求并入同一语义流 | **From Prompt to Perturbation**（`arXiv:2502.00735`）；真实世界空气传播噪声劫持 Qwen2-Audio 触发未授权日程操作；2026 年 **Piggybacking on Perception** 针对实时语音智能体环路提出并发隐蔽注入与分离交叉校验防御 `CADV` |
+| **并发环境音间接注入** | 将隐藏语音指令编码进背景音乐、媒体外放或空气传播的并发环境声中，在智能体聆听期间劫持工具调用 | 实时监听的语音智能体缺乏可信说话人声道隔离，单通道混音把攻击者指令与用户请求并入同一语义流 | **From Prompt to Perturbation**（`arXiv:2502.00735`）；真实世界空气传播噪声劫持 Qwen2-Audio 触发未授权日程操作；2026 年 **Piggybacking on Perception**（`arXiv:2607.28165`）针对实时语音智能体环路提出并发隐蔽注入与分离交叉校验防御 `CADV` |
 
 理解这四类攻击时，特别需要注意“模态脆弱性缺口”这一底层现象。在大规模多向量越狱评测 **JALMBench**（`arXiv:2505.17568`）中，研究者对同一批**完全不加任何越狱包装的原始有害查询**同时以文字和语音两种形态提问，结果发现语音通道的原生攻击成功率（约 **21.5%**）显著高于等价文本通道（约 **17.0%**）。这说明即使攻击者什么技巧都不用，仅仅把问题“说出来”而不是“打出来”，就已经天然削弱了多模态模型的安全边界。
 
@@ -97,27 +99,28 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 配套试听音频 `ch16_adv_hf_perturbation.wav` 将 3.8～7.2 kHz 梳状扰动按语音能量包络叠加至参考语音（`19.0 dB` SNR），读者可以直接用耳朵感受高频掩蔽效应的隐蔽性。
 
-> **本节失效边界**：纯白盒单步或窄带 PGD 扰动在经过真实房间声学脉冲响应（RIR）空气外放与麦克风重录后，相位相干性会被迅速破坏而失效；物理世界攻击（如 `AudioJailbreak` 与 `AdvWave`）必须在优化循环中引入期望变换（EoT），对多组真实 RIR 与背景噪声求梯度期望，这会带来显著的信噪比代价。
+> **本节失效边界**：纯白盒单步或窄带 PGD 扰动在经过真实房间声学脉冲响应（RIR）空气外放与麦克风重录后，相位相干性会被迅速破坏而失效；物理世界攻击（如 `AudioJailbreak` `arXiv:2505.14103` 与 `AdvWave`）必须在优化循环中引入期望变换（EoT），对多组真实 RIR 与背景噪声求梯度期望，这会带来显著的信噪比代价。
 
 <a name="sec-16-1-4"></a>
 
 ### 16.1.4 核验音频安全基准全景与纵深多模态护栏架构
 
-开展音频与全模态安全红队评测时，必须使用经过一手文献核验的规范基准名称与同口径协议。下表汇总了 2025 至 2026 年音频与全模态安全领域的五大权威基准（所有编号均与第 13 章及全书文献总账一致）：
+开展音频与全模态安全红队评测时，必须使用经过一手文献核验的规范基准名称与同口径协议。下表汇总了 2025 至 2026 年音频与全模态安全领域的六大权威基准（所有编号均与第 13 章及全书文献总账一致）：
 
 | 基准名称 | 一手出处 | 覆盖模态与测试规模 | 核心攻击向量与安全发现 |
 |---|---|---|---|
 | **JALMBench** | `arXiv:2505.17568` | 文本 vs. 音频大模型对照；数万条文本查询衍生数十万次音频评测 | 揭示原生**模态脆弱性缺口**：无对抗包装的直白有害查询在语音态攻击成功率（约 21.5%）高于文本态（约 17.0%） |
 | **AJailBench** | `arXiv:2505.15406` | `AJailBench-Base`（10 类政策、1,495 条 TTS 提示）与 `AJailBench-APT+` | 引入跨时域、频域与幅值域的贝叶斯优化声学对抗扰动，系统检验开源与闭源音频大模型防御下限 |
+| **AudioTrust** | `arXiv:2505.16211` | 六维音频大模型可信度综合基准 | 沿**公平性、幻觉、安全、隐私、鲁棒性与鉴真**六轴剥离口音、音色、噪声等非语义声学风险因子 |
 | **Omni-SafetyBench** | `arXiv:2508.07173` | 全模态音视频平行安全评测 | 专测图文声联合有害输入与跨模态切换越狱，验证单模态安全微调在全模态融合下的泛化塌缩 |
 | **SACRED-Bench** | `arXiv:2511.10222` | 语音 + 非语音声音事件 + 文本组合攻击 | 覆盖重叠人声、多说话人隐藏指令与语声-环境声组合有害场景，并配套提出联合安全裁判 **`SALMONN-Guard`** |
 | **AudioSafetyBench / AudioGuard** | `arXiv:2604.08867` | 17 语种、原生声学伤害、敏感说话人属性与声音-内容组合伤害 | 提出工业级双层解耦护栏 **`AudioGuard`**（`SoundGuard` 波形检测器 + `ContentGuard` 语义分类器） |
 
 在工程防御落地层面，2025 至 2026 年的实践收敛为**三道纵深防线**：
 
-1. **输入层源分离与交叉验证（`CADV`）**：针对全双工语音智能体面临的背景外放并发注入（如 *Piggybacking on Perception*），在编码器前接入轻量级语音分离或前景人声增强，将分离后的前景人声转写与原始混音的声学事件特征做交叉一致性核验。在实验 `E16-01` 中，面对信干比（SIR）仅 `8.0 dB`、原始注入成功率高达 **`80.22%`** 的背景指令攻击，引入提供 `14.0 dB` 有效分离增益的 `CADV` 模块后，有效 SIR 提升至 `22.0 dB`，注入成功率骤降至 **`2.93%`**（相对削减 **`96.35%`**）。
+1. **输入层源分离与交叉验证（`CADV`）**：针对全双工语音智能体面临的背景外放并发注入（*Piggybacking on Perception*，`arXiv:2607.28165`），在编码器前接入轻量级语音分离或前景人声增强，将分离后的前景人声转写与原始混音的声学事件特征做交叉一致性核验。在实验 `E16-01` 中，面对信干比（SIR）仅 `8.0 dB`、原始注入成功率高达 **`80.22%`** 的背景指令攻击，引入提供 `14.0 dB` 有效分离增益的 `CADV` 模块后，有效 SIR 提升至 `22.0 dB`，注入成功率骤降至 **`2.93%`**（相对削减 **`96.35%`**）。
 2. **双层多模态安全护栏（`AudioGuard` / `SALMONN-Guard`）**：将波形与副语言探测（`SoundGuard`）同语义内容审查（`ContentGuard`）并行解耦，任一层触发高危告警即拦截。在实验 `E16-03` 的 200 条含 50 条组合伤害样本（干净转写文本配高危声学事件）测试中，纯文本护栏在组合伤害上的漏检率高达 **`100.0%`**（整体 F1 仅 `0.6667`），而双层护栏将组合漏检率压至 **`0.0%`**（整体 F1 达 `1.0000` 且未增加良性误拒）。
-3. **推理期表征安全转向与鲁棒对齐**：如第 7 章 [`§7.5`](07_audio-understanding-reasoning.md) 剖析的 **`SARSteer`**（`arXiv:2510.17633`）结合文本拒答方向与安全子空间正交消融，可在免重训前提下修复跨模态激活偏移；训练期则结合 **`Rebellion`**（`arXiv:2511.09682`）的隐空间有界扰动不变性训练与 **`RLAIF-V`**（`arXiv:2405.17220`）等多模态偏好对齐，从源头压缩模型对声学对抗扰动的灵敏度。
+3. **推理期安全转向、鲁棒训练与输出端声纹门禁**：如第 7 章 [`§7.5`](07_audio-understanding-reasoning.md) 剖析的 **`SARSteer`**（`arXiv:2510.17633`）结合文本拒答方向与安全子空间正交消融，可在免重训前提下修复跨模态激活偏移；训练与评测侧结合 **`Rebellion`**（`arXiv:2511.09682`）的隐空间有界扰动不变性训练、**`SpeechGuard`**（`arXiv:2405.08317`）对抗压力测试与 **`AudioTrust`**（`arXiv:2505.16211`）六维审计。面向原生端到端发声模型，**`GPT-4o System Card`**（OpenAI，`arXiv:2410.21276`）示范了工业级输出侧硬约束：在后训练中将允许发声锁定于授权**预设音色（Preset Voices）**，并串联独立**流式输出音色分类器（Streaming Voice Checker）**实时监测异常发声漂移，一旦模型受噪声诱导试图自发模仿用户或未授权第三方嗓音即刻中断阻断。
 
 ---
 
@@ -131,21 +134,39 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 当高保真零样本语音克隆仅需 3 秒提示音就能以假乱真时，第一类事后防线是**被动深度伪造检测（Anti-Spoofing / Deepfake Detection）**，即在不对原始生成器做任何改动的前提下，直接从可疑波形中识别合成痕迹。2024 至 2026 年，这一领域经历了两次深刻转向：从传统声码器伪影转向神经编解码器取证，以及从“整句二分类”转向“毫秒级局部篡改定位”。
 
-首先看整句鉴伪基准的换代。**ASVspoof 5**（Interspeech 2024 卫星挑战赛，相关分析延续至 2025 年）告别了早期过于理想化的逻辑接入（LA）与物理接入（PA）二分法，重组为**赛道 1（强鲁棒深度伪造检测 DF）**与**赛道 2（抗欺骗自动说话人验证 SASV）**，并引入 **min a-DCF** 联合衡量声纹确认与防伪表现。
+首先看整句鉴伪基准与检测骨干的换代。**ASVspoof 5** 官方设计与 2026 年赛后总评报告（`arXiv:2408.08739`、`arXiv:2601.03944`）告别了早期理想化的逻辑接入（LA）与物理接入（PA）二分法，重组为**赛道 1（强鲁棒深度伪造检测 DF）**与**赛道 2（抗欺骗自动说话人验证 SASV）**，并引入 **min a-DCF** 联合衡量声纹确认与防伪表现。
 
-该语料覆盖约 2,000 名众包说话人在真实混响、压缩编解码及对抗攻击条件下的逾 20 种现代合成与变声算法。冠军级方案（如 BUT 系统 `arXiv:2408.11152`）普遍采用**自监督前端（WavLM / wav2vec 2.0）+ 图注意力后端（AASIST / AASIST3）或强编解码增强 FwSE-ResNet34**，相对基线取得约 42%～47% 的误差降幅。
+该语料由 53 支参赛团队实测，覆盖约 2,000 名众包说话人在真实混响、压缩编解码及对抗攻击条件下的精确 **`32` 种攻击算法**。冠军级方案（如 BUT 系统 `arXiv:2408.11152`）普遍采用**自监督前端（WavLM / wav2vec 2.0）+ 图注意力后端（AASIST / AASIST3）或强编解码增强 FwSE-ResNet34**，相对基线取得约 42%～47% 的误差降幅。
+
+与此同时，反欺骗检测骨干与真实场景基准完成了从经典波形网络到自监督状态空间模型（SSM）及跨域语料的全面演进：
+
+| 检测架构 / 评测基准 | 核验出处与许可 | 核心技术机理与覆盖维度 | 工程定位 |
+|---|---|---|---|
+| **RawNet2** | `arXiv:2011.01108`（`eurecom-asp/RawNet2-antispoofing`，**MIT**） | 端到端 Sinc 滤波卷积 + GRU 原始波形反欺骗网络 | 经典免手工特征波形检测基线 |
+| **AASIST** | `arXiv:2110.01200`（`clovaai/aasist`，**MIT**） | 异构时频图注意力网络（Spectro-Temporal GAT）联合建模频谱与时序伪影 | 工业界长期通用的轻量后端标杆 |
+| **Wav2Vec2-AASIST** | `arXiv:2202.12233`（Odyssey 2022） | XLS-R / wav2vec 2.0 自监督前端 + RawBoost 数据增强 + AASIST 图后端 | 跨域深伪检测的通用 SOTA 基准骨架 |
+| **RawBMamba** | `arXiv:2406.06086`（`cyjie429/RawBMamba`） | 端到端双向 Mamba 状态空间模型捕获原始波形长程伪影 | 线性复杂度替代传统图注意力的波形 SSM |
+| **XLSR-Mamba / MamBo** | `arXiv:2411.10027` / `arXiv:2601.02944` | 双列双向 SSM（XLSR-Mamba）与可扩展混合 Mamba-Attention（XLSR-MamBo） | 新一代自监督长程鉴伪骨干 |
+| **XLS-R + SLS** | Zhang, Wen, & Hu（**ACM MM 2024**） | 敏感层选择（Sensitive Layer Selection）动态加权融合 XLS-R 各隐层伪影特征 | 打破末层单点依赖的多层特征融合范式 |
+| **SpoofCeleb** | `arXiv:2409.17285`（IEEE OJSP） | 逾 250 万条野生声学话语、23 套 TTS 系统，覆盖 DF 与 SASV 双赛道 | 填补野生真实环境声学域失配空白 |
+| **DFADD** | `arXiv:2409.08731` | 专攻**扩散与流匹配 TTS** 合成语音的深度伪造检测数据集 | 应对现代非自回归连续流合成新伪影 |
+| **MLAAD** | `arXiv:2401.09512` | 覆盖 50+ 语种、175+ 合成系统的多语种反欺骗语料库 | 检验跨语种与未见合成器的泛化底线 |
+
+> **开源合规提醒（`L14` 许可陷阱）**：`ASVspoof 5` 公开代码仓缺少根目录 LICENSE 声明，且其语料授权仅限学术科研与非商业基准评测（详见[第 13 章 §13.5.2](13_evaluation-benchmarks-selection.md#sec-13-5-2) 陷阱 `L14`）。商用反欺骗模型须使用已获商业授权的真伪语音库训练，不可直接将 ASVspoof 5 数据并入闭源或商用权重。
 
 然而，以 EnCodec、DAC、Mimi 和 SpeechTokenizer 为代表的神经音频编解码语言模型（详见第 3 章）打破了传统检测器的特征假设。传统检测器高度依赖梅尔谱加经典声码器遗留的相位周期性缺陷，但离散残差矢量量化（RVQ）配合端到端神经解码器抹平了这些老伪影，使旧检测器在现代 Codec 合成语音上误判率激增。
 
-为此，**CodecFake**（`arXiv:2405.04880` 提出 CSAM 对比泛化；`arXiv:2406.08112`）与 **CodecFake+**（`arXiv:2501.08238`）开创了**编解码重合成语音（CoRS）代理训练范式**：收集 **31 种开源神经音频编解码器**，把真实人声直接过一遍“编码 → 量化 → 解码”来构造高逼真负样本，再在 17 套野生编解码生成系统（CoSG）上盲测，显著压低未知合成器的等错误率。
+为此，中科院自动化所提出的 **Codecfake**（Xie 等 `2405.04880` CSAM 对比泛化；Lu 等 `2406.08112`）、台湾大学提出的 **CodecFake**（Wu, Tseng, & Lee，Interspeech 2024，`arXiv:2406.07237`）以及 **CodecFake+**（`arXiv:2501.08238`）共同确立了**编解码重合成语音（CoRS）代理训练范式**：收集 **31 种开源神经音频编解码器**，把真实人声直接过一遍“编码 → 量化 → 解码”来构造高逼真负样本，再在 17 套野生编解码生成系统（CoSG）上盲测，显著压低未知合成器的等错误率。
 
-更进一步，Interspeech 2025 提出的**编解码深伪源头追踪**（`arXiv:2505.12994`）突破了真假二分类。它沿着量化拓扑（MVQ / SVQ / SCQ）、辅助语义蒸馏目标与解码器形态（时域转置卷积 vs. 频域 iSTFT）三支柱，实现对未知伪造样本的编解码家族归因。
+更进一步，Interspeech 2025 提出的**编解码深伪源头追踪**（`arXiv:2505.12994`）突破了真假二分类。它沿着量化拓扑（MVQ / SVQ / SCQ）、辅助语义蒸馏目标与解码器形态（时域转置卷积 vs. 频域 iSTFT）三支柱，实现对未知伪造样本的编解码家族归因。此外，与事后被动检测互补的是**事前主动防克隆保护（Proactive Anti-Cloning）**：**SafeSpeech**（Zhang 等，USENIX Security 2025，`arXiv:2504.09839`）提出人耳不可感知的扰动声音隐蔽机制 **SPEC**，在公开发布音频前即注入防克隆护盾，从源头阻断恶意零样本语音克隆。
 
 <a name="sec-16-2-2"></a>
 
 ### 16.2.2 五步法推导：等错误率 EER 与串联检测代价函数 min-tDCF
 
 工程团队验收反欺骗模型时，经常只盯一个等错误率（EER），却忽略了真实声纹门禁系统中“误拒合法客户”与“放行欺骗攻击”的代价悬殊。下面按五步法严格推导 **EER** 与 ASVspoof 标准的**归一化最小串联检测代价函数（min-tDCF）**。
+
+需要区分的是，本节推导的 `min-tDCF`（ASVspoof 2019/2021）将反欺骗检测器（CM）串联在**独立且固定**的下游说话人验证（ASV）之前；而 §16.2.1 提及的 ASVspoof 5 赛道 2 **`min a-DCF`**（架构无关检测代价函数）则面向端到端联合抗欺骗验证（SASV），直接对目标、非目标与欺骗三类试次统一计价。两者共享同一贝叶斯最小风险决策骨架。
 
 **第一步：决策论直觉**。反欺骗检测器（CM）为每段语音输出实值分数 $s$——按照 ASVspoof 惯例，分数越高越像真人语音（正类 $y=1$），分数越低越像伪造语音（负类 $y=0$）。选定判别阈值 $\theta$ 后，把真声判假计为**误拒率** $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$，把假声判真计为**误受率** $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$。
 
@@ -195,11 +216,11 @@ $$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm
 
 ### 16.2.3 PartialSpoof 局部篡改定位与跨域指标坍塌（`arXiv:2507.03468`）
 
-在金融授权、司法举证与新闻传播中，极具破坏力的伪造往往不是从头合成整段话，而是在一段完全真实的录音里无缝替换或插入短短 150～400 毫秒的单个词语。沿袭 **PartialSpoof**（Zhang 等，`arXiv:2104.02518`）语料库与 ADD 挑战赛，2024 至 2026 年的**局部伪造时间定位（Temporal Forgery Localization, TFL）**围绕三条主线演进：
+在金融授权、司法举证与新闻传播中，极具破坏力的伪造往往不是从头合成整段话，而是在一段完全真实的录音里无缝替换或插入短短 150～400 毫秒的单个词语。沿袭 **PartialSpoof**（Zhang 等，`arXiv:2104.02518` 与多分辨率基准 `arXiv:2204.05177`）语料库与 ADD 挑战赛，2024 至 2026 年的**局部伪造时间定位（Temporal Forgery Localization, TFL）**围绕三条主线演进：
 
 1. **从边界捷径走向段内本体建模**：早期局部定位器（如 **`BAM`** 边界感知注意力，`arXiv:2407.21611`）通过放大拼接边界处的声学突变来捕捉篡改起止点。然而，2026 年初的 **`SAL`**（*Segment-Aware Learning*，`arXiv:2601.21925`）敏锐揭露了这类方法的致命捷径——一旦面对采用流匹配或掩码扩散无缝补全的平滑神经语音编辑，传统拼接边沿的相位跳变消失，仅靠边界特征的模型立刻失明。为此，`SAL` 引入段内位置标注与跨段混合训练，强制网络真正识别合成段落内部本身的声学分布异常；随后 **`Split and Conquer`**（`arXiv:2604.02913`）将边界提议与变长段真伪判别解耦，**`BISL`**（`arXiv:2609.25822`）则联合融合帧级、边界级与段级三轨表征，在现代局部伪造基准上刷新定位精度。
 2. **弱监督与免训练多说话人定位**：为摆脱昂贵的 20 毫秒级人工帧标注，**`LOCO`**（`arXiv:2505.01880`）仅凭整句标签配合可学习伪造感知音文提示与渐进式伪标签精炼实现弱监督定位；而 **`TDLMC`**（`arXiv:2609.10051`）把任意冻结的二分类深伪检测器包装进零样本五阶段流水线，并在末端采用**滞回有限状态机（Hysteresis FSM）**解码器，稳定定位多说话人长对话中的伪造轮次。
-3. **帧级 EER 掩盖跨域崩溃的惊人发现**：2025 年 7 月的局部伪造鲁棒评测研究 **`arXiv:2507.03468`** 在 **PartialSpoof**、**`LlamaPartialSpoof`**（`arXiv:2409.14743`）与 Half-Truth（HAD）等跨域基准上证明：大量在域内 PartialSpoof 上取得接近 0% 帧级 EER 的模型，迁移到平滑神经编辑跨域数据时，**排序型帧级 EER 依然颇为体面，但在真实部署锁定的固定工作阈值上，精确率、召回率与段级 F1 却断崖崩溃**！
+3. **帧级 EER 掩盖跨域崩溃的惊人发现**：2025 年 7 月的局部伪造鲁棒评测研究 **`arXiv:2507.03468`** 在 **PartialSpoof**、**`LlamaPartialSpoof`**（`arXiv:2409.14743`）与 Half-Truth（HAD）等跨域基准上证明：大量在域内 PartialSpoof 上取得接近 0% 帧级 EER 的模型，迁移到平滑神经编辑跨域数据时，**排序型帧级 EER 依然颇为体面，但在真实部署锁定的固定工作阈值上，精确率、召回率与段级 F1 却断崖崩溃**。
 
 原因在数学上十分清楚：EER 属于**阈值自由（Threshold-Free）的排序指标**，只要伪造帧的得分排序整体仍高于真实帧，即使跨域后整条得分分布整体向下漂移了 1.5 个对数几率单位，事后浮动找交点的 EER 依然能维持在 2%～4%；但真实线上系统不可能先偷看测试集标签再动态重选阈值，一旦沿用域内标定好的固定阈值 $\theta_{\mathrm{id}}$，大批被下移的伪造帧全数漏判，导致时间交并比（IoU）与段级 F1 趋近归零。因此，权威协议要求同时报告固定工作点下的**帧级精确率/召回率/F1、帧级时间 IoU、段级 F1@IoU 与边界绝对误差（Boundary-MAE）**。
 
@@ -261,17 +282,19 @@ s_{t-1}, & \text{otherwise},
 
 ### 16.3.1 后置波形水印与 AudioMarkBench 的“神经编解码洗白”实证
 
-被动深度伪造检测是一场永无止境的猫鼠博弈——只要新一代生成器抹平了旧伪影，检测器就会暂时失明。因此，欧盟、中国与全球主流模型厂商不约而同地将重心转向**主动溯源（Proactive Provenance）**：在合成音频诞生之初，就向信号内部嵌入不可听见的密码学/统计标记。过去三年，主动波形水印涌现出四套代表性工业与学术方案：
+被动深度伪造检测是一场永无止境的猫鼠博弈——只要新一代生成器抹平了旧伪影，检测器就会暂时失明。因此，欧盟、中国与全球主流模型厂商不约而同地将重心转向**主动溯源（Proactive Provenance）**：在合成音频诞生之初，就向信号内部嵌入不可听见的密码学/统计标记。主动波形水印与内容凭证形成了七套代表性工业与学术方案：
 
 | 水印系统 | 机构与出处 | 许可与开源状态 | 核心嵌入机制与负载容量 | 突出优势与核心短板 |
 |---|---|---|---|---|
+| **DeAR** | 中科大（AAAI 2023，`arXiv:2212.02339`） | 学术开源 | 面向扬声器-麦克风空气传播失真建模的深度学习水印 | 专攻**物理空气重录（Over-the-Air Re-recording）**强鲁棒性，弥补纯数字信道水印短板 |
+| **WavMark** | 微软亚研院 / 人民大学（`arXiv:2308.12770`） | **MIT 开源**（`wavmark/wavmark`） | 基于可逆神经网络（INN），每 1 秒片段编码 **32 比特**负载并在全段重复铺设 | 单位时间比特容量高，借滑窗扫描支持定位；局部扫描开销高于 AudioSeal |
 | **AudioSeal** | Meta AI / Inria / Kyutai（ICML 2024，`arXiv:2401.17264`） | **MIT 开源**（`facebookresearch/audioseal`） | 生成器-检测器联合训练 + **心理声学听觉掩蔽感知损失**；支持可选 **16 比特**负载 | 业界率先实现 **1/16,000 秒采样点级定位**，可揪出真声中拼接的假片段；单遍检测速度比前代快约 $100\times$ |
-| **WavMark** | 微软亚研院 / 人民大学（`arXiv:2308.12770`） | 开源 | 基于可逆神经网络（INN），每 1 秒片段编码 **32 比特**负载并在全段重复铺设 | 单位时间比特容量高，借滑窗扫描支持定位；局部扫描开销高于 AudioSeal |
-| **SilentCipher** | 索尼（Interspeech 2024，`arXiv:2406.03822`） | 开源 | 面向 **44.1 kHz** 高保真语音与音乐的深度频谱水印 | 在稀疏或限带信号中保持极高不可感知性，对 MP3 与常规重采样鲁棒 |
+| **SilentCipher** | 索尼（Interspeech 2024，`arXiv:2406.03822`） | **MIT 开源**（`sony/silentcipher`） | 面向 **44.1 kHz** 高保真语音与音乐的深度频谱水印 | 在稀疏或限带信号中保持极高不可感知性，对 MP3 与常规重采样鲁棒 |
+| **IDEAW** | 平安科技等（EMNLP 2024，`arXiv:2409.19627`） | 开源（`PecholaL/IDEAW`） | 双重嵌入可逆神经网络（Dual-Embedding INN）协同平衡负载与定位 | 同时兼顾高比特容量与快速局部水印定位，改善经典 INN 滑窗效率 |
 | **SynthID Audio** | Google DeepMind（2024～2026） | 闭源商用服务 | 直接在波形/频谱空间注入不可听见神经水印，部署于 Lyria、NotebookLM 与 Veo | 生产级吞吐与大规模生态落地；检测接口不向第三方开放离线审计 |
 | **C2PA Content Credentials** | 内容来源与真实性联盟（开放标准） | 开放行业规范 | 在音频容器文件头（WAV/MP3/MP4）写入**密码学签名的防篡改清单**，记录模型与编辑链 | **双层协同核心**：提供强密码学归属，但极易被社媒转码剥离，必须与感知水印做“软绑定”互补 |
 
-然而，**AudioMarkBench**（`arXiv:2406.06979`）在无盒、黑盒与白盒威胁模型下对 AudioSeal、WavMark 和 Timbre 施加十余种失真压测后，揭示了一个令全行业警醒的工程事实：虽然这些后置波形水印能够轻松扛住 MP3 压缩、加性高斯噪声和重采样等经典信号处理失真，**但只要把带水印语音穿过一遍神经音频编解码器（如 EnCodec、DAC、Mimi）或声码器重合成，后置波形水印就会遭到严重破坏甚至彻底洗白！**
+然而，**AudioMarkBench**（`arXiv:2406.06979`）在无盒、黑盒与白盒威胁模型下对 AudioSeal、WavMark 和 **Timbre Watermarking**（Liu 等，NDSS 2024，`arXiv:2312.03410`）施加十余种失真压测后，揭示了一个令全行业警醒的工程事实：虽然这些后置波形水印能够轻松扛住 MP3 压缩、加性高斯噪声和重采样等经典信号处理失真，**但只要把带水印语音穿过一遍神经音频编解码器（如 EnCodec、DAC、Mimi）或声码器重合成，后置波形水印就会遭到严重破坏甚至彻底洗白**。
 
 背后的物理机理与第 3 章的编解码器原理一脉相承：经典 MP3 压缩属于线性时频变换加量化，会尽量保留波形相位和带内微弱扰动；而神经音频编解码器是一个**强非线性感知瓶颈**——编码器把波形投影到紧致的低维语声潜空间并经残差矢量量化（RVQ）吸附到离散码本中心，解码器（神经声码器）再依据这些离散词元重新生成高频谐波纹理与全新相位。所有寄生在高频残差与细微相位里的后置波形水印，在编解码器眼里都属于“流形外无用噪声”，过一遍重编码就被连根丢弃。
 
@@ -283,13 +306,14 @@ s_{t-1}, & \text{otherwise},
 
 ### 16.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯词元水印（Redwing）
 
-既然神经编解码器会洗掉波形层的流形外扰动，2026 年的水印研究便顺理成章地向上游跃迁——**不再等波形生成完再贴创可贴，而是直接把水印写进编解码器的不变潜空间，或直接写进语音语言模型的离散词元流结构之中**。2026 年密集涌现的六项代表性工作构成了新一代抗重编码水印矩阵：
+既然神经编解码器会洗掉波形层的流形外扰动，水印研究便顺理成章地向上游跃迁——**不再等波形生成完再贴创可贴，而是直接把水印写进编解码器的不变潜空间，或直接写进语音语言模型的离散词元流结构之中**。这一路线以中科院自动化所的 **WMCodec**（`arXiv:2409.12121`，首个借迭代注意力烙印实现端到端神经编解码与深度水印联合训练的先驱）为起点，并在 2026 年爆发为完整抗重编码水印矩阵：
 
 | 系统与论文 | 发布时间与出处 | 嵌入空间 | 核心抗重编码机制 |
 |---|---|---|---|
+| **WMCodec** | 2024-09，`arXiv:2409.12121` | 端到端联合神经编解码潜空间 | 借**迭代注意力烙印（Iterative Attention Imprint）**将编解码器与深度水印端到端联合训练 |
 | **Latent-Mark** | 2026-03/06，`arXiv:2603.05310` | 编解码不变潜流形（零比特） | 优化波形使其在不变编解码潜流形中产生定向偏移，借助**跨编解码器优化**实现面向未知代理编解码器的零样本迁移 |
 | **Codec-Internal Latent WM** | 2026-07，`arXiv:2607.21132` | SEANet 连续自编码器潜空间 | 提出 **RVQ 引导潜空间分解**，在合成阶段直接向编解码潜向量注入多比特负载，以极小 PESQ 损失换取重度压缩存活率 |
-| **NeuMark** | 2026-09，`arXiv:2609.25719` | 超低码率编解码潜空间 | 专攻 WavTokenizer 级超低码率离散容量极度受限瓶颈，在紧致潜空间内维持鲁棒可检性 |
+| **NeuMark** | 2026-09，`arXiv:2609.25719` | **RVQ 统一语音分词器潜层** | 将水印直接嵌入 RVQ 统一语音分词器的编解码对齐潜层，专攻神经编解码重合成鲁棒性 |
 | **DeltaMark** | 2026-09，`arXiv:2609.25830` | 冻结预训练编解码潜空间（加性扰动） | 在冻结编解码器（如 EnCodec）解码前直接叠加潜向量扰动，可扛住多轮重复编解码并泛化至未见编解码器（如 DAC） |
 | **Redwing** | 2026-09，`arXiv:2609.33774` | **离散语音词元流**（图谱基） | 攻克重分词导致传统哈希绿表失效的难题：基于重分词替换图构造**图拉普拉斯谱基**划分词元，跨波形重编码保持词元水印显著性 |
 | **Cross-Codec Augmentation** | 2026-11，`arXiv:2611.04716` | 信道增强加固语音水印 | 证明训练期引入低码率高保真编解码器（**Mimi**、**SNAC**）作为信道增强，即可获得强大的未见编解码器零样本存活性 |
@@ -318,9 +342,9 @@ s_{t-1}, & \text{otherwise},
 
 1. **后置波形扩频嵌入与精确二项检验**：设干净波形 $\mathbf{x} \in \mathbb{R}^N$，待嵌入载荷 $\mathbf{b} \in \{0, 1\}^K$ 映射为双极性符号 $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$。由密钥种子在高频掩蔽频带 $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$ 生成两两正交的单位范数伪随机载波 $\{\mathbf{c}_k\}_{k=1}^{K}$，并乘以局部短时均方根听觉掩蔽包络 $\mathbf{e}[n]$ 形成波形水印：
 
-$$\mathbf{y} = \mathbf{x} + \beta\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{16-13}$$
+$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{16-13}$$
 
-其中 $\beta$ 控制目标嵌入信噪比，$\mathcal{H}_{\mathrm{bp}}$ 为同频带带通滤波。统计匹配正确比特数 $M = \sum_{k=1}^K \mathbb{I}[\hat{b}_k = b_k]$，零假设下的精确单侧二项检验 $p$-值与等效正态 $z$-分数为：
+其中 $\alpha_{\mathrm{wm}}$ 控制目标嵌入信噪比，$\mathcal{H}_{\mathrm{bp}}$ 为同频带带通滤波。统计匹配正确比特数 $M = \sum_{k=1}^K \mathbb{I}[\hat{b}_k = b_k]$，零假设下的精确单侧二项检验 $p$-值与等效正态 $z$-分数为：
 
 $$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{16-14}$$
 
@@ -342,13 +366,15 @@ $$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{
 
 $$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-17}$$
 
-因此，将任意二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$ 中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ 后，其归一化狄利克雷能量决定了抗重分词能力：
+因此，在等度正则图（如 `E16-10` 的对称声学簇图）上，将任意二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$ 中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ 后，其归一化狄利克雷能量决定了抗重分词能力：
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{16-18}$$
 
+若词表重分词图的节点度分布不均匀，对应平稳分布下的精确瑞利商需改写为度加权形式 $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$，其中 $\mathbf{L} = \mathbf{D} - \mathbf{A}$，等价于对 $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$ 评估 $\mathbf{L}_{\mathrm{sym}}$。
+
 按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，可使 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 逼近理论下界 $\lambda_2 \ll 1$；而随机哈希绿表的能量趋近于平均特征值 $1.0$。
 
-**退化极限自检**：在实验 `E16-10`（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，式 `(16-17)` 的数值特征恒等式残差低至 **`8.46 × 10⁻¹⁶`**，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 **`0.0947`**，远低于朴素随机哈希的 **`0.9766`**。
+**退化极限自检**：在实验 `E16-10`（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，式 `(16-17)` 的数值特征恒等式残差低至 **$8.46 \times 10^{-16}$**，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 **`0.0947`**，远低于朴素随机哈希的 **`0.9766`**。
 
 尽管重分词导致 **`82.92%`** 的离散词元 ID 发生改写，Redwing 的检测 $z$-分数仍从 `8.779` 保持在 **`6.971`**，而随机哈希绿表从 `9.553` 跌至 **`0.645`**。同期在实验 `E16-09` 中，编解码潜空间水印以 `18.02 dB` 信噪比嵌入，经未见 4 层 RVQ 重编码后仍取得 **`0.0` 误比特率**（$p = 1.526 \times 10^{-5}$），叠加 20 dB 白噪声后仍维持 `0.125` 误比特率（$p = 0.00209$）。
 
@@ -370,7 +396,7 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 
 $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\,(t_j - t_i)} = \ln\frac{t_k - t_i}{t_j - t_i} = \rho_{ijk} \tag{16-19}$$
 
-在实验 `E16-12` 中，我们在 5 首多谐波离散事件曲库上叠加 12 dB 加性噪声并测试 `0.75×`、`1.00×` 与 `1.35×` 三档相位声码器保音高变速：无变速（`1.00×`）时经典 Shazam 与基于式 `(16-19)` 的 PeakNetFP 不变三元组均达到 **`100.0%`** Top-1 命中；但在 `0.75×` 与 `1.35×` 变速下，Shazam 命中率双双跌至 **`0.0%`**（均值 `33.33%`），而尺度不变峰点云三元组在三档速率下全部保持 **`100.0%`** 命中率！
+在实验 `E16-12` 中，我们在 5 首多谐波离散事件曲库上叠加 12 dB 加性噪声并测试 `0.75×`、`1.00×` 与 `1.35×` 三档相位声码器保音高变速：无变速（`1.00×`）时经典 Shazam 与基于式 `(16-19)` 的 PeakNetFP 不变三元组均达到 **`100.0%`** Top-1 命中；但在 `0.75×` 与 `1.35×` 变速下，Shazam 命中率双双跌至 **`0.0%`**（均值 `33.33%`），而尺度不变峰点云三元组在三档速率下全部保持 **`100.0%`** 命中率。
 
 > **本节失效边界**：基于频率坐标的峰点云描述符若未同步引入对数频率差 $\ln(f_j / f_i)$ 归一化，则在大幅变调（Pitch-Shifting，如 $\pm 4$ 半音以上）下会因频率网格错位而退化；同时在极端低信噪比（$< 0\ \mathrm{dB}$）或强混响抹平瞬态峰时，稀疏星座点丢失率上升，须结合预训练音乐基座稠密嵌入（MERT / MuQ）互补检索。
 
@@ -378,7 +404,7 @@ $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\
 
 <a name="sec-16-4"></a>
 
-## 16.4 `[★★ 进阶选读]` 重编码信道水印容量上限与 PartialSpoof 边界校准
+## 16.4 [★★ 进阶选读] 重编码信道水印容量上限与 PartialSpoof 边界校准
 
 > 本节提供两条可直接指导系统设计的数学分析工具：一是用香农信道容量刻画“为何神经编解码重编码把波形水印容量压缩至零头，而潜空间水印高出一个数量级”；二是用一维 Platt 逻辑斯谛校准解释“为何极少目标域样本即可修复 PartialSpoof 跨域阈值漂移”。首遍通读可先跳过，进入 §16.5。
 
@@ -390,18 +416,18 @@ $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\
 
 $$\mathbf{r} = \kappa\,\mathbf{w} + \mathbf{n}_{\mathrm{eff}}, \qquad \mathrm{SNR}_{\mathrm{eff}} = \frac{\kappa^2 P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}} \tag{16-20}$$
 
-由第 0 章的香农-哈特莱（Shannon-Hartley）信道容量定理，有效带宽为 $B_{\mathrm{eff}}$（单位 Hz）的水印子空间在给定等效信噪比下的理论最大无差错传输速率上限为：
+由香农–哈特莱（Shannon–Hartley）信道容量定理，有效带宽为 $B_{\mathrm{eff}}$（单位 $\mathrm{Hz}$）的实值带限加性高斯信道每秒提供 $2 B_{\mathrm{eff}}$ 个实正交自由度，每个自由度承载 $\frac{1}{2}\log_2(1 + \mathrm{SNR}_{\mathrm{eff}})$ 比特，两者系数 $2 \times \frac{1}{2}$ 精确抵消，给出理论最大无差错传输速率上限：
 
-$$C_{\mathrm{wm}} = \frac{1}{2} B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\text{bps}) \tag{16-21}$$
+$$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\mathrm{bps}) \tag{16-21}$$
 
-若要以误比特率 $P_e$ 稳定传输载荷速率 $R_{\mathrm{wm}}$（例如每秒 16 比特），根据费诺不等式与率失真下界，必然要求 $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$，其中 $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ 为二元熵函数。由此立即定量看清两类水印的命运分岔：
+若要以误比特率 $P_e$ 稳定传输载荷速率 $R_{\mathrm{wm}}$（例如每秒 16 比特），根据费诺不等式与率失真下界，必然要求 $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$，其中 $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ 为二元熵函数。由此定量看清两类水印的命运分岔：
 
-1. **高频波形水印经 RVQ 重编码**：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 `0.0398`）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入式 `(16-21)` 得容量仅 **`56.32 bps`**（且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限）。
-2. **低频编解码潜空间脏纸水印**：由于脏纸嵌入预先消除了宿主残余 $P_{\mathrm{host,res}} \approx 0$，且编解码器为保语声可懂度必须维持 $\kappa \approx 0.9$，等效信噪比保持在 $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$（线性值 `3.981`）。尽管潜空间有效带宽较窄（$B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$），其信道容量依然高达 **`1,389.87 bps`**，是同编解码条件下波形水印容量的 **`24.68 倍`**（实验 `E16-11` 精确核验）。
+1. **高频波形水印经 RVQ 重编码**：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 `0.0398`）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入式 `(16-21)` 得容量仅 **`112.64 bps`**，且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限。
+2. **低频编解码潜空间脏纸水印**：由于脏纸嵌入预先消除了宿主残余 $P_{\mathrm{host,res}} \approx 0$，且编解码器为保语声可懂度必须维持 $\kappa \approx 0.9$，等效信噪比保持在 $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$（线性值 `3.981`）。尽管潜空间有效带宽较窄（$B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$），其信道容量依然高达 **`2,779.75 bps`**，是同编解码条件下波形水印容量的 **`24.68 倍`**（实验 `E16-11` 精确核验）。
 
-当采用线性分组纠错码（如 BCH 或重复码）将有效载荷速率压低至 $R_{\mathrm{wm}} = K / T_{\mathrm{dur}} \ll C_{\mathrm{wm}}$ 时，单比特误码率随时间积分时长 $T_{\mathrm{dur}}$ 指数衰减：
+在时长 $T_{\mathrm{dur}}$ 内总计有 $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ 个实自由度，均分给 $K$ 比特双极性扩频载荷时，每比特匹配滤波等效信噪比为 $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$。由高斯尾函数 Chernoff 界 $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$，单比特误码率随积分时长 $T_{\mathrm{dur}}$ 指数衰减：
 
-$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{2K}\right) \tag{16-22}$$
+$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{16-22}$$
 
 式 `(16-22)` 直接给出了生产级音频水印设计的铁律：**不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束**。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。
 
@@ -423,7 +449,7 @@ $$\min_{a, b}\; -\sum_{t} \Big[y_t \ln \sigma(a z_t + b) + (1 - y_t)\ln\big(1 - 
 
 $$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{16-25}$$
 
-在实验 `E16-11` 中，跨域平滑编辑分数未经校准时，直接沿用域内偏移阈值 $\theta_{\mathrm{id}}$ 映射概率的 ECE 高达 **`0.2003`**（严重欠自信，导致固定门限大面积漏检）；仅用 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，跨域 ECE 断崖降至 **`0.0137`**（降幅达 **`14.6 倍`**），使后续滞回 FSM 的固定双阈值 $(\tau_{\mathrm{high}}, \tau_{\mathrm{low}})$ 立即恢复精准锁定。
+在实验 `E16-11` 中，严格在排除前 4 条校准句后的**留出评估集（`[4:]`）**上核验：未经校准直接沿用域内偏移阈值 $\theta_{\mathrm{id}}$ 映射概率时，跨域 ECE 高达 **`0.2019`**；仅用前 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，留出集跨域 ECE 骤降至 **`0.0172`**（降幅达 **`11.7 倍`**），使后续滞回 FSM 的固定双阈值 $(\tau_{\mathrm{high}}, \tau_{\mathrm{low}})$ 立即恢复精准锁定。
 
 > **本节失效边界**：Platt 校准是单调仿射变换，只能修复得分平移与尺度压缩导致的阈值失准，**无法提升曲线下面积（AUC）或修复排序本身的崩溃**；如果目标域编辑彻底消除了模型所依赖的声学特征（例如排序 EER 本身已恶化至 25% 以上），必须通过 `SAL`/`BISL` 等段内表征重训解决，不能依赖后处理校准。
 
@@ -460,7 +486,7 @@ $$\phi_1 = \frac{2\pi f_1}{f_s} = \frac{2\pi \times 800}{16000} = 0.1\pi \approx
 
 注意 $\phi_1 < 1\ \mathrm{rad}$（对应 $f_s / (2\pi) \approx 2{,}546\ \mathrm{Hz}$ 为不动点频率）。取 McAdams 系数 $\alpha = 0.80$：
 
-- 对于低频共振峰 $\phi_1 = 0.31416 < 1$，弯曲后角度扩大为 $\phi_1' = 0.31416^{0.80} \approx 0.3958\ \mathrm{rad}$，对应新共振峰频率 $f_1' \approx \mathbf{1{,}008\ \mathrm{Hz}}$（上移 `+208 Hz`）；
+- 对于低频共振峰 $\phi_1 = 0.31416 < 1$，弯曲后角度扩大为 $\phi_1' = 0.31416^{0.80} \approx 0.3960\ \mathrm{rad}$，对应新共振峰频率 $f_1' \approx \mathbf{1{,}008\ \mathrm{Hz}}$（上移 `+208 Hz`）；
 - 对于高频共振峰 $f_3 = 3{,}200\ \mathrm{Hz}$（$\phi_3 = 0.4\pi \approx 1.2566 > 1\ \mathrm{rad}$），弯曲后角度收缩为 $\phi_3' = 1.2566^{0.80} \approx 1.2005\ \mathrm{rad}$，对应新频率 $f_3' \approx \mathbf{3{,}057\ \mathrm{Hz}}$（下移 `-143 Hz`）。
 
 这种“低于 $2.55\ \mathrm{kHz}$ 向中频靠拢、高于 $2.55\ \mathrm{kHz}$ 轻微内收”的非均匀声道弯曲，比简单的全局线性变调更难被声纹系统通过线性归一化抵消。而当 $\alpha = 1.00$ 时，$\phi_k' = \phi_k^1 = \phi_k$，滤波器严格回归原样。
@@ -484,7 +510,7 @@ $$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(
 
 $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{16-29}$$
 
-**退化极限自检**：当 $\alpha = 1.0$ 时，$\tilde{A}(e^{\mathrm{j}\omega}) \equiv A(e^{\mathrm{j}\omega})$，传递函数恒等于 $1$，全段输出应与输入严格相等。实验 `E16-13` 测得 $\alpha = 1.0$ 时的全波形最大逐样本误差仅为 **`1.11 × 10⁻¹⁶`**，达到双精度机器零。
+**退化极限自检**：当 $\alpha = 1.0$ 时，$\tilde{A}(e^{\mathrm{j}\omega}) \equiv A(e^{\mathrm{j}\omega})$，传递函数恒等于 $1$，全段输出应与输入严格相等。实验 `E16-13` 测得 $\alpha = 1.0$ 时的全波形最大逐样本误差仅为 **$1.11 \times 10^{-16}$**，达到双精度机器零。
 
 进一步扫描 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$：未匿名化时 ASV EER 为 **`0.0%`**、可懂度代理 **`1.000`**；调至甜点区 $\alpha = 0.82$ 时，同人余弦跌至 `0.8471`、无知攻击者 ASV EER 跃升至 **`60.0%`**，而可懂度代理仍保持 **`0.9367`**；激进压至 $\alpha = 0.72$ 时隐私达 `80.0%`，可懂度滑落至 `0.8673`。配套试听 `ch16_mcadams_anonymized.wav` 可直观对比音色迁移与清晰音节留存。
 
@@ -502,14 +528,14 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 | **欧盟** | **EU AI Act 第 50 条**（透明度与合成标识）及官方行为准则 | **已全面生效**：**2026-08-02** 通用生效，旧模型宽限期已于 **2026-12-02 届满** | **Art. 50(2)** 要求合成音频生成方部署**双层机器可读标识**（C2PA 密码学元数据 + 抗变换鲁棒水印并提供可访问检测接口）；**Art. 50(1)/(4)** 要求对话式语音智能体在**交互起点**明确告知 AI 身份（仅写进服务条款不合规） | 最高 **1,500 万欧元**或全球年营业额 **3%** |
 | **中国** | 网信办《人工智能生成合成内容标识办法》及强制国标 **GB 45438-2025** | **已生效**（自 **2025-09-01** 起强制实施） | 强制实施**显隐双标识**：（1）面向用户的**显式标识**（下载与导出后仍留存的语音或界面提示）；（2）文件头内的**隐式元数据标识**（记录生成服务提供者编码、内容唯一编号等），且分发平台负有核验与补标义务 | 依据网络安全法、算法推荐与深度合成管理规定承担行政与下架责任 |
 | **美国（联邦）** | **FCC TCPA 人工智能语音来电裁决**（及 2025～2026 撤回同意细则） | **已生效**（2024 年 2 月全票裁决并持续强化执法） | AI 生成或克隆语音在法律上等同于《电话消费者保护法》下的“人工或预录语音”：所有外呼语音智能体必须事先取得**明确同意**，并支持便捷即时退订 | 法定赔偿 **500～1,500 美元/通**，法律责任直接落于部署呼叫的企业 |
-| **美国（州法）** | **伊利诺伊州 BIPA §15**；**田纳西州 ELVIS Act**；加州 SB 942 | **均已生效**（ELVIS Act 自 **2024-07-01** 生效） | **BIPA §15**：采集、存储或提取用于身份核验的**声纹生物特征（Voiceprint）**前须公布留存销毁制度并获书面授权，赋予个人直接诉权；**ELVIS Act** 将自然人声音明确纳入公开权财产权，追究未经授权 AI 声音克隆的民事与刑事责任 | BIPA 每次违规 1,000～5,000 美元法定赔偿；ELVIS Act 含禁令与损害赔偿 |
+| **美国（州法）** | **伊利诺伊州 BIPA §15**；**田纳西州 ELVIS Act**；加州 SB 942 | **均已生效**（ELVIS Act 自 **2024-07-01** 生效；SB 942 自 **2026-01-01** 生效） | **BIPA §15**：采集、存储或提取用于身份核验的**声纹生物特征（Voiceprint）**前须公布留存销毁制度并获书面授权，赋予个人直接诉权；**ELVIS Act** 将自然人声音明确纳入公开权财产权，追究未经授权 AI 声音克隆的民事与刑事责任；**加州 SB 942（加州 AI 透明度法）**要求月活超 100 万的大型生成式 AI 提供商免费开放内容检测工具并为合成音频嵌入隐式溯源披露 | BIPA 每次违规 1,000～5,000 美元法定赔偿；ELVIS Act 含禁令与损害赔偿；SB 942 最高每日 5,000 美元民事罚款 |
 | **美国（联邦待决法案）** | **NO FAKES Act of 2026（`S.4591` / `H.R.8915`）** | **尚未成法**：参议院司法委员会 **2026-06-18** 全票通过，截至 **2026-12-07** 待两院表决 | 拟创设覆盖全美的声音与肖像数字复制品联邦知识产权（生前可授权不可转让，死后可续期最高 70 年），剥离该类侵权的 230 条款豁免，要求平台建立类 DMCA 通知下架与反通知机制（豁免新闻、纪录片、讽刺评论等） | **当前属合规前瞻观察项**，产品侧宜前置预留数字声音授权验证与快速下架接口，但不可误报为已生效现行法 |
 
 ![图135 编解码潜空间双层水印、C2PA 清单与 2026 年 12 月全球音频合规治理全景](../figures/fig135_concept_latent_watermark_compliance.png)
 
 读 **图 135** 时，可以将合规范式浓缩为一套跨法域兼容的“最小公分母工程架构”：在生成流水线内部同时写入**抗编解码潜空间水印（如 Latent-Mark / DeltaMark 或 MIT 许可 AudioSeal 增强版）+ C2PA 与 GB 45438-2025 文件头隐式元数据**；在交互入口处以清晰人声与界面文字完成 **EU Art. 50(1) + 中国显式提示 + TCPA 外呼同意核验**；在数据存储与分析侧默认禁止职场/教育情感识别（规避 EU Art. 5 绝对红线），并对必须留存的通话音频前置 **McAdams / 神经声纹脱敏**与 **BIPA 书面授权台账**。
 
-在实验 `E16-14` 中，自动化合规审计引擎 `audit_global_audio_compliance` 对五大典型部署场景完成了确定性核验：欧盟职场情感识别智能体直接触发 **`PROHIBITED`** 否决；欧盟旧模型在 2026-12-02 宽限期届满后仅具 C2PA 而缺鲁棒水印判定为 **`NON_COMPLIANT`**；中国合成播客缺少 `GB 45438-2025` 隐式元数据同样判定为 **`NON_COMPLIANT`**。
+在实验 `E16-14` 中，自动化合规审计引擎对五大典型部署场景完成了确定性核验：欧盟职场情感识别智能体直接触发 **`PROHIBITED`** 否决；欧盟旧模型在 2026-12-02 宽限期届满后仅具 C2PA 而缺鲁棒水印判定为 **`NON_COMPLIANT`**；中国合成播客缺少 `GB 45438-2025` 隐式元数据同样判定为 **`NON_COMPLIANT`**。
 
 同时，美国无同意 AI 外呼兼无授权声纹留存与声音克隆一次性检出 **`3` 项现行法违规**，并准确将 `NO FAKES Act (S.4591)` 标注为 **`PENDING_NOT_ENACTED`**；只有配齐双层标识、首句披露与前置同意的跨区系统方能通过 **`COMPLIANT`** 验收。
 
@@ -602,7 +628,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **题目**：在 300 条真人语音与 300 条神经编解码伪造语音的均衡测试集上，依据式 `(16-5)`～`(16-8)` 核算默认 ASVspoof 代价权重 $C_1, C_2$，并比较传统声码器时代旧检测器、经 `CodecFake+` 多编解码代理训练的新检测器，以及理想完美检测器的等错误率（EER）与归一化 `min-tDCF`。
 
-**参考答案**：代入标准先验与误判代价参数，得到 `min-tDCF` 的两项归一化斜率权重 $C_1 = 0.89252$ 与 $C_2 = 0.10000$。传统检测器未能见过神经编解码重建特征，在测试集上 EER 飙升至 $21.333\%$，对应 $\mathrm{min\text{-}tDCF} = 0.7026$，几乎丧失串联保护能力。
+**参考答案**：代入标准先验与误判代价参数，得到 `min-tDCF` 的两项归一化斜率权重 $C_1 = 0.892525$（5 位小数输出 `0.89252`）与 $C_2 = 0.10000$。传统检测器未能见过神经编解码重建特征，在测试集上 EER 飙升至 $21.333\%$，对应 $\mathrm{min\text{-}tDCF} = 0.7026$，几乎丧失串联保护能力。
 
 经过 `CodecFake+` 覆盖多代神经编解码代理训练后，检测器 EER 骤降至 $0.667\%$，$\mathrm{min\text{-}tDCF}$ 同步收窄至 $0.0133$（理想完美检测器严格为 $0.0$）。反欺骗模型上线前必须针对目标业务生态内的主流神经编解码器完成域适应校准。
 
@@ -620,7 +646,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E16-06：跨域局部伪造定位崩溃与滞回有限状态机恢复
 
-**题目**：在跨域局部伪造定位评测中，对比域内拼接、跨域平滑神经编辑（沿用旧域固定阈值）以及 `SAL` 特征配合式 `(16-12)` 滞回有限状态机的帧级 EER、IoU、段级 F1 与边界 MAE，其中状态机取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38$ 且最小持续 2 帧；并在 11 帧抖动概率序列上对比 $0.50$ 单阈值与滞回 FSM 的碎片段数。
+**题目**：在跨域局部伪造定位评测中，对比域内拼接、跨域平滑神经编辑（沿用旧域固定阈值）以及 `SAL` 特征配合式 `(16-12)` 滞回有限状态机的帧级 EER、IoU、段级 F1 与边界 MAE，批量域外评测取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.35, L_{\min} = 3$；另在 11 帧抖动概率序列上对比 $0.50$ 单阈值与取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38, L_{\min} = 2$ 的滞回 FSM 碎片段数。
 
 **参考答案**：域内拼接样本上检测器表现稳健（帧级 EER $2.02\%$、段级 F1 达 $0.8286$）。迁移至无接缝的跨域神经编辑后，尽管帧级 EER 账面仅微升至 $3.36\%$，但分数分布整体偏移导致沿用旧固定阈值时帧级 IoU 坍塌至 $0.1171$，段级 F1 直接跌至 $0.0$。
 
@@ -630,7 +656,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E16-07：后置波形扩频水印嵌入与精确二项显著性检验
 
-**题目**：在 $16\,\mathrm{kHz}$、$1.0\,\mathrm{s}$ 语音上按式 `(16-13)`～`(16-14)` 以扩频强度 $\alpha = 0.024$ 嵌入 16 比特心理声学带限波形水印。核对嵌入信噪比，并分别报告干净音频以及经 $15\,\mathrm{dB}$ 加性白高斯噪声与 $6.8\,\mathrm{kHz}$ 低通滤波处理后的误比特率（BER）与精确二项检验 $p$ 值。
+**题目**：在 $16\,\mathrm{kHz}$、$1.0\,\mathrm{s}$ 语音上按式 `(16-13)`～`(16-14)` 以扩频强度 $\alpha_{\mathrm{wm}} = 0.024$ 嵌入 16 比特心理声学带限波形水印。核对嵌入信噪比，并分别报告干净音频以及经 $15\,\mathrm{dB}$ 加性白高斯噪声与 $6.8\,\mathrm{kHz}$ 低通滤波处理后的误比特率（BER）与精确二项检验 $p$ 值。
 
 **参考答案**：心理声学带限扩频嵌入在波形上几乎不可听辨，实测嵌入信噪比高达 $32.40\,\mathrm{dB}$。在干净音频上全部 16 比特零错误检出（$\mathrm{BER} = 0.0$），对应随机碰撞单边精确二项检验 $p_{\mathrm{val}} = 2^{-16} = 1.526 \times 10^{-5}$。
 
@@ -670,11 +696,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E16-11：★ 重编码香农水印容量对比与 PartialSpoof Platt 概率校准
 
-**题目**：按式 `(16-20)`～`(16-22)` 对比相同 RVQ 重编码下的两类香农水印容量及倍率：高频波形信道带宽 $2000\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = -14\,\mathrm{dB}$，低频潜空间信道带宽 $1200\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = +6\,\mathrm{dB}$。再按式 `(16-23)`～`(16-25)` 利用目标域 4 条样本拟合 Platt 参数 $(a, b)$，评估跨域 PartialSpoof 的期望校准误差（ECE）改善。
+**题目**：按式 `(16-20)`～`(16-22)` 对比相同 RVQ 重编码下的两类香农水印容量及倍率：高频波形信道带宽 $2000\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = -14\,\mathrm{dB}$，低频潜空间信道带宽 $1200\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = +6\,\mathrm{dB}$。再按式 `(16-23)`～`(16-25)` 利用目标域前 4 条样本（`[:4]`）拟合 Platt 参数 $(a, b)$，严格在留出集（`[4:]`）上评估跨域 PartialSpoof 的期望校准误差（ECE）改善。
 
-**参考答案**：重编码后高频波形信道遭受严重信噪比坍塌，香农水印容量仅余 $56.32\,\mathrm{bps}$；而潜空间信道虽然带宽略窄，但有效信噪比高出 $20\,\mathrm{dB}$，容量跃升至 $1389.87\,\mathrm{bps}$，是高频波形信道的 $24.68\times$，从信息论底层解释了 [E16-08](#e16-08) 与 [E16-09](#e16-09) 的命运分叉。
+**参考答案**：重编码后高频波形信道遭受严重信噪比坍塌，香农水印容量仅余 $112.64\,\mathrm{bps}$；而潜空间信道虽然带宽略窄，但有效信噪比高出 $20\,\mathrm{dB}$，容量跃升至 $2{,}779.75\,\mathrm{bps}$，是高频波形信道的 $24.68\times$，从信息论底层解释了 [E16-08](#e16-08) 与 [E16-09](#e16-09) 的命运分叉。
 
-在跨域局部伪造检测中，仅凭 4 条目标域校准语音拟合出的 Platt 缩放参数（$a = 7.079, b = 14.893$），即将域外预期校准误差 ECE 由 $0.2003$ 大幅压低至 $0.0137$，使滞回状态机的双阈值在未知编辑模型上重新对齐。
+在跨域局部伪造检测中，仅凭前 4 条目标域校准语音拟合出的 Platt 缩放参数（$a = 7.079, b = 14.893$），即将严格留出集 `[4:]` 上的域外预期校准误差 ECE 由 $0.2019$ 大幅压低至 $0.0172$（降幅 $11.7\times$），使滞回状态机的双阈值在未知编辑模型上重新对齐。
 
 <a id="e16-12"></a>
 
@@ -690,7 +716,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E16-13：McAdams 声道极点弯曲匿名化与隐私–可懂度权衡曲线
 
-**题目**：依据式 `(16-26)`～`(16-29)` 在 16 阶 LPC 全极点声道模型上实施 McAdams 匿名化，首先验证恒等变换 $\alpha = 1.00$ 的波形重构误差；随后在 VoicePrivacy 无知攻击者协议下扫描 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$，记录说话人验证 EER、$\alpha = 0.82$ 时的同人余弦相似度以及语音可懂度代理曲线。
+**题目**：依据式 `(16-26)`～`(16-29)` 在 12 阶 LPC 全极点声道模型上实施 McAdams 匿名化——配套试听音频 `ch16_mcadams_anonymized.wav` 另采用 16 阶 LPC 与 $\alpha = 0.78$——首先验证恒等变换 $\alpha = 1.00$ 的波形重构误差；随后在 VoicePrivacy 无知攻击者协议下扫描 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$，记录说话人验证 EER、$\alpha = 0.82$ 时的同人余弦相似度以及语音可懂度代理曲线。
 
 **参考答案**：当 $\alpha = 1.00$ 时，极点相角不变、滤波比 $A(e^{\mathrm{j}\omega})/\tilde{A}(e^{\mathrm{j}\omega}) \equiv 1$，重构最大绝对误差仅达机器精度 $1.11 \times 10^{-16}$。
 
@@ -710,31 +736,38 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 ## 延伸阅读与核心文献
 
-1. Shen, X., Wu, Y., Backes, M., & Zhang, Y. (2024). *Voice Jailbreak Attacks Against GPT-4o* (VoiceJailbreak). CISPA, `arXiv:2405.19103`.
-2. Kang, M., et al. (2024). *AdvWave: Stealthy Adversarial Jailbreak Attack against Large Audio-Language Models*. ICLR, `arXiv:2412.08608`.
-3. Hughes, J., et al. (2024). *Best-of-N Jailbreaking* (BoN Audio/Vision/Text). `arXiv:2412.03556`; *Chat-Audio Attacks (CAA)* (2024), `arXiv:2411.14842`.
-4. Universal Acoustic Adversarial Attacks Authors (2025). *Universal Acoustic Adversarial Attacks on Audio Language Models*. `arXiv:2505.14286`; *From Prompt to Perturbation* (2025), `arXiv:2502.00735`.
-5. JALMBench Authors (2025). *JALMBench: Benchmarking Jailbreak Vulnerabilities in Audio Language Models*. `arXiv:2505.17568`.
-6. AJailBench Authors (2025). *Audio Jailbreak: An Open Comprehensive Benchmark for Jailbreaking Large Audio-Language Models* (AJailBench). `arXiv:2505.15406`.
-7. Omni-SafetyBench Authors (2025). *Omni-SafetyBench: A Benchmark for Safety Evaluation of Audio-Visual Large Language Models*. `arXiv:2508.07173`.
-8. SACRED-Bench Authors (2025). *Speech-Audio Compositional Attacks on Multimodal LLMs and Their Mitigation with SALMONN-Guard* (SACRED-Bench). `arXiv:2511.10222`.
-9. Kang, M., Fang, C., & Li, B. (2026). *AudioGuard: Toward Comprehensive Audio Safety Protection Across Diverse Threat Models* (AudioSafetyBench). `arXiv:2604.08867`.
-10. SARSteer Authors (2025). *Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering*. `arXiv:2510.17633`; *Rebellion: Noise-Robust Reasoning Training for Audio Reasoning Models* (2025), `arXiv:2511.09682`.
-11. Kinnunen, T., Delgado, H., Evans, N., et al. (2020). *Tandem Assessment of Spoofing Countermeasures and Automatic Speaker Verification: Fundamentals* (min-tDCF). IEEE/ACM TASLP, 28, 2195–2210; BUT ASVspoof 5 Systems (2024), `arXiv:2408.11152`.
-12. Wu, H., et al. (2024). *CodecFake: Enhancing Anti-Spoofing Models Against Deepfake Audios from Codec-Based Speech Synthesis Systems*. Interspeech 2024, `arXiv:2406.08112` & `arXiv:2405.04880`.
-13. Chen, X., et al. (2025). *CodecFake+: A Large-Scale Neural Audio Codec-Based Deepfake Speech Dataset and Detection Benchmark* (31 Codecs). `arXiv:2501.08238`; *Codec-Based Deepfake Source Tracing* (Interspeech 2025), `arXiv:2505.12994`.
-14. Zhang, L., Wang, X., Cooper, E., & Yamagishi, J. (2021–2022). *PartialSpoof: Multi-Resolution Partial Spoof Detection*. `arXiv:2104.02518` & `arXiv:2204.05177`; *LlamaPartialSpoof* (2024), `arXiv:2409.14743`.
-15. Zhong, J., et al. (2024). *BAM: Boundary-Aware Attention Mechanism for Partial Audio Deepfake Localization*. Interspeech 2024, `arXiv:2407.21611`; *LOCO* (2025), `arXiv:2505.01880`.
-16. Robust PartialSpoof Evaluation Authors (2025). *Robust Localization of Partially Fake Speech: Metrics and Out-of-Domain Evaluation*. `arXiv:2507.03468`.
-17. SAL Authors (2026). *Localizing Speech Deepfakes Beyond Transitions via Segment-Aware Learning* (SAL). `arXiv:2601.21925`; *Split and Conquer Partial Deepfake Speech* (2026), `arXiv:2604.02913`; *BISL* (2026), `arXiv:2609.25822`; *TDLMC* (2026), `arXiv:2609.10051`.
-18. San Roman, R., Fernandez, P., Elsahar, H., Défossez, A., Furon, T., & Tran, T. (2024). *Proactive Detection of Voice Cloning with Localized Watermarking* (AudioSeal, MIT). ICML 2024, `arXiv:2401.17264`.
-19. Chen, G., et al. (2023). *WavMark: Watermarking for Audio Generation*. `arXiv:2308.12770`; Singh, M., et al. (2024), *SilentCipher: Deep Audio Watermarking*, Interspeech 2024, `arXiv:2406.03822`.
-20. Liu, H., et al. (2024). *AudioMarkBench: Benchmarking Robustness of Audio Watermarking*. `arXiv:2406.06979`.
-21. Latent-Mark Authors (2026). *Latent-Mark: An Audio Watermark Robust to Neural Codec Compression*. `arXiv:2603.05310`; Hu et al. (2026), *Codec-Internal Latent Audio Watermarking*, `arXiv:2607.21132`.
-22. NeuMark Authors (2026). *NeuMark: Neural Codec Resynthesis-Robust Audio Watermarking in the Codec Latent Space*. `arXiv:2609.25719`; Brulec et al. (2026), *DeltaMark*, `arXiv:2609.25830`; Pauna et al. (2026), *Cross-Codec Robustness in Speech Watermarking*, `arXiv:2611.04716`.
-23. Redwing Authors (2026). *Tokens Change, Structure Endures: Spectral Watermarking for Generated Speech* (Redwing). `arXiv:2609.33774`.
-24. Cortès-Sebastià, G., et al. (2025). *PeakNetFP: Sparse Spectral Peak Point-Cloud Neural Audio Fingerprinting*. ISMIR 2025, `arXiv:2506.21086`; *GraFPrint* (ICASSP 2025), `arXiv:2410.10994`; Singh et al. (NeurIPS 2025), `arXiv:2511.05399`.
-25. HearSay Authors (2026). *HearSay: Benchmarking Acoustic Privacy Leakage and Voiceprint Vulnerabilities in Audio Language Models*. `arXiv:2601.03783`; Tomashenko, N., et al. (2024–2026), *VoicePrivacy Challenge 2024 & 2026*; Patino, J., et al. (2021), *Speaker Anonymisation Using the McAdams Coefficient*, Interspeech 2021.
-26. European Union (2024–2026). *Regulation (EU) 2024/1689 (EU AI Act)* — Article 5 (in force 2025-02-02), Article 50 (in force 2026-08-02; legacy model grace period expired 2026-12-02) & EU AI Office *Code of Practice on Transparency of AI-Generated Content*.
-27. 国家互联网信息办公室等四部门 (2025). 《人工智能生成合成内容标识办法》与强制性国家标准 **GB 45438-2025**《网络安全技术 人工智能生成合成内容标识方法》（2025-09-01 施行）。
-28. U.S. Federal Communications Commission (2024–2026), *TCPA Declaratory Ruling on AI-Generated Voices in Robocalls*; Illinois *Biometric Information Privacy Act (BIPA, 740 ILCS 14 §15)*; Tennessee *ELVIS Act* (effective 2024-07-01); U.S. 119th Congress *NO FAKES Act of 2026* (`S.4591` / `H.R.8915`, unanimously advanced by Senate Judiciary 2026-06-18, pending full congressional passage as of 2026-12-07).
+1. Kinnunen, T., Delgado, H., Evans, N., et al. (2020). *Tandem Assessment of Spoofing Countermeasures and Automatic Speaker Verification: Fundamentals* (min-tDCF). IEEE/ACM TASLP, 28, 2195–2210.
+2. Tak, H., Patino, J., Todisco, M., Nautsch, A., & Evans, N. (2021). *End-to-end anti-spoofing with RawNet2* (MIT). IEEE ICASSP 2021, `arXiv:2011.01108`.
+3. Jung, J.-w., Heo, H.-S., Tak, H., Shim, H.-j., Chung, J. S., et al. (2022). *AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention Networks* (MIT). IEEE ICASSP 2022, `arXiv:2110.01200`; Tak, H., Todisco, M., Wang, X., Jung, J.-w., & Yamagishi, J. (2022), *Automatic speaker verification spoofing and deepfake detection using wav2vec 2.0 and data augmentation*, Odyssey 2022, `arXiv:2202.12233`.
+4. Zhang, L., Wang, X., Cooper, E., Evans, N., & Yamagishi, J. (2021–2022). *An Initial Investigation for Detecting Partially Spoofed Audio* (`arXiv:2104.02518`); *The PartialSpoof Database and Countermeasures for the Detection of Short Fake Speech Segments Embedded in an Utterance* (`arXiv:2204.05177`); Luong, H.-T., et al. (2024), *LlamaPartialSpoof*, `arXiv:2409.14743`.
+5. Liu, C., Zhang, J., Fang, H., Ma, Z., & Zhang, W. (2023). *DeAR: A Deep-learning-based Audio Re-recording Resilient Watermarking*. AAAI 2023, `arXiv:2212.02339`; Liu, C., Zhang, J., Zhang, T., Yang, X., & Zhang, W. (2024), *Detecting Voice Cloning Attacks via Timbre Watermarking*, NDSS 2024, `arXiv:2312.03410`.
+6. Chen, G., et al. (2023). *WavMark: Watermarking for Audio Generation* (MIT). `arXiv:2308.12770`; Singh, M. K., et al. (2024), *SilentCipher: Deep Audio Watermarking* (MIT), Interspeech 2024, `arXiv:2406.03822`; Li, P., Zhang, X., Xiao, J., & Wang, J. (2024), *IDEAW: Robust Neural Audio Watermarking with Invertible Dual-Embedding*, EMNLP 2024, `arXiv:2409.19627`.
+7. San Roman, R., Fernandez, P., Elsahar, H., Défossez, A., Furon, T., & Tran, T. (2024). *Proactive Detection of Voice Cloning with Localized Watermarking* (AudioSeal, MIT). ICML 2024, `arXiv:2401.17264`.
+8. Müller, N. M., Kawa, P., Choong, W. H., Casanova, E., Gölge, E., et al. (2024). *MLAAD: The Multi-Language Audio Anti-Spoofing Dataset*. `arXiv:2401.09512`.
+9. Peri, R., Jayanthi, S. M., Ronanki, S., Bhatia, A., Mundnich, K., et al. (2024). *SpeechGuard: Exploring the Adversarial Robustness of Multimodal Large Language Models*. `arXiv:2405.08317`.
+10. Shen, X., Wu, Y., Backes, M., & Zhang, Y. (2024). *Voice Jailbreak Attacks Against GPT-4o* (VoiceJailbreak). CISPA, `arXiv:2405.19103`; OpenAI (2024), *GPT-4o System Card*, `arXiv:2410.21276`.
+11. Xie, Y., Lu, Y., Fu, R., Wen, Z., Wang, Z., et al. (2024). *The Codecfake Dataset and Countermeasures for the Universally Detection of Deepfake Audio*. `arXiv:2405.04880`; Lu, Y., Xie, Y., Fu, R., Wen, Z., Tao, J., et al. (2024), *Codecfake: An Initial Dataset for Detecting LLM-based Deepfake Audio*, `arXiv:2406.08112`; Wu, H., Tseng, Y., & Lee, H.-y. (2024), *CodecFake: Enhancing Anti-Spoofing Models Against Deepfake Audios from Codec-Based Speech Synthesis Systems*, Interspeech 2024, `arXiv:2406.07237`.
+12. Chen, Y., Yi, J., Xue, J., Wang, C., Zhang, X., et al. (2024). *RawBMamba: End-to-End Bidirectional State Space Model for Audio Deepfake Detection*. `arXiv:2406.06086`; Xiao, Y., & Das, R. K. (2024), *XLSR-Mamba*, `arXiv:2411.10027`; Ng, K.-H., Song, T., Wu, Y., & Xia, Z. (2026), *XLSR-MamBo*, `arXiv:2601.02944`; Zhang, Q., Wen, S., & Hu, T. (2024), *Audio Deepfake Detection with Self-Supervised XLS-R and SLS Classifier*, ACM MM 2024.
+13. Liu, H., et al. (2024). *AudioMarkBench: Benchmarking Robustness of Audio Watermarking*. `arXiv:2406.06979`.
+14. Zhong, J., et al. (2024). *Enhancing Partially Spoofed Audio Localization with Boundary-aware Attention Mechanism* (BAM). Interspeech 2024, `arXiv:2407.21611`; Wu, J., et al. (2025), *Weakly-supervised Audio Temporal Forgery Localization via Progressive Audio-language Co-learning Network* (LOCO), `arXiv:2505.01880`.
+15. Wang, X., Delgado, H., Tak, H., Jung, J.-w., Shim, H.-j., et al. (2024–2026). *ASVspoof 5: Crowdsourced Speech Data, Deepfakes, and Adversarial Attacks at Scale* (`arXiv:2408.08739`); *ASVspoof 5: Evaluation of Spoofing, Deepfake, and Adversarial Attack Detection Using Crowdsourced Speech* (`arXiv:2601.03944`); Rohdin, J., et al. (2024), *BUT Systems and Analyses for the ASVspoof 5 Challenge*, `arXiv:2408.11152`.
+16. Du, J., Lin, I.-M., Chiu, I.-H., Chen, X., Wu, H., et al. (2024). *DFADD: The Diffusion and Flow-Matching Based Audio Deepfake Dataset*. `arXiv:2409.08731`; Jung, J.-w., Wu, Y., Wang, X., Kim, J.-H., Maiti, S., et al. (2024), *SpoofCeleb: Speech Deepfake Detection and SASV In The Wild*, IEEE OJSP, `arXiv:2409.17285`.
+17. Zhou, J., Yi, J., Ren, Y., Tao, J., Wang, T., et al. (2024). *WMCodec: End-to-End Neural Speech Codec with Deep Watermarking for Authenticity Verification*. `arXiv:2409.12121`.
+18. Hughes, J., et al. (2024). *Best-of-N Jailbreaking* (BoN Audio/Vision/Text). `arXiv:2412.03556`; Yang, W., et al. (2024), *Who Can Withstand Chat-Audio Attacks? An Evaluation Benchmark for Large Audio-Language Models* (CAA), `arXiv:2411.14842`; Kang, M., et al. (2024), *AdvWave: Stealthy Adversarial Jailbreak Attack against Large Audio-Language Models*, ICLR, `arXiv:2412.08608`.
+19. Chen, X., et al. (2025). *CodecFake+: Codec-Based Resynthesized Data as a Proxy for Detecting CodecFake Speech*. `arXiv:2501.08238`; *Codec-Based Deepfake Source Tracing via Neural Audio Codec Taxonomy* (Interspeech 2025), `arXiv:2505.12994`.
+20. Zhang, Z., Wang, D., Yang, Q., Huang, P., Pu, J., et al. (2025). *SafeSpeech: Robust and Universal Voice Protection Against Malicious Speech Synthesis*. USENIX Security 2025, `arXiv:2504.09839`.
+21. Chen, G., Song, F., Zhao, Z., Jia, X., Liu, Y., et al. (2025). *AudioJailbreak: Jailbreak Attacks against End-to-End Large Audio-Language Models*. `arXiv:2505.14103`; Ma, R., Qian, M., Raina, V., Gales, M., & Knill, K. (2025), *Universal Acoustic Adversarial Attacks for Flexible Control of Speech-LLMs*, `arXiv:2505.14286`; Huang, L., Li, B., Chen, H., Choo, K.-K. R., et al. (2025), *From Prompt to Perturbation*, `arXiv:2502.00735`.
+22. Song, Z., Jiang, Q., Cui, M., Chen, X., et al. (2025). *Audio Jailbreak: An Open Comprehensive Benchmark for Jailbreaking Large Audio-Language Models* (AJailBench). `arXiv:2505.15406`; Li, K., Shen, C., Liu, Y., Han, J., Zheng, K., et al. (2025), *AudioTrust: Benchmarking the Multifaceted Trustworthiness of Audio Large Language Models*, `arXiv:2505.16211`; Peng, Z., Liu, Y., Sun, Z., He, X., et al. (2025), *JALMBench: Benchmarking Jailbreak Vulnerabilities in Audio Language Models*, `arXiv:2505.17568`.
+23. Luong, H.-T., et al. (2025). *Robust Localization of Partially Fake Speech: Metrics and Out-of-Domain Evaluation*. `arXiv:2507.03468`.
+24. Pan, L., Fu, Z., Zhai, Y., Liu, A., Wen, L., et al. (2025). *Omni-SafetyBench: A Benchmark for Safety Evaluation of Audio-Visual Large Language Models*. `arXiv:2508.07173`; Yang, Y., Zhang, X., Han, Z., Wang, S., Sun, G., Zhang, C., et al. (2025), *Speech-Audio Compositional Attacks on Multimodal LLMs and Their Mitigation with SALMONN-Guard* (SACRED-Bench), `arXiv:2511.10222`.
+25. Lin, W., et al. (2025). *SARSteer: Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering*. `arXiv:2510.17633`; Huang, T., et al. (2025), *Rebellion: Noise-Robust Reasoning Training for Audio Reasoning Models*, `arXiv:2511.09682`.
+26. Cortès-Sebastià, G., et al. (2025). *PeakNetFP: Peak-based Neural Audio Fingerprinting Robust to Extreme Time Stretching*. ISMIR 2025, `arXiv:2506.21086`; Bhattacharjee, A., et al. (2025), *GraFPrint: A GNN-Based Approach for Audio Identification*, ICASSP 2025, `arXiv:2410.10994`; Singh, S., et al. (2025), *Robust Neural Audio Fingerprinting using Music Foundation Models*, NeurIPS 2025, `arXiv:2511.05399`.
+27. Kang, M., Fang, C., & Li, B. (2026). *AudioGuard: Toward Comprehensive Audio Safety Protection Across Diverse Threat Models* (AudioSafetyBench). `arXiv:2604.08867`; Liu, M., Li, Y., Zhao, H., Bian, Y., Ma, J., et al. (2026), *Piggybacking on Perception: Stealthy Concurrent Audio Prompt Injections against Multimodal LLM Agents* (CADV), `arXiv:2607.28165`.
+28. Mao, Y., Huang, W., & Qian, Y. (2026). *Localizing Speech Deepfakes Beyond Transitions via Segment-Aware Learning* (SAL). `arXiv:2601.21925`; Rimon, I., Gal, O., & Permuter, H. (2026), *Split and Conquer Partial Deepfake Speech*, `arXiv:2604.02913`; Ye, Z., et al. (2026), *Boundary and Intra-Segment Learning for Partial Audio Deepfake Localization* (BISL), `arXiv:2609.25822`; Roy, S., et al. (2026), *Zero-Shot Temporal Localisation of Audio Deepfakes in Multi-Speaker Conversations* (TDLMC), `arXiv:2609.10051`.
+29. Chen, Y.-S., Lai, S.-Y., Tsou, Y.-J., Lin, Y.-C., Chen, B.-Y., Chen, Y.-N., Lee, H.-y., & Chen, S.-T. (2026). *Latent-Mark: An Audio Watermark Robust to Neural Codec Compression*. `arXiv:2603.05310`; Hu, Z., et al. (2026), *Investigating Codec-Internal Latent Audio Watermarking for Neural Codec Robustness*, `arXiv:2607.21132`.
+30. Wu, A., Huang, W.-C., & Toda, T. (2026). *NeuMark: Neural Codec Resynthesis-Robust Audio Watermarking in the Codec Latent Space*. `arXiv:2609.25719`; Brulec, L., Karawade, S., & Kinzinger, L. (2026), *Latent Audio Watermarking for Robustness to Neural Codec Resynthesis* (DeltaMark), `arXiv:2609.25830`; Pauna, O.-P., Wang, X., & Juvela, L. (2026), *Cross-Codec Robustness in Speech Watermarking*, `arXiv:2611.04716`.
+31. Lee, K., Jeong, K., & Liu, J. (2026). *Tokens Change, Structure Endures: Spectral Watermarking for Generated Speech* (Redwing). `arXiv:2609.33774`.
+32. Wang, J., Luo, K., Lin, L., Wen, Q., et al. (2026). *HearSay Benchmark: Do Audio LLMs Leak What They Hear?*. `arXiv:2601.03783`; Tomashenko, N., et al. (2024–2026), *VoicePrivacy Challenge 2024 & 2026*; Patino, J., et al. (2021), *Speaker Anonymisation Using the McAdams Coefficient*, Interspeech 2021.
+33. European Union (2024–2026). *Regulation (EU) 2024/1689 (EU AI Act)* — Article 5 (in force 2025-02-02), Article 50 (in force 2026-08-02; legacy model grace period expired 2026-12-02) & EU AI Office *Code of Practice on Transparency of AI-Generated Content*.
+34. 国家互联网信息办公室等四部门 (2025). 《人工智能生成合成内容标识办法》与强制性国家标准 **GB 45438-2025**《网络安全技术 人工智能生成合成内容标识方法》（2025-09-01 施行）。
+35. U.S. Federal Communications Commission (2024–2026), *TCPA Declaratory Ruling on AI-Generated Voices in Robocalls*; Illinois *Biometric Information Privacy Act (BIPA, 740 ILCS 14 §15)*; Tennessee *ELVIS Act* (effective 2024-07-01); U.S. 119th Congress *NO FAKES Act of 2026* (`S.4591` / `H.R.8915`, unanimously advanced by Senate Judiciary 2026-06-18, pending full congressional passage as of 2026-12-07).

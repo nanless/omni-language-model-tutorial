@@ -135,8 +135,8 @@ def melle_composite_loss(
     if gt.shape[0] < 2:
         raise ValueError("sequence length T must be >= 2 for spectrogram flux loss")
 
-    l1_reg = float(np.mean(np.abs(post - gt)))
-    l2_reg = float(np.mean((post - gt) ** 2))
+    l1_reg = float(np.mean(np.sum(np.abs(post - gt), axis=-1)))
+    l2_reg = float(np.mean(np.sum((post - gt) ** 2, axis=-1)))
     l_reg = l1_reg + l2_reg
 
     gauss = gaussian_ar_nll_and_kl(gt, mu, log_var, prior_std=1.0)
@@ -145,6 +145,8 @@ def melle_composite_loss(
     # MELLE Spectrogram Flux Loss: -mean_{t=1..T-1} ||gamma_t - y_{t-1}^{gt}||_1
     flux_diffs = np.sum(np.abs(pre[1:] - gt[:-1]), axis=-1)
     l_flux = -float(np.mean(flux_diffs))
+    if l_flux == 0.0:
+        l_flux = 0.0
 
     l_stop = 0.0
     if stop_logits is not None and stop_targets is not None:

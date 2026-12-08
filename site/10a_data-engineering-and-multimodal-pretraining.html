@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="d725e32e762e">
+<title>第 10a 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="nav-part">导读与预备</div><ul class="nav-list">
+<li><a href="index.html">导读与导航</a>
+</li>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+</li>
+<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+</li>
+</ul>
+<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
+</li>
+</ul>
+<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul>
+<div class="nav-part">第三部分 · 实时对话、训练与生产工程</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html" class="active">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+<ul class="toc-sub">
+<li><a href="#sec-10a-1">10a.1 语音与全模态预训练的缩放律与数据瓶颈</a></li>
+<li><a href="#sec-10a-1-1">10a.1.1 为何无文本语音语言模型缩放慢二至三个数量级</a></li>
+<li><a href="#sec-10a-1-2">10a.1.2 文本主干初始化、词级交错与高样本效率对齐</a></li>
+<li><a href="#sec-10a-2">10a.2 旗舰开源语料架构与四层数据许可治理</a></li>
+<li><a href="#sec-10a-2-1">10a.2.1 语音预训练、多语翻译与双工对话旗舰语料</a></li>
+<li><a href="#sec-10a-2-2">10a.2.2 通用音频、副语言非言语、临床与生物声学语料</a></li>
+<li><a href="#sec-10a-2-3">10a.2.3 四层许可治理与声音知情同意溯源门禁</a></li>
+<li><a href="#sec-10a-3">10a.3 工业级野生音频清洗漏斗与流式打包基础设施</a></li>
+<li><a href="#sec-10a-3-1">10a.3.1 六阶段野生音频清洗架构</a></li>
+<li><a href="#sec-10a-3-2">10a.3.2 含噪感知代理的产出率-纯度拐点</a></li>
+<li><a href="#sec-10a-3-3">10a.3.3 顺序分片流式加载、动态分桶与无填充序列打包</a></li>
+<li><a href="#sec-10a-4">10a.4 声学去重、基准防污染、音画同步与合成退化防线</a></li>
+<li><a href="#sec-10a-4-1">10a.4.1 大规模声学 MinHash LSH 去重与说话人互斥防污染</a></li>
+<li><a href="#sec-10a-4-2">10a.4.2 音画时空同步过滤与通用音频再标注</a></li>
+<li><a href="#sec-10a-4-3">10a.4.3 递归合成数据模型塌缩与韵律同质化防线</a></li>
+<li><a href="#sec-10a-5">10a.5 四模态（图文音视）全模态联合预训练与防遗忘调度</a></li>
+<li><a href="#sec-10a-5-1">10a.5.1 五阶段渐进预训练课程与旗舰全模态蓝图</a></li>
+<li><a href="#sec-10a-5-2">10a.5.2 四模态词元预算、损失重加权与 ARIA 自适应速率交错</a></li>
+<li><a href="#sec-10a-5-3">10a.5.3 文本回放帕累托膝点、温度配比与防遗忘上界</a></li>
+<li><a href="#sec-10a-6">10a.6 零 GPU 手算工作例题、失效边界总账与实战衔接</a></li>
+<li><a href="#sec-10a-6-1">10a.6.1 三道零 GPU 手算工作例题</a></li>
+<li><a href="#sec-10a-6-2">10a.6.2 本章数据工程与预训练失效边界总账</a></li>
+<li><a href="#sec-10a-6-3">10a.6.3 动手实验衔接与下一章导航</a></li>
+<li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
+</ul>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+</li>
+<li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li><a href="13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+</ul>
+<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
+<li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+</li>
+<li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+<li><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li><a href="18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
+</li>
+</ul>
+<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
+<li><a href="19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<li><a href="research/index.html">源码与 GPU 复现研究手册总索引</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
+</ul>
+<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
+</ul>
+</nav></details>
+  </aside>
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 10a 章 · 音频数据工程、数据集治理与多模态预训练</span>
+      <span class="lang-pill">
+        <a href="../site_en/10a_data-engineering-and-multimodal-pretraining.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="content">
+      <h1>第 10a 章 · 音频数据工程、数据集治理与多模态预训练</h1>
+<blockquote>
+<p><strong>前置门槛与阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 2～4 章的声学前端、离散编解码器与全模态主干拓扑。本章是全书<strong>语音/全模态缩放律、开源语料与四层数据许可治理、野生音频清洗去重、音画同步与四模态联合预训练</strong>的唯一主讲章节；多模态微调（SFT）、偏好优化与强化学习承接于 <a href="11_pretraining-data-rl.html">第 11 章</a>，88 项语料全表归口 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06（数据集与许可全谱）</a>，可运行清洗与 LoRA 脚本归口 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>。</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（阅读轨道 / 建议覆盖范围）"><table>
+<thead>
+<tr>
+<th scope="col">阅读轨道</th>
+<th scope="col">建议覆盖范围</th>
+<th scope="col">配套实验与实战入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>工程必修主干（Track A/B）</strong></td>
+<td>§10a.1 缩放律 → §10a.2 语料与四层许可 → §10a.3 清洗漏斗 → §10a.4 去重防污与合成退化 → §10a.5 四模态预训练</td>
+<td>配合第 11 章 <code>E11-01</code>～<code>E11-07</code> 与 <code>HB-07</code> 工作坊 2</td>
+</tr>
+<tr>
+<td><strong>数据基础设施深读（Track C）</strong></td>
+<td>全章含 §10a.4 声学 LSH/音画同步数学与 §10a.6 三道手算例题</td>
+<td>配合 <code>HB-03 §4</code>（<code>Emilia-Pipe</code>/<code>Lhotse</code> CLI）与 <code>HB-06 §1A</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>前十章系统拆解了从声波前端、离散词元化到全双工语音智能体的架构机理。但工业实践一再表明，决定全模态大模型能力上限与商用合法性的首要分水岭，往往不在注意力变体的微调，而在<strong>数据工程与多模态预训练治理</strong>。</p>
+<p>把百万乃至上亿小时野生音频与视频送入文本大语言模型时，团队会迎面撞上四重结构性瓶颈：其一是纯音频自回归的<strong>算力缩放税</strong>；其二是开源语料中隐蔽的<strong>非商用与强传染许可陷阱</strong>；其三是野生音轨的噪声、重复、评测集泄露与递归合成导致的<strong>韵律塌缩</strong>；其四是四模态联合训练中的<strong>视频梯度霸权与文本遗忘</strong>。</p>
+<p>本章沿真实工业数据管线展开。§10a.1 推导语音缩放律与文本初始化定律；§10a.2 构建旗舰语料架构图谱与四层许可防线；§10a.3 拆解六阶段野生清洗漏斗与无填充流式打包；§10a.4 补齐声学去重、基准防污染、音画同步与防合成塌缩机制；§10a.5 展开四模态联合预训练课程与防遗忘调度；§10a.6 给出三道手算工作例题、失效边界总账与实战衔接。</p>
+<hr />
+<h2 id="sec-10a-1">10a.1 语音与全模态预训练的缩放律与数据瓶颈</h2>
+<p>在文本大语言模型领域，增加参数量与词元数能够按幂律稳定换取语言推理涌现。然而当研究者试图跳过文本、仅凭离散声学词元从零训练纯语音语言模型（Textless Speech LM）时，算力效率出现了令人震惊的断崖式滑坡。</p>
+<h3 id="sec-10a-1-1">10a.1.1 为何无文本语音语言模型缩放慢二至三个数量级</h3>
+<p>Cuervo &amp; Marxer（<code>arXiv:2404.00685</code>）对无文本语音语言模型开展了系统的算力最优缩放实验，揭示了一条根本性的定量定律：在相同语义困惑度与语法判别能力下，纯语音自回归模型所需的计算量比纯文本大模型高出 <strong>100 至 1,000 倍</strong>。</p>
+<p>造成这二至三个数量级鸿沟的物理根源并非网络深度不够，而是<strong>有效语义信息密度严重稀释</strong>。一段 1 秒的英语口语平均仅包含约 3.5 个文本子词（信息熵约 25～35 比特），但经过 25～50 Hz 神经声学词元化后，每秒展开为 25 至 400 个离散码本词元。</p>
+<p>其中绝大部分比特消耗在说话人音色、房间混响、微停顿与基频起伏上，真正承载句法与逻辑结构的语义信号被拉长了近一个数量级。由此可将语音预训练的幂律损失与有效语义比特效率写作：</p>
+<p id="eq-10a-1" class="equation-anchor">$$
+L_{\mathrm{speech}}(N, D) = E + A N^{-\alpha} + B D^{-\beta}, \qquad
+\eta_{\mathrm{sem}} = \frac{H_{\mathrm{text}}}{f_r \cdot Q_{\mathrm{eff}} \cdot \log_2 V}
+\tag{10a-1}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a> 中，$N$ 为非嵌入参数量，$D$ 为有效声学词元数，$E$ 为不可约声学熵下界，$H_{\mathrm{text}}$ 为单位时间语音的文本语义熵率（bit/s），$f_r$ 为编解码帧率（Hz），$Q_{\mathrm{eff}}$ 为参与自回归预测的等效码本层数，$V$ 为单层词表大小。</p>
+<p>当 $f_r \cdot Q_{\mathrm{eff}}$ 过高而未经语义压缩时，语义比特占比 $\eta_{\mathrm{sem}}$ 常低于 <code>0.03</code>。模型必须消耗绝大部分梯度预算拟合局部声学连续性，才能艰难触及长程句法依赖，因此纯语音冷启动的语义缩放曲线极度扁平。</p>
+<h3 id="sec-10a-1-2">10a.1.2 文本主干初始化、词级交错与高样本效率对齐</h3>
+<p>破解<a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a> 算力困局的工业共识，是彻底放弃纯音频从零训练，转而以<strong>预训练文本大模型作几何先验</strong>，并结合低帧率语义压缩与音文交错对齐。2023～2026 年的五项里程碑工作逐步收窄了语音数据门槛：</p>
+<ul>
+<li><strong>TWIST（Hassid et al., <code>arXiv:2305.13009</code>）</strong>：首次系统证明，直接用预训练文本 LLM 权重初始化语音语言模型（Textually Pretrained SpeechLM），可在同等数据与算力下全面超越冷启动语音模型，且随着基座规模增大收益持续放大。</li>
+<li><strong>AudioPaLM（Rubenstein et al., <code>arXiv:2306.12925</code>）</strong>：将文本词表与离散音频词元融进统一自回归模型，证明多语文本先验能直接迁移至零样本语音翻译与跨语种声音保留。</li>
+<li><strong>Spirit LM（Nguyen et al., <code>arXiv:2402.05755</code>）</strong>：利用强制词级对齐构造“文本词—语音片段”交替流，在单一词表上打通跨模态语义空间，使模型在听觉与阅读之间共享推理回路。</li>
+<li><strong>SpeLangy（Udandarao et al., <code>arXiv:2510.20860</code>）</strong>：对网络音频筛选、合成数据增强与音文交错比例做了系统的数据中心消融，仅凭 3.8B 参数即在口语问答基准上以 <strong>+10.2 个百分点</strong>绝对优势击败参数量达其 3 倍的基线模型。</li>
+<li><strong>SALAD（Cuervo et al., <code>arXiv:2510.13632</code>）</strong>：融合主动样本筛选（Active Selection）与跨模态教师蒸馏，在严防纯文本灾难性遗忘的前提下，将达到同等语音理解精度所需的语音训练数据量压缩了 <strong>10 倍以上</strong>。</li>
+</ul>
+<p>为形式化这一样本效率跃迁，设 $\mathcal{B}_{\mathrm{active}}$ 为按文本教师不确定度筛选出的高信息量音文对批次，$p_{\mathrm{LLM}}(\cdot \mid x_t)$ 为冻结基座对对应转写 $x_t$ 的输出分布，$p_\theta(\cdot \mid x_a)$ 为音频条件学生分布，SALAD 类跨模态对齐目标写作：</p>
+<p id="eq-10a-2" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{SALAD}}(\theta)
+= \mathbb{E}_{(x_a, x_t, y) \sim \mathcal{B}_{\mathrm{active}}}\!\left[
+D_{\mathrm{KL}}\!\left(p_{\mathrm{LLM}}(\cdot \mid x_t)\,\Big\|\,p_\theta(\cdot \mid x_a)\right)
++ \lambda_{\mathrm{ce}}\,\mathcal{L}_{\mathrm{CE}}(\theta; x_a, y)
+\right]
+\tag{10a-2}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-2">式 (10a-2)</a> 的物理直觉很清晰：当学生仅在普通监督交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 上训练时，每个样本只提供稀疏的独热标签信号；叠加前向 KL 蒸馏后，音频投影器直接继承了文本基座在数十万亿文本词元上淬炼出的完整词表概率几何，从而把有效数据需求削减一个数量级。</p>
+<p>同时，式 <a class="eq-ref" href="#eq-10a-1">(10a-1)</a> 与 <a class="eq-ref" href="#eq-10a-2">(10a-2)</a> 共同确立了现代语音预训练的双引擎原则：<strong>前端把音频帧率压至 6.25～12.5 Hz 以逼近文本密度，后端借文本初始化与音文交错避免从零重学世界知识</strong>。</p>
+<hr />
+<h2 id="sec-10a-2">10a.2 旗舰开源语料架构与四层数据许可治理</h2>
+<p>在算法趋同的 2026 年，真正拉开产品差距的首先是语料谱系的广度与干净度，其次是商用落地的法律确定性。本节按工程角色提炼核心旗舰语料架构；全书 88 项语料完整明细统一托管于 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a>，此处避免重复罗列。</p>
+<h3 id="sec-10a-2-1">10a.2.1 语音预训练、多语翻译与双工对话旗舰语料</h3>
+<p>从百万小时弱监督预训练到双通道自然对话，工业界已形成梯度分明的开源语料栈。下表按<strong>商用合规性</strong>与<strong>声学形态</strong>对比十三套核心语音及对话旗舰语料（全部编号与许可均经一手核验）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（语料名称与核验出处 / 规模、语种与采样率）"><table>
+<thead>
+<tr>
+<th scope="col">语料名称与核验出处</th>
+<th scope="col">规模、语种与采样率</th>
+<th scope="col">声学形态与核心工程角色</th>
+<th scope="col">精确许可与商用合规边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>YODAS v3</strong>（<code>2609.29448</code>）</td>
+<td><strong>110 万+ h</strong>；147 语种；<strong>48 kHz 立体声</strong></td>
+<td>知识共享网络多语音频，全频带 SSL/编解码主力</td>
+<td><strong>CC-BY-3.0</strong>（署名可商用，须复核下架）</td>
+</tr>
+<tr>
+<td><strong>Granary</strong>（<code>2505.13404</code>）</td>
+<td><strong>~100 万 h</strong>（65 万+ h 精修）；25 欧洲语种；16 kHz</td>
+<td>伪标多语 ASR 与 AST，支撑 Canary-v2/Parakeet-v3</td>
+<td><strong>CC-BY-4.0</strong>（继承 YODAS/MOSEL 条款，可商用）</td>
+</tr>
+<tr>
+<td><strong>The People's Speech</strong>（<code>2111.09344</code>）</td>
+<td><strong>3 万+ h</strong>；英语多域；16 kHz</td>
+<td>公共听证会、播客与公域音频对齐 ASR 底座</td>
+<td><strong>CC-BY-4.0 与 CC-BY-SA-4.0</strong>（非 CC0，商用须剥离 SA）</td>
+</tr>
+<tr>
+<td><strong>LibriHeavy</strong>（<code>2309.08105</code>）</td>
+<td><strong>5 万 h</strong>；英语有声书；16 kHz</td>
+<td>完整保留<strong>大小写、标点与前文上下文</strong>的长窗语料</td>
+<td><strong>CC-BY-4.0</strong>（商用洁净，偏朗读语体）</td>
+</tr>
+<tr>
+<td><strong>Mozilla Common Voice</strong>（<code>1912.06670</code>）</td>
+<td><strong>4.18 万总 h</strong>（v25.0）；<strong>290→300+ 语种</strong>；48 kHz</td>
+<td>全球众包多语朗读、口音公平性与语种识别</td>
+<td><strong>CC0-1.0 公共领域</strong>（商用完全开放）</td>
+</tr>
+<tr>
+<td><strong>CoVoST 2</strong>（<code>2007.10310</code>）</td>
+<td><strong>~2,880 h</strong>；22 语种（21→EN / EN→15）；48 kHz</td>
+<td>基于 Common Voice 的大规模语音到文本翻译</td>
+<td>译文 <strong>CC-BY-4.0</strong> + 音源 <strong>CC0</strong>（可商用）</td>
+</tr>
+<tr>
+<td><strong>Emilia（原版 101k）</strong>（<code>2407.05361</code>）</td>
+<td><strong>10.17 万 h</strong>；6 语种；24 kHz</td>
+<td><code>Emilia-Pipe</code> 清洗的自发播客语料，零样本 TTS</td>
+<td><strong>CC-BY-NC-4.0</strong>（高频非商用传染源）</td>
+</tr>
+<tr>
+<td><strong>Emilia-YODAS</strong>（<code>2501.15907</code>）</td>
+<td><strong>11.4 万+ h</strong>（Emilia-Large 子分片）；6 语种；24 kHz</td>
+<td>经 <code>Emilia-Pipe</code> 精洗的 YODAS2 CC 协议口语</td>
+<td><strong>CC-BY-4.0</strong>（<strong>仅在严格隔离原版 Emilia 时可商用</strong>）</td>
+</tr>
+<tr>
+<td><strong>Emilia2</strong>（<code>2611.13614</code>）</td>
+<td><strong>22.9 万 h</strong>；多语长音频（过半 <strong>&gt;5 分钟</strong>）；24 kHz</td>
+<td>长时播客与多人对话，配 477 万控制指令与非言语标</td>
+<td>代码 <strong>Apache-2.0</strong>；<strong>数据集 CC-BY-NC-4.0</strong></td>
+</tr>
+<tr>
+<td><strong>WenetSpeech / 4TTS</strong>（<code>2110.03370</code> / <code>2406.05763</code>）</td>
+<td>2.24 万 h（ASR）/ 1.28 万 h（TTS 分档）；中文</td>
+<td>普通话 10 域网络/会议转写与质量分档 TTS</td>
+<td><strong>CC-BY-NC-4.0</strong>（严格非商用）</td>
+</tr>
+<tr>
+<td><strong>DuplexChat</strong>（<code>2607.04941</code>）</td>
+<td><strong>41.5 万 h</strong>（28.2 万 EN + 13.2 万 JA）</td>
+<td>野生播客说话人分离构建的双轨全双工对话语料</td>
+<td><strong>CC-BY-4.0</strong>（署名可商用，规模为 Fisher 200 倍）</td>
+</tr>
+<tr>
+<td><strong>Seamless Interaction</strong>（<code>2506.22554</code>）</td>
+<td><strong>4,000+ h</strong>（4,000+ 参与者）；英语</td>
+<td>棚录面对面高清音视频双人对话含视线与轮次标注</td>
+<td><strong>Meta 研究许可</strong>（非商用、门控申请）</td>
+</tr>
+<tr>
+<td><strong>UltraVoice / VoiceAssistant-400K</strong>（<code>2510.22588</code> / <code>2408.16725</code>）</td>
+<td>830+ h 风格对话（中英）/ 40 万条合成指令（英）</td>
+<td>风格可控口语对话 SFT 与语音助手指令对齐</td>
+<td><strong>MIT</strong>（UltraVoice）/ <strong>Apache-2.0</strong>（VoiceAssistant）</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表有两项极易踩错的实务边界需要特别标注。第一，<strong><code>Emilia-YODAS</code> 与原版 <code>Emilia</code> 共享同一个 Hugging Face 仓库</strong>（<code>amphion/Emilia-Dataset</code>）：商业项目必须像 <code>HB-03 §4.1</code> 那样用路径过滤严格限定 <code>Emilia-YODAS/</code> 子目录，若整包加载将静默触发非商用传染。</p>
+<p>第二，<strong><code>The People's Speech</code> 并非 CC0 公域数据</strong>，其底层混合了 <code>CC-BY-4.0</code> 与 <code>CC-BY-SA-4.0</code>（相同方式共享）两个子集；商业闭源模型在拉取清单时必须剥离 ShareAlike 分片，以免引发衍生权重开源义务争议。</p>
+<h3 id="sec-10a-2-2">10a.2.2 通用音频、副语言非言语、临床与生物声学语料</h3>
+<p>全模态模型不仅要听懂人类朗读与对话，还必须覆盖环境事件、副语言情绪、病理语音与自然界声景。这四类语料在标注形态与合规风险上与语音库截然不同：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（领域与语料名称 / 核验出处与规模）"><table>
+<thead>
+<tr>
+<th scope="col">领域与语料名称</th>
+<th scope="col">核验出处与规模</th>
+<th scope="col">核心任务与工程特色</th>
+<th scope="col">许可与数据退化陷阱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AudioSet</strong>（Gemmeke et al., 2017）</td>
+<td>ICASSP 2017；约 208 万条 10 s 片段（632 类）</td>
+<td>通用环境声事件弱标注与声学 SSL 底座</td>
+<td>元数据 CC-BY-4.0；<strong>YouTube 链接衰减已超 15%～25%</strong></td>
+</tr>
+<tr>
+<td><strong>WavCaps</strong>（<code>2303.17395</code>）</td>
+<td>约 40.3 万条音文对（~7,568 h）</td>
+<td>大模型将噪声网页标签改写为自然语言音频字幕</td>
+<td><strong>含 BBC SFX 非商用传染</strong>，商用前须剥离 BBC/NC 子集</td>
+</tr>
+<tr>
+<td><strong>AudioSetCaps</strong>（<code>2411.18953</code>）</td>
+<td>190 万条 AudioSet 对（含 VGGSound/YT-8M 共 <strong>600 万</strong>）</td>
+<td>经 CLAP 过滤幻觉的细粒度大规模音频字幕</td>
+<td>区分 1.9M 单库与 6M 全集口径；受 YouTube 可达性约束</td>
+</tr>
+<tr>
+<td><strong>AudioSkills-XL</strong>（<code>2507.08128</code>）</td>
+<td>约 1,000 万条声学推理问答（Audio Flamingo 3）</td>
+<td>覆盖时序、计数、归因与乐理的技能定向问答</td>
+<td><strong>NVIDIA OneWay 非商用许可</strong>（仅文本 QA，音源另抓）</td>
+</tr>
+<tr>
+<td><strong>NonSpeech7k</strong>（DOI <code>10.1049/sil2.12233</code>）</td>
+<td>Rashid et al. 2023；7,014 条（~6.7 h，32 kHz）</td>
+<td>7 类真实非言语人声（呼吸、咳嗽、哭、笑、尖叫等）</td>
+<td><strong>CC-BY-4.0</strong>（Zenodo 自托管；无 arXiv 编号）</td>
+</tr>
+<tr>
+<td><strong>SynParaSpeech</strong>（<code>2509.14946</code>）</td>
+<td>ICASSP 2026；118.75 h（中英，毫秒级时间戳）</td>
+<td>自动化合成叹息、笑声、咳嗽、停顿等副语言对话</td>
+<td>开放研究条款；须与 <code>NonSpeech7k</code> 严格区分建账</td>
+</tr>
+<tr>
+<td><strong>SAP</strong>（<code>2507.22047</code>）</td>
+<td>UIUC 2025；415 h、524 名参与者、<strong>5 类病因</strong></td>
+<td>帕金森、渐冻症、脑瘫、中风与唐氏病理构音障碍 ASR</td>
+<td><strong>严格伦理数据使用协议（DUA）</strong>，禁止再分发与声纹滥用</td>
+</tr>
+<tr>
+<td><strong>BirdSet</strong>（<code>2403.10380</code>）</td>
+<td>6,800+ h 训练 + 400+ h 声景评测（~10,000 鸟类）</td>
+<td>聚焦“近场焦点录音 → 野外声景”协变量偏移评测</td>
+<td>数据 <strong>CC-BY-NC-4.0</strong>（已过滤 CC-ND）；代码 BSD-3</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表特别厘清了社区高频混淆的 <strong><code>NonSpeech7k</code> 与 <code>SynParaSpeech</code></strong>：前者是 2023 年发表于 <em>IET Signal Processing</em>（DOI <code>10.1049/sil2.12233</code>）的真实非言语人声分类库，后者则是 2025/2026 年的毫秒级时间戳副语言合成对话库（<code>arXiv:2509.14946</code>），二者在数据管线中必须分轨登记。</p>
+<h3 id="sec-10a-2-3">10a.2.3 四层许可治理与声音知情同意溯源门禁</h3>
+<p>开源语音模型最隐蔽的法律风险，在于<strong>代码仓库写着 Apache-2.0 或 MIT，但上游预训练语料或内置组件却带有非商用或强传染条款</strong>。正如第 13 章 §13.5 与 <code>HB-06 §3</code> 建立的<strong>四层许可审计框架</strong>，任何数据在进入分词器之前，都必须在数据清单中把四层溯源字段编译为硬 CI 门禁：</p>
+<ol>
+<li><strong>第一层（清洗与训练代码许可）</strong>：如 <code>Emilia-Pipe</code>（MIT）、<code>ms-swift</code>（Apache-2.0）、<code>Lhotse</code>（Apache-2.0）。工具链宽松不代表产出语料可商用。</li>
+<li><strong>第二层（教师伪标与预处理模型权重许可）</strong>：若在数据清洗管线中使用了非商用的语音分离、ASR 或打分模型生成伪标签，须核查该模型卡是否对“合成输出用于商业训练”施加限制。例如 <code>Streaming Sortformer v2</code>（<code>arXiv:2507.18446</code>）为 <strong>CC-BY-4.0</strong>（<code>v2.1</code> 为 NVIDIA Open Model License），<code>pyannote/speaker-diarization-3.1</code> 为 <strong>MIT</strong>（<code>community-1</code> 为 CC-BY-4.0），均满足商业合规；而早期离线 <code>Sortformer v1</code> 则为非商用。</li>
+<li><strong>第三层（上游原始音频与标注分片许可）</strong>：这是最频繁的污染源。原版 <code>Emilia</code>（CC-BY-NC-4.0）传染了 <code>F5-TTS</code> 与 <code>X-Codec 2.0</code> 的预训练权重（<code>L05</code>）；Meta <code>EARS</code>（<code>arXiv:2406.06185</code>，CC-BY-NC-4.0）直接导致 <code>Voxtral-4B-TTS-2603</code> 落入非商用协议；<code>WavCaps</code> 混入的 BBC Sound Effects 与 <code>LibriMix</code> 混入的 WHAM! 噪声均携带 NC 传染风险（<code>L17</code>）。</li>
+<li><strong>第四层（说话人声音肖像权、知情同意与地区法规）</strong>：声音属于生物识别与人格权敏感资产。商用零样本克隆或全双工数字人语料必须在元数据中记录<strong>可审计的授权来源</strong>（公域 CC0、可商用 CC-BY 署名清单、或签署明确 AI 合成授权的商业棚录合同），并为删除权（如 GDPR / 声音撤回请求）保留说话人哈希索引，杜绝未经授权抓取特定个人播客用于声纹克隆。</li>
+</ol>
+<blockquote>
+<p><strong>商用数据入库硬门禁</strong>：任何未填清 <code>code</code>、<code>teacher_weights</code>、<code>raw_audio_split</code>、<code>consent_proof</code> 四层字段的语料分片，或命中 <code>NC</code> / <code>ND</code> / <code>GPL-3.0</code> / <code>AGPL-3.0</code> / <code>LDC-Academic</code> 的记录，都应在构建 <code>.tar</code> 分片前由自动化脚本硬拦截（可运行门禁源码见 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2 §3.1</a>）。</p>
+</blockquote>
+<hr />
+<h2 id="sec-10a-3">10a.3 工业级野生音频清洗漏斗与流式打包基础设施</h2>
+<p>干净的棚录朗读数据集早已无法支撑野外播客、嘈杂车载与多人打断对话的泛化需求。2024～2026 年的语音基础模型竞争，很大程度上是<strong>自动化野生音频清洗漏斗</strong>与<strong>零浪费流式数据加载层</strong>的工程竞赛。</p>
+<h3 id="sec-10a-3-1">10a.3.1 六阶段野生音频清洗架构</h3>
+<p>从互联网播客、访谈与视频中采集的原始音轨充斥着背景音乐、多人重叠抢话、低信噪比环境噪声、损坏封装与转写幻觉死循环。开源于 Amphion 的 <strong>Emilia-Pipe</strong>（<code>arXiv:2407.05361</code>）及其长音频演进版 <strong>Emilia2</strong>（<code>arXiv:2611.13614</code>）确立了工业级六阶段清洗漏斗：</p>
+<ol>
+<li><strong>格式与响度标准化（<code>S1</code>）</strong>：将异构封装与有损编解码统一解码为 <strong>24 kHz 单声道 WAV</strong>（立体声空间预训练则保留 <strong>48 kHz 双声道</strong>，如 <code>YODAS v3</code>），执行综合响度归一化（<code>-23 LUFS</code>）并剔除损坏、截断或严重削波（clipping $\ge 0.1\%$）文件。</li>
+<li><strong>音乐与人声源分离（<code>S2</code>）</strong>：调用高性能人声分离模型——如 <strong>BS-RoFormer</strong>（Lu et al., <code>arXiv:2309.02612</code>）或 UVR 人声分离族——剥离背景配乐（BGM）与片头音效。此步能以极低的时长损耗，挽救大批原本因背景音乐拉低信噪比的高价值自发口语。</li>
+<li><strong>说话人日志与去串音（<code>S3</code>）</strong>：采用商业洁净的 <strong><code>Streaming Sortformer v2</code></strong>（Medennikov et al., <code>arXiv:2507.18446</code>，CC-BY-4.0）或 <strong><code>pyannote.audio</code></strong>（Bredin et al., <code>arXiv:1911.01255</code>，3.1 版为 MIT）切分单说话人纯净段，淘汰多人重度重叠片段；全双工双轨语料（如 <code>DuplexChat</code>）则在此阶段分离双声道并校验串音残留。</li>
+<li><strong>细粒度语音活动检测切片（<code>S4</code>）</strong>：沿自然语流停顿将长录音切分为 <strong>3～30 秒</strong>的短训练窗（或面向长程播客的 1～5 分钟长窗），剥离首尾过长静音与无语义语气碎片，稳定下游批处理长度分布。</li>
+<li><strong>无参考声学质量硬门槛（<code>S5</code>）</strong>：使用无参考语音质量评估器 <strong>DNSMOS</strong>（Reddy et al., <code>arXiv:2010.15258</code> / P.835 <code>arXiv:2110.01763</code>）与 <strong>UTMOS</strong>（Saeki et al., <code>arXiv:2204.02152</code>）联合信噪比门槛淘汰劣质片段，工业预训练常规卡线为 <strong>$\mathrm{DNSMOS\ OVRL} \ge 3.0$</strong> 与 <strong>$\mathrm{SNR} \ge 10\text{–}15\ \mathrm{dB}$</strong>。</li>
+<li><strong>多 ASR 交叉验证与幻觉过滤（<code>S6</code>）</strong>：利用 <strong>WhisperX</strong>（Bain et al., <code>arXiv:2303.00747</code>）结合词级强制对齐执行批量多语转写；对高价值商业集可并行运行双引擎（如 Whisper 与 CTC/TDT 模型）比对分歧率，拦截 Whisper 在静音段常见的复读幻觉与异常字符语速离群点。</li>
+</ol>
+<p>为定量核算百万小时语料清洗后的有效规模与纯度，记原始抓取总时长为 $H_0$，第 $k \in \{1,\dots,6\}$ 阶段留存集合为 $\mathcal{S}_k \subseteq \mathcal{S}_{k-1}$，阶段条件通过时长比为 $r_k$，真实干净可用指示量为 $c_i \in \{0, 1\}$，则最终有效时长 $H_{\mathrm{clean}}$ 与残余噪声污染率 $\mathrm{Contam}_6$ 写为：</p>
+<p id="eq-10a-3" class="equation-anchor">$$
+H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
+\mathrm{Contam}_6 = 1 - \frac{1}{|\mathcal{S}_6|}\sum_{i \in \mathcal{S}_6} c_i
+\tag{10a-3}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-3">式 (10a-3)</a> 说明级联漏斗的产出呈乘性衰减：即使每一级保留 85%，六级串联后也会落到 $0.85^6 \approx 37.7\%$。正因如此，生产管线按<a class="fig-ref" href="#fig-55">图 55</a> 与<a class="fig-ref" href="#fig-122">图 122</a> 所示先执行廉价声学门槛（<code>S5</code> DNSMOS）再运行重算力多引擎转写（<code>S6</code> ASR/WER）；而在配套数值核 <a href="../codes/chapters/ch11/core/data_curriculum_mixer.py"><code>data_curriculum_mixer.py</code></a> 与 <code>E11-05</code> 阈值扫描中，为隔离 DNSMOS 帕累托曲线则按 ASR→DNSMOS 顺序求值——因乘积 $\prod_{k=1}^{6} r_k$ 满足交换律，两者的最终联合留存时长与纯度完全等价。</p>
+<h3 id="sec-10a-3-2">10a.3.2 含噪感知代理的产出率-纯度拐点</h3>
+<p>遵循全书评测红线二：<strong>DNSMOS 与 UTMOS 均是真实人类听感质量的含噪代理预测器</strong>。设片段 $i$ 的真实听感质量为 $q_i$，代理预测观测值为 $\hat{q}_i = q_i + \epsilon_i$，其中代理噪声满足 $\epsilon_i \sim \mathcal{N}(0, \sigma_q^2)$，典型值 $\sigma_q \approx 0.18$。</p>
+<p>在门槛 $\tau$ 下，任意片段通过闸门的概率由标准正态累积分布 $\Phi(\cdot)$ 给出；设进入 <code>S5</code> 声学质量门槛前的真实干净先验占比为 $\pi_c$，则留存精确度 $\mathrm{Prec}(\tau)$ 遵循贝叶斯后验关系：</p>
+<p id="eq-10a-4" class="equation-anchor">$$
+\begin{aligned}
+P(\hat{q}_i \ge \tau \mid q_i) &= \Phi\!\left(\frac{q_i - \tau}{\sigma_q}\right), \quad
+\mu_y(\tau) \triangleq \mathbb{E}\!\left[\Phi\!\left((q - \tau)/\sigma_q\right) \mid c = y\right],\ y \in \{0, 1\}, \\
+\mathrm{Prec}(\tau) &= \frac{\pi_c\,\mu_1(\tau)}{\pi_c\,\mu_1(\tau) + (1 - \pi_c)\,\mu_0(\tau)}
+\end{aligned}
+\tag{10a-4}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-4">式 (10a-4)</a> 解释了为何不能盲目把 DNSMOS 阈值抬到 <code>3.8</code> 以上：当 $\tau$ 逼近分布右尾时，虽然分子与分母的比值 $\mathrm{Prec}(\tau)$ 接近 100%，但分子自身的绝对留存率呈高斯尾指数暴跌，而且会系统性误杀富含戏剧化停顿、气声、笑声或低沉嗓音的高表现力说话人。</p>
+<p>下图整合了第 11 章零 GPU 实验 <code>E11-04</code> 与 <code>E11-05</code> 在 4,000 条异构野生音频（原始 15.22 h，代理噪声 $\sigma_q = 0.18$）上的完整漏斗轨迹与 DNSMOS 阈值扫描曲线：</p>
+<figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures/fig55_ch11_emilia_data_funnel.png" title="点击查看原尺寸图"><img alt="图55 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、纯度跃升与 DNSMOS 阈值权衡曲线" src="../figures/fig55_ch11_emilia_data_funnel.png" /></a><figcaption>图55 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、纯度跃升与 DNSMOS 阈值权衡曲线</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-55">图 55</a> 时，请重点观察两个工程拐点。其一，左图 <code>S2</code> 源分离几乎未损耗有效时长（存活率仍保持 <code>92.47%</code>），却把均值 SNR 从 <code>13.10 dB</code> 瞬间推高至 <code>16.26 dB</code>，六级串联后残余污染率从 <code>49.20%</code> 压低至 <code>1.43%</code>（留存 <code>36.24%</code> 时长，详表见第 11 章 <code>E11-04</code>）。</p>
+<p>其二，右图扫描 DNSMOS 门槛显示：从 <code>2.5</code> 升至 <code>3.0</code> 仅损失 <code>3.52</code> 个百分点时长，就把干净纯度从 <code>93.89%</code> 拉高至 <code>98.57%</code>；若继续苛求至 <code>3.5</code> 或 <code>4.0</code>，时长留存骤跌至 <code>21.65%</code> 乃至 <code>4.15%</code>。因此工业界普遍将 <strong><code>DNSMOS &gt;= 3.0</code></strong> 锁定为预训练拐点，仅在最终精品 TTS 微调时再上调至 <code>3.5+</code>。</p>
+<h3 id="sec-10a-3-3">10a.3.3 顺序分片流式加载、动态分桶与无填充序列打包</h3>
+<p>清洗完的百万小时音频对应数十至数百 TB 存储体积。若继续使用随机 POSIX 散文件读取与固定批大小补零，集群会立即遭遇文件索引耗尽（inode exhaustion）与重尾时长引发的二次方注意力算力浪费。</p>
+<p>工业音频基础设施以三层协同消除上述瓶颈，配套源码见 <code>HB-03 §4.2</code>，定量推导与实验见第 11 章 §11.2.3 式 <code>(11-8)</code> 与 <code>E11-07</code>：</p>
+<ul>
+<li><strong>顺序分片流式存储（<code>WebDataset</code> / <code>Lhotse</code> Shar）</strong>：<strong>Lhotse</strong>（Żelasko et al., <code>arXiv:2110.12561</code>）将数千条音频切片与 JSONL 元数据打进连续 <code>.tar</code> 顺序分片，经对象存储或本地 NVMe 线性流式预取，彻底消除百万散文件随机寻道延迟。</li>
+<li><strong>时长感知动态分桶（<code>DynamicCutSampler</code>）</strong>：按音频时长分位数分桶，并在同桶内动态累加至固定总时长上限 <code>max_duration</code>（如 180～300 s/卡），同时维护可断点续训的采样器状态以应对抢占式节点。在 <code>E11-07</code> 实测中，8 桶动态采样即可把填充浪费从 <code>68.49%</code> 压至 <code>20.21%</code>（注意力加速 <code>3.87×</code>）。</li>
+<li><strong>块对角无泄漏序列打包（FlashAttention <code>varlen</code>）</strong>：将多条音频与文本对话首尾拼接成满载长窗（8k～32k 词元），经 <code>cu_seqlens</code> 传递分段边界并同步重置旋转位置编码，将填充浪费压至 <code>0.90%</code>、释放 <code>6.53×</code> 自注意力算力，且跨样本注意力泄漏保持精确为零。</li>
+</ul>
+<hr />
+<h2 id="sec-10a-4">10a.4 声学去重、基准防污染、音画同步与合成退化防线</h2>
+<p>在文本大模型预训练中，MinHash 去重与评测集去污已是默认标配；然而音频领域长期忽视了四类更具破坏力的数据病理：<strong>跨平台搬运音频的声学近重复</strong>、<strong>同一说话人横跨训练与测试集的隐性泄露</strong>、<strong>音画错位视频污染多模态对齐</strong>，以及<strong>多代合成 TTS 语料诱发的韵律塌缩</strong>。本节建立完整的定量防线。</p>
+<h3 id="sec-10a-4-1">10a.4.1 大规模声学 MinHash LSH 去重与说话人互斥防污染</h3>
+<p>互联网播客切片、有声书镜像与短视频配音在跨平台传播中常被重新编码（MP3/AAC/Opus）、微调语速或截头去尾，导致原始波形 MD5 或文本转写精确匹配几乎全部漏检。工业音频去重必须落到<strong>抗压缩编码的声学表示层</strong>。</p>
+<p>现代音频管线并行运行两条声学指纹通道：其一面向精确/近似录音搬运，提取低维频谱峰值指纹（如 Chromaprint / 时频局部极大值散列）；其二面向跨语速、跨通道与语义级近重复，将离散 SSL 或神经编解码器首层语义词元（12.5～25 Hz）切分为长度为 $n$ 的重叠词元切片（$n$-gram shingles，常用 $n = 4$），再施加 <strong>MinHash 局部敏感哈希（LSH）</strong> 分带索引。</p>
+<p>设两段音频切片集合的 Jaccard 相似度为 $s \in [0, 1]$，MinHash 签名总长度为 $K = b \cdot r$（划分为 $b$ 个频带，每带含 $r$ 行哈希）。两段音频至少在一个频带内完全碰撞、从而被召回判重或标记为疑似污染的精确概率，以及 S 形跃迁拐点阈值 $s^*$ 为：</p>
+<p id="eq-10a-5" class="equation-anchor">$$
+P_{\mathrm{hit}}(s; b, r) = 1 - \left(1 - s^r\right)^b, \qquad
+s^* \approx \left(\frac{1}{b}\right)^{1/r}
+\tag{10a-5}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a> 让工程师能够精确雕刻去重与防污染的召回曲线。例如在 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2 §3.1</a> 的生产配方中，取 128 维哈希签名为 $b = 16$ 带、每带 $r = 8$ 行：拐点落在 $s^* \approx 16^{-1/8} = 2^{-1/2} \approx 0.7071$。</p>
+<p>代入<a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a> 可验证陡峭的带通特性：对高度相似的搬运片段（$s = 0.85$），碰撞召回率高达 <strong><code>99.38%</code></strong>；而对普通无关口语（$s = 0.30$），误碰撞概率仅约 <strong><code>0.105%</code></strong>（千分之一量级），既堵死近重复冗余记忆，又避免大规模误杀正常语音。</p>
+<p>与库内去重同样关键的是<strong>基准防污染（Benchmark Contamination Defense）</strong>，必须在两层同时布防：</p>
+<ol>
+<li><strong>片段级评测指纹库拦截</strong>：预先将 <code>LibriSpeech</code>、<code>VoxPopuli</code>、<code>GigaSpeech test</code>、<code>Seed-TTS-Eval</code>、<code>MMAU</code>、<code>VoiceBench</code> 与 <code>AudioSet</code> 评测集全部写入只读 LSH 频带表（<code>eval_bands</code>），凡命中碰撞的野生音频片段一律剥离。</li>
+<li><strong>说话人互斥切分（Speaker-Disjoint Splitting）</strong>：对于零样本 TTS、说话人验证与临床语音评估，即便转写文本完全不同，只要同一说话人同时出现在训练集与测试集，模型就会凭音色记忆虚高指标。因此必须在入库阶段计算说话人嵌入余弦相似度（如 WavLM/ECAPA-TDNN），按说话人聚类图执行严格连通分量切分。</li>
+</ol>
+<h3 id="sec-10a-4-2">10a.4.2 音画时空同步过滤与通用音频再标注</h3>
+<p>迈向四模态（图文音视）联合预训练时，直接抓取的网页视频往往存在三类严重失配：配音与口型错位超过半秒、画外音（解说员/背景音乐）与当前镜头毫无关联，以及长视频跨镜头剪辑破坏因果连贯性。</p>
+<p>工业音视频清洗流水线在切分原始视频时，首先用镜头边界检测（如 PySceneDetect）将连续视频切为单一语义镜头，避免跨越硬切镜头的音画片段污染时空位置编码。随后利用专用音画同步打分模型——如经典口型对齐 <strong>SyncNet</strong> 与面向稀疏通用音视频线索的 <strong>Synchformer</strong>（Iashin et al., <code>arXiv:2401.16423</code>）——在候选时延窗口 $[-\tau_{\max}, \tau_{\max}]$ 内检索峰值对齐偏移量 $\Delta\hat{\tau}$ 与同步显著度边距：</p>
+<p id="eq-10a-6" class="equation-anchor">$$
+\begin{aligned}
+S(\Delta\tau) &= \frac{1}{T}\sum_{t=1}^{T} \frac{\langle \mathbf{v}_t, \mathbf{a}_{t+\Delta\tau}\rangle}{\|\mathbf{v}_t\|_2\,\|\mathbf{a}_{t+\Delta\tau}\|_2}, \\
+\Delta\hat{\tau} &= \arg\max_{\Delta\tau \in [-\tau_{\max}, \tau_{\max}]} S(\Delta\tau), \qquad
+\mathrm{SyncMargin} = S(\Delta\hat{\tau}) - \operatorname{median}_{\tau} S(\tau)
+\end{aligned}
+\tag{10a-6}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-6">式 (10a-6)</a> 同时完成两项过滤：第一，依据全书统一的 <strong>ITU-R BT.1359</strong> 广播同步窗——定义 $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$，详见第 4 章 §4.3.2 与第 8 章 §8.3.1——仅保留偏移量落入该窗口或经平移校正的视频片段。</p>
+<p>第二，若整条曲线平坦（$\mathrm{SyncMargin}$ 低于设定阈值），则表明音轨极可能属于脱离画面的旁白或纯配乐，应将其路由至纯音频理解分片，而非送入强同步音视频生成训练集。</p>
+<p>在通用环境声与音效分片上，还须直面 <strong><code>AudioSet</code> 链接衰减与弱标签噪声</strong>。原始 <code>AudioSet</code> 的 YouTube 音源在 2026 年已有逾 15%～25% 失效，且粗粒度本体标签缺少声学事件顺序与空间细节。现代方案采用<strong>强多模态字幕模型再标注 + CLAP 跨模态一致性核验</strong>，代表路线包括 <code>AudioSetCaps</code>（<code>arXiv:2411.18953</code>）与 <code>Qwen3-Omni-Captioner</code>，并同步过滤视觉诱导幻觉，避免仅凭画面物体臆造音轨中不存在的声响。</p>
+<h3 id="sec-10a-4-3">10a.4.3 递归合成数据模型塌缩与韵律同质化防线</h3>
+<p>由于真实世界缺乏大规模“语音助手多轮问答”与“自然打断恢复”录音，2024～2026 年的 SFT 与持续预训练广泛引入 TTS 合成语音（如 <code>VoiceAssistant-400K</code>、Moshi 2 万小时合成对话与 <code>GLM-4-Voice</code> 词元合成流）。但 Shumailov 等人（<em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>）关于<strong>递归合成数据模型塌缩（Model Collapse）</strong>的理论与实证，在音频领域表现得尤为尖锐。</p>
+<p>语音是一种高维连续风格分布：基频（$f_0$）动态范围、语速微波动、气口停顿与非言语笑叹位于分布的长尾。每次用温度偏低（或带 Top-$p$ / 分类器无关引导截断）的 TTS 采样生成下一代训练语料，都会施加一个小于 1 的解码方差收缩因子 $\gamma_{\mathrm{dec}} \in (0, 1)$ 以及有限样本抽样缩减 $(1 - 1/n_{\mathrm{eff}})$。</p>
+<p>设原始真人语音的韵律方差为 $\sigma_0^2$，每代训练语料中混入比例为 $\rho_{\mathrm{real}} \in [0, 1]$ 的<strong>真实人类锚定语音</strong>与比例 $1 - \rho_{\mathrm{real}}$ 的上代合成语音，则第 $g$ 代模型的期望韵律方差演化与渐近不动点闭式解为：</p>
+<p id="eq-10a-7" class="equation-anchor">$$
+\begin{aligned}
+\mathbb{E}\!\left[\sigma_g^2\right] &= \rho_{\mathrm{real}}\,\sigma_0^2 + (1 - \rho_{\mathrm{real}})\,\gamma_{\mathrm{dec}}\!\left(1 - \frac{1}{n_{\mathrm{eff}}}\right)\mathbb{E}\!\left[\sigma_{g-1}^2\right], \\
+\sigma_\infty^2 &= \frac{\rho_{\mathrm{real}}}{1 - (1 - \rho_{\mathrm{real}})\,\gamma_{\mathrm{dec}}\!\left(1 - 1/n_{\mathrm{eff}}\right)}\,\sigma_0^2
+\end{aligned}
+\tag{10a-7}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-7">式 (10a-7)</a> 给出两条极具警示意义的极限推论：</p>
+<ul>
+<li><strong>纯合成闭环必致韵律归零（$\rho_{\mathrm{real}} = 0$）</strong>：记有效衰减率 $\alpha = \gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) \lt  1$，则 $\mathbb{E}[\sigma_g^2] = \alpha^g \sigma_0^2 \to 0$。即便单代仅收缩 <code>15%</code>（$\alpha = 0.85$），迭代 10 代后韵律方差便只剩原始真人的 <code>19.7%</code>，模型语音退化为千篇一律的“播音腔机器人”。</li>
+<li><strong>真实人声锚定守住方差底线（$\rho_{\mathrm{real}} > 0$）</strong>：只要每代强制混入固定比例的真人自发口语锚定集（工程推荐 <strong>$\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$</strong>），并设置合成采样温度与多说话人音色多样性下限（避免单一默认声音垄断），系统便收敛至严格大于零的稳态方差 $\sigma_\infty^2$，既享受合成数据在指令覆盖上的规模红利，又锁住自然人类韵律长尾。</li>
+</ul>
+<hr />
+<h2 id="sec-10a-5">10a.5 四模态（图文音视）全模态联合预训练与防遗忘调度</h2>
+<p>完成数据清洗、去重防污与许可门禁后，下一个决定性问题是<strong>训练课程与多模态梯度编排</strong>：如何在同一主干中同时接入文本、图像、音频与视频四类速率相差两个数量级的流，使模型既涌现跨模态理解与发声，又守住原生文本数学与代码能力。</p>
+<h3 id="sec-10a-5-1">10a.5.1 五阶段渐进预训练课程与旗舰全模态蓝图</h3>
+<p>2024～2026 年的工业实践早已告别“冻结编码器 + 简单投影微调”的单阶段硬拼接，收敛为<strong>逐级解冻、先理解后发声、先似然后对齐</strong>的五阶段标准课程。下图浓缩了五个阶段的参数冻结边界、损失掩码切换与反遗忘防线：</p>
+<figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures/fig122_concept_five_stage_training.png" title="点击查看原尺寸图"><img alt="图122 五阶段多模态训练课程与反遗忘防线全局架构概念图" src="../figures/fig122_concept_five_stage_training.png" /></a><figcaption>图122 五阶段多模态训练课程与反遗忘防线全局架构概念图</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-122">图 122</a> 时，请沿着自左向右的五个阶段追踪预训练到后训练的分工边界（本章主讲阶段 1～3 的预训练课程，阶段 4～5 的 SFT、偏好优化与强化学习承接于 <a href="11_pretraining-data-rl.html">第 11 章</a>）：</p>
+<ol>
+<li><strong>阶段 1（编码器—投影器对齐热身）</strong>：完全冻结预训练文本 LLM 主干，仅训练音频编码器、视觉编码器与跨模态投影适配器。数据以大规模 ASR、音频字幕与图文对为主，损失仅在文本词元上计算，消除随机投影器在初期以剧烈梯度震碎语言主干的风险。</li>
+<li><strong>阶段 2（四模态交错持续预训练）</strong>：解冻语言主干（或经稀疏 MoE / MoLoRA 路由参数），混入无监督音频、音视频同步流、交错音文流与 <strong>45%～55% 纯文本回放</strong>，并逐步将上下文窗从 8k 扩展至 32k、256k 乃至百万词元级（如 Gemini 1.5/2.5 与 Qwen3.5-Omni）。</li>
+<li><strong>阶段 3（Talker 与声学编解码器语言模型预训练）</strong>：面向原生语音输出模型，在冻结或解耦 Thinker 的前提下独立训练 Talker 或深度 Transformer，学习从语义隐状态或内部独白自回归生成离散声学码本。</li>
+<li><strong>阶段 4～5（多模态/全双工 SFT 与偏好/强化对齐）</strong>：进入第 11 章范畴——先以指令微调建立交互规范与轮次切分，再通过离线偏好优化、可验证强化学习与 Rubric 生成式奖励音频 RLHF 校准推理深度与自然韵律。</li>
+</ol>
+<p>下表对照十一家代表性开源与闭源旗舰全模态系统的经核验预训练配方（完整系统架构归口第 4 章，此处聚焦预训练数据规模、模态编排与防遗忘机制）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（代表系统与核验出处 / 预训练规模与阶段 1～3 课程设计）"><table>
+<thead>
+<tr>
+<th scope="col">代表系统与核验出处</th>
+<th scope="col">预训练规模与阶段 1～3 课程设计</th>
+<th scope="col">多模态交错与防遗忘核心机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Moshi</strong>（<code>2410.00037</code>）</td>
+<td>阶段 1：700 万 h 无监督音频 + <strong>50% 纯文本回放</strong>；阶段 2：日志多流模拟</td>
+<td>内部独白时间对齐文本前缀 + 高比例纯文本回放</td>
+</tr>
+<tr>
+<td><strong>GLM-4-Voice</strong>（<code>2412.02612</code>）</td>
+<td>GLM-4-9B 持续预训练至 <strong>1T 词元</strong>，融合无监督语音与合成音文交错流</td>
+<td>轻量文本到词元合成器直接生成离散语音流，免去声码器开销</td>
+</tr>
+<tr>
+<td><strong>Gemini 1.5 / 2.5</strong>（<code>2403.05530</code> / <code>2507.06261</code>）</td>
+<td>原生四模态稀疏 MoE 联合预训练，支持 <strong>1M～2M 长上下文</strong>（~11–19 h 音频）</td>
+<td>端到端原生音频词元入出，单窗音频大海捞针检索 &gt;99%</td>
+</tr>
+<tr>
+<td><strong>VITA-1.5 / Ola</strong>（<code>2501.01957</code> / <code>2502.04328</code>）</td>
+<td>渐进式跨模态接入（文本+图像 → 补齐视频 → 融入语音）</td>
+<td>分阶段渐进对齐抑制多模态早期梯度打架</td>
+</tr>
+<tr>
+<td><strong>Phi-4-Multimodal</strong>（<code>2503.01743</code>）</td>
+<td>严格冻结 3.8B 文本主干；阶段 1 用约 <strong>200 万 h</strong> 8 语种 ASR 训编码器与 $\mathrm{LoRA}_A$</td>
+<td><strong>MoLoRA</strong> 模态专属路由，数学上保证纯文本退化为零</td>
+</tr>
+<tr>
+<td><strong>Qwen2.5-Omni</strong>（<code>2503.20215</code>）</td>
+<td>逾 <strong>1.2T 多模态词元</strong>（约 300B 音频、100B 音视频）；对齐 → 全参交错 → 32k 长窗</td>
+<td>Thinker–Talker 双系统隔离高帧率声学残差梯度</td>
+</tr>
+<tr>
+<td><strong>Kimi-Audio</strong>（<code>2504.18425</code>）</td>
+<td>逾 <strong>1,300 万 h</strong> 语音、音乐与环境声；单模态 → 音文映射 → 音文交错三子阶段</td>
+<td>12.5 Hz 离散语义词元叠加连续 Whisper 声学特征混合预训练</td>
+</tr>
+<tr>
+<td><strong>Qwen3-Omni</strong>（<code>2509.17765</code>）</td>
+<td>文本优先加四模态混合预训练（保单模态零掉分）；16 码本流式 Talker 与 MTP</td>
+<td>30B-A3B 稀疏 MoE 路由分离文本与声学容量（具体词元数论文未公开）</td>
+</tr>
+<tr>
+<td><strong>Qwen3.5-Omni</strong>（<code>2604.15804</code>）</td>
+<td>3:1 Gated DeltaNet 混合注意力 MoE；支持 <strong>256K</strong> 长视听上下文</td>
+<td><strong>ARIA 自适应速率交错对齐</strong>，抑制异速率文本/语音吞字与停顿</td>
+</tr>
+<tr>
+<td><strong>Fun-Audio-Chat / MiMo-Audio</strong>（<code>2512.20156</code> / <code>2512.23808</code>）</td>
+<td>MiMo-Audio 跨 <strong>1 亿 h</strong>（阶段 2 约 <strong>5T 词元</strong>，2.6T 文本 : 2.4T 音频）；Fun-Audio-Chat 5 Hz 双分辨率</td>
+<td>跨越亿小时与 5～6.25 Hz 低帧率阈值后涌现音频少样本 ICL</td>
+</tr>
+<tr>
+<td><strong>MiniCPM-o 4.5</strong>（<code>2604.27393</code>）</td>
+<td>9B 端侧全双工视听联合训练（SigLIP2 + Whisper-medium + Qwen3-8B + CosyVoice2）</td>
+<td>1 Hz 视听时分复用分片（TDM）统一实时看听双工时钟</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-10a-5-2">10a.5.2 四模态词元预算、损失重加权与 ARIA 自适应速率交错</h3>
+<p>在四模态（文本、图像、音频、视频）联合批次里，一个极易被忽视的数值陷阱是<strong>密集视频流引发的梯度霸权</strong>。设一段 10 秒对话视频：文本转写仅约 35 词元；12.5 Hz 音频占 125 词元；若按 2 fps 采样视频且每帧占 256 视觉词元，视觉流瞬间吞掉 <code>5,120</code> 词元——占整条序列的 <strong>97%</strong>。</p>
+<p>若直接对所有词元按等权平均计算自回归交叉熵，单步反向传播梯度几乎全部被静态视频背景补丁占据，文本逻辑与稀疏声学事件在优化中被彻底淹没。</p>
+<p>现代全模态预训练因此引入<strong>模态均衡损失重加权</strong>：设各模态 $m \in \{\mathrm{txt}, \mathrm{img}, \mathrm{aud}, \mathrm{vid}\}$ 的当前批有效词元集合为 $\mathcal{I}_m$（词元数 $N_m = |\mathcal{I}_m|$），仅对批内活跃模态 $\mathcal{M}_{\mathrm{act}}$（满足 $N_m > 0$，避免缺失模态引发 $0^{-\gamma}$ 奇异）求和，目标优先级权重为 $\omega_m$，长度衰减指数为 $\gamma \in [0, 1]$：</p>
+<p id="eq-10a-8" class="equation-anchor">$$
+\begin{aligned}
+\mathcal{L}_{\mathrm{omni}}(\theta) &= \sum_{m \in \mathcal{M}_{\mathrm{act}}} \frac{\omega_m}{Z_{\mathrm{omni}}\, N_m^{\gamma}} \sum_{t \in \mathcal{I}_m}\bigl(-\ln \pi_\theta(x_t \mid x_{\lt t})\bigr), \\
+\mathcal{M}_{\mathrm{act}} &= \{m \in \{\mathrm{txt}, \mathrm{img}, \mathrm{aud}, \mathrm{vid}\} : N_m > 0\}, \quad
+Z_{\mathrm{omni}} = \sum_{m \in \mathcal{M}_{\mathrm{act}}} \omega_m\, N_m^{1 - \gamma}
+\end{aligned}
+\tag{10a-8}
+$$</p>
+<p>检验<a class="eq-ref" href="#eq-10a-8">式 (10a-8)</a> 的两个极限：当 $\gamma = 0$ 时退化为全局词元等权平均，长视频主导梯度；当 $\gamma = 1$ 时每类活跃模态先按自身词元数独立归一化再按 $\omega_m$ 加权，确保 35 个文本词元与 5,120 个视频词元享有可控的梯度配额。工业实践通常取 $\gamma \in [0.5, 1.0]$ 并配合空间池化将视频压至 64～128 词元/帧。</p>
+<p>在语音与文本的流式交错对齐上，<strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）针对固定比例交错（例如死板按“1 个文本词元配 4 个音频词元”）在快慢语速切换时诱发吞字与卡顿的缺陷，提出<strong>自适应速率交错对齐（Adaptive Rate Interleaving Alignment，ARIA）</strong>。</p>
+<p>设音频编解码帧率为 $f_r$（Hz，同<a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a>），第 $k$ 个局部语义块包含的文本子词数为 $n_{\mathrm{txt}}(k) \triangleq \Delta w_k \ge 1$，瞬时语速为 $r_{\mathrm{spk}}(k)$（词元/秒），则 ARIA 先将瞬时交错比裁剪至安全区间 $[\rho_{\min}, \rho_{\max}]$，再动态分配声学块长度 $n_{\mathrm{aud}}(k)$：</p>
+<p id="eq-10a-9" class="equation-anchor">$$
+\begin{aligned}
+\rho_{\mathrm{interleave}}(k) &= \operatorname{clip}\!\left(\frac{f_r}{r_{\mathrm{spk}}(k)},\, \rho_{\min},\, \rho_{\max}\right), \\
+n_{\mathrm{aud}}(k) &= \left\lceil \rho_{\mathrm{interleave}}(k)\, n_{\mathrm{txt}}(k) \right\rceil, \qquad n_{\mathrm{txt}}(k) \triangleq \Delta w_k
+\end{aligned}
+\tag{10a-9}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-9">式 (10a-9)</a> 让交错边界随说话人真实停顿、急促连读与中英混读语速自适应伸缩，同时用上下界 $[\rho_{\min}, \rho_{\max}]$ 封堵极长静音导致的流式解码超时，从预训练源头稳定了流式 Talker 的发声节律。</p>
+<h3 id="sec-10a-5-3">10a.5.3 文本回放帕累托膝点、温度配比与防遗忘上界</h3>
+<p>进入阶段 2 全参数持续预训练后，团队每天都要决策两项核心数据调度超参：<strong>多域混合温度 $T_{\mathrm{mix}}$</strong> 与 <strong>纯文本回放占比 $\rho_{\mathrm{txt}}$</strong>。</p>
+<p>当音频批次占比 $1 - \rho_{\mathrm{txt}}$ 持续驱动参数沿跨模态干扰梯度 $\bar{g}_{a\to t}$ 偏移，而纯文本回放占比 $\rho_{\mathrm{txt}}$（恢复刚度 $\kappa_{\mathrm{rep}}$）与参数隔离正则项 $\mu_{\mathrm{iso}}$（如 MoLoRA 冻结占比或稀疏专家路由隔离度）将其拉回原始语言流形时，纯文本损失漂移满足上界约束：</p>
+<p id="eq-10a-10" class="equation-anchor">$$
+\Delta \mathcal{L}_{\mathrm{txt}}
+\le \frac{1 - \rho_{\mathrm{txt}}}{\rho_{\mathrm{txt}}\,\kappa_{\mathrm{rep}} + \mu_{\mathrm{iso}}}\,\bar{g}_{a\to t}^{2}
++ \beta_{\mathrm{anchor}}\, D_{\mathrm{KL}}\!\left(\pi_\theta(\cdot \mid \mathbf{X}_t)\,\|\,\pi_0(\cdot \mid \mathbf{X}_t)\right)
+\tag{10a-10}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-10">式 (10a-10)</a> 中，$\pi_\theta$ 与 $\pi_0$ 分别为当前持续预训练策略与初始冻结文本基座，$\mathbf{X}_t$ 为纯文本锚定回放批次，$\beta_{\mathrm{anchor}} \ge 0$ 为 KL 锚定权重系数。</p>
+<p>该式揭示了五大反遗忘防线的代数统一性：若开启完全参数隔离（MoLoRA，$\mu_{\mathrm{iso}} \to \infty$），纯文本漂移严格归零；若进行全参数解冻（$\mu_{\mathrm{iso}} = 0$），则必须维持足够高的纯文本回放 $\rho_{\mathrm{txt}}$，或通过 <strong>DiVA</strong>（<code>arXiv:2410.02678</code>）与 <strong>DeSTA2.5-Audio</strong>（<code>arXiv:2507.02768</code>）等自生成上下文蒸馏直接压低 KL 漂移项。</p>
+<p>下图左栏展示五域预训练语料的温度缩放混合曲线（算法核同第 11 章 <code>E11-01</code>），右栏直接绘制 <code>E11-02</code> 的文本回放闭式动力学，直观标定出预训练数据配比的两大工程膝点：</p>
+<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures/fig54_ch11_multistage_curriculum_mix.png" title="点击查看原尺寸图"><img alt="图54 温度缩放多域语料混合比例、低资源过采样倍增与文本回放防语音税动力学曲线" src="../figures/fig54_ch11_multistage_curriculum_mix.png" /></a><figcaption>图54 温度缩放多域语料混合比例、低资源过采样倍增与文本回放防语音税动力学曲线</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-54">图 54</a> 时，左图以五域语料原始占比 <code>[50%, 25%, 15%, 8%, 2%]</code> 演示温度缩放采样 $p_d \propto N_d^{1/T_{\mathrm{mix}}}$：仅占 <code>2.0%</code> 的稀缺方言在 $T_{\mathrm{mix}} = 2$ 时平滑抬升 <strong><code>3.5×</code></strong> 至 <strong><code>7.0%</code></strong>，在 $T_{\mathrm{mix}} = 3$ 时进一步抬升 <strong><code>5.1×</code></strong> 至 <strong><code>10.2%</code></strong>（同时避免 $T_{\mathrm{mix}} \ge 5$ 诱发小语料多轮重复死记）。</p>
+<p>第 11 章配套课堂实验 <code>E11-01</code> 则采用四域算例，将 <code>1.031%</code> 稀缺方言在 $T_{\mathrm{mix}} = 2$ 时抬升 <code>5.69×</code> 至 <code>5.869%</code>。</p>
+<p>右图把文本准确率、音频准确率与双模态调和均值叠绘在同一横轴 $\rho_{\mathrm{txt}}$ 上：零回放（$\rho_{\mathrm{txt}} = 0$）使文本准确率暴跌 <code>43.65</code> 个百分点；在 <strong><code>0.45～0.55</code></strong> 区间（峰值 $\rho^* = 0.55$）取得双模态帕累托最优，与 Moshi（50%）和 MiMo-Audio（52%）的万亿词元实测高度吻合。具体常微分闭式推导与 SFT 阶段微调配比，详见 <a href="11_pretraining-data-rl.html">第 11 章 §11.1</a>。</p>
+<hr />
+<h2 id="sec-10a-6">10a.6 零 GPU 手算工作例题、失效边界总账与实战衔接</h2>
+<h3 id="sec-10a-6-1">10a.6.1 三道零 GPU 手算工作例题</h3>
+<p>下列三道手算例题覆盖声学去重、清洗漏斗与四模态/合成退化预算，读者仅凭科学计算器或笔算即可复验：</p>
+<p><strong>工作例题 1（声学 MinHash LSH 参数整定，<a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a>）</strong>：团队计划用 $K = 128$ 维 MinHash 对 4-gram 语义词元执行去重与 <code>MMAU</code>/<code>VoiceBench</code> 评测集防污染，对比配置 A（$b = 16, r = 8$）与配置 B（$b = 32, r = 4$）在近重复样本（$s = 0.80$）与无关口语（$s = 0.30$）上的碰撞概率。</p>
+<ul>
+<li><strong>解</strong>：代入<a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a> $P_{\mathrm{hit}}(s; b, r) = 1 - (1 - s^r)^b$。</li>
+<li>配置 A（$s^* \approx 16^{-1/8} = 0.7071$）：当 $s = 0.80$ 时，$0.80^8 = 0.16777$，$P_{\mathrm{hit}} = 1 - (1 - 0.16777)^{16} = \mathbf{94.70\%}$；当 $s = 0.30$ 时，$0.30^8 = 6.561 \times 10^{-5}$，$P_{\mathrm{hit}} = \mathbf{0.105\%}$。</li>
+<li>配置 B（$s^* \approx 32^{-1/4} = 0.4204$）：当 $s = 0.80$ 时，$P_{\mathrm{hit}} > 99.99\%$；但当 $s = 0.30$ 时，$0.30^4 = 0.0081$，$P_{\mathrm{hit}} = 1 - (0.9919)^{32} = \mathbf{22.91\%}$，会误删超两成无辜语料。工程上常规库内去重首选配置 A，仅对极小评测防污表再辅以精确精排校验。</li>
+</ul>
+<p><strong>工作例题 2（百万小时级野生漏斗预算与 DNSMOS 代理误差，式 <a class="eq-ref" href="#eq-10a-3">(10a-3)</a>–<a class="eq-ref" href="#eq-10a-4">(10a-4)</a>）</strong>：某项目从公域合规渠道采集原始音频 $H_0 = 500{,}000\ \mathrm{h}$，各阶段条件通过比依次为 $r_1 = 0.95$、$r_2 = 0.97$、$r_3 = 0.76$、$r_4 = 0.75$、$r_5 = 0.78$、$r_6 = 0.88$。核算最终清洗产出时长，并计算真实质量 $q = 3.20$ 的优质带情绪样本在 $\sigma_q = 0.18$、门槛 $\tau = 3.0$ 与 $\tau = 3.5$ 下的误删概率。</p>
+<ul>
+<li><strong>解</strong>：按<a class="eq-ref" href="#eq-10a-3">式 (10a-3)</a> 连乘六级存活比：$0.95 \times 0.97 \times 0.76 \times 0.75 \times 0.78 \times 0.88 = 0.360535$，故 $H_{\mathrm{clean}} \approx \mathbf{180{,}268\ \mathrm{h}}$。</li>
+<li>按<a class="eq-ref" href="#eq-10a-4">式 (10a-4)</a>：在 $\tau = 3.0$ 时，标准化 $z = (3.20 - 3.0)/0.18 = +1.111$，通过率 $\Phi(1.111) = 86.67\%$（误删率仅 <code>13.33%</code>）；若盲目抬高至 $\tau = 3.5$，则 $z = (3.20 - 3.5)/0.18 = -1.667$，通过率骤降至 $\Phi(-1.667) = \mathbf{4.78\%}$（<strong><code>95.22%</code> 优质情绪样本遭误杀</strong>）。</li>
+</ul>
+<p><strong>工作例题 3（四模态梯度重平衡与合成韵律方差底线，式 <a class="eq-ref" href="#eq-10a-7">(10a-7)</a>–<a class="eq-ref" href="#eq-10a-8">(10a-8)</a>）</strong>：</p>
+<ul>
+<li>
+<p><strong>题面</strong>：(a) 10 s 视听样本含文本 $40$、音频 $125$、视频 $2{,}560$ 词元（$\omega_m = 1$），对比 $\gamma = 0$ 与 $\gamma = 0.5$ 下文本与音频合计梯度权重。(b) 递归合成语音取 $\gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) = 0.82$，对比 $\rho_{\mathrm{real}} = 0$（第 8 代）与 $\rho_{\mathrm{real}} = 0.30$（渐近稳态）保留的韵律方差占比。</p>
+</li>
+<li>
+<p><strong>解</strong>：(a) $\gamma = 0$ 时，总词元 $2{,}725$，文本+音频梯度占比仅 $(40 + 125)/2725 = \mathbf{6.06\%}$，视频独占 <code>93.94%</code>。切换至 $\gamma = 0.5$ 时，按<a class="eq-ref" href="#eq-10a-8">式 (10a-8)</a> 各模态有效权重正比于 $N_m^{1-\gamma} = \sqrt{N_m}$，即 $\sqrt{40} = 6.325$、$\sqrt{125} = 11.180$、$\sqrt{2560} = 50.596$（合计 <code>68.101</code>），文本+音频梯度权重跃升至 $(6.325 + 11.180)/68.101 = \mathbf{25.70\%}$（提升逾 <code>4.2×</code>）。</p>
+</li>
+<li>(b) 按<a class="eq-ref" href="#eq-10a-7">式 (10a-7)</a>：$\rho_{\mathrm{real}} = 0$ 时，8 代后仅余 $0.82^8 = \mathbf{20.44\%}$ 韵律方差；引入 $\rho_{\mathrm{real}} = 0.30$ 真实人声锚定后，稳态不动点 $\sigma_\infty^2 / \sigma_0^2 = 0.30 / (1 - 0.70 \times 0.82) = 0.30 / 0.426 = \mathbf{70.42\%}$，成功守住自然韵律分布。</li>
+</ul>
+<h3 id="sec-10a-6-2">10a.6.2 本章数据工程与预训练失效边界总账</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（失效模式 / 触发条件（可证伪边界））"><table>
+<thead>
+<tr>
+<th scope="col">失效模式</th>
+<th scope="col">触发条件（可证伪边界）</th>
+<th scope="col">典型工程后果</th>
+<th scope="col">标准化防御动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>纯语音冷启动算力崩塌</strong></td>
+<td>跳过文本初始化且帧率 $> 25\ \mathrm{Hz}$ 直接预训练语义任务</td>
+<td>算力开销放大 $10^2\text{–}10^3\times$，长程推理难收敛</td>
+<td>文本 LLM 初始化 + 压帧至 6.25～12.5 Hz + 音文交错</td>
+</tr>
+<tr>
+<td><strong>混合仓库 NC / SA 静默传染</strong></td>
+<td>整包加载 <code>Emilia-Dataset</code>、<code>People's Speech</code> 或 <code>WavCaps</code> 未按子分片过滤</td>
+<td>商用模型权重遭 CC-BY-NC / SA / BBC SFX 污染</td>
+<td>编入四层许可硬 CI 门禁；严格隔离 <code>Emilia-YODAS</code> 与 CC-BY 子集</td>
+</tr>
+<tr>
+<td><strong>DNSMOS 过度严苛误杀多样性</strong></td>
+<td>预训练阶段把门限拉至 $\mathrm{DNSMOS} \ge 3.5\text{–}4.0$</td>
+<td>时长存活率跌破 <code>5%～22%</code>，高情绪与低沉音色遭清空</td>
+<td>预训练守 <code>3.0</code> 拐点；仅后期精品 SFT 局部提档</td>
+</tr>
+<tr>
+<td><strong>声学近重复与说话人泄露</strong></td>
+<td>仅靠文件名/转写去重而缺声学 LSH 与说话人连通分量切分</td>
+<td>评测集指标虚高、零样本克隆在真实陌生人上掉分</td>
+<td>部署 $b=16, r=8$ 语义词元 MinHash + 说话人聚类互斥切分</td>
+</tr>
+<tr>
+<td><strong>音画错位与离屏旁白污染</strong></td>
+<td>未按镜头切分与 ITU-R BT.1359 $[-45, +125]\ \mathrm{ms}$ 过滤</td>
+<td>全模态模型学会忽略声画对应或生成嘴型漂移视频</td>
+<td><code>PySceneDetect</code> + <code>Synchformer</code> 同步边距门控分流</td>
+</tr>
+<tr>
+<td><strong>递归合成语音韵律塌缩</strong></td>
+<td>连续多代用 $\rho_{\mathrm{real}} \lt  0.10$ 的低温 TTS 数据自举训练</td>
+<td>韵律方差指数归零，对话退化为单调播音腔</td>
+<td>锁定 $\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$ 真人锚定集与说话人多样性下限</td>
+</tr>
+<tr>
+<td><strong>视频梯度霸权与零回放遗忘</strong></td>
+<td>四模态采用 $\gamma = 0$ 等权损失或阶段 2 纯文本回放 $\rho_{\mathrm{txt}} \lt  0.10$</td>
+<td>文本数学/代码暴跌 $> 15\ \mathrm{pp}$，音频事件欠拟合</td>
+<td>启用模态均衡 $\gamma \in [0.5, 1.0]$、ARIA 交错与 ~50% 纯文本回放</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-10a-6-3">10a.6.3 动手实验衔接与下一章导航</h3>
+<p>本章的全部数据工程与多模态预训练公式，均已在零 GPU 实验套与 Layer-2 实战手册中提供了确定性代码复现路径：</p>
+<ul>
+<li><strong>零 GPU 数值实验（CPU 0.19 秒一键复算）</strong>：本章<a class="fig-ref" href="#fig-54">图 54</a> 与<a class="fig-ref" href="#fig-55">图 55</a> 对应的纯 NumPy 核心实验保留于 <a href="11_pretraining-data-rl.html">第 11 章 §11.6.3</a> 的 <strong><code>E11-01</code></strong>（四域温度混合）、<strong><code>E11-02</code></strong>（文本回放动力学）、<strong><code>E11-03</code></strong>（五大反遗忘防线）、<strong><code>E11-04</code>～<code>E11-05</code></strong>（Emilia 六阶段漏斗与 DNSMOS 扫描）、<strong><code>E11-06</code></strong>（多流码本掩码）与 <strong><code>E11-07</code></strong>（<code>Lhotse</code> 动态分桶与 FlashAttention <code>varlen</code> 打包）。</li>
+<li><strong>端到端双语清洗、MinHash 防污与 LoRA 实战</strong>：请直接衔接 Layer-2 手册 <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2（500 条双语清洗、声学 MinHash、四层许可门禁与 <code>ms-swift</code> LoRA 部署）</a></strong>；完整 88 项语料单行台账见 <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a></strong>；<code>Emilia-Pipe</code> 与 <code>Lhotse</code> 多卡脚本见 <strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03 §4</a></strong>。</li>
+<li><strong>下一章预告</strong>：完成高质量语料治理与阶段 1～3 多模态预训练后，<a href="11_pretraining-data-rl.html">第 11 章（多模态微调、偏好优化与音频强化学习）</a> 将接力拆解 SFT 指令遵循与防遗忘、DPO/SimPO/KTO、GRPO/DAPO/Dr. GRPO/GSPO/Flow-GRPO/DiffRO，以及 2026 年从“可验证奖励陷阱”迈向 Rubric 生成式奖励音频 RLHF 的后训练范式跃迁。</li>
+</ul>
+<hr />
+<h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
+<ol>
+<li><strong>语音与全模态缩放律及样本高效对齐</strong>：Cuervo, S. &amp; Marxer, R. (2024), <em>Scaling Properties of Speech Language Models</em> (<a href="https://arxiv.org/abs/2404.00685">arXiv:2404.00685</a>); Hassid, M. et al. (2023), <em>Textually Pretrained Speech Language Models (TWIST)</em> (<a href="https://arxiv.org/abs/2305.13009">arXiv:2305.13009</a>); Rubenstein, P. K. et al. (2023), <em>AudioPaLM</em> (<a href="https://arxiv.org/abs/2306.12925">arXiv:2306.12925</a>); Nguyen, T. A. et al. (2024), <em>Spirit LM</em> (<a href="https://arxiv.org/abs/2402.05755">arXiv:2402.05755</a>); Udandarao, V. et al. (2025), <em>SpeLangy: Data-Centric Lessons To Improve Speech-Language Pretraining</em> (<a href="https://arxiv.org/abs/2510.20860">arXiv:2510.20860</a>); Cuervo, S. et al. (2025), <em>SALAD: Closing the Gap Between Text and Speech Understanding in LLMs</em> (<a href="https://arxiv.org/abs/2510.13632">arXiv:2510.13632</a>)。</li>
+<li><strong>旗舰开源语音、对话、通用音频与特种语料</strong>：Gemmeke, J. F. et al. (2017), <em>Audio Set</em> (ICASSP 2017); Ardila, R. et al. (2019), <em>Common Voice</em> (<a href="https://arxiv.org/abs/1912.06670">arXiv:1912.06670</a>); Wang, C., Wu, A. &amp; Pino, J. (2020), <em>CoVoST 2</em> (<a href="https://arxiv.org/abs/2007.10310">arXiv:2007.10310</a>); Zhang, B. et al. (2021), <em>WenetSpeech</em> (<a href="https://arxiv.org/abs/2110.03370">arXiv:2110.03370</a>); Galvez, D. et al. (2021), <em>The People's Speech</em> (<a href="https://arxiv.org/abs/2111.09344">arXiv:2111.09344</a>); Mei, X. et al. (2023), <em>WavCaps</em> (<a href="https://arxiv.org/abs/2303.17395">arXiv:2303.17395</a>); Kang, W. et al. (2023), <em>Libriheavy</em> (<a href="https://arxiv.org/abs/2309.08105">arXiv:2309.08105</a>); Rashid, M. M., Li, G. &amp; Du, C. (2023), <em>NonSpeech7k</em>, <em>IET Signal Processing</em> 17(6):e12233 (<a href="https://doi.org/10.1049/sil2.12233">DOI:10.1049/sil2.12233</a>); Rauch, L. et al. (2024), <em>BirdSet</em> (<a href="https://arxiv.org/abs/2403.10380">arXiv:2403.10380</a>); Ma, L. et al. (2024), <em>WenetSpeech4TTS</em> (<a href="https://arxiv.org/abs/2406.05763">arXiv:2406.05763</a>); Richter, J. et al. (2024), <em>EARS</em> (<a href="https://arxiv.org/abs/2406.06185">arXiv:2406.06185</a>); He, H. et al. (2024/2025), <em>Emilia &amp; Emilia-YODAS</em> (<a href="https://arxiv.org/abs/2407.05361">arXiv:2407.05361</a>, <a href="https://arxiv.org/abs/2501.15907">arXiv:2501.15907</a>); Xie, Z. &amp; Wu, C. (2024), <em>Mini-Omni &amp; VoiceAssistant-400K</em> (<a href="https://arxiv.org/abs/2408.16725">arXiv:2408.16725</a>); Bai, J. et al. (2024), <em>AudioSetCaps</em> (<a href="https://arxiv.org/abs/2411.18953">arXiv:2411.18953</a>); Koluguri, N. R. et al. (2025), <em>Granary</em> (<a href="https://arxiv.org/abs/2505.13404">arXiv:2505.13404</a>); Agrawal, V. et al. (2025), <em>Seamless Interaction</em> (<a href="https://arxiv.org/abs/2506.22554">arXiv:2506.22554</a>); Zheng, X. et al. (2025), <em>Speech Accessibility Project (SAP)</em> (<a href="https://arxiv.org/abs/2507.22047">arXiv:2507.22047</a>); Bai, B. et al. (2025), <em>SynParaSpeech</em> (<a href="https://arxiv.org/abs/2509.14946">arXiv:2509.14946</a>); Tu, W. et al. (2025), <em>UltraVoice</em> (<a href="https://arxiv.org/abs/2510.22588">arXiv:2510.22588</a>); Nakata, W. et al. (2026), <em>DuplexChat</em> (<a href="https://arxiv.org/abs/2607.04941">arXiv:2607.04941</a>); Chen, W. et al. (2026), <em>YODAS v3</em> (<a href="https://arxiv.org/abs/2609.29448">arXiv:2609.29448</a>); Ni, Q. et al. (2026), <em>Emilia2</em> (<a href="https://arxiv.org/abs/2611.13614">arXiv:2611.13614</a>)。</li>
+<li><strong>清洗漏斗、流式加载、音画同步与模型塌缩</strong>：Chung, J. S. &amp; Zisserman, A. (2016), <em>Out of Time: Automated Lip Sync in the Wild (SyncNet)</em> (ACCV 2016); Bredin, H. et al. (2019), <em>pyannote.audio</em> (<a href="https://arxiv.org/abs/1911.01255">arXiv:1911.01255</a>); Reddy, C. K. A. et al. (2020/2021), <em>DNSMOS &amp; DNSMOS P.835</em> (<a href="https://arxiv.org/abs/2010.15258">arXiv:2010.15258</a>, <a href="https://arxiv.org/abs/2110.01763">arXiv:2110.01763</a>); Żelasko, P. et al. (2021), <em>Lhotse</em> (<a href="https://arxiv.org/abs/2110.12561">arXiv:2110.12561</a>); Saeki, T. et al. (2022), <em>UTMOS</em> (<a href="https://arxiv.org/abs/2204.02152">arXiv:2204.02152</a>); Bain, M. et al. (2023), <em>WhisperX</em> (<a href="https://arxiv.org/abs/2303.00747">arXiv:2303.00747</a>); Lu, W.-T. et al. (2023), <em>BS-RoFormer</em> (<a href="https://arxiv.org/abs/2309.02612">arXiv:2309.02612</a>); Iashin, V. et al. (2024), <em>Synchformer</em> (<a href="https://arxiv.org/abs/2401.16423">arXiv:2401.16423</a>); Shumailov, I. et al. (2024), <em>AI models collapse when trained on recursively generated data</em>, <em>Nature</em> 631:755–759 (<a href="https://doi.org/10.1038/s41586-024-07566-y">DOI:10.1038/s41586-024-07566-y</a>); Medennikov, I. et al. (2025), <em>Streaming Sortformer</em> (<a href="https://arxiv.org/abs/2507.18446">arXiv:2507.18446</a>)。</li>
+<li><strong>四模态联合预训练课程与防遗忘旗舰系统</strong>：Gemini Team (2024), <em>Gemini 1.5</em> (<a href="https://arxiv.org/abs/2403.05530">arXiv:2403.05530</a>); Défossez, A. et al. (2024), <em>Moshi</em> (<a href="https://arxiv.org/abs/2410.00037">arXiv:2410.00037</a>); Held, W. et al. (2024), <em>DiVA</em> (<a href="https://arxiv.org/abs/2410.02678">arXiv:2410.02678</a>); Zeng, A. et al. (2024), <em>GLM-4-Voice</em> (<a href="https://arxiv.org/abs/2412.02612">arXiv:2412.02612</a>); Fu, C. et al. (2025), <em>VITA-1.5</em> (<a href="https://arxiv.org/abs/2501.01957">arXiv:2501.01957</a>); Liu, Z. et al. (2025), <em>Ola</em> (<a href="https://arxiv.org/abs/2502.04328">arXiv:2502.04328</a>); Abouelenin, A. et al. (2025), <em>Phi-4-Multimodal</em> (<a href="https://arxiv.org/abs/2503.01743">arXiv:2503.01743</a>); Xu, J. et al. (2025), <em>Qwen2.5-Omni</em> (<a href="https://arxiv.org/abs/2503.20215">arXiv:2503.20215</a>) &amp; <em>Qwen3-Omni</em> (<a href="https://arxiv.org/abs/2509.17765">arXiv:2509.17765</a>); KimiTeam (2025), <em>Kimi-Audio</em> (<a href="https://arxiv.org/abs/2504.18425">arXiv:2504.18425</a>); Lu, K.-H. et al. (2025), <em>DeSTA2.5-Audio</em> (<a href="https://arxiv.org/abs/2507.02768">arXiv:2507.02768</a>); Comanici, G. et al. (2025), <em>Gemini 2.5</em> (<a href="https://arxiv.org/abs/2507.06261">arXiv:2507.06261</a>); Goel, A. et al. (2025), <em>Audio Flamingo 3 &amp; AudioSkills-XL</em> (<a href="https://arxiv.org/abs/2507.08128">arXiv:2507.08128</a>); Tongyi Fun Team (2025), <em>Fun-Audio-Chat</em> (<a href="https://arxiv.org/abs/2512.20156">arXiv:2512.20156</a>); Xiaomi MiMo-Audio Core Team (2025), <em>MiMo-Audio</em> (<a href="https://arxiv.org/abs/2512.23808">arXiv:2512.23808</a>); Qwen Team (2026), <em>Qwen3.5-Omni</em> (<a href="https://arxiv.org/abs/2604.15804">arXiv:2604.15804</a>); Cui, J. et al. (2026), <em>MiniCPM-o 4.5</em> (<a href="https://arxiv.org/abs/2604.27393">arXiv:2604.27393</a>)。</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        trimmedPara.length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0) || shortColonToMath;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const text = heading.textContent.trim();
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    let boxCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    window.OmniTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.OmniTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
+  function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", safeHash ? base + safeHash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
+  });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
+</body>
+</html>

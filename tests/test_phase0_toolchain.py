@@ -31,10 +31,10 @@ class TestPhase0Toolchain(unittest.TestCase):
         rep = lint_text(sample, "math.md")
         self.assertIn("tex_cjk_punct", {f.rule for f in rep.hard_fails})
 
-    def test_manifest_has_24_chapters_and_7_handbooks(self):
+    def test_manifest_has_25_chapters_and_8_handbooks(self):
         m = load_manifest()
-        self.assertEqual(len(m["chapters"]), 24)
-        self.assertEqual(len(m["research_handbooks"]), 7)
+        self.assertEqual(len(m["chapters"]), 25)
+        self.assertEqual(len(m["research_handbooks"]), 8)
         self.assertEqual(len(m["browser_labs"]), 6)
 
 

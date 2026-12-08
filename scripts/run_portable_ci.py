@@ -18,12 +18,14 @@ from codes.chapters.ch00.io_contracts import strict_json_loads
 EXPECTED_EXPERIMENT_SCRIPTS = 18
 EXPECTED_APPENDIX_SCRIPTS = 3
 EXPECTED_AUDIO_GENERATORS = 15
-EXPECTED_LOCKFILE_TOTAL = 141
-EXPECTED_LOCKFILE_MIN_PINNED = 135
+EXPECTED_LOCKFILE_TOTAL = 247
+EXPECTED_LOCKFILE_MIN_PINNED = 247
 
 STYLE_LINT_ZH_TARGETS = [
     "chapters",
     "codes/chapters/ch00/research",
+    "codes/chapters/ch00/COVERAGE.md",
+    "codes/chapters/ch00/THIRD_PARTY.md",
     "README.md",
     "scripts/README.md",
     "codes/chapters/README.md",
@@ -32,6 +34,8 @@ STYLE_LINT_ZH_TARGETS = [
 STYLE_LINT_EN_TARGETS = [
     "chapters_en",
     "codes/chapters/ch00/research_en",
+    "codes/chapters/ch00/COVERAGE_EN.md",
+    "codes/chapters/ch00/THIRD_PARTY_EN.md",
     "README_EN.md",
     "scripts/README_EN.md",
     "codes/chapters/README_EN.md",

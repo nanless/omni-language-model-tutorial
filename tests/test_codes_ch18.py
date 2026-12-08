@@ -262,6 +262,16 @@ class TestChapter18NeuroAndBioIndustrial(unittest.TestCase):
         )
         self.assertGreater(dc["dcase26_dual_mic_clean_pauc01"], dc["dcase26_single_mic_noisy_pauc01"] + 0.25)
 
+        # P1-23: envelope_spectrum_bpfo_probe at minimum n=512 & dcase_domain_shift_anomaly_eval for arbitrary dim>=4
+        p_short = envelope_spectrum_bpfo_probe(f_sig[:512], 16000, bpfo)
+        self.assertTrue(math.isfinite(p_short["bpfo_1x_snr_db"]))
+        self.assertTrue(math.isfinite(p_short["detected_bpfo_hz"]))
+        for d_test in (4, 6, 16):
+            dc_d = dcase_domain_shift_anomaly_eval(dim=d_test, ae_rank=min(4, d_test - 1), seed=1814)
+            self.assertTrue(math.isfinite(dc_d["src_mahal_auc"]))
+            self.assertGreaterEqual(dc_d["src_mahal_auc"], 0.0)
+            self.assertLessEqual(dc_d["src_mahal_auc"], 1.0)
+
 
 class TestChapter18ExperimentsAndAudioAssets(unittest.TestCase):
     def test_all_14_experiments_fast_and_consistent(self):

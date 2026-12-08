@@ -83,8 +83,8 @@ def _beamformer_sinr_db(
     return {
         "target_response_mag": round(math.sqrt(target_gain), 6),
         "interf_response_db": round(10.0 * math.log10(interf_gain + 1e-18), 3),
-        "white_noise_gain_db": round(10.0 * math.log10(target_gain / (white_gain + 1e-18)), 3),
-        "sinr_db": round(10.0 * math.log10(num / den), 3),
+        "white_noise_gain_db": round(10.0 * math.log10((target_gain + 1e-18) / (white_gain + 1e-18)), 3),
+        "sinr_db": round(10.0 * math.log10((num + 1e-18) / den), 3),
     }
 
 
@@ -351,6 +351,8 @@ def compare_generative_se_hallucination(
     audio yet suffers severe phonetic hallucination below -5 dB SNR, and how continuous SSL
     evidence + confidence-gated acoustic fidelity suppresses hallucinations.
     """
+    if n_utterances < 1 or seq_len < 1:
+        raise ValueError("n_utterances and seq_len must be >= 1")
     rng = np.random.default_rng(seed)
     vocab = 8
     # 8 clean phonetic prototypes on unit hypersphere in R^4 (well-separated acoustic classes)
@@ -399,13 +401,18 @@ def compare_generative_se_hallucination(
         # Unit-norm prototypes in R^4 -> per-dim noise variance sigma^2 = 1 / (4 * snr_lin)
         sigma = math.sqrt(1.0 / (4.0 * snr_lin))
 
-        disc_mse_list = []
+        disc_off_manifold_mse_list = []
+        disc_recon_mse_list = []
+        selm_recon_mse_list = []
+        hybrid_recon_mse_list = []
         disc_err = 0
         selm_err = 0
         selm_halluc = 0
         hybrid_err = 0
         hybrid_halluc = 0
         total_toks = n_utterances * seq_len
+        denom_transitions = max(n_utterances * (seq_len - 1), 1)
+        feat_dim = prototypes.shape[1]
 
         # Confusion emission matrix for hard-tokenized SELM (fixed moderate confidence)
         p_stay = max(0.18, min(0.95, 1.0 / (1.0 + 1.8 * sigma)))
@@ -421,9 +428,10 @@ def compare_generative_se_hallucination(
             # 1. Discriminative MMSE shrinkage (Wiener-like)
             gain_mmse = snr_lin / (snr_lin + 1.0)
             disc_feat = gain_mmse * noisy_feat
-            disc_mse_list.append(float(np.mean((disc_feat - clean_feat) ** 2)))
-            # Nearest prototype readout of discriminative output
+            disc_recon_mse_list.append(float(np.mean((disc_feat - clean_feat) ** 2)))
+            # Nearest prototype readout & true off-manifold distance (MSE to nearest clean prototype)
             dists_disc = np.sum((disc_feat[:, None, :] - prototypes[None, :, :]) ** 2, axis=-1)
+            disc_off_manifold_mse_list.append(float(np.mean(np.min(dists_disc, axis=1) / feat_dim)))
             y_disc = np.argmin(dists_disc, axis=1)
             disc_err += int(np.sum(y_disc != y_true))
 
@@ -434,6 +442,7 @@ def compare_generative_se_hallucination(
             # Strong LM weight overrides noisy hard tokens
             y_selm = _viterbi_decode(log_emit_selm, 1.35 * log_trans, log_init)
             selm_err += int(np.sum(y_selm != y_true))
+            selm_recon_mse_list.append(float(np.mean((prototypes[y_selm] - clean_feat) ** 2)))
             # Hallucination = wrong token that disagrees with the acoustic argmax AND follows LM prior
             for t in range(1, seq_len):
                 if y_selm[t] != y_true[t] and y_selm[t] == (y_selm[t - 1] + 1) % vocab and y_selm[t] != y_hard_in[t]:
@@ -446,6 +455,7 @@ def compare_generative_se_hallucination(
             lm_scale = 0.45
             y_hybrid = _viterbi_decode(log_emit_cont, lm_scale * log_trans, log_init)
             hybrid_err += int(np.sum(y_hybrid != y_true))
+            hybrid_recon_mse_list.append(float(np.mean((prototypes[y_hybrid] - clean_feat) ** 2)))
             for t in range(1, seq_len):
                 if (
                     y_hybrid[t] != y_true[t]
@@ -458,11 +468,14 @@ def compare_generative_se_hallucination(
             {
                 "snr_db": float(snr_db),
                 "disc_per_pct": round(100.0 * disc_err / total_toks, 2),
-                "disc_off_manifold_mse": round(float(np.mean(disc_mse_list)), 4),
+                "disc_off_manifold_mse": round(float(np.mean(disc_off_manifold_mse_list)), 4),
+                "disc_recon_mse": round(float(np.mean(disc_recon_mse_list)), 4),
                 "selm_discrete_per_pct": round(100.0 * selm_err / total_toks, 2),
-                "selm_halluc_rate_pct": round(100.0 * selm_halluc / (n_utterances * (seq_len - 1)), 2),
+                "selm_recon_mse": round(float(np.mean(selm_recon_mse_list)), 4),
+                "selm_halluc_rate_pct": round(100.0 * selm_halluc / denom_transitions, 2),
                 "hybrid_cont_per_pct": round(100.0 * hybrid_err / total_toks, 2),
-                "hybrid_halluc_rate_pct": round(100.0 * hybrid_halluc / (n_utterances * (seq_len - 1)), 2),
+                "hybrid_recon_mse": round(float(np.mean(hybrid_recon_mse_list)), 4),
+                "hybrid_halluc_rate_pct": round(100.0 * hybrid_halluc / denom_transitions, 2),
                 "gen_on_manifold_mse": 0.0,
             }
         )

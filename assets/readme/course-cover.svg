@@ -323,48 +323,60 @@
   <circle class="bridge-dot" cx="195" cy="348" r="3.4" fill="#6F4B7E"/>
   <text x="207" y="339" text-anchor="middle" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8" font-weight="700">hₜ</text>
 
-  <!-- Talker Card (Delayed Multi-Codebook MTP) -->
+  <!-- Talker Card (Same-Frame Residual Multi-Codebook MTP) -->
   <rect x="222" y="296" width="168" height="104" rx="7" fill="#F1F8F6" stroke="#237263" stroke-width="1.35"/>
-  <text x="231" y="312" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">Talker (MTP)</text>
-  <text x="382" y="312" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">12.5 Hz</text>
+  <text x="230" y="308.5" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" font-weight="700">Talker (MTP)</text>
+  <text x="383" y="308.5" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">12.5 Hz</text>
 
-  <!-- Staggered delay-pattern multi-codebook streams -->
-  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.8" font-weight="700">
-    <text x="230" y="332" fill="#1F5A92">CB0</text>
-    <text x="230" y="350" fill="#237263">CB1</text>
-    <text x="230" y="368" fill="#A8761A">CB2..7</text>
+  <!-- Same-frame residual MTP multi-codebook grid (aligned in same frame column t, Eq. 4-19) -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700">
+    <!-- Frame column headers -->
+    <text x="279" y="319.0" text-anchor="middle" fill="#6E695F" font-size="7.0" font-weight="600">t=0</text>
+    <text x="317" y="319.0" text-anchor="middle" fill="#6E695F" font-size="7.0" font-weight="600">t=1</text>
+    <text x="365" y="319.0" text-anchor="middle" fill="#237263" font-size="7.4" font-weight="700">t</text>
 
-    <!-- Row CB0: 4 blocks starting x=264 -->
-    <rect x="264" y="322" width="26" height="13" rx="2.5" fill="#1F5A92"/>
-    <text x="277" y="331.3" text-anchor="middle" fill="#FFFFFF">c₀</text>
-    <rect x="293" y="322" width="26" height="13" rx="2.5" fill="#1F5A92"/>
-    <text x="306" y="331.3" text-anchor="middle" fill="#FFFFFF">c₁</text>
-    <rect x="322" y="322" width="26" height="13" rx="2.5" fill="#1F5A92"/>
-    <text x="335" y="331.3" text-anchor="middle" fill="#FFFFFF">c₂</text>
-    <rect x="351" y="322" width="26" height="13" rx="2.5" fill="#1F5A92" opacity=".8"/>
-    <text x="364" y="331.3" text-anchor="middle" fill="#FFFFFF">c₃</text>
+    <!-- Row labels -->
+    <text x="227" y="333.2" fill="#1F5A92" font-size="7.0">CB0</text>
+    <text x="227" y="351.7" fill="#237263" font-size="7.0">CB1</text>
+    <text x="227" y="370.2" fill="#A8761A" font-size="6.8">CB2..15</text>
 
-    <!-- Row CB1: delayed +1 step -->
-    <text x="277" y="349.5" text-anchor="middle" fill="#8A8275">·</text>
-    <rect x="293" y="340" width="26" height="13" rx="2.5" fill="#237263"/>
-    <text x="306" y="349.3" text-anchor="middle" fill="#FFFFFF">c₀</text>
-    <rect x="322" y="340" width="26" height="13" rx="2.5" fill="#237263"/>
-    <text x="335" y="349.3" text-anchor="middle" fill="#FFFFFF">c₁</text>
-    <rect x="351" y="340" width="26" height="13" rx="2.5" fill="#237263" opacity=".85"/>
-    <text x="364" y="349.3" text-anchor="middle" fill="#FFFFFF">c₂</text>
+    <!-- Same-frame MTP highlight box around frame column t -->
+    <rect x="344.5" y="322" width="41" height="55" rx="3.5" fill="#237263" fill-opacity=".07" stroke="#237263" stroke-width="1.15" stroke-dasharray="3 2"/>
 
-    <!-- Row CB2..7: delayed +2 steps -->
-    <text x="277" y="367.5" text-anchor="middle" fill="#8A8275">·</text>
-    <text x="306" y="367.5" text-anchor="middle" fill="#8A8275">·</text>
-    <rect x="322" y="358" width="26" height="13" rx="2.5" fill="#A8761A"/>
-    <text x="335" y="367.3" text-anchor="middle" fill="#FFFFFF">c₀</text>
-    <rect x="351" y="358" width="26" height="13" rx="2.5" fill="#A8761A" opacity=".85"/>
-    <text x="364" y="367.3" text-anchor="middle" fill="#FFFFFF">c₁</text>
+    <!-- Row CB0 (Talker AR): c_(0,0), c_(1,0), ..., c_(t,0) -->
+    <rect x="262" y="324" width="34" height="13.5" rx="2.5" fill="#1F5A92" opacity=".85"/>
+    <text x="279" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">0,0</tspan></text>
+    <rect x="300" y="324" width="34" height="13.5" rx="2.5" fill="#1F5A92" opacity=".92"/>
+    <text x="317" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">1,0</tspan></text>
+    <text x="340.5" y="333.0" text-anchor="middle" fill="#8A8275" font-size="8.0">…</text>
+    <rect x="347" y="324" width="36" height="13.5" rx="2.5" fill="#1F5A92"/>
+    <text x="365" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">t,0</tspan></text>
 
-    <!-- Parallel causal decoding column highlight -->
-    <rect x="320" y="319" width="30" height="55" rx="3" fill="none" stroke="#237263" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <!-- Same-frame MTP residual step CB0 -> CB1 inside frame t -->
+    <path d="M365 337.8V341.2M363.2 339.9L365 341.9L366.8 339.9" fill="none" stroke="#237263" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Row CB1 (MTP residual): c_(0,1), c_(1,1), ..., c_(t,1) -->
+    <rect x="262" y="342.5" width="34" height="13.5" rx="2.5" fill="#237263" opacity=".85"/>
+    <text x="279" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">0,1</tspan></text>
+    <rect x="300" y="342.5" width="34" height="13.5" rx="2.5" fill="#237263" opacity=".92"/>
+    <text x="317" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">1,1</tspan></text>
+    <text x="340.5" y="351.5" text-anchor="middle" fill="#8A8275" font-size="8.0">…</text>
+    <rect x="347" y="342.5" width="36" height="13.5" rx="2.5" fill="#237263"/>
+    <text x="365" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">t,1</tspan></text>
+
+    <!-- Same-frame MTP residual step CB1 -> CB2..15 inside frame t -->
+    <path d="M365 356.3V359.7M363.2 358.4L365 360.4L366.8 358.4" fill="none" stroke="#A8761A" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Row CB2..15 (MTP residual): c_(0,2..15), c_(1,2..15), ..., c_(t,2..15) -->
+    <rect x="262" y="361" width="34" height="13.5" rx="2.5" fill="#A8761A" opacity=".85"/>
+    <text x="279" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">0,2..15</tspan></text>
+    <rect x="300" y="361" width="34" height="13.5" rx="2.5" fill="#A8761A" opacity=".92"/>
+    <text x="317" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">1,2..15</tspan></text>
+    <text x="340.5" y="370.0" text-anchor="middle" fill="#8A8275" font-size="8.0">…</text>
+    <rect x="347" y="361" width="36" height="13.5" rx="2.5" fill="#A8761A"/>
+    <text x="365" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">t,2..15</tspan></text>
   </g>
-  <text x="306" y="388" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.3">延迟模式多码本并行预测</text>
+  <text x="306" y="390.5" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.2">同帧多码本 MTP 残差预测</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
   <path d="M390 348H407" fill="none" stroke="#237263" stroke-width="1.8" marker-end="url(#arr-teal)"/>
@@ -386,9 +398,10 @@
   <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="700">延迟瀑布对比与全双工重叠交互</text>
   <text x="540" y="94" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" font-weight="600">级联 1150 ms vs 原生全双工 320 ms（快 3.59×）</text>
 
-  <!-- Vertical dashed ~200 ms human turn-taking pause line (cleared around both breakdown rows) -->
-  <line x1="590.0" y1="112" x2="590.0" y2="164" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <line x1="590.0" y1="181" x2="590.0" y2="223" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <!-- Vertical dashed ~200 ms human turn-taking pause line (broken cleanly around y=123..138 & y=183..198 headings and breakdown rows) -->
+  <line x1="590.0" y1="112" x2="590.0" y2="122" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+  <line x1="590.0" y1="139" x2="590.0" y2="165" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="590.0" y1="198" x2="590.0" y2="224" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
   <circle cx="590.0" cy="112" r="2.8" fill="#237263"/>
   <text x="596.0" y="115.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">人类轮次停顿 ~200 ms</text>
 

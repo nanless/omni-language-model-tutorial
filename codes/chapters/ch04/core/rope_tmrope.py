@@ -104,7 +104,11 @@ def tmrope_3d_rotate(
 # ---------------------------------------------------------------------------
 
 def wallclock_tick_id(timestamp_sec: float, tick_ms: float = 40.0, offset: int = 0) -> int:
-    """Quantize physical wall-clock timestamp (seconds) to TMRoPE temporal ID."""
+    """Quantize physical wall-clock timestamp (seconds) to causal TMRoPE floor tick ID.
+
+    Follows Ch 4 Eq. (4-21): ``floor(tau / tick_ms) + offset`` (causal bin indexing,
+    distinct from Ch 0 ``tmrope_3d_position_ids`` nearest-tick ``np.round`` convention).
+    """
     if not math.isfinite(timestamp_sec) or timestamp_sec < 0.0:
         raise ValueError("timestamp_sec must be finite and non-negative")
     if not math.isfinite(tick_ms) or tick_ms <= 0.0:
@@ -185,27 +189,32 @@ def schedule_2s_av_blocks(
                 seq_idx += 1
 
     # Measure alignment between every video frame (patch (0,0)) and the nearest-timestamp audio token
-    aud_by_tick: dict[int, list[dict[str, object]]] = {}
-    for item in stream:
-        if item["modality"] == "audio":
-            pt = item["pos_3d"][0]
-            aud_by_tick.setdefault(pt, []).append(item)
-
+    audio_items = [item for item in stream if item["modality"] == "audio"]
     max_tmrope_tick_skew = 0
     max_1d_index_gap = 0
     matched_pairs: list[dict[str, object]] = []
-    for item in stream:
-        if item["modality"] == "video" and item["pos_3d"][1] == 0 and item["pos_3d"][2] == 0:
-            pt = item["pos_3d"][0]
-            if pt in aud_by_tick:
-                a_match = aud_by_tick[pt][0]
+    if audio_items:
+        for item in stream:
+            if item["modality"] == "video" and item["pos_3d"][1] == 0 and item["pos_3d"][2] == 0:
+                pt = int(item["pos_3d"][0])
+                tau_v = float(item["timestamp_sec"])
+                a_match = min(
+                    audio_items,
+                    key=lambda a: (
+                        round(abs(float(a["timestamp_sec"]) - tau_v), 12),
+                        abs(int(a["pos_3d"][0]) - pt),
+                        int(a["seq_idx_1d"]),
+                    ),
+                )
                 gap_1d = abs(int(a_match["seq_idx_1d"]) - int(item["seq_idx_1d"]))
-                skew_3d = abs(int(a_match["pos_3d"][0]) - int(pt))
+                skew_3d = abs(int(a_match["pos_3d"][0]) - pt)
                 max_1d_index_gap = max(max_1d_index_gap, gap_1d)
                 max_tmrope_tick_skew = max(max_tmrope_tick_skew, skew_3d)
                 matched_pairs.append({
                     "timestamp_sec": item["timestamp_sec"],
                     "tmrope_tick": pt,
+                    "audio_timestamp_sec": a_match["timestamp_sec"],
+                    "audio_tmrope_tick": int(a_match["pos_3d"][0]),
                     "video_seq_1d": item["seq_idx_1d"],
                     "audio_seq_1d": a_match["seq_idx_1d"],
                     "gap_1d_tokens": gap_1d,

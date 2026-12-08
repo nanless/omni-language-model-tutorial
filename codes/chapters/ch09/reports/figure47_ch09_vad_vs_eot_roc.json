@@ -4,16 +4,16 @@
   "chapter": "ch09",
   "seed": 903,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99",
+  "source_script_sha256": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f",
   "generator_inputs": {
-    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974",
-    "scripts/make_quant_part2.py": "e0b3ebb782f068df2ef5b0172b92f15aeafa8b328f9eb055f1178038cecabf99"
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f"
   },
   "metrics": {
-    "vad_auc": 0.5823,
-    "prosody_auc": 0.8332,
-    "semantic_eot_auc": 0.9972,
-    "vad_400ms_false_cutoff_pct": 59.0,
+    "vad_auc": 0.5895,
+    "prosody_auc": 0.9807,
+    "semantic_eot_auc": 0.9918,
+    "vad_400ms_false_cutoff_pct": 59.5,
     "example_tau_end_ms": 221.08
   }
 }

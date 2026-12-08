@@ -113,6 +113,36 @@ class TestCh11CurriculumAndData(unittest.TestCase):
         self.assertEqual(s1["sem_weight_share"], 0.0)
         self.assertAlmostEqual(s2["sem_weight_share"], 10.0 / 17.0, places=12)
 
+        # P1-17: guard alpha_sem=alpha_aco=0, all-pad text zero weight, and Eq. (11-7) joint weight scaling
+        s_zero_aud = multistream_ce_loss_masked(
+            lt, tt, pm, lr, tr, alpha_txt=1.0, alpha_sem=0.0, alpha_aco=0.0, audio_loss_enabled=True
+        )
+        self.assertFalse(math.isnan(s_zero_aud["total_loss"]))
+        self.assertAlmostEqual(s_zero_aud["loss_audio_weighted"], 0.0, places=12)
+        self.assertAlmostEqual(s_zero_aud["total_loss"], s_zero_aud["loss_txt_weighted"], places=12)
+
+        pm_all_pad = np.ones(10, dtype=bool)
+        s_all_pad = multistream_ce_loss_masked(
+            lt, tt, pm_all_pad, lr, tr, alpha_txt=1.0, alpha_sem=2.0, alpha_aco=1.0, pad_weight=0.0, audio_loss_enabled=True
+        )
+        self.assertFalse(math.isnan(s_all_pad["loss_txt_weighted"]))
+        self.assertFalse(math.isnan(s_all_pad["total_loss"]))
+        self.assertAlmostEqual(s_all_pad["loss_txt_weighted"], 0.0, places=12)
+        self.assertAlmostEqual(s_all_pad["total_loss"], s_all_pad["loss_audio_weighted"], places=12)
+
+        # Scaling (alpha_sem, alpha_aco) jointly by 10x must move total_loss closer to loss_audio_weighted per Eq. (11-7)
+        s_small_a = multistream_ce_loss_masked(
+            lt, tt, pm, lr, tr, alpha_txt=1.0, alpha_sem=0.1, alpha_aco=0.01, audio_loss_enabled=True
+        )
+        s_big_a = multistream_ce_loss_masked(
+            lt, tt, pm, lr, tr, alpha_txt=1.0, alpha_sem=10.0, alpha_aco=1.0, audio_loss_enabled=True
+        )
+        self.assertAlmostEqual(s_small_a["loss_audio_weighted"], s_big_a["loss_audio_weighted"], places=10)
+        self.assertLess(
+            abs(s_big_a["total_loss"] - s_big_a["loss_audio_weighted"]),
+            abs(s_small_a["total_loss"] - s_small_a["loss_audio_weighted"]),
+        )
+
         # Lhotse DynamicCutSampler & FlashAttention varlen packing beat naive fixed batching
         durs = np.clip(rng.lognormal(1.8, 0.8, size=300), 1.0, 40.0)
         pk = lhotse_dynamic_bucket_and_varlen(durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=120.0)
@@ -268,9 +298,13 @@ class TestCh11OnlineRLDiffRODuplexMGRD(unittest.TestCase):
                 ) / (2.0 * eps)
                 self.assertAlmostEqual(float(g_in["grad_loss_gspo"][j, t]), num, places=7)
 
-        # Monte Carlo MoE routing jitter: GSPO cuts ratio std by >100x
+        # P0-10: Monte Carlo MoE routing jitter without artificial zero-mean centering:
+        # genuine O(sqrt(L)) CLT std reduction (~25-35x for L=128) and sqrt(L) scaling when L quadruples
         mc = simulate_moe_routing_jitter_compare(group_size=8, seq_len=128, jitter_prob=0.10, seed=2026)
-        self.assertGreater(mc["std_reduction_factor"], 100.0)
+        self.assertGreater(mc["std_reduction_factor"], 20.0)
+        self.assertLess(mc["std_reduction_factor"], 50.0)
+        mc_long = simulate_moe_routing_jitter_compare(group_size=8, seq_len=512, jitter_prob=0.10, seed=2026)
+        self.assertLess(mc_long["mean_seq_ratio_std"], mc["mean_seq_ratio_std"] * 0.65)
 
         # DiffRO soft Gumbel-Softmax exact analytical gradient vs finite difference (MTR + KL)
         rng = np.random.default_rng(42)
@@ -299,12 +333,25 @@ class TestCh11OnlineRLDiffRODuplexMGRD(unittest.TestCase):
                 ) / (2.0 * eps)
                 self.assertAlmostEqual(float(d_res["grad_z"][t, v]), num, places=7)
 
-        # DiffRO temperature sweep: T_g=0.1 has much higher variance than T_g=1.0; T_g=1.0 beats REINFORCE var
+        # P0-11: DiffRO temperature sweep explicitly exposes separate soft vs ST variance reduction ratios
         bv = diffro_temperature_bias_variance(z[:1], e_mtr, e_tgt[:1], temps=(0.1, 1.0, 4.0), n_mc=300, seed=2026)
         v_01 = bv["rows"][0]["st_var"]
         v_10 = bv["rows"][1]["st_var"]
         self.assertGreater(v_01, v_10 * 5.0)
-        self.assertGreater(bv["rows"][1]["var_reduction_vs_reinforce"], 2.0)
+        row_10 = bv["rows"][1]
+        self.assertIn("soft_var_reduction_vs_reinforce", row_10)
+        self.assertIn("st_var_reduction_vs_reinforce", row_10)
+        self.assertAlmostEqual(
+            row_10["soft_var_reduction_vs_reinforce"],
+            bv["reinforce_var"] / row_10["soft_var"],
+            places=10,
+        )
+        self.assertAlmostEqual(
+            row_10["st_var_reduction_vs_reinforce"],
+            bv["reinforce_var"] / row_10["st_var"],
+            places=10,
+        )
+        self.assertGreater(row_10["soft_var_reduction_vs_reinforce"], row_10["st_var_reduction_vs_reinforce"])
 
     def test_duplexpo_fcdr_window_isolation_and_mgrd_filter(self):
         # DuplexPO critical-window masking guarantees exact 0.0 gradient leakage on semantic tokens

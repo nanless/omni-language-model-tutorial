@@ -151,6 +151,12 @@ class TestChapter08FlowMatchingDiTCore(unittest.TestCase):
         with self.assertRaises(ValueError):
             timing_conditioning_embed(120.0, 120.0)
 
+        # P1-12: Any dim % 4 == 0 (including dim % 8 == 4 like 4, 12, 20, 28) outputs exact shape (dim,)
+        for d in (4, 8, 12, 16, 20, 24, 28, 32):
+            e_d = timing_conditioning_embed(15.0, 120.0, window_seconds=10.0, dim=d)
+            self.assertEqual(e_d["embedding"].shape, (d,))
+            self.assertTrue(np.all(np.isfinite(e_d["embedding"])))
+
         rng = np.random.default_rng(77)
         zk = rng.standard_normal((16, 4))
         z0 = rng.standard_normal((16, 4))
@@ -235,6 +241,15 @@ class TestChapter08AVSyncAndSAMAudioCore(unittest.TestCase):
         # Positive scale invariance
         self.assertAlmostEqual(si_sdr_db(s, 0.13 * est), val, places=10)
         self.assertAlmostEqual(si_sdr_db(s, 9.4 * est), val, places=10)
+
+        # P1-13: zeros return -inf (never 0 dB beating orthogonal noise) and preserve tiny-scale invariance
+        zero_score = si_sdr_db(s, np.zeros_like(s))
+        orth_score = si_sdr_db(s, n)
+        self.assertTrue(math.isinf(zero_score) and zero_score < 0.0)
+        self.assertLessEqual(zero_score, orth_score)
+        self.assertTrue(math.isinf(si_sdr_db(s, np.full_like(s, 2.5))))
+        self.assertAlmostEqual(si_sdr_db(s, 1e-6 * s), si_sdr_db(s, s), places=12)
+        self.assertAlmostEqual(si_sdr_db(s, 1e-6 * est), val, places=10)
 
     def test_dual_stem_pack_projection_and_span_anchors(self):
         rng = np.random.default_rng(22)

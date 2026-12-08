@@ -52,10 +52,10 @@
       "n_samples": 51200,
       "duration_s": 3.2,
       "export_gain": 0.871212,
-      "rms_dbfs": -17.437,
-      "peak_dbfs": -5.031,
+      "rms_dbfs": -17.499,
+      "peak_dbfs": -5.467,
       "bytes": 102444,
-      "sha256": "242f9aec525e8f017d6ef6bcb999ee6b6dfc7ac3de8b4429de7febfbbcf5a24e",
+      "sha256": "aa7695e065f4798b40f29e72d51d7ae3d113ef3c93ab64720d203d2bcca3cd9d",
       "description": "Sad low-arousal prosody: lowered f0=108 Hz, flat contour, 0.75x rate (3.20 s)",
       "f0_base_hz": 108.0,
       "rate_scale": 0.75

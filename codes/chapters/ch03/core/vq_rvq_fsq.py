@@ -194,8 +194,17 @@ def rotation_trick_forward_backward(
             r_vec = e_hat + q_hat
             r_norm = float(np.linalg.norm(r_vec))
             if r_norm < eps:
-                # Antipodal case (q_hat == -e_hat): R = -I maps e_hat -> -e_hat
-                rot = -eye
+                # Antipodal case (q_hat == -e_hat): construct a proper 180-deg rotation in SO(D)
+                # (det(R) = +1 for all D >= 2) via two orthogonal Householder reflections H_u H_e.
+                if dim == 1:
+                    rot = -eye
+                else:
+                    k_min = int(np.argmin(np.abs(e_hat)))
+                    u_vec = np.zeros(dim, dtype=np.float64)
+                    u_vec[k_min] = 1.0
+                    u_vec = u_vec - e_hat[k_min] * e_hat
+                    u_hat = u_vec / float(np.linalg.norm(u_vec))
+                    rot = eye - 2.0 * np.outer(e_hat, e_hat) - 2.0 * np.outer(u_hat, u_hat)
             else:
                 r_hat = r_vec / r_norm
                 # Fifty et al. Eq. (4): R = I - 2 r r^T + 2 q_hat e_hat^T

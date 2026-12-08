@@ -2,10 +2,18 @@
 from __future__ import annotations
 
 import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest import mock
 import numpy as np
 
 from codes.chapters.ch00.chapter00_exercises import run_all_exercises
+from codes.chapters.ch00.io_contracts import strict_json_loads, write_json_report
+from codes.chapters.ch00.upstream import fetch_upstreams
 from codes.chapters.ch00.core.math_foundations import (
     cfg_velocity,
     conv1d_receptive_field,
@@ -96,6 +104,12 @@ class TestChapter00Core(unittest.TestCase):
         even_z = np.array([[-3.0], [-0.4], [0.4], [3.0]])
         even_ids, _ = fsq_quantize(even_z, levels=[4])
         self.assertEqual(even_ids.tolist(), [0, 1, 2, 3])
+        # NeuCodec 8D FSQ [4]*8 -> 4^8 = 65536 codes (min=0, max=65535); 6D input must fail
+        neu_ids, neu_q = fsq_quantize(np.array([[-5.0] * 8, [5.0] * 8]), levels=[4] * 8)
+        self.assertEqual(neu_ids.tolist(), [0, 65535])
+        self.assertEqual(neu_q.shape, (2, 8))
+        with self.assertRaises(ValueError):
+            fsq_quantize(np.zeros((1, 6)), levels=[4] * 8)
 
         # Brute-force check for CTC target [1] over T=3 frames
         probs = np.array([[0.5, 0.5], [0.4, 0.6], [0.7, 0.3]])
@@ -122,7 +136,170 @@ class TestChapter00Core(unittest.TestCase):
         res = run_all_exercises()
         self.assertEqual(len(res), 16)
         self.assertLess(res["E00-04"]["interior_max_err"], 1e-13)
+        self.assertEqual(res["E00-12"]["s3_vocab"], 6561)
+        self.assertEqual(res["E00-12"]["neucodec_vocab"], 65536)
+        self.assertEqual(res["E00-12"]["neucodec_boundary_ids"], [0, 65535])
         self.assertLess(res["E00-13"]["err"], 1e-12)
+
+    def test_p0_p1_regressions_io_lf_fsq_softmax_istft(self):
+        # P1-01: write_json_report must force LF newlines via os.fdopen(..., newline="\n")
+        seen_newlines: list[object] = []
+        real_fdopen = os.fdopen
+
+        def _spy_fdopen(*args, **kwargs):
+            seen_newlines.append(kwargs.get("newline"))
+            return real_fdopen(*args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as td:
+            out_path = Path(td) / "report.json"
+            with mock.patch("codes.chapters.ch00.io_contracts.os.fdopen", side_effect=_spy_fdopen):
+                write_json_report(out_path, {"a": 1, "b": [2, 3]})
+            raw = out_path.read_bytes()
+            self.assertNotIn(b"\r\n", raw)
+            self.assertTrue(raw.endswith(b"\n"))
+            self.assertEqual(seen_newlines, ["\n"])
+
+        # P0-02: fsq_quantize validates levels >= 2 and LFQ (L=2) maps cleanly to {-1.0, +1.0}
+        ids_lfq, q_lfq = fsq_quantize(np.array([[-3.0, 3.0], [2.5, -2.5]]), levels=[2, 2])
+        self.assertEqual(ids_lfq.tolist(), [1, 2])
+        self.assertTrue(np.allclose(q_lfq, np.array([[-1.0, 1.0], [1.0, -1.0]]), atol=1e-15))
+        for bad_levels in ([1], [3, 1], [0], [-2], [], [2.5], [True]):
+            with self.assertRaises(ValueError):
+                fsq_quantize(np.zeros((1, max(1, len(bad_levels)))), levels=bad_levels)  # type: ignore[arg-type]
+
+        # P1-02: stable_softmax subtracts max BEFORE dividing by tiny temperature (no NaN)
+        p_tiny = stable_softmax(np.array([1.0, 2.5, 2.5, -3.0]), temperature=1e-310)
+        self.assertTrue(np.all(np.isfinite(p_tiny)))
+        self.assertTrue(np.allclose(p_tiny, np.array([0.0, 0.5, 0.5, 0.0]), atol=1e-15))
+
+        # P1-03: istft_1d pads or trims strictly to requested length
+        x_1600 = np.sin(2.0 * np.pi * 440.0 * np.arange(1600) / 16000.0)
+        spec_1600 = stft_1d(x_1600, n_fft=400, hop_length=160)
+        rec_pad = istft_1d(spec_1600, hop_length=160, length=1600)
+        rec_trim = istft_1d(spec_1600, hop_length=160, length=1000)
+        self.assertEqual(rec_pad.shape, (1600,))
+        self.assertEqual(rec_trim.shape, (1000,))
+        self.assertTrue(np.all(rec_pad[1520:] == 0.0))
+
+
+class TestFetchUpstreamsStrongCopyleft(unittest.TestCase):
+    """Unit tests for the strong_copyleft license tier in fetch_upstreams.py."""
+
+    @staticmethod
+    def _synthetic_copyleft_entry(
+        *,
+        fetch_enabled: bool = False,
+        fetch_status: str = "pinned",
+        commit_sha: str | None = "a" * 40,
+    ) -> dict[str, object]:
+        return {
+            "id": "C9-99",
+            "category": "Cat 2 - TTS & Voice Conversion",
+            "name": "Plachtaa/seed-vc",
+            "org": "Plachtaa",
+            "url": "https://github.com/Plachtaa/seed-vc",
+            "code_license": "GPL-3.0",
+            "weight_license": "GPL-3.0",
+            "license_tier": "strong_copyleft",
+            "fetch_status": fetch_status,
+            "fetch_enabled": fetch_enabled,
+            "commit_sha": commit_sha,
+            "commit_verified_date": "2026-12-08",
+            "entrypoints": ["README.md"],
+            "source_paths": ["modules/"],
+        }
+
+    def test_strong_copyleft_tier_validation(self):
+        self.assertIn("strong_copyleft", fetch_upstreams.VALID_LICENSE_TIERS)
+        ok_entry = self._synthetic_copyleft_entry(fetch_enabled=False)
+        self.assertEqual(fetch_upstreams.validate_entry(ok_entry), [])
+
+        bad_entry = self._synthetic_copyleft_entry(fetch_enabled=True)
+        errors = fetch_upstreams.validate_entry(bad_entry)
+        self.assertTrue(
+            any("strong_copyleft" in err and "fetch_enabled=true" in err for err in errors),
+            f"Expected strong_copyleft fetch_enabled rejection, got {errors}",
+        )
+
+    def test_strong_copyleft_fetch_policy_and_cli(self):
+        entry = self._synthetic_copyleft_entry(fetch_enabled=False)
+
+        # Refused by default and NOT unlocked by --allow-non-commercial
+        refusal_default = fetch_upstreams.check_fetch_policy(entry)
+        self.assertIsNotNone(refusal_default)
+        self.assertIn("REFUSED", refusal_default)
+        self.assertIn("--allow-copyleft", refusal_default)
+
+        refusal_nc_only = fetch_upstreams.check_fetch_policy(entry, allow_non_commercial=True)
+        self.assertIsNotNone(refusal_nc_only)
+        self.assertIn("--allow-copyleft", refusal_nc_only)
+
+        # fetch_entry must refuse without allow_copyleft=True
+        with tempfile.TemporaryDirectory() as td:
+            with self.assertRaisesRegex(ValueError, r"REFUSED.*--allow-copyleft"):
+                fetch_upstreams.fetch_entry(entry, Path(td), allow_non_commercial=True)
+
+        # Explicitly unlocked ONLY with allow_copyleft=True
+        self.assertIsNone(fetch_upstreams.check_fetch_policy(entry, allow_copyleft=True))
+
+        # Unverified strong_copyleft entry remains refused even with allow_copyleft=True
+        unver_entry = self._synthetic_copyleft_entry(
+            fetch_enabled=False, fetch_status="unverified_upstream", commit_sha=None
+        )
+        refusal_unver = fetch_upstreams.check_fetch_policy(unver_entry, allow_copyleft=True)
+        self.assertIsNotNone(refusal_unver)
+        self.assertIn("unverified_upstream", refusal_unver)
+
+        # Closed API remains refused even when both opt-in flags are True
+        closed_entry = {
+            "id": "API-99",
+            "name": "Closed API",
+            "license_tier": "closed_api_metadata_only",
+            "fetch_status": "metadata_only",
+            "fetch_enabled": False,
+            "commit_sha": None,
+            "url": "https://example.org/closed",
+        }
+        refusal_closed = fetch_upstreams.check_fetch_policy(
+            closed_entry, allow_non_commercial=True, allow_copyleft=True
+        )
+        self.assertIsNotNone(refusal_closed)
+        self.assertIn("REFUSED", refusal_closed)
+
+        # CLI argument parser & report summary tier counter
+        args = fetch_upstreams.parse_args(["--dry-run", "--tier", "strong_copyleft", "--allow-copyleft"])
+        self.assertEqual(args.tier, "strong_copyleft")
+        self.assertTrue(args.allow_copyleft)
+
+        # Subprocess CLI verification: --verify passes and --dry-run --tier strong_copyleft refuses
+        script = Path(fetch_upstreams.__file__).resolve()
+        proc_verify = subprocess.run(
+            [sys.executable, str(script), "--verify"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_verify.returncode, 0, msg=proc_verify.stderr)
+        summary = strict_json_loads(proc_verify.stdout)
+        self.assertIn("strong_copyleft", summary["license_tiers"])
+
+        proc_refuse = subprocess.run(
+            [sys.executable, str(script), "--dry-run", "--tier", "strong_copyleft"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_refuse.returncode, 2)
+        self.assertIn("REFUSED", proc_refuse.stderr)
+        self.assertIn("--allow-copyleft", proc_refuse.stderr)
+
+        proc_opt_in = subprocess.run(
+            [sys.executable, str(script), "--dry-run", "--tier", "strong_copyleft", "--allow-copyleft"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_opt_in.returncode, 0, msg=proc_opt_in.stderr)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/01_problem-definition.md)
 
-> **前置关卡**：第 0 章关卡 1A（基础实数运算、对数与分贝、离散概率与信息熵）。本章刻意不展开残差量化、注意力矩阵、流匹配或强化学习的内部公式，所有架构均从黑盒输入输出契约、时间速率与信息论直觉出发，并在各处标注后续主责章节。
+> **前置关卡**：第 0 章关卡 1A（基础实数运算、对数与分贝、离散概率与信息熵）。本章严格守住关卡 1A 门槛，不展开量化器、注意力矩阵或强化学习的内部推导；少量涉及延迟排布、KV 缓存与信息论边界的算式均以 **`[前瞻预览]`** 直觉框给出，完整证明留待第 0 章后续关卡、第 3～4 章、第 12 章与附录 C。
 
 当你对着手机说“帮我把明早去上海的航班往后改两小时”，麦克风收到的不是十几个汉字，而是一串每秒起伏数万次的连续气压波动。现代语音与全模态大模型的核心命题很直接：如何让原本只处理离散文字的语言模型，直接听懂声波里的语义、语气与环境声，并在几百毫秒内自然开口回应？
 
@@ -31,7 +31,7 @@ $$\begin{aligned}
 \mathcal{U}_{\mathrm{tool}} = \text{external tools and actions}.
 \end{aligned} \tag{1-1}$$
 
-式（1-1）中，$\mathcal{T}$ 为文本词表上的离散序列；$\mathcal{S}$ 为人类口语波形，兼含词汇、音色与韵律；$\mathcal{A}$ 为广义声学波形，涵盖口语 $\mathcal{S}$、音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$；$\mathcal{I}$、$\mathcal{V}$ 为静态图像与带时间戳的视频流；$\mathcal{U}_{\mathrm{tool}}$ 为外部函数调用与状态读写动作。
+式 (1-1) 中，$\mathcal{T}$ 为文本词表上的离散序列；$\mathcal{S}$ 为人类口语波形，兼含词汇、音色与韵律；$\mathcal{A}$ 为广义声学波形，涵盖口语 $\mathcal{S}$、音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$；$\mathcal{I}$、$\mathcal{V}$ 为静态图像与带时间戳的视频流；$\mathcal{U}_{\mathrm{tool}}$ 为外部函数调用与状态读写动作。
 
 据此可将五类系统严格区分：
 
@@ -87,11 +87,13 @@ $$\begin{aligned}
 
 $$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$
 
-若改用相邻码本错开 1 步的对角**延迟模式**（排布原理见第 4 章），或采用时间步并行、步内分层预测，则主干序列步数分别缩减为：
+> **`[前瞻预览]` 多流延迟排布直觉**：若把每帧 $Q$ 路并行码本首尾拼成一条长队，序列会暴涨 $Q$ 倍；**延迟模式**改让相邻码本像轮唱乐谱一样各错开 1 步并行前进，仅在开头多耗 $Q - 1$ 个预热步。完整排布矩阵与流式首包推导见[第 0 章 §0.4](00_math-foundations.md#sec-0-4) 与[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)。
+
+据此，对角延迟模式或时间步并行架构的主干序列步数分别缩减为：
 
 $$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\mathrm{aud}}. \tag{1-3}$$
 
-退化极限自检：当单流表征 $Q = 1$ 时，式（1-2）与式（1-3）同时退化为 $N_{\mathrm{flat}} = N_{\mathrm{delay}} = N_{\mathrm{par}} = T_{\mathrm{aud}}$。
+退化极限自检：当单流表征 $Q = 1$ 时，式 (1-2) 与式 (1-3) 同时退化为 $N_{\mathrm{flat}} = N_{\mathrm{delay}} = N_{\mathrm{par}} = T_{\mathrm{aud}}$。
 
 取 **60 秒（1 分钟）** 与 **600 秒（10 分钟）** 语音，以自然口语 $f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$ 为统一参考基线，逐层手算单元数（与入门前哨图 0 及 `E01-02` 同口径）：
 
@@ -117,7 +119,7 @@ $$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\m
 
 ![图1-2 音频到文本的模态速率鸿沟阶梯](../figures/fig06_ch01_rate_mismatch_ladder.png)
 
-读图 1-2 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。
+读图 1-2 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。注：本节手算与练习取 $4.0\ \mathrm{tok/s}$ 口语文本作整数基线，图 1-2 与图 1-3 则按较慢自然语速 $3.5\ \mathrm{tok/s}$ 绘制（24 kHz PCM 对应 $6{,}857\times$，1 分钟 $210$ 词元）。
 
 <a name="sec-1-2-2"></a>
 
@@ -129,13 +131,13 @@ $$R = f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \tag{1-4}$$
 
 $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
-利用式（1-4）与式（1-5）可手算验证六种典型词元化器（详见第 3 章，数值与 `E01-05` 逐位一致）：
+利用式 (1-4) 与式 (1-5) 可手算验证六种典型词元化器（详见第 3 章，数值与 `E01-05` 逐位一致）：
 
 - **GLM-4-Voice**（`arXiv:2412.02612`）：$12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$，得 $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM（$256{,}000\ \mathrm{bps}$）压缩 **$1{,}462.86\times$**。
-- **Single-Codec**（`arXiv:2406.07422`）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。
-- **NeuCodec**（`arXiv:2509.09550`）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。
+- **Single-Codec**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。
+- **NeuCodec**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。
 - **Mimi**（`arXiv:2410.00037`）：$12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$，得 $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$，相对 24 kHz 16-bit PCM（$384{,}000\ \mathrm{bps}$）压缩 **$349.09\times$**。
-- **EnCodec 24 kHz**：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 **$64.0\times$**。
+- **EnCodec 24 kHz**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 **$64.0\times$**。
 - **Step-Audio 双流**（`arXiv:2502.11946`）：16.7 Hz 语义流（$V = 1{,}024$，10 bit）与 25 Hz 声学流（$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。
 
 当音频拉长到 1 分钟、10 分钟与 1 小时，多码本展平会迅速冲破常见 $128\mathrm{k} = 131{,}072$ 词元上下文上限（对应 `E01-03`）：
@@ -153,19 +155,21 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
 ### 1.2.3 二次注意力计算量与 KV 缓存显存缩放
 
-序列长度 $N$ 同时放大算力与显存消耗。标准全局自注意力的位置配对数为 $N^2$，单层核心乘加量正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：
+> **`[前瞻预览]` 仅凭关卡 1A 乘法即可看懂的两条缩放律**：第一，全局自注意力让序列中每两个位置两两比对，共产生 $N \times N = N^2$ 对运算，因此帧率减半可令计算量缩小 $4\times$。第二，流式生成时会把每个历史词元的“键”与“值”两组定长向量存入显存，总容量仅是“词元数 $\times$ 单词元字节数”的线性乘法；完整注意力矩阵、GQA 分组推导与显存带宽屋顶线详见[第 0 章 §0.2](00_math-foundations.md#sec-0-2)、[第 4 章](04_multistream-omni-architectures.md)与[第 12 章 §12.1](12_streaming-serving-edge.md#sec-12-1)。
+
+按上述黑盒缩放关系，单层核心浮点运算量（FLOPs，对应 $2 N^2 d_{\mathrm{model}}$ 次乘加 MACs）正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：
 
 $$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$
 
 以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 `E01-04`），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力需 $58{,}982.4\ \mathrm{GFLOPs}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 **$64\times$** 至 $921.6\ \mathrm{GFLOPs}$；相较 4 tok/s 文本，100 Hz 梅尔谱的二次代价仍高出 **$625\times$**。
 
-在自回归流式解码中，历史键值（KV）缓存随序列长度线性增长（原理详见第 4 章与第 12 章）。对于层数 $L$、批大小 $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力主干，总字节数为：
+同理，对于层数 $L$、批大小 $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两份向量）：
 
 $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$
 
 严格按全书 `N7` 二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单词元占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。
 
-代入式（1-7）核验不同速率的显存压力（对应 `E01-06`）：
+代入式 (1-7) 核验不同速率的显存压力（对应 `E01-06`）：
 
 - **4 tok/s 文本**，10 分钟（2,400 词元）：$\mathbf{300.0\ \mathrm{MiB}}$。
 - **12.5 Hz 时间步**，10 分钟（7,500 词元）：$\mathbf{937.5\ \mathrm{MiB}}$；1 小时（45,000 词元）：$\mathbf{5.49\ \mathrm{GiB}}$。
@@ -178,7 +182,7 @@ $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm
 
 读图 1-3 时留意 128k 上下文与 24 GiB 显存两条警戒线：低帧率与非展平多流排布，是让长音频真正进入工程可用区的前提。
 
-> **失效边界**：式（1-6）与式（1-7）以全局稠密自注意力为前提；若主干采用滑动窗口、混合线性注意力（如 Qwen3.5-Omni）或固定查询跨注意力，长序列复杂度可降至线性，但前端仍须先把波形压至低帧率表征。
+> **失效边界**：式 (1-6) 与式 (1-7) 以全局稠密自注意力为前提；若主干采用滑动窗口、混合线性注意力（如 Qwen3.5-Omni）或固定查询跨注意力，长序列复杂度可降至线性，但前端仍须先把波形压至低帧率表征。
 
 ---
 
@@ -192,19 +196,17 @@ $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm
 
 ### 1.3.1 2021～2026 年五个演进阶段全景
 
-下表按时间顺序汇总五个阶段的里程碑工作与核心突破，具体内部结构统一留待各主责章节解剖：
+下表按时间顺序汇总五个阶段的里程碑工作与核心进展，具体内部结构统一留待各主责章节解剖：
 
-| 演进阶段 | 时间跨度 | 里程碑模型（一手核验出处） | 核心架构突破 | 遗留关键瓶颈 |
+| 演进阶段 | 时间跨度 | 里程碑模型（精选一手地标文献） | 核心架构进展 | 遗留关键瓶颈 |
 |---|---|---|---|---|
 | **时代 0：级联工业基线** | 2021 前至今 | Whisper / Conformer + 文本 LLM + VITS / HiFi-GAN | 模块解耦，文本智力零损耗，便于热替换与合规审计 | 纯文本窄门抹杀韵律情感，串行延迟常超 1 秒 |
-| **时代 1：无文本语音与编解码 LM** | 2021～2023 | GSLM（`2102.01192`）、dGSLM（`2203.16502`）、AudioLM（`2209.03143`）、VALL-E（`2301.02111`）、TWIST（`2305.13009`）、MusicGen（`2306.05284`）、AudioPaLM（`2306.12925`） | 证实离散声学词元可直接做语言建模；提出文本初始化与多码本延迟模式 | 纯语音训练世界知识薄弱；多阶段层级难以流式交互 |
-| **时代 2：编码器适配器理解** | 2023～2024 中 | LTU（`2305.10790`）、SALMONN（`2310.13289`）、Qwen-Audio（`2311.07919`）、Spirit-LM（`2402.05755`）、SLAM-ASR（`2402.08846`）、Qwen2-Audio（`2407.10759`） | 用 MLP、卷积或窗口 Q-Former 接入连续音频特征；提出词级语音-文本交错 | 多数仅支持音频理解输出文本；ASR 偏置削弱环境音感知 |
-| **时代 3：原生端到端与全双工拐点** | 2024.05～2025 初 | GPT-4o、LSLM（`2408.02622`）、Mini-Omni（`2408.16725`）、LLaMA-Omni（`2409.06666`）、SyncLLM（`2409.15594`）、Moshi（`2410.00037`）、Freeze-Omni（`2411.00774`）、GLM-4-Voice（`2412.02612`）、CosyVoice 2（`2412.10117`）、Hibiki（`2502.03382`） | 亚 300 ms 原生语音对话与 L1/L2 全双工爆发；12.5 Hz 低帧率词元器与内心独白成熟 | 全双工重叠语料稀缺；同步时钟下复杂推理显著下滑 |
-| **时代 4：MoE 全模态、RL 与扩散前沿** | 2025～2026 末 | Step-Audio（`2502.11946`）、Qwen2.5/3/3.5-Omni（`2503.20215` / `2509.17765` / `2604.15804`）、SALMONN-omni（`2505.17060`）、Audio Flamingo 3（`2507.08128`）、MiMo-Audio（`2512.23808`）、DIFFA-2（`2601.23161`）、PersonaPlex（`2602.06053`）、MiniCPM-o 4.5（`2604.27393`） | Thinker–Talker MoE 解耦防遗忘；音频 RL 突破推理瓶颈；无分词器连续与离散扩散兴起 | 双主干推理显存与批调度复杂；非自回归扩散与开放流式仍存张力 |
+| **时代 1：无文本语音与编解码 LM** | 2021～2023 | GSLM（`2102.01192`）、dGSLM（`2203.16502`）、AudioLM（`2209.03143`）、TWIST（`2305.13009`）、MusicGen（`2306.05284`）、AudioPaLM（`2306.12925`） | 证实离散声学词元可直接做语言建模；提出层级声学预测、文本初始化与多码本延迟模式 | 纯语音训练世界知识薄弱；多阶段层级难以流式交互 |
+| **时代 2：编码器适配器与长窗多模态** | 2023～2024 中 | Spirit-LM（`2402.05755`）、Google Gemini 1.5（`2403.05530`）、Qwen2-Audio（`2407.10759`）；以及 LTU、SALMONN 等 | 连续音频特征经投影器接入 LLM；实现词级语音-文本交错与百万级原生音视频长上下文 | 理解型方案无法原生发声；ASR 偏置削弱环境音感知 |
+| **时代 3：原生端到端与全双工拐点** | 2024.05～2025 初 | OpenAI GPT-4o（`2410.21276`）、SyncLLM（`2409.15594`）、Moshi（`2410.00037`）、GLM-4-Voice（`2412.02612`）；以及 LLaMA-Omni、Freeze-Omni 等 | 闭源与开源同步突破亚 300 ms 原生语音对话与 L1/L2 全双工；12.5 Hz 词元器与内心独白成熟 | 全双工重叠语料稀缺；同步时钟下复杂推理显著下滑 |
+| **时代 4：MoE 全模态、闭源推理与扩散前沿** | 2025～2026 末 | Step-Audio（`2502.11946`）、Google Gemini 2.5（`2507.06261`）、Qwen3/3.5-Omni（`2509.17765` / `2604.15804`）、MiniCPM-o 4.5（`2604.27393`） | Thinker–Talker MoE 解耦防遗忘；前沿闭源原生音频推理与开源音频 RL 兴起；连续与离散扩散涌现 | 双主干显存与批调度复杂；非自回归扩散与流式仍存张力 |
 
-这里特别核正两处常被张冠李戴的旗舰规格。第一，开源 **Qwen3-Omni**（`arXiv:2509.17765`）为 **30B-A3B** MoE Thinker 配约 3B MoE Talker、12.5 Hz AuT 编码器与因果卷积声码器 Code2Wav，理论冷启动首包延迟 234 ms；而后继 **Qwen3.5-Omni**（`arXiv:2604.15804`）已扩展至**数千亿参数级混合注意力 MoE**，具备 256k 上下文并可吞吐超过 10 小时连续音频。
-
-第二，**MiMo-Audio**（`arXiv:2512.23808`）的 1.2B 分词器在训练时采用 25 Hz、20 层残差码本，而 MiMo-Audio-7B 语言主干建模其前 8 层（200 tok/s）并经 4 倍成块压缩至 6.25 Hz 步进，引用时需区分分词器全深度与主干实际建模深度。
+闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、分词器层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于[第 3～4 章](03_neural-codecs-tokenizers.md)、[第 13 章](13_evaluation-benchmarks-selection.md)与 Layer-2 手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 <a name="sec-1-3-2"></a>
 
@@ -323,20 +325,21 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 
 Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对话的典型轮次停顿集中在约 **$200\ \mathrm{ms}$**。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身需超过 $600\ \mathrm{ms}$，因此人类之所以能接得这么快，靠的是边听边预测话轮终点并提前构思。
 
-反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和：
+反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和（依次为语音活动与话轮终点检测 VAD/EOT、ASR、LLM、TTS 与网络传输）：
 
 $$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$
 
-代入入门前哨与 `E01-10` 基准参数核验：
+代入全书统一三档 V2V 延迟基线（与[全书导读](00_overview.md)、`E01-10` 及第 10 章 `E10-01` 逐位对齐）：
 
-- **常规级联管线**：$300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$，超出人类 200 ms 节拍整整 **$950\ \mathrm{ms}$**。若在噪声环境将静音端点阈值拉长至 $650\ \mathrm{ms}$，总延迟飙至 **$1{,}500\ \mathrm{ms}$**，仅端点等待便占去 $43.33\%$。
-- **原生全双工系统**：按 80 ms 因果编解码帧同步推进：$80 + 100 + 60 + 80 = \mathbf{320\ \mathrm{ms}}$，较级联提速 **$3.59\times$**，距人类 200 ms 停顿仅差 $120\ \mathrm{ms}$。读者可在离线 [浏览器实验室 4：全双工打断与 V2V 延迟瀑布](../assets/readme/lab/lab04_duplex_latency_bargein.html) 中直观试听两者体感差距。
+- **场景 1 · 传统未优化级联（Legacy Cascade，`1,150 ms`）**：教学 5 段口径为 $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$，超出人类 200 ms 节拍 **$950\ \mathrm{ms}$**；噪声环境将静音端点拉长至 $650\ \mathrm{ms}$ 时升至 **$1{,}500\ \mathrm{ms}$**（端点独占 $43.33\%$）。对应生产 8 跳级联中位和为 `785.0 ms`（P95 达 `927.6 ms`，见第 10 章 `E10-01/02`）。
+- **场景 2 · 深度优化投机级联（Optimized Speculative，`370–410 ms`）**：融合对话语音识别语义端点、投机预生成 LLM 与快速子句流式 TTS 后，第 10 章 `E10-01` 给出 7 跳中位和 **`370.0 ms`**（生产典型落点 **`370–410 ms`**，`E10-02` P95 `421.4 ms`）。
+- **场景 3 · 原生全双工 S2S（Native S2S，`240–295 ms`）**：纯因果双流内核仅 `240 ms`（$80 + 100 + 60\ \mathrm{ms}$），第 10 章 `E10-01` 含采集与渲染的 4 跳中位和为 **`295.0 ms`**（P95 `343.9 ms`）；按 `E01-10` 含 $80\ \mathrm{ms}$ 网络缓冲计为 **`320 ms`**（较传统级联提速 **$3.59\times$**），逼近人类 200 ms 停顿。读者可在离线 [浏览器实验室 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 直观试听差距。
 
 <a name="sec-1-4-3"></a>
 
 ### 1.4.3 数据处理不等式玩具证明：为何 0% 词错率仍会丢掉语气？
 
-**信息论直觉**：语音同时承载字面词与韵律线索；只要前端把语音压成纯文本，被丢弃的声学信息无论下游语言模型多强都再也无法复原，这就是**数据处理不等式（DPI）**。
+> **`[前瞻预览]` 仅凭关卡 1A 二元熵即可理解的信息守恒**：**数据处理不等式（DPI）**讲的是一条直白规律——下游任何模型都不可能凭空找回上游已经扔掉的声学线索。本节只用关卡 1A 的离散熵 $H(Y)$ 与条件不确定度 $H(Y \mid \hat{W})$ 就能手算出精确比特损失，一般 KL 散度证明见[附录 C §21.3](21_appendix-advanced-math.md#sec-21-3)。
 
 构造极小二元玩具例（`E01-11`）：设真实意图 $Y \in \{0, 1\}$ 由字面词极性 $W \in \{0, 1\}$ 与独立反讽韵律 $S \in \{0, 1\}$ 通过异或决定，即 $Y = W \oplus S$，并取 $P(W = 1) = 0.5$、反讽概率 $P(S = 1) = p_{\mathrm{irony}} = 0.25$。
 
@@ -394,7 +397,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 ### 1.5.1 核心要点回顾与初步选型直觉
 
-全章凝练为四个可检验的定量锚点：第一，以模态域（式 1-1）与 L0～L3 控制层级划清 ALM、SLM、SDM、OLM 与 Voice Agent；第二，24 kHz PCM 相对 4 tok/s 口语高出 6,000 倍，压低帧率至 12.5 Hz 且避免多码本展平是遏制 $O(N^2)$ 算力与 KV 缓存爆炸的关键；第三，范式 A～F 各有不可兼得的延迟、保真与智力边界；第四，`RTF` 必按帧移 $T_{\mathrm{hop}}$ 归一化并区分前瞻帧数，且架构设计须直面数据处理不等式与语音税的双重夹击。
+全章凝练为四个可检验的定量锚点：第一，以式 (1-1) 的模态域与 L0～L3 控制层级划清 ALM、SLM、SDM、OLM 与 Voice Agent；第二，24 kHz PCM 相对 4 tok/s 口语高出 6,000 倍，压低帧率至 12.5 Hz 且避免多码本展平是遏制 $O(N^2)$ 算力与 KV 缓存爆炸的关键；第三，范式 A～F 各有不可兼得的延迟、保真与智力边界；第四，`RTF` 必按帧移 $T_{\mathrm{hop}}$ 归一化并区分前瞻帧数，且架构设计须直面数据处理不等式与语音税的双重夹击。
 
 在进入第 13 章完整选型树前，可先按下表建立直觉映射：
 
@@ -405,6 +408,8 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 | **低延迟拟人闲聊与同声插话陪伴** | 范式 D（时间-深度全双工 L2） | 160～250 ms 响应逼近人类 200 ms 节拍 | 实测 V2V $\le 350\ \mathrm{ms}$，回馈词不误打断 |
 | **端侧实时看图听音多模态助手** | 范式 E（端侧 Thinker–Talker TDM） | 音画文同步，解耦保智力，内存预算可控 | 帧移口径 $\mathrm{RTF} \le 0.8$，音画双工不掉帧 |
 | **播客级高保真合成与局部音频编辑** | 范式 F（连续潜块 / 离散扩散） | 免除低码率失真，双向视野支持无缝改词 | 接缝无咔哒伪影，原说话人音色韵律一致 |
+
+> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、**[第 10a 章（数据工程、去重防污染与四模态预训练）](10a_data-engineering-and-multimodal-pretraining.md)**、[第 11 章（多模态 SFT、偏好优化与音频 RL）](11_pretraining-data-rl.md)及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与 [247 仓开源锁表](../codes/chapters/ch00/SOURCES.lock.json)。
 
 <a name="sec-1-5-2"></a>
 
@@ -465,7 +470,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 - **Mimi（$12.5\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $6{,}000$、$60{,}000$ 与 $360{,}000$ 词元；并行/深度时间步数依次为 $750$、$7{,}500$ 与 $45{,}000$ 步。
 - **128k 上下文临界时长**：展平 EnCodec 每秒消耗 $75 \times 8 = 600$ 词元，最长仅能容纳 $131{,}072 / (600 \times 60) \approx 3.6409$ 分钟；而时间步 Mimi 每秒仅占 $12.5$ 步，可容纳 $131{,}072 / (12.5 \times 60) \approx 174.7627$ 分钟（约 $2.91$ 小时）。
 
-**失效边界**：若将高帧率多码本直接一维展平喂入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。
+**失效边界**：若将高帧率多码本直接一维展平输入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。
 
 <a id="e01-04"></a>
 
@@ -508,7 +513,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **参考答案**：按式(1-7) $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$ 逐步展开：
 
 - **（1）单词元 KV 占用**：$2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$。
-- **（2）不同时长与速率的显存占用**：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ 词元）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ 词元）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ 词元）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ 词元）飙升至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ 词元）占 $5.4932\ \mathrm{GiB}$。
+- **（2）不同时长与速率的显存占用**：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ 词元）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ 词元）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ 词元）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ 词元）增至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ 词元）占 $5.4932\ \mathrm{GiB}$。
 - **（3）24 GiB 纯 KV 预算的续航上限**：$24\ \mathrm{GiB}$ 可容纳 $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ 词元。在 $12.5\ \mathrm{Hz}$ 下可维持 $196{,}608 / (12.5 \times 60) \approx 262.14$ 分钟，而在 $600\ \mathrm{tok/s}$ 下仅能维持 $196{,}608 / (600 \times 60) \approx 5.46$ 分钟。
 
 **失效边界**：在单卡 24 GiB 显存上，扣除模型权重与激活后实际可用 KV 空间更小；不经降频的展平声学流会在数分钟内直接触发 OOM。
@@ -605,20 +610,28 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 1. **Arora, S., Chang, K.-W., Chien, C.-M., et al.** (2025). *On The Landscape of Spoken Language Models: A Comprehensive Survey*. `arXiv:2504.08528`.
 2. **Cui, W., Yu, D., Jiao, X., et al.** (2024). *Recent Advances in Speech Language Models: A Survey*. `arXiv:2410.03751`.
-3. **Ji, S., Zhao, Z., et al.** (2024). *WavChat: A Survey of Spoken Dialogue Models*. `arXiv:2411.13577`.
-4. **Jiang, S., Liang, J., Wang, J., et al.** (2024). *From Specific-MLLMs to Omni-MLLMs: A Survey on MLLMs Aligned with Multi-modalities*. `arXiv:2412.11694`.
-5. **Su, Y., Bai, J., Xu, K., et al.** (2025). *Audio-Language Models for Audio-Centric Tasks: A Systematic Survey*. `arXiv:2501.15177`.
-6. **Chen, Y., & Yu, H.** (2025). *From Turn-Taking to Synchronous Dialogue: A Survey of Full-Duplex Spoken Language Models*. `arXiv:2509.14515`.
-7. **Luo, K., Zhou, Z., Wang, L., et al.** (2026). *A Survey of Large Audio Language Models: Generalization, Trustworthiness, and Outlook*. `arXiv:2605.20266`.
-8. **Lu, J., et al.** (2026). *A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine*. `arXiv:2606.19453`.
-9. **Negi, S., Rawat, A., & Jain, R.** (2026). *Evaluating Real-Time Voice Agents: A Survey from Component Quality to Grounded Outcomes*. `arXiv:2609.30798`.
-10. **Défossez, A., Mazaré, L., Orsini, M., et al.** (2024). *Moshi: a speech-text foundation model for real-time dialogue*. `arXiv:2410.00037`.
-11. **Zeng, A., Du, Z., Liu, M., et al.** (2024). *GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot*. `arXiv:2412.02612`.
-12. **Veluri, B., et al.** (2024). *Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents (SyncLLM)*. `arXiv:2409.15594`.
-13. **Huang, A., et al. (StepFun)** (2025). *Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction*. `arXiv:2502.11946`.
-14. **Xu, J., et al. (Alibaba Qwen)** (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`; **Qwen3.5-Omni** (2026), `arXiv:2604.15804`.
-15. **OpenBMB / ModelBest** (2026). *MiniCPM-o 4.5 Technical Report*. `arXiv:2604.27393`.
-16. **VERA Team** (2025). *VERA: Voice-Native Reasoning Benchmark*. `arXiv:2509.26542`.
-17. **Fang, Q., et al.** (2025). *S2SBench: Quantifying Intelligence Degradation in Speech-to-Speech Models*. `arXiv:2505.14438`.
-18. **Mechanistic Modality Gap Studies**: *Direction vs. Magnitude Divergence in Speech-Text Representations* (`arXiv:2510.12116`); **Hsu et al.** (2026), *Geometric Alignment Without Functional Equivalence* (`arXiv:2603.01502`); **Wang et al.** (2026), *TARS* (`arXiv:2601.05543`).
-19. **Stivers, T., Enfield, N. J., Brown, P., et al.** (2009). *Universals and cultural variation in turn-taking in conversation*. PNAS, 106(26), 10587–10592; **Levinson, S. C.** (2016). *Turn-taking in human communication*. Trends in Cognitive Sciences, 20(1), 6–14.
+3. **Lu, J., Wang, Y., Luo, J., et al.** (2026). *A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine*. `arXiv:2606.19453`.
+4. **Negi, S., Rawat, A., & Jain, R.** (2026). *Evaluating Real-Time Voice Agents: A Survey from Component Quality to Grounded Outcomes*. `arXiv:2609.30798`.
+5. **Lakhotia, K., Kharitonov, E., Hsu, W.-N., et al.** (2021). *Generative Spoken Language Modeling from Raw Audio* (GSLM). `arXiv:2102.01192`.
+6. **Nguyen, T. A., Kharitonov, E., Copet, J., et al.** (2022). *Generative Spoken Dialogue Language Modeling* (dGSLM). `arXiv:2203.16502`.
+7. **Borsos, Z., Marinier, R., Vincent, D., et al.** (2022). *AudioLM: a Language Modeling Approach to Audio Generation*. `arXiv:2209.03143`.
+8. **Hassid, M., Remez, T., Nguyen, T. A., et al.** (2023). *Textually Pretrained Speech Language Models* (TWIST). `arXiv:2305.13009`.
+9. **Copet, J., Kreuk, F., Gat, I., et al.** (2023). *Simple and Controllable Music Generation* (MusicGen). `arXiv:2306.05284`.
+10. **Rubenstein, P. K., Asawaroengchai, C., Nguyen, D. D., et al.** (2023). *AudioPaLM: A Large Language Model That Can Speak and Listen*. `arXiv:2306.12925`.
+11. **Nguyen, T. A., Muller, B., Yu, B., et al.** (2024). *Spirit LM: Interleaved Spoken and Written Language Model*. `arXiv:2402.05755`.
+12. **Gemini Team, Georgiev, P., Lei, V. I., et al.** (2024). *Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context*. `arXiv:2403.05530`.
+13. **Chu, Y., Xu, J., Yang, Q., et al.** (2024). *Qwen2-Audio Technical Report*. `arXiv:2407.10759`.
+14. **OpenAI: Hurst, A., et al.** (2024). *GPT-4o System Card*. `arXiv:2410.21276`.
+15. **Veluri, B., Peloquin, B. N., Yu, B., et al.** (2024). *Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents* (SyncLLM). `arXiv:2409.15594`.
+16. **Défossez, A., Mazaré, L., Orsini, M., et al.** (2024). *Moshi: a speech-text foundation model for real-time dialogue*. `arXiv:2410.00037`.
+17. **Zeng, A., Du, Z., Liu, M., et al.** (2024). *GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot*. `arXiv:2412.02612`.
+18. **Huang, A., Wu, B., Wang, B., et al. (StepFun)** (2025). *Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction*. `arXiv:2502.11946`.
+19. **Comanici, G., Bieber, E., Schaekermann, M., et al. (Gemini Team)** (2025). *Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities*. `arXiv:2507.06261`.
+20. **Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen)** (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`; **Qwen Team** (2026), *Qwen3.5-Omni Technical Report*, `arXiv:2604.15804`.
+21. **Cui, J., Xu, B., Wang, C., et al. (OpenBMB)** (2026). *MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction*. `arXiv:2604.27393`.
+22. **Lin, Y., Hu, Z., Wang, Q., et al.** (2025). *Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap* (VERA). `arXiv:2509.26542`.
+23. **Fang, Y., Sun, H., Liu, J., et al.** (2025). *S2SBench: A Benchmark for Quantifying Intelligence Degradation in Speech-to-Speech Large Language Models*. `arXiv:2505.14438`.
+24. **Xiang, B., Zhao, S., Guo, T., et al.** (2025). *Understanding the Modality Gap: An Empirical Study on the Speech-Text Alignment Mechanism of Large Speech Language Models*. `arXiv:2510.12116`.
+25. **Hsu, M.-H., Tian, X., Zhang, J., et al.** (2026). *Geometric Alignment without Functional Equivalence: A Layer-wise Analysis of the Speech-Text Modality Gap*. `arXiv:2603.01502`.
+26. **Wang, C., Lu, H., Zhang, X., et al.** (2026). *Closing the Modality Reasoning Gap for Speech Large Language Models* (TARS). `arXiv:2601.05543`.
+27. **Stivers, T., Enfield, N. J., Brown, P., et al.** (2009). *Universals and cultural variation in turn-taking in conversation*. PNAS, 106(26), 10587–10592; **Levinson, S. C.** (2016). *Turn-taking in human communication*. Trends in Cognitive Sciences, 20(1), 6–14.

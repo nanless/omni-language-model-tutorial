@@ -500,8 +500,10 @@ def dyadic_listener_backchannel_response(
     if lag_frames < t_len:
         drive[lag_frames:] = bounds[: t_len - lag_frames]
     nod_dyadic = np.convolve(drive, kernel, mode="full")[:t_len]
-    # Subtle micro-nod entrainment to user RMS envelope
-    nod_dyadic = nod_dyadic + 0.15 * np.convolve(rms, np.ones(3) / 3.0, mode="same")
+    # Subtle strictly causal micro-nod entrainment to user RMS envelope
+    nod_dyadic = nod_dyadic + 0.15 * np.convolve(
+        rms, np.ones(3, dtype=np.float64) / 3.0, mode="full"
+    )[:t_len]
 
     # Dead-eye periodic 3 s loop completely decoupled from user prosody
     t_sec = np.arange(t_len, dtype=np.float64) / fps
@@ -587,46 +589,46 @@ def av_asr_noise_resilience(
 ) -> dict:
     """Model Audio-Only ASR vs. Audio-Visual ASR phoneme error rate across SNR.
 
-    Under conditionally independent acoustic error p_A(SNR) and visual viseme
-    confusion p_V (bounded below by homophene ambiguity, e.g. /p, b, m/):
-        p_A(SNR) = audio_floor + (1 - audio_floor) / (1 + exp(slope * (SNR - snr_mid)))
-        p_AV(SNR) = p_A(SNR) * p_V / (p_A(SNR) * p_V + (1 - p_A(SNR)) * (1 - p_V) * gamma + ...)
-    Here we use exact independent-error conjunction with realistic partial correlation
-    rho_err in [0, 1):
-        p_AV(SNR) = p_A(SNR) * (viseme_homophene_floor + (1 - viseme_homophene_floor) * rho)
-    Wait: simpler and exact Bayesian log-odds / independent channel upper bound:
-        Since a phoneme fails in AV-ASR when BOTH audio fails AND lip-reading cannot
-        disambiguate (homophene collision probability p_V):
-            WER_AV(SNR) = audio_floor + (WER_A(SNR) - audio_floor) * p_V_eff
-        Wait: at SNR -> -inf (pure noise), WER_A -> 1.0 and WER_AV -> p_V (exact homophene floor!).
-        At SNR -> +inf (clean), WER_A -> audio_floor and WER_AV -> audio_floor!
-    Let's enforce exact analytical boundaries:
-        p_excess(SNR) = 1 / (1 + exp(slope * (SNR - snr_mid)))
+    Uses a bounded logistic acoustic degradation curve p_excess(SNR) = 1 / (1 + exp(slope * (SNR - snr_mid))):
         WER_A(SNR)  = audio_floor + (1 - audio_floor) * p_excess(SNR)
         WER_AV(SNR) = audio_floor + (viseme_homophene_floor - audio_floor) * p_excess(SNR)
-                      when visual channel is clean, yielding exact limits:
-                      SNR -> -inf ==> WER_A -> 1.0, WER_AV -> viseme_homophene_floor!
-                      SNR -> +inf ==> WER_A -> audio_floor, WER_AV -> audio_floor!
-    And compute effective SNR gain at target WER = 0.20 (20%):
+
+    Asymptotic limits:
+        SNR -> -inf: WER_A -> 1.0, WER_AV -> viseme_homophene_floor (e.g. /p, b, m/ ambiguity).
+        SNR -> +inf: WER_A -> audio_floor, WER_AV -> audio_floor.
+
+    Also computes effective SNR gain at target WER = 0.20 (20%):
         SNR_gain_db = SNR_A(WER=0.20) - SNR_AV(WER=0.20).
     """
     snrs = _as_finite_array(list(snr_db_grid), "snr_db_grid", ndim=1)
     p_v = _require_finite_scalar(viseme_homophene_floor, "viseme_homophene_floor", min_val=0.0, strict_min=True)
     p_a0 = _require_finite_scalar(audio_floor, "audio_floor", min_val=0.0)
+    snr_mid = _require_finite_scalar(snr_mid_db, "snr_mid_db")
+    k_slope = _require_finite_scalar(slope, "slope", min_val=0.0, strict_min=True)
     if not (p_a0 < p_v < 1.0):
         raise ValueError("Must satisfy 0 <= audio_floor < viseme_homophene_floor < 1")
 
-    p_exc = 1.0 / (1.0 + np.exp(slope * (snrs - snr_mid_db)))
+    exp_arg = np.clip(k_slope * (snrs - snr_mid), -500.0, 500.0)
+    p_exc = 1.0 / (1.0 + np.exp(exp_arg))
     wer_audio = p_a0 + (1.0 - p_a0) * p_exc
     wer_av = p_a0 + (p_v - p_a0) * p_exc
 
     # Exact closed-form SNR required to achieve target_wer = 0.20 (20%)
     target_wer = 0.20
-    q_a = (target_wer - p_a0) / (1.0 - p_a0)
-    q_av = (target_wer - p_a0) / (p_v - p_a0)
-    snr_req_audio = snr_mid_db + math.log((1.0 - q_a) / q_a) / slope
-    snr_req_av = snr_mid_db + math.log((1.0 - q_av) / q_av) / slope
-    effective_snr_gain_db = snr_req_audio - snr_req_av
+    if target_wer <= p_a0:
+        snr_req_audio = float("inf")
+        snr_req_av = float("inf")
+        effective_snr_gain_db = 0.0
+    else:
+        q_a = (target_wer - p_a0) / (1.0 - p_a0)
+        snr_req_audio = snr_mid + math.log((1.0 - q_a) / q_a) / k_slope
+        if p_v <= target_wer:
+            snr_req_av = float("-inf")
+            effective_snr_gain_db = float("inf")
+        else:
+            q_av = (target_wer - p_a0) / (p_v - p_a0)
+            snr_req_av = snr_mid + math.log((1.0 - q_av) / q_av) / k_slope
+            effective_snr_gain_db = snr_req_audio - snr_req_av
 
     return {
         "snr_db": snrs,
@@ -771,9 +773,9 @@ def contact_acoustic_transient_detector(
        robot motor hum (< 1 kHz).
     3. Computes frame high-frequency RMS energy and robust causal z-score against
        the initial baseline segment (median / MAD).
-    4. Segments active transient events and classifies each event by excess kurtosis
-       and duration into 'impact_click' (sharp snap-fit) vs. 'frictional_slip'
-       (sustained broadband scrape).
+    4. Segments active transient events and classifies each event by fourth-moment
+       kurtosis (Gaussian baseline = 3.0) and duration into 'impact_click' (sharp
+       snap-fit) vs. 'frictional_slip' (sustained broadband scrape).
     """
     sig = _as_finite_array(signal, "signal", ndim=1)
     n_fft = max(32, int(round(sample_rate * frame_ms / 1000.0)))
@@ -929,11 +931,14 @@ def social_vla_failure_gateway(
     if not (pg.shape == pv.shape == ps.shape):
         raise ValueError("All three probability streams must share shape (T,)")
     fms = _require_finite_scalar(frame_ms, "frame_ms", min_val=0.0, strict_min=True)
+    prior = _require_finite_scalar(prior_fail, "prior_fail", min_val=0.0, strict_min=True)
+    if prior >= 1.0:
+        raise ValueError("prior_fail must lie strictly in (0, 1)")
 
     def _logit(p: np.ndarray) -> np.ndarray:
         return np.log(p / (1.0 - p))
 
-    base_logit = math.log(prior_fail / (1.0 - prior_fail))
+    base_logit = math.log(prior / (1.0 - prior))
     # Independent likelihood ratio combination (subtracting duplicate priors)
     fused_llr = (_logit(pg) - base_logit) + (_logit(pv) - base_logit) + (_logit(ps) - base_logit)
     verbal_only_llr = _logit(ps) - base_logit

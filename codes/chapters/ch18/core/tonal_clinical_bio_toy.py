@@ -987,10 +987,21 @@ def envelope_spectrum_bpfo_probe(
 
     # Measure SNR around 1x BPFO and 2x BPFO relative to local median [40, 400] Hz
     search_mask = (env_freqs >= 40.0) & (env_freqs <= 400.0)
-    floor_med = float(np.median(env_pow[search_mask])) + 1e-18
+    if np.any(search_mask):
+        floor_med = float(np.median(env_pow[search_mask])) + 1e-18
+    else:
+        floor_med = float(np.median(env_pow[1:] if env_pow.size > 1 else env_pow)) + 1e-18
+
+    df_hz = sample_rate / float(n)
 
     def _peak_around(target_hz: float, tol_hz: float = 4.0) -> tuple[float, float]:
-        m = np.abs(env_freqs - target_hz) <= tol_hz
+        eff_tol = max(tol_hz, 0.5 * df_hz + 1e-9)
+        m = np.abs(env_freqs - target_hz) <= eff_tol
+        if not np.any(m):
+            nearest = int(np.argmin(np.abs(env_freqs - target_hz)))
+            peak_val = float(env_pow[nearest])
+            peak_f = float(env_freqs[nearest])
+            return peak_f, float(10.0 * np.log10(peak_val / floor_med))
         idx_local = int(np.argmax(env_pow[m]))
         peak_val = float(env_pow[m][idx_local])
         peak_f = float(env_freqs[m][idx_local])
@@ -1030,26 +1041,43 @@ def dcase_domain_shift_anomaly_eval(
     3. Target-domain shifted normal vs fault WITH few-shot target-normal adaptation
     4. DCASE 2026 two-channel near-field/far-field noise-aware ambient subspace cancellation
     """
+    if dim < 4:
+        raise ValueError("dim must be >= 4")
+    ae_rank_eff = max(1, min(ae_rank, dim - 1))
     rng = np.random.default_rng(seed)
 
     # Correlated normal operating covariance (anisotropic acoustic embedding)
     q_basis, _ = np.linalg.qr(rng.standard_normal((dim, dim)))
-    eig_norm = np.array([1.8, 1.4, 1.1, 0.9, 0.35, 0.30, 0.25, 0.22, 0.18, 0.16, 0.14, 0.12][:dim])
+    base_eigs = np.array([1.8, 1.4, 1.1, 0.9, 0.35, 0.30, 0.25, 0.22, 0.18, 0.16, 0.14, 0.12], dtype=np.float64)
+    if dim == 12:
+        eig_norm = base_eigs
+        idx_dom = (2, 5)
+        idx_fault = (8, 10)
+        idx_amb = (6, 9)
+    else:
+        if dim < base_eigs.size:
+            eig_norm = np.geomspace(1.8, 0.12, dim)
+        else:
+            extra = np.geomspace(0.11, 0.05, dim - base_eigs.size)
+            eig_norm = np.concatenate([base_eigs, extra])
+        idx_dom = (min(1, dim - 1), min(dim // 2, dim - 1))
+        idx_fault = (max(dim - 2, 0), dim - 1)
+        idx_amb = (min(max(dim // 2, 1), dim - 1), max(dim - 3, 0))
     cov_true = q_basis @ np.diag(eig_norm ** 2) @ q_basis.T
     chol = q_basis @ np.diag(eig_norm)
 
     # Domain shift vector lies mostly in high-variance operating subspace + moderate off-subspace;
     # Fault vector lies predominantly in low-variance orthogonal structural-fault subspace!
-    u_dom = q_basis[:, 2] * 0.55 + q_basis[:, 5] * 0.835
+    u_dom = q_basis[:, idx_dom[0]] * 0.55 + q_basis[:, idx_dom[1]] * 0.835
     u_dom /= np.linalg.norm(u_dom)
     delta_dom = domain_shift_norm * u_dom
 
-    u_fault = q_basis[:, 8] * 0.72 + q_basis[:, 10] * 0.694
+    u_fault = q_basis[:, idx_fault[0]] * 0.72 + q_basis[:, idx_fault[1]] * 0.694
     u_fault /= np.linalg.norm(u_fault)
     delta_fault = fault_shift_norm * u_fault
 
     # Ambient factory noise vector for DCASE 2026 dual-mic test (observed via far-field mic)
-    u_amb = q_basis[:, 6] * 0.80 + q_basis[:, 9] * 0.60
+    u_amb = q_basis[:, idx_amb[0]] * 0.80 + q_basis[:, idx_amb[1]] * 0.60
     u_amb /= np.linalg.norm(u_amb)
 
     mu_src_true = np.zeros(dim, dtype=np.float64)
@@ -1079,9 +1107,9 @@ def dcase_domain_shift_anomaly_eval(
         diff = x_mat - mu[None, :]
         return np.sum((diff @ inv_c) * diff, axis=1)
 
-    # Fit linear PCA autoencoder (rank = ae_rank) on source normal data
+    # Fit linear PCA autoencoder (rank = ae_rank_eff) on source normal data
     _, _, vt_src = np.linalg.svd(xc_src, full_matrices=False)
-    basis_ae = vt_src[:ae_rank].T  # (dim, ae_rank)
+    basis_ae = vt_src[:ae_rank_eff].T  # (dim, ae_rank_eff)
 
     def _ae_recon_err(x_mat: np.ndarray, mu: np.ndarray) -> np.ndarray:
         diff = x_mat - mu[None, :]

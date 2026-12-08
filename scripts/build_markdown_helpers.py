@@ -190,7 +190,7 @@ def _strip_language_bar(text):
     return text[:match.start()] + text[match.end():]
 
 
-_CHAPTER_GITHUB_ANCHOR = re.compile(r'^<a name="sec-\d+(?:-\d+)+"></a>\r?\n(?:\r?\n)?', re.M)
+_CHAPTER_GITHUB_ANCHOR = re.compile(r'^<a name="sec-\d+[a-z]?(?:-\d+)+"></a>\r?\n(?:\r?\n)?', re.M)
 
 
 def without_chapter_anchors(text):

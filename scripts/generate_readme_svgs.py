@@ -177,7 +177,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_title = "多流主干 · Thinker–Talker 解耦与因果合成"
         p2_badge = "3D TMRoPE · 40 ms 时钟"
         p2_thinker_sub = "语义推理 + 隐状态桥接"
-        p2_talker_sub = "延迟模式多码本并行预测"
+        p2_talker_sub = "同帧多码本 MTP 残差预测"
         p2_voc_sub = "因果声码器"
         p2_footer = "解耦优势：保住文本推理智商（零语音税），流式首包合成无需等待整句"
 
@@ -201,7 +201,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         desc = (
             "Three-stage overview: top-left compresses a 24 kHz waveform and 100 Hz Log-Mel "
             "spectrogram via Split-RVQ into 12.5 Hz semantic CB0 and acoustic CB1..7 tokens; "
-            "bottom-left bridges a 40 ms 3D TMRoPE Thinker into a delayed multi-codebook MTP "
+            "bottom-left bridges a 40 ms 3D TMRoPE Thinker into a same-frame residual multi-codebook MTP "
             "Talker and causal Code2Wav vocoder; right compares the 1150 ms cascaded latency "
             "waterfall against 320 ms native full-duplex (3.59x faster) plus backchannel vs. "
             "barge-in overlap."
@@ -223,7 +223,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_title = "Dual-Stream Backbone · Thinker–Talker + Code2Wav"
         p2_badge = "3D TMRoPE · 40 ms tick"
         p2_thinker_sub = "Text reasoning + hidden bridge"
-        p2_talker_sub = "Delayed multi-codebook MTP"
+        p2_talker_sub = "Same-frame residual MTP"
         p2_voc_sub = "Causal Vocoder"
         p2_footer = "Decoupled backbone: preserves LLM IQ while streaming first-chunk audio"
 
@@ -585,48 +585,60 @@ def build_course_cover(lang: str, animated: bool) -> str:
   <circle class="bridge-dot" cx="195" cy="348" r="3.4" fill="{PLUM}"/>
   <text x="207" y="339" text-anchor="middle" fill="{PLUM}" font-family="{FONT_MONO}" font-size="8.8" font-weight="700">hₜ</text>
 
-  <!-- Talker Card (Delayed Multi-Codebook MTP) -->
+  <!-- Talker Card (Same-Frame Residual Multi-Codebook MTP) -->
   <rect x="222" y="296" width="168" height="104" rx="7" fill="#F1F8F6" stroke="{TEAL}" stroke-width="1.35"/>
-  <text x="231" y="312" fill="{TEAL}" font-family="{FONT_MONO}" font-size="10.4" font-weight="700">Talker (MTP)</text>
-  <text x="382" y="312" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.5" font-weight="700">12.5 Hz</text>
+  <text x="230" y="308.5" fill="{TEAL}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700">Talker (MTP)</text>
+  <text x="383" y="308.5" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.4" font-weight="700">12.5 Hz</text>
 
-  <!-- Staggered delay-pattern multi-codebook streams -->
-  <g font-family="{FONT_MONO}" font-size="7.8" font-weight="700">
-    <text x="230" y="332" fill="{BLUE}">CB0</text>
-    <text x="230" y="350" fill="{TEAL}">CB1</text>
-    <text x="230" y="368" fill="{AMBER}">CB2..7</text>
+  <!-- Same-frame residual MTP multi-codebook grid (aligned in same frame column t, Eq. 4-19) -->
+  <g font-family="{FONT_MONO}" font-weight="700">
+    <!-- Frame column headers -->
+    <text x="279" y="319.0" text-anchor="middle" fill="{INK_MUTED}" font-size="7.0" font-weight="600">t=0</text>
+    <text x="317" y="319.0" text-anchor="middle" fill="{INK_MUTED}" font-size="7.0" font-weight="600">t=1</text>
+    <text x="365" y="319.0" text-anchor="middle" fill="{TEAL}" font-size="7.4" font-weight="700">t</text>
 
-    <!-- Row CB0: 4 blocks starting x=264 -->
-    <rect x="264" y="322" width="26" height="13" rx="2.5" fill="{BLUE}"/>
-    <text x="277" y="331.3" text-anchor="middle" fill="#FFFFFF">c₀</text>
-    <rect x="293" y="322" width="26" height="13" rx="2.5" fill="{BLUE}"/>
-    <text x="306" y="331.3" text-anchor="middle" fill="#FFFFFF">c₁</text>
-    <rect x="322" y="322" width="26" height="13" rx="2.5" fill="{BLUE}"/>
-    <text x="335" y="331.3" text-anchor="middle" fill="#FFFFFF">c₂</text>
-    <rect x="351" y="322" width="26" height="13" rx="2.5" fill="{BLUE}" opacity=".8"/>
-    <text x="364" y="331.3" text-anchor="middle" fill="#FFFFFF">c₃</text>
+    <!-- Row labels -->
+    <text x="227" y="333.2" fill="{BLUE}" font-size="7.0">CB0</text>
+    <text x="227" y="351.7" fill="{TEAL}" font-size="7.0">CB1</text>
+    <text x="227" y="370.2" fill="{AMBER}" font-size="6.8">CB2..15</text>
 
-    <!-- Row CB1: delayed +1 step -->
-    <text x="277" y="349.5" text-anchor="middle" fill="{ARROW_GRAY}">·</text>
-    <rect x="293" y="340" width="26" height="13" rx="2.5" fill="{TEAL}"/>
-    <text x="306" y="349.3" text-anchor="middle" fill="#FFFFFF">c₀</text>
-    <rect x="322" y="340" width="26" height="13" rx="2.5" fill="{TEAL}"/>
-    <text x="335" y="349.3" text-anchor="middle" fill="#FFFFFF">c₁</text>
-    <rect x="351" y="340" width="26" height="13" rx="2.5" fill="{TEAL}" opacity=".85"/>
-    <text x="364" y="349.3" text-anchor="middle" fill="#FFFFFF">c₂</text>
+    <!-- Same-frame MTP highlight box around frame column t -->
+    <rect x="344.5" y="322" width="41" height="55" rx="3.5" fill="{TEAL}" fill-opacity=".07" stroke="{TEAL}" stroke-width="1.15" stroke-dasharray="3 2"/>
 
-    <!-- Row CB2..7: delayed +2 steps -->
-    <text x="277" y="367.5" text-anchor="middle" fill="{ARROW_GRAY}">·</text>
-    <text x="306" y="367.5" text-anchor="middle" fill="{ARROW_GRAY}">·</text>
-    <rect x="322" y="358" width="26" height="13" rx="2.5" fill="{AMBER}"/>
-    <text x="335" y="367.3" text-anchor="middle" fill="#FFFFFF">c₀</text>
-    <rect x="351" y="358" width="26" height="13" rx="2.5" fill="{AMBER}" opacity=".85"/>
-    <text x="364" y="367.3" text-anchor="middle" fill="#FFFFFF">c₁</text>
+    <!-- Row CB0 (Talker AR): c_(0,0), c_(1,0), ..., c_(t,0) -->
+    <rect x="262" y="324" width="34" height="13.5" rx="2.5" fill="{BLUE}" opacity=".85"/>
+    <text x="279" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">0,0</tspan></text>
+    <rect x="300" y="324" width="34" height="13.5" rx="2.5" fill="{BLUE}" opacity=".92"/>
+    <text x="317" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">1,0</tspan></text>
+    <text x="340.5" y="333.0" text-anchor="middle" fill="{ARROW_GRAY}" font-size="8.0">…</text>
+    <rect x="347" y="324" width="36" height="13.5" rx="2.5" fill="{BLUE}"/>
+    <text x="365" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">t,0</tspan></text>
 
-    <!-- Parallel causal decoding column highlight -->
-    <rect x="320" y="319" width="30" height="55" rx="3" fill="none" stroke="{TEAL}" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <!-- Same-frame MTP residual step CB0 -> CB1 inside frame t -->
+    <path d="M365 337.8V341.2M363.2 339.9L365 341.9L366.8 339.9" fill="none" stroke="{TEAL}" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Row CB1 (MTP residual): c_(0,1), c_(1,1), ..., c_(t,1) -->
+    <rect x="262" y="342.5" width="34" height="13.5" rx="2.5" fill="{TEAL}" opacity=".85"/>
+    <text x="279" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">0,1</tspan></text>
+    <rect x="300" y="342.5" width="34" height="13.5" rx="2.5" fill="{TEAL}" opacity=".92"/>
+    <text x="317" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">1,1</tspan></text>
+    <text x="340.5" y="351.5" text-anchor="middle" fill="{ARROW_GRAY}" font-size="8.0">…</text>
+    <rect x="347" y="342.5" width="36" height="13.5" rx="2.5" fill="{TEAL}"/>
+    <text x="365" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">t,1</tspan></text>
+
+    <!-- Same-frame MTP residual step CB1 -> CB2..15 inside frame t -->
+    <path d="M365 356.3V359.7M363.2 358.4L365 360.4L366.8 358.4" fill="none" stroke="{AMBER}" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Row CB2..15 (MTP residual): c_(0,2..15), c_(1,2..15), ..., c_(t,2..15) -->
+    <rect x="262" y="361" width="34" height="13.5" rx="2.5" fill="{AMBER}" opacity=".85"/>
+    <text x="279" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">0,2..15</tspan></text>
+    <rect x="300" y="361" width="34" height="13.5" rx="2.5" fill="{AMBER}" opacity=".92"/>
+    <text x="317" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">1,2..15</tspan></text>
+    <text x="340.5" y="370.0" text-anchor="middle" fill="{ARROW_GRAY}" font-size="8.0">…</text>
+    <rect x="347" y="361" width="36" height="13.5" rx="2.5" fill="{AMBER}"/>
+    <text x="365" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">t,2..15</tspan></text>
   </g>
-  <text x="306" y="388" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="9.3">{_xml_escape(p2_talker_sub)}</text>
+  <text x="306" y="390.5" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="9.2">{_xml_escape(p2_talker_sub)}</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
   <path d="M390 348H407" fill="none" stroke="{TEAL}" stroke-width="1.8" marker-end="url(#arr-teal)"/>
@@ -648,9 +660,10 @@ def build_course_cover(lang: str, animated: bool) -> str:
   <text x="540" y="77" fill="{INK_TITLE}" font-family="{font}" font-size="11.8" font-weight="700">{_xml_escape(p3_title)}</text>
   <text x="540" y="94" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="9.8" font-weight="600">{_xml_escape(p3_sub)}</text>
 
-  <!-- Vertical dashed ~200 ms human turn-taking pause line (cleared around both breakdown rows) -->
-  <line x1="{x_200:.1f}" y1="112" x2="{x_200:.1f}" y2="164" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <line x1="{x_200:.1f}" y1="181" x2="{x_200:.1f}" y2="223" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <!-- Vertical dashed ~200 ms human turn-taking pause line (broken cleanly around y=123..138 & y=183..198 headings and breakdown rows) -->
+  <line x1="{x_200:.1f}" y1="112" x2="{x_200:.1f}" y2="122" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+  <line x1="{x_200:.1f}" y1="139" x2="{x_200:.1f}" y2="165" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="{x_200:.1f}" y1="198" x2="{x_200:.1f}" y2="224" stroke="{TEAL}" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
   <circle cx="{x_200:.1f}" cy="112" r="2.8" fill="{TEAL}"/>
   <text x="{x_200 + 6:.1f}" y="115.5" fill="{TEAL}" font-family="{font}" font-size="9.6" font-weight="700">{_xml_escape(p3_human)}</text>
 
@@ -753,7 +766,7 @@ def build_duplex_compare(lang: str) -> str:
         tok_cont = "[CONT]"
         tok_mid = "再算"
         tok_rb = "[ROLLBACK]"
-        tok_new = ["明白", "改用", "12Hz"]
+        tok_new = ["明白", "改用", "12.5 Hz"]
     else:
         title = "Half-Duplex Cascade vs. Native Full-Duplex Dual-Stream Timeline"
         desc = (
@@ -777,14 +790,14 @@ def build_duplex_compare(lang: str) -> str:
 
         p2_title = "Native Full-Duplex Dual-Stream (User + Inner Monologue + System)"
         p2_badge = "320 ms (3.59× faster) · Simultaneous"
-        bc_badge = "Backchannel (keep)"
+        bc_badge = "Backchannel (cont.)"
         bi_badge = "Barge-in · KV Rollback"
         tok_listen = "[LISTEN]"
         tok_lead = ["Sure,", "check", "rate"]
         tok_cont = "[CONT]"
         tok_mid = "then"
         tok_rb = "[ROLLBACK]"
-        tok_new = ["Got it,", "use", "12Hz"]
+        tok_new = ["Got it,", "use", "12.5 Hz"]
 
     # Shared time axis mapping: t in [0.0, 3.5] s -> x in [112, 812] (200 px/s)
     def tx(sec: float) -> float:
@@ -833,26 +846,27 @@ def build_duplex_compare(lang: str) -> str:
     ticks_svg = "\n".join(tick_lines)
 
     # Inner monologue token pills helper
-    def chip(x: float, w: float, label: str, fill: str, txt: str = "#FFFFFF", stroke: str = "none") -> str:
+    def chip(x: float, w: float, label: str, fill: str, txt: str = "#FFFFFF", stroke: str = "none", fs: str = "8.6") -> str:
         st = f' stroke="{stroke}" stroke-width="0.9"' if stroke != "none" else ""
         return (
             f'    <rect x="{x:.1f}" y="202" width="{w:.1f}" height="17" rx="3.5" fill="{fill}"{st}/>'
             f'<text x="{x + w / 2:.1f}" y="213.4" text-anchor="middle" fill="{txt}" '
-            f'font-family="{font}" font-size="8.6" font-weight="700">{_xml_escape(label)}</text>'
+            f'font-family="{font}" font-size="{fs}" font-weight="700">{_xml_escape(label)}</text>'
         )
 
     mono_chips = "\n".join([
         chip(tx(0.08), 58, tok_listen, "#EFE8F4", PLUM, "#CBB7D7"),
-        chip(tx(0.90), 38, tok_lead[0], PLUM),
-        chip(tx(1.12), 38, tok_lead[1], PLUM),
-        chip(tx(1.34), 38, tok_lead[2], PLUM),
+        chip(tx(0.88), 36, tok_lead[0], PLUM),
+        chip(tx(1.09), 36, tok_lead[1], PLUM),
+        chip(tx(1.30), 36, tok_lead[2], PLUM),
         chip(tx(1.64), 52, tok_cont, "#FBF2DC", AMBER, AMBER),
-        chip(tx(2.03), 38, tok_mid, PLUM),
+        chip(tx(2.05), 36, tok_mid, PLUM),
         chip(tx(2.51), 66, tok_rb, TERRACOTTA),
-        chip(tx(2.96), 38, tok_new[0], PLUM),
-        chip(tx(3.17), 32, tok_new[1], PLUM),
-        chip(tx(3.35), 30, tok_new[2], TEAL),
+        chip(tx(2.96), 36, tok_new[0], PLUM),
+        chip(tx(3.155), 27, tok_new[1], PLUM),
+        chip(tx(3.30), 43, tok_new[2], TEAL, fs="8.1"),
     ])
+    bc_fs = "8.4" if is_zh else "8.0"
 
     vs_x = 420 if is_zh else 426
     r_dot_x = 456 if is_zh else 456
@@ -912,9 +926,9 @@ def build_duplex_compare(lang: str) -> str:
   <!-- Shared vertical alignment guide at User Turn End (t=0.85s), drawn neatly behind pills -->
   <line x1="{tx(0.85):.1f}" y1="118" x2="{tx(0.85):.1f}" y2="224" stroke="{BLUE}" stroke-opacity=".35" stroke-width="1.1" stroke-dasharray="3 3"/>
 
-  <!-- Backchannel band (amber, t=1.55..1.99s -> width 88px so label fits cleanly inside) -->
-  <rect x="{tx(1.55):.1f}" y="156" width="88.0" height="90" rx="5" fill="{AMBER}" fill-opacity=".11" stroke="{AMBER}" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="{tx(1.77):.1f}" y="167.5" text-anchor="middle" fill="{AMBER}" font-family="{font}" font-size="8.4" font-weight="700">{_xml_escape(bc_badge)}</text>
+  <!-- Backchannel band (amber, t=1.53..2.01s -> width 96px for crisp >= 6px left/right label padding) -->
+  <rect x="{tx(1.53):.1f}" y="156" width="96.0" height="90" rx="5" fill="{AMBER}" fill-opacity=".11" stroke="{AMBER}" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="{tx(1.77):.1f}" y="167.5" text-anchor="middle" fill="{AMBER}" font-family="{font}" font-size="{bc_fs}" font-weight="700">{_xml_escape(bc_badge)}</text>
 
   <!-- True Barge-in band (terracotta, t=2.38..2.94s -> width 112px) -->
   <rect x="{tx(2.38):.1f}" y="156" width="112.0" height="90" rx="5" fill="{TERRACOTTA}" fill-opacity=".10" stroke="{TERRACOTTA}" stroke-opacity=".42" stroke-width="0.9"/>

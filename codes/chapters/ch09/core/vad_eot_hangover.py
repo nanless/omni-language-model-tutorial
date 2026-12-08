@@ -144,15 +144,27 @@ def semantic_eot_decision(
 
 
 def _compute_roc_auc(labels: np.ndarray, scores: np.ndarray) -> tuple[list[float], list[float], float]:
-    """Exact trapezoidal ROC curve and AUC in pure NumPy."""
-    order = np.argsort(-scores, kind="mergesort")
-    y = labels[order]
-    n_pos = int(np.sum(y == 1))
-    n_neg = int(np.sum(y == 0))
+    """Exact tie-safe trapezoidal ROC curve and AUC in pure NumPy.
+
+    Evaluates (FPR, TPR) only at distinct score thresholds so tied scores trace
+    the exact diagonal segment (equivalent to the Mann-Whitney mid-rank U
+    statistic) and are strictly invariant to input permutation.
+    """
+    y_arr = np.asarray(labels, dtype=int)
+    s_arr = np.asarray(scores, dtype=np.float64)
+    n_pos = int(np.sum(y_arr == 1))
+    n_neg = int(np.sum(y_arr == 0))
     if n_pos == 0 or n_neg == 0:
         return [0.0, 1.0], [0.0, 1.0], 0.5
-    tps = np.cumsum(y == 1)
-    fps = np.cumsum(y == 0)
+
+    order = np.argsort(-s_arr, kind="mergesort")
+    y_sorted = y_arr[order]
+    s_sorted = s_arr[order]
+
+    # Retain only the last index of each tied-score block
+    distinct_mask = np.concatenate([s_sorted[:-1] != s_sorted[1:], [True]])
+    tps = np.cumsum(y_sorted == 1)[distinct_mask]
+    fps = np.cumsum(y_sorted == 0)[distinct_mask]
     tpr = np.concatenate([[0.0], tps / n_pos])
     fpr = np.concatenate([[0.0], fps / n_neg])
     auc = float(np.trapezoid(tpr, fpr))
@@ -283,12 +295,19 @@ def nlms_aec_cancel(
     filter_len: int = 64,
     mu: float = 0.55,
     eps: float = 1e-4,
+    dtd_enable: bool = True,
+    dtd_geigel_thresh: float = 0.65,
+    dtd_energy_ratio: float = 0.50,
+    dtd_hangover_samples: int = 480,
 ) -> dict[str, object]:
-    """Pure-NumPy Normalized Least Mean Squares (NLMS) Acoustic Echo Canceller.
+    """Pure-NumPy Normalized Least Mean Squares (NLMS) Acoustic Echo Canceller
+    with Geigel + near-end energy Double-Talk Detector (DTD) weight-freeze gate.
 
     Models linear acoustic coupling y_echo[n] = h^T x_ref[n : n-L] and subtracts
     estimated echo from mic capture d[n] = s_near[n] + y_echo[n], yielding
-    residual e[n] and Echo Return Loss Enhancement (ERLE in dB).
+    residual e[n] and Echo Return Loss Enhancement (ERLE in dB). When near-end
+    speech / barge-in double-talk is detected, filter adaptation freezes across
+    a hangover window so weights do not diverge on near-end speech.
     """
     d = np.asarray(mic_signal, dtype=np.float64)
     x = np.asarray(far_end_ref, dtype=np.float64)
@@ -297,6 +316,13 @@ def nlms_aec_cancel(
     e = np.zeros(n, dtype=np.float64)
     y_hat = np.zeros(n, dtype=np.float64)
     buf = np.zeros(filter_len, dtype=np.float64)
+    dtd_active = np.zeros(n, dtype=bool)
+
+    alpha = 0.985
+    p_d = 0.0
+    p_x = 0.0
+    hang = 0
+    noise_floor = 1e-6
 
     for i in range(n):
         buf[1:] = buf[:-1]
@@ -305,14 +331,34 @@ def nlms_aec_cancel(
         y_hat[i] = y_i
         err = d[i] - y_i
         e[i] = err
-        denom = float(np.dot(buf, buf)) + eps
-        w += (mu * err / denom) * buf
+
+        buf_energy = float(np.dot(buf, buf))
+        p_d = alpha * p_d + (1.0 - alpha) * (d[i] * d[i])
+        p_x = alpha * p_x + (1.0 - alpha) * (buf_energy / max(filter_len, 1))
+
+        frozen = False
+        if dtd_enable:
+            max_x = float(np.max(np.abs(buf)))
+            geigel_hit = abs(d[i]) > max(dtd_geigel_thresh * max_x, 0.02)
+            energy_hit = (p_d > max(dtd_energy_ratio * p_x, noise_floor)) and (p_d > 4e-4)
+            if geigel_hit or energy_hit:
+                hang = dtd_hangover_samples
+            if hang > 0:
+                frozen = True
+                hang -= 1
+        dtd_active[i] = frozen
+
+        if not frozen:
+            denom = buf_energy + eps
+            w += (mu * err / denom) * buf
 
     # Steady-state ERLE over the second half of an echo-only calibration region
     return {
         "residual": e,
         "estimated_echo": y_hat,
         "weights": w,
+        "dtd_active": dtd_active,
+        "dtd_freeze_fraction": round(float(np.mean(dtd_active)) if n > 0 else 0.0, 4),
     }
 
 

@@ -36,7 +36,7 @@ import matplotlib.container as mcontainer
 import matplotlib.font_manager as fm
 from matplotlib.ft2font import FT2Font
 import matplotlib.legend as mlegend
-from matplotlib.patches import Ellipse, FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Rectangle
 import matplotlib.pyplot as plt
 import matplotlib.text as mtext
 import matplotlib.ticker as mticker
@@ -383,6 +383,49 @@ def _sync_semantic_groups(
                         t.set_fontsize(target)
                         changed = True
 
+        # 4. Sibling standalone ax.text / ax.annotate labels per axes on quantitative figures:
+        #    harmonize font size across sibling series (floor 7.2 pt) so adjacent bar/point/curve
+        #    annotations never exhibit jarring 6.5 pt vs 8.5 pt sibling font jumps.
+        for ax in fig.get_axes():
+            if ax.get_label() == "<colorbar>" or not ax.get_visible():
+                continue
+            clusters: dict[tuple[bool, bool, str, int], list[mtext.Text]] = {}
+            for t in ax.texts:
+                if not t.get_visible() or not t.get_text().strip():
+                    continue
+                rot = abs(float(t.get_rotation()) % 180.0)
+                if 15.0 < rot < 165.0:
+                    continue
+                cur_txt = t.get_text()
+                _, orig_sz = orig_text_state.get(id(t), (cur_txt, float(t.get_fontsize())))
+                key = (
+                    t.get_bbox_patch() is not None,
+                    isinstance(t, mtext.Annotation),
+                    str(t.get_va()),
+                    int(round(orig_sz)),
+                )
+                clusters.setdefault(key, []).append(t)
+            for group in clusters.values():
+                if len(group) < 2:
+                    continue
+                orig_sizes = []
+                fitted_sizes = []
+                any_shrunk = False
+                for t in group:
+                    cur_txt = t.get_text()
+                    orig_old, orig_sz = orig_text_state.get(id(t), (cur_txt, float(t.get_fontsize())))
+                    orig_sizes.append(orig_sz)
+                    cand = _compute_fitted_fontsize(orig_sz, orig_old, cur_txt, is_concept=False, min_size=7.2)
+                    fitted_sizes.append(cand)
+                    if cand < orig_sz - 1e-6:
+                        any_shrunk = True
+                if any_shrunk:
+                    target = max(min(min(orig_sizes), 7.2), min(fitted_sizes))
+                    for t in group:
+                        if abs(float(t.get_fontsize()) - target) > 1e-4:
+                            t.set_fontsize(target)
+                            changed = True
+
     return changed
 
 
@@ -411,6 +454,10 @@ def _collect_container_patches(fig: plt.Figure, renderer, is_concept: bool) -> l
         ax = patch.axes
         if not is_concept and not isinstance(patch, FancyBboxPatch):
             # On quantitative charts, Rectangles/Ellipses are bars, shading zones, or markers, not text boxes
+            continue
+        if is_concept and isinstance(patch, Circle):
+            # Circles in concept diagrams are geometric spheres, polar lobes, or icon/operator nodes,
+            # never text containers (prevents spurious shrinking of sphere axis/vector labels like Ru, +X).
             continue
         if is_concept and isinstance(patch, Ellipse):
             # Only treat filled, bordered ellipses (like manifold ovals) as containers, not hollow polar rings
@@ -579,6 +626,18 @@ def _check_xtick_overlaps(fig: plt.Figure, renderer) -> list[tuple[plt.Axes, mte
     return overlaps
 
 
+def _is_short_math_axis_label(text: str) -> bool:
+    """Return True for short pure-math/axis labels (e.g., '$+X$', '$\\mathbf{R}\\mathbf{u}$') exempt from box shrink."""
+    s = text.strip()
+    if not s or "\n" in s:
+        return False
+    if s.startswith("$") and s.endswith("$") and s.count("$") == 2:
+        vis = _strip_latex_for_width(s).strip()
+        if 0 < len(vis) <= 6 and " " not in vis:
+            return True
+    return False
+
+
 def _check_and_fix_layout(
     fig: plt.Figure,
     fig_name: str,
@@ -600,6 +659,8 @@ def _check_and_fix_layout(
                 continue
             txt = obj.get_text()
             if not txt or not txt.strip():
+                continue
+            if is_concept and _is_short_math_axis_label(txt):
                 continue
             rot = abs(float(obj.get_rotation()) % 180.0)
             if 15.0 < rot < 165.0:

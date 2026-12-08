@@ -303,7 +303,7 @@ def make_fig88_concept_gate_roadmap() -> Path:
             "关卡 1B（第 0 章中）",
             "频谱与 Transformer",
             "• STFT、周期 Hann 与 COLA\n• HTK / Slaney 梅尔滤频\n• $1\\mathrm{D}$ 卷积步长与感受野\n• 因果 GQA、KV 显存与 RoPE",
-            "支撑：第 2、4、12 章",
+            "支撑：第 2、3、12 章",
             TINTS["teal"],
             PALETTE["teal"],
         ),
@@ -323,7 +323,7 @@ def make_fig88_concept_gate_roadmap() -> Path:
             "关卡 2b（第 0 章下）",
             "对齐与流匹配生成",
             "• 多码本延迟调度矩阵\n• $3\\mathrm{D}$ TMRoPE 时钟坐标\n• CTC 前向动态规划 DP\n• OT-CFM 直线 ODE 与 CFG",
-            "支撑：第 4～9、17～18 章",
+            "支撑：第 4～10、17～18 章",
             TINTS["rust"],
             PALETTE["rust"],
         ),
@@ -341,21 +341,27 @@ def make_fig88_concept_gate_roadmap() -> Path:
 
     card_w = 2.40
     for idx, (gx, pill, tag, head, body, foot, fc, ec) in enumerate(gates):
+        is_optional_card = idx == len(gates) - 1
         # Top step progression pill
         draw_box(
             ax, gx + 0.12, 4.78, card_w - 0.24, 0.36, pill,
-            fc=fc, ec=ec, lw=0.95, fontsize=7.3, text_color=ec, rounding=0.07, zorder=3,
+            fc=fc, ec=ec, lw=0.95, ls="--" if is_optional_card else "-",
+            fontsize=7.3, text_color=ec, rounding=0.07, zorder=3,
         )
         if idx < len(gates) - 1:
+            is_opt_conn = idx == len(gates) - 2
             draw_arrow(
                 ax, (gx + card_w - 0.08, 4.96), (gates[idx + 1][0] + 0.08, 4.96),
-                color=PALETTE["slate"], lw=1.1, head_length=4.5, head_width=2.8, zorder=4,
+                color=PALETTE["plum"] if is_opt_conn else PALETTE["slate"],
+                lw=1.15, ls="--" if is_opt_conn else "-",
+                head_length=4.5, head_width=2.8, zorder=4,
             )
 
         # Main gate card
         draw_header_card(
             ax, gx, 0.24, card_w, 4.38, tag,
-            ec=ec, fc=fc, header_h=0.46, title_fs=8.0, rounding=0.11, lw=1.35, zorder=2,
+            ec=ec, fc=fc, header_h=0.46, title_fs=8.0, rounding=0.11, lw=1.35,
+            ls="--" if is_optional_card else "-", zorder=2,
         )
         ax.text(gx + card_w / 2.0, 3.84, head, ha="center", va="center", fontsize=9.0, color=ec, fontweight="semibold", zorder=4)
 
@@ -425,10 +431,21 @@ def make_fig88_concept_gate_roadmap() -> Path:
         )
 
         if idx < len(gates) - 1:
-            draw_arrow(
-                ax, (gx + card_w + 0.03, 2.38), (gates[idx + 1][0] - 0.03, 2.38),
-                color=PALETTE["slate"], lw=1.55, zorder=5,
-            )
+            is_opt_conn = idx == len(gates) - 2
+            if is_opt_conn:
+                # Dashed on-demand connector into Gate 3 (crisp short dashes + arrowhead)
+                x_s = gx + card_w + 0.01
+                x_e = gates[idx + 1][0] - 0.01
+                ax.plot([x_s, x_e - 0.08], [2.38, 2.38], color=PALETTE["plum"], lw=1.55, ls=(0, (2.2, 1.6)), zorder=5)
+                draw_arrow(
+                    ax, (x_e - 0.10, 2.38), (x_e, 2.38),
+                    color=PALETTE["plum"], lw=1.55, head_length=4.6, head_width=3.0, zorder=5,
+                )
+            else:
+                draw_arrow(
+                    ax, (gx + card_w + 0.03, 2.38), (gates[idx + 1][0] - 0.03, 2.38),
+                    color=PALETTE["slate"], lw=1.55, zorder=5,
+                )
 
     return save_concept_png(fig, FIG_DIR / "fig88_concept_gate_roadmap.png")
 
@@ -608,7 +625,7 @@ def make_fig90_concept_causal_gqa() -> Path:
             ax.text(
                 x0 + c * cell + cell * 0.45,
                 y0 + (4 - r) * cell + cell * 0.45,
-                "$1$" if allowed else "$-\\infty$",
+                "$0$" if allowed else "$-\\infty$",
                 ha="center",
                 va="center",
                 fontsize=7.8,
@@ -1177,7 +1194,7 @@ def make_fig95_concept_waveform_to_llm_chain() -> Path:
             "采样 $16\\,\\mathrm{kHz}$",
             "1. 原始波形 PCM",
             "$[B, 160{,}000]$",
-            "$16{,}000$ 样本/s\nfloat32 $\\in [-1, 1]$\n$256\\,\\mathrm{kbps}$",
+            "$16{,}000$ 样本/s\nint16 (16-bit)\n$256\\,\\mathrm{kbps}$",
             TINTS["slate"],
             PALETTE["slate"],
         ),
@@ -1426,8 +1443,8 @@ def make_fig96_concept_ssl_masking_hubert_beats() -> Path:
     draw_arrow(ax, (10.96, 2.61), (10.96, 2.36), color=PALETTE["ochre"], lw=1.3, zorder=6)
     draw_box(
         ax, 9.14, 1.42, 3.64, 0.90,
-        "ViT 编码器仅处理可见块：\n• Audio-MAE：解码器重建被掩谱块 (MSE)\n• BEATs：迭代声学 Tokenizer 预测离散标签",
-        fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.95, fontsize=7.35, ha="left", pad_x=0.12, rounding=0.07, zorder=4,
+        "• Audio-MAE：编码器仅看可见块，解码器重建掩码块 (MSE)\n• BEATs：含 [MASK] 全序编码，预测迭代 Tokenizer 标签",
+        fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.95, fontsize=6.75, ha="left", pad_x=0.09, linespacing=1.58, rounding=0.07, zorder=4,
     )
     draw_box(
         ax, 9.14, 0.42, 3.64, 0.80,
@@ -2204,7 +2221,7 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
         ha="center", va="center", fontsize=8.1, color=PALETTE["blue"], fontweight="semibold", zorder=4,
     )
     # Proportional head-dimension bar (total width 9.40: 32/128=2.35, 48/128=3.525, 48/128=3.525)
-    draw_box(ax2, 0.50, 4.66, 2.30, 0.44, "$R_T(p_t)$ · 32 维", fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=7.4, text_color="#FFFFFF", rounding=0.05, zorder=4)
+    draw_box(ax2, 0.50, 4.66, 2.30, 0.44, "$R_T(p_t)$ · 32 维（16 对）", fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=6.9, text_color="#FFFFFF", rounding=0.05, zorder=4)
     draw_box(ax2, 2.88, 4.66, 3.46, 0.44, "$R_H(p_h)$ · 48 维（24 对）", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=7.4, text_color="#FFFFFF", rounding=0.05, zorder=4)
     draw_box(ax2, 6.42, 4.66, 3.48, 0.44, "$R_W(p_w)$ · 48 维（24 对）", fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.8, fontsize=7.4, text_color="#FFFFFF", rounding=0.05, zorder=4)
     ax2.text(

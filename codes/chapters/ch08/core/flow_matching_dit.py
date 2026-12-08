@@ -86,8 +86,8 @@ def timing_conditioning_embed(
     concatenated Fourier feature vector so a fixed-window DiT distinguishes intro,
     chorus, and outro positions and terminates cleanly at seconds_total.
     """
-    if not isinstance(dim, int) or dim < 8 or dim % 4 != 0:
-        raise ValueError("dim must be a multiple of 4 and >= 8")
+    if isinstance(dim, bool) or not isinstance(dim, int) or dim < 4 or dim % 4 != 0:
+        raise ValueError("dim must be a multiple of 4 and >= 4")
     if not (math.isfinite(seconds_start) and math.isfinite(seconds_total) and math.isfinite(max_seconds)):
         raise ValueError("timing arguments must be finite")
     if seconds_start < 0.0 or seconds_total <= 0.0 or seconds_start >= seconds_total:
@@ -106,11 +106,16 @@ def timing_conditioning_embed(
     progress_end = seconds_end / seconds_total
 
     quarter = dim // 4
-    # Reuse Fourier basis on the 4 normalized scalar coordinates (quarter dims each)
+    # Reuse Fourier basis on the 4 normalized scalar coordinates (exact quarter dims each)
     def _fourier(val: float, d_sub: int) -> np.ndarray:
         h = d_sub // 2
-        freqs = (2.0 ** np.arange(h, dtype=np.float64)) * math.pi
-        return np.concatenate([np.sin(val * freqs), np.cos(val * freqs)])
+        parts: list[np.ndarray] = []
+        if h > 0:
+            freqs = (2.0 ** np.arange(h, dtype=np.float64)) * math.pi
+            parts.extend([np.sin(val * freqs), np.cos(val * freqs)])
+        if d_sub % 2 == 1:
+            parts.append(np.array([val], dtype=np.float64))
+        return np.concatenate(parts)
 
     vec = np.concatenate([
         _fourier(norm_start, quarter),

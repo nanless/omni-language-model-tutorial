@@ -6,7 +6,7 @@
   --ink:#1C1E21; --quiet:#5A554D; --line:#DDD7CB; --line-strong:#C5BEB0;
   --paper:#FAF8F3; --canvas:#F6F4EF; --stone:#EFEAE0; --card:#FFFFFF;
   --blue:#1F5A92; --blue-deep:#16436E;
-  --red:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
+  --red:#B84A2E; --accent-warm:#B84A2E; --green:#237263; --amber:#A8761A; --plum:#6F4B7E;
   --graphite:#24282E;
   background:var(--canvas); color:var(--ink);
   container-type:inline-size; min-width:0; max-width:100%;
@@ -15,15 +15,18 @@
 }
 .course-width { width:min(100% - 64px, 1220px); margin-inline:auto; }
 .course a { color:var(--blue); text-underline-offset:.22em; }
-.course :is(a,button):focus-visible { outline:2.5px solid var(--red); outline-offset:3px; }
+.course :is(a, button, audio):focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
 .course :is(.course-plot-scroll):focus-visible { outline:2.5px solid var(--red); outline-offset:-3px; }
 
 /* Header & Language Switcher */
 .course-header {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
   padding-block:18px; border-bottom:1px solid var(--line);
 }
-.course-header nav { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; }
+.course-header nav {
+  display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center;
+  margin-inline-start:auto;
+}
 .course-header a { text-decoration:none; color:#2C2F33; font-size:15px; font-weight:560; }
 .course-header a:hover { color:var(--blue); text-decoration:underline; }
 .course-header .course-brand {
@@ -31,6 +34,7 @@
   font-size:17.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);
 }
 .course-header .course-lang {
+  flex-shrink:0; white-space:nowrap;
   padding:3px 11px; border:1px solid var(--line-strong); border-radius:999px;
   background:var(--card); color:var(--blue); font-size:13.5px; font-weight:700;
 }
@@ -345,7 +349,8 @@ main.course .course-online-note {
 .course-engineering .course-section-intro { color:#C8C3B8; }
 .course-engineering a { color:#9AC0E6; text-decoration:none; }
 .course-engineering a:hover { text-decoration:underline; }
-.course-engineering a:focus-visible { outline-color:#D99B52; }
+.course-engineering :is(a, button, audio):focus-visible { outline-color:#D99B52; }
+.course-engineering code { background: #323842; color: #FAF8F3; border: 1px solid #454D59; padding: 0.1em 0.35em; border-radius: 4px; }
 .course-engineering-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .course-engineering-grid article {
   min-width:0; padding:20px; border:1px solid #353B43; border-top:2.5px solid #C67B1E;
@@ -388,17 +393,19 @@ main.course .course-online-note {
   .course-task-grid,.course-labs-grid { grid-template-columns:minmax(0,1fr); }
 }
 @container (max-width:640px) {
-  .course-header { padding-block:8px 9px; gap:6px 12px; }
+  .course-header { padding-block:8px 9px; gap:6px 10px; justify-content:space-between; }
   .course-header .course-brand { font-size:15.5px; gap:7px; }
   .course-mark { width:24px; height:24px; font-size:15px; }
+  .course-header .course-lang { margin-inline-start:auto; padding:2px 9px; font-size:12.5px; }
   .course-header nav {
-    width:100%; min-width:0; max-width:100%;
+    width:100%; min-width:0; max-width:100%; margin-inline-start:0;
     flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
-    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px;
+    scrollbar-width:none; gap:12px; padding-block:3px; padding-inline:2px 28px;
+    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
   }
   .course-header nav::-webkit-scrollbar { display:none; }
   .course-header nav a { white-space:nowrap; flex-shrink:0; font-size:13.5px; padding-block:3px; }
-  .course-header .course-lang { padding:2px 9px; font-size:12.5px; }
   .course-hero { padding-block:14px 28px; }
   .course .course-kicker { margin:0 0 6px; font-size:.73rem; letter-spacing:.04em; line-height:1.38; }
 }

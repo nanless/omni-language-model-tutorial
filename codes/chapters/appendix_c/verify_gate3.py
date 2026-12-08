@@ -579,6 +579,60 @@ def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # §21.6: Second-Order Taylor Hessian Trace Quantization Bound & KKT Allocation
 # ---------------------------------------------------------------------------
+def sym_quant_sqnr_db(x: np.ndarray, bits: int = 4) -> float:
+    """Symmetric mid-tread uniform quantization SQNR (dB) at full max-abs dynamic range."""
+    qmax = (2 ** (bits - 1)) - 1
+    step = float(np.max(np.abs(x))) / qmax
+    xq = np.round(x / step) * step
+    return 10.0 * math.log10(float(np.mean(x ** 2)) / max(float(np.mean((x - xq) ** 2)), 1e-15))
+
+
+def sample_heavy_tail_activations(
+    n_samples: int = 50000,
+    outlier_prob: float = 0.02,
+    outlier_scale: float = 7.0,
+    seed: int = 2026,
+) -> dict[str, Any]:
+    """Shared deterministic finite-4th-moment heavy-tail Gaussian scale mixture generator.
+
+    Models (1 - p) * N(0, 1) + p * N(0, outlier_scale^2), normalized to unit variance,
+    so ALL moments (including 4th-moment kurtosis and 8th-moment sample kurtosis variance)
+    are strictly finite and analytically tractable. Shared by verify_gate3.py and fig87.
+    """
+    rng = np.random.default_rng(seed)
+    x_gauss = rng.normal(0.0, 1.0, size=n_samples)
+    is_out = rng.random(n_samples) < outlier_prob
+    x_heavy = np.where(
+        is_out,
+        rng.normal(0.0, outlier_scale, size=n_samples),
+        rng.normal(0.0, 1.0, size=n_samples),
+    )
+    x_heavy = x_heavy / float(np.std(x_heavy))  # Exact unit variance
+
+    kurt_theory = float(
+        3.0
+        * ((1.0 - outlier_prob) + outlier_prob * (outlier_scale ** 4))
+        / (((1.0 - outlier_prob) + outlier_prob * (outlier_scale ** 2)) ** 2)
+    )
+    kurt_gauss = float(np.mean(x_gauss ** 4) / (np.var(x_gauss) ** 2))
+    kurt_heavy = float(np.mean(x_heavy ** 4) / (np.var(x_heavy) ** 2))
+    sqnr_gauss_4b = sym_quant_sqnr_db(x_gauss, 4)
+    sqnr_heavy_4b = sym_quant_sqnr_db(x_heavy, 4)
+
+    return {
+        "x_gauss": x_gauss,
+        "x_heavy": x_heavy,
+        "outlier_prob": float(outlier_prob),
+        "outlier_scale": float(outlier_scale),
+        "kurtosis_heavy_theory": kurt_theory,
+        "kurtosis_gauss": kurt_gauss,
+        "kurtosis_heavy": kurt_heavy,
+        "sqnr_4bit_gauss_db": sqnr_gauss_4b,
+        "sqnr_4bit_heavy_db": sqnr_heavy_4b,
+        "sqnr_4bit_drop_db": sqnr_gauss_4b - sqnr_heavy_4b,
+    }
+
+
 def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
     """Verify E[Delta L] = (Delta^2 / 24) Tr(H), outlier kurtosis inflation, and KKT optimal bits."""
     rng = np.random.default_rng(2026)
@@ -597,21 +651,13 @@ def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
     theory_dl = (Delta ** 2 / 24.0) * tr_H
     hessian_trace_rel_err = abs(mc_mean_dl - theory_dl) / theory_dl
 
-    # 2. Outlier kurtosis dynamic-range inflation: Gaussian (kappa~3) vs heavy-tail Student-t (df=3)
-    x_gauss = rng.normal(0.0, 1.0, size=50000)
-    x_heavy = rng.standard_t(df=3.5, size=50000)
-    x_heavy /= np.std(x_heavy)  # Same unit variance, heavy tails!
-    kurt_gauss = float(np.mean(x_gauss ** 4) / (np.var(x_gauss) ** 2))
-    kurt_heavy = float(np.mean(x_heavy ** 4) / (np.var(x_heavy) ** 2))
-    # Symmetric 4-bit quantization SQNR under identical variance
-    def sym_quant_sqnr_db(x: np.ndarray, bits: int = 4) -> float:
-        qmax = (2 ** (bits - 1)) - 1
-        step = float(np.max(np.abs(x))) / qmax
-        xq = np.round(x / step) * step
-        return 10.0 * math.log10(float(np.mean(x ** 2)) / max(float(np.mean((x - xq) ** 2)), 1e-15))
-
-    sqnr_gauss_4b = sym_quant_sqnr_db(x_gauss, 4)
-    sqnr_heavy_4b = sym_quant_sqnr_db(x_heavy, 4)
+    # 2. Outlier kurtosis dynamic-range inflation: Gaussian (kappa~3) vs finite-moment Gaussian scale mixture
+    ht = sample_heavy_tail_activations(n_samples=50000, outlier_prob=0.02, outlier_scale=7.0, seed=2026)
+    kurt_gauss = ht["kurtosis_gauss"]
+    kurt_heavy = ht["kurtosis_heavy"]
+    sqnr_gauss_4b = ht["sqnr_4bit_gauss_db"]
+    sqnr_heavy_4b = ht["sqnr_4bit_heavy_db"]
+    sqnr_drop_4b = ht["sqnr_4bit_drop_db"]
 
     # 3. Closed-form KKT optimal heterogeneous bit allocation across 3 subsystems:
     # [LLM Backbone, Audio Encoder, Vocoder Tail]
@@ -646,8 +692,10 @@ def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
         "hessian_trace_rel_err": round(hessian_trace_rel_err, 5),
         "kurtosis_gauss": round(kurt_gauss, 2),
         "kurtosis_heavy": round(kurt_heavy, 2),
+        "kurtosis_heavy_theory": round(ht["kurtosis_heavy_theory"], 2),
         "sqnr_4bit_gauss_db": round(sqnr_gauss_4b, 2),
         "sqnr_4bit_heavy_db": round(sqnr_heavy_4b, 2),
+        "sqnr_4bit_drop_db": round(sqnr_drop_4b, 2),
         "kkt_optimal_bits": [round(float(b), 4) for b in B_opt],
         "kkt_budget_err": budget_err,
         "kkt_stationarity_err": kkt_stationarity_err,

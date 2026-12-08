@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4087be3fd40">
+<meta name="tutorial-source-digest" content="d725e32e762e">
 <title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -172,7 +234,15 @@ mjx-assistive-mml {
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -182,7 +252,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -226,7 +296,9 @@ window.MathJax = {
 </li>
 <li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -260,7 +332,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -297,9 +370,9 @@ window.MathJax = {
 <li><strong>Lab 1（Mel 与 RVQ 码率失真）</strong>：<a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">在线运行 Lab 1</a>，或克隆后离线打开 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html"><code>lab01_mel_rvq_codec.html</code></a>。依次将深度从 $Q=1$ 切到 $2, 4, 8$，听见金属量化噪声退去；再开启<strong>“关键反例：普通话四声声调预设”</strong>，感受极低码率抹平基频带来的声调混同。</li>
 <li><strong>Lab 4（全双工打断与 V2V 延迟瀑布）</strong>：<a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">在线运行 Lab 4</a>，或离线打开 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><code>lab04_duplex_latency_bargein.html</code></a>。对比 1150 ms 级联与 320 ms 全双工的首响等待，点击<strong>“立即打断”</strong>观察状态回滚，再开启<strong>“关键反例：咖啡馆噪声与回馈词”</strong>。全部 6 个实验室见<a href="../assets/readme/lab/README.md">总索引</a>。</li>
 <li><strong>首页 4 组 A/B 失效对照展区</strong>：访问<a href="https://nanless.github.io/omni-language-model-tutorial/site/#course-cases">在线失效对照区</a>或离线打开 <a href="../site/index.html#course-cases"><code>site/index.html#course-cases</code></a>，组内锁定同一导出增益，直接听辨四类线上事故：
-   - <strong>Case 01（第 3 章）</strong>：160 ms 因果块硬切爆音（<code>57.38</code>）对比互补 Hann OLA 平滑拼接（<code>3.06</code>，降 <code>18.7x</code>）。
+   - <strong>Case 01（第 3 章）</strong>：160 ms 因果块硬切爆音（咔哒比 <code>57.38×</code>）对比互补 Hann OLA 平滑拼接（<code>3.06×</code>，降 <code>18.7×</code>）。
    - <strong>Case 02（第 9 章，建议戴耳机）</strong>：左耳用户、右耳系统，对比 320 ms 回馈词 <code>DUAL</code> 续讲与 150 ms 真实打断收声。
-   - <strong>Case 03（第 12 章）</strong>：声码器全 INT4 金属蜂鸣（SI-SDR <code>9.89 dB</code>）对比 INT8 + FP32 末层保护（<code>38.63 dB</code>）。
+   - <strong>Case 03（第 12 章）</strong>：声码器全 INT4 金属蜂鸣（尺度不变信失真比 SI-SDR <code>10.10 dB</code>）对比 INT8 + FP32 末层保护（<code>38.63 dB</code>）。
    - <strong>Case 04（第 18 章）</strong>：普通话 <code>/ma/</code> 四声基频保留对比极低码率压平为恒定 <code>192 Hz</code> 的词义丧失。</li>
 </ol>
 <p>把仓库克隆到本地后，只需认清下面 5 个核心目录，就能顺畅定位正文、代码、实验室与插图：</p>
@@ -314,12 +387,12 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><code>chapters/</code> 与 <code>chapters_en/</code></td>
-<td>24 篇中英双语正文、导读与附录 A/B/C</td>
+<td>25 篇中英双语正文（含 <code>Ch 10a</code>）、导读与附录 A/B/C</td>
 <td>日常阅读学习与查公式</td>
 </tr>
 <tr>
 <td><code>codes/chapters/</code></td>
-<td>35 个纯 NumPy 核、331 道练习、102 段 WAV 与 7 篇研究手册</td>
+<td>35 个纯 NumPy 核、331 道练习、88 份报告、102 段 WAV、8 篇手册与 247 仓锁表</td>
 <td>复算算例、跑练习、试听与查 GPU 配方</td>
 </tr>
 <tr>
@@ -404,16 +477,16 @@ window.MathJax = {
 </code></pre>
 <p>在运行脚本之前，先用三步纸笔心算预判程序应该打印什么数字：</p>
 <ol>
-<li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，词元帧率为 $f_{\mathrm{tok}} = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。</li>
-<li><strong>RVQ 码率、阶梯延迟与 PCM 基线</strong>：每级码本含 $K = 2^b = 2^3 = 8$ 个码字（需 $\log_2 K = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间分别为：</li>
+<li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，词元帧率为 $f_r = 50\ \mathrm{Hz}$（脚本变量记为 <code>f_tok</code>，每帧 $20\ \mathrm{ms}$）。</li>
+<li><strong>RVQ 码率、阶梯延迟与 PCM 基线</strong>：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（脚本打印为 <code>K=8</code>，需 $\log_2 V_q = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间（每级偏移 $\Delta = 1$ 帧，共偏移 $Q-1$ 帧）分别为：</li>
 </ol>
 <p>$$
-R = f_{\mathrm{tok}} \cdot Q \cdot \log_2 K = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-\Delta L_{\mathrm{delay}} = \frac{Q - 1}{f_{\mathrm{tok}}}.
+R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
+L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
 $$</p>
 <p>代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 <strong>$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$</strong>，阶梯延迟依次为 <strong>$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$</strong>。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM（$256\ \mathrm{kbps}$，理论 SQNR 约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 意味着超过 $200\times$ 压缩。</p>
 <ol start="3">
-<li><strong>级联管线与原生全双工 TTFA 预算</strong>：传统半双工级联须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$），合计 $1150\ \mathrm{ms}$；原生全双工按因果编解码帧（$80\ \mathrm{ms}$）、双流主干步进（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，合计 $320\ \mathrm{ms}$，理论提速比应为：</li>
+<li><strong>级联管线与原生全双工首响延迟（TTFA，Time-to-First-Audio）预算</strong>：传统半双工级联须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$），合计 $1150\ \mathrm{ms}$；原生全双工按因果编解码帧（$80\ \mathrm{ms}$）、双流主干步进（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，合计 $320\ \mathrm{ms}$，理论提速比应为：</li>
 </ol>
 <p>$$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
@@ -481,6 +554,9 @@ print(f&quot;TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} 
   Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | delay=140.0 ms
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </code></pre>
+<blockquote>
+<p><strong>参数口径对齐说明</strong>：上方独立脚本 <code>first_omni_lab.py</code> 采用 <code>50 Hz / Q=8</code>（<code>pool=2, bits=3</code>），码率 <code>0.15–1.20 kbps</code>、SNR <code>6.86–15.19 dB</code>，专用于直观展示深层阶梯延迟并原样锁定以保 CI 回归确定性。仓库脚本 <code>codes/chapters/ch00/quickstart_demo.py</code>（图 0 数据源）则取 <code>25 Hz / Q=4</code>（<code>pool=4, bits=2</code>），码率 <code>50–200 bps</code>、SNR <code>3.35–9.43 dB</code>，两者共享同一段波形与 1150 ms / 320 ms 延迟口径。</p>
+</blockquote>
 <p>如果你第一次见到 <code>sliding_window_view</code>、HTK 梅尔滤波器组或残差迭代量化，对照下面四行就能一眼看清整段代码的分工：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代码段 / 做的事情）"><table>
 <thead>
@@ -537,17 +613,17 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </tr>
 <tr>
 <td>将 <code>pool = 2</code> 改为 <code>pool = 8</code>（<code>50.0 Hz</code> → <code>12.5 Hz</code>）</td>
-<td>帧数减至 <code>31</code> 帧，$Q=8$ 码率降 $4\times$（<code>1.20</code> → <code>0.30 kbps</code>），100 Hz 梅尔 SNR 降 <code>-2.13 dB</code>（<code>15.19</code> → <code>13.06 dB</code>），全阶梯延迟飙升 $4\times$（<code>140.0</code> → <code>560.0 ms</code>）</td>
-<td>超低帧率大幅减轻主干上下文压力，但 80 ms 帧长使纯阶梯延迟不可接受，迫使架构改用 $\Delta=1$ 或 Depth Transformer（<a href="04_multistream-omni-architectures.html#sec-4-2">第 4 章 §4.2</a>）</td>
+<td>帧数减至 <code>31</code> 帧，$Q=8$ 码率降 $4\times$（<code>1.20</code> → <code>0.30 kbps</code>），100 Hz 梅尔 SNR 降 <code>-2.13 dB</code>（<code>15.19</code> → <code>13.06 dB</code>），全阶梯延迟增至 $4\times$（<code>140.0</code> → <code>560.0 ms</code>）</td>
+<td>超低帧率大幅减轻主干上下文压力，但 80 ms 帧长使纯阶梯延迟不可接受，迫使架构改用 $\Delta=1$ 或 Depth Transformer（<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1</a>）</td>
 </tr>
 <tr>
-<td>将 <code>bits = 3</code> 改为 <code>bits = 2</code>（$K=8 \to 4$）</td>
+<td>将 <code>bits = 3</code> 改为 <code>bits = 2</code>（$V_q = 8 \to 4$）</td>
 <td>$Q=8$ 码率降三分之一（<code>1.20</code> → <code>0.80 kbps</code>），100 Hz 梅尔 SNR 跌 <code>-2.98 dB</code>（<code>15.19</code> → <code>12.21 dB</code>）；$Q=1$ 更是由 <code>6.86</code> 跌至 <code>3.71 dB</code></td>
 <td>每级少 1 比特就会使码本容量减半，首级语义聚类粒度随之显著变粗（<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>、<a href="03_neural-codecs-tokenizers.html#sec-3-1">第 3 章 §3.1</a>）</td>
 </tr>
 <tr>
 <td>将 <code>vad_eot = 300.0</code> 改为 <code>vad_eot = 700.0</code></td>
-<td>级联 TTFA 暴涨 <code>+400 ms</code>（<code>1150</code> → <code>1550 ms</code>），全双工维持 <code>320 ms</code>，两者速度差拉大至 <code>4.84x</code></td>
+<td>级联 TTFA 增加 <code>+400 ms</code>（<code>1150</code> → <code>1550 ms</code>），全双工维持 <code>320 ms</code>，两者速度差拉大至 <code>4.84×</code></td>
 <td>保守静音拖尾窗口可减少误截断，却会立刻把对话拉入明显迟滞区，催生语义端点预测（<a href="09_full-duplex-dialogue.html#sec-9-2">第 9 章 §9.2</a>、<a href="10_voice-agent-engineering.html#sec-10-2">第 10 章 §10.2</a>）</td>
 </tr>
 </tbody>
@@ -566,26 +642,26 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </thead>
 <tbody>
 <tr>
-<td><strong>周末直觉与选型速通</strong></td>
+<td><strong>周末直觉与选型速通（Track A）</strong></td>
 <td>约 6～8 小时（1 个周末）</td>
-<td>本篇 → <a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="09_full-duplex-dialogue.html">第 9～10 章</a> → <a href="13_evaluation-benchmarks-selection.html">第 13 章</a></td>
+<td>本篇 → <a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="09_full-duplex-dialogue.html">第 9～10 章</a> → <a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 §10a.2</a> → <a href="13_evaluation-benchmarks-selection.html">第 13 章</a></td>
 <td>吃透速率鸿沟、六大范式、全双工延迟预算、分钟成本与四条评测红线</td>
 </tr>
 <tr>
-<td><strong>核心算法与 Voice Agent 工程师主线</strong></td>
-<td>约 2 周集中精读</td>
-<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_acoustic-frontends-ssl.html">第 2 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2a</a> → <a href="03_neural-codecs-tokenizers.html">第 3 章</a> → <a href="00_math-foundations.html#sec-0-4">关卡 2b</a> → <a href="04_multistream-omni-architectures.html">第 4～13 章</a>（首遍跳过进阶选读与附录 C）</td>
-<td>贯通编解码、多流主干、ASR/TTS/推理、全双工打断、异构量化与流式部署</td>
+<td><strong>核心算法与 Voice Agent 工程师主线（Track B）</strong></td>
+<td>约 6 周（核心主干）</td>
+<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_acoustic-frontends-ssl.html">第 2 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2a</a> → <a href="03_neural-codecs-tokenizers.html">第 3 章</a> → <a href="00_math-foundations.html#sec-0-4">关卡 2b</a> → <a href="04_multistream-omni-architectures.html">第 4～10、10a、11～13 章</a> ＋ <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1</a> ＋ <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a></td>
+<td>贯通编解码、多流主干、数据预训练、全双工打断、声调语码与量化部署</td>
 </tr>
 <tr>
-<td><strong>全书通读与前沿研究深潜</strong></td>
+<td><strong>全书通读与前沿研究深潜（Track D）</strong></td>
 <td>长期精读与复现</td>
-<td>核心主线 ＋ <a href="21_appendix-advanced-math.html">附录 C 关卡 3</a> ＋ <a href="14_spatial-array-enhancement-bridge.html">第 14～18 章五大专题</a> ＋ <a href="research/index.html">7 篇 Layer-2 源码手册</a></td>
+<td>核心主线 ＋ <a href="21_appendix-advanced-math.html">附录 C 关卡 3</a> ＋ <a href="14_spatial-array-enhancement-bridge.html">第 14～18 章五大专题</a> ＋ <a href="research/index.html">8 篇 Layer-2 源码手册</a>与 <a href="../codes/chapters/ch00/SOURCES.lock.json">247 仓锁表</a></td>
 <td>覆盖麦克风阵列、连续与扩散 LM、水印、具身 AV、临床声调与多卡源码复现</td>
 </tr>
 </tbody>
 </table></div>
-<p>阅读时建议先看配图与锚点手算再顺推导；查陌生符号翻<a href="19_appendix-symbols-math.html">附录 A</a>，排查流式延迟、爆音或量化掉点翻<a href="20_appendix-guide.html#sec-20-3">附录 B 六级排障表</a>。</p>
+<p>完整 Track A～D 路线基准（含双背景跳读）见<a href="index.html">全书导读</a>第 3 节。阅读时建议先看配图与锚点手算再顺推导；查陌生符号翻<a href="19_appendix-symbols-math.html">附录 A</a>，排查流式延迟、爆音或量化掉点翻<a href="20_appendix-guide.html#sec-20-3">附录 B 六级排障表</a>。学完第三部分准备上线真实亚 400 ms WebRTC Voice Agent 与全模态 LoRA 的读者，可直接进入 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战手册</a>。</p>
 <h3 id="h3-音频试听安全与本地回归自检读法">音频试听安全与本地回归自检读法</h3>
 <blockquote>
 <p><strong>适用范围与试听提示</strong>：打开全书 102 段配套 <code>.wav</code> 文件前请先调低音量，纯音、爆音与高频蜂鸣体感更响。每组 A/B 合成音频在组内锁定统一导出增益，用于隔离单一物理机理；双声道全双工（Case 02）与双耳 FOA 声场（Lab 6 面板 B）建议佩戴耳机。</p>
@@ -599,11 +675,11 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </code></pre>
 <p>第一次运行上述自检脚本时，对照以下读数即可快速确认本地环境健康：</p>
 <ul>
-<li><strong><code>quickstart_demo</code>（与图 0 同源）</strong>：输出 <code>40960</code> 点元音波形、<code>shape=(40, 254)</code> 到 25 Hz 帧 <code>shape=(63, 40)</code>、$Q=1\text{--}4$（$K=4$，50～200 bps）梅尔 SNR 从 <code>3.35 dB</code> 升至 <code>9.43 dB</code>，以及级联 <code>1150 ms</code> 对比全双工 <code>320 ms</code>（<code>3.59x</code>）。</li>
+<li><strong><code>quickstart_demo</code>（与图 0 同源）</strong>：输出 <code>40960</code> 点元音波形、<code>shape=(40, 254)</code> 到 25 Hz 帧 <code>shape=(63, 40)</code>、$Q=1\text{–}4$（$V_q = 4$，50～200 bps）梅尔 SNR 从 <code>3.35 dB</code> 升至 <code>9.43 dB</code>，以及级联 <code>1150 ms</code> 对比全双工 <code>320 ms</code>（<code>3.59×</code>）。</li>
 <li><strong><code>chapter00_exercises</code>（16 道零 GPU 练习）</strong>：核对 <code>E00-01</code>（<code>49.9257 / 98.0905 dB</code>）、<code>E00-04</code> STFT 重建误差 <code>6.66e-16</code>、<code>E00-10</code> RoPE 误差 <code>4.44e-16</code>、<code>E00-13</code> CTC 概率 <code>0.8</code> 与 <code>E00-16</code> KV 显存 <code>147456</code> 字节。</li>
 <li><strong><code>run_portable_ci.py</code>（全仓跨平台门禁）</strong>：依次串联锚点、双语栏、中英严格文风检查、全书各章实验与音频清单 <code>--check</code>、单元测试及中英发布质量门禁；每步打印 <code>&lt;&lt;&lt; [步骤名] OK</code>，全通过时以 <code>ALL PORTABLE CI GATES PASSED</code> 结束。</li>
 </ul>
-<p>全书 331 道练习、102 段试听 WAV 与 6 个实验室索引见<a href="research/05_exercises_audio_and_labs.html">练习、音频与实验室总手册</a>。环境已就绪，按选定路线进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> 或<a href="01_problem-definition.html">第 1 章</a>吧。</p>
+<p>全书 25 篇主文档、331 道练习、102 段试听 WAV（另含 16 段规划真实锚点规格）与 6 个实验室索引见<a href="research/05_exercises_audio_and_labs.html">练习、音频与实验室总手册</a>；全部 8 篇源码手册见 <a href="research/index.html">HB-00 总索引</a>。环境已就绪，按选定路线进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> 或<a href="01_problem-definition.html">第 1 章</a>吧。</p>
 <hr />
 <blockquote>
 <p>📄 本篇信息：配图 0 张 ｜ 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 数学、信号与深度学习预备</a></p>
@@ -611,7 +687,8 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
     </footer>
   </main>
 </div>
@@ -621,6 +698,8 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -653,11 +732,11 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -668,6 +747,44 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -702,12 +819,19 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -726,12 +850,23 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -749,6 +884,60 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -758,9 +947,11 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -800,7 +991,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -841,21 +1032,48 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -875,5 +1093,240 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 </script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

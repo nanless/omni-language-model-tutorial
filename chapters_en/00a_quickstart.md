@@ -19,17 +19,17 @@ Before opening a terminal, spend three minutes in the repository's zero-install,
 1. **Lab 1 (Mel & RVQ Bitrate-Distortion)**: [Run Lab 1 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), or open [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html) offline (click the in-page English toggle or append `?lang=en` in your browser bar). Step residual depth across $Q=1, 2, 4, 8$ as metallic noise fades; then enable **"Critical Counterexample: Mandarin Four-Tone Preset"** to hear pitch collapse.
 2. **Lab 4 (Full-Duplex Barge-In & V2V Latency)**: [Run Lab 4 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), or open [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html) offline. Compare the 1150 ms cascade against the 320 ms native full-duplex path, click **"Barge In Now"** to trace rollback, and toggle **"Critical Counterexample: Cafe Noise & Backchannels"**. See all six labs in the [Browser Labs Index](../assets/readme/lab/README_EN.md).
 3. **Four A/B failure-mode cases on the course homepage**: Open the [online showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) or local [`site_en/index.html#course-cases`](../site_en/index.html#course-cases). Export gain is locked within each pair so four production failures stand out immediately:
-   - **Case 01 (Ch. 3)**: 160 ms hard-cut chunk clicks (`57.38`) vs. complementary Hann OLA crossfade (`3.06`, `18.7x` lower).
+   - **Case 01 (Ch. 3)**: 160 ms hard-cut chunk clicks (click ratio `57.38×`) vs. complementary Hann OLA crossfade (`3.06×`, `18.7×` lower).
    - **Case 02 (Ch. 9, headphones recommended)**: Stereo L = user, R = assistant; 320 ms backchannel `DUAL` hold vs. 150 ms barge-in yield.
-   - **Case 03 (Ch. 12)**: Uniform full-INT4 vocoder metallic buzz (`SI-SDR 9.89 dB`) vs. INT8 + FP32 tail (`38.63 dB`).
+   - **Case 03 (Ch. 12)**: Uniform full-INT4 vocoder metallic buzz (scale-invariant signal-to-distortion ratio, `SI-SDR 10.10 dB`) vs. INT8 + FP32 tail (`38.63 dB`).
    - **Case 04 (Ch. 18)**: Mandarin `/ma/` four-tone $f_0$ preservation vs. coarse quantization flattened to `192 Hz`.
 
 Once you clone the repository, five top-level folders show where everything lives:
 
 | Folder | What Lives Inside | Typical Use |
 |---|---|---|
-| `chapters/` & `chapters_en/` | 24 bilingual Chinese and English chapters, overview, and Appendices A–C | Primary reading and formula lookup |
-| `codes/chapters/` | 35 pure-NumPy kernels, 331 exercises, 102 WAVs, and 7 research handbooks | Verifying examples, running labs, listening, checking GPU recipes |
+| `chapters/` & `chapters_en/` | 25 bilingual chapters (incl. `Ch. 10a`), overview, and Appendices A–C | Primary reading and formula lookup |
+| `codes/chapters/` | 35 pure-NumPy kernels, 331 exercises, 88 reports, 102 WAVs, 8 handbooks & 247-repo lockfile | Verifying examples, running labs, listening, checking GPU recipes |
 | `assets/readme/lab/` | Six zero-install standalone bilingual browser labs | Instant listening walkthroughs or classroom demos |
 | `figures/` & `figures_en/` | 2 × 143 high-resolution Chinese and English numbered PNG figures | Inspecting curves and architecture details up close |
 | `scripts/` & `tests/` | Style linter, site/PDF builders, and cross-platform regression tests | Checking setup health or verifying edits |
@@ -89,17 +89,17 @@ Trace the signal flow and rate-reduction stages first so every printed number ma
 
 Before executing the script, work through three quick pencil-and-paper predictions:
 
-1. **Nyquist frequency and frame hop**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, the highest alias-free frequency is the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_{\mathrm{tok}} = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
-2. **RVQ bitrate, staircase delay, and PCM baseline**: Each codebook holds $K = 2^b = 2^3 = 8$ centroids ($\log_2 K = 3\ \mathrm{bits}$). Stacking $Q$ residual stages gives theoretical bitrate and full-staircase delay-pattern wait time:
+1. **Nyquist frequency and frame hop**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, the highest alias-free frequency is the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ (`f_tok` in the script, $20\ \mathrm{ms}$ per token).
+2. **RVQ bitrate, staircase delay, and PCM baseline**: Each codebook holds $V_q = 2^b = 2^3 = 8$ centroids (printed as `K=8`, requiring $\log_2 V_q = 3\ \mathrm{bits}$). Stacking $Q$ residual stages with unit inter-codebook offset $\Delta = 1$ frame gives theoretical bitrate and full-staircase delay-pattern wait time:
 
 $$
-R = f_{\mathrm{tok}} \cdot Q \cdot \log_2 K = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-\Delta L_{\mathrm{delay}} = \frac{Q - 1}{f_{\mathrm{tok}}}.
+R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
+L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
 $$
 
 Evaluating $Q \in \{1, 2, 4, 8\}$ predicts bitrates of **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$** with staircase delays of **$0.0$, $20.0$, $60.0$, and $140.0\ \mathrm{ms}$**. Compared to uncompressed $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $6.0206 \times 16 + 1.7609 \approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ achieves over $200\times$ bitrate compression.
 
-3. **Cascaded vs. native full-duplex TTFA budget**: A half-duplex cascade waits serially through endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. A native full-duplex model advances causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $320\ \mathrm{ms}$:
+3. **Cascaded vs. native full-duplex time-to-first-audio (TTFA) budget**: A half-duplex cascade waits serially through endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. A native full-duplex model advances causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $320\ \mathrm{ms}$:
 
 $$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
@@ -174,6 +174,8 @@ Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
+> **Parameter Reconciliation Note**: The standalone `first_omni_lab.py` script above runs at `50 Hz / Q=8` (`pool=2, bits=3`, `0.15–1.20 kbps`, SNR `6.86–15.19 dB`) to highlight deep staircase delay growth and stays byte-locked for CI determinism. By contrast, `codes/chapters/ch00/quickstart_demo.py` (the source of Figure 0) runs at `25 Hz / Q=4` (`pool=4, bits=2`, `50–200 bps`, SNR `3.35–9.43 dB`) on the same synthetic waveform and `1150 ms / 320 ms` latency budget.
+
 If `sliding_window_view`, HTK Mel filterbanks, or residual quantization are new to you, these four rows explain each block cleanly:
 
 | Code Block | Role | Beginner Reading Tip |
@@ -196,9 +198,9 @@ Starting from the original script each time, change **one parameter** on line 4 
 | One-Line Edit (from Original Script) | Verified Output | System Principle Revealed (Chapter Link) |
 |---|---|---|
 | Change `q_max = 8` to `q_max = 1` | Bitrate drops $8\times$ (`1.20` → `0.15 kbps`) and delay drops to `0.0 ms`, but 100 Hz Mel SNR falls `-8.33 dB` (`15.19` → `6.86 dB`) | Single-stage VQ maximizes compression and removes staircase delay, but strips timbre and pitch detail ([Ch. 3 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)) |
-| Change `pool = 2` to `pool = 8` (`50.0 Hz` → `12.5 Hz`) | Frame count drops from `127` to `31`, $Q=8$ bitrate drops $4\times$ (`1.20` → `0.30 kbps`), 100 Hz Mel SNR drops `-2.13 dB` (`15.19` → `13.06 dB`), and staircase delay jumps $4\times$ (`140.0` → `560.0 ms`) | Ultra-low frame rates slash backbone context length, but 80 ms frames make full staircase delay prohibitive, motivating $\Delta=1$ or Depth Transformers ([Ch. 4 §4.2](04_multistream-omni-architectures.md#sec-4-2)) |
-| Change `bits = 3` to `bits = 2` ($K=8 \to 4$) | At $Q=8$, bitrate falls by one-third (`1.20` → `0.80 kbps`) and 100 Hz Mel SNR drops `-2.98 dB` (`15.19` → `12.21 dB`); at $Q=1$, SNR drops from `6.86` to `3.71 dB` | Removing one bit per stage halves codebook capacity $K = 2^b$, sharply coarsening stage-1 acoustic clustering ([Ch. 0 §0.3](00_math-foundations.md#sec-0-3), [Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)) |
-| Change `vad_eot = 300.0` to `vad_eot = 700.0` | Cascaded TTFA jumps `+400 ms` (`1150` → `1550 ms`) while full-duplex remains `320 ms`, widening speedup from `3.59x` to `4.84x` | Conservative silence hangover reduces premature cutoffs but locks conversations behind a sluggish pause, motivating semantic EOT ([Ch. 9 §9.2](09_full-duplex-dialogue.md#sec-9-2), [Ch. 10 §10.2](10_voice-agent-engineering.md#sec-10-2)) |
+| Change `pool = 2` to `pool = 8` (`50.0 Hz` → `12.5 Hz`) | Frame count drops from `127` to `31`, $Q=8$ bitrate drops $4\times$ (`1.20` → `0.30 kbps`), 100 Hz Mel SNR drops `-2.13 dB` (`15.19` → `13.06 dB`), and staircase delay rises $4\times$ (`140.0` → `560.0 ms`) | Ultra-low frame rates slash backbone context length, but 80 ms frames make full staircase delay prohibitive, motivating $\Delta=1$ or Depth Transformers ([Ch. 4 §4.1](04_multistream-omni-architectures.md#sec-4-1)) |
+| Change `bits = 3` to `bits = 2` ($V_q = 8 \to 4$) | At $Q=8$, bitrate falls by one-third (`1.20` → `0.80 kbps`) and 100 Hz Mel SNR drops `-2.98 dB` (`15.19` → `12.21 dB`); at $Q=1$, SNR drops from `6.86` to `3.71 dB` | Removing one bit per stage halves codebook capacity $V_q = 2^b$, sharply coarsening stage-1 acoustic clustering ([Ch. 0 §0.3](00_math-foundations.md#sec-0-3), [Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)) |
+| Change `vad_eot = 300.0` to `vad_eot = 700.0` | Cascaded TTFA rises `+400 ms` (`1150` → `1550 ms`) while full-duplex remains `320 ms`, widening speedup from `3.59×` to `4.84×` | Conservative silence hangover reduces premature cutoffs but locks conversations behind a sluggish pause, motivating semantic EOT ([Ch. 9 §9.2](09_full-duplex-dialogue.md#sec-9-2), [Ch. 10 §10.2](10_voice-agent-engineering.md#sec-10-2)) |
 
 ---
 
@@ -208,11 +210,11 @@ Core prerequisites progress strictly linearly inside [Chapter 0](00_math-foundat
 
 | Study Track | Time Budget | Exact Reading Path | What You Gain |
 |---|---|---|---|
-| **Fast 1-Weekend Track** | ~6–8 hours (1 weekend) | This guide → [Ch. 0 Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Chapters 9–10](09_full-duplex-dialogue.md) → [Chapter 13](13_evaluation-benchmarks-selection.md) | Clear mental model of rate mismatch, six paradigms, full-duplex latency, unit economics, and evaluation red lines |
-| **Core 2-Week Engineer Track** | ~2 weeks focused study | [Gate 1A](00_math-foundations.md#sec-0-1) → [Ch. 1](01_problem-definition.md) → [Gate 1B](00_math-foundations.md#sec-0-2) → [Ch. 2](02_acoustic-frontends-ssl.md) → [Gate 2a](00_math-foundations.md#sec-0-3) → [Ch. 3](03_neural-codecs-tokenizers.md) → [Gate 2b](00_math-foundations.md#sec-0-4) → [Chapters 4–13](04_multistream-omni-architectures.md) (skip optional advanced sections and Appendix C first pass) | End-to-end command of codecs, omni backbones, ASR/TTS/reasoning, full-duplex barge-in, quantization, and serving |
-| **Deep Full-Book Research Track** | Extended study & reproduction | Core Track + [Appendix C Gate 3](21_appendix-advanced-math.md) + [Extension Chapters 14–18](14_spatial-array-enhancement-bridge.md) + [7 Layer-2 GPU Handbooks](../codes/chapters/ch00/research_en/README.md) | Mastery of mic-array bridging, continuous & diffusion LMs, watermarking, embodied AV, tonal/clinical speech, and GPU recipes |
+| **Fast 1-Weekend Track (Track A)** | ~6–8 hours (1 weekend) | This guide → [Ch. 0 Gate 1A](00_math-foundations.md#sec-0-1) → [Chapter 1](01_problem-definition.md) → [Chapters 9–10](09_full-duplex-dialogue.md) → [Ch. 10a §10a.2](10a_data-engineering-and-multimodal-pretraining.md) → [Chapter 13](13_evaluation-benchmarks-selection.md) | Clear mental model of rate mismatch, six paradigms, full-duplex latency, unit economics, and evaluation red lines |
+| **Core Engineer Spine (Track B)** | ~6 weeks core spine | [Gate 1A](00_math-foundations.md#sec-0-1) → [Ch. 1](01_problem-definition.md) → [Gate 1B](00_math-foundations.md#sec-0-2) → [Ch. 2](02_acoustic-frontends-ssl.md) → [Gate 2a](00_math-foundations.md#sec-0-3) → [Ch. 3](03_neural-codecs-tokenizers.md) → [Gate 2b](00_math-foundations.md#sec-0-4) → [Chapters 4–10, 10a, 11–13](04_multistream-omni-architectures.md) + [Ch. 18 §18.1](18_multilingual-clinical-bioacoustics.md#sec-18-1) + [HB-07 Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) | End-to-end command of codecs, omni backbones, data curation, full-duplex barge-in, tonal speech, quantization, and serving |
+| **Deep Full-Book Research Track (Track D)** | Extended study & reproduction | Core Track + [Appendix C Gate 3](21_appendix-advanced-math.md) + [Extension Chapters 14–18](14_spatial-array-enhancement-bridge.md) + [8 Layer-2 GPU Handbooks](../codes/chapters/ch00/research_en/README.md) & [247-repo lockfile](../codes/chapters/ch00/SOURCES.lock.json) | Mastery of mic-array bridging, continuous & diffusion LMs, watermarking, embodied AV, tonal/clinical speech, and GPU recipes |
 
-Inspect plots and anchor calculations before algebra; look up unfamiliar symbols in [Appendix A](19_appendix-symbols-math.md), and consult the six-level fault-triage table in [Appendix B §20.3](20_appendix-guide.md#sec-20-3) when debugging streaming latency, clicks, or quantization drops.
+See Section 3 of [Overview & Navigation](00_overview.md) for the complete Tracks A–D canonical route reference (including dual-background fast tracks). Inspect plots and anchor calculations before algebra; look up unfamiliar symbols in [Appendix A](19_appendix-symbols-math.md), and consult [Appendix B §20.3](20_appendix-guide.md#sec-20-3) for fault triage. Learners finishing Part III who are ready to ship a live sub-400 ms WebRTC Voice Agent and bilingual Omni LoRA can jump directly into [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 ### Audio Listening Safety & Smoke-Test Reading Guide
 
@@ -230,11 +232,11 @@ Copy any command below from the repository root to verify the starter demo, Chap
 
 On your first run, check these landmarks to confirm a healthy local workbench:
 
-- **`quickstart_demo` (Figure 0 source)**: Prints `40960` waveform samples, `shape=(40, 254)` Log-Mel pooled to 25 Hz `shape=(63, 40)`, $Q=1\text{--}4$ ($K=4$, 50–200 bps) Mel SNR climbing `3.35` → `9.43 dB`, and cascaded `1150 ms` vs. full-duplex `320 ms` (`3.59x`).
+- **`quickstart_demo` (Figure 0 source)**: Prints `40960` waveform samples, `shape=(40, 254)` Log-Mel pooled to 25 Hz `shape=(63, 40)`, $Q=1\text{–}4$ ($V_q = 4$, 50–200 bps) Mel SNR climbing `3.35` → `9.43 dB`, and cascaded `1150 ms` vs. full-duplex `320 ms` (`3.59×`).
 - **`chapter00_exercises` (16 zero-GPU problems)**: Verify `E00-01` (`49.9257 / 98.0905 dB`), `E00-04` STFT error `6.66e-16`, `E00-10` RoPE error `4.44e-16`, `E00-13` exact CTC prob `0.8`, and `E00-16` KV cache `147456` bytes.
 - **`run_portable_ci.py` (portable CI gate)**: Chains chapter anchors, language bars, strict ZH/EN style lint, all chapter experiment scripts, audio manifest `--check`, unit tests, and ZH/EN quality gates; each stage prints `<<< [Stage] OK`, ending with `ALL PORTABLE CI GATES PASSED`.
 
-Full entry points for all 331 exercises, 102 WAV clips, and 6 interactive browser labs live in the [Exercises, Audio & Labs Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md). Your workbench is ready—continue into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) or [Chapter 1](01_problem-definition.md).
+Full entry points for all 25 chapters, 331 exercises, 102 shipped WAV clips (+ 16 planned real-anchor specs), and 6 interactive browser labs live in the [Exercises, Audio & Labs Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), with all 8 source handbooks indexed in [HB-00](../codes/chapters/ch00/research_en/README.md). Your workbench is ready—continue into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) or [Chapter 1](01_problem-definition.md).
 
 ---
 

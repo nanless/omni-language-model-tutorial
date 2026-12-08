@@ -14,7 +14,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 # Only this exact reserved form is managed; exercise and custom anchors survive.
-NUMBERED = re.compile(r'^#{1,4}[ \t]+(\d+(?:\.\d+)+)(?=[ \t]|\r?$)', re.M)
+NUMBERED = re.compile(r'^#{1,4}[ \t]+(\d+[a-z]?(?:\.\d+)+)(?=[ \t]|\r?$)', re.M)
+_ALNUM_CHAPTER_ANCHOR = re.compile(r'^<a name="sec-\d+[a-z](?:-\d+)+"></a>\r?\n(?:\r?\n)?', re.M)
 
 
 def outside_code(pattern, text):
@@ -30,8 +31,21 @@ def outside_code(pattern, text):
             yield match
 
 
-def synchronized(text):
+def _strip_managed_anchors(text):
     text = without_chapter_anchors(text)
+    if '<a name="sec-' not in text:
+        return text
+    out = []
+    offset = 0
+    for match in outside_code(_ALNUM_CHAPTER_ANCHOR, text):
+        out.append(text[offset:match.start()])
+        offset = match.end()
+    out.append(text[offset:])
+    return "".join(out)
+
+
+def synchronized(text):
+    text = _strip_managed_anchors(text)
     seen = Counter()
     result = []
     offset = 0

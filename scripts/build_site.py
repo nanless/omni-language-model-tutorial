@@ -97,6 +97,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -127,6 +132,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -134,6 +140,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -175,6 +182,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -188,6 +228,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -208,25 +270,276 @@ mjx-assistive-mml {
 }
 """
 
+WEB_MATH_FIT_JS = """(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();"""
+
 HEADING_HTML_RE = re.compile(r"<h([2-4])(\b[^>]*)>(.*?)</h\1>", re.S)
-NUM_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)*)\b")
+NUM_PREFIX_RE = re.compile(r"^(\d+[a-z]?(?:\.\d+)*)\b")
 EXERCISE_H4_RE = re.compile(r"^(?:(?:练习|Exercise)\s+)?(E\d{2}-\d{2})(?=$|[\s：:（(—–-])", re.I)
 ID_ATTR_RE = re.compile(r'\bid=(["\'])([^"\']+)\1')
 TAG_NAME_RE = re.compile(r"</?([A-Za-z][A-Za-z0-9:-]*)")
 WAV_LINK_RE = re.compile(r'<a\b[^>]*\bhref=(["\'])([^"\']+)\1[^>]*>(.*?)</a>', re.S | re.I)
 DISPLAY_EQ_P_RE = re.compile(r"<p>(\s*\$\$(?:(?!\$\$|</?p\b).)*?\$\$\s*)</p>", re.S)
 DISPLAY_EQ_ANY_RE = re.compile(r"\$\$(?:(?!\$\$).)*?\$\$", re.S)
-EQ_TAG_RE = re.compile(r"\\tag\{(\d+-\d+)\}")
-EQ_REF_ZH_RE = re.compile(r"(公?式)[ \t]*(?:<code>\((\d+-\d+)\)</code>|\((\d+-\d+)\))")
-EQ_REF_EN_RE = re.compile(r"\b(Eqs?\.|Equations?)[ \t]*(?:<code>\((\d+-\d+)\)</code>|\((\d+-\d+)\))")
+EQ_TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?-\d+)\}")
+_EQ_TOKEN_PAT = r"(?:<code>(?:\(\d+[a-z]?-\d+\)|（\d+[a-z]?-\d+）)</code>|\(\d+[a-z]?-\d+\)|（\d+[a-z]?-\d+）)"
+_EQ_TOKEN_RE = re.compile(
+    r"(?P<code><code>)?(?:(?P<open_h>\()(?P<num_h>\d+[a-z]?-\d+)(?P<close_h>\))"
+    r"|(?P<open_f>（)(?P<num_f>\d+[a-z]?-\d+)(?P<close_f>）))(?(code)</code>)"
+)
+_EQ_CONN_ZH_PAT = r"(?:[ \t]*(?:[,、，]|以及|与|和|及|至|到|～|~|–|—|-)[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*)"
+_EQ_CONN_EN_PAT = r"(?:[ \t]*,[ \t]+(?:and|or)\b[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:,|&|–|—|~|～|-)[ \t]*)"
+EQ_REF_ZH_RE = re.compile(rf"(公?式)([ \t]*)({_EQ_TOKEN_PAT}(?:{_EQ_CONN_ZH_PAT}{_EQ_TOKEN_PAT})*)")
+EQ_REF_EN_RE = re.compile(rf"\b(Eqs?\.|Equations?)([ \t]*)({_EQ_TOKEN_PAT}(?:{_EQ_CONN_EN_PAT}{_EQ_TOKEN_PAT})*)")
 STANDALONE_IMG_P_RE = re.compile(r"<p>\s*(<img\b[^>]*>)\s*</p>", re.S)
 IMG_SRC_RE = re.compile(r'\bsrc=(["\'])([^"\']+)\1', re.I)
 IMG_ALT_RE = re.compile(r'\balt=(["\'])([^"\']*)\1', re.I)
 FIG_NUM_IN_SRC_RE = re.compile(r"fig(\d+)_")
 ALT_SUBFIG_ZH_RE = re.compile(r"^图[ \t]*(\d+-\d+)\b")
 ALT_SUBFIG_EN_RE = re.compile(r"^(?:Fig\.?|Figure)[ \t]*(\d+-\d+)\b")
-FIG_REF_ZH_RE = re.compile(r"图[ \t]*(\d+(?:-\d+)?)(?!\d)")
-FIG_REF_EN_RE = re.compile(r"\b((?:Fig\.|Figure)[ \t]*)(\d+(?:-\d+)?)(?!\d)")
+_FIG_TOKEN_PAT = r"\d+(?:-\d+)?(?!\d)(?!\.\d)"
+_FIG_TOKEN_RE = re.compile(_FIG_TOKEN_PAT)
+_FIG_CONN_ZH_PAT = r"(?:[ \t]*(?:、|以及|与|和|及|至|到|～|~|–|—)[ \t]*|[ \t]+(?:and|or|to)\b[ \t]*)"
+_FIG_CONN_EN_PLURAL_PAT = r"(?:[ \t]*,[ \t]+(?:and|or)\b[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:,|&|–|—|~|～)[ \t]*)"
+_FIG_CONN_EN_SING_PAT = r"(?:[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:&|–|—|~|～)[ \t]*)"
+FIG_REF_ZH_RE = re.compile(rf"(图)([ \t]*)({_FIG_TOKEN_PAT}(?:{_FIG_CONN_ZH_PAT}{_FIG_TOKEN_PAT})*)")
+FIG_REF_EN_RE = re.compile(
+    rf"\b(?:(Figs\.|Figures)([ \t]*)({_FIG_TOKEN_PAT}(?:{_FIG_CONN_EN_PLURAL_PAT}{_FIG_TOKEN_PAT})*)"
+    rf"|(Fig\.|Figure)([ \t]*)({_FIG_TOKEN_PAT}(?:{_FIG_CONN_EN_SING_PAT}{_FIG_TOKEN_PAT})*))"
+)
 THEAD_RE = re.compile(r"(<thead\b[^>]*>)(.*?)(</thead>)", re.S | re.I)
 TH_NO_SCOPE_RE = re.compile(r"<th(?=[\s>])(?![^>]*\bscope=)([^>]*)>", re.S | re.I)
 TABLE_RE = re.compile(r"<table\b[^>]*>.*?</table>", re.S | re.I)
@@ -292,12 +605,12 @@ def _overlaps_sorted_ranges(starts: list[int], ends: list[int], start: int, end:
     return False
 
 
-def _prose_protected_ranges(html_body: str) -> tuple[list[int], list[int]]:
+def _prose_protected_ranges(html_body: str, *, include_code: bool = True) -> tuple[list[int], list[int]]:
     """Sorted (starts, ends) spans where prose auto-linking must never run."""
-    block_ranges = _tag_block_ranges(
-        html_body,
-        frozenset({"pre", "code", "a", "audio", "figcaption", "script", "style", "h1", "h2", "h3", "h4", "h5", "h6"}),
-    )
+    tags = {"pre", "a", "audio", "figcaption", "script", "style", "h1", "h2", "h3", "h4", "h5", "h6"}
+    if include_code:
+        tags.add("code")
+    block_ranges = _tag_block_ranges(html_body, frozenset(tags))
     tag_spans = [(m.start(), m.end()) for m in HTML_TAG_RE.finditer(html_body)]
     masked = _mask_ranges(html_body, _merge_ranges(block_ranges + tag_spans))
     math_spans = _math_ranges(masked)
@@ -383,28 +696,85 @@ def anchor_numbered_equations(html_body: str) -> tuple[str, set[str]]:
     return html_body, anchored_ids
 
 
-def link_equation_references(html_body: str, eq_ids: set[str], *, english: bool = False) -> str:
-    """Auto-link same-page prose equation citations to #eq-c-k."""
+def link_equation_references(
+    html_body: str,
+    eq_ids: set[str] | dict[str, str],
+    *,
+    english: bool = False,
+) -> str:
+    """Auto-link single and chained prose equation citations (including fullwidth parens) to #eq-c-k."""
     if not eq_ids:
         return html_body
-    p_starts, p_ends = _prose_protected_ranges(html_body)
+    p_starts, p_ends = _prose_protected_ranges(html_body, include_code=True)
+    nc_starts, nc_ends = _prose_protected_ranges(html_body, include_code=False)
     pattern = EQ_REF_EN_RE if english else EQ_REF_ZH_RE
+    is_map = isinstance(eq_ids, dict)
+
+    def resolve_target(eq_id: str) -> str | None:
+        if is_map:
+            return eq_ids.get(eq_id)
+        return eq_id if eq_id in eq_ids else None
 
     def repl(match: re.Match) -> str:
         prefix = match.group(1)
-        code_num = match.group(2)
-        plain_num = match.group(3)
-        num = code_num or plain_num
-        eq_id = f"eq-{num}"
-        if eq_id not in eq_ids:
+        sep = match.group(2)
+        chain = match.group(3)
+        if _overlaps_sorted_ranges(p_starts, p_ends, match.start(1), match.end(1)):
             return match.group(0)
-        if code_num is not None:
-            if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.start() + len(prefix)):
+        if sep and _overlaps_sorted_ranges(p_starts, p_ends, match.start(2), match.end(2)):
+            return match.group(0)
+
+        chain_abs = match.start(3)
+        tokens = list(_EQ_TOKEN_RE.finditer(chain))
+        if not tokens:
+            return match.group(0)
+
+        if len(tokens) == 1:
+            tok = tokens[0]
+            num = tok.group("num_h") or tok.group("num_f")
+            open_p = tok.group("open_h") or tok.group("open_f")
+            close_p = tok.group("close_h") or tok.group("close_f")
+            target = resolve_target(f"eq-{num}")
+            if target is None:
                 return match.group(0)
-        else:
-            if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
-                return match.group(0)
-        return f'<a class="eq-ref" href="#{eq_id}">{prefix} ({num})</a>'
+            tok_s, tok_e = chain_abs + tok.start(), chain_abs + tok.end()
+            if tok.group("code"):
+                if _overlaps_sorted_ranges(nc_starts, nc_ends, tok_s + 6, tok_e - 7):
+                    return match.group(0)
+            else:
+                if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
+                    return match.group(0)
+            label = f"{prefix}{open_p}{num}{close_p}" if open_p == "（" else f"{prefix} ({num})"
+            return f'<a class="eq-ref" href="#{target}">{label}</a>'
+
+        out: list[str] = [prefix, sep]
+        cursor = 0
+        any_linked = False
+        for tok in tokens:
+            if tok.start() > cursor:
+                if _overlaps_sorted_ranges(p_starts, p_ends, chain_abs + cursor, chain_abs + tok.start()):
+                    out.append(chain[cursor:])
+                    cursor = len(chain)
+                    break
+                out.append(chain[cursor:tok.start()])
+            tok_s, tok_e = chain_abs + tok.start(), chain_abs + tok.end()
+            if tok.group("code"):
+                chk_s, chk_e, span_s, span_e = nc_starts, nc_ends, tok_s + 6, tok_e - 7
+            else:
+                chk_s, chk_e, span_s, span_e = p_starts, p_ends, tok_s, tok_e
+            num = tok.group("num_h") or tok.group("num_f")
+            open_p = tok.group("open_h") or tok.group("open_f")
+            close_p = tok.group("close_h") or tok.group("close_f")
+            target = resolve_target(f"eq-{num}")
+            if target is not None and not _overlaps_sorted_ranges(chk_s, chk_e, span_s, span_e):
+                out.append(f'<a class="eq-ref" href="#{target}">{open_p}{num}{close_p}</a>')
+                any_linked = True
+            else:
+                out.append(tok.group(0))
+            cursor = tok.end()
+        if cursor < len(chain):
+            out.append(chain[cursor:])
+        return "".join(out) if any_linked else match.group(0)
 
     return pattern.sub(repl, html_body)
 
@@ -455,33 +825,54 @@ def wrap_and_anchor_figures(html_body: str, *, english: bool = False) -> tuple[s
 
 
 def link_figure_references(html_body: str, fig_map: dict[str, str], *, english: bool = False) -> str:
-    """Auto-link same-page prose figure mentions to #fig-N outside code/links/captions/math."""
+    """Auto-link single, plural, and chained prose figure mentions to #fig-N outside code/links/captions/math."""
     if not fig_map:
         return html_body
     p_starts, p_ends = _prose_protected_ranges(html_body)
 
-    if english:
-        def repl_en(match: re.Match) -> str:
-            if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
-                return match.group(0)
-            raw_key = match.group(2)
+    def link_chain(match: re.Match, prefix: str, sep: str, chain: str, chain_abs: int) -> str:
+        if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
+            return match.group(0)
+        tokens = list(_FIG_TOKEN_RE.finditer(chain))
+        if not tokens:
+            return match.group(0)
+        if len(tokens) == 1:
+            raw_key = tokens[0].group(0)
             norm_key = str(int(raw_key)) if raw_key.isdigit() else raw_key
             fig_id = fig_map.get(norm_key)
             if not fig_id:
                 return match.group(0)
             return f'<a class="fig-ref" href="#{fig_id}">{match.group(0)}</a>'
 
+        out: list[str] = [prefix, sep]
+        cursor = 0
+        any_linked = False
+        for tok in tokens:
+            if tok.start() > cursor:
+                out.append(chain[cursor:tok.start()])
+            raw_key = tok.group(0)
+            norm_key = str(int(raw_key)) if raw_key.isdigit() else raw_key
+            fig_id = fig_map.get(norm_key)
+            if fig_id:
+                out.append(f'<a class="fig-ref" href="#{fig_id}">{raw_key}</a>')
+                any_linked = True
+            else:
+                out.append(raw_key)
+            cursor = tok.end()
+        if cursor < len(chain):
+            out.append(chain[cursor:])
+        return "".join(out) if any_linked else match.group(0)
+
+    if english:
+        def repl_en(match: re.Match) -> str:
+            if match.group(1) is not None:
+                return link_chain(match, match.group(1), match.group(2), match.group(3), match.start(3))
+            return link_chain(match, match.group(4), match.group(5), match.group(6), match.start(6))
+
         return FIG_REF_EN_RE.sub(repl_en, html_body)
 
     def repl_zh(match: re.Match) -> str:
-        if _overlaps_sorted_ranges(p_starts, p_ends, match.start(), match.end()):
-            return match.group(0)
-        raw_key = match.group(1)
-        norm_key = str(int(raw_key)) if raw_key.isdigit() else raw_key
-        fig_id = fig_map.get(norm_key)
-        if not fig_id:
-            return match.group(0)
-        return f'<a class="fig-ref" href="#{fig_id}">{match.group(0)}</a>'
+        return link_chain(match, match.group(1), match.group(2), match.group(3), match.start(3))
 
     return FIG_REF_ZH_RE.sub(repl_zh, html_body)
 
@@ -666,7 +1057,7 @@ def render_sidebar(manifest: dict, current_html: str, toc: list[tuple[int, str, 
     prefix = "../" if in_research else ""
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_zh"])}</a>',
-        '<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>',
+        '<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">章节目录与实验导航</summary>',
         '<nav class="sidebar-nav" aria-label="章节与实验导航">',
@@ -782,7 +1173,15 @@ def render_page(
 <script>
 window.MathJax = {{
   tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
-  svg: {{ fontCache: "global" }}
+  svg: {{ fontCache: "global" }},
+  startup: {{
+    pageReady: function () {{
+      return MathJax.startup.defaultPageReady().then(function () {{
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      }});
+    }}
+  }}
 }};
 </script>
 <script defer src="{mathjax_local}"></script>
@@ -808,11 +1207,13 @@ window.MathJax = {{
     </div>
     {pager_html}
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>{digest}</code></div>
     </footer>
   </main>
 </div>
-<script>{inline_js}</script>{course_script_tag}
+<script>{inline_js}</script>
+<script>{WEB_MATH_FIT_JS}</script>{course_script_tag}
 </body>
 </html>
 """

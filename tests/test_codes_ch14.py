@@ -13,6 +13,7 @@ import numpy as np
 from codes.chapters.ch00.io_contracts import strict_json_loads
 from codes.chapters.ch14.chapter14_experiments import run_all_experiments
 from codes.chapters.ch14.core.spatial_foa_bridge import (
+    _beamformer_sinr_db,
     ab_sdr_db,
     angular_error_deg,
     check_so3_foa_equivariance,
@@ -78,6 +79,13 @@ class TestChapter14BeamformingAndOpdCore(unittest.TestCase):
         for i in range(len(sinrs) - 1):
             self.assertGreater(sinrs[i], sinrs[i + 1])
 
+        # P1-19: _beamformer_sinr_db must stay finite when w is orthogonal to a_s (zero target_gain)
+        w_orth = np.array([1.0, -1.0, 1.0, -1.0], dtype=np.complex128)
+        m_orth = _beamformer_sinr_db(w_orth, a_s, a_i, 1.0, 1.0, 0.01)
+        self.assertTrue(math.isfinite(m_orth["sinr_db"]))
+        self.assertTrue(math.isfinite(m_orth["white_noise_gain_db"]))
+        self.assertEqual(m_orth["target_response_mag"], 0.0)
+
     def test_iwamoto_opd_exact_orthogonality_and_oa_monotonic_sar(self):
         # Independent 3D hand-calculable toy example (even with non-orthogonal s and n!)
         s = np.array([1.0, 0.0, 0.0], dtype=np.float64)
@@ -121,6 +129,12 @@ class TestChapter14BeamformingAndOpdCore(unittest.TestCase):
         # Generative outputs lie strictly on clean token manifold (0.0 MSE) while discriminative MSE > 0
         self.assertEqual(rows[1]["gen_on_manifold_mse"], 0.0)
         self.assertGreater(rows[1]["disc_off_manifold_mse"], 0.1)
+        self.assertGreater(rows[1]["disc_recon_mse"], rows[1]["disc_off_manifold_mse"])
+
+        # P1-19: seq_len=1 must not raise ZeroDivisionError
+        res_len1 = compare_generative_se_hallucination(snr_db_list=(0.0,), n_utterances=10, seq_len=1, seed=1405)
+        self.assertEqual(res_len1["snr_sweep"][0]["selm_halluc_rate_pct"], 0.0)
+        self.assertEqual(res_len1["snr_sweep"][0]["hybrid_halluc_rate_pct"], 0.0)
 
         # Closed-form Miipher-2 accelerator-hour identity: H * RTF
         b = compute_miipher2_corpus_budget(corpus_hours=1_000_000.0, miipher2_rtf=0.0078, ar_selm_rtf=0.15, n_accelerators=64)

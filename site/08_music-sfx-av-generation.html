@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4087be3fd40">
+<meta name="tutorial-source-digest" content="d725e32e762e">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -172,7 +234,15 @@ mjx-assistive-mml {
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -182,7 +252,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -219,17 +289,17 @@ window.MathJax = {
 <li><a href="#sec-8-1-3">8.1.3 零跳步数学推导：AdaLN-Zero、v-预测 vs. OT-CFM 曲率与 Dual-CFG</a></li>
 <li><a href="#sec-8-1-4">8.1.4 音效生成架构谱系与工程演进（AudioGen 至 ThinkSound）</a></li>
 <li><a href="#sec-8-1-5">8.1.5 失效边界</a></li>
-<li><a href="#sec-8-2">8.2 音乐理解、全曲生成与符号对齐（SSOT：MusicGen、YuE、ACE-Step 1.5、DiffRhythm 2）</a></li>
+<li><a href="#sec-8-2">8.2 音乐理解、全曲生成与符号对齐（MusicGen、YuE2、ACE-Step 1.5 与 DiffRhythm 2）</a></li>
 <li><a href="#sec-8-2-1">8.2.1 长时音乐结构的数学挑战：节拍漂移、双轨耦合与帧率预算</a></li>
 <li><a href="#sec-8-2-2">8.2.2 第一代器乐模型与全曲人声+伴奏架构大收敛</a></li>
 <li><a href="#sec-8-2-3">8.2.3 [★★ 进阶选读] 音乐理解、符号乐谱对齐与混音母带后处理</a></li>
 <li><a href="#sec-8-2-4">8.2.4 失效边界</a></li>
-<li><a href="#sec-8-3">8.3 [★★ 进阶选读] 视频配音（V2A Foley）与原生音视频联合生成（SSOT：MMAudio、LTX-2、Ovi）</a></li>
+<li><a href="#sec-8-3">8.3 视频配音（V2A Foley）与原生音视频联合生成（MMAudio、Veo 3、LTX-2 与 Ovi）</a></li>
 <li><a href="#sec-8-3-1">8.3.1 音画同步的感知物理门槛与 DeSync 互相关推导</a></li>
-<li><a href="#sec-8-3-2">8.3.2 同步 Foley 配音：从语义适配器到 MMAudio 与 HunyuanVideo-Foley</a></li>
-<li><a href="#sec-8-3-3">8.3.3 原生音视频联合生成（JAVG）：LTX-2、Ovi、JavisDiT++ 与流式 OmniForcing</a></li>
+<li><a href="#sec-8-3-2">8.3.2 同步 V2A Foley 配音：从语义适配器到 MMAudio、ThinkSound、Kling-Foley 与 HunyuanVideo-Foley</a></li>
+<li><a href="#sec-8-3-3">8.3.3 原生音视频联合生成（JAVG）：统一 DiT 跨模态对齐与 2025～2026 前沿谱系</a></li>
 <li><a href="#sec-8-3-4">8.3.4 失效边界</a></li>
-<li><a href="#sec-8-4">8.4 指令音频编辑与通用提示分离（SSOT：Meta SAM Audio）</a></li>
+<li><a href="#sec-8-4">8.4 指令音频编辑与通用提示分离（深度解剖：Meta SAM Audio）</a></li>
 <li><a href="#sec-8-4-1">8.4.1 从判别掩码到生成式流匹配编辑：AUDIT、AudioSep、FlowSep 与 InstructAudio</a></li>
 <li><a href="#sec-8-4-2">8.4.2 Meta SAM Audio 深度架构解剖：DAC-VAE 双轨潜空间与三模态提示</a></li>
 <li><a href="#sec-8-4-3">8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导</a></li>
@@ -246,7 +316,9 @@ window.MathJax = {
 </li>
 <li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -280,7 +352,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -307,7 +380,7 @@ window.MathJax = {
 <p>推开一扇虚拟录音棚的大门，你会立刻遭遇三类与纯语音截然不同的听觉任务：第一类是根据一句“暴雨夜中玻璃杯坠落瓷砖”生成逼真的宽带环境音效；第二类是把一段歌词与风格提示变成四分钟主歌副歌分明、人声与伴奏严丝合缝的完整立体声歌曲；第三类则是看着一段无声视频为其精准配出毫秒级贴合的拟音，或者像图像分割那样，只凭一句描述、一帧视觉掩码或几段时间戳，就把混音里的单一乐器干净地剥离出来。</p>
 <p>第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——<strong>音乐、音效、原生音视频生成与指令分离</strong>。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 <code>AdaLN-Zero</code> 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨能量守恒分离。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的 STFT/梅尔谱、注意力/RoPE、OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：<strong>核心主干</strong>覆盖 §8.1、§8.2.1～§8.2.2、§8.4 与 §8.5；首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 §8.2.3 与 §8.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的 STFT/梅尔谱、注意力/RoPE、OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：<strong>核心必修主干</strong>覆盖 §8.1、§8.2.1～§8.2.2、<strong>§8.3（V2A 拟音与原生音视频联合生成）</strong>、§8.4 与 §8.5；首遍阅读仅需跳过标有 <code>[★★ 进阶选读]</code> 的 §8.2.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
 <p><strong>最小操作指标盒 #3（音乐、音效、音视频生成与分离核心口径）</strong>：在进入各节算法前，先锚定本章反复出现的五项最小操作指标。完整数学定义、语料划分与四条音频评测红线见 <strong>第 13 章</strong> 与 <strong>附录 C §21.3</strong>。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（指标 / 方向）"><table>
 <thead>
@@ -366,7 +439,7 @@ window.MathJax = {
 <li><strong>$v$-预测在极低信噪比下的稳健反演</strong>：设余弦调度满足 $\alpha_\tau = \sin(\tfrac{\pi}{2}\tau)$、$\sigma_\tau = \cos(\tfrac{\pi}{2}\tau)$，在噪声占主导的 $\tau = 0.05$ 处，有 $\alpha_{0.05} \approx 0.07846$、$\sigma_{0.05} \approx 0.99692$，信噪比低至 $-22.08\ \mathrm{dB}$。若采用经典 $\epsilon$-预测并通过 $\hat{\mathbf{z}}_1 = (\mathbf{z}_\tau - \sigma_\tau \hat{\boldsymbol{\epsilon}})/\alpha_\tau$ 还原信号，网络预测误差会被放大 $1/\alpha_{0.05} \approx 12.75$ 倍；改用 $v$-预测 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \hat{\mathbf{v}}_\tau$ 后，误差放大系数仅为 $\sigma_{0.05} \approx 0.9969 \lt  1$，彻底消除极低信噪比处的梯度爆炸。</li>
 <li><strong>Dual-CFG 双模态速度合成</strong>：设无条件速度为 $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$，仅给定视频条件时为 $\mathbf{v}(\mathbf{c}_v,\varnothing) = [0.8, 0.3]^\top$，同时给定视频与文本时为 $\mathbf{v}(\mathbf{c}_v,\mathbf{c}_t) = [0.9, 0.8]^\top$。取视频权重 $w_v = 2.0$、文本权重 $w_t = 3.0$，依次叠加两条模态增量向量 $\Delta\mathbf{v}_v = [0.6, 0.4]^\top$ 与 $\Delta\mathbf{v}_t = [0.1, 0.5]^\top$：
    $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
-   当 $w_v = w_t = w$ 时，中间项 $\mathbf{v}(\mathbf{c}_v,\varnothing)$ 正负相消，精确收缩为单条件 CFG。</li>
+   当 $w_v = w_t = w_{\mathrm{cfg}}$ 时，中间项 $\mathbf{v}(\mathbf{c}_v,\varnothing)$ 正负相消，精确收缩为单条件 CFG。</li>
 </ol>
 <h3 id="sec-8-1-3">8.1.3 零跳步数学推导：AdaLN-Zero、v-预测 vs. OT-CFM 曲率与 Dual-CFG</h3>
 <h4 id="sec-1">1. DiT 与 AdaLN-Zero 条件调制</h4>
@@ -393,7 +466,7 @@ window.MathJax = {
 \end{aligned} \tag{8-4}$$</p>
 <p>对应训练目标为 $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$。</p>
 <p>然而观察<a class="eq-ref" href="#eq-8-3">式 (8-3)</a> 的几何轨迹：$\mathbf{z}_\tau$ 沿单位四分之一圆弧从 $\mathbf{z}_0$ 摆动到 $\mathbf{z}_1$，其切向量 $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$ 随 $\tau$ 持续转弯。</p>
-<p><strong>方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）</strong>。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如第 0 章式 <code>(0-23)</code> 所示，OT-CFM 直接构造匀速直线插值与常速度目标：</p>
+<p><strong>方案 B：最优传输条件流匹配（OT-CFM / Rectified Flow）</strong>。AudioBox、TangoFlux、MMAudio、ACE-Step 与 SAM Audio 等系统均采用此路线。如<a href="00_math-foundations.html#sec-0-5-1">第 0 章 §0.5.1 式 (0-23)</a> 所示，OT-CFM 直接构造匀速直线插值与常速度目标：</p>
 <p id="eq-8-5" class="equation-anchor">$$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$</p>
 <p>为定量刻画两种传输路径的弯曲程度，定义<strong>路径曲折度（Tortuosity）</strong> $\rho_{\mathrm{len}}$ 与 <strong>Rectified Flow 速度曲率泛函</strong> $S_{\mathrm{curv}}$：</p>
 <p id="eq-8-6" class="equation-anchor">$$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$</p>
@@ -403,7 +476,8 @@ window.MathJax = {
 <h4 id="sec-3">3. Dual-CFG 双条件分解、时长条件与掩码 ODE 修复</h4>
 <p>当音效或音乐生成同时受控于两组异质条件 $(\mathbf{c}_1, \mathbf{c}_2)$——例如视频画面 $\mathbf{c}_v$ 与文本提示 $\mathbf{c}_t$，或歌词 $\mathbf{c}_{\mathrm{lyr}}$ 与风格标签 $\mathbf{c}_{\mathrm{sty}}$——单一引导尺度 $w_{\mathrm{cfg}}$ 往往导致强语义模态压制弱控制模态。<strong>双无分类器引导（Dual-CFG）</strong>将条件差分拆为两步链式递推：</p>
 <p id="eq-8-7" class="equation-anchor">$$\tilde{\mathbf{v}}_\theta(\mathbf{z}_\tau, \tau; \mathbf{c}_1, \mathbf{c}_2) = \mathbf{v}_\theta(\varnothing, \varnothing) + w_1\bigl(\mathbf{v}_\theta(\mathbf{c}_1, \varnothing) - \mathbf{v}_\theta(\varnothing, \varnothing)\bigr) + w_2\bigl(\mathbf{v}_\theta(\mathbf{c}_1, \mathbf{c}_2) - \mathbf{v}_\theta(\mathbf{c}_1, \varnothing)\bigr) \tag{8-7}$$</p>
-<p><strong>退化极限与计算开销</strong>：令 $w_1 = w_2 = w$，<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 中 $w\mathbf{v}_\theta(\mathbf{c}_1,\varnothing)$ 与 $-w\mathbf{v}_\theta(\mathbf{c}_1,\varnothing)$ 精确抵消，退化为标准单条件 CFG；令 $w_1=w_2=1$ 恢复无引导条件速度 $\mathbf{v}_\theta(\mathbf{c}_1,\mathbf{c}_2)$；令 $w_1=w_2=0$ 退化为无条件先验。代价方面，Dual-CFG 每步需评估 $3$ 次网络前向（标准 CFG 为 $2$ 次，推理开销增至 $1.5\times$）。</p>
+<p><strong>退化极限与计算开销</strong>：令 $w_1 = w_2 = w_{\mathrm{cfg}}$，<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 中两项中间条件速度精确抵消，退化为标准单条件 CFG；令 $w_1=w_2=1$ 恢复无引导速度 $\mathbf{v}_\theta(\mathbf{c}_1,\mathbf{c}_2)$；令 $w_1=w_2=0$ 退化为无条件先验。</p>
+<p>代价方面，Dual-CFG 每步需评估 $3$ 次网络前向（标准 CFG 为 $2$ 次，推理开销增至 $1.5\times$）。</p>
 <p><strong>帕累托边界与削波悬崖</strong>：过大的 $(w_1, w_2)$ 会将潜向量推离 VAE 训练流形并触发饱和削波失真。实验 <code>E08-05</code> 中，当 $w_2$ 从 $1.0$ 增至 $10.0$ 时，截断失真从 $0.0$ 飙升至 $6.379$。工程上常配合<strong>帕累托前沿扫参</strong>将 $(w_1, w_2)$ 锚定在 $2.5\sim 5.0$ 的听感甜点区，如<a class="fig-ref" href="#fig-41">图 41</a> 所示。</p>
 <figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures/fig41_ch08_dual_cfg_pareto.png" title="点击查看原尺寸图"><img alt="图41 Dual-CFG 双条件权重网格上的文本/视觉贴合度与潜空间削波失真帕累托前沿" src="../figures/fig41_ch08_dual_cfg_pareto.png" /></a><figcaption>图41 Dual-CFG 双条件权重网格上的文本/视觉贴合度与潜空间削波失真帕累托前沿</figcaption></figure>
 <p>为解决定长生成窗口“音乐被拦腰截断”的顽疾，<strong>Stable Audio</strong>（<code>arXiv:2402.04825</code>）引入了<strong>时长条件嵌入（Timing Conditioning）</strong>：将当前窗口起点 <code>seconds_start</code> 与整曲总时长 <code>seconds_total</code>（以及由此导出的相对进度比例）映射为傅里叶特征并拼入 DiT 条件序列。实验 <code>E08-04</code> 验证，同样 $10\ \mathrm{s}$ 的窗口置于前奏 <code>(0, 180)</code> 与尾奏 <code>(170, 180)</code> 时，条件向量余弦相似度仅 $0.3009$，模型因此能自主在前奏渐入、在尾奏自然收束。</p>
@@ -431,7 +505,14 @@ window.MathJax = {
 <td>2022, <code>2209.15352</code></td>
 <td>离散神经音频编解码器</td>
 <td>T5 条件 + 多码本自回归 Transformer</td>
-<td>开创开放词汇文本生成环境音，语义组合强但串行解码慢</td>
+<td>开创开放词汇文本生成环境音，语义组合强但串行解码慢（<code>L06</code> NC 权重）</td>
+</tr>
+<tr>
+<td><strong>MAGNeT</strong></td>
+<td>2024, <code>2401.04577</code></td>
+<td>离散 EnCodec 码本</td>
+<td>单阶段非自回归掩码词元 Transformer（300M/1.5B）</td>
+<td>并行预测码元跨度，连接自回归 AudioGen/MusicGen 与流匹配模型的过渡桥梁（<code>L06</code> NC）</td>
 </tr>
 <tr>
 <td><strong>AudioLDM / 2</strong></td>
@@ -462,11 +543,11 @@ window.MathJax = {
 <td>统一语音与音效生成/编辑，解耦文本内容与声学风格提示</td>
 </tr>
 <tr>
-<td><strong>Stable Audio 1 / Open</strong></td>
-<td>2024, <code>2402.04825</code> / <code>2407.14358</code></td>
+<td><strong>Stable Audio 1 / Open / Small</strong></td>
+<td>2024–2025, <code>2402.04825</code> / <code>2407.14358</code> / <code>2505.08175</code></td>
 <td>44.1 kHz 立体声 <strong>21.5 Hz</strong> 连续 VAE</td>
-<td>1.05B 1D DiT（$v$-预测）+ T5 + 时长条件</td>
-<td>Open 开放权重，支持最长达 $47\ \mathrm{s}$ 可变长立体声效与采样素材</td>
+<td>Open 1.05B DiT；<strong>Small 341M</strong> 对抗后训练（Arm 联合设计）</td>
+<td>Open 支持 $47\ \mathrm{s}$ 立体声；Small 在手机 Arm CPU 低于 $8\ \mathrm{s}$ 出声（<strong><code>L17</code> <code>&lt;$1M ARR</code> 限制</strong>）</td>
 </tr>
 <tr>
 <td><strong>GenAu</strong></td>
@@ -487,33 +568,34 @@ window.MathJax = {
 <td>2024, <code>2412.21037</code></td>
 <td>44.1 kHz 立体声连续 VAE</td>
 <td>515M 混合 MMDiT+单流 DiT + <strong>OT-CFM</strong> + <strong>CRPO</strong></td>
-<td>在单张 A40 上约 $3.7\ \mathrm{s}$ 生成 $30\ \mathrm{s}$ 音频；引入 CLAP 排序偏好优化</td>
+<td>单卡 A40 约 $3.7\ \mathrm{s}$ 生成 $30\ \mathrm{s}$ 音频；须避开 <strong><code>L19</code> WavCaps/Stability NC 传染</strong></td>
 </tr>
 <tr>
 <td><strong>AudioX</strong></td>
 <td>2025, <code>2503.10522</code></td>
 <td>连续多模态音频潜空间</td>
 <td>万物到音频 DiT + 多模态自适应融合（MAF）</td>
-<td>单一模型接收文本、视频、图像、音乐与音频任意组合条件生成音效与音乐</td>
+<td>单一模型接收文本、视频、图像、音乐与音频任意组合条件（<strong><code>L19</code> CC-BY-NC-4.0</strong>）</td>
 </tr>
 <tr>
 <td><strong>ThinkSound</strong></td>
 <td>2025, <code>2506.21448</code></td>
 <td>连续音频流匹配潜空间</td>
 <td>MLLM 思维链声学规划 + 交互式 DiT 生成/编辑</td>
-<td>先以多模态思维链拆解场景声源与时序剧本，再驱动精细音效生成与局部编辑</td>
+<td>先以思维链拆解声源与时序剧本再渲染（<strong><code>L19</code> 研究非商用 + Stability VAE 约束</strong>）</td>
 </tr>
 </tbody>
 </table></div>
+<p>此外，2026 年出现了把音频理解主干直接扩展为多场景生成器的融合探索：代表包括 <strong>Audio-Omni</strong>（<code>arXiv:2604.10708</code>，将多模态理解延伸至音频生成与编辑）与 <strong>MiDashengLM-Gen</strong>（<code>arXiv:2608.11804</code>，Apache-2.0），后者由大语言模型驱动逐词元自回归条件流匹配生成混合声景，与第 15 章连续自回归路线呼应。</p>
 <blockquote>
-<p><strong>偏好对齐与蒸馏的跨章归口说明</strong>：表中的 Tango 2（Diffusion-DPO）与 TangoFlux（CRPO，用 CLAP 对同提示批量候选打分构造偏好对并优化流匹配速度差）属于离线偏好强化学习范畴，其完整数学推导与奖励黑客分析统一归口 <strong>第 11 章</strong> 与 <strong>附录 C §21.1</strong>；少步一致性与 MeanFlow 推理加速统一归口 <strong>第 12 章 §12.4</strong>。</p>
+<p><strong>偏好对齐、蒸馏与四层许可跨章说明</strong>：表中的 Tango 2（Diffusion-DPO）与 TangoFlux（CRPO）属离线偏好优化，数学推导归口 <strong>第 11 章</strong> 与 <strong>附录 C §21.1</strong>；少步一致性与 MeanFlow 蒸馏归口 <strong>第 12 章 §12.4</strong>；<code>L06 / L17 / L19</code> 等音效模型四层商用许可暗礁的完整审计清单见 <strong>第 13 章 §13.5</strong> 与 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>。</p>
 </blockquote>
 <h3 id="sec-8-1-5">8.1.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：基于全局文本条件与连续 VAE 的单段 DiT 音效生成器在面对<strong>超过 3 个精确重叠事件的复合指令</strong>（例如“先响两次金属敲击，中间夹杂逐渐靠近的警笛，第 4 秒玻璃碎裂”）时，仍会出现事件漏检、计数偏差或前后颠倒；此外，若 Dual-CFG 引导权重推高至 $w > 7$，VAE 潜空间幅值越界会引发明显金属啸叫与高频削波伪影，必须结合 ThinkSound 式显式时序剧本拆解或时间戳条件加以约束。</p>
+<p><strong>本节失效边界</strong>：基于全局文本条件与连续 VAE 的单段 DiT 音效生成器在面对<strong>超过 3 个精确重叠事件的复合指令</strong>（例如“先响两次金属敲击，中间夹杂逐渐靠近的警笛，第 4 秒玻璃碎裂”）时，仍会出现事件漏检、计数偏差或前后颠倒；此外，若 Dual-CFG 引导权重推高至 $w_{\mathrm{cfg}} > 7$（如 $w_1, w_2 > 7$），VAE 潜空间幅值越界会引发明显金属啸叫与高频削波伪影，必须结合 ThinkSound 式显式时序剧本拆解或时间戳条件加以约束。</p>
 </blockquote>
 <hr />
-<h2 id="sec-8-2">8.2 音乐理解、全曲生成与符号对齐（SSOT：MusicGen、YuE、ACE-Step 1.5、DiffRhythm 2）</h2>
+<h2 id="sec-8-2">8.2 音乐理解、全曲生成与符号对齐（MusicGen、YuE2、ACE-Step 1.5 与 DiffRhythm 2）</h2>
 <p>如果说 10 秒音效考验的是局部瞬态与声学织体，那么一首 3～5 分钟的完整歌曲则把建模难度推向了全新维度：系统必须在数百秒跨度内同时维持<strong>调性与和声进行一致、主歌—副歌—桥段宏观曲式重复、歌词吐字清晰可懂、以及人声旋律与多件伴奏乐器的微秒级节奏咬合</strong>。</p>
 <h3 id="sec-8-2-1">8.2.1 长时音乐结构的数学挑战：节拍漂移、双轨耦合与帧率预算</h3>
 <h4 id="sec-1-2">1. 物理与信息论直觉</h4>
@@ -526,7 +608,7 @@ window.MathJax = {
 <li><strong>MusicGen（$50\ \mathrm{Hz} \times 4$ 码本）</strong>：$240 \times 50 \times 4 = 48{,}000$ 个码元（采用第 4 章延迟模式可将主干步数压至 $12{,}003$ 步）；</li>
 <li><strong>Stable Audio 2（$21.5\ \mathrm{Hz}$ 连续立体声 VAE）</strong>：$240 \times 21.5 = 5{,}160$ 帧；</li>
 <li><strong>HeartCodec（$12.5\ \mathrm{Hz}$ 低帧率高保真音乐编解码器）</strong>：$240 \times 12.5 = 3{,}000$ 帧；</li>
-<li><strong>DiffRhythm 2（$5\ \mathrm{Hz}$ 超压缩音乐 VAE）</strong>：$240 \times 5 = 1{,}200$ 帧，相较 MusicGen 码元总数缩减 $40\times$！</li>
+<li><strong>DiffRhythm 2（$5\ \mathrm{Hz}$ 超压缩音乐 VAE）</strong>：$240 \times 5 = 1{,}200$ 帧，相较 MusicGen 码元总数缩减 $40\times$。</li>
 </ul>
 <p>再严格推导开环自回归与全局网格流匹配 DiT 在第 $b$ 小节的累积节拍相位误差。假设开环自回归每生成一小节引入独立同分布的微小定时误差 $\delta_k \sim (\mu_{\mathrm{bias}}, \sigma_{\mathrm{jit}}^2)$，则第 $b$ 小节的累积漂移为 $E_b = \sum_{k=1}^{b} \delta_k$。展开其均方误差：</p>
 <p id="eq-8-11" class="equation-anchor">$$\begin{aligned}
@@ -537,14 +619,14 @@ window.MathJax = {
 \end{aligned} \tag{8-11}$$</p>
 <p>因此开环自回归的均方根（RMS）节拍漂移随小节数按 $\sqrt{b^2 \mu_{\mathrm{bias}}^2 + b \sigma_{\mathrm{jit}}^2}$ 无界发散；若存在系统性微弱拍速偏置 $\mu_{\mathrm{bias}} \ne 0$，误差更呈线性 $O(b)$ 增长。反观<strong>混合语言模型结构规划器 + 全局时间网格流匹配 DiT</strong>（如 ACE-Step 1.5、DiffRhythm 2、LeVo 2）：全曲宏观乐段边界与节拍蓝图预先定锚，每小节只在自身全局时间坐标附近波动，故 RMS 漂移被钉死在平稳常数 $\sigma_{\mathrm{hyb}} = O(1)$。</p>
 <p><strong>退化极限与实验验证</strong>：当 $\mu_{\mathrm{bias}} = 0$ 时，<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 退化为纯布朗扩散 $\sqrt{b}\,\sigma_{\mathrm{jit}}$。在实验 <code>E08-08</code> 中，取 $\mu_{\mathrm{bias}} = 2.5\ \mathrm{ms}$、$\sigma_{\mathrm{jit}} = 14.0\ \mathrm{ms}$、$\sigma_{\mathrm{hyb}} = 12.0\ \mathrm{ms}$，到第 96 小节时，<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 理论漂移高达 $\sqrt{(96\times 2.5)^2 + 96\times 14^2} = 276.43\ \mathrm{ms}$。</p>
-<p>蒙特卡洛 64 次仿真实测同样验证了这一发散趋势：开环自回归在第 96 小节实测漂移达 $262.61\ \mathrm{ms}$（已超半拍！），引入 8 小节周期段落锚点可压至 $24.78\ \mathrm{ms}$，而混合规划 + 全局流匹配 DiT 全程稳定在 <strong>$12.33\ \mathrm{ms}$</strong>（缩小超 $21\times$）。</p>
+<p>蒙特卡洛 64 次仿真实测同样验证了这一发散趋势：开环自回归在第 96 小节实测漂移达 $262.61\ \mathrm{ms}$（已超半拍），引入 8 小节周期段落锚点可压至 $24.78\ \mathrm{ms}$，而混合规划 + 全局流匹配 DiT 全程稳定在 <strong>$12.33\ \mathrm{ms}$</strong>（缩小超 $21\times$）。</p>
 <figure id="fig-42" class="book-figure"><a class="figure-original" href="../figures/fig42_ch08_music_longform_drift.png" title="点击查看原尺寸图"><img alt="图42 四分钟全曲生成中开环自回归节拍漂移、分段锚点与混合 LM+DiT 平稳误差演化对比" src="../figures/fig42_ch08_music_longform_drift.png" /></a><figcaption>图42 四分钟全曲生成中开环自回归节拍漂移、分段锚点与混合 LM+DiT 平稳误差演化对比</figcaption></figure>
 <h3 id="sec-8-2-2">8.2.2 第一代器乐模型与全曲人声+伴奏架构大收敛</h3>
 <p>音乐生成在 2023～2026 年间完成了从“纯器乐短片段”到“全曲人声+伴奏双轨协同”的代际跨越。</p>
 <h4 id="h4-第一代奠基-器乐与可控条件-2023-2024">第一代奠基：器乐与可控条件（2023～2024）</h4>
 <ul>
 <li><strong>MusicLM</strong>（Google, <code>arXiv:2301.11325</code>）：沿袭 AudioLM 三级层次自回归框架，借助 <strong>MuLan</strong> 音乐-文本联合嵌入桥接 w2v-BERT 语义词元与 24 kHz SoundStream 声学词元，开启了文本生成长程器乐的先河。</li>
-<li><strong>MusicGen</strong>（Meta, <code>arXiv:2306.05284</code>）：本节多码本音乐生成基准模型。它用单阶段自回归 Transformer 统一建模 32 kHz、4 码本 EnCodec 序列，提出经典的<strong>码本延迟模式</strong>（$\Delta_q = q - 1$，步数与互信息推导详见第 4 章 §4.1），并支持基于色度图（Chromagram）的旋律条件引导，无需三级级联即可生成连贯音乐。</li>
+<li><strong>MusicGen 与 MAGNeT</strong>（Meta, <code>arXiv:2306.05284</code> / <code>arXiv:2401.04577</code>）：MusicGen 作为多码本自回归基线，用单阶段 Transformer 建模 32 kHz、4 码本 EnCodec 序列并提出<strong>码本延迟模式</strong>（$\Delta_q = q - 1$，详见第 4 章 §4.1）与色度图旋律引导；同门 <strong>MAGNeT</strong>（<code>arXiv:2401.04577</code>）进一步改用单阶段非自回归掩码预测，成为从纯 AR 迈向并行扩散/流匹配音乐模型的关键过渡架构。</li>
 <li><strong>JASCO</strong>（Meta, <code>arXiv:2406.10970</code>）：转向连续 EnCodec 潜空间的<strong>条件流匹配（CFM）</strong>，通过时间模糊化（Temporal Blurring）在单一框架内同时注入文本描述、<strong>和弦进行</strong>、<strong>旋律轮廓</strong>、<strong>鼓点轨道</strong>与参考音频提示，实现了精准的多轨音乐符号-声学联合控制。</li>
 <li><strong>Stable Audio 2</strong>（Stability AI, <code>arXiv:2404.10301</code>）：将 U-Net 升级为带 RoPE 与时长条件的 DiT，运行在 $21.5\ \mathrm{Hz}$ 高度压缩的 44.1 kHz 立体声自编码器潜空间上，首次在非自回归框架下实现长达 3 分钟完整曲式（前奏—发展—高潮—尾奏）的立体声器乐生成与音频到音频风格迁移。</li>
 </ul>
@@ -556,57 +638,74 @@ window.MathJax = {
 <th scope="col">旗舰全曲模型</th>
 <th scope="col">日期与 arXiv</th>
 <th scope="col">核心架构与表征帧率</th>
-<th scope="col">双轨/歌词对齐关键机制</th>
-<th scope="col">工程权衡与定位</th>
+<th scope="col">双轨/歌词与规划机制</th>
+<th scope="col">工程权衡、许可与定位</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>YuE / YuE2</strong>（SSOT）</td>
-<td>2025-03, <code>2503.08638</code></td>
-<td>7B Stage-1 + 1B Stage-2 LLaMA 自回归 + XCodec</td>
-<td><strong>轨道解耦预测（Track-Decoupled NTP）</strong>：帧级显式分离人声与伴奏双词元流 + 渐进曲式条件 + 歌词思维链规划</td>
-<td>开源纯 AR 标杆：重金属、说唱与多语种人声咬字极稳，但全曲推理延迟高</td>
+<td><strong>YuE1 $\to$ YuE2</strong></td>
+<td><code>2503.08638</code> / 2026-09, <code>2609.33757</code></td>
+<td>v1 为 7B+1B LLaMA AR + XCodec；<strong>YuE2 跃迁为单主干 AR–NAR 混合专家变换器（MoT）</strong></td>
+<td><strong>YuE2 显式符号总谱规划</strong>：先写出可读旋律/和声总谱再展开语义词元与立体声音频，支持乐谱级改写与零样本翻唱</td>
+<td><code>WildSongBench</code> 开源领先（Bo8 SongBench <code>6.9632</code>、PER <code>0.0979</code>）；代码 Apache-2.0，权重 CC-BY-NC-4.0（个人豁免、企业需授权）</td>
 </tr>
 <tr>
-<td><strong>ACE-Step / 1.5</strong>（SSOT）</td>
-<td>2025-06, <code>2506.00045</code> / 2026-02, <code>2602.00744</code></td>
-<td>Sana 深度压缩自编码器（DCAE）+ 轻量线性 DiT（OT-CFM）+ <strong>REPA</strong>（MERT &amp; m-HuBERT）</td>
-<td><strong>v1.5 引入混合 LM 结构规划器（CoT 蓝图）+ 4B DiT</strong>，原生支持 DAW 局部重绘、人声配乐（Vocal-to-BGM）与分轨输出</td>
-<td>较全自回归模型提速约 $15\times$，可控编辑与开源生态最活跃</td>
+<td><strong>ACE-Step / 1.5</strong></td>
+<td><code>2506.00045</code> / 2026-02, <code>2602.00744</code></td>
+<td><strong>v1.5 升级为混合规划 LM + 4B 线性 DiT（OT-CFM）</strong> + DCAE + REPA（MERT/m-HuBERT）</td>
+<td>规划 LM 先生成曲式 CoT 蓝图，DiT 支持 DAW 局部重绘、人声配乐（Vocal-to-BGM）与分轨导出</td>
+<td><strong>MIT 全开源</strong>（<code>ACE-Music/ACE-Step-1.5</code>）；A100 生成整曲 $\lt  2\ \mathrm{s}$、显存 $\lt  4\ \mathrm{GB}$，AudioBox PQ <code>8.35</code></td>
 </tr>
 <tr>
-<td><strong>DiffRhythm / 2</strong>（SSOT）</td>
-<td>2025-03, <code>2503.01183</code> / 2025-10, <code>2510.22950</code></td>
-<td>v1 整曲非自回归 DiT；<strong>v2 升级为 $5\ \mathrm{Hz}$ 音乐 VAE + 半自回归块流匹配</strong></td>
-<td>v2 彻底摆脱 v1 对手工 LRC 逐句时间戳的强依赖，引入跨对偏好优化消除长曲人声漂移与吐字粘连</td>
-<td>极速整曲生成（4 分 45 秒约十秒级），兼具低显存与高歌词自然度</td>
+<td><strong>DiffRhythm / 2</strong></td>
+<td><code>2503.01183</code> / 2025-10, <code>2510.22950</code></td>
+<td><strong>v2 采用 5 Hz（48 kHz）超压缩音乐 VAE + 半自回归块流匹配（Block Flow Matching）</strong></td>
+<td>彻底摆脱 v1 对手工 LRC 逐句时间戳的强依赖，跨对偏好对齐抑制长曲吐字粘连</td>
+<td>极速整曲（<code>RTF 0.213</code>，低显存），平衡流式块生成与全局节拍稳定</td>
+</tr>
+<tr>
+<td><strong>StepAudio 3 Music</strong></td>
+<td>2026-09, <code>2609.16034</code></td>
+<td>离散/连续混合长曲架构 + <strong>ABC 记谱法思维链（<code>ABC-CoT</code>）</strong></td>
+<td>在发声前先用显式 ABC 符号乐谱推演调性、拍号与段落和声骨架，再驱动音频渲染</td>
+<td>直接弥合 §8.2.3 的符号乐理与原始音频感知鸿沟</td>
+</tr>
+<tr>
+<td><strong>SongGen</strong></td>
+<td>2025-02, <code>2502.13128</code></td>
+<td>单阶段自回归 Transformer（ICML 2025）</td>
+<td>统一支持混音单轨与人声/伴奏双轨可控文本到歌曲生成</td>
+<td>干净 <strong>Apache-2.0</strong> 许可，适合作为轻量可控单阶段学术与商用基线</td>
 </tr>
 <tr>
 <td><strong>LeVo / LeVo 2</strong></td>
-<td>2025-06, <code>2506.07520</code> / 2026-06, <code>2606.30642</code></td>
-<td>v1 并行混合+双轨 AR；<strong>v2 升级为混合 LLM–扩散架构</strong>（LeLM 语义规划 $\to$ 分轨 LM $\to$ 扩散音乐编解码器）</td>
+<td><code>2506.07520</code> / 2026-06, <code>2606.30642</code></td>
+<td>v2 升级为混合 LLM–扩散架构（LeLM 语义规划 $\to$ 分轨 LM $\to$ 扩散音乐编解码器）</td>
 <td>渐进多偏好对齐（DPO），统筹和声乐感与人声-器乐平衡</td>
-<td>强音乐性与流行编曲完成度</td>
+<td><code>WildSongBench</code> AudioBox PQ 达 <code>8.3966</code>，流行编曲完成度高（<code>L12</code> NC 权重）</td>
 </tr>
 <tr>
 <td><strong>SongBloom / InspireMusic</strong></td>
-<td>2025-06, <code>2506.07634</code> / 2025-03, <code>2503.00084</code></td>
-<td>SongBloom：<strong>交错自回归草图 + 块级连续扩散细化</strong>；InspireMusic：低帧率 AR + 48 kHz 超分流匹配</td>
-<td>消除传统“先 AR 后扩散”两阶段硬拼接的信息瓶颈，由短及长渐进扩展上下文</td>
-<td>兼顾自回归乐句逻辑与 48 kHz 扩散高音质</td>
+<td><code>2506.07634</code> / <code>2503.00084</code></td>
+<td>SongBloom：交错 AR 草图 + 块级扩散细化；InspireMusic：低帧率 AR + 48 kHz 超分流匹配</td>
+<td>消除两阶段硬拼接瓶颈，兼顾乐句逻辑与 48 kHz 音质</td>
+<td><strong>许可警报（<code>L20</code>）</strong>：SongBloom 中途由 Apache-2.0 改挂 <strong>MIT-NC</strong>，商用部署前须核验快照</td>
 </tr>
 <tr>
 <td><strong>HeartMuLa</strong></td>
 <td>2026-01, <code>2601.10547</code></td>
-<td>四件套全栈：<strong>HeartCodec（$12.5\ \mathrm{Hz}$）</strong> + HeartCLAP + HeartTranscriptor + 7B 层次因子化 LLM</td>
-<td>12.5 Hz 超紧凑音乐编解码显著压缩长曲序列，配合抗伴奏音乐 ASR 提供精准歌词监督</td>
-<td>面向多语种商业级可控全曲生成的开源全栈基础套件</td>
+<td>四件套全栈：<strong>HeartCodec（12.5 Hz）</strong> + HeartCLAP + HeartTranscriptor + 7B 层次 LLM</td>
+<td>12.5 Hz 紧凑编码压缩长曲序列，抗伴奏音乐 ASR 提供精准歌词监督</td>
+<td><code>WildSongBench</code> SongEval 达 <code>4.5519</code>；核心 Apache-2.0（子权重含 NC 需甄别）</td>
 </tr>
 </tbody>
 </table></div>
+<p>在统一美学与结构定量评测方面，2025～2026 年主流榜单普遍采用 <strong>Meta Audiobox-Aesthetics</strong>（<code>arXiv:2502.05139</code>，输出 CE/CU/PC/PQ 四维 1～10 分非侵入美学分）、<code>SongEval</code>（1～5 分）与歌词音素错率 <code>PER</code> 组合审计。</p>
+<p>以 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 中新增的 <strong><code>Matrix 7</code></strong>（<code>matrix_7_audiogen_v2a_music_sep</code> 子表 B）同口径对照为例：在 <code>WildSongBench</code>（192 提示）上，开源 <strong>YuE2（Bo8 符号规划）</strong>以 SongBench <code>6.9632</code>、PQ <code>8.2714</code> 与 PER <code>0.0979</code> 大幅超越旧版 YuE1（<code>4.9165</code> / PER <code>0.3638</code>），正面追平闭源 <strong>Suno v5</strong>（<code>6.8721</code> / PQ <code>8.1698</code> / PER <code>0.0810</code>）。</p>
+<p>在 <code>ACE-Step 1.5</code> 表 1 套件上，MIT 开源的 <strong>ACE-Step 1.5</strong> 以单曲 $\lt 2\ \mathrm{s}$ 的推理速度取得 PQ <code>8.35</code> 与 SongEval 连贯度 <code>4.72</code>；全量同口径数据见 <code>Matrix 7</code> 与手册 06。</p>
 <blockquote>
-<p><strong>商业平台 Suno 与 Udio 的架构定位（闭源边界说明）</strong>：Suno 与 Udio 未发表同行评审架构论文或开放权重。依据公开工程说明与独立分析，二者同样遵循“紧凑神经编解码器 + 层次自回归/流匹配混合解码 + 大规模人类审美偏好对齐 + 分轨后处理”的技术收敛规律，与上述开源旗舰（YuE、ACE-Step 1.5、DiffRhythm 2、LeVo 2、HeartMuLa）在原理上高度同构。此外，全曲生成面临的训练版权溯源与神经水印（SynthID Audio、AudioSeal）议题归口 <strong>第 16 章</strong>。</p>
+<p><strong>闭源商业平台定位（Suno、Udio 与 Google Lyria 2 / Lyria RealTime）</strong>：Suno v5 与 Udio 未发表同行评审架构论文，但公开工程迹象表明二者与上述混合 LM–DiT 开源旗舰高度同构。商业音乐 API 中还须重点关注 <strong>Google DeepMind <code>Lyria 2</code> 与 <code>Lyria RealTime</code></strong>：<code>Lyria 2</code> 面向企业级 48 kHz 多分钟可控文本配乐（支持 BPM、调性与编配细粒度控制），而 <code>Lyria RealTime</code> 提供因果流式交互器乐接口（16-bit PCM，按实时提示权重动态转向），二者均内嵌 <strong>SynthID</strong> 神经水印（版权溯源与水印机理归口 <strong>第 16 章</strong>）。</p>
 </blockquote>
 <h3 id="sec-8-2-3">8.2.3 [★★ 进阶选读] 音乐理解、符号乐谱对齐与混音母带后处理</h3>
 <p>与通用环境音不同，<strong>音乐理解</strong>不仅要求听出“这是钢琴和吉他”，还必须辨认和弦进行、转调、复调对位、段落结构变更与演唱情感。</p>
@@ -658,13 +757,47 @@ window.MathJax = {
 <p><strong>本节失效边界</strong>：纯自回归长曲模型在无周期结构锚点时，节拍相位误差按<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 累积，超过 3 分钟后易出现拍速漂移、副歌旋律走样或伴奏吞噬人声；而低帧率音乐理解编码器（$\le 12.5\ \mathrm{Hz}$）在遭遇高于 $12.5$ 音符/秒的高速琶音、密集鼓滚奏或复杂复调转位时，物理采样分辨率不足会直接导致不可逆的音符碰撞与计数失准。</p>
 </blockquote>
 <hr />
-<h2 id="sec-8-3">8.3 [★★ 进阶选读] 视频配音（V2A Foley）与原生音视频联合生成（SSOT：MMAudio、LTX-2、Ovi）</h2>
-<p>给无声视频配音（Video-to-Audio, V2A）与“一步同时生成同步画面与声音”的<strong>原生音视频联合生成（Joint Audio-Video Generation, JAVG）</strong>，是 2025～2026 年多模态生成领域最具颠覆性的范式转移。两类任务共同面对一道比语义匹配苛刻得多的硬门槛：<strong>毫秒级跨模态物理同步</strong>。</p>
+<h2 id="sec-8-3">8.3 视频配音（V2A Foley）与原生音视频联合生成（MMAudio、Veo 3、LTX-2 与 Ovi）</h2>
+<p>给无声视频配音（Video-to-Audio, V2A）与“一步同时生成同步画面与声音”的<strong>原生音视频联合生成（Joint Audio-Video Generation, JAVG）</strong>，是 2025～2026 年多模态生成领域重要的架构演进方向。两类任务共同面对一道比语义匹配苛刻得多的硬门槛：<strong>毫秒级跨模态物理同步</strong>。</p>
 <h3 id="sec-8-3-1">8.3.1 音画同步的感知物理门槛与 DeSync 互相关推导</h3>
 <h4 id="sec-1-4">1. 心理声学不对称容忍窗口</h4>
 <p>人类视觉与听觉神经通路存在天然传导时差，且大脑习惯于物理世界里“光速远快于声速、声音通常略晚于画面抵达”的日常经验。依据国际电信联盟 ITU-R BT.1359 广播同步标准与心理声学实测，观众对音画不同步的容忍窗口呈显著<strong>不对称性</strong>：</p>
-<p id="eq-8-12" class="equation-anchor">$$-45\ \mathrm{ms} \;\le\; \Delta_{\mathrm{AV}} \;\le\; +125\ \mathrm{ms} \tag{8-12}$$</p>
-<p>其中负值 $\Delta_{\mathrm{AV}} \lt  0$ 表示声音早于画面，正值 $\Delta_{\mathrm{AV}} > 0$ 表示声音晚于画面。对于近景敲击、关门、脚步声与口型对白等硬瞬态拟音，专业制作通常要求更严苛的 $|\Delta_{\mathrm{AV}}| \le 50\ \mathrm{ms}$。一旦声音超前画面超过 $45\ \mathrm{ms}$，大脑会立刻产生强烈的“因果倒置”违和感；而声音滞后超过 $125\ \mathrm{ms}$，口型与撞击感便彻底脱节。</p>
+<p id="eq-8-12" class="equation-anchor">$$-45\ \mathrm{ms} \;\le\; \Delta_{\mathrm{AV}} = t_{\mathrm{audio}} - t_{\mathrm{video}} \;\le\; +125\ \mathrm{ms} \tag{8-12}$$</p>
+<p>其中 $\Delta_{\mathrm{AV}} = t_{\mathrm{audio}} - t_{\mathrm{video}}$ 约定负值 $\Delta_{\mathrm{AV}} \lt  0$ 表示声音早于画面，正值 $\Delta_{\mathrm{AV}} > 0$ 表示声音晚于画面。一旦声音超前画面超过 $45\ \mathrm{ms}$，大脑会立刻产生“因果倒置”违和感；而声音滞后超过 $125\ \mathrm{ms}$，口型与撞击感便彻底脱节。</p>
+<blockquote>
+<p><strong>跨章标准口径统一（ITU-R BT.1359-1 vs. EBU R37，衔接<a href="17_embodied-av-avatars-gui-agents.html#sec-17-1">第 17 章 §17.1–§17.2</a>）</strong>：不同工程文献采用互为相反数的两种时间符号约定，请按以下精确对照表换算以免误读：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（国际广播同步标准 / 本章拟音滞后口径）"><table>
+<thead>
+<tr>
+<th scope="col">国际广播同步标准</th>
+<th scope="col">本章拟音滞后口径 $\Delta_{\mathrm{AV}} = t_{\mathrm{audio}} - t_{\mathrm{video}}$</th>
+<th scope="col">第 17 章数字人口型提前口径 $\Delta_{\mathrm{sync}} = t_{\mathrm{video}} - t_{\mathrm{audio}} = -\Delta_{\mathrm{AV}}$</th>
+<th scope="col">典型适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EBU R37（严格特写口型）</strong></td>
+<td><strong>$[-40,\; +60]\ \mathrm{ms}$</strong>（音早 $\le 40\ \mathrm{ms}$，音晚 $\le 60\ \mathrm{ms}$）</td>
+<td><strong>$[-60,\; +40]\ \mathrm{ms}$</strong>（见式 <code>(17-4)</code>）</td>
+<td>特写数字人唇形对白、近景硬瞬态拟音</td>
+</tr>
+<tr>
+<td><strong>ITU-R BT.1359-1（可察觉带）</strong></td>
+<td><strong>$[-45,\; +125]\ \mathrm{ms}$</strong>（<a class="eq-ref" href="#eq-8-12">式 (8-12)</a>）</td>
+<td><strong>$[-125,\; +45]\ \mathrm{ms}$</strong></td>
+<td>广播电视与通用视频配音（V2A Foley）</td>
+</tr>
+<tr>
+<td><strong>ITU-R BT.1359-1（可接受上限）</strong></td>
+<td><strong>$[-90,\; +185]\ \mathrm{ms}$</strong></td>
+<td><strong>$[-185,\; +90]\ \mathrm{ms}$</strong></td>
+<td>远景环境声与宽容流媒体容错边界</td>
+</tr>
+</tbody>
+</table></div>
+<p>两章刻画的是完全相同的心理声学不对称物理规律：人耳对“声音早于画面”的容忍度不到“声音晚于画面”的一半；工程验收必须报告带符号延迟，避免绝对值掩盖早响缺陷。</p>
+</blockquote>
 <h4 id="sec-2-4">2. 起始点包络互相关 <code>DeSync</code> 估计与亚帧抛物线细化</h4>
 <p>为在纯 CPU 下精确测量生成拟音与视觉撞击时间轴的偏移（对应 <a href="../codes/chapters/ch08/core/av_sync_sam_audio.py"><code>av_sync_sam_audio.py</code></a> 与实验 <code>E08-10</code>），先从音频 STFT 对数幅度谱提取半波整流<strong>频谱通量起始点包络（Spectral Flux Onset Envelope）</strong>：</p>
 <p id="eq-8-13" class="equation-anchor">$$a[\ell] = \frac{1}{K}\sum_{k=0}^{K-1} \max\!\Big(0,\; \ln\bigl(1 + 10|X[k,\ell]|\bigr) - \ln\bigl(1 + 10|X[k,\ell-1]|\bigr)\Big) \tag{8-13}$$</p>
@@ -677,13 +810,13 @@ window.MathJax = {
 <p>在神经网络内部同步视频与音频面临一个基础几何矛盾：视频潜帧通常运行在 $r_v \in \{8, 24, 25\}\ \mathrm{FPS}$，而音频潜序列运行在 $r_a \in \{21.5, 25, 43.07\}\ \mathrm{Hz}$。若两边共用相同基频 $\theta_j = 10000^{-2j/d_h}$ 的标准 1D RoPE，在同一物理时刻 $t_{\mathrm{sec}}$，视频位置编号 $p_v = r_v t_{\mathrm{sec}}$ 与音频编号 $p_a = r_a t_{\mathrm{sec}}$ 并不相等，导致跨模态注意力点积的相对相位随时间剧烈漂移。</p>
 <p><strong>MMAudio</strong>（<code>2412.15322</code>）与 <strong>Ovi</strong>（<code>2510.01284</code>）采用<strong>缩放 RoPE（Scaled RoPE）</strong>完美消除这一漂移：按帧率比值 $r_v / r_a$ 缩放音频侧旋转角频率：</p>
 <p id="eq-8-16" class="equation-anchor">$$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \implies \theta_j^{(\mathrm{aud})}\, p_a = \left(\theta_j^{(\mathrm{vid})} \frac{r_v}{r_a}\right)\!(r_a t_{\mathrm{sec}}) = \theta_j^{(\mathrm{vid})}\, p_v \tag{8-16}$$</p>
-<p>实验 <code>E08-11</code> 对比 $r_v = 25\ \mathrm{Hz}$ 与 $r_a = 43.0664\ \mathrm{Hz}$：在 $t_{\mathrm{sec}} = 1.0\ \mathrm{s}$ 时，未缩放 RoPE 的最大包裹相位误差高达 $3.0705\ \mathrm{rad}$（几乎完全反相！），而<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放后在 $1.0\ \mathrm{s}$ 与 $3.5\ \mathrm{s}$ 处相位误差均压至机器精度 $10^{-15}\ \mathrm{rad}$。</p>
+<p>实验 <code>E08-11</code> 对比 $r_v = 25\ \mathrm{Hz}$ 与 $r_a = 43.0664\ \mathrm{Hz}$：在 $t_{\mathrm{sec}} = 1.0\ \mathrm{s}$ 时，未缩放 RoPE 的最大包裹相位误差高达 $3.0705\ \mathrm{rad}$（几乎完全反相），而<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放后在 $1.0\ \mathrm{s}$ 与 $3.5\ \mathrm{s}$ 处相位误差均压至机器精度 $10^{-15}\ \mathrm{rad}$。</p>
 <p>在流式块因果音视频联合生成（如 <strong>OmniForcing</strong>，<code>2603.11647</code>）中，还存在另一类数值隐患：同一秒内视频时空块词元数远高于稀疏的音频词元，当画面静默或无发声物体时，Softmax 注意力被迫将 $100\%$ 权重硬挤到弱相关噪声音频键上，引发梯度震荡与底噪放大。</p>
 <p>OmniForcing 在音频流前端拼接一个固定采用<strong>单位矩阵 RoPE（零旋转）</strong>的可学习<strong>音频汇聚词元（Audio Sink Token）</strong> $(\mathbf{k}_{\mathrm{sink}}, \mathbf{v}_{\mathrm{sink}})$，在无声段安全吸收冗余注意力质量。实验 <code>E08-11</code> 显示，汇聚词元吸收了 $74.08\%$ 的冗余权重，将噪声输出范数从 $2.0799$ 压降至 $0.5390$。</p>
-<figure id="fig-43" class="book-figure"><a class="figure-original" href="../figures/fig43_ch08_av_sync_offset_curve.png" title="点击查看原尺寸图"><img alt="图43 音画同步与 +120 ms 滞后拟音的互相关 DeSync 曲线及 ITU-R BT.1359 不对称感知容忍窗口" src="../figures/fig43_ch08_av_sync_offset_curve.png" /></a><figcaption>图43 音画同步与 +120 ms 滞后拟音的互相关 DeSync 曲线及 ITU-R BT.1359 不对称感知容忍窗口</figcaption></figure>
+<figure id="fig-43" class="book-figure"><a class="figure-original" href="../figures/fig43_ch08_av_sync_offset_curve.png" title="点击查看原尺寸图"><img alt="图43 音画同步与 +120 ms 滞后拟音的互相关 DeSync 曲线及 ITU-R BT.1359 不对称感知容忍窗口（[-45, +125] ms）" src="../figures/fig43_ch08_av_sync_offset_curve.png" /></a><figcaption>图43 音画同步与 +120 ms 滞后拟音的互相关 DeSync 曲线及 ITU-R BT.1359 不对称感知容忍窗口（[-45, +125] ms）</figcaption></figure>
 <blockquote>
 <p><strong>试听对比（共享导出增益 <code>0.6680</code>，请先调低音量，勿开自动播放）</strong>：以下两段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 拟音对应四个视觉撞击节拍 $[0.40, 1.00, 1.60, 2.20]\ \mathrm{s}$，均通过 <code>MANIFEST.json</code> 与 <code>--check</code> 校验。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（音频文件 / 共享增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（音频文件 / 共享增益）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -711,47 +844,140 @@ window.MathJax = {
 </tbody>
 </table></div>
 </blockquote>
-<h3 id="sec-8-3-2">8.3.2 同步 Foley 配音：从语义适配器到 MMAudio 与 HunyuanVideo-Foley</h3>
-<p>视频配音（V2A）在 2023～2026 年走过了从“语义级粗配乐”到“帧级精确拟音”的两代跃迁：</p>
+<h3 id="sec-8-3-2">8.3.2 同步 V2A Foley 配音：从语义适配器到 MMAudio、ThinkSound、Kling-Foley 与 HunyuanVideo-Foley</h3>
+<p>视频配音（V2A）在 2023～2026 年完成了从“语义级粗配乐”到“帧级锁相拟音 + 思维链声场规划”的三代跃迁，已成为影视后期与短视频生产的核心基础设施：</p>
 <ol>
-<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>：<strong>V2A-Mapper</strong>（<code>2308.09300</code>）把 CLIP 视频向量线性映射到 AudioLDM 的 CLAP 文本空间，仅保语义不保同步；<strong>Seeing and Hearing</strong>（<code>2402.17723</code>）在推理期借助 ImageBind 潜空间分类器引导桥接冻结音视频模型；<strong>FoleyCrafter</strong>（<code>2407.01494</code>）首次在预训练 T2A LDM 中并行注入语义适配器与时间起始点控制器；<strong>MultiFoley</strong>（<code>2411.17698</code>）进一步支持“无声视频 + 文本 + 参考材质音频”三条件 48 kHz 可控拟音。</li>
-<li><strong>专用多模态流匹配同步阶段（2024 末～2026）</strong>：
-   - <strong>MMAudio</strong>（SSOT，Cheng 等，<code>arXiv:2412.15322</code>）：打破“单靠音视频配对数据不够大”的瓶颈，用<strong>多模态扩散变换器（MM-DiT）</strong>在海量“音频—文本”与“音频—视频”语料上从零联合训练 OT-CFM。视觉端采用双速编码：<strong>8 FPS CLIP</strong> 负责全局场景语义，<strong>25 FPS Synchformer</strong>（<code>arXiv:2401.16423</code>）提取高帧率运动同步特征，并通过逐帧 AdaLN 调制与<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放 RoPE 注入音频潜网格，配合 BigVGAN 声码器在约 $1.23\ \mathrm{s}$ 内合成 $8\ \mathrm{s}$ 高同步 44.1 kHz 拟音。
-   - <strong>DeepSound-V1</strong>（<code>arXiv:2503.22208</code>）：引入 MLLM 分步思维链，在生成前先识别画外音与镜头剪辑错位，剔除与画面无关的干扰文本描述。
-   - <strong>HunyuanVideo-Foley</strong>（腾讯，<code>arXiv:2508.16930</code>）：在连续 <strong>DAC-VAE</strong> 潜空间上构建“$N_1$ 层多模态融合块 + $N_2$ 层单模态音频块”的混合 DiT，以 CLAP 编码文本、SigLIP-2 编码视频，并关键性地引入<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 的 <strong>REPA 对齐损失</strong>锚定冻结 <strong>ATST-Frame</strong> 声学表征，有效抑制视觉梯度淹没声学细节的模态竞争。
-   - <strong>Mirelo SFX 2.0（商业制作引擎注记，2026-10）</strong>：无公开 arXiv 论文，代表工业级锁帧拟音落地形态——支持长达 10 分钟长镜头锁帧配音，具备<strong>保留原片人声（Preserve Speech）</strong>、负向提示词抑制与 DAW 分轨导出能力。</li>
+<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>：<strong>V2A-Mapper</strong>（<code>2308.09300</code>）把 CLIP 视频向量线性映射到 AudioLDM 的 CLAP 文本空间，仅保语义不保同步；<strong>Seeing and Hearing</strong>（<code>2402.17723</code>）在推理期借 ImageBind 分类器引导桥接冻结音视频模型；<strong>FoleyCrafter</strong>（<code>arXiv:2407.01494</code>）首次在预训练 T2A 潜扩散中并行注入语义适配器与时间起始点控制器；<strong>MultiFoley</strong>（<code>2411.17698</code>）进一步支持“无声视频 + 文本 + 参考材质音频”三条件 48 kHz 可控拟音。</li>
+<li><strong>多模态联合流匹配与通用条件融合（2024 末～2025）</strong>：
+   - <strong>MMAudio</strong>（Cheng 等，<code>arXiv:2412.15322</code>）：打破“音视频配对语料过小”的瓶颈，用 <strong>MM-DiT</strong> 在海量音频-文本与音视频数据上从零联合训练 OT-CFM。视觉端采用双速编码：<strong>8 FPS CLIP</strong> 捕获全局语义，<strong>25 FPS Synchformer</strong>（<code>arXiv:2401.16423</code>）提取高帧率运动同步特征，经逐帧 AdaLN 与<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放 RoPE 注入音频潜网格。在 <code>VGGSound</code> 上，<code>MMAudio-L-44.1kHz</code>（1.03B）将 <code>DeSync</code> 从 FoleyCrafter 的 <code>1.225 s</code> 压低至 <strong><code>0.442 s</code></strong>、<code>FD_PaSST</code> 由 <code>140.09</code> 降至 <strong><code>60.6</code></strong>（耗时 <code>1.96 s</code>；权重属 <strong><code>L06</code> CC-BY-NC-4.0</strong>）。
+   - <strong>AudioX</strong>（Tian 等，<code>arXiv:2503.10522</code>）：以多模态自适应融合（MAF）统一文本、视频、图像、音乐与音频任意组合条件生成音效与配乐，在 <code>VGGSound</code> V2A 取得 <code>FAD 1.15 / IS 11.69</code>（TV2A <code>IS 12.90</code>；须留意 <strong><code>L19</code> CC-BY-NC-4.0</strong> 许可限制）。
+   - <strong>DeepSound-V1</strong>（<code>arXiv:2503.22208</code>）与 <strong>ThinkSound</strong>（Liu 等，<code>arXiv:2506.21448</code>）：引入多模态大模型思维链（CoT）前置声学剧本拆解，先辨别画外音、镜头切换与发声材质再驱动流匹配渲染与对象级局部编辑。ThinkSound 表 1 消融表明，开启 CoT 将 <code>FD</code> 从 <code>39.84</code> 压至 <strong><code>34.56</code></strong>、主观音质 <code>MOS-Q</code> 从 <code>3.91</code> 升至 <strong><code>4.02</code></strong>、音画对齐 <code>MOS-A</code> 达 <strong><code>4.18</code></strong>（单段耗时 <code>1.07 s</code>；受 <strong><code>L19</code> 非商用及 Stability VAE 许可</strong>约束）。</li>
+<li><strong>工业级任意长度锁帧拟音与表征对齐（2025 下半～2026）</strong>：
+   - <strong>Kling-Foley</strong>（Wang 等，快手，<code>arXiv:2506.19774</code>）：构建面向任意时长视频的 MM-DiT 条件流匹配拟音引擎，并开源高难度工业评测集 <strong><code>Kling-Audio-Eval</code></strong>，成为衡量复杂多动作同步拟音的重要公开标尺。
+   - <strong>HunyuanVideo-Foley</strong>（Shan 等，腾讯，<code>arXiv:2508.16930</code>）：在 48 kHz 连续 <strong>DAC-VAE</strong> 潜空间上构建“$N_1$ 层多模态融合块 + $N_2$ 层单模态音频块”混合 DiT，以 SigLIP-2 编码视频、CLAP 编码文本，并关键性引入<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 的 <strong>ATST-Frame REPA 对齐损失</strong>抑制视觉梯度淹没声学细节。在 <code>Kling-Audio-Eval</code> 上取得 <code>FD_PANNs 6.07</code>、<code>PQ 6.12</code> 与 <code>DeSync 0.54 s</code>，并在 <code>MovieGen-Audio-Bench</code> 上以 <code>MOS-Q 4.14 / MOS-T 4.15</code> 显著超越基线。<strong>合规红线（<code>L18</code>）</strong>：其社区许可<strong>明确禁止在欧盟、英国与韩国使用</strong>并设 100M MAU 上限。
+   - <strong>Mirelo SFX 2.0（商业制作注记，2026-10）</strong>：无公开论文，代表工业级 10 分钟长镜头锁帧拟音形态，支持<strong>保留原片人声（Preserve Speech）</strong>、负向提示抑制与 DAW 分轨导出。</li>
 </ol>
-<h3 id="sec-8-3-3">8.3.3 原生音视频联合生成（JAVG）：LTX-2、Ovi、JavisDiT++ 与流式 OmniForcing</h3>
-<p>“先生成无声视频、再由 V2A 模型后配音”的级联管线存在一个结构性天花板：视频生成器在画嘴唇开合、乐手拨弦或液体倾倒时并不知道对应的声音波形，后配音模型只能被动追赶画面，极易在人物对白口型、复杂乐器演奏和画外声因果关系上露馅。2025～2026 年，行业迎来<strong>原生音视频联合生成（JAVG）</strong>的范式拐点——在同一个扩散或流匹配主干内，把时空视频块与时间音频潜帧从噪声同步去噪出来。</p>
+<p>下表汇总 2024～2026 年主流 V2A Foley 系统的架构机制、同口径核心指标（详见 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <strong><code>Matrix 7</code> 子表 A</strong>）与四层许可边界：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（V2A Foley 系统 / 年份与 arXiv）"><table>
+<thead>
+<tr>
+<th scope="col">V2A Foley 系统</th>
+<th scope="col">年份与 arXiv</th>
+<th scope="col">核心同步与生成机制</th>
+<th scope="col">代表同口径指标（<code>Matrix 7</code> 子表 A）</th>
+<th scope="col">四层许可边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FoleyCrafter</strong></td>
+<td>2024, <code>2407.01494</code></td>
+<td>预训练 T2A LDM + 语义适配器 + 起始点控制</td>
+<td><code>VGGSound</code>: <code>FD_PaSST 140.09</code>, <code>DeSync 1.225 s</code></td>
+<td>开源研究（基线）</td>
+</tr>
+<tr>
+<td><strong>MMAudio-L</strong></td>
+<td>2024, <code>2412.15322</code></td>
+<td>MM-DiT OT-CFM + 8 FPS CLIP + 25 FPS Synchformer + 缩放 RoPE</td>
+<td><code>VGGSound</code>: <strong><code>FD_PaSST 60.6</code></strong>, <code>FD_PANNs 4.72</code>, <strong><code>DeSync 0.442 s</code></strong>, <code>1.96 s</code></td>
+<td><strong><code>L06</code></strong> MIT 代码 / CC-BY-NC-4.0 权重</td>
+</tr>
+<tr>
+<td><strong>AudioX</strong></td>
+<td>2025, <code>2503.10522</code></td>
+<td>万物到音频 DiT + 多模态自适应融合（MAF）</td>
+<td><code>VGGSound</code>: V2A <code>FAD 1.15 / IS 11.69</code>; TV2A <code>IS 12.90</code></td>
+<td><strong><code>L19</code></strong> CC-BY-NC-4.0</td>
+</tr>
+<tr>
+<td><strong>ThinkSound</strong></td>
+<td>2025, <code>2506.21448</code></td>
+<td>MLLM 思维链声学规划 + 交互式流匹配 DiT</td>
+<td>自测表 1（w/ CoT）: <strong><code>FD 34.56</code></strong>, <code>MOS-Q 4.02</code>, <code>MOS-A 4.18</code>, <code>1.07 s</code></td>
+<td><strong><code>L19</code></strong> 非商用研究 + Stability VAE</td>
+</tr>
+<tr>
+<td><strong>Kling-Foley</strong></td>
+<td>2025, <code>2506.19774</code></td>
+<td>任意长度 MM-DiT 条件流匹配 + <code>Kling-Audio-Eval</code></td>
+<td>发布 <code>Kling-Audio-Eval</code> 工业同步基准</td>
+<td>闭源模型 / 开源评测集</td>
+</tr>
+<tr>
+<td><strong>HunyuanVideo-Foley</strong></td>
+<td>2025, <code>2508.16930</code></td>
+<td>48 kHz DAC-VAE + 混合 DiT + SigLIP-2 + ATST-Frame REPA</td>
+<td><code>Kling-Eval</code>: <strong><code>FD_PANNs 6.07</code></strong>, <code>PQ 6.12</code>, <code>DeSync 0.54 s</code>; <code>MovieGen MOS-T 4.15</code></td>
+<td><strong><code>L18</code></strong> <strong>禁欧盟/英国/韩国</strong> + 100M MAU</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-8-3-3">8.3.3 原生音视频联合生成（JAVG）：统一 DiT 跨模态对齐与 2025～2026 前沿谱系</h3>
+<p>“先生成无声视频、再由 V2A 模型后配音”的级联管线存在一道结构性天花板：视频生成器在绘制嘴唇开合、乐手拨弦、水流撞击或人物转头时对声音波形一无所知，后配音模型只能被动追赶像素，极易在人物对白口型、复杂乐器演奏与画外因果声上露馅。</p>
+<p>2025～2026 年，行业迎来<strong>原生音视频联合生成（Native Joint Audio-Video Generation, JAVG）</strong>的范式拐点——在单一扩散或流匹配主干内，把时空视频潜块与一维音频潜帧从高斯噪声同步去噪，让声画因果在每一个流时间步双向互锁。</p>
 <figure id="fig-114" class="book-figure"><a class="figure-original" href="../figures/fig114_concept_joint_av_ltx2.png" title="点击查看原尺寸图"><img alt="图114 原生音视频联合扩散主干（LTX-2 / Ovi 对称双塔双向跨模态注意力与缩放 RoPE 对齐）" src="../figures/fig114_concept_joint_av_ltx2.png" /></a><figcaption>图114 原生音视频联合扩散主干（LTX-2 / Ovi 对称双塔双向跨模态注意力与缩放 RoPE 对齐）</figcaption></figure>
-<p>读<strong><a class="fig-ref" href="#fig-114">图 114</a></strong> 时，可以把握开源 JAVG 在两条主流拓扑间的清晰分工：一类是以 <strong>LTX-2</strong> 为代表的<strong>统一混合主干</strong>，音频与视频潜词元在共享 DiT 内部经缩放 RoPE 直接做双向联合注意力，再经两阶段同步超分输出高帧率音画；另一类是以 <strong>Ovi</strong> 与 <strong>UniVerse-1</strong> 为代表的<strong>对称双塔深缝合（Twin-Backbone / Expert Stitching）</strong>，复刻已有强大视频 DiT 主干并镜像一座同规格音频 DiT，在每个 Transformer 块内插入双向交叉注意力，从而最大化复用成熟视频先验并大幅压低从零共训算力。下表汇总 2025～2026 年商业与开源 JAVG 旗舰谱系：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（代表系统 / 时间与出处）"><table>
+<h4 id="sec-1-5">1. 统一音视频 DiT 的三项核心工程机制</h4>
+<p>结合<strong><a class="fig-ref" href="#fig-114">图 114</a></strong>，要把三维视频潜张量（$T_v \times H_v \times W_v$）与一维音频潜序列（$T_a$）放进同一 DiT 共同去噪，必须同时攻克三项底层机制：</p>
+<ol>
+<li><strong>模态隔离的 QKV / AdaLN-Zero 与双路拓扑分工</strong>：1 秒视频潜块常达数千词元，而同步音频仅数十词元；若共享全套权重，视觉梯度会瞬间淹没声学细节。因此主流开源方案分化为两条清晰路线——<strong>统一多模态 DiT（如 <code>LTX-2</code>、<code>JavisDiT++</code>）</strong>在同一联合自注意力层内为视频流与音频流分配独立的 <code>AdaLN-Zero</code> 调制头与线性 <code>Q/K/V</code> 投影；<strong>对称双塔深缝合（如 <code>Ovi</code>、<code>UniVerse-1</code>）</strong>则冻结或微调成熟视频 DiT（如 Wan 2.1/2.2），镜像架设同规格音频 DiT 并在每个块内插入双向交叉注意力，从而大幅压低从零联合预训练的算力门槛。</li>
+<li><strong>三维视频与一维音频的共享物理时间 RoPE 锁相</strong>：视频侧采用 3D RoPE 分别旋转时间轴 $p_v = r_v t$ 与空间轴 $(h, w)$，音频侧只旋转时间轴 $p_a = r_a t$。按<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 令音频角频率满足 $\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})}(r_v / r_a)$ 后，跨模态注意力在时间维度上的旋转内积只取决于两者的真实物理时间差 $\Delta t = t_v - t_a$：</li>
+</ol>
+<p>$$
+\left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
+= \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a}
+$$</p>
+<p>这一恒等式确保音频帧与对应物理时刻的全部空间像素块保持零相位漂移，无需额外人脸框或光流检测器即可在纯数据驱动下涌现多人自然口型同步与乐器击打对齐。</p>
+<ol start="3">
+<li><strong>异构信噪比噪声调度与流式音频汇聚词元</strong>：三维视频相邻像素高度冗余，在高噪声阶段仍能辨认轮廓；一维高压缩音频潜帧信息密度更高，同噪声水平下信噪比衰减更快。<code>LTX-2</code> 与 <code>Ovi</code> 因此为音视频分配解耦的流时间步偏移或独立速度损失权重；而在实时块因果流式化（<code>OmniForcing</code>）中，则叠加 §8.3.1 的零旋转 <strong>Audio Sink Token</strong> 吸收无声画面下的冗余视觉交叉注意力。</li>
+</ol>
+<h4 id="sec-2-5">2. 2025～2026 商业与开源 JAVG 旗舰谱系</h4>
+<p>下表系统对照商业闭源先驱与开源生产级 JAVG 底座，突出各自架构、同步机制与商用许可边界：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（代表系统 / 时间与出处）"><table>
 <thead>
 <tr>
 <th scope="col">代表系统</th>
 <th scope="col">时间与出处</th>
 <th scope="col">联合架构与同步机制</th>
-<th scope="col">核心能力与工程定位</th>
+<th scope="col">核心能力、许可与工程定位</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Veo 3 / Veo 3.1</strong>（Google DeepMind）</td>
+<td><strong>Google Veo 3 / Veo 3.1</strong></td>
 <td>2025-05 起（闭源）</td>
-<td>统一时空视频块与音频潜词元同步去噪扩散</td>
-<td>商业先驱，原生输出口型同步对白、物理拟音与立体声环境音（3.1 支持 4K / 48 kHz）</td>
+<td>统一时空视频块与音频潜词元单步联合扩散</td>
+<td>商业里程碑：原生同步生成多角色口型对白、物理拟音、环境声与配乐（3.1 达 4K / 48 kHz）</td>
 </tr>
 <tr>
-<td><strong>Sora 2 / Pro</strong>（OpenAI）</td>
+<td><strong>快手 Kling 2.6 / 3.0 Omni</strong></td>
+<td>2025 末～2026（闭源）</td>
+<td>原生多模态统一时空音视频联合生成引擎</td>
+<td>商业旗舰对标：支持最长 15 s、4K 与多镜头分镜连贯的同步对白、拟音与氛围共生成</td>
+</tr>
+<tr>
+<td><strong>OpenAI Sora 2 / Pro</strong></td>
 <td>2025～2026（闭源）</td>
 <td>物理感知音视频联合时空变换器 + 机位控制</td>
 <td>原生集成场景对白、声景与运镜连贯性</td>
 </tr>
 <tr>
+<td><strong>LTX-2</strong>（Lightricks）</td>
+<td>2026-01, <code>2601.03233</code></td>
+<td>统一开源 T2AV / A2V DiT + 两阶段同步超分 + FP8/NVFP4 消费级量化</td>
+<td>开源落地最广的生产级 JAVG 底座；须核查 <strong><code>L10</code> <code>&lt;$10M ARR</code> 商用收入门槛</strong></td>
+</tr>
+<tr>
+<td><strong>Ovi</strong>（Character.AI &amp; Yale）</td>
+<td>2025-10, <code>2510.01284</code></td>
+<td><strong>对称双塔融合</strong>：5B Wan 2.2 视频 DiT + 5B 音频 DiT + 逐块双向交叉注意力 + <strong>缩放 RoPE</strong></td>
+<td>纯数据驱动的多人口型同步与情境拟音，无需外部人脸框检测器</td>
+</tr>
+<tr>
 <td><strong>JavisDiT / JavisDiT++</strong></td>
-<td>2025-03, <code>2503.23377</code> / 2026-02, <code>2602.19163</code></td>
+<td><code>2503.23377</code> / <code>2602.19163</code></td>
 <td>联合音视频 DiT + 层次时空先验同步（HiST-Sypo）与联合自注意力</td>
-<td>早期开源 JAVG 开拓者，配套发布评估基准 JavisBench</td>
+<td>早期开源 JAVG 开拓者，配套发布评测基准 <code>JavisBench</code></td>
 </tr>
 <tr>
 <td><strong>UniVerse-1</strong></td>
@@ -760,22 +986,10 @@ window.MathJax = {
 <td>规避从零联合预训练巨额成本，强化环境声与语音口型同步</td>
 </tr>
 <tr>
-<td><strong>Ovi</strong>（SSOT，Character.AI &amp; Yale）</td>
-<td>2025-10, <code>2510.01284</code></td>
-<td><strong>双塔对称融合</strong>：5B 预训练视频 DiT（Wan 2.2）镜像配对 5B 音频 DiT + 逐块双向交叉注意力 + <strong>缩放 RoPE</strong></td>
-<td>纯数据驱动的多人自然口型同步与情境拟音，无需外部人脸框检测器</td>
-</tr>
-<tr>
-<td><strong>LTX-2</strong>（SSOT，Lightricks）</td>
-<td>2026-01, <code>2601.03233</code></td>
-<td>开源统一 T2AV / A2V DiT，支持两阶段同步超分与 FP8/NVFP4 消费级量化蒸馏路径</td>
-<td>开源社区落地最广的生产级 JAVG 底座，兼顾高清画质与低门槛推理</td>
-</tr>
-<tr>
 <td><strong>OmniForcing</strong></td>
 <td>2026-03, <code>2603.11647</code></td>
-<td>将离线双向 JAVG 教师（如 LTX-2）经<strong>联合自强迫蒸馏</strong>转为流式块因果生成器，配不对称块因果对齐与<strong>音频汇聚词元</strong></td>
-<td>在单卡上实现约 <strong>25 FPS 实时流式</strong>音视频联合生成（首帧延迟约 $0.7\ \mathrm{s}$）</td>
+<td>将离线双向 JAVG 教师（LTX-2）经<strong>联合自强迫蒸馏</strong>转为流式块因果 + <strong>音频汇聚词元</strong></td>
+<td>单卡实现约 <strong>25 FPS 实时流式</strong>音视频联合生成（首帧延迟约 $0.7\ \mathrm{s}$）</td>
 </tr>
 </tbody>
 </table></div>
@@ -784,30 +998,30 @@ window.MathJax = {
 <p><strong>本节失效边界</strong>：<strong>AV-Phys Bench</strong>（<code>arXiv:2605.07061</code>，2026-05）的系统评测表明，无论是闭源旗舰还是开源 JAVG 模型，在面对<strong>反物理常识提示（Anti-AV-Physics）</strong>（例如“羽毛落在棉花上发出沉重铁锤撞击声”）或跨房间声学环境突变时，仍会频繁屈服于视觉先验而违背指令，或在超过 10 秒的长流式滚动中出现暴露偏差引发的音画缓漂；此外，当画面主体被遮挡、离开视野或多人同时低声交谈时，基于 2D 视觉特征的对齐信号会迅速退化。</p>
 </blockquote>
 <hr />
-<h2 id="sec-8-4">8.4 指令音频编辑与通用提示分离（SSOT：Meta SAM Audio）</h2>
+<h2 id="sec-8-4">8.4 指令音频编辑与通用提示分离（深度解剖：Meta SAM Audio）</h2>
 <p>在音频后期、电影混音与智能体降噪前端中，用户常常不是想“从无到有生成一段新声音”，而是希望<strong>精准手术式地改动一段已有录音</strong>：把街道采访里的鸣笛去掉、把乐队排练录音里的主音吉他单独抽出来、或者只把第 3 秒到第 5 秒的掌声替换成雨声。这一领域在 2023～2026 年完成了从<strong>判别式时频掩码</strong>向<strong>生成式多模态提示流匹配双轨分离</strong>的范式跨越。</p>
 <h3 id="sec-8-4-1">8.4.1 从判别掩码到生成式流匹配编辑：AUDIT、AudioSep、FlowSep 与 InstructAudio</h3>
 <p>早期的文本查询源分离与指令编辑沿着两条互补路径演进：</p>
 <ol>
-<li><strong>判别式时频掩码（AudioSep，<code>arXiv:2308.05037</code>）</strong>：用冻结 CLAP 文本编码器引导 ResUNet 在复数/幅度 STFT 上预测连续软掩码 $M(k,\ell) \in [0, 1]$，再乘以混音谱图得到目标源。这类判别方法天然满足能量守恒、计算极快，但在<strong>高密度重叠混音</strong>中面临根本局限——当目标声源与干扰声源在同一时频格上能量完全重叠且相位搅混时，纯乘法掩码无论怎么调节，要么残留明显串音（Bleed），要么挖空频谱造成“水下金属音”音乐噪声。</li>
-<li><strong>生成式潜扩散与流匹配编辑（AUDIT、AudioEditor、FlowSep、InstructAudio）</strong>：
+<li><strong>判别式时频掩码（AudioSep 与 CLAPSep，<code>arXiv:2308.05037</code>、<code>arXiv:2402.17455</code>）</strong>：<strong>AudioSep</strong> 用冻结 CLAP 文本编码器引导 ResUNet 在复数/幅度 STFT 上预测连续软掩码 $M(k,\ell) \in [0, 1]$，再乘以混音谱图得到目标源；<strong>CLAPSep</strong>（Ma 等，<code>arXiv:2402.17455</code>）进一步支持文本与音频正负混合查询，增强目标声源抽取精确度。这类判别方法天然满足能量守恒、计算极快，但在<strong>高密度重叠混音</strong>中面临根本局限——当目标与干扰在同一时频格上能量完全重叠且相位搅混时，纯乘法掩码要么残留串音（Bleed），要么挖空频谱造成“水下金属音”音乐噪声。</li>
+<li><strong>生成式潜扩散与流匹配编辑（AUDIT、AudioEditor、FlowSep、InstructAudio 与 Audio-Omni）</strong>：
    - <strong>AUDIT</strong>（<code>arXiv:2304.00830</code>）：将待编辑输入音频潜变量与 T5 指令（增、删、替、补、超分）同时送入潜扩散模型，免去了用户撰写完整目标长字幕的繁琐。
    - <strong>AudioEditor</strong>（<code>arXiv:2409.12466</code>）：探索无需重训的零样本编辑，通过 DDIM 零文本反演与交叉注意力图替换实现局部声源修改。
    - <strong>FlowSep</strong>（<code>arXiv:2409.07614</code>）：用梅尔 VAE 潜空间的<strong>生成式 OT-CFM 流匹配</strong>取代判别掩码，利用生成先验直接重绘被遮蔽的谐波细节，显著缓解密集混音中的串音与挖空伪影。
-   - <strong>InstructAudio</strong>（<code>arXiv:2511.18487</code>）：统一自然语言对话式指令解析与语音/音乐联合生成编辑，向通用音频编辑智能体迈进。</li>
+   - <strong>InstructAudio</strong>（<code>arXiv:2511.18487</code>）与 <strong>Audio-Omni</strong>（<code>arXiv:2604.10708</code>）：统一自然语言对话式指令理解与跨语音/音乐/音效的通用生成编辑。</li>
 </ol>
 <p>然而，上述模型仍存在两大缺口：<strong>第一，提示模态单一</strong>——纯文本难以区分“画面左边那个穿红衣的说话人”或“仅在第 1.2～2.8 秒响起的那一声咳嗽”；<strong>第二，单轨生成缺乏守恒约束</strong>——纯生成式分离器若只输出目标音轨，容易凭空幻觉出原混音里并不存在的音符或丢掉微弱背景细节。<strong>Meta SAM Audio</strong> 正是为一次性填补这两大缺口而生。</p>
 <h3 id="sec-8-4-2">8.4.2 Meta SAM Audio 深度架构解剖：DAC-VAE 双轨潜空间与三模态提示</h3>
 <p><strong>Meta SAM Audio</strong>（<code>arXiv:2512.18099</code>，2025-12）将计算机视觉中“万物分割（Segment Anything）”的交互范式完整迁移到了 $48\ \mathrm{kHz}$ 通用音频世界，以单一流匹配 DiT 底座统一语音、音乐与环境声分离。其底层设计可拆解为四项精妙的工程架构：</p>
-<h4 id="sec-1-5">1. 48 kHz DAC-VAE 连续潜空间与通道拼接双轨输出</h4>
+<h4 id="sec-1-6">1. 48 kHz DAC-VAE 连续潜空间与通道拼接双轨输出</h4>
 <p>SAM Audio 改造了 Descript Audio Codec（DAC），移除离散 RVQ 量化瓶颈并替换为连续高斯变分自编码器（<strong>DAC-VAE</strong>），把 $48\ \mathrm{kHz}$ 全频带波形压缩到 <strong>$25\ \mathrm{Hz}$</strong>（每帧 $40\ \mathrm{ms}$，精确压缩比 $48{,}000 / 25 = 1{,}920\times$），每条音频流表示为连续潜矩阵 $\mathbf{z} \in \mathbb{R}^{T \times 128}$。</p>
 <p>与以往只预测单一目标音轨的分离器不同，SAM Audio 将<strong>目标声源潜变量</strong> $\mathbf{z}_{\mathrm{tgt}} \in \mathbb{R}^{T \times 128}$ 与<strong>残余背景潜变量</strong> $\mathbf{z}_{\mathrm{res}} \in \mathbb{R}^{T \times 128}$（即混音中除目标以外的全部声音）沿通道维直接拼接，构成 $\mathbb{R}^{T \times 256}$ 的联合流匹配生成目标：</p>
 <p id="eq-8-17" class="equation-anchor">$$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}}\bigr] \in \mathbb{R}^{T \times 256}, \qquad \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{T\times 256}) \tag{8-17}$$</p>
-<p>这一双轨联合输出结构迫使模型在每一步去噪中同时对“留下什么”和“剥离什么”负责，从几何上施加软能量守恒约束，显著抑制跨轨串音泄漏与无中生有的生成幻觉。</p>
+<p>这一双轨联合输出结构迫使模型在每一步去噪中同时对“留下什么”和“剥离什么”负责，在 DAC-VAE 解码后的波形域施加软能量守恒约束，即 $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$，显著抑制跨轨串音泄漏与无中生有的生成幻觉。</p>
 <figure id="fig-115" class="book-figure"><a class="figure-original" href="../figures/fig115_concept_sam_audio_dual_stem.png" title="点击查看原尺寸图"><img alt="图115 Meta SAM Audio 48 kHz DAC-VAE 双轨通道拼接流匹配与三模态提示注入架构" src="../figures/fig115_concept_sam_audio_dual_stem.png" /></a><figcaption>图115 Meta SAM Audio 48 kHz DAC-VAE 双轨通道拼接流匹配与三模态提示注入架构</figcaption></figure>
-<h4 id="sec-2-5">2. 混音基底与三模态提示注入拓扑</h4>
+<h4 id="sec-2-6">2. 混音基底与三模态提示注入拓扑</h4>
 <p>观察<strong><a class="fig-ref" href="#fig-115">图 115</a></strong>，SAM Audio 的 DiT 主干同时接收混音编码与三类可任意组合的提示信号，并依据各模态的时空属性采用差异化注入路径：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（条件输入 / 前端编码器）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（条件输入 / 前端编码器）"><table>
 <thead>
 <tr>
 <th scope="col">条件输入</th>
@@ -852,7 +1066,7 @@ window.MathJax = {
 <p>推理阶段，SAM Audio 并行采样 $k = 8$ 条高斯起点 $\mathbf{x}_0^{(j)} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$，每条轨迹执行 <strong>$N = 16$ 步二阶中点 ODE 积分</strong>并叠加 CFG。在 $w_{\mathrm{cfg}} = 3.0$ 时每条候选耗费 $64$ 次 DiT 前向（见实验 <code>E08-13</code>），再拆分为 $\hat{\mathbf{z}}_{\mathrm{tgt}}^{(j)}, \hat{\mathbf{z}}_{\mathrm{res}}^{(j)}$ 解码为 $48\ \mathrm{kHz}$ 双轨波形。</p>
 <p>随后，系统引入<strong>测试时计算扩展（Test-Time Reranking）</strong>：利用冻结 <strong>CLAP</strong>（或视觉任务下的 ImageBind）与专用无参考感知裁判模型 <strong>SAM-Audio-Judge（SAJ）</strong> 对 $k = 8$ 组候选打分，择优输出最终分离结果。</p>
 <h3 id="sec-8-4-3">8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导</h3>
-<h4 id="sec-1-6">1. SI-SDR 精确推导与正尺度不变性证明</h4>
+<h4 id="sec-1-7">1. SI-SDR 精确推导与正尺度不变性证明</h4>
 <p>在源分离任务中，不同模型输出增益略有差异并不会影响听感，因此评测采用<strong>尺度不变信噪失真比（SI-SDR）</strong>。设去均值后的真实目标波形为 $\mathbf{s} \in \mathbb{R}^{N}$，模型估计波形为 $\hat{\mathbf{s}} \in \mathbb{R}^{N}$。先在射线 $\{ \alpha \mathbf{s} \mid \alpha \in \mathbb{R} \}$ 上寻找与 $\hat{\mathbf{s}}$ 欧氏距离最小的正交投影点 $\mathbf{s}_{\mathrm{tgt}} = \alpha^* \mathbf{s}$：</p>
 <p id="eq-8-19" class="equation-anchor">$$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$</p>
 <p>下面逐步验证其<strong>严格正尺度不变性</strong>：将估计波形整体缩放任意正倍数 $c > 0$ 得到 $\hat{\mathbf{s}}' = c\hat{\mathbf{s}}$，代入<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 计算新的投影系数与误差项：</p>
@@ -862,7 +1076,7 @@ window.MathJax = {
 \mathrm{SI\text{-}SDR}(\mathbf{s}, c\hat{\mathbf{s}}) &= 10\log_{10}\frac{\|c\alpha^*\mathbf{s}\|_2^2}{\|c\mathbf{e}_{\mathrm{noise}}\|_2^2} = 10\log_{10}\frac{c^2\|\alpha^*\mathbf{s}\|_2^2}{c^2\|\mathbf{e}_{\mathrm{noise}}\|_2^2} = \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}})
 \end{aligned} \tag{8-20}$$</p>
 <p><strong>退化极限与数值验证</strong>：由投影正交性 $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$，若 $\hat{\mathbf{s}}$ 含与 $\mathbf{s}$ 正交且功率为目标 $1/100$ 的噪声，无论缩放几倍，<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 均严格给出 $10\log_{10}(100) = 20.00\ \mathrm{dB}$；实验 <code>E08-14</code> 将估计波形放大 $3.7\times$ 后，SI-SDR 差异小于 $4\times 10^{-13}\ \mathrm{dB}$。</p>
-<h4 id="sec-2-6">2. 双轨线性混音守恒投影与 Best-of-$k$ 重排收益边界</h4>
+<h4 id="sec-2-7">2. 双轨线性混音守恒投影与 Best-of-$k$ 重排收益边界</h4>
 <p>对于双轨分离输出 $(\hat{\mathbf{s}}_{\mathrm{tgt}}, \hat{\mathbf{s}}_{\mathrm{res}})$，定义混音一致性残差 $\mathbf{e}_{\mathrm{cons}} = \mathbf{x}_{\mathrm{mix}} - (\hat{\mathbf{s}}_{\mathrm{tgt}} + \hat{\mathbf{s}}_{\mathrm{res}})$ 及相对守恒误差 $\epsilon_{\mathrm{cons}} = \|\mathbf{e}_{\mathrm{cons}}\|_2 / \|\mathbf{x}_{\mathrm{mix}}\|_2$。</p>
 <p>若工程需要硬性保证双轨求和与原混音严格零失真重合（例如电影母带单轨替换），只需对无约束估计施加正交最小二乘守恒投影：</p>
 <p id="eq-8-21" class="equation-anchor">$$\tilde{\mathbf{s}}_{\mathrm{tgt}} = \hat{\mathbf{s}}_{\mathrm{tgt}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}}, \qquad \tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{res}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}} \implies \tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}} \tag{8-21}$$</p>
@@ -873,7 +1087,7 @@ window.MathJax = {
 <figure id="fig-44" class="book-figure"><a class="figure-original" href="../figures/fig44_ch08_sam_audio_stem_snr.png" title="点击查看原尺寸图"><img alt="图44 Meta SAM Audio 双轨混音能量守恒审计、SI-SDRi 分离提升与 Best-of-k 重排增益曲线" src="../figures/fig44_ch08_sam_audio_stem_snr.png" /></a><figcaption>图44 Meta SAM Audio 双轨混音能量守恒审计、SI-SDRi 分离提升与 Best-of-k 重排增益曲线</figcaption></figure>
 <blockquote>
 <p><strong>试听对比（四轨共享导出增益 <code>0.7879</code>，请先调低音量，勿开自动播放）</strong>：以下四段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 音频直观演示“目标和弦 + 打击乐残余 = 线性混音”以及仅凭混音执行的盲双轨守恒分离效果（无真值泄露）。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（音频文件 / 共享增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（音频文件 / 共享增益）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -902,28 +1116,33 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch08/audio/ch08_mixture_sum.wav"><code>ch08_mixture_sum.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_mixture_sum.wav" src="../codes/chapters/ch08/audio/ch08_mixture_sum.wav">请使用上方 WAV 链接下载。</audio></td>
 <td><code>0.7879</code></td>
 <td>$-15.36$ / $-1.11$</td>
-<td>$+3.47\ \mathrm{dB}$</td>
+<td>$+3.472\ \mathrm{dB}$</td>
 <td>两轨精确线性波形叠加，密集打击乐显著遮蔽和弦平稳尾音</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch08/audio/ch08_sam_separated_target.wav"><code>ch08_sam_separated_target.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch08_sam_separated_target.wav" src="../codes/chapters/ch08/audio/ch08_sam_separated_target.wav">请使用上方 WAV 链接下载。</audio></td>
 <td><code>0.7879</code></td>
 <td>$-18.32$ / $-7.87$</td>
-<td><strong>$+15.81\ \mathrm{dB}$</strong></td>
-<td>盲双轨软维纳分离结果：<strong>SI-SDRi 达 $+12.33\ \mathrm{dB}$</strong>，残余串音比仅 $0.36\%$，守恒误差 $0.0$</td>
+<td><strong>$+15.807\ \mathrm{dB}$</strong></td>
+<td>盲双轨软维纳分离结果：<strong>SI-SDRi 达 $+12.334\ \mathrm{dB}$</strong>（按未舍入原值计算），残余串音比仅 $0.36\%$，守恒误差 $0.0$</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>跨章架构桥接：开放词汇提示分离（本章 §8.4）↔ 语音增强与源分离（<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a>）</strong></p>
+<ul>
+<li><strong>任务与提示边界</strong>：本章 <strong>SAM Audio</strong>（受控 SAM 许可 <code>L13</code>）、<strong>AudioSep</strong> 与 <strong>CLAPSep</strong> 面向<strong>开放词汇通用音景</strong>（语音、乐器、环境声），通过文本、视觉掩码或时间跨度在离线后期高精度剥离任意目标；而<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a> 聚焦<strong>以人声与下游 ASR 保真为核心的语音增强、盲源分离与通用修复</strong>，涵盖判别式 <code>MossFormer2</code>（WSJ0-2mix <code>24.1 dB</code> SI-SDRi）、观测回混 OA，以及生成式 <code>AnyEnhance</code>、<code>LLaSE-G1</code>、<code>Miipher-2</code> 与 URGENT 2026 客观第一 <code>UniPASE</code>。</li>
+<li><strong>评测口径红线</strong>：生成式分离（如 SAM Audio）会微调波形相位与幅度，导致逐样点 <code>SI-SDR</code> 失真失效，因此必须改用无参考感知裁判 <strong>SAJ</strong>、<strong>Meta Audiobox-Aesthetics</strong>（<code>arXiv:2502.05139</code>）与人工盲听联合评测；同口径三段对照见 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <strong><code>Matrix 7</code> 子表 C</strong>。</li>
+</ul>
 </blockquote>
 <h3 id="sec-8-4-4">8.4.4 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：基于 16 步中点 ODE + CFG + $k=8$ 候选重排的生成式双轨分离方案（如 Meta SAM Audio）单次推理需要 $8 \times 64 = 512$ 次 DiT 前向，属于<strong>离线高精度后制架构</strong>，不适用于要求低于 $50\ \mathrm{ms}$ 延迟的实时通话降噪（实时语音增强归口第 14 章）；同时，若无参考裁判模型（CLAP / SAJ）面对冷门乐器或复杂声学混响失准（$\rho \to 0$），增加 $k$ 值不仅无法提升分离保真度，还会放大偏置选出听感失真的候选。</p>
+<p><strong>本节失效边界</strong>：基于 16 步中点 ODE + CFG + $k=8$ 候选重排的生成式双轨分离方案（如 Meta SAM Audio，受控 SAM 许可 <code>L13</code>）单次推理需要 $8 \times 64 = 512$ 次 DiT 前向，属于<strong>离线高精度后制架构</strong>，不适用于要求低于 $50\ \mathrm{ms}$ 延迟的实时通话降噪（实时与多退化语音增强归口<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a>）；同时，若无参考裁判模型（CLAP / SAJ）面对冷门乐器或复杂混响失准（$\rho \to 0$），增大 $k$ 值会放大偏置并选出听感失真的候选。</p>
 </blockquote>
 <hr />
 <h2 id="sec-8-5">8.5 失效边界与 16 道练习（E08-01 ～ E08-16）</h2>
 <h3 id="sec-8-5-1">8.5.1 全章核心机制失效边界总表</h3>
 <p>在运行本章零 GPU 实验前，先用一张速查表收束四组核心机制的一句话可证伪失效边界与工程替代手段：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（机制模块 / 适用前提）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -936,26 +1155,26 @@ window.MathJax = {
 <tr>
 <td><strong>OT-CFM + AdaLN-Zero + Dual-CFG</strong></td>
 <td>$10\sim 25$ 步非自回归高保真音效与音乐生成</td>
-<td>引导权重 $w > 7$ 时潜向量越界触发 VAE 削波失真；超过 3 个精确重叠事件时易漏检倒序</td>
-<td>扫参锁定 $w \in [2.5, 5.0]$ 甜点区；接入 ThinkSound 思维链剧本或显式时间戳条件</td>
+<td>引导权重 $w_{\mathrm{cfg}} > 7$ 时潜向量越界触发 VAE 削波；超过 3 个精确重叠事件时易漏检倒序</td>
+<td>扫参锁定 $w_{\mathrm{cfg}} \in [2.5, 5.0]$ 甜点区；接入 ThinkSound 思维链剧本或显式时间戳，留意 <code>L17/L19</code> 许可</td>
 </tr>
 <tr>
 <td><strong>开环自回归全曲音乐 LM</strong></td>
 <td>歌词咬字强、风格多变的中短片段</td>
 <td>缺少段落锚点时拍速误差按<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 无界累积，超过 3 分钟后出现明显抢拍与调性漂移</td>
-<td>切换为混合 LM 蓝图规划 + 全局时间网格流匹配 DiT（ACE-Step 1.5 / DiffRhythm 2）</td>
+<td>切换为符号规划 MoT 或混合 LM+DiT（YuE2 / ACE-Step 1.5 / DiffRhythm 2 / StepAudio 3 Music）；规避 <code>L20</code> SongBloom 改许可风险</td>
 </tr>
 <tr>
-<td><strong>低帧率音频 MLLM 与 V2A/JAVG</strong></td>
+<td><strong>低帧率音乐 MLLM 与 V2A/JAVG</strong></td>
 <td>常规节奏乐曲理解与单镜头清晰音画同步</td>
 <td>$12.5\ \mathrm{Hz}$ 编码遇高速三十二分音符触发 $\ge 37\%$ 帧碰撞坍缩；反物理常识提示易屈服视觉先验</td>
-<td>融合符号乐谱条件或高帧率前端；配 25 FPS Synchformer + REPA 与音频汇聚词元</td>
+<td>融合符号乐谱或高帧率前端；配 25 FPS Synchformer + REPA + 缩放 RoPE 与音频汇聚词元，核查 <code>L10/L18</code> 商用限制</td>
 </tr>
 <tr>
 <td><strong>生成式双轨流匹配分离（SAM Audio）</strong></td>
 <td>离线多模态高精度声源分离与后期编辑</td>
-<td>$k=8$ 候选配 16 步中点 ODE 达 512 NFE 无法实时流式；裁判与听感失配（$\rho\approx 0$）时重排失效</td>
-<td>实时通话改用因果流式增强（第 14 章）；后制叠加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 硬守恒投影并人工抽检</td>
+<td>$k=8$ 候选配 16 步中点 ODE 达 512 NFE 无法实时流式；生成相移令原始 SI-SDR 失效且 $\rho\approx 0$ 时重排坍塌</td>
+<td>实时通话降噪改用<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a> 因果/生成式语音增强；后制叠加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 硬守恒投影并配 SAJ 评测</td>
 </tr>
 </tbody>
 </table></div>
@@ -965,7 +1184,7 @@ window.MathJax = {
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 </code></pre>
 <p>全部 16 道练习按基础建模与前沿音画/分离系统划分为两层，建议先掌握核心 DiT 与流匹配推导，再深入跨模态对齐与 SAM Audio 进阶题：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（练习分层 / 题号范围）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（练习分层 / 题号范围）"><table>
 <thead>
 <tr>
 <th scope="col">练习分层</th>
@@ -988,7 +1207,7 @@ window.MathJax = {
 </table></div>
 <p><a id="e08-01"></a></p>
 <h4 id="e08-01-heading">E08-01：DiT AdaLN-Zero 零初始化恒等映射与非零调制</h4>
-<p>在 $4\times 8$ 随机潜序列 $\mathbf{X}$（种子 $801$）与 $\tau = 0.35$ 对应的 $16$ 维正弦时间步嵌入 $\mathbf{c}_\tau$ 上运行单个 AdaLN-Zero DiT 块，满足<a class="eq-ref" href="#eq-8-1">式 (8-1)</a>～<code>(8-2)</code>。</p>
+<p>在 $4\times 8$ 随机潜序列 $\mathbf{X}$（种子 $801$）与 $\tau = 0.35$ 对应的 $16$ 维正弦时间步嵌入 $\mathbf{c}_\tau$ 上运行单个 AdaLN-Zero DiT 块，满足式 <a class="eq-ref" href="#eq-8-1">(8-1)</a>～<a class="eq-ref" href="#eq-8-2">(8-2)</a>。</p>
 <ol>
 <li>将调制层权重与偏置置零，验证输出相对输入的无穷范数误差，并在 $2\times 4$ 切片上用中心有限差分检验输入雅可比矩阵 $\partial \mathbf{Z}/\partial \mathbf{X}$ 与单位阵 $\mathbf{I}_8$ 的偏差。</li>
 <li>将调制权重改为标准差 $0.25$ 的随机初始化，测量条件输出位移 $\|\mathbf{Z} - \mathbf{X}\|_2$ 与注意力残差门控范数 $\|\boldsymbol{\alpha}_1\|_2$。</li>
@@ -1007,7 +1226,7 @@ window.MathJax = {
 <p>给定四维起点 $\mathbf{z}_0 = (1.0, 0.0, -0.8, 0.6)^\top$ 与终点 $\mathbf{z}_1 = (-0.5, 1.2, 0.9, -0.4)^\top$，对比<a class="eq-ref" href="#eq-8-5">式 (8-5)</a> 的 OT-CFM 直线流与三角弯曲 VP 轨迹 $\mathbf{z}(\tau) = \cos(\frac{\pi}{2}\tau)\mathbf{z}_0 + \sin(\frac{\pi}{2}\tau)\mathbf{z}_1$。按<a class="eq-ref" href="#eq-8-6">式 (8-6)</a> 计算两者曲折度 $\rho_{\mathrm{len}}$ 与速度曲率 $S_{\mathrm{curv}}$，并比较 Euler 与中点法（RK2）在 $1, 4, 16$ 步下的终点误差。</p>
 <p><strong>参考答案</strong>：OT-CFM 速度场为常向量 $\mathbf{z}_1 - \mathbf{z}_0$，实测曲折度 $\rho_{\mathrm{len}} = 1.000000$、速度曲率 $S_{\mathrm{curv}} = 0.0$，单步 Euler 积分误差即为精确 $0.0$。弯曲 VP 轨迹受弧线偏转影响，曲折度升至 $1.026693$，速度曲率达 $0.462397$。</p>
 <p>在弯曲轨迹上运行两类 ODE 求解器的终点 $L_2$ 误差如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（求解器与步数 / 弯曲 VP 终点 误差）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（求解器与步数 / 弯曲 VP 终点 误差）"><table>
 <thead>
 <tr>
 <th scope="col">求解器与步数</th>
@@ -1053,7 +1272,7 @@ window.MathJax = {
 </ol>
 <p><strong>参考答案</strong>：当 $w_1 = w_2 = 4.0$ 时，<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 中两项中间条件速度精确相消，相对单 CFG 的最大元素误差仅为 $4.44\times 10^{-16}$；当 $w_1 = w_2 = 1.0$ 时精确还原 $\mathbf{v}(\mathbf{c}_1, \mathbf{c}_2)$，误差仅 $5.55\times 10^{-17}$。因为每步需评估三路速度场而非两路，Dual-CFG 的单步计算开销为单 CFG 的 $3/2 = 1.5$ 倍。</p>
 <p>固定 $w_1 = 3.0$ 扫参第二模态引导强度 $w_2$，超出半径 $3.5$ 的削波失真变化如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（第二模态权重）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（第二模态权重）"><table>
 <thead>
 <tr>
 <th scope="col">第二模态权重 $w_2$</th>
@@ -1106,7 +1325,7 @@ $$</p>
 <p>反观符号 MIDI，大三和弦精确保持半音程 $[4, 7]$（即 $400$ 与 $700$ 音分）且不受帧率限制。因此专业乐理分析与高精度配器任务宜采用“低帧率音频 + 符号乐谱”互补双流。</p>
 <p><a id="e08-10"></a></p>
 <h4 id="e08-10-heading">E08-10：音画互相关起始点 DeSync 估计与非对称感知窗口</h4>
-<p>在 $100\ \mathrm{Hz}$ 网格（$3.0\ \mathrm{s}$）上生成 $4$ 个宽度 $15\ \mathrm{ms}$ 的高斯视觉撞击包络（位于 $0.50, 1.15, 1.80, 2.35\ \mathrm{s}$），并向音频包络注入 $6$ 组已知音画延迟 $\{-80, -30, 0, +40, +120, +200\}\ \mathrm{ms}$（正值表示声晚于画）。按<a class="eq-ref" href="#eq-8-14">式 (8-14)</a>～<code>(8-15)</code> 估计延迟并按<a class="eq-ref" href="#eq-8-12">式 (8-12)</a> 的 ITU-R BT.1359 容忍带 $[-45, +125]\ \mathrm{ms}$ 判定是否合格。</p>
+<p>在 $100\ \mathrm{Hz}$ 网格（$3.0\ \mathrm{s}$）上生成 $4$ 个宽度 $15\ \mathrm{ms}$ 的高斯视觉撞击包络（位于 $0.50, 1.15, 1.80, 2.35\ \mathrm{s}$），并向音频包络注入 $6$ 组已知音画延迟 $\{-80, -30, 0, +40, +120, +200\}\ \mathrm{ms}$（正值表示声晚于画）。按式 <a class="eq-ref" href="#eq-8-14">(8-14)</a>～<a class="eq-ref" href="#eq-8-15">(8-15)</a> 估计延迟并按<a class="eq-ref" href="#eq-8-12">式 (8-12)</a> 的 ITU-R BT.1359 容忍带 $[-45, +125]\ \mathrm{ms}$ 判定是否合格。</p>
 <p><strong>参考答案</strong>：互相关先以 $10\ \mathrm{ms}$ 粗步长锁定峰值索引 $k^*$，再借三点抛物线内插求得亚帧偏移 $\delta^*$。在全部 $6$ 组测试延迟上，估计值与真值的最大绝对误差仅为 $0.0112\ \mathrm{ms}$。</p>
 <p>依据<a class="eq-ref" href="#eq-8-12">式 (8-12)</a> 的人类感知容忍带 $[-45, +125]\ \mathrm{ms}$ 判定结果如下：</p>
 <ul>
@@ -1143,7 +1362,7 @@ $$</p>
 <p>可见高精度生成式分离在离线后期制作中表现卓越，但 $64$ NFE 的算力预算决定了它不适合超低延迟实时通话降噪。</p>
 <p><a id="e08-14"></a></p>
 <h4 id="e08-14-heading">E08-14：★ 双轨能量守恒投影审计与 SI-SDR 正尺度不变性</h4>
-<p>在 $16\ \mathrm{kHz}$ 下构造 $2{,}048$ 样点合成混音 $\mathbf{x}_{\mathrm{mix}} = \mathbf{s}_{\mathrm{tgt}} + \mathbf{s}_{\mathrm{res}}$（种子 $814$）：目标含 $330/660\ \mathrm{Hz}$ 谐波，残余含 $520\ \mathrm{Hz}$ 正弦与宽带噪声，并给出带串音和幅度偏差的无约束估计。按<a class="eq-ref" href="#eq-8-19">式 (8-19)</a>～<code>(8-21)</code> 核验：（1）将估计波形放大 $3.7\times$ 后的 SI-SDR 不变性；（2）施加守恒投影前后的相对混音误差与 SI-SDRi 增益。</p>
+<p>在 $16\ \mathrm{kHz}$ 下构造 $2{,}048$ 样点合成混音 $\mathbf{x}_{\mathrm{mix}} = \mathbf{s}_{\mathrm{tgt}} + \mathbf{s}_{\mathrm{res}}$（种子 $814$）：目标含 $330/660\ \mathrm{Hz}$ 谐波，残余含 $520\ \mathrm{Hz}$ 正弦与宽带噪声，并给出带串音和幅度偏差的无约束估计。按式 <a class="eq-ref" href="#eq-8-19">(8-19)</a>～<a class="eq-ref" href="#eq-8-21">(8-21)</a> 核验：（1）将估计波形放大 $3.7\times$ 后的 SI-SDR 不变性；（2）施加守恒投影前后的相对混音误差与 SI-SDRi 增益。</p>
 <p><strong>参考答案</strong>：按<a class="eq-ref" href="#eq-8-20">式 (8-20)</a>，将估计波形乘以正标量 $3.7$ 后分子分母同时乘以 $3.7^2$ 精确消去，实测 SI-SDR 变化量仅为 $3.62\times 10^{-13}\ \mathrm{dB}$，严格满足正尺度不变性。</p>
 <p>在混音能量守恒审计中，无约束双轨估计之和偏离原混音的相对 $L_2$ 误差为 $0.098479$；施加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 最小二乘守恒投影后，相对误差骤降至机器精度 $6.71\times 10^{-17}$，实现严格 $\tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}}$。同时，输入混音基线 SI-SDR 为 $1.007\ \mathrm{dB}$，投影后目标 SI-SDR 达 $16.618\ \mathrm{dB}$，净获 $+15.611\ \mathrm{dB}$ 的 SI-SDRi 提升。</p>
 <p>在影视母带单轨替换等严肃制作流中，叠加这一零参数线性投影可在不牺牲分离清晰度的前提下彻底消除能量增益漂移。</p>
@@ -1160,7 +1379,7 @@ $$</p>
 <h4 id="e08-16-heading">E08-16：★ 测试时 Best-of-$k$ 重排收益与裁判失配失效边界</h4>
 <p>在 $60$ 次重复采样（种子 $816$）上令候选真实质量服从 $Q \sim \mathcal{N}(10.0, 2.5^2)\ \mathrm{dB}$，比较等权校准裁判（CLAP 余弦 + SAJ 打分，与真实质量正相关）在 $k \in \{1, 2, 4, 8\}$ 下相对随机单抽的平均真实 SI-SDR 增益，并对比 $k = 8$ 时完全无关随机裁判的收益表现，验证<a class="eq-ref" href="#eq-8-22">式 (8-22)</a>。</p>
 <p><strong>参考答案</strong>：校准裁判在 $k$ 翻倍过程中展现出<a class="eq-ref" href="#eq-8-22">式 (8-22)</a> 预言的次线性单调收益：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（候选采样数 / 校准 CLAP+SAJ 重排增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（候选采样数 / 校准 CLAP+SAJ 重排增益）"><table>
 <thead>
 <tr>
 <th scope="col">候选采样数 $k$</th>
@@ -1201,40 +1420,57 @@ $$</p>
 <li>Ghosal, D., Majumder, N., Mehrish, A., &amp; Poria, S. (2023). <em>Text-to-Audio Generation using Instruction-Tuned LLM and Latent Diffusion Model</em> (Tango). <code>arXiv:2304.13731</code>.</li>
 <li>Majumder, N., Hung, C.-Y., Ghosal, D., et al. (2024). <em>Tango 2: Aligning Diffusion-based Text-to-Audio Generations through Direct Preference Optimization</em>. <code>arXiv:2404.09956</code>.</li>
 <li>Hung, C.-Y., Majumder, N., Kong, Z., et al. (2024). <em>TangoFlux: Super Fast and Faithful Text to Audio Generation with Flow Matching and Clap-Ranked Preference Optimization</em>. <code>arXiv:2412.21037</code>.</li>
-<li>Vyas, A., Shi, B., Le, M., et al. (2023). <em>Audiobox: Unified Audio Generation with Natural Language Prompts</em>. <code>arXiv:2312.15821</code>.</li>
+<li>Vyas, A., Shi, B., Le, M., et al. (2023). <em>Audiobox: Unified Audio Generation with Natural Language Prompts</em>. <code>arXiv:2312.15821</code>; Tjandra, A., Wu, Y.-C., et al. (2025). <em>Meta Audiobox Aesthetics: Unified Automatic Quality Assessment for Speech, Music, and Sound</em>. <code>arXiv:2502.05139</code>.</li>
 <li>Evans, Z., Carr, C., Taylor, J., Hawley, S. H., &amp; Pons, J. (2024). <em>Fast Timing-Conditioned Latent Audio Diffusion</em> (Stable Audio 1). <code>arXiv:2402.04825</code>.</li>
-<li>Evans, Z., Parker, J. D., Carr, C., et al. (2024). <em>Long-form Music Generation with Latent Diffusion</em> (Stable Audio 2) &amp; <em>Stable Audio Open</em>. <code>arXiv:2404.10301</code>; <code>arXiv:2407.14358</code>.</li>
-<li>Hai, J., Xu, Y., Zhang, H., et al. (2024). <em>EzAudio: Enhancing Text-to-Audio Generation with Efficient Diffusion Transformer</em>. <code>arXiv:2409.10819</code>.</li>
-<li>Tian, Z., Jin, Y., Liu, Z., et al. (2025). <em>AudioX: Diffusion Transformer for Anything-to-Audio Generation</em>. <code>arXiv:2503.10522</code>.</li>
-<li>Liu, H., Luo, J., et al. (2025). <em>ThinkSound: Chain-of-Thought Reasoning in Multimodal Large Language Models for Audio Generation and Editing</em>. <code>arXiv:2506.21448</code>.</li>
+<li>Evans, Z., Parker, J. D., Carr, C., et al. (2024). <em>Long-form Music Generation with Latent Diffusion</em> (Stable Audio 2) &amp; <em>Stable Audio Open</em>. <code>arXiv:2404.10301</code>; <code>arXiv:2407.14358</code>; Novack, Z., Evans, Z., Zukowski, Z., et al. (2025). <em>Fast Text-to-Audio Generation with Adversarial Post-Training</em> (Stable Audio Open Small). <code>arXiv:2505.08175</code>.</li>
+<li>Hai, J., Xu, Y., Zhang, H., et al. (2024). <em>EzAudio: Enhancing Text-to-Audio Generation with Efficient Diffusion Transformer</em>. <code>arXiv:2409.10819</code>; Ziv, A., Gat, I., Lan, G. L., et al. (2024). <em>Masked Audio Generation using a Single Non-Autoregressive Transformer</em> (MAGNeT). <code>arXiv:2401.04577</code>.</li>
+<li>Tian, Z., Liu, Z., Jin, Y., et al. (2025/2026). <em>AudioX: A Unified Framework for Anything-to-Audio Generation</em> &amp; <em>Audio-Omni: Extending Multi-modal Understanding to Versatile Audio Generation and Editing</em>. <code>arXiv:2503.10522</code>; <code>arXiv:2604.10708</code>; Sun, X., Dinkel, H., Li, G., et al. (2026). <em>MiDashengLM-Gen</em>. <code>arXiv:2608.11804</code>.</li>
+<li>Liu, H., Luo, K., Wang, J., et al. (2025). <em>ThinkSound: Chain-of-Thought Reasoning in Multimodal Large Language Models for Audio Generation and Editing</em>. <code>arXiv:2506.21448</code>.</li>
 <li>Agostinelli, A., Denk, T. I., Borsos, Z., et al. (2023). <em>MusicLM: Generating Music From Text</em>. <code>arXiv:2301.11325</code>.</li>
 <li>Copet, J., Kreuk, F., Gat, I., et al. (2023). <em>Simple and Controllable Music Generation</em> (MusicGen). <code>arXiv:2306.05284</code>.</li>
 <li>Tal, O., Ziv, A., Gat, I., Kreuk, F., &amp; Adi, Y. (2024). <em>Joint Audio and Symbolic Conditioning for Temporally Controlled Text-to-Music Generation</em> (JASCO). <code>arXiv:2406.10970</code>.</li>
-<li>Yuan, R., Lin, H., Guo, S., et al. (2025). <em>YuE: Scaling Open Foundation Models for Long-Form Music Generation</em>. <code>arXiv:2503.08638</code>.</li>
-<li>Gong, J., Zhao, S., Wang, S., et al. (2025/2026). <em>ACE-Step: A Step Towards Music Generation Foundation Model</em> &amp; <em>ACE-Step 1.5</em>. <code>arXiv:2506.00045</code>; <code>arXiv:2602.00744</code>.</li>
-<li>Ning, Z., Chen, H., Jiang, Y., et al. (2025). <em>DiffRhythm: Blazingly Fast and Embarrassingly Simple End-to-End Full-Length Song Generation</em> &amp; <em>DiffRhythm 2</em>. <code>arXiv:2503.01183</code>; <code>arXiv:2510.22950</code>.</li>
-<li>Lei, S., et al. (2025/2026). <em>LeVo: High-Quality Song Generation with Multi-Preference Alignment</em> &amp; <em>LeVo 2</em>. <code>arXiv:2506.07520</code>; <code>arXiv:2606.30642</code>.</li>
-<li>HeartMuLa Team (2026). <em>HeartMuLa: A Family of Open Sourced Music Foundation Models</em>. <code>arXiv:2601.10547</code>.</li>
+<li>Yuan, R., Lin, H., Guo, S., et al. (2025) &amp; Yuan, R., Pan, J., Jiang, J., et al. (2026). <em>YuE: Scaling Open Foundation Models for Long-Form Music Generation</em> &amp; <em>YuE2: Unifying Symbolic and Audio Music Generation at Frontier Quality</em>. <code>arXiv:2503.08638</code>; <code>arXiv:2609.33757</code>.</li>
+<li>Gong, J., Zhao, S., Wang, S., et al. (2025) &amp; Gong, J., Song, Y., Zhao, W., et al. (2026). <em>ACE-Step</em> &amp; <em>ACE-Step 1.5: Pushing the Boundaries of Open-Source Music Generation</em>. <code>arXiv:2506.00045</code>; <code>arXiv:2602.00744</code>.</li>
+<li>Ning, Z., Chen, H., Jiang, Y., et al. (2025) &amp; Jiang, Y., Chen, H., Ning, Z., et al. (2025). <em>DiffRhythm</em> &amp; <em>DiffRhythm 2: Efficient and High Fidelity Song Generation via Block Flow Matching</em>. <code>arXiv:2503.01183</code>; <code>arXiv:2510.22950</code>.</li>
+<li>Lei, S., Zhang, H., Wu, D., et al. (2025/2026). <em>LeVo</em> &amp; <em>LeVo 2</em>. <code>arXiv:2506.07520</code>; <code>arXiv:2606.30642</code>; Liu, Z., Ding, S., Zhang, Z., et al. (2025). <em>SongGen</em>. <code>arXiv:2502.13128</code>; Yang, C., Wang, S., Chen, H., et al. (2025). <em>SongBloom</em>. <code>arXiv:2506.07634</code>; Zhang, C., Ma, Y., Chen, Q., et al. (2025). <em>InspireMusic</em>. <code>arXiv:2503.00084</code>.</li>
+<li>Yang, D., Xie, Y., Yin, Y., et al. (2026). <em>HeartMuLa: A Family of Open Sourced Music Foundation Models</em>. <code>arXiv:2601.10547</code>; Feng, C., Wu, Z., Song, J., et al. (2026). <em>StepAudio 3 Music Technical Report</em>. <code>arXiv:2609.16034</code>.</li>
 <li>Li, Y., Yuan, R., Zhang, G., et al. (2023). <em>MERT: Acoustic Music Understanding Model with Large-Scale Self-supervised Training</em>. <code>arXiv:2306.00107</code>.</li>
 <li>Yuan, R., Lin, H., Wang, Y., et al. (2024). <em>ChatMusician: Understanding and Generating Music Intrinsically with LLM</em>. <code>arXiv:2402.16153</code>.</li>
 <li>Ghosh, S., Kong, Z., Kumar, S., et al. (2025). <em>Music-Flamingo: Scaling Music Understanding in Audio Language Models</em>. <code>arXiv:2511.10289</code>.</li>
-<li>Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., &amp; Mitsufuji, Y. (2024). <em>Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis</em> (MMAudio). <code>arXiv:2412.15322</code>.</li>
-<li>Iashin, V., Xie, W., Rahtu, E., &amp; Zisserman, A. (2024). <em>Synchformer: Efficient Synchronization from Sparse Cues</em>. <code>arXiv:2401.16423</code>.</li>
-<li>Tencent Hunyuan Team (2025). <em>HunyuanVideo-Foley: Multimodal Diffusion with Representation Alignment for High-Fidelity Foley Audio Generation</em>. <code>arXiv:2508.16930</code>.</li>
+<li>Zhang, Y., Gu, Y., Zeng, Y., et al. (2024). <em>FoleyCrafter</em>. <code>arXiv:2407.01494</code>; Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., &amp; Mitsufuji, Y. (2024). <em>Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis</em> (MMAudio). <code>arXiv:2412.15322</code>.</li>
+<li>Iashin, V., Xie, W., Rahtu, E., &amp; Zisserman, A. (2024). <em>Synchformer: Efficient Synchronization from Sparse Cues</em>. <code>arXiv:2401.16423</code>; Wang, J., Zeng, X., Qiang, C., et al. (2025). <em>Kling-Foley: Multimodal Diffusion Transformer for High-Quality Video-to-Audio Generation</em>. <code>arXiv:2506.19774</code>.</li>
+<li>Shan, S., Li, Q., Cui, Y., et al. (2025). <em>HunyuanVideo-Foley: Multimodal Diffusion with Representation Alignment for High-Fidelity Foley Audio Generation</em>. <code>arXiv:2508.16930</code>.</li>
 <li>Yu, S., Kwak, S., Jang, H., et al. (2024). <em>Representation Alignment for Generation: Training Diffusion Transformers Is Easier Than You Think</em> (REPA). <code>arXiv:2410.06940</code>.</li>
-<li>Low, C., Wang, W., et al. (2025). <em>Ovi: Twin Backbone Cross-Modal Fusion for Audio-Video Generation</em>. <code>arXiv:2510.01284</code>.</li>
-<li>Lightricks Team (2026). <em>LTX-2: Efficient Joint Audio-Video Foundation Generation</em>. <code>arXiv:2601.03233</code>.</li>
-<li>JavisVerse Team (2025/2026). <em>JavisDiT</em> &amp; <em>JavisDiT++: Joint Audio-Video Diffusion Transformer with Hierarchical Spatio-Temporal Synchronization</em>. <code>arXiv:2503.23377</code>; <code>arXiv:2602.19163</code>.</li>
-<li>OmniForcing Team (2026). <em>OmniForcing: Real-Time Streaming Joint Audio-Video Generation via Self-Forcing Distillation</em>. <code>arXiv:2603.11647</code>.</li>
+<li>Low, C., Wang, W., Katyal, C., et al. (2025). <em>Ovi: Twin Backbone Cross-Modal Fusion for Audio-Video Generation</em>. <code>arXiv:2510.01284</code>.</li>
+<li>HaCohen, Y., Brazowski, B., Chiprut, N., et al. (2026). <em>LTX-2: Efficient Joint Audio-Visual Foundation Model</em>. <code>arXiv:2601.03233</code>.</li>
+<li>Liu, K., Li, W., Chen, L., et al. (2025/2026). <em>JavisDiT</em> &amp; <em>JavisDiT++</em>. <code>arXiv:2503.23377</code>; <code>arXiv:2602.19163</code>.</li>
+<li>Su, Y., Li, Y., Xue, Z., et al. (2026). <em>OmniForcing: Unleashing Real-time Joint Audio-Visual Generation</em>. <code>arXiv:2603.11647</code>.</li>
 <li>Wang, Y., Ju, Z., Tan, X., et al. (2023). <em>AUDIT: Audio Editing by Following Instructions with Latent Diffusion Models</em>. <code>arXiv:2304.00830</code>.</li>
-<li>Liu, X., Kong, Q., Zhao, Y., et al. (2023). <em>Separate Anything You Describe</em> (AudioSep). <code>arXiv:2308.05037</code>.</li>
+<li>Liu, X., Kong, Q., Zhao, Y., et al. (2023). <em>Separate Anything You Describe</em> (AudioSep). <code>arXiv:2308.05037</code>; Ma, H., Peng, Z., Li, X., et al. (2024). <em>CLAPSep: Leveraging Contrastive Pre-trained Model for Multi-Modal Query-Conditioned Target Sound Extraction</em>. <code>arXiv:2402.17455</code>.</li>
 <li>Yuan, Y., Liu, X., Liu, H., Plumbley, M. D., &amp; Wang, W. (2024). <em>FlowSep: Language-Queried Sound Separation with Rectified Flow Matching</em>. <code>arXiv:2409.07614</code>.</li>
-<li>Meta AI (2025). <em>SAM Audio: Segment Anything in Audio</em>. <code>arXiv:2512.18099</code>.</li>
+<li>Shi, B., Tjandra, A., Hoffman, J., et al. (2025). <em>SAM Audio: Segment Anything in Audio</em>. <code>arXiv:2512.18099</code>.</li>
+<li>Huang, R., Huang, J., Yang, D., et al. (2023). <em>Make-An-Audio: Text-To-Audio Generation with Prompt-Enhanced Diffusion Models</em>. <code>arXiv:2301.12661</code>.</li>
+<li>Huang, J., Ren, Y., Huang, R., et al. (2023). <em>Make-An-Audio 2: Temporal-Enhanced Text-to-Audio Generation</em>. <code>arXiv:2305.18474</code>.</li>
+<li>Haji-Ali, M., Menapace, W., Siarohin, A., et al. (2024). <em>Taming Data and Transformers for Audio Generation</em> (GenAu). <code>arXiv:2406.19388</code>.</li>
+<li>Doh, S., Choi, K., Lee, J., &amp; Nam, J. (2023). <em>LP-MusicCaps: LLM-Based Pseudo Music Captioning</em>. <code>arXiv:2307.16372</code>.</li>
+<li>Liu, S., Hussain, A. S., Sun, C., &amp; Shan, Y. (2023). <em>Music Understanding LLaMA: Advancing Text-to-Music Generation with Question Answering and Captioning</em>. <code>arXiv:2308.11276</code>.</li>
+<li>Wu, J., Novack, Z., Namburi, A., et al. (2024). <em>Futga: Towards Fine-grained Music Understanding through Temporally-enhanced Generative Augmentation</em>. <code>arXiv:2407.20445</code>.</li>
+<li>Zhu, H., Zhou, Y., Chen, H., et al. (2025). <em>MuQ: Self-Supervised Music Representation Learning with Mel Residual Vector Quantization</em>. <code>arXiv:2501.01108</code>.</li>
+<li>Kwon, D., Wu, Q., Kuriya, S., et al. (2026). <em>MusTBench: Benchmarking and Advancing Temporal Grounding in Music LLMs</em>. <code>arXiv:2605.29300</code>.</li>
+<li>Wang, H., Ma, J., Pascual, S., et al. (2023). <em>V2A-Mapper: A Lightweight Solution for Vision-to-Audio Generation by Connecting Foundation Models</em>. <code>arXiv:2308.09300</code>.</li>
+<li>Xing, Y., He, Y., Tian, Z., et al. (2024). <em>Seeing and Hearing: Open-domain Visual-Audio Generation with Diffusion Latent Aligners</em>. <code>arXiv:2402.17723</code>.</li>
+<li>Chen, Z., Seetharaman, P., Russell, B., et al. (2024). <em>Video-Guided Foley Sound Generation with Multimodal Controls</em>. <code>arXiv:2411.17698</code>.</li>
+<li>Liang, Y., Chen, Z., Ding, C., &amp; Di, X. (2025). <em>DeepSound-V1: Start to Think Step-by-Step in the Audio Generation from Videos</em>. <code>arXiv:2503.22208</code>.</li>
+<li>Wang, D., Zuo, W., Li, A., et al. (2025). <em>UniVerse-1: Unified Audio-Video Generation via Stitching of Experts</em>. <code>arXiv:2509.06155</code>.</li>
+<li>Cui, Z., Liu, X., Fang, H., et al. (2026). <em>Do Joint Audio-Video Generation Models Understand Physics?</em> <code>arXiv:2605.07061</code>.</li>
+<li>Jia, Y., Chen, Y., Zhao, J., et al. (2024). <em>AudioEditor: A Training-Free Diffusion-Based Audio Editing Framework</em>. <code>arXiv:2409.12466</code>.</li>
+<li>Qiang, C., Yin, K., Wang, X., et al. (2025). <em>InstructAudio: Unified speech and music generation with natural language instruction</em>. <code>arXiv:2511.18487</code>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
     </footer>
   </main>
 </div>
@@ -1244,6 +1480,8 @@ $$</p>
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1276,11 +1514,11 @@ $$</p>
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1291,6 +1529,44 @@ $$</p>
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1325,12 +1601,19 @@ $$</p>
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1349,12 +1632,23 @@ $$</p>
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1372,6 +1666,60 @@ $$</p>
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1381,9 +1729,11 @@ $$</p>
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1423,7 +1773,7 @@ $$</p>
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1464,21 +1814,48 @@ $$</p>
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1498,5 +1875,240 @@ $$</p>
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 </script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

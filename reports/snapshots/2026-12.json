@@ -1,15 +1,18 @@
 {
-  "schema_version": "1.0.0",
-  "snapshot_date": "2026-12-07",
+  "schema_version": "1.1.0",
+  "snapshot_date": "2026-12-08",
   "currency": "USD",
-  "verification_policy": "Every numeric value is traced verbatim to a primary arXiv paper, official model card, vendor pricing page, or named public leaderboard snapshot verified on 2026-12-07. Unavailable cross-paper intersections are strictly null.",
+  "verification_policy": "Every numeric value is traced verbatim to a primary arXiv paper, official model card, vendor pricing page, or named public leaderboard snapshot verified on 2026-12-08 (Round A + Round B). Unavailable cross-paper intersections are strictly null; zero denylisted arXiv IDs.",
   "api_lifecycle_notices": [
     {
       "provider": "Hume AI",
-      "apis": ["EVI", "Octave TTS"],
+      "apis": [
+        "EVI",
+        "Octave TTS"
+      ],
       "status": "permanently_shutdown",
       "effective_date": "2026-11-13",
-      "note": "Historical reference only; unavailable for new production deployments."
+      "note": "Permanently shut down 2026-11-13 (12:01 a.m. EST); historical vendor-risk reference only."
     },
     {
       "provider": "Google DeepMind",
@@ -20,8 +23,48 @@
         "ttfa_s": 0.39,
         "tau_voice_v2_pct": 79.6,
         "approx_usd_per_min": 0.023,
-        "features": ["Proactive Video", "unified thinking_level"]
+        "context_window_in": 128000,
+        "context_window_out": 64000,
+        "features": [
+          "Proactive Video",
+          "unified 4-tier thinking_level (MINIMAL/LOW/MEDIUM/HIGH)",
+          "2000+ voices"
+        ]
       }
+    },
+    {
+      "provider": "Google DeepMind",
+      "apis": [
+        "gemini-3.8-live",
+        "gemini-3.8-live-extended-thinking",
+        "gemini-3.8-flash-tts",
+        "gemini-3.8-flash-lite-tts"
+      ],
+      "status": "active",
+      "release_date": "2026-09-15",
+      "highlights": {
+        "audio_in_usd_per_1m": 3.0,
+        "audio_out_usd_per_1m": 12.0,
+        "flash_tts_usd_per_1m_audio_out_thru_2026": 9.0,
+        "flash_tts_usd_per_1m_audio_out_from_2027": 18.0,
+        "flash_lite_tts_usd_per_1m_audio_out_thru_2026": 6.0,
+        "flash_lite_tts_usd_per_1m_audio_out_from_2027": 12.0,
+        "protocol_changes": [
+          "NON_BLOCKING function calling mandatory (blocking raises API error)",
+          "Track server_content.interaction_status (IN_PROGRESS vs IDLE) on extended-thinking",
+          "proactive_audio permanently enabled; legacy enable_affective_dialog removed"
+        ]
+      }
+    },
+    {
+      "provider": "Google DeepMind",
+      "apis": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-preview-native-audio-dialog"
+      ],
+      "status": "deprecated_auto_routed",
+      "effective_date": "2026-12-01",
+      "note": "gemini-2.5-flash auto-routed to gemini-3.5-flash-lite on 2026-12-01; gemini-2.5-flash-preview-native-audio-dialog shut down 2025-10-20."
     },
     {
       "provider": "OpenAI",
@@ -31,99 +74,903 @@
       "highlights": {
         "active_usd_per_min": 0.05,
         "standby_usd_per_min": 0.02,
-        "billing_unit": "per_session_minute"
+        "billing_unit": "per_session_minute",
+        "architecture": "Decoupled full-duplex voice frontend + pluggable backend LLM (e.g. GPT-6 Astra) + WebRTC Standby (session.idle_timeout_s 5-60 s)"
+      }
+    },
+    {
+      "provider": "Amazon Bedrock",
+      "api": "Nova 2.5 Sonic",
+      "status": "active",
+      "release_date": "2026-10-05",
+      "highlights": {
+        "context_window_tokens": 256000,
+        "max_output_tokens": 64000,
+        "languages": 7,
+        "audio_in_usd_per_1m": 3.0,
+        "audio_out_usd_per_1m": 12.0,
+        "note": "Same per-token rate as Nova 2 Sonic with expanded 256K context, async non-blocking tools, and tunable pause sensitivity."
+      }
+    },
+    {
+      "provider": "xAI",
+      "api": "Grok Voice 3.0 (grok-voice-think-fast-1.0)",
+      "status": "active",
+      "highlights": {
+        "usd_per_min": 0.08,
+        "tau3_voice_pct": 67.3,
+        "protocol": "OpenAI-Realtime-compatible WebSocket (wss://api.x.ai/v1/realtime)",
+        "features": [
+          "Zero Data Retention (ZDR)",
+          "DTMF telephony",
+          "Web/X Search + Remote MCP",
+          "20-25+ languages"
+        ]
+      }
+    },
+    {
+      "provider": "Mistral AI",
+      "api": "Voxtral 3 Stack",
+      "status": "active",
+      "release_date": "2026-10-20",
+      "highlights": {
+        "mini_transcribe_3_usd_per_min_low": 0.003,
+        "mini_transcribe_3_usd_per_min_high": 0.0035,
+        "small_transcribe_3_usd_per_min": 0.004,
+        "realtime_transcribe_3_usd_per_min": 0.008,
+        "mini_tts_3_usd_per_1m_chars_low": 13.0,
+        "mini_tts_3_usd_per_1m_chars_high": 14.3,
+        "features": [
+          "50+ STT langs",
+          "35+ TTS langs / ~90 ms TTFA",
+          "EU-hosted Voice Agent SDK"
+        ]
+      }
+    },
+    {
+      "provider": "ElevenLabs",
+      "apis": [
+        "Eleven v4 / v4 Turbo",
+        "Scribe v3 / Scribe v3 Live Medical"
+      ],
+      "status": "active",
+      "highlights": {
+        "languages": 90,
+        "v4_tts_usd_per_1k_chars": 0.08,
+        "v4_turbo_tts_usd_per_1k_chars": 0.04,
+        "scribe_v3_usd_per_audio_hr_low": 0.2,
+        "scribe_v3_usd_per_audio_hr_high": 0.38
       }
     },
     {
       "provider": "Meta",
-      "models": ["Llama 4 Scout", "Llama 4 Maverick"],
+      "models": [
+        "Llama 4 Scout",
+        "Llama 4 Maverick"
+      ],
       "status": "active_no_native_audio_input",
-      "note": "Open-weight releases do not include native audio input encoders."
+      "note": "Open-weight releases do not include native audio input encoders; cite official Meta Apr 2025 release blog/model card (prior arXiv submission was admin-removed)."
+    },
+    {
+      "provider": "Resemble AI",
+      "api": "Chatterbox (Open-Source Archive)",
+      "status": "archived_unmaintained",
+      "effective_date": "2026-08-01",
+      "note": "Retired research archive under MIT; architectural precursor to Chatterbox-Flash (arXiv:2605.30748)."
     }
   ],
   "sota_matrices": {
     "matrix_1_open_asr_leaderboard": {
       "protocol_8_elements": {
-        "dataset_and_split": "Hugging Face Open ASR Leaderboard 8 English datasets (AMI, Earnings22, GigaSpeech, LibriSpeech test-clean, LibriSpeech test-other, SPGISpeech, TED-LIUM v3, VoxPopuli)",
+        "dataset_and_split": "Explicitly version-split into (A) Legacy 8-Dataset HF Open ASR Suite (AMI, Earnings22, GigaSpeech, LibriSpeech test-clean/other, SPGISpeech, TED-LIUM v3, VoxPopuli) and (B) Revised 2026 9-Dataset Suite (v1.18.0, Dec 2026: 7 public sets incl. URGENT24 noisy track + 2 private Scripted/Conv sets)",
         "condition": "Short-form English transcription, standardized benchmark pipeline",
-        "config": "Model checkpoints as published on HF Open ASR Leaderboard / primary reports",
+        "config": "Published open-weight checkpoints and API baselines on HF Open ASR Leaderboard / primary reports",
         "metric_definition": "Avg WER (%, lower is better, Whisper English normalizer); RTFx (audio duration / compute time, higher is better)",
-        "baseline": "Whisper-large-v3 (7.44% WER, 145.51x RTFx) and Whisper-large-v3-turbo (7.83% WER, 200x RTFx)",
-        "stats_caveat": "Qwen3-ASR-1.7B average ranges 4.95-5.75% by normalizer variant; 5.59% is canonical Open ASR English average",
-        "hardware_context": "Single benchmark GPU per HF Open ASR harness (Qwen3-ASR-0.6B reports 2,000x RTFx at concurrency C=128)",
-        "sources": ["arXiv:2510.06961", "arXiv:2503.01743", "arXiv:2601.21337", "hf-audio/open_asr_leaderboard"]
+        "baseline": "Whisper-large-v3 (7.44% legacy 8-set / 8.24% revised 9-set WER) and Whisper-large-v3-turbo (7.83% legacy 8-set)",
+        "stats_caveat": "Never mix Legacy 8-set WER with Revised 2026 9-set (URGENT24 noisy) WER: adding URGENT24 shifts identical models up by +0.5 to +1.8 pp (e.g., Qwen3-ASR-1.7B 5.59% legacy -> 6.15% 9-set; Parakeet-TDT-0.6B v3 6.32% -> 6.95%). Granite Speech 5.0 TurboCTC Oct 2026 multilingual release hits 5.51% EN WER (7-set paper robust FT 5.72% @ 13,715x RTFx; EN-only v1 on Dec 2026 9-set w/ URGENT24 = 7.41% @ 21,435x on H200).",
+        "hardware_context": "Legacy harness: single A100/H100; Dec 2026 v1.18.0 pooled 7-set RTFx measured on 1xH200",
+        "sources": [
+          "arXiv:2510.06961",
+          "arXiv:2503.01743",
+          "arXiv:2601.21337",
+          "arXiv:2603.10420",
+          "arXiv:2609.20104",
+          "hf-audio/open_asr_leaderboard",
+          "CohereLabs/cohere-transcribe-2.0"
+        ]
       },
       "entries": [
-        {"model": "Qwen3-ASR-1.7B", "params": "1.7B", "architecture": "AuT Encoder / Qwen3 LLM", "avg_wer_pct": 5.59, "rtfx": null, "note": "30 languages + 22 Chinese dialects; 0.6B reaches 2,000x RTFx at C=128"},
-        {"model": "NVIDIA Canary-Qwen-2.5B", "params": "2.5B", "architecture": "FastConformer / Qwen LLM", "avg_wer_pct": 5.63, "rtfx": 418.28, "note": "Top LLM-hybrid in HF Open ASR paper"},
-        {"model": "IBM Granite-Speech-3.3-8B", "params": "8B", "architecture": "Conformer / Granite LLM", "avg_wer_pct": 5.85, "rtfx": 31.0, "note": "High accuracy LLM decoder, low throughput"},
-        {"model": "NVIDIA Parakeet-TDT-0.6B v2", "params": "0.6B", "architecture": "FastConformer / TDT", "avg_wer_pct": 6.05, "rtfx": 3386.02, "note": "English accuracy-speed Pareto leader (CC-BY-4.0 weights)"},
-        {"model": "Microsoft Phi-4-Multimodal", "params": "5.6B", "architecture": "Conformer / Phi-4 MoLoRA", "avg_wer_pct": 6.14, "rtfx": null, "note": "MIT license"},
-        {"model": "NVIDIA Parakeet-TDT-0.6B v3", "params": "0.6B", "architecture": "FastConformer / TDT", "avg_wer_pct": 6.32, "rtfx": 3332.74, "note": "Multilingual European expansion (CC-BY-4.0 weights)"},
-        {"model": "OpenAI Whisper-large-v3", "params": "1.55B", "architecture": "Whisper Transformer Enc-Dec", "avg_wer_pct": 7.44, "rtfx": 145.51, "note": "99-language MIT baseline"},
-        {"model": "OpenAI Whisper-large-v3-turbo", "params": "809M", "architecture": "32-enc / 4-dec Whisper", "avg_wer_pct": 7.83, "rtfx": 200.0, "note": "Distilled fast decoder baseline"}
+        {
+          "model": "Qwen3-ASR-1.7B",
+          "params": "1.7B",
+          "architecture": "AuT Encoder / Qwen3 LLM",
+          "avg_wer_pct": 5.59,
+          "rtfx": null,
+          "suite": "legacy_8set",
+          "note": "30 languages + 22 Chinese dialects; 6.15% on 9-set w/ URGENT24 (836x H200); 0.6B reaches 2,000x RTFx at C=128"
+        },
+        {
+          "model": "NVIDIA Canary-Qwen-2.5B",
+          "params": "2.5B",
+          "architecture": "FastConformer / Qwen LLM",
+          "avg_wer_pct": 5.63,
+          "rtfx": 418.28,
+          "suite": "legacy_8set",
+          "note": "Top LLM-hybrid in Legacy 8-set HF Open ASR paper (CC-BY-4.0 weights)"
+        },
+        {
+          "model": "IBM Granite-Speech-3.3-8B",
+          "params": "8B",
+          "architecture": "Conformer / Granite LLM",
+          "avg_wer_pct": 5.85,
+          "rtfx": 31.0,
+          "suite": "legacy_8set",
+          "note": "Legacy IBM LLM-ASR reference; superseded by Granite Speech 5.0 TurboCTC"
+        },
+        {
+          "model": "NVIDIA Parakeet-TDT-0.6B v2",
+          "params": "0.6B",
+          "architecture": "FastConformer / TDT",
+          "avg_wer_pct": 6.05,
+          "rtfx": 3386.02,
+          "suite": "legacy_8set",
+          "note": "Legacy 8-set English accuracy-speed Pareto leader (CC-BY-4.0 weights)"
+        },
+        {
+          "model": "Microsoft Phi-4-Multimodal",
+          "params": "5.6B",
+          "architecture": "Conformer / Phi-4 MoLoRA",
+          "avg_wer_pct": 6.14,
+          "rtfx": null,
+          "suite": "legacy_8set",
+          "note": "MIT license"
+        },
+        {
+          "model": "NVIDIA Parakeet-TDT-0.6B v3",
+          "params": "0.6B",
+          "architecture": "FastConformer / TDT",
+          "avg_wer_pct": 6.32,
+          "rtfx": 3332.74,
+          "suite": "legacy_8set",
+          "note": "Multilingual 25 EU langs (CC-BY-4.0 weights); 6.95% on 9-set w/ URGENT24 (14,320x H200)"
+        },
+        {
+          "model": "OpenAI Whisper-large-v3",
+          "params": "1.55B",
+          "architecture": "Conv1D + Whisper Transformer Enc-Dec",
+          "avg_wer_pct": 7.44,
+          "rtfx": 145.51,
+          "suite": "legacy_8set",
+          "note": "99-language MIT baseline (8.24% on 9-set w/ URGENT24)"
+        },
+        {
+          "model": "OpenAI Whisper-large-v3-turbo",
+          "params": "809M",
+          "architecture": "32-enc / 4-dec Whisper Transformer",
+          "avg_wer_pct": 7.83,
+          "rtfx": 200.0,
+          "suite": "legacy_8set",
+          "note": "Distilled fast decoder baseline"
+        }
       ],
+      "granite_speech_5_0_paper_7set": {
+        "source": "arXiv:2609.20104 (IBM Granite Speech 5.0 TurboCTC, Apache-2.0) + Oct 2026 7-language checkpoint release",
+        "metrics": "Paper 7-set public EN Open ASR avg WER (%) & H200 RTFx; separate from Legacy 8-set and Dec 2026 9-set URGENT24",
+        "entries": [
+          {
+            "model": "IBM Granite-Speech-5.0-470M-TurboCTC (Oct 2026 7-lang)",
+            "params": "470M",
+            "architecture": "Pyramidal Conformer / NAR CTC",
+            "en_avg_wer_pct": 5.51,
+            "rtfx_h200": 13715.0,
+            "license": "Apache-2.0",
+            "note": "7-language multilingual release; beats Granite 3.3-8B at 17x fewer params"
+          },
+          {
+            "model": "IBM Granite-Speech-5.0-470M-TurboCTC (Paper 7-set robust FT)",
+            "params": "470M",
+            "architecture": "Pyramidal Conformer / NAR CTC",
+            "en_avg_wer_pct": 5.72,
+            "rtfx_h200": 13715.0,
+            "license": "Apache-2.0",
+            "note": "arXiv:2609.20104 Table 1 (EN-v1 on Dec 2026 9-set w/ URGENT24 = 7.41% @ 21,435x H200)"
+          }
+        ]
+      },
+      "revised_2026_9set_with_urgent24": {
+        "source": "HF Open ASR Leaderboard v1.18.0 (2026-12-04) via CohereLabs/cohere-transcribe-2.0 model card",
+        "metrics": "Avg (9) = 7 public sets (AMI, E22, GigaSpeech, SPGI, URGENT24, Mons, VoxPopuli) + 2 private (Scripted, Conv.); RTFx on 1xH200",
+        "entries": [
+          {
+            "model": "cohere-transcribe-2.0",
+            "open": true,
+            "params": "2.0B",
+            "avg9_wer_pct": 4.97,
+            "avg7_wer_pct": 4.39,
+            "urgent24_wer_pct": 6.77,
+            "rtfx_h200": 8718,
+            "license": "Apache-2.0"
+          },
+          {
+            "model": "cohere-transcribe-2.0-nano",
+            "open": true,
+            "params": "450M",
+            "avg9_wer_pct": 5.77,
+            "avg7_wer_pct": 5.22,
+            "urgent24_wer_pct": 9.82,
+            "rtfx_h200": 20472,
+            "license": "Apache-2.0"
+          },
+          {
+            "model": "Nemotron-3.5-Transcribe-30B",
+            "open": true,
+            "params": "30B",
+            "avg9_wer_pct": 6.13,
+            "avg7_wer_pct": 5.51,
+            "urgent24_wer_pct": 10.94,
+            "rtfx_h200": 473,
+            "license": "NVIDIA"
+          },
+          {
+            "model": "Qwen3-ASR-1.7B",
+            "open": true,
+            "params": "1.7B",
+            "avg9_wer_pct": 6.15,
+            "avg7_wer_pct": 5.75,
+            "urgent24_wer_pct": 9.93,
+            "rtfx_h200": 836,
+            "license": "Apache-2.0"
+          },
+          {
+            "model": "parakeet-tdt-0.6b-v3",
+            "open": true,
+            "params": "0.6B",
+            "avg9_wer_pct": 6.95,
+            "avg7_wer_pct": 6.38,
+            "urgent24_wer_pct": 11.5,
+            "rtfx_h200": 14320,
+            "license": "CC-BY-4.0"
+          },
+          {
+            "model": "granite-5.0-470m-turboctc (EN-v1 on board)",
+            "open": true,
+            "params": "470M",
+            "avg9_wer_pct": 7.41,
+            "avg7_wer_pct": 6.84,
+            "urgent24_wer_pct": 11.79,
+            "rtfx_h200": 21435,
+            "license": "Apache-2.0"
+          },
+          {
+            "model": "Voxtral-Small-24B",
+            "open": true,
+            "params": "24B",
+            "avg9_wer_pct": 7.44,
+            "avg7_wer_pct": 6.9,
+            "urgent24_wer_pct": 12.34,
+            "rtfx_h200": 101,
+            "license": "Apache-2.0"
+          },
+          {
+            "model": "whisper-large-v3",
+            "open": true,
+            "params": "1.55B",
+            "avg9_wer_pct": 8.24,
+            "avg7_wer_pct": 7.84,
+            "urgent24_wer_pct": 13.73,
+            "rtfx_h200": 471,
+            "license": "MIT"
+          },
+          {
+            "model": "Voxtral Small Transcribe 3 (API)",
+            "open": false,
+            "params": null,
+            "avg9_wer_pct": 5.89,
+            "avg7_wer_pct": 5.31,
+            "urgent24_wer_pct": 9.83,
+            "rtfx_h200": null,
+            "license": "Commercial API"
+          },
+          {
+            "model": "ElevenLabs Scribe v3 (API)",
+            "open": false,
+            "params": null,
+            "avg9_wer_pct": null,
+            "avg7_wer_pct": 5.38,
+            "urgent24_wer_pct": 9.18,
+            "rtfx_h200": null,
+            "license": "Commercial API"
+          }
+        ]
+      },
       "same_harness_multilingual_qwen3_asr_tab3": {
         "source": "arXiv:2601.21337 Table 3",
         "metrics": "EN = WER (%), ZH = CER (%), lower is better",
         "entries": [
-          {"model": "Qwen3-ASR-1.7B", "open": true, "ls_clean_wer": 1.63, "ls_other_wer": 3.38, "gigaspeech_wer": 8.45, "cv_en_wer": 7.39, "fleurs_en_wer": 3.35, "mls_en_wer": 3.91, "aishell2_cer": 2.71, "speechio_cer": 2.88, "fleurs_zh_cer": 2.41, "cv_zh_cer": 5.35},
-          {"model": "Qwen3-ASR-0.6B", "open": true, "ls_clean_wer": 2.11, "ls_other_wer": 4.55, "gigaspeech_wer": 8.88, "cv_en_wer": 9.92, "fleurs_en_wer": 4.39, "mls_en_wer": 4.41, "aishell2_cer": 3.15, "speechio_cer": 3.44, "fleurs_zh_cer": 2.88, "cv_zh_cer": 6.89},
-          {"model": "Whisper-large-v3", "open": true, "ls_clean_wer": 1.51, "ls_other_wer": 3.97, "gigaspeech_wer": 9.76, "cv_en_wer": 9.90, "fleurs_en_wer": 4.08, "mls_en_wer": 7.91, "aishell2_cer": 5.06, "speechio_cer": 7.56, "fleurs_zh_cer": 4.09, "cv_zh_cer": 12.91},
-          {"model": "GPT-4o-Transcribe", "open": false, "ls_clean_wer": 1.39, "ls_other_wer": 3.75, "gigaspeech_wer": 25.50, "cv_en_wer": 9.08, "fleurs_en_wer": 2.40, "mls_en_wer": 5.12, "aishell2_cer": 4.24, "speechio_cer": 12.86, "fleurs_zh_cer": 2.44, "cv_zh_cer": 6.32},
-          {"model": "Gemini 2.5 Pro", "open": false, "ls_clean_wer": 2.89, "ls_other_wer": 3.56, "gigaspeech_wer": 9.37, "cv_en_wer": 14.49, "fleurs_en_wer": 2.94, "mls_en_wer": 3.68, "aishell2_cer": 11.62, "speechio_cer": 5.30, "fleurs_zh_cer": 2.71, "cv_zh_cer": 7.70},
-          {"model": "Doubao-ASR", "open": false, "ls_clean_wer": 2.78, "ls_other_wer": 5.70, "gigaspeech_wer": 9.55, "cv_en_wer": 13.78, "fleurs_en_wer": 6.31, "mls_en_wer": 7.09, "aishell2_cer": 2.85, "speechio_cer": 2.93, "fleurs_zh_cer": 2.69, "cv_zh_cer": 5.95}
+          {
+            "model": "Qwen3-ASR-1.7B",
+            "open": true,
+            "ls_clean_wer": 1.63,
+            "ls_other_wer": 3.38,
+            "gigaspeech_wer": 8.45,
+            "cv_en_wer": 7.39,
+            "fleurs_en_wer": 3.35,
+            "mls_en_wer": 3.91,
+            "aishell2_cer": 2.71,
+            "speechio_cer": 2.88,
+            "fleurs_zh_cer": 2.41,
+            "cv_zh_cer": 5.35
+          },
+          {
+            "model": "Qwen3-ASR-0.6B",
+            "open": true,
+            "ls_clean_wer": 2.11,
+            "ls_other_wer": 4.55,
+            "gigaspeech_wer": 8.88,
+            "cv_en_wer": 9.92,
+            "fleurs_en_wer": 4.39,
+            "mls_en_wer": 4.41,
+            "aishell2_cer": 3.15,
+            "speechio_cer": 3.44,
+            "fleurs_zh_cer": 2.88,
+            "cv_zh_cer": 6.89
+          },
+          {
+            "model": "Whisper-large-v3",
+            "open": true,
+            "ls_clean_wer": 1.51,
+            "ls_other_wer": 3.97,
+            "gigaspeech_wer": 9.76,
+            "cv_en_wer": 9.9,
+            "fleurs_en_wer": 4.08,
+            "mls_en_wer": 7.91,
+            "aishell2_cer": 5.06,
+            "speechio_cer": 7.56,
+            "fleurs_zh_cer": 4.09,
+            "cv_zh_cer": 12.91
+          },
+          {
+            "model": "GPT-4o-Transcribe",
+            "open": false,
+            "ls_clean_wer": 1.39,
+            "ls_other_wer": 3.75,
+            "gigaspeech_wer": 25.5,
+            "cv_en_wer": 9.08,
+            "fleurs_en_wer": 2.4,
+            "mls_en_wer": 5.12,
+            "aishell2_cer": 4.24,
+            "speechio_cer": 12.86,
+            "fleurs_zh_cer": 2.44,
+            "cv_zh_cer": 6.32
+          },
+          {
+            "model": "Gemini 2.5 Pro",
+            "open": false,
+            "ls_clean_wer": 2.89,
+            "ls_other_wer": 3.56,
+            "gigaspeech_wer": 9.37,
+            "cv_en_wer": 14.49,
+            "fleurs_en_wer": 2.94,
+            "mls_en_wer": 3.68,
+            "aishell2_cer": 11.62,
+            "speechio_cer": 5.3,
+            "fleurs_zh_cer": 2.71,
+            "cv_zh_cer": 7.7
+          },
+          {
+            "model": "Doubao-ASR",
+            "open": false,
+            "ls_clean_wer": 2.78,
+            "ls_other_wer": 5.7,
+            "gigaspeech_wer": 9.55,
+            "cv_en_wer": 13.78,
+            "fleurs_en_wer": 6.31,
+            "mls_en_wer": 7.09,
+            "aishell2_cer": 2.85,
+            "speechio_cer": 2.93,
+            "fleurs_zh_cer": 2.69,
+            "cv_zh_cer": 5.95
+          }
         ]
       },
       "same_harness_mandarin_4set_firered": {
-        "source": "arXiv:2501.14350 Table 1 (AISHELL-1 / AISHELL-2 / WenetSpeech-net / WenetSpeech-meeting avg CER %)",
+        "source": "arXiv:2501.14350 Table 1 & arXiv:2603.10420 (AISHELL-1 / AISHELL-2 / WenetSpeech-net / WenetSpeech-meeting avg CER %)",
         "entries": [
-          {"model": "FireRedASR2-LLM", "avg4_cer_pct": 2.89, "note": "Successor; 11.55% CER across 19 Chinese dialects"},
-          {"model": "FireRedASR-LLM (8.3B)", "avg4_cer_pct": 3.05, "breakdown": {"aishell1": 0.76, "aishell2": 2.15, "ws_net": 4.60, "ws_meeting": 4.67}},
-          {"model": "FireRedASR-AED (1.1B)", "avg4_cer_pct": 3.18, "breakdown": {"aishell1": 0.55, "aishell2": 2.52, "ws_net": 4.88, "ws_meeting": 4.76}},
-          {"model": "Seed-ASR (12B+)", "avg4_cer_pct": 3.33, "breakdown": {"aishell1": 0.68, "aishell2": 2.27, "ws_net": 4.66, "ws_meeting": 5.69}},
-          {"model": "SenseVoice-L (1.6B)", "avg4_cer_pct": 4.47, "breakdown": {"aishell1": 2.09, "aishell2": 3.04, "ws_net": 6.01, "ws_meeting": 6.73}},
-          {"model": "Paraformer-Large (0.2B)", "avg4_cer_pct": 4.56, "breakdown": {"aishell1": 1.68, "aishell2": 2.85, "ws_net": 6.74, "ws_meeting": 6.97}},
-          {"model": "Whisper-large-v3 (1.6B)", "avg4_cer_pct": 9.86, "breakdown": {"aishell1": 5.14, "aishell2": 4.96, "ws_net": 10.48, "ws_meeting": 18.87}}
+          {
+            "model": "FireRedASR2-LLM (FireRedASR2S)",
+            "avg4_cer_pct": 2.89,
+            "note": "arXiv:2603.10420; 11.55% CER across 19 Chinese dialects"
+          },
+          {
+            "model": "FireRedASR-LLM (8.3B)",
+            "avg4_cer_pct": 3.05,
+            "breakdown": {
+              "aishell1": 0.76,
+              "aishell2": 2.15,
+              "ws_net": 4.6,
+              "ws_meeting": 4.67
+            }
+          },
+          {
+            "model": "FireRedASR-AED (1.1B)",
+            "avg4_cer_pct": 3.18,
+            "breakdown": {
+              "aishell1": 0.55,
+              "aishell2": 2.52,
+              "ws_net": 4.88,
+              "ws_meeting": 4.76
+            }
+          },
+          {
+            "model": "Seed-ASR (12B+)",
+            "avg4_cer_pct": 3.33,
+            "breakdown": {
+              "aishell1": 0.68,
+              "aishell2": 2.27,
+              "ws_net": 4.66,
+              "ws_meeting": 5.69
+            }
+          },
+          {
+            "model": "SenseVoice-L (1.6B)",
+            "avg4_cer_pct": 4.47,
+            "breakdown": {
+              "aishell1": 2.09,
+              "aishell2": 3.04,
+              "ws_net": 6.01,
+              "ws_meeting": 6.73
+            }
+          },
+          {
+            "model": "Paraformer-Large (0.2B)",
+            "avg4_cer_pct": 4.56,
+            "breakdown": {
+              "aishell1": 1.68,
+              "aishell2": 2.85,
+              "ws_net": 6.74,
+              "ws_meeting": 6.97
+            }
+          },
+          {
+            "model": "Whisper-large-v3 (1.6B)",
+            "avg4_cer_pct": 9.86,
+            "breakdown": {
+              "aishell1": 5.14,
+              "aishell2": 4.96,
+              "ws_net": 10.48,
+              "ws_meeting": 18.87
+            }
+          }
         ]
       }
     },
     "matrix_2_seed_tts_and_emergent_tts": {
       "protocol_8_elements": {
-        "dataset_and_split": "Seed-TTS-Eval (test-en: 1,088 Common Voice EN utts; test-zh: ~2,000 DiDiSpeech-2 ZH utts; test-hard: 400 adversarial ZH utts) & EmergentTTS-Eval (1,645 complex prompts)",
-        "condition": "Zero-shot voice cloning from original raw prompt waveform",
-        "config": "Published base/RL checkpoints; 12.5Hz multi-codebook AR, flow matching DiT, and tokenizer-free latent DiT-AR",
+        "dataset_and_split": "Seed-TTS-Eval (test-en: 1,088 Common Voice EN utts; test-zh: ~2,000 DiDiSpeech-2 ZH utts; test-hard: 400 adversarial ZH utts), MiniMax Multilingual Testset (Fish Audio S2 / Voxtral TTS), EmergentTTS-Eval (1,645 complex prompts), plus CV3-Eval (arXiv:2505.17589) & InstructTTSEval (arXiv:2506.16381)",
+        "condition": "Zero-shot voice cloning from original raw prompt waveform; separate harnesses explicitly segregated",
+        "config": "Published base/RL checkpoints across AR, NAR flow matching, continuous-AR (CALM/VoxCPM2), and block diffusion",
         "metric_definition": "test-en WER (%) via Whisper-large-v3 (lower better); test-zh/hard CER (%) via Paraformer-zh (lower better); SIM-o (0-1 WavLM-large cosine vs ORIGINAL prompt, higher better)",
         "baseline": "Human ground truth (EN 2.14% / 0.734, ZH 1.26% / 0.755) & Seed-TTS proprietary baseline",
-        "stats_caveat": "CosyVoice 3 scores vary slightly across checkpoints/normalizers (0.71% ZH / 1.45% EN in Qwen3-TTS Tab. 5 vs 1.12%/2.22% 1.5B in VoxCPM repo); both preserved",
-        "hardware_context": "Qwen3-TTS-12Hz streaming TTFA = 97 ms (E2E); vLLM-Omni H100/H200 TTFA = 64 ms",
-        "sources": ["arXiv:2406.02430", "arXiv:2601.15621", "arXiv:2505.23009", "arXiv:2506.19441", "arXiv:2606.06928"]
+        "stats_caveat": "Clean Seed-TTS-Eval EN/ZH is near-saturated (< human GT); pair with CV3-Eval (9+ langs & dialects), EmergentTTS-Eval (prosody), InstructTTSEval (6,000 control cases), and TTSDS2. CosyVoice 3 scores vary slightly across checkpoints (0.71% ZH / 1.45% EN in Qwen3-TTS Tab. 5 vs 1.12%/2.22% 1.5B in VoxCPM repo).",
+        "hardware_context": "Qwen3-TTS-12Hz TTFA = 97 ms (vLLM-Omni H100/H200 = 64 ms); Pocket TTS CPU TTFA ~200 ms (6x-25x RT); Supertonic RTX 4090 RTF 0.02",
+        "sources": [
+          "arXiv:2406.02430",
+          "arXiv:2503.23108",
+          "arXiv:2505.17589",
+          "arXiv:2505.23009",
+          "arXiv:2506.16381",
+          "arXiv:2506.19441",
+          "arXiv:2509.06926",
+          "arXiv:2509.08753",
+          "arXiv:2511.05516",
+          "arXiv:2601.15621",
+          "arXiv:2603.08823",
+          "arXiv:2603.25551",
+          "arXiv:2604.15804",
+          "arXiv:2605.30748",
+          "arXiv:2606.06928"
+        ]
       },
       "seed_tts_eval": [
-        {"model": "Human (Ground Truth)", "open": null, "params": null, "en_wer_pct": 2.14, "en_sim_o": 0.734, "zh_cer_pct": 1.26, "zh_sim_o": 0.755, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "Seed-TTS", "open": false, "params": null, "en_wer_pct": 2.25, "en_sim_o": 0.762, "zh_cer_pct": 1.12, "zh_sim_o": 0.796, "hard_cer_pct": 7.59, "hard_sim_o": 0.776},
-        {"model": "MiniMax-Speech", "open": false, "params": null, "en_wer_pct": 1.65, "en_sim_o": 0.692, "zh_cer_pct": 0.83, "zh_sim_o": 0.783, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "Qwen3-TTS-12Hz-1.7B-Base", "open": true, "params": "1.7B", "en_wer_pct": 1.24, "en_sim_o": null, "zh_cer_pct": 0.77, "zh_sim_o": null, "hard_cer_pct": null, "hard_sim_o": null, "note": "Apache-2.0; 97 ms TTFA; SIM reported on 10-lang Tab. 6"},
-        {"model": "Qwen3-TTS-12Hz-0.6B-Base", "open": true, "params": "0.6B", "en_wer_pct": 1.32, "en_sim_o": null, "zh_cer_pct": 0.92, "zh_sim_o": null, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "Qwen3-TTS-25Hz-1.7B-Base", "open": true, "params": "1.7B", "en_wer_pct": 1.49, "en_sim_o": null, "zh_cer_pct": 1.10, "zh_sim_o": null, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "CosyVoice 3 (RL / Qwen3 Tab.5)", "open": true, "params": "0.5B-1.5B", "en_wer_pct": 1.45, "en_sim_o": 0.720, "zh_cer_pct": 0.71, "zh_sim_o": 0.781, "hard_cer_pct": 5.83, "hard_sim_o": 0.758, "note": "Apache-2.0; VoxCPM repo 1.5B harness: EN 2.22% / ZH 1.12%"},
-        {"model": "CosyVoice 2", "open": true, "params": "0.5B", "en_wer_pct": 2.57, "en_sim_o": 0.659, "zh_cer_pct": 1.45, "zh_sim_o": 0.757, "hard_cer_pct": 6.83, "hard_sim_o": 0.724},
-        {"model": "VoxCPM2 (48 kHz)", "open": true, "params": "2.0B", "en_wer_pct": 1.84, "en_sim_o": 0.753, "zh_cer_pct": 0.97, "zh_sim_o": 0.795, "hard_cer_pct": 8.13, "hard_sim_o": null, "note": "Apache-2.0 tokenizer-free 48 kHz latent DiT-AR"},
-        {"model": "F5-TTS", "open": true, "params": "0.3B", "en_wer_pct": 1.83, "en_sim_o": 0.647, "zh_cer_pct": 1.56, "zh_sim_o": 0.741, "hard_cer_pct": 8.67, "hard_sim_o": 0.713, "note": "MIT code but CC-BY-NC-4.0 weights via Emilia inheritance"},
-        {"model": "Spark-TTS", "open": true, "params": "0.5B", "en_wer_pct": 1.98, "en_sim_o": 0.573, "zh_cer_pct": 1.20, "zh_sim_o": 0.660, "hard_cer_pct": null, "hard_sim_o": null, "note": "CC-BY-NC-SA-4.0 weights"},
-        {"model": "IndexTTS 2", "open": true, "params": "1.5B", "en_wer_pct": 2.23, "en_sim_o": 0.706, "zh_cer_pct": 1.03, "zh_sim_o": 0.765, "hard_cer_pct": 7.12, "hard_sim_o": 0.755},
-        {"model": "MaskGCT", "open": true, "params": "~1B", "en_wer_pct": 2.62, "en_sim_o": 0.714, "zh_cer_pct": 2.27, "zh_sim_o": 0.774, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "FireRedTTS 2", "open": true, "params": null, "en_wer_pct": 1.95, "en_sim_o": null, "zh_cer_pct": 1.14, "zh_sim_o": null, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "VibeVoice-1.5B", "open": true, "params": "1.5B", "en_wer_pct": 3.04, "en_sim_o": 0.689, "zh_cer_pct": 1.16, "zh_sim_o": 0.744, "hard_cer_pct": null, "hard_sim_o": null},
-        {"model": "Llasa-8B (X-Codec2)", "open": true, "params": "8.0B", "en_wer_pct": 2.97, "en_sim_o": null, "zh_cer_pct": 1.59, "zh_sim_o": null, "hard_cer_pct": null, "hard_sim_o": null}
+        {
+          "model": "Human (Ground Truth)",
+          "open": null,
+          "params": null,
+          "en_wer_pct": 2.14,
+          "en_sim_o": 0.734,
+          "zh_cer_pct": 1.26,
+          "zh_sim_o": 0.755,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "Seed-TTS",
+          "open": false,
+          "params": null,
+          "en_wer_pct": 2.25,
+          "en_sim_o": 0.762,
+          "zh_cer_pct": 1.12,
+          "zh_sim_o": 0.796,
+          "hard_cer_pct": 7.59,
+          "hard_sim_o": 0.776
+        },
+        {
+          "model": "MiniMax-Speech",
+          "open": false,
+          "params": null,
+          "en_wer_pct": 1.65,
+          "en_sim_o": 0.692,
+          "zh_cer_pct": 0.83,
+          "zh_sim_o": 0.783,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "Qwen3.5-Omni-Plus",
+          "open": false,
+          "params": null,
+          "en_wer_pct": 1.26,
+          "en_sim_o": null,
+          "zh_cer_pct": 0.99,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "arXiv:2604.15804 Tab. 9"
+        },
+        {
+          "model": "Qwen3-TTS-12Hz-1.7B-Base",
+          "open": true,
+          "params": "1.7B",
+          "en_wer_pct": 1.24,
+          "en_sim_o": null,
+          "zh_cer_pct": 0.77,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "Apache-2.0; 97 ms TTFA; SIM reported on 10-lang Tab. 6"
+        },
+        {
+          "model": "Qwen3-TTS-12Hz-0.6B-Base",
+          "open": true,
+          "params": "0.6B",
+          "en_wer_pct": 1.32,
+          "en_sim_o": null,
+          "zh_cer_pct": 0.92,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "Qwen3-TTS-25Hz-1.7B-Base",
+          "open": true,
+          "params": "1.7B",
+          "en_wer_pct": 1.49,
+          "en_sim_o": null,
+          "zh_cer_pct": 1.1,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "Qwen3-Omni-30B-A3B",
+          "open": true,
+          "params": "30B-A3B",
+          "en_wer_pct": 1.39,
+          "en_sim_o": null,
+          "zh_cer_pct": 1.07,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "arXiv:2604.15804 Tab. 9"
+        },
+        {
+          "model": "CosyVoice 3 (RL / Qwen3 Tab.5)",
+          "open": true,
+          "params": "0.5B-1.5B",
+          "en_wer_pct": 1.45,
+          "en_sim_o": 0.72,
+          "zh_cer_pct": 0.71,
+          "zh_sim_o": 0.781,
+          "hard_cer_pct": 5.83,
+          "hard_sim_o": 0.758,
+          "note": "Apache-2.0; VoxCPM repo 1.5B harness: EN 2.22% / ZH 1.12%"
+        },
+        {
+          "model": "CosyVoice 2",
+          "open": true,
+          "params": "0.5B",
+          "en_wer_pct": 2.57,
+          "en_sim_o": 0.659,
+          "zh_cer_pct": 1.45,
+          "zh_sim_o": 0.757,
+          "hard_cer_pct": 6.83,
+          "hard_sim_o": 0.724
+        },
+        {
+          "model": "VoxCPM2 (48 kHz)",
+          "open": true,
+          "params": "2.0B",
+          "en_wer_pct": 1.84,
+          "en_sim_o": 0.753,
+          "zh_cer_pct": 0.97,
+          "zh_sim_o": 0.795,
+          "hard_cer_pct": 8.13,
+          "hard_sim_o": null,
+          "note": "Apache-2.0 tokenizer-free 48 kHz latent DiT-AR"
+        },
+        {
+          "model": "MingTok-Audio-TTS",
+          "open": true,
+          "params": null,
+          "en_wer_pct": 1.54,
+          "en_sim_o": 0.68,
+          "zh_cer_pct": 1.04,
+          "zh_sim_o": 0.75,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "arXiv:2511.05516 Tab. 3 (continuous 50 Hz MingTok-Audio)"
+        },
+        {
+          "model": "Voxtral-4B-TTS",
+          "open": true,
+          "params": "4.0B",
+          "en_wer_pct": 1.23,
+          "en_sim_o": 0.628,
+          "zh_cer_pct": null,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "arXiv:2603.25551 Tab. 4 (UTMOS 4.11; CC-BY-NC-4.0 weights L03)"
+        },
+        {
+          "model": "ZipVoice",
+          "open": true,
+          "params": "0.12B",
+          "en_wer_pct": 1.7,
+          "en_sim_o": 0.697,
+          "zh_cer_pct": null,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "arXiv:2605.30748 Tab. 1 (Emilia-trained weights L05)"
+        },
+        {
+          "model": "Chatterbox-Flash (PMI 8-step)",
+          "open": true,
+          "params": "0.5B",
+          "en_wer_pct": 1.96,
+          "en_sim_o": 0.704,
+          "zh_cer_pct": null,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "arXiv:2605.30748 Tab. 1-2 (block diffusion; streaming EN WER 1.73%, UTMOS 4.09)"
+        },
+        {
+          "model": "F5-TTS",
+          "open": true,
+          "params": "0.3B",
+          "en_wer_pct": 1.83,
+          "en_sim_o": 0.647,
+          "zh_cer_pct": 1.56,
+          "zh_sim_o": 0.741,
+          "hard_cer_pct": 8.67,
+          "hard_sim_o": 0.713,
+          "note": "MIT code but CC-BY-NC-4.0 weights via Emilia inheritance (L05)"
+        },
+        {
+          "model": "Spark-TTS",
+          "open": true,
+          "params": "0.5B",
+          "en_wer_pct": 1.98,
+          "en_sim_o": 0.573,
+          "zh_cer_pct": 1.2,
+          "zh_sim_o": 0.66,
+          "hard_cer_pct": null,
+          "hard_sim_o": null,
+          "note": "CC-BY-NC-SA-4.0 weights (L05)"
+        },
+        {
+          "model": "IndexTTS 2",
+          "open": true,
+          "params": "1.5B",
+          "en_wer_pct": 2.23,
+          "en_sim_o": 0.706,
+          "zh_cer_pct": 1.03,
+          "zh_sim_o": 0.765,
+          "hard_cer_pct": 7.12,
+          "hard_sim_o": 0.755
+        },
+        {
+          "model": "MaskGCT",
+          "open": true,
+          "params": "~1B",
+          "en_wer_pct": 2.62,
+          "en_sim_o": 0.714,
+          "zh_cer_pct": 2.27,
+          "zh_sim_o": 0.774,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "FireRedTTS 2",
+          "open": true,
+          "params": null,
+          "en_wer_pct": 1.95,
+          "en_sim_o": null,
+          "zh_cer_pct": 1.14,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "VibeVoice-1.5B",
+          "open": true,
+          "params": "1.5B",
+          "en_wer_pct": 3.04,
+          "en_sim_o": 0.689,
+          "zh_cer_pct": 1.16,
+          "zh_sim_o": 0.744,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        },
+        {
+          "model": "Llasa-8B (X-Codec2)",
+          "open": true,
+          "params": "8.0B",
+          "en_wer_pct": 2.97,
+          "en_sim_o": null,
+          "zh_cer_pct": 1.59,
+          "zh_sim_o": null,
+          "hard_cer_pct": null,
+          "hard_sim_o": null
+        }
+      ],
+      "minimax_multilingual_tts_fish_s2": {
+        "source": "arXiv:2603.08823 Table 3 (MiniMax Multilingual Testset WER %, lower is better)",
+        "entries": [
+          {
+            "model": "Fish Audio S2",
+            "zh_wer_pct": 2.65,
+            "en_wer_pct": 2.43,
+            "ja_wer_pct": 3.96,
+            "ko_wer_pct": 2.76,
+            "de_wer_pct": 2.22,
+            "es_wer_pct": 2.0,
+            "fr_wer_pct": 6.26,
+            "hard_zh_wer_pct": 9.1,
+            "hard_en_wer_pct": 4.4
+          },
+          {
+            "model": "Fish Audio S1",
+            "zh_wer_pct": 2.98,
+            "en_wer_pct": 3.0,
+            "ja_wer_pct": 4.54,
+            "ko_wer_pct": 3.19,
+            "de_wer_pct": 2.78,
+            "es_wer_pct": 2.84,
+            "fr_wer_pct": 8.15,
+            "hard_zh_wer_pct": 9.72,
+            "hard_en_wer_pct": 7.26
+          },
+          {
+            "model": "CosyVoice3-0.5B + DiffRO",
+            "zh_wer_pct": 2.89,
+            "en_wer_pct": 3.68,
+            "ja_wer_pct": 5.15,
+            "ko_wer_pct": 4.02,
+            "de_wer_pct": 4.51,
+            "es_wer_pct": 2.99,
+            "fr_wer_pct": 8.56,
+            "hard_zh_wer_pct": 8.26,
+            "hard_en_wer_pct": 7.6
+          },
+          {
+            "model": "CosyVoice3-1.5B + DiffRO",
+            "zh_wer_pct": 3.01,
+            "en_wer_pct": 3.71,
+            "ja_wer_pct": 5.27,
+            "ko_wer_pct": 4.01,
+            "de_wer_pct": 3.93,
+            "es_wer_pct": 3.26,
+            "fr_wer_pct": 8.09,
+            "hard_zh_wer_pct": 9.06,
+            "hard_en_wer_pct": 7.56
+          }
+        ]
+      },
+      "edge_and_expressive_tts_2026": [
+        {
+          "model": "Kyutai Pocket TTS (100M / 18.2M)",
+          "params": "100M (18.2M flagship micro)",
+          "harness": "LibriSpeech test-clean",
+          "en_wer_pct": 0.92,
+          "micro_18m_wer_pct": 0.85,
+          "utmos": 4.364,
+          "ttfa_ms": 200,
+          "cpu_rtfx": 6.0,
+          "license": "MIT code / CC-BY-4.0 gated weights",
+          "source": "arXiv:2509.06926 + kyutai-labs/pocket-tts"
+        },
+        {
+          "model": "Kyutai DSM-TTS (Long-form)",
+          "params": "750M",
+          "harness": "DSM long-form EN/FR dialogs+monologues",
+          "en_wer_pct": 1.72,
+          "fr_wer_pct": 2.96,
+          "license": "MIT/Apache-2.0 code / CC-BY-4.0 weights",
+          "source": "arXiv:2509.08753 Tab. 4"
+        },
+        {
+          "model": "SupertonicTTS / Supertonic-3",
+          "params": "44M (v1) / 99M (v3)",
+          "harness": "LibriSpeech-PC test-clean (v1) / 31 langs ONNX (v3)",
+          "en_wer_pct": 2.41,
+          "rtf_rtx4090": 0.02,
+          "mobile_rtf_range": "0.24-0.40",
+          "sr_khz": 44.1,
+          "license": "MIT code / BigScience Open RAIL-M weights (L22)",
+          "source": "arXiv:2503.23108"
+        },
+        {
+          "model": "Boson AI Higgs Audio v2 / Higgs TTS 3",
+          "params": "3B (v2) / ~4B (v3)",
+          "harness": "100+ languages conversational expressive TTS (25 Hz 8-RVQ)",
+          "en_wer_pct": null,
+          "license": "Higgs 2 Community (<100k AAU + Llama 3) / Higgs TTS 3 Research & NC + Creator Grant (L16)",
+          "source": "boson-ai/higgs-audio"
+        }
       ],
       "emergent_tts_eval_winrate_vs_gpt4o_mini_tts_alloy": [
-        {"model": "GPT-4o-audio-preview (Strong Prompt, Ballad)", "overall_pct": 65.17, "emotions_pct": 88.84, "paralinguistics_pct": 82.14, "questions_pct": 47.85, "syntactic_pct": null},
-        {"model": "GPT-4o-mini-tts (Strong Prompt)", "overall_pct": null, "emotions_pct": 56.00, "paralinguistics_pct": null, "questions_pct": null, "syntactic_pct": null, "note": "Baseline Alloy = 50.0% parity"},
-        {"model": "Qwen2.5-Omni (Chelsie, Strong Prompt)", "overall_pct": null, "emotions_pct": 41.60, "paralinguistics_pct": null, "questions_pct": 51.78, "syntactic_pct": null},
-        {"model": "MiniMax speech-02-hd", "overall_pct": null, "emotions_pct": 40.86, "paralinguistics_pct": null, "questions_pct": 47.32, "syntactic_pct": null},
-        {"model": "ElevenLabs Multilingual v2 (Brian/Bella)", "overall_pct": 35.53, "emotions_pct": 30.35, "paralinguistics_pct": 35.53, "questions_pct": 39.46, "syntactic_pct": 14.48},
-        {"model": "Sesame CSM-1B", "overall_pct": null, "emotions_pct": 15.96, "paralinguistics_pct": null, "questions_pct": 31.78, "syntactic_pct": null}
+        {
+          "model": "GPT-4o-audio-preview (Strong Prompt, Ballad)",
+          "overall_pct": 65.17,
+          "emotions_pct": 88.84,
+          "paralinguistics_pct": 82.14,
+          "questions_pct": 47.85,
+          "syntactic_pct": null
+        },
+        {
+          "model": "GPT-4o-mini-tts (Strong Prompt)",
+          "overall_pct": null,
+          "emotions_pct": 56.0,
+          "paralinguistics_pct": null,
+          "questions_pct": null,
+          "syntactic_pct": null,
+          "note": "Baseline Alloy = 50.0% parity"
+        },
+        {
+          "model": "Qwen2.5-Omni (Chelsie, Strong Prompt)",
+          "overall_pct": null,
+          "emotions_pct": 41.6,
+          "paralinguistics_pct": null,
+          "questions_pct": 51.78,
+          "syntactic_pct": null
+        },
+        {
+          "model": "MiniMax speech-02-hd",
+          "overall_pct": null,
+          "emotions_pct": 40.86,
+          "paralinguistics_pct": null,
+          "questions_pct": 47.32,
+          "syntactic_pct": null
+        },
+        {
+          "model": "ElevenLabs Multilingual v2 (Brian/Bella)",
+          "overall_pct": 35.53,
+          "emotions_pct": 30.35,
+          "paralinguistics_pct": 35.53,
+          "questions_pct": 39.46,
+          "syntactic_pct": 14.48
+        },
+        {
+          "model": "Sesame CSM-1B",
+          "overall_pct": null,
+          "emotions_pct": 15.96,
+          "paralinguistics_pct": null,
+          "questions_pct": 31.78,
+          "syntactic_pct": null
+        }
       ],
       "ttsds2_validation": {
         "source": "arXiv:2506.19441",
@@ -131,190 +978,1789 @@
         "human_ratings_min": 11000,
         "avg_spearman_rho": 0.67,
         "static_subjective_scores": [
-          {"model": "F5-TTS", "mos": 3.33, "mos_ci95": 0.14, "cmos_vs_gt": -0.34, "cmos_ci95": 0.18},
-          {"model": "MaskGCT", "mos": 3.28, "mos_ci95": 0.14, "cmos_vs_gt": -0.17, "cmos_ci95": 0.17},
-          {"model": "FishSpeech", "mos": 3.24, "mos_ci95": 0.15, "cmos_vs_gt": -0.43, "cmos_ci95": 0.21}
+          {
+            "model": "F5-TTS",
+            "mos": 3.33,
+            "mos_ci95": 0.14,
+            "cmos_vs_gt": -0.34,
+            "cmos_ci95": 0.18
+          },
+          {
+            "model": "MaskGCT",
+            "mos": 3.28,
+            "mos_ci95": 0.14,
+            "cmos_vs_gt": -0.17,
+            "cmos_ci95": 0.17
+          },
+          {
+            "model": "FishSpeech",
+            "mos": 3.24,
+            "mos_ci95": 0.15,
+            "cmos_vs_gt": -0.43,
+            "cmos_ci95": 0.21
+          }
         ]
+      },
+      "modern_tts_benchmark_notes": {
+        "cv3_eval": "arXiv:2505.17589 — in-the-wild zero-shot cloning across 9+ languages and Chinese dialects/accents",
+        "instruct_tts_eval": "arXiv:2506.16381 — 6,000 hierarchical natural-language TTS control cases (EN/ZH)"
       }
     },
     "matrix_3_neural_codec_reconstruction": {
       "protocol_8_elements": {
-        "dataset_and_split": "LibriSpeech test-clean (2,620 English read-speech utterances)",
-        "condition": "Zero-shot encode -> discrete token -> decode reconstruction",
-        "config": "Explicitly locks codebook count N_q, vocab size V, frame rate (Hz), and bitrate (kbps); Mimi reported across all 3 operating bitrates (6/8/16 codebooks)",
+        "dataset_and_split": "LibriSpeech test-clean (2,620 English read-speech utterances) for primary discrete table; CMU-Arctic (NeuCodec), Seed-ZH/EN (MingTok-Audio), and LibriTTS-clean-b (LongCat-Audio-Codec) cleanly segregated below",
+        "condition": "Zero-shot encode -> discrete/continuous bottleneck -> decode reconstruction",
+        "config": "Explicitly locks codebook count N_q, vocab size V, frame rate (Hz), and bitrate (kbps); NeuCodec verified 8D FSQ [4]*8 (4^8=65,536, 800 bps @ 50 Hz)",
         "metric_definition": "PESQ-WB (max 4.64), PESQ-NB (max 4.55), STOI (0-1), UTMOS (1-5), WavLM SIM (0-1 or 0-100%), dWER (%, lower better), MUSHRA (0-100)",
         "baseline": "Ground Truth (PESQ-WB 4.64, STOI 1.00, UTMOS 4.09, SIM 1.00, MUSHRA 91.84, HuBERT-L WER 1.96%)",
-        "stats_caveat": "Ultra-low-bitrate generative codecs (FocalCodec, ZipCodec) omit sample-aligned PESQ/STOI intentionally and report UTMOS/dWER/SIM",
-        "hardware_context": "Causal streaming frame latencies: Mimi/FocalCodec-S/Qwen-12Hz = 80 ms; ZipCodec = 160 ms; T-Mimi mobile CPU = 4.4 ms per 80 ms chunk (RTF 0.055)",
-        "sources": ["arXiv:2601.15621", "arXiv:2410.00037", "arXiv:2502.04128", "arXiv:2409.05377", "arXiv:2502.04465", "arXiv:2509.16195", "arXiv:2609.11642", "arXiv:2601.20094"]
+        "stats_caveat": "Ultra-low-bitrate generative codecs (FocalCodec collapsed to 2 Pareto anchors, ZipCodec, TaDiCodec) omit sample-aligned PESQ/STOI intentionally and report UTMOS/dWER/SIM",
+        "hardware_context": "Causal streaming frame latencies: Mimi/FocalCodec-S/Qwen-12Hz/MOSS-Audio-Tokenizer = 80 ms; ZipCodec = 160 ms; T-Mimi mobile CPU = 4.4 ms per 80 ms chunk (RTF 0.055)",
+        "sources": [
+          "arXiv:2410.00037",
+          "arXiv:2409.05377",
+          "arXiv:2502.04128",
+          "arXiv:2502.04465",
+          "arXiv:2508.16790",
+          "arXiv:2509.09550",
+          "arXiv:2509.16195",
+          "arXiv:2510.15227",
+          "arXiv:2511.05516",
+          "arXiv:2512.23808",
+          "arXiv:2601.15621",
+          "arXiv:2601.20094",
+          "arXiv:2602.10934",
+          "arXiv:2609.11642"
+        ]
       },
       "signal_and_perceptual_table": [
-        {"codec": "Ground Truth (Ref)", "causal": null, "sr_khz": 16, "frame_rate_hz": null, "bitrate_kbps": null, "pesq_wb": 4.64, "pesq_nb": 4.55, "stoi": 1.00, "utmos": 4.09, "sim": 1.00, "recon_wer_pct": 1.96, "mushra": 91.84},
-        {"codec": "Qwen-TTS-Tokenizer-12Hz (16-cb)", "causal": true, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 2.20, "pesq_wb": 3.21, "pesq_nb": 3.68, "stoi": 0.96, "utmos": 4.16, "sim": 0.95, "recon_wer_pct": null, "mushra": null},
-        {"codec": "Mimi (16-cb)", "causal": true, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 2.20, "pesq_wb": 2.88, "pesq_nb": 3.42, "stoi": 0.94, "utmos": 3.87, "sim": 0.87, "recon_wer_pct": null, "mushra": null},
-        {"codec": "Mimi (8-cb, Moshi default)", "causal": true, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 1.10, "pesq_wb": 2.26, "pesq_nb": null, "stoi": 0.90, "utmos": 3.50, "sim": 0.70, "recon_wer_pct": 6.91, "mushra": null},
-        {"codec": "Mimi (6-cb)", "causal": true, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 0.83, "pesq_wb": 1.99, "pesq_nb": 2.51, "stoi": 0.89, "utmos": 3.43, "sim": null, "recon_wer_pct": null, "mushra": 72.8},
-        {"codec": "FireRedTTS-2 Tokenizer", "causal": true, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 2.20, "pesq_wb": 2.73, "pesq_nb": 3.28, "stoi": 0.94, "utmos": 3.88, "sim": 0.87, "recon_wer_pct": null, "mushra": null},
-        {"codec": "X-Codec2 (FSQ 65536)", "causal": false, "sr_khz": 16, "frame_rate_hz": 50.0, "bitrate_kbps": 0.80, "pesq_wb": 2.44, "pesq_nb": 3.05, "stoi": 0.92, "utmos": 4.13, "sim": 0.82, "recon_wer_pct": 2.47, "mushra": null},
-        {"codec": "DualCodec 12.5Hz (6-cb)", "causal": false, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 0.93, "pesq_wb": 2.54, "pesq_nb": 3.11, "stoi": 0.92, "utmos": 4.11, "sim": null, "recon_wer_pct": null, "mushra": 88.2},
-        {"codec": "BigCodec (159M)", "causal": true, "sr_khz": 16, "frame_rate_hz": 80.0, "bitrate_kbps": 1.04, "pesq_wb": 2.68, "pesq_nb": 3.27, "stoi": 0.93, "utmos": null, "sim": 0.84, "recon_wer_pct": null, "mushra": 92.33},
-        {"codec": "EnCodec-6k (Baseline)", "causal": true, "sr_khz": 24, "frame_rate_hz": 75.0, "bitrate_kbps": 6.00, "pesq_wb": 2.72, "pesq_nb": 3.19, "stoi": 0.94, "utmos": null, "sim": 0.92, "recon_wer_pct": null, "mushra": 70.33},
-        {"codec": "DAC-4k (Baseline)", "causal": false, "sr_khz": 16, "frame_rate_hz": 50.0, "bitrate_kbps": 4.00, "pesq_wb": 2.59, "pesq_nb": 3.13, "stoi": 0.93, "utmos": null, "sim": 0.91, "recon_wer_pct": null, "mushra": null},
-        {"codec": "DAC-1k (Low-BR Baseline)", "causal": false, "sr_khz": 16, "frame_rate_hz": 50.0, "bitrate_kbps": 1.00, "pesq_wb": 1.25, "pesq_nb": 1.40, "stoi": 0.70, "utmos": null, "sim": 0.44, "recon_wer_pct": null, "mushra": null}
+        {
+          "codec": "Ground Truth (Ref)",
+          "causal": null,
+          "sr_khz": 16,
+          "frame_rate_hz": null,
+          "bitrate_kbps": null,
+          "pesq_wb": 4.64,
+          "pesq_nb": 4.55,
+          "stoi": 1.0,
+          "utmos": 4.09,
+          "sim": 1.0,
+          "recon_wer_pct": 1.96,
+          "mushra": 91.84
+        },
+        {
+          "codec": "Qwen-TTS-Tokenizer-12Hz (16-cb)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 2.2,
+          "pesq_wb": 3.21,
+          "pesq_nb": 3.68,
+          "stoi": 0.96,
+          "utmos": 4.16,
+          "sim": 0.95,
+          "recon_wer_pct": null,
+          "mushra": null
+        },
+        {
+          "codec": "Mimi (16-cb)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 2.2,
+          "pesq_wb": 2.88,
+          "pesq_nb": 3.42,
+          "stoi": 0.94,
+          "utmos": 3.87,
+          "sim": 0.87,
+          "recon_wer_pct": null,
+          "mushra": null
+        },
+        {
+          "codec": "Mimi (8-cb, Moshi default)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 1.1,
+          "pesq_wb": 2.26,
+          "pesq_nb": null,
+          "stoi": 0.9,
+          "utmos": 3.5,
+          "sim": 0.7,
+          "recon_wer_pct": 6.91,
+          "mushra": null
+        },
+        {
+          "codec": "Mimi (6-cb)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 0.83,
+          "pesq_wb": 1.99,
+          "pesq_nb": 2.51,
+          "stoi": 0.89,
+          "utmos": 3.43,
+          "sim": null,
+          "recon_wer_pct": null,
+          "mushra": 72.8
+        },
+        {
+          "codec": "FireRedTTS-2 Tokenizer",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 2.2,
+          "pesq_wb": 2.73,
+          "pesq_nb": 3.28,
+          "stoi": 0.94,
+          "utmos": 3.88,
+          "sim": 0.87,
+          "recon_wer_pct": null,
+          "mushra": null
+        },
+        {
+          "codec": "X-Codec2 (FSQ 65536)",
+          "causal": false,
+          "sr_khz": 16,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": 0.8,
+          "pesq_wb": 2.44,
+          "pesq_nb": 3.05,
+          "stoi": 0.92,
+          "utmos": 4.13,
+          "sim": 0.82,
+          "recon_wer_pct": 2.47,
+          "mushra": null
+        },
+        {
+          "codec": "DualCodec 12.5Hz (6-cb)",
+          "causal": false,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 0.93,
+          "pesq_wb": 2.54,
+          "pesq_nb": 3.11,
+          "stoi": 0.92,
+          "utmos": 4.11,
+          "sim": null,
+          "recon_wer_pct": null,
+          "mushra": 88.2
+        },
+        {
+          "codec": "BigCodec (159M)",
+          "causal": false,
+          "sr_khz": 16,
+          "frame_rate_hz": 80.0,
+          "bitrate_kbps": 1.04,
+          "pesq_wb": 2.68,
+          "pesq_nb": 3.27,
+          "stoi": 0.93,
+          "utmos": null,
+          "sim": 0.84,
+          "recon_wer_pct": null,
+          "mushra": 92.33
+        },
+        {
+          "codec": "EnCodec-6k (Baseline)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 75.0,
+          "bitrate_kbps": 6.0,
+          "pesq_wb": 2.72,
+          "pesq_nb": 3.19,
+          "stoi": 0.94,
+          "utmos": null,
+          "sim": 0.92,
+          "recon_wer_pct": null,
+          "mushra": 70.33,
+          "note": "24 kHz mono causal (strides 2,4,5,8); note 48 kHz stereo EnCodec is non-causal"
+        },
+        {
+          "codec": "DAC-4k (Baseline)",
+          "causal": false,
+          "sr_khz": 16,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": 4.0,
+          "pesq_wb": 2.59,
+          "pesq_nb": 3.13,
+          "stoi": 0.93,
+          "utmos": null,
+          "sim": 0.91,
+          "recon_wer_pct": null,
+          "mushra": null
+        },
+        {
+          "codec": "DAC-1k (Low-BR Baseline)",
+          "causal": false,
+          "sr_khz": 16,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": 1.0,
+          "pesq_wb": 1.25,
+          "pesq_nb": 1.4,
+          "stoi": 0.7,
+          "utmos": null,
+          "sim": 0.44,
+          "recon_wer_pct": null,
+          "mushra": null
+        }
+      ],
+      "librispeech_2026_transformer_codecs": [
+        {
+          "codec": "MOSS-Audio-Tokenizer (32-cb)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 4.0,
+          "pesq_wb": 3.69,
+          "pesq_nb": 3.95,
+          "stoi": 0.97,
+          "sim": 0.97,
+          "source": "arXiv:2602.10934",
+          "note": "1.6B pure causal Transformer, Apache-2.0"
+        },
+        {
+          "codec": "MOSS-Audio-Tokenizer (16-cb)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 2.0,
+          "pesq_wb": 3.41,
+          "pesq_nb": 3.78,
+          "stoi": 0.96,
+          "sim": 0.95,
+          "source": "arXiv:2602.10934",
+          "note": "Beats Qwen-12Hz at lower bitrate (2.0 vs 2.2 kbps)"
+        },
+        {
+          "codec": "MOSS-Audio-Tokenizer (8-cb)",
+          "causal": true,
+          "sr_khz": 24,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 1.0,
+          "pesq_wb": 2.87,
+          "pesq_nb": 3.38,
+          "stoi": 0.94,
+          "sim": 0.88,
+          "source": "arXiv:2602.10934",
+          "note": "1.0 kbps causal frontier"
+        },
+        {
+          "codec": "MOSS-Audio-Tokenizer-Nano (22M, 48k stereo, 16-cb)",
+          "causal": true,
+          "sr_khz": 48,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 2.0,
+          "pesq_wb": 2.89,
+          "pesq_nb": 3.4,
+          "stoi": 0.95,
+          "sim": 0.88,
+          "source": "arXiv:2602.10934",
+          "note": "22M compact 48 kHz stereo causal Transformer"
+        },
+        {
+          "codec": "Higgs Audio Tokenizer (8-cb)",
+          "causal": false,
+          "sr_khz": 24,
+          "frame_rate_hz": 25.0,
+          "bitrate_kbps": 2.0,
+          "pesq_wb": 3.11,
+          "pesq_nb": 3.59,
+          "stoi": 0.85,
+          "sim": 0.9,
+          "source": "MOSS HF LibriSpeech test-clean comparison"
+        },
+        {
+          "codec": "MiMo-Audio-Tokenizer (12-cb)",
+          "causal": false,
+          "sr_khz": 24,
+          "frame_rate_hz": 25.0,
+          "bitrate_kbps": 2.25,
+          "pesq_wb": 3.05,
+          "pesq_nb": 3.57,
+          "stoi": 0.95,
+          "sim": 0.89,
+          "source": "arXiv:2512.23808",
+          "note": "1.2B pure Transformer; 4-cb 0.85 kbps PESQ-WB 2.39"
+        },
+        {
+          "codec": "XY-Tokenizer (8-cb)",
+          "causal": false,
+          "sr_khz": 16,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 1.0,
+          "pesq_wb": 2.5,
+          "pesq_nb": 3.1,
+          "stoi": 0.92,
+          "sim": 0.85,
+          "source": "arXiv:2506.23325"
+        }
+      ],
+      "specialized_and_continuous_codecs_2026": [
+        {
+          "codec": "NeuCodec (8D FSQ [4]*8, 635M)",
+          "quantizer": "FSQ [4,4,4,4,4,4,4,4] (4^8=65536)",
+          "sr_khz": 24,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": 0.8,
+          "eval_set": "CMU-Arctic 24kHz",
+          "pesq": 2.04,
+          "stoi": 0.9,
+          "wer_pct": 2.6,
+          "enc_rtf": 0.018,
+          "license": "Apache-2.0 (CC-BY/CC0 corpora)",
+          "source": "arXiv:2509.09550 Tab. 2"
+        },
+        {
+          "codec": "Distill-NeuCodec (8D FSQ [4]*8, 42M)",
+          "quantizer": "FSQ [4,4,4,4,4,4,4,4] (4^8=65536)",
+          "sr_khz": 24,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": 0.8,
+          "eval_set": "CMU-Arctic 24kHz",
+          "pesq": 2.12,
+          "stoi": 0.91,
+          "wer_pct": 2.8,
+          "enc_rtf": 0.003,
+          "license": "Apache-2.0",
+          "source": "arXiv:2509.09550 Tab. 2"
+        },
+        {
+          "codec": "MingTok-Audio (Continuous Unified)",
+          "quantizer": "Continuous latent (no VQ)",
+          "sr_khz": 16,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": null,
+          "eval_set": "Seed-TTS-Eval EN / ZH",
+          "seed_en_pesq_wb": 4.04,
+          "seed_zh_pesq_wb": 4.21,
+          "seed_en_sim": 0.96,
+          "seed_en_stoi": 0.98,
+          "license": "MIT code / Apache-2.0 weights",
+          "source": "arXiv:2511.05516 Tab. 2"
+        },
+        {
+          "codec": "LongCat-Audio-Codec (2-cb 24kHz Stage-2)",
+          "quantizer": "Decoupled semantic + acoustic RVQ",
+          "sr_khz": 24,
+          "frame_rate_hz": 16.67,
+          "bitrate_kbps": null,
+          "eval_set": "LibriTTS testset-clean-b",
+          "sigmos": 3.35,
+          "utmos": 4.12,
+          "nisqa": 4.33,
+          "license": "MIT",
+          "source": "arXiv:2510.15227 Fig. 7"
+        }
       ],
       "ultra_low_bitrate_generative_codecs": [
-        {"codec": "FocalCodec @50", "causal": false, "frame_rate_hz": 50.0, "bitrate_kbps": 0.65, "utmos": 4.05, "dwer_pct": 2.18, "sim_pct": 97.4, "source": "arXiv:2502.04465"},
-        {"codec": "FocalCodec @25", "causal": false, "frame_rate_hz": 25.0, "bitrate_kbps": 0.33, "utmos": 4.14, "dwer_pct": 3.30, "sim_pct": 96.3, "source": "arXiv:2502.04465"},
-        {"codec": "FocalCodec @12.5", "causal": false, "frame_rate_hz": 12.5, "bitrate_kbps": 0.16, "utmos": 4.22, "dwer_pct": 7.94, "sim_pct": 93.9, "source": "arXiv:2502.04465"},
-        {"codec": "FocalCodec-S@50-65k", "causal": true, "algo_latency_ms": 80, "frame_rate_hz": 50.0, "bitrate_kbps": 0.80, "utmos": 3.85, "dwer_pct": 3.68, "sim_pct": 97.0, "source": "arXiv:2509.16195"},
-        {"codec": "FocalCodec-S@50-4k", "causal": true, "algo_latency_ms": 80, "frame_rate_hz": 50.0, "bitrate_kbps": 0.60, "utmos": 3.87, "dwer_pct": 4.39, "sim_pct": 96.3, "source": "arXiv:2509.16195"},
-        {"codec": "ZipCodec", "causal": true, "algo_latency_ms": 160, "frame_rate_hz": 6.25, "bitrate_kbps": 0.80, "utmos": 3.89, "dwer_pct": 2.83, "sim_pct": null, "source": "arXiv:2609.11642"}
+        {
+          "codec": "TaDiCodec (Text-aware Diffusion)",
+          "causal": false,
+          "frame_rate_hz": 6.25,
+          "bitrate_kbps": 0.0875,
+          "utmos": null,
+          "dwer_pct": null,
+          "sim_pct": null,
+          "source": "arXiv:2508.16790",
+          "note": "87.5 bps ultra-low-bitrate diffusion speech tokenizer"
+        },
+        {
+          "codec": "FocalCodec @12.5 (Offline Anchor)",
+          "causal": false,
+          "frame_rate_hz": 12.5,
+          "bitrate_kbps": 0.16,
+          "utmos": 4.22,
+          "dwer_pct": 7.94,
+          "sim_pct": 93.9,
+          "source": "arXiv:2502.04465"
+        },
+        {
+          "codec": "FocalCodec-S@50-65k (Causal 80 ms Anchor)",
+          "causal": true,
+          "algo_latency_ms": 80,
+          "frame_rate_hz": 50.0,
+          "bitrate_kbps": 0.8,
+          "utmos": 3.85,
+          "dwer_pct": 3.68,
+          "sim_pct": 97.0,
+          "source": "arXiv:2509.16195"
+        },
+        {
+          "codec": "ZipCodec (Causal 160 ms)",
+          "causal": true,
+          "algo_latency_ms": 160,
+          "frame_rate_hz": 6.25,
+          "bitrate_kbps": 0.8,
+          "utmos": 3.89,
+          "dwer_pct": 2.83,
+          "sim_pct": null,
+          "source": "arXiv:2609.11642"
+        }
       ]
     },
     "matrix_4_audio_understanding_and_reasoning": {
       "protocol_8_elements": {
-        "dataset_and_split": "MMAU (test-mini 1,000 / v05.15.25 noted), MMAU-Pro (5,305), MMAR (1,000), VoiceBench (6,783), Big-Bench Audio (1,000 S2T/S2S)",
-        "condition": "Audio-only understanding and multi-step acoustic reasoning (direct vs +Think tagged per cell)",
+        "dataset_and_split": "MMAU (test-mini 1,000 / v05.15.25 noted), MMAU-Pro (5,305), MMAR (1,000), MMSU (5,000), VoiceBench (6,783), Big-Bench Audio (1,000 S2T/S2S)",
+        "condition": "Audio-only understanding and multi-step acoustic reasoning (direct vs +Think / +Captioner tagged per row)",
         "config": "Frontier closed APIs and open-weight 7B-33B Audio/Omni LMs",
         "metric_definition": "Accuracy (%) or VoiceBench 0-100 composite (higher better)",
         "baseline": "Qwen2-Audio-Instruct (2024 AIR-Bench Chat 6.93/10) & Step-Audio 2 (Big-Bench Audio S2T 59.1%)",
-        "stats_caveat": "MMAU original test-mini and revised v05.15.25 differ by up to ~5-6 pp on identical checkpoints (e.g. Qwen2.5-Omni-7B: 65.6% orig vs 71.0-71.5% v05.15.25)",
+        "stats_caveat": "MMAU original test-mini and revised v05.15.25 differ by up to ~5-6 pp on identical checkpoints (e.g. Qwen2.5-Omni-7B: 65.6% orig vs 71.0-71.5% v05.15.25). Step-Audio-R1.5 (32B) weights are closed.",
         "hardware_context": "Offline / API inference",
-        "sources": ["arXiv:2410.19168", "arXiv:2508.13992", "arXiv:2505.13032", "arXiv:2410.17196", "arXiv:2511.15848", "arXiv:2509.17765", "arXiv:2507.08128", "arXiv:2512.23808", "arXiv:2604.15804"]
+        "sources": [
+          "arXiv:2410.19168",
+          "arXiv:2508.13992",
+          "arXiv:2505.13032",
+          "arXiv:2506.04779",
+          "arXiv:2410.17196",
+          "arXiv:2508.03983",
+          "arXiv:2511.15848",
+          "arXiv:2509.17765",
+          "arXiv:2507.08128",
+          "arXiv:2512.20156",
+          "arXiv:2512.23808",
+          "arXiv:2604.10905",
+          "arXiv:2604.15804",
+          "arXiv:2604.25719"
+        ]
       },
       "entries": [
-        {"model": "Qwen3.5-Omni-Plus", "open": false, "mmau_pct": 82.2, "mmau_split": "test-mini (Qwen3.5 Tab.5)", "mmau_pro_pct": null, "mmar_pct": 80.0, "voicebench": 93.1, "bba_s2t_pct": null},
-        {"model": "Gemini 3.1 Pro (Preview)", "open": false, "mmau_pct": 81.1, "mmau_split": "test-mini (Qwen3.5 Tab.5)", "mmau_pro_pct": 72.2, "mmar_pct": 83.7, "voicebench": 88.9, "bba_s2t_pct": null},
-        {"model": "Qwen3.5-Omni-Flash", "open": false, "mmau_pct": 80.4, "mmau_split": "test-mini (Qwen3.5 Tab.5)", "mmau_pro_pct": null, "mmar_pct": 74.0, "voicebench": 87.8, "bba_s2t_pct": null},
-        {"model": "Gemini 3 Pro", "open": false, "mmau_pct": 78.9, "mmau_split": "Step-R1 Tab.1", "mmau_pro_pct": null, "mmar_pct": null, "voicebench": null, "bba_s2t_pct": 92.1},
-        {"model": "Step-Audio-R1", "open": true, "mmau_pct": 77.7, "mmau_split": "Step-R1 Tab.1", "mmau_pro_pct": null, "mmar_pct": null, "voicebench": null, "bba_s2t_pct": 98.7},
-        {"model": "Qwen3-Omni-30B-A3B-Thinking", "open": true, "mmau_pct": 77.6, "mmau_split": "v05.15.25", "mmau_pro_pct": null, "mmar_pct": 66.4, "voicebench": 89.5, "bba_s2t_pct": null},
-        {"model": "Gemini 2.5 Pro", "open": false, "mmau_pct": 77.4, "mmau_split": "Step-R1 Tab.1", "mmau_pro_pct": null, "mmar_pct": 74.7, "voicebench": 89.6, "bba_s2t_pct": 96.1},
-        {"model": "Qwen3-Omni-30B-A3B-Instruct", "open": true, "mmau_pct": 76.5, "mmau_split": "v05.15.25", "mmau_pro_pct": 62.9, "mmar_pct": null, "voicebench": 85.5, "bba_s2t_pct": null},
-        {"model": "Audio Flamingo 3 (7B, +Think)", "open": true, "mmau_pct": 74.26, "mmau_split": "test-mini +Think", "mmau_pro_pct": 51.7, "mmar_pct": 60.1, "voicebench": null, "bba_s2t_pct": null},
-        {"model": "GPT-4o Audio (2412)", "open": false, "mmau_pct": 72.9, "mmau_split": "MiMo Tab.", "mmau_pro_pct": 67.4, "mmar_pct": 63.5, "voicebench": 86.8, "bba_s2t_pct": 60.2},
-        {"model": "MiMo-Audio-7B-Instruct", "open": true, "mmau_pct": 81.68, "mmau_split": "v05.15.25 test-mini (orig 59.2)", "mmau_pro_pct": 56.8, "mmar_pct": null, "voicebench": null, "bba_s2t_pct": 72.9},
-        {"model": "Kimi-Audio-7B-Instruct", "open": true, "mmau_pct": 68.20, "mmau_split": "own report", "mmau_pro_pct": 48.3, "mmar_pct": null, "voicebench": 76.93, "bba_s2t_pct": 59.4},
-        {"model": "Qwen2.5-Omni-7B", "open": true, "mmau_pct": 65.60, "mmau_split": "own report (v05.15.25: 71.0-71.5)", "mmau_pro_pct": 52.2, "mmar_pct": 56.7, "voicebench": 74.12, "bba_s2t_pct": 54.2},
-        {"model": "DeSTA2.5-Audio (8B)", "open": true, "mmau_pct": 66.00, "mmau_split": "own Tab. II", "mmau_pro_pct": null, "mmar_pct": null, "voicebench": null, "bba_s2t_pct": null}
+        {
+          "model": "Qwen3.5-Omni-Plus",
+          "open": false,
+          "mmau_pct": 82.2,
+          "mmau_split": "test-mini (Qwen3.5 Tab.5)",
+          "mmau_pro_pct": null,
+          "mmar_pct": 80.0,
+          "mmsu_pct": 82.8,
+          "voicebench": 93.1,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.15804 Tab. 5; RUL-MuchoMusic 72.4%, WildSpeech-Bench 75.4"
+        },
+        {
+          "model": "Gemini 3.1 Pro (Preview)",
+          "open": false,
+          "mmau_pct": 81.1,
+          "mmau_split": "test-mini (Qwen3.5 Tab.5)",
+          "mmau_pro_pct": 72.2,
+          "mmar_pct": 83.7,
+          "mmsu_pct": 81.3,
+          "voicebench": 88.9,
+          "bba_s2t_pct": null
+        },
+        {
+          "model": "Qwen3.5-Omni-Flash",
+          "open": false,
+          "mmau_pct": 80.4,
+          "mmau_split": "test-mini (Qwen3.5 Tab.5)",
+          "mmau_pro_pct": null,
+          "mmar_pct": 74.0,
+          "mmsu_pct": 72.2,
+          "voicebench": 87.8,
+          "bba_s2t_pct": null
+        },
+        {
+          "model": "Gemini 3 Pro",
+          "open": false,
+          "mmau_pct": 78.9,
+          "mmau_split": "Step-R1 Tab.1",
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": 92.1
+        },
+        {
+          "model": "Step-Audio-R1.5 (32B, Closed Weights)",
+          "open": false,
+          "mmau_pct": 77.9,
+          "mmau_split": "Step-R1.5 Tab.1",
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": 98.3,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.25719; 8-bench avg 77.97, Audio MultiChallenge 41.15%; Audio RLHF escaping RLVR trap; weights closed"
+        },
+        {
+          "model": "Fun-Audio-Chat-30B-A3B",
+          "open": true,
+          "mmau_pct": 77.9,
+          "mmau_split": "Fun-Audio-Chat Tab.3",
+          "mmau_pro_pct": 59.9,
+          "mmar_pct": null,
+          "mmsu_pct": 70.1,
+          "voicebench": 85.63,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2512.20156 (Apache-2.0, 5 Hz dual-res; OpenAudioBench 80.59, Speech-BFCL single 92.21%)"
+        },
+        {
+          "model": "Step-Audio-R1",
+          "open": true,
+          "mmau_pct": 77.7,
+          "mmau_split": "Step-R1 Tab.1",
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": 98.7
+        },
+        {
+          "model": "Qwen3-Omni-30B-A3B-Thinking",
+          "open": true,
+          "mmau_pct": 77.6,
+          "mmau_split": "v05.15.25",
+          "mmau_pro_pct": null,
+          "mmar_pct": 66.4,
+          "mmsu_pct": null,
+          "voicebench": 89.5,
+          "bba_s2t_pct": null
+        },
+        {
+          "model": "Gemini 2.5 Pro",
+          "open": false,
+          "mmau_pct": 77.4,
+          "mmau_split": "Step-R1 Tab.1",
+          "mmau_pro_pct": null,
+          "mmar_pct": 74.7,
+          "mmsu_pct": null,
+          "voicebench": 89.6,
+          "bba_s2t_pct": 96.1
+        },
+        {
+          "model": "Fun-Audio-Chat-8B",
+          "open": true,
+          "mmau_pct": 76.6,
+          "mmau_split": "Fun-Audio-Chat Tab.3",
+          "mmau_pro_pct": 58.0,
+          "mmar_pct": null,
+          "mmsu_pct": 67.8,
+          "voicebench": 83.21,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2512.20156 (Apache-2.0, 5 Hz; OpenAudioBench 76.61, Speech-BFCL single 92.73%)"
+        },
+        {
+          "model": "Qwen3-Omni-30B-A3B-Instruct",
+          "open": true,
+          "mmau_pct": 76.5,
+          "mmau_split": "v05.15.25",
+          "mmau_pro_pct": 62.9,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": 85.5,
+          "bba_s2t_pct": null
+        },
+        {
+          "model": "Audio Flamingo Next (AF-Next-Captioner)",
+          "open": true,
+          "mmau_pct": 75.76,
+          "mmau_split": "v05.15.25 test",
+          "mmau_pro_pct": 58.7,
+          "mmar_pct": 63.0,
+          "mmsu_pct": 63.3,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.10905 (MMAU-Pro 58.7 is AF-Next-Think; NVIDIA OneWay NC license)"
+        },
+        {
+          "model": "Audio Flamingo Next (AF-Next-Instruct)",
+          "open": true,
+          "mmau_pct": 74.2,
+          "mmau_split": "v05.15.25 test",
+          "mmau_pro_pct": 56.9,
+          "mmar_pct": 59.7,
+          "mmsu_pct": 59.4,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2604.10905 (VoiceBench AlpacaEval 4.43, CommonEval 3.96, OpenBookQA 80.9%)"
+        },
+        {
+          "model": "Audio Flamingo 3 (7B, +Think)",
+          "open": true,
+          "mmau_pct": 74.26,
+          "mmau_split": "test-mini +Think",
+          "mmau_pro_pct": 51.7,
+          "mmar_pct": 60.1,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null
+        },
+        {
+          "model": "GPT-4o Audio (2412)",
+          "open": false,
+          "mmau_pct": 72.9,
+          "mmau_split": "MiMo Tab.",
+          "mmau_pro_pct": 67.4,
+          "mmar_pct": 63.5,
+          "mmsu_pct": null,
+          "voicebench": 86.8,
+          "bba_s2t_pct": 60.2
+        },
+        {
+          "model": "MiMo-Audio-7B-Instruct",
+          "open": true,
+          "mmau_pct": 81.68,
+          "mmau_split": "v05.15.25 test-mini (orig 59.2)",
+          "mmau_pro_pct": 56.8,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": 72.9
+        },
+        {
+          "model": "Kimi-Audio-7B-Instruct",
+          "open": true,
+          "mmau_pct": 68.2,
+          "mmau_split": "own report",
+          "mmau_pro_pct": 48.3,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": 76.93,
+          "bba_s2t_pct": 59.4
+        },
+        {
+          "model": "MiDashengLM-7B",
+          "open": true,
+          "mmau_pct": 66.3,
+          "mmau_split": "MiDashengLM Tab.12",
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2508.03983 (Apache-2.0, 5 Hz Dasheng; MuChoMusic 71.35%, MECAT 57.53, AudioCaps FENSE 62.18)"
+        },
+        {
+          "model": "Qwen2.5-Omni-7B",
+          "open": true,
+          "mmau_pct": 65.6,
+          "mmau_split": "own report (v05.15.25: 71.0-71.5)",
+          "mmau_pro_pct": 52.2,
+          "mmar_pct": 56.7,
+          "mmsu_pct": null,
+          "voicebench": 74.12,
+          "bba_s2t_pct": 54.2
+        },
+        {
+          "model": "DeSTA2.5-Audio (8B)",
+          "open": true,
+          "mmau_pct": 66.0,
+          "mmau_split": "own Tab. II",
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null
+        }
       ]
     },
     "matrix_5_full_duplex_and_voice_agent": {
       "protocol_8_elements": {
-        "dataset_and_split": "Full-Duplex-Bench v1/v1.5/v3, VoiceAgentBench (>6,000 queries), Tau3-Voice (Retail/Airline/Telecom), Big-Bench Audio S2S",
+        "dataset_and_split": "Full-Duplex-Bench v1/v1.5/v2/v3, HumDial-FDBench, DuplexSLA-Bench (2,100), AnchorSpeech, TickTock-Bench, VoiceAgentBench (>6,000 queries), Tau3-Voice (Retail/Airline/Telecom EN + 6-lang split)",
         "condition": "Dual-channel real-time full-duplex interaction and voice tool-calling under disfluencies",
-        "config": "Native S2S, Moshi-derived duplex models, and cascaded Whisper+LLM+TTS baselines",
+        "config": "Native S2S, Moshi-derived duplex models, modular voice orchestrators (Ava Zero), and cascaded baselines",
         "metric_definition": "Pause/BC TOR (lower better), Smooth/Interrupt TOR (higher better), Latency (s, lower better), Pass@1 & Tool/Param Filling (%, higher better)",
         "baseline": "dGSLM (FDB v1) & Cascaded Whisper+GPT-4o+TTS (FDB v3: 45.0% Pass@1; Tau3-Voice: 31.2%)",
-        "stats_caveat": "Mind the Gap! (arXiv:2502.15919) is ACL 2025 Talk Arena analysis; CAVA (SALT-NLP/CAVA) is a separate non-arXiv evaluation suite",
-        "hardware_context": "PersonaPlex smooth turn latency = 0.070 s; NemotronLabs VoiceChat on H100; gemini-4-live TTFA = 0.39 s",
-        "sources": ["arXiv:2503.04721", "arXiv:2602.06053", "arXiv:2609.21967", "arXiv:2604.04847", "arXiv:2510.07978", "arXiv:2603.13686", "arXiv:2502.15919"]
+        "stats_caveat": "Mind the Gap! (arXiv:2502.15919) is ACL 2025 Talk Arena analysis; CAVA (SALT-NLP/CAVA) is a separate non-arXiv suite. Ava Zero scores 91.0% on EN 3-domain Tau3-Voice vs 86.0% on 6-language multilingual split.",
+        "hardware_context": "PersonaPlex smooth turn latency = 0.070 s; NemotronLabs VoiceChat (OpenMDW v1.1) on H100; gemini-4-live TTFA = 0.39 s",
+        "sources": [
+          "arXiv:2502.15919",
+          "arXiv:2503.04721",
+          "arXiv:2507.23159",
+          "arXiv:2510.07838",
+          "arXiv:2510.07978",
+          "arXiv:2602.06053",
+          "arXiv:2603.13686",
+          "arXiv:2604.04847",
+          "arXiv:2604.21406",
+          "arXiv:2605.20755",
+          "arXiv:2609.05592",
+          "arXiv:2609.14005",
+          "arXiv:2609.21967",
+          "arXiv:2609.29217",
+          "arXiv:2611.06982"
+        ]
       },
       "full_duplex_bench_v1_v15": [
-        {"model": "dGSLM (Baseline)", "pause_tor_synth": 0.934, "pause_tor_candor": 0.935, "bc_tor": 0.691, "smooth_tor": 0.975, "smooth_lat_s": 0.352, "interrupt_tor": 0.917, "interrupt_gpt4o": 0.201, "interrupt_lat_s": 2.531},
-        {"model": "Moshi (7B)", "pause_tor_synth": 0.985, "pause_tor_candor": 0.980, "bc_tor": 1.000, "smooth_tor": 0.941, "smooth_lat_s": 0.265, "interrupt_tor": 1.000, "interrupt_gpt4o": 0.765, "interrupt_lat_s": 0.257},
-        {"model": "Freeze-Omni", "pause_tor_synth": 0.642, "pause_tor_candor": 0.481, "bc_tor": 0.636, "smooth_tor": 0.336, "smooth_lat_s": 0.953, "interrupt_tor": 0.867, "interrupt_gpt4o": 3.615, "interrupt_lat_s": 1.409},
-        {"model": "Gemini Live (v1 baseline)", "pause_tor_synth": 0.255, "pause_tor_candor": 0.310, "bc_tor": 0.091, "smooth_tor": 0.655, "smooth_lat_s": 1.301, "interrupt_tor": 0.891, "interrupt_gpt4o": 3.376, "interrupt_lat_s": 1.183},
-        {"model": "NVIDIA PersonaPlex", "pause_tor_synth": 0.584, "pause_tor_candor": 0.662, "bc_tor": 0.327, "smooth_tor": 0.992, "smooth_lat_s": 0.070, "interrupt_tor": 1.000, "interrupt_gpt4o": 4.210, "interrupt_lat_s": 0.400, "fdb15_bc_through_pct": 41.8},
-        {"model": "NVIDIA NemotronLabs VoiceChat (11B)", "pause_tor_synth": 0.153, "pause_tor_candor": 0.255, "bc_tor": null, "smooth_tor": 0.820, "smooth_lat_s": 0.448, "interrupt_tor": 1.000, "interrupt_gpt4o": 4.330, "interrupt_lat_s": 0.480, "fdb15_bc_resumption_pct": 93.0}
+        {
+          "model": "dGSLM (Baseline)",
+          "pause_tor_synth": 0.934,
+          "pause_tor_candor": 0.935,
+          "bc_tor": 0.691,
+          "smooth_tor": 0.975,
+          "smooth_lat_s": 0.352,
+          "interrupt_tor": 0.917,
+          "interrupt_gpt4o": 0.201,
+          "interrupt_lat_s": 2.531
+        },
+        {
+          "model": "Moshi (7B)",
+          "pause_tor_synth": 0.985,
+          "pause_tor_candor": 0.98,
+          "bc_tor": 1.0,
+          "smooth_tor": 0.941,
+          "smooth_lat_s": 0.265,
+          "interrupt_tor": 1.0,
+          "interrupt_gpt4o": 0.765,
+          "interrupt_lat_s": 0.257
+        },
+        {
+          "model": "Freeze-Omni",
+          "pause_tor_synth": 0.642,
+          "pause_tor_candor": 0.481,
+          "bc_tor": 0.636,
+          "smooth_tor": 0.336,
+          "smooth_lat_s": 0.953,
+          "interrupt_tor": 0.867,
+          "interrupt_gpt4o": 3.615,
+          "interrupt_lat_s": 1.409
+        },
+        {
+          "model": "Gemini Live (v1 baseline)",
+          "pause_tor_synth": 0.255,
+          "pause_tor_candor": 0.31,
+          "bc_tor": 0.091,
+          "smooth_tor": 0.655,
+          "smooth_lat_s": 1.301,
+          "interrupt_tor": 0.891,
+          "interrupt_gpt4o": 3.376,
+          "interrupt_lat_s": 1.183
+        },
+        {
+          "model": "NVIDIA PersonaPlex",
+          "pause_tor_synth": 0.584,
+          "pause_tor_candor": 0.662,
+          "bc_tor": 0.327,
+          "smooth_tor": 0.992,
+          "smooth_lat_s": 0.07,
+          "interrupt_tor": 1.0,
+          "interrupt_gpt4o": 4.21,
+          "interrupt_lat_s": 0.4,
+          "fdb15_bc_through_pct": 41.8
+        },
+        {
+          "model": "NVIDIA NemotronLabs VoiceChat (11B)",
+          "pause_tor_synth": 0.153,
+          "pause_tor_candor": 0.255,
+          "bc_tor": null,
+          "smooth_tor": 0.82,
+          "smooth_lat_s": 0.448,
+          "interrupt_tor": 1.0,
+          "interrupt_gpt4o": 4.33,
+          "interrupt_lat_s": 0.48,
+          "fdb15_bc_resumption_pct": 93.0,
+          "license": "OpenMDW License Agreement v1.1"
+        }
+      ],
+      "full_duplex_2026_frontier": [
+        {
+          "model": "DuplexSLA (~7B, 160 ms 3-channel)",
+          "arxiv_id": "2605.20755",
+          "benchmark": "DuplexSLA-Bench (2,100 cases)",
+          "tool_acc_pct": 85.56,
+          "tool_lat_s": 0.64,
+          "bc_acc_pct": 98.33,
+          "note": "4.3x faster than cascaded baseline (91.33% @ 2.77 s); zero external VAD"
+        },
+        {
+          "model": "AdaptDuplex (Qwen3-Omni + logit bias)",
+          "arxiv_id": "2609.29217",
+          "benchmark": "FDB v1 / HumDial-FDBench",
+          "interrupt_tor": 0.985,
+          "interrupt_lat_s": 0.131,
+          "humdial_final_range": "69.6-72.9",
+          "note": "Training-free runtime latency-vs-interruption control via protocol tokens"
+        },
+        {
+          "model": "Self-Listening (LoopSpeech / Qwen2.5-Omni)",
+          "arxiv_id": "2609.05592",
+          "benchmark": "AnchorSpeech / FDB v1.5",
+          "anchorspeech_acc_pct": 73.0,
+          "baseline_acc_pct": 7.8,
+          "note": "+65.2 pp gain feeding actually played audio back into causal timeline; beats GPT-Realtime-2.1 by >29 pp"
+        },
+        {
+          "model": "Speculative Listening (Lossless Silence Draft)",
+          "arxiv_id": "2611.06982",
+          "benchmark": "TickTock-Bench (8 tasks)",
+          "silence_consistency_pct": 95.3,
+          "speak_speedup_x": "2.6-2.8",
+          "tool_speedup_x": 23.4,
+          "decoding_delay_reduction_pct": 73.0,
+          "note": "Training-free lossless verification; max real-time lag cut -94.4%"
+        },
+        {
+          "model": "StepAudio 3 Realtime",
+          "arxiv_id": "2609.14005",
+          "benchmark": "Audio MultiChallenge / Listen-Converse-Think-Act",
+          "audio_multichallenge_pct": 49.3,
+          "note": "Continuous listen-converse-think-act native full-duplex model"
+        }
       ],
       "full_duplex_bench_v3": [
-        {"model": "GPT-Realtime", "pass1": 0.600, "tool_selection": 0.876, "arg_acc": 0.680, "resp_quality": 0.792, "task_lat_s": 6.89, "interruption_rate_pct": 13.5, "turn_take_rate_pct": 96.0},
-        {"model": "Gemini Live 3.1", "pass1": 0.540, "tool_selection": 0.817, "arg_acc": 0.588, "resp_quality": 0.718, "task_lat_s": 4.25, "interruption_rate_pct": 19.2, "turn_take_rate_pct": 78.0},
-        {"model": "Gemini Live 2.5", "pass1": 0.490, "tool_selection": 0.786, "arg_acc": 0.593, "resp_quality": 0.554, "task_lat_s": 7.26, "interruption_rate_pct": 14.1, "turn_take_rate_pct": 92.0},
-        {"model": "Cascaded (Whisper+GPT-4o+TTS)", "pass1": 0.450, "tool_selection": 0.803, "arg_acc": 0.562, "resp_quality": 0.600, "task_lat_s": 10.12, "interruption_rate_pct": 33.0, "turn_take_rate_pct": 100.0},
-        {"model": "Grok", "pass1": 0.430, "tool_selection": 0.797, "arg_acc": 0.542, "resp_quality": 0.617, "task_lat_s": 6.65, "interruption_rate_pct": 25.5, "turn_take_rate_pct": 94.0},
-        {"model": "Ultravox v0.7", "pass1": 0.410, "tool_selection": 0.794, "arg_acc": 0.513, "resp_quality": 0.510, "task_lat_s": 8.40, "interruption_rate_pct": 47.9, "turn_take_rate_pct": null}
+        {
+          "model": "GPT-Realtime",
+          "pass1": 0.6,
+          "tool_selection": 0.876,
+          "arg_acc": 0.68,
+          "resp_quality": 0.792,
+          "task_lat_s": 6.89,
+          "interruption_rate_pct": 13.5,
+          "turn_take_rate_pct": 96.0
+        },
+        {
+          "model": "Gemini Live 3.1",
+          "pass1": 0.54,
+          "tool_selection": 0.817,
+          "arg_acc": 0.588,
+          "resp_quality": 0.718,
+          "task_lat_s": 4.25,
+          "interruption_rate_pct": 19.2,
+          "turn_take_rate_pct": 78.0
+        },
+        {
+          "model": "Gemini Live 2.5",
+          "pass1": 0.49,
+          "tool_selection": 0.786,
+          "arg_acc": 0.593,
+          "resp_quality": 0.554,
+          "task_lat_s": 7.26,
+          "interruption_rate_pct": 14.1,
+          "turn_take_rate_pct": 92.0
+        },
+        {
+          "model": "Cascaded (Whisper+GPT-4o+TTS)",
+          "pass1": 0.45,
+          "tool_selection": 0.803,
+          "arg_acc": 0.562,
+          "resp_quality": 0.6,
+          "task_lat_s": 10.12,
+          "interruption_rate_pct": 33.0,
+          "turn_take_rate_pct": 100.0
+        },
+        {
+          "model": "Grok",
+          "pass1": 0.43,
+          "tool_selection": 0.797,
+          "arg_acc": 0.542,
+          "resp_quality": 0.617,
+          "task_lat_s": 6.65,
+          "interruption_rate_pct": 25.5,
+          "turn_take_rate_pct": 94.0
+        },
+        {
+          "model": "Ultravox v0.7",
+          "pass1": 0.41,
+          "tool_selection": 0.794,
+          "arg_acc": 0.513,
+          "resp_quality": 0.51,
+          "task_lat_s": 8.4,
+          "interruption_rate_pct": 47.9,
+          "turn_take_rate_pct": null
+        }
       ],
       "voice_agent_bench_tab2": [
-        {"model": "Whisper-v3-Large + Qwen3-8B (Cascaded)", "sintc_ts_pct": 100.00, "sintc_tcs_pct": 91.14, "sintc_pf_pct": 81.01, "overall_avg_pf_pct": 82.52},
-        {"model": "Kimi-Audio 7B (Native)", "sintc_ts_pct": 100.00, "sintc_tcs_pct": 90.25, "sintc_pf_pct": 83.25, "overall_avg_pf_pct": 79.81},
-        {"model": "Audio Flamingo 3 (7B)", "sintc_ts_pct": 88.25, "sintc_tcs_pct": 39.50, "sintc_pf_pct": 33.00, "overall_avg_pf_pct": 32.36},
-        {"model": "Qwen2.5-Omni 7B (Native)", "sintc_ts_pct": 99.75, "sintc_tcs_pct": 1.25, "sintc_pf_pct": 1.25, "overall_avg_pf_pct": 0.51, "note": "Severe JSON schema formatting collapse despite 99.75% tool selection"}
+        {
+          "model": "Whisper-v3-Large + Qwen3-8B (Cascaded)",
+          "sintc_ts_pct": 100.0,
+          "sintc_tcs_pct": 91.14,
+          "sintc_pf_pct": 81.01,
+          "overall_avg_pf_pct": 82.52
+        },
+        {
+          "model": "Kimi-Audio 7B (Native)",
+          "sintc_ts_pct": 100.0,
+          "sintc_tcs_pct": 90.25,
+          "sintc_pf_pct": 83.25,
+          "overall_avg_pf_pct": 79.81
+        },
+        {
+          "model": "Audio Flamingo 3 (7B)",
+          "sintc_ts_pct": 88.25,
+          "sintc_tcs_pct": 39.5,
+          "sintc_pf_pct": 33.0,
+          "overall_avg_pf_pct": 32.36
+        },
+        {
+          "model": "Qwen2.5-Omni 7B (Native)",
+          "sintc_ts_pct": 99.75,
+          "sintc_tcs_pct": 1.25,
+          "sintc_pf_pct": 1.25,
+          "overall_avg_pf_pct": 0.51,
+          "note": "Severe JSON schema formatting collapse despite 99.75% tool selection"
+        }
       ],
       "tau3_voice_late_2026": [
-        {"model": "Ava Zero (DeepSeek-V4.1-Flash-1017 max)", "overall_pass1_pct": 91.0, "retail_pct": 83.3, "airline_pct": 94.0, "telecom_pct": 95.6},
-        {"model": "phonic-1.1", "overall_pass1_pct": 89.9, "retail_pct": 84.2, "airline_pct": 88.0, "telecom_pct": 97.4},
-        {"model": "gpt-live-1 (GPT-6 Astra med)", "overall_pass1_pct": 81.7, "retail_pct": 79.0, "airline_pct": 82.0, "telecom_pct": 84.2},
-        {"model": "gemini-4-live (Tau Voice v2 official)", "overall_pass1_pct": 79.6, "retail_pct": null, "airline_pct": null, "telecom_pct": null, "note": "Google official release 2026-12-02, 0.39 s TTFA"},
-        {"model": "grok-voice-think-fast-1.0", "overall_pass1_pct": 67.3, "retail_pct": 62.3, "airline_pct": 66.0, "telecom_pct": 73.7},
-        {"model": "Qwen3.5-Omni-Plus-Realtime", "overall_pass1_pct": 53.7, "retail_pct": 46.5, "airline_pct": 54.0, "telecom_pct": 60.5},
-        {"model": "Gemini 3.1 Flash Live Preview (thinking-high)", "overall_pass1_pct": 43.9, "retail_pct": 45.6, "airline_pct": 64.0, "telecom_pct": 21.9},
-        {"model": "gpt-realtime-2 (xhigh)", "overall_pass1_pct": 42.4, "retail_pct": 47.4, "airline_pct": 58.0, "telecom_pct": 21.9},
-        {"model": "Cascaded Baseline", "overall_pass1_pct": 31.2, "retail_pct": 28.9, "airline_pct": 48.0, "telecom_pct": 16.7}
+        {
+          "model": "Ava Zero (DeepSeek-V4.1-Flash-1017 max)",
+          "overall_pass1_pct": 91.0,
+          "multilingual_6lang_pct": 86.0,
+          "retail_pct": 83.3,
+          "airline_pct": 94.0,
+          "telecom_pct": 95.6,
+          "note": "Modular Qwen-ASR + DeepSeek-V4.1-Flash + Fish Audio TTS; 91.0% EN 3-domain split vs 86.0% 6-language split"
+        },
+        {
+          "model": "phonic-1.1",
+          "overall_pass1_pct": 89.9,
+          "retail_pct": 84.2,
+          "airline_pct": 88.0,
+          "telecom_pct": 97.4
+        },
+        {
+          "model": "gpt-live-1 (GPT-6 Astra med)",
+          "overall_pass1_pct": 81.7,
+          "retail_pct": 79.0,
+          "airline_pct": 82.0,
+          "telecom_pct": 84.2
+        },
+        {
+          "model": "gemini-4-live (Tau Voice v2 official)",
+          "overall_pass1_pct": 79.6,
+          "retail_pct": null,
+          "airline_pct": null,
+          "telecom_pct": null,
+          "note": "Google official release 2026-12-02, 0.39 s TTFA (up from 65.1% on 3.8 Live)"
+        },
+        {
+          "model": "grok-voice-think-fast-1.0",
+          "overall_pass1_pct": 67.3,
+          "retail_pct": 62.3,
+          "airline_pct": 66.0,
+          "telecom_pct": 73.7
+        },
+        {
+          "model": "Qwen3.5-Omni-Plus-Realtime",
+          "overall_pass1_pct": 53.7,
+          "retail_pct": 46.5,
+          "airline_pct": 54.0,
+          "telecom_pct": 60.5
+        },
+        {
+          "model": "Gemini 3.1 Flash Live Preview (thinking-high)",
+          "overall_pass1_pct": 43.9,
+          "retail_pct": 45.6,
+          "airline_pct": 64.0,
+          "telecom_pct": 21.9
+        },
+        {
+          "model": "gpt-realtime-2 (xhigh)",
+          "overall_pass1_pct": 42.4,
+          "retail_pct": 47.4,
+          "airline_pct": 58.0,
+          "telecom_pct": 21.9
+        },
+        {
+          "model": "Cascaded Baseline",
+          "overall_pass1_pct": 31.2,
+          "retail_pct": 28.9,
+          "airline_pct": 48.0,
+          "telecom_pct": 16.7
+        }
       ]
     },
     "matrix_6_omni_modal_and_long_audio": {
       "protocol_8_elements": {
-        "dataset_and_split": "OmniBench (1,142), WorldSense (3,172), Daily-Omni (1,197), Video-MME (2,700), OVO-Bench (~2,800-3,100), plus Long-Audio suites BLAB (arXiv:2505.03054), AudioMarathon (arXiv:2510.07293), VoiceGiraffe (arXiv:2605.27976)",
+        "dataset_and_split": "OmniBench (1,142), WorldSense (3,172), Daily-Omni (1,197), Video-MME (2,700), OVO-Bench (~2,800-3,100), AV-Odyssey (4,555), OmniVideoBench (1,000), plus Long-Audio suites BLAB (arXiv:2505.03054), AudioMarathon (arXiv:2510.07293), VoiceGiraffe (arXiv:2605.27976 — unedited hour-scale QA), and Audio MultiChallenge (arXiv:2512.14865 — multi-turn spoken dialogue memory)",
         "condition": "Explicitly tagged Video-MME modality mode (w/ audio vs w/o sub vs w/ sub) and OVO-Bench streaming mode",
         "config": "Tri-modal Omni LMs (5.6B to 560B MoE and closed frontier APIs)",
         "metric_definition": "Multi-choice accuracy (%, higher better; Daily-Omni random chance = 25.0%)",
         "baseline": "Gemini 1.5 Pro (OmniBench 42.91%, OVO-Bench 65.3%) & GPT-4o (OmniBench 57.62%, Video-MME 71.9% w/o sub)",
-        "stats_caveat": "Never mix Video-MME w/ sub (ground-truth text subtitles) with w/ audio (native audio-visual) or w/o sub (frames only)",
-        "hardware_context": "Offline multi-frame and 1 FPS causal streaming evaluation",
-        "sources": ["arXiv:2409.15272", "arXiv:2502.04326", "arXiv:2505.17862", "arXiv:2405.21075", "arXiv:2501.05510", "arXiv:2505.03054", "arXiv:2510.07293", "arXiv:2605.27976"]
+        "stats_caveat": "Never mix Video-MME w/ sub (ground-truth text subtitles) with w/ audio (native audio-visual) or w/o sub (frames only). VoiceGiraffe tests unedited hour-long recordings (avg 55.2 min), NOT multi-turn dialogue.",
+        "hardware_context": "Qwen3.5-Omni 1-conc first-packet latency: Flash 235 ms audio / 426 ms video, Plus 435 ms / 651 ms (arXiv:2604.15804 Tab. 2); Qwen3.8-Omni-Flash 6 s audio TTFT 591 ms / TTFC 978 ms / RTF 0.154 (arXiv:2609.25611 Tab. 10)",
+        "sources": [
+          "arXiv:2409.15272",
+          "arXiv:2412.02611",
+          "arXiv:2502.04326",
+          "arXiv:2505.17862",
+          "arXiv:2405.21075",
+          "arXiv:2501.05510",
+          "arXiv:2505.03054",
+          "arXiv:2510.07293",
+          "arXiv:2510.10689",
+          "arXiv:2512.14865",
+          "arXiv:2604.15804",
+          "arXiv:2605.27976",
+          "arXiv:2609.25611"
+        ]
       },
       "entries": [
-        {"model": "AGIBOT WITA-Omni 1.0", "open": false, "omnibench_pct": null, "worldsense_pct": null, "daily_omni_pct": 86.22, "video_mme_pct": null, "video_mme_mode": null, "ovo_bench_pct": null},
-        {"model": "Qwen3.8-Omni-Flash (think/xhigh)", "open": false, "omnibench_pct": null, "worldsense_pct": null, "daily_omni_pct": 85.10, "video_mme_pct": null, "video_mme_mode": null, "ovo_bench_pct": null},
-        {"model": "Qwen3.5-Omni-Plus", "open": false, "omnibench_pct": null, "worldsense_pct": 62.8, "daily_omni_pct": 84.68, "video_mme_pct": 83.7, "video_mme_mode": "w/ audio", "ovo_bench_pct": null},
-        {"model": "Gemini 3.1 Pro Preview", "open": false, "omnibench_pct": null, "worldsense_pct": 65.5, "daily_omni_pct": 82.79, "video_mme_pct": null, "video_mme_mode": null, "ovo_bench_pct": null},
-        {"model": "Gemini 3 Pro", "open": false, "omnibench_pct": null, "worldsense_pct": null, "daily_omni_pct": null, "video_mme_pct": 88.6, "video_mme_mode": "w/o sub (native AV)", "ovo_bench_pct": null},
-        {"model": "Gemini 2.5 Pro", "open": false, "omnibench_pct": null, "worldsense_pct": 65.1, "daily_omni_pct": null, "video_mme_pct": 84.8, "video_mme_mode": "w/o sub (86.9 w/ sub)", "ovo_bench_pct": null},
-        {"model": "MiniCPM-o 4.5 (9B)", "open": true, "omnibench_pct": null, "worldsense_pct": 55.7, "daily_omni_pct": 80.2, "video_mme_pct": 83.22, "video_mme_mode": "Video-MME-Short w/ audio", "ovo_bench_pct": null},
-        {"model": "Qwen3-Omni-30B-A3B-Thinking", "open": true, "omnibench_pct": null, "worldsense_pct": 54.1, "daily_omni_pct": 73.60, "video_mme_pct": null, "video_mme_mode": null, "ovo_bench_pct": null},
-        {"model": "Qwen3-Omni-30B-A3B-Instruct", "open": true, "omnibench_pct": null, "worldsense_pct": 54.0, "daily_omni_pct": 71.85, "video_mme_pct": 70.5, "video_mme_mode": "w/o sub", "ovo_bench_pct": null},
-        {"model": "LongCat-Flash-Omni (560B/27B act)", "open": true, "omnibench_pct": 61.38, "worldsense_pct": 60.89, "daily_omni_pct": null, "video_mme_pct": 78.2, "video_mme_mode": "w/ audio", "ovo_bench_pct": null},
-        {"model": "Qwen2.5-Omni-7B", "open": true, "omnibench_pct": 56.13, "worldsense_pct": 45.4, "daily_omni_pct": 62.07, "video_mme_pct": 64.3, "video_mme_mode": "w/o sub (72.4 w/ sub)", "ovo_bench_pct": null},
-        {"model": "Gemini 1.5 Pro (Ref)", "open": false, "omnibench_pct": 42.91, "worldsense_pct": null, "daily_omni_pct": null, "video_mme_pct": null, "video_mme_mode": null, "ovo_bench_pct": 65.3},
-        {"model": "GPT-4o (2024-05-13 Ref)", "open": false, "omnibench_pct": 57.62, "worldsense_pct": null, "daily_omni_pct": null, "video_mme_pct": 71.9, "video_mme_mode": "w/o sub (77.2 w/ sub)", "ovo_bench_pct": 60.1}
+        {
+          "model": "AGIBOT WITA-Omni 1.0",
+          "open": false,
+          "omnibench_pct": null,
+          "worldsense_pct": null,
+          "daily_omni_pct": 86.22,
+          "video_mme_pct": null,
+          "video_mme_mode": null,
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Qwen3.8-Omni-Flash (think/xhigh)",
+          "open": false,
+          "omnibench_pct": null,
+          "worldsense_pct": null,
+          "daily_omni_pct": 85.1,
+          "video_mme_pct": null,
+          "video_mme_mode": null,
+          "ovo_bench_pct": null,
+          "note": "arXiv:2609.25611; 201 text / 113 speech-in / 36 speech-out varieties; RTF 0.1538"
+        },
+        {
+          "model": "Qwen3.5-Omni-Plus",
+          "open": false,
+          "omnibench_pct": null,
+          "worldsense_pct": 62.8,
+          "daily_omni_pct": 84.68,
+          "video_mme_pct": 83.7,
+          "video_mme_mode": "w/ audio",
+          "ovo_bench_pct": null,
+          "note": "arXiv:2604.15804; 3:1 GDN hybrid MoE + ARIA, 256K ctx, 435 ms audio / 651 ms video first-packet"
+        },
+        {
+          "model": "Gemini 3.1 Pro Preview",
+          "open": false,
+          "omnibench_pct": null,
+          "worldsense_pct": 65.5,
+          "daily_omni_pct": 82.79,
+          "video_mme_pct": null,
+          "video_mme_mode": null,
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Gemini 3 Pro",
+          "open": false,
+          "omnibench_pct": null,
+          "worldsense_pct": null,
+          "daily_omni_pct": null,
+          "video_mme_pct": 88.6,
+          "video_mme_mode": "w/o sub (native AV)",
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Gemini 2.5 Pro",
+          "open": false,
+          "omnibench_pct": null,
+          "worldsense_pct": 65.1,
+          "daily_omni_pct": null,
+          "video_mme_pct": 84.8,
+          "video_mme_mode": "w/o sub (86.9 w/ sub)",
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "MiniCPM-o 4.5 (9B)",
+          "open": true,
+          "omnibench_pct": null,
+          "worldsense_pct": 55.7,
+          "daily_omni_pct": 80.2,
+          "video_mme_pct": 83.22,
+          "video_mme_mode": "Video-MME-Short w/ audio",
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Qwen3-Omni-30B-A3B-Thinking",
+          "open": true,
+          "omnibench_pct": null,
+          "worldsense_pct": 54.1,
+          "daily_omni_pct": 73.6,
+          "video_mme_pct": null,
+          "video_mme_mode": null,
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Qwen3-Omni-30B-A3B-Instruct",
+          "open": true,
+          "omnibench_pct": null,
+          "worldsense_pct": 54.0,
+          "daily_omni_pct": 71.85,
+          "video_mme_pct": 70.5,
+          "video_mme_mode": "w/o sub",
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "LongCat-Flash-Omni (560B/27B act)",
+          "open": true,
+          "omnibench_pct": 61.38,
+          "worldsense_pct": 60.89,
+          "daily_omni_pct": null,
+          "video_mme_pct": 78.2,
+          "video_mme_mode": "w/ audio",
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Qwen2.5-Omni-7B",
+          "open": true,
+          "omnibench_pct": 56.13,
+          "worldsense_pct": 45.4,
+          "daily_omni_pct": 62.07,
+          "video_mme_pct": 64.3,
+          "video_mme_mode": "w/o sub (72.4 w/ sub)",
+          "ovo_bench_pct": null
+        },
+        {
+          "model": "Gemini 1.5 Pro (Ref)",
+          "open": false,
+          "omnibench_pct": 42.91,
+          "worldsense_pct": null,
+          "daily_omni_pct": null,
+          "video_mme_pct": null,
+          "video_mme_mode": null,
+          "ovo_bench_pct": 65.3
+        },
+        {
+          "model": "GPT-4o (2024-05-13 Ref)",
+          "open": false,
+          "omnibench_pct": 57.62,
+          "worldsense_pct": null,
+          "daily_omni_pct": null,
+          "video_mme_pct": 71.9,
+          "video_mme_mode": "w/o sub (77.2 w/ sub)",
+          "ovo_bench_pct": 60.1
+        }
       ],
       "long_audio_benchmarks": [
-        {"name": "BLAB", "arxiv_id": "2505.03054", "focus": "Brutally Long Audio Benchmark (up to hour-scale speech/audio reasoning)"},
-        {"name": "AudioMarathon", "arxiv_id": "2510.07293", "focus": "Comprehensive long-context audio understanding and temporal retrieval"},
-        {"name": "VoiceGiraffe", "arxiv_id": "2605.27976", "focus": "Long-horizon multi-turn spoken dialogue and memory retention"}
+        {
+          "name": "BLAB",
+          "arxiv_id": "2505.03054",
+          "focus": "Brutally Long Audio Benchmark (up to hour-scale speech/audio reasoning)"
+        },
+        {
+          "name": "AudioMarathon",
+          "arxiv_id": "2510.07293",
+          "focus": "Comprehensive long-context audio understanding and temporal retrieval"
+        },
+        {
+          "name": "VoiceGiraffe",
+          "arxiv_id": "2605.27976",
+          "focus": "Extreme long-context audio-language understanding: 123 unedited hour-scale recordings (avg 55.2 min, 1,500 EN/ZH QA triplets; NOT multi-turn dialogue)"
+        },
+        {
+          "name": "Audio MultiChallenge",
+          "arxiv_id": "2512.14865",
+          "focus": "Multi-turn spoken dialogue memory, instruction retention, self-coherence, and voice editing (452 natural dialogues, 1,712 rubrics)"
+        },
+        {
+          "name": "OmniVideoBench",
+          "arxiv_id": "2510.10689",
+          "focus": "Audio-visual complementarity and CoT reasoning over 628 videos up to 30 min (1,000 QA pairs)"
+        }
       ]
+    },
+    "matrix_7_audiogen_v2a_music_sep": {
+      "protocol_8_elements": {
+        "dataset_and_split": "(a) V2A Foley: VGGSound-Test, Kling-Audio-Eval, MovieGen-Audio-Bench; (b) Full-Song Music: WildSongBench (192 prompts, YuE2 Tab. 1-2) & ACE-Step 1.5 SongEval/AudioBox suite; (c) Prompted Separation & SE: SAM Audio-Bench / SAJ (subjective 1-5), WSJ0-2mix/Libri2Mix (MossFormer2), Voicefixer/LibriVox GSR (AnyEnhance), URGENT 2026 (UniPASE)",
+        "condition": "Same-harness primary-paper sub-tables strictly segregated (zero cross-paper metric mixing)",
+        "config": "Flow-matching MM-DiT V2A generators, hybrid AR-NAR MoT/diffusion music models, dual-track DAC-VAE separation, and discriminative/generative SE models",
+        "metric_definition": "FD/KL/DeSync/PER (lower better); IS/IB-score/CLAP/AudioBox (CE/CU/PC/PQ 1-10)/SongEval (1-5)/SI-SDRi (dB)/MOS (higher better)",
+        "baseline": "FoleyCrafter / V-AURA (V2A); YuE1 / DiffRhythm+ / Suno v4.5-v5 (Music); AudioSep / TF-GridNet / VoiceFixer (Sep/SE)",
+        "stats_caveat": "Generative separation models (SAM Audio) alter waveform phase/amplitude, making raw SI-SDR invalid; evaluate via SAM Audio Judge (SAJ) and human subjective panels.",
+        "hardware_context": "MMAudio-L 1.96 s & ThinkSound 1.07 s per clip; ACE-Step 1.5 <2 s/song A100 (<4 GB VRAM); DiffRhythm 2 RTF 0.213",
+        "sources": [
+          "arXiv:2312.11825",
+          "arXiv:2402.17455",
+          "arXiv:2407.14358",
+          "arXiv:2412.15322",
+          "arXiv:2501.15417",
+          "arXiv:2503.10522",
+          "arXiv:2505.08175",
+          "arXiv:2506.19774",
+          "arXiv:2506.21448",
+          "arXiv:2508.16930",
+          "arXiv:2510.22950",
+          "arXiv:2512.18099",
+          "arXiv:2601.10547",
+          "arXiv:2602.00744",
+          "arXiv:2604.14606",
+          "arXiv:2609.33757"
+        ]
+      },
+      "subtable_a_v2a_foley": {
+        "vggsound_mmaudio_tab1": {
+          "source": "arXiv:2412.15322 Table 1 (VGGSound test set)",
+          "entries": [
+            {
+              "model": "MMAudio-L-44.1kHz",
+              "params": "1.03B",
+              "fd_passt": 60.6,
+              "fd_panns": 4.72,
+              "kl_passt": 1.4,
+              "is_score": 17.4,
+              "ib_score": 33.22,
+              "desync_s": 0.442,
+              "gen_time_s": 1.96
+            },
+            {
+              "model": "MMAudio-M-44.1kHz",
+              "params": "621M",
+              "fd_passt": 61.88,
+              "fd_panns": 4.74,
+              "kl_passt": 1.41,
+              "is_score": 17.41,
+              "ib_score": 32.99,
+              "desync_s": 0.443,
+              "gen_time_s": 1.35
+            },
+            {
+              "model": "MMAudio-S-44.1kHz",
+              "params": "157M",
+              "fd_passt": 65.25,
+              "fd_panns": 5.55,
+              "kl_passt": 1.44,
+              "is_score": 18.02,
+              "ib_score": 32.27,
+              "desync_s": 0.444,
+              "gen_time_s": 1.3
+            },
+            {
+              "model": "FoleyCrafter (Baseline)",
+              "params": "1.22B",
+              "fd_passt": 140.09,
+              "fd_panns": 16.24,
+              "kl_passt": 2.23,
+              "is_score": 15.68,
+              "ib_score": 25.68,
+              "desync_s": 1.225,
+              "gen_time_s": 1.67
+            },
+            {
+              "model": "V-AURA (Baseline)",
+              "params": "695M",
+              "fd_passt": 218.5,
+              "fd_panns": 14.8,
+              "kl_passt": 2.07,
+              "is_score": 10.08,
+              "ib_score": 27.64,
+              "desync_s": 0.654,
+              "gen_time_s": 16.55
+            }
+          ]
+        },
+        "thinksound_cot_tab1": {
+          "source": "arXiv:2506.21448 Table 1 (ThinkSound V2A harness w/ CoT reasoning)",
+          "entries": [
+            {
+              "model": "ThinkSound (Large, w/ CoT)",
+              "params": "1.30B",
+              "fd": 34.56,
+              "kl_passt": 1.52,
+              "kl_panns": 1.32,
+              "desync_s": 0.46,
+              "clap_cot": 0.46,
+              "mos_q": 4.02,
+              "mos_a": 4.18,
+              "gen_time_s": 1.07
+            },
+            {
+              "model": "ThinkSound (w/o CoT)",
+              "params": "1.30B",
+              "fd": 39.84,
+              "kl_passt": 1.59,
+              "kl_panns": 1.4,
+              "desync_s": 0.48,
+              "clap_cot": 0.41,
+              "mos_q": 3.91,
+              "mos_a": 4.04,
+              "gen_time_s": 0.98
+            },
+            {
+              "model": "MMAudio-L (ThinkSound harness)",
+              "params": "1.03B",
+              "fd": 43.26,
+              "kl_passt": 1.65,
+              "kl_panns": 1.4,
+              "desync_s": 0.44,
+              "clap_cot": 0.4,
+              "mos_q": 3.84,
+              "mos_a": 3.97,
+              "gen_time_s": 3.01
+            }
+          ]
+        },
+        "kling_audio_eval_and_moviegen_hunyuan": {
+          "source": "arXiv:2508.16930 Tables 1 & 3 (HunyuanVideo-Foley on Kling-Audio-Eval & MovieGen-Audio-Bench; Kling-Foley arXiv:2506.19774 benchmark)",
+          "entries": [
+            {
+              "model": "HunyuanVideo-Foley (48 kHz DAC-VAE + REPA)",
+              "kling_fd_panns": 6.07,
+              "kling_fd_passt": 202.12,
+              "kling_kl": 1.89,
+              "kling_pq": 6.12,
+              "kling_ib": 0.38,
+              "kling_desync_s": 0.54,
+              "moviegen_pq": 6.59,
+              "moviegen_desync_s": 0.74,
+              "moviegen_mos_q": 4.14,
+              "moviegen_mos_t": 4.15,
+              "license": "Tencent Hunyuan Community (excl. EU/UK/KR, L18)"
+            },
+            {
+              "model": "MMAudio-L-44.1kHz (Hunyuan harness)",
+              "kling_fd_panns": 9.01,
+              "kling_fd_passt": 205.85,
+              "kling_kl": 2.17,
+              "kling_pq": 5.94,
+              "kling_ib": 0.3,
+              "kling_desync_s": 0.56,
+              "moviegen_pq": 6.17,
+              "moviegen_desync_s": 0.8,
+              "moviegen_mos_q": 3.58,
+              "moviegen_mos_t": 3.47
+            },
+            {
+              "model": "ThinkSound w/o CoT (Hunyuan harness)",
+              "kling_fd_panns": 9.92,
+              "kling_fd_passt": 228.68,
+              "kling_kl": 2.39,
+              "kling_pq": 5.78,
+              "kling_ib": 0.22,
+              "kling_desync_s": 0.67,
+              "moviegen_pq": 6.04,
+              "moviegen_desync_s": 0.91,
+              "moviegen_mos_q": 3.2,
+              "moviegen_mos_t": 3.02
+            },
+            {
+              "model": "AudioX (MAF Anything-to-Audio, VGGSound)",
+              "kling_fd_panns": null,
+              "vggsound_v2a_is": 11.69,
+              "vggsound_v2a_fad": 1.15,
+              "vggsound_tv2a_is": 12.9,
+              "vggsound_tv2a_fad": 1.48,
+              "source": "arXiv:2503.10522 Tab. 4"
+            }
+          ]
+        }
+      },
+      "subtable_b_full_song_music": {
+        "wildsongbench_yue2_tab1_tab2": {
+          "source": "arXiv:2609.33757 Tables 1 & 2 (WildSongBench 192 prompts: SongBench, SongEval, AudioBox PQ, Q3O, Lyric PER)",
+          "entries": [
+            {
+              "model": "YuE2 (Bo8, Symbolic Plan)",
+              "open": true,
+              "songbench_avg": 6.9632,
+              "songeval_avg": 4.296,
+              "audiobox_pq": 8.2714,
+              "mulan": 0.5051,
+              "lyric_per": 0.0979
+            },
+            {
+              "model": "Mureka 9",
+              "open": false,
+              "songbench_avg": 6.9377,
+              "songeval_avg": 4.4111,
+              "audiobox_pq": 8.0226,
+              "mulan": 0.4394,
+              "lyric_per": 0.1169
+            },
+            {
+              "model": "Suno v5",
+              "open": false,
+              "songbench_avg": 6.8721,
+              "songeval_avg": 4.3579,
+              "audiobox_pq": 8.1698,
+              "mulan": 0.5428,
+              "lyric_per": 0.081
+            },
+            {
+              "model": "YuE2 (Single, Symbolic Plan)",
+              "open": true,
+              "songbench_avg": 6.7316,
+              "songeval_avg": 4.2625,
+              "audiobox_pq": 8.2598,
+              "mulan": 0.5068,
+              "lyric_per": 0.0844
+            },
+            {
+              "model": "LeVo 2 (SongGeneration v2)",
+              "open": true,
+              "songbench_avg": 6.3247,
+              "songeval_avg": 4.0234,
+              "audiobox_pq": 8.3966,
+              "mulan": 0.3542,
+              "lyric_per": 0.2612
+            },
+            {
+              "model": "MiniMax Music 3",
+              "open": false,
+              "songbench_avg": 6.283,
+              "songeval_avg": 4.0994,
+              "audiobox_pq": 8.2825,
+              "mulan": 0.3928,
+              "lyric_per": 0.0627
+            },
+            {
+              "model": "HeartMuLa",
+              "open": true,
+              "songbench_avg": 6.2483,
+              "songeval_avg": 4.5519,
+              "audiobox_pq": 8.2933,
+              "mulan": 0.3823,
+              "lyric_per": 0.1071
+            },
+            {
+              "model": "ACE-Step 1.5",
+              "open": true,
+              "songbench_avg": 6.0118,
+              "songeval_avg": 3.8465,
+              "audiobox_pq": 8.0518,
+              "mulan": 0.4372,
+              "lyric_per": 0.0746
+            },
+            {
+              "model": "DiffRhythm 2",
+              "open": true,
+              "songbench_avg": 5.2428,
+              "songeval_avg": 3.5245,
+              "audiobox_pq": 7.9782,
+              "mulan": 0.3782,
+              "lyric_per": 0.1841
+            },
+            {
+              "model": "YuE1 (Baseline)",
+              "open": true,
+              "songbench_avg": 4.9165,
+              "songeval_avg": 3.215,
+              "audiobox_pq": 7.8683,
+              "mulan": 0.2623,
+              "lyric_per": 0.3638
+            },
+            {
+              "model": "SongBloom",
+              "open": true,
+              "songbench_avg": 4.235,
+              "songeval_avg": 3.2051,
+              "audiobox_pq": 8.1539,
+              "mulan": 0.2697,
+              "lyric_per": 0.1919,
+              "note": "Relicensed Apache-2.0 -> MIT-NC (L20)"
+            }
+          ]
+        },
+        "ace_step_15_tab1_and_diffrhythm2": {
+          "source": "arXiv:2602.00744 Table 1 (AudioBox CE/CU/PC/PQ + SongEval 5 axes + Style/Lyric alignment) & arXiv:2510.22950",
+          "entries": [
+            {
+              "model": "ACE-Step 1.5",
+              "open": true,
+              "audiobox_ce": 7.42,
+              "audiobox_cu": 8.09,
+              "audiobox_pq": 8.35,
+              "songeval_coh": 4.72,
+              "songeval_mus": 4.67,
+              "songeval_nat": 4.59,
+              "style_align": 39.1,
+              "lyric_align": 26.3,
+              "note": "MIT; <2 s/song A100, <10 s RTX 3090, <4 GB VRAM"
+            },
+            {
+              "model": "HeartMuLa",
+              "open": true,
+              "audiobox_ce": 7.66,
+              "audiobox_cu": 7.89,
+              "audiobox_pq": 8.25,
+              "songeval_coh": 4.68,
+              "songeval_mus": 4.55,
+              "songeval_nat": 4.45,
+              "style_align": 31.7,
+              "lyric_align": 28.6
+            },
+            {
+              "model": "Suno-v5",
+              "open": false,
+              "audiobox_ce": 7.69,
+              "audiobox_cu": 7.87,
+              "audiobox_pq": 8.29,
+              "songeval_coh": 4.72,
+              "songeval_mus": 4.62,
+              "songeval_nat": 4.56,
+              "style_align": 46.8,
+              "lyric_align": 34.2
+            },
+            {
+              "model": "DiffRhythm 2",
+              "open": true,
+              "audiobox_ce": 7.25,
+              "audiobox_cu": 7.61,
+              "audiobox_pq": 7.99,
+              "songeval_coh": 3.99,
+              "songeval_mus": 3.79,
+              "songeval_nat": 3.66,
+              "style_align": 32.1,
+              "lyric_align": 3.8,
+              "note": "arXiv:2510.22950; 5 Hz 48 kHz Music VAE, RTF 0.213"
+            }
+          ]
+        }
+      },
+      "subtable_c_prompted_separation_and_se": {
+        "source": "arXiv:2512.18099 (SAM Audio), arXiv:2402.17455 (CLAPSep), arXiv:2312.11825 (MossFormer2), arXiv:2501.15417 (AnyEnhance), arXiv:2604.14606 (UniPASE)",
+        "entries": [
+          {
+            "model": "Meta SAM Audio (Small/Base/Large)",
+            "paradigm": "Generative dual-track 48 kHz DAC-VAE + 16-step ODE + SAJ",
+            "prompts": "Text + Visual mask + Temporal span",
+            "eval_metric": "SAM Audio-Bench subjective (1-5)",
+            "score": "3.12-4.49",
+            "si_sdr_db": null,
+            "note": "Generative phase shifts make raw SI-SDR invalid; gated SAM License (L13)"
+          },
+          {
+            "model": "AudioSep / CLAPSep (Baselines)",
+            "paradigm": "Discriminative CLAP-conditioned T-F / ResUNet separation",
+            "prompts": "Text / Multimodal CLAP query",
+            "eval_metric": "Synthetic mixture SI-SDR / Target Acc",
+            "score": null,
+            "si_sdr_db": null,
+            "note": "Standard discriminative baselines compared in SAM Audio & ReasonSep suites"
+          },
+          {
+            "model": "MossFormer2 (ClearerVoice-Studio)",
+            "paradigm": "Discriminative hybrid Transformer + dilated FSMN (55.7M)",
+            "prompts": "Blind 2/3-speaker separation",
+            "eval_metric": "WSJ0-2mix / Libri2Mix / WHAMR! SI-SDRi (dB)",
+            "wsj0_2mix_sisdri_db": 24.1,
+            "libri2mix_sisdri_db": 21.7,
+            "whamr_sisdri_db": 17.0,
+            "rtf": 0.053,
+            "source": "arXiv:2312.11825 Tab. 1-3"
+          },
+          {
+            "model": "AnyEnhance (44.1 kHz Generative GSR)",
+            "paradigm": "Masked generative voice enhancement + REPA + Self-Critic",
+            "prompts": "Multi-distortion speech & singing + optional speaker prompt",
+            "eval_metric": "Voicefixer GSR OVRL / NISQA / LibriVox GSR MOS",
+            "vf_gsr_ovrl": 3.136,
+            "vf_gsr_nisqa": 4.308,
+            "librivox_gsr_mos": 4.183,
+            "source": "arXiv:2501.15417 Tab. IV-V"
+          },
+          {
+            "model": "UniPASE (URGENT 2026 #1)",
+            "paradigm": "Universal 8-48 kHz multi-distortion speech enhancement",
+            "prompts": "7+ simultaneous distortions",
+            "eval_metric": "URGENT 2026 12-metric panel",
+            "rank": "#1 objective",
+            "source": "arXiv:2604.14606"
+          }
+        ]
+      }
     }
   },
   "commercial_voice_pricing_2026_12": {
     "reference_workload": {
       "duration_min": 5.0,
       "turns": 10,
-      "active_split_pct": {"user": 40, "agent": 40, "silence": 20},
+      "active_split_pct": {
+        "user": 40,
+        "agent": 40,
+        "silence": 20
+      },
       "barge_in_tts_waste_pct": 20,
       "agent_chars_synthesized": 2040,
       "system_prompt_text_tokens": 1000
     },
     "streaming_stt_usd_per_min": [
-      {"provider_model": "Rime STT", "usd_per_min": 0.0020},
-      {"provider_model": "AssemblyAI Universal-Streaming", "usd_per_min": 0.0025},
-      {"provider_model": "Deepgram Nova-3 (Streaming PAYG)", "usd_per_min_low": 0.0048, "usd_per_min_high": 0.0077},
-      {"provider_model": "Deepgram Flux (EN STT + EOT)", "usd_per_min_low": 0.0065, "usd_per_min_high": 0.0077},
-      {"provider_model": "AssemblyAI Universal-3.6 Pro Realtime", "usd_per_min": 0.0075}
+      {
+        "provider_model": "Rime STT",
+        "usd_per_min": 0.002
+      },
+      {
+        "provider_model": "AssemblyAI Universal-Streaming",
+        "usd_per_min": 0.0025
+      },
+      {
+        "provider_model": "Mistral Voxtral Mini Transcribe 3 (Batch)",
+        "usd_per_min_low": 0.003,
+        "usd_per_min_high": 0.0035,
+        "note": "EU-hosted, 50+ langs"
+      },
+      {
+        "provider_model": "ElevenLabs Scribe v3 (incl. Live Medical)",
+        "usd_per_min_low": 0.0033,
+        "usd_per_min_high": 0.0063,
+        "note": "$0.20-$0.38/audio hr, 90+ langs"
+      },
+      {
+        "provider_model": "Mistral Voxtral Small Transcribe 3 (Batch)",
+        "usd_per_min": 0.004
+      },
+      {
+        "provider_model": "Deepgram Nova-3 (Streaming PAYG)",
+        "usd_per_min_low": 0.0048,
+        "usd_per_min_high": 0.0077
+      },
+      {
+        "provider_model": "Deepgram Flux (EN STT + EOT)",
+        "usd_per_min_low": 0.0065,
+        "usd_per_min_high": 0.0077
+      },
+      {
+        "provider_model": "AssemblyAI Universal-3.6 Pro Realtime",
+        "usd_per_min": 0.0075
+      },
+      {
+        "provider_model": "Mistral Voxtral Realtime Transcribe 3",
+        "usd_per_min": 0.008,
+        "note": "Causal encoder + built-in semantic VAD/EOT"
+      }
     ],
     "streaming_tts_rates": [
-      {"provider_model": "Deepgram Aura-2", "usd_per_1k_chars": 0.030, "est_usd_per_call_min": 0.0122},
-      {"provider_model": "Cartesia Sonic-3.6", "usd_per_1k_chars_low": 0.037, "usd_per_1k_chars_high": 0.050, "est_usd_per_call_min_low": 0.0151, "est_usd_per_call_min_high": 0.0204},
-      {"provider_model": "ElevenLabs Flash/Turbo v2.5/v4", "usd_per_1k_chars": 0.040, "est_usd_per_call_min": 0.0163},
-      {"provider_model": "ElevenLabs Standard (v4/v3)", "usd_per_1k_chars": 0.080, "est_usd_per_call_min": 0.0326},
-      {"provider_model": "Google Gemini 2.5 Flash Preview TTS", "usd_per_1m_audio_out": 10.00, "est_usd_per_call_min_low": 0.0072, "est_usd_per_call_min_high": 0.0092}
+      {
+        "provider_model": "Google Gemini 3.8 Flash-Lite TTS",
+        "usd_per_1m_audio_out": 6.0,
+        "usd_per_1m_audio_out_2027": 12.0,
+        "languages": 101,
+        "note": "$6/1M thru 2026-12-31, $12/1M from 2027-01-01"
+      },
+      {
+        "provider_model": "Google Gemini 3.8 Flash TTS",
+        "usd_per_1m_audio_out": 9.0,
+        "usd_per_1m_audio_out_2027": 18.0,
+        "languages": 130,
+        "note": "$9/1M thru 2026-12-31, $18/1M from 2027-01-01; supersedes 2.5 Flash Preview TTS"
+      },
+      {
+        "provider_model": "Mistral Voxtral Mini TTS 3",
+        "usd_per_1k_chars_low": 0.013,
+        "usd_per_1k_chars_high": 0.0143,
+        "ttfa_ms": 90,
+        "languages": 35,
+        "note": "$13.00-$14.30/1M chars"
+      },
+      {
+        "provider_model": "Deepgram Aura-2",
+        "usd_per_1k_chars": 0.03,
+        "est_usd_per_call_min": 0.0122
+      },
+      {
+        "provider_model": "Cartesia Sonic-3.6",
+        "usd_per_1k_chars_low": 0.037,
+        "usd_per_1k_chars_high": 0.05,
+        "est_usd_per_call_min_low": 0.0151,
+        "est_usd_per_call_min_high": 0.0204
+      },
+      {
+        "provider_model": "ElevenLabs Flash/Turbo v2.5/v4",
+        "usd_per_1k_chars": 0.04,
+        "est_usd_per_call_min": 0.0163,
+        "ttfa_ms": 100
+      },
+      {
+        "provider_model": "MiniMax Speech 2.5 / 2.6 Turbo",
+        "usd_per_1k_chars": 0.06,
+        "languages": 40,
+        "note": "$60/1M chars Turbo; $100/1M chars HD ($0.10/1k)"
+      },
+      {
+        "provider_model": "ElevenLabs Standard (v4/v3)",
+        "usd_per_1k_chars": 0.08,
+        "est_usd_per_call_min": 0.0326,
+        "languages": 90
+      },
+      {
+        "provider_model": "Google Gemini 2.5 Flash Preview TTS (Legacy)",
+        "usd_per_1m_audio_out": 10.0,
+        "est_usd_per_call_min_low": 0.0072,
+        "est_usd_per_call_min_high": 0.0092,
+        "note": "Superseded by Gemini 3.8 Flash / Flash-Lite TTS"
+      }
     ],
     "native_s2s_apis": [
-      {"provider_model": "Google gemini-4-live", "approx_usd_per_min": 0.023, "ttfa_s": 0.39, "context_caching": false, "note": "Launched 2026-12-02"},
-      {"provider_model": "Google gemini-3.8-live", "audio_in_usd_per_1m": 3.00, "audio_out_usd_per_1m": 12.00, "text_in_usd_per_1m": 0.75, "text_out_usd_per_1m": 4.50, "context_caching": false, "est_10turn_usd_per_min": 0.0423},
-      {"provider_model": "Amazon Bedrock Nova 2 Sonic", "audio_in_usd_per_1m": 3.00, "audio_out_usd_per_1m": 12.00, "text_in_usd_per_1m": 0.33, "text_out_usd_per_1m": 2.75, "est_10turn_usd_per_min_low": 0.025, "est_10turn_usd_per_min_high": 0.042},
-      {"provider_model": "OpenAI gpt-live-1.1", "active_usd_per_min": 0.050, "standby_usd_per_min": 0.020, "note": "Launched 2026-11-19"},
-      {"provider_model": "OpenAI gpt-realtime-2.1 (Cached)", "audio_in_usd_per_1m": 32.00, "cached_audio_in_usd_per_1m": 0.40, "audio_out_usd_per_1m": 64.00, "est_10turn_usd_per_min_low": 0.0431, "est_10turn_usd_per_min_high": 0.110},
-      {"provider_model": "OpenAI gpt-realtime-2.1 (Cache-Busted)", "est_10turn_usd_per_min_low": 0.152, "est_10turn_usd_per_min_high": 0.470, "note": "Prefix mutation triggers O(N^2) uncached re-billing (3.5x-8x jump)"},
-      {"provider_model": "OpenAI gpt-realtime-2.1-mini (Cached)", "audio_in_usd_per_1m": 10.00, "cached_audio_in_usd_per_1m": 0.30, "audio_out_usd_per_1m": 20.00, "est_10turn_usd_per_min_low": 0.0134, "est_10turn_usd_per_min_high": 0.036}
+      {
+        "provider_model": "Google gemini-4-live",
+        "approx_usd_per_min": 0.023,
+        "audio_in_usd_per_min": 0.005,
+        "audio_out_usd_per_min": 0.018,
+        "video_usd_per_min": 0.002,
+        "ttfa_s": 0.39,
+        "context_caching": false,
+        "note": "Launched 2026-12-02; requires contextWindowCompression for long calls"
+      },
+      {
+        "provider_model": "Google gemini-3.8-live / extended-thinking",
+        "audio_in_usd_per_1m": 3.0,
+        "audio_out_usd_per_1m": 12.0,
+        "text_in_usd_per_1m": 0.75,
+        "text_out_usd_per_1m": 4.5,
+        "context_caching": false,
+        "est_10turn_usd_per_min": 0.0423,
+        "note": "Mandatory NON_BLOCKING tools & interaction_status"
+      },
+      {
+        "provider_model": "Amazon Bedrock Nova 2 / 2.5 Sonic",
+        "audio_in_usd_per_1m": 3.0,
+        "audio_out_usd_per_1m": 12.0,
+        "text_in_usd_per_1m": 0.33,
+        "text_out_usd_per_1m": 2.75,
+        "est_10turn_usd_per_min_low": 0.025,
+        "est_10turn_usd_per_min_high": 0.042,
+        "note": "Nova 2.5 Sonic (2026-10-05) expands context to 256K across 7 langs at identical rate"
+      },
+      {
+        "provider_model": "OpenAI gpt-live-1.1",
+        "active_usd_per_min": 0.05,
+        "standby_usd_per_min": 0.02,
+        "note": "Launched 2026-11-19; decoupled frontend + WebRTC standby"
+      },
+      {
+        "provider_model": "xAI Grok Voice 3.0",
+        "usd_per_min": 0.08,
+        "note": "Direct API $0.08/min (+10% US regional surcharge); OpenAI-Realtime WebSocket + ZDR"
+      },
+      {
+        "provider_model": "Mistral Voxtral 3 Voice Agent Stack",
+        "usd_per_min_up_to": 0.08,
+        "note": "Full EU-hosted WebRTC/SIP voice agent stack"
+      },
+      {
+        "provider_model": "OpenAI gpt-realtime-2.1 (Cached)",
+        "audio_in_usd_per_1m": 32.0,
+        "cached_audio_in_usd_per_1m": 0.4,
+        "audio_out_usd_per_1m": 64.0,
+        "est_10turn_usd_per_min_low": 0.0431,
+        "est_10turn_usd_per_min_high": 0.11
+      },
+      {
+        "provider_model": "OpenAI gpt-realtime-2.1 (Cache-Busted)",
+        "est_10turn_usd_per_min_low": 0.152,
+        "est_10turn_usd_per_min_high": 0.47,
+        "note": "Prefix mutation triggers O(N^2) uncached re-billing (3.5x-8x jump)"
+      },
+      {
+        "provider_model": "OpenAI gpt-realtime-2.1-mini (Cached)",
+        "audio_in_usd_per_1m": 10.0,
+        "cached_audio_in_usd_per_1m": 0.3,
+        "audio_out_usd_per_1m": 20.0,
+        "est_10turn_usd_per_min_low": 0.0134,
+        "est_10turn_usd_per_min_high": 0.036
+      }
     ],
     "architecture_cost_comparison_usd_per_min": [
-      {"stack": "Budget WebRTC Cascaded", "usd_per_min_low": 0.016, "usd_per_min_high": 0.020},
-      {"stack": "Standard PSTN Cascaded (SIP)", "usd_per_min_low": 0.035, "usd_per_min_high": 0.046},
-      {"stack": "Premium PSTN Cascaded", "usd_per_min_low": 0.064, "usd_per_min_high": 0.080},
-      {"stack": "Self-Hosted PersonaPlex-7B FP16 (H100, 35% util, 4-5 streams)", "usd_per_min_low": 0.0333, "usd_per_min_high": 0.0417},
-      {"stack": "Self-Hosted vLLM-Omni FP8 (H100, 35% util, 35-50 streams, excl. FTE)", "usd_per_min_low": 0.0033, "usd_per_min_high": 0.0048}
+      {
+        "stack": "Budget WebRTC Cascaded",
+        "usd_per_min_low": 0.016,
+        "usd_per_min_high": 0.02
+      },
+      {
+        "stack": "Standard PSTN Cascaded (SIP)",
+        "usd_per_min_low": 0.035,
+        "usd_per_min_high": 0.046
+      },
+      {
+        "stack": "Premium PSTN Cascaded",
+        "usd_per_min_low": 0.064,
+        "usd_per_min_high": 0.08
+      },
+      {
+        "stack": "Self-Hosted PersonaPlex-7B FP16 (H100, 35% util, 4-5 streams)",
+        "usd_per_min_low": 0.0333,
+        "usd_per_min_high": 0.0417
+      },
+      {
+        "stack": "Self-Hosted vLLM-Omni FP8 (H100, 35% util, 35-50 streams, excl. FTE)",
+        "usd_per_min_low": 0.0033,
+        "usd_per_min_high": 0.0048
+      }
     ],
     "self_hosted_breakeven_monthly_minutes": {
       "assumed_mlops_fte_usd_per_month": 15000,
@@ -325,19 +2771,155 @@
     }
   },
   "four_layer_license_gotchas": [
-    {"id": "L01", "project": "QwenLM/Qwen2.5-Omni", "code": "Apache-2.0", "weight_or_dep_trap": "7B is Apache-2.0; 3B is Qwen Research License (Non-Commercial)"},
-    {"id": "L02", "project": "google-deepmind/gemma", "code": "Apache-2.0", "weight_or_dep_trap": "Gemma 3n uses Gemma Terms of Use (AUP); Gemma 4 weights switched to Apache-2.0"},
-    {"id": "L03", "project": "mistralai/mistral-inference (Voxtral)", "code": "Apache-2.0", "weight_or_dep_trap": "Voxtral Speech/Realtime is Apache-2.0; Voxtral-4B-TTS is CC-BY-NC-4.0"},
-    {"id": "L04", "project": "NVIDIA/NeMo", "code": "Apache-2.0", "weight_or_dep_trap": "Parakeet-TDT v2/v3 & Canary-1B v2 are CC-BY-4.0; Sortformer & Canary v1 are CC-BY-NC-4.0"},
-    {"id": "L05", "project": "F5-TTS / Spark-TTS / X-Codec2", "code": "MIT / Apache-2.0", "weight_or_dep_trap": "Pretrained weights inherit CC-BY-NC-4.0 / NC-SA from Emilia dataset"},
-    {"id": "L06", "project": "EnCodec / AudioCraft / MMAudio", "code": "MIT", "weight_or_dep_trap": "Pretrained weights are CC-BY-NC-4.0 (contrast AudioSeal relicensed full MIT)"},
-    {"id": "L07", "project": "livekit/turn-detector", "code": "Apache-2.0", "weight_or_dep_trap": "LiveKit Model License prohibits use outside LiveKit Agents; use pipecat-ai/smart-turn (BSD-2-Clause) elsewhere"},
-    {"id": "L08", "project": "TEN-framework / TEN-VAD", "code": "Apache-2.0 + Restrictions", "weight_or_dep_trap": "Non-OSI clauses prohibit end-user device deployment and competing with Agora; use silero-vad (MIT)"},
-    {"id": "L09", "project": "unslothai/unsloth", "code": "Apache-2.0 / AGPL-3.0", "weight_or_dep_trap": "Core library is Apache-2.0; Studio UI/CLI are AGPL-3.0"},
-    {"id": "L10", "project": "LTX-2 / Fish Speech / IndexTTS", "code": "Apache-2.0 / Custom", "weight_or_dep_trap": "Revenue/anti-compete thresholds (LTX-2 <$10M ARR; Fish S2-Pro <$500k; IndexTTS Bilibili terms)"},
-    {"id": "L11", "project": "LivePortrait / Ditto", "code": "MIT / Apache-2.0", "weight_or_dep_trap": "Bundled InsightFace face/landmark weights are Non-Commercial; must swap detector before commercial shipping"},
-    {"id": "L12", "project": "Audio Flamingo / Freeze-Omni / LLaMA-Omni / SongGeneration", "code": "MIT / Apache-2.0 / Custom", "weight_or_dep_trap": "Strict research-only non-commercial weights (contrast PersonaPlex under NVIDIA Open Model License)"},
-    {"id": "L13", "project": "pyannote-audio / sam-audio", "code": "MIT / SAM License", "weight_or_dep_trap": "Gated Hugging Face hubs requiring auth tokens and custom acceptance terms"},
-    {"id": "L14", "project": "asvspoof5 / dynamic-superb", "code": "No root LICENSE file", "weight_or_dep_trap": "Default all-rights-reserved + mixed per-dataset non-commercial terms"}
+    {
+      "id": "L01",
+      "project": "QwenLM/Qwen2.5-Omni",
+      "code": "Apache-2.0",
+      "weight_or_dep_trap": "7B is Apache-2.0; 3B is Qwen Research License (Non-Commercial)"
+    },
+    {
+      "id": "L02",
+      "project": "google-deepmind/gemma",
+      "code": "Apache-2.0",
+      "weight_or_dep_trap": "Gemma 3n uses Gemma Terms of Use (AUP); Gemma 4 weights switched to Apache-2.0 (note ONLY E2B, E4B, and 12B Unified have native audio)"
+    },
+    {
+      "id": "L03",
+      "project": "mistralai/mistral-common (Voxtral)",
+      "code": "Apache-2.0",
+      "weight_or_dep_trap": "Replaces archived mistral-inference; Voxtral Speech/Realtime is Apache-2.0, but Voxtral-4B-TTS is CC-BY-NC-4.0 (EARS/IndicVoices-R provenance)"
+    },
+    {
+      "id": "L04",
+      "project": "NVIDIA/NeMo",
+      "code": "Apache-2.0",
+      "weight_or_dep_trap": "CORRECTION: Parakeet-TDT v2/v3, Canary-1B v2, Canary-Qwen-2.5B, and Streaming Sortformer v2 are CC-BY-4.0; Sortformer v2.1 is NVIDIA Open Model License (all Commercial OK!). Only legacy offline Sortformer v1 & Canary v1 were CC-BY-NC-4.0"
+    },
+    {
+      "id": "L05",
+      "project": "F5-TTS / Spark-TTS / X-Codec 2.0 / ZipVoice / LLaSE-G1",
+      "code": "MIT / Apache-2.0",
+      "weight_or_dep_trap": "Pretrained weights inherit CC-BY-NC-4.0 / NC-SA from original Emilia 101k h dataset (contrast NeuCodec Apache-2.0 trained on isolated CC-BY-4.0 Emilia-YODAS!). LLaSE-G1 suffers transitive NC taint via X-Codec 2.0 dependency"
+    },
+    {
+      "id": "L06",
+      "project": "EnCodec / AudioCraft / MMAudio / FlowDec",
+      "code": "MIT / CC-BY-NC-4.0",
+      "weight_or_dep_trap": "Pretrained weights are CC-BY-NC-4.0 (contrast AudioSeal relicensed full MIT)"
+    },
+    {
+      "id": "L07",
+      "project": "livekit/turn-detector",
+      "code": "Apache-2.0",
+      "weight_or_dep_trap": "LiveKit Model License prohibits use outside LiveKit Agents; use pipecat-ai/smart-turn (BSD-2-Clause) elsewhere"
+    },
+    {
+      "id": "L08",
+      "project": "TEN-framework / TEN-VAD",
+      "code": "Apache-2.0 + Restrictions",
+      "weight_or_dep_trap": "Non-OSI clauses prohibit end-user device deployment and competing with Agora; use silero-vad (MIT)"
+    },
+    {
+      "id": "L09",
+      "project": "unslothai/unsloth",
+      "code": "Apache-2.0 / AGPL-3.0",
+      "weight_or_dep_trap": "Core library is Apache-2.0; Studio UI/CLI are AGPL-3.0"
+    },
+    {
+      "id": "L10",
+      "project": "LTX-2 / Fish Speech / IndexTTS / Baichuan-Omni-1.5",
+      "code": "Apache-2.0 / Custom",
+      "weight_or_dep_trap": "Commercial revenue/DAU/anti-compete thresholds: LTX-2 <$10M ARR; Fish S2-Pro <$500k; IndexTTS Bilibili terms; Baichuan-Omni-1.5 <1M DAU + formal written application (NOT pure Apache-2.0!)"
+    },
+    {
+      "id": "L11",
+      "project": "LivePortrait / Ditto",
+      "code": "MIT / Apache-2.0",
+      "weight_or_dep_trap": "Bundled InsightFace face/landmark weights are Non-Commercial; must swap detector before commercial shipping"
+    },
+    {
+      "id": "L12",
+      "project": "Audio Flamingo (1/2/3/Next) / Freeze-Omni / LLaMA-Omni2 / SongGeneration / NemotronLabs VoiceChat",
+      "code": "MIT / Apache-2.0 / Custom",
+      "weight_or_dep_trap": "Research-only NC weights (AF NVIDIA OneWay NC, Freeze-Omni/VITA, LLaMA-Omni2, SongGeneration); NemotronLabs VoiceChat 11B uses OpenMDW License Agreement v1.1 (distinct from PersonaPlex NVIDIA Open Model License)"
+    },
+    {
+      "id": "L13",
+      "project": "pyannote-audio / sam-audio / pocket-tts",
+      "code": "MIT / SAM License",
+      "weight_or_dep_trap": "HF token gating != Non-Commercial! pyannote 3.1 (MIT), pyannote community-1 (CC-BY-4.0), and Kyutai Pocket TTS (CC-BY-4.0) are Commercial OK despite HF gating; Meta SAM Audio uses custom SAM License"
+    },
+    {
+      "id": "L14",
+      "project": "asvspoof5 / dynamic-superb / XY-Tokenizer / DeSTA2.5-Audio / SAKURA / HalluAudio / OmniVideoBench / Codec-SUPERB / SPARC",
+      "code": "No root LICENSE file",
+      "weight_or_dep_trap": "Missing root LICENSE defaults to all-rights-reserved + mixed per-dataset non-commercial terms"
+    },
+    {
+      "id": "L15",
+      "project": "Liquid4All/liquid-audio (LFM2/2.5/3-Audio)",
+      "code": "LFM Open License v1.0",
+      "weight_or_dep_trap": "Revenue-capped license: free commercial use strictly <= $10M USD annual revenue; paid license required above threshold"
+    },
+    {
+      "id": "L16",
+      "project": "boson-ai/higgs-audio (Higgs Audio v2 & Higgs TTS 3)",
+      "code": "Apache-2.0",
+      "weight_or_dep_trap": "Higgs Audio 2 Community License caps commercial use at <=100k annual active users + Meta Llama 3 terms; Higgs TTS 3 is Research & Non-Commercial (with free Creator Use Grant requiring attribution; production/APIs require paid license)"
+    },
+    {
+      "id": "L17",
+      "project": "Stability-AI/stable-codec & stable-audio-tools",
+      "code": "MIT / Community",
+      "weight_or_dep_trap": "Code is MIT, but pretrained weights use Stability AI Community License capping free commercial use at <$1M ARR"
+    },
+    {
+      "id": "L18",
+      "project": "Tencent-Hunyuan/HunyuanVideo-Foley",
+      "code": "Tencent Hunyuan Community License",
+      "weight_or_dep_trap": "Explicit geographic exclusion prohibits use in the European Union, United Kingdom, and South Korea + 100M MAU commercial cap"
+    },
+    {
+      "id": "L19",
+      "project": "ThinkSound / TangoFlux / AudioX",
+      "code": "Custom / CC-BY-NC-SA-4.0 / No LICENSE",
+      "weight_or_dep_trap": "Research/NC restrictions plus inherited Stability AI VAE & WavCaps (BBC SFX RemArc NC) non-commercial provenance"
+    },
+    {
+      "id": "L20",
+      "project": "SongBloom",
+      "code": "MIT-NC",
+      "weight_or_dep_trap": "Relicensed mid-flight from Apache-2.0 to MIT-NC (and upstream GH repo 404 as of 2026-12-08); verify snapshot provenance"
+    },
+    {
+      "id": "L21",
+      "project": "nyrahealth/CrisperWhisper (v1 & v2.0)",
+      "code": "MIT",
+      "weight_or_dep_trap": "MIT code vs Nyra Health Non-Commercial Research License on standard weights (Pro models are commercial-only)"
+    },
+    {
+      "id": "L22",
+      "project": "SupertonicTTS / Supertonic-3 / KittenTTS 2 / NeuTTS / Pocket-TTS",
+      "code": "MIT / Apache-2.0",
+      "weight_or_dep_trap": "Supertonic weights use BigScience Open RAIL-M; KittenTTS 2 weights use Stellon Labs Community License; NeuTTS splits Apache-2.0 (Air) vs NeuTTS Open License v1.0 (<$5M USD revenue cap on Nano/2E); Kyutai Pocket-TTS uses gated CC-BY-4.0"
+    },
+    {
+      "id": "L23",
+      "project": "Plachtaa/seed-vc",
+      "code": "GPL-3.0 (Strong Copyleft)",
+      "weight_or_dep_trap": "STRONG COPYLEFT (GPL-3.0): linking or bundling into proprietary SaaS/products triggers share-alike obligations; isolated under license_tier='strong_copyleft' requiring --allow-copyleft"
+    },
+    {
+      "id": "L24",
+      "project": "XTTS-v2 / jasonppy/VoiceCraft / AudioSkills-XL / Dataset Split Taint",
+      "code": "CPML / NVIDIA OneWay NC",
+      "weight_or_dep_trap": "XTTS-v2 and VoiceCraft carry Coqui Public Model License (CPML) Non-Commercial weights; AudioSkills-XL uses NVIDIA OneWay NC; unisolated Emilia (NC vs CC-BY-4.0 Emilia-YODAS), People's Speech (CC-BY-4.0 + CC-BY-SA-4.0), and noisy LibriMix (WHAM! CC-BY-NC-4.0) cause split taint"
+    },
+    {
+      "id": "L25",
+      "project": "Google HeAR / BirdNET / NatureLM-audio / NVIDIA Audio2Face-3D-SDK",
+      "code": "Apache-2.0 / MIT",
+      "weight_or_dep_trap": "HeAR gated under HAI-DEF clinical terms; BirdNET 3.0+ is Apache-2.0+AUP whereas <=2.4 is CC-BY-NC-SA-4.0; NatureLM-audio is CC-BY-NC-SA-4.0 + Llama-3.1; Audio2Face-3D-SDK uses NVIDIA Open Model License with emotion-recognition compliance clause"
+    }
   ]
 }

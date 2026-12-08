@@ -46,9 +46,11 @@
   output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.92rem; }
   .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.91rem; margin-top:.8rem; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; }
-  canvas { width:100%; height:180px; display:block; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; min-width:0; }
+  .canvas-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:840 / 180; }
   @media (max-width:760px) { .grid-two { grid-template-columns:1fr; } }
+  @media (max-width:640px) { .canvas-scroll canvas { min-width:620px; width:100%; height:auto; } }
 </style>
 </head>
 <body>
@@ -111,7 +113,9 @@
     <h2 id="viz-h" data-i18n="step3">03 / 基频（F0）与第一共振峰（F1）量化轨迹对比</h2>
     <p class="sub" data-i18n="vizDesc">虚线为原始连续轮廓，实线为 25 Hz 离散量化后的重建轨迹。观察开启普通话四声反例后，Q=1 极低码率如何把上扬与降调拉平为阶梯。</p>
     <div class="viz-wrap">
-      <canvas id="canvas" width="840" height="180" role="img" aria-labelledby="viz-h"></canvas>
+      <div class="canvas-scroll">
+        <canvas id="canvas" width="840" height="180" role="img" aria-labelledby="viz-h"></canvas>
+      </div>
     </div>
   </section>
 </main>

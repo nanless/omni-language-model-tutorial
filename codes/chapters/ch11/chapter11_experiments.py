@@ -161,6 +161,7 @@ def run_all_experiments() -> dict[str, dict]:
         "stage2_weighted_audio_loss": round(ms_s2["loss_audio_weighted"], 5),
         "stage2_equal_audio_loss": round(ms_s2_equal["loss_audio_weighted"], 5),
         "stage2_sem_weight_share": round(ms_s2["sem_weight_share"], 4),
+        "stage2_total_loss_eq11_7": round(ms_s2["total_loss"], 5),
     }
 
     # E11-07: Lhotse DynamicCutSampler vs Naive fixed batching vs FlashAttention varlen packing
@@ -333,10 +334,12 @@ def run_all_experiments() -> dict[str, dict]:
         "reinforce_var": round(bv["reinforce_var"], 5),
         "temp_sweep": {
             f"Tg_{r['t_g']:.1f}": {
+                "soft_var": round(r["soft_var"], 5),
                 "st_bias": round(r["st_bias_l2"], 5),
                 "st_var": round(r["st_var"], 5),
                 "st_cos": round(r["st_grad_cos"], 4),
-                "var_red_vs_rf": round(r["var_reduction_vs_reinforce"], 2),
+                "soft_var_red_vs_rf": round(r["soft_var_reduction_vs_reinforce"], 2),
+                "st_var_red_vs_rf": round(r["st_var_reduction_vs_reinforce"], 2),
             }
             for r in bv["rows"]
         },

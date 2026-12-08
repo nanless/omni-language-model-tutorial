@@ -165,12 +165,152 @@ function englishFormulaSpeech(rawSpeech, identity) {
     await document.fonts.ready;
     if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
     const maxW = Math.min(document.body.clientWidth || 680, 680);
-    // 1. Clear MathJax min-width and proportionally scale any oversized math SVG (incl. nested tagged SVG) into A4 width.
+    // Helper: measure formula-body vs right-aligned \tag label inside MathJax 3.2.2 tagged SVGs.
+    // MathJax 3.2.2 renders \tag equations as sibling <svg data-table="true"> (centered body) and
+    // <svg data-labels="true"> (right-aligned tag) inside an outer <svg width="100%">; fall back
+    // to direct <g data-mml-node="mtd"> children of <g data-mml-node="mlabeledtr"> if present.
+    function measureLabeledEquation(svg) {
+      let worst = null;
+      for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+        const parentG = lblSvg.parentElement;
+        const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+        if (!tblSvg) continue;
+        const bodyRect = tblSvg.getBoundingClientRect();
+        const labelRect = lblSvg.getBoundingClientRect();
+        if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+        const gap = labelRect.left - bodyRect.right;
+        if (!worst || gap < worst.gap) {
+          worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+        }
+      }
+      if (worst) return worst;
+      for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+        const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+        const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+        if (rects.length < 2) continue;
+        rects.sort((a, b) => a.left - b.left);
+        const labelRect = rects[rects.length - 1];
+        const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+        const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+        const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+        const gap = labelRect.left - bodyRect.right;
+        if (!worst || gap < worst.gap) {
+          worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+        }
+      }
+      return worst;
+    }
+    // Helper: gently shift <svg data-table="true"> viewBox minX right (moves formula left on screen)
+    // when a tagged equation hits the 75% font-size floor with tight right-tag clearance but spare left margin.
+    function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+      if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+      const vbAttr = tblSvg.getAttribute("viewBox");
+      if (!vbAttr) return false;
+      const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+      if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+      if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+      const unitsPerPx = parts[3] / outerRect.height;
+      parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+      tblSvg.setAttribute("viewBox", parts.join(" "));
+      return true;
+    }
+    // Helper: insert <wbr> after '_', '/', and '.' (before >=4-letter tokens) in long table
+    // code/link text nodes so filenames, fault enums, and dotted APIs (e.g. conversation.item.truncate)
+    // wrap cleanly at semantic boundaries while preserving short extensions like '.wav'/'.py'.
+    function insertIdentifierBreakHints(el) {
+      if (el.dataset.pdfWbrApplied === "1") return;
+      const raw = (el.textContent || "").trim();
+      if (raw.length < 16 || !(/[_/]|\.(?=[A-Za-z]{4,})/.test(raw))) return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && node.parentElement.closest("mjx-container")) continue;
+        if (/[_/]|\.(?=[A-Za-z]{4,})/.test(node.data)) textNodes.push(node);
+      }
+      for (const textNode of textNodes) {
+        const parts = textNode.data.split(/([_/]+|\.(?=[A-Za-z]{4,}))/);
+        if (parts.length <= 1) continue;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          if (!part) continue;
+          frag.append(document.createTextNode(part));
+          if (/^(?:[_/]+|\.)$/.test(part)) {
+            const nextPart = parts[i + 1] || "";
+            if (nextPart && !/^\s/.test(nextPart)) {
+              frag.append(document.createElement("wbr"));
+            }
+          }
+        }
+        textNode.replaceWith(frag);
+      }
+      el.dataset.pdfWbrApplied = "1";
+    }
+    // 1. Clear MathJax min-width and proportionally scale any oversized math SVG (incl. tagged mlabeledtr SVG) into A4 width.
+    const TARGET_TAG_GAP_PX = 16;
+    const MIN_TAG_GAP_PX = 14;
+    const SAFE_TAG_FLOOR_PCT = 75;
     for (const {root, svg} of staged) {
       root.style.minWidth = "0";
       svg.style.minWidth = "0";
       const parentBox = root.closest("td, th") || root.parentElement;
       const limit = parentBox && parentBox.clientWidth > 40 ? Math.min(parentBox.clientWidth - 4, maxW) : maxW;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const availW = outerR.width > 40 ? Math.min(outerR.width, maxW) : limit;
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (labeled.gap < TARGET_TAG_GAP_PX || leftGap0 < -0.5 || labeled.bodyRect.width > availW) {
+          const neededW = labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX);
+          let pct = Math.max(SAFE_TAG_FLOOR_PCT, Math.min(100, Math.floor((availW / Math.max(neededW, 1)) * 100)));
+          root.style.setProperty("font-size", pct + "%", "important");
+          // Iterative verification (up to 2 refinement passes) so actual rendered gap >= MIN_TAG_GAP_PX.
+          for (let pass = 0; pass < 2; pass++) {
+            const afterOuter = svg.getBoundingClientRect();
+            const after = measureLabeledEquation(svg);
+            if (!after) break;
+            const afterLeftGap = after.bodyRect.left - afterOuter.left;
+            if (after.gap >= MIN_TAG_GAP_PX && afterLeftGap >= -0.5) break;
+            if (pct > SAFE_TAG_FLOOR_PCT) {
+              const afterAvail = Math.min(afterOuter.width || availW, maxW);
+              const denom = Math.max(after.bodyRect.width + 2 * after.labelRect.width, 1);
+              const ratio = (afterAvail - 2 * TARGET_TAG_GAP_PX) / denom;
+              const nextPct = Math.max(SAFE_TAG_FLOOR_PCT, Math.min(pct - 1, Math.floor(pct * ratio)));
+              if (nextPct < pct) {
+                pct = nextPct;
+                root.style.setProperty("font-size", pct + "%", "important");
+                continue;
+              }
+            }
+            break;
+          }
+          // If still tight at the 75% floor with spare left margin, gently nudge the centered body left.
+          const floorOuter = svg.getBoundingClientRect();
+          const floorPair = measureLabeledEquation(svg);
+          if (floorPair && floorPair.gap < MIN_TAG_GAP_PX && floorPair.tblSvg) {
+            const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+            const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, Math.max(0, leftSlack - 6));
+            if (shiftPx > 0.5) {
+              nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+            }
+          }
+          // Last-resort guard only if an extreme formula still collides even after left-nudge.
+          const finalPair = measureLabeledEquation(svg);
+          if (finalPair && finalPair.gap < 12) {
+            const finalOuter = svg.getBoundingClientRect();
+            const finalAvail = Math.min(finalOuter.width || availW, maxW);
+            const asymNeeded = finalPair.bodyRect.width + finalPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+            if (asymNeeded > finalAvail) {
+              const emergencyPct = Math.max(58, Math.floor(pct * (finalAvail / asymNeeded)));
+              if (emergencyPct < pct) {
+                root.style.setProperty("font-size", emergencyPct + "%", "important");
+              }
+            }
+          }
+        }
+        continue;
+      }
       let paintW = svg.getBoundingClientRect().width;
       for (const child of svg.children) {
         const cw = child.getBoundingClientRect().width;
@@ -188,21 +328,77 @@ function englishFormulaSpeech(rawSpeech, identity) {
       }
     }
     // 2. Prevent wide multi-column tables from triggering Chrome whole-document shrink-to-fit.
+    // Keep tableLayout="auto" during stepwise font-size shrinking so tiny numeric columns pack
+    // naturally while wide arXiv/model columns keep space; fall back to proportional <colgroup>
+    // weights only if a table still exceeds maxW after scaling down to 8.2px.
     for (const table of document.querySelectorAll("table")) {
-      const cols = table.querySelectorAll("thead th").length || table.querySelectorAll("tr:first-child > *").length;
+      const headerCells = Array.from(table.querySelectorAll("thead tr:first-child > *"));
+      const firstRowCells = Array.from(table.querySelectorAll("tr:first-child > *"));
+      const cols = headerCells.length || firstRowCells.length;
+      if (!cols) continue;
+      for (const token of table.querySelectorAll("td code, th code, td a, th a")) {
+        if (token.classList.contains("tutorial-ex-id")) continue;
+        const txt = (token.textContent || "").trim();
+        if (txt.length >= 16 && /[_/]|\.(?=[A-Za-z]{4,})/.test(txt)) {
+          insertIdentifierBreakHints(token);
+        }
+        const longestUnbroken = txt.split(/[\s_/-]+|\.(?=[A-Za-z]{4,})/).reduce((m, s) => Math.max(m, s.length), 0);
+        if (longestUnbroken >= 22) {
+          token.style.overflowWrap = "anywhere";
+          token.style.wordBreak = "break-word";
+        }
+      }
       if (table.getBoundingClientRect().width > maxW + 1 || cols >= 8) {
-        table.style.tableLayout = "fixed";
+        table.style.tableLayout = "auto";
         table.style.width = "100%";
         table.style.maxWidth = maxW + "px";
-        table.style.fontSize = cols >= 10 ? "8.5px" : (cols >= 8 ? "9.8px" : "10.8px");
+        const pad = cols >= 10 ? "2.5px 3.5px" : (cols >= 8 ? "3px 4px" : "4px 5px");
         for (const cell of table.querySelectorAll("th, td")) {
-          cell.style.padding = cols >= 10 ? "2.5px 3px" : "3px 4px";
+          cell.style.padding = pad;
           cell.style.whiteSpace = "normal";
-          cell.style.overflowWrap = "anywhere";
-          cell.style.wordBreak = "break-word";
+          cell.style.wordBreak = "normal";
+          cell.style.overflowWrap = "break-word";
         }
         for (const inner of table.querySelectorAll(".tutorial-table-label, .tutorial-math-tail")) {
           inner.style.whiteSpace = "normal";
+        }
+        const steps = cols >= 10 ? [9.8, 9.2, 8.6, 8.2]
+          : (cols >= 8 ? [10.8, 10.0, 9.2, 8.6, 8.2] : [11.4, 10.6, 9.8, 9.0, 8.2]);
+        for (const fs of steps) {
+          table.style.fontSize = fs + "px";
+          if (table.getBoundingClientRect().width <= maxW + 1) break;
+        }
+        if (table.getBoundingClientRect().width > maxW + 1) {
+          // Measure natural auto column widths before switching to proportional fixed layout.
+          let sampleRow = headerCells.length === cols ? headerCells : null;
+          if (!sampleRow) {
+            for (const tr of table.querySelectorAll("tr")) {
+              const cells = Array.from(tr.children);
+              if (cells.length === cols && cells.every(c => (c.colSpan || 1) === 1)) {
+                sampleRow = cells;
+                break;
+              }
+            }
+          }
+          if (sampleRow && sampleRow.length === cols) {
+            const rawWidths = sampleRow.map(c => Math.max(c.getBoundingClientRect().width, 28));
+            const totalW = rawWidths.reduce((a, b) => a + b, 0) || cols;
+            for (const oldCg of table.querySelectorAll(":scope > colgroup")) oldCg.remove();
+            const cg = document.createElement("colgroup");
+            for (const w of rawWidths) {
+              const col = document.createElement("col");
+              col.style.width = ((w / totalW) * 100).toFixed(2) + "%";
+              cg.append(col);
+            }
+            table.prepend(cg);
+          }
+          table.style.tableLayout = "fixed";
+          table.style.width = "100%";
+          table.style.maxWidth = maxW + "px";
+          for (const cell of table.querySelectorAll("th, td")) {
+            cell.style.overflowWrap = "anywhere";
+            cell.style.wordBreak = "break-word";
+          }
         }
       }
     }
@@ -219,6 +415,7 @@ function englishFormulaSpeech(rawSpeech, identity) {
       }
     }
     await repeatTableHeaderMath(staged);
+    window.__pdfMathReady = seen.size;
     document.documentElement.dataset.pdfMathReady = String(seen.size);
     return seen.size;
   }

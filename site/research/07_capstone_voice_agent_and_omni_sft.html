@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="d725e32e762e">
+<title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="nav-part">导读与预备</div><ul class="nav-list">
+<li><a href="../index.html">导读与导航</a>
+</li>
+<li><a href="../00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+</li>
+<li><a href="../00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+</li>
+</ul>
+<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
+<li><a href="../01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+</li>
+<li><a href="../02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li><a href="../03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+<li><a href="../04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
+</li>
+</ul>
+<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
+<li><a href="../05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li><a href="../06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+</li>
+<li><a href="../07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul>
+<div class="nav-part">第三部分 · 实时对话、训练与生产工程</div><ul class="nav-list">
+<li><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+</li>
+<li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li><a href="../13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+</ul>
+<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
+<li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+</li>
+<li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+<li><a href="../17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li><a href="../18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
+</li>
+</ul>
+<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
+<li><a href="../19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="../20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="../21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<li><a href="index.html">源码与 GPU 复现研究手册总索引</a></li>
+<li><a href="01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
+<li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
+<li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
+<li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
+</ul>
+<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
+<li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
+<li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
+</ul>
+</nav></details>
+  </aside>
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</span>
+      <span class="lang-pill">
+        <a href="../../site_en/research/07_capstone_voice_agent_and_omni_sft.html" lang="en" hreflang="en">English</a>
+        <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="content">
+      <h1>手册 07 · 端到端全双工 Voice Agent 与全模态微调实战（HB-07）</h1>
+<blockquote>
+<p><strong>手册定位</strong>：本手册串联全书 25 章（<code>Ch 00–21</code> 含 <code>Ch 10a</code>），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、<code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
+<p><strong>环境与证据</strong>：命令均在独立 <code>uv</code> 环境中运行，不改根目录零 GPU <code>.venv</code>。徽章按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong>、<strong><code>[C-隔离环境复现配方]</code></strong>；许可同步 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>。</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">1. 总览、全书串联地图与验收门禁</h2>
+<p>本手册将前六篇手册的独立模块装配为上线系统，并把每一步操作回锚到正文原理与四条红线。</p>
+<h3 id="sec-1-1">1.1 两套工坊与全书 25 章映射</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（实战环节 / 串联章节与手册）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">实战环节</th>
+<th scope="col" style="text-align: left;">串联章节与手册</th>
+<th scope="col" style="text-align: left;">验证核心原理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>实战一 · 2.1–2.2</strong> WebRTC + VAD/EOT + MCP</td>
+<td style="text-align: left;"><code>Ch 00–02</code>、<code>Ch 05–06</code>、<code>Ch 09–10</code>、<a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;">20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>实战一 · 2.3–2.4</strong> 回滚、AEC3 与取证</td>
+<td style="text-align: left;"><code>Ch 09–10</code>、<code>Ch 13</code>、<code>Ch 16–17</code>、<code>Ch 20</code></td>
+<td style="text-align: left;"><code>conversation.item.truncate</code> 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>实战二 · 3.1</strong> 清洗、MinHash 与许可</td>
+<td style="text-align: left;"><code>Ch 02</code>、<code>Ch 05</code>、<code>Ch 10a</code>、<code>Ch 13</code>、<a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+<td style="text-align: left;">DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 <code>NC</code>/<code>GPL-3.0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>实战二 · 3.2</strong> <code>ms-swift</code> LoRA 回放</td>
+<td style="text-align: left;"><code>Ch 03–04</code>、<code>Ch 10a</code>、<code>Ch 11</code>、<a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
+<td style="text-align: left;"><code>ρ_txt ≈ 0.50</code> 帕累托膝点抑语音税；ZeRO-3 设 <code>ENABLE_AUDIO_OUTPUT=0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>实战二 · 3.3–3.4</strong> 红线与云边部署</td>
+<td style="text-align: left;"><code>Ch 07–08</code>、<code>Ch 12–13</code>、<code>Ch 16</code>、<code>Ch 18 §18.1</code>、<code>Ch 19–21</code></td>
+<td style="text-align: left;">词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-1-2">1.2 三档硬件分级与四条红线门禁</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（硬件档位 / 典型配置）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">硬件档位</th>
+<th scope="col" style="text-align: left;">典型配置</th>
+<th scope="col" style="text-align: left;">实战一范围</th>
+<th scope="col" style="text-align: left;">实战二范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Tier 0 · CPU 干跑</strong></td>
+<td style="text-align: left;">笔记本 CPU（16 GiB RAM）</td>
+<td style="text-align: left;">WebRTC + Silero + Smart-Turn ONNX + MCP + 双声道 QA（云端 API）</td>
+<td style="text-align: left;">500 条清洗、MinHash、四层许可审计、<code>sherpa-onnx</code>/<code>llama.cpp</code> 端侧推理</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tier 1 · 单卡 24 GiB</strong></td>
+<td style="text-align: left;">1×RTX 4090 / L4 / A10G</td>
+<td style="text-align: left;">本地 ASR/TTS 节点 + 实战一闭环</td>
+<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> LoRA（<code>r=16</code>, BF16）或 <code>Qwen3-ASR-1.7B</code> 单卡微调与 FP8</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tier 2 · 多卡集群</strong></td>
+<td style="text-align: left;">2×48 GiB L40S / 2×80 GiB H100</td>
+<td style="text-align: left;">多路压测与双脑解耦部署</td>
+<td style="text-align: left;"><code>Qwen2.5-Omni-7B</code> / <code>Fun-Audio-Chat-8B</code> ZeRO-2/3 + 解耦 <code>vLLM-Omni</code>/<code>SGLang-Omni</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>上线阻断门禁（任一未过即回滚）：</p>
+<ul>
+<li><strong>实战一</strong>：双声道 V2V <code>p50 &lt;= 320 ms</code>、<code>p95 &lt;= 400 ms</code>、<code>p99 &lt;= 550 ms</code>，打断停播 <code>&lt;= 250 ms</code>，回馈误打断 <code>&lt; 5%</code>，$\mathrm{ERLE} \ge 20\ \mathrm{dB}$，前缀缓存命中 <code>&gt;= 80%</code>。</li>
+<li><strong>实战二</strong>：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 <code>&gt;= -0.05</code>；红线 2 锁定归一化双语 <code>MER &lt;= 8.0%</code>、纯文本退化 <code>&lt;= 1.5 pp</code>、四声 $f_0 \lt  50\ \mathrm{cents}$ 且 <code>SIM-o &gt;= 0.75</code>；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ 且 <code>TTFA p95 &lt;= 400 ms</code>；红线 4 量化后 SER 降幅 <code>&lt;= 2.0 pp</code>、SI-SDR 跌落 <code>&lt;= 1.5 dB</code> 且声码器末层保 FP16/FP32；第五门禁零 <code>NC</code>/<code>GPL-3.0</code> 且重编码水印存活。</li>
+</ul>
+<hr />
+<h2 id="sec-2">2. 实战一：亚 400 ms 全双工 WebRTC Voice Agent 与 MCP 工具调用</h2>
+<p>本工坊采用 100% 商用宽松栈：<code>Pipecat</code>（BSD-2-Clause）+ <code>Silero VAD v5</code>（MIT）+ <code>Smart-Turn v3</code>（BSD-2-Clause，8 MB ONNX）+ <code>mcp</code>（MIT）。若团队已用 LiveKit SFU/SIP，可按 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.1 切至 <code>livekit-agents</code>（注意 <code>livekit/turn-detector</code> 仅限 LiveKit 生态内使用）。</p>
+<h3 id="sec-2-1">2.1 隔离环境搭建与版本锁定（<code>[C-隔离环境复现配方]</code>）</h3>
+<pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
+uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
+uv pip install &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]==0.0.68&quot; \
+  &quot;mcp==1.9.4&quot; &quot;onnxruntime==1.21.1&quot; &quot;numpy==2.2.4&quot; &quot;soundfile==0.13.1&quot; \
+  &quot;opentelemetry-sdk==1.33.1&quot; &quot;python-dotenv==1.1.0&quot; &quot;pytest==8.3.5&quot; &quot;pytest-asyncio==0.26.0&quot;
+
+cat &lt;&lt;'EOF' &gt; .env
+DAILY_ROOM_URL=https://your-org.daily.co/capstone
+DAILY_TOKEN=&lt;token&gt;
+DEEPGRAM_API_KEY=&lt;key&gt;
+OPENAI_API_KEY=&lt;key&gt;
+CARTESIA_API_KEY=&lt;key&gt;
+MCP_SERVER_URL=http://127.0.0.1:8765/mcp
+EOF
+</code></pre>
+<h3 id="sec-2-2">2.2 全双工管线与非阻塞 Remote MCP 工具调用（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>外部查单 API 常耗时 1～4 秒。下方 <code>voice_agent_mcp.py</code> 串联 WebRTC、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code> 与异步 Remote MCP：工具超过 <code>350 ms</code> 自动播报简短安抚，每 <code>3.0 s</code> 输出心跳；用户改口时由借鉴 <code>Gander</code>（<code>arXiv:2609.08977</code>）的 <code>GenerationFence</code> 丢弃旧回调；静态前缀冻结以保缓存命中。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP.&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+import os
+from dataclasses import dataclass
+from typing import Any
+
+from dotenv import load_dotenv
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
+from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.audio.vad.vad_analyzer import VADParams
+from pipecat.frames.frames import Frame, StartInterruptionFrame, TTSSpeakFrame
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.runner import PipelineRunner
+from pipecat.pipeline.task import PipelineParams, PipelineTask
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
+from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
+from pipecat.services.cartesia.tts import CartesiaTTSService
+from pipecat.services.deepgram.stt import DeepgramSTTService
+from pipecat.services.llm_service import FunctionCallParams
+from pipecat.services.openai.llm import OpenAILLMService
+from pipecat.transports.daily.transport import DailyParams, DailyTransport
+from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
+from pipecat.turns.user_turn_strategies import UserTurnStrategies
+
+STATIC_PROMPT = &quot;Concise bilingual voice assistant. Reply in 1-2 spoken sentences.&quot;
+
+
+@dataclass
+class GenerationFence:
+    gen: int = 0
+
+    def bump(self) -&gt; int:
+        self.gen += 1
+        return self.gen
+
+
+class NonBlockingMCPBridge:
+    def __init__(self, url: str, fence: GenerationFence) -&gt; None:
+        self.url, self.fence, self.task = url, fence, None
+
+    def on_user_barge_in(self, played_ms: int | None = None) -&gt; int:
+        # Advance fence on verified barge-in (paired with client conversation.item.truncate
+        # rollback at played_ms) so any in-flight or late Remote MCP reply is dropped.
+        return self.fence.bump()
+
+    async def _invoke(self, name: str, args: dict[str, Any]) -&gt; str:
+        async with streamablehttp_client(self.url) as (rs, ws, _):
+            async with ClientSession(rs, ws) as s:
+                await s.initialize()
+                res = await s.call_tool(name, arguments=args)
+                return &quot; &quot;.join(getattr(c, &quot;text&quot;, str(c)) for c in res.content).strip()
+
+    async def _heartbeat(self, fut: asyncio.Task[str], g: int) -&gt; None:
+        for wait_s, msg in ((0.35, &quot;Checking now.&quot;), (3.0, &quot;Still fetching.&quot;)):
+            await asyncio.sleep(wait_s)
+            if not fut.done() and g == self.fence.gen and self.task:
+                await self.task.queue_frame(TTSSpeakFrame(msg))
+
+    async def handle_tool(self, params: FunctionCallParams) -&gt; None:
+        g = self.fence.gen
+        fut = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
+        hb = asyncio.create_task(self._heartbeat(fut, g))
+        try:
+            data = await asyncio.wait_for(fut, timeout=8.0)
+        except asyncio.TimeoutError:
+            data = &quot;Tool timed out; ask user to retry.&quot;
+        finally:
+            hb.cancel()
+        ok = g == self.fence.gen
+        await params.result_callback({&quot;status&quot;: &quot;ok&quot; if ok else &quot;superseded&quot;, &quot;data&quot;: data if ok else &quot;&quot;})
+
+
+class BargeInFenceProcessor(FrameProcessor):
+    def __init__(self, bridge: NonBlockingMCPBridge) -&gt; None:
+        super().__init__()
+        self.bridge = bridge
+
+    async def process_frame(self, frame: Frame, direction: FrameDirection) -&gt; None:
+        await super().process_frame(frame, direction)
+        if isinstance(frame, StartInterruptionFrame):
+            self.bridge.on_user_barge_in()
+        await self.push_frame(frame, direction)
+
+
+async def main() -&gt; None:
+    load_dotenv(override=True)
+    bridge = NonBlockingMCPBridge(os.environ[&quot;MCP_SERVER_URL&quot;], GenerationFence())
+    tp = DailyTransport(
+        os.environ[&quot;DAILY_ROOM_URL&quot;], os.environ[&quot;DAILY_TOKEN&quot;], &quot;CapstoneAgent&quot;,
+        DailyParams(
+            audio_in_enabled=True,
+            audio_out_enabled=True,
+            vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
+        ),
+    )
+    # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
+    llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=&quot;gpt-4o-mini&quot;)
+    llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
+    strat = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
+    agg = LLMContextAggregatorPair(
+        LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}]),
+        user_params=LLMUserAggregatorParams(strategies=strat),
+    )
+    pipe = Pipeline([
+        tp.input(),
+        DeepgramSTTService(api_key=os.environ[&quot;DEEPGRAM_API_KEY&quot;]),
+        agg.user(),
+        BargeInFenceProcessor(bridge),
+        llm,
+        CartesiaTTSService(
+            api_key=os.environ[&quot;CARTESIA_API_KEY&quot;],
+            voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;,
+        ),
+        tp.output(),
+        agg.assistant(),
+    ])
+    task = PipelineTask(pipe, PipelineParams(allow_interruptions=True, enable_metrics=True))
+    bridge.task = task
+    await PipelineRunner().run(task)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+</code></pre>
+<h3 id="sec-2-3">2.3 幻影上下文回滚与客户端 AEC / 打断闭环（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、<code>E20-09</code>）。下方控制器按客户端已播毫秒 <code>played_ms</code> 发出 <code>conversation.item.truncate</code>、裁剪本地历史并递增代际号拦截旧 MCP 回调。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback.&quot;&quot;&quot;
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass
+class PhantomRollbackController:
+    history: list[dict[str, Any]] = field(default_factory=list)
+    active: dict[str, Any] | None = None
+    generation_id: int = 0
+
+    def start_turn(self, item_id: str, text: str, total_ms: int) -&gt; None:
+        self.active = {&quot;id&quot;: item_id, &quot;text&quot;: text, &quot;ms&quot;: max(1, total_ms), &quot;cut&quot;: False}
+        self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
+
+    def on_barge_in(self, played_ms: int) -&gt; dict[str, Any] | None:
+        self.generation_id += 1
+        if not self.active or self.active[&quot;cut&quot;]:
+            return None
+        ms = max(0, min(played_ms, self.active[&quot;ms&quot;]))
+        self.active[&quot;cut&quot;] = True
+        keep = int(round(len(self.active[&quot;text&quot;]) * (ms / float(self.active[&quot;ms&quot;]))))
+        spoken = self.active[&quot;text&quot;][:keep].rstrip()
+        if keep &lt; len(self.active[&quot;text&quot;]):
+            spoken = f&quot;{spoken} [interrupted at {ms} ms]&quot;.strip()
+        for msg in reversed(self.history):
+            if msg.get(&quot;item_id&quot;) == self.active[&quot;id&quot;]:
+                msg[&quot;content&quot;] = spoken
+                break
+        return {&quot;type&quot;: &quot;conversation.item.truncate&quot;, &quot;item_id&quot;: self.active[&quot;id&quot;],
+                &quot;content_index&quot;: 0, &quot;audio_end_ms&quot;: ms}
+</code></pre>
+<p>客户端封堵三类回声陷阱（JS 源码见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2）：<strong>Chromium Bug 687574</strong> 经 <code>MediaStreamAudioDestinationNode</code> 接隐藏且 <code>muted=false</code> 的 <code>&lt;audio&gt;</code> 恢复 AEC3 参考；<strong>iOS</strong> 设 <code>.playAndRecord</code> + <code>.voiceChat</code> + <code>.defaultToSpeaker</code> 并前 1.5 s 渐强；<strong>蓝牙 HFP</strong> 切 8 kHz CVSD 时重标定 VAD 底噪并切窄带 ASR。</p>
+<h3 id="sec-2-4">2.4 双声道取证、四层 QA 与前缀缓存核账（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>边缘录制双声道音频（<code>Ch0=用户上行</code>，<code>Ch1=智能体下行</code>），运行下方纯 NumPy 脚本（Tier 0 CPU 可跑）同步核验真实 V2V <code>p50/p95/p99</code>、打断停播、回馈误打断率、已知远端单讲标定窗 <code>solo_windows_ms</code> 内的 <code>ERLE</code>（避免用受回声污染的 <code>~u_on</code> 漏报强回声失效）及前缀缓存命中成本。</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Dual-channel stereo forensics &amp; prefix-cache cost auditor.&quot;&quot;&quot;
+from __future__ import annotations
+
+import numpy as np
+import soundfile as sf
+
+
+def _rms_db(x: np.ndarray, hop: int) -&gt; np.ndarray:
+    frames = x[: (len(x) // hop) * hop].reshape(-1, hop)
+    return 20.0 * np.log10(np.sqrt(np.mean(frames * frames, axis=1) + 1e-12))
+
+
+def _segments(mask: np.ndarray, hop_ms: float) -&gt; list[tuple[float, float]]:
+    out, start = [], None
+    for i, on in enumerate(mask):
+        if on and start is None:
+            start = i
+        elif not on and start is not None:
+            out.append((start * hop_ms, i * hop_ms))
+            start = None
+    return out + ([(start * hop_ms, len(mask) * hop_ms)] if start is not None else [])
+
+
+def _window_mask(
+    n_frames: int, hop_ms: float, windows_ms: list[tuple[float, float]]
+) -&gt; np.ndarray:
+    t_ms = (np.arange(n_frames) + 0.5) * hop_ms
+    mask = np.zeros(n_frames, dtype=bool)
+    for start_ms, end_ms in windows_ms:
+        mask |= (t_ms &gt;= start_ms) &amp; (t_ms &lt; end_ms)
+    return mask
+
+
+def audit_stereo_call(
+    wav_path: str,
+    usage: list[dict[str, int]],
+    minutes: float,
+    solo_windows_ms: list[tuple[float, float]] | None = None,
+    p_in: float = 32.0,
+    p_cache: float = 0.40,
+    p_out: float = 64.0,
+) -&gt; dict[str, object]:
+    wav, sr = sf.read(wav_path, always_2d=True)
+    hop_ms, hop = 20.0, int(sr * 0.02)
+    u_db, a_db = _rms_db(wav[:, 0], hop), _rms_db(wav[:, 1], hop)
+    u_on, a_on = u_db &gt; -38.0, a_db &gt; -38.0
+    u_segs, a_segs = _segments(u_on, hop_ms), _segments(a_on, hop_ms)
+
+    v2v = [min(d) for _, ue in u_segs if (d := [a0 - ue for a0, _ in a_segs if 0 &lt;= a0 - ue &lt;= 2500])]
+    stops, bc_n, bc_err = [], 0, 0
+    for us, ue in u_segs:
+        ov = [a1 for a0, a1 in a_segs if a0 &lt; us &lt; a1]
+        if ov and 150.0 &lt;= ue - us &lt;= 300.0:
+            bc_n += 1
+            bc_err += int((ov[0] - us) &lt; 400.0)
+        elif ov and ue - us &gt;= 400.0:
+            stops.append(max(0.0, ov[0] - us))
+
+    # Measure single-talk ERLE strictly on known far-end-only / quiet-user windows
+    # rather than gating on echo-contaminated ~u_on (which hides loud-echo AEC failure).
+    solo = a_on &amp; _window_mask(len(a_db), hop_ms, solo_windows_ms) if solo_windows_ms else a_on
+    erle = float(10.0 * np.log10((np.mean(10.0 ** (a_db[solo] / 10.0)) + 1e-12) /
+                                 (np.mean(10.0 ** (u_db[solo] / 10.0)) + 1e-12))) if np.any(solo) else 0.0
+    pt, ct, ot = (sum(t.get(k, 0) for t in usage) for k in (&quot;prompt_tokens&quot;, &quot;cached_tokens&quot;, &quot;output_tokens&quot;))
+    hit = ct / max(1, pt)
+    cpm = ((max(0, pt - ct) * p_in + ct * p_cache + ot * p_out) / 1e6) / max(0.01, minutes)
+    p50, p95, p99 = (float(np.percentile(v2v or [9999.0], q)) for q in (50, 95, 99))
+    stop_p95, fir = float(np.percentile(stops or [0.0], 95)), bc_err / max(1, bc_n)
+    return {
+        &quot;v2v_ms&quot;: {&quot;p50&quot;: round(p50, 1), &quot;p95&quot;: round(p95, 1), &quot;p99&quot;: round(p99, 1)},
+        &quot;barge_stop_p95_ms&quot;: round(stop_p95, 1), &quot;backchannel_fir&quot;: round(fir, 4),
+        &quot;erle_db&quot;: round(erle, 2), &quot;cache_hit_ratio&quot;: round(hit, 4), &quot;cost_per_min_usd&quot;: round(cpm, 4),
+        &quot;passed&quot;: p95 &lt;= 400.0 and stop_p95 &lt;= 250.0 and fir &lt; 0.05 and erle &gt;= 20.0 and hit &gt;= 0.80,
+    }
+</code></pre>
+<p>将脚本接入四层 QA：Tier 1 每次 PR（<code>&lt; 30 s</code>）单测回滚与围栏；Tier 2 每夜用 WAV + 本地 Kokoro/Moonshine 跑 <code>pytest-timeout</code>；Tier 3 发版前注 <code>tc netem</code> 2%～5% 丢包分测回馈词与真打断；Tier 4 线上对齐双声道、OTel 与 <code>cached_tokens</code>。</p>
+<hr />
+<h2 id="sec-3">3. 实战二：双语数据清洗、全模态 LoRA 微调与量化部署</h2>
+<p>本工坊示范从 500 条中英双语录音出发，用 100% 商用合规栈完成清洗去重、<code>ms-swift</code> LoRA 微调、四条红线审计与云边量化部署。</p>
+<h3 id="sec-3-1">3.1 500 条双语清洗、声学 MinHash 去重与四层许可门禁（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>参照 <code>Ch 10a</code>（<code>10a_data-engineering-and-multimodal-pretraining.md</code>）与第 11 章 <code>E11-04</code>/<code>E11-05</code>，入库执行五道过滤：</p>
+<ul>
+<li><strong>切片</strong>：统一 16/24 kHz WAV，以 <code>silero-vad</code>（MIT）配 <code>pyannote/speaker-diarization-3.1</code>（MIT）或 <code>Streaming Sortformer v2</code>（CC-BY-4.0，<code>arXiv:2507.18446</code>）切 3～30 s 单人段。</li>
+<li><strong>对齐</strong>：用 <code>Qwen3-ASR-1.7B</code>（Apache-2.0，<code>arXiv:2601.21337</code>）或 <code>faster-whisper</code>（MIT）转写并滤掉复读。</li>
+<li><strong>质量</strong>：卡死 <code>DNSMOS OVRL &gt;= 3.0</code>、<code>SNR &gt;= 15 dB</code> 与削波 <code>&lt; 0.1%</code>。</li>
+<li><strong>去重防污</strong>：对 4-gram 声学词元做 $b=16, r=8$（128 哈希）MinHash LSH 去重（$s^* \approx 0.71$），阻断 <code>LibriSpeech</code>/<code>AISHELL</code>/<code>Seed-TTS-Eval</code>/<code>MMAU</code>/<code>VoiceBench</code> 泄漏。</li>
+<li><strong>四层许可</strong>：隔离商用 <strong><code>Emilia-YODAS</code></strong>（CC-BY-4.0，<code>arXiv:2501.15907</code>）与非商用 <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code>，封禁 <strong><code>GPL-3.0</code></strong>（如 <code>Seed-VC</code>，<code>arXiv:2411.09943</code>）。</li>
+</ul>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+import numpy as np
+
+# Match strong-copyleft (GPL/AGPL) and non-commercial tokens on SPDX boundaries
+# so weak-copyleft LGPL-3.0 is never falsely blocked.
+BANNED_LICENSE_RE = re.compile(
+    r&quot;(?&lt;![A-Z0-9-])(?:A?GPL(?:V?|-)(?:2(?:\.0)?|3(?:\.0)?)|CC-BY-NC(?:-[A-Z0-9.]+)*|CPML-NC|NON-?COMMERCIAL)(?![A-Z0-9])&quot;
+)
+
+
+def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -&gt; np.ndarray:
+    shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
+    sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
+    for sh in shingles:
+        h0 = int.from_bytes(hashlib.blake2b(&quot;,&quot;.join(map(str, sh)).encode(), digest_size=8).digest(), &quot;little&quot;)
+        for i in range(num_perm):
+            v = np.uint64((h0 * (6364136223846793005 + 2 * i) + 1442695040888963407) &amp; ((1 &lt;&lt; 64) - 1))
+            if v &lt; sig[i]:
+                sig[i] = v
+    return sig
+
+
+def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -&gt; list[tuple[int, bytes]]:
+    return [(b, sig[b * rows : (b + 1) * rows].tobytes()) for b in range(bands)]
+
+
+def license_violations(layers: dict[str, str]) -&gt; list[str]:
+    bad: list[str] = []
+    for k in (&quot;code&quot;, &quot;weights&quot;, &quot;upstream_data&quot;, &quot;embedded_deps&quot;):
+        v = layers.get(k, &quot;UNKNOWN&quot;).upper().strip()
+        if not v or v == &quot;UNKNOWN&quot; or BANNED_LICENSE_RE.search(v):
+            bad.append(f&quot;{k}={v or 'UNKNOWN'}&quot;)
+    return bad
+
+
+def curate_manifest(
+    records: list[dict[str, Any]], eval_bands: set[tuple[int, bytes]], out_jsonl: Path, limit: int = 500
+) -&gt; dict[str, int]:
+    seen: set[tuple[int, bytes]] = set()
+    lines, st = [], {&quot;kept&quot;: 0, &quot;quality&quot;: 0, &quot;license&quot;: 0, &quot;eval_leak&quot;: 0, &quot;dup&quot;: 0}
+    for r in records:
+        if len(lines) &gt;= limit:
+            break
+        if not (3.0 &lt;= r[&quot;duration_s&quot;] &lt;= 30.0 and r[&quot;dnsmos_ovrl&quot;] &gt;= 3.0 and r[&quot;snr_db&quot;] &gt;= 15.0):
+            st[&quot;quality&quot;] += 1
+            continue
+        if license_violations(r[&quot;license_layers&quot;]):
+            st[&quot;license&quot;] += 1
+            continue
+        keys = lsh_keys(minhash_sig(r[&quot;acoustic_tokens&quot;]))
+        if any(k in eval_bands for k in keys):
+            st[&quot;eval_leak&quot;] += 1
+            continue
+        if any(k in seen for k in keys):
+            st[&quot;dup&quot;] += 1
+            continue
+        seen.update(keys)
+        lines.append(json.dumps({
+            &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe and summarize intent.&quot;},
+                         {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: r[&quot;transcript&quot;]}],
+            &quot;audios&quot;: [r[&quot;wav_path&quot;]], &quot;meta&quot;: {&quot;clip_id&quot;: r[&quot;clip_id&quot;], &quot;lang&quot;: r[&quot;lang&quot;]},
+        }, ensure_ascii=False))
+        st[&quot;kept&quot;] += 1
+    out_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    out_jsonl.write_text(&quot;\n&quot;.join(lines) + (&quot;\n&quot; if lines else &quot;&quot;), encoding=&quot;utf-8&quot;)
+    return st
+</code></pre>
+<h3 id="sec-3-2">3.2 <code>ms-swift</code> 多阶段 LoRA SFT 与文本回放防遗忘（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 <code>E11-02</code> 语音税滑坡。依据 <code>Ch 10a</code>/<code>Ch 11</code> 的 <code>ρ_txt</code> 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 <code>1:1</code>（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调：Stage 1 先热身音频投影器并输出至 <code>output/stage1_aligner</code>，Stage 2 直接加载该检查点进行联合 LoRA 微调。</p>
+<p>若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 <code>Qwen/Qwen3-ASR-1.7B</code> 或 <code>FunAudioLLM/Fun-Audio-Chat-8B</code>（<code>arXiv:2512.20156</code>）。单卡 24 GiB 或 ZeRO-3 须按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 设 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过 Talker 防死锁。</p>
+<pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
+# Stage 2 必须直接加载 Stage 1 投影器热身输出目录，而非重新加载原始基座
+# Qwen/Qwen2.5-Omni-7B，否则 Stage 1 投影器热身权重将被丢弃。
+model: output/stage1_aligner
+tuner_type: lora
+torch_dtype: bfloat16
+dataset: [data/curated_bilingual_500.jsonl, data/commercial_text_replay_500.jsonl]
+split_dataset_ratio: 0.10
+num_train_epochs: 3
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.0e-4
+warmup_ratio: 0.05
+lora_rank: 16
+lora_alpha: 32
+target_modules: all-linear
+freeze_vit: true
+freeze_aligner: false
+gradient_checkpointing: true
+max_length: 2048
+output_dir: output/qwen25_omni_bilingual_lora
+</code></pre>
+<pre><code class="language-bash">mkdir -p ~/omni-capstone/ws2 &amp;&amp; cd ~/omni-capstone/ws2
+uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
+uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.50&quot; \
+               &quot;qwen-omni-utils&gt;=0.0.9&quot; &quot;soundfile&quot; &quot;deepspeed&gt;=0.15&quot; &quot;ms-swift&quot;
+
+# Stage 1：从基座热身音频投影器（冻结 LLM 与视觉塔），输出检查点直喂 Stage 2
+ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --model Qwen/Qwen2.5-Omni-7B \
+  --tuner_type full --dataset data/curated_bilingual_500.jsonl --torch_dtype bfloat16 \
+  --num_train_epochs 1 --freeze_llm true --freeze_vit true --freeze_aligner false \
+  --learning_rate 2e-4 --save_only_model true --output_dir output/stage1_aligner
+
+# Stage 2：加载 output/stage1_aligner 运行联合 LoRA + 50% 文本回放，随后合并适配器
+ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --config qwen25_omni_bilingual_lora.yaml
+swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
+  --merge_lora true --output_dir output/qwen25_omni_merged
+</code></pre>
+<p>用下方验证脚本核对双语 MER 提升与纯文本留存（要求文本退化 <code>&lt;= 1.5 pp</code>）：</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Post-SFT bilingual MER &amp; text-replay retention validator.&quot;&quot;&quot;
+from __future__ import annotations
+
+import re
+
+
+def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float:
+    edits = ref_n = 0
+    for rs, hs in pairs:
+        r = re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, rs.lower())
+        h = re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, hs.lower())
+        dp = list(range(len(h) + 1))
+        for i, rt in enumerate(r, 1):
+            prev, dp[0] = dp[0], i
+            for j, ht in enumerate(h, 1):
+                cur, dp[j] = dp[j], min(dp[j] + 1, dp[j - 1] + 1, prev + int(rt != ht))
+                prev = cur
+        edits += dp[-1]
+        ref_n += len(r)
+    return edits / max(1, ref_n)
+
+
+def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -&gt; bool:
+    return (sft_mer &lt;= base_mer - 0.01) and ((base_txt - sft_txt) &lt;= 0.015)
+</code></pre>
+<h3 id="sec-3-3">3.3 上线前“四条评测红线”与第五合规门禁自动化审计（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>合并与量化后的检查点须严格按全书 <code>AGENTS.md §3</code>、第 13 章 <code>§13.1</code> 与第 20 章 <code>§20.4.3</code> 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> 进一步收紧至 <code>-0.05</code> / <code>0.75</code>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（门禁编号（对齐全书四红线） / 核心验收指标）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">门禁编号（对齐全书四红线）</th>
+<th scope="col" style="text-align: left;">核心验收指标</th>
+<th scope="col" style="text-align: left;">生产 CI 放行阈值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>红线 1 · 配对盲听 CMOS</strong> (<code>rl1_blind_cmos</code>)</td>
+<td style="text-align: left;">禁止跨面板拼凑绝对 MOS；同面板盲听配对 CMOS 95% 下界</td>
+<td style="text-align: left;"><code>same_panel_blind == True</code> 且 <code>cmos_ci_low &gt;= -0.05</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>红线 2 · 代理/ASR/MER/声调与 <code>SIM-o</code></strong> (<code>rl2_proxy_mer_sim_o</code>)</td>
+<td style="text-align: left;">锁定双边归一化器测双语 MER、四声 $f_0$、原始 <code>SIM-o</code>（非 <code>SIM-r</code>）与裁判翻转率</td>
+<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code>、$f_0 \lt  50\ \mathrm{cents}$、<code>sim_o &gt;= 0.75</code>、<code>judge_flip &lt;= 0.15</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>红线 3 · 帧移流式实时率与尾延迟</strong> (<code>rl3_streaming_rtf</code>)</td>
+<td style="text-align: left;">严格区分因果/流式，按新增帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$ 与边缘 $p95$ TTFA</td>
+<td style="text-align: left;">$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ 且 <code>ttfa_p95_ms &lt;= 400.0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>红线 4 · 量化与伪影探针</strong> (<code>rl4_artifact_probes</code>)</td>
+<td style="text-align: left;">对照词义盲点（<code>2609.26823</code>）与 <code>T-Mimi</code>（<code>2601.20094</code>）核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音</td>
+<td style="text-align: left;"><code>ser_drop &lt;= 2.0 pp</code>、<code>si_sdr_drop &lt;= 1.5 dB</code>、擦音 <code>&gt;= 90%</code>、末层 FP16/FP32</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>第五门禁 · 四层许可与水印存活</strong> (<code>gate5_compliance</code>)</td>
+<td style="text-align: left;">四层传递许可 SBOM 审计（零 <code>NC</code>/<code>GPL-3.0</code>）+ 内生 MIT 水印（<code>WavMark</code>/<code>SilentCipher</code>）重编码存活</td>
+<td style="text-align: left;"><code>sbom_violations == []</code> 且重编码后水印存活（EU AI Act 第 50 条 / GB 45438-2025）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor.&quot;&quot;&quot;
+from __future__ import annotations
+
+from typing import Any
+
+
+def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
+    rtf_hop = float(m[&quot;compute_ms&quot;]) / max(1e-6, float(m[&quot;hop_ms&quot;]))
+    ser_drop_pp = (float(m[&quot;fp16_ser&quot;]) - float(m[&quot;quant_ser&quot;])) * 100.0
+    si_sdr_drop_db = float(m[&quot;fp16_si_sdr_db&quot;]) - float(m[&quot;quant_si_sdr_db&quot;])
+    gates = {
+        &quot;rl1_blind_cmos&quot;: (
+            bool(m[&quot;same_panel_blind&quot;]) and float(m[&quot;cmos_ci_low&quot;]) &gt;= -0.05
+        ),
+        &quot;rl2_proxy_mer_sim_o&quot;: (
+            bool(m[&quot;pinned_normalizer&quot;])
+            and float(m[&quot;mer_pct&quot;]) &lt;= 8.0
+            and float(m[&quot;tone_f0_cents&quot;]) &lt; 50.0
+            and float(m[&quot;sim_o&quot;]) &gt;= 0.75
+            and float(m[&quot;judge_flip&quot;]) &lt;= 0.15
+        ),
+        &quot;rl3_streaming_rtf&quot;: (
+            rtf_hop &lt; 0.70 and float(m[&quot;ttfa_p95_ms&quot;]) &lt;= 400.0
+        ),
+        &quot;rl4_artifact_probes&quot;: (
+            ser_drop_pp &lt;= 2.0
+            and si_sdr_drop_db &lt;= 1.5
+            and float(m[&quot;fricative_keep&quot;]) &gt;= 0.90
+            and str(m[&quot;vocoder_tail_dtype&quot;]).upper() in {&quot;FP16&quot;, &quot;FP32&quot;}
+        ),
+        &quot;gate5_compliance&quot;: (
+            (not m[&quot;sbom_violations&quot;]) and bool(m[&quot;watermark_survived&quot;])
+        ),
+    }
+    return {
+        &quot;rtf_hop&quot;: round(rtf_hop, 4),
+        &quot;ser_drop_pp&quot;: round(ser_drop_pp, 2),
+        &quot;si_sdr_drop_db&quot;: round(si_sdr_drop_db, 2),
+        &quot;gates&quot;: gates,
+        &quot;approved&quot;: all(gates.values()),
+    }
+</code></pre>
+<h3 id="sec-3-4">3.4 生产量化部署：云端 FP8 服务与端侧回退（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>通过审计后，云端仅对 Thinker 线性层启用 FP8（音频塔与声码器末层保 BF16/FP16），并配端侧回退应对公网抖动：</p>
+<pre><code class="language-bash"># 云端 A：vLLM-Omni FP8 服务 + Prometheus SLO 探测（TTFA p95 &gt; 400 ms 告警）
+CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_merged \
+  --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
+curl -s http://127.0.0.1:8091/metrics | grep -E &quot;vllm:(time_to_first_token|gpu_cache_usage)&quot;
+
+# 云端 B：SGLang-Omni RadixAttention FP8（长对话前缀复用 + /v1/realtime）
+CUDA_VISIBLE_DEVICES=0 python3 -m sglang_omni.launch_server \
+  --model-path output/qwen25_omni_merged --quantization fp8 --port 8092
+
+# 端侧回退：llama.cpp-omni（5-GGUF）与 sherpa-onnx（Apache-2.0 CPU）
+~/src/llama.cpp-omni/build/bin/llama-omni-server \
+  -m ~/models/MiniCPM-o-4_5-gguf/MiniCPM-o-4_5-Q4_K_M.gguf --host 127.0.0.1 --port 8093
+sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
+  --decoder=decoder-epoch.onnx --joiner=joiner-epoch.int8.onnx test_bilingual.wav
+</code></pre>
+<hr />
+<h2 id="sec-4">4. 故障排查手册与进阶扩展挑战</h2>
+<h3 id="sec-4-1">4.1 实战高频故障 → 附录 B 六级排障层映射</h3>
+<p>下表将零基排障层 <code>L0–L5</code> 一一映射至附录 B（<code>20_appendix-guide.md</code> §20.3.2）<code>Layer 1–6</code> 故障码，严格按“上游物理优先”归因：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（排障层（L0–L5 ↔ 附录 B） / 实战症状）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">排障层（<code>L0–L5</code> ↔ 附录 B）</th>
+<th scope="col" style="text-align: left;">实战症状</th>
+<th scope="col" style="text-align: left;">附录 B 故障码</th>
+<th scope="col" style="text-align: left;">探针与修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>L0</code> ↔ Layer 1</strong> 客户端声学</td>
+<td style="text-align: left;">播音 200 ms 自打断；蓝牙擦音骤降</td>
+<td style="text-align: left;"><code>AEC_REFERENCE_BYPASS</code><br><code>HFP_OR_PSTN_NARROWBAND</code></td>
+<td style="text-align: left;">测 <code>ERLE &lt; 20 dB</code>；经 <code>MediaStreamAudioDestinationNode</code> 接 <code>&lt;audio&gt;</code>；切机身麦</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>L1</code> ↔ Layer 2</strong> 前端声码器</td>
+<td style="text-align: left;">流式 80 ms 爆音；四声发平</td>
+<td style="text-align: left;"><code>VOCODER_CHUNK_BOUNDARY_CLICK</code><br><code>CODEC_TONAL_F0_COLLAPSE</code></td>
+<td style="text-align: left;">测 $\mathrm{Click}_{\mathrm{dB}}$ 与四声 $\mathrm{RMSE}_{\mathrm{cents}}$；补 10 ms Hann OLA 并留 RVQ</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>L2</code> ↔ Layer 3</strong> 主干与 KV</td>
+<td style="text-align: left;">超 10 min OOM 或语义错乱</td>
+<td style="text-align: left;"><code>KV_PRESSURE_OR_ROPE_SHIFT_BUG</code></td>
+<td style="text-align: left;">查 <code>gpu_cache_usage</code>；开 FP8 KV 并在滑窗后调用 <code>llama_memory_seq_add</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>L3</code> ↔ Layer 4</strong> 数据与对齐</td>
+<td style="text-align: left;">微调后逻辑暴跌或语调机械</td>
+<td style="text-align: left;"><code>REWARD_HACKING_PROSODY_COLLAPSE</code></td>
+<td style="text-align: left;">查文本留存率；恢复 $\rho_{\mathrm{txt}}=0.50$ 回放或用 MoLoRA 冻结主干</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>L4</code> ↔ Layer 5</strong> 双工与工具</td>
+<td style="text-align: left;">打断后坚称念完；旧 MCP 插播</td>
+<td style="text-align: left;"><code>BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE</code><br><code>V2V_TAIL_LATENCY_AMPLIFICATION</code></td>
+<td style="text-align: left;">核对 <code>audio_end_ms</code> 与 <code>GenerationFence</code>；OTel 拆解前两大方差阶段</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>L5</code> ↔ Layer 6</strong> Serving 成本</td>
+<td style="text-align: left;">量化后 SER 暴跌；多轮账单暴涨</td>
+<td style="text-align: left;"><code>QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF</code><br><code>QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK</code></td>
+<td style="text-align: left;">跑红线审计与 <code>cached_tokens</code> 核账；声码器末层保 FP16；冻结前缀</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-4-2">4.2 四项进阶扩展挑战</h3>
+<ol>
+<li><strong>双系统升级</strong>：升级实战一为 <code>Gander</code>（<code>arXiv:2609.08977</code>）式 1 s 小脑 + <code>faster-whisper</code> + 三原语 MCP（<code>context_fetch</code>/<code>memory_search</code>/<code>share</code>）。</li>
+<li><strong>音频偏好对齐</strong>：按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> 用 <code>verl-omni</code>/<code>ms-swift</code> 对实战二权重跑 <code>DAPO</code>/<code>DiffRO</code>/<code>DuplexPO</code>，验证难度过滤与韵律奖励。</li>
+<li><strong>音视频口型同步</strong>：接摄像头与数字人（第 17 章），用 <code>round(t_ms / 40)</code> 对齐 TMRoPE，守住 ITU-R BT.1359 广播窗 <code>[-45, +125] ms</code> 与紧口型窗 <code>[-40, +60] ms</code>。</li>
+<li><strong>反伪造与水印压测</strong>：嵌入 <code>WavMark</code>/<code>SilentCipher</code>（MIT），经 24 kbps Opus 重编码测 BER，上行串联 <code>AASIST</code> 反伪造门禁。</li>
+</ol>
+<hr />
+<h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
+<ul>
+<li>训练与 RL 源码见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>；Serving、端侧与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>；零 GPU 练习与 Lab 1～6 见 <a href="05_exercises_audio_and_labs.html">HB-05</a>；榜单与许可总账见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
+<li>对应正文：<code>10_voice-agent-engineering.md</code>、<code>10a_data-engineering-and-multimodal-pretraining.md</code>、<code>11_pretraining-data-rl.md</code>、<code>12_streaming-serving-edge.md</code>、<code>13_evaluation-benchmarks-selection.md</code>、<code>20_appendix-guide.md</code>。</li>
+</ul>
+    </div>
+    
+    <footer class="footer-meta">
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        trimmedPara.length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0) || shortColonToMath;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const text = heading.textContent.trim();
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    let boxCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    window.OmniTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.OmniTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
+  function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", safeHash ? base + safeHash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
+  });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
+</body>
+</html>

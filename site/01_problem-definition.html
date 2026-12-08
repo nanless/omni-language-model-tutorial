@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4087be3fd40">
+<meta name="tutorial-source-digest" content="d725e32e762e">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -172,7 +234,15 @@ mjx-assistive-mml {
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -182,7 +252,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -240,7 +310,9 @@ window.MathJax = {
 </li>
 <li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -274,7 +346,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -299,7 +372,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 1 章 从波形到全模态智能：问题定义与六大范式</h1>
 <blockquote>
-<p><strong>前置关卡</strong>：第 0 章关卡 1A（基础实数运算、对数与分贝、离散概率与信息熵）。本章刻意不展开残差量化、注意力矩阵、流匹配或强化学习的内部公式，所有架构均从黑盒输入输出契约、时间速率与信息论直觉出发，并在各处标注后续主责章节。</p>
+<p><strong>前置关卡</strong>：第 0 章关卡 1A（基础实数运算、对数与分贝、离散概率与信息熵）。本章严格守住关卡 1A 门槛，不展开量化器、注意力矩阵或强化学习的内部推导；少量涉及延迟排布、KV 缓存与信息论边界的算式均以 <strong><code>[前瞻预览]</code></strong> 直觉框给出，完整证明留待第 0 章后续关卡、第 3～4 章、第 12 章与附录 C。</p>
 </blockquote>
 <p>当你对着手机说“帮我把明早去上海的航班往后改两小时”，麦克风收到的不是十几个汉字，而是一串每秒起伏数万次的连续气压波动。现代语音与全模态大模型的核心命题很直接：如何让原本只处理离散文字的语言模型，直接听懂声波里的语义、语气与环境声，并在几百毫秒内自然开口回应？</p>
 <p>本章建立全书的四块基石：第一，按模态域与双工层级划清五类核心术语边界；第二，用可纸笔复算的算例看清音频到文本的速率鸿沟与上下文爆炸；第三，梳理 2021～2026 年演进脉络与六大架构范式（范式 A～F）；第四，严格定义帧移归一化 <code>RTF</code>、端到端 <code>V2V</code> 延迟，并拆解数据处理不等式与“语音税”现象。全章算例均对应纯 NumPy 核心 <a href="../codes/chapters/ch01/core/rate_mismatch.py">rate_mismatch.py</a> 与 12 道可复现练习 <a href="../codes/chapters/ch01/chapter01_experiments.py">chapter01_experiments.py</a>。</p>
@@ -316,7 +389,7 @@ window.MathJax = {
 \mathcal{V} = \text{time-indexed video}, \qquad
 \mathcal{U}_{\mathrm{tool}} = \text{external tools and actions}.
 \end{aligned} \tag{1-1}$$</p>
-<p>式（1-1）中，$\mathcal{T}$ 为文本词表上的离散序列；$\mathcal{S}$ 为人类口语波形，兼含词汇、音色与韵律；$\mathcal{A}$ 为广义声学波形，涵盖口语 $\mathcal{S}$、音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$；$\mathcal{I}$、$\mathcal{V}$ 为静态图像与带时间戳的视频流；$\mathcal{U}_{\mathrm{tool}}$ 为外部函数调用与状态读写动作。</p>
+<p><a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 中，$\mathcal{T}$ 为文本词表上的离散序列；$\mathcal{S}$ 为人类口语波形，兼含词汇、音色与韵律；$\mathcal{A}$ 为广义声学波形，涵盖口语 $\mathcal{S}$、音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$；$\mathcal{I}$、$\mathcal{V}$ 为静态图像与带时间戳的视频流；$\mathcal{U}_{\mathrm{tool}}$ 为外部函数调用与状态读写动作。</p>
 <p>据此可将五类系统严格区分：</p>
 <ol>
 <li><strong>音频语言模型（ALM / LALM）</strong>：面向广义声学域 $\mathcal{A}$ 的理解或生成模型。理解型 LALM 签名为 $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，代表为 LTU、SALMONN、Qwen2-Audio、Audio Flamingo 3 与 DIFFA-2；通用生成型 ALM 签名为 $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM、MusicGen 与 Kimi-Audio。其声学范围严格宽于纯语音模型，多数理解型 LALM 以离线回合制运行。</li>
@@ -408,9 +481,12 @@ window.MathJax = {
 <h3 id="sec-1-2-1">1.2.1 从 24 kHz 波形到 4 tok/s 口语：60 秒与 10 分钟手算对比</h3>
 <p>设单声道音频时长为 $D$ 秒，某层表征的时间帧率为 $f_r\ \mathrm{Hz}$，每时间步并行包含 $Q$ 条离散流。时间步数 $T_{\mathrm{aud}}$ 与展平总词元数 $N_{\mathrm{flat}}$ 满足：</p>
 <p id="eq-1-2" class="equation-anchor">$$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$</p>
-<p>若改用相邻码本错开 1 步的对角<strong>延迟模式</strong>（排布原理见第 4 章），或采用时间步并行、步内分层预测，则主干序列步数分别缩减为：</p>
+<blockquote>
+<p><strong><code>[前瞻预览]</code> 多流延迟排布直觉</strong>：若把每帧 $Q$ 路并行码本首尾拼成一条长队，序列会暴涨 $Q$ 倍；<strong>延迟模式</strong>改让相邻码本像轮唱乐谱一样各错开 1 步并行前进，仅在开头多耗 $Q - 1$ 个预热步。完整排布矩阵与流式首包推导见<a href="00_math-foundations.html#sec-0-4">第 0 章 §0.4</a> 与<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1</a>。</p>
+</blockquote>
+<p>据此，对角延迟模式或时间步并行架构的主干序列步数分别缩减为：</p>
 <p id="eq-1-3" class="equation-anchor">$$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\mathrm{aud}}. \tag{1-3}$$</p>
-<p>退化极限自检：当单流表征 $Q = 1$ 时，式（1-2）与式（1-3）同时退化为 $N_{\mathrm{flat}} = N_{\mathrm{delay}} = N_{\mathrm{par}} = T_{\mathrm{aud}}$。</p>
+<p>退化极限自检：当单流表征 $Q = 1$ 时，<a class="eq-ref" href="#eq-1-2">式 (1-2)</a> 与<a class="eq-ref" href="#eq-1-3">式 (1-3)</a> 同时退化为 $N_{\mathrm{flat}} = N_{\mathrm{delay}} = N_{\mathrm{par}} = T_{\mathrm{aud}}$。</p>
 <p>取 <strong>60 秒（1 分钟）</strong> 与 <strong>600 秒（10 分钟）</strong> 语音，以自然口语 $f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$ 为统一参考基线，逐层手算单元数（与入门前哨图 0 及 <code>E01-02</code> 同口径）：</p>
 <ol>
 <li><strong>24 kHz 原始 PCM</strong>（$f_r = 24{,}000\ \mathrm{Hz}, Q = 1$）：60 秒含 $1{,}440{,}000$ 采样点，10 分钟达 $14{,}400{,}000$ 点，是同段文本的 <strong>$6{,}000\times$</strong>。</li>
@@ -493,18 +569,18 @@ window.MathJax = {
 </table></div>
 <p>结合<a class="fig-ref" href="#fig-6">图 1-2</a> 可以直观感受这跨越近四个数量级的逐级压缩阶梯：</p>
 <figure id="fig-6" class="book-figure"><a class="figure-original" href="../figures/fig06_ch01_rate_mismatch_ladder.png" title="点击查看原尺寸图"><img alt="图1-2 音频到文本的模态速率鸿沟阶梯" src="../figures/fig06_ch01_rate_mismatch_ladder.png" /></a><figcaption>图1-2 音频到文本的模态速率鸿沟阶梯</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-6">图 1-2</a> 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。</p>
+<p>读<a class="fig-ref" href="#fig-6">图 1-2</a> 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。注：本节手算与练习取 $4.0\ \mathrm{tok/s}$ 口语文本作整数基线，<a class="fig-ref" href="#fig-6">图 1-2</a> 与<a class="fig-ref" href="#fig-7">图 1-3</a> 则按较慢自然语速 $3.5\ \mathrm{tok/s}$ 绘制（24 kHz PCM 对应 $6{,}857\times$，1 分钟 $210$ 词元）。</p>
 <h3 id="sec-1-2-2">1.2.2 离散码率公式与 1 分钟 / 10 分钟 / 1 小时序列展开</h3>
 <p>设离散编解码器帧率为 $f_r\ \mathrm{Hz}$，共 $Q$ 层码本，第 $q$ 层词表大小为 $V_q > 1$。其总码率（采用十进制 <code>bps</code> / <code>kbps</code>）与相对 $f_s\ \mathrm{Hz}$、$B_{\mathrm{bit}}$ 比特原始 PCM 的压缩倍数为：</p>
 <p id="eq-1-4" class="equation-anchor">$$R = f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \tag{1-4}$$</p>
 <p id="eq-1-5" class="equation-anchor">$$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$</p>
-<p>利用式（1-4）与式（1-5）可手算验证六种典型词元化器（详见第 3 章，数值与 <code>E01-05</code> 逐位一致）：</p>
+<p>利用<a class="eq-ref" href="#eq-1-4">式 (1-4)</a> 与<a class="eq-ref" href="#eq-1-5">式 (1-5)</a> 可手算验证六种典型词元化器（详见第 3 章，数值与 <code>E01-05</code> 逐位一致）：</p>
 <ul>
 <li><strong>GLM-4-Voice</strong>（<code>arXiv:2412.02612</code>）：$12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$，得 $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM（$256{,}000\ \mathrm{bps}$）压缩 <strong>$1{,}462.86\times$</strong>。</li>
-<li><strong>Single-Codec</strong>（<code>arXiv:2406.07422</code>）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。</li>
-<li><strong>NeuCodec</strong>（<code>arXiv:2509.09550</code>）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。</li>
+<li><strong>Single-Codec</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。</li>
+<li><strong>NeuCodec</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。</li>
 <li><strong>Mimi</strong>（<code>arXiv:2410.00037</code>）：$12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$，得 $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$，相对 24 kHz 16-bit PCM（$384{,}000\ \mathrm{bps}$）压缩 <strong>$349.09\times$</strong>。</li>
-<li><strong>EnCodec 24 kHz</strong>：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 <strong>$64.0\times$</strong>。</li>
+<li><strong>EnCodec 24 kHz</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 <strong>$64.0\times$</strong>。</li>
 <li><strong>Step-Audio 双流</strong>（<code>arXiv:2502.11946</code>）：16.7 Hz 语义流（$V = 1{,}024$，10 bit）与 25 Hz 声学流（$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。</li>
 </ul>
 <p>当音频拉长到 1 分钟、10 分钟与 1 小时，多码本展平会迅速冲破常见 $128\mathrm{k} = 131{,}072$ 词元上下文上限（对应 <code>E01-03</code>）：</p>
@@ -551,13 +627,16 @@ window.MathJax = {
 </table></div>
 <p>仅靠把 75 Hz 展平改为 12.5 Hz 时间步并行，同等 128k 窗口可容纳音频时长就从 3.64 分钟跃升 48 倍至近 3 小时。</p>
 <h3 id="sec-1-2-3">1.2.3 二次注意力计算量与 KV 缓存显存缩放</h3>
-<p>序列长度 $N$ 同时放大算力与显存消耗。标准全局自注意力的位置配对数为 $N^2$，单层核心乘加量正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：</p>
+<blockquote>
+<p><strong><code>[前瞻预览]</code> 仅凭关卡 1A 乘法即可看懂的两条缩放律</strong>：第一，全局自注意力让序列中每两个位置两两比对，共产生 $N \times N = N^2$ 对运算，因此帧率减半可令计算量缩小 $4\times$。第二，流式生成时会把每个历史词元的“键”与“值”两组定长向量存入显存，总容量仅是“词元数 $\times$ 单词元字节数”的线性乘法；完整注意力矩阵、GQA 分组推导与显存带宽屋顶线详见<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>、<a href="04_multistream-omni-architectures.html">第 4 章</a>与<a href="12_streaming-serving-edge.html#sec-12-1">第 12 章 §12.1</a>。</p>
+</blockquote>
+<p>按上述黑盒缩放关系，单层核心浮点运算量（FLOPs，对应 $2 N^2 d_{\mathrm{model}}$ 次乘加 MACs）正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：</p>
 <p id="eq-1-6" class="equation-anchor">$$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$</p>
 <p>以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 <code>E01-04</code>），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力需 $58{,}982.4\ \mathrm{GFLOPs}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 <strong>$64\times$</strong> 至 $921.6\ \mathrm{GFLOPs}$；相较 4 tok/s 文本，100 Hz 梅尔谱的二次代价仍高出 <strong>$625\times$</strong>。</p>
-<p>在自回归流式解码中，历史键值（KV）缓存随序列长度线性增长（原理详见第 4 章与第 12 章）。对于层数 $L$、批大小 $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力主干，总字节数为：</p>
+<p>同理，对于层数 $L$、批大小 $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两份向量）：</p>
 <p id="eq-1-7" class="equation-anchor">$$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$</p>
 <p>严格按全书 <code>N7</code> 二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单词元占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。</p>
-<p>代入式（1-7）核验不同速率的显存压力（对应 <code>E01-06</code>）：</p>
+<p>代入<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 核验不同速率的显存压力（对应 <code>E01-06</code>）：</p>
 <ul>
 <li><strong>4 tok/s 文本</strong>，10 分钟（2,400 词元）：$\mathbf{300.0\ \mathrm{MiB}}$。</li>
 <li><strong>12.5 Hz 时间步</strong>，10 分钟（7,500 词元）：$\mathbf{937.5\ \mathrm{MiB}}$；1 小时（45,000 词元）：$\mathbf{5.49\ \mathrm{GiB}}$。</li>
@@ -568,20 +647,20 @@ window.MathJax = {
 <figure id="fig-7" class="book-figure"><a class="figure-original" href="../figures/fig07_ch01_context_token_explosion.png" title="点击查看原尺寸图"><img alt="图1-3 多码本展开、序列长度爆炸与 KV 缓存显存缩放" src="../figures/fig07_ch01_context_token_explosion.png" /></a><figcaption>图1-3 多码本展开、序列长度爆炸与 KV 缓存显存缩放</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-7">图 1-3</a> 时留意 128k 上下文与 24 GiB 显存两条警戒线：低帧率与非展平多流排布，是让长音频真正进入工程可用区的前提。</p>
 <blockquote>
-<p><strong>失效边界</strong>：式（1-6）与式（1-7）以全局稠密自注意力为前提；若主干采用滑动窗口、混合线性注意力（如 Qwen3.5-Omni）或固定查询跨注意力，长序列复杂度可降至线性，但前端仍须先把波形压至低帧率表征。</p>
+<p><strong>失效边界</strong>：<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 与<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 以全局稠密自注意力为前提；若主干采用滑动窗口、混合线性注意力（如 Qwen3.5-Omni）或固定查询跨注意力，长序列复杂度可降至线性，但前端仍须先把波形压至低帧率表征。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1-3">1.3 六大架构范式全景（范式 A～F）与历史演进</h2>
 <p>面对上述边界与速率矛盾，音频与全模态语言模型在 2021～2026 年迅速迭代。本节先以五阶段时间线定位演进脉络，再在统一黑盒 I/O 口径下拆解六大架构范式。</p>
 <h3 id="sec-1-3-1">1.3.1 2021～2026 年五个演进阶段全景</h3>
-<p>下表按时间顺序汇总五个阶段的里程碑工作与核心突破，具体内部结构统一留待各主责章节解剖：</p>
+<p>下表按时间顺序汇总五个阶段的里程碑工作与核心进展，具体内部结构统一留待各主责章节解剖：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（演进阶段 / 时间跨度）"><table>
 <thead>
 <tr>
 <th scope="col">演进阶段</th>
 <th scope="col">时间跨度</th>
-<th scope="col">里程碑模型（一手核验出处）</th>
-<th scope="col">核心架构突破</th>
+<th scope="col">里程碑模型（精选一手地标文献）</th>
+<th scope="col">核心架构进展</th>
 <th scope="col">遗留关键瓶颈</th>
 </tr>
 </thead>
@@ -596,35 +675,34 @@ window.MathJax = {
 <tr>
 <td><strong>时代 1：无文本语音与编解码 LM</strong></td>
 <td>2021～2023</td>
-<td>GSLM（<code>2102.01192</code>）、dGSLM（<code>2203.16502</code>）、AudioLM（<code>2209.03143</code>）、VALL-E（<code>2301.02111</code>）、TWIST（<code>2305.13009</code>）、MusicGen（<code>2306.05284</code>）、AudioPaLM（<code>2306.12925</code>）</td>
-<td>证实离散声学词元可直接做语言建模；提出文本初始化与多码本延迟模式</td>
+<td>GSLM（<code>2102.01192</code>）、dGSLM（<code>2203.16502</code>）、AudioLM（<code>2209.03143</code>）、TWIST（<code>2305.13009</code>）、MusicGen（<code>2306.05284</code>）、AudioPaLM（<code>2306.12925</code>）</td>
+<td>证实离散声学词元可直接做语言建模；提出层级声学预测、文本初始化与多码本延迟模式</td>
 <td>纯语音训练世界知识薄弱；多阶段层级难以流式交互</td>
 </tr>
 <tr>
-<td><strong>时代 2：编码器适配器理解</strong></td>
+<td><strong>时代 2：编码器适配器与长窗多模态</strong></td>
 <td>2023～2024 中</td>
-<td>LTU（<code>2305.10790</code>）、SALMONN（<code>2310.13289</code>）、Qwen-Audio（<code>2311.07919</code>）、Spirit-LM（<code>2402.05755</code>）、SLAM-ASR（<code>2402.08846</code>）、Qwen2-Audio（<code>2407.10759</code>）</td>
-<td>用 MLP、卷积或窗口 Q-Former 接入连续音频特征；提出词级语音-文本交错</td>
-<td>多数仅支持音频理解输出文本；ASR 偏置削弱环境音感知</td>
+<td>Spirit-LM（<code>2402.05755</code>）、Google Gemini 1.5（<code>2403.05530</code>）、Qwen2-Audio（<code>2407.10759</code>）；以及 LTU、SALMONN 等</td>
+<td>连续音频特征经投影器接入 LLM；实现词级语音-文本交错与百万级原生音视频长上下文</td>
+<td>理解型方案无法原生发声；ASR 偏置削弱环境音感知</td>
 </tr>
 <tr>
 <td><strong>时代 3：原生端到端与全双工拐点</strong></td>
 <td>2024.05～2025 初</td>
-<td>GPT-4o、LSLM（<code>2408.02622</code>）、Mini-Omni（<code>2408.16725</code>）、LLaMA-Omni（<code>2409.06666</code>）、SyncLLM（<code>2409.15594</code>）、Moshi（<code>2410.00037</code>）、Freeze-Omni（<code>2411.00774</code>）、GLM-4-Voice（<code>2412.02612</code>）、CosyVoice 2（<code>2412.10117</code>）、Hibiki（<code>2502.03382</code>）</td>
-<td>亚 300 ms 原生语音对话与 L1/L2 全双工爆发；12.5 Hz 低帧率词元器与内心独白成熟</td>
+<td>OpenAI GPT-4o（<code>2410.21276</code>）、SyncLLM（<code>2409.15594</code>）、Moshi（<code>2410.00037</code>）、GLM-4-Voice（<code>2412.02612</code>）；以及 LLaMA-Omni、Freeze-Omni 等</td>
+<td>闭源与开源同步突破亚 300 ms 原生语音对话与 L1/L2 全双工；12.5 Hz 词元器与内心独白成熟</td>
 <td>全双工重叠语料稀缺；同步时钟下复杂推理显著下滑</td>
 </tr>
 <tr>
-<td><strong>时代 4：MoE 全模态、RL 与扩散前沿</strong></td>
+<td><strong>时代 4：MoE 全模态、闭源推理与扩散前沿</strong></td>
 <td>2025～2026 末</td>
-<td>Step-Audio（<code>2502.11946</code>）、Qwen2.5/3/3.5-Omni（<code>2503.20215</code> / <code>2509.17765</code> / <code>2604.15804</code>）、SALMONN-omni（<code>2505.17060</code>）、Audio Flamingo 3（<code>2507.08128</code>）、MiMo-Audio（<code>2512.23808</code>）、DIFFA-2（<code>2601.23161</code>）、PersonaPlex（<code>2602.06053</code>）、MiniCPM-o 4.5（<code>2604.27393</code>）</td>
-<td>Thinker–Talker MoE 解耦防遗忘；音频 RL 突破推理瓶颈；无分词器连续与离散扩散兴起</td>
-<td>双主干推理显存与批调度复杂；非自回归扩散与开放流式仍存张力</td>
+<td>Step-Audio（<code>2502.11946</code>）、Google Gemini 2.5（<code>2507.06261</code>）、Qwen3/3.5-Omni（<code>2509.17765</code> / <code>2604.15804</code>）、MiniCPM-o 4.5（<code>2604.27393</code>）</td>
+<td>Thinker–Talker MoE 解耦防遗忘；前沿闭源原生音频推理与开源音频 RL 兴起；连续与离散扩散涌现</td>
+<td>双主干显存与批调度复杂；非自回归扩散与流式仍存张力</td>
 </tr>
 </tbody>
 </table></div>
-<p>这里特别核正两处常被张冠李戴的旗舰规格。第一，开源 <strong>Qwen3-Omni</strong>（<code>arXiv:2509.17765</code>）为 <strong>30B-A3B</strong> MoE Thinker 配约 3B MoE Talker、12.5 Hz AuT 编码器与因果卷积声码器 Code2Wav，理论冷启动首包延迟 234 ms；而后继 <strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）已扩展至<strong>数千亿参数级混合注意力 MoE</strong>，具备 256k 上下文并可吞吐超过 10 小时连续音频。</p>
-<p>第二，<strong>MiMo-Audio</strong>（<code>arXiv:2512.23808</code>）的 1.2B 分词器在训练时采用 25 Hz、20 层残差码本，而 MiMo-Audio-7B 语言主干建模其前 8 层（200 tok/s）并经 4 倍成块压缩至 6.25 Hz 步进，引用时需区分分词器全深度与主干实际建模深度。</p>
+<p>闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、分词器层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于<a href="03_neural-codecs-tokenizers.html">第 3～4 章</a>、<a href="13_evaluation-benchmarks-selection.html">第 13 章</a>与 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>。</p>
 <h3 id="sec-1-3-2">1.3.2 六大架构范式（范式 A～F）的 I/O 契约与失效边界</h3>
 <p>所有音频、语音与全模态模型均可归入以下六大黑盒范式之一，内部张量推导将在后续主责章节逐一展开。</p>
 <p><strong>范式 A：级联管线（ASR → 文本 LLM → TTS）与半级联变体</strong></p>
@@ -783,15 +861,18 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 </blockquote>
 <h3 id="sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</h3>
 <p>Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对话的典型轮次停顿集中在约 <strong>$200\ \mathrm{ms}$</strong>。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身需超过 $600\ \mathrm{ms}$，因此人类之所以能接得这么快，靠的是边听边预测话轮终点并提前构思。</p>
-<p>反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和：</p>
+<p>反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和（依次为语音活动与话轮终点检测 VAD/EOT、ASR、LLM、TTS 与网络传输）：</p>
 <p id="eq-1-12" class="equation-anchor">$$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$</p>
-<p>代入入门前哨与 <code>E01-10</code> 基准参数核验：</p>
+<p>代入全书统一三档 V2V 延迟基线（与<a href="index.html">全书导读</a>、<code>E01-10</code> 及第 10 章 <code>E10-01</code> 逐位对齐）：</p>
 <ul>
-<li><strong>常规级联管线</strong>：$300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$，超出人类 200 ms 节拍整整 <strong>$950\ \mathrm{ms}$</strong>。若在噪声环境将静音端点阈值拉长至 $650\ \mathrm{ms}$，总延迟飙至 <strong>$1{,}500\ \mathrm{ms}$</strong>，仅端点等待便占去 $43.33\%$。</li>
-<li><strong>原生全双工系统</strong>：按 80 ms 因果编解码帧同步推进：$80 + 100 + 60 + 80 = \mathbf{320\ \mathrm{ms}}$，较级联提速 <strong>$3.59\times$</strong>，距人类 200 ms 停顿仅差 $120\ \mathrm{ms}$。读者可在离线 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4：全双工打断与 V2V 延迟瀑布</a> 中直观试听两者体感差距。</li>
+<li><strong>场景 1 · 传统未优化级联（Legacy Cascade，<code>1,150 ms</code>）</strong>：教学 5 段口径为 $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$，超出人类 200 ms 节拍 <strong>$950\ \mathrm{ms}$</strong>；噪声环境将静音端点拉长至 $650\ \mathrm{ms}$ 时升至 <strong>$1{,}500\ \mathrm{ms}$</strong>（端点独占 $43.33\%$）。对应生产 8 跳级联中位和为 <code>785.0 ms</code>（P95 达 <code>927.6 ms</code>，见第 10 章 <code>E10-01/02</code>）。</li>
+<li><strong>场景 2 · 深度优化投机级联（Optimized Speculative，<code>370–410 ms</code>）</strong>：融合对话语音识别语义端点、投机预生成 LLM 与快速子句流式 TTS 后，第 10 章 <code>E10-01</code> 给出 7 跳中位和 <strong><code>370.0 ms</code></strong>（生产典型落点 <strong><code>370–410 ms</code></strong>，<code>E10-02</code> P95 <code>421.4 ms</code>）。</li>
+<li><strong>场景 3 · 原生全双工 S2S（Native S2S，<code>240–295 ms</code>）</strong>：纯因果双流内核仅 <code>240 ms</code>（$80 + 100 + 60\ \mathrm{ms}$），第 10 章 <code>E10-01</code> 含采集与渲染的 4 跳中位和为 <strong><code>295.0 ms</code></strong>（P95 <code>343.9 ms</code>）；按 <code>E01-10</code> 含 $80\ \mathrm{ms}$ 网络缓冲计为 <strong><code>320 ms</code></strong>（较传统级联提速 <strong>$3.59\times$</strong>），逼近人类 200 ms 停顿。读者可在离线 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4</a> 直观试听差距。</li>
 </ul>
 <h3 id="sec-1-4-3">1.4.3 数据处理不等式玩具证明：为何 0% 词错率仍会丢掉语气？</h3>
-<p><strong>信息论直觉</strong>：语音同时承载字面词与韵律线索；只要前端把语音压成纯文本，被丢弃的声学信息无论下游语言模型多强都再也无法复原，这就是<strong>数据处理不等式（DPI）</strong>。</p>
+<blockquote>
+<p><strong><code>[前瞻预览]</code> 仅凭关卡 1A 二元熵即可理解的信息守恒</strong>：<strong>数据处理不等式（DPI）</strong>讲的是一条直白规律——下游任何模型都不可能凭空找回上游已经扔掉的声学线索。本节只用关卡 1A 的离散熵 $H(Y)$ 与条件不确定度 $H(Y \mid \hat{W})$ 就能手算出精确比特损失，一般 KL 散度证明见<a href="21_appendix-advanced-math.html#sec-21-3">附录 C §21.3</a>。</p>
+</blockquote>
 <p>构造极小二元玩具例（<code>E01-11</code>）：设真实意图 $Y \in \{0, 1\}$ 由字面词极性 $W \in \{0, 1\}$ 与独立反讽韵律 $S \in \{0, 1\}$ 通过异或决定，即 $Y = W \oplus S$，并取 $P(W = 1) = 0.5$、反讽概率 $P(S = 1) = p_{\mathrm{irony}} = 0.25$。</p>
 <p>设完整语音观测为 $X = (W, A)$，声学信道 $A$ 以错误率 $\epsilon_a$ 反映 $S$；级联转写 $\hat{W}$ 以词错率 $\epsilon_w$ 反映 $W$ 并彻底丢弃 $A$。因 $Y \to X \to \hat{W}$ 构成串联处理链，离散互信息满足：</p>
 <p id="eq-1-13" class="equation-anchor">$$H(Y) = -\sum_{y} P(y)\log_2 P(y), \qquad
@@ -827,7 +908,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <hr />
 <h2 id="sec-1-5">1.5 本章小结、选型直觉与 12 道练习（E01-01 ～ E01-12）</h2>
 <h3 id="sec-1-5-1">1.5.1 核心要点回顾与初步选型直觉</h3>
-<p>全章凝练为四个可检验的定量锚点：第一，以模态域（式 1-1）与 L0～L3 控制层级划清 ALM、SLM、SDM、OLM 与 Voice Agent；第二，24 kHz PCM 相对 4 tok/s 口语高出 6,000 倍，压低帧率至 12.5 Hz 且避免多码本展平是遏制 $O(N^2)$ 算力与 KV 缓存爆炸的关键；第三，范式 A～F 各有不可兼得的延迟、保真与智力边界；第四，<code>RTF</code> 必按帧移 $T_{\mathrm{hop}}$ 归一化并区分前瞻帧数，且架构设计须直面数据处理不等式与语音税的双重夹击。</p>
+<p>全章凝练为四个可检验的定量锚点：第一，以<a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 的模态域与 L0～L3 控制层级划清 ALM、SLM、SDM、OLM 与 Voice Agent；第二，24 kHz PCM 相对 4 tok/s 口语高出 6,000 倍，压低帧率至 12.5 Hz 且避免多码本展平是遏制 $O(N^2)$ 算力与 KV 缓存爆炸的关键；第三，范式 A～F 各有不可兼得的延迟、保真与智力边界；第四，<code>RTF</code> 必按帧移 $T_{\mathrm{hop}}$ 归一化并区分前瞻帧数，且架构设计须直面数据处理不等式与语音税的双重夹击。</p>
 <p>在进入第 13 章完整选型树前，可先按下表建立直觉映射：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（典型业务场景 / 首选架构范式）"><table>
 <thead>
@@ -871,6 +952,9 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>全书 25 章与实战路标</strong>：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、<strong><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章（数据工程、去重防污染与四模态预训练）</a></strong>、<a href="11_pretraining-data-rl.html">第 11 章（多模态 SFT、偏好优化与音频 RL）</a>及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a>与 <a href="../codes/chapters/ch00/SOURCES.lock.json">247 仓开源锁表</a>。</p>
+</blockquote>
 <h3 id="sec-1-5-2">1.5.2 12 道零 GPU 练习与完整详解（E01-01 ～ E01-12）</h3>
 <p>全部 12 道练习均先手算再与下列确定性命令交叉核验：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments
@@ -931,7 +1015,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <li><strong>Mimi（$12.5\ \mathrm{Hz}, Q = 8$）</strong>：展平长度依次为 $6{,}000$、$60{,}000$ 与 $360{,}000$ 词元；并行/深度时间步数依次为 $750$、$7{,}500$ 与 $45{,}000$ 步。</li>
 <li><strong>128k 上下文临界时长</strong>：展平 EnCodec 每秒消耗 $75 \times 8 = 600$ 词元，最长仅能容纳 $131{,}072 / (600 \times 60) \approx 3.6409$ 分钟；而时间步 Mimi 每秒仅占 $12.5$ 步，可容纳 $131{,}072 / (12.5 \times 60) \approx 174.7627$ 分钟（约 $2.91$ 小时）。</li>
 </ul>
-<p><strong>失效边界</strong>：若将高帧率多码本直接一维展平喂入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。</p>
+<p><strong>失效边界</strong>：若将高帧率多码本直接一维展平输入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。</p>
 <p><a id="e01-04"></a></p>
 <h4 id="e01-04-heading">E01-04：二次自注意力算力爆炸与帧率平方缩减</h4>
 <p><strong>题目</strong>：设输入为 $10$ 分钟（$D = 600\ \mathrm{s}$）音频，Transformer 主干隐藏维 $d_{\mathrm{model}} = 4{,}096$。分别计算 $100\ \mathrm{Hz}$ 梅尔谱、$50\ \mathrm{Hz}$ SSL、$12.5\ \mathrm{Hz}$ Mimi 与 $4\ \mathrm{tok/s}$ 文本的序列长度 $N$、注意力配对数 $N^2$ 与单层核心矩阵乘计算量 $4 N^2 d_{\mathrm{model}}$（以 $\mathrm{GFLOPs}$ 计），并依据<a class="eq-ref" href="#eq-1-6">式 (1-6)</a>验证从 $100\ \mathrm{Hz}$ 降频至其余三种速率的平方缩减倍率。</p>
@@ -960,7 +1044,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <p><strong>参考答案</strong>：按<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$ 逐步展开：</p>
 <ul>
 <li><strong>（1）单词元 KV 占用</strong>：$2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$。</li>
-<li><strong>（2）不同时长与速率的显存占用</strong>：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ 词元）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ 词元）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ 词元）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ 词元）飙升至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ 词元）占 $5.4932\ \mathrm{GiB}$。</li>
+<li><strong>（2）不同时长与速率的显存占用</strong>：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ 词元）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ 词元）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ 词元）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ 词元）增至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ 词元）占 $5.4932\ \mathrm{GiB}$。</li>
 <li><strong>（3）24 GiB 纯 KV 预算的续航上限</strong>：$24\ \mathrm{GiB}$ 可容纳 $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ 词元。在 $12.5\ \mathrm{Hz}$ 下可维持 $196{,}608 / (12.5 \times 60) \approx 262.14$ 分钟，而在 $600\ \mathrm{tok/s}$ 下仅能维持 $196{,}608 / (600 \times 60) \approx 5.46$ 分钟。</li>
 </ul>
 <p><strong>失效边界</strong>：在单卡 24 GiB 显存上，扣除模型权重与激活后实际可用 KV 空间更小；不经降频的展平声学流会在数分钟内直接触发 OOM。</p>
@@ -1029,28 +1113,37 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <ol>
 <li><strong>Arora, S., Chang, K.-W., Chien, C.-M., et al.</strong> (2025). <em>On The Landscape of Spoken Language Models: A Comprehensive Survey</em>. <code>arXiv:2504.08528</code>.</li>
 <li><strong>Cui, W., Yu, D., Jiao, X., et al.</strong> (2024). <em>Recent Advances in Speech Language Models: A Survey</em>. <code>arXiv:2410.03751</code>.</li>
-<li><strong>Ji, S., Zhao, Z., et al.</strong> (2024). <em>WavChat: A Survey of Spoken Dialogue Models</em>. <code>arXiv:2411.13577</code>.</li>
-<li><strong>Jiang, S., Liang, J., Wang, J., et al.</strong> (2024). <em>From Specific-MLLMs to Omni-MLLMs: A Survey on MLLMs Aligned with Multi-modalities</em>. <code>arXiv:2412.11694</code>.</li>
-<li><strong>Su, Y., Bai, J., Xu, K., et al.</strong> (2025). <em>Audio-Language Models for Audio-Centric Tasks: A Systematic Survey</em>. <code>arXiv:2501.15177</code>.</li>
-<li><strong>Chen, Y., &amp; Yu, H.</strong> (2025). <em>From Turn-Taking to Synchronous Dialogue: A Survey of Full-Duplex Spoken Language Models</em>. <code>arXiv:2509.14515</code>.</li>
-<li><strong>Luo, K., Zhou, Z., Wang, L., et al.</strong> (2026). <em>A Survey of Large Audio Language Models: Generalization, Trustworthiness, and Outlook</em>. <code>arXiv:2605.20266</code>.</li>
-<li><strong>Lu, J., et al.</strong> (2026). <em>A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine</em>. <code>arXiv:2606.19453</code>.</li>
+<li><strong>Lu, J., Wang, Y., Luo, J., et al.</strong> (2026). <em>A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine</em>. <code>arXiv:2606.19453</code>.</li>
 <li><strong>Negi, S., Rawat, A., &amp; Jain, R.</strong> (2026). <em>Evaluating Real-Time Voice Agents: A Survey from Component Quality to Grounded Outcomes</em>. <code>arXiv:2609.30798</code>.</li>
+<li><strong>Lakhotia, K., Kharitonov, E., Hsu, W.-N., et al.</strong> (2021). <em>Generative Spoken Language Modeling from Raw Audio</em> (GSLM). <code>arXiv:2102.01192</code>.</li>
+<li><strong>Nguyen, T. A., Kharitonov, E., Copet, J., et al.</strong> (2022). <em>Generative Spoken Dialogue Language Modeling</em> (dGSLM). <code>arXiv:2203.16502</code>.</li>
+<li><strong>Borsos, Z., Marinier, R., Vincent, D., et al.</strong> (2022). <em>AudioLM: a Language Modeling Approach to Audio Generation</em>. <code>arXiv:2209.03143</code>.</li>
+<li><strong>Hassid, M., Remez, T., Nguyen, T. A., et al.</strong> (2023). <em>Textually Pretrained Speech Language Models</em> (TWIST). <code>arXiv:2305.13009</code>.</li>
+<li><strong>Copet, J., Kreuk, F., Gat, I., et al.</strong> (2023). <em>Simple and Controllable Music Generation</em> (MusicGen). <code>arXiv:2306.05284</code>.</li>
+<li><strong>Rubenstein, P. K., Asawaroengchai, C., Nguyen, D. D., et al.</strong> (2023). <em>AudioPaLM: A Large Language Model That Can Speak and Listen</em>. <code>arXiv:2306.12925</code>.</li>
+<li><strong>Nguyen, T. A., Muller, B., Yu, B., et al.</strong> (2024). <em>Spirit LM: Interleaved Spoken and Written Language Model</em>. <code>arXiv:2402.05755</code>.</li>
+<li><strong>Gemini Team, Georgiev, P., Lei, V. I., et al.</strong> (2024). <em>Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context</em>. <code>arXiv:2403.05530</code>.</li>
+<li><strong>Chu, Y., Xu, J., Yang, Q., et al.</strong> (2024). <em>Qwen2-Audio Technical Report</em>. <code>arXiv:2407.10759</code>.</li>
+<li><strong>OpenAI: Hurst, A., et al.</strong> (2024). <em>GPT-4o System Card</em>. <code>arXiv:2410.21276</code>.</li>
+<li><strong>Veluri, B., Peloquin, B. N., Yu, B., et al.</strong> (2024). <em>Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents</em> (SyncLLM). <code>arXiv:2409.15594</code>.</li>
 <li><strong>Défossez, A., Mazaré, L., Orsini, M., et al.</strong> (2024). <em>Moshi: a speech-text foundation model for real-time dialogue</em>. <code>arXiv:2410.00037</code>.</li>
 <li><strong>Zeng, A., Du, Z., Liu, M., et al.</strong> (2024). <em>GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot</em>. <code>arXiv:2412.02612</code>.</li>
-<li><strong>Veluri, B., et al.</strong> (2024). <em>Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents (SyncLLM)</em>. <code>arXiv:2409.15594</code>.</li>
-<li><strong>Huang, A., et al. (StepFun)</strong> (2025). <em>Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction</em>. <code>arXiv:2502.11946</code>.</li>
-<li><strong>Xu, J., et al. (Alibaba Qwen)</strong> (2025). <em>Qwen3-Omni Technical Report</em>. <code>arXiv:2509.17765</code>; <strong>Qwen3.5-Omni</strong> (2026), <code>arXiv:2604.15804</code>.</li>
-<li><strong>OpenBMB / ModelBest</strong> (2026). <em>MiniCPM-o 4.5 Technical Report</em>. <code>arXiv:2604.27393</code>.</li>
-<li><strong>VERA Team</strong> (2025). <em>VERA: Voice-Native Reasoning Benchmark</em>. <code>arXiv:2509.26542</code>.</li>
-<li><strong>Fang, Q., et al.</strong> (2025). <em>S2SBench: Quantifying Intelligence Degradation in Speech-to-Speech Models</em>. <code>arXiv:2505.14438</code>.</li>
-<li><strong>Mechanistic Modality Gap Studies</strong>: <em>Direction vs. Magnitude Divergence in Speech-Text Representations</em> (<code>arXiv:2510.12116</code>); <strong>Hsu et al.</strong> (2026), <em>Geometric Alignment Without Functional Equivalence</em> (<code>arXiv:2603.01502</code>); <strong>Wang et al.</strong> (2026), <em>TARS</em> (<code>arXiv:2601.05543</code>).</li>
+<li><strong>Huang, A., Wu, B., Wang, B., et al. (StepFun)</strong> (2025). <em>Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction</em>. <code>arXiv:2502.11946</code>.</li>
+<li><strong>Comanici, G., Bieber, E., Schaekermann, M., et al. (Gemini Team)</strong> (2025). <em>Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities</em>. <code>arXiv:2507.06261</code>.</li>
+<li><strong>Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen)</strong> (2025). <em>Qwen3-Omni Technical Report</em>. <code>arXiv:2509.17765</code>; <strong>Qwen Team</strong> (2026), <em>Qwen3.5-Omni Technical Report</em>, <code>arXiv:2604.15804</code>.</li>
+<li><strong>Cui, J., Xu, B., Wang, C., et al. (OpenBMB)</strong> (2026). <em>MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</em>. <code>arXiv:2604.27393</code>.</li>
+<li><strong>Lin, Y., Hu, Z., Wang, Q., et al.</strong> (2025). <em>Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap</em> (VERA). <code>arXiv:2509.26542</code>.</li>
+<li><strong>Fang, Y., Sun, H., Liu, J., et al.</strong> (2025). <em>S2SBench: A Benchmark for Quantifying Intelligence Degradation in Speech-to-Speech Large Language Models</em>. <code>arXiv:2505.14438</code>.</li>
+<li><strong>Xiang, B., Zhao, S., Guo, T., et al.</strong> (2025). <em>Understanding the Modality Gap: An Empirical Study on the Speech-Text Alignment Mechanism of Large Speech Language Models</em>. <code>arXiv:2510.12116</code>.</li>
+<li><strong>Hsu, M.-H., Tian, X., Zhang, J., et al.</strong> (2026). <em>Geometric Alignment without Functional Equivalence: A Layer-wise Analysis of the Speech-Text Modality Gap</em>. <code>arXiv:2603.01502</code>.</li>
+<li><strong>Wang, C., Lu, H., Zhang, X., et al.</strong> (2026). <em>Closing the Modality Reasoning Gap for Speech Large Language Models</em> (TARS). <code>arXiv:2601.05543</code>.</li>
 <li><strong>Stivers, T., Enfield, N. J., Brown, P., et al.</strong> (2009). <em>Universals and cultural variation in turn-taking in conversation</em>. PNAS, 106(26), 10587–10592; <strong>Levinson, S. C.</strong> (2016). <em>Turn-taking in human communication</em>. Trends in Cognitive Sciences, 20(1), 6–14.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
     </footer>
   </main>
 </div>
@@ -1060,6 +1153,8 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1092,11 +1187,11 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1107,6 +1202,44 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1141,12 +1274,19 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1165,12 +1305,23 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1188,6 +1339,60 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1197,9 +1402,11 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1239,7 +1446,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1280,21 +1487,48 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1314,5 +1548,240 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 </script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

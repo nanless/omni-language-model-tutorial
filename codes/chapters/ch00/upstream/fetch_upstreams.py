@@ -108,6 +108,7 @@ SAFE_REL_PATH_RE = re.compile(r"^[A-Za-z0-9_. \-/]+$")
 VALID_LICENSE_TIERS = (
     "permissive",
     "weak_copyleft",
+    "strong_copyleft",
     "non_commercial_research",
     "closed_api_metadata_only",
 )
@@ -205,7 +206,7 @@ def validate_entry(entry: dict[str, object]) -> list[str]:
         if fetch_enabled is True:
             errors.append(f"{label}: {fetch_status} entry must have fetch_enabled=false")
 
-    if tier in ("non_commercial_research", "closed_api_metadata_only") and fetch_enabled is True:
+    if tier in ("strong_copyleft", "non_commercial_research", "closed_api_metadata_only") and fetch_enabled is True:
         errors.append(f"{label}: {tier} entry must not have fetch_enabled=true by default")
 
     verified_date = entry.get("commit_verified_date")
@@ -441,7 +442,12 @@ def dry_run_commands(entry: dict[str, object], destination: Path) -> list[str]:
     ]
 
 
-def check_fetch_policy(entry: dict[str, object], *, allow_non_commercial: bool) -> str | None:
+def check_fetch_policy(
+    entry: dict[str, object],
+    *,
+    allow_non_commercial: bool = False,
+    allow_copyleft: bool = False,
+) -> str | None:
     """Return a clear refusal reason if fetching this entry is disallowed, else None."""
     rid = str(entry["id"])
     tier = str(entry["license_tier"])
@@ -455,6 +461,11 @@ def check_fetch_policy(entry: dict[str, object], *, allow_non_commercial: bool) 
     if status == "unverified_upstream" or not entry.get("commit_sha"):
         reason = entry.get("unverified_reason", "upstream commit SHA is not pinned")
         return f"{rid} ({entry['name']}): REFUSED — unverified_upstream ({reason})"
+    if tier == "strong_copyleft" and not allow_copyleft:
+        return (
+            f"{rid} ({entry['name']}): REFUSED — license_tier='strong_copyleft' (e.g. GPL/AGPL) is disabled by default "
+            "(pass --allow-copyleft to acknowledge strong copyleft share-alike obligations)."
+        )
     if tier == "non_commercial_research" and not allow_non_commercial:
         return (
             f"{rid} ({entry['name']}): REFUSED — license_tier='non_commercial_research' is disabled by default "
@@ -463,9 +474,19 @@ def check_fetch_policy(entry: dict[str, object], *, allow_non_commercial: bool) 
     return None
 
 
-def fetch_entry(entry: dict[str, object], destination: Path, *, allow_non_commercial: bool) -> dict[str, object]:
+def fetch_entry(
+    entry: dict[str, object],
+    destination: Path,
+    *,
+    allow_non_commercial: bool = False,
+    allow_copyleft: bool = False,
+) -> dict[str, object]:
     """Fetch one allowed repository at its exact pinned 40-char Git SHA using sparse checkout."""
-    refusal = check_fetch_policy(entry, allow_non_commercial=allow_non_commercial)
+    refusal = check_fetch_policy(
+        entry,
+        allow_non_commercial=allow_non_commercial,
+        allow_copyleft=allow_copyleft,
+    )
     if refusal is not None:
         raise ValueError(refusal)
 
@@ -666,7 +687,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--tier",
         choices=(*VALID_LICENSE_TIERS, "all"),
-        help="filter by four-layer license tier (permissive, weak_copyleft, non_commercial_research, closed_api_metadata_only, all)",
+        help=(
+            "filter by license tier (permissive, weak_copyleft, strong_copyleft, "
+            "non_commercial_research, closed_api_metadata_only, all)"
+        ),
+    )
+    parser.add_argument(
+        "--allow-copyleft",
+        action="store_true",
+        help=(
+            "explicitly opt in to fetching pinned strong_copyleft (e.g. GPL/AGPL) entries "
+            "(never allows closed_api_metadata_only)"
+        ),
     )
     parser.add_argument(
         "--allow-non-commercial",
@@ -801,6 +833,13 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.tier == "strong_copyleft" and not args.allow_copyleft:
+        print(
+            "REFUSED: license_tier='strong_copyleft' (e.g. GPL/AGPL) is disabled by default; "
+            "pass --allow-copyleft to acknowledge strong copyleft share-alike obligations.",
+            file=sys.stderr,
+        )
+        return 2
     if args.tier == "non_commercial_research" and not args.allow_non_commercial:
         print(
             "REFUSED: license_tier='non_commercial_research' is disabled by default; "
@@ -831,7 +870,11 @@ def main(argv: list[str] | None = None) -> int:
             f"GIT_LFS_SKIP_SMUDGE=1, destination={args.destination})"
         )
         for entry in selected:
-            reason = check_fetch_policy(entry, allow_non_commercial=args.allow_non_commercial)
+            reason = check_fetch_policy(
+                entry,
+                allow_non_commercial=args.allow_non_commercial,
+                allow_copyleft=args.allow_copyleft,
+            )
             if reason is not None:
                 if explicit_selection:
                     refused.append(reason)
@@ -851,7 +894,12 @@ def main(argv: list[str] | None = None) -> int:
     records = []
     for entry in selected:
         try:
-            rec = fetch_entry(entry, args.destination, allow_non_commercial=args.allow_non_commercial)
+            rec = fetch_entry(
+                entry,
+                args.destination,
+                allow_non_commercial=args.allow_non_commercial,
+                allow_copyleft=args.allow_copyleft,
+            )
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             rec = {
                 "id": entry["id"],

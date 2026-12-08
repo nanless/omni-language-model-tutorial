@@ -34,6 +34,7 @@ from codes.chapters.appendix_b.core.cascade_triage import (
 )
 from codes.chapters.appendix_b.verify_appendix_b import verify_all as verify_app_b
 from codes.chapters.appendix_c.verify_gate3 import (
+    sample_heavy_tail_activations,
     verify_all as verify_app_c,
     verify_sec_21_1_rl_preference_diffro,
     verify_sec_21_2_discrete_diffusion_elbo_vrpo,
@@ -157,6 +158,26 @@ class TestAppendixBTriageAndCapstones(unittest.TestCase):
         self.assertEqual(diag["layer"], "L1_ACOUSTIC_CLIENT")
         self.assertEqual(diag["fault_code"], "AEC_REFERENCE_BYPASS")
 
+        # P1-24: Layer-1 upstream physical breaks strictly dominate high-severity L5/L6 faults
+        diag_bw = diagnose_voice_fault({"effective_bw_hz": 3400.0, "rtf_hop": 2.5, "barge_in_phantom_ratio": 0.9})
+        self.assertEqual(diag_bw["layer"], "L1_ACOUSTIC_CLIENT")
+        self.assertEqual(diag_bw["fault_code"], "HFP_OR_PSTN_NARROWBAND")
+
+        diag_erle = diagnose_voice_fault({"erle_db": 9.0, "bc_false_interrupt_rate": 0.95, "rtf_hop": 3.0})
+        self.assertEqual(diag_erle["layer"], "L1_ACOUSTIC_CLIENT")
+        self.assertEqual(diag_erle["fault_code"], "AEC_REFERENCE_BYPASS")
+
+        # P1-24: Asymmetric ITU-R BT.1359 [-60 ms audio lag, +40 ms audio lead] lip-sync window
+        d_lead_breach = diagnose_voice_fault({"av_skew_ms": 50.0})
+        self.assertEqual(d_lead_breach["layer"], "L3_BACKBONE_KV_TMROPE")
+        self.assertEqual(d_lead_breach["fault_code"], "TMROPE_MULTICLOCK_DRIFT")
+        self.assertEqual(diagnose_voice_fault({"av_skew_ms": 40.0})["layer"], "HEALTHY")
+        self.assertEqual(diagnose_voice_fault({"av_skew_ms": -50.0})["layer"], "HEALTHY")
+        self.assertEqual(diagnose_voice_fault({"av_skew_ms": -60.0})["layer"], "HEALTHY")
+        d_lag_breach = diagnose_voice_fault({"av_skew_ms": -75.0})
+        self.assertEqual(d_lag_breach["layer"], "L3_BACKBONE_KV_TMROPE")
+        self.assertEqual(d_lag_breach["fault_code"], "TMROPE_MULTICLOCK_DRIFT")
+
     def test_appendix_b_capstones_and_speed(self):
         t0 = time.perf_counter()
         rep = verify_app_b()
@@ -218,6 +239,12 @@ class TestAppendixCGate3Proofs(unittest.TestCase):
         self.assertLess(s6["kkt_budget_err"], 1e-13)
         self.assertLess(s6["kkt_stationarity_err"], 1e-13)
         self.assertGreater(s6["kkt_loss_reduction_x"], 10.0)
+        # P0-12: shared finite-4th-moment heavy-tail Gaussian scale mixture generator parity
+        ht = sample_heavy_tail_activations()
+        self.assertAlmostEqual(s6["kurtosis_heavy"], round(ht["kurtosis_heavy"], 2), places=12)
+        self.assertAlmostEqual(s6["sqnr_4bit_drop_db"], round(ht["sqnr_4bit_drop_db"], 2), places=12)
+        self.assertGreater(s6["kurtosis_heavy"], 10.0 * s6["kurtosis_gauss"])
+        self.assertGreater(s6["sqnr_4bit_drop_db"], 8.0)
 
     def test_gate3_runner_speed(self):
         t0 = time.perf_counter()

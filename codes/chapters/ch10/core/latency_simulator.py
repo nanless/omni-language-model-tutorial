@@ -113,13 +113,20 @@ def simulate_v2v_latency(
         )
 
     total = np.sum(stage_draws, axis=0) - overlap_ms
-    if correlated_jitter_prob > 0.0 and correlated_spike_ms > 0.0:
-        spikes = (rng.random(n_trials) < correlated_jitter_prob).astype(np.float64)
-        total = total + spikes * correlated_spike_ms
+    if not (0.0 <= correlated_jitter_prob <= 1.0):
+        raise ValueError("correlated_jitter_prob must lie in [0, 1]")
+    p_s = float(correlated_jitter_prob) if (correlated_jitter_prob > 0.0 and correlated_spike_ms > 0.0) else 0.0
+    delta_s = float(correlated_spike_ms) if p_s > 0.0 else 0.0
+    if p_s > 0.0:
+        spikes = (rng.random(n_trials) < p_s).astype(np.float64)
+        total = total + spikes * delta_s
     total = np.maximum(total, 0.0)
 
     moments = analytic_stage_sum_moments(stages)
     sum_medians = max(moments["sum_stage_medians_ms"] - overlap_ms, 1e-9)
+    analytic_mean = max(moments["analytic_mean_ms"] - overlap_ms + p_s * delta_s, 0.0)
+    analytic_var = moments["analytic_var_ms2"] + p_s * (1.0 - p_s) * (delta_s ** 2)
+    analytic_std = math.sqrt(max(analytic_var, 0.0))
     p50 = float(np.percentile(total, 50))
     p90 = float(np.percentile(total, 90))
     p95 = float(np.percentile(total, 95))
@@ -130,8 +137,8 @@ def simulate_v2v_latency(
     return {
         "n_trials": n_trials,
         "sum_stage_medians_ms": sum_medians,
-        "analytic_mean_ms": max(moments["analytic_mean_ms"] - overlap_ms, 0.0),
-        "analytic_std_ms": moments["analytic_std_ms"],
+        "analytic_mean_ms": analytic_mean,
+        "analytic_std_ms": analytic_std,
         "mean_ms": mean_sim,
         "std_ms": std_sim,
         "p50_ms": p50,
@@ -404,6 +411,7 @@ def _generate_loss_mask(n_frames: int, loss_rate: float, burst_prob: float, seed
     """Deterministic Gilbert-Elliott-style bursty packet loss mask avoiding frame 0."""
     rng = np.random.default_rng(seed)
     target_drops = max(1, int(round(n_frames * loss_rate))) if loss_rate > 0.0 else 0
+    target_drops = min(target_drops, max(0, n_frames - 4))
     mask = np.zeros(n_frames, dtype=bool)
     if target_drops == 0:
         return mask

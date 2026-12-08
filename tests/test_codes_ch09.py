@@ -33,6 +33,7 @@ from codes.chapters.ch09.core.duplex_state_machine import (
     voicechat_parallel_tool_timeline,
 )
 from codes.chapters.ch09.core.vad_eot_hangover import (
+    _compute_roc_auc,
     adaptive_eot_timeout_ms,
     classify_overlap_event,
     compute_bargein_rollback,
@@ -94,6 +95,36 @@ class TestChapter09DuplexStateMachineCore(unittest.TestCase):
         self.assertEqual(r8["state"], "LISTEN")
         self.assertEqual(r8["action"], "BARGE_IN_YIELD_AND_ROLLBACK")
         self.assertFalse(r8["system_speaking"])
+
+    def test_fsm_eq9_3_degenerate_limit_eq9_4_last_frame_and_false_halt_accounting(self):
+        # Eq. (9-3) degenerate limit: max_wait_frames=0 + bargein_confirm_frames=1 + thresh=0.0
+        # eliminates WAIT and DUAL completely, and false backchannel halts are counted!
+        cfg_deg = DuplexFSMConfig(
+            max_wait_frames=0,
+            bargein_confirm_frames=1,
+            bargein_intent_thresh=0.0,
+            naive_vad_only=False,
+        )
+        frames = [
+            {"p_usr_vad": 0.90, "p_eot": 0.10, "p_int": 0.0, "event_tag": "usr_speech"},
+            {"p_usr_vad": 0.10, "p_eot": 0.20, "p_int": 0.0, "event_tag": "hesitation_pause", "sys_turn_frames": 6},
+            {"p_usr_vad": 0.85, "p_eot": 0.0, "p_int": 0.15, "event_tag": "user_backchannel"},
+        ]
+        tr = run_duplex_fsm_trace(frames, cfg_deg)
+        self.assertNotIn("WAIT", tr["summary"]["visited_states"])
+        self.assertNotIn("DUAL", tr["summary"]["visited_states"])
+        self.assertEqual(tr["summary"]["premature_takeovers"], 1)
+        self.assertEqual(tr["summary"]["false_backchannel_halts"], 1)
+
+        # Eq. (9-4): SPEAK with system_remaining_frames == 1 transitions to LISTEN (never DUAL) on user overlap
+        fsm = DuplexFSM(DuplexFSMConfig(bargein_confirm_frames=2, bargein_intent_thresh=0.60))
+        fsm.step(p_usr_vad=0.90, p_eot=0.10)  # IDLE -> LISTEN
+        r_spk = fsm.step(p_usr_vad=0.05, p_eot=0.95, sys_turn_frames=1)  # LISTEN -> SPEAK (remaining=1)
+        self.assertEqual(r_spk["state"], "SPEAK")
+        r_end = fsm.step(p_usr_vad=0.85, p_int=0.10)  # user backchannels on system's final frame
+        self.assertEqual(r_end["state"], "LISTEN")
+        self.assertEqual(r_end["action"], "SPEAK_ENDED_YIELD_LISTEN")
+        self.assertFalse(r_end["system_speaking"])
 
     def test_moshi_latency_formula_and_rq_chain_rule(self):
         # Closed form: frame_ms = 1000 / 12.5 = 80 ms; (1 + Delta_a) * 80 ms
@@ -233,6 +264,20 @@ class TestChapter09VadEotHangoverAndAec(unittest.TestCase):
         self.assertGreater(roc["auc_semantic_eot"], roc["auc_acoustic_vad"] + 0.25)
         self.assertLess(roc["eot_false_cutoff_rate"], roc["vad_400ms_false_cutoff_rate"])
 
+        # Tie-safe mid-rank ROC AUC: constant scores yield exact 0.5 regardless of label order
+        y_ord1 = np.array([1, 1, 1, 0, 0, 0])
+        y_ord2 = np.array([0, 0, 0, 1, 1, 1])
+        s_const = np.full(6, 0.5)
+        _, _, auc1 = _compute_roc_auc(y_ord1, s_const)
+        _, _, auc2 = _compute_roc_auc(y_ord2, s_const)
+        self.assertAlmostEqual(auc1, 0.5, places=12)
+        self.assertAlmostEqual(auc2, 0.5, places=12)
+        # Partial ties: scores [0.9, 0.5, 0.5, 0.1] with labels [1, 0, 1, 0] -> U = (2 + 1.5) / 4 = 0.875
+        _, _, auc_tie = _compute_roc_auc(np.array([1, 0, 1, 0]), np.array([0.9, 0.5, 0.5, 0.1]))
+        _, _, auc_tie_perm = _compute_roc_auc(np.array([1, 1, 0, 0]), np.array([0.9, 0.5, 0.5, 0.1]))
+        self.assertAlmostEqual(auc_tie, 0.875, places=12)
+        self.assertAlmostEqual(auc_tie_perm, 0.875, places=12)
+
     def test_speculative_eot_overlap_classifier_aec_and_rollback(self):
         # Closed-form speculative EOT check
         sp = speculative_eot_expected_cost(
@@ -350,6 +395,13 @@ class TestChapter09ExperimentsAndStereoAudio(unittest.TestCase):
         rms_echo = _read_ch0_rms("ch09_08_echo_self_interrupt_loop.wav", 0.15, 1.15)
         rms_aec = _read_ch0_rms("ch09_09_aec_clean_bargein.wav", 0.50, 1.50)
         self.assertLess(rms_aec, rms_echo * 0.15)
+
+        # P0-01 regression lock: ch09_09 DTD weight-freeze eliminates post-barge-in divergence burst!
+        self.assertGreaterEqual(manifest["aec_diagnostics"]["nlms_erle_db"], 25.0)
+        rms_barge_db = 20.0 * math.log10(_read_ch0_rms("ch09_09_aec_clean_bargein.wav", 1.65, 2.35) + 1e-18)
+        rms_reply_silent_db = 20.0 * math.log10(_read_ch0_rms("ch09_09_aec_clean_bargein.wav", 2.72, 3.12) + 1e-18)
+        self.assertGreater(rms_barge_db, -20.0)
+        self.assertLess(rms_reply_silent_db, -40.0)
 
 
 if __name__ == "__main__":

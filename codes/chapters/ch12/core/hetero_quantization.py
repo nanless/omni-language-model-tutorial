@@ -460,8 +460,8 @@ def simulate_vocoder_quant_cliff(
     w_head_q = _maybe_quant(w_head, bits_tail, axis=None)
 
     # Exact FP32 reference residual path cancels Snake nonlinear perturbation
-    snake_ideal = snake_activation(z_inner, alpha=snake_alpha) - z_inner
     z_tail_pre = z_inner @ w_tail_q.T
+    snake_ideal = snake_activation(z_tail_pre, alpha=snake_alpha) - z_tail_pre
     if bits_tail < 16:
         # Quantizing waveform-adjacent activations injects phase shift directly into Snake periodicity!
         z_tail_q = _maybe_quant(z_tail_pre, bits_tail, axis=None)

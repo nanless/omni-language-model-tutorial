@@ -4,9 +4,9 @@
 - Round 2: README offline MathJax accuracy, Course Home SVG U+2225 removal & concise Panel 2 formula,
   and Lab 04 `#latencyLegend` + initial ready-state log text.
 - Round 3: `00a_quickstart.md` byte-identical executable `first_omni_lab.py` (exact Q=1..8 SNR & TTFA),
-  24 ZH / 24 EN chapter structural parity (331 anchors, 549 equation tags, 0 collapsed blockquote lists,
-  0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 denylisted arXiv IDs,
-  0 retired acronyms), `E20-10` fault attribution + L1 precedence, Ch. 12 `arXiv:2609.26823` Geng et al.,
+  25 ZH / 25 EN chapter structural parity (331 anchors, exact equation tags, 0 collapsed blockquote lists,
+  0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 of 21 denylisted arXiv IDs,
+  0 of 6 retired acronyms), `E20-10` fault attribution + L1 precedence, Ch. 12 `arXiv:2609.26823` Geng et al.,
   Ch. 09 ZH `E09-11` threshold `0.86`, and Ch. 17 EN `E17-10/11` explicit meter-to-cm conversions.
 """
 from __future__ import annotations
@@ -25,8 +25,9 @@ from codes.chapters.appendix_b.core.cascade_triage import (
     e20_10_v2v_tail_latency_attribution,
 )
 from codes.chapters.ch00.io_contracts import strict_json_loads
+from scripts import quality_check
 from scripts.build_markdown_helpers import _math_ranges, code_block_ranges, render_markdown
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
 
 ROOT = Path(__file__).resolve().parent.parent
 CHAPTERS_ZH = ROOT / "chapters"
@@ -79,26 +80,33 @@ def _find_snake_case_prose_dumps(markdown_text: str) -> list[tuple[int, str]]:
 class TestRound1Regressions(unittest.TestCase):
     """Locks in Round 1 figure numerical, conceptual, and EN translation fixes."""
 
-    def test_fig56_report_and_script_report_4p46_never_stale_4p36(self) -> None:
+    def test_fig56_report_and_script_match_live_e11_12_simulation(self) -> None:
+        from codes.chapters.ch11.core.grpo_dpo_diffro_toy import audio_reward_hacking_sim
+
         report_path = ROOT / "codes" / "chapters" / "ch11" / "reports" / "figure56_ch11_grpo_zero_variance_collapse.json"
         report = strict_json_loads(report_path.read_bytes())
         wer = report["metrics"]["guarded_final_wer_pct"]
-        self.assertEqual(wer, 4.46)
-        self.assertFalse(math.isclose(wer, 4.36, abs_tol=1e-3))
+        self.assertEqual(wer, 4.36)
+        self.assertFalse(math.isclose(wer, 4.46, abs_tol=1e-3))
+        self.assertEqual(report["metrics"]["guarded_final_mos"], 4.408)
+        self.assertEqual(report["metrics"]["hacked_final_mos"], 3.267)
 
-        # Check source script formula & annotation dynamically produce 4.46% (no stale hardcoded 4.36%)
+        # Check source script uses live E11-12 audio_reward_hacking_sim and dynamic annotation formatting
         script_text = (ROOT / "scripts" / "make_quant_part2.py").read_text(encoding="utf-8")
         m = re.search(r"def make_fig56_ch11_grpo_zero_variance_collapse.*?(?=\ndef |\Z)", script_text, re.S)
         self.assertIsNotNone(m)
         fn_src = m.group(0)
-        self.assertNotIn("4.36", fn_src)
+        self.assertIn("audio_reward_hacking_sim", fn_src)
+        self.assertNotIn("4.46", fn_src)
         self.assertIn("{wer_guard[-1]:.2f}%", fn_src)
-        exact_final = round(float(6.80 - 2.44 * (1.0 - np.exp(-2000.0 / 620.0))), 2)
-        self.assertEqual(exact_final, 4.46)
+        self.assertIn("{mos_guard[-1]:.3f}", fn_src)
+        rh_safe = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.8, beta_kl=0.025)
+        self.assertEqual(round(float(rh_safe["traj_wer"][-1] * 100.0), 2), 4.36)
+        self.assertEqual(round(float(rh_safe["traj_mos"][-1]), 3), 4.408)
 
-        # EN translation table maps the 4.46% annotation cleanly
+        # EN translation table maps the live E11-12 annotation cleanly
         trans = strict_json_loads((ROOT / "scripts" / "figure_en_translations.json").read_bytes())
-        self.assertIn("护栏收敛：WER 4.46%\nMOS 跃升 4.40", trans["exact"])
+        self.assertIn("护栏收敛：WER 4.36%\nMOS 跃升 4.408", trans["exact"])
 
     def test_fig138_concept_script_has_five_assumptions_not_four(self) -> None:
         script_text = (ROOT / "scripts" / "concept_part4.py").read_text(encoding="utf-8")
@@ -137,7 +145,7 @@ class TestRound2Regressions(unittest.TestCase):
 
         self.assertIn("离线 MathJax", zh)
         self.assertIn("零 CDN", zh)
-        self.assertIn("bundle MathJax SVG offline", en)
+        self.assertIn("bundle offline MathJax SVG", en)
         self.assertIn("zero CDN dependency", en)
 
         forbidden = (
@@ -219,12 +227,12 @@ class TestRound3Regressions(unittest.TestCase):
         ):
             self.assertIn(expected, out, f"Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
 
-    def test_24_zh_and_24_en_chapters_parity_and_whole_book_hygiene(self) -> None:
+    def test_25_zh_and_25_en_chapters_parity_and_whole_book_hygiene(self) -> None:
         manifest = load_manifest()
         zh_files = sorted(CHAPTERS_ZH.glob("*.md"))
         en_files = sorted(CHAPTERS_EN.glob("*.md"))
-        self.assertEqual(len(zh_files), 24)
-        self.assertEqual(len(en_files), 24)
+        self.assertEqual(len(zh_files), 25)
+        self.assertEqual(len(en_files), 25)
         self.assertEqual([p.name for p in zh_files], [p.name for p in en_files])
 
         # Detector self-tests (prove detectors actually fail on bad mutations!)
@@ -234,10 +242,16 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertFalse(_find_snake_case_prose_dumps("Code `casc_p95_ms = 1234.5` is allowed."))
 
         deny_arxiv = set(manifest.get("denylisted_arxiv_ids", [])) | {
-            "2409.15258", "2502.03613", "2502.17515", "2309.06824", "2310.17577", "2406.14606",
+            "1906.06735", "1909.06249", "1911.01262", "2111.09348",
+            "2309.06824", "2309.10185", "2310.17577", "2401.16247",
+            "2404.09839", "2406.14606", "2409.15258", "2410.18558",
+            "2502.03613", "2502.17515", "2503.01799", "2505.11581",
+            "2509.04499", "2601.11659", "2606.13477", "2609.11919",
+            "2610.07823",
         }
         retired_acronyms = set(manifest.get("retired_acronyms", [])) | {
             "AudioSafe", "SafetyBench-Audio", "LongAudioBench",
+            "ComplexBench-Audio", "AudioToolBench", "FLEURS-ST",
         }
         deny_arxiv_re = re.compile(r"\b(?:" + "|".join(re.escape(x) for x in sorted(deny_arxiv)) + r")\b")
         retired_re = re.compile(r"\b(?:" + "|".join(re.escape(x) for x in sorted(retired_acronyms)) + r")\b")
@@ -314,8 +328,46 @@ class TestRound3Regressions(unittest.TestCase):
 
         self.assertEqual(total_ex_zh, 331)
         self.assertEqual(total_ex_en, 331)
-        self.assertEqual(total_tag_zh, 549)
-        self.assertEqual(total_tag_en, 549)
+        self.assertEqual(total_tag_zh, 559)
+        self.assertEqual(total_tag_en, 559)
+
+    def test_architecture_x1_manifest_denylist_and_retired_acronyms_baselines(self) -> None:
+        manifest = load_manifest()
+        chapters = authored_chapters(manifest)
+        handbooks = authored_research(manifest)
+        self.assertEqual(len(chapters), 25)
+        self.assertEqual(len(handbooks), 8)
+
+        ids = [ch["id"] for ch in chapters]
+        idx_10 = ids.index("ch10")
+        self.assertEqual(ids[idx_10 + 1], "ch10a")
+        self.assertEqual(ids[idx_10 + 2], "ch11")
+
+        ch10a = chapters[idx_10 + 1]
+        self.assertEqual(ch10a["file"], "10a_data-engineering-and-multimodal-pretraining.md")
+        self.assertEqual(ch10a["html"], "10a_data-engineering-and-multimodal-pretraining.html")
+        self.assertEqual(ch10a["topic_no"], 10)
+        self.assertEqual(ch10a["gate"], "Gate 2b")
+
+        ch11 = chapters[idx_10 + 2]
+        self.assertEqual(ch11["file"], "11_pretraining-data-rl.md")
+        self.assertEqual(ch11["html"], "11_pretraining-data-rl.html")
+
+        self.assertEqual(handbooks[-1]["id"], "hb07")
+        self.assertEqual(handbooks[-1]["file"], "07_capstone_voice_agent_and_omni_sft.md")
+        self.assertEqual(handbooks[-1]["html"], "07_capstone_voice_agent_and_omni_sft.html")
+
+        figs_by_id = {f["id"]: f for f in manifest["figures"]}
+        for fid in ("fig54", "fig55", "fig122"):
+            self.assertEqual(
+                figs_by_id[fid]["chapter"],
+                "10a_data-engineering-and-multimodal-pretraining.md",
+            )
+
+        self.assertEqual(len(manifest["denylisted_arxiv_ids"]), 21)
+        self.assertEqual(set(manifest["denylisted_arxiv_ids"]), set(quality_check.DENYLISTED_ARXIV_IDS))
+        self.assertEqual(len(manifest["retired_acronyms"]), 6)
+        self.assertEqual(set(manifest["retired_acronyms"]), set(quality_check.RETIRED_ACRONYMS))
 
     def test_e20_10_fault_code_and_l1_precedence_over_l5_tail_latency(self) -> None:
         res = e20_10_v2v_tail_latency_attribution()
@@ -348,7 +400,7 @@ class TestRound3Regressions(unittest.TestCase):
                 ln for ln in text.splitlines()
                 if "arXiv:2609.26823" in ln
                 and "Geng, M." in ln
-                and "*Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks*" in ln
+                and "*Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks: A Qwen2-Audio Quantization Case Study*" in ln
             ]
             self.assertTrue(
                 matching_lines,

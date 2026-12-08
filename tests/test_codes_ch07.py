@@ -224,6 +224,16 @@ class TestCh07MechInterpAndAudioSAE(unittest.TestCase):
         self.assertLess(int(np.argmax(curves["acoustic"])), int(np.argmax(curves["semantic"])))
         self.assertGreater(curves["speaker"][11], curves["speaker"][6] + 0.15)
 
+        # P1-11: Any n_classes >= 2 works cleanly (no hardcoded 4-column slice)
+        for nc in (2, 3, 5, 6):
+            syn_nc = generate_hierarchical_layer_activations(
+                n_samples=180, n_layers=12, dim=24, n_classes=nc, seed=2026
+            )
+            self.assertEqual(syn_nc["layers"].shape, (12, 180, 24))
+            curves_nc = evaluate_layer_probing(syn_nc["layers"], syn_nc["labels"], n_classes=nc, reg_lambda=0.5)
+            self.assertGreater(max(curves_nc["acoustic"]), 1.0 / nc + 0.20)
+            self.assertGreater(max(curves_nc["semantic"]), 1.0 / nc + 0.20)
+
         # Logit Lens final layer has exact 0.0 KL to itself
         ll = logit_lens_trajectory(np.array([[0.0, 1.0], [1.0, 0.0]]), np.eye(2) * 2.0)
         self.assertAlmostEqual(float(ll["kl_to_final"][-1]), 0.0, places=12)

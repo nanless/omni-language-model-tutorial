@@ -154,7 +154,7 @@ def write_json_report(path, data, *, forbidden_roots=()) -> None:
     descriptor, name = tempfile.mkstemp(prefix='.report-', dir=path.parent)
     temporary = Path(name)
     try:
-        with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+        with os.fdopen(descriptor, 'w', encoding='utf-8', newline='\n') as stream:
             stream.write(text)
         # Recheck before replacement, without claiming protection from concurrent races.
         validate_report_destination(path, forbidden_roots=forbidden_roots)

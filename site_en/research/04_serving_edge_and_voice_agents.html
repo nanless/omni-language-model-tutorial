@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -220,12 +289,14 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -259,7 +330,8 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html" class="active">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -284,29 +356,28 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 04: Streaming Serving, Edge Engines &amp; Voice Agent Source Analysis (HB-04)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to Chapters 9, 10, and 12, providing line-by-line source analyses of three local systems (<code>MiniCPM-o 4.5</code>, <code>llama.cpp-omni</code>, <code>Gander</code>) alongside cloud multi-stage serving engines (<code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>VoxServe</code>, <code>TRT-LLM + Triton</code>), edge inference stacks, WebRTC Voice Agent blueprints, client audio traps, and a four-tier automated QA pyramid.
-<strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repositories and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
+<p><strong>Handbook Scope</strong>: Companion to Chapters 9, 10, and 12, providing line-by-line source analyses of three systems (<code>MiniCPM-o 4.5</code>, <code>llama.cpp-omni</code>, <code>Gander</code>), 2026 neural full-duplex and speculative listening recipes, cloud engines (<code>vLLM</code>, <code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>VoxServe</code>, <code>TRT-LLM + Triton</code>), flow distillation and quantization CLI, edge runtimes (<code>whisper.cpp</code>, <code>llama.cpp</code> <code>libmtmd</code>, <code>faster-whisper</code>, <code>mlx-audio</code>, <code>LiteRT</code>, <code>sherpa-onnx</code>, <code>ExecuTorch</code>, <code>MNN</code>, <code>Transformers.js</code>), WebRTC Voice Agents (<code>LiveKit</code>, <code>Pipecat</code>, <code>Kyutai Unmute</code>), <strong>Voice MCP</strong>, <strong>Voice/Audio RAG</strong>, and client/QA harnesses.</p>
+<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repositories and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For a full sub-400 ms WebRTC + MCP production build, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 1</a>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Environment Isolation &amp; Inference Stack Map (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>The root <code>.venv</code> locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat voice-agent runtimes into dedicated environments:</p>
-<pre><code class="language-bash"># Environment A: Cloud multi-stage omni serving (vLLM-Omni / SGLang-Omni)
-python3 -m venv ~/venvs/omni-serving-cuda
+<p>The root <code>.venv</code> locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat/MCP voice-agent runtimes into dedicated environments:</p>
+<pre><code class="language-bash"># Env A: Cloud multi-stage omni serving (vLLM / vLLM-Omni / SGLang-Omni)
+uv venv ~/venvs/omni-serving-cuda --python 3.11
 source ~/venvs/omni-serving-cuda/bin/activate
-pip install --upgrade pip
-pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot;
+uv pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot; &quot;optimum-quanto&quot;
 
-# Environment B: Real-time WebRTC Voice Agent (LiveKit Agents or 100% permissive Pipecat + Smart-Turn v3)
-python3 -m venv ~/venvs/omni-voice-agent
+# Env B: Real-time WebRTC Voice Agent + MCP (LiveKit / Pipecat + Smart-Turn v3 + MCP SDK)
+uv venv ~/venvs/omni-voice-agent --python 3.11
 source ~/venvs/omni-voice-agent/bin/activate
-pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
-            &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]&quot; \
-            &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
+uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
+               &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]&quot; \
+               &quot;mcp&quot; &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
 </code></pre>
 <p>Omni serving and voice agents span single laptops up to multi-node H100 clusters. The next three sections dissect three local open-source flagship codebases line by line, followed by high-concurrency cloud engines, mobile/desktop runtimes, and production Voice Agent blueprints.</p>
 <hr />
 <h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>: 1 Hz TDM Control Vocabulary &amp; Three-Tier Serving (<code>[A-Source Verified]</code>)</h2>
-<p>This section audits the local <code>MiniCPM-o</code> base repository and <code>MiniCPM-o-Demo-official</code> production server. <code>MiniCPM-o 4.5</code> (9B) integrates four subsystems: a 27-layer <code>SigLIP2</code> vision tower (hidden 1152, patch 14, NaViT up to 9 slices, 64-query Resampler), a <code>Whisper-medium</code> audio tower (80 Mel bins, stride-5 pooling, 1.0 s slices), a <code>Qwen3-8B</code> backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.</p>
+<p>This section audits OpenBMB's consolidated upstream <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a> (Apache-2.0) and three-tier server <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>. <code>MiniCPM-o 4.5</code> (9B) fuses 27-layer <code>SigLIP2</code>, <code>Whisper-medium</code> (1.0 s slices), <code>Qwen3-8B</code>, and a 20-layer TTS LM with CosyVoice2 Token2Wav.</p>
 <h3 id="sec-2-1">2.1 Complete <code>added_tokens.json</code> 1 Hz TDM Control Token Table (<code>[A-Source Verified]</code>)</h3>
 <p>Auditing <code>MiniCPMO45/added_tokens.json</code> confirms that full-duplex turn control lives directly in extended Qwen3 special tokens rather than an external hard-coded state machine:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Functional Group / Verified Control Tokens &amp; Exact Token IDs)"><table>
@@ -364,7 +435,7 @@ pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <li><strong>Single-GPU four-mode hot switch &amp; speculative snapshots (<code>modeling_minicpmo_unified.py</code>)</strong>: <code>MiniCPMO</code> composes <code>DuplexCapability</code> on one GPU (~21.5 GiB VRAM; ~<code>0.5 s/unit</code> compiled on A100), hot-switching in <strong>&lt; 0.1 ms</strong> among simplex chat, half-duplex, omni full-duplex, and audio-only full-duplex. <code>HalfDuplexView</code> adds <code>save_speculative_snapshot</code> (L1623) and <code>restore_speculative_snapshot</code> (L1725) for low-cost rollback on false half-duplex interruptions.</li>
 </ol>
 <h3 id="sec-2-3">2.3 Gateway / Worker / Backend Three-Tier Serving Topology (<code>[A-Source Verified]</code>)</h3>
-<p><code>MiniCPM-o-Demo-official</code> cleanly decouples high-concurrency session routing from heavy GPU inference:</p>
+<p><a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a> cleanly decouples high-concurrency session routing from heavy GPU inference:</p>
 <pre><code class="language-text">[Browser WebRTC/WS] ──► [gateway.py (1,574L, stateless FastAPI/WSS router)]
                             ├─ LRU KV-Cache session affinity (worker_pool.py)
                             ├─ FIFO wait queue capped at 1000 + EMA wait estimator
@@ -416,8 +487,8 @@ pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 </tr>
 <tr>
 <td style="text-align: center;"><strong>#5 Projector</strong></td>
-<td style="text-align: left;"><code>convert_projector.py</code> -&gt; <code>projector.gguf</code></td>
-<td style="text-align: left;">2-layer ggml MLP (<code>4096 -&gt; 768 -&gt; 768</code>, ReLU)</td>
+<td style="text-align: left;"><code>convert_projector.py</code> → <code>projector.gguf</code></td>
+<td style="text-align: left;">2-layer ggml MLP (<code>4096 → 768 → 768</code>, ReLU)</td>
 <td style="text-align: left;">Runs <code>projector_forward</code> in <code>omni.cpp</code> to bridge LLM hidden states into TTS embedding space</td>
 </tr>
 <tr>
@@ -455,8 +526,9 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
   --ref-audio /path/to/voice_prompt.wav
 </code></pre>
 <hr />
-<h2 id="sec-4">4. <code>Gander</code>: Cerebellum–Cerebrum Full-Duplex Voice Agent (<code>[A-Source Verified]</code>)</h2>
-<p>Running multi-step coding, browsing, or external API calls inside an end-to-end speech model stalls its real-time listening loop, whereas pure cascades lack native audio-visual interruption reflexes. Locally verified <strong><code>Gander</code></strong> (<code>arXiv:2609.08977</code>) implements a clean <strong>Cerebellum–Cerebrum dual-system split</strong> across <code>minicpm_ft/mcpmft/</code> (streaming cerebellum) and <code>gander_runtime/gander_runtime/</code> (26-module orchestration runtime).</p>
+<h2 id="sec-4">4. <code>Gander</code> Source &amp; 2026 Neural Full-Duplex / Speculative Listening Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes.</p>
+<p><a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a> (Apache-2.0, <code>arXiv:2609.08977</code>) implements a clean <strong>Cerebellum–Cerebrum split</strong> across <code>minicpm_ft/mcpmft/</code> and <code>gander_runtime/gander_runtime/</code>.</p>
 <h3 id="sec-4-1">4.1 1-Second Causal Cerebellum &amp; Detached Thinker–Talker (<code>[A-Source Verified]</code>)</h3>
 <p>Built atop <code>MiniCPM-o 4.5</code>, <code>minicpm_ft/mcpmft/</code> flattens real-time AV perception and dialogue control into strict 1-second causal units:</p>
 <pre><code class="language-text">[1s Video Frame] + [1s Audio Chunk] + [Optional Active Task Context]
@@ -506,48 +578,118 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 </tr>
 </tbody>
 </table></div>
-<p>Per verified benchmarks in <code>Gander</code>'s <code>README.md</code> (L179–L185), this architecture scores <strong>100%</strong> appropriate turn take-over and <strong>8.0%</strong> premature interruption on <strong>Full-Duplex-Bench v3</strong>, with <strong>0.759</strong> tool selection F1, <strong>0.503</strong> argument accuracy, and <strong>0.400</strong> strict Pass@1, while reaching <strong>78.53%</strong> on <strong>Daily-Omni</strong>, <strong>49.62%</strong> on <strong>WorldSense</strong>, and <strong>3.96/5</strong> on VoiceBench AlpacaEval.</p>
+<p>Full benchmark scores for <code>Gander</code> on <strong>Full-Duplex-Bench v2/v3</strong> (<code>arXiv:2510.07838</code> / <code>arXiv:2604.04847</code>), Daily-Omni, and WorldSense are maintained in Chapter 10 <code>§10.1.3</code> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>. Below is the recommended 3-GPU isolated launch topology:</p>
+<pre><code class="language-bash"># Isolated skeleton: Gander 3-GPU deployment (GPU 0 Thinker / GPU 1 detached Talker / GPU 2 ASR)
+git clone https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent.git ~/src/gander
+CUDA_VISIBLE_DEVICES=0 python -m gander_runtime.thinker_worker --port 9001 &amp;
+CUDA_VISIBLE_DEVICES=1 python -m gander_runtime.talker_worker  --port 9002 &amp;
+CUDA_VISIBLE_DEVICES=2 python -m gander_runtime.asr_process    --model faster-whisper-large-v3 --port 9003 &amp;
+python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:9002 --asr 127.0.0.1:9003
+</code></pre>
+<h3 id="sec-4-3">4.3 2026 Neural Full-Duplex, Speculative Listening &amp; Acoustic Front-End Recipes (<code>[B-Official Docs &amp; Paper]</code>)</h3>
+<p>Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and lossless pre-drafting (formal equations in Chapters 9 and 12):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (System / Mechanism &amp; Paper / Repo / License Boundary)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">System / Mechanism &amp; Paper</th>
+<th scope="col" style="text-align: left;">Repo / License Boundary</th>
+<th scope="col" style="text-align: left;">Core Architecture &amp; Measured Metrics</th>
+<th scope="col" style="text-align: left;">Engineering Takeaways</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>MoshiVis</strong><br><code>arXiv:2503.15633</code></td>
+<td style="text-align: left;"><a href="https://github.com/kyutai-labs/moshi"><code>kyutai-labs/moshi</code></a> ecosystem (MIT/Apache code; CC-BY-4.0 weights)</td>
+<td style="text-align: left;">Couples a PaliGemma vision encoder to Moshi via lightweight gated cross-attention adapters</td>
+<td style="text-align: left;">Enables live vision-speech dialogue without breaking Moshi's 80 ms duplex clock</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DuplexSLA</strong><br><code>arXiv:2605.20755</code></td>
+<td style="text-align: left;">Research design (7B <code>Step-Audio-2-mini</code> base)</td>
+<td style="text-align: left;">Shared <strong>160 ms chunk clock</strong> unifying 3 channels: user audio, assistant audio, and rate-limited textual action channel ($\le 10$ tok/chunk)</td>
+<td style="text-align: left;"><code>DuplexSLA-Bench</code> <strong>85.56% tool acc @ 0.64 s</strong> (4.3x faster than cascade 2.77 s); <strong>98.33%</strong> backchannel acc</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>AdaptDuplex</strong><br><code>arXiv:2609.29217</code></td>
+<td style="text-align: left;">Research design (extends <code>Qwen3-Omni</code>)</td>
+<td style="text-align: left;">Exposes listen/speak/backchannel/reasoning actions as protocol tokens for <strong>training-free runtime logit-bias steering</strong></td>
+<td style="text-align: left;">FDB-v1 interruption TOR <strong>0.985 @ 0.131 s</strong>; HumDial-FDBench <strong>69.6–72.9</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Self-Listening</strong><br><code>arXiv:2609.05592</code></td>
+<td style="text-align: left;"><code>LoopSpeech</code> ecosystem (<code>Qwen2.5-Omni-7B</code> base)</td>
+<td style="text-align: left;">Feeds the model's <strong>actually played</strong> audio waveform back into its input timeline</td>
+<td style="text-align: left;">Closes the asynchronous anchoring gap natively: <code>AnchorSpeech</code> rises <strong>7.8% → 73.0%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Speculative Listening</strong><br><code>arXiv:2611.06982</code></td>
+<td style="text-align: left;">Research design (CUHK-SZ / Amphion)</td>
+<td style="text-align: left;">Exploits the Silence Hypothesis (<strong>95.3%</strong> chunks unchanged by new audio; 88% diverge at token 1) to pre-draft during listen slots with cross-chunk runner-up verification</td>
+<td style="text-align: left;">Zero-retraining <strong>2.6x–2.8x</strong> speak-chunk and up to <strong>23.4x</strong> tool-chunk speedup; <strong>-73%</strong> decode delay (74–241 ms)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DTLN-aec</strong> &amp; <strong>DeepFilterNet 3</strong><br><code>2010.14337</code> / <code>2305.08227</code></td>
+<td style="text-align: left;"><a href="https://github.com/breizhn/DTLN-aec"><code>breizhn/DTLN-aec</code></a> (<strong>MIT</strong>); <a href="https://github.com/Rikorose/DeepFilterNet"><code>Rikorose/DeepFilterNet</code></a> (MIT/Apache)</td>
+<td style="text-align: left;"><code>DTLN-aec</code>: dual-signal LSTM neural AEC; <code>DeepFilterNet 3</code>: ultra-low-latency ERB perceptual deep-filtering denoiser</td>
+<td style="text-align: left;">Cascades cleanly with WebRTC AEC3 in real time on Raspberry Pi or laptop CPUs</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>License Alert (Open Full-Duplex Weights)</strong>: <code>NVIDIA NemotronLabs VoiceChat (11B)</code> (<code>arXiv:2609.21967</code>) uses the <strong>OpenMDW License Agreement v1.1</strong>, which is distinct from <code>PersonaPlex</code>'s NVIDIA Open Model License; review terms separately prior to commercial deployment.</p>
+</blockquote>
 <hr />
-<h2 id="sec-5">5. High-Concurrency Cloud Serving &amp; Heterogeneous Quantization (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Serving streaming omni or TTS workloads exposes a severe <strong>compute-profile mismatch</strong>: Thinker decoding is HBM memory-bandwidth bound, whereas audio encoders and flow-matching or convolutional vocoders are compute-bound. Naive co-scheduling starves both stages and causes severe tail-latency spikes.</p>
-<h3 id="sec-5-1">5.1 Comparison &amp; Launch Recipe for Four Production Serving Engines (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Engine &amp; Official Repo / Core Architectural Innovation)"><table>
+<h2 id="sec-5">5. Cloud Serving Engines, Flow Distillation &amp; Quantization CLI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Roofline bandwidth modeling, concurrency SLO math, and full ablation benchmarks live in Chapter 12 <code>§12.1–12.4</code> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>. This section concentrates on engine roles, runnable serving and quantization commands, and few-step flow distillation pointers.</p>
+<h3 id="sec-5-1">5.1 Five Production Cloud Serving Engines &amp; Launch Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Engine &amp; Official Repo / Core Architecture &amp; Multimodal Support)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Engine &amp; Official Repo</th>
-<th scope="col" style="text-align: left;">Core Architectural Innovation</th>
-<th scope="col" style="text-align: left;">Verified Measured Performance (<code>2026-12</code> Snapshot)</th>
+<th scope="col" style="text-align: left;">Core Architecture &amp; Multimodal Support</th>
+<th scope="col" style="text-align: left;">Latency / Concurrency Profile (see Ch. 12 &amp; HB-06)</th>
 <th scope="col" style="text-align: left;">Best Fit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/vllm-project/vllm-omni">vllm-project/vllm-omni</a></strong></td>
-<td style="text-align: left;">Disaggregated multi-stage pipelines (<code>OmniRouter</code> + async <code>OmniConnector</code>), independent elasticity pools, PagedAttention, prefix cache, per-stage CUDA Graphs</td>
-<td style="text-align: left;"><strong>Qwen3-Omni (A100, C=1)</strong>: TTFA cut from HF 426 s to <strong>1,164 ms</strong>, RTF <strong>0.21</strong> (<strong>0.74</strong> at C=10); <strong>Qwen3-TTS (H100/H200, C=1)</strong>: TTFA <strong>64 ms</strong>, RTF <strong>0.16</strong></td>
-<td style="text-align: left;">Large-scale open omni &amp; TTS cloud serving with native OpenAI-compatible APIs</td>
+<td style="text-align: left;"><strong><a href="https://github.com/vllm-project/vllm">vllm-project/vllm</a></strong> (Apache-2.0)</td>
+<td style="text-align: left;">Core high-throughput engine with native multimodal audio inputs and <code>/v1/audio/transcriptions</code></td>
+<td style="text-align: left;">Natively serves <code>Whisper</code>, <code>Qwen2-Audio</code>, <code>Voxtral-Mini-4B-Realtime</code>, <code>Ultravox</code>, and <code>Gemma</code> audio-language models</td>
+<td style="text-align: left;">Single-stage audio understanding, streaming ASR, and standard OpenAI audio APIs</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/sgl-project/sglang-omni">sgl-project/sglang-omni</a></strong></td>
-<td style="text-align: left;">Decoupled control and data relay planes (SHM/NCCL/NIXL/Mooncake IPC), RadixAttention multi-turn prefix reuse, native WebSocket <code>/v1/realtime</code> barge-in</td>
-<td style="text-align: left;">CUDA-Graph streaming CFM Talker hits <strong>RTF 0.0513</strong> (19.65x real-time); Qwen3-Omni sustains <code>B=16</code> on 2 GPUs under a 2 s p99 SLO</td>
-<td style="text-align: left;">Multi-turn long-context AV dialogue requiring aggressive prefix reuse</td>
+<td style="text-align: left;"><strong><a href="https://github.com/vllm-project/vllm-omni">vllm-project/vllm-omni</a></strong> (Apache-2.0)</td>
+<td style="text-align: left;">Disaggregated multi-stage pipeline (<code>OmniRouter</code> + async <code>OmniConnector</code>), elastic pools, per-stage CUDA Graphs</td>
+<td style="text-align: left;">Separates Thinker, Talker, and vocoder stages to cut Qwen3-Omni and Qwen3-TTS TTFA dramatically</td>
+<td style="text-align: left;">Large-scale open omni and streaming TTS cloud serving</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/sgl-project/sglang-omni">sgl-project/sglang-omni</a></strong> (Apache-2.0)</td>
+<td style="text-align: left;">Decoupled control/data relay planes (SHM/NCCL/NIXL/Mooncake), RadixAttention prefix reuse, <code>/v1/realtime</code></td>
+<td style="text-align: left;">Zero recomputation on shared multi-turn AV prefixes; CUDA-Graph streaming CFM Talker throughput</td>
+<td style="text-align: left;">Long-context multi-turn AV dialogue with aggressive prefix sharing</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/vox-serve/vox-serve">vox-serve/vox-serve</a></strong><br><code>arXiv:2602.00269</code></td>
-<td style="text-align: left;"><strong>Spatial GPU SM partitioning</strong> (100/32 SM split) + <strong>three-urgency async lanes</strong> (LM lane, background codec lane, full-GPU urgent lane protecting first packets and playback deadlines)</td>
-<td style="text-align: left;"><strong>1xH100 Qwen3-TTS-1.7B (200 ms TTFA SLO, 0 stalls)</strong>: <strong>48 req/s (90% SLO)</strong> / <strong>44 req/s (99% SLO)</strong>—<strong>1.5x–3.67x</strong> over SGLang-Omni (32 / 12 req/s)</td>
-<td style="text-align: left;">High-density single-GPU or small-cluster SpeechLM serving with strict TTFA SLOs</td>
+<td style="text-align: left;">Spatial GPU <strong>SM partitioning</strong> + <strong>three-urgency async lanes</strong> protecting first packets and playback deadlines</td>
+<td style="text-align: left;">High-density single-H100 serving under strict 200 ms TTFA SLO and zero playback stalls</td>
+<td style="text-align: left;">Single-GPU or small-cluster SpeechLM serving with tight TTFA SLOs</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/NVIDIA/TensorRT-LLM">NVIDIA/TensorRT-LLM</a> + Triton</strong></td>
-<td style="text-align: left;">Compiled C++/CUDA kernel fusion + Triton <strong>Decoupled gRPC</strong> and Business Logic Scripting (BLS) zero-copy GPU handoffs</td>
-<td style="text-align: left;"><strong>Whisper-v3-turbo</strong>: ~96 ms per 4 s chunk, <strong>~2,400x RTFx</strong> on 8xH100 MIG; <strong>CosyVoice 2 (L20/4090)</strong> with <code>use_spk2info_cache</code>: P50 first packet <strong>~185 ms</strong> (C=1), RTF <strong>0.114</strong></td>
-<td style="text-align: left;">Ultra-low-latency private enterprise serving of fixed ASR/TTS models</td>
+<td style="text-align: left;">Compiled C++/CUDA kernel fusion + Triton Decoupled gRPC and BLS zero-copy GPU handoffs</td>
+<td style="text-align: left;">Ultra-high Whisper-v3-turbo batch RTFx; low first-packet latency on CosyVoice 2 with <code>use_spk2info_cache</code></td>
+<td style="text-align: left;">Latency-critical private enterprise deployments of fixed ASR/TTS models</td>
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-bash"># Isolated recipe: vLLM-Omni 2-GPU disaggregated Qwen3-Omni-30B-A3B (Stage 0 Thinker + Stage 1 Talker)
+<pre><code class="language-bash"># Recipe 1: Core vLLM serving FP8 quantized real-time audio transcription
+CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
+  --quantization fp8 --port 8090 --tokenizer-mode mistral
+
+# Recipe 2: vLLM-Omni 2-GPU disaggregated Qwen3-Omni-30B-A3B (Stage 0 Thinker + Stage 1 Talker)
 CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni --port 8091 --stage-id 0 \
   --omni-master-address 127.0.0.1 --omni-master-port 26000 &amp;
@@ -556,64 +698,103 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni --stage-id 1 --headless \
   --omni-master-address 127.0.0.1 --omni-master-port 26000
 </code></pre>
-<h3 id="sec-5-2">5.2 Three-Subsystem Heterogeneous Quantization Rules (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>Chapter 12 and 2026 empirical studies prove that quantization sensitivity varies dramatically across audio subsystems; blanket INT4 compression destroys acoustic and paralinguistic fidelity:</p>
+<h3 id="sec-5-2">5.2 Heterogeneous Quantization CLI &amp; Few-Step Flow Distillation Anchors (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 12 <code>§12.3</code>):</p>
 <ol>
-<li><strong>LLM backbone (Thinker)—watch the "semantic blind spot"</strong>: <code>FP8</code> and <code>INT8</code> are typically lossless, and <code>AWQ/GPTQ INT4</code> or <code>Q4_K_M</code> slash VRAM. However, <code>arXiv:2609.26823</code> on <code>Qwen2-Audio</code> showed that 6-bit quantization slightly raised FLEURS translation (+2.36 chrF) while RAVDESS emotion recognition had already dropped <strong>-3.91 pp</strong> ($p=0.0148$), plunging <strong>~-10 pp</strong> at 4-bit. Never certify quantized audio LMs on WER/BLEU alone.</li>
-<li><strong>Audio encoder (Conformer / Whisper / AuT)—hold the W4A8 / INT8 floor</strong>: <code>arXiv:2203.15952</code> showed <code>Conformer-L</code> retains lossless <code>4.6%</code> <code>test-other</code> WER under <code>W4A8</code> but spikes to <code>8.2%</code> (<code>+3.6 pp</code>) under <code>W4A4</code>. Likewise, <code>arXiv:2511.08093</code> confirms dynamic INT8 PTQ beats static quantization on Whisper-small by avoiding LayerNorm/Softmax clipping.</li>
-<li><strong>Codec decoder &amp; vocoder—keep final waveform layers high-precision</strong>: Meta <strong><code>T-Mimi</code></strong> (<code>arXiv:2601.20094</code>, ICASSP 2026) ablated a 12-layer Transformer Mimi decoder: uniform 4-bit QAT collapsed PESQ from <code>3.21</code> to <code>2.32</code> (<code>-0.89</code>). Quantizing layers 1–10 to 8-bit while keeping the <strong>final two layers $T_{11\text{--}12}$ and linear head $L$ in FP32</strong> cut model size 58% (163.2 MB -&gt; 68.7 MB), preserved PESQ <strong>3.16</strong>, and decoded 80 ms frames in <strong>4.4 ms</strong> on a Galaxy S22 CPU (<strong>9.6x</strong> faster than CNN-Mimi's 42.1 ms; RTF <strong>0.055</strong>).</li>
+<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code> where 6-bit quantization already hurts emotion recognition despite rising translation scores, dropping ~10 pp at 4-bit. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting INT4.</li>
+<li><strong>Audio encoder—hold <code>W4A8</code> / dynamic <code>INT8</code></strong>: Avoid <code>W4A4</code> or aggressive static PTQ on Conformer/Whisper encoders (<code>arXiv:2203.15952</code>, <code>arXiv:2511.08093</code>).</li>
+<li><strong>Codec decoder &amp; vocoder—keep final layers FP32</strong>: Per <code>T-Mimi</code> (<code>arXiv:2601.20094</code>), quantize early blocks to INT8 while keeping the last two transformer layers and output head in FP32 to avoid all-INT4 metallic buzz.</li>
 </ol>
+<pre><code class="language-bash"># CLI 1: Heterogeneous GGUF quantization (LLM to Q4_K_M, audio tower kept at Q8_0 / FP16)
+./build/bin/llama-quantize minicpmo45-llm-f16.gguf minicpmo45-llm-q4_k_m.gguf Q4_K_M
+./build/bin/llama-quantize minicpmo45-apm-f16.gguf minicpmo45-apm-q8_0.gguf Q8_0
+
+# CLI 2: Optimum-Quanto dynamic INT8 excluding final codec/vocoder layers and output projection
+python3 -c '
+from optimum.quanto import freeze, qint8, quantize
+# quantize(codec_decoder, weights=qint8, activations=None, exclude=[&quot;layers.10*&quot;, &quot;layers.11*&quot;, &quot;output_proj&quot;])
+# freeze(codec_decoder)
+print(&quot;Keep final decoder blocks and waveform head in FP32.&quot;)
+'
+</code></pre>
+<p><strong>Few-Step Flow Distillation Pointers (Chapter 12 <code>§12.4.1</code>)</strong>: Distilling 10–32 step CFM/diffusion vocoders or TTS down to 1–4 steps follows three anchors:</p>
+<ul>
+<li><strong><code>Consistency Flow Matching</code></strong> (<code>arXiv:2407.02398</code>): velocity self-consistency on straight flow trajectories;</li>
+<li><strong><code>Align Your Flow</code></strong> (<code>arXiv:2506.14603</code>): NVIDIA continuous-time flow-map distillation;</li>
+<li><strong><code>DMD2</code></strong> (<code>arXiv:2405.14867</code>): improved Distribution Matching Distillation powering <code>DMOSpeech 1/2</code> (<code>2410.11097</code> / <code>2507.14988</code>).</li>
+</ul>
 <hr />
 <h2 id="sec-6">6. On-Device &amp; Mobile Speech/Omni Runtimes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>When latency, offline privacy, or unit cost mandate on-device inference, match the runtime to the target silicon across Apple Silicon (Metal/ANE), Qualcomm Hexagon NPU, mobile CPU, and browser WebGPU:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Edge Runtime &amp; Repo / Backend &amp; Quantization Traits)"><table>
+<p>When latency, offline privacy, or unit cost mandate on-device inference, match the runtime to target silicon across native C++, Apple Silicon, mobile NPU, and browser WebGPU stacks:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Edge Runtime &amp; Repo / Backend &amp; Quantization Traits)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Edge Runtime &amp; Repo</th>
 <th scope="col" style="text-align: left;">Backend &amp; Quantization Traits</th>
 <th scope="col" style="text-align: left;">Verified Models &amp; Measured Performance</th>
-<th scope="col" style="text-align: left;">Engineering &amp; Silicon Traps</th>
+<th scope="col" style="text-align: left;">Engineering &amp; Silicon / License Traps</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/google-ai-edge/LiteRT">google-ai-edge/LiteRT</a></strong></td>
-<td style="text-align: left;">Successor to TFLite (with <code>LiteRT-LM</code>) for Android/iOS CPU/GPU/NPU</td>
-<td style="text-align: left;"><strong>Gemma 3n (E2B/E4B)</strong> &amp; <strong>Gemma 4 (Apache-2.0)</strong>: MatFormer + PLE offload cap active RAM at <strong>1.5–3.0 GiB</strong> (~390 MB USM audio tower); flagship Android first packet 49–350 ms</td>
-<td style="text-align: left;">Gemma 3n carries Gemma Terms of Use; upgrade to <strong>Gemma 4</strong> for pure Apache-2.0 commercial deployment</td>
+<td style="text-align: left;"><strong><a href="https://github.com/ggml-org/whisper.cpp">ggml-org/whisper.cpp</a></strong> (MIT)</td>
+<td style="text-align: left;">Zero-dependency C/C++ ggml core (Metal / CoreML ANE / CUDA / Vulkan / WASM)</td>
+<td style="text-align: left;">Full Whisper family with <code>Q5_0</code>/<code>Q8_0</code> quantization, built-in VAD streaming, and word timestamps</td>
+<td style="text-align: left;">Gold-standard zero-Python offline ASR engine for desktop and embedded devices</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/Blaizzy/mlx-audio">Blaizzy/mlx-audio</a></strong></td>
+<td style="text-align: left;"><strong><a href="https://github.com/ggml-org/llama.cpp">ggml-org/llama.cpp</a></strong> (<code>libmtmd</code>, MIT)</td>
+<td style="text-align: left;">Upstream unified C/C++ multimodal library (<code>libmtmd</code> + <code>llama-tts</code>)</td>
+<td style="text-align: left;">Native audio/image encoders (Ultravox, Qwen2-Audio, Gemma 3n/4 audio, Whisper projectors)</td>
+<td style="text-align: left;">Distinct from OpenBMB's full-duplex <code>llama.cpp-omni</code> fork; ideal for standard half-duplex edge multimodal apps</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/SYSTRAN/faster-whisper">SYSTRAN/faster-whisper</a></strong> (MIT)</td>
+<td style="text-align: left;"><code>CTranslate2</code> INT8/FP16 batched inference core</td>
+<td style="text-align: left;">Up to 4x faster and lower VRAM than PyTorch Whisper (serves as <code>Gander</code>'s GPU 2 trusted ASR worker)</td>
+<td style="text-align: left;">Top choice for cost-effective batched and streaming workstation/edge transcription</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/Blaizzy/mlx-audio">Blaizzy/mlx-audio</a></strong> (MIT)</td>
 <td style="text-align: left;">Zero-copy Apple Silicon unified memory with built-in OpenAI <code>/v1/realtime</code> server</td>
-<td style="text-align: left;">Native <strong>Qwen3-TTS-12Hz</strong>, Kokoro, CSM, Dia, Whisper, Parakeet, Silero VAD; pair with <code>kyutai-labs/moshi</code> <code>moshi-mlx</code> (4-bit) for M3 full-duplex</td>
+<td style="text-align: left;">Native <strong>Qwen3-TTS-12Hz</strong>, Kokoro, CSM, Dia, Whisper, Parakeet, Silero VAD; pair with <code>moshi-mlx</code> (4-bit) for M3 full-duplex</td>
 <td style="text-align: left;">Avoid forcing INT4 onto Apple Neural Engine (ANE favors FP16/INT8 and falls back to Metal GPU on INT4)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/k2-fsa/sherpa-onnx">k2-fsa/sherpa-onnx</a></strong></td>
+<td style="text-align: left;"><strong><a href="https://github.com/google-ai-edge/LiteRT">google-ai-edge/LiteRT</a></strong> (Apache-2.0)</td>
+<td style="text-align: left;">Successor to TFLite (<code>LiteRT-LM</code>) for Android/iOS CPU/GPU/NPU</td>
+<td style="text-align: left;"><strong>Gemma 3n (E2B/E4B)</strong> &amp; <strong>Gemma 4 (only <code>E2B/E4B/12B Unified</code> have native audio, Apache-2.0)</strong>: active RAM capped at 1.5–3.0 GiB</td>
+<td style="text-align: left;">Gemma 3n carries Gemma Terms of Use; upgrade to <strong>Gemma 4</strong> audio-capable sizes for pure Apache-2.0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><a href="https://github.com/k2-fsa/sherpa-onnx">k2-fsa/sherpa-onnx</a></strong> (Apache-2.0)</td>
 <td style="text-align: left;">C++ ONNX Runtime core + 12 language bindings (iOS/Android/RPi/RISC-V)</td>
 <td style="text-align: left;">Streaming Zipformer (X-ASR), SenseVoice-Small, Parakeet, Kokoro-82M, Matcha-TTS, Silero VAD, diarization</td>
 <td style="text-align: left;">Runtime is Apache-2.0, but audit the license of every exported ONNX model weight individually</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/pytorch/executorch">pytorch/executorch</a></strong></td>
+<td style="text-align: left;"><strong><a href="https://github.com/pytorch/executorch">pytorch/executorch</a></strong> (BSD-3-Clause)</td>
 <td style="text-align: left;">Direct <code>torch.export</code> targeting XNNPACK, CoreML, Qualcomm QNN, and Vulkan</td>
-<td style="text-align: left;">Official runners for Whisper, Gemma 3n, Voxtral, Parakeet, and compact edge TTS (BSD-3-Clause)</td>
+<td style="text-align: left;">Official runners for Whisper, Gemma 3n, Voxtral, Parakeet, and compact edge TTS</td>
 <td style="text-align: left;">Qualcomm Hexagon NPU often lacks native STFT/Mel ops; split into CPU front-end + NPU backbone</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/alibaba/MNN">alibaba/MNN</a></strong></td>
+<td style="text-align: left;"><strong><a href="https://github.com/alibaba/MNN">alibaba/MNN</a></strong> (Apache-2.0)</td>
 <td style="text-align: left;">Ultra-lightweight C++ mobile engine (<code>MNN-LLM</code> / <code>MNN-Chat</code>)</td>
 <td style="text-align: left;">Runs Qwen2.5-Omni, Qwen3-Omni, Qwen2-Audio, CosyVoice, and TaoAvatar natively on mobile devices</td>
 <td style="text-align: left;">Strong option for deeply customized offline Android/iOS audio-visual assistants</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><a href="https://github.com/huggingface/transformers.js">huggingface/transformers.js</a></strong></td>
+<td style="text-align: left;"><strong><a href="https://github.com/huggingface/transformers.js">huggingface/transformers.js</a></strong> (Apache-2.0)</td>
 <td style="text-align: left;">ONNX Runtime Web + <strong>WebGPU</strong> shaders + IndexedDB offline cache</td>
 <td style="text-align: left;">Zero-server browser execution of <strong>Kokoro-82M</strong> (24 kHz TTS), Whisper, Moonshine (27M, ~50 ms TTFT), and Silero VAD</td>
 <td style="text-align: left;">Warn users of initial weight cache size and isolate audio I/O inside <code>AudioWorklet</code> off the UI thread</td>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>Edge TTS Commercial License Warnings (Handbook 06 Four-Layer Audit <code>L16</code>)</strong>: Always separate code and weight licenses—<strong><code>Boson AI Higgs Audio v2/v3</code></strong> (<code>boson-ai/higgs-audio</code>) weights carry a <strong>Non-Commercial / Creator Use Grant</strong> prohibiting commercial API hosting or product embedding without a separate license; <strong><code>KittenTTS v2</code></strong> (<code>KittenML/KittenTTS</code>) uses Apache-2.0 code but <strong>Stellon Labs Community License</strong> weights (revenue/registration limits); <strong><code>Kyutai Pocket-TTS</code></strong> (<code>kyutai-labs/pocket-tts</code>) uses MIT code with <strong>gated CC-BY-4.0</strong> weights.</p>
+</blockquote>
 <pre><code class="language-bash"># Isolated recipe: local Qwen3-TTS-12Hz and OpenAI-compatible Realtime server on Apple Silicon
 pip install -U mlx-audio
 
@@ -627,9 +808,9 @@ mlx_audio.tts.generate \
 mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-vad --start-ui
 </code></pre>
 <hr />
-<h2 id="sec-7">7. Production Voice Agent Blueprints, Client Audio Traps &amp; 4-Tier QA (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Half of production Voice Agent reliability lies outside the neural network—in real-time transport, semantic endpointing, client acoustic chains, and regression testing. This section collects reference orchestration blueprints, client-side audio pitfalls, and a four-tier QA pyramid.</p>
-<h3 id="sec-7-1">7.1 Minimal Blueprints: <code>LiveKit Agents</code> &amp; <code>Pipecat + Smart-Turn v3</code> (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<h2 id="sec-7">7. Voice Agent Blueprints, MCP, Voice RAG &amp; QA Harnesses (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client trap tables, the 4-tier QA pyramid, and memory patterns live in Chapter 10 <code>§10.3.3</code> and <code>§10.5</code>; below are runnable blueprints.</p>
+<h3 id="sec-7-1">7.1 <code>LiveKit Agents</code>, <code>Pipecat + Smart-Turn v3</code> &amp; <code>Kyutai Unmute</code> Blueprints (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Check turn-detector and framework licenses together before selecting an orchestrator:</p>
 <ul>
 <li><strong><code>livekit/agents</code></strong> is Apache-2.0, but <strong><code>livekit/turn-detector</code></strong> uses the <strong>LiveKit Model License</strong>, which restricts execution to inside LiveKit Agents and prohibits extraction into third-party frameworks.</li>
@@ -663,7 +844,7 @@ async def entrypoint(ctx: agents.JobContext):
 
 
 if __name__ == &quot;__main__&quot;:
-    agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint))
+    agents.cli.run_app(server)
 </code></pre>
 <h4 id="h4-blueprint-b-100-permissive-bsd-2-cla">Blueprint B: 100% Permissive (BSD-2-Clause + MIT) Pipecat + Smart-Turn v3</h4>
 <pre><code class="language-python">import asyncio
@@ -722,44 +903,62 @@ async def main(room_url: str, token: str):
 if __name__ == &quot;__main__&quot;:
     asyncio.run(main(os.environ[&quot;DAILY_ROOM_URL&quot;], os.environ[&quot;DAILY_TOKEN&quot;]))
 </code></pre>
-<h3 id="sec-7-2">7.2 Client Acoustic Traps &amp; Chromium Bug 687574 Fix (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Over half of production tickets claiming "the agent talks to itself" or "ASR drops words" trace back to client OS/browser audio stacks rather than the model. Five recurring client traps and fixes are summarized below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Client Layer / Root Cause &amp; Failure Mode)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Client Layer</th>
-<th scope="col" style="text-align: left;">Root Cause &amp; Failure Mode</th>
-<th scope="col" style="text-align: left;">Production Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>WebAudio render thread</strong></td>
-<td style="text-align: left;">Deprecated <code>ScriptProcessorNode</code> runs on the UI thread (GC/layout pops); <code>postMessage</code> on 128-sample blocks jitters on mobile</td>
-<td style="text-align: left;">Migrate exclusively to <code>AudioWorkletProcessor</code> (2.67 ms per 128 samples @ 48 kHz, zero GC), using a lock-free <code>SharedArrayBuffer + Atomics</code> SPSC ring buffer between network Worker and Worklet (requires COOP/COEP headers)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Chromium Bug 687574 (echo loop)</strong></td>
-<td style="text-align: left;">Audio routed from <code>AudioWorklet</code> directly to <code>audioContext.destination</code> is <strong>invisible to Chromium's <code>libwebrtc</code> AEC3</strong>, triggering endless self-interruption even with <code>echoCancellation: true</code></td>
-<td style="text-align: left;">Route WebAudio output into <code>MediaStreamAudioDestinationNode</code> and attach <code>dest.stream</code> to a hidden yet <strong>unmuted (<code>muted=false</code>)</strong> <code>&lt;audio&gt;</code> element; better yet, stream over native WebRTC <code>RTCPeerConnection</code> tracks</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Bluetooth HFP / SCO cliff</strong></td>
-<td style="text-align: left;">Opening a Bluetooth mic tears down stereo A2DP and drops headsets to mono <strong>HFP 1.5 CVSD (8 kHz, 3.4 kHz cutoff)</strong> or <strong>HFP 1.6 mSBC (16 kHz)</strong> plus 100–200 ms latency</td>
-<td style="text-align: left;">Re-calibrate VAD noise floor on route-change events; on handheld iOS, <code>.allowBluetoothA2DP</code> can keep stereo output with the phone's built-in mic; adopt Bluetooth LE Audio (HFP 1.9 LC3-SWB, 32 kHz / 20–30 ms)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>iOS <code>VoiceProcessingIO</code> ducking dilemma</strong></td>
-<td style="text-align: left;">iOS hardware AEC requires <code>AVAudioSession</code> <code>.playAndRecord</code> + <code>.voiceChat</code>, ducking volume and routing to earpiece; switching to <code>.default</code> restores volume but silently disables AEC</td>
-<td style="text-align: left;">Add <code>.defaultToSpeaker</code>, ramp greeting volume gently for the first 1.5 s while AEC converges, and destroy/recreate <code>MediaStream</code> on iOS Safari unmute instead of toggling <code>track.enabled</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>PSTN G.711 narrowband &amp; DTMF</strong></td>
-<td style="text-align: left;">8 kHz G.711 ($\mu$-law / A-law) hard-cuts at <strong>3,400 Hz</strong>, erasing 4–8 kHz fricatives (<code>/s/ /f/ /θ/</code>) and prosodic cues; cellular transcoding corrupts in-band DTMF tones</td>
-<td style="text-align: left;">Use 8 kHz telephony-tuned ASR models and negotiate wideband SIP G.722/Opus where possible; collect sensitive digits (PIN/card/ZIP) via <strong>RFC 4733 out-of-band RTP telephone-event</strong> with PCI/PII recording redaction</td>
-</tr>
-</tbody>
-</table></div>
+<h4 id="h4-blueprint-c-kyutai-unmute-low-latenc">Blueprint C: <code>Kyutai Unmute</code> (Low-Latency Voice Shell for Any Text LLM)</h4>
+<p><a href="https://github.com/kyutai-labs/unmute"><code>kyutai-labs/unmute</code></a> (<strong>MIT</strong> code; <strong>CC-BY-4.0</strong> Kyutai STT/TTS weights) bridges text-LLM cascades and Moshi-style end-to-end S2S. It wraps any OpenAI-compatible text LLM with Kyutai's streaming STT (built-in semantic VAD) and 1.6B Delayed-Streams TTS for sub-second interaction:</p>
+<pre><code class="language-bash"># Isolated recipe: Launch Kyutai Unmute wrapping local vLLM or any OpenAI-compatible LLM
+git clone https://github.com/kyutai-labs/unmute.git ~/src/unmute
+cd ~/src/unmute
+export KYUTAI_LLM_URL=&quot;http://127.0.0.1:8000/v1&quot;
+export KYUTAI_LLM_MODEL=&quot;Qwen/Qwen3-32B&quot;
+docker compose up --build
+</code></pre>
+<h3 id="sec-7-2">7.2 Model Context Protocol (MCP) for Voice Agents (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p><a href="https://github.com/modelcontextprotocol/python-sdk"><code>modelcontextprotocol/python-sdk</code></a> (<strong>MIT</strong>) standardizes dynamic tool and resource discovery across voice frameworks without bespoke JSON wrappers. Three major ecosystems support native MCP wiring:</p>
+<ul>
+<li><strong>OpenAI Realtime Remote MCP</strong>: Pass <code>{"type": "mcp", "server_label": ..., "server_url": ...}</code> inside <code>session.update</code> <code>tools</code>; the server tracks <code>mcp_list_tools.in_progress</code> / <code>completed</code> and executes tools server-side asynchronously.</li>
+<li><strong>LiveKit Agents Native MCP</strong>: Attach Streamable HTTP or SSE endpoints directly via <code>AgentSession(..., mcp_servers=[mcp.MCPServerHTTP(url=...)])</code>.</li>
+<li><strong>Pipecat MCP</strong>: Use <code>MCPClient</code> and <code>pipecat-ai-mcp-server</code> to register remote tools into <code>LLMContext</code> and <code>ToolsSchema</code> with full barge-in cancellation support.</li>
+</ul>
+<pre><code class="language-python"># Minimal runnable Voice MCP server (MIT: modelcontextprotocol/python-sdk) &amp; framework wiring
+from mcp.server.fastmcp import FastMCP
+
+mcp_srv = FastMCP(&quot;voice-order-tools&quot;)
+
+
+@mcp_srv.tool()
+async def lookup_order_status(order_id: str) -&gt; dict:
+    &quot;&quot;&quot;Return concise spoken-friendly order status for voice agents.&quot;&quot;&quot;
+    return {&quot;order_id&quot;: order_id, &quot;status&quot;: &quot;out_for_delivery&quot;, &quot;eta_minutes&quot;: 18}
+
+
+# 1) LiveKit Agents native wiring (Streamable HTTP / SSE MCP server)
+# from livekit.agents import AgentSession, mcp
+# session = AgentSession(
+#     vad=silero.VAD.load(),
+#     llm=openai.realtime.RealtimeModel(),
+#     mcp_servers=[mcp.MCPServerHTTP(url=&quot;http://127.0.0.1:8080/mcp&quot;)],
+# )
+
+# 2) OpenAI Realtime Remote MCP session.update payload (server-side execution)
+OPENAI_REALTIME_MCP_SESSION_UPDATE = {
+    &quot;type&quot;: &quot;session.update&quot;,
+    &quot;session&quot;: {
+        &quot;tools&quot;: [
+            {
+                &quot;type&quot;: &quot;mcp&quot;,
+                &quot;server_label&quot;: &quot;orders&quot;,
+                &quot;server_url&quot;: &quot;https://mcp.example.com/voice/mcp&quot;,
+                &quot;require_approval&quot;: &quot;never&quot;,
+            }
+        ]
+    },
+}
+
+if __name__ == &quot;__main__&quot;:
+    mcp_srv.run(transport=&quot;streamable-http&quot;)
+</code></pre>
+<h3 id="sec-7-3">7.3 Client AEC Fix, Voice/Audio RAG &amp; Automated QA Harness (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Root-cause tables for the five client traps (<code>AudioWorklet</code>, Chromium Bug 687574, Bluetooth HFP, iOS <code>VoiceProcessingIO</code>, PSTN G.711/DTMF) live in Chapter 10 <code>§10.3.3</code>. Below is the browser fix for Bug 687574 (pair edge CPUs with <code>DTLN-aec</code> and <code>DeepFilterNet 3</code> from <code>§4.3</code>):</p>
 <pre><code class="language-javascript">// Production fix for Chromium Bug 687574: bridge WebAudio into libwebrtc AEC3 reference path
 async function bindAecSafePlayback(audioCtx, workletOutNode) {
   // Resume inside a user gesture handler (&quot;Start Call&quot;) so iOS Safari does not stay suspended
@@ -779,62 +978,44 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
   return { dest, audioEl };
 }
 </code></pre>
-<h3 id="sec-7-3">7.3 Four-Tier QA Pyramid, Dual-Channel Forensics &amp; Sub-100 ms Memory (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Standard unit tests miss three voice-agent hazards: triple nondeterminism (acoustic jitter x LLM sampling x playback timing), async tool races, and "phantom context" (unspoken text left in history when a user interrupts mid-reply). Production teams enforce a four-tier QA pyramid:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (QA Tier / Cadence &amp; Budget)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">QA Tier</th>
-<th scope="col" style="text-align: left;">Cadence &amp; Budget</th>
-<th scope="col" style="text-align: left;">Coverage &amp; Representative Tools</th>
-<th scope="col" style="text-align: left;">Primary Assertions</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Tier 1: Deterministic turn &amp; tool tests</strong></td>
-<td style="text-align: left;">Every PR (&lt; 30 s)</td>
-<td style="text-align: left;"><code>LiveKit Agents</code> <code>AgentSession</code> + <code>pytest</code> / <code>Vitest</code>; Pipecat frame unit tests</td>
-<td style="text-align: left;">Tool ordering, argument schemas, guardrail refusals, and <code>.judge()</code> semantic checks</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 2: Local zero-cost audio CI</strong></td>
-<td style="text-align: left;">PR merge / nightly</td>
-<td style="text-align: left;">Pipecat Audio Evals + local <strong>Kokoro-82M</strong> TTS and <strong>Moonshine/Whisper</strong> STT + fixed <code>.wav</code> fixtures</td>
-<td style="text-align: left;">Real frame flow, async deadlock checks (<code>pytest-timeout</code>), and barge-in state transitions</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 3: Multi-turn acoustic simulation &amp; red-teaming</strong></td>
-<td style="text-align: left;">Pre-release / scheduled</td>
-<td style="text-align: left;"><strong>Hamming AI</strong>, <strong>Cekura</strong>, <strong>Coval</strong>, <strong>Bespoken</strong> + Linux <code>tc netem</code> packet loss/jitter injection</td>
-<td style="text-align: left;">Separate <strong>backchannel suite</strong> ("uh-huh / yeah" 150–300 ms must not halt playback) from <strong>true barge-in suite</strong> (&gt; 400 ms halts within 200–300 ms and truncates history) under 5–15 dB noise, accents, and 8 kHz G.711</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Tier 4: Production replay &amp; dual-channel forensics</strong></td>
-<td style="text-align: left;">Continuous online</td>
-<td style="text-align: left;"><strong>Roark</strong> + OpenTelemetry (Langfuse / Arize Phoenix) + <strong>edge stereo recording</strong></td>
-<td style="text-align: left;">Promotes P0/P1 production failures into permanent fixtures; aligns <code>lk.*</code> / <code>setup_tracing()</code> spans with edge stereo <strong><code>Ch0=user uplink / Ch1=agent downlink</code></strong> to measure true acoustic V2V latency, stop time, and double-talk overlap</td>
-</tr>
-</tbody>
-</table></div>
-<p>For cross-session persistent memory, keeping end-to-end V2V within 500–800 ms leaves <strong>&lt; 50–100 ms (ideally 0 ms)</strong> on the synchronous critical path. Teams pair <code>Mem0</code> (~30–80 ms regional Redis+Qdrant), <code>Zep/Graphiti</code> (<code>arXiv:2501.13956</code>, bi-temporal graph p95 ~155–162 ms), or <code>Letta</code> using four low-latency patterns:</p>
-<ol>
-<li><strong>Ring-time pre-warming (0 ms per-turn cost)</strong>: Fetch static user profile and open tickets once during the 500–1,500 ms SIP ring or WebRTC ICE handshake and pin them inside an <strong>immutable system prompt prefix</strong> to preserve OpenAI Realtime prefix caching.</li>
-<li><strong>Speculative prefetch on partial transcripts</strong>: Launch vector/graph retrieval in parallel on streaming STT partials before EOT fires so results sit in RAM by turn end.</li>
-<li><strong>Strictly asynchronous extraction writes</strong>: Offload <code>mem0.add()</code> and graph updates to background queues, never blocking the live turn loop.</li>
-<li><strong>Voiceprint memory compliance gate</strong>: Before enabling cross-session speaker recognition (<code>ECAPA-TDNN</code>, <code>TitaNet</code>, <code>WeSpeaker</code>), capture auditable explicit written consent and support cascading hard deletion (satisfying Illinois BIPA §15 and EU GDPR Articles 9 and 17).</li>
-</ol>
+<p><strong>Voice &amp; Native Audio RAG Recipes (Chapter 10 <code>§10.5.1</code>)</strong>: Keeping synchronous V2V retrieval under <code>&lt; 50–100 ms</code> pairs ring-time <code>Mem0</code> / <code>Zep/Graphiti</code> (<code>arXiv:2501.13956</code>) pre-warming with two 2025–2026 retrieval paradigms:</p>
+<ul>
+<li><strong>Dual-Agent Speculative Voice RAG (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>: A background <em>Slow Thinker</em> continuously listens and prefetches candidate chunks into a sub-millisecond semantic cache read exclusively by the foreground <em>Fast Talker</em>, removing retrieval stalls from the live turn loop.</li>
+<li><strong>ASR-Free Native Audio RAG (<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>)</strong>: <code>SpeechRAG</code> aligns speech embeddings directly to a frozen LLM retriever, while <code>WavRAG</code> introduces <code>WavRetriever</code> to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (<code>Step-Audio 2</code> <code>arXiv:2507.16632</code> likewise integrates native audio RAG and timbre search).</li>
+</ul>
+<p><strong>Tier 1/2 Local Automated QA Regression Skeleton (Full 4-Tier QA Pyramid &amp; Stereo Forensics in Chapter 10 <code>§10.5.2</code>)</strong>:</p>
+<pre><code class="language-python"># Isolated QA fixture: verify backchannel continuity, true barge-in truncation, and tool flow
+import pytest
+
+
+@pytest.mark.asyncio
+async def test_barge_in_vs_backchannel_and_mcp_tool():
+    events = [
+        {&quot;type&quot;: &quot;backchannel&quot;, &quot;text&quot;: &quot;uh-huh&quot;, &quot;dur_ms&quot;: 220},
+        {&quot;type&quot;: &quot;barge_in&quot;, &quot;text&quot;: &quot;Wait, check order 42 instead&quot;, &quot;dur_ms&quot;: 950, &quot;played_ms&quot;: 1400},
+    ]
+    halted, truncated_ms = False, None
+    for ev in events:
+        if ev[&quot;type&quot;] == &quot;backchannel&quot; and ev[&quot;dur_ms&quot;] &lt;= 300:
+            continue  # Short backchannels must not halt active playback
+        if ev[&quot;type&quot;] == &quot;barge_in&quot; and ev[&quot;dur_ms&quot;] &gt; 400:
+            halted, truncated_ms = True, ev[&quot;played_ms&quot;]
+    assert halted and truncated_ms == 1400
+</code></pre>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Full-duplex five-state machine, backchannel, and barge-in dynamics: see Chapter 9 (<code>09_full-duplex-dialogue.md</code>).</li>
-<li>Voice Agent latency waterfalls, cost economics, and self-hosting breakeven points: see Chapter 10 (<code>10_voice-agent-engineering.md</code>) and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Benchmarks, Errata &amp; Licenses</a>.</li>
+<li>Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 9 (<code>09_full-duplex-dialogue.md</code>).</li>
+<li>Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 10 (<code>10_voice-agent-engineering.md</code>) and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Benchmarks, Errata &amp; Licenses</a>.</li>
+<li>Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 12 (<code>12_streaming-serving-edge.md</code>).</li>
+<li>End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 1</a>.</li>
 <li>Zero-GPU interactive barge-in and heterogeneous quantization labs: see <a href="05_exercises_audio_and_labs.html">Handbook 05: Exercises, Audio &amp; Labs</a> (Labs 4 and 6; exercise sets <code>E09</code>, <code>E10</code>, <code>E12</code>).</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -844,6 +1025,8 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -876,11 +1059,11 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -891,6 +1074,44 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -925,12 +1146,19 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -949,12 +1177,23 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -972,6 +1211,60 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -981,9 +1274,11 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1023,7 +1318,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1064,21 +1359,48 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1097,6 +1419,240 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

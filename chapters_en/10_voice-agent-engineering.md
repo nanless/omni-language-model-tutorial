@@ -8,12 +8,12 @@ Real calls never run over clean local loopback audio. Wi-Fi packet loss, `3.4 kH
 
 Following the engineering progression of **architecture selection $\to$ transport and latency $\to$ tool rollback and client traps $\to$ unit economics $\to$ memory and quality assurance**, this chapter unpacks the underlying math, physical boundaries, and quantitative cost accounting of end-to-end Voice Agents.
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 1A + 2b** and assumes Chapter 0 signal/probability intuition alongside Chapter 4 omni backbones and Chapter 9 turn-taking concepts. Sections **§10.1–§10.4** (excluding advanced subsections) form the production core; first-time readers may skip `[★★ Advanced]` **§10.1.3** (`Gander` dual-brain architecture and generation fencing) and **§10.5** (`<100 ms` memory and stereo forensics). Start with zero-install [Browser Lab 4 (Full-Duplex Barge-In & V2V Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html) to feel latency walls directly. Zero-GPU NumPy kernels reside in [`latency_simulator.py`](../codes/chapters/ch10/core/latency_simulator.py) and [`turn_rollback_memory.py`](../codes/chapters/ch10/core/turn_rollback_memory.py), 18 exercises in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py), and 6 deterministic transport-distortion audio demos in [`generate_ch10_audio.py`](../codes/chapters/ch10/examples/generate_ch10_audio.py); SDK boilerplate and multi-GPU deployment commands reside in Layer-2 Handbook HB-04 (see [Research Handbooks Index](../codes/chapters/ch00/research_en/README.md)).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 1A + 2b** and assumes Chapter 0 signal/probability intuition alongside Chapter 4 omni backbones and Chapter 9 turn-taking concepts. Sections **§10.1–§10.4** (excluding advanced subsections) form the production core; first-time readers may skip `[★★ Advanced]` **§10.1.3** (`Gander` dual-brain architecture and generation fencing) and **§10.5** (`<100 ms` memory and stereo forensics). Start with zero-install [Browser Lab 4 (Full-Duplex Barge-In & V2V Latency)](../assets/readme/lab/lab04_duplex_latency_bargein.html) to feel latency walls directly. Zero-GPU NumPy kernels reside in [`latency_simulator.py`](../codes/chapters/ch10/core/latency_simulator.py) and [`turn_rollback_memory.py`](../codes/chapters/ch10/core/turn_rollback_memory.py), 18 exercises in [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py), and 6 deterministic transport-distortion audio demos in [`generate_ch10_audio.py`](../codes/chapters/ch10/examples/generate_ch10_audio.py); SDK code walkthroughs reside in Layer-2 [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md), and copy-paste WebRTC + Remote MCP deployment lives in [HB-07 Workshop 1](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (see [Research Handbooks Index](../codes/chapters/ch00/research_en/README.md)).
 
 > **Minimal Operational Metric Box (Voice Agent Latency, Barge-In & Economics; full benchmark framework in Chapter 13)**
 >
 > - **End-to-End Voice-to-Voice Latency** $\mathrm{V2V}\ (\downarrow)$: Wall-clock gap from the user's final phoneme to the speaker's first agent phoneme (in $\mathrm{ms}$). **Red line**: summing per-module medians hides serial tail amplification; production acceptance must report edge-measured `P50 / P95 / P99`.
-> - **Barge-In Stop Latency & Phantom Token Ratio** $\tau_{\mathrm{barge}}\ (\downarrow)$, $\rho_{\mathrm{phantom}}\ (\downarrow)$: Milliseconds from user cut-in onset to downlink playback silence, and the share of unheard text left behind in dialogue history.
+> - **Barge-In Stop Latency & Phantom Token Ratio** $T_{\mathrm{barge}}\ (\downarrow)$, $\rho_{\mathrm{phantom}}\ (\downarrow)$: Milliseconds from user cut-in onset to downlink playback silence, and the share of unheard text left behind in dialogue history.
 > - **Echo Return Loss Enhancement** $\mathrm{ERLE}\ (\uparrow)$: Logarithmic power ratio between echo canceller input and output (in $\mathrm{dB}$), quantifying acoustic echo attenuation depth.
 > - **Unit Cost per Minute & Self-Hosting Break-Even** $c_{\mathrm{min}}\ (\$/\mathrm{min},\ \downarrow)$, $M^*\ (\mathrm{min/mo})$: Full-stack cost per minute under a standardized call profile; all commercial list prices carry verification date stamps to keep them isolated from timeless billing equations.
 
@@ -29,11 +29,15 @@ Before end-to-end speech foundation models matured, teams had no choice but to w
 
 ### 10.1.1 Comparing Cascaded Pipelines, Native S2S & Hybrid Dual-Brain Systems
 
-Rather than forming a linear legacy-to-modern replacement ladder, the three paradigms occupy distinct Pareto regions across **interactive naturalness, reasoning and compliance determinism, observability, and unit economics**:
+These three paradigms map directly onto the L0 external-control, L2/L3 native dual-stream, and L1/hybrid dual-brain tiers of Lu et al.'s (2026, `arXiv:2606.19453`) full-duplex hierarchy. Rather than a linear replacement ladder, they occupy distinct Pareto regions across **interactive naturalness, reasoning and compliance determinism, observability, and unit economics**:
 
-1. **Cascaded Pipeline (`VAD/EOT → ASR → LLM → Chunker → TTS`)**: Decouples listening, reasoning, and speaking across explicit text boundaries. Its strength is strict engineering control—any component can be hot-swapped, regex/PII guardrails and structured JSON tool calls execute deterministically on text, and text-LLM cost per minute is negligible. Its costs are paralinguistic loss mandated by the data processing inequality (sighs, irony, and urgency vanish upon transcription) plus multi-hop serial latency (typically `510–850 ms`, or `270–480 ms` under speculative optimization).
-2. **Native Speech-to-Speech (Native S2S)**: One end-to-end model directly ingests and emits continuous acoustic features or discrete speech tokens. Commercial offerings include OpenAI `gpt-realtime-2.1` and the standalone full-duplex line `gpt-live-1.1` (launched `2026-11-19`), Google `gemini-4-live` (launched `2026-12-02` with `0.39 s` first-audio latency) and `gemini-3.8-live`, and Amazon Bedrock `Nova 2 Sonic`; open-source leaders include Moshi, NVIDIA PersonaPlex-7B, and Qwen3-Omni (dual-stream internals in Chapters 4 and 9). Native S2S captures vocal emotion and cuts V2V latency to `200–360 ms`, but struggles with deterministic pre-speech guardrails, long tool chains, black-box debugging, and quadratic multi-turn audio token billing.
-3. **Hybrid Dual-Brain Architecture**: The 2026 production sweet spot for complex enterprise workflows. It assigns millisecond listening, interruption rhythm, and conversational reassurance to a fast speech front-brain (native S2S, small speech model, or dedicated cerebellum), while delegating multi-step tool chains, database retrieval, policy checks, and long-horizon planning asynchronously to a strong text back-brain. Three concrete patterns dominate:
+1. **Cascaded Pipeline (`VAD/EOT → ASR → LLM → Chunker → TTS`)**: Decouples listening, reasoning, and speaking across explicit text boundaries. Any component can be hot-swapped, PII guardrails and structured JSON tool calls execute deterministically on text, and text-LLM cost per minute is negligible. Its costs are paralinguistic loss (sighs, irony, and urgency vanish upon transcription) and multi-hop latency (`510–850 ms`, or `270–480 ms` optimized). Enterprise modular stacks include EU-hosted **Mistral Voxtral 3** (causal `Realtime Transcribe 3` with semantic EOT, `~90 ms` TTFA `Mini TTS 3`, and a LiveKit-ready Voice Agent SDK).
+2. **Native Speech-to-Speech (Native S2S)**: One end-to-end model directly ingests and emits continuous acoustic features or discrete speech tokens. Since **GPT-4o System Card** (`arXiv:2410.21276`) replaced `2.8–5.4 s` three-stage cascades with a unified network guarded by preset-voice constraints and a live output voice-checker, late-2026 commercial offerings have split into distinct routes:
+   - **OpenAI's two-route split**: Monolithic 128K-context **`gpt-realtime-2.1`** (token-billed with Remote MCP and prefix caching) runs alongside decoupled **`gpt-live-1.1`** and lightweight **`Quip`** (launched `2026-11-19`), pairing an ultra-low-latency voice frontend with a pluggable backend (`GPT-6 Astra`), WebRTC Standby (`session.idle_timeout_s` `5–60 s`), and flat `$0.05/min` active / `$0.02/min` standby billing;
+   - **Google Gemini Live evolution**: **`gemini-3.8-live`** enforces mandatory `NON_BLOCKING` tools and tracks `server_content.interaction_status` (`IN_PROGRESS` vs. `IDLE`) during extended thinking, while **`gemini-4-live`** (`2026-12-02`) cuts TTFA to `0.39 s`, adds Proactive Video, and scores `79.6%` on official `Tau Voice v2`;
+   - **AWS & xAI real-time stacks**: Amazon Bedrock **`Nova 2.5 Sonic`** (`2026-10-05`, `256K` context across 7 languages, tunable pause sensitivity, async tools) and **xAI Grok Voice 3.0** (`$0.08/min`, OpenAI-Realtime-compatible WebSocket, Remote MCP, DTMF, Zero Data Retention, `67.3%` on `τ³-Voice`);
+   - **Open-source native leaders**: **Moshi** (`arXiv:2410.00037`), **NVIDIA PersonaPlex-7B** (`arXiv:2602.06053`), **Qwen3-Omni** (`arXiv:2509.17765`), and closed streaming reference **Qwen3.5-Omni** (`arXiv:2604.15804`) (dual-stream internals in Chapters 4 and 9).
+3. **Hybrid Dual-Brain Architecture**: The 2026 production sweet spot for complex enterprise workflows. It assigns millisecond listening, interruption rhythm, and conversational reassurance to a fast speech front-brain while delegating multi-step tool chains, database retrieval, policy checks, and long-horizon planning asynchronously to a strong text back-brain. Three concrete patterns dominate:
    - **Chat-Supervisor Delegation**: A speech front-brain maintains turn flow and asynchronously invokes a reasoning supervisor model whenever complex policies or deep queries arise.
    - **Native Hearing + Text Guardrails + Streaming TTS**: A multimodal audio encoder hears emotion and prosody directly, decodes text through compliance/PII filters, and streams into low-latency TTS.
    - **In-Model Parallel Dedicated Channels**: Examples include NVIDIA NemotronLabs VoiceChat (11B, `arXiv:2609.21967`) with an isolated tool-calling channel, and the open dual-system reference architecture **`Gander`** (`arXiv:2609.08977`) dissected below.
@@ -48,6 +52,10 @@ The table below compares all three paradigms across six production dimensions. E
 | **Multi-Step Tools & JSON** | High (frontier text LLMs emit reliable schemas) | Low-to-medium (inline JSON breaks speech rhythm) | High (back-brain owns planning & deterministic tool schemas) |
 | **Observability & Triage** | Transparent (complete per-hop text & audio logs) | More opaque (requires dual-channel audio capture) | Cleanly layered (front timeline + back task ledger) |
 | **Best-Fit Workloads** | High-compliance finance/healthcare, low-cost outbound | Companions, language tutoring, affect-rich chat | Live co-pilots, computer use, complex ticket orchestration |
+
+Late-2026 voice tool-use benchmarks reinforce this pragmatic split. On the policy-strict enterprise **`τ-Voice` / `τ³-Voice`** suite (`arXiv:2603.13686`), Avartha's modular orchestrator **`Ava Zero`** (`Qwen-ASR` + `DeepSeek-V4.1-Flash` + `Fish Audio` TTS) reaches **`91.0%`** Pass@1 on the English 3-domain split (**`86.0%`** across 6 languages), outscoring monolithic `gpt-live-1` (`81.7%`), `gemini-4-live` (`79.6%` Tau Voice v2), and `grok-voice-think-fast-1.0` (`67.3%`).
+
+Meanwhile, UC Berkeley's **Real-Time Audio Tool Bench** (ICLR 2026, `1,040` live tasks across `44` tools) finds that the best live frontier API reaches only **`38.7%`** overall, while swapping audio input to text boosts reactive pass rates by **`+30–65 pp`**. Paired with **VoiceAgentBench** (`arXiv:2510.07978`, exposing native JSON parameter collapse) and edge/IoT **Audio2Tool** (`arXiv:2604.22821`, ~30k smart-car/home/wearable queries, `CC-BY-4.0`), the evidence confirms that strict tool workflows benefit heavily from modular or dual-brain boundaries.
 
 <a name="sec-10-1-2"></a>
 
@@ -66,21 +74,22 @@ The table below summarizes the engineering niches of major 2025–2026 orchestra
 | **LiveKit Agents** | WebRTC SFU + native SIP rooms | `AgentSession`, playback-synced truncation, adaptive barge-in, pre-generation, room handoffs | Enterprise unified WebRTC + telephony production |
 | **Pipecat** | Transport-agnostic directed frame pipeline | Prioritized `Frame` queues, `InterruptionFrame` broadcast flush, `Pipecat Flows` | Custom multi-vendor hybrid pipelines & open clients |
 | **TEN Framework** | Cross-language multimodal graph | `10/16 ms` micro-hop VAD, 3-state turn nodes, hot-pluggable AV extensions | High-concurrency C++/Go audiovisual & avatar graphs |
+| **Kyutai Unmute** | Streaming WebSocket/WebRTC voice wrapper | Wraps any OpenAI-compatible text LLM with Kyutai streaming STT (semantic VAD) & DSM TTS 1.6B | Low-latency modular voice layer for any text LLM (`MIT` code, `CC-BY-4.0` weights) |
 | **FastRTC** | Zero-boilerplate WebRTC/WS wrapper | `ReplyOnPause` turn handler, quick FastAPI / Gradio mounting | Local-model rapid prototyping & interactive demos |
 | **OpenAI Agents SDK** | Realtime WebRTC/WS session | `RealtimeAgent` handoffs, output guardrails, chat-supervisor pattern | Deep integration with OpenAI Realtime models |
 | **Google ADK / LangGraph** | `LiveRequestQueue` / cyclic state graphs | Bidirectional Gemini Live bridge + cyclic long-horizon backend planning | Async slow-thinking back-brain in hybrid dual-brain agents |
 
 <a name="sec-10-1-3"></a>
 
-### 10.1.3 `[★★ Advanced]` SSOT Anatomy: `Gander` Dual-Brain Architecture & `TaskLedger` Generation Fencing
+### 10.1.3 `[★★ Advanced]` Reference Anatomy: `Gander` Dual-Brain Architecture & `TaskLedger` Generation Fencing
 
-The previous subsections highlighted why pure cascades lack full-duplex fluency while pure S2S models falter on long-horizon reasoning, multi-tool orchestration, and mid-flight corrections. **`Gander`** (`arXiv:2609.08977`, open-sourced September 2026) provides the cleanest public codebase and engineering contract for a **dual-system (cerebellum–brain) full-duplex multimodal agent**. As this book's single-source-of-truth deep dive, we dissect its full mechanics here without repeating them elsewhere.
+The previous subsections highlighted why pure cascades lack full-duplex fluency while pure S2S models falter on long-horizon reasoning, multi-tool orchestration, and mid-flight corrections. **`Gander`** (`arXiv:2609.08977`, open-sourced September 2026) provides the cleanest public codebase and engineering contract for a **dual-system (cerebellum–brain) full-duplex multimodal agent**. As this book's authoritative reference deep dive, we dissect its full mechanics here without repeating them elsewhere.
 
 #### 1. Three-Module Separation & Causal Timeline
 
 `Gander` follows one guiding principle: **"keep the user experience unified, but split fast and slow compute cleanly."** The user speaks, shares a screen, interrupts, or revises goals inside one live audiovisual stream, while the backend separates three loosely coupled subsystems:
 
-1. **Streaming Cerebellum**: Adapted from MiniCPM-o 4.5, directly consuming raw audio and timestamped camera/screen frames to drive all millisecond-scale behavior (listening, speaking, interrupting, backchannels, quick QA) and issue minimal task commands to the runtime.
+1. **Streaming Cerebellum**: Adapted from MiniCPM-o 4.5 (`arXiv:2604.27393`), directly consuming raw audio and timestamped camera/screen frames to drive all millisecond-scale behavior (listening, speaking, interrupting, backchannels, quick QA) and issue minimal task commands to the runtime.
 2. **Agent Orchestration Runtime**: Acts as the isolation wall between cerebellum and back-brain, maintaining trusted-turn bindings, a multimodal timeline, a task state ledger (`TaskLedger`), a permission approval proxy (`InteractionBroker`), and delivery policies.
 3. **Pluggable Back Brain**: Connects strong long-horizon agent workflows via a standard provider interface (defaulting to a Codex provider, swappable for any tool-capable reasoning agent) with full file, terminal, search, and external app access running asynchronously in the background.
 
@@ -109,13 +118,13 @@ Exposing dozens of complex external JSON schemas directly to a real-time speech 
 | `task_send` (`mode=fork`) | Runs a read-only side query (e.g., checking baggage allowance) | Spawns read-only branch; **main generation $g$ stays unchanged** without halting main run |
 | `task_resolve` | Cancels task, or answers pending permission / clarification | Approval resumes main run; cancel/reject marks terminal state and bumps generation to fence late callbacks |
 
-When the user says "stop that last one" or "switch it to Wednesday nonstop," the runtime does not guess targets via an LLM; it runs a **deterministic target resolver** (`resolve_task_target` in [`turn_rollback_memory.py`](../codes/chapters/ch10/core/turn_rollback_memory.py)). Named references search active tasks before recently completed tasks; unnamed references bind only when exactly one active task exists, returning `ambiguous` with candidate names otherwise; "all" targets every active task.
+When the user says "stop that last one" or "switch it to Wednesday nonstop," the runtime does not guess targets via an LLM; it runs a **deterministic target resolver** (implemented in [`turn_rollback_memory.py`](../codes/chapters/ch10/core/turn_rollback_memory.py)). Named references search active tasks before recently completed tasks; unnamed references bind only when exactly one active task exists, returning an ambiguity prompt with candidate names otherwise; "all" targets every active task.
 
 Below we apply the five-step protocol to formalize Gander's core concurrency safety invariant preventing stale async callbacks from corrupting live speech: **Execution-Generation Fencing**.
 
 **Step 1 (Concurrency Race Intuition)**: At $t = 5\ \mathrm{s}$, the user asks to "search Tuesday flights to Tokyo" (an 8-second slow query). At $t = 7\ \mathrm{s}$, the user changes plans: "Actually, make it Wednesday nonstop." The Tuesday query is still in flight. If it returns first at $t = 10\ \mathrm{s}$, an unfenced agent will announce Tuesday options aloud, contradicting the user's latest intent and colliding with the Wednesday run.
 
-**Step 2 (Minimal Hand-Worked Example, matching `E10-11`)**: Task `task_1` (`flight_search`) starts at generation $g=1$. A side question on baggage triggers `task_send(mode="fork")`, leaving main generation at $g=1$. Next, switching to Wednesday nonstop fires `task_send(mode="main")`, advancing the ledger to $g=2$. When the old branch returns with generation $r=1$ and the new branch returns with $r=2$, fencing rejects $1 \ne 2$ silently as `stale_generation_fenced` and delivers only $2 = 2$ to the cerebellum.
+**Step 2 (Minimal Hand-Worked Example, matching `E10-11`)**: Task `task_1` (`flight_search`) starts at generation $g=1$. A side question on baggage triggers `task_send(mode="fork")`, leaving main generation at $g=1$. Next, switching to Wednesday nonstop fires `task_send(mode="main")`, advancing the ledger to $g=2$. When the old branch returns with generation $r=1$ and the new branch returns with $r=2$, fencing rejects $1 \ne 2$ silently as a fenced stale-generation delivery and forwards only $2 = 2$ to the cerebellum.
 
 **Step 3 (Formal State & Fencing Indicator)**: Denote task $j$'s ledger state by $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$, where $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ tracks lifecycle state, $g_j \in \mathbb{Z}_{+}$ is the monotonically increasing main generation, and $\mathcal{F}_j$ tracks read-only forks.
 
@@ -137,7 +146,7 @@ The table below summarizes official benchmarks for `Gander` (`arXiv:2609.08977`)
 |---|---|---|---|
 | **Spoken Knowledge QA** | SpokenQA (LlamaQ / WebQ) | `75.60` / `59.30` | High factual retention under full-duplex constraints |
 | **Spoken Instruction & Chat** | VoiceBench (AlpacaEval / SD-QA) | `3.96 / 5` · `46.84%` | Balances natural delivery with spoken instruction following |
-| **Full-Duplex Turn & Barge-In** | Full-Duplex-Bench v3 | `100%` proper turn-taking · `8.0%` premature barge-in | Control-first decoding firmly stabilizes turn boundaries |
+| **Full-Duplex Turn & Barge-In** | Full-Duplex-Bench v3 (`arXiv:2604.04847`) | `100%` proper turn-taking · `8.0%` premature barge-in | Control-first decoding firmly stabilizes turn boundaries |
 | **Tool-Assisted Task Execution** | Full-Duplex-Bench v3 | Tool F1 `0.759` · Arg Acc `0.503` · Pass@1 `0.400` | Executes chained tools inside hesitant live speech streams |
 | **Continuous Audiovisual QA** | WorldSense / Daily-Omni | `49.62%` / `78.53%` | 1-second causal audiovisual units retain strong multimodal grounding |
 
@@ -183,7 +192,7 @@ Enterprise outbound and support agents must interoperate cleanly with the 60-yea
 
 ### 10.2.2 Five-Step Derivation: V2V Critical-Path Decomposition & Right-Skewed Tail Amplification
 
-Cross-linguistic conversation analysis (Stivers et al., 2009; Chapter 9) places modal human turn gaps near **200 ms**. Voice agents exhibit three sharp perceptual thresholds: V2V below **500 ms** feels crisp and natural; **500–800 ms** introduces noticeable lag; crossing **1,000–1,200 ms** convinces callers the line dropped, prompting "Hello? Are you there?" probes that trigger chaotic double-talk collisions.
+Cross-linguistic conversation analysis (Stivers et al., 2009; Chapter 9) places modal human turn gaps near **200 ms**, while psycholinguistic evidence (Levinson, 2016) shows brain response planning exceeds `600 ms`—requiring anticipatory overlap. Voice agents exhibit three sharp thresholds: V2V below **500 ms** feels crisp; **500–800 ms** introduces noticeable lag; crossing **1,000–1,200 ms** convinces callers the line dropped, sparking "Hello?" double-talk collisions.
 
 The table below budgets per-hop latency for a 2026 8-hop cascaded stack versus a 4-hop Native S2S stack (units in $\mathrm{ms}$):
 
@@ -192,14 +201,16 @@ The table below budgets per-hop latency for a 2026 8-hop cascaded stack versus a
 | **1. Capture + AEC + Packetize** | Mic ADC, WebRTC AEC3, 20 ms Opus framing | `20–40` | `20` | Capture + uplink WebRTC: `30–50` (typical `50–80`) |
 | **2. Network Uplink** | Client UDP to nearest edge SFU | `30–50` | `20–30` | (Merged into Hop 1) |
 | **3. VAD + Semantic/Audio EOT** | Silence window + turn classifier (Smart-Turn v3 / LiveKit EOT / Flux) | `100–250` | `50–120` | Built-in model endpointing: `40–80` (typical `80–120`) |
-| **4. Streaming ASR Finalization** | Trailing-word finalization (overlaps Hop 3 in unified CSR like Flux) | `100–200` | `50–100` | — (raw audio input, no ASR hop) |
+| **4. Streaming ASR Finalization** | Trailing-word finalization (overlaps Hop 3 in unified Conversational Speech Recognition, CSR, like Flux) | `100–200` | `50–100` | — (raw audio input, no ASR hop) |
 | **5. LLM First Token (TTFT)** | Prefill + first token (with prefix cache or preemptive overlap) | `150–250` | `80–150` | Native V2V first-audio TTFA: `100–180` (typical `150–250`) |
 | **6. Clause Chunking Buffer** | Accumulate first 3–6 words or short clause before TTS | `40–80` | `20–40` | — (native streaming audio frames) |
 | **7. Streaming TTS First Byte (TTFB)** | First synthesized audio frame (Cartesia Sonic / ElevenLabs Flash / Aura-2) | `100–150` | `50–90` | — |
 | **8. Downlink + Jitter Buffer** | SFU $\to$ client UDP + adaptive jitter buffer + audio render | `40–80` | `30–50` | Downlink WebRTC + render: `30–50` (typical `40–70`) |
-| **End-to-End V2V Total** | **User last phoneme $\to$ agent first audible phoneme** | **`510–850`** (wide `580–1100`) | **`270–480`** (wide `320–600`) | **`200–360`** (typical `320–520`) |
+| **End-to-End V2V Total** | **User last phoneme $\to$ agent first audible phoneme** | **`510–850`** (non-overlapping sum `580–1100`) | **`270–480`** (non-overlapping sum `320–600`) | **`200–360`** (typical `320–520`) |
 
-During capacity reviews, teams often sum vendor-advertised medians, conclude they comfortably beat an `800 ms` SLA, and then suffer severe SLA breaches in production. Below we derive **serial right-skewed tail amplification** via the five-step protocol.
+> Note: Narrower totals relative to raw row sums reflect streaming overlap $\Delta_{\mathrm{ovl}}$ in Eq. `(10-4)`. Across this book, three V2V benchmarks map cleanly to distinct regimes: [Quickstart](00a_quickstart.md) (`1,150 ms`, 5-stage didactic estimate), this chapter's `E10-01`/`E10-02` (`785.0 ms` 8-hop production median, `P95 = 927.6 ms`), and [Appendix B](20_appendix-guide.md) `E20-10` (`1,001.8 ms` / `P95 = 1,297 ms` heavy-tail triage scenario).
+
+During capacity reviews, teams often sum vendor-advertised medians, conclude they comfortably beat an `800 ms` SLA, and then suffer severe SLA breaches in production. Below we derive **serial right-skewed tail amplification** via the five-step protocol (see Appendix C §21.5 for formal queueing and $p_{99}$ tail convergence bounds).
 
 #### Step 1: Physical & Probabilistic Intuition
 
@@ -255,13 +266,13 @@ In experiment `E10-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade'
 
 ### 10.2.3 Speculative Pre-Generation (`EagerEndOfTurn`) & Adaptive Clause Chunking
 
-Without sacrificing cascaded text control, production stacks reclaim `250–400 ms` from the critical path through two temporal-overlap techniques:
+Without sacrificing cascaded text control, production stacks reclaim `250–400 ms` from the critical path via two temporal-overlap techniques. Equation `(10-6)` below serves as the book's sole derivation for `EagerEndOfTurn` speculative pre-generation (see [Chapter 9 §9.2.2](09_full-duplex-dialogue.md#sec-9-2-2) and `E09-04` for EOT trigger calibration):
 
-1. **Preemptive / Speculative Generation**: Pioneered by Deepgram Flux's `EagerEndOfTurn` and LiveKit Agents pre-generation, the orchestrator kicks off LLM prefill and first-token decoding $\tau_{\mathrm{lead}}$ early upon detecting high semantic completion rather than waiting for full silence expiry. If the user resumes speaking (`TurnResumed`) with false-alarm rate $p_{\mathrm{res}}$ and each discarded speculation costs fraction $r_{\mathrm{spec}}$ of a normal turn, expected latency savings and compute multiplier follow:
+1. **Preemptive / Speculative Generation**: Pioneered by Deepgram Flux's `EagerEndOfTurn` and LiveKit Agents pre-generation, the orchestrator kicks off LLM prefill and first-token decoding $T_{\mathrm{lead}}$ early upon detecting high semantic completion rather than waiting for full silence expiry. If the user resumes speaking (`TurnResumed`) with false-alarm rate $p_{\mathrm{res}}$ and each discarded speculation costs fraction $r_{\mathrm{spec}}$ of a normal turn, expected latency savings and compute multiplier follow:
 
-$$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(\tau_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{10-6}$$
+$$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(T_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{10-6}$$
 
-In experiment `E10-03` (`680 ms` baseline, `190 ms` TTFT, $\tau_{\mathrm{lead}} = 160\ \mathrm{ms}$, $r_{\mathrm{spec}} = 0.65$), a `10%` false-resume rate spends just **`6.5%`** extra text-LLM compute ($\kappa_{\mathrm{comp}}=1.065$) to shave **`144.0 ms`** off end-to-end V2V.
+In experiment `E10-03` (`680 ms` baseline, `190 ms` TTFT, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, $r_{\mathrm{spec}} = 0.65$), a `10%` false-resume rate spends just **`6.5%`** extra text-LLM compute ($\kappa_{\mathrm{comp}}=1.065$) to shave **`144.0 ms`** off end-to-end V2V.
 
 Even at a `25%` false-resume rate, net savings remain `120.0 ms` (`1.1625×` compute). Because text LLMs represent under `2%` of cascaded call cost, trading tiny text compute for wall-clock latency is remarkably profitable.
 
@@ -283,12 +294,12 @@ Once audio leaves the datacenter over wireless or telephone networks, two physic
 
 At `16 kHz`, each `20 ms` Opus packet spans $L_f = 320$ samples. When burst loss strikes, naive zero-fill creates sharp amplitude cliffs at frame edges, injecting loud broadband clicks and spectral holes. Causal **Packet Loss Concealment (PLC)** exploits short-term speech quasi-periodicity by computing normalized autocorrelation over the preceding received history to estimate pitch lag $\hat{T}_0$ and periodicity $\rho_{\max}$:
 
-$$\rho(\tau) = \frac{\sum_{n} \tilde{x}[n]\,\tilde{x}[n+\tau]}{\sqrt{\sum_n \tilde{x}[n]^2 \sum_n \tilde{x}[n+\tau]^2}}, \qquad \hat{y}_{\mathrm{PLC}}[n] = \begin{cases}
-\gamma^{c-1}\left(1 - \beta \frac{n}{L_f}\right) x_{\mathrm{hist}}[n \bmod \hat{T}_0], & \rho_{\max} \ge \rho_{\mathrm{th}}, \\
-\gamma_{\mathrm{uv}}^{c-1}\, x_{\mathrm{hist}}[-1]\, e^{-\alpha n / L_f}, & \rho_{\max} < \rho_{\mathrm{th}}.
+$$\rho(l) = \frac{\sum_{n} \tilde{x}[n]\,\tilde{x}[n+l]}{\sqrt{\sum_n \tilde{x}[n]^2 \sum_n \tilde{x}[n+l]^2}}, \qquad \hat{y}_{\mathrm{PLC}}[n] = \begin{cases}
+\gamma^{c-1}\left(1 - \beta_{\mathrm{plc}} \frac{n}{L_f}\right) x_{\mathrm{hist}}[n \bmod \hat{T}_0], & \rho_{\max} \ge \rho_{\mathrm{th}}, \\
+\gamma_{\mathrm{uv}}^{c-1}\, x_{\mathrm{hist}}[-1]\, e^{-\alpha_{\mathrm{uv}} n / L_f}, & \rho_{\max} < \rho_{\mathrm{th}}.
 \end{cases} \tag{10-8}$$
 
-Here $c \ge 1$ counts consecutive lost frames, $\gamma \in (0, 1)$ damps long bursts to prevent robotic buzzing, and short cross-fade windows smooth frame edges. Notice the physical gating split: voiced speech ($\rho_{\max} \ge 0.45$) repeats cleanly at $\hat{T}_0$ to preserve phase and formants, whereas unvoiced fricatives ($\rho_{\max} < 0.45$) are noise-like—periodic repetition doubles phase error, so smooth exponential decay performs better.
+Here $l$ is the candidate integer sample lag and $c \ge 1$ counts consecutive lost frames; the voiced branch uses burst damping $\gamma = 0.80$ and intra-frame linear decay $\beta_{\mathrm{plc}} = 0.20$ to prevent metallic buzzing, while the unvoiced branch uses steeper damping $\gamma_{\mathrm{uv}} = 0.50$ and exponential decay rate $\alpha_{\mathrm{uv}} = 8.0$, with short cross-fade windows smoothing both edges. Notice the gating split: voiced speech ($\rho_{\max} \ge \rho_{\mathrm{th}} = 0.45$) repeats cleanly at $\hat{T}_0$ to preserve phase and formants, whereas noise-like unvoiced fricatives ($\rho_{\max} < 0.45$) benefit from smooth exponential decay.
 
 In experiment `E10-05` (`2.56 s` / 128 frames, 6 burst-lost frames $\approx 5\%$), causal linear PLC raises SNR from `13.50 dB` to `14.50 dB` (`+1.00 dB`), reduces Log-Spectral Distance (LSD with `-60 dB` floor) from `0.79 dB` to **`0.46 dB`**, and slashes boundary click MSE by **`75.46%`** (on the companion 6-clip WAV set, SNR jumps **`+3.816 dB`** and clicks drop **`92.70%`**).
 
@@ -324,11 +335,21 @@ Once transport is stable and V2V latency is under control, three subtle failure 
 
 Waiting `2.5 s` for a database or RAG call feels harmless in text chat; on a phone call, `2.5 s` of silence feels like a dead line. Production 2025–2026 agents eliminate tool dead air via two coordinated mechanisms:
 
-1. **Native Non-Blocking Tool Scheduling (`NON_BLOCKING`)**: Supported by `gemini-3.8/4-live`, Amazon Nova 2 Sonic, and NemotronLabs VoiceChat, tool calls run asynchronously without freezing dialogue. When a `FunctionResponse` completes, the client attaches one of three scheduling directives:
+1. **Native Non-Blocking Tool Scheduling (`NON_BLOCKING`)**: Supported by `gemini-3.8/4-live`, Amazon **`Nova 2.5 Sonic`** (via AWS Strands Bidi Agents), and NemotronLabs VoiceChat, tool calls run asynchronously without freezing dialogue. On `gemini-3.8-live` and extended thinking, `behavior: NON_BLOCKING` is mandatory (blocking calls error) and clients must track `server_content.interaction_status` (`IN_PROGRESS` vs. `IDLE`); upon completion, each `FunctionResponse` attaches one of three scheduling directives:
    - **`INTERRUPT`**: Highest priority—cuts off current agent speech immediately for urgent updates (e.g., fraud freeze alerts).
    - **`WHEN_IDLE`**: Standard business results—queues while speaking and delivers smoothly once the current sentence lands.
    - **`SILENT`**: Merges silently into background context for later turns without disturbing audio (e.g., logging CRM notes).
 2. **Two-Tier Filler Orchestration**: Tier 1 lets the model emit a contextual bridge in the same turn it invokes the tool (e.g., "Let me check Tuesday flights to Shanghai for you") while prompt constraints forbid fabricating results ahead of time. Tier 2 adds a framework watchdog timer: if an in-flight call exceeds `1.5–2.5 s`, the orchestrator plays a gentle holding prompt or subtle audio cue while keeping barge-in active so callers can cancel or refine constraints anytime. Experiment `E10-10` verifies all three scheduling modes and the timeout filler state machine.
+
+#### Model Context Protocol (MCP) for Voice Agents
+
+As voice agents integrate with dozens of CRMs, ticketing backends, and knowledge bases, maintaining bespoke vendor JSON wrappers breaks down rapidly. The open **Model Context Protocol (MCP)** (`modelcontextprotocol/python-sdk`, MIT) standardizes dynamic tool and resource discovery across all three major 2026 voice stacks:
+
+- **OpenAI Realtime Remote MCP & xAI Grok Voice**: Attaches remote MCP servers directly via `session.update`, managing tool discovery (`mcp_list_tools.in_progress` / `completed`) and execution server-side so client apps never expose backend secrets.
+- **LiveKit Agents Native MCP**: Wires external MCP servers directly into `AgentSession`, injecting discovered tool schemas automatically while preserving native barge-in flush invariants.
+- **Pipecat (`pipecat-ai-mcp-server` / Streamable HTTP)**: Connects asynchronous Streamable HTTP MCP clients seamlessly to prioritized frame pipelines and `InterruptionFrame` cancellation.
+
+Voice MCP integration obeys three hard timing rules: complete tool-list handshakes during call setup rather than turn 1; run slow MCP calls asynchronously with a `~350 ms` filler and `~3.0 s` spoken heartbeat; and pair callbacks with generation fencing on barge-in. For a copy-paste runnable WebRTC + `Smart-Turn v3` + Remote MCP + `GenerationFence` build, see [HB-07 Workshop 1](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 Regulated finance, healthcare, and government deployments also deploy **three-zone real-time PII redaction**: ① **Inline streaming redaction** (streaming ASR + fast NER masks card/ID numbers before text enters main dialogue history); ② **Isolated auth context** (RFC 4733 DTMF digits or spoken OTPs route directly to validation backends, never touching LLM prompts); ③ **Async archive scrubbing** (an offline pass mutes or beeps sensitive time spans in stored recordings and analytics logs).
 
@@ -336,7 +357,7 @@ Regulated finance, healthcare, and government deployments also deploy **three-zo
 
 ### 10.3.2 Interruption Context Rollback: Eliminating "Phantom Context"
 
-One of the sneakiest production voice bugs is **Context Drift (or Phantom Transcript)**. Its root cause is simple physics: modern streaming TTS and native S2S synthesize far faster than real-time playback (typical $\mathrm{RTF} \approx 0.10\text{--}0.20$).
+One of the sneakiest production voice bugs is **Context Drift (or Phantom Transcript)**. Its root cause is simple physics: modern streaming TTS and native S2S synthesize far faster than real-time playback (typical $\mathrm{RTF} \approx 0.10\text{–}0.20$).
 
 Suppose an agent prepares an $8.0\ \mathrm{s}$, 24-word reply ending with a 6-digit confirmation code. TTS finishes synthesizing the entire clip in $T_{\mathrm{wall}} = 0.15 \times 8.0 = 1.2\ \mathrm{s}$, pushes all audio into the client or telephony playout buffer, and writes all 24 words into LLM history.
 
@@ -352,7 +373,7 @@ $$\begin{aligned}
 Here $\theta_{\mathrm{cov}} \approx 0.5$ sets the audible word-coverage threshold, matching two industry protocols directly:
 
 - **Word/millisecond truncation (`conversation.item.truncate` & playout sync)**: OpenAI Realtime over WebRTC/SIP as well as LiveKit and Pipecat track playback clocks automatically. Over raw WebSocket, the client must report exact `audio_end_ms` via `conversation.item.truncate` to slice server-side audio tensors and text history in lockstep.
-- **Chunk-level mark acknowledgment (Twilio Media Streams `clear` + `mark`)**: The server tags each outbound audio chunk with a `mark`; on barge-in, it sends `clear` to drain the gateway buffer and retains only text up to the last `mark` echoed back as played (second line of Eq. `10-10`).
+- **Chunk-level mark acknowledgment (Twilio Media Streams `clear` + `mark`)**: The server tags each outbound audio chunk with a `mark`; on barge-in, it sends `clear` to drain the gateway buffer and retains only text up to the last `mark` echoed back as played (second line of Eq. `(10-10)`).
 
 Faster-than-real-time synthesis also introduces an overlooked billing drain—**Barge-In TTS Waste**:
 
@@ -361,6 +382,8 @@ $$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mat
 where $C_{\mathrm{synth}}$ is billed synthesized characters and $C_{\mathrm{heard}}$ is characters actually heard. In experiment `E10-09` (24 words, `7999.2 ms` synthesized in `1199.9 ms`, interrupted at `2150.0 ms` with `5849.2 ms` buffered), skipping rollback leaves **`75.0%`** phantom tokens.
 
 By contrast, OpenAI `audio_end_ms` retains exactly **`6` heard words** and Twilio `mark` conservatively retains **`4` words**—both cutting phantom tokens to **`0`**. That single interrupted turn suffers `223.53%` TTS waste; averaged across barge-in-heavy support calls, pre-buffered audio routinely inflates TTS bills by **`15%–35%`**.
+
+For the neural counterpart to this client truncation protocol—feeding only actually played waveforms back into the model's causal history via **Self-Listening** (`arXiv:2609.05592`, lifting AnchorSpeech from `7.8%` to `73.0%`)—see [Chapter 9 §9.2.3](09_full-duplex-dialogue.md#sec-9-2-3) (Eq. `(9-8)`).
 
 ![Figure 120 Post-interruption millisecond context rollback state machine and phantom-token removal pipeline](../figures_en/fig120_concept_bargein_rollback_state.png)
 
@@ -383,12 +406,14 @@ Streaming raw audio in the browser demands clearing four engineering hurdles:
 
 On speakerphones or laptops, even `5%` agent audio leaking back into the microphone trips VAD as user speech and sparks a **"self-interruption loop."**
 
-- **Chromium Bug 687574 (WebAudio bypassing browser AEC reference)**: Even with `getUserMedia({ audio: { echoCancellation: true } })` enabled, playing TTS directly through `AudioWorklet` to `audioContext.destination` hides the playback stream completely from Chromium's built-in `libwebrtc` AEC3—starving the canceller of its reference signal! Two verified production fixes exist: prefer playing downlink audio through a native **WebRTC `RTCPeerConnection`** track; if staying inside WebAudio, route output to a **`MediaStreamAudioDestinationNode`** attached to a hidden yet **unmuted (`muted = false`)** `<audio>` element (setting `muted = true` lets Chromium optimize away the sink, breaking AEC again!).
-- **2–5 second initial AEC convergence bleed**: Acoustic echo cancellers rely on adaptive filters such as **NLMS** estimating room impulse response $\hat{\mathbf{h}}[n]$ to subtract echo from mic input $d[n]$:
+- **Chromium Bug 687574 (WebAudio bypassing browser AEC reference)**: Even with `getUserMedia({ audio: { echoCancellation: true } })` enabled, playing TTS directly through `AudioWorklet` to `audioContext.destination` hides the playback stream completely from Chromium's built-in `libwebrtc` AEC3, starving the canceller of its reference signal. Two verified production fixes exist: prefer playing downlink audio through a native **WebRTC `RTCPeerConnection`** track; if staying inside WebAudio, route output to a **`MediaStreamAudioDestinationNode`** attached to a hidden yet **unmuted (`muted = false`)** `<audio>` element (setting `muted = true` lets Chromium optimize away the sink, breaking AEC again).
+- **2–5 second initial AEC convergence bleed & DTD freeze (sole client-AEC derivation)**: Acoustic echo cancellers rely on adaptive filters such as **NLMS** estimating room impulse response $\hat{\mathbf{h}}[n]$ to subtract echo from mic input $d[n]$:
 
 $$e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad \mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon}\, e[n]\,\mathbf{x}[n] \tag{10-12}$$
 
-From cold start $\mathbf{w}[0] = \mathbf{0}$, both Apple `VoiceProcessingIO` and WebRTC AEC3 require **2–5 seconds** of active far-end playback to converge on room acoustics. Blasting a loud greeting at $t=0$ leaks echo straight into VAD; production apps ramp greeting volume gently, play a soft chime, or raise barge-in thresholds during the opening `1.5 s`.
+To stop loud near-end barge-in speech from diverging $\mathbf{w}[n]$, production cancellers pair Eq. `(10-12)` with a **Geigel + smoothed near-end energy double-talk detector (DTD)** weight-freeze gate (verified in `E09-07` and `E10-08`). On edge hardware with nonlinear speakers, lightweight LSTM neural AEC **DTLN-aec** (`arXiv:2010.14337`, MIT) can cascade alongside WebRTC AEC3 to strip residual echo.
+
+From cold start $\mathbf{w}[0] = \mathbf{0}$, both Apple `VoiceProcessingIO` and WebRTC AEC3 require **2–5 seconds** of active far-end playback to converge on room acoustics. Production apps ramp greeting volume gently, play a soft chime, or raise barge-in thresholds during the opening `1.5 s`.
 
 Experiment `E10-08` reproduces both effects quantitatively: simulating Chromium Bug 687574 (`ERLE = 0 dB`) triggers false self-interruption on **`53.19%`** of echo-only frames (`84.75%` in the companion audio demo), while converged `22 dB` AEC3 drops false triggers to **`0.0%`**. Pure-NumPy NLMS tracking starts at just `8.94 dB` ERLE during the opening `250 ms` transient before converging to **`29.11 dB`** steady-state.
 
@@ -441,7 +466,7 @@ To compare cascades, commercial S2S APIs, and self-hosted GPUs apples-to-apples,
 
 - **Turn structure**: Mean turn length `30 s` (`12 s` user speech + `12 s` agent speech + `6 s` pauses/tool waits), yielding `2.0 min` (`40%`) user audio, `2.0 min` (`40%`) agent audio, and `1.0 min` (`20%`) silence.
 - **Speaking rate & barge-in waste**: Natural English runs near `150 words/min` (`~850 chars/min`), so `2.0 min` of audible agent playback equals `1,700` heard characters; adding standard **`20%`** barge-in pre-buffer waste yields `2,040` billed TTS characters.
-- **Text context growth**: System prompt plus 4–6 tool definitions occupy $P_0 = 1{,}000$ tokens, growing by $\Delta_{\mathrm{txt}} = 100$ tokens/turn. Across 10 turns, cumulative text input equals $\sum_{k=1}^{10}(1000 + 100(k-1)) = 14{,}500$ tokens (`2,000` uncached, `12,500` prefix-cached) alongside `500` output tokens.
+- **Text context growth**: System prompt plus 4–6 tool definitions occupy $P_0 = 1{,}000$ tokens, growing by $\Delta_{\mathrm{txt}} = 100$ tokens/turn. Across 10 turns, cumulative text input equals $\sum_{k=1}^{10}(1000 + 100(k-1)) = 14{,}500$ tokens (`1,900` uncached—initial prompt plus 9 fresh turn deltas—and `12,600` prefix-cached) alongside `500` output tokens.
 
 From this profile, exact cascaded cost per minute $c_{\mathrm{casc}}$ (in `$/min`) decomposes as:
 
@@ -474,14 +499,14 @@ Autoregressive Transformers possess no free short-term memory. On turn $k$, self
 
 #### Step 2: Minimal Hand Example (OpenAI `gpt-realtime-2.1`, 5-Min 10-Turn Call)
 
-Using `2026-12-07` verified rates, OpenAI `gpt-realtime-2.1` tokenizes audio input at **10 tok/s** (`600 tok/min`) and audio output at **20 tok/s** (`1,200 tok/min`), billed at **`$32.00/M`** uncached audio input, **`$0.40/M` cached audio input** (`98.75%` discount!), and **`$64.00/M`** audio output (text: `$4.00 / $0.40 / $24.00` per million).
+Using `2026-12-07` verified rates, OpenAI `gpt-realtime-2.1` tokenizes audio input at **10 tok/s** (`600 tok/min`) and audio output at **20 tok/s** (`1,200 tok/min`), billed at **`$32.00/M`** uncached audio input, **`$0.40/M` cached audio input** (`98.75%` discount), and **`$64.00/M`** audio output (text: `$4.00 / $0.40 / $24.00` per million).
 
 For our standard 5-minute 10-turn call, each turn adds $\delta_{\mathrm{in}} = 120$ user audio tokens and $\delta_{\mathrm{out}} = 240$ agent audio tokens ($\Delta_{\mathrm{hist}} = 360$ history audio tokens/turn), with $P_0 = 1{,}000$ text prompt tokens and `40` text output tokens/turn:
 
 - Fresh audio input: $10 \times 120 = 1{,}200$ tokens (`$0.0384`); audio output: $10 \times 240 = 2{,}400$ tokens (`$0.1536`).
-- **Re-sent audio history**: $\frac{10 \times 9}{2} \times 360 = \mathbf{16{,}200}$ tokens!
+- **Re-sent audio history**: $\frac{10 \times 9}{2} \times 360 = \mathbf{16{,}200}$ tokens.
 - **Healthy prefix cache hits**: Re-sent history billed at `$0.40/M` costs only **`$0.00648`**; adding `$0.0172` text (`1k` fresh + `9k` cached + `400` output) totals **`$0.21568`** over 5 minutes, or **`$0.0431/min`** (typical live range **`$0.043–$0.11/min`** with higher talk ratios, retries, and tool turns).
-- **Prefix mutation cache bust**: If an engineer injects a live wall-clock timestamp or dynamic RAG snippet into the **prefix** of the system prompt each turn, prefix hashes miss completely. All `16,200` history audio tokens jump $80\times$ to full `$32.00/M` pricing (**`$0.5184`**, `68.2%` of the bill), pushing the 5-minute total to **`$0.7600`** (**`$0.1520/min`**)—an instant **`3.52×`** cost spike!
+- **Prefix mutation cache bust**: Injecting a live wall-clock timestamp or dynamic RAG snippet into the system prompt **prefix** breaks prefix hashes every turn. All `16,200` history audio tokens jump $80\times$ to `$32.00/M` (**`$0.5184`**, `68.2%` of the bill), while the `9,000` cached system-prompt text tokens simultaneously lose caching and jump from `$0.0172` to **`$0.0496`** (**`+$0.0324`**). Summing all four terms (`$0.0384 + $0.1536 + $0.5184 + $0.0496`) yields **`$0.7600`** (**`$0.1520/min`**)—a **`3.52×`** spike.
 
 #### Step 3: General Closed Form & Sliding-Window Compression Cap
 
@@ -493,16 +518,18 @@ With uncached input price $p_{\mathrm{in}}$, cached price $p_{\mathrm{cac}}$, ou
 
 $$C_{\mathrm{audio}}(K;\,\xi) = \frac{1}{10^6}\!\left[ K\left(\delta_{\mathrm{in}} p_{\mathrm{in}} + \delta_{\mathrm{out}} p_{\mathrm{out}}\right) + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}}\,\Big((1-\xi)p_{\mathrm{cac}} + \xi\, p_{\mathrm{in}}\Big) \right] \tag{10-15}$$
 
-On platforms **without explicit context caching** ($p_{\mathrm{cac}} = p_{\mathrm{in}}$, such as Gemini Live), allowing calls to reach $K = 30\text{--}40$ turns makes the quadratic term dominate total spend completely.
+On platforms **without explicit context caching** ($p_{\mathrm{cac}} = p_{\mathrm{in}}$, such as Gemini Live), allowing calls to reach $K = 30\text{–}40$ turns makes the quadratic term dominate total spend completely.
 
-Production deployments must enable **sliding-window context compression (`contextWindowCompression`)**: once context crosses trigger threshold $W_{\mathrm{trig}}$, older audio history truncates to a bounded window $W_{\mathrm{win}}$. Defining critical turn $K_c = \lceil (W_{\mathrm{trig}} - P_0)/\Delta_{\mathrm{hist}}\rceil$, re-processed history for $K > K_c$ caps at $O(W_{\mathrm{win}})$ per turn, reducing total history scaling from quadratic **$O(K^2)$** to bounded linear **$O(K)$**:
+Production deployments must enable **sliding-window context compression (`contextWindowCompression`)**: whenever total context crosses trigger $W_{\mathrm{trig}}$, media history compacts back down to floor $(W_{\mathrm{win}} - P_0)$ and then ramps back toward ceiling $(W_{\mathrm{trig}} - P_0)$ in a periodic sawtooth. Letting $K_c = \lfloor (W_{\mathrm{trig}} - P_0)/\Delta_{\mathrm{hist}}\rfloor + 1$ denote the pre-trigger turns, every turn for $K > K_c$ is strictly bounded above by $(W_{\mathrm{trig}} - P_0)$ with steady-state sawtooth mean $\bar{W}_{\mathrm{saw}} \approx \frac{1}{2}(W_{\mathrm{win}} + W_{\mathrm{trig}}) - P_0$, reducing history growth from **$O(K^2)$** to bounded linear **$O(K)$**:
 
-$$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\, W_{\mathrm{win}}, \qquad K > K_c \tag{10-16}$$
+$$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{10-16}$$
+
+On `E10-14` ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=25{,}000,\ W_{\mathrm{win}}=8{,}000,\ K=40,\ K_c=23$), the sawtooth mean predicts $265{,}650 + 17\times 15{,}500 = 529{,}150$ tokens—matching simulated `527,450` closely and staying well beneath the Eq. `(10-16)` upper bound `673,650`.
 
 **Degenerate limits & live API benchmarks (`E10-13` & `E10-14`)**:
 
-1. **Quadratic turn-count penalty (`E10-13`)**: Splitting the same 5-minute call into **25 fast turns** under cache busting drives re-sent history to `43,200` tokens and pushes cost to **`$0.3368/min`**—**`7.81×`** the healthy 10-turn cached rate, reproducing real-world **`$0.15–$0.47+/min`** cache-avalanche incidents. Meanwhile, `gpt-realtime-2.1-mini` reaches a `$0.0134/min` cached floor, and OpenAI's standalone full-duplex line **`gpt-live-1.1`** (launched **November 19, 2026**) switches to **flat per-minute billing**—**`$0.05/min`** active speech and **`$0.02/min`** standby (`$0.0440/min` at `80%` activity)—eliminating prefix-busting financial black swans structurally.
-2. **Google `gemini-4-live` / `gemini-3.8-live` & Amazon Nova 2 Sonic (`E10-14`)**: Launched **December 2, 2026**, flagship **`gemini-4-live`** (`0.39 s` first-audio latency, proactive video, **`~$0.023/min`** typical) shares near-identical audio token rates with `gemini-3.8-live` and Amazon **Nova 2 Sonic** at **`$3.00 / $12.00`** per million audio input/output tokens (`25 tok/s = 1,500 tok/min`, one-way non-compounded floor `$0.0117/min`). Crucially, **Gemini Live API has no context caching** and `gemini-3.8-live` bills continuous active listening: an uncompressed 10-turn call hits **`$0.0423/min`**, while a 40-turn 20-minute call climbs to **`$0.1368/min`**—falling to **`$0.0930/min`** (**`31.98%`** savings) once `contextWindowCompression` (`trigger=25,000, window=8,000`) activates. Adding `1 FPS` low-res video (`100 tok/s = 3,000 tok/turn`, `$1.00/M`) uncompressed adds **`+$0.0330/min`** over 5 minutes!
+1. **Quadratic turn-count penalty (`E10-13`)**: Splitting the same 5-minute call into **25 fast turns** under cache busting drives re-sent audio history to `43,200` tokens (`$1.3824`) plus `$0.1096` uncached prompt text, pushing cost to **`$0.3368/min`** (`$1.6840` total)—**`7.81×`** the healthy 10-turn cached rate, reproducing real-world **`$0.15–$0.47+/min`** cache-avalanche incidents. Meanwhile, `gpt-realtime-2.1-mini` reaches a `$0.0134/min` cached floor, and OpenAI's standalone full-duplex line **`gpt-live-1.1`** (plus lightweight **`Quip`**, launched **November 19, 2026**) switches to **flat per-minute billing**—**`$0.05/min`** active speech and **`$0.02/min`** WebRTC standby (`session.idle_timeout_s` `5–60 s`, `$0.0440/min` at `80%` activity)—eliminating prefix-busting black swans structurally.
+2. **Google `gemini-3.8-live` / `gemini-4-live`, Amazon `Nova 2 / 2.5 Sonic`, xAI & Mistral (`E10-14`)**: Flagship **`gemini-4-live`** (`2026-12-02`, `0.39 s` TTFA, Proactive Video) runs near **`~$0.023/min`** typical. In the `2026-12` token snapshot, **`gemini-3.8-live`** bills **`$3.00 / $12.00`** per million audio in/out tokens (`$0.75 / $4.50` text), while Amazon **Nova 2 / 2.5 Sonic** (`2.5` expands to `256K` context) shares `$3.00 / $12.00` audio rates (`$0.33 / $2.75` text). Because **Gemini Live has no context caching**, an uncompressed 10-turn call hits **`$0.0423/min`**, while a 40-turn 20-minute call climbs to **`$0.1368/min`**—dropping to **`$0.0930/min`** (**`31.98%`** saved) under `contextWindowCompression` (`trigger=25,000, window=8,000`); uncompressed `1 FPS` video adds **`+$0.0330/min`** over 5 minutes. Elsewhere, **xAI Grok Voice 3.0** charges a flat **`$0.08/min`**, while EU-hosted **Mistral Voxtral 3** combines Realtime Transcribe 3 (`$0.008/min`) and `Mini TTS 3` (`$13–$14.30/1M` chars) up to `~$0.08/min` full-stack.
 
 The table below aligns all major `2026-12` architectures on the same 5-minute 10-turn ruler (excluding engineering labor):
 
@@ -513,18 +540,19 @@ The table below aligns all major `2026-12` architectures on the same 5-minute 10
 | **OpenAI `gpt-realtime-2.1-mini` (cached)** | WebRTC | `$0.067–$0.180` | **`$0.013–$0.036`** | Audio output (`~70%`) |
 | **OpenAI `gpt-realtime-2.1` flagship (cached)** | WebRTC | `$0.216–$0.550` | **`$0.043–$0.110`** | Audio output (`~70%`) |
 | **OpenAI `gpt-realtime-2.1` (prefix-busted cache miss)** | WebRTC | `$0.760–$2.350+` | **`$0.152–$0.470+`** | Quadratic history re-read (`>68%`) |
-| **OpenAI `gpt-live-1.1` (`2026-11-19` flat per-minute)** | WebRTC | `$0.220` (`80%` active) | **`$0.044`** (active `$0.05` / standby `$0.02`) | Connected duration |
+| **OpenAI `gpt-live-1.1` / `Quip` (`2026-11-19` flat per-minute)** | WebRTC | `$0.220` (`80%` active) | **`$0.044`** (active `$0.05` / standby `$0.02`) | Connected duration |
 | **Google `gemini-4-live` / `3.8-live` (10-turn audio, no cache)** | WebRTC/WS | `$0.115–$0.211` | **`$0.023–$0.042`** | Re-read audio history (enable compression) |
-| **Amazon Bedrock Nova 2 Sonic (10-turn audio)** | SIP/WS | `$0.125–$0.210` | **`$0.025–$0.042`** | Audio output + context (text lower) |
-| **Self-Hosted H100 FP8 `vLLM-Omni` (`35%` util, ex-labor)** | WebRTC | `$0.020–$0.040` | **`$0.004–$0.008`** | Off-peak idle GPU headroom |
+| **Amazon Bedrock Nova 2 / 2.5 Sonic (`256K`, 10-turn audio)** | SIP/WS | `$0.125–$0.210` | **`$0.025–$0.042`** | Audio output + context (text lower) |
+| **xAI Grok Voice 3.0 / Mistral Voxtral 3 Stack** | WS / WebRTC | `$0.400` (ceiling) | **`~$0.080`** (Voxtral 3 stack ceiling) | Flat duration / EU full stack |
+| **Self-Hosted H100 FP8 `vLLM-Omni` (`35%` util, compute ex-labor)** | WebRTC | `$0.017–$0.024` (`~$0.030` incl. trans.) | **`$0.0033–$0.0048`** (`~$0.006` incl. trans.) | Off-peak idle GPU headroom |
 
 #### Steps 4 & 5: Visual Guide & Failure Boundary
 
-**Figure 52** contrasts curve slopes across turns $K$: healthy caching and sliding-window compression stay gently bounded, whereas prefix cache busting and uncompressed long sessions climb along steep parabolas. Production billing alerts should elevate **per-turn `cached_input_tokens` hit rate** to a Tier-1 financial alarm—pinning static prompts and initial caller profiles strictly at the prefix while appending timestamps and live RAG strictly at the newest user turn.
+**Figure 52** (anchored to the `2026-12` snapshot at OpenAI's `10 Hz` input rate: 10-turn benchmarks at `$0.0431/min` cached vs. `$0.1520/min` cache-busted, and `$0.0423/min` for `gemini-3.8-live`) contrasts curve slopes across turns $K$: healthy caching and sliding-window compression stay gently bounded, whereas prefix cache busting and uncompressed long sessions climb along steep parabolas. Production billing alerts should elevate **per-turn `cached_input_tokens` hit rate** to a Tier-1 financial alarm—pinning static prompts and initial caller profiles strictly at the prefix while appending timestamps and live RAG strictly at the newest user turn.
 
 ![Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 
-> **Section Failure Boundary**: Sliding-window compression in Eq. `(10-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of `§10.5.1`.
+> **Section Failure Boundary**: Sliding-window compression in Eq. `(10-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §10.5.1.
 
 <a name="sec-10-4-3"></a>
 
@@ -534,13 +562,17 @@ Whenever call volume accelerates, leaders ask: "When should we leave commercial 
 
 Real self-hosting must pass two hard physical gates: **per-GPU HBM decode concurrency ceilings** and **diurnal peak-to-trough utilization plus high-availability (HA) redundancy and engineering labor**.
 
+> **Self-Contained Intuition Box: HBM Memory-Bandwidth Roofline**
+>
+> GPU inference splits into two distinct physical regimes. **Prefill** processes many prompt tokens in parallel, saturating Tensor Core math units (**compute-bound**). Streaming voice **decode**, however, advances one time frame per active call while reading billions of weights and live KV states from High-Bandwidth Memory (HBM) for very few multiply-adds (**memory-bandwidth bound**). Because arithmetic units sit mostly idle waiting on HBM wires, maximum stream concurrency scales as $C_{\max} \propto B_{\mathrm{HBM}} / M_{\mathrm{active}}$ (effective bandwidth over active bytes transferred per step), explaining why FP8 quantization and idle-gap batching multiply concurrency far more than raw peak TFLOPS (full Roofline equations live in [Chapter 12 §12.1](12_streaming-serving-edge.md#sec-12-1)).
+
 #### 1. The HBM Bandwidth Wall: Continuous Duplex (4–5 Streams) vs. Decoupled FP8 (35–50 Streams)
 
 Streaming voice decoding is strictly **memory-bandwidth bound**. Take one NVIDIA H100 `80 GiB` SXM: peak HBM3 bandwidth is $B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$, realistic effective utilization is $\eta_{\mathrm{bw}} \approx 0.65$, and on-demand cloud rental averages $C_{\mathrm{GPU}} \approx \$3.50/\mathrm{hr}$. Every autoregressive step reads full model weights $W_{\mathrm{model}}$ plus active KV cache from HBM, imposing a single-step weight-read floor:
 
 $$t_{\mathrm{read}} = \frac{W_{\mathrm{model}}}{\eta_{\mathrm{bw}}\, B_{\mathrm{HBM}}} \tag{10-17}$$
 
-For **PersonaPlex-7B / Moshi-7B (FP16, `~14.7 GB` weights)**, one weight read alone takes `6.75 ms` (`E10-15`). Worse, continuous lock-step duplex models must execute dual-stream decoding every `80 ms` (`12.5 Hz`) and hold live KV even while the user speaks solo or pauses, pinning safe FP16 H100 concurrency under a `<170 ms` SLA to **`4–5 concurrent streams`**. On an L40S (`864 GB/s` GDDR6), FP16 holds only `~2 streams` and needs 4-bit Q4 quantization to reach `8–10 streams`.
+For **PersonaPlex-7B / Moshi-7B (FP16, `13.69 GiB` binary / `14.7 GB` decimal weights)**, one weight read alone takes `6.75 ms` (`E10-15`). Worse, continuous lock-step duplex models must execute dual-stream decoding every `80 ms` (`12.5 Hz`) and hold live KV even while the user speaks solo or pauses, pinning safe FP16 H100 concurrency under a `<170 ms` SLA to **`4–5 concurrent streams`**. On an L40S (`864 GB/s` GDDR6), FP16 holds only `~2 streams` and needs 4-bit Q4 quantization to reach `8–10 streams`.
 
 By contrast, **`vLLM-Omni`** combines a **decoupled Thinker/Talker graph, FP8 quantization, and continuous batching across idle listening gaps** (serving and heterogeneous quantization internals in Chapter 12). Decoding runs only during active speech windows, multiplying single-H100 session concurrency **`5×–10×`** up to **`35–50 streams`**.
 
@@ -555,7 +587,7 @@ M^* &= \frac{F_{\mathrm{ops}}}{c_{\mathrm{API}} - c_{\mathrm{self,var}}}.
 
 Plugging these empirical values into experiment `E10-15` reveals three stark budget realities:
 
-- **FP16 PersonaPlex zero-savings trap**: At `4.5` streams/GPU and `35%` utilization, pure GPU compute already costs **`$0.0370/min`** (`$0.033–$0.042/min` across 4–5 streams)—matching `gemini-4-live` and Nova 2 Sonic *before* counting a single dollar of engineering labor. Self-hosting unquantized continuous duplex models loses money at every scale.
+- **FP16 PersonaPlex zero-savings trap**: At `4.5` streams/GPU and `35%` utilization, pure GPU compute already costs **`$0.0370/min`** (`$0.033–$0.042/min` across 4–5 streams)—matching `gemini-3.8-live` and Nova 2 Sonic *before* counting a single dollar of engineering labor. Self-hosting unquantized continuous duplex models loses money at every scale.
 - **Decoupled FP8 `vLLM-Omni` compute floor**: At `42` streams/GPU (`35–50` range) and `35%` utilization, pure compute plunges to **`$0.0040/min`** (`$0.0033–$0.0048/min`), giving variable cost $c_{\mathrm{self,var}} = \$0.006/\mathrm{min}$ including transport.
 - **Startup low-volume HA floor**: At `50,000 min/mo`, keeping 2 hot-standby H100s alive (`$5,110/mo`) creates a **`$0.1022/min`** hardware floor—pricier than any commercial API before adding SRE payroll.
 - **Three monthly break-even tiers ($F_{\mathrm{ops}} = \$15{,}000/\mathrm{mo}$)**:
@@ -587,7 +619,7 @@ Open-source memory frameworks diverge sharply under this voice latency ceiling:
 |---|---|---|---|
 | **Mem0** | Hybrid vector store + lightweight entity graph; single-pass async fact updates (`~7k` stable tokens over huge histories) | In-region self-hosted Redis + Qdrant hot path hits **`30–80 ms`**; public cloud API adds WAN RTT | Strictly async writes; co-located reads or speculative prefetch |
 | **Zep / Graphiti** (`arXiv:2501.13956`) | **Bi-temporal knowledge graph** tracking fact validity intervals to cleanly resolve state changes (e.g., moving cities) | Optimized LoCoMo / LongMemEval benchmarks reach **`p95 = 155–162 ms`**; naive multi-hop traversals exceed `100 ms` | Strong temporal accuracy; never block generation synchronously—warm on call setup and prefetch speculatively |
-| **Letta** (formerly MemGPT) | OS-style tiered memory: resident **Core Memory** blocks + tool-paged archival search | Tool-paged archival lookup adds a full extra LLM round-trip (**`+500–1,500 ms`**), breaking conversational rhythm | Pre-warm Core Memory at call setup; avoid mid-turn archival paging unless paired with explicit fillers |
+| **Letta** (formerly MemGPT, `arXiv:2310.08560`) | OS-style tiered memory: resident **Core Memory** blocks + tool-paged archival search | Tool-paged archival lookup adds a full extra LLM round-trip (**`+500–1,500 ms`**), breaking conversational rhythm | Pre-warm Core Memory at call setup; avoid mid-turn archival paging unless paired with explicit fillers |
 
 To fit a high-accuracy `155 ms` temporal graph lookup comfortably inside a `<100 ms` voice budget, production stacks combine **four latency-hiding patterns**:
 
@@ -599,6 +631,13 @@ To fit a high-accuracy `155 ms` temporal graph lookup comfortably inside a `<100
 $$\mathbb{E}\!\left[L_{\mathrm{mem,eff}}\right] = p_{\mathrm{hit}}\,\max\!\left(L_{\mathrm{ram}},\; L_{\mathrm{query}} - T_{\mathrm{lead}}\right) + (1 - p_{\mathrm{hit}})\, L_{\mathrm{query}} \tag{10-19}$$
 
 In experiment `E10-16`, prefetching a `155.0 ms` bi-temporal graph lookup `450.0 ms` early halves expected wait to `78.0 ms` even at `50%` hit rate, and drops closed-form expected wait to **`24.1 ms`** at a realistic `85%` hit rate. A 4,000-trial Monte Carlo run confirms a `24.2 ms` mean, `1.0 ms` median RAM read, and **`85.95%`** of turns clearing the `100 ms` budget.
+
+#### Native Voice & Audio RAG
+
+Partial-transcript prefetch is now evolving into dedicated **Voice and Audio RAG** pipelines along two complementary tracks:
+
+- **Dual-Agent Memory Router (`VoiceAgentRAG`, `arXiv:2603.02206`)**: Generalizes single-turn Eq. `(10-19)` prefetching by decoupling a continuous background *Slow Thinker*—which anticipates upcoming queries and pre-populates a sub-millisecond semantic cache—from a foreground *Fast Talker* that reads only from that hot cache.
+- **ASR-Free Native Audio RAG (`SpeechRAG` / `WavRAG` / `Step-Audio 2`)**: Running ASR before retrieval adds latency and propagates proper-noun transcription errors. **SpeechRAG** (`arXiv:2412.16500`) aligns speech embeddings directly to a frozen LLM retriever; **WavRAG** (`arXiv:2502.14727`, ACL 2025) introduces `WavRetriever` to embed raw audio into a shared semantic retrieval space; and open-weight **Step-Audio 2** (`arXiv:2507.16632`, Apache-2.0) integrates audio RAG and timbre search natively inside S2S dialogue.
 
 #### Acoustic Speaker Memory & Biometric Privacy Red Lines
 
@@ -616,7 +655,9 @@ When live voice agents further fuse cameras or screen sharing (`gemini-4-live` a
 
 ### 10.5.2 Four-Tier Voice QA Pyramid, OTel Tracing & Edge Dual-Channel Stereo Forensics
 
-Classical unit tests checking deterministic $f(x) = y$ fail along four coupled axes in live voice loops: **triple non-determinism** (channel noise perturbs ASR $\to$ sampling perturbs wording/tools $\to$ TTS pacing shifts user barge-in timing), **async tool races**, the **backchannel vs. barge-in paradox** (oversensitive thresholds halt on "mm-hmm", sluggish thresholds miss real corrections), and **phantom transcript illusions** (text tests assume every generated word was heard).
+Classical unit tests checking deterministic $f(x) = y$ fail along four coupled axes in live voice loops: **triple non-determinism** (channel noise $\to$ sampling $\to$ TTS pacing shifts), **async tool races**, the **backchannel vs. barge-in paradox**, and **phantom transcript illusions**.
+
+*Mind the Gap!* (Li, M. et al., 2025, `arXiv:2502.15919`) confirms empirically that static offline WER and MOS correlate weakly with live human interactive preference, motivating interactive multi-turn suites like **Full-Duplex-Bench v1/v2/v3** (`arXiv:2503.04721`, `2510.07838`, `2604.04847`).
 
 Production teams organize voice QA into a **4-tier automated testing pyramid** (**Figure 121**):
 
@@ -645,10 +686,10 @@ Production observability cross-verifies **server-side code telemetry** against *
 Production acceptance tests record **dual-channel stereo ground truth** at the edge media bridge: **Left (`Ch0`)** captures pure post-AEC/NS user uplink (exactly what the model heard), while **Right (`Ch1`)** captures pure agent downlink (exactly what played prior to interruption flush). An offline **independent frame-energy judge** (`10 ms` hop) extracts three irrefutable physical metrics plus the server blind-spot gap:
 
 $$\begin{aligned}
-\tau_{\mathrm{V2V}}^{\mathrm{true}} &= t_{\mathrm{on}}^{(\mathrm{Ch1},\,1)} - t_{\mathrm{off}}^{(\mathrm{Ch0},\,1)}, \qquad
-\Delta_{\mathrm{blind}} = \tau_{\mathrm{V2V}}^{\mathrm{true}} - \tau_{\mathrm{V2V}}^{\mathrm{OTel}}, \\
-\tau_{\mathrm{barge}}^{\mathrm{true}} &= t_{\mathrm{off}}^{(\mathrm{Ch1},\,1)} - t_{\mathrm{on}}^{(\mathrm{Ch0},\,2)}, \qquad
-\tau_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mathrm{Ch0})} \ge \theta_E \;\land\; E_m^{(\mathrm{Ch1})} \ge \theta_E\right].
+L_{\mathrm{V2V}}^{\mathrm{true}} &= t_{\mathrm{on}}^{(\mathrm{Ch1},\,1)} - t_{\mathrm{off}}^{(\mathrm{Ch0},\,1)}, \qquad
+\Delta_{\mathrm{blind}} = L_{\mathrm{V2V}}^{\mathrm{true}} - L_{\mathrm{V2V}}^{\mathrm{OTel}}, \\
+T_{\mathrm{barge}}^{\mathrm{true}} &= t_{\mathrm{off}}^{(\mathrm{Ch1},\,1)} - t_{\mathrm{on}}^{(\mathrm{Ch0},\,2)}, \qquad
+T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mathrm{Ch0})} \ge \theta_E \;\land\; E_m^{(\mathrm{Ch1})} \ge \theta_E\right].
 \end{aligned} \tag{10-21}$$
 
 Experiment `E10-18` synthesizes a `3.0 s` `16 kHz` forensic clip: user speech spans `[0.20, 0.90] s`, server OTel logs first-byte dispatch at `1.35 s` (claiming `450.0 ms` V2V), yet hidden client jitter delays acoustic onset until `1.46 s`; user barge-in starts at `2.10 s` and agent audio stops at `2.32 s`. The independent judge measures true V2V at **`560.0 ms`**, pinpointing the **`110.0 ms`** server OTel blind spot alongside **`220.0 ms`** true barge-in stop latency and overlap duration.
@@ -672,7 +713,7 @@ The table below condenses all eight core mechanisms from this chapter into one-s
 | **PSTN `3.4 kHz` & Bluetooth HFP 1.5 CVSD** | Basic narrowband speech compatibility only | The `3.4 kHz` brick wall zeroes `4–8 kHz` fricative energy, causing spelled-code confusion and emotion blindness | Deploy telephony-tuned ASR, verbal read-back, and RFC 4733 DTMF; negotiate G.722/Opus/LC3-SWB when supported |
 | **WebAudio straight to `audioContext.destination`** | Headphone-only playback with zero speaker leakage | Triggers Chromium Bug 687574 severing browser AEC3 reference; `>50%` of speakerphone frames cause self-interruption loops | Play via native WebRTC tracks or route through `MediaStreamAudioDestinationNode` to an unmuted `<audio>` element |
 | **Streaming voice without playout rollback** | Half-duplex push-to-talk with no barge-in | At `RTF = 0.15`, mid-turn barge-in leaves up to `75%` unheard phantom text, causing false "as I just told you" replies | Enforce `conversation.item.truncate` (`audio_end_ms`) or Twilio `clear` + `mark` truncation |
-| **Async slow tools / dual-brain without fencing** | Strictly blocking serial single-turn QA only | After user redirection or cancellation, stale callbacks speak outdated answers aloud and collide with new tasks | Enforce Gander `TaskLedger` execution-generation fencing (Eq. `10-2`) plus write-operation approval gates |
+| **Async slow tools / dual-brain without fencing** | Strictly blocking serial single-turn QA only | After user redirection or cancellation, stale callbacks speak outdated answers aloud and collide with new tasks | Enforce Gander `TaskLedger` execution-generation fencing (Eq. `(10-2)`) plus write-operation approval gates |
 | **Dynamic prompt prefixes or uncompressed S2S** | Short single-turn voice commands only | Mutating timestamps/RAG in the prefix spikes OpenAI Realtime cost `3.5×–8×`; uncached 40-turn Gemini Live triples per-minute cost | Pin static prompts/profiles at prefix, alarm on cache-hit drops, and enable sliding-window compression |
 | **Self-hosting FP16 duplex GPUs below break-even** | Hard non-financial residency/compliance mandates only | Single-H100 FP16 holds only `4–5` continuous duplex streams (`$0.037/min` pre-labor), while 2-GPU HA at `50k min/mo` hits `$0.102/min` | Validate PMF on APIs; migrate to decoupled FP8 `vLLM-Omni` after crossing `280k–1.07M min/mo` |
 
@@ -738,9 +779,9 @@ The typical cascade's `P95` inflates to $927.6 / 785.0 = 1.182\times$ its summed
 
 #### E10-03: Speculative Pre-Generation and First-Clause Streaming Chunking
 
-A cascaded pipeline has baseline latency $680.0\ \mathrm{ms}$ and LLM $\mathrm{TTFT} = 190.0\ \mathrm{ms}$. An eager end-of-turn trigger fires $\tau_{\mathrm{lead}} = 160.0\ \mathrm{ms}$ early (discarded prefill cost factor $c_{\mathrm{spec}} = 0.65$). Compute expected latency savings and LLM compute multiplier at false-resume rates $p_{\mathrm{res}} = 10\%$ and $25\%$. Separately, for an LLM emitting $35\ \mathrm{words/s}$, TTS $\mathrm{TTFB} = 100.0\ \mathrm{ms}$, $\mathrm{RTF} = 0.15$, and speaking rate $2.6\ \mathrm{words/s}$, compare 4-word first-clause vs. 14-word full-sentence TTFA and verify seamless handoff.
+A cascaded pipeline has baseline latency $680.0\ \mathrm{ms}$ and LLM $\mathrm{TTFT} = 190.0\ \mathrm{ms}$. An eager end-of-turn trigger fires $T_{\mathrm{lead}} = 160.0\ \mathrm{ms}$ early (discarded prefill cost factor $r_{\mathrm{spec}} = 0.65$). Compute expected latency savings and LLM compute multiplier at false-resume rates $p_{\mathrm{res}} = 10\%$ and $25\%$. Separately, for an LLM emitting $35\ \mathrm{words/s}$, TTS $\mathrm{TTFB} = 100.0\ \mathrm{ms}$, $\mathrm{RTF} = 0.15$, and speaking rate $2.6\ \mathrm{words/s}$, compare 4-word first-clause vs. 14-word full-sentence TTFA and verify seamless handoff.
 
-**Reference Answer**: Because $\tau_{\mathrm{lead}} = 160.0\ \mathrm{ms} < 190.0\ \mathrm{ms}$, every true turn end masks the full $160.0\ \mathrm{ms}$. Applying Eq. `(10-6)`:
+**Reference Answer**: Because $T_{\mathrm{lead}} = 160.0\ \mathrm{ms} < 190.0\ \mathrm{ms}$, every true turn end masks the full $160.0\ \mathrm{ms}$. Applying Eq. `(10-6)`:
 
 - At $p_{\mathrm{res}} = 0.10$: expected savings equal $(1 - 0.10)\times 160.0 = 144.0\ \mathrm{ms}$, with compute multiplier $1 + 0.10\times 0.65 = 1.065\times$.
 - At $p_{\mathrm{res}} = 0.25$: expected savings equal $(1 - 0.25)\times 160.0 = 120.0\ \mathrm{ms}$, with compute multiplier $1 + 0.25\times 0.65 = 1.1625\times$.
@@ -822,7 +863,7 @@ Across a $26\ \mathrm{dB}$ level drop, linear 8-bit SQNR collapses by $24.86\ \m
 
 #### E10-08: Chromium Bug 687574 Echo Self-Barge-In and NLMS Convergence
 
-Simulate a 1-second hands-free utterance where the far-end agent speaks and the near-end user stays silent, with direct room echo delay $24.0\ \mathrm{ms}$, gain $0.40$, and VAD trigger threshold $0.045$ RMS. Compare false self-barge-in frame rates at $\mathrm{ERLE} = 0\ \mathrm{dB}$ (broken AEC reference, Chromium Bug 687574) vs. $\mathrm{ERLE} = 22.0\ \mathrm{dB}$ (healthy AEC3). Also run 48-tap 4 kHz NLMS (Eq. `10-12`, step size $0.18$, ambient noise $\sigma = 0.004$) for 2 seconds and compare initial vs. final $250\ \mathrm{ms}$ ERLE.
+Simulate a 1-second hands-free utterance where the far-end agent speaks and the near-end user stays silent, with direct room echo delay $24.0\ \mathrm{ms}$, gain $0.40$, and VAD trigger threshold $0.045$ RMS. Compare false self-barge-in frame rates at $\mathrm{ERLE} = 0\ \mathrm{dB}$ (broken AEC reference, Chromium Bug 687574) vs. $\mathrm{ERLE} = 22.0\ \mathrm{dB}$ (healthy AEC3). Also run 48-tap 4 kHz NLMS (Eq. `(10-12)`, step size $0.18$, ambient noise $\sigma = 0.004$) for 2 seconds and compare initial vs. final $250\ \mathrm{ms}$ ERLE.
 
 **Reference Answer**: When browser WebAudio plays directly to the speaker device without passing through the WebRTC AEC3 reference tap, far-end playback re-enters the microphone unattenuated:
 
@@ -837,7 +878,7 @@ In the 2-second 48-tap NLMS simulation, adaptive weights still track the room im
 
 #### E10-09: Played-Millisecond Context Rollback and Phantom History
 
-An agent generates a 24-word reservation confirmation ($333.3\ \mathrm{ms}$ per word, with one Twilio `mark` every 4 words) using streaming TTS at $\mathrm{RTF} = 0.15$. The caller barges in after $2150.0\ \mathrm{ms}$ of client playback. Using Eqs. `(10-10)` and `(10-11)`, compute total audio duration, synthesis wall time, unplayed buffered audio, naive phantom-word ratio, retained word counts under OpenAI `audio_end_ms` vs. Twilio `mark` rollback, and single-turn TTS waste ratio.
+An agent generates a 24-word reservation confirmation ($110$ non-space synthesized characters total, with $34$ characters across the first 6 words; $333.3\ \mathrm{ms}$ per word, with one Twilio `mark` every 4 words) using streaming TTS at $\mathrm{RTF} = 0.15$. The caller barges in after $2150.0\ \mathrm{ms}$ of client playback. Using Eqs. `(10-10)` and `(10-11)`, compute total audio duration, synthesis wall time, unplayed buffered audio, naive phantom-word ratio, retained word counts under OpenAI `audio_end_ms` vs. Twilio `mark` rollback, and single-turn TTS waste ratio.
 
 **Reference Answer**: Total utterance duration is $24 \times 333.3 = 7999.2\ \mathrm{ms}$. At $\mathrm{RTF} = 0.15$, TTS synthesizes the entire sentence in just $7999.2 \times 0.15 = 1199.9\ \mathrm{ms}$, filling client buffers far ahead of real time.
 
@@ -845,7 +886,7 @@ When barge-in occurs at $2150.0\ \mathrm{ms}$, exactly $7999.2 - 2150.0 = 5849.2
 
 - **OpenAI `audio_end_ms` ($\ge 50\%$ word overlap)**: Words 1–6 finish at $1999.8\ \mathrm{ms}$, while word 7 plays only $(2150.0 - 1999.8)/333.3 = 45.1\% < 50\%$, keeping $6$ words and $0$ phantom words.
 - **Twilio `mark` rollback**: Mark `m0` (words 1–4) completes at $1333.2\ \mathrm{ms}$ and is acknowledged, whereas `m1` (words 5–8) ends at $2666.4\ \mathrm{ms}$, keeping $4$ words and $0$ phantom words.
-- **Naive history & TTS waste**: Without rollback, 18 unheard words remain in context ($75.0\%$ phantom ratio). By Eq. `(10-11)`, single-turn character waste reaches $223.53\%$.
+- **Naive history & TTS waste**: Without rollback, 18 unheard words remain in context ($75.0\%$ phantom ratio). By Eq. `(10-11)`, single-turn character waste reaches $(110 - 34)/34 = 223.53\%$.
 
 **Engineering Takeaway**: Faster-than-real-time synthesis decouples generation time from acoustic hearing time; rolling dialogue history back to client playout timestamps prevents the model from insisting it already spoke unheard digits.
 
@@ -914,9 +955,9 @@ Using `gpt-realtime-2.1` rates (audio in/cached/out $\$32 / \$0.40 / \$64$ per 1
 
 **Reference Answer**: Over 10 turns ($\Delta_{\mathrm{hist}} = 360$ tokens/turn), resent audio history totals $\frac{10\times 9}{2}\times 360 = 16,200$ tokens:
 
-- **10 turns cached**: Resent history costs just $\$0.0065$, giving $\$0.2157$ per call or **$\$0.0431/\mathrm{min}$**.
-- **10 turns cache-busted**: Full-rate history climbs $80\times$ to $\$0.5184$, pushing the call to $\$0.7600$ or **$\$0.1520/\mathrm{min}$** (**$3.52\times$** surge).
-- **25 turns cache-busted**: Identical audio split across 25 turns resends history $300$ times ($43,200$ tokens), lifting total cost to $\$1.6840$ or **$\$0.3368/\mathrm{min}$** (**$7.81\times$** the cached 10-turn baseline).
+- **10 turns cached**: Resent audio history costs just $\$0.0065$; adding $\$0.1920$ fresh/output audio and $\$0.0172$ text gives $\$0.2157$ per call, or **$\$0.0431/\mathrm{min}$**.
+- **10 turns cache-busted**: Full-rate audio history climbs $80\times$ to $\$0.5184$, and losing cache on the 9 subsequent prompt repeats adds $+\$0.0324$ in text cost (to $\$0.0496$), pushing the call to $\$0.7600$ or **$\$0.1520/\mathrm{min}$** (**$3.52\times$** surge).
+- **25 turns cache-busted**: Identical audio split across 25 turns resends history $300$ times ($43,200$ audio tokens, $\$1.3824$) alongside $\$0.1096$ uncached text, lifting total cost to $\$1.6840$ or **$\$0.3368/\mathrm{min}$** (**$7.81\times$** the cached 10-turn baseline).
 - **Economy & flat-rate tiers**: Cached `mini` drops to **$\$0.0134/\mathrm{min}$**; blended `gpt-live-1.1` equals $0.80\times 0.05 + 0.20\times 0.02 = \$0.0440/\mathrm{min}$, completely eliminating turn-count quadratic risk.
 
 **Engineering Takeaway**: Prefix cache integrity governs token-billed S2S economics; never mutate timestamps or dynamic RAG text inside the system prompt prefix.
@@ -925,7 +966,7 @@ Using `gpt-realtime-2.1` rates (audio in/cached/out $\$32 / \$0.40 / \$64$ per 1
 
 #### E10-14: Uncached S2S Compounding, Sliding Compression, and Video Surcharge
 
-Consider an uncached S2S API (Gemini 4 Live / Nova 2 Sonic profile: audio $\$3$ in / $\$12$ out per 1M tokens; text $\$0.75$ in / $\$4.50$ out; 1,000-token prompt). Each turn streams 30 s continuous audio input (750 tokens), 12 s audio output (300 tokens), and 80 text output tokens at 2 turns/min. Using Eq. `(10-16)`, calculate:
+Consider an uncached S2S API (`gemini-3.8-live` profile, matching Amazon Nova 2 Sonic's $\$3/\$12$ audio rates: audio $\$3$ in / $\$12$ out per 1M tokens; text $\$0.75$ in / $\$4.50$ out; 1,000-token prompt). Each turn streams 30 s continuous audio input (750 tokens), 12 s audio output (300 tokens), and 80 text output tokens at 2 turns/min. Using Eq. `(10-16)`, calculate:
 
 1. Per-minute cost for 10 uncompressed turns (5 min) vs. 40 uncompressed turns (20 min);
 2. Per-minute cost and percentage savings on the 40-turn call when `contextWindowCompression` triggers at 25,000 tokens and compacts to an 8,000-token window;
@@ -935,7 +976,7 @@ Consider an uncached S2S API (Gemini 4 Live / Nova 2 Sonic profile: audio $\$3$ 
 
 - **5 min (10 turns uncompressed)**: $47,250$ resent audio tokens yield **$\$0.0423/\mathrm{min}$**.
 - **20 min (40 turns uncompressed)**: Resent audio explodes to $819,000$ tokens ($\$2.457$, or $89.8\%$ of the bill), driving cost to **$\$0.1368/\mathrm{min}$**.
-- **20 min (40 turns compressed)**: Compacting history past 25,000 tokens cuts resent audio to $527,450$ tokens, lowering cost to **$\$0.0930/\mathrm{min}$**—a **$31.98\%$** saving.
+- **20 min (40 turns compressed)**: Compacting history past 25,000 tokens back to a 7,000-token media window (8,000 total minus the 1,000-token prompt) cuts resent audio to $527,450$ tokens, lowering cost to **$\$0.0930/\mathrm{min}$**—a **$31.98\%$** saving.
 - **1 FPS video surcharge**: Over 10 turns, fresh plus resent video totals $165,000$ tokens ($\$0.165$), adding **$+\$0.0330/\mathrm{min}$**.
 
 **Engineering Takeaway**: On uncached live APIs, sliding-window compression and adaptive video frame-rate gating are mandatory safeguards against runaway quadratic session costs.
@@ -946,13 +987,13 @@ Consider an uncached S2S API (Gemini 4 Live / Nova 2 Sonic profile: audio $\$3$ 
 
 Renting one H100 80 GiB SXM costs $\$3.50/\mathrm{h}$ with $3.35\ \mathrm{TB/s}$ peak HBM3 bandwidth ($65\%$ effective utilization) and $35\%$ diurnal traffic utilization. Applying Eqs. `(10-17)` and `(10-18)`, compute:
 
-1. Time to read $14.7\ \mathrm{GB}$ of FP16 weights once;
+1. Time to read $13.69\ \mathrm{GiB}$ binary ($14.7\ \mathrm{GB}$ decimal) of FP16 weights once;
 2. Diurnal compute cost per minute for continuous full-duplex PersonaPlex (4.5 streams/GPU) vs. decoupled FP8 `vLLM-Omni` (42 streams/GPU), plus the 2-GPU HA floor cost ($730\ \mathrm{h/mo}$) at $50,000\ \mathrm{min/mo}$;
 3. Monthly break-even volumes $M^*$ against $\$0.060$, $\$0.035$, and $\$0.020/\mathrm{min}$ APIs given $\$15,000/\mathrm{mo}$ fixed MLOps overhead and $\$0.006/\mathrm{min}$ self-hosted variable cost.
 
-**Reference Answer**: Effective HBM3 bandwidth is $B_{\mathrm{eff}} = 3.35 \times 1000 \times 0.65 = 2177.5\ \mathrm{GB/s}$.
+**Reference Answer**: Effective HBM3 bandwidth is $B_{\mathrm{eff}} = 3.35 \times 1000 \times 0.65 = 2177.5\ \mathrm{GB/s} \approx 2028.0\ \mathrm{GiB/s}$.
 
-- **Single weight read**: $14.7 / 2177.5 \times 1000 = 6.75\ \mathrm{ms}$.
+- **Single weight read**: $13.69 / 2028.0 \times 1000 = 14.7 / 2177.5 \times 1000 = 6.75\ \mathrm{ms}$.
 - **Compute unit cost & HA floor**: Continuous FP16 costs $3.50 / (60 \times 4.5 \times 0.35) = \$0.0370/\mathrm{min}$, whereas decoupled FP8 drops to $3.50 / (60 \times 42 \times 0.35) = \$0.0040/\mathrm{min}$. At $50,000\ \mathrm{min/mo}$, however, two 24×7 HA GPUs cost $\$5,110/\mathrm{mo}$, imposing a floor of **$\$0.1022/\mathrm{min}$** before labor.
 - **Break-even volumes $M^* = F_{\mathrm{ops}} / (c_{\mathrm{API}} - c_{\mathrm{var}})$**:
   - vs. $\$0.060/\mathrm{min}$: $15000 / 0.054 = 277,778\ \mathrm{min/mo}$;
@@ -1014,28 +1055,34 @@ Analyze a 3.0-second, 16 kHz edge stereo recording ($10.0\ \mathrm{ms}$ hop, $0.
 
 ## Primary References and Further Reading
 
-1. Gander Team (2026). *Gander: Multimodal Duplex Interaction Agent* (Cerebellum–Brain Architecture & TaskLedger Execution-Generation Fencing). `arXiv:2609.08977`.
-2. Lu, et al. (2026). *Speaking While Listening: A Survey and Empirical Audit of Full-Duplex Spoken Dialogue Systems*. `arXiv:2606.19453`.
-3. Roy, R., et al. (NVIDIA) (2026). *PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models*. `arXiv:2602.06053`.
-4. NVIDIA NemotronLabs (2026). *NemotronLabs VoiceChat: Full-Duplex Spoken Dialogue with Parallel Tool-Calling Channels*. `arXiv:2609.21967`.
-5. Défossez, A., Mazaré, L., Orsini, M., et al. (Kyutai) (2024). *Moshi: A Speech-Text Foundation Model for Real-Time Dialogue*. `arXiv:2410.00037`.
-6. Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen) (2025). *Qwen3-Omni Technical Report*. `arXiv:2509.17765`.
-7. OpenBMB (2026). *MiniCPM-o 4.5: Real-Time Omni-Modal Full-Duplex Model*. `arXiv:2604.27393`.
-8. Lin, G.-T., et al. (2025–2026). *Full-Duplex-Bench v1/v2/v3: Evaluating Interactive Turn-Taking, Disfluencies, and Chained Tool Use in Spoken Dialogue Models*. `arXiv:2503.04721`; `arXiv:2510.07838`; `arXiv:2604.04847`.
-9. Li, et al. (2025). *Mind the Gap! Static Offline Audio Benchmarks vs. Live Human Preference*. ACL 2025, `arXiv:2502.15919`.
-10. Stivers, T., Enfield, N. J., Brown, P., et al. (2009). *Universals and Cultural Variation in Turn-Taking in Conversation*. PNAS, 106(26), 10587–10592.
-11. Levinson, S. C. (2016). *Turn-Taking in Human Communication — Origins and Implications for Language Processing*. Trends in Cognitive Sciences, 20(1), 6–14.
-12. Rasmussen, P., et al. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory* (Graphiti). `arXiv:2501.13956`.
-13. Packer, C., Wooders, S., Lin, K., et al. (2023). *MemGPT: Towards LLMs as Operating Systems* (Letta). `arXiv:2310.08560`.
-14. Valin, J.-M., Vos, K., & Terriberry, T. (2012). *Definition of the Opus Audio Codec*. IETF RFC 6716.
-15. Schulzrinne, H., & Taylor, T. (2006). *RTP Payload for DTMF Digits, Telephony Tones, and Telephony Signals*. IETF RFC 4733.
-16. ITU-T (1988). *Recommendation G.711: Pulse Code Modulation (PCM) of Voice Frequencies* ($\mu$-law / A-law Companding).
-17. Bluetooth SIG (2023–2025). *Hands-Free Profile (HFP 1.5–1.9) & Low Complexity Communication Codec (LC3 / LE Audio) Specifications*.
-18. Chromium Project. *Issue 687574: WebAudio Output Played Directly to `AudioContext.destination` Bypasses `getUserMedia` Acoustic Echo Cancellation (AEC)*.
-19. OpenAI (2026). *Realtime API (`gpt-realtime-2.1` & `conversation.item.truncate`) and Full-Duplex `gpt-live-1.1` Documentation & Pricing* (Verified 2026-12-07).
-20. Google DeepMind (2026). *Gemini Live API (`gemini-4-live` & `gemini-3.8-live`), `NON_BLOCKING` Function Calling, and `contextWindowCompression` Best Practices* (Verified 2026-12-07).
-21. Amazon Web Services (2026). *Amazon Bedrock Nova 2 Sonic Bidirectional Streaming Speech-to-Speech Documentation & Pricing* (Verified 2026-12-07).
-22. LiveKit (2025–2026). *LiveKit Agents v1.x Architecture, SIP Trunking, Adaptive Interruption, and `AgentSession` Testing Harness*.
-23. Daily / Pipecat (2025–2026). *Pipecat Frame Pipeline Architecture, Smart-Turn v3 (BSD-2), and Pipecat Evals*.
-24. TEN Framework (2025–2026). *TEN Real-Time Conversational Graph & TEN VAD Technical Documentation*.
-25. European Union (2024–2026). *Regulation (EU) 2024/1689 (EU AI Act, Articles 5 & 50) and GDPR (Articles 9 & 17)*; State of Illinois *Biometric Information Privacy Act (740 ILCS 14, Section 15)*.
+1. Gander Team (Orantqing, Ji, S., Tong, J., et al.) (2026). *Multimodal Duplex Interaction Agent* (Gander Cerebellum–Brain Architecture & TaskLedger Execution-Generation Fencing). `arXiv:2609.08977`.
+2. Lu, J., Wang, Y., Luo, J., et al. (2026). *A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine* (EMNLP 2026 Main: *Speaking While Listening: A Survey and Empirical Audit of Full-Duplex Spoken Dialogue Systems*). `arXiv:2606.19453`.
+3. OpenAI (Hurst, A., et al.) (2024). *GPT-4o System Card*. `arXiv:2410.21276`.
+4. Roy, R., Raiman, J., Lee, S.-g., et al. (NVIDIA) (2026). *PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models*. `arXiv:2602.06053`.
+5. Balam, J., Bartley, T., Casanova, E., et al. (NVIDIA NemotronLabs) (2026). *NemotronLabs VoiceChat: An Open Full-duplex Speech-to-Speech Model with Tool Calling Capabilities*. `arXiv:2609.21967`.
+6. Défossez, A., Mazaré, L., Orsini, M., et al. (Kyutai) (2024). *Moshi: A Speech-Text Foundation Model for Real-Time Dialogue*. `arXiv:2410.00037`.
+7. Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen) (2025). *Qwen3-Omni Technical Report* (`arXiv:2509.17765`); Qwen Team (2026). *Qwen3.5-Omni Technical Report* (`arXiv:2604.15804`).
+8. Cui, J., Xu, B., Wang, C., et al. (OpenBMB) (2026). *MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction*. `arXiv:2604.27393`.
+9. Lin, G.-T., Lian, J., Li, T., et al. (2025–2026). *Full-Duplex-Bench* (`arXiv:2503.04721`); *Full-Duplex-Bench-v2* (ACL 2026, `arXiv:2510.07838`); *Full-Duplex-Bench-v3* (`arXiv:2604.04847`).
+10. Li, M., Held, W. B., Ryan, M. J., et al. (2025). *Mind the Gap! Static and Interactive Evaluations of Large Audio Models*. ACL 2025, `arXiv:2502.15919`.
+11. Ray, S., Dhandhania, K., Barres, V., et al. (2026). *$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains* (`arXiv:2603.13686`); Jain, D., et al. (2025). *VoiceAgentBench* (`arXiv:2510.07978`); Pahwa, R., et al. (2026). *Audio2Tool* (`arXiv:2604.22821`); Mao, Sun, Liu, & Gonzalez (UC Berkeley, ICLR 2026). *Real-Time Audio Tool Bench*.
+12. Zhou, X., Ao, J., Liu, X., et al. (2026). *What Did I Just Say? Self-Listening for Full-Duplex Speech Models*. `arXiv:2609.05592`.
+13. Westhausen, N. L., & Meyer, B. T. (2020). *Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network* (DTLN-aec). `arXiv:2010.14337`.
+14. Stivers, T., Enfield, N. J., Brown, P., et al. (2009). *Universals and Cultural Variation in Turn-Taking in Conversation*. PNAS, 106(26), 10587–10592.
+15. Levinson, S. C. (2016). *Turn-Taking in Human Communication — Origins and Implications for Language Processing*. Trends in Cognitive Sciences, 20(1), 6–14.
+16. Rasmussen, P., Paliychuk, P., Beauvais, T., et al. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory* (Graphiti). `arXiv:2501.13956`.
+17. Packer, C., Wooders, S., Lin, K., et al. (2023). *MemGPT: Towards LLMs as Operating Systems* (Letta). `arXiv:2310.08560`.
+18. Qiu, J., Zhang, J., Chen, Z., et al. (2026). *VoiceAgentRAG: Solving the RAG Latency Bottleneck in Real-Time Voice Agents Using Dual-Agent Architectures* (`arXiv:2603.02206`); Chen, Y., et al. (2025). *WavRAG* (`arXiv:2502.14727`); Min, D. J., et al. (2024). *SpeechRAG* (`arXiv:2412.16500`); Wu, B., et al. (2025). *Step-Audio 2 Technical Report* (`arXiv:2507.16632`).
+19. Valin, J.-M., Vos, K., & Terriberry, T. (2012). *Definition of the Opus Audio Codec*. IETF RFC 6716.
+20. Schulzrinne, H., & Taylor, T. (2006). *RTP Payload for DTMF Digits, Telephony Tones, and Telephony Signals*. IETF RFC 4733.
+21. ITU-T (1988). *Recommendation G.711: Pulse Code Modulation (PCM) of Voice Frequencies* ($\mu$-law / A-law Companding).
+22. Bluetooth SIG (2023–2025). *Hands-Free Profile (HFP 1.5–1.9) & Low Complexity Communication Codec (LC3 / LE Audio) Specifications*.
+23. Chromium Project. *Issue 687574: WebAudio Output Played Directly to `AudioContext.destination` Bypasses `getUserMedia` Acoustic Echo Cancellation (AEC)*.
+24. Model Context Protocol (`modelcontextprotocol/python-sdk`, MIT) & Kyutai Labs (`kyutai-labs/unmute`, MIT code / CC-BY-4.0 weights) Official Documentation (2025–2026).
+25. OpenAI (2026). *Realtime API (`gpt-realtime-2.1`, Remote MCP & `conversation.item.truncate`) and Full-Duplex `gpt-live-1.1` / `Quip` Documentation & Pricing* (Verified 2026-12-07).
+26. Google DeepMind (2026). *Gemini Live API (`gemini-4-live` & `gemini-3.8-live`), Mandatory `NON_BLOCKING` Function Calling, `interaction_status`, and `contextWindowCompression` Best Practices* (Verified 2026-12-07).
+27. Amazon Web Services (2026). *Amazon Bedrock Nova 2 / 2.5 Sonic Bidirectional Streaming Speech-to-Speech Documentation & Pricing* (Verified 2026-12-07); xAI (2026). *Grok Voice 3.0 Realtime API*; Mistral AI (2026). *Voxtral 3 Enterprise Voice Stack*.
+28. LiveKit (2025–2026). *LiveKit Agents v1.x Architecture, SIP Trunking, Native MCP, Adaptive Interruption, and `AgentSession` Testing Harness*.
+29. Daily / Pipecat (2025–2026). *Pipecat Frame Pipeline Architecture, Smart-Turn v3 (BSD-2), `pipecat-ai-mcp-server`, and Pipecat Evals*.
+30. TEN Framework (2025–2026). *TEN Real-Time Conversational Graph & TEN VAD Technical Documentation*.
+31. European Union (2024–2026). *Regulation (EU) 2024/1689 (EU AI Act, Articles 5 & 50) and GDPR (Articles 9 & 17)*; State of Illinois *Biometric Information Privacy Act (740 ILCS 14, Section 15)*.

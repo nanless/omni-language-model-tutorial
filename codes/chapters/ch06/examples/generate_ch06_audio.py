@@ -54,6 +54,7 @@ def _synthesize_formant_phrase(
     breath_level: float,
     rng: np.random.Generator,
     overdrive: float = 1.0,
+    breath_lowpass_cutoff_hz: float | None = None,
 ) -> np.ndarray:
     """Synthesize a 4-syllable harmonic formant speech-like utterance at 16 kHz."""
     n_samples = int(round(SAMPLE_RATE * duration_s))
@@ -99,7 +100,14 @@ def _synthesize_formant_phrase(
     # Normalize raw carrier before applying controlled acoustic amplitude & breath
     sig /= np.max(np.abs(sig)) + 1e-12
     white = rng.standard_normal(n_samples)
-    breath = np.diff(white, prepend=white[0])
+    if breath_lowpass_cutoff_hz is not None:
+        # Smooth low-pass spectral shaping for warm/dark breathiness (no high-pass hiss)
+        freqs_n = np.fft.rfftfreq(n_samples, d=1.0 / SAMPLE_RATE)
+        lp_resp = 1.0 / (1.0 + (freqs_n / float(breath_lowpass_cutoff_hz)) ** 4)
+        breath = np.fft.irfft(np.fft.rfft(white) * lp_resp, n=n_samples)
+        breath /= float(np.std(breath)) + 1e-12
+    else:
+        breath = np.diff(white, prepend=white[0])
     sig = (sig + breath_level * breath) * (0.18 + 0.82 * syl_env) * amp_scale
 
     # Optional soft/hard overdrive simulating CFG spectral saturation & clipping
@@ -183,8 +191,9 @@ def synthesize_all_ch06_assets() -> tuple[dict[str, bytes], dict]:
         formants_hz=canonical_vowels,
         harmonic_decay=1.08,  # darker muted timbre
         amp_scale=0.56,
-        breath_level=0.042,  # subtle breathiness
+        breath_level=0.042,  # subtle low-pass warm breathiness
         rng=rng,
+        breath_lowpass_cutoff_hz=1200.0,
     )
 
     group_a_raw = {

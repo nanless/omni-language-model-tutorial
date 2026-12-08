@@ -687,12 +687,13 @@ def simulate_partial_spoof_cross_domain_collapse(seed: int = 1602) -> dict[str, 
     id_pred = (id_shortcut_logits >= th_id).astype(int)
     ood_fixed_pred = (ood_shortcut_logits >= th_id).astype(int)
 
-    a_cal, b_cal, ood_shortcut_cal = _platt_calibrate_probs(
-        ood_shortcut_logits[:4], true_masks[:4], ood_shortcut_logits
+    # Fit Platt scaling on calibration utterances [:4] and evaluate strictly on held-out [4:]
+    a_cal, b_cal, ood_shortcut_cal_holdout = _platt_calibrate_probs(
+        ood_shortcut_logits[:4], true_masks[:4], ood_shortcut_logits[4:]
     )
-    ood_shortcut_raw_p = 1.0 / (1.0 + np.exp(-(ood_shortcut_logits - th_id)))
-    ece_before = compute_ece(ood_shortcut_raw_p, true_masks)
-    ece_after = compute_ece(ood_shortcut_cal, true_masks)
+    ood_shortcut_raw_p_holdout = 1.0 / (1.0 + np.exp(-(ood_shortcut_logits[4:] - th_id)))
+    ece_before = compute_ece(ood_shortcut_raw_p_holdout, true_masks[4:])
+    ece_after = compute_ece(ood_shortcut_cal_holdout, true_masks[4:])
 
     ood_sal_probs = 1.0 / (1.0 + np.exp(-ood_sal_logits))
     ood_sal_fsm_pred = np.zeros_like(true_masks)
@@ -732,8 +733,19 @@ def watermark_capacity_and_pvalue(
         raise ValueError("require n_bits >= 1 and 0 <= n_errors <= n_bits")
     n_correct = n_bits - n_errors
     ber = n_errors / float(n_bits)
-    tail_sum = sum(math.comb(n_bits, k) for k in range(n_correct, n_bits + 1))
-    p_value = float(tail_sum) * (0.5 ** n_bits)
+    if n_bits <= 1000:
+        tail_sum = sum(math.comb(n_bits, k) for k in range(n_correct, n_bits + 1))
+        p_value = math.ldexp(float(tail_sum), -n_bits)
+    else:
+        # Log-space binomial tail via lgamma + log-sum-exp avoids float overflow for large n_bits
+        log_half = -math.log(2.0)
+        log_n_fact = math.lgamma(n_bits + 1)
+        log_terms = [
+            log_n_fact - math.lgamma(k + 1) - math.lgamma(n_bits - k + 1) + n_bits * log_half
+            for k in range(n_correct, n_bits + 1)
+        ]
+        max_lt = max(log_terms)
+        p_value = min(1.0, max(0.0, math.exp(max_lt) * sum(math.exp(lt - max_lt) for lt in log_terms)))
     z_score = (n_correct - 0.5 * n_bits) / math.sqrt(0.25 * n_bits)
     out = {
         "n_bits": float(n_bits),
@@ -746,7 +758,8 @@ def watermark_capacity_and_pvalue(
     if snr_eff_linear is not None:
         if snr_eff_linear < 0.0:
             raise ValueError("snr_eff_linear must be >= 0")
-        out["capacity_bps"] = 0.5 * bandwidth_hz * math.log2(1.0 + snr_eff_linear)
+        # Exact Shannon-Hartley AWGN channel capacity: C = B * log2(1 + SNR)
+        out["capacity_bps"] = bandwidth_hz * math.log2(1.0 + snr_eff_linear)
     return out
 
 
@@ -1418,7 +1431,7 @@ def mcadams_anonymize(
     x_pad = np.pad(x, (pad, pad), mode="constant")
     win = hann_window(frame_len, periodic=True)
     n_frames = 1 + (x_pad.size - frame_len) // hop_length
-    n_fft = 512
+    n_fft = max(512, 1 << (frame_len - 1).bit_length())
     out_pad = np.zeros_like(x_pad)
     w_sum = np.zeros_like(x_pad)
 

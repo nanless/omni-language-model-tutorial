@@ -4,12 +4,12 @@
   "chapter": "ch05",
   "seed": null,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "source_script_sha256": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
   "generator_inputs": {
-    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
-    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "scripts/make_quant_part1.py": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
+    "codes/chapters/ch00/core/math_foundations.py": "ef63f82cc226798d77477f5d5d1538d215dd28d1d1542d6b11b7ab5226507841",
     "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
-    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"
   },
   "metrics": {
     "open_asr_ranking": [

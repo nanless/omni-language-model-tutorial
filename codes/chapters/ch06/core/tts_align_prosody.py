@@ -156,13 +156,18 @@ def repetition_aware_sampling_logits(
             hard_masked_token = tail[0]
             z_adj[hard_masked_token] = -np.inf
 
-    # Stable softmax with possible -inf entries
+    # Stable softmax with possible -inf entries (subtract max BEFORE dividing by temperature)
     finite_mask = np.isfinite(z_adj)
     if not np.any(finite_mask):
         raise ValueError("all logits masked to -inf")
-    scaled = np.where(finite_mask, z_adj / temperature, -np.inf)
-    m = float(np.max(scaled[finite_mask]))
-    exps = np.where(finite_mask, np.exp(np.where(finite_mask, scaled - m, 0.0)), 0.0)
+    m_raw = float(np.max(z_adj[finite_mask]))
+    with np.errstate(over="ignore", under="ignore"):
+        shifted = np.where(
+            finite_mask,
+            (np.where(finite_mask, z_adj, m_raw) - m_raw) / temperature,
+            -np.inf,
+        )
+        exps = np.where(finite_mask, np.exp(shifted), 0.0)
     probs_after = exps / float(np.sum(exps))
     h_after = float(step_shannon_entropy(probs_after[None, :])[0])
 
@@ -763,6 +768,7 @@ def ctc_gop_segmentation_free(
 
         log_marginal = _logsumexp_list(cand_vals)
         best_q = max(alt_lls.items(), key=lambda kv: kv[1])[0]
+        is_deleted = bool(del_ll is not None and del_ll > alt_lls[best_q])
         max_ll = max(cand_vals)
         gop_sf = min(0.0, canon_ll - log_marginal)
         gop_sf_max = min(0.0, canon_ll - max_ll)
@@ -776,7 +782,8 @@ def ctc_gop_segmentation_free(
                 "gop_sf": float(gop_sf),
                 "gop_sf_max": float(gop_sf_max),
                 "posterior_prob": float(posterior_prob),
-                "is_mispronounced": bool(best_q != p_canon),
+                "is_deleted": is_deleted,
+                "is_mispronounced": bool(best_q != p_canon or is_deleted),
                 "deletion_log_prob": None if del_ll is None else float(del_ll),
             }
         )

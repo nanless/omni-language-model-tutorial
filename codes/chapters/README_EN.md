@@ -2,11 +2,15 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-**[← Back to Project Home](../../README_EN.md)** · **[Full Curriculum Overview](../../chapters_en/00_overview.md)** · **[Algorithm Coverage (`COVERAGE_EN.md`)](ch00/COVERAGE_EN.md)** · **[Third-Party Notice (`THIRD_PARTY_EN.md`)](ch00/THIRD_PARTY_EN.md)** · **[7 Layer-2 Research Handbooks](ch00/research_en/README.md)** · **[Upstream Reference Guide](ch00/upstream/README_EN.md)**
+**[← Back to Project Home](../../README_EN.md)** · **[Full 25-Doc Overview](../../chapters_en/00_overview.md)** · **[Algorithm Coverage (`COVERAGE_EN.md`)](ch00/COVERAGE_EN.md)** · **[Third-Party Notice (`THIRD_PARTY_EN.md`)](ch00/THIRD_PARTY_EN.md)** · **[8 Layer-2 Research Handbooks](ch00/research_en/README.md)** · **[247-Repo Upstream Guide](ch00/upstream/README_EN.md)**
 
-This directory houses the single source of truth for the textbook's Layer-1 zero-GPU workbench: **22 experiment suites** (`ch00`–`ch18` and `appendix_a`–`appendix_c`), **35 pure-NumPy core modules** (`core/*.py`), **331 stably numbered exercises** (`E00-01`–`E20-12`, plus the Quickstart lab and 6 Gate 3 theorem checks in Appendix C), **15 deterministic WAV audio suites (102 WAV clips)**, and **88 per-figure numerical verification JSON reports**.
+This directory is the SSOT for the textbook's Layer-1 zero-GPU workbench supporting all **25 chapters**: **22 experiment suites** (`ch00`–`ch18`, `appendix_a`–`appendix_c`; **Ch. 10a** shares `ch11/core/` data kernels) and **35 pure-NumPy core modules** (`core/*.py`).
 
-Each shared numerical kernel is implemented once in its primary chapter under `core/` and imported directly elsewhere. The shared [`ch00/`](ch00/) package also hosts [`io_contracts.py`](ch00/io_contracts.py), [`quickstart_demo.py`](ch00/quickstart_demo.py), the 141-repository upstream lockfile, and all 7 Layer-2 source handbooks under [`ch00/research_en/`](ch00/research_en/README.md), keeping every script here 100% offline and zero-GPU inside the root `.venv`.
+It ships **331 stably numbered exercises** (`E00-01`–`E20-12`, plus the Quickstart lab and 6 Appendix C theorem checks), **15 deterministic WAV suites (102 clips)**, and **88 per-figure JSON verification reports**.
+
+Each shared numerical kernel lives once in its primary chapter under `core/` and is imported directly elsewhere.
+
+The shared [`ch00/`](ch00/) package also hosts [`io_contracts.py`](ch00/io_contracts.py), [`quickstart_demo.py`](ch00/quickstart_demo.py), the **247-repo 100%-pinned upstream lockfile** (9 categories, 5 tiers incl. `strong_copyleft`), and all **8 Layer-2 handbooks** (`HB-00`–`HB-07`). Every script here runs 100% offline on CPU inside `.venv`.
 
 ## Complete 22-Suite Chapter-by-Chapter Index
 
@@ -25,7 +29,7 @@ The table below maps all 22 experiment suites to their textbook chapters, pure-N
 | [`ch08`](ch08/) · [Ch. 8](../../chapters_en/08_music-sfx-av-generation.md) | `flow_matching_dit.py`, `av_sync_sam_audio.py` (2) | `E08-01`–`E08-16` (16) | [6 WAVs](ch08/audio/MANIFEST.json) | 5 (`figure40`–`44`) | `.venv/bin/python -m codes.chapters.ch08.chapter08_experiments` |
 | [`ch09`](ch09/) · [Ch. 9](../../chapters_en/09_full-duplex-dialogue.md) | `duplex_state_machine.py`, `vad_eot_hangover.py` (2) | `E09-01`–`E09-18` (18) | [10 WAVs](ch09/audio/MANIFEST.json) | 5 (`figure45`–`49`) | `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments` |
 | [`ch10`](ch10/) · [Ch. 10](../../chapters_en/10_voice-agent-engineering.md) | `latency_simulator.py`, `turn_rollback_memory.py` (2) | `E10-01`–`E10-18` (18) | [6 WAVs](ch10/audio/MANIFEST.json) | 4 (`figure50`–`53`) | `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments` |
-| [`ch11`](ch11/) · [Ch. 11](../../chapters_en/11_pretraining-data-rl.md) | `data_curriculum_mixer.py`, `grpo_dpo_diffro_toy.py` (2) | `E11-01`–`E11-18` (18) | — | 5 (`figure54`–`58`) | `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments` |
+| [`ch11`](ch11/) · [Ch. 10a](../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) / [Ch. 11](../../chapters_en/11_pretraining-data-rl.md) | `data_curriculum_mixer.py` (shared w/ `10a`), `grpo_dpo_diffro_toy.py` (2) | `E11-01`–`E11-18` (18) | — | 5 (`figure54`–`55` `10a`; `56`–`58` `11`) | `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments` |
 | [`ch12`](ch12/) · [Ch. 12](../../chapters_en/12_streaming-serving-edge.md) | `kv_cache_vram.py`, `hetero_quantization.py`, `consistency_pruning_toy.py` (3) | `E12-01`–`E12-18` (18) | [8 WAVs](ch12/audio/MANIFEST.json) | 6 (`figure59`–`64`) | `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments` |
 | [`ch13`](ch13/) · [Ch. 13](../../chapters_en/13_evaluation-benchmarks-selection.md) | `wer_normalizer_traps.py` (1) | `E13-01`–`E13-16` (16) | — | 4 (`figure65`–`68`) | `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments` |
 | [`ch14`](ch14/) · [Ch. 14](../../chapters_en/14_spatial-array-enhancement-bridge.md) | `spatial_foa_bridge.py` (1) | `E14-01`–`E14-14` (14) | [8 WAVs](ch14/audio/MANIFEST.json) | 3 (`figure69`–`71`) | `.venv/bin/python -m codes.chapters.ch14.chapter14_experiments` |
@@ -38,7 +42,11 @@ The table below maps all 22 experiment suites to their textbook chapters, pure-N
 | [`appendix_c`](appendix_c/) · [App. C](../../chapters_en/21_appendix-advanced-math.md) | Self-contained verifier (0) | 6 Gate-3 theorem checks | — | 3 (`figure85`–`87`) | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
 | **Total (22 Suites)** | **35 `core/*.py` modules** | **331 exercises + 6 checks** | **15 suites / 102 WAVs** | **88 JSON reports** | **Full portable CI below** |
 
-In addition, the [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`, linking 16 kHz formant synthesis, 100 Hz Log-Mel features, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency in four steps. The 88 per-figure JSON reports are emitted by [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) (`figure00`–`figure44`) and [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) (`figure45`–`figure87`).
+The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`, chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency.
+
+All 88 per-figure JSON reports are emitted by [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) (`figure00`–`figure44`) and [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) (`figure45`–`figure87`).
+
+> **Specification Notes (`NeuCodec [4]*8` & Track B Extension)**: `ch03` (`E03-09`) models **NeuCodec** (`neuphonic/neucodec`, Apache-2.0 clean commercial replacement for X-Codec 2.0) with its verified **8D FSQ `[4]*8`** specification ($4^8 = 65{,}536$, $50\ \mathrm{Hz} = 800\ \mathrm{bps}$). `ch18` tonal $f_0$ experiments pair with [Ch. 18 §18.1](../../chapters_en/18_multilingual-clinical-bioacoustics.md#sec-18-1) as a Track B Core Extension alongside [Ch. 5 §5.3](../../chapters_en/05_asr-translation-speaker.md#sec-5-3).
 
 ## Quick Start and Full Zero-GPU Verification
 
@@ -58,7 +66,9 @@ All commands execute offline on CPU without modifying committed audio, figures, 
 
 ## 15 Deterministic Audio Suites (102 WAVs) and Read-Only `--check` Contract
 
-The repository publishes **15 standalone deterministic audio suites (102 WAV files)** generated by per-chapter scripts under `examples/generate_chXX_audio.py`. Every generator enforces five contracts: shared per-group export gain without per-file peak normalization, `float64` round-to-even PCM16 encoding for cross-platform byte parity, disabled HTML autoplay with a volume notice, [`ch00/io_contracts.py`](ch00/io_contracts.py) membership and strict JSON checks, and zero-write `--check` verification.
+The repository ships **15 standalone deterministic audio suites (102 WAV clips)** generated by `examples/generate_chXX_audio.py`.
+
+Every generator enforces five contracts: shared per-group export gain (no per-file peak normalization), `float64` round-to-even PCM16 parity, disabled HTML autoplay with a volume notice, [`ch00/io_contracts.py`](ch00/io_contracts.py) strict checks, and zero-write `--check` replay.
 
 | Audio Suite & Manifest | WAVs | Read-Only `--check` Module (prefix `.venv/bin/python -m`) | Core Acoustic Contrast & Failure Mode |
 |---|---:|---|---|
@@ -82,11 +92,13 @@ Alongside these 102 synthetic WAV clips, [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_P
 
 > **Listening Safety Note**: Lower device volume and disable OS loudness normalization before auditioning clips. Use headphones for stereo and binaural suites (`ch09`, `ch14`) so players do not collapse channels to mono.
 
-## Layer-2 Research Handbooks, Upstream Index, and Dual License
+## Layer-2 Research Handbooks, 247-Repo Upstream Index, and Dual License
 
-- **7 Layer-2 Source & GPU Reproduction Handbooks**: [`ch00/research_en/README.md`](ch00/research_en/README.md) (including [HB-05 Exercises, Audio & Labs](ch00/research_en/05_exercises_audio_and_labs.md) and [HB-06 Corpora, Snapshots & 141-Repo Licenses](ch00/research_en/06_benchmarks_errata_and_licenses.md)).
+- **8 Layer-2 Source & Capstone Handbooks (`HB-00`–`HB-07`)**: [`ch00/research_en/README.md`](ch00/research_en/README.md)—includes [HB-05 Exercises, Audio & Labs](ch00/research_en/05_exercises_audio_and_labs.md), [HB-06 88 Datasets / 88 Benchmarks / 17 Closed-Source Systems / 7 Matrices & `L01–L25` Licenses](ch00/research_en/06_benchmarks_errata_and_licenses.md), and **NEW [HB-07 End-to-End Full-Duplex Voice Agent & Omni SFT Capstone](ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**.
 - **Algorithm Coverage & Third-Party License Notice**: [`ch00/COVERAGE_EN.md`](ch00/COVERAGE_EN.md) · [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md).
-- **141-Repo Upstream Lockfile & Isolation Guide**: [`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README_EN.md`](ch00/upstream/README_EN.md).
-- **Figure, Site & PDF Build Toolchain**: [`scripts/README_EN.md`](../../scripts/README_EN.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json).
+- **247-Repo Upstream Lockfile (9 Categories, 5 Tiers) & Isolation Guide**: [`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README_EN.md`](ch00/upstream/README_EN.md)—all 247 entries pinned to live 40-char Git SHAs across Categories 1–9 (adding Cat 9: Enhancement, Editing, VC, Clinical & Bioacoustics); **185** default fetchable (`permissive` 181 + `weak_copyleft` 4) and **62** opt-in, including new **`strong_copyleft`** (2 GPL-3.0/AGPL-3.0 repos: `Plachtaa/seed-vc`, `unslothai/unsloth`; requires `--allow-copyleft`) and `non_commercial_research` (60 repos, requires `--allow-non-commercial`).
+- **Figure, Site (33 pages/site) & PDF Build Toolchain**: [`scripts/README_EN.md`](../../scripts/README_EN.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json).
 
-**Dual License**: Original numerical kernels, experiment runners, scripts, and tests in this directory are licensed under the **MIT License** ([`LICENSE`](../../LICENSE)). Original textbook prose, research handbooks, and figures are licensed under **CC BY-NC-SA 4.0** ([`LICENSE-DOCS`](../../LICENSE-DOCS)). Third-party repositories, weights, and public datasets retain their original upstream licenses and are never relicensed.
+**Dual License**: Original numerical kernels, scripts, and tests here use the **MIT License** ([`LICENSE`](../../LICENSE)); original textbook prose, handbooks, and figures use **CC BY-NC-SA 4.0** ([`LICENSE-DOCS`](../../LICENSE-DOCS)).
+
+All third-party upstream repositories, weights, and public corpora strictly retain their original licenses and are never relicensed.

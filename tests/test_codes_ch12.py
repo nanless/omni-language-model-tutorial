@@ -231,6 +231,13 @@ class TestChapter12HeteroQuantizationCore(unittest.TestCase):
         self.assertGreater(float(v_mix["si_sdr_db"]), float(v_i4["si_sdr_db"]) + 15.0)
         self.assertLess(float(v_mix["hf_buzz_db"]), float(v_i4["hf_buzz_db"]) - 15.0)
 
+        # P0-12: no bogus coordinate-frame discontinuity between bits_tail=16 and bits_tail=15
+        v_8_16 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=8, bits_tail=16)
+        v_8_15 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=8, bits_tail=15)
+        self.assertLess(abs(float(v_8_16["si_sdr_db"]) - float(v_8_15["si_sdr_db"])), 1.0)
+        v_32_15 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=32, bits_tail=15)
+        self.assertGreater(float(v_32_15["si_sdr_db"]), 70.0)
+
         # SI-SDR scale invariance check on both noisy estimate and exact scaled copy
         noisy_est = sig + 0.08 * rng.standard_normal(sig.size)
         self.assertAlmostEqual(compute_si_sdr_db(sig, 3.7 * noisy_est), compute_si_sdr_db(sig, noisy_est), places=10)
@@ -252,14 +259,21 @@ class TestChapter12DistillationAndPruningCore(unittest.TestCase):
         )
         self.assertTrue(np.allclose(z_via, z_exact, atol=1e-13))
 
-        # MeanFlow PDE identity residual < 1e-8 across arbitrary interior points
-        z_mid = curved_flow_exact_map(z0, 0.0, 0.7, zt, omega=2.4, decay=1.6)
-        mf = verify_meanflow_identity(z_mid, 0.2, 0.7, zt, omega=2.4, decay=1.6)
+        # P0-13: Forward lower-endpoint MeanFlow PDE identity (+ sign) and Rule N2 forward jump z_1 = z_0 + u(z_0, 0, 1)
+        z_src_mf = curved_flow_exact_map(z0, 0.0, 0.2, zt, omega=2.4, decay=1.6)
+        mf = verify_meanflow_identity(z_src_mf, 0.2, 0.7, zt, omega=2.4, decay=1.6)
         self.assertLess(mf["identity_residual"], 1e-8)
 
-        # Degenerate limit tau_src -> tau_dst recovers instantaneous velocity
-        u_lim = exact_meanflow_avg_velocity(z_mid, 0.7, 0.7, zt, omega=2.4, decay=1.6)
-        v_inst = curved_flow_velocity(z_mid, 0.7, zt, omega=2.4, decay=1.6)
+        # 1-step & 2-step genuine forward MeanFlow recover exact endpoint z_exact to machine precision
+        z1_mf1 = z0 + exact_meanflow_avg_velocity(z0, 0.0, 1.0, zt, omega=2.4, decay=1.6)
+        z_h = z0 + 0.5 * exact_meanflow_avg_velocity(z0, 0.0, 0.5, zt, omega=2.4, decay=1.6)
+        z1_mf2 = z_h + 0.5 * exact_meanflow_avg_velocity(z_h, 0.5, 1.0, zt, omega=2.4, decay=1.6)
+        self.assertLess(float(np.linalg.norm(z1_mf1 - z_exact)), 1e-13)
+        self.assertLess(float(np.linalg.norm(z1_mf2 - z_exact)), 1e-13)
+
+        # Degenerate limit tau_dst -> tau_src recovers instantaneous velocity at z_src
+        u_lim = exact_meanflow_avg_velocity(z_src_mf, 0.2, 0.2, zt, omega=2.4, decay=1.6)
+        v_inst = curved_flow_velocity(z_src_mf, 0.2, zt, omega=2.4, decay=1.6)
         self.assertTrue(np.allclose(u_lim, v_inst, atol=1e-14))
 
         # Shortcut binary self-consistency exact to machine precision

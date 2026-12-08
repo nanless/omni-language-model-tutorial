@@ -181,6 +181,9 @@ def run_all_experiments() -> dict[str, dict]:
         "snr_p5_selm_per_pct": sw[3]["selm_discrete_per_pct"],
         "snr_p5_hybrid_per_pct": sw[3]["hybrid_cont_per_pct"],
         "snr_m5_disc_off_manifold_mse": sw[1]["disc_off_manifold_mse"],
+        "snr_m5_disc_recon_mse": sw[1]["disc_recon_mse"],
+        "snr_m5_selm_recon_mse": sw[1]["selm_recon_mse"],
+        "snr_m5_hybrid_recon_mse": sw[1]["hybrid_recon_mse"],
         "gen_on_manifold_mse": sw[1]["gen_on_manifold_mse"],
     }
 

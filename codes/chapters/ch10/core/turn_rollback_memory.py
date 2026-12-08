@@ -342,6 +342,11 @@ class GanderTaskLedger:
             if t.status in {"running", "awaiting_permission"}
         ]
 
+    def _record_terminal(self, task: ActiveTask) -> None:
+        """Append a terminal task to recent_terminal deduplicated by task_id."""
+        if not any(existing.task_id == task.task_id for existing in self.recent_terminal):
+            self.recent_terminal.append(task)
+
     def task_start(self, name: str, objective: str) -> dict[str, object]:
         """Create a new background Brain task at generation = 1."""
         self._seq += 1
@@ -364,6 +369,14 @@ class GanderTaskLedger:
         if outcome.kind != "target" or outcome.task_id is None:
             return {"op": "task_send", "status": outcome.kind, "candidates": outcome.candidates}
         rec = self.tasks[outcome.task_id]
+        if outcome.terminal or rec.status in {"completed", "cancelled"}:
+            return {
+                "op": "task_send",
+                "status": "task_terminal",
+                "task_id": rec.task_id,
+                "task_status": rec.status,
+                "generation": rec.current_generation,
+            }
         self._run_seq += 1
         rid = f"run_{self._run_seq}"
 
@@ -412,7 +425,7 @@ class GanderTaskLedger:
                 rec = self.tasks[active.task_id]
                 rec.status = "cancelled"
                 rec.current_generation += 1
-                self.recent_terminal.append(active)
+                self._record_terminal(active)
                 cancelled_ids.append(active.task_id)
             return {"op": "task_resolve", "status": "cancelled_all", "task_ids": cancelled_ids}
 
@@ -420,10 +433,18 @@ class GanderTaskLedger:
             return {"op": "task_resolve", "status": outcome.kind, "candidates": outcome.candidates}
 
         rec = self.tasks[outcome.task_id]
+        if outcome.terminal or rec.status in {"completed", "cancelled"}:
+            return {
+                "op": "task_resolve",
+                "status": "task_terminal",
+                "task_id": rec.task_id,
+                "task_status": rec.status,
+                "generation": rec.current_generation,
+            }
         if resolution == "cancel":
             rec.status = "cancelled"
             rec.current_generation += 1
-            self.recent_terminal.append(ActiveTask(rec.task_id, rec.name))
+            self._record_terminal(ActiveTask(rec.task_id, rec.name))
             return {"op": "task_resolve", "status": "cancelled", "task_id": rec.task_id, "generation": rec.current_generation}
         if resolution == "approve":
             rec.status = "running"
@@ -433,7 +454,7 @@ class GanderTaskLedger:
         rec.status = "cancelled"
         rec.pending_permission = None
         rec.current_generation += 1
-        self.recent_terminal.append(ActiveTask(rec.task_id, rec.name))
+        self._record_terminal(ActiveTask(rec.task_id, rec.name))
         return {"op": "task_resolve", "status": "denied_and_cancelled", "task_id": rec.task_id, "generation": rec.current_generation}
 
     def deliver_worker_result(
@@ -467,7 +488,7 @@ class GanderTaskLedger:
         rec.deliveries.append(delivery)
         if is_final and not is_fork:
             rec.status = "completed"
-            self.recent_terminal.append(ActiveTask(rec.task_id, rec.name))
+            self._record_terminal(ActiveTask(rec.task_id, rec.name))
         return {"accepted": True, "reason": "delivered", "task_status": rec.status}
 
     @classmethod

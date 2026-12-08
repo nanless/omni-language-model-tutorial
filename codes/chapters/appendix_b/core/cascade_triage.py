@@ -75,9 +75,11 @@ def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
         ))
 
     # Layer 3: Backbone / KV / TMRoPE
-    av_skew_ms = abs(float(telemetry.get("av_skew_ms", 0.0)))
-    if av_skew_ms > 60.0:
-        sev = (av_skew_ms - 60.0) * 1.2 + 36.0
+    av_skew_ms = float(telemetry.get("av_skew_ms", 0.0))
+    # Asymmetric ITU-R BT.1359 / EBU R37 tight close-up window: [-60 ms audio lag, +40 ms audio lead]
+    if av_skew_ms > 40.0 or av_skew_ms < -60.0:
+        excess_ms = (av_skew_ms - 40.0) if av_skew_ms > 40.0 else (-60.0 - av_skew_ms)
+        sev = excess_ms * 1.2 + 36.0
         candidates.append((
             sev,
             "L3_BACKBONE_KV_TMROPE",
@@ -194,7 +196,12 @@ def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
             "fix": "Maintain continuous stereo OTel telemetry",
         }
 
-    candidates.sort(key=lambda item: item[0], reverse=True)
+    # Enforce true Layer-1 upstream physical priority: L1 breaks (AEC bypass / HFP narrowband)
+    # strictly dominate downstream L2-L6 symptoms regardless of downstream severity magnitudes.
+    candidates.sort(
+        key=lambda item: (1 if item[1] == "L1_ACOUSTIC_CLIENT" else 0, item[0]),
+        reverse=True,
+    )
     sev, layer, code, probe, fix = candidates[0]
     return {
         "layer": layer,
@@ -380,7 +387,7 @@ def e20_05_delay_tmrope_av_sync_budget() -> dict[str, Any]:
         "musicgen_total_steps": mg_total_steps,
         "tmrope_int_trunc_drift_5s_ms": round(drift_bug_ms, 1),
         "tmrope_exact_round_max_err_ms": round(drift_ok_ms, 1),
-        "exceeds_bt1359_window": bool(drift_bug_ms > 60.0),
+        "exceeds_bt1359_window": bool(drift_bug_ms > 40.0 or drift_bug_ms < -60.0),
     }
 
 

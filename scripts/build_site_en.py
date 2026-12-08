@@ -28,6 +28,7 @@ from scripts.build_site import (
     COURSE_HOME_FILES,
     INLINE_LAYOUT_PATH,
     SITE_CSS,
+    WEB_MATH_FIT_JS,
     anchor_numbered_equations,
     assign_heading_ids,
     enhance_body_html,
@@ -53,7 +54,7 @@ PART_EN_MAP = {
     "导读与预备": "Overview & Foundations",
     "第一部分 · 底层原理与核心架构": "Part I · Core Principles & Architectures",
     "第二部分 · 核心任务体系": "Part II · Core Speech & Audio Tasks",
-    "第三部分 · 实时对话、训练与生产工程": "Part III · Full-Duplex, Training & Production",
+    "第三部分 · 实时对话、训练与生产工程": "Part III · Full-Duplex Dialogue, Training & Production",
     "第四部分 · 前沿扩展专题": "Part IV · Frontier Extension Topics",
     "第五部分 · 附录工具箱": "Part V · Appendix Toolbox",
 }
@@ -65,7 +66,8 @@ HB_TITLE_EN = {
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
     "hb05": "HB-05 · 331 Zero-GPU Exercises, Audio Suites & 6 Browser Labs",
-    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 141-Repo Licenses",
+    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 247-Repo Licenses",
+    "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
 
 LAB_TITLE_EN = {
@@ -134,7 +136,7 @@ def render_sidebar_en(
     prefix = "../" if in_research else ""
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
-        '<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>',
+        '<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
@@ -253,7 +255,14 @@ def render_page_en(
 <script>
 window.MathJax = {{
   tex: {{ inlineMath: [["$", "$"], ["\\\\(", "\\\\)"]], displayMath: [["$$", "$$"]] }},
-  svg: {{ fontCache: "global" }}
+  svg: {{ fontCache: "global" }},
+  startup: {{
+    pageReady: function () {{
+      return MathJax.startup.defaultPageReady().then(function () {{
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      }});
+    }}
+  }}
 }};
 </script>
 <script defer src="{mathjax_local}"></script>
@@ -279,11 +288,12 @@ window.MathJax = {{
     </div>
     {pager_html}
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>{digest}</code></div>
     </footer>
   </main>
 </div>
-<script>{inline_js}</script>{course_script_tag}
+<script>{inline_js}</script><script>{WEB_MATH_FIT_JS}</script>{course_script_tag}
 </body>
 </html>
 """

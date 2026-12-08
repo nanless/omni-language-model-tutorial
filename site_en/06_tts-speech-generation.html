@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -215,15 +284,15 @@ window.MathJax = {
 </li>
 <li><a href="06_tts-speech-generation.html" class="active">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
 <ul class="toc-sub">
-<li><a href="#sec-6-1">6.1 Autoregressive TTS and Hybrid Streaming Architectures (SSOT: VALL-E, CosyVoice 2/3, Qwen3-TTS, Spark-TTS)</a></li>
+<li><a href="#sec-6-1">6.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS</a></li>
 <li><a href="#sec-6-1-1">6.1.1 Physical and Information-Theoretic Intuition: Why Autoregressive LMs Excel at Prosody Yet Suffer from Loops and Skips</a></li>
 <li><a href="#sec-6-1-2">6.1.2 Zero-Shot Voice Cloning and Two Autoregressive Backbones: Pure Codec AR vs. Hybrid AR + Causal Flow Matching</a></li>
 <li><a href="#sec-6-1-3">6.1.3 Zero-Skip Derivations: Prompt Overhead, Entropy Collapse/Spike Probes, and Streaming TTFA Budget</a></li>
 <li><a href="#sec-6-1-4">6.1.4 Visual Guide</a></li>
 <li><a href="#sec-6-1-5">6.1.5 Failure Boundary</a></li>
-<li><a href="#sec-6-2">6.2 Non-Autoregressive Flow Matching and Masked Generation TTS (SSOT: F5-TTS, Matcha-TTS, MaskGCT, Kokoro)</a></li>
+<li><a href="#sec-6-2">6.2 Non-Autoregressive Flow Matching and Masked Generation TTS: F5-TTS, Matcha-TTS, MaskGCT, and Kokoro</a></li>
 <li><a href="#sec-6-2-1">6.2.1 Physical and Information-Theoretic Intuition: Why Straight Flows with Front-Loaded Time Grids Cut Sampling Steps</a></li>
-<li><a href="#sec-6-2-2">6.2.2 Four Landmark Non-Autoregressive Families (Matcha-TTS, F5-TTS, MaskGCT, Kokoro-82M)</a></li>
+<li><a href="#sec-6-2-2">6.2.2 Four Representative Non-Autoregressive Families (Matcha-TTS, F5-TTS, MaskGCT, Kokoro-82M)</a></li>
 <li><a href="#sec-6-2-3">6.2.3 Zero-Skip Derivations: Masked OT-CFM, Euler vs. Midpoint Convergence Order, Sway Sampling Domain, and CFG Overshoot</a></li>
 <li><a href="#sec-6-2-4">6.2.4 Visual Guide, Shared-Gain CFG Audition, and Quantitative Leaderboards (Seed-TTS-Eval / EmergentTTS-Eval / TTSDS2)</a></li>
 <li><a href="#sec-6-2-5">6.2.5 Failure Boundary</a></li>
@@ -236,7 +305,7 @@ window.MathJax = {
 <li><a href="#sec-6-4">6.4 Paralinguistic Emotion Control, Multi-Speaker Dialogue Synthesis, Speech Editing, and Pronunciation Assessment (CAPT)</a></li>
 <li><a href="#sec-6-4-1">6.4.1 Physical and Information-Theoretic Intuition: How Acoustic Disentanglement Keeps &quot;Who,&quot; &quot;What,&quot; and &quot;How&quot; Separate</a></li>
 <li><a href="#sec-6-4-2">6.4.2 Multi-Speaker Dialogue and Podcast Synthesis: Turn Overlap, Floor Transfer Offset, and Cross-Turn Pitch Entrainment</a></li>
-<li><a href="#sec-6-4-3">6.4.3 Zero-Shot Voice Conversion and Text-Guided Speech Editing (VoiceCraft / SSR-Speech / FreeVC / OpenVoice)</a></li>
+<li><a href="#sec-6-4-3">6.4.3 Zero-Shot Voice Conversion and Text-Guided Speech Editing (Vevo / Seed-VC / Step-Audio-EditX / VoiceCraft)</a></li>
 <li><a href="#sec-6-4-4">6.4.4 [★★ Advanced] Computer-Assisted Pronunciation Training (CAPT): Segmentation-Free CTC-GOP, Diagnostic LLMs, and Singing Assessment</a></li>
 <li><a href="#sec-6-4-5">6.4.5 Failure Boundary</a></li>
 <li><a href="#sec-6-5">6.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E06-01 to E06-18)</a></li>
@@ -251,12 +320,14 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -290,7 +361,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -321,97 +393,177 @@ window.MathJax = {
 <p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong>. Readers should have completed the CTC forward dynamic program, OT-CFM flow matching, and classifier-free guidance (CFG) foundations in <a href="00_math-foundations.html">Chapter 0</a>, plus Chapter 3's RVQ/FSQ codecs and Chapter 4's multi-stream autoregressive architectures. On a first pass, readers may skip <code>[★★ Advanced]</code> §6.4.4 (segmentation-free CTC-GOP and singing assessment). All pure-NumPy, zero-GPU experiments live in <a href="../codes/chapters/ch06/chapter06_experiments.py"><code>chapter06_experiments.py</code></a>, with two shared-gain audition sets registered in <a href="../codes/chapters/ch06/audio/MANIFEST.json"><code>codes/chapters/ch06/audio/</code></a>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-6-1">6.1 Autoregressive TTS and Hybrid Streaming Architectures (SSOT: VALL-E, CosyVoice 2/3, Qwen3-TTS, Spark-TTS)</h2>
+<h2 id="sec-6-1">6.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS</h2>
 <p>Before diving into architectures and benchmarks, we anchor the six operational metrics used throughout this chapter so no metric appears undefined. Complete evaluation protocols, listening-test confidence intervals, and benchmark traps are consolidated in Chapter 13.</p>
 <blockquote>
 <p><strong>Minimal Operational Metric Box (Six Core TTS Metrics; full protocol in Chapter 13)</strong></p>
 <ol>
 <li><strong>Intelligibility <code>WER</code> / <code>CER</code> (%, $\downarrow$)</strong>: Word or character error rate obtained by running a fixed reference ASR (<code>Whisper-large-v3</code> for English, <code>Paraformer-zh</code> for Mandarin) on synthesized speech against target text; sensitive to normalization scripts, so cross-paper comparisons must verify an identical ASR referee.</li>
 <li><strong>Speaker Similarity <code>SIM-o</code> vs. <code>SIM-r</code> ($[0, 1]$, $\uparrow$)</strong>: Cosine similarity of fine-tuned <code>WavLM-large</code> speaker embeddings. <code>SIM-o</code> compares against the <strong>original reference audio</strong>, reflecting end-to-end cloning fidelity; <code>SIM-r</code> compares against <strong>codec-reconstructed reference audio</strong>, systematically inflating scores and hiding codec distortion.</li>
-<li><strong>Objective Naturalness <code>UTMOS</code> ($1\text{--}5$, $\uparrow$) &amp; Distributional Score <code>TTSDS2</code> ($\uparrow$)</strong>: <code>UTMOS</code> predicts mean opinion scores as a rough filter; <code>TTSDS2</code> (<code>arXiv:2506.19441</code>) computes multi-dimensional 2-Wasserstein scores with stronger human correlation. <strong>No objective proxy replaces blind human MOS/CMOS tests.</strong></li>
+<li><strong>Objective Naturalness <code>UTMOS</code> ($1\text{–}5$, $\uparrow$) &amp; Distributional Score <code>TTSDS2</code> ($\uparrow$)</strong>: <code>UTMOS</code> predicts mean opinion scores as a rough filter; <code>TTSDS2</code> (<code>arXiv:2506.19441</code>) computes multi-dimensional 2-Wasserstein scores with stronger human correlation. <strong>No objective proxy replaces blind human MOS/CMOS tests.</strong></li>
 <li><strong>Time-to-First-Audio <code>TTFA</code> ($\mathrm{ms}$, $\downarrow$) &amp; Real-Time Factor <code>RTF</code> ($\downarrow$)</strong>: <code>TTFA</code> is wall-clock latency from receiving the first synthesizable text chunk to emitting the first playable audio frame; <code>RTF</code> normalizes compute time by <strong>newly generated audio duration</strong> ($\lt 1.0$ means faster than real time) and must disclose concurrency and hardware.</li>
 </ol>
 </blockquote>
-<h3 id="sec-6-1-1">6.1.1 Physical and Information-Theoretic Intuition: Why Autoregressive LMs Excel at Prosody Yet Suffer from Loops and Skips</h3>
-<p>Think of speech synthesis as reading aloud live. A non-autoregressive model sketches a complete musical score upfront and fills in all frames at once—rhythmically disciplined, yet prone to stiffness. An autoregressive speech LM listens to every sound it just produced as it speaks, naturally choosing where to breathe, stretch emphasis, or slip in a light chuckle.</p>
-<p>The information-theoretic price of this freedom is <strong>exposure bias</strong>. During training, teacher forcing feeds ground-truth history tokens at every step; during inference, the model consumes its own sampled tokens. Because high-frame-rate codecs (such as $75\ \mathrm{Hz}$) carry heavy frame-to-frame redundancy, minor sampling drift pushes attention into two complementary failures: low-entropy local loops (<strong>stuttering / repetition</strong>) or high-entropy loss of focus (<strong>skipping / deleting words</strong>).</p>
-<h3 id="sec-6-1-2">6.1.2 Zero-Shot Voice Cloning and Two Autoregressive Backbones: Pure Codec AR vs. Hybrid AR + Causal Flow Matching</h3>
-<p>Since Microsoft introduced <strong>VALL-E</strong> (<code>arXiv:2301.02111</code>), autoregressive TTS has branched into two main lines, pairing <strong>zero-shot voice cloning</strong> with either in-context acoustic continuation or fixed global speaker prefixes:</p>
-<ol>
-<li><strong>Pure Discrete-Codec Autoregressive (Pure Codec AR)</strong>: An LLM predicts discrete audio tokens directly from text, and a causal codec decoder reconstructs the waveform immediately without iterative flow matching.
-   - <strong>VALL-E / VALL-E 2</strong> (<code>2301.02111</code> / <code>2406.05370</code>): Built on $75\ \mathrm{Hz}$, 8-codebook EnCodec, an AR Transformer generates codebook 1 while an NAR Transformer predicts codebooks $2\text{--}8$. VALL-E 2 introduced <strong>Repetition-Aware Sampling</strong> and grouped code modeling to reach human-parity zero-shot cloning on LibriSpeech and VCTK.
-   - <strong>Spark-TTS</strong> (<code>arXiv:2503.01710</code>): Designs a single-stream <strong>BiCodec</strong> factoring speech into low-bitrate semantic tokens and fixed-length <strong>global speaker attribute tokens</strong>, enabling zero-shot cloning and Chain-of-Thought attribute control (gender, pitch, rate) inside a single Qwen2.5-0.5B backbone without a separate flow-matching module.
-   - <strong>Qwen3-TTS-12Hz</strong> (<code>arXiv:2601.15621</code>): A dual-track hybrid streaming family (0.6B / 1.7B trained on 5M hours across 10 languages). Its $12.5\ \mathrm{Hz}$ track uses 16 codebooks (1 semantic + 15 residual acoustic) and a lightweight <strong>causal ConvNet vocoder</strong>, emitting sound on the very first speech packet for <strong>~$97\ \mathrm{ms}$</strong> end-to-end TTFA alongside 3-second cloning and natural-language VoiceDesign.
-   - <strong>Llasa</strong> (<code>arXiv:2502.04128</code>), <strong>Orpheus-TTS</strong> (SNAC + Llama-3.2-3B natively serving on vLLM continuous batching), and <strong>Fish Speech / OpenAudio S1</strong> (<code>arXiv:2411.01156</code>, Grouped Finite Scalar Quantization + Dual-AR with zero traditional G2P) confirm that standard text-LLM serving stacks directly power speech generation.</li>
-<li><strong>Hybrid Two-Stage: AR Semantic Backbone + Causal Flow-Matching Acoustic Decoder (Hybrid AR + CFM)</strong>: Stage 1 uses an AR LLM to predict compact, low-redundancy discrete semantic tokens; Stage 2 uses OT-CFM to render those semantic tokens plus a reference acoustic prompt into Mel spectrograms before vocoding.
-   - <strong>CosyVoice 1 / 2 / 3</strong> (<code>2407.05407</code> / <code>2412.10117</code> / <code>2505.17589</code>): CosyVoice 1 replaced unsupervised acoustic codes with ASR-supervised semantic tokens for sharp cross-lingual clarity. CosyVoice 2 adopted <strong>Finite Scalar Quantization (FSQ)</strong>, a Qwen2.5-0.5B backbone, and <strong>Chunk-Aware Causal Flow Matching</strong>, unifying offline and bidirectional streaming (<strong>~$150\ \mathrm{ms}$</strong> TTFA) in one model. CosyVoice 3 expanded to a multitask tokenizer (ASR + SER + LID + AED), 1M multilingual/dialect hours, inline pinyin/phoneme inpainting, and differentiable reward post-training (reward derivations live in Chapter 11 §11.4).
-   - <strong>IndexTTS / 2 / 2.5</strong> (<code>2502.05512</code> / <code>2506.21619</code> / <code>2601.03888</code>): Pairs AR text-to-semantic (T2S) with NAR semantic-to-Mel (S2M, Zipformer in v2.5). IndexTTS 2 added <strong>explicit duration control</strong> inside an AR model (for dubbing lip-sync) and <strong>timbre-emotion disentanglement</strong> (cloning timbre from clip A while injecting emotion from clip B or text). IndexTTS 2.5 trims to 0.8B and speeds RTF by $2.28\times$ over v2.
-   - <strong>MiniMax Speech-02</strong> (<code>arXiv:2505.07916</code>): Jointly trains a learnable speaker encoder with an AR Transformer and Flow-VAE for <strong>transcript-free</strong> zero-shot voice cloning.
-   - <strong>FireRedTTS-2</strong> (<code>arXiv:2509.02020</code>): Builds a text-speech interleaved Dual-Transformer around a $12.5\ \mathrm{Hz}$ streaming semantic tokenizer, combining long-form multi-speaker podcast stability with <strong>~$140\ \mathrm{ms}$</strong> TTFA.</li>
-</ol>
-<p>The table below compares flagship autoregressive and hybrid streaming designs across frame rate, cloning interface, and streaming latency:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Flagship Model (SSOT) / Paper / Open Status)"><table>
+<p>Before examining equations, anchor the entire 2026 TTS landscape in one <strong>Four-Quadrant Architecture Taxonomy Map</strong>. This map separates discrete autoregressive, masked discrete diffusion, continuous flow matching, and tokenizer-free continuous-latent designs so readers see how Chapter 6 connects directly to Chapter 15:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Architectural Quadrant / Representation &amp; Decoding Paradigm)"><table>
 <thead>
 <tr>
-<th scope="col">Flagship Model (SSOT)</th>
-<th scope="col">Paper / Open Status</th>
-<th scope="col">Speech Tokens &amp; Frame Rate</th>
-<th scope="col">Acoustic Rendering Path</th>
-<th scope="col">Zero-Shot Cloning Interface</th>
-<th scope="col">Reported TTFA</th>
+<th scope="col">Architectural Quadrant</th>
+<th scope="col">Representation &amp; Decoding Paradigm</th>
+<th scope="col">2023–2026 Flagship Systems</th>
+<th scope="col">Core Trade-Offs &amp; Book Home</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>VALL-E / VALL-E 2</strong></td>
-<td><code>2301.02111</code> / <code>2406.05370</code> (closed weights)</td>
+<td><strong>Quadrant I: Discrete AR &amp; Hybrid Streaming</strong></td>
+<td>Discrete semantic/acoustic tokens + causal AR (direct or + causal CFM)</td>
+<td>VALL-E / X / 2, XTTS-v2, CosyVoice 1–3, Qwen3-TTS, Spark-TTS, Llasa, Fish S1/S2/Drama 3, Higgs v2/v3, Kyutai DSM, StepAudio 3 Gen, IndexTTS 2/2.5, MiniMax 2.5/2.6, Voxtral-4B-TTS, Zonos, NeuTTS</td>
+<td>Richest prosody and lowest streaming TTFA (~$97\text{–}150\ \mathrm{ms}$); requires exposure-bias guards and 4-layer license audits (<strong>Core of §6.1</strong>)</td>
+</tr>
+<tr>
+<td><strong>Quadrant II: Non-AR Masked Discrete Diffusion</strong></td>
+<td>Discrete tokens + parallel cosine unmasking or block diffusion</td>
+<td><strong>SoundStorm</strong> (<code>2305.09636</code>), <strong>MaskGCT</strong> (<code>2409.00750</code>), <strong>Chatterbox-Flash</strong> (<code>2605.30748</code>), LLaDA-TTS</td>
+<td>Loop-free parallel decoding; block diffusion unlocks streaming (§6.2 preview; full CTMC/ELBO theory in <a href="15_continuous-and-diffusion-audio-lm.html#sec-15-3">Chapter 15 §15.3</a>)</td>
+</tr>
+<tr>
+<td><strong>Quadrant III: Continuous Non-AR Flow Matching / DiT</strong></td>
+<td>Continuous Mel or VAE latents + OT-CFM / lightweight feedforward</td>
+<td><strong>NaturalSpeech 2</strong> (<code>2304.09116</code>), <strong>StyleTTS 2</strong> (<code>2306.07691</code>) / Kokoro-82M, Voicebox, Matcha-TTS, E2-TTS, <strong>DiTTo-TTS</strong> (<code>2406.11427</code>), F5-TTS, MegaTTS 3, <strong>Supertonic-3</strong> (<code>2503.23108</code>), ZipVoice</td>
+<td>Zero repetition loops, high throughput, and explicit duration control; requires upfront length prediction and CFG bounds (<strong>Core of §6.2</strong>)</td>
+</tr>
+<tr>
+<td><strong>Quadrant IV: Tokenizer-Free Continuous-Latent AR</strong></td>
+<td>Continuous VAE/Mel frames + causal AR (Gaussian / local diffusion / 1-step flow)</td>
+<td><strong>MELLE</strong> (<code>2407.08551</code>), <strong>FELLE</strong> (<code>2502.11128</code>), <strong>VibeVoice</strong> (<code>2508.19205</code>), <strong>Kyutai Pocket TTS / CALM</strong> (<code>2509.06926</code>), <strong>VoxCPM2</strong> (<code>2606.06928</code>)</td>
+<td>Eliminates discrete quantization ceilings; enables native 48 kHz or 90-min multi-talker podcasts (full theory in <a href="15_continuous-and-diffusion-audio-lm.html#sec-15-2">Chapter 15 §15.2</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-6-1-1">6.1.1 Physical and Information-Theoretic Intuition: Why Autoregressive LMs Excel at Prosody Yet Suffer from Loops and Skips</h3>
+<p>Think of speech synthesis as reading aloud live. A non-autoregressive model sketches a complete musical score upfront and fills in all frames at once—rhythmically disciplined, yet prone to stiffness. An autoregressive speech LM listens to every sound it just produced as it speaks, naturally choosing where to breathe, stretch emphasis, or slip in a light chuckle.</p>
+<p>The information-theoretic price of this freedom is <strong>exposure bias</strong>. During training, teacher forcing feeds ground-truth history tokens at every step; during inference, the model consumes its own sampled tokens. Because high-frame-rate codecs (such as $75\ \mathrm{Hz}$) carry heavy frame-to-frame redundancy, minor sampling drift pushes attention into two complementary failures: low-entropy local loops (<strong>stuttering / repetition</strong>) or high-entropy loss of focus (<strong>skipping / deleting words</strong>).</p>
+<h3 id="sec-6-1-2">6.1.2 Zero-Shot Voice Cloning and Two Autoregressive Backbones: Pure Codec AR vs. Hybrid AR + Causal Flow Matching</h3>
+<p>Since Microsoft introduced <strong>VALL-E</strong> (<code>arXiv:2301.02111</code>) and cross-lingual pioneer <strong>VALL-E X</strong> (<code>arXiv:2303.03926</code>)—alongside early open cloning milestone <strong>XTTS-v2</strong> (Casanova et al., <code>arXiv:2406.04904</code>, ancestor of IndexTTS; MPL-2.0 code but <strong>CPML non-commercial weights <code>L24</code></strong>)—modern autoregressive TTS has branched into two clear routes:</p>
+<ul>
+<li><strong>Pure Discrete-Codec Autoregressive (Pure Codec AR)</strong>: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include <strong>Llasa</strong> (<code>2502.04128</code>), <strong>Orpheus-TTS</strong>, <strong>Fish Audio S1 / S2 / Drama 3</strong> (<code>2411.01156</code>, <code>2603.08823</code>, <code>2610.18010</code>, Apache-2.0 code with <code>&lt;$500k</code> revenue-capped weights <code>L10</code>), <strong>Kyutai DSM-TTS</strong> (<code>arXiv:2509.08753</code>, delayed streams over Mimi, MIT/Apache-2.0 code and <strong>CC-BY-4.0 commercial-OK weights</strong>), <strong>StepAudio 3 Gen</strong> (<code>arXiv:2609.12945</code>, unified discrete AR RVQ topping the Chinese Human-Likeness TTS Arena at <code>1755.3 Elo</code>), and <strong>Higgs Audio v2 / v3</strong> (Boson AI 5.8B DualFFN and ~4B 25 Hz 8-RVQ across 100+ languages; watch <strong><code>L16</code> NC/AAU limits</strong>). Edge options include <strong>Zyphra Zonos-v0.1</strong> (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 <code>espeak-ng</code>) and <strong>NeuTTS</strong> (0.5B Qwen2 + 50 Hz FSQ <code>NeuCodec</code>; <code>Air</code> Apache-2.0 vs. <code>Nano/2E</code> <code>&lt;$5M</code> revenue cap <code>L22</code>).</li>
+<li><strong>Hybrid Two-Stage (Hybrid AR + Causal Flow Matching / Acoustic Decoder)</strong>: Stage 1 uses an AR LLM to predict compact discrete semantic tokens; Stage 2 uses OT-CFM or a causal acoustic decoder conditioned on reference prompts to render Mel spectrograms or waveforms. Alongside CosyVoice, IndexTTS, and MiniMax, Mistral's open <strong>Voxtral-4B-TTS</strong> (<code>arXiv:2603.25551</code>) pairs AR semantic tokens with flow-matching acoustics—note that its weights carry <strong>CC-BY-NC-4.0 (<code>L03</code>)</strong> due to EARS/IndicVoices-R data provenance (commercial deployments use <code>Voxtral Mini TTS 3</code> API).</li>
+</ul>
+<p>The table below contrasts representative systems across both routes in token rate, acoustic rendering, cloning interface, licensing, and streaming latency:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Flagship Model / Paper / License Highlights)"><table>
+<thead>
+<tr>
+<th scope="col">Flagship Model</th>
+<th scope="col">Paper / License Highlights</th>
+<th scope="col">Speech Tokens &amp; Frame Rate</th>
+<th scope="col">Acoustic Rendering Path</th>
+<th scope="col">Zero-Shot Cloning &amp; Control Highlights</th>
+<th scope="col">Reported Latency / Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>VALL-E / X / 2</strong></td>
+<td><code>2301.02111</code> / <code>2303.03926</code> / <code>2406.05370</code> (closed)</td>
 <td>EnCodec 8-RVQ, $75\ \mathrm{Hz}$</td>
 <td>AR (RVQ-1) + NAR (RVQ-2..8)</td>
-<td>3 s acoustic + text continuation</td>
+<td>3 s continuation; X pioneered cross-lingual cloning; v2 adds repetition-aware sampling</td>
 <td>Offline full-utterance</td>
 </tr>
 <tr>
-<td><strong>CosyVoice 2 / 3</strong></td>
-<td><code>2412.10117</code> / <code>2505.17589</code> (open)</td>
-<td>FSQ / multitask semantic, $25\ \mathrm{Hz}$</td>
-<td>AR LLM + <strong>Chunk-Causal OT-CFM</strong> + HiFi-GAN</td>
-<td>Acoustic + text continuation / instructions</td>
-<td>Bidirectional streaming <strong>~$150\ \mathrm{ms}$</strong></td>
+<td><strong>Spark-TTS</strong></td>
+<td><code>2503.01710</code> (CC-BY-NC-SA weights <code>L05</code>)</td>
+<td><strong>BiCodec</strong> semantic + fixed global speaker tokens</td>
+<td>Single-stream Qwen2.5-0.5B direct decode (no CFM)</td>
+<td>Global speaker tokens + CoT gender/pitch/rate control</td>
+<td>Streaming-friendly single backbone</td>
 </tr>
 <tr>
 <td><strong>Qwen3-TTS-12Hz</strong></td>
-<td><code>2601.15621</code> (open 0.6B/1.7B)</td>
+<td><code>2601.15621</code> (<strong>Apache-2.0</strong>, 0.6B/1.7B)</td>
 <td>16 codebooks (1 sem + 15 RVQ), <strong>$12.5\ \mathrm{Hz}$</strong></td>
-<td>Dual-track AR + <strong>Causal ConvNet</strong></td>
+<td>Dual-track AR + <strong>Causal ConvNet</strong> (5M hrs, 10 langs)</td>
 <td>3 s continuation + natural-language VoiceDesign</td>
-<td>12Hz track <strong>~$97\ \mathrm{ms}$</strong></td>
+<td><strong>~$97\ \mathrm{ms}$</strong> TTFA (vLLM-Omni $64\ \mathrm{ms}$)</td>
 </tr>
 <tr>
-<td><strong>Spark-TTS</strong></td>
-<td><code>2503.01710</code> (open 0.5B)</td>
-<td><strong>BiCodec</strong> semantic + fixed global speaker tokens</td>
-<td>Single-stream Qwen2.5-0.5B direct decode</td>
-<td>Global speaker tokens + CoT attributes</td>
-<td>Streaming-friendly (single backbone, no CFM)</td>
+<td><strong>StepAudio 3 Gen</strong></td>
+<td><code>2609.12945</code> (StepFun)</td>
+<td>Discrete multi-codebook RVQ</td>
+<td>Unified discrete AR + RVQ understanding adaptor</td>
+<td>#1 Chinese TTS Arena (<code>1755.3 Elo</code>), #1 Voice Design (<code>1668.5 Elo</code>)</td>
+<td>Unified TTS / SFX / music</td>
 </tr>
 <tr>
-<td><strong>IndexTTS 2 / 2.5</strong></td>
-<td><code>2506.21619</code> / <code>2601.03888</code> (open)</td>
-<td>Semantic tokens, $25\ \mathrm{Hz}$ (v2.5)</td>
-<td>AR T2S (explicit duration) + NAR S2M</td>
-<td><strong>Timbre-emotion disentangled</strong> dual prompts</td>
+<td><strong>Kyutai DSM-TTS</strong> &amp; <strong>Pocket TTS</strong></td>
+<td><code>2509.08753</code> / <code>2509.06926</code> (<strong>CC-BY-4.0</strong> commercial-OK)</td>
+<td>Mimi $12.5\ \mathrm{Hz}$ discrete / continuous CALM</td>
+<td>Delayed-stream AR (750M/1.6B) / 1-step flow head (~100M)</td>
+<td>DSM EN <code>1.72%</code> long-form; Pocket TTS runs <code>6×</code> RT on CPU (<code>L13</code>/<code>L22</code>)</td>
+<td>Pocket CPU TTFA <strong>~$200\ \mathrm{ms}$</strong></td>
+</tr>
+<tr>
+<td><strong>Fish Audio S2 / Drama 3</strong></td>
+<td><code>2603.08823</code> / <code>2610.18010</code> (<code>&lt;$500k</code> cap <code>L10</code>)</td>
+<td>GFSQ / multi-level discrete audio tokens</td>
+<td>Pure LLM Dual-AR (G2P-free)</td>
+<td>S2 multilingual (ZH <code>2.65%</code> / EN <code>2.43%</code>); Drama 3 multi-character acting</td>
+<td>Standard LLM streaming engines</td>
+</tr>
+<tr>
+<td><strong>Higgs Audio v2 / v3</strong></td>
+<td>Boson AI (<strong>NC / 100k AAU trap <code>L16</code></strong>)</td>
+<td>25 Hz 8-RVQ discrete codebooks</td>
+<td>5.8B DualFFN (v2) / ~4B Qwen3 AR (v3)</td>
+<td>100+ langs, auto-prosody, inline emotion &amp; SFX control</td>
+<td>SGLang-Omni sub-268 ms TTFA</td>
+</tr>
+<tr>
+<td><strong>Voxtral-4B-TTS</strong></td>
+<td><code>2603.25551</code> (<strong>CC-BY-NC-4.0 <code>L03</code></strong>)</td>
+<td>Voxtral Codec semantic + acoustic</td>
+<td>AR semantic stream + flow-matching acoustics</td>
+<td>EN WER <code>1.23%</code>, UTMOS <code>4.11</code> (API 35+ langs ~90 ms TTFA)</td>
+<td>Voice-agent streaming optimized</td>
+</tr>
+<tr>
+<td><strong>CosyVoice 1 / 2 / 3</strong></td>
+<td><code>2407.05407</code> / <code>2412.10117</code> / <code>2505.17589</code> (<strong>Apache-2.0</strong>)</td>
+<td>ASR/FSQ/multitask semantic, $25\ \mathrm{Hz}$</td>
+<td>AR LLM + <strong>Chunk-Causal OT-CFM</strong> + <strong>HiFTNet</strong></td>
+<td>Continuation, inline phoneme inpainting &amp; reward alignment (§11.4)</td>
+<td>Bidirectional streaming <strong>~$150\ \mathrm{ms}$</strong></td>
+</tr>
+<tr>
+<td><strong>IndexTTS / 2 / 2.5</strong></td>
+<td><code>2502.05512</code> / <code>2506.21619</code> / <code>2601.03888</code> (<code>L10</code>)</td>
+<td>Semantic tokens, $25\ \mathrm{Hz}$ (v2.5 trimmed to 0.8B)</td>
+<td>AR T2S (explicit duration) + NAR S2M (Zipformer in v2.5)</td>
+<td>Explicit dubbing duration + <strong>timbre-emotion disentangled</strong> prompts</td>
 <td>v2.5 is $2.28\times$ faster than v2</td>
 </tr>
 <tr>
+<td><strong>MiniMax Speech 2.5 / 2.6</strong></td>
+<td>Succeeds <code>2505.07916</code> (commercial API)</td>
+<td>Learnable speaker encoder + AR speech stream</td>
+<td>AR Transformer + Flow-VAE</td>
+<td><strong>Reference-transcript-free</strong> cloning, 40+ langs Fluent LoRA + native TN</td>
+<td>Streaming API <strong>$\lt 250\ \mathrm{ms}$</strong></td>
+</tr>
+<tr>
 <td><strong>FireRedTTS-2</strong></td>
-<td><code>2509.02020</code> (open)</td>
+<td><code>2509.02020</code> (<strong>Apache-2.0</strong>)</td>
 <td>Streaming semantic tokenizer, <strong>$12.5\ \mathrm{Hz}$</strong></td>
 <td>Text-speech interleaved Dual-Transformer</td>
-<td>Cross-turn dialogue context &amp; reference voice</td>
+<td>Cross-turn podcast dialogue context &amp; reference voice</td>
 <td>Streaming <strong>~$140\ \mathrm{ms}$</strong></td>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>December 2026 Commercial Cloud TTS Anchors (full pricing in <code>2026-12.json</code>)</strong>: <strong>MiniMax Speech 2.5 / 2.6</strong> (<code>$60/$100</code> per 1M chars; note that "transcript-free" in <code>2505.07916</code> refers strictly to the reference audio prompt, not target input text) runs alongside <strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> (130 / 101 langs, <code>$9</code> / <code>$6</code> per 1M audio output tokens through 2026, superseding Gemini 2.5 Flash Preview TTS) and <strong>ElevenLabs Eleven v4 / v4 Turbo</strong> (90+ langs, 10,000-char context, ~100 ms <code>v4 Turbo</code> TTFA, <code>$0.04</code> / <code>$0.08</code> per 1k chars).</p>
+</blockquote>
 <h3 id="sec-6-1-3">6.1.3 Zero-Skip Derivations: Prompt Overhead, Entropy Collapse/Spike Probes, and Streaming TTFA Budget</h3>
 <p>We now quantify three core autoregressive TTS mechanisms mathematically and verify each at degenerate limits; every number matches <code>E06-01</code> through <code>E06-04</code>.</p>
 <h4 id="sec-1">1. Sequence Cost: In-Context Continuation vs. Global Speaker Prefix</h4>
@@ -429,7 +581,7 @@ window.MathJax = {
 <li>Lowering further to $12.5\ \mathrm{Hz}$ (Qwen3-TTS-12Hz / FireRedTTS-2) gives $T_p = 62,\ T_y = 50$, just $\mathbf{147}$ steps—a $\mathbf{4.83\times}$ compression over $75\ \mathrm{Hz}$.</li>
 <li>Replacing continuation with $K_{\mathrm{spk}} = 32$ global tokens yields $S_{\mathrm{global}} = 32 + 20 + 50 = \mathbf{102}$ steps, saving an additional $\eta_{\mathrm{quad}} = 1 - (102/147)^2 = \mathbf{51.85\%}$ of quadratic attention compute.</li>
 </ul>
-<p><strong>Degenerate-limit check</strong>: For very long synthesis ($T_y \gg T_p$), $r_{\mathrm{prompt}} \to 0$ and prompt overhead amortizes away. In short conversational replies ($D_y \approx 1\text{--}3\ \mathrm{s}$), however, high-frame-rate continuation wastes over half of prefill compute repeatedly encoding the reference speaker.</p>
+<p><strong>Degenerate-limit check</strong>: For very long synthesis ($T_y \gg T_p$), $r_{\mathrm{prompt}} \to 0$ and prompt overhead amortizes away. In short conversational replies ($D_y \approx 1\text{–}3\ \mathrm{s}$), however, high-frame-rate continuation wastes over half of prefill compute repeatedly encoding the reference speaker.</p>
 <h4 id="sec-2">2. Stepwise Shannon Entropy Diagnostics, Attention Monotonicity Probes, and Repetition-Aware Sampling</h4>
 <p>Let $\mathbf{p}_t \in \Delta^{V-1}$ be the decoder's discrete token distribution at step $t$. Its stepwise Shannon entropy and normalized entropy are:</p>
 <p id="eq-6-4" class="equation-anchor">$$H_t = -\sum_{k=1}^{V} p_{t,k}\ln p_{t,k} \in [0, \ln V], \qquad \tilde{H}_t = \frac{H_t}{\ln V} \in [0, 1] \tag{6-4}$$</p>
@@ -437,17 +589,17 @@ window.MathJax = {
 <p id="eq-6-5" class="equation-anchor">$$\mu_t = \sum_{i=0}^{L_{\mathrm{txt}}-1} i \cdot A_{t,i}, \qquad \Delta\mu_t = \mu_t - \mu_{t-1} \quad (t \ge 1) \tag{6-5}$$</p>
 <p>These two quantities turn classic audible AR TTS bugs into real-time production telemetry:</p>
 <ul>
-<li><strong>Alignment drift &amp; word skipping (Entropy Spike + Forward Jump)</strong>: When a step flattens ($\tilde{H}_t \ge \tau_{\mathrm{high}}$) while the cursor leaps forward ($\Delta\mu_t > \Delta_{\mathrm{skip}}$), intervening text columns receive peak attention $\max_t A_{t,i} \lt  \tau_{\mathrm{cov}}$ and vanish from the waveform.</li>
-<li><strong>Repetition loops (Entropy Collapse + $n$-gram Loop)</strong>: When the model locks into a near-zero entropy basin ($\tilde{H}_t \le \tau_{\mathrm{low}}$ for consecutive steps), repeats a windowed $n$-gram, and stalls ($\lvert\Delta\mu_t\rvert \le \Delta_{\mathrm{stall}}$), audio degrades into stuttering or endless humming.</li>
+<li><strong>Alignment drift &amp; word skipping (Entropy Spike + Forward Jump)</strong>: When a step flattens ($\tilde{H}_t \ge \eta_{\mathrm{high}}$) while the cursor leaps forward ($\Delta\mu_t > \Delta_{\mathrm{skip}}$), intervening text columns receive peak attention $\max_t A_{t,i} \lt  \eta_{\mathrm{cov}}$ and vanish from the waveform.</li>
+<li><strong>Repetition loops (Entropy Collapse + $n$-gram Loop)</strong>: When the model locks into a near-zero entropy basin ($\tilde{H}_t \le \eta_{\mathrm{low}}$ for consecutive steps), repeats a windowed $n$-gram, and stalls ($\lvert\Delta\mu_t\rvert \le \Delta_{\mathrm{stall}}$), audio degrades into stuttering or endless humming.</li>
 </ul>
 <p>To suppress loops, <strong>Repetition-Aware Sampling</strong> (following VALL-E 2) penalizes tokens recently seen in window $\mathcal{W}_t$ linearly by count and hard-masks any token hitting the consecutive run cap $M_{\max}$:</p>
 <p id="eq-6-6" class="equation-anchor">$$\tilde{z}_{t,k} = \begin{cases} -\infty, & \text{if } a_{t-M_{\max}:t-1} = (k,\dots,k), \\ z_{t,k} - \lambda_{\mathrm{rep}}\,\mathrm{count}_{\mathcal{W}_t}(k), & \text{otherwise}, \end{cases} \qquad \tilde{p}_{t,k} = \frac{\exp(\tilde{z}_{t,k}/T_{\mathrm{temp}})}{\sum_{j} \exp(\tilde{z}_{t,j}/T_{\mathrm{temp}})} \tag{6-6}$$</p>
-<p>In <code>E06-01</code> ($V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$), healthy steps sit at $1.3512\ \mathrm{nats}$; step 4 alignment drift spikes entropy to $\mathbf{2.7339\ \mathrm{nats}}$; steps $8\text{--}11$ lock into a 2-cycle loop at $\mathbf{0.2763\ \mathrm{nats}}$. Applying <a class="eq-ref" href="#eq-6-6">Eq. (6-6)</a> zeroes the twice-repeated token 1's probability from $0.7305$ to <code>0.0</code>.</p>
+<p>In <code>E06-01</code> ($V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$), healthy steps sit at $1.3512\ \mathrm{nats}$; step 4 alignment drift spikes entropy to $\mathbf{2.7339\ \mathrm{nats}}$; steps $8\text{–}11$ lock into a 2-cycle loop at $\mathbf{0.2763\ \mathrm{nats}}$. Applying <a class="eq-ref" href="#eq-6-6">Eq. (6-6)</a> zeroes the twice-repeated token 1's probability from $0.7305$ to <code>0.0</code>.</p>
 <p>In <code>E06-02</code>, cross-attention probing confirms healthy speech maintains $0.9026$ diagonal focus with zero skips, while the skip failure cleanly flags omitted tokens <code>[2, 3]</code> at step 5 and the stutter failure flags stalled steps <code>[5, 6, 7, 8]</code>.</p>
 <h4 id="sec-3">3. Exact Additive Decomposition of Streaming Time-to-First-Audio (TTFA)</h4>
 <p>Live voice assistants demand bidirectional streaming: TTS must emit playable audio as soon as the upstream LLM produces its first few words. Unlike ASR, TTS does not wait for physical speech capture; its first-packet latency sums four wall-clock stages:</p>
-<p id="eq-6-7" class="equation-anchor">$$\mathrm{TTFA} = \underbrace{\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}}}_{\tau_{\mathrm{txt\_wait}}} + \underbrace{(N_{\mathrm{chunk}} + N_{\mathrm{la}})\cdot t_{\mathrm{LM}}}_{\tau_{\mathrm{LM\_gen}}} + \underbrace{t_{\mathrm{dec}}}_{\tau_{\mathrm{dec}}} + \underbrace{t_{\mathrm{ola}}}_{\tau_{\mathrm{ola}}} \tag{6-7}$$</p>
-<p>Here $\tau_{\mathrm{txt\_wait}}$ depends on the minimum buffered text tokens $N_{\mathrm{txt}}^{\mathrm{wait}}$ and LLM token rate $R_{\mathrm{txt}}$; $\tau_{\mathrm{LM\_gen}}$ depends on chunk frames $N_{\mathrm{chunk}}$, lookahead frames $N_{\mathrm{la}}$, and per-frame LM time $t_{\mathrm{LM}}$; $t_{\mathrm{dec}}$ is causal acoustic/vocoder decode time; and $t_{\mathrm{ola}}$ is overlap-add buffering.</p>
+<p id="eq-6-7" class="equation-anchor">$$\mathrm{TTFA} = \underbrace{\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}}}_{L_{\mathrm{txt\_wait}}} + \underbrace{(N_{\mathrm{chunk}} + N_{\mathrm{la}})\cdot t_{\mathrm{LM}}}_{L_{\mathrm{LM\_gen}}} + \underbrace{t_{\mathrm{dec}}}_{L_{\mathrm{dec}}} + \underbrace{t_{\mathrm{ola}}}_{L_{\mathrm{ola}}} \tag{6-7}$$</p>
+<p>Here $L_{\mathrm{txt\_wait}}$ depends on the minimum buffered text tokens $N_{\mathrm{txt}}^{\mathrm{wait}}$ and LLM token rate $R_{\mathrm{txt}}$; $L_{\mathrm{LM\_gen}}$ depends on chunk frames $N_{\mathrm{chunk}}$, lookahead frames $N_{\mathrm{la}}$, and per-frame LM time $t_{\mathrm{LM}}$; $t_{\mathrm{dec}}$ is causal acoustic/vocoder decode time; and $t_{\mathrm{ola}}$ is overlap-add buffering.</p>
 <p>Steady-state streaming real-time factor must normalize by <strong>newly generated chunk duration</strong> $D_{\mathrm{chunk}} = N_{\mathrm{chunk}} / f_r$ (Audio Evaluation Red Line 3):</p>
 <p id="eq-6-8" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}} + t_{\mathrm{dec}}}{N_{\mathrm{chunk}} / f_r} \lt  1 \tag{6-8}$$</p>
 <p>In <code>E06-04</code>, the parameterized waterfall reveals stark TTFA gaps across four representative pipelines:</p>
@@ -468,30 +620,73 @@ window.MathJax = {
 </ul>
 <h3 id="sec-6-1-5">6.1.5 Failure Boundary</h3>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Although pure autoregressive and in-context continuation TTS achieve top zero-shot expressivity and $100\text{--}150\ \mathrm{ms}$ streaming TTFA, without repetition-aware constraints or reward alignment they retain non-negligible skip and loop rates on tongue twisters, repeated digit strings, and long sentences. Moreover, acoustic continuation directly copies background noise, reverberation, and ASR transcript errors from the reference clip into synthesized output.</p>
+<p><strong>Failure Boundary</strong>: Although pure autoregressive and in-context continuation TTS achieve top zero-shot expressivity and $100\text{–}150\ \mathrm{ms}$ streaming TTFA, without repetition-aware constraints or reward alignment they retain non-negligible skip and loop rates on tongue twisters, repeated digit strings, and long sentences. Moreover, acoustic continuation directly copies background noise, reverberation, and ASR transcript errors from the reference clip into synthesized output.</p>
 </blockquote>
 <hr />
-<h2 id="sec-6-2">6.2 Non-Autoregressive Flow Matching and Masked Generation TTS (SSOT: F5-TTS, Matcha-TTS, MaskGCT, Kokoro)</h2>
+<h2 id="sec-6-2">6.2 Non-Autoregressive Flow Matching and Masked Generation TTS: F5-TTS, Matcha-TTS, MaskGCT, and Kokoro</h2>
 <p>Autoregressive models excel at expressive pausing and streaming, yet cannot escape sequential decoding and exposure bias. Non-autoregressive (NAR) approaches invert the trade-off: treating an entire Mel spectrogram or latent sequence as a parallel tensor reconstructed via ODE integration or parallel unmasking eliminates infinite loops by construction while delivering high batch throughput and exact duration control.</p>
 <h3 id="sec-6-2-1">6.2.1 Physical and Information-Theoretic Intuition: Why Straight Flows with Front-Loaded Time Grids Cut Sampling Steps</h3>
-<p>Imagine sculpting chaotic Gaussian fog into sharply defined vowel formants. Classical diffusion follows curved stochastic Brownian paths where large steps veer off manifold, demanding dozens to hundreds of evaluations. <strong>Optimal-Transport Conditional Flow Matching (OT-CFM)</strong> trains every source-target pair along a constant-velocity straight line, straightening the marginal vector field dramatically.</p>
+<p>Imagine sculpting chaotic Gaussian fog into sharply defined vowel formants. Classical diffusion follows curved stochastic Brownian paths where large steps veer off manifold, demanding dozens to hundreds of evaluations. <strong>Optimal-Transport Conditional Flow Matching (OT-CFM)</strong> (Lipman et al., <code>arXiv:2210.02747</code>) trains every source-target pair along a constant-velocity straight line, straightening the marginal vector field dramatically.</p>
+<blockquote>
+<p><strong>Prerequisite Micro-Bridge (DiT &amp; Masked Token Prediction)</strong>: Two recurring backbones in this section merit brief upfront intuition so there is zero forward-dependency leak. A <strong>Diffusion Transformer (DiT)</strong> replaces convolutional U-Nets with a bidirectional Transformer whose layers are modulated by flow time $\tau$ and text/speaker embeddings via <strong>Adaptive Layer Normalization (<code>AdaLN-Zero</code>)</strong> scale, shift, and residual gates (full derivation in <a href="08_music-sfx-av-generation.html#sec-8-1">Chapter 8 §8.1</a>). <strong>Masked Token Prediction</strong> replaces sequential left-to-right decoding with bidirectional Transformers that unmask the highest-confidence discrete audio tokens across $R$ cosine-scheduled rounds (full absorbing-state discrete diffusion theory in <a href="15_continuous-and-diffusion-audio-lm.html#sec-15-3">Chapter 15 §15.3</a>).</p>
+</blockquote>
 <p>Even when individual conditional paths are straight, superimposing thousands of vowels, pitches, and speakers into the <strong>marginal velocity field</strong> creates curvature at intersections—sharpest near $\tau \approx 0$, where noise commits to a phoneme and prosodic skeleton. Once trajectories separate in the second half, paths straighten again. Front-loading ODE steps near $\tau \approx 0$ (F5-TTS <strong>Sway Sampling</strong>) concentrates scarce compute exactly where curvature peaks.</p>
-<h3 id="sec-6-2-2">6.2.2 Four Landmark Non-Autoregressive Families (Matcha-TTS, F5-TTS, MaskGCT, Kokoro-82M)</h3>
-<p>Non-autoregressive TTS evolved around four milestones targeting alignment removal, trajectory straightening, and ultra-light edge synthesis:</p>
-<ol>
-<li><strong>Alignment-Guided OT-CFM: Voicebox &amp; Matcha-TTS</strong>
-   - <strong>Voicebox</strong> (Meta FAIR, <code>arXiv:2306.15687</code>) paired OT-CFM with <strong>text-guided speech infilling</strong> via binary masks $\mathbf{m}_{\mathrm{bin}}$ separating observed prompts from target spans, unifying cloning, denoising, and local editing.
-   - <strong>Matcha-TTS</strong> (KTH, <code>arXiv:2309.03199</code>) combined a RoPE encoder, Monotonic Alignment Search (MAS, needing no external aligner), and a 1D U-Net OT-CFM decoder to synthesize natural Mel frames in $2\text{--}10$ steps, serving as the blueprint for CosyVoice's flow-matching decoder.</li>
-<li><strong>Alignment-Free Padded DiT + OT-CFM: E2-TTS, F5-TTS, ZipVoice &amp; MegaTTS 3</strong>
-   - <strong>E2-TTS</strong> (Microsoft, <code>arXiv:2406.18009</code>) stripped out G2P, duration predictors, and aligners, padding characters with <code>&lt;pad&gt;</code> to match target Mel length inside a flat U-Net Transformer, though convergence was slow.
-   - <strong>F5-TTS</strong> (SJTU, <code>arXiv:2410.06885</code>) added a <strong>ConvNeXt V2</strong> text refiner to stabilize alignment, upgraded the backbone to DiT, and introduced zero-training <strong>Sway Sampling</strong>, becoming a flagship open NAR zero-shot baseline.
-   - <strong>ZipVoice</strong> (Xiaomi / <code>k2-fsa</code>, <code>arXiv:2506.13053</code>) swapped DiT for a ~$123\ \mathrm{M}$ Zipformer vector field with average-upsampling alignment and <strong>CFG-free flow distillation</strong>, accelerating sampling up to $30\times$ over DiT baselines (few-step distillation and MeanFlow live in Chapter 12).
-   - <strong>MegaTTS 3</strong> (ByteDance, <code>arXiv:2502.18924</code>) trains a $0.45\ \mathrm{B}$ Latent DiT in WaveVAE space with sparse alignment, <strong>multi-condition CFG</strong> decoupling text clarity from speaker/accent strength, and piecewise reflow requiring only $8$ steps.</li>
-<li><strong>Two-Stage Parallel Masked Generation: MaskGCT</strong>
-   - <strong>MaskGCT</strong> (CUHK-SZ / Amphion, <code>arXiv:2409.00750</code>) replaces continuous ODEs with discrete two-stage <strong>Mask-and-Predict</strong>: Stage 1 predicts self-supervised semantic tokens from text in parallel, and Stage 2 predicts multi-codebook RVQ acoustic tokens from semantic tokens. Inference unmasks highest-confidence tokens across $R$ rounds along cosine schedule $\gamma(r/R) = \cos(\frac{\pi}{2}\frac{r}{R})$ without explicit alignment (discrete diffusion theory and tokenizer-free <strong>VibeVoice</strong> / <strong>VoxCPM2</strong> live in Chapter 15).</li>
-<li><strong>Diffusion-Free Edge Benchmark: Kokoro-82M</strong>
-   - <strong>Kokoro-82M</strong> (Apache-2.0) builds on StyleTTS 2 (<code>2306.07691</code>) and ISTFTNet (<code>2203.02395</code>) in just <strong>82M parameters</strong>. Skipping diffusion and multi-step flow matching altogether, its phoneme front-end, style vectors, and inverse-STFT vocoder synthesize natural speech far faster than real time on pure CPU.</li>
-</ol>
+<h3 id="sec-6-2-2">6.2.2 Four Representative Non-Autoregressive Families (Matcha-TTS, F5-TTS, MaskGCT, Kokoro-82M)</h3>
+<p>Non-autoregressive TTS evolved around three practical goals—removing forced alignment, straightening flow trajectories for low-step inference, and enabling diffusion-free edge deployment—splitting into four architectural families. Continuous OT-CFM drives the first two families, cosine discrete unmasking bridges the third directly to Chapter 15 discrete diffusion (alongside tokenizer-free <strong>VibeVoice</strong> and <strong>VoxCPM2</strong>), and pure feedforward vocoding anchors CPU-only edge deployment.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Family / Representative Model &amp; Source)"><table>
+<thead>
+<tr>
+<th scope="col">Family</th>
+<th scope="col">Representative Model &amp; Source</th>
+<th scope="col">Core Mechanism &amp; Architecture</th>
+<th scope="col">Alignment, Steps &amp; Four-Layer Licensing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Latent / Style Diffusion Precursors</strong></td>
+<td><strong>NaturalSpeech 2</strong> (<code>2304.09116</code>) &amp; <strong>StyleTTS 2</strong> (<code>2306.07691</code>)</td>
+<td>NaturalSpeech 2 paired RVQ codecs with latent diffusion for zero-shot speech/singing; StyleTTS 2 paired style diffusion with adversarial WavLM discriminators</td>
+<td><strong>StyleTTS 2</strong> (MIT) is the direct architectural ancestor of <code>Kokoro-82M</code></td>
+</tr>
+<tr>
+<td><strong>Alignment-Guided OT-CFM</strong></td>
+<td><strong>Voicebox</strong> (<code>2306.15687</code>) &amp; <strong>Matcha-TTS</strong> (<code>2309.03199</code>)</td>
+<td>Voicebox unifies cloning, denoising &amp; editing via binary mask $\mathbf{m}_{\mathrm{bin}}$; Matcha uses RoPE + MAS + 1D U-Net in $2\text{–}10$ steps</td>
+<td>Matcha-TTS (MIT) is the CosyVoice CFM blueprint</td>
+</tr>
+<tr>
+<td><strong>Alignment-Free Padded OT-CFM</strong></td>
+<td><strong>E2-TTS</strong> (<code>2406.18009</code>) &amp; <strong>DiTTo-TTS</strong> (<code>2406.11427</code>)</td>
+<td>Drops G2P and explicit duration aligners via <code>&lt;pad&gt;</code>-aligned Mel spans or scalable latent DiTs learning alignment implicitly</td>
+<td>Anchors alignment-free DiT-TTS scaling</td>
+</tr>
+<tr>
+<td><strong>Alignment-Free Padded OT-CFM</strong></td>
+<td><strong>F5-TTS</strong> (<code>2410.06885</code>) &amp; <strong>MegaTTS 3</strong> (<code>2502.18924</code>)</td>
+<td>F5-TTS pairs ConvNeXt V2 + DiT + zero-training <strong>Sway Sampling</strong>; MegaTTS 3 uses WaveVAE Latent DiT + <strong>multi-condition CFG</strong></td>
+<td>Note F5-TTS weights inherit Emilia <strong>CC-BY-NC-4.0</strong> (<code>L05</code>)</td>
+</tr>
+<tr>
+<td><strong>Ultra-Fast Edge Flow Matching</strong></td>
+<td><strong>ZipVoice</strong> (<code>2506.13053</code>) &amp; <strong>Supertonic-3</strong> (<code>2503.23108</code>)</td>
+<td>ZipVoice (123M Zipformer) runs $30\times$ faster than DiT; Supertonic (44M–99M G2P-free 44.1 kHz ONNX) runs real-time on mobile CPU</td>
+<td>ZipVoice weights <code>L05</code>; Supertonic is MIT code vs. <strong>BigScience Open RAIL-M</strong> weights (<code>L22</code>)</td>
+</tr>
+<tr>
+<td><strong>Masked &amp; Block Discrete Diffusion</strong></td>
+<td><strong>SoundStorm</strong> (<code>2305.09636</code>), <strong>MaskGCT</strong> (<code>2409.00750</code>) &amp; <strong>Chatterbox-Flash</strong> (<code>2605.30748</code>)</td>
+<td>SoundStorm &amp; MaskGCT unmask discrete tokens on cosine schedules; Chatterbox-Flash adds <strong>Prior-Calibrated Block Diffusion</strong> atop archived MIT Chatterbox (PerTh watermark)</td>
+<td>MaskGCT needs no explicit aligner; Chatterbox-Flash hits <code>1.96%</code> EN WER in 8 steps (streaming <code>1.73%</code>)</td>
+</tr>
+<tr>
+<td><strong>Diffusion-Free Edge</strong></td>
+<td><strong>Kokoro-82M</strong> (Apache-2.0, <code>2306.07691</code> / <code>2203.02395</code>)</td>
+<td>82M StyleTTS 2 + ISTFTNet vocoder; zero diffusion or ODE steps</td>
+<td>Far faster than real time on pure CPU; clean commercial edge baseline</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-6-2-3">6.2.3 Zero-Skip Derivations: Masked OT-CFM, Euler vs. Midpoint Convergence Order, Sway Sampling Domain, and CFG Overshoot</h3>
 <p>Following global conventions <code>N2</code> and <code>N5</code>, continuous flow time is $\tau \in [0, 1]$ and CFG scale is $w_{\mathrm{cfg}}$ ($w_{\mathrm{cfg}}=0$ unconditional, $w_{\mathrm{cfg}}=1$ standard conditional, $w_{\mathrm{cfg}}>1$ extrapolated guidance).</p>
 <h4 id="sec-1-2">1. Masked OT-CFM Speech Infilling Objective and Gradient Verification</h4>
@@ -539,7 +734,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <p>In <code>E06-07</code> ($N=8$), the first step tightens from uniform $0.125$ to $\mathbf{0.01921}$, nodes inside $\tau \lt  0.30$ double from $28.57\%$ to $\mathbf{57.14\%}$, and 8-step Euler error on an early-branching multimodal field drops by <strong>$\mathbf{7.04\%}$</strong> ($0.36503 \to 0.33934$).</p>
 <p><strong>Degenerate-limit check</strong>: At $s = 0$, $f_{\mathrm{sway}}(u; 0) \equiv u$ recovers the uniform grid; for $s \lt  -1$, the derivative turns negative at $u=0$, causing illegal time reversal.</p>
 <h4 id="sec-4">4. CFG Extrapolation, Multi-Condition Decoupling, and Formant Overshoot Distortion</h4>
-<p>Under global notation <code>N5</code>, inference extrapolates conditional and unconditional velocities linearly:</p>
+<p>Under global notation <code>N5</code>, classifier-free guidance (Ho &amp; Salimans, <code>arXiv:2207.12598</code>) extrapolates conditional and unconditional velocities linearly at inference:</p>
 <p id="eq-6-15" class="equation-anchor">$$\tilde{\mathbf{v}}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = (1 - w_{\mathrm{cfg}})\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\bigl(\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) - \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)\bigr) \tag{6-15}$$</p>
 <blockquote>
 <p><strong>Cross-Repository Parameter Conversion</strong>: Several open codebases (including F5-TTS and Matcha-TTS CLI flag <code>cfg_strength</code>) write $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c + \alpha_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u)$, where $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$. Our sweet spot $w_{\mathrm{cfg}} \in [2.0, 3.0]$ maps directly to <code>cfg_strength</code> $\in [1.0, 2.0]$, and extreme $w_{\mathrm{cfg}} = 8.0$ maps to <code>cfg_strength</code> $= 7.0$.</p>
@@ -551,24 +746,24 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <ul>
 <li><strong>$w_{\mathrm{cfg}} = 0$ (unconditional)</strong>: endpoint misses the target vowel by $2.6406$, losing lexical intelligibility entirely.</li>
 <li><strong>$w_{\mathrm{cfg}} = 1$ (unguided)</strong>: conditioning ambiguity leaves the endpoint short of target ($0.1933$ error), sounding muffled.</li>
-<li><strong>$w_{\mathrm{cfg}} = 2 \text{--} 3$ (sweet spot)</strong>: extrapolation cancels ambiguity; $w_{\mathrm{cfg}}=2$ plunges error to $\mathbf{0.0179}$, and $w_{\mathrm{cfg}}=3$ gently sharpens formants ($0.1427$ overshoot, zero clipping).</li>
+<li><strong>$w_{\mathrm{cfg}} = 2 \text{–} 3$ (sweet spot)</strong>: extrapolation cancels ambiguity; $w_{\mathrm{cfg}}=2$ plunges error to $\mathbf{0.0179}$, and $w_{\mathrm{cfg}}=3$ gently sharpens formants ($0.1427$ overshoot, zero clipping).</li>
 <li><strong>$w_{\mathrm{cfg}} = 8$ (severe overshoot)</strong>: trajectories burst past physiological formant bounds—error rebounds to $0.4990$, radial overshoot hits $0.4980$, energy inflates $+2.58\ \mathrm{dB}$, and trajectory clipping hits $\mathbf{47.06\%}$, producing harsh metallic saturation.</li>
 </ul>
 <h4 id="sec-5">5. Conceptual Preview: MaskGCT Parallel Cosine Unmasking (Full Discrete Diffusion in Chapter 15)</h4>
 <p>Across $R$ iterations on a length-$L$ discrete sequence, MaskGCT applies cosine mask ratio $\gamma(r/R) = \cos(\frac{\pi}{2}\frac{r}{R})$ ($r=1,\dots,R$). In <code>E06-09</code> ($L=100,\ R=8$), the first two rounds commit just $2 + 6 = \mathbf{8}$ highest-confidence skeleton tokens, whereas the final two rounds fill $18 + 20 = \mathbf{38}$ acoustic detail tokens in parallel—slowly locking global prosody before accelerating local detail to prevent early errors from snowballing.</p>
 <h3 id="sec-6-2-4">6.2.4 Visual Guide, Shared-Gain CFG Audition, and Quantitative Leaderboards (Seed-TTS-Eval / EmergentTTS-Eval / TTSDS2)</h3>
 <p>Connect the numerical curves, listening clips, and public leaderboards through the three figures and audition table below:</p>
-<figure id="fig-31" class="book-figure"><a class="figure-original" href="../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png" title="Open full-size figure"><img alt="Figure 31: Euler vs. Midpoint convergence order and Sway Sampling low-NFE gains on the 2D OT-CFM formant flow field" src="../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png" /></a><figcaption>Figure 31: Euler vs. Midpoint convergence order and Sway Sampling low-NFE gains on the 2D OT-CFM formant flow field</figcaption></figure>
-<figure id="fig-32" class="book-figure"><a class="figure-original" href="../figures_en/fig32_ch06_cfg_formant_overshoot.png" title="Open full-size figure"><img alt="Figure 32: Formant trajectory overshoot, energy inflation, and clipping distortion across CFG scales from 0 to 8" src="../figures_en/fig32_ch06_cfg_formant_overshoot.png" /></a><figcaption>Figure 32: Formant trajectory overshoot, energy inflation, and clipping distortion across CFG scales from 0 to 8</figcaption></figure>
+<figure id="fig-31" class="book-figure"><a class="figure-original" href="../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png" title="Open full-size figure"><img alt="Figure 31: Endpoint ODE integration error across vector fields and few-step distillation, plus CFG-free distillation chunk-latency reduction" src="../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png" /></a><figcaption>Figure 31: Endpoint ODE integration error across vector fields and few-step distillation, plus CFG-free distillation chunk-latency reduction</figcaption></figure>
+<figure id="fig-32" class="book-figure"><a class="figure-original" href="../figures_en/fig32_ch06_cfg_formant_overshoot.png" title="Open full-size figure"><img alt="Figure 32: Guided log-spectral formant amplification, high-frequency ripple, and distortion-alignment trade-off across CFG scales 1 to 8" src="../figures_en/fig32_ch06_cfg_formant_overshoot.png" /></a><figcaption>Figure 32: Guided log-spectral formant amplification, high-frequency ripple, and distortion-alignment trade-off across CFG scales 1 to 8</figcaption></figure>
 <figure id="fig-33" class="book-figure"><a class="figure-original" href="../figures_en/fig33_ch06_seed_tts_frontier.png" title="Open full-size figure"><img alt="Figure 33: Seed-TTS-Eval zero-shot voice cloning Pareto frontier comparing intelligibility and speaker similarity" src="../figures_en/fig33_ch06_seed_tts_frontier.png" /></a><figcaption>Figure 33: Seed-TTS-Eval zero-shot voice cloning Pareto frontier comparing intelligibility and speaker similarity</figcaption></figure>
 <ul>
-<li><strong><a class="fig-ref" href="#fig-31">Figure 31</a></strong> contrasts Euler slope $-1$ against Midpoint slope $-2$ on log-log axes (left) and shows how Sway Sampling front-loads nodes near $\tau \approx 0$ to lower 8-step error (right).</li>
-<li><strong><a class="fig-ref" href="#fig-32">Figure 32</a></strong> tracks trajectories relative to target formant centers: $w_{\mathrm{cfg}}=1$ falls short, $w_{\mathrm{cfg}}=2\text{--}3$ hits the bullseye, and $w_{\mathrm{cfg}}=8$ breaks past the red physiological envelope into clipping.</li>
+<li><strong><a class="fig-ref" href="#fig-31">Figure 31</a></strong> contrasts curved-diffusion Euler (slope $-1$), Midpoint (slope $-2$), straight-path OT-CFM, and few-step distillation error on log-log axes (left), and quantifies how CFG-free distillation compresses per-chunk acoustic decoding latency (right).</li>
+<li><strong><a class="fig-ref" href="#fig-32">Figure 32</a></strong> compares guided log-spectral envelopes across $w_{\mathrm{cfg}} \in \{1.0, 2.0, 5.0, 8.0\}$ (left)—flat contrast at $w_{\mathrm{cfg}}=1$, crisp formants below saturation at $w_{\mathrm{cfg}}=2$, and severe ripple overshoot at $w_{\mathrm{cfg}}=5\text{–}8$—alongside the distortion-versus-alignment trade-off (right).</li>
 </ul>
 <blockquote>
 <p><strong>Audition Note (Group B: CFG Overshoot Comparison, Shared Export Gain <code>0.9565</code>)</strong>: Lower playback volume before listening. These three $16\ \mathrm{kHz}$ mono WAVs are rendered by <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> directly from <code>cfg_overshoot_probe</code>, <strong>strictly sharing a single export gain <code>0.9565</code> (no per-file peak normalization)</strong> so the loudness surge and clipping at $w_{\mathrm{cfg}}=8$ remain audible:</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Listening Clip () / RMS Loudness (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Listening Clip () / RMS Loudness (dBFS))"><table>
 <thead>
 <tr>
 <th scope="col">Listening Clip ($16\ \mathrm{kHz},\ 2.40\ \mathrm{s}$)</th>
@@ -610,14 +805,13 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 </tr>
 </tbody>
 </table></div>
-<p>Next inspect <strong><a class="fig-ref" href="#fig-33">Figure 33</a></strong> and the three benchmark tables below, organized under our <strong>eight-element reporting discipline</strong>. Note that <code>Seed-TTS-Eval</code> scripts across papers occasionally vary slightly in punctuation cleaning or prompt trimming (primary sources are cited per row), and <strong>this December 2026 snapshot captures a public cross-section; full live leaderboards reside in Chapter 13</strong>.</p>
-<h4 id="h4-quantitative-table-6a-seed-tts-eval-">Quantitative Table 6A: Seed-TTS-Eval Zero-Shot Voice Cloning Matrix (2025–2026 Primary Sources)</h4>
+<p>Next inspect <strong><a class="fig-ref" href="#fig-33">Figure 33</a></strong> and the compact Pareto anchors below, organized under our <strong>eight-element reporting discipline</strong>. Exhaustive live matrices (including Fish Audio S2 multilingual splits, Kyutai Pocket TTS CPU benchmarks, and full license tables) live in <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="13_evaluation-benchmarks-selection.html#sec-13-4">Chapter 13 §13.4</a>:</p>
+<h4 id="h4-quantitative-table-6a-seed-tts-eval-">Quantitative Table 6A: Seed-TTS-Eval Zero-Shot Voice Cloning Pareto Anchors (2025–2026 Primary Sources)</h4>
 <ul>
-<li><strong>Dataset &amp; Splits</strong>: <code>Seed-TTS-Eval</code>, comprising <code>test-en</code> (Common Voice EN), <code>test-zh</code> (DiDiSpeech ZH), and challenging Mandarin tongue-twisters <code>test-hard</code>.</li>
-<li><strong>Acoustic &amp; Referee Protocol</strong>: Single-clip zero-shot voice cloning; ASR referees <code>Whisper-large-v3</code> (EN WER %, $\downarrow$) and <code>Paraformer-zh</code> (ZH CER %, $\downarrow$); <code>SIM-o</code> is cosine similarity via fine-tuned <code>WavLM-large</code> against <strong>original reference audio</strong> ($0\text{--}1$, $\uparrow$).</li>
-<li><strong>Baseline &amp; Provenance</strong>: Row 1 reports human ground-truth ceiling; unreported cells are explicitly marked <code>N/A</code>.</li>
+<li><strong>Dataset &amp; Splits</strong>: <code>Seed-TTS-Eval</code>, comprising <code>test-en</code> (Common Voice EN), <code>test-zh</code> (DiDiSpeech ZH), and challenging Mandarin tongue-twisters <code>test-hard</code>. Because clean read speech is near saturation (below human GT), 2026 audits pair it with <strong>CV3-Eval</strong> (<code>2505.17589</code>, 9+ languages and dialects in the wild) and <strong>InstructTTSEval</strong> (<code>arXiv:2506.16381</code>, 6,000 hierarchical EN/ZH natural-language style cases).</li>
+<li><strong>Acoustic &amp; Referee Protocol</strong>: Single-clip zero-shot cloning; ASR referees <code>Whisper-large-v3</code> (EN WER %, $\downarrow$) and <code>Paraformer-zh</code> (ZH CER %, $\downarrow$); <code>SIM-o</code> is cosine similarity via fine-tuned <code>WavLM-large</code> against <strong>original reference audio</strong> ($0\text{–}1$, $\uparrow$); unreported cells are marked <code>N/A</code>.</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Model / Open)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model / Open)"><table>
 <thead>
 <tr>
 <th scope="col">Model</th>
@@ -629,8 +823,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <th scope="col"><code>test-zh</code> CER $\downarrow$</th>
 <th scope="col"><code>test-zh</code> SIM-o $\uparrow$</th>
 <th scope="col"><code>test-hard</code> CER $\downarrow$</th>
-<th scope="col"><code>test-hard</code> SIM-o $\uparrow$</th>
-<th scope="col">Primary Source</th>
+<th scope="col">Primary Source &amp; License Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -644,7 +837,6 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td>$1.26\%$</td>
 <td>$0.755$</td>
 <td><code>N/A</code></td>
-<td><code>N/A</code></td>
 <td>Seed-TTS-Eval official</td>
 </tr>
 <tr>
@@ -657,7 +849,6 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td>$1.12\%$</td>
 <td><strong>$0.796$</strong></td>
 <td>$7.59\%$</td>
-<td><strong>$0.776$</strong></td>
 <td><code>2406.02430</code> / <code>2601.15621</code></td>
 </tr>
 <tr>
@@ -670,47 +861,43 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td>$0.83\%$</td>
 <td>$0.783$</td>
 <td><code>N/A</code></td>
-<td><code>N/A</code></td>
 <td><code>2505.07916</code> / <code>2601.15621</code> Tab. 5</td>
+</tr>
+<tr>
+<td><strong>Voxtral-4B-TTS</strong></td>
+<td>Yes</td>
+<td>$4.0\ \mathrm{B}$</td>
+<td>AR sem + flow acoustics</td>
+<td><strong>$1.23\%$</strong></td>
+<td>$0.628$</td>
+<td><code>N/A</code></td>
+<td><code>N/A</code></td>
+<td><code>N/A</code></td>
+<td><code>2603.25551</code> Tab. 4 (<strong>CC-BY-NC <code>L03</code></strong>)</td>
 </tr>
 <tr>
 <td><strong>Qwen3-TTS-12Hz-1.7B</strong></td>
 <td>Yes</td>
 <td>$1.7\ \mathrm{B}$</td>
 <td>Dual-track 12.5Hz AR</td>
-<td><strong>$1.24\%$</strong></td>
-<td><code>N/A</code> (leads 10-lang Tab. 6)</td>
+<td>$1.24\%$</td>
+<td><code>N/A</code></td>
 <td>$0.77\%$</td>
 <td><code>N/A</code></td>
 <td><code>N/A</code></td>
-<td><code>N/A</code></td>
-<td><code>2601.15621</code> Tab. 5</td>
+<td><code>2601.15621</code> Tab. 5 (<strong>Apache-2.0</strong>)</td>
 </tr>
 <tr>
 <td><strong>CosyVoice 3</strong> (RL)</td>
 <td>Yes</td>
-<td>$0.5\text{--}1.5\ \mathrm{B}$</td>
+<td>$0.5\text{–}1.5\ \mathrm{B}$</td>
 <td>AR LLM + Causal CFM</td>
-<td>$1.45\%$ (Tab. 5); $2.02\%$ (0.5B)</td>
-<td>$0.718$ (0.5B) / $0.720$ (1.5B)</td>
+<td>$1.45\%$ (Tab. 5); $2.22\%$ (1.5B)</td>
+<td>$0.720$</td>
 <td><strong>$0.71\%$</strong> (Tab. 5); $1.12\%$ (1.5B)</td>
-<td>$0.780\text{--}0.781$</td>
-<td><strong>$5.83\%$</strong> (1.5B); $5.44\%$ (0.5B paper RL)</td>
-<td>$0.758$</td>
-<td><code>2505.17589</code> / <code>2601.15621</code> / VoxCPM repo</td>
-</tr>
-<tr>
-<td><strong>CosyVoice 2</strong></td>
-<td>Yes</td>
-<td>$0.5\ \mathrm{B}$</td>
-<td>AR LLM + Chunk-Causal CFM</td>
-<td>$2.57\%$</td>
-<td>$0.659$</td>
-<td>$1.45\%$</td>
-<td>$0.757$</td>
-<td>$6.83\%$</td>
-<td>$0.724$</td>
-<td><code>2412.10117</code> / ModelScope</td>
+<td>$0.781$</td>
+<td><strong>$5.83\%$</strong></td>
+<td><code>2505.17589</code> / <code>2601.15621</code> (<strong>Apache-2.0</strong>)</td>
 </tr>
 <tr>
 <td><strong>IndexTTS 2</strong></td>
@@ -722,47 +909,31 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td>$1.03\%$</td>
 <td>$0.765$</td>
 <td>$7.12\%$</td>
-<td>$0.755$</td>
-<td><code>2506.21619</code> / ModelScope</td>
-</tr>
-<tr>
-<td><strong>FireRedTTS-2</strong></td>
-<td>Yes</td>
-<td>Undisclosed</td>
-<td>12.5Hz Interleaved AR</td>
-<td>$1.95\%$</td>
-<td><code>N/A</code></td>
-<td>$1.14\%$</td>
-<td><code>N/A</code></td>
-<td><code>N/A</code></td>
-<td><code>N/A</code></td>
-<td><code>2601.15621</code> Tab. 5</td>
-</tr>
-<tr>
-<td><strong>Spark-TTS</strong></td>
-<td>Yes</td>
-<td>$0.5\ \mathrm{B}$</td>
-<td>Single-stream BiCodec AR</td>
-<td>$1.98\%$</td>
-<td>$0.573$</td>
-<td>$1.20\%$</td>
-<td>$0.660$</td>
-<td><code>N/A</code></td>
-<td><code>N/A</code></td>
-<td><code>2503.01710</code> / <code>2601.15621</code></td>
+<td><code>2506.21619</code> (commercial terms <code>L10</code>)</td>
 </tr>
 <tr>
 <td><strong>F5-TTS</strong></td>
 <td>Yes</td>
 <td>$0.3\ \mathrm{B}$</td>
 <td>NAR DiT + OT-CFM</td>
-<td>$1.83\%$ (<code>2601</code>) / $2.00\%$</td>
+<td>$1.83\%$</td>
 <td>$0.647$</td>
-<td>$1.56\%$ (<code>2601</code>) / $1.52\%$</td>
+<td>$1.56\%$</td>
 <td>$0.741$</td>
 <td>$8.67\%$</td>
-<td>$0.713$</td>
-<td><code>2410.06885</code> / <code>2601.15621</code></td>
+<td><code>2410.06885</code> (Emilia NC weights <code>L05</code>)</td>
+</tr>
+<tr>
+<td><strong>Chatterbox-Flash</strong></td>
+<td>Yes</td>
+<td>$0.5\ \mathrm{B}$</td>
+<td>Block diffusion (8-step)</td>
+<td>$1.96\%$ (stream $1.73\%$)</td>
+<td>$0.704$</td>
+<td><code>N/A</code></td>
+<td><code>N/A</code></td>
+<td><code>N/A</code></td>
+<td><code>2605.30748</code> Tab. 1–2 (MIT lineage)</td>
 </tr>
 <tr>
 <td><strong>MaskGCT</strong></td>
@@ -773,7 +944,6 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td>$0.714$</td>
 <td>$2.27\%$</td>
 <td>$0.774$</td>
-<td><code>N/A</code></td>
 <td><code>N/A</code></td>
 <td><code>2409.00750</code> / <code>2601.15621</code></td>
 </tr>
@@ -787,8 +957,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td>$0.97\%$</td>
 <td>$0.795$</td>
 <td>$8.13\%$</td>
-<td><code>N/A</code></td>
-<td><code>2606.06928</code> official repo</td>
+<td><code>2606.06928</code> (<strong>Apache-2.0</strong>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -843,7 +1012,7 @@ P_{\mathrm{masked}}(k)
 <p>On a 6-syllable classifier head, when unconstrained Softmax assigns its highest logit ($3.6$) to invalid syllable index 4, it leaks <strong>$74.85\%$</strong> probability onto an illegal pronunciation and mispredicts; applying the candidate mask in <a class="eq-ref" href="#eq-6-18">Eq. (6-18)</a> strictly zeroes illegal mass and selects legal candidate <code>háng</code> (index 2).</p>
 <p>Still, newly coined brand names, rare surnames, or classical readings (such as <em>Chóngqīng Tech</em> requiring <em>chóng</em> and <em>Zhǎnglín Studio</em> requiring <em>zhǎng</em>) can defeat any statistical or LLM G2P. Production engines like CosyVoice 3 and IndexTTS therefore support <strong>hybrid grapheme + inline pinyin/CMU phoneme inpainting</strong>: operators annotate text locally with inline brackets (e.g., <code>[chóng]</code> and <code>[zhǎng]</code> in <code>E06-13</code>), keeping screen display text intact while overriding exact target phoneme slots without retraining weights.</p>
 <h3 id="sec-6-3-4">6.3.4 Visual Guide and End-to-End Cleaning Verification</h3>
-<figure id="fig-108" class="book-figure"><a class="figure-original" href="../figures_en/fig108_concept_pre_tts_text_hygiene.png" title="Open full-size figure"><img alt="Figure 108: Three-layer pre-TTS text hygiene pipeline combining spoken alignment, forbidden_tokens masking, NSW normalization, and polyphone inpainting" src="../figures_en/fig108_concept_pre_tts_text_hygiene.png" /></a><figcaption>Figure 108: Three-layer pre-TTS text hygiene pipeline combining spoken alignment, forbidden_tokens masking, NSW normalization, and polyphone inpainting</figcaption></figure>
+<figure id="fig-108" class="book-figure"><a class="figure-original" href="../figures_en/fig108_concept_pre_tts_text_hygiene.png" title="Open full-size figure"><img alt="Figure 108: Four-stage pre-TTS text hygiene pipeline combining spoken alignment, forbidden_tokens masking, NSW normalization, and polyphone inpainting" src="../figures_en/fig108_concept_pre_tts_text_hygiene.png" /></a><figcaption>Figure 108: Four-stage pre-TTS text hygiene pipeline combining spoken alignment, forbidden_tokens masking, NSW normalization, and polyphone inpainting</figcaption></figure>
 <p>Trace the end-to-end pipeline in <strong><a class="fig-ref" href="#fig-108">Figure 108</a></strong>: LLM output first passes the decoding-time <code>forbidden_tokens</code> gate, then streaming cleanup and NSW verbalization, and finally <code>g2pW</code> plus inline phoneme overrides before reaching the acoustic model. In <code>E06-10</code>, cleaning a realistic LLM response mixing headings, bold markup, version <code>v2.5</code>, percentage <code>15.5%</code>, USD/CNY currency, Markdown tables, bare URLs, and Python code eliminates all <strong>$23$ unpronounceable visual symbols</strong> down to <strong>$0$</strong> ($100\%$ removal) while expanding <code>2026-12-07</code> and <code>v2.5</code> smoothly into spoken date and version strings.</p>
 <h3 id="sec-6-3-5">6.3.5 Failure Boundary</h3>
 <blockquote>
@@ -854,13 +1023,14 @@ P_{\mathrm{masked}}(k)
 <p>Once a synthesizer speaks clearly, matches a voice, and avoids reading markup aloud, human-grade communication depends on four higher-order capabilities: <strong>disentangled emotional paralinguistics</strong>, <strong>natural multi-speaker podcast turns</strong>, <strong>seamless local speech editing</strong>, and—in the reverse direction for education and vocal coaching—<strong>automatic pronunciation and singing assessment</strong>.</p>
 <h3 id="sec-6-4-1">6.4.1 Physical and Information-Theoretic Intuition: How Acoustic Disentanglement Keeps "Who," "What," and "How" Separate</h3>
 <p>Standard zero-shot cloning bundles timbre, intonation, emotion, and speaking rate into one acoustic prompt, entangling every factor: transferring excited intonation from a reference clip accidentally imports that stranger's voice onto your gentle customer-service persona. <strong>Factorized representation</strong> partitions latent speech into orthogonal drawers—<strong>linguistic content, prosody/emotion, speaker timbre, and fine acoustic detail</strong>—so editing the emotion drawer leaves the speaker drawer untouched.</p>
-<p>Landmark <strong>NaturalSpeech 3</strong> (Microsoft, <code>arXiv:2403.03100</code>) built <strong>FACodec</strong> using targeted supervision bottlenecks (phonemes for content, $f_0$/energy for prosody, speaker ID for timbre) reinforced by <strong>gradient reversal layers</strong> to suppress cross-attribute leakage, paired with factorized diffusion. To audit disentanglement quantitatively, compute the normalized cross-correlation Frobenius norm and linear ridge-regression $R^2$ across standardized content ($\tilde{\mathbf{Z}}_c$), prosody ($\tilde{\mathbf{Z}}_p$), and speaker ($\tilde{\mathbf{Z}}_s$) matrices:</p>
+<p>Representative <strong>NaturalSpeech 3</strong> (Microsoft, <code>arXiv:2403.03100</code>) built <strong>FACodec</strong> using targeted supervision bottlenecks (phonemes for content, $f_0$/energy for prosody, speaker ID for timbre) reinforced by <strong>gradient reversal layers</strong> to suppress cross-attribute leakage, paired with factorized diffusion.</p>
+<p>Extending this direction without dense supervision, <strong>Vevo</strong> (Zhang et al., ICLR 2025, <code>arXiv:2502.07243</code>) and <strong>Vevo2</strong> (<code>arXiv:2508.16332</code>) apply self-supervised codebook bottlenecks to disentangle content, style, and timbre for unified TTS, voice conversion, and notation-free singing (Emilia-lineage <strong>CC-BY-NC-4.0</strong> weights). To audit disentanglement quantitatively, compute the normalized cross-correlation Frobenius norm and linear ridge-regression $R^2$ across standardized content ($\tilde{\mathbf{Z}}_c$), prosody ($\tilde{\mathbf{Z}}_p$), and speaker ($\tilde{\mathbf{Z}}_s$) matrices:</p>
 <p id="eq-6-19" class="equation-anchor">$$\|\mathbf{R}_{ab}\|_F^{\mathrm{norm}} = \frac{1}{\sqrt{d_a d_b}}\left\|\frac{1}{N}\tilde{\mathbf{Z}}_a^\top \tilde{\mathbf{Z}}_b\right\|_F \in [0, 1], \qquad R^2(a \to b) = 1 - \frac{\|\tilde{\mathbf{Z}}_b - \tilde{\mathbf{Z}}_a \hat{\mathbf{W}}_{a\to b}\|_F^2}{\|\tilde{\mathbf{Z}}_b\|_F^2} \tag{6-19}$$</p>
 <p>In <code>E06-14</code>, tightly coupled representations exhibit $0.3741$ mean cross-correlation norm, letting linear probes predict $R^2 = \mathbf{75.90\%}$ of prosody/timbre variance from content alone. Orthogonal factorization drops cross-subspace $R^2$ to $\mathbf{3.81\%}$ (a <strong>$94.98\%$</strong> leakage cut), underpinning IndexTTS 2's mix-and-match timbre-emotion cloning.</p>
 <blockquote>
-<p><strong>Audition Note (Group A: Paralinguistic Emotion Control, Shared Export Gain <code>0.8712</code>)</strong>: Lower playback volume first. Rendered by <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> with an identical four-vowel phonetic skeleton while varying only $f_0$ contour, speaking rate, spectral tilt, and breathiness, these clips <strong>share a single export gain <code>0.8712</code></strong> to preserve the genuine loudness drop of low-arousal sadness:</p>
+<p><strong>Audition Note (Group A: Paralinguistic Emotion Control, Shared Export Gain <code>0.8712</code>)</strong>: Lower playback volume first. Rendered by <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> with an identical four-vowel phonetic skeleton while varying only $f_0$ contour, speaking rate, spectral tilt, and $1{,}200\ \mathrm{Hz}$ low-pass breathiness, these clips <strong>share a single export gain <code>0.8712</code></strong> to preserve the genuine loudness drop of low-arousal sadness:</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Listening Clip () / Duration / Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Listening Clip () / Duration / Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Listening Clip ($16\ \mathrm{kHz}$)</th>
@@ -878,7 +1048,7 @@ P_{\mathrm{masked}}(k)
 <td>$148\ \mathrm{Hz}$</td>
 <td>$-13.869$</td>
 <td>$-3.567$</td>
-<td>Neutral baseline: gentle final declination, balanced formant brightness</td>
+<td>Neutral baseline: gentle final declination, balanced formant brightness (centroid $1{,}743.8\ \mathrm{Hz}$)</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav">ch06_prosody_happy_high_f0.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_happy_high_f0.wav" src="../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav">Use the WAV link above to download.</audio></td>
@@ -886,20 +1056,20 @@ P_{\mathrm{masked}}(k)
 <td>$228\ \mathrm{Hz}$</td>
 <td>$-11.386$</td>
 <td>$-1.412$</td>
-<td>High-arousal happy: elevated pitch, wide melodic contour, bright louder voice</td>
+<td>High-arousal happy: elevated pitch, wide melodic contour, bright louder voice (centroid $1{,}748.4\ \mathrm{Hz}$)</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav">ch06_prosody_sad_slow.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_sad_slow.wav" src="../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav">Use the WAV link above to download.</audio></td>
 <td>$3.20\ \mathrm{s}$ / $0.75\times$</td>
 <td>$108\ \mathrm{Hz}$</td>
-<td>$-17.437$</td>
-<td>$-5.031$</td>
-<td>Low-arousal sad: low flat pitch, slow pacing, darker and softer voice</td>
+<td>$-17.499$</td>
+<td>$-5.467$</td>
+<td>Low-arousal sad: low flat pitch, slow pacing, 1200 Hz low-pass breathiness dropping spectral centroid to $975.4\ \mathrm{Hz}$, darker and softer</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-6-4-2">6.4.2 Multi-Speaker Dialogue and Podcast Synthesis: Turn Overlap, Floor Transfer Offset, and Cross-Turn Pitch Entrainment</h3>
-<p>Stitching isolated single-sentence TTS clips with $500\ \mathrm{ms}$ silence gaps sounds robotic within three seconds. Genuine human dialogue obeys three acoustic laws: <strong>asymmetric Floor Transfer Offset (FTO)</strong> (natural handoffs around $150\text{--}250\ \mathrm{ms}$, while backchannels and barge-ins produce <strong>negative FTO overlaps</strong>), <strong>inline non-verbal cues</strong> (laughter, sighs, coughs), and <strong>cross-turn prosodic entrainment</strong>, where Speaker 2 subtly shifts pitch and tempo toward Speaker 1's preceding turn.</p>
+<p>Stitching isolated single-sentence TTS clips with $500\ \mathrm{ms}$ silence gaps sounds robotic within three seconds. Genuine human dialogue obeys three acoustic laws: <strong>asymmetric Floor Transfer Offset (FTO)</strong> (natural handoffs around $150\text{–}250\ \mathrm{ms}$, while backchannels and barge-ins produce <strong>negative FTO overlaps</strong>), <strong>inline non-verbal cues</strong> (laughter, sighs, coughs), and <strong>cross-turn prosodic entrainment</strong>, where Speaker 2 subtly shifts pitch and tempo toward Speaker 1's preceding turn.</p>
 <p>Recent multi-speaker dialogue engines model full multi-turn scripts and audio history jointly inside one sequence:</p>
 <ul>
 <li><strong>Sesame CSM</strong> (split-RVQ Mimi + two-level Llama AR): conditions each reply on multi-turn text and audio token history so tone and pacing flow naturally from prior dialogue context.</li>
@@ -912,33 +1082,43 @@ P_{\mathrm{masked}}(k)
 <p>In <code>E06-15</code>, scheduling a four-turn podcast (S1 base $135\ \mathrm{Hz}$, S2 base $215\ \mathrm{Hz}$, $\alpha_{\mathrm{ent}} = 0.25$) with a $-700\ \mathrm{ms}$ backchannel and $-260\ \mathrm{ms}$ interruption gives $831.4\ \mathrm{ms}$ of overlap across $7{,}146.1\ \mathrm{ms}$ (<strong>$11.63\%$</strong>), smoothly entraining pitch to $195.0\ \mathrm{Hz}$ and $150.0\ \mathrm{Hz}$ while preserving $45\ \mathrm{Hz}$ separation.</p>
 <figure id="fig-109" class="book-figure"><a class="figure-original" href="../figures_en/fig109_concept_podcast_dialogue_prosody.png" title="Open full-size figure"><img alt="Figure 109: Multi-speaker dialogue and podcast FTO positive/negative overlap scheduling and cross-turn pitch entrainment" src="../figures_en/fig109_concept_podcast_dialogue_prosody.png" /></a><figcaption>Figure 109: Multi-speaker dialogue and podcast FTO positive/negative overlap scheduling and cross-turn pitch entrainment</figcaption></figure>
 <p>In <strong><a class="fig-ref" href="#fig-109">Figure 109</a></strong>, watch the shaded overlap bands between the two speaker tracks: stitched single-turn TTS has zero shaded overlap and stiff pitch jumps, whereas unified dialogue models exhibit natural negative-FTO overlap on backchannels and smooth interactive pitch curves.</p>
-<h3 id="sec-6-4-3">6.4.3 Zero-Shot Voice Conversion and Text-Guided Speech Editing (VoiceCraft / SSR-Speech / FreeVC / OpenVoice)</h3>
-<p>Studio workflows frequently require changing just two words inside a recording or swapping voice timbre while keeping an actor's exact performance rhythm:</p>
+<h3 id="sec-6-4-3">6.4.3 Zero-Shot Voice Conversion and Text-Guided Speech Editing (Vevo / Seed-VC / Step-Audio-EditX / VoiceCraft)</h3>
+<p>Studio workflows frequently require changing just two words inside a recording or swapping voice timbre and emotion while keeping an actor's exact performance rhythm:</p>
 <ul>
-<li><strong>Zero-shot Voice Conversion (VC)</strong>: preserves source content and prosody while replacing timbre. <strong>FreeVC</strong> (<code>arXiv:2210.15418</code>) strips source timbre via a WavLM bottleneck and spectrogram resizing; <strong>OpenVoice</strong> (<code>arXiv:2312.01479</code>) decouples a style-controlled base from an invertible tone-color converter for instant cross-lingual conversion; <strong>Seed-VC</strong> pairs Whisper content features, CAMPPlus speaker embeddings, and conditional flow matching for low-latency speech and singing conversion.</li>
-<li><strong>Text-guided Zero-Shot Speech Editing</strong>: Strict left-to-right causal AR models cannot see acoustic context to the right of an edited span, leaving jarring pitch seams at the right boundary. <strong>VoiceCraft</strong> (Peng et al., <code>arXiv:2403.16973</code>) resolves this via <strong>Token Rearrangement</strong>: splitting codec grid $\mathbf{C}_{0:T}$ into left context $\mathbf{L} = \mathbf{C}_{0:a}$, target edit span $\mathbf{E} = \mathbf{C}_{a:b}$, and right context $\mathbf{R} = \mathbf{C}_{b:T}$, then moving the edit span to the end before decoding:</li>
+<li><strong>Zero-shot Voice Conversion (VC)</strong>: preserves source content and prosody while replacing timbre. <strong>FreeVC</strong> (<code>arXiv:2210.15418</code>) strips source timbre via a WavLM bottleneck and spectrogram resizing; <strong>kNN-VC</strong> (Baas et al., <code>arXiv:2305.18975</code>, MIT) provides a minimalist training-free baseline replacing WavLM Layer-6 frames with $k$-nearest target frames before HiFi-GAN; <strong>OpenVoice</strong> (<code>arXiv:2312.01479</code>) decouples an invertible tone-color converter for cross-lingual conversion; and <strong>Vevo / Vevo2</strong> (<code>arXiv:2502.07243</code>, <code>arXiv:2508.16332</code>) unify accent, style, speech, and singing imitation via self-supervised bottlenecks. <strong>Seed-VC</strong> (Liu, <code>arXiv:2411.09943</code>) pairs Diffusion Transformers with conditional flow matching for low-latency speech and singing VC—<strong>critical commercial warning (<code>L23</code>)</strong>: <code>Plachtaa/seed-vc</code> uses <strong><code>GPL-3.0</code> strong copyleft</strong>, so linking or bundling it into proprietary software triggers share-alike obligations unless strictly process-isolated or replaced.</li>
+<li><strong>Text-guided and Instruction-based Speech Editing</strong>: Strict left-to-right causal AR models cannot see acoustic context to the right of an edited span, leaving jarring pitch seams at the right boundary. <strong>VoiceCraft</strong> (Peng et al., <code>arXiv:2403.16973</code>; note its pretrained weights use <strong>CPML non-commercial licensing <code>L24</code></strong>) resolves this via <strong>Token Rearrangement</strong>: splitting codec grid $\mathbf{C}_{0:T}$ into left context $\mathbf{L} = \mathbf{C}_{0:a}$, target edit span $\mathbf{E} = \mathbf{C}_{a:b}$, and right context $\mathbf{R} = \mathbf{C}_{b:T}$, then moving the edit span to the end before decoding:</li>
 </ul>
 <p id="eq-6-21" class="equation-anchor">$$\tilde{\mathbf{C}}_{\mathrm{VC}} = \bigl[\,\mathbf{L},\; \langle\mathrm{MASK}\rangle,\; \mathbf{R},\; \langle\mathrm{MASK}\rangle,\; \mathbf{E}_{\mathrm{new}},\; \langle\mathrm{END}\rangle\,\bigr] \tag{6-21}$$</p>
 <p>A <strong>purely causal AR Transformer</strong> generating variable-length $\mathbf{E}_{\mathrm{new}}$ at the end now attends to both complete $\mathbf{L}$ and $\mathbf{R}$. Re-inserting $\mathbf{E}_{\mathrm{new}}$ back into $[\mathbf{L},\, \mathbf{E}_{\mathrm{new}},\, \mathbf{R}]$ leaves unedited spans bit-exact (<code>E06-16</code> verifies bidirectional visibility and lossless round-trip on a 10-frame grid).</p>
-<p>Follow-up <strong>SSR-Speech</strong> (<code>arXiv:2409.07556</code>) adds inference-time CFG and an <strong>embedded watermarking codec</strong> for smoother transitions and provenance tracking (watermarking and forgery localization live in Chapter 16). Singing synthesis models such as shallow-diffusion <strong>DiffSinger</strong> (<code>2105.02446</code>) and full-song engines <strong>YuE</strong> (<code>2503.08638</code>) and <strong>ACE-Step</strong> (<code>2506.00045</code>) are covered in Chapter 8.</p>
+<p>Follow-up editors extend boundary smoothness and expressive control. <strong>FluentEditor / FluentEditor2</strong> (<code>arXiv:2309.11725</code>, <code>arXiv:2410.03719</code>) explicitly enforce multi-scale acoustic and global prosody consistency across edit seams, while <strong>SSR-Speech</strong> (<code>arXiv:2409.07556</code>) adds inference-time CFG and an embedded watermarking codec for provenance tracking (see Chapter 16).</p>
+<p>For high-level paralinguistic editing, <strong>Step-Audio-EditX</strong> (Yan et al., <code>arXiv:2511.03601</code>, <strong>Apache-2.0</strong>) trains a 3B audio LLM with large-margin synthetic RL to iteratively edit emotion, speaking style, pace, and vocal bursts from natural-language prompts without external style embeddings. Singing synthesis (<strong>DiffSinger</strong> <code>2105.02446</code>) and full-song models (<strong>YuE2</strong>, <strong>ACE-Step 1.5</strong>) live in Chapter 8.</p>
 <h3 id="sec-6-4-4">6.4.4 [★★ Advanced] Computer-Assisted Pronunciation Training (CAPT): Segmentation-Free CTC-GOP, Diagnostic LLMs, and Singing Assessment</h3>
 <blockquote>
-<p><strong>Advanced Track Scope</strong>: Targeted at language-learning (CAPT) and vocal-assessment researchers. On a first pass through core TTS engineering, skip straight to §6.5.</p>
+<p><strong>ASR↔TTS Closed-Loop Bridge &amp; Advanced Scope</strong>: Algorithmically, pronunciation scoring is a <strong>forced-alignment diagnostic</strong> built directly on the CTC forward–backward lattice from <a href="05_asr-translation-speaker.html#sec-5-1">Chapter 5 §§5.1–5.2</a>. Placing it at the close of Chapter 6 unites human learner coaching and automated TTS pronunciation/polyphone verification under the exact same acoustic metric; on a first pass through core TTS engineering, skip straight to §6.5.</p>
 </blockquote>
 <p>The mirror task of speech generation is <strong>grading how accurately a learner pronounced an utterance</strong>. Classical <strong>Goodness of Pronunciation (GOP)</strong> relies on an HMM or forced aligner to carve learner speech into hard phoneme boundaries $[t_1, t_2)$, then computes the mean log-posterior margin of target phoneme $p$ against the best competing phoneme per frame:</p>
 <p id="eq-6-22" class="equation-anchor">$$\mathrm{GOP}_{\mathrm{FA}}(p;\, t_1, t_2) = \frac{1}{t_2 - t_1}\sum_{t=t_1}^{t_2-1}\left(\ln P(p \mid \mathbf{x}_t) - \max_{q \in \mathcal{V}} \ln P(q \mid \mathbf{x}_t)\right) \le 0 \tag{6-22}$$</p>
 <h4 id="sec-1-4">1. Forced-Alignment Pitfalls and Zero-Skip Derivation of Segmentation-Free CTC-GOP (<code>GOP-SF</code>)</h4>
 <p><a class="eq-ref" href="#eq-6-22">Eq. (6-22)</a> has a fatal flaw: <strong>forced-alignment boundaries $[t_1, t_2)$ drift most severely precisely when a learner mispronounces or varies tempo</strong>. Shifting a window by just one or two frames contaminates a correctly spoken phoneme with neighbor frames, crashing $\mathrm{GOP}_{\mathrm{FA}}$ into a false failure. Moreover, modern CTC encoders emit spiky posteriors dominated by blanks $\varnothing$, rendering classical frame averaging unreliable.</p>
-<p>Cao et al. (IEEE TASLP 2025, <code>arXiv:2507.16838</code>) proposed <strong>Segmentation-Free GOP (<code>GOP-SF</code>)</strong>, eliminating hard boundaries altogether. Using Chapter 0's blank-interleaved sequence $\mathbf{y}' = (\varnothing, y_0, \varnothing, \dots, y_{U-1}, \varnothing)$ (length $S = 2U+1$) and log-emissions $\ell_{t, k} = \ln P(k \mid \mathbf{x}_t)$, define log-space forward variables $\alpha_t(s)$ and emission-excluding backward variables $\beta_t(s)$:</p>
+<p>Cao et al. (IEEE TASLP 2025, <code>arXiv:2507.16838</code>) proposed <strong>Segmentation-Free GOP (<code>GOP-SF</code>)</strong>, eliminating hard boundaries altogether. Using Chapter 0's blank-interleaved sequence $\mathbf{y}' = (\varnothing, y_0, \varnothing, \dots, y_{U-1}, \varnothing)$ (length $S = 2U+1$) and log-emissions $\ell_{t, k} = \ln P(k \mid \mathbf{x}_t)$, define log-space forward variables $\alpha_t(s)$ and emission-excluding backward variables $\beta_t(s)$ (out-of-bounds states evaluate to $-\infty$, never log-space $0 = \ln 1$):</p>
 <p id="eq-6-23" class="equation-anchor">$$\begin{aligned}
-\alpha_t(s) &= \ell_{t, y'_s} + \mathrm{logsumexp}\!\Bigl(\alpha_{t-1}(s),\; \alpha_{t-1}(s-1),\; \mathbb{I}[y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}]\,\alpha_{t-1}(s-2)\Bigr), \\
-\beta_t(s) &= \mathrm{logsumexp}\!\Bigl(\beta_{t+1}(s) + \ell_{t+1, y'_s},\; \beta_{t+1}(s+1) + \ell_{t+1, y'_{s+1}},\; \mathbb{I}[y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s]\,(\beta_{t+1}(s+2) + \ell_{t+1, y'_{s+2}})\Bigr)
+\alpha_t(s) &= \ell_{t, y'_s} + \mathrm{logsumexp}\!\Bigl(\alpha_{t-1}(s),\; \alpha_{t-1}(s-1),\; a_{t-1}^{\mathrm{skip}}(s)\Bigr), \\
+\beta_t(s) &= \mathrm{logsumexp}\!\Bigl(\beta_{t+1}(s) + \ell_{t+1, y'_s},\; \beta_{t+1}(s+1) + \ell_{t+1, y'_{s+1}},\; b_{t+1}^{\mathrm{skip}}(s)\Bigr), \\
+a_{t-1}^{\mathrm{skip}}(s) &= \begin{cases}
+\alpha_{t-1}(s-2), & \text{if } s \ge 2 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}, \\
+-\infty, & \text{otherwise},
+\end{cases} \\
+b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
+\beta_{t+1}(s+2) + \ell_{t+1, y'_{s+2}}, & \text{if } s \le S-3 \wedge y'_{s+2} \ne \varnothing \wedge y'_{s+2} \ne y'_s, \\
+-\infty, & \text{otherwise}.
+\end{cases}
 \end{aligned} \tag{6-23}$$</p>
 <p>At every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over <strong>all valid alignments</strong> without locking any frame boundary.</p>
 <p>To score slot $u$ in canonical sequence $\mathbf{y} = (y_0, \dots, y_{U-1})$, substitute slot $u$ with every competing non-blank phoneme $q \in \mathcal{V}$ to form $\mathbf{y}_{u \leftarrow q}$, evaluate each exact CTC marginal $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$, and define <strong>segmentation-free <code>GOP-SF</code></strong> (and its max-competitor variant <code>GOP-SF-max</code>):</p>
 <p id="eq-6-24" class="equation-anchor">$$\begin{aligned}
-\mathrm{GOP}_{\mathrm{SF}}(u;\, \mathbf{y}, \mathbf{X}) &= \ln \frac{P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})}{\sum_{q \in \mathcal{V}} P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})} = \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \mathrm{logsumexp}_{q \in \mathcal{V}}\!\left(\ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})\right) \le 0, \\
-\mathrm{GOP}_{\mathrm{SF\text{-}max}}(u;\, \mathbf{y}, \mathbf{X}) &= \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \max_{q \in \mathcal{V}} \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X}) \le 0
+&\mathrm{GOP}_{\mathrm{SF}}(u;\, \mathbf{y}, \mathbf{X}) = \ln \frac{P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})}{\sum_{q \in \mathcal{V}} P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})} \\
+&\qquad = \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \mathrm{logsumexp}_{q \in \mathcal{V}}\!\left(\ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})\right) \le 0, \\
+&\mathrm{GOP}_{\mathrm{SF\text{-}max}}(u;\, \mathbf{y}, \mathbf{X}) = \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \max_{q \in \mathcal{V}} \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X}) \le 0
 \end{aligned} \tag{6-24}$$</p>
 <p><strong>Degenerate-limit and falsifiable checks</strong>:</p>
 <ol>
@@ -953,7 +1133,7 @@ P_{\mathrm{masked}}(k)
 <li><strong>Case C (correct phonemes, <code>/k/</code> stretched 1 frame shifting <code>/ae/</code> to <code>[3, 4]</code>)</strong>: using stale window <code>[2, 4)</code> crashes classical $\mathrm{GOP}_{\mathrm{FA}}$ from $0.0$ to <strong>$\mathbf{-1.5102}$</strong> (false alarm), while segmentation-free $\mathrm{GOP}_{\mathrm{SF}}$ holds rock-steady at <strong>$\mathbf{-0.00994}$</strong>.</li>
 </ul>
 <figure id="fig-34" class="book-figure"><a class="figure-original" href="../figures_en/fig34_ch06_capt_gop_scoring.png" title="Open full-size figure"><img alt="Figure 34: Comparison of forced-alignment GOP and segmentation-free CTC-GOP across canonical, substituted, and boundary-shifted speech" src="../figures_en/fig34_ch06_capt_gop_scoring.png" /></a><figcaption>Figure 34: Comparison of forced-alignment GOP and segmentation-free CTC-GOP across canonical, substituted, and boundary-shifted speech</figcaption></figure>
-<p>In <strong><a class="fig-ref" href="#fig-34">Figure 34</a></strong>, focus on the rightmost "1-frame boundary shift" bars: classical $\mathrm{GOP}_{\mathrm{FA}}$ dives deep negative into a false alarm, whereas <code>GOP-SF</code> stays anchored near zero, visually demonstrating marginalized alignment robustness.</p>
+<p>In <strong><a class="fig-ref" href="#fig-34">Figure 34</a></strong>, the left panel maps framewise phoneme posteriors and mispronunciation hotspots, while the right panel contrasts per-phoneme GOP scores: a $+1$-frame alignment shift drives classical $\mathrm{GOP}_{\mathrm{FA}}$ into false rejections on correct phonemes, whereas marginalized <code>GOP-SF</code> stays anchored near zero.</p>
 <h4 id="sec-2-4">2. Zero-Shot Diagnostic LLMs (<code>TextPA</code>) and Automatic Singing Quality Assessment (<code>VocalCritic</code> / <code>VocalVerse</code>)</h4>
 <p>Scalar GOP scores tell students a phoneme lost points, not whether tongue height or breath support caused the error. Recent CAPT and automatic singing quality assessment (SQA) systems therefore target <strong>interpretable multi-dimensional feedback</strong>:</p>
 <ul>
@@ -963,14 +1143,14 @@ P_{\mathrm{masked}}(k)
 </ul>
 <h3 id="sec-6-4-5">6.4.5 Failure Boundary</h3>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{--}15$ minutes without long-context anchors. Meanwhile, segmentation-free <code>GOP-SF</code> eliminates boundary drift at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.</p>
+<p><strong>Failure Boundary</strong>: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{–}15$ minutes without long-context anchors. Meanwhile, segmentation-free <code>GOP-SF</code> eliminates boundary drift at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.</p>
 </blockquote>
 <hr />
 <h2 id="sec-6-5">6.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E06-01 to E06-18)</h2>
 <h3 id="sec-6-5-1">6.5.1 Production TTS Failure Modes and Reward Signal Interfaces (Zero RL Formula Derivation)</h3>
 <p>Supervised training (next-token cross-entropy or flow-matching MSE) teaches local distribution averages, not utterance-level intelligibility, tongue-twister stability, or human naturalness. Flagship systems—including CosyVoice 3 (<code>2505.17589</code>), IndexTTS 2.5 (<code>2601.03888</code>), Seed-TTS (<code>2406.02430</code>), and OpenAudio S1—therefore follow pretraining with RL or differentiable reward alignment (such as DiffRO <code>arXiv:2507.05911</code>, GRPO, and GSPO).</p>
-<p>Respecting our book-wide <strong>Single Source of Truth (SSOT)</strong> boundary, this chapter <strong>omits all RL objectives, policy gradients, and differentiable relaxation derivations</strong> (all algorithms and code live in Chapter 11 §11.4 and Appendix C §21.1). Instead, we specify the <strong>four verifiable reward interfaces TTS exposes upstream</strong> and the <strong>single-metric reward-hacking trap</strong> engineers must guard against:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (TTS Production Failure / Audible Symptom)"><table>
+<p>To keep chapter responsibilities cleanly separated, this chapter <strong>omits RL objectives, policy gradients, and differentiable relaxation derivations</strong> (all algorithms and code live in Chapter 11 §11.4 and Appendix C §21.1). Instead, we specify the <strong>four verifiable reward interfaces TTS exposes upstream</strong> and the <strong>single-metric reward-hacking trap</strong> engineers must guard against:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (TTS Production Failure / Audible Symptom)"><table>
 <thead>
 <tr>
 <th scope="col">TTS Production Failure</th>
@@ -1014,7 +1194,7 @@ P_{\mathrm{masked}}(k)
 <p>Reward interfaces handed to Chapter 11 §11.4 policy optimizers must therefore report <strong>minimum-component guards and anti-hacking constraints</strong> alongside scalar totals so reducing <code>test-hard</code> CER never sacrifices natural voice quality.</p>
 <h3 id="sec-6-5-2">6.5.2 Master Table of Falsifiable One-Sentence Failure Boundaries</h3>
 <p>Before running the 18 zero-GPU exercises, review this quick-reference audit of all five core mechanisms in Chapter 6:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Mechanism Module / Operating Premise)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Mechanism Module / Operating Premise)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism Module</th>
@@ -1051,7 +1231,7 @@ P_{\mathrm{masked}}(k)
 <tr>
 <td><strong>Forced-Alignment GOP vs. <code>GOP-SF</code></strong></td>
 <td>Automated pronunciation training and vocal scoring</td>
-<td>Even a $1\text{--}2$ frame alignment shift crashes classical $\mathrm{GOP}_{\mathrm{FA}}$ into false alarms; unpruned <code>GOP-SF</code> scales linearly with $\lvert\mathcal{V}\rvert$</td>
+<td>Even a $1\text{–}2$ frame alignment shift crashes classical $\mathrm{GOP}_{\mathrm{FA}}$ into false alarms; unpruned <code>GOP-SF</code> scales linearly with $\lvert\mathcal{V}\rvert$</td>
 <td>Deploy segmentation-free <code>GOP-SF</code> with Top-$K$ competitor pruning, paired with diagnostic prompts (<code>TextPA</code> / <code>VocalCritic</code>)</td>
 </tr>
 </tbody>
@@ -1062,7 +1242,7 @@ P_{\mathrm{masked}}(k)
 .venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
 </code></pre>
 <p>The table below organizes all $18$ exercises into two tiers aligned with the chapter sections:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Tier / Exercise IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1088,7 +1268,7 @@ P_{\mathrm{masked}}(k)
 </table></div>
 <p><a id="e06-01"></a></p>
 <h4 id="e06-01-heading">E06-01: AR TTS Stepwise Entropy Spikes, Loop Collapse, and Repetition-Aware Sampling</h4>
-<p><strong>Problem</strong>: On a 12-step AR TTS rollout over vocabulary $V = 16$, steps $0\text{--}3$ decode cleanly (top probability $0.72$), step $4$ suffers alignment slip (top probability $0.14$), and steps $5\text{--}11$ lock into a 2-cycle loop <code>(5, 6)</code> (top probability $0.96$). Using <a class="eq-ref" href="#eq-6-4">Eqs. (6-4)</a> and <code>(6-6)</code>: (1) compute $\ln V$, representative step entropies, and flagged steps; (2) quantify repetition-aware hard masking on twice-repeated token <code>1</code>.</p>
+<p><strong>Problem</strong>: On a 12-step AR TTS rollout over vocabulary $V = 16$, steps $0\text{–}3$ decode cleanly (top probability $0.72$), step $4$ suffers alignment slip (top probability $0.14$), and steps $5\text{–}11$ lock into a 2-cycle loop <code>(5, 6)</code> (top probability $0.96$). Using Eqs. <a class="eq-ref" href="#eq-6-4">(6-4)</a> and <a class="eq-ref" href="#eq-6-6">(6-6)</a>: (1) compute $\ln V$, representative step entropies, and flagged steps; (2) quantify repetition-aware hard masking on twice-repeated token <code>1</code>.</p>
 <p><strong>Reference Answer</strong>: Evaluating stepwise Shannon entropy and repetition-aware logit masking:</p>
 <ul>
 <li><strong>Three-regime entropy signature</strong>: Maximum entropy is $\ln 16 = 2.7726\ \mathrm{nats}$. Healthy step $0$ sits at $1.3512\ \mathrm{nats}$; step $4$ spikes to $2.7339\ \mathrm{nats}$ ($98.6\%$ of $\ln V$), flagging spike step <code>[4]</code>; step $8$ collapses to $0.2763\ \mathrm{nats}$ under 2-gram cycling, flagging high-confidence loop steps <code>[8, 9, 10, 11]</code>.</li>
@@ -1107,7 +1287,7 @@ P_{\mathrm{masked}}(k)
 <p>Engineering takeaway: Attention-cursor probes detect both skipped words and sustained stalls in milliseconds without invoking an external ASR verifier.</p>
 <p><a id="e06-03"></a></p>
 <h4 id="e06-03-heading">E06-03: In-Context Continuation Versus Global Speaker Prefix Arithmetic</h4>
-<p><strong>Problem</strong>: Given $15$ prompt text tokens, $20$ target text tokens, $5.0\ \mathrm{s}$ prompt audio, and $4.0\ \mathrm{s}$ target audio, apply <a class="eq-ref" href="#eq-6-1">Eqs. (6-1)</a>–<code>(6-3)</code> to compute: (1) concatenated total steps at $75\ \mathrm{Hz}$, $25\ \mathrm{Hz}$, and $12.5\ \mathrm{Hz}$, plus the $75\ \mathrm{Hz}$ prompt ratio and $75$-to-$12.5\ \mathrm{Hz}$ speedup; (2) step count and quadratic attention savings from a $32$-token global speaker prefix at $12.5\ \mathrm{Hz}$.</p>
+<p><strong>Problem</strong>: Given $15$ prompt text tokens, $20$ target text tokens, $5.0\ \mathrm{s}$ prompt audio, and $4.0\ \mathrm{s}$ target audio, apply Eqs. <a class="eq-ref" href="#eq-6-1">(6-1)</a>–<a class="eq-ref" href="#eq-6-3">(6-3)</a> to compute: (1) concatenated total steps at $75\ \mathrm{Hz}$, $25\ \mathrm{Hz}$, and $12.5\ \mathrm{Hz}$, plus the $75\ \mathrm{Hz}$ prompt ratio and $75$-to-$12.5\ \mathrm{Hz}$ speedup; (2) step count and quadratic attention savings from a $32$-token global speaker prefix at $12.5\ \mathrm{Hz}$.</p>
 <p><strong>Reference Answer</strong>: Converting durations into discrete frame counts and summing sequence lengths:</p>
 <ul>
 <li><strong>Frame-rate reduction</strong>: Total concatenated steps equal $15 + 20 + 375 + 300 = 710$ at $75\ \mathrm{Hz}$ ($54.93\%$ prompt overhead), $260$ at $25\ \mathrm{Hz}$, and $15 + 20 + 62 + 50 = 147$ at $12.5\ \mathrm{Hz}$—a $4.83\times$ sequence compression.</li>
@@ -1125,7 +1305,7 @@ P_{\mathrm{masked}}(k)
 <p>Engineering takeaway: Algorithmic text and lookahead buffering—not vocoder FLOPs—usually dominate live TTFA, making chunk-1 causal architectures essential for voice agents.</p>
 <p><a id="e06-05"></a></p>
 <h4 id="e06-05-heading">E06-05: Masked OT-CFM Straight Path and Speech-Infilling Gradient Check</h4>
-<p><strong>Problem</strong>: On a 4-frame, 2D feature sequence with infilling mask $[0, 0, 1, 1]$ ($\sigma_{\min} = 10^{-4}$), frame 2 has $\mathbf{x}_0 = [0.2, -0.6]^\top$ and $\mathbf{x}_1 = [1.4, 0.8]^\top$. Using <a class="eq-ref" href="#eq-6-9">Eqs. (6-9)</a> and <code>(6-10)</code>: (1) compute $\psi_{0.5}$ and exact velocity $\mathbf{u}$ on frame 2; (2) evaluate masked loss and prompt-perturbation invariance; (3) check active analytic gradient against central finite differences.</p>
+<p><strong>Problem</strong>: On a 4-frame, 2D feature sequence with infilling mask $[0, 0, 1, 1]$ ($\sigma_{\min} = 10^{-4}$), frame 2 has $\mathbf{x}_0 = [0.2, -0.6]^\top$ and $\mathbf{x}_1 = [1.4, 0.8]^\top$. Using Eqs. <a class="eq-ref" href="#eq-6-9">(6-9)</a> and <a class="eq-ref" href="#eq-6-10">(6-10)</a>: (1) compute $\psi_{0.5}$ and exact velocity $\mathbf{u}$ on frame 2; (2) evaluate masked loss and prompt-perturbation invariance; (3) check active analytic gradient against central finite differences.</p>
 <p><strong>Reference Answer</strong>: Evaluating the linear OT conditional path and masked MSE objective:</p>
 <ul>
 <li><strong>Path and velocity</strong>: At $\tau = 0.5$, $\psi_{0.5} = [0.80001, 0.09997]^\top$ with constant velocity $\mathbf{u} = [1.20002, 1.39994]^\top$.</li>
@@ -1135,7 +1315,7 @@ P_{\mathrm{masked}}(k)
 <p>Engineering takeaway: Masked OT-CFM combines straight transport trajectories with zero-waste prompt conditioning, focusing all training capacity strictly on target frames.</p>
 <p><a id="e06-06"></a></p>
 <h4 id="e06-06-heading">E06-06: Euler Versus Midpoint Order and Iso-NFE Audit on Curved 2D Formant Flow</h4>
-<p><strong>Problem</strong>: Integrate a curved 4-vowel GMM marginal OT-CFM velocity field (Eqs. <code>6-11</code>, <code>6-12</code>) with Euler and RK2 Midpoint over $N \in \{8, 16, 32\}$ steps against a $1{,}024$-step reference. Compute: (1) endpoint RMSEs and empirical convergence orders from $N = 16 \to 32$; (2) iso-compute accuracy at $\mathrm{NFE} = 32$ (under 2-pass CFG) comparing $N = 8$ Midpoint to $N = 16$ Euler.</p>
+<p><strong>Problem</strong>: Integrate a curved 4-vowel GMM marginal OT-CFM velocity field (Eqs. <a class="eq-ref" href="#eq-6-11">(6-11)</a> and <a class="eq-ref" href="#eq-6-12">(6-12)</a>) with Euler and RK2 Midpoint over $N \in \{8, 16, 32\}$ steps against a $1{,}024$-step reference. Compute: (1) endpoint RMSEs and empirical convergence orders from $N = 16 \to 32$; (2) iso-compute accuracy at $\mathrm{NFE} = 32$ (under 2-pass CFG) comparing $N = 8$ Midpoint to $N = 16$ Euler.</p>
 <p><strong>Reference Answer</strong>: Comparing endpoint root-mean-square errors across step counts:</p>
 <ul>
 <li><strong>First-order Euler</strong>: RMSEs decrease as $0.135961$ ($N=8$), $0.070153$ ($N=16$), and $0.035787$ ($N=32$), yielding empirical order $\log_2(0.070153 / 0.035787) = 0.971$.</li>
@@ -1154,10 +1334,10 @@ P_{\mathrm{masked}}(k)
 <p>Engineering takeaway: Phoneme identity and coarse alignment bifurcate early in flow time; Sway Sampling concentrates steps where curvature peaks at zero compute overhead.</p>
 <p><a id="e06-08"></a></p>
 <h4 id="e06-08-heading">E06-08: CFG Guidance Sweep and MegaTTS 3 Multi-Condition CFG</h4>
-<p><strong>Problem</strong>: (1) Sweep $w_{\mathrm{cfg}} \in \{0, 1, 2, 3, 5, 8\}$ on a blurry-conditional 2D formant flow (Eq. <code>6-15</code>), reporting target distance, radial overshoot, energy gain, and clipping fraction. (2) Given $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$, $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing) = [1.0, -0.4]^\top$, and $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\mathbf{c}_{\mathrm{spk}}) = [1.3, -0.9]^\top$, evaluate <a class="eq-ref" href="#eq-6-16">Eq. (6-16)</a> at $w_{\mathrm{txt}} = 2.0, w_{\mathrm{spk}} = 3.0$.</p>
+<p><strong>Problem</strong>: (1) Sweep $w_{\mathrm{cfg}} \in \{0, 1, 2, 3, 5, 8\}$ on a blurry-conditional 2D formant flow (<a class="eq-ref" href="#eq-6-15">Eq. (6-15)</a>), reporting target distance, radial overshoot, energy gain, and clipping fraction. (2) Given $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$, $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing) = [1.0, -0.4]^\top$, and $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\mathbf{c}_{\mathrm{spk}}) = [1.3, -0.9]^\top$, evaluate <a class="eq-ref" href="#eq-6-16">Eq. (6-16)</a> at $w_{\mathrm{txt}} = 2.0, w_{\mathrm{spk}} = 3.0$.</p>
 <p><strong>Reference Answer</strong>: Tracing the U-shaped CFG accuracy curve and decoupled multi-condition update:</p>
 <ul>
-<li><strong>U-shaped error &amp; overshoot</strong>: Distance starts high at $w = 0$ ($2.6406$) and $w = 1$ ($0.1933$), hits its sweet spot at $w = 2$ ($0.0179$), rebounds at $w = 3$ ($0.1434$, overshoot $0.1427$), and degrades severely at $w = 8$ (distance $0.4990$, overshoot $0.4980$, energy $+2.58\ \mathrm{dB}$, $47.06\%$ clipping).</li>
+<li><strong>U-shaped error &amp; overshoot</strong>: Distance starts high at $w_{\mathrm{cfg}} = 0$ ($2.6406$) and $w_{\mathrm{cfg}} = 1$ ($0.1933$), hits its sweet spot at $w_{\mathrm{cfg}} = 2$ ($0.0179$), rebounds at $w_{\mathrm{cfg}} = 3$ ($0.1434$, overshoot $0.1427$), and degrades severely at $w_{\mathrm{cfg}} = 8$ (distance $0.4990$, overshoot $0.4980$, energy $+2.58\ \mathrm{dB}$, $47.06\%$ clipping).</li>
 <li><strong>Multi-condition velocity</strong>: $\tilde{\mathbf{v}} = [0.2, -0.1]^\top + 2.0[0.8, -0.3]^\top + 3.0[0.3, -0.5]^\top = [2.7, -2.2]^\top$.</li>
 </ul>
 <p>Engineering takeaway: Production TTS should hold $w_{\mathrm{cfg}} \in [2.0, 3.0]$ to avoid metallic clipping, adopting multi-condition CFG whenever text clarity and speaker timbre need separate control.</p>
@@ -1181,7 +1361,7 @@ P_{\mathrm{masked}}(k)
 <p>Engineering takeaway: Feeding raw LLM Markdown directly into TTS provokes literal punctuation spelling and alignment spikes; a deterministic pre-TTS hygiene layer is mandatory in voice assistants.</p>
 <p><a id="e06-11"></a></p>
 <h4 id="e06-11-heading">E06-11: Decoding-Time <code>forbidden_tokens</code> Masking and Exact Renormalization</h4>
-<p><strong>Problem</strong>: A 6-token vocabulary holds two spoken words (index $0$ <em>nǐhǎo</em>, index $1$ <em>shìjiè</em>) and four Markdown symbols (<code>**</code>, <code>#</code>, <code>```</code>, <code>|</code>, indices $2\text{--}5$) with logits $[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]$ at temperature $1.0$. Apply <a class="eq-ref" href="#eq-6-17">Eq. (6-17)</a> to mask indices $2\text{--}5$ to $-\infty$, reporting forbidden mass before/after, token $0$'s probability jump, and renormalization identity error.</p>
+<p><strong>Problem</strong>: A 6-token vocabulary holds two spoken words (index $0$ <em>nǐhǎo</em>, index $1$ <em>shìjiè</em>) and four Markdown symbols (<code>**</code>, <code>#</code>, <code>```</code>, <code>|</code>, indices $2\text{–}5$) with logits $[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]$ at temperature $1.0$. Apply <a class="eq-ref" href="#eq-6-17">Eq. (6-17)</a> to mask indices $2\text{–}5$ to $-\infty$, reporting forbidden mass before/after, token $0$'s probability jump, and renormalization identity error.</p>
 <p><strong>Reference Answer</strong>: Comparing raw Softmax against masked conditional renormalization:</p>
 <ul>
 <li><strong>Before masking</strong>: The four Markdown symbols capture $65.532\%$ ($0.65532$) of total probability mass, suppressing spoken token $0$ to $22.255\%$ ($0.22255$).</li>
@@ -1235,11 +1415,11 @@ P_{\mathrm{masked}}(k)
 <p>Engineering takeaway: Token rearrangement lets an unmodified causal autoregressive decoder perform variable-length speech editing with full bidirectional acoustic context.</p>
 <p><a id="e06-17"></a></p>
 <h4 id="e06-17-heading">E06-17: ★ <code>[★★ Advanced]</code> Segmentation-Free <code>GOP-SF</code> Versus Forced-Alignment Shift Robustness</h4>
-<p><strong>Problem</strong>: On 6-frame <code>/k/ /ae/ /t/</code> (<code>[1, 2, 3]</code>, competitor <code>/e/</code> = <code>4</code>), compare three cases: clean alignment, vowel substitution <code>/ae/ -&gt; /e/</code>, and canonical speech shifted right by 1 frame under stale alignment <code>[(1,0,2), (2,2,4), (3,4,6)]</code>. Using <a class="eq-ref" href="#eq-6-22">Eqs. (6-22)</a>–<code>(6-24)</code>, check CTC forward–backward posterior sum error and contrast <code>GOP-SF</code> with $\mathrm{GOP}_{\mathrm{FA}}$.</p>
+<p><strong>Problem</strong>: On 6-frame <code>/k/ /ae/ /t/</code> (<code>[1, 2, 3]</code>, competitor <code>/e/</code> = <code>4</code>), compare three cases: clean alignment, vowel substitution <code>/ae/ → /e/</code>, and canonical speech shifted right by 1 frame under stale alignment <code>[(1,0,2), (2,2,4), (3,4,6)]</code>. Using Eqs. <a class="eq-ref" href="#eq-6-22">(6-22)</a>–<a class="eq-ref" href="#eq-6-24">(6-24)</a>, check CTC forward–backward posterior sum error and contrast <code>GOP-SF</code> with $\mathrm{GOP}_{\mathrm{FA}}$.</p>
 <p><strong>Reference Answer</strong>: Comparing exact CTC marginal log-posterior ratios against hard-window averages:</p>
 <ul>
 <li><strong>Forward–backward check</strong>: Frame state occupation posteriors sum to $1.0$ across all $6$ frames within $2.22 \times 10^{-16}$.</li>
-<li><strong>Clean vs. mispronounced</strong>: Clean speech scores $0.0$ ($\mathrm{GOP}_{\mathrm{FA}}$) and $-0.01029$ (<code>GOP-SF</code>). Substituting <code>/ae/ -&gt; /e/</code> drops <code>GOP-SF</code> to $-4.7633$ and pinpoints phoneme <code>4</code> (<code>/e/</code>).</li>
+<li><strong>Clean vs. mispronounced</strong>: Clean speech scores $0.0$ ($\mathrm{GOP}_{\mathrm{FA}}$) and $-0.01029$ (<code>GOP-SF</code>). Substituting <code>/ae/ → /e/</code> drops <code>GOP-SF</code> to $-4.7633$ and pinpoints phoneme <code>4</code> (<code>/e/</code>).</li>
 <li><strong>Shift robustness</strong>: Under a 1-frame boundary shift on correct speech, classical $\mathrm{GOP}_{\mathrm{FA}}$ crashes to $-1.5102$ (false alarm), whereas <code>GOP-SF</code> holds steady at $-0.00994$.</li>
 </ul>
 <p>Engineering takeaway: Marginalizing over all valid CTC alignments frees pronunciation scoring from brittle forced-alignment boundaries, cleanly separating timing stretch from phoneme errors.</p>
@@ -1255,33 +1435,43 @@ P_{\mathrm{masked}}(k)
 <hr />
 <h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
 <ol>
-<li>Microsoft (2023–2024). <em>VALL-E</em> (<code>arXiv:2301.02111</code>) &amp; <em>VALL-E 2: Human Parity Zero-Shot TTS</em> (<code>arXiv:2406.05370</code>).</li>
-<li>ByteDance Seed (2024). <em>Seed-TTS: A Family of High-Quality Versatile Speech Generation Models</em>. <code>arXiv:2406.02430</code>.</li>
-<li>Alibaba FunAudioLLM (2024–2025). <em>CosyVoice 1 / 2 / 3</em>. <code>arXiv:2407.05407</code>, <code>arXiv:2412.10117</code>, <code>arXiv:2505.17589</code>.</li>
-<li>Alibaba Qwen Team (2026). <em>Qwen3-TTS Technical Report</em>. <code>arXiv:2601.15621</code>.</li>
-<li>SparkAudio (2025). <em>Spark-TTS: Single-Stream Decoupled Speech Tokens</em>. <code>arXiv:2503.01710</code>.</li>
-<li>Bilibili IndexTeam (2025–2026). <em>IndexTTS / IndexTTS 2 / IndexTTS 2.5</em>. <code>arXiv:2502.05512</code>, <code>arXiv:2506.21619</code>, <code>arXiv:2601.03888</code>.</li>
-<li>Xiaohongshu FireRedTeam (2025). <em>FireRedTTS-2: Long-Form Multi-Speaker Conversational TTS</em>. <code>arXiv:2509.02020</code>.</li>
-<li>MiniMax (2025). <em>MiniMax Speech-02: Transcript-Free Zero-Shot TTS</em>. <code>arXiv:2505.07916</code>.</li>
-<li>Lipman et al. (2022). <em>Flow Matching for Generative Modeling</em> (<code>arXiv:2210.02747</code>); Ho &amp; Salimans (2022). <em>Classifier-Free Diffusion Guidance</em> (<code>arXiv:2207.12598</code>).</li>
-<li>Meta FAIR (2023). <em>Voicebox</em> (<code>arXiv:2306.15687</code>); KTH (2023). <em>Matcha-TTS</em> (<code>arXiv:2309.03199</code>).</li>
-<li>Microsoft (2024). <em>E2-TTS</em> (<code>arXiv:2406.18009</code>); SJTU / SWivid (2024). <em>F5-TTS</em> (<code>arXiv:2410.06885</code>).</li>
-<li>CUHK-SZ / Amphion (2024). <em>MaskGCT</em> (<code>arXiv:2409.00750</code>); Xiaomi / k2-fsa (2025). <em>ZipVoice</em> (<code>arXiv:2506.13053</code>).</li>
-<li>ByteDance (2025). <em>MegaTTS 3</em> (<code>arXiv:2502.18924</code>); Microsoft (2024). <em>NaturalSpeech 3 (FACodec)</em> (<code>arXiv:2403.03100</code>).</li>
-<li><em>StyleTTS 2</em> (<code>arXiv:2306.07691</code>) &amp; <em>ISTFTNet</em> (<code>arXiv:2203.02395</code>), architectural foundation of Kokoro-82M.</li>
-<li>Manku, R. R., Tang, Y., Shi, X., Li, M., &amp; Smola, A. (2025). <em>EmergentTTS-Eval</em>. <code>arXiv:2505.23009</code>.</li>
-<li>Minixhofer, C., Klejch, O., &amp; Bell, P. (2025). <em>TTSDS2: Resources and Benchmark for Evaluating Human-Quality TTS</em>. <code>arXiv:2506.19441</code>.</li>
-<li>Thonet et al. (NAVER LABS Europe, EMNLP 2026). <em>Ready to Speak: Aligning LLMs for TTS-Friendly Spoken Generation</em>. <code>arXiv:2609.01246</code>.</li>
-<li>Wong et al. (EMNLP Industry 2025). <em>PolyNorm</em> (<code>arXiv:2511.03080</code>); Chen et al. (2022). <em>g2pW</em> (<code>arXiv:2203.10430</code>).</li>
-<li>Peng et al. (2024). <em>VoiceCraft</em> (<code>arXiv:2403.16973</code>); Wang et al. (2024). <em>SSR-Speech</em> (<code>arXiv:2409.07556</code>).</li>
-<li>Cao et al. (IEEE TASLP 2025). <em>Segmentation-Free Goodness of Pronunciation</em> (<code>arXiv:2507.16838</code>); Chen et al. (2025). <em>TextPA</em> (<code>arXiv:2509.14187</code>).</li>
-<li><em>VocalCritic</em> (<code>arXiv:2512.02523</code>), <em>Sing-MD / VocalVerse</em> (<code>arXiv:2512.06999</code>) &amp; <em>30+ Years Automatic Singing Assessment Survey</em> (<code>arXiv:2601.12153</code>).</li>
-<li>Gao, C., Du, Z., &amp; Zhang, S. (2025). <em>DiffRO: Differentiable Reward Optimization for LLM-Based TTS</em> (full RL derivation in Chapter 11 §11.4). <code>arXiv:2507.05911</code>.</li>
+<li>Wang, C., Chen, S., Wu, Y., et al. (2023). <em>Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers</em> (VALL-E, <code>arXiv:2301.02111</code>); Zhang, Z., Zhou, L., Wang, C., et al. (2023). <em>Speak Foreign Languages with Your Own Voice: Cross-Lingual Neural Codec Language Modeling</em> (VALL-E X, <code>arXiv:2303.03926</code>); Chen, S., Liu, S., Zhou, L., et al. (2024). <em>VALL-E 2: Neural Codec Language Models are Human Parity Zero-Shot Text to Speech Synthesizers</em> (<code>arXiv:2406.05370</code>).</li>
+<li>Anastassiou, P., Chen, J., Chen, J., et al. (ByteDance Seed) (2024). <em>Seed-TTS: A Family of High-Quality Versatile Speech Generation Models</em>. <code>arXiv:2406.02430</code>.</li>
+<li>Du, Z., Chen, Q., Zhang, S., et al. (2024–2025). <em>CosyVoice</em> (<code>arXiv:2407.05407</code>), <em>CosyVoice 2</em> (<code>arXiv:2412.10117</code>), &amp; <em>CosyVoice 3</em> (<code>arXiv:2505.17589</code>).</li>
+<li>Hu, H., Zhu, X., He, T., et al. (Qwen Team) (2026). <em>Qwen3-TTS Technical Report</em> (<code>arXiv:2601.15621</code>); Lin, B., Zhao, B., Wang, B., et al. (2026). <em>StepAudio 3 Gen Technical Report</em> (<code>arXiv:2609.12945</code>).</li>
+<li>Wang, X., Jiang, M., Ma, Z., et al. (SparkAudio) (2025). <em>Spark-TTS: An Efficient LLM-Based Text-to-Speech Model with Single-Stream Decoupled Speech Tokens</em> (<code>arXiv:2503.01710</code>); Casanova, E., Davis, K., Gölge, E., et al. (2024). <em>XTTS: a Massively Multilingual Zero-Shot Text-to-Speech Model</em> (<code>arXiv:2406.04904</code>).</li>
+<li>Deng, W., Zhou, S., Shu, J., et al. (2025). <em>IndexTTS</em> (<code>arXiv:2502.05512</code>); Zhou, S., Zhou, Y., He, Y., et al. (2025). <em>IndexTTS2</em> (<code>arXiv:2506.21619</code>); Li, Y., Zhou, X., Wang, J., et al. (2026). <em>IndexTTS 2.5 Technical Report</em> (<code>arXiv:2601.03888</code>).</li>
+<li>Xie, K., Shen, F., Li, J., et al. (FireRedTeam) (2025). <em>FireRedTTS-2: Towards Long Conversational Speech Generation for Podcast and Chatbot</em> (<code>arXiv:2509.02020</code>); Liao, S., Wang, Y., Li, T., et al. (2024). <em>Fish-Speech</em> (<code>arXiv:2411.01156</code>); Liao, S., Wang, Y., Liu, S., et al. (2026). <em>Fish Audio S2 Technical Report</em> (<code>arXiv:2603.08823</code>); Han, D., Li, S., Liao, S., et al. (2026). <em>Fish Audio Drama 3 Technical Report</em> (<code>arXiv:2610.18010</code>).</li>
+<li>Zhang, B., Guo, C., Yang, G., et al. (2025). <em>MiniMax-Speech: Intrinsic Zero-Shot Text-to-Speech with a Learnable Speaker Encoder</em> (<code>arXiv:2505.07916</code>); Liu, A. H., et al. (Mistral AI) (2026). <em>Voxtral TTS</em> (<code>arXiv:2603.25551</code>).</li>
+<li>Zeghidour, N., Kharitonov, E., Orsini, M., et al. (2025). <em>Streaming Sequence-to-Sequence Learning with Delayed Streams Modeling</em> (Kyutai DSM-TTS, <code>arXiv:2509.08753</code>); Rouard, S., Orsini, M., &amp; Roebel, A. (2025). <em>Continuous Audio Language Models</em> (Pocket TTS / CALM, <code>arXiv:2509.06926</code>).</li>
+<li>Lipman, Y., Chen, R. T. Q., Ben-Hamu, H., et al. (2022). <em>Flow Matching for Generative Modeling</em> (<code>arXiv:2210.02747</code>); Ho, J., &amp; Salimans, T. (2022). <em>Classifier-Free Diffusion Guidance</em> (<code>arXiv:2207.12598</code>).</li>
+<li>Le, M., Vyas, A., Shi, B., et al. (2023). <em>Voicebox: Text-Guided Multilingual Universal Speech Generation at Scale</em> (<code>arXiv:2306.15687</code>); Mehta, S., Tu, R., Beskow, J., et al. (2023). <em>Matcha-TTS: A fast TTS architecture with conditional flow matching</em> (<code>arXiv:2309.03199</code>); Kim, H., Yang, J., Yu, Y., et al. (2025). <em>SupertonicTTS</em> (<code>arXiv:2503.23108</code>).</li>
+<li>Eskimez, S. E., Wang, X., Thakker, M., et al. (2024). <em>E2 TTS: Embarrassingly Easy Fully Non-Autoregressive Zero-Shot TTS</em> (<code>arXiv:2406.18009</code>); Lee, K., Kim, D. W., Kim, J., et al. (2024). <em>DiTTo-TTS</em> (<code>arXiv:2406.11427</code>); Chen, Y., Niu, Z., Ma, Z., et al. (2024). <em>F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</em> (<code>arXiv:2410.06885</code>).</li>
+<li>Borsos, Z., Sharifi, M., Vincent, D., et al. (2023). <em>SoundStorm</em> (<code>arXiv:2305.09636</code>); Wang, Y., Zhan, H., Liu, L., et al. (2024). <em>MaskGCT: Zero-Shot Text-to-Speech with Masked Generative Codec Transformer</em> (<code>arXiv:2409.00750</code>); Seo, D., Park, G., Nam, K., et al. (2026). <em>Chatterbox-Flash: Prior-Calibrated Block Diffusion for Streaming Zero-Shot TTS</em> (<code>arXiv:2605.30748</code>); Zhu, H., Kang, W., Yao, Z., et al. (2025). <em>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching</em> (<code>arXiv:2506.13053</code>).</li>
+<li>Jiang, Z., Ren, Y., Li, R., et al. (2025). <em>MegaTTS 3: Sparse Alignment Enhanced Latent Diffusion Transformer for Zero-Shot Speech Synthesis</em> (<code>arXiv:2502.18924</code>); Shen, K., Ju, Z., Tan, X., et al. (2023). <em>NaturalSpeech 2</em> (<code>arXiv:2304.09116</code>); Ju, Z., Wang, Y., Shen, K., et al. (2024). <em>NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models</em> (FACodec, <code>arXiv:2403.03100</code>).</li>
+<li>Li, Y. A., Han, C., Raghavan, V. S., et al. (2023). <em>StyleTTS 2</em> (<code>arXiv:2306.07691</code>) &amp; Kaneko, T., et al. (2022). <em>iSTFTNet</em> (<code>arXiv:2203.02395</code>), architectural foundation of Kokoro-82M; Meng, L., et al. (2024). <em>MELLE</em> (<code>arXiv:2407.08551</code>); Wang, H., et al. (2025). <em>FELLE</em> (<code>arXiv:2502.11128</code>).</li>
+<li>Manku, R. R., Tang, Y., Shi, X., Li, M., &amp; Smola, A. (2025). <em>EmergentTTS-Eval</em> (<code>arXiv:2505.23009</code>); Minixhofer, C., Klejch, O., &amp; Bell, P. (2025). <em>TTSDS2</em> (<code>arXiv:2506.19441</code>); Huang, K., Tu, Q., Fan, L., et al. (2025). <em>InstructTTSEval</em> (<code>arXiv:2506.16381</code>).</li>
+<li>Thonet, T., Rozen, J., &amp; Besacier, L. (EMNLP 2026). <em>Ready to Speak: Aligning LLMs for TTS-Friendly Text Generation</em>. <code>arXiv:2609.01246</code>.</li>
+<li>Wong, M., Alshehri, A., Kao, S., &amp; He, H. (EMNLP Industry 2025). <em>PolyNorm: Few-Shot LLM-Based Text Normalization for Text-to-Speech</em> (<code>arXiv:2511.03080</code>); Chen, Y.-C., Chang, Y.-C., Chang, Y.-C., &amp; Yeh, Y.-R. (2022). <em>g2pW: A Conditional Weighted Softmax BERT for Polyphone Disambiguation in Mandarin</em> (<code>arXiv:2203.10430</code>).</li>
+<li>Zhang, X., Zhang, X., Peng, K., et al. (2025). <em>Vevo: Controllable Zero-Shot Voice Imitation with Self-Supervised Disentanglement</em> (<code>arXiv:2502.07243</code>); Zhang, X., Zhang, J., Wang, Y., et al. (2025). <em>Vevo2</em> (<code>arXiv:2508.16332</code>); Liu, S. (2024). <em>Zero-shot Voice Conversion with Diffusion Transformers</em> (Seed-VC, <code>arXiv:2411.09943</code>).</li>
+<li>Baas, M., van Niekerk, B., &amp; Kamper, H. (2023). <em>Voice Conversion With Just Nearest Neighbors</em> (kNN-VC, <code>arXiv:2305.18975</code>); Peng, P., Huang, P.-Y., Li, S.-W., et al. (2024). <em>VoiceCraft</em> (<code>arXiv:2403.16973</code>); Wang, H., Yu, M., Hai, J., et al. (2024). <em>SSR-Speech</em> (<code>arXiv:2409.07556</code>); Liu, R., et al. (2023–2024). <em>FluentEditor</em> (<code>arXiv:2309.11725</code>) &amp; <em>FluentEditor2</em> (<code>arXiv:2410.03719</code>); Yan, C., Wu, B., Yang, P., et al. (2025). <em>Step-Audio-EditX Technical Report</em> (<code>arXiv:2511.03601</code>).</li>
+<li>Cao, X., Fan, Z., Svendsen, T., &amp; Salvi, G. (IEEE TASLP 2025). <em>Segmentation-free Goodness of Pronunciation</em> (<code>arXiv:2507.16838</code>); Chen, Y.-W., Ma, M., &amp; Hirschberg, J. (2025). <em>Read to Hear: A Zero-Shot Pronunciation Assessment Using Textual Descriptions and LLMs</em> (TextPA, <code>arXiv:2509.14187</code>).</li>
+<li>Li, X., Wang, Y., Jiang, M., et al. (2025). <em>Generative Multi-modal Feedback for Singing Voice Synthesis Evaluation</em> (VocalCritic, <code>arXiv:2512.02523</code>); Wang, Z., Yuan, R., Geng, Z., et al. (2025). <em>Singing Timbre Popularity Assessment Based on Multimodal Large Foundation Model</em> (Sing-MD / VocalVerse, <code>arXiv:2512.06999</code>); Santos, A. N. dos, &amp; Masiero, B. S. (2026). <em>A Survey on 30+ Years of Automatic Singing Assessment and Singing Information Processing</em> (<code>arXiv:2601.12153</code>); Gao, C., Du, Z., &amp; Zhang, S. (2025). <em>DiffRO</em> (full RL derivation in Chapter 11 §11.4, <code>arXiv:2507.05911</code>).</li>
+<li>Ye, Z., Zhu, X., Chan, C.-M., et al. (2025). <em>Llasa: Scaling Train-Time and Inference-Time Compute for Llama-based Speech Synthesis</em>. <code>arXiv:2502.04128</code>.</li>
+<li>Peng, Z., Yu, J., Wang, W., et al. (2025). <em>VibeVoice Technical Report</em>. <code>arXiv:2508.19205</code>.</li>
+<li>Zhou, Y., Zeng, G., Liu, X., et al. (2026). <em>VoxCPM2 Technical Report</em>. <code>arXiv:2606.06928</code>.</li>
+<li>Cui, J., Xu, B., Wang, C., et al. (2026). <em>MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</em>. <code>arXiv:2604.27393</code>.</li>
+<li>Zhang, L., Tian, Z., Chen, X., et al. (2023). <em>CPPF: A contextual and post-processing-free model for automatic speech recognition</em>. <code>arXiv:2309.07413</code>.</li>
+<li>Zhang, Y., Bartley, T. M., Graterol-Fuenmayor, M., et al. (2023). <em>A Chat About Boring Problems: Studying GPT-based text normalization</em>. <code>arXiv:2309.13426</code>.</li>
+<li>Li, J., Tu, W., &amp; Xiao, L. (2022). <em>FreeVC: Towards High-Quality Text-Free One-Shot Voice Conversion</em>. <code>arXiv:2210.15418</code>.</li>
+<li>Qin, Z., Zhao, W., Yu, X., &amp; Sun, X. (2023). <em>OpenVoice: Versatile Instant Voice Cloning</em>. <code>arXiv:2312.01479</code>.</li>
+<li>Liu, J., Li, C., Ren, Y., et al. (2021). <em>DiffSinger: Singing Voice Synthesis via Shallow Diffusion Mechanism</em>. <code>arXiv:2105.02446</code>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -1291,6 +1481,8 @@ P_{\mathrm{masked}}(k)
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1323,11 +1515,11 @@ P_{\mathrm{masked}}(k)
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1338,6 +1530,44 @@ P_{\mathrm{masked}}(k)
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1372,12 +1602,19 @@ P_{\mathrm{masked}}(k)
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1396,12 +1633,23 @@ P_{\mathrm{masked}}(k)
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1419,6 +1667,60 @@ P_{\mathrm{masked}}(k)
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1428,9 +1730,11 @@ P_{\mathrm{masked}}(k)
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1470,7 +1774,7 @@ P_{\mathrm{masked}}(k)
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1511,21 +1815,48 @@ P_{\mathrm{masked}}(k)
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1544,6 +1875,240 @@ P_{\mathrm{masked}}(k)
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

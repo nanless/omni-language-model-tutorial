@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -249,12 +318,14 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -288,7 +359,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -316,7 +388,7 @@ window.MathJax = {
 <p>Classical acoustic signal processing speaks in sampling theorems, decibels, and short-time Fourier transforms. Deep learning uses strided convolutions, scaled dot-product attention, and rotary positional embeddings. Neural audio codecs introduce residual vector quantization and straight-through estimators, while streaming generation and alignment rely on connectionist temporal classification and optimal-transport flow matching.</p>
 <p>This chapter organizes every mathematical and deep learning prerequisite for the book's core spine in a <strong>strictly linear, zero-forward-dependency order</strong> across four progressive gates: <strong>Gate 1A → Gate 1B → Gate 2a → Gate 2b</strong>. No complex exponential appears before complex phasors are defined, no multi-stream factorization appears before attention and positional embeddings, and multi-codebook autoregression waits until quantization is established.</p>
 <p>The sole starting baseline assumed across the book is undergraduate calculus, basic real linear algebra, elementary probability, and basic Python/NumPy.</p>
-<p>Advanced derivations for reinforcement learning alignment, discrete diffusion Markov chains, contrastive learning and Fréchet Audio Distance, spatial acoustics, and second-order Hessian quantization belong to <strong>Gate 3</strong> in Appendix C (<code>21_appendix-advanced-math.md</code>). Beginners reading Chapters 0–10 for the first time can skip Gate 3 entirely and consult it on demand for Chapters 11–18; global notation conventions and cross-repository tensor-axis mappings live in Appendix A (<code>19_appendix-symbols-math.md</code>).</p>
+<p>Advanced derivations for reinforcement learning alignment, discrete diffusion Markov chains, contrastive learning and Fréchet Audio Distance, spatial acoustics, and second-order Hessian quantization belong to <strong>Gate 3</strong> in Appendix C (<code>21_appendix-advanced-math.md</code>). Beginners reading Chapters 0–10a for the first time can skip Gate 3 entirely and consult it on demand for Chapters 11–18; global notation conventions and cross-repository tensor-axis mappings live in Appendix A (<code>19_appendix-symbols-math.md</code>).</p>
 <blockquote>
 <p><strong>Scope &amp; Reproducibility Note</strong>: This chapter provides 5 pencil-and-paper <strong>Anchor Calculations</strong> (<code>Anchor Calculation 0-1</code> through <code>0-5</code>), 10 quantitative and conceptual figures, and 4 fixed-gain synthetic audition WAV clips. Every numerical example and all 16 zero-GPU exercises (<code>E00-01</code> through <code>E00-16</code>) are deterministically reproduced by the pure-NumPy kernel <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> and exercise runner <a href="../codes/chapters/ch00/chapter00_exercises.py"><code>chapter00_exercises.py</code></a>; the audition WAV files are generated and verified (<code>--check</code>) by <a href="../codes/chapters/ch00/examples/generate_ch00_audio.py"><code>generate_ch00_audio.py</code></a>.</p>
 </blockquote>
@@ -353,7 +425,7 @@ window.MathJax = {
 <td><strong>Gate 2b</strong> (Alignment &amp; Generation)</td>
 <td><a href="#sec-0-4">§0.4</a>–<a href="#sec-0-5">§0.5</a></td>
 <td>CTC blank collapsing &amp; forward–backward DP, multi-stream AR &amp; delay patterns, OT-CFM flow matching, Euler/Midpoint ODE solvers &amp; CFG</td>
-<td>Chapters 4–10 core book spine</td>
+<td>Chapters 4–10, 10a core book spine</td>
 </tr>
 <tr>
 <td><strong>Gate 3</strong> (On-Demand Advanced)</td>
@@ -406,19 +478,19 @@ window.MathJax = {
 <p>Gate 1A is the book's lowest mathematical entry point. It relies exclusively on real algebra, calculus, and discrete probability—no complex numbers and no neural backpropagation appear here.</p>
 <p>Completing this section unlocks the <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, and all of Chapter 1. Begin with <a class="fig-ref" href="#fig-88">Figure 88</a> to orient yourself on how the four gates map onto the rest of the book.</p>
 <figure id="fig-88" class="book-figure"><a class="figure-original" href="../figures_en/fig88_concept_gate_roadmap.png" title="Open full-size figure"><img alt="Figure 88: Four-gate mathematical progression and chapter dependency roadmap" src="../figures_en/fig88_concept_gate_roadmap.png" /></a><figcaption>Figure 88: Four-gate mathematical progression and chapter dependency roadmap</figcaption></figure>
-<p>Trace the bottom-up dependency arrows in <a class="fig-ref" href="#fig-88">Figure 88</a> with three points in mind:</p>
+<p>Trace the left-to-right dependency arrows in <a class="fig-ref" href="#fig-88">Figure 88</a> with three points in mind:</p>
 <ul>
-<li><strong>Directed acyclic topology</strong>: Every gate depends solely on mathematical primitives below it, with zero forward circular references. Gate 1A stays purely real; complex phasors and matrix attention enter only in Gate 1B.</li>
+<li><strong>Directed acyclic topology</strong>: Every gate depends solely on mathematical primitives to its left, with zero forward circular references. Gate 1A stays purely real; complex phasors and matrix attention enter only in Gate 1B.</li>
 <li><strong>Core-spine convergence</strong>: Passing Gates 2a and 2b completes the mathematical toolkit needed for neural codecs, omni-modal backbones, ASR, flow-matching TTS, and full-duplex systems across Chapters 3–10.</li>
-<li><strong>On-demand advanced isolation</strong>: Gate 3 (Appendix C) connects via dashed interfaces to Chapters 11–18, freeing first-time readers from memorizing RL or discrete diffusion formulas up front.</li>
+<li><strong>On-demand advanced isolation</strong>: Gate 3 (Appendix C) sits on the far right with dashed borders and connectors linking to Chapters 11–18, freeing first-time readers from memorizing RL or discrete diffusion formulas up front.</li>
 </ul>
 <h3 id="sec-0-1-1">0.1.1 Sampling Theorem and Nyquist Aliasing Fold-Back</h3>
-<p>A microphone converts continuous acoustic pressure fluctuations over time $t$ into a continuous real-valued signal $x_{\mathrm{c}}(t)$. Digital computers cannot store uncountably many instants; instead, they record amplitude values at uniform intervals $T_s = 1 / f_s$.</p>
+<p>A microphone converts continuous acoustic pressure fluctuations over continuous time $t_{\mathrm{c}}$ into a continuous real-valued signal $x_{\mathrm{c}}(t_{\mathrm{c}})$. Digital computers cannot store uncountably many instants; instead, they record amplitude values at uniform intervals $T_s = 1 / f_s$.</p>
 <p>This yields the discrete sequence $x[n] = x_{\mathrm{c}}(n / f_s)$, where integer $n$ is the sample index and $f_s$ is the <strong>sampling rate</strong> in hertz ($\mathrm{Hz}$).</p>
 <p>Intuitively, capturing the peaks and troughs of a sinusoid without ambiguity requires strictly more than two samples per full cycle. If the sampling interval is too coarse, a high-frequency sinusoid lands on the exact same sample values as a much lower-frequency sinusoid. This irreversible confusion between a true high frequency and a false low frequency is called <strong>aliasing</strong>.</p>
 <p>Consider a tiny hand-worked example. Set $f_s = 4\ \mathrm{Hz}$ and sample two cosines: a $1\ \mathrm{Hz}$ wave $\cos(2\pi \cdot 1 \cdot n/4)$ and a $3\ \mathrm{Hz}$ wave $\cos(2\pi \cdot 3 \cdot n/4)$.</p>
 <p>Evaluating $n = 0, 1, 2, 3$ gives $1, 0, -1, 0$ for the $1\ \mathrm{Hz}$ cosine. For the $3\ \mathrm{Hz}$ cosine, the phases are $0, \frac{3\pi}{2}, 3\pi, \frac{9\pi}{2}$, whose cosines are likewise $1, 0, -1, 0$. Because the discrete sequences match sample for sample, no downstream algorithm can recover the original $3\ \mathrm{Hz}$ tone.</p>
-<p>We now prove the general folding rule entirely in the real domain. Let $x_{\mathrm{c}}(t) = \cos(2\pi f t)$ for $f > 0$, and take any integer $k \in \mathbb{Z}$. For any cosine at frequency $f' = k f_s \pm f$, evaluate its phase at sample times $t = n / f_s$:</p>
+<p>We now prove the general folding rule entirely in the real domain. Let $x_{\mathrm{c}}(t_{\mathrm{c}}) = \cos(2\pi f t_{\mathrm{c}})$ for $f > 0$, and take any integer $k \in \mathbb{Z}$. For any cosine at frequency $f' = k f_s \pm f$, evaluate its phase at sample times $t_{\mathrm{c}} = n / f_s$:</p>
 <p>$$\begin{aligned}
 x'[n] &= \cos\!\left(2\pi (k f_s \pm f)\frac{n}{f_s}\right) \\
 &= \cos\!\left(2\pi k n \pm \frac{2\pi f n}{f_s}\right) \\
@@ -441,35 +513,35 @@ f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \oper
 <p>Inspect <a class="fig-ref" href="#fig-1">Figure 1</a> alongside the companion audio clips below:</p>
 <ul>
 <li><strong>Left panel (sampling and aliasing fold-back)</strong>: Shows how a continuous waveform above Nyquist passes through identical discrete sample dots, appearing in time as a slow envelope and in frequency as a mirror reflection across $f_s / 2$.</li>
-<li><strong>Right panel (PCM bit depth vs. SQNR)</strong>: Illustrates uniform quantization staircase error and the theoretical linear climb of approximately $6.02\ \mathrm{dB}$ per bit derived in the next subsection.</li>
+<li><strong>Right panel (PCM bit depth vs. SQNR)</strong>: Illustrates uniform quantization staircase error and the theoretical linear climb with bit depth $B_{\mathrm{bit}}$ of approximately $6.02\ \mathrm{dB}$ per bit derived in the next subsection.</li>
 </ul>
 <p>To hear <a class="eq-ref" href="#eq-0-1">Eq. (0-1)</a> directly, <strong>lower your playback volume first</strong>, then listen to two fixed shared-gain (<code>0.50</code>, peak $-6.02\ \mathrm{dBFS}$) synthetic clips:</p>
 <ul>
 <li><strong>Clean upward chirp ($16\ \mathrm{kHz}$)</strong>: <a href="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav"><code>ch00_alias_clean_16k.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_clean_16k.wav" src="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav">Use the WAV link above to download.</audio>. Duration $2.0\ \mathrm{s}$, sweeping linearly from $400\ \mathrm{Hz}$ to $3600\ \mathrm{Hz}$—well below the $8\ \mathrm{kHz}$ Nyquist ceiling, heard as a smooth rising pitch.</li>
-<li><strong>Unfiltered $4\times$ decimated chirp ($4\ \mathrm{kHz}$)</strong>: <a href="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav"><code>ch00_alias_folded_4k.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_folded_4k.wav" src="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">Use the WAV link above to download.</audio>. Subsampled directly by keeping every 4th sample. From $0\text{--}1.0\ \mathrm{s}$ pitch rises from $400\ \mathrm{Hz}$ to $2000\ \mathrm{Hz}$; after hitting the Nyquist wall at $t = 1.0\ \mathrm{s}$, pitch unmistakably <strong>folds downward</strong> from $2000\ \mathrm{Hz}$ back to $400\ \mathrm{Hz}$.</li>
+<li><strong>Unfiltered $4\times$ decimated chirp ($4\ \mathrm{kHz}$)</strong>: <a href="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav"><code>ch00_alias_folded_4k.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_folded_4k.wav" src="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">Use the WAV link above to download.</audio>. Subsampled directly by keeping every 4th sample. From $0\text{–}1.0\ \mathrm{s}$ pitch rises from $400\ \mathrm{Hz}$ to $2000\ \mathrm{Hz}$; after hitting the Nyquist wall at $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, pitch unmistakably <strong>folds downward</strong> from $2000\ \mathrm{Hz}$ back to $400\ \mathrm{Hz}$.</li>
 </ul>
 <p><strong>Failure Boundary</strong>: In audio resampling or codec pre-processing, discarding samples without first applying an anti-aliasing low-pass filter below $f_s'/2$ permanently mixes folded high-frequency energy into the speech band; no subsequent denoiser can cleanly separate it.</p>
 <h3 id="sec-0-1-2">0.1.2 Uniform PCM Quantization SNR, Bitrate Arithmetic &amp; Decibel Scale</h3>
 <p>Sampling achieves <strong>time discretization</strong>, leaving each sample amplitude as a continuous real number. Pulse-Code Modulation (PCM) performs <strong>amplitude discretization</strong> by rounding each sample onto a finite staircase of levels.</p>
-<p>Over a full-scale range $[-A_{\max}, +A_{\max}]$, an unbiased uniform $B$-bit quantizer uses $2^B$ levels spaced by step size $\Delta_q = 2 A_{\max} / 2^B = A_{\max} \cdot 2^{1-B}$.</p>
-<p>Provided the signal does not clip, the quantization error $e = \hat{x} - x$ stays inside $[-\Delta_q / 2, +\Delta_q / 2]$. Under the <strong>high-resolution assumption</strong> ($B$ sufficiently large and signal spanning many steps), $e$ is well modeled as zero-mean uniform noise with density $p(e) = 1 / \Delta_q$. Integrating directly gives the quantization noise power $\sigma_e^2$:</p>
+<p>Over a full-scale range $[-A_{\max}, +A_{\max}]$, an unbiased uniform $B_{\mathrm{bit}}$-bit quantizer (global symbol <code>N7</code>, distinct from batch size $B$) uses $2^{B_{\mathrm{bit}}}$ levels spaced by step size $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}} = A_{\max} \cdot 2^{1-B_{\mathrm{bit}}}$.</p>
+<p>Provided the signal does not clip, the quantization error $e = \hat{x} - x$ stays inside $[-\Delta_{\mathrm{pcm}} / 2, +\Delta_{\mathrm{pcm}} / 2]$. Under the <strong>high-resolution assumption</strong> ($B_{\mathrm{bit}}$ sufficiently large and signal spanning many steps), $e$ is well modeled as zero-mean uniform noise with density $p(e) = 1 / \Delta_{\mathrm{pcm}}$. Integrating directly gives the quantization noise power $\sigma_e^2$:</p>
 <p>$$\begin{aligned}
-\sigma_e^2 &= \mathbb{E}[e^2] = \int_{-\Delta_q / 2}^{+\Delta_q / 2} e^2 \cdot \frac{1}{\Delta_q}\,\mathrm{d}e \\
-&= \frac{1}{\Delta_q}\left[\frac{e^3}{3}\right]_{-\Delta_q / 2}^{+\Delta_q / 2}
-= \frac{1}{\Delta_q} \cdot \frac{2(\Delta_q / 2)^3}{3} = \frac{\Delta_q^2}{12}.
+\sigma_e^2 &= \mathbb{E}[e^2] = \int_{-\Delta_{\mathrm{pcm}} / 2}^{+\Delta_{\mathrm{pcm}} / 2} e^2 \cdot \frac{1}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e \\
+&= \frac{1}{\Delta_{\mathrm{pcm}}}\left[\frac{e^3}{3}\right]_{-\Delta_{\mathrm{pcm}} / 2}^{+\Delta_{\mathrm{pcm}} / 2}
+= \frac{1}{\Delta_{\mathrm{pcm}}} \cdot \frac{2(\Delta_{\mathrm{pcm}} / 2)^3}{3} = \frac{\Delta_{\mathrm{pcm}}^2}{12}.
 \end{aligned}$$</p>
-<p>To establish a universal benchmark, substitute a full-scale sinusoid $x(t) = A_{\max}\sin(2\pi f t)$. Its average power over one period is $P_s = \frac{1}{T}\int_0^T A_{\max}^2 \sin^2(2\pi f t)\,\mathrm{d}t = A_{\max}^2 / 2$.</p>
-<p>Dividing $P_s$ by $\sigma_e^2 = \Delta_q^2 / 12 = A_{\max}^2 / (3 \cdot 2^{2B})$ and converting to decibels yields the <strong>full-scale sinusoidal Signal-to-Quantization-Noise Ratio (SQNR)</strong>:</p>
+<p>To establish a universal benchmark, substitute a full-scale sinusoid $x_{\mathrm{c}}(t_{\mathrm{c}}) = A_{\max}\sin(2\pi f t_{\mathrm{c}})$. Its average power over one period $T_0 = 1 / f$ is $P_s = \frac{1}{T_0}\int_0^{T_0} A_{\max}^2 \sin^2(2\pi f t_{\mathrm{c}})\,\mathrm{d}t_{\mathrm{c}} = A_{\max}^2 / 2$.</p>
+<p>Dividing $P_s$ by $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12 = A_{\max}^2 / (3 \cdot 2^{2B_{\mathrm{bit}}})$ and converting to decibels yields the <strong>full-scale sinusoidal Signal-to-Quantization-Noise Ratio (SQNR)</strong>:</p>
 <p id="eq-0-2" class="equation-anchor">$$\begin{aligned}
 \mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2}
-= \frac{A_{\max}^2 / 2}{A_{\max}^2 / (3 \cdot 2^{2B})}
-= \frac{3}{2} \cdot 2^{2B},\\
-\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B \log_{10} 2 \\
-&\approx 6.0206\,B + 1.7609\ \mathrm{dB}.
+= \frac{A_{\max}^2 / 2}{A_{\max}^2 / (3 \cdot 2^{2B_{\mathrm{bit}}})}
+= \frac{3}{2} \cdot 2^{2B_{\mathrm{bit}}},\\
+\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B_{\mathrm{bit}} \log_{10} 2 \\
+&\approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}.
 \end{aligned}\tag{0-2}$$</p>
-<p><a class="eq-ref" href="#eq-0-2">Eq. (0-2)</a> yields a crisp rule of thumb: <strong>each additional bit halves the quantization step, quarters the noise power, and raises SQNR by exactly $20\log_{10} 2 \approx 6.02\ \mathrm{dB}$</strong>. Common bit depths give $25.84\ \mathrm{dB}$ at $B = 4$, $49.93\ \mathrm{dB}$ at $B = 8$, and $98.09\ \mathrm{dB}$ at $B = 16$ (the CD and speech corpus standard; see Exercise <code>E00-01</code>).</p>
+<p><a class="eq-ref" href="#eq-0-2">Eq. (0-2)</a> yields a crisp rule of thumb: <strong>each additional bit halves the quantization step, quarters the noise power, and raises SQNR by exactly $20\log_{10} 2 \approx 6.02\ \mathrm{dB}$</strong>. Common bit depths give $25.84\ \mathrm{dB}$ at $B_{\mathrm{bit}} = 4$, $49.93\ \mathrm{dB}$ at $B_{\mathrm{bit}} = 8$, and $98.09\ \mathrm{dB}$ at $B_{\mathrm{bit}} = 16$ (the CD and speech corpus standard; see Exercise <code>E00-01</code>).</p>
 <p>Real speech, however, is far from a full-scale sine wave—it contains quiet consonants and silences. The ratio of peak amplitude to root-mean-square (RMS) amplitude is the <strong>crest factor</strong>, $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max} / x_{\mathrm{rms}})$.</p>
-<p>Because a full-scale sine wave has crest factor $20\log_{10}\sqrt{2} \approx 3.01\ \mathrm{dB}$, speech signals incur an extra crest-factor penalty: $\mathrm{SQNR}_{\mathrm{dB}} \approx 6.02 B + 4.77 - \mathrm{CF}_{\mathrm{dB}}$.</p>
+<p>Because a full-scale sine wave has crest factor $20\log_{10}\sqrt{2} \approx 3.01\ \mathrm{dB}$, speech signals incur an extra crest-factor penalty: $\mathrm{SQNR}_{\mathrm{dB}} \approx 6.02 B_{\mathrm{bit}} + 4.77 - \mathrm{CF}_{\mathrm{dB}}$.</p>
 <p>Listen at low volume to our second shared-gain (<code>0.65</code>, peak $-3.74\ \mathrm{dBFS}$) audio pair, generated from a three-vowel harmonic phrase with crest factor $\mathrm{CF} = 10.30\ \mathrm{dB}$:</p>
 <ul>
 <li><strong>16-bit uniform PCM</strong>: <a href="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav"><code>ch00_pcm_16bit.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch00_pcm_16bit.wav" src="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">Use the WAV link above to download.</audio>. Measured SQNR is $90.78\ \mathrm{dB}$—exactly $7.31\ \mathrm{dB} \approx 10.30 - 3.01\ \mathrm{dB}$ below the full-scale sine theory ($98.09\ \mathrm{dB}$), sounding completely clean.</li>
@@ -477,7 +549,7 @@ f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \oper
 </ul>
 <p>With sampling rate and bit depth in hand, we can quantify the <strong>bitrate gap</strong> between raw waveforms and discrete audio tokens. For $C$-channel PCM and a discrete neural codec emitting $f_r$ frames/s across $Q$ codebooks (with $q$-th vocabulary size $V_q$), bitrates (using decimal <code>bps/kbps</code> for transmission rates and binary <code>KiB/MiB/GiB</code> for memory throughout this book) are:</p>
 <p id="eq-0-3" class="equation-anchor">$$\begin{aligned}
-R_{\mathrm{PCM}} &= f_s \cdot B \cdot C\ \mathrm{bps},\\
+R_{\mathrm{PCM}} &= f_s \cdot B_{\mathrm{bit}} \cdot C\ \mathrm{bps},\\
 R_{\mathrm{tok}} &= f_r \sum_{q=1}^{Q} \log_2 V_q\ \mathrm{bps}.
 \end{aligned}\tag{0-3}$$</p>
 <p>Concrete numbers highlight the compression scale. Mono $16\ \mathrm{kHz}$, $16\ \mathrm{bit}$ raw PCM runs at $16000 \times 16 = 256\ \mathrm{kbps}$.</p>
@@ -495,7 +567,7 @@ R_{\mathrm{tok}} &= f_r \sum_{q=1}^{Q} \log_2 V_q\ \mathrm{bps}.
 <p>Memorize two anchor conversions from <a class="eq-ref" href="#eq-0-4">Eq. (0-4)</a>: doubling power adds $10\log_{10} 2 \approx +3.0103\ \mathrm{dB}$, while doubling amplitude (quadrupling power) adds $20\log_{10} 2 \approx +6.0206\ \mathrm{dB}$ (Exercise <code>E00-01</code>).</p>
 <p>The second line of <a class="eq-ref" href="#eq-0-4">Eq. (0-4)</a> follows from the AM–GM inequality: <strong>averaging decibels across frames computes the geometric mean of power, which is always less than or equal to the decibel value of the arithmetic mean power</strong>.</p>
 <p>Test this with two frames: $P_1 = 1$ ($0\ \mathrm{dB}$) and $P_2 = 100$ ($20\ \mathrm{dB}$). Averaging in dB gives $(0 + 20)/2 = 10.00\ \mathrm{dB}$, whereas true mean power $(1 + 100)/2 = 50.5$ corresponds to $10\log_{10}(50.5) \approx 17.03\ \mathrm{dB}$—a full $7.03\ \mathrm{dB}$ gap. Always sum power linearly before converting to dB for global utterance SNR; average per-frame dB only when explicitly computing segmental SNR (SegSNR).</p>
-<p><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-0-2">Eq. (0-2)</a> assumes no clipping and uniform uncorrelated error. At very low bit depths ($B \le 3$) or tiny amplitudes toggling across one or two levels around zero, quantization error correlates strongly with the signal and degrades into harsh harmonic distortion rather than stationary white noise.</p>
+<p><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-0-2">Eq. (0-2)</a> assumes no clipping and uniform uncorrelated error. At very low bit depths ($B_{\mathrm{bit}} \le 3$) or tiny amplitudes toggling across one or two levels around zero, quantization error correlates strongly with the signal and degrades into harsh harmonic distortion rather than stationary white noise.</p>
 <h3 id="sec-0-1-3">0.1.3 Real Dot Products, Cosine Similarity &amp; Numerically Stable Softmax</h3>
 <p>In audio and language models, spectral frames, speaker embeddings, and text tokens are represented as $D$-dimensional real column vectors $\mathbf{a}, \mathbf{b} \in \mathbb{R}^D$. Directional alignment is measured by the <strong>Euclidean dot product</strong>, <strong>$\ell_2$ norm</strong>, and <strong>cosine similarity</strong>:</p>
 <p id="eq-0-5" class="equation-anchor">$$\begin{aligned}
@@ -557,7 +629,7 @@ D_{\mathrm{KL}}(p \| q) &= \sum_{k=1}^{V} p_k \ln \frac{p_k}{q_k} = H(p, q) - H(
 <p>Gate 1A covered waveform digitization and discrete probability. Audio language models, however, do not feed tens of thousands of raw samples per second into a Transformer.</p>
 <p>Instead, they compress waveforms into compact frame sequences via time–frequency transforms or 1D strided convolutions, then process those frames with attention and rotary positional embeddings. We build these four mechanisms in strict linear order.</p>
 <h3 id="sec-0-2-1">0.2.1 Complex Phasors, DFT, STFT &amp; Hann COLA Perfect Reconstruction</h3>
-<p>Tracking both amplitude and initial phase of a sinusoid using real trigonometric identities quickly grows cumbersome. Introducing the imaginary unit $\mathrm{j} = \sqrt{-1}$ (written upright <code>\mathrm{j}</code> throughout to distinguish it from indices $i, j$), Euler's identity $e^{\mathrm{j}\phi} = \cos\phi + \mathrm{j}\sin\phi$ packages rotating phase on the unit circle into a single complex phasor.</p>
+<p>Tracking both amplitude and initial phase of a sinusoid using real trigonometric identities quickly grows cumbersome. Introducing the imaginary unit $\mathrm{j} = \sqrt{-1}$ (written upright $\mathrm{j}$ throughout to distinguish it from indices $i, j$), Euler's identity $e^{\mathrm{j}\phi} = \cos\phi + \mathrm{j}\sin\phi$ packages rotating phase on the unit circle into a single complex phasor.</p>
 <p>For a finite discrete signal $x[0], \dots, x[N-1]$ of length $N$, the <strong>Discrete Fourier Transform (DFT)</strong> projects the signal onto $N$ equally spaced complex exponentials, while the inverse DFT (IDFT) recombines them in the time domain:</p>
 <p id="eq-0-8" class="equation-anchor">$$\begin{aligned}
 X[k] &= \sum_{n=0}^{N-1} x[n]\, e^{-\mathrm{j} 2\pi k n / N}, \qquad
@@ -574,35 +646,35 @@ X[N - k] &= X^*[k] \quad (\text{for real } x[n],\ k = 1, \dots, N-1).
 = \sum_{n=0}^{N-1} \lvert x[n]\rvert^2.
 \end{aligned}$$</p>
 <p>For conjugate symmetry, whenever $x[n] \in \mathbb{R}$, we have $X[N-k] = \sum_n x[n] e^{-\mathrm{j}2\pi(N-k)n/N} = \sum_n x[n] e^{+\mathrm{j}2\pi kn/N} = X^*[k]$. The upper half of the spectrum carries no new information, so a real FFT (<code>rfft</code>) retains only $N_{\mathrm{fft}} / 2 + 1$ non-negative bins (e.g., $201$ bins for $N_{\mathrm{fft}} = 400$; Exercise <code>E00-04</code>).</p>
-<p>Speech is strongly <strong>non-stationary</strong>: glottal voicing, vowel formants, and fricatives shift every tens of milliseconds, so a single global DFT erases when each sound occurred. The <strong>Short-Time Fourier Transform (STFT)</strong> resolves this by slicing the signal with a local window $w[m]$ of length $N_w$, advancing by hop size $H$, and computing an $N_{\mathrm{fft}}$-point DFT per frame.</p>
+<p>Speech is strongly <strong>non-stationary</strong>: glottal voicing, vowel formants, and fricatives shift every tens of milliseconds, so a single global DFT erases when each sound occurred. The <strong>Short-Time Fourier Transform (STFT)</strong> resolves this by slicing the signal with a local window $w[m]$ of length $N_{\mathrm{win}}$, advancing by hop size $H$, and computing an $N_{\mathrm{fft}}$-point DFT per frame.</p>
 <p>Using frame index $\ell$, frequency bin $k$ (global symbol <code>N1</code>), and a periodic (DFT-even) Hann window:</p>
 <p id="eq-0-9" class="equation-anchor">$$\begin{aligned}
-w[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_w}\right), \qquad m = 0, 1, \dots, N_w - 1,\\
-X[k, \ell] &= \sum_{m=0}^{N_w - 1} x[\ell H + m]\, w[m]\, e^{-\mathrm{j} 2\pi k m / N_{\mathrm{fft}}},\\
+w[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\right), \qquad m = 0, 1, \dots, N_{\mathrm{win}} - 1,\\
+X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}} - 1} x[\ell H + m]\, w[m]\, e^{-\mathrm{j} 2\pi k m / N_{\mathrm{fft}}},\\
 \hat{x}[n] &= \frac{\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]}{\sum_{\ell} w^2[n - \ell H]}, \qquad
 \tilde{x}_\ell[m] = \frac{1}{N_{\mathrm{fft}}} \sum_{k=0}^{N_{\mathrm{fft}}-1} X[k, \ell]\, e^{+\mathrm{j} 2\pi k m / N_{\mathrm{fft}}}.
 \end{aligned}\tag{0-9}$$</p>
 <p>Why can a window not be simultaneously ultra-short and ultra-narrow in frequency? The <strong>time–frequency uncertainty principle</strong> enforces a fundamental lower bound $\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$: short windows pinpoint transients in time ($\Delta t$ small) but widen spectral main lobes ($\Delta f$ large), whereas long windows do the reverse.</p>
-<p>Classical speech modeling settles on a $25\ \mathrm{ms}$ window with a $10\ \mathrm{ms}$ hop. At $16\ \mathrm{kHz}$, this corresponds exactly to $N_w = 400$, $H = 160$, and a $100\ \mathrm{Hz}$ frame rate.</p>
+<p>Classical speech modeling settles on a $25\ \mathrm{ms}$ window with a $10\ \mathrm{ms}$ hop. At $16\ \mathrm{kHz}$, this corresponds exactly to $N_{\mathrm{win}} = 400$, $H = 160$, and a $100\ \mathrm{Hz}$ frame rate.</p>
 <figure id="fig-89" class="book-figure"><a class="figure-original" href="../figures_en/fig89_concept_stft_uncertainty.png" title="Open full-size figure"><img alt="Figure 89: STFT time-frequency uncertainty trade-off with short-window vs. long-window tiling" src="../figures_en/fig89_concept_stft_uncertainty.png" /></a><figcaption>Figure 89: STFT time-frequency uncertainty trade-off with short-window vs. long-window tiling</figcaption></figure>
 <p>Compare the two time–frequency tilings in <a class="fig-ref" href="#fig-89">Figure 89</a>:</p>
 <ul>
 <li><strong>Wideband spectrogram (short window)</strong>: Narrow time cells and wide frequency cells clearly resolve plosive bursts and glottal pitch pulses, while blending adjacent harmonics into broad bands.</li>
 <li><strong>Narrowband spectrogram (long window)</strong>: Fine frequency cells and wide time cells separate the fundamental frequency and its harmonics individually, while smearing brief consonant boundaries along time.</li>
 </ul>
-<p>Now prove that weighted overlap-add (WOLA) in line 3 of <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> satisfies <strong>Constant Overlap-Add (COLA) perfect reconstruction</strong>. When complex spectra $X[k, \ell]$ are unmodified, the IDFT exactly recovers each windowed frame $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$ for $0 \le m \lt  N_w$. Substituting into the numerator of $\hat{x}[n]$ gives:</p>
+<p>Now prove that weighted overlap-add (WOLA) in line 3 of <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> satisfies <strong>Constant Overlap-Add (COLA) perfect reconstruction</strong>. When complex spectra $X[k, \ell]$ are unmodified, the IDFT exactly recovers each windowed frame $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$ for $0 \le m \lt  N_{\mathrm{win}}$. Substituting into the numerator of $\hat{x}[n]$ gives:</p>
 <p>$$\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]
 = \sum_{\ell} w[n - \ell H] \cdot \bigl(x[n]\, w[n - \ell H]\bigr)
 = x[n] \sum_{\ell} w^2[n - \ell H].$$</p>
-<p>Whenever the squared-window sum $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$, $W_2[n]$ cancels identically, yielding $\hat{x}[n] = x[n]$. At $50\%$ overlap ($H = N_w / 2$), two frames separated by phase $\pi$ cover every interior sample:</p>
+<p>Whenever the squared-window sum $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$, $W_2[n]$ cancels identically, yielding $\hat{x}[n] = x[n]$. Comparing unsquared vs. squared Hann sums at $50\%$ overlap ($H = N_{\mathrm{win}} / 2$), where two frames separated by phase $\pi$ cover every interior sample:</p>
 <p>$$\begin{aligned}
-w[m] + w\!\left[m + \frac{N_w}{2}\right] &= \left(0.5 - 0.5\cos\phi\right) + \left(0.5 - 0.5\cos(\phi + \pi)\right) = 1,\\
-w^2[m] + w^2\!\left[m + \frac{N_w}{2}\right] &= 2 \cdot \frac{1}{4} + 2 \cdot \frac{1}{4}\cos^2\phi \quad (\text{for } 2\text{-frame overlap}).
+w[m] + w\!\left[m + \frac{N_{\mathrm{win}}}{2}\right] &= \left(0.5 - 0.5\cos\phi\right) + \left(0.5 - 0.5\cos(\phi + \pi)\right) = 1,\\
+w^2[m] + w^2\!\left[m + \frac{N_{\mathrm{win}}}{2}\right] &= 0.5 + 0.5\cos^2\phi = 0.75 + 0.25\cos(2\phi) \in [0.5, 1.0].
 \end{aligned}$$</p>
-<p>At $75\%$ overlap ($H = N_w / 4$), four frames offset by $\pi / 2$ satisfy $\cos^2\phi + \cos^2(\phi + \pi/2) = 1$ and $\cos\phi + \cos(\phi + \pi) = 0$, giving a strictly constant sum $W_2[n] = \frac{3}{2}$. In Exercise <code>E00-04</code> ($N_w = N_{\mathrm{fft}} = 400$, $H = 160$), maximum interior reconstruction error is just $6.66 \times 10^{-16}$—double-precision machine epsilon.</p>
+<p>Thus $50\%$ overlap satisfies strict constant COLA only for the <strong>unsquared</strong> Hann window ($\sum w = 1$), whereas the <strong>squared</strong> Hann sum oscillates across $[0.5, 1.0]$ (mean $0.75$, still strictly positive so <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a>'s division by $W_2[n]$ stays lossless). Only at $75\%$ overlap ($H = N_{\mathrm{win}} / 4$), where four frames offset by $\pi / 2$ satisfy $\cos^2\phi + \cos^2(\phi + \pi/2) = 1$ and $\cos\phi + \cos(\phi + \pi) = 0$, does the squared sum equal an exact constant $W_2[n] = \frac{3}{2} = 1.50$. In Exercise <code>E00-04</code> ($N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$, $H = 160$), normalizing by $W_2[n]$ keeps maximum interior error at $6.66 \times 10^{-16}$—double-precision machine epsilon.</p>
 <p><strong>Failure Boundary</strong>: Perfect reconstruction in <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> holds only when both magnitude and phase are preserved and boundary frames provide full overlap. Modifying magnitudes nonlinearly while reusing original phases introduces cross-frame phase conflicts, so the inverted waveform no longer matches the target magnitude spectrogram.</p>
 <h3 id="sec-0-2-2">0.2.2 Mel Scale (HTK vs. Slaney), Triangular Filterbanks &amp; Phase Erasure</h3>
-<p>Human cochlear frequency resolution is nonlinear: listeners effortlessly distinguish $200\ \mathrm{Hz}$ from $300\ \mathrm{Hz}$, yet barely tell $5200\ \mathrm{Hz}$ from $5300\ \mathrm{Hz}$. The <strong>Mel scale</strong> warps physical frequency $f$ toward perceptual pitch spacing.</p>
+<p>Human cochlear frequency resolution is nonlinear: listeners easily distinguish $200\ \mathrm{Hz}$ from $300\ \mathrm{Hz}$, yet barely tell $5200\ \mathrm{Hz}$ from $5300\ \mathrm{Hz}$. The <strong>Mel scale</strong> warps physical frequency $f$ toward perceptual pitch spacing.</p>
 <p>In practice, two incompatible Mel conventions coexist across open-source ecosystems, and mixing them causes silent regressions during model transfer:</p>
 <ul>
 <li><strong>HTK formula</strong> (purely logarithmic curve, used in <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> and <code>torchaudio</code>'s default): applies one smooth logarithmic warp across all frequencies.</li>
@@ -622,12 +694,12 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 <p>Evaluating four frequencies makes the mismatch obvious. At $500$, $1000$, $4000$, and $8000\ \mathrm{Hz}$, HTK yields $607.45$, $999.99$, $2146.06$, and $2840.02$, whereas Slaney yields $7.50$, $15.00$, $35.16$, and $45.25$. Splitting 80 triangular filters evenly on each scale produces noticeably different center frequencies and high-frequency weights.</p>
 <p>Notice two irreversible information losses in $\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2$. First, computing the power spectrum $\lvert X[k, \ell]\rvert^2 = (\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2$ <strong>erases complex phase $\angle X[k, \ell]$</strong> completely.</p>
 <p>Second, the non-negative filterbank matrix $\mathbf{W}_{\mathrm{mel}}$ projects $201$ linear bins ($N_{\mathrm{fft}} = 400$) down to $80$ Mel bands (Exercise <code>E00-05</code>), an underdetermined compression. Log-Mel spectrograms therefore excel as inputs for recognition and understanding encoders, yet <strong>cannot be linearly inverted back to waveforms</strong>—the mathematical reason Chapters 3 and 6 require neural vocoders.</p>
-<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures_en/fig02_ch00_stft_cola_mel.png" title="Open full-size figure"><img alt="Figure 2: STFT overlap-add reconstruction error, HTK vs. Slaney Mel filterbanks, and log-Mel spectrogram" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></a><figcaption>Figure 2: STFT overlap-add reconstruction error, HTK vs. Slaney Mel filterbanks, and log-Mel spectrogram</figcaption></figure>
+<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures_en/fig02_ch00_stft_cola_mel.png" title="Open full-size figure"><img alt="Figure 2: Periodic Hann squared-window overlap-add (COLA/WOLA), 40-band HTK Mel filterbank, and log-Mel spectrogram" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></a><figcaption>Figure 2: Periodic Hann squared-window overlap-add (COLA/WOLA), 40-band HTK Mel filterbank, and log-Mel spectrogram</figcaption></figure>
 <p>Check three features when reading <a class="fig-ref" href="#fig-2">Figure 2</a>:</p>
 <ul>
-<li><strong>Top/left panel (COLA verification)</strong>: Compares original and WOLA-reconstructed waveforms with $10^{-15}$-scale interior error, confirming lossless complex STFT inversion.</li>
-<li><strong>Middle panel (HTK vs. Slaney filterbanks)</strong>: Low-frequency triangles are narrow and dense while high-frequency ones widen; center frequencies diverge appreciably around $1\ \mathrm{kHz}$.</li>
-<li><strong>Right panel (log-Mel heatmap)</strong>: Displays bright vowel formant trajectories on the $100\ \mathrm{Hz}$ temporal grid induced by a $10\ \mathrm{ms}$ hop.</li>
+<li><strong>Left panel (periodic Hann squared-window sum &amp; reconstruction)</strong>: $75\%$ overlap ($H = 100$) stays strictly constant at $1.50$, whereas $50\%$ overlap ($H = 200$) oscillates across $[0.5, 1.0]$ (mean $0.75$) while remaining strictly positive; dividing by the squared-window sum gives machine-zero interior STFT→ISTFT RMS error at $60\%$ overlap ($H = 160$).</li>
+<li><strong>Middle panel (40-band HTK triangular Mel filterbank)</strong>: Low-frequency triangles are narrow and dense to resolve formants, while high-frequency ones widen to mirror cochlear log compression.</li>
+<li><strong>Right panel (four-vowel log-Mel spectrogram)</strong>: Displays bright <code>/a/</code>, <code>/i/</code>, <code>/u/</code>, <code>/e/</code> formant trajectories on the $100\ \mathrm{Hz}$ temporal grid induced by a $10\ \mathrm{ms}$ hop.</li>
 </ul>
 <p><strong>Failure Boundary</strong>: When porting a pretrained audio encoder across codebases, switching accidentally from Slaney area-normalized filters and clipped $\log_{10}$ to unnormalized HTK filters and $\ln$ shifts high-frequency channels by several standard deviations, sharply degrading ASR word error rate.</p>
 <h3 id="sec-0-2-3">0.2.3 1D Strided Convolutions, Dilation, Causal Padding &amp; Receptive Field Recurrence</h3>
@@ -757,8 +829,8 @@ R_l &= R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad S_l = S_{l-1} \cdot s_l = \pr
 </tbody>
 </table></div>
 <p>Multiplying all five strides yields $4 \times 5 \times 6 \times 8 \times 2 = 1920$, compressing $24\ \mathrm{kHz}$ audio straight down to $f_r = 24000 / 1920 = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$ per frame) with a $4944$-sample ($206.0\ \mathrm{ms}$) receptive field spanning a full syllable transition.</p>
-<figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures_en/fig03_ch00_conv_rf_scaling.png" title="Open full-size figure"><img alt="Figure 3: Multi-stage convolutional receptive field and cumulative stride scaling for wav2vec 2.0 and Mimi" src="../figures_en/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>Figure 3: Multi-stage convolutional receptive field and cumulative stride scaling for wav2vec 2.0 and Mimi</figcaption></figure>
-<p>In <a class="fig-ref" href="#fig-3">Figure 3</a>, note the steep log-scale growth slope: although early kernels are modest, large late-stage strides $S_{l-1}$ amplify each kernel tap into tens of milliseconds. Causal left padding places the entire receptive field in the past (zero lookahead latency), whereas symmetric non-causal padding incurs roughly $R_L / 2$ of algorithmic lookahead.</p>
+<figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures_en/fig03_ch00_conv_rf_scaling.png" title="Open full-size figure"><img alt="Figure 3: Multi-stage convolutional receptive field scaling and mainstream audio front-end comparison" src="../figures_en/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>Figure 3: Multi-stage convolutional receptive field scaling and mainstream audio front-end comparison</figcaption></figure>
+<p>In <a class="fig-ref" href="#fig-3">Figure 3</a>, compare both panels: the left panel contrasts strided downsampling (HuBERT 7-CNN) against dilated convolutions, showing how large late-stage strides $S_{l-1}$ amplify each kernel tap into tens of milliseconds; the right panel compares frame stride and local receptive field across six mainstream front-ends (such as EnCodec-24k at $29.0\ \mathrm{ms}$, AuT at $165\ \mathrm{ms}$, and Mimi at $206\ \mathrm{ms}$). Causal left padding places the entire receptive field in the past (zero lookahead latency), whereas symmetric non-causal padding incurs roughly $R_L / 2$ of algorithmic lookahead.</p>
 <p><strong>Failure Boundary</strong>: In a streaming codec, accidentally using symmetric padding on even one residual branch leaks future frames, breaking strict causality and causing chunk-by-chunk streaming inference to drift systematically from offline full-utterance inference.</p>
 <h3 id="sec-0-2-4">0.2.4 Scaled Dot-Product Attention, Cross-Attention, GQA, Causal Masks &amp; KV Memory</h3>
 <p>A 1D convolution views only a fixed local window, whereas a proper noun spoken at second $1$ may dictate semantics or prosodic stress at second $8$. <strong>Scaled dot-product attention</strong> lets any two sequence positions exchange information directly by matching queries against keys to form weighted averages of values.</p>
@@ -839,7 +911,7 @@ M_{t, s}^{\mathrm{causal}} &= \begin{cases}
 </table></div>
 <p>This table draws a direct causal line linking the Chapter 1 rate mismatch, Chapter 3 $12.5\ \mathrm{Hz}$ codecs, and Chapter 12 serving memory bottlenecks.</p>
 <figure id="fig-90" class="book-figure"><a class="figure-original" href="../figures_en/fig90_concept_causal_gqa.png" title="Open full-size figure"><img alt="Figure 90: Causal attention mask structure and Grouped-Query Attention (GQA) head sharing" src="../figures_en/fig90_concept_causal_gqa.png" /></a><figcaption>Figure 90: Causal attention mask structure and Grouped-Query Attention (GQA) head sharing</figcaption></figure>
-<p><a class="fig-ref" href="#fig-90">Figure 90</a> contrasts both ideas: on the left, the lower-triangular causal mask sets all future scores to $-\infty$; on the right, groups of query heads converge onto shared KV slots, shrinking cache memory by the factor $H_{\mathrm{kv}} / H_q$.</p>
+<p><a class="fig-ref" href="#fig-90">Figure 90</a> contrasts both ideas: on the left, the additive causal mask $M_{\mathrm{causal}}$ sets allowed lower-triangular entries to $0$ and future upper-triangular entries to $-\infty$; on the right, groups of query heads converge onto shared KV slots, shrinking cache memory by the factor $H_{\mathrm{kv}} / H_q$.</p>
 <p><strong>Failure Boundary</strong>: Dense self-attention scales as $O(S^2)$ in compute while KV caches grow linearly with $S$ and concurrency $B$. Feeding tens of minutes of uncompressed $100\ \mathrm{Hz}$ Mel frames into global self-attention quickly breaches single-GPU memory and time-to-first-token limits.</p>
 <h3 id="sec-0-2-5">0.2.5 1D Rotary Positional Embeddings (RoPE), 3D TMRoPE &amp; Anchor Calculation 0-2</h3>
 <p>Inspect <a class="eq-ref" href="#eq-0-12">Eq. (0-12)</a>: permuting the input sequence merely permutes the output rows identically without changing any attention weights. This property—<strong>permutation equivariance</strong>—means attention has no built-in sense of order, yet temporal ordering is everything in speech and video.</p>
@@ -945,22 +1017,22 @@ k_q = \arg\min_{k \in \{1, \dots, V_q\}} \bigl\|\mathbf{r}_{q-1} - \mathbf{e}_{q
 <p>During training, codecs commonly apply <strong>Quantizer Dropout</strong>: for each example, sample a random cutoff depth $Q_{\mathrm{drop}} \sim \operatorname{Uniform}\{1, \dots, Q\}$ and pass only the first $Q_{\mathrm{drop}}$ codebooks to the decoder. This forces stage $1$ to capture core phonetic and pitch structure alone, enabling dynamic bitrate switching at inference and laying the groundwork for semantic–acoustic distillation in Chapter 3.</p>
 <h3 id="sec-0-3-3">0.3.3 Finite Scalar Quantization (FSQ), Lookup-Free Quantization (LFQ) &amp; Anchor Calculation 0-3</h3>
 <p>Both VQ and RVQ must maintain explicit codebook matrices and tune commitment weights, EMA decay, and dead-code resets. Can we eliminate explicit lookup tables altogether and prevent codebook collapse by construction? <strong>Finite Scalar Quantization (FSQ)</strong> offers a remarkably simple answer.</p>
-<p>FSQ linearly projects high-dimensional features down to a small dimension $d_{\mathrm{fsq}}$ (typically $5\text{--}8$), assigning each coordinate $j$ an integer number of discrete levels $L_j \ge 2$. With half-width $h_j = (L_j - 1) / 2$, it squashes each coordinate into $[-h_j, +h_j]$ via $\tanh$, rounds to the nearest grid point (passing gradients via STE), and packs the integer tuple into a collision-free token ID $I$ using <strong>mixed-radix encoding</strong>:</p>
+<p>FSQ linearly projects high-dimensional features down to a small dimension $d_{\mathrm{fsq}}$ (typically $5\text{–}8$), assigning each coordinate $j$ an integer number of discrete levels $L_j \ge 2$. With half-width $h_j = (L_j - 1) / 2$, it squashes each coordinate into $(-h_j, +h_j)$ via $\tanh$, <strong>shifts by $+h_j$ into $(0, L_j - 1)$ before rounding</strong> to an integer digit $d_j$ (passing gradients via STE), centers the quantized value as $\tilde{u}_j = d_j - h_j$, and packs digits into a collision-free token ID $I$ using <strong>mixed-radix encoding</strong>:</p>
 <p id="eq-0-19" class="equation-anchor">$$\begin{aligned}
 h_j &= \frac{L_j - 1}{2}, \qquad
-u_j = h_j \tanh(z_j), \qquad
-\tilde{u}_j = \operatorname{round}(u_j),\\
+u_j = h_j \tanh(z_j),\\
+d_j &= \operatorname{clip}\!\left(\operatorname{round}(u_j + h_j),\ 0,\ L_j - 1\right), \qquad
+\tilde{u}_j = d_j - h_j,\\
 \hat{u}_j &= u_j + \operatorname{sg}[\tilde{u}_j - u_j], \qquad
-\hat{z}_j = \frac{\hat{u}_j}{\max(h_j, 1)},\\
-d_j &= \operatorname{clip}\!\left(\operatorname{round}(\tilde{u}_j + h_j),\ 0,\ L_j - 1\right), \qquad
-I = \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \qquad
+\hat{z}_j = \frac{\hat{u}_j}{h_j} \in [-1, 1],\\
+I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \qquad
 V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
 \end{aligned}\tag{0-19}$$</p>
-<p>Setting every coordinate to $L_j = 2$ (retaining only signs $\{-1, +1\}$) recovers <strong>Lookup-Free Quantization (LFQ)</strong> as a special case, whose $d_{\mathrm{lfq}}$-dimensional binary hypercube yields an implicit vocabulary of $V_{\mathrm{LFQ}} = 2^{d_{\mathrm{lfq}}}$.</p>
+<p>Notice why <a class="eq-ref" href="#eq-0-19">Eq. (0-19)</a> must <strong>shift by $+h_j$ before rounding</strong>: for even $L_j$ (such as $L_j = 2$ with $h_j = 0.5$, or $L_j = 4$ with $h_j = 1.5$), rounding $u_j$ first collapses $L_j = 2$ identically to $0$ since $u_j \in (-0.5, 0.5)$. Shifting before rounding populates all $L_j$ bins symmetrically for every integer $L_j \ge 2$. In particular, setting $L_j = 2$ yields $\hat{z}_j \in \{-1, +1\}$, recovering <strong>Lookup-Free Quantization (LFQ)</strong> with implicit binary hypercube vocabulary $V_{\mathrm{LFQ}} = 2^{d_{\mathrm{lfq}}}$ (matching <code>fsq_quantize</code> in <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> and Chapter 3 Eq. (3-15)).</p>
 <p>FSQ offers compelling engineering benefits: zero codebook matrices, zero commitment or EMA hyperparameters, and exponential implicit vocabulary growth. Compare two real speech-tokenizer configurations verified in Exercise <code>E00-12</code>:</p>
 <ul>
 <li><strong>S3Tokenizer-style configuration</strong>: $d_{\mathrm{fsq}} = 8$ with $L_j = 3$ levels ($\{-1, 0, +1\}$) per dimension, yielding $V = 3^8 = 6561$.</li>
-<li><strong>NeuCodec-style configuration</strong>: $d_{\mathrm{fsq}} = 6$ with level vector $[8, 8, 8, 8, 4, 4]$, yielding $V = 8^4 \times 4^2 = 4096 \times 16 = 65{,}536$ (an exact $16\ \mathrm{bit}$ integer).</li>
+<li><strong>Official NeuCodec configuration</strong>: $d_{\mathrm{fsq}} = 8$ with uniform level vector $[4, 4, 4, 4, 4, 4, 4, 4]$ ($[4]^8$), yielding implicit vocabulary $V = 4^8 = 65{,}536$ ($16\ \mathrm{bits/frame}$, or $800.0\ \mathrm{bps}$ at $50\ \mathrm{Hz}$, with boundary indices <code>neucodec_boundary_ids: [0, 65535]</code>).</li>
 </ul>
 <figure id="fig-91" class="book-figure"><a class="figure-original" href="../figures_en/fig91_concept_rvq_fsq_geometry.png" title="Open full-size figure"><img alt="Figure 91: Geometric comparison of VQ Voronoi cells, multi-stage RVQ residual refinement, and FSQ hypercube grids" src="../figures_en/fig91_concept_rvq_fsq_geometry.png" /></a><figcaption>Figure 91: Geometric comparison of VQ Voronoi cells, multi-stage RVQ residual refinement, and FSQ hypercube grids</figcaption></figure>
 <p>Compare the three geometric views in <a class="fig-ref" href="#fig-91">Figure 91</a>:</p>
@@ -979,8 +1051,8 @@ V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
 <p><strong>Part 2 (nonzero residual SNR gain)</strong>: Replace the target by $\mathbf{z} = [1.3, -0.7]^\top$ ($\|\mathbf{z}\|_2^2 = 2.18$) and set $\mathcal{C}_2' = \{[0.25, 0.25]^\top, [-0.25, -0.25]^\top\}$. Stage 1 leaves $\mathbf{r}_1 = [0.3, 0.3]^\top$ (energy $0.18$), giving $\mathrm{SNR}_1 = 10\log_{10}(2.18 / 0.18) = 10.83\ \mathrm{dB}$. Stage 2 leaves $\mathbf{r}_2 = [0.05, 0.05]^\top$ (energy $0.005$), jumping to $\mathrm{SNR}_2 = 10\log_{10}(2.18 / 0.005) = 26.39\ \mathrm{dB}$ (a $+15.56\ \mathrm{dB}$ gain from one extra bit).</p>
 <p><strong>Part 3 (3D FSQ mixed-radix IDs, <code>E00-12</code>)</strong>: Set $L = [3, 3, 3]$, so all half-widths are $h_j = 1$, vocabulary size is $V = 27$, and mixed-radix strides are $[3 \times 3,\ 3,\ 1] = [9, 3, 1]$.</p>
 <ul>
-<li>Input $[0.0, 0.0, 0.0]^\top$: $\tanh(0) = 0 \Rightarrow \tilde{\mathbf{u}} = [0, 0, 0]^\top$, shifting by $+1$ gives digits $(1, 1, 1)$, and ID $I = 1 \times 9 + 1 \times 3 + 1 \times 1 = \mathbf{13}$.</li>
-<li>Input $[5.0, 5.0, 5.0]^\top$: $\tanh(5) \approx 0.9999 \Rightarrow \tilde{\mathbf{u}} = [1, 1, 1]^\top$, shifting by $+1$ gives digits $(2, 2, 2)$, and ID $I = 2 \times 9 + 2 \times 3 + 2 \times 1 = \mathbf{26}$.</li>
+<li>Input $[0.0, 0.0, 0.0]^\top$: $u_j = \tanh(0) = 0$; shifting by $+1$ before rounding gives digits $(1, 1, 1)$ ($\tilde{\mathbf{u}} = [0, 0, 0]^\top$) and ID $I = 1 \times 9 + 1 \times 3 + 1 \times 1 = \mathbf{13}$.</li>
+<li>Input $[5.0, 5.0, 5.0]^\top$: $u_j = \tanh(5) \approx 0.9999$; shifting by $+1$ to $1.9999$ and rounding gives digits $(2, 2, 2)$ ($\tilde{\mathbf{u}} = [1, 1, 1]^\top$) and ID $I = 2 \times 9 + 2 \times 3 + 2 \times 1 = \mathbf{26}$.</li>
 </ul>
 </blockquote>
 <p><strong>Failure Boundary</strong>: High-dimensional single-stage VQ on skewed batches loses over half its codebook within thousands of steps unless dead-code reset or FSQ is used. Conversely, if FSQ's implicit vocabulary $V_{\mathrm{FSQ}}$ grows too large for a downstream language model softmax head, it must still be split into multiple parallel streams.</p>
@@ -1192,7 +1264,7 @@ P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{dept
 \end{aligned}\tag{0-24}$$</p>
 <p>This proof explains why OT-CFM training takes just three lines of code: draw $\tau \in [0, 1]$, linearly interpolate $\mathbf{x}_\tau$, and regress onto $\mathbf{x}_1 - \mathbf{x}_0$ with MSE.</p>
 <figure id="fig-92" class="book-figure"><a class="figure-original" href="../figures_en/fig92_concept_otcfm_vs_diffusion.png" title="Open full-size figure"><img alt="Figure 92: Geometric comparison between straight OT-CFM transport paths and curved diffusion trajectories" src="../figures_en/fig92_concept_otcfm_vs_diffusion.png" /></a><figcaption>Figure 92: Geometric comparison between straight OT-CFM transport paths and curved diffusion trajectories</figcaption></figure>
-<p><a class="fig-ref" href="#fig-92">Figure 92</a> highlights the core geometric intuition: curved diffusion paths bend repeatedly, so large integration steps veer off-manifold, whereas straight OT-CFM conditional trajectories straighten the marginal flow as well, achieving low truncation error in just $4\text{--}16$ steps.</p>
+<p><a class="fig-ref" href="#fig-92">Figure 92</a> highlights the core geometric intuition: curved diffusion paths bend repeatedly, so large integration steps veer off-manifold, whereas straight OT-CFM conditional trajectories straighten the marginal flow as well, achieving low truncation error in just $4\text{–}16$ steps.</p>
 <h3 id="sec-0-5-2">0.5.2 Euler &amp; Midpoint ODE Integrators and Classifier-Free Guidance (CFG)</h3>
 <p>At inference time, we draw $\mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, divide $[0, 1]$ into $N$ uniform steps of size $\Delta\tau = 1 / N$, and march $\mathbf{x}_0$ to $\mathbf{x}_1$ with an explicit ODE solver. Audio flow-matching systems predominantly use <strong>Forward Euler</strong> and <strong>Midpoint (RK2)</strong>:</p>
 <p id="eq-0-25" class="equation-anchor">$$\begin{aligned}
@@ -1224,7 +1296,7 @@ P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{dept
 <p><strong>Part 2 (1D marginal Gaussian OT transport &amp; CFG overshoot)</strong>: Transport $\mathcal{N}(0, 1)$ to $\mathcal{N}(\mu, \sigma_1^2)$ with $\sigma_1 = 0.5$, unconditional mean $\mu_u = 0.0$, and conditional mean $\mu_c = 2.0$. The exact marginal OT velocity is $v(x, \tau; \mu) = \mu - \frac{1 - \sigma_1}{1 - (1 - \sigma_1)\tau}(x - \tau \mu) = \mu - \frac{0.5}{1 - 0.5\tau}(x - \tau \mu)$. Starting at $x_0 = -1.0$ with $N = 2$ Euler steps ($\Delta\tau = 0.5$):</p>
 <ul>
 <li>
-<p><strong>Unguided ($w_{\mathrm{cfg}} = 1.0$)</strong>: Step 1 ($\tau = 0.0$) gives $v_c = 2.0 - 0.5(-1.0) = 2.5000$ and $x_{0.5} = -1.0 + 0.5 \times 2.5000 = \mathbf{0.2500}$; Step 2 ($\tau = 0.5$) gives $v_c = 2.0 - \frac{0.5}{0.75}(0.25 - 1.0) = 2.0 - (-0.5) = 2.5000$ (constant velocity!) and $x_1 = 0.25 + 0.5 \times 2.5000 = \mathbf{1.5000}$. Against the exact OT endpoint $\mu_c + \sigma_1 x_0 = 2.0 + 0.5(-1.0) = 1.5000$, <strong>discretization error is strictly zero</strong>.</p>
+<p><strong>Unguided ($w_{\mathrm{cfg}} = 1.0$)</strong>: Step 1 ($\tau = 0.0$) gives $v_c = 2.0 - 0.5(-1.0) = 2.5000$ and $x_{0.5} = -1.0 + 0.5 \times 2.5000 = \mathbf{0.2500}$; Step 2 ($\tau = 0.5$) gives $v_c = 2.0 - \frac{0.5}{0.75}(0.25 - 1.0) = 2.0 - (-0.5) = 2.5000$ (constant velocity) and $x_1 = 0.25 + 0.5 \times 2.5000 = \mathbf{1.5000}$. Against the exact OT endpoint $\mu_c + \sigma_1 x_0 = 2.0 + 0.5(-1.0) = 1.5000$, <strong>discretization error is strictly zero</strong>.</p>
 </li>
 <li>
 <p><strong>Strong guidance ($w_{\mathrm{cfg}} = 2.0$)</strong>: Step 1 ($\tau = 0.0$) gives $v_u = 0 - 0.5(-1.0) = 0.5000$, $v_c = 2.5000$, $\tilde{v} = 0.5 + 2.0(2.5 - 0.5) = 4.5000$, and $x_{0.5} = -1.0 + 0.5 \times 4.5000 = \mathbf{1.2500}$; Step 2 ($\tau = 0.5$) gives $v_u = 0 - \frac{0.5}{0.75}(1.25) = -0.8333$, $v_c = 2.0 - \frac{0.5}{0.75}(1.25 - 1.0) = 1.8333$, $\tilde{v} = -0.8333 + 2.0(1.8333 + 0.8333) = 4.5000$, and $x_1 = 1.25 + 0.5 \times 4.5000 = \mathbf{3.5000}$.</p>
@@ -1306,6 +1378,7 @@ P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{dept
 </tr>
 </tbody>
 </table></div>
+<p>Beyond these four core gates, localized architecture primitives are introduced via self-contained micro-bridges right where first needed: InfoNCE and Gumbel-Softmax in <a href="02_acoustic-frontends-ssl.html#sec-2-3">Ch. 2 §2.3</a>, adversarial GAN discriminators and DiT in <a href="03_neural-codecs-tokenizers.html#sec-3-1">Ch. 3 §3.1</a> and <a href="06_tts-speech-generation.html">Ch. 6</a>, sparse MoE and Gated DeltaNet in <a href="04_multistream-omni-architectures.html#sec-4-4">Ch. 4 §4.4</a>, and HBM memory-bandwidth rooflines in <a href="10_voice-agent-engineering.html#sec-10-4">Ch. 10 §10.4</a> linking to <a href="12_streaming-serving-edge.html#sec-12-1">Ch. 12 §12.1</a>.</p>
 <h3 id="sec-0-6-2">0.6.2 Chapter Exercises (E00-01 to E00-16)</h3>
 <p>This section collects all 16 deterministic zero-GPU exercises for Chapter 0 in their original <code>E00-01</code>–<code>E00-16</code> order. To support progressive self-testing without changing any ID or anchor, the table below organizes them into two tiers:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Tier / Recommended Exercises)"><table>
@@ -1336,12 +1409,12 @@ P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{dept
 </code></pre>
 <p><a id="e00-01"></a></p>
 <h4 id="e00-01-heading">E00-01: Why Does Each PCM Bit Add 6.02 dB While Power and Amplitude Differ by 2×?</h4>
-<p>Using <a class="eq-ref" href="#eq-0-2">Eqs. (0-2)</a> and (0-4), compute the theoretical full-scale sinusoidal signal-to-quantization-noise ratio (SQNR, in $\mathrm{dB}$) for $8$-bit and $16$-bit uniform linear PCM. Then compute the decibel equivalents of a $2\times$ power ratio and a $2\times$ equal-impedance amplitude ratio, explaining why the two logarithmic prefactors differ by a factor of two.</p>
-<p><strong>Reference Answer</strong>: Substituting $B = 8$ and $B = 16$ into $\mathrm{SQNR}_{\mathrm{dB}} = 6.0206\,B + 1.7609$ gives an SQNR of $\mathbf{49.9257\ \mathrm{dB}}$ for $8$-bit uniform PCM and $\mathbf{98.0905\ \mathrm{dB}}$ for $16$-bit uniform PCM. Every extra bit adds $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$ (so $8$ extra bits add $+48.1648\ \mathrm{dB}$).</p>
+<p>Using Eqs. <a class="eq-ref" href="#eq-0-2">(0-2)</a> and <a class="eq-ref" href="#eq-0-4">(0-4)</a>, compute the theoretical full-scale sinusoidal signal-to-quantization-noise ratio (SQNR, in $\mathrm{dB}$) for $8$-bit and $16$-bit uniform linear PCM. Then compute the decibel equivalents of a $2\times$ power ratio and a $2\times$ equal-impedance amplitude ratio, explaining why the two logarithmic prefactors differ by a factor of two.</p>
+<p><strong>Reference Answer</strong>: Substituting $B_{\mathrm{bit}} = 8$ and $B_{\mathrm{bit}} = 16$ into $\mathrm{SQNR}_{\mathrm{dB}} = 6.0206\,B_{\mathrm{bit}} + 1.7609$ gives an SQNR of $\mathbf{49.9257\ \mathrm{dB}}$ for $8$-bit uniform PCM and $\mathbf{98.0905\ \mathrm{dB}}$ for $16$-bit uniform PCM. Every extra bit adds $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$ (so $8$ extra bits add $+48.1648\ \mathrm{dB}$).</p>
 <p>Decibels always measure power ratios: doubling power yields $10\log_{10} 2 \approx \mathbf{3.0103\ \mathrm{dB}}$, whereas doubling amplitude at equal impedance quadruples power and yields $20\log_{10} 2 \approx \mathbf{6.0206\ \mathrm{dB}}$. Boundary condition: this SQNR formula assumes a full-scale input with uniform white quantization error; quiet speech $20\ \mathrm{dB}$ below full scale loses $20\ \mathrm{dB}$ of effective SQNR.</p>
 <p><a id="e00-02"></a></p>
 <h4 id="e00-02-heading">E00-02: Why Is Numerically Stable Softmax Invariant to Additive Shifts?</h4>
-<p>Given logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with target class index $0$, use <a class="eq-ref" href="#eq-0-5">Eqs. (0-5)</a> and (0-6) to compute the leading probability $p_0$, cross-entropy loss $\mathcal{L}_{\mathrm{CE}}$ (in $\mathrm{nats}$), and perplexity $\mathrm{PPL}$. Then add $+1000.0$ to every entry of $\mathbf{z}$ and verify the maximum absolute discrepancy after max-shift stabilization.</p>
+<p>Given logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ with target class index $0$, use Eqs. <a class="eq-ref" href="#eq-0-5">(0-5)</a> and <a class="eq-ref" href="#eq-0-6">(0-6)</a> to compute the leading probability $p_0$, cross-entropy loss $\mathcal{L}_{\mathrm{CE}}$ (in $\mathrm{nats}$), and perplexity $\mathrm{PPL}$. Then add $+1000.0$ to every entry of $\mathbf{z}$ and verify the maximum absolute discrepancy after max-shift stabilization.</p>
 <p><strong>Reference Answer</strong>: Subtracting $m = 2.0$ shifts the logits to $[0.0, -1.0, -2.0]^\top$, yielding partition sum $Z = 1 + e^{-1} + e^{-2} \approx 1.503215$. This gives $p_0 = 1 / Z \approx \mathbf{0.665241}$ (with $p_1 \approx 0.244728$ and $p_2 \approx 0.090031$), cross-entropy loss $\mathcal{L}_{\mathrm{CE}} = -\ln p_0 = \ln Z \approx \mathbf{0.407606\ \mathrm{nats}}$, and perplexity $\mathrm{PPL} = e^{\mathcal{L}_{\mathrm{CE}}} = Z \approx \mathbf{1.503215}$.</p>
 <p>Adding any constant $c = 1000.0$ raises the maximum to $m + c$, so every difference $(z_k + c) - (m + c) = z_k - m$ remains bit-for-bit identical and the maximum absolute probability error is strictly $\mathbf{0.0}$. Without max-subtraction, evaluating $e^{1002}$ overflows IEEE 754 double precision to <code>inf</code>, producing <code>inf / inf = NaN</code>.</p>
 <p><a id="e00-03"></a></p>
@@ -1398,9 +1471,9 @@ $$</p>
 <p>At stage $2$, $\mathbf{r}_1^{(0)}$ matches index $0$ and $\mathbf{r}_1^{(1)}$ matches index $1$ identically, giving index pairs $\mathbf{(0, 0)}$ and $\mathbf{(1, 1)}$. Summing both stages reconstructs the original vectors exactly, driving final MSE to $\mathbf{0.0}$ and illustrating how early RVQ stages capture coarse structure while later stages absorb shrinking residuals.</p>
 <p><a id="e00-12"></a></p>
 <h4 id="e00-12-heading">E00-12: Implicit FSQ Vocabulary Size and Collision-Free Mixed-Radix Coding</h4>
-<p>Using <a class="eq-ref" href="#eq-0-19">Eq. (0-19)</a>, compute the implicit vocabulary sizes of S3Tokenizer-style $[3]^8$ and NeuCodec-style $[8, 8, 8, 8, 4, 4]$ Finite Scalar Quantization (FSQ). Then, for a three-dimensional toy grid $L = [3, 3, 3]$, compute the single mixed-radix token IDs produced by $\tanh$-bounded rounding for inputs $[0.0, 0.0, 0.0]^\top$ and $[5.0, 5.0, 5.0]^\top$.</p>
-<p><strong>Reference Answer</strong>: The implicit vocabulary is the product of per-axis levels $|\mathcal{V}| = \prod_d L_d$. S3Tokenizer-style $[3]^8$ yields $3^8 = \mathbf{6561}$ codes, while NeuCodec-style $[8, 8, 8, 8, 4, 4]$ yields $8^4 \times 4^2 = 4096 \times 16 = \mathbf{65536}$ codes (an exact $16$-bit codebook).</p>
-<p>For $L = [3, 3, 3]$, each axis has half-width $(L_d - 1)/2 = 1$, digits in $\{0, 1, 2\}$, and mixed-radix strides $(9, 3, 1)$. Input $[0.0, 0.0, 0.0]^\top$ rounds to digits $(1, 1, 1)$ with token ID $9 + 3 + 1 = \mathbf{13}$, whereas saturated $[5.0, 5.0, 5.0]^\top$ rounds to $(2, 2, 2)$ with ID $18 + 6 + 2 = \mathbf{26}$. FSQ eliminates dead-code EMA resets, provided latent variance spans each bounded axis.</p>
+<p>Using <a class="eq-ref" href="#eq-0-19">Eq. (0-19)</a>, compute the implicit vocabulary sizes of S3Tokenizer-style $[3]^8$ and official 8D NeuCodec $[4, 4, 4, 4, 4, 4, 4, 4]$ ($[4]^8$) Finite Scalar Quantization (FSQ), verify NeuCodec's $50\ \mathrm{Hz}$ bitrate and saturated boundary IDs for $[-5.0]^8$ and $[5.0]^8$, and compute the mixed-radix token IDs on the 3D toy grid $L = [3, 3, 3]$ for $[0.0, 0.0, 0.0]^\top$ and $[5.0, 5.0, 5.0]^\top$.</p>
+<p><strong>Reference Answer</strong>: The implicit vocabulary is $|\mathcal{V}| = \prod_d L_d$. S3Tokenizer-style $[3]^8$ yields $3^8 = \mathbf{6561}$ codes, while official 8D NeuCodec $[4, 4, 4, 4, 4, 4, 4, 4]$ yields $4^8 = \mathbf{65{,}536}$ codes ($16\ \mathrm{bits/frame}$, giving $50 \times 16 = \mathbf{800.0\ \mathrm{bps}}$ at $50\ \mathrm{Hz}$).</p>
+<p>On NeuCodec's $[4]^8$ lattice, each axis has half-width $h_j = 1.5$ and digits in $\{0, 1, 2, 3\}$: shifting by $+1.5$ before rounding maps $[-5.0]^8$ to all-$0$ digits and $[5.0]^8$ to all-$3$ digits, giving exact boundary indices <code>neucodec_boundary_ids: [0, 65535]</code>. For $L = [3, 3, 3]$, strides are $(9, 3, 1)$, so $[0.0, 0.0, 0.0]^\top$ maps to digits $(1, 1, 1)$ with ID $\mathbf{13}$ and $[5.0, 5.0, 5.0]^\top$ maps to $(2, 2, 2)$ with ID $\mathbf{26}$. FSQ eliminates dead-code EMA resets provided latent variance spans each bounded axis.</p>
 <p><a id="e00-13"></a></p>
 <h4 id="e00-13-heading">E00-13: 3-Frame Exact CTC Forward Dynamic Programming vs. Complement Enumeration</h4>
 <p>Over alphabet $\{\varnothing, \mathrm{a}\}$ (indices $0$ and $1$) with target transcript $\mathbf{y} = (\mathrm{a})$, suppose three frames emit probabilities $[0.5, 0.5]$, $[0.4, 0.6]$, and $[0.7, 0.3]$. Compute marginal probability $P(\mathrm{a} \mid \mathbf{X})$ via both <a class="eq-ref" href="#eq-0-21">Eq. (0-21)</a> log-space forward DP and complement path enumeration, verifying their exact discrepancy and resulting CTC loss.</p>
@@ -1430,7 +1503,8 @@ $$</p>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -1440,6 +1514,8 @@ $$</p>
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1472,11 +1548,11 @@ $$</p>
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1487,6 +1563,44 @@ $$</p>
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1521,12 +1635,19 @@ $$</p>
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1545,12 +1666,23 @@ $$</p>
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1568,6 +1700,60 @@ $$</p>
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1577,9 +1763,11 @@ $$</p>
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1619,7 +1807,7 @@ $$</p>
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1660,21 +1848,48 @@ $$</p>
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1693,6 +1908,240 @@ $$</p>
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

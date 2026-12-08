@@ -2,59 +2,45 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/13_evaluation-benchmarks-selection.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章中编解码器、识别、合成、全双工与推理部署的基本流程。本章是全书关于**语料生态、定量基准榜单、评测红线、四层许可审计与工程选型验收的唯一事实归属章节（SSOT）**，供读者学习原理与随时查阅。正文采用双轨编排：**§13.1～§13.6** 为工程必修主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§13.7**（Bradley-Terry 极大似然置信区间、代理指标校准曲线与非半正定 FAD 计算）。全部纯 NumPy 零 GPU 验证代码位于 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)，日期戳隔离的 2026 年 12 月榜单与商业价格快照归档于 [`2026-12.json`](../reports/snapshots/2026-12.json)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章（含[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)数据工程与全模态预训练）的核心流程。本章集中呈现全书 **25 章 + 8 册手册** 体系中关于**评测数据污染审计、七大定量榜单、四条评测红线、247 仓四层许可审计与帕累托选型验收**的核心原理与验收框架。正文采用双轨编排：**§13.1～§13.6** 为工程必修主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 **§13.7**（Bradley-Terry 极大似然置信区间、代理指标校准曲线与非半正定 FAD 计算）。全部纯 NumPy 零 GPU 验证代码位于 [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py)，日期戳隔离的 2026 年 12 月七大榜单与商业价格快照归档于 [`2026-12.json`](../reports/snapshots/2026-12.json)。
 
-在前十二章里，我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、训练对齐以及流式推理部署。当工程团队真正要把一套语音或全模态系统推向生产时，最棘手的问题往往不再是“能否跑通一次演示”，而是三个更为冷峻的现实追问：用什么语料训练和验收、如何辨别真伪难分的榜单分数、以及怎样在延迟、成本、精度与法律合规的四重硬约束下做出经得起复盘的选型决策。
+在前十三章里（含第 10a 章数据工程），我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、多模态预训练与强化学习以及流式推理部署。当工程团队真正要把一套语音或全模态系统推向生产时，最棘手的问题往往不再是“能否跑通一次演示”，而是三个更为冷峻的现实追问：如何审计评测数据污染与分片泄漏、如何辨别真伪难分的榜单分数、以及怎样在延迟、成本、精度与法律合规的四重硬约束下做出经得起复盘的选型决策。
 
 在语音与音频人工智能领域，失真的评测比没有评测更具误导性。一份忽略文本归一化口径的词错率表格，能凭空抹掉数个百分点的真实格式错误；一段跨听测面板拼凑的绝对平均意见分（MOS），可能仅仅反映听评员的参考锚点漂移；一款在公开仓库标着宽松代码许可的零样本合成模型，其预训练权重可能因训练语料条款而无法合法用于商业产品。
 
-本章沿着“数据底座 → 评测红线 → 指标数学 → 同口径榜单 → 四层许可 → 帕累托选型 → 统计进阶”七步主线展开。读完本章后，读者不仅能够读懂 2026 年底主流语音与全模态榜单背后的协议细节，更能直接使用一套可复算、可审计、可证伪的验收框架，为真实业务筛选出处于帕累托前沿且合规无虞的技术栈。
+本章沿着“数据审计 → 评测红线 → 指标数学 → 七大同口径榜单 → 四层许可 → 帕累托选型 → 统计进阶”七步主线展开。读完本章后，读者不仅能够读懂 2026 年底主流语音与全模态榜单背后的协议细节，更能直接使用一套可复算、可审计、可证伪的验收框架，为真实业务筛选出处于帕累托前沿且合规无虞的技术栈。
 
 ---
 
 <a name="sec-13-1"></a>
 
-## 13.1 语料生态全景与 Top-15 权威数据集精选
+## 13.1 评测数据污染审计、分片防漏与双轨试听策略
 
 <a name="sec-13-1-1"></a>
 
-### 13.1.1 从干净朗读语料到野生自发与双通道全双工语料
+### 13.1.1 评测数据污染、分片泄漏与跨语料溯源审计
 
-2024 年至 2026 年底，语音与全模态模型的数据底座经历了两次深刻重心转移。早期语音表征学习与自动语音识别长期依赖干净的朗读有声书（如 LibriSpeech 与 Multilingual LibriSpeech），但这类语料很快出现评测饱和，且严重缺乏真实对话里的口语停顿、笑声、重音、背景噪声与双人抢话。
+2024 至 2026 年底，语音与全模态模型已全面转向百万小时级野生多语网络音频、双通道真实全双工对话与多跳声学推理语料。大规模训练语料的清洗漏斗、去重算法与四模态预训练配比统一归口于[**第 10a 章**](10a_data-engineering-and-multimodal-pretraining.md)，88 项单行单实体的权威语料完整参数、规模与访问边界则完整归档于 Layer-2 研究手册 [**`HB-06 §1A`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。本节不再重复罗列原始训练语料清单，而是聚焦评测工程最容易忽视的**五大污染与泄漏风险面**：
 
-因此，新一代主流模型全面转向三类更贴近真实听觉世界的数据源：第一类是百万小时级野生多语网络音频与自发口语（如 YODAS v3、Emilia / Emilia2 与 WenetSpeech），用于锤炼抗噪鲁棒性与零样本克隆表现力；第二类是严格分轨的双通道真实对话与面对面音视频语料（如 Fisher、CANDOR、DuplexChat 与 Meta Seamless Interaction），专门教会模型何时倾听、何时插话与何时给出简短回馈词；第三类是通用声音事件、音频字幕与结构化多跳思维链语料（如 AudioSet、WavCaps 与 CoTA），支撑模型跨越纯语音进入广义声学推理。
+| 审计维度 | 高发污染 / 漂移机理 | 代表受影响语料与基准 | 强制防漏与审计对策 |
+|---|---|---|---|
+| **1. TTS 重配文本污染** | 直接用 TTS 将 MMLU、TriviaQA、BBH、AlpacaEval 等纯文本集转语音，使大语言模型凭文本预训练记忆刷高“音频分” | `VoiceBench`、`OpenAudioBench`、`Big-Bench Audio`、`VoxEval` | 同步执行纯文本输入 vs. 原生音频输入消融，核验是否存在“盲听高分”现象 |
+| **2. 公开训练/测试集重叠** | 经典评测集内嵌于大规模爬虫或开放聚合语料，未做声学去重会直接污染 Open ASR 8 集或克隆测试集 | `LibriSpeech`、`VoxPopuli`、`GigaSpeech`、`AMI` 混入 `YODAS v3`（`2609.29448`，110 万+ h / 48 kHz CC-BY-3.0）、`Granary`（`2505.13404`）与 `Common Voice`（`1912.06670`，v25.0 达 290→300+ 语种 CC0） | 训练入库前按[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)强制运行 MinHash 离散词元去重与声学指纹碰撞排查 |
+| **3. 外链失效与存活漂移** | 依赖外部视频链接的语料随时间自然衰减 15%～25%+，不同年份下载到的有效测试子集早已失配 | `AudioSet`、`AudioCaps`（仅存约 46k）、`VGGSound`、`WorldSense`、`VoxConverse` | 跨论文对比时须披露实际存活样本数 $N$，并在同一本地冻结快照上重跑基线 |
+| **4. 复合分片与非商用传染** | 同一仓库混装宽松分片与非商用/SA 分片，整库一键加载会在无意间触发权重遗传传染 | `Emilia-YODAS`（`2501.15907`，CC-BY-4.0）vs. 原版 `Emilia`（`2407.05361`）/ `Emilia2`（`2611.13614`，229k h，CC-BY-NC）；`The People's Speech`（`2111.09344`，CC-BY + CC-BY-SA）；`WavCaps`（`2303.17395`，BBC SFX NC）；`LibriMix` 含噪 WHAM! NC；`AudioSkills-XL`（OneWay NC）；`SynParaSpeech`（`2509.14946`）vs. `NonSpeech7k` | 在数据编目阶段按分片粒度强制声明许可白名单；严格隔离 `Emilia-YODAS`、`DuplexChat`（`2607.04941`，415k h CC-BY-4.0）等商用洁净分片与门控/NC 语料（`Seamless Interaction` `2506.22554`、`CANDOR`、`Fisher`） |
+| **5. 声学域与群体盲区** | 仅用棚录朗读或健康成人英语评测，完全掩盖真实噪声、打断重叠、方言口音、病理构音与跨物种域偏移 | `LibriSpeech test-clean`、`LJSpeech` vs. `SAP`（415 h / 524 人 / 5 类构音障碍）、`URGENT24`、`HumDial-FDBench`、`BirdSet` | 强制采用“洁净基线 + 真实野生/含噪/口音分片”双轨评测，淘汰已饱和单一测试集 |
 
-下表从全书核验的百余个公开语料中精选出 **Top-15 权威数据集**，覆盖语音预训练、识别、合成、全双工对话、通用音频与声学推理六大支柱。若需查阅更细分的 50 余个垂直语料目录（包括情感、歌唱、临床病理与空间声学语料），可移步仓库 Layer-2 研究手册 `HB-06`，路径为 `codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md`。
-
-| 序号 | 数据集名称 | 规模与语种 | 声学域与核心标注特点 | 许可与访问边界 | 一手出处 |
-|---:|---|---|---|---|---|
-| 1 | **LibriSpeech** | 约 1,000 小时；英语 | 16 kHz 有声书朗读，`clean` 与 `other` 划分，语音识别与编解码经典基准 | CC BY 4.0（可商用） | Panayotov 等，ICASSP 2015 |
-| 2 | **LibriHeavy** | 约 50,000 小时有监督；英语 | 有声书朗读，保留标点、大小写与跨句长上下文文本，适配流式与大模型微调 | CC BY 4.0（可商用） | `arXiv:2309.08105` |
-| 3 | **GigaSpeech** | 10,000 小时精标；英语 | 播客、有声书、网络视频多域语音，分 `XS`～`XL` 五档规模 | 开源脚本配源站研究条款 | `arXiv:2106.06909` |
-| 4 | **Common Voice** | 数万小时持续增长；100+ 语种 | 众包多语朗读语音，附带年龄、口音等人口学元数据 | CC0 1.0（公有领域） | `arXiv:1912.06670` |
-| 5 | **VoxPopuli** | 约 400,000 小时无标，约 1,800 小时精标；15～23 欧洲语种 | 欧洲议会全会演讲与同声传译语音，覆盖多语自监督与口译任务 | CC0 / CC BY 4.0 | `arXiv:2101.00390` |
-| 6 | **WenetSpeech** | 10,000+ 小时强标；中文普通话 | 涵盖十大生活与媒体域的播客及网络视频语音，衍生 WenetSpeech4TTS | CC BY-NC 4.0（非商用） | `arXiv:2110.03370` |
-| 7 | **Emilia / Emilia2** | 初版 101,000+ 小时，Emilia2 进一步扩容；中英德法日韩 6 语 | 经自动流水线清洗的野生自发语音（播客、访谈），零样本合成核心语料 | CC BY-NC 4.0（非商用传染风险高） | `arXiv:2407.05361`；`arXiv:2611.13614` |
-| 8 | **YODAS v3** | **110 万+ 小时**；**147 语种** | 知识共享协议网络音视频，v3 新增高带宽立体声语音，超大规模多语底座 | CC BY / 研究条款（核验子集） | v1 `arXiv:2406.00899`；v3 `arXiv:2609.29448` |
-| 9 | **Fisher English** | 约 1,960 小时（逾万通电话）；英语 | 双通道 8 kHz 电话自发对话，Moshi 等全双工轮次预训练黄金语料 | LDC 付费会员许可 | Cieri 等，LREC 2004 |
-| 10 | **CANDOR** | 逾 850 小时（1,656 场无剧本双人视频通话）；英语 | 同步双轨音视频、转写文本与交流心理评估，全双工停顿评测常用 | 学术申请许可（BetterUp） | Reece 等，*Science Advances* 2023 |
-| 11 | **DuplexChat** | **415,357 小时**（英语 282,634 h + 日语 132,723 h） | 经开源 `DuplexChat-Pipe` 分离修复的说话人独立双通道全双工播客对话 | 开源流水线与数据集发布 | `arXiv:2607.04941` |
-| 12 | **Seamless Interaction** | **逾 4,000 小时**（4,000+ 参与者）；英语 | 高清面对面双人音视频、面部肢体动作与人际行为标签 | Meta 研究许可 | `arXiv:2506.22554` |
-| 13 | **AudioSet** | 约 208 万段 10 秒片段；通用音频 | 632 类广义声学本体弱标注（语音、音乐、环境声），音频编码器基石 | 元数据 CC BY 4.0；音频依赖外链 | Gemmeke 等，ICASSP 2017 |
-| 14 | **WavCaps** | 约 400,000 条音频字幕对；通用音频 | 经大语言模型过滤改写的 Freesound、BBC 音效与 AudioSet 字幕语料 | 混合源条款（BBC 子集非商用） | `arXiv:2303.17395` |
-| 15 | **CoTA** | **120 万条**结构化思维链样本；通用音频 | 包含规划、感知、推理与总结四阶段标签的声学思维链推理训练集 | 开源研究发布 | `arXiv:2503.02318` |
-
-阅读 Top-15 语料表时，有三条工程经验值得优先留意。首先，语料规模并非越高越好：如 AudioSet 依赖外部视频链接，实际可下载存活比例会随时间自然衰减，跨论文对比时须确认有效片段数。其次，非商用语料具有强“权重遗传性”：以 Emilia 或 WenetSpeech 训练出的公开权重，即使推理代码采用 MIT 协议，商业部署时仍会触碰原始语料的非商用条款（详析见 §13.5）。最后，双通道分轨语料（Fisher、CANDOR、DuplexChat）对全双工模型具有不可替代性，因为单声道混音数据难以教会模型在自己发声的同时稳定追踪用户打断信号。
+上述五维审计直接服务于上线评审：在对比任何模型分数之前，先确认训练端已完成[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)的声学指纹防泄漏，并在 [`HB-06 §1A`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 核查所涉全部语料的真实分片许可。
 
 <a name="sec-13-1-2"></a>
 
-### 13.1.2 120 段合成 WAV 与 16 段真实短语音锚点的双轨试听策略
+### 13.1.2 102 段交付合成 WAV 与 16 段规划真实短语音锚点的双轨试听策略
 
-本教程的零 GPU 代码仓库面向本地离线可复现设计，全书规划了 **120 段纯 NumPy 确定性合成 WAV** 与 **16 段真实人声短语音锚点** 两条互补的听觉资产线，其许可登记与核验规则统一记录在 [`THIRD_PARTY.md`](../codes/chapters/ch00/THIRD_PARTY.md)。
+本教程的零 GPU 代码仓库面向本地离线可复现设计，仓库现已随书交付 **102 段纯 NumPy 确定性合成 WAV**，并配套制定了 **16 段规划真实人声短语音锚点规范**，两条互补听觉资产线的许可登记与核验规则统一记录在 [`THIRD_PARTY.md`](../codes/chapters/ch00/THIRD_PARTY.md)。
 
-合成音频线的优势在于**完全确定、字节级可复现且机制解耦**。我们在第 0～12 章中通过精确控制谐波、共振峰、相位截断、量化噪声或回声延迟，让读者用耳朵直接听见混叠、高频擦音损失、块边界爆音与全双工打断抢话的物理成因；同一组对比音频严格共用显式导出增益，避免逐文件峰值归一化掩盖响度与失真差异。
+合成音频线的优势在于**完全确定、字节级可复现且机制解耦**。我们在全书各实验章节中通过精确控制谐波、共振峰、相位截断、量化噪声或回声延迟，让读者用耳朵直接听见混叠、高频擦音损失、块边界爆音与全双工打断抢话的物理成因；同一组对比音频严格共用显式导出增益，避免逐文件峰值归一化掩盖响度与失真差异。
 
-然而，纯数学合成信号无法覆盖真实人类声道的微细抖动、自然呼吸停顿、地域口音以及复杂汉英混读时的协同发音，因此不能单独作为感知自然度的终极参考。为此，仓库制定了**16 段真实短语音锚点政策**：每段锚点严格控制在 2～4 秒，只从许可清晰且允许再分发的 **CC0 或 CC-BY-4.0** 公开语料中裁取，涵盖男女多音色、清浊高频擦音（`/s/`、`/sh/`）、普通话四声变调、中英代码转换、自然笑声/叹气副语言以及轻度真实环境底噪。
+然而，纯数学合成信号无法覆盖真实人类声道的微细抖动、自然呼吸停顿、地域口音以及复杂汉英混读时的协同发音，因此不能单独作为感知自然度的终极参考。为此，仓库制定了**16 段规划真实短语音锚点规范**：每段锚点严格控制在 2～4 秒，只从许可清晰且允许再分发的 **CC0 或 CC-BY-4.0** 公开语料中裁取，涵盖男女多音色、清浊高频擦音（`/s/`、`/sh/`）、普通话四声变调、中英代码转换、自然笑声/叹气副语言以及轻度真实环境底噪。
 
 在工程治理上，引入这 16 段真实锚点遵循三条透明原则：第一，绝不虚构或外链失效的第三方下载网址；第二，每一段入仓锚点都须在 [`THIRD_PARTY.md`](../codes/chapters/ch00/THIRD_PARTY.md) 中同步登记原始公开文件出处、裁剪起止秒数、校验摘要与完整原作者署名，并严格保留其原许可而不重新许可；第三，在发布验收与人工抽检时，将真实锚点与合成探针配对盲听，确保模型既不违背信号物理规律，也在真实人声上无金属感或韵律塌缩。
 
@@ -72,7 +58,7 @@
 
 1. **数据集与精确划分**：写明语料版本与切分，例如 LibriSpeech `test-clean` 共 2,620 句，MMAU 原始 `test-mini` 与修订版 `v05.15.25` 不可混用。
 2. **声学与任务条件**：注明零样本或微调、干净近讲或远场混响、纯音频或音视频联合、直接解码或开启思维链（`+Think`）。
-3. **算法与因果配置**：写清精确检查点、参数量、量化器层数 $N_q$、码本大小 $V$、帧率（Hz）、码率（kbps）与前瞻帧数。
+3. **算法与因果配置**：写清精确检查点、参数量、量化器层数 $Q$、码本大小 $V$、帧率（Hz）、码率（kbps）与前瞻帧数。
 4. **指标精确定义与优劣方向**：明确是 `PESQ-WB` 还是 `PESQ-NB`、是 `SIM-o` 还是 `SIM-r`、文本归一化器版本、以及越高越好（$\uparrow$）或越低越好（$\downarrow$）。
 5. **同条件基线**：提供人类/真值上限、随机下限或同一评测脚本下重跑的经典基线（如 Whisper-large-v3 或级联基线）。
 6. **统计聚合与置信度**：注明微平均还是宏平均、样本量 $N$、随机种子或 95% 置信区间（CI），避免拿单次抖动当显著提升。
@@ -98,23 +84,23 @@
 - **UTMOS 天花板压缩**：当语音合成质量逼近真人（MOS $> 4.1$）时，UTMOS 倾向奖励过度平滑、语调平淡的合成声音，反而惩罚带有自然气声、笑声或强韵律起伏的真人参考（`E13-15` 将展示前 4 名高质量系统的 UTMOS 秩相关性可反转为 `-1.0`）。
 - **VGGish-FAD 高频失聪与小样本正偏**：传统 FAD 依赖 16 kHz 单声道 VGGish 编码器，对 8 kHz 以上高频（齿音、镲片空气感）完全盲区；且样本数 $N$ 偏小时存在显著正偏（须改用 `fadtk` 的 CLAP/EnCodec 特征与 $\mathrm{FAD}_\infty$ 外推）。
 - **`SIM-o` 与 `SIM-r` 不可混用**：将生成语音与经过自身编解码器重合成的提示音比较（`SIM-r`），会把编解码器的失真染色误算成“说话人相似”，导致高失真编解码器反而击败高保真编解码器（详见 §13.3.3 与 `E13-06`）。
-- **Audio-LLM 裁判的声学盲区与顺序偏置**：2025～2026 年多项审计研究——包括 **DEAF**（`arXiv:2603.18048`）、**AudioJudge**（`arXiv:2507.12705`）、**ParaPairAudioBench**（`arXiv:2606.13477`）与 **LALM-as-a-Judge**（`arXiv:2602.04796`）——共同证实：当语调情绪或背景声与文字转写发生冲突时，音频大模型裁判往往被文字语义劫持（`E13-07` 中文本劫持率达 **`84.0%`**）；在成对 A/B 评测中存在显著首位偏好，交换顺序 `(A, B)` 与 `(B, A)` 后翻转率可达 **`52.0%`**。工程上必须拆分语义、声学与时序三轴独立打分，执行双顺序互换一致性校验，并在 100～200 条真人锚点集上核对秩相关性。
+- **Audio-LLM 裁判的声学盲区与顺序偏置**：2025～2026 年多项审计研究——包括 **DEAF**（`arXiv:2603.18048`）、**AudioJudge**（`arXiv:2507.12705`）、NAVER Cloud 发布的 **ParaPairAudioBench**（`arXiv:2606.24648`，Jeon 等人，5,175 对副语言成对音频，涵盖风格、语速、重音、年龄与性别）与 **LALM-as-a-Judge**（`arXiv:2602.04796`）——共同证实：当语调情绪或背景声与文字转写发生冲突时，音频大模型裁判往往被文字语义劫持（`E13-07` 中文本劫持率达 **`84.0%`**）；在成对 A/B 评测中存在显著首位偏好，交换顺序 `(A, B)` 与 `(B, A)` 后翻转率可达 **`52.0%`**。工程上必须拆分语义、声学与时序三轴独立打分，执行双顺序互换一致性校验，并在 100～200 条真人锚点集上核对秩相关性。
 
 **红线三：严格区分 `streaming`、`strictly causal` 与实测实时**。许多模型宣称支持“流式推理”，实际却在编码器或声码器里藏了数帧甚至数百毫秒的**未来前瞻（Lookahead）**，属于分块流式而非严格因果（前瞻帧数为 0）。更隐蔽的口径陷阱发生在实时率（Real-Time Factor，RTF）的分母选择上。
 
-设流式滑窗处理的窗长为 $W$、每次前进的新增帧移（Hop）为 $H$、单次前向耗时为 $T_{\mathrm{compute}}$，则按**新增音频帧移时长**归一化的真实实时率应为：
+设流式滑窗处理的感受野窗长为 $D_{\mathrm{win}}$、每次前进的新增音频帧移时长为 $D_{\mathrm{hop}}$（沿用附录 A 式 `(19-5)` 与第 12 章的流式时延符号，避免与熵 $H$ 或排队等待时间 $W$ 混淆）、单次前向耗时为 $T_{\mathrm{compute}}$，则按**新增音频帧移时长**归一化的真实实时率应为：
 
 $$
-\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{H}, \qquad
+\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{D_{\mathrm{hop}}}, \qquad
 \mathrm{RTFx}_{\mathrm{hop}} = \frac{1}{\mathrm{RTF}_{\mathrm{hop}}}
 \tag{13-1}
 $$
 
-若误将窗长 $W$ 当作分母，计算出的虚假实时率 $\mathrm{RTF}_{\mathrm{win}} = T_{\mathrm{compute}} / W$ 会被人为缩小 $W/H$ 倍。在实验 `E13-09` 中，一段帧移 $H = 80\ \mathrm{ms}$、窗长 $W = 320\ \mathrm{ms}$、前瞻 2 帧的非严格因果模型（算法延迟 $240\ \mathrm{ms}$）在 6 路并发下有效耗时升至 $91.0\ \mathrm{ms}$。
+若误将窗长 $D_{\mathrm{win}}$ 当作分母，计算出的虚假实时率 $\mathrm{RTF}_{\mathrm{win}} = T_{\mathrm{compute}} / D_{\mathrm{win}}$ 会被人为缩小 $D_{\mathrm{win}} / D_{\mathrm{hop}}$ 倍。在实验 `E13-09` 中，一段帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$、前瞻 2 帧的非严格因果模型（算法延迟 $240\ \mathrm{ms}$）在 6 路并发下有效耗时升至 $91.0\ \mathrm{ms}$。
 
 此时该模型真实 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{1.1375} > 1$（必然发生播放卡顿），但按窗长误算的 $\mathrm{RTF}_{\mathrm{win}}$ 仅为 `0.2844`，造成极具欺骗性的“虚假达标”。相比之下，Meta **T-Mimi**（`arXiv:2601.20094`）在手机端解码 80 ms 严格因果块仅耗 4.4 ms，真实 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.055}$，这才是站得住脚的实测实时。
 
-**红线四：伪影探针强制放行**。面向语音增强、模型量化或超低码率编解码的评测，只看词错率或翻译分极易漏掉灾难性的听觉退化。Geng 等人（`arXiv:2609.26823`）对 Qwen2-Audio 实施混合精度后训练量化时发现，6-bit 量化令 FLEURS 语音翻译反升 `+2.36 chrF`，而同模型在 RAVDESS 说话人无关情感识别上已显著暴跌 **`-3.91 pp`**（$p = 0.0148$），4-bit 更是骤降约 **`-10 pp`**。
+**红线四：伪影探针强制放行**。面向语音增强、模型量化或超低码率编解码的评测，只看词错率或翻译分极易漏掉灾难性的听觉退化（详见第 12 章 §12.3.2 与 §12.3.4）。Geng 等人（`arXiv:2609.26823`）对 Qwen2-Audio 实施混合精度后训练量化时发现，6-bit 量化令 FLEURS 语音翻译反升 `+2.36 chrF`，而同模型在 RAVDESS 说话人无关情感识别上已显著暴跌 **`-3.91 pp`**（$p = 0.0148$），4-bit 更是骤降约 **`-10 pp`**。
 
 类似现象也出现在编解码与声调语言中：Meta T-Mimi（`arXiv:2601.20094`）证实全 4-bit 量化令 PESQ 从 `3.21` 骤降至 `2.32`，唯有将贴近波形输出端的末两层与线性头保留 FP32 方能保住 `3.16`；Osakuade 与 King（`arXiv:2604.07467`）证明离散 k-means 语音单元会系统性剥离普通话与约鲁巴语的声调信息。因此，任何前端降噪、压缩或量化改动在放行前，都必须同步通过**副语言情感、声调基频轮廓与 4～8 kHz 高频擦音**三类伪影探针核查。
 
@@ -142,7 +128,7 @@ $$
 \tag{13-2}
 $$
 
-**第三步：零跳步推导与退化极限自检**。遵循全书全局符号规范 `N6`（以 $N_D$ 表示删除数，与第 3 章判别器 $\mathcal{D}_\phi$ 严格区分），记参考词元序列 $R = (r_1, \dots, r_N)$、假设词元序列 $H = (h_1, \dots, h_M)$。定义前缀最小编辑代价表 $D(i, j)$ 表示将前 $i$ 个参考词元改写为前 $j$ 个假设词元所需的最少操作次数。初始化边界条件 $D(i, 0) = i$（连续 $i$ 次删除）与 $D(0, j) = j$（连续 $j$ 次插入），对任意 $1 \le i \le N$、$1 \le j \le M$ 递推：
+**第三步：零跳步推导与多说话人扩展**。遵循全书全局符号规范 `N6`（以 $N_D$ 表示删除数，与第 3 章判别器 $\mathcal{D}_\phi$ 严格区分），记参考词元序列 $R = (r_1, \dots, r_N)$、假设词元序列 $H = (h_1, \dots, h_M)$。定义前缀最小编辑代价表 $D(i, j)$ 表示将前 $i$ 个参考词元改写为前 $j$ 个假设词元所需的最少操作次数。初始化边界条件 $D(i, 0) = i$（连续 $i$ 次删除）与 $D(0, j) = j$（连续 $j$ 次插入），对任意 $1 \le i \le N$、$1 \le j \le M$ 递推：
 
 $$
 D(i, j) = \min\!\Big\{
@@ -173,7 +159,9 @@ $$
 \tag{13-5}
 $$
 
-**退化极限自检**：第一，当模型在静音或强噪声段陷入重复幻觉（例如参考仅 2 词 `"hello world"`，假设在其后重复 4 遍 `"thank you"`），此时 $N_I = 8$、$N = 2$，得 $\mathrm{WER} = 4.00$（即 **400%**，`E13-01` 验证），说明 WER 上界无封顶，单条极端幻觉句即可拉爆整个语料库的微平均 WER；第二，在 `E13-04` 的 3 人 25 词会议样本中，仅因两位说话人标签互换且有 1 词替换，朴素未置换 WER 飙升至 **`72.00%`**，而按式 `(13-5)` 求得的 `cpWER` 精确回落至 **`4.00%`**（$1/25$）。
+**第四步：退化极限与数值自检**。第一，当模型在静音或强噪声段陷入重复幻觉（例如参考仅 2 词 `"hello world"`，假设在其后重复 4 遍 `"thank you"`），此时 $N_I = 8$、$N = 2$，得 $\mathrm{WER} = 4.00$（即 **400%**，`E13-01` 验证），说明 WER 上界无封顶，单条极端幻觉句即可拉爆整个语料库的微平均 WER；第二，在 `E13-04` 的 3 人 25 词会议样本中，仅因两位说话人标签互换且有 1 词替换，朴素未置换 WER 飙升至 **`72.00%`**，而按式 `(13-5)` 求得的 `cpWER` 精确回落至 **`4.00%`**（$1/25$）。
+
+**第五步：工程失效边界**。单报语料级微平均 WER 会被极端静音循环插入与单边文本归一化偏差同时掩盖；工程评测应按语种固定选用 WER/CER/MER，多说话人会议固定改用 `cpWER`，并同步披露 $N_S / N_D / N_I$ 分项与中位数。
 
 <a name="sec-13-3-2"></a>
 
@@ -202,39 +190,41 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先经过 OpenAI Whispe
 **第二步：极小手算玩具例**（严格对应实验 `E13-06`）。设单位超球面中存在三个相互正交的单位方向：真实说话人方向 $\mathbf{u}_s$、待合成新句子内容/韵律方向 $\mathbf{v}_1$、以及编解码器特有的频谱染色方向 $\mathbf{c}$。原始提示音嵌入 $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}_s$；经编解码器重合成的提示音与生成的目标句嵌入分别建模为：
 
 $$
-\mathbf{e}_{\mathrm{resyn}} = \frac{\alpha \mathbf{u}_s + \beta \mathbf{c}}{\sqrt{\alpha^2 + \beta^2}}, \qquad
-\mathbf{e}_{\mathrm{gen}} = \frac{\gamma \mathbf{u}_s + \eta \mathbf{v}_1 + \beta \mathbf{c}}{\sqrt{\gamma^2 + \eta^2 + \beta^2}}
+\mathbf{e}_{\mathrm{resyn}} = \frac{\alpha \mathbf{u}_s + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}, \qquad
+\mathbf{e}_{\mathrm{gen}} = \frac{\gamma \mathbf{u}_s + \eta \mathbf{v}_1 + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}
 \tag{13-6}
 $$
 
-其中 $\alpha, \gamma > 0$ 为重合成与生成语音保留的说话人权重，$\eta > 0$ 为文本内容差异权重，$\beta \ge 0$ 为编解码器染色强度。比较两款编解码器：高保真编解码器 A 取 $\alpha = 0.95, \gamma = 0.78, \eta = 0.60, \beta = 0.10$；强染色有损编解码器 B 取 $\alpha = 0.72, \gamma = 0.66, \eta = 0.55, \beta = 0.68$。
+其中 $\alpha, \gamma > 0$ 为重合成与生成语音保留的说话人权重，$\eta > 0$ 为文本内容差异权重，$\beta_{\mathrm{col}} \ge 0$ 为编解码器染色强度，采用显式下标以区别于偏好优化逆温度 $\beta_{\mathrm{DPO}}$ 与 §13.7.1 实力参数 $\beta_i$。比较两款编解码器：高保真编解码器 A 取 $\alpha = 0.95, \gamma = 0.78, \eta = 0.60, \beta_{\mathrm{col}} = 0.10$；强染色有损编解码器 B 取 $\alpha = 0.72, \gamma = 0.66, \eta = 0.55, \beta_{\mathrm{col}} = 0.68$。
 
 先算对原始真值提示音的 `SIM-o`：对 A 有 $0.78 / \sqrt{0.78^2 + 0.60^2 + 0.10^2} = 0.78 / 0.9891 \approx \mathbf{0.7886}$；对 B 有 $0.66 / \sqrt{0.66^2 + 0.55^2 + 0.68^2} = 0.66 / 1.0957 \approx \mathbf{0.6024}$。可见 A 的真实音色保真度大幅领先 B 逾 `0.186`。
 
-再算对重合成提示音的 `SIM-r`：分子出现交叉项 $\alpha\gamma + \beta^2$。对 A 有 $(0.95 \times 0.78 + 0.01) / (0.9552 \times 0.9891) \approx \mathbf{0.7948}$；而对 B 有 $(0.72 \times 0.66 + 0.4624) / (0.9904 \times 1.0957) = 0.9376 / 1.0851 \approx \mathbf{0.8641}$！原本落后一大截的有损编解码器 B，在 `SIM-r` 上反超高质量编解码器 A 高达 `+0.069`！
+再算对重合成提示音的 `SIM-r`：分子出现交叉项 $\alpha\gamma + \beta_{\mathrm{col}}^2$。对 A 有 $(0.95 \times 0.78 + 0.01) / (0.9552 \times 0.9891) \approx \mathbf{0.7948}$；而对 B 有 $(0.72 \times 0.66 + 0.4624) / (0.9904 \times 1.0957) = 0.9376 / 1.0851 \approx \mathbf{0.8641}$。原本落后一大截的有损编解码器 B，在 `SIM-r` 上反超高质量编解码器 A 高达 `+0.069`。
 
-**第三步：闭式偏置推导与退化极限自检**。直接取式 `(13-6)` 与 $\mathbf{e}_{\mathrm{ref}}$、$\mathbf{e}_{\mathrm{resyn}}$ 的内积，利用 $\mathbf{u}_s \perp \mathbf{v}_1 \perp \mathbf{c}$，得到 `SIM-o`、`SIM-r` 及其系统性膨胀偏置 $\Delta_{\mathrm{SIM}}$ 的闭式表达：
+**第三步：闭式偏置零跳步推导**。直接取式 `(13-6)` 与 $\mathbf{e}_{\mathrm{ref}}$、$\mathbf{e}_{\mathrm{resyn}}$ 的内积，利用 $\mathbf{u}_s \perp \mathbf{v}_1 \perp \mathbf{c}$，得到 `SIM-o`、`SIM-r` 及其系统性膨胀偏置 $\Delta_{\mathrm{SIM}}$ 的闭式表达：
 
 $$
 \begin{aligned}
-\mathrm{SIM\text{-}o} &= \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta^2}}, \\
-\mathrm{SIM\text{-}r} &= \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha\gamma + \beta^2}{\sqrt{\alpha^2 + \beta^2}\,\sqrt{\gamma^2 + \eta^2 + \beta^2}}, \\
-\Delta_{\mathrm{SIM}} &= \mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o} = \frac{\beta^2 - \gamma\!\left(\sqrt{\alpha^2 + \beta^2} - \alpha\right)}{\sqrt{\alpha^2 + \beta^2}\,\sqrt{\gamma^2 + \eta^2 + \beta^2}}
+\mathrm{SIM\text{-}o} &= \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \\
+\mathrm{SIM\text{-}r} &= \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \\
+\Delta_{\mathrm{SIM}} &= \mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o} = \frac{\beta_{\mathrm{col}}^2 - \gamma\!\left(\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} - \alpha\right)}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}
 \end{aligned}
 \tag{13-7}
 $$
 
-检视两条退化极限。第一，当编解码器完全透明无染色（$\beta \to 0$）时，$\sqrt{\alpha^2 + \beta^2} \to \alpha$，式 `(13-7)` 分子两项同时归零，得到 $\Delta_{\mathrm{SIM}} = 0$，`SIM-r` 精确退化为 `SIM-o`。
+**第四步：退化极限与数值自检**。第一，当编解码器完全透明无染色（$\beta_{\mathrm{col}} \to 0$）时，$\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} \to \alpha$，式 `(13-7)` 分子两项同时归零，得到 $\Delta_{\mathrm{SIM}} = 0$，`SIM-r` 精确退化为 `SIM-o`。
 
-第二，对分子第二项做有理化，化为 $\sqrt{\alpha^2+\beta^2} - \alpha = \frac{\beta^2}{\sqrt{\alpha^2+\beta^2}+\alpha}$，代回式 `(13-7)` 分子整理为 $\beta^2 \left(1 - \frac{\gamma}{\sqrt{\alpha^2+\beta^2}+\alpha}\right)$。只要模型满足正常的能量边界 $\gamma < \alpha + \sqrt{\alpha^2+\beta^2}$，括号项恒正，从而严格证明只要存在非零编解码器染色（$\beta > 0$），`SIM-r` 必然系统性高于 `SIM-o`。
+第二，对分子第二项做有理化，化为 $\sqrt{\alpha^2+\beta_{\mathrm{col}}^2} - \alpha = \frac{\beta_{\mathrm{col}}^2}{\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha}$，代回式 `(13-7)` 分子整理可得 $\beta_{\mathrm{col}}^2 \left(1 - \frac{\gamma}{\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}+\alpha}\right)$。
+
+只要满足自然能量界 $\gamma < \alpha + \sqrt{\alpha^2+\beta_{\mathrm{col}}^2}$，括号项恒正，从而证明只要存在非零染色（$\beta_{\mathrm{col}} > 0$），`SIM-r` 必然系统性高于 `SIM-o`。
 
 在 64 维超球面含随机扰动的实验 `E13-06`（120 句）中，编解码器 A 实测 `SIM-o = 0.7867`、`SIM-r = 0.7911`；强染色编解码器 B 实测 `SIM-o = 0.6019`、`SIM-r = 0.8609`（理论偏置 `+0.2617`），精准复现了跨系统排名反转。因此，跨论文或跨模型对比说话人相似度时，**应当只采纳 `SIM-o`**，`SIM-r` 仅可用于同一编解码器内部的声学模型消融。
 
-**第四步：图示导读与失效边界**。
+**第五步：图示导读与失效边界**。
 
 ![图66 代理指标天花板压缩、SIM-o/SIM-r 排名反转与跨面板 MOS 漂移](../figures/fig66_ch13_proxy_vs_human_mos.png)
 
-读图 66 时，可把三联子图视为红线一与红线二的视觉速查卡：左侧展示 UTMOS 在 MOS $> 4.1$ 高保真区间的天花板压缩与过平滑失真（对比分布指标 TTSDS2 仍维持单调）；中间直观呈现编解码器 B 借助 $\beta^2$ 染色项在 `SIM-r` 上反超 A 的假象；右侧揭示同一系统在弱锚点与强锚点面板间 `+0.83` 分的漂移，以及同面板配对 `CMOS` 的窄置信区间优势。
+读图 66 时，可把三联子图视为红线一与红线二的视觉速查卡：左侧展示 UTMOS 在 MOS $> 4.1$ 高保真区间的天花板压缩与过平滑失真（对比分布指标 TTSDS2 仍维持单调）；中间直观呈现编解码器 B 借助 $\beta_{\mathrm{col}}^2$ 染色项在 `SIM-r` 上反超 A 的假象；右侧揭示同一系统在弱锚点与强锚点面板间 `+0.83` 分的漂移，以及同面板配对 `CMOS` 的窄置信区间优势。
 
 > **本节失效边界**：若在未核对文本归一化规则与 `SIM-o`/`SIM-r` 参照源的情况下直接拼贴多篇论文的 WER 或相似度数字，仅格式化差异或编解码器染色即可制造超过 5 个百分点的假 WER 落差与完全相反的说话人相似度排位。
 
@@ -247,7 +237,7 @@ $$
 | 指标族 | 代表指标与公式/工具 | 优劣方向 | 核心用途与适用边界 |
 |---|---|---|---|
 | **全参考信号级** | **SI-SDR**（尺度不变信噪比，单位 dB）、**PESQ-WB/NB**、**STOI**、**ViSQOL v3**、**MCD**、对数 $f_0$ 音分 RMSE | SI-SDR/PESQ/STOI/ViSQOL $\uparrow$；MCD/$f_0$ $\downarrow$ | 适用于编解码器重构、语音增强与声源分离；不直接适用于生成式 TTS（除非经 DTW 对齐），且 PESQ 上限仅 16 kHz |
-| **无参考感知打分** | **UTMOS / UTMOSv2**、**DNSMOS P.835**（SIG/BAK/OVRL）、**NISQA**、**SCOREQ**、**Meta Audiobox Aesthetics**（CE/CU/PC/PQ，1～10 分，`arXiv:2502.05139`） | 均 $\uparrow$ | 适合无参考合成语音、音效与音乐自动初筛；UTMOS 在 $>4.2$ 区间易遭平滑语音刷分，应与 Audiobox Aesthetics 及盲听联用 |
+| **无参考感知打分** | **UTMOS / UTMOSv2**（`2409.09305`）、**DNSMOS P.835**（`2110.01763`，SIG/BAK/OVRL）、**NISQA**（`2104.09494`）、**SCOREQ**（`2410.06675`）、**Meta Audiobox-Aesthetics**（CE/CU/PC/PQ，1～10 分，`arXiv:2502.05139`） | 均 $\uparrow$ | 适合无参考合成语音、音效与音乐自动初筛；UTMOS 在 $>4.2$ 区间易遭平滑语音刷分，应与 Audiobox-Aesthetics 及盲听联用 |
 | **分布与同步指标** | **`fadtk` $\mathrm{FAD}_\infty$**（CLAP/EnCodec/MERT，`arXiv:2311.01616`）、**KLD**（PaSST/PANNs）、**CLAP Score**、**TTSDS2**（`arXiv:2506.19441`）、**Synchformer DeSync**（`arXiv:2401.16423`） | FAD/KLD/DeSync $\downarrow$；CLAP/TTSDS2 $\uparrow$ | 衡量生成音频分布逼真度、图文语义匹配与音画同步误差（秒）；CLAP 缺乏事件顺序感知，须配 CompA 或时序探针 |
 | **全双工与智能体** | **停顿/回馈词抢话率 TOR**、**止语延迟**、**误打断率 FIR**、**回馈词 JSD**、**工具选择 TS / 参数填充 PF**、**多次一致成功率 $\mathrm{pass}^k = p^k$** | TOR/延迟/FIR/JSD $\downarrow$；TS/PF/$\mathrm{pass}^k$ $\uparrow$ | 面向实时对话与语音智能体；必须同时报告 p50 与 p95/p99 尾延迟，并用 $\mathrm{pass}^k$ 刻画企业连续稳定性 |
 
@@ -264,191 +254,187 @@ $$
 
 <a name="sec-13-4"></a>
 
-## 13.4 六大严格同口径定量 SOTA 基准矩阵（2026-12 快照）
+## 13.4 七大严格同口径定量 SOTA 基准矩阵与前沿评测全景（2026-12 快照）
 
-动态榜单与商业 API 定价会随季度快速刷新，将时变数字直接冒充恒久原理是教材的大忌。为此，本节所有表格均严格锚定 **`2026-12 快照`**，并在每张表头显式列出八要素协议，原始结构化数据同步存档于 [`2026-12.json`](../reports/snapshots/2026-12.json)。跨论文尚未评测的交集一律诚实标注 `N/A`，绝不插值或臆测。
+动态榜单与商业 API 定价会随季度快速刷新，将时变数字直接冒充恒久原理是教材的大忌。为此，本节所有表格均严格锚定 **`2026-12 快照`**，按七大核心赛道提炼帕累托前沿，原始完整记录存档于 [`2026-12.json`](../reports/snapshots/2026-12.json)，88 项单行基准全谱与完整子表详归 [**`HB-06 §1B/§2`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。跨论文尚未评测的交集一律标注 `N/A`，绝不插值或臆测。
 
 <a name="sec-13-4-1"></a>
 
-### 13.4.1 矩阵 1：自动语音识别（Open ASR Leaderboard 与多语同测）
+### 13.4.1 矩阵 1：自动语音识别（Open ASR 经典 8 集 vs. 2026 `URGENT24` 抗噪演进）
 
-- **八要素口径**：数据集为 Hugging Face **Open ASR Leaderboard** 英语 8 集宏平均，涵盖 AMI、Earnings22、GigaSpeech、LibriSpeech `test-clean`/`test-other`、SPGISpeech、TED-LIUM v3 与 VoxPopuli；条件为标准短音频英语转写；指标为 Whisper 英文归一化平均 **WER（%，$\downarrow$）** 与单卡吞吐 **RTFx（$\uparrow$）**；基线为 `Whisper-large-v3`（7.44% / 145.51$\times$）；出处为 Open ASR 论文（`arXiv:2510.06961`）、Phi-4-Multimodal（`arXiv:2503.01743`）与 Qwen3-ASR 报告（`arXiv:2601.21337`）。
+- **八要素口径**：严分两套不可混比口径——**经典 8 集 Open ASR**（`arXiv:2510.06961`），涵盖 AMI、Earnings22、GigaSpeech、LibriSpeech `clean/other`、SPGISpeech、TED-LIUM v3 与 VoxPopuli；以及 **2026 修订 9 集（v1.18.0）**，引入 **`URGENT24` 成对含噪赛道**与 2 项私有集以遏制刷榜，同一模型切换口径后 WER 通常抬升 `+0.5～+1.8 pp`。指标为 Whisper 英文归一化平均 **WER（%，$\downarrow$）** 与 **RTFx（$\uparrow$）**，基线为 `Whisper-large-v3`（经典 7.44% / 9 集 8.24%）；出处另含 `arXiv:2609.20104`、`arXiv:2601.21337`、`arXiv:2503.01743` 与 Cohere Transcribe 2 官方模型卡。
 
-| 模型名称 | 参数量 | 编码器 / 解码器架构 | Open ASR 均 WER（%）$\downarrow$ | RTFx $\uparrow$ | 口径与工程备注 |
-|---|---:|---|---:|---:|---|
-| **Qwen3-ASR-1.7B** | 1.7B | AuT 编码器 / Qwen3 LLM | **5.59** | N/A | 支持 30 语种与 22 种中文方言；0.6B 版在 $C=128$ 达 2,000$\times$ RTFx |
-| **NVIDIA Canary-Qwen-2.5B** | 2.5B | FastConformer / Qwen LLM | **5.63** | 418.28 | HF 榜单论文中精度领先的 LLM 混合架构 |
-| **IBM Granite-Speech-3.3-8B** | 8B | Conformer / Granite LLM | 5.85 | 31 | 大参数自回归解码，精度高但吞吐显著受限 |
-| **NVIDIA Parakeet-TDT-0.6B v2** | 0.6B | FastConformer / TDT | **6.05** | **3,386.02** | 英语精度与吞吐帕累托王者，权重 CC-BY-4.0 |
-| **Microsoft Phi-4-Multimodal** | 5.6B | Conformer / Phi-4 MoLoRA | 6.14 | N/A | MIT 许可，2025 年初发布时曾居首 |
-| **NVIDIA Parakeet-TDT-0.6B v3** | 0.6B | FastConformer / TDT | 6.32 | 3,332.74 | 欧洲多语扩展版，权重 CC-BY-4.0 |
-| **OpenAI Whisper-large-v3** | 1.55B | Transformer 编解码器 | 7.44 | 145.51 | 99 语种经典 MIT 基准线 |
-| **OpenAI Whisper-large-v3-turbo** | 809M | 32 层编码 / 4 层解码 | 7.83 | 200 | 蒸馏加速基线 |
+| 模型名称 | 参数 / 架构 | 经典 8 集 WER $\downarrow$ | 2026 9 集 WER $\downarrow$ | `URGENT24` 含噪 $\downarrow$ | RTFx（H200/榜单）$\uparrow$ | 许可与帕累托定位 |
+|---|---|---:|---:|---:|---:|---|
+| **Cohere Transcribe 2 / 2 Nano** | 2.0B / 450M | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0；公开 7 集 4.39% / 5.22%，2026 抗噪前沿 |
+| **IBM Granite 5.0 TurboCTC** | 470M / NAR CTC | N/A（7 集 **5.51–5.72**） | 7.41（EN-v1） | 11.79 | 13,715 / **21,435** | Apache-2.0（`2609.20104`）；17$\times$ 缩参超越 Granite 3.3-8B |
+| **Qwen3-ASR-1.7B** | 1.7B / AuT+LLM | **5.59** | 6.15 | 9.93 | 836（0.6B $C=128$ 达 2,000$\times$） | Apache-2.0；30 语种 + 22 中文方言（`2601.21337`） |
+| **NVIDIA Canary-Qwen-2.5B** | 2.5B / FC+Qwen | 5.63 | N/A | N/A | 418.28 | **CC-BY-4.0**；经典 8 集高精度 LLM 混合标杆 |
+| **NVIDIA Parakeet-TDT-0.6B v2 / v3** | 0.6B / FC+TDT | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 3,386 / **14,320** | **CC-BY-4.0**；v2 英语 / v3 覆盖 25 欧语帕累托标杆 |
+| **Microsoft Phi-4-Multimodal** | 5.6B / MoLoRA | 6.14 | N/A | N/A | N/A | MIT；多模态联合识别基线 |
+| **OpenAI Whisper-large-v3** | 1.55B / Enc-Dec | 7.44 | 8.24 | 13.73 | 145.51 / 471 | MIT；99 语种经典参照基线（`v3-turbo` 经典 7.83%） |
 
-为补足多语与中文实战对比，下表给出 **Qwen3-ASR**（`arXiv:2601.21337` 表 3）在同一评测脚本下的英中多数据集横向结果（英语为 WER，中文为 CER，单位 %，$\downarrow$）：
+中文与多语同脚本对比（分数据集明细见 [`HB-06 §2.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 `2026-12.json`）：在 `Qwen3-ASR` 表 3 同框测试中，`Qwen3-ASR-1.7B` 在 AISHELL-2（**2.71%**）、SpeechIO（**2.88%**）与 FLEURS-zh（**2.41%**）全面领先 `Whisper-large-v3`（5.06% / 7.56% / 4.09%）。
 
-| 模型名称 | 开源 | LS-clean | LS-other | GigaSpeech | CV-EN | FLEURS-en | AISHELL-2 | SpeechIO | FLEURS-zh | CV-ZH |
-|---|:---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Qwen3-ASR-1.7B** | 是 | 1.63 | **3.38** | **8.45** | **7.39** | 3.35 | **2.71** | **2.88** | **2.41** | **5.35** |
-| **Qwen3-ASR-0.6B** | 是 | 2.11 | 4.55 | 8.88 | 9.92 | 4.39 | 3.15 | 3.44 | 2.88 | 6.89 |
-| **Whisper-large-v3** | 是 | 1.51 | 3.97 | 9.76 | 9.90 | 4.08 | 5.06 | 7.56 | 4.09 | 12.91 |
-| **GPT-4o-Transcribe** | 否 | **1.39** | 3.75 | 25.50 | 9.08 | **2.40** | 4.24 | 12.86 | 2.44 | 6.32 |
-| **Gemini 2.5 Pro** | 否 | 2.89 | 3.56 | 9.37 | 14.49 | 2.94 | 11.62 | 5.30 | 2.71 | 7.70 |
-| **Doubao-ASR** | 否 | 2.78 | 5.70 | 9.55 | 13.78 | 6.31 | 2.85 | 2.93 | 2.69 | 5.95 |
-
-在 **FireRedASR**（`arXiv:2501.14350` 表 1）中文 4 集同口径对比中，`FireRedASR-LLM`（8.3B）均 CER 为 **3.05%**，`FireRedASR-AED`（1.1B）为 **3.18%**，后续 `FireRedASR2-LLM` 进一步降至 **2.89%**，显著领先 `SenseVoice-L`（4.47%）与 `Whisper-large-v3`（9.86%）；端侧 `SenseVoice-Small`（234M）在 ANE/GPU 上可达 **299$\times$～382$\times$ RTFx**。
+在中文 4 集同口径基准上，**`FireRedASR2S`**（`FireRedASR2-LLM`，`arXiv:2603.10420`）以 **2.89%** 均 CER 刷新 `FireRedASR-LLM`（`2501.14350`，3.05%）与 `SenseVoice-L`（4.47%）；闭源 API 中 `Voxtral Small Transcribe 3`（9 集 5.89%）与 `ElevenLabs Scribe v3`（7 集 5.38%）亦进入第一梯队。
 
 <a name="sec-13-4-2"></a>
 
-### 13.4.2 矩阵 2：零样本语音合成与表现力评测（Seed-TTS-Eval / EmergentTTS-Eval）
+### 13.4.2 矩阵 2：零样本 TTS、表现力控制与美学评估
 
-- **八要素口径**：数据集为 **Seed-TTS-Eval**，包含 `test-en` 1,088 句英语、`test-zh` 约 2,000 句中文与 `test-hard` 400 句绕口令对抗句；条件为零样本原声克隆；指标为 `Whisper-large-v3` 测 `test-en` WER（%，$\downarrow$）、`Paraformer-zh` 测 `test-zh`/`hard` CER（%，$\downarrow$），以及与**原始提示音**对比的 WavLM-Large **`SIM-o`**（0～1，$\uparrow$）；基线为人类真值与闭源 `Seed-TTS`；出处为 `arXiv:2406.02430`、`arXiv:2601.15621`（表 5）、OpenBMB VoxCPM2 与 ModelScope 官方记录。注：`CosyVoice 3` 在不同检查点与归一化脚本下存在轻微口径差异，表中已并列注明。
+- **八要素口径**：主表采用 **Seed-TTS-Eval**（`arXiv:2406.02430`），包含 `test-en` 1,088 句、`test-zh` 约 2,000 句与 `test-hard` 400 句绕口令；测 `Whisper-large-v3` EN WER（$\downarrow$）、`Paraformer-zh` ZH/Hard CER（$\downarrow$）及对原始提示音的 WavLM **`SIM-o`**（$\uparrow$）；出处含 `arXiv:2601.15621`、`arXiv:2505.17589`、`arXiv:2606.06928`、`arXiv:2603.25551`、`arXiv:2605.30748` 与 `arXiv:2603.08823`。
 
-| 模型名称 | 开源 | 参数量 | 核心路线 | `test-en` WER $\downarrow$ | `test-en` SIM-o $\uparrow$ | `test-zh` CER $\downarrow$ | `test-zh` SIM-o $\uparrow$ | `test-hard` CER $\downarrow$ | 关键口径与许可提示 |
-|---|:---:|---:|---|---:|---:|---:|---:|---:|---|
-| **Human（真值参考）** | — | — | 真实人声 | 2.14 | 0.734 | 1.26 | 0.755 | N/A | 人类朗读含自然口误 |
-| **Seed-TTS** | 否 | N/A | AR + 扩散 | 2.25 | **0.762** | 1.12 | **0.796** | 7.59 | 闭源基准线 |
-| **MiniMax-Speech** | 否 | N/A | 闭源 AR | 1.65 | 0.692 | 0.83 | 0.783 | N/A | 闭源商用 API |
-| **Qwen3-TTS-12Hz-1.7B** | 是 | 1.7B | 12.5 Hz 多码本双轨 | **1.24** | N/A | 0.77 | N/A | N/A | Apache-2.0；97 ms TTFA；SIM 见 10 语表 6 |
-| **Qwen3-TTS-12Hz-0.6B** | 是 | 0.6B | 12.5 Hz 多码本双轨 | 1.32 | N/A | 0.92 | N/A | N/A | Apache-2.0；轻量低延迟 |
-| **CosyVoice 3（RL）** | 是 | 0.5B～1.5B | LLM + 流匹配 + DiffRO | 1.45 | 0.720 | **0.71** | 0.781 | **5.83** | Apache-2.0；VoxCPM 同表 1.5B 录得 EN 2.22 / ZH 1.12 |
-| **VoxCPM2（48 kHz）** | 是 | 2.0B | 无词元连续 DiT-AR | 1.84 | 0.753 | 0.97 | 0.795 | 8.13 | Apache-2.0；48 kHz 高带宽输出 |
-| **F5-TTS** | 是 | 0.3B | 非自回归流匹配 DiT | 1.83 | 0.647 | 1.56 | 0.741 | 8.67 | 代码 MIT，权重继承 Emilia 为 CC-BY-NC-4.0 |
-| **Spark-TTS** | 是 | 0.5B | 单流 BiCodec LLM | 1.98 | 0.573 | 1.20 | 0.660 | N/A | 权重 CC-BY-NC-SA-4.0 |
-| **IndexTTS 2** | 是 | 1.5B | GPT + Conformer | 2.23 | 0.706 | 1.03 | 0.765 | 7.12 | 自定义 Bilibili 商业限制许可 |
-| **CosyVoice 2** | 是 | 0.5B | LLM + 块感知 CFM | 2.57 | 0.659 | 1.45 | 0.757 | 6.83 | Apache-2.0 |
-| **VibeVoice-1.5B** | 是 | 1.5B | 7.5 Hz 连续扩散 | 3.04 | 0.689 | 1.16 | 0.744 | N/A | 专攻 90 分钟长播客多说话人生成 |
+| 模型名称 | 开源 / 参数 | 核心路线 | `test-en` WER $\downarrow$ | `test-en` SIM-o $\uparrow$ | `test-zh` CER $\downarrow$ | `test-zh` SIM-o $\uparrow$ | `test-hard` CER $\downarrow$ | 许可与口径要点 |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| **Human（真值参考）** | — | 真实人声 | 2.14 | 0.734 | 1.26 | 0.755 | N/A | 人类朗读含自然口误 |
+| **Seed-TTS / MiniMax-Speech** | 闭源 | AR+扩散 / AR | 2.25 / 1.65 | **0.762** / 0.692 | 1.12 / 0.83 | **0.796** / 0.783 | 7.59 / N/A | 闭源商用参照线 |
+| **Qwen3-TTS-12Hz-1.7B** | 开源 1.7B | 12.5 Hz 双轨 | **1.24** | N/A | 0.77 | N/A | N/A | Apache-2.0；97 ms TTFA；0.6B 为 1.32/0.92 |
+| **CosyVoice 3（RL）** | 开源 0.5–1.5B | LLM+CFM+DiffRO | 1.45 | 0.720 | **0.71** | 0.781 | **5.83** | Apache-2.0（`2505.17589`） |
+| **VoxCPM2（48 kHz）** | 开源 2.0B | 无词元连续 DiT-AR | 1.84 | 0.753 | 0.97 | 0.795 | 8.13 | Apache-2.0（`2606.06928`）；48 kHz 全频带 |
+| **Voxtral-4B-TTS / Chatterbox-Flash** | 开源 4B / 0.5B | AR+FM / 块扩散 | **1.23** / 1.96 | 0.628 / 0.704 | N/A | N/A | N/A | `2603.25551`（NC `L03`）/ `2605.30748` |
+| **F5-TTS / IndexTTS 2** | 开源 0.3B / 1.5B | NAR-CFM / GPT | 1.83 / 2.23 | 0.647 / 0.706 | 1.56 / 1.03 | 0.741 / 0.765 | 8.67 / 7.12 | 分别受 `L05`（NC）与 `L10` 限制 |
 
-常规朗读字错率之外，复杂韵律、情感与公式网址读法须借助 **EmergentTTS-Eval**（`arXiv:2505.23009`，1,645 条压力题）审视。下表给出以 `gpt-4o-mini-tts`（Alloy 50.0% 持平线）为基准的模型裁判胜率（%，$\uparrow$）：
+由于 `Seed-TTS-Eval` 洁净 EN/ZH 已被头部模型突破人类基线而趋于饱和，2025～2026 年的 TTS 验收必须联合以下**五大前沿表现力与美学基准**：
 
-| 模型与提示配置 | 综合胜率（%）$\uparrow$ | 情感表现（%）$\uparrow$ | 副语言（%）$\uparrow$ | 疑问语调（%）$\uparrow$ | 句法复杂度（%）$\uparrow$ |
-|---|---:|---:|---:|---:|---:|
-| **GPT-4o-audio-preview（强提示 Ballad）** | **65.17** | **88.84** | **82.14** | 47.85 | N/A |
-| **GPT-4o-mini-tts（强提示）** | N/A | 56.00 | N/A | N/A | N/A |
-| **Qwen2.5-Omni（Chelsie 强提示）** | N/A | 41.60 | N/A | **51.78** | N/A |
-| **MiniMax `speech-02-hd`** | N/A | 40.86 | N/A | 47.32 | N/A |
-| **ElevenLabs Multilingual v2** | 35.53 | 30.35 | 35.53 | 39.46 | 14.48 |
-| **Sesame CSM-1B** | N/A | 15.96 | N/A | 31.78 | N/A |
-
-在无监督分布评测 **TTSDS2**（`arXiv:2506.19441`，200 名评委逾 11,000 条评分）上，它是 16 项指标中唯一跨所有维度达到 Spearman $\rho > 0.50$（均值 **$\rho = 0.67$**）的客观方案。而在动态盲听竞技场中，轻量化 82M 参数的 `Kokoro-82M`（Apache-2.0，纯洁净数据训练）录得约 `1059～1064` Elo，稳居 CPU 端侧开源优选。
+- **`EmergentTTS-Eval`**（`arXiv:2505.23009`，1,645 条情感、副语言、疑问语调、外来词与复杂句法压力题）：以 `gpt-4o-mini-tts`（50% 持平线）作裁判基准，`GPT-4o-audio-preview` 综合胜率达 **65.17%**（情感 88.84%），远超仅看洁净朗读表现不俗的 `ElevenLabs Multilingual v2`（35.53%）。
+- **`TTSDS` 与 `TTSDS2`**（`arXiv:2407.12707` / `arXiv:2506.19441`）：经 200 名评委逾 11,000 条人工评分验证，从通用 SSL、可懂度、韵律、音色与环境五轴度量合成与真实语音的分布距离，是 16 项指标中唯一跨维度均超 $\rho > 0.50$（均值 **$\rho = 0.67$**）的客观套件。
+- **`CV3-Eval`**（`arXiv:2505.17589`，CosyVoice 3 提出）：覆盖 **9+ 语种、中文方言与野外口音**的零样本克隆与情感续写评测，直接补齐 `Seed-TTS-Eval` 仅含洁净中英朗读的盲区；多语长词错率对照亦可结合 `Fish Audio S2`（`arXiv:2603.08823`）的 MiniMax 多语测试集。
+- **`InstructTTSEval`**（`arXiv:2506.16381`，6,000 条中英双语分层指令）：按声学参数、风格指令与角色扮演三档系统考核自然语言提示可控 TTS。
+- **`Meta Audiobox-Aesthetics`**（`arXiv:2502.05139`，CC-BY-4.0）：跨语音、音乐与音效的统一 4 轴无参考美学评估模型——内容愉悦度（**CE**）、内容实用性（**CU**）、制作复杂度（**PC**）与制作质量（**PQ**，1～10 分），是现代生成音频自动初筛标配。
 
 <a name="sec-13-4-3"></a>
 
 ### 13.4.3 矩阵 3：神经音频编解码器重构同口径矩阵
 
-- **八要素口径**：数据集为 **LibriSpeech `test-clean`**（2,620 句英语朗读）；条件为零样本编码-量化-解码重合成（不含下游语言模型）；指标为 `PESQ-WB`（上限 4.64）、`PESQ-NB`（上限 4.55）、`STOI`（0～1）、`UTMOS`（1～5）、`SIM`（WavLM 余弦）、重构 `WER` / `dWER`（%）与主观 `MUSHRA`（0～100）；基线为真值、`EnCodec-6k` 与 `DAC-4k/1k`；出处为 `arXiv:2601.15621`（表 4）、`arXiv:2410.00037`、`arXiv:2502.04128`、`arXiv:2409.05377`、DualCodec（Interspeech 2025 表 3）及超低码率副表 `arXiv:2502.04465`、`arXiv:2509.16195`、`arXiv:2609.11642`。
-- **关键防混比警示**：Kyutai 的 **Mimi** 支持推理期灵活截断 RVQ 码本数，文献中分别在 **6 码本（`0.83 kbps`）**、**8 码本（`1.10 kbps`，Moshi 默认）** 与 **16 码本（`2.20 kbps`，Qwen3-TTS 对比）** 三个档位评测。对比编解码器时必须同时锁定帧率、码本数与码率。
+- **八要素口径**：主表在 **LibriSpeech `test-clean`**（2,620 句）上评测零样本编解码重构，报告 `PESQ-WB`、`STOI`、`UTMOS`、`SIM` 与 `MUSHRA`（超低码率生成式编解码器放松相位对齐，统一报告 `UTMOS`、`dWER` 与 `SIM`）；出处含 `arXiv:2602.10934`、`arXiv:2601.15621`、`arXiv:2410.00037`、`arXiv:2502.04128`、`arXiv:2409.05377`、`arXiv:2509.09550`、`arXiv:2508.16790`、`arXiv:2502.04465`、`arXiv:2509.16195` 与 `arXiv:2609.11642`。注意 Kyutai **Mimi** 支持 6/8/16 码本三档截断，对比时须同时锁定帧率、码本数与码率。
 
-| 编解码器 / Tokenizer | 因果与算法帧长 | 采样率 | 帧率（Hz） | 量化配置（$N_q \times V$） | 码率（kbps） | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ | MUSHRA $\uparrow$ |
-|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| **Ground Truth（真值）** | — | 16 kHz | — | — | — | 4.64 | 1.00 | 4.09 | 1.00 | 91.84 |
-| **Qwen-TTS-Tokenizer-12Hz** | 因果 / 80 ms | 24 kHz | 12.5 | $16\times 2048$ | 2.20 | **3.21** | **0.96** | **4.16** | **0.95** | N/A |
-| **Mimi（16 码本档）** | 因果 / 80 ms | 24 kHz | 12.5 | $16\times 2048$ | 2.20 | 2.88 | 0.94 | 3.87 | 0.87 | N/A |
-| **FireRedTTS-2 Tokenizer** | 因果 | 24 kHz | 12.5 | $16\times 2048$ | 2.20 | 2.73 | 0.94 | 3.88 | 0.87 | N/A |
-| **Mimi（8 码本，Moshi 默认）** | 因果 / 80 ms | 24 kHz | 12.5 | $8\times 2048$ | 1.10 | 2.26 | 0.90 | 3.50 | 0.70 | N/A |
-| **Mimi（6 码本档）** | 因果 / 80 ms | 24 kHz | 12.5 | $6\times 2048$ | 0.83 | 1.99 | 0.89 | 3.43 | N/A | 72.8 |
-| **DualCodec 12.5 Hz** | 非流式 | 24 kHz | 12.5 | 6 层 RVQ | 0.93 | 2.54 | 0.92 | 4.11 | N/A | **88.2** |
-| **X-Codec2（FSQ）** | 非流式 | 16 kHz | 50.0 | $1\times 65536$ | 0.80 | 2.44 | 0.92 | 4.13 | 0.82 | N/A |
-| **BigCodec（159M）** | 可因果 | 16 kHz | 80.0 | $1\times 8192$ | 1.04 | 2.68 | 0.93 | N/A | 0.84 | **92.33** |
-| **EnCodec-6k（基线）** | 因果 | 24 kHz | 75.0 | $8\times 1024$ | 6.00 | 2.72 | 0.94 | N/A | 0.92 | 70.33 |
-| **DAC-4k / DAC-1k（基线）** | 非流式 | 16 kHz | 50.0 | 8 / 2 层 RVQ | 4.00 / 1.00 | 2.59 / 1.25 | 0.93 / 0.70 | N/A | 0.91 / 0.44 | N/A |
+| 编解码器 / Tokenizer | 因果与算法帧长 | 采样率 / 帧率 | 量化配置（$Q \times V$） | 码率（kbps） | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ | 关键口径与许可 |
+|---|---|---|---|---:|---:|---:|---:|---:|---|
+| **Ground Truth（真值）** | — | 16 kHz / — | — | — | 4.64 | 1.00 | 4.09 | 1.00 | MUSHRA 91.84 |
+| **MOSS-Audio-Tokenizer** | 因果 / 80 ms | 24 kHz / 12.5 Hz | 16-cb / 8-cb RVQ | 2.00 / 1.00 | **3.41** / 2.87 | **0.96** / 0.94 | N/A | **0.95** / 0.88 | Apache-2.0（`2602.10934`）；32-cb 达 3.69 |
+| **Qwen-TTS-Tokenizer-12Hz** | 因果 / 80 ms | 24 kHz / 12.5 Hz | $16\times 2048$ | 2.20 | 3.21 | **0.96** | **4.16** | **0.95** | Apache-2.0 因果标杆 |
+| **Mimi（16 / 8 / 6 码本）** | 因果 / 80 ms | 24 kHz / 12.5 Hz | $16/8/6\times 2048$ | 2.20 / 1.10 / 0.83 | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87 / 3.50 / 3.43 | 0.87 / 0.70 / N/A | CC-BY-4.0；8-cb 为 Moshi 默认 |
+| **DualCodec / X-Codec2** | 非因果离线 | 24 / 16 kHz | 6-RVQ / FSQ $65536$ | 0.93 / 0.80 | 2.54 / 2.44 | 0.92 / 0.92 | 4.11 / 4.13 | N/A / 0.82 | DualCodec MUSHRA 88.2；X-Codec2 `L05` NC |
+| **BigCodec / EnCodec-6k** | 非因果 / 因果 | 16 / 24 kHz | $1\times 8192$ / $8\times 1024$ | 1.04 / 6.00 | 2.68 / 2.72 | 0.93 / 0.94 | N/A | 0.84 / 0.92 | BigCodec MUSHRA 92.33；EnCodec 48k 非因果 |
+| **FocalCodec-S@50 / ZipCodec** | 因果 80 / 160 ms | 50 / **6.25 Hz** | 生成式超低码率 | **0.80** / **0.80** | N/A（免相位） | N/A | 3.85 / **3.89** | **0.97** / N/A | dWER 3.68% / **2.83%**（离线 `@12.5` 0.16 kbps） |
 
-对于超低码率生成式编解码器（如 FocalCodec 与 ZipCodec），由于其解码器主动放松样本级相位对齐以换取极低码率下的清晰度与自然度，原作者有意不报告 PESQ/STOI，而统一报告 LibriSpeech `test-clean` 上的 `UTMOS`、`Whisper-small dWER` 与 `WavLM SIM`：
-
-| 超低码率生成编解码器 | 流式与算法延迟 | 帧率（Hz） | 码率（kbps） | UTMOS $\uparrow$ | dWER（%）$\downarrow$ | SIM（%）$\uparrow$ | 一手出处 |
-|---|---|---:|---:|---:|---:|---:|---|
-| **FocalCodec @50** | 非流式离线 | 50.0 | 0.65 | 4.05 | **2.18** | **97.4** | `arXiv:2502.04465` |
-| **FocalCodec @25 / @12.5** | 非流式离线 | 25.0 / 12.5 | 0.33 / **0.16** | 4.14 / **4.22** | 3.30 / 7.94 | 96.3 / 93.9 | `arXiv:2502.04465` |
-| **FocalCodec-S@50-65k** | 因果流式 / 80 ms | 50.0 | 0.80 | 3.85 | 3.68 | **97.0** | `arXiv:2509.16195` |
-| **ZipCodec** | 因果流式 / 160 ms | **6.25** | 0.80 | **3.89** | **2.83** | N/A | `arXiv:2609.11642` |
+另须记录两项独立分集前沿：商用洁净 **NeuCodec**（`arXiv:2509.09550`，Apache-2.0）采用 8 维 FSQ `[4]*8`（$4^8=65{,}536$，50 Hz / 0.80 kbps），在 CMU-Arctic 24 kHz 上以 42M 蒸馏版达 RTF 0.003；**TaDiCodec**（`arXiv:2508.16790`）则以 6.25 Hz 文本感知扩散把语音码率压至 **87.5 bps**。
 
 <a name="sec-13-4-4"></a>
 
-### 13.4.4 矩阵 4：音频理解与声学推理（MMAU / MMAU-Pro / MMAR / Big-Bench Audio / VoiceBench）
+### 13.4.4 矩阵 4：音频理解、副语言、幻觉与声学推理前沿
 
-- **八要素口径**：涵盖 **MMAU**（10,000 题，`test-mini` 1,000 题）、**MMAU-Pro**（5,305 题，49 项技能含 10 分钟长音频与空间音频）、**MMAR**（1,000 题四层推理）、**VoiceBench**（6,783 条口语指令，0～100 综合分）与 **Big-Bench Audio S2T**（1,000 条语音逻辑推理）。需特别注意，MMAU 原版与修订版 `v05.15.25` 存在约 5～6 个百分点口径差，例如 `Qwen2.5-Omni-7B` 在两版本分别录得 65.60% 与 71.0%～71.5%；出处为 `arXiv:2410.19168`、`arXiv:2508.13992`、`arXiv:2505.13032`、`arXiv:2410.17196`、`arXiv:2511.15848`、`arXiv:2509.17765`、`arXiv:2507.08128`、`arXiv:2512.23808` 与 `arXiv:2604.15804`。注：`Voxtral` 与 `Gemma 3n / 4` 未发布公开 MMAU/MMAR 分数，此处保留客观空白。
+- **八要素口径**：主表聚焦 **MMAU**（`arXiv:2410.19168`，10,000 题；原版与 `v05.15.25` 差 5～6 pp）、**MMAU-Pro**（`arXiv:2508.13992`，5,305 题 / 49 技能）、**MMAR**（`arXiv:2505.13032`，1,000 题四层推理）、**MMSU**（`arXiv:2506.04779`，5,000 题 / 47 项语言学推理）与 **VoiceBench**（`arXiv:2410.17196`，6,783 条，0～100）；出处含 `arXiv:2604.15804`、`arXiv:2604.25719`、`arXiv:2512.20156`、`arXiv:2511.15848`、`arXiv:2509.17765`、`arXiv:2604.10905`、`arXiv:2507.08128` 与 `arXiv:2508.03983`。
 
-| 模型名称 | 开源与规模 | MMAU（%）$\uparrow$ | MMAU-Pro（%）$\uparrow$ | MMAR（%）$\uparrow$ | VoiceBench $\uparrow$ | Big-Bench Audio S2T $\uparrow$ |
-|---|---|---|---:|---:|---:|---:|
-| **Qwen3.5-Omni-Plus** | 闭源 API | **82.2**（Qwen3.5 表 5） | N/A | 80.0 | **93.1** | N/A |
-| **Gemini 3.1 Pro（Preview）** | 闭源 API | 81.1（Qwen3.5 表 5） | **68.5～72.2** | **83.7** | 88.9 | N/A |
-| **Qwen3.5-Omni-Flash** | 闭源 API | 80.4（Qwen3.5 表 5） | N/A | 74.0 | 87.8 | N/A |
-| **Gemini 3 Pro** | 闭源 API | 78.9（Step-R1 表 1） | N/A | N/A | N/A | 92.1 |
-| **Step-Audio-R1** | 开源推理（33B） | 77.7（Step-R1 表 1） | N/A | N/A | N/A | **98.7** |
-| **Qwen3-Omni-30B-A3B-Thinking** | 开源 MoE（3B 激活） | **77.6**（`v05.15.25`） | N/A | **66.4** | **89.5** | N/A |
-| **Gemini 2.5 Pro** | 闭源 API | 77.4（Step-R1 表 1） | N/A | 74.7 | 89.6 | 96.1 |
-| **Qwen3-Omni-30B-A3B-Instruct** | 开源 MoE（3B 激活） | 76.5（`v05.15.25`） | **62.9** | N/A | 85.5 | N/A |
-| **Audio Flamingo 3（7B）** | 开源（非商用权重） | 74.26（`+Think` `test-mini`） | 51.7 | 60.1 | N/A | N/A |
-| **GPT-4o Audio（2412）** | 闭源 API | 72.9（MiMo 表） | 67.4 | 63.5 | 86.8 | 60.2 |
-| **MiMo-Audio-7B-Instruct** | 开源（7B） | 81.68（`v05.15.25`；原版 59.2） | 56.8 | N/A | N/A | 72.9 |
-| **Kimi-Audio-7B-Instruct** | 开源（7B） | 68.20（自报） | 48.3 | N/A | 76.93 | 59.4 |
-| **Qwen2.5-Omni-7B** | 开源（7B） | 65.60（自报；`v05.15.25` 71.0～71.5） | 52.2 | 56.7 | 74.12 | 54.2 |
-| **DeSTA2.5-Audio（8B）** | 开源（8B） | 66.00（自报表 II） | N/A | N/A | N/A | N/A |
+| 模型名称 | 开源与规模 | MMAU（%）$\uparrow$ | MMAU-Pro（%）$\uparrow$ | MMAR（%）$\uparrow$ | MMSU（%）$\uparrow$ | VoiceBench $\uparrow$ | 关键架构与许可提示 |
+|---|---|---|---:|---:|---:|---:|---|
+| **Qwen3.5-Omni-Plus** | 闭源 API | **82.2**（Tab. 5） | N/A | 80.0 | 82.8 | **93.1** | 3:1 GDN 混合 MoE + ARIA；WildSpeech 75.4 |
+| **Gemini 3.1 Pro（Preview）** | 闭源 API | 81.1（Tab. 5） | **72.2** | **83.7** | 81.3 | 88.9 | 闭源深推理前沿（Flash 80.4 / 74.0） |
+| **Step-Audio-R1.5** | 闭源权重 32B | 77.9（Tab. 1） | N/A | N/A | **98.3** | N/A | `2604.25719`；8 集均 77.97；Audio RLHF 破 RLVR 陷阱 |
+| **Fun-Audio-Chat-30B-A3B** | 开源 MoE（3B 激活） | **77.9**（Tab. 3） | 59.9 | N/A | 70.1 | 85.63 | Apache-2.0（`2512.20156`）；OpenAudioBench 80.59 |
+| **Step-Audio-R1** | 开源 33B | 77.7（Tab. 1） | N/A | N/A | N/A | N/A | Big-Bench Audio S2T **98.7%**（MGRD） |
+| **Qwen3-Omni-30B-A3B-Thinking** | 开源 MoE（3B 激活） | 77.6（`v05.15.25`） | 62.9（Instruct） | **66.4** | N/A | **89.5** | Apache-2.0 全模态开源标杆 |
+| **Audio Flamingo Next（AF-Next）** | 开源（NC 权重） | 75.76（Captioner） | 58.7（Think） | 63.0 | 63.3 | N/A | `2604.10905`（承自 AF3 `2507.08128`，`L12` NC） |
+| **MiDashengLM-7B / Qwen2.5-Omni-7B** | 开源 7B | 66.3 / 65.6（`v05` 71.0+） | N/A / 52.2 | N/A / 56.7 | N/A | N/A / 74.12 | `2508.03983` Apache-2.0（MuChoMusic 71.35%） |
 
-从矩阵 4 中可以看到两项结构性信号：第一，2024 年的代表基线 `Qwen2-Audio-Instruct`（AIR-Bench Chat `6.93/10`）已被 2025～2026 年的推理型音频模型全面拉开代差；第二，在 `Step-Audio-R1` 同脚本表 1 中，经模态锚定推理蒸馏（MGRD）训练的 `Step-Audio-R1` 将 Big-Bench Audio S2T 从 `Step-Audio 2` 的 **59.1%** 一举推升至 **98.7%**，打破了早年语音数学逻辑骤降的“语音税”魔咒。
+除主表五项核心榜单外，2025～2026 年声学理解与口语交互的精细评测体系还须显式纳入以下**十项经核验基准**（完整 88 项基准谱系见 [`HB-06 §1B`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+
+- **多跳推理与三模态幻觉**：**`SAKURA`**（`arXiv:2505.13237`，Interspeech 2025，台大）设性别、语种、情感与动物四赛道，专门剥离**单跳声学感知**与**多跳世界知识推理**，揭露许多 LALM 听出了属性却无法跨跳传导；**`HalluAudio`**（`arXiv:2604.19300`）构建 **5,720 条人工校验问答**（2,200 语音 / 1,958 声学事件 / 1,562 音乐），系统检测对象虚构、虚假前提与时序幻觉。
+- **副语言与语言学深度**：**`MMSU`**（`arXiv:2506.04779`，5,000 题 / 47 任务）立足语音学、韵律、修辞与句法检验深层口语理解；**`SD-Eval`**（`arXiv:2406.13340`，NeurIPS 2024，7,303 句）评估字面之外的情感、口音、年龄与背景声条件应答；**`WildSpeech-Bench`**（`arXiv:2506.21875`，1,100 条真实含噪中英查询）重点暴露近音词、停顿重音与口吃导致的级联崩溃。
+- **综合口语与端到端 S2S**：**`URO-Bench`**（`arXiv:2502.17810`，ACL 2025）分 `Basic` 与 `Pro` 双轨涵盖 40 个子集评测理解、推理与多轮口语；**`OpenAudioBench`**（`baichuan-inc/OpenAudioBench`，2,701 条）覆盖 Reasoning、TriviaQA 与 AlpacaEval，须防 TTS 重配文本污染；**`VoxEval`**（`arXiv:2501.04962`，ACL 2025，13,938 条音频入/出 MMLU 与口述数学题）直测端到端“语音税”；**`S2S-Arena`**（`arXiv:2503.05085`，1,243 条中英对）以原生音频盲判衡量副语言指令遵循。
+- **格式指令遵循与抗遗忘**：**`IFEval-Audio`**（`arXiv:2505.16774`，280 组规则校验）与 **`Speech-IFEval`**（`arXiv:2505.19037`）定量评测音频对齐后的严格格式遵循及灾难性文本遗忘差值。
 
 <a name="sec-13-4-5"></a>
 
-### 13.4.5 矩阵 5：口语对话、全双工与 Voice Agent 基准
+### 13.4.5 矩阵 5：全双工对话、Voice Agent 工具调用与可信评测
 
-- **八要素口径**：涵盖 **Full-Duplex-Bench v1 / v1.5 / v3**（`arXiv:2503.04721`、`2507.23159`、`2604.04847`）、**VoiceAgentBench**（`arXiv:2510.07978`，逾 6,000 条口语工具题）与 **$\tau^3$-Voice / $\tau$-Voice**（`arXiv:2603.13686` 及 2026 年底公开榜单）。
-- **文献辨析提醒**：ACL 2025 论文 ***Mind the Gap!***（`arXiv:2502.15919`）系统论证了静态语音问答与真实交互竞技场（Talk Arena）排名的脱节；而同一斯坦福 SALT-NLP 团队发布的六支柱综合评测套件 **CAVA**（`SALT-NLP/CAVA`）是独立的非 arXiv 工程套件，引用时应严格区分，避免将二者混为同一篇论文。
+- **八要素口径**：覆盖 **Full-Duplex-Bench 四代谱系**——**v1**（`arXiv:2503.04721`，静态单轮停顿/回馈/打断，详见[第 9 章 §9.5.1](09_full-duplex-dialogue.md#sec-9-5-1)）、**v1.5**（`arXiv:2507.23159`，回馈词恢复率与止语延迟）、**v2**（`arXiv:2510.07838`，ACL 2026，引入快慢双节奏流式 AI 考官与四大交互任务）与 **v3**（`arXiv:2604.04847`，真实人类口误与中途打断下的多步工具调用）；以及 **VoiceAgentBench**（`arXiv:2510.07978`，逾 6,000 条英语 + 6 种印度语口语工具题）和 **$\tau$-Voice / $\tau^3$-Voice**（`arXiv:2603.13686` 及 2026 年底 `taubench.com` 榜单）。
+- **文献辨析提醒**：ACL 2025 论文 ***Mind the Gap!***（`arXiv:2502.15919`）论证静态语音问答与交互竞技场（Talk Arena）排名的脱节；斯坦福 SALT-NLP 团队的六支柱工程套件 **CAVA**（`SALT-NLP/CAVA`）为独立非 arXiv 项目，引用时须区分。
 
-先看 **Full-Duplex-Bench v1 / v1.5** 的轮次交互动力学同口径对比（停顿与回馈词抢话率 `TOR` 越低越克制，平滑接话与打断退让 `TOR` 越高越敏捷，延迟越低越自然）：
+先看 **Full-Duplex-Bench v3**（`arXiv:2604.04847`）的六套系统全项同口径对比：
 
-| 模型名称 | 停顿 TOR（合成）$\downarrow$ | 停顿 TOR（CANDOR）$\downarrow$ | 回馈词 TOR $\downarrow$ | 平滑轮次 TOR $\uparrow$ | 平滑延迟（s）$\downarrow$ | 打断退让 TOR $\uparrow$ | 打断语义（0～5）$\uparrow$ | FDB v1.5 补充实测 |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| **dGSLM（基线）** | 0.934 | 0.935 | 0.691 | 0.975 | 0.352 | 0.917 | 0.201 | N/A |
-| **Moshi（7B）** | 0.985 | 0.980 | 1.000 | 0.941 | 0.265 | **1.000** | 0.765 | 极敏捷但极易抢话 |
-| **Freeze-Omni** | 0.642 | 0.481 | 0.636 | 0.336 | 0.953 | 0.867 | 3.615 | N/A |
-| **Gemini Live（初代基线）** | 0.255 | 0.310 | **0.091** | 0.655 | 1.301 | 0.891 | 3.376 | N/A |
-| **NVIDIA PersonaPlex** | 0.584 | 0.662 | 0.327 | **0.992** | **0.070** | **1.000** | 4.210 | 回馈词贯通 41.8%；打断应答 71.0% |
-| **NemotronLabs VoiceChat（11B）** | **0.153** | **0.255** | N/A | 0.820 | 0.448 | **1.000** | **4.330** | 回馈词恢复 **93.0%**（H100） |
-| **MiniCPM-o 4.5（9B）** | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 回馈词贯通 **52.0%**；打断应答 66.0% |
+| 模型 / 管线 | Pass@1 $\uparrow$ | 工具选择 $\uparrow$ | 参数准确 $\uparrow$ | 回复质量 $\uparrow$ | 任务延迟（s）$\downarrow$ | 误打断率（%）$\downarrow$ | 轮次接管率（%）$\uparrow$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **GPT-Realtime** | **0.600** | **0.876** | **0.680** | **0.792** | 6.89 | **13.5** | 96.0 |
+| **Gemini Live 3.1** | 0.540 | 0.817 | 0.588 | 0.718 | **4.25** | 19.2 | 78.0 |
+| **Gemini Live 2.5** | 0.490 | 0.786 | 0.593 | 0.554 | 7.26 | 14.1 | 92.0 |
+| **级联基线（Whisper + GPT-4o + TTS）** | 0.450 | 0.803 | 0.562 | 0.600 | 10.12 | 33.0 | **100.0** |
+| **Grok** | 0.430 | 0.797 | 0.542 | 0.617 | 6.65 | 25.5 | 94.0 |
+| **Ultravox v0.7** | 0.410 | 0.794 | 0.513 | 0.510 | 8.40 | 47.9 | N/A |
 
-在更贴近真实业务的 **Full-Duplex-Bench v3**（`arXiv:2604.04847`，真实人类停顿口误加多步工具链）上，`GPT-Realtime` 任务成功率 `Pass@1` 达 **60.0%**（工具选择 87.6%、参数准确 68.0%、误打断率 13.5%），`Gemini Live 3.1` 达 **54.0%**（任务延迟最短 **4.25 s**），`Gemini Live 2.5` 为 **49.0%**，而经典级联基线（Whisper $\to$ GPT-4o $\to$ TTS）仅 **45.0%**（任务延迟高达 **10.12 s**，误打断率 **33.0%**）。
+再看 **VoiceAgentBench**（`arXiv:2510.07978` 表 2）揭示的结构化输出塌陷：`Whisper-v3-Large + Qwen3-8B` 级联（全局 PF **82.52%**）与原生 `Kimi-Audio 7B`（**79.81%**）稳健领先 `Audio Flamingo 3`（32.36%），而 **`Qwen2.5-Omni 7B`** 尽管单工具选择（TS）高达 **99.75%**，其合法结构率（TCS）骤降至 **1.25%**、全局参数填充（PF）崩至 **0.51%**（保留率仅 **`0.00511`**，`E13-08` 量化），印证仅靠意图演示无法发现生产级 JSON 塌陷。
 
-再看 **VoiceAgentBench**（`arXiv:2510.07978` 表 2）揭示的一起极具警示意义的结构化输出塌陷：
+企业多轮策略与工具遵从赛道 **$\tau^3$-Voice**（2026 年底快照，与 [`2026-12.json`](../reports/snapshots/2026-12.json) 逐格对齐）：
 
-| 语音智能体 / 管线 | 单工具选择 TS（%） | 单工具结构 TCS（%） | 单工具参数填充 PF（%） | 全局平均 PF（%）$\uparrow$ | 诊断结论 |
+| 语音智能体系统 | 综合 Pass@1（%）$\uparrow$ | 零售 Retail（%） | 航空 Airline（%） | 电信 Telecom（%） | 架构与双口径备注 |
 |---|---:|---:|---:|---:|---|
-| **Whisper-v3-Large + Qwen3-8B（级联）** | 100.00 | 91.14 | 81.01 | **82.52** | 文本骨架护栏稳健 |
-| **Kimi-Audio 7B（原生音频 LM）** | 100.00 | 90.25 | 83.25 | **79.81** | 逼近级联基线 |
-| **Audio Flamingo 3（7B）** | 88.25 | 39.50 | 33.00 | 32.36 | 参数槽位漏填严重 |
-| **Qwen2.5-Omni 7B（原生全模态）** | **99.75** | **1.25** | **1.25** | **0.51** | 听懂了意图却发生 JSON 格式大塌陷 |
+| **Ava Zero（DeepSeek-V4.1-Flash）** | **91.0**（EN） | 83.3 | **94.0** | 95.6 | 模块化 `Qwen-ASR+DeepSeek+Fish`；**6 语集 86.0%** |
+| **phonic-1.1** | 89.9 | **84.2** | 88.0 | **97.4** | 电信复杂策略领先 |
+| **gpt-live-1（GPT-6 Astra med）** | 81.7 | 79.0 | 82.0 | 84.2 | 解耦全双工前端 + 插件推理后端 |
+| **`gemini-4-live`（官方 Tau Voice v2）** | 79.6 | N/A | N/A | N/A | 2026-12-02 发布，TTFA 0.39 s |
+| **grok-voice-think-fast-1.0** | 67.3 | 62.3 | 66.0 | 73.7 | OpenAI Realtime 兼容 WS + ZDR |
+| **Qwen3.5-Omni-Plus-Realtime** | 53.7 | 46.5 | 54.0 | 60.5 | 全模态实时 API（早期级联基线 **31.2%**） |
 
-请留意最后一行触目惊心的反差：`Qwen2.5-Omni 7B` 在单工具选择（TS）上高达 **99.75%**，说明它完全听懂了用户想调哪个接口；但它的工具调用结构合法率（TCS）断崖式跌至 **1.25%**，全局参数填充（PF）仅剩 **0.51%**（保留率仅 **`0.00511`**，`E13-08` 量化）。若只做意图分类或人工听感演示，团队永远不会察觉这一致命缺陷，直到接入生产数据库才彻底停摆。
+除上述三表外，2026 年语音智能体与可信评测已拓展至三大关键前线。其一，**`Real-Time Audio Tool Bench`**（Mao 等人，UC Berkeley，ICLR 2026，1,040 条跨 7 域 44 工具的确定性实时任务）实测最强前沿实时 API 综合通过率仅 **`38.7%`**；把音频输入换成文本可令响应式通过率暴涨 `+30～65 pp`，直指实时感知瓶颈。
 
-在企业级多轮工具与政策遵从赛道 **$\tau^3$-Voice**（2026 年底榜单）中，头部系统已跨越早期 26%～38% 的语音悬崖：`Ava Zero` 达 **91.0%**、`phonic-1.1` 达 **89.9%**、`gpt-live-1` 达 **81.7%**；2026-12-02 发布的 **`gemini-4-live`** 在官方 Tau Voice v2 达 **79.6%**（TTFA **0.39 s**）；`Qwen3.5-Omni-Plus-Realtime` 达 **53.7%**，高于级联基线 **31.2%**。
+其二，**`Audio2Tool`**（`arXiv:2604.22821`，约 30,000 条 CC-BY-4.0 智能汽车/家居/可穿戴端侧噪声工具题）填补物联网边缘评测空白；其三，**`AudioTrust`**（`arXiv:2505.16211`，NeurIPS 2025，逾 4,420 样本 / 26 子任务）从公平性、幻觉、安全、隐私、鲁棒性与鉴伪六大支柱系统审计音频大模型可信度。
 
 <a name="sec-13-4-6"></a>
 
-### 13.4.6 矩阵 6：全模态（音视频图文）与长音频基准
+### 13.4.6 矩阵 6：三模态全模态、长音频理解与多轮口语记忆
 
-- **八要素口径**：涵盖 **OmniBench**（`arXiv:2409.15272`，1,142 题三模态耦合问答）、**WorldSense**（`arXiv:2502.04326`，3,172 题音视频同步问答）、**Daily-Omni**（`arXiv:2505.17862`，1,197 题日常音画对齐，随机下限 25.0%）、**Video-MME**（`arXiv:2405.21075`，900 段 11 秒至 1 小时视频）与 **OVO-Bench**（`arXiv:2501.05510`，在线流式时间戳回溯与主动应答）。对比 Video-MME 时，必须显式区分 `w/ audio` 原生音画、`w/o sub` 纯画面与 `w/ sub` 含真值字幕三种模式。
+- **八要素口径**：涵盖 **OmniBench**（`arXiv:2409.15272`，1,142 题三模态耦合）、**WorldSense**（`arXiv:2502.04326`，3,172 题音画同步）、**Daily-Omni**（`arXiv:2505.17862`，1,197 题日常音画对齐，随机 25.0%）、**Video-MME**（`arXiv:2405.21075`，必须标明 `w/ audio`、`w/o sub` 或 `w/ sub`）与 **OVO-Bench**（`arXiv:2501.05510`，因果在线流式视频）；另配 **AV-Odyssey Bench**（`arXiv:2412.02611`，4,555 题 / 26 任务，强迫融合音高、响度、音色与视频以阻断纯视觉捷径）与 **OmniVideoBench**（`arXiv:2510.10689`，628 段最长 30 分钟视频 / 1,000 条含思维链问答）。
 
 | 模型名称 | 开源与规模 | OmniBench（%）$\uparrow$ | WorldSense（%）$\uparrow$ | Daily-Omni（%）$\uparrow$ | Video-MME（%）$\uparrow$（显式标明模式） | OVO-Bench（%）$\uparrow$ |
 |---|---|---:|---:|---:|---|---:|
 | **AGIBOT WITA-Omni 1.0** | 闭源参考 | N/A | N/A | **86.22** | N/A | N/A |
-| **Qwen3.8-Omni-Flash（Think）** | 闭源 API | N/A | N/A | 85.10 | N/A | N/A |
-| **Qwen3.5-Omni-Plus** | 闭源 API | N/A | **62.8** | 84.68 | **83.7**（`w/ audio`） | N/A |
-| **Gemini 3.1 Pro Preview** | 闭源 API | N/A | **65.5** | 82.79 | N/A | N/A |
-| **Gemini 3 Pro** | 闭源 API | N/A | N/A | N/A | **88.4～88.6**（`w/o sub`，原生音画） | N/A |
-| **Gemini 2.5 Pro** | 闭源 API | N/A | 65.1 | N/A | 84.8（`w/o sub`）/ 86.9（`w/ sub`） | N/A |
+| **Qwen3.8-Omni-Flash（Think）** | 闭源 API（`2609.25611`） | N/A | N/A | 85.10 | N/A | N/A |
+| **Qwen3.5-Omni-Plus** | 闭源 API | N/A | 62.8 | 84.68 | **83.7**（`w/ audio`） | N/A |
+| **Gemini 3.1 Pro / Gemini 3 Pro** | 闭源 API | N/A | **65.5** | 82.79 | **88.6**（3 Pro `w/o sub` 原生音画） | N/A |
 | **MiniCPM-o 4.5** | 开源 9B | N/A | 55.7 | **80.2** | 83.22（Video-MME-Short `w/ audio`） | N/A |
-| **Qwen3-Omni-30B-A3B-Thinking** | 开源 30B/3B | N/A | 54.1 | 73.60 | N/A | N/A |
-| **Qwen3-Omni-30B-A3B-Instruct** | 开源 30B/3B | N/A | 54.0 | 71.85 | 70.5（`w/o sub`） | N/A |
-| **LongCat-Flash-Omni** | 开源 560B/27B | **61.38** | **60.89** | N/A | **78.2**（`w/ audio`） | N/A |
-| **Qwen2.5-Omni-7B** | 开源 7B | 56.13 | 45.4 | 62.07 | 64.3（`w/o sub`）/ 72.4（`w/ sub`） | N/A |
+| **Qwen3-Omni-30B-A3B** | 开源 30B/3B | N/A | 54.1 | 73.60（Think） | 70.5（Instruct `w/o sub`） | N/A |
+| **LongCat-Flash-Omni** | 开源 560B/27B | **61.38** | **60.89** | N/A | 78.2（`w/ audio`） | N/A |
 | **Gemini 1.5 Pro / GPT-4o（基线）** | 闭源基线 | 42.91 / 57.62 | N/A | N/A | GPT-4o：71.9（`w/o sub`）/ 77.2（`w/ sub`） | **65.3** / 60.1 |
 
-针对动辄数十分钟至小时级的长音频理解与记忆评测，领域已形成三套经核验的权威长音频基准：**BLAB**（`arXiv:2505.03054`，测小时级定位与跨段推理）、**AudioMarathon**（`arXiv:2510.07293`，测长上下文检索与多事件综合）与 **VoiceGiraffe**（`arXiv:2605.27976`，测超长多轮口语状态保持）。
+**长音频理解 vs. 多轮口语记忆的严格职责切分**：针对小时级未剪辑音频理解，领域已确立三驾马车——**`BLAB`**（`arXiv:2505.03054`，小时级定位与计数）、**`AudioMarathon`**（`arXiv:2510.07293`，长上下文事件检索）与 **`VoiceGiraffe`**（`arXiv:2605.27976`，极限长上下文音语理解）。`VoiceGiraffe` 涵盖 123 段未剪辑真实录音、总计 113.1 小时、单段均长 **55.2 分钟**，配中英双语 1,500 条单跳与多跳问答——它测试的是超长单段音频检索，**并非多轮口语对话基准**。
 
-在安全对抗评测方面，则统一采用经核验的 **AudioSafetyBench / AudioGuard**（`arXiv:2604.08867`）、**SACRED-Bench**（`arXiv:2511.10222`）与 **JALMBench**（`arXiv:2505.17568`），具体越狱与合规治理机制详归第 16 章。
+而真正检验**多轮口语对话记忆、指令保持、自我一致与语音编辑**的权威基准是 Scale AI 的 **`Audio MultiChallenge`**（`arXiv:2512.14865`，452 场对话 / 47 说话人 / 1,712 准则）。在该榜单上，前沿 `Step-Audio-R1.5` 仅得 41.15%，`StepAudio 3` 达 49.3%，与 `Full-Duplex-Bench v2`（`2510.07838`）互补。
+
+安全对抗评测则联合 `AudioTrust`（`2505.16211`）、`AudioSafetyBench / AudioGuard`（`2604.08867`）、`SACRED-Bench`（`2511.10222`）与 `JALMBench`（`2505.17568`），完整威胁模型与缓解协议详见第 16 章。
+
+<a name="sec-13-4-7"></a>
+
+### 13.4.7 矩阵 7：音效/V2A 拟音、全曲音乐、指令分离与垂直前沿基准
+
+- **八要素口径**：与 [`2026-12.json`](../reports/snapshots/2026-12.json) `matrix_7_audiogen_v2a_music_sep` 严格对齐，覆盖三大生成/分离赛道（所有子赛道均在同一原始论文脚本内对比，拒绝跨表混比），外加 2026 年三大垂直挑战赛锚点（`URGENT 2026`、`ASVspoof 5` 与 `BEANS-Next`）。
+
+| 赛道与同口径测试集 | 代表帕累托模型与出处 | 核心客观与主观指标 | 关键工程与许可边界 |
+|---|---|---|---|
+| **V2A 视频拟音**（VGGSound / Kling-Audio-Eval） | **MMAudio-L**（`2412.15322`）；**ThinkSound +CoT**（`2506.21448`）；**HunyuanVideo-Foley**（`2508.16930`）；**Kling-Foley**（`2506.19774`）；**AudioX**（`2503.10522`） | MMAudio-L：$\mathrm{FD}_{\mathrm{PaSST}}$ **60.6** / DeSync `0.442 s`；ThinkSound：FD **34.56** / MOS-Q `4.02`（`1.07 s`）；Hunyuan Kling $\mathrm{FD}_{\mathrm{PANNs}}$ **6.07** / PQ `6.12` | Hunyuan 含 `L18` 欧英韩地域禁令；MMAudio/ThinkSound 具 `L06`/`L19` NC 约束 |
+| **全曲音乐生成**（WildSongBench / SongEval / AudioBox） | **YuE2 (Bo8)**（`2609.33757`）；**ACE-Step 1.5**（`2602.00744`）；**DiffRhythm 2**（`2510.22950`）；闭源参照 **Suno v5** | YuE2：SongBench **6.96** / PQ `8.27` / PER `0.098`（比肩 Suno v5 6.87）；ACE-Step 1.5：PQ **8.35** / Coh `4.72`（A100 `<2 s/首`，`<4 GB` 显存）；DiffRhythm 2 RTF `0.213` | `ACE-Step 1.5` 为纯 MIT 高性价比开源前沿；`SongBloom` 已改 `MIT-NC`（`L20`） |
+| **指令分离与通用增强**（SAM Audio-Bench / WSJ0-2mix / URGENT 2026） | **Meta SAM Audio**（`2512.18099`）；**MossFormer2**（`2312.11825`）；**AnyEnhance**（`2501.15417`）；**UniPASE**（`2604.14606`） | SAM Audio 主观 SAJ `3.12–4.49`；MossFormer2 WSJ0-2mix **24.1 dB** / Libri2Mix **21.7 dB** SI-SDRi；AnyEnhance NISQA `4.308`；UniPASE 居 **URGENT 2026** 客观第一 | 生成式分离改写相位，原始 SI-SDR 失效（须用 SAJ/盲听）；SAM Audio 适用 `L13` |
+
+在三大垂直前沿挑战赛中，通用语音增强已由 **`URGENT 2026`**（`arXiv:2601.13531`，8–48 kHz 可变采样率与 7+ 复合失真）配 12 项客观/感知综合指标取代单调的 VoiceBank+DEMAND；深度伪造反欺骗已升级至 **`ASVspoof 5`**（`arXiv:2408.08739` / `arXiv:2601.03944`），基于众包 MLS 与多种编解码信道设置 **32 种攻击算法**、53 支参赛队并引入对抗攻击与 SASV 联合评测。
+
+生物声学则跃迁至 Earth Species Project 发布的 **`BEANS-Next`**（`arXiv:2610.10663`，45 项任务 / 37,718 条跨物种样本），从传统封闭分类升级为声学感知、生物分类、场景理解与上下文学习四层音语推理。
 
 ![图67 2026-12 跨任务 SOTA 帕累托前沿全景图](../figures/fig67_ch13_sota_pareto_2026_12.png)
 
-读图 67 时，请把四条前沿边界放在一起观察：ASR 维度上 `Parakeet-TDT-0.6B v2` 与 `Qwen3-ASR-1.7B` 分别占据极速吞吐与高精度两极；TTS 维度上 `Qwen3-TTS-12Hz`、`CosyVoice 3` 与 `VoxCPM2` 在超低字错、低首包延迟与 48 kHz 音质间构成清晰权衡；编解码维度上 `Qwen-TTS-Tokenizer-12Hz`、`Mimi` 三档与 `ZipCodec` 勾勒出码率-延迟-质量曲面；而对话智能体维度则呈现“高任务精度 vs 低轮次延迟 vs 单分钟成本”的三难前沿。
+读图 67 时，请对照四个量化平面读取跨任务帕累托结构。子图 (a) 绘制 Open ASR 8 集均 WER 对加速比 RTFx，`Canary-Qwen-2.5B`（5.63%、418$\times$）与 `Parakeet-TDT-0.6B v2`（6.05%、3,386$\times$）构成经典速度-精度前沿，虚线标出精度冠军 `Qwen3-ASR-1.7B`（5.59%），2026 年修订 9 集前沿已由 `Cohere Transcribe 2` 与 `Granite 5.0 TurboCTC` 进一步外推。
+
+子图 (b) 在 `MMAU` 与 `VoiceBench` 平面上对照开源与闭源模型，`Qwen3-Omni-30B-A3B-Thinking` 逼近闭源梯队，`Qwen3.5-Omni-Plus` 与 `Gemini 3.1 Pro` 位于右上方前沿。子图 (c) 在 `Seed-TTS-Eval` 双语平面标出 `Qwen3-TTS-12Hz-1.7B` 与 `CosyVoice 3` 领跑前沿。子图 (d) 对比因果流式编解码器与离线编解码器；`MOSS-Audio-Tokenizer` 2.0 kbps 进一步抬高因果前沿，免相位超低码率 `FocalCodec`/`ZipCodec` 见矩阵 3。
+
+> **七项饱和/历史基线警示盒**（`[Historical / Sanity Baseline Only]`；全 88 项见 [`HB-06 §1B/1C`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）
+>
+> 下列 7 项经典基线在 2026 年已高度饱和或存在结构性缺口，不宜作为核心 SOTA 声明的唯一依据，仅保留作健全性检查与历史参照：
+>
+> - **1. `LibriSpeech test-clean`（ASR）**：洁净朗读 WER 已饱和至 `<1.5%`（仅保留作编解码/TTS 重建与 `LibriSpeech-PC` 标点评测）→ 改用 **Open ASR（`URGENT24`）**、**CHiME-7/8**、**FLEURS**、**GigaSpeech 2**。
+> - **2. `LJSpeech`**：单女声 24 h 过小，仅适合玩具声码器调试 → 改用 **LibriTTS-R**、**Emilia-YODAS**（CC-BY-4.0）、**CV3-Eval**。
+> - **3. `ESC-50`**：仅 2,000 片段（有监督 >97%，零样本 >90%）→ 改用 **FSD50K**、**MMAU-Pro**、**MMAR**、**AudioSet**。
+> - **4. `VoiceBank+DEMAND`**：测试集仅 2 位说话人（824 句），极易过拟合 → 改用 **URGENT 2024–2026**（`2601.13531`）、**DNS Challenge**。
+> - **5. `ASVspoof 2019 (LA)`**：棚录 VCTK 静音偏置严重，野外泛化崩溃 → 改用 **ASVspoof 5**（`2601.03944`，32 攻击）、**SpoofCeleb**、**In-The-Wild**、**CodecFake+**、**MLAAD**。
+> - **6. `Million Song Dataset (MSD)`**：因版权不含原始音频波形 → 改用 **MTG-Jamendo**、**FMA**、**SongDescriber**、**MuChoMusic**、**Slakh2100**。
+> - **7. `SUPERB v1` 与 `Seed-TTS-Eval` 洁净 EN/ZH**：冻结 SSL 探针与洁净朗读 WER（已低于人类真值）双双饱和 → 改用 **Dynamic-SUPERB Phase-2**（`2411.05361`）、**MMAU-Pro**、**MMSU**；**CV3-Eval**、**EmergentTTS-Eval**、**TTSDS2**、**InstructTTSEval**。
 
 ---
 
@@ -474,31 +460,57 @@ R_{\mathrm{sys}} = \max_{m \in \{1,\dots,M\}} \; \max_{\ell \in \{\mathrm{code},
 \tag{13-9}
 $$
 
-只要任意一个组件的任意一层触碰 `BLOCK`（$R_{\mathrm{sys}} = 2$），即使其余全部组件都是宽松的 Apache-2.0，整条流水线在更换该组件前也无法合法上线商用。本教程已在 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 中为 141 个核验上游仓库（涵盖 139 个标准去重主条目）逐一锁表登记了分层许可，完整核查记录归档于 Layer-2 研究手册 `HB-06`。
+只要任意一个组件的任意一层触碰 `BLOCK`（$R_{\mathrm{sys}} = 2$），即使其余全部组件都是宽松的 Apache-2.0，整条流水线在更换该组件前也无法合法上线商用。
+
+本教程已在 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 中为 **247 个已钉选提交的开源上游仓库**（横跨 **9 大技术类别 `Cat 1–Cat 9`**）逐一登记分层许可，并按 **5 级合规策略**分类：`permissive`、`weak_copyleft`、**`strong_copyleft`**、`non_commercial_research` 与 `closed_api_metadata_only`。其中将强传染开源协议 **`strong_copyleft`**（如 GPL-3.0 的 `L23 Seed-VC`）与非商用协议独立隔离，是因闭源商业软件一旦静态或动态链接 GPL 组件即触发全栈开源义务。完整 247 仓审计记录详见 [`HB-06 §3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 <a name="sec-13-5-2"></a>
 
-### 13.5.2 生产中最高频的十一类真实许可陷阱
+### 13.5.2 二十五类高危四层许可陷阱（`L01`～`L25`）与三项“误判非商用”纠偏
 
-下表汇集了 2026 年底音频与全模态生态中最容易被忽视的真实许可陷阱，每一条均经上游官方仓库与模型卡直接核验：
+> **三项重大“误判非商用”纠偏（一手模型卡核验：商用洁净确认）**
+>
+> 多轮上游模型卡核验纠正了社区长期流传的三项误判，以下三组资产在满足对应前提时**均可合法用于商业生产**（完整条文见 [`HB-06 §3.2`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+>
+> - **1. `NVIDIA Streaming Sortformer v2 / v2.1` 与 `Canary-Qwen-2.5B`**：`Streaming Sortformer v2`（`arXiv:2507.18446`）与 `Canary-Qwen-2.5B` 权重为 **`CC-BY-4.0`**，**`v2.1`** 为 **`NVIDIA Open Model License`**；仅早期离线 `Sortformer v1` 与 `Canary v1` 为 `CC-BY-NC-4.0`。
+> - **2. `pyannote/speaker-diarization-3.1` 与 `community-1`**：`3.1` 权重为 **`MIT`**，`community-1` 为 **`CC-BY-4.0`**；HF 门控与 `HF_TOKEN` 鉴权用于合规追踪，**不等同于非商用限制**。
+> - **3. `Emilia-YODAS`（`arXiv:2501.15907`，114k+ h）**：该清洗子集采用 **`CC-BY-4.0`**；只要在训练管线中彻底隔离原版非商用 `Emilia`（`arXiv:2407.05361`）分片，即可作商业洁净 TTS 预训练底座。
 
-| 序号 | 项目 / 仓库 | 表面代码许可 | 隐藏的权重 / 数据 / 依赖陷阱 | 商用安全替代或整改方案 |
+下表与 [`2026-12.json`](../reports/snapshots/2026-12.json) 的 `four_layer_license_gotchas` 及 [`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 严格对齐，汇集音频与全模态栈中最易触发生产阻断的二十五类四层许可陷阱：
+
+| 编号 | 项目 / 仓库 | 表面代码许可 | 隐藏的权重 / 数据 / 依赖 / 地域陷阱 | 商用安全替代或整改方案 |
 |---:|---|---|---|---|
-| 1 | `QwenLM/Qwen2.5-Omni` | Apache-2.0 | **按参数量拆分**：`7B` 为 Apache-2.0，而 **`3B` 为 Qwen Research 非商用许可** | 商用选 `Qwen2.5-Omni-7B` 或全系 Apache-2.0 的 `Qwen3-Omni-30B-A3B` |
-| 2 | `google-deepmind/gemma` | Apache-2.0 | **按代际拆分**：`Gemma 3n` 受自定义 Gemma 使用条款（AUP）约束；**`Gemma 4` 已转为 Apache-2.0** | 追求纯 OSI 洁净许可时优先采用 `Gemma 4` |
-| 3 | `mistralai/mistral-inference` | Apache-2.0 | **按模态拆分**：`Voxtral` 语音识别与实时流式为 Apache-2.0，但 **`Voxtral-4B-TTS` 权重为 CC-BY-NC-4.0** | 商用转写可直接用，商用合成需改选 Apache-2.0 TTS 或另购授权 |
-| 4 | `NVIDIA/NeMo` | Apache-2.0 | **按任务拆分**：`Parakeet-TDT v2/v3` 与 `Canary-1B v2` 为 CC-BY-4.0，但 **`Sortformer` 日志与 `Canary v1` 为 CC-BY-NC-4.0** | 商用转写配署名可用；说话人日志勿混用 `Sortformer` 开源权重 |
-| 5 | `F5-TTS` / `Spark-TTS` / `X-Codec2` | MIT / Apache-2.0 | **数据遗传陷阱**：预训练权重因使用 `Emilia` 语料而继承 **CC-BY-NC-4.0 / NC-SA** | 改选 `Qwen3-TTS`、`CosyVoice`、`VoxCPM2`、`Kokoro-82M` 或 `NeuCodec` |
-| 6 | `EnCodec` / `AudioCraft` / `MMAudio` | MIT | **代码权重分离**：代码 MIT，但预训练权重为 **CC-BY-NC-4.0**（例外：**`AudioSeal` 已全量改为 MIT**） | 商用音频水印可直接用 `AudioSeal`；编解码改用 `DAC`（MIT）或 `Mimi`（CC-BY-4.0） |
-| 7 | `livekit/turn-detector` | Apache-2.0（插件） | **框架排他锁定**：LiveKit Model License 规定权重**仅允许在 LiveKit Agents 内使用**，脱离或接入 Pipecat 违规 | 在 Pipecat 或自研 WebRTC 栈中改用纯 **BSD-2-Clause** 的 `pipecat-ai/smart-turn` |
-| 8 | `TEN-framework` / `TEN-VAD` | Apache-2.0 附加条款 | **非 OSI 附加限制**：禁止端侧终端设备部署，并含针对 Agora 的反竞业限制 | 端侧或无约束商用 VAD 改用纯 **MIT** 的 `snakers4/silero-vad` |
-| 9 | `LivePortrait` / `Ditto` | MIT / Apache-2.0 | **内嵌第三方检测器陷阱**：默认依赖的 **`InsightFace`** 人脸与关键点权重仅限非商用研究 | 商用上线前必须替换为 MediaPipe 等商用洁净检测器 |
-| 10 | `LTX-2` / `Fish Speech` / `IndexTTS` | Apache-2.0 / 自定义 | **营收与竞业门槛**：`LTX-2` 仅 1,000 万美元年营收以下免费商用；`Fish S2-Pro` 设 50 万美元门槛；`IndexTTS` 禁止训练竞品 | 初创期跟踪营收红线；大型企业须提前签署商业协议或换纯 Apache-2.0 模型 |
-| 11 | `unsloth` / `Audio Flamingo` / `Freeze-Omni` | Apache-2.0 / MIT | `unsloth` 的 Studio UI 为 **AGPL-3.0**；`Audio Flamingo 3` 与 `Freeze-Omni` 权重为严格**仅限学术非商用** | 隔离 AGPL 组件；全双工商用改用 NVIDIA Open Model License 的 `PersonaPlex` |
+| **L01** | `QwenLM/Qwen2.5-Omni` | Apache-2.0 | **按参数量拆分**：`7B` 为 Apache-2.0，而 **`3B` 为 Qwen Research 非商用许可** | 商用选 `Qwen2.5-Omni-7B` 或全系 Apache-2.0 的 `Qwen3-Omni-30B-A3B` |
+| **L02** | `google-deepmind/gemma` | Apache-2.0 | **代际与模态双边界**：`Gemma 3n` 受自定义 AUP 约束；**`Gemma 4` 转 Apache-2.0**，但**仅 `E2B`/`E4B`/`12B Unified` 支持原生音频**（`26B-A4B`/`31B` 仅图文） | 追求纯 OSI 洁净许可优先选 `Gemma 4` 音频子集，避免误配纯图文档位 |
+| **L03** | `mistralai/mistral-common`（Voxtral） | Apache-2.0 | **替代旧 `mistral-inference` 且模态分裂**：识别/实时流式为 Apache-2.0，但 **`Voxtral-4B-TTS` 因 EARS/IndicVoices-R 溯源落入 CC-BY-NC-4.0** | 商用识别迁至 `mistral-common` + `vLLM`；商用合成选 `Qwen3-TTS`/`CosyVoice 3` |
+| **L04** | `NVIDIA/NeMo`（**已纠偏**） | Apache-2.0 | **代际精细分裂**：`Parakeet-TDT v2/v3`、`Canary-1B v2`、**`Canary-Qwen-2.5B`** 与 **`Streaming Sortformer v2`** 均为 **CC-BY-4.0**，**`v2.1`** 为 **NVIDIA Open Model License**；仅早期离线 `Sortformer v1` 与 `Canary v1` 为 CC-BY-NC-4.0 | 商用转写与流式日志均可选用 v2/v2.1 洁净检查点，勿误用 v1 旧版 |
+| **L05** | `F5-TTS` / `Spark-TTS` / `X-Codec 2.0` / `LLaSE-G1` | MIT / Apache-2.0 | **数据与组件传递 NC 传染**：预训练权重继承原版 `Emilia` **CC-BY-NC-4.0 / NC-SA**；`LLaSE-G1` 虽为 Apache-2.0 代码，但底层依赖 `X-Codec 2.0` NC 权重 | 改选 `Qwen3-TTS`、`CosyVoice 3`、`VoxCPM2` 或基于隔离 `Emilia-YODAS` 的 `NeuCodec` |
+| **L06** | `EnCodec` / `AudioCraft` / `MMAudio` / `FlowDec` | MIT / CC-BY-NC | **经典代码权重分离**：代码 MIT，但预训练权重为 **CC-BY-NC-4.0** | 水印商用选全 MIT 的 **`AudioSeal`/`WavMark`/`SilentCipher`**；编解码选 `DAC`/`Mimi` |
+| **L07** | `livekit/turn-detector` | Apache-2.0（插件） | **框架排他锁定**：LiveKit Model License 规定权重仅允许在 LiveKit Agents 内使用，接入 Pipecat 违规 | 在 Pipecat 或自研 WebRTC 栈中改用纯 **BSD-2-Clause** 的 `pipecat-ai/smart-turn` |
+| **L08** | `TEN-framework` / `TEN-VAD` | Apache-2.0 + 限制 | **非 OSI 附加条款**：禁止端侧终端设备部署，并含针对 Agora 的反竞业条款 | 端侧或无约束商用 VAD 首选纯 **MIT** 的 `snakers4/silero-vad` |
+| **L09** | `unslothai/unsloth` | Apache-2.0 / AGPL-3.0 | **核心与界面分裂**：训练核心库 `unsloth/*` 为 Apache-2.0，但 **Studio UI/CLI 为 AGPL-3.0** | 私有 SaaS 仅依赖核心 Python 包并彻底隔离 AGPL Studio 界面 |
+| **L10** | `LTX-2` / `Fish Speech` / `IndexTTS` / `Baichuan-Omni-1.5` | Apache-2.0 / 自定义 | **营收与 DAU 门槛**：`LTX-2` 限 `<$10M ARR`；`Fish S2-Pro` 限 `<$500k`；`IndexTTS` 含 Bilibili 竞业条款；**`Baichuan-Omni-1.5` 限 `<1M DAU` 且须书面申请** | 跟踪营收与 DAU 红线；跨过门槛前提前签商业授权或切换纯 Apache-2.0 模型 |
+| **L11** | `LivePortrait` / `Ditto` | MIT / Apache-2.0 | **内嵌第三方检测器陷阱**：默认依赖的 **`InsightFace`** 人脸与关键点权重仅限非商用研究 | 商用上线前替换为 MediaPipe 等商用洁净检测器 |
+| **L12** | `Audio Flamingo` / `Freeze-Omni` / `LLaMA-Omni2` / `SongGeneration` / `NemotronLabs VoiceChat` | MIT / Apache-2.0 / 自定义 | **研究权重与 OpenMDW 区分**：AF（NVIDIA OneWay NC）、Freeze-Omni/LLaMA-Omni2 与 `SongGeneration`（2026-12 实测 404）均限非商用；**`NemotronLabs VoiceChat 11B`** 为 **`OpenMDW v1.1`**，区别于 `PersonaPlex` 的 NVIDIA Open Model License | 研究权重仅作对照；商用全双工须逐条审阅 NVIDIA Open Model License 与 OpenMDW v1.1 |
+| **L13** | `pyannote-audio` / `sam-audio` / `pocket-tts`（**已纠偏**） | MIT / SAM License | **区分门控可商用与自定义 AUP**：`pyannote 3.1`（MIT）、`community-1`（CC-BY-4.0）与 `Kyutai Pocket-TTS`（CC-BY-4.0）门控鉴权但**可商用**；`sam-audio` 受 Meta 自定义 **SAM License** 约束 | CI/CD 托管 `HF_TOKEN` 即可商用 `pyannote` 与 `Pocket-TTS`；`sam-audio` 须法务审签 |
+| **L14** | `asvspoof5` / `dynamic-superb` / `SAKURA` / `HalluAudio` / `OmniVideoBench` | **无根目录 LICENSE** | **缺失根许可与混合 NC 语料**：无根 LICENSE 默认保留全部版权，底层子集混杂 CC0、GPL 与非商用条款 | 严格限于内部学术评测，不可打包进入商业发行物或商用训练集 |
+| **L15** | `Liquid4All/liquid-audio`（LFM2/2.5/3-Audio） | LFM Open License v1.0 | **营收上限协议**：仅当机构年营收 **`≤$10M USD`** 时免费商用，超线须签付费商业许可 | 初创团队留存年度营收档案，超线企业提前采购商业授权 |
+| **L16** | `boson-ai/higgs-audio`（Higgs v2 & TTS 3） | Apache-2.0 / 自定义 | **社区用户数与非商用权重**：v2 社区许可限 `≤100k` 年活用户并叠压 Llama 3 条款；TTS 3 为研究非商用（创作者免费授权须署名，API/生产须付费） | 商用合成与 API 服务须采购 Boson AI 授权或换 Apache-2.0 替代 |
+| **L17** | `Stability-AI/stable-codec` & `stable-audio-tools` | MIT / Community | **Stability 社区营收红线**：代码 MIT，但预训练权重受 **Stability AI Community License** 约束（免费商用限 **`<$1M ARR`**） | 年营收低于百万美元须先登记社区许可，超线须采购企业授权 |
+| **L18** | `Tencent-Hunyuan/HunyuanVideo-Foley` | 混元社区协议 | **明确地域禁令与 MAU 上限**：混元社区协议**明确排除欧盟（EU）、英国（UK）与韩国（KR）**，并设 100M MAU 上限 | 面向欧英韩用户的全球化音视频产品不可直接使用其权重 |
+| **L19** | `ThinkSound` / `TangoFlux` / `AudioX` | 研究 / CC-BY-NC-SA | **上游 VAE 与语料复合传染**：除自带非商用限制外，内嵌 **Stable Audio VAE** 并训练于含 BBC SFX NC 分片的 **WavCaps** | 仅作 V2A/T2A 学术对照，商用须换洁净 VAE 与商业音效语料重训 |
+| **L20** | `SongBloom` | **MIT-NC（中途改签）** | **事后收紧许可**：发布后曾由 Apache-2.0 切换为 **`MIT-NC`**，且上游 GitHub 仓于 2026-12-08 实测返回 404 | 锁表固定提交哈希并定期复核上游 `LICENSE`，勿轻信历史宣传稿 |
+| **L21** | `nyrahealth/CrisperWhisper`（v1 & v2.0） | MIT / 自定义 | **临床研究与商用权重隔离**：推理代码 MIT，标准权重受 **Nyra Health Non-Commercial Research License** 约束 | 仅限逐字时间戳学术研究，商业临床部署须采购 Pro 授权 |
+| **L22** | `Supertonic-3` / `KittenTTS v2` / `NeuTTS` / `Pocket-TTS` | MIT / Apache-2.0 | **端侧轻量化 TTS 权重分化**：`Supertonic` 为 **Open RAIL-M**；`KittenTTS v2` 为 **Stellon Community License**；`NeuTTS` 分裂为 `Air`（Apache-2.0）与 `Nano/2E`（`<$5M` 营收限）；`Pocket-TTS` 为门控 **CC-BY-4.0** | 端侧商用零风险优先选 `NeuTTS Air`、`Kokoro-82M` 或合规门控 `Pocket-TTS` |
+| **L23** | `Plachtaa/seed-vc`（`arXiv:2411.09943`） | **`GPL-3.0`** | **强传染 Copyleft（`strong_copyleft`）**：链接或打包进闭源商业 SaaS/客户端将触发强制开源共享义务；锁表独立归入 `strong_copyleft` 层级 | 闭源商业软件不可直接内嵌；需通过独立进程边界评估或换 Apache-2.0 变声模型 |
+| **L24** | `XTTS-v2` / `VoiceCraft` / `AudioSkills-XL` / 分片混用 | CPML / OneWay NC | **非商用公模与数据集分片传染**：`XTTS-v2` 与 `VoiceCraft` 权重属 **CPML 非商用**；`AudioSkills-XL` 属 **NVIDIA OneWay NC**；未拆分的 `Emilia`、含 SA 的 `People's Speech` 与带噪 `LibriMix`（WHAM! NC）均致分片传染 | 数据管线编译许可准入清单，入库前自动拦截 CPML、OneWay NC、SA 与带噪 WHAM! 分片 |
+| **L25** | `Google HeAR` / `BirdNET 3.0+` / `NatureLM-audio` / `Audio2Face-3D-SDK` | 临床 / 保护 / 自定义 | **垂直领域专用合规条款**：`HeAR` 门控 **HAI-DEF** 临床协议；`BirdNET 3.0+` 为 **Apache-2.0 + AUP**（旧版 `≤2.4` 为 CC-BY-NC-SA-4.0）；`NatureLM-audio` 为 NC-SA + Llama-3.1；`Audio2Face-3D-SDK` 含情绪识别合规限制 | 医疗模型须走监管审批；生物声学升级 BirdNET 3.0+；数字人遵守情绪识别地域法规 |
 
 ![图68 开源音频栈四层许可合规风险矩阵与阻断路径](../figures/fig68_ch13_license_4layer_risk.png)
 
-读图 68 时，可对照实验 `E13-10` 与 `E13-11` 的自动化闸门审计输出。在商用 Pipecat 栈测试中（`E13-10`），8 组常见开源搭配有 **5 组被四层闸门精确拦截（`BLOCK`）**，包括 `Qwen2.5-Omni-3B`、`F5-TTS`、Pipecat 中错用的 `livekit-turn-detector`、`LivePortrait` 与 `Parakeet + Sortformer`；仅 `Qwen2.5-Omni-7B`、`Qwen3-TTS-12Hz + AudioSeal` 与 `smart-turn-v3 + silero-vad` 3 组放行。
+读图 68 时，可对照实验 `E13-10` 与 `E13-11` 的自动化闸门审计输出。在商用 Pipecat 栈测试中（`E13-10`），8 组常见开源搭配有 **5 组被四层闸门精确拦截（`BLOCK`）**：`Qwen2.5-Omni-3B`、`F5-TTS`、Pipecat 中错用的 `livekit-turn-detector`、`LivePortrait` 与 `Parakeet + Sortformer`。
+
+需注意，`E13-10` 中被拦截的 `Sortformer` 对应早期离线 v1 非商用检查点，若升级为 `L04` 纠偏后的 `Streaming Sortformer v2/v2.1` 则可商用放行；同期测试中，`Qwen2.5-Omni-7B`、`Qwen3-TTS-12Hz + AudioSeal` 与 `smart-turn-v3 + silero-vad` 3 组顺利通过。
 
 而在策略边界扫描（`E13-11`）中，同一款 `LTX-2` 在年营收 300 万美元时为 `WARN`，跨过 1,000 万美元后立即转为 `BLOCK`；同一款 `livekit-turn-detector` 切回 LiveKit 框架则从 `BLOCK` 放宽为框架绑定 `WARN`。把这类规则写进 CI 准入脚本，远比上线前夕临时翻法务邮件可靠。
 
@@ -532,18 +544,14 @@ $$
 
 ### 13.6.2 四大真实工程场景的帕累托选型与 2026-12 成本验收
 
-在进入具体场景前，先以 2026 年 12 月生产级语音架构的 5 分钟 10 轮标准通话成本为基准锚点（原始价目表与公式推导见 [`2026-12.json`](../reports/snapshots/2026-12.json) 及第 10 章）：
+在进入具体场景前，先摘取 2026 年 12 月生产级语音架构在 5 分钟 10 轮标准通话下的四档帕累托成本锚点（完整逐项价目表、多轮 $O(K^2)$ 复利推导与延迟预算详归[第 10 章 §10.4](10_voice-agent-engineering.md#sec-10-4)及 [`2026-12.json`](../reports/snapshots/2026-12.json)）：
 
-| 架构方案（2026-12 实测口径） | 典型单分钟成本（美元/分） | 核心成本驱动与容量边界 |
-|---|---:|---|
-| **廉价 WebRTC 级联**（AssemblyAI + GPT-4o-mini + Aura-2） | `0.016～0.020` | TTS 占约 65%；高频打断预合成浪费再增 15%～35% |
-| **标准 SIP/PSTN 级联**（Deepgram Flux + GPT-5-mini + Cartesia） | `0.035～0.046` | TTS（40%）与 PSTN 线路（25%）共同主导 |
-| **Google `gemini-4-live` / `3.8-live`** | `0.023` / `0.027～0.044` | `3.8-live` 音频 3/12 美元每百万 token；无缓存须开滑窗压缩 |
-| **Amazon Bedrock `Nova 2 Sonic`** | `0.025～0.042` | 语音单价与 Gemini Live 收敛在 3/12 美元每百万 token |
-| **OpenAI `gpt-live-1.1`**（2026-11-19 发布） | 活跃 `0.050` / 待机 `0.020` | 按会话分钟计费，告别令牌复利惊喜 |
-| **OpenAI `gpt-realtime-2.1`（缓存命中 / 缓存失效）** | `0.043～0.110` / `0.152～0.470+` | 通话中修改系统前缀破坏缓存即触发 $O(N^2)$ 计费暴涨 3.5$\times$～8$\times$ |
-| **自建 `PersonaPlex-7B` FP16（H100，35% 利用率）** | `0.033～0.042` | 连续全双工受 HBM 带宽限制仅扛 4～5 路，无成本优势 |
-| **自建 `vLLM-Omni` FP8（H100，35% 利用率，不含人力）** | `0.004～0.006` | 解耦批处理扛 35～50 路；计入 1.5 万美元/月人力后需 **27.8 万～107.1 万分/月** 盈亏平衡 |
+| 成本梯队（2026-12 同口径锚点） | 代表方案与单分钟成本（美元/分） | 选型关键边界 |
+|---|---|---|
+| **级联语音栈** | 廉价 WebRTC `0.016～0.020`；标准 SIP/PSTN `0.035～0.046` | 串行延迟高；打断预合成浪费再增 15%～35% |
+| **按词元/按量原生 S2S** | `gemini-4-live` `~0.023`；`gemini-3.8-live` `0.0423`；`Nova 2 / 2.5 Sonic` `0.025～0.042`（2.5 扩至 256K） | Live API 无前缀缓存，长通话须开滑窗压缩 |
+| **高阶实时商用 API** | `gpt-live-1.1` 活跃 `0.050`/待机 `0.020`；`Grok Voice 3.0` / `Voxtral 3` `≤0.080`；`gpt-realtime-2.1` 缓存 `0.0431～0.110` / 失缓 `0.152～0.470+` | 改动系统前缀即触发 $O(K^2)$ 全价重计费暴涨 3.5$\times$～8$\times$ |
+| **自建 GPU 集群（H100，35% 利用率）** | `vLLM-Omni` FP8 算力 `0.0033～0.0048`（含传输约 `0.006`）；`PersonaPlex-7B` FP16 `0.0333～0.0417` | 计入 1.5 万美元/月 MLOps 人力后，需 **27.8 万～107.1 万分/月** 达盈亏平衡 |
 
 另需记录一项生命周期变更：Hume AI EVI 与 Octave TTS API 已于 2026-11-13 永久停服，不再纳入现行工程选型。
 
@@ -563,9 +571,11 @@ $$
 
 面向欧盟与国内商业分发时，还须在管线末端接入全 MIT 许可的 **`AudioSeal`** 隐式神经水印，以满足 EU AI Act 第 50 条与 GB 45438-2025 合规标识要求（详归第 16 章）。
 
-**场景 D：隐私敏感企业级会议室转写与说话人日志**（对应 `E13-13` 的 `S4`）。硬约束设为：私有化本地部署零上云、四层商用许可洁净、Open ASR 英语平均 WER $\le 7.50\%$；联合目标为最小化 WER、最大化吞吐 RTFx。闸门自动拦截了云端 `GPT-4o-Transcribe`（违背数据驻留）以及搭配非商用 `NeMo Sortformer` 的混合方案；而在可行集内，经典 `Whisper-large-v3`（7.44% WER、145.51$\times$ RTFx）被新一代模型严格支配淘汰。
+**场景 D：隐私敏感企业级会议室转写与说话人日志**（对应 `E13-13` 的 `S4`）。硬约束设为：私有化本地部署零上云、四层商用许可洁净、Open ASR 英语平均 WER $\le 7.50\%$；联合目标为最小化 WER、最大化吞吐 RTFx。闸门自动拦截了云端 `GPT-4o-Transcribe` 以及搭配旧版非商用离线 `Sortformer v1` 的混合方案；在可行集内，`Whisper-large-v3`（7.44% WER、145.51$\times$ RTFx）被新一代模型严格支配淘汰。
 
-最终的帕累托前沿由三条开源私有化路线组成：**`Qwen3-ASR-1.7B`**（精度最高 5.59%，中英多方言全能）、**`Canary-Qwen-2.5B`**（5.63% / 418.28$\times$）与 **`Parakeet-TDT-0.6B v2`**（6.05% / 3,386.02$\times$ 惊人吞吐，适合低 GPU 成本海量录音离线批处理），日志模块统一搭配经授权接入的 `pyannote-audio`（MIT 权重，注意私密部署声纹时需遵守 BIPA / GDPR 第 9 条生物识别知情同意规则），验收则统一使用 **MeetEval `cpWER`** 与中英混读 `MER`。
+最终的帕累托前沿由三条开源私有化路线组成：**`Qwen3-ASR-1.7B`**（精度最高 5.59%，中英多方言全能）、**`Canary-Qwen-2.5B`**（5.63% / 418.28$\times$，`CC-BY-4.0`）与 **`Parakeet-TDT-0.6B v2`**（6.05% / 3,386.02$\times$，适合低成本海量录音批处理）。
+
+说话人日志模块可选用商用洁净的 **`Streaming Sortformer v2 / v2.1`**（`CC-BY-4.0` / `NVIDIA Open Model License`，见 `L04` 纠偏）或经授权接入的 **`pyannote-audio`**（`3.1` MIT / `community-1` CC-BY-4.0），CI 须托管 `HF_TOKEN` 且声纹处理须遵守 BIPA / GDPR 第 9 条同意规则；验收统一采用 **MeetEval `cpWER`** 与中英混读 `MER`。
 
 <a name="sec-13-6-3"></a>
 
@@ -573,20 +583,24 @@ $$
 
 最后将上述基准、客观指标与盲听协议浓缩为一张六类系统的最小必测清单，便于团队直接贴入研发评审模板：
 
-| 待交付系统类型 | 最小必跑基准栈（2026 标准） | 核心客观与自动指标 | 不可省略的人类与合规验收 |
+| 待交付系统类型 | 最小必跑基准栈（2026 收敛标准） | 核心客观与自动指标 | 不可省略的人类与合规验收 |
 |---|---|---|---|
-| **ASR 语音识别** | Open ASR（8 英集）+ FLEURS + AMI/CHiME-8 + 中文 4 集 | 原始与归一化双套 **WER/CER/MER**、**cpWER**、**RTFx** | 金融/医疗 ITN 专有名词抽检 + 静音循环幻觉核查 |
-| **零样本 / 表现力 TTS** | Seed-TTS-Eval + EmergentTTS-Eval + TTSDS2 | WER/CER、**WavLM `SIM-o`**、TTSDS2、Audiobox Aesthetics（CE/PQ） | 同面板盲听 **CMOS / SMOS** + 4 层许可 + 水印核验 |
-| **音频理解与推理 LALM** | MMAU-Pro + MMAR + SAKURA + HalluAudio + DEAF | 分层/多跳准确率、幻觉 F1、DEAF 声学忠实度 | 纯文本 vs 含音频消融差值 + 量化情感退化探针 |
-| **实时全双工 Voice Agent** | Full-Duplex-Bench v3 + $\tau^3$-Voice + VoiceAgentBench + Audio MultiChallenge + CAVA | **TOR**、止语/响应 p50 & p95 延迟、TS/PF、**$\mathrm{pass}^k$** | 双声道边缘录音独立裁判 + 实时交互盲测（Talk Arena） |
-| **全模态音视频与长音频 LM** | OmniBench + WorldSense + Daily-Omni + Video-MME（标明模式）+ OVO-Bench + BLAB / AudioMarathon / VoiceGiraffe | 模态消融准确率、因果流式主动触发 F1、长上下文记忆保持 | 避免混比 `w/ sub` 与 `w/ audio` + 跨模态幻觉抽检 |
-| **音乐 / 音效 / 音画生成** | AudioCaps + MusicCaps + SongDescriber | **`fadtk` $\mathrm{FAD}_\infty$**（CLAP/EnCodec）、KLD（PaSST）、Audiobox Aesthetics、**Synchformer DeSync** | **MUSHRA**（含隐藏参考与 3.5/7 kHz 低通锚点） |
+| **ASR 语音识别** | Open ASR（修订 9 集含 `URGENT24`）+ FLEURS + AMI/CHiME-8 + 中文 4 集 | 原始与归一化双套 **WER/CER/MER**、**cpWER**、**RTFx** | 金融/医疗 ITN 专有名词抽检 + 静音循环幻觉核查 |
+| **零样本 / 表现力 TTS** | Seed-TTS-Eval + **CV3-Eval** + EmergentTTS-Eval + **InstructTTSEval** + TTSDS2 | WER/CER、**WavLM `SIM-o`**、TTSDS2、Audiobox Aesthetics（CE/PQ） | 同面板盲听 **CMOS / SMOS** + `L01–L25` 许可 + 水印核验 |
+| **音频理解与推理 LALM** | MMAU-Pro + MMAR + **MMSU** + SAKURA + HalluAudio + **WildSpeech-Bench** + **IFEval-Audio** + DEAF | 分层/多跳准确率、幻觉 F1、DEAF 声学忠实度、格式抗遗忘差值 | 纯文本 vs 含音频消融差值 + 量化情感退化探针 |
+| **实时全双工 Voice Agent** | Full-Duplex-Bench v2/v3 + $\tau^3$-Voice + VoiceAgentBench + **Real-Time Audio Tool Bench** + **Audio2Tool** + **Audio MultiChallenge** + **AudioTrust** + CAVA | **TOR**、止语/响应 p50 & p95 延迟、TS/PF、**$\mathrm{pass}^k$** | 双声道边缘录音独立裁判 + 实时交互盲测（Talk Arena） |
+| **全模态音视频与长音频 LM** | OmniBench + WorldSense + Daily-Omni + **AV-Odyssey** + **OmniVideoBench** + Video-MME（标明模式）+ OVO-Bench + BLAB / AudioMarathon / **VoiceGiraffe**（长音频） | 模态消融准确率、因果流式主动触发 F1、超长单段多跳检索 | 避免混比 `w/ sub` 与 `w/ audio` + 跨模态幻觉抽检 |
+| **音乐 / 音效 / 增强 / 防伪 / 生物声学** | AudioCaps + MusicCaps + SongDescriber + **URGENT 2026** + **ASVspoof 5** + **BEANS-Next** | **`fadtk` $\mathrm{FAD}_\infty$**（CLAP/EnCodec）、KLD（PaSST）、Audiobox Aesthetics、**Synchformer DeSync**、EER / minDCF | **MUSHRA**（含隐藏参考与 3.5/7 kHz 低通锚点）+ `L17–L25` 许可审查 |
+
+> **工程路线（Track B）收官与实战贯通 → Layer-2 毕业工坊 [`HB-07`](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**
+>
+> 完成第 13 章标志着本教程核心工程实践路线（Track B）的知识闭环。欲将第 9～13 章的全双工编排、数据清洗、`vLLM-Omni` / `llama.cpp` 量化服务、`L01–L25` 许可闸门与端到端 SFT/RLAIF 微调串联为可运行工程，请直接进入三工坊实战手册 [`HB-07`](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)——涵盖 Workshop 1（300 ms 全双工 Voice Agent）、Workshop 2（量化推理与四层许可门禁）与 Workshop 3（Omni SFT + LoRA + RLAIF 闭环）。
 
 ---
 
 <a name="sec-13-7"></a>
 
-## 13.7 `[★★ 进阶选读]` Bradley-Terry 极大似然置信区间、代理校准与非半正定 FAD
+## 13.7 [★★ 进阶选读] Bradley-Terry 极大似然置信区间、代理校准与非半正定 FAD
 
 > 本节面向算法研究员与评测平台构建者，深入补全在线竞技场（TTS-Arena-V2、Speech Arena、Talk Arena）、代理指标校准以及高维分布指标 $\mathrm{FAD}_\infty$ 的底层数学推导与数值避坑细节。工程读者首遍可跳过，待自建内部盲听排行榜或生成评测管线时按需回查。
 
@@ -600,7 +614,7 @@ $$
 
 设零和约束 $\beta_0 + \beta_1 = 0$，令预测胜率等于经验胜率 $\sigma(\beta_0 - \beta_1) = 30/40 = 0.75$，解得 $\beta_0 - \beta_1 = \ln 3 \approx 1.098612$，故 $\hat{\beta}_0 = +0.549306$、$\hat{\beta}_1 = -0.549306$。代入 400 分制 Elo 映射得 $\hat{R}_0 - \hat{R}_1 = \frac{400}{\ln 10}\ln 3 \approx \mathbf{190.85}$ 分（基准 1000 下为 `1095.4` 与 `904.6`）。
 
-**第三步：零跳步推导、凹性证明与牛顿求解**。设共有 $M$ 个待评模型，隐含实力向量为 $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top \in \mathbb{R}^M$。模型 $i$ 在盲听中击败模型 $j$ 的概率由逻辑斯蒂函数定义，并与传统 400 分制 Elo $R_i$ 建立精确的一一线性映射：
+**第三步：零跳步推导与严格凹性证明**。设共有 $M$ 个待评模型，隐含实力向量为 $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top \in \mathbb{R}^M$。模型 $i$ 在盲听中击败模型 $j$ 的概率由逻辑斯蒂函数定义，并与传统 400 分制 Elo $R_i$ 建立精确的一一线性映射：
 
 $$
 P(i \succ j) = \sigma(\beta_i - \beta_j) = \frac{1}{1 + \exp\!\big(-(\beta_i - \beta_j)\big)} = \frac{1}{1 + 10^{(R_j - R_i)/400}}
@@ -636,7 +650,7 @@ $$
 
 因此 $\ell(\boldsymbol{\beta})$ 是**严格凹函数**（在零和约束与比较图强连通条件下存在唯一全局极大值）。令 $\lambda = 0$ 时一阶最优性条件 $\nabla \ell(\hat{\boldsymbol{\beta}}) = \mathbf{0}$ 给出优美的守恒解释：在 MLE 最优点，每个模型的预测总胜场 $\sum_{j \neq i} N_{ij}\hat{p}_{ij}$ 精确等于其历史观测总胜场 $w_i$。
 
-由于 $-\mathbf{H}$ 在 $\lambda = 0$ 时以全 1 向量 $\mathbf{1}$ 为一维零空间，工程求解只需给 $-\mathbf{H}$ 加上秩一规范固定项 $\frac{1}{M}\mathbf{1}\mathbf{1}^\top$ 即可执行阻尼牛顿迭代，5～8 步便可收敛至机器精度。
+**第四步：规范固定牛顿求解与自助法 95% 置信区间**。由于 $-\mathbf{H}$ 在 $\lambda = 0$ 时以全 1 向量 $\mathbf{1}$ 为一维零空间，工程求解只需给 $-\mathbf{H}$ 加上秩一规范固定项 $\frac{1}{M}\mathbf{1}\mathbf{1}^\top$ 即可执行阻尼牛顿迭代，5～8 步便可收敛至机器精度。
 
 进一步对原始 $N_{\mathrm{match}}$ 条胜负记录做 $B$ 次非参数自助法重采样，每次重解 MLE 得 $\{\hat{R}_i^{(b)}\}_{b=1}^B$，取其 $\alpha/2$ 与 $1-\alpha/2$ 分位数作为模型 $i$ 的 $(1-\alpha)$ 置信区间：
 
@@ -645,7 +659,7 @@ $$
 \tag{13-15}
 $$
 
-在实验 `E13-14` 的 6 模型 600 场模拟竞技场中，阻尼牛顿法将梯度无穷范数压至 **`1.18e-14`**；6 模型 Elo 分别为 `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`，200 次自助法 95% 置信区间宽度约 `84.8～92.8` 分。借此一眼即可判断：榜首（`1177.3`）与第二名（`1068.0`）置信区间完全分离（统计显著领先），而刻意接近的二、三名（`1068.0` vs `1051.6`）置信区间大幅重叠（不可据此声称统计胜出）。
+**第五步：数值自检与连通性失效边界**。在实验 `E13-14` 的 6 模型 600 场模拟竞技场中，阻尼牛顿法将梯度无穷范数压至 **`1.18e-14`**；6 模型 Elo 分别为 `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`，200 次自助法 95% 置信区间宽度约 `84.8～92.8` 分。借此一眼即可判断：榜首（`1177.3`）与第二名（`1068.0`）置信区间完全分离（统计显著领先），而刻意接近的二、三名（`1068.0` vs `1051.6`）置信区间大幅重叠（不可据此声称统计胜出）；若比较图不连通或存在全胜/全败孤立模型，无正则 MLE 会发散至无穷，必须开启岭正则 $\lambda > 0$。
 
 <a name="sec-13-7-2"></a>
 
@@ -702,9 +716,9 @@ $$
 1. **单边或不安全文本归一化污染 WER**：若参考与假设未按同一归一化规则处理、或把英文空格正则直接套用于中英混读语料，语义完全一致的转写也会产生超 40 个百分点的虚假 WER（须双边同步归一化并加报 MER）。
 2. **说话人标签漂移毁坏多说话人 WER**：在多说话人会议转写中直接按输出通道编号比对而不做最小置换搜索，仅标签互换即可令 4% 真实误差膨大至 70% 以上（须用 MeetEval `cpWER`）。
 3. **跨听测面板直接拼贴绝对 MOS**：将同一待测语音放入不同质量分布的听测面板，范围均衡化偏置会凭空制造逾 0.5～0.8 分的绝对 MOS 漂移（跨系统比较须限于同面板盲听 CMOS / MUSHRA 或竞技场置信区间）。
-4. **`SIM-r` 编解码染色引发排位反转**：用编解码器重合成提示音代替原始提示音计算说话人余弦相似度时，共享染色分量 $\beta^2$ 会人为抬高高失真编解码器的分数，导致其反超更保真的系统（跨模型对比只用 `SIM-o`）。
+4. **`SIM-r` 编解码染色引发排位反转**：用编解码器重合成提示音代替原始提示音计算说话人余弦相似度时，共享染色分量 $\beta_{\mathrm{col}}^2$ 会人为抬高高失真编解码器的分数，导致其反超更保真的系统（跨模型对比只用 `SIM-o`）。
 5. **高保真区 UTMOS 失真与 Audio-LLM 裁判声学盲区**：当语音质量跨过 MOS 4.1 逼近真人时，UTMOS 与真实人类偏好的秩相关可转为负值；而文本主导的 Audio-LLM 裁判在声学-文本冲突题上文本劫持率超 80%，且单向成对比较易受首位顺序偏置扭曲。
-6. **按窗长而非帧移归一化 RTF 制造虚假实时**：流式滑窗模型若误用窗长 $W$ 替代新增帧移 $H$ 作分母计算 RTF，会将真实算力负载低估 $W/H$ 倍，使高并发下已然卡顿（$\mathrm{RTF}_{\mathrm{hop}} > 1$）的系统呈现虚假达标。
+6. **按窗长而非帧移归一化 RTF 制造虚假实时**：流式滑窗模型若误用窗长 $D_{\mathrm{win}}$ 替代新增帧移 $D_{\mathrm{hop}}$ 作分母计算 RTF，会将真实算力负载低估 $D_{\mathrm{win}} / D_{\mathrm{hop}}$ 倍，使高并发下已然卡顿（$\mathrm{RTF}_{\mathrm{hop}} > 1$）的系统呈现虚假达标。
 7. **仅审代码根许可遗漏四层阻断**：在开源语音栈中跳过权重层、训练数据遗传层（如 Emilia NC）或内嵌依赖层（如 InsightFace NC、LiveKit 框架锁定、TEN 竞业条款）的任一层检查，均会直接触发商业上线合规阻断。
 8. **小样本 FAD 正偏与主观加权掩盖硬约束**：在样本数不足 $5d$ 时直接报告未外推的原始 FAD 会引入超 100% 正偏；而在选型阶段跳过硬约束闸门直接做线性加权打分，会让超内存、超延迟或不合规方案混入候选榜首。
 
@@ -777,9 +791,9 @@ $$
 
 #### E13-06：红线二 A —— `SIM-o` 与 `SIM-r` 染色膨胀及跨编解码器排位反转
 
-**题目**：在 64 维单位超球面上模拟 120 句语音验证式 `(13-6)`～`(13-7)`。设高保真编解码器 A 参数为 $\alpha = 0.95, \gamma = 0.78, \eta = 0.60, \beta = 0.10$，强染色编解码器 B 参数为 $\alpha = 0.72, \gamma = 0.66, \eta = 0.55, \beta = 0.68$（噪声标准差均取 $0.06$）。求两者 `SIM-o` 与 `SIM-r` 均值及 B 的解析理论偏置，判断是否发生排位反转。
+**题目**：在 64 维单位超球面上模拟 120 句语音验证式 `(13-6)`～`(13-7)`。设高保真编解码器 A 参数为 $\alpha = 0.95, \gamma = 0.78, \eta = 0.60, \beta_{\mathrm{col}} = 0.10$，强染色编解码器 B 参数为 $\alpha = 0.72, \gamma = 0.66, \eta = 0.55, \beta_{\mathrm{col}} = 0.68$（噪声标准差均取 $0.06$）。求两者 `SIM-o` 与 `SIM-r` 均值及 B 的解析理论偏置，判断是否发生排位反转。
 
-**参考答案**：以原始提示音为参考时，高保真编解码器 A 的 $\mathrm{SIM\text{-}o} = 0.7867$，明显领先强染色编解码器 B 的 $\mathrm{SIM\text{-}o} = 0.6019$。但改用各自编解码器重合成的提示音计算 `SIM-r` 后，A 仅微升至 $0.7911$，而 B 却因共享染色方向 $\beta \mathbf{c}$ 在分子引入 $+\beta^2$ 正项，暴涨至 $0.8609$。
+**参考答案**：以原始提示音为参考时，高保真编解码器 A 的 $\mathrm{SIM\text{-}o} = 0.7867$，明显领先强染色编解码器 B 的 $\mathrm{SIM\text{-}o} = 0.6019$。但改用各自编解码器重合成的提示音计算 `SIM-r` 后，A 仅微升至 $0.7911$，而 B 却因共享染色方向 $\beta_{\mathrm{col}} \mathbf{c}$ 在分子引入 $+\beta_{\mathrm{col}}^2$ 正项，暴涨至 $0.8609$。
 
 代入式 `(13-6)`～`(13-7)` 得 B 的解析理论正偏为 $+0.2617$，与实验增量高度吻合，导致 `SIM-r` 排名彻底反转（B 反超 A）。工程落地中，跨模型与跨编解码器的音色相似度横向评测应一律以原始提示音口径 `SIM-o` 为准。
 
@@ -807,11 +821,11 @@ $$
 
 #### E13-09：红线三 —— 流式前瞻因果性与帧移归一化 RTF 审计
 
-**题目**：某滑窗语音模型帧移 $H = 80\,\mathrm{ms}$、感受野窗长 $W = 320\,\mathrm{ms}$（4 倍重叠）、单路单帧耗时 $65\,\mathrm{ms}$、含 2 帧前瞻，并发争用斜率为 $0.08$。按式 `(13-1)` 分别求单路与 6 路并发下的真实 $\mathrm{RTF}_{\mathrm{hop}}$、算法延迟、是否严格因果，以及 6 路下误按窗长计算的虚假 $\mathrm{RTF}_W$，再与严格因果的 T-Mimi（单帧 $4.4\,\mathrm{ms}$、零前瞻、$H = W = 80\,\mathrm{ms}$）对比。
+**题目**：某滑窗模型帧移 $D_{\mathrm{hop}} = 80\,\mathrm{ms}$、窗长 $D_{\mathrm{win}} = 320\,\mathrm{ms}$（4 倍重叠），单路耗时 $65\,\mathrm{ms}$ 且含 2 帧前瞻，争用斜率 $0.08$。按式 `(13-1)` 求单路与 6 路并发的真实 $\mathrm{RTF}_{\mathrm{hop}}$、算法延迟、因果性及 6 路虚假 $\mathrm{RTF}_{\mathrm{win}}$，并与单帧 $4.4\,\mathrm{ms}$、零前瞻、$D_{\mathrm{hop}} = D_{\mathrm{win}} = 80\,\mathrm{ms}$ 的严格因果 T-Mimi 对比。
 
 **参考答案**：单路并发下，该模型真实 $\mathrm{RTF}_{\mathrm{hop}} = 65 / 80 = 0.8125 < 1$，但因含 2 帧未来前瞻，算法延迟高达 $80 \times (1 + 2) = 240.0\,\mathrm{ms}$，属于准流式而非严格因果。
 
-增至 6 路并发时，争用使等效单帧耗时升至 $65 \times (1 + 0.08 \times 5) = 91.0\,\mathrm{ms}$，真实 $\mathrm{RTF}_{\mathrm{hop}} = 91 / 80 = 1.1375 > 1$，系统已持续积压卡顿；若误除以窗长 $W = 320\,\mathrm{ms}$，账面却仅得 $0.2844$，形成虚假实时放行。相比之下，严格因果的 T-Mimi 零前瞻且 $\mathrm{RTF}_{\mathrm{hop}} = 4.4 / 80 = 0.055$。流式压测须统一按新增帧移 $H$ 归一化并在目标并发下验收。
+增至 6 路并发时，争用使等效单帧耗时升至 $65 \times (1 + 0.08 \times 5) = 91.0\,\mathrm{ms}$，真实 $\mathrm{RTF}_{\mathrm{hop}} = 91 / 80 = 1.1375 > 1$，系统已持续积压卡顿；若误除以窗长 $D_{\mathrm{win}} = 320\,\mathrm{ms}$，账面却仅得 $0.2844$，形成虚假实时放行。相比之下，严格因果的 T-Mimi 零前瞻且 $\mathrm{RTF}_{\mathrm{hop}} = 4.4 / 80 = 0.055$。流式压测须统一按新增帧移 $D_{\mathrm{hop}}$ 归一化并在目标并发下验收。
 
 <a id="e13-10"></a>
 
@@ -887,7 +901,9 @@ $$
 
 ## 原始资料与延伸阅读
 
-1. **权威预训练、多语与全双工语料**：Panayotov, V. et al. (2015), *LibriSpeech*, IEEE ICASSP; Kang, W. et al. (2023), *LibriHeavy* ([arXiv:2309.08105](https://arxiv.org/abs/2309.08105)); Chen, G. et al. (2021), *GigaSpeech* ([arXiv:2106.06909](https://arxiv.org/abs/2106.06909)); Ardila, R. et al. (2020), *Common Voice* ([arXiv:1912.06670](https://arxiv.org/abs/1912.06670)); Wang, C. et al. (2021), *VoxPopuli* ([arXiv:2101.00390](https://arxiv.org/abs/2101.00390)); Zhang, B. et al. (2022), *WenetSpeech* ([arXiv:2110.03370](https://arxiv.org/abs/2110.03370)); He, H. et al. (2024/2026), *Emilia & Emilia2* ([arXiv:2407.05361](https://arxiv.org/abs/2407.05361), [arXiv:2611.13614](https://arxiv.org/abs/2611.13614)); Li, X. et al. (2024/2026), *YODAS v1 & v3* ([arXiv:2406.00899](https://arxiv.org/abs/2406.00899), [arXiv:2609.29448](https://arxiv.org/abs/2609.29448)); Cieri, C. et al. (2004), *The Fisher Corpus*, LREC; Reece, A. et al. (2023), *The CANDOR Corpus*, Science Advances; Meta AI (2025), *Seamless Interaction* ([arXiv:2506.22554](https://arxiv.org/abs/2506.22554)); Nakata, W. et al. (2026), *DuplexChat* ([arXiv:2607.04941](https://arxiv.org/abs/2607.04941)); Gemmeke, J. F. et al. (2017), *AudioSet*, ICASSP; Mei, X. et al. (2023), *WavCaps* ([arXiv:2303.17395](https://arxiv.org/abs/2303.17395)); Xie, Z. et al. (2025), *CoTA / Audio-Reasoner* ([arXiv:2503.02318](https://arxiv.org/abs/2503.02318))。
-2. **ASR、TTS 与神经编解码器评测榜单**：Srivastav, V. et al. (2025), *Open ASR Leaderboard* ([arXiv:2510.06961](https://arxiv.org/abs/2510.06961)); Qwen Team (2026), *Qwen3-ASR & Qwen3-TTS* ([arXiv:2601.21337](https://arxiv.org/abs/2601.21337), [arXiv:2601.15621](https://arxiv.org/abs/2601.15621)); FireRedTeam (2025), *FireRedASR* ([arXiv:2501.14350](https://arxiv.org/abs/2501.14350)); Anastassiou, P. et al. (2024), *Seed-TTS* ([arXiv:2406.02430](https://arxiv.org/abs/2406.02430)); Manku, R. R. et al. (2025), *EmergentTTS-Eval* ([arXiv:2505.23009](https://arxiv.org/abs/2505.23009)); Minixhofer, C. et al. (2025), *TTSDS2* ([arXiv:2506.19441](https://arxiv.org/abs/2506.19441)); Zhou, Y. et al. (2026), *VoxCPM2* ([arXiv:2606.06928](https://arxiv.org/abs/2606.06928)); Défossez, A. et al. (2024), *Moshi & Mimi* ([arXiv:2410.00037](https://arxiv.org/abs/2410.00037)); Della Libera, L. et al. (2025/2026), *FocalCodec, FocalCodec-Stream & ZipCodec* ([arXiv:2502.04465](https://arxiv.org/abs/2502.04465), [arXiv:2509.16195](https://arxiv.org/abs/2509.16195), [arXiv:2609.11642](https://arxiv.org/abs/2609.11642)); Wu, H. et al. (2026), *T-Mimi* ([arXiv:2601.20094](https://arxiv.org/abs/2601.20094))。
-3. **音频理解、推理、全双工、全模态与长音频基准**：Sakshi, S. et al. (2024), *MMAU* ([arXiv:2410.19168](https://arxiv.org/abs/2410.19168)); Kumar, S. et al. (2025), *MMAU-Pro* ([arXiv:2508.13992](https://arxiv.org/abs/2508.13992)); Ma, Z. et al. (2025), *MMAR* ([arXiv:2505.13032](https://arxiv.org/abs/2505.13032)); Chen, Y. et al. (2024), *VoiceBench* ([arXiv:2410.17196](https://arxiv.org/abs/2410.17196)); StepFun (2025), *Step-Audio-R1* ([arXiv:2511.15848](https://arxiv.org/abs/2511.15848)); Goel, A. et al. (2025), *Audio Flamingo 3* ([arXiv:2507.08128](https://arxiv.org/abs/2507.08128)); Qwen Team (2025/2026), *Qwen3-Omni & Qwen3.5-Omni* ([arXiv:2509.17765](https://arxiv.org/abs/2509.17765), [arXiv:2604.15804](https://arxiv.org/abs/2604.15804)); Lin, G.-T. et al. (2025/2026), *Full-Duplex-Bench v1/v1.5/v2/v3* ([arXiv:2503.04721](https://arxiv.org/abs/2503.04721), [arXiv:2507.23159](https://arxiv.org/abs/2507.23159), [arXiv:2510.07838](https://arxiv.org/abs/2510.07838), [arXiv:2604.04847](https://arxiv.org/abs/2604.04847)); *VoiceAgentBench* ([arXiv:2510.07978](https://arxiv.org/abs/2510.07978)); *Tau-Voice* ([arXiv:2603.13686](https://arxiv.org/abs/2603.13686)); Li, M. et al. (2025), *Mind the Gap!* ([arXiv:2502.15919](https://arxiv.org/abs/2502.15919)) & SALT-NLP *CAVA* (`github.com/SALT-NLP/CAVA`); Li, Y. et al. (2024), *OmniBench* ([arXiv:2409.15272](https://arxiv.org/abs/2409.15272)); *WorldSense* ([arXiv:2502.04326](https://arxiv.org/abs/2502.04326)); *Daily-Omni* ([arXiv:2505.17862](https://arxiv.org/abs/2505.17862)); Fu, C. et al. (2024), *Video-MME* ([arXiv:2405.21075](https://arxiv.org/abs/2405.21075)); *OVO-Bench* ([arXiv:2501.05510](https://arxiv.org/abs/2501.05510)); *BLAB* ([arXiv:2505.03054](https://arxiv.org/abs/2505.03054)); *AudioMarathon* ([arXiv:2510.07293](https://arxiv.org/abs/2510.07293)); *VoiceGiraffe* ([arXiv:2605.27976](https://arxiv.org/abs/2605.27976))。
-4. **评测红线审计、代理指标、统计与量化伪影探针**：Kilgour, K. et al. (2019), *Fréchet Audio Distance* ([arXiv:1812.08466](https://arxiv.org/abs/1812.08466)); Gui, A. et al. (2024), *Adapting Fréchet Audio Distance for Generative Music Evaluation (`fadtk`)* ([arXiv:2311.01616](https://arxiv.org/abs/2311.01616)); Tjandra, A. et al. (2025), *Meta Audiobox Aesthetics* ([arXiv:2502.05139](https://arxiv.org/abs/2502.05139)); Iashin, V. et al. (2024), *Synchformer* ([arXiv:2401.16423](https://arxiv.org/abs/2401.16423)); *DEAF* ([arXiv:2603.18048](https://arxiv.org/abs/2603.18048)); *AudioJudge* ([arXiv:2507.12705](https://arxiv.org/abs/2507.12705)); *LALM-as-a-Judge* ([arXiv:2602.04796](https://arxiv.org/abs/2602.04796)); *ParaPairAudioBench* ([arXiv:2606.13477](https://arxiv.org/abs/2606.13477)); Geng, M. et al. (2026), *Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks* ([arXiv:2609.26823](https://arxiv.org/abs/2609.26823)); Osakuade, O. & King, S. (2026), *Lexical Tone is Hard to Quantize* ([arXiv:2604.07467](https://arxiv.org/abs/2604.07467)); *AudioSafetyBench* ([arXiv:2604.08867](https://arxiv.org/abs/2604.08867)); *SACRED-Bench* ([arXiv:2511.10222](https://arxiv.org/abs/2511.10222)); *JALMBench* ([arXiv:2505.17568](https://arxiv.org/abs/2505.17568))。
+1. **评测语料污染审计、数据溯源与合规语料**：Panayotov, V. et al. (2015), *LibriSpeech*, IEEE ICASSP; Ardila, R. et al. (2020), *Common Voice* ([arXiv:1912.06670](https://arxiv.org/abs/1912.06670)); Galvez, D. et al. (2021), *The People's Speech* ([arXiv:2111.09344](https://arxiv.org/abs/2111.09344)); Mei, X. et al. (2023), *WavCaps* ([arXiv:2303.17395](https://arxiv.org/abs/2303.17395)); He, H. et al. (2024/2025), *Emilia & Emilia-YODAS* ([arXiv:2407.05361](https://arxiv.org/abs/2407.05361), [arXiv:2501.15907](https://arxiv.org/abs/2501.15907)); Koluguri, N. R. et al. (2025), *Granary* ([arXiv:2505.13404](https://arxiv.org/abs/2505.13404)); Agrawal, V. et al. (2025), *Seamless Interaction* ([arXiv:2506.22554](https://arxiv.org/abs/2506.22554)); Bai, B. et al. (2025), *SynParaSpeech* ([arXiv:2509.14946](https://arxiv.org/abs/2509.14946)); Nakata, W. et al. (2026), *DuplexChat* ([arXiv:2607.04941](https://arxiv.org/abs/2607.04941)); Chen, W. et al. (2026), *YODAS v3* ([arXiv:2609.29448](https://arxiv.org/abs/2609.29448)); Ni, Q. et al. (2026), *Emilia2* ([arXiv:2611.13614](https://arxiv.org/abs/2611.13614)); Medennikov, I. et al. (2025), *Streaming Sortformer* ([arXiv:2507.18446](https://arxiv.org/abs/2507.18446)); Liu, S. et al. (2024), *Zero-shot Voice Conversion with Diffusion Transformers (Seed-VC)* ([arXiv:2411.09943](https://arxiv.org/abs/2411.09943))。
+2. **ASR、TTS 与神经音频编解码器评测榜单**：Srivastav, V. et al. (2025), *Open ASR Leaderboard* ([arXiv:2510.06961](https://arxiv.org/abs/2510.06961)); Xu, K.-T. et al. (2025/2026), *FireRedASR & FireRedASR2S* ([arXiv:2501.14350](https://arxiv.org/abs/2501.14350), [arXiv:2603.10420](https://arxiv.org/abs/2603.10420)); Shi, X. et al. (2026), *Qwen3-ASR* ([arXiv:2601.21337](https://arxiv.org/abs/2601.21337)); Kingsbury, B. et al. (2026), *Design of the IBM Granite 5.0 TurboCTC ASR Model* ([arXiv:2609.20104](https://arxiv.org/abs/2609.20104)); Anastassiou, P. et al. (2024), *Seed-TTS* ([arXiv:2406.02430](https://arxiv.org/abs/2406.02430)); Minixhofer, C. et al. (2024/2025), *TTSDS & TTSDS2* ([arXiv:2407.12707](https://arxiv.org/abs/2407.12707), [arXiv:2506.19441](https://arxiv.org/abs/2506.19441)); Du, Z. et al. (2025), *CosyVoice 3 (CV3-Eval)* ([arXiv:2505.17589](https://arxiv.org/abs/2505.17589)); Manku, R. R. et al. (2025), *EmergentTTS-Eval* ([arXiv:2505.23009](https://arxiv.org/abs/2505.23009)); Huang, K. et al. (2025), *InstructTTSEval* ([arXiv:2506.16381](https://arxiv.org/abs/2506.16381)); Hu, H. et al. (2026), *Qwen3-TTS* ([arXiv:2601.15621](https://arxiv.org/abs/2601.15621)); Liao, S. et al. (2026), *Fish Audio S2* ([arXiv:2603.08823](https://arxiv.org/abs/2603.08823)); Mistral AI (2026), *Voxtral TTS* ([arXiv:2603.25551](https://arxiv.org/abs/2603.25551)); Seo, D. et al. (2026), *Chatterbox-Flash* ([arXiv:2605.30748](https://arxiv.org/abs/2605.30748)); Zhou, Y. et al. (2026), *VoxCPM2* ([arXiv:2606.06928](https://arxiv.org/abs/2606.06928)); Xin, D. et al. (2024), *BigCodec* ([arXiv:2409.05377](https://arxiv.org/abs/2409.05377)); Défossez, A. et al. (2024), *Moshi & Mimi* ([arXiv:2410.00037](https://arxiv.org/abs/2410.00037)); Ye, Z. et al. (2025), *Llasa* ([arXiv:2502.04128](https://arxiv.org/abs/2502.04128)); Della Libera, L. et al. (2025/2026), *FocalCodec, FocalCodec-Stream & ZipCodec* ([arXiv:2502.04465](https://arxiv.org/abs/2502.04465), [arXiv:2509.16195](https://arxiv.org/abs/2509.16195), [arXiv:2609.11642](https://arxiv.org/abs/2609.11642)); Wang, Y. et al. (2025), *TaDiCodec* ([arXiv:2508.16790](https://arxiv.org/abs/2508.16790)); Julian, H. et al. (2025), *Finite Scalar Quantization (NeuCodec)* ([arXiv:2509.09550](https://arxiv.org/abs/2509.09550)); Wu, H. et al. (2026), *T-Mimi* ([arXiv:2601.20094](https://arxiv.org/abs/2601.20094)); Gong, Y. et al. (2026), *MOSS-Audio-Tokenizer* ([arXiv:2602.10934](https://arxiv.org/abs/2602.10934))。
+3. **音频理解、副语言、幻觉、指令遵循与推理基准**：Ao, J. et al. (2024), *SD-Eval* ([arXiv:2406.13340](https://arxiv.org/abs/2406.13340)); Chen, Y. et al. (2024), *VoiceBench* ([arXiv:2410.17196](https://arxiv.org/abs/2410.17196)); Sakshi, S. et al. (2024), *MMAU* ([arXiv:2410.19168](https://arxiv.org/abs/2410.19168)); Huang, C.-y. et al. (2024), *Dynamic-SUPERB Phase-2* ([arXiv:2411.05361](https://arxiv.org/abs/2411.05361)); Cui, W. et al. (2025), *VoxEval* ([arXiv:2501.04962](https://arxiv.org/abs/2501.04962)); Yan, R. et al. (2025), *URO-Bench* ([arXiv:2502.17810](https://arxiv.org/abs/2502.17810)); Microsoft (2025), *Phi-4-Mini* ([arXiv:2503.01743](https://arxiv.org/abs/2503.01743)); Jiang, F. et al. (2025), *S2S-Arena* ([arXiv:2503.05085](https://arxiv.org/abs/2503.05085)); Ma, Z. et al. (2025), *MMAR* ([arXiv:2505.13032](https://arxiv.org/abs/2505.13032)); Yang, C.-K. et al. (2025), *SAKURA* ([arXiv:2505.13237](https://arxiv.org/abs/2505.13237)); Gao, Y. et al. (2025), *IFEval-Audio* ([arXiv:2505.16774](https://arxiv.org/abs/2505.16774)); Lu, K.-H. et al. (2025), *Speech-IFEval* ([arXiv:2505.19037](https://arxiv.org/abs/2505.19037)); Wang, D. et al. (2025), *MMSU* ([arXiv:2506.04779](https://arxiv.org/abs/2506.04779)); Zhang, L. et al. (2025), *WildSpeech-Bench* ([arXiv:2506.21875](https://arxiv.org/abs/2506.21875)); Goel, A. et al. (2025), *Audio Flamingo 3* ([arXiv:2507.08128](https://arxiv.org/abs/2507.08128)); Dinkel, H. et al. (2025), *MiDashengLM* ([arXiv:2508.03983](https://arxiv.org/abs/2508.03983)); Kumar, S. et al. (2025), *MMAU-Pro* ([arXiv:2508.13992](https://arxiv.org/abs/2508.13992)); Xu, J. et al. (2025), *Qwen3-Omni* ([arXiv:2509.17765](https://arxiv.org/abs/2509.17765)); Tian, F. et al. (2025), *Step-Audio-R1* ([arXiv:2511.15848](https://arxiv.org/abs/2511.15848)); Tongyi Fun Team (2025), *Fun-Audio-Chat* ([arXiv:2512.20156](https://arxiv.org/abs/2512.20156)); Ghosh, S. et al. (2026), *Audio Flamingo Next* ([arXiv:2604.10905](https://arxiv.org/abs/2604.10905)); Qwen Team (2026), *Qwen3.5-Omni & Qwen3.8-Omni* ([arXiv:2604.15804](https://arxiv.org/abs/2604.15804), [arXiv:2609.25611](https://arxiv.org/abs/2609.25611)); Zhao, F. et al. (2026), *HalluAudio* ([arXiv:2604.19300](https://arxiv.org/abs/2604.19300)); Zhang, Y. et al. (2026), *Step-Audio-R1.5* ([arXiv:2604.25719](https://arxiv.org/abs/2604.25719))。
+4. **全双工对话、Voice Agent 工具调用与安全可信基准**：Li, M. et al. (2025), *Mind the Gap!* ([arXiv:2502.15919](https://arxiv.org/abs/2502.15919)) & SALT-NLP *CAVA* (`github.com/SALT-NLP/CAVA`); Lin, G.-T. et al. (2025/2026), *Full-Duplex-Bench v1/v1.5/v2/v3* ([arXiv:2503.04721](https://arxiv.org/abs/2503.04721), [arXiv:2507.23159](https://arxiv.org/abs/2507.23159), [arXiv:2510.07838](https://arxiv.org/abs/2510.07838), [arXiv:2604.04847](https://arxiv.org/abs/2604.04847)); Li, K. et al. (2025), *AudioTrust* ([arXiv:2505.16211](https://arxiv.org/abs/2505.16211)); Peng, Z. et al. (2025), *JALMBench* ([arXiv:2505.17568](https://arxiv.org/abs/2505.17568)); Jain, D. et al. (2025), *VoiceAgentBench* ([arXiv:2510.07978](https://arxiv.org/abs/2510.07978)); Yang, Y. et al. (2025), *SALMONN-Guard & SACRED-Bench* ([arXiv:2511.10222](https://arxiv.org/abs/2511.10222)); Gosai, A. et al. (2025), *Audio MultiChallenge* ([arXiv:2512.14865](https://arxiv.org/abs/2512.14865)); Ray, S. et al. (2026), *$\tau$-Voice* ([arXiv:2603.13686](https://arxiv.org/abs/2603.13686)); Kang, M. et al. (2026), *AudioGuard & AudioSafetyBench* ([arXiv:2604.08867](https://arxiv.org/abs/2604.08867)); Pahwa, R. et al. (2026), *Audio2Tool* ([arXiv:2604.22821](https://arxiv.org/abs/2604.22821))。
+5. **全模态音视频、超长音频、音画音乐生成、增强、防伪与生物声学**：Fu, C. et al. (2024), *Video-MME* ([arXiv:2405.21075](https://arxiv.org/abs/2405.21075)); Li, Y. et al. (2024), *OmniBench* ([arXiv:2409.15272](https://arxiv.org/abs/2409.15272)); Gong, K. et al. (2024), *AV-Odyssey Bench* ([arXiv:2412.02611](https://arxiv.org/abs/2412.02611)); Li, Y. et al. (2025), *OVO-Bench* ([arXiv:2501.05510](https://arxiv.org/abs/2501.05510)); Hong, J. et al. (2025), *WorldSense* ([arXiv:2502.04326](https://arxiv.org/abs/2502.04326)); Ahia, O. et al. (2025), *BLAB* ([arXiv:2505.03054](https://arxiv.org/abs/2505.03054)); Zhou, Z. et al. (2025), *Daily-Omni* ([arXiv:2505.17862](https://arxiv.org/abs/2505.17862)); He, P. et al. (2025), *AudioMarathon* ([arXiv:2510.07293](https://arxiv.org/abs/2510.07293)); Li, C. et al. (2025), *OmniVideoBench* ([arXiv:2510.10689](https://arxiv.org/abs/2510.10689)); Ye, J. et al. (2026), *VoiceGiraffe: Extreme Long-Context Audio-Language Understanding* ([arXiv:2605.27976](https://arxiv.org/abs/2605.27976)); Cheng, H. K. et al. (2024), *MMAudio* ([arXiv:2412.15322](https://arxiv.org/abs/2412.15322)); Tian, Z. et al. (2025), *AudioX* ([arXiv:2503.10522](https://arxiv.org/abs/2503.10522)); Wang, J. et al. (2025), *Kling-Foley* ([arXiv:2506.19774](https://arxiv.org/abs/2506.19774)); Liu, H. et al. (2025), *ThinkSound* ([arXiv:2506.21448](https://arxiv.org/abs/2506.21448)); Shan, S. et al. (2025), *HunyuanVideo-Foley* ([arXiv:2508.16930](https://arxiv.org/abs/2508.16930)); Jiang, Y. et al. (2025), *DiffRhythm 2* ([arXiv:2510.22950](https://arxiv.org/abs/2510.22950)); Gong, J. et al. (2026), *ACE-Step 1.5* ([arXiv:2602.00744](https://arxiv.org/abs/2602.00744)); Yuan, R. et al. (2026), *YuE2* ([arXiv:2609.33757](https://arxiv.org/abs/2609.33757)); Zhao, S. et al. (2023), *MossFormer2* ([arXiv:2312.11825](https://arxiv.org/abs/2312.11825)); Zhang, J. et al. (2025), *AnyEnhance* ([arXiv:2501.15417](https://arxiv.org/abs/2501.15417)); Shi, B. et al. (2025), *SAM Audio* ([arXiv:2512.18099](https://arxiv.org/abs/2512.18099)); Li, C. et al. (2026), *ICASSP 2026 URGENT Speech Enhancement Challenge* ([arXiv:2601.13531](https://arxiv.org/abs/2601.13531)); Rong, X. et al. (2026), *UniPASE* ([arXiv:2604.14606](https://arxiv.org/abs/2604.14606)); Wang, X. et al. (2024/2026), *ASVspoof 5* ([arXiv:2408.08739](https://arxiv.org/abs/2408.08739), [arXiv:2601.03944](https://arxiv.org/abs/2601.03944)); Plachouras, C. et al. (2026), *BEANS-Next and ROOTS* ([arXiv:2610.10663](https://arxiv.org/abs/2610.10663))。
+6. **评测红线审计、代理指标、统计方法与量化探针**：Kilgour, K. et al. (2019), *Fréchet Audio Distance* ([arXiv:1812.08466](https://arxiv.org/abs/1812.08466)); Mittag, G. et al. (2021), *NISQA* ([arXiv:2104.09494](https://arxiv.org/abs/2104.09494)); Reddy, C. K. A. et al. (2021), *DNSMOS P.835* ([arXiv:2110.01763](https://arxiv.org/abs/2110.01763)); Gui, A. et al. (2024), *Adapting Fréchet Audio Distance for Generative Music Evaluation (`fadtk`)* ([arXiv:2311.01616](https://arxiv.org/abs/2311.01616)); Iashin, V. et al. (2024), *Synchformer* ([arXiv:2401.16423](https://arxiv.org/abs/2401.16423)); Baba, K. et al. (2024), *UTMOSv2 (VoiceMOS 2024 T05)* ([arXiv:2409.09305](https://arxiv.org/abs/2409.09305)); Ragano, A. et al. (2024), *SCOREQ* ([arXiv:2410.06675](https://arxiv.org/abs/2410.06675)); Tjandra, A. et al. (2025), *Meta Audiobox Aesthetics* ([arXiv:2502.05139](https://arxiv.org/abs/2502.05139)); Manakul, P. et al. (2025), *AudioJudge* ([arXiv:2507.12705](https://arxiv.org/abs/2507.12705)); Ivry, A. et al. (2026), *LALM-as-a-Judge* ([arXiv:2602.04796](https://arxiv.org/abs/2602.04796)); Xiong, J. et al. (2026), *DEAF* ([arXiv:2603.18048](https://arxiv.org/abs/2603.18048)); Osakuade, O. & King, S. (2026), *Lexical Tone is Hard to Quantize* ([arXiv:2604.07467](https://arxiv.org/abs/2604.07467)); Jeon, J., Jwa, S., & Lee, J. (2026), *ParaPairAudioBench: Paralinguistic Pairwise Audio Benchmark for LALM-as-a-Judge* ([arXiv:2606.24648](https://arxiv.org/abs/2606.24648)); Geng, M. et al. (2026), *Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks: A Qwen2-Audio Quantization Case Study* ([arXiv:2609.26823](https://arxiv.org/abs/2609.26823))。

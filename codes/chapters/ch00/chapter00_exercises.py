@@ -119,9 +119,16 @@ def run_all_exercises() -> dict[str, dict]:
     idx, rec_z = rvq_encode_decode(z, [cb1, cb2])
     out["E00-11"] = {"indices": idx.tolist(), "mse_after_q2": round(float(np.mean((z - rec_z) ** 2)), 6)}
 
-    # E00-12: FSQ codebook size & zero-collision indexing (S3Tokenizer [3]*8 = 6561; NeuCodec [8,8,8,8,4,4] = 65536)
+    # E00-12: FSQ codebook size & zero-collision indexing (S3Tokenizer [3]*8 = 6561; NeuCodec [4]*8 = 65536)
     tok_ids, _ = fsq_quantize(np.array([[0.0, 0.0, 0.0], [5.0, 5.0, 5.0]]), levels=[3, 3, 3])
-    out["E00-12"] = {"s3_vocab": 3 ** 8, "neucodec_vocab": 8 * 8 * 8 * 8 * 4 * 4, "toy_ids": tok_ids.tolist()}
+    neucodec_levels = [4] * 8
+    neucodec_ids, _ = fsq_quantize(np.array([[-5.0] * 8, [5.0] * 8]), levels=neucodec_levels)
+    out["E00-12"] = {
+        "s3_vocab": 3 ** 8,
+        "neucodec_vocab": int(np.prod(neucodec_levels)),
+        "toy_ids": tok_ids.tolist(),
+        "neucodec_boundary_ids": neucodec_ids.tolist(),
+    }
 
     # E00-13: 3-frame CTC exact forward DP for target [1] ("a") vs brute-force path sum
     probs_ctc = np.array([[0.5, 0.5], [0.4, 0.6], [0.7, 0.3]])

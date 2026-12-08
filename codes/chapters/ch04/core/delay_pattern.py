@@ -28,8 +28,8 @@ def _stable_log_softmax(logits: np.ndarray, axis: int = -1) -> np.ndarray:
         raise ValueError("logits must contain finite real values")
     m = np.max(x, axis=axis, keepdims=True)
     shifted = x - m
-    log_z = m + np.log(np.sum(np.exp(shifted), axis=axis, keepdims=True))
-    return x - log_z
+    log_sum_exp = np.log(np.sum(np.exp(shifted), axis=axis, keepdims=True))
+    return shifted - log_sum_exp
 
 
 def _stable_softmax(logits: np.ndarray, axis: int = -1) -> np.ndarray:
@@ -480,15 +480,17 @@ def unified_vs_parallel_softmax_competition(
         raise ValueError("target_text_idx out of bounds")
 
     # Separate text head (invariant to audio_logits)
-    p_sep = _stable_softmax(lt)
-    nll_sep = -math.log(max(float(p_sep[target_text_idx]), 1e-300))
+    log_p_sep = _stable_log_softmax(lt)
+    p_sep = np.exp(log_p_sep)
+    nll_sep = -float(log_p_sep[target_text_idx])
 
     # Unified vocabulary softmax over [text_logits, audio_logits]
     joint = np.concatenate([lt, la])
-    p_uni = _stable_softmax(joint)
+    log_p_uni = _stable_log_softmax(joint)
+    p_uni = np.exp(log_p_uni)
     p_uni_text_mass = float(np.sum(p_uni[: lt.size]))
     p_uni_audio_leak = float(np.sum(p_uni[lt.size :]))
-    nll_uni = -math.log(max(float(p_uni[target_text_idx]), 1e-300))
+    nll_uni = -float(log_p_uni[target_text_idx])
 
     # Exact identity: nll_uni - nll_sep = -log(Z_T / (Z_T + Z_A)) = -log(p_uni_text_mass)
     # And the total gradient norm pushed onto audio logits by a text token equals p_uni_audio_leak!

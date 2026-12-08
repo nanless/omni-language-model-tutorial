@@ -59,8 +59,10 @@ class TestChapter03QuantizationCore(unittest.TestCase):
         self.assertAlmostEqual(codec_bitrate_bps(12.5, [2048] * 6), 825.0, places=9)
         self.assertAlmostEqual(codec_bitrate_bps(12.5, [2048] * 8), 1100.0, places=9)
         self.assertAlmostEqual(codec_bitrate_bps(12.5, [2048] * 16), 2200.0, places=9)
-        # NeuCodec: 50 Hz, {8,8,8,8,4,4} -> 65536 (16 bits) -> 800 bps
-        self.assertAlmostEqual(codec_bitrate_bps(50.0, [8**4 * 4**2]), 800.0, places=9)
+        # NeuCodec: 50 Hz, 8D FSQ [4]*8 -> 4^8 = 65536 (16 bits/frame) -> 800 bps
+        self.assertEqual(4**8, 65536)
+        self.assertAlmostEqual(math.log2(4**8), 16.0, places=12)
+        self.assertAlmostEqual(codec_bitrate_bps(50.0, [4**8]), 800.0, places=9)
         # Single-Codec: 24000 / 1024 = 23.4375 Hz, V=8192 (13 bits) -> 304.6875 bps
         self.assertAlmostEqual(codec_bitrate_bps(24000.0 / 1024.0, [8192]), 304.6875, places=9)
         # TaDiCodec: 6.25 Hz, 2^14 = 16384 (14 bits) -> 87.5 bps
@@ -121,6 +123,22 @@ class TestChapter03QuantizationCore(unittest.TestCase):
         )
         self.assertTrue(np.allclose(anti["z_q_rot"], np.array([[-2.0, 0.0]]), atol=1e-12))
         self.assertTrue(np.allclose(anti["grad_z_e"], np.array([[-6.0, -8.0]]), atol=1e-12))
+
+        # P1-05: Antipodal vectors in odd dimensions D >= 3 must yield proper SO(D) rotation det(R) == +1
+        for dim in (2, 3, 5, 7):
+            ze_a = rng.standard_normal((1, dim))
+            zq_a = -2.5 * ze_a
+            go_a = rng.standard_normal((1, dim))
+            out_a = rotation_trick_forward_backward(ze_a, zq_a, go_a)
+            rot_a = out_a["rotations"][0]
+            self.assertTrue(np.allclose(rot_a.T @ rot_a, np.eye(dim), atol=1e-12))
+            self.assertAlmostEqual(float(np.linalg.det(rot_a)), 1.0, places=10)
+            self.assertTrue(np.allclose(out_a["z_q_rot"], zq_a, atol=1e-12))
+            self.assertAlmostEqual(
+                float(np.linalg.norm(out_a["grad_z_e"][0])),
+                2.5 * float(np.linalg.norm(go_a[0])),
+                places=11,
+            )
 
     def test_ema_dead_code_reset_and_perplexity(self):
         # Uniform usage over 4 of 8 codes -> perplexity == 4.0, utilization == 0.5
@@ -189,12 +207,16 @@ class TestChapter03QuantizationCore(unittest.TestCase):
         re = fsq_encode_decode(z_rec, levels)
         self.assertTrue(np.array_equal(re["token_ids"], all_ids))
 
-        # NeuCodec {8,8,8,8,4,4} exact vocabulary 65536 and roundtrip
-        neu = [8, 8, 8, 8, 4, 4]
+        # NeuCodec 8D FSQ [4]*8 exact vocabulary 4^8 = 65536 and roundtrip
+        neu = [4] * 8
         sample_ids = np.array([0, 1, 137, 4095, 32768, 65535], dtype=np.int64)
         c_neu = fsq_indices_to_codes(sample_ids, neu)
+        self.assertEqual(c_neu.shape, (sample_ids.size, 8))
         re_neu = fsq_encode_decode(np.arctanh(np.clip(c_neu * 0.9999, -0.9999, 0.9999)), neu)
+        self.assertEqual(re_neu["vocab_size"], 65536)
         self.assertTrue(np.array_equal(re_neu["token_ids"], sample_ids))
+        with self.assertRaises(ValueError):
+            fsq_encode_decode(np.zeros((2, 6)), neu)
 
         # BSQ worst-case unit vector [1, 0, ..., 0] attains exact theoretical bound 2*(1 - 1/sqrt(d))
         d = 13
@@ -330,6 +352,11 @@ class TestChapter03ExperimentsAndAudio(unittest.TestCase):
         self.assertLess(res["E03-07"]["sphere_identity_err"], 1e-12)
         snrs = res["E03-08"]["snr_q1_q2_q4_q8_db"]
         self.assertTrue(all(snrs[i] < snrs[i + 1] for i in range(len(snrs) - 1)))
+        self.assertEqual(res["E03-09"]["neucodec_levels"], [4] * 8)
+        self.assertEqual(res["E03-09"]["neucodec_vocab"], 65536)
+        self.assertAlmostEqual(res["E03-09"]["neucodec_bits_per_frame"], 16.0, places=9)
+        self.assertAlmostEqual(res["E03-09"]["neucodec_bps_50hz"], 800.0, places=9)
+        self.assertEqual(res["E03-09"]["fsq_roundtrip_err"], 0.0)
         self.assertLess(res["E03-14"]["max_abs_err"], 1e-12)
         self.assertGreater(res["E03-15"]["click_suppression_x"], 4.0)
         self.assertGreater(res["E03-17"]["ood_snr_drop_db"], 1.5)

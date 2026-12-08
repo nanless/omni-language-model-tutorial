@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4087be3fd40">
+<meta name="tutorial-source-digest" content="d725e32e762e">
 <title>第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -172,7 +234,15 @@ mjx-assistive-mml {
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -182,7 +252,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -212,17 +282,18 @@ window.MathJax = {
 <li><a href="#sec-5-1-2">5.1.2 从一维 CTC 到二维 $(t,u)$ RNN-T 格点：五步完整推导</a></li>
 <li><a href="#sec-5-1-3">5.1.3 词元与时长联合换能器（TDT）跳帧加速</a></li>
 <li><a href="#sec-5-1-4">5.1.4 AED、Whisper 解剖与 Encoder–Projector–LLM 架构</a></li>
-<li><a href="#sec-5-1-5">5.1.5 2025～2026 工业与开源前沿谱系（SSOT）</a></li>
+<li><a href="#sec-5-1-5">5.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）</a></li>
 <li><a href="#sec-5-2">5.2 流式转写、热词偏置、幻觉抑制与后 ASR 文本层</a></li>
 <li><a href="#sec-5-2-1">5.2.1 [★★ 进阶选读] 流式 RNN-T $(t,u)$、分块因果 LLM-ASR 与三规则端点检测</a></li>
 <li><a href="#sec-5-2-2">5.2.2 上下文热词偏置：提示词稀释、前缀树浅融合与 TCPGen</a></li>
 <li><a href="#sec-5-2-3">5.2.3 [★★ 进阶选读] 静音幻觉机理、注意力探针与幻觉空间投影</a></li>
 <li><a href="#sec-5-2-4">5.2.4 后 ASR 文本层：DF-ASR 语义感知 ITN、标点恢复与 LCP 稳定器</a></li>
-<li><a href="#sec-5-3">5.3 语音翻译与同声传译（SSOT：SeamlessM4T 与 Hibiki）</a></li>
+<li><a href="#sec-5-3">5.3 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0</a></li>
 <li><a href="#sec-5-3-1">5.3.1 级联瓶颈与端到端离散单元 / 延迟流演进</a></li>
 <li><a href="#sec-5-3-2">5.3.2 [★★ 进阶选读] Wait-$k$ 策略、AL 负延迟漏洞与 LAAL 精确推导</a></li>
-<li><a href="#sec-5-3-3">5.3.3 [★★ 进阶选读] 自适应单调注意力（MMA / EMMA）与 BLASER 2.0 语义评测</a></li>
-<li><a href="#sec-5-3-4">5.3.4 SSOT 旗舰解剖：SeamlessM4T 家族、StreamSpeech、Hibiki 与 Hibiki-Zero</a></li>
+<li><a href="#sec-5-3-3">5.3.3 [★★ 进阶选读] 自适应读写策略（AlignAtt / MMA / EMMA）与评测体系</a></li>
+<li><a href="#sec-5-3-4">5.3.4 旗舰体系解剖：SeamlessM4T 家族、StreamSpeech、Hibiki 与 Seed-LiveInterpret 2.0</a></li>
+<li><a href="#sec-5-3-5">5.3.5 等时配音、跨语种音色泄漏与声调语言核心桥接</a></li>
 <li><a href="#sec-5-4">5.4 说话人验证、多说话人日志与重叠语音识别</a></li>
 <li><a href="#sec-5-4-1">5.4.1 说话人验证：ECAPA-TDNN、WavLM 与 AAM-Softmax 超球面边界</a></li>
 <li><a href="#sec-5-4-2">5.4.2 [★★ 进阶选读] 说话人日志四代演进与置换不变训练（PIT）</a></li>
@@ -245,7 +316,9 @@ window.MathJax = {
 </li>
 <li><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -279,7 +352,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -419,7 +493,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <p><strong>本节失效边界</strong>：标准 RNN-T 贪心解码在极端噪声或分布外静音下，可能在同一帧 $t$ 陷入连续发射非空白词元的竖直死循环；工业实现必须配置单帧最大吐字上限（如 <code>max_symbols_per_step = 5</code>）强制跳帧。</p>
 </blockquote>
 <h3 id="sec-5-1-3">5.1.3 词元与时长联合换能器（TDT）跳帧加速</h3>
-<p>仔细观察标准 RNN-T 的阶梯路径会发现一个惊人的算力浪费：在 $12.5\ \mathrm{Hz}$ 或 $25\ \mathrm{Hz}$ 的声学帧序列中，绝大多数步都在反复发射空白符 $\varnothing$，仅为了把时间指针逐帧挪过长元音或停顿。每一步都必须唤醒一次联合网络，使一次 $T$ 帧、$U$ 词元的解码至少耗时 $T + U$ 次联合网络求值。</p>
+<p>仔细观察标准 RNN-T 的阶梯路径会发现一项显著的算力浪费：在 $12.5\ \mathrm{Hz}$ 或 $25\ \mathrm{Hz}$ 的声学帧序列中，绝大多数步都在反复发射空白符 $\varnothing$，仅为了把时间指针逐帧挪过长元音或停顿。每一步都必须唤醒一次联合网络，使一次 $T$ 帧、$U$ 词元的解码至少耗时 $T + U$ 次联合网络求值。</p>
 <p><strong>词元与时长联合换能器（Token-and-Duration Transducer, TDT）</strong>（Xu et al., <code>arXiv:2304.06795</code>）将联合网络的输出头解耦为两个条件独立的因子分布：词元分布 $P_{\mathrm{tok}}(v \mid t, u)$ 与离散跳帧时长分布 $P_{\mathrm{dur}}(d \mid t, u)$，其中跳帧步长 $d \in \{0, 1, \dots, D_{\max}\}$（典型配置 $D_{\max}=4$）：</p>
 <p id="eq-5-6" class="equation-anchor">$$P(v, d \mid t, u) = P_{\mathrm{tok}}(v \mid t, u)\cdot P_{\mathrm{dur}}(d \mid t, u) \tag{5-6}$$</p>
 <p>转移规则随之推广：发射非空白词元 $v$ 与时长 $d \ge 0$ 时，状态直接斜跳至 $(t + d, u + 1)$；发射空白符 $\varnothing$ 时则约束时长 $d \ge 1$（防止原地踏步死循环），直接横跳至 $(t + d, u)$。于是前向递推推广为对所有合法步长的求和：</p>
@@ -434,18 +508,19 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <p id="eq-5-8" class="equation-anchor">$$P_{\mathrm{AED}}(\mathbf{y} \mid \mathbf{X}) = \prod_{u=1}^{U} P\!\left(y_u \;\middle|\; \mathbf{y}_{\lt u},\, \mathbf{H}\right), \qquad \mathcal{L}_{\mathrm{AED}} = -\sum_{u=1}^{U} \ln P\!\left(y_u \;\middle|\; \mathbf{y}_{\lt u},\, \mathbf{H}\right) \tag{5-8}$$</p>
 <p>声学编码器主干经历了两代演进：<strong>Conformer</strong>（Gulati et al., <code>arXiv:2005.08100</code>）以马卡龙前馈块夹心多头自注意力与深度可分离卷积，兼顾全局上下文与局部音素结构；<strong>FastConformer</strong>（Rekesh et al., <code>arXiv:2305.05084</code>）改用 $8\times$ 下采样（编码提速约 $2.8\times$），并可选局部窗口注意力处理数小时长音频。</p>
 <p>工业界还广泛采用<strong>混合 CTC/AED 联合训练</strong> $\mathcal{L} = \lambda\mathcal{L}_{\mathrm{CTC}} + (1-\lambda)\mathcal{L}_{\mathrm{AED}}$（常取 $\lambda \approx 0.3$），借辅助 CTC 约束强制编码器保持单调对齐并稳定注意力收敛。</p>
-<p><strong>SSOT 解剖：Whisper AED 解码机制（<code>arXiv:2212.04356</code>）</strong>。OpenAI Whisper 采用标准 Transformer 编码器-解码器，在 68 万小时（v3 扩至 500 万小时）弱监督多语音频上证明了规模效应，其工程细节包含三项标志性设计：</p>
+<p><strong>深度解剖：Whisper AED 解码机制（<code>arXiv:2212.04356</code>）</strong>。OpenAI Whisper 采用标准 Transformer 编码器-解码器，在 68 万小时（v3 扩至 500 万小时）弱监督多语音频上证明了规模效应，其工程细节包含三项标志性设计：</p>
 <ol>
 <li><strong>固定 30 秒梅尔窗口</strong>：输入 16 kHz 语音提取 80 维（v3 为 128 维）对数梅尔谱（帧移 $10\ \mathrm{ms}$，$3{,}000$ 帧），经两层步幅卷积压缩至 $50\ \mathrm{Hz}$（$1{,}500$ 帧）并叠加固定 30 秒绝对位置编码。</li>
 <li><strong>多任务控制词元前缀</strong>：解码器以 <code>&lt;|startoftranscript|&gt;&lt;|lang|&gt;&lt;|transcribe/translate|&gt;&lt;|notimestamps|&gt;</code> 统一调度语种识别、转写、英译与 20 ms 量化时间戳预测。</li>
 <li><strong>推理防御启发式</strong>：由于纯 AED 缺乏单调硬约束，Whisper 推理时依赖<strong>压缩比阈值</strong>（检测复读循环）、<strong>无语音概率阈值</strong> <code>no_speech_prob</code> 以及<strong>温度退火回退</strong>。当首轮贪心触发高压缩比或低平均对数概率时，解码器自动按 $0.0 \to 0.2 \to \dots \to 1.0$ 升温重采样。</li>
 </ol>
+<p><strong>完全开放数据与配方对照：CMU OWSM 家族</strong>。由于 Whisper 训练语料闭源，卡内基梅隆大学与 ESPnet 推出了完全公开数据与复现配方的 <strong>OWSM</strong> 系列（Apache-2.0）：<strong><code>OWSM v3.1</code></strong>（Peng 等，<code>arXiv:2401.16658</code>）以 E-Branchformer 编码器在 18 万小时 151 语种上大幅提速；<strong><code>OWSM-CTC</code></strong>（<code>arXiv:2402.12654</code>）改用纯编码器非自回归 CTC 根治解码器幻觉循环；<strong><code>OWSM v4</code></strong>（<code>arXiv:2506.00338</code>）进一步结合清洗后的 YODAS 网络语料验证了透明数据缩放律。</p>
 <figure id="fig-25" class="book-figure"><a class="figure-original" href="../figures/fig25_ch05_ctc_vs_aed_wer.png" title="点击查看原尺寸图"><img alt="图25 不同语音识别范式在洁净与噪声条件下的词错误率与对齐机制对比" src="../figures/fig25_ch05_ctc_vs_aed_wer.png" /></a><figcaption>图25 不同语音识别范式在洁净与噪声条件下的词错误率与对齐机制对比</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-25">图 25</a></strong> 展示了经典 CTC、RNN-T/TDT、AED 与 LLM-ASR 四类范式在错误率与鲁棒性上的分层格局。2024～2026 年，语音识别进一步迈入 <strong>Encoder–Projector–LLM</strong> 范式：用预训练语音编码器 $\mathrm{Enc}_\phi$ 提取 $25\sim 50\ \mathrm{Hz}$ 连续声学特征，经时间下采样投影器 $\mathrm{Proj}_\psi$ 压缩长度后拼接进文本大模型前缀，直接以标准语言模型交叉熵训练：</p>
 <p id="eq-5-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(y_u \;\middle|\; \mathbf{p}_{\mathrm{ctx}},\, \mathrm{Proj}_\psi(\mathrm{Enc}_\phi(\mathbf{X})),\, \mathbf{y}_{\lt u}\right) \tag{5-9}$$</p>
 <p><strong>SLAM-ASR</strong>（<code>arXiv:2402.08846</code>；框架 <code>arXiv:2601.09385</code>）证明冻结编码器与冻结大语言模型、仅训练一层帧拼接线性投影器即可在英文识别上取得极强效果。<strong>Seed-ASR</strong>（<code>arXiv:2407.04675</code>）将 2B 自监督 Conformer 经 $4\times$ 帧拼接（$40\ \mathrm{ms} \to 160\ \mathrm{ms}$）接入大模型，实现 $10\%\sim 40\%$ 相对错误率下降与原生上下文热词理解。</p>
 <p>在 <code>E05-05</code> 中，对 30 秒音频做率域核算：$100\ \mathrm{Hz}$ 梅尔谱经 $2\times$ 卷积降至 $50\ \mathrm{Hz}$（$1{,}500$ 帧），再经 $4\times$ 或 $8\times$ 适配器压缩至 $12.5\ \mathrm{Hz}$（$375$ 词元）或 $6.25\ \mathrm{Hz}$（$188$ 词元），从而与人类约 $3\sim 4\ \mathrm{tokens/s}$ 的语速衔接。</p>
-<figure id="fig-104" class="book-figure"><a class="figure-original" href="../figures/fig104_concept_llm_asr_pipeline.png" title="点击查看原尺寸图"><img alt="图104 Encoder-Projector-LLM 语音识别管线与四类投影器结构示意" src="../figures/fig104_concept_llm_asr_pipeline.png" /></a><figcaption>图104 Encoder-Projector-LLM 语音识别管线与四类投影器结构示意</figcaption></figure>
+<figure id="fig-104" class="book-figure"><a class="figure-original" href="../figures/fig104_concept_llm_asr_pipeline.png" title="点击查看原尺寸图"><img alt="图104 Encoder-Projector-LLM 语音识别管线与三类适配器结构示意" src="../figures/fig104_concept_llm_asr_pipeline.png" /></a><figcaption>图104 Encoder-Projector-LLM 语音识别管线与三类适配器结构示意</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-104">图 104</a></strong> 对比了 <code>FunASR</code> 中封装的三类经典适配器（线性帧拼接 MLP、64 查询滑窗 Q-Former 与 2 层下采样 Transformer）如何跨越声学帧与大模型词元的速率鸿沟。同时必须正视 AED 与 LLM-ASR 在超过 30 秒长音频上的两大短板——窗口切词与时间戳漂移，工业界主流解法汇于下表：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（长音频与强制对齐系统 / 一手出处）"><table>
 <thead>
@@ -481,72 +556,80 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-5-1-5">5.1.5 2025～2026 工业与开源前沿谱系（SSOT）</h3>
-<p>在选型之前，先审视截至 <strong>2026 年 12 月</strong>的统一口径定量快照。下表严格遵守八要素性能口径：英文采用 Hugging Face Open ASR Leaderboard 8 个公开数据集宏平均，涵盖 AMI、Earnings22、GigaSpeech、LibriSpeech-clean/other、SPGISpeech、TEDLIUM 与 VoxPopuli，统一使用 Whisper 英文文本归一化脚本，吞吐以单卡基准上的倒数实时因子 $\mathrm{RTF}_x = T_{\mathrm{audio}} / T_{\mathrm{compute}}$ 衡量（音频总时长除以计算耗时，越高越快）。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模型名称与参数规模 / 架构范式（编码器 / 解码器））"><table>
+<h3 id="sec-5-1-5">5.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）</h3>
+<p>在选型之前，须严格区分 <strong>2026 年 12 月</strong> Open ASR Leaderboard 的<strong>两套评测协议</strong>，二者不可跨口径混比；完整动态榜单与细分语料得分统一归口 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>、<a href="research/06_benchmarks_errata_and_licenses.html">手册 06 HB-06</a> 及<a href="13_evaluation-benchmarks-selection.html#sec-13-4">第 13 章 §13.4</a>：</p>
+<ul>
+<li><strong>传统 8 数据集套件（Legacy 8-Set）</strong>：涵盖 AMI、Earnings22、GigaSpeech、LibriSpeech-clean/other、SPGISpeech、TED-LIUM v3 与 VoxPopuli（对应<a class="fig-ref" href="#fig-27">图 27</a> 与 <code>E05-05</code> 历史基准）。</li>
+<li><strong>2026 修订 9 数据集套件（v1.18.0，含高噪 URGENT24）</strong>：退役已饱和的 LibriSpeech，引入强噪远场 <strong>URGENT24</strong> 与 2 个私有测试集（7 公开集 + 2 私有集），并在单卡 H200 上统一测速 $\mathrm{RTFx} = T_{\mathrm{audio}} / T_{\mathrm{compute}}$。引入 URGENT24 会令同一模型的宏平均 WER 抬升 $+0.5\sim 1.8$ 个百分点，例如 <code>Qwen3-ASR-1.7B</code> 由 <code>5.59%</code> 升至 <code>6.15%</code>，<code>Parakeet-TDT v3</code> 由 <code>6.32%</code> 升至 <code>6.95%</code>。</li>
+</ul>
+<p>下表聚焦 2026 年四大架构路线的帕累托锚点与商业许可边界，去除了与 <code>HB-06</code> 重复的逐集细分列：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（架构锚点与参数规模 / 架构范式（编码器 / 解码器））"><table>
 <thead>
 <tr>
-<th scope="col">模型名称与参数规模</th>
+<th scope="col">架构锚点与参数规模</th>
 <th scope="col">架构范式（编码器 / 解码器）</th>
-<th scope="col">Open ASR 英文平均 WER（% $\downarrow$）</th>
-<th scope="col">吞吐 $\mathrm{RTF}_x$（$\uparrow$）</th>
-<th scope="col">中文基准与核心工程特性（一手出处）</th>
+<th scope="col">评测口径与英文 WER（% $\downarrow$）</th>
+<th scope="col">吞吐 $\mathrm{RTFx}$（$\uparrow$）</th>
+<th scope="col">商用许可与核心工程特性（一手出处）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><strong>Cohere Transcribe 2</strong>（2B / Nano 450M）</td>
+<td>FastConformer / 轻量 Transformer 解码器</td>
+<td><strong>2026 9-Set</strong>: <strong>4.97</strong>（7 公开 <strong>4.39</strong>）；Nano 5.77 / 5.22</td>
+<td>$8{,}718\times$ / <strong>$20{,}472\times$</strong>（H200）</td>
+<td><strong>Apache-2.0</strong>；14 语种、原生词时间戳、自动 LID 及可切换逐字/规整模式（CohereLabs HF）</td>
+</tr>
+<tr>
+<td><strong>IBM Granite Speech 5.0 TurboCTC</strong>（470M）</td>
+<td>金字塔 Conformer / <strong>非自回归 CTC</strong></td>
+<td><strong>论文 7-Set</strong>: <strong>5.51</strong>（10 月 7 语）/ 5.72；<strong>9-Set</strong>: 7.41（EN-v1）</td>
+<td><strong>$13{,}715\times$</strong> / <strong>$21{,}435\times$</strong>（H200）</td>
+<td><strong>Apache-2.0</strong>；块对角自注意力 + 中间自条件，以 17 倍小体积全面超越旧版 <code>Granite-3.3-8B</code>（<code>2505.08699</code> 31×，<code>arXiv:2609.20104</code>）</td>
+</tr>
+<tr>
 <td><strong>Qwen3-ASR-1.7B</strong>（及 0.6B）</td>
 <td>AuT 编码器 / Qwen3 LLM</td>
-<td><strong>5.59</strong>（随归一化 $4.95\sim 5.75$）</td>
-<td>0.6B 在并发 128 下达 $2{,}000\times$</td>
-<td>覆盖 30 语种 + 22 种中文方言，AISHELL-2 CER <strong>2.71%</strong>、SpeechIO <strong>2.88%</strong>，支持歌声识别（<code>arXiv:2601.21337</code>）</td>
+<td><strong>Legacy 8-Set</strong>: <strong>5.59</strong>；<strong>9-Set</strong>: 6.15</td>
+<td>$836\times$（H200）；0.6B 达 $2{,}000\times$（C=128）</td>
+<td><strong>Apache-2.0</strong>；30 语种 + 22 种中文方言，AISHELL-2 CER <strong>2.71%</strong>、SpeechIO <strong>2.88%</strong>，支持歌声识别（<code>arXiv:2601.21337</code>）</td>
 </tr>
 <tr>
-<td><strong>Canary-Qwen-2.5B</strong></td>
-<td>FastConformer / Qwen3-1.7B</td>
-<td><strong>5.63</strong></td>
-<td>$418.28\times$</td>
-<td>SALM 双模架构，原生带标点大小写（PnC）并可切换 QA/摘要模式（NVIDIA NeMo / HF）</td>
-</tr>
-<tr>
-<td><strong>Granite-Speech-3.3-8B</strong></td>
-<td>Conformer / Granite LLM</td>
-<td>$5.85$</td>
-<td>$31\times$</td>
-<td>8B 大模型解码精度优秀，但高显存占用导致吞吐偏低（Open ASR Leaderboard）</td>
+<td><strong>Canary-Qwen-2.5B</strong> &amp; <strong>Canary-1B-v2</strong></td>
+<td>FastConformer / Qwen3 或 AED</td>
+<td><strong>Legacy 8-Set</strong>: <strong>5.63</strong>（2.5B）</td>
+<td>$418.28\times$（2.5B）</td>
+<td>均为 <strong>CC-BY-4.0</strong> 商用友好（<code>L04</code>）；<code>Canary-1B-v2</code> 基于百万小时 <strong>Granary</strong>（<code>arXiv:2505.13404</code>）支持 25 门欧洲语言 ASR+AST（<code>arXiv:2509.14128</code>）</td>
 </tr>
 <tr>
 <td><strong>Parakeet-TDT-0.6B v2 / v3</strong></td>
 <td>FastConformer / <strong>TDT 换能器</strong></td>
-<td><strong>6.05</strong>（v2）/ $6.32$（v3）</td>
-<td><strong>$3{,}386.02\times$</strong>（v2）/ $3{,}332.74\times$</td>
-<td>非 LLM 纯换能器；基于百万小时 Granary 语料（<code>2505.11581</code>），v3 扩至 25 门欧洲语言，无幻觉循环且带原生词时间戳（<code>arXiv:2509.14128</code>）</td>
-</tr>
-<tr>
-<td><strong>Phi-4-Multimodal</strong>（5.6B）</td>
-<td>Conformer / Phi-4 MoLoRA</td>
-<td>$6.14$</td>
-<td>—</td>
-<td>MIT 许可，通过模态 LoRA 路由兼顾语音、视觉与文本（<code>arXiv:2503.01743</code>）</td>
+<td><strong>Legacy 8-Set</strong>: <strong>6.05</strong>（v2）/ 6.32（v3）；<strong>9-Set</strong>: 6.95（v3）</td>
+<td>$3{,}386\times$（A100）/ <strong>$14{,}320\times$</strong>（H200 v3）</td>
+<td><strong>CC-BY-4.0</strong> 商用友好；无幻觉循环、原生词时间戳，v3 依托 <strong>Granary</strong>（<code>2505.13404</code>）扩展至 25 门欧洲语言（<code>arXiv:2509.14128</code>）</td>
 </tr>
 <tr>
 <td><strong>Whisper-large-v3 / turbo</strong></td>
-<td>32 编 32 解 / 32 编 4 解 AED</td>
-<td>$7.44$ / $7.83$</td>
-<td>$145.51\times$ / $200\times$</td>
-<td>99 语种弱监督基线，但在中文 AISHELL-1（5.14%）与会议场景（18.87%）明显落后专精模型（<code>2212.04356</code>）</td>
+<td>Conv1D + 32 编 32 解 / 4 解 AED</td>
+<td><strong>Legacy 8-Set</strong>: 7.44 / 7.83；<strong>9-Set</strong>: 8.24</td>
+<td>$145.51\times$（旧）/ $471\times$（H200）</td>
+<td><strong>MIT</strong> 99 语种经典基线；在中文 AISHELL-1（5.14%）与会议（18.87%）明显落后专精模型（<code>2212.04356</code>）</td>
 </tr>
 </tbody>
 </table></div>
-<p>中文、多语与端侧流式生态中，还有四支在开源与工业界具有不可替代定位的代表体系值得做单一事实解剖：</p>
+<p>除通用英文帕累托前沿外，中文、超多语、端侧实时与长音频联合场景还形成了七支不可替代的 2025～2026 代表生态：</p>
 <ol>
-<li><strong>FireRedASR（AED 1.1B &amp; LLM 8.3B，<code>arXiv:2501.14350</code>）</strong>：小红书 FireRedTeam 推出双线模型。在 AISHELL-1/2 与 WenetSpeech-net/meeting 四大中文公开测试集上，<code>FireRedASR-LLM</code>（Conformer + 适配器 + Qwen2-7B-Instruct）平均 CER 低至 <strong>3.05%</strong>（四集依次 <code>0.76 / 2.15 / 4.60 / 4.67</code>），而体积缩小 $7.5\times$ 的 <code>FireRedASR-AED</code> 仍达 <strong>3.18%</strong>（后续 <code>FireRedASR2-LLM</code> 进一步降至 <strong>2.89%</strong>），对中英混读与歌词识别尤具优势。</li>
-<li><strong>SenseVoice（<code>arXiv:2407.04051</code>）</strong>：阿里通义实验室推出的非自回归富文本识别模型。它采用 16 kHz 80 维梅尔特征配低帧率堆叠 LFR（<code>lfr_m=7, lfr_n=6</code>），帧步长精确为 $60\ \mathrm{ms}$、帧率 <strong>$16.67\ \mathrm{Hz}$</strong>，送入 SANM 编码器后单次前向并行输出转写、语种（LID）、情感（SER）与笑声/掌声等音频事件标签；234M 的 <code>SenseVoice-Small</code> 速度较 Whisper-Large 快 $5\times\sim 15\times$（中位吞吐 $299\times\sim 382\times$）。</li>
-<li><strong>Fun-ASR / FunASR-Nano（<code>arXiv:2509.12508</code>）</strong>：面向工业低幻觉部署的约 800M 紧凑 LLM-ASR，由 SenseVoice/SANM 编码器、2 层 Transformer 适配器与 Qwen-0.6B 组成，并<strong>额外保留辅助 CTC 分支</strong>负责强制对齐与声学热词检出，同时结合强化学习微调抑制热词误触发（强化学习算法推导归口第 11 章与附录 C <code>§21.1</code>）。</li>
-<li><strong>X-ASR Zipformer 统一流式换能器</strong>：基于 <code>icefall / k2</code> 并可导出至纯 CPU <code>sherpa-onnx</code> 的双语 Zipformer Transducer，在约百万小时中英语料上采用<strong>多块统一训练</strong>，一套权重同时支持 <code>160 / 480 / 960 / 1920 ms</code> 流式分块与离线解码并内置标点大小写。随分块从 <code>160 ms</code> 放宽至 <code>960 ms</code>，其贪心解码在 LibriSpeech <code>clean/other</code> 的 WER 由 <code>3.49% / 8.75%</code> 降至 <code>2.87% / 6.77%</code>，WenetSpeech <code>net/meeting</code> 的 CER 由 <code>8.72% / 10.47%</code> 降至 <code>6.97% / 8.40%</code>。</li>
+<li><strong>FireRedASR2S（<code>arXiv:2603.10420</code>，Apache-2.0）</strong>：在初代 <code>FireRedASR</code>（<code>arXiv:2501.14350</code>，AED 1.1B 3.18% / LLM 8.3B 3.05%）基础上升级为全栈工业套件，统一 <code>FireRedASR2-LLM</code>（四大中文测试集平均 CER 降至 <strong>2.89%</strong>，19 种方言平均 <strong>11.55%</strong>，兼顾歌声识别）、<code>FireRedVAD</code>（0.6M）、<code>FireRedLID</code>（100+ 语种）与 <code>FireRedPunc</code>。</li>
+<li><strong>SenseVoice（<code>arXiv:2407.04051</code>）与 Fun-ASR（<code>arXiv:2509.12508</code>）</strong>：<code>SenseVoice</code> 以低帧率堆叠 LFR（<code>lfr_m=7, lfr_n=6</code>）将步长压至 $60\ \mathrm{ms}$、帧率 <strong>$16.67\ \mathrm{Hz}$</strong>，驱动 SANM 编码器单次并行输出转写、LID、情感与笑声/掌声事件。<code>Fun-ASR / FunASR-Nano</code>（~800M）以 SANM + 2 层适配器 + Qwen-0.6B 为底座，保留辅助 CTC 分支做强制对齐与热词检出，并结合强化学习抑制误触发（RL 推导见第 11 章）。</li>
+<li><strong>Dolphin ASR（<code>arXiv:2503.20212</code>，Apache-2.0）与 GLM-ASR-Nano-2512</strong>：<code>Dolphin</code> 覆盖 40 种东方语言与 22 种中文方言（21.2 万小时），以 E-Branchformer + 双级语种/方言词元前缀统一 ASR/VAD/LID；<code>GLM-ASR-Nano-2512</code> 则针对低音量耳语与中文方言优化，支持 vLLM 原生加速。</li>
+<li><strong>Meta Omnilingual ASR（<code>arXiv:2511.09690</code>，Apache-2.0）</strong>：将 wav2vec 2.0 自监督编码器扩展至 <strong>7B</strong> 参数并结合类大模型编解码结构，原生覆盖 <strong>1,600+ 语种</strong>（含 500+ 此前无开源模型覆盖的语种），支持通过上下文少样本示例零微调接入新语言。</li>
+<li><strong>Mistral Voxtral（<code>arXiv:2507.13264</code>）与 Voxtral Realtime（<code>arXiv:2602.11298</code>，Apache-2.0）</strong>：<code>Voxtral</code>（Mini 3B / Small 24B）支持 40 分钟长音频转写与问答；<code>Voxtral Realtime</code> 引入因果音频编码器、<strong>自适应 RMS-Norm 延迟条件化</strong>与延迟流建模（DSM），实现亚秒级流式识别（其商业演进 <code>Voxtral Transcribe 3</code> 在 9-Set 达 <code>5.89%</code> WER）。</li>
+<li><strong>端侧实时与长会议专精——Moonshine v1/v2、X-ASR 与 VibeVoice-ASR</strong>：<strong>Moonshine v1</strong>（<code>arXiv:2410.15608</code>）以 RoPE 变长编码省去 Whisper 的 30 秒补零浪费，<strong>Moonshine v2</strong>（<code>arXiv:2602.12241</code>，MIT 英文与流式权重）提出遍历流式编码器将首字延迟与句长解耦；<strong>X-ASR Zipformer</strong> 通过多块统一训练支持纯 CPU <code>sherpa-onnx</code> 的 <code>160～1920 ms</code> 自由切换，分块放宽至 <code>960 ms</code> 时 LibriSpeech-other WER 由 <code>8.75%</code> 降至 <code>6.77%</code>；<strong>Microsoft VibeVoice-ASR</strong>（<code>arXiv:2601.18184</code>，MIT）则依托 $7.5\ \mathrm{Hz}$ 超低帧率连续编码器，实现小时级会议的单次无切块转写与说话人归属（连续潜空间原理见第 15 章）。</li>
+<li><strong>商业云端锚点——ElevenLabs Scribe v3 与 Google Chirp 3</strong>：<code>Scribe v3</code> 覆盖 90+ 语种，在 9-Set 公开 7 集达 <code>5.38%</code>、URGENT24 达 <code>9.18%</code>，按 <code>$0.20–$0.38/hr</code> 计费，自带词时间戳、日志与临床专版 <code>Scribe v3 Live Medical</code>（临床声学详见第 18 章）；<code>Chirp 3</code> 则提供云端多语转写、说话人日志与 10 秒瞬时音色定制。</li>
 </ol>
 <figure id="fig-27" class="book-figure"><a class="figure-original" href="../figures/fig27_ch05_open_asr_frontier.png" title="点击查看原尺寸图"><img alt="图27 2025–2026 开源语音识别前沿：错误率与吞吐率帕累托前沿对比" src="../figures/fig27_ch05_open_asr_frontier.png" /></a><figcaption>图27 2025–2026 开源语音识别前沿：错误率与吞吐率帕累托前沿对比</figcaption></figure>
-<p>读<strong><a class="fig-ref" href="#fig-27">图 27</a></strong> 及实验 <code>E05-05</code> 的帕累托前沿分析可见一条极其清醒的工程铁律：<strong>纯 LLM-ASR 并非在所有维度上取代经典换能器</strong>。在记录吞吐的开源主力中，<code>Canary-Qwen-2.5B</code>（5.63% WER @ 418×）与 <code>Parakeet-TDT-0.6B v2</code>（6.05% WER @ 3,386×，较 Whisper-v3 快 <strong>$23.27\times$</strong>）共同组成帕累托前沿——前者以世界知识与上下文推理见长，后者以极致吞吐、原生词时间戳与零静音循环取胜。</p>
+<p>读<strong><a class="fig-ref" href="#fig-27">图 27</a></strong> 及实验 <code>E05-05</code> 时需兼顾两代前沿格局：在传统 8 数据集 6 模型历史面板上，<code>Canary-Qwen-2.5B</code>（5.63% @ 418×）与 <code>Parakeet-TDT-0.6B v2</code>（6.05% @ 3,386×，较 Whisper-v3 快 <strong>$23.27\times$</strong>）组成双极前沿；而在 2026 年底的新协议与新架构下，<strong>非自回归 TurboCTC（Granite 5.0，<code>21,435×</code>）</strong>与 <strong>FastConformer 紧凑编解码（Cohere Transcribe 2，<code>4.97%</code>）</strong>再次印证了同一工程铁律——纯大模型解码并非在全部吞吐与精度维度上取代声学专精架构。</p>
 <hr />
 <h2 id="sec-5-2">5.2 流式转写、热词偏置、幻觉抑制与后 ASR 文本层</h2>
 <p>离线转写看平均错误率，而实时字幕与 Voice Agent 看的是首字延迟、停顿判尾、专有名词命中率以及能否过滤掉静音幻觉和脏文本。本节沿着真实流式管线的信号流向，依次拆解分块编码与端点检测、热词偏置、静音幻觉抑制以及后 ASR 文本接口四道关键防线。</p>
@@ -554,18 +637,18 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <p>标准 Encoder–Projector–LLM 架构天然是离线的：编码器使用双向全句自注意力，大模型必须等整句投影特征全部进满预填充窗口才吐出第一个词。要打破这一瓶颈，现代流式 ASR 围绕三个耦合环节协同改造：</p>
 <ol>
 <li><strong>分块因果编码与状态缓存</strong>：将双向自注意力替换为固定时长（如 $160\sim 1{,}280\ \mathrm{ms}$）的因果分块注意力，跨块复用编码器 KV 缓存使算力保持线性 $O(T)$。<strong>CUSIDE</strong>（<code>arXiv:2203.16758</code>）在因果块末尾递归模拟未来右上下文以弥补无前瞻损失；<strong>SpeechLLM-XL</strong>（<code>arXiv:2410.03752</code>）利用 CTC 强制对齐将训练文本切分到对应音频块，以 <code>(音频块, 对齐文本)</code> 交错序列驱动解码器实现无限时长流式识别；<strong>NIM4-ASR</strong>（<code>arXiv:2604.18105</code>）进一步复用跨块中间激活以压低大模型流式预填充延迟。</li>
-<li><strong>连续积分触发（CIF）与 CTC 引导对齐</strong>：为打通逐帧音频与逐词解码的边界，<strong>CIF</strong>（Dong &amp; Xu, <code>arXiv:1905.11235</code>，也是 Paraformer 的对齐基石）为每帧预测标量权重 $\alpha_t = \sigma(\mathbf{w}^\top\mathbf{h}_t)\in(0,1)$ 并沿时间累加，每逢累计权重越过阈值 $\beta = 1.0$ 即触发一次积分输出，配以数量损失 $\mathcal{L}_{\mathrm{qua}} = |\sum_{t=1}^{T}\alpha_t - U|$ 对齐词元总数：</li>
+<li><strong>连续积分触发（CIF）与 CTC 引导对齐</strong>：为打通逐帧音频与逐词解码的边界，<strong>CIF</strong>（Dong &amp; Xu, <code>arXiv:1905.11235</code>，也是 Paraformer 的对齐基石）为每帧预测标量权重 $\alpha_t = \sigma(\mathbf{w}^\top\mathbf{h}_t)\in(0,1)$ 并沿时间累加，每逢累计权重越过阈值 $\beta_{\mathrm{cif}} = 1.0$ 即触发一次积分输出，配以数量损失 $\mathcal{L}_{\mathrm{qua}} = |\sum_{t=1}^{T}\alpha_t - U|$ 对齐词元总数：</li>
 </ol>
 <p id="eq-5-10" class="equation-anchor">$$\mathbf{c}_i = \sum_{t} \tilde{\alpha}_{t,i}\,\mathbf{h}_t, \qquad \sum_{t} \tilde{\alpha}_{t,i} = 1, \qquad \mathcal{L}_{\mathrm{qua}} = \left|\sum_{t=1}^{T} \alpha_t - U\right| \tag{5-10}$$</p>
 <ol start="3">
-<li><strong>词元发射策略（Read/Write Policy）与流式会话模式</strong>：太早吐字会导致字幕剧烈抖动，太晚吐字则拉高首字延迟。2026 年前沿方法包括为仅解码器 LLM 配备最小延迟正则化的单调分块策略（<strong>MoChA</strong>，<code>arXiv:2601.22779</code>）、将时间填充标记与词汇预测解耦的因子化延迟流（<strong>F-DSM</strong>，<code>arXiv:2610.04333</code>）以及面向全双工智能体的置信度门控提交策略（<strong>X2Streaming-ASR</strong>，<code>arXiv:2610.07823</code>）。在具体工程部署（如 <code>Qwen3-ASR</code> 端侧流式封装）中，常按延迟与稳定度权衡暴露三种会话模式：<strong>原生词元流式</strong>（约 $100\ \mathrm{ms}$ 极低延迟，偶见中文字块拼接毛刺）、<strong>固定无重叠窗口</strong>与<strong>累积重译加已确认前缀</strong>（最高精度，结合前端 VAD 跳静音并在句末跑全音频精修）。</li>
+<li><strong>词元发射策略（Read/Write Policy）与流式会话模式</strong>：太早吐字会导致字幕剧烈抖动，太晚吐字则拉高首字延迟。2026 年前沿方法包括为仅解码器 LLM 配备最小延迟正则化的单调分块策略（<strong>MoChA</strong>，<code>arXiv:2601.22779</code>）、将时间填充标记与词汇预测解耦的因子化延迟流（<strong>F-DSM</strong>，<code>arXiv:2610.04333</code>）——与 <code>Voxtral Realtime</code>（<code>arXiv:2602.11298</code>）延迟流设计呼应——以及面向全双工智能体的置信度门控提交策略（<strong>X2Streaming-ASR</strong>，<code>arXiv:2609.08672</code>）。在具体工程部署中，如 <code>Qwen3-ASR</code> 端侧流式与 <code>Moonshine v2</code>（<code>arXiv:2602.12241</code>）遍历编码器，常按延迟与稳定度权衡暴露三种会话模式：<strong>原生词元流式</strong>（约 $100\ \mathrm{ms}$ 极低延迟，偶见中文字块拼接毛刺）、<strong>固定无重叠窗口</strong>与<strong>累积重译加已确认前缀</strong>（最高精度，结合前端 VAD 跳静音并在句末跑全音频精修）。</li>
 </ol>
 <p>流式识别还需要明确“何时判定一句话已经说完”，避免无限等待或误切停顿。在纯 CPU 端侧换能器（如 <code>sherpa-onnx</code> Zipformer）中，经过长期生产验证的是<strong>三规则端点检测（3-Rule Endpointing）</strong>，其判定逻辑可直接写成显式分段谓词（对应 <code>E05-06</code>）：</p>
 <p id="eq-5-11" class="equation-anchor">$$\mathrm{End}(s_{\mathrm{trail}}, h_{\mathrm{sp}}, d_{\mathrm{utt}}) =
-\mathbb{I}\!\left[d_{\mathrm{utt}} \ge \tau_3\right] \;\vee\;
-\mathbb{I}\!\left[\neg h_{\mathrm{sp}} \wedge s_{\mathrm{trail}} \ge \tau_1\right] \;\vee\;
-\mathbb{I}\!\left[h_{\mathrm{sp}} \wedge s_{\mathrm{trail}} \ge \tau_2\right] \tag{5-11}$$</p>
-<p>典型语音交互取值为：规则一 $\tau_1 = 1.8\ \mathrm{s}$（尚未解出任何有效文字时的初始静音超时，防止误唤醒挂起）、规则二 $\tau_2 = 0.45\ \mathrm{s}$（已有语音输出后的句尾短静音收尾，容忍 $0.30\ \mathrm{s}$ 句内换气停顿）与规则三 $\tau_3 = 12.0\ \mathrm{s}$（强制句长上限，确保连续独白也能定时落盘释放缓存）。</p>
+\mathbb{I}\!\left[d_{\mathrm{utt}} \ge D_{\mathrm{ep},3}\right] \;\vee\;
+\mathbb{I}\!\left[\neg h_{\mathrm{sp}} \wedge s_{\mathrm{trail}} \ge D_{\mathrm{ep},1}\right] \;\vee\;
+\mathbb{I}\!\left[h_{\mathrm{sp}} \wedge s_{\mathrm{trail}} \ge D_{\mathrm{ep},2}\right] \tag{5-11}$$</p>
+<p>典型语音交互取值为：规则一 $D_{\mathrm{ep},1} = 1.8\ \mathrm{s}$（尚未解出任何有效文字时的初始静音超时，防止误唤醒挂起）、规则二 $D_{\mathrm{ep},2} = 0.45\ \mathrm{s}$（已有语音输出后的句尾短静音收尾，容忍 $0.30\ \mathrm{s}$ 句内换气停顿）与规则三 $D_{\mathrm{ep},3} = 12.0\ \mathrm{s}$（强制句长上限，确保连续独白也能定时落盘释放缓存）。</p>
 <figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures/fig26_ch05_rnnt_streaming_latency.png" title="点击查看原尺寸图"><img alt="图26 流式换能器与分块编码器在延迟-错误率曲线及三规则端点上的权衡" src="../figures/fig26_ch05_rnnt_streaming_latency.png" /></a><figcaption>图26 流式换能器与分块编码器在延迟-错误率曲线及三规则端点上的权衡</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-26">图 26</a></strong> 时应留意音频评测红线 #3：任何宣称“流式实时”的系统都必须同时标明<strong>算法前瞻帧长</strong>（如 <code>160 ms</code> vs. <code>960 ms</code>）、<strong>端点尾静音阈值</strong>以及<strong>硬件型号与并发路数</strong>，否则无法判断其真实交互响应。</p>
 <h3 id="sec-5-2-2">5.2.2 上下文热词偏置：提示词稀释、前缀树浅融合与 TCPGen</h3>
@@ -591,8 +674,11 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <li><strong>前端 VAD 门控与局部头微调</strong>：在一切 AED / LLM-ASR 之前串联轻量化神经 VAD（如 Silero VAD、FSMN-VAD 或 FireRedVAD）切除长静音，并在噪声段关闭跨窗历史提示 <code>condition_on_previous_text=False</code>。若需保留单模型能力，Calm-Whisper 冻结 $99\%$ 以上参数，仅对定位出的 3 个异常自注意力头用平衡非语音数据微调，在几乎不损正常 WER 的前提下消除静音幻觉。</li>
 <li><strong>推理期注意力探针与噪声置信度校准</strong>：Waldendorf 等人（Findings ACL 2026）基于解码期实时注意力分布构造轻量探针，包括落于音频键上的注意力质量占比 $\mathrm{AUDIORATIO}$ 与归一化音频注意力熵 $\mathrm{AUDIOENTROPY}$：</li>
 </ol>
-<p id="eq-5-13" class="equation-anchor">$$\mathrm{AUDIORATIO} = \sum_{j \in \mathcal{A}} w_j, \qquad \tilde{p}_j = \frac{w_j}{\mathrm{AUDIORATIO}}, \qquad \mathrm{AUDIOENTROPY}_{\mathrm{norm}} = -\frac{1}{\ln |\mathcal{A}|}\sum_{j \in \mathcal{A}} \tilde{p}_j \ln \tilde{p}_j \tag{5-13}$$</p>
-<p>当正常发声时，注意力高度聚焦在对应音频帧（<code>E05-08</code> 中 $\mathrm{AUDIORATIO}=0.84$、归一化熵 $0.7076$）；一旦跌入静音幻觉，注意力逃离音频且在音频键上近乎均匀铺开（$\mathrm{AUDIORATIO}$ 骤降至 $0.12$、归一化熵升至 $1.0000$），探针即可实时拦截或触发重解码。同时，低信噪比下端到端 ASR 往往对错误词元给出 $>0.7$ 的虚高概率，需配合选择性后校准降低期望校准误差（<code>arXiv:2509.04499</code>）。</p>
+<p id="eq-5-13" class="equation-anchor">$$\begin{aligned}
+\mathrm{AUDIORATIO} &= \sum_{j \in \mathcal{A}} w_j, \qquad \tilde{p}_j = \frac{w_j}{\mathrm{AUDIORATIO}}, \\
+\mathrm{AUDIOENTROPY}_{\mathrm{norm}} &= -\frac{1}{\ln |\mathcal{A}|}\sum_{j \in \mathcal{A}} \tilde{p}_j \ln \tilde{p}_j
+\end{aligned} \tag{5-13}$$</p>
+<p>当正常发声时，注意力高度聚焦在对应音频帧（<code>E05-08</code> 中 $\mathrm{AUDIORATIO}=0.84$、归一化熵 $0.7076$）；一旦跌入静音幻觉，注意力逃离音频且在音频键上近乎均匀铺开（$\mathrm{AUDIORATIO}$ 骤降至 $0.12$、归一化熵升至 $1.0000$），探针即可实时拦截或触发重解码。同时，低信噪比下端到端 ASR 往往对错误词元给出 $>0.7$ 的虚高概率，需配合温度缩放或选择性后校准降低期望校准误差（ECE），避免下游对话系统盲信高置信度误识。</p>
 <ol start="3">
 <li><strong>免训练表示干预——幻觉空间投影（Hallucination Space Projection）</strong>：最新研究（<code>arXiv:2609.04561</code>）无需修改模型权重，仅收集一小批纯静音/背景噪声标定样本，提取解码器隐藏状态矩阵 $\mathbf{H}_{\mathrm{cal}} \in \mathbb{R}^{N_{\mathrm{cal}} \times d}$，经奇异值分解取前 $r$ 个右奇异向量组成正交基 $\mathbf{U} \in \mathbb{R}^{d \times r}$（满足 $\mathbf{U}^\top \mathbf{U} = \mathbf{I}_r$），推理期直接将每步隐状态投影到该幻觉子空间的正交补上：</li>
 </ol>
@@ -639,14 +725,17 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <p id="eq-5-15" class="equation-anchor">$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t)\right\} \tag{5-15}$$</p>
 <p>其中 $\preceq$ 表示前缀关系。实验 <code>E05-09</code> 在 11 步抖动流式轨迹上运行该稳定器，原始流发生 $4$ 次回退、共擦除 $7$ 个字符，而稳定器提交流回退次数与擦除字符均精准归零（严格单调递增），仅把末尾未定片段留在局部 UI 预览区。</p>
 <ol start="3">
-<li><strong>标点恢复与中文字块边界叠字清洗</strong>：自发口语中的停顿、自我修正与疑问语调仍需轻量标点模型补全句界，否则会破坏下游分句与工具参数解析。此外，流式分块换能器或词元流式 LLM-ASR 在分块接缝处易产生无意义单字口吃（如 <code>"我我我想想查查电电脑"</code>），却不能粗暴删除全部中文叠字——否则会误伤 <code>"爸爸"</code>、<code>"妈妈"</code>、<code>"慢慢"</code>、<code>"看看"</code>、<code>"谢谢"</code> 等合法重叠词。通过维护 <code>SAFE_REDUPLICATION_CHARS</code> 白名单（对 $\ge 3$ 连字或非白名单双连字折叠，白名单合法双连字放行），<code>E05-10</code> 精准将脏文本清洗为 <code>"我想想查电脑，看看爸爸妈妈慢慢走，谢谢！"</code>。</li>
+<li><strong>标点恢复、逐字口语保真与中文字块叠字清洗</strong>：自发口语中的停顿、自我修正与疑问语调仍需轻量标点模型补全句界，否则会破坏下游分句与工具参数解析。对于临床听写、心理访谈与口语评测等需要完整保留填充词、停顿与口吃的场景，<strong>CrisperWhisper</strong>（<code>arXiv:2408.16589</code>）通过定制分词器与注意力损失交付高精度词级逐字时间戳，其 v2.0（<code>arXiv:2607.18934</code>）进一步将“逐字 vs. 规整”策略建模为可控潜变量——工程选型须核查四层许可分裂（<code>L21</code>：代码 <strong>MIT</strong>，标准权重为 <strong>Nyra Health 非商用研究许可</strong>）。此外，流式分块换能器或词元流式 LLM-ASR 在分块接缝处易产生无意义单字口吃（如 <code>"我我我想想查查电电脑"</code>），通过维护 <code>SAFE_REDUPLICATION_CHARS</code> 白名单放行 <code>"爸爸"</code>、<code>"妈妈"</code>、<code>"慢慢"</code>、<code>"看看"</code>、<code>"谢谢"</code> 等合法双连字并折叠非法连字，<code>E05-10</code> 精准还原干净口语文本。</li>
 </ol>
+<blockquote>
+<p><strong>跨章桥接（ASR 强制对齐 → 第 6 章 §6.4.4 <code>CAPT / CTC-GOP</code> 发音诊断）</strong>：前两节建立的 CTC 前向-后向动态规划与强制对齐工具，不仅用于离线时间戳切分与热词检出，也直接构成了<strong>计算机辅助发音评测（CAPT）</strong>的声学引擎。由于该诊断模块在闭环语言教学与 TTS 发音质检中紧密服务于发声端，无切分 <strong><code>GOP-SF</code></strong>（<code>arXiv:2507.16838</code>）的完整推导与实验 <code>E06-17</code> 安排在<a href="06_tts-speech-generation.html#sec-6-4-4">第 6 章 §6.4.4</a>，读者可在学完本章 CTC 对齐后直接跳转对照阅读。</p>
+</blockquote>
 <figure id="fig-28" class="book-figure"><a class="figure-original" href="../figures/fig28_ch05_post_asr_stabilizer.png" title="点击查看原尺寸图"><img alt="图28 流式部分结果 LCP 稳定器、中文叠字清洗与 DF-ASR 禁转保护效果定量对比" src="../figures/fig28_ch05_post_asr_stabilizer.png" /></a><figcaption>图28 流式部分结果 LCP 稳定器、中文叠字清洗与 DF-ASR 禁转保护效果定量对比</figcaption></figure>
 <figure id="fig-105" class="book-figure"><a class="figure-original" href="../figures/fig105_concept_rnnt_lattice_stabilizer.png" title="点击查看原尺寸图"><img alt="图105 二维 RNN-T 格点路径、TDT 跳帧转移与流式 LCP 后处理架构示意" src="../figures/fig105_concept_rnnt_lattice_stabilizer.png" /></a><figcaption>图105 二维 RNN-T 格点路径、TDT 跳帧转移与流式 LCP 后处理架构示意</figcaption></figure>
 <p>结合 <strong><a class="fig-ref" href="#fig-28">图 28</a></strong> 与 <strong><a class="fig-ref" href="#fig-105">图 105</a></strong> 可以把前两节连成一条完整闭环：左侧声学编码器在二维 $(t,u)$ 格点上以 TDT 跳帧产出实时假设，右侧经 VAD、幻觉空间投影、三规则端点、LCP 单调稳定器与 <code>REQUIRE/FORBID-ITN</code> 过滤后，才能向后级大语言模型交付真正干净、稳定、可计费的可靠文本流。</p>
 <hr />
-<h2 id="sec-5-3">5.3 语音翻译与同声传译（SSOT：SeamlessM4T 与 Hibiki）</h2>
-<p>跨语种实时交流要求系统把源语言语音翻译为目标语言文本（<strong>S2TT</strong>）或直接合成为目标语言语音（<strong>S2ST</strong>），并且在说话人尚未讲完一整句时即开始边听边译（<strong>同声传译，Simultaneous Interpretation</strong>）。本节是全书语音翻译与同声传译架构的单一事实归口。</p>
+<h2 id="sec-5-3">5.3 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0</h2>
+<p>跨语种实时交流要求系统把源语言语音翻译为目标语言文本（<strong>S2TT</strong>）或直接合成为目标语言语音（<strong>S2ST</strong>），并且在说话人尚未讲完一整句时即开始边听边译（<strong>同声传译，Simultaneous Interpretation</strong>）。本节系统展开同声传译策略、工业级旗舰架构、等时配音与跨语种音色保真，并与第 18 章 §18.1 的声调和语码转换核心专题建立直通桥接。</p>
 <h3 id="sec-5-3-1">5.3.1 级联瓶颈与端到端离散单元 / 延迟流演进</h3>
 <p>传统语音翻译采用三级级联 <code>ASR → 文本机器翻译（MT）→ TTS</code>，优势是模块化且能直接复用最强文本大模型，却存在三项结构性短板：</p>
 <ol>
@@ -669,32 +758,49 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </ul>
 <p>再手算一组拆解 <code>AL</code> 漏洞的精确算例（对应 <code>E05-13</code>）。设源音频总长 $|\mathbf{X}| = 10\ \mathrm{s}$，标准参考译文长 $|\mathbf{y}^*| = 10$ 词，理想参考速率为 $\gamma_{\mathrm{ref}} = |\mathbf{y}^*|/|\mathbf{X}| = 1.0\ \mathrm{word/s}$：</p>
 <ol>
-<li><strong>过生成漏洞（攻破 $\mathrm{AL}_{\mathrm{ref}}$）</strong>：某模型胡乱啰嗦输出 $|\mathbf{y}| = 20$ 词，按每 $0.5\ \mathrm{s}$ 一词均匀发射，$d(t) = 0.5t$（$\tau = 20$）。按参考长度速率 $\gamma_{\mathrm{ref}}=1.0$ 算，$\mathrm{AL}_{\mathrm{ref}} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - (t-1)) = 1 - 0.5 \times 10.5 = \mathbf{-4.25\ \mathrm{s}}$，荒谬地奖励了啰嗦模型。</li>
-<li><strong>欠生成漏洞（攻破 $\mathrm{AL}_{\mathrm{hyp}}$）</strong>：某模型偷懒截断只输出 $|\mathbf{y}| = 5$ 词，$d(t) = [1,2,3,4,5]\ \mathrm{s}$（$\tau = 5$）。若改按假设长度速率 $\gamma_{\mathrm{hyp}} = 5/10 = 0.5\ \mathrm{word/s}$ 算，$\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$，反过来奖励了漏译模型。</li>
+<li><strong>过生成漏洞（攻破 $\mathrm{AL}_{\mathrm{ref}}$）</strong>：某模型胡乱啰嗦输出 $|\mathbf{y}| = 20$ 词，按每 $0.5\ \mathrm{s}$ 一词均匀发射，$d(t) = 0.5t$（$t_{\mathrm{cut}} = 20$）。按参考长度速率 $\gamma_{\mathrm{ref}}=1.0$ 算，$\mathrm{AL}_{\mathrm{ref}} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - (t-1)) = 1 - 0.5 \times 10.5 = \mathbf{-4.25\ \mathrm{s}}$，荒谬地奖励了啰嗦模型。</li>
+<li><strong>欠生成漏洞（攻破 $\mathrm{AL}_{\mathrm{hyp}}$）</strong>：某模型偷懒截断只输出 $|\mathbf{y}| = 5$ 词，$d(t) = [1,2,3,4,5]\ \mathrm{s}$（$t_{\mathrm{cut}} = 5$）。若改按假设长度速率 $\gamma_{\mathrm{hyp}} = 5/10 = 0.5\ \mathrm{word/s}$ 算，$\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$，反过来奖励了漏译模型。</li>
 <li><strong>LAAL 双向封堵</strong>：改取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$。在过生成案中 $\gamma^* = 20/10 = 2.0$，代入得 $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$；在欠生成案中 $\gamma^* = 10/10 = 1.0$，代入得 $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$——两个漏洞被同时彻底封死。</li>
 </ol>
 <h4 id="h4-第三步-零跳步公式推导与退化极限自检">第三步：零跳步公式推导与退化极限自检</h4>
 <p><strong>Wait-$k$ / STACL</strong>（Ma et al., <code>arXiv:1810.08398</code>）及后续多 $k$ 流式训练（<code>arXiv:2005.08595</code>）与语音词元对齐扩展（<code>arXiv:2310.14853</code>），将因果掩码编码进条件概率：</p>
 <p id="eq-5-16" class="equation-anchor">$$g_{\mathrm{wait}\text{-}k}(t) = \min\!\left(t + k - 1,\; |\mathbf{X}|\right), \qquad P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middle|\; \mathbf{y}_{\lt t},\, \mathbf{x}_{\le g(t)}\right) \tag{5-16}$$</p>
-<p>对于任意同传策略，记 $d(t)$ 为输出第 $t$ 个目标词时已读入的源语音累计时长（或块数），定义截断步 $\tau(|\mathbf{X}|) = \min\{t \in \{1,\dots,|\mathbf{y}|\} : d(t) \ge |\mathbf{X}|\}$（若始终未读完则取 $|\mathbf{y}|$）。标准平均滞后将系统延迟 $d(t)$ 与斜率为 $\gamma$ 的理想零等待直线 $(t-1)/\gamma$ 逐词作差取均值；<strong>长度自适应平均滞后（LAAL）</strong>（Papi et al., <code>arXiv:2206.05807</code>）将斜率固定为二者之较大者：</p>
+<p>对于任意同传策略，记 $d(t)$ 为输出第 $t$ 个目标词时已读入的源语音累计时长（或块数），定义截断步 $t_{\mathrm{cut}}(|\mathbf{X}|) = \min\{t \in \{1,\dots,|\mathbf{y}|\} : d(t) \ge |\mathbf{X}|\}$（若始终未读完则取 $|\mathbf{y}|$）。标准平均滞后将系统延迟 $d(t)$ 与斜率为 $\gamma$ 的理想零等待直线 $(t-1)/\gamma$ 逐词作差取均值；<strong>长度自适应平均滞后（LAAL）</strong>（Papi et al., <code>arXiv:2206.05807</code>）将斜率固定为二者之较大者：</p>
 <p id="eq-5-17" class="equation-anchor">$$\begin{aligned}
 \gamma^* &= \frac{\max\!\left(|\mathbf{y}|,\, |\mathbf{y}^*|\right)}{|\mathbf{X}|}, \\
-\mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) &= \frac{1}{\tau(|\mathbf{X}|)} \sum_{t=1}^{\tau(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right).
+\mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) &= \frac{1}{t_{\mathrm{cut}}(|\mathbf{X}|)} \sum_{t=1}^{t_{\mathrm{cut}}(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right).
 \end{aligned} \tag{5-17}$$</p>
 <p><strong>退化极限自检</strong>：当模型译文长度与参考译文恰好相等（$|\mathbf{y}| = |\mathbf{y}^*|$）时，$\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$，三者完全重合。</p>
-<p>例如在等长 Wait-$k$（$|\mathbf{X}|=|\mathbf{y}|=|\mathbf{y}^*|=10, k=3$）中，前 $\tau = 8$ 步满足 $d(t) = t + 2$，于是每项 $d(t) - (t-1) \equiv 3$，直接得到 $\mathrm{AL}_{\mathrm{hyp}} = \mathrm{AL}_{\mathrm{ref}} = \mathrm{LAAL} = 3.0$（<code>E05-13</code> 精确验证），直观还原滞后常量 $k$。</p>
-<h3 id="sec-5-3-3">5.3.3 <code>[★★ 进阶选读]</code> 自适应单调注意力（MMA / EMMA）与 BLASER 2.0 语义评测</h3>
-<p>既然固定 Wait-$k$ 在跨语序语言对上左右为难，更优解是让模型自己学习何时停读吐字。<strong>单调多头注意力（MMA）</strong>（Ma et al., <code>arXiv:1909.12406</code>）为每个注意力头预测步进停止概率 $p_{i,j} = \sigma(\mathrm{Energy}(\mathbf{s}_{i-1}, \mathbf{h}_j)) \in [0,1]$，表示译文第 $i$ 步在读到源步 $j$ 时选择立即 <code>WRITE</code> 的伯努利概率（否则以 $1-p_{i,j}$ 继续 <code>READ</code> 下一源步 $j+1$）。</p>
-<p>期望对齐权重 $\alpha_{i,j}$ 满足经典的单调马尔可夫递推：要停在 $(i,j)$，要么上一步已经停在 $(i-1,j)$ 且本步直接停住，要么本步从左邻 $(i,j-1)$ 未停住滑移过来。记辅助到达概率 $q_{i,j} \triangleq \alpha_{i,j} / p_{i,j}$ 为“在未做停止决策前抵达 $(i,j)$ 的总概率”，即可写出<strong>无 $0/0$ 奇异点的精确等价递推</strong>：</p>
+<p>例如在等长 Wait-$k$（$|\mathbf{X}|=|\mathbf{y}|=|\mathbf{y}^*|=10, k=3$）中，前 $t_{\mathrm{cut}} = 8$ 步满足 $d(t) = t + 2$，于是每项 $d(t) - (t-1) \equiv 3$，直接得到 $\mathrm{AL}_{\mathrm{hyp}} = \mathrm{AL}_{\mathrm{ref}} = \mathrm{LAAL} = 3.0$（<code>E05-13</code> 精确验证），直观还原滞后常量 $k$。</p>
+<h3 id="sec-5-3-3">5.3.3 <code>[★★ 进阶选读]</code> 自适应读写策略（AlignAtt / MMA / EMMA）与评测体系</h3>
+<p>既然固定 Wait-$k$ 在跨语序语言对上左右为难，更优解是让模型依据声学-译文实时对齐状态决定何时停读吐字。工业与学术界沿着“免重训注意力引导”与“端到端可微单调微调”两条路径演进：</p>
+<ol>
+<li><strong>免重训注意力引导策略——AlignAtt（Papi, Turchi, &amp; Negri，<code>arXiv:2305.11408</code>）</strong>：与其把离线语音翻译大模型推倒重训，<strong>AlignAtt</strong> 直接读取离线 AED 模型（如 Whisper 或 SeamlessM4T，见 <code>SimulSeamless</code> <code>arXiv:2406.14177</code>）在解码目标词 $i$ 时对当前已缓冲源音频帧 $1 \dots J$ 的交叉注意力权重 $\bar{\alpha}_{i,j}$（对对齐敏感层/头取均值）。找出注意力最集中的源帧 $j^* = \arg\max_{1 \le j \le J} \bar{\alpha}_{i,j}$；只要 $j^*$ 落入尚未收尾的末尾 $f$ 帧边缘窗口内，说明译文正依赖仍在持续发音的片段，系统就继续 <code>READ</code>，否则立刻 <code>WRITE</code>：</li>
+</ol>
+<p>$$\mathrm{Policy}_{\mathrm{AlignAtt}}(i, J;\, f) = \begin{cases}
+\mathrm{READ}, & \text{if } J - \arg\max_{1 \le j \le J} \bar{\alpha}_{i,j} \lt  f, \\
+\mathrm{WRITE}, & \text{otherwise}.
+\end{cases}$$</p>
+<p>相较固定 Wait-$k$（对语序盲视、被迫在高滞后或盲猜动词间二选一），AlignAtt 在单一离线权重上仅调超参 $f$ 即可连续扫出整条延迟-质量帕累托曲线，几乎零训练开销；其局限在于极端高实时性下仍受限于离线编码器的分块边界精度。</p>
+<ol start="2">
+<li><strong>端到端可微单调注意力——MMA 与 EMMA</strong>：若允许针对同传做专项微调，<strong>单调多头注意力（MMA）</strong>（Ma et al., <code>arXiv:1909.12406</code>）为每个注意力头预测步进停止概率 $p_{i,j} = \sigma(\mathrm{Energy}(\mathbf{s}_{i-1}, \mathbf{h}_j)) \in [0,1]$，表示译文第 $i$ 步在读到源步 $j$ 时选择立即 <code>WRITE</code> 的伯努利概率（否则以 $1-p_{i,j}$ 继续 <code>READ</code> 下一源步 $j+1$）。</li>
+</ol>
+<p>期望对齐权重 $\alpha_{i,j}$ 满足单调马尔可夫递推：要停在 $(i,j)$，要么上一步已经停在 $(i-1,j)$ 且本步直接停住，要么本步从左邻 $(i,j-1)$ 未停住滑移过来。记辅助到达概率 $q_{i,j} \triangleq \alpha_{i,j} / p_{i,j}$ 为“在未做停止决策前抵达 $(i,j)$ 的总概率”，即可写出<strong>无 $0/0$ 奇异点的精确等价递推</strong>：</p>
 <p id="eq-5-18" class="equation-anchor">$$\begin{aligned}
 q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j-1} + \alpha_{i-1, j} \quad (j \ge 2), \\
 \alpha_{i,j} &= p_{i,j}\, q_{i,j}, \qquad \sum_{j=1}^{|\mathbf{X}|} \alpha_{i,j} \le 1.
 \end{aligned} \tag{5-18}$$</p>
-<p>将 $q_{i,j-1} = \alpha_{i,j-1}/p_{i,j-1}$ 回代立即可还原教材常见的 $\alpha_{i,j} = p_{i,j}((1-p_{i,j-1})\alpha_{i,j-1}/p_{i,j-1} + \alpha_{i-1,j})$，但<a class="eq-ref" href="#eq-5-18">式 (5-18)</a> 在 $p_{i,j-1} = 0$ 时完全避免了除零溢出（<code>E05-14</code> 专门以含零行向量检验数值稳健性并确认期望读入位置严格单调不减）。<strong>EMMA（高效单调多头注意力）</strong>（Ma et al., <code>arXiv:2312.04515</code>）进一步引入无偏低方差的单调对齐估计，使预训练好的离线翻译大模型可直接平滑微调为同声传译模型，成为 Meta SeamlessStreaming 的核心引擎。</p>
-<p>在译文质量评测上，早期 S2ST 依赖 <strong>ASR-BLEU</strong>（先用 Whisper 转写合成目标语音再算 BLEU），但该指标既受参考 ASR 文本归一化噪声污染，又对音色与韵律全盲。Meta 推出的 <strong>BLASER 2.0</strong>（<code>arXiv:2401.16247</code>，EMNLP 2024）建立在覆盖约 200 种文本语言与数十种语音的 <strong>SONAR</strong> 统一多语语义嵌入空间上，直接在连续向量空间预测源语音与目标语音的语义等价分，同时支持有参考与<strong>无参考质量估计（QE）</strong>两种模式，摆脱了对中转 ASR 的脆弱依赖。</p>
+<p>将 $q_{i,j-1} = \alpha_{i,j-1}/p_{i,j-1}$ 回代即可还原教材常见的 $\alpha_{i,j} = p_{i,j}((1-p_{i,j-1})\alpha_{i,j-1}/p_{i,j-1} + \alpha_{i-1,j})$，但<a class="eq-ref" href="#eq-5-18">式 (5-18)</a> 在 $p_{i,j-1} = 0$ 时完全避免了除零溢出（<code>E05-14</code> 专门以含零行向量检验数值稳健性并确认期望读入位置严格单调不减）。<strong>EMMA（高效单调多头注意力）</strong>（Ma et al., <code>arXiv:2312.04515</code>）进一步引入无偏低方差的单调对齐估计，使预训练好的离线翻译大模型可直接平滑微调为同声传译模型，成为 Meta SeamlessStreaming 的核心引擎。</p>
+<p><strong>同传标准评测工具链与基准数据集</strong>。跨论文对齐延迟与质量须依托统一评测框架与标准语料，避免混用归一化脚本或非标准缩写：</p>
+<ul>
+<li><strong>SimulEval（<code>arXiv:2007.16193</code>，MIT）</strong>：Meta 发布的同声翻译标准评测框架，以客户端-代理流式协议统一计算 <code>BLEU</code> / <code>ASR-BLEU</code> 与 <code>AL</code>、<code>LAAL</code>、<code>DAL</code> 等延迟指标，是 StreamSpeech、SeamlessStreaming 与 Hibiki 共同遵循的裁判基准。</li>
+<li><strong>CoVoST 2（<code>arXiv:2007.10310</code>）与 CVSS（<code>arXiv:2201.03713</code>）</strong>：<code>CoVoST 2</code> 基于 Common Voice 构建 21 语译英与英译 15 语的大规模 S2TT 基准；<code>CVSS</code> 进一步在约 1,900 小时 21 语译英语料上提供直接 S2ST 音频目标，拆分为单声标准版 <code>CVSS-C</code> 与保源音色版 <code>CVSS-T</code>。</li>
+<li><strong>FLEURS（<code>arXiv:2205.12446</code>）与 FLEURS-R（<code>arXiv:2408.06227</code>）</strong>：覆盖 102 种语言的平行多语语音评测集；针对原始录音中的环境底噪与带宽参差，<code>FLEURS-R</code> 经高质量语音修复后专供端到端生成式 S2ST 与跨语种合成评测。</li>
+<li><strong>BLASER 2.0（Dale &amp; Costa-jussà，ACL Anthology <code>2024.findings-emnlp.943</code>）</strong>：早期 S2ST 依赖 <strong>ASR-BLEU</strong>（先转写目标语音再算 BLEU），既受参考 ASR 归一化噪声污染，又对音色韵律全盲。Meta 提出的 <strong>BLASER 2.0</strong> 建立在覆盖约 200 种文本语言与数十种语音的 <strong>SONAR</strong> 统一多语语义嵌入空间上，直接在连续向量空间预测源语音与目标语音的语义等价分，同时支持有参考与<strong>无参考质量估计（QE）</strong>，彻底摆脱中转 ASR 依赖。</li>
+</ul>
 <figure id="fig-29" class="book-figure"><a class="figure-original" href="../figures/fig29_ch05_s2st_waitk_lagging.png" title="点击查看原尺寸图"><img alt="图29 Wait-k 同声传译的延迟-质量帕累托曲线与 AL/LAAL 长度漏洞对比" src="../figures/fig29_ch05_s2st_waitk_lagging.png" /></a><figcaption>图29 Wait-k 同声传译的延迟-质量帕累托曲线与 AL/LAAL 长度漏洞对比</figcaption></figure>
-<h3 id="sec-5-3-4">5.3.4 SSOT 旗舰解剖：SeamlessM4T 家族、StreamSpeech、Hibiki 与 Hibiki-Zero</h3>
-<p>下表集中梳理 2023～2026 年语音翻译与同声传译的代表性开源体系（均已核验一手来源，许可边界详见仓库锁表 <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）：</p>
+<h3 id="sec-5-3-4">5.3.4 旗舰体系解剖：SeamlessM4T 家族、StreamSpeech、Hibiki 与 Seed-LiveInterpret 2.0</h3>
+<p>除传统编码器-解码器路线外，<strong>思维链语音翻译（CoT-ST）</strong>（Du 等，<code>arXiv:2409.19510</code>；Hu 等，<code>arXiv:2409.11538</code>）证明在语音大模型解码时显式先输出源语转写或中间语义草稿、再生成目标译文，可显著压低复杂长难句的漏译率。下表汇总语音翻译与同声传译的代表性开源与工业体系（许可边界详见仓库锁表 <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（代表体系 / 一手出处）"><table>
 <thead>
 <tr>
@@ -715,19 +821,19 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <td><strong>SeamlessM4T v1 / v2</strong></td>
 <td>Meta FAIR, <code>2308.11596</code> / <code>2312.05187</code></td>
 <td>约 100 语种语音输入 / 约 35 语种语音输出</td>
-<td><strong>UnitY2</strong> 架构：w2v-BERT 2.0 声学编码器 + 文本解码器 + <strong>非自回归 T2U 单元解码器</strong> + HiFi-GAN 声码器；CC-BY-NC-4.0 权重许可</td>
+<td><strong>UnitY2</strong> 架构：w2v-BERT 2.0 声学编码器 + 文本解码器 + <strong>非自回归 T2U 单元解码器</strong> + HiFi-GAN；CC-BY-NC-4.0 权重</td>
 </tr>
 <tr>
-<td><strong>SeamlessStreaming</strong></td>
+<td><strong>SeamlessStreaming &amp; Expressive</strong></td>
 <td>Meta FAIR, <code>arXiv:2312.05187</code></td>
-<td>约 100 语种同声 S2TT / S2ST</td>
-<td>将 <strong>EMMA</strong>（<code>2312.04515</code>）嵌入 UnitY2，动态学习流式读写边界以替代固定 Wait-$k$</td>
+<td>~100 语种同传 / 表现力保声纹 S2ST</td>
+<td>前者将 <strong>EMMA</strong>（<code>2312.04515</code>）嵌入 UnitY2 学习动态读写；后者以 <strong>Prosody UnitY2 + PRETSSEL</strong> 迁移语速、停顿与音色</td>
 </tr>
 <tr>
-<td><strong>SeamlessExpressive</strong></td>
-<td>Meta FAIR, <code>arXiv:2312.05187</code></td>
-<td>表现力保声纹 S2ST</td>
-<td>组合 <strong>Prosody UnitY2</strong> 与 <strong>PRETSSEL</strong> 跨语种表现力单元转语音模型，迁移语速、停顿、情绪与音色</td>
+<td><strong>Canary-1B-v2</strong></td>
+<td>NVIDIA, <code>arXiv:2509.14128</code></td>
+<td>25 门欧洲语言 ASR + AST</td>
+<td>基于百万小时 <strong>Granary</strong>（<code>2505.13404</code>）训练的 1B FastConformer + Transformer，<strong>CC-BY-4.0</strong> 商用友好</td>
 </tr>
 <tr>
 <td><strong>StreamSpeech</strong></td>
@@ -736,22 +842,37 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <td>多任务两阶段同步联合学习翻译内容与读写策略，单模型同步输出源字幕、目标译文与目标语音单元</td>
 </tr>
 <tr>
-<td><strong>Hibiki</strong></td>
+<td><strong>Kyutai Hibiki</strong></td>
 <td>Kyutai, <code>arXiv:2502.03382</code></td>
 <td>实时保声纹同传 S2ST</td>
-<td>基于 <strong>延迟流建模（Delayed Streams Modeling）</strong>，在单一 Transformer 中以 $80\ \mathrm{ms}$ Mimi 帧步并行推进源音频流、目标文本思维链与目标音频流，可在消费级与端侧实时运行</td>
+<td>基于 <strong>延迟流建模（DSM）</strong>，在单一 Transformer 中以 $80\ \mathrm{ms}$ Mimi 帧步并行推进源音频流、目标文本思维链与目标音频流，支持端侧实时运行</td>
 </tr>
 <tr>
 <td><strong>Hibiki-Zero</strong></td>
 <td>Kyutai, <code>arXiv:2602.11072</code></td>
 <td>无词级对齐实时同传 S2ST</td>
-<td><strong>彻底摆脱脆弱的词级强制对齐标注</strong>：先在句级离线 S2ST 数据上训练，再通过 GRPO 强化学习自动涌现最优“翻译质量-发射滞后-音色保真”同传策略（RL 算法推导归口第 11 章与附录 C <code>§21.1</code>）</td>
+<td><strong>彻底摆脱脆弱的词级强制对齐标注</strong>：先在句级离线 S2ST 数据上训练，再经 GRPO 强化学习自动涌现最优“翻译质量-滞后-音色”策略（RL 见第 11 章）</td>
+</tr>
+<tr>
+<td><strong>Seed-LiveInterpret 2.0</strong></td>
+<td>ByteDance, <code>arXiv:2507.17527</code></td>
+<td>中英全双工保声纹实时同传</td>
+<td>端到端全双工 MLLM 结合<strong>两阶段过程+结果强化学习</strong>（局部块延迟过程奖励 + 全局翻译结果奖励），将平均同传滞后由级联 ~10 s 压低约 $70\%$ 至 <strong>~3 s</strong>（RealSI 长对话 FLAL ~2.37 s），人工评测准确率逾 $70\%\sim 74\%$</td>
 </tr>
 </tbody>
 </table></div>
 <p>需要特别澄清一项容易在文献阅读中混淆的命名细节：<strong>SimPOTrans</strong>（Tan et al., <code>arXiv:2610.35042</code>）面向“离线到同传语音翻译的自适应”，采用的是<strong>两阶段强化学习策略优化（RL Policy Optimization）</strong>框架（英文名中 <code>Sim</code> 与 <code>PO</code> 分别对应 Simultaneous 与 Policy Optimization），并非纯文本偏好微调算法 SimPO，引用时应注意区分。</p>
+<h3 id="sec-5-3-5">5.3.5 等时配音、跨语种音色泄漏与声调语言核心桥接</h3>
+<p>同声传译走向影视本地化、跨国会议与多语数字人时，除语义正确与低滞后外，还必须正面攻克<strong>音画时长匹配（等时配音）</strong>与<strong>跨语种声音保真（口音泄漏）</strong>两项棘手工程约束。</p>
+<p><strong>1. 等时配音（Isochronic Dubbing）与时长比控制</strong>。在影视与短视频自动配音中，译文发音时长 $D_{\mathrm{tgt}}$ 若与画面中说话人的原始开口窗口 $D_{\mathrm{src}}$ 偏差过大，即便语义满分也会产生“嘴闭上了声音还在响”的严重违和。学术与工业界代表工作包括 <code>Isochrony-Aware NMT</code>（<code>arXiv:2112.08548</code>）、<code>Isometric MT</code>（<code>arXiv:2112.08682</code>）及译文-时长联合优化（<code>arXiv:2302.12979</code>），它们将等时约束写为逐句活跃窗与内部气口槽位的双重要求：</p>
+<p>$$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delta_{\mathrm{iso}},\; 1 + \delta_{\mathrm{iso}}], \qquad \delta_{\mathrm{iso}} \approx 0.10$$</p>
+<p>实现 $\pm 10\%$ 以内等时匹配依赖三层协同：首先在翻译端注入<strong>长度比率词元（Verbosity Token）</strong>或约束束搜索，使德语/西班牙语等高音节扩张语种自动选用更凝练的译法；其次对齐源句内部超过 $300\ \mathrm{ms}$ 的镜头换气停顿槽位；最后在合成端调用支持显式时长控制的声学模型（如第 6 章 <code>§6.1.2</code> 的 IndexTTS 2 或第 17 章数字人口型同步流水线），把剩余的微小语速差限制在自然听感区间内，避免机械快放变调。</p>
+<p><strong>2. 跨语种零样本克隆与口音泄漏（Accent Leakage）</strong>。当用说话人 A 的中文参考音频直接驱动英文 S2ST 或零样本合成时，往往出现一对彼此拉扯的退化现象：若声学提示编码过强，目标英文会带入浓重的中文音节等时节奏与声调起伏（<strong>源语口音泄漏</strong>）；若强行压制源语韵律提示，又容易丢失说话人 A 的声道共振峰特征导致“像换了一个人”（<strong>跨语种音色漂移</strong>）。</p>
+<p>生产级跨语种 S2ST 与配音系统通过<strong>内容–韵律–音色因子解耦</strong>化解该矛盾，代表路线包括 Meta <code>PRETSSEL</code> 以及第 6 章 <code>§6.4.1</code> 的 <code>FACodec</code> 与 <code>Vevo</code>（<code>arXiv:2502.07243</code>）：在潜空间剥离语种绑定的局部节奏特征，仅把语言无关的声道音色嵌入注入目标语种的韵律解码器，并在训练中混入跨语种双语说话人对比损失，从而同时守住目标语母语口音与源说话人音色辨识度。</p>
 <blockquote>
-<p><strong>本节失效边界</strong>：固定 Wait-$k$ 在 SOV↔SVO 语序大跨度语言对（如日/德/韩互译英/中）上无法兼顾低于 $1\ \mathrm{s}$ 的延迟与低预判幻觉；而端到端保声纹同传（如 Hibiki / SeamlessExpressive）若源语音夹杂多人重叠或背景强音乐，容易在目标声码器中出现跨语种音色漂移或口音混染。</p>
+<p><strong>【Track B 核心必读延伸桥接】声调 $f_0$ 坍塌与语码转换 → <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1</a></strong></p>
+<p>中文、粤语、越南语、泰语与约鲁巴语等声调语言，依靠毫秒级基频 $f_0$ 轮廓直接区分词义，而非仅传递语气情绪。高倍时间下采样 ASR 适配器、超低比特率神经编解码器以及跨语种 S2ST 在压缩 $f_0$ 细粒度轨迹时，极易诱发<strong>声调坍塌</strong>；而在中英夹杂等<strong>句内语码转换（Code-Switching）</strong>对话中，单语先验与不均衡子词切分会令错误率成倍放大。</p>
+<p>为保持全书资产与实验锚点稳定，声调量化失真推导、语码转换混合边界评测与零 GPU 声调试听实验 <code>E18-01</code>～<code>E18-04</code> 统一归口于<a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1</a>，并已<strong>正式升格为 Track B（多语语音与生产主干）必读核心延伸</strong>，建议学完本节后立即跳转联动阅读。</p>
 </blockquote>
 <hr />
 <h2 id="sec-5-4">5.4 说话人验证、多说话人日志与重叠语音识别</h2>
@@ -773,14 +894,14 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <h3 id="sec-5-4-2">5.4.2 <code>[★★ 进阶选读]</code> 说话人日志四代演进与置换不变训练（PIT）</h3>
 <p>说话人日志（Speaker Diarization）回答“谁在何时说话”。过去七年间，该领域经历了四代架构跃迁：</p>
 <ol>
-<li><strong>第一代：端到端神经日志（EEND / EEND-EDA，<code>arXiv:1909.06249</code>）</strong>：将日志建模为 $T \times S$ 的多标签逐帧二分类，天然支持重叠人声，并通过编码器-解码器吸引子（EDA）适配可变人数。但说话人轨道本身没有固定先后编号——模型把甲乙两人的轨道互换输出同样完全正确！若用固定顺序交叉熵训练，梯度会在两轨间剧烈震荡。<strong>置换不变训练（PIT）</strong>在全部 $S!$ 个说话人置换 $\pi \in \mathfrak{S}_S$ 中取最小损失：</li>
+<li><strong>第一代：端到端神经日志（EEND / SA-EEND，<code>1909.05952</code>、<code>1909.06247</code>）</strong>：将日志建模为 $T \times S$ 的多标签逐帧二分类，天然支持重叠人声，并通过编码器-解码器吸引子（EDA）适配可变人数。但说话人轨道本身没有固定先后编号——模型把甲乙两人的轨道互换输出同样完全正确。若用固定顺序交叉熵训练，梯度会在两轨间剧烈震荡。<strong>置换不变训练（PIT）</strong>在全部 $S!$ 个说话人置换 $\pi \in \mathfrak{S}_S$ 中取最小损失：</li>
 </ol>
 <p id="eq-5-21" class="equation-anchor">$$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-21}$$</p>
 <p>在 <code>E05-16</code> 的 2 人重叠算例中，若网络预测完全准确但两轨恰好对调，固定顺序 BCE 高达 <strong>$1.915142$</strong>，而 PIT 自动锁定置换 $[1, 0]$ 将损失降至 <strong>$0.083382$</strong>，彻底消除标签歧义。纯 EEND 的局限在于超过 $5\sim 10$ 分钟的长会议中全局注意力与吸引子易退化。</p>
 <ol start="2">
-<li><strong>第二代：局部幂集 EEND + 全局 VBx 聚类（pyannote &amp; DiariZen）</strong>：<strong>pyannote.audio 3.1 / <code>community-1</code></strong>（<code>arXiv:1911.01262</code>）在滑窗内运行<strong>幂集多分类分割（Powerset Segmentation）</strong>——把静音、单人以及任意两人同时重叠编成互斥多类别——再提取各局部片段声纹嵌入，用<strong>变分贝叶斯隐马尔可夫聚类（VBx）</strong>将数小时的局部编号缝合成全局一致身份。开源前沿 <strong>DiariZen</strong>（<code>arXiv:2604.21507</code>）进一步结合结构化剪枝的 WavLM-Large、Conformer 幂集分割与 VBx，在远场重叠会议上刷新开源精度。</li>
-<li><strong>第三代：到达时间确定性排序（NVIDIA Sortformer，<code>arXiv:2409.06656</code>）</strong>：为根除 PIT 的 $S!$ 置换开销与流式跨窗编号漂移，Sortformer 规定所有说话人轨道严格按<strong>首次开口到达时间</strong>排序，采用 <strong>Sort Loss</strong> 直接监督，无需置换搜索即可端到端训练。其流式版本 <code>Streaming Sortformer v2</code> 推理速度超过 $200\times$ RTF，并可直接把说话人核注入流式 Parakeet ASR 实现联合识别与日志（工程选型须注意 Sortformer 权重采用 <strong>CC-BY-NC-4.0</strong> 非商用许可）。</li>
-<li><strong>第四代：大语言模型协同日志与目标说话人识别</strong>：<strong>DiarizationLM</strong>（<code>arXiv:2401.03506</code>）使用微调文本大模型对联合 ASR 与日志结果执行<strong>保文说话人迁移（TPST）</strong>，借对话语义修正说话人切分错位而不改动识别文字；<strong>SpeakerLM</strong>（<code>arXiv:2508.06372</code>）则以统一多模态大模型端到端联合完成说话人注册、日志与转写；此外，<strong>目标说话人识别（TS-ASR）</strong>将注册声纹注入换能器或 SpeechLLM，在嘈杂多人混讲中只转写指定目标人物。</li>
+<li><strong>第二代：局部幂集 EEND + 全局 VBx 聚类（pyannote &amp; DiariZen）</strong>：<strong>pyannote.audio 3.1 / <code>community-1</code></strong>（Bredin 等，<code>arXiv:1911.01255</code>）在滑窗内运行<strong>幂集多分类分割（Powerset Segmentation）</strong>——把静音、单人以及任意两人同时重叠编成互斥多类别——再提取各局部片段声纹嵌入，用<strong>变分贝叶斯隐马尔可夫聚类（VBx）</strong>将数小时的局部编号缝合成全局一致身份。许可核查须区分门禁与非商用：<code>pyannote</code> 3.1 权重为 <strong>MIT</strong>、<code>community-1</code> 权重为 <strong>CC-BY-4.0</strong>，Hugging Face 鉴权门禁仅用于协议确认而非非商用限制，二者均可合法商用（<code>L13</code>）。开源前沿 <strong>DiariZen</strong>（Han 等，ICASSP 2025，<code>arXiv:2409.09408</code>）进一步结合结构化剪枝的 WavLM-Large、Conformer 幂集分割与 VBx，在远场重叠会议上刷新开源精度。</li>
+<li><strong>第三代：到达时间确定性排序（NVIDIA Sortformer &amp; Streaming Sortformer v2/v2.1）</strong>：为根除 PIT 的 $S!$ 置换开销与流式跨窗编号漂移，离线 <strong>Sortformer v1</strong>（Park 等，<code>arXiv:2409.06656</code>）规定所有说话人轨道按<strong>首次开口到达时间</strong>排序，采用 <strong>Sort Loss</strong> 直接监督，无需置换搜索即可端到端训练。其在线流式升级版 <strong><code>Streaming Sortformer v2 / v2.1</code></strong>（Medennikov、Park 等，<code>arXiv:2507.18446</code>）引入到达序说话人缓存（AOSC + FIFO），吞吐超过 $200\times\ \mathrm{RTFx}$ 并可注入流式 Parakeet ASR 联合解码。<strong>关键许可勘误（<code>L04</code>）</strong>：仅旧版离线 Sortformer v1 为 <code>CC-BY-NC-4.0</code>；<strong><code>Streaming Sortformer v2</code> 已采用 <code>CC-BY-4.0</code></strong>，<strong><code>v2.1</code> 采用 <code>NVIDIA Open Model License</code></strong>，二者均支持商业部署。</li>
+<li><strong>第四代：大语言模型协同日志、单次长会议转写与目标说话人识别</strong>：<strong>DiarizationLM</strong>（<code>arXiv:2401.03506</code>）使用微调文本大模型对联合 ASR 与日志结果执行<strong>保文说话人迁移（TPST）</strong>，借对话语义修正说话人切分错位而不改动识别文字；<strong>SpeakerLM</strong>（<code>arXiv:2508.06372</code>）与 <strong>VibeVoice-ASR</strong>（<code>arXiv:2601.18184</code>，MIT）则分别通过多模态大模型与 $7.5\ \mathrm{Hz}$ 超低帧率连续编码器，端到端联合完成长音频说话人日志与转写；此外，<strong>目标说话人识别（TS-ASR）</strong>将注册声纹注入换能器或 SpeechLLM，在嘈杂多人混讲中只转写指定目标人物。</li>
 </ol>
 <h3 id="sec-5-4-3">5.4.3 重叠语音串行输出训练（SOT）与多说话人评测体系</h3>
 <p>在会议与电话对话中，约 $10\%\sim 20\%$ 的时间存在多人重叠发言。传统 PIT 分离网络受限于固定的输出头数 $S$，且各分离通道彼此盲视，无法利用“甲刚问完、乙顺着答话”的上下文关联。</p>
@@ -799,7 +920,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 \end{aligned} \tag{5-23}$$</p>
 <ol>
 <li><strong>单人聚类不可突破的重叠 DER 地板（<code>E05-17</code>）</strong>：在一段 $100$ 帧会议中，说话人 A 讲前 $60$ 帧、说话人 B 讲后 $60$ 帧，中央重叠 $20$ 帧（总参考发言时长 $120$ 帧）。哪怕单人聚类系统在非重叠区全对且零身份混淆，它在每帧至多指派一人，必然漏掉全部 $20$ 帧重叠人声，导致不可消除的 $\mathrm{DER} = 20 / 120 = \mathbf{16.67\%}$ 地板；而支持重叠的 Powerset EEND 即使轨道置换也能实现 <code>0.0%</code> DER。</li>
-<li><strong>cpWER 的跨时空偶合漏洞与 tcpWER 修复（<code>E05-18</code>）</strong>：由于 <code>cpWER</code> 把同一说话人整场会议的全部词元首尾拼成一条无时间戳长串，若说话人 A 在第 $1.0\ \mathrm{s}$ 说出 <code>"yes"</code> 而系统漏识，却在 $24.5\ \mathrm{s}$ 凭空幻觉出一个 <code>"yes"</code>，<code>cpWER</code> 会把两者错误配对给出极具欺骗性的 <strong><code>0.0%</code></strong> 错误率！<strong>时间约束 <code>tcpWER</code></strong> 在编辑距离中强制施加时间容差 $\Delta$（常取 $5.0\ \mathrm{s}$），超出容差禁止匹配或替换，在同一案例上立即暴露出 <strong><code>50.0%</code></strong> 的真实错位。</li>
+<li><strong>cpWER 的跨时空偶合漏洞与 tcpWER 修复（<code>E05-18</code>）</strong>：由于 <code>cpWER</code> 把同一说话人整场会议的全部词元首尾拼成一条无时间戳长串，若说话人 A 在第 $1.0\ \mathrm{s}$ 说出 <code>"yes"</code> 而系统漏识，却在 $24.5\ \mathrm{s}$ 凭空幻觉出一个 <code>"yes"</code>，<code>cpWER</code> 会把两者错误配对给出极具欺骗性的 <strong><code>0.0%</code></strong> 错误率。<strong>时间约束 <code>tcpWER</code></strong> 在编辑距离中强制施加时间容差 $\Delta$（常取 $5.0\ \mathrm{s}$），超出容差禁止匹配或替换，在同一案例上立即暴露出 <strong><code>50.0%</code></strong> 的真实错位。</li>
 </ol>
 <p>下表提供本节配套的 3 段确定性合成试听音频（共享导出增益 <code>1.1333</code>，可在零 GPU 条件下直观听辨声纹差异与双人重叠混响；试听前请调低音量）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频链接（2.56 s，16 kHz 单声道，共享增益 1.1333） / 有效电平（dBFS））"><table>
@@ -850,7 +971,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <td><strong>CTC 贪心解码</strong></td>
 <td>极低算力且后验尖峰度极高的场景</td>
 <td>当非空白概率分散在多条对齐路径而单帧空白略高于 $0.5$ 时，贪心漏字概率超过前缀束搜索边缘和的两倍</td>
-<td>启用前缀束搜索（式 <code>5-2</code>）或切换 RNN-T / TDT</td>
+<td>启用前缀束搜索（<a class="eq-ref" href="#eq-5-2">式 (5-2)</a>）或切换 RNN-T / TDT</td>
 </tr>
 <tr>
 <td><strong>RNN-T / TDT 换能器</strong></td>
@@ -877,16 +998,16 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <td>采用 <code>REQUIRE/FORBID-ITN</code> 协议、LCP 单调提交与中文叠字白名单</td>
 </tr>
 <tr>
-<td><strong>固定 Wait-$k$ 与标准 AL</strong></td>
+<td><strong>固定 Wait-$k$、跨语配音与标准 AL</strong></td>
 <td>语序相近语言对且译文等长</td>
-<td>在 SOV↔SVO 语对上低 $k$ 必诱发动词预判幻觉；<code>AL_ref</code> 与 <code>AL_hyp</code> 在过生成与欠生成下均会输出荒谬负延迟</td>
-<td>改用 EMMA 或 Hibiki-Zero 延迟流策略；统一以 <code>LAAL</code> 与 <code>BLASER 2.0</code> 评测</td>
+<td>SOV↔SVO 语对上低 $k$ 必诱发动词盲猜；<code>AL_ref/AL_hyp</code> 可被译文长度操纵出负滞后；无等时与解耦控制的配音会出现音画错位或口音泄漏</td>
+<td>改用 AlignAtt、EMMA、Hibiki-Zero 或 Seed-LiveInterpret 2.0，配合等时长度控制与内容-音色解耦；统一以 <code>SimulEval</code> + <code>LAAL</code> + <code>BLASER 2.0</code> 评测</td>
 </tr>
 <tr>
 <td><strong>单人聚类日志与无时间 cpWER</strong></td>
 <td>严格交替发言、零重叠短对话</td>
-<td>会议存在 $r\%$ 重叠时长时，单人聚类存在不可突破的 $r\%$ 漏检 DER 地板；无时间 <code>cpWER</code> 会把跨时段幻觉误判为 <code>0%</code> 错误</td>
-<td>采用 Powerset EEND + VBx / Sortformer / SOT，并以 <code>tcpWER</code> 强制时间容差审计</td>
+<td>当重叠发言占总参考说话人时长 $D_{\mathrm{ref}}$ 的 $r\%$ 时，单人聚类存在不可突破的 $r\%$ 漏检 DER 地板（如 <code>E05-17</code> 中 $20\%$ 时钟重叠对应 $16.67\%$）；无时间 <code>cpWER</code> 会把跨时段幻觉误判为 <code>0%</code> 错误</td>
+<td>采用 Powerset EEND + VBx（<code>pyannote</code> / <code>DiariZen</code>）、商用友好 <code>Streaming Sortformer v2/v2.1</code> 或 SOT，并以 <code>tcpWER</code> 强制时间容差审计</td>
 </tr>
 </tbody>
 </table></div>
@@ -941,7 +1062,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：当空白概率略过半而字符概率分散在相邻帧时，贪心解码会系统性漏字；前缀束搜索通过合并同折叠前缀消除这一失配。</p>
 <p><a id="e05-03"></a></p>
 <h4 id="e05-03-heading">E05-03：二维 $(t, u)$ RNN-T 前向格点 DP 与 $U > T$ 可行性验证</h4>
-<p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-5-3">式 (5-3)</a> 与 <code>(5-4)</code>，在词表 $V = 3$ 的二维 RNN-T 格点上完成两项核验：（1）对 $T = 3, U = 2$（目标序列 <code>[1, 2]</code>），求出单调对齐路径总数，并对比前向 DP 与暴力枚举的对数似然误差；（2）对 CTC 概率恒为零的 $T = 2, U = 3$ 场景（目标 <code>[1, 2, 1]</code>），计算合法路径数并核验前向 DP 精确性。</p>
+<p><strong>题目</strong>：依据式 <a class="eq-ref" href="#eq-5-3">(5-3)</a> 与 <a class="eq-ref" href="#eq-5-4">(5-4)</a>，在词表 $V = 3$ 的二维 RNN-T 格点上完成两项核验：（1）对 $T = 3, U = 2$（目标序列 <code>[1, 2]</code>），求出单调对齐路径总数，并对比前向 DP 与暴力枚举的对数似然误差；（2）对 CTC 概率恒为零的 $T = 2, U = 3$ 场景（目标 <code>[1, 2, 1]</code>），计算合法路径数并核验前向 DP 精确性。</p>
 <p><strong>参考答案</strong>：从起点 $(0, 0)$ 到终点 $(T-1, U)$ 共须向右 $T - 1$ 步与向上 $U$ 步，路径总数为 $\binom{T + U - 1}{U}$：</p>
 <ul>
 <li><strong>$T = 3, U = 2$ 核验</strong>：合法单调路径共 $\binom{4}{2} = 6$ 条，前向 DP 求得总概率 $0.01083917$，与暴力穷举六条路径之和的对数概率偏差仅为 $8.88 \times 10^{-16}$。</li>
@@ -950,7 +1071,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：解除每帧至多一字的硬约束后，RNN-T 在高倍下采样编码器（低帧率、长输出）上仍保持合法精确的概率归一化。</p>
 <p><a id="e05-04"></a></p>
 <h4 id="e05-04-heading">E05-04：TDT 跳帧加速比与 RNN-T 精确退化极限</h4>
-<p><strong>题目</strong>：（1）依据<a class="eq-ref" href="#eq-5-6">式 (5-6)</a> 与 <code>(5-7)</code>，验证在 $D_{\max} = 1$、非空白强制 $d = 0$ 且空白强制 $d = 1$ 时，TDT 前向对数似然与标准 RNN-T 的偏差；（2）对一段 $T = 100$ 帧（$8.0\ \mathrm{s}$、$12.5\ \mathrm{Hz}$）、含 $U = 16$ 个词元（每词跨 $4$ 帧）的话语，对比 RNN-T、$D_{\max}=1$ 与 $D_{\max}=4$ 的联合网络求值次数、削减比例与加速比。</p>
+<p><strong>题目</strong>：（1）依据式 <a class="eq-ref" href="#eq-5-6">(5-6)</a> 与 <a class="eq-ref" href="#eq-5-7">(5-7)</a>，验证在 $D_{\max} = 1$、非空白强制 $d = 0$ 且空白强制 $d = 1$ 时，TDT 前向对数似然与标准 RNN-T 的偏差；（2）对一段 $T = 100$ 帧（$8.0\ \mathrm{s}$、$12.5\ \mathrm{Hz}$）、含 $U = 16$ 个词元（每词跨 $4$ 帧）的话语，对比 RNN-T、$D_{\max}=1$ 与 $D_{\max}=4$ 的联合网络求值次数、削减比例与加速比。</p>
 <p><strong>参考答案</strong>：逐项核算退化恒等式与解码步数：</p>
 <ul>
 <li><strong>退化极限</strong>：当非空白步长锁死为 $0$、空白步长锁死为 $1$ 时，TDT 状态转移图与 RNN-T 完全同构，前向对数似然误差严格为 $0.0$。</li>
@@ -959,7 +1080,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：TDT 将时长预测融入换能器格点，在零精度损失下跳过大量冗余声学帧，是 Parakeet-TDT 等高吞吐模型的速度基石。</p>
 <p><a id="e05-05"></a></p>
 <h4 id="e05-05-heading">E05-05：Encoder–Projector–LLM 速率账本与 Open ASR 帕累托前沿</h4>
-<p><strong>题目</strong>：（1）跟踪 $100.0\ \mathrm{Hz}$ 梅尔谱经 $2\times$ 卷积下采样、再经 $4\times$ 或 $8\times$ 适配器压缩后的帧率，计算 $30\ \mathrm{s}$ 音频送入 LLM 的词元数（式 <code>5-9</code>）；（2）在 Open ASR 榜单 6 款带测速模型中，筛选出 WER 与 $\mathrm{RTFx}$ 帕累托前沿，并计算 Parakeet-TDT-0.6B-v2 相对 Whisper-large-v3 的速度倍率。</p>
+<p><strong>题目</strong>：（1）跟踪 $100.0\ \mathrm{Hz}$ 梅尔谱经 $2\times$ 卷积下采样、再经 $4\times$ 或 $8\times$ 适配器压缩后的帧率，计算 $30\ \mathrm{s}$ 音频送入 LLM 的词元数（<a class="eq-ref" href="#eq-5-9">式 (5-9)</a>）；（2）在 Open ASR 榜单 6 款带测速模型中，筛选出 WER 与 $\mathrm{RTFx}$ 帕累托前沿，并计算 Parakeet-TDT-0.6B-v2 相对 Whisper-large-v3 的速度倍率。</p>
 <p><strong>参考答案</strong>：逐级折算声学压缩率并筛查帕累托支配关系：</p>
 <ul>
 <li><strong>速率与上下文预算</strong>：帧率依次降为 $100.0\ \mathrm{Hz} \to 50.0\ \mathrm{Hz} \to 12.5\ \mathrm{Hz}$ 或 $6.25\ \mathrm{Hz}$。一段 $30\ \mathrm{s}$ 音频在 $12.5\ \mathrm{Hz}$ 下仅占 $30 \times 12.5 = 375$ 词元，在 $6.25\ \mathrm{Hz}$ 下进一步压至 $30 \times 6.25 = 187.5 \approx 188$ 词元。</li>
@@ -969,14 +1090,14 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：适配器将声学序列压入 $6.25\sim 12.5\ \mathrm{Hz}$ 后，LLM-ASR 赢得极佳精度，而超大规模离线转写仍由 TDT 换能器占据吞吐制高点。</p>
 <p><a id="e05-06"></a></p>
 <h4 id="e05-06-heading">E05-06：流式三规则端点检测与 X-ASR 多块延迟–精度权衡</h4>
-<p><strong>题目</strong>：设<a class="eq-ref" href="#eq-5-11">式 (5-11)</a> 端点检测阈值为 $\tau_1 = 1.8\ \mathrm{s}$、$\tau_2 = 0.45\ \mathrm{s}$、$\tau_3 = 12.0\ \mathrm{s}$。（1）依次判断四组状态是否断句：无语音静音 $1.85\ \mathrm{s}$；已出字且停顿 $0.30\ \mathrm{s}$；已出字且尾静音 $0.50\ \mathrm{s}$；总长 $12.10\ \mathrm{s}$ 且静音 $0.05\ \mathrm{s}$。</p>
+<p><strong>题目</strong>：设<a class="eq-ref" href="#eq-5-11">式 (5-11)</a> 端点检测阈值为 $D_{\mathrm{ep},1} = 1.8\ \mathrm{s}$、$D_{\mathrm{ep},2} = 0.45\ \mathrm{s}$、$D_{\mathrm{ep},3} = 12.0\ \mathrm{s}$。（1）依次判断四组状态是否断句：无语音静音 $1.85\ \mathrm{s}$；已出字且停顿 $0.30\ \mathrm{s}$；已出字且尾静音 $0.50\ \mathrm{s}$；总长 $12.10\ \mathrm{s}$ 且静音 $0.05\ \mathrm{s}$。</p>
 <p>（2）核算 X-ASR 块长由 $160\ \mathrm{ms}$ 放宽至 $960\ \mathrm{ms}$ 时在 LibriSpeech-other 上的 WER 降幅。</p>
 <p><strong>参考答案</strong>：依据规则优先级（先硬上限、再初始静音、后句尾静音）逐一判定：</p>
 <ul>
 <li><strong>四场景判定</strong>：初始静音 $1.85 \ge 1.8\ \mathrm{s}$ 触发<strong>规则一</strong>；句内停顿 $0.30 \lt  0.45\ \mathrm{s}$ <strong>保持不断句</strong>；句尾静音 $0.50 \ge 0.45\ \mathrm{s}$ 触发<strong>规则二</strong>；总时长 $12.10 \ge 12.0\ \mathrm{s}$ 强制触发<strong>规则三</strong>。</li>
 <li><strong>延迟–精度权衡</strong>：X-ASR 在 LibriSpeech-other 上从 $160\ \mathrm{ms}$ 块（$8.75\%$）放宽至 $960\ \mathrm{ms}$ 块（$6.77\%$），WER 净降 $1.98$ 个百分点。</li>
 </ul>
-<p>工程启示：句内短气口必须低于 $\tau_2$ 以免拦腰截断语意，而规则三的硬时长上限则防止连续长演讲拖垮流式缓存与下游 LLM 响应。</p>
+<p>工程启示：句内短气口必须低于 $D_{\mathrm{ep},2}$ 以免拦腰截断语意，而规则三的硬时长上限则防止连续长演讲拖垮流式缓存与下游 LLM 响应。</p>
 <p><a id="e05-07"></a></p>
 <h4 id="e05-07-heading">E05-07：热词前缀树浅融合挽救、过偏置误触发与 TCPGen 门控</h4>
 <p><strong>题目</strong>：设词表 $\{0:\varnothing, 1:\mathrm{p}, 2:\mathrm{a}, 3:\mathrm{r}, 4:\mathrm{b}\}$、目标热词为 <code>"par"</code>（<code>[1, 2, 3]</code>）。（1）在含糊音（首帧 <code>'b'</code> $0.48$、<code>'p'</code> $0.38$）与清晰非热词音（首帧 <code>'b'</code> $0.89$、<code>'p'</code> $0.04$）上，对比 $\beta_{\mathrm{hw}} \in \{0.0, 0.5, 2.0\}$ 的前缀束搜索输出；（2）对<a class="eq-ref" href="#eq-5-12">式 (5-12)</a> TCPGen 门控，取 $p_{\mathrm{gen}} = 0.4$、基座热词概率 $0.15$ 与指针概率 $0.95$，计算最终热词概率并核验归一化。</p>
@@ -1043,11 +1164,11 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：传统 AL 存在被译文长度操纵的负延迟漏洞；统一采用 <code>LAAL</code> 才能公平比较不同同传策略的真实滞后。</p>
 <p><a id="e05-14"></a></p>
 <h4 id="e05-14-heading">E05-14：★ EMMA 无奇异点单调期望注意力与 Hibiki 延迟流时序</h4>
-<p><strong>题目</strong>：（1）给定含精确零项的 $3 \times 4$ 伯努利停止概率矩阵，三行分别为 $[0, 0.8, 0.5, 0.9]$、$[0, 0.2, 0.7, 0.9]$ 与 $[0, 0, 0.3, 0.95]$，运行<a class="eq-ref" href="#eq-5-18">式 (5-18)</a> 无除零递推，求各行期望注意力之和及期望源位置；（2）核算 Hibiki 在 $12.5\ \mathrm{Hz}$ Mimi 上的单帧时长与 $\tau_a = 2$ 帧的附加延迟。</p>
+<p><strong>题目</strong>：（1）给定含精确零项的 $3 \times 4$ 伯努利停止概率矩阵，三行分别为 $[0, 0.8, 0.5, 0.9]$、$[0, 0.2, 0.7, 0.9]$ 与 $[0, 0, 0.3, 0.95]$，运行<a class="eq-ref" href="#eq-5-18">式 (5-18)</a> 无除零递推，求各行期望注意力之和及期望源位置；（2）核算 Hibiki 在 $12.5\ \mathrm{Hz}$ Mimi 上的单帧时长与 $\Delta_{\mathrm{ac}} = 2$ 帧的附加延迟。</p>
 <p><strong>参考答案</strong>：引入辅助递推变量 $q_{i,j}$ 避免经典公式中的 $0/0$ 奇异点：</p>
 <ul>
 <li><strong>EMMA 单调分布</strong>：三行概率和依次为 $0.99$、$0.9588$ 与 $0.92103$（严格 $\le 1$，剩余质量为读至句末未停）；期望源位置依次为 $2.2828$、$3.1260$ 与 $3.7792$，严格单调向前推进。</li>
-<li><strong>Hibiki 延迟流</strong>：$12.5\ \mathrm{Hz}$ Mimi 单帧为 $1{,}000 / 12.5 = 80.0\ \mathrm{ms}$，设定 $\tau_a = 2$ 帧的语义前置带来 $2 \times 80.0 = 160.0\ \mathrm{ms}$ 的结构偏移。</li>
+<li><strong>Hibiki 延迟流</strong>：$12.5\ \mathrm{Hz}$ Mimi 单帧为 $1{,}000 / 12.5 = 80.0\ \mathrm{ms}$，设定 $\Delta_{\mathrm{ac}} = 2$ 帧的语义前置带来 $2 \times 80.0 = 160.0\ \mathrm{ms}$ 的结构偏移。</li>
 </ul>
 <p>工程启示：无除零 EMMA 保证了可微单调注意力的数值稳定，而 Hibiki 的延迟双流把同传转化为可控恒定延迟的文本–声学联合自回归。</p>
 <p><a id="e05-15"></a></p>
@@ -1061,7 +1182,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：EER 反映均衡工作点，而金融与门禁核身高度不对称，必须以低 $P_{\mathrm{tgt}}$ 的归一化 $\mathrm{minDCF}$ 作为上线硬闸门。</p>
 <p><a id="e05-16"></a></p>
 <h4 id="e05-16-heading">E05-16：★ 双说话人 PIT 置换不变损失对比固定顺序坍塌</h4>
-<p><strong>题目</strong>：在 $8$ 帧双说话人重叠片段中，说话人 0 活跃于帧 $0\text{--}4$、说话人 1 活跃于帧 $3\text{--}7$（帧 $3, 4$ 重叠）。模型对每帧活跃状态判断精准（活跃输出 $0.92$、静默输出 $0.08$），但输出通道 0 与 1 恰好互换。依据<a class="eq-ref" href="#eq-5-21">式 (5-21)</a>，计算固定顺序 BCE、PIT 最小置换 BCE、最优置换及二者损失差。</p>
+<p><strong>题目</strong>：在 $8$ 帧双说话人重叠片段中，说话人 0 活跃于帧 $0\text{–}4$、说话人 1 活跃于帧 $3\text{–}7$（帧 $3, 4$ 重叠）。模型对每帧活跃状态判断精准（活跃输出 $0.92$、静默输出 $0.08$），但输出通道 0 与 1 恰好互换。依据<a class="eq-ref" href="#eq-5-21">式 (5-21)</a>，计算固定顺序 BCE、PIT 最小置换 BCE、最优置换及二者损失差。</p>
 <p><strong>参考答案</strong>：对通道置换 $\pi \in \{(0,1), (1,0)\}$ 分别求均值二元交叉熵：</p>
 <ul>
 <li><strong>固定顺序坍塌</strong>：按原序对齐时 $16$ 个时频格中有 $12$ 个与标签完全相反（仅重叠的 $4$ 格一致），损失飙升至 $1.915142$，向正确网络回传巨大错误梯度。</li>
@@ -1070,10 +1191,10 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <p>工程启示：没有 PIT，端到端多说话人模型会在两个无序声道间反复拉扯并输出均值糊片；PIT 让网络专注分离人声而非死记通道号。</p>
 <p><a id="e05-17"></a></p>
 <h4 id="e05-17-heading">E05-17：★ DER 三项拆解与单人聚类不可突破的重叠地板</h4>
-<p><strong>题目</strong>：一段 $100$ 帧（$1.0\ \mathrm{s}$）双人会议中，说话人 0 活跃 $60$ 帧（$0\text{--}59$），说话人 1 活跃 $60$ 帧（$40\text{--}99$），中间 $20$ 帧两人同时重叠发言。分别计算：（1）理想单人聚类（每帧最多指派 1 人，如 $0\text{--}49$ 归人 0、$50\text{--}99$ 归人 1）的漏检率、混淆率与总 DER；（2）支持重叠且通道互换的 Powerset EEND 总 DER。</p>
+<p><strong>题目</strong>：一段 $100$ 帧（$1.0\ \mathrm{s}$）双人会议中，说话人 0 活跃 $60$ 帧（$0\text{–}59$），说话人 1 活跃 $60$ 帧（$40\text{–}99$），中间 $20$ 帧两人同时重叠发言。分别计算：（1）理想单人聚类（每帧最多指派 1 人，如 $0\text{–}49$ 归人 0、$50\text{–}99$ 归人 1）的漏检率、混淆率与总 DER；（2）支持重叠且通道互换的 Powerset EEND 总 DER。</p>
 <p><strong>参考答案</strong>：总参考说话人帧数为 $60 + 60 = 120$ 帧，代入 DER 定义核算：</p>
 <ul>
-<li><strong>单人聚类重叠地板</strong>：在帧 $40\text{--}59$ 两人同说时，单人聚类虽可保持 $0.0\%$ 身份混淆与 $0.0\%$ 虚警，但必漏掉其中 $1$ 人共 $20$ 帧，触及不可突破的漏检地板 $20 / 120 = 16.67\%$（总 DER $= 16.67\%$）。</li>
+<li><strong>单人聚类重叠地板</strong>：在帧 $40\text{–}59$ 两人同说时，单人聚类虽可保持 $0.0\%$ 身份混淆与 $0.0\%$ 虚警，但必漏掉其中 $1$ 人共 $20$ 帧，触及不可突破的漏检地板 $20 / 120 = 16.67\%$（总 DER $= 16.67\%$）。</li>
 <li><strong>Powerset EEND 突破上限</strong>：将重叠类直接纳入幂集分类后，经最优一对一映射即使轨道互换也可达 $0.0\%$ DER。</li>
 </ul>
 <p>工程启示：在存在频繁插话的真实会议中，继续打磨传统单人聚类的声纹嵌入无法压低漏检地板，必须切换至原生支持重叠的神经日志架构。</p>
@@ -1098,43 +1219,64 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <li>Radford, A., Kim, J. W., Xu, T., et al. (2022). <em>Robust Speech Recognition via Large-Scale Weak Supervision</em> (Whisper). <code>arXiv:2212.04356</code>.</li>
 <li>Ma, Z., Yang, G., Yang, Y., et al. (2024). <em>An Embarrassingly Simple Approach for LLM with Strong ASR Capacity</em> (SLAM-ASR). <code>arXiv:2402.08846</code>.</li>
 <li>Bai, Y., Chen, J., Chen, J., et al. (2024). <em>Seed-ASR: Understanding Diverse Speech and Contexts with LLM-based Speech Recognition</em>. <code>arXiv:2407.04675</code>.</li>
-<li>An, K., Chen, Q., Deng, C., et al. (2024). <em>Funaudiollm: Voice Understanding and Generation Foundation Models for Natural Interaction Between Humans and LLMs</em> (SenseVoice). <code>arXiv:2407.04051</code>.</li>
-<li>Xu, K.-T., Xie, F.-L., Tang, X., &amp; Hu, Y. (2025). <em>FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration</em>. <code>arXiv:2501.14350</code>.</li>
-<li>NVIDIA NeMo Team (2025). <em>Parakeet-TDT-0.6B-v3 &amp; Granary: Speech Recognition and Translation Dataset in 25 European Languages</em>. <code>arXiv:2509.14128</code>; <code>arXiv:2505.11581</code>.</li>
-<li>Alibaba Tongyi Lab (2025). <em>Fun-ASR Technical Report</em>. <code>arXiv:2509.12508</code>.</li>
-<li>Qwen Team (2026). <em>Qwen3-ASR Technical Report</em> (incl. Qwen3-ForcedAligner-0.6B). <code>arXiv:2601.21337</code>.</li>
-<li>Bain, M., Huh, J., Han, T., &amp; Zisserman, A. (2023). <em>WhisperX: Time-Accurate Speech Transcription of Long-Form Audio</em>. <code>arXiv:2303.00747</code>.</li>
-<li>Dong, L., &amp; Xu, B. (2020). <em>CIF: Continuous Integrate-and-Fire for End-to-End Speech Recognition</em>. <code>arXiv:1905.11235</code>.</li>
-<li>Jia, Y., et al. (2024). <em>SpeechLLM-XL: Scaling Streaming Speech Recognition with Decoder-Only LLMs</em>. <code>arXiv:2410.03752</code>.</li>
-<li>Sun, G., Zhang, C., &amp; Woodland, P. C. (2021). <em>Tree-Constrained Pointer Generator for End-to-End Contextual Speech Recognition</em> (TCPGen). <code>arXiv:2109.00627</code>.</li>
-<li>Kong, et al. (2025). <em>Hotword Retrieval + GRPO Contextual Biasing for LLM-ASR</em>. <code>arXiv:2512.21828</code>.</li>
-<li>Koenecke, A., Choi, A. S. G., Mei, K. X., et al. (2024). <em>Careless Whisper: Speech-to-Text Hallucination Harms</em>. ACM FAccT 2024, <code>arXiv:2402.08021</code>.</li>
-<li>Wang, et al. (2025). <em>Calm-Whisper: Reduce Whisper Hallucination on Non-Speech by Calming Crazy Heads</em>. Interspeech 2025, <code>arXiv:2505.12969</code>.</li>
-<li><em>Reducing Hallucinated Transcripts in Whisper via Hallucination Space Projection</em> (2026). <code>arXiv:2609.04561</code>.</li>
-<li>Zhang, et al. (2026). <em>DF-ASR: Dual-Form ASR with Semantics-Aware Inverse Text Normalization for Chinese Speech Recognition</em>. <code>arXiv:2609.02901</code>.</li>
-<li>Ma, M., Huang, L., Xiong, H., et al. (2019). <em>STACL: Simultaneous Translation with Implicit Anticipation and Controllable Latency using Prefix-to-Prefix Framework</em> (Wait-$k$). <code>arXiv:1810.08398</code>.</li>
-<li>Papi, S., Gaido, M., Negri, M., &amp; Turchi, M. (2022). <em>Over-Generation Cannot Be Rewarded: Length-Adaptive Average Lagging for Simultaneous Speech Translation</em> (LAAL). <code>arXiv:2206.05807</code>.</li>
-<li>Ma, X., Pino, J., Cross, J., et al. (2020). <em>Monotonic Multihead Attention</em> (MMA). <code>arXiv:1909.12406</code>; <em>Efficient Monotonic Multihead Attention</em> (EMMA, 2023). <code>arXiv:2312.04515</code>.</li>
-<li>Seamless Communication (Meta FAIR) (2023). <em>SeamlessM4T: Massively Multilingual &amp; Multimodal Machine Translation</em> (<code>arXiv:2308.11596</code>); <em>Seamless: Multilingual Expressive and Streaming Speech Translation</em> (<code>arXiv:2312.05187</code>); <em>BLASER 2.0</em> (<code>arXiv:2401.16247</code>).</li>
-<li>Zhang, S., Fang, Q., Guo, S., et al. (2024). <em>StreamSpeech: Simultaneous Speech-to-Speech Translation with Multi-task Learning</em>. ACL 2024, <code>arXiv:2406.03049</code>.</li>
-<li>Labiausse, T., Mazaré, L., Grave, E., et al. (2025). <em>High-Fidelity Simultaneous Speech-To-Speech Translation</em> (Kyutai Hibiki). <code>arXiv:2502.03382</code>.</li>
-<li>Kyutai Labs (2026). <em>Hibiki-Zero: Alignment-Free Simultaneous Speech-to-Speech Translation via Reinforcement Learning</em>. <code>arXiv:2602.11072</code>.</li>
-<li>Tan, et al. (2026). <em>SimPOTrans: Self-Adaptation for Offline-to-Simultaneous Speech Translation via RL</em>. <code>arXiv:2610.35042</code>.</li>
+<li>An, K., Chen, Q., Deng, C., et al. (2024). <em>FunAudioLLM: Voice Understanding and Generation Foundation Models for Natural Interaction Between Humans and LLMs</em> (SenseVoice). <code>arXiv:2407.04051</code>.</li>
+<li>Xu, K.-T., Xie, F.-L., Tang, X., &amp; Hu, Y. (2025). <em>FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration</em> (<code>arXiv:2501.14350</code>); Xu, K., Jia, Y., Huang, K., et al. (2026). <em>FireRedASR2S: A State-of-the-Art Industrial-Grade All-in-One Automatic Speech Recognition System</em> (<code>arXiv:2603.10420</code>).</li>
+<li>Sekoyan, M., Koluguri, N. R., Tadevosyan, N., et al. (2025). <em>Canary-1B-v2 &amp; Parakeet-TDT-0.6B-v3: Efficient and High-Performance Models for Multilingual ASR and AST</em> (<code>arXiv:2509.14128</code>); Koluguri, N. R., Sekoyan, M., Zelenfroynd, G., et al. (2025). <em>Granary: Speech Recognition and Translation Dataset in 25 European Languages</em> (<code>arXiv:2505.13404</code>).</li>
+<li>Kingsbury, B., Saon, G., Suzuki, M., et al. (2026). <em>Design of the IBM Granite 5.0 TurboCTC ASR Model</em> (<code>arXiv:2609.20104</code>); Saon, G., Dekel, A., Brooks, A., et al. (2025). <em>Granite-speech: open-source speech-aware LLMs with strong English ASR capabilities</em> (<code>arXiv:2505.08699</code>).</li>
+<li>An, K., Chen, Y., Chen, Z., et al. (Alibaba Tongyi Lab) (2025). <em>Fun-ASR Technical Report</em> (<code>arXiv:2509.12508</code>); Shi, X., Wang, X., Guo, Z., et al. (Qwen Team) (2026). <em>Qwen3-ASR Technical Report</em> (incl. Qwen3-ForcedAligner-0.6B, <code>arXiv:2601.21337</code>).</li>
+<li>Peng, Y., Tian, J., Chen, W., et al. (2024–2025). <em>OWSM v3.1</em> (<code>arXiv:2401.16658</code>), <em>OWSM-CTC</em> (<code>arXiv:2402.12654</code>), &amp; <em>OWSM v4</em> (<code>arXiv:2506.00338</code>); Meng, Y., Li, J., Lin, G., et al. (2025). <em>Dolphin: A Large-Scale Automatic Speech Recognition Model for Eastern Languages</em> (<code>arXiv:2503.20212</code>).</li>
+<li>Omnilingual ASR Team, Keren, G., Kozhevnikov, A., et al. (2025). <em>Omnilingual ASR: Open-Source Multilingual Speech Recognition for 1600+ Languages</em> (<code>arXiv:2511.09690</code>); Liu, A. H., Ehrenberg, A., Lo, A., et al. (2025–2026). <em>Voxtral</em> (<code>arXiv:2507.13264</code>) &amp; <em>Voxtral Realtime</em> (<code>arXiv:2602.11298</code>).</li>
+<li>Jeffries, N., King, E., Kudlur, M., et al. (2024–2026). <em>Moonshine</em> (<code>arXiv:2410.15608</code>) &amp; <em>Moonshine v2: Ergodic Streaming Encoder ASR for Latency-Critical Speech Applications</em> (<code>arXiv:2602.12241</code>); Peng, Z., Yu, J., Chang, Y., et al. (2026). <em>VIBEVOICE-ASR Technical Report</em> (<code>arXiv:2601.18184</code>).</li>
+<li>Bain, M., Huh, J., Han, T., &amp; Zisserman, A. (2023). <em>WhisperX: Time-Accurate Speech Transcription of Long-Form Audio</em> (<code>arXiv:2303.00747</code>); Wagner, L., Thallinger, B., &amp; Zusag, M. (2024–2026). <em>CrisperWhisper</em> (<code>arXiv:2408.16589</code>) &amp; <em>Transcription Policy as a Latent Variable</em> (<code>arXiv:2607.18934</code>).</li>
+<li>Dong, L., &amp; Xu, B. (2020). <em>CIF: Continuous Integrate-and-Fire for End-to-End Speech Recognition</em> (<code>arXiv:1905.11235</code>); Jia, J., Keren, G., Zhou, W., et al. (2024). <em>Efficient Streaming LLM for Speech Recognition</em> (SpeechLLM-XL, <code>arXiv:2410.03752</code>); Lin, Z., Fu, K., Wen, R., et al. (2026). <em>X2Streaming-ASR: wait when uncertain, emit when ready for streaming ASR</em> (<code>arXiv:2609.08672</code>).</li>
+<li>Sun, G., Zhang, C., &amp; Woodland, P. C. (2021). <em>Tree-Constrained Pointer Generator for End-to-End Contextual Speech Recognition</em> (TCPGen, <code>arXiv:2109.00627</code>); Kong, Y., Hou, J., Tang, J., et al. (2025). <em>Contextual Biasing for LLM-Based ASR with Hotword Retrieval and Reinforcement Learning</em> (<code>arXiv:2512.21828</code>).</li>
+<li>Koenecke, A., Choi, A. S. G., Mei, K. X., et al. (2024). <em>Careless Whisper: Speech-to-Text Hallucination Harms</em>. ACM FAccT 2024, <code>arXiv:2402.08021</code>; Wang, Y., Alhmoud, A., Alsahly, S., et al. (2025). <em>Calm-Whisper: Reduce Whisper Hallucination On Non-Speech By Calming Crazy Heads Down</em>. Interspeech 2025, <code>arXiv:2505.12969</code>.</li>
+<li>Abbasihafshejani, M., &amp; Jadliwala, M. (2026). <em>Reducing Hallucinated Transcripts in Whisper via Hallucination Space Projection</em> (<code>arXiv:2609.04561</code>); Zhang, F., Fu, L., Zhou, W., et al. (2026). <em>Dual-Form ASR: Semantics-Aware Inverse Text Normalization for Chinese Speech Recognition</em> (DF-ASR, <code>arXiv:2609.02901</code>).</li>
+<li>Ma, M., Huang, L., Xiong, H., et al. (2019). <em>STACL: Simultaneous Translation with Implicit Anticipation and Controllable Latency using Prefix-to-Prefix Framework</em> (Wait-$k$, <code>arXiv:1810.08398</code>); Papi, S., Gaido, M., Negri, M., &amp; Turchi, M. (2022). <em>Over-Generation Cannot Be Rewarded: Length-Adaptive Average Lagging for Simultaneous Speech Translation</em> (LAAL, <code>arXiv:2206.05807</code>).</li>
+<li>Papi, S., Turchi, M., &amp; Negri, M. (2023). <em>AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation</em> (<code>arXiv:2305.11408</code>); Papi, S., Gaido, M., Negri, M., &amp; Bentivogli, L. (2024). <em>SimulSeamless</em> (<code>arXiv:2406.14177</code>).</li>
+<li>Ma, X., Pino, J., Cross, J., et al. (2020–2023). <em>Monotonic Multihead Attention</em> (MMA, <code>arXiv:1909.12406</code>) &amp; <em>Efficient Monotonic Multihead Attention</em> (EMMA, <code>arXiv:2312.04515</code>); Ma, X., Dousti, M. J., Wang, C., et al. (2020). <em>SimulEval: An Evaluation Toolkit for Simultaneous Translation</em> (<code>arXiv:2007.16193</code>).</li>
+<li>Wang, C., Wu, A., &amp; Pino, J. (2020). <em>CoVoST 2 and Massively Multilingual Speech-to-Text Translation</em> (<code>arXiv:2007.10310</code>); Jia, Y., Ramanovich, M. T., Wang, Q., et al. (2022). <em>CVSS Corpus and Massively Multilingual Speech-to-Speech Translation</em> (<code>arXiv:2201.03713</code>); Conneau, A., Ma, M., et al. (2022–2024). <em>FLEURS</em> (<code>arXiv:2205.12446</code>) &amp; <em>FLEURS-R</em> (<code>arXiv:2408.06227</code>).</li>
+<li>Seamless Communication (Meta FAIR) (2023). <em>SeamlessM4T: Massively Multilingual &amp; Multimodal Machine Translation</em> (<code>arXiv:2308.11596</code>); <em>Seamless: Multilingual Expressive and Streaming Speech Translation</em> (<code>arXiv:2312.05187</code>); Dale, D., &amp; Costa-jussà, M. R. (2024). <em>BLASER 2.0: A Metric for Speech-to-Speech Translation</em>, Findings of EMNLP 2024, ACL Anthology <code>2024.findings-emnlp.943</code>.</li>
+<li>Zhang, S., Fang, Q., Guo, S., et al. (2024). <em>StreamSpeech: Simultaneous Speech-to-Speech Translation with Multi-task Learning</em>. ACL 2024, <code>arXiv:2406.03049</code>; Du, Y., Pan, Y., Ma, Z., et al. (2024). <em>Making LLMs Better Many-to-Many Speech-to-Text Translators with Curriculum Learning</em> (v1: <em>CoT-ST: Enhancing LLM-based Speech Translation with Multimodal Chain-of-Thought</em>, <code>arXiv:2409.19510</code>); Hu, K., Chen, Z., Yang, C.-H. H., et al. (2024). <em>Chain-of-Thought Prompting for Speech Translation</em> (<code>arXiv:2409.11538</code>).</li>
+<li>Labiausse, T., Mazaré, L., Grave, E., et al. (2025). <em>High-Fidelity Simultaneous Speech-To-Speech Translation</em> (Kyutai Hibiki, <code>arXiv:2502.03382</code>); Labiausse, T., Fabre, R., Estève, Y., et al. (2026). <em>Simultaneous Speech-to-Speech Translation Without Aligned Data</em> (Hibiki-Zero, <code>arXiv:2602.11072</code>).</li>
+<li>Cheng, S., Bao, Y., Huang, Z., et al. (2025). <em>Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice</em> (<code>arXiv:2507.17527</code>); Tan, H., Ouchi, H., &amp; Sakti, S. (2026). <em>SimPOTrans: Self-Adaptation for Offline-to-Simultaneous Speech Translation via Reinforcement Learning</em> (<code>arXiv:2610.35042</code>).</li>
+<li>Tam, D., Lakew, S. M., Virkar, Y., Mathur, P., &amp; Federico, M. (2021). <em>Isochrony-Aware Neural Machine Translation for Automatic Dubbing</em> (<code>arXiv:2112.08548</code>); Lakew, S. M., et al. (2021). <em>Isometric MT</em> (<code>arXiv:2112.08682</code>); Chronopoulou, A., Thompson, B., Mathur, P., et al. (2023). <em>Jointly Optimizing Translations and Speech Timing to Improve Isochrony in Automatic Dubbing</em> (<code>arXiv:2302.12979</code>).</li>
 <li>Deng, J., Guo, J., Xue, N., &amp; Zafeiriou, S. (2019). <em>ArcFace: Additive Angular Margin Loss for Deep Face Recognition</em> (AAM-Softmax). <code>arXiv:1801.07698</code>.</li>
 <li>Desplanques, B., Thienpondt, J., &amp; Demuynck, K. (2020). <em>ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification</em>. <code>arXiv:2005.07143</code>.</li>
 <li>Chen, S., Wang, C., Chen, Z., et al. (2022). <em>WavLM: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing</em>. <code>arXiv:2110.13900</code>.</li>
 <li>Wang, H., Liang, C., Wang, S., et al. (2023). <em>WeSpeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit</em>. <code>arXiv:2210.17016</code>.</li>
-<li>Fujita, Y., Kanda, N., Horiguchi, S., et al. (2019). <em>End-to-End Neural Speaker Diarization with Permutation-Free Objectives</em> (EEND). <code>arXiv:1909.06249</code>.</li>
-<li>Bredin, H., Yin, R., Coria, J. M., et al. (2020). <em>pyannote.audio: Neural Building Blocks for Speaker Diarization</em>. <code>arXiv:1911.01262</code>; Han, J., et al. (2026). <em>DiariZen</em>. <code>arXiv:2604.21507</code>.</li>
-<li>Park, T. J., et al. (2024). <em>Sortformer: Seamless Integration of Speaker Diarization and ASR by Bridging Timestamp Tokens and Speaker Tokens</em>. <code>arXiv:2409.06656</code>.</li>
-<li>Wang, Q., Huang, Y., Zhao, G., et al. (2024). <em>DiarizationLM: Language Models as Post-Processors for Speaker Diarization</em>. <code>arXiv:2401.03506</code>; <em>SpeakerLM</em> (2025). <code>arXiv:2508.06372</code>.</li>
+<li>Fujita, Y., Kanda, N., Horiguchi, S., et al. (2019). <em>End-to-End Neural Speaker Diarization with Permutation-Free Objectives</em> (EEND, <code>arXiv:1909.05952</code>) &amp; <em>End-to-End Neural Speaker Diarization with Self-attention</em> (SA-EEND, <code>arXiv:1909.06247</code>).</li>
+<li>Bredin, H., Yin, R., Coria, J. M., et al. (2020). <em>pyannote.audio: neural building blocks for speaker diarization</em> (<code>arXiv:1911.01255</code>); Han, J., Landini, F., Rohdin, J., et al. (2025). <em>Leveraging Self-Supervised Learning for Speaker Diarization</em> (DiariZen, ICASSP 2025, <code>arXiv:2409.09408</code>).</li>
+<li>Park, T. J., Medennikov, I., Dhawan, K., et al. (2024). <em>Sortformer: A Novel Approach for Permutation-Resolved Speaker Supervision in Speech-to-Text Systems</em> (<code>arXiv:2409.06656</code>); Medennikov, I., Park, T. J., Wang, W., et al. (2025). <em>Streaming Sortformer: Speaker Cache-Based Online Speaker Diarization with Arrival-Time Ordering</em> (<code>arXiv:2507.18446</code>).</li>
+<li>Wang, Q., Huang, Y., Zhao, G., et al. (2024). <em>DiarizationLM: Language Models as Post-Processors for Speaker Diarization</em> (<code>arXiv:2401.03506</code>); Yin, H., Chen, Y., Deng, C., et al. (2025). <em>SpeakerLM: End-to-End Versatile Speaker Diarization and Recognition with Multimodal Large Language Models</em> (<code>arXiv:2508.06372</code>).</li>
 <li>Kanda, N., Gaur, Y., Wang, X., Meng, Z., &amp; Yoshioka, T. (2020). <em>Serialized Output Training for End-to-End Overlapped Speech Recognition</em> (SOT). <code>arXiv:2003.12687</code>.</li>
 <li>von Neumann, T., Boeddeker, C., Kinoshita, K., et al. (2023). <em>MeetEval: A Toolkit for Computation of Word Error Rates for Meeting Transcription Systems</em>. <code>arXiv:2307.11394</code>.</li>
+<li>Ma, Z., Yang, G., Chen, W., et al. (2026). <em>SLAM-LLM: A Modular, Open-Source Multimodal Large Language Model Framework and Best Practice for Speech, Language, Audio and Music Processing</em>. <code>arXiv:2601.09385</code>.</li>
+<li>An, K., Zheng, H., Ou, Z., et al. (2022). <em>CUSIDE: Chunking, Simulating Future Context and Decoding for Streaming ASR</em>. <code>arXiv:2203.16758</code>.</li>
+<li>Xie, Y., Song, J., Qiu, G., et al. (2026). <em>NIM4-ASR: Towards Efficient, Robust, and Customizable Real-Time LLM-Based ASR</em>. <code>arXiv:2604.18105</code>.</li>
+<li>Wan, G., Zhang, W., Zhang, J.-X., et al. (2026). <em>Streaming Speech Recognition with Decoder-Only Large Language Models and Latency Optimization</em>. <code>arXiv:2601.22779</code>.</li>
+<li>Takagi, T., Washizaki, K., Kojima, A., et al. (2026). <em>Factorized Delayed Streams Modeling for LLM-based Streaming ASR</em>. <code>arXiv:2610.04333</code>.</li>
+<li>Pundak, G., Sainath, T. N., Prabhavalkar, R., et al. (2018). <em>Deep context: end-to-end contextual speech recognition</em>. <code>arXiv:1808.02480</code>.</li>
+<li>Sun, G., Zhang, C., &amp; Woodland, P. C. (2022). <em>Tree-constrained Pointer Generator with Graph Neural Network Encodings for Contextual Speech Recognition</em>. <code>arXiv:2207.00857</code>.</li>
+<li>Tsai, K.-C., Lo, T.-H., Sun, Y.-T., &amp; Chen, B. (2026). <em>Contextual Biasing for Streaming ASR via CTC-based Word Spotting</em>. <code>arXiv:2605.18222</code>.</li>
+<li>Aparin, G., Popov, V., Sadekova, T., &amp; Yermekova, A. (2026). <em>Whisper Hallucination Detection and Mitigation via Hidden Representation Steering and Sparse AutoEncoders</em>. <code>arXiv:2606.07473</code>.</li>
+<li>Hoang, K. A., Le, K., Nguyen, B., et al. (2026). <em>Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy</em>. <code>arXiv:2610.19492</code>.</li>
+<li>Cao, X., Fan, Z., Svendsen, T., &amp; Salvi, G. (2025). <em>Segmentation-free Goodness of Pronunciation</em>. <code>arXiv:2507.16838</code>.</li>
+<li>Rubenstein, P. K., Asawaroengchai, C., Nguyen, D. D., et al. (2023). <em>AudioPaLM: A Large Language Model That Can Speak and Listen</em>. <code>arXiv:2306.12925</code>.</li>
+<li>Elbayad, M., Besacier, L., &amp; Verbeek, J. (2020). <em>Efficient Wait-k Models for Simultaneous Machine Translation</em>. <code>arXiv:2005.08595</code>.</li>
+<li>Zhao, L., Fan, K., Luo, W., et al. (2023). <em>Adaptive Policy with Wait-$k$ Model for Simultaneous Translation</em>. <code>arXiv:2310.14853</code>.</li>
+<li>Zhang, X., Zhang, X., Peng, K., et al. (2025). <em>Vevo: Controllable Zero-Shot Voice Imitation with Self-Supervised Disentanglement</em>. <code>arXiv:2502.07243</code>.</li>
+<li>Fan, Z., Dong, L., Zhang, J., et al. (2024). <em>SA-SOT: Speaker-Aware Serialized Output Training for Multi-Talker ASR</em>. <code>arXiv:2403.02010</code>.</li>
+<li>Shi, M., Jin, Z., Xu, Y., et al. (2024). <em>Advancing Multi-talker ASR Performance with Large Language Models</em>. <code>arXiv:2408.17431</code>.</li>
+<li>Xu, A., Feng, T., &amp; Narayanan, S. (2025). <em>Joint ASR and Speaker Role Tagging with Serialized Output Training</em>. <code>arXiv:2506.10349</code>.</li>
+<li>Shi, H., Fujita, Y., Mizumoto, T., et al. (2025). <em>Serialized Output Prompting for Large Language Model-based Multi-Talker Speech Recognition</em>. <code>arXiv:2509.04488</code>.</li>
+<li>von Neumann, T., Boeddeker, C., Delcroix, M., &amp; Haeb-Umbach, R. (2025). <em>Word Error Rate Definitions and Algorithms for Long-Form Multi-talker Speech Recognition</em>. <code>arXiv:2508.02112</code>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="04_multistream-omni-architectures.html">← 第 4 章 · 多流自回归与全模态主干架构</a><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声 →</a></nav>
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
     </footer>
   </main>
 </div>
@@ -1144,6 +1286,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1176,11 +1320,11 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1191,6 +1335,44 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1225,12 +1407,19 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1249,12 +1438,23 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1272,6 +1472,60 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1281,9 +1535,11 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1323,7 +1579,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1364,21 +1620,48 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1398,5 +1681,240 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 </script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

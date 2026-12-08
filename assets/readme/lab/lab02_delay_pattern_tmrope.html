@@ -50,21 +50,24 @@
   output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.89rem; font-variant-numeric:tabular-nums; }
   .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.75rem; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; }
-  canvas { width:100%; height:260px; display:block; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; min-width:0; }
+  .canvas-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:900 / 275; }
   .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.5rem; }
   .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.8rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
   .cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; margin-top:.65rem; }
   .cmp-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.72rem .85rem; }
   .cmp-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
   .cmp-card .k { font-size:.8rem; color:var(--muted); margin:0; }
-  .cmp-card .v { font-size:1.18rem; font-weight:750; font-family:ui-monospace,monospace; margin:.2rem 0; color:var(--ink); }
+  .cmp-card .v { font-size:clamp(.96rem,1.45vw,1.1rem); font-weight:750; font-family:ui-monospace,monospace; margin:.2rem 0; color:var(--ink); }
+  .cmp-card .nowrap { white-space:nowrap; }
   .cmp-card.danger .v { color:var(--b); }
   .cmp-card .d { font-size:.8rem; color:var(--muted); margin:0; }
   details { margin-top:.75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.6rem .9rem; font-size:.89rem; }
   summary { cursor:pointer; font-weight:650; color:var(--a); }
   code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:#EFECE4; padding:.08rem .32rem; border-radius:.22rem; }
   @media (max-width:780px) { .grid-two { grid-template-columns:1fr; } .cmp-grid { grid-template-columns:1fr; } .metric-row { grid-template-columns:7.5rem 1fr 6.2rem; } }
+  @media (max-width:640px) { .canvas-scroll canvas { min-width:620px; width:100%; height:auto; } }
 </style>
 </head>
 <body>
@@ -146,23 +149,25 @@
     </div>
     <p id="vizSubtitle" class="sub" data-i18n="vizDesc">下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：蓝色/青色格为已发射历史词元，砖红色边框为当前自回归步，虚线箭头表示同帧码本的因果依赖关系。</p>
     <div class="viz-wrap">
-      <canvas id="gridCanvas" width="900" height="275" role="img" aria-labelledby="viz-h"></canvas>
+      <div class="canvas-scroll">
+        <canvas id="gridCanvas" width="900" height="275" role="img" aria-labelledby="viz-h"></canvas>
+      </div>
     </div>
 
     <div class="cmp-grid" id="cmpGrid">
       <div class="cmp-card" id="card30">
         <p class="k" data-i18n="c30Title">30 s 基准（当前模式）</p>
-        <p class="v" id="c30Val">382 步 · 47.8 MiB</p>
+        <p class="v" id="c30Val">382&nbsp;步 · 47.8&nbsp;MiB</p>
         <p class="d" id="c30Desc">12.5 Hz × 8 码本 · 32L GQA-8 BF16</p>
       </div>
       <div class="cmp-card" id="card600">
         <p class="k" data-i18n="c600Title">10 min 扩展（当前模式）</p>
-        <p class="v" id="c600Val">7,507 步 · 938 MiB</p>
+        <p class="v" id="c600Val">7,507&nbsp;步 · 938.4&nbsp;MiB</p>
         <p class="d" id="c600Desc">仍在 32k 上下文内，单卡轻松容纳</p>
       </div>
       <div class="cmp-card danger" id="cardCe">
         <p class="k" data-i18n="cCeTitle">反例对比：75 Hz × 8 展平 (10 min)</p>
-        <p class="v" id="cCeVal">360,000 步 · 43.9 GiB</p>
+        <p class="v" id="cCeVal">360,000&nbsp;步 · 43.95&nbsp;GiB</p>
         <p class="d" id="cCeDesc">相对 30 s 注意力膨胀 400×，相对 12.5 Hz 膨胀 2,304×！</p>
       </div>
     </div>
@@ -350,8 +355,8 @@ const Lab2 = (function () {
   };
 
   function fmtMem(mib) {
-    if (mib >= 1024) return `${(mib / 1024).toFixed(2)} GiB`;
-    return `${mib.toFixed(1)} MiB`;
+    if (mib >= 1024) return `${(mib / 1024).toFixed(2)}\u00A0GiB`;
+    return `${mib.toFixed(1)}\u00A0MiB`;
   }
 
   function drawCanvas(metrics) {
@@ -625,15 +630,17 @@ const Lab2 = (function () {
         : `Step ${state.step + 1} / ${m.previewMaxStep}`;
 
     // Comparison cards
-    document.getElementById("c30Val").textContent = `${m30.steps.toLocaleString()} ${zh ? "步" : "st"} · ${fmtMem(m30.kvMiB)}`;
+    const fmtCard = (steps, mib) =>
+      `<span class="nowrap">${steps.toLocaleString()} ${zh ? "步" : "st"}</span> · <span class="nowrap">${fmtMem(mib)}</span>`;
+    document.getElementById("c30Val").innerHTML = fmtCard(m30.steps, m30.kvMiB);
     document.getElementById("c30Desc").textContent = zh ? `32L GQA-8 BF16（0.125 MiB/步）` : `32L GQA-8 BF16 (0.125 MiB/step)`;
 
-    document.getElementById("c600Val").textContent = `${m600.steps.toLocaleString()} ${zh ? "步" : "st"} · ${fmtMem(m600.kvMiB)}`;
+    document.getElementById("c600Val").innerHTML = fmtCard(m600.steps, m600.kvMiB);
     document.getElementById("c600Desc").textContent = zh
       ? (m600.steps <= 32768 ? "仍在 32k 上下文内，单卡轻松容纳" : "超过 32k 上下文，需长窗口或混合线性注意力")
       : (m600.steps <= 32768 ? "Fits cleanly inside 32k context on 1 GPU" : "Exceeds 32k context — requires long-ctx or hybrid attn");
 
-    document.getElementById("cCeVal").textContent = `${mCe600.steps.toLocaleString()} ${zh ? "步" : "st"} · ${fmtMem(mCe600.kvMiB)}`;
+    document.getElementById("cCeVal").innerHTML = fmtCard(mCe600.steps, mCe600.kvMiB);
     document.getElementById("cCeDesc").textContent = zh
       ? `若为 32 头 MHA 则 KV 达 ${mCe600.kvMhaGiB.toFixed(1)} GiB（击穿 80 GB 显存），注意力放大 2,304×！`
       : `Under 32-head MHA KV hits ${mCe600.kvMhaGiB.toFixed(1)} GiB (OOMs 80 GB GPU); 2,304× attention FLOPs!`;

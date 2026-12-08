@@ -209,8 +209,8 @@ def run_all_experiments() -> dict[str, dict]:
     # E03-09: Implicit quantizers FSQ (S3 / X-Codec2 / NeuCodec / Stable), LFQ & BSQ error bound
     s3_levels = [3] * 8
     xcodec2_levels = [4] * 8
-    neucodec_levels = [8, 8, 8, 8, 4, 4]
-    z_fsq_neu = rng.standard_normal((32, 6)) * 1.4
+    neucodec_levels = [4] * 8
+    z_fsq_neu = rng.standard_normal((32, 8)) * 1.4
     fsq_neu = fsq_encode_decode(z_fsq_neu, neucodec_levels)
     roundtrip_err = float(
         np.max(np.abs(fsq_indices_to_codes(fsq_neu["token_ids"], neucodec_levels) - fsq_neu["codes"]))
@@ -221,7 +221,9 @@ def run_all_experiments() -> dict[str, dict]:
     out["E03-09"] = {
         "s3_vocab": int(np.prod(s3_levels)),
         "xcodec2_vocab": int(np.prod(xcodec2_levels)),
+        "neucodec_levels": neucodec_levels,
         "neucodec_vocab": int(fsq_neu["vocab_size"]),
+        "neucodec_bits_per_frame": round(math.log2(int(fsq_neu["vocab_size"])), 2),
         "neucodec_bps_50hz": round(codec_bitrate_bps(50.0, [int(fsq_neu["vocab_size"])]), 2),
         "fsq_roundtrip_err": roundtrip_err,
         "bsq_d13_max_sq_err": round(float(bsq_res["max_sq_error"]), 6),

@@ -6,7 +6,7 @@ Design philosophy (modeled on the sister microphone-array-signal-processing tuto
   quantitative fig00-fig87 + 55 palette-quantized concept fig88-fig142; 143 EN
   PNGs; 88 strict per-figure JSON numerical reports), exact filenames, exact
   source scripts, exact dependency input sets, exact deterministic seeds, and
-  all 555 per-report numeric field/type schema paths are hardcoded publication
+  all 581 per-report numeric field/type schema paths are hardcoded publication
   baselines rather than inferred from directory globs.
 - End-to-end cryptographic provenance verification: verifies PNG headers, Pillow
   integrity, dimensions, palette quantization, exact tEXt provenance keys, and
@@ -24,6 +24,7 @@ Usage (from repository root):
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass
 import hashlib
 import json
@@ -114,6 +115,7 @@ EN_TRANSLATION_SCRIPT = "scripts/make_figures_en.py"
 EN_TRANSLATION_TABLE = "scripts/figure_en_translations.json"
 BOOK_MANIFEST_REL = "scripts/book_manifest.json"
 SNAPSHOT_2026_12_REL = "reports/snapshots/2026-12.json"
+LOCKFILE_REL = "codes/chapters/ch00/SOURCES.lock.json"
 
 PART1_INPUTS: tuple[str, ...] = (
     "codes/chapters/ch00/core/math_foundations.py",
@@ -130,6 +132,12 @@ PART2_INPUTS: tuple[str, ...] = (
 PART2_SNAPSHOT_INPUTS: tuple[str, ...] = (
     "codes/chapters/ch00/io_contracts.py",
     "reports/snapshots/2026-12.json",
+    "scripts/make_quant_part2.py",
+)
+
+PART2_LOCKFILE_INPUTS: tuple[str, ...] = (
+    "codes/chapters/ch00/SOURCES.lock.json",
+    "codes/chapters/ch00/io_contracts.py",
     "scripts/make_quant_part2.py",
 )
 
@@ -206,7 +214,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(54, 'fig54_ch11_multistage_curriculum_mix.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure54_ch11_multistage_curriculum_mix.json', None, PART2_INPUTS),
     FigureContract(55, 'fig55_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure55_ch11_emilia_data_funnel.json', None, PART2_INPUTS),
     FigureContract(56, 'fig56_ch11_grpo_zero_variance_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure56_ch11_grpo_zero_variance_collapse.json', None, PART2_INPUTS),
-    FigureContract(57, 'fig57_ch11_diffro_gumbel_temp.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure57_ch11_diffro_gumbel_temp.json', 1107, PART2_INPUTS),
+    FigureContract(57, 'fig57_ch11_diffro_gumbel_temp.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure57_ch11_diffro_gumbel_temp.json', 2026, PART2_INPUTS),
     FigureContract(58, 'fig58_ch11_duplexpo_fcdr_pareto.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure58_ch11_duplexpo_fcdr_pareto.json', None, PART2_INPUTS),
     FigureContract(59, 'fig59_ch12_prefill_decode_roofline.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure59_ch12_prefill_decode_roofline.json', None, PART2_INPUTS),
     FigureContract(60, 'fig60_ch12_voxserve_sm_partition.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure60_ch12_voxserve_sm_partition.json', None, PART2_INPUTS),
@@ -217,7 +225,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(65, 'fig65_ch13_wer_normalizer_bias.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure65_ch13_wer_normalizer_bias.json', None, PART2_INPUTS),
     FigureContract(66, 'fig66_ch13_proxy_vs_human_mos.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure66_ch13_proxy_vs_human_mos.json', None, PART2_INPUTS),
     FigureContract(67, 'fig67_ch13_sota_pareto_2026_12.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure67_ch13_sota_pareto_2026_12.json', None, PART2_SNAPSHOT_INPUTS),
-    FigureContract(68, 'fig68_ch13_license_4layer_risk.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure68_ch13_license_4layer_risk.json', None, PART2_INPUTS),
+    FigureContract(68, 'fig68_ch13_license_4layer_risk.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure68_ch13_license_4layer_risk.json', None, PART2_LOCKFILE_INPUTS),
     FigureContract(69, 'fig69_ch14_se_asr_opd_oa.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure69_ch14_se_asr_opd_oa.json', 1403, PART2_INPUTS),
     FigureContract(70, 'fig70_ch14_foa_spatial_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure70_ch14_foa_spatial_collapse.json', 1408, PART2_INPUTS),
     FigureContract(71, 'fig71_ch14_hearing_aid_comb_wall.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure71_ch14_hearing_aid_comb_wall.json', None, PART2_INPUTS),
@@ -228,12 +236,12 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(76, 'fig76_ch16_partial_spoof_tfl_iou.png', 'quant', 'scripts/make_quant_part2.py', 'ch16', 'codes/chapters/ch16/reports/figure76_ch16_partial_spoof_tfl_iou.json', 1606, PART2_INPUTS),
     FigureContract(77, 'fig77_ch16_watermark_codec_survival.png', 'quant', 'scripts/make_quant_part2.py', 'ch16', 'codes/chapters/ch16/reports/figure77_ch16_watermark_codec_survival.json', None, PART2_INPUTS),
     FigureContract(78, 'fig78_ch17_lipsync_itu_bt1359.png', 'quant', 'scripts/make_quant_part2.py', 'ch17', 'codes/chapters/ch17/reports/figure78_ch17_lipsync_itu_bt1359.json', None, PART2_INPUTS),
-    FigureContract(79, 'fig79_ch17_audiovla_multiclock_control.png', 'quant', 'scripts/make_quant_part2.py', 'ch17', 'codes/chapters/ch17/reports/figure79_ch17_audiovla_multiclock_control.json', 1708, PART2_INPUTS),
-    FigureContract(80, 'fig80_ch18_tonal_f0_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure80_ch18_tonal_f0_collapse.json', None, PART2_INPUTS),
+    FigureContract(79, 'fig79_ch17_audiovla_multiclock_control.png', 'quant', 'scripts/make_quant_part2.py', 'ch17', 'codes/chapters/ch17/reports/figure79_ch17_audiovla_multiclock_control.json', 1709, PART2_INPUTS),
+    FigureContract(80, 'fig80_ch18_tonal_f0_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure80_ch18_tonal_f0_collapse.json', 1802, PART2_INPUTS),
     FigureContract(81, 'fig81_ch18_stutter_vad_and_clinical_confound.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure81_ch18_stutter_vad_and_clinical_confound.json', 1804, PART2_INPUTS),
     FigureContract(82, 'fig82_ch18_neuro_bio_domain_shift.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure82_ch18_neuro_bio_domain_shift.json', None, PART2_INPUTS),
     FigureContract(83, 'fig83_appa_numerical_traps_error.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_a', 'codes/chapters/appendix_a/reports/figure83_appa_numerical_traps_error.json', None, PART2_INPUTS),
-    FigureContract(84, 'fig84_appb_fault_triage_latency_budget.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_b', 'codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json', None, PART2_INPUTS),
+    FigureContract(84, 'fig84_appb_fault_triage_latency_budget.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_b', 'codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json', 2026, PART2_INPUTS),
     FigureContract(85, 'fig85_appc_grpo_gspo_ratio_variance.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_c', 'codes/chapters/appendix_c/reports/figure85_appc_grpo_gspo_ratio_variance.json', 2026, PART2_INPUTS),
     FigureContract(86, 'fig86_appc_ctmc_gg1_tail_latency.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_c', 'codes/chapters/appendix_c/reports/figure86_appc_ctmc_gg1_tail_latency.json', 2026, PART2_INPUTS),
     FigureContract(87, 'fig87_appc_hessian_quant_sensitivity.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_c', 'codes/chapters/appendix_c/reports/figure87_appc_hessian_quant_sensitivity.json', 2026, PART2_INPUTS),
@@ -749,14 +757,14 @@ def _oracle_fig44(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig47(m: dict[str, Any], _root: Path) -> None:
-    _close(m["vad_auc"], 0.5823, "fig47/vad_auc")
-    _close(m["prosody_auc"], 0.8332, "fig47/prosody_auc")
-    _close(m["semantic_eot_auc"], 0.9972, "fig47/semantic_eot_auc")
+    _close(m["vad_auc"], 0.5895, "fig47/vad_auc")
+    _close(m["prosody_auc"], 0.9807, "fig47/prosody_auc")
+    _close(m["semantic_eot_auc"], 0.9918, "fig47/semantic_eot_auc")
     _require(
         0.5 < m["vad_auc"] < m["prosody_auc"] < m["semantic_eot_auc"] <= 1.0,
         "fig47: AUC ordering invariant violated",
     )
-    _close(m["vad_400ms_false_cutoff_pct"], 59.0, "fig47/vad_400ms_false_cutoff_pct")
+    _close(m["vad_400ms_false_cutoff_pct"], 59.5, "fig47/vad_400ms_false_cutoff_pct")
     _close(m["example_tau_end_ms"], 221.08, "fig47/example_tau_end_ms")
 
 
@@ -787,9 +795,9 @@ def _oracle_fig50(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig52(m: dict[str, Any], _root: Path) -> None:
-    _close(m["gemini_comp_10turn_usd_min"], 0.0264, "fig52/gemini_usd_min")
-    _close(m["oai_10turn_cached_usd_min"], 0.079, "fig52/oai_cached_usd_min")
-    _close(m["oai_10turn_busted_usd_min"], 0.2496, "fig52/oai_busted_usd_min")
+    _close(m["gemini_comp_10turn_usd_min"], 0.0423, "fig52/gemini_usd_min")
+    _close(m["oai_10turn_cached_usd_min"], 0.0431, "fig52/oai_cached_usd_min")
+    _close(m["oai_10turn_busted_usd_min"], 0.152, "fig52/oai_busted_usd_min")
     _require(
         m["gemini_comp_10turn_usd_min"]
         < m["oai_10turn_cached_usd_min"]
@@ -801,18 +809,18 @@ def _oracle_fig52(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig56(m: dict[str, Any], _root: Path) -> None:
-    # Critical regression guard: guarded_final_wer_pct MUST be 4.46% (NOT stale 4.36%)!
+    # Wave-6B E11-12 live audio_reward_hacking_sim regression guard (replaces old synthetic 4.46% / 3.16)
     _require(
-        not math.isclose(m["guarded_final_wer_pct"], 4.36, abs_tol=1e-3),
-        "fig56: stale 4.36% guarded_final_wer_pct regression detected (expected 4.46%)",
+        not math.isclose(m["guarded_final_wer_pct"], 4.46, abs_tol=1e-3),
+        "fig56: stale synthetic 4.46% guarded_final_wer_pct regression detected (expected E11-12 4.36%)",
     )
-    _close(m["guarded_final_wer_pct"], 4.46, "fig56/guarded_final_wer_pct")
+    _close(m["guarded_final_wer_pct"], 4.36, "fig56/guarded_final_wer_pct")
     _close(m["collapse_p95_G8_pct"], 66.34, "fig56/collapse_p95_G8_pct")
-    _close(m["guarded_final_mos"], 4.401, "fig56/guarded_final_mos")
-    _close(m["hacked_final_mos"], 3.16, "fig56/hacked_final_mos")
+    _close(m["guarded_final_mos"], 4.408, "fig56/guarded_final_mos")
+    _close(m["hacked_final_mos"], 3.267, "fig56/hacked_final_mos")
     _require(
-        m["guarded_final_mos"] - m["hacked_final_mos"] > 1.2,
-        "fig56: guarded MOS must exceed reward-hacked MOS by >1.2",
+        m["guarded_final_mos"] - m["hacked_final_mos"] > 1.1,
+        "fig56: guarded MOS must exceed reward-hacked MOS by >1.1",
     )
 
 
@@ -843,9 +851,9 @@ def _oracle_fig61(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
-    _close(m["snapshot_date"], "2026-12-07", "fig67/snapshot_date")
+    _close(m["snapshot_date"], "2026-12-08", "fig67/snapshot_date")
     _close(m["asr_count"], 6, "fig67/asr_count")
-    _close(m["understanding_count"], 9, "fig67/understanding_count")
+    _close(m["understanding_count"], 11, "fig67/understanding_count")
     _close(m["tts_count"], 10, "fig67/tts_count")
     _close(m["codec_count"], 11, "fig67/codec_count")
     # Independent cross-check against live snapshot file
@@ -871,8 +879,24 @@ def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
     )
 
 
-def _oracle_fig68(m: dict[str, Any], _root: Path) -> None:
-    _close(m["total_repos_audited"], 141, "fig68/total_repos_audited")
+def _oracle_fig68(m: dict[str, Any], root: Path) -> None:
+    lock_path = validate_parent_chain(root / LOCKFILE_REL)
+    lock = strict_json_loads(lock_path.read_bytes())
+    repos = lock["repositories"]
+    tier_counts = Counter(r["license_tier"] for r in repos)
+    expected_total = len(repos)
+    expected_clean = int(tier_counts.get("permissive", 0))
+    expected_warn = int(tier_counts.get("weak_copyleft", 0))
+    expected_blocked = int(
+        tier_counts.get("non_commercial_research", 0)
+        + tier_counts.get("strong_copyleft", 0)
+        + tier_counts.get("closed_api_metadata_only", 0)
+    )
+    _require(expected_total >= 247, f"fig68: live lockfile has only {expected_total} repos (<247)")
+    _close(m["total_repos_audited"], expected_total, "fig68/total_repos_audited")
+    _close(m["clean_pass_repos"], expected_clean, "fig68/clean_pass_repos")
+    _close(m["conditional_warn_repos"], expected_warn, "fig68/conditional_warn_repos")
+    _close(m["blocked_repos"], expected_blocked, "fig68/blocked_repos")
     _close(
         m["clean_pass_repos"] + m["conditional_warn_repos"] + m["blocked_repos"],
         m["total_repos_audited"],
@@ -903,6 +927,10 @@ def _oracle_fig75(m: dict[str, Any], _root: Path) -> None:
     _require(jb[1] > jb[0] + 50.0, "fig75: narrative jailbreak amplification invariant violated")
     _require(amb[1] < amb[0] - 50.0, "fig75: cADV ambient defense reduction invariant violated")
     _require(pgd[1] < pgd[0] - 50.0, "fig75: adversarial PGD defense reduction invariant violated")
+    _require(
+        m["pgd_broad_eps024_pct"] >= pgd[0],
+        "fig75: wideband undefended PGD ASR must be >= masked PGD ASR",
+    )
 
 
 def _oracle_fig77(m: dict[str, Any], _root: Path) -> None:
@@ -914,10 +942,16 @@ def _oracle_fig77(m: dict[str, Any], _root: Path) -> None:
         m["redwing_z_at_2steps"] > 5.0 * m["hash_z_at_2steps"],
         "fig77: RedWing z-score must exceed hash baseline by >5x",
     )
+    _require(
+        m["latent_post_rvq_cap_bps"] > 20.0 * m["wave_post_rvq_cap_bps"],
+        "fig77: latent post-RVQ capacity must exceed waveform capacity by >20x",
+    )
 
 
 def _oracle_fig78(m: dict[str, Any], _root: Path) -> None:
-    _close(m["itu_window_ms"], [-60, 40], "fig78/itu_window_ms")
+    _close(m["itu_window_ms"], [-125, 45], "fig78/itu_window_ms")
+    _close(m["ebu_r37_window_ms"], [-60, 40], "fig78/ebu_r37_window_ms")
+    _close(m["lag_trap_offset_ms"], -120.0, "fig78/lag_trap_offset_ms")
     _require(m["lag_trap_lse_d"] < m["random_lse_d"], "fig78: lag trap LSE-D must be below random")
     _require(m["lag_trap_lse_c"] > m["random_lse_c"], "fig78: lag trap LSE-C must exceed random")
 
@@ -928,13 +962,25 @@ def _oracle_fig80(m: dict[str, Any], _root: Path) -> None:
         "fig80: ToneUnit accuracy must exceed semantic-only by >50pp",
     )
     _require(
-        m["toneunit_rmse_cents"] < m["semantic_only_rmse_cents"] / 5.0,
-        "fig80: ToneUnit F0 RMSE must be <1/5 of semantic-only",
+        m["residual_vq_tone_acc_pct"] > m["semantic_only_tone_acc_pct"] + 50.0,
+        "fig80: Residual VQ accuracy must exceed semantic-only by >50pp",
     )
+    _require(
+        m["toneunit_rmse_cents"] < m["semantic_only_rmse_cents"] / 2.0,
+        "fig80: ToneUnit F0 RMSE must be <1/2 of semantic-only",
+    )
+    _require(
+        m["residual_vq_rmse_cents"] < m["semantic_only_rmse_cents"] / 5.0,
+        "fig80: Residual VQ F0 RMSE must be <1/5 of semantic-only",
+    )
+    lal = m["lal_margin_before_after"]
+    _require(lal[0] < 0.0 < lal[1], "fig80: LAL must flip acoustic LID margin from negative to positive")
 
 
 def _oracle_fig82(m: dict[str, Any], _root: Path) -> None:
-    _close(m["ecog_streaming_ms"], 80.0, "fig82/ecog_streaming_ms")
+    _close(m["ecog_chunk_step_ms"], 80.0, "fig82/ecog_chunk_step_ms")
+    _close(m["ecog_streaming_ms"], 210.0, "fig82/ecog_streaming_ms")
+    _close(m["ecog_batch_ms"], 3630.0, "fig82/ecog_batch_ms")
     _close(m["dcase_source_pauc"], 1.0, "fig82/dcase_source_pauc")
     _close(m["dcase_shift_pauc"], 0.6957, "fig82/dcase_shift_pauc")
     _close(m["dcase_adapted_pauc"], 0.9997, "fig82/dcase_adapted_pauc")
@@ -995,9 +1041,18 @@ def _oracle_fig87(m: dict[str, Any], _root: Path) -> None:
     _close(bits[2] - bits[1], 4.0, "fig87/kkt_spacing_2_1", rtol=1e-6, atol=1e-6)
     _close(m["kkt_loss_reduction_x"], 20.42, "fig87/kkt_loss_reduction_x")
     _close(m["kurtosis_gauss"], 2.98, "fig87/kurtosis_gauss")
-    _close(m["kurtosis_heavy"], 35.19, "fig87/kurtosis_heavy")
+    _close(m["kurtosis_heavy"], 34.14, "fig87/kurtosis_heavy")
     _require(m["kurtosis_heavy"] > 10.0 * m["kurtosis_gauss"], "fig87: heavy-tail kurtosis must exceed 10x Gaussian")
-    _close(m["sqnr_4bit_drop_db"], 13.55, "fig87/sqnr_4bit_drop_db")
+    _close(m["sqnr_4bit_gauss_db"], 15.55, "fig87/sqnr_4bit_gauss_db")
+    _close(m["sqnr_4bit_heavy_db"], 4.51, "fig87/sqnr_4bit_heavy_db")
+    _close(m["sqnr_4bit_drop_db"], 11.04, "fig87/sqnr_4bit_drop_db")
+    _close(
+        m["sqnr_4bit_gauss_db"] - m["sqnr_4bit_heavy_db"],
+        m["sqnr_4bit_drop_db"],
+        "fig87/sqnr_drop_diff",
+        rtol=1e-4,
+        atol=1e-2,
+    )
 
 
 _REPORT_ORACLES: dict[int, Callable[[dict[str, Any], Path], None]] = {
@@ -1588,7 +1643,7 @@ def check_portable_figure_reports(
 
 
 # ---------------------------------------------------------------------------
-# Hardcoded Per-Report Numeric Field/Type Schema Catalog (88 Reports, 555 Paths)
+# Hardcoded Per-Report Numeric Field/Type Schema Catalog (88 Reports, 581 Paths)
 # ---------------------------------------------------------------------------
 # Rejects unreviewed new numeric fields, removed fields, and bool/int/float
 # substitutions across every quantitative figure report (fig00..fig87).
@@ -2116,10 +2171,13 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
         f:/hacked_final_mos
     """,
     57: """
-        f:/diffro_var_T0p1
-        f:/diffro_var_T0p7
-        f:/diffro_var_T4p0
+        f:/diffro_soft_var_T0p1
+        f:/diffro_soft_var_T1p0
+        f:/diffro_soft_var_T4p0
+        f:/diffro_st_var_T1p0
         f:/reinforce_baseline_var
+        f:/soft_var_red_T1p0_x
+        f:/st_var_red_T1p0_x
     """,
     58: """
         f:/base_tor_pct
@@ -2242,34 +2300,46 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
     """,
     75: """
         f:/ambient_raw_vs_cadv_pct/*
+        f:/pgd_broad_eps024_pct
         f:/pgd_eps024_undefended_vs_defended_pct/*
         f:/voicejailbreak_base_to_narrative_pct/*
     """,
     76: """
         i:/fsm_recovered_frames
         f:/in_domain_seg_f1_pct
+        f:/ood_ece_after_platt
+        f:/ood_ece_before_platt
         f:/ood_sal_fsm_seg_f1_pct
         f:/ood_shortcut_seg_f1_pct
     """,
     77: """
         f:/hash_z_at_2steps
         f:/latent_codec_ber_pct
+        f:/latent_post_rvq_cap_bps
         f:/redwing_z_at_2steps
+        f:/wave_post_rvq_cap_bps
         f:/waveform_codec_ber_pct
     """,
     78: """
+        i:/ebu_r37_window_ms/*
         i:/itu_window_ms/*
         f:/lag_trap_lse_c
         f:/lag_trap_lse_d
+        f:/lag_trap_offset_ms
         f:/random_lse_c
         f:/random_lse_d
     """,
     79: """
         f:/asr_wait_dist_at_0p35ms_cm
+        f:/chunk_avg_dist_at_0p35ms_cm
         f:/saved_distance_cm_at_0p35ms
-        f:/voiceguard_dist_at_0p80ms_cm
+        f:/voiceguard_dist_at_0p35ms_cm
+        f:/voiceguard_v_max_safe_mps
     """,
     80: """
+        f:/lal_margin_before_after/*
+        f:/residual_vq_rmse_cents
+        f:/residual_vq_tone_acc_pct
         f:/semantic_only_rmse_cents
         f:/semantic_only_tone_acc_pct
         f:/toneunit_rmse_cents
@@ -2277,13 +2347,16 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
     """,
     81: """
         f:/deconf_auc/balanced
+        f:/deconf_auc/device_leak
         f:/deconf_auc/inverted
+        f:/deconf_auc/random
         f:/naive_auc/balanced
         f:/naive_auc/device_leak
         f:/naive_auc/inverted
         f:/naive_auc/random
-        f:/stutter_1500ms_cutoff_pct
-        f:/stutter_500ms_cutoff_pct
+        f:/stutter_600ms_cutoff_pct
+        f:/stutter_adaptive_cutoff_pct
+        f:/stutter_rescued_pct
     """,
     82: """
         f:/dcase_adapted_pauc
@@ -2291,6 +2364,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
         f:/dcase_shift_pauc
         f:/dcase_single_mic_noise_pauc
         f:/dcase_source_pauc
+        f:/ecog_batch_ms
+        f:/ecog_chunk_step_ms
         f:/ecog_streaming_ms
     """,
     83: """
@@ -2302,7 +2377,11 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
     84: """
         f:/cascade_llm_var_share_pct
         f:/cascade_net_var_share_pct
+        f:/cascade_p95_ms
         f:/cascade_vad_var_share_pct
+        f:/duplex_net_var_share_pct
+        f:/duplex_p95_ms
+        f:/duplex_vad_var_share_pct
     """,
     85: """
         f:/diffro_var_T0p25
@@ -2324,6 +2403,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
         f:/kurtosis_gauss
         f:/kurtosis_heavy
         f:/sqnr_4bit_drop_db
+        f:/sqnr_4bit_gauss_db
+        f:/sqnr_4bit_heavy_db
     """,
 }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -220,12 +289,14 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -259,7 +330,8 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -284,8 +356,8 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 02: ASR, TTS &amp; Omni-Modal Open-Source Inference Analysis (HB-02)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to Chapters 5–8, covering four locally source-verified streaming ASR systems (<code>qwen3-asr-streaming</code>, <code>FunASR</code>, <code>X-ASR</code>, <code>sherpa-asr-mic</code>) alongside architecture contracts, four-layer license audits, isolated inference recipes, and <code>2026-12</code> benchmark snapshots for six upstream flagship models: <code>Qwen3-Omni</code>, <code>CosyVoice 3</code>, <code>F5-TTS</code>, <code>Audio Flamingo 3</code>, <code>Step-Audio-R1</code>, and <code>Meta SAM Audio</code>.
-<strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repository URLs and licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
+<p><strong>Handbook Scope</strong>: Companion to Chapters 5–8, summarizing four locally source-verified streaming ASR patterns (<code>qwen3-asr-streaming</code>, <code>FunASR</code>, <code>X-ASR</code>, <code>sherpa-asr-mic</code>) alongside 2025–2026 flagship ASR/diarization, TTS, omni/audio-understanding, and V2A/music-generation architecture contracts, four-layer license audits, and runnable isolated recipes.</p>
+<p><strong>Evidence Badges &amp; Canonical Sources</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; upstream licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, while exhaustive benchmarks live in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Environment Isolation &amp; Hardware Memory Baselines</h2>
@@ -314,32 +386,32 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>sherpa-onnx Zipformer</strong></td>
+<td style="text-align: left;"><strong>sherpa-onnx Zipformer / Pocket TTS</strong></td>
 <td style="text-align: center;">~70M–160M</td>
 <td style="text-align: left;">FP32 / INT8 (CPU or CoreML)</td>
 <td style="text-align: center;">&lt; 1 GiB RAM</td>
-<td style="text-align: left;">Zero-GPU laptop real-time dictation and edge voice input</td>
+<td style="text-align: left;">Zero-GPU laptop real-time dictation and edge CPU streaming TTS</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-ASR-0.6B (MLX)</strong></td>
-<td style="text-align: center;">0.6B</td>
-<td style="text-align: left;">BF16 / 4-bit MLX</td>
-<td style="text-align: center;">~1.2 GiB unified memory</td>
-<td style="text-align: left;">Low-latency local WebSocket ASR on Apple Silicon</td>
+<td style="text-align: left;"><strong>Granite 5.0 TurboCTC / Qwen3-ASR</strong></td>
+<td style="text-align: center;">470M–1.7B</td>
+<td style="text-align: left;">BF16 / FP16 / 4-bit MLX</td>
+<td style="text-align: center;">1.2–4 GiB</td>
+<td style="text-align: left;">Ultra-high-throughput non-AR CTC or local WebSocket multilingual ASR</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>F5-TTS / CosyVoice 3</strong></td>
-<td style="text-align: center;">0.3B–1.5B</td>
+<td style="text-align: left;"><strong>F5-TTS / CosyVoice 3 / MMAudio / ACE-Step 1.5</strong></td>
+<td style="text-align: center;">0.3B–2B</td>
 <td style="text-align: left;">FP16 / BF16 (CUDA)</td>
-<td style="text-align: center;">6–12 GiB VRAM</td>
-<td style="text-align: left;">Zero-shot voice cloning and chunk-aware streaming synthesis</td>
+<td style="text-align: center;">6–16 GiB VRAM</td>
+<td style="text-align: left;">Zero-shot cloning, streaming TTS, V2A Foley, and full-song generation</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3 (7B)</strong></td>
-<td style="text-align: center;">7B Dense</td>
+<td style="text-align: left;"><strong>Audio Flamingo 3 / AF-Next / MiDashengLM</strong></td>
+<td style="text-align: center;">7B–9B Dense</td>
 <td style="text-align: left;">BF16 (CUDA)</td>
 <td style="text-align: center;">18–24 GiB VRAM</td>
-<td style="text-align: left;">Long-audio understanding, multi-turn QA, and captioning</td>
+<td style="text-align: left;">Long-audio understanding (AF-Next up to 30 min), multi-turn QA, and captioning</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Meta SAM Audio (Base/Large)</strong></td>
@@ -350,10 +422,10 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B</strong></td>
-<td style="text-align: center;">30.5B (3.3B active)</td>
+<td style="text-align: center;"><strong>30.5B Thinker</strong> (3.3B active)<br><strong>~35.3B full Instruct bundle</strong></td>
 <td style="text-align: left;">BF16 / FP8 MoE (CUDA)</td>
-<td style="text-align: center;">2x40 GiB or 1x80 GiB</td>
-<td style="text-align: left;">End-to-end AV understanding and 234 ms first-packet omni output</td>
+<td style="text-align: center;">2x48/80 GiB (BF16)<br>or 1x80 GiB (FP8)</td>
+<td style="text-align: left;">Full bundle with Talker/AuT/ViT/Code2Wav is ~70+ GiB BF16; 234 ms TTFA</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Step-Audio-R1 (33B)</strong></td>
@@ -365,245 +437,312 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. Four-Layer License Audit of Flagship &amp; Local Reference Repos (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Before deploying any speech or omni model, verify all four license boundaries together: <strong>code license, weight license, upstream data or teacher lineage, and commercial admission</strong>. Watch especially for split terms where code is MIT/Apache-2.0 while weights are non-commercial or gated (verified <code>2026-12-07</code>).</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model / Repository / Official Source &amp; Primary Paper)"><table>
+<h2 id="sec-2">2. 2026 Flagship Four-Layer License &amp; Architecture Catalog (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>Before deploying any speech or omni model, verify all four license boundaries together: <strong>code license, weight license, upstream data or teacher lineage, and commercial admission</strong> (verified <code>2026-12-08</code>). The tables below cover the 2025–2026 frontier across three task tracks while fixing frequent license and version misconceptions.</p>
+<h3 id="sec-2-1">2.1 Open ASR 2026 Pareto Frontier &amp; Speaker Diarization (Ch. 5)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model / Repository / Official Source &amp; Verified Paper)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model / Repository</th>
-<th scope="col" style="text-align: left;">Official Source &amp; Primary Paper</th>
-<th scope="col" style="text-align: center;">Owning Chapter</th>
+<th scope="col" style="text-align: left;">Official Source &amp; Verified Paper</th>
 <th scope="col" style="text-align: left;">Code License</th>
 <th scope="col" style="text-align: left;">Weight License</th>
-<th scope="col" style="text-align: left;">Key Dependencies &amp; Commercial Notes</th>
+<th scope="col" style="text-align: left;">Architecture, Metrics &amp; Commercial Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-Omni</strong></td>
-<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-Omni">QwenLM/Qwen3-Omni</a><br><code>arXiv:2509.17765</code></td>
-<td style="text-align: center;">Ch. 4 / 7</td>
+<td style="text-align: left;"><strong>IBM Granite Speech 5.0 TurboCTC</strong></td>
+<td style="text-align: left;">HF: <code>ibm-granite/granite-speech-5.0-470m-turboctc</code><br><code>arXiv:2609.20104</code></td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Instruct, Thinking, and Captioner all commercially usable</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong> (standard)</td>
+<td style="text-align: left;">470M pyramidal Conformer CTC, <strong>~5.00% Open ASR WER @ 12,600+ RTFx (H200)</strong>; separate <code>-nc</code> variant is non-commercial</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-ASR</strong></td>
-<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-ASR">QwenLM/Qwen3-ASR</a><br><code>arXiv:2601.21337</code></td>
-<td style="text-align: center;">Ch. 5</td>
+<td style="text-align: left;"><strong>Cohere Transcribe 2 / 2 Nano</strong></td>
+<td style="text-align: left;">HF: <code>CohereLabs/cohere-transcribe-2.0</code> (2B / 450M)</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Includes 0.6B / 1.7B and forced aligner; commercial-friendly</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;">FastConformer + light decoder, 14 languages, <strong>4.39%–4.97% EN WER</strong>, toggleable Verbatim vs. Clean modes</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-TTS</strong></td>
-<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-TTS">QwenLM/Qwen3-TTS</a><br><code>arXiv:2601.15621</code></td>
-<td style="text-align: center;">Ch. 6</td>
+<td style="text-align: left;"><strong>Voxtral Realtime</strong></td>
+<td style="text-align: left;"><a href="https://github.com/mistralai/mistral-common">mistralai/mistral-common</a> + <code>vLLM</code><br><code>arXiv:2602.11298</code> (Speech <code>2507.13264</code>)</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Dual-track 12.5 Hz streaming and Code2Wav; commercial-friendly</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong> (Speech/Realtime)</td>
+<td style="text-align: left;">3.4B LM + 970M causal encoder DSM, &lt;500 ms <code>/v1/realtime</code>; contrast sibling <code>Voxtral-4B-TTS</code> (<code>2603.25551</code>) under <strong>CC-BY-NC-4.0</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>FunASR / SenseVoice</strong></td>
-<td style="text-align: left;"><a href="https://github.com/modelscope/FunASR">modelscope/FunASR</a><br><a href="https://github.com/FunAudioLLM/SenseVoice">FunAudioLLM/SenseVoice</a></td>
-<td style="text-align: center;">Ch. 5</td>
+<td style="text-align: left;"><strong>Moonshine v2</strong></td>
+<td style="text-align: left;"><a href="https://github.com/moonshine-ai/moonshine">moonshine-ai/moonshine</a><br><code>arXiv:2602.12241</code> (v1 <code>2410.15608</code>)</td>
 <td style="text-align: left;">MIT</td>
-<td style="text-align: left;">FunASR Model License</td>
-<td style="text-align: left;">Commercial use permitted subject to model license attribution</td>
+<td style="text-align: left;"><strong>MIT</strong> (EN &amp; all streaming)</td>
+<td style="text-align: left;">Ergodic Streaming Encoder decouples TTFT from utterance length for edge ASR; legacy non-streaming multilingual checkpoints use NC</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>X-ASR (<code>icefall/k2</code>)</strong></td>
-<td style="text-align: left;"><a href="https://github.com/k2-fsa/icefall">k2-fsa/icefall</a><br>Hub: <code>GilgameshWind/X-ASR-zh-en</code></td>
-<td style="text-align: center;">Ch. 5</td>
+<td style="text-align: left;"><strong>FireRedASR2S</strong></td>
+<td style="text-align: left;"><a href="https://github.com/FireRedTeam/FireRedASR">FireRedTeam/FireRedASR</a><br><code>arXiv:2603.10420</code> (v1 <code>2501.14350</code>)</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Unified streaming/offline Zipformer exporting directly to <code>sherpa-onnx</code></td>
+<td style="text-align: left;">Unifies <code>FireRedASR2</code> (2.89% 4-set ZH CER / 11.55% 19 dialects) + <code>FireRedVAD</code> + <code>FireRedLID</code> + <code>FireRedPunc</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>sherpa-onnx</strong></td>
-<td style="text-align: left;"><a href="https://github.com/k2-fsa/sherpa-onnx">k2-fsa/sherpa-onnx</a></td>
-<td style="text-align: center;">Ch. 5 / 12</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Per exported ONNX model</td>
-<td style="text-align: left;">Commercial-friendly runtime; audit each loaded model's license separately</td>
+<td style="text-align: left;"><strong>Qwen3-ASR / FunASR / X-ASR / sherpa-onnx</strong></td>
+<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-ASR">QwenLM/Qwen3-ASR</a> (<code>2601.21337</code>)<br><a href="https://github.com/modelscope/FunASR">modelscope/FunASR</a> · <a href="https://github.com/k2-fsa/icefall">k2-fsa/icefall</a></td>
+<td style="text-align: left;">Apache-2.0 / MIT</td>
+<td style="text-align: left;">Apache-2.0 / FunASR Model Lic</td>
+<td style="text-align: left;"><code>Qwen3-ASR</code> ships 0.6B/1.7B + aligner; <code>X-ASR</code> external Hub checkpoint <code>GilgameshWind/X-ASR-zh-en</code> exports directly to <code>sherpa-onnx</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>CosyVoice 3</strong></td>
-<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br><code>arXiv:2505.17589</code></td>
-<td style="text-align: center;">Ch. 6</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">25 Hz FSQ + chunk-aware causal flow matching; commercial-friendly</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>F5-TTS</strong></td>
-<td style="text-align: left;"><a href="https://github.com/SWivid/F5-TTS">SWivid/F5-TTS</a><br><code>arXiv:2410.06885</code></td>
-<td style="text-align: center;">Ch. 6</td>
+<td style="text-align: left;"><strong>VibeVoice-ASR</strong></td>
+<td style="text-align: left;"><a href="https://github.com/microsoft/VibeVoice">microsoft/VibeVoice</a><br><code>arXiv:2601.18184</code></td>
 <td style="text-align: left;">MIT</td>
-<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
-<td style="text-align: left;">Inherits Emilia non-commercial terms; retrain for commercial deployment</td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;">7.5 Hz continuous tokens run single-pass hour-scale speaker-attributed ASR + joint diarization without chunk-stitching errors</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3</strong></td>
-<td style="text-align: left;"><a href="https://github.com/NVIDIA/audio-flamingo">NVIDIA/audio-flamingo</a><br><code>arXiv:2507.08128</code></td>
-<td style="text-align: center;">Ch. 7</td>
+<td style="text-align: left;"><strong>Streaming Sortformer v2 / v2.1</strong></td>
+<td style="text-align: left;"><a href="https://github.com/NVIDIA/NeMo">NVIDIA/NeMo</a><br><code>arXiv:2507.18446</code> (Granary <code>2505.13404</code> ecosystem)</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>v2: CC-BY-4.0</strong><br><strong>v2.1: NVIDIA Open Model Lic</strong></td>
+<td style="text-align: left;"><strong>License correction</strong>: Both v2 and v2.1 allow <strong>commercial use</strong> (only offline v1 <code>2409.06656</code> was CC-BY-NC-4.0); &gt;200x RTFx streaming</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>pyannote.audio, DiariZen &amp; EEND</strong></td>
+<td style="text-align: left;"><a href="https://github.com/pyannote/pyannote-audio">pyannote/pyannote-audio</a> (<code>1911.01255</code>)<br><a href="https://github.com/BUTSpeechFIT/DiariZen">BUTSpeechFIT/DiariZen</a> (<code>2409.09408</code>)</td>
+<td style="text-align: left;">MIT / Apache-2.0</td>
+<td style="text-align: left;"><strong>pyannote 3.1: MIT</strong><br><strong>community-1: CC-BY-4.0</strong></td>
+<td style="text-align: left;"><strong>License correction</strong>: Both <code>3.1</code> and <code>community-1</code> are HF-gated yet <strong>commercially permissible</strong> (not NC); <code>DiariZen</code> fuses WavLM + EEND (<code>1909.05952</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-2">2.2 Omni-Modal &amp; Audio Understanding / Reasoning LMs (Ch. 4, 7, 9)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Model / Repository / Official Source &amp; Verified Paper)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Model / Repository</th>
+<th scope="col" style="text-align: left;">Official Source &amp; Verified Paper</th>
+<th scope="col" style="text-align: left;">Code License</th>
+<th scope="col" style="text-align: left;">Weight License</th>
+<th scope="col" style="text-align: left;">Architecture, Metrics &amp; Commercial Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-Omni / Qwen3.5-Omni / Qwen3.8-Omni-Flash</strong></td>
+<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-Omni">QwenLM/Qwen3-Omni</a> (<code>2509.17765</code>)<br><code>2604.15804</code> (3.5) · <code>2609.25611</code> (3.8)</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;">Qwen3-Omni: Apache-2.0<br>3.5/3.8: API + open harnesses</td>
+<td style="text-align: left;"><code>Qwen3-Omni</code> ships Instruct/Thinking/Captioner (~35.3B full bundle); <code>3.5-Omni</code> (3:1 GDN MoE + ARIA, MMAU 82.2%); <code>3.8-Omni-Flash</code> (1M ctx, Daily-Omni 85.10%, <code>Qwen-MM-Plugins</code>/<code>Qwen-Live-Harness</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio Flamingo 3 &amp; Audio Flamingo Next (AF-Next)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/NVIDIA/audio-flamingo">NVIDIA/audio-flamingo</a><br>AF3 <code>2507.08128</code> · <strong>AF-Next <code>2604.10905</code></strong></td>
 <td style="text-align: left;">MIT</td>
 <td style="text-align: left;"><strong>NVIDIA OneWay NC</strong></td>
-<td style="text-align: left;">Weights restricted to non-commercial research; no commercial hosting</td>
+<td style="text-align: left;"><code>AF-Next</code> scales to <strong>30-min</strong> audio + Temporal Audio CoT: MMAU <strong>75.76%</strong>, MMAR <strong>63.0%</strong>, MMAU-Pro <strong>58.7%</strong>; weights strictly non-commercial</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Step-Audio-R1</strong></td>
-<td style="text-align: left;"><a href="https://github.com/stepfun-ai/Step-Audio-R1">stepfun-ai/Step-Audio-R1</a><br><code>arXiv:2511.15848</code></td>
-<td style="text-align: center;">Ch. 7</td>
+<td style="text-align: left;"><strong>Step-Audio-R1 / R1.1 / R1.5 &amp; StepAudio 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/stepfun-ai/Step-Audio-R1">stepfun-ai/Step-Audio-R1</a> (<code>2511.15848</code>)<br>R1.5 <code>2604.25719</code> · StepAudio 3 <code>2609.14005</code>/<code>12945</code>/<code>16034</code></td>
 <td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;">R1: Apache-2.0<br>R1.5: closed weights; check 3 cards</td>
+<td style="text-align: left;"><strong>Version split</strong>: <code>R1.1</code> = Dual-Brain streaming; <strong><code>R1.5</code> (<code>2604.25719</code>)</strong> = Audio RLHF escaping the RLVR trap. <strong><code>StepAudio 3</code></strong> spans <code>Realtime</code> (Think-While-Speaking, FDB 98.9), <code>Gen</code> (unified RVQ), and <code>Music</code> (<code>ABC-CoT</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fun-Audio-Chat (8B / 30B-A3B / Duplex)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/Fun-Audio-Chat">FunAudioLLM/Fun-Audio-Chat</a><br><code>arXiv:2512.20156</code></td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Built on Qwen2.5-32B and Qwen2 audio tower; commercial-friendly</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;">Dual-Resolution speech + Core-Cocktail; 8B scores VoiceBench 83.21%, 30B-A3B scores MMAU 77.9% / MMAU-Pro 59.9%; commercial-friendly</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MiDashengLM Trilogy (Base 7B / Gen / Spatial)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/xiaomi-research/dasheng-lm">xiaomi-research/dasheng-lm</a> (<code>2508.03983</code>)<br>Gen <code>2608.11804</code> · Spatial <code>2610.11156</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong> (all three)</td>
+<td style="text-align: left;">Dasheng encoder + general audio captions (4x faster TTFT); <code>-Gen</code> adds AR flow-matching generation; <code>-Spatial</code> adds binaural DOA/distance/motion</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LFM2 / LFM2.5 / LFM3-Audio</strong></td>
+<td style="text-align: left;"><a href="https://github.com/Liquid4All/liquid-audio">Liquid4All/liquid-audio</a><br><code>arXiv:2511.23404</code></td>
+<td style="text-align: left;">LFM Open Lic v1.0</td>
+<td style="text-align: left;"><strong>LFM Open Lic v1.0 (10M USD revenue cap)</strong></td>
+<td style="text-align: left;">Edge hybrid gated short-conv + GQA interleaved S2S (1.5B–2B + 74M <code>LiquidCodec</code>); free commercial only for orgs with <strong>&lt;= 10M USD</strong> annual revenue</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gemma 4 (Audio-Capable Subset)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/google-deepmind/gemma">google-deepmind/gemma</a><br><code>arXiv:2607.02770</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;"><strong>Critical scope</strong>: <strong>ONLY <code>E2B</code>, <code>E4B</code>, and <code>12B Unified</code></strong> (encoder-free patches) support native audio; <code>26B-A4B</code> and <code>31B</code> are Vision+Text ONLY</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-3">2.3 TTS, Voice Conversion, V2A Foley &amp; Music Generation Flagships (Ch. 6, 8)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repository / Official Source &amp; Verified Paper)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Model / Repository</th>
+<th scope="col" style="text-align: left;">Official Source &amp; Verified Paper</th>
+<th scope="col" style="text-align: left;">Code License</th>
+<th scope="col" style="text-align: left;">Weight License</th>
+<th scope="col" style="text-align: left;">Architecture, Metrics &amp; Commercial Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-TTS / CosyVoice 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-TTS">QwenLM/Qwen3-TTS</a> (<code>2601.15621</code>)<br><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a> (<code>2505.17589</code>)</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;"><code>Qwen3-TTS-12Hz</code> hits 97 ms TTFA; <code>CosyVoice 3</code> pairs 25 Hz FSQ + causal flow matching (keep 0.5B and 1.5B harnesses strictly separated)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Higgs Audio v2 / v3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/boson-ai/higgs-audio">boson-ai/higgs-audio</a></td>
+<td style="text-align: left;">Custom</td>
+<td style="text-align: left;"><strong>Boson Community/NC + Llama 3 terms</strong></td>
+<td style="text-align: left;">v2 (5.8B DualFFN) hits 75.7% emotion win rate; v3 (4B, 25 fps, 100+ langs) supports inline emotion/SFX tags and SGLang-Omni serving</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kyutai Pocket TTS (CALM)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/kyutai-labs/pocket-tts">kyutai-labs/pocket-tts</a><br><code>arXiv:2509.06926</code></td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;">MIT (check gated CC-BY-4.0 cloning ckpts)</td>
+<td style="text-align: left;">~100M Continuous Audio LM running faster than real time purely on laptop CPU with voice-prompt cloning</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Supertonic-3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/supertone-oss-archive/supertonic">supertone-oss-archive/supertonic</a><br><code>arXiv:2503.23108</code></td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;"><strong>BigScience Open RAIL-M</strong></td>
+<td style="text-align: left;">66M–99M G2P-free flow-matching ONNX CPU TTS across 31+ languages; review RAIL-M use restrictions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fish Audio S2 &amp; Drama 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/fishaudio/fish-speech">fishaudio/fish-speech</a><br>S2 <code>2603.08823</code> · Drama 3 <code>2610.18010</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Fish Community (&lt;500k USD revenue cap)</strong></td>
+<td style="text-align: left;">S2-Pro expressive scaling; Drama 3 targets multi-character dramatic synthesis</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vevo &amp; Vevo2 / F5-TTS</strong></td>
+<td style="text-align: left;"><a href="https://github.com/open-mmlab/Amphion">open-mmlab/Amphion</a> (<code>2502.07243</code> / <code>2508.16332</code>)<br><a href="https://github.com/SWivid/F5-TTS">SWivid/F5-TTS</a> (<code>2410.06885</code>)</td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong> (Emilia lineage)</td>
+<td style="text-align: left;"><code>Vevo</code> unifies zero-shot VC/TTS via self-supervised disentanglement (<code>Vevo2</code> adds singing); <code>F5-TTS</code> is the classic OT-CFM DiT baseline</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MMAudio / ThinkSound / Kling-Foley</strong></td>
+<td style="text-align: left;"><a href="https://github.com/hkchengrex/MMAudio">hkchengrex/MMAudio</a> (<code>2412.15322</code>)<br><a href="https://github.com/QwenAudio/ThinkSound">QwenAudio/ThinkSound</a> (<code>2506.21448</code>)<br>Kling-Foley <code>2506.19774</code></td>
+<td style="text-align: left;">MIT / Apache-2.0 / Closed</td>
+<td style="text-align: left;"><strong>NC / Stability VAE trap</strong> / Open eval</td>
+<td style="text-align: left;"><code>MMAudio</code> jointly trains V2A flow matching; <code>ThinkSound</code> adds CoT V2A (watch Stability VAE license); <code>Kling-Foley</code> offers MM-DiT Foley + <code>Kling-Audio-Eval</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>YuE2 / ACE-Step 1.5 / DiffRhythm 2 / Stable Audio Open Small</strong></td>
+<td style="text-align: left;"><a href="https://github.com/multimodal-art-projection/YuE">YuE</a> (<code>2609.33757</code>) · <a href="https://github.com/ace-step/ACE-Step-1.5">ACE-Step-1.5</a> (<code>2602.00744</code>)<br><a href="https://github.com/ASLP-lab/DiffRhythm2">DiffRhythm2</a> (<code>2510.22950</code>) · <a href="https://github.com/Stability-AI/stable-audio-tools">stable-audio-tools</a> (<code>2505.08175</code>)</td>
+<td style="text-align: left;">Apache-2.0 / <strong>MIT</strong></td>
+<td style="text-align: left;"><strong>ACE-Step 1.5: MIT</strong>; YuE2 corp NC; Stable Audio &lt;1M USD ARR</td>
+<td style="text-align: left;"><code>YuE2</code> uses AR-NAR MoT symbolic score planning; <code>ACE-Step 1.5</code> pairs planning LM + DiT; <code>DiffRhythm 2</code> uses 5 Hz VAE + semi-AR Block Flow Matching; <code>Stable Audio Open Small</code> (341M) runs on phone CPU &lt;8 s</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Meta SAM Audio</strong></td>
 <td style="text-align: left;"><a href="https://github.com/facebookresearch/sam-audio">facebookresearch/sam-audio</a><br><code>arXiv:2512.18099</code></td>
-<td style="text-align: center;">Ch. 8</td>
 <td style="text-align: left;"><strong>SAM License</strong></td>
 <td style="text-align: left;"><strong>SAM License (HF gated)</strong></td>
-<td style="text-align: left;">Requires Hugging Face access approval and compliance with custom AUP</td>
+<td style="text-align: left;">48 kHz DAC-VAE dual-track flow matching with text, visual, and span separation prompts</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. Line-by-Line Source Analysis of Four Local Streaming ASR Repos (<code>[A-Source Verified]</code>)</h2>
-<p>Production ASR spans the full spectrum from zero-GPU CPU Transducers to Apple Silicon Encoder-LLM servers. Each of the four locally verified repositories below represents a distinct architecture suitable for Chapter 5 side-by-side source study.</p>
-<h3 id="sec-3-1">3.1 Architecture &amp; Streaming Stabilization Overview</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Local Repo / Paradigm &amp; Key Source Files)"><table>
+<h2 id="sec-3">3. Concise Streaming ASR Design Patterns from Four Local Repos (<code>[A-Source Verified]</code>)</h2>
+<p>To reserve space for runnable recipes across all of Chapters 5–8, the four locally audited streaming ASR codebases (contrasted with adaptive wait-when-uncertain <code>X2Streaming-ASR</code>, <code>arXiv:2609.08672</code>) are distilled below alongside Chapter 5 Figures 28 and 105:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Local Repo / Paradigm &amp; Key Source Files)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Local Repo</th>
 <th scope="col" style="text-align: left;">Paradigm &amp; Key Source Files</th>
 <th scope="col" style="text-align: left;">Chunking, Endpointing &amp; Anti-Flicker Mechanisms</th>
-<th scope="col" style="text-align: left;">Latency &amp; Accuracy Profile</th>
+<th scope="col" style="text-align: left;">Measured Latency &amp; Accuracy Profile</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>qwen3-asr-streaming</code></strong></td>
-<td style="text-align: left;">Encoder-LLM WebSocket server<br><code>server_mlx.py</code> (872 lines)<br><code>server_transformers.py</code> (527 lines)</td>
-<td style="text-align: left;"><code>MLXStreamingSession</code> exposes <code>native</code>, <code>windowed</code>, and <code>accumulated</code> modes; <code>FireRedStreamVad</code> skips silence to block hallucinations, and <code>FireRedVad</code> re-checks <code>all_audio</code> on finish</td>
-<td style="text-align: left;">0.6B uses ~1.2 GiB on Apple Silicon MLX (~100 ms native latency); Transformers backend uses 4 s window / 2 s stride</td>
+<td style="text-align: left;">Encoder-LLM WebSocket server<br><code>server_mlx.py</code> (872 L) / <code>server_transformers.py</code> (527 L)</td>
+<td style="text-align: left;"><code>MLXStreamingSession</code> splits <code>native</code> (~100 ms), <code>windowed</code> (4 s chunks + full <code>finish()</code> re-decode, zero flicker), and <code>accumulated</code> (LCP lock); <code>FireRedStreamVad</code> skips silence</td>
+<td style="text-align: left;">0.6B uses ~1.2 GiB on Apple Silicon MLX; Transformers backend defaults to 4 s window / 2 s stride</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>funasr-repo</code></strong></td>
-<td style="text-align: left;">Modular unified speech toolkit (55 model types)<br><code>funasr/models/llm_asr/model.py</code><br><code>funasr/models/llm_asr/adaptor.py</code> (154 lines)</td>
-<td style="text-align: left;"><code>@tables.register</code> decouples encoder, projector, and LLM; <code>adaptor.py</code> implements <code>Linear</code>, <code>QFormer</code>, and <code>Transformer</code> projectors with an optional auxiliary <code>CTC</code> head</td>
-<td style="text-align: left;">Co-hosts <code>LLMASR</code>, non-AR streaming <code>Paraformer</code>, <code>SenseVoice</code>, and <code>FSMN-VAD</code> for apples-to-apples comparisons</td>
+<td style="text-align: left;">Modular speech framework (55 models)<br><code>funasr/models/llm_asr/model.py</code> &amp; <code>adaptor.py</code> (154 L)</td>
+<td style="text-align: left;"><code>@tables.register</code> decouples encoder, projector, and LLM with optional <code>CTC</code> head (<code>0.5</code>); <code>adaptor.py</code> implements <code>Linear</code>, <code>QFormer</code> (0.333 s window, 64 queries), and padded <code>Transformer</code></td>
+<td style="text-align: left;">Co-hosts <code>LLMASR</code>, streaming <code>Paraformer</code>, <code>SenseVoice</code>, and <code>FSMN-VAD</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>X-ASR-fork</code></strong></td>
-<td style="text-align: left;">Unified streaming/offline Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code><br><code>deployment/x-asr-live-demo/</code></td>
-<td style="text-align: left;">Trained on ~1M hours of bilingual speech across multiple chunks; single checkpoint switches <code>160 / 480 / 960 / 1920 ms</code> lookahead and offline modes with built-in casing/punctuation plus <code>FireRedVAD</code></td>
-<td style="text-align: left;">160M greedy decoding: LS-clean <code>3.49% -&gt; 2.56%</code>, WenetSpeech-meeting <code>10.47% -&gt; 7.06%</code></td>
+<td style="text-align: left;">Unified multi-chunk Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code> &amp; <code>x-asr-live-demo/</code></td>
+<td style="text-align: left;">Single checkpoint switches <code>160 / 480 / 960 / 1920 ms</code> lookahead and offline modes with built-in punctuation/casing + <code>FireRedVAD</code></td>
+<td style="text-align: left;">160M greedy (160 ms → 480 ms → offline): LS-clean <code>3.49% → 2.99% → 2.56%</code>, WS-meeting <code>10.47% → 9.11% → 7.06%</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>sherpa-asr-mic</code></strong></td>
-<td style="text-align: left;">Minimal zero-GPU mic streaming client<br><code>stream_asr.py</code> (263 lines)</td>
-<td style="text-align: left;">100 ms <code>sounddevice</code> threaded queue -&gt; <code>OnlineRecognizer.from_transducer</code> (<code>modified_beam_search</code>, <code>max_active_paths=8</code>); 3-rule endpointing + 4-frame majority/LCP stabilizer + reduplication whitelist</td>
-<td style="text-align: left;">Self-contained 263-line teaching script running stably on laptop CPU/CoreML</td>
+<td style="text-align: left;">263-line CPU mic streaming client<br><code>stream_asr.py</code></td>
+<td style="text-align: left;">100 ms <code>sounddevice</code> queue → <code>OnlineRecognizer.from_transducer</code> (<code>max_active_paths=8</code>); 3-rule endpointing (<code>1.8 s / 0.45 s / 12.0 s</code>) + 4-frame majority/LCP stabilizer + reduplication whitelist</td>
+<td style="text-align: left;">Stable pure CPU/CoreML local dictation reference</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-3-2">3.2 <code>qwen3-asr-streaming</code>: Three Encoder-LLM Streaming Trade-Offs &amp; Dual-Stage VAD</h3>
-<p>Turning an autoregressive LLM-ASR checkpoint into a live service exposes two opposing failure modes: short chunk lookaheads cause boundary character glitches, whereas repeated full re-transcription flickers already-displayed prefixes. Inspecting <code>MLXStreamingSession</code> in <code>server_mlx.py</code> reveals three clear operating points:</p>
+<p><strong>Four Reusable Streaming-ASR Engineering Patterns</strong>:</p>
 <ol>
-<li><strong><code>native</code> mode</strong>: Calls <code>self.session.init_streaming(...)</code> and <code>mlx-qwen3-asr</code>'s native <code>feed_audio()</code>. It minimizes first-token latency (~100 ms) but can produce splicing artifacts at tight boundaries on continuous Mandarin speech.</li>
-<li><strong><code>windowed</code> mode (default)</strong>: Slices non-overlapping <code>chunk_size_sec = 4.0</code> windows, calls <code>self.session.transcribe(window)</code> independently, and appends <code>delta_text</code> with zero prefix flicker. Because cross-window context breaks, it retains <code>self.all_audio</code> for a single full-utterance pass inside <code>finish()</code>.</li>
-<li><strong><code>accumulated</code> mode</strong>: Re-transcribes all accumulated <code>self.all_audio</code> every <code>chunk_size_sec</code> seconds and advances <code>confirmed_text</code> only up to the longest common prefix <code>lcp_len</code>. This balances continuity and incremental display at linearly growing compute cost.</li>
-</ol>
-<p>To keep silent intervals from triggering LLM hallucinations, <code>feed_chunk()</code> runs <code>FireRedStreamVad.detect_chunk(chunk_int16)</code> with defaults <code>speech_threshold=0.5</code>, <code>min_speech_frame=8</code>, and <code>min_silence_frame=20</code>, skipping inference on non-speech chunks. On non-MLX platforms, <code>server_transformers.py</code> provides <code>TransformersASREngine</code> and <code>SlidingWindowSession</code> (default <code>4.0 s</code> window, <code>2.0 s</code> stride), auto-selecting CUDA BF16, Apple MPS, or CPU.</p>
-<h3 id="sec-3-3">3.3 <code>funasr-repo</code>: <code>LLMASR</code> &amp; Three Classic Cross-Modal Projectors</h3>
-<p>In <code>funasr/models/llm_asr/model.py</code>, the <code>LLMASR</code> constructor cleanly separates the audio encoder (optionally frozen via <code>requires_grad=False</code>), cross-modal adaptor, optional auxiliary <code>CTC</code> head (default <code>ctc_weight=0.5</code>), and Hugging Face <code>AutoModelForCausalLM</code>. In just 154 lines, <code>funasr/models/llm_asr/adaptor.py</code> lays out the tensor transforms of three standard projectors:</p>
-<ul>
-<li><strong><code>Linear</code> (frame-stacking MLP)</strong>: Drops trailing <code>seq_len % k</code> frames, reshapes via <code>x.view(B, T // k, dim * k)</code>, and projects to <code>llm_dim</code> through two linear layers with ReLU. Minimal and strictly frame-aligned.</li>
-<li><strong><code>QFormer</code> (<code>EncoderProjectorQFormer</code>)</strong>: Splits features into <code>0.333333 s</code> windows (scaled from a 30 s reference) via <code>F.unfold</code>, applies a 2-layer <code>Blip2QFormerModel</code> with <code>query_len=64</code> learnable queries, and projects through <code>Linear + LayerNorm</code>. High compression, softer timestamp sharpness.</li>
-<li><strong><code>Transformer</code> (zero-padded stride stacking + self-attention)</strong>: Zero-pads tail frames with <code>F.pad</code> to prevent truncation loss, downsamples via <code>linear1 -&gt; ReLU -&gt; linear2</code>, computes <code>olens = (ilens - 1) // k + 1</code> with <code>make_pad_mask</code>, and runs two 8-head <code>EncoderLayer</code> blocks for cross-frame context.</li>
-</ul>
-<h3 id="sec-3-4">3.4 <code>X-ASR-fork</code>: Measured Latency–Accuracy Curve of Unified Multi-Chunk Zipformer</h3>
-<p><code>X-ASR-zh-en</code> (~160M parameters, Apache-2.0) is trained on ~1M hours of Chinese and English speech using an <code>icefall/k2</code> Zipformer Transducer. Its primary practical advantage is <strong>switching streaming lookahead chunks and offline mode within a single checkpoint</strong>, complete with punctuation and casing. Verified repository greedy-search numbers (English WER %, Chinese CER %, lower is better):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Decoding Mode / Streaming Chunk Lookahead)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Decoding Mode</th>
-<th scope="col" style="text-align: center;">Streaming Chunk Lookahead</th>
-<th scope="col" style="text-align: center;">LS-clean (WER)</th>
-<th scope="col" style="text-align: center;">LS-other (WER)</th>
-<th scope="col" style="text-align: center;">GigaSpeech (WER)</th>
-<th scope="col" style="text-align: center;">WenetSpeech-net (CER)</th>
-<th scope="col" style="text-align: center;">WenetSpeech-meeting (CER)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>160 ms</strong></td>
-<td style="text-align: center;">3.49</td>
-<td style="text-align: center;">8.75</td>
-<td style="text-align: center;">10.32</td>
-<td style="text-align: center;">8.72</td>
-<td style="text-align: center;">10.47</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>480 ms</strong></td>
-<td style="text-align: center;">2.99</td>
-<td style="text-align: center;">7.36</td>
-<td style="text-align: center;">9.70</td>
-<td style="text-align: center;">7.46</td>
-<td style="text-align: center;">9.11</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>960 ms</strong></td>
-<td style="text-align: center;">2.87</td>
-<td style="text-align: center;">6.77</td>
-<td style="text-align: center;">9.59</td>
-<td style="text-align: center;">6.97</td>
-<td style="text-align: center;">8.40</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>1920 ms</strong></td>
-<td style="text-align: center;">2.75</td>
-<td style="text-align: center;">6.33</td>
-<td style="text-align: center;">9.43</td>
-<td style="text-align: center;">6.58</td>
-<td style="text-align: center;">7.88</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Offline</strong></td>
-<td style="text-align: center;">Full bidirectional</td>
-<td style="text-align: center;"><strong>2.56</strong></td>
-<td style="text-align: center;"><strong>5.56</strong></td>
-<td style="text-align: center;"><strong>9.17</strong></td>
-<td style="text-align: center;"><strong>5.83</strong></td>
-<td style="text-align: center;"><strong>7.06</strong></td>
-</tr>
-</tbody>
-</table></div>
-<p>Relaxing chunk lookahead from <code>160 ms</code> to <code>480 ms</code> recovers nearly half of the streaming degradation (WenetSpeech-meeting drops from <code>10.47%</code> to <code>9.11%</code>), whereas widening further to <code>1920 ms</code> yields diminishing returns. Its local demo <code>X-ASR-zh-en/deployment/x-asr-live-demo</code> chains <code>Microphone -&gt; FireRedVAD endpointing -&gt; X-ASR streaming decode -&gt; utterance commit</code>, illustrating canonical VAD/Transducer separation.</p>
-<h3 id="sec-3-5">3.5 <code>sherpa-asr-mic</code>: 263-Line CPU Streaming Endpointing &amp; Partial Stabilizer</h3>
-<p>For engineers implementing local microphone dictation from scratch, <code>sherpa-asr-mic/stream_asr.py</code> demonstrates four essential GPU-free engineering details (matching Chapter 5 Figures 28 and 105):</p>
-<ol>
-<li><strong>Non-blocking audio capture</strong>: <code>sounddevice.InputStream</code> writes <code>CHUNK_DURATION = 0.1 s</code> blocks (1,600 samples @ 16 kHz) from an audio callback thread into <code>queue.Queue()</code>. The main loop feeds <code>stream.accept_waveform()</code> and drains <code>recognizer.is_ready(stream)</code> so inference jitter never stalls the audio driver.</li>
-<li><strong>Three-rule streaming endpointing</strong>: <code>OnlineRecognizer.from_transducer</code> enables <code>enable_endpoint_detection=True</code> with <code>rule1_min_trailing_silence=1.8</code> (silence timeout before any word appears), <code>rule2_min_trailing_silence=0.45</code> (fast pause commit once words appear), and <code>rule3_min_utterance_length=12.0</code> (hard split on long monologues).</li>
-<li><strong>Four-frame partial anti-flicker (<code>pick_stable_result</code>)</strong>: Keeps a <code>deque(maxlen=4)</code> of recent partial hypotheses, preferring the longest string occurring <code>&gt;= 2</code> times and falling back to the <code>longest_common_prefix</code> of the last two frames to curb subtitle jitter.</li>
-<li><strong>Stutter scrubbing with reduplication whitelist (<code>sanitize_transcript</code>)</strong>: Collapses accidental adjacent duplicate CJK characters (<code>0x4E00..0x9FFF</code>) from streaming decoding while explicitly protecting <code>SAFE_REDUPLICATION_CHARS</code> (natural Mandarin reduplications such as <em>ma, ba, man, gang, kan, dian, ha</em>) so expressions like <em>man-man kan</em> ("look slowly") stay intact.</li>
+<li><strong>Dual-Stage VAD Anti-Hallucination</strong>: Autoregressive LLM-ASR lacks blank tokens; place a streaming VAD (<code>FireRedStreamVad</code> / <code>Silero VAD</code>) at ingress to skip silence and run one full-utterance pass on <code>all_audio</code> at utterance end.</li>
+<li><strong>Lookahead Sweet Spot</strong>: Widening Zipformer lookahead from <code>160 ms</code> to <code>480 ms</code> recovers nearly half of streaming WER loss, while pushing to <code>1920 ms</code> gives diminishing returns; adaptive policies (<code>X2Streaming-ASR</code>, <code>2609.08672</code>) wait only under high uncertainty.</li>
+<li><strong>Cross-Modal Projector Trade-Offs</strong>: <code>Linear</code> frame stacking preserves sharpest timestamps, zero-padded <code>Transformer</code> blends local context, and <code>QFormer</code> maximizes compression at softer alignment boundaries.</li>
+<li><strong>Partial Anti-Flicker &amp; Reduplication Guard</strong>: Stabilize live UI captions with a 4-frame majority vote / LCP filter, and protect natural lexical reduplications when collapsing duplicate streaming tokens.</li>
 </ol>
 <hr />
-<h2 id="sec-4">4. Isolated-Environment Recipes for Six Flagship Upstream Models (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Each minimal script below runs in an isolated environment and highlights exact API entry points, critical hyperparameters, and failure traps without bloated boilerplate.</p>
-<h3 id="sec-4-1">4.1 <code>Qwen3-Omni</code> &amp; <code>Qwen3-ASR</code> (MoE Omni-Modal &amp; AuT Speech Recognition)</h3>
+<h2 id="sec-4">4. Runnable Isolated-Environment Recipes Across All Core Tasks (<code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>The scripts below span <strong>ASR → Omni → GPU/CPU TTS → Long-Audio Understanding → Audio Reasoning → Source Separation → V2A Foley → Music Generation</strong>, focusing on verified API contracts and fixing known recipe bugs.</p>
+<h3 id="sec-4-1">4.1 <code>IBM Granite Speech 5.0 TurboCTC</code> (2026 High-Throughput Apache-2.0 ASR)</h3>
 <ul>
-<li><strong>Official Repos</strong>: <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a> (<code>arXiv:2509.17765</code>), <a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a> (<code>arXiv:2601.21337</code>)</li>
-<li><strong>Core Contract</strong>: <code>Qwen3-Omni-30B-A3B</code> combines a 12.5 Hz AuT audio encoder, 30B-A3B MoE Thinker, 3B-A0.3B MoE Talker, and causal Code2Wav (234 ms cold first packet). Always pass <code>use_audio_in_video=True</code> when feeding video clips with audio tracks; otherwise the audio stream is silently ignored.</li>
+<li><strong>Official Hub &amp; Paper</strong>: <a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"><code>ibm-granite/granite-speech-5.0-470m-turboctc</code></a> (<code>arXiv:2609.20104</code>, Apache-2.0)</li>
+<li><strong>Core Contract</strong>: 470M encoder-only pyramidal Conformer with greedy CTC decoding, ingesting 16 kHz audio to emit punctuated, cased multilingual text at <strong>12,600+ RTFx (H200)</strong> and <strong>~5.00%</strong> Open ASR WER.</li>
 </ul>
-<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.51&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
+<pre><code class="language-bash">pip install &quot;transformers&gt;=4.57&quot; &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;soundfile&quot; &quot;accelerate&quot;
+</code></pre>
+<pre><code class="language-python">import soundfile as sf
+import torch
+import torchaudio
+from transformers import AutoModelForCTC, AutoProcessor
+
+model_id = &quot;ibm-granite/granite-speech-5.0-470m-turboctc&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForCTC.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+wav, sr = torchaudio.load(&quot;sample_16k.wav&quot;)
+target_sr = processor.feature_extractor.sampling_rate  # 16000 Hz
+if sr != target_sr:
+    wav = torchaudio.functional.resample(wav, sr, target_sr)
+wav_mono = wav.mean(dim=0).numpy()
+
+inputs = processor(
+    [wav_mono], sampling_rate=target_sr, return_tensors=&quot;pt&quot;, padding=True
+).to(model.device, dtype=model.dtype)
+
+with torch.no_grad():
+    pred_ids = model.generate(**inputs)
+print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
+</code></pre>
+<h3 id="sec-4-2">4.2 <code>Qwen3-Omni</code> (Fixed <code>use_audio_in_video</code> Contract &amp; Prompt Slicing)</h3>
+<ul>
+<li><strong>Official Repos</strong>: <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a> (<code>arXiv:2509.17765</code>, Apache-2.0), <a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a> (<code>arXiv:2601.21337</code>)</li>
+<li><strong>Core Contract</strong>: <code>30.5B</code> (3.3B active) covers the MoE Thinker alone; the full Instruct bundle including Talker (3B-A0.3B), AuT (~0.6B), ViT, 5L MTP, and Code2Wav totals <strong>~35.3B parameters</strong> (~70+ GiB BF16). Pass <code>use_audio_in_video</code> consistently to <strong>all three calls</strong> (<code>process_mm_info</code>, <code>processor</code>, and <code>model.generate</code>) and slice off input prompt tokens before decoding. A dedicated low-hallucination captioner (<code>Qwen3-Omni-30B-A3B-Captioner</code>) is also released.</li>
+</ul>
+<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
 <pre><code class="language-python">import soundfile as sf
 import torch
@@ -613,9 +752,10 @@ from qwen_omni_utils import process_mm_info
 model_id = &quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot;
 processor = Qwen3OmniMoeProcessor.from_pretrained(model_id)
 model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
-    model_id, dtype=torch.bfloat16, device_map=&quot;auto&quot;
-)
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
 
+use_audio_in_video = True
 conversation = [
     {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
         {&quot;type&quot;: &quot;audio&quot;, &quot;audio&quot;: &quot;sample_16k.wav&quot;},
@@ -623,20 +763,37 @@ conversation = [
     ]}
 ]
 text = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
-audios, images, videos = process_mm_info(conversation, use_audio_in_video=True)
-inputs = processor(text=text, audio=audios, images=images, videos=videos, return_tensors=&quot;pt&quot;, padding=True).to(model.device)
+audios, images, videos = process_mm_info(conversation, use_audio_in_video=use_audio_in_video)
+inputs = processor(
+    text=text,
+    audio=audios,
+    images=images,
+    videos=videos,
+    return_tensors=&quot;pt&quot;,
+    padding=True,
+    use_audio_in_video=use_audio_in_video,
+).to(model.device).to(model.dtype)
 
-text_ids, audio_wav = model.generate(**inputs, return_audio=True, speaker=&quot;Chelsie&quot;)
-print(processor.batch_decode(text_ids, skip_special_tokens=True)[0])
-sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().cpu().numpy(), 24000)
+with torch.no_grad():
+    text_ids, audio_wav = model.generate(
+        **inputs,
+        return_audio=True,
+        speaker=&quot;Chelsie&quot;,
+        use_audio_in_video=use_audio_in_video,
+    )
+
+# Slice off input prompt tokens (use text_ids.sequences if thinker_return_dict_in_generate=True)
+seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
+gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
+print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
+sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
 </code></pre>
 <blockquote>
-<p>For lightweight multilingual ASR alone, load <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> and call <code>model.transcribe(audio=wav_16k, language=None)</code> to avoid Talker and vision memory overhead.</p>
+<p>For lightweight multilingual ASR alone, load <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> and call <code>model.transcribe(audio=wav_16k, language=None)</code>.</p>
 </blockquote>
-<h3 id="sec-4-2">4.2 <code>CosyVoice 3</code> (25 Hz FSQ + Chunk-Aware Causal Flow-Matching TTS)</h3>
+<h3 id="sec-4-3">4.3 <code>CosyVoice 3</code>, <code>Kyutai Pocket TTS</code> &amp; <code>F5-TTS</code> (GPU Cloning &amp; CPU Edge TTS)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>arXiv:2505.17589</code>, Apache-2.0)</li>
-<li><strong>Core Contract</strong>: Supports 3-second zero-shot cloning, cross-lingual synthesis, instruction-steered emotion/dialect control, and inline pinyin polyphone overrides. Supply a clean 16 kHz mono reference prompt; synthesis outputs 24 kHz audio.</li>
+<li><strong><code>CosyVoice 3</code> (Apache-2.0, 25 Hz FSQ + chunk-aware causal flow matching)</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>arXiv:2505.17589</code>). The open checkpoint shown below is <code>Fun-CosyVoice3-0.5B</code>; keep its scores separate from the <code>1.5B</code> VoxCPM evaluation harness (see §5).</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice &amp;&amp; pip install -r requirements.txt
@@ -648,21 +805,32 @@ sys.path.append(&quot;third_party/Matcha-TTS&quot;)
 from cosyvoice.cli.cosyvoice import AutoModel
 
 cosy = AutoModel(model_dir=&quot;pretrained_models/Fun-CosyVoice3-0.5B&quot;)
-# Zero-shot cloning: place &lt;|endofprompt|&gt; between the system instruction and prompt transcript
 prompt = &quot;You are a helpful assistant.&lt;|endofprompt|&gt;I hope your future work turns out even better.&quot;
-# Inline bracketed pinyin overrides disambiguate Mandarin polyphones (e.g. bank president [hang][zhang])
 target = &quot;After reviewing the budget, ask [háng][zhǎng] to sign off before three o'clock.&quot;
 
 for idx, out in enumerate(cosy.inference_zero_shot(target, prompt, &quot;prompt_16k.wav&quot;, stream=False)):
     torchaudio.save(f&quot;cosyvoice3_out_{idx}.wav&quot;, out[&quot;tts_speech&quot;], cosy.sample_rate)
 </code></pre>
-<h3 id="sec-4-3">4.3 <code>F5-TTS</code> (Non-Autoregressive OT-CFM DiT + Sway Sampling)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/SWivid/F5-TTS"><code>SWivid/F5-TTS</code></a> (<code>arXiv:2410.06885</code>; code MIT, <strong>pre-trained weights CC-BY-NC-4.0</strong>)</li>
-<li><strong>Core Contract</strong>: Eliminates external phoneme duration aligners by padding character streams with ConvNeXt V2 and running OT-CFM in Mel latent space. Recommended inference settings: <code>nfe_step=16..32</code>, <code>cfg_strength=2.0</code>, <code>sway_sampling_coef=-1.0</code>; pushing <code>cfg_strength</code> above 5 induces harsh metallic overshoot.</li>
+<li><strong><code>Kyutai Pocket TTS</code> (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)</strong>: <a href="https://github.com/kyutai-labs/pocket-tts"><code>kyutai-labs/pocket-tts</code></a> (<code>arXiv:2509.06926</code>, MIT code; verify HF gated CC-BY-4.0 cloning weights).</li>
+</ul>
+<pre><code class="language-bash">pip install pocket_tts soundfile
+</code></pre>
+<pre><code class="language-python">import soundfile as sf
+from pocket_tts import TTSModel
+
+tts_model = TTSModel.load_model()
+# Supply a built-in voice name (&quot;alba&quot;) or a local reference WAV path for zero-shot cloning
+voice_state = tts_model.get_state_for_audio_prompt(&quot;alba&quot;)
+audio_tensor = tts_model.generate_audio(
+    voice_state, &quot;Pocket TTS runs continuous audio generation faster than real time on a laptop CPU.&quot;
+)
+sf.write(&quot;pocket_tts_cpu.wav&quot;, audio_tensor.squeeze().detach().cpu().numpy(), tts_model.sample_rate)
+</code></pre>
+<ul>
+<li><strong><code>F5-TTS</code> (Non-AR OT-CFM DiT, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/SWivid/F5-TTS"><code>SWivid/F5-TTS</code></a> (<code>arXiv:2410.06885</code>), recommended settings <code>nfe_step=16..32</code>, <code>cfg_strength=2.0</code>, <code>sway_sampling_coef=-1.0</code>:</li>
 </ul>
 <pre><code class="language-bash">pip install f5-tts
-# One-command CLI reproduction (downloads F5TTS_v1_Base; non-commercial evaluation only)
 f5-tts_infer-cli \
   --model F5TTS_v1_Base \
   --ref_audio prompt_16k.wav \
@@ -671,28 +839,75 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 </code></pre>
-<h3 id="sec-4-4">4.4 <code>Audio Flamingo 3</code> (Unified AF-Whisper Encoder &amp; Long-Audio Reasoning)</h3>
+<h3 id="sec-4-4">4.4 <code>Audio Flamingo Next (AF-Next)</code> &amp; <code>Audio Flamingo 3</code> (Native HF <code>transformers</code>)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/NVIDIA/audio-flamingo"><code>NVIDIA/audio-flamingo</code></a> (<code>arXiv:2507.08128</code>); code MIT, <strong>weights under NVIDIA OneWay Noncommercial License</strong>.</li>
-<li><strong>Core Contract</strong>: Replaces dual-tower concatenation with a unified <code>AF-Whisper</code> acoustic tower spanning speech, music, and ambient scenes, released as both base <code>AF3</code> and <code>+Think</code> chain-of-thought checkpoints.</li>
+<li><strong>Official Repo &amp; Papers</strong>: <a href="https://github.com/NVIDIA/audio-flamingo"><code>NVIDIA/audio-flamingo</code></a> · <strong>AF-Next <code>arXiv:2604.10905</code></strong> / AF3 <code>arXiv:2507.08128</code> (MIT code, <strong>weights under NVIDIA OneWay Noncommercial License</strong>)</li>
+<li><strong>Core Contract</strong>: <code>AF-Next</code> expands native audio understanding from 10 minutes to <strong>30 minutes</strong> and adds timestamp-grounded Temporal Audio CoT (<code>nvidia/audio-flamingo-next-hf</code>, <code>-think-hf</code>, <code>-captioner-hf</code>), reaching MMAU <strong>75.76%</strong>, MMAR <strong>63.0%</strong>, and MMAU-Pro <strong>58.7%</strong>. Prefer the native Hugging Face <code>transformers</code> API over cloning the legacy LLaVA repository:</li>
 </ul>
-<pre><code class="language-bash">git clone https://github.com/NVIDIA/audio-flamingo.git
-cd audio-flamingo &amp;&amp; pip install -e .
-# Run the official CLI entry point (verify exact Hugging Face checkpoint ID in repo README)
-python llava/cli/infer_audio.py \
-  --model-base nvidia/audio-flamingo-3 \
-  --media sample_scene.wav \
-  --text &quot;Which two ambient sounds appear sequentially in this clip, and is the background music major or minor?&quot;
+<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
-<h3 id="sec-4-5">4.5 <code>Step-Audio-R1</code> (33B Acoustically Grounded Chain-of-Thought Reasoning, MGRD)</h3>
+<pre><code class="language-python">import torch
+from transformers import AutoModelForSeq2SeqLM, AutoProcessor
+# For legacy Audio Flamingo 3, swap to AudioFlamingo3ForConditionalGeneration + &quot;nvidia/audio-flamingo-3-hf&quot;
+
+model_id = &quot;nvidia/audio-flamingo-next-hf&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForSeq2SeqLM.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+conversation = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene_16k.wav&quot;},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Which two ambient sounds appear sequentially, with timestamps, and is the music major or minor?&quot;},
+    ]}
+]
+batch = processor.apply_chat_template(
+    conversation, tokenize=True, add_generation_prompt=True, return_dict=True
+).to(model.device)
+if &quot;input_features&quot; in batch:
+    batch[&quot;input_features&quot;] = batch[&quot;input_features&quot;].to(model.dtype)
+
+with torch.no_grad():
+    out_ids = model.generate(**batch, max_new_tokens=512)
+reply = processor.batch_decode(out_ids[:, batch[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0]
+print(reply)
+</code></pre>
+<blockquote>
+<p>If running the legacy LLaVA CLI, always include the required <code>--conv-mode auto</code> flag: <code>python llava/cli/infer_audio.py --model-base nvidia/audio-flamingo-3 --conv-mode auto --media sample_scene.wav --text "..."</code>.</p>
+</blockquote>
+<h3 id="sec-4-5">4.5 <code>MiDashengLM-7B</code> (Apache-2.0 General Audio) &amp; <code>Step-Audio-R1</code> (33B MGRD Reasoning)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a> (<code>arXiv:2511.15848</code>, Apache-2.0)</li>
-<li><strong>Core Contract</strong>: Pairs a frozen Qwen2-Audio encoder (25 Hz -&gt; 2x downsampled to 12.5 Hz) with a Qwen2.5-32B backbone trained via Modality-Grounded Reasoning Distillation (MGRD) to defeat inverted scaling. Official serving runs an OpenAI-compatible vLLM endpoint supporting audio inputs and <code>&lt;think&gt;...&lt;/think&gt;</code> traces.</li>
+<li><strong><code>MiDashengLM-7B</code> (Apache-2.0, publicly reproducible training data)</strong>: <a href="https://github.com/xiaomi-research/dasheng-lm"><code>xiaomi-research/dasheng-lm</code></a> (<code>arXiv:2508.03983</code>; siblings <code>-Gen</code> <code>2608.11804</code> and <code>-Spatial</code> <code>2610.11156</code>). Pairs the Dasheng audio encoder with Qwen2.5 for 4x faster TTFT:</li>
 </ul>
-<pre><code class="language-bash"># Start the vLLM server per Step-Audio-R1 official repo docs (requires &gt;= 80 GiB VRAM)
-git clone https://github.com/stepfun-ai/Step-Audio-R1.git
-cd Step-Audio-R1
-# Query acoustic reasoning via standard multimodal Chat Completions with base64 audio
+<pre><code class="language-python">import torch
+from transformers import AutoModelForCausalLM, AutoProcessor, AutoTokenizer
+
+model_id = &quot;mispeech/midashenglm-7b-1021-bf16&quot;
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+model = AutoModelForCausalLM.from_pretrained(
+    model_id, trust_remote_code=True, torch_dtype=torch.bfloat16
+).to(device).eval()
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
+
+messages = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Describe the speech, musical instruments, and ambient events in this audio.&quot;},
+        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene.wav&quot;},
+    ]}
+]
+with torch.no_grad():
+    inputs = processor.apply_chat_template(
+        messages, tokenize=True, add_generation_prompt=True, add_special_tokens=True, return_dict=True
+    ).to(device=model.device, dtype=model.dtype)
+    gen = model.generate(**inputs, max_new_tokens=256)
+    print(tokenizer.batch_decode(gen[:, inputs[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0])
+</code></pre>
+<ul>
+<li><strong><code>Step-Audio-R1</code> (Apache-2.0, 33B MGRD)</strong>: <a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a> (<code>arXiv:2511.15848</code>). Keep subsequent releases distinct: <strong><code>Step-Audio-R1.1</code></strong> introduces Dual-Brain streaming, <strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong> applies audio RLHF to defeat the RLVR rigid-tone trap, and <strong><code>StepAudio 3</code></strong> (<code>2609.14005</code> / <code>12945</code> / <code>16034</code>) covers Realtime, Gen, and Music. Query a local <code>Step-Audio-R1</code> vLLM endpoint via base64 WAV:</li>
+</ul>
+<pre><code class="language-bash"># Start Step-Audio-R1 vLLM server per official repo docs (&gt;= 80 GiB VRAM), then query acoustic reasoning
 python -c '
 import base64, requests
 audio_b64 = base64.b64encode(open(&quot;sample.wav&quot;, &quot;rb&quot;).read()).decode()
@@ -707,13 +922,14 @@ payload = {
 print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=payload, timeout=120).json()[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;])
 '
 </code></pre>
-<h3 id="sec-4-6">4.6 <code>Meta SAM Audio</code> (48 kHz DAC-VAE Dual-Track Flow Matching &amp; Tri-Modal Separation)</h3>
+<blockquote>
+<p>For open-weight Apache-2.0 speech-to-speech chat, see <strong><code>Fun-Audio-Chat</code></strong> (<a href="https://github.com/FunAudioLLM/Fun-Audio-Chat"><code>FunAudioLLM/Fun-Audio-Chat</code></a>, <code>arXiv:2512.20156</code>), running <code>examples/infer_s2s.py</code> or a local web demo on a single 24 GiB GPU.</p>
+</blockquote>
+<h3 id="sec-4-6">4.6 <code>Meta SAM Audio</code> (48 kHz Separation), <code>MMAudio</code> (V2A Foley) &amp; <code>ACE-Step 1.5</code> (MIT Music)</h3>
 <ul>
-<li><strong>Official Repo</strong>: <a href="https://github.com/facebookresearch/sam-audio"><code>facebookresearch/sam-audio</code></a> (<code>arXiv:2512.18099</code>, <strong>SAM License; HF gated, requires login and approval</strong>)</li>
-<li><strong>Core Contract</strong>: Compresses 48 kHz audio via a frozen DAC-VAE to 25 Hz 128D continuous latents. A DiT jointly predicts target and residual tracks <code>[z_tgt || z_res]</code> (256D) using a 16-step second-order Midpoint ODE + CFG, reranking $k=8$ candidates with <code>SAM-Audio-Judge</code> / CLAP under text, visual object mask (PE-AV), or temporal span prompts.</li>
+<li><strong><code>Meta SAM Audio</code> (SAM License, HF gated)</strong>: <a href="https://github.com/facebookresearch/sam-audio"><code>facebookresearch/sam-audio</code></a> (<code>arXiv:2512.18099</code>), 48 kHz DAC-VAE dual-track flow matching with 16-step Midpoint ODE and $k=8$ candidate reranking:</li>
 </ul>
-<pre><code class="language-bash"># Accept facebook/sam-audio-large gated terms on Hugging Face and run huggingface-cli login first
-pip install git+https://github.com/facebookresearch/sam-audio.git soundfile
+<pre><code class="language-bash">pip install git+https://github.com/facebookresearch/sam-audio.git soundfile
 </code></pre>
 <pre><code class="language-python">import soundfile as sf
 import torch
@@ -723,7 +939,6 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device).eval()
 processor = SAMAudioProcessor.from_pretrained(&quot;facebook/sam-audio-large&quot;)
 
-# Text-prompted separation (optionally pass anchors=[[(&quot;+&quot;, 1.2, 4.5)]] to pin target time spans)
 batch = processor(audios=[&quot;mixture_48k.wav&quot;], descriptions=[&quot;a dog barking in the background&quot;]).to(device)
 with torch.inference_mode():
     result = model.separate(batch, predict_spans=False, reranking_candidates=8)
@@ -732,230 +947,36 @@ sr = processor.audio_sampling_rate  # 48000 Hz
 sf.write(&quot;sam_target_48k.wav&quot;, result.target[0].cpu().numpy(), sr)
 sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 </code></pre>
+<ul>
+<li><strong><code>MMAudio</code> (Multimodal V2A Flow Matching, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/hkchengrex/MMAudio"><code>hkchengrex/MMAudio</code></a> (<code>arXiv:2412.15322</code>, requires system <code>ffmpeg</code>):</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/hkchengrex/MMAudio.git &amp;&amp; cd MMAudio
+pip install -e .
+python demo.py --duration=8 --video=sample_clip.mp4 --prompt=&quot;heavy rain hitting a metal roof with distant thunder&quot;
+</code></pre>
+<ul>
+<li><strong><code>ACE-Step 1.5</code> (Hybrid Planning LM + DiT Full-Song Generation, Full MIT)</strong>: <a href="https://github.com/ace-step/ACE-Step-1.5"><code>ace-step/ACE-Step-1.5</code></a> (<code>arXiv:2602.00744</code>):</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/ace-step/ACE-Step-1.5.git &amp;&amp; cd ACE-Step-1.5
+uv sync
+# Generate a TOML recipe interactively, or launch batch / REST API synthesis
+python cli.py --configure --config song_config.toml
+python cli.py --config song_config.toml
+</code></pre>
 <hr />
-<h2 id="sec-5">5. <code>2026-12</code> Verified Quantitative Benchmark Snapshot (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>To uphold SSOT discipline and like-for-like comparisons, the tables below record only date-stamped anchors from verified primary papers and official leaderboards; unreported cells are explicitly marked <code>N/A</code>.</p>
-<h3 id="sec-5-1">5.1 Open ASR Leaderboard (English 8-Dataset Macro-Average WER % &amp; RTFx)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model / Params)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Model</th>
-<th scope="col" style="text-align: center;">Params</th>
-<th scope="col" style="text-align: left;">Architecture Route</th>
-<th scope="col" style="text-align: center;">Open ASR Avg WER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;">RTFx $\uparrow$</th>
-<th scope="col" style="text-align: left;">Verified Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Qwen3-ASR-1.7B</strong></td>
-<td style="text-align: center;">1.7B</td>
-<td style="text-align: left;">AuT + Qwen3 LLM</td>
-<td style="text-align: center;"><strong>5.59</strong></td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2601.21337</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>NVIDIA Canary-Qwen-2.5B</strong></td>
-<td style="text-align: center;">2.5B</td>
-<td style="text-align: left;">FastConformer + Qwen</td>
-<td style="text-align: center;"><strong>5.63</strong></td>
-<td style="text-align: center;">418.28</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>IBM Granite-Speech-3.3-8B</strong></td>
-<td style="text-align: center;">8B</td>
-<td style="text-align: left;">Conformer + Granite</td>
-<td style="text-align: center;">5.85</td>
-<td style="text-align: center;">31</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>NVIDIA Parakeet-TDT-0.6B v2</strong></td>
-<td style="text-align: center;">0.6B</td>
-<td style="text-align: left;">FastConformer + TDT</td>
-<td style="text-align: center;">6.05</td>
-<td style="text-align: center;"><strong>3,386.02</strong></td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Microsoft Phi-4-Multimodal</strong></td>
-<td style="text-align: center;">5.6B</td>
-<td style="text-align: left;">Conformer + MoLoRA</td>
-<td style="text-align: center;">6.14</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2503.01743</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>OpenAI Whisper-large-v3</strong></td>
-<td style="text-align: center;">1.55B</td>
-<td style="text-align: left;">Transformer AED</td>
-<td style="text-align: center;">7.44</td>
-<td style="text-align: center;">145.51</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>OpenAI Whisper-large-v3-turbo</strong></td>
-<td style="text-align: center;">809M</td>
-<td style="text-align: left;">32-Enc / 4-Dec AED</td>
-<td style="text-align: center;">7.83</td>
-<td style="text-align: center;">200</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-5-2">5.2 Seed-TTS-Eval Zero-Shot Voice Cloning Snapshot (EN/ZH Error Rates &amp; SIM-o)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Model / Open)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Model</th>
-<th scope="col" style="text-align: center;">Open</th>
-<th scope="col" style="text-align: left;">Paradigm</th>
-<th scope="col" style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
-<th scope="col" style="text-align: left;">Verified Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Human (Reference)</strong></td>
-<td style="text-align: center;">—</td>
-<td style="text-align: left;">Natural speech</td>
-<td style="text-align: center;">2.14</td>
-<td style="text-align: center;">1.26</td>
-<td style="text-align: center;">0.755</td>
-<td style="text-align: left;">Seed-TTS-Eval</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Qwen3-TTS-12Hz-1.7B</strong></td>
-<td style="text-align: center;">Yes</td>
-<td style="text-align: left;">12.5 Hz dual-track multi-codebook</td>
-<td style="text-align: center;"><strong>1.24</strong></td>
-<td style="text-align: center;">0.77</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2601.15621</code> Tab. 5</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>CosyVoice 3</strong></td>
-<td style="text-align: center;">Yes</td>
-<td style="text-align: left;">LLM + chunk-aware flow matching</td>
-<td style="text-align: center;">1.45</td>
-<td style="text-align: center;"><strong>0.71</strong></td>
-<td style="text-align: center;">0.781 <em>(1.5B table)</em></td>
-<td style="text-align: left;"><code>2601.15621</code> / VoxCPM table</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>MiniMax-Speech</strong></td>
-<td style="text-align: center;">No</td>
-<td style="text-align: left;">Commercial autoregressive</td>
-<td style="text-align: center;">1.65</td>
-<td style="text-align: center;">0.83</td>
-<td style="text-align: center;">0.783</td>
-<td style="text-align: left;"><code>2601.15621</code> / VoxCPM table</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>F5-TTS</strong></td>
-<td style="text-align: center;">Yes <em>(NC)</em></td>
-<td style="text-align: left;">Non-AR OT-CFM DiT</td>
-<td style="text-align: center;">1.83</td>
-<td style="text-align: center;">1.56</td>
-<td style="text-align: center;">0.741</td>
-<td style="text-align: left;"><code>2601.15621</code> / ModelScope</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>VoxCPM2 (48 kHz)</strong></td>
-<td style="text-align: center;">Yes</td>
-<td style="text-align: left;">Tokenizer-free continuous DiT-AR</td>
-<td style="text-align: center;">1.84</td>
-<td style="text-align: center;">0.97</td>
-<td style="text-align: center;"><strong>0.795</strong></td>
-<td style="text-align: left;">OpenBMB VoxCPM2 repo</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>IndexTTS 2</strong></td>
-<td style="text-align: center;">Yes <em>(custom)</em></td>
-<td style="text-align: left;">GPT + Conformer</td>
-<td style="text-align: center;">2.23</td>
-<td style="text-align: center;">1.03</td>
-<td style="text-align: center;">0.765</td>
-<td style="text-align: left;">IndexTTS / ModelScope</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-5-3">5.3 General Audio Understanding &amp; Multi-Step Reasoning (MMAU / MMAR / Step-Audio-R1 Suite)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Model / Open)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Model</th>
-<th scope="col" style="text-align: center;">Open</th>
-<th scope="col" style="text-align: center;">MMAU (%) $\uparrow$</th>
-<th scope="col" style="text-align: center;">MMAR (%) $\uparrow$</th>
-<th scope="col" style="text-align: center;">Step-R1 5-Suite Avg (%) $\uparrow$</th>
-<th scope="col" style="text-align: left;">Verified Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Gemini 3.1 Pro Preview</strong></td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;">81.1</td>
-<td style="text-align: center;"><strong>83.7</strong></td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;">Qwen3.5-Omni Tab. 5</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Qwen3.5-Omni-Plus</strong></td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;"><strong>82.2</strong></td>
-<td style="text-align: center;">80.0</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;">Qwen3.5-Omni Tab. 5</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Gemini 3 Pro</strong></td>
-<td style="text-align: center;">No</td>
-<td style="text-align: center;">78.9</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;"><strong>85.1</strong> <em>(BBA 92.1)</em></td>
-<td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Step-Audio-R1</strong></td>
-<td style="text-align: center;">Yes</td>
-<td style="text-align: center;">77.7</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;"><strong>83.6</strong> <em>(BBA 98.7)</em></td>
-<td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Qwen3-Omni-30B-Thinking</strong></td>
-<td style="text-align: center;">Yes</td>
-<td style="text-align: center;">77.6</td>
-<td style="text-align: center;">66.4</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2509.17765</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3 (+Think)</strong></td>
-<td style="text-align: center;">Yes <em>(NC)</em></td>
-<td style="text-align: center;">74.26</td>
-<td style="text-align: center;">60.1</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2507.08128</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Step-Audio 2 (No-Reasoning Base)</strong></td>
-<td style="text-align: center;">Yes</td>
-<td style="text-align: center;">78.0</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;">68.3 <em>(BBA 59.1)</em></td>
-<td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
-</tr>
-</tbody>
-</table></div>
+<h2 id="sec-5">5. Canonical Quantitative Benchmark Pointer &amp; <code>2026-12</code> Protocol Guardrails (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p>To uphold single-source discipline and prevent silent drift across duplicated leaderboard tables, this handbook no longer duplicates full Open ASR, Seed-TTS-Eval, MMAU/MMAR, or audio-generation matrices. Consult the canonical sources directly:</p>
+<ul>
+<li><strong>Machine-Readable Canonical Baseline</strong>: <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (Matrices 1–7 covering Open ASR, Seed-TTS / EmergentTTS, Neural Codecs, Audio Understanding &amp; Reasoning, Full-Duplex &amp; Voice Agents, Omni &amp; Long Audio, and V2A/Music/Separation).</li>
+<li><strong>Human-Readable Master Catalog</strong>: <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code> §1A/§1B single-entity dataset &amp; benchmark registries, §2 snapshots, and §3 four-layer license audit).</li>
+</ul>
+<p>When comparing reproduction runs against those canonical tables, enforce four 2026 protocol boundaries:</p>
+<ol>
+<li><strong>Open ASR Dual-Suite Split &amp; 2026 Pareto Frontier</strong>: Keep the legacy 8-dataset English average separate from the revised 2026 suite including noisy <strong>URGENT24</strong>. <code>IBM Granite Speech 5.0 TurboCTC</code> (<code>2609.20104</code>, ~5.00% WER @ 12,600+ RTFx) and <code>Cohere Transcribe 2</code> (4.39%–4.97% WER) now define the open accuracy-throughput frontier.</li>
+<li><strong>CosyVoice 3 Cross-Harness Separation</strong>: <code>Qwen3-TTS</code> (<code>2601.15621</code>) Tab. 5 reports <code>CosyVoice 3</code> RL at <code>1.45% EN / 0.71% ZH</code>, whereas the <code>VoxCPM</code> 1.5B harness reports <code>2.22% EN / 1.12% ZH / SIM-o 0.781</code>. Never merge metrics across different checkpoints (<code>0.5B</code> vs <code>1.5B</code>) or text normalizers on one row.</li>
+<li><strong>MMAU Split Versioning &amp; 2026 Reasoning Baselines</strong>: Original <code>test-mini</code> and revised <code>v05.15.25</code> diverge by 5–6 pp on identical checkpoints; lock split labels when comparing <code>Audio Flamingo Next</code> (MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%), <code>Fun-Audio-Chat-30B-A3B</code> (MMAU 77.9% / MMAU-Pro 59.9%), <code>MiDashengLM-7B</code>, <code>Qwen3.5/3.8-Omni</code>, and <code>StepAudio 3</code>.</li>
+<li><strong>Audio/Music Proxy Metric Red Line</strong>: For V2A Foley (<code>MMAudio</code>, <code>ThinkSound</code>, <code>Kling-Foley</code>) and full-song generation (<code>YuE2</code>, <code>ACE-Step 1.5</code>, <code>DiffRhythm 2</code>), proxy metrics (<code>FAD</code>, <code>CLAP</code>, <code>DeSync</code>) never replace human blind listening or end-to-end AV offset audits.</li>
+</ol>
 <hr />
 <h2 id="sec-6">6. High-Frequency Inference Troubleshooting Checklist</h2>
 <ol>
@@ -967,19 +988,22 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <hr />
 <h2 id="h2-references">References</h2>
 <ol>
-<li>Xu J., et al. (Qwen Team). <em>Qwen3-Omni Technical Report</em> (<code>arXiv:2509.17765</code>); <em>Qwen3-ASR Technical Report</em> (<code>arXiv:2601.21337</code>); <em>Qwen3-TTS Technical Report</em> (<code>arXiv:2601.15621</code>).</li>
-<li>Du Z., et al. <em>CosyVoice 3: Towards In-the-wild Speech Generation via Scaling-up and Post-training</em>. <code>arXiv:2505.17589</code>, 2025.</li>
-<li>Chen Y., et al. <em>F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</em>. <code>arXiv:2410.06885</code>, 2024.</li>
-<li>Goel A., et al. (NVIDIA). <em>Audio Flamingo 3: Advancing Audio Intelligence with Fully Open Large Audio Language Models</em>. <code>arXiv:2507.08128</code>, 2025.</li>
-<li>StepFun Audio Team. <em>Step-Audio-R1 Technical Report</em>. <code>arXiv:2511.15848</code>, 2025.</li>
-<li>Meta AI. <em>SAM Audio: Segment Anything in Audio</em>. <code>arXiv:2512.18099</code>, 2025.</li>
-<li>Xu K., et al. <em>FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration</em>. <code>arXiv:2501.14350</code>, 2025.</li>
-<li>Abouelenin A., et al. <em>Phi-4-Mini Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-LoRAs</em>. <code>arXiv:2503.01743</code>, 2025.</li>
+<li>Xu J., et al. (Qwen Team). <em>Qwen3-Omni</em> (<code>arXiv:2509.17765</code>); Shi X., et al. (Qwen Team). <em>Qwen3-ASR</em> (<code>arXiv:2601.21337</code>); Hu H., et al. (Qwen Team). <em>Qwen3-TTS</em> (<code>arXiv:2601.15621</code>); Qwen Team. <em>Qwen3.5-Omni</em> (<code>arXiv:2604.15804</code>); <em>Qwen3.8-Omni</em> (<code>arXiv:2609.25611</code>).</li>
+<li>IBM Research. <em>Granite Speech 5.0 TurboCTC</em> (<code>arXiv:2609.20104</code>); Mistral AI. <em>Voxtral</em> (<code>arXiv:2507.13264</code>); <em>Voxtral Realtime</em> (<code>arXiv:2602.11298</code>); <em>Voxtral TTS</em> (<code>arXiv:2603.25551</code>).</li>
+<li>Moonshine AI. <em>Moonshine v1</em> (<code>arXiv:2410.15608</code>); <em>Moonshine v2</em> (<code>arXiv:2602.12241</code>); FireRedTeam. <em>FireRedASR</em> (<code>arXiv:2501.14350</code>); <em>FireRedASR2S</em> (<code>arXiv:2603.10420</code>); Lin Z., et al. <em>X2Streaming-ASR</em> (<code>arXiv:2609.08672</code>).</li>
+<li>Koluguri N. R., et al. (NVIDIA). <em>Granary</em> (<code>arXiv:2505.13404</code>); Medennikov I., Park T., et al. <em>Streaming Sortformer</em> (<code>arXiv:2507.18446</code>); Park T., et al. <em>Sortformer</em> (<code>arXiv:2409.06656</code>).</li>
+<li>Fujita Y., et al. <em>EEND</em> (<code>arXiv:1909.05952</code>); Bredin H., et al. <em>pyannote.audio</em> (<code>arXiv:1911.01255</code>); Han J., Landini F., et al. <em>DiariZen</em> (<code>arXiv:2409.09408</code>); Microsoft. <em>VibeVoice-ASR</em> (<code>arXiv:2601.18184</code>).</li>
+<li>Goel A., et al. (NVIDIA). <em>Audio Flamingo 3</em> (<code>arXiv:2507.08128</code>); Ghosh S., et al. (NVIDIA). <em>Audio Flamingo Next</em> (<code>arXiv:2604.10905</code>).</li>
+<li>StepFun Audio Team. <em>Step-Audio-R1</em> (<code>arXiv:2511.15848</code>); <em>Step-Audio-R1.5</em> (<code>arXiv:2604.25719</code>); <em>StepAudio 3 Realtime</em> (<code>arXiv:2609.14005</code>), <em>Gen</em> (<code>arXiv:2609.12945</code>), <em>Music</em> (<code>arXiv:2609.16034</code>).</li>
+<li>Tongyi Fun Team. <em>Fun-Audio-Chat</em> (<code>arXiv:2512.20156</code>); Xiaomi Research. <em>MiDashengLM</em> (<code>arXiv:2508.03983</code>), <em>-Gen</em> (<code>arXiv:2608.11804</code>), <em>-Spatial</em> (<code>arXiv:2610.11156</code>); Liquid AI. <em>LFM2</em> (<code>arXiv:2511.23404</code>); Google DeepMind. <em>Gemma 4</em> (<code>arXiv:2607.02770</code>).</li>
+<li>Du Z., et al. <em>CosyVoice 3</em> (<code>arXiv:2505.17589</code>); Chen Y., et al. <em>F5-TTS</em> (<code>arXiv:2410.06885</code>); Kyutai. <em>CALM / Pocket TTS</em> (<code>arXiv:2509.06926</code>); Supertone. <em>SupertonicTTS</em> (<code>arXiv:2503.23108</code>); Fish Audio. <em>Fish Audio S2</em> (<code>arXiv:2603.08823</code>), <em>Drama 3</em> (<code>arXiv:2610.18010</code>); Zhang X., et al. <em>Vevo</em> (<code>arXiv:2502.07243</code>), <em>Vevo2</em> (<code>arXiv:2508.16332</code>).</li>
+<li>Meta AI. <em>SAM Audio</em> (<code>arXiv:2512.18099</code>); Cheng H. K., et al. <em>MMAudio</em> (<code>arXiv:2412.15322</code>); QwenAudio. <em>ThinkSound</em> (<code>arXiv:2506.21448</code>); Kuaishou. <em>Kling-Foley</em> (<code>arXiv:2506.19774</code>); M-A-P. <em>YuE2</em> (<code>arXiv:2609.33757</code>); ACE-Step. <em>ACE-Step 1.5</em> (<code>arXiv:2602.00744</code>); ASLP-lab. <em>DiffRhythm 2</em> (<code>arXiv:2510.22950</code>); Stability AI. <em>Stable Audio Open Small</em> (<code>arXiv:2505.08175</code>).</li>
 </ol>
     </div>
     
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -989,6 +1013,8 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1021,11 +1047,11 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1036,6 +1062,44 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1070,12 +1134,19 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1094,12 +1165,23 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1117,6 +1199,60 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1126,9 +1262,11 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1168,7 +1306,7 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1209,21 +1347,48 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1242,6 +1407,240 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

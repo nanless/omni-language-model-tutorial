@@ -4,12 +4,12 @@
   "chapter": "ch03",
   "seed": null,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
+  "source_script_sha256": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
   "generator_inputs": {
-    "scripts/make_quant_part1.py": "938eff7e7594537c7833bc662f5b8d14cea193426988ecd3f621b909f6057164",
-    "codes/chapters/ch00/core/math_foundations.py": "34681370772b0094c03ce3ba217adf500a013dafb66610806feb1ef76a58457f",
+    "scripts/make_quant_part1.py": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
+    "codes/chapters/ch00/core/math_foundations.py": "ef63f82cc226798d77477f5d5d1538d215dd28d1d1542d6b11b7ab5226507841",
     "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
-    "codes/chapters/ch00/io_contracts.py": "0b366f123b9c1fe125f30e0b4ff99e7669db9a0c2f29bbfb692f97b7d9ae5974"
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"
   },
   "metrics": {
     "codecs": [
@@ -32,49 +32,49 @@
         "causal_streaming": true
       },
       {
-        "name": "EnCodec-6k (75Hz)",
+        "name": "EnCodec-6k (75 Hz)",
         "bitrate_kbps": 6.0,
         "pesq_wb": 2.72,
         "causal_streaming": true
       },
       {
-        "name": "BigCodec (80Hz, 1-cb)",
+        "name": "BigCodec (80 Hz, 1-cb)",
         "bitrate_kbps": 1.04,
         "pesq_wb": 2.68,
         "causal_streaming": false
       },
       {
-        "name": "X-Codec (50Hz)",
+        "name": "X-Codec (50 Hz)",
         "bitrate_kbps": 1.0,
         "pesq_wb": 2.68,
         "causal_streaming": false
       },
       {
-        "name": "SpeechTokenizer (50Hz)",
+        "name": "SpeechTokenizer (50 Hz)",
         "bitrate_kbps": 4.0,
         "pesq_wb": 2.6,
         "causal_streaming": false
       },
       {
-        "name": "DAC-4k (50Hz)",
+        "name": "DAC-4k (50 Hz)",
         "bitrate_kbps": 4.0,
         "pesq_wb": 2.59,
         "causal_streaming": false
       },
       {
-        "name": "DualCodec 12.5Hz",
+        "name": "DualCodec (12.5 Hz)",
         "bitrate_kbps": 0.93,
         "pesq_wb": 2.54,
         "causal_streaming": false
       },
       {
-        "name": "X-Codec2 (50Hz FSQ)",
+        "name": "X-Codec2 (50 Hz FSQ)",
         "bitrate_kbps": 0.8,
         "pesq_wb": 2.43,
         "causal_streaming": false
       },
       {
-        "name": "XY-Tokenizer (12.5Hz)",
+        "name": "XY-Tokenizer (12.5 Hz)",
         "bitrate_kbps": 1.0,
         "pesq_wb": 2.41,
         "causal_streaming": false
@@ -86,7 +86,7 @@
         "causal_streaming": true
       },
       {
-        "name": "WavTokenizer-75Hz",
+        "name": "WavTokenizer (75 Hz)",
         "bitrate_kbps": 0.9,
         "pesq_wb": 2.05,
         "causal_streaming": false

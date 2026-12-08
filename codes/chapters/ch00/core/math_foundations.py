@@ -44,9 +44,9 @@ def stable_softmax(logits: np.ndarray, axis: int = -1, temperature: float = 1.0)
     x = np.asarray(raw, dtype=np.float64)
     if not np.all(np.isfinite(x)):
         raise ValueError("logits must be finite real numbers")
-    scaled = x / temperature
-    shifted = scaled - np.max(scaled, axis=axis, keepdims=True)
-    exps = np.exp(shifted)
+    with np.errstate(over="ignore", under="ignore"):
+        shifted = (x - np.max(x, axis=axis, keepdims=True)) / temperature
+        exps = np.exp(shifted)
     return exps / np.sum(exps, axis=axis, keepdims=True)
 
 
@@ -130,8 +130,10 @@ def istft_1d(spec: np.ndarray, hop_length: int = 160, win_length: int | None = N
         raise ValueError("spec must have shape (n_bins, n_frames)")
     n_fft = (s.shape[0] - 1) * 2
     wl = win_length or n_fft
-    win = hann_window(wl, periodic=True)
     n_frames = s.shape[1]
+    if n_frames < 1 or hop_length < 1 or wl > n_fft:
+        raise ValueError("require n_frames >= 1, hop_length >= 1, and win_length <= n_fft")
+    win = hann_window(wl, periodic=True)
     out_len = wl + hop_length * (n_frames - 1)
     y = np.zeros(out_len, dtype=np.float64)
     wsum = np.zeros(out_len, dtype=np.float64)
@@ -142,7 +144,15 @@ def istft_1d(spec: np.ndarray, hop_length: int = 160, win_length: int | None = N
         wsum[start : start + wl] += win * win
     nz = wsum > 1e-12
     y[nz] /= wsum[nz]
-    return y[:length] if length is not None else y
+    if length is not None:
+        if isinstance(length, bool) or not isinstance(length, (int, np.integer)) or int(length) < 0:
+            raise ValueError("length must be a non-negative integer")
+        target_len = int(length)
+        if y.size > target_len:
+            return y[:target_len]
+        if y.size < target_len:
+            return np.pad(y, (0, target_len - y.size), mode="constant")
+    return y
 
 
 def hz_to_mel_htk(freq_hz: np.ndarray | float) -> np.ndarray | float:
@@ -255,7 +265,12 @@ def rope_1d(x: np.ndarray, pos: int, base: float = 10000.0) -> np.ndarray:
 
 def tmrope_3d_position_ids(audio_seconds: float, audio_hz: float = 25.0,
                            video_fps: float = 2.0, tick_ms: float = 40.0) -> tuple[np.ndarray, np.ndarray]:
-    """Compute wall-clock temporal IDs for audio and video streams under TMRoPE."""
+    """Compute wall-clock temporal IDs for audio and video streams under TMRoPE.
+
+    Uses nearest-tick IEEE rounding (``np.round``) as introduced in Ch 0 E00-10;
+    for causal floor-bin scheduling ``floor(tau / tick_ms)``, see Ch 4
+    ``codes.chapters.ch04.core.rope_tmrope.wallclock_tick_id``.
+    """
     n_aud = int(round(audio_seconds * audio_hz))
     n_vid = int(round(audio_seconds * video_fps))
     aud_t = np.round((np.arange(n_aud) / audio_hz) * (1000.0 / tick_ms)).astype(int)
@@ -290,21 +305,30 @@ def rvq_encode_decode(z: np.ndarray, codebooks: list[np.ndarray]) -> tuple[np.nd
 
 
 def fsq_quantize(z: np.ndarray, levels: list[int]) -> tuple[np.ndarray, np.ndarray]:
-    """Finite Scalar Quantization (Mentzer et al.): bounded tanh -> round to L_d levels."""
+    """Finite Scalar Quantization (Mentzer et al.): bounded tanh -> round to L_d >= 2 levels."""
     z_arr = np.asarray(z, dtype=np.float64)
-    lv = np.asarray(levels, dtype=np.float64)
-    if z_arr.shape[-1] != lv.size:
+    raw_lv = np.asarray(levels)
+    if (
+        raw_lv.ndim != 1
+        or raw_lv.size == 0
+        or not np.issubdtype(raw_lv.dtype, np.integer)
+        or np.any(raw_lv < 2)
+    ):
+        raise ValueError("levels must be a non-empty 1D sequence of integers >= 2")
+    lv_int = raw_lv.astype(int)
+    lv = lv_int.astype(np.float64)
+    if z_arr.ndim < 1 or z_arr.shape[-1] != lv.size:
         raise ValueError("last dimension of z must match len(levels)")
     half_width = (lv - 1.0) / 2.0
     bounded = np.tanh(z_arr) * half_width
-    # Shift BEFORE rounding so even levels (e.g., L_d=4, half_width=1.5) populate all L_d bins
-    digits = np.clip(np.round(bounded + half_width).astype(int), 0, lv.astype(int) - 1)
+    # Shift BEFORE rounding so even levels (e.g., L_d=2,4) populate all L_d bins symmetrically
+    digits = np.clip(np.round(bounded + half_width).astype(int), 0, lv_int - 1)
     quant = digits.astype(np.float64) - half_width
     strides = np.ones(lv.size, dtype=int)
     for i in range(lv.size - 2, -1, -1):
-        strides[i] = strides[i + 1] * int(lv[i + 1])
+        strides[i] = strides[i + 1] * int(lv_int[i + 1])
     token_ids = digits @ strides
-    return token_ids, quant / np.maximum(half_width, 1.0)
+    return token_ids, quant / half_width
 
 
 def ctc_forward_logprob(log_probs: np.ndarray, targets: list[int], blank: int = 0) -> float:

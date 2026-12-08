@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d4087be3fd40">
+<meta name="tutorial-source-digest" content="d725e32e762e">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -172,7 +234,15 @@ mjx-assistive-mml {
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -182,7 +252,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="全书目录导航">
     <a class="brand" href="../index.html">全模态与语音语言模型教程</a>
-<p class="brand-sub">双语完整版 · 零 GPU 教学实验台</p>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">章节目录与实验导航</summary>
 <nav class="sidebar-nav" aria-label="章节与实验导航">
@@ -219,7 +289,9 @@ window.MathJax = {
 </li>
 <li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 预训练、数据工程、多阶段对齐与强化学习</a>
+<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -253,7 +325,8 @@ window.MathJax = {
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
 <li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
 <li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
@@ -278,8 +351,8 @@ window.MathJax = {
     <div class="content">
       <h1>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析（HB-02）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文第 5～8 章，覆盖本地源码核验的四套流式 ASR 系统（<code>qwen3-asr-streaming</code>、<code>FunASR</code>、<code>X-ASR</code>、<code>sherpa-asr-mic</code>），以及六大上游旗舰模型——<code>Qwen3-Omni</code>、<code>CosyVoice 3</code>、<code>F5-TTS</code>、<code>Audio Flamingo 3</code>、<code>Step-Audio-R1</code> 与 <code>Meta SAM Audio</code>——的架构契约、四层许可审计、隔离环境推理配方与 <code>2026-12</code> 核验榜单快照。
-<strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；所有上游仓库 URL 与许可证均与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐。</p>
+<p><strong>手册定位</strong>：本手册对应正文第 5～8 章，覆盖本地源码核验的四套流式 ASR 设计模式（<code>qwen3-asr-streaming</code>、<code>FunASR</code>、<code>X-ASR</code>、<code>sherpa-asr-mic</code>），以及 2025–2026 旗舰 ASR/说话人分离、TTS、全模态/音频理解与 V2A/音乐生成模型的架构契约、四层许可审计与可运行隔离环境推理配方。</p>
+<p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；上游仓库许可与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐，完整定量榜单统一归口 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 隔离环境约定与硬件显存基线</h2>
@@ -308,32 +381,32 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>sherpa-onnx Zipformer</strong></td>
+<td style="text-align: left;"><strong>sherpa-onnx Zipformer / Pocket TTS</strong></td>
 <td style="text-align: center;">~70M～160M</td>
 <td style="text-align: left;">FP32 / INT8（CPU 或 CoreML）</td>
 <td style="text-align: center;">&lt; 1 GiB RAM</td>
-<td style="text-align: left;">零 GPU 笔记本实时听写与端侧语音输入</td>
+<td style="text-align: left;">零 GPU 笔记本实时听写与端侧超快流式发声</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-ASR-0.6B (MLX)</strong></td>
-<td style="text-align: center;">0.6B</td>
-<td style="text-align: left;">BF16 / 4-bit MLX</td>
-<td style="text-align: center;">~1.2 GiB 统一内存</td>
-<td style="text-align: left;">Apple Silicon 本地低延迟 WebSocket ASR</td>
+<td style="text-align: left;"><strong>Granite 5.0 TurboCTC / Qwen3-ASR</strong></td>
+<td style="text-align: center;">470M～1.7B</td>
+<td style="text-align: left;">BF16 / FP16 / 4-bit MLX</td>
+<td style="text-align: center;">1.2～4 GiB</td>
+<td style="text-align: left;">超高吞吐非自回归 CTC 或多语本地 WebSocket ASR</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>F5-TTS / CosyVoice 3</strong></td>
-<td style="text-align: center;">0.3B～1.5B</td>
+<td style="text-align: left;"><strong>F5-TTS / CosyVoice 3 / MMAudio / ACE-Step 1.5</strong></td>
+<td style="text-align: center;">0.3B～2B</td>
 <td style="text-align: left;">FP16 / BF16（CUDA）</td>
-<td style="text-align: center;">6～12 GiB VRAM</td>
-<td style="text-align: left;">零样本克隆与块感知流式发声</td>
+<td style="text-align: center;">6～16 GiB VRAM</td>
+<td style="text-align: left;">零样本克隆、流式发声、V2A 拟音与整曲音乐生成</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3 (7B)</strong></td>
-<td style="text-align: center;">7B Dense</td>
+<td style="text-align: left;"><strong>Audio Flamingo 3 / AF-Next / MiDashengLM</strong></td>
+<td style="text-align: center;">7B～9B Dense</td>
 <td style="text-align: left;">BF16（CUDA）</td>
 <td style="text-align: center;">18～24 GiB VRAM</td>
-<td style="text-align: left;">长音频理解、多轮问答与音频描述</td>
+<td style="text-align: left;">长音频理解（AF-Next 达 30 分钟）、多轮问答与描述</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Meta SAM Audio (Base/Large)</strong></td>
@@ -344,10 +417,10 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B</strong></td>
-<td style="text-align: center;">30.5B（3.3B 激活）</td>
+<td style="text-align: center;"><strong>30.5B Thinker</strong>（3.3B 激活）<br><strong>~35.3B 完整 Instruct 套件</strong></td>
 <td style="text-align: left;">BF16 / FP8 MoE（CUDA）</td>
-<td style="text-align: center;">2×40 GiB 或单卡 80 GiB</td>
-<td style="text-align: left;">端到端音视频理解与 234 ms 首包全模态输出</td>
+<td style="text-align: center;">2×48/80 GiB（BF16）<br>或单卡 80 GiB（FP8）</td>
+<td style="text-align: left;">完整含 Talker/AuT/ViT/Code2Wav 权重约 70+ GiB BF16，234 ms 首包</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Step-Audio-R1 (33B)</strong></td>
@@ -359,245 +432,312 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. 上游旗舰与本地参考仓库四层许可审计（<code>[B-官方文档与论文]</code>）</h2>
-<p>部署语音与全模态模型前，须同步核对<strong>代码许可、权重许可、上游数据或教师依赖、商用准入判定</strong>四层边界。尤其需要留意多款热门开源模型存在“代码 MIT/Apache-2.0、权重非商用 NC 或门控”的分裂条款（核验日期：<code>2026-12-07</code>）。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（模型 / 仓库 / 官方源码与主论文）"><table>
+<h2 id="sec-2">2. 2026 旗舰开源模型四层许可与架构谱系（<code>[B-官方文档与论文]</code>）</h2>
+<p>部署语音与全模态模型前，须同步核对<strong>代码许可、权重许可、上游数据或教师依赖、商用准入判定</strong>四层边界（核验日期：<code>2026-12-08</code>）。以下按三大任务线分组，涵盖 2025–2026 全部核心前沿模型并修正多处行业高频许可与版本误区。</p>
+<h3 id="sec-2-1">2.1 开源 ASR 2026 Pareto 前沿与说话人分离（第 5 章）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（模型 / 仓库 / 官方源码与核验论文）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型 / 仓库</th>
-<th scope="col" style="text-align: left;">官方源码与主论文</th>
-<th scope="col" style="text-align: center;">任务主责章节</th>
+<th scope="col" style="text-align: left;">官方源码与核验论文</th>
 <th scope="col" style="text-align: left;">代码许可</th>
 <th scope="col" style="text-align: left;">权重许可</th>
-<th scope="col" style="text-align: left;">关键依赖与商用准入提示</th>
+<th scope="col" style="text-align: left;">关键架构、指标与商用准入提示</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-Omni</strong></td>
-<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-Omni">QwenLM/Qwen3-Omni</a><br><code>arXiv:2509.17765</code></td>
-<td style="text-align: center;">第 4 / 7 章</td>
+<td style="text-align: left;"><strong>IBM Granite Speech 5.0 TurboCTC</strong></td>
+<td style="text-align: left;">HF: <code>ibm-granite/granite-speech-5.0-470m-turboctc</code><br><code>arXiv:2609.20104</code></td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Instruct / Thinking / Captioner 均可商用</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong>（标准版）</td>
+<td style="text-align: left;">470M 金字塔下采样编码器 CTC，<strong>~5.00% Open ASR WER @ 12,600+ RTFx (H200)</strong>；另设 <code>-nc</code> 非商用变体须区分</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-ASR</strong></td>
-<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-ASR">QwenLM/Qwen3-ASR</a><br><code>arXiv:2601.21337</code></td>
-<td style="text-align: center;">第 5 章</td>
+<td style="text-align: left;"><strong>Cohere Transcribe 2 / 2 Nano</strong></td>
+<td style="text-align: left;">HF: <code>CohereLabs/cohere-transcribe-2.0</code> (2B / 450M)</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">含 0.6B / 1.7B 及强制对齐器，商用友好</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;">FastConformer + 轻量解码器，14 语种，<strong>4.39%～4.97% EN WER</strong>，支持 Verbatim / Clean 切换</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-TTS</strong></td>
-<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-TTS">QwenLM/Qwen3-TTS</a><br><code>arXiv:2601.15621</code></td>
-<td style="text-align: center;">第 6 章</td>
+<td style="text-align: left;"><strong>Voxtral Realtime</strong></td>
+<td style="text-align: left;"><a href="https://github.com/mistralai/mistral-common">mistralai/mistral-common</a> + <code>vLLM</code><br><code>arXiv:2602.11298</code>（Speech <code>2507.13264</code>）</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">双轨 12.5 Hz 流式与 Code2Wav，商用友好</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong>（Speech/Realtime）</td>
+<td style="text-align: left;">3.4B LM + 970M 因果编码器 DSM，<code>/v1/realtime</code> &lt;500 ms；注意同族 <code>Voxtral-4B-TTS</code>（<code>2603.25551</code>）权重为 <strong>CC-BY-NC-4.0</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>FunASR / SenseVoice</strong></td>
-<td style="text-align: left;"><a href="https://github.com/modelscope/FunASR">modelscope/FunASR</a><br><a href="https://github.com/FunAudioLLM/SenseVoice">FunAudioLLM/SenseVoice</a></td>
-<td style="text-align: center;">第 5 章</td>
+<td style="text-align: left;"><strong>Moonshine v2</strong></td>
+<td style="text-align: left;"><a href="https://github.com/moonshine-ai/moonshine">moonshine-ai/moonshine</a><br><code>arXiv:2602.12241</code>（v1 <code>2410.15608</code>）</td>
 <td style="text-align: left;">MIT</td>
-<td style="text-align: left;">FunASR Model License</td>
-<td style="text-align: left;">允许商用，须遵循模型协议署名条款</td>
+<td style="text-align: left;"><strong>MIT</strong>（英文与全部流式）</td>
+<td style="text-align: left;">遍历流式编码器解耦首字延迟与句长，端侧极速；旧版非流式多语权重用 Moonshine Community NC</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>X-ASR (<code>icefall/k2</code>)</strong></td>
-<td style="text-align: left;"><a href="https://github.com/k2-fsa/icefall">k2-fsa/icefall</a><br>Hub: <code>GilgameshWind/X-ASR-zh-en</code></td>
-<td style="text-align: center;">第 5 章</td>
+<td style="text-align: left;"><strong>FireRedASR2S</strong></td>
+<td style="text-align: left;"><a href="https://github.com/FireRedTeam/FireRedASR">FireRedTeam/FireRedASR</a><br><code>arXiv:2603.10420</code>（v1 <code>2501.14350</code>）</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">统一流式/离线 Zipformer，直出 <code>sherpa-onnx</code></td>
+<td style="text-align: left;">统一 <code>FireRedASR2</code>（2.89% 四集中文 CER / 11.55% 19 方言）+ <code>FireRedVAD</code> + <code>FireRedLID</code> + <code>FireRedPunc</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>sherpa-onnx</strong></td>
-<td style="text-align: left;"><a href="https://github.com/k2-fsa/sherpa-onnx">k2-fsa/sherpa-onnx</a></td>
-<td style="text-align: center;">第 5 / 12 章</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">视具体导出 ONNX 模型而定</td>
-<td style="text-align: left;">运行时商用友好，须逐一复核所加载模型许可</td>
+<td style="text-align: left;"><strong>Qwen3-ASR / FunASR / X-ASR / sherpa-onnx</strong></td>
+<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-ASR">QwenLM/Qwen3-ASR</a>（<code>2601.21337</code>）<br><a href="https://github.com/modelscope/FunASR">modelscope/FunASR</a> · <a href="https://github.com/k2-fsa/icefall">k2-fsa/icefall</a></td>
+<td style="text-align: left;">Apache-2.0 / MIT</td>
+<td style="text-align: left;">Apache-2.0 / FunASR Model Lic</td>
+<td style="text-align: left;"><code>Qwen3-ASR</code> 含 0.6B/1.7B 与强制对齐器；<code>X-ASR</code> 外部 Hub 检查点 <code>GilgameshWind/X-ASR-zh-en</code> 直出 <code>sherpa-onnx</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>CosyVoice 3</strong></td>
-<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br><code>arXiv:2505.17589</code></td>
-<td style="text-align: center;">第 6 章</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">25 Hz FSQ + 块感知因果流匹配，商用友好</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>F5-TTS</strong></td>
-<td style="text-align: left;"><a href="https://github.com/SWivid/F5-TTS">SWivid/F5-TTS</a><br><code>arXiv:2410.06885</code></td>
-<td style="text-align: center;">第 6 章</td>
+<td style="text-align: left;"><strong>VibeVoice-ASR</strong></td>
+<td style="text-align: left;"><a href="https://github.com/microsoft/VibeVoice">microsoft/VibeVoice</a><br><code>arXiv:2601.18184</code></td>
 <td style="text-align: left;">MIT</td>
-<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
-<td style="text-align: left;">继承 Emilia 数据集非商用约束，商用须重训</td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;">7.5 Hz 连续词元单遍完成小时级长音频说话人归因 ASR + 联合分离，避免分块拼接误差</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3</strong></td>
-<td style="text-align: left;"><a href="https://github.com/NVIDIA/audio-flamingo">NVIDIA/audio-flamingo</a><br><code>arXiv:2507.08128</code></td>
-<td style="text-align: center;">第 7 章</td>
+<td style="text-align: left;"><strong>Streaming Sortformer v2 / v2.1</strong></td>
+<td style="text-align: left;"><a href="https://github.com/NVIDIA/NeMo">NVIDIA/NeMo</a><br><code>arXiv:2507.18446</code>（基于 Granary <code>2505.13404</code> 生态）</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>v2: CC-BY-4.0</strong><br><strong>v2.1: NVIDIA Open Model Lic</strong></td>
+<td style="text-align: left;"><strong>重要纠偏</strong>：v2 与 v2.1 均<strong>允许商用</strong>（仅离线 v1 <code>2409.06656</code> 为 CC-BY-NC-4.0）；流式分离 &gt;200× RTFx</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>pyannote.audio &amp; DiariZen &amp; EEND</strong></td>
+<td style="text-align: left;"><a href="https://github.com/pyannote/pyannote-audio">pyannote/pyannote-audio</a>（<code>1911.01255</code>）<br><a href="https://github.com/BUTSpeechFIT/DiariZen">BUTSpeechFIT/DiariZen</a>（<code>2409.09408</code>）</td>
+<td style="text-align: left;">MIT / Apache-2.0</td>
+<td style="text-align: left;"><strong>pyannote 3.1: MIT</strong><br><strong>community-1: CC-BY-4.0</strong></td>
+<td style="text-align: left;"><strong>重要纠偏</strong>：<code>pyannote 3.1</code> 与 <code>community-1</code> 仅 HF 门控而非 NC，均<strong>可商用</strong>；<code>DiariZen</code> 融合 WavLM 与 EEND（<code>1909.05952</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-2">2.2 全模态与音频理解/推理 LM 谱系（第 4、7、9 章）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模型 / 仓库 / 官方源码与核验论文）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">模型 / 仓库</th>
+<th scope="col" style="text-align: left;">官方源码与核验论文</th>
+<th scope="col" style="text-align: left;">代码许可</th>
+<th scope="col" style="text-align: left;">权重许可</th>
+<th scope="col" style="text-align: left;">关键架构、指标与商用准入提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-Omni / Qwen3.5-Omni / Qwen3.8-Omni-Flash</strong></td>
+<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-Omni">QwenLM/Qwen3-Omni</a>（<code>2509.17765</code>）<br><code>2604.15804</code>（3.5）· <code>2609.25611</code>（3.8）</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;">Qwen3-Omni: Apache-2.0<br>3.5/3.8: API + 配套插件</td>
+<td style="text-align: left;"><code>Qwen3-Omni</code> 含 Instruct/Thinking/Captioner（总套件 ~35.3B）；<code>3.5-Omni</code>（3:1 GDN MoE + ARIA，MMAU 82.2%）；<code>3.8-Omni-Flash</code> 支持 1M 上下文与 Daily-Omni 85.10%，配套 <code>Qwen-MM-Plugins</code> 与 <code>Qwen-Live-Harness</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio Flamingo 3 &amp; Audio Flamingo Next (AF-Next)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/NVIDIA/audio-flamingo">NVIDIA/audio-flamingo</a><br>AF3 <code>2507.08128</code> · <strong>AF-Next <code>2604.10905</code></strong></td>
 <td style="text-align: left;">MIT</td>
 <td style="text-align: left;"><strong>NVIDIA OneWay NC</strong></td>
-<td style="text-align: left;">权重仅限非商用研究，不可直接上架商业服务</td>
+<td style="text-align: left;"><code>AF-Next</code> 扩展至 <strong>30 分钟</strong>原生长音频与时间戳锚定音频 CoT：MMAU <strong>75.76%</strong>、MMAR <strong>63.0%</strong>、MMAU-Pro <strong>58.7%</strong>；权重仅限非商用</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Step-Audio-R1</strong></td>
-<td style="text-align: left;"><a href="https://github.com/stepfun-ai/Step-Audio-R1">stepfun-ai/Step-Audio-R1</a><br><code>arXiv:2511.15848</code></td>
-<td style="text-align: center;">第 7 章</td>
+<td style="text-align: left;"><strong>Step-Audio-R1 / R1.1 / R1.5 &amp; StepAudio 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/stepfun-ai/Step-Audio-R1">stepfun-ai/Step-Audio-R1</a>（<code>2511.15848</code>）<br>R1.5 <code>2604.25719</code> · StepAudio 3 <code>2609.14005</code>/<code>12945</code>/<code>16034</code></td>
 <td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;">R1: Apache-2.0<br>R1.5: 闭源权重；3 系核查各卡</td>
+<td style="text-align: left;"><strong>版本分离</strong>：<code>R1.1</code> 为双脑流式架构；<strong><code>R1.5</code>（<code>2604.25719</code>）</strong>通过音频 RLHF 破解可验证奖励陷阱。<strong><code>StepAudio 3</code></strong> 涵盖 <code>Realtime</code>（边说边想，FDB 98.9）、<code>Gen</code>（统一 RVQ 合成）与 <code>Music</code>（<code>ABC-CoT</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fun-Audio-Chat (8B / 30B-A3B / Duplex)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/Fun-Audio-Chat">FunAudioLLM/Fun-Audio-Chat</a><br><code>arXiv:2512.20156</code></td>
 <td style="text-align: left;">Apache-2.0</td>
-<td style="text-align: left;">基于 Qwen2.5-32B 与 Qwen2 音频塔，商用友好</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;">双分辨率语音表征 + Core-Cocktail；8B 获 VoiceBench 83.21%，30B-A3B 获 MMAU 77.9% / MMAU-Pro 59.9%，全量商用友好</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MiDashengLM 三部曲 (Base 7B / Gen / Spatial)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/xiaomi-research/dasheng-lm">xiaomi-research/dasheng-lm</a>（<code>2508.03983</code>）<br>Gen <code>2608.11804</code> · Spatial <code>2610.11156</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong>（全三部曲）</td>
+<td style="text-align: left;">开源 Dasheng 音频塔 + 通用音频描述，4× 更快 TTFT；<code>-Gen</code> 做自回归流匹配音频生成；<code>-Spatial</code> 支持双耳方位距离运动推理</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LFM2 / LFM2.5 / LFM3-Audio</strong></td>
+<td style="text-align: left;"><a href="https://github.com/Liquid4All/liquid-audio">Liquid4All/liquid-audio</a><br><code>arXiv:2511.23404</code></td>
+<td style="text-align: left;">LFM Open Lic v1.0</td>
+<td style="text-align: left;"><strong>LFM Open Lic v1.0（10M USD 营收上限）</strong></td>
+<td style="text-align: left;">端侧门控短卷积 + GQA 交错 S2S（1.5B～2B + 74M <code>LiquidCodec</code>）；年营收 <strong>$\le$ 10M USD</strong> 免费商用，超额须商业授权</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gemma 4（音频能力子集边界）</strong></td>
+<td style="text-align: left;"><a href="https://github.com/google-deepmind/gemma">google-deepmind/gemma</a><br><code>arXiv:2607.02770</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;"><strong>关键边界</strong>：仅 <strong><code>E2B</code>、<code>E4B</code> 与 <code>12B Unified</code>（无编码器原生块）</strong>支持原生音频输入；<code>26B-A4B</code> 与 <code>31B</code> 仅限图文视频，无音频能力</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-3">2.3 TTS、语音转换、V2A 拟音与音乐生成旗舰（第 6、8 章）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型 / 仓库 / 官方源码与核验论文）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">模型 / 仓库</th>
+<th scope="col" style="text-align: left;">官方源码与核验论文</th>
+<th scope="col" style="text-align: left;">代码许可</th>
+<th scope="col" style="text-align: left;">权重许可</th>
+<th scope="col" style="text-align: left;">关键架构、指标与商用准入提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Qwen3-TTS / CosyVoice 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-TTS">QwenLM/Qwen3-TTS</a>（<code>2601.15621</code>）<br><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a>（<code>2505.17589</code>）</td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Apache-2.0</strong></td>
+<td style="text-align: left;"><code>Qwen3-TTS-12Hz</code> 97 ms 首包；<code>CosyVoice 3</code> 25 Hz FSQ + 因果流匹配（注意 0.5B 与 1.5B 评测口径分离）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Higgs Audio v2 / v3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/boson-ai/higgs-audio">boson-ai/higgs-audio</a></td>
+<td style="text-align: left;">自定义许可</td>
+<td style="text-align: left;"><strong>Boson 社区/NC + Llama 3 条款</strong></td>
+<td style="text-align: left;">v2（5.8B DualFFN）情感胜率 75.7%；v3（4B，25 fps，100+ 语种）支持行内情感/音效控制与 SGLang-Omni 低延迟部署</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kyutai Pocket TTS (CALM)</strong></td>
+<td style="text-align: left;"><a href="https://github.com/kyutai-labs/pocket-tts">kyutai-labs/pocket-tts</a><br><code>arXiv:2509.06926</code></td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;">MIT（核查克隆权重 HF 门控 CC-BY-4.0）</td>
+<td style="text-align: left;">~100M 连续音频语言模型，纯笔记本 CPU 即可超实时合成且支持零样本声音提示</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Supertonic-3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/supertone-oss-archive/supertonic">supertone-oss-archive/supertonic</a><br><code>arXiv:2503.23108</code></td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;"><strong>BigScience Open RAIL-M</strong></td>
+<td style="text-align: left;">66M～99M 无 G2P 流匹配 ONNX 端侧 TTS，支持 31+ 语种与纯 CPU 零样本克隆，注意 RAIL-M 用途限制</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fish Audio S2 &amp; Drama 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/fishaudio/fish-speech">fishaudio/fish-speech</a><br>S2 <code>2603.08823</code> · Drama 3 <code>2610.18010</code></td>
+<td style="text-align: left;">Apache-2.0</td>
+<td style="text-align: left;"><strong>Fish 社区许可（&lt;500k USD 营收上限）</strong></td>
+<td style="text-align: left;">S2-Pro 规模化表现力合成，Drama 3 专攻多角色戏剧化对话合成</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vevo &amp; Vevo2 / F5-TTS</strong></td>
+<td style="text-align: left;"><a href="https://github.com/open-mmlab/Amphion">open-mmlab/Amphion</a>（<code>2502.07243</code> / <code>2508.16332</code>）<br><a href="https://github.com/SWivid/F5-TTS">SWivid/F5-TTS</a>（<code>2410.06885</code>）</td>
+<td style="text-align: left;">MIT</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong>（Emilia 继承）</td>
+<td style="text-align: left;"><code>Vevo</code> 自监督解耦统一零样本 VC/TTS，<code>Vevo2</code> 拓展至歌声合成；<code>F5-TTS</code> 为经典 OT-CFM DiT 基线；商用须洁净数据重训</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>MMAudio / ThinkSound / Kling-Foley</strong></td>
+<td style="text-align: left;"><a href="https://github.com/hkchengrex/MMAudio">hkchengrex/MMAudio</a>（<code>2412.15322</code>）<br><a href="https://github.com/QwenAudio/ThinkSound">QwenAudio/ThinkSound</a>（<code>2506.21448</code>）<br>Kling-Foley <code>2506.19774</code></td>
+<td style="text-align: left;">MIT / Apache-2.0 / 闭源</td>
+<td style="text-align: left;"><strong>NC / Stability VAE 陷阱</strong> / 开放评测集</td>
+<td style="text-align: left;"><code>MMAudio</code> 多模态联合训练流匹配 V2A；<code>ThinkSound</code> 引入 CoT 拟音推理（注意 Stability VAE 商业约束）；<code>Kling-Foley</code> 提供 MM-DiT 任意时长拟音与 <code>Kling-Audio-Eval</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>YuE2 / ACE-Step 1.5 / DiffRhythm 2 / Stable Audio Open Small</strong></td>
+<td style="text-align: left;"><a href="https://github.com/multimodal-art-projection/YuE">YuE</a>（<code>2609.33757</code>）· <a href="https://github.com/ace-step/ACE-Step-1.5">ACE-Step-1.5</a>（<code>2602.00744</code>）<br><a href="https://github.com/ASLP-lab/DiffRhythm2">DiffRhythm2</a>（<code>2510.22950</code>）· <a href="https://github.com/Stability-AI/stable-audio-tools">stable-audio-tools</a>（<code>2505.08175</code>）</td>
+<td style="text-align: left;">Apache-2.0 / <strong>MIT</strong></td>
+<td style="text-align: left;"><strong>ACE-Step 1.5: MIT</strong>；YuE2 企业 NC；Stable Audio &lt;1M USD ARR</td>
+<td style="text-align: left;"><code>YuE2</code> 跃升为带符号乐谱规划的 AR-NAR MoT；<code>ACE-Step 1.5</code> 混合规划 LM + DiT；<code>DiffRhythm 2</code> 5 Hz VAE + 半自回归块流匹配；<code>Stable Audio Open Small</code>（341M）面向手机 CPU &lt;8 s 生成</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Meta SAM Audio</strong></td>
 <td style="text-align: left;"><a href="https://github.com/facebookresearch/sam-audio">facebookresearch/sam-audio</a><br><code>arXiv:2512.18099</code></td>
-<td style="text-align: center;">第 8 章</td>
 <td style="text-align: left;"><strong>SAM License</strong></td>
 <td style="text-align: left;"><strong>SAM License（HF 门控）</strong></td>
-<td style="text-align: left;">须在 HF 申请授权并遵守自定义 AUP 条款</td>
+<td style="text-align: left;">48 kHz DAC-VAE 双轨流匹配与文本/视觉/时间跨度三模态指令分离</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. 四套本地流式 ASR 仓库逐行源码剖析（<code>[A-一手源码核验]</code>）</h2>
-<p>语音识别工程从端侧纯 CPU Transducer 到 Apple Silicon 编码器-LLM 跨越了完整架构谱系。以下四套本地核验仓库分别代表一条典型路线，适合作为第 5 章的源码对照实验。</p>
-<h3 id="sec-3-1">3.1 四套仓库架构与流式稳定机制总览</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（本地仓库 / 范式与核心源码文件）"><table>
+<h2 id="sec-3">3. 四套本地流式 ASR 架构模式速查（<code>[A-一手源码核验]</code>）</h2>
+<p>为把篇幅留给全任务推理配方，本节将四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 <code>X2Streaming-ASR</code> <code>arXiv:2609.08672</code> 对照）浓缩为结构总表与四条可复用工程设计模式（详见第 5 章图 28 与图 105）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（本地仓库 / 范式与核心源码文件）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">本地仓库</th>
 <th scope="col" style="text-align: left;">范式与核心源码文件</th>
 <th scope="col" style="text-align: left;">流式分块、端点与防闪烁机制</th>
-<th scope="col" style="text-align: left;">典型延迟与精度特点</th>
+<th scope="col" style="text-align: left;">实测延迟与精度特征</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>qwen3-asr-streaming</code></strong></td>
-<td style="text-align: left;">Encoder-LLM WebSocket 服务<br><code>server_mlx.py</code>（872 行）<br><code>server_transformers.py</code>（527 行）</td>
-<td style="text-align: left;"><code>MLXStreamingSession</code> 显式提供 <code>native</code>、<code>windowed</code>、<code>accumulated</code> 三种流式模式；前置 <code>FireRedStreamVad</code> 跳静音防幻觉，结束时用 <code>FireRedVad</code> 对 <code>all_audio</code> 复核</td>
-<td style="text-align: left;">0.6B 在 Apple Silicon MLX 约占 1.2 GiB，原生流式 ~100 ms；Transformers 版采用 4 s 窗 / 2 s 步滑窗</td>
+<td style="text-align: left;">Encoder-LLM WebSocket 服务<br><code>server_mlx.py</code>（872 行）/ <code>server_transformers.py</code>（527 行）</td>
+<td style="text-align: left;"><code>MLXStreamingSession</code> 显式拆分 <code>native</code>（低延迟 ~100 ms）、<code>windowed</code>（4 s 非重叠窗 + 结束全量重译，零回改）与 <code>accumulated</code>（LCP 锁定）三档；前置 <code>FireRedStreamVad</code> 跳静音防幻觉</td>
+<td style="text-align: left;">0.6B 在 Apple Silicon MLX 约 1.2 GiB；Transformers 后端默认 4 s 窗 / 2 s 步滑窗</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>funasr-repo</code></strong></td>
-<td style="text-align: left;">模块化统一语音框架（55 类模型）<br><code>funasr/models/llm_asr/model.py</code><br><code>funasr/models/llm_asr/adaptor.py</code>（154 行）</td>
-<td style="text-align: left;"><code>@tables.register</code> 解耦编码器、适配器和 LLM；<code>adaptor.py</code> 完整实现 <code>Linear</code>、<code>QFormer</code>、<code>Transformer</code> 三种经典跨模态投影器，可选挂接辅助 <code>CTC</code> 头</td>
-<td style="text-align: left;">同仓并存 <code>LLMASR</code>、非自回归流式 <code>Paraformer</code>、<code>SenseVoice</code> 与 <code>FSMN-VAD</code>，适合横评</td>
+<td style="text-align: left;">模块化统一框架（55 类模型）<br><code>funasr/models/llm_asr/model.py</code> &amp; <code>adaptor.py</code>（154 行）</td>
+<td style="text-align: left;"><code>@tables.register</code> 解耦编码器、投影器与 LLM，可选辅助 <code>CTC</code> 头（默认 <code>0.5</code>）；154 行实现 <code>Linear</code> 帧拼接、<code>QFormer</code>（0.333 s 窗 + 64 查询）与补零 <code>Transformer</code> 投影</td>
+<td style="text-align: left;">同仓并存 <code>LLMASR</code>、流式 <code>Paraformer</code>、<code>SenseVoice</code> 与 <code>FSMN-VAD</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>X-ASR-fork</code></strong></td>
-<td style="text-align: left;">离线-流式统一 Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code><br><code>deployment/x-asr-live-demo/</code></td>
-<td style="text-align: left;">约 100 万小时中英多块联合训练，单模型切换 <code>160 / 480 / 960 / 1920 ms</code> 与离线解码；自带标点大小写，实测耦合 <code>FireRedVAD</code> 端点切句</td>
-<td style="text-align: left;">160M 参数贪婪解码：LS-clean <code>3.49% → 2.56%</code>，WenetSpeech-meeting <code>10.47% → 7.06%</code></td>
+<td style="text-align: left;">统一多块 Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code> &amp; <code>x-asr-live-demo/</code></td>
+<td style="text-align: left;">单检查点切换 <code>160 / 480 / 960 / 1920 ms</code> 前瞻与离线模式，内置标点大小写，前端耦合 <code>FireRedVAD</code> 切句</td>
+<td style="text-align: left;">160M 贪婪解码（160 ms → 480 ms → 离线）：LS-clean <code>3.49% → 2.99% → 2.56%</code>，WS-meeting <code>10.47% → 9.11% → 7.06%</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>sherpa-asr-mic</code></strong></td>
-<td style="text-align: left;">零 GPU 极简麦克风流式客户端<br><code>stream_asr.py</code>（263 行）</td>
-<td style="text-align: left;">100 ms <code>sounddevice</code> 线程队列 → <code>OnlineRecognizer.from_transducer</code>（<code>modified_beam_search</code>, <code>max_active_paths=8</code>）；三规则端点 + 4 帧多数票/LCP 稳定器 + 中文叠词白名单清洗</td>
-<td style="text-align: left;">仅 263 行自包含教学代码，可直接在笔记本 CPU/CoreML 稳定运行</td>
+<td style="text-align: left;">263 行零 GPU 麦克风流式客户端<br><code>stream_asr.py</code></td>
+<td style="text-align: left;">100 ms <code>sounddevice</code> 线程队列 → <code>OnlineRecognizer.from_transducer</code>（<code>max_active_paths=8</code>）；三规则端点（<code>1.8 s / 0.45 s / 12.0 s</code>）+ 4 帧多数票/LCP 稳定器 + 中文叠词白名单清洗</td>
+<td style="text-align: left;">纯 CPU/CoreML 稳定运行，极简端侧流式参考实现</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-3-2">3.2 <code>qwen3-asr-streaming</code>：Encoder-LLM 的三种流式折中与双阶段 VAD</h3>
-<p>直接将自回归 LLM-ASR 改造为流式服务时，常遇到两个矛盾：逐块短前瞻容易在中文边界拼接错字，而反复全量重译又可能改写已上屏前缀。核验 <code>server_mlx.py</code> 中的 <code>MLXStreamingSession</code> 可见三种清晰取舍：</p>
+<p><strong>四条可复用流式 ASR 设计模式</strong>：</p>
 <ol>
-<li><strong><code>native</code> 模式</strong>：调用 <code>self.session.init_streaming(...)</code> 与 <code>mlx-qwen3-asr</code> 原生 <code>feed_audio()</code>，首字延迟最低（约 100 ms），但在连续短中文片段的块边界易产生拼接伪影。</li>
-<li><strong><code>windowed</code> 模式（默认）</strong>：按 <code>chunk_size_sec = 4.0</code> 切分非重叠固定窗，独立调用 <code>self.session.transcribe(window)</code> 并直接拼接增量 <code>delta_text</code>，彻底消除前缀回改，但跨窗语义割裂，因此保留 <code>self.all_audio</code> 在会话结束 <code>finish()</code> 时做一次完整高精度重译。</li>
-<li><strong><code>accumulated</code> 模式</strong>：每累计 <code>chunk_size_sec</code> 新音频便对全部 <code>self.all_audio</code> 重新转写，并通过最长公共前缀 <code>lcp_len</code> 仅推进已锁定的 <code>confirmed_text</code>，兼顾连贯性与增量推送，但随着音频拉长计算量呈线性增长。</li>
-</ol>
-<p>为防止静音段诱发 LLM 幻觉，<code>feed_chunk()</code> 实时调用 <code>FireRedStreamVad.detect_chunk(chunk_int16)</code>，默认阈值为 <code>speech_threshold=0.5</code>、<code>min_speech_frame=8</code> 与 <code>min_silence_frame=20</code>，在非语音区间直接跳过窗口推理。跨平台无 MLX 环境则对应 <code>server_transformers.py</code> 中的 <code>TransformersASREngine</code> 与 <code>SlidingWindowSession</code>（默认 <code>4.0 s</code> 窗、<code>2.0 s</code> 步进），自动探测 CUDA BF16、Apple MPS 或 CPU。</p>
-<h3 id="sec-3-3">3.3 <code>funasr-repo</code>：<code>LLMASR</code> 与三种经典跨模态投影器源码契约</h3>
-<p>在 <code>funasr/models/llm_asr/model.py</code> 中，<code>LLMASR</code> 构造器将音频编码器（可冻结 <code>requires_grad=False</code>）、跨模态适配器、可选辅助 <code>CTC</code> 头（默认 <code>ctc_weight=0.5</code>）与 Hugging Face <code>AutoModelForCausalLM</code> 彻底解耦。<code>funasr/models/llm_asr/adaptor.py</code> 仅用 154 行即清晰呈现了业界三大主流投影器的张量形状变换：</p>
-<ul>
-<li><strong><code>Linear</code>（帧拼接 MLP）</strong>：丢弃尾余 <code>seq_len % k</code> 帧后执行 <code>x.view(B, T // k, dim * k)</code>，经两层线性映射与 ReLU 投至 <code>llm_dim</code>。结构最简，严格保留帧序对齐。</li>
-<li><strong><code>QFormer</code>（<code>EncoderProjectorQFormer</code>）</strong>：通过 <code>F.unfold</code> 按每窗 <code>0.333333 s</code>（相对 30 s 基准换算）切分特征，用 2 层 <code>Blip2QFormerModel</code> 和 <code>query_len=64</code> 个可学习查询向量做窗口交叉注意力，再经 <code>Linear + LayerNorm</code> 输出。词元压缩率高，但时间定位不如步长拼接尖锐。</li>
-<li><strong><code>Transformer</code>（补零步长拼接 + 自注意力）</strong>：用 <code>F.pad</code> 补齐尾帧避免信息丢失，经 <code>linear1 → ReLU → linear2</code> 降采样后，计算 <code>olens = (ilens - 1) // k + 1</code> 与填充掩码 <code>make_pad_mask</code>，再过 2 层 8 头 <code>EncoderLayer</code> 增强跨帧上下文融合。</li>
-</ul>
-<h3 id="sec-3-4">3.4 <code>X-ASR-fork</code>：统一多块 Zipformer 的延迟-精度实测曲线</h3>
-<p><code>X-ASR-zh-en</code> 约 160M 参数，基于 <code>icefall/k2</code> Zipformer Transducer 训练约 100 万小时中英语音（Apache-2.0），其最大工程价值在于<strong>单检查点同时覆盖多种流式前瞻窗口与离线模式</strong>，且内置标点与大小写输出。直接核验其仓库评测表（贪婪搜索；英文 WER %，中文 CER %，越低越好）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（解码模式 / 流式分块前瞻）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">解码模式</th>
-<th scope="col" style="text-align: center;">流式分块前瞻</th>
-<th scope="col" style="text-align: center;">LS-clean (WER)</th>
-<th scope="col" style="text-align: center;">LS-other (WER)</th>
-<th scope="col" style="text-align: center;">GigaSpeech (WER)</th>
-<th scope="col" style="text-align: center;">WenetSpeech-net (CER)</th>
-<th scope="col" style="text-align: center;">WenetSpeech-meeting (CER)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>160 ms</strong></td>
-<td style="text-align: center;">3.49</td>
-<td style="text-align: center;">8.75</td>
-<td style="text-align: center;">10.32</td>
-<td style="text-align: center;">8.72</td>
-<td style="text-align: center;">10.47</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>480 ms</strong></td>
-<td style="text-align: center;">2.99</td>
-<td style="text-align: center;">7.36</td>
-<td style="text-align: center;">9.70</td>
-<td style="text-align: center;">7.46</td>
-<td style="text-align: center;">9.11</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>960 ms</strong></td>
-<td style="text-align: center;">2.87</td>
-<td style="text-align: center;">6.77</td>
-<td style="text-align: center;">9.59</td>
-<td style="text-align: center;">6.97</td>
-<td style="text-align: center;">8.40</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Streaming</strong></td>
-<td style="text-align: center;"><strong>1920 ms</strong></td>
-<td style="text-align: center;">2.75</td>
-<td style="text-align: center;">6.33</td>
-<td style="text-align: center;">9.43</td>
-<td style="text-align: center;">6.58</td>
-<td style="text-align: center;">7.88</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Offline</strong></td>
-<td style="text-align: center;">全句双向</td>
-<td style="text-align: center;"><strong>2.56</strong></td>
-<td style="text-align: center;"><strong>5.56</strong></td>
-<td style="text-align: center;"><strong>9.17</strong></td>
-<td style="text-align: center;"><strong>5.83</strong></td>
-<td style="text-align: center;"><strong>7.06</strong></td>
-</tr>
-</tbody>
-</table></div>
-<p>对比可见：前瞻从 <code>160 ms</code> 放宽至 <code>480 ms</code> 即可收回近一半流式精度损失（例如 WenetSpeech-meeting 由 <code>10.47%</code> 降至 <code>9.11%</code>），而继续放宽至 <code>1920 ms</code> 的边际收益递减。其本地演示 <code>X-ASR-zh-en/deployment/x-asr-live-demo</code> 采用“麦克风 → FireRedVAD 端点检测 → X-ASR 流式解码 → 句末提交”闭环，体现了 VAD 与流式 Transducer 分工的典型生产范式。</p>
-<h3 id="sec-3-5">3.5 <code>sherpa-asr-mic</code>：263 行纯 CPU 流式端点与部分结果稳定器剖析</h3>
-<p>对于初次实现本地麦克风听写的工程师，<code>sherpa-asr-mic/stream_asr.py</code> 展示了无须 GPU 即可实现流畅交互的四个关键细节（均可直接对应第 5 章图 28 与图 105）：</p>
-<ol>
-<li><strong>非阻塞音频采集</strong>：<code>sounddevice.InputStream</code> 在独立回调线程按 <code>CHUNK_DURATION = 0.1 s</code>（1,600 样本 @ 16 kHz）写入 <code>queue.Queue()</code>，主循环逐块调用 <code>stream.accept_waveform()</code> 并消耗完 <code>recognizer.is_ready(stream)</code>，避免推理抖动阻塞声卡驱动。</li>
-<li><strong>三规则流式端点检测</strong>：<code>OnlineRecognizer.from_transducer</code> 开启 <code>enable_endpoint_detection=True</code>，配置 <code>rule1_min_trailing_silence=1.8</code>（未识别出有效词时的静音超时）、<code>rule2_min_trailing_silence=0.45</code>（已出词后的快速停顿切句）与 <code>rule3_min_utterance_length=12.0</code>（强制切分超长独白）。</li>
-<li><strong>4 帧历史部分结果防闪烁（<code>pick_stable_result</code>）</strong>：维护 <code>deque(maxlen=4)</code> 暂存近期 partial 文本；优先返回出现频次 <code>&gt;= 2</code> 的最长候选，若无重复则退回最近两帧的 <code>longest_common_prefix</code>，大幅降低终端字幕来回回退的视觉抖动。</li>
-<li><strong>中文口吃清洗与叠词白名单（<code>sanitize_transcript</code>）</strong>：折叠流式解码偶发的相邻重复汉字（<code>0x4E00..0x9FFF</code>），同时显式保留 <code>SAFE_REDUPLICATION_CHARS</code>（如“妈、爸、慢、刚、看、点、哈”等常见自然叠词），防止把“慢慢看”误删成“慢看”。</li>
+<li><strong>双阶段 VAD 防幻觉</strong>：Encoder-LLM 无空白符锚点，入口须串接流式 VAD（如 <code>FireRedStreamVad</code> / <code>Silero VAD</code>）跳过静音块，句末对整段 <code>all_audio</code> 做一次高精度复核。</li>
+<li><strong>前瞻甜点区定律</strong>：多块 Zipformer 前瞻从 <code>160 ms</code> 放宽至 <code>480 ms</code> 即可收回近一半流式精度损失，继续拉长至 <code>1920 ms</code> 边际收益递减；或采用 <code>X2Streaming-ASR</code>（<code>2609.08672</code>）按不确定度自适应等待发射。</li>
+<li><strong>跨模态投影器选型</strong>：<code>Linear</code> 帧拼接最简且时间戳最尖锐；补零 <code>Transformer</code> 兼顾局部上下文；<code>QFormer</code> 词元压缩率最高但时间对齐更平滑。</li>
+<li><strong>局部字幕防闪烁与叠词保护</strong>：在 UI 展示层保留 4 帧滑动多数票与最长公共前缀锁定，并在清洗相邻重复汉字时加入自然叠词白名单（如“慢慢看”），避免破坏语义。</li>
 </ol>
 <hr />
-<h2 id="sec-4">4. 六大上游旗舰模型隔离环境复现配方（<code>[C-隔离环境复现配方]</code>）</h2>
-<p>以下最小推理脚本均面向独立隔离环境编写，聚焦真实 API 入口、关键超参与易错陷阱，不重复粘贴冗长样板。</p>
-<h3 id="sec-4-1">4.1 <code>Qwen3-Omni</code> 与 <code>Qwen3-ASR</code>（MoE 全模态与 AuT 语音识别）</h3>
+<h2 id="sec-4">4. 八大核心任务旗舰隔离环境复现配方（<code>[C-隔离环境复现配方]</code>）</h2>
+<p>以下可运行脚本覆盖 <strong>ASR → 全模态 → 零样本/CPU TTS → 长音频理解 → 音频推理 → 指令分离 → V2A 拟音 → 音乐生成</strong> 完整链路，聚焦已核验 API 入口、关键超参与常见错误修正。</p>
+<h3 id="sec-4-1">4.1 <code>IBM Granite Speech 5.0 TurboCTC</code>（2026 超高吞吐 Apache-2.0 ASR）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a>（<code>arXiv:2509.17765</code>）、<a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a>（<code>arXiv:2601.21337</code>）</li>
-<li><strong>核心契约</strong>：<code>Qwen3-Omni-30B-A3B</code> 采用 12.5 Hz AuT 音频编码器 + 30B-A3B MoE Thinker + 3B-A0.3B MoE Talker + 因果 Code2Wav（冷启首包 234 ms）；输入视频含音轨时须传 <code>use_audio_in_video=True</code>，否则仅走视觉通路。</li>
+<li><strong>官方仓库与论文</strong>：HF <a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"><code>ibm-granite/granite-speech-5.0-470m-turboctc</code></a>（<code>arXiv:2609.20104</code>，Apache-2.0）</li>
+<li><strong>核心契约</strong>：470M 编码器金字塔下采样 + 贪婪 CTC 解码，16 kHz 输入原生输出多语标点大小写文本，在 H200 上实现 <strong>12,600+ RTFx</strong> 吞吐与 <strong>~5.00%</strong> Open ASR WER。</li>
 </ul>
-<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.51&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
+<pre><code class="language-bash">pip install &quot;transformers&gt;=4.57&quot; &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;soundfile&quot; &quot;accelerate&quot;
+</code></pre>
+<pre><code class="language-python">import soundfile as sf
+import torch
+import torchaudio
+from transformers import AutoModelForCTC, AutoProcessor
+
+model_id = &quot;ibm-granite/granite-speech-5.0-470m-turboctc&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForCTC.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+wav, sr = torchaudio.load(&quot;sample_16k.wav&quot;)
+target_sr = processor.feature_extractor.sampling_rate  # 16000 Hz
+if sr != target_sr:
+    wav = torchaudio.functional.resample(wav, sr, target_sr)
+wav_mono = wav.mean(dim=0).numpy()
+
+inputs = processor(
+    [wav_mono], sampling_rate=target_sr, return_tensors=&quot;pt&quot;, padding=True
+).to(model.device, dtype=model.dtype)
+
+with torch.no_grad():
+    pred_ids = model.generate(**inputs)
+print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
+</code></pre>
+<h3 id="sec-4-2">4.2 <code>Qwen3-Omni</code>（修正 <code>use_audio_in_video</code> 传递与提示词切片）</h3>
+<ul>
+<li><strong>官方仓库</strong>：<a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a>（<code>arXiv:2509.17765</code>，Apache-2.0）、<a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a>（<code>arXiv:2601.21337</code>）</li>
+<li><strong>核心契约</strong>：<code>30.5B</code>（3.3B 激活）仅指 MoE Thinker，完整 Instruct 套件含 Talker（3B-A0.3B）、AuT（~0.6B）、ViT、5L MTP 与 Code2Wav 共 <strong>~35.3B 参数</strong>（约 70+ GiB BF16）。官方接口要求将 <code>use_audio_in_video</code> <strong>同步传入 <code>process_mm_info</code>、<code>processor</code> 与 <code>model.generate</code> 三处</strong>，且解码前须切掉输入提示词元。另有专用低幻觉音频描述检查点 <code>Qwen3-Omni-30B-A3B-Captioner</code>。</li>
+</ul>
+<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
 <pre><code class="language-python">import soundfile as sf
 import torch
@@ -607,9 +747,10 @@ from qwen_omni_utils import process_mm_info
 model_id = &quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot;
 processor = Qwen3OmniMoeProcessor.from_pretrained(model_id)
 model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
-    model_id, dtype=torch.bfloat16, device_map=&quot;auto&quot;
-)
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
 
+use_audio_in_video = True
 conversation = [
     {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
         {&quot;type&quot;: &quot;audio&quot;, &quot;audio&quot;: &quot;sample_16k.wav&quot;},
@@ -617,20 +758,37 @@ conversation = [
     ]}
 ]
 text = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
-audios, images, videos = process_mm_info(conversation, use_audio_in_video=True)
-inputs = processor(text=text, audio=audios, images=images, videos=videos, return_tensors=&quot;pt&quot;, padding=True).to(model.device)
+audios, images, videos = process_mm_info(conversation, use_audio_in_video=use_audio_in_video)
+inputs = processor(
+    text=text,
+    audio=audios,
+    images=images,
+    videos=videos,
+    return_tensors=&quot;pt&quot;,
+    padding=True,
+    use_audio_in_video=use_audio_in_video,
+).to(model.device).to(model.dtype)
 
-text_ids, audio_wav = model.generate(**inputs, return_audio=True, speaker=&quot;Chelsie&quot;)
-print(processor.batch_decode(text_ids, skip_special_tokens=True)[0])
-sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().cpu().numpy(), 24000)
+with torch.no_grad():
+    text_ids, audio_wav = model.generate(
+        **inputs,
+        return_audio=True,
+        speaker=&quot;Chelsie&quot;,
+        use_audio_in_video=use_audio_in_video,
+    )
+
+# 切掉输入提示词元（若开启 thinker_return_dict_in_generate=True 则取 text_ids.sequences）
+seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
+gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
+print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
+sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
 </code></pre>
 <blockquote>
-<p>仅需轻量化多语 ASR 时，可直接通过 <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> 调用 <code>model.transcribe(audio=wav_16k, language=None)</code>，免去加载 Talker 与视觉分支的显存开销。</p>
+<p>仅需轻量化多语 ASR 时，可直接通过 <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> 调用 <code>model.transcribe(audio=wav_16k, language=None)</code>。</p>
 </blockquote>
-<h3 id="sec-4-2">4.2 <code>CosyVoice 3</code>（25 Hz FSQ + 块感知因果流匹配零样本 TTS）</h3>
+<h3 id="sec-4-3">4.3 <code>CosyVoice 3</code>、<code>Kyutai Pocket TTS</code> 与 <code>F5-TTS</code>（GPU 克隆与 CPU 端侧发声）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>arXiv:2505.17589</code>，Apache-2.0）</li>
-<li><strong>核心契约</strong>：支持 3 秒参考音零样本克隆、跨语种合成、指令式情绪/方言控制及行内拼音多音字覆写；输入参考音建议 16 kHz 单声道洁净人声，输出为 24 kHz 波形。</li>
+<li><strong><code>CosyVoice 3</code>（Apache-2.0，25 Hz FSQ + 块感知因果流匹配）</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>arXiv:2505.17589</code>）。开源检查点为 <code>Fun-CosyVoice3-0.5B</code>，另有 <code>1.5B</code> 评测表口径，对比指标时切忌将两套评测口径混排（详见 §5）。</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice &amp;&amp; pip install -r requirements.txt
@@ -642,20 +800,32 @@ sys.path.append(&quot;third_party/Matcha-TTS&quot;)
 from cosyvoice.cli.cosyvoice import AutoModel
 
 cosy = AutoModel(model_dir=&quot;pretrained_models/Fun-CosyVoice3-0.5B&quot;)
-# 零样本克隆：在 prompt_text 前附带 &lt;|endofprompt|&gt; 分隔系统提示与参考转写
 prompt = &quot;You are a helpful assistant.&lt;|endofprompt|&gt;希望你以后能够做的比我还好呦。&quot;
 target = &quot;收到财务报表后，请[háng][zhǎng]在下午三点前确认最终预算。&quot;
 
 for idx, out in enumerate(cosy.inference_zero_shot(target, prompt, &quot;prompt_16k.wav&quot;, stream=False)):
     torchaudio.save(f&quot;cosyvoice3_out_{idx}.wav&quot;, out[&quot;tts_speech&quot;], cosy.sample_rate)
 </code></pre>
-<h3 id="sec-4-3">4.3 <code>F5-TTS</code>（非自回归 OT-CFM DiT + Sway Sampling）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/SWivid/F5-TTS"><code>SWivid/F5-TTS</code></a>（<code>arXiv:2410.06885</code>；代码 MIT，<strong>预训练权重 CC-BY-NC-4.0</strong>）</li>
-<li><strong>核心契约</strong>：无需外部音素时长对齐器，用 ConvNeXt V2 补齐字符填充序列并在梅尔潜空间执行 OT-CFM；推理推荐 <code>nfe_step=16～32</code>、<code>cfg_strength=2.0</code>、<code>sway_sampling_coef=-1.0</code>，避免把 <code>cfg_strength</code> 拉高至 5 以上引发高频金属过冲。</li>
+<li><strong><code>Kyutai Pocket TTS</code>（CALM 连续音频 LM，~100M 纯 CPU 超实时）</strong>：<a href="https://github.com/kyutai-labs/pocket-tts"><code>kyutai-labs/pocket-tts</code></a>（<code>arXiv:2509.06926</code>，MIT 代码；克隆权重核查 HF 门控 CC-BY-4.0 条款）。</li>
+</ul>
+<pre><code class="language-bash">pip install pocket_tts soundfile
+</code></pre>
+<pre><code class="language-python">import soundfile as sf
+from pocket_tts import TTSModel
+
+tts_model = TTSModel.load_model()
+# 可传入内置音色名（如 &quot;alba&quot;）或本地参考 WAV 路径进行零样本克隆
+voice_state = tts_model.get_state_for_audio_prompt(&quot;alba&quot;)
+audio_tensor = tts_model.generate_audio(
+    voice_state, &quot;Pocket TTS runs continuous audio generation faster than real time on a laptop CPU.&quot;
+)
+sf.write(&quot;pocket_tts_cpu.wav&quot;, audio_tensor.squeeze().detach().cpu().numpy(), tts_model.sample_rate)
+</code></pre>
+<ul>
+<li><strong><code>F5-TTS</code>（非自回归 OT-CFM DiT，MIT 代码 / CC-BY-NC-4.0 权重）</strong>：<a href="https://github.com/SWivid/F5-TTS"><code>SWivid/F5-TTS</code></a>（<code>arXiv:2410.06885</code>），推荐 <code>nfe_step=16～32</code>、<code>cfg_strength=2.0</code>、<code>sway_sampling_coef=-1.0</code>：</li>
 </ul>
 <pre><code class="language-bash">pip install f5-tts
-# 命令行一键复现（默认下载 F5TTS_v1_Base，仅限非商用评测）
 f5-tts_infer-cli \
   --model F5TTS_v1_Base \
   --ref_audio prompt_16k.wav \
@@ -664,28 +834,75 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 </code></pre>
-<h3 id="sec-4-4">4.4 <code>Audio Flamingo 3</code>（统一 AF-Whisper 编码器与长音频推理）</h3>
+<h3 id="sec-4-4">4.4 <code>Audio Flamingo Next (AF-Next)</code> 与 <code>Audio Flamingo 3</code>（原生 HF <code>transformers</code>）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/NVIDIA/audio-flamingo"><code>NVIDIA/audio-flamingo</code></a>（<code>arXiv:2507.08128</code>），代码 MIT，<strong>权重遵循 NVIDIA OneWay Noncommercial License</strong>。</li>
-<li><strong>核心契约</strong>：以统一 <code>AF-Whisper</code> 声学塔替代传统双塔拼接，单次输入可覆及语音、音乐与复杂声景，并提供 <code>AF3</code> 基础版及 <code>+Think</code> 思维链微调检查点。</li>
+<li><strong>官方仓库与论文</strong>：<a href="https://github.com/NVIDIA/audio-flamingo"><code>NVIDIA/audio-flamingo</code></a> · <strong>AF-Next <code>arXiv:2604.10905</code></strong> / AF3 <code>arXiv:2507.08128</code>（代码 MIT，<strong>权重遵循 NVIDIA OneWay Noncommercial License</strong>）</li>
+<li><strong>核心契约</strong>：<code>AF-Next</code> 将原生音频理解上限由 10 分钟推至 <strong>30 分钟</strong>，并引入时间戳锚定音频思维链（<code>nvidia/audio-flamingo-next-hf</code>、<code>-think-hf</code>、<code>-captioner-hf</code>），在 MMAU 达 <strong>75.76%</strong>、MMAR <strong>63.0%</strong>、MMAU-Pro <strong>58.7%</strong>。优先使用免克隆仓库的原生 Hugging Face <code>transformers</code> 接口：</li>
 </ul>
-<pre><code class="language-bash">git clone https://github.com/NVIDIA/audio-flamingo.git
-cd audio-flamingo &amp;&amp; pip install -e .
-# 按官方推理入口传入音频与问题（检查点路径以仓库最新 HF 名称为准）
-python llava/cli/infer_audio.py \
-  --model-base nvidia/audio-flamingo-3 \
-  --media sample_scene.wav \
-  --text &quot;这段录音中先后出现了哪两种环境声？背景音乐是大调还是小调？&quot;
+<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
-<h3 id="sec-4-5">4.5 <code>Step-Audio-R1</code>（33B 声学锚定思维链推理，MGRD）</h3>
+<pre><code class="language-python">import torch
+from transformers import AutoModelForSeq2SeqLM, AutoProcessor
+# 若复现上一代 Audio Flamingo 3，改用 AudioFlamingo3ForConditionalGeneration + &quot;nvidia/audio-flamingo-3-hf&quot;
+
+model_id = &quot;nvidia/audio-flamingo-next-hf&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForSeq2SeqLM.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+conversation = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene_16k.wav&quot;},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;这段录音中先后出现了哪两种环境声？请给出时间范围并判断背景音乐调性。&quot;},
+    ]}
+]
+batch = processor.apply_chat_template(
+    conversation, tokenize=True, add_generation_prompt=True, return_dict=True
+).to(model.device)
+if &quot;input_features&quot; in batch:
+    batch[&quot;input_features&quot;] = batch[&quot;input_features&quot;].to(model.dtype)
+
+with torch.no_grad():
+    out_ids = model.generate(**batch, max_new_tokens=512)
+reply = processor.batch_decode(out_ids[:, batch[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0]
+print(reply)
+</code></pre>
+<blockquote>
+<p>如需运行旧版 LLaVA 仓库脚本，须补齐必需参数 <code>--conv-mode auto</code>：<code>python llava/cli/infer_audio.py --model-base nvidia/audio-flamingo-3 --conv-mode auto --media sample_scene.wav --text "..."</code>。</p>
+</blockquote>
+<h3 id="sec-4-5">4.5 <code>MiDashengLM-7B</code>（Apache-2.0 通用音频理解）与 <code>Step-Audio-R1</code>（33B MGRD 推理）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a>（<code>arXiv:2511.15848</code>，Apache-2.0）</li>
-<li><strong>核心契约</strong>：冻结 Qwen2-Audio 编码器（25 Hz → 2× 降采样至 12.5 Hz）接 Qwen2.5-32B 主干，经模态锚定推理蒸馏（MGRD）克服倒置缩放异常；官方推荐使用 OpenAI 兼容 vLLM 推理服务承载音频输入与 <code>&lt;think&gt;...&lt;/think&gt;</code> 长链输出。</li>
+<li><strong><code>MiDashengLM-7B</code>（Apache-2.0，全公开可复现数据）</strong>：<a href="https://github.com/xiaomi-research/dasheng-lm"><code>xiaomi-research/dasheng-lm</code></a>，主论文 <code>arXiv:2508.03983</code>，同族另含 <code>-Gen</code>（<code>2608.11804</code>）与 <code>-Spatial</code>（<code>2610.11156</code>）。融合 Dasheng 通用音频编码器与 Qwen2.5，显著提升 TTFT 与吞吐：</li>
 </ul>
-<pre><code class="language-bash"># 隔离环境按 Step-Audio-R1 官方仓库说明启动 vLLM 服务（需 &gt;= 80 GiB 显存）
-git clone https://github.com/stepfun-ai/Step-Audio-R1.git
-cd Step-Audio-R1
-# 启动后通过标准多模态 Chat Completions 接口携带 base64 音频发起声学推理
+<pre><code class="language-python">import torch
+from transformers import AutoModelForCausalLM, AutoProcessor, AutoTokenizer
+
+model_id = &quot;mispeech/midashenglm-7b-1021-bf16&quot;
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+model = AutoModelForCausalLM.from_pretrained(
+    model_id, trust_remote_code=True, torch_dtype=torch.bfloat16
+).to(device).eval()
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
+
+messages = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;请详细描述这段音频中的语音、乐器与环境声事件。&quot;},
+        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene.wav&quot;},
+    ]}
+]
+with torch.no_grad():
+    inputs = processor.apply_chat_template(
+        messages, tokenize=True, add_generation_prompt=True, add_special_tokens=True, return_dict=True
+    ).to(device=model.device, dtype=model.dtype)
+    gen = model.generate(**inputs, max_new_tokens=256)
+    print(tokenizer.batch_decode(gen[:, inputs[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0])
+</code></pre>
+<ul>
+<li><strong><code>Step-Audio-R1</code>（Apache-2.0，33B MGRD）</strong>：<a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a>（<code>arXiv:2511.15848</code>）。注意区分后续演进——<strong><code>Step-Audio-R1.1</code></strong> 为双脑实时流式架构，<strong><code>Step-Audio-R1.5</code>（<code>arXiv:2604.25719</code>）</strong>以音频 RLHF 克服 RLVR 僵硬语调陷阱，<strong><code>StepAudio 3</code></strong>（<code>2609.14005</code> / <code>12945</code> / <code>16034</code>）覆盖 Realtime / Gen / Music。本地部署 <code>Step-Audio-R1</code> 推荐通过 OpenAI 兼容 vLLM 端点发送 base64 WAV：</li>
+</ul>
+<pre><code class="language-bash"># 按 Step-Audio-R1 仓库说明启动 vLLM 服务后（&gt;= 80 GiB VRAM），发起多模态声学推理
 python -c '
 import base64, requests
 audio_b64 = base64.b64encode(open(&quot;sample.wav&quot;, &quot;rb&quot;).read()).decode()
@@ -700,13 +917,14 @@ payload = {
 print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=payload, timeout=120).json()[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;])
 '
 </code></pre>
-<h3 id="sec-4-6">4.6 <code>Meta SAM Audio</code>（48 kHz DAC-VAE 双轨流匹配与三模态指令分离）</h3>
+<blockquote>
+<p>同类开源全双工语音对话推荐关注 Apache-2.0 的 <strong><code>Fun-Audio-Chat</code></strong>（<code>arXiv:2512.20156</code>），详见 <a href="https://github.com/FunAudioLLM/Fun-Audio-Chat"><code>FunAudioLLM/Fun-Audio-Chat</code></a>，24 GiB VRAM 即可运行 <code>examples/infer_s2s.py</code> 或 Web 服务。</p>
+</blockquote>
+<h3 id="sec-4-6">4.6 <code>Meta SAM Audio</code>（48 kHz 指令分离）、<code>MMAudio</code>（V2A 拟音）与 <code>ACE-Step 1.5</code>（MIT 整曲生成）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/facebookresearch/sam-audio"><code>facebookresearch/sam-audio</code></a>（<code>arXiv:2512.18099</code>，<strong>SAM License，HF 门控需先登录并提交授权</strong>）</li>
-<li><strong>核心契约</strong>：48 kHz 音频经冻结 DAC-VAE 压至 25 Hz 连续潜态（128 维），DiT 同时预测目标轨与残余轨 <code>[z_tgt || z_res]</code>（256 维），以 16 步二阶 Midpoint ODE + CFG 采样并用 <code>SAM-Audio-Judge</code> / CLAP 对 $k=8$ 个候选重排。支持文本、视频物体掩码（PE-AV）与时间跨度锚点三种提示。</li>
+<li><strong><code>Meta SAM Audio</code>（SAM License，HF 门控）</strong>：<a href="https://github.com/facebookresearch/sam-audio"><code>facebookresearch/sam-audio</code></a>（<code>arXiv:2512.18099</code>），48 kHz DAC-VAE 双轨流匹配 + 16 步 Midpoint ODE 与 $k=8$ 候选重排：</li>
 </ul>
-<pre><code class="language-bash"># 须先在 Hugging Face 同意 facebook/sam-audio-large 门控条款并执行 huggingface-cli login
-pip install git+https://github.com/facebookresearch/sam-audio.git soundfile
+<pre><code class="language-bash">pip install git+https://github.com/facebookresearch/sam-audio.git soundfile
 </code></pre>
 <pre><code class="language-python">import soundfile as sf
 import torch
@@ -716,7 +934,6 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device).eval()
 processor = SAMAudioProcessor.from_pretrained(&quot;facebook/sam-audio-large&quot;)
 
-# 文本指令分离（可额外传入 anchors=[[(&quot;+&quot;, 1.2, 4.5)]] 锚定目标时间跨度）
 batch = processor(audios=[&quot;mixture_48k.wav&quot;], descriptions=[&quot;a dog barking in the background&quot;]).to(device)
 with torch.inference_mode():
     result = model.separate(batch, predict_spans=False, reranking_candidates=8)
@@ -725,230 +942,36 @@ sr = processor.audio_sampling_rate  # 48000 Hz
 sf.write(&quot;sam_target_48k.wav&quot;, result.target[0].cpu().numpy(), sr)
 sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 </code></pre>
+<ul>
+<li><strong><code>MMAudio</code>（多模态流匹配视频配音，MIT 代码 / CC-BY-NC-4.0 权重）</strong>：<a href="https://github.com/hkchengrex/MMAudio"><code>hkchengrex/MMAudio</code></a>（<code>arXiv:2412.15322</code>，依赖系统 <code>ffmpeg</code>）：</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/hkchengrex/MMAudio.git &amp;&amp; cd MMAudio
+pip install -e .
+python demo.py --duration=8 --video=sample_clip.mp4 --prompt=&quot;heavy rain hitting a metal roof with distant thunder&quot;
+</code></pre>
+<ul>
+<li><strong><code>ACE-Step 1.5</code>（混合规划 LM + DiT 整曲音乐生成，全量 MIT）</strong>：<a href="https://github.com/ace-step/ACE-Step-1.5"><code>ace-step/ACE-Step-1.5</code></a>（<code>arXiv:2602.00744</code>）：</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/ace-step/ACE-Step-1.5.git &amp;&amp; cd ACE-Step-1.5
+uv sync
+# 交互向导生成配置，或通过 TOML 配置 / REST API 批量出曲
+python cli.py --configure --config song_config.toml
+python cli.py --config song_config.toml
+</code></pre>
 <hr />
-<h2 id="sec-5">5. <code>2026-12</code> 核验定量榜单快照（<code>[B-官方文档与论文]</code>）</h2>
-<p>为严格遵守单一事实归属与同口径对比原则，下表仅收录已核验一手论文与官方榜单的日期戳锚点；缺失统一口径评测的单元格显式标为 <code>N/A</code>。</p>
-<h3 id="sec-5-1">5.1 Open ASR Leaderboard（英文 8 数据集宏平均 WER % 与 RTFx）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（模型 / 参数量）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">模型</th>
-<th scope="col" style="text-align: center;">参数量</th>
-<th scope="col" style="text-align: left;">架构路线</th>
-<th scope="col" style="text-align: center;">Open ASR 宏平均 WER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;">RTFx $\uparrow$</th>
-<th scope="col" style="text-align: left;">核验来源</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Qwen3-ASR-1.7B</strong></td>
-<td style="text-align: center;">1.7B</td>
-<td style="text-align: left;">AuT + Qwen3 LLM</td>
-<td style="text-align: center;"><strong>5.59</strong></td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2601.21337</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>NVIDIA Canary-Qwen-2.5B</strong></td>
-<td style="text-align: center;">2.5B</td>
-<td style="text-align: left;">FastConformer + Qwen</td>
-<td style="text-align: center;"><strong>5.63</strong></td>
-<td style="text-align: center;">418.28</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>IBM Granite-Speech-3.3-8B</strong></td>
-<td style="text-align: center;">8B</td>
-<td style="text-align: left;">Conformer + Granite</td>
-<td style="text-align: center;">5.85</td>
-<td style="text-align: center;">31</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>NVIDIA Parakeet-TDT-0.6B v2</strong></td>
-<td style="text-align: center;">0.6B</td>
-<td style="text-align: left;">FastConformer + TDT</td>
-<td style="text-align: center;">6.05</td>
-<td style="text-align: center;"><strong>3,386.02</strong></td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Microsoft Phi-4-Multimodal</strong></td>
-<td style="text-align: center;">5.6B</td>
-<td style="text-align: left;">Conformer + MoLoRA</td>
-<td style="text-align: center;">6.14</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2503.01743</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>OpenAI Whisper-large-v3</strong></td>
-<td style="text-align: center;">1.55B</td>
-<td style="text-align: left;">Transformer AED</td>
-<td style="text-align: center;">7.44</td>
-<td style="text-align: center;">145.51</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>OpenAI Whisper-large-v3-turbo</strong></td>
-<td style="text-align: center;">809M</td>
-<td style="text-align: left;">32 编 / 4 解 AED</td>
-<td style="text-align: center;">7.83</td>
-<td style="text-align: center;">200</td>
-<td style="text-align: left;">Open ASR Leaderboard</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-5-2">5.2 Seed-TTS-Eval 零样本声音克隆快照（中英词错率与 SIM-o）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（模型 / 开源）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">模型</th>
-<th scope="col" style="text-align: center;">开源</th>
-<th scope="col" style="text-align: left;">架构范式</th>
-<th scope="col" style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
-<th scope="col" style="text-align: left;">核验来源</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Human（真人参考）</strong></td>
-<td style="text-align: center;">—</td>
-<td style="text-align: left;">真实人声</td>
-<td style="text-align: center;">2.14</td>
-<td style="text-align: center;">1.26</td>
-<td style="text-align: center;">0.755</td>
-<td style="text-align: left;">Seed-TTS-Eval</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Qwen3-TTS-12Hz-1.7B</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: left;">12.5 Hz 双轨多码本</td>
-<td style="text-align: center;"><strong>1.24</strong></td>
-<td style="text-align: center;">0.77</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2601.15621</code> Tab. 5</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>CosyVoice 3</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: left;">LLM + 块感知流匹配</td>
-<td style="text-align: center;">1.45</td>
-<td style="text-align: center;"><strong>0.71</strong></td>
-<td style="text-align: center;">0.781 <em>(1.5B 表)</em></td>
-<td style="text-align: left;"><code>2601.15621</code> / VoxCPM 表</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>MiniMax-Speech</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: left;">商业自回归</td>
-<td style="text-align: center;">1.65</td>
-<td style="text-align: center;">0.83</td>
-<td style="text-align: center;">0.783</td>
-<td style="text-align: left;"><code>2601.15621</code> / VoxCPM 表</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>F5-TTS</strong></td>
-<td style="text-align: center;">是 <em>(NC)</em></td>
-<td style="text-align: left;">非自回归 OT-CFM DiT</td>
-<td style="text-align: center;">1.83</td>
-<td style="text-align: center;">1.56</td>
-<td style="text-align: center;">0.741</td>
-<td style="text-align: left;"><code>2601.15621</code> / ModelScope</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>VoxCPM2 (48 kHz)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: left;">无 Tokenizer 连续 DiT-AR</td>
-<td style="text-align: center;">1.84</td>
-<td style="text-align: center;">0.97</td>
-<td style="text-align: center;"><strong>0.795</strong></td>
-<td style="text-align: left;">OpenBMB VoxCPM2 仓库</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>IndexTTS 2</strong></td>
-<td style="text-align: center;">是 <em>(定制)</em></td>
-<td style="text-align: left;">GPT + Conformer</td>
-<td style="text-align: center;">2.23</td>
-<td style="text-align: center;">1.03</td>
-<td style="text-align: center;">0.765</td>
-<td style="text-align: left;">IndexTTS / ModelScope</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-5-3">5.3 通用音频理解与多步声学推理快照（MMAU / MMAR / Step-Audio-R1 同套件）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（模型 / 开源）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">模型</th>
-<th scope="col" style="text-align: center;">开源</th>
-<th scope="col" style="text-align: center;">MMAU (%) $\uparrow$</th>
-<th scope="col" style="text-align: center;">MMAR (%) $\uparrow$</th>
-<th scope="col" style="text-align: center;">Step-R1 同套件五项均值 (%) $\uparrow$</th>
-<th scope="col" style="text-align: left;">核验来源</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Gemini 3.1 Pro Preview</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: center;">81.1</td>
-<td style="text-align: center;"><strong>83.7</strong></td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;">Qwen3.5-Omni Tab. 5</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Qwen3.5-Omni-Plus</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: center;"><strong>82.2</strong></td>
-<td style="text-align: center;">80.0</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;">Qwen3.5-Omni Tab. 5</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Gemini 3 Pro</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: center;">78.9</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;"><strong>85.1</strong> <em>(BBA 92.1)</em></td>
-<td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Step-Audio-R1</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">77.7</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;"><strong>83.6</strong> <em>(BBA 98.7)</em></td>
-<td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Qwen3-Omni-30B-Thinking</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">77.6</td>
-<td style="text-align: center;">66.4</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2509.17765</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3 (+Think)</strong></td>
-<td style="text-align: center;">是 <em>(NC)</em></td>
-<td style="text-align: center;">74.26</td>
-<td style="text-align: center;">60.1</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: left;"><code>arXiv:2507.08128</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Step-Audio 2（无推理基线）</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">78.0</td>
-<td style="text-align: center;">N/A</td>
-<td style="text-align: center;">68.3 <em>(BBA 59.1)</em></td>
-<td style="text-align: left;"><code>arXiv:2511.15848</code> Tab. 1</td>
-</tr>
-</tbody>
-</table></div>
+<h2 id="sec-5">5. 权威定量榜单指针与 <code>2026-12</code> 评测口径防漂移指引（<code>[B-官方文档与论文]</code>）</h2>
+<p>为遵守全书单一权威口径原则并杜绝手册与榜单快照静默漂移，本手册<strong>不再重复维护</strong>完整的 Open ASR、Seed-TTS-Eval、MMAU/MMAR 与音频生成定量大表。请直接查阅：</p>
+<ul>
+<li><strong>机器可读唯一数值源</strong>：<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，完整覆盖 Matrix 1～7，包含 Open ASR、Seed-TTS/EmergentTTS、Codecs、音频理解推理、全双工、全模态长音频及 V2A/音乐/分离榜单；</li>
+<li><strong>人类可读全量总账</strong>：<a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code> §1A/§1B 语料与基准单行全表、§2 榜单快照、§3 四层许可审计）。</li>
+</ul>
+<p>在读取上述权威榜单并与本手册复现脚本对照时，须严格锁定以下四项 2026 评测口径分界：</p>
+<ol>
+<li><strong>Open ASR 2026 双协议与 Pareto 跃迁</strong>：传统 8 数据集英文宏平均（LibriSpeech 等已趋饱和）与 2026 修订含噪声 <strong>URGENT24</strong> 套件不可混比；<code>IBM Granite Speech 5.0 TurboCTC</code>（<code>2609.20104</code>，~5.00% WER @ 12,600+ RTFx）与 <code>Cohere Transcribe 2</code>（4.39%～4.97% WER）已重塑 2026 开源 ASR 精度-吞吐 Pareto 前沿。</li>
+<li><strong>CosyVoice 3 评测口径严格分离</strong>：<code>Qwen3-TTS</code>（<code>2601.15621</code>）Tab. 5 报告 <code>CosyVoice 3</code> RL 版 <code>1.45% EN / 0.71% ZH</code>，而 <code>VoxCPM</code> 仓库 1.5B 同套件口径报 <code>2.22% EN / 1.12% ZH / SIM-o 0.781</code>；两套文本归一化器与检查点（0.5B vs 1.5B）不可拼在同一行比较。</li>
+<li><strong>MMAU 版本与 2026 推理新基线</strong>：MMAU 原始 <code>test-mini</code> 与修订 <code>v05.15.25</code> 在同一检查点上可相差 5～6 个百分点；同时对照 <code>Audio Flamingo Next</code>（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、<code>Fun-Audio-Chat-30B-A3B</code>（MMAU 77.9% / MMAU-Pro 59.9%）、<code>MiDashengLM-7B</code>、<code>Qwen3.5/3.8-Omni</code> 与 <code>StepAudio 3</code> 时须锁定对应子表口径。</li>
+<li><strong>音视频与音乐生成代理指标红线</strong>：V2A 拟音（<code>MMAudio</code>、<code>ThinkSound</code>、<code>Kling-Foley</code>）与整曲生成（<code>YuE2</code>、<code>ACE-Step 1.5</code>、<code>DiffRhythm 2</code>）评测中，<code>FAD</code>、<code>CLAP</code> 分数与 <code>DeSync</code> 同步误差均不能替代真人盲听与端到端音画偏移核验。</li>
+</ol>
 <hr />
 <h2 id="sec-6">6. 推理复现高频排障清单</h2>
 <ol>
@@ -960,19 +983,22 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
 <hr />
 <h2 id="h2-参考文献">参考文献</h2>
 <ol>
-<li>Xu J., et al. (Qwen Team). <em>Qwen3-Omni Technical Report</em> (<code>arXiv:2509.17765</code>); <em>Qwen3-ASR Technical Report</em> (<code>arXiv:2601.21337</code>); <em>Qwen3-TTS Technical Report</em> (<code>arXiv:2601.15621</code>).</li>
-<li>Du Z., et al. <em>CosyVoice 3: Towards In-the-wild Speech Generation via Scaling-up and Post-training</em>. <code>arXiv:2505.17589</code>, 2025.</li>
-<li>Chen Y., et al. <em>F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</em>. <code>arXiv:2410.06885</code>, 2024.</li>
-<li>Goel A., et al. (NVIDIA). <em>Audio Flamingo 3: Advancing Audio Intelligence with Fully Open Large Audio Language Models</em>. <code>arXiv:2507.08128</code>, 2025.</li>
-<li>StepFun Audio Team. <em>Step-Audio-R1 Technical Report</em>. <code>arXiv:2511.15848</code>, 2025.</li>
-<li>Meta AI. <em>SAM Audio: Segment Anything in Audio</em>. <code>arXiv:2512.18099</code>, 2025.</li>
-<li>Xu K., et al. <em>FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration</em>. <code>arXiv:2501.14350</code>, 2025.</li>
-<li>Abouelenin A., et al. <em>Phi-4-Mini Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-LoRAs</em>. <code>arXiv:2503.01743</code>, 2025.</li>
+<li>Xu J., et al. (Qwen Team). <em>Qwen3-Omni</em> (<code>arXiv:2509.17765</code>); Shi X., et al. (Qwen Team). <em>Qwen3-ASR</em> (<code>arXiv:2601.21337</code>); Hu H., et al. (Qwen Team). <em>Qwen3-TTS</em> (<code>arXiv:2601.15621</code>); Qwen Team. <em>Qwen3.5-Omni</em> (<code>arXiv:2604.15804</code>); <em>Qwen3.8-Omni</em> (<code>arXiv:2609.25611</code>).</li>
+<li>IBM Research. <em>Granite Speech 5.0 TurboCTC</em> (<code>arXiv:2609.20104</code>); Mistral AI. <em>Voxtral</em> (<code>arXiv:2507.13264</code>); <em>Voxtral Realtime</em> (<code>arXiv:2602.11298</code>); <em>Voxtral TTS</em> (<code>arXiv:2603.25551</code>).</li>
+<li>Moonshine AI. <em>Moonshine v1</em> (<code>arXiv:2410.15608</code>); <em>Moonshine v2</em> (<code>arXiv:2602.12241</code>); FireRedTeam. <em>FireRedASR</em> (<code>arXiv:2501.14350</code>); <em>FireRedASR2S</em> (<code>arXiv:2603.10420</code>); Lin Z., et al. <em>X2Streaming-ASR</em> (<code>arXiv:2609.08672</code>).</li>
+<li>Koluguri N. R., et al. (NVIDIA). <em>Granary</em> (<code>arXiv:2505.13404</code>); Medennikov I., Park T., et al. <em>Streaming Sortformer</em> (<code>arXiv:2507.18446</code>); Park T., et al. <em>Sortformer</em> (<code>arXiv:2409.06656</code>).</li>
+<li>Fujita Y., et al. <em>EEND</em> (<code>arXiv:1909.05952</code>); Bredin H., et al. <em>pyannote.audio</em> (<code>arXiv:1911.01255</code>); Han J., Landini F., et al. <em>DiariZen</em> (<code>arXiv:2409.09408</code>); Microsoft. <em>VibeVoice-ASR</em> (<code>arXiv:2601.18184</code>).</li>
+<li>Goel A., et al. (NVIDIA). <em>Audio Flamingo 3</em> (<code>arXiv:2507.08128</code>); Ghosh S., et al. (NVIDIA). <em>Audio Flamingo Next</em> (<code>arXiv:2604.10905</code>).</li>
+<li>StepFun Audio Team. <em>Step-Audio-R1</em> (<code>arXiv:2511.15848</code>); <em>Step-Audio-R1.5</em> (<code>arXiv:2604.25719</code>); <em>StepAudio 3 Realtime</em> (<code>arXiv:2609.14005</code>), <em>Gen</em> (<code>arXiv:2609.12945</code>), <em>Music</em> (<code>arXiv:2609.16034</code>).</li>
+<li>Tongyi Fun Team. <em>Fun-Audio-Chat</em> (<code>arXiv:2512.20156</code>); Xiaomi Research. <em>MiDashengLM</em> (<code>arXiv:2508.03983</code>), <em>-Gen</em> (<code>arXiv:2608.11804</code>), <em>-Spatial</em> (<code>arXiv:2610.11156</code>); Liquid AI. <em>LFM2</em> (<code>arXiv:2511.23404</code>); Google DeepMind. <em>Gemma 4</em> (<code>arXiv:2607.02770</code>).</li>
+<li>Du Z., et al. <em>CosyVoice 3</em> (<code>arXiv:2505.17589</code>); Chen Y., et al. <em>F5-TTS</em> (<code>arXiv:2410.06885</code>); Kyutai. <em>CALM / Pocket TTS</em> (<code>arXiv:2509.06926</code>); Supertone. <em>SupertonicTTS</em> (<code>arXiv:2503.23108</code>); Fish Audio. <em>Fish Audio S2</em> (<code>arXiv:2603.08823</code>), <em>Drama 3</em> (<code>arXiv:2610.18010</code>); Zhang X., et al. <em>Vevo</em> (<code>arXiv:2502.07243</code>), <em>Vevo2</em> (<code>arXiv:2508.16332</code>).</li>
+<li>Meta AI. <em>SAM Audio</em> (<code>arXiv:2512.18099</code>); Cheng H. K., et al. <em>MMAudio</em> (<code>arXiv:2412.15322</code>); QwenAudio. <em>ThinkSound</em> (<code>arXiv:2506.21448</code>); Kuaishou. <em>Kling-Foley</em> (<code>arXiv:2506.19774</code>); M-A-P. <em>YuE2</em> (<code>arXiv:2609.33757</code>); ACE-Step. <em>ACE-Step 1.5</em> (<code>arXiv:2602.00744</code>); ASLP-lab. <em>DiffRhythm 2</em> (<code>arXiv:2510.22950</code>); Stability AI. <em>Stable Audio Open Small</em> (<code>arXiv:2505.08175</code>).</li>
 </ol>
     </div>
     
     <footer class="footer-meta">
-      代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d4087be3fd40</code>
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
     </footer>
   </main>
 </div>
@@ -982,6 +1008,8 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1014,11 +1042,11 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1029,6 +1057,44 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1063,12 +1129,19 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1087,12 +1160,23 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1110,6 +1194,60 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1119,9 +1257,11 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1161,7 +1301,7 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1202,21 +1342,48 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1236,5 +1403,240 @@ sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
 </script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

@@ -188,11 +188,15 @@ class DuplexFSM:
             if usr_active:
                 self.wait_frames = 0
             else:
-                if p_eot >= self.cfg.eot_commit_thresh:
+                if p_eot >= self.cfg.eot_commit_thresh or self.cfg.max_wait_frames <= 0:
                     self.state = DuplexState.SPEAK
                     self.system_remaining_frames = sys_turn_frames
                     self.wait_frames = 0
-                    action = "SMOOTH_TAKE_FLOOR"
+                    action = (
+                        "SMOOTH_TAKE_FLOOR"
+                        if p_eot >= self.cfg.eot_commit_thresh
+                        else "COMMIT_SPEAK_AFTER_WAIT"
+                    )
                 else:
                     self.state = DuplexState.WAIT
                     self.wait_frames = 1
@@ -215,16 +219,25 @@ class DuplexFSM:
             if usr_active:
                 self.overlap_frames = 1
                 self.bargein_streak = 1 if p_int >= self.cfg.bargein_intent_thresh else 0
-                if self.bargein_streak >= self.cfg.bargein_confirm_frames:
+                if (
+                    self.bargein_streak >= self.cfg.bargein_confirm_frames
+                    or self.overlap_frames > self.cfg.backchannel_max_frames
+                ):
                     self.state = DuplexState.LISTEN
                     self.system_remaining_frames = 0
                     self.overlap_frames = 0
                     self.bargein_streak = 0
                     action = "BARGE_IN_YIELD_AND_ROLLBACK"
                 else:
-                    self.state = DuplexState.DUAL
                     self.system_remaining_frames = max(0, self.system_remaining_frames - 1)
-                    action = "ENTER_DUAL_OVERLAP"
+                    if self.system_remaining_frames == 0:
+                        self.state = DuplexState.LISTEN
+                        self.overlap_frames = 0
+                        self.bargein_streak = 0
+                        action = "SPEAK_ENDED_YIELD_LISTEN"
+                    else:
+                        self.state = DuplexState.DUAL
+                        action = "ENTER_DUAL_OVERLAP"
             else:
                 self.system_remaining_frames = max(0, self.system_remaining_frames - 1)
                 if self.system_remaining_frames == 0:
@@ -264,6 +277,7 @@ class DuplexFSM:
                     if self.system_remaining_frames == 0:
                         self.state = DuplexState.LISTEN
                         self.overlap_frames = 0
+                        self.bargein_streak = 0
                         action = "SPEAK_ENDED_YIELD_LISTEN"
                     else:
                         action = "CONTINUE_DUAL"
@@ -305,7 +319,7 @@ def run_duplex_fsm_trace(
             counts["premature_takeovers"] += 1
         if res["action"] == "BACKCHANNEL_THROUGH_RESUME":
             counts["backchannel_through"] += 1
-        if tag == "user_backchannel" and res["action"] == "ABORT_SPEAK_NAIVE":
+        if tag == "user_backchannel" and res["action"] in ("ABORT_SPEAK_NAIVE", "BARGE_IN_YIELD_AND_ROLLBACK"):
             counts["false_backchannel_halts"] += 1
         if res["action"] in ("BARGE_IN_YIELD_AND_ROLLBACK", "ABORT_SPEAK_NAIVE") and tag == "true_bargein":
             counts["bargein_yields"] += 1

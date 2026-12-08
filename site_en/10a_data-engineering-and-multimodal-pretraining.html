@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="63a77766a201">
+<title>Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+@media (max-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.lang-pill { display: inline-flex; gap: .35rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
+<li><a href="index.html">Overview &amp; Navigation</a>
+</li>
+<li><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab</a>
+</li>
+<li><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations</a>
+</li>
+</ul>
+<div class="nav-part">Part I · Core Principles &amp; Architectures</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a>
+</li>
+</ul>
+<div class="nav-part">Part II · Core Speech &amp; Audio Tasks</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+</li>
+<li><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+</li>
+</ul>
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
+<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+</li>
+<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+</li>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html" class="active">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<ul class="toc-sub">
+<li><a href="#sec-10a-1">10a.1 Speech &amp; Omni LM Scaling Laws and the Data Bottleneck</a></li>
+<li><a href="#sec-10a-1-1">10a.1.1 Why Textless Speech LMs Scale 100–1,000× Slower</a></li>
+<li><a href="#sec-10a-1-2">10a.1.2 Text-LLM Warm-Starting, Interleaving &amp; Active Alignment</a></li>
+<li><a href="#sec-10a-2">10a.2 Flagship Open Corpora Landscape &amp; Four-Layer Data Licensing</a></li>
+<li><a href="#sec-10a-2-1">10a.2.1 Speech Pretraining, Translation &amp; Full-Duplex Dialogue Corpora</a></li>
+<li><a href="#sec-10a-2-2">10a.2.2 General Audio, Paralinguistics, Clinical &amp; Bioacoustic Corpora</a></li>
+<li><a href="#sec-10a-2-3">10a.2.3 Four-Layer Data Licensing &amp; Voice-Consent Provenance Gates</a></li>
+<li><a href="#sec-10a-3">10a.3 End-to-End Wild Audio Curation Funnel &amp; Streaming Packing</a></li>
+<li><a href="#sec-10a-3-1">10a.3.1 Six-Stage Wild-Audio Curation Architecture</a></li>
+<li><a href="#sec-10a-3-2">10a.3.2 Noisy Perceptual Proxies &amp; the Yield–Purity Pareto Elbow</a></li>
+<li><a href="#sec-10a-3-3">10a.3.3 Sharded Streaming I/O, Dynamic Bucketing &amp; Leak-Free Packing</a></li>
+<li><a href="#sec-10a-4">10a.4 Acoustic Deduplication, Contamination Defense, A/V Sync &amp; Synthetic Collapse</a></li>
+<li><a href="#sec-10a-4-1">10a.4.1 Large-Scale Acoustic MinHash LSH &amp; Speaker-Disjoint Decontamination</a></li>
+<li><a href="#sec-10a-4-2">10a.4.2 Audio-Visual Spatio-Temporal Sync Filtering &amp; Re-Captioning</a></li>
+<li><a href="#sec-10a-4-3">10a.4.3 Synthetic Speech Model Collapse &amp; Prosody Homogenization</a></li>
+<li><a href="#sec-10a-5">10a.5 Four-Modality Omni Pretraining &amp; Anti-Forgetting Curricula</a></li>
+<li><a href="#sec-10a-5-1">10a.5.1 Five-Stage Progressive Curriculum &amp; Flagship Omni Blueprints</a></li>
+<li><a href="#sec-10a-5-2">10a.5.2 Four-Modality Token Budgeting, Loss Reweighting &amp; ARIA Interleaving</a></li>
+<li><a href="#sec-10a-5-3">10a.5.3 Text-Replay Pareto Knee, Mixing Temperature &amp; Anti-Forgetting Bounds</a></li>
+<li><a href="#sec-10a-6">10a.6 Worked Numerical Examples, Failure-Boundary Ledger &amp; Practice Bridge</a></li>
+<li><a href="#sec-10a-6-1">10a.6.1 Three Zero-GPU Hand-Worked Numerical Examples</a></li>
+<li><a href="#sec-10a-6-2">10a.6.2 Falsifiable Failure-Boundary Ledger</a></li>
+<li><a href="#sec-10a-6-3">10a.6.3 Practice Bridge &amp; Handoff to Chapter 11</a></li>
+<li><a href="#h2-primary-references-and-further-readi">Primary References and Further Reading</a></li>
+</ul>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+</li>
+<li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+</li>
+<li><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+</li>
+</ul>
+<div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
+<li><a href="14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+</li>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+</li>
+<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+</li>
+<li><a href="17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+</li>
+<li><a href="18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+</li>
+</ul>
+<div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
+<li><a href="19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+</li>
+<li><a href="20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+</li>
+<li><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
+<li><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
+</ul>
+<div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
+</ul>
+</nav></details>
+  </aside>
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</span>
+      <span class="lang-pill">
+        <a href="../site/10a_data-engineering-and-multimodal-pretraining.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+      </span>
+    </nav>
+    <div class="content">
+      <h1>Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</h1>
+<blockquote>
+<p><strong>Prerequisites &amp; Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, and omni backbones from Chapters 2–4. It is the book's sole authoritative home for <strong>speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining</strong>. Multimodal SFT, preference optimization, and audio RL continue in <a href="11_pretraining-data-rl.html">Chapter 11</a>; the exhaustive 88-corpus catalog lives in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>; runnable curation and LoRA recipes live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Reading Track / Recommended Coverage)"><table>
+<thead>
+<tr>
+<th scope="col">Reading Track</th>
+<th scope="col">Recommended Coverage</th>
+<th scope="col">Companion Labs &amp; Handbooks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core Engineering Track (Track A/B)</strong></td>
+<td>§10a.1 Scaling laws → §10a.2 Corpora &amp; 4-layer licensing → §10a.3 Curation funnel → §10a.4 Dedup, sync &amp; collapse → §10a.5 Four-modality pretraining</td>
+<td>Pair with Chapter 11 <code>E11-01</code>–<code>E11-07</code> &amp; <code>HB-07</code> Workshop 2</td>
+</tr>
+<tr>
+<td><strong>Data Infrastructure Deep Dive (Track C)</strong></td>
+<td>Full chapter including §10a.4 acoustic LSH/sync math &amp; §10a.6 three worked examples</td>
+<td>Pair with <code>HB-03 §4</code> (<code>Emilia-Pipe</code>/<code>Lhotse</code> CLI) &amp; <code>HB-06 §1A</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The previous ten chapters unpacked representations, architectures, core tasks, and real-time voice agent stacks. Industrial deployments repeatedly demonstrate, however, that the decisive ceiling on omni foundation model quality and commercial legality lies less in attention micro-variants than in <strong>data engineering and multimodal pretraining governance</strong>.</p>
+<p>Feeding millions to hundreds of millions of hours of wild audio and video into a text LLM exposes four structural bottlenecks. First is the <strong>compute scaling tax</strong> of pure-audio autoregression; second is hidden <strong>non-commercial and copyleft taint</strong> inside popular open corpora.</p>
+<p>Third are wild-audio noise, near-duplicates, benchmark leakage, and <strong>prosody collapse</strong> from recursive synthetic data. Fourth is <strong>video gradient domination and text forgetting</strong> during joint four-modality pretraining.</p>
+<p>This chapter follows the production data pipeline end to end. Section §10a.1 derives speech scaling laws and text warm-start efficiency; §10a.2 maps flagship corpora and four-layer licensing gates; §10a.3 dissects six-stage wild-audio curation and streaming packing. Section §10a.4 builds deduplication, anti-contamination, A/V sync, and anti-collapse defenses; §10a.5 designs four-modality pretraining curricula; §10a.6 supplies three hand-worked numerical examples, a failure-boundary ledger, and practice bridges.</p>
+<hr />
+<h2 id="sec-10a-1">10a.1 Speech &amp; Omni LM Scaling Laws and the Data Bottleneck</h2>
+<p>In text language modeling, scaling parameters and tokens reliably unlocks emergent reasoning along smooth power laws. When researchers bypass text and train pure <strong>textless speech language models</strong> from scratch over discrete acoustic tokens, compute efficiency hits a dramatic wall.</p>
+<h3 id="sec-10a-1-1">10a.1.1 Why Textless Speech LMs Scale 100–1,000× Slower</h3>
+<p>Cuervo &amp; Marxer (<code>arXiv:2404.00685</code>) conducted systematic compute-optimal scaling studies for textless speech LMs. Their empirical law reveals that reaching fixed semantic perplexity and syntactic discrimination from pure speech demands <strong>100 to 1,000 times more compute</strong> than training an equivalent text LLM.</p>
+<p>This two-to-three-order-of-magnitude gap stems not from model depth, but from <strong>severe semantic information dilution</strong>. One second of spoken English carries roughly <code>3.5</code> text subwords (<code>~25–35</code> bits of linguistic entropy), yet <code>25–50 Hz</code> neural acoustic tokenization expands that same second into <code>25–400</code> discrete codebook tokens.</p>
+<p>Most of those bits describe speaker timbre, room reverberation, micro-pauses, and pitch contours rather than syntax or world logic. We formalize the speech power-law loss and effective semantic bit efficiency as:</p>
+<p id="eq-10a-1" class="equation-anchor">$$
+L_{\mathrm{speech}}(N, D) = E + A N^{-\alpha} + B D^{-\beta}, \qquad
+\eta_{\mathrm{sem}} = \frac{H_{\mathrm{text}}}{f_r \cdot Q_{\mathrm{eff}} \cdot \log_2 V}
+\tag{10a-1}
+$$</p>
+<p>Here $N$ denotes non-embedding parameters, $D$ denotes active acoustic tokens, $E$ is the irreducible acoustic entropy floor, $H_{\mathrm{text}}$ is the linguistic entropy rate (bit/s), $f_r$ is codec frame rate (Hz), $Q_{\mathrm{eff}}$ is the effective number of predicted codebook streams, and $V$ is per-codebook vocabulary size.</p>
+<p>When $f_r \cdot Q_{\mathrm{eff}}$ stays high without semantic compression, semantic efficiency $\eta_{\mathrm{sem}}$ routinely drops below <code>0.03</code>. The network burns nearly its entire gradient budget tracking local acoustic continuity before it can model long-range reasoning, flattening semantic scaling curves sharply.</p>
+<h3 id="sec-10a-1-2">10a.1.2 Text-LLM Warm-Starting, Interleaving &amp; Active Alignment</h3>
+<p>Industry practice resolves <a class="eq-ref" href="#eq-10a-1">Eq. (10a-1)</a> by abandoning pure-audio cold starts altogether. Modern omni models initialize from <strong>pretrained text LLMs</strong>, compress audio rates toward subword density, and align modalities via interleaving or distillation. Five milestones progressively lowered the speech data barrier:</p>
+<ul>
+<li><strong>TWIST (Hassid et al., <code>arXiv:2305.13009</code>)</strong>: Demonstrated that initializing speech LMs directly from pretrained text LLM checkpoints consistently outperforms cold-start speech training across every compute budget, with widening gains at larger scales.</li>
+<li><strong>AudioPaLM (Rubenstein et al., <code>arXiv:2306.12925</code>)</strong>: Unified text subwords and discrete speech tokens inside one autoregressive backbone, transferring multilingual text priors directly into zero-shot speech translation and voice preservation.</li>
+<li><strong>Spirit LM (Nguyen et al., <code>arXiv:2402.05755</code>)</strong>: Constructed word-level forced-aligned speech-text interleaved streams over a single vocabulary, bridging spoken and written reasoning inside a shared representation space.</li>
+<li><strong>SpeLangy (Udandarao et al., <code>arXiv:2510.20860</code>)</strong>: Ablated raw web-audio filtering, synthetic augmentation, and speech-text interleaving systematically, enabling a <code>3.8B</code> SpeechLM to outperform models <code>3×</code> larger by <strong><code>+10.2</code> percentage points</strong> on Spoken QA.</li>
+<li><strong>SALAD (Cuervo et al., <code>arXiv:2510.13632</code>)</strong>: Combined active sample selection with cross-modal teacher distillation, cutting required speech training data by <strong>over <code>10×</code></strong> while suppressing catastrophic text forgetting.</li>
+</ul>
+<p>To formalize this data-efficiency jump, let $\mathcal{B}_{\mathrm{active}}$ denote an actively selected batch of high-uncertainty audio-text pairs, $p_{\mathrm{LLM}}(\cdot \mid x_t)$ the frozen text backbone's distribution over transcript $x_t$, and $p_\theta(\cdot \mid x_a)$ the audio-conditioned student distribution:</p>
+<p id="eq-10a-2" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{SALAD}}(\theta)
+= \mathbb{E}_{(x_a, x_t, y) \sim \mathcal{B}_{\mathrm{active}}}\!\left[
+D_{\mathrm{KL}}\!\left(p_{\mathrm{LLM}}(\cdot \mid x_t)\,\Big\|\,p_\theta(\cdot \mid x_a)\right)
++ \lambda_{\mathrm{ce}}\,\mathcal{L}_{\mathrm{CE}}(\theta; x_a, y)
+\right]
+\tag{10a-2}
+$$</p>
+<p>The intuition behind <a class="eq-ref" href="#eq-10a-2">Eq. (10a-2)</a> is straightforward. Standard one-hot cross-entropy $\mathcal{L}_{\mathrm{CE}}$ provides sparse label supervision per utterance, whereas forward KL distillation transfers the full vocabulary probability geometry distilled from trillions of text tokens straight into the audio projector.</p>
+<p>Together, Eqs. <a class="eq-ref" href="#eq-10a-1">(10a-1)</a> and <a class="eq-ref" href="#eq-10a-2">(10a-2)</a> establish the twin engine of modern speech pretraining: <strong>compress front-end audio rates to <code>6.25–12.5 Hz</code> while anchoring semantics to a pretrained text backbone</strong>.</p>
+<hr />
+<h2 id="sec-10a-2">10a.2 Flagship Open Corpora Landscape &amp; Four-Layer Data Licensing</h2>
+<p>As backbone architectures converge, two data factors dominate real-world deployment: corpus breadth and commercial legal clarity. This section synthesizes flagship corpora by engineering role; the full 88-corpus single-entity registry resides in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a>.</p>
+<h3 id="sec-10a-2-1">10a.2.1 Speech Pretraining, Translation &amp; Full-Duplex Dialogue Corpora</h3>
+<p>Open speech corpora span weakly supervised million-hour web harvests through dual-channel natural conversations. The table below contrasts thirteen flagship speech and dialogue corpora by verified scale, acoustic profile, and commercial licensing boundaries:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Corpus &amp; Verified Source / Scale, Languages &amp; Sample Rate)"><table>
+<thead>
+<tr>
+<th scope="col">Corpus &amp; Verified Source</th>
+<th scope="col">Scale, Languages &amp; Sample Rate</th>
+<th scope="col">Acoustic Profile &amp; Engineering Role</th>
+<th scope="col">Exact License &amp; Commercial Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>YODAS v3</strong> (<code>2609.29448</code>)</td>
+<td><strong><code>1.1M+</code> h</strong>; <code>147</code> langs; <strong><code>48 kHz</code> stereo</strong></td>
+<td>CC web multilingual audio for full-band SSL &amp; codecs</td>
+<td><strong>CC-BY-3.0</strong> (commercial OK w/ attribution; verify takedowns)</td>
+</tr>
+<tr>
+<td><strong>Granary</strong> (<code>2505.13404</code>)</td>
+<td><strong><code>~1.0M</code> h</strong> (<code>650k+</code> refined); <code>25</code> EU langs; <code>16 kHz</code></td>
+<td>Pseudo-labeled multilingual ASR/AST powering Canary-v2/Parakeet-v3</td>
+<td><strong>CC-BY-4.0</strong> (inherits YODAS/MOSEL terms; commercial OK)</td>
+</tr>
+<tr>
+<td><strong>The People's Speech</strong> (<code>2111.09344</code>)</td>
+<td><strong><code>30k+</code> h</strong>; EN multi-domain; <code>16 kHz</code></td>
+<td>Aligned public hearings, podcasts, and archive.org ASR</td>
+<td><strong>CC-BY-4.0 &amp; CC-BY-SA-4.0</strong> (NOT CC0; isolate SA subset)</td>
+</tr>
+<tr>
+<td><strong>LibriHeavy</strong> (<code>2309.08105</code>)</td>
+<td><strong><code>50k</code> h</strong>; EN audiobooks; <code>16 kHz</code></td>
+<td>Preserves <strong>casing, punctuation, and preceding context</strong></td>
+<td><strong>CC-BY-4.0</strong> (commercial clean; read-speech register)</td>
+</tr>
+<tr>
+<td><strong>Mozilla Common Voice</strong> (<code>1912.06670</code>)</td>
+<td><strong><code>41.8k</code> total h</strong> (v25.0); <strong><code>290→300+</code> langs</strong>; <code>48 kHz</code></td>
+<td>Crowdsourced read ASR, LID, and accent fairness</td>
+<td><strong>CC0-1.0 Public Domain</strong> (fully permissive commercial)</td>
+</tr>
+<tr>
+<td><strong>CoVoST 2</strong> (<code>2007.10310</code>)</td>
+<td><strong><code>~2,880</code> h</strong>; <code>22</code> langs (<code>21→EN</code> / <code>EN→15</code>); <code>48 kHz</code></td>
+<td>Massively multilingual speech-to-text translation (AST)</td>
+<td>Translations <strong>CC-BY-4.0</strong> + audio <strong>CC0</strong> (commercial OK)</td>
+</tr>
+<tr>
+<td><strong>Emilia (Original 101k)</strong> (<code>2407.05361</code>)</td>
+<td><strong><code>101.7k</code> h</strong>; <code>6</code> langs; <code>24 kHz</code></td>
+<td><code>Emilia-Pipe</code>-cleaned spontaneous podcasts for zero-shot TTS</td>
+<td><strong>CC-BY-NC-4.0</strong> (top-frequency commercial NC taint source)</td>
+</tr>
+<tr>
+<td><strong>Emilia-YODAS</strong> (<code>2501.15907</code>)</td>
+<td><strong><code>114k+</code> h</strong> (Emilia-Large split); <code>6</code> langs; <code>24 kHz</code></td>
+<td><code>Emilia-Pipe</code>-cleaned YODAS2 CC conversational speech</td>
+<td><strong>CC-BY-4.0</strong> (<strong>commercial OK only if isolated from Emilia</strong>)</td>
+</tr>
+<tr>
+<td><strong>Emilia2</strong> (<code>2611.13614</code>)</td>
+<td><strong><code>229k</code> h</strong>; multilingual long audio (<code>&gt;50%</code> <strong><code>&gt;5 min</code></strong>); <code>24 kHz</code></td>
+<td>Long-form podcasts &amp; multi-speaker dialogues w/ <code>4.77M</code> prompts</td>
+<td>Code <strong>Apache-2.0</strong>; <strong>dataset CC-BY-NC-4.0</strong></td>
+</tr>
+<tr>
+<td><strong>WenetSpeech / 4TTS</strong> (<code>2110.03370</code> / <code>2406.05763</code>)</td>
+<td><code>22.4k</code> h (ASR) / <code>12.8k</code> h (tiered TTS); ZH</td>
+<td>10-domain Mandarin ASR &amp; quality-tiered TTS</td>
+<td><strong>CC-BY-NC-4.0</strong> (strictly non-commercial)</td>
+</tr>
+<tr>
+<td><strong>DuplexChat</strong> (<code>2607.04941</code>)</td>
+<td><strong><code>415k</code> h</strong> (<code>282k</code> EN + <code>132k</code> JA)</td>
+<td>Speaker-separated dual-track podcasts for full-duplex pretraining</td>
+<td><strong>CC-BY-4.0</strong> (commercial OK; <code>200×</code> Fisher scale)</td>
+</tr>
+<tr>
+<td><strong>Seamless Interaction</strong> (<code>2506.22554</code>)</td>
+<td><strong><code>4,000+</code> h</strong> (<code>4,000+</code> participants); EN</td>
+<td>Studio face-to-face HD AV dyadic dialogue w/ gaze &amp; turn tags</td>
+<td><strong>Meta Research License</strong> (non-commercial, gated)</td>
+</tr>
+<tr>
+<td><strong>UltraVoice / VoiceAssistant-400K</strong> (<code>2510.22588</code> / <code>2408.16725</code>)</td>
+<td><code>830+</code> h style chat (EN/ZH) / <code>400k</code> synth QA (EN)</td>
+<td>Style-controlled spoken dialogue &amp; voice-assistant SFT</td>
+<td><strong>MIT</strong> (UltraVoice) / <strong>Apache-2.0</strong> (VoiceAssistant)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two operational traps deserve explicit safeguards. First, <strong><code>Emilia-YODAS</code> shares the same Hugging Face repository as original <code>Emilia</code></strong> (<code>amphion/Emilia-Dataset</code>). Commercial pipelines must restrict loading strictly to the <code>Emilia-YODAS/</code> path filter as shown in <code>HB-03 §4.1</code>, because pulling the entire repository silently introduces non-commercial taint.</p>
+<p>Second, <strong><code>The People's Speech</code> is not CC0 public domain</strong>. It mixes <code>CC-BY-4.0</code> and <code>CC-BY-SA-4.0</code> ShareAlike partitions; proprietary training manifests must strip ShareAlike clips to avoid reciprocal redistribution obligations.</p>
+<h3 id="sec-10a-2-2">10a.2.2 General Audio, Paralinguistics, Clinical &amp; Bioacoustic Corpora</h3>
+<p>True omni models must go beyond speech transcription to understand environmental acoustics, non-verbal vocalizations, atypical clinical speech, and bioacoustic soundscapes. These four domains carry distinct annotation and legal pitfalls:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Domain &amp; Corpus / Verified Source &amp; Scale)"><table>
+<thead>
+<tr>
+<th scope="col">Domain &amp; Corpus</th>
+<th scope="col">Verified Source &amp; Scale</th>
+<th scope="col">Core Task &amp; Technical Role</th>
+<th scope="col">License &amp; Degradation Traps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AudioSet</strong> (Gemmeke et al., 2017)</td>
+<td>ICASSP 2017; <code>~2.08M</code> 10 s clips (<code>632</code> classes)</td>
+<td>Weakly labeled general audio events &amp; SSL base</td>
+<td>Metadata CC-BY-4.0; <strong><code>15%–25%+</code> YouTube link rot</strong></td>
+</tr>
+<tr>
+<td><strong>WavCaps</strong> (<code>2303.17395</code>)</td>
+<td><code>~403k</code> audio-caption pairs (<code>~7,568</code> h)</td>
+<td>LLM-rewritten fluent audio captions from noisy tags</td>
+<td><strong>Contains NC BBC SFX</strong>; strip BBC/NC splits commercially</td>
+</tr>
+<tr>
+<td><strong>AudioSetCaps</strong> (<code>2411.18953</code>)</td>
+<td><code>1.9M</code> AudioSet (<code>~6.0M</code> w/ VGGSound &amp; YT-8M)</td>
+<td>CLAP-filtered fine-grained captions cutting hallucination</td>
+<td>Distinguish <code>1.9M</code> vs. <code>6.0M</code> scope; YouTube link decay</td>
+</tr>
+<tr>
+<td><strong>AudioSkills-XL</strong> (<code>2507.08128</code>)</td>
+<td><code>~10M</code> skill-targeted QA pairs (Audio Flamingo 3)</td>
+<td>Temporal, counting, attribution, and music-theory QA</td>
+<td><strong>NVIDIA OneWay Noncommercial</strong> (text QA only)</td>
+</tr>
+<tr>
+<td><strong>NonSpeech7k</strong> (DOI <code>10.1049/sil2.12233</code>)</td>
+<td>Rashid et al. 2023; <code>7,014</code> clips (<code>~6.7</code> h, <code>32 kHz</code>)</td>
+<td><code>7</code> real human non-speech classes (cough, laugh, cry, etc.)</td>
+<td><strong>CC-BY-4.0</strong> (Zenodo self-hosted; no arXiv ID)</td>
+</tr>
+<tr>
+<td><strong>SynParaSpeech</strong> (<code>2509.14946</code>)</td>
+<td>ICASSP 2026; <code>118.75</code> h (EN/ZH, ms timestamps)</td>
+<td>Automated synthesis of sighs, laughter, pauses, gasps</td>
+<td>Open research terms; keep strictly separate from <code>NonSpeech7k</code></td>
+</tr>
+<tr>
+<td><strong>SAP</strong> (<code>2507.22047</code>)</td>
+<td>UIUC 2025; <code>415</code> h, <code>524</code> speakers, <strong><code>5</code> etiologies</strong></td>
+<td>Dysarthric ASR (Parkinson's, ALS, CP, Stroke, Down)</td>
+<td><strong>Strict ethics DUA</strong>; no redistribution or biometric misuse</td>
+</tr>
+<tr>
+<td><strong>BirdSet</strong> (<code>2403.10380</code>)</td>
+<td><code>6,800+</code> h train + <code>400+</code> h eval (<code>~10k</code> taxa)</td>
+<td>Focal-to-soundscape covariate shift in bioacoustics</td>
+<td>Data <strong>CC-BY-NC-4.0</strong> (CC-ND removed); code BSD-3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice the strict separation between <strong><code>NonSpeech7k</code></strong> and <strong><code>SynParaSpeech</code></strong>. <code>NonSpeech7k</code> is a 2023 <em>IET Signal Processing</em> human vocalization corpus (DOI <code>10.1049/sil2.12233</code>), whereas <code>SynParaSpeech</code> (<code>arXiv:2509.14946</code>) is a millisecond-aligned synthetic paralinguistic dialogue corpus. Tracking them as separate entities prevents citation and licensing errors.</p>
+<h3 id="sec-10a-2-3">10a.2.3 Four-Layer Data Licensing &amp; Voice-Consent Provenance Gates</h3>
+<p>The most frequent commercial compliance failure in open audio occurs when a repository ships under Apache-2.0 or MIT code while inheriting non-commercial or copyleft restrictions from upstream audio or teacher weights. Following the <strong>Four-Layer Licensing Framework</strong> in Chapter 13 §13.5 and <code>HB-06 §3</code>, every shard must compile four provenance fields into a hard CI gate before tokenization:</p>
+<ol>
+<li><strong>Layer 1 (Pipeline &amp; Training Code)</strong>: Tools such as <code>Emilia-Pipe</code> (MIT), <code>ms-swift</code> (Apache-2.0), and <code>Lhotse</code> (Apache-2.0). Permissive tooling never grants commercial rights over output data.</li>
+<li><strong>Layer 2 (Teacher Pseudo-Labeler &amp; Preprocessor Weights)</strong>: Verify whether diarization, separation, or ASR teachers restrict commercial training on pseudo-labels. <strong><code>Streaming Sortformer v2</code></strong> (<code>arXiv:2507.18446</code>) is <strong>CC-BY-4.0</strong> (<code>v2.1</code> uses the NVIDIA Open Model License) and <code>pyannote/speaker-diarization-3.1</code> is <strong>MIT</strong> (<code>community-1</code> is CC-BY-4.0)—both commercially clean, unlike non-commercial offline <code>Sortformer v1</code>.</li>
+<li><strong>Layer 3 (Raw Audio &amp; Annotation Splits)</strong>: The dominant taint vector. Original <code>Emilia</code> (CC-BY-NC-4.0) taints <code>F5-TTS</code> and <code>X-Codec 2.0</code> (<code>L05</code>); Meta <code>EARS</code> (<code>arXiv:2406.06185</code>, CC-BY-NC-4.0) triggered NC restrictions on <code>Voxtral-4B-TTS-2603</code>; BBC Sound Effects inside <code>WavCaps</code> and WHAM! noise inside <code>LibriMix</code> introduce transitive NC taint (<code>L17</code>).</li>
+<li><strong>Layer 4 (Voice Rights, Speaker Consent &amp; Takedown Provenance)</strong>: Human voice constitutes protected biometric and likeness data. Commercial zero-shot cloning and avatar datasets must log auditable consent provenance (CC0, commercial CC-BY attribution manifests, or signed AI-synthesis talent contracts) alongside hashed speaker indices supporting right-to-erasure takedowns.</li>
+</ol>
+<blockquote>
+<p><strong>Commercial Ingestion CI Gate</strong>: Any corpus shard missing explicit <code>code</code>, <code>teacher_weights</code>, <code>raw_audio_split</code>, or <code>consent_proof</code> metadata—or matching <code>NC</code>, <code>ND</code>, <code>GPL-3.0</code>, <code>AGPL-3.0</code>, or <code>LDC-Academic</code>—must fail shard packaging automatically (see runnable Python gate in <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 §3.1</a>).</p>
+</blockquote>
+<hr />
+<h2 id="sec-10a-3">10a.3 End-to-End Wild Audio Curation Funnel &amp; Streaming Packing</h2>
+<p>Studio read-speech corpora can no longer support generalization across wild podcasts, noisy vehicles, or overlapping interruptions. Modern speech foundation models rely equally on <strong>automated wild-audio curation funnels</strong> and <strong>zero-waste streaming data loaders</strong>.</p>
+<h3 id="sec-10a-3-1">10a.3.1 Six-Stage Wild-Audio Curation Architecture</h3>
+<p>Raw web podcasts, interviews, and videos mix background music, multi-speaker crosstalk, street noise, corrupted headers, and transcription hallucination loops. Open-sourced in Amphion, <strong>Emilia-Pipe</strong> (<code>arXiv:2407.05361</code>) and its long-form successor <strong>Emilia2</strong> (<code>arXiv:2611.13614</code>) established the canonical six-stage industrial funnel:</p>
+<ol>
+<li><strong>Format &amp; Loudness Standardization (<code>S1</code>)</strong>: Decode heterogeneous lossy containers to <strong><code>24 kHz</code> mono WAV</strong> (or <strong><code>48 kHz</code> stereo</strong> for spatial pretraining such as <code>YODAS v3</code>), normalize loudness (<code>-23 LUFS</code>), and reject corrupted, truncated, or clipped (<code>&gt;= 0.1%</code> clipping) files.</li>
+<li><strong>Vocal–Music Source Separation (<code>S2</code>)</strong>: Strip background music (BGM) and intro jingles via strong vocal separators such as <strong>BS-RoFormer</strong> (Lu et al., <code>arXiv:2309.02612</code>) or UVR models. This stage rescues high-value expressive podcasts with minimal duration loss.</li>
+<li><strong>Speaker Diarization &amp; Crosstalk Filtering (<code>S3</code>)</strong>: Segment multi-speaker audio into clean single-speaker clips using commercially permissive <strong><code>Streaming Sortformer v2</code></strong> (Medennikov et al., <code>arXiv:2507.18446</code>, CC-BY-4.0) or <strong><code>pyannote.audio</code></strong> (Bredin et al., <code>arXiv:1911.01255</code>, v3.1 MIT), discarding heavy overlaps; full-duplex pipelines (<code>DuplexChat</code>) separate isolated stereo tracks and verify low crosstalk.</li>
+<li><strong>Fine-Grained VAD Segmentation (<code>S4</code>)</strong>: Slice long streams along natural pauses into <strong><code>3–30 s</code></strong> training segments (or <code>1–5 min</code> chunks for long-form podcasts), stripping long silences and ultra-short fragments to stabilize batch lengths.</li>
+<li><strong>Reference-Free Acoustic Quality Gates (<code>S5</code>)</strong>: Score perceptual clarity using <strong>DNSMOS</strong> (Reddy et al., <code>arXiv:2010.15258</code>; P.835 <code>arXiv:2110.01763</code>) and <strong>UTMOS</strong> (Saeki et al., <code>arXiv:2204.02152</code>) paired with SNR thresholds, typically cutting pretraining at <strong><code>DNSMOS OVRL &gt;= 3.0</code></strong> and <strong><code>SNR &gt;= 10–15 dB</code></strong>.</li>
+<li><strong>Multi-ASR Verification &amp; Hallucination Rejection (<code>S6</code>)</strong>: Run batched multilingual transcription and word alignment with <strong>WhisperX</strong> (Bain et al., <code>arXiv:2303.00747</code>); commercial pipelines often cross-check Whisper against a second CTC/TDT engine to reject silence repetition loops and abnormal character-rate outliers.</li>
+</ol>
+<p>To budget clean output hours across a million-hour crawl $H_0$, let $\mathcal{S}_k \subseteq \mathcal{S}_{k-1}$ denote clips surviving stage $k \in \{1,\dots,6\}$ with conditional duration survival ratio $r_k$, and let $c_i \in \{0, 1\}$ mark truly usable clean clips. Final clean hours $H_{\mathrm{clean}}$ and residual contamination $\mathrm{Contam}_6$ follow:</p>
+<p id="eq-10a-3" class="equation-anchor">$$
+H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
+\mathrm{Contam}_6 = 1 - \frac{1}{|\mathcal{S}_6|}\sum_{i \in \mathcal{S}_6} c_i
+\tag{10a-3}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-3">Equation (10a-3)</a> highlights multiplicative attrition: retaining <code>85%</code> at each stage yields $0.85^6 \approx 37.7\%$ overall. Production funnels therefore run cheap acoustic quality gates (<code>S5</code> DNSMOS) ahead of GPU-heavy multi-ASR verification (<code>S6</code> ASR/WER), matching Figures <a class="fig-ref" href="#fig-55">55</a> and <a class="fig-ref" href="#fig-122">122</a>. Because $\prod_{k=1}^{6} r_k$ is commutative, the companion kernel <a href="../codes/chapters/ch11/core/data_curriculum_mixer.py"><code>data_curriculum_mixer.py</code></a> evaluates the identical joint retention in ASR→DNSMOS order to isolate the <code>E11-05</code> threshold sweep.</p>
+<h3 id="sec-10a-3-2">10a.3.2 Noisy Perceptual Proxies &amp; the Yield–Purity Pareto Elbow</h3>
+<p>By Evaluation Red Line #2, <strong>DNSMOS and UTMOS are noisy perceptual proxies</strong> rather than exact human oracles. Let clip $i$ have latent true quality $q_i$ and observed proxy score $\hat{q}_i = q_i + \epsilon_i$, where $\epsilon_i \sim \mathcal{N}(0, \sigma_q^2)$ with typical proxy noise $\sigma_q \approx 0.18$.</p>
+<p>Under gate threshold $\tau$, pass probability follows the standard normal CDF $\Phi(\cdot)$. Given clean prior fraction $\pi_c$ entering the <code>S5</code> acoustic quality gate, posterior precision $\mathrm{Prec}(\tau)$ obeys:</p>
+<p id="eq-10a-4" class="equation-anchor">$$
+\begin{aligned}
+P(\hat{q}_i \ge \tau \mid q_i) &= \Phi\!\left(\frac{q_i - \tau}{\sigma_q}\right), \quad
+\mu_y(\tau) \triangleq \mathbb{E}\!\left[\Phi\!\left((q - \tau)/\sigma_q\right) \mid c = y\right],\ y \in \{0, 1\}, \\
+\mathrm{Prec}(\tau) &= \frac{\pi_c\,\mu_1(\tau)}{\pi_c\,\mu_1(\tau) + (1 - \pi_c)\,\mu_0(\tau)}
+\end{aligned}
+\tag{10a-4}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-4">Equation (10a-4)</a> explains why raising DNSMOS blindly past <code>3.8</code> backfires. As $\tau$ moves into the upper tail, precision approaches <code>100%</code>, yet absolute retention collapses exponentially and systematically discards expressive, breathy, laughing, or low-pitched speakers.</p>
+<p>The figure below summarizes zero-GPU experiments <code>E11-04</code> and <code>E11-05</code> across <code>4,000</code> heterogeneous wild clips (<code>15.22 h</code> raw, proxy noise $\sigma_q = 0.18$), showing stage-by-stage survival alongside the DNSMOS threshold sweep:</p>
+<figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures_en/fig55_ch11_emilia_data_funnel.png" title="Open full-size figure"><img alt="Figure 55 Six-stage Emilia-Pipe wild-audio curation yield, precision progression, and DNSMOS threshold trade-off curves" src="../figures_en/fig55_ch11_emilia_data_funnel.png" /></a><figcaption>Figure 55 Six-stage Emilia-Pipe wild-audio curation yield, precision progression, and DNSMOS threshold trade-off curves</figcaption></figure>
+<p>Two elbows stand out in <strong><a class="fig-ref" href="#fig-55">Figure 55</a></strong>. On the left, <code>S2</code> source separation retains <code>92.47%</code> of raw hours while jumping mean SNR from <code>13.10 dB</code> to <code>16.26 dB</code>; across all six stages, residual contamination drops from <code>49.20%</code> to <code>1.43%</code> while retaining <code>36.24%</code> duration (full table in Chapter 11 <code>E11-04</code>).</p>
+<p>On the right, moving the threshold from <code>2.5</code> to <code>3.0</code> trades just <code>3.52</code> percentage points of duration to lift precision from <code>93.89%</code> to <code>98.57%</code>. Tightening to <code>3.5</code> or <code>4.0</code> slashes retention to <code>21.65%</code> and <code>4.15%</code>, confirming <strong><code>DNSMOS &gt;= 3.0</code></strong> as the pretraining knee while reserving <code>3.5+</code> strictly for boutique TTS fine-tuning.</p>
+<h3 id="sec-10a-3-3">10a.3.3 Sharded Streaming I/O, Dynamic Bucketing &amp; Leak-Free Packing</h3>
+<p>Curated million-hour corpora occupy tens to hundreds of terabytes. Legacy random POSIX reads and fixed-size batch padding immediately trigger filesystem inode exhaustion and quadratic $O(L_{\max}^2)$ self-attention waste over heavy-tailed clip lengths.</p>
+<p>Production audio loaders eliminate both bottlenecks across three coordinated layers (runnable scripts in <code>HB-03 §4.2</code>; exact FLOP derivation in Chapter 11 §11.2.3 Eq. <code>(11-8)</code> and <code>E11-07</code>):</p>
+<ul>
+<li><strong>Sequential Sharded Streaming (<code>WebDataset</code> / <code>Lhotse</code> Shar)</strong>: <strong>Lhotse</strong> (Żelasko et al., <code>arXiv:2110.12561</code>) packs thousands of cuts and JSONL manifests into linear <code>.tar</code> shards streamed sequentially from NVMe or object storage, removing random seek overhead.</li>
+<li><strong>Duration-Aware Dynamic Bucketing (<code>DynamicCutSampler</code>)</strong>: Groups cuts into duration-quantile buckets packed up to a fixed <code>max_duration</code> budget (<code>180–300 s/GPU</code>) with stateful resumable checkpoints for preemptible clusters. In <code>E11-07</code>, 8-bucket dynamic sampling cuts padding waste from <code>68.49%</code> to <code>20.21%</code> (<code>3.87×</code> attention speedup).</li>
+<li><strong>Block-Diagonal Leak-Free Packing (<code>FlashAttention varlen</code>)</strong>: Concatenates variable-length audio-text turns back-to-back into <code>8k–32k</code> windows using <code>cu_seqlens</code> boundaries and per-segment RoPE resets, driving padding down to <code>0.90%</code> (<code>6.53×</code> attention speedup) with exact <code>0.0</code> cross-sample leakage.</li>
+</ul>
+<hr />
+<h2 id="sec-10a-4">10a.4 Acoustic Deduplication, Contamination Defense, A/V Sync &amp; Synthetic Collapse</h2>
+<p>Text LLM pretraining treats MinHash deduplication and decontamination as mandatory hygiene. Audio pipelines long overlooked four destructive failure modes: <strong>re-encoded acoustic near-duplicates</strong>, <strong>speaker-level train/test leakage</strong>, <strong>desynchronized web video</strong>, and <strong>prosodic model collapse under recursive TTS synthesis</strong>.</p>
+<h3 id="sec-10a-4-1">10a.4.1 Large-Scale Acoustic MinHash LSH &amp; Speaker-Disjoint Decontamination</h3>
+<p>Cross-posted podcasts, audiobook mirrors, and re-dubbed clips frequently undergo MP3/AAC/Opus transcoding, slight tempo shifts, or edge trimming, defeating waveform MD5 hashes and exact transcript matching completely. Reliable deduplication must operate in a <strong>codec-invariant acoustic representation</strong>.</p>
+<p>Production pipelines run two complementary fingerprinting tracks. First, low-dimensional spectral peak hashes (Chromaprint / constellation hashing) catch exact and mildly transcoded reposts. Second, discrete SSL or codec Layer-1 semantic tokens (<code>12.5–25 Hz</code>) are converted into overlapping $n$-gram shingles (typically $n = 4$) and indexed via <strong>MinHash Locality-Sensitive Hashing (LSH)</strong>.</p>
+<p>For two clips whose acoustic shingle sets share Jaccard similarity $s \in [0, 1]$, partitioning a $K = b \cdot r$ signature into $b$ bands of $r$ rows yields exact collision probability and S-curve inflection threshold $s^*$:</p>
+<p id="eq-10a-5" class="equation-anchor">$$
+P_{\mathrm{hit}}(s; b, r) = 1 - \left(1 - s^r\right)^b, \qquad
+s^* \approx \left(\frac{1}{b}\right)^{1/r}
+\tag{10a-5}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-5">Equation (10a-5)</a> lets engineers sculpt precision and recall cleanly. In <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 §3.1</a>, choosing <code>128</code> hashes split into $b = 16$ bands of $r = 8$ rows places the threshold at $s^* \approx 16^{-1/8} \approx 0.7071$.</p>
+<p>Evaluating <a class="eq-ref" href="#eq-10a-5">Eq. (10a-5)</a> confirms sharp selectivity: near-duplicate reposts at $s = 0.85$ collide with <strong><code>99.38%</code></strong> probability, whereas unrelated utterances at $s = 0.30$ collide at just <strong><code>0.105%</code></strong> (roughly one in a thousand), eliminating redundant memorization without discarding healthy diversity.</p>
+<p>Benchmark contamination defense requires two coupled barriers:</p>
+<ol>
+<li><strong>Clip-Level Evaluation Fingerprint Blocking</strong>: Pre-index <code>LibriSpeech</code>, <code>VoxPopuli</code>, <code>GigaSpeech test</code>, <code>Seed-TTS-Eval</code>, <code>MMAU</code>, <code>VoiceBench</code>, and <code>AudioSet</code> evaluation sets into a read-only <code>eval_bands</code> LSH table, dropping any crawled clip that collides.</li>
+<li><strong>Speaker-Disjoint Train/Test Splitting</strong>: For zero-shot TTS, speaker verification, and clinical speech, sharing a speaker identity across train and test inflates scores even on disjoint transcripts. Ingestion pipelines must cluster speaker embeddings (WavLM / ECAPA-TDNN) and assign connected components strictly to one split.</li>
+</ol>
+<h3 id="sec-10a-4-2">10a.4.2 Audio-Visual Spatio-Temporal Sync Filtering &amp; Re-Captioning</h3>
+<p>Raw web videos entering four-modality pretraining routinely suffer half-second lip-sync drift, unrelated off-screen narration or music overlays, and hard editorial cuts that break temporal causality.</p>
+<p>Industrial A/V pipelines first segment continuous videos at shot boundaries (e.g., PySceneDetect) so single training sequences never bridge unrelated scenes. Dedicated synchronization scorers—classical <strong>SyncNet</strong> (Chung &amp; Zisserman, ACCV 2016) for talking faces and <strong>Synchformer</strong> (Iashin et al., <code>arXiv:2401.16423</code>) for sparse general A/V cues—then sweep candidate lag $\Delta\tau \in [-\tau_{\max}, \tau_{\max}]$ to find optimal offset $\Delta\hat{\tau}$ and confidence margin:</p>
+<p id="eq-10a-6" class="equation-anchor">$$
+\begin{aligned}
+S(\Delta\tau) &= \frac{1}{T}\sum_{t=1}^{T} \frac{\langle \mathbf{v}_t, \mathbf{a}_{t+\Delta\tau}\rangle}{\|\mathbf{v}_t\|_2\,\|\mathbf{a}_{t+\Delta\tau}\|_2}, \\
+\Delta\hat{\tau} &= \arg\max_{\Delta\tau \in [-\tau_{\max}, \tau_{\max}]} S(\Delta\tau), \qquad
+\mathrm{SyncMargin} = S(\Delta\hat{\tau}) - \operatorname{median}_{\tau} S(\tau)
+\end{aligned}
+\tag{10a-6}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-6">Equation (10a-6)</a> performs two simultaneous gates. First, following the book's unified <strong>ITU-R BT.1359</strong> broadcast sync convention ($\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$, Chapters 4 §4.3.2 &amp; 8 §8.3.1), pipelines retain only clips inside the window or cleanly shifted into alignment.</p>
+<p>Second, a flat correlation curve (low $\mathrm{SyncMargin}$) flags off-screen voiceovers or background music, routing those clips to audio-only understanding shards rather than tightly coupled A/V generation sets.</p>
+<p>For general audio events, pipelines must also counter <strong><code>AudioSet</code> link rot (<code>15%–25%+</code> unavailable by 2026)</strong> and weak ontology tags. Modern recipes re-caption surviving audio using strong multimodal captioners paired with CLAP consistency checks—exemplified by <code>AudioSetCaps</code> (<code>arXiv:2411.18953</code>) and <code>Qwen3-Omni-Captioner</code>—while blocking visual-to-audio hallucinations where visible objects cause fabricated sound labels.</p>
+<h3 id="sec-10a-4-3">10a.4.3 Synthetic Speech Model Collapse &amp; Prosody Homogenization</h3>
+<p>Because organic archives lack massive multi-turn voice-assistant dialogues or interruption recoveries, modern pipelines rely heavily on TTS-generated speech (<code>VoiceAssistant-400K</code>, Moshi's <code>20k+ h</code> synthetic chats, <code>GLM-4-Voice</code> token synthesis). Yet <strong>model collapse under recursive synthetic data</strong> (Shumailov et al., <em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>) strikes speech with exceptional severity.</p>
+<p>Spoken prosody lives in the distribution's long tails: $f_0$ excursions, local tempo variation, breathy pauses, and non-verbal laughter. Generating training speech from low-temperature, Top-$p$, or CFG-truncated TTS applies a per-generation variance contraction $\gamma_{\mathrm{dec}} \in (0, 1)$ compounded by finite-sample shrinkage $(1 - 1/n_{\mathrm{eff}})$.</p>
+<p>Let authentic human prosodic variance be $\sigma_0^2$. If each generation mixes a fraction $\rho_{\mathrm{real}} \in [0, 1]$ of <strong>real human anchor speech</strong> with $1 - \rho_{\mathrm{real}}$ recursive synthetic speech, expected variance at generation $g$ and its asymptotic fixed point obey:</p>
+<p id="eq-10a-7" class="equation-anchor">$$
+\begin{aligned}
+\mathbb{E}\!\left[\sigma_g^2\right] &= \rho_{\mathrm{real}}\,\sigma_0^2 + (1 - \rho_{\mathrm{real}})\,\gamma_{\mathrm{dec}}\!\left(1 - \frac{1}{n_{\mathrm{eff}}}\right)\mathbb{E}\!\left[\sigma_{g-1}^2\right], \\
+\sigma_\infty^2 &= \frac{\rho_{\mathrm{real}}}{1 - (1 - \rho_{\mathrm{real}})\,\gamma_{\mathrm{dec}}\!\left(1 - 1/n_{\mathrm{eff}}\right)}\,\sigma_0^2
+\end{aligned}
+\tag{10a-7}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-7">Equation (10a-7)</a> establishes two sharp engineering laws:</p>
+<ul>
+<li><strong>Closed-loop synthetic collapse ($\rho_{\mathrm{real}} = 0$)</strong>: Letting $\alpha = \gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) \lt  1$, variance decays exponentially as $\alpha^g \sigma_0^2 \to 0$. Even a mild <code>15%</code> contraction per round ($\alpha = 0.85$) leaves only <code>19.7%</code> of natural prosodic variance after <code>10</code> generations, flattening speech into monotonous broadcaster cadence.</li>
+<li><strong>Real-human anchor floor ($\rho_{\mathrm{real}} > 0$)</strong>: Reserving a mandatory anchor share of spontaneous human recordings (<strong>$\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$</strong>) plus enforcing speaker diversity and sampling-temperature floors guarantees a strictly positive steady-state variance $\sigma_\infty^2$, combining synthetic coverage with authentic expressivity.</li>
+</ul>
+<hr />
+<h2 id="sec-10a-5">10a.5 Four-Modality Omni Pretraining &amp; Anti-Forgetting Curricula</h2>
+<p>Once corpora pass curation, deduplication, and licensing gates, the decisive design problem shifts to <strong>curriculum design and cross-modal gradient orchestration</strong>: integrating text, image, audio, and video streams whose token rates differ by two orders of magnitude without erasing core language reasoning.</p>
+<h3 id="sec-10a-5-1">10a.5.1 Five-Stage Progressive Curriculum &amp; Flagship Omni Blueprints</h3>
+<p>Modern omni foundation models abandoned single-stage encoder grafting in favor of a disciplined <strong>five-stage progressive curriculum</strong> following three rules: gradual unfreezing, comprehension before generation, and likelihood before alignment. <strong><a class="fig-ref" href="#fig-122">Figure 122</a></strong> maps parameter freezing boundaries, loss masks, and anti-forgetting lines across all five stages:</p>
+<figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures_en/fig122_concept_five_stage_training.png" title="Open full-size figure"><img alt="Figure 122 Global architecture of the five-stage multimodal training curriculum and anti-forgetting defenses" src="../figures_en/fig122_concept_five_stage_training.png" /></a><figcaption>Figure 122 Global architecture of the five-stage multimodal training curriculum and anti-forgetting defenses</figcaption></figure>
+<p>Reading <strong><a class="fig-ref" href="#fig-122">Figure 122</a></strong> from left to right highlights the clean architectural handoff between pretraining (Stages 1–3, this chapter) and post-training alignment (Stages 4–5, <a href="11_pretraining-data-rl.html">Chapter 11</a>):</p>
+<ol>
+<li><strong>Stage 1 (Encoder–Projector Alignment Warmup)</strong>: Freeze the text LLM backbone completely and train only audio encoders, vision encoders, and cross-modal projectors on ASR, audio captions, and image-text pairs. Computing cross-entropy strictly on text tokens aligns acoustic geometry before unfreezing prevents gradient shock.</li>
+<li><strong>Stage 2 (Four-Modality Interleaved Continual Pretraining)</strong>: Unfreeze the backbone (or route via sparse MoE / MoLoRA adapters), combining unsupervised audio, synchronized A/V streams, interleaved speech-text, and <strong><code>45%–55%</code> pure text replay</strong> while expanding context from <code>8k</code> toward <code>32k</code>, <code>256k</code>, or <code>1M+</code> tokens.</li>
+<li><strong>Stage 3 (Talker &amp; Acoustic Codec LM Pretraining)</strong>: For native speech output, train a decoupled Talker or Depth Transformer to predict discrete acoustic codebooks from Thinker hidden states or Inner Monologue prefixes.</li>
+<li><strong>Stages 4–5 (Multimodal/Duplex SFT &amp; RL Alignment)</strong>: Covered in Chapter 11—establishing spoken chat conventions and turn boundaries before aligning reasoning and prosody via DPO, GRPO/GSPO/Flow-GRPO, DiffRO, and Rubric Audio RLHF.</li>
+</ol>
+<p>The table below compares verified pretraining recipes across eleven flagship open and closed omni models (architectural dissections live in Chapter 4; here we focus on data scale, interleaving, and forgetting defenses):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Flagship System &amp; Verified Source / Pretraining Scale &amp; Stages 1–3 Curriculum)"><table>
+<thead>
+<tr>
+<th scope="col">Flagship System &amp; Verified Source</th>
+<th scope="col">Pretraining Scale &amp; Stages 1–3 Curriculum</th>
+<th scope="col">Interleaving &amp; Anti-Forgetting Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Moshi</strong> (<code>2410.00037</code>)</td>
+<td>Stage 1: <code>7M</code> h raw audio + <strong><code>50%</code> text replay</strong>; Stage 2: diarization-simulated multistream</td>
+<td>Time-aligned Inner Monologue prefix + <code>50%</code> text replay</td>
+</tr>
+<tr>
+<td><strong>GLM-4-Voice</strong> (<code>2412.02612</code>)</td>
+<td>GLM-4-9B continual pretraining to <strong><code>1T</code> tokens</strong> mixing speech &amp; synthetic interleaved streams</td>
+<td>Lightweight text-to-token synthesizer skips neural vocoding</td>
+</tr>
+<tr>
+<td><strong>Gemini 1.5 / 2.5</strong> (<code>2403.05530</code> / <code>2507.06261</code>)</td>
+<td>Native four-modality sparse MoE spanning <strong><code>1M–2M</code> tokens</strong> (<code>~11–19 h</code> audio)</td>
+<td>Unified native audio I/O; <code>&gt;99%</code> multi-hour audio NIAH</td>
+</tr>
+<tr>
+<td><strong>VITA-1.5 / Ola</strong> (<code>2501.01957</code> / <code>2502.04328</code>)</td>
+<td>Progressive modality onboarding (text+image → video → speech)</td>
+<td>Staged alignment suppresses early cross-modal gradient clash</td>
+</tr>
+<tr>
+<td><strong>Phi-4-Multimodal</strong> (<code>2503.01743</code>)</td>
+<td>Strictly frozen <code>3.8B</code> text base; Stage 1 trains encoder &amp; $\mathrm{LoRA}_A$ on <strong><code>~2M</code> h</strong> 8-lang ASR</td>
+<td><strong>MoLoRA</strong> modality routing guarantees exact zero text drift</td>
+</tr>
+<tr>
+<td><strong>Qwen2.5-Omni</strong> (<code>2503.20215</code>)</td>
+<td>Over <strong><code>1.2T</code> multimodal tokens</strong> (<code>~300B</code> audio, <code>~100B</code> AV); align → interleave → <code>32k</code></td>
+<td>Thinker–Talker decoupling blocks acoustic residual interference</td>
+</tr>
+<tr>
+<td><strong>Kimi-Audio</strong> (<code>2504.18425</code>)</td>
+<td>Over <strong><code>13M</code> h</strong> speech, music, SFX; unimodal → audio-text map → interleaved streams</td>
+<td><code>12.5 Hz</code> discrete semantic tokens + continuous Whisper features</td>
+</tr>
+<tr>
+<td><strong>Qwen3-Omni</strong> (<code>2509.17765</code>)</td>
+<td>Text-first + mixed four-modality pretraining; 16-codebook streaming Talker + MTP</td>
+<td><code>30B-A3B</code> sparse MoE partitions capacity (token counts undisclosed)</td>
+</tr>
+<tr>
+<td><strong>Qwen3.5-Omni</strong> (<code>2604.15804</code>)</td>
+<td><code>3:1</code> Gated DeltaNet hybrid attention MoE supporting <strong><code>256K</code></strong> long AV context</td>
+<td><strong>ARIA</strong> adaptive rate interleaving curbs skipped words &amp; stalls</td>
+</tr>
+<tr>
+<td><strong>Fun-Audio-Chat / MiMo-Audio</strong> (<code>2512.20156</code> / <code>2512.23808</code>)</td>
+<td>MiMo-Audio <strong><code>&gt;100M</code> h</strong> (Stage 2 <strong><code>~5T</code> tokens</strong>, <code>2.6T</code> txt : <code>2.4T</code> aud); Fun-Audio-Chat <code>5 Hz</code></td>
+<td>Crossing <code>100M</code> h at <code>5–6.25 Hz</code> unlocks emergent audio few-shot ICL</td>
+</tr>
+<tr>
+<td><strong>MiniCPM-o 4.5</strong> (<code>2604.27393</code>)</td>
+<td><code>9B</code> edge full-duplex AV training (<code>SigLIP2</code> + <code>Whisper-medium</code> + <code>Qwen3-8B</code> + <code>CosyVoice2</code>)</td>
+<td><code>1 Hz</code> audiovisual time-division multiplexing (TDM) duplex clock</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-10a-5-2">10a.5.2 Four-Modality Token Budgeting, Loss Reweighting &amp; ARIA Interleaving</h3>
+<p>Joint four-modality batches harbor a silent optimization hazard: <strong>dense-video gradient domination</strong>. Consider a 10-second conversational video clip: the transcript uses <code>~35</code> tokens, <code>12.5 Hz</code> audio uses <code>125</code> tokens, and <code>2 fps</code> video at <code>256</code> tokens/frame emits <code>5,120</code> visual tokens—<strong><code>97%</code></strong> of the entire sequence.</p>
+<p>Under uniform token-averaged cross-entropy, nearly every gradient update chases static visual background patches while starving text logic and sparse audio cues. Modern omni pretraining applies <strong>modality-balanced loss reweighting</strong>: summing only over active batch modalities $\mathcal{M}_{\mathrm{act}}$ ($N_m = |\mathcal{I}_m| > 0$, guarding against $0^{-\gamma}$ for absent modalities), with priority weights $\omega_m$ and balancing exponent $\gamma \in [0, 1]$:</p>
+<p id="eq-10a-8" class="equation-anchor">$$
+\begin{aligned}
+\mathcal{L}_{\mathrm{omni}}(\theta) &= \sum_{m \in \mathcal{M}_{\mathrm{act}}} \frac{\omega_m}{Z_{\mathrm{omni}}\, N_m^{\gamma}} \sum_{t \in \mathcal{I}_m}\bigl(-\ln \pi_\theta(x_t \mid x_{\lt t})\bigr), \\
+\mathcal{M}_{\mathrm{act}} &= \{m \in \{\mathrm{txt}, \mathrm{img}, \mathrm{aud}, \mathrm{vid}\} : N_m > 0\}, \quad
+Z_{\mathrm{omni}} = \sum_{m \in \mathcal{M}_{\mathrm{act}}} \omega_m\, N_m^{1 - \gamma}
+\end{aligned}
+\tag{10a-8}
+$$</p>
+<p>Two limits clarify <a class="eq-ref" href="#eq-10a-8">Eq. (10a-8)</a>: $\gamma = 0$ reverts to global token averaging dominated by long video; $\gamma = 1$ normalizes each active modality independently before applying $\omega_m$, guaranteeing fixed gradient share regardless of token-rate disparity. Production stacks typically pair $\gamma \in [0.5, 1.0]$ with spatial pooling down to <code>64–128</code> visual tokens/frame.</p>
+<p>For streaming speech-text interleaving, <strong>Qwen3.5-Omni</strong> (<code>arXiv:2604.15804</code>) introduced <strong>Adaptive Rate Interleaving Alignment (ARIA)</strong>. Fixed interleaving ratios (such as rigid 1-text-to-4-audio scheduling) trigger skipped words or stalled prosody whenever speaking rates shift.</p>
+<p>Given codec frame rate $f_r$ (Hz, as in <a class="eq-ref" href="#eq-10a-1">Eq. (10a-1)</a>), local chunk subword count $n_{\mathrm{txt}}(k) \triangleq \Delta w_k \ge 1$, and instantaneous speaking rate $r_{\mathrm{spk}}(k)$ (tokens/s), ARIA clamps the target interleaving ratio into $[\rho_{\min}, \rho_{\max}]$ before allocating chunk acoustic length $n_{\mathrm{aud}}(k)$:</p>
+<p id="eq-10a-9" class="equation-anchor">$$
+\begin{aligned}
+\rho_{\mathrm{interleave}}(k) &= \operatorname{clip}\!\left(\frac{f_r}{r_{\mathrm{spk}}(k)},\, \rho_{\min},\, \rho_{\max}\right), \\
+n_{\mathrm{aud}}(k) &= \left\lceil \rho_{\mathrm{interleave}}(k)\, n_{\mathrm{txt}}(k) \right\rceil, \qquad n_{\mathrm{txt}}(k) \triangleq \Delta w_k
+\end{aligned}
+\tag{10a-9}
+$$</p>
+<p><a class="eq-ref" href="#eq-10a-9">Equation (10a-9)</a> aligns interleaving boundaries to natural pauses, fast coarticulation, and bilingual code-switching while clamping extreme silence ratios within $[\rho_{\min}, \rho_{\max}]$ to prevent streaming decoding timeouts.</p>
+<h3 id="sec-10a-5-3">10a.5.3 Text-Replay Pareto Knee, Mixing Temperature &amp; Anti-Forgetting Bounds</h3>
+<p>During Stage 2 full-parameter continual pretraining, teams must lock two scheduling knobs: <strong>domain mixing temperature $T_{\mathrm{mix}}$</strong> and <strong>pure text replay ratio $\rho_{\mathrm{txt}}$</strong>.</p>
+<p>As audio batches (fraction $1 - \rho_{\mathrm{txt}}$) push weights along cross-modal interference gradient $\bar{g}_{a\to t}$, pure text replay (restoring stiffness $\kappa_{\mathrm{rep}}$) and parameter-isolation regularization $\mu_{\mathrm{iso}}$ (MoLoRA freezing or sparse expert routing) bound text-loss drift:</p>
+<p id="eq-10a-10" class="equation-anchor">$$
+\Delta \mathcal{L}_{\mathrm{txt}}
+\le \frac{1 - \rho_{\mathrm{txt}}}{\rho_{\mathrm{txt}}\,\kappa_{\mathrm{rep}} + \mu_{\mathrm{iso}}}\,\bar{g}_{a\to t}^{2}
++ \beta_{\mathrm{anchor}}\, D_{\mathrm{KL}}\!\left(\pi_\theta(\cdot \mid \mathbf{X}_t)\,\|\,\pi_0(\cdot \mid \mathbf{X}_t)\right)
+\tag{10a-10}
+$$</p>
+<p>In <a class="eq-ref" href="#eq-10a-10">Eq. (10a-10)</a>, $\pi_\theta$ and $\pi_0$ denote the updated continual-pretraining policy and the initial frozen text backbone, $\mathbf{X}_t$ is a pure-text anchor batch, and $\beta_{\mathrm{anchor}} \ge 0$ weights the KL anchor term. This bound unifies all five anti-forgetting defenses: strict parameter isolation ($\mu_{\mathrm{iso}} \to \infty$, MoLoRA) pins text drift to zero, whereas full-parameter unfreezing ($\mu_{\mathrm{iso}} = 0$) demands sustained text replay $\rho_{\mathrm{txt}}$ or self-generated context distillation (<strong>DiVA</strong> <code>arXiv:2410.02678</code>, <strong>DeSTA2.5-Audio</strong> <code>arXiv:2507.02768</code>).</p>
+<p><strong><a class="fig-ref" href="#fig-54">Figure 54</a></strong> plots five-domain temperature mixing on the left (using the same kernel as Chapter 11 <code>E11-01</code>) alongside <code>E11-02</code>'s text-replay forgetting ODE on the right, pinpointing both scheduling elbows:</p>
+<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures_en/fig54_ch11_multistage_curriculum_mix.png" title="Open full-size figure"><img alt="Figure 54 Temperature-scaled multi-domain mixing shares, rare-domain oversampling boosts, and text-replay voice-tax dynamics" src="../figures_en/fig54_ch11_multistage_curriculum_mix.png" /></a><figcaption>Figure 54 Temperature-scaled multi-domain mixing shares, rare-domain oversampling boosts, and text-replay voice-tax dynamics</figcaption></figure>
+<p>On the left of <strong><a class="fig-ref" href="#fig-54">Figure 54</a></strong>, temperature scaling $p_d \propto N_d^{1/T_{\mathrm{mix}}}$ over the five-domain split <code>[50%, 25%, 15%, 8%, 2%]</code> lifts the <code>2.0%</code> rare-dialect pool <strong><code>3.5×</code></strong> to <strong><code>7.0%</code></strong> at $T_{\mathrm{mix}} = 2$ and <strong><code>5.1×</code></strong> to <strong><code>10.2%</code></strong> at $T_{\mathrm{mix}} = 3$, while warning that $T_{\mathrm{mix}} \ge 5$ risks over-cycling small pools. (For hand verification, Chapter 11 lab <code>E11-01</code> runs a separate four-domain toy lifting <code>1.031%</code> by <code>5.69×</code> to <code>5.869%</code> at $T_{\mathrm{mix}} = 2$.)</p>
+<p>On the right, zero text replay ($\rho_{\mathrm{txt}} = 0$) causes a <code>43.65</code>-point text accuracy collapse, whereas <strong><code>0.45–0.55</code></strong> (harmonic-mean peak $\rho^* = 0.55$) marks the Pareto knee—matching Moshi (<code>50%</code>) and MiMo-Audio (<code>52%</code>) closely. Complete closed-form ODE derivations and SFT replay schedules continue in <a href="11_pretraining-data-rl.html">Chapter 11 §11.1</a>.</p>
+<hr />
+<h2 id="sec-10a-6">10a.6 Worked Numerical Examples, Failure-Boundary Ledger &amp; Practice Bridge</h2>
+<h3 id="sec-10a-6-1">10a.6.1 Three Zero-GPU Hand-Worked Numerical Examples</h3>
+<p>The three walkthroughs below verify acoustic deduplication, million-hour curation attrition, and four-modality/synthetic collapse budgets with a pocket calculator:</p>
+<p><strong>Worked Example 1 (Acoustic MinHash LSH Tuning, <a class="eq-ref" href="#eq-10a-5">Eq. (10a-5)</a>)</strong>: A team runs $K = 128$-hash MinHash over 4-gram semantic tokens for deduplication and <code>MMAU</code>/<code>VoiceBench</code> contamination blocking, comparing Setup A ($b = 16, r = 8$) vs. Setup B ($b = 32, r = 4$) at near-duplicate similarity $s = 0.80$ and unrelated speech $s = 0.30$.</p>
+<ul>
+<li><strong>Solution</strong>: Evaluate $P_{\mathrm{hit}}(s; b, r) = 1 - (1 - s^r)^b$ from <a class="eq-ref" href="#eq-10a-5">Eq. (10a-5)</a>.</li>
+<li>Setup A ($s^* \approx 16^{-1/8} = 0.7071$): at $s = 0.80$, $0.80^8 = 0.16777$, giving $P_{\mathrm{hit}} = 1 - (1 - 0.16777)^{16} = \mathbf{94.70\%}$; at $s = 0.30$, $0.30^8 = 6.561\times 10^{-5}$, giving $P_{\mathrm{hit}} = \mathbf{0.105\%}$.</li>
+<li>Setup B ($s^* \approx 32^{-1/4} = 0.4204$): at $s = 0.80$, $P_{\mathrm{hit}} > 99.99\%$; yet at $s = 0.30$, $0.30^4 = 0.0081$ produces $P_{\mathrm{hit}} = 1 - (0.9919)^{32} = \mathbf{22.91\%}$ false drops. Use Setup A for corpus deduplication and pair with exact verification on small eval-leak tables.</li>
+</ul>
+<p><strong>Worked Example 2 (Million-Hour Funnel Attrition &amp; DNSMOS Proxy Noise, Eqs. <a class="eq-ref" href="#eq-10a-3">(10a-3)</a>–<a class="eq-ref" href="#eq-10a-4">(10a-4)</a>)</strong>: A commercial crawl harvests $H_0 = 500{,}000\ \mathrm{h}$ with conditional stage pass rates $r_1 = 0.95,\ r_2 = 0.97,\ r_3 = 0.76,\ r_4 = 0.75,\ r_5 = 0.78,\ r_6 = 0.88$. Compute clean output hours and the false-rejection rate of an expressive clip ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.</p>
+<ul>
+<li><strong>Solution</strong>: Multiplying <a class="eq-ref" href="#eq-10a-3">Eq. (10a-3)</a> yields $0.95\times 0.97\times 0.76\times 0.75\times 0.78\times 0.88 = 0.360535$, so $H_{\mathrm{clean}} \approx \mathbf{180{,}268\ \mathrm{h}}$.</li>
+<li>By <a class="eq-ref" href="#eq-10a-4">Eq. (10a-4)</a>: at $\tau = 3.0$, $z = (3.20 - 3.0)/0.18 = +1.111$, so pass probability is $\Phi(1.111) = 86.67\%$ (<code>13.33%</code> false rejection). Raising the gate to $\tau = 3.5$ flips $z = -1.667$, crashing pass probability to $\Phi(-1.667) = \mathbf{4.78\%}$ (<strong><code>95.22%</code></strong> of valid expressive clips lost).</li>
+</ul>
+<p><strong>Worked Example 3 (Four-Modality Gradient Rebalancing &amp; Synthetic Prosody Floor, Eqs. <a class="eq-ref" href="#eq-10a-7">(10a-7)</a>–<a class="eq-ref" href="#eq-10a-8">(10a-8)</a>)</strong>:</p>
+<ul>
+<li><strong>Problem</strong>: (a) A 10 s AV clip has $N_{\mathrm{txt}} = 40$, $N_{\mathrm{aud}} = 125$, and $N_{\mathrm{vid}} = 2{,}560$ tokens ($\omega_m = 1$); compare combined text+audio gradient share at $\gamma = 0$ vs. $\gamma = 0.5$. (b) Under recursive synthetic TTS with $\gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) = 0.82$, compare retained prosody variance at generation <code>8</code> ($\rho_{\mathrm{real}} = 0$) vs. the asymptotic steady state at $\rho_{\mathrm{real}} = 0.30$.</li>
+<li><strong>Solution</strong>: (a) At $\gamma = 0$, total tokens are <code>2,725</code>, leaving text+audio with just $(40 + 125)/2725 = \mathbf{6.06\%}$ (<code>93.94%</code> video). At $\gamma = 0.5$, <a class="eq-ref" href="#eq-10a-8">Eq. (10a-8)</a> weights modalities by $\sqrt{N_m}$: $\sqrt{40} = 6.325$, $\sqrt{125} = 11.180$, $\sqrt{2560} = 50.596$ (sum <code>68.101</code>), lifting text+audio gradient share over <code>4.2×</code> to $(6.325 + 11.180)/68.101 = \mathbf{25.70\%}$.</li>
+<li>(b) By <a class="eq-ref" href="#eq-10a-7">Eq. (10a-7)</a>: with $\rho_{\mathrm{real}} = 0$, generation <code>8</code> retains only $0.82^8 = \mathbf{20.44\%}$ variance. Anchoring $\rho_{\mathrm{real}} = 0.30$ real human speech locks the steady-state floor at $\sigma_\infty^2 / \sigma_0^2 = 0.30 / (1 - 0.70 \times 0.82) = 0.30 / 0.426 = \mathbf{70.42\%}$.</li>
+</ul>
+<h3 id="sec-10a-6-2">10a.6.2 Falsifiable Failure-Boundary Ledger</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Failure Mode / Falsifiable Trigger Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Failure Mode</th>
+<th scope="col">Falsifiable Trigger Boundary</th>
+<th scope="col">Production Consequence</th>
+<th scope="col">Standard Engineering Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Textless Cold-Start Compute Wall</strong></td>
+<td>Training semantic speech LMs from scratch above <code>25 Hz</code></td>
+<td><code>100–1,000×</code> compute tax; flat reasoning curves</td>
+<td>Text-LLM warm start + <code>6.25–12.5 Hz</code> rate + interleaving</td>
+</tr>
+<tr>
+<td><strong>Silent Mixed-Repo NC / SA Taint</strong></td>
+<td>Loading full <code>Emilia-Dataset</code>, <code>People's Speech</code>, or <code>WavCaps</code> unfiltered</td>
+<td>Commercial weights tainted by NC / SA / BBC SFX</td>
+<td>Enforce 4-layer CI gate; isolate <code>Emilia-YODAS</code> &amp; CC-BY splits</td>
+</tr>
+<tr>
+<td><strong>Over-Aggressive DNSMOS Pruning</strong></td>
+<td>Setting pretraining gate to $\mathrm{DNSMOS} \ge 3.5\text{–}4.0$</td>
+<td>Duration yield collapses to <code>4%–22%</code>; expressive voices lost</td>
+<td>Hold pretraining at <code>3.0</code> elbow; raise to <code>3.5+</code> only in late SFT</td>
+</tr>
+<tr>
+<td><strong>Acoustic Duplicates &amp; Speaker Leaks</strong></td>
+<td>Deduplicating only filenames/text without LSH or speaker clustering</td>
+<td>Inflated eval scores; poor generalization to unseen voices</td>
+<td>Deploy $b=16, r=8$ acoustic MinHash + speaker-disjoint splits</td>
+</tr>
+<tr>
+<td><strong>Desynced A/V &amp; Off-Screen Voiceovers</strong></td>
+<td>Skipping shot cuts or ITU-R BT.1359 $[-45, +125]\ \mathrm{ms}$ gate</td>
+<td>Models ignore A/V alignment or generate lip-sync drift</td>
+<td><code>PySceneDetect</code> + <code>Synchformer</code> sync-margin routing</td>
+</tr>
+<tr>
+<td><strong>Recursive Synthetic Prosody Collapse</strong></td>
+<td>Multi-generation TTS self-training with $\rho_{\mathrm{real}} \lt  0.10$</td>
+<td>Prosodic variance decays exponentially into robotic monotony</td>
+<td>Enforce $\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$ real human anchors &amp; diversity floor</td>
+</tr>
+<tr>
+<td><strong>Video Gradient Domination &amp; Forgetting</strong></td>
+<td>Four-modality $\gamma = 0$ loss or Stage 2 text replay $\rho_{\mathrm{txt}} \lt  0.10$</td>
+<td><code>&gt;15 pp</code> drop on math/code; underfit audio events</td>
+<td>Modality-balanced $\gamma \in [0.5, 1.0]$, ARIA interleaving &amp; <code>~50%</code> text replay</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-10a-6-3">10a.6.3 Practice Bridge &amp; Handoff to Chapter 11</h3>
+<p>Every mathematical model in this chapter connects directly to deterministic zero-GPU code and runnable Layer-2 production workshops:</p>
+<ul>
+<li><strong>Zero-GPU Numerical Labs (<code>~0.19 s</code> on CPU)</strong>: Pure-NumPy verification of Figures <a class="fig-ref" href="#fig-54">54</a> and <a class="fig-ref" href="#fig-55">55</a> lives in <a href="11_pretraining-data-rl.html">Chapter 11 §11.6.3</a> under <strong><code>E11-01</code></strong> (four-domain temperature mixing), <strong><code>E11-02</code></strong> (text-replay forgetting ODE), <strong><code>E11-03</code></strong> (five anti-forgetting defenses), <strong><code>E11-04</code>–<code>E11-05</code></strong> (six-stage Emilia funnel and DNSMOS sweep), <strong><code>E11-06</code></strong> (multi-stream codebook masking), and <strong><code>E11-07</code></strong> (<code>Lhotse</code> dynamic bucketing and FlashAttention <code>varlen</code> packing).</li>
+<li><strong>End-to-End Bilingual Curation &amp; LoRA Capstone</strong>: Proceed to Layer-2 Handbook <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 (500-Clip Curation, Acoustic MinHash, 4-Layer License Gate &amp; <code>ms-swift</code> LoRA)</a></strong>; consult <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a></strong> for all 88 single-row corpora and <strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03 §4</a></strong> for <code>Emilia-Pipe</code>/<code>Lhotse</code> scripts.</li>
+<li><strong>Next Chapter Preview</strong>: With clean, decontaminated, legally verified corpora and Stages 1–3 pretraining complete, <a href="11_pretraining-data-rl.html">Chapter 11 (Multimodal SFT, Preference Optimization &amp; Audio RL)</a> tackles SFT instruction adherence, DPO/SimPO/KTO, GRPO/DAPO/Dr. GRPO/GSPO/Flow-GRPO/DiffRO, and the 2026 Post-RLVR transition to Rubric Generative-RM Audio RLHF.</li>
+</ul>
+<hr />
+<h2 id="h2-primary-references-and-further-readi">Primary References and Further Reading</h2>
+<ol>
+<li><strong>Speech/Omni Scaling Laws &amp; Sample-Efficient Alignment</strong>: Cuervo, S. &amp; Marxer, R. (2024), <em>Scaling Properties of Speech Language Models</em> (<a href="https://arxiv.org/abs/2404.00685">arXiv:2404.00685</a>); Hassid, M. et al. (2023), <em>Textually Pretrained Speech Language Models (TWIST)</em> (<a href="https://arxiv.org/abs/2305.13009">arXiv:2305.13009</a>); Rubenstein, P. K. et al. (2023), <em>AudioPaLM</em> (<a href="https://arxiv.org/abs/2306.12925">arXiv:2306.12925</a>); Nguyen, T. A. et al. (2024), <em>Spirit LM</em> (<a href="https://arxiv.org/abs/2402.05755">arXiv:2402.05755</a>); Udandarao, V. et al. (2025), <em>SpeLangy: Data-Centric Lessons To Improve Speech-Language Pretraining</em> (<a href="https://arxiv.org/abs/2510.20860">arXiv:2510.20860</a>); Cuervo, S. et al. (2025), <em>SALAD: Closing the Gap Between Text and Speech Understanding in LLMs</em> (<a href="https://arxiv.org/abs/2510.13632">arXiv:2510.13632</a>).</li>
+<li><strong>Flagship Open Speech, Dialogue, General Audio &amp; Specialized Corpora</strong>: Gemmeke, J. F. et al. (2017), <em>Audio Set</em> (ICASSP 2017); Ardila, R. et al. (2019), <em>Common Voice</em> (<a href="https://arxiv.org/abs/1912.06670">arXiv:1912.06670</a>); Wang, C., Wu, A. &amp; Pino, J. (2020), <em>CoVoST 2</em> (<a href="https://arxiv.org/abs/2007.10310">arXiv:2007.10310</a>); Zhang, B. et al. (2021), <em>WenetSpeech</em> (<a href="https://arxiv.org/abs/2110.03370">arXiv:2110.03370</a>); Galvez, D. et al. (2021), <em>The People's Speech</em> (<a href="https://arxiv.org/abs/2111.09344">arXiv:2111.09344</a>); Mei, X. et al. (2023), <em>WavCaps</em> (<a href="https://arxiv.org/abs/2303.17395">arXiv:2303.17395</a>); Kang, W. et al. (2023), <em>Libriheavy</em> (<a href="https://arxiv.org/abs/2309.08105">arXiv:2309.08105</a>); Rashid, M. M., Li, G. &amp; Du, C. (2023), <em>NonSpeech7k</em>, <em>IET Signal Processing</em> 17(6):e12233 (<a href="https://doi.org/10.1049/sil2.12233">DOI:10.1049/sil2.12233</a>); Rauch, L. et al. (2024), <em>BirdSet</em> (<a href="https://arxiv.org/abs/2403.10380">arXiv:2403.10380</a>); Ma, L. et al. (2024), <em>WenetSpeech4TTS</em> (<a href="https://arxiv.org/abs/2406.05763">arXiv:2406.05763</a>); Richter, J. et al. (2024), <em>EARS</em> (<a href="https://arxiv.org/abs/2406.06185">arXiv:2406.06185</a>); He, H. et al. (2024/2025), <em>Emilia &amp; Emilia-YODAS</em> (<a href="https://arxiv.org/abs/2407.05361">arXiv:2407.05361</a>, <a href="https://arxiv.org/abs/2501.15907">arXiv:2501.15907</a>); Xie, Z. &amp; Wu, C. (2024), <em>Mini-Omni &amp; VoiceAssistant-400K</em> (<a href="https://arxiv.org/abs/2408.16725">arXiv:2408.16725</a>); Bai, J. et al. (2024), <em>AudioSetCaps</em> (<a href="https://arxiv.org/abs/2411.18953">arXiv:2411.18953</a>); Koluguri, N. R. et al. (2025), <em>Granary</em> (<a href="https://arxiv.org/abs/2505.13404">arXiv:2505.13404</a>); Agrawal, V. et al. (2025), <em>Seamless Interaction</em> (<a href="https://arxiv.org/abs/2506.22554">arXiv:2506.22554</a>); Zheng, X. et al. (2025), <em>Speech Accessibility Project (SAP)</em> (<a href="https://arxiv.org/abs/2507.22047">arXiv:2507.22047</a>); Bai, B. et al. (2025), <em>SynParaSpeech</em> (<a href="https://arxiv.org/abs/2509.14946">arXiv:2509.14946</a>); Tu, W. et al. (2025), <em>UltraVoice</em> (<a href="https://arxiv.org/abs/2510.22588">arXiv:2510.22588</a>); Nakata, W. et al. (2026), <em>DuplexChat</em> (<a href="https://arxiv.org/abs/2607.04941">arXiv:2607.04941</a>); Chen, W. et al. (2026), <em>YODAS v3</em> (<a href="https://arxiv.org/abs/2609.29448">arXiv:2609.29448</a>); Ni, Q. et al. (2026), <em>Emilia2</em> (<a href="https://arxiv.org/abs/2611.13614">arXiv:2611.13614</a>).</li>
+<li><strong>Curation Funnels, Streaming Loaders, A/V Sync &amp; Model Collapse</strong>: Chung, J. S. &amp; Zisserman, A. (2016), <em>Out of Time: Automated Lip Sync in the Wild (SyncNet)</em> (ACCV 2016); Bredin, H. et al. (2019), <em>pyannote.audio</em> (<a href="https://arxiv.org/abs/1911.01255">arXiv:1911.01255</a>); Reddy, C. K. A. et al. (2020/2021), <em>DNSMOS &amp; DNSMOS P.835</em> (<a href="https://arxiv.org/abs/2010.15258">arXiv:2010.15258</a>, <a href="https://arxiv.org/abs/2110.01763">arXiv:2110.01763</a>); Żelasko, P. et al. (2021), <em>Lhotse</em> (<a href="https://arxiv.org/abs/2110.12561">arXiv:2110.12561</a>); Saeki, T. et al. (2022), <em>UTMOS</em> (<a href="https://arxiv.org/abs/2204.02152">arXiv:2204.02152</a>); Bain, M. et al. (2023), <em>WhisperX</em> (<a href="https://arxiv.org/abs/2303.00747">arXiv:2303.00747</a>); Lu, W.-T. et al. (2023), <em>BS-RoFormer</em> (<a href="https://arxiv.org/abs/2309.02612">arXiv:2309.02612</a>); Iashin, V. et al. (2024), <em>Synchformer</em> (<a href="https://arxiv.org/abs/2401.16423">arXiv:2401.16423</a>); Shumailov, I. et al. (2024), <em>AI models collapse when trained on recursively generated data</em>, <em>Nature</em> 631:755–759 (<a href="https://doi.org/10.1038/s41586-024-07566-y">DOI:10.1038/s41586-024-07566-y</a>); Medennikov, I. et al. (2025), <em>Streaming Sortformer</em> (<a href="https://arxiv.org/abs/2507.18446">arXiv:2507.18446</a>).</li>
+<li><strong>Four-Modality Pretraining Curricula &amp; Anti-Forgetting Systems</strong>: Gemini Team (2024), <em>Gemini 1.5</em> (<a href="https://arxiv.org/abs/2403.05530">arXiv:2403.05530</a>); Défossez, A. et al. (2024), <em>Moshi</em> (<a href="https://arxiv.org/abs/2410.00037">arXiv:2410.00037</a>); Held, W. et al. (2024), <em>DiVA</em> (<a href="https://arxiv.org/abs/2410.02678">arXiv:2410.02678</a>); Zeng, A. et al. (2024), <em>GLM-4-Voice</em> (<a href="https://arxiv.org/abs/2412.02612">arXiv:2412.02612</a>); Fu, C. et al. (2025), <em>VITA-1.5</em> (<a href="https://arxiv.org/abs/2501.01957">arXiv:2501.01957</a>); Liu, Z. et al. (2025), <em>Ola</em> (<a href="https://arxiv.org/abs/2502.04328">arXiv:2502.04328</a>); Abouelenin, A. et al. (2025), <em>Phi-4-Multimodal</em> (<a href="https://arxiv.org/abs/2503.01743">arXiv:2503.01743</a>); Xu, J. et al. (2025), <em>Qwen2.5-Omni</em> (<a href="https://arxiv.org/abs/2503.20215">arXiv:2503.20215</a>) &amp; <em>Qwen3-Omni</em> (<a href="https://arxiv.org/abs/2509.17765">arXiv:2509.17765</a>); KimiTeam (2025), <em>Kimi-Audio</em> (<a href="https://arxiv.org/abs/2504.18425">arXiv:2504.18425</a>); Lu, K.-H. et al. (2025), <em>DeSTA2.5-Audio</em> (<a href="https://arxiv.org/abs/2507.02768">arXiv:2507.02768</a>); Comanici, G. et al. (2025), <em>Gemini 2.5</em> (<a href="https://arxiv.org/abs/2507.06261">arXiv:2507.06261</a>); Goel, A. et al. (2025), <em>Audio Flamingo 3 &amp; AudioSkills-XL</em> (<a href="https://arxiv.org/abs/2507.08128">arXiv:2507.08128</a>); Tongyi Fun Team (2025), <em>Fun-Audio-Chat</em> (<a href="https://arxiv.org/abs/2512.20156">arXiv:2512.20156</a>); Xiaomi MiMo-Audio Core Team (2025), <em>MiMo-Audio</em> (<a href="https://arxiv.org/abs/2512.23808">arXiv:2512.23808</a>); Qwen Team (2026), <em>Qwen3.5-Omni</em> (<a href="https://arxiv.org/abs/2604.15804">arXiv:2604.15804</a>); Cui, J. et al. (2026), <em>MiniCPM-o 4.5</em> (<a href="https://arxiv.org/abs/2604.27393">arXiv:2604.27393</a>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="10_voice-agent-engineering.html">← Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        trimmedPara.length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0) || shortColonToMath;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const text = heading.textContent.trim();
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    let boxCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    window.OmniTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.OmniTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
+  function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", safeHash ? base + safeHash : base);
+    }
+  }
+  syncLangPillHash();
+  window.addEventListener("hashchange", syncLangPillHash);
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
+  });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) unwrapMath(root);
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
+</body>
+</html>

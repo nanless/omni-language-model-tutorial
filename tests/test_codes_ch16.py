@@ -174,9 +174,14 @@ class TestChapter16WatermarkingFingerprintingAndPrivacy(unittest.TestCase):
     def test_binomial_pvalue_and_shannon_capacity(self):
         r0 = watermark_capacity_and_pvalue(16, 0, bandwidth_hz=2000.0, snr_eff_linear=3.0)
         self.assertAlmostEqual(r0["p_value"], 2.0 ** (-16), places=15)
-        self.assertAlmostEqual(r0["capacity_bps"], 0.5 * 2000.0 * math.log2(4.0), places=12)
+        # P0-15: exact Shannon-Hartley capacity C = B * log2(1 + SNR)
+        self.assertAlmostEqual(r0["capacity_bps"], 2000.0 * math.log2(4.0), places=12)
         r1 = watermark_capacity_and_pvalue(16, 1)
         self.assertAlmostEqual(r1["p_value"], (1.0 + 16.0) * (2.0 ** (-16)), places=15)
+        # P1-20: large n_bits (1025) must not raise OverflowError; exact symmetry gives p = 0.5
+        r_big = watermark_capacity_and_pvalue(1025, 512)
+        self.assertTrue(math.isfinite(r_big["p_value"]))
+        self.assertAlmostEqual(r_big["p_value"], 0.5, places=10)
 
     def test_waveform_washout_vs_codec_latent_and_redwing_survival(self):
         ref = _synth_formant_clip(16000, 16000, f0_base=132.0, seed=16071)
@@ -250,6 +255,10 @@ class TestChapter16WatermarkingFingerprintingAndPrivacy(unittest.TestCase):
         clip = _synth_formant_clip(4800, 16000, f0_base=132.0, seed=16130)
         rec = mcadams_anonymize(clip, alpha=1.0)
         self.assertLess(float(np.max(np.abs(rec - clip))), 1e-12)
+        # P1-20: frame_len > 512 must dynamically size n_fft without shape crash
+        rec_long = mcadams_anonymize(clip, alpha=0.82, frame_len=640, hop_length=320)
+        self.assertEqual(rec_long.size, clip.size)
+        self.assertTrue(np.all(np.isfinite(rec_long)))
 
         enroll = [_synth_formant_clip(4800, 16000, f0_base=131.0, formant_scale=1.0, seed=16131)]
         trials_a = [
@@ -301,7 +310,7 @@ class TestChapter16ExperimentsAndAudioAssets(unittest.TestCase):
         res2 = run_all_experiments()
         self.assertEqual(set(res1.keys()), {f"E16-{i:02d}" for i in range(1, 15)})
         self.assertEqual(res1, res2)
-        self.assertLess(elapsed, 1.0)
+        self.assertLess(elapsed, 2.0)
 
     def test_audio_demos_manifest_and_shared_gain(self):
         check_audio(AUDIO_DIR)

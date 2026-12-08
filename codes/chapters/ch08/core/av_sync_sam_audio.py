@@ -232,25 +232,38 @@ def si_sdr_db(
     """Exact Scale-Invariant Signal-to-Distortion Ratio (SI-SDR) in dB.
 
     Zero-mean convention (standard in BSS/separation benchmarks) ensures DC offset
-    invariance and strict positive scale invariance: SI-SDR(s, c * s_hat) == SI-SDR(s, s_hat).
+    invariance and strict scale invariance: SI-SDR(s, c * s_hat) == SI-SDR(s, s_hat)
+    for any non-zero c. A zero / constant estimate returns -inf.
     """
     ref = _as_finite_float_array(reference, "reference").ravel()
     est = _as_finite_float_array(estimate, "estimate").ravel()
     if ref.shape != est.shape or ref.size == 0:
         raise ValueError("reference and estimate must be non-empty arrays of identical length")
+    if eps <= 0.0 or not math.isfinite(eps):
+        raise ValueError("eps must be finite and strictly positive")
 
     ref_zm = ref - np.mean(ref)
     est_zm = est - np.mean(est)
-    ref_energy = float(np.dot(ref_zm, ref_zm))
-    if ref_energy < eps:
+    ref_norm = float(np.linalg.norm(ref_zm))
+    if ref_norm * ref_norm < eps:
         raise ValueError("reference signal has near-zero energy")
 
-    alpha = float(np.dot(est_zm, ref_zm)) / (ref_energy + eps)
-    s_target = alpha * ref_zm
-    e_noise = est_zm - s_target
-    target_power = float(np.dot(s_target, s_target)) + eps
-    noise_power = float(np.dot(e_noise, e_noise)) + eps
-    return float(10.0 * math.log10(target_power / noise_power))
+    est_norm = float(np.linalg.norm(est_zm))
+    if est_norm == 0.0:
+        return -float("inf")
+
+    # Normalize both zero-mean signals to unit L2 norm BEFORE projection so
+    # SI-SDR is strictly scale-invariant across arbitrary magnitudes (e.g. 1e-6 * ref).
+    ref_hat = ref_zm / ref_norm
+    est_hat = est_zm / est_norm
+    alpha = float(np.dot(est_hat, ref_hat))
+    s_target = alpha * ref_hat
+    e_noise = est_hat - s_target
+    target_power = float(np.dot(s_target, s_target))
+    noise_power = float(np.dot(e_noise, e_noise))
+    if target_power == 0.0:
+        return -float("inf")
+    return float(10.0 * math.log10(target_power / max(noise_power, eps)))
 
 
 def dac_vae_dual_stem_pack(z_tgt: np.ndarray, z_res: np.ndarray) -> np.ndarray:

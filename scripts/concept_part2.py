@@ -317,7 +317,7 @@ def make_fig104_concept_llm_asr_pipeline() -> Path:
     # Stage 2: Audio Encoder
     draw_header_card(ax, 2.74, 1.72, 2.34, 3.18, "2. 连续语音编码器", ec=PALETTE["blue"], fc=TINTS["blue"], title_fs=7.9)
     draw_box(ax, 2.88, 3.42, 2.06, 0.88,
-             "• Whisper / SenseVoice\n• FastConformer (Canary)\n• Qwen3 AuT ($0.65\\,\\mathrm{B}$)",
+             "• Whisper / SenseVoice\n• FastConformer (Canary)\n• Qwen3 AuT (~0.65B)",
              fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.1, ha="left", pad_x=0.10, zorder=4)
     ax.text(3.91, 3.14, "下采样声学帧 ($50 / 25\\,\\mathrm{Hz}$)", ha="center", va="center", fontsize=7.1, color=PALETTE["blue"], zorder=5)
     draw_frame_strip(ax, 2.94, 2.66, 1.94, 0.30, 8, "#C7DCF0", PALETTE["blue"], gap=0.03, zorder=5)
@@ -623,7 +623,7 @@ def make_fig106_concept_sot_pit_diarization() -> Path:
         ax.text(px + pw / 2.0, 1.96, ptxt, ha="center", va="center", fontsize=7.1, color=PALETTE["ink"], zorder=5)
 
     draw_box(ax, 9.32, 0.36, 3.68, 1.28,
-             "2025–2026 工业主流方案：\n• Sortformer：以到达先后彻底消解排列歧义，\n  流式 $>200{\\times}$ RTF 并直连 Parakeet ASR\n• DiariZen：剪枝 WavLM + 幂集重叠分类 +\n  全局 VBx 聚类消除长会议身份漂移",
+             "2025–2026 工业主流方案：\n• Sortformer：以到达先后彻底消解排列歧义，\n  流式 $>200{\\times}$ RTFx 并直连 Parakeet ASR\n• DiariZen：剪枝 WavLM + 幂集重叠分类 +\n  全局 VBx 聚类消除长会议身份漂移",
              fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.05, ha="left", pad_x=0.12, zorder=4)
 
     # Downward arrows from top timeline to the 3 paradigm cards
@@ -1690,8 +1690,8 @@ def make_fig115_concept_sam_audio_dual_stem() -> Path:
     draw_box(
         ax, 3.46, 0.46, 4.90, 0.98,
         "为何必须联合预测 [目标轨 $\\Vert$ 残余轨] (256d)？\n"
-        "强制满足能量守恒 $\\mathbf{z}_{\\mathrm{tgt}} + \\mathbf{z}_{\\mathrm{res}} \\approx \\mathbf{z}_{\\mathrm{mix}}$，从结构上\n"
-        "抑制单轨生成式分离常见的“幻觉脑补”与背景漏入！",
+        "强制满足波形守恒 $\\mathrm{Dec}(\\mathbf{z}_{\\mathrm{tgt}}) + \\mathrm{Dec}(\\mathbf{z}_{\\mathrm{res}}) \\approx \\mathbf{x}_{\\mathrm{mix}}$，\n"
+        "从结构上抑制单轨生成式分离常见的“幻觉脑补”与背景漏入！",
         fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.0, fontsize=7.0, ha="left", pad_x=0.14, rounding=0.08, zorder=4,
     )
 

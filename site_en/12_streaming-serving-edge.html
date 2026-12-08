@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="0171019ebacb">
+<meta name="tutorial-source-digest" content="63a77766a201">
 <title>Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -59,6 +59,11 @@ body {
 }
 .nav-list a:hover { background: #EDE8DD; color: var(--accent); }
 .nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
 .nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
 .toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
 .toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
@@ -89,6 +94,7 @@ p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
 a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 span.equation-anchor { display: block; }
 .equation-anchor { max-width: 100%; min-width: 0; }
 .equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
@@ -96,6 +102,7 @@ blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-l
 blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -137,6 +144,39 @@ mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
 }
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
 mjx-container:not([display="true"]) {
   max-width: 100%;
 }
@@ -150,6 +190,28 @@ mjx-assistive-mml {
   overflow: hidden !important;
   max-width: 1px !important;
 }
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -178,7 +240,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe 
 <script>
 window.MathJax = {
   tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-  svg: { fontCache: "global" }
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+      });
+    }
+  }
 };
 </script>
 <script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
@@ -188,7 +257,7 @@ window.MathJax = {
 <div class="layout">
   <aside class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab</p>
+<p class="brand-sub">Bilingual Edition · Zero-GPU Textbook &amp; Lab · Cutoff 2026-12-08</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
@@ -220,12 +289,14 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex, Training &amp; Production</div><ul class="nav-list">
+<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
 <li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
 <li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a>
+<li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+</li>
+<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html" class="active">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 <ul class="toc-sub">
@@ -241,7 +312,7 @@ window.MathJax = {
 <li><a href="#sec-12-2-4">12.2.4 Eight-Element Comparison of Four Production Streaming Serving Engines</a></li>
 <li><a href="#sec-12-3">12.3 The Three-Subsystem Heterogeneous Quantization Law: From Uniform Quantization Math to the Lexical Blindspot and the Vocoder Cliff</a></li>
 <li><a href="#sec-12-3-1">12.3.1 Uniform Quantization Math: Symmetric/Asymmetric Mapping and Per-Tensor vs. Per-Channel SQNR</a></li>
-<li><a href="#sec-12-3-2">12.3.2 Subsystem I: The LLM Backbone and the &quot;Lexical Blindspot&quot; (arXiv:2609.26823)</a></li>
+<li><a href="#sec-12-3-2">12.3.2 Subsystem I: The LLM Backbone and the Lexical Blindspot Phenomenon (arXiv:2609.26823)</a></li>
 <li><a href="#sec-12-3-3">12.3.3 Subsystem II: Activation Quantization Boundaries of Audio Encoders (Conformer and Whisper Evidence)</a></li>
 <li><a href="#sec-12-3-4">12.3.4 Subsystem III: The Neural Codec and Vocoder Cliff (Meta T-Mimi and BitTTS)</a></li>
 <li><a href="#sec-12-4">12.4 [★★ Advanced] Few-Step Flow-Matching Distillation and Dynamic Compute for Long Audio</a></li>
@@ -288,7 +359,8 @@ window.MathJax = {
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
 <li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 141-Repo Licenses</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
 <li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
@@ -345,7 +417,7 @@ window.MathJax = {
 <p>Switching to FP8 matrix multiplication doubles peak compute to $1979\ \mathrm{TFLOPS}$ while HBM bandwidth stays at $3.35\ \mathrm{TB/s}$, pushing the ridge point higher to $I_{\mathrm{FP8}}^* \approx \mathbf{590.75\ \mathrm{FLOP/B}}$. Each byte fetched from HBM must fuel at least ~295 FP16 operations to avoid starving the Tensor Cores.</p>
 <p>Now work through a standard Transformer linear layer $\mathbf{Y} = \mathbf{X}\mathbf{W}^\top$ with $d_{\mathrm{in}} = d_{\mathrm{out}} = 4096$, using FP16 weights and activations ($b_w = b_a = 2\ \mathrm{B}$ per element):</p>
 <ol>
-<li><strong>Single-stream decode ($M = B \cdot S_{\mathrm{step}} = 1$)</strong>: Multiply-add FLOPs total $2 \times 1 \times 4096^2 = 33{,}554{,}432\ \mathrm{FLOP}$. Memory traffic reads $2 \times 4096^2 = 33{,}554{,}432\ \mathrm{B}$ of weights plus $2 \times 1 \times 8192 = 16{,}384\ \mathrm{B}$ of input/output activations. Dividing gives $I = 2048 / 2049 \approx \mathbf{0.9995\ \mathrm{FLOP/B}}$—under four-thousandths of the H100 ridge point, yielding just $0.9995 / 295.22 \approx \mathbf{0.339\%}$ compute utilization!</li>
+<li><strong>Single-stream decode ($M = B \cdot S_{\mathrm{step}} = 1$)</strong>: Multiply-add FLOPs total $2 \times 1 \times 4096^2 = 33{,}554{,}432\ \mathrm{FLOP}$. Memory traffic reads $2 \times 4096^2 = 33{,}554{,}432\ \mathrm{B}$ of weights plus $2 \times 1 \times 8192 = 16{,}384\ \mathrm{B}$ of input/output activations. Dividing gives $I = 2048 / 2049 \approx \mathbf{0.9995\ \mathrm{FLOP/B}}$—under four-thousandths of the H100 ridge point, yielding just $0.9995 / 295.22 \approx \mathbf{0.339\%}$ compute utilization.</li>
 <li><strong>Batched concurrent decode ($B = 32,\ S_{\mathrm{step}} = 1 \Rightarrow M = 32$)</strong>: Weights are fetched once and amortized across 32 sessions. Arithmetic intensity rises to $\mathbf{31.508\ \mathrm{FLOP/B}}$, yet still sits far below $295.22\ \mathrm{FLOP/B}$ inside the memory-bandwidth-bound region.</li>
 <li><strong>Long-audio prefill ($B = 1,\ S_{\mathrm{step}} = 2048 \Rightarrow M = 2048$)</strong>: Compute reaches $2 \times 2048 \times 4096^2$ FLOPs against $2 \times 4096^2 + 2 \times 2048 \times 8192 = 4 \times 4096^2$ bytes moved. Arithmetic intensity jumps to $\mathbf{1024.0\ \mathrm{FLOP/B}} > 295.22\ \mathrm{FLOP/B}$, hitting <strong>100%</strong> compute-bound operation.</li>
 </ol>
@@ -358,14 +430,14 @@ window.MathJax = {
 <p><strong>Degenerate Limit Checks</strong>: First, when $M \ll \min(d_{\mathrm{in}}, d_{\mathrm{out}})$ (the small-batch streaming decode regime), the first denominator term dominates and $I \approx 2M / b_w$. Compressing weights from FP16 to FP8 or INT4 immediately doubles or quadruples arithmetic intensity, roughly halving or quartering single-step decode latency.</p>
 <p>Second, as $M \to \infty$ (long-sequence prefill or huge batches), $b_w / M \to 0$, and arithmetic intensity converges to an asymptotic ceiling governed solely by hidden width: $I_\infty = \frac{2 d_{\mathrm{in}} d_{\mathrm{out}}}{b_a(d_{\mathrm{in}} + d_{\mathrm{out}})}$ (which simplifies to $d / b_a$ for square layers).</p>
 <p>Now extend this bandwidth model to multi-stream real-time voice serving. Let active parameters per step be $P_{\mathrm{act}}$ at byte width $b_w$, so active weight bytes are $W_{\mathrm{bytes}} = P_{\mathrm{act}} b_w$. Each stream holds context length $S$, with $K_{\mathrm{tok}}$ bytes of full-layer KV cache per token.</p>
-<p>Under $C$ concurrent synchronized streams, each audio frame (frame rate $f_r$, hop duration $D_{\mathrm{hop}} = 1/f_r$) reads weights once plus $C \cdot S \cdot K_{\mathrm{tok}}$ bytes of KV cache. With effective bandwidth efficiency $\eta_{\mathrm{bw}} \in (0, 1]$ (typically $0.70\text{--}0.80$ in practice), per-step time and real-time concurrency satisfy:</p>
+<p>Under $C$ concurrent synchronized streams, each audio frame (frame rate $f_r$, hop duration $D_{\mathrm{hop}} = 1/f_r$) reads weights once plus $C \cdot S \cdot K_{\mathrm{tok}}$ bytes of KV cache. With effective bandwidth efficiency $\eta_{\mathrm{bw}} \in (0, 1]$ (typically $0.70\text{–}0.80$ in practice), per-step time and real-time concurrency satisfy:</p>
 <p id="eq-12-3" class="equation-anchor">$$t_{\mathrm{step}}(C) = \frac{W_{\mathrm{bytes}} + C \cdot S \cdot K_{\mathrm{tok}}}{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}} \le \frac{1}{f_r} \quad\Longrightarrow\quad C_{\max} = \left\lfloor \frac{\dfrac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}}}{f_r} - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor \tag{12-3}$$</p>
 <p>The numerator of <a class="eq-ref" href="#eq-12-3">Eq. (12-3)</a> reveals <strong>three decisive levers</strong> for online voice serving: lowering codec frame rate $f_r$ (dropping from $50\ \mathrm{Hz}$ to $12.5\ \mathrm{Hz}$ quadruples the per-frame transfer budget), shrinking active weights $W_{\mathrm{bytes}}$ (via MoE sparsity or FP8 quantization), and cutting $K_{\mathrm{tok}}$ via GQA and FP8 KV caching.</p>
 <p>In experiment <code>E12-02</code>, we evaluate a 32-layer backbone with 8 KV heads and head dimension 128 ($128\ \mathrm{KiB}$ per token in FP16 KV) on 1×H100 ($\eta_{\mathrm{bw}} = 0.75$) for a 10-minute audio session ($7{,}500$ audio tokens at $12.5\ \mathrm{Hz}$, taken as $S = 8{,}192$ with system prompts):</p>
 <ul>
-<li><strong>7.6B dense FP16 model</strong> (Moshi scale): Single-step latency is $6.477\ \mathrm{ms}$, yielding a bandwidth ceiling of <strong>173 streams</strong> within the $80\ \mathrm{ms}$ frame budget. Remember this ignores the 80 GiB VRAM capacity cap on KV residency; production planning must take the minimum of bandwidth and capacity ceilings.</li>
-<li><strong>3.3B active MoE FP8 model</strong> (Qwen3-Omni-30B-A3B active scale with FP8 KV): Single-step latency drops to $1.527\ \mathrm{ms}$, raising the theoretical bandwidth ceiling to <strong>368 streams</strong>.</li>
-<li><strong>50 Hz dual-track full-duplex long-audio counterexample</strong> (10 minutes across listen + speak tracks reaches $S = 60{,}000$ tokens with only a $20\ \mathrm{ms}$ hop): A single stream's KV cache consumes $7.32\ \mathrm{GiB}$, crashing the H100 bandwidth ceiling to just <strong>4 streams</strong>! This explains why Chapter 3's $12.5\ \mathrm{Hz}$ and $6.25\ \mathrm{Hz}$ low-frame-rate codecs are a commercial make-or-break foundation.</li>
+<li><strong>7.6B dense FP16 model</strong> (Moshi <code>arXiv:2410.00037</code> scale): Single-step latency is $6.477\ \mathrm{ms}$, yielding a bandwidth ceiling of <strong>173 streams</strong> within the $80\ \mathrm{ms}$ frame budget. Remember this ignores the 80 GiB VRAM capacity cap on KV residency; production planning must take the minimum of bandwidth and capacity ceilings.</li>
+<li><strong>3.3B active MoE FP8 model</strong> (Qwen3-Omni-30B-A3B <code>arXiv:2509.17765</code> active scale with FP8 KV): Single-step latency drops to $1.527\ \mathrm{ms}$, raising the theoretical bandwidth ceiling to <strong>368 streams</strong>.</li>
+<li><strong>50 Hz dual-track full-duplex long-audio counterexample</strong> (10 minutes across listen + speak tracks reaches $S = 60{,}000$ tokens with only a $20\ \mathrm{ms}$ hop): A single stream's KV cache consumes $7.32\ \mathrm{GiB}$, crashing the H100 bandwidth ceiling to just <strong>4 streams</strong>. This explains why Chapter 3's $12.5\ \mathrm{Hz}$ and $6.25\ \mathrm{Hz}$ low-frame-rate codecs are a commercial make-or-break foundation.</li>
 </ul>
 <h4 id="h4-steps-4-5-visual-guide-and-failure-b">Steps 4 &amp; 5: Visual Guide and Failure Boundaries</h4>
 <figure id="fig-59" class="book-figure"><a class="figure-original" href="../figures_en/fig59_ch12_prefill_decode_roofline.png" title="Open full-size figure"><img alt="Figure 59: Prefill vs. Decode Roofline Arithmetic Intensity and HBM Bandwidth Concurrency Ceiling for Omni Streaming Inference" src="../figures_en/fig59_ch12_prefill_decode_roofline.png" /></a><figcaption>Figure 59: Prefill vs. Decode Roofline Arithmetic Intensity and HBM Bandwidth Concurrency Ceiling for Omni Streaming Inference</figcaption></figure>
@@ -374,7 +446,7 @@ window.MathJax = {
 <p><strong>Failure Boundary</strong>: <a class="eq-ref" href="#eq-12-3">Eq. (12-3)</a> assumes negligible kernel-launch and host-scheduling overhead and yields only the <em>bandwidth</em> ceiling. Without CUDA Graphs, small-batch Python launch latency clips throughput early; moreover, high-concurrency long-context workloads often hit VRAM capacity $M_{\mathrm{VRAM}}$ before bandwidth. Production sizing must evaluate $\min(C_{\max}^{\mathrm{BW}},\, C_{\max}^{\mathrm{VRAM}})$.</p>
 </blockquote>
 <h3 id="sec-12-1-3">12.1.3 Dual-Stream Thinker–Talker GQA KV Cache and Audio Context Memory Ledger</h3>
-<p>Production omni systems (such as Qwen2.5/3-Omni and MiniCPM-o 4.5 from Chapter 4) do not maintain a single KV cache. Instead, they concurrently hold four heterogeneous stateful buffers: causal audio encoder ring/window caches, the global Thinker multimodal KV cache, the Talker acoustic autoregressive KV cache, and the streaming vocoder's latent sliding workspace.</p>
+<p>Production omni systems (such as Qwen2.5-Omni <code>arXiv:2503.20215</code>, Qwen3-Omni, and MiniCPM-o 4.5 from Chapter 4) do not maintain a single KV cache. Instead, they concurrently hold four heterogeneous stateful buffers: causal audio encoder ring/window caches, the global Thinker multimodal KV cache, the Talker acoustic autoregressive KV cache, and the streaming vocoder's latent sliding workspace.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Cache / State Component / Stored Content)"><table>
 <thead>
 <tr>
@@ -415,14 +487,14 @@ window.MathJax = {
 <p id="eq-12-4" class="equation-anchor">$$\begin{aligned}
 M_{\mathrm{total}} &= M_{\mathrm{weights}} + M_{\mathrm{KV}}^{\mathrm{think}} + M_{\mathrm{KV}}^{\mathrm{talk}} + M_{\mathrm{enc}} + M_{\mathrm{voc}} + M_{\mathrm{ovh}}, \\
 M_{\mathrm{weights}} &= P_{\mathrm{think}} b_{\mathrm{think}} + P_{\mathrm{talk}} b_{\mathrm{talk}} + P_{\mathrm{enc}} b_{\mathrm{enc}} + P_{\mathrm{voc}} b_{\mathrm{voc}}, \\
-M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d_h^{(\cdot)}\, S^{(\cdot)}\, b_{\mathrm{kv}}
+M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}}^{(\cdot)}\, d_k^{(\cdot)}\, S^{(\cdot)}\, b_{\mathrm{kv}}
 \end{aligned} \tag{12-4}$$</p>
 <p>Here $b_{(\cdot)} \in \{0.5\ (\mathrm{INT4}),\, 0.56\ (\mathrm{Q4\_K\_M}),\, 1.0\ (\mathrm{FP8/INT8}),\, 2.0\ (\mathrm{FP16/BF16})\}$ denotes bytes per parameter.</p>
 <p><strong>Paper-and-Pencil Ledger: 9B On-Device Omni Deployment (corresponding to <code>E12-03</code>)</strong>. Take a 9B omni architecture modeled on MiniCPM-o 4.5 at single stream $B = 1$, keeping $S^{\mathrm{think}} = 8{,}192$ Thinker tokens, $S^{\mathrm{talk}} = 2{,}048$ Talker tokens, and FP16 KV ($b_{\mathrm{kv}} = 2$):</p>
 <ol>
-<li><strong>Heterogeneous weights</strong>: An 8B Thinker in <code>Q4_K_M</code> ($0.56\ \mathrm{B/param}$) occupies $4.48\ \mathrm{GB}$, while the 0.35B Talker, 0.45B encoder, and 0.20B vocoder remain in FP16 ($2.0\ \mathrm{B/param}$) for $2.00\ \mathrm{GB}$ combined. Total weights equal $6.48 \times 10^9\ \mathrm{B} = \mathbf{6.035\ \mathrm{GiB}}$. Notice the vocoder accounts for just <strong>6.17%</strong> of all weight bytes—the direct economic rationale behind §12.3's rule against compressing vocoder precision.</li>
-<li><strong>Thinker GQA KV cache</strong> (36 layers, 8 KV heads, $d_h = 128$): $2 \times 36 \times 1 \times 8 \times 128 \times 8192 \times 2 = 1{,}207{,}959{,}552\ \mathrm{B} = \mathbf{1152.0\ \mathrm{MiB}}$ (exact agreement, $0.0$ error, with the Chapter 0 KV-cache formula).</li>
-<li><strong>Talker KV cache</strong> (20 layers, 4 KV heads, $d_h = 64$): $2 \times 20 \times 1 \times 4 \times 64 \times 2048 \times 2 = 41{,}943{,}040\ \mathrm{B} = \mathbf{40.0\ \mathrm{MiB}}$.</li>
+<li><strong>Heterogeneous weights</strong>: An 8B Thinker in <code>Q4_K_M</code> ($0.56\ \mathrm{B/param}$) occupies $4.172\ \mathrm{GiB}$ ($4.48\ \mathrm{GB}$ decimal), while the 0.35B Talker, 0.45B encoder, and 0.20B vocoder remain in FP16 ($2.0\ \mathrm{B/param}$) for $1.863\ \mathrm{GiB}$ ($2.00\ \mathrm{GB}$ decimal) combined. Total weights equal $6.48 \times 10^9\ \mathrm{B} = \mathbf{6.035\ \mathrm{GiB}}$. Notice the vocoder ($0.373\ \mathrm{GiB}$) accounts for just <strong>6.17%</strong> of all weight bytes—the direct economic rationale behind §12.3's rule against compressing vocoder precision.</li>
+<li><strong>Thinker GQA KV cache</strong> (36 layers, 8 KV heads, $d_k = 128$): $2 \times 36 \times 1 \times 8 \times 128 \times 8192 \times 2 = 1{,}207{,}959{,}552\ \mathrm{B} = \mathbf{1152.0\ \mathrm{MiB}}$ (exact agreement, $0.0$ error, with the Chapter 0 KV-cache formula).</li>
+<li><strong>Talker KV cache</strong> (20 layers, 4 KV heads, $d_k = 64$): $2 \times 20 \times 1 \times 4 \times 64 \times 2048 \times 2 = 41{,}943{,}040\ \mathrm{B} = \mathbf{40.0\ \mathrm{MiB}}$.</li>
 <li><strong>Encoder activations + vocoder workspace + runtime context overhead</strong>: $512 + 512 + 1536 = 2560\ \mathrm{MiB} = \mathbf{2.500\ \mathrm{GiB}}$.</li>
 <li><strong>Total runtime memory</strong>: $6.035 + 1.125 + 0.039 + 2.500 = \mathbf{9.699\ \mathrm{GiB}}$. This aligns closely with community measurements of 9–11 GiB on 12 GiB consumer GPUs and 16 GiB unified-memory Macs.</li>
 </ol>
@@ -432,17 +504,22 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <p id="eq-12-5" class="equation-anchor">$$\begin{aligned}
 \mathrm{RTF} &= \frac{\overline{T}_{\mathrm{comp}}}{D_{\mathrm{hop}}}, \qquad \mathrm{RTFx} = \frac{1}{\mathrm{RTF}}, \qquad \mathrm{ICL}_i = t_{\mathrm{arr}, i} - t_{\mathrm{arr}, i-1}, \\
 \mathrm{Jitter}_{\mathrm{MAD}} &= \frac{1}{N - 1}\sum_{i=2}^{N}\bigl|\mathrm{ICL}_i - \overline{\mathrm{ICL}}\bigr|, \qquad
-\mathrm{Goodput}_{\mathrm{SLO}} = \frac{\#\{\mathrm{TTFA} \le \tau_{\mathrm{SLO}} \;\land\; \mathrm{stalls} = 0\}}{T_{\mathrm{window}}}
+\mathrm{Goodput}_{\mathrm{SLO}} = \frac{\#\{\mathrm{TTFA} \le T_{\mathrm{SLO}} \;\land\; \mathrm{stalls} = 0\}}{T_{\mathrm{window}}}
 \end{aligned} \tag{12-5}$$</p>
 <p>Experiment <code>E12-04</code> exposes two pervasive engineering illusions:</p>
 <ol>
 <li><strong>The 44-byte WAV header TTFB illusion</strong>: A streaming HTTP endpoint flushes its 44-byte RIFF/WAV header <code>14.0 ms</code> after receiving the request, making dashboard $\mathrm{TTFB}$ look blazing fast. Yet the first playable PCM frame does not arrive until <code>218.0 ms</code>, hiding a <strong><code>204.0 ms</code></strong> silent gap inside the real $\mathrm{TTFA}$.</li>
-<li><strong>Stalling even when average $\mathrm{RTF} \lt  1$</strong>: For 80 ms hop chunks with compute times <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>, mean $\mathrm{RTF} = \mathbf{0.9125} \lt  1$ ($\mathrm{RTFx} = 1.096\times$) appears faster than real time. Yet a single <code>146 ms</code> GPU scheduling spike on chunk 3 ($\mathrm{Jitter}_{\mathrm{MAD}} = 20.408\ \mathrm{ms}$) triggers <strong>3 consecutive late stalls</strong> (max lateness <code>40.0 ms</code>) under zero jitter buffering. Eliminating stalls requires at least a <code>45 ms</code> pre-roll jitter buffer, adding <code>45 ms</code> directly onto user-perceived latency.</li>
+<li><strong>Stalling even when average $\mathrm{RTF} \lt  1$</strong>: For 80 ms hop chunks with compute times <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>, mean $\mathrm{RTF} = \mathbf{0.9125} \lt  1$ ($\mathrm{RTFx} = 1.096\times$) appears faster than real time. Yet a single <code>146 ms</code> GPU scheduling spike on chunk 4 (0-based index 3; $\mathrm{Jitter}_{\mathrm{MAD}} = 20.408\ \mathrm{ms}$) triggers <strong>3 consecutive late stalls</strong> (max lateness <code>40.0 ms</code>) under zero jitter buffering. Eliminating stalls requires at least a <code>45 ms</code> pre-roll jitter buffer, adding <code>45 ms</code> directly onto user-perceived latency.</li>
 </ol>
 <p>Beyond Chapter 4's delay patterns, Depth Transformers, and Multi-Token Prediction (MTP, which emits multiple frames or RVQ layers per backbone pass to amortize HBM weight reads), 2025–2026 decoding acceleration extended to <strong>Codec-Level Speculative Decoding</strong>. Suppose a lightweight draft model proposes $K$ tokens at relative per-step cost $\gamma$ (e.g., $\gamma = 0.12$), and parallel target verification accepts each step with geometric rate $\alpha \in [0, 1)$. Expected accepted tokens and effective speedup are:</p>
 <p id="eq-12-6" class="equation-anchor">$$\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr] = \sum_{j=0}^{K}\alpha^j = \frac{1 - \alpha^{K+1}}{1 - \alpha}, \qquad S_{\mathrm{spec}}(\alpha, K, \gamma) = \frac{\mathbb{E}\bigl[L_{\mathrm{acc}}\bigr]}{1 + K\gamma} \tag{12-6}$$</p>
-<p>On discrete acoustic codebooks, text-style <strong>exact index matching</strong> suffers dismal acceptance ($\alpha \approx 0.30\text{--}0.40$). Dozens of neighboring acoustic codewords sound perceptually indistinguishable to human ears, so strict verification rejects perfectly valid neighbor drafts.</p>
-<p>Yanuka et al. (ICASSP 2026) solve this with <strong>Acoustic Similarity Groups (ASG)</strong>, clustering perceptually equivalent codewords for overlap-aware rejection sampling; Lee et al. (ICASSP 2026) further exploit correlations from coarse RVQ layers ($q = 1, 2$) to fine residual layers ($q \ge 3$) for cross-depth speculation. In <code>E12-04</code> ($K = 4, \gamma = 0.12$), exact matching at $\alpha = 0.35$ yields only <code>1.034×</code> speedup, whereas raising acceptance to $\alpha = 0.78$ via ASG emits <code>3.23</code> expected tokens per verification—jumping to <strong><code>2.185×</code></strong> real speedup.</p>
+<p>On discrete acoustic codebooks, text-style <strong>exact index matching</strong> suffers dismal acceptance ($\alpha \approx 0.30\text{–}0.40$). Dozens of neighboring acoustic codewords sound perceptually indistinguishable to human ears, so strict verification rejects perfectly valid neighbor drafts.</p>
+<p>Across 2025–2026, speech speculative decoding advanced along three complementary tracks—<strong>acoustic codecs, full-duplex listening, and ASR</strong>:</p>
+<ul>
+<li><strong>Perceptual and retrieval codec drafting</strong>: Yanuka et al. (Apple &amp; Tel Aviv Univ., ICASSP 2026, <code>arXiv:2511.13732</code>) introduce <strong>Principled Coarse-Grained acceptance (PCG)</strong> over <strong>Acoustic Similarity Groups (ASG)</strong>, clustering perceptually equivalent codewords with group-level distribution guarantees. Lee et al. (CUHK, ICASSP 2026) introduce <strong>Retrieval-Based Speculative Decoding for Autoregressive Speech Synthesis</strong>, drafting candidate continuations from an acoustic retrieval store rather than relying on coarse-to-fine cross-depth guessing. In <code>E12-04</code> ($K = 4, \gamma = 0.12$), exact matching at $\alpha = 0.35$ yields only <code>1.034×</code> speedup, whereas lifting acceptance to $\alpha = 0.78$ via ASG emits <code>3.23</code> expected tokens per verification—reaching <strong><code>2.185×</code></strong> real speedup.</li>
+<li><strong>Full-duplex silence pre-drafting — <code>Speculative Listening</code> (Bian et al., CUHK-SZ / Amphion, <code>arXiv:2611.06982</code>)</strong>: Chunk-interleaved full-duplex SLMs leave GPUs idle while awaiting incoming audio chunks. Auditing real vs. simulated-silence continuations uncovered the <strong>"Silence Hypothesis"</strong>: incoming audio leaves the target output unchanged in <strong><code>95.3%</code></strong> of chunks, and when divergence happens, <strong><code>88%</code></strong> occurs immediately at the <strong>very first output token</strong>. Pre-drafting during idle listen windows assuming silence—paired with a runner-up first-token branch in a cross-chunk hypothesis pool and exact lossless verification upon audio arrival—delivers <strong><code>2.6–2.8×</code></strong> speak-chunk speedup, up to <strong><code>23.4×</code></strong> tool-call-chunk speedup, <strong><code>-73%</code></strong> decoding delay (down to <code>74–241 ms</code>), and <strong><code>-94.4%</code></strong> max real-time lag on <code>TickTock-Bench</code> with zero retraining.</li>
+<li><strong>ASR speculative decoding stack</strong>: <strong><code>EAGLE-ASR</code></strong> (<code>arXiv:2610.13506</code>) adds a feature-level <code>Speech-Draft</code> head conditioned on acoustic encoder features and target decoder hidden states for lossless <strong><code>1.9×–2.4×</code></strong> Whisper/Conformer speedup. <strong><code>Whisper-Medusa</code></strong> (<code>arXiv:2409.15869</code>) drafts multiple tokens in parallel via auxiliary heads, <strong><code>Distil-Whisper</code></strong> (<code>arXiv:2311.00430</code>) serves as a standard lightweight draft model, and <strong><code>SpecASR</code></strong> (<code>arXiv:2507.18181</code>) adapts draft length dynamically for LLM-based ASR.</li>
+</ul>
 <hr />
 <h2 id="sec-12-2">12.2 Production Omni Streaming Serving Engines: Stage Disaggregation and Spatial GPU SM Partitioning</h2>
 <p>Running a single-utterance synchronous PyTorch script in a lab is straightforward. Under multi-user concurrency, however, the conflicting hardware profiles of the Thinker, Talker, and vocoder collide immediately. Across 2025–2026, production omni serving achieved order-of-magnitude gains along two architectural paths: <strong>cross-GPU multi-stage disaggregation</strong> and <strong>intra-GPU spatial SM partitioning</strong>.</p>
@@ -462,8 +539,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <figure id="fig-125" class="book-figure"><a class="figure-original" href="../figures_en/fig125_concept_disaggregated_serving.png" title="Open full-size figure"><img alt="Figure 125: Conceptual Topology of Multi-Stage Disaggregated Omni Serving (Thinker–Talker–Code2Wav Async Tensor Plane and Prefix Caching)" src="../figures_en/fig125_concept_disaggregated_serving.png" /></a><figcaption>Figure 125: Conceptual Topology of Multi-Stage Disaggregated Omni Serving (Thinker–Talker–Code2Wav Async Tensor Plane and Prefix Caching)</figcaption></figure>
 <p>Guided by <strong><a class="fig-ref" href="#fig-125">Figure 125</a></strong>, three cross-GPU production engines anchor today's open-source and enterprise ecosystem:</p>
 <ol>
-<li><strong><code>vLLM-Omni</code></strong> (<code>vllm-project/vllm-omni</code>): Explicitly disaggregates the pipeline into three independent replica pools—<strong>Thinker → Talker → Code2Wav / DiT Vocoder</strong>—coordinated by <code>OmniRouter</code> with zero-copy micro-chunk transport over <code>OmniConnector</code>. It natively supports Qwen3-Omni, Qwen2.5-Omni, MiniCPM-o 4.5, Qwen3-TTS, CosyVoice 3, and Fish Speech. On an official NVIDIA A100 single-stream benchmark for Qwen3-Omni, it slashed TTFA from Hugging Face Transformers' <strong><code>426,078 ms</code> (426 s) down to <code>1,164 ms</code> (1.16 s, a <code>99.73%</code> drop)</strong> and cut RTF from <code>2.08</code> to <strong><code>0.21</code></strong> while keeping 10-stream concurrency at RTF <code>0.74 &lt; 1</code>. On H100/H200 running Qwen3-TTS, TTFA dropped further to <strong><code>64 ms</code></strong> (RTF <code>0.16</code>, a <strong><code>242.39×</code></strong> speedup over the <code>15,513 ms</code> HF baseline).</li>
-<li><strong><code>SGLang-Omni</code></strong> (<code>sgl-project/sglang-omni</code>): Separates the stack vertically into a <strong>Control Plane</strong> and a <strong>Relay Data Plane</strong> (supporting SHM / NCCL / NIXL / Mooncake IPC), uniting RadixAttention prefix reuse with WebSocket <code>/v1/realtime</code> full-duplex barge-in cancellation primitives. Using static CUDA Graph capture for flow-matching (CFM) acoustic decoders on H200 / RTX 5090 single streams, it drives RTF down to <strong><code>0.0513</code></strong> (inverse <code>19.49×</code>, official end-to-end measurement <code>19.65× RT</code>) and lifts throughput <code>2.93×</code> over eager execution.</li>
+<li><strong>Core <code>vLLM</code> and <code>vLLM-Omni</code></strong> (<code>vllm-project/vllm</code>, <code>arXiv:2309.06180</code>; <code>vllm-project/vllm-omni</code>): Core <code>vLLM</code> (Apache-2.0) serves single-stage audio-understanding and ASR models natively—including Whisper, Qwen2-Audio, Voxtral, Ultravox, and audio-capable Gemma 4 tiers—via PagedAttention. <strong><code>vLLM-Omni</code></strong> extends it by explicitly disaggregating generative pipelines into three independent replica pools (<strong>Thinker → Talker → Code2Wav / DiT Vocoder</strong>) coordinated by <code>OmniRouter</code> and zero-copy <code>OmniConnector</code> micro-chunk transport, supporting Qwen3-Omni, Qwen2.5-Omni, MiniCPM-o 4.5, Qwen3-TTS (<code>arXiv:2601.15621</code>), CosyVoice 3, and Fish Speech. On an official NVIDIA A100 single-stream benchmark for Qwen3-Omni, it slashed TTFA from Hugging Face Transformers' <strong><code>426,078 ms</code> (426 s) to <code>1,164 ms</code> (<code>99.73%</code> drop)</strong> and cut RTF from <code>2.08</code> to <strong><code>0.21</code></strong> while keeping 10-stream concurrency at RTF <code>0.74 &lt; 1</code>; on H100/H200 running Qwen3-TTS, TTFA fell to <strong><code>64 ms</code></strong> (RTF <code>0.16</code>, <strong><code>242.39×</code></strong> speedup).</li>
+<li><strong><code>SGLang-Omni</code></strong> (built on <code>SGLang</code> <code>arXiv:2312.07104</code>, <code>sgl-project/sglang-omni</code>): Separates the stack vertically into a <strong>Control Plane</strong> and a <strong>Relay Data Plane</strong> (supporting SHM / NCCL / NIXL / Mooncake IPC), uniting RadixAttention prefix reuse with WebSocket <code>/v1/realtime</code> full-duplex barge-in cancellation primitives. Using static CUDA Graph capture for flow-matching (CFM) acoustic decoders on H200 / RTX 5090 single streams, it drives RTF down to <strong><code>0.0513</code></strong> (inverse <code>19.49×</code>, official end-to-end measurement <code>19.65× RT</code>) and lifts throughput <code>2.93×</code> over eager execution.</li>
 <li><strong><code>TensorRT-LLM + Triton Inference Server</code></strong>: An enterprise C++/CUDA compiled stack combining Triton's <strong>Decoupled bidirectional gRPC mode</strong> and <strong>Business Logic Scripting (BLS)</strong> to chain TensorRT-LLM and TensorRT vocoders zero-copy in VRAM, paired with In-Flight Batching. On ASR, Whisper-large-v3-turbo processes 4 s chunks in ~<code>96 ms</code> on 1×H100 (RTF <code>0.024</code>, flat latency across 1–8 streams) and reaches <strong><code>~2,400× RTFx</code></strong> aggregated across 8×H100 MIG instances. On TTS, CosyVoice 2 on RTX 4090 / L20 achieves ~<code>4×</code> LLM speedup over HF PyTorch, posting average RTFs of <code>0.114 / 0.188 / 0.291 / 0.398</code> at 1/2/4/6 concurrent streams.</li>
 </ol>
 <h3 id="sec-12-2-3">12.2.3 Intra-GPU Spatial SM Partitioning: <code>VoxServe</code> Three-Lane Preemptive Scheduling and Throughput Model</h3>
@@ -477,10 +554,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <p id="eq-12-8" class="equation-anchor">$$R_{\mathrm{cap}}(S_{\mathrm{LM}}, S_{\mathrm{cod}}) = \eta_{\mathrm{host}}\, \eta_{\mathrm{urg}} \cdot \min\!\left(R_{\mathrm{LM}}^0 \left(\frac{S_{\mathrm{LM}}}{S_{\mathrm{tot}}}\right)^{\beta_{\mathrm{LM}}},\; R_{\mathrm{cod}}^0 \left(\frac{S_{\mathrm{cod}}}{S_{\mathrm{tot}}}\right)^{\beta_{\mathrm{cod}}}\right) \tag{12-8}$$</p>
 <p><a class="eq-ref" href="#eq-12-8">Eq. (12-8)</a> reveals why SM partitioning has a unique optimum. Starving the codec partition (e.g., <code>116/16 SM</code>) forces $R_{\mathrm{cod}}$ into <strong>codec starvation</strong>, stranding surplus LM capacity; omitting partitioning altogether (<code>132/0 SM</code> serial sharing) maximizes peak burst compute but collapses p99 goodput under HoL blocking.</p>
 <figure id="fig-60" class="book-figure"><a class="figure-original" href="../figures_en/fig60_ch12_voxserve_sm_partition.png" title="Open full-size figure"><img alt="Figure 60: VoxServe Single-H100 Spatial SM Partitioning (100/32 SM) and Three-Lane Async Scheduling Throughput under a 200 ms TTFA SLO" src="../figures_en/fig60_ch12_voxserve_sm_partition.png" /></a><figcaption>Figure 60: VoxServe Single-H100 Spatial SM Partitioning (100/32 SM) and Three-Lane Async Scheduling Throughput under a 200 ms TTFA SLO</figcaption></figure>
-<p>Examining <strong><a class="fig-ref" href="#fig-60">Figure 60</a></strong> alongside <code>arXiv:2602.00269</code>'s ablations on 1×H100 running Qwen3-TTS-1.7B (LibriTTS workload, strict <code>200 ms TTFA</code> and zero-stall SLO, reproduced mathematically in <code>E12-06</code>):</p>
+<p>Guided by <strong><a class="fig-ref" href="#fig-60">Figure 60</a></strong>, we explicitly separate <code>arXiv:2602.00269</code>'s <strong>hardware measurements</strong> (1×H100 running Qwen3-TTS-1.7B on LibriTTS under a <code>200 ms TTFA</code> zero-stall SLO) from <code>E12-06</code>'s <strong>local analytical toy model</strong>:</p>
 <ul>
-<li><strong>Balanced <code>VoxServe</code> (<code>100/32 SM</code> + async three-lane)</strong>: Sustains <strong><code>48 req/s</code></strong> at 90% SLO attainment and holds <strong><code>44 req/s</code></strong> even at strict <strong>99% SLO</strong> (model predicts <code>48.56 / 44.53 req/s</code>), beating <code>SGLang-Omni</code> (<code>32 req/s</code> @ 90% / <code>12 req/s</code> @ 99%) by <strong><code>1.5×</code></strong> and <strong><code>3.67×</code></strong>, and Nari Labs (<code>18 req/s</code> @ 99%) by <code>2.44×</code>.</li>
-<li><strong>Ablations confirm the bottleneck law</strong>: Disabling spatial SM partitioning drops 90% SLO goodput to <code>42 req/s</code>; imbalanced <code>116/16 SM</code> falls to <code>34 req/s</code> under <code>codec_sm_starved</code> conditions; reverting to a synchronous host loop drops throughput to <code>38 req/s</code> (90%) / <code>30 req/s</code> (99%).</li>
+<li><strong>Balanced <code>VoxServe</code> (<code>100/32 SM</code> + async three-lane)</strong>: In the paper's H100 measurements, balanced partitioning sustains <strong><code>48 req/s</code></strong> at 90% SLO attainment and <strong><code>44 req/s</code></strong> at strict <strong>99% SLO</strong>, beating <code>SGLang-Omni</code> (<code>32 / 12 req/s</code>) by <strong><code>1.5×</code></strong> and <strong><code>3.67×</code></strong> and Nari Labs (<code>18 req/s</code> @ 99%) by <code>2.44×</code>; our local <a class="eq-ref" href="#eq-12-8">Eq. (12-8)</a> toy model predicts <code>48.56 / 44.53 req/s</code>.</li>
+<li><strong>Ablations confirm the bottleneck law</strong>: In the paper's hardware ablations, disabling SM partitioning drops 90% goodput to <code>42 req/s</code>, imbalanced <code>116/16 SM</code> falls to <code>34 req/s</code> under codec SM starvation, and a synchronous host loop drops throughput to <code>38 req/s</code> (90%) / <code>30 req/s</code> (99%). Our local toy model <code>E12-06</code> reproduces the same ordering and bottleneck regimes: <code>42.00 / 30.24 req/s</code> unpartitioned serial, <code>27.50 req/s</code> under <code>116/16 SM</code> codec starvation, and <code>37.87 / 34.73 req/s</code> with a synchronous host loop.</li>
 </ul>
 <h3 id="sec-12-2-4">12.2.4 Eight-Element Comparison of Four Production Streaming Serving Engines</h3>
 <p>The table below compiles primary measurements across all four production engines using our eight-element reporting protocol for direct architecture comparison:</p>
@@ -523,7 +600,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </tr>
 <tr>
 <td><strong><code>SGLang-Omni</code></strong> (Control/Data split)</td>
-<td>Streaming CFM Talker / Higgs Audio v3</td>
+<td>Streaming CFM Talker / Higgs Audio v3 (<code>L16</code> weight trap)</td>
 <td>1× H200 / RTX 5090</td>
 <td>$C = 1$ (and Qwen3-Omni 2-GPU $B=16$)</td>
 <td><strong>&lt;100–268 ms</strong> (2.03× vs. eager)</td>
@@ -547,10 +624,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <td><strong><code>TRT-LLM + Triton</code></strong> (Decoupled + BLS)</td>
 <td>Whisper-large-v3-turbo (ASR)</td>
 <td>1× H100 &amp; 8× H100 MIG</td>
-<td>$C=1\text{--}8$ / 8-MIG aggregate</td>
+<td>$C=1\text{–}8$ / 8-MIG aggregate</td>
 <td>~96 ms (4 s audio chunk)</td>
 <td><strong>RTF ~0.024</strong>; 8-MIG aggregate <strong>~2,400× RTFx</strong></td>
-<td>Flat latency at $C=1\text{--}8$ (94–99 ms)</td>
+<td>Flat latency at $C=1\text{–}8$ (94–99 ms)</td>
 <td>Without In-Flight Batching, queues spike past $C=10$</td>
 <td>NVIDIA TRT-LLM / Triton Benchmarks</td>
 </tr>
@@ -584,14 +661,14 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <p id="eq-12-10" class="equation-anchor">$$\mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{asym}}} \right\rceil + z_p,\; 0,\; 2^B - 1\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{asym}}\,(\mathbf{Q} - z_p) \tag{12-10}$$</p>
 <p>Assuming rounding error $e = \widehat{x} - x$ is approximately uniform over $[-\Delta_B/2, +\Delta_B/2]$, mean-squared quantization noise and per-channel SQNR satisfy (echoing Chapter 0's PCM formula $6.02B + 1.76\ \mathrm{dB}$):</p>
 <p id="eq-12-11" class="equation-anchor">$$\mathbb{E}\bigl[e^2\bigr] = \frac{1}{\Delta_B}\int_{-\Delta_B/2}^{\Delta_B/2} u^2\,\mathrm{d}u = \frac{\Delta_B^2}{12}, \qquad \mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \tag{12-11}$$</p>
-<p><strong>Degenerate Limit Checks</strong>: First, for a full-scale sine wave (variance $1/2$, peak-to-peak $2$), $\Delta_B \approx 2 / 2^B$, yielding $\mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}(6 \cdot 4^B / 4) \approx 6.02B + 1.76\ \mathrm{dB}$. In <code>E12-07</code>, 8-bit sine-wave SQNR measures <strong><code>49.95 dB</code></strong>—within <code>0.02 dB</code> of Chapter 0's theoretical <code>pcm_sqnr_db(8) = 49.93 dB</code>—and drops by ~<code>24.8 dB</code> across 4 fewer bits (<code>25.09 dB</code> at 4-bit).</p>
+<p><strong>Degenerate Limit Checks</strong>: First, for a full-scale sine wave (variance $1/2$, peak-to-peak $2$), $\Delta_B \approx 2 / 2^B$, yielding $\mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}(6 \cdot 4^B / 4) \approx 6.02B + 1.76\ \mathrm{dB}$. In <code>E12-07</code>, 8-bit sine-wave SQNR measures <strong><code>49.95 dB</code></strong>—within <code>0.02 dB</code> of Chapter 0's theoretical PCM SQNR formula (<code>49.93 dB</code> at 8-bit)—and drops by ~<code>24.8 dB</code> across 4 fewer bits (<code>25.09 dB</code> at 4-bit).</p>
 <p>Second, when data are strictly zero-symmetric ($x_{\min} = -x_{\max}$), the asymmetric zero-point $z_p \approx 2^{B-1}$ differs from symmetric mapping by just one code point, so both schemes converge.</p>
 <p><strong><code>[★★ Advanced]</code> Second-Order Hessian Sensitivity and Mixed-Precision Allocation (full derivation in Appendix C §21.6)</strong>. Identical weight perturbations $\Delta \mathbf{w} = \widehat{\mathbf{w}} - \mathbf{w}$ have vastly different consequences in a redundant middle LLM layer versus a final vocoder layer outputting 24 kHz samples. Expanding task loss $\mathcal{L}$ to second order near convergence ($\nabla \mathcal{L} \approx \mathbf{0}$) with diagonal Hessian $\mathbf{H} = \nabla^2 \mathcal{L}$ gives:</p>
-<p id="eq-12-12" class="equation-anchor">$$\Delta\mathcal{L}(\mathbf{w}) \approx \frac{1}{2}\Delta\mathbf{w}^\top \mathbf{H}\,\Delta\mathbf{w} \approx \frac{1}{2}\sum_{j} H_{jj}\,(\Delta w_j)^2, \qquad \min_{\{B_\ell\}} \sum_{\ell=1}^{L} \Delta\mathcal{L}_\ell(B_\ell) \quad \text{s.t.}\quad \frac{\sum_\ell N_\ell B_\ell}{\sum_\ell N_\ell} \le \bar{B} \tag{12-12}$$</p>
+<p id="eq-12-12" class="equation-anchor">$$\Delta\mathcal{L}(\mathbf{w}) \approx \frac{1}{2}\Delta\mathbf{w}^\top \mathbf{H}\,\Delta\mathbf{w} \approx \frac{1}{2}\sum_{j} H_{jj}\,(\Delta w_j)^2, \qquad \min_{\{B_\ell\}} \sum_{\ell=1}^{L_{\mathrm{lyr}}} \Delta\mathcal{L}_\ell(B_\ell) \quad \text{s.t.}\quad \frac{\sum_{\ell=1}^{L_{\mathrm{lyr}}} N_\ell B_\ell}{\sum_{\ell=1}^{L_{\mathrm{lyr}}} N_\ell} \le \bar{B} \tag{12-12}$$</p>
 <p>Experiment <code>E12-11</code> solves <a class="eq-ref" href="#eq-12-12">Eq. (12-12)</a> as an exact multiple-choice knapsack via dynamic programming. For a four-layer network whose Hessian curvatures span three orders of magnitude (<code>[1, 2, 80, 2000]</code>) under an average budget $\bar{B} = 8\ \mathrm{bit}$, the exact optimum allocates <strong><code>[4, 4, 8, 16]</code></strong>—compressing inner layers to 4-bit while elevating the final layer to 16-bit, cutting total loss perturbation by <strong><code>1.89×</code></strong> over uniform 8-bit (<code>0.4082</code> vs. <code>0.7709</code>). This math directly underpins Meta <code>T-Mimi</code>'s layer-wise mixed precision below.</p>
-<h3 id="sec-12-3-2">12.3.2 Subsystem I: The LLM Backbone and the "Lexical Blindspot" (<code>arXiv:2609.26823</code>)</h3>
+<h3 id="sec-12-3-2">12.3.2 Subsystem I: The LLM Backbone and the Lexical Blindspot Phenomenon (<code>arXiv:2609.26823</code>)</h3>
 <p>Text LLMs have massive parameter redundancy and discrete argmax outputs, so FP8/INT8 is nearly lossless and AWQ/GPTQ W4 or GGUF <code>Q4_K_M</code> usually adds little perplexity. Yet a landmark 2026 empirical study showed that porting this assumption directly to audio LLMs walks straight into a deceptive blind spot.</p>
-<p>Geng et al. (<strong>"The Lexical Blindspot"</strong>, <code>arXiv:2609.26823</code>) applied mixed-precision quantization to <strong>Qwen2-Audio</strong> while simultaneously tracking two tasks: <strong>FLEURS speech translation (chrF)</strong>, which depends mostly on lexical content, and <strong>RAVDESS speaker-independent speech emotion recognition (SER accuracy)</strong>, which depends on subtle prosody and acoustic micro-variations:</p>
+<p>In <em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks: A Qwen2-Audio Quantization Case Study</em> (Geng et al., <code>arXiv:2609.26823</code>—a failure mode we term the <strong>lexical blindspot</strong>), the authors applied mixed-precision quantization to <strong>Qwen2-Audio</strong> while simultaneously tracking two tasks: <strong>FLEURS speech translation (chrF)</strong>, which depends mostly on lexical content, and <strong>RAVDESS speaker-independent speech emotion recognition (SER accuracy)</strong>, which depends on subtle prosody and acoustic micro-variations:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Qwen2-Audio Mixed-Precision Setting / FLEURS Translation vs. FP16 (95% CI))"><table>
 <thead>
 <tr>
@@ -638,23 +715,23 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <li><strong>Whisper-small PTQ ablation (Söhler et al., <code>arXiv:2511.08093</code>, Table 2)</strong>: Against the FP32 baseline (<code>3.48% test-clean / 11.88% test-other</code>), GPU <strong>dynamic INT8</strong> (Optimum-Quanto) cuts model size by <code>-57%</code> while keeping <code>test-other</code> at <strong><code>10.65%</code></strong> (avoiding static PTQ drift at LayerNorm/Softmax). Coarse 4-bit schemes (GPU bitsandbytes NF4 and CPU HQQ INT4) trim ~70% size but raise noisy <code>test-other</code> WER by <strong><code>+1.61</code> to <code>+2.21 pp</code></strong> (to <code>13.49% / 14.09%</code>).</li>
 </ol>
 <p>Experiment <code>E12-09</code> replicates this boundary on $8\ \mathrm{dB}$-SNR synthetic speech containing 4.5–6.5 kHz fricatives. Under <code>W4A8</code>, encoder activation SQNR stays at <strong><code>26.71 dB</code></strong>, reconstructed SI-SDR reaches <strong><code>26.57 dB</code></strong>, and fricative-band error remains low at <strong><code>-18.84 dB</code></strong>.</p>
-<p>Switching to <code>W4A4</code> crushes faint fricatives inside 16 coarse activation levels: activation SQNR plunges to <strong><code>8.59 dB</code></strong>, reconstructed SI-SDR drops to <strong><code>9.89 dB</code></strong>, and fricative distortion surges <code>+16.78 dB</code> to <strong><code>-2.06 dB</code></strong>. The practical rule is clear: <strong>keep audio encoders in FP16/BF16, FP8, or dynamic INT8 (<code>W4A8</code> with QAT is viable), and avoid <code>W4A4</code> or uncalibrated coarse 4-bit PTQ</strong>.</p>
+<p>Switching to <code>W4A4</code> collapses faint fricatives inside 16 coarse activation levels: activation SQNR plunges to <strong><code>8.59 dB</code></strong>, reconstructed SI-SDR drops to <strong><code>9.89 dB</code></strong>, and fricative distortion surges <code>+16.78 dB</code> to <strong><code>-2.06 dB</code></strong>. The practical rule is clear: <strong>keep audio encoders in FP16/BF16, FP8, or dynamic INT8 (<code>W4A8</code> with QAT is viable), and avoid <code>W4A4</code> or uncalibrated coarse 4-bit PTQ</strong>.</p>
 <h3 id="sec-12-3-4">12.3.4 Subsystem III: The Neural Codec and Vocoder Cliff (Meta <code>T-Mimi</code> and <code>BitTTS</code>)</h3>
 <p>The most fragile subsystem of all is the <strong>neural audio codec decoder and vocoder</strong> (HiFi-GAN, BigVGAN, Mimi, Code2Wav) emitting raw 24 kHz waveform samples. Blanket INT4 quantization of the vocoder—even though it represents just 1%–6% of total omni model weights—triggers catastrophic metallic buzzing from four compounding causes:</p>
 <ol>
 <li><strong>16-level discretization erases upper harmonics</strong>: Vocoders have narrow channels without an LLM's billion-parameter redundancy; INT4 leaves only $\{-7, \dots, +7\}$ non-zero levels, zeroing small weights that shape upper overtone envelopes.</li>
 <li><strong>Transposed-convolution polyphase imbalance and checkerboard aliasing</strong>: Upsampling from $12.5\ \mathrm{Hz}$ to $24{,}000\ \mathrm{Hz}$ ($1920\times$) relies on delicate even/odd polyphase kernel cancellation; 4-bit rounding breaks symmetry and injects periodic checkerboard aliasing near Nyquist.</li>
-<li><strong>Phase-error amplification in <code>Snake</code> periodic activations</strong>: Modern high-fidelity vocoders like BigVGAN model vocal-fold periodicity with:
+<li><strong>Phase-error amplification in <code>Snake</code> periodic activations</strong>: Modern high-fidelity vocoders like BigVGAN (<code>arXiv:2206.04658</code>) model vocal-fold periodicity with:
    <span id="eq-12-13" class="equation-anchor">$$\mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2] \tag{12-13}$$</span>
    Where high-frequency parameter $\alpha$ is large, tiny 4-bit input shifts $\delta x$ modulated by $\sin(2\alpha x)$ excite harsh nonlinear second-harmonic spurs and metallic whistling.</li>
 <li><strong>GAN thin-manifold derailment</strong>: Generators shaped by multi-period and multi-resolution discriminators inhabit an ultra-thin natural-waveform manifold; 4-bit PTQ perturbations knock outputs off-manifold into broadband hiss or hard clipping.</li>
 </ol>
 <p>Meta's ICASSP 2026 <strong><code>T-Mimi</code></strong> (Wu et al., <code>arXiv:2601.20094</code>, Table 2) supplies gold-standard layer-wise QAT evidence for codec decoders. Replacing Mimi's convolutional decoder with a 12-layer causal Transformer ($T_1 \dots T_{12}$) plus a final linear waveform projection head $L$, they progressively restored FP32 from the output inward (50k-step ablations and converged result):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (T-Mimi Layer-Wise QAT Configuration / Model Size (MB))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (T-Mimi Layer-Wise QAT Configuration / Model Size (MiB / Paper MB))"><table>
 <thead>
 <tr>
 <th scope="col">T-Mimi Layer-Wise QAT Configuration</th>
-<th scope="col">Model Size (MB)</th>
+<th scope="col">Model Size (MiB / Paper MB)</th>
 <th scope="col">PESQ-WB ($\uparrow$)</th>
 <th scope="col">STOI ($\uparrow$)</th>
 <th scope="col">SI-SDR (dB, $\uparrow$)</th>
@@ -664,55 +741,55 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <tbody>
 <tr>
 <td><strong>Full-precision baseline (FP32, converged)</strong></td>
-<td>163.2</td>
+<td>155.6 (163.2)</td>
 <td><strong>3.21</strong></td>
 <td>—</td>
 <td>—</td>
 <td>Unquantized upper bound</td>
 </tr>
 <tr>
-<td><strong>$T_{1\text{--}12}$ 4-bit + $L$ 4-bit</strong> (50k steps)</td>
-<td>20.4</td>
+<td><strong>$T_{1\text{–}12}$ 4-bit + $L$ 4-bit</strong> (50k steps)</td>
+<td>19.5 (20.4)</td>
 <td><strong>2.32</strong></td>
 <td>0.96</td>
 <td>15.82</td>
 <td><strong>Full 4-bit triggers a -0.89 PESQ cliff</strong></td>
 </tr>
 <tr>
-<td><strong>$T_{1\text{--}12}$ 8-bit + $L$ 8-bit</strong> (50k steps)</td>
-<td>40.8</td>
+<td><strong>$T_{1\text{–}12}$ 8-bit + $L$ 8-bit</strong> (50k steps)</td>
+<td>38.9 (40.8)</td>
 <td>2.74</td>
 <td>0.97</td>
 <td>18.42</td>
 <td>Uniform 8-bit still loses noticeable quality</td>
 </tr>
 <tr>
-<td><strong>$T_{1\text{--}12}$ 8-bit + $L$ FP32</strong> (50k steps)</td>
-<td>50.3</td>
+<td><strong>$T_{1\text{–}12}$ 8-bit + $L$ FP32</strong> (50k steps)</td>
+<td>48.0 (50.3)</td>
 <td>2.81</td>
 <td>0.98</td>
 <td>18.30</td>
 <td>Restoring head $L$ alone recovers +0.07 PESQ</td>
 </tr>
 <tr>
-<td><strong>$T_{1\text{--}11}$ 8-bit + $T_{12}$ FP32 + $L$ FP32</strong> (50k steps)</td>
-<td>59.2</td>
+<td><strong>$T_{1\text{–}11}$ 8-bit + $T_{12}$ FP32 + $L$ FP32</strong> (50k steps)</td>
+<td>56.5 (59.2)</td>
 <td>2.96</td>
 <td>0.98</td>
 <td>19.87</td>
 <td>Restoring $T_{12}$ jumps +0.15 PESQ &amp; +1.57 dB SI-SDR</td>
 </tr>
 <tr>
-<td><strong>$T_{1\text{--}10}$ 8-bit + $T_{11\text{--}12}$ FP32 + $L$ FP32</strong> (final pick)</td>
-<td><strong>68.7 (-58%)</strong></td>
+<td><strong>$T_{1\text{–}10}$ 8-bit + $T_{11\text{–}12}$ FP32 + $L$ FP32</strong> (final pick)</td>
+<td><strong>65.5 (68.7, -58%)</strong></td>
 <td><strong>2.99</strong> (50k) / <strong>3.16</strong> (conv.)</td>
 <td><strong>0.98</strong></td>
 <td>19.62</td>
 <td><strong>Pareto optimum: -58% size for just -0.05 PESQ</strong></td>
 </tr>
 <tr>
-<td><strong>$T_{1\text{--}9}$ 8-bit + $T_{10\text{--}12}$ FP32 + $L$ FP32</strong> (50k steps)</td>
-<td>78.2</td>
+<td><strong>$T_{1\text{–}9}$ 8-bit + $T_{10\text{–}12}$ FP32 + $L$ FP32</strong> (50k steps)</td>
+<td>74.6 (78.2)</td>
 <td>3.04</td>
 <td>0.98</td>
 <td>20.10</td>
@@ -720,10 +797,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </tr>
 </tbody>
 </table></div>
-<p>Beyond near-lossless audio, this <code>T-Mimi</code> setup decodes an <code>80 ms</code> chunk on a <strong>Samsung Galaxy S22 phone CPU (XNNPACK)</strong> in just <strong><code>4.4 ms</code></strong> ($\mathrm{RTF} = \mathbf{0.055}$, ~<code>18.2×</code> real time)—a <strong><code>9.6×</code></strong> speedup (<code>E12-10</code> computes <code>9.57×</code>) over original CNN-Mimi (<code>42.1 ms</code>).</p>
-<p>Echoing this floor, Kawamura et al. (Interspeech 2025) explored 1.58-bit ternary QAT for end-to-end JETS + HiFi-GAN in <strong><code>BitTTS</code></strong> (<code>arXiv:2506.03515</code>). While cutting size <code>83%</code> to <strong><code>4.39 MB</code></strong>, human blind MOS still fell from $3.75 \pm 0.09$ (FP32) to <code>3.09–3.34</code> (whereas a size-matched narrow FP32 model collapsed to <code>~1.20</code>), reaffirming the perceptual floor on low-bit waveform layers.</p>
+<p>Beyond near-lossless audio, this <code>T-Mimi</code> setup (<code>65.5 MiB</code> = <code>0.0640 GiB</code> binary) decodes an <code>80 ms</code> chunk on a <strong>Samsung Galaxy S22 phone CPU (XNNPACK)</strong> in just <strong><code>4.4 ms</code></strong> ($\mathrm{RTF} = \mathbf{0.055}$, ~<code>18.2×</code> real time)—a <strong><code>9.6×</code></strong> speedup (<code>E12-10</code> computes <code>9.57×</code>) over original CNN-Mimi (<code>42.1 ms</code>).</p>
+<p>Echoing this floor, Kawamura et al. (Interspeech 2025) explored 1.58-bit ternary QAT for end-to-end JETS + HiFi-GAN in <strong><code>BitTTS</code></strong> (<code>arXiv:2506.03515</code>). While cutting size <code>83%</code> to <strong><code>4.19 MiB</code></strong> (<code>4.39 MB</code> decimal), human blind MOS still fell from $3.75 \pm 0.09$ (FP32) to <code>3.09–3.34</code> (whereas a size-matched narrow FP32 model collapsed to <code>~1.20</code>), reaffirming the perceptual floor on low-bit waveform layers.</p>
 <figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures_en/fig63_ch12_hetero_quant_tmimi.png" title="Open full-size figure"><img alt="Figure 63: Three-Subsystem Heterogeneous Quantization Ablations — LLM Lexical Blindspot, Conformer W4A8/W4A4, and T-Mimi Layer-Wise Mixed-Precision PESQ" src="../figures_en/fig63_ch12_hetero_quant_tmimi.png" /></a><figcaption>Figure 63: Three-Subsystem Heterogeneous Quantization Ablations — LLM Lexical Blindspot, Conformer W4A8/W4A4, and T-Mimi Layer-Wise Mixed-Precision PESQ</figcaption></figure>
-<p>Experiment <code>E12-10</code> reproduces <strong><a class="fig-ref" href="#fig-63">Figure 63</a></strong>'s cliff in pure NumPy on a polyphase upsampler with Snake activations: inner INT8 plus an FP32 tail achieves <strong><code>41.54 dB</code></strong> SI-SDR and <strong><code>-23.19 dB</code></strong> high-frequency spurs; uniform INT8 drops to <code>22.96 dB</code>; full INT4 collapses to <strong><code>11.89 dB</code></strong> while metallic spurs jump <code>+30.08 dB</code> to <strong><code>+6.89 dB</code></strong>!</p>
+<p>Experiment <code>E12-10</code> reproduces <strong><a class="fig-ref" href="#fig-63">Figure 63</a></strong>'s cliff in pure NumPy on a polyphase upsampler with Snake activations: inner INT8 plus an FP32 tail achieves <strong><code>41.54 dB</code></strong> SI-SDR and <strong><code>-23.19 dB</code></strong> high-frequency spurs; uniform INT8 drops <code>4.21 dB</code> to <strong><code>37.33 dB</code></strong>; full INT4 collapses to <strong><code>12.45 dB</code></strong> while metallic spurs jump <code>+29.56 dB</code> to <strong><code>+6.37 dB</code></strong>.</p>
 <p>This yields our book-wide <strong>Three-Subsystem Heterogeneous Quantization Production Law</strong>:</p>
 <ol>
 <li><strong>Thinker LLM Backbone</strong>: Prefer <strong>FP8 / INT8</strong> in the cloud and <strong>AWQ / GPTQ INT4 / <code>Q4_K_M</code></strong> on device, but always run paralinguistic probes whenever emotion or prosody matters.</li>
@@ -731,7 +808,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <li><strong>Neural Codec Decoder &amp; Vocoder</strong>: Since they represent only <code>1%–6%</code> of omni weights, <strong>default to FP16 / FP32 in production</strong>. Only under tight smartphone RAM budgets adopt the <code>T-Mimi</code> pattern (inner 8-bit QAT with the final two layers and linear head locked to FP32).</li>
 </ol>
 <hr />
-<h2 id="sec-12-4">12.4 [★★ Advanced] Few-Step Flow-Matching Distillation and Dynamic Compute for Long Audio</h2>
+<h2 id="sec-12-4">12.4 <code>[★★ Advanced]</code> Few-Step Flow-Matching Distillation and Dynamic Compute for Long Audio</h2>
 <p>Even after stage disaggregation and heterogeneous quantization, two major compute walls remain. On the generation side, flow-matching and diffusion acoustic models often need 10–32 integration steps (20–64 network evaluations with CFG), inflating TTFA. On the understanding side, 25–50 Hz long audio reaches 90,000–180,000 tokens per hour, overwhelming $O(S^2)$ prefill compute and KV VRAM.</p>
 <p>This section dissects 2025–2026 breakthroughs in <strong>few-step flow-matching distillation (1–4 NFE)</strong> and <strong>dynamic long-audio compute (pruning, merging, and periodic early exit)</strong>.</p>
 <h3 id="sec-12-4-1">12.4.1 Few-Step Flow-Matching and Consistency Distillation (1–4 NFE): Consistency, Shortcut, MeanFlow, and LSD</h3>
@@ -752,23 +829,28 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <li><strong>Consistency Models</strong>: Systems such as CoMoSpeech (<code>2305.06908</code>) and FlashSpeech (<code>2404.14700</code>) learn a self-consistent map $f_\theta(\mathbf{z}_\tau, \tau)$ taking any point along a probability-flow ODE trajectory straight to its endpoint, enforcing cross-time invariance and boundary identity:
    <span id="eq-12-14" class="equation-anchor">$$f_\theta(\mathbf{z}_\tau, \tau) = f_\theta(\mathbf{z}_{\tau'}, \tau') \quad \forall\,\tau,\tau' \in [0, 1], \qquad f_\theta(\mathbf{z}_1, 1) = \mathbf{z}_1 \tag{12-14}$$</span>
    FlashSpeech pairs latent consistency training with adversarial losses to compress zero-shot TTS to <strong>1–2 steps</strong> (~$20\times$ faster than diffusion baselines).</li>
-<li><strong>Rectified Flow Straightening &amp; CFG-Elimination Distillation (e.g., VoiceFlow <code>2309.05027</code>, ZipVoice <code>2506.13053</code>)</strong>: First reflow pairs $(\mathbf{z}_0, \mathbf{z}_1)$ straighten curved paths; then a single-pass student $\mathbf{v}_\phi(\mathbf{z}_\tau, \tau, \mathbf{c}, w_{\mathrm{cfg}})$ distills the teacher's two-pass classifier-free-guided velocity:
-   <span id="eq-12-15" class="equation-anchor">$$\mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = (1 + w_{\mathrm{cfg}})\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{12-15}$$</span>
+<li><strong>Rectified Flow Straightening &amp; CFG-Elimination Distillation (e.g., VoiceFlow <code>2309.05027</code>, ZipVoice <code>2506.13053</code>)</strong>: First reflow pairs $(\mathbf{z}_0, \mathbf{z}_1)$ straighten curved paths; then a single-pass student $\mathbf{v}_\phi(\mathbf{z}_\tau, \tau, \mathbf{c}, w_{\mathrm{cfg}})$ distills the teacher's two-pass classifier-free-guided velocity using Rule N5 Form A ($w_{\mathrm{cfg}} \ge 1$, with $w_{\mathrm{cfg}} = 1$ giving unguided conditional flow):
+   <span id="eq-12-15" class="equation-anchor">$$\mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - (w_{\mathrm{cfg}} - 1)\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{12-15}$$</span>
    Paired with a compact Zipformer backbone, <strong>ZipVoice-Distill</strong> eliminates the $2\times$ CFG tax and reaches up to <strong>$30\times$ speedup</strong> over DiT flow-matching baselines.</li>
 <li><strong>Shortcut Models (Frans et al., <code>arXiv:2410.12557</code>)</strong>: Condition the velocity field on both current flow time $\tau$ and step size $\delta$, written $\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta)$. As $\delta \to 0$, it reduces to instantaneous flow matching $\mathbf{v}_\theta$; for finite $\delta > 0$, it enforces a clean <strong>binary step-doubling self-consistency</strong>—one stride of $2\delta$ must equal the average of two $\delta$ strides:
    <span id="eq-12-16" class="equation-anchor">$$\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, 2\delta) = \frac{1}{2}\Bigl[\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta) + \mathbf{s}_\theta\!\bigl(\mathbf{z}_\tau + \delta\,\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta),\; \tau + \delta,\; \delta\bigr)\Bigr] \tag{12-16}$$</span>
    Experiment <code>E12-13</code> verifies an exact residual of <strong><code>0.0</code></strong> on the analytic flow.</li>
-<li><strong>MeanFlow Average-Velocity Identity (Geng et al., <code>arXiv:2505.13447</code>)</strong>: Explicitly define exact average velocity over $[\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}]$ as $\mathbf{u}(\mathbf{z}_{\tau_{\mathrm{dst}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) \triangleq \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}(\mathbf{z}_s, s)\,\mathrm{d}s$. Multiply both sides by $(\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})$ and take the total derivative along the trajectory with respect to upper endpoint $\tau_{\mathrm{dst}}$—applying the product rule on the left and the Fundamental Theorem of Calculus on the right:
+<li><strong>MeanFlow Average-Velocity Identity (Geng et al., <code>arXiv:2505.13447</code>)</strong>: Under our Rule N2 forward flow ($\tau = 0$ noise $\to \tau = 1$ data, $\tau_{\mathrm{src}} \le \tau_{\mathrm{dst}}$), define the exact average velocity anchored at the <strong>lower endpoint</strong> $\mathbf{z}_{\tau_{\mathrm{src}}}$ as $\mathbf{u}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) \triangleq \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}(\mathbf{z}_s, s)\,\mathrm{d}s$. Multiply by $(\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})$ and take the total derivative along the forward flow with respect to the lower endpoint $\tau_{\mathrm{src}}$—applying the product rule on the left and the Fundamental Theorem of Calculus (lower limit) on the right:
    <span id="eq-12-17" class="equation-anchor">$$\begin{aligned}
-   \mathbf{u}(\mathbf{z}_{\tau_{\mathrm{dst}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\,\frac{\mathrm{d}}{\mathrm{d}\tau_{\mathrm{dst}}}\mathbf{u}(\mathbf{z}_{\tau_{\mathrm{dst}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) &= \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{dst}}}, \tau_{\mathrm{dst}}), \\
-   \Longrightarrow\quad \mathbf{u}(\mathbf{z}_{\tau_{\mathrm{dst}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) &= \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{dst}}}, \tau_{\mathrm{dst}}) - (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\!\left(\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v} + \frac{\partial \mathbf{u}}{\partial \tau_{\mathrm{dst}}}\right)
+   &{-}\mathbf{u}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\,\frac{\mathrm{d}}{\mathrm{d}\tau_{\mathrm{src}}}\mathbf{u}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) \\
+   &\qquad = -\mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}), \\
+   &\Longrightarrow\quad \mathbf{u}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) \\
+   &\qquad = \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\!\left(\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v} + \frac{\partial \mathbf{u}}{\partial \tau_{\mathrm{src}}}\right)
    \end{aligned} \tag{12-17}$$</span>
-   <strong>Degenerate Limit Check</strong>: As $\tau_{\mathrm{src}} \to \tau_{\mathrm{dst}}$, the product term vanishes and <a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a> collapses to standard instantaneous flow matching $\mathbf{u} = \mathbf{v}$. At inference, one step suffices: $\mathbf{z}_1 = \mathbf{z}_0 + \mathbf{u}_\theta(\mathbf{z}_0, 0, 1)$ (or $\mathbf{z}_0 \leftarrow \mathbf{z}_1 - \mathbf{u}_\theta$ under reverse parameterization). Experiment <code>E12-13</code> confirms <a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a> via centered differences with residual <strong><code>1.56e-10</code></strong>.</li>
-<li><strong>JVP-Free Integral MeanFlow (<code>IntMeanFlow</code> <code>2510.07979</code>) &amp; Lagrangian Self-Distillation (<code>LSD</code> <code>2505.18825</code>)</strong>: Computing the Jacobian-vector product $\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v}$ in <a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a> on large speech networks can spike VRAM and destabilize training. <strong><code>IntMeanFlow</code></strong> replaces JVP with lightweight numerical sub-interval integration of a teacher velocity field, achieving <strong>1-NFE token-to-spectrogram</strong> and <strong>3-NFE text-to-spectrogram</strong> synthesis. <strong><code>Latent MeanFlow</code></strong> (<code>arXiv:2606.18072</code>) moves MeanFlow into codec latent space for <strong>1-step token-to-waveform generation with <code>17×</code> RTF speedup</strong>, while <strong><code>dots.tts</code></strong> (<code>arXiv:2606.07080</code>) brings CFG-aware MeanFlow into a 2B continuous autoregressive TTS model. In parallel, Boffi et al. (NeurIPS 2025, <code>arXiv:2505.18825</code>) introduced teacher-free <strong>Lagrangian Self-Distillation (LSD)</strong>, constraining the two-time flow map $\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{z}_{\tau_{\mathrm{dst}}}$ via the Lagrangian time derivative:
-   <span id="eq-12-18" class="equation-anchor">$$\mathbf{u}_{\mathrm{int}}(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_s, s)\,\mathrm{d}s, \qquad \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right) \tag{12-18}$$</span>
-   Kyutai's <strong>CALM</strong> (<code>arXiv:2509.06926</code>) and 100M <strong>Pocket-TTS</strong> attach a compact MLP LSD head atop a continuous VAE to generate high-fidelity speech in one step, hitting <strong><code>6×</code> real time</strong> and ~<code>200 ms</code> TTFA on just 2 CPU cores of a MacBook Air M4 (their tokenizer-free continuous paradigm is detailed in Chapter 15).</li>
+   <strong>Degenerate Limit Check</strong>: As $\tau_{\mathrm{dst}} \to \tau_{\mathrm{src}}$, the product term vanishes and <a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a> reduces to instantaneous flow matching $\mathbf{u} = \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}})$. At inference, one forward step from noise $\mathbf{z}_0$ gives exact data generation $\mathbf{z}_1 = \mathbf{z}_0 + \mathbf{u}_\theta(\mathbf{z}_0, 0, 1)$; under the original paper's reverse upper-endpoint convention, differentiating with respect to $\tau_{\mathrm{dst}}$ flips the sign to <code>-</code> and generates backward via $\mathbf{z}_0 = \mathbf{z}_1 - \mathbf{u}_\theta(\mathbf{z}_1, 0, 1)$. Experiment <code>E12-13</code> confirms <a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a> via centered differences with residual <strong><code>6.36e-11</code></strong>.</li>
+<li><strong>JVP-Free Integral MeanFlow (<code>IntMeanFlow</code> <code>2510.07979</code>), Continuous Flow Maps (<code>Align Your Flow</code> <code>2506.14603</code>), &amp; Lagrangian Self-Distillation (<code>LSD</code> <code>2505.18825</code>)</strong>: Computing the Jacobian-vector product $\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v}$ in <a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a> on large speech networks can spike VRAM and destabilize training. <strong><code>IntMeanFlow</code></strong> replaces JVP with lightweight numerical sub-interval integration of a teacher velocity field (1-NFE token→spec, 3-NFE text→spec), <strong><code>Latent MeanFlow</code></strong> (<code>arXiv:2606.18072</code>) moves MeanFlow into codec latent space for <strong>1-step token-to-waveform generation (<code>17×</code> RTF speedup)</strong>, and <strong><code>dots.tts</code></strong> (<code>arXiv:2606.07080</code>) brings CFG-aware MeanFlow into 2B continuous autoregressive TTS. In parallel, <strong>Consistency Flow Matching</strong> (<code>arXiv:2407.02398</code>) enforces velocity consistency along straight flows, NVIDIA's <strong>Align Your Flow</strong> (<code>arXiv:2506.14603</code>) scales continuous-time flow-map distillation, and Boffi et al. (<em>How to build a consistency model: Learning flow maps via self-distillation</em>, NeurIPS 2025, <code>arXiv:2505.18825</code>) formulate teacher-free <strong>Lagrangian Self-Distillation (LSD)</strong> constraining the two-time flow map $\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{z}_{\tau_{\mathrm{dst}}}$ via:
+   <span id="eq-12-18" class="equation-anchor">$$\begin{aligned}
+   \mathbf{u}_{\mathrm{int}}(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) &= \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_s, s)\,\mathrm{d}s, \\
+   \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) &= \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right)
+   \end{aligned} \tag{12-18}$$</span>
+   Kyutai's <strong>CALM</strong> (<code>arXiv:2509.06926</code>) and 100M <strong>Pocket-TTS</strong> attach a compact MLP LSD head atop a continuous VAE to hit <strong><code>6×</code> real time</strong> and ~<code>200 ms</code> TTFA on 2 M4 CPU cores (detailed in Chapter 15). Complementarily, <strong><code>DMD2</code></strong> (Yin et al., <code>arXiv:2405.14867</code>, improved Distribution Matching Distillation without expensive regression pairs) powers <strong><code>DMOSpeech</code></strong> (<code>arXiv:2410.11097</code>) and <strong><code>DMOSpeech 2</code></strong> (<code>arXiv:2507.14988</code>, adding GRPO duration RL) to surpass multi-step diffusion TTS teachers in just 2–4 steps.</li>
 </ol>
-<p>The table below compares six representative 2023–2026 few-step audio distillation systems:</p>
+<p>The table below compares seven representative 2023–2026 few-step audio flow, consistency, and distribution-matching distillation families:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Representative System / Verified Source)"><table>
 <thead>
 <tr>
@@ -795,6 +877,13 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <td>~<code>20×</code> faster than zero-shot diffusion TTS</td>
 </tr>
 <tr>
+<td><strong>Consistency FM / Align Your Flow</strong></td>
+<td><code>2407.02398</code> / <code>2506.14603</code></td>
+<td>Straight-flow velocity consistency &amp; continuous-time flow-map distillation</td>
+<td>1–4 steps</td>
+<td>Unifies straight flows and continuous-time flow maps</td>
+</tr>
+<tr>
 <td><strong>ZipVoice-Distill</strong></td>
 <td><code>arXiv:2506.13053</code></td>
 <td>Zipformer velocity field + CFG-elimination distillation</td>
@@ -802,18 +891,18 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <td>Eliminates $2\times$ CFG tax; up to <strong><code>30×</code></strong> faster than DiT CFM</td>
 </tr>
 <tr>
-<td><strong>IntMeanFlow</strong></td>
-<td><code>arXiv:2510.07979</code></td>
-<td>JVP-free teacher sub-interval integral average-velocity distillation</td>
-<td>1 step (token→spec) / 3 steps (text→spec)</td>
-<td>Avoids JVP VRAM spikes and training instability on large speech nets</td>
+<td><strong>DMD2 → DMOSpeech 1 / 2</strong></td>
+<td><code>2405.14867</code> / <code>2410.11097</code> / <code>2507.14988</code></td>
+<td>Distribution matching distillation + metric opt / GRPO duration</td>
+<td>2–4 steps</td>
+<td>Few-step zero-shot TTS surpassing multi-step diffusion teachers</td>
 </tr>
 <tr>
-<td><strong>Latent MeanFlow</strong></td>
-<td><code>arXiv:2606.18072</code></td>
-<td>1-step MeanFlow vocoder in codec latent space</td>
-<td><strong>1 step</strong></td>
-<td>Direct token-to-waveform with <strong><code>17×</code> RTF speedup</strong></td>
+<td><strong>IntMeanFlow / Latent MeanFlow</strong></td>
+<td><code>2510.07979</code> / <code>2606.18072</code></td>
+<td>JVP-free integral velocity / 1-step codec-latent MeanFlow</td>
+<td><strong>1–3 steps</strong></td>
+<td>Avoids JVP VRAM spikes; <strong><code>17×</code> RTF speedup</strong> token-to-waveform</td>
 </tr>
 <tr>
 <td><strong>CALM / Pocket-TTS</strong></td>
@@ -826,7 +915,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </table></div>
 <h4 id="h4-steps-4-5-visual-guide-rtfx-accounti">Steps 4 &amp; 5: Visual Guide, RTFx Accounting, and Failure Boundaries</h4>
 <figure id="fig-61" class="book-figure"><a class="figure-original" href="../figures_en/fig61_ch12_fewstep_distill_nfe.png" title="Open full-size figure"><img alt="Figure 61: Trajectory Truncation Error and RTFx Speedup Across NFE for OT-CFM vs. Shortcut / MeanFlow / LSD" src="../figures_en/fig61_ch12_fewstep_distill_nfe.png" /></a><figcaption>Figure 61: Trajectory Truncation Error and RTFx Speedup Across NFE for OT-CFM vs. Shortcut / MeanFlow / LSD</figcaption></figure>
-<p>Looking at <strong><a class="fig-ref" href="#fig-61">Figure 61</a></strong> and <code>E12-13</code> (assuming <code>3.2 ms</code> per forward pass and an <code>80 ms</code> chunk hop): classic 16-step OT-CFM with CFG (32 NFE) needs <code>102.4 ms</code> per chunk, giving $\mathrm{RTF} = \mathbf{1.28} > 1$ (non-real-time!). Cutting to 4-step CFG-free distillation drops RTF to <code>0.16</code>.</p>
+<p>Looking at <strong><a class="fig-ref" href="#fig-61">Figure 61</a></strong> and <code>E12-13</code> (assuming <code>3.2 ms</code> per forward pass and an <code>80 ms</code> chunk hop): classic 16-step OT-CFM with CFG (32 NFE) needs <code>102.4 ms</code> per chunk, giving $\mathrm{RTF} = \mathbf{1.28} > 1$ (non-real-time). Cutting to 4-step CFG-free distillation drops RTF to <code>0.16</code>.</p>
 <p>Two-step IntMeanFlow or Shortcut reaches <strong><code>RTF = 0.08</code></strong> (<code>12.5×</code> real time), and 1-step Latent MeanFlow or LSD drops all the way to <strong><code>RTF = 0.04</code></strong> (<code>25.0×</code> real time—a <strong><code>32.0×</code></strong> speedup over 16-step CFG).</p>
 <blockquote>
 <p><strong>Failure Boundary</strong>: Single-step distillation is sensitive to teacher trajectory curvature and high-frequency stochastic texture. In dense background soundscapes, broadband fricatives, or multi-speaker scenes, 1-step outputs can sound dull or overly smooth; production systems often choose <strong>2–4 steps (2–4 NFE)</strong> as the quality-latency sweet spot.</p>
@@ -839,23 +928,23 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
    In evaluation, <code>Triage</code> expanded <strong>Qwen2.5-Omni-3B</strong>'s effective audio window from <strong>22 minutes to 62 minutes</strong> (~$2.8\times$). Experiment <code>E12-14</code> reproduces this closed-form probe at keep ratio $\rho_{\mathrm{keep}} = 0.355$: test $R^2 = \mathbf{0.809}$, capturing <strong><code>79.38%</code></strong> of true attention mass (near the <code>79.63%</code> oracle ceiling), extending the window from <code>22.0 min</code> to <strong><code>61.97 min</code></strong>, and cutting quadratic prefill attention FLOPs by <strong><code>87.4%</code></strong>.</li>
 <li><strong>Acoustic geometric transition pruning — <code>AudioTETRIS</code> (<code>arXiv:2610.13600</code>)</strong>: Uniform frame striding or text-style attention pruning discards speech's highest-information events—brief 20–40 ms <strong>consonant bursts and phoneme transitions</strong>. <code>AudioTETRIS</code> scores each encoder frame by its first-order geometric transition norm as a training-free acoustic prior, progressively pruning flat steady-state frames inside the decoder:
    <span id="eq-12-20" class="equation-anchor">$$g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{12-20}$$</span>
-   On <strong>Qwen2-Audio-7B</strong> and <strong>Phi-4-Multimodal</strong>, pruning <strong><code>75%</code></strong> of audio tokens keeps accuracy close to the full baseline. On a 120-frame sequence with sustained vowels and 10 brief consonant bursts (<code>E12-15</code>, 75% pruned), uniform $4\times$ striding recalls only <strong><code>30.0%</code></strong> of bursts (<code>31.62%</code> transition energy), whereas <code>AudioTETRIS</code> achieves <strong><code>100.0%</code></strong> burst recall (<strong><code>88.09%</code></strong> energy). Relatedly, <code>RAMP</code> (EMNLP 2026 Findings) combines bipartite $L_2$ encoder merging with post-projector centroid pruning for Audio Flamingo 3; <code>AudioScorer</code> (<code>2610.26258</code>) performs query-aware gradient-saliency pruning; and <code>A-PACK</code> (<code>2608.08794</code>) delays audio pruning in audiovisual omni models using local audiovisual synergy.</li>
-<li><strong>Scheduled periodic early exit — <code>SPAR-K</code> (<code>arXiv:2603.09215</code>) &amp; hierarchical KV budgeting — <code>AudioKV</code> (<code>arXiv:2604.06694</code>)</strong>: Naively porting text early-exit to autoregressive speech triggers snowballing <strong>acoustic KV drift</strong> because skipped upper layers leave missing or stale KV entries for future frames. <code>SPAR-K</code> instead applies modality-aware <strong>periodic alternating early exit</strong>: most acoustic frames exit at intermediate layer $L_{\mathrm{exit}}$, while every $P$-th frame executes full depth $L$ to refresh and recalibrate KV state. Complementarily, <strong><code>AudioKV</code></strong> exploits strong local redundancy in shallow audio layers versus global semantics in deep layers, pruning shallow layers aggressively ($\rho_{\mathrm{sh}}$) while preserving deep layers ($\rho_{\mathrm{dp}}$):
+   On <strong>Qwen2-Audio-7B</strong> and <strong>Phi-4-Multimodal</strong>, pruning <strong><code>75%</code></strong> of audio tokens keeps accuracy close to the full baseline. On a 120-frame sequence with sustained vowels and 10 brief consonant bursts (<code>E12-15</code>, 75% pruned), uniform $4\times$ striding recalls only <strong><code>30.0%</code></strong> of bursts (<code>31.62%</code> transition energy), whereas <code>AudioTETRIS</code> achieves <strong><code>100.0%</code></strong> burst recall (<strong><code>88.09%</code></strong> energy). Relatedly, <code>RAMP</code> (<em>Regime-Aware Merge-Prune</em>, Findings of EMNLP 2026) combines bipartite $L_2$ encoder merging with post-projector centroid pruning for Audio Flamingo 3; <code>AudioScorer</code> (<code>2610.26258</code>) performs query-aware gradient-saliency pruning; and <code>A-PACK</code> (<code>2608.08794</code>) delays audio pruning in audiovisual omni models using local audiovisual synergy.</li>
+<li><strong>Scheduled periodic early exit — <code>SPAR-K</code> (<code>arXiv:2603.09215</code>) &amp; hierarchical KV budgeting — <code>AudioKV</code> (<code>arXiv:2604.06694</code>)</strong>: Naively porting text early-exit to autoregressive speech triggers snowballing <strong>acoustic KV drift</strong> because skipped upper layers leave missing or stale KV entries for future frames. <code>SPAR-K</code> instead applies modality-aware <strong>periodic alternating early exit</strong>: most acoustic frames exit at intermediate layer $L_{\mathrm{exit}}$, while every $P$-th frame executes full depth $L_{\mathrm{lyr}}$ to refresh and recalibrate KV state. Complementarily, <strong><code>AudioKV</code></strong> exploits strong local redundancy in shallow audio layers versus global semantics in deep layers, pruning shallow layers aggressively ($\rho_{\mathrm{sh}}$) while preserving deep layers ($\rho_{\mathrm{dp}}$):
    <span id="eq-12-21" class="equation-anchor">$$e_t = \begin{cases}
    \kappa_{\mathrm{ref}}\, e_{t-1}, & t \equiv 0 \pmod{P} \text{ (full refresh)}, \\
    \lambda_{\mathrm{kv}}\, e_{t-1} + \delta_{\mathrm{sh}}, & \text{otherwise (exit at } L_{\mathrm{exit}}\text{)},
    \end{cases} \qquad
-   \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L} \tag{12-21}$$</span>
+   \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L_{\mathrm{lyr}} - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L_{\mathrm{lyr}}} \tag{12-21}$$</span>
    Experiment <code>E12-16</code> simulates 120 streaming frames on a 32-layer backbone ($L_{\mathrm{exit}} = 16, P = 4$). Naive continuous early exit drifts up to <strong><code>0.9994</code></strong>, whereas <code>SPAR-K</code>'s periodic refresh clamps peak drift to <strong><code>0.1815</code></strong> (<strong><code>5.51×</code></strong> lower) while still saving <strong><code>37.5%</code></strong> layer compute. Pairing this with <code>AudioKV</code> (25% retention in the first 12 layers, 60% in the last 20) shrinks a 16K KV cache from <code>2048.0 MiB</code> to <strong><code>960.0 MiB</code></strong> (<strong><code>53.12%</code></strong> saved).</li>
 </ol>
 <figure id="fig-62" class="book-figure"><a class="figure-original" href="../figures_en/fig62_ch12_dynamic_token_pruning.png" title="Open full-size figure"><img alt="Figure 62: Compute Reduction vs. Accuracy Curves for Dynamic Long-Audio Pruning (Triage / AudioTETRIS) and Periodic Early Exit (SPAR-K)" src="../figures_en/fig62_ch12_dynamic_token_pruning.png" /></a><figcaption>Figure 62: Compute Reduction vs. Accuracy Curves for Dynamic Long-Audio Pruning (Triage / AudioTETRIS) and Periodic Early Exit (SPAR-K)</figcaption></figure>
-<p><strong><a class="fig-ref" href="#fig-62">Figure 62</a></strong> illustrates three orthogonal compression axes: <code>Triage</code> and <code>AudioTETRIS</code> trim temporal redundancy along sequence length $S$, <code>SPAR-K</code> trims depth redundancy along layer count $L$, and <code>AudioKV</code> compresses cross-layer historical memory.</p>
+<p><strong><a class="fig-ref" href="#fig-62">Figure 62</a></strong> illustrates three orthogonal compression axes: <code>Triage</code> and <code>AudioTETRIS</code> trim temporal redundancy along sequence length $S$, <code>SPAR-K</code> trims depth redundancy along layer count $L_{\mathrm{lyr}}$, and <code>AudioKV</code> compresses cross-layer historical memory.</p>
 <hr />
 <h2 id="sec-12-5">12.5 On-Device and Edge Omni Deployment: Runtime Stacks, Sliding KV Shifts, and Heterogeneous Silicon Realities</h2>
 <p>Bringing real-time omni voice interaction to laptops, phones, automotive cabins, or browser tabs leaves behind 80 GiB HBM3 racks for 4–16 GiB unified memory, no discrete GPU, and few-watt mobile thermal envelopes.</p>
 <p>This section examines on-device omni runtime architecture (using <code>llama.cpp-omni</code> as a concrete reference), surveys the edge framework ecosystem, and unpacks real deployment pitfalls on Apple Silicon, Qualcomm Hexagon, and NVIDIA Jetson.</p>
 <h3 id="sec-12-5-1">12.5.1 Dissecting <code>llama.cpp-omni</code>: Five-GGUF Splitting, Three-Thread Async Pipelining, and Sliding KV + RoPE Shifting</h3>
-<p>OpenBMB's <strong><code>llama.cpp-omni</code></strong> is a pure C++/ggml edge omni runtime built atop <code>llama.cpp</code> for MiniCPM-o 4.5. A line-by-line C++ walkthrough of <code>tools/omni/</code> lives in Research Handbook <strong>HB-04</strong>; here we focus on its generalizable architecture and core mathematics:</p>
+<p>OpenBMB's <strong><code>llama.cpp-omni</code></strong> is a pure C++/ggml full-duplex edge omni runtime extending upstream <code>llama.cpp</code> (whose core ships the unified <strong><code>libmtmd</code></strong> audio/vision adapter and <code>llama-tts</code> for standard multimodal inference) for MiniCPM-o 4.5. A line-by-line C++ walkthrough of <code>tools/omni/</code> lives in Research Handbook <strong>HB-04</strong>; here we focus on its generalizable architecture and core mathematics:</p>
 <ol>
 <li><strong>Five-GGUF modular splitting + standalone Token2Wav</strong>: The monolithic PyTorch checkpoint is surgically split into five independently quantized and scheduled GGUF modules: (1) <strong>VPM</strong> (SigLIP2 vision encoder + Resampler), (2) <strong>APM</strong> (Whisper-medium audio encoder + 16 kHz streaming Mel front-end + audio projector), (3) <strong>LLM</strong> (Qwen3-8B backbone, independently selectable as <code>Q8_0</code> or <code>Q4_K_M</code>), (4) <strong>TTS</strong> (20-layer 768-dim acoustic LM, kept FP16), and (5) <strong>Projector</strong> (2-layer <code>4096 → 768 → 768</code> hidden-state bridge MLP). Waveform synthesis runs in a pure C++/ggml CosyVoice2 <strong>Token2Wav</strong> engine (causal CFM DiT + HiFT) using a <strong>28-token sliding window (25 main tokens + 3 lookahead tokens, equal to <code>120.0 ms</code> algorithmic lookahead at 25 Hz)</strong> to emit 24 kHz PCM. This modular layout directly implements §12.3's heterogeneous quantization law.</li>
 <li><strong>Three-thread asynchronous pipeline</strong>: Three parallel threads decouple execution—<code>llm_thread</code> ingests real-time AV embeddings and streams text plus hidden states, <code>tts_thread</code> reads projected states and batches every 25 acoustic tokens, and <code>t2w_thread</code> asynchronously synthesizes 25-token chunks into waveforms, linked via thread-safe <code>text_queue</code> and an atomic <code>break_event</code> barge-in signal. With per-turn stage times $T_{\mathrm{LLM}}, T_{\mathrm{TTS}}, T_{\mathrm{T2W}}$, serial latency and pipelined throughput gain satisfy:
@@ -867,9 +956,9 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <ul>
 <li>Permanently pin the leading $N_{\mathrm{keep}}$ system-prompt and speaker-anchor tokens.</li>
 <li>Set a <strong>high watermark $H_{\mathrm{hi}} = 4000$</strong> and <strong>low watermark $H_{\mathrm{lo}} = 3500$</strong>. Whenever cache length $n_{\mathrm{past}} > H_{\mathrm{hi}}$, evict whole oldest 1-second multimodal units after the pinned prefix (dropping $N_{\mathrm{disc}}$ tokens total) until $n_{\mathrm{past}} \le H_{\mathrm{lo}}$.</li>
-<li><strong>Critical geometric step — RoPE suffix shifting</strong>: Simply erasing slots $[N_{\mathrm{keep}}, N_{\mathrm{keep}} + N_{\mathrm{disc}})$ is broken! Surviving historical keys $\mathbf{k}_n$ were cached <em>after</em> multiplying by original rotation $\mathbf{R}(n)$ ($n \ge N_{\mathrm{keep}} + N_{\mathrm{disc}}$). If incoming queries rotate by compacted index $m' = m - N_{\mathrm{disc}}$ via $\mathbf{R}(m')$ while surviving keys keep old angles $n$, their inner product suffers a phantom <strong>$N_{\mathrm{disc}}$-token RoPE phase hole</strong>!</li>
+<li><strong>Critical geometric step — RoPE suffix shifting</strong>: Simply erasing slots $[N_{\mathrm{keep}}, N_{\mathrm{keep}} + N_{\mathrm{disc}})$ is broken. Surviving historical keys $\mathbf{k}_n$ were cached <em>after</em> multiplying by original rotation $\mathbf{R}(n)$ ($n \ge N_{\mathrm{keep}} + N_{\mathrm{disc}}$). If incoming queries rotate by compacted index $m' = m - N_{\mathrm{disc}}$ via $\mathbf{R}(m')$ while surviving keys keep old angles $n$, their inner product suffers a phantom <strong>$N_{\mathrm{disc}}$-token RoPE phase hole</strong>.</li>
 </ul>
-<p>Using 2D rotation orthogonality $\mathbf{R}(\theta_1)^\top \mathbf{R}(\theta_2) = \mathbf{R}(\theta_2 - \theta_1)$ (Chapter 0 <code>§0.2.5</code>), left-multiplying every surviving suffix key by inverse rotation $\mathbf{R}(-N_{\mathrm{disc}})$ (the <code>llama.cpp</code> position shift by $-N_{\mathrm{disc}}$) preserves exact relative-position inner products between shifted query $m' = m - N_{\mathrm{disc}}$ and shifted key $n' = n - N_{\mathrm{disc}}$:</p>
+<p>Using 2D rotation orthogonality $\mathbf{R}(\theta_1)^\top \mathbf{R}(\theta_2) = \mathbf{R}(\theta_2 - \theta_1)$ (Chapter 0 §0.2.5), left-multiplying every surviving suffix key by inverse rotation $\mathbf{R}(-N_{\mathrm{disc}})$ (the <code>llama.cpp</code> position shift by $-N_{\mathrm{disc}}$) preserves exact relative-position inner products between shifted query $m' = m - N_{\mathrm{disc}}$ and shifted key $n' = n - N_{\mathrm{disc}}$:</p>
 <p id="eq-12-23" class="equation-anchor">$$\begin{aligned}
 \bigl\langle \mathbf{R}(m - N_{\mathrm{disc}})\mathbf{q},\; \mathbf{R}(n - N_{\mathrm{disc}})\mathbf{k} \bigr\rangle
 &= \mathbf{q}^\top \mathbf{R}(m - N_{\mathrm{disc}})^\top \mathbf{R}(n - N_{\mathrm{disc}})\,\mathbf{k} \\
@@ -877,21 +966,30 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 &= \mathbf{q}^\top \mathbf{R}(n - m)\,\mathbf{k} = \bigl\langle \mathbf{R}(m)\mathbf{q},\; \mathbf{R}(n)\mathbf{k} \bigr\rangle
 \end{aligned} \tag{12-23}$$</p>
 <p><strong>Degenerate Limit and Numerical Verification (<code>E12-17</code>)</strong>: Feeding 45 real-time 1-second multimodal units (100 tokens each) into a sliding window ($N_{\mathrm{keep}} = 256, H_{\mathrm{hi}} = 4000, H_{\mathrm{lo}} = 3500$) triggers exactly <strong>2 hysteresis evictions</strong>, discards <code>1200</code> expired tokens, and stabilizes at $n_{\mathrm{past}} = \mathbf{3556}$ while tracking a global offset of <code>1200</code>.</p>
-<p>Testing 64-dim random query/key dot products via Chapter 0's <code>rope_1d</code> at $m = 3850, n = 3610, N_{\mathrm{disc}} = 600$ confirms that suffix shifting per <a class="eq-ref" href="#eq-12-23">Eq. (12-23)</a> preserves inner products within <strong><code>4.09e-13</code></strong>. Omitting the shift induces a <strong><code>2.6508</code></strong> phase-hole error—rapidly causing babbling or repetition loops in long conversations.</p>
+<p>Testing 64-dim random query/key dot products via Chapter 0's 1D RoPE rotation at $m = 3850, n = 3610, N_{\mathrm{disc}} = 600$ confirms that suffix shifting per <a class="eq-ref" href="#eq-12-23">Eq. (12-23)</a> preserves inner products within <strong><code>4.09e-13</code></strong>. Omitting the shift induces a <strong><code>2.6508</code></strong> phase-hole error—rapidly causing babbling or repetition loops in long conversations.</p>
 <figure id="fig-127" class="book-figure"><a class="figure-original" href="../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png" title="Open full-size figure"><img alt="Figure 127: Conceptual Diagram of llama.cpp-omni Five-GGUF Split, Three-Thread Async Queues, and 4000/3500 Sliding KV + RoPE Suffix Shifting" src="../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png" /></a><figcaption>Figure 127: Conceptual Diagram of llama.cpp-omni Five-GGUF Split, Three-Thread Async Queues, and 4000/3500 Sliding KV + RoPE Suffix Shifting</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-127">Figure 127</a></strong> left to right: five-GGUF heterogeneous quantization, three-thread decoupled queues, and <code>4000/3500</code> watermark RoPE shifting work together to enable indefinite full-duplex dialogue on consumer devices. In <code>E12-18</code>, for per-turn stage times of <code>240 ms</code> (LLM), <code>140 ms</code> (TTS), and <code>110 ms</code> (Token2Wav), serial execution takes <code>490 ms</code>, whereas three-thread pipelining per <a class="eq-ref" href="#eq-12-22">Eq. (12-22)</a> overlaps stages down to the <code>240 ms</code> bottleneck—a <strong><code>2.042×</code></strong> steady-state speedup.</p>
 <h3 id="sec-12-5-2">12.5.2 Mobile, Desktop, and Browser On-Device Ecosystem Landscape</h3>
 <p>Beyond <code>llama.cpp-omni</code>, the 2025–2026 edge speech and omni deployment stack spans smartphones, desktops, embedded boards, and web browsers:</p>
 <ol>
-<li><strong>Google Gemma 3n &amp; Gemma 4 + LiteRT (formerly TFLite)</strong>: Smartphone multimodal benchmarks. <strong>Gemma 3n</strong> (E2B: ~5B total / 2B active; E4B: ~8B total / 4B active) integrates a USM audio encoder (~<code>390 MB</code> on disk) and MobileNet-v5 vision branch, using <strong>MatFormer</strong> elastic sub-networks and <strong>Per-Layer Embeddings (PLE) CPU RAM offload</strong> to keep bulky vocabulary tables out of scarce GPU/NPU active memory, running offline in <strong><code>1.5–3.0 GiB</code> active RAM</strong> (<code>E12-18</code> accounts <code>2.726 GiB</code> active for E4B). On flagship Android phones (LiteRT-LM INT4), text TTFT reaches <code>8.3 ms</code> (TPU) / <code>25.9–27.1 ms</code> (GPU/CPU) with <code>49–350 ms</code> end-to-end multimodal latency. Crucially, the 2026 successor <strong>Gemma 4</strong> (<code>arXiv:2607.02770</code>) moved to permissive <strong>Apache-2.0</strong>, removing commercial edge licensing friction.</li>
-<li><strong><code>mlx-audio</code>, <code>moshi-mlx</code>, and Rust Candle (Apple Silicon ecosystem)</strong>: Unified memory eliminates CPU↔GPU copy stalls across multi-stage audio pipelines. <code>mlx-audio</code> exposes unified local STT/TTS/S2S APIs on macOS, while Kyutai's native <strong><code>moshi-mlx</code></strong> (4-bit/8-bit, e.g., <code>moshiko-mlx-q4</code>) and GIL-free <strong>Rust Candle</strong> Metal runtimes run real-time full-duplex Moshi locally on MacBook Pro M3 (with 200 ms end-to-end latency measured on single L4).</li>
+<li><strong>Google Gemma 3n &amp; Gemma 4 + LiteRT (formerly TFLite)</strong>: Smartphone multimodal benchmarks. <strong>Gemma 3n</strong> (E2B: ~5B total / 2B active; E4B: ~8B total / 4B active) integrates a USM audio encoder (~<code>372 MiB</code>, <code>390 MB</code> decimal) and MobileNet-v5 vision branch, using <strong>MatFormer</strong> elastic sub-networks and <strong>Per-Layer Embeddings (PLE) CPU RAM offload</strong> to run offline in <strong><code>1.5–3.0 GiB</code> active RAM</strong> (<code>E12-18</code> accounts <code>2.726 GiB</code> for E4B). On flagship Android phones (LiteRT-LM INT4), text TTFT reaches <code>8.3 ms</code> (TPU) / <code>25.9–27.1 ms</code> (GPU/CPU) with <code>49–350 ms</code> end-to-end latency. The 2026 successor <strong>Gemma 4</strong> (<code>arXiv:2607.02770</code>) moved to <strong>Apache-2.0</strong>, with one critical modality boundary: <strong>only <code>E2B</code>, <code>E4B</code>, and <code>12B Unified</code> support native audio</strong> (<code>26B-A4B</code> and <code>31B</code> are vision+text only). For ANE efficiency comparisons, <strong>Apple AFM 2025</strong> (<code>arXiv:2507.13575</code>) documents cross-layer KV sharing and 2-bit QAT on ~3B on-device text+vision models (note that <code>2507.13575</code> does not disclose a native end-to-end speech codec).</li>
+<li><strong><code>whisper.cpp</code>, <code>llama.cpp</code> (<code>libmtmd</code>), <code>faster-whisper</code>, and <code>mlx-audio</code></strong>: Four workhorse runtimes spanning laptops, edge servers, and Apple Silicon. <strong><code>whisper.cpp</code></strong> (MIT) runs quantized Whisper in zero-dependency C/C++ across CPU, Metal, CUDA, and CoreML; upstream <strong><code>llama.cpp</code> (<code>libmtmd</code>)</strong> (MIT) unifies C/C++ audio/image adapters with GGUF decoding; <strong><code>faster-whisper</code></strong> (MIT) leverages CTranslate2 INT8 batching as the default high-throughput Whisper server/edge engine. On Apple Silicon, unified memory removes CPU↔GPU copy stalls for <strong><code>mlx-audio</code></strong> (unified local STT/TTS/S2S), Kyutai's native <strong><code>moshi-mlx</code></strong> (<code>moshiko-mlx-q4</code>), and GIL-free <strong>Rust Candle</strong>, running real-time full-duplex Moshi locally on MacBook Pro M3.</li>
 <li><strong><code>sherpa-onnx</code> (cross-platform zero-GPU voice Swiss Army knife)</strong>: Built on C++ ONNX Runtime with 12+ language bindings, covering Zipformer / Whisper / SenseVoice / Parakeet streaming ASR, VITS / Piper / Kokoro TTS, Silero VAD, and speaker diarization across Android, iOS, HarmonyOS, Raspberry Pi, RISC-V, and Ascend/Rockchip/Axera edge NPUs.</li>
 <li><strong>ExecuTorch, Alibaba MNN, and WebGPU / Transformers.js</strong>:
    - <strong>ExecuTorch</strong> (PyTorch's official edge runtime targeting XNNPACK / CoreML / Vulkan / Qualcomm QNN) ships official mobile runners for Whisper, Gemma 3n, Voxtral, and Parakeet.
    - <strong>Alibaba MNN</strong> (<code>MNN-LLM / MNN-Chat</code>) runs Qwen2.5-Omni (3B/7B), Qwen3-Omni, Qwen2-Audio, CosyVoice, and offline digital-human TaoAvatar natively on Android/iOS.
    - <strong>Transformers.js + ONNX Runtime Web + WebGPU</strong> compiles Q8/INT8 ONNX models to browser WebGPU compute shaders (falling back to WASM), combining Web Audio API and IndexedDB caching for zero-server, privacy-preserving browser voice—running 24 kHz <strong>Kokoro-82M</strong> TTS and KV-cached <strong>Moonshine</strong> streaming ASR directly inside a tab.</li>
-<li><strong>Ultra-lightweight dedicated edge voice anchors</strong>: When full LLM reasoning is unnecessary, compact task models shine. For TTS: <strong>Kokoro-82M</strong> (StyleTTS2 + iSTFTNet, A100 RTF <code>~0.03</code>), <strong>Supertonic 3</strong> (99M G2P-free flow matching, <strong><code>167×</code></strong> real time on M4 Pro), <strong>Kyutai Pocket-TTS</strong> (100M continuous CALM+LSD, <strong><code>6×</code></strong> real time / <code>~200 ms</code> TTFA on 2 M4 CPU cores), and <strong>KittenTTS</strong> (7M Pico running real-time on one mobile CPU core in 40–50 MB RAM). For ASR: <strong>Moonshine Tiny</strong> (27M, ditching Whisper's 30 s zero-padding for <code>~50 ms</code> edge TTFT and <code>5×</code> less compute on 10 s clips), <strong>SenseVoice-Small</strong> (234M non-autoregressive, <strong><code>299×–382× RTFx</code></strong> on Apple ANE/GPU), and <strong>Parakeet-TDT-0.6B</strong> (160 ms native streaming).</li>
+<li><strong>Ultra-lightweight edge voice, omni, and audio-generation anchors</strong>: Compact specialists shine on tight hardware. For TTS: <strong>Kokoro-82M</strong> (Apache-2.0, StyleTTS2 + iSTFTNet, A100 RTF <code>~0.03</code>), <strong>Supertonic-3</strong> (<code>arXiv:2503.23108</code>, 99M G2P-free flow matching, <strong><code>167×</code></strong> real time on M4 Pro), <strong>Kyutai Pocket-TTS</strong> (100M continuous CALM+LSD, <strong><code>6×</code></strong> real time / <code>~200 ms</code> TTFA on 2 M4 CPU cores), and <strong>KittenTTS v2</strong> (7M Pico running real time on one mobile CPU core in <code>38–48 MiB</code> RAM). For ASR: <strong>Moonshine Tiny</strong> (27M, ditching Whisper's 30 s zero-padding for <code>~50 ms</code> edge TTFT and <code>5×</code> less compute on 10 s clips), <strong>SenseVoice-Small</strong> (234M non-AR, <strong><code>299×–382× RTFx</code></strong> on Apple ANE/GPU), and <strong>Parakeet-TDT-0.6B</strong> (160 ms streaming). Edge audio generation and compact omni stacks further include <strong>Stable Audio Open Small</strong> (341M Arm-optimized mobile audio generator) and <strong>Liquid AI LFM2 / LFM3-Audio</strong> (hybrid low-latency edge audio models).</li>
 </ol>
+<blockquote>
+<p><strong>Four-Layer Edge &amp; Serving Commercial License Warnings (Full <code>L01–L25</code> Audit in <a href="13_evaluation-benchmarks-selection.html#sec-13-5">Chapter 13 §13.5</a>)</strong></p>
+<ul>
+<li><strong><code>Higgs Audio v2 / v3</code> (<code>L16</code>)</strong>: v2 Community License caps commercial use at <code>≤100k</code> AAU alongside Llama 3 terms; v3 weights are Research &amp; Non-Commercial (with an attribution-only Creator Use Grant), so commercial APIs or embedded products require a paid license.</li>
+<li><strong><code>KittenTTS v2</code> &amp; <code>Supertonic-3</code> (<code>L22</code>)</strong>: Despite Apache-2.0 and MIT code, <code>KittenTTS v2</code> weights carry the <strong>Stellon Labs Community License</strong> and <code>Supertonic-3</code> weights carry use-restricted <strong>BigScience Open RAIL-M</strong>.</li>
+<li><strong><code>Kyutai Pocket-TTS</code> (<code>L22</code> / <code>L13</code>)</strong>: MIT code with <strong>gated <code>CC-BY-4.0</code></strong> weights—requires <code>HF_TOKEN</code> acceptance and attribution, yet remains commercially usable (not NC).</li>
+<li><strong><code>Liquid AI LFM2 / 3-Audio</code> (<code>L15</code>) &amp; <code>Stable Audio Open Small</code> (<code>L17</code>)</strong>: Both enforce strict revenue ceilings—<code>LFM Open License v1.0</code> allows free commercial use only up to <strong><code>≤$10M USD</code></strong> annual revenue, while Stability AI Community License caps free commercial use at <strong><code>&lt;$1M ARR</code></strong>.</li>
+</ul>
+</blockquote>
 <h3 id="sec-12-5-3">12.5.3 Heterogeneous Edge Silicon Deployment Realities and Engineering Constraints</h3>
 <p>Edge deployment succeeds or fails on hardware-algorithm alignment. The table below summarizes real bottlenecks and mitigations across the three primary edge accelerator platforms:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Edge Hardware Platform / Primary Software Stack)"><table>
@@ -925,7 +1023,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </tbody>
 </table></div>
 <figure id="fig-64" class="book-figure"><a class="figure-original" href="../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png" title="Open full-size figure"><img alt="Figure 64: On-Device and Edge Omni Deployment Landscape — Memory Footprint vs. First-Audio Latency (llama.cpp-omni, Gemma 3n LiteRT, Moshi MLX, T-Mimi)" src="../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png" /></a><figcaption>Figure 64: On-Device and Edge Omni Deployment Landscape — Memory Footprint vs. First-Audio Latency (llama.cpp-omni, Gemma 3n LiteRT, Moshi MLX, T-Mimi)</figcaption></figure>
-<p>Use <strong><a class="fig-ref" href="#fig-64">Figure 64</a></strong> to anchor product hardware tiers along memory (horizontal) and TTFA (vertical): spanning from the 68.7 MB <code>T-Mimi</code> mobile codec and 1.5–3 GiB <code>Gemma 3n LiteRT</code> up to 9–11 GiB <code>llama.cpp-omni</code> 9B full-duplex.</p>
+<p>Use <strong><a class="fig-ref" href="#fig-64">Figure 64</a></strong> to anchor product hardware tiers along memory (horizontal) and TTFA (vertical): spanning from the <code>65.5 MiB</code> (<code>0.0640 GiB</code>; <code>68.7 MB</code> decimal) <code>T-Mimi</code> mobile codec and 1.5–3 GiB <code>Gemma 3n LiteRT</code> up to 9–11 GiB <code>llama.cpp-omni</code> 9B full-duplex.</p>
+<p>For runnable end-to-end quantized serving recipes—covering <code>vLLM-Omni</code> FP8 with Prometheus TTFA alerts, <code>SGLang-Omni</code> RadixAttention FP8, <code>llama.cpp-omni</code> 5-GGUF, and <code>sherpa-onnx</code> CPU fallback—proceed to Layer-2 Capstone <a href="research/07_capstone_voice_agent_and_omni_sft.html"><strong>Handbook 07 (HB-07), Workshop 2 §3.4</strong></a>.</p>
 <hr />
 <h2 id="sec-12-6">12.6 Failure Boundaries, 8 Deterministic Listening Audios, and 18 Zero-GPU Exercises (E12-01 – E12-18)</h2>
 <h3 id="sec-12-6-1">12.6.1 Chapter-Wide Failure-Boundary Ledger</h3>
@@ -948,7 +1047,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </tr>
 <tr>
 <td><strong>Serial Single-GPU Co-Location or Imbalanced SM Split</strong></td>
-<td>Ultra-low concurrency ($C = 1\text{--}2$) lab tests</td>
+<td>Ultra-low concurrency ($C = 1\text{–}2$) lab tests</td>
 <td>Serial LM + vocoder sharing halves p99 goodput under HoL blocking at high concurrency; starving the Codec partition (e.g., <code>116/16 SM</code>) triggers vocoder starvation</td>
 <td>Use <code>vLLM-Omni</code> / <code>SGLang-Omni</code> cross-GPU disaggregation for large clusters; use <code>VoxServe</code> balanced SM splits (e.g., <code>100/32 SM</code>) + full-GPU urgent preemption on single GPUs</td>
 </tr>
@@ -967,7 +1066,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <tr>
 <td><strong>Unshifted Sliding KV &amp; Blind ANE 4-bit Offload</strong></td>
 <td>Very short single-turn prompts or pure CPU/Metal runs</td>
-<td>Evicting old KV blocks without <code>-N_disc</code> suffix shifting creates a RoPE phase hole causing repetition collapse; Apple ANE silently falls back to GPU on INT4 weights</td>
+<td>Evicting old KV blocks without $-N_{\mathrm{disc}}$ suffix shifting creates a RoPE phase hole causing repetition collapse; Apple ANE silently falls back to GPU on INT4 weights</td>
 <td>Use <code>4000/3500</code> hysteresis eviction + synchronized RoPE suffix left-shift; keep ANE offloads in FP16/INT8 and explicitly partition STFT/Mel off Qualcomm NPU</td>
 </tr>
 </tbody>
@@ -985,22 +1084,22 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </thead>
 <tbody>
 <tr>
-<td><strong>Group A · Vocoder Quantization Cliff</strong> (shared gain <code>1.0245</code>)</td>
+<td><strong>Group A · Vocoder Quantization Cliff</strong> (shared gain <code>1.0482</code>)</td>
 <td><a href="../codes/chapters/ch12/audio/ch12_ref_fp32_speech.wav">ch12_ref_fp32_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_ref_fp32_speech.wav" src="../codes/chapters/ch12/audio/ch12_ref_fp32_speech.wav">Use the WAV link above to download.</audio></td>
-<td>$-15.034$ / $-2.643$</td>
+<td>$-14.836$ / $-2.445$</td>
 <td>Clean FP32 reference speech: crisp fundamental harmonics and clean 4.3–5.7 kHz fricatives</td>
 </tr>
 <tr>
-<td><strong>Group A · Vocoder Quantization Cliff</strong> (shared gain <code>1.0245</code>)</td>
+<td><strong>Group A · Vocoder Quantization Cliff</strong> (shared gain <code>1.0482</code>)</td>
 <td><a href="../codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav">ch12_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio></td>
-<td>$-15.023$ / $-2.613$</td>
+<td>$-14.824$ / $-2.414$</td>
 <td><code>T-Mimi</code> mixed precision (inner INT8 + waveform-adjacent FP32 tail): SI-SDR <strong><code>38.63 dB</code></strong>, HF spurs <code>-10.66 dB</code>, smooth and natural</td>
 </tr>
 <tr>
-<td><strong>Group A · Vocoder Quantization Cliff</strong> (shared gain <code>1.0245</code>)</td>
+<td><strong>Group A · Vocoder Quantization Cliff</strong> (shared gain <code>1.0482</code>)</td>
 <td><a href="../codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav">ch12_vocoder_full_int4_buzz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio></td>
-<td>$-14.874$ / $-1.412$</td>
-<td>Naive full-INT4 vocoder (Snake periodic activation + polyphase upsampling): SI-SDR plunges to <strong><code>9.89 dB</code></strong>, HF spurs surge to <strong><code>+18.10 dB</code></strong>, harsh metallic buzz</td>
+<td>$-14.534$ / $-1.412$</td>
+<td>Naive full-INT4 vocoder (Snake periodic activation + polyphase upsampling): SI-SDR plunges to <strong><code>10.10 dB</code></strong>, HF spurs surge to <strong><code>+17.87 dB</code></strong>, harsh metallic buzz</td>
 </tr>
 <tr>
 <td><strong>Group B · Encoder Fricative Degradation</strong> (shared gain <code>0.9892</code>)</td>
@@ -1063,7 +1162,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 </table></div>
 <p><a id="e12-01"></a></p>
 <h4 id="e12-01-heading">E12-01: Prefill vs. Decode Roofline Intensity and H100 Ridge Points</h4>
-<p>An H100 SXM offers $3.35\ \mathrm{TB/s}$ HBM3 bandwidth with $989\ \mathrm{TFLOPS}$ dense FP16 and $1979\ \mathrm{TFLOPS}$ FP8 peak compute. Using <a class="eq-ref" href="#eq-12-1">Eqs. (12-1)</a> and <code>(12-2)</code>, compute both hardware ridge points $I^*$, then evaluate arithmetic intensity, Tensor Core utilization, and regime for a $4096 \times 4096$ FP16 linear projection under single-stream decode ($B=1, T=1$), batched decode ($B=32, T=1$), and prefill ($B=1, S=2048$).</p>
+<p>An H100 SXM offers $3.35\ \mathrm{TB/s}$ HBM3 bandwidth with $989\ \mathrm{TFLOPS}$ dense FP16 and $1979\ \mathrm{TFLOPS}$ FP8 peak compute. Using Eqs. <a class="eq-ref" href="#eq-12-1">(12-1)</a> and <a class="eq-ref" href="#eq-12-2">(12-2)</a>, compute both hardware ridge points $I^*$, then evaluate arithmetic intensity, Tensor Core utilization, and regime for a $4096 \times 4096$ FP16 linear projection under single-stream decode ($B=1, T=1$), batched decode ($B=32, T=1$), and prefill ($B=1, S=2048$).</p>
 <p><strong>Reference Answer</strong>: Applying <a class="eq-ref" href="#eq-12-1">Eq. (12-1)</a> $I^* = P_{\max} / B_{\mathrm{HBM}}$ yields:</p>
 <ul>
 <li><strong>FP16 ridge point</strong>: $989 / 3.35 = 295.22\ \mathrm{FLOP/B}$.</li>
@@ -1107,7 +1206,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <p><strong>Engineering Takeaway</strong>: Single-stream voice decode uses under $0.4\%$ of an H100's compute; scaling throughput demands continuous batching and lower-bit weight compression to relieve HBM bandwidth.</p>
 <p><a id="e12-02"></a></p>
 <h4 id="e12-02-heading">E12-02: HBM3 Bandwidth Concurrency Ceiling on a Single H100</h4>
-<p>A 32-layer, 8-KV-head ($d_h = 128$) backbone runs on one H100 ($3.35\ \mathrm{TB/s}$, effective bandwidth utilization $\eta_{\mathrm{bw}} = 0.75$). Compute per-token FP16 KV memory, then apply <a class="eq-ref" href="#eq-12-3">Eq. (12-3)</a> over 10-minute audio conversations to determine single-stream ($C=1$) step time and real-time concurrency ceiling $C_{\max}$ for:</p>
+<p>A 32-layer, 8-KV-head ($d_k = 128$) backbone runs on one H100 ($3.35\ \mathrm{TB/s}$, effective bandwidth utilization $\eta_{\mathrm{bw}} = 0.75$). Compute per-token FP16 KV memory, then apply <a class="eq-ref" href="#eq-12-3">Eq. (12-3)</a> over 10-minute audio conversations to determine single-stream ($C=1$) step time and real-time concurrency ceiling $C_{\max}$ for:</p>
 <ol>
 <li>7.6B dense FP16 at $12.5\ \mathrm{Hz}$ ($S = 8192$ tokens);</li>
 <li>3.3B active MoE FP8 with FP8 KV at $12.5\ \mathrm{Hz}$ ($S = 8192$ tokens);</li>
@@ -1148,10 +1247,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <p><strong>Engineering Takeaway</strong>: Low-rate audio codecs ($12.5\ \mathrm{Hz}$), sparse MoE activation, and FP8 KV compression together multiply single-GPU voice concurrency by nearly two orders of magnitude.</p>
 <p><a id="e12-03"></a></p>
 <h4 id="e12-03-heading">E12-03: Dual-Stream Thinker–Talker Binary Memory Ledger and Context Tax</h4>
-<p>Audit an edge 9B omni stack in binary <code>MiB</code>/<code>GiB</code> using <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a>: 8B <code>Q4_K_M</code> Thinker ($0.56\ \mathrm{B/param}$) plus FP16 Talker (0.35B), Encoder (0.45B), and Vocoder (0.20B); Thinker KV at 36L/8 KV/$d_h=128$/$S=8192$ and Talker KV at 20L/4 KV/$d_h=64$/$S=2048$ (both FP16), plus $2560\ \mathrm{MiB}$ runtime buffers. Also verify 10-minute audio token counts at $12.5\ \mathrm{Hz}$ simplex, $12.5\ \mathrm{Hz}$ duplex, and $50\ \mathrm{Hz}$ simplex.</p>
+<p>Audit an edge 9B omni stack in binary <code>MiB</code>/<code>GiB</code> using <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a>: 8B <code>Q4_K_M</code> Thinker ($0.56\ \mathrm{B/param}$) plus FP16 Talker (0.35B), Encoder (0.45B), and Vocoder (0.20B); Thinker KV at 36L/8 KV/$d_k=128$/$S=8192$ and Talker KV at 20L/4 KV/$d_k=64$/$S=2048$ (both FP16), plus $2560\ \mathrm{MiB}$ runtime buffers. Also verify 10-minute audio token counts at $12.5\ \mathrm{Hz}$ simplex, $12.5\ \mathrm{Hz}$ duplex, and $50\ \mathrm{Hz}$ simplex.</p>
 <p><strong>Reference Answer</strong>: Summing weights, dual-stream KV caches, and runtime buffers yields:</p>
 <ul>
-<li><strong>Total weights</strong>: Thinker $4.48\ \mathrm{GB}$ plus the three FP16 modules $2.00\ \mathrm{GB}$ equals $6.48\ \mathrm{GB} = 6.035\ \mathrm{GiB}$; the vocoder ($0.40\ \mathrm{GB}$) represents just $6.17\%$ of total weight memory.</li>
+<li><strong>Total weights</strong>: Thinker $4.172\ \mathrm{GiB}$ ($4.48\ \mathrm{GB}$ decimal) plus the three FP16 modules $1.863\ \mathrm{GiB}$ ($2.00\ \mathrm{GB}$ decimal) equals $6.035\ \mathrm{GiB}$ ($6.48\ \mathrm{GB}$ decimal); the vocoder ($0.373\ \mathrm{GiB}$) represents just $6.17\%$ of total weight memory.</li>
 <li><strong>Dual-stream KV</strong>: Thinker KV equals $1152.0\ \mathrm{MiB}$ (exact agreement, $0.0$ error, with the Chapter 0 KV-cache formula) and Talker KV equals $40.0\ \mathrm{MiB}$.</li>
 <li><strong>Total runtime memory</strong>: $6.035 + 1.164 + 2.500 = 9.699\ \mathrm{GiB}$, fitting comfortably inside $12\ \mathrm{GiB}$ edge unified memory.</li>
 </ul>
@@ -1164,8 +1263,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L^{(\cdot)}\, B\, H_{\mathrm{kv}}^{(\cdot)}\, d
 <p>Across the eight chunks (mean $73.0\ \mathrm{ms}$), hop-normalized $\mathrm{RTF} = 73.0 / 80.0 = 0.9125$ ($\mathrm{RTFx} = 1.096$) with jitter MAD $20.408\ \mathrm{ms}$. Despite $\mathrm{RTF} \lt  1$, the $146\ \mathrm{ms}$ spike on chunk 4 causes <strong>$3$ stalls</strong> at zero jitter buffer (max lateness $40.0\ \mathrm{ms}$); a $45\ \mathrm{ms}$ buffer eliminates all stalls ($0$).</p>
 <p>By <a class="eq-ref" href="#eq-12-6">Eq. (12-6)</a> (verification step cost $1 + 4\times 0.12 = 1.48$):</p>
 <ul>
-<li><strong>Exact token match ($\alpha = 0.35$)</strong>: Expected accepted tokens $1.531$ yield only $1.034\times$ speedup.</li>
-<li><strong>ASG perceptual match ($\alpha = 0.78$)</strong>: Expected accepted tokens $3.233$ lift effective speedup to $2.185\times$.</li>
+<li><strong>Exact token match ($\alpha = 0.35$)</strong>: Expected accepted tokens $(1 - 0.35^5)/0.65 = 1.531$ yield only $1.531 / 1.48 = 1.034\times$ speedup.</li>
+<li><strong>ASG perceptual match ($\alpha = 0.78$)</strong>: Expected accepted tokens $(1 - 0.78^5)/0.22 = 3.233$ lift effective speedup to $3.233 / 1.48 = 2.185\times$.</li>
 </ul>
 <p><strong>Engineering Takeaway</strong>: Benchmark streaming audio on true PCM arrival plus bounded jitter stalls, and use perceptual equivalence classes (ASG) to unlock $>2\times$ speculative codec acceleration.</p>
 <p><a id="e12-05"></a></p>
@@ -1186,13 +1285,13 @@ $$</p>
 <p><a id="e12-06"></a></p>
 <h4 id="e12-06-heading">E12-06: <code>VoxServe</code> 132-SM Spatial Partitioning and Three-Lane SLO Goodput</h4>
 <p>On a single 132-SM H100 running SpeechLM decode ($\beta_{\mathrm{LM}} = 0.55$) alongside a streaming codec ($\beta_{\mathrm{cod}} = 0.82$) under a $200\ \mathrm{ms}$ TTFA SLO, evaluate <a class="eq-ref" href="#eq-12-8">Eq. (12-8)</a> across four configurations at $90\%$ and $99\%$ SLO compliance: unpartitioned serial (<code>132/0</code>), imbalanced (<code>116/16</code>), balanced with async host loop (<code>100/32</code>), and balanced with synchronous host loop (<code>100/32</code>).</p>
-<p><strong>Reference Answer</strong>: Single-GPU SLO goodput separates sharply across partitioning and host-scheduling choices:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Single-GPU SM Split &amp; Host Loop / SLO Goodput)"><table>
+<p><strong>Reference Answer</strong>: Evaluating the local <a class="eq-ref" href="#eq-12-8">Eq. (12-8)</a> analytical toy model separates single-GPU SLO goodput sharply across partitioning and host-scheduling choices:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Single-GPU SM Split &amp; Host Loop / SLO Goodput (Model))"><table>
 <thead>
 <tr>
 <th scope="col">Single-GPU SM Split &amp; Host Loop</th>
-<th scope="col" style="text-align: right;">$90\%$ SLO Goodput</th>
-<th scope="col" style="text-align: right;">$99\%$ SLO Goodput</th>
+<th scope="col" style="text-align: right;">$90\%$ SLO Goodput (Model)</th>
+<th scope="col" style="text-align: right;">$99\%$ SLO Goodput (Model)</th>
 <th scope="col">Primary Bottleneck</th>
 </tr>
 </thead>
@@ -1201,7 +1300,7 @@ $$</p>
 <td><strong>Unpartitioned serial (<code>132/0</code>)</strong></td>
 <td style="text-align: right;">$42.00\ \mathrm{req/s}$</td>
 <td style="text-align: right;">$30.24\ \mathrm{req/s}$</td>
-<td>Serialization HoL crushes <code>P99</code></td>
+<td>Serialization HoL degrades <code>P99</code></td>
 </tr>
 <tr>
 <td><strong>Imbalanced split (<code>116/16</code>)</strong></td>
@@ -1223,11 +1322,11 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Balanced <code>100/32 SM</code> partitioning with three-lane urgency preemption and an async host loop boosts strict $99\%$ SLO goodput by $47.3\%$ over serialized execution.</p>
+<p>Under this analytical toy model, balanced <code>100/32 SM</code> partitioning with three-lane urgency preemption and an async host loop boosts strict $99\%$ SLO goodput by $47.3\%$ over serialized execution. For reference, <code>arXiv:2602.00269</code>'s H100 hardware measurements are <code>48 / 44</code> (balanced), <code>42</code> (unpartitioned), <code>34</code> (<code>116/16</code> starved), and <code>38 / 30 req/s</code> (sync host), matching the exact same ranking and bottleneck regime.</p>
 <p><strong>Engineering Takeaway</strong>: Reserving roughly one quarter of GPU SMs for compute-bound audio decoding while eliminating host-sync stalls unlocks dramatic <code>P99</code> goodput gains on single-GPU servers.</p>
 <p><a id="e12-07"></a></p>
 <h4 id="e12-07-heading">E12-07: Uniform Quantization and Per-Channel Outlier Rescue</h4>
-<p>Verify three foundational quantization laws using <a class="eq-ref" href="#eq-12-9">Eqs. (12-9)</a>–<code>(12-11)</code>:</p>
+<p>Verify three foundational quantization laws using Eqs. <a class="eq-ref" href="#eq-12-9">(12-9)</a>–<a class="eq-ref" href="#eq-12-11">(12-11)</a>:</p>
 <ol>
 <li>Symmetric INT8 and INT4 SQNR on a 4096-sample sinusoid compared against Chapter 0's theoretical PCM law $6.02 B + 1.76\ \mathrm{dB}$;</li>
 <li>Symmetric vs. asymmetric INT4 SQNR on 2048 positive-skewed ReLU activations;</li>
@@ -1308,7 +1407,7 @@ $$</p>
 <p><strong>Engineering Takeaway</strong>: Under the second subsystem law, audio encoders tolerate 4-bit per-channel weights (<code>W4A8</code>), yet must keep activations at 8-bit to protect noisy-speech consonant fidelity.</p>
 <p><a id="e12-10"></a></p>
 <h4 id="e12-10-heading">E12-10: Subsystem III — Vocoder Full-INT4 Snake Cliff vs. <code>T-Mimi</code></h4>
-<p>On a polyphase upsampling + periodic <code>Snake</code> ($\alpha = 5.0$, Eq. <code>12-13</code>) toy vocoder, compare three bit configurations on SI-SDR and high-frequency buzz ($> 3.5\ \mathrm{kHz}$): inner INT8 + FP32 tail, uniform INT8, and uniform INT4. Also verify Meta <code>T-Mimi</code>'s Galaxy S22 RTF and speedup over CNN-Mimi ($4.4\ \mathrm{ms}$ vs. $42.1\ \mathrm{ms}$ per $80\ \mathrm{ms}$ frame).</p>
+<p>On a polyphase upsampling + periodic <code>Snake</code> ($\alpha = 5.0$, <a class="eq-ref" href="#eq-12-13">Eq. (12-13)</a>) toy vocoder, compare three bit configurations on SI-SDR and high-frequency buzz ($> 3.5\ \mathrm{kHz}$): inner INT8 + FP32 tail, uniform INT8, and uniform INT4. Also verify Meta <code>T-Mimi</code>'s Galaxy S22 RTF and speedup over CNN-Mimi ($4.4\ \mathrm{ms}$ vs. $42.1\ \mathrm{ms}$ per $80\ \mathrm{ms}$ frame).</p>
 <p><strong>Reference Answer</strong>: By <a class="eq-ref" href="#eq-12-13">Eq. (12-13)</a>, periodic <code>Snake</code> sensitivity plus broken polyphase cancellation turns coarse tail quantization into loud high-frequency metallic buzz:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Vocoder Precision Policy / Reconstructed SI-SDR ())"><table>
 <thead>
@@ -1328,14 +1427,14 @@ $$</p>
 </tr>
 <tr>
 <td><strong>All-INT8 uniform</strong></td>
-<td style="text-align: right;">$22.96\ \mathrm{dB}$</td>
+<td style="text-align: right;">$37.33\ \mathrm{dB}$</td>
 <td style="text-align: right;">—</td>
-<td>Audible high-band grain</td>
+<td>Mild high-band drop ($-4.21\ \mathrm{dB}$ vs. FP32 tail)</td>
 </tr>
 <tr>
 <td><strong>All-INT4 uniform</strong></td>
-<td style="text-align: right;">$11.89\ \mathrm{dB}$</td>
-<td style="text-align: right;"><strong>$+6.89\ \mathrm{dB}$</strong></td>
+<td style="text-align: right;">$12.45\ \mathrm{dB}$</td>
+<td style="text-align: right;"><strong>$+6.37\ \mathrm{dB}$</strong></td>
 <td>Metallic buzz exceeds signal</td>
 </tr>
 </tbody>
@@ -1384,10 +1483,10 @@ $$</p>
 <p><strong>Engineering Takeaway</strong>: Achieving 1–2 step audio generation requires straightening trajectories or learning interval-averaged velocities via distillation, not merely truncating ODE step counts.</p>
 <p><a id="e12-13"></a></p>
 <h4 id="e12-13-heading">E12-13: ★ MeanFlow PDE Identity, Shortcut Consistency, and 1-Step LSD RTFx</h4>
-<p>Continuing <code>E12-12</code>'s spiral flow, verify the MeanFlow PDE identity (Eq. <code>12-17</code>) over $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = (0.25, 0.75)$, Shortcut binary self-consistency (Eq. <code>12-16</code>) at $\delta = 0.5$, and terminal errors for 1-step LSD (Eq. <code>12-18</code>) and 2-step MeanFlow. Finally, with $3.2\ \mathrm{ms}$ per NFE and an $80.0\ \mathrm{ms}$ hop, compare RTF and speedup across 16-step CFG, 2-step distilled, and 1-step LSD regimes.</p>
+<p>Continuing <code>E12-12</code>'s spiral flow, verify the forward lower-endpoint MeanFlow PDE identity (<a class="eq-ref" href="#eq-12-17">Eq. (12-17)</a>) over $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) = (0.25, 0.75)$, Shortcut binary self-consistency (<a class="eq-ref" href="#eq-12-16">Eq. (12-16)</a>) at $\delta = 0.5$, and terminal errors for 1-step LSD (<a class="eq-ref" href="#eq-12-18">Eq. (12-18)</a>) and 2-step MeanFlow. Finally, with $3.2\ \mathrm{ms}$ per NFE and an $80.0\ \mathrm{ms}$ hop, compare RTF and speedup across 16-step CFG, 2-step distilled, and 1-step LSD regimes.</p>
 <p><strong>Reference Answer</strong>: Directly modeling finite-interval average velocities removes discretization curvature error down to floating-point limits:</p>
 <ul>
-<li><strong>MeanFlow PDE residual</strong>: $1.56 \times 10^{-10}$.</li>
+<li><strong>MeanFlow PDE residual</strong>: $6.36 \times 10^{-11}$.</li>
 <li><strong>Shortcut binary consistency error</strong>: Strictly <strong>$0.0$</strong>.</li>
 <li><strong>Terminal jump errors</strong>: 1-step LSD achieves $2.29 \times 10^{-16}$, and 2-step MeanFlow achieves $5.55 \times 10^{-17}$.</li>
 </ul>
@@ -1469,7 +1568,7 @@ $$</p>
 <p>Evaluate both dynamic-compute mechanisms in <a class="eq-ref" href="#eq-12-21">Eq. (12-21)</a>:</p>
 <ol>
 <li>Over 120 streaming frames on a 32-layer model exiting at layer 16 (shallow drift $0.06$, coupling $0.94$, refresh reset $0.08$), compare naive continuous early exit against <code>SPAR-K</code> full-depth refresh every 4 frames on peak drift and compute savings;</li>
-<li>For a 32-layer, 8-KV-head ($d_h = 128$, $S = 16384$, FP16) cache, compute <code>AudioKV</code> compressed memory when 12 shallow layers retain $25\%$ and 20 deep layers retain $60\%$.</li>
+<li>For a 32-layer, 8-KV-head ($d_k = 128$, $S = 16384$, FP16) cache, compute <code>AudioKV</code> compressed memory when 12 shallow layers retain $25\%$ and 20 deep layers retain $60\%$.</li>
 </ol>
 <p><strong>Reference Answer</strong>:</p>
 <ul>
@@ -1479,7 +1578,7 @@ $$</p>
 <p><strong>Engineering Takeaway</strong>: Combining periodic full-depth state recalibration with shallow-heavy, deep-light KV eviction cuts both compute and memory without sacrificing long-form speech coherence.</p>
 <p><a id="e12-17"></a></p>
 <h4 id="e12-17-heading">E12-17: <code>llama.cpp-omni</code> Sliding-Window KV Hysteresis and RoPE Shift Invariance</h4>
-<p>Configure <code>llama.cpp-omni</code> with 256 preserved system tokens, high-water mark $4000$, and low-water mark $3500$. Stream 45 one-second multimodal units ($100$ tokens each) and determine eviction count, total discarded tokens, position offset, and final occupied length $n_{\mathrm{past}}$. Next, test 64-dim RoPE vectors at positions $(3850, 3610)$ shifted left by $-600$ via <a class="eq-ref" href="#eq-12-23">Eq. (12-23)</a>, contrasting shifted invariance error against the unshifted phase-hole error.</p>
+<p>Configure <code>llama.cpp-omni</code> with 256 preserved system tokens, high-water mark $4000$, and low-water mark $3500$. Stream 45 one-second multimodal units ($100$ tokens each: 64 vision + 25 audio + 11 text/control) and determine eviction count, total discarded tokens, position offset, and final occupied length $n_{\mathrm{past}}$. Next, test 64-dim RoPE vectors at positions $(3850, 3610)$ shifted left by $-600$ via <a class="eq-ref" href="#eq-12-23">Eq. (12-23)</a>, contrasting shifted invariance error against the unshifted phase-hole error.</p>
 <p><strong>Reference Answer</strong>: Starting from $n_{\mathrm{past}} = 256$ and adding $100$ tokens per unit:</p>
 <ul>
 <li>Unit 38 hits $4056 > 4000$, triggering eviction 1: six oldest non-system units ($600$ tokens) are dropped back to $3456 \le 3500$.</li>
@@ -1492,14 +1591,14 @@ $$</p>
 <p>Audit three edge deployment constraints:</p>
 <ol>
 <li>Token2Wav's $25\ \mathrm{Hz}$ sliding window uses 25 stride tokens plus 3 lookahead tokens; compute total window size and algorithmic lookahead latency;</li>
-<li>Gemma 3n E4B uses Per-Layer Embedding (PLE) offload to hold 4B active INT4 parameters ($0.5\ \mathrm{B/param}$) alongside $390\ \mathrm{MB}$ encoders and $512\ \mathrm{MiB}$ runtime buffers; verify whether active binary RAM stays under $3.0\ \mathrm{GiB}$;</li>
+<li>Gemma 3n E4B uses Per-Layer Embedding (PLE) offload to hold 4B active INT4 parameters ($0.5\ \mathrm{B/param}$) alongside $372\ \mathrm{MiB}$ ($390\ \mathrm{MB}$ decimal) encoders and $512\ \mathrm{MiB}$ runtime buffers; verify whether active binary RAM stays under $3.0\ \mathrm{GiB}$;</li>
 <li>Given per-turn stage times of $240.0\ \mathrm{ms}$ (LLM), $140.0\ \mathrm{ms}$ (TTS), and $110.0\ \mathrm{ms}$ (Token2Wav), compute serialized turn latency, three-thread pipelined bottleneck cadence, and throughput gain via <a class="eq-ref" href="#eq-12-22">Eq. (12-22)</a>.</li>
 </ol>
 <p><strong>Reference Answer</strong>: All three edge budgets check out quantitatively:</p>
 <ul>
 <li><strong>Token2Wav lookahead</strong>: Total window equals $25 + 3 = 28$ tokens (stride $25$). At $25\ \mathrm{Hz}$ ($40\ \mathrm{ms/tok}$), 3 lookahead tokens add $3 \times 40.0 = 120.0\ \mathrm{ms}$ of algorithmic latency.</li>
 <li><strong>Gemma 3n E4B active RAM</strong>: $(4.0\times 10^9 \times 0.5 + 3.9\times 10^8 + 512\times 2^{20}) / 2^{30} = 2.726\ \mathrm{GiB}$, safely inside the $3.0\ \mathrm{GiB}$ smartphone budget.</li>
-<li><strong>Three-thread pipelining (Eq. <code>12-22</code>)</strong>: Serialized execution takes $240.0 + 140.0 + 110.0 = 490.0\ \mathrm{ms}$, whereas overlapping three threads caps steady-state cadence at $\max(240.0, 140.0, 110.0) = 240.0\ \mathrm{ms}$—a <strong>$2.042\times$</strong> throughput gain.</li>
+<li><strong>Three-thread pipelining (<a class="eq-ref" href="#eq-12-22">Eq. (12-22)</a>)</strong>: Serialized execution takes $240.0 + 140.0 + 110.0 = 490.0\ \mathrm{ms}$, whereas overlapping three threads caps steady-state cadence at $\max(240.0, 140.0, 110.0) = 240.0\ \mathrm{ms}$—a <strong>$2.042\times$</strong> throughput gain.</li>
 </ul>
 <p><strong>Engineering Takeaway</strong>: Smooth on-device omni interaction relies jointly on active-parameter offloading to stay under mobile RAM limits and asynchronous multi-thread pipelining to mask vocoder latency.</p>
 <hr />
@@ -1510,35 +1609,40 @@ $$</p>
 <li>Zheng, L., Yin, L., Xie, Z., et al. (2024). <em>SGLang: Efficient Execution of Structured Language Model Programs</em> (RadixAttention). NeurIPS 2024, <code>arXiv:2312.07104</code>.</li>
 <li>vLLM-Omni Team (2025–2026). <em>vLLM-Omni: A Framework for Efficient Multi-Modal &amp; Any-to-Any Model Inference</em> (<code>github.com/vllm-project/vllm-omni</code>).</li>
 <li>SGLang-Omni Team (2025–2026). <em>SGLang-Omni: Disaggregated Control/Data Plane Serving for Speech &amp; Omni Models</em> (<code>github.com/sgl-project/sglang-omni</code>).</li>
-<li>VoxServe Authors (2026). <em>VoxServe: Streaming-Centric Speech Language Model Serving via Spatial GPU SM Partitioning and Urgency-Aware Scheduling</em>. <code>arXiv:2602.00269</code>.</li>
+<li>Kamahori, K., Kadekodi, R., Ghai, G., et al. (2026). <em>VoxServe: Streaming-Centric Serving System for Speech Language Models</em>. <code>arXiv:2602.00269</code>.</li>
 <li>Xu, J., Guo, Z., He, J., et al. (2025). <em>Qwen2.5-Omni Technical Report</em> (TMRoPE &amp; Sliding-Window DiT). <code>arXiv:2503.20215</code>.</li>
 <li>Qwen Team (2025). <em>Qwen3-Omni Technical Report</em> (AuT 12.5 Hz &amp; Code2Wav). <code>arXiv:2509.17765</code>; <em>Qwen3-TTS Technical Report</em> (2026), <code>arXiv:2601.15621</code>.</li>
 <li>Défossez, A., Mazaré, L., Orsini, M., et al. (2024). <em>Moshi: A Speech-Text Foundation Model for Real-Time Dialogue</em> (Mimi &amp; DepFormer). <code>arXiv:2410.00037</code>.</li>
 <li>Ding, S., Meadowlark, P., He, Y., et al. (2022). <em>4-Bit Conformer with Native Quantization Aware Training for Speech Recognition</em>. Interspeech 2022, <code>arXiv:2203.15952</code>.</li>
-<li>Söhler, T., et al. (2025). <em>Post-Training Quantization of Whisper Speech Recognition Models</em>. <code>arXiv:2511.08093</code>.</li>
-<li>Geng, M., et al. (2026). <em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em>. <code>arXiv:2609.26823</code>.</li>
-<li>Wu, Y.-C., et al. (Meta, 2026). <em>T-Mimi: Transformer-Based Quantization-Aware Neural Audio Codec Decoder for On-Device Streaming</em>. ICASSP 2026, <code>arXiv:2601.20094</code>.</li>
+<li>Söhler, A., Irigoyen, J., &amp; Kirkedal, A. S. (2025). <em>Quantizing Whisper-small: How design choices affect ASR performance</em>. <code>arXiv:2511.08093</code>.</li>
+<li>Geng, M., et al. (2026). <em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks: A Qwen2-Audio Quantization Case Study</em>. <code>arXiv:2609.26823</code>.</li>
+<li>Wu, H., Do, B. V., Suda, N., et al. (Meta, 2026). <em>T-Mimi: A Transformer-based Mimi Decoder for Real-Time On-Phone TTS</em>. ICASSP 2026, <code>arXiv:2601.20094</code>.</li>
 <li>Kawamura, M., et al. (LY Corp., 2025). <em>BitTTS: Highly Compact Text-to-Speech Using 1.58-Bit Quantization and Weight Indexing</em>. Interspeech 2025, <code>arXiv:2506.03515</code>.</li>
 <li>Lee, S.-g., Ping, W., Ginsburg, B., Catanzaro, B., &amp; Yoon, S. (2023). <em>BigVGAN: A Universal Neural Vocoder with Large-Scale Training</em> (Snake Activation). ICLR 2023, <code>arXiv:2206.04658</code>.</li>
 <li>Ye, Z., et al. (2023). <em>CoMoSpeech: One-Step Speech and Singing Voice Synthesis via Consistency Model</em>. ACM MM 2023, <code>arXiv:2305.06908</code>; Guo, Y., et al. (2023). <em>VoiceFlow: Efficient Text-to-Speech with Rectified Flow Matching</em>, <code>arXiv:2309.05027</code>.</li>
 <li>Ye, Z., Ju, Z., Liu, H., et al. (2024). <em>FlashSpeech: Efficient Zero-Shot Speech Synthesis</em>. ACM MM 2024, <code>arXiv:2404.14700</code>.</li>
 <li>Frans, K., Hafner, D., Levine, S., &amp; Abbeel, P. (2024). <em>One Step Diffusion via Shortcut Models</em>. ICLR 2025, <code>arXiv:2410.12557</code>.</li>
 <li>Geng, Z., Deng, M., Bai, X., Kolter, J. Z., &amp; He, K. (2025). <em>Mean Flows for One-Step Generative Modeling</em> (MeanFlow). <code>arXiv:2505.13447</code>.</li>
-<li>Boffi, N. M., Albergo, M. S., &amp; Vanden-Eijnden, E. (2025). <em>Flow Map Matching with Stochastic Interpolants: A Mathematical Framework for Consistency Models / Lagrangian Self-Distillation (LSD)</em>. NeurIPS 2025, <code>arXiv:2505.18825</code>.</li>
+<li>Boffi, N. M., Albergo, M. S., &amp; Vanden-Eijnden, E. (2025). <em>How to build a consistency model: Learning flow maps via self-distillation</em> (LSD). NeurIPS 2025, <code>arXiv:2505.18825</code>.</li>
 <li>Rouard, S., Zeghidour, N., &amp; Défossez, A. (Kyutai, 2025). <em>Continuous Audio Language Models (CALM) &amp; Pocket-TTS</em>. ICLR 2026, <code>arXiv:2509.06926</code>.</li>
 <li>Zhu, H., et al. (Xiaomi / k2-fsa, 2025). <em>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching</em>. <code>arXiv:2506.13053</code>.</li>
-<li>IntMeanFlow Authors (2025). <em>IntMeanFlow: Integral Velocity Distillation for Few-Step Speech Synthesis</em>. <code>arXiv:2510.07979</code>; <em>dots.tts</em> (2026), <code>arXiv:2606.07080</code>; <em>One-Step Token-to-Waveform MeanFlow in Latent Space</em> (2026), <code>arXiv:2606.18072</code>.</li>
-<li>Park, J., et al. (2026). <em>Audio Token Attention Is Predictable Before the Language Model Runs (Triage)</em>. <code>arXiv:2609.38878</code>.</li>
-<li>AudioTETRIS Authors (2026). <em>AudioTETRIS: Token Elimination via Transitional Importance Signals for Long-Audio LMs</em>. <code>arXiv:2610.13600</code>.</li>
-<li>SPAR-K Authors (2026). <em>SPAR-K: Scheduled Periodic Alternating Early Exit for Spoken Language Models</em>. <code>arXiv:2603.09215</code>; <em>AudioKV</em> (2026), <code>arXiv:2604.06694</code>.</li>
-<li>Yanuka, M., et al. (Apple &amp; Tel Aviv Univ., 2026). <em>Perceptual Speculative Decoding for Speech Language Models via Acoustic Similarity Groups</em>. ICASSP 2026.</li>
+<li>Wang, W., Cao, R., Guo, Y., et al. (2025). <em>IntMeanFlow: Few-step Speech Generation with Integral Velocity Distillation</em>. <code>arXiv:2510.07979</code>; Lian, S., Li, C., Li, B., et al. (2026). <em>dots.tts Technical Report</em>, <code>arXiv:2606.07080</code>; Dai, Z., Zhang, G., Ye, Z., et al. (2026). <em>One-Step Token-to-Waveform Generation with MeanFlow in Latent Space</em>, <code>arXiv:2606.18072</code>.</li>
+<li>Park, K., Li, Y., Qiu, L., et al. (2026). <em>Audio Token Attention Is Predictable Before the Language Model Runs</em> (Triage). <code>arXiv:2609.38878</code>.</li>
+<li>Sajid, S., Vettoruzzo, A., &amp; Vanschoren, J. (2026). <em>AudioTETRIS: Token Elimination via Transitional Importance Signals for Efficient Audio LLMs</em>. <code>arXiv:2610.13600</code>; Farag, M. &amp; Yang, B. (2026). <em>AudioScorer</em>, <code>arXiv:2610.26258</code>; Lee, K., Kim, H., Kim, Y., et al. (2026). <em>Deferred Audio Pruning with Local Audio-Visual Dynamics (A-PACK)</em>, <code>arXiv:2608.08794</code>.</li>
+<li>Huang, H.-Y., Chiang, C.-H., &amp; Lee, H.-y. (2026). <em>SPAR-K: Scheduled Periodic Alternating Early Exit for Spoken Language Models</em>. <code>arXiv:2603.09215</code>; Wang, Y., He, P., Gui, X., et al. (2026). <em>AudioKV: KV Cache Eviction in Efficient Large Audio Language Models</em>, <code>arXiv:2604.06694</code>.</li>
+<li>Yanuka, M., Dixon, P., Finkelshtein, E., et al. (Apple &amp; Tel Aviv Univ., 2025/2026). <em>Principled Coarse-Grained Acceptance for Speculative Decoding in Speech</em> (PCG/ASG). ICASSP 2026, <code>arXiv:2511.13732</code>; Lee, A. C.-M., Cheng, W.-S., &amp; Chan, C. C.-K. (CUHK, 2026). <em>Retrieval-Based Speculative Decoding for Autoregressive Speech Synthesis</em>. ICASSP 2026.</li>
 <li>Google DeepMind (2025–2026). <em>Gemma 3n (MatFormer &amp; Per-Layer Embeddings)</em> &amp; <em>Gemma 4 Technical Report</em> (<code>arXiv:2607.02770</code>, Apache-2.0).</li>
 <li>OpenBMB Team (2026). <em>MiniCPM-o 4.5 &amp; llama.cpp-omni On-Device Full-Duplex Runtime</em> (<code>github.com/OpenBMB/MiniCPM-o</code>, <code>llama.cpp-omni</code>).</li>
+<li>Bian, Y., Zhang, Y., Wang, Y., et al. (2026). <em>Decode Before You Hear: Speculative Listening for Chunk-Interleaved Full-Duplex Speech Language Models</em>. <code>arXiv:2611.06982</code>.</li>
+<li>Zhang, S., Yue, X., Chen, Y., et al. (2026). <em>Lossless Inference Acceleration for ASR via EAGLE-Style Speculative Decoding</em> (EAGLE-ASR). <code>arXiv:2610.13506</code>; Segal-Feldman, Y., Shamsian, A., Navon, A., et al. (2024). <em>Whisper in Medusa's Ear</em> (Whisper-Medusa), <code>arXiv:2409.15869</code>; Gandhi, S., von Platen, P., &amp; Rush, A. M. (2023). <em>Distil-Whisper</em>, <code>arXiv:2311.00430</code>; Wei, L., Zhong, S., Xu, S., et al. (2025). <em>SpecASR</em>, <code>arXiv:2507.18181</code>.</li>
+<li>Yang, L., Zhang, Z., Zhang, Z., et al. (2024). <em>Consistency Flow Matching: Defining Straight Flows with Velocity Consistency</em>. <code>arXiv:2407.02398</code>; Sabour, A., Fidler, S., &amp; Kreis, K. (NVIDIA, 2025). <em>Align Your Flow: Scaling Continuous-Time Flow Map Distillation</em>, <code>arXiv:2506.14603</code>; Yin, T., Gharbi, M., Park, T., et al. (2024). <em>Improved Distribution Matching Distillation for Fast Image Synthesis</em> (DMD2), <code>arXiv:2405.14867</code>; Li, Y. A., et al. (2024/2025). <em>DMOSpeech</em> (<code>arXiv:2410.11097</code>) &amp; <em>DMOSpeech 2</em> (<code>arXiv:2507.14988</code>).</li>
+<li>Kim, H., Yang, J., Yu, Y., et al. (2025). <em>SupertonicTTS: Towards Highly Efficient and Streamlined Text-to-Speech System</em>. <code>arXiv:2503.23108</code>; Li, E., Larsen, A. B. L., Zhang, C., et al. (2025). <em>Apple Intelligence Foundation Language Models: Tech Report 2025</em>, <code>arXiv:2507.13575</code>.</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="Chapter Pagination"><a href="11_pretraining-data-rl.html">← Chapter 11: Pre-Training, Data Engineering, SFT &amp; Audio RL</a><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="11_pretraining-data-rl.html">← Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
-      Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>0171019ebacb</code>
+      <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
     </footer>
   </main>
 </div>
@@ -1548,6 +1652,8 @@ $$</p>
   const mathClass = "tutorial-math-tail";
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1580,11 +1686,11 @@ $$</p>
       const nodes = [];
       let node;
       while ((node = walker.nextNode())) {
-        if (!node.parentElement.closest(ignored + ",." + idClass)) nodes.push(node);
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
       }
       for (const text of nodes) {
         // A filename/path or a longer identifier is not a stable exercise ID.
-        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
         const matches = Array.from(text.data.matchAll(pattern));
         for (const match of matches.reverse()) {
           const start = match.index + match[1].length;
@@ -1595,6 +1701,44 @@ $$</p>
           middle.before(span);
           span.append(middle);
           count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
         }
       }
     }
@@ -1629,12 +1773,19 @@ $$</p>
         significant[1].nodeType === Node.TEXT_NODE &&
         /^[：:.。]$/.test(significant[1].data.trim()) &&
         significant[0].textContent.trim().length > 0);
-      const short = labelOnly &&
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
         significant[0].nodeType === Node.ELEMENT_NODE &&
         significant[0].tagName === "STRONG" &&
-        paragraph.textContent.trim().length <= 60 &&
+        trimmedPara.length <= 60 &&
         next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
-        next.textContent.trim().length > 0;
+        next.textContent.trim().length > 0) || shortColonToMath;
       paragraph.classList.toggle("tutorial-short-lead", !!short);
       if (short) count++;
 
@@ -1653,12 +1804,23 @@ $$</p>
       paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
     }
     for (const heading of root.querySelectorAll("h3,h4")) {
-      const hasExId = !!heading.querySelector("." + idClass);
       const text = heading.textContent.trim();
-      const isWorked = !hasExId && heading.tagName === "H3" &&
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
-      heading.classList.toggle("tutorial-exercise-heading", hasExId);
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
       heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
     }
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
@@ -1676,6 +1838,60 @@ $$</p>
     return count;
   }
 
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (solIdx === -1) continue;
+      const problemNodes = sibs.slice(0, solIdx);
+      const solutionNodes = sibs.slice(solIdx);
+      if (problemNodes.length > 0) {
+        const pBox = document.createElement("div");
+        pBox.className = "tutorial-problem-box";
+        problemNodes[0].before(pBox);
+        pBox.append(...problemNodes);
+        count++;
+      }
+      if (solutionNodes.length > 0) {
+        const sBox = document.createElement("div");
+        sBox.className = "tutorial-solution-box";
+        solutionNodes[0].before(sBox);
+        sBox.append(...solutionNodes);
+        count++;
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
@@ -1685,9 +1901,11 @@ $$</p>
     let skippedWide = 0;
     let idCount = 0;
     let leadCount = 0;
+    let boxCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
       leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
@@ -1727,7 +1945,7 @@ $$</p>
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1768,21 +1986,48 @@ $$</p>
     else if (typeof mq.addListener === "function") mq.addListener(sync);
   })();
 
-  // Preserve in-page section/equation/figure hash across .lang-pill language switches.
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
   function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
     for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
-      link.setAttribute("href", location.hash ? base + location.hash : base);
+      link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
   syncLangPillHash();
   window.addEventListener("hashchange", syncLangPillHash);
   document.addEventListener("click", (event) => {
     const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
-    if (link && location.hash && !link.hash) link.hash = location.hash;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
   });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
   // Chrome fires beforeprint while screen styles still apply. Remove screen
   // groups before they can enlarge the print layout. The combined book is
   // measured at its fixed A4 geometry during pageReady instead. Do not mutate
@@ -1801,6 +2046,240 @@ $$</p>
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
-</script>
+</script><script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
 </body>
 </html>

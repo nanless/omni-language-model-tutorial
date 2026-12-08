@@ -155,6 +155,8 @@ def classify_model_boundary(
         return "ALM"
     if "S" in in_set or "S" in out_set:
         return "SLM"
+    if has_vision:
+        return "VLM" if "T" in (in_set | out_set) else "Vision Model"
     return "Text LLM"
 
 
@@ -282,6 +284,8 @@ def compute_rate_ladder(
     dur = _as_finite_real_float(duration_s, "duration_s", strictly_positive=True)
     txt_rate = _as_finite_real_float(text_rate_tps, "text_rate_tps", strictly_positive=True)
     text_tokens = multistream_sequence_length(dur, txt_rate, 1, layout="parallel")
+    if text_tokens < 1:
+        raise ValueError("duration_s * text_rate_tps must be >= 1 so reference text_tokens >= 1")
     items = CANONICAL_RATE_SPECS if specs is None else specs
     rows: list[dict] = []
     for spec in items:

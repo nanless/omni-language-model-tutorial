@@ -130,6 +130,14 @@ class TestDelayPatternCore(unittest.TestCase):
         self.assertAlmostEqual(comp["excess_nll_nats"], expected_excess, places=12)
         self.assertGreater(comp["excess_nll_nats"], 0.0)
 
+        # P1-06: extreme audio_shift uses log-softmax directly (no 1e-300 clamp at ~690.78)
+        comp_ext = unified_vs_parallel_softmax_competition(
+            np.array([1.0, 0.0]), np.array([0.0, 0.0]), target_text_idx=0, audio_shift=1000.0
+        )
+        self.assertGreater(comp_ext["nll_unified_nats"], 999.0)
+        expected_ext_excess = 1000.0 + math.log(2.0) - math.log(math.e + 1.0)
+        self.assertAlmostEqual(comp_ext["excess_nll_nats"], expected_ext_excess, places=9)
+
 
 class TestTMRoPEAndARIACore(unittest.TestCase):
     def test_tmrope_1d_degeneration_orthogonality_and_3d_shift(self):
@@ -167,8 +175,16 @@ class TestTMRoPEAndARIACore(unittest.TestCase):
         self.assertEqual(sched["n_audio_tokens"], 100)
         self.assertEqual(sched["n_video_frames"], 8)
         self.assertEqual(sched["n_video_tokens"], 8 * 16)
+        self.assertEqual(len(sched["matched_pairs"]), 8)
         self.assertEqual(sched["max_tmrope_tick_skew"], 0)
         self.assertGreater(sched["max_1d_index_gap"], 0)
+
+        # P0-04: 12.5 Hz audio + 2.0 fps video must match ALL 4 frames and report true 1-tick (40 ms) skew
+        sched_12p5 = schedule_2s_av_blocks(
+            2.0, audio_hz=12.5, video_fps=2.0, patch_grid=(2, 2), block_sec=2.0, tick_ms=40.0
+        )
+        self.assertEqual(len(sched_12p5["matched_pairs"]), 4)
+        self.assertEqual(sched_12p5["max_tmrope_tick_skew"], 1)
 
     def test_aria_prefix_invariant_across_regimes(self):
         for n_txt, n_sp in [(10, 35), (40, 15), (13, 26), (1, 9), (9, 1), (25, 25)]:

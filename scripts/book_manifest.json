@@ -13,17 +13,35 @@
   "chapter_soft_kb": 235,
   "chapter_hard_kb": 250,
   "denylisted_arxiv_ids": [
+    "1906.06735",
+    "1909.06249",
+    "1911.01262",
+    "2111.09348",
+    "2309.06824",
+    "2309.10185",
+    "2310.17577",
+    "2401.16247",
+    "2404.09839",
+    "2406.14606",
     "2409.15258",
+    "2410.18558",
     "2502.03613",
     "2502.17515",
-    "2309.06824",
-    "2310.17577",
-    "2406.14606"
+    "2503.01799",
+    "2505.11581",
+    "2509.04499",
+    "2601.11659",
+    "2606.13477",
+    "2609.11919",
+    "2610.07823"
   ],
   "retired_acronyms": [
     "AudioSafe",
     "SafetyBench-Audio",
-    "LongAudioBench"
+    "LongAudioBench",
+    "ComplexBench-Audio",
+    "AudioToolBench",
+    "FLEURS-ST"
   ],
   "chapters": [
     {
@@ -183,12 +201,25 @@
       "authored": true
     },
     {
+      "id": "ch10a",
+      "topic_no": 10,
+      "file": "10a_data-engineering-and-multimodal-pretraining.md",
+      "html": "10a_data-engineering-and-multimodal-pretraining.html",
+      "title_zh": "第 10a 章 · 音频数据工程、数据集治理与多模态预训练",
+      "title_en": "Chapter 10a: Audio Data Engineering, Dataset Curation & Multimodal Pretraining",
+      "part_zh": "第三部分 · 实时对话、训练与生产工程",
+      "part_en": "Part III · Full-Duplex Dialogue, Training & Production",
+      "difficulty": "进阶→较难",
+      "gate": "Gate 2b",
+      "authored": true
+    },
+    {
       "id": "ch11",
       "topic_no": 11,
       "file": "11_pretraining-data-rl.md",
       "html": "11_pretraining-data-rl.html",
-      "title_zh": "第 11 章 · 预训练、数据工程、多阶段对齐与强化学习",
-      "title_en": "Chapter 11: Pre-Training, Data Engineering, SFT & Audio RL",
+      "title_zh": "第 11 章 · 多模态微调、偏好优化与音频强化学习",
+      "title_en": "Chapter 11: Multimodal SFT, Preference Optimization & Audio RL",
       "part_zh": "第三部分 · 实时对话、训练与生产工程",
       "difficulty": "较难",
       "gate": "Gate 2b+3",
@@ -368,8 +399,16 @@
       "id": "hb06",
       "file": "06_benchmarks_errata_and_licenses.md",
       "html": "06_benchmarks_errata_and_licenses.html",
-      "title_zh": "手册 06 · 语料全表、定量榜单快照、141 仓库四层许可与勘误总账",
-      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 141-Repo Licenses",
+      "title_zh": "手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账",
+      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 247-Repo Licenses",
+      "authored": true
+    },
+    {
+      "id": "hb07",
+      "file": "07_capstone_voice_agent_and_omni_sft.md",
+      "html": "07_capstone_voice_agent_and_omni_sft.html",
+      "title_zh": "手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地",
+      "title_en": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
       "authored": true
     }
   ],
@@ -800,14 +839,14 @@
       "id": "fig54",
       "file": "figures/fig54_ch11_multistage_curriculum_mix.png",
       "script": "scripts/make_quant_part2.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "10a_data-engineering-and-multimodal-pretraining.md",
       "authored": true
     },
     {
       "id": "fig55",
       "file": "figures/fig55_ch11_emilia_data_funnel.png",
       "script": "scripts/make_quant_part2.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "10a_data-engineering-and-multimodal-pretraining.md",
       "authored": true
     },
     {
@@ -1276,7 +1315,7 @@
       "id": "fig122",
       "file": "figures/fig122_concept_five_stage_training.png",
       "script": "scripts/concept_part3.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "10a_data-engineering-and-multimodal-pretraining.md",
       "authored": true
     },
     {

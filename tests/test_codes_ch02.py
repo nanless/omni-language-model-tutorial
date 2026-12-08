@@ -214,6 +214,33 @@ class TestCh02SslAndProjectors(unittest.TestCase):
         self.assertEqual(rows[1]["audio_tokens"], 7500)
         self.assertLess(rows[-1]["self_kv_mib"], rows[1]["self_kv_mib"])
 
+    def test_p0_03_cif_sub_unit_beta_convex_hull_and_conservation(self):
+        # Explicit alphas exceeding beta < 1.0 must fire multiple times via while loop
+        h_toy = np.array([[10.0], [20.0]])
+        alphas = np.array([0.9, 0.9])
+        res = cif_adapter(h_toy, w_proj=np.array([[1.0]]), alphas=alphas, beta=0.4)
+        self.assertEqual(res["fire_indices"], [0, 0, 1, 1])
+        self.assertTrue(np.allclose(res["emitted_raw"][:, 0], [10.0, 10.0, 17.5, 20.0], atol=1e-12))
+        self.assertAlmostEqual(res["residual_weight"], 0.2, places=12)
+        self.assertAlmostEqual(len(res["fire_indices"]) * 0.4 + res["residual_weight"], 1.8, places=12)
+
+        # Learned sigmoid weights with beta < 1.0: strictly inside convex hull [min(h), max(h)]
+        rng = np.random.default_rng(2026)
+        h_pos = rng.uniform(1.0, 5.0, size=(20, 4))
+        w_alpha = np.ones(4, dtype=np.float64)
+        res_sig = cif_adapter(h_pos, w_proj=np.eye(4), w_alpha=w_alpha, b_alpha=0.5, beta=0.35)
+        self.assertGreater(len(res_sig["fire_indices"]), 20)
+        self.assertGreaterEqual(res_sig["residual_weight"], 0.0)
+        self.assertLess(res_sig["residual_weight"], 0.35 + 1e-12)
+        self.assertAlmostEqual(
+            len(res_sig["fire_indices"]) * 0.35 + res_sig["residual_weight"],
+            res_sig["total_alpha"],
+            places=11,
+        )
+        # No negative weights or out-of-hull extrapolation
+        self.assertGreaterEqual(float(np.min(res_sig["emitted_raw"])), float(np.min(h_pos)) - 1e-12)
+        self.assertLessEqual(float(np.max(res_sig["emitted_raw"])), float(np.max(h_pos)) + 1e-12)
+
 
 class TestCh02ExperimentsAndAudio(unittest.TestCase):
     def test_all_16_experiments_fast_and_valid(self):

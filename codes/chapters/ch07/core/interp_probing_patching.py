@@ -80,20 +80,43 @@ def generate_hierarchical_layer_activations(
       - speaker: peaks shallow (1-3), dips in middle linguistic layers (6-8), and exhibits
         deep-layer re-emergence (10-12)
     """
+    if n_classes < 2:
+        raise ValueError("n_classes must be >= 2")
+    if n_samples < 1 or n_layers < 1:
+        raise ValueError("n_samples and n_layers must be >= 1")
+    attr_names = ("acoustic", "prosody", "phonetic", "semantic", "speaker")
+    n_attrs = len(attr_names)
+    min_dim = 2 * n_attrs
+    if dim < min_dim:
+        raise ValueError(f"dim must be >= {min_dim} to hold {n_attrs} orthogonal subspaces")
+
     rng = np.random.default_rng(seed)
-    # Construct 5 mutually orthogonal subspaces of 4 dims each inside R^dim (dim >= 20)
-    if dim < 20:
-        raise ValueError("dim must be >= 20 to hold 5 orthogonal 4D subspaces")
     q_orth, _ = np.linalg.qr(rng.standard_normal((dim, dim)))
-    subspaces = {
-        "acoustic": q_orth[:, 0:4],
-        "prosody": q_orth[:, 4:8],
-        "phonetic": q_orth[:, 8:12],
-        "semantic": q_orth[:, 12:16],
-        "speaker": q_orth[:, 16:20],
-    }
+    if dim >= n_attrs * n_classes:
+        # Allocate n_classes orthogonal basis vectors per attribute (exact one-hot prototypes)
+        subspaces = {
+            name: q_orth[:, idx * n_classes : (idx + 1) * n_classes]
+            for idx, name in enumerate(attr_names)
+        }
+        class_protos = np.eye(n_classes, dtype=np.float64)
+    else:
+        # Pack n_classes well-separated unit-norm prototypes inside each sub_dim-D orthogonal subspace
+        sub_dim = dim // n_attrs
+        subspaces = {
+            name: q_orth[:, idx * sub_dim : (idx + 1) * sub_dim]
+            for idx, name in enumerate(attr_names)
+        }
+        n_pairs = sub_dim // 2
+        c_idx = np.arange(n_classes, dtype=np.float64)[:, None]
+        k_idx = np.arange(1, n_pairs + 1, dtype=np.float64)[None, :]
+        angles = 2.0 * math.pi * c_idx * k_idx / float(n_classes)
+        class_protos = np.zeros((n_classes, sub_dim), dtype=np.float64)
+        class_protos[:, 0 : 2 * n_pairs : 2] = np.cos(angles)
+        class_protos[:, 1 : 2 * n_pairs : 2] = np.sin(angles)
+        class_protos /= np.linalg.norm(class_protos, axis=1, keepdims=True)
+
     labels = {k: rng.integers(0, n_classes, size=n_samples) for k in subspaces}
-    one_hots = {k: np.eye(n_classes, dtype=np.float64)[labels[k]] for k in subspaces}
+    encoded = {k: class_protos[labels[k]] for k in subspaces}
 
     ell = np.arange(1, n_layers + 1, dtype=np.float64)
     # Deterministic smooth signal amplitudes per layer
@@ -109,7 +132,7 @@ def generate_hierarchical_layer_activations(
     for l_idx in range(n_layers):
         h = 0.55 * rng.standard_normal((n_samples, dim))
         for name, basis in subspaces.items():
-            h += profiles[name][l_idx] * (one_hots[name] @ basis.T)
+            h += profiles[name][l_idx] * (encoded[name] @ basis.T)
         layers[l_idx] = h
 
     return {

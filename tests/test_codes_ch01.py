@@ -256,6 +256,21 @@ class TestChapter01Core(unittest.TestCase):
         self.assertTrue(res["E01-11"]["dpi_holds_all"])
         self.assertAlmostEqual(res["E01-12"]["vera_abs_drop_pp"], 68.7, places=6)
 
+    def test_p1_04_short_duration_ladder_guard_and_vlm_boundary(self):
+        # Multimodal vision+text must NOT be misclassified as "Text LLM"
+        self.assertNotEqual(classify_model_boundary(["I", "T"], ["T"]), "Text LLM")
+        self.assertEqual(classify_model_boundary(["I", "T"], ["T"]), "VLM")
+        self.assertEqual(classify_model_boundary(["V", "T"], ["T"]), "VLM")
+        self.assertEqual(classify_model_boundary(["I"], ["I"]), "Vision Model")
+        self.assertEqual(classify_model_boundary(["T"], ["T"]), "Text LLM")
+
+        # Guard ZeroDivisionError when duration_s * text_rate_tps < 1
+        with self.assertRaises(ValueError):
+            compute_rate_ladder(0.1, text_rate_tps=4.0)
+        # Exact boundary duration_s * text_rate_tps == 1.0 succeeds cleanly
+        rows = compute_rate_ladder(0.25, text_rate_tps=4.0)
+        self.assertTrue(all(math.isfinite(r["ratio_temporal_vs_text"]) for r in rows))
+
 
 if __name__ == "__main__":
     unittest.main()
