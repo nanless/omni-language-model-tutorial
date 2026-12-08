@@ -336,7 +336,7 @@ def audit_stereo_call(
 - **切片**：统一 16/24 kHz WAV，以 `silero-vad`（MIT）配 `pyannote/speaker-diarization-3.1`（MIT）或 `Streaming Sortformer v2`（CC-BY-4.0，`arXiv:2507.18446`）切 3～30 s 单人段。
 - **对齐**：用 `Qwen3-ASR-1.7B`（Apache-2.0，`arXiv:2601.21337`）或 `faster-whisper`（MIT）转写并滤掉复读。
 - **质量**：卡死 `DNSMOS OVRL >= 3.0`、`SNR >= 15 dB` 与削波 `< 0.1%`。
-- **去重防污**：对 4-gram 声学词元做 $b=16, r=8$（128 哈希）MinHash LSH 去重（$s^* \approx 0.71$），阻断 `LibriSpeech`/`AISHELL`/`Seed-TTS-Eval`/`MMAU`/`VoiceBench` 泄漏。
+- **去重防污**：对 4-gram 声学 token 做 $b=16, r=8$（128 哈希）MinHash LSH 去重（$s^* \approx 0.71$），阻断 `LibriSpeech`/`AISHELL`/`Seed-TTS-Eval`/`MMAU`/`VoiceBench` 泄漏。
 - **四层许可**：隔离商用 **`Emilia-YODAS`**（CC-BY-4.0，`arXiv:2501.15907`）与非商用 `Emilia`/`WenetSpeech`/`Qwen2.5-Omni-3B`，封禁 **`GPL-3.0`**（如 `Seed-VC`，`arXiv:2411.09943`）。
 
 ```python
@@ -418,14 +418,14 @@ def curate_manifest(
 
 ### 3.2 `ms-swift` 多阶段 LoRA SFT 与文本回放防遗忘（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E11-02` 语音税滑坡。依据 `Ch 10a`/`Ch 11` 的 `ρ_txt` 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先热身音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该检查点进行联合 LoRA 微调。
+纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E11-02` 语音税滑坡。依据 `Ch 10a`/`Ch 11` 的 `ρ_txt` 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。
 
 若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 `Qwen/Qwen3-ASR-1.7B` 或 `FunAudioLLM/Fun-Audio-Chat-8B`（`arXiv:2512.20156`）。单卡 24 GiB 或 ZeRO-3 须按 [HB-03](03_training_sft_and_rl_recipes.md) §2.4 设 `ENABLE_AUDIO_OUTPUT=0` 跳过 Talker 防死锁。
 
 ```yaml
 # ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
-# Stage 2 必须直接加载 Stage 1 投影器热身输出目录，而非重新加载原始基座
-# Qwen/Qwen2.5-Omni-7B，否则 Stage 1 投影器热身权重将被丢弃。
+# Stage 2 必须直接加载 Stage 1 投影器 warmup 输出目录，而非重新加载原始基座
+# Qwen/Qwen2.5-Omni-7B，否则 Stage 1 投影器 warmup 权重将被丢弃。
 model: output/stage1_aligner
 tuner_type: lora
 torch_dtype: bfloat16
@@ -452,7 +452,7 @@ uv venv --python 3.11 .venv && source .venv/bin/activate
 uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=4.50" \
                "qwen-omni-utils>=0.0.9" "soundfile" "deepspeed>=0.15" "ms-swift"
 
-# Stage 1：从基座热身音频投影器（冻结 LLM 与视觉塔），输出检查点直喂 Stage 2
+# Stage 1：从基座 warmup 音频投影器（冻结 LLM 与视觉塔），输出 checkpoint 直喂 Stage 2
 ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --model Qwen/Qwen2.5-Omni-7B \
   --tuner_type full --dataset data/curated_bilingual_500.jsonl --torch_dtype bfloat16 \
   --num_train_epochs 1 --freeze_llm true --freeze_vit true --freeze_aligner false \
@@ -495,7 +495,7 @@ def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float)
 
 ### 3.3 上线前“四条评测红线”与第五合规门禁自动化审计（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-合并与量化后的检查点须严格按全书 `AGENTS.md §3`、第 13 章 `§13.1` 与第 20 章 `§20.4.3` 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 `CMOS >= -0.10` / `SIM-o >= 0.70` 进一步收紧至 `-0.05` / `0.75`：
+合并与量化后的 checkpoint 须严格按全书 `AGENTS.md §3`、第 13 章 `§13.1` 与第 20 章 `§20.4.3` 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 `CMOS >= -0.10` / `SIM-o >= 0.70` 进一步收紧至 `-0.05` / `0.75`：
 
 | 门禁编号（对齐全书四红线） | 核心验收指标 | 生产 CI 放行阈值 |
 | :--- | :--- | :--- |
@@ -599,4 +599,4 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 ## 延伸与关联导航
 
 - 训练与 RL 源码见 [HB-03](03_training_sft_and_rl_recipes.md)；Serving、端侧与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md)；零 GPU 练习与 Lab 1～6 见 [HB-05](05_exercises_audio_and_labs.md)；榜单与许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md) 及 [HB-00](README.md)。
-- 对应正文：`10_voice-agent-engineering.md`、`10a_data-engineering-and-multimodal-pretraining.md`、`11_pretraining-data-rl.md`、`12_streaming-serving-edge.md`、`13_evaluation-benchmarks-selection.md`、`20_appendix-guide.md`。
+- 对应正文：`10_voice-agent-engineering.md`、`10a_data-engineering-and-multimodal-pretraining.md`、`11_sft-preference-and-audio-rl.md`、`12_streaming-serving-edge.md`、`13_evaluation-benchmarks-selection.md`、`20_appendix-guide.md`。

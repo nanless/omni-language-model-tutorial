@@ -350,8 +350,8 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertEqual(ch10a["gate"], "Gate 2b")
 
         ch11 = chapters[idx_10 + 2]
-        self.assertEqual(ch11["file"], "11_pretraining-data-rl.md")
-        self.assertEqual(ch11["html"], "11_pretraining-data-rl.html")
+        self.assertEqual(ch11["file"], "11_sft-preference-and-audio-rl.md")
+        self.assertEqual(ch11["html"], "11_sft-preference-and-audio-rl.html")
 
         self.assertEqual(handbooks[-1]["id"], "hb07")
         self.assertEqual(handbooks[-1]["file"], "07_capstone_voice_agent_and_omni_sft.md")

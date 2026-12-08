@@ -1,4 +1,4 @@
-# 第 13 章 · 数据集、定量榜单、评测红线与系统选型验收
+# 第 13 章 数据集、定量榜单、评测红线与系统选型验收
 
 🌐 **简体中文** ｜ [English](../chapters_en/13_evaluation-benchmarks-selection.md)
 
@@ -25,7 +25,7 @@
 | 审计维度 | 高发污染 / 漂移机理 | 代表受影响语料与基准 | 强制防漏与审计对策 |
 |---|---|---|---|
 | **1. TTS 重配文本污染** | 直接用 TTS 将 MMLU、TriviaQA、BBH、AlpacaEval 等纯文本集转语音，使大语言模型凭文本预训练记忆刷高“音频分” | `VoiceBench`、`OpenAudioBench`、`Big-Bench Audio`、`VoxEval` | 同步执行纯文本输入 vs. 原生音频输入消融，核验是否存在“盲听高分”现象 |
-| **2. 公开训练/测试集重叠** | 经典评测集内嵌于大规模爬虫或开放聚合语料，未做声学去重会直接污染 Open ASR 8 集或克隆测试集 | `LibriSpeech`、`VoxPopuli`、`GigaSpeech`、`AMI` 混入 `YODAS v3`（`2609.29448`，110 万+ h / 48 kHz CC-BY-3.0）、`Granary`（`2505.13404`）与 `Common Voice`（`1912.06670`，v25.0 达 290→300+ 语种 CC0） | 训练入库前按[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)强制运行 MinHash 离散词元去重与声学指纹碰撞排查 |
+| **2. 公开训练/测试集重叠** | 经典评测集内嵌于大规模爬虫或开放聚合语料，未做声学去重会直接污染 Open ASR 8 集或克隆测试集 | `LibriSpeech`、`VoxPopuli`、`GigaSpeech`、`AMI` 混入 `YODAS v3`（`2609.29448`，110 万+ h / 48 kHz CC-BY-3.0）、`Granary`（`2505.13404`）与 `Common Voice`（`1912.06670`，v25.0 达 290→300+ 语种 CC0） | 训练入库前按[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)强制运行 MinHash 离散 token 去重与声学指纹碰撞排查 |
 | **3. 外链失效与存活漂移** | 依赖外部视频链接的语料随时间自然衰减 15%～25%+，不同年份下载到的有效测试子集早已失配 | `AudioSet`、`AudioCaps`（仅存约 46k）、`VGGSound`、`WorldSense`、`VoxConverse` | 跨论文对比时须披露实际存活样本数 $N$，并在同一本地冻结快照上重跑基线 |
 | **4. 复合分片与非商用传染** | 同一仓库混装宽松分片与非商用/SA 分片，整库一键加载会在无意间触发权重遗传传染 | `Emilia-YODAS`（`2501.15907`，CC-BY-4.0）vs. 原版 `Emilia`（`2407.05361`）/ `Emilia2`（`2611.13614`，229k h，CC-BY-NC）；`The People's Speech`（`2111.09344`，CC-BY + CC-BY-SA）；`WavCaps`（`2303.17395`，BBC SFX NC）；`LibriMix` 含噪 WHAM! NC；`AudioSkills-XL`（OneWay NC）；`SynParaSpeech`（`2509.14946`）vs. `NonSpeech7k` | 在数据编目阶段按分片粒度强制声明许可白名单；严格隔离 `Emilia-YODAS`、`DuplexChat`（`2607.04941`，415k h CC-BY-4.0）等商用洁净分片与门控/NC 语料（`Seamless Interaction` `2506.22554`、`CANDOR`、`Fisher`） |
 | **5. 声学域与群体盲区** | 仅用棚录朗读或健康成人英语评测，完全掩盖真实噪声、打断重叠、方言口音、病理构音与跨物种域偏移 | `LibriSpeech test-clean`、`LJSpeech` vs. `SAP`（415 h / 524 人 / 5 类构音障碍）、`URGENT24`、`HumDial-FDBench`、`BirdSet` | 强制采用“洁净基线 + 真实野生/含噪/口音分片”双轨评测，淘汰已饱和单一测试集 |
@@ -58,7 +58,7 @@
 
 1. **数据集与精确划分**：写明语料版本与切分，例如 LibriSpeech `test-clean` 共 2,620 句，MMAU 原始 `test-mini` 与修订版 `v05.15.25` 不可混用。
 2. **声学与任务条件**：注明零样本或微调、干净近讲或远场混响、纯音频或音视频联合、直接解码或开启思维链（`+Think`）。
-3. **算法与因果配置**：写清精确检查点、参数量、量化器层数 $Q$、码本大小 $V$、帧率（Hz）、码率（kbps）与前瞻帧数。
+3. **算法与因果配置**：写清精确 checkpoint、参数量、量化器层数 $Q$、码本大小 $V$、帧率（Hz）、码率（kbps）与前瞻帧数。
 4. **指标精确定义与优劣方向**：明确是 `PESQ-WB` 还是 `PESQ-NB`、是 `SIM-o` 还是 `SIM-r`、文本归一化器版本、以及越高越好（$\uparrow$）或越低越好（$\downarrow$）。
 5. **同条件基线**：提供人类/真值上限、随机下限或同一评测脚本下重跑的经典基线（如 Whisper-large-v3 或级联基线）。
 6. **统计聚合与置信度**：注明微平均还是宏平均、样本量 $N$、随机种子或 95% 置信区间（CI），避免拿单次抖动当显著提升。
@@ -128,7 +128,7 @@ $$
 \tag{13-2}
 $$
 
-**第三步：零跳步推导与多说话人扩展**。遵循全书全局符号规范 `N6`（以 $N_D$ 表示删除数，与第 3 章判别器 $\mathcal{D}_\phi$ 严格区分），记参考词元序列 $R = (r_1, \dots, r_N)$、假设词元序列 $H = (h_1, \dots, h_M)$。定义前缀最小编辑代价表 $D(i, j)$ 表示将前 $i$ 个参考词元改写为前 $j$ 个假设词元所需的最少操作次数。初始化边界条件 $D(i, 0) = i$（连续 $i$ 次删除）与 $D(0, j) = j$（连续 $j$ 次插入），对任意 $1 \le i \le N$、$1 \le j \le M$ 递推：
+**第三步：零跳步推导与多说话人扩展**。遵循全书全局符号规范 `N6`（以 $N_D$ 表示删除数，与第 3 章判别器 $\mathcal{D}_\phi$ 严格区分），记参考 token 序列 $R = (r_1, \dots, r_N)$、假设 token 序列 $H = (h_1, \dots, h_M)$。定义前缀最小编辑代价表 $D(i, j)$ 表示将前 $i$ 个参考 token 改写为前 $j$ 个假设 token 所需的最少操作次数。初始化边界条件 $D(i, 0) = i$（连续 $i$ 次删除）与 $D(0, j) = j$（连续 $j$ 次插入），对任意 $1 \le i \le N$、$1 \le j \le M$ 递推：
 
 $$
 D(i, j) = \min\!\Big\{
@@ -139,7 +139,7 @@ D(i, j-1) + 1
 \tag{13-3}
 $$
 
-从终点 $(N, M)$ 沿取到最小值的转移分支回溯至 $(0, 0)$，分别统计对角匹配步数 $N_C$、对角失配替换步数 $N_S$、纵向删除步数 $N_D$ 与横向插入步数 $N_I$。由于参考序列的每一个词元要么被匹配、要么被替换、要么被删除，而假设序列的每一个词元要么匹配、要么替换、要么属于插入，必然满足两条严格守恒律：
+从终点 $(N, M)$ 沿取到最小值的转移分支回溯至 $(0, 0)$，分别统计对角匹配步数 $N_C$、对角失配替换步数 $N_S$、纵向删除步数 $N_D$ 与横向插入步数 $N_I$。由于参考序列的每一个 token 要么被匹配、要么被替换、要么被删除，而假设序列的每一个 token 要么匹配、要么替换、要么属于插入，必然满足两条严格守恒律：
 
 $$
 N_C + N_S + N_D = N, \qquad
@@ -148,9 +148,9 @@ N_C + N_S + N_I = M, \qquad
 \tag{13-4}
 $$
 
-将词元粒度替换为单个字符即可得到**字错率（CER）**，它是汉语、日语、泰语等无空格分词文字的必选口径。例如在 `E13-01` 中，参考 `"今天天气非常好"` 与假设 `"今天气非常的好"` 共有 $N = 7$ 字，漏 `"天"`、插 `"的"`，精确 $\mathrm{CER} = 2/7 = 0.2857$。
+将 token 粒度替换为单个字符即可得到**字错率（CER）**，它是汉语、日语、泰语等无空格分词文字的必选口径。例如在 `E13-01` 中，参考 `"今天天气非常好"` 与假设 `"今天气非常的好"` 共有 $N = 7$ 字，漏 `"天"`、插 `"的"`，精确 $\mathrm{CER} = 2/7 = 0.2857$。
 
-针对中英混读（Code-Switching）语音，则采用**混合错误率（MER）**：汉字逐字切分、英文与数字串按词切分，防止一个 7 字母英文词的替换被 CER 放大成 6 次字符惩罚，同时防止整段中文在空格分词 WER 下被黏成单个巨型词元。
+针对中英混读（Code-Switching）语音，则采用**混合错误率（MER）**：汉字逐字切分、英文与数字串按词切分，防止一个 7 字母英文词的替换被 CER 放大成 6 次字符惩罚，同时防止整段中文在空格分词 WER 下被黏成单个巨型 token。
 
 在多说话人会议转写中，由于聚类得到的说话人编号（`spk_0`, `spk_1`）与真实人名（`spk_A`, `spk_B`）不存在固定对应，直接逐轨算 WER 会因标签互换而崩溃。标准会议工具包 **MeetEval** 定义了**拼接最小置换词错率（cpWER）**：先将每位说话人的所有语段按时间顺序拼接为单条序列 $R_s$ 与 $H_s$（不足 $K$ 人的通道补空串），再遍历全部 $K!$ 种一一映射 $\pi \in \mathfrak{S}_K$ 寻优：
 
@@ -171,7 +171,7 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先经过 OpenAI Whispe
 
 1. **逆文本归一化（ITN）数字与货币掩盖**：将 `"$500"` 改写为 `"500 dollars"` 或把 `"twenty twenty six"` 改写为 `"2026"`，能将跨格式句子的 WER 凭空压低数个百分点；但在金融转账、医疗剂量或电话号码业务中，ITN 规则本身的格式化错误恰恰是用户最敏感的线上故障。
 2. **标点、连字符与缩略词失明**：剥离逗号、句号、连字符与展开缩略词（`don't` $\to$ `do not`、`thirty-five` $\to$ `35`）后，可读性、断句边界与下游大语言模型分句质量在归一化 WER 里完全隐形。
-3. **中英混读与全半角符号破坏**：把面向英文设计的空格分词和 ASCII 标点正则直接套用到中英混读句子上，会把整句无空格中文压成一个词元，或遗漏中文全角标点 `，`/`。` 造成大面积假错。
+3. **中英混读与全半角符号破坏**：把面向英文设计的空格分词和 ASCII 标点正则直接套用到中英混读句子上，会把整句无空格中文压成一个 token，或遗漏中文全角标点 `，`/`。` 造成大面积假错。
 4. **单边归一化错配**：不慎仅对假设输出做归一化、却忘了以相同规则处理参考真值（或双方采用不同版本归一化脚本），会令语义完全正确的句子凭空多出数十个百分点的虚假错词率。
 5. **静音循环插入主导微平均**：编解码器型模型（如 Whisper）在长静音处容易反复吐出高频致谢词，单条长插入会严重扭曲语料库级微平均 WER，必须同时检查中位数与 $N_S / N_D / N_I$ 分项。
 
@@ -179,7 +179,7 @@ Hugging Face Open ASR Leaderboard 默认在计算 WER 前先经过 OpenAI Whispe
 
 读图 65 时，请对照实验 `E13-02` 与 `E13-03` 的精确输出。在包含货币、年份、缩略词、英美拼写与 1 处真实地名误识（`Boston` $\to$ `Austin`）的 5 句对照集上，原始未归一化微平均 WER 高达 **`62.50%`**，基础去标点小写降至 `44.12%`，双边 Whisper 归一化精准还原出唯一的真实词错 **`3.03%`**，而单边归一化错配则暴涨至 **`71.88%`**。
 
-在中英混读实验 `E13-03` 中，语义完全一致的混读句在不安全英文正则下录得 **`40.00%`** 假错、含标点 CER 为 `9.09%`，唯有 `MER` 精确给出 **`0.00%`**。当仅把单个英文词 `"Whisper"` 误识为 `"WavLM"` 时，CER 将其夸大为 **`50.00%`**（6/12 字符），而 `MER` 客观度量出 **`16.67%`**（1/6 词元）。因此，工程报告应始终**双边同步归一化**，并同时披露原始与归一化两套 WER/MER。
+在中英混读实验 `E13-03` 中，语义完全一致的混读句在不安全英文正则下录得 **`40.00%`** 假错、含标点 CER 为 `9.09%`，唯有 `MER` 精确给出 **`0.00%`**。当仅把单个英文词 `"Whisper"` 误识为 `"WavLM"` 时，CER 将其夸大为 **`50.00%`**（6/12 字符），而 `MER` 客观度量出 **`16.67%`**（1/6 token）。因此，工程报告应始终**双边同步归一化**，并同时披露原始与归一化两套 WER/MER。
 
 <a name="sec-13-3-3"></a>
 
@@ -290,7 +290,7 @@ $$
 | **Seed-TTS / MiniMax-Speech** | 闭源 | AR+扩散 / AR | 2.25 / 1.65 | **0.762** / 0.692 | 1.12 / 0.83 | **0.796** / 0.783 | 7.59 / N/A | 闭源商用参照线 |
 | **Qwen3-TTS-12Hz-1.7B** | 开源 1.7B | 12.5 Hz 双轨 | **1.24** | N/A | 0.77 | N/A | N/A | Apache-2.0；97 ms TTFA；0.6B 为 1.32/0.92 |
 | **CosyVoice 3（RL）** | 开源 0.5–1.5B | LLM+CFM+DiffRO | 1.45 | 0.720 | **0.71** | 0.781 | **5.83** | Apache-2.0（`2505.17589`） |
-| **VoxCPM2（48 kHz）** | 开源 2.0B | 无词元连续 DiT-AR | 1.84 | 0.753 | 0.97 | 0.795 | 8.13 | Apache-2.0（`2606.06928`）；48 kHz 全频带 |
+| **VoxCPM2（48 kHz）** | 开源 2.0B | 无 token 连续 DiT-AR | 1.84 | 0.753 | 0.97 | 0.795 | 8.13 | Apache-2.0（`2606.06928`）；48 kHz 全频带 |
 | **Voxtral-4B-TTS / Chatterbox-Flash** | 开源 4B / 0.5B | AR+FM / 块扩散 | **1.23** / 1.96 | 0.628 / 0.704 | N/A | N/A | N/A | `2603.25551`（NC `L03`）/ `2605.30748` |
 | **F5-TTS / IndexTTS 2** | 开源 0.3B / 1.5B | NAR-CFM / GPT | 1.83 / 2.23 | 0.647 / 0.706 | 1.56 / 1.03 | 0.741 / 0.765 | 8.67 / 7.12 | 分别受 `L05`（NC）与 `L10` 限制 |
 
@@ -483,7 +483,7 @@ $$
 | **L01** | `QwenLM/Qwen2.5-Omni` | Apache-2.0 | **按参数量拆分**：`7B` 为 Apache-2.0，而 **`3B` 为 Qwen Research 非商用许可** | 商用选 `Qwen2.5-Omni-7B` 或全系 Apache-2.0 的 `Qwen3-Omni-30B-A3B` |
 | **L02** | `google-deepmind/gemma` | Apache-2.0 | **代际与模态双边界**：`Gemma 3n` 受自定义 AUP 约束；**`Gemma 4` 转 Apache-2.0**，但**仅 `E2B`/`E4B`/`12B Unified` 支持原生音频**（`26B-A4B`/`31B` 仅图文） | 追求纯 OSI 洁净许可优先选 `Gemma 4` 音频子集，避免误配纯图文档位 |
 | **L03** | `mistralai/mistral-common`（Voxtral） | Apache-2.0 | **替代旧 `mistral-inference` 且模态分裂**：识别/实时流式为 Apache-2.0，但 **`Voxtral-4B-TTS` 因 EARS/IndicVoices-R 溯源落入 CC-BY-NC-4.0** | 商用识别迁至 `mistral-common` + `vLLM`；商用合成选 `Qwen3-TTS`/`CosyVoice 3` |
-| **L04** | `NVIDIA/NeMo`（**已纠偏**） | Apache-2.0 | **代际精细分裂**：`Parakeet-TDT v2/v3`、`Canary-1B v2`、**`Canary-Qwen-2.5B`** 与 **`Streaming Sortformer v2`** 均为 **CC-BY-4.0**，**`v2.1`** 为 **NVIDIA Open Model License**；仅早期离线 `Sortformer v1` 与 `Canary v1` 为 CC-BY-NC-4.0 | 商用转写与流式日志均可选用 v2/v2.1 洁净检查点，勿误用 v1 旧版 |
+| **L04** | `NVIDIA/NeMo`（**已纠偏**） | Apache-2.0 | **代际精细分裂**：`Parakeet-TDT v2/v3`、`Canary-1B v2`、**`Canary-Qwen-2.5B`** 与 **`Streaming Sortformer v2`** 均为 **CC-BY-4.0**，**`v2.1`** 为 **NVIDIA Open Model License**；仅早期离线 `Sortformer v1` 与 `Canary v1` 为 CC-BY-NC-4.0 | 商用转写与流式日志均可选用 v2/v2.1 洁净 checkpoint，勿误用 v1 旧版 |
 | **L05** | `F5-TTS` / `Spark-TTS` / `X-Codec 2.0` / `LLaSE-G1` | MIT / Apache-2.0 | **数据与组件传递 NC 传染**：预训练权重继承原版 `Emilia` **CC-BY-NC-4.0 / NC-SA**；`LLaSE-G1` 虽为 Apache-2.0 代码，但底层依赖 `X-Codec 2.0` NC 权重 | 改选 `Qwen3-TTS`、`CosyVoice 3`、`VoxCPM2` 或基于隔离 `Emilia-YODAS` 的 `NeuCodec` |
 | **L06** | `EnCodec` / `AudioCraft` / `MMAudio` / `FlowDec` | MIT / CC-BY-NC | **经典代码权重分离**：代码 MIT，但预训练权重为 **CC-BY-NC-4.0** | 水印商用选全 MIT 的 **`AudioSeal`/`WavMark`/`SilentCipher`**；编解码选 `DAC`/`Mimi` |
 | **L07** | `livekit/turn-detector` | Apache-2.0（插件） | **框架排他锁定**：LiveKit Model License 规定权重仅允许在 LiveKit Agents 内使用，接入 Pipecat 违规 | 在 Pipecat 或自研 WebRTC 栈中改用纯 **BSD-2-Clause** 的 `pipecat-ai/smart-turn` |
@@ -510,7 +510,7 @@ $$
 
 读图 68 时，可对照实验 `E13-10` 与 `E13-11` 的自动化闸门审计输出。在商用 Pipecat 栈测试中（`E13-10`），8 组常见开源搭配有 **5 组被四层闸门精确拦截（`BLOCK`）**：`Qwen2.5-Omni-3B`、`F5-TTS`、Pipecat 中错用的 `livekit-turn-detector`、`LivePortrait` 与 `Parakeet + Sortformer`。
 
-需注意，`E13-10` 中被拦截的 `Sortformer` 对应早期离线 v1 非商用检查点，若升级为 `L04` 纠偏后的 `Streaming Sortformer v2/v2.1` 则可商用放行；同期测试中，`Qwen2.5-Omni-7B`、`Qwen3-TTS-12Hz + AudioSeal` 与 `smart-turn-v3 + silero-vad` 3 组顺利通过。
+需注意，`E13-10` 中被拦截的 `Sortformer` 对应早期离线 v1 非商用 checkpoint，若升级为 `L04` 纠偏后的 `Streaming Sortformer v2/v2.1` 则可商用放行；同期测试中，`Qwen2.5-Omni-7B`、`Qwen3-TTS-12Hz + AudioSeal` 与 `smart-turn-v3 + silero-vad` 3 组顺利通过。
 
 而在策略边界扫描（`E13-11`）中，同一款 `LTX-2` 在年营收 300 万美元时为 `WARN`，跨过 1,000 万美元后立即转为 `BLOCK`；同一款 `livekit-turn-detector` 切回 LiveKit 框架则从 `BLOCK` 放宽为框架绑定 `WARN`。把这类规则写进 CI 准入脚本，远比上线前夕临时翻法务邮件可靠。
 
@@ -549,7 +549,7 @@ $$
 | 成本梯队（2026-12 同口径锚点） | 代表方案与单分钟成本（美元/分） | 选型关键边界 |
 |---|---|---|
 | **级联语音栈** | 廉价 WebRTC `0.016～0.020`；标准 SIP/PSTN `0.035～0.046` | 串行延迟高；打断预合成浪费再增 15%～35% |
-| **按词元/按量原生 S2S** | `gemini-4-live` `~0.023`；`gemini-3.8-live` `0.0423`；`Nova 2 / 2.5 Sonic` `0.025～0.042`（2.5 扩至 256K） | Live API 无前缀缓存，长通话须开滑窗压缩 |
+| **按 token/按量原生 S2S** | `gemini-4-live` `~0.023`；`gemini-3.8-live` `0.0423`；`Nova 2 / 2.5 Sonic` `0.025～0.042`（2.5 扩至 256K） | Live API 无前缀缓存，长通话须开滑窗压缩 |
 | **高阶实时商用 API** | `gpt-live-1.1` 活跃 `0.050`/待机 `0.020`；`Grok Voice 3.0` / `Voxtral 3` `≤0.080`；`gpt-realtime-2.1` 缓存 `0.0431～0.110` / 失缓 `0.152～0.470+` | 改动系统前缀即触发 $O(K^2)$ 全价重计费暴涨 3.5$\times$～8$\times$ |
 | **自建 GPU 集群（H100，35% 利用率）** | `vLLM-Omni` FP8 算力 `0.0033～0.0048`（含传输约 `0.006`）；`PersonaPlex-7B` FP16 `0.0333～0.0417` | 计入 1.5 万美元/月 MLOps 人力后，需 **27.8 万～107.1 万分/月** 达盈亏平衡 |
 

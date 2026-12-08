@@ -29,7 +29,7 @@
 | 编号 | 文件 | 对应主文档 | 主题与核心源码对象 | 状态 |
 |---|---|---|---|---|
 | **HB-00** | [`README.md`](README.md)（本页） | 全书总览 | 总索引、环境隔离约定、四级徽章与 867 活跃 / 888 仓内（901 联合审计）核验门禁 | 已发布 |
-| **HB-01** | [`01_codecs_and_tokenizers.md`](01_codecs_and_tokenizers.md) | 第 2～3 章 | `Mimi`、`S3Tokenizer`、`X-Codec 2.0`、`Qwen3-TTS-12Hz`、`FocalCodec`、`MOSS-Audio-Tokenizer`、`NeuCodec` 源码与 SSL 谱系 | 已发布 |
+| **HB-01** | [`01_codecs_and_tokenizers.md`](01_codecs_and_tokenizers.md) | 第 2～3 章 | `Mimi`、`S3 Tokenizer`、`X-Codec 2.0`、`Qwen3-TTS-12Hz`、`FocalCodec`、`MOSS-Audio-Tokenizer`、`NeuCodec` 源码与 SSL 谱系 | 已发布 |
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 剖析、`Granite 5.0 TurboCTC`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`Pocket TTS`、`MMAudio`、`ACE-Step 1.5`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 10a、11 章 | `Emilia-Pipe`、`ms-swift`（LoRA / ZeRO-2 / Megatron MoE / GRPO / DAPO）、`verl-omni`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 9、10、12 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、`Gander`、MCP 语音工具、`Kyutai Unmute`、`LiveKit`/`Pipecat` | 已发布 |

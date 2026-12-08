@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -716,7 +716,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -726,7 +726,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -754,11 +754,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -784,9 +784,9 @@ window.MathJax = {
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
       <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">信息截止 2026-12-08</span></p>
-      <h1 id="course-title" tabindex="-1">全模态、语音与音频<br><span>语言模型及 Voice Agent</span></h1>
+      <h1 id="course-title" tabindex="-1">全模态与语音语言模型教程<br><span>从底层原理到 Voice Agent 实践</span></h1>
       <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、6 个实验室与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
-      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本词元。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
+      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本 token。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">第 0 章四级数学阶梯</a>
@@ -1288,7 +1288,7 @@ window.MathJax = {
         <p>新增第 10a 章剖析 Emilia / YODAS v3 数据治理、去重防污染与四模态预训练；第 11 章聚焦多模态 SFT 与 DPO/GRPO/GSPO/DiffRO/DuplexPO；第 12 章打通 vLLM-Omni / VoxServe 解耦、少步蒸馏与异构量化。</p>
         <div class="course-task-links">
           <a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 数据与预训练 →</a>
-          <a href="11_pretraining-data-rl.html">第 11 章 · 微调与 RL →</a>
+          <a href="11_sft-preference-and-audio-rl.html">第 11 章 · 微调与 RL →</a>
           <a href="12_streaming-serving-edge.html">第 12 章 · Serving 与量化 →</a>
         </div>
       </article>
@@ -1388,7 +1388,7 @@ window.MathJax = {
           <a href="04_multistream-omni-architectures.html">04 主干</a>
           <a href="05_asr-translation-speaker.html#sec-5-3">05–08 任务（含 §5.3）</a>
           <a href="10a_data-engineering-and-multimodal-pretraining.html">10a 数据/预训练</a>
-          <a href="11_pretraining-data-rl.html">11–12 SFT/RL/Serving</a>
+          <a href="11_sft-preference-and-audio-rl.html">11–12 SFT/RL/Serving</a>
           <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">18.1 声调/语码</a>
           <a href="20_appendix-guide.html#sec-20-1">双背景直通</a>
         </div>
@@ -1439,7 +1439,7 @@ window.MathJax = {
         </article>
         <article>
           <h3>02 · 阶段解耦 Serving 与异构量化上线</h3>
-          <p>拆分编码器、Thinker Prefill/Decode、Talker 与声码器的屋顶线瓶颈与双流 KV 显存账本，应用 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化铁律。</p>
+          <p>拆分编码器、Thinker Prefill/Decode、Talker 与声码器的 Roofline 瓶颈与双流 KV 显存账本，应用 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化铁律。</p>
           <div>
             <a href="12_streaming-serving-edge.html">进入第 12 章 →</a>
             <a href="12_streaming-serving-edge.html#sec-12-2">阶段解耦引擎</a>
@@ -1474,7 +1474,7 @@ window.MathJax = {
       </span>
     </nav>
     <div id="main-content" class="content" tabindex="-1">
-      <h2>全模态、语音与音频语言模型及 Voice Agent 教程 · 导读与导航</h2>
+      <h2>全模态与语音语言模型教程 · 导读与导航</h2>
 <p>你对着手机轻声说一句“帮我查一下明天的航班”，屏幕尚未亮起，语音助手已经听懂你的犹豫停顿，在不到半秒内开口回应。在更复杂的场景里，它还要同时看见摄像头画面、分辨厨房里的水壶鸣叫、听出你的焦急语气，并在你临时插话改口时立刻收声。本书从最基础的一维声波采样出发，一步步讲清语音、通用音频与全模态语言模型的底层数学原理、训练与强化学习方法，以及实时语音智能体的系统工程。</p>
 <ul>
 <li><strong>第一次接触</strong>：先打开免安装的<a href="../assets/readme/lab/lab01_mel_rvq_codec.html">浏览器实验室 1（Mel 与 RVQ 量化）</a>和<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4（全双工打断与延迟）</a>，亲耳听见离散量化的码率失真并感受一秒延迟墙；全部 6 个零安装交互实验室见<a href="../assets/readme/lab/README.md">实验室总索引</a>。随后跟着<a href="00a_quickstart.html">15 分钟零 GPU 入门前哨</a>在普通笔记本上跑通第一个端到端实验。</li>
@@ -1539,7 +1539,7 @@ window.MathJax = {
 <figure id="fig-0" class="book-figure"><a class="figure-original" href="../figures/fig00_omni_overview.png" title="点击查看原尺寸图"><img alt="图0 模态速率鸿沟、RVQ 比特率失真与全双工延迟对比" src="../figures/fig00_omni_overview.png" /></a><figcaption>图0 模态速率鸿沟、RVQ 比特率失真与全双工延迟对比</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-0">图 0</a> 时，留意三个子图之间的因果链条：</p>
 <ul>
-<li><strong>（a）模态速率鸿沟</strong>：24 kHz 原始波形每秒有 24,000 个采样点，对数梅尔谱降到 100 帧/秒，自监督编码器为 50 帧/秒，现代神经音频编解码器压到 12.5 帧/秒，但仍约为人类自然口语（约 4 词元/秒）的三倍。跨越这三个数量级的压缩，正是第 2～3 章的主题。</li>
+<li><strong>（a）模态速率鸿沟</strong>：24 kHz 原始波形每秒有 24,000 个采样点，对数梅尔谱降到 100 帧/秒，自监督编码器为 50 帧/秒，现代神经音频编解码器压到 12.5 帧/秒，但仍约为人类自然口语（约 4 token/秒）的三倍。跨越这三个数量级的压缩，正是第 2～3 章的主题。</li>
 <li><strong>（b）25 Hz 多级 RVQ 码率-保真权衡</strong>：在同一段 2.56 秒四元音合成语音上，单级量化（$Q=1$，50 bps）仅能保留粗轮廓，梅尔重建信噪比为 3.35 dB；逐级叠加残差码本至 $Q=4$（200 bps）时，重建信噪比单调提升至 9.43 dB，同时呈现清晰的边际收益递减。</li>
 <li><strong>（c）级联管线与原生全双工延迟分解</strong>：常规级联系统依次等待端点检测、转写、首词输出、首包合成与网络缓冲，端到端延迟达 1150 ms；原生全双工直接以因果编解码帧推进双流，将延迟压至 320 ms，接近人类自然对话约 200 ms 的停顿节拍。</li>
 </ul>
@@ -1707,7 +1707,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>第 11 章</td>
-<td><a href="11_pretraining-data-rl.html"><code>11_pretraining-data-rl.md</code></a></td>
+<td><a href="11_sft-preference-and-audio-rl.html"><code>11_sft-preference-and-audio-rl.md</code></a></td>
 <td>较难</td>
 <td>关卡 2b+3</td>
 <td>多模态微调、偏好优化与音频强化学习（SFT 防遗忘、DPO/GRPO/DAPO/DiffRO）</td>
@@ -1742,7 +1742,7 @@ window.MathJax = {
 <td><a href="15_continuous-and-diffusion-audio-lm.html"><code>15_continuous-and-diffusion-audio-lm.md</code></a></td>
 <td>较难</td>
 <td>关卡 3</td>
-<td>扩展专题 Ⅱ：无分词器连续潜空间与离散扩散音频语言模型</td>
+<td>扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</td>
 <td>已发布</td>
 </tr>
 <tr>
@@ -1840,7 +1840,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

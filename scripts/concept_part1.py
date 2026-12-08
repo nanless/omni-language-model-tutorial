@@ -683,7 +683,7 @@ def make_fig90_concept_causal_gqa() -> Path:
     )
     draw_box(
         ax, 9.18, 3.55, 3.60, 0.62,
-        "新输入单步词元 $x_t \\to (q_t, k_t, v_t)$",
+        "新输入单步 token $x_t \\to (q_t, k_t, v_t)$",
         fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.15, fontsize=7.9, rounding=0.07, zorder=4,
     )
 
@@ -1040,7 +1040,7 @@ def make_fig93_concept_five_model_boundaries() -> Path:
     levels = [
         (3.30, "$L_0$ 外置控制器", "外部 VAD / 端点脚本截断播放\n（级联 LiveKit / Pipecat）", TINTS["slate"], PALETTE["slate"]),
         (2.38, "$L_1$ 隐状态侧车分类头", "读取 LLM 隐态判别继续 / 让麦\n（Freeze-Omni, MinMo）", TINTS["ochre"], PALETTE["ochre"]),
-        (1.46, "$L_2$ 词元级时钟同步", "双流并行或时间片交错原生交互\n（Moshi, MiniCPM-o 4.5 TDM）", TINTS["teal"], PALETTE["teal"]),
+        (1.46, "$L_2$ token 级时钟同步", "双流并行或时间片交错原生交互\n（Moshi, MiniCPM-o 4.5 TDM）", TINTS["teal"], PALETTE["teal"]),
         (0.54, "$L_3$ 共享连续潜态（前沿）", "无离散切分的连续双流共演化\n（探索中，尚无量产系统）", TINTS["plum"], PALETTE["plum"]),
     ]
     for idx_l, (ly, ltitle, ldesc, lfc, lec) in enumerate(levels):
@@ -1089,7 +1089,7 @@ def make_fig94_concept_six_paradigms_io() -> Path:
             "I/O：$A \\times T \\to T$（理解专用）\n代表：SALMONN, Qwen2-Audio, AF3\n短板：仅文本输出，无法原生发声",
         ),
         (
-            "范式 C：单流 / 交错离散词元 AR",
+            "范式 C：单流 / 交错离散 token AR",
             PALETTE["ochre"],
             TINTS["ochre"],
             [
@@ -1185,7 +1185,7 @@ def make_fig95_concept_waveform_to_llm_chain() -> Path:
         (13.6, 5.20),
         (0, 13.6),
         (0, 5.20),
-        "从原始波形到 LLM 词元流的张量形状与速率压缩链（以 $10\\,\\mathrm{s}$ · $16\\,\\mathrm{kHz}$ 语音为例）",
+        "从原始波形到 LLM token 流的张量形状与速率压缩链（以 $10\\,\\mathrm{s}$ · $16\\,\\mathrm{kHz}$ 语音为例）",
     )
 
     stages = [
@@ -1239,7 +1239,7 @@ def make_fig95_concept_waveform_to_llm_chain() -> Path:
             "多模态交错流",
             "6. LLM 上下文流",
             "$[B, L_{\\mathrm{txt}}+125, d]$",
-            "与 BPE 文本词元交错\n相对原波形时间步\n总压缩 1,280×",
+            "与 BPE 文本 token 交错\n相对原波形时间步\n总压缩 1,280×",
             TINTS["rust"],
             PALETTE["rust"],
         ),
@@ -1305,7 +1305,7 @@ def make_fig95_concept_waveform_to_llm_chain() -> Path:
                 tx = vx + 0.10 + ti * (tw + 0.04)
                 ax.add_patch(Rectangle((tx, vy + 0.20), tw, 0.42, facecolor=tfc, edgecolor=tec, lw=0.8, zorder=5))
                 ax.text(tx + tw / 2.0, vy + 0.41, tlbl, ha="center", va="center", fontsize=7.1, color=tec, fontweight="semibold", zorder=6)
-            ax.text(vx + vw / 2.0, vy + 0.74, "文本 + 音频词元交错", ha="center", va="center", fontsize=6.6, color=ec, zorder=5)
+            ax.text(vx + vw / 2.0, vy + 0.74, "文本 + 音频 token 交错", ha="center", va="center", fontsize=6.6, color=ec, zorder=5)
 
         ax.text(sx + card_w / 2.0, 1.54, desc, ha="center", va="center", fontsize=7.35, color=PALETTE["ink"], linespacing=1.38, zorder=4)
 
@@ -1487,7 +1487,7 @@ def make_fig97_concept_five_adapters() -> Path:
             "3. 窗口 Q-Former",
             "Window Q-Former",
             "$[B, M_w, W, d_a]$\n$\\downarrow$ $N_q$ 可学习查询 $Q$\n窗口内交叉注意力\n$\\downarrow$ 线性投影 $W_p$\n$[B, M_w N_q, d_{\\mathrm{llm}}]$",
-            "$\\sim 3\\,\\mathrm{Hz}$（极低词元数）\nSALMONN (Whisper+BEATs)\n长音频省显存，弱帧对齐",
+            "$\\sim 3\\,\\mathrm{Hz}$（极低 token 数）\nSALMONN (Whisper+BEATs)\n长音频省显存，弱帧对齐",
             TINTS["ochre"],
             PALETTE["ochre"],
         ),
@@ -1819,7 +1819,7 @@ def make_fig100_concept_code2wav_vs_dit() -> Path:
     draw_box(ax, 0.20, 3.16, 13.00, 2.30, "", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.35, rounding=0.12, zorder=2)
     draw_box(
         ax, 0.38, 4.90, 7.45, 0.44,
-        "(a) 两阶段生成式去词元：单流语义词元 → 滑窗 DiT (OT-CFM) → BigVGAN",
+        "(a) 两阶段生成式 Detokenization：单流语义 token → 滑窗 DiT (OT-CFM) → BigVGAN",
         fc=PALETTE["ochre"], ec=PALETTE["ochre"], fontsize=8.05, text_color="#FFFFFF", rounding=0.07, zorder=4,
     )
     draw_box(
@@ -1830,7 +1830,7 @@ def make_fig100_concept_code2wav_vs_dit() -> Path:
 
     draw_box(
         ax, 0.40, 3.36, 1.88, 1.34,
-        "Talker 输出\n单流语义词元\n（丢弃音色细节）",
+        "Talker 输出\n单流语义 token\n（丢弃音色细节）",
         fc="#FFFFFF", ec=PALETTE["ochre"], lw=1.05, fontsize=7.65, rounding=0.08, zorder=4,
     )
     # Chunk buffering card with mini sliding-window visual strip
@@ -1955,7 +1955,7 @@ def make_fig101_concept_four_ar_patterns() -> Path:
             ax.text(s + 0.44, 3 - q + 0.40, f"{t},{q+1}", ha="center", va="center", fontsize=6.7, color="#FFFFFF", zorder=5)
     for s in range(0, 16, 4):
         ax.text(s + 1.9, -0.42, f"帧 $t={s//4}$", ha="center", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)
-    ax.text(7.8, 4.25, "每步仅发射 1 个词元 → 注意力 FLOPs 放大 $Q^2 = 16$×", ha="center", va="center", fontsize=7.9, color=PALETTE["rust"], zorder=4)
+    ax.text(7.8, 4.25, "每步仅发射 1 个 token → 注意力 FLOPs 放大 $Q^2 = 16$×", ha="center", va="center", fontsize=7.9, color=PALETTE["rust"], zorder=4)
 
     # (b) Parallel (T = 4 steps)
     ax = axes[0, 1]
@@ -2099,7 +2099,7 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
 
     ax.text(
         5.19, 2.52,
-        "30B-A3B 稀疏 MoE\n（48 层 · 激活仅 3B）\n3D TMRoPE 原生全模态理解\n\n同时输出两路信号：\n① 离散文本词元 $w_i$\n② 顶层连续隐态 $h_i^{\\mathrm{think}}$",
+        "30B-A3B 稀疏 MoE\n（48 层 · 激活仅 3B）\n3D TMRoPE 原生全模态理解\n\n同时输出两路信号：\n① 离散文本 token $w_i$\n② 顶层连续隐态 $h_i^{\\mathrm{think}}$",
         ha="center", va="center", fontsize=7.5, color=PALETTE["ink"], linespacing=1.42, zorder=4,
     )
 
@@ -2185,7 +2185,7 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     t_aud = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     ax3d.scatter(
         t_aud, t_aud, t_aud, color=PALETTE["teal"], s=66, edgecolor="#111111", lw=0.8, zorder=6,
-        label="音频词元 $(p_t,p_t,p_t)$ @ $40\\,\\mathrm{ms}$",
+        label="音频 token $(p_t,p_t,p_t)$ @ $40\\,\\mathrm{ms}$",
     )
 
     for pt_v, col, lbl in [

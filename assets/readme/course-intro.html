@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>全模态、语音与音频语言模型及 Voice Agent · 从底层原理到工程实践</title>
+<title>全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
 .skip-link{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;
@@ -451,9 +451,9 @@ main.course .course-online-note {
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
       <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">信息截止 2026-12-08</span></p>
-      <h1 id="course-title" tabindex="-1">全模态、语音与音频<br><span>语言模型及 Voice Agent</span></h1>
+      <h1 id="course-title" tabindex="-1">全模态与语音语言模型教程<br><span>从底层原理到 Voice Agent 实践</span></h1>
       <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、6 个实验室与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
-      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本词元。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
+      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本 token。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">第 0 章四级数学阶梯</a>
@@ -955,7 +955,7 @@ main.course .course-online-note {
         <p>新增第 10a 章剖析 Emilia / YODAS v3 数据治理、去重防污染与四模态预训练；第 11 章聚焦多模态 SFT 与 DPO/GRPO/GSPO/DiffRO/DuplexPO；第 12 章打通 vLLM-Omni / VoxServe 解耦、少步蒸馏与异构量化。</p>
         <div class="course-task-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 数据与预训练 →</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">第 11 章 · 微调与 RL →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_sft-preference-and-audio-rl.html">第 11 章 · 微调与 RL →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html">第 12 章 · Serving 与量化 →</a>
         </div>
       </article>
@@ -1055,7 +1055,7 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/04_multistream-omni-architectures.html">04 主干</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/05_asr-translation-speaker.html#sec-5-3">05–08 任务（含 §5.3）</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/10a_data-engineering-and-multimodal-pretraining.html">10a 数据/预训练</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_pretraining-data-rl.html">11–12 SFT/RL/Serving</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_sft-preference-and-audio-rl.html">11–12 SFT/RL/Serving</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_multilingual-clinical-bioacoustics.html#sec-18-1">18.1 声调/语码</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-guide.html#sec-20-1">双背景直通</a>
         </div>
@@ -1106,7 +1106,7 @@ main.course .course-online-note {
         </article>
         <article>
           <h3>02 · 阶段解耦 Serving 与异构量化上线</h3>
-          <p>拆分编码器、Thinker Prefill/Decode、Talker 与声码器的屋顶线瓶颈与双流 KV 显存账本，应用 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化铁律。</p>
+          <p>拆分编码器、Thinker Prefill/Decode、Talker 与声码器的 Roofline 瓶颈与双流 KV 显存账本，应用 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化铁律。</p>
           <div>
             <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html">进入第 12 章 →</a>
             <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_streaming-serving-edge.html#sec-12-2">阶段解耦引擎</a>

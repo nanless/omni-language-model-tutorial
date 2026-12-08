@@ -414,7 +414,7 @@ The master table below consolidates all seven Paradigm F flagship systems covere
 
 ### 15.3.3 VRPO: Variance-Reduced Preference Optimization via Antithetic ELBO for Discrete Diffusion
 
-> **Cross-Chapter Scope Division**: [Chapter 11 §11.3–§11.4](11_pretraining-data-rl.md) establishes RL and preference optimization for autoregressive and flow-matching audio models (DPO, SimPO, KTO, GRPO, GSPO, DiffRO, MGRD, DuplexPO). Because discrete diffusion lacks exact token-wise autoregressive log-likelihoods, standard DPO cannot run directly; **Variance-Reduced Preference Optimization (VRPO)**—invented in **LLaDA 1.5** (Zhu et al., `arXiv:2505.19223`) and adopted for audio alignment by **DIFFA-2** (`arXiv:2601.23161`)—is analyzed in full here, with continuous-time ELBO proofs in [Appendix C §21.2](21_appendix-advanced-math.md#sec-21-2).
+> **Cross-Chapter Scope Division**: [Chapter 11 §11.3–§11.4](11_sft-preference-and-audio-rl.md) establishes RL and preference optimization for autoregressive and flow-matching audio models (DPO, SimPO, KTO, GRPO, GSPO, DiffRO, MGRD, DuplexPO). Because discrete diffusion lacks exact token-wise autoregressive log-likelihoods, standard DPO cannot run directly; **Variance-Reduced Preference Optimization (VRPO)**—invented in **LLaDA 1.5** (Zhu et al., `arXiv:2505.19223`) and adopted for audio alignment by **DIFFA-2** (`arXiv:2601.23161`)—is analyzed in full here, with continuous-time ELBO proofs in [Appendix C §21.2](21_appendix-advanced-math.md#sec-21-2).
 
 #### 1. Physical and Statistical Intuition: Why Noisy ELBOs Inside DPO Both Jitter and Drift
 

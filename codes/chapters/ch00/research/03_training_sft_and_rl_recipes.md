@@ -10,7 +10,7 @@
 
 ## 1. 隔离 GPU 训练环境与硬件显存基线（`[C-隔离环境复现配方]`）
 
-教程根目录的 `.venv` 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 331 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频检查点对 `transformers` 主版本存在互斥约束：现代 `Qwen3-ASR` / `Qwen2.5-Omni` / `Qwen3-Omni` 需 `transformers>=4.50`，而旧版 `Qwen2-Audio-7B` 脚本锁定 `transformers==4.48.*`。请按模型家族用 `uv` 或 `venv` 创建独立环境，避免反向污染主 `.venv` 或触发版本冲突。
+教程根目录的 `.venv` 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 331 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 `transformers` 主版本存在互斥约束：现代 `Qwen3-ASR` / `Qwen2.5-Omni` / `Qwen3-Omni` 需 `transformers>=4.50`，而旧版 `Qwen2-Audio-7B` 脚本锁定 `transformers==4.48.*`。请按模型家族用 `uv` 或 `venv` 创建独立环境，避免反向污染主 `.venv` 或触发版本冲突。
 
 ```bash
 # 环境 A（现代旗舰）：Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral（transformers>=4.50）
@@ -44,7 +44,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 | **Qwen2-Audio-7B 单卡 LoRA（兼容基线）** | `ms-swift`（**独立 Env A-Legacy**） | BF16，冻结音频塔，`transformers==4.48.*` | 1×24～48 GiB | 变长梅尔激活与 `max_length=2048` |
 | **Qwen2.5-Omni-7B 四模态 SFT** | `ms-swift` + DeepSpeed ZeRO-2 | BF16，LoRA `all-linear`，`ENABLE_AUDIO_OUTPUT=1` | 4×35 GiB | 音视频混合批激活与未卸载 Talker |
 | **Qwen3-Omni-30B-A3B Transformers SFT** | `ms-swift` + FlashAttention 打包 | BF16，LoRA，`--packing true` | 2×48 GiB | 30.5B MoE 全权重驻留与专家激活 |
-| **Qwen3-Omni-30B-A3B ZeRO-3 SFT** | `ms-swift` + DeepSpeed ZeRO-3 | BF16，`ENABLE_AUDIO_OUTPUT=0`，`grouped_mm` | 2×60 GiB | ZeRO-3 跨卡参数收集与批大小 8 |
+| **Qwen3-Omni-30B-A3B ZeRO-3 SFT** | `ms-swift` + DeepSpeed ZeRO-3 | BF16，`ENABLE_AUDIO_OUTPUT=0`，`grouped_mm` | 2×60 GiB | ZeRO-3 跨卡参数收集与 batch size 8 |
 | **Qwen3-Omni-30B-A3B Megatron MoE** | `ms-swift` `megatron sft`（`EP=2`） | BF16，`ENABLE_AUDIO_OUTPUT=0`，SP + 全重计算 | 2×50 GiB | 专家并行 All-to-All 通信与打包长度 |
 | **Qwen2.5-Omni-7B 多模态 GRPO/DAPO** | `ms-swift` `swift rlhf` + ZeRO-2 | BF16，LoRA，`G=8`，`max_length=8192` | 4×50 GiB | 8 路长回复采样激活与策略比率缓存 |
 | **GSPO / SAPO 序列级全参数 RL** | `ms-swift` / `verl-omni` + vLLM | BF16，colocate vLLM，`sleep_level=1`，`G=16` | 8×80 GiB | 16 路 8k 思维链 Rollout 与 KV 显存 |
@@ -57,9 +57,9 @@ uv pip install -e ~/src/verl-omni --no-deps
 
 ### 2.1 主流音频与全模态模型家族注册表（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
-核查 `swift/model/models/` 注册表与 2025–2026 主流生态演进，下表聚焦现役主力家族（将早期 2023–2024 历史检查点收拢至末行兼容注记）：
+核查 `swift/model/models/` 注册表与 2025–2026 主流生态演进，下表聚焦现役主力家族（将早期 2023–2024 历史 checkpoint 收拢至末行兼容注记）：
 
-| 序号 | 注册类型标识 | 源码定义文件 / 生态支持 | 核心加载器 / 模板要点 | 支持模态与典型检查点 | 关键依赖与许可注意事项 |
+| 序号 | 注册类型标识 | 源码定义文件 / 生态支持 | 核心加载器 / 模板要点 | 支持模态与典型 checkpoint | 关键依赖与许可注意事项 |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 1 | `qwen3_5_omni` | `modelscope/ms-swift` & `vllm-omni` | 3:1 Gated DeltaNet 混合 MoE + **ARIA** 对齐 | 四模态 256K 长上下文（`Qwen3.5-Omni`，`arXiv:2604.15804`） | **Plus/Flash/Light 为闭源 API**；适配开源变体需 `transformers>=4.50` 与新版 `qwen-omni-utils` |
 | 2 | `qwen3_omni_moe` | `swift/model/models/qwen.py` | `Qwen3OmniLoader` / `Qwen3OmniTemplate` | 四模态 MoE（30B-A3B Thinker / ~35.3B 完整包，Apache-2.0） | 须装 `qwen-omni-utils>=0.0.9`；ZeRO-3 须设 `ENABLE_AUDIO_OUTPUT=0` |
@@ -73,7 +73,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 
 ### 2.2 现代单卡 Audio / Omni LoRA 微调配方（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-为彻底消除环境依赖冲突，推荐直接在 **Env A（`transformers>=4.50`）** 中以 Apache-2.0 商业洁净检查点起步：纯语音转写与领域热词适配优先选 **`Qwen3-ASR-1.7B`**（1×16～24 GiB）；多模态理解与音频指令微调优先选 **`Qwen2.5-Omni-7B` Thinker** 并前置 `ENABLE_AUDIO_OUTPUT=0`（跳过 Talker 加载，单张 24～48 GiB GPU 即可稳定收敛）：
+为彻底消除环境依赖冲突，推荐直接在 **Env A（`transformers>=4.50`）** 中以 Apache-2.0 商业洁净 checkpoint 起步：纯语音转写与领域热词适配优先选 **`Qwen3-ASR-1.7B`**（1×16～24 GiB）；多模态理解与音频指令微调优先选 **`Qwen2.5-Omni-7B` Thinker** 并前置 `ENABLE_AUDIO_OUTPUT=0`（跳过 Talker 加载，单张 24～48 GiB GPU 即可稳定收敛）：
 
 ```bash
 # 现代旗舰配方（Env A，transformers>=4.50，Apache-2.0 商用洁净）：
@@ -170,9 +170,9 @@ swift sft \
 
 逐行核验 `swift/model/models/qwen.py` 与 `swift/model/utils.py`，其底层触发链路十分清晰：
 
-1. **配置加载期实例化 Talker（`qwen.py` L1654–L1660 与 L1861–L1867）**：`Qwen2_5OmniLoader.get_config()` 与 `Qwen3OmniLoader.get_config()` 均通过 `get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)` 读取环境变量。若未显式设为 `0`，则沿用检查点 `config.json` 中默认的 `enable_audio_output = True`，导致 `from_pretrained()` 将 `model.thinker`、`model.talker` 与 `model.token2wav` 全部实例化进计算图。
+1. **配置加载期实例化 Talker（`qwen.py` L1654–L1660 与 L1861–L1867）**：`Qwen2_5OmniLoader.get_config()` 与 `Qwen3OmniLoader.get_config()` 均通过 `get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)` 读取环境变量。若未显式设为 `0`，则沿用 checkpoint `config.json` 中默认的 `enable_audio_output = True`，导致 `from_pretrained()` 将 `model.thinker`、`model.talker` 与 `model.token2wav` 全部实例化进计算图。
 2. **前向传播定向劫持至 Thinker（`qwen.py` L1667、L1876 与 `use_submodel_func`）**：加载完成后，两类 Loader 立即调用 `swift/model/utils.py` 中的 `use_submodel_func(base_model, 'thinker')`，把顶层模型的 `forward`、`generate`、`get_input_embeddings` 与 `gradient_checkpointing_enable` 全部重写为直接转发给 `base_model.thinker`。因此，整个 SFT 训练步只会经过 `thinker` 及其音视频编码塔，`talker` 与 `token2wav` 参数从未参与前向和反向传播。
-3. **ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁**：在 **DeepSpeed ZeRO-2** 下，模型参数本身不跨卡切分，未参与前向的 `talker` 参数只多占一份静态显存，不会阻断梯度归约；但在 **DeepSpeed ZeRO-3** 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 `all-gather` 生命周期钩子。由于 `talker` 参数既被 ZeRO-3 切分纳管，又被 `use_submodel_func` 永久绕过，极易在参数收集计数、混合精度检查点保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。
+3. **ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁**：在 **DeepSpeed ZeRO-2** 下，模型参数本身不跨卡切分，未参与前向的 `talker` 参数只多占一份静态显存，不会阻断梯度归约；但在 **DeepSpeed ZeRO-3** 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 `all-gather` 生命周期钩子。由于 `talker` 参数既被 ZeRO-3 切分纳管，又被 `use_submodel_func` 永久绕过，极易在参数收集计数、混合精度 checkpoint 保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。
 
 ```python
 # 关键核验片段：ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
@@ -198,7 +198,7 @@ def get_model(self, model_dir: str, config, processor, model_kwargs):
 **工程规避与权重回拼策略**：
 
 - **ZeRO-3 或 Megatron-Core 训练 Thinker 时**：务必在命令行前置 `ENABLE_AUDIO_OUTPUT=0`，使 `from_pretrained()` 在建图前即跳过 `talker` 与 `token2wav` 加载；推理阶段若需恢复语音输出，直接以 LoRA 适配器挂载回含 Talker 的完整基座权重，或将合并后的 Thinker 权重覆盖回原全模态目录即可。
-- **若确实要端到端微调 Talker 语音生成**：不应在 `use_submodel_func(base_model, 'thinker')` 路径下开启 ZeRO-3，而应采用解耦两阶段训练，先训 Thinker 再冻结并用专用脚本对齐 Talker 语音词元（见手册 04 中 `Gander` 的 Stage 1 / Stage 2 分离设计）。
+- **若确实要端到端微调 Talker 语音生成**：不应在 `use_submodel_func(base_model, 'thinker')` 路径下开启 ZeRO-3，而应采用解耦两阶段训练，先训 Thinker 再冻结并用专用脚本对齐 Talker 语音 token（见手册 04 中 `Gander` 的 Stage 1 / Stage 2 分离设计）。
 
 ### 2.5 Qwen3-Omni-30B-A3B MoE 的三种并行配方（`[A-一手源码核验]`）
 
@@ -259,7 +259,7 @@ megatron sft \
     --dataset_num_proc 8
 ```
 
-该配方有四个面向 MoE 全模态的精细开关：`--moe_permute_fusion true` 与 `--moe_grouped_gemm true` 融合词元重排和分组专家乘加；`--moe_shared_expert_overlap true` 把共享专家计算与跨卡专家通信重叠掩盖；`--moe_aux_loss_coeff 1e-3` 防止音频词元全部塌缩进少数专家导致负载失衡；`--cross_entropy_loss_fusion true` 消除大词表 `logits` 显存尖峰。
+该配方有四个面向 MoE 全模态的精细开关：`--moe_permute_fusion true` 与 `--moe_grouped_gemm true` 融合 token 重排和分组专家乘加；`--moe_shared_expert_overlap true` 把共享专家计算与跨卡专家通信重叠掩盖；`--moe_aux_loss_coeff 1e-3` 防止音频 token 全部塌缩进少数专家导致负载失衡；`--cross_entropy_loss_fusion true` 消除大词表 `logits` 显存尖峰。
 
 ### 2.6 Omni GRPO、GSPO、DAPO/SAPO/CISPO 与 2026 后 RLVR 配方（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
@@ -312,18 +312,18 @@ swift rlhf \
 | 策略算法与出处 | 核心机制修正 | `ms-swift` / `verl` / `TRL` 关键配置开关 | 适用语音/全模态场景 |
 | :--- | :--- | :--- | :--- |
 | **GSPO**<br>`arXiv:2507.18071` | 序列级几何平均重要性比率 $s_j(\theta)$ + 收窄非对称裁剪 | `--importance_sampling_level sequence --epsilon 3e-4 --epsilon_high 4e-4 --beta 0.0 --steps_per_generation 32` | 30B+ MoE 全模态长思维链 RL，抑制路由抖动方差 |
-| **DAPO**<br>`arXiv:2503.14476` | **Clip-Higher** + **动态重采样**（剔除全对/全错组）+ **词元级策略损失** + 过长截断软惩罚 | `verl`：`algorithm.filter_groups.enable=True` + `clip_ratio_high=0.28` + `loss_agg_mode=token-mean` | 根治 GRPO 零方差坍塌与长音视频回复长度偏置 |
+| **DAPO**<br>`arXiv:2503.14476` | **Clip-Higher** + **动态重采样**（剔除全对/全错组）+ **token 级策略损失** + 过长截断软惩罚 | `verl`：`algorithm.filter_groups.enable=True` + `clip_ratio_high=0.28` + `loss_agg_mode=token-mean` | 根治 GRPO 零方差坍塌与长音视频回复长度偏置 |
 | **Dr. GRPO**<br>`arXiv:2503.20783` | 去除长度归一化与组标准差除数偏置，避免难题被稀释 | `TRL` `GRPOConfig(loss_type="dr_grpo", scale_rewards=False)` | 短音频感知题与长推理题混训的均衡梯度 |
 | **SAPO**<br>`arXiv:2511.20347` | 以温度可控软门控取代硬裁剪，平滑压制离群比率 | `ms-swift` `--loss_type sapo`（配合 colocate vLLM `sleep_level=1`） | MoE 稀疏专家策略更新的平滑稳定替代 |
-| **CISPO**<br>`arXiv:2506.13585` | 直接裁剪重要性采样权重而非目标比率，保护罕见反思词元梯度 | 自定义或 `verl` IS-weight clip 钩子（保留低频推理词元梯度） | 多步声学推理与复杂跨模态工具调用纠错 |
+| **CISPO**<br>`arXiv:2506.13585` | 直接裁剪重要性采样权重而非目标比率，保护罕见反思 token 梯度 | 自定义或 `verl` IS-weight clip 钩子（保留低频推理 token 梯度） | 多步声学推理与复杂跨模态工具调用纠错 |
 
 #### 配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（`[B-官方文档与论文]`）
 
-除离散词元自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 11 章 `§11.4–11.5`）：
+除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 11 章 `§11.4–11.5`）：
 
 - **连续流匹配在线 RL——`Flow-GRPO`（`arXiv:2505.05470`）与 `DanceGRPO`（`arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 `F5R-TTS` `arXiv:2504.02407` 底层机理）。
 - **少步分布匹配蒸馏 + 直接指标 RL——`DMOSpeech`（`arXiv:2410.11097`）与 `DMOSpeech 2`（`arXiv:2507.14988`）**：先以 `DMD2` 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。
-- **后 RLVR 反思与 Rubric 生成式奖励音频 RLHF**：`Omni-R1`（`arXiv:2505.09439`）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；**`Step-Audio-R1.5`**（`arXiv:2604.25719`，32B 权重闭源，区别于双脑流式的 `Step-Audio-R1.1`）进一步揭示**“可验证奖励陷阱”**——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 **Rubric 生成式奖励模型**执行音频 **RLHF**（8 项音频基准均分 `77.97`，`MMSU 98.30`、`MMAU 77.90`、`Audio MC 41.15`）。配套的 **`StepAudio 2.5`**（`arXiv:2605.23463`）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多词元预测；**`Qwen3.5-Omni`**（`arXiv:2604.15804`）则以 **ARIA** 自适应速率交错对齐稳定流式语音生成。
+- **后 RLVR 反思与 Rubric 生成式奖励音频 RLHF**：`Omni-R1`（`arXiv:2505.09439`）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；**`Step-Audio-R1.5`**（`arXiv:2604.25719`，32B 权重闭源，区别于双脑流式的 `Step-Audio-R1.1`）进一步揭示**“可验证奖励陷阱”**——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 **Rubric 生成式奖励模型**执行音频 **RLHF**（8 项音频基准均分 `77.97`，`MMSU 98.30`、`MMAU 77.90`、`Audio MC 41.15`）。配套的 **`StepAudio 2.5`**（`arXiv:2605.23463`）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；**`Qwen3.5-Omni`**（`arXiv:2604.15804`）则以 **ARIA** 自适应速率交错对齐稳定流式语音生成。
 
 ---
 
@@ -364,7 +364,7 @@ python3 -m verl_omni.trainer.main_omni \
 | **ASR / 语码转换转写** | $\max(0, 1 - \mathrm{WER}(y, y^*))$ 或 $\mathbb{I}[\mathrm{WER} < \tau]$ | 语种脚本一致性惩罚 + `StepAudio 2.5` 可验证 MTP 约束 | 统一文本归一化规则，避免标点差异引发虚假梯度 |
 | **声音事件定位（SED）** | 时间区间交并比 $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$ | 事件集合 F1 + 严格 JSON 时间戳解析校验 | 毫秒级边界无法靠语言先验蒙对，强迫模型锚定声学帧 |
 | **多选题与开放式音频对话** | 客观题精确匹配 + **Rubric 生成式 RM**（韵律/共情/多轮连贯） | `<think>...</think><answer>...</answer>` + 长度惩罚 | 平衡分析准确度与自然口语交互，避开“答题机”退化 |
-| **零样本 TTS 与表达力** | 冻结 ASR WER + WavLM `SIM-o` + UTMOS / SER | 非言语发声 `NV-CER` 与时长异常惩罚 | 离散词元优先用 `DiffRO` 可微直通梯度；连续流模型对接 `Flow-GRPO` / `DMOSpeech 2` |
+| **零样本 TTS 与表达力** | 冻结 ASR WER + WavLM `SIM-o` + UTMOS / SER | 非言语发声 `NV-CER` 与时长异常惩罚 | 离散 token 优先用 `DiffRO` 可微直通梯度；连续流模型对接 `Flow-GRPO` / `DMOSpeech 2` |
 | **全双工轮次控制（DuplexPO）** | 仅在动态关键窗口计算因子化对话奖励 `FCDR` | 分离“何时说/退让”与“说什么”两条奖励轴 | 防止模型靠一直沉默刷低误打断率，或靠强行抢话刷高信息量 |
 
 ```python
@@ -430,7 +430,7 @@ print(next(iter(ds["train"])).keys())
 
 - **顺序分片存储（`WebDataset` / `Lhotse Shar`）**：将数百万条短音频、转写 JSON 与说话人元数据打包为 256 MiB～1 GiB 连续 `.tar` 分片，通过对象存储（S3/GCS/OSS）或本地 NVMe 顺序流式读取，彻底消除随机寻道瓶颈。
 - **时长感知动态分桶（`Lhotse` `DynamicCutSampler`）**：按音频时长排序分桶，以每批总时长上限 `max_duration`（例如 180 s～300 s）取代固定 `batch_size`，把同批填充率压低至 5% 以下；同时原生支持分布式 rank 切分与可断点续训的状态化采样器（应对抢占式 GPU 节点）。
-- **无填充序列打包（FlashAttention-2 `varlen` / `cu_seqlens`）**：在 Stage 2 长上下文多模态预训练（8k～32k 词元）中，把多段独立的“音频词元 + 文本词元”样本首尾拼接成满载序列，通过累积长度数组 `cu_seqlens` 构造块对角因果注意力掩码，既杜绝跨样本注意力泄漏，又消除填充位计算。
+- **无填充序列打包（FlashAttention-2 `varlen` / `cu_seqlens`）**：在 Stage 2 长上下文多模态预训练（8k～32k token）中，把多段独立的“音频 token + 文本 token”样本首尾拼接成满载序列，通过累积长度数组 `cu_seqlens` 构造块对角因果注意力掩码，既杜绝跨样本注意力泄漏，又消除填充位计算。
 
 ```python
 # 隔离环境最小配方：Lhotse Shar + DynamicCutSampler + FlashAttention varlen 边界组装
@@ -466,13 +466,13 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 | :--- | :--- | :--- | :--- | :--- |
 | **[huggingface/trl](https://github.com/huggingface/trl)** | Hugging Face 官方后训练库（`SFTTrainer`、`DPOTrainer`、`GRPOTrainer`，原生支持音频多模态处理器） | 内置 `Dr. GRPO` / `DAPO` 损失、PEFT LoRA、DeepSpeed 与 vLLM 采样加速 | 代码 Apache-2.0，继承目标模型与数据许可 | 中小集群快速搭建音频 SFT/DPO/GRPO 实验与自定义奖励函数 |
 | **[OpenRLHF/OpenRLHF](https://github.com/OpenRLHF/OpenRLHF)** | 基于 Ray + vLLM + DeepSpeed 的大规模分布式 RLHF 引擎（含 `OpenRLHF-M` 多模态管线） | Actor/Critic/RM/vLLM 异构解耦编排、Ring Attention 长序列与 GRPO/RLOO/REINFORCE++ | 代码 Apache-2.0，商用友好 | 30B+ 多机大规模音频 RLHF（含 Rubric 生成式奖励模型联合训练） |
-| **[espnet/espnet](https://github.com/espnet/espnet)** | 学术界全能语音工具箱（ASR、TTS、ST、SE、Codec、**ESPnet-SpeechLM**） | Kaldi 风格多阶段配方，对接 `Lhotse` 与 VERSA 评测 | 代码 Apache-2.0；各配方数据与检查点许可差异大 | 端到端语音论文复现、编解码器训练与标准基线对照 |
+| **[espnet/espnet](https://github.com/espnet/espnet)** | 学术界全能语音工具箱（ASR、TTS、ST、SE、Codec、**ESPnet-SpeechLM**） | Kaldi 风格多阶段配方，对接 `Lhotse` 与 VERSA 评测 | 代码 Apache-2.0；各配方数据与 checkpoint 许可差异大 | 端到端语音论文复现、编解码器训练与标准基线对照 |
 | **[X-LANCE/SLAM-LLM](https://github.com/X-LANCE/SLAM-LLM)** | 轻量化 `音频编码器 + 投影器 + LLM` 科研框架（SLAM-ASR / SLAM-Omni） | 模块化 PyTorch 配方，快速替换 Whisper/WavLM 与投影器 | 核心 MIT；**部分第三方数据子配方含 GPL-3.0 声明** | 教学实验与快速验证跨模态适配器/投影器消融 |
 | **[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion)** | 语音与音乐生成及预处理全栈（`DualCodec`、`MaskGCT`、`Vevo`、`Emilia-Pipe`） | 内置野外语料清洗引擎与多款神经声码器/编解码器 | 代码 MIT；**原版 Emilia 与 Emilia2 语料为 CC-BY-NC-4.0，仅 `Emilia-YODAS` 为 CC-BY-4.0** | 自研神经编解码器、歌声转换与清洗自有商业语料 |
 | **[wenet-e2e/wenet](https://github.com/wenet-e2e/wenet)** | 工业级流式/离线统一 ASR（U2/U2++ DCT Conformer、OSUM 多任务语音理解） | 原生 WebDataset 分片流式加载 + 生产级 ONNX/C++ 导出 | 代码 Apache-2.0，商用友好 | 企业级低延迟流式 ASR 与自研中文/方言多任务语音模型 |
 | **[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)** | 企业级语音与多模态套件（Parakeet-TDT、Canary、Streaming Sortformer） | 深度集成 `Lhotse` Shar、Megatron-Core 与 FP8 训练 | 代码 Apache-2.0；**Parakeet v2/v3、Canary v2、Canary-Qwen-2.5B 与 Streaming Sortformer v2 为 CC-BY-4.0（v2.1 为 NVIDIA Open Model License，可商用）；仅离线 Sortformer v1 与 Canary v1 为 NC** | 大规模工业 ASR/日志训练与直连 TensorRT-LLM/Triton 生产部署 |
 | **[hiyouga/LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory)** | 低门槛 YAML 驱动微调套件（支持 Qwen2-Audio、Qwen2.5-Omni、MiniCPM-o） | 支持 LoRA/QLoRA、DPO、PPO、DeepSpeed/FSDP | 代码 Apache-2.0，继承目标模型与数据许可 | 团队已有 YAML 工程体系且侧重单工多模态 SFT/DPO |
-| **[unslothai/unsloth](https://github.com/unslothai/unsloth)** | 单卡极致显存优化 LoRA/QLoRA/GRPO（Whisper、Orpheus/CSM TTS、Gemma 3n/4） | 自定义 Triton 内核，最高 2× 加速与 70% 显存降幅 | **分层许可**：核心库 `unsloth/*` 为 Apache-2.0，**Studio UI 与 CLI 为 AGPL-3.0** | 单卡快速微调离散词元 TTS 与轻量多模态模型；商用勿打包 Studio UI |
+| **[unslothai/unsloth](https://github.com/unslothai/unsloth)** | 单卡极致显存优化 LoRA/QLoRA/GRPO（Whisper、Orpheus/CSM TTS、Gemma 3n/4） | 自定义 Triton 内核，最高 2× 加速与 70% 显存降幅 | **分层许可**：核心库 `unsloth/*` 为 Apache-2.0，**Studio UI 与 CLI 为 AGPL-3.0** | 单卡快速微调离散 token TTS 与轻量多模态模型；商用勿打包 Studio UI |
 
 ```python
 # 最小 TRL Dr. GRPO 音频后训练配置片段（Env A：pip install "trl[vllm]" peft）
@@ -526,12 +526,12 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 | :--- | :--- | :--- | :--- |
 | **ZeRO-3 启动后卡死或保存报错** | Qwen-Omni 未设 `ENABLE_AUDIO_OUTPUT=0`，Talker 参数被分片但未前向 | 检查日志中是否加载 `talker` 模块与 `use_submodel_func` 路径 | 前置 `ENABLE_AUDIO_OUTPUT=0`；或退回 ZeRO-2 / 切至 Megatron `EP` |
 | **导入模型报 `transformers` 属性错** | `Qwen2-Audio`（需 `4.48.*`）与 `Qwen3-ASR`/`Qwen3-Omni`（需 `>=4.50`）混装在同一环境 | 执行 `python -c "import transformers; print(transformers.__version__)"` | 按 §1 用 `uv venv` 拆分 Env A（`>=4.50`）与 Env A-Legacy（`4.48.*`） |
-| **偶发 OOM 且显存随步数剧烈震荡** | 混入超长音频/高帧率视频未限幅，或未启用动态分桶与 packing | 统计批内音频最大秒数与视觉词元数 | 限制 `FPS_MAX_FRAMES` 与 `VIDEO_MAX_PIXELS`，改用 `DynamicCutSampler` 或 `--packing true` |
-| **MoE 音频 SFT / RL 损失突然发散** | 音频词元路由集中到少数专家，或词元级重要性比率方差爆炸 | 监控各层专家负载熵与最大 IS 比率 `max_ratio` | 开启 `--moe_aux_loss_coeff 1e-3`；RL 切至 **GSPO**、**SAPO**（`2511.20347`）或 **CISPO**（`2506.13585`） |
+| **偶发 OOM 且显存随步数剧烈震荡** | 混入超长音频/高帧率视频未限幅，或未启用动态分桶与 packing | 统计批内音频最大秒数与视觉 token 数 | 限制 `FPS_MAX_FRAMES` 与 `VIDEO_MAX_PIXELS`，改用 `DynamicCutSampler` 或 `--packing true` |
+| **MoE 音频 SFT / RL 损失突然发散** | 音频 token 路由集中到少数专家，或 token 级重要性比率方差爆炸 | 监控各层专家负载熵与最大 IS 比率 `max_ratio` | 开启 `--moe_aux_loss_coeff 1e-3`；RL 切至 **GSPO**、**SAPO**（`2511.20347`）或 **CISPO**（`2506.13585`） |
 | **GRPO 奖励停滞且梯度趋近于零** | 同组 $G$ 条候选全对或全错，组内奖励标准差 $\sigma_r = 0$（零方差坍塌） | 记录每步 `zero_std_ratio` 指标 | 启用 **DAPO**（`2503.14476`）动态重采样与 Clip-Higher，或引入连续奖励（`tIoU`、`1 - WER`） |
 | **音频 CoT 越长准确率反而越低或语调机械** | 触发倒置扩展（`2511.15848`）或可验证奖励陷阱（`2604.25719`） | 抽检 `<think>` 声学锚定细节，并盲听生成语音自然度 | 引入 **MGRD** 声学锚定数据 + 长度惩罚，并在对话任务引入 Rubric 生成式 RM 音频 RLHF |
 | **微调后模型正常，但商用审核被拒** | 混入原版 `Emilia` / `Emilia2` / `WenetSpeech` / `AudioSkills-XL` 等 NC 语料或权重 | 核查训练清单与 `SOURCES.lock.json` 四层许可矩阵 | 仅用 Apache-2.0/MIT/CC-BY 基座，并用 `Emilia-Pipe` 重洗自有音源或严格隔离 `Emilia-YODAS`（CC-BY-4.0） |
-| **LoRA 合并后 ASR/语音指令表现倒退** | 误改了音频编码器降采样率、缺失 `pad_token_id` 补丁或文本回放比例过低 | 对比微调前后在标准文本基准与音频基准的同步变化 | 固定检查点处理器版本（如 `qwen-omni-utils>=0.0.9`），并补足 30%～50% 纯文本回放 |
+| **LoRA 合并后 ASR/语音指令表现倒退** | 误改了音频编码器降采样率、缺失 `pad_token_id` 补丁或文本回放比例过低 | 对比微调前后在标准文本基准与音频基准的同步变化 | 固定 checkpoint 处理器版本（如 `qwen-omni-utils>=0.0.9`），并补足 30%～50% 纯文本回放 |
 
 ---
 

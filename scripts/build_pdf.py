@@ -2444,9 +2444,9 @@ def postprocess_and_validate_pdf(
 
     doc_title = manifest["title_en"] if english else manifest["title_zh"]
     doc_subject = (
-        "From Foundations to Production — Omni, Speech & Audio Language Models"
+        "From Foundations to Real-Time Voice Agents — Omni & Speech Language Model Tutorial"
         if english
-        else "从底层原理到工程实践——全模态、语音与音频语言模型及 Voice Agent"
+        else "从底层原理到 Voice Agent 工程实践——全模态与语音语言模型教程"
     )
     meta = {
         "/Title": doc_title,

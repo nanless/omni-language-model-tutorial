@@ -1,4 +1,4 @@
-# Omni, Speech & Audio Language Models and Real-Time Voice Agents: Overview & Navigation
+# Omni & Speech Language Model Tutorial: Overview & Navigation
 
 🌐 [简体中文](../chapters/00_overview.md) ｜ **English**
 
@@ -73,7 +73,7 @@ The repository ships complete bilingual editions of all **25 chapters, 8 Layer-2
 | Ch. 9 | [`09_full-duplex-dialogue.md`](09_full-duplex-dialogue.md) | Interm.→Adv. | Gate 2b | L0–L3 full-duplex, five-state machine, dual-stream dynamics, semantic EOT, backchannels | Published |
 | Ch. 10 | [`10_voice-agent-engineering.md`](10_voice-agent-engineering.md) | Interm. | Gate 1A+2b | WebRTC/SIP, canonical EagerEOT/rollback/AEC3 reference, Remote MCP, and unit economics | Published |
 | Ch. 10a | [`10a_data-engineering-and-multimodal-pretraining.md`](10a_data-engineering-and-multimodal-pretraining.md) | Interm.→Adv. | Gate 2b | Speech/omni scaling laws, flagship corpora curation, MinHash dedup & 4-modality pretraining | Published |
-| Ch. 11 | [`11_pretraining-data-rl.md`](11_pretraining-data-rl.md) | Adv. | Gate 2b+3 | Multimodal SFT, Preference Optimization & Audio RL (anti-forgetting, DPO/GRPO/DAPO/DiffRO) | Published |
+| Ch. 11 | [`11_sft-preference-and-audio-rl.md`](11_sft-preference-and-audio-rl.md) | Adv. | Gate 2b+3 | Multimodal SFT, Preference Optimization & Audio RL (anti-forgetting, DPO/GRPO/DAPO/DiffRO) | Published |
 | Ch. 12 | [`12_streaming-serving-edge.md`](12_streaming-serving-edge.md) | Interm.→Adv. | Gate 1B+2b+3 | Disaggregated serving, speculative decoding, distillation, heterogeneous quantization, edge | Published |
 | Ch. 13 | [`13_evaluation-benchmarks-selection.md`](13_evaluation-benchmarks-selection.md) | Interm./Ref. | Gate 1A+2b | Evaluation science, four red lines, 7 SOTA matrices, `L01–L25` license traps, selection tree | Published |
 | Ch. 14 | [`14_spatial-array-enhancement-bridge.md`](14_spatial-array-enhancement-bridge.md) | Adv. | Gate 3 | Extension I: spatial audio, microphone-array front-end bridge, generative speech enhancement | Published |

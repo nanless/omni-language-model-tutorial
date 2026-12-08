@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -329,11 +329,11 @@ window.MathJax = {
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -373,13 +373,13 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <hr />
 <h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>：1 Hz TDM 控制词表与三层服务源码（<code>[A-一手源码核验]</code>）</h2>
 <p>本节逐行核验 OpenBMB 合并上游代码仓 <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a>（Apache-2.0，整合 <code>MiniCPM-o</code> 基础源码）与官方三层演示服务仓 <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>。<code>MiniCPM-o 4.5</code>（9B）整合四大子模块：视觉侧为 27 层 <code>SigLIP2</code>（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 <code>Whisper-medium</code>（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 <code>Qwen3-8B</code>，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。</p>
-<h3 id="sec-2-1">2.1 <code>added_tokens.json</code> 1 Hz TDM 控制词元全表（<code>[A-一手源码核验]</code>）</h3>
-<p>核验 <code>MiniCPMO45/added_tokens.json</code> 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制词元：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（功能分组 / 核验控制词元与精确 Token ID）"><table>
+<h3 id="sec-2-1">2.1 <code>added_tokens.json</code> 1 Hz TDM 控制 token 全表（<code>[A-一手源码核验]</code>）</h3>
+<p>核验 <code>MiniCPMO45/added_tokens.json</code> 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制 token：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（功能分组 / 核验控制 token 与精确 Token ID）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">功能分组</th>
-<th scope="col" style="text-align: left;">核验控制词元与精确 Token ID</th>
+<th scope="col" style="text-align: left;">核验控制 token 与精确 Token ID</th>
 <th scope="col" style="text-align: left;">在 1 Hz 全双工循环中的作用</th>
 </tr>
 </thead>
@@ -425,8 +425,8 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <p>逐行审读 <code>MiniCPMO45/modeling_minicpmo.py</code>（4,944 行）、<code>modeling_minicpmo_unified.py</code> 与 <code>utils.py</code>（2,222 行），核心流式机制分为四环：</p>
 <ol>
 <li><strong>流式 Whisper KV 缓存与重叠裁切（<code>modeling_minicpmo.py</code> L533–L649）</strong>：音频编码器 <code>self.apm</code> 维护持久化 <code>audio_past_key_values</code>（当累计长度逼近 <code>apm.embed_positions.weight.shape[0]</code> 时自动重置），按 <code>conv2</code> 步幅 2 换算并裁除前后缀卷积重叠帧（<code>prefix_extra_frames</code> / <code>suffix_extra_frames</code>），随后经 <code>MultiModalProjector</code> 与步幅 5 的一维平均池化 <code>nn.AvgPool1d(5, stride=5)</code> 压至低帧率表征。</li>
-<li><strong>1 Hz TDM 轮次调度与声学合成（<code>modeling_minicpmo.py</code> L3014–L3268）</strong>：每个 1 秒分片依次执行 <code>duplex_prefill</code> 与 <code>duplex_generate</code>。解码端首先在 <code>&lt;|listen|&gt;</code> 与 <code>&lt;|speak|&gt;</code> 间采样，支持通过 <code>listen_prob_scale</code>、<code>listen_top_k</code> 与 <code>force_listen_count</code> 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 <code>max_new_speak_tokens_per_chunk=20</code> 个文本词元，随即追加 <code>&lt;/unit&gt;</code> 并调用 <code>enforce_window</code> 与 <code>_realign_rotary_suffix</code>（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。</li>
-<li><strong>隐态直传 TTS 与防乱码清洗（<code>utils.py</code>）</strong>：发声单元的 LLM 顶层隐态经 <code>_convert_results_to_tts_input</code> 送入 20 层 TTS 语言模型，每块稳定生成 <code>25 + 1 = 26</code> 个语音词元，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。<code>ChunkPrefillChunkGenerate</code> 内置 <code>forbidden_tokens</code> 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 <code>_validate_sampling_probs</code> 拦截多分类采样中的 <code>NaN</code> 或负概率异常。</li>
+<li><strong>1 Hz TDM 轮次调度与声学合成（<code>modeling_minicpmo.py</code> L3014–L3268）</strong>：每个 1 秒分片依次执行 <code>duplex_prefill</code> 与 <code>duplex_generate</code>。解码端首先在 <code>&lt;|listen|&gt;</code> 与 <code>&lt;|speak|&gt;</code> 间采样，支持通过 <code>listen_prob_scale</code>、<code>listen_top_k</code> 与 <code>force_listen_count</code> 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 <code>max_new_speak_tokens_per_chunk=20</code> 个文本 token，随即追加 <code>&lt;/unit&gt;</code> 并调用 <code>enforce_window</code> 与 <code>_realign_rotary_suffix</code>（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。</li>
+<li><strong>隐态直传 TTS 与防乱码清洗（<code>utils.py</code>）</strong>：发声单元的 LLM 顶层隐态经 <code>_convert_results_to_tts_input</code> 送入 20 层 TTS 语言模型，每块稳定生成 <code>25 + 1 = 26</code> 个语音 token，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。<code>ChunkPrefillChunkGenerate</code> 内置 <code>forbidden_tokens</code> 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 <code>_validate_sampling_probs</code> 拦截多分类采样中的 <code>NaN</code> 或负概率异常。</li>
 <li><strong>单卡四模式热切换与投机快照（<code>modeling_minicpmo_unified.py</code>）</strong>：统一入口 <code>MiniCPMO</code> 组合 <code>DuplexCapability</code>，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 <code>0.5 s/unit</code>）上实现单工对话、半双工、全模态全双工与纯音频全双工的 <strong>&lt; 0.1 ms 热切换</strong>。<code>HalfDuplexView</code> 额外通过 <code>save_speculative_snapshot</code>（L1623）与 <code>restore_speculative_snapshot</code>（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。</li>
 </ol>
 <h3 id="sec-2-3">2.3 Gateway / Worker / Backend 三层生产服务拓扑（<code>[A-一手源码核验]</code>）</h3>
@@ -490,21 +490,21 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <td style="text-align: center;"><strong>+ Token2Wav</strong></td>
 <td style="text-align: left;"><code>tools/omni/token2wav/token2wav-impl.{h,cpp}</code><br>（头文件 2,188 行）</td>
 <td style="text-align: left;">纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT</td>
-<td style="text-align: left;">快路径 <code>init_from_prompt_cache_gguf()</code> + <code>feed_window()</code>：采用 <strong>28 词元滑窗</strong>（<strong>25 主词元 + 3 前瞻</strong>，首窗用 3 个静音码 <code>4218</code> 初始化，步长 25）；另提供 <code>pyt2w/token2wav_service.py</code> 独立 GPU 管道回退（约占 3.3 GiB 显存）</td>
+<td style="text-align: left;">快路径 <code>init_from_prompt_cache_gguf()</code> + <code>feed_window()</code>：采用 <strong>28 token 滑窗</strong>（<strong>25 主 token + 3 前瞻</strong>，首窗用 3 个静音码 <code>4218</code> 初始化，步长 25）；另提供 <code>pyt2w/token2wav_service.py</code> 独立 GPU 管道回退（约占 3.3 GiB 显存）</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-3-2">3.2 三线程异步流式队列、高/低水位滑窗 KV 与 RoPE 平移（<code>[A-一手源码核验]</code>）</h3>
 <p>为避免声码器合成或视觉编码阻塞主干语言模型推理，<code>tools/omni/omni.h</code>（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：</p>
 <ul>
-<li><strong><code>llm_thread</code>（<code>LLMThreadInfo</code>）</strong>：消费由音视频编码器产出的 <code>omni_embeds*</code> 队列（含二维 <code>vision_embed</code> 与 <code>audio_embed</code>），在 <code>llama_mtx</code> 互斥锁保护下推进预填充与解码，同时把文本增量写入 <code>text_queue</code>（配 <code>std::mutex text_mtx</code> 与条件变量），并通过原子标志 <code>break_event</code>、<code>ended_with_listen</code> 与 <code>llm_generation_done</code> 响应即时打断。</li>
-<li><strong><code>tts_thread</code>（<code>TTSThreadInfo</code>）</strong>：异步接收 LLM 隐态，经 <code>projector.gguf</code> 投射后自回归生成语音码本，同时维护 <code>tts_all_generated_tokens</code> 做 RAS 重复抑制，并按每满 <strong>25 个词元</strong>向声码器队列刷新一块 <code>tts_token_buffer</code>。</li>
+<li><strong><code>llm_thread</code>（<code>LLMThreadInfo</code>）</strong>：消费由音视频编码器产出的 <code>omni_embeds*</code> 队列（含二维 <code>vision_embed</code> 与 <code>audio_embed</code>），在 <code>llama_mtx</code> 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 <code>text_queue</code>（配 <code>std::mutex text_mtx</code> 与条件变量），并通过原子标志 <code>break_event</code>、<code>ended_with_listen</code> 与 <code>llm_generation_done</code> 响应即时打断。</li>
+<li><strong><code>tts_thread</code>（<code>TTSThreadInfo</code>）</strong>：异步接收 LLM 隐态，经 <code>projector.gguf</code> 投射后自回归生成语音码本，同时维护 <code>tts_all_generated_tokens</code> 做 RAS 重复抑制，并按每满 <strong>25 个 token</strong>向声码器队列刷新一块 <code>tts_token_buffer</code>。</li>
 <li><strong><code>t2w_thread</code>（<code>T2WThreadInfo</code>）</strong>：逐块取出携带 <code>is_chunk_end</code>、<code>is_final</code> 与 <code>round_idx</code> 标记的 <code>T2WOut*</code> 数据包，调用因果流匹配与 HiFT 声码器渲染 24 kHz 音频流。</li>
 </ul>
 <p>在长时连续通话下，<code>omni.cpp</code> 实现了两套精确的 <strong>KV 滑窗淘汰与 RoPE 位置平移</strong>机制，防止上下文溢出或位置编码断裂：</p>
 <ol>
 <li><strong>按轮次滑窗（<code>kv_cache_slide_window</code>，<code>omni.cpp</code> L805–L818）</strong>：调用 <code>llama_memory_seq_rm(mem, 0, n_keep, delete_end_pos)</code> 精准删除系统提示之后的旧历史区间 <code>[n_keep, delete_end_pos)</code>，随即执行 <strong><code>llama_memory_seq_add(mem, 0, delete_end_pos, n_past, -n_discard)</code></strong> 将存活后缀的 RoPE 位置统一左移 <code>-n_discard</code>，并同步更新 <code>n_past -= n_discard</code>。</li>
-<li><strong>全双工单元粒度迟滞滑窗（<code>omni.cpp</code> L3222–L3385）</strong>：由 <code>SlidingWindowConfig</code>、<code>UnitEntry</code> 与 <code>sliding_window_enforce</code> 共同实现，采用 <strong>高水位 4,000 词元 / 低水位 3,500 词元</strong> 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 <code>system_preserve_length</code> 长度的系统提示，按最早非系统 <code>UnitEntry</code> 整块调用 <code>llama_memory_seq_rm(mem, 0, preserve, preserve + length)</code> 驱逐，累加 <code>position_offset += length</code> 校正后续 RoPE 位置，并在驱逐后运行一致性核验。</li>
+<li><strong>全双工单元粒度迟滞滑窗（<code>omni.cpp</code> L3222–L3385）</strong>：由 <code>SlidingWindowConfig</code>、<code>UnitEntry</code> 与 <code>sliding_window_enforce</code> 共同实现，采用 <strong>高水位 4,000 token / 低水位 3,500 token</strong> 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 <code>system_preserve_length</code> 长度的系统提示，按最早非系统 <code>UnitEntry</code> 整块调用 <code>llama_memory_seq_rm(mem, 0, preserve, preserve + length)</code> 驱逐，累加 <code>position_offset += length</code> 校正后续 RoPE 位置，并在驱逐后运行一致性核验。</li>
 </ol>
 <h3 id="sec-3-3">3.3 CoreML / ANE 视觉卸载与本地编译配方（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>核验 <code>tools/omni/CMakeLists.txt</code> 与 <code>tools/omni/coreml/omni_coreml.mm</code>，在 macOS 编译时传入 <code>-DENABLE_COREML=ON</code> 会自动链接 <code>Foundation</code>、<code>CoreML</code> 与 <code>Accelerate</code>（启用 <code>-fobjc-arc</code>），将 FP16 视觉模型 <code>.mlmodelc</code>（<code>coreml_minicpmo45_vit_all_f16</code>）直接卸载至 Apple Neural Engine 执行。</p>
@@ -531,8 +531,8 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 </code></pre>
 <ul>
 <li><strong>控制优先解码（Control-First Decoding）</strong>：先在 <code>listen</code>、<code>speak</code>、<code>interrupt</code>、<code>tool</code> 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。</li>
-<li><strong>两阶段解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code> 与 <code>s3_target.py</code>）</strong>：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制词元施加 <strong>1.5× 交叉熵加权</strong>，每秒输出 <strong>8 个文本词元</strong>；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 <strong>50 个 S3 语音词元/秒</strong>（严格 <strong>8:50 对齐</strong>），再由因果流匹配 Token2Wav 合成。生产推荐 <strong>3 卡隔离部署</strong>——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR——确保视觉听觉感知永不被语音合成阻塞。</li>
-<li><strong>无外置记忆模型的任务板上下文（<code>context_slate</code>）</strong>：小脑保留最多 <strong>128 个历史单元</strong>与 <strong>1,500 个前序上下文词元</strong>（训练过滤上限 16,384 词元且不截断），默认运行在 <code>context_slate</code> 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。</li>
+<li><strong>两阶段解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code> 与 <code>s3_target.py</code>）</strong>：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 <strong>1.5× 交叉熵加权</strong>，每秒输出 <strong>8 个文本 token</strong>；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 <strong>50 个 S3 语音 token/秒</strong>（严格 <strong>8:50 对齐</strong>），再由因果流匹配 Token2Wav 合成。生产推荐 <strong>3 卡隔离部署</strong>——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR——确保视觉听觉感知永不被语音合成阻塞。</li>
+<li><strong>无外置记忆模型的任务板上下文（<code>context_slate</code>）</strong>：小脑保留最多 <strong>128 个历史单元</strong>与 <strong>1,500 个前序上下文 token</strong>（训练过滤上限 16,384 token 且不截断），默认运行在 <code>context_slate</code> 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。</li>
 </ul>
 <h3 id="sec-4-2">4.2 三原语前脑契约、<code>TaskLedger</code> 代际围栏与 Stdio MCP 工具（<code>[A-一手源码核验]</code>）</h3>
 <p><code>gander_runtime/gander_runtime/</code> 共 26 个 Python 模块，将复杂的后台长任务异步调度浓缩为极其稳健的工程契约：</p>
@@ -607,7 +607,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <tr>
 <td style="text-align: left;"><strong>AdaptDuplex</strong><br><code>arXiv:2609.29217</code></td>
 <td style="text-align: left;">论文方案（扩展 <code>Qwen3-Omni</code>）</td>
-<td style="text-align: left;">将听/说/回馈/非阻塞推理外显为决策词元，支持<strong>免训练运行期 Logit Bias 偏置调度</strong></td>
+<td style="text-align: left;">将听/说/回馈/非阻塞推理外显为决策 token，支持<strong>免训练运行期 Logit Bias 偏置调度</strong></td>
 <td style="text-align: left;">FDB-v1 打断接管率 <strong>0.985 @ 0.131 s</strong>；HumDial-FDBench 达 <strong>69.6～72.9</strong></td>
 </tr>
 <tr>
@@ -619,7 +619,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <tr>
 <td style="text-align: left;"><strong>Speculative Listening</strong><br><code>arXiv:2611.06982</code></td>
 <td style="text-align: left;">论文方案（CUHK-SZ / Amphion）</td>
-<td style="text-align: left;">利用“静默假设”（<strong>95.3%</strong> 分块输出不被新音频改变，88% 分歧发生在首词元）在聆听空窗预草拟 + 跨块次优候选池无损校验</td>
+<td style="text-align: left;">利用“静默假设”（<strong>95.3%</strong> 分块输出不被新音频改变，88% 分歧发生在首 token）在聆听空窗预草拟 + 跨块次优候选池无损校验</td>
 <td style="text-align: left;">零重训实现发声块 <strong>2.6×～2.8×</strong>、工具块最高 <strong>23.4×</strong> 加速，解码延迟 <strong>-73%</strong>（74～241 ms）</td>
 </tr>
 <tr>
@@ -1005,7 +1005,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

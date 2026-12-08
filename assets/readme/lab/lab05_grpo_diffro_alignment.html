@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 5 · GRPO/GSPO 组相对优势、DiffRO 温度与 DuplexPO 对齐实验室 / GRPO, GSPO, DiffRO &amp; DuplexPO Alignment Lab</title>
+<title>Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室 / GRPO/GSPO, DiffRO &amp; DuplexPO Alignment Lab</title>
 <style>
   :root {
     color-scheme: light;
@@ -85,7 +85,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/11_pretraining-data-rl.html" data-site-page="11_pretraining-data-rl.html" data-i18n="backCh11">返回第 11 章正文 →</a>
+      <a href="../../../site/11_sft-preference-and-audio-rl.html" data-site-page="11_sft-preference-and-audio-rl.html" data-i18n="backCh11">返回第 11 章正文 →</a>
     </div>
     <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
@@ -93,7 +93,7 @@
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 05</p>
     <h1 data-i18n="title">音频强化学习为何会梯度归零、方差爆炸或学会“机器人腔”？</h1>
-    <p class="sub" data-i18n="intro">本实验关联第 11 章与附录 C（§21.1），在浏览器本地实时演算 GRPO 组相对优势与零方差坍塌律、GSPO 序列级 MoE 路由方差压缩、DiffRO 直通 Gumbel-Softmax 温度偏差–方差权衡，以及 DuplexPO 动态关键窗口解耦。内置确定性 16 kHz 语音合成，一键对比自然表现力韵律与 WER 奖励黑客机器人平调。</p>
+    <p class="sub" data-i18n="intro">本实验关联第 11 章与附录 C（§21.1），在浏览器本地实时演算 GRPO 组相对优势与零方差坍塌律、GSPO 序列级 MoE 路由方差压缩、DiffRO 直通 Gumbel-Softmax 温度偏差–方差权衡，以及 DuplexPO 动态关键窗口解耦。内置确定性 16 kHz 语音合成，一键对比自然表现力韵律与 WER reward hacking 机器人平调。</p>
   </header>
 
   <div class="grid-two">
@@ -110,7 +110,7 @@
 
       <div class="ctrl-row" role="group" aria-label="Clipping granularity">
         <span class="lbl" data-i18n="lblClip">裁剪粒度：</span>
-        <button type="button" data-clip="token" aria-pressed="false" data-i18n="btnTok">词元级 GRPO (ε=0.2)</button>
+        <button type="button" data-clip="token" aria-pressed="false" data-i18n="btnTok">token 级 GRPO (ε=0.2)</button>
         <button type="button" data-clip="gspo" aria-pressed="true" data-i18n="btnGspo">序列级 GSPO (ε=3.5e-4)</button>
       </div>
 
@@ -159,7 +159,7 @@
 
       <div class="slider-block">
         <div class="slider-head">
-          <label for="proRange" data-i18n="lblPro">韵律保真护栏权重 w_pro（防 WER 奖励黑客）</label>
+          <label for="proRange" data-i18n="lblPro">韵律保真护栏权重 w_pro（防 WER reward hacking）</label>
           <output id="proVal">0.80</output>
         </div>
         <input id="proRange" type="range" min="0.00" max="1.00" step="0.05" value="0.80">
@@ -167,7 +167,7 @@
 
       <div class="ce-stack">
         <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 一键关键反例 A：全相同奖励组（GRPO 零方差坍塌，所有 Â_j = 0）</button>
-        <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 一键关键反例 B：单指标 WER 过优化奖励黑客（机械平调韵律崩塌·可试听）</button>
+        <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 一键关键反例 B：单指标 WER 过优化 reward hacking（机械平调韵律崩塌·可试听）</button>
         <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐平衡配置（G=8 · GSPO · T_g=1.0 · w_pro=0.8）</button>
       </div>
     </section>
@@ -245,7 +245,7 @@
 
     <div class="viz-grid">
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capA">(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO 词元级 vs GSPO 序列级）</p>
+        <p class="viz-cap" data-i18n="capA">(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO token 级 vs GSPO 序列级）</p>
         <canvas id="grpoCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
       </div>
       <div class="viz-wrap">
@@ -717,26 +717,26 @@ const Lab5 = (function () {
 
   const I18N = {
     zh: {
-      pageTitle: "Lab 5 · GRPO/GSPO 组相对优势、DiffRO 温度与 DuplexPO 对齐实验室",
+      pageTitle: "Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室",
       navLabel: "课程导航",
       backHome: "← 中文课程站",
       backCh11: "返回第 11 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 05",
       title: "音频强化学习为何会梯度归零、方差爆炸或学会“机器人腔”？",
-      intro: "本实验关联第 11 章与附录 C（§21.1），在浏览器本地实时演算 GRPO 组相对优势与零方差坍塌律、GSPO 序列级 MoE 路由方差压缩、DiffRO 直通 Gumbel-Softmax 温度偏差–方差权衡，以及 DuplexPO 动态关键窗口解耦。内置确定性 16 kHz 语音合成，一键对比自然表现力韵律与 WER 奖励黑客机器人平调。",
+      intro: "本实验关联第 11 章与附录 C（§21.1），在浏览器本地实时演算 GRPO 组相对优势与零方差坍塌律、GSPO 序列级 MoE 路由方差压缩、DiffRO 直通 Gumbel-Softmax 温度偏差–方差权衡，以及 DuplexPO 动态关键窗口解耦。内置确定性 16 kHz 语音合成，一键对比自然表现力韵律与 WER reward hacking 机器人平调。",
       step1: "01 / 调节 GRPO、GSPO、DiffRO 与 DuplexPO 参数",
       lblG: "GRPO 组大小 G：",
       lblClip: "裁剪粒度：",
-      btnTok: "词元级 GRPO (ε=0.2)",
+      btnTok: "token 级 GRPO (ε=0.2)",
       btnGspo: "序列级 GSPO (ε=3.5e-4)",
       lblP: "任务通过概率 p（二元坍塌律）",
       lblSig: "组内连续奖励分散度 σ_R",
       lblTg: "DiffRO Gumbel-Softmax 温度 T_g",
       lblFcdr: "DuplexPO FCDR 关键窗口权重 λ_FCDR",
       maskLbl: "开启关键窗口手术掩码 W_i（关闭则退化为全局 RL 损害语义推理）",
-      lblPro: "韵律保真护栏权重 w_pro（防 WER 奖励黑客）",
+      lblPro: "韵律保真护栏权重 w_pro（防 WER reward hacking）",
       ceABtn: "⚡ 一键关键反例 A：全相同奖励组（GRPO 零方差坍塌，所有 Â_j = 0）",
-      ceBBtn: "⚡ 一键关键反例 B：单指标 WER 过优化奖励黑客（机械平调韵律崩塌·可试听）",
+      ceBBtn: "⚡ 一键关键反例 B：单指标 WER 过优化 reward hacking（机械平调韵律崩塌·可试听）",
       btnReset: "↺ 恢复推荐平衡配置（G=8 · GSPO · T_g=1.0 · w_pro=0.8）",
       step2: "02 / 实时对齐诊断与韵律盲听对照",
       mCol: "GRPO 零方差坍塌率",
@@ -753,14 +753,14 @@ const Lab5 = (function () {
       btnAudioRef: "自然表现力参考音 (Natural Prosody)",
       step3: "03 / 四联实时可视化：GRPO 坍塌、GSPO 方差、DiffRO 温度与 WER–韵律帕累托",
       vizDesc: "上排展示 GRPO 组相对优势 Â_j 分布、坍塌概率律 p^G+(1-p)^G 及 GSPO 对稀疏 MoE 路由尖峰的抑制；下排展示 DiffRO 直通 Gumbel-Softmax 在 T_g∈[0.1,3.0] 的偏差–方差曲线，以及 WER 代理优化与真实听感 MOS 的“剪刀叉”帕累托前沿与基频 F0 轮廓。",
-      capA: "(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO 词元级 vs GSPO 序列级）",
+      capA: "(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO token 级 vs GSPO 序列级）",
       capB: "(b) 零方差坍塌律 P_collapse = p^G + (1-p)^G 与 DuplexPO 临界窗口收益",
       capC: "(c) DiffRO 直通 Gumbel-Softmax：梯度方差 vs L₂ 偏差（T_g ∈ [0.1, 3.0]）",
       capD: "(d) WER–韵律帕累托剪刀叉（式 11-16）与实时合成 F0 语调轮廓",
       mathSum: "展开查看 GRPO / GSPO / DiffRO / DuplexPO 核心公式（与第 11 章 & 附录 C §21.1 符号一致）"
     },
     en: {
-      pageTitle: "Lab 5 · GRPO, GSPO, DiffRO & DuplexPO Audio Alignment Lab",
+      pageTitle: "Lab 5 · GRPO/GSPO, DiffRO & DuplexPO Alignment Lab",
       navLabel: "Course navigation",
       backHome: "← English Site",
       backCh11: "Chapter 11 Text →",
@@ -896,7 +896,7 @@ const Lab5 = (function () {
     ctx.fillText(
       state.clipMode === "gspo"
         ? (zh ? "GSPO 序列级比率 s_j（稳健滤波）" : "GSPO Seq Ratio s_j (Suppressed)")
-        : (zh ? "GRPO 词元比率 ρ_{j,t}（MoE 尖峰）" : "GRPO Token ρ_{j,t} (MoE Spikes)"),
+        : (zh ? "GRPO token 比率 ρ_{j,t}（MoE 尖峰）" : "GRPO Token ρ_{j,t} (MoE Spikes)"),
       midX + 10, 16
     );
 
@@ -1355,7 +1355,7 @@ const Lab5 = (function () {
     } else if (hacking) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `关键反例 B（WER 奖励黑客·点击上方播放器盲听！）：关闭韵律护栏（w_pro=${state.wPro.toFixed(2)}）后，策略通过拉长顿读（u_d=${werSim.finalUd.toFixed(2)}）把代理 WER 压低至 ${werSim.finalWer.toFixed(2)}%，但真实听感 MOS 从峰值 ${werSim.peakMos.toFixed(2)} 暴跌至 ${werSim.finalMos.toFixed(2)}！点击试听“当前策略语音”并对比“自然表现力参考音”，立即可闻死板机械平调。`
+        ? `关键反例 B（WER reward hacking·点击上方播放器盲听！）：关闭韵律护栏（w_pro=${state.wPro.toFixed(2)}）后，策略通过拉长顿读（u_d=${werSim.finalUd.toFixed(2)}）把代理 WER 压低至 ${werSim.finalWer.toFixed(2)}%，但真实听感 MOS 从峰值 ${werSim.peakMos.toFixed(2)} 暴跌至 ${werSim.finalMos.toFixed(2)}！点击试听“当前策略语音”并对比“自然表现力参考音”，立即可闻死板机械平调。`
         : `Counterexample B (WER Reward Hacking — press Play above to hear!): With w_pro=${state.wPro.toFixed(2)}, RL exploits robotic hyper-articulation (u_d=${werSim.finalUd.toFixed(2)}) to push proxy WER down to ${werSim.finalWer.toFixed(2)}%, yet true MOS crashes from ${werSim.peakMos.toFixed(2)} to ${werSim.finalMos.toFixed(2)}. Toggle between Current Policy and Natural Reference to hear the flat robotic monotone!`;
     } else if (diff.Tg <= 0.25) {
       box.className = "note-box alert";
@@ -1365,7 +1365,7 @@ const Lab5 = (function () {
     } else if (state.clipMode === "token") {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `词元级 GRPO 遭遇稀疏 MoE 路由尖峰：边界专家切换导致单步比率飙升至 ${gspo.maxTokRatio.toFixed(1)}×，${gspo.tokClipPct.toFixed(1)}% 词元遭误裁剪。切换“序列级 GSPO”可用长度归一化几何均值将比率标准差压缩约 ${supFmt}！`
+        ? `token 级 GRPO 遭遇稀疏 MoE 路由尖峰：边界专家切换导致单步比率飙升至 ${gspo.maxTokRatio.toFixed(1)}×，${gspo.tokClipPct.toFixed(1)}% token 遭误裁剪。切换“序列级 GSPO”可用长度归一化几何均值将比率标准差压缩约 ${supFmt}！`
         : `Token-level GRPO hit by Sparse MoE routing spikes: boundary expert flips drive single-token ratios up to ${gspo.maxTokRatio.toFixed(1)}× (${gspo.tokClipPct.toFixed(1)}% clipped). Switch to Sequence-level GSPO to suppress ratio std by ~${supFmt}!`;
     } else if (!dup.useWindowMask) {
       box.className = "note-box alert";
@@ -1383,7 +1383,7 @@ const Lab5 = (function () {
       ? `<p>• <b>GRPO 组相对优势与坍塌律（式 11-14～11-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励下 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对或全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
          <p>• <b>GSPO 序列级几何均值比率（式 11-17～11-18）</b>：<code>s_j(θ) = exp((1/|y_j|) Σ_t ln(π_θ / π_old))</code>，天然对消 MoE 路由正负跳变毛刺，信任域裁剪需收紧至 <code>ε_GSPO ≈ 3×10⁻⁴～4×10⁻⁴</code>。</p>
          <p>• <b>DiffRO 直通 Gumbel-Softmax（式 11-19～11-20）</b>：<code>∂L_MTR/∂z_{t,k} = (1/T_g) ỹ_{t,k}(∂L/∂ỹ_{t,k} - Σ_v ỹ_{t,v} ∂L/∂ỹ_{t,v})</code>；低温方差按 <code>O(1/T_g²)</code> 爆炸，高温偏差抬头，最优工作带为 <code>T_g ∈ [0.5, 1.0]</code>。</p>
-         <p>• <b>DuplexPO 动态关键窗口解耦（式 11-21～11-22）</b>：仅在关键窗口 <code>t ∈ W_i</code> 累积 FCDR 策略梯度，窗口外语义词元梯度严格满足 <code>∂J/∂ln π_θ(y_t) ≡ 0</code>。</p>`
+         <p>• <b>DuplexPO 动态关键窗口解耦（式 11-21～11-22）</b>：仅在关键窗口 <code>t ∈ W_i</code> 累积 FCDR 策略梯度，窗口外语义 token 梯度严格满足 <code>∂J/∂ln π_θ(y_t) ≡ 0</code>。</p>`
       : `<p>• <b>GRPO Advantages &amp; Collapse Law (Eqs 11-14–11-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical rewards force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
          <p>• <b>GSPO Sequence Ratio (Eqs 11-17–11-18)</b>: <code>s_j(θ) = exp((1/|y_j|) Σ_t ln(π_θ / π_old))</code> cancels MoE routing spikes; clip range tightens to <code>ε_GSPO ≈ 3.5×10⁻⁴</code>.</p>
          <p>• <b>DiffRO Straight-Through Gumbel-Softmax (Eqs 11-19–11-20)</b>: <code>∂L/∂z_k = (1/T_g) ỹ_k(g_k - Σ_v ỹ_v g_v)</code>; variance scales as <code>O(1/T_g²)</code> when cold, bias rises when hot; sweet spot <code>T_g ∈ [0.5, 1.0]</code>.</p>

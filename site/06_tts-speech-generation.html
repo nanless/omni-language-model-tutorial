@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 <li><a href="#sec-6-2-3">6.2.3 零跳步数学推导：掩码 OT-CFM、Euler vs. 中点法阶数、Sway Sampling 单调域与 CFG 过冲</a></li>
 <li><a href="#sec-6-2-4">6.2.4 配套图示、CFG 统一增益试听与定量前沿榜单（Seed-TTS-Eval / EmergentTTS-Eval / TTSDS2）</a></li>
 <li><a href="#sec-6-2-5">6.2.5 失效边界</a></li>
-<li><a href="#sec-6-3">6.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用词元屏蔽</a></li>
+<li><a href="#sec-6-3">6.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽</a></li>
 <li><a href="#sec-6-3-1">6.3.1 物理与信息论直觉：书面视觉排版符号与口语线性流的结构冲突</a></li>
 <li><a href="#sec-6-3-2">6.3.2 三层防御体系：原生口语对齐、解码期 forbidden_tokens 屏蔽与两阶段文本规整</a></li>
 <li><a href="#sec-6-3-3">6.3.3 零跳步数学推导：forbidden_tokens 精确重归一化与 g2pW 候选掩码多音字消歧</a></li>
@@ -322,7 +322,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -332,7 +332,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -360,11 +360,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -382,7 +382,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 6 章 语音合成、零样本克隆与对话式发声</h1>
 <p>如果说第 5 章解决的是“让模型把声音准确听懂并转成结构化文本”，那么本章面对的则是完全相反却同样棘手的逆问题：<strong>一对多映射（One-to-Many Mapping）</strong>。同一句“你真厉害”，既可以由低沉男声以讽刺语调缓慢说出，也可以由清亮女声带着笑意飞快吐出，背后对应的梅尔频谱与基频曲线截然不同。</p>
-<p>传统级联语音合成把问题切碎为文本规整、字素转音素、声学模型、时长预测与声码器五个孤立模块，误差逐级放大且丢弃上下文语用。进入大语言模型时代后，现代零样本语音合成收敛为三大技术主线：以离散语音词元为核心的<strong>自回归与混合流式架构</strong>、以最优传输条件流匹配为核心的<strong>非自回归并行合成</strong>，以及面向超长播客与极简端到端渲染的<strong>连续无分词器与离散扩散前沿</strong>（后者完整理论归口第 15 章）。</p>
+<p>传统级联语音合成把问题切碎为文本规整、字素转音素、声学模型、时长预测与声码器五个孤立模块，误差逐级放大且丢弃上下文语用。进入大语言模型时代后，现代零样本语音合成收敛为三大技术主线：以离散语音 token 为核心的<strong>自回归与混合流式架构</strong>、以最优传输条件流匹配为核心的<strong>非自回归并行合成</strong>，以及面向超长播客与极简端到端渲染的<strong>连续无 Tokenizer 与离散扩散前沿</strong>（后者完整理论归口第 15 章）。</p>
 <p>本章围绕“能听清、像本人、够自然、低延迟、不出错”五项核心指标，依次拆解自回归与混合流式 TTS（§6.1）、非自回归流匹配与掩码生成（§6.2）、生产管线中最易被忽视的前 TTS 文本卫生层与多音字消歧（§6.3）、副语言情感控制、多人对话合成、声音编辑与发音评测（§6.4），并在 §6.5 系统收束失效模式与面向第 11 章的奖励信号接口。</p>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已完成<a href="00_math-foundations.html">第 0 章</a>中的 CTC 前向动态规划、OT-CFM 流匹配与无分类器引导（CFG）预备知识，并了解第 3 章的 RVQ/FSQ 语音编解码与第 4 章的多流自回归基础。首遍通读可跳过 §6.4.4 标有 <code>[★★ 进阶选读]</code> 的无切分 CTC-GOP 发音评测与歌唱评估专题；所有纯 NumPy 零 GPU 验证实验位于 <a href="../codes/chapters/ch06/chapter06_experiments.py"><code>chapter06_experiments.py</code></a>，两套统一增益试听音频位于 <a href="../codes/chapters/ch06/audio/MANIFEST.json"><code>codes/chapters/ch06/audio/</code></a>。</p>
@@ -399,7 +399,7 @@ window.MathJax = {
 <li><strong>首包音频延迟 <code>TTFA</code>（$\mathrm{ms}$，$\downarrow$）与实时率 <code>RTF</code>（$\downarrow$）</strong>：<code>TTFA</code> 指从收到首个可合成文本片段至吐出第一帧可播波形的墙钟耗时；<code>RTF</code> 按<strong>新增输出音频时长</strong>归一化，小于 $1.0$ 代表快于实时播放，须同步注明并发路数与硬件型号。</li>
 </ol>
 </blockquote>
-<p>在深入具体公式之前，先用一张<strong>2026 语音合成四象限全景图</strong>锁定全书全部 TTS 范式的坐标与章节分工，避免读者在离散自回归、流匹配、掩码扩散与无分词器连续方案之间迷失：</p>
+<p>在深入具体公式之前，先用一张<strong>2026 语音合成四象限全景图</strong>锁定全书全部 TTS 范式的坐标与章节分工，避免读者在离散自回归、流匹配、掩码扩散与无 Tokenizer 连续方案之间迷失：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（架构象限 / 生成空间与时序范式）"><table>
 <thead>
 <tr>
@@ -412,13 +412,13 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>象限 Ⅰ：离散自回归与混合流式</strong></td>
-<td>离散语义/声学词元 + 因果 AR（直出或配因果 CFM）</td>
+<td>离散语义/声学 token + 因果 AR（直出或配因果 CFM）</td>
 <td>VALL-E / X / 2、XTTS-v2、CosyVoice 1～3、Qwen3-TTS、Spark-TTS、Llasa、Fish S1/S2/Drama 3、Higgs v2/v3、Kyutai DSM、StepAudio 3 Gen、IndexTTS 2/2.5、MiniMax 2.5/2.6、Voxtral-4B-TTS、Zonos、NeuTTS</td>
 <td>韵律最活、流式 TTFA 最低（~$97\sim 150\ \mathrm{ms}$），须防暴露偏差与四层许可陷阱（<strong>本节 §6.1 核心</strong>）</td>
 </tr>
 <tr>
 <td><strong>象限 Ⅱ：非自回归掩码离散扩散</strong></td>
-<td>离散词元 + 并行余弦解蔽或块扩散</td>
+<td>离散 token + 并行余弦解蔽或块扩散</td>
 <td><strong>SoundStorm</strong>（<code>2305.09636</code>）、<strong>MaskGCT</strong>（<code>2409.00750</code>）、<strong>Chatterbox-Flash</strong>（<code>2605.30748</code>）、LLaDA-TTS</td>
 <td>并行免复读、可与块因果结合流式化（§6.2 概念预览，完整 CTMC/ELBO 推导见<a href="15_continuous-and-diffusion-audio-lm.html#sec-15-3">第 15 章 §15.3</a>）</td>
 </tr>
@@ -429,7 +429,7 @@ window.MathJax = {
 <td>零循环、高吞吐与显式时长控制，需预估总长与控制 CFG 过冲（<strong>§6.2 核心</strong>）</td>
 </tr>
 <tr>
-<td><strong>象限 Ⅳ：无分词器连续潜空间 AR</strong></td>
+<td><strong>象限 Ⅳ：无 Tokenizer 连续潜空间 AR</strong></td>
 <td>连续 VAE/梅尔帧 + 因果 AR（高斯 / 局域扩散 / 单步流头）</td>
 <td><strong>MELLE</strong>（<code>2407.08551</code>）、<strong>FELLE</strong>（<code>2502.11128</code>）、<strong>VibeVoice</strong>（<code>2508.19205</code>）、<strong>Kyutai Pocket TTS / CALM</strong>（<code>2509.06926</code>）、<strong>VoxCPM2</strong>（<code>2606.06928</code>）</td>
 <td>打破离散量化上限、原生高采样或超低帧率长播客（完整理论推导见<a href="15_continuous-and-diffusion-audio-lm.html#sec-15-2">第 15 章 §15.2</a>）</td>
@@ -438,20 +438,20 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-6-1-1">6.1.1 物理与信息论直觉：为何自回归语言模型天然擅长韵律，却容易“卡带”和“漏字”？</h3>
 <p>把语音合成看作一场即兴朗诵。非自回归模型像事先画好完整五线谱再一次涂色，拍子绝对整齐却容易显得刻板；自回归语音语言模型则像真人一边念一边听自己刚发出的声音，自然地决定在哪里停顿换气、哪里拖长重读、何时带出轻笑。</p>
-<p>这种自由度背后的信息论代价叫<strong>暴露偏差（Exposure Bias）</strong>。训练时模型每一步看到的都是教师强制的完美历史语音词元；推理时模型必须消费自己上一步采样出来的词元。由于高帧率编解码器（如 $75\ \mathrm{Hz}$）中相邻帧高度冗余，一旦声学历史里出现微小抖动，注意力光标就可能产生两种互补灾难：要么原地打转陷入低熵死循环（“卡带/复读”），要么高熵失焦直接跨过中间字词（“漏字/跳词”）。</p>
+<p>这种自由度背后的信息论代价叫<strong>暴露偏差（Exposure Bias）</strong>。训练时模型每一步看到的都是教师强制的完美历史语音 token；推理时模型必须消费自己上一步采样出来的 token。由于高帧率编解码器（如 $75\ \mathrm{Hz}$）中相邻帧高度冗余，一旦声学历史里出现微小抖动，注意力光标就可能产生两种互补灾难：要么原地打转陷入低熵死循环（“卡带/复读”），要么高熵失焦直接跨过中间字词（“漏字/跳词”）。</p>
 <h3 id="sec-6-1-2">6.1.2 零样本克隆与两条自回归主干路线：纯 Codec AR vs. 混合 AR + 因果流匹配</h3>
 <p>自 Microsoft 提出 <strong>VALL-E</strong>（<code>arXiv:2301.02111</code>）与跨语种先驱 <strong>VALL-E X</strong>（<code>arXiv:2303.03926</code>），以及早期开源多语克隆里程碑 <strong>XTTS-v2</strong>（<code>arXiv:2406.04904</code>，代码 MPL-2.0 而权重为 <strong>CPML 非商用 <code>L24</code></strong>）以来，现代自回归 TTS 围绕<strong>零样本声音克隆</strong>分化出两条清晰路线：</p>
 <ul>
-<li><strong>纯离散编解码自回归（Pure Codec AR）</strong>：文本词元经大语言模型直接预测离散音频词元，再由因果声码解码器还原波形，跳过迭代流匹配，天然适配低延迟流式与标准 LLM 推理栈。代表体系涵盖 <strong>Llasa</strong>（<code>2502.04128</code>）、<strong>Orpheus-TTS</strong>、<strong>Fish Audio S1 / S2 / Drama 3</strong>（<code>2411.01156</code>、<code>2603.08823</code>、<code>2610.18010</code>，营收低于 50 万美元许可 <code>L10</code>）、<strong>Kyutai DSM-TTS</strong>（<code>arXiv:2509.08753</code>，MIT 代码配 <strong>CC-BY-4.0 商用权重</strong>）、<strong>StepAudio 3 Gen</strong>（<code>arXiv:2609.12945</code>，中文拟人 TTS 榜单榜首 <code>1755.3 Elo</code>），以及 <strong>Higgs Audio v2 / v3</strong>——Boson AI 5.8B DualFFN 与 ~4B 25 Hz 8-RVQ 100+ 语种表现力路线，但须警惕 <strong><code>L16</code> 非商用与活跃用户上限</strong>。端侧轻量路线则有 <strong>Zyphra Zonos-v0.1</strong>（1.6B Transformer/Mamba，Apache-2.0，须隔离 GPLv3 <code>espeak-ng</code>）与 <strong>NeuTTS</strong>（0.5B Qwen2 配 <code>NeuCodec</code>），后者 <code>Air</code> 为 Apache-2.0 而 <code>Nano/2E</code> 受 <code>L22</code> 营收条款约束。</li>
-<li><strong>混合两阶段（Hybrid AR + 因果流匹配 / 声学解码）</strong>：第一阶段由 AR LLM 只预测高语义密度、低冗余的离散语义词元；第二阶段由条件流匹配（OT-CFM）或流式声学模块结合参考声学提示渲染梅尔谱与波形，兼顾长句稳健度与高音色保真。除 CosyVoice、IndexTTS 与 MiniMax 外，Mistral 开源的 <strong>Voxtral-4B-TTS</strong>（<code>arXiv:2603.25551</code>）同样采用 AR 语义 + 流匹配声学，但权重受 EARS/IndicVoices-R 数据血统限制为 <strong>CC-BY-NC-4.0</strong>（<code>L03</code>），商用须改用商业 API <code>Voxtral Mini TTS 3</code>。</li>
+<li><strong>纯离散编解码自回归（Pure Codec AR）</strong>：文本 token 经大语言模型直接预测离散音频 token，再由因果声码解码器还原波形，跳过迭代流匹配，天然适配低延迟流式与标准 LLM 推理栈。代表体系涵盖 <strong>Llasa</strong>（<code>2502.04128</code>）、<strong>Orpheus-TTS</strong>、<strong>Fish Audio S1 / S2 / Drama 3</strong>（<code>2411.01156</code>、<code>2603.08823</code>、<code>2610.18010</code>，营收低于 50 万美元许可 <code>L10</code>）、<strong>Kyutai DSM-TTS</strong>（<code>arXiv:2509.08753</code>，MIT 代码配 <strong>CC-BY-4.0 商用权重</strong>）、<strong>StepAudio 3 Gen</strong>（<code>arXiv:2609.12945</code>，中文拟人 TTS 榜单榜首 <code>1755.3 Elo</code>），以及 <strong>Higgs Audio v2 / v3</strong>——Boson AI 5.8B DualFFN 与 ~4B 25 Hz 8-RVQ 100+ 语种表现力路线，但须警惕 <strong><code>L16</code> 非商用与活跃用户上限</strong>。端侧轻量路线则有 <strong>Zyphra Zonos-v0.1</strong>（1.6B Transformer/Mamba，Apache-2.0，须隔离 GPLv3 <code>espeak-ng</code>）与 <strong>NeuTTS</strong>（0.5B Qwen2 配 <code>NeuCodec</code>），后者 <code>Air</code> 为 Apache-2.0 而 <code>Nano/2E</code> 受 <code>L22</code> 营收条款约束。</li>
+<li><strong>混合两阶段（Hybrid AR + 因果流匹配 / 声学解码）</strong>：第一阶段由 AR LLM 只预测高语义密度、低冗余的离散语义 token；第二阶段由条件流匹配（OT-CFM）或流式声学模块结合参考声学提示渲染梅尔谱与波形，兼顾长句稳健度与高音色保真。除 CosyVoice、IndexTTS 与 MiniMax 外，Mistral 开源的 <strong>Voxtral-4B-TTS</strong>（<code>arXiv:2603.25551</code>）同样采用 AR 语义 + 流匹配声学，但权重受 EARS/IndicVoices-R 数据血统限制为 <strong>CC-BY-NC-4.0</strong>（<code>L03</code>），商用须改用商业 API <code>Voxtral Mini TTS 3</code>。</li>
 </ul>
-<p>下表汇总两条路线的代表体系在词元帧率、声学还原、克隆接口与许可/延迟口径上的关键分野：</p>
+<p>下表汇总两条路线的代表体系在 token 帧率、声学还原、克隆接口与许可/延迟口径上的关键分野：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（代表模型 / 论文 / 许可要点）"><table>
 <thead>
 <tr>
 <th scope="col">代表模型</th>
 <th scope="col">论文 / 许可要点</th>
-<th scope="col">语音词元与帧率</th>
+<th scope="col">语音 token 与帧率</th>
 <th scope="col">声学还原路线</th>
 <th scope="col">零样本克隆与可控特性</th>
 <th scope="col">公开延迟 / 吞吐口径</th>
@@ -469,9 +469,9 @@ window.MathJax = {
 <tr>
 <td><strong>Spark-TTS</strong></td>
 <td><code>2503.01710</code>（权重 CC-BY-NC-SA <code>L05</code>）</td>
-<td><strong>BiCodec</strong> 语义流 + 固定全局说话人词元</td>
+<td><strong>BiCodec</strong> 语义流 + 固定全局说话人 token</td>
 <td>单流 Qwen2.5-0.5B 直接解码（无 CFM）</td>
-<td>全局属性词元 + CoT 调节性别、音高、语速</td>
+<td>全局属性 token + CoT 调节性别、音高、语速</td>
 <td>单主干流式友好</td>
 </tr>
 <tr>
@@ -501,7 +501,7 @@ window.MathJax = {
 <tr>
 <td><strong>Fish Audio S2 / Drama 3</strong></td>
 <td><code>2603.08823</code> / <code>2610.18010</code>（<code>&lt;$500k</code> 许可 <code>L10</code>）</td>
-<td>GFSQ / 多层离散音频词元</td>
+<td>GFSQ / 多层离散音频 token</td>
 <td>纯 LLM 双层 AR（去传统 G2P）</td>
 <td>S2 多语强健（ZH 2.65% / EN 2.43%）；Drama 3 多角色戏剧</td>
 <td>适配标准 LLM 流式引擎</td>
@@ -533,7 +533,7 @@ window.MathJax = {
 <tr>
 <td><strong>IndexTTS / 2 / 2.5</strong></td>
 <td><code>2502.05512</code> / <code>2506.21619</code> / <code>2601.03888</code>（<code>L10</code>）</td>
-<td>语义词元，$25\ \mathrm{Hz}$（v2.5 压缩至 0.8B）</td>
+<td>语义 token，$25\ \mathrm{Hz}$（v2.5 压缩至 0.8B）</td>
 <td>AR T2S（显式时长）+ NAR S2M（v2.5 用 Zipformer）</td>
 <td>精确配音时长控制 + <strong>音色-情感解耦</strong>双参考</td>
 <td>v2.5 RTF 较 v2 提速 $2.28\times$</td>
@@ -549,7 +549,7 @@ window.MathJax = {
 <tr>
 <td><strong>FireRedTTS-2</strong></td>
 <td><code>2509.02020</code>（<strong>Apache-2.0</strong>）</td>
-<td>流式语义分词器，<strong>$12.5\ \mathrm{Hz}$</strong></td>
+<td>流式语义 Tokenizer，<strong>$12.5\ \mathrm{Hz}$</strong></td>
 <td>文本-语音交错双 Transformer</td>
 <td>长对话播客上下文与参考音色保持</td>
 <td>首包延迟约 <strong>$140\ \mathrm{ms}$</strong></td>
@@ -557,17 +557,17 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>商业云端 TTS 2026-12 锚点（详见 <code>2026-12.json</code>）</strong>：<strong>MiniMax Speech 2.5 / 2.6</strong> 按 <code>$60/$100</code> 每百万字计费，且需澄清论文 <code>2505.07916</code> 中的“免转写”仅指参考音频免文本标注而非输入文本免写。<strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> 覆盖 130 / 101 语种，2026 年底前定价 <code>$9</code> / <code>$6</code> 每百万输出音频词元，全面取代旧版 2.5 Flash Preview TTS；<strong>ElevenLabs Eleven v4 / v4 Turbo</strong> 支持 90+ 语种与 10,000 字上下文，<code>v4 Turbo</code> 约 $100\ \mathrm{ms}$ TTFA，定价 <code>$0.04</code> / <code>$0.08</code> 每千字。</p>
+<p><strong>商业云端 TTS 2026-12 锚点（详见 <code>2026-12.json</code>）</strong>：<strong>MiniMax Speech 2.5 / 2.6</strong> 按 <code>$60/$100</code> 每百万字计费，且需澄清论文 <code>2505.07916</code> 中的“免转写”仅指参考音频免文本标注而非输入文本免写。<strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> 覆盖 130 / 101 语种，2026 年底前定价 <code>$9</code> / <code>$6</code> 每百万输出音频 token，全面取代旧版 2.5 Flash Preview TTS；<strong>ElevenLabs Eleven v4 / v4 Turbo</strong> 支持 90+ 语种与 10,000 字上下文，<code>v4 Turbo</code> 约 $100\ \mathrm{ms}$ TTFA，定价 <code>$0.04</code> / <code>$0.08</code> 每千字。</p>
 </blockquote>
 <h3 id="sec-6-1-3">6.1.3 零跳步数学推导：提示拼接开销、熵坍缩与熵峰检测、及流式 TTFA 预算</h3>
 <p>我们从数学上定量刻画自回归 TTS 的三项核心工程机制，并在退化极限下自检，所有数值均与实验 <code>E06-01</code>～<code>E06-04</code> 严格一致。</p>
 <h4 id="sec-1">1. 零样本上下文续写 vs. 全局说话人前缀的序列成本</h4>
-<p>设参考文本含 $L_{\mathrm{txt},p}$ 个词元、目标文本含 $L_{\mathrm{txt},y}$ 个词元，参考音频时长 $D_p$、目标合成时长 $D_y$，声学分词帧率为 $f_r$，多码本总层数为 $Q$。</p>
+<p>设参考文本含 $L_{\mathrm{txt},p}$ 个 token、目标文本含 $L_{\mathrm{txt},y}$ 个 token，参考音频时长 $D_p$、目标合成时长 $D_y$，声学分词帧率为 $f_r$，多码本总层数为 $Q$。</p>
 <p>在<strong>上下文声学续写（In-Context Prompt Continuation）</strong>范式下，系统把参考文本与目标文本拼作前缀，再把参考音频帧拼在目标语音帧之前，生成联合条件概率：</p>
 <p id="eq-6-1" class="equation-anchor">$$P_{\theta}\!\left(\mathbf{a}_{1:T_y} \;\middle|\; \mathbf{w}_p, \mathbf{w}_y, \mathbf{a}_{1:T_p}^{(p)}\right) = \prod_{t=1}^{T_y} P_{\theta}\!\left(a_t \;\middle|\; \mathbf{w}_p, \mathbf{w}_y, \mathbf{a}_{1:T_p}^{(p)}, \mathbf{a}_{\lt t}\right), \qquad T_p = \mathrm{round}(D_p f_r),\; T_y = \mathrm{round}(D_y f_r) \tag{6-1}$$</p>
 <p>时间主干总序列步数与提示前缀占比分别为：</p>
 <p id="eq-6-2" class="equation-anchor">$$S_{\mathrm{concat}} = L_{\mathrm{txt},p} + L_{\mathrm{txt},y} + T_p + T_y, \qquad r_{\mathrm{prompt}} = \frac{L_{\mathrm{txt},p} + T_p}{S_{\mathrm{concat}}} \tag{6-2}$$</p>
-<p>若改用<strong>全局固定说话人前缀</strong>，例如 Spark-TTS 的 $K_{\mathrm{spk}} = 32$ 个全局词元或 MiniMax 的可学习说话人嵌入，则无须拼入参考文本与逐帧声学提示。此时总步数缩减为 $S_{\mathrm{global}} = K_{\mathrm{spk}} + L_{\mathrm{txt},y} + T_y$，自回归主干二次注意力开销的理论节约为：</p>
+<p>若改用<strong>全局固定说话人前缀</strong>，例如 Spark-TTS 的 $K_{\mathrm{spk}} = 32$ 个全局 token 或 MiniMax 的可学习说话人嵌入，则无须拼入参考文本与逐帧声学提示。此时总步数缩减为 $S_{\mathrm{global}} = K_{\mathrm{spk}} + L_{\mathrm{txt},y} + T_y$，自回归主干二次注意力开销的理论节约为：</p>
 <p id="eq-6-3" class="equation-anchor">$$\eta_{\mathrm{quad}} = 1 - \left(\frac{S_{\mathrm{global}}}{S_{\mathrm{concat}}}\right)^2 \tag{6-3}$$</p>
 <p><strong>极小手算与实验核验（<code>E06-03</code>）</strong>：取 $L_{\mathrm{txt},p} = 15,\ L_{\mathrm{txt},y} = 20,\ D_p = 5.0\ \mathrm{s},\ D_y = 4.0\ \mathrm{s}$，逐项核算：</p>
 <ul>
@@ -576,25 +576,25 @@ window.MathJax = {
 <li>降至 $12.5\ \mathrm{Hz}$（Qwen3-TTS-12Hz / FireRedTTS-2）后，$T_p = 62,\ T_y = 50$，总步数仅 $\mathbf{147}$ 步，较 $75\ \mathrm{Hz}$ 缩短 $\mathbf{4.83\times}$；</li>
 <li>替换为 $K_{\mathrm{spk}} = 32$ 全局前缀后，$S_{\mathrm{global}} = 32 + 20 + 50 = \mathbf{102}$ 步，二次注意力再省 $\eta_{\mathrm{quad}} = 1 - (102/147)^2 = \mathbf{51.85\%}$。</li>
 </ul>
-<p><strong>退化极限自检</strong>：当目标合成很长（$T_y \gg T_p$）时，$r_{\mathrm{prompt}} \to 0$，提示开销被摊薄；但在实时对话短回复（$D_y \approx 1\sim 3\ \mathrm{s}$）场景下，高帧率上下文续写会把超过一半的预填充算力浪费在重复编码参考音色上。</p>
+<p><strong>退化极限自检</strong>：当目标合成很长（$T_y \gg T_p$）时，$r_{\mathrm{prompt}} \to 0$，提示开销被摊薄；但在实时对话短回复（$D_y \approx 1\sim 3\ \mathrm{s}$）场景下，高帧率上下文续写会把超过一半的 Prefill 算力浪费在重复编码参考音色上。</p>
 <h4 id="sec-2">2. 步级香农熵诊断、注意力单调性探针与重复感知采样</h4>
-<p>记自回归声学解码器在第 $t$ 步输出的离散词元概率分布为 $\mathbf{p}_t \in \Delta^{V-1}$，其步级香农熵与归一化熵定义为：</p>
+<p>记自回归声学解码器在第 $t$ 步输出的离散 token 概率分布为 $\mathbf{p}_t \in \Delta^{V-1}$，其步级香农熵与归一化熵定义为：</p>
 <p id="eq-6-4" class="equation-anchor">$$H_t = -\sum_{k=1}^{V} p_{t,k}\ln p_{t,k} \in [0, \ln V], \qquad \tilde{H}_t = \frac{H_t}{\ln V} \in [0, 1] \tag{6-4}$$</p>
-<p>结合每步发射的词元序列 $a_{1:T_y}$ 与交叉注意力矩阵 $\mathbf{A} \in \mathbb{R}^{T_y \times L_{\mathrm{txt}}}$（每行归一化求和为 $1$），定义文本期望光标位置 $\mu_t$ 与光标速度 $\Delta\mu_t$：</p>
+<p>结合每步发射的 token 序列 $a_{1:T_y}$ 与交叉注意力矩阵 $\mathbf{A} \in \mathbb{R}^{T_y \times L_{\mathrm{txt}}}$（每行归一化求和为 $1$），定义文本期望光标位置 $\mu_t$ 与光标速度 $\Delta\mu_t$：</p>
 <p id="eq-6-5" class="equation-anchor">$$\mu_t = \sum_{i=0}^{L_{\mathrm{txt}}-1} i \cdot A_{t,i}, \qquad \Delta\mu_t = \mu_t - \mu_{t-1} \quad (t \ge 1) \tag{6-5}$$</p>
 <p>据此可把自回归 TTS 的两类经典听觉故障严格量化为可实时监控的线上告警信号：</p>
 <ul>
 <li><strong>对齐漂移与漏字（Entropy Spike + Forward Jump）</strong>：当某步概率平坦化（$\tilde{H}_t \ge \eta_{\mathrm{high}}$）且光标发生大跨步跃迁（$\Delta\mu_t > \Delta_{\mathrm{skip}}$）时，中间文本列最大注意力覆盖 $\max_t A_{t,i} \lt  \eta_{\mathrm{cov}}$，对应字词在波形中彻底消失。</li>
-<li><strong>复读死循环（Entropy Collapse + $n$-gram Loop）</strong>：当模型锁定在极低熵局部环路（连续多步 $\tilde{H}_t \le \eta_{\mathrm{low}}$），同时滑窗内重复出现相同 $n$-gram 语音词元且光标停滞（$|\Delta\mu_t| \le \Delta_{\mathrm{stall}}$）时，输出退化为无限结巴或嗡鸣。</li>
+<li><strong>复读死循环（Entropy Collapse + $n$-gram Loop）</strong>：当模型锁定在极低熵局部环路（连续多步 $\tilde{H}_t \le \eta_{\mathrm{low}}$），同时滑窗内重复出现相同 $n$-gram 语音 token 且光标停滞（$|\Delta\mu_t| \le \Delta_{\mathrm{stall}}$）时，输出退化为无限结巴或嗡鸣。</li>
 </ul>
-<p>针对复读死循环，<strong>重复感知采样</strong>（VALL-E 2 思路）在采样前对最近滑窗 $\mathcal{W}_t$ 内已出现词元施加线性频次惩罚，并对达到连续重复上限 $M_{\max}$ 的尾部词元施加硬屏蔽：</p>
+<p>针对复读死循环，<strong>重复感知采样</strong>（VALL-E 2 思路）在采样前对最近滑窗 $\mathcal{W}_t$ 内已出现 token 施加线性频次惩罚，并对达到连续重复上限 $M_{\max}$ 的尾部 token 施加硬屏蔽：</p>
 <p id="eq-6-6" class="equation-anchor">$$\tilde{z}_{t,k} = \begin{cases} -\infty, & \text{if } a_{t-M_{\max}:t-1} = (k,\dots,k), \\ z_{t,k} - \lambda_{\mathrm{rep}}\,\mathrm{count}_{\mathcal{W}_t}(k), & \text{otherwise}, \end{cases} \qquad \tilde{p}_{t,k} = \frac{\exp(\tilde{z}_{t,k}/T_{\mathrm{temp}})}{\sum_{j} \exp(\tilde{z}_{t,j}/T_{\mathrm{temp}})} \tag{6-6}$$</p>
-<p>在实验 <code>E06-01</code> 中（$V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$），健康解码步熵为 $1.3512\ \mathrm{nats}$；第 4 步对齐松动时熵骤飙至 $\mathbf{2.7339\ \mathrm{nats}}$ 触发尖峰告警；第 $8\sim 11$ 步陷入二元环路时熵骤降至 $\mathbf{0.2763\ \mathrm{nats}}$。施加<a class="eq-ref" href="#eq-6-6">式 (6-6)</a> 后，连续重复两次的词元 1 概率由 $0.7305$ 直接压零（$0.0$）。</p>
-<p>实验 <code>E06-02</code> 进一步在交叉注意力矩阵上验证：正常朗读对角聚焦度为 $0.9026$ 且漏词为空，跳词故障准确检出漏掉的 <code>[2, 3]</code> 号词元与第 5 步跃迁，结巴故障准确检出第 <code>[5, 6, 7, 8]</code> 步停滞。</p>
+<p>在实验 <code>E06-01</code> 中（$V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$），健康解码步熵为 $1.3512\ \mathrm{nats}$；第 4 步对齐松动时熵骤飙至 $\mathbf{2.7339\ \mathrm{nats}}$ 触发尖峰告警；第 $8\sim 11$ 步陷入二元环路时熵骤降至 $\mathbf{0.2763\ \mathrm{nats}}$。施加<a class="eq-ref" href="#eq-6-6">式 (6-6)</a> 后，连续重复两次的 token 1 概率由 $0.7305$ 直接压零（$0.0$）。</p>
+<p>实验 <code>E06-02</code> 进一步在交叉注意力矩阵上验证：正常朗读对角聚焦度为 $0.9026$ 且漏词为空，跳词故障准确检出漏掉的 <code>[2, 3]</code> 号 token 与第 5 步跃迁，结巴故障准确检出第 <code>[5, 6, 7, 8]</code> 步停滞。</p>
 <h4 id="sec-3">3. 流式首包音频延迟（TTFA）的精确加法分解</h4>
 <p>在线语音助手要求双向流式：大语言模型每吐出几个字，TTS 就要立刻合成可播放波形。需要区分 <strong>ASR 采集等待</strong>与 <strong>TTS 生成等待</strong>——TTS 无需等待物理录音流过一帧，首包延迟由四项墙钟耗时累加决定：</p>
 <p id="eq-6-7" class="equation-anchor">$$\mathrm{TTFA} = \underbrace{\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}}}_{L_{\mathrm{txt\_wait}}} + \underbrace{(N_{\mathrm{chunk}} + N_{\mathrm{la}})\cdot t_{\mathrm{LM}}}_{L_{\mathrm{LM\_gen}}} + \underbrace{t_{\mathrm{dec}}}_{L_{\mathrm{dec}}} + \underbrace{t_{\mathrm{ola}}}_{L_{\mathrm{ola}}} \tag{6-7}$$</p>
-<p>其中首段文本等待 $L_{\mathrm{txt\_wait}}$ 取决于起播文本词元数 $N_{\mathrm{txt}}^{\mathrm{wait}}$ 与上游速率 $R_{\mathrm{txt}}$；自回归生成耗时 $L_{\mathrm{LM\_gen}}$ 取决于首块帧数 $N_{\mathrm{chunk}}$、前瞻帧数 $N_{\mathrm{la}}$ 与单帧耗时 $t_{\mathrm{LM}}$；$t_{\mathrm{dec}}$ 为因果声学/声码耗时，$t_{\mathrm{ola}}$ 为重叠相加缓冲。</p>
+<p>其中首段文本等待 $L_{\mathrm{txt\_wait}}$ 取决于起播文本 token 数 $N_{\mathrm{txt}}^{\mathrm{wait}}$ 与上游速率 $R_{\mathrm{txt}}$；自回归生成耗时 $L_{\mathrm{LM\_gen}}$ 取决于首块帧数 $N_{\mathrm{chunk}}$、前瞻帧数 $N_{\mathrm{la}}$ 与单帧耗时 $t_{\mathrm{LM}}$；$t_{\mathrm{dec}}$ 为因果声学/声码耗时，$t_{\mathrm{ola}}$ 为重叠相加缓冲。</p>
 <p>对应稳态流式实时率须按<strong>单块新增音频时长</strong> $D_{\mathrm{chunk}} = N_{\mathrm{chunk}} / f_r$ 归一化（呼应音频评测红线 3）：</p>
 <p id="eq-6-8" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}} + t_{\mathrm{dec}}}{N_{\mathrm{chunk}} / f_r} \lt  1 \tag{6-8}$$</p>
 <p>在实验 <code>E06-04</code> 的参数化瀑布对比中，四类代表管线的首包延迟差距清晰可见：</p>
@@ -602,7 +602,7 @@ window.MathJax = {
 <li><strong>Qwen3-TTS-12Hz</strong>：$12.5\ \mathrm{Hz}$、$N_{\mathrm{chunk}}=1$、零前瞻与因果卷积解码器，$25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$；</li>
 <li><strong>FireRedTTS-2</strong>：$12.5\ \mathrm{Hz}$ 双 Transformer 交错流，首包为 $\mathbf{140.0\ \mathrm{ms}}$；</li>
 <li><strong>CosyVoice 2/3</strong>：$25\ \mathrm{Hz}$ 语义流配块感知因果流匹配（$N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$），首包约 $\mathbf{150.0\ \mathrm{ms}}$；</li>
-<li><strong>离线全句 NAR 模型</strong>：须等完 $24$ 词元整句文本加全句 DiT 积分，$800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$，Qwen3-TTS-12Hz 首包响应快了 <strong>$\mathbf{10.93\times}$</strong>。</li>
+<li><strong>离线全句 NAR 模型</strong>：须等完 $24$ token 整句文本加全句 DiT 积分，$800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$，Qwen3-TTS-12Hz 首包响应快了 <strong>$\mathbf{10.93\times}$</strong>。</li>
 </ul>
 <p><strong>退化极限自检</strong>：当模型要求整句双向注意力（$N_{\mathrm{la}} \to T_y$）时，<a class="eq-ref" href="#eq-6-7">式 (6-7)</a> 中首包延迟线性随句长膨胀，彻底退化为离线模式；反之若仅靠压缩 $N_{\mathrm{chunk}}=1$ 但 $t_{\mathrm{LM}} + t_{\mathrm{dec}} > 1/f_r$，则 $\mathrm{RTF}_{\mathrm{steady}} > 1$，首包虽快却会在第二包起持续卡顿断音。</p>
 <h3 id="sec-6-1-4">6.1.4 配套图示导读</h3>
@@ -623,11 +623,11 @@ window.MathJax = {
 <h3 id="sec-6-2-1">6.2.1 物理与信息论直觉：为何直线流场配“前密后疏”时间网格能大幅压缩推理步数？</h3>
 <p>把从随机高斯噪声生成清晰语音想象成把一团杂乱无章的雾气搬运成一座棱角分明的共振峰雕塑。传统扩散模型走的是弯弯曲曲的随机布朗路径，走大步就会偏离雕塑表面，因此需要几十甚至上百步微调；<strong>最优传输条件流匹配（OT-CFM）</strong>（Lipman 等，<code>arXiv:2210.02747</code>）在训练时强迫每对起点与终点沿匀速直线搬运，使得整体边缘速度场也大幅拉直。</p>
 <blockquote>
-<p><strong>前置微引桥（DiT 与并行掩码预测）</strong>：下文高频出现两种主干机制，在此给出零前向依赖的最小直觉定义。<strong>扩散 Transformer（DiT）</strong>以标准双向 Transformer 替代传统卷积 U-Net 来预测连续速度场，并在每一层通过<strong>自适应层归一化（AdaLN-Zero）</strong>将流时间 $\tau$ 与文本/说话人条件映射为缩放、平移与残差门控向量（完整结构推导见<a href="08_music-sfx-av-generation.html#sec-8-1">第 8 章 §8.1</a>）。<strong>并行掩码词元预测（Masked Token Prediction）</strong>则放弃从左到右逐帧自回归，令双向 Transformer 在 $R$ 轮迭代中按余弦比例逐步解蔽最高置信度的离散语音词元（完整连续时间吸收态离散扩散理论见<a href="15_continuous-and-diffusion-audio-lm.html#sec-15-3">第 15 章 §15.3</a>）。</p>
+<p><strong>前置微引桥（DiT 与并行掩码预测）</strong>：下文高频出现两种主干机制，在此给出零前向依赖的最小直觉定义。<strong>扩散 Transformer（DiT）</strong>以标准双向 Transformer 替代传统卷积 U-Net 来预测连续速度场，并在每一层通过<strong>自适应层归一化（AdaLN-Zero）</strong>将流时间 $\tau$ 与文本/说话人条件映射为缩放、平移与残差门控向量（完整结构推导见<a href="08_music-sfx-av-generation.html#sec-8-1">第 8 章 §8.1</a>）。<strong>并行掩码 token 预测（Masked Token Prediction）</strong>则放弃从左到右逐帧自回归，令双向 Transformer 在 $R$ 轮迭代中按余弦比例逐步解蔽最高置信度的离散语音 token（完整连续时间吸收态离散扩散理论见<a href="15_continuous-and-diffusion-audio-lm.html#sec-15-3">第 15 章 §15.3</a>）。</p>
 </blockquote>
 <p>不过，即使单样本条件路径笔直，把成千上万种不同元音、音高和说话人的直线叠加成<strong>边缘速度场</strong>后，交叉路口处仍然存在弯曲——而且弯曲最剧烈的“分叉选择期”恰恰发生在流时间 $\tau \approx 0$ 附近，此时噪声团刚要决定落入哪个音素与韵律骨架。一旦过了前半程、各分支各行其道，后半段轨迹几乎变回直线。因此把有限的 ODE 步数往 $\tau \approx 0$ 倾斜（即 F5-TTS 的 <strong>Sway Sampling</strong>），就能把宝贵的算力花在刀刃上。</p>
 <h3 id="sec-6-2-2">6.2.2 四类非自回归标杆架构谱系（Matcha-TTS、F5-TTS、MaskGCT、Kokoro-82M）</h3>
-<p>2023～2026 年非自回归 TTS 围绕“消除强制对齐”“拉直流轨迹并加速采样”与“极简边缘部署”三大工程目标，分化为对齐引导 OT-CFM、零对齐填充 DiT/Zipformer、全离散并行掩码生成以及无扩散轻量化四类路线。其中前两类依托连续速度场回归，第三类通过余弦掩码迭代衔接第 15 章离散扩散（连续无分词器 <strong>VibeVoice</strong> / <strong>VoxCPM2</strong> 亦归口第 15 章），第四类则以纯前馈声码架构稳守纯 CPU 边缘场景。</p>
+<p>2023～2026 年非自回归 TTS 围绕“消除强制对齐”“拉直流轨迹并加速采样”与“极简边缘部署”三大工程目标，分化为对齐引导 OT-CFM、零对齐填充 DiT/Zipformer、全离散并行掩码生成以及无扩散轻量化四类路线。其中前两类依托连续速度场回归，第三类通过余弦掩码迭代衔接第 15 章离散扩散（连续无 Tokenizer <strong>VibeVoice</strong> / <strong>VoxCPM2</strong> 亦归口第 15 章），第四类则以纯前馈声码架构稳守纯 CPU 边缘场景。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（范式分组 / 代表模型与出处）"><table>
 <thead>
 <tr>
@@ -671,7 +671,7 @@ window.MathJax = {
 <tr>
 <td><strong>离散掩码 / 块扩散</strong></td>
 <td><strong>SoundStorm</strong>（<code>2305.09636</code>）、<strong>MaskGCT</strong>（<code>2409.00750</code>）&amp; <strong>Chatterbox-Flash</strong>（<code>2605.30748</code>）</td>
-<td>SoundStorm 与 MaskGCT 以余弦比例并行解蔽离散词元；Chatterbox-Flash 在 0.5B MIT Chatterbox（已归档，内嵌 PerTh 水印）上提出<strong>先验校准块扩散</strong>实现流式零样本合成</td>
+<td>SoundStorm 与 MaskGCT 以余弦比例并行解蔽离散 token；Chatterbox-Flash 在 0.5B MIT Chatterbox（已归档，内嵌 PerTh 水印）上提出<strong>先验校准块扩散</strong>实现流式零样本合成</td>
 <td>MaskGCT 免显式对齐；Chatterbox-Flash 8 步 EN WER <code>1.96%</code>（流式 <code>1.73%</code>）</td>
 </tr>
 <tr>
@@ -745,7 +745,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <li><strong>$w_{\mathrm{cfg}} = 8$（严重过冲）</strong>：轨迹冲破生理共振峰包络，误差反弹至 $0.4990$，径向过冲 $0.4980$，能量虚增 $+2.58\ \mathrm{dB}$，轨迹削波占比达 $\mathbf{47.06\%}$，呈现刺耳金属过饱和失真。</li>
 </ul>
 <h4 id="sec-5">5. 概念预览：MaskGCT 并行余弦解蔽（完整离散扩散见第 15 章）</h4>
-<p>对于长度为 $L$ 的离散词元序列，MaskGCT 在 $R$ 轮迭代中遵循余弦掩码率 $\gamma(r/R) = \cos(\frac{\pi}{2}\frac{r}{R})$（$r=1,\dots,R$）。实验 <code>E06-09</code> 对 $L=100,\ R=8$ 计算可见：前两轮合计仅固化 $2 + 6 = \mathbf{8}$ 个最高置信度骨架词元，最后两轮则并行填完 $18 + 20 = \mathbf{38}$ 个声学细节词元——这种“先慢定全局韵律骨架、后快填局部细节”的非对称调度，避免早期低置信度误判在后续轮次中雪球式扩散。</p>
+<p>对于长度为 $L$ 的离散 token 序列，MaskGCT 在 $R$ 轮迭代中遵循余弦掩码率 $\gamma(r/R) = \cos(\frac{\pi}{2}\frac{r}{R})$（$r=1,\dots,R$）。实验 <code>E06-09</code> 对 $L=100,\ R=8$ 计算可见：前两轮合计仅固化 $2 + 6 = \mathbf{8}$ 个最高置信度骨架 token，最后两轮则并行填完 $18 + 20 = \mathbf{38}$ 个声学细节 token——这种“先慢定全局韵律骨架、后快填局部细节”的非对称调度，避免早期低置信度误判在后续轮次中雪球式扩散。</p>
 <h3 id="sec-6-2-4">6.2.4 配套图示、CFG 统一增益试听与定量前沿榜单（Seed-TTS-Eval / EmergentTTS-Eval / TTSDS2）</h3>
 <p>阅读以下三张图与听觉对照表，将数值误差、听觉失真与真实模型榜单串联起来：</p>
 <figure id="fig-31" class="book-figure"><a class="figure-original" href="../figures/fig31_ch06_otcfm_nfe_tradeoff.png" title="点击查看原尺寸图"><img alt="图31 不同向量场与少步蒸馏的 ODE 步数–误差收敛曲线及去 CFG 蒸馏延迟压缩" src="../figures/fig31_ch06_otcfm_nfe_tradeoff.png" /></a><figcaption>图31 不同向量场与少步蒸馏的 ODE 步数–误差收敛曲线及去 CFG 蒸馏延迟压缩</figcaption></figure>
@@ -946,7 +946,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td><strong>VoxCPM2</strong>（见第 15 章）</td>
 <td>是</td>
 <td>$2.0\ \mathrm{B}$</td>
-<td>无分词器 48kHz DiT-AR</td>
+<td>无 Tokenizer 48kHz DiT-AR</td>
 <td>$1.84\%$</td>
 <td>$0.753$</td>
 <td>$0.97\%$</td>
@@ -972,33 +972,33 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <p><strong>本节失效边界</strong>：非自回归 OT-CFM 与 MaskGCT 虽然彻底消除自回归复读死循环，但必须预先估计整句总时长，一旦语速或总帧数预估偏差过大就会出现硬性抢读或拖腔；同时标准双前向 CFG 使推理算力翻倍，且当 $w_{\mathrm{cfg}} > 3.5$（或 Sway 系数在晚分叉流场上错误偏向负极端）时，会诱发明显的共振峰过冲与高频金属削波失真。</p>
 </blockquote>
 <hr />
-<h2 id="sec-6-3">6.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用词元屏蔽</h2>
+<h2 id="sec-6-3">6.3 前 TTS 文本卫生层：口语改写、多音字 G2P 与禁用 token 屏蔽</h2>
 <p>许多工程师花费数周把 TTS 声学模型的 <code>Seed-TTS-Eval</code> 字错率压到 $1\%$ 以下，一上线接入真实大语言模型却立刻口碑崩盘：模型把 <code>**重要提示**</code> 逐字念成“星号星号重要提示星号星号”，把 Markdown 表格竖线读成一串杂音，把 <code>https://example.com/docs/tts</code> 拼读半分钟，或者把“行业”念成“xíng yè”。<strong>生产级语音系统一半以上的尴尬播报，根源不在声学解码器，而在 LLM 与 TTS 之间失守的文本卫生边界。</strong></p>
 <h3 id="sec-6-3-1">6.3.1 物理与信息论直觉：书面视觉排版符号与口语线性流的结构冲突</h3>
-<p>大语言模型在海量网页、代码与学术文档上预训练，天生偏好用<strong>二维视觉语法</strong>组织信息：标题 <code>#</code>、粗体 <code>**</code>、表格 <code>|</code>、代码块 <code>```</code>、LaTeX 公式与裸 URL 在屏幕上赏心悦目，却没有任何对应发声动作。语音则是一维不可回看的线性时间流。如果直接把书面 Markdown 送入流式 TTS，就像让广播员照着网页 HTML 源码一字不漏地朗读标签，既破坏听众工作记忆，又会触发声学模型从未见过的词元分布，进而诱发第 6.1 节分析的熵峰跳词。</p>
+<p>大语言模型在海量网页、代码与学术文档上预训练，天生偏好用<strong>二维视觉语法</strong>组织信息：标题 <code>#</code>、粗体 <code>**</code>、表格 <code>|</code>、代码块 <code>```</code>、LaTeX 公式与裸 URL 在屏幕上赏心悦目，却没有任何对应发声动作。语音则是一维不可回看的线性时间流。如果直接把书面 Markdown 送入流式 TTS，就像让广播员照着网页 HTML 源码一字不漏地朗读标签，既破坏听众工作记忆，又会触发声学模型从未见过的 token 分布，进而诱发第 6.1 节分析的熵峰跳词。</p>
 <h3 id="sec-6-3-2">6.3.2 三层防御体系：原生口语对齐、解码期 <code>forbidden_tokens</code> 屏蔽与两阶段文本规整</h3>
 <p>现代工业 Voice Agent 不再把文本清理寄托在脆弱的几行正则表达式上，而是自上游到下游构建三层纵深防御：</p>
 <ol>
 <li><strong>上游原生口语对齐——<code>Ready to Speak</code>（Thonet et al., EMNLP 2026，<code>arXiv:2609.01246</code>）</strong>：与其让 LLM 先写出满屏 Markdown 再由后处理硬砍（经常破坏语义连贯性），不如在对齐阶段直接教会 LLM 生成“天生适合朗读”的口语回答。NAVER LABS Europe 提出 <strong>CORA</strong>（点单）与 <strong>Recipe</strong>（菜谱）口语偏好数据集，并通过<strong>特征感知采样与微调（FaST）</strong>联合优化回答有用性与可解释口语特征（缩写密度、数字口语化、句式流畅度），从源头压低非口语文本比例。</li>
-<li><strong>中游解码期硬门禁——<code>forbidden_tokens</code> Logits 屏蔽</strong>：即使做了口语提示或微调，长尾采样下 LLM 仍可能偶发吐出 <code>*</code>、<code>#</code>、<code>`</code>、<code>|</code>、<code>[</code>、<code>]</code> 等排版符号。在开源与自托管语音助手推理栈（如 <strong>MiniCPM-o 4.5</strong> <code>arXiv:2604.27393</code>、vLLM 与自定义 logits 处理器）中，工程标配是在每步 Softmax 之前维护一张禁用词元表 $\mathcal{F}$，把全部不可发声排版词元的 logits 强制置为 $-\infty$，在数学上实现<strong>零泄漏硬保证</strong>。</li>
+<li><strong>中游解码期硬门禁——<code>forbidden_tokens</code> Logits 屏蔽</strong>：即使做了口语提示或微调，长尾采样下 LLM 仍可能偶发吐出 <code>*</code>、<code>#</code>、<code>`</code>、<code>|</code>、<code>[</code>、<code>]</code> 等排版符号。在开源与自托管语音助手推理栈（如 <strong>MiniCPM-o 4.5</strong> <code>arXiv:2604.27393</code>、vLLM 与自定义 logits 处理器）中，工程标配是在每步 Softmax 之前维护一张禁用 token 表 $\mathcal{F}$，把全部不可发声排版 token 的 logits 强制置为 $-\infty$，在数学上实现<strong>零泄漏硬保证</strong>。</li>
 <li><strong>下游非标准词规整（TN）与流式切句</strong>：面对合法数字与实体——如日期 <code>2026-12-07</code>、货币 <code>$1,250.50</code> / <code>¥98.5</code>、百分比 <code>15.5%</code>、版本号 <code>v2.5</code> 与代码段——系统按延迟预算选择两条规整路线：
    - <strong>确定性加权有限状态机（WFST）</strong>：如开源 <strong>WeTextProcessing</strong>（基于 OpenFst/Pynini，基准评测见 <code>arXiv:2309.07413</code>），微秒级延迟、规则完全可审计，但跨语种与歧义缩写维护成本高；
    - <strong>少样本神经/LLM 文本规整</strong>：延续 NVIDIA GPT-TN（<code>arXiv:2309.13426</code>）思路，<strong><code>PolyNorm</code></strong>（EMNLP Industry 2025，<code>arXiv:2511.03080</code>）利用少样本 LLM 统一多语种非标准词口语展开，在复杂上下文歧义（如 <code>"1/2"</code> 读“二分之一”还是“一月二日”）上显著优于静态规则图。</li>
 </ol>
 <h3 id="sec-6-3-3">6.3.3 零跳步数学推导：<code>forbidden_tokens</code> 精确重归一化与 <code>g2pW</code> 候选掩码多音字消歧</h3>
 <h4 id="sec-1-3">1. 解码期 <code>forbidden_tokens</code> 屏蔽的精确重归一化恒等式</h4>
-<p>设语言模型在当前步输出原始 logits 向量 $\mathbf{z} \in \mathbb{R}^{V}$，原始温度 Softmax 分布为 $P_{\mathrm{raw}}(k) = \exp(z_k / T_{\mathrm{temp}}) / Z_{\mathrm{raw}}$，禁用词元集合为 $\mathcal{F} \subsetneq \{1, \dots, V\}$，记禁用集合原本占据的总概率质量为 $P_{\mathcal{F}} = \sum_{j \in \mathcal{F}} P_{\mathrm{raw}}(j) \lt  1$。</p>
-<p>施加硬屏蔽 $\tilde{z}_k = -\infty\ (\forall k \in \mathcal{F})$ 且 $\tilde{z}_k = z_k\ (\forall k \notin \mathcal{F})$ 后，对任意合法词元 $k \notin \mathcal{F}$，新分布逐步推导如下：</p>
+<p>设语言模型在当前步输出原始 logits 向量 $\mathbf{z} \in \mathbb{R}^{V}$，原始温度 Softmax 分布为 $P_{\mathrm{raw}}(k) = \exp(z_k / T_{\mathrm{temp}}) / Z_{\mathrm{raw}}$，禁用 token 集合为 $\mathcal{F} \subsetneq \{1, \dots, V\}$，记禁用集合原本占据的总概率质量为 $P_{\mathcal{F}} = \sum_{j \in \mathcal{F}} P_{\mathrm{raw}}(j) \lt  1$。</p>
+<p>施加硬屏蔽 $\tilde{z}_k = -\infty\ (\forall k \in \mathcal{F})$ 且 $\tilde{z}_k = z_k\ (\forall k \notin \mathcal{F})$ 后，对任意合法 token $k \notin \mathcal{F}$，新分布逐步推导如下：</p>
 <p id="eq-6-17" class="equation-anchor">$$\begin{aligned}
 P_{\mathrm{masked}}(k)
 &= \frac{\exp(\tilde{z}_k / T_{\mathrm{temp}})}{\sum_{j \notin \mathcal{F}} \exp(z_j / T_{\mathrm{temp}}) + \sum_{j \in \mathcal{F}} \exp(-\infty)} \\
 &= \frac{\exp(z_k / T_{\mathrm{temp}}) / Z_{\mathrm{raw}}}{\bigl(Z_{\mathrm{raw}} - \sum_{j \in \mathcal{F}} \exp(z_j / T_{\mathrm{temp}})\bigr) / Z_{\mathrm{raw}}} \\
 &= \frac{P_{\mathrm{raw}}(k)}{1 - P_{\mathcal{F}}}, \qquad P_{\mathrm{masked}}(j) = 0 \quad (\forall j \in \mathcal{F})
 \end{aligned} \tag{6-17}$$</p>
-<p><a class="eq-ref" href="#eq-6-17">式 (6-17)</a> 揭示一条极佳的工程性质：<strong><code>forbidden_tokens</code> 屏蔽不仅保证禁用符号泄漏率严格为零，而且严格保持所有合法口语词元之间的相对概率比值 $P_{\mathrm{masked}}(k_1)/P_{\mathrm{masked}}(k_2) = P_{\mathrm{raw}}(k_1)/P_{\mathrm{raw}}(k_2)$ 不变</strong>，不会扭曲原本的语言语义排序。</p>
-<p><strong>极小手算与实验核验（<code>E06-11</code>）</strong>：设 6 词微型词表，其中口语词元为 <code>你好</code>（$z=2.4$）与 <code>世界</code>（$z=1.8$），四个禁用 Markdown 符号为 <code>**</code>（$z=3.1$）、<code>#</code>（$z=1.5$）、<code>```</code>（$z=0.9$）与 <code>|</code>（$z=1.2$），温度 $T_{\mathrm{temp}}=1.0$。</p>
+<p><a class="eq-ref" href="#eq-6-17">式 (6-17)</a> 揭示一条极佳的工程性质：<strong><code>forbidden_tokens</code> 屏蔽不仅保证禁用符号泄漏率严格为零，而且严格保持所有合法口语 token 之间的相对概率比值 $P_{\mathrm{masked}}(k_1)/P_{\mathrm{masked}}(k_2) = P_{\mathrm{raw}}(k_1)/P_{\mathrm{raw}}(k_2)$ 不变</strong>，不会扭曲原本的语言语义排序。</p>
+<p><strong>极小手算与实验核验（<code>E06-11</code>）</strong>：设 6 词微型词表，其中口语 token 为 <code>你好</code>（$z=2.4$）与 <code>世界</code>（$z=1.8$），四个禁用 Markdown 符号为 <code>**</code>（$z=3.1$）、<code>#</code>（$z=1.5$）、<code>```</code>（$z=0.9$）与 <code>|</code>（$z=1.2$），温度 $T_{\mathrm{temp}}=1.0$。</p>
 <p>未屏蔽时，粗体符 <code>**</code> 反而占据最高 logit，四个禁用符共夺去 $P_{\mathcal{F}} = \mathbf{65.532\%}$ 概率，<code>你好</code> 仅占 $22.255\%$。施加<a class="eq-ref" href="#eq-6-17">式 (6-17)</a> 后，禁用集合概率精确归零，<code>你好</code> 概率精确抬升至 $0.22255 / (1 - 0.65532) = \mathbf{64.566\%}$，数值误差仅 $2.22 \times 10^{-16}$。</p>
-<p><strong>退化极限自检</strong>：当 $\mathcal{F} = \varnothing$ 时，$P_{\mathcal{F}}=0$，严格还原原始分布；当所有词元被误加入 $\mathcal{F}$ 时分母为零，推理引擎必须抛出异常而非静默输出 <code>NaN</code>。</p>
+<p><strong>退化极限自检</strong>：当 $\mathcal{F} = \varnothing$ 时，$P_{\mathcal{F}}=0$，严格还原原始分布；当所有 token 被误加入 $\mathcal{F}$ 时分母为零，推理引擎必须抛出异常而非静默输出 <code>NaN</code>。</p>
 <h4 id="sec-2-3">2. 中文多音字消歧：<code>g2pW</code> 条件加权 Softmax 与内联拼音修补</h4>
 <p>中文语音合成的高频失效点在于多音字，例如“行”（<em>háng/xíng</em>）、“长”（<em>zhǎng/cháng</em>）、“重”（<em>zhòng/chóng</em>）与“乐”（<em>yuè/lè</em>），以及英文同形异音词（如 <code>read</code>、<code>lead</code>）。若在全量 1,300 余个汉语带调音节词表 $\mathcal{P}_{\mathrm{all}}$ 上做无约束 Softmax，模型在生僻语境下甚至会预测出该汉字根本不存在的非法读音。</p>
 <p><strong><code>g2pW</code></strong>（Chen et al., <code>arXiv:2203.10430</code>）在预训练 BERT 语境隐状态 $\mathbf{h}_i$ 之上引入字符专属<strong>合法候选掩码</strong> $\mathcal{C}(c_i) \subseteq \mathcal{P}_{\mathrm{all}}$ 与条件先验权重 $w_{c_i, p} \ge 0$，将多音字读音后验严格约束在合法候选集合内：</p>
@@ -1067,9 +1067,9 @@ P_{\mathrm{masked}}(k)
 <p>把单句 TTS 逐句生成后中间硬塞 $500\ \mathrm{ms}$ 静音拼成播客，听众三秒钟就能听出机械感。真实人类对话包含三大声学规律：<strong>非对称话轮转换偏移（FTO）</strong>（自然接话约 $150\sim 250\ \mathrm{ms}$，附和回馈与打断则呈<strong>负 FTO 重叠</strong>）、<strong>内联非语言发声</strong>（笑声、叹气、咳嗽）以及<strong>跨轮韵律协同</strong>——说话人 2 的语速与基频会向说话人 1 刚说完的话语产生适度靠近。</p>
 <p>2025～2026 年的多人对话合成引擎直接把完整多轮脚本与历史音频放进统一序列建模：</p>
 <ul>
-<li><strong>Sesame CSM</strong>（基于 Mimi 分离 RVQ 与双层 Llama AR）：将过去多轮的文本转写与历史音频词元一并送入上下文，使当前回复的语气停顿自然承接前文对话氛围；</li>
+<li><strong>Sesame CSM</strong>（基于 Mimi 分离 RVQ 与双层 Llama AR）：将过去多轮的文本转写与历史音频 token 一并送入上下文，使当前回复的语气停顿自然承接前文对话氛围；</li>
 <li><strong>Dia / Dia2</strong>（1.6B 离线 / 2B 流式 Mimi 解码器）：在单次生成序列内原生支持 <code>[S1]</code>、<code>[S2]</code> 角色切换与 <code>(laughs)</code>、<code>(sighs)</code> 等副语言标记；</li>
-<li><strong>FireRedTTS-2</strong>（<code>arXiv:2509.02020</code>）：以 $12.5\ \mathrm{Hz}$ 文本-语音交错双 Transformer 统筹长时多说话人播客与低延迟对话机器人；超长 90 分钟 4 人连续播客与 48 kHz 无分词器路线（<strong>VibeVoice</strong> <code>2508.19205</code> 与 <strong>VoxCPM2</strong> <code>2606.06928</code>）详见第 15 章。</li>
+<li><strong>FireRedTTS-2</strong>（<code>arXiv:2509.02020</code>）：以 $12.5\ \mathrm{Hz}$ 文本-语音交错双 Transformer 统筹长时多说话人播客与低延迟对话机器人；超长 90 分钟 4 人连续播客与 48 kHz 无 Tokenizer 路线（<strong>VibeVoice</strong> <code>2508.19205</code> 与 <strong>VoxCPM2</strong> <code>2606.06928</code>）详见第 15 章。</li>
 </ul>
 <p>在数学上，记第 $m$ 轮的计划时长为 $D_m = N_{\mathrm{words},m} / (R_0 \cdot \gamma_m)$，相对前一主话轮结束时刻 $t_{\mathrm{end}}^{\mathrm{prev}}$ 的话轮偏移为 $\mathrm{FTO}_m$，则第 $m$ 轮起止时刻与跨说话人基频协同模型可写为：</p>
 <p id="eq-6-20" class="equation-anchor">$$t_{\mathrm{start}}^{(m)} = \max\!\left(0,\; t_{\mathrm{end}}^{\mathrm{prev}} + \mathrm{FTO}_m\right), \qquad f_0^{(m),\mathrm{eff}} = (1 - \alpha_{\mathrm{ent}}) f_0^{(m),\mathrm{base}} + \alpha_{\mathrm{ent}} f_0^{(m-1),\mathrm{eff}} \quad (\mathrm{spk}_m \ne \mathrm{spk}_{m-1}) \tag{6-20}$$</p>
@@ -1081,10 +1081,10 @@ P_{\mathrm{masked}}(k)
 <p>生产录音中经常出现“只改一句话里的两个词”“保留演员节奏但更换音色或情绪”的需求，演化出零样本声音转换（VC）与文本/指令语音编辑两条主线：</p>
 <ul>
 <li><strong>零样本声音转换（Voice Conversion, VC）</strong>：保留源语音内容与韵律，仅置换说话人音色。<strong>FreeVC</strong>（<code>arXiv:2210.15418</code>）借 WavLM 信息瓶颈与频谱缩放增强剥离源说话人特征；<strong>kNN-VC</strong>（Baas 等，<code>arXiv:2305.18975</code>，MIT）给出极简免训练对照——直接把源语音 WavLM 第 6 层帧向量替换为目标说话人特征库中的 $k$ 近邻平均再送入 HiFi-GAN；<strong>OpenVoice</strong>（<code>arXiv:2312.01479</code>）以可逆流音色转换器实现瞬时跨语种换声；<strong>Vevo / Vevo2</strong>（<code>arXiv:2502.07243</code>、<code>arXiv:2508.16332</code>）以自监督码本信息瓶颈统一口音转换、情绪模仿与歌声换声。<strong>Seed-VC</strong>（Liu，<code>arXiv:2411.09943</code>）结合扩散 Transformer 与条件流匹配实现低延迟语音/歌声转换，但<strong>商业合规硬预警（<code>L23</code>）</strong>：<code>Plachtaa/seed-vc</code> 采用 <strong><code>GPL-3.0</code> 强传染 Copyleft 许可</strong>，直接静态链接或打包进闭源商业产品将触发整包开源传染义务，须严格进程隔离或替换许可清晰底座。</li>
-<li><strong>文本引导与指令式语音编辑</strong>：传统严格因果 AR 模型只能看到编辑区左侧历史，无法看见右侧延续波形，导致编辑区右边界出现突兀音高断层。<strong>VoiceCraft</strong>（Peng 等，<code>arXiv:2403.16973</code>；注意其预训练权重为 <strong>CPML 非商用许可 <code>L24</code></strong>）提出巧妙的<strong>词元重排（Token Rearrangement）</strong>机制：把原声学网格 $\mathbf{C}_{0:T}$ 拆为左上下文 $\mathbf{L} = \mathbf{C}_{0:a}$、待改区间 $\mathbf{E} = \mathbf{C}_{a:b}$ 与右上下文 $\mathbf{R} = \mathbf{C}_{b:T}$，推理前将待改区间挪到序列最末尾：</li>
+<li><strong>文本引导与指令式语音编辑</strong>：传统严格因果 AR 模型只能看到编辑区左侧历史，无法看见右侧延续波形，导致编辑区右边界出现突兀音高断层。<strong>VoiceCraft</strong>（Peng 等，<code>arXiv:2403.16973</code>；注意其预训练权重为 <strong>CPML 非商用许可 <code>L24</code></strong>）提出巧妙的<strong>token 重排（Token Rearrangement）</strong>机制：把原声学网格 $\mathbf{C}_{0:T}$ 拆为左上下文 $\mathbf{L} = \mathbf{C}_{0:a}$、待改区间 $\mathbf{E} = \mathbf{C}_{a:b}$ 与右上下文 $\mathbf{R} = \mathbf{C}_{b:T}$，推理前将待改区间挪到序列最末尾：</li>
 </ul>
 <p id="eq-6-21" class="equation-anchor">$$\tilde{\mathbf{C}}_{\mathrm{VC}} = \bigl[\,\mathbf{L},\; \langle\mathrm{MASK}\rangle,\; \mathbf{R},\; \langle\mathrm{MASK}\rangle,\; \mathbf{E}_{\mathrm{new}},\; \langle\mathrm{END}\rangle\,\bigr] \tag{6-21}$$</p>
-<p>这样，一个<strong>纯因果自回归 Transformer</strong>在末尾自回归生成 $\mathbf{E}_{\mathrm{new}}$（且长度可自由伸缩）时，左侧因果视野已同时装下完整的 $\mathbf{L}$ 与 $\mathbf{R}$。生成完毕再把 $\mathbf{E}_{\mathrm{new}}$ 嵌回 $[\mathbf{L},\, \mathbf{E}_{\mathrm{new}},\, \mathbf{R}]$，未编辑区间保持逐词元无损（实验 <code>E06-16</code> 在 10 帧网格上验证双向视野与无损回环）。</p>
+<p>这样，一个<strong>纯因果自回归 Transformer</strong>在末尾自回归生成 $\mathbf{E}_{\mathrm{new}}$（且长度可自由伸缩）时，左侧因果视野已同时装下完整的 $\mathbf{L}$ 与 $\mathbf{R}$。生成完毕再把 $\mathbf{E}_{\mathrm{new}}$ 嵌回 $[\mathbf{L},\, \mathbf{E}_{\mathrm{new}},\, \mathbf{R}]$，未编辑区间保持逐 token 无损（实验 <code>E06-16</code> 在 10 帧网格上验证双向视野与无损回环）。</p>
 <p>后续生态从纯文本增删拓展至声学平滑与自然语言副语言编辑：<strong>FluentEditor / FluentEditor2</strong>（<code>arXiv:2309.11725</code>、<code>arXiv:2410.03719</code>）显式建模多尺度声学与全局韵律一致性以抹平编辑缝隙；<strong>SSR-Speech</strong>（<code>arXiv:2409.07556</code>）叠加推理期 CFG 与内嵌水印编解码器以支持防伪溯源（水印与局部伪造定位见第 16 章）。</p>
 <p>面向高层表现力编辑，<strong>Step-Audio-EditX</strong>（Yan 等，<code>arXiv:2511.03601</code>，<strong>Apache-2.0</strong>）以 3B 音频大模型配合大间隔合成强化学习，无需外挂风格嵌入即可按自然语言指令迭代修改情绪、语速、笑声与副语言爆发。歌唱合成如 <strong>DiffSinger</strong>（<code>2105.02446</code>）与全曲模型 <strong>YuE2</strong>、<strong>ACE-Step 1.5</strong> 归口第 8 章。</p>
 <h3 id="sec-6-4-4">6.4.4 <code>[★★ 进阶选读]</code> 计算机辅助发音评测（CAPT）：无切分 CTC-GOP、诊断式 LLM 与歌唱质量评价</h3>
@@ -1144,15 +1144,15 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <hr />
 <h2 id="sec-6-5">6.5 TTS 失效模式、奖励信号接口（零 RL 推导）与 18 道练习（E06-01 ～ E06-18）</h2>
 <h3 id="sec-6-5-1">6.5.1 TTS 生产失效模式总览与奖励信号接口（零强化学习公式推导）</h3>
-<p>监督微调（最大似然下一词元预测或流匹配均方误差）只能教会模型“模仿训练分布的局部平均”，却无法直接优化句级可懂度、长尾绕口令稳定与主观自然度。正因如此，CosyVoice 3（<code>2505.17589</code>）、IndexTTS 2.5（<code>2601.03888</code>）、Seed-TTS（<code>2406.02430</code>）与 OpenAudio S1 等现代旗舰均在预训练后接入了强化学习或可微奖励对齐（如 DiffRO <code>arXiv:2507.05911</code>、GRPO 与 GSPO）。</p>
-<p>为保持各章内容分工清晰，本章<strong>不做强化学习目标函数、策略梯度或可微松弛的数学推导</strong>（全部算法推导与代码实现统一归口第 11 章 §11.4 与附录 C §21.1），这里仅明确界定 <strong>TTS 任务端向上游对齐算法暴露的四维可验证奖励信号接口</strong>，以及工程师必须警惕的<strong>单指标奖励黑客（Reward Hacking）</strong>陷阱：</p>
+<p>监督微调（最大似然下一 token 预测或流匹配均方误差）只能教会模型“模仿训练分布的局部平均”，却无法直接优化句级可懂度、长尾绕口令稳定与主观自然度。正因如此，CosyVoice 3（<code>2505.17589</code>）、IndexTTS 2.5（<code>2601.03888</code>）、Seed-TTS（<code>2406.02430</code>）与 OpenAudio S1 等现代旗舰均在预训练后接入了强化学习或可微奖励对齐（如 DiffRO <code>arXiv:2507.05911</code>、GRPO 与 GSPO）。</p>
+<p>为保持各章内容分工清晰，本章<strong>不做强化学习目标函数、策略梯度或可微松弛的数学推导</strong>（全部算法推导与代码实现统一归口第 11 章 §11.4 与附录 C §21.1），这里仅明确界定 <strong>TTS 任务端向上游对齐算法暴露的四维可验证奖励信号接口</strong>，以及工程师必须警惕的<strong>单指标 reward hacking</strong>陷阱：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（TTS 典型失效模式 / 线上可听症状）"><table>
 <thead>
 <tr>
 <th scope="col">TTS 典型失效模式</th>
 <th scope="col">线上可听症状</th>
 <th scope="col">暴露给第 11 章 RL 的标量信号接口</th>
-<th scope="col">单指标过度优化引发的奖励黑客反例</th>
+<th scope="col">单指标过度优化引发的 reward hacking 反例</th>
 </tr>
 </thead>
 <tbody>
@@ -1182,7 +1182,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </tr>
 </tbody>
 </table></div>
-<p>将四维归一化信号通过凸组合权重 $\mathbf{w} = (w_1, w_2, w_3, w_4)$（$\sum w_j = 1$）聚合为标量接口 $R_{\mathrm{TTS}} = \sum_{j=1}^{4} w_j r_j$ 后，实验 <code>E06-18</code> 定量复现了一起典型的奖励黑客事故：</p>
+<p>将四维归一化信号通过凸组合权重 $\mathbf{w} = (w_1, w_2, w_3, w_4)$（$\sum w_j = 1$）聚合为标量接口 $R_{\mathrm{TTS}} = \sum_{j=1}^{4} w_j r_j$ 后，实验 <code>E06-18</code> 定量复现了一起典型的 reward hacking 事故：</p>
 <ul>
 <li><strong>均衡健康候选</strong>（<code>WER=1.5%</code>、<code>SIM-o=0.78</code>、时长比 <code>1.03</code>、零循环）：在均衡权重 $(0.45, 0.30, 0.15, 0.10)$ 下得综合分 $\mathbf{0.9186}$；</li>
 <li><strong>机械拼读黑客候选</strong>：为刷低 WER 强行把语速拉长 $1.65\times$、音色崩塌至 <code>SIM-o=0.35</code>，虽换得 <code>WER=0.5%</code>，但在均衡权重下仅得 $0.7078$；若改用重 WER 偏置权重 $(0.90, 0.04, 0.03, 0.03)$，该劣质语音竟拿到 <strong>$\mathbf{0.9505}$</strong> 的虚假高分，与最差短板（$0.35$）之间的<strong>黑客裂口高达 $\mathbf{0.6005}$</strong>。</li>
@@ -1264,32 +1264,32 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </table></div>
 <p><a id="e06-01"></a></p>
 <h4 id="e06-01-heading">E06-01：自回归 TTS 步级熵峰、低熵复读循环与重复感知采样</h4>
-<p><strong>题目</strong>：在词表 $V = 16$ 的 12 步自回归解码序列中，第 $0\text{–}3$ 步健康发声（最大概率 $0.72$），第 $4$ 步对齐松动（最大概率跌至 $0.14$），第 $5\text{–}11$ 步陷入二元环路 <code>(5, 6)</code>（最大概率 $0.96$）。按式 <a class="eq-ref" href="#eq-6-4">(6-4)</a> 与 <a class="eq-ref" href="#eq-6-6">(6-6)</a> 求：（1）最大熵 $\ln V$、三阶段代表步熵及告警步号；（2）对连续重复两次的词元 <code>1</code> 施加重复感知硬屏蔽前后的概率变化。</p>
+<p><strong>题目</strong>：在词表 $V = 16$ 的 12 步自回归解码序列中，第 $0\text{–}3$ 步健康发声（最大概率 $0.72$），第 $4$ 步对齐松动（最大概率跌至 $0.14$），第 $5\text{–}11$ 步陷入二元环路 <code>(5, 6)</code>（最大概率 $0.96$）。按式 <a class="eq-ref" href="#eq-6-4">(6-4)</a> 与 <a class="eq-ref" href="#eq-6-6">(6-6)</a> 求：（1）最大熵 $\ln V$、三阶段代表步熵及告警步号；（2）对连续重复两次的 token <code>1</code> 施加重复感知硬屏蔽前后的概率变化。</p>
 <p><strong>参考答案</strong>：代入香农熵定义与<a class="eq-ref" href="#eq-6-6">式 (6-6)</a> 重复惩罚规则核算：</p>
 <ul>
 <li><strong>三态熵指纹</strong>：最大熵为 $\ln 16 = 2.7726\ \mathrm{nats}$。健康第 $0$ 步熵为 $1.3512\ \mathrm{nats}$；第 $4$ 步熵骤飙至 $2.7339\ \mathrm{nats}$（占比 $98.6\%$），精准触发熵峰告警 <code>[4]</code>；第 $8$ 步熵坍缩至 $0.2763\ \mathrm{nats}$ 且二元组复现，触发高置信度循环告警 <code>[8, 9, 10, 11]</code>。</li>
-<li><strong>重复感知硬截断</strong>：对历史尾部 <code>[3, 1, 1]</code> 施加 $M_{\max} = 2$ 硬掩码与 $\lambda_{\mathrm{rep}} = 1.5$ 惩罚，将连续重复词元 <code>1</code> 的概率由 $0.7305$ 精确压零至 $0.0$。</li>
+<li><strong>重复感知硬截断</strong>：对历史尾部 <code>[3, 1, 1]</code> 施加 $M_{\max} = 2$ 硬掩码与 $\lambda_{\mathrm{rep}} = 1.5$ 惩罚，将连续重复 token <code>1</code> 的概率由 $0.7305$ 精确压零至 $0.0$。</li>
 </ul>
 <p>工程启示：步级熵同时捕获“高熵对齐走失”与“低熵复读死锁”两类截然相反的失稳，是自回归 TTS 在线早停与重采样的廉价仪表盘。</p>
 <p><a id="e06-02"></a></p>
 <h4 id="e06-02-heading">E06-02：交叉注意力单调性、漏词跳跃与结巴停滞探针</h4>
-<p><strong>题目</strong>：在 $T_a = 12$ 音频帧、$L_{\mathrm{txt}} = 6$ 文本词元的对齐矩阵上，分别构造正常朗读、跳过词元 <code>[2, 3]</code>（第 $5$ 步由词元 $1$ 跳至 $4$）以及在词元 $2$ 停滞 $6$ 帧三组对照。依据<a class="eq-ref" href="#eq-6-5">式 (6-5)</a> 核算期望光标速度 $\Delta\mu_t$，提取对角聚焦度、漏词索引、跳跃步与停滞步。</p>
+<p><strong>题目</strong>：在 $T_a = 12$ 音频帧、$L_{\mathrm{txt}} = 6$ 文本 token 的对齐矩阵上，分别构造正常朗读、跳过 token <code>[2, 3]</code>（第 $5$ 步由 token $1$ 跳至 $4$）以及在 token $2$ 停滞 $6$ 帧三组对照。依据<a class="eq-ref" href="#eq-6-5">式 (6-5)</a> 核算期望光标速度 $\Delta\mu_t$，提取对角聚焦度、漏词索引、跳跃步与停滞步。</p>
 <p><strong>参考答案</strong>：逐帧计算期望文本光标 $\mu_t$ 与列最大覆盖率：</p>
 <ul>
 <li><strong>正常朗读基准</strong>：对角聚焦度高达 $0.9026$，漏词列表为空，光标沿主对角线平稳推进。</li>
-<li><strong>漏词跳跃故障</strong>：列覆盖探针精准检出漏读词元 <code>[2, 3]</code>，且光标速度在步 <code>[5]</code> 出现正向尖峰跳跃。</li>
-<li><strong>结巴停滞故障</strong>：光标在词元 $2$ 附近近零速滞留，检出停滞步 <code>[5, 6, 7, 8]</code>，对角聚焦度跌至 $0.7250$。</li>
+<li><strong>漏词跳跃故障</strong>：列覆盖探针精准检出漏读 token <code>[2, 3]</code>，且光标速度在步 <code>[5]</code> 出现正向尖峰跳跃。</li>
+<li><strong>结巴停滞故障</strong>：光标在 token $2$ 附近近零速滞留，检出停滞步 <code>[5, 6, 7, 8]</code>，对角聚焦度跌至 $0.7250$。</li>
 </ul>
 <p>工程启示：用 $\Delta\mu_t$ 与列覆盖率构成的无参考对齐探针无需调用外部 ASR，即可在推理侧毫秒级筛查并重采样漏字或结巴样本。</p>
 <p><a id="e06-03"></a></p>
 <h4 id="e06-03-heading">E06-03：零样本上下文续写对比全局说话人前缀的开销算术</h4>
-<p><strong>题目</strong>：设提示文本 $15$ 词元、目标文本 $20$ 词元、提示音频 $5.0\ \mathrm{s}$、目标音频 $4.0\ \mathrm{s}$。依据式 <a class="eq-ref" href="#eq-6-1">(6-1)</a>～<a class="eq-ref" href="#eq-6-3">(6-3)</a>，分别核算 $75\ \mathrm{Hz}$、$25\ \mathrm{Hz}$ 与 $12.5\ \mathrm{Hz}$ 编解码器的上下文拼接总步数、$75\ \mathrm{Hz}$ 提示占比、$75\ \mathrm{Hz}$ 至 $12.5\ \mathrm{Hz}$ 缩减倍率，以及 $12.5\ \mathrm{Hz}$ 换用 $32$ 词元全局说话人前缀后的步数与二次注意力节约率。</p>
+<p><strong>题目</strong>：设提示文本 $15$ token、目标文本 $20$ token、提示音频 $5.0\ \mathrm{s}$、目标音频 $4.0\ \mathrm{s}$。依据式 <a class="eq-ref" href="#eq-6-1">(6-1)</a>～<a class="eq-ref" href="#eq-6-3">(6-3)</a>，分别核算 $75\ \mathrm{Hz}$、$25\ \mathrm{Hz}$ 与 $12.5\ \mathrm{Hz}$ 编解码器的上下文拼接总步数、$75\ \mathrm{Hz}$ 提示占比、$75\ \mathrm{Hz}$ 至 $12.5\ \mathrm{Hz}$ 缩减倍率，以及 $12.5\ \mathrm{Hz}$ 换用 $32$ token 全局说话人前缀后的步数与二次注意力节约率。</p>
 <p><strong>参考答案</strong>：先将时长换算为音频帧数再累加总序列步数：</p>
 <ul>
 <li><strong>降帧率压缩</strong>：$75\ \mathrm{Hz}$ 下拼接总步数为 $15 + 20 + 375 + 300 = 710$ 步（提示占 $390/710 = 54.93\%$）；$25\ \mathrm{Hz}$ 降至 $260$ 步；$12.5\ \mathrm{Hz}$ 进一步降至 $15 + 20 + 62 + 50 = 147$ 步，较 $75\ \mathrm{Hz}$ 缩短 $4.83\times$。</li>
-<li><strong>全局前缀节约</strong>：将参考声学提示替换为免转写的 $32$ 词元全局音色前缀后，总步数由 $147$ 压至 $32 + 20 + 50 = 102$ 步，二次注意力开销节约 $1 - (102/147)^2 = 51.85\%$。</li>
+<li><strong>全局前缀节约</strong>：将参考声学提示替换为免转写的 $32$ token 全局音色前缀后，总步数由 $147$ 压至 $32 + 20 + 50 = 102$ 步，二次注意力开销节约 $1 - (102/147)^2 = 51.85\%$。</li>
 </ul>
-<p>工程启示：降低声学帧率与定长全局音色前缀双向发力，将零样本语音克隆的预填充冗余压缩逾半，显著提升短句并发吞吐。</p>
+<p>工程启示：降低声学帧率与定长全局音色前缀双向发力，将零样本语音克隆的 Prefill 冗余压缩逾半，显著提升短句并发吞吐。</p>
 <p><a id="e06-04"></a></p>
 <h4 id="e06-04-heading">E06-04：流式 TTS 首包延迟（TTFA）瀑布对比</h4>
 <p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-6-7">式 (6-7)</a> 的四段加法模型，核算并对比下列四类架构的端到端首包延迟（TTFA）及最快流式方案相对离线模型的倍率：</p>
@@ -1345,11 +1345,11 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p>工程启示：生产 CFG 应稳守 $w_{\mathrm{cfg}} \in [2.0, 3.0]$ 甜点区；若需独立调节发音清晰度与音色还原度，可切换至多条件解耦 CFG。</p>
 <p><a id="e06-09"></a></p>
 <h4 id="e06-09-heading">E06-09：MaskGCT 余弦迭代解蔽调度对比线性调度</h4>
-<p><strong>题目</strong>：对长度为 $L = 100$、迭代 $R = 8$ 轮的并行掩码语音生成模型（衔接第 15 章），分别写出余弦调度 $\gamma(r/R) = \cos(\pi r / 2R)$ 与线性调度每轮剩余掩码数及每轮解蔽词元数，对比余弦调度前两轮与后两轮释放词元的非对称比例。</p>
+<p><strong>题目</strong>：对长度为 $L = 100$、迭代 $R = 8$ 轮的并行掩码语音生成模型（衔接第 15 章），分别写出余弦调度 $\gamma(r/R) = \cos(\pi r / 2R)$ 与线性调度每轮剩余掩码数及每轮解蔽 token 数，对比余弦调度前两轮与后两轮释放 token 的非对称比例。</p>
 <p><strong>参考答案</strong>：逐轮取整计算剩余掩码与增量解蔽序列：</p>
 <ul>
-<li><strong>余弦调度轨迹</strong>：剩余掩码数为 <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>，每轮解蔽词元依次为 <code>[2, 6, 9, 12, 15, 18, 18, 20]</code>。</li>
-<li><strong>线性对照与非对称性</strong>：线性调度每轮匀速释放 <code>[12, 13, 13, 12, 12, 13, 13, 12]</code>；而余弦调度前两轮仅敲定 $2 + 6 = 8$ 个高置信度骨架词元，后两轮在全局语境锁定后并行填满 $18 + 20 = 38$ 个精细声学细节。</li>
+<li><strong>余弦调度轨迹</strong>：剩余掩码数为 <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>，每轮解蔽 token 依次为 <code>[2, 6, 9, 12, 15, 18, 18, 20]</code>。</li>
+<li><strong>线性对照与非对称性</strong>：线性调度每轮匀速释放 <code>[12, 13, 13, 12, 12, 13, 13, 12]</code>；而余弦调度前两轮仅敲定 $2 + 6 = 8$ 个高置信度骨架 token，后两轮在全局语境锁定后并行填满 $18 + 20 = 38$ 个精细声学细节。</li>
 </ul>
 <p>工程启示：并行掩码生成早期条件不确定性极高，余弦调度“先慢定骨架、后快填细节”的节奏可显著压低声学 token 冲突。</p>
 <p><a id="e06-10"></a></p>
@@ -1364,12 +1364,12 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p><a id="e06-11"></a></p>
 <h4 id="e06-11-heading">E06-11：解码期 <code>forbidden_tokens</code> 屏蔽与精确重归一化恒等式</h4>
 <p><strong>题目</strong>：设 LLM 词表含两个可发声词（<code>0:'你好'</code>、<code>1:'世界'</code>）与四个 Markdown 符号（<code>2:'**'</code>、<code>3:'#'</code>、<code>4:'```'</code>、<code>5:'|'</code>），原始 logits 为 $[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]$（温度 $1.0$）。按<a class="eq-ref" href="#eq-6-17">式 (6-17)</a> 将后四项置为 $-\infty$，计算屏蔽前后的禁用总概率、<code>'你好'</code> 的概率跃升及重归一化恒等误差。</p>
-<p><strong>参考答案</strong>：先算未屏蔽 Softmax，再按<a class="eq-ref" href="#eq-6-17">式 (6-17)</a> 剔除禁用词元并验证条件重归一化：</p>
+<p><strong>参考答案</strong>：先算未屏蔽 Softmax，再按<a class="eq-ref" href="#eq-6-17">式 (6-17)</a> 剔除禁用 token 并验证条件重归一化：</p>
 <ul>
-<li><strong>屏蔽前分布</strong>：四个禁用视觉符号合力吸走 $65.532\%$（$0.65532$）概率质量，合法词元 <code>'你好'</code> 概率仅 $22.255\%$（$0.22255$）。</li>
+<li><strong>屏蔽前分布</strong>：四个禁用视觉符号合力吸走 $65.532\%$（$0.65532$）概率质量，合法 token <code>'你好'</code> 概率仅 $22.255\%$（$0.22255$）。</li>
 <li><strong>屏蔽后重归一化</strong>：禁用概率质量精确归零（$0.0$），<code>'你好'</code> 概率按 $0.22255 / (1 - 0.65532)$ 精确跃升至 $64.566\%$（$0.64566$），与解析恒等式偏差仅为 $2.22 \times 10^{-16}$。</li>
 </ul>
-<p>工程启示：相较事后正则删除可能遗留语法残缺，在解码 logits 层直接硬屏蔽不可发声词元能以严格条件分布引导 LLM 生成天然口语化句式。</p>
+<p>工程启示：相较事后正则删除可能遗留语法残缺，在解码 logits 层直接硬屏蔽不可发声 token 能以严格条件分布引导 LLM 生成天然口语化句式。</p>
 <p><a id="e06-12"></a></p>
 <h4 id="e06-12-heading">E06-12：中文多音字语境消歧与 <code>g2pW</code> 候选掩码加权 Softmax</h4>
 <p><strong>题目</strong>：（1）对含 $10$ 处多音字的测试句 <code>"银行行业并行执行重要重建任务，校长在漫长音乐会上感到快乐。"</code>，写出全部 $10$ 组语境消歧拼音；（2）在 $6$ 类全局音素 logits $[-0.5, 1.4, 2.2, 0.3, 3.6, -1.0]$ 上，汉字 <code>'行'</code> 仅允许候选索引 <code>{1:'xíng', 2:'háng'}</code>。对比无约束 Softmax 与<a class="eq-ref" href="#eq-6-18">式 (6-18)</a> 候选掩码 Softmax 的预测结果与非法音节概率质量。</p>
@@ -1407,17 +1407,17 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </ul>
 <p>工程启示：真实双人播客并非“一人说完静默等下一人”，负 FTO 重叠与适度跨轮基频趋同正是消除机械拼接感的核心韵律机制。</p>
 <p><a id="e06-16"></a></p>
-<h4 id="e06-16-heading">E06-16：★ VoiceCraft 语音编辑双向词元重排无损回环</h4>
+<h4 id="e06-16-heading">E06-16：★ VoiceCraft 语音编辑双向 token 重排无损回环</h4>
 <p><strong>题目</strong>：给定 $10$ 帧、$4$ 码本的离散语音网格，计划把原第 <code>[3:5)</code>（$2$ 帧）编辑段替换为新的 $3$ 帧语音段。依据<a class="eq-ref" href="#eq-6-21">式 (6-21)</a> 写出 VoiceCraft 重排序列结构，核算重排后总长度、前缀长度与还原后总长度，并验证因果视野双向可达性与未编辑帧的无损还原。</p>
-<p><strong>参考答案</strong>：把待编辑区间移至序列末尾并插入起止哨兵词元：</p>
+<p><strong>参考答案</strong>：把待编辑区间移至序列末尾并插入起止哨兵 token：</p>
 <ul>
 <li><strong>序列维度核对</strong>：原始网格长 $10$ 帧（左上下文 $3$ 帧、原编辑段 $2$ 帧、右上下文 $5$ 帧）。重排为 <code>[左(3), MASK(1), 右(5), MASK(1), 编辑段(2), END(1)]</code>，总长 $13$ 帧，其中未编辑双侧前缀长 $3 + 1 + 5 + 1 = 10$ 帧。</li>
 <li><strong>双向视野与无损还原</strong>：新编辑段从索引 $10$ 起自回归生成，严格因果注意力天然覆盖全部左右上下文（双向可见为真）；将 $3$ 帧新段插回左右段之间，还原序列长 $3 + 3 + 5 = 11$ 帧，未编辑左右声学码元逐元素精确保持一致。</li>
 </ul>
-<p>工程启示：词元重排技巧无需改动标准因果 Transformer 解码器架构，就能让纯自回归模型完成变长、双侧语境连贯的局部语音编辑。</p>
+<p>工程启示：token 重排技巧无需改动标准因果 Transformer 解码器架构，就能让纯自回归模型完成变长、双侧语境连贯的局部语音编辑。</p>
 <p><a id="e06-17"></a></p>
 <h4 id="e06-17-heading">E06-17：★ <code>[★★ 进阶选读]</code> 无切分 <code>GOP-SF</code> 对比强制对齐 GOP 边界偏移鲁棒性</h4>
-<p><strong>题目</strong>：在 $T = 6$ 帧的单词 <code>/k/ /ae/ /t/</code>（词元 <code>[1, 2, 3]</code>，干扰元音 <code>/e/</code> 为 <code>4</code>）上设计三组对照：干净对齐、元音错读为 <code>/e/</code>、以及正确发音但边界右移 1 帧（沿用过期强制对齐 <code>[0:2), [2:4), [4:6)</code>）。依据式 <a class="eq-ref" href="#eq-6-22">(6-22)</a>～<a class="eq-ref" href="#eq-6-24">(6-24)</a> 核算 CTC 前向–后向逐帧后验和误差，并对比 <code>GOP-SF</code> 与经典 $\mathrm{GOP}_{\mathrm{FA}}$ 在三组情形下的元音得分。</p>
+<p><strong>题目</strong>：在 $T = 6$ 帧的单词 <code>/k/ /ae/ /t/</code>（token <code>[1, 2, 3]</code>，干扰元音 <code>/e/</code> 为 <code>4</code>）上设计三组对照：干净对齐、元音错读为 <code>/e/</code>、以及正确发音但边界右移 1 帧（沿用过期强制对齐 <code>[0:2), [2:4), [4:6)</code>）。依据式 <a class="eq-ref" href="#eq-6-22">(6-22)</a>～<a class="eq-ref" href="#eq-6-24">(6-24)</a> 核算 CTC 前向–后向逐帧后验和误差，并对比 <code>GOP-SF</code> 与经典 $\mathrm{GOP}_{\mathrm{FA}}$ 在三组情形下的元音得分。</p>
 <p><strong>参考答案</strong>：分别计算全路径边缘概率比与硬切分帧均值对数似然比：</p>
 <ul>
 <li><strong>前向–后向守恒</strong>：所有 $6$ 帧状态占有后验之和与 $1.0$ 的最大偏差仅为 $2.22 \times 10^{-16}$，确保动态规划数值精确。</li>
@@ -1426,7 +1426,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </ul>
 <p>工程启示：传统强制对齐 GOP 对帧边界误差极度敏感；无切分 <code>GOP-SF</code> 通过 CTC 边缘积分把“读错音”与“拉长音”彻底解耦。</p>
 <p><a id="e06-18"></a></p>
-<h4 id="e06-18-heading">E06-18：★ TTS 多目标奖励接口与单指标奖励黑客反例（零 RL 推导）</h4>
+<h4 id="e06-18-heading">E06-18：★ TTS 多目标奖励接口与单指标 reward hacking 反例（零 RL 推导）</h4>
 <p><strong>题目</strong>：TTS 奖励接口将可懂度 $1 - \mathrm{WER}$、音色相似度 $\mathrm{SIM\text{-}o}$、时长惩罚与循环稳定度加权汇总。比较均衡权重 <code>(0.45, 0.30, 0.15, 0.10)</code> 与重 WER 权重 <code>(0.90, 0.04, 0.03, 0.03)</code> 下下列三类候选的得分反转：</p>
 <ul>
 <li><strong>均衡语音</strong>：$\mathrm{WER} = 1.5\%$、$\mathrm{SIM\text{-}o} = 0.78$、时长比 $1.03$、$0$ 循环；</li>
@@ -1436,7 +1436,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p><strong>参考答案</strong>：先将四项指标归一至 $[0, 1]$ 再按权重聚合（完整 RL 推导见第 11 章 §11.4）：</p>
 <ul>
 <li><strong>均衡权重正确排序</strong>：优质均衡语音得分 $0.9186$，远高于机械崩音样本（$0.7078$）与复读循环样本（$0.6661$）。</li>
-<li><strong>单指标奖励黑客反转</strong>：切换至 $90\%$ 重 WER 权重后，机械崩音样本凭极低 WER 飙升至虚假高分 $0.9505$，反超优质样本，而其音色短板仅 $0.35$，暴露出高达 $0.9505 - 0.35 = 0.6005$ 的奖励黑客裂口。</li>
+<li><strong>单指标 reward hacking 反转</strong>：切换至 $90\%$ 重 WER 权重后，机械崩音样本凭极低 WER 飙升至虚假高分 $0.9505$，反超优质样本，而其音色短板仅 $0.35$，暴露出高达 $0.9505 - 0.35 = 0.6005$ 的 reward hacking 裂口。</li>
 </ul>
 <p>工程启示：后训练优化器会无情放大单一代理指标的漏洞；TTS 对齐必须坚持多目标均衡奖励并监控最弱分项下界，防止听感退化为清晰却失真的机械音。</p>
 <hr />
@@ -1478,7 +1478,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

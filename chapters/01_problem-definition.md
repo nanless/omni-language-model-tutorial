@@ -39,7 +39,7 @@ $$\begin{aligned}
 2. **语音语言模型（SLM / SpeechLM）**：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。依 Arora 等人（`arXiv:2504.08528`）与 Cui 等人（`arXiv:2410.03751`）划分，SLM 含无文本纯语音模型 $\mathcal{S} \to \mathcal{S}$（如 GSLM、dGSLM）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（如 TWIST、Spirit-LM、GLM-4-Voice、Step-Audio 与 MiMo-Audio）。
 3. **口语对话模型（SDM）**：面向实时多轮人机口语交互的 SLM 或全模态分支，显式建模轮次切换、停顿、回馈词与插话打断。**半双工 SDM** 轮流听说，代表如 LLaMA-Omni；**全双工 SDM** 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$，代表如 dGSLM、Moshi、SyncLLM、Freeze-Omni、MinMo 与 PersonaPlex（详见第 9 章）。
 4. **全模态语言模型（OLM / Omni-MLLM）**：单一统一架构原生接收至少三种异构模态，如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$，并原生输出至少两种模态（典型为同步流式文本与语音）。代表体系包括 GPT-4o、Gemini Live、Qwen2.5/3/3.5-Omni、MiniCPM-o 2.6/4.5 与 Ming-Omni，其核心增量在于视觉感知与音画时间同步（详见第 4 章）。
-5. **语音智能体（Voice Agent）**：系统级软件与模型闭环，而非单一权重检查点。按 Negi 等人综述（`arXiv:2609.30798`），无论是外部编排的流式级联框架（LiveKit Agents、Pipecat），还是原生语音接口（OpenAI Live API、Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 10 章）。
+5. **语音智能体（Voice Agent）**：系统级软件与模型闭环，而非单一权重 checkpoint。按 Negi 等人综述（`arXiv:2609.30798`），无论是外部编排的流式级联框架（LiveKit Agents、Pipecat），还是原生语音接口（OpenAI Live API、Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 10 章）。
 
 下表给出五类概念的形式化输入输出契约总览：
 
@@ -60,7 +60,7 @@ $$\begin{aligned}
 
 - **L0（外部模块控制）**：由语言模型外部的语音活动检测（VAD）、端点检测器或编排脚本决定截断与播放，典型如级联管线与 FireRedChat、FlexDuo、X-Talk。其优点是热插拔灵活，缺点是声学阈值易把自然附和误判成打断。
 - **L1（隐状态旁路预测）**：挂载轻量分类头读取主干每块隐状态，实时判定继续发声、让出话权或等待，代表为 Freeze-Omni 与 MinMo。
-- **L2（词元级同步双流）**：单一序列模型在固定帧时钟上同步追踪用户与系统双轨（并行双流或定长时间片交错），原生学会打断与回馈词，代表为 Moshi、LSLM、SyncLLM、OmniFlatten 与 MiniCPM-o 4.5。
+- **L2（token 级同步双流）**：单一序列模型在固定帧时钟上同步追踪用户与系统双轨（并行双流或定长时间片交错），原生学会打断与回馈词，代表为 Moshi、LSLM、SyncLLM、OmniFlatten 与 MiniCPM-o 4.5。
 - **L3（共享连续潜态）**：用户流入音频与系统流出音频因果共同更新连续共享潜状态，无离散切片边界。按 `arXiv:2606.19453` 综述，L3 截至 2026 年中期仍属开放前沿，尚无量产落地系统。
 
 对照图 1-1 可以一眼看清五类概念的集合包含关系与 L0～L3 控制层级位置：
@@ -83,7 +83,7 @@ $$\begin{aligned}
 
 ### 1.2.1 从 24 kHz 波形到 4 tok/s 口语：60 秒与 10 分钟手算对比
 
-设单声道音频时长为 $D$ 秒，某层表征的时间帧率为 $f_r\ \mathrm{Hz}$，每时间步并行包含 $Q$ 条离散流。时间步数 $T_{\mathrm{aud}}$ 与展平总词元数 $N_{\mathrm{flat}}$ 满足：
+设单声道音频时长为 $D$ 秒，某层表征的时间帧率为 $f_r\ \mathrm{Hz}$，每时间步并行包含 $Q$ 条离散流。时间步数 $T_{\mathrm{aud}}$ 与展平总 token 数 $N_{\mathrm{flat}}$ 满足：
 
 $$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$
 
@@ -100,10 +100,10 @@ $$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\m
 1. **24 kHz 原始 PCM**（$f_r = 24{,}000\ \mathrm{Hz}, Q = 1$）：60 秒含 $1{,}440{,}000$ 采样点，10 分钟达 $14{,}400{,}000$ 点，是同段文本的 **$6{,}000\times$**。
 2. **100 Hz Log-Mel 谱**（10 ms 帧移，$Q = 1$）：60 秒为 $6{,}000$ 帧，10 分钟为 $60{,}000$ 帧，为文本的 **$25\times$**。
 3. **50 Hz SSL 特征**（HuBERT/Whisper 20 ms 帧移，$Q = 1$）：60 秒为 $3{,}000$ 帧，10 分钟为 $30{,}000$ 帧，为文本的 **$12.5\times$**。
-4. **75 Hz × 8 EnCodec**（24 kHz 编解码器，$Q = 8$）：展平速率高达 $600\ \mathrm{tok/s}$，60 秒生成 $36{,}000$ 词元，10 分钟膨胀至 **$360{,}000$ 词元**，达文本的 **$150\times$**。
-5. **12.5 Hz × 8 Mimi**（80 ms 帧移，$Q = 8$）：按时间步计，60 秒仅 $750$ 步、10 分钟仅 $7{,}500$ 步，为文本的 **$3.125\times$**；若强行展平 8 码本，则跳升至 $6{,}000$ 与 $60{,}000$ 词元，为文本的 $25\times$。
-6. **12.5 Hz 单码本语音词元**（GLM-4-Voice，$Q = 1$）：60 秒严格为 $750$ 词元，10 分钟为 $7{,}500$ 词元，稳定在文本的 $3.125\times$。
-7. **自然口语文本基线**（$f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$）：60 秒为 $240$ 词元，10 分钟为 $2{,}400$ 词元。
+4. **75 Hz × 8 EnCodec**（24 kHz 编解码器，$Q = 8$）：展平速率高达 $600\ \mathrm{tok/s}$，60 秒生成 $36{,}000$ token，10 分钟膨胀至 **$360{,}000$ token**，达文本的 **$150\times$**。
+5. **12.5 Hz × 8 Mimi**（80 ms 帧移，$Q = 8$）：按时间步计，60 秒仅 $750$ 步、10 分钟仅 $7{,}500$ 步，为文本的 **$3.125\times$**；若强行展平 8 码本，则跳升至 $6{,}000$ 与 $60{,}000$ token，为文本的 $25\times$。
+6. **12.5 Hz 单码本语音 token**（GLM-4-Voice，$Q = 1$）：60 秒严格为 $750$ token，10 分钟为 $7{,}500$ token，稳定在文本的 $3.125\times$。
+7. **自然口语文本基线**（$f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$）：60 秒为 $240$ token，10 分钟为 $2{,}400$ token。
 
 | 音频表征层级 | 帧率 $f_r$（Hz） | 流数 $Q$ | 60 秒（时间步 / 展平） | 10 分钟（时间步 / 展平） | 展平相对文本倍率 |
 |---|---:|---:|---:|---:|---:|
@@ -119,7 +119,7 @@ $$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\m
 
 ![图1-2 音频到文本的模态速率鸿沟阶梯](../figures/fig06_ch01_rate_mismatch_ladder.png)
 
-读图 1-2 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。注：本节手算与练习取 $4.0\ \mathrm{tok/s}$ 口语文本作整数基线，图 1-2 与图 1-3 则按较慢自然语速 $3.5\ \mathrm{tok/s}$ 绘制（24 kHz PCM 对应 $6{,}857\times$，1 分钟 $210$ 词元）。
+读图 1-2 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。注：本节手算与练习取 $4.0\ \mathrm{tok/s}$ 口语文本作整数基线，图 1-2 与图 1-3 则按较慢自然语速 $3.5\ \mathrm{tok/s}$ 绘制（24 kHz PCM 对应 $6{,}857\times$，1 分钟 $210$ token）。
 
 <a name="sec-1-2-2"></a>
 
@@ -131,7 +131,7 @@ $$R = f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \tag{1-4}$$
 
 $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
-利用式 (1-4) 与式 (1-5) 可手算验证六种典型词元化器（详见第 3 章，数值与 `E01-05` 逐位一致）：
+利用式 (1-4) 与式 (1-5) 可手算验证六种典型 Tokenizer（详见第 3 章，数值与 `E01-05` 逐位一致）：
 
 - **GLM-4-Voice**（`arXiv:2412.02612`）：$12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$，得 $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM（$256{,}000\ \mathrm{bps}$）压缩 **$1{,}462.86\times$**。
 - **Single-Codec**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。
@@ -140,7 +140,7 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 - **EnCodec 24 kHz**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 **$64.0\times$**。
 - **Step-Audio 双流**（`arXiv:2502.11946`）：16.7 Hz 语义流（$V = 1{,}024$，10 bit）与 25 Hz 声学流（$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。
 
-当音频拉长到 1 分钟、10 分钟与 1 小时，多码本展平会迅速冲破常见 $128\mathrm{k} = 131{,}072$ 词元上下文上限（对应 `E01-03`）：
+当音频拉长到 1 分钟、10 分钟与 1 小时，多码本展平会迅速冲破常见 $128\mathrm{k} = 131{,}072$ token 上下文上限（对应 `E01-03`）：
 
 | 编解码与排布方式 | 1 分钟（60 s） | 10 分钟（600 s） | 1 小时（3,600 s） | 128k 上限最长时长 |
 |---|---:|---:|---:|---:|
@@ -155,7 +155,7 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
 ### 1.2.3 二次注意力计算量与 KV 缓存显存缩放
 
-> **`[前瞻预览]` 仅凭关卡 1A 乘法即可看懂的两条缩放律**：第一，全局自注意力让序列中每两个位置两两比对，共产生 $N \times N = N^2$ 对运算，因此帧率减半可令计算量缩小 $4\times$。第二，流式生成时会把每个历史词元的“键”与“值”两组定长向量存入显存，总容量仅是“词元数 $\times$ 单词元字节数”的线性乘法；完整注意力矩阵、GQA 分组推导与显存带宽屋顶线详见[第 0 章 §0.2](00_math-foundations.md#sec-0-2)、[第 4 章](04_multistream-omni-architectures.md)与[第 12 章 §12.1](12_streaming-serving-edge.md#sec-12-1)。
+> **`[前瞻预览]` 仅凭关卡 1A 乘法即可看懂的两条缩放律**：第一，全局自注意力让序列中每两个位置两两比对，共产生 $N \times N = N^2$ 对运算，因此帧率减半可令计算量缩小 $4\times$。第二，流式生成时会把每个历史 token 的“键”与“值”两组定长向量存入显存，总容量仅是“token 数 $\times$ 单 token 字节数”的线性乘法；完整注意力矩阵、GQA 分组推导与显存带宽 Roofline 详见[第 0 章 §0.2](00_math-foundations.md#sec-0-2)、[第 4 章](04_multistream-omni-architectures.md)与[第 12 章 §12.1](12_streaming-serving-edge.md#sec-12-1)。
 
 按上述黑盒缩放关系，单层核心浮点运算量（FLOPs，对应 $2 N^2 d_{\mathrm{model}}$ 次乘加 MACs）正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：
 
@@ -163,18 +163,18 @@ $$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac
 
 以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 `E01-04`），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力需 $58{,}982.4\ \mathrm{GFLOPs}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 **$64\times$** 至 $921.6\ \mathrm{GFLOPs}$；相较 4 tok/s 文本，100 Hz 梅尔谱的二次代价仍高出 **$625\times$**。
 
-同理，对于层数 $L$、批大小 $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两份向量）：
+同理，对于层数 $L$、batch size $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两份向量）：
 
 $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$
 
-严格按全书 `N7` 二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单词元占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。
+严格按全书 `N7` 二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单 token 占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。
 
 代入式 (1-7) 核验不同速率的显存压力（对应 `E01-06`）：
 
-- **4 tok/s 文本**，10 分钟（2,400 词元）：$\mathbf{300.0\ \mathrm{MiB}}$。
-- **12.5 Hz 时间步**，10 分钟（7,500 词元）：$\mathbf{937.5\ \mathrm{MiB}}$；1 小时（45,000 词元）：$\mathbf{5.49\ \mathrm{GiB}}$。
-- **50 Hz SSL**，10 分钟（30,000 词元）：$\mathbf{3.66\ \mathrm{GiB}}$。
-- **600 tok/s 展平 EnCodec**，10 分钟（360,000 词元）：$\mathbf{43.95\ \mathrm{GiB}}$，单 KV 缓存已击穿 24 GiB 单卡。在 24 GiB 纯 KV 预算下，600 tok/s 展平流仅撑 **5.46 分钟**，而 12.5 Hz 流可撑 **262.14 分钟**。
+- **4 tok/s 文本**，10 分钟（2,400 token）：$\mathbf{300.0\ \mathrm{MiB}}$。
+- **12.5 Hz 时间步**，10 分钟（7,500 token）：$\mathbf{937.5\ \mathrm{MiB}}$；1 小时（45,000 token）：$\mathbf{5.49\ \mathrm{GiB}}$。
+- **50 Hz SSL**，10 分钟（30,000 token）：$\mathbf{3.66\ \mathrm{GiB}}$。
+- **600 tok/s 展平 EnCodec**，10 分钟（360,000 token）：$\mathbf{43.95\ \mathrm{GiB}}$，单 KV 缓存已击穿 24 GiB 单卡。在 24 GiB 纯 KV 预算下，600 tok/s 展平流仅撑 **5.46 分钟**，而 12.5 Hz 流可撑 **262.14 分钟**。
 
 图 1-3 直观展示多码本展开与 KV 缓存显存随音频时长的发散斜率：
 
@@ -201,12 +201,12 @@ $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm
 | 演进阶段 | 时间跨度 | 里程碑模型（精选一手地标文献） | 核心架构进展 | 遗留关键瓶颈 |
 |---|---|---|---|---|
 | **时代 0：级联工业基线** | 2021 前至今 | Whisper / Conformer + 文本 LLM + VITS / HiFi-GAN | 模块解耦，文本智力零损耗，便于热替换与合规审计 | 纯文本窄门抹杀韵律情感，串行延迟常超 1 秒 |
-| **时代 1：无文本语音与编解码 LM** | 2021～2023 | GSLM（`2102.01192`）、dGSLM（`2203.16502`）、AudioLM（`2209.03143`）、TWIST（`2305.13009`）、MusicGen（`2306.05284`）、AudioPaLM（`2306.12925`） | 证实离散声学词元可直接做语言建模；提出层级声学预测、文本初始化与多码本延迟模式 | 纯语音训练世界知识薄弱；多阶段层级难以流式交互 |
+| **时代 1：无文本语音与编解码 LM** | 2021～2023 | GSLM（`2102.01192`）、dGSLM（`2203.16502`）、AudioLM（`2209.03143`）、TWIST（`2305.13009`）、MusicGen（`2306.05284`）、AudioPaLM（`2306.12925`） | 证实离散声学 token 可直接做语言建模；提出层级声学预测、文本初始化与多码本延迟模式 | 纯语音训练世界知识薄弱；多阶段层级难以流式交互 |
 | **时代 2：编码器适配器与长窗多模态** | 2023～2024 中 | Spirit-LM（`2402.05755`）、Google Gemini 1.5（`2403.05530`）、Qwen2-Audio（`2407.10759`）；以及 LTU、SALMONN 等 | 连续音频特征经投影器接入 LLM；实现词级语音-文本交错与百万级原生音视频长上下文 | 理解型方案无法原生发声；ASR 偏置削弱环境音感知 |
-| **时代 3：原生端到端与全双工拐点** | 2024.05～2025 初 | OpenAI GPT-4o（`2410.21276`）、SyncLLM（`2409.15594`）、Moshi（`2410.00037`）、GLM-4-Voice（`2412.02612`）；以及 LLaMA-Omni、Freeze-Omni 等 | 闭源与开源同步突破亚 300 ms 原生语音对话与 L1/L2 全双工；12.5 Hz 词元器与内心独白成熟 | 全双工重叠语料稀缺；同步时钟下复杂推理显著下滑 |
+| **时代 3：原生端到端与全双工拐点** | 2024.05～2025 初 | OpenAI GPT-4o（`2410.21276`）、SyncLLM（`2409.15594`）、Moshi（`2410.00037`）、GLM-4-Voice（`2412.02612`）；以及 LLaMA-Omni、Freeze-Omni 等 | 闭源与开源同步突破亚 300 ms 原生语音对话与 L1/L2 全双工；12.5 Hz Tokenizer 与内心独白成熟 | 全双工重叠语料稀缺；同步时钟下复杂推理显著下滑 |
 | **时代 4：MoE 全模态、闭源推理与扩散前沿** | 2025～2026 末 | Step-Audio（`2502.11946`）、Google Gemini 2.5（`2507.06261`）、Qwen3/3.5-Omni（`2509.17765` / `2604.15804`）、MiniCPM-o 4.5（`2604.27393`） | Thinker–Talker MoE 解耦防遗忘；前沿闭源原生音频推理与开源音频 RL 兴起；连续与离散扩散涌现 | 双主干显存与批调度复杂；非自回归扩散与流式仍存张力 |
 
-闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、分词器层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于[第 3～4 章](03_neural-codecs-tokenizers.md)、[第 13 章](13_evaluation-benchmarks-selection.md)与 Layer-2 手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、Tokenizer 层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于[第 3～4 章](03_neural-codecs-tokenizers.md)、[第 13 章](13_evaluation-benchmarks-selection.md)与 Layer-2 手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 <a name="sec-1-3-2"></a>
 
@@ -232,16 +232,16 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 - **契约与优势**：输入端无离散量化损耗，兼顾语音、音乐与环境声，10 分钟音频在 12.5 Hz 下仅占 7,500 步。
 - **失效边界**：仅覆盖 $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$ 理解路径，无法原生发声；若编码器仅由 ASR 目标预训练，常会滤除非语音与说话人细节（详见第 2 章与第 7 章）。
 
-**范式 C：纯离散词元单流与交错自回归语言模型**
+**范式 C：纯离散 token 单流与交错自回归语言模型**
 
-范式 C 直接把离散音频词元并入文本词表，以统一自回归目标建模单流或交错序列。除纯语音单流（GSLM、TWIST）和先文本后语音切换（SpeechGPT）外，流式交错路线最具代表性：GLM-4-Voice 按严格的 **13 文本 : 26 语音（1:2）** 比例交替生成 12.5 Hz 单码本流；Step-Audio 以 2:3 交错 16.7 Hz 与 25 Hz 双码本（41.7 tok/s）；Kimi-Audio 则在输入侧融合离散与连续特征并设并行文本/语音输出头（详见第 3 章与第 4 章）。
+范式 C 直接把离散音频 token 并入文本词表，以统一自回归目标建模单流或交错序列。除纯语音单流（GSLM、TWIST）和先文本后语音切换（SpeechGPT）外，流式交错路线最具代表性：GLM-4-Voice 按严格的 **13 文本 : 26 语音（1:2）** 比例交替生成 12.5 Hz 单码本流；Step-Audio 以 2:3 交错 16.7 Hz 与 25 Hz 双码本（41.7 tok/s）；Kimi-Audio 则在输入侧融合离散与连续特征并设并行文本/语音输出头（详见第 3 章与第 4 章）。
 
 - **契约与优势**：几乎不改标准 Transformer 结构即可复用现有推理引擎，支持 300～800 ms 级端到端流式发声。
 - **失效边界**：单码本超低码率（如 175 bps）难以承载丰富音色与复杂背景音，且全参数联合训练若缺少大规模文本回放，易导致文本推理退化。
 
 **范式 D：多流、层级化与时间-深度分层自回归模型**
 
-当高保真语音、音乐或全双工需要每帧 $Q \in \{4, 8, 16\}$ 层并行码本时，范式 D 拒绝展平，改用多阶段级联（AudioLM、VALL-E）、对角延迟模式（MusicGen、Mini-Omni，仅增 $Q-1$ 步），或时间-深度分层主干。例如 Moshi 的时间主干每 80 ms 汇聚用户 8 码本、系统 8 码本与 1 个内心独白文本词元共 17 路输入，再由轻量深度子网步内逐层解码（详见第 4 章与第 9 章）。
+当高保真语音、音乐或全双工需要每帧 $Q \in \{4, 8, 16\}$ 层并行码本时，范式 D 拒绝展平，改用多阶段级联（AudioLM、VALL-E）、对角延迟模式（MusicGen、Mini-Omni，仅增 $Q-1$ 步），或时间-深度分层主干。例如 Moshi 的时间主干每 80 ms 汇聚用户 8 码本、系统 8 码本与 1 个内心独白文本 token 共 17 路输入，再由轻量深度子网步内逐层解码（详见第 4 章与第 9 章）。
 
 - **契约与优势**：主干序列长度锁定在 12.5 Hz，同时保有多码本音质，原生支持 L2 同步全双工与 160～250 ms 低延迟。
 - **失效边界**：刚性帧同步时钟在静默期也持续前向推理并消耗 KV 缓存；锁步发声节奏限制了模型停顿执行长链条逻辑思考的能力。
@@ -253,7 +253,7 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 - **契约与优势**：解耦乃至完全冻结文本主干（如 Freeze-Omni）可几乎消除语音税；配合因果声码器（如 Qwen3-Omni 的 Code2Wav）实现 210～250 ms 冷启动流式输出，并支持 L1 旁路或 L2 时分复用全双工。
 - **失效边界**：推理端需维护双主干 KV 缓存与跨模块调度，显存与批处理更复杂；若 Thinker 上下文不回写 Talker 实际发出的声学进度，中途打断时易出现状态错位。
 
-**范式 F：无分词器连续潜空间与非自回归 / 离散扩散模型**
+**范式 F：无 Tokenizer 连续潜空间与非自回归 / 离散扩散模型**
 
 范式 F 打破“必须离散量化”或“必须从左到右逐帧自回归”两条常规。连续路线直接在梅尔谱或音频自编码潜块上做自回归或局部流匹配预测，代表为 MELLE、SALAD、DiTAR、Kyutai CALM、VibeVoice 与 VoxCPM2（详见第 6 章与第 15 章）；离散扩散路线则用双向扩散语言模型经少量并行去噪步恢复音频或文本，代表为 F5-TTS、MaskGCT、DIFFA-2、Whisper-LLaDA 与 LLaDA-TTS（详见第 15 章）。
 
@@ -269,7 +269,7 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 | 对比维度 | 范式 A：级联 | 范式 B：编码器+适配器 | 范式 C：单流离散 AR | 范式 D：多流 / 时间-深度 | 范式 E：Thinker–Talker | 范式 F：连续 / 扩散混合 |
 |---|---|---|---|---|---|---|
 | **典型 I/O** | $\mathcal{S} \to \mathcal{S}$ | $\mathcal{A}, \mathcal{T} \to \mathcal{T}$ | $\mathcal{S}, \mathcal{T} \to \mathcal{S}, \mathcal{T}$ | $\mathcal{S}^{(\mathrm{usr})} \leftrightarrow \mathcal{S}^{(\mathrm{sys})}, \mathcal{T}$ | $\mathcal{T}, \mathcal{A}, \mathcal{I}, \mathcal{V} \to \mathcal{T}, \mathcal{S}$ | $\mathcal{A}, \mathcal{T} \to \mathcal{A}, \mathcal{T}$ |
-| **音频表征** | 纯文本转写 | 连续编码特征 | 单/双码本离散词元 | 多层并行离散码本 | 连续输入 + 多码本输出 | 连续潜块或双向扩散 |
+| **音频表征** | 纯文本转写 | 连续编码特征 | 单/双码本离散 token | 多层并行离散码本 | 连续输入 + 多码本输出 | 连续潜块或双向扩散 |
 | **10 分钟主干步数** | 约 2,400 步 | 约 7,500 步 | 约 7,500 步 | 约 7,500 步 | 约 7,500 步 | 视块长与迭代步而定 |
 | **副语言保真** | 在转写窄门丢失 | 仅输入侧保留 | 受限于单码本容量 | 高（多码本双轨） | 高（连续感知 + 16 码本） | 极高（连续无量化损） |
 | **文本智力保持** | **几乎零损耗** | 较稳健 | 需海量文本回放 | 受锁步时钟制约 | **近零损耗（解耦/冻结）** | 视主干是否冻结而定 |
@@ -409,7 +409,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 | **端侧实时看图听音多模态助手** | 范式 E（端侧 Thinker–Talker TDM） | 音画文同步，解耦保智力，内存预算可控 | 帧移口径 $\mathrm{RTF} \le 0.8$，音画双工不掉帧 |
 | **播客级高保真合成与局部音频编辑** | 范式 F（连续潜块 / 离散扩散） | 免除低码率失真，双向视野支持无缝改词 | 接缝无咔哒伪影，原说话人音色韵律一致 |
 
-> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、**[第 10a 章（数据工程、去重防污染与四模态预训练）](10a_data-engineering-and-multimodal-pretraining.md)**、[第 11 章（多模态 SFT、偏好优化与音频 RL）](11_pretraining-data-rl.md)及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与 [247 仓开源锁表](../codes/chapters/ch00/SOURCES.lock.json)。
+> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、**[第 10a 章（数据工程、去重防污染与四模态预训练）](10a_data-engineering-and-multimodal-pretraining.md)**、[第 11 章（多模态 SFT、偏好优化与音频 RL）](11_sft-preference-and-audio-rl.md)及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与 [247 仓开源锁表](../codes/chapters/ch00/SOURCES.lock.json)。
 
 <a name="sec-1-5-2"></a>
 
@@ -448,12 +448,12 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 #### E01-02：音频到文本的模态速率阶梯（60 秒与 10 分钟）
 
-**题目**：以自然口语文本速率 $4\ \mathrm{tok/s}$ 为基准，按式(1-2)计算时长 $D = 60\ \mathrm{s}$ 与 $D = 600\ \mathrm{s}$（10 分钟）音频在六种表征下的单元总数：$24\ \mathrm{kHz}$ 原始 PCM、$100\ \mathrm{Hz}$ 对数梅尔谱、$50\ \mathrm{Hz}$ 自监督特征、$75\ \mathrm{Hz} \times 8$ 码本展平 EnCodec、$12.5\ \mathrm{Hz} \times 8$ 码本 Mimi（区分时间步与展平总量）以及文本词元。最后计算 $24\ \mathrm{kHz}$ PCM、展平 EnCodec 与 Mimi 时间步相对文本的倍率。
+**题目**：以自然口语文本速率 $4\ \mathrm{tok/s}$ 为基准，按式(1-2)计算时长 $D = 60\ \mathrm{s}$ 与 $D = 600\ \mathrm{s}$（10 分钟）音频在六种表征下的单元总数：$24\ \mathrm{kHz}$ 原始 PCM、$100\ \mathrm{Hz}$ 对数梅尔谱、$50\ \mathrm{Hz}$ 自监督特征、$75\ \mathrm{Hz} \times 8$ 码本展平 EnCodec、$12.5\ \mathrm{Hz} \times 8$ 码本 Mimi（区分时间步与展平总量）以及文本 token。最后计算 $24\ \mathrm{kHz}$ PCM、展平 EnCodec 与 Mimi 时间步相对文本的倍率。
 
 **参考答案**：将帧率 $f_r$、时长 $D$ 与码本数 $Q$ 代入 $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ 与 $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$：
 
-- **$60\ \mathrm{s}$ 音频单元数**：$24\ \mathrm{kHz}$ PCM 为 $24{,}000 \times 60 = 1{,}440{,}000$ 采样点；$100\ \mathrm{Hz}$ 梅尔谱为 $6{,}000$ 帧；$50\ \mathrm{Hz}$ SSL 为 $3{,}000$ 帧；EnCodec 展平为 $75 \times 60 \times 8 = 36{,}000$ 词元；Mimi 时间步为 $12.5 \times 60 = 750$ 步（8 码本展平为 $6{,}000$ 词元）；自然文本仅 $4 \times 60 = 240$ 词元。
-- **$600\ \mathrm{s}$ 音频单元数**：所有结果严格放大 $10$ 倍，依次为 PCM $14{,}400{,}000$ 采样点、梅尔谱 $60{,}000$ 帧、SSL $30{,}000$ 帧、展平 EnCodec $360{,}000$ 词元、Mimi 时间步 $7{,}500$ 步（展平 $60{,}000$ 词元）以及文本 $2{,}400$ 词元。
+- **$60\ \mathrm{s}$ 音频单元数**：$24\ \mathrm{kHz}$ PCM 为 $24{,}000 \times 60 = 1{,}440{,}000$ 采样点；$100\ \mathrm{Hz}$ 梅尔谱为 $6{,}000$ 帧；$50\ \mathrm{Hz}$ SSL 为 $3{,}000$ 帧；EnCodec 展平为 $75 \times 60 \times 8 = 36{,}000$ token；Mimi 时间步为 $12.5 \times 60 = 750$ 步（8 码本展平为 $6{,}000$ token）；自然文本仅 $4 \times 60 = 240$ token。
+- **$600\ \mathrm{s}$ 音频单元数**：所有结果严格放大 $10$ 倍，依次为 PCM $14{,}400{,}000$ 采样点、梅尔谱 $60{,}000$ 帧、SSL $30{,}000$ 帧、展平 EnCodec $360{,}000$ token、Mimi 时间步 $7{,}500$ 步（展平 $60{,}000$ token）以及文本 $2{,}400$ token。
 - **相对文本的速率倍率**：$24\ \mathrm{kHz}$ PCM 为 $1{,}440{,}000 / 240 = 6{,}000.0\times$，展平 EnCodec 为 $36{,}000 / 240 = 150.0\times$，而 Mimi 主干时间步已压缩至 $750 / 240 = 3.125\times$。
 
 **物理启示**：音频与文本之间横亘近四个数量级的采样速率鸿沟，将主干帧率压至 $12.5\ \mathrm{Hz}$ 是把语音纳入文本大模型上下文窗口的前提。
@@ -462,13 +462,13 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 #### E01-03：多码本序列展开与 128k 上下文临界时长
 
-**题目**：考虑 EnCodec（$f_r = 75\ \mathrm{Hz}$，$Q = 8$）与 Mimi（$f_r = 12.5\ \mathrm{Hz}$，$Q = 8$）两种 8 码本编解码器。按式(1-2)与式(1-3)，分别计算 $60\ \mathrm{s}$、$600\ \mathrm{s}$ 与 $3{,}600\ \mathrm{s}$（1 小时）下 EnCodec 的展平长度与延迟排布步数，以及 Mimi 的展平长度与并行时间步数。在 $128\mathrm{k}$（$131{,}072$ 词元）上下文窗口上限内，求展平 EnCodec 与时间步 Mimi 各自可容纳的最长连续音频分钟数。
+**题目**：考虑 EnCodec（$f_r = 75\ \mathrm{Hz}$，$Q = 8$）与 Mimi（$f_r = 12.5\ \mathrm{Hz}$，$Q = 8$）两种 8 码本编解码器。按式(1-2)与式(1-3)，分别计算 $60\ \mathrm{s}$、$600\ \mathrm{s}$ 与 $3{,}600\ \mathrm{s}$（1 小时）下 EnCodec 的展平长度与延迟排布步数，以及 Mimi 的展平长度与并行时间步数。在 $128\mathrm{k}$（$131{,}072$ token）上下文窗口上限内，求展平 EnCodec 与时间步 Mimi 各自可容纳的最长连续音频分钟数。
 
 **参考答案**：对三种时长 $D \in \{60, 600, 3600\}\ \mathrm{s}$ 分别代入展平公式 $N_{\mathrm{flat}} = f_r D Q$、延迟公式 $N_{\mathrm{delay}} = f_r D + Q - 1$ 与并行时间步公式 $N_{\mathrm{par}} = f_r D$：
 
-- **EnCodec（$75\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $36{,}000$、$360{,}000$ 与 $2{,}160{,}000$ 词元；MusicGen 式延迟步数（$75D + 7$）依次为 $4{,}507$、$45{,}007$ 与 $270{,}007$ 步。
-- **Mimi（$12.5\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $6{,}000$、$60{,}000$ 与 $360{,}000$ 词元；并行/深度时间步数依次为 $750$、$7{,}500$ 与 $45{,}000$ 步。
-- **128k 上下文临界时长**：展平 EnCodec 每秒消耗 $75 \times 8 = 600$ 词元，最长仅能容纳 $131{,}072 / (600 \times 60) \approx 3.6409$ 分钟；而时间步 Mimi 每秒仅占 $12.5$ 步，可容纳 $131{,}072 / (12.5 \times 60) \approx 174.7627$ 分钟（约 $2.91$ 小时）。
+- **EnCodec（$75\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $36{,}000$、$360{,}000$ 与 $2{,}160{,}000$ token；MusicGen 式延迟步数（$75D + 7$）依次为 $4{,}507$、$45{,}007$ 与 $270{,}007$ 步。
+- **Mimi（$12.5\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $6{,}000$、$60{,}000$ 与 $360{,}000$ token；并行/深度时间步数依次为 $750$、$7{,}500$ 与 $45{,}000$ 步。
+- **128k 上下文临界时长**：展平 EnCodec 每秒消耗 $75 \times 8 = 600$ token，最长仅能容纳 $131{,}072 / (600 \times 60) \approx 3.6409$ 分钟；而时间步 Mimi 每秒仅占 $12.5$ 步，可容纳 $131{,}072 / (12.5 \times 60) \approx 174.7627$ 分钟（约 $2.91$ 小时）。
 
 **失效边界**：若将高帧率多码本直接一维展平输入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。
 
@@ -484,7 +484,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 - **$50\ \mathrm{Hz}$ SSL 与 $12.5\ \mathrm{Hz}$ Mimi**：$50\ \mathrm{Hz}$ 对应 $N = 30{,}000$、$N^2 = 9.0 \times 10^8$（单层 $14{,}745.6\ \mathrm{GFLOPs}$）；$12.5\ \mathrm{Hz}$ 对应 $N = 7{,}500$、$N^2 = 5.625 \times 10^7$，单层骤降至 $4 \times 5.625 \times 10^7 \times 4{,}096 / 10^9 = 921.6\ \mathrm{GFLOPs}$。
 - **$4\ \mathrm{tok/s}$ 文本与平方缩减比**：文本仅 $N = 2{,}400$、$N^2 = 5.76 \times 10^6$（单层 $94.37\ \mathrm{GFLOPs}$）。由式(1-6)，从 $100\ \mathrm{Hz}$ 降至 $50\ \mathrm{Hz}$、$12.5\ \mathrm{Hz}$ 与 $4\ \mathrm{tok/s}$ 的注意力算力缩减比依次为 $(100/50)^2 = 4.0\times$、$(100/12.5)^2 = 64.0\times$ 与 $(100/4)^2 = 625.0\times$。
 
-**物理启示**：在标准全局自注意力下，时间帧率每砍半一次即可节省 $4\times$ 预填充计算量，这正是现代全模态编码器将帧率统一压向 $12.5\ \mathrm{Hz}$ 的核心驱动力。
+**物理启示**：在标准全局自注意力下，时间帧率每砍半一次即可节省 $4\times$ Prefill 计算量，这正是现代全模态编码器将帧率统一压向 $12.5\ \mathrm{Hz}$ 的核心驱动力。
 
 <a id="e01-05"></a>
 
@@ -506,15 +506,15 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 #### E01-06：长上下文 GQA 模型的 KV 缓存显存预算
 
-**题目**：给定采用分组查询注意力的主干模型：$L = 32$ 层、$H_{\mathrm{kv}} = 8$ 个键值头、单头维 $d_h = 128$、批大小 $B = 1$、FP16 精度（$b_{\mathrm{elem}} = 2\ \mathrm{B}$）。
+**题目**：给定采用分组查询注意力的主干模型：$L = 32$ 层、$H_{\mathrm{kv}} = 8$ 个键值头、单头维 $d_h = 128$、batch size $B = 1$、FP16 精度（$b_{\mathrm{elem}} = 2\ \mathrm{B}$）。
 
-按二进制单位（$\mathrm{KiB}/\mathrm{MiB}/\mathrm{GiB}$，底数 $1{,}024$）与式(1-7)，求：（1）单词元 KV 占用；（2）$10$ 分钟音频在 $4\ \mathrm{tok/s}$、$12.5\ \mathrm{Hz}$、$50\ \mathrm{Hz}$、$600\ \mathrm{tok/s}$ 及 $1$ 小时 $12.5\ \mathrm{Hz}$ 的显存；（3）纯 KV 预算 $24\ \mathrm{GiB}$ 在 $12.5\ \mathrm{Hz}$ 与 $600\ \mathrm{tok/s}$ 下的最长分钟数。
+按二进制单位（$\mathrm{KiB}/\mathrm{MiB}/\mathrm{GiB}$，底数 $1{,}024$）与式(1-7)，求：（1）单 token KV 占用；（2）$10$ 分钟音频在 $4\ \mathrm{tok/s}$、$12.5\ \mathrm{Hz}$、$50\ \mathrm{Hz}$、$600\ \mathrm{tok/s}$ 及 $1$ 小时 $12.5\ \mathrm{Hz}$ 的显存；（3）纯 KV 预算 $24\ \mathrm{GiB}$ 在 $12.5\ \mathrm{Hz}$ 与 $600\ \mathrm{tok/s}$ 下的最长分钟数。
 
 **参考答案**：按式(1-7) $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$ 逐步展开：
 
-- **（1）单词元 KV 占用**：$2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$。
-- **（2）不同时长与速率的显存占用**：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ 词元）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ 词元）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ 词元）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ 词元）增至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ 词元）占 $5.4932\ \mathrm{GiB}$。
-- **（3）24 GiB 纯 KV 预算的续航上限**：$24\ \mathrm{GiB}$ 可容纳 $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ 词元。在 $12.5\ \mathrm{Hz}$ 下可维持 $196{,}608 / (12.5 \times 60) \approx 262.14$ 分钟，而在 $600\ \mathrm{tok/s}$ 下仅能维持 $196{,}608 / (600 \times 60) \approx 5.46$ 分钟。
+- **（1）单 token KV 占用**：$2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$。
+- **（2）不同时长与速率的显存占用**：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ token）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ token）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ token）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ token）增至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ token）占 $5.4932\ \mathrm{GiB}$。
+- **（3）24 GiB 纯 KV 预算的续航上限**：$24\ \mathrm{GiB}$ 可容纳 $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ token。在 $12.5\ \mathrm{Hz}$ 下可维持 $196{,}608 / (12.5 \times 60) \approx 262.14$ 分钟，而在 $600\ \mathrm{tok/s}$ 下仅能维持 $196{,}608 / (600 \times 60) \approx 5.46$ 分钟。
 
 **失效边界**：在单卡 24 GiB 显存上，扣除模型权重与激活后实际可用 KV 空间更小；不经降频的展平声学流会在数分钟内直接触发 OOM。
 

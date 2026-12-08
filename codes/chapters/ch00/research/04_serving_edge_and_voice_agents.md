@@ -34,11 +34,11 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 
 本节逐行核验 OpenBMB 合并上游代码仓 [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V)（Apache-2.0，整合 `MiniCPM-o` 基础源码）与官方三层演示服务仓 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo)。`MiniCPM-o 4.5`（9B）整合四大子模块：视觉侧为 27 层 `SigLIP2`（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 `Whisper-medium`（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 `Qwen3-8B`，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。
 
-### 2.1 `added_tokens.json` 1 Hz TDM 控制词元全表（`[A-一手源码核验]`）
+### 2.1 `added_tokens.json` 1 Hz TDM 控制 token 全表（`[A-一手源码核验]`）
 
-核验 `MiniCPMO45/added_tokens.json` 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制词元：
+核验 `MiniCPMO45/added_tokens.json` 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制 token：
 
-| 功能分组 | 核验控制词元与精确 Token ID | 在 1 Hz 全双工循环中的作用 |
+| 功能分组 | 核验控制 token 与精确 Token ID | 在 1 Hz 全双工循环中的作用 |
 | :--- | :--- | :--- |
 | **时间切片单元边界** | `<unit>` (`151683`)、`</unit>` (`151684`) | 界定每个 1 秒同步音视频-对话切片的起止，兼作滑窗 KV 淘汰的原子粒度 |
 | **思维链边界** | `<think>` (`151667`)、`</think>` (`151668`) | 区分内部推理片段与可发声文本，避免把思考过程送入 TTS 支路 |
@@ -53,8 +53,8 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 逐行审读 `MiniCPMO45/modeling_minicpmo.py`（4,944 行）、`modeling_minicpmo_unified.py` 与 `utils.py`（2,222 行），核心流式机制分为四环：
 
 1. **流式 Whisper KV 缓存与重叠裁切（`modeling_minicpmo.py` L533–L649）**：音频编码器 `self.apm` 维护持久化 `audio_past_key_values`（当累计长度逼近 `apm.embed_positions.weight.shape[0]` 时自动重置），按 `conv2` 步幅 2 换算并裁除前后缀卷积重叠帧（`prefix_extra_frames` / `suffix_extra_frames`），随后经 `MultiModalProjector` 与步幅 5 的一维平均池化 `nn.AvgPool1d(5, stride=5)` 压至低帧率表征。
-2. **1 Hz TDM 轮次调度与声学合成（`modeling_minicpmo.py` L3014–L3268）**：每个 1 秒分片依次执行 `duplex_prefill` 与 `duplex_generate`。解码端首先在 `<|listen|>` 与 `<|speak|>` 间采样，支持通过 `listen_prob_scale`、`listen_top_k` 与 `force_listen_count` 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 `max_new_speak_tokens_per_chunk=20` 个文本词元，随即追加 `</unit>` 并调用 `enforce_window` 与 `_realign_rotary_suffix`（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。
-3. **隐态直传 TTS 与防乱码清洗（`utils.py`）**：发声单元的 LLM 顶层隐态经 `_convert_results_to_tts_input` 送入 20 层 TTS 语言模型，每块稳定生成 `25 + 1 = 26` 个语音词元，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。`ChunkPrefillChunkGenerate` 内置 `forbidden_tokens` 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 `_validate_sampling_probs` 拦截多分类采样中的 `NaN` 或负概率异常。
+2. **1 Hz TDM 轮次调度与声学合成（`modeling_minicpmo.py` L3014–L3268）**：每个 1 秒分片依次执行 `duplex_prefill` 与 `duplex_generate`。解码端首先在 `<|listen|>` 与 `<|speak|>` 间采样，支持通过 `listen_prob_scale`、`listen_top_k` 与 `force_listen_count` 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 `max_new_speak_tokens_per_chunk=20` 个文本 token，随即追加 `</unit>` 并调用 `enforce_window` 与 `_realign_rotary_suffix`（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。
+3. **隐态直传 TTS 与防乱码清洗（`utils.py`）**：发声单元的 LLM 顶层隐态经 `_convert_results_to_tts_input` 送入 20 层 TTS 语言模型，每块稳定生成 `25 + 1 = 26` 个语音 token，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。`ChunkPrefillChunkGenerate` 内置 `forbidden_tokens` 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 `_validate_sampling_probs` 拦截多分类采样中的 `NaN` 或负概率异常。
 4. **单卡四模式热切换与投机快照（`modeling_minicpmo_unified.py`）**：统一入口 `MiniCPMO` 组合 `DuplexCapability`，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 `0.5 s/unit`）上实现单工对话、半双工、全模态全双工与纯音频全双工的 **< 0.1 ms 热切换**。`HalfDuplexView` 额外通过 `save_speculative_snapshot`（L1623）与 `restore_speculative_snapshot`（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。
 
 ### 2.3 Gateway / Worker / Backend 三层生产服务拓扑（`[A-一手源码核验]`）
@@ -90,20 +90,20 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 | **#3 LLM（主干）** | `convert_hf_to_gguf.py` + `llama-quantize` | Qwen3-8B<br>F16 / **Q8_0** / **Q4_K_M** | 承担多模态理解、全双工决策与语义隐态输出，是显存压缩主战场 |
 | **#4 TTS（声学 LM）** | `convert_hf_to_gguf.py --outtype f16` | 20 层 768 维 TTS LM<br>F16（`emb_code` 与 `head_code` 为 6562×768） | 自回归预测 25 Hz 离散声学码本，并带 RAS 重复循环检测 |
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2 层 ggml MLP（`4096 → 768 → 768`，ReLU） | 在 `omni.cpp` 中通过 `projector_forward` 将 LLM 隐态映射至 TTS 嵌入空间 |
-| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>（头文件 2,188 行） | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 词元滑窗**（**25 主词元 + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
+| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>（头文件 2,188 行） | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
 
 ### 3.2 三线程异步流式队列、高/低水位滑窗 KV 与 RoPE 平移（`[A-一手源码核验]`）
 
 为避免声码器合成或视觉编码阻塞主干语言模型推理，`tools/omni/omni.h`（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：
 
-- **`llm_thread`（`LLMThreadInfo`）**：消费由音视频编码器产出的 `omni_embeds*` 队列（含二维 `vision_embed` 与 `audio_embed`），在 `llama_mtx` 互斥锁保护下推进预填充与解码，同时把文本增量写入 `text_queue`（配 `std::mutex text_mtx` 与条件变量），并通过原子标志 `break_event`、`ended_with_listen` 与 `llm_generation_done` 响应即时打断。
-- **`tts_thread`（`TTSThreadInfo`）**：异步接收 LLM 隐态，经 `projector.gguf` 投射后自回归生成语音码本，同时维护 `tts_all_generated_tokens` 做 RAS 重复抑制，并按每满 **25 个词元**向声码器队列刷新一块 `tts_token_buffer`。
+- **`llm_thread`（`LLMThreadInfo`）**：消费由音视频编码器产出的 `omni_embeds*` 队列（含二维 `vision_embed` 与 `audio_embed`），在 `llama_mtx` 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 `text_queue`（配 `std::mutex text_mtx` 与条件变量），并通过原子标志 `break_event`、`ended_with_listen` 与 `llm_generation_done` 响应即时打断。
+- **`tts_thread`（`TTSThreadInfo`）**：异步接收 LLM 隐态，经 `projector.gguf` 投射后自回归生成语音码本，同时维护 `tts_all_generated_tokens` 做 RAS 重复抑制，并按每满 **25 个 token**向声码器队列刷新一块 `tts_token_buffer`。
 - **`t2w_thread`（`T2WThreadInfo`）**：逐块取出携带 `is_chunk_end`、`is_final` 与 `round_idx` 标记的 `T2WOut*` 数据包，调用因果流匹配与 HiFT 声码器渲染 24 kHz 音频流。
 
 在长时连续通话下，`omni.cpp` 实现了两套精确的 **KV 滑窗淘汰与 RoPE 位置平移**机制，防止上下文溢出或位置编码断裂：
 
 1. **按轮次滑窗（`kv_cache_slide_window`，`omni.cpp` L805–L818）**：调用 `llama_memory_seq_rm(mem, 0, n_keep, delete_end_pos)` 精准删除系统提示之后的旧历史区间 `[n_keep, delete_end_pos)`，随即执行 **`llama_memory_seq_add(mem, 0, delete_end_pos, n_past, -n_discard)`** 将存活后缀的 RoPE 位置统一左移 `-n_discard`，并同步更新 `n_past -= n_discard`。
-2. **全双工单元粒度迟滞滑窗（`omni.cpp` L3222–L3385）**：由 `SlidingWindowConfig`、`UnitEntry` 与 `sliding_window_enforce` 共同实现，采用 **高水位 4,000 词元 / 低水位 3,500 词元** 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 `system_preserve_length` 长度的系统提示，按最早非系统 `UnitEntry` 整块调用 `llama_memory_seq_rm(mem, 0, preserve, preserve + length)` 驱逐，累加 `position_offset += length` 校正后续 RoPE 位置，并在驱逐后运行一致性核验。
+2. **全双工单元粒度迟滞滑窗（`omni.cpp` L3222–L3385）**：由 `SlidingWindowConfig`、`UnitEntry` 与 `sliding_window_enforce` 共同实现，采用 **高水位 4,000 token / 低水位 3,500 token** 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 `system_preserve_length` 长度的系统提示，按最早非系统 `UnitEntry` 整块调用 `llama_memory_seq_rm(mem, 0, preserve, preserve + length)` 驱逐，累加 `position_offset += length` 校正后续 RoPE 位置，并在驱逐后运行一致性核验。
 
 ### 3.3 CoreML / ANE 视觉卸载与本地编译配方（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
@@ -141,8 +141,8 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 ```
 
 - **控制优先解码（Control-First Decoding）**：先在 `listen`、`speak`、`interrupt`、`tool` 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。
-- **两阶段解耦部署（`detached_talker.py`、`freeze.py` 与 `s3_target.py`）**：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制词元施加 **1.5× 交叉熵加权**，每秒输出 **8 个文本词元**；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 **50 个 S3 语音词元/秒**（严格 **8:50 对齐**），再由因果流匹配 Token2Wav 合成。生产推荐 **3 卡隔离部署**——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 `faster-whisper-large-v3` ASR——确保视觉听觉感知永不被语音合成阻塞。
-- **无外置记忆模型的任务板上下文（`context_slate`）**：小脑保留最多 **128 个历史单元**与 **1,500 个前序上下文词元**（训练过滤上限 16,384 词元且不截断），默认运行在 `context_slate` 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。
+- **两阶段解耦部署（`detached_talker.py`、`freeze.py` 与 `s3_target.py`）**：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 **1.5× 交叉熵加权**，每秒输出 **8 个文本 token**；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 **50 个 S3 语音 token/秒**（严格 **8:50 对齐**），再由因果流匹配 Token2Wav 合成。生产推荐 **3 卡隔离部署**——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 `faster-whisper-large-v3` ASR——确保视觉听觉感知永不被语音合成阻塞。
+- **无外置记忆模型的任务板上下文（`context_slate`）**：小脑保留最多 **128 个历史单元**与 **1,500 个前序上下文 token**（训练过滤上限 16,384 token 且不截断），默认运行在 `context_slate` 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。
 
 ### 4.2 三原语前脑契约、`TaskLedger` 代际围栏与 Stdio MCP 工具（`[A-一手源码核验]`）
 
@@ -175,9 +175,9 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 | :--- | :--- | :--- | :--- |
 | **MoshiVis**<br>`arXiv:2503.15633` | [`kyutai-labs/moshi`](https://github.com/kyutai-labs/moshi) 生态（代码 MIT/Apache；权重 CC-BY-4.0） | 通过轻量门控跨注意力适配器把 PaliGemma 视觉编码器接入 Moshi | 不破坏原生 80 ms 双工时钟，实现实时看图语音对话 |
 | **DuplexSLA**<br>`arXiv:2605.20755` | 论文方案（基于 7B `Step-Audio-2-mini`） | 共享 **160 ms 分块时钟**统一三通道：用户音频 + 助手音频 + 限速文本动作通道（$\le 10$ tok/块） | `DuplexSLA-Bench` 工具调用 **85.56% @ 0.64 s**（较级联 2.77 s 快 4.3×），回馈词 **98.33%** |
-| **AdaptDuplex**<br>`arXiv:2609.29217` | 论文方案（扩展 `Qwen3-Omni`） | 将听/说/回馈/非阻塞推理外显为决策词元，支持**免训练运行期 Logit Bias 偏置调度** | FDB-v1 打断接管率 **0.985 @ 0.131 s**；HumDial-FDBench 达 **69.6～72.9** |
+| **AdaptDuplex**<br>`arXiv:2609.29217` | 论文方案（扩展 `Qwen3-Omni`） | 将听/说/回馈/非阻塞推理外显为决策 token，支持**免训练运行期 Logit Bias 偏置调度** | FDB-v1 打断接管率 **0.985 @ 0.131 s**；HumDial-FDBench 达 **69.6～72.9** |
 | **Self-Listening**<br>`arXiv:2609.05592` | `LoopSpeech` 生态（基于 `Qwen2.5-Omni-7B`） | 将模型**实际已播放**的波形回灌输入侧，以神经方式对齐播放时间轴 | 消除异步“幻影上下文”锚定差，`AnchorSpeech` 从 **7.8% 跃升至 73.0%** |
-| **Speculative Listening**<br>`arXiv:2611.06982` | 论文方案（CUHK-SZ / Amphion） | 利用“静默假设”（**95.3%** 分块输出不被新音频改变，88% 分歧发生在首词元）在聆听空窗预草拟 + 跨块次优候选池无损校验 | 零重训实现发声块 **2.6×～2.8×**、工具块最高 **23.4×** 加速，解码延迟 **-73%**（74～241 ms） |
+| **Speculative Listening**<br>`arXiv:2611.06982` | 论文方案（CUHK-SZ / Amphion） | 利用“静默假设”（**95.3%** 分块输出不被新音频改变，88% 分歧发生在首 token）在聆听空窗预草拟 + 跨块次优候选池无损校验 | 零重训实现发声块 **2.6×～2.8×**、工具块最高 **23.4×** 加速，解码延迟 **-73%**（74～241 ms） |
 | **DTLN-aec** & **DeepFilterNet 3**<br>`2010.14337` / `2305.08227` | [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec)（**MIT**）；[`Rikorose/DeepFilterNet`](https://github.com/Rikorose/DeepFilterNet)（MIT/Apache） | `DTLN-aec` 为双信号 LSTM 轻量神经回声消除；`DeepFilterNet 3` 提供超低延迟 ERB 深度滤波降噪 | 可直接与 WebRTC AEC3 级联，在树莓派或笔记本 CPU 上实时运行 |
 
 > **许可提醒（全双工开源权重边界）**：`NVIDIA NemotronLabs VoiceChat (11B)`（`arXiv:2609.21967`）采用 **OpenMDW License Agreement v1.1**，与 `PersonaPlex` 的 NVIDIA Open Model License 属于不同条款体系，商业部署前须分别完成法务核验。

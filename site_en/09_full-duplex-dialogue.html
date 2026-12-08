@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="63a77766a201">
+<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
 <title>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -318,7 +318,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -356,11 +356,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ Bitrate-Distortion</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
 </nav></details>
@@ -1143,7 +1143,7 @@ window.MathJax = {
    - <strong>Audiovisual Sync, Simultaneous S2ST &amp; Linear SSMs</strong>: <strong>MoshiVis</strong> (<code>arXiv:2503.15633</code>), <strong>Stream-Omni</strong> (<code>arXiv:2506.13642</code>), <strong>VITA-1.5</strong> (<code>arXiv:2501.01957</code>), and <strong>Mini-Omni2</strong> (<code>arXiv:2410.11190</code>) weave live visual perception into duplex conversation; Kyutai's <strong>Hibiki</strong> (<code>arXiv:2502.03382</code>) adapts delayed streams for simultaneous S2S translation; and <strong>DuplexMamba</strong> (<code>arXiv:2502.11123</code>) replaces quadratic attention with a Mamba SSM for $O(1)$ per-step memory.</li>
 </ol>
 <blockquote>
-<p><strong>Cross-Chapter Boundary on Full-Duplex RL Alignment</strong>: Supervised fine-tuning (SFT) alone forces a tug-of-war between pause restraint and interruption agility. Recent post-training frameworks such as <strong>DuplexPO</strong> (<code>arXiv:2607.07148</code>) optimize factorized dynamic rewards that decouple <em>when to speak</em> from <em>what to say</em>, pushing interruption yielding to <code>98.7%–100%</code> without hurting knowledge QA. Audio reinforcement learning objectives and policy-gradient derivations are centralized in later chapters, so no RL equations are repeated here (see <a href="11_pretraining-data-rl.html#sec-11-5">Chapter 11 §11.5</a> and <a href="21_appendix-advanced-math.html#sec-21-1">Appendix C §21.1</a>).</p>
+<p><strong>Cross-Chapter Boundary on Full-Duplex RL Alignment</strong>: Supervised fine-tuning (SFT) alone forces a tug-of-war between pause restraint and interruption agility. Recent post-training frameworks such as <strong>DuplexPO</strong> (<code>arXiv:2607.07148</code>) optimize factorized dynamic rewards that decouple <em>when to speak</em> from <em>what to say</em>, pushing interruption yielding to <code>98.7%–100%</code> without hurting knowledge QA. Audio reinforcement learning objectives and policy-gradient derivations are centralized in later chapters, so no RL equations are repeated here (see <a href="11_sft-preference-and-audio-rl.html#sec-11-5">Chapter 11 §11.5</a> and <a href="21_appendix-advanced-math.html#sec-21-1">Appendix C §21.1</a>).</p>
 </blockquote>
 <hr />
 <h2 id="sec-9-4">9.4 <code>[★★ Advanced]</code> Continuous-Time Markov Turn Hazard Rates &amp; Voice Activity Projection (VAP)</h2>
@@ -1846,7 +1846,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
     </footer>
   </main>
 </div>

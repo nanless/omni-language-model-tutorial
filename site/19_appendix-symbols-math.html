@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -349,11 +349,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -393,14 +393,14 @@ window.MathJax = {
 <tr>
 <td><strong>N1</strong></td>
 <td>离散时间与六类索引分离</td>
-<td>物理连续时间 $t_{\mathrm{c}}$（$\mathrm{s}$）；波形采样点 $n\in\{0,\dots,N_{\mathrm{sig}}-1\}$（采样率 $f_s$）；STFT 频点与帧号 $[k,\ell]$（窗长 $N_{\mathrm{win}}$、FFT 点数 $N_{\mathrm{fft}}$、帧移 $H$）；离散音频词元步 $t\in\{1,\dots,T\}$（帧率 $f_r$）；码本层 $q\in\{1,\dots,Q\}$（词元 $a_{t,q}$）；文本词元索引 $i\in\{1,\dots,I\}$（$w_i$）；RNN-T 输出标签索引 $u\in\{0,\dots,U\}$</td>
+<td>物理连续时间 $t_{\mathrm{c}}$（$\mathrm{s}$）；波形采样点 $n\in\{0,\dots,N_{\mathrm{sig}}-1\}$（采样率 $f_s$）；STFT 频点与帧号 $[k,\ell]$（窗长 $N_{\mathrm{win}}$、FFT 点数 $N_{\mathrm{fft}}$、帧移 $H$）；离散音频 token 步 $t\in\{1,\dots,T\}$（帧率 $f_r$）；码本层 $q\in\{1,\dots,Q\}$（token $a_{t,q}$）；文本 token 索引 $i\in\{1,\dots,I\}$（$w_i$）；RNN-T 输出标签索引 $u\in\{0,\dots,U\}$</td>
 <td>不得用 $t$ 表示连续流匹配或扩散时间；不得把 $N_w$ 既当窗长又当文本词数；不得将帧号 $\ell$ 与网络层号 $\ell_{\mathrm{lyr}}$ 混写</td>
 </tr>
 <tr>
 <td><strong>N2</strong></td>
 <td>连续流时间与流式延迟分离</td>
 <td>流匹配与连续/离散扩散时间恒记 $\tau\in[0,1]$，默认采用 OT-CFM 噪声到数据方向（$\tau=0$ 为高斯先验 $\mathbf{x}_0$，$\tau=1$ 为目标数据 $\mathbf{x}_1$）；MeanFlow 与 Shortcut 两端时间记 $\tau_{\mathrm{src}},\tau_{\mathrm{dst}}$；多流延迟偏移恒记 $\Delta\in\mathbb{Z}_{\ge 0}$（第 $q$ 层码本延迟 $\Delta_q$，物理延迟 $\Delta/f_r$）</td>
-<td>不得与离散词元步 $t$ 或采样索引 $n$ 混用；引用 DDPM 逆向 $t:T\to 0$ 论文时，必须在公式旁显式标明方向换算</td>
+<td>不得与离散 token 步 $t$ 或采样索引 $n$ 混用；引用 DDPM 逆向 $t:T\to 0$ 论文时，必须在公式旁显式标明方向换算</td>
 </tr>
 <tr>
 <td><strong>N3</strong></td>
@@ -418,13 +418,13 @@ window.MathJax = {
 <td><strong>N5</strong></td>
 <td>引导权重、温度与强化学习</td>
 <td>无分类器引导权重记 $w_{\mathrm{cfg}}\ge 1$（$w_{\mathrm{cfg}}=1$ 表示无引导）；Softmax 采样温度记 $T_{\mathrm{temp}}$，DiffRO Gumbel-Softmax 温度记 $T_g$，多域数据混合温度记 $T_{\mathrm{mix}}$；策略与参考策略记 $\pi_\theta,\pi_{\mathrm{ref}},\pi_{\mathrm{old}}$；组相对优势记 $\hat{A}_j$；各类 $\beta$ 均须带下标：$\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$</td>
-<td>不得裸写无下标的 $T$ 表示温度，以免与音频序列长度 $T$ 混淆；不得裸写 $w$ 表示 CFG 权重，以免与文本词元 $w_i$ 及窗函数 $w_{\mathrm{win}}[n]$ 混淆</td>
+<td>不得裸写无下标的 $T$ 表示温度，以免与音频序列长度 $T$ 混淆；不得裸写 $w$ 表示 CFG 权重，以免与文本 token $w_i$ 及窗函数 $w_{\mathrm{win}}[n]$ 混淆</td>
 </tr>
 <tr>
 <td><strong>N6</strong></td>
 <td>声学基频、空间通道与判别器</td>
 <td>基频音高恒记 $f_0$（$\mathrm{Hz}$）；一阶全景声压力通道记 $W_{\mathrm{FOA}}$；对抗训练判别器记 $\mathcal{D}_\phi$；WER 编辑距离替换、删除、插入数记 $N_S,N_D,N_I$（简写语境需注明对应非负整数计数）</td>
-<td>区分基频 $f_0$ 与采样率 $f_s$、词元帧率 $f_r$；区分全景声压力通道 $W_{\mathrm{FOA}}$ 与权重矩阵 $\mathbf{W}$；区分判别器 $\mathcal{D}_\phi$ 与 WER 删除数 $N_D$</td>
+<td>区分基频 $f_0$ 与采样率 $f_s$、token 帧率 $f_r$；区分全景声压力通道 $W_{\mathrm{FOA}}$ 与权重矩阵 $\mathbf{W}$；区分判别器 $\mathcal{D}_\phi$ 与 WER 删除数 $N_D$</td>
 </tr>
 <tr>
 <td><strong>N7</strong></td>
@@ -441,7 +441,7 @@ window.MathJax = {
 <tr>
 <td><strong>N9</strong></td>
 <td>跨仓库张量轴序与实现桥接</td>
-<td>本书纯 NumPy 内核默认采用时间优先布局：波形 <code>(B, C, N_sig)</code>、STFT <code>(C, F, L_stft)</code>、Log-Mel <code>(B, B_mel, L_stft)</code>、离散音频词元 <code>(B, T, Q)</code>、隐状态 <code>(B, T, d_model)</code>；凡对接外部仓库均在 §19.2 给出显式轴交换与公式换算</td>
+<td>本书纯 NumPy 内核默认采用时间优先布局：波形 <code>(B, C, N_sig)</code>、STFT <code>(C, F, L_stft)</code>、Log-Mel <code>(B, B_mel, L_stft)</code>、离散音频 token <code>(B, T, Q)</code>、隐状态 <code>(B, T, d_model)</code>；凡对接外部仓库均在 §19.2 给出显式轴交换与公式换算</td>
 <td>禁止使用 <code>reshape</code> 替代 <code>swapaxes / transpose</code> 转换 <code>(B, Q, T)</code> 与 <code>(B, T, Q)</code>；禁止混淆 <code>np.repeat</code> 与 <code>np.tile</code> 展开 GQA 键值头</td>
 </tr>
 </tbody>
@@ -460,20 +460,20 @@ window.MathJax = {
 <tbody>
 <tr>
 <td>$t,\ \tau$</td>
-<td>扩散时间 vs. 离散词元步 vs. 连续物理秒数 vs. 阵元时延差</td>
-<td>$t$：离散词元步；$\tau\in[0,1]$：流/扩散时间；$t_{\mathrm{c}}$：连续秒数；$\tau_{ij}$：双麦到达时延差</td>
+<td>扩散时间 vs. 离散 token 步 vs. 连续物理秒数 vs. 阵元时延差</td>
+<td>$t$：离散 token 步；$\tau\in[0,1]$：流/扩散时间；$t_{\mathrm{c}}$：连续秒数；$\tau_{ij}$：双麦到达时延差</td>
 <td>全书；Ch 14</td>
 </tr>
 <tr>
 <td>$T$</td>
 <td>音频帧长 vs. Softmax 温度 vs. 混响时间 vs. 文本集合</td>
-<td>$T$：音频词元长度；$T_{\mathrm{temp}}$：采样温度；$T_g$：Gumbel 温度；$T_{\mathrm{mix}}$：混合温度；$T_{60}$：混响时间</td>
+<td>$T$：音频 token 长度；$T_{\mathrm{temp}}$：采样温度；$T_g$：Gumbel 温度；$T_{\mathrm{mix}}$：混合温度；$T_{60}$：混响时间</td>
 <td>Ch 0, 4, 10a, 11, 14</td>
 </tr>
 <tr>
 <td>$w,\ W,\ \mathbf{W}$</td>
-<td>文本词元 vs. STFT 窗 vs. CFG 系数 vs. 投影权重 vs. FOA 压力</td>
-<td>$w_i$：文本词元；$w_{\mathrm{win}}[n]$：窗函数；$w_{\mathrm{cfg}}$：引导权重；$\mathbf{W}$：权重矩阵；$W_{\mathrm{FOA}}$：全景声压力</td>
+<td>文本 token vs. STFT 窗 vs. CFG 系数 vs. 投影权重 vs. FOA 压力</td>
+<td>$w_i$：文本 token；$w_{\mathrm{win}}[n]$：窗函数；$w_{\mathrm{cfg}}$：引导权重；$\mathbf{W}$：权重矩阵；$W_{\mathrm{FOA}}$：全景声压力</td>
 <td>Ch 0, 2, 6, 8, 14</td>
 </tr>
 <tr>
@@ -484,8 +484,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$B,\ b$</td>
-<td>批大小 vs. PCM 位深 vs. 梅尔带数 vs. 权重量化比特</td>
-<td>$B$：批大小；$B_{\mathrm{bit}}$：PCM 位深；$B_{\mathrm{mel}}$：梅尔频带数；$b_w,b_{\mathrm{kv}}$：权重与 KV 比特宽</td>
+<td>batch size vs. PCM 位深 vs. 梅尔带数 vs. 权重量化比特</td>
+<td>$B$：batch size；$B_{\mathrm{bit}}$：PCM 位深；$B_{\mathrm{mel}}$：梅尔频带数；$b_w,b_{\mathrm{kv}}$：权重与 KV 比特宽</td>
 <td>Ch 0, 2, 12</td>
 </tr>
 <tr>
@@ -514,14 +514,14 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$f$</td>
-<td>连续频率 vs. 采样率 vs. 词元帧率 vs. 语音基频</td>
-<td>$f$：频率（$\mathrm{Hz}$）；$f_s$：采样率；$f_{\mathrm{stft}}$：STFT 帧率；$f_r$：词元帧率；$f_0$：基频音高</td>
+<td>连续频率 vs. 采样率 vs. token 帧率 vs. 语音基频</td>
+<td>$f$：频率（$\mathrm{Hz}$）；$f_s$：采样率；$f_{\mathrm{stft}}$：STFT 帧率；$f_r$：token 帧率；$f_0$：基频音高</td>
 <td>Ch 0, 1, 2, 3, 6, 18</td>
 </tr>
 <tr>
 <td>$r,\ \rho,\ s$</td>
 <td>奖励 vs. 残差向量 vs. 重要性比率 vs. 文本回放比与利用率</td>
-<td>$r(x,y)$：奖励；$\mathbf{r}_{t,q}$：RVQ 残差；$\rho_{j,t}$：词元比率；$s_j$：GSPO 序列比率；$\rho_{\mathrm{txt}}$：文本回放比；$\rho_{\mathrm{util}}$：利用率</td>
+<td>$r(x,y)$：奖励；$\mathbf{r}_{t,q}$：RVQ 残差；$\rho_{j,t}$：token 比率；$s_j$：GSPO 序列比率；$\rho_{\mathrm{txt}}$：文本回放比；$\rho_{\mathrm{util}}$：利用率</td>
 <td>Ch 3, 10, 10a, 11, App C</td>
 </tr>
 <tr>
@@ -545,7 +545,7 @@ window.MathJax = {
 <tr>
 <td>$K,\ \mathbf{K}$</td>
 <td>卷积核宽 vs. 负样本数 vs. 迭代步数 vs. 注意力键矩阵</td>
-<td>$k_l$：第 $l$ 层卷积核宽；$K$：批大小/负例数或采样步数；$\mathbf{K}$：注意力键矩阵</td>
+<td>$k_l$：第 $l$ 层卷积核宽；$K$：batch size/负例数或采样步数；$\mathbf{K}$：注意力键矩阵</td>
 <td>Ch 0, 2, 4, 7, 15, App C</td>
 </tr>
 <tr>
@@ -613,7 +613,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$f_r,\ S_{\mathrm{stride}}$</td>
-<td>编码器或编解码器输出词元帧率及总下采样步幅 $f_s/f_r$</td>
+<td>编码器或编解码器输出 token 帧率及总下采样步幅 $f_s/f_r$</td>
 <td>$\mathrm{Hz}$（常见 $5\sim 50\ \mathrm{Hz}$）</td>
 <td>Ch 1–3</td>
 </tr>
@@ -638,7 +638,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\mathbf{e}_{q,k},\ a_{t,q}$</td>
-<td>第 $q$ 层第 $k$ 号码本向量与第 $t$ 帧离散词元编号</td>
+<td>第 $q$ 层第 $k$ 号码本向量与第 $t$ 帧离散 token 编号</td>
 <td>$\mathbb{R}^{d_z}$；$\{1,\dots,V_q\}$</td>
 <td>Ch 0 §0.3, Ch 3</td>
 </tr>
@@ -662,7 +662,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$R_{\mathrm{aud}}$</td>
-<td>离散音频词元比特率，$R_{\mathrm{aud}}=f_r\sum_{q=1}^Q \log_2 V_q$</td>
+<td>离散音频 token 比特率，$R_{\mathrm{aud}}=f_r\sum_{q=1}^Q \log_2 V_q$</td>
 <td>$\mathrm{bps / kbps}$（十进制）</td>
 <td>Ch 0 §0.1, Ch 3</td>
 </tr>
@@ -790,7 +790,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\mathbf{Q}_{\mathrm{abs}},\ \bar{\alpha}_\tau$</td>
-<td>吸收态离散扩散转移速率生成元与洁净词元存活概率</td>
+<td>吸收态离散扩散转移速率生成元与洁净 token 存活概率</td>
 <td>$\bar{\alpha}_\tau\in[0,1]$</td>
 <td>Ch 15 §15.3, App C §21.2</td>
 </tr>
@@ -809,8 +809,8 @@ window.MathJax = {
 <tbody>
 <tr>
 <td>$a_{t,q}^{(\mathrm{usr})},\ a_{t,q}^{(\mathrm{sys})}$</td>
-<td>全双工双流同步时钟下的用户与系统音频词元</td>
-<td>离散词元索引</td>
+<td>全双工双流同步时钟下的用户与系统音频 token</td>
+<td>离散 token 索引</td>
 <td>Ch 9 §9.3</td>
 </tr>
 <tr>
@@ -827,7 +827,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\rho_{\mathrm{phantom}},\ g_j$</td>
-<td>打断未播幻影词元占比与 <code>TaskLedger</code> 任务主执行代际</td>
+<td>打断未播幻影 token 占比与 <code>TaskLedger</code> 任务主执行代际</td>
 <td>$[0, 1]$；$\mathbb{Z}_+$</td>
 <td>Ch 10 §10.1, §10.3</td>
 </tr>
@@ -882,7 +882,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\hat{A}_j,\ \rho_{j,t},\ s_j(\theta)$</td>
-<td>GRPO 组相对优势、词元重要性比率与 GSPO 序列几何均值比率</td>
+<td>GRPO 组相对优势、token 重要性比率与 GSPO 序列几何均值比率</td>
 <td>实数 / 正实数</td>
 <td>Ch 11 §11.4, App C §21.1</td>
 </tr>
@@ -975,7 +975,7 @@ window.MathJax = {
 <td>混用 HTK 与 Slaney 导致低频共振峰整体错位 $2\sim 3$ 频带</td>
 </tr>
 <tr>
-<td>离散音频词元 $a_{t,q}$</td>
+<td>离散音频 token $a_{t,q}$</td>
 <td><code>(B, T, Q)</code>（时间优先）</td>
 <td><code>EnCodec</code> / <code>DAC</code> / <code>Mimi</code>：<code>(B, Q, T)</code>；<code>Moshi</code> LM / <code>Qwen-TTS</code>：<code>(B, T, Q)</code></td>
 <td>强制 <code>np.swapaxes(codes, 1, 2)</code>，禁止 <code>reshape</code></td>
@@ -1586,7 +1586,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Ch 9, Ch 11 §11.5</td>
 </tr>
 <tr>
-<td>预填充-解码屋顶线模型</td>
+<td>Prefill–Decode Roofline 模型</td>
 <td>Prefill–Decode Hardware Roofline Model</td>
 <td>Roofline</td>
 <td>Ch 12 §12.1</td>
@@ -1755,7 +1755,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <p>本节将全书最常被翻阅的核心方程压缩为四张按子系统划分的速查卡，每条公式均保持全局符号 <code>N1</code>～<code>N8</code> 严格一致，便于复习推导、设计系统容量与现场排障。</p>
 <h3 id="sec-19-4-1">19.4.1 速查卡一：信号前端、STFT、梅尔谱与卷积感受野</h3>
 <ol>
-<li><strong>奈奎斯特混叠、PCM 量化信噪比与码率</strong>：采样率 $f_s$、位深 $B_{\mathrm{bit}}$、通道数 $C$ 的原始音频与 $Q$ 级离散词元的码率对照关系如下：</li>
+<li><strong>奈奎斯特混叠、PCM 量化信噪比与码率</strong>：采样率 $f_s$、位深 $B_{\mathrm{bit}}$、通道数 $C$ 的原始音频与 $Q$ 级离散 token 的码率对照关系如下：</li>
 </ol>
 <p id="eq-19-7" class="equation-anchor">$$\begin{aligned}
 f_{\mathrm{alias}}(f, f_s) &= \left\lvert f - \operatorname{round}\!\left(\frac{f}{f_s}\right) f_s \right\rvert, \qquad
@@ -1805,7 +1805,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 \mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
 \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
 \end{aligned} \tag{19-14}$$</p>
-<p><strong>吸收态离散扩散（MDLM）ELBO（铁律 <code>N2</code> 反向时间换算）</strong>：与 OT-CFM 相反，第 15 章 §15.3 与附录 C 式 <code>(21-19)</code> 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散词元序列 $\mathbf{x}_0$ 逐步吸收为 <code>[M]</code>（$\tau_{\mathrm{mask}}=0$ 洁净 $\to \tau_{\mathrm{mask}}=1$ 全掩码），其连续时间变分上界为：</p>
+<p><strong>吸收态离散扩散（MDLM）ELBO（铁律 <code>N2</code> 反向时间换算）</strong>：与 OT-CFM 相反，第 15 章 §15.3 与附录 C 式 <code>(21-19)</code> 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 <code>[M]</code>（$\tau_{\mathrm{mask}}=0$ 洁净 $\to \tau_{\mathrm{mask}}=1$ 全掩码），其连续时间变分上界为：</p>
 <p>$$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$</p>
 <ol start="3">
 <li><strong>DPO、GRPO、GSPO 与 DiffRO 核心目标</strong>（完整证明见附录 C §21.1）：</li>
@@ -1932,9 +1932,9 @@ $$</p>
 <p><a id="e19-05"></a></p>
 <h4 id="e19-05-heading">E19-05：<code>(B, Q, T)</code> 与 <code>(B, T, Q)</code> 误用 <code>reshape</code> 触发静默负信噪比</h4>
 <p>设某 <code>EnCodec / Mimi</code> 风格编解码器输出离散码流张量形状为 $(B, Q, T) = (2, 8, 8)$，其中 $Q = 8$ 级残差向量量化（RVQ）码本按 $0.65^q$ 几何衰减，下游声学解码器期望时间优先布局 $(B, T, Q)$。</p>
-<p>对比误用内存视图重塑（<code>reshape</code>）与规范轴转置（<code>swapaxes</code> / <code>transpose</code>）后的词元错配率、重建特征信噪比与无损还原误差。</p>
+<p>对比误用内存视图重塑（<code>reshape</code>）与规范轴转置（<code>swapaxes</code> / <code>transpose</code>）后的 token 错配率、重建特征信噪比与无损还原误差。</p>
 <p><strong>参考答案</strong>：由于码本层数 $Q = 8$ 恰好等于帧数 $T = 8$，调用 <code>reshape(2, 8, 8)</code> 不会抛出任何维度异常，却按行优先顺序将原本属于不同时间帧的粗细层码字错误交错映射。</p>
-<p>实测显示，这种静默错配污染了 $82.81\%$ 的词元位置，使解码重建特征的信噪比由无穷大直接崩塌至 $-2.2324\ \mathrm{dB}$（误差功率反超真实信号功率）。换用规范转置操作后，重建误差精确归零（$0.0$）。凡涉及方阵或等长张量维度的布局切换，必须显式转置并辅以非对称维度单元测试。</p>
+<p>实测显示，这种静默错配污染了 $82.81\%$ 的 token 位置，使解码重建特征的信噪比由无穷大直接崩塌至 $-2.2324\ \mathrm{dB}$（误差功率反超真实信号功率）。换用规范转置操作后，重建误差精确归零（$0.0$）。凡涉及方阵或等长张量维度的布局切换，必须显式转置并辅以非对称维度单元测试。</p>
 <h3 id="sec-19-5-2">19.5.2 流匹配方向、CFG、实时率、单位与说话人指标陷阱（E19-06～E19-10）</h3>
 <p><a id="e19-06"></a></p>
 <h4 id="e19-06-heading">E19-06：★ OT-CFM $\tau:0\to 1$ 与 DDPM $t:1\to 0$ 速度符号反转</h4>
@@ -2290,7 +2290,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_multilingual-clinical-bioacoustics.html">← 第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a><a href="20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

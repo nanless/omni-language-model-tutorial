@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/03_neural-codecs-tokenizers.md)
 
-> **适用范围与复现提示**：本章对应 **关卡 2a（Gate 2a）**，承接第 0 章 [§0.3](00_math-foundations.md#sec-0-3) 量化数学与第 2 章听觉前端。本章系统剖析 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav** 的核心结构；多码本自回归排布见第 4 章，全双工状态机见第 9 章，评测总账见第 13 章，无 Tokenizer 连续方案见第 15 章。全章 18 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，交互可视化见 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)。
+> **适用范围与复现提示**：本章对应 **关卡 2a（Gate 2a）**，承接第 0 章 [§0.3](00_math-foundations.md#sec-0-3) 量化数学与第 2 章听觉前端。本章系统剖析 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3 Tokenizer、X-Codec 2.0 与 Code2Wav** 的核心结构；多码本自回归排布见第 4 章，全双工状态机见第 9 章，评测总账见第 13 章，无 Tokenizer 连续方案见第 15 章。全章 18 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，交互可视化见 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)。
 
 第 2 章解决了“听见声波”的问题，但只要模型需要**开口发声或在统一离散词表内兼顾听说**，就必须走通对称的双向离散通路：编码器把声波压为极低码率整数符号，解码器或声码器再在数十毫秒内无咔哒地还原为高保真波形。本章依次拆解目标函数与量化梯度、声学编解码器与无查表量化、语义-声学解耦 Tokenizer、超低与变帧率前沿、以及流式声码器架构。
 
@@ -291,9 +291,9 @@ $$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{
 
 <a name="sec-3-3"></a>
 
-## 3.3 语义-声学解耦与统一语音 Tokenizer：Mimi、Qwen-TTS-12Hz、S3Tokenizer 与 X-Codec 2.0
+## 3.3 语义-声学解耦与统一语音 Tokenizer：Mimi、Qwen-TTS-12Hz、S3 Tokenizer 与 X-Codec 2.0
 
-纯声学编解码器直接接入大语言模型时常引发高词错误率与吞字（*Codec Does Matter*，`arXiv:2408.17175`）：同一词语因混响或音色微变即产生迥异码元，稀释了语言模型的语义建模容量。**AudioLM**（`arXiv:2209.03143`）与 **SoundStorm**（`arXiv:2305.09636`）最早确立“语义词元（w2v-BERT）+ 声学词元（SoundStream）”分级范式及并行非自回归解码，随后语音 Tokenizer 围绕语义-声学解耦演进出多层解耦与纯 Transformer 缩放体系。
+纯声学编解码器直接接入大语言模型时常引发高词错误率与吞字（*Codec Does Matter*，`arXiv:2408.17175`）：同一词语因混响或音色微变即产生迥异码元，稀释了语言模型的语义建模容量。**AudioLM**（`arXiv:2209.03143`）与 **SoundStorm**（`arXiv:2305.09636`）最早确立“语义 token（w2v-BERT）+ 声学 token（SoundStream）”分级范式及并行非自回归解码，随后语音 Tokenizer 围绕语义-声学解耦演进出多层解耦与纯 Transformer 缩放体系。
 
 <a name="sec-3-3-1"></a>
 
@@ -346,21 +346,21 @@ R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$
 
-![图17 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与词元速率对比](../figures/fig17_ch03_mimi_three_bitrates.png)
+![图17 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比](../figures/fig17_ch03_mimi_three_bitrates.png)
 
-读**图 17** 一目了然：同一 Mimi 检查点，截断至 6 码本（$0.83\ \mathrm{kbps}$）测得 `PESQ-WB` $1.99$、`UTMOS` $3.43$、`STOI` $0.89$；切到 Moshi 默认 8 码本（$1.10\ \mathrm{kbps}$）升至 $2.26 / 3.50 / 0.90$；放开到 16 码本（$2.20\ \mathrm{kbps}$）跃升至 $2.88 / 3.87 / 0.94$。唯有在右端同为 $2.20\ \mathrm{kbps}$（200 tok/s）的公平口径下，才看得出 Qwen-TTS-12Hz 的真实跃升。
+读**图 17** 一目了然：同一 Mimi checkpoint，截断至 6 码本（$0.83\ \mathrm{kbps}$）测得 `PESQ-WB` $1.99$、`UTMOS` $3.43$、`STOI` $0.89$；切到 Moshi 默认 8 码本（$1.10\ \mathrm{kbps}$）升至 $2.26 / 3.50 / 0.90$；放开到 16 码本（$2.20\ \mathrm{kbps}$）跃升至 $2.88 / 3.87 / 0.94$。唯有在右端同为 $2.20\ \mathrm{kbps}$（200 tok/s）的公平口径下，才看得出 Qwen-TTS-12Hz 的真实跃升。
 
 <a name="sec-3-3-2"></a>
 
-### 3.3.2 其余四大支柱：Qwen-TTS-12Hz、S3Tokenizer、X-Codec 2.0 与 DualCodec
+### 3.3.2 其余四大支柱：Qwen-TTS-12Hz、S3 Tokenizer、X-Codec 2.0 与 DualCodec
 
 1. **Qwen-TTS-Tokenizer-12Hz（阿里，`arXiv:2601.15621`；与 Qwen3-Omni `2509.17765` 一脉相承）**：24 kHz、**$12.5\ \mathrm{Hz}$**、**$Q=16$ 层 RVQ**（$V=2048$，1 语义 + 15 声学，**$2.20\ \mathrm{kbps}$**）。在 LibriSpeech `test-clean` 同框架表 4 中，该因果编解码器达到 **`PESQ-WB` $3.21$、`PESQ-NB` $3.68$、`STOI` $0.96$、`UTMOS` $4.16$、`WavLM SIM` $0.95$**，全面领先同码率 Mimi 16-cb（$2.88 / 0.94 / 3.87 / 0.87$）。推理期主 Talker 生成第 0 层语义码，5 层 MTP 补齐余下 15 层，由因果 **Code2Wav** 首帧直解（§3.5.2）。
-2. **S3Tokenizer（CosyVoice 1/2/3，`2407.05407`、`2412.10117`、`2505.17589`）**：代表**有监督 ASR 瓶颈路线**，将离散瓶颈插入多语种 **SenseVoice-Large** 编码器内部。三代演进清晰：v1 为 $50/25\ \mathrm{Hz}$ VQ（$V=4096$），v2 改用 8 维 FSQ（**$3^8 = 6{,}561$**，近 $100\%$ 利用率）输出 16 kHz 单流 **$25\ \mathrm{Hz}$** 语义词元（**$316.9925\ \mathrm{bps}$**，`E03-11`），v3（CosyVoice 3）进一步引入多任务监督 FSQ 6561；因剥离了音色，需配合流匹配去词元器克隆声音（第 6 章）。同属监督 ASR 瓶颈的 **GLM-4-Voice**（`2412.02612`）与 **Kimi-Audio**（`2504.18425`）则在 Whisper 内插单 VQ，输出 $12.5\ \mathrm{Hz}, V=16{,}384$（**$175.0\ \mathrm{bps}$**）。
+2. **S3 Tokenizer（CosyVoice 1/2/3，`2407.05407`、`2412.10117`、`2505.17589`）**：代表**有监督 ASR 瓶颈路线**，将离散瓶颈插入多语种 **SenseVoice-Large** 编码器内部。三代演进清晰：v1 为 $50/25\ \mathrm{Hz}$ VQ（$V=4096$），v2 改用 8 维 FSQ（**$3^8 = 6{,}561$**，近 $100\%$ 利用率）输出 16 kHz 单流 **$25\ \mathrm{Hz}$** 语义 token（**$316.9925\ \mathrm{bps}$**，`E03-11`），v3（CosyVoice 3）进一步引入多任务监督 FSQ 6561；因剥离了音色，需配合流匹配 Detokenizer 克隆声音（第 6 章）。同属监督 ASR 瓶颈的 **GLM-4-Voice**（`2412.02612`）与 **Kimi-Audio**（`2504.18425`）则在 Whisper 内插单 VQ，输出 $12.5\ \mathrm{Hz}, V=16{,}384$（**$175.0\ \mathrm{bps}$**）。
 3. **X-Codec 2.0（Llasa，`arXiv:2502.04128`）**：在 X-Codec 1.0（`2408.17175`）融合 SSL 与声学特征的基础上，彻底弃用 8 层 RVQ，融合多语 **w2v-BERT 2.0** 并以单层 FSQ（**$4^8 = 65{,}536$**，利用率约 $99\%$）在 **$50\ \mathrm{Hz}$** 实现 **$0.80\ \mathrm{kbps}$** 扁平单流，让纯文本 Llama 无需多码本改造即可发声。LibriSpeech `test-clean` 取得 `PESQ-WB` $2.43\sim 2.44$、`UTMOS` $4.13$、HuBERT-L 重建 `WER` **$2.47\%$**；独立社区作者 Husein Zolkepli（`arXiv:2601.20185`）另在 `Scicom-intl/xcodec2-25TPS-24k` 提供了 **$25\ \mathrm{Hz}$ / 24 kHz** 多语微调变体。
 4. **DualCodec（Amphion，`arXiv:2505.13000`）**：原生低帧率双流（SSL + 波形）RVQ，12.5 Hz 版支持至多 8 层（$V_1=16{,}384, V_{2..8}=4{,}096$），6 层配置（$0.93\ \mathrm{kbps}$）达 `PESQ-WB` $2.54$、`UTMOS` $4.11$、`MUSHRA` **$88.2$**；在统一 VALL-E 骨干的 Seed-TTS-Eval 上，英/中下游 `WER` 低至 **$4.40\% / 4.90\%$**，显著优于同骨干下的 Mimi（$8.16\% / 10.5\%$）。
-5. **2025–2026 新一代因果 Transformer 与统一分词器浪潮**：**MOSS-Audio-Tokenizer**（`arXiv:2602.10934`，Apache-2.0）摒弃卷积采用纯因果无 CNN 的同构 Transformer（CAT），在 1.6B（24 kHz）/ 2B（48 kHz 立体声）/ 22M Nano 规格下以 **$12.5\ \mathrm{Hz}$**、32 层因子化 RVQ（$0.125\text{–}4.0\ \mathrm{kbps}$）在 2.0 kbps（16-cb）刷新 `PESQ-WB` **$3.41$**、`SIM` **$0.95$**。**LongCat-Audio-Codec**（`arXiv:2510.15227`，MIT）以 $16.67\ \mathrm{Hz}$ 解耦语义+声学码本达成约 $100\ \mathrm{ms}$ 流式解码（LibriTTS-clean-b `UTMOS` $4.12$）。**Higgs Audio v2 Tokenizer**（Boson AI，自定义社区许可 `L16`）在 24 kHz、25 Hz 下以 8 层 RVQ（$2.0\ \mathrm{kbps}$）统一覆盖语音、音乐与音效（`PESQ-WB` $3.11$）。同属 12.5 Hz 多码本解耦路线的还有 **XY-Tokenizer**（`arXiv:2506.23325`，$8\times 1024$）与 **FireRedTTS-2**（`arXiv:2509.02020`，$16\times 2048$，流式约 $140\ \mathrm{ms}$）。
+5. **2025–2026 新一代因果 Transformer 与统一 Tokenizer 浪潮**：**MOSS-Audio-Tokenizer**（`arXiv:2602.10934`，Apache-2.0）摒弃卷积采用纯因果无 CNN 的同构 Transformer（CAT），在 1.6B（24 kHz）/ 2B（48 kHz 立体声）/ 22M Nano 规格下以 **$12.5\ \mathrm{Hz}$**、32 层因子化 RVQ（$0.125\text{–}4.0\ \mathrm{kbps}$）在 2.0 kbps（16-cb）刷新 `PESQ-WB` **$3.41$**、`SIM` **$0.95$**。**LongCat-Audio-Codec**（`arXiv:2510.15227`，MIT）以 $16.67\ \mathrm{Hz}$ 解耦语义+声学码本达成约 $100\ \mathrm{ms}$ 流式解码（LibriTTS-clean-b `UTMOS` $4.12$）。**Higgs Audio v2 Tokenizer**（Boson AI，自定义社区许可 `L16`）在 24 kHz、25 Hz 下以 8 层 RVQ（$2.0\ \mathrm{kbps}$）统一覆盖语音、音乐与音效（`PESQ-WB` $3.11$）。同属 12.5 Hz 多码本解耦路线的还有 **XY-Tokenizer**（`arXiv:2506.23325`，$8\times 1024$）与 **FireRedTTS-2**（`arXiv:2509.02020`，$16\times 2048$，流式约 $140\ \mathrm{ms}$）。
 
-面向解耦控制与连续统一表征，还可关注四项分支：**BiCodec**（Spark-TTS，`2503.01710`）以 32 个全局音色词元拼接 50 Hz 语义词元；**SemantiCodec**（`2405.00233`）以 Audio-MAE + 扩散覆盖音乐与环境声；**MingTok-Audio**（`arXiv:2511.05516`，Apache-2.0 权重，约 1B 纯因果无卷积 Transformer VAE）在 50 Hz 连续潜空间实现 Seed-EN `PESQ-WB` $4.04$、`STOI` $0.98$；**DashengTokenizer**（`2602.23765`）采用 25 Hz 连续潜态配 Vocos，共同衔接第 15 章连续音频主干。
+面向解耦控制与连续统一表征，还可关注四项分支：**BiCodec**（Spark-TTS，`2503.01710`）以 32 个全局音色 token 拼接 50 Hz 语义 token；**SemantiCodec**（`2405.00233`）以 Audio-MAE + 扩散覆盖音乐与环境声；**MingTok-Audio**（`2511.05516`，Apache-2.0，约 1B 纯因果无卷积 Transformer VAE）在 50 Hz 连续潜空间实现 Seed-EN `PESQ-WB` $4.04$、`STOI` $0.98$；**DashengTokenizer**（`2602.23765`）以 25 Hz 连续潜态配 Vocos，衔接第 15 章连续音频主干。
 
 需特别警惕的是，过度语义蒸馏会削平汉语、越南语等声调语言的基频 $f_0$ 轮廓，跨语声调保真评测详见第 18 章 §18.1。
 
@@ -410,7 +410,7 @@ $12.5\ \mathrm{Hz}$（$80\ \mathrm{ms}$/帧）已成为 Mimi、Qwen3-Omni、GLM-
 
 ### 3.4.1 帧率与延迟的物理下界
 
-把帧率由 $f_{r,1}$ 降至 $f_{r,2}$ 可按平方削减下游自注意力计算，却同时抬高不可逾越的物理攒帧底线——编码器必须集齐一整帧样本才能吐出首个词元：
+把帧率由 $f_{r,1}$ 降至 $f_{r,2}$ 可按平方削减下游自注意力计算，却同时抬高不可逾越的物理攒帧底线——编码器必须集齐一整帧样本才能吐出首个 token：
 
 $$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C_{\mathrm{attn}}(f_{r,2})} = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2 \tag{3-22}$$
 
@@ -443,10 +443,10 @@ $$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C
 
 ### 3.4.3 变帧率（VFR）、文本/LM 对齐与声学 BPE
 
-固定网格会在静音与稳态元音上浪费词元。三条非均匀压缩路线打破了定步长栅格：
+固定网格会在静音与稳态元音上浪费 token。三条非均匀压缩路线打破了定步长栅格：
 
-1. **动态变帧率（VFR）**：**FlexiCodec**（ICLR 2026，`arXiv:2510.00981`）利用 ASR 辅助双流自适应合并相似相邻帧，支持推理期按需调控 **$3\sim 12.5\ \mathrm{Hz}$** 平均帧率；**VARSTok**（`2509.04685`）用密度峰值聚类与隐式时长编码削减至多 $23\%$ 词元；**DyCAST**（`2601.23174`）通过软字符对齐实现合成期显式时长调控。
-2. **文本对齐与 LM 目标对齐（RDPP 四难权衡）**：传统编解码器只在“码率–失真–感知”三轴博弈，而语音大模型 Tokenizer 必须加入第四轴——**自回归可预测性（LM 困惑度）**，即 **RDPP 四难权衡**。**TASTE / TASTE-Streaming / TASTE2**（`2504.07053`、`2603.12350`、`2609.08956`）通过交叉注意力将语音聚合至文本词元位置并保留韵律，2026 年拓展至因果 CTC 流式与全双工打断；**LLM-Codec**（`2604.17852`）在训练期引入未来词元预测（FTP）与可微 Gumbel 语义对齐，零推理开销压低语言模型困惑度。
+1. **动态变帧率（VFR）**：**FlexiCodec**（ICLR 2026，`arXiv:2510.00981`）利用 ASR 辅助双流自适应合并相似相邻帧，支持推理期按需调控 **$3\sim 12.5\ \mathrm{Hz}$** 平均帧率；**VARSTok**（`2509.04685`）用密度峰值聚类与隐式时长编码削减至多 $23\%$ token；**DyCAST**（`2601.23174`）通过软字符对齐实现合成期显式时长调控。
+2. **文本对齐与 LM 目标对齐（RDPP 四难权衡）**：传统编解码器只在“码率–失真–感知”三轴博弈，而语音大模型 Tokenizer 必须加入第四轴——**自回归可预测性（LM 困惑度）**，即 **RDPP 四难权衡**。**TASTE / TASTE-Streaming / TASTE2**（`2504.07053`、`2603.12350`、`2609.08956`）通过交叉注意力将语音聚合至文本 token 位置并保留韵律，2026 年拓展至因果 CTC 流式与全双工打断；**LLM-Codec**（`2604.17852`）在训练期引入未来 token 预测（FTP）与可微 Gumbel 语义对齐，零推理开销压低语言模型困惑度。
 3. **声学 BPE（Acoustic BPE，`2310.14580`、`2407.03892`）**：对高频离散语音符号迭代执行字节对合并；开源 `codec_bpe` 把多级 RVQ 展平为 Unicode 并训练 BPE，可在未改动的 vLLM 栈上压缩 $2\sim 5\times$ 序列长度。
 
 用压缩比统一度量变帧率合并与声学 BPE 的序列缩减倍率：
@@ -455,7 +455,7 @@ $$\rho_{\mathrm{VFR}} = \frac{T_{\mathrm{fixed}}}{T_{\mathrm{VFR}}}, \qquad \rho
 
 **手算算例（`E03-12`）**。20 帧序列 `[0,0,0,0,1,2,2,2,3,4,4,4,4,5,5,0,0,0,6,7]` 经上限 $L_{\max}=4$ 的稳态合并缩为 9 个单元，压缩比 $\rho_{\mathrm{VFR}} = 20 / 9 = \mathbf{2.2222}$。
 
-另一段 14 词元序列 `[1,2,3,1,2,3,4,1,2,3,5,1,2,3]` 将出现 4 次的二元组 `(1,2)` 合并为单符号 `100` 后缩为 10 词元，压缩比 $\rho_{\mathrm{BPE}} = 14 / 10 = \mathbf{1.4}$。
+另一段 14 token 序列 `[1,2,3,1,2,3,4,1,2,3,5,1,2,3]` 将出现 4 次的二元组 `(1,2)` 合并为单符号 `100` 后缩为 10 token，压缩比 $\rho_{\mathrm{BPE}} = 14 / 10 = \mathbf{1.4}$。
 
 > **本节失效边界**：$5\sim 6.25\ \mathrm{Hz}$ 定帧率存在 $160\sim 200\ \mathrm{ms}$ 物理攒帧底线，难以独自承担亚 $200\ \mathrm{ms}$ 实时对话；跨多帧合并的 VFR 与声学 BPE 在跨度结束前无法判定边界，会引入变长前瞻抖动。
 
@@ -465,7 +465,7 @@ $$\rho_{\mathrm{VFR}} = \frac{T_{\mathrm{fixed}}}{T_{\mathrm{VFR}}}, \qquad \rho
 
 ## 3.5 神经声码器与流式还原：滑窗 DiT vs. 因果卷积 Code2Wav
 
-无论上游输出梅尔谱、单流语义词元还是 16 层多码本，最后一公里都由**神经声码器或去词元器**还原为 $16\sim 48\ \mathrm{kHz}$ 波形。本节剖析声码器物理机理、2025 年流式架构转向及零咔哒流式工程。
+无论上游输出梅尔谱、单流语义 token 还是 16 层多码本，最后一公里都由**神经声码器或 Detokenizer**还原为 $16\sim 48\ \mathrm{kHz}$ 波形。本节剖析声码器物理机理、2025 年流式架构转向及零咔哒流式工程。
 
 <a name="sec-3-5-1"></a>
 
@@ -503,12 +503,12 @@ $$\hat{X}[k,\ell] = \exp\!\left(\hat{a}[k,\ell]\right)\left(\cos\hat{\phi}[k,\el
 
 ### 3.5.2 2025 架构分叉：滑窗 DiT / 流匹配 vs. 因果卷积 Code2Wav
 
-![图100 两阶段滑窗 DiT 流匹配去词元器与零前瞻单步因果直解 Code2Wav 路线对比](../figures/fig100_concept_code2wav_vs_dit.png)
+![图100 两阶段滑窗 DiT 流匹配 Detokenizer 与零前瞻单步因果直解 Code2Wav 路线对比](../figures/fig100_concept_code2wav_vs_dit.png)
 
-读**图 100** 对比上下两条管线，即可看清 2024～2026 年去词元端的架构转向：
+读**图 100** 对比上下两条管线，即可看清 2024～2026 年 Detokenizer 端的架构转向：
 
-1. **路线 A：两阶段生成式去词元器**（单流语义词元 → 滑窗 DiT / OT-CFM / 并行掩码解码 → 梅尔谱或全码本 → 声码器）。早期 **SoundStorm**（`arXiv:2305.09636`）以并行掩码迭代加速多码本补全，**FlowDec**（`arXiv:2503.01485`）则用少步 CFM 后置滤波器提升 48 kHz 音质。在语音大模型中，单流语义词元（S3Tokenizer、GLM-4-Voice、Kimi-Audio、Qwen2.5-Omni）舍弃了音色细节，须借条件流匹配（第 6 章）恢复梅尔谱：**CosyVoice 2**（`2412.10117`）用分块因果 OT-CFM 加 2～3 词元前瞻与 HiFTNet 将 TTS 首包压至约 **$150\ \mathrm{ms}$**；**Qwen2.5-Omni**（`2503.20215`）用 **22 层滑窗 DiT**（`block_size=24`，注意窗 $[b-2, b+1]$）加约 10 步欧拉 ODE 与 BigVGAN，首块须攒齐 **48 词元窗**。
-2. **路线 B：零前瞻单步因果直解**（多码本语义+声学词元 → 因果卷积 / Transformer → 波形）。**Qwen3-Omni**（`2509.17765`）与 **Qwen3-TTS**（`2601.15621`）彻底弃用滑窗 DiT：MoE Talker 在 $12.5\ \mathrm{Hz}$ 生成第 0 层语义码，5 层轻量 MTP（约 80M）单帧补齐 16 层 RVQ，再由约 **200M 参数的严格因果卷积 Code2Wav** 一步直出 24 kHz 波形。Code2Wav 两级上采样 `[8,5,4,3]`（$480\times$）$\times$ `[2,2]`（$4\times$）精确等于 **$1{,}920\times$**（与 Mimi 解码器 `[2,8,6,5,4]` 同积），零前瞻零 ODE，实现约 **$97\ \mathrm{ms}$** TTS 首包与 **$234\ \mathrm{ms}$** 全模态冷启首包（234 ms 内部子项论文未公开）。
+1. **路线 A：两阶段生成式 Detokenizer**（单流语义 token → 滑窗 DiT / OT-CFM / 并行掩码解码 → 梅尔谱或全码本 → 声码器）。早期 **SoundStorm**（`arXiv:2305.09636`）以并行掩码迭代加速多码本补全，**FlowDec**（`arXiv:2503.01485`）则用少步 CFM 后置滤波器提升 48 kHz 音质。在语音大模型中，单流语义 token（S3 Tokenizer、GLM-4-Voice、Kimi-Audio、Qwen2.5-Omni）舍弃了音色细节，须借条件流匹配（第 6 章）恢复梅尔谱：**CosyVoice 2**（`2412.10117`）用分块因果 OT-CFM 加 2～3 token 前瞻与 HiFTNet 将 TTS 首包压至约 **$150\ \mathrm{ms}$**；**Qwen2.5-Omni**（`2503.20215`）用 **22 层滑窗 DiT**（`block_size=24`，注意窗 $[b-2, b+1]$）加约 10 步欧拉 ODE 与 BigVGAN，首块须攒齐 **48 token 窗**。
+2. **路线 B：零前瞻单步因果直解**（多码本语义+声学 token → 因果卷积 / Transformer → 波形）。**Qwen3-Omni**（`2509.17765`）与 **Qwen3-TTS**（`2601.15621`）彻底弃用滑窗 DiT：MoE Talker 在 $12.5\ \mathrm{Hz}$ 生成第 0 层语义码，5 层轻量 MTP（约 80M）单帧补齐 16 层 RVQ，再由约 **200M 参数的严格因果卷积 Code2Wav** 一步直出 24 kHz 波形。Code2Wav 两级上采样 `[8,5,4,3]`（$480\times$）$\times$ `[2,2]`（$4\times$）精确等于 **$1{,}920\times$**（与 Mimi 解码器 `[2,8,6,5,4]` 同积），零前瞻零 ODE，实现约 **$97\ \mathrm{ms}$** TTS 首包与 **$234\ \mathrm{ms}$** 全模态冷启首包（234 ms 内部子项论文未公开）。
 
 <a name="sec-3-5-3"></a>
 
@@ -568,8 +568,8 @@ $$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chu
 
 - **Qwen3-TTS-12Hz Code2Wav**：$80\ \mathrm{ms}$ 单帧 + 零前瞻 + 约 $17\ \mathrm{ms}$ 计算 = **`97.0 ms`**（零 ODE，算力恒为 $1\times$）；
 - **Mimi + Moshi（$\Delta_{\mathrm{ac}}=1$）**：$80\ \mathrm{ms}$ 单帧 + $80\ \mathrm{ms}$ 声学偏移 = **`160.0 ms`** 理论算法延迟（实测约 $200\ \mathrm{ms}$）；
-- **CosyVoice 2 Chunk OT-CFM**：$25\ \mathrm{Hz}$ 下 2 词元前瞻加计算约 **$150\ \mathrm{ms}$**（图 19a）；3 词元前瞻配置（`E03-16`）算法延迟为 $(1+3)\times 40 = \mathbf{160.0\ \mathrm{ms}}$；
-- **Qwen2.5-Omni 滑窗 DiT（48 词元窗）**：按 50 Hz 时钟（图 19a）需 $960\ \mathrm{ms}$ 缓冲加约 $80\ \mathrm{ms}$ 计算，合计约 $1{,}040\ \mathrm{ms}$；若按 25 Hz 粗词元时钟（`E03-16`）核算，48 帧窗口更达 **`1920.0 ms`**。右图（图 19b）还表明，10 步 ODE 配 CFG 双路前向会使声码算力较单步因果卷积放大约 $17\times$。
+- **CosyVoice 2 Chunk OT-CFM**：$25\ \mathrm{Hz}$ 下 2 token 前瞻加计算约 **$150\ \mathrm{ms}$**（图 19a）；3 token 前瞻配置（`E03-16`）算法延迟为 $(1+3)\times 40 = \mathbf{160.0\ \mathrm{ms}}$；
+- **Qwen2.5-Omni 滑窗 DiT（48 token 窗）**：按 50 Hz 时钟（图 19a）需 $960\ \mathrm{ms}$ 缓冲加约 $80\ \mathrm{ms}$ 计算，合计约 $1{,}040\ \mathrm{ms}$；若按 25 Hz 粗 token 时钟（`E03-16`）核算，48 帧窗口更达 **`1920.0 ms`**。右图（图 19b）还表明，10 步 ODE 配 CFG 双路前向会使声码算力较单步因果卷积放大约 $17\times$。
 
 ---
 
@@ -581,7 +581,7 @@ $$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chu
 
 ### 3.6.1 红线 #4 域外伪影探针与全章失效边界总账
 
-音频评测红线 #4 要求同步核查低码率编解码器在域外声学信号（多声部音乐、强擦音、笑声与声调）上的退化。仅在干净朗读语音上训练并经语音自监督蒸馏的编解码器（如 Mimi、BigCodec、S3Tokenizer），其码本聚集在低频共振峰子空间，遇高频活跃域外样本易现和弦坍塌。定义域外信噪比跌落：
+音频评测红线 #4 要求同步核查低码率编解码器在域外声学信号（多声部音乐、强擦音、笑声与声调）上的退化。仅在干净朗读语音上训练并经语音自监督蒸馏的编解码器（如 Mimi、BigCodec、S3 Tokenizer），其码本聚集在低频共振峰子空间，遇高频活跃域外样本易现和弦坍塌。定义域外信噪比跌落：
 
 $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{SNR}_{\mathrm{OOD}} \tag{3-30}$$
 
@@ -592,7 +592,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 | **朴素 VQ + STE** | 低维小词表、平稳分布 | $V \ge 4096$ 且特征漂移时无 EMA/SimVQ/$\ell_2$ 归一，利用率常跌破 $25\%$ 且 STE 忽略角度偏差 | 换用 FSQ/BSQ，或启用 SimVQ + Rotation Trick + EMA 重启 |
 | **偶阶 FSQ 映射** | 任意整数刻度 $L_j \ge 2$ | 对偶数 $L_j$ 若先取整再加半宽 $h_j$，银行家舍入会令每维半数格点永久失活 | 严格按式 (3-15) 先加 $h_j$ 平移再取整 |
 | **串联 RVQ 蒸馏** | 统一语义与音质 | 将 SSL 直接蒸馏进串联 RVQ-1 会迫使首层丢弃音色、撑大残差并拉低 `PESQ/UTMOS` | 改用 Mimi 并行 Split-RVQ 或双流融合（DualCodec / X-Codec 2.0） |
-| **Mimi 跨表横比** | 同码率、同词元速率对比 | 忽略 Mimi 截断深度（6/8/16 层对应 $0.83 / 1.10 / 2.20\ \mathrm{kbps}$）混比会制造 $+0.89$ PESQ 假象 | 严格锁定八要素口径与码本层数后再横比 |
+| **Mimi 跨表横比** | 同码率、同 token 速率对比 | 忽略 Mimi 截断深度（6/8/16 层对应 $0.83 / 1.10 / 2.20\ \mathrm{kbps}$）混比会制造 $+0.89$ PESQ 假象 | 严格锁定八要素口径与码本层数后再横比 |
 | **纯语音码本泛化** | 干净朗读或对话人声 | 纯语音蒸馏码本处理多声部音乐/音效时，因高频子空间未覆盖出现和弦坍塌（`E03-17`） | 通用音频选用 DAC 44.1k、APCodec 48k、SemantiCodec 或 DashengTokenizer |
 | **非因果声码硬切** | 离线全句合成 | 将非因果 HiFi-GAN/BigVGAN 直接硬切流式输出，会在每块边界产生高出内区数十倍的咔哒爆音 | 换用因果环形缓存（Code2Wav / Mimi）或加互补 Hann OLA |
 
@@ -605,7 +605,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 | 业务场景 | 推荐编解码器 / Tokenizer | 推荐声码器 / 解码方式 | 帧率 / 码率 / 延迟 | 核心权衡依据 |
 |---|---|---|---|---|
 | **超低延迟全双工对话** | **MOSS-Audio-Tokenizer** / **Mimi（8/16-cb）** / **Qwen-TTS-12Hz** | 内置因果解码器 / **Code2Wav** | 12.5 Hz · 1.1～2.2 kbps · 80～97 ms | 严格因果环形缓存零前瞻，首帧即播无咔哒（第 4/9 章） |
-| **零样本高表现力 TTS** | **S3Tokenizer（$3^8$）** / **Qwen-TTS-12Hz** / **LongCat-Audio-Codec** | **CosyVoice 2/3 OT-CFM + HiFTNet** / **Code2Wav** | 12.5～25 Hz · 0.32～2.2 kbps · 97～150 ms | 语义纯净易克隆，或以 16-cb MTP / 16.67 Hz 免去大窗 ODE（第 6 章） |
+| **零样本高表现力 TTS** | **S3 Tokenizer（$3^8$）** / **Qwen-TTS-12Hz** / **LongCat-Audio-Codec** | **CosyVoice 2/3 OT-CFM + HiFTNet** / **Code2Wav** | 12.5～25 Hz · 0.32～2.2 kbps · 97～150 ms | 语义纯净易克隆，或以 16-cb MTP / 16.67 Hz 免去大窗 ODE（第 6 章） |
 | **最小改动适配文本 LLM** | **NeuCodec（Apache-2.0）** / **X-Codec 2.0（$4^8$）** | 内置单流解码器 / **Vocos** | 25～50 Hz · 0.40～0.80 kbps | 单码本零坍缩，直接扩充词表即可训练；仅 NeuCodec 商用数据洁净（X-Codec 2.0 权重为 CC-BY-NC-4.0，仅限学术） |
 | **极低带宽通信 / 归档** | **FocalCodec（BSQ）** / **TaDiCodec** / **ZipCodec** | 因果球面解码（ZipCodec）或扩散 | 6.25～12.5 Hz · 0.0875～0.80 kbps | 极致压缩；需接受 $\ge 160\ \mathrm{ms}$ 帧延迟或相位放宽 |
 | **音乐与通用音效生成** | **DAC（44.1k）** / **Oobleck VAE** / **Higgs v2** / **FlowDec（48k）** | **BigVGAN v2** / **Vocos** / **CFM 后置滤波** | 25～150 Hz · 2.0～8.0 kbps 或连续 | 保全全频泛音与多声部相位，避开语音盲区（第 8 章）；注意 Higgs/Oobleck 许可边界 |
@@ -739,11 +739,11 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 
 #### E03-09：隐式无查表量化器综合检验（FSQ、LFQ 与 BSQ 误差上界）
 
-**题目**：按式 (3-15) 至式 (3-17) 完成四项隐式量化核验：（1）计算 S3Tokenizer $[3]^8$、X-Codec 2.0 $[4]^8$ 与 NeuCodec $[4, 4, 4, 4, 4, 4, 4, 4]$ 的隐式词表规模及 NeuCodec 在 $50\ \mathrm{Hz}$ 下的十进制码率；（2）检验 NeuCodec 8 维规格下混合进制编码与逆解码的往返误差；（3）在 $d = 13$ 维 $64$ 帧随机潜态上运行 BSQ，对比实测最大平方误差与理论解析上界 $2(1 - 1/\sqrt{d})$；（4）在 $d = 6, \gamma = 1.0$ 下验证 LFQ 均匀分布样本的熵正则损失低于全常数坍缩输入。
+**题目**：按式 (3-15) 至式 (3-17) 完成四项隐式量化核验：（1）计算 S3 Tokenizer $[3]^8$、X-Codec 2.0 $[4]^8$ 与 NeuCodec $[4, 4, 4, 4, 4, 4, 4, 4]$ 的隐式词表规模及 NeuCodec 在 $50\ \mathrm{Hz}$ 下的十进制码率；（2）检验 NeuCodec 8 维规格下混合进制编码与逆解码的往返误差；（3）在 $d = 13$ 维 $64$ 帧随机潜态上运行 BSQ，对比实测最大平方误差与理论解析上界 $2(1 - 1/\sqrt{d})$；（4）在 $d = 6, \gamma = 1.0$ 下验证 LFQ 均匀分布样本的熵正则损失低于全常数坍缩输入。
 
 **参考答案**：逐项对照隐式网格与球面二值解析界：
 
-- **（1）FSQ 词表与码率**：隐式词表分别为 $3^8 = 6{,}561$（S3Tokenizer）、$4^8 = 65{,}536$（X-Codec 2.0）与 $4^8 = 65{,}536$（NeuCodec 8 维 `[4]*8`）。NeuCodec 每帧携带 $\log_2(65{,}536) = 16\ \mathrm{bit}$，在 $50\ \mathrm{Hz}$ 下码率为 $50 \times 16 = 800.0\ \mathrm{bps}$。
+- **（1）FSQ 词表与码率**：隐式词表分别为 $3^8 = 6{,}561$（S3 Tokenizer）、$4^8 = 65{,}536$（X-Codec 2.0）与 $4^8 = 65{,}536$（NeuCodec 8 维 `[4]*8`）。NeuCodec 每帧携带 $\log_2(65{,}536) = 16\ \mathrm{bit}$，在 $50\ \mathrm{Hz}$ 下码率为 $50 \times 16 = 800.0\ \mathrm{bps}$。
 - **（2）FSQ 无碰撞往返**：混合进制编解码构成双射，往返最大误差严格为 $0.0$。
 - **（3）BSQ 理论界与 LFQ 熵正则**：$d = 13$ 时 BSQ 理论误差上界为 $2(1 - 1/\sqrt{13}) \approx 1.4453$，实测 $64$ 帧最大平方误差为 $0.665195 \le 1.4453$。LFQ 中均匀展开潜态拥有高批次边际熵 $H(\mathbb{E}_z[q(c\mid z)])$，其式(3-16)熵正则损失严格小于全部坍缩到单一顶点的常数输入。
 
@@ -768,12 +768,12 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 
 **题目**：严格按式(3-11)的十进制比特率口径（$1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$）核对八组系统的标称码率：Mimi 在 $12.5\ \mathrm{Hz}, V_q = 2{,}048$ 下分别启用 $6$、$8$、$16$ 码本，以及 Qwen3-TTS-Tokenizer-12Hz（$12.5\ \mathrm{Hz}, 16 \times 2{,}048$）。
 
-同时核算四套单流 Tokenizer：Single-Codec（$24{,}000/1{,}024\ \mathrm{Hz}, V = 8{,}192$）、S3Tokenizer（$25\ \mathrm{Hz}, V = 3^8$）、FocalCodec（$12.5\ \mathrm{Hz}, V = 2^{13}$）与 TaDiCodec（$6.25\ \mathrm{Hz}, V = 2^{14}$）。
+同时核算四套单流 Tokenizer：Single-Codec（$24{,}000/1{,}024\ \mathrm{Hz}, V = 8{,}192$）、S3 Tokenizer（$25\ \mathrm{Hz}, V = 3^8$）、FocalCodec（$12.5\ \mathrm{Hz}, V = 2^{13}$）与 TaDiCodec（$6.25\ \mathrm{Hz}, V = 2^{14}$）。
 
 **参考答案**：将各系统帧率与每帧比特深度 $\sum_q \log_2 V_q$ 逐项相乘：
 
 - **Mimi 三档与 Qwen3-TTS-12Hz**：每码本携带 $\log_2(2{,}048) = 11\ \mathrm{bit}$，故 Mimi 启用 $6$、$8$、$16$ 码本分别对应 $12.5 \times 6 \times 11 = 0.825\ \mathrm{kbps}$、$12.5 \times 8 \times 11 = 1.1\ \mathrm{kbps}$ 与 $12.5 \times 16 \times 11 = 2.2\ \mathrm{kbps}$；同为 $12.5\ \mathrm{Hz} \times 16$ 码本的 Qwen3-TTS-12Hz 亦精确等于 $2.2\ \mathrm{kbps}$。
-- **超低码率单流 Tokenizer**：Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；S3Tokenizer 为 $25 \times \log_2(6{,}561) \approx 316.9925\ \mathrm{bps}$；FocalCodec 为 $12.5 \times 13 = 162.5\ \mathrm{bps}$；TaDiCodec 低至 $6.25 \times 14 = 87.5\ \mathrm{bps}$。
+- **超低码率单流 Tokenizer**：Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；S3 Tokenizer 为 $25 \times \log_2(6{,}561) \approx 316.9925\ \mathrm{bps}$；FocalCodec 为 $12.5 \times 13 = 162.5\ \mathrm{bps}$；TaDiCodec 低至 $6.25 \times 14 = 87.5\ \mathrm{bps}$。
 
 **失效边界**：对比论文表格时必须先核对 Mimi 实际评测激活了 $6$、$8$ 还是 $16$ 个码本，否则会把跨度近 $2.7\times$ 的码率配置混为一谈。
 
@@ -783,12 +783,12 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 
 **题目**：（1）按式(3-22)计算 $50$、$25$、$12.5$、$6.25$ 与 $5\ \mathrm{Hz}$ 五档固定帧率的单帧物理延迟底线 $T_{\mathrm{frame}} = 1/f_r$（$\mathrm{ms}$）。
 
-（2）将 $20$ 帧离散序列 `[0,0,0,0, 1, 2,2,2, 3, 4,4,4,4, 5,5, 0,0,0, 6, 7]` 按最大跨度 $4$ 合并相邻相同帧，求式(3-23)的 $\rho_{\mathrm{VFR}}$；（3）对 $14$ 词元串 `[1,2,3, 1,2,3, 4, 1,2,3, 5, 1,2,3]` 合并高频相邻对 `(1, 2)`，求声学 BPE 压缩比 $\rho_{\mathrm{BPE}}$。
+（2）将 $20$ 帧离散序列 `[0,0,0,0, 1, 2,2,2, 3, 4,4,4,4, 5,5, 0,0,0, 6, 7]` 按最大跨度 $4$ 合并相邻相同帧，求式(3-23)的 $\rho_{\mathrm{VFR}}$；（3）对 $14$ token 串 `[1,2,3, 1,2,3, 4, 1,2,3, 5, 1,2,3]` 合并高频相邻对 `(1, 2)`，求声学 BPE 压缩比 $\rho_{\mathrm{BPE}}$。
 
 **参考答案**：逐项核算延迟底线与序列压缩倍率：
 
 - **（1）单帧物理延迟底线**：即便模型零前瞻、零算力耗时，凑齐一帧也必须等待一个帧周期：$50\ \mathrm{Hz}$ 为 $20.0\ \mathrm{ms}$，$25\ \mathrm{Hz}$ 为 $40.0\ \mathrm{ms}$，$12.5\ \mathrm{Hz}$ 为 $80.0\ \mathrm{ms}$，$6.25\ \mathrm{Hz}$ 升至 $160.0\ \mathrm{ms}$，$5\ \mathrm{Hz}$ 达 $200.0\ \mathrm{ms}$。
-- **（2）VFR 与声学 BPE 压缩比**：$20$ 帧稳态序列经游程合并后缩减为 $9$ 个变长单元，得 $\rho_{\mathrm{VFR}} = 20 / 9 \approx 2.2222\times$；$14$ 词元串中共出现 $4$ 次相邻对 `(1, 2)`，合并后长度为 $10$，得 $\rho_{\mathrm{BPE}} = 14 / 10 = 1.4\times$。
+- **（2）VFR 与声学 BPE 压缩比**：$20$ 帧稳态序列经游程合并后缩减为 $9$ 个变长单元，得 $\rho_{\mathrm{VFR}} = 20 / 9 \approx 2.2222\times$；$14$ token 串中共出现 $4$ 次相邻对 `(1, 2)`，合并后长度为 $10$，得 $\rho_{\mathrm{BPE}} = 14 / 10 = 1.4\times$。
 
 **物理启示**：将固定帧率压低至 $5\text{–}6.25\ \mathrm{Hz}$ 虽能将离线二次注意力锐减数倍，却也把单帧延迟底线推至人类对话阈值边缘，因此超低帧率与 VFR/BPE 更适合离线长音频而非亚百毫秒全双工交互。
 
@@ -880,6 +880,6 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 
 1. **量化与梯度稳定化**：van den Oord, A. et al. (2017), *VQ-VAE* (`arXiv:1711.00937`); Esser, P. et al. (2020), *VQGAN* (`arXiv:2012.09841`); Yu, J. et al. (2021), *ViT-VQGAN* (`arXiv:2110.04627`); Mentzer, F. et al. (2023), *FSQ* (`arXiv:2309.15505`); Yu, L. et al. (2023), *LFQ / MAGVIT-v2* (`arXiv:2310.05737`); Zhao, Y. et al. (2024), *BSQ* (`arXiv:2406.07548`); Fifty, C. et al. (2024), *Rotation Trick* (`arXiv:2410.06424`); Zhu, Y. et al. (2024), *SimVQ* (`arXiv:2411.02038`); Shi, F. et al. (2024), *IBQ* (`arXiv:2412.02692`).
 2. **声学编解码器谱系**：SoundStream (`arXiv:2107.03312`); EnCodec (`arXiv:2210.13438`); HiFi-Codec (`arXiv:2305.02765`); DAC (`arXiv:2306.06546`); APCodec / APCodec+ (`arXiv:2402.10533`, `2410.22807`); Single-Codec (`arXiv:2406.07422`); Evans, Z. et al. (2024), *Stable Audio Open* (`arXiv:2407.14358`); WavTokenizer (`arXiv:2408.16532`); Xin, D. et al. (2024), *BigCodec* (`arXiv:2409.05377`); Casanova, E. et al. (2024), *LFSC* (`arXiv:2409.12117`); SNAC (`arXiv:2410.14411`); Stable Codec (`arXiv:2411.19842`); Welker, S. et al. (2025), *FlowDec* (`arXiv:2503.01485`); Julian, H. et al. (2025), *Finite Scalar Quantization Enables Redundant and Transmission-Robust Neural Audio Compression at Low Bit-rates (NeuCodec)* (`arXiv:2509.09550`).
-3. **语义-声学解耦、统一 Tokenizer 与基准**：Borsos, Z. et al. (2022/2023), *AudioLM & SoundStorm* (`arXiv:2209.03143`, `2305.09636`); SpeechTokenizer (`arXiv:2308.16692`); Wu, H. et al. (2024), *Codec-SUPERB* (`arXiv:2402.13071`); Ju, Z. et al. (2024), *NaturalSpeech 3 / FACodec* (`arXiv:2403.03100`); SemantiCodec (`arXiv:2405.00233`); Mousavi, P. et al. (2024), *DASB* (`arXiv:2406.14294`); CosyVoice 1/2/3 & S3Tokenizer (`arXiv:2407.05407`, `2412.10117`, `2505.17589`); Ye, Z. et al. (2024/2025), *X-Codec 1.0 & 2.0* (`arXiv:2408.17175`, `2502.04128`); Zolkepli, H. (2026), *Improving X-Codec-2.0 for Multi-Lingual Speech* (`arXiv:2601.20185`); Moshi & Mimi (`arXiv:2410.00037`); GLM-4-Voice (`arXiv:2412.02612`); Spark-TTS / BiCodec (`arXiv:2503.01710`); Kimi-Audio (`arXiv:2504.18425`); DualCodec (`arXiv:2505.13000`); Gong, Y. et al. (2025), *XY-Tokenizer* (`arXiv:2506.23325`); Xie, K. et al. (2025), *FireRedTTS-2* (`arXiv:2509.02020`); Qwen3-Omni & Qwen3-TTS-12Hz (`arXiv:2509.17765`, `2601.15621`); Zhao, X. et al. (2025), *LongCat-Audio-Codec* (`arXiv:2510.15227`); Yan, C. et al. (2025), *Ming-UniAudio / MingTok-Audio* (`arXiv:2511.05516`); Gong, Y. et al. (2026), *MOSS-Audio-Tokenizer* (`arXiv:2602.10934`); DashengTokenizer (`arXiv:2602.23765`).
+3. **语义-声学解耦、统一 Tokenizer 与基准**：Borsos, Z. et al. (2022/2023), *AudioLM & SoundStorm* (`arXiv:2209.03143`, `2305.09636`); SpeechTokenizer (`arXiv:2308.16692`); Wu, H. et al. (2024), *Codec-SUPERB* (`arXiv:2402.13071`); Ju, Z. et al. (2024), *NaturalSpeech 3 / FACodec* (`arXiv:2403.03100`); SemantiCodec (`arXiv:2405.00233`); Mousavi, P. et al. (2024), *DASB* (`arXiv:2406.14294`); CosyVoice 1/2/3 & S3 Tokenizer (`arXiv:2407.05407`, `2412.10117`, `2505.17589`); Ye, Z. et al. (2024/2025), *X-Codec 1.0 & 2.0* (`arXiv:2408.17175`, `2502.04128`); Zolkepli, H. (2026), *Improving X-Codec-2.0 for Multi-Lingual Speech* (`arXiv:2601.20185`); Moshi & Mimi (`arXiv:2410.00037`); GLM-4-Voice (`arXiv:2412.02612`); Spark-TTS / BiCodec (`arXiv:2503.01710`); Kimi-Audio (`arXiv:2504.18425`); DualCodec (`arXiv:2505.13000`); Gong, Y. et al. (2025), *XY-Tokenizer* (`arXiv:2506.23325`); Xie, K. et al. (2025), *FireRedTTS-2* (`arXiv:2509.02020`); Qwen3-Omni & Qwen3-TTS-12Hz (`arXiv:2509.17765`, `2601.15621`); Zhao, X. et al. (2025), *LongCat-Audio-Codec* (`arXiv:2510.15227`); Yan, C. et al. (2025), *Ming-UniAudio / MingTok-Audio* (`arXiv:2511.05516`); Gong, Y. et al. (2026), *MOSS-Audio-Tokenizer* (`arXiv:2602.10934`); DashengTokenizer (`arXiv:2602.23765`).
 4. **超低帧率、变帧率与声学 BPE**：Acoustic BPE (`arXiv:2310.14580`, `2407.03892`); FocalCodec / Stream / ZipCodec (`arXiv:2502.04465`, `2509.16195`, `2609.11642`); TASTE / Streaming / TASTE2 (`arXiv:2504.07053`, `2603.12350`, `2609.08956`); TaDiCodec (`arXiv:2508.16790`); VARSTok (`arXiv:2509.04685`); FlexiCodec (`arXiv:2510.00981`); U-Codec (`arXiv:2510.16718`); DyCAST (`arXiv:2601.23174`); LLM-Codec (`arXiv:2604.17852`).
 5. **神经声码器与流式还原**：HiFi-GAN (`arXiv:2010.05646`); BigVGAN (`arXiv:2206.04658`); Vocos (`arXiv:2306.00814`); HiFTNet (`arXiv:2309.09493`); APNet2 (`arXiv:2311.11545`); Qwen2.5-Omni Sliding-Window DiT (`arXiv:2503.20215`).

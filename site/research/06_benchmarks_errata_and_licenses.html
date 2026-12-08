@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -329,11 +329,11 @@ window.MathJax = {
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -2226,12 +2226,12 @@ window.MathJax = {
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
 <td style="text-align: left;"><strong>GPT-4o System Card</strong>（<code>arXiv:2410.21276</code>）；<strong><code>gpt-realtime-2.1</code></strong>（2026-07-06）；<strong><code>gpt-live-1.1</code> &amp; <code>Quip</code></strong>（2026-11-19）</td>
 <td style="text-align: left;"><strong>GPT-4o</strong> 奠定原生端到端音视文范式及四重音频安全：防未授权克隆（限预设音色 + 输出声纹检查器）、拒绝声纹身份识别（历史名篇除外）、拒绝无根据敏感属性推断、拦截版权音乐翻唱与 Preparedness 四维评估。2026 年底分岔为双路线：<strong>路线 1</strong> 为单体 128K S2S <code>gpt-realtime-2.1</code>，含 Remote MCP 与 <code>reasoning.effort</code>；<strong>路线 2</strong> 为解耦全双工前端 <code>gpt-live-1.1</code> 配 <code>GPT-6 Astra</code> 后端，支持 WebRTC 待机 <code>session.idle_timeout_s</code> 5–60 s 与分层安全</td>
-<td style="text-align: left;"><code>gpt-realtime-2.1</code> 按词元计费，音频 <code>$32</code> 入 / <strong><code>$0.40</code> 缓存入</strong> / <code>$64</code> 出每百万词元，<code>-mini</code> 为 <code>$10/$0.30/$20</code>；<code>gpt-live-1.1</code> 按分钟计费，活跃 <strong><code>$0.05/min</code></strong> / 待机 <strong><code>$0.02/min</code></strong>；<code>gpt-live-1</code> 在 $\tau^3$-Voice 达 <strong>81.7%</strong>，<code>GPT-Realtime</code> 在 FDB v3 达 <strong>0.600</strong> Pass@1</td>
+<td style="text-align: left;"><code>gpt-realtime-2.1</code> 按 token 计费，音频 <code>$32</code> 入 / <strong><code>$0.40</code> 缓存入</strong> / <code>$64</code> 出每百万 token，<code>-mini</code> 为 <code>$10/$0.30/$20</code>；<code>gpt-live-1.1</code> 按分钟计费，活跃 <strong><code>$0.05/min</code></strong> / 待机 <strong><code>$0.02/min</code></strong>；<code>gpt-live-1</code> 在 $\tau^3$-Voice 达 <strong>81.7%</strong>，<code>GPT-Realtime</code> 在 FDB v3 达 <strong>0.600</strong> Pass@1</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
 <td style="text-align: left;"><strong>Gemini 1.5</strong>（<code>2403.05530</code>）；<strong>Gemini 2.5</strong>（<code>2507.06261</code>）；<strong><code>gemini-3.8-live</code></strong>（2026-09-15）；<strong><code>gemini-4-live</code></strong>（2026-12-02）；Vertex 套件</td>
-<td style="text-align: left;"><strong>1.5</strong> 首创 1M–2M 稀疏 MoE 音频长窗（11–19 h 音频 NIAH &gt;99%，通用模型在 FLEURS/CoVoST-2 匹敌专精 ASR）。<strong>2.5</strong> 确立 LLM 原生音频词元输出，以自然语言提示取代僵硬 SSML（80+ 语种，~4.7 MOS）。<strong>3.8 Live</strong> 引入异步后台推理协议（<code>server_content.interaction_status</code> 追踪 <code>IN_PROGRESS</code>/<code>IDLE</code>）、强制 <strong><code>behavior: NON_BLOCKING</code></strong> 工具调用、常开 <code>proactive_audio</code> 并移除 2.5 遗留 <code>enable_affective_dialog</code>。<strong>4 Live</strong> 融合 Gemini 3 Pro 与 4 Hydrogen，128K 入 / 64K 出，恢复四档 <code>thinking_level</code> 并首发 <strong>Proactive Video</strong>；Vertex 配套 <code>Chirp 3</code> / <code>Lyria 2</code> / <code>Veo 3.1</code></td>
+<td style="text-align: left;"><strong>1.5</strong> 首创 1M–2M 稀疏 MoE 音频长窗（11–19 h 音频 NIAH &gt;99%，通用模型在 FLEURS/CoVoST-2 匹敌专精 ASR）。<strong>2.5</strong> 确立 LLM 原生音频 token 输出，以自然语言提示取代僵硬 SSML（80+ 语种，~4.7 MOS）。<strong>3.8 Live</strong> 引入异步后台推理协议（<code>server_content.interaction_status</code> 追踪 <code>IN_PROGRESS</code>/<code>IDLE</code>）、强制 <strong><code>behavior: NON_BLOCKING</code></strong> 工具调用、常开 <code>proactive_audio</code> 并移除 2.5 遗留 <code>enable_affective_dialog</code>。<strong>4 Live</strong> 融合 Gemini 3 Pro 与 4 Hydrogen，128K 入 / 64K 出，恢复四档 <code>thinking_level</code> 并首发 <strong>Proactive Video</strong>；Vertex 配套 <code>Chirp 3</code> / <code>Lyria 2</code> / <code>Veo 3.1</code></td>
 <td style="text-align: left;"><strong><code>gemini-4-live</code></strong> 首包延迟 <strong><code>0.39 s</code></strong>，官方 Tau Voice v2 达 <strong><code>79.6%</code></strong>（3.8 Live 为 65.1%），音频综合 <strong><code>~$0.023/min</code></strong>（Live API 不支持上下文缓存，须配 <code>contextWindowCompression</code>）。<code>3.8-flash-tts</code> <code>$9/1M</code>（2027 起 <code>$18</code>）、<code>-lite-tts</code> <code>$6/1M</code>（2027 起 <code>$12</code>）。生命周期：<code>gemini-2.5-flash</code> 已于 2026-12-01 自动路由至 <code>3.5-flash-lite</code></td>
 </tr>
 <tr>
@@ -2288,10 +2288,10 @@ window.MathJax = {
 <ol>
 <li><strong><code>Step-Audio-R1.5</code>（<code>arXiv:2604.25719</code>）</strong>：32B 参数、<strong>权重闭源</strong>（仅评测与代码 Apache-2.0）。诊断“可验证奖励陷阱”——纯 RLVR 强迫丰富语音坍缩为僵硬文本答案而丧失韵律与多轮沉浸感，遂转向基于细粒度准则生成式奖励模型的 <strong>Audio RLHF</strong>；在 8 项基准均值达 <strong><code>77.97</code></strong>，其中 <code>MMSU</code> <strong><code>98.30</code></strong>、<code>MMAU</code> <strong><code>77.90</code></strong>、<code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>。注意须与 <code>Step-Audio-R1.1</code> 双脑流式架构严格区分。</li>
 <li><strong><code>Qwen3.5-Omni</code>（<code>arXiv:2604.15804</code>）</strong>：闭源 API 系列（Plus/Flash/Light，总参未公开），Thinker 与 Talker 均采用 <strong>3:1 混合注意力 MoE</strong>（每 3 层线性 <strong>Gated DeltaNet</strong> 配 1 层全注意力，支撑 <strong>256K</strong> 上下文）与 <strong>ARIA</strong> 自适应速率交错对齐；Table 5 实测 Plus 达 <code>MMAU</code> <strong><code>82.2%</code></strong>、<code>MMAR</code> <strong><code>80.0%</code></strong>、<code>MMSU</code> <strong><code>82.8%</code></strong>、<code>VoiceBench</code> <strong><code>93.1</code></strong>、<code>Daily-Omni</code> <strong><code>84.68%</code></strong>、<code>Video-MME (w/ audio)</code> <strong><code>83.7%</code></strong>。</li>
-<li><strong><code>DuplexSLA</code>（<code>arXiv:2605.20755</code>）</strong>：基于约 7B 主干运行 <strong>160 ms 共享时钟三通道架构</strong>（连续用户音频 + 离散助手音频 + 每块 $\le 10$ 词元文本动作通道，无外部 VAD）；在 2,100 例 <code>DuplexSLA-Bench</code> 中，对话中工具调用准确率 <strong><code>85.56%</code></strong> 且延迟仅 <strong><code>0.64 s</code></strong>（较级联 <code>2.77 s</code> 快 <strong>4.3×</strong>），回馈词准确率达 <strong><code>98.33%</code></strong>。</li>
-<li><strong><code>AdaptDuplex</code>（<code>arXiv:2609.29217</code>）</strong>：为开源 <code>Qwen3-Omni</code> 显式引入双工协议词元，通过<strong>免重训的运行时 logit 偏置</strong>动态调节打断与延迟工作点；在 FDB v1 打断达 <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong>，在双语真人 <code>HumDial-FDBench</code> 取得 <strong><code>69.6–72.9</code></strong> 综合分。</li>
+<li><strong><code>DuplexSLA</code>（<code>arXiv:2605.20755</code>）</strong>：基于约 7B 主干运行 <strong>160 ms 共享时钟三通道架构</strong>（连续用户音频 + 离散助手音频 + 每块 $\le 10$ token 文本动作通道，无外部 VAD）；在 2,100 例 <code>DuplexSLA-Bench</code> 中，对话中工具调用准确率 <strong><code>85.56%</code></strong> 且延迟仅 <strong><code>0.64 s</code></strong>（较级联 <code>2.77 s</code> 快 <strong>4.3×</strong>），回馈词准确率达 <strong><code>98.33%</code></strong>。</li>
+<li><strong><code>AdaptDuplex</code>（<code>arXiv:2609.29217</code>）</strong>：为开源 <code>Qwen3-Omni</code> 显式引入双工协议 token，通过<strong>免重训的运行时 logit 偏置</strong>动态调节打断与延迟工作点；在 FDB v1 打断达 <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong>，在双语真人 <code>HumDial-FDBench</code> 取得 <strong><code>69.6–72.9</code></strong> 综合分。</li>
 <li><strong><code>Self-Listening</code>（<code>arXiv:2609.05592</code>）</strong>：仿人类骨传导听觉反馈，将<strong>实际播放出口波形</strong>按播放因果时间轴回注音频输入通路，从模型侧弥合异步播放“锚定鸿沟”；在 <code>AnchorSpeech</code> 打断续说准确率由 <strong><code>7.8%</code> 跃升至 <code>73.0%</code></strong>（+65.2 pp），超出 <code>GPT-Realtime-2.1</code> 逾 29 个百分点。</li>
-<li><strong><code>Speculative Listening</code>（<code>arXiv:2611.06982</code>）</strong>：验证分块交错全双工中的“静音假设”——<strong><code>95.3%</code></strong> 分块中入站音频不改变目标输出，且发生分歧时 <strong><code>88%</code></strong> 出现于首个输出词元；利用空闲监听窗口做无损静音预起草与跨块假设池校验，在 <code>TickTock-Bench</code> 实现发言块 <strong><code>2.6×–2.8×</code></strong>、工具块最高 <strong><code>23.4×</code></strong> 加速，解码延迟降 <strong><code>-73%</code></strong>（74–241 ms）。</li>
+<li><strong><code>Speculative Listening</code>（<code>arXiv:2611.06982</code>）</strong>：验证分块交错全双工中的“静音假设”——<strong><code>95.3%</code></strong> 分块中入站音频不改变目标输出，且发生分歧时 <strong><code>88%</code></strong> 出现于首个输出 token；利用空闲监听窗口做无损静音预起草与跨块假设池校验，在 <code>TickTock-Bench</code> 实现发言块 <strong><code>2.6×–2.8×</code></strong>、工具块最高 <strong><code>23.4×</code></strong> 加速，解码延迟降 <strong><code>-73%</code></strong>（74–241 ms）。</li>
 <li><strong><code>Ava Zero</code>（$\tau^3$-Voice 双口径调和与模块化实证）</strong>：由 Avartha 打造的专精模块化编排栈，组合 <strong><code>Qwen-ASR</code> + <code>DeepSeek-V4.1-Flash</code> + <code>Fish Audio</code> TTS</strong>，证明精密编排的模块化语音智能体在强政策合规任务上可胜过单体闭源 S2S；官方分片口径区分清晰——<strong>英文三域标准集 <code>91.0%</code></strong>（Retail 83.3 / Airline 94.0 / Telecom 95.6），<strong>6 语多语集 <code>86.0%</code></strong>。</li>
 </ol>
 <h3 id="sec-2-3">2.3 核心同口径 SOTA 榜单精华矩阵（<code>reports/snapshots/2026-12.json</code>）</h3>
@@ -2675,7 +2675,7 @@ window.MathJax = {
 <li><strong>长音频理解 vs 多轮口语记忆分工</strong>：小时级未剪辑音频理解统一采用 <strong><code>BLAB</code></strong>（<code>2505.03054</code>）、<strong><code>AudioMarathon</code></strong>（<code>2510.07293</code>）与 <strong><code>VoiceGiraffe</code></strong>（<code>2605.27976</code>，113.1 h / 均长 55.2 min）；多轮口语对话记忆统一归口 <strong><code>Audio MultiChallenge</code></strong>（<code>2512.14865</code>）与 <strong><code>Full-Duplex-Bench v2</code></strong>（<code>2510.07838</code>）。</li>
 </ul>
 <h3 id="sec-2-4">2.4 商业 Voice API 与自建 GPU 单位成本经济学快照（<code>2026-12</code>）</h3>
-<p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 词元系统提示词：</p>
+<p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 token 系统提示词：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（架构与代表栈 / 传输层）"><table>
 <thead>
 <tr>
@@ -2714,7 +2714,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Google <code>gemini-3.8-live</code> / AWS <code>Nova 2.5 Sonic</code></strong></td>
 <td style="text-align: left;">WebRTC/SIP</td>
 <td style="text-align: center;"><strong><code>$0.025–$0.042</code></strong></td>
-<td style="text-align: left;">音频单价收敛至 <code>$3 入 / $12 出</code> 每百万词元；Nova 2.5 扩至 256K 仍维持同价</td>
+<td style="text-align: left;">音频单价收敛至 <code>$3 入 / $12 出</code> 每百万 token；Nova 2.5 扩至 256K 仍维持同价</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.1</code></strong>（2026-11-19）</td>
@@ -2862,7 +2862,7 @@ window.MathJax = {
 <td style="text-align: left;"><code>NVIDIA/NeMo</code>（<strong>已纠偏</strong>）</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;"><strong>代际精细分裂</strong>：<code>Parakeet-TDT v2/v3</code>、<code>Canary-1B v2</code>、<strong><code>Canary-Qwen-2.5B</code></strong> 与 <strong><code>Streaming Sortformer v2</code></strong> 均为 <strong>CC-BY-4.0</strong>，<strong><code>Sortformer v2.1</code></strong> 为 <strong>NVIDIA Open Model License</strong>；仅早期离线 <code>Sortformer v1</code> 与 <code>Canary v1</code> 为 CC-BY-NC-4.0</td>
-<td style="text-align: left;">商用 ASR 与流式说话人日志均可直接选用 v2/v2.1 洁净检查点，勿误用 v1 旧版</td>
+<td style="text-align: left;">商用 ASR 与流式说话人日志均可直接选用 v2/v2.1 洁净 checkpoint，勿误用 v1 旧版</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>L05</strong></td>
@@ -3357,7 +3357,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

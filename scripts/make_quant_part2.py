@@ -322,7 +322,7 @@ def make_fig45_ch09_trp_human_gap_hist() -> tuple[Path, dict[str, Any]]:
     rows = [
         "人类对话\n(并发预规划)",
         "L3 共享潜态\n(前沿目标)",
-        "L2 词元双流\n(PersonaPlex)",
+        "L2 token 双流\n(PersonaPlex)",
         "L1 隐态边车\n(Freeze-Omni)",
         "L0 外置 VAD\n(传统级联)",
     ]
@@ -673,7 +673,7 @@ def make_fig48_ch09_personaplex_kv_prefill() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0, 1780)
     ax_r.set_ylim(0, 1.48)
     ax_r.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_title("(b) 440 Hz 预填充防抢话下的平滑接管延迟与接管率", fontsize=10.0, pad=8)
+    ax.set_title("(b) 440 Hz Prefill 防抢话下的平滑接管延迟与接管率", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
@@ -1442,7 +1442,7 @@ def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]
 
     peak_step = int(np.argmax(mos_hack))
     ax.axvline(float(peak_step), color=PALETTE["ochre"], linestyle="-.", linewidth=1.3)
-    ax_r.annotate(f"奖励黑客剪刀叉：\nWER 降至 {wer_hack[-1]:.2f}%，但拖腔机械化\n导致 MOS 跌至 {mos_hack[-1]:.2f}",
+    ax_r.annotate(f"reward hacking 剪刀叉：\nWER 降至 {wer_hack[-1]:.2f}%，但拖腔机械化\n导致 MOS 跌至 {mos_hack[-1]:.2f}",
                   xy=(68, float(mos_hack[68])), xytext=(34, 3.68), fontsize=7.4, color=PALETTE["rust"],
                   arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                   bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
@@ -1457,7 +1457,7 @@ def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]
     ax.set_xlabel("在线音频 RL 优化步数（对应 E11-12）")
     ax.set_ylabel("冻结 ASR 代理 WER（%，越低越好）", color=PALETTE["blue"])
     ax_r.set_ylabel("真人盲听自然度 MOS（越高越好）", color=PALETTE["teal"])
-    ax.set_title("(b) 单一 WER 奖励黑客剪刀叉 vs. 韵律+KL 复合护栏", fontsize=9.8, pad=8)
+    ax.set_title("(b) 单一 WER reward hacking 剪刀叉 vs. 韵律+KL 复合护栏", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
@@ -1530,7 +1530,7 @@ def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
 
     # (b) Token-space DiffRO vs Waveform-decoded REINFORCE / DPO trade-off
     ax = axes[1]
-    methods = ["SFT 基线", "离线 DPO", "波形 REINFORCE\n(含声码解码)", "DiffRO\n(25 Hz 词元直传)"]
+    methods = ["SFT 基线", "离线 DPO", "波形 REINFORCE\n(含声码解码)", "DiffRO\n(25 Hz token 直传)"]
     wer_vals = [2.42, 1.88, 1.62, 1.38]
     emo_acc = [68.5, 74.2, 76.8, 84.6]
     step_ms = [18, 36, 420, 24]
@@ -1625,13 +1625,13 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
     ax.axvline(2.56, color="#111111", linestyle=":", linewidth=1.4)
     ax.annotate("用户抢话起始\n($t=2.56$ s)", xy=(2.56, 1.02), xytext=(3.32, 1.12), fontsize=7.7, color="#111111",
                 arrowprops={"arrowstyle": "->", "color": "#111111", "lw": 0.9})
-    ax.text(1.1, 0.45, "普通回答正文词元\nFCDR 梯度严格为 0\n(保护“说什么”)", ha="center", fontsize=7.8, color=PALETTE["blue"],
+    ax.text(1.1, 0.45, "普通回答正文 token\nFCDR 梯度严格为 0\n(保护“说什么”)", ha="center", fontsize=7.8, color=PALETTE["blue"],
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.7})
     ax.set_xlim(0, 4.8)
     ax.set_ylim(0, 1.38)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xlabel("对话帧时间轴（秒，12.5 Hz 双流步进）")
-    ax.set_ylabel("词元级 RL 梯度权重掩码")
+    ax.set_ylabel("token 级 RL 梯度权重掩码")
     ax.set_title("(b) 动态关键窗口掩码解耦“何时说”与“说什么”", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=7.1, frameon=True, facecolor="#FFFFFF")
@@ -1677,7 +1677,7 @@ def make_fig59_ch12_prefill_decode_roofline() -> tuple[Path, dict[str, Any]]:
         (1.0, bw_tb * 1.0, PALETTE["rust"], "$B=1$ FP16 解码\n(深陷内存墙)", (-6, 44)),
         (2.0, bw_tb * 2.0, PALETTE["ochre"], "$B=1$ FP8 解码", (22, -16)),
         (28.0, bw_tb * 28.0, PALETTE["plum"], "连续批处理 $B=32$\n(吞吐推升 28×)", (-108, 20)),
-        (520.0, 920.0, PALETTE["blue"], "Prefill 长音频预填充\n(算力饱和区)", (-128, -28)),
+        (520.0, 920.0, PALETTE["blue"], "长音频 Prefill\n(算力饱和区)", (-128, -28)),
     ]
     for xi, yi, col, lbl, (dx, dy) in ops:
         ax.scatter([xi], [yi], color=col, s=75, edgecolor="#111111", zorder=6)
@@ -1691,7 +1691,7 @@ def make_fig59_ch12_prefill_decode_roofline() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(1.5, 3200)
     ax.set_xlabel("算术强度 $I$（FLOP / Byte，对数刻度）")
     ax.set_ylabel("可达吞吐性能（TFLOP/s，对数刻度）")
-    ax.set_title("(a) H100 SXM5 Prefill vs. Decode 屋顶线模型", fontsize=9.8, pad=8)
+    ax.set_title("(a) H100 SXM5 Prefill vs. Decode Roofline 模型", fontsize=9.8, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="lower right", fontsize=7.4, frameon=True, facecolor="#FFFFFF")
 
@@ -1923,22 +1923,22 @@ def make_fig62_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
     acc_tetris = np.array([76.5, 76.4, 76.2, 76.0, 75.7, 74.8, 71.4, 65.8])
 
     ax.plot(prune_pct, acc_tetris, marker="o", linewidth=2.3, color=PALETTE["teal"],
-            label="AudioTETRIS 显著性动态拼装（降 75% 词元）")
+            label="AudioTETRIS 显著性动态拼装（降 75% token）")
     ax.plot(prune_pct, acc_triage, marker="s", linewidth=2.1, linestyle="--", color=PALETTE["blue"],
             label="Triage 长音频分级剪枝（22→62 分钟）")
     ax.plot(prune_pct, acc_unif, marker="^", linewidth=2.1, linestyle=":", color=PALETTE["rust"],
             label="朴素均匀降采样（关键事件丢失悬崖）")
     ax.scatter([75], [74.8], color=PALETTE["teal"], s=80, edgecolor="#111111", zorder=6)
-    ax.annotate("75% 词元削减\n精度仅降 -1.7 pp\n(均匀降采样暴跌 -28.3 pp)",
+    ax.annotate("75% token 削减\n精度仅降 -1.7 pp\n(均匀降采样暴跌 -28.3 pp)",
                 xy=(75, 74.8), xytext=(30, 43), fontsize=7.7, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
 
     ax.set_xlim(-2, 93)
     ax.set_ylim(24, 82)
-    ax.set_xlabel("音频词元剪枝比例（%，越高省算力越多）")
+    ax.set_xlabel("音频 token 剪枝比例（%，越高省算力越多）")
     ax.set_ylabel("长音频理解准确率（MMAU / LongAudio 代理 %）")
-    ax.set_title("(a) 时间轴动态词元剪枝：Triage / AudioTETRIS vs. 均匀降采样", fontsize=9.6, pad=8)
+    ax.set_title("(a) 时间轴动态 token 剪枝：Triage / AudioTETRIS vs. 均匀降采样", fontsize=9.6, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower left", fontsize=7.2, frameon=True, facecolor="#FFFFFF")
 
@@ -2153,14 +2153,14 @@ def make_fig64_ch12_edge_llamacpp_ram_latency() -> tuple[Path, dict[str, Any]]:
     ax.axhline(4000, color=PALETTE["ochre"], linestyle=":", linewidth=1.3, label="高水位淘汰阈值 (4000 tok)")
     ax.axhline(3500, color=PALETTE["blue"], linestyle=":", linewidth=1.2, label="低水位回落基线 (3500 tok + RoPE 平移)")
     ax.fill_between(t_sec, 3500, 4000, color=PALETTE["teal"], alpha=0.10)
-    ax.annotate("每达 4000 词元淘汰 500 槽\n并执行后缀 RoPE 坐标平移",
+    ax.annotate("每达 4000 token 淘汰 500 槽\n并执行后缀 RoPE 坐标平移",
                 xy=(450, 3980), xytext=(390, 4850), fontsize=7.7, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
     ax.set_xlim(0, 600)
     ax.set_ylim(0, 10800)
     ax.set_xlabel("连续端侧音视频对话时长（秒）")
-    ax.set_ylabel("常驻 KV Cache 词元槽位数")
+    ax.set_ylabel("常驻 KV Cache token 槽位数")
     ax.set_title("(b) llama.cpp-omni 5-GGUF 双水位滑窗 KV 锯齿控制", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=7.2, frameon=True, facecolor="#FFFFFF")
@@ -3108,7 +3108,7 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax_r.set_ylim(0.0, 26.0)
     ax.set_xlabel("连续扩散噪声时间 $\\tau \\in (0, 1)$")
-    ax.set_ylabel("未掩码词元留存概率 $\\bar{\\alpha}(\\tau)$", color=PALETTE["teal"])
+    ax.set_ylabel("未掩码 token 留存概率 $\\bar{\\alpha}(\\tau)$", color=PALETTE["teal"])
     ax_r.set_ylabel("连续时间 ELBO 损失权重 $w(\\tau)$", color=PALETTE["rust"])
     ax.set_title("(b) 线性 vs. 余弦掩码调度及连续时间 ELBO 权重剖面", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
@@ -3897,7 +3897,7 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     bar_vals = [r_en, r_cs, r_yo]
     bar_cols = [PALETTE["blue"], PALETTE["ochre"], PALETTE["rust"]]
     b_r = ax.bar(xc, bar_vals, width=0.52, color=bar_cols, edgecolor="#222222", lw=0.6,
-                 label="12.5 Hz 音/文词元比（静态 BPE，左轴）")
+                 label="12.5 Hz 音/文 token 比（静态 BPE，左轴）")
     for bar, v in zip(b_r, bar_vals):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 0.12, f"{v:.2f}×", ha="center", fontsize=7.4, color="#111111")
 
@@ -3916,9 +3916,9 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(-0.55, 4.75)
     ax.set_ylim(0, 4.45)
     ax_r2.set_ylim(-2.1, 2.8)
-    ax.set_ylabel("音/文词元长度比（BPE 静态）", color=PALETTE["blue"])
+    ax.set_ylabel("音/文 token 长度比（BPE 静态）", color=PALETTE["blue"])
     ax_r2.set_ylabel("语种判别对数边际（正=正确）", color=PALETTE["teal"])
-    ax.set_title("(c) E18-03 跨语词元比与 LAL 声学语种纠偏", fontsize=9.1, pad=8)
+    ax.set_title("(c) E18-03 跨语 token 比与 LAL 声学语种纠偏", fontsize=9.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r2.get_legend_handles_labels()
@@ -4441,11 +4441,11 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
     ax = axes[0]
     bins = np.linspace(0.2, 3.2, 55)
     ax.hist(np.clip(rho_tok, 0.2, 3.2), bins=bins, density=True, alpha=0.42, color=PALETTE["rust"],
-            edgecolor=PALETTE["rust"], lw=0.6, label=f"词元级 GRPO 比率 $\\rho_t$ ($\\mathrm{{Var}}={var_tok:.3f}$)")
+            edgecolor=PALETTE["rust"], lw=0.6, label=f"token 级 GRPO 比率 $\\rho_t$ ($\\mathrm{{Var}}={var_tok:.3f}$)")
     ax.hist(np.clip(s_gspo, 0.2, 3.2), bins=bins, density=True, alpha=0.65, color=PALETTE["teal"],
             edgecolor="#111111", lw=0.5, label=f"序列级 GSPO 几何均 $s_j$ ($\\mathrm{{Var}}={var_seq:.4f}$)")
     ax.axvspan(0.8, 1.2, color=PALETTE["blue"], alpha=0.09, label="PPO/GRPO 裁剪窗口 [0.8, 1.2]")
-    ax.annotate(f"MoE 路由 15% 词元抖动：\nGSPO 将线性比率方差\n压缩 {var_ratio:.1f}×，根治路由震荡!",
+    ax.annotate(f"MoE 路由 15% token 抖动：\nGSPO 将线性比率方差\n压缩 {var_ratio:.1f}×，根治路由震荡!",
                 xy=(1.05, 8.5), xytext=(1.55, 7.2), fontsize=7.8, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})

@@ -156,11 +156,11 @@ def build_course_cover(lang: str, animated: bool) -> str:
         title = "全模态与实时全双工语音语言模型三步核心机制示意图"
         desc = (
             "顶部三步路径概括全书主线。左上方展示 24 kHz 连续波形与 100 Hz 对数梅尔谱经 "
-            "Split-RVQ 压缩为 12.5 Hz 语义与声学离散词元；左下方展示 Thinker 与 Talker 双流解耦、"
+            "Split-RVQ 压缩为 12.5 Hz 语义与声学离散 token；左下方展示 Thinker 与 Talker 双流解耦、"
             "3D TMRoPE 40 ms 时钟及因果 Code2Wav 流式合成；右侧对比级联管线 1150 ms 与原生全双工 "
             "320 ms 延迟瀑布，并展示回馈词与真实打断的双通道重叠。"
         )
-        step1 = "01 · 连续声波 → 12.5 Hz 离散词元"
+        step1 = "01 · 连续声波 → 12.5 Hz 离散 token"
         step2 = "02 · 多流 Thinker–Talker + 3D TMRoPE"
         step3 = "03 · 原生全双工 320 ms 实时交互"
         s1_x, a1_x, s2_x, a2_x, s3_x = 34, 260, 300, 574, 614

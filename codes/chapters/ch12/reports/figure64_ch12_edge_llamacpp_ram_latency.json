@@ -4,10 +4,10 @@
   "chapter": "ch12",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f",
+  "source_script_sha256": "34975077c975019e8779c0940f03bd47a0483e99b3423c1d93af12856c91a142",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "scripts/make_quant_part2.py": "d99f370e076febb05e1ef0c1296a247054e7b25d083bd07d9e1ad1dd126e1b5f"
+    "scripts/make_quant_part2.py": "34975077c975019e8779c0940f03bd47a0483e99b3423c1d93af12856c91a142"
   },
   "metrics": {
     "edge_systems": [

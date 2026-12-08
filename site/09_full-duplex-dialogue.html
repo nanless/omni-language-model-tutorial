@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -298,7 +298,7 @@ window.MathJax = {
 <li><a href="#sec-9-3">9.3 旗舰全双工神经网络架构深度解剖</a></li>
 <li><a href="#sec-9-3-1">9.3.1 Moshi（arXiv:2410.00037）：锁步双流 RQ-Transformer 与内心独白</a></li>
 <li><a href="#sec-9-3-2">9.3.2 NVIDIA PersonaPlex-7B（arXiv:2602.06053）：混合系统提示、KV 钉住与 440 Hz 哨兵</a></li>
-<li><a href="#sec-9-3-3">9.3.3 [★★ 进阶选读] PersonaPlex KV 钉住与 440 Hz 预填充的五步数学解剖</a></li>
+<li><a href="#sec-9-3-3">9.3.3 [★★ 进阶选读] PersonaPlex KV 钉住与 440 Hz Prefill 的五步数学解剖</a></li>
 <li><a href="#sec-9-3-4">9.3.4 MiniCPM-o 4.5（arXiv:2604.27393）：9B 端侧 Omni-Flow 1 Hz 主动时分复用（TDM）</a></li>
 <li><a href="#sec-9-3-5">9.3.5 SyncLLM、Freeze-Omni、SALMONN-omni 与 NemotronLabs VoiceChat</a></li>
 <li><a href="#sec-9-4">9.4 [★★ 进阶选读] 连续时间马尔可夫轮次风险率与语音活动预测（VAP）</a></li>
@@ -313,7 +313,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -323,7 +323,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -351,11 +351,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -449,8 +449,8 @@ window.MathJax = {
 <li><strong>L0～L3 架构层级（Architectural Hierarchy）</strong>：定位“何时说、何时停”的双工决策到底落在软件栈的哪一层。
    - <strong>L0（外置工程控制层）</strong>：语言模型本身保持纯半双工，全双工体验完全由外挂 VAD、EOT 分类器、回声消除与流式管道清队列拼接而成（如经典 LiveKit / Pipecat 级联智能体）。优点是可观测性强、合规护栏确定，缺点是声学副语言丢失且跨模块跳数多。
    - <strong>L1（隐状态边车预测层）</strong>：冻结或轻调 LLM 主干，在流式音频分块隐状态上挂载专用双工状态预测头，代表为 <strong>Freeze-Omni</strong>（<code>2411.00774</code>）与可插拔模块 <strong>FlexDuo</strong>（<code>2502.13472</code>）。它既保留冻结大模型的文本智商，又把轮次决策推进到模型内部表征层。
-   - <strong>L2（词元级同步双流层）</strong>：用户音频流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ 在同一离散时间时钟 $t$ 上同步输入并自回归联合建模，无需外置 VAD。代表架构包括 <strong>Moshi</strong>（<code>2410.00037</code>）、<strong>PersonaPlex-7B</strong>（<code>2602.06053</code>）、<strong>SyncLLM</strong>（<code>2409.15594</code>）、<strong>OmniFlatten</strong>（<code>2410.17799</code>）与 1 Hz 时分复用 <strong>MiniCPM-o 4.5</strong>（<code>2604.27393</code>）。
-   - <strong>L3（连续共享对话潜状态层）</strong>：绕开离散词元切块与显式状态标签，在连续潜空间中以耦合动力学同时演化双方的声学与意图轨迹。例如 <strong>SALMONN-omni</strong>（<code>2505.17060</code>）的无编解码连续流框架已迈出关键一步，而更广义的连续潜状态对话截至 2026 年底仍属开放研究前沿。</li>
+   - <strong>L2（token 级同步双流层）</strong>：用户音频流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ 在同一离散时间时钟 $t$ 上同步输入并自回归联合建模，无需外置 VAD。代表架构包括 <strong>Moshi</strong>（<code>2410.00037</code>）、<strong>PersonaPlex-7B</strong>（<code>2602.06053</code>）、<strong>SyncLLM</strong>（<code>2409.15594</code>）、<strong>OmniFlatten</strong>（<code>2410.17799</code>）与 1 Hz 时分复用 <strong>MiniCPM-o 4.5</strong>（<code>2604.27393</code>）。
+   - <strong>L3（连续共享对话潜状态层）</strong>：绕开离散 token 切块与显式状态标签，在连续潜空间中以耦合动力学同时演化双方的声学与意图轨迹。例如 <strong>SALMONN-omni</strong>（<code>2505.17060</code>）的无编解码连续流框架已迈出关键一步，而更广义的连续潜状态对话截至 2026 年底仍属开放研究前沿。</li>
 <li><strong>$T \times I \times R$ 交互本体论（Interaction Ontology）</strong>：把每一次交互事件唯一映射为三维元组——<strong>时序关系 $T$</strong>（间隙 gap、无隙衔接 latch、重叠 overlap）、<strong>用户意图 $I$</strong>（抢占话语权、非打断回馈、旁白侧谈、环境杂音）与<strong>系统响应 $R$</strong>（退让交权、流畅续说、发出回馈词、话语修复）。</li>
 <li><strong>五态决策状态机（5-State Decision FSM）</strong>：彻底取代粗糙的 <code>LISTEN / SPEAK</code> 二态切换，显式引入 <strong><code>IDLE</code>（静默空闲）</strong>、<strong><code>LISTEN</code>（倾听用户）</strong>、<strong><code>WAIT</code>（犹豫等待）</strong>、<strong><code>SPEAK</code>（系统独白）</strong> 与 <strong><code>DUAL</code>（双讲重叠）</strong> 五个状态。</li>
 </ol>
@@ -602,7 +602,7 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch09/audio/ch09_10_personaplex_440hz_prefill.wav">ch09_10_personaplex_440hz_prefill.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_10_personaplex_440hz_prefill.wav" src="../codes/chapters/ch09/audio/ch09_10_personaplex_440hz_prefill.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>$-12.580$</td>
 <td>$-16.400$</td>
-<td>左耳 $[0.00, 1.50]\ \mathrm{s}$ 注入 $440\ \mathrm{Hz}$ 纯正弦哨兵锁住预填充，右耳先加载音色提示再清静读角色提示，随后切入 $70\ \mathrm{ms}$ 实时对话（详见 <code>§9.3.2</code>）</td>
+<td>左耳 $[0.00, 1.50]\ \mathrm{s}$ 注入 $440\ \mathrm{Hz}$ 纯正弦哨兵锁住 Prefill，右耳先加载音色提示再清静读角色提示，随后切入 $70\ \mathrm{ms}$ 实时对话（详见 <code>§9.3.2</code>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -779,7 +779,7 @@ window.MathJax = {
 <p>客户端线性 NLMS AEC、Geigel 双讲冻结门控、WebRTC AEC3 冷启动收敛与浏览器 Chromium Bug 687574 的完整推导归口<a href="10_voice-agent-engineering.html#sec-10-3-3">第 10 章 §10.3.3</a>（式 <code>(10-12)</code>）。本章练习 <code>E09-07</code> 与文末立体声示范 <code>ch09_08</code>/<code>ch09_09</code> 重点检验其对轮次自打断环路的消除效果。</p>
 <p>在前端防线之后，生产框架（如 <strong>LiveKit Agents</strong> 与 <strong>Pipecat</strong>）还针对误打断设计了双重软保险：</p>
 <ul>
-<li><strong>LiveKit Agents</strong>：区分 <strong>Adaptive 模式</strong>（用轻量音频分类器在起音头几百毫秒内评估起音陡峭度与韵律，直接在播报中断前过滤回馈词）与 <strong>VAD 模式</strong>；在 VAD 模式下开启误打断超时自动续播机制，检测到疑似人声先短暂暂停播报，若超时内未产出有效 ASR 转写词元，则自动无缝恢复刚才的播报。</li>
+<li><strong>LiveKit Agents</strong>：区分 <strong>Adaptive 模式</strong>（用轻量音频分类器在起音头几百毫秒内评估起音陡峭度与韵律，直接在播报中断前过滤回馈词）与 <strong>VAD 模式</strong>；在 VAD 模式下开启误打断超时自动续播机制，检测到疑似人声先短暂暂停播报，若超时内未产出有效 ASR 转写 token，则自动无缝恢复刚才的播报。</li>
 <li><strong>Pipecat（Daily）</strong>：提供可插拔的 <code>UserTurnStartStrategy</code>（支持接入 Krisp VIVA 打断预测器与 <code>min_words</code> 最小词数守卫）及 <code>pipecat-backchannel</code> 扩展；一旦确认真实打断，向下游广播 <code>InterruptionFrame</code> 清空 TTS 队列并取消在途 LLM 流。</li>
 </ul>
 <p>另一项决定打断后语义连贯性的关键边界是<strong>快于实时合成引发的“幻影上下文”</strong>：当流式合成以 <code>RTF = 0.15</code> 提前数秒算完音频后，用户在途中插话会清空未播缓冲（<code>E09-08</code> 检验了 <code>72.22%</code> 未听词截断账本）。客户端按已播时间戳回滚对话历史——涵盖 OpenAI Realtime <code>conversation.item.truncate</code> 与 Twilio <code>clear</code> + <code>mark</code>——的完整数学建模与浪费比推导归口<a href="10_voice-agent-engineering.html#sec-10-3-2">第 10 章 §10.3.2</a>（式 <code>(10-10)</code>～<code>(10-11)</code>）。</p>
@@ -789,13 +789,13 @@ window.MathJax = {
 <p id="eq-9-8" class="equation-anchor">$$P\!\left(w_t,\, \mathbf{a}^{(\mathrm{sys})}_t \mid \mathcal{H}^{\mathrm{play}}_{\lt t}\right), \qquad \mathcal{H}^{\mathrm{play}}_{\lt t} = \Big\{\big(\mathbf{a}^{(\mathrm{usr})}_{\tau},\; \mathbf{a}^{(\mathrm{play})}_{\tau},\; w_{\tau}\big)\Big\}_{\tau=1}^{t-1} \tag{9-8}$$</p>
 <p>当用户中途打断清空播放缓冲时，$\mathbf{a}^{(\mathrm{play})}_{\tau}$ 精确终止于用户真正听见的最后一帧，未播内容从未进入 $\mathcal{H}^{\mathrm{play}}_{\lt t}$。在专门检验打断锚定的 <strong>AnchorSpeech</strong> 基准（报数、倒计时、拼写中途插话）上，该机制使准确度从 <strong><code>7.8%</code></strong> 跃升至 <strong><code>73.0%</code></strong>（净增 <code>+65.2 pp</code>），领先商业 <code>GPT-Realtime-2.1</code> 超 <code>29</code> 个百分点。</p>
 <h4 id="sec-2">2. 同步语音-语言-动作三通道（DuplexSLA，<code>arXiv:2605.20755</code>）</h4>
-<p>传统原生全双工模型一旦插入外部工具调用便会撕裂语音节奏。<strong>DuplexSLA</strong>（Zhang 等人，2026，<code>arXiv:2605.20755</code>，约 7B 主干）在统一的 <strong><code>160 ms</code></strong> 分块时钟上同步调度三路通道——连续用户音频流、离散助手语音 $\mathbf{s}_t$、内部文本 $\mathbf{w}_t$ 与限速文本动作/工具流 $\mathbf{u}^{\mathrm{act}}_t$（每 <code>160 ms</code> 块至多 <code>10</code> 词元，零外置 VAD），其单块同步发射分布分解为：</p>
+<p>传统原生全双工模型一旦插入外部工具调用便会撕裂语音节奏。<strong>DuplexSLA</strong>（Zhang 等人，2026，<code>arXiv:2605.20755</code>，约 7B 主干）在统一的 <strong><code>160 ms</code></strong> 分块时钟上同步调度三路通道——连续用户音频流、离散助手语音 $\mathbf{s}_t$、内部文本 $\mathbf{w}_t$ 与限速文本动作/工具流 $\mathbf{u}^{\mathrm{act}}_t$（每 <code>160 ms</code> 块至多 <code>10</code> token，零外置 VAD），其单块同步发射分布分解为：</p>
 <p id="eq-9-9" class="equation-anchor">$$p\!\left(\mathbf{s}_t,\, \mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t \mid \mathbf{h}_{\lt t}\right) = p\!\left(\mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t \mid \mathbf{h}_{\lt t}\right)\,p\!\left(\mathbf{s}_t \mid \mathbf{h}_{\lt t},\, \mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t\right) \tag{9-9}$$</p>
 <p>先联合产出极短内部文本与非阻塞工具动作，再以之条件生成当前分块语音，使模型能在“一边自然应答与接纳回馈、一边后台触发工具”间无缝切换。在 <code>DuplexSLA-Bench</code>（<code>2,100</code> 例：1,200 轮次 + 900 话中工具调用）上，其话中工具准确度达 <strong><code>85.56%</code></strong>、平均延迟仅 <strong><code>0.64 s</code></strong>（较级联基线 <code>91.33%</code> @ <code>2.77 s</code> 提速 <strong><code>4.3×</code></strong>），回馈词处理准确度达 <strong><code>98.33%</code></strong>。</p>
 <h4 id="sec-3">3. 免训练运行时动态双工控制（AdaptDuplex，<code>arXiv:2609.29217</code>）</h4>
-<p>静态微调的全双工模型通常被锁死在单一“灵敏 vs. 克制”工作点上。<strong>AdaptDuplex</strong>（Zhou 等人，2026，<code>arXiv:2609.29217</code>）基于开源 <code>Qwen3-Omni</code>，将所有双工行为决策（窗口时长、倾听交权、保持发声、回馈与非阻塞推理触发）显式编码为协议控制词元，从而在推理期直接通过<strong>对数几率偏置（logit bias）</strong>免训练动态调节工作点：</p>
+<p>静态微调的全双工模型通常被锁死在单一“灵敏 vs. 克制”工作点上。<strong>AdaptDuplex</strong>（Zhou 等人，2026，<code>arXiv:2609.29217</code>）基于开源 <code>Qwen3-Omni</code>，将所有双工行为决策（窗口时长、倾听交权、保持发声、回馈与非阻塞推理触发）显式编码为协议控制 token，从而在推理期直接通过<strong>对数几率偏置（logit bias）</strong>免训练动态调节工作点：</p>
 <p id="eq-9-10" class="equation-anchor">$$\tilde{\ell}_t(c) = \ell_t(c) + \lambda_{\mathrm{turn}}\,\mathbb{I}\!\left[c \in \mathcal{C}_{\mathrm{yield}}\right] - \lambda_{\mathrm{hold}}\,\mathbb{I}\!\left[c \in \mathcal{C}_{\mathrm{speak}}\right] \tag{9-10}$$</p>
-<p>其中 $\mathcal{C}_{\mathrm{yield}}$ 与 $\mathcal{C}_{\mathrm{speak}}$ 分别为退让/交权与发声/保持协议词元集合，可调偏置 $\lambda_{\mathrm{turn}}, \lambda_{\mathrm{hold}}$ 无需重训权重即可在延迟与停顿克制帕累托前沿上连续滑行。在 Full-Duplex-Bench v1 打断测试中，AdaptDuplex 取得 <strong><code>0.985</code> TOR</strong> 与 <strong><code>0.131 s</code></strong> 超低打断响应延迟，并在真实中英人声基准 <code>HumDial-FDBench</code> 上取得 <strong><code>69.6</code>～<code>72.9</code></strong> 综合高分。</p>
+<p>其中 $\mathcal{C}_{\mathrm{yield}}$ 与 $\mathcal{C}_{\mathrm{speak}}$ 分别为退让/交权与发声/保持协议 token 集合，可调偏置 $\lambda_{\mathrm{turn}}, \lambda_{\mathrm{hold}}$ 无需重训权重即可在延迟与停顿克制帕累托前沿上连续滑行。在 Full-Duplex-Bench v1 打断测试中，AdaptDuplex 取得 <strong><code>0.985</code> TOR</strong> 与 <strong><code>0.131 s</code></strong> 超低打断响应延迟，并在真实中英人声基准 <code>HumDial-FDBench</code> 上取得 <strong><code>69.6</code>～<code>72.9</code></strong> 综合高分。</p>
 <p>下表给出本节配套的 <strong>Group B 五段双声道立体声试听</strong>（共享导出增益 <code>1.0374</code>，试听前请先调低音量），集中对比回馈穿越、误中止、真打断，以及<a href="10_voice-agent-engineering.html#sec-10-3-3">第 10 章 §10.3.3</a>所剖析的无 AEC 回声死循环与 NLMS AEC 救场效果：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（立体声试听链接（3.20 s，16 kHz，Ch0=User / Ch1=System，共享增益 1.0374） / Ch0 有效电平（dBFS））"><table>
 <thead>
@@ -840,7 +840,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>本节失效边界</strong>：神经自监听（<a class="eq-ref" href="#eq-9-8">式 (9-8)</a>）要求客户端准确回传实际已播帧边界，若声卡驱动隐藏缓冲抖动超 <code>200 ms</code> 仍会出现轻度锚定漂移；运行时对数几率偏置（<a class="eq-ref" href="#eq-9-10">式 (9-10)</a>）过度拉大 $|\lambda|$ 则可能扭曲非控制词元校准度，须限定在离线验证的增益区间内调节。</p>
+<p><strong>本节失效边界</strong>：神经自监听（<a class="eq-ref" href="#eq-9-8">式 (9-8)</a>）要求客户端准确回传实际已播帧边界，若声卡驱动隐藏缓冲抖动超 <code>200 ms</code> 仍会出现轻度锚定漂移；运行时对数几率偏置（<a class="eq-ref" href="#eq-9-10">式 (9-10)</a>）过度拉大 $|\lambda|$ 则可能扭曲非控制 token 校准度，须限定在离线验证的增益区间内调节。</p>
 </blockquote>
 <hr />
 <h2 id="sec-9-3">9.3 旗舰全双工神经网络架构深度解剖</h2>
@@ -871,7 +871,7 @@ window.MathJax = {
 <td><strong>LSLM</strong></td>
 <td>2024（<code>2408.02622</code>）</td>
 <td>L1/L2 通道融合</td>
-<td>流式 SSL 监听编码器 + 词元 TTS 解码器</td>
+<td>流式 SSL 监听编码器 + token TTS 解码器</td>
 <td>全双工建模（FDM）；实验证明 <strong>中层融合（Middle Fusion）</strong> 优于早/晚融合</td>
 <td>支持指令与人声打断及噪声鲁棒性</td>
 <td>代码/演示</td>
@@ -880,7 +880,7 @@ window.MathJax = {
 <td><strong>SyncLLM</strong></td>
 <td>2024（EMNLP 2024，<code>2409.15594</code>）</td>
 <td>L2 同步时钟</td>
-<td>Llama-3-8B + 墙钟同步词元</td>
+<td>Llama-3-8B + 墙钟同步 token</td>
 <td><strong><code>160～240 ms</code> 同步分块前瞻</strong>，同时预测双方未来单元</td>
 <td>原生吸收互联网往返时延（RTT）</td>
 <td>研究开源</td>
@@ -1007,7 +1007,7 @@ window.MathJax = {
 <td>2026（<code>2602.06053</code>）</td>
 <td>L2 双流同步</td>
 <td>Moshi-7B + Mimi <code>12.5 Hz</code> 双流主干</td>
-<td><strong>混合系统提示 + KV 永久钉住 + <code>440 Hz</code> 预填充哨兵</strong></td>
+<td><strong>混合系统提示 + KV 永久钉住 + <code>440 Hz</code> Prefill 哨兵</strong></td>
 <td>平滑轮次延迟 <strong><code>70 ms</code></strong>；零样本音色与角色控制；商用友好许可</td>
 <td>开源</td>
 </tr>
@@ -1042,7 +1042,7 @@ window.MathJax = {
 </table></div>
 <p>在实验 <code>E09-09</code> 中，我们核算了不同全双工层级的端到端语音到语音（V2V）延迟地板：典型 L0 级联管线需经历采集、上行、VAD+EOT、ASR 定稿、LLM 首词、分句缓冲、TTS 首包与下行渲染共 8 跳，总计 <strong><code>785.0 ms</code></strong>（即使叠加激进投机预生成也需 <strong><code>425.0 ms</code></strong>）；L1 边车分块架构可压至约 <strong><code>370.0 ms</code></strong>；而 L2 锁步双流 Moshi 的理论地板仅 <strong><code>160.0 ms</code></strong>（实测约 <strong><code>200.0 ms</code></strong>），相对典型级联管线加速达 <strong><code>3.925×</code></strong>。</p>
 <h3 id="sec-9-3-1">9.3.1 Moshi（<code>arXiv:2410.00037</code>）：锁步双流 RQ-Transformer 与内心独白</h3>
-<p>Kyutai 的 <strong>Moshi</strong> 确立了词元级原生全双工（L2）的经典蓝本。它同时解决了无文本模型 dGSLM 与半双工管线的顽疾，核心依托三根支柱（Mimi 的 Split-RVQ 与蒸馏归口第 3 章，此处聚焦双流对话时钟）：</p>
+<p>Kyutai 的 <strong>Moshi</strong> 确立了 token 级原生全双工（L2）的经典蓝本。它同时解决了无文本模型 dGSLM 与半双工管线的顽疾，核心依托三根支柱（Mimi 的 Split-RVQ 与蒸馏归口第 3 章，此处聚焦双流对话时钟）：</p>
 <ol>
 <li><strong>统一 <code>12.5 Hz</code>（$80\ \mathrm{ms}$）刚性帧时钟</strong>：用户麦克风波形与系统发声波形同步经因果编解码器 Mimi 压缩至 $f_r = 12.5\ \mathrm{Hz}$。每帧占 $80\ \mathrm{ms}$，含 $Q = 8$ 层码本（词表大小 $V_q = 2{,}048$），单路码率为 $12.5 \times 8 \times 11 = 1.1\ \mathrm{kbps}$。</li>
 <li><strong>内心独白（Inner Monologue）时间对齐文本前缀</strong>：在每个 $80\ \mathrm{ms}$ 时间步 $t$，系统额外维护 1 路与自身语音强制对齐的文本子词流 $W_t$（静音或词内续帧填 <code>&lt;PAD&gt;</code>，新词起音前插入 <code>&lt;EPAD&gt;</code>）。先预测 $W_t$ 再生成当前步的系统声学码本，既把大语言模型的事实知识与逻辑推理注入发声过程，又免费副产出一份实时转写字幕。</li>
@@ -1059,12 +1059,12 @@ window.MathJax = {
 <h3 id="sec-9-3-2">9.3.2 NVIDIA PersonaPlex-7B（<code>arXiv:2602.06053</code>）：混合系统提示、KV 钉住与 440 Hz 哨兵</h3>
 <p>原生 Moshi 虽然展示了流畅的双流交互，却存在一道明显商用短板：音色与性格被固定在预训练权重中，无法按业务场景切换客服角色、任务规则或指定说话人音色。NVIDIA 推出的 <strong>PersonaPlex-7B</strong>（<code>personaplex-7b-v1</code>，代码 <code>MIT</code>，权重遵循 NVIDIA Open Model License）沿用 Moshi-7B + Mimi 双流主干，其深度子网配置 <code>dep_q = 16</code>（每步展开 8 路系统与 8 路用户 Mimi 码本微步，推理时仅采样系统侧并教师强制用户侧），靠三项机制解锁了零样本角色与音色定制：</p>
 <ol>
-<li><strong>多流混合系统提示（Hybrid System Prompt）</strong>：记总提示长度为 $S_p = S_v + S_t$。在实时通话开始前的单次预填充（prefill）中，先在系统音频通道写入 $S_v$ 帧目标参考说话人的 Mimi 音色词元（Voice Prompt），紧接着在系统文本通道写入 $S_t$ 帧 <code>&lt;system&gt; ... &lt;/system&gt;</code> 文本角色设定（Text Role Prompt），最后经过分隔边界平滑切入实时双向对话（论文验证了“先音色后文本”与“先文本后音色”顺序等价，先放音色便于预编码音色缓存复用）。</li>
-<li><strong>用户通道注入 <code>440 Hz</code> 纯正弦哨兵</strong>：在预填充音色与文本提示的整个 0 起始索引窗口 $[0, S_p)$（共 $S_v + S_t$ 帧）内，用户音频通道不填静音，而是填入 Mimi 编码的 <strong><code>440 Hz</code> 纯正弦波</strong>。原生 Moshi 在长对话微调后把“用户通道静音”直接关联为“轮到我开口接话的 TRP 信号”，若预填充时在用户侧喂静音，模型会在提示还没读完时就抢先发声；<code>440 Hz</code> 纯正弦波作为分布外声学哨兵，向时间主干发出明确信号——“系统设定加载中，此时保持静默”。</li>
+<li><strong>多流混合系统提示（Hybrid System Prompt）</strong>：记总提示长度为 $S_p = S_v + S_t$。在实时通话开始前的单次 Prefill 中，先在系统音频通道写入 $S_v$ 帧目标参考说话人的 Mimi 音色 token（Voice Prompt），紧接着在系统文本通道写入 $S_t$ 帧 <code>&lt;system&gt; ... &lt;/system&gt;</code> 文本角色设定（Text Role Prompt），最后经过分隔边界平滑切入实时双向对话（论文验证了“先音色后文本”与“先文本后音色”顺序等价，先放音色便于预编码音色缓存复用）。</li>
+<li><strong>用户通道注入 <code>440 Hz</code> 纯正弦哨兵</strong>：在 Prefill 音色与文本提示的整个 0 起始索引窗口 $[0, S_p)$（共 $S_v + S_t$ 帧）内，用户音频通道不填静音，而是填入 Mimi 编码的 <strong><code>440 Hz</code> 纯正弦波</strong>。原生 Moshi 在长对话微调后把“用户通道静音”直接关联为“轮到我开口接话的 TRP 信号”，若 Prefill 时在用户侧喂静音，模型会在提示还没读完时就抢先发声；<code>440 Hz</code> 纯正弦波作为分布外声学哨兵，向时间主干发出明确信号——“系统设定加载中，此时保持静默”。</li>
 <li><strong>KV Cache 永久钉住（KV-Cache Pinning / Attention Sink）</strong>：长对话超过时间主干滑窗容量 $W$ 后，若按先进先出（FIFO）淘汰旧键值，位于序列最前端 $[0, S_p)$ 的音色与角色提示会被冲出缓存，导致聊到几分钟后音色漂移、人设遗忘。PersonaPlex 在滑动更新窗口时将提示区间 $[0, S_p)$ 的键/值状态<strong>永久钉住（pinned）</strong>在 KV Cache 头部，仅对后续对话帧做滑动淘汰，从而在任意长会话中保持音色与角色一致。</li>
 </ol>
 <p>在训练配方上，PersonaPlex 从预训练 Moshi-7B 出发，混合了 <strong>1,217 小时真人全双工电话对话</strong>（Fisher English Corpus 7,303 通对话，叠加静音注入与负偏移扰动以锤炼重叠、回馈与打断）以及 LLM+TTS 合成的多轮角色扮演语料（具体学习率与提示/对话损失权重 <code>[论文未公开]</code>）。在 Full-Duplex-Bench v1 评测中，PersonaPlex-7B 将平滑轮次延迟压至 <strong><code>70 ms</code></strong>（Smooth Turn TOR 达 <strong><code>0.992</code></strong>），打断退让达 <strong><code>1.000</code></strong>，打断后 GPT-4o 语义连贯分从原生 Moshi 的 <code>0.765</code> 跃升至 <strong><code>4.210</code></strong>。</p>
-<h3 id="sec-9-3-3">9.3.3 <code>[★★ 进阶选读]</code> PersonaPlex KV 钉住与 440 Hz 预填充的五步数学解剖</h3>
+<h3 id="sec-9-3-3">9.3.3 <code>[★★ 进阶选读]</code> PersonaPlex KV 钉住与 440 Hz Prefill 的五步数学解剖</h3>
 <p>为了透彻理解 PersonaPlex 这两项“看似朴素、实则决定成败”的底层技巧，下面按五步展开协议给出定量数学剖析。</p>
 <h4 id="h4-第一步-物理与注意力直觉">第一步：物理与注意力直觉</h4>
 <p>在有限容量 $W$ 的滑动注意力窗口里，所有位置共同瓜分总和为 $1$ 的 Softmax 注意力预算。如果提示前缀 $[0, S_p)$ 随时间推进被 FIFO 挤出窗口，查询向量 $\mathbf{q}_t$ 在语义上再想回忆“我是谁、我该用什么嗓音说话”，也找不到对应的键值锚点，注意力质量瞬间归零。而 <code>440 Hz</code> 纯正弦哨兵的物理直觉恰好相反：自然人声是由基频与数十次谐波受共振峰调制而成的宽带频谱，环境静音是近似平坦的低能量白/粉噪，唯有单频正弦波把近乎 $100\%$ 的功率集中在一个极窄频带内，在编解码潜空间中与“静音”和“人声”均形成最大几何分离。</p>
@@ -1085,11 +1085,11 @@ window.MathJax = {
 <p id="eq-9-17" class="equation-anchor">$$\alpha_{\mathrm{prompt}}^{\mathrm{pin}}(t) \approx \frac{S_p \exp(\mu_p)}{S_p \exp(\mu_p) + (W - S_p)\exp(\mu_d)} = \frac{1}{1 + \frac{W - S_p}{S_p}\exp(\mu_d - \mu_p)} > 0 \tag{9-17}$$</p>
 <p>接着剖析 <strong><code>440 Hz</code> 哨兵的频谱分离度</strong>。对用户通道信号 $x^{(\mathrm{usr})}[n]$ 施加汉宁窗做离散傅里叶变换得功率谱 $P(f)$，定义 $440\ \mathrm{Hz}$ 窄带能量集中度 $C_{440}$ 与维纳频谱平坦度（几何均值比算术均值，加微小保护项 $\epsilon > 0$ 防止零功率频点取对数溢出）$\mathrm{SF}$：</p>
 <p id="eq-9-18" class="equation-anchor">$$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln\bigl(P(f) + \epsilon\bigr)\right)}{\frac{1}{F}\sum_{f} P(f) + \epsilon} \tag{9-18}$$</p>
-<p>在实验 <code>E09-12</code> 中，我们实测了三类信号的 $(C_{440}, \mathrm{SF})$ 与预填充期抢话概率：</p>
+<p>在实验 <code>E09-12</code> 中，我们实测了三类信号的 $(C_{440}, \mathrm{SF})$ 与 Prefill 期抢话概率：</p>
 <ul>
 <li><strong>室内低底噪静音</strong>：$C_{440} = 0.00373$、$\mathrm{SF} = 0.57456$（近似白噪平坦），极易骗过全双工主干误以为用户停口，抢话概率高达 <strong><code>0.845765</code></strong>；</li>
 <li><strong>宽带共振峰人声</strong>：$C_{440} = 0.000272$、$\mathrm{SF} = 0.033996$（多谐波宽带分布）；</li>
-<li><strong><code>440 Hz</code> 纯正弦哨兵</strong>：$C_{440} = \mathbf{0.999999}$、$\mathrm{SF} \approx 0.0$，在窄带能量特征上与静音及人声拉开近三个数量级差距，将预填充期抢话概率压低至 <strong><code>0.000611</code></strong>。</li>
+<li><strong><code>440 Hz</code> 纯正弦哨兵</strong>：$C_{440} = \mathbf{0.999999}$、$\mathrm{SF} \approx 0.0$，在窄带能量特征上与静音及人声拉开近三个数量级差距，将 Prefill 期抢话概率压低至 <strong><code>0.000611</code></strong>。</li>
 </ul>
 <p><strong>退化极限自检</strong>：在<a class="eq-ref" href="#eq-9-15">式 (9-15)</a> 中，若令 $S_p = 0$（无提示钉住），则 $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$，精确退化为普通滑动窗；若令 $W \to \infty$（无限上下文缓存），则两集合同样在有限 $t$ 内完全一致，说明 KV 钉住的本质是以可控的固定显存槽位 $S_p$ 换取有界窗口下的长程身份不衰减。</p>
 <h4 id="h4-第四步与第五步-图示导读与失效边界">第四步与第五步：图示导读与失效边界</h4>
@@ -1099,34 +1099,34 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-9-3-4">9.3.4 MiniCPM-o 4.5（<code>arXiv:2604.27393</code>）：9B 端侧 Omni-Flow 1 Hz 主动时分复用（TDM）</h3>
 <p>Moshi 与 PersonaPlex 仅处理双向语音，而当端侧设备（<code>&lt;12 GiB</code> 内存）需要<strong>同时看见实时摄像头画面、听见麦克风人声并随时开口主动搭话</strong>时，传统全模态大模型会陷入严重的<strong>半双工阻塞</strong>：一旦核心 LLM 开始自回归吐字，新到达的视频帧与音频帧只能排队干等 <code>&lt;EOS&gt;</code>。</p>
-<p>OpenBMB 发布的 <strong>MiniCPM-o 4.5</strong>（9B 参数、<code>Apache-2.0</code> 开源）用 <strong>Omni-Flow 时分复用（Time-Division Multiplexing, TDM）</strong> 破解了这一瓶颈。其 9B 紧凑四模块栈将视觉与听觉压缩到极低词元速率：</p>
+<p>OpenBMB 发布的 <strong>MiniCPM-o 4.5</strong>（9B 参数、<code>Apache-2.0</code> 开源）用 <strong>Omni-Flow 时分复用（Time-Division Multiplexing, TDM）</strong> 破解了这一瓶颈。其 9B 紧凑四模块栈将视觉与听觉压缩到极低 token 速率：</p>
 <ul>
-<li><strong>视觉编码器（SigLIP2）</strong>：实时视频帧（如 <code>1 fps</code>）经切片与 Resampler 压缩为每帧仅 <strong><code>64</code> 个视觉词元</strong> $\mathbf{V}_k \in \mathbb{R}^{64 \times d}$；</li>
-<li><strong>音频编码器（Whisper-medium）</strong>：<code>16 kHz</code> 输入转为 <code>50 Hz</code> 特征后经 MLP 做 $5\times$ 时间压缩，仅 <strong><code>10</code> 个音频词元/秒</strong> $\mathbf{A}_k \in \mathbb{R}^{10 \times d}$；</li>
-<li><strong>核心统一主干（Qwen3-8B）</strong>：在单一共享 KV Cache 中交错容纳视觉、听觉、文本与主动控制词元；</li>
+<li><strong>视觉编码器（SigLIP2）</strong>：实时视频帧（如 <code>1 fps</code>）经切片与 Resampler 压缩为每帧仅 <strong><code>64</code> 个视觉 token</strong> $\mathbf{V}_k \in \mathbb{R}^{64 \times d}$；</li>
+<li><strong>音频编码器（Whisper-medium）</strong>：<code>16 kHz</code> 输入转为 <code>50 Hz</code> 特征后经 MLP 做 $5\times$ 时间压缩，仅 <strong><code>10</code> 个音频 token/秒</strong> $\mathbf{A}_k \in \mathbb{R}^{10 \times d}$；</li>
+<li><strong>核心统一主干（Qwen3-8B）</strong>：在单一共享 KV Cache 中交错容纳视觉、听觉、文本与主动控制 token；</li>
 <li><strong>解耦语音解码头（CosyVoice2，<code>~0.3B</code>）</strong>：接收主干隐状态与文本块，以 <strong><code>25 Hz</code> 单码本 FSQ</strong>（$3^8 = 6{,}561$ 词表）经流式条件流匹配梅尔生成与 HiFTNet 声码器异步合成 <code>24 kHz</code> 语音。</li>
 </ul>
-<p><strong>Omni-Flow 1 Hz 主动 TDM 数学机制</strong>：将连续墙钟切分为周期 $\Delta T = 1.0\ \mathrm{s}$ 的宏时间片 $k = 1, 2, \dots$（更细粒度子片毫秒边界 <code>[论文未公开]</code>）。每个时间片先打包当前 <code>1 s</code> 的异步音视频感知包 $\mathbf{I}_k = [\langle\mathrm{vis}\rangle, \mathbf{V}_k, \langle\mathrm{aud}\rangle, \mathbf{A}_k]$（共 $64 + 10 + 2 = 76$ 词元），<strong>无论系统是否正在播报上一片语音，都在时间片边界无阻塞追加到 Qwen3-8B 的 KV Cache</strong>，形成严格交错的统一时间轴：</p>
+<p><strong>Omni-Flow 1 Hz 主动 TDM 数学机制</strong>：将连续墙钟切分为周期 $\Delta T = 1.0\ \mathrm{s}$ 的宏时间片 $k = 1, 2, \dots$（更细粒度子片毫秒边界 <code>[论文未公开]</code>）。每个时间片先打包当前 <code>1 s</code> 的异步音视频感知包 $\mathbf{I}_k = [\langle\mathrm{vis}\rangle, \mathbf{V}_k, \langle\mathrm{aud}\rangle, \mathbf{A}_k]$（共 $64 + 10 + 2 = 76$ token），<strong>无论系统是否正在播报上一片语音，都在时间片边界无阻塞追加到 Qwen3-8B 的 KV Cache</strong>，形成严格交错的统一时间轴：</p>
 <p id="eq-9-19" class="equation-anchor">$$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \mathbf{O}_2,\; \dots,\; \mathbf{I}_k,\; \mathbf{O}_k \,\Big], \qquad g_k \in \big\{\langle\mathrm{SPEAK}\rangle,\; \langle\mathrm{LISTEN}\rangle\big\} \tag{9-19}$$</p>
-<p>在每片 $\mathbf{I}_k$ 之后，Qwen3-8B 首先输出一枚 <strong><code>1 Hz</code> 主动门控词元 $g_k$</strong>：</p>
+<p>在每片 $\mathbf{I}_k$ 之后，Qwen3-8B 首先输出一枚 <strong><code>1 Hz</code> 主动门控 token $g_k$</strong>：</p>
 <ul>
 <li>若 $g_k = \langle\mathrm{LISTEN}\rangle$：$\mathbf{O}_k = [\langle\mathrm{LISTEN}\rangle]$，若当前有在播语音且检测到用户打断则立即停止播放，否则安静继续看和听；</li>
-<li>若 $g_k = \langle\mathrm{SPEAK}\rangle$：Qwen3-8B 迅速生成对应这 <code>1 s</code> 的文本与隐状态块，随即交棒给异步并行的 <code>0.3B</code> CosyVoice2 语音头流式渲染 <code>25</code> 个 FSQ 语音词元，主干立刻腾出手去接收下一秒的感知包 $\mathbf{I}_{k+1}$。</li>
+<li>若 $g_k = \langle\mathrm{SPEAK}\rangle$：Qwen3-8B 迅速生成对应这 <code>1 s</code> 的文本与隐状态块，随即交棒给异步并行的 <code>0.3B</code> CosyVoice2 语音头流式渲染 <code>25</code> 个 FSQ 语音 token，主干立刻腾出手去接收下一秒的感知包 $\mathbf{I}_{k+1}$。</li>
 </ul>
-<p>在实验 <code>E09-13</code> 中，我们追踪了 6 秒视频通话（门控序列 <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code>）：每片固定感知开销为 <strong><code>76</code> 词元</strong>，6 秒累计主干 KV 仅 <strong><code>477</code> 词元</strong>，解耦语音头累计产出 <strong><code>75</code> 个 FSQ 词元</strong>；在 <code>50%</code> 说话占空比下，每分钟持续音视频通话的主干 KV 增长约 <strong><code>4,770</code> 词元/分钟</strong>，配合滑窗 KV 管理（详见第 12 章 <code>llama.cpp-omni</code> 源码剖析）可稳健运行于 <code>&lt;12 GiB</code> 内存的端侧设备。</p>
+<p>在实验 <code>E09-13</code> 中，我们追踪了 6 秒视频通话（门控序列 <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code>）：每片固定感知开销为 <strong><code>76</code> token</strong>，6 秒累计主干 KV 仅 <strong><code>477</code> token</strong>，解耦语音头累计产出 <strong><code>75</code> 个 FSQ token</strong>；在 <code>50%</code> 说话占空比下，每分钟持续音视频通话的主干 KV 增长约 <strong><code>4,770</code> token/分钟</strong>，配合滑窗 KV 管理（详见第 12 章 <code>llama.cpp-omni</code> 源码剖析）可稳健运行于 <code>&lt;12 GiB</code> 内存的端侧设备。</p>
 <figure id="fig-117" class="book-figure"><a class="figure-original" href="../figures/fig117_concept_moshi_minicpm_tdm.png" title="点击查看原尺寸图"><img alt="图117 Moshi 同步双流时钟与 MiniCPM-o 4.5 1 Hz 主动时分复用（TDM）机制对比" src="../figures/fig117_concept_moshi_minicpm_tdm.png" /></a><figcaption>图117 Moshi 同步双流时钟与 MiniCPM-o 4.5 1 Hz 主动时分复用（TDM）机制对比</figcaption></figure>
 <p>对比 <strong><a class="fig-ref" href="#fig-117">图 117</a></strong> 可以一眼看清两种 L2 路线的结构分野：Moshi 用 <code>12.5 Hz</code>（$80\ \mathrm{ms}$）高频细粒度双流锁步换取极致听觉打断响应，但视频帧接入开销高；MiniCPM-o 4.5 用 <code>1 Hz</code> 主动 TDM 与解耦小语音头把音视频三模态打包进单主干 9B 端侧模型，尤其适合“边看屏幕/摄像头边主动提醒”的场景，但宏周期边界也决定了它对超短亚秒级抢话的反应略逊于 <code>80 ms</code> 锁步架构。</p>
 <h3 id="sec-9-3-5">9.3.5 SyncLLM、Freeze-Omni、SALMONN-omni 与 NemotronLabs VoiceChat</h3>
 <p>除上述三大主线外，四款极具针对性的代表模型分别攻克了<strong>广域网 RTT 抖动</strong>、<strong>大语言模型灾难性遗忘</strong>、<strong>离散编解码瓶颈</strong>与<strong>全双工并行工具调用</strong>四大工程难题：</p>
 <ol>
 <li><strong>SyncLLM（<code>arXiv:2409.15594</code>，Meta AI &amp; UW，EMNLP 2024）——墙钟同步分块与 RTT 吸收</strong>：
-   把预训练文本模型 Llama-3-8B 直接改造成全双工对话器，在序列中按固定墙钟节拍 $T_c \in [160, 240]\ \mathrm{ms}$ 插入同步词元，并在 <code>212k</code> 小时合成双工语料 + <code>2k</code> 小时真实通话上训练模型<strong>同时前瞻预测双方未来 $L_a$ 块语音单元</strong>。为保证广域网传输不卡顿，前瞻缓冲预算 $L_a T_c$ 必须覆盖单程网络延迟与服务端单块推理耗时之和：
+   把预训练文本模型 Llama-3-8B 直接改造成全双工对话器，在序列中按固定墙钟节拍 $T_c \in [160, 240]\ \mathrm{ms}$ 插入同步 token，并在 <code>212k</code> 小时合成双工语料 + <code>2k</code> 小时真实通话上训练模型<strong>同时前瞻预测双方未来 $L_a$ 块语音单元</strong>。为保证广域网传输不卡顿，前瞻缓冲预算 $L_a T_c$ 必须覆盖单程网络延迟与服务端单块推理耗时之和：
    <span id="eq-9-20" class="equation-anchor">$$L_a \cdot T_c \ge \frac{\mathrm{RTT}}{2} + T_{\mathrm{infer}} \implies \mathrm{RTT}_{\max} = 2\big(L_a T_c - T_{\mathrm{infer}}\big) \tag{9-20}$$</span>
    在实验 <code>E09-14</code> 中，取 $T_c = 200\ \mathrm{ms}$、$T_{\mathrm{infer}} = 45\ \mathrm{ms}$：当 $L_a = 1$ 时无卡顿最大容忍往返时延为 <strong><code>310.0 ms</code></strong>，若跨洲网络 RTT 升至 <code>420.0 ms</code> 将产生 <strong><code>55.0 ms</code></strong> 欠载停顿；将前瞻增至 $L_a = 2$ 则把无卡顿上限推升至 <strong><code>710.0 ms</code></strong>（代价是交互响应滞后增加 1 块）。</li>
 <li><strong>Freeze-Omni（<code>arXiv:2411.00774</code>，Tencent / VITA-MLLM）——L1 冻结主干边车预测器</strong>：
    端到端微调双流语音常导致基础文本智商大幅退化（“语音税”，第 1 章）。Freeze-Omni 选择把预训练 Qwen2 文本骨干<strong>完全冻结</strong>（$\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L} = \mathbf{0}$），仅训练流式分块语音编码器、基于 TiCodec 的自回归语音解码器以及挂在分块隐状态上的 L1 显式状态分类头（区分继续听、开口说、遇打断停止）。实验 <code>E09-15</code> 验证了该机制在文本主干梯度范数严格为 $0.0$ 的零扰动条件下仍可输出清晰三态决策，在 Full-Duplex-Bench v1 上实现了 <code>3.615/5</code> 的打断后语义连贯分（远超原生 Moshi 的 <code>0.765</code>），代价是分块等待导致平滑轮次延迟偏高（<code>0.953 s</code>）。</li>
 <li><strong>SALMONN-omni（<code>arXiv:2505.17060</code>，ByteDance / 清华，NeurIPS 2025）——无编解码连续流与动态思考切换</strong>：
-   彻底抛弃在 LLM 词表里塞离散音频编解码词元的做法，用连续流式语音编码器与连续流式语音合成器直接桥接 Llama-3-8B，并借助内部动态 <code>thinking</code> 状态控制机制在连续表征流中无缝切换听、想、说三种模式，把轮次管理、回馈词、回声抵消与打断收束到同一套连续潜态循环之中。</li>
+   彻底抛弃在 LLM 词表里塞离散音频编解码 token 的做法，用连续流式语音编码器与连续流式语音合成器直接桥接 Llama-3-8B，并借助内部动态 <code>thinking</code> 状态控制机制在连续表征流中无缝切换听、想、说三种模式，把轮次管理、回馈词、回声抵消与打断收束到同一套连续潜态循环之中。</li>
 <li><strong>NemotronLabs VoiceChat（11B，<code>arXiv:2609.21967</code>，NVIDIA）——独立并行工具调用通道</strong>：
    2024～2025 年原生全双工模型普遍有一个致命软肋：一旦要在时间锁死的音频流里插入 JSON 函数调用语法，发声节奏就会彻底撕裂，导致长时间死寂或格式崩坏。VoiceChat 以流式 Fast Conformer 为前端、混合 Mamba/Transformer 的 <code>Nemotron-Nano-9B</code> 为主干，把输出显式拆为三条<strong>并行专用通道</strong>——增量 RNN-T 用户转写轨、连续声码 TTS 解码轨，以及彼此隔离的<strong>独立工具调用输出通道（Tool-Calling Output Channel）</strong>。当后端查航班或调数据库耗时 $T_{\mathrm{tool}}$ 时，语音轨立刻自然播报垫话（时长 $T_{\mathrm{hold}}$），把原本串行暴露的冷场压低至：
    <span id="eq-9-21" class="equation-anchor">$$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{9-21}$$</span>
@@ -1136,7 +1136,7 @@ window.MathJax = {
    - <strong>音视频同步、同传与线性 SSM</strong>：<strong>MoshiVis</strong>（<code>arXiv:2503.15633</code>）、<strong>Stream-Omni</strong>（<code>arXiv:2506.13642</code>）、<strong>VITA-1.5</strong>（<code>arXiv:2501.01957</code>）与 <strong>Mini-Omni2</strong>（<code>arXiv:2410.11190</code>）把实时视觉观察融入双工对话；Kyutai <strong>Hibiki</strong>（<code>arXiv:2502.03382</code>）以自适应延迟流打通同声传译；<strong>DuplexMamba</strong>（<code>arXiv:2502.11123</code>）以 Mamba 状态空间取代二次方注意力，实现恒定流式内存开销。</li>
 </ol>
 <blockquote>
-<p><strong>关于全双工强化学习对齐的跨章边界提示</strong>：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 <strong>DuplexPO</strong>，<code>arXiv:2607.07148</code>）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 <code>98.7%～100%</code> 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导集中安排在后续章节，此处不重复展开公式（详见<a href="11_pretraining-data-rl.html#sec-11-5">第 11 章 §11.5</a>与<a href="21_appendix-advanced-math.html#sec-21-1">附录 C §21.1</a>）。</p>
+<p><strong>关于全双工强化学习对齐的跨章边界提示</strong>：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 <strong>DuplexPO</strong>，<code>arXiv:2607.07148</code>）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 <code>98.7%～100%</code> 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导集中安排在后续章节，此处不重复展开公式（详见<a href="11_sft-preference-and-audio-rl.html#sec-11-5">第 11 章 §11.5</a>与<a href="21_appendix-advanced-math.html#sec-21-1">附录 C §21.1</a>）。</p>
 </blockquote>
 <hr />
 <h2 id="sec-9-4">9.4 <code>[★★ 进阶选读]</code> 连续时间马尔可夫轮次风险率与语音活动预测（VAP）</h2>
@@ -1409,7 +1409,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <td><strong>FIFO 滑窗双流模型</strong></td>
 <td>极短会话（总帧数 $\lt  W$）</td>
 <td>对话步数跨过滑窗上限 $W$ 后，系统提示注意力质量瞬间归零，音色与人设在后续轮次漂移消失</td>
-<td>采用 PersonaPlex 永久 KV 钉住（<a class="eq-ref" href="#eq-9-15">式 (9-15)</a>）+ 预填充 <code>440 Hz</code> 哨兵</td>
+<td>采用 PersonaPlex 永久 KV 钉住（<a class="eq-ref" href="#eq-9-15">式 (9-15)</a>）+ Prefill <code>440 Hz</code> 哨兵</td>
 </tr>
 <tr>
 <td><strong>无独立通道的原生 S2S 工具调用</strong></td>
@@ -1442,7 +1442,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <tr>
 <td><strong>★ 进阶与前沿延伸练习</strong></td>
 <td><code>E09-11</code>、<code>E09-12</code>、<code>E09-17</code>、<code>E09-18</code></td>
-<td>PersonaPlex KV 永久钉住与 $440\ \mathrm{Hz}$ 预填充哨兵（§9.3.3）、四态 CTMC 轮次风险率 ODE 与 VAP 256 态投影边际守恒及许可合规筛查（§9.4、§9.5）</td>
+<td>PersonaPlex KV 永久钉住与 $440\ \mathrm{Hz}$ Prefill 哨兵（§9.3.3）、四态 CTMC 轮次风险率 ODE 与 VAP 256 态投影边际守恒及许可合规筛查（§9.4、§9.5）</td>
 </tr>
 </tbody>
 </table></div>
@@ -1503,7 +1503,7 @@ $$</p>
 <p>引入语义与韵律闭合信号打破了“低延迟”与“少抢话”的死锁，是现代实时语音代理的标配前端。</p>
 <p><a id="e09-04"></a></p>
 <h4 id="e09-04-heading">E09-04：Deepgram Flux 投机预生成收益与取消算力账本</h4>
-<p>某流式端点检测器在最终确认前 $\Delta_{\mathrm{eager}} = 180.0\ \mathrm{ms}$ 提前发射早期终结事件启动 LLM 投机预生成，已知 LLM 首词元延迟 $T_{\mathrm{TTFT}} = 200.0\ \mathrm{ms}$，若用户继续说话需作废的投机预算为 $12$ 词元（常规单轮回复 $60$ 词元）。</p>
+<p>某流式端点检测器在最终确认前 $\Delta_{\mathrm{eager}} = 180.0\ \mathrm{ms}$ 提前发射早期终结事件启动 LLM 投机预生成，已知 LLM 首 token 延迟 $T_{\mathrm{TTFT}} = 200.0\ \mathrm{ms}$，若用户继续说话需作废的投机预算为 $12$ token（常规单轮回复 $60$ token）。</p>
 <p>请对照<a href="10_voice-agent-engineering.html#sec-10-2-3">第 10 章 §10.2.3 式 (10-6)</a>，取对应关系 $p_{\mathrm{hit}} = 1 - p_{\mathrm{res}}$、$\Delta_{\mathrm{eager}} = T_{\mathrm{lead}}$ 与 $r_{\mathrm{spec}} = N_{\mathrm{spec}}/N_{\mathrm{turn}}$，分别核算命中率 $p_{\mathrm{hit}} = 0.78$ 与 $p_{\mathrm{hit}} = 0.50$ 时的期望延迟节省与额外算力浪费占比。</p>
 <p><strong>参考答案</strong>：单次命中可隐藏的延迟上限为 $\min(180.0, 200.0) = 180.0\ \mathrm{ms}$，单次误判的相对算力损耗为 $12 / 60 = 20.0\%$。代入<a href="10_voice-agent-engineering.html#sec-10-2-3">第 10 章 §10.2.3 式 (10-6)</a> 得：</p>
 <ul>
@@ -1672,15 +1672,15 @@ $$</p>
 <p>只要对话步数超过窗口容量 $W = 64$，FIFO 会把前 $16$ 帧提示彻底逐出缓存，提示注意力瞬间归零，音色与角色余弦相似度塌缩至近零随机噪声。永久 KV 钉住以仅 $16$ 帧的固定槽位开销，将长对话中的提示注意力稳定托举在 $0.27$～$0.32$，人设一致性稳居 $0.86$ 以上。</p>
 <p><a id="e09-12"></a></p>
 <h4 id="e09-12-heading">E09-12：★ PersonaPlex 440 Hz 纯正弦用户哨兵的频谱分离度</h4>
-<p>在 $16\ \mathrm{kHz}$、时长 $0.32\ \mathrm{s}$（种子 $912$）下比较三类预填充期用户通道信号：$440\ \mathrm{Hz}$ 纯正弦哨兵、$-50\ \mathrm{dBFS}$ 室内底噪静音以及含 $130\ \mathrm{Hz}$ 谐波共振峰的宽带人声。按<a class="eq-ref" href="#eq-9-18">式 (9-18)</a> 计算 $440\ \mathrm{Hz}$ 窄带能量集中度 $C_{440}$（$\pm 20\ \mathrm{Hz}$）与维纳谱平坦度 $\mathrm{SF}$，并对比静音与 $440\ \mathrm{Hz}$ 哨兵下的预填充抢话概率。</p>
-<p><strong>参考答案</strong>：三类信号的频谱几何特征与预填充门控表现如下：</p>
+<p>在 $16\ \mathrm{kHz}$、时长 $0.32\ \mathrm{s}$（种子 $912$）下比较三类 Prefill 期用户通道信号：$440\ \mathrm{Hz}$ 纯正弦哨兵、$-50\ \mathrm{dBFS}$ 室内底噪静音以及含 $130\ \mathrm{Hz}$ 谐波共振峰的宽带人声。按<a class="eq-ref" href="#eq-9-18">式 (9-18)</a> 计算 $440\ \mathrm{Hz}$ 窄带能量集中度 $C_{440}$（$\pm 20\ \mathrm{Hz}$）与维纳谱平坦度 $\mathrm{SF}$，并对比静音与 $440\ \mathrm{Hz}$ 哨兵下的 Prefill 抢话概率。</p>
+<p><strong>参考答案</strong>：三类信号的频谱几何特征与 Prefill 门控表现如下：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（通道信号类型 / 集中度）"><table>
 <thead>
 <tr>
 <th scope="col">通道信号类型</th>
 <th scope="col">$440\ \mathrm{Hz}$ 集中度 $C_{440}$</th>
 <th scope="col">维纳谱平坦度 $\mathrm{SF}$</th>
-<th scope="col">预填充期误抢话概率</th>
+<th scope="col">Prefill 期误抢话概率</th>
 </tr>
 </thead>
 <tbody>
@@ -1706,10 +1706,10 @@ $$</p>
 </table></div>
 <p>在全双工预训练分布里，用户通道“静音”强烈暗示对方已经说完（TRP 信号），直接填入静音会诱发高达 $0.845765$ 的过早抢话概率。$440\ \mathrm{Hz}$ 纯正弦凭借近乎 $1.0$ 的极端窄带集中度与零谱平坦度，成为自然对话中绝不会出现的分布外静音哨兵，将误抢话概率压低超千倍至 $0.000611$。</p>
 <p><a id="e09-13"></a></p>
-<h4 id="e09-13-heading">E09-13：MiniCPM-o 4.5 Omni-Flow 1 Hz 主动 TDM 词元与 KV 账本</h4>
-<p>按<a class="eq-ref" href="#eq-9-19">式 (9-19)</a> 核算 MiniCPM-o 4.5 的 $1\ \mathrm{Hz}$ 主动时分复用（TDM）预算：每 $1.0\ \mathrm{s}$ 感知切片含 $64$ 视觉词元、$10$ 音频词元与 $2$ 定界符，后接 $1$ 个门控词元；若门控为 <code>SPEAK</code>，主干追加 $5$ 个文本词元并异步交由解耦 CosyVoice2 产生 $25\ \mathrm{Hz}$ FSQ 语音词元。计算 $6\ \mathrm{s}$ 门控序列 <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code> 下的总 KV 词元、FSQ 词元，以及 $50\%$ 说话占空比下的每分钟 KV 增速。</p>
-<p><strong>参考答案</strong>：每片固定感知开销为 $64 + 10 + 2 = 76$ 词元。在 <code>LISTEN</code> 切片中 LLM 追加 $76 + 1 = 77$ 词元，在 <code>SPEAK</code> 切片中追加 $76 + 1 + 5 = 82$ 词元并触发 $25$ 个 FSQ 语音词元。</p>
-<p>对 6 秒混合序列（$3$ 次 <code>LISTEN</code> 与 $3$ 次 <code>SPEAK</code>）求和，主干累计 KV 词元为 $3\times 77 + 3\times 82 = 477$，异步解耦发声头累计输出 $3\times 25 = 75$ 个 FSQ 词元。在 $50\%$ 说话占空比下，每秒均值增速为 $76 + 1 + 2.5 = 79.5$ 词元，折合每分钟 $4{,}770.0$ 个 KV 词元。</p>
+<h4 id="e09-13-heading">E09-13：MiniCPM-o 4.5 Omni-Flow 1 Hz 主动 TDM token 与 KV 账本</h4>
+<p>按<a class="eq-ref" href="#eq-9-19">式 (9-19)</a> 核算 MiniCPM-o 4.5 的 $1\ \mathrm{Hz}$ 主动时分复用（TDM）预算：每 $1.0\ \mathrm{s}$ 感知切片含 $64$ 视觉 token、$10$ 音频 token 与 $2$ 定界符，后接 $1$ 个门控 token；若门控为 <code>SPEAK</code>，主干追加 $5$ 个文本 token 并异步交由解耦 CosyVoice2 产生 $25\ \mathrm{Hz}$ FSQ 语音 token。计算 $6\ \mathrm{s}$ 门控序列 <code>[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]</code> 下的总 KV token、FSQ token，以及 $50\%$ 说话占空比下的每分钟 KV 增速。</p>
+<p><strong>参考答案</strong>：每片固定感知开销为 $64 + 10 + 2 = 76$ token。在 <code>LISTEN</code> 切片中 LLM 追加 $76 + 1 = 77$ token，在 <code>SPEAK</code> 切片中追加 $76 + 1 + 5 = 82$ token 并触发 $25$ 个 FSQ 语音 token。</p>
+<p>对 6 秒混合序列（$3$ 次 <code>LISTEN</code> 与 $3$ 次 <code>SPEAK</code>）求和，主干累计 KV token 为 $3\times 77 + 3\times 82 = 477$，异步解耦发声头累计输出 $3\times 25 = 75$ 个 FSQ token。在 $50\%$ 说话占空比下，每秒均值增速为 $76 + 1 + 2.5 = 79.5$ token，折合每分钟 $4{,}770.0$ 个 KV token。</p>
 <p>将高帧率声学重建解耦到独立轻量发声头，令端侧 9B 级全模态主干得以长期持续看听而避免上下文迅速爆炸。</p>
 <p><a id="e09-14"></a></p>
 <h4 id="e09-14-heading">E09-14：SyncLLM 同步分块前瞻与广域网 RTT 无卡顿吸收界</h4>
@@ -1839,7 +1839,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

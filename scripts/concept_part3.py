@@ -185,11 +185,11 @@ def make_fig116_concept_l0_l3_duplex_levels() -> Path:
         (3.44, "L1 隐状态边车预测", "复用冻结 LLM 隐层判别",
          "• 边车头读入音频与隐藏态 $h_t$\n• 实时判别「听 / 开口 / 退让」\n• 纯文本骨干推理零退化\n• 延迟：300–500 ms 级",
          "代表：Freeze-Omni / 边车双工", TINTS["blue"], PALETTE["blue"]),
-        (6.52, "L2 词元级双流同步", "共享主干统一建模双通道",
-         "• 用户流 + 系统流锁步或 TDM\n• 轮次切换与回馈词内生于词元\n• 极速打断（80 ms 锁步 / 1 s TDM）\n• 护栏与外部工具需异步旁路",
+        (6.52, "L2 token 级双流同步", "共享主干统一建模双通道",
+         "• 用户流 + 系统流锁步或 TDM\n• 轮次切换与回馈词内生于 token\n• 极速打断（80 ms 锁步 / 1 s TDM）\n• 护栏与外部工具需异步旁路",
          "代表：Moshi / SyncLLM / MiniCPM-o", TINTS["teal"], PALETTE["teal"]),
         (9.60, "L3 连续共享对话潜态", "无显式开关的连续协同场",
-         "• 听、思、说共享连续动力学状态\n• 非词元同步的亚帧级韵律耦合\n• 逼近人类 ~200 ms 预判交叠\n• 现状：开放探索前沿（未商用）",
+         "• 听、思、说共享连续动力学状态\n• 非 token 同步的亚帧级韵律耦合\n• 逼近人类 ~200 ms 预判交叠\n• 现状：开放探索前沿（未商用）",
          "代表：连续潜空间全双工前沿", TINTS["plum"], PALETTE["plum"]),
     ]
 
@@ -349,7 +349,7 @@ def make_fig117_concept_moshi_minicpm_tdm() -> Path:
     draw_box(ax, 0.40, 0.38, 5.68, 1.14,
              "架构特征与 PersonaPlex (arXiv:2602.06053) 增强：\n"
              "• 听觉全双工极速响应：每 80 ms 即可感知打断、笑声与回馈词\n"
-             "• PersonaPlex 将音色提示钉住于 KV 锚点 + 预填充 440 Hz 正弦波防抢话（平滑轮次 70 ms）\n"
+             "• PersonaPlex 将音色提示钉住于 KV 锚点 + Prefill 440 Hz 正弦波防抢话（平滑轮次 70 ms）\n"
              "• 代价：纯音频强项，若直接接入高帧率视觉帧则上下文膨胀极快",
              fc=TINTS["white"], ec=PALETTE["slate"], lw=0.95, fontsize=7.15, ha="left", pad_x=0.12)
 
@@ -602,7 +602,7 @@ def make_fig119_concept_gander_dual_brain() -> Path:
 def make_fig120_concept_bargein_rollback_state() -> Path:
     fig, ax = setup_canvas(
         (12.8, 6.4), (0, 12.8), (0, 6.4),
-        "打断后按已播毫秒回滚上下文（清除幻影词元）与 Chromium Bug 687574 AEC 修复",
+        "打断后按已播毫秒回滚上下文（清除幻影 token）与 Chromium Bug 687574 AEC 修复",
     )
 
     # Top panel (a): Barge-In Played-ms Rollback & Phantom Tokens
@@ -623,7 +623,7 @@ def make_fig120_concept_bargein_rollback_state() -> Path:
     ax.plot(xs_play, ys_play, color=PALETTE["teal"], lw=0.95, alpha=0.8, zorder=4)
 
     draw_box(ax, 5.56, 4.86, 4.78, 0.64, "", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.2, ls="--", rounding=0.07)
-    ax.text(7.95, 5.26, "仅在缓冲区未播出的「幻影词元」\n" + r"1600–4000 ms（占比 $\rho_{\mathrm{phantom}} = 1 - \mathrm{RTF} = 60\%$！）",
+    ax.text(7.95, 5.26, "仅在缓冲区未播出的「幻影 token」\n" + r"1600–4000 ms（占比 $\rho_{\mathrm{phantom}} = 1 - \mathrm{RTF} = 60\%$！）",
             ha="center", va="center", fontsize=7.25, color=PALETTE["ink"], linespacing=1.25, zorder=5)
     xs_ph = np.linspace(5.70, 10.20, 110)
     ys_ph = 4.96 + 0.05 * np.sin(22 * xs_ph) * (0.4 + 0.6 * np.cos(1.9 * xs_ph) ** 2)
@@ -643,7 +643,7 @@ def make_fig120_concept_bargein_rollback_state() -> Path:
         (0.40, "1. 触发打断检测\nEOT / VAD 确认真打断\n记录客户端播放时钟", TINTS["rust"], PALETTE["rust"]),
         (3.48, "2. 清空播音缓冲\nWebRTC 停轨 / Twilio\n发 clear + 核对 mark", TINTS["ochre"], PALETTE["ochre"]),
         (6.56, "3. 精确截断历史\nconversation.item.truncate\n(audio_end_ms = 1600)", TINTS["blue"], PALETTE["blue"]),
-        (9.64, "4. 重置 KV 与续听\n仅保留前 1.6 s 词元\n无缝拼接用户新话轮", TINTS["teal"], PALETTE["teal"]),
+        (9.64, "4. 重置 KV 与续听\n仅保留前 1.6 s token\n无缝拼接用户新话轮", TINTS["teal"], PALETTE["teal"]),
     ]
     for i, (sx, txt, fc, ec) in enumerate(steps):
         draw_box(ax, sx, 3.12, 2.66, 1.08, txt, fc=fc, ec=ec, lw=1.1, fontsize=7.25)
@@ -880,7 +880,7 @@ def make_fig122_concept_five_stage_training() -> Path:
 def make_fig123_concept_audio_rl_taxonomy() -> Path:
     fig, ax = setup_canvas(
         (12.8, 6.1), (0, 12.8), (0, 6.1),
-        "音频强化学习与偏好优化算法全景谱系（离线偏好 vs. 在线 RLVR vs. 可微词元 DiffRO）",
+        "音频强化学习与偏好优化算法全景谱系（离线偏好 vs. 在线 RLVR vs. 可微 token DiffRO）",
     )
 
     # Left column: Offline Preference Family
@@ -922,7 +922,7 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
     draw_box(ax, 4.56, 2.86, 3.82, 0.94,
              "GSPO（群体序列策略优化，arXiv:2507.18071）\n"
              + r"用长度归一化序列几何均值比率 $s_j(\theta)$" + "\n"
-             "根治 MoE 路由切换导致的词元级 RL 震荡",
+             "根治 MoE 路由切换导致的 token 级 RL 震荡",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.15)
     draw_box(ax, 4.56, 1.74, 3.82, 0.94,
              "音频专项增强：DuplexPO & MGRD\n"
@@ -938,16 +938,16 @@ def make_fig123_concept_audio_rl_taxonomy() -> Path:
 
     # Right column: Differentiable Token RL (DiffRO) with dedicated left backprop channel (zero overlap!)
     draw_box(ax, 8.86, 0.24, 3.74, 5.58, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.3, rounding=0.10)
-    draw_box(ax, 9.00, 5.32, 3.46, 0.38, "主干三：可微词元优化 (DiffRO)",
+    draw_box(ax, 9.00, 5.32, 3.46, 0.38, "主干三：可微 token 优化 (DiffRO)",
              fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=8.25, text_color="#FFFFFF", rounding=0.06)
-    ax.text(10.73, 5.10, "直通 Gumbel-Softmax · 梯度直穿离散词元", ha="center", va="center", fontsize=7.25, color=PALETTE["rust"])
+    ax.text(10.73, 5.10, "直通 Gumbel-Softmax · 梯度直穿离散 token", ha="center", va="center", fontsize=7.25, color=PALETTE["rust"])
 
     # Shifted forward flow boxes (x=9.76..12.44) leaving dedicated left gutter x=8.96..9.72
-    draw_box(ax, 9.76, 4.18, 2.68, 0.72, "TTS / Audio LM 输出 logits\n25 Hz 离散语音词元分布",
+    draw_box(ax, 9.76, 4.18, 2.68, 0.72, "TTS / Audio LM 输出 logits\n25 Hz 离散语音 token 分布",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.95, fontsize=7.1)
-    draw_box(ax, 9.76, 3.04, 2.68, 0.80, "直通 Gumbel-Softmax (STE)\n前向：硬离散 One-Hot 词元\n反向：平滑可微软概率梯度",
+    draw_box(ax, 9.76, 3.04, 2.68, 0.80, "直通 Gumbel-Softmax (STE)\n前向：硬离散 One-Hot token\n反向：平滑可微软概率梯度",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.15, fontsize=7.05)
-    draw_box(ax, 9.76, 1.84, 2.68, 0.86, "冻结多任务词元级奖励器\n直接在 25 Hz 词元域评估\nASR 清晰度 / SER / SQA",
+    draw_box(ax, 9.76, 1.84, 2.68, 0.86, "冻结多任务 token 级奖励器\n直接在 25 Hz token 域评估\nASR 清晰度 / SER / SQA",
              fc=TINTS["plum"], ec=PALETTE["plum"], lw=0.95, fontsize=7.05)
 
     draw_arrow(ax, (11.10, 4.14), (11.10, 3.88), color=PALETTE["ink"], lw=1.35)
@@ -1306,7 +1306,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
     draw_box(ax, 4.24, 2.82, 3.64, 0.74,
              "Thread 2 · 流式 TTS Talker\n将文本切片转为离散语音码本\n" + r"单轮耗时 $\approx 140$ ms",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=7.15)
-    draw_box(ax, 4.86, 2.16, 2.40, 0.34, "无锁环形队列 Q2（音频词元）",
+    draw_box(ax, 4.86, 2.16, 2.40, 0.34, "无锁环形队列 Q2（音频 token）",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.9, fontsize=6.9, rounding=0.05)
     draw_box(ax, 4.24, 1.10, 3.64, 0.74,
              "Thread 3 · Token2Wav 声码播放\n因果波形还原并送入声卡\n" + r"单轮耗时 $\approx 110$ ms",
@@ -1338,9 +1338,9 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
              fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=8.1, text_color="#FFFFFF", rounding=0.06, zorder=3)
 
     # Before eviction bar
-    ax.text(8.52, 5.14, "1. 触达高水位（4000 词元）：触发驱逐", ha="left", va="center", fontsize=7.3, color=PALETTE["ink"])
+    ax.text(8.52, 5.14, "1. 触达高水位（4000 token）：触发驱逐", ha="left", va="center", fontsize=7.3, color=PALETTE["ink"])
     draw_box(ax, 8.52, 4.46, 0.82, 0.52, "锚点 Sink\n" + r"$[0, S)$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.8, rounding=0.04, zorder=4)
-    draw_box(ax, 9.38, 4.46, 0.96, 0.52, "最旧窗口\n驱逐 500 词元", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, ls="--", fontsize=6.65, text_color=PALETTE["rust"], rounding=0.04, zorder=4)
+    draw_box(ax, 9.38, 4.46, 0.96, 0.52, "最旧窗口\n驱逐 500 token", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.0, ls="--", fontsize=6.65, text_color=PALETTE["rust"], rounding=0.04, zorder=4)
     draw_box(ax, 10.38, 4.46, 2.04, 0.52, "保留近期后缀历史\n" + r"$[S+500,\, 4000)$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=6.85, rounding=0.04, zorder=4)
 
     # Visual RoPE shift trapezoid + correspondence guides (clean empty corridor y=3.50..4.44, ZERO text collision!)
@@ -1359,7 +1359,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
     draw_box(ax, 8.52, 2.94, 0.82, 0.52, "锚点 Sink\n" + r"$[0, S)$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.8, rounding=0.04, zorder=4)
     draw_box(ax, 9.38, 2.94, 2.04, 0.52, "平移后无缝衔接\n" + r"新坐标 $[S,\, 3500)$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=6.85, rounding=0.04, zorder=4)
     draw_box(ax, 11.46, 2.94, 0.96, 0.52, "腾出空间\n+500 槽", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.0, ls=":", fontsize=6.8, rounding=0.04, zorder=4)
-    ax.text(8.52, 2.74, "2. 回落至低水位（3500 词元）：位置坐标连续无缝", ha="left", va="center", fontsize=7.25, color=PALETTE["teal"])
+    ax.text(8.52, 2.74, "2. 回落至低水位（3500 token）：位置坐标连续无缝", ha="left", va="center", fontsize=7.25, color=PALETTE["teal"])
 
     # Implementation details card
     draw_box(ax, 8.52, 0.38, 3.90, 2.20,

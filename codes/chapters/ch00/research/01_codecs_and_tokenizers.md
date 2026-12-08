@@ -49,7 +49,7 @@ def load_mono_audio(path: str, target_sr: int) -> torch.Tensor:
 | 模型 / Tokenizer | 官方仓库与主论文 | 采样率 / 帧率 | 量化结构（$Q \times V$）与码率 | 流式 / 算法延迟 | 代码许可 | 权重许可 | 上游数据与教师谱系 | 商业生产判定 |
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Mimi** | [kyutai-labs/moshi](https://github.com/kyutai-labs/moshi)<br>`arXiv:2410.00037` | 24 kHz<br>12.5 Hz | Split-RVQ：1 语义 + 7～31 声学<br>$V=2048$；默认 8-cb = **1.10 kbps** | 严格因果<br>**80 ms** 帧（25 Hz 处 250 帧滑窗 = **10 s**） | MIT (Py) /<br>Apache-2.0 (Rust) | **CC-BY-4.0** | WavLM-Large L6 蒸馏；无 NC 数据污染声明 | 商用可用（须署名） |
-| **S3Tokenizer / CosyVoice 3** | [FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>独立封装: [xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`arXiv:2407.05407`, `2412.10117`, `2505.17589` | 16 kHz 入 /<br>24 kHz 出<br>25 Hz | 有监督 SenseVoice 瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，**0.32 kbps** | 块感知因果流匹配<br>~150 ms 首包 | Apache-2.0 | Apache-2.0 | SenseVoice-Large 多语语音表征与多任务监督 | 商用友好 |
+| **S3 Tokenizer / CosyVoice 3** | [FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>独立封装: [xingchensong/S3 Tokenizer](https://github.com/xingchensong/S3 Tokenizer)<br>`arXiv:2407.05407`, `2412.10117`, `2505.17589` | 16 kHz 入 /<br>24 kHz 出<br>25 Hz | 有监督 SenseVoice 瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，**0.32 kbps** | 块感知因果流匹配<br>~150 ms 首包 | Apache-2.0 | Apache-2.0 | SenseVoice-Large 多语语音表征与多任务监督 | 商用友好 |
 | **X-Codec 2.0** | [zhenye234/X-Codec-2.0](https://github.com/zhenye234/X-Codec-2.0)<br>Hub: [HKUSTAudio/xcodec2](https://huggingface.co/HKUSTAudio/xcodec2)<br>`arXiv:2502.04128` | 16 kHz<br>50 Hz | 单层 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$，**0.80 kbps** | 非流式离线<br>(w2v-BERT2 + Vocos) | MIT | **CC-BY-NC-4.0** | 继承多语公开语音与 Emilia 语料 NC 约束 | 仅限学术研究；商用请改选 **NeuCodec** 或洁净重训 |
 | **Qwen-TTS-Tokenizer-12Hz** | [QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)<br>`arXiv:2601.15621`, `2509.17765` | 24 kHz<br>12.5 Hz | 16 层多码本（1 语义 + 15 残差）<br>$V=2048$，**2.20 kbps** + Code2Wav | 严格因果卷积<br>80 ms 帧（~97 ms TTS） | Apache-2.0 | Apache-2.0 | 通义多语语音训练管线；端到端因果解码 | 商用友好 |
 | **FocalCodec / -Stream** | [lucadellalib/focalcodec](https://github.com/lucadellalib/focalcodec)<br>`arXiv:2502.04465`, `2509.16195` | 16 kHz<br>50 / 25 / 12.5 Hz | 单码本二值球面量化 BSQ<br>$V=2^{13}=8192$ / $2^{16}=65536$，**0.16～0.80 kbps** | 离线版 / Stream 因果版<br>**80 ms** 延迟 | Apache-2.0 | Apache-2.0 | WavLM 特征提取与多阶段因果蒸馏 | 商用友好（核查上游 WavLM 依赖） |
@@ -67,8 +67,8 @@ def load_mono_audio(path: str, target_sr: int) -> torch.Tensor:
 | **FlowDec**<br>[facebookresearch/FlowDec](https://github.com/facebookresearch/FlowDec) | `arXiv:2503.01485`（ICLR 2025）；48 kHz 全频带非对抗离散编码 + 少步 CFM 后置滤波 | 核查仓库条款 | 将经典离散编解码与条件流匹配随机后置滤波衔接，高感知保真 |
 | **Higgs Audio v2 Tokenizer**<br>HF: `bosonai/higgs-audio-v2-tokenizer` | [boson-ai/higgs-audio](https://github.com/boson-ai/higgs-audio)；24 kHz、**25 Hz**（步长 960）统一语音+音乐+音效 RVQ | **Boson Higgs Audio 2 社区许可** | 非扩散高速反卷积解码；商业部署须向 Boson AI 确认定制授权 |
 | **FACodec (NaturalSpeech 3)**<br>[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion) | `arXiv:2403.03100`（Microsoft Research）；因子化 VQ 显式解耦内容、韵律、音色与声学细节 | MIT / 研究权重核查 | 通过监督损失与梯度反转实现四属性正交解耦，奠定解耦编码范式 |
-| **LFSC (NVIDIA)**<br>[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo) | `arXiv:2409.12117`；21.5 Hz、1.89 kbps FSQ + 对抗训练低帧率语音编码器 | Apache-2.0 / 视检查点 | 证明低帧率 FSQ 可显著加速语音 LLM 训练与推理收敛 |
-| **SoundStorm / AudioLM** | `arXiv:2305.09636` / `2209.03143`（Google）；MaskGIT 式并行非自回归 RVQ 声学词元生成 | 闭源权重（社区有复现） | 确立“语义+声学分层”与并行掩码解码范式，为 MaskGCT 与离散扩散前身 |
+| **LFSC (NVIDIA)**<br>[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo) | `arXiv:2409.12117`；21.5 Hz、1.89 kbps FSQ + 对抗训练低帧率语音编码器 | Apache-2.0 / 视 checkpoint | 证明低帧率 FSQ 可显著加速语音 LLM 训练与推理收敛 |
+| **SoundStorm / AudioLM** | `arXiv:2305.09636` / `2209.03143`（Google）；MaskGIT 式并行非自回归 RVQ 声学 token 生成 | 闭源权重（社区有复现） | 确立“语义+声学分层”与并行掩码解码范式，为 MaskGCT 与离散扩散前身 |
 | **Stable Audio Open (`Oobleck VAE`)**<br>[Stability-AI/stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) | `arXiv:2407.14358`；44.1 kHz 立体声连续音频 VAE（Oobleck） | MIT / **Stability 社区许可（<1M USD ARR）** | 通用音频与音乐连续潜空间标杆，对应离散 DAC / EnCodec；注意营收门槛 |
 | **ZipCodec**<br>[lucadellalib/zipcodec](https://github.com/lucadellalib/zipcodec) | `arXiv:2609.11642`；16 kHz、**6.25 Hz**（160 ms 因果帧，0.80 kbps）标量球面量化 | Apache-2.0 / Apache-2.0 | 842M 研究型超低帧率编码器，CPU 单路可实时；安装后核对导出类名 |
 | **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325`（12.5 Hz 8-RVQ 1.00 kbps）；`arXiv:2509.02020`（12.5 Hz 16-RVQ 2.20 kbps） | 核查各仓根许可 | `XY-Tokenizer` 缓解语义-声学冲突；`FireRedTTS-2` 因果流式约 140 ms 首包 |
@@ -87,7 +87,7 @@ def load_mono_audio(path: str, target_sr: int) -> torch.Tensor:
 | **音乐 SSL 与跨模态检索** | **MERT**（`2306.00107`）、**MuQ / MuQ-MuLan**（`2501.01108`）、**CLaMP 2**（`2410.13267`）、**CLaMP 3**（`2502.10362`） | `yizhilll/MERT`、`tencent-ailab/MuQ`、`sanderwood/clamp3` | `MERT` 融合声学 RVQ-VAE 与乐理 CQT 双教师；`MuQ` 提供中英音乐-文本对比学习；`CLaMP 3` 打通音频、MIDI、乐谱与多语文本 |
 | **超大规模多语语音 SSL** | **Google USM**（`2303.01037`，2B / 12M h / 300+ 语）、**XLS-R**（`2111.09296`，128 语）、**Meta MMS**（`2305.13516`，1,000+ 语）、**Omnilingual ASR**（`2511.09690`，7B / 1,600+ 语） | `facebookresearch/omnilingual-asr`（**Apache-2.0**）、HF `facebook/mms-*` | 展现 SSL 从千小时英语扩展至千万小时级与上千语种的缩放路径；`Omnilingual ASR` 全量 Apache-2.0 商用可用 |
 | **通用音频 JEPA 与事件迁移** | **Audio-JEPA**（`2507.02915`）、**WavJEPA**（`2509.23238`，原生波形潜空间预测）、**Whisper-AT**（`2307.03183`） | `LudovicTuncay/Audio-JEPA`、`labhamlet/wavjepa`、`YorickHe/Whisper-AT` | `Audio-JEPA`/`WavJEPA` 以潜空间预测规避像素级重建开销；`Whisper-AT` 证实冻结 Whisper 编码器仍保留丰富环境声事件表征 |
-| **音节与发音器官解耦编码** | **Sylber**（`2410.07168`，~4～5 Hz 音节级嵌入）、**SPARC**（`2406.12998`，14 通道 50 Hz 声道运动学编码） | `Berkeley-Speech-Group/sylber`、`cheoljun95/Speech-Articulatory-Coding` | 将语音表征压缩至接近文本词元速率的音节或发音动作维度，衔接第 3 章超低帧率与第 18 章临床语音 |
+| **音节与发音器官解耦编码** | **Sylber**（`2410.07168`，~4～5 Hz 音节级嵌入）、**SPARC**（`2406.12998`，14 通道 50 Hz 声道运动学编码） | `Berkeley-Speech-Group/sylber`、`cheoljun95/Speech-Articulatory-Coding` | 将语音表征压缩至接近文本 token 速率的音节或发音动作维度，衔接第 3 章超低帧率与第 18 章临床语音 |
 
 ---
 
@@ -100,7 +100,7 @@ def load_mono_audio(path: str, target_sr: int) -> torch.Tensor:
 | 编解码器 / 封装接口 | 编码输入波形轴序 | 编码输出离散码轴序 | 码本数 $Q$ 与索引范围 | 解码输出波形轴序 | 帧步长（采样点数） |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Mimi (`moshi` / HF `MimiModel`)** | `(B, 1, T_wav)` | **`(B, Q, T)`** | $Q \in [1, 32]$（默认 8），`0..2047` | `(B, 1, T_wav)` | 1,920 (@24 kHz) |
-| **S3Tokenizer (`CosyVoice 2/3`)** | `(B, T_mel, 128)` 或 16k 波形 | **`(B, T)`**（单流） | $Q = 1$，`0..6560` ($3^8$) | 流匹配+HiFTNet `(B, T_24k)` | 640 (@16 kHz) |
+| **S3 Tokenizer (`CosyVoice 2/3`)** | `(B, T_mel, 128)` 或 16k 波形 | **`(B, T)`**（单流） | $Q = 1$，`0..6560` ($3^8$) | 流匹配+HiFTNet `(B, T_24k)` | 640 (@16 kHz) |
 | **X-Codec 2.0 (`xcodec2`)** | `(B, T_wav)` | **`(B, 1, T)`** 或 `(B, T)` | $Q = 1$，`0..65535`（8D FSQ $4^8$） | `(B, 1, T_wav)` | 320 (@16 kHz) |
 | **Qwen-TTS-Tokenizer-12Hz** | `(B, T_wav)` / 列表封装 | **`(B, T, Q)`**（按帧排列）或 `(T, 16)` | $Q = 16$，`0..2047` | `(B, T_wav)` @24 kHz | 1,920 (@24 kHz) |
 | **FocalCodec / -Stream** | `(B, T_wav)` | **`(B, T)`**（单流 BSQ） | $Q = 1$，`0..8191` / `65535` | `(B, T_wav)` @16 kHz | 320 / 640 / 1,280 |
@@ -202,10 +202,10 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 工程复现中超过一半的听感异常（变调、语速异常、高频刺耳、分块咔哒声或重建 WER 骤升）并非权重损坏，而是以下五类隐蔽契约错配所致：
 
 1. **输入采样率静默错配（16 kHz vs. 24 kHz）**：把 16 kHz 音频直接送入期望 24 kHz 的 Mimi 或 Qwen-TTS-Tokenizer-12Hz 而不重采样，模型会把音频当作加速 1.5 倍的高音调信号处理，导致音素全面崩坏。反过来把 24 kHz 波形喂入期望 16 kHz 的 X-Codec 2.0 或 FocalCodec，则会使共振峰下移至 0.67 倍。
-2. **输入与输出异构采样率**：S3Tokenizer（CosyVoice 2/3）与部分版本 NeuCodec 在编码侧接收 **16 kHz**（匹配 SenseVoice / Wav2Vec2 预训练前端），但在声码解码侧输出 **24 kHz** 波形。计算 PESQ/STOI 时必须把参考真值与重建音频统一重采样到指标规定采样率（宽带 PESQ-WB 强制 16 kHz）。
+2. **输入与输出异构采样率**：S3 Tokenizer（CosyVoice 2/3）与部分版本 NeuCodec 在编码侧接收 **16 kHz**（匹配 SenseVoice / Wav2Vec2 预训练前端），但在声码解码侧输出 **24 kHz** 波形。计算 PESQ/STOI 时必须把参考真值与重建音频统一重采样到指标规定采样率（宽带 PESQ-WB 强制 16 kHz）。
 3. **因果流式分块长度与滑窗时钟基准错配**：Mimi 与 MOSS-Audio-Tokenizer（24 kHz，12.5 Hz）单帧均对应 `1920` 样本；LongCat-Audio-Codec（24 kHz，16.67 Hz）单帧对应 `1440` 样本。分块长度若非步长整数倍，残余零填充会在块边界产生咔哒声。此外，Mimi 的 `encoder_transformer` 运行在 **25 Hz**（位于步长 2 下采样之前），其 `250` 帧滑窗对应 **`10.0 s`** 而非 20 s；EnCodec 的 24 kHz 编码器步长为 `(2, 4, 5, 8)`（解码器逆序），且 48 kHz 立体声版为**非因果**模式。
-4. **Mimi 变码本截断口径漂移**：Mimi 单个检查点可在推理期自由指定 `num_quantizers` 为 `6`（0.83 kbps）、`8`（1.10 kbps）或 `16`（2.20 kbps）。在评测脚本中须显式打印实际激活码本数与换算码率，防止把 6 码本配置拿去和 2.20 kbps 竞品直接比拼 PESQ。
-5. **HTK 与 Slaney 梅尔前端混用**：当自训声码器或提取 S3Tokenizer 的 128 维 Log-Mel 时，若前端默认 `librosa`（Slaney 等面积归一化）而推理改用等峰高 HTK 滤波器，高频通道将出现超过 10 dB 的能量倾斜（详见正文第 2 章图 9）。
+4. **Mimi 变码本截断口径漂移**：Mimi 单个 checkpoint 可在推理期自由指定 `num_quantizers` 为 `6`（0.83 kbps）、`8`（1.10 kbps）或 `16`（2.20 kbps）。在评测脚本中须显式打印实际激活码本数与换算码率，防止把 6 码本配置拿去和 2.20 kbps 竞品直接比拼 PESQ。
+5. **HTK 与 Slaney 梅尔前端混用**：当自训声码器或提取 S3 Tokenizer 的 128 维 Log-Mel 时，若前端默认 `librosa`（Slaney 等面积归一化）而推理改用等峰高 HTK 滤波器，高频通道将出现超过 10 dB 的能量倾斜（详见正文第 2 章图 9）。
 
 ---
 
@@ -250,16 +250,16 @@ with torch.no_grad():
         sf.write(f"out_mimi_q{n_q}.wav", recon, 24000)
 ```
 
-### 5.2 S3Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）
+### 5.2 S3 Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）
 
-- **官方仓库**：[`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) · 独立轻量封装：[`xingchensong/S3Tokenizer`](https://github.com/xingchensong/S3Tokenizer)（Apache-2.0）
+- **官方仓库**：[`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) · 独立轻量封装：[`xingchensong/S3 Tokenizer`](https://github.com/xingchensong/S3 Tokenizer)（Apache-2.0）
 - **关键结构与版本演进**：`v1` 采用 50/25 Hz 单码本 VQ（$V=4096$）；`v2` 在 SenseVoice-Large 内部插入 8D FSQ（$L=[3]^8 \implies V=6561$，25 Hz）；`v3`（CosyVoice 3）沿用 25 Hz 8D FSQ 并扩展多任务监督，由块感知因果 OT-CFM + HiFTNet 解码为 24 kHz 语音。
 
 ```bash
 git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice
 pip install -r requirements.txt
-# 仅提取 25 Hz S3Tokenizer v2/v3 词元时，也可在隔离环境中安装社区独立封装 s3tokenizer
+# 仅提取 25 Hz S3 Tokenizer v2/v3 token 时，也可在隔离环境中安装社区独立封装 s3tokenizer
 ```
 
 ```python
@@ -270,14 +270,14 @@ import torch
 sys.path.append("third_party/Matcha-TTS")
 from cosyvoice.cli.cosyvoice import CosyVoice2  # CosyVoice 3 沿用同族前端提取接口
 
-# 16 kHz 输入特征提取 -> 25 Hz 单流离散语义词元 (B, T)
+# 16 kHz 输入特征提取 -> 25 Hz 单流离散语义 token (B, T)
 model_dir = "pretrained_models/CosyVoice2-0.5B"
 cosy = CosyVoice2(model_dir, load_jit=False, load_trt=False, fp16=torch.cuda.is_available())
 
 prompt_16k = load_mono_audio("sample.wav", target_sr=16000).squeeze(0)  # (1, T_16k)
 speech_token, token_len = cosy.frontend._extract_speech_token(prompt_16k)
-print(f"[S3Tokenizer] codes={tuple(speech_token.shape)}, vocab<=6561, rate≈25 Hz")
-# 注：S3Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
+print(f"[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab<=6561, rate≈25 Hz")
+# 注：S3 Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
 ```
 
 ### 5.3 X-Codec 2.0（50 Hz 单码本 65,536 词表 FSQ）
@@ -364,7 +364,7 @@ sf.write("out_focalcodec.wav", recon, 16000)
 ### 5.6 MOSS-Audio-Tokenizer（12.5 Hz 无卷积纯因果 Transformer，Apache-2.0）
 
 - **官方仓库**：[`OpenMOSS/MOSS-Audio-Tokenizer`](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer) · 论文：`arXiv:2602.10934`（OpenMOSS / 复旦大学）
-- **关键结构**：采用无卷积均质严格因果 Transformer（CAT），从零在 300 万小时语音、音效与音乐上联合预训练。输出 12.5 Hz、32 层因子化 RVQ（$V=1024$/层），推理期可按需截断码本层数以在 **0.125～4.0 kbps** 间平滑切换，提供 v1（1.6B 24 kHz 单声道）、v2（2B 48 kHz 立体声）与 Nano（~20～22M）检查点，全量 Apache-2.0 商用可用。
+- **关键结构**：采用无卷积均质严格因果 Transformer（CAT），从零在 300 万小时语音、音效与音乐上联合预训练。输出 12.5 Hz、32 层因子化 RVQ（$V=1024$/层），推理期可按需截断码本层数以在 **0.125～4.0 kbps** 间平滑切换，提供 v1（1.6B 24 kHz 单声道）、v2（2B 48 kHz 立体声）与 Nano（~20～22M）checkpoint，全量 Apache-2.0 商用可用。
 
 ```bash
 pip install "torch>=2.4" "torchaudio>=2.4" "transformers>=4.49" "accelerate" "soundfile"
@@ -463,7 +463,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 选型时建议按业务硬约束由上至下逐条筛查，而非盲目追逐单一论文最高分：
 
 - **需要严格全双工低延迟与端到端因果直解**：首选 **MOSS-Audio-Tokenizer**（Apache-2.0，12.5 Hz 无卷积纯因果，统一语音+音效+音乐且可变码率）、**Qwen-TTS-Tokenizer-12Hz**（Apache-2.0，2.20 kbps，97 ms TTS 首包）、**LongCat-Audio-Codec**（MIT，16.67 Hz，~100 ms）或 **Mimi**（CC-BY-4.0，80 ms 帧，1.10 kbps）。
-- **需要单码本平坦词表直接接入标准文本 LLM**：商业合规优先 **NeuCodec**（Apache-2.0，8D FSQ `[4]*8`，零 NC 数据污染）、**S3Tokenizer / CosyVoice 3**（Apache-2.0，配合因果流匹配）或 **FocalCodec**（Apache-2.0）；纯学术复现 LLaSA 体系可选 **X-Codec 2.0**（权重 CC-BY-NC-4.0）。
+- **需要单码本平坦词表直接接入标准文本 LLM**：商业合规优先 **NeuCodec**（Apache-2.0，8D FSQ `[4]*8`，零 NC 数据污染）、**S3 Tokenizer / CosyVoice 3**（Apache-2.0，配合因果流匹配）或 **FocalCodec**（Apache-2.0）；纯学术复现 LLaSA 体系可选 **X-Codec 2.0**（权重 CC-BY-NC-4.0）。
 - **需要同时编码音乐、多声部歌声、复杂音效或走连续潜空间**：可选 **MOSS-Audio-Tokenizer v2 (48 kHz)**、**DAC (44.1 kHz)**、**FlowDec (48 kHz)**、**MingTok-Audio (50 Hz 因果连续 VAE)** 或 **Stable Audio Open Oobleck VAE (44.1 kHz 立体声)**（注意营收许可边界）。
 
 ---

@@ -792,7 +792,7 @@ def make_fig06_ch01_rate_mismatch_ladder() -> Path:
         ("变帧率 VFR (FlexiCodec)", 4.5, PALETTE["rust"]),
         ("超低帧率 (Zip/TaDiCodec)", 6.25, PALETTE["ochre"]),
         ("主流流式 (Mimi/Qwen3)", 12.5, PALETTE["teal"]),
-        ("语义 Codec (S3Tokenizer)", 25.0, PALETTE["teal"]),
+        ("语义 Codec (S3 Tokenizer)", 25.0, PALETTE["teal"]),
         ("语音 SSL (HuBERT/Whisper)", 50.0, PALETTE["blue"]),
         ("Log-Mel 谱 (10 ms 帧移)", 100.0, PALETTE["blue"]),
         ("展平 8-RVQ (EnCodec 75 Hz)", 600.0, PALETTE["plum"]),
@@ -821,7 +821,7 @@ def make_fig06_ch01_rate_mismatch_ladder() -> Path:
         (5.0, 200.0, "U-Codec\n5 Hz (200 ms)", PALETTE["rust"], (12, 16)),
         (6.25, 160.0, "ZipCodec / TaDiCodec\n6.25 Hz (160 ms)", PALETTE["ochre"], (14, 12)),
         (12.5, 80.0, "2025–2026 流式甜点\nMimi / Qwen3-Omni (80 ms)", PALETTE["teal"], (16, 26)),
-        (25.0, 40.0, "S3Tokenizer / Qwen2.5\n25 Hz (40 ms)", PALETTE["blue"], (-118, -14)),
+        (25.0, 40.0, "S3 Tokenizer / Qwen2.5\n25 Hz (40 ms)", PALETTE["blue"], (-118, -14)),
         (50.0, 20.0, "HuBERT / Whisper\n50 Hz (20 ms)", PALETTE["plum"], (-44, 52)),
         (75.0, 13.33, "EnCodec\n75 Hz", PALETTE["slate"], (-16, 20)),
     ]
@@ -884,7 +884,7 @@ def make_fig07_ch01_context_token_explosion() -> Path:
     ax.set_ylim(25, 4.5e6)
     ax.set_xlabel("音频时长（分钟，对数刻度）")
     ax.set_ylabel(r"输入序列长度 $L$（tokens，对数刻度）")
-    ax.set_title("(a) 不同表示下的上下文词元爆炸曲线", fontsize=10.3, pad=8)
+    ax.set_title("(a) 不同表示下的上下文 token 爆炸曲线", fontsize=10.3, pad=8)
     ax.grid(True, which="major")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2, fontsize=8.0, frameon=True)
 
@@ -1287,8 +1287,8 @@ def make_fig12_ch02_projector_compression() -> Path:
     for b, val in zip(bars, tok_min[::-1]):
         ax.text(val + 60, b.get_y() + b.get_height() / 2, f"{val:,.0f} tok/min", va="center", fontsize=8.4)
     ax.set_xlim(0, 4150)
-    ax.set_xlabel("每分钟送入 LLM 的音频词元数（tokens / 60 s）")
-    ax.set_title("(a) 五类跨模态投影器的词元压缩率", fontsize=10.3, pad=8)
+    ax.set_xlabel("每分钟送入 LLM 的音频 token 数（tokens / 60 s）")
+    ax.set_title("(a) 五类跨模态投影器的 token 压缩率", fontsize=10.3, pad=8)
     ax.grid(True, axis="x")
 
     ax = axes[1]
@@ -1347,7 +1347,7 @@ def make_fig13_ch02_audio_encoder_rates() -> Path:
     ax.set_yticklabels([e[0] for e in encoders], fontsize=8.8)
     ax.set_xlim(0, 74)
     ax.set_ylim(-0.65, 10.45)
-    ax.set_xlabel("帧率 / 词元速率（Hz）")
+    ax.set_xlabel("帧率 / token 速率（Hz）")
     ax.set_title("主流语音与通用音频编码器的原生速率 vs. LLM 接口速率（官方论文配置）", fontsize=10.5, pad=8)
     ax.grid(True, axis="x")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=8.6, frameon=True)
@@ -1508,7 +1508,7 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
             label="EMA + 死码重启 (Dead-Code Reset)")
     ax.plot(steps, util_van, color=PALETTE["rust"], marker="x", markevery=4, linestyle=":", linewidth=2.2,
             label="朴素 VQ-VAE（严重码本坍塌）")
-    ax.set_xlabel(r"训练迭代步（$V = 64$, 批大小 512）")
+    ax.set_xlabel(r"训练迭代步（$V = 64$, batch size 512）")
     ax.set_ylabel("活跃码字利用率（%）")
     ax.set_ylim(0, 112)
     ax.set_title("(a) 活跃码本利用率演化：坍塌 vs. 修复 vs. FSQ", fontsize=10.3, pad=8)
@@ -1644,7 +1644,7 @@ def make_fig17_ch03_mimi_three_bitrates() -> Path:
     ax2 = ax.twinx()
     cols = [PALETTE["slate"], PALETTE["blue"], PALETTE["teal"], PALETTE["ochre"]]
     bars = ax.bar(x, tok_s, width=0.50, color=cols, alpha=0.82, edgecolor="#222222", linewidth=0.7,
-                  label="词元速率 (tok/s @ 12.5 Hz)")
+                  label="token 速率 (tok/s @ 12.5 Hz)")
     ax2.plot(x, stoi, color=PALETTE["rust"], marker="D", linewidth=2.2, markersize=7, zorder=6,
              label="STOI 可懂度 (0～1)")
     for b, t in zip(bars, tok_s):
@@ -1658,9 +1658,9 @@ def make_fig17_ch03_mimi_three_bitrates() -> Path:
     ax.set_xticklabels(configs, fontsize=8.4)
     ax.set_ylim(0, 270)
     ax2.set_ylim(0.84, 1.005)
-    ax.set_ylabel("离散词元总速率（tok/s）")
+    ax.set_ylabel("离散 token 总速率（tok/s）")
     ax2.set_ylabel("短时客观可懂度 STOI", color=PALETTE["rust"])
-    ax.set_title("(b) 同口径对照：截断码本同步改变码率与词元量", fontsize=10.2, pad=8)
+    ax.set_title("(b) 同口径对照：截断码本同步改变码率与 token 量", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
     h1, lb1 = ax.get_legend_handles_labels()
     h2, lb2 = ax2.get_legend_handles_labels()
@@ -1786,7 +1786,7 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
             label=r"ODE / 声码计算 $L_{\mathrm{compute}}$")
 
     totals = l_frame + l_look + l_comp
-    tags = ["97 ms (TTS)", "160 ms 理论 / 200 ms 实测", "≈150 ms (TTS)", "≈1040 ms (48 词元窗)"]
+    tags = ["97 ms (TTS)", "160 ms 理论 / 200 ms 实测", "≈150 ms (TTS)", "≈1040 ms (48 token 窗)"]
     for yi, tot, tag in zip(y, totals, tags):
         ax.text(tot + 18, yi, tag, va="center", fontsize=8.2, color="#1C1E21")
 
@@ -1943,7 +1943,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.scatter(vid2_t, np.full_like(vid2_t, 1.0, dtype=float), marker="s", s=54, color=PALETTE["rust"], edgecolor="#111111",
                label=r"2 fps 视频帧 ($\Delta p_t \approx 12.5$, 共用 $p_t$)")
     ax.scatter(txt_t, np.full_like(txt_t, 0.0, dtype=float), marker="^", s=34, color=PALETTE["plum"],
-               label=r"交错文本词元 ($p_t=p_h=p_w$)")
+               label=r"交错文本 token ($p_t=p_h=p_w$)")
     for vt in vid2_t:
         ax.axvline(vt, color=PALETTE["rust"], linestyle=":", linewidth=0.7, alpha=0.55)
 
@@ -2555,8 +2555,8 @@ def make_fig28_ch05_post_asr_stabilizer() -> Path:
                 fontsize=8.2, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    ax.set_xlabel(r"ASR 输出词元置信度区间 $\hat{p}$")
-    ax.set_ylabel("经验词元正确率")
+    ax.set_xlabel(r"ASR 输出 token 置信度区间 $\hat{p}$")
+    ax.set_ylabel("经验 token 正确率")
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.04)
     ax.set_title("(b) 噪声语音识别过自信与置信度校准可靠性曲线", fontsize=10.1, pad=8)
@@ -2682,7 +2682,7 @@ def make_fig30_ch06_ar_tts_entropy_loop() -> Path:
                 fontsize=8.3, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    ax.set_xlabel(r"自回归语音词元解码步 $t$")
+    ax.set_xlabel(r"自回归语音 token 解码步 $t$")
     ax.set_ylabel(r"单步预测分布香农熵 $H(p_t)$（nats）")
     ax.set_xlim(1, 120)
     ax.set_ylim(0.0, 3.30)
@@ -3357,8 +3357,8 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
     ax.fill_between(t_gen, attn_stt * 100, attn_att * 100, color=PALETTE["teal"], alpha=0.10)
     ax.axhline(10.0, color="#555555", linestyle=":", linewidth=1.1)
     ax.text(588, 12.6, "声学证据失效阈值 (<10% 注意力质量)", ha="right", fontsize=8.0, color=PALETTE["slate"])
-    ax.set_xlabel("已生成思维链词元步数")
-    ax.set_ylabel("分配给音频前缀词元的注意力占比（%）")
+    ax.set_xlabel("已生成思维链 token 步数")
+    ax.set_ylabel("分配给音频前缀 token 的注意力占比（%）")
     ax.set_xlim(0, 600)
     ax.set_ylim(0, 94)
     ax.set_title("(b) 长思维链中音频注意力稀释机理（解析模型）", fontsize=10.1, pad=8)

@@ -147,7 +147,7 @@
       <h2 id="viz-h" style="margin:0" data-i18n="step3">03 / 交互式多流调度网格与 3D TMRoPE 时钟视图</h2>
       <span id="stepBadge" class="badge">Step 4 / 11</span>
     </div>
-    <p id="vizSubtitle" class="sub" data-i18n="vizDesc">下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：蓝色/青色格为已发射历史词元，砖红色边框为当前自回归步，虚线箭头表示同帧码本的因果依赖关系。</p>
+    <p id="vizSubtitle" class="sub" data-i18n="vizDesc">下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：蓝色/青色格为已发射历史 token，砖红色边框为当前自回归步，虚线箭头表示同帧码本的因果依赖关系。</p>
     <div class="viz-wrap">
       <div class="canvas-scroll">
         <canvas id="gridCanvas" width="900" height="275" role="img" aria-labelledby="viz-h"></canvas>
@@ -314,7 +314,7 @@ const Lab2 = (function () {
       mKv: "KV Cache (BF16)",
       mFlops: "注意力倍率 O(S²)",
       step3: "03 / 交互式多流调度网格与 3D TMRoPE 时钟视图",
-      vizDesc: "下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：蓝色/青色格为已发射历史词元，砖红色边框为当前自回归步，虚线箭头表示同帧码本的因果依赖关系。",
+      vizDesc: "下方展示 8 帧 × 4 码本（或 4 秒 12.5 Hz + 2 fps TMRoPE）交互窗口：蓝色/青色格为已发射历史 token，砖红色边框为当前自回归步，虚线箭头表示同帧码本的因果依赖关系。",
       c30Title: "30 s 基准（当前模式）",
       c600Title: "10 min 扩展（当前模式）",
       cCeTitle: "反例对比：75 Hz × 8 展平 (10 min)",
@@ -675,7 +675,7 @@ const Lab2 = (function () {
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `Qwen3-Omni 3D TMRoPE 将 12.5 Hz 音频与 2 fps 视频锚定在同一 40 ms 物理时钟 p_t = ⌊τ/40 ms⌋ 上（2 秒交错分块），Thinker+Talker+Code2Wav 冷启首包延迟仅 234 ms，${durEff} s 视听总词元 ${m.steps.toLocaleString()}（KV ${fmtMem(m.kvMiB)}）。`
+        ? `Qwen3-Omni 3D TMRoPE 将 12.5 Hz 音频与 2 fps 视频锚定在同一 40 ms 物理时钟 p_t = ⌊τ/40 ms⌋ 上（2 秒交错分块），Thinker+Talker+Code2Wav 冷启首包延迟仅 234 ms，${durEff} s 视听总 token ${m.steps.toLocaleString()}（KV ${fmtMem(m.kvMiB)}）。`
         : `Qwen3-Omni 3D TMRoPE anchors 12.5 Hz audio and 2 fps video onto a shared 40 ms physical clock p_t = ⌊τ/40 ms⌋ in 2 s interleaved chunks, reaching 234 ms cold-start latency with ${m.steps.toLocaleString()} multimodal tokens (${fmtMem(m.kvMiB)} KV) over ${durEff} s.`;
     }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -310,8 +310,8 @@ window.MathJax = {
 <li><a href="18_multilingual-clinical-bioacoustics.html" class="active">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
 <ul class="toc-sub">
 <li><a href="#sec-18-1">18.1 [Track B 核心必读延伸] 域偏移轴一：声调语言基频坍塌、语码转换与超多语种扩展</a></li>
-<li><a href="#sec-18-1-1">18.1.1 物理与信息论直觉：为何英语中心离散分词器会抹平词汇声调</a></li>
-<li><a href="#sec-18-1-2">18.1.2 极小手算玩具例：四声半音轨迹、粗量化坍塌与语码转换词元膨胀</a></li>
+<li><a href="#sec-18-1-1">18.1.1 物理与信息论直觉：为何英语中心离散 Tokenizer 会抹平词汇声调</a></li>
+<li><a href="#sec-18-1-2">18.1.2 极小手算玩具例：四声半音轨迹、粗量化坍塌与语码转换 token 膨胀</a></li>
 <li><a href="#sec-18-1-3">18.1.3 零跳步数学推导：声调失真分解、ToneUnit FSQ 与语码转换对齐</a></li>
 <li><a href="#sec-18-1-4">18.1.4 多语种、区域方言与语码转换前沿版图</a></li>
 <li><a href="#sec-18-1-5">18.1.5 失效边界</a></li>
@@ -359,11 +359,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -380,15 +380,15 @@ window.MathJax = {
     </nav>
     <div class="content">
       <h1>第 18 章 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</h1>
-<p>翻完前十七章，你已经亲手搭建了一套从波形前端、离散语音分词器、多流全模态主干到全双工 Voice Agent、空间阵列与安全水印的完整技术栈。然而，绝大多数主流语音与音频语言模型在设计之初，都隐含着五条几乎不被明言的“温室假设”：输入是<strong>英语或标准单语</strong>、说话人是<strong>声带与构音正常的流利成年人</strong>、信息载体是<strong>空气传播的可听语音</strong>、有效频率被温和地限制在 <strong>$80\ \mathrm{Hz}\sim 8\ \mathrm{kHz}$</strong>、且训练与测试录音来自<strong>分布一致的消费级麦克风</strong>。</p>
-<p>一旦系统离开洁净评测集，走入真实的多语社区、无障碍辅助界面、医院听诊室、神经假体实验室、热带雨林声景或轰鸣的工厂车间，这五条假设便会同时崩塌。本章作为全书前沿扩展专题的收官篇，并不把这些场景拼凑成四段互不关联的综述，而是将它们统一收束在一条清晰的信号与表征主线之下——<strong>打破洁净成人语音分词器归纳偏置的四条正交域偏移轴</strong>。</p>
+<p>翻完前十七章，你已经亲手搭建了一套从波形前端、离散语音 Tokenizer、多流全模态主干到全双工 Voice Agent、空间阵列与安全水印的完整技术栈。然而，绝大多数主流语音与音频语言模型在设计之初，都隐含着五条几乎不被明言的“温室假设”：输入是<strong>英语或标准单语</strong>、说话人是<strong>声带与构音正常的流利成年人</strong>、信息载体是<strong>空气传播的可听语音</strong>、有效频率被温和地限制在 <strong>$80\ \mathrm{Hz}\sim 8\ \mathrm{kHz}$</strong>、且训练与测试录音来自<strong>分布一致的消费级麦克风</strong>。</p>
+<p>一旦系统离开洁净评测集，走入真实的多语社区、无障碍辅助界面、医院听诊室、神经假体实验室、热带雨林声景或轰鸣的工厂车间，这五条假设便会同时崩塌。本章作为全书前沿扩展专题的收官篇，并不把这些场景拼凑成四段互不关联的综述，而是将它们统一收束在一条清晰的信号与表征主线之下——<strong>打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴</strong>。</p>
 <ul>
 <li><strong>域偏移轴一（语言与超音段偏移）</strong>：全球逾六成语言依靠基频 $f_0$ 轮廓区分核心词义，且双语者频繁在句内混合语码；低码率语义量化会把声调连同词义一起抹平。</li>
 <li><strong>域偏移轴二（生理流畅度与临床声学偏移）</strong>：口吃静默阻塞与构音障碍会让默认 600 ms 端点检测反复截断用户，而临床呼吸声学生物标志物则面临严峻的设备混杂捷径陷阱。</li>
 <li><strong>域偏移轴三（生物电与构音物理载体偏移）</strong>：当信号源从声压波形切换为皮层脑电（ECoG）、表面肌电（sEMG）或低频构音器官轨迹，解码瓶颈转为因果流式延迟与病态逆映射。</li>
 <li><strong>域偏移轴四（非人声波物理与工况偏移）</strong>：高频鸟鸣、超声回声定位与工业旋转轴承冲击远远超出人耳语音梅尔带，强行套用 16 kHz / 80 维前端会导致混叠折叠与分辨率崩塌。</li>
 </ul>
-<figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img alt="图138 打破洁净成人语音分词器归纳偏置的四条正交域偏移轴全景" src="../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图138 打破洁净成人语音分词器归纳偏置的四条正交域偏移轴全景</figcaption></figure>
+<figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img alt="图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景" src="../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-138">图 138</a></strong> 时，请留意这四条轴并非孤立存在，而是共享同一底层诊断视角：任何音频或全模态基础模型的迁移极限，都取决于其前端采样率 $f_s$、时频滤波核、量化瓶颈及时间窗口假设与目标声学物理机制的匹配程度。沿着这四条轴逐一拆解，你将真正理解“通用音频与全模态基础模型”的边界何在。</p>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b＋3（Gate 2b+3）</strong>，默认读者已掌握第 0 章的采样混叠与梅尔滤波器、第 3 章的 VQ/RVQ/FSQ 离散量化、<a href="05_asr-translation-speaker.html#sec-5-3">第 5 章 §5.3</a>的多语与同传解码、第 9 章的 VAD/EOT 端点检测，以及第 13 章的四条音频评测红线与第 16 章的生物特征隐私框架。正文按本书主干路由双轨收束：<strong>§18.1 标为 <code>[Track B 核心必读延伸]</code></strong>（与<a href="03_neural-codecs-tokenizers.html#sec-3-3">第 3 章 §3.3</a>和<a href="05_asr-translation-speaker.html#sec-5-3">第 5 章 §5.3</a>双向联动，凡做中文/东亚或双语产品均应精读）；<strong>§18.2–§18.4 聚焦包容性、临床与非人类边缘声学</strong>（首遍可跳过 <code>[★★ 进阶选读]</code> §18.3 与 §18.4）。全部 14 道零 GPU 实验见 <a href="../codes/chapters/ch18/chapter18_experiments.py"><code>chapter18_experiments.py</code></a>，10 段音频由 <a href="../codes/chapters/ch18/examples/generate_ch18_audio.py"><code>generate_ch18_audio.py</code></a> 生成。</p>
@@ -396,14 +396,14 @@ window.MathJax = {
 <hr />
 <h2 id="sec-18-1">18.1 <code>[Track B 核心必读延伸]</code> 域偏移轴一：声调语言基频坍塌、语码转换与超多语种扩展</h2>
 <blockquote>
-<p><strong>与 Track B 主干双向联动</strong>：本节承接<a href="03_neural-codecs-tokenizers.html#sec-3-3">第 3 章 §3.3</a>的低码率离散分词器与<a href="05_asr-translation-speaker.html#sec-5-3">第 5 章 §5.3</a>的多语/语码转换解码主线，是构建中英双语、东亚声调语与区域方言产品的必读延伸模块。</p>
+<p><strong>与 Track B 主干双向联动</strong>：本节承接<a href="03_neural-codecs-tokenizers.html#sec-3-3">第 3 章 §3.3</a>的低码率离散 Tokenizer 与<a href="05_asr-translation-speaker.html#sec-5-3">第 5 章 §5.3</a>的多语/语码转换解码主线，是构建中英双语、东亚声调语与区域方言产品的必读延伸模块。</p>
 </blockquote>
-<p>在英语、德语等重音计时语言中，基频 $f_0$ 的高低升降主要承载语调、重音或情绪，几乎不改变单词的字典词义。因此，许多围绕英语语料设计的语音语言模型与低码率离散分词器自然建立了“内容—韵律解耦”偏置：让离散语义词元专心编码辅音与元音共振峰，把基频与音色留给下游声码器或参考提示自由发挥。一旦把这套偏置直接搬到声调语言与多语混说场景，灾难便会悄无声息地发生。</p>
-<h3 id="sec-18-1-1">18.1.1 物理与信息论直觉：为何英语中心离散分词器会抹平词汇声调</h3>
+<p>在英语、德语等重音计时语言中，基频 $f_0$ 的高低升降主要承载语调、重音或情绪，几乎不改变单词的字典词义。因此，许多围绕英语语料设计的语音语言模型与低码率离散 Tokenizer 自然建立了“内容—韵律解耦”偏置：让离散语义 token 专心编码辅音与元音共振峰，把基频与音色留给下游声码器或参考提示自由发挥。一旦把这套偏置直接搬到声调语言与多语混说场景，灾难便会悄无声息地发生。</p>
+<h3 id="sec-18-1-1">18.1.1 物理与信息论直觉：为何英语中心离散 Tokenizer 会抹平词汇声调</h3>
 <p>全球超过 $60\%$ 的自然语言、涵盖逾 15 亿使用者的普通话、粤语、越南语、泰语、老挝语、缅甸语及约鲁巴语均属于<strong>声调语言（Tonal Languages）</strong>。在这些语言中，基频 $f_0$ 的相对音高与时变轮廓（在越南语和缅甸语中还包含嘎裂声、喉塞化等发声态差异）直接承担<strong>核心词汇辨义</strong>功能。同样一组拼音音节 <code>/ma/</code>，配以高平（阴平 55）、中升（阳平 35）、降升（上声 214）和全降（去声 51）四条 $f_0$ 轨迹，对应着“妈、麻、马、骂”四个毫无关联的词条。</p>
 <p>自监督语音表征的探针研究（<code>arXiv:2403.16865</code>）与 2026 年针对普通话、约鲁巴语离散单元的系统分析（<code>arXiv:2604.07467</code>）揭示了一个发人深省的反差：连续的自监督编码器中间层其实相当可靠地保留了 $f_0$ 与词汇声调信息；然而，一旦在连续特征上执行<strong>粗粒度 K-means 聚类或极低码率向量量化（VQ）</strong>，量化瓶颈会优先将有限码字预算分配给方差最大的音段特征（共振峰 $F_1, F_2, F_3$ 与说话人声道差异），从而不成比例地丢弃超音段基频轮廓。</p>
 <p>这种信息剥离在语音合成与端到端语音对话中表现为<strong>声调漂移（Tone Shift）与连读变调坍塌</strong>：模型吐出的声母、韵母完全准确，却把“买马”说成“卖妈”，或彻底丧失普通话两个上声相连时的三声变调。而在拥有 6 个对立声调（含高、中、低三条平调）的粤语中，若缺少基于说话人参考基频的相对音高归一化，粗量化甚至会让语义可懂度全线崩溃。</p>
-<h3 id="sec-18-1-2">18.1.2 极小手算玩具例：四声半音轨迹、粗量化坍塌与语码转换词元膨胀</h3>
+<h3 id="sec-18-1-2">18.1.2 极小手算玩具例：四声半音轨迹、粗量化坍塌与语码转换 token 膨胀</h3>
 <p>为了把“声调为何在量化时消失”与“双语混说为何让解码器错认词条”落到纸笔可复算的精度，先做三道微型算例（分别对应实验 <code>E18-01</code>、<code>E18-02</code> 与 <code>E18-03</code>）。</p>
 <ol>
 <li><strong>说话人归一化半音手算</strong>：记说话人基线基频为 $f_{\mathrm{ref}}$，将瞬时基频 $f_0(t)$ 换算为相对半音（Semitones）$p_{\mathrm{st}}(t) = 12\log_2(f_0(t) / f_{\mathrm{ref}})$。设普通话阴平（55 调）处于相对基线 $+7.0\ \mathrm{st}$。对于男声基线 $f_{\mathrm{ref}} = 130\ \mathrm{Hz}$，阴平基频为 $130 \times 2^{7/12} \approx 194.78\ \mathrm{Hz}$；对于女声基线 $f_{\mathrm{ref}} = 230\ \mathrm{Hz}$，阴平基频升至 $230 \times 2^{7/12} \approx 344.61\ \mathrm{Hz}$。两者在赫兹域相差近 $150\ \mathrm{Hz}$，换算到半音域后却严格重合于 $+7.0\ \mathrm{st}$，实验 <code>E18-01</code> 跨说话人移调误差仅 $3.55\times 10^{-15}\ \mathrm{st}$。</li>
@@ -427,22 +427,22 @@ window.MathJax = {
 <p><strong>退化极限自检</strong>：当语义预训练目标仅对齐无声调音素或受英语语料主导时，有 $w_{f_0}^2 D_{f_0} \ll D_{\mathrm{seg}}$。在极限 $w_{f_0} \to 0$ 下，簇分配 $k^*(i)$ 与声调标签完全统计独立；由条件期望最小均方性质，每个语义簇的重构基频退化为全局声调均值 $\hat{\mathbf{p}}_i = \boldsymbol{\mu}_{k^*,p} \to \mathbb{E}[\mathbf{p}]$，重构基频方差占比趋近于 $0$，四声辨别率跌落至随机猜测水平（$25\%$）。</p>
 <p>针对这一结构性缺陷，2024～2026 年形成了两条无需盲目推高帧率 $f_r$ 的有效架构解法：</p>
 <ol>
-<li><strong>声调监督与有限标量量化（ToneUnit，<code>arXiv:2406.08989</code>）</strong>：在语音分词器瓶颈直接注入带声调标签的 CTC 监督，将 $w_{f_0}$ 显式拉回与音段同等量级，并以<strong>有限标量量化（FSQ，Mentzer 等 <code>arXiv:2309.15505</code>）</strong>替代易塌缩的自由码本 VQ。对每个归一化到有界区间 $[-s_d, s_d]$ 的声调通道 $z_d$，按整数等级 $L_d \ge 2$ 与半跨度 $h_d = (L_d - 1)/2$ 执行无码本均匀标量取整：
+<li><strong>声调监督与有限标量量化（ToneUnit，<code>arXiv:2406.08989</code>）</strong>：在语音 Tokenizer 瓶颈直接注入带声调标签的 CTC 监督，将 $w_{f_0}$ 显式拉回与音段同等量级，并以<strong>有限标量量化（FSQ，Mentzer 等 <code>arXiv:2309.15505</code>）</strong>替代易塌缩的自由码本 VQ。对每个归一化到有界区间 $[-s_d, s_d]$ 的声调通道 $z_d$，按整数等级 $L_d \ge 2$ 与半跨度 $h_d = (L_d - 1)/2$ 执行无码本均匀标量取整：
    <span id="eq-18-4" class="equation-anchor">$$\tilde{z}_d = \operatorname{clip}\!\left(\frac{z_d}{s_d},\; -1,\; 1\right), \qquad b_d = \operatorname{round}\bigl((\tilde{z}_d + 1)\,h_d\bigr), \qquad \hat{z}_d = \left(\frac{b_d}{h_d} - 1\right)s_d \tag{18-4}$$</span>
    只要特征落在有界区间 $[-s_d, s_d]$ 内，<a class="eq-ref" href="#eq-18-4">式 (18-4)</a> 严格保证逐通道最大量化误差受解析上界 $|\hat{z}_d - z_d| \le s_d / (L_d - 1)$ 约束，彻底消除 VQ 码本死码与声调漏分配。</li>
-<li><strong>两阶段音段—残差基频量化（<code>arXiv:2604.07467</code>）</strong>：保留第一级语义离散码元 $q=1$ 负责音段内容，在第二级专门对一级重构后的基频残差 $\mathbf{r}_i^{(f_0)} = \mathbf{p}_i - \hat{\mathbf{p}}_i^{(1)}$ 分配独立的小规模残差码本（如 $K_2 = 16$），使最终重构 $\hat{\mathbf{p}}_i = \hat{\mathbf{p}}_i^{(1)} + \mathcal{Q}_2(\mathbf{r}_i^{(f_0)})$ 在几乎不增加主干序列长度的前提下精确锁定声调轮廓。同理，保留独立声学流的多码本编解码器（如第 3 章的 Mimi、DualCodec、X-Codec 2）也显著优于单码本极低码率 ASR 蒸馏分词器。</li>
+<li><strong>两阶段音段—残差基频量化（<code>arXiv:2604.07467</code>）</strong>：保留第一级语义离散码元 $q=1$ 负责音段内容，在第二级专门对一级重构后的基频残差 $\mathbf{r}_i^{(f_0)} = \mathbf{p}_i - \hat{\mathbf{p}}_i^{(1)}$ 分配独立的小规模残差码本（如 $K_2 = 16$），使最终重构 $\hat{\mathbf{p}}_i = \hat{\mathbf{p}}_i^{(1)} + \mathcal{Q}_2(\mathbf{r}_i^{(f_0)})$ 在几乎不增加主干序列长度的前提下精确锁定声调轮廓。同理，保留独立声学流的多码本编解码器（如第 3 章的 Mimi、DualCodec、X-Codec 2）也显著优于单码本极低码率 ASR 蒸馏 Tokenizer。</li>
 </ol>
 <p>实验 <code>E18-02</code> 在 120 条带说话人共振峰干扰的普通话四声样本上验证了上述三条路线。粗粒度语义 K-means 仅保留了 <strong>$2.40\%$</strong> 的原始 $f_0$ 方差（半音 RMSE 达 $3.5378\ \mathrm{st}$），四声分类准确率暴跌至 <strong>$23.33\%$</strong>。</p>
 <p>切换至 ToneUnit 风格 $5\times 5\times 5$ FSQ 后，半音 RMSE 降至 $1.4773\ \mathrm{st}$ 且四声准确率回升至 <strong>$100.0\%$</strong>；叠加 16 码字残差基频 VQ 更将 RMSE 进一步压低至 <strong>$0.4768\ \mathrm{st}$</strong>（缩减超 $7\times$），同时完整保持声调辨义能力。</p>
-<h4 id="sec-3">3. 语码转换词元膨胀、CMI 与语言对齐损失</h4>
-<p>在双语混说与低资源多语场景中，除了声调偏移，模型还会遭遇<strong>文本 BPE 词元膨胀率（Fertility）失衡</strong>与<strong>单语解码先验偏移</strong>的双重打击。记某语种平均每个实义词切分出的子词数为 $\Phi_L$，自然语速为 $r_w$（词/秒），离散语音编解码帧率为 $f_r$（Hz），则语音词元与文本词元的速率比满足：</p>
+<h4 id="sec-3">3. 语码转换 token 膨胀、CMI 与语言对齐损失</h4>
+<p>在双语混说与低资源多语场景中，除了声调偏移，模型还会遭遇<strong>文本 BPE token 膨胀率（Fertility）失衡</strong>与<strong>单语解码先验偏移</strong>的双重打击。记某语种平均每个实义词切分出的子词数为 $\Phi_L$，自然语速为 $r_w$（词/秒），离散语音编解码帧率为 $f_r$（Hz），则语音 token 与文本 token 的速率比满足：</p>
 <p id="eq-18-5" class="equation-anchor">$$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \times \left(1 - \frac{\max_{l} w_l}{N_{\mathrm{tot}} - u_{\mathrm{ind}}}\right) \tag{18-5}$$</p>
-<p>其中 $w_l$ 为语种 $l$ 的词数，$N_{\mathrm{tot}}$ 为总词数，$u_{\mathrm{ind}}$ 为与语种无关的标点或数字词数。在实验 <code>E18-03</code> 中，按 $f_r = 12.5\ \mathrm{Hz}$、$r_w = 3.0$ 词/秒核算，英语（$\Phi = 1.25$）的声文词元比为 $3.3333$，中英混说（$\Phi = 1.95$，$\mathrm{CMI} = 37.5\%$）降至 $2.1368$。</p>
-<p>而带声调变音符号的低资源约鲁巴语词元膨胀达 $\Phi = 3.80$（为英语的 $3.04\times$），声文词元比骤降至 $1.0965$。这意味着按英语比例硬编码的交错全模态步调（详见第 4 章）在低资源多语场景下会发生严重错位。</p>
+<p>其中 $w_l$ 为语种 $l$ 的词数，$N_{\mathrm{tot}}$ 为总词数，$u_{\mathrm{ind}}$ 为与语种无关的标点或数字词数。在实验 <code>E18-03</code> 中，按 $f_r = 12.5\ \mathrm{Hz}$、$r_w = 3.0$ 词/秒核算，英语（$\Phi = 1.25$）的声文 token 比为 $3.3333$，中英混说（$\Phi = 1.95$，$\mathrm{CMI} = 37.5\%$）降至 $2.1368$。</p>
+<p>而带声调变音符号的低资源约鲁巴语 token 膨胀达 $\Phi = 3.80$（为英语的 $3.04\times$），声文 token 比骤降至 $1.0965$。这意味着按英语比例硬编码的交错全模态步调（详见第 4 章）在低资源多语场景下会发生严重错位。</p>
 <p>另一方面，在自回归解码时，模型按 $s(y_i) = \log P_{\mathrm{ac}}(y_i \mid \mathbf{X}) + \gamma \log P_{\mathrm{LM}}(y_i \mid y_{\lt i}, \mathrm{LID})$ 权衡声学与语言先验。若系统强行锁定单一基体语种 $\mathrm{LID}$，或缺乏句内切换训练数据，嵌入的外语词就会被基体语言先验压制。</p>
 <p>在语音合成端，语码转换同样会击穿传统分语种前端：基于静态词典的文本正则与字素到音素转换（G2P）在遭遇中英混排缩写或外来词时容易崩溃，或因切换音素集触发生硬的“换声”音色跳变。</p>
 <p>现代缓解方案包括：借助多语语音克隆 TTS 结合等价约束理论（SECT）定向合成高 CMI 训练语料、引入无需手工帧标注的<strong>语言对齐损失（LAL）</strong>监督帧级语种切换，并在评测端用<strong>语义感知错误率（SAER，<code>arXiv:2506.00087</code>）</strong>补充传统混合错误率（MER）。在实验 <code>E18-03</code> 中，接入 LAL 将 <code>sync</code> 相对中文谐音词的打分边际从 $-1.200$ 翻转为 $+1.595$，精准挽救了被单语先验覆盖的嵌入外语词。</p>
-<figure id="fig-80" class="book-figure"><a class="figure-original" href="../figures/fig80_ch18_tonal_f0_collapse.png" title="点击查看原尺寸图"><img alt="图80 普通话四声基频在粗粒度语义量化下的声调坍塌、ToneUnit/残差恢复及语码转换词元膨胀与 LAL 边际翻转" src="../figures/fig80_ch18_tonal_f0_collapse.png" /></a><figcaption>图80 普通话四声基频在粗粒度语义量化下的声调坍塌、ToneUnit/残差恢复及语码转换词元膨胀与 LAL 边际翻转</figcaption></figure>
+<figure id="fig-80" class="book-figure"><a class="figure-original" href="../figures/fig80_ch18_tonal_f0_collapse.png" title="点击查看原尺寸图"><img alt="图80 普通话四声基频在粗粒度语义量化下的声调坍塌、ToneUnit/残差恢复及语码转换 token 膨胀与 LAL 边际翻转" src="../figures/fig80_ch18_tonal_f0_collapse.png" /></a><figcaption>图80 普通话四声基频在粗粒度语义量化下的声调坍塌、ToneUnit/残差恢复及语码转换 token 膨胀与 LAL 边际翻转</figcaption></figure>
 <p>阅读<strong><a class="fig-ref" href="#fig-80">图 80</a></strong> 时，请区分三幅子图的物理机制：左图展示粗语义单码本如何将四声压扁为平调；中图呼应实验 <code>E18-02</code>，对比粗语义（$23.33\%$ / $3.54\ \mathrm{st}$）与 ToneUnit FSQ、残差 VQ（$100\%$ / $1.48\sim 0.48\ \mathrm{st}$）的恢复精度；右图呼应实验 <code>E18-03</code>，将脚本固有的 BPE 膨胀（$1.25 / 1.95 / 3.80$）与帧级 LAL 翻转解码边际（$-1.20 \to +1.595$）清晰分开——LAL 修正的是声学与语言先验对齐，而非改变静态文本切词。</p>
 <blockquote>
 <p><strong>试听对比（Group A 共享导出增益 <code>0.8028</code>，请先调低音量，勿开自动播放）</strong>：以下两段由 <a href="../codes/chapters/ch18/examples/generate_ch18_audio.py"><code>generate_ch18_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 机制验证音频包含完全相同的四组 <code>/ma/</code> 元音共振峰序列，唯一差异在于是否保留四声 $f_0$ 轮廓。</p>
@@ -505,7 +505,7 @@ window.MathJax = {
 <td><strong>ToneUnit</strong></td>
 <td>2024, <code>arXiv:2406.08989</code></td>
 <td>普通话等声调语言</td>
-<td>声调标签 CTC 监督 + FSQ 瓶颈，从源头消除离散语音分词器的声调漂移</td>
+<td>声调标签 CTC 监督 + FSQ 瓶颈，从源头消除离散语音 Tokenizer 的声调漂移</td>
 </tr>
 <tr>
 <td><strong>SenseVoice</strong></td>
@@ -545,10 +545,10 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>需要特别指出一个尚未完全闭合的前沿空白：目前关于离散词元声调坍塌的定量探针文献（<code>2403.16865</code>、<code>2406.08989</code>、<code>2604.07467</code>）主要集中在普通话、粤语与约鲁巴语；而针对<strong>越南语（含嘎裂、喉塞发声态声调）与泰语</strong>在 2025～2026 年主流全模态大模型中的声调错误率系统基准仍十分稀缺，是极有价值的一线实证研究方向。</p>
+<p>需要特别指出一个尚未完全闭合的前沿空白：目前关于离散 token 声调坍塌的定量探针文献（<code>2403.16865</code>、<code>2406.08989</code>、<code>2604.07467</code>）主要集中在普通话、粤语与约鲁巴语；而针对<strong>越南语（含嘎裂、喉塞发声态声调）与泰语</strong>在 2025～2026 年主流全模态大模型中的声调错误率系统基准仍十分稀缺，是极有价值的一线实证研究方向。</p>
 <h3 id="sec-18-1-5">18.1.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：只要语音分词器在低于 $1\ \mathrm{kbps}$ 的极低码率下仅靠无声调音素聚类或英文 ASR 蒸馏构建单一码本，就会在普通话、粤语、约鲁巴语等声调语言中引发系统性声调混淆（实验 <code>E18-02</code> 中四声辨识跌至 $23.33\%$）；而在双语混说与低资源文字场景中，若继续使用强单语语言先验且忽视 $3\times$ 以上的 BPE 词元膨胀差异，自回归解码器必然将嵌入式外语词改写为基体语种近音错词。声调语言应用应优先选用带 FSQ/残差基频流的分词器并配合帧级 LAL 对齐。</p>
+<p><strong>本节失效边界</strong>：只要语音 Tokenizer 在低于 $1\ \mathrm{kbps}$ 的极低码率下仅靠无声调音素聚类或英文 ASR 蒸馏构建单一码本，就会在普通话、粤语、约鲁巴语等声调语言中引发系统性声调混淆（实验 <code>E18-02</code> 中四声辨识跌至 $23.33\%$）；而在双语混说与低资源文字场景中，若继续使用强单语语言先验且忽视 $3\times$ 以上的 BPE token 膨胀差异，自回归解码器必然将嵌入式外语词改写为基体语种近音错词。声调语言应用应优先选用带 FSQ/残差基频流的 Tokenizer 并配合帧级 LAL 对齐。</p>
 </blockquote>
 <hr />
 <h2 id="sec-18-2">18.2 域偏移轴二：无障碍非典型语音、口吃/构音障碍与临床声学生物标志物</h2>
@@ -716,7 +716,7 @@ window.MathJax = {
 <li><strong>有创神经假体突破流式延迟墙</strong>：Card 等（<em>NEJM</em>, 2024）在重度 ALS 患者运动皮层植入微电极阵列，仅需约 $30\ \mathrm{min}$ 校准即支持 <strong>125,000 词大词表、约 $32\ \mathrm{WPM}$</strong> 的高精度文本解码。然而，早期脑机语音合成往往需要等待整句说完才能输出声音，带来长达数秒的交互停滞。2025 年，Littlejohn、Anumanchipalli、Chang 等（<em>Nature Neuroscience</em>, 2025）在高密度皮层脑电（ECoG）上引入<strong>循环神经换能器（Recurrent Neural Transducer）</strong>，以 <strong>$80\ \mathrm{ms}$ 因果增量</strong>把意图言语实时流式解码为连续、大词表、个性化的合成语音，首次将脑机发声延迟压入 <strong>1 秒以内</strong>，彻底打通了实时自然对话的可能。</li>
 <li><strong>无创脑磁/脑电与共享因果子空间</strong>：Meta 团队 d'Ascoli 等（<code>arXiv:2412.17829</code>）在 <strong>723 名受试者、逾 500 万词</strong>的无创记录上验证了跨人群对数线性缩放规律，并证实 MEG 信息密度远高于头皮 EEG；随后 Lévy 等（<code>2502.17480</code>）的打字式脑转文模型与 Zhang 等（<code>2608.18114</code>）的自然句无创解码将开放词表性能推进到 MEG 平均 CER $32\%$（最优 $19\%$，EEG 为 $67\%$）。2026 年的机理可解释性研究（<code>2602.01247</code>、<code>2609.31992</code>）进一步借跨模式激活修补证明，<strong>有声朗读、无声口型默念与纯想象言语共享紧凑的连续因果流形</strong>。</li>
 <li><strong>表面肌电（sEMG）无声语音接口</strong>：相比头皮 EEG，贴附于面部和颈部的 sEMG 传感器无需开颅，却能以高得多的信噪比捕捉无声口型运动时的肌肉电势。<strong><code>emg2speech</code></strong>（Gowda 等，<code>2510.23969</code>）直接把 sEMG 映射到自监督语音表征（S3）实现端到端无声语音合成（已在 ALS 受试者上验证）；<strong><code>EMG-to-Speech with Fewer Channels</code></strong>（<code>2602.06460</code>）通过预训练期随机通道丢弃让极简穿戴阵列保持清晰可懂度；<code>arXiv:2603.11877</code> 则系统梳理了大语言模型如何借潜语义对齐弥补肌电信号稀疏性。</li>
-<li><strong>从构音物理出发的语音编码（SPARC 与 Sylber 2.0）</strong>：UC Berkeley 团队提出的 <strong>SPARC</strong>（Cho 等，<code>arXiv:2406.12998</code>，<em>IEEE JSTSP</em> 2024）直接从原始语音反演 <strong>12 路类似电磁构音仪（EMA）的物理声道运动轨迹</strong>（$50\ \mathrm{Hz}$）外加 <strong>2 路主声源特征</strong>（基频与响度，合共 14 维标准构音特征，另可附周期性辅助声源）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 <strong>Sylber</strong>（<code>2410.07168</code>）与 <strong>Sylber 2.0</strong>（<code>2601.22306</code>）进一步将构音平滑归纳偏置推进至<strong>约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率</strong>，在不牺牲发音连贯性的前提下把语音词元序列压缩了一个数量级。</li>
+<li><strong>从构音物理出发的语音编码（SPARC 与 Sylber 2.0）</strong>：UC Berkeley 团队提出的 <strong>SPARC</strong>（Cho 等，<code>arXiv:2406.12998</code>，<em>IEEE JSTSP</em> 2024）直接从原始语音反演 <strong>12 路类似电磁构音仪（EMA）的物理声道运动轨迹</strong>（$50\ \mathrm{Hz}$）外加 <strong>2 路主声源特征</strong>（基频与响度，合共 14 维标准构音特征，另可附周期性辅助声源）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 <strong>Sylber</strong>（<code>2410.07168</code>）与 <strong>Sylber 2.0</strong>（<code>2601.22306</code>）进一步将构音平滑归纳偏置推进至<strong>约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率</strong>，在不牺牲发音连贯性的前提下把语音 token 序列压缩了一个数量级。</li>
 </ul>
 <h3 id="sec-18-3-2">18.3.2 极小手算玩具例：80 ms 流式 ECoG 延迟预算与 SPARC/Sylber 速率对比</h3>
 <p>先用三组简洁算例把握本节的延迟、正则反演与码率直觉（分别对应实验 <code>E18-08</code>、<code>E18-09</code> 与 <code>E18-10</code>）。</p>
@@ -1079,10 +1079,10 @@ $$</p>
 </table></div>
 <p>依据<a class="eq-ref" href="#eq-18-3">式 (18-3)</a>，当音段共振峰能量远大于 $w_{f_0}^2 D_{f_0}$ 时，单码本语义聚类几乎全部耗费在音色分割上，仅留存 $2.40\%$ 的基频方差，使四声辨识跌至四选一随机水平（$23.33\%$）。显式解耦声调通道（FSQ 或残差基频码本）即可将准确率恢复至 $100.0\%$，证明声调语言必须避免纯英语语义单码本设计。</p>
 <p><a id="e18-03"></a></p>
-<h4 id="e18-03-heading">E18-03：语码转换（ZH–EN）BPE 词元膨胀、CMI 与单语 LID 先验漂移</h4>
-<p>某 $4.0\ \mathrm{s}$ 口语含 $12$ 个实词，采用 $12.5\ \mathrm{Hz}$ 语音编码（共 $50$ 帧），单语英语、中英混说与约鲁巴语的 BPE 词元生育率分别为 $1.25$、$1.95$ 与 $3.80$。（1）按<a class="eq-ref" href="#eq-18-5">式 (18-5)</a> 求约鲁巴语相对英语的生育率倍数与三者声文词元比，以及 8 词中英句（5 中文、3 英文）的 CMI。</p>
+<h4 id="e18-03-heading">E18-03：语码转换（ZH–EN）BPE token 膨胀、CMI 与单语 LID 先验漂移</h4>
+<p>某 $4.0\ \mathrm{s}$ 口语含 $12$ 个实词，采用 $12.5\ \mathrm{Hz}$ 语音编码（共 $50$ 帧），单语英语、中英混说与约鲁巴语的 BPE token 生育率分别为 $1.25$、$1.95$ 与 $3.80$。（1）按<a class="eq-ref" href="#eq-18-5">式 (18-5)</a> 求约鲁巴语相对英语的生育率倍数与三者声文 token 比，以及 8 词中英句（5 中文、3 英文）的 CMI。</p>
 <p>（2）某嵌入英文词声学对数似然 $-1.2$、中文谐音词 $-2.6$，语言模型权重 $\gamma = 0.65$。在单语中文先验（英文 $-5.4$、中文 $-1.4$）与帧级语言对齐（LAL：英文 $-2.1$、中文 $-2.4$）下，比较两者的得分差值与解码结果。</p>
-<p><strong>参考答案</strong>：（1）约鲁巴语相对英语的 BPE 膨胀倍数为 $3.80 / 1.25 = 3.04\times$。代入 $50 / (12 \Phi_L)$，声文词元比由英语 $3.3333$ 跌至中英混说 $2.1368$，再跌至约鲁巴语 $1.0965$。对 5 中 3 英混说句，<a class="eq-ref" href="#eq-18-5">式 (18-5)</a> 给出</p>
+<p><strong>参考答案</strong>：（1）约鲁巴语相对英语的 BPE 膨胀倍数为 $3.80 / 1.25 = 3.04\times$。代入 $50 / (12 \Phi_L)$，声文 token 比由英语 $3.3333$ 跌至中英混说 $2.1368$，再跌至约鲁巴语 $1.0965$。对 5 中 3 英混说句，<a class="eq-ref" href="#eq-18-5">式 (18-5)</a> 给出</p>
 <p>$$
 \mathrm{CMI} = 100 \times \left(1 - \frac{5}{8}\right) = 37.5\%.
 $$</p>
@@ -1091,7 +1091,7 @@ $$</p>
 <li><strong>单语中文 LID 先验</strong>：英文总分 $-1.2 + 0.65(-5.4) = -4.71$，中文谐音总分 $-2.6 + 0.65(-1.4) = -3.51$，边际为 $-1.200 \lt  0$，模型错误改写为中文谐音。</li>
 <li><strong>帧级语言对齐（LAL）</strong>：英文总分 $-1.2 + 0.65(-2.1) = -2.565$，中文谐音总分 $-2.6 + 0.65(-2.4) = -4.160$，边际翻正至 $+1.595 > 0$，正确保留嵌入英文词。</li>
 </ul>
-<p>弱化句级单语先验并引入帧级语言对齐，才能消除语码转换中的谐音强行改写，同时需要缓解低资源语种的词元膨胀失衡。</p>
+<p>弱化句级单语先验并引入帧级语言对齐，才能消除语码转换中的谐音强行改写，同时需要缓解低资源语种的 token 膨胀失衡。</p>
 <p><a id="e18-04"></a></p>
 <h4 id="e18-04-heading">E18-04：口吃静默阻塞默认 VAD 误截 vs. 自适应宽容挂起救援</h4>
 <p>某口吃用户的 $200$ 次句中静默阻塞服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$（单位 $\mathrm{ms}$，中位数约 $854\ \mathrm{ms}$）。按<a class="eq-ref" href="#eq-18-6">式 (18-6)</a> 计算默认挂起 $600\ \mathrm{ms}$ 与宽容挂起 $1{,}800\ \mathrm{ms}$ 的理论截断概率。</p>
@@ -1414,7 +1414,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_embodied-av-avatars-gui-agents.html">← 第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

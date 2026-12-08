@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -329,11 +329,11 @@ window.MathJax = {
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -409,8 +409,8 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: left;">商用可用（须署名）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>S3Tokenizer / CosyVoice 3</strong></td>
-<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br>独立封装: <a href="https://github.com/xingchensong/S3Tokenizer">xingchensong/S3Tokenizer</a><br><code>arXiv:2407.05407</code>, <code>2412.10117</code>, <code>2505.17589</code></td>
+<td style="text-align: left;"><strong>S3 Tokenizer / CosyVoice 3</strong></td>
+<td style="text-align: left;"><a href="https://github.com/FunAudioLLM/CosyVoice">FunAudioLLM/CosyVoice</a><br>独立封装: <a href="https://github.com/xingchensong/S3 Tokenizer">xingchensong/S3 Tokenizer</a><br><code>arXiv:2407.05407</code>, <code>2412.10117</code>, <code>2505.17589</code></td>
 <td style="text-align: center;">16 kHz 入 /<br>24 kHz 出<br>25 Hz</td>
 <td style="text-align: left;">有监督 SenseVoice 瓶颈<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$)，<strong>0.32 kbps</strong></td>
 <td style="text-align: left;">块感知因果流匹配<br>~150 ms 首包</td>
@@ -521,12 +521,12 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <tr>
 <td style="text-align: left;"><strong>LFSC (NVIDIA)</strong><br><a href="https://github.com/NVIDIA/NeMo">NVIDIA/NeMo</a></td>
 <td style="text-align: left;"><code>arXiv:2409.12117</code>；21.5 Hz、1.89 kbps FSQ + 对抗训练低帧率语音编码器</td>
-<td style="text-align: left;">Apache-2.0 / 视检查点</td>
+<td style="text-align: left;">Apache-2.0 / 视 checkpoint</td>
 <td style="text-align: left;">证明低帧率 FSQ 可显著加速语音 LLM 训练与推理收敛</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>SoundStorm / AudioLM</strong></td>
-<td style="text-align: left;"><code>arXiv:2305.09636</code> / <code>2209.03143</code>（Google）；MaskGIT 式并行非自回归 RVQ 声学词元生成</td>
+<td style="text-align: left;"><code>arXiv:2305.09636</code> / <code>2209.03143</code>（Google）；MaskGIT 式并行非自回归 RVQ 声学 token 生成</td>
 <td style="text-align: left;">闭源权重（社区有复现）</td>
 <td style="text-align: left;">确立“语义+声学分层”与并行掩码解码范式，为 MaskGCT 与离散扩散前身</td>
 </tr>
@@ -614,7 +614,7 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: left;"><strong>音节与发音器官解耦编码</strong></td>
 <td style="text-align: left;"><strong>Sylber</strong>（<code>2410.07168</code>，~4～5 Hz 音节级嵌入）、<strong>SPARC</strong>（<code>2406.12998</code>，14 通道 50 Hz 声道运动学编码）</td>
 <td style="text-align: left;"><code>Berkeley-Speech-Group/sylber</code>、<code>cheoljun95/Speech-Articulatory-Coding</code></td>
-<td style="text-align: left;">将语音表征压缩至接近文本词元速率的音节或发音动作维度，衔接第 3 章超低帧率与第 18 章临床语音</td>
+<td style="text-align: left;">将语音表征压缩至接近文本 token 速率的音节或发音动作维度，衔接第 3 章超低帧率与第 18 章临床语音</td>
 </tr>
 </tbody>
 </table></div>
@@ -643,7 +643,7 @@ def load_mono_audio(path: str, target_sr: int) -&gt; torch.Tensor:
 <td style="text-align: center;">1,920 (@24 kHz)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>S3Tokenizer (<code>CosyVoice 2/3</code>)</strong></td>
+<td style="text-align: left;"><strong>S3 Tokenizer (<code>CosyVoice 2/3</code>)</strong></td>
 <td style="text-align: left;"><code>(B, T_mel, 128)</code> 或 16k 波形</td>
 <td style="text-align: left;"><strong><code>(B, T)</code></strong>（单流）</td>
 <td style="text-align: left;">$Q = 1$，<code>0..6560</code> ($3^8$)</td>
@@ -788,10 +788,10 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <p>工程复现中超过一半的听感异常（变调、语速异常、高频刺耳、分块咔哒声或重建 WER 骤升）并非权重损坏，而是以下五类隐蔽契约错配所致：</p>
 <ol>
 <li><strong>输入采样率静默错配（16 kHz vs. 24 kHz）</strong>：把 16 kHz 音频直接送入期望 24 kHz 的 Mimi 或 Qwen-TTS-Tokenizer-12Hz 而不重采样，模型会把音频当作加速 1.5 倍的高音调信号处理，导致音素全面崩坏。反过来把 24 kHz 波形喂入期望 16 kHz 的 X-Codec 2.0 或 FocalCodec，则会使共振峰下移至 0.67 倍。</li>
-<li><strong>输入与输出异构采样率</strong>：S3Tokenizer（CosyVoice 2/3）与部分版本 NeuCodec 在编码侧接收 <strong>16 kHz</strong>（匹配 SenseVoice / Wav2Vec2 预训练前端），但在声码解码侧输出 <strong>24 kHz</strong> 波形。计算 PESQ/STOI 时必须把参考真值与重建音频统一重采样到指标规定采样率（宽带 PESQ-WB 强制 16 kHz）。</li>
+<li><strong>输入与输出异构采样率</strong>：S3 Tokenizer（CosyVoice 2/3）与部分版本 NeuCodec 在编码侧接收 <strong>16 kHz</strong>（匹配 SenseVoice / Wav2Vec2 预训练前端），但在声码解码侧输出 <strong>24 kHz</strong> 波形。计算 PESQ/STOI 时必须把参考真值与重建音频统一重采样到指标规定采样率（宽带 PESQ-WB 强制 16 kHz）。</li>
 <li><strong>因果流式分块长度与滑窗时钟基准错配</strong>：Mimi 与 MOSS-Audio-Tokenizer（24 kHz，12.5 Hz）单帧均对应 <code>1920</code> 样本；LongCat-Audio-Codec（24 kHz，16.67 Hz）单帧对应 <code>1440</code> 样本。分块长度若非步长整数倍，残余零填充会在块边界产生咔哒声。此外，Mimi 的 <code>encoder_transformer</code> 运行在 <strong>25 Hz</strong>（位于步长 2 下采样之前），其 <code>250</code> 帧滑窗对应 <strong><code>10.0 s</code></strong> 而非 20 s；EnCodec 的 24 kHz 编码器步长为 <code>(2, 4, 5, 8)</code>（解码器逆序），且 48 kHz 立体声版为<strong>非因果</strong>模式。</li>
-<li><strong>Mimi 变码本截断口径漂移</strong>：Mimi 单个检查点可在推理期自由指定 <code>num_quantizers</code> 为 <code>6</code>（0.83 kbps）、<code>8</code>（1.10 kbps）或 <code>16</code>（2.20 kbps）。在评测脚本中须显式打印实际激活码本数与换算码率，防止把 6 码本配置拿去和 2.20 kbps 竞品直接比拼 PESQ。</li>
-<li><strong>HTK 与 Slaney 梅尔前端混用</strong>：当自训声码器或提取 S3Tokenizer 的 128 维 Log-Mel 时，若前端默认 <code>librosa</code>（Slaney 等面积归一化）而推理改用等峰高 HTK 滤波器，高频通道将出现超过 10 dB 的能量倾斜（详见正文第 2 章图 9）。</li>
+<li><strong>Mimi 变码本截断口径漂移</strong>：Mimi 单个 checkpoint 可在推理期自由指定 <code>num_quantizers</code> 为 <code>6</code>（0.83 kbps）、<code>8</code>（1.10 kbps）或 <code>16</code>（2.20 kbps）。在评测脚本中须显式打印实际激活码本数与换算码率，防止把 6 码本配置拿去和 2.20 kbps 竞品直接比拼 PESQ。</li>
+<li><strong>HTK 与 Slaney 梅尔前端混用</strong>：当自训声码器或提取 S3 Tokenizer 的 128 维 Log-Mel 时，若前端默认 <code>librosa</code>（Slaney 等面积归一化）而推理改用等峰高 HTK 滤波器，高频通道将出现超过 10 dB 的能量倾斜（详见正文第 2 章图 9）。</li>
 </ol>
 <hr />
 <h2 id="sec-5">5. 七大编解码器隔离环境最小复现配方（<code>[C-隔离环境复现配方]</code>）</h2>
@@ -829,15 +829,15 @@ with torch.no_grad():
         print(f&quot;[Mimi n_q={n_q}] codes={tuple(codes.shape)}, bitrate={bitrate_kbps:.2f} kbps&quot;)
         sf.write(f&quot;out_mimi_q{n_q}.wav&quot;, recon, 24000)
 </code></pre>
-<h3 id="sec-5-2">5.2 S3Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）</h3>
+<h3 id="sec-5-2">5.2 S3 Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）</h3>
 <ul>
-<li><strong>官方仓库</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> · 独立轻量封装：<a href="https://github.com/xingchensong/S3Tokenizer"><code>xingchensong/S3Tokenizer</code></a>（Apache-2.0）</li>
+<li><strong>官方仓库</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> · 独立轻量封装：<a href="https://github.com/xingchensong/S3 Tokenizer"><code>xingchensong/S3 Tokenizer</code></a>（Apache-2.0）</li>
 <li><strong>关键结构与版本演进</strong>：<code>v1</code> 采用 50/25 Hz 单码本 VQ（$V=4096$）；<code>v2</code> 在 SenseVoice-Large 内部插入 8D FSQ（$L=[3]^8 \implies V=6561$，25 Hz）；<code>v3</code>（CosyVoice 3）沿用 25 Hz 8D FSQ 并扩展多任务监督，由块感知因果 OT-CFM + HiFTNet 解码为 24 kHz 语音。</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice
 pip install -r requirements.txt
-# 仅提取 25 Hz S3Tokenizer v2/v3 词元时，也可在隔离环境中安装社区独立封装 s3tokenizer
+# 仅提取 25 Hz S3 Tokenizer v2/v3 token 时，也可在隔离环境中安装社区独立封装 s3tokenizer
 </code></pre>
 <pre><code class="language-python">import sys
 import torch
@@ -846,14 +846,14 @@ import torch
 sys.path.append(&quot;third_party/Matcha-TTS&quot;)
 from cosyvoice.cli.cosyvoice import CosyVoice2  # CosyVoice 3 沿用同族前端提取接口
 
-# 16 kHz 输入特征提取 -&gt; 25 Hz 单流离散语义词元 (B, T)
+# 16 kHz 输入特征提取 -&gt; 25 Hz 单流离散语义 token (B, T)
 model_dir = &quot;pretrained_models/CosyVoice2-0.5B&quot;
 cosy = CosyVoice2(model_dir, load_jit=False, load_trt=False, fp16=torch.cuda.is_available())
 
 prompt_16k = load_mono_audio(&quot;sample.wav&quot;, target_sr=16000).squeeze(0)  # (1, T_16k)
 speech_token, token_len = cosy.frontend._extract_speech_token(prompt_16k)
-print(f&quot;[S3Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, rate≈25 Hz&quot;)
-# 注：S3Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
+print(f&quot;[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, rate≈25 Hz&quot;)
+# 注：S3 Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
 </code></pre>
 <h3 id="sec-5-3">5.3 X-Codec 2.0（50 Hz 单码本 65,536 词表 FSQ）</h3>
 <ul>
@@ -927,7 +927,7 @@ sf.write(&quot;out_focalcodec.wav&quot;, recon, 16000)
 <h3 id="sec-5-6">5.6 MOSS-Audio-Tokenizer（12.5 Hz 无卷积纯因果 Transformer，Apache-2.0）</h3>
 <ul>
 <li><strong>官方仓库</strong>：<a href="https://github.com/OpenMOSS/MOSS-Audio-Tokenizer"><code>OpenMOSS/MOSS-Audio-Tokenizer</code></a> · 论文：<code>arXiv:2602.10934</code>（OpenMOSS / 复旦大学）</li>
-<li><strong>关键结构</strong>：采用无卷积均质严格因果 Transformer（CAT），从零在 300 万小时语音、音效与音乐上联合预训练。输出 12.5 Hz、32 层因子化 RVQ（$V=1024$/层），推理期可按需截断码本层数以在 <strong>0.125～4.0 kbps</strong> 间平滑切换，提供 v1（1.6B 24 kHz 单声道）、v2（2B 48 kHz 立体声）与 Nano（~20～22M）检查点，全量 Apache-2.0 商用可用。</li>
+<li><strong>关键结构</strong>：采用无卷积均质严格因果 Transformer（CAT），从零在 300 万小时语音、音效与音乐上联合预训练。输出 12.5 Hz、32 层因子化 RVQ（$V=1024$/层），推理期可按需截断码本层数以在 <strong>0.125～4.0 kbps</strong> 间平滑切换，提供 v1（1.6B 24 kHz 单声道）、v2（2B 48 kHz 立体声）与 Nano（~20～22M）checkpoint，全量 Apache-2.0 商用可用。</li>
 </ul>
 <pre><code class="language-bash">pip install &quot;torch&gt;=2.4&quot; &quot;torchaudio&gt;=2.4&quot; &quot;transformers&gt;=4.49&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
@@ -1126,7 +1126,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <p>选型时建议按业务硬约束由上至下逐条筛查，而非盲目追逐单一论文最高分：</p>
 <ul>
 <li><strong>需要严格全双工低延迟与端到端因果直解</strong>：首选 <strong>MOSS-Audio-Tokenizer</strong>（Apache-2.0，12.5 Hz 无卷积纯因果，统一语音+音效+音乐且可变码率）、<strong>Qwen-TTS-Tokenizer-12Hz</strong>（Apache-2.0，2.20 kbps，97 ms TTS 首包）、<strong>LongCat-Audio-Codec</strong>（MIT，16.67 Hz，~100 ms）或 <strong>Mimi</strong>（CC-BY-4.0，80 ms 帧，1.10 kbps）。</li>
-<li><strong>需要单码本平坦词表直接接入标准文本 LLM</strong>：商业合规优先 <strong>NeuCodec</strong>（Apache-2.0，8D FSQ <code>[4]*8</code>，零 NC 数据污染）、<strong>S3Tokenizer / CosyVoice 3</strong>（Apache-2.0，配合因果流匹配）或 <strong>FocalCodec</strong>（Apache-2.0）；纯学术复现 LLaSA 体系可选 <strong>X-Codec 2.0</strong>（权重 CC-BY-NC-4.0）。</li>
+<li><strong>需要单码本平坦词表直接接入标准文本 LLM</strong>：商业合规优先 <strong>NeuCodec</strong>（Apache-2.0，8D FSQ <code>[4]*8</code>，零 NC 数据污染）、<strong>S3 Tokenizer / CosyVoice 3</strong>（Apache-2.0，配合因果流匹配）或 <strong>FocalCodec</strong>（Apache-2.0）；纯学术复现 LLaSA 体系可选 <strong>X-Codec 2.0</strong>（权重 CC-BY-NC-4.0）。</li>
 <li><strong>需要同时编码音乐、多声部歌声、复杂音效或走连续潜空间</strong>：可选 <strong>MOSS-Audio-Tokenizer v2 (48 kHz)</strong>、<strong>DAC (44.1 kHz)</strong>、<strong>FlowDec (48 kHz)</strong>、<strong>MingTok-Audio (50 Hz 因果连续 VAE)</strong> 或 <strong>Stable Audio Open Oobleck VAE (44.1 kHz 立体声)</strong>（注意营收许可边界）。</li>
 </ul>
 <hr />
@@ -1156,7 +1156,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

@@ -4,9 +4,9 @@
   "chapter": "ch07",
   "seed": 2026,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
+  "source_script_sha256": "6b6a1666e4111f8917a1f28f65b74e57f5bcd7d1426bad5c839f7a842e02086d",
   "generator_inputs": {
-    "scripts/make_quant_part1.py": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
+    "scripts/make_quant_part1.py": "6b6a1666e4111f8917a1f28f65b74e57f5bcd7d1426bad5c839f7a842e02086d",
     "codes/chapters/ch00/core/math_foundations.py": "ef63f82cc226798d77477f5d5d1538d215dd28d1d1542d6b11b7ab5226507841",
     "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"

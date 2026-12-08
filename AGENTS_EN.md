@@ -9,7 +9,7 @@
 
 ### 1.1 Tutorial Positioning & Pedagogical Commitment
 
-This bilingual open-source textbook—*Omni, Speech & Audio Language Models and Real-Time Voice Agents: From Foundations to Production* (`omni-language-model-tutorial`)—follows its companion *Microphone Array Signal Processing* to serve beginners, researchers, and voice systems engineers.
+This bilingual open-source textbook—*Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents* (`omni-language-model-tutorial`)—follows its companion *Microphone Array Signal Processing* to serve beginners, researchers, and voice systems engineers.
 
 Guarded by `scripts/run_portable_ci.py`, the bilingual release delivers **25 ZH + 25 EN chapters** (Overview, Quickstart, Ch. 0, 14 spine chapters incl. `10a`, 5 frontier topics, 3 appendices), **8 + 8 Layer-2 handbooks** (`HB-00`–`HB-07`), and **247 pinned repos** (9 categories, 5 tiers incl. `strong_copyleft`; 185 default + 62 opt-in).
 

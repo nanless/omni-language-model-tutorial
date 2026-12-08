@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -329,11 +329,11 @@ window.MathJax = {
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -406,14 +406,14 @@ node assets/readme/lab/export-labs.mjs --check
 <td style="text-align: center;"><code>E00-01</code>～<code>E00-16</code><br><strong>16 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch00.chapter00_exercises</code></td>
 <td style="text-align: left;"><code>ch00/core/math_foundations.py</code></td>
-<td style="text-align: left;">混叠折叠、PCM SQNR、稳健 Softmax、RoPE、CTC、1D OT-CFM；<strong><code>E00-12</code> 核验 NeuCodec 8D FSQ <code>[4]*8</code>（$4^8=65{,}536$）</strong>与 S3Tokenizer <code>[3]*8</code></td>
+<td style="text-align: left;">混叠折叠、PCM SQNR、稳健 Softmax、RoPE、CTC、1D OT-CFM；<strong><code>E00-12</code> 核验 NeuCodec 8D FSQ <code>[4]*8</code>（$4^8=65{,}536$）</strong>与 S3 Tokenizer <code>[3]*8</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>01_problem-definition.md</code><br>第 1 章 · 问题定义与六大范式</td>
 <td style="text-align: center;"><code>E01-01</code>～<code>E01-12</code><br><strong>12 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch01.chapter01_experiments</code></td>
 <td style="text-align: left;"><code>ch01/core/rate_mismatch.py</code></td>
-<td style="text-align: left;">采样率→词元速率阶梯、$O(T^2)$ 算力膨胀、六范式预算与语音税剖析</td>
+<td style="text-align: left;">采样率→token 速率阶梯、$O(T^2)$ 算力膨胀、六范式预算与语音税剖析</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>02_acoustic-frontends-ssl.md</code><br>第 2 章 · 听觉前端、SSL 与投影</td>
@@ -497,7 +497,7 @@ node assets/readme/lab/export-labs.mjs --check
 <td style="text-align: center;"><code>E09-01</code>～<code>E09-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch09.chapter09_experiments</code></td>
 <td style="text-align: left;"><code>ch09/core/duplex_state_machine.py</code><br><code>ch09/core/vad_eot_hangover.py</code></td>
-<td style="text-align: left;">五态机全双工轨迹、回馈词与真打断判别、VAD 拖尾 ROC 曲线、440 Hz 预填充锚定防抢话</td>
+<td style="text-align: left;">五态机全双工轨迹、回馈词与真打断判别、VAD 拖尾 ROC 曲线、440 Hz Prefill 锚定防抢话</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>10_voice-agent-engineering.md</code><br>第 10 章 · Voice Agent 工程与经济学</td>
@@ -514,7 +514,7 @@ node assets/readme/lab/export-labs.mjs --check
 <td style="text-align: left;">承接 <code>fig54</code>/<code>fig55</code>/<code>fig122</code>；MinHash 去重碰撞概率、六阶段清洗留存与四模态配比，衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 工作坊 2</a></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>11_pretraining-data-rl.md</code><br>第 11 章 · 多阶段对齐与音频 RL</td>
+<td style="text-align: left;"><code>11_sft-preference-and-audio-rl.md</code><br>第 11 章 · 多阶段对齐与音频 RL</td>
 <td style="text-align: center;"><code>E11-01</code>～<code>E11-18</code><br><strong>18 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
 <td style="text-align: left;"><code>ch11/core/data_curriculum_mixer.py</code><br><code>ch11/core/grpo_dpo_diffro_toy.py</code></td>
@@ -681,7 +681,7 @@ node assets/readme/lab/export-labs.mjs --check
 <td style="text-align: left;"><code>ch09/audio/</code></td>
 <td style="text-align: center;"><strong>10</strong></td>
 <td style="text-align: left;"><code>codes/chapters/ch09/examples/generate_ch09_audio.py</code></td>
-<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、PersonaPlex 440 Hz 预填充</td>
+<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、PersonaPlex 440 Hz Prefill</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch10/audio/</code></td>
@@ -793,7 +793,7 @@ node assets/readme/lab/export-labs.mjs --check
 <td style="text-align: center;">已发布</td>
 <td style="text-align: center;">第 11 章、附录 C</td>
 <td style="text-align: left;">GRPO / GSPO / DiffRO / DuplexPO 模式；组大小 $G$、Gumbel 温度 $T_g$、FCDR 权重与实时四画布及共振峰发声</td>
-<td style="text-align: left;"><strong>双反例</strong>：A. <strong>全同奖励零方差坍塌</strong>（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. <strong>过度优化 WER 奖励黑客</strong>（实听机械单调韵律）</td>
+<td style="text-align: left;"><strong>双反例</strong>：A. <strong>全同奖励零方差坍塌</strong>（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. <strong>过度优化 WER reward hacking</strong>（实听机械单调韵律）</td>
 <td style="text-align: left;"><code>ch11/core/grpo_dpo_diffro_toy.py</code></td>
 </tr>
 <tr>
@@ -852,7 +852,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

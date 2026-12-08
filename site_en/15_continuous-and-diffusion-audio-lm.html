@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="63a77766a201">
+<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
 <title>Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -296,7 +296,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -360,11 +360,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ Bitrate-Distortion</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
 </nav></details>
@@ -861,7 +861,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </table></div>
 <h3 id="sec-15-3-3">15.3.3 VRPO: Variance-Reduced Preference Optimization via Antithetic ELBO for Discrete Diffusion</h3>
 <blockquote>
-<p><strong>Cross-Chapter Scope Division</strong>: <a href="11_pretraining-data-rl.html">Chapter 11 §11.3–§11.4</a> establishes RL and preference optimization for autoregressive and flow-matching audio models (DPO, SimPO, KTO, GRPO, GSPO, DiffRO, MGRD, DuplexPO). Because discrete diffusion lacks exact token-wise autoregressive log-likelihoods, standard DPO cannot run directly; <strong>Variance-Reduced Preference Optimization (VRPO)</strong>—invented in <strong>LLaDA 1.5</strong> (Zhu et al., <code>arXiv:2505.19223</code>) and adopted for audio alignment by <strong>DIFFA-2</strong> (<code>arXiv:2601.23161</code>)—is analyzed in full here, with continuous-time ELBO proofs in <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a>.</p>
+<p><strong>Cross-Chapter Scope Division</strong>: <a href="11_sft-preference-and-audio-rl.html">Chapter 11 §11.3–§11.4</a> establishes RL and preference optimization for autoregressive and flow-matching audio models (DPO, SimPO, KTO, GRPO, GSPO, DiffRO, MGRD, DuplexPO). Because discrete diffusion lacks exact token-wise autoregressive log-likelihoods, standard DPO cannot run directly; <strong>Variance-Reduced Preference Optimization (VRPO)</strong>—invented in <strong>LLaDA 1.5</strong> (Zhu et al., <code>arXiv:2505.19223</code>) and adopted for audio alignment by <strong>DIFFA-2</strong> (<code>arXiv:2601.23161</code>)—is analyzed in full here, with continuous-time ELBO proofs in <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a>.</p>
 </blockquote>
 <h4 id="sec-1-7">1. Physical and Statistical Intuition: Why Noisy ELBOs Inside DPO Both Jitter and Drift</h4>
 <p>Recall Chapter 11 §11.3: given audio prompt $\mathbf{x}$ and preference pair $(\mathbf{y}_w, \mathbf{y}_l)$, DPO relies on exact log-likelihood ratios $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$. Bidirectional discrete diffusion lacks closed-form $\ln\pi_\theta(\mathbf{y}\mid\mathbf{x})$, forcing a Monte Carlo <strong>ELBO estimator</strong> $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ over random time $\tau$ and masks $\mathbf{m}$.</p>
@@ -1241,7 +1241,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_spatial-array-enhancement-bridge.html">← Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
     </footer>
   </main>
 </div>

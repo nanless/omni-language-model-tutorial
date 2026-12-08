@@ -71,11 +71,11 @@ HB_TITLE_EN = {
 }
 
 LAB_TITLE_EN = {
-    "lab01": "Lab 1 · Mel Spectrogram & RVQ / FSQ Bitrate-Distortion",
+    "lab01": "Lab 1 · Mel Spectrogram & RVQ Bitrate-Distortion",
     "lab02": "Lab 2 · Multi-Stream Delay Pattern & 3D TMRoPE",
     "lab03": "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation",
     "lab04": "Lab 4 · Full-Duplex Barge-In, Backchannels & V2V Latency",
-    "lab05": "Lab 5 · GRPO Zero-Variance Collapse, DiffRO & Reward Hacking",
+    "lab05": "Lab 5 · GRPO/GSPO, DiffRO & DuplexPO Alignment",
     "lab06": "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Collapse",
 }
 
@@ -225,6 +225,7 @@ def render_page_en(
     pager_html: str = "",
     in_research: bool = False,
     course_home: tuple[str, str, str] | None = None,
+    site_title: str = "Omni & Speech LM Tutorial",
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
@@ -250,7 +251,7 @@ def render_page_en(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="tutorial-source-digest" content="{digest}">
-<title>{escape(title)} · Omni &amp; Speech LM Tutorial</title>
+<title>{escape(title)} · {escape(site_title)}</title>
 <style>{SITE_CSS}\n{SITE_EN_EXTRA_CSS}{extra_css}</style>
 <script>
 window.MathJax = {{
@@ -341,6 +342,7 @@ def build() -> int:
                 pager_html=pager,
                 in_research=False,
                 course_home=course_home if ch["html"] == "index.html" else None,
+                site_title=manifest["short_title_en"],
             )
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
@@ -360,6 +362,7 @@ def build() -> int:
                 digest=digest,
                 zh_counterpart_rel=f'../../site/research/{hb["html"]}',
                 in_research=True,
+                site_title=manifest["short_title_en"],
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 

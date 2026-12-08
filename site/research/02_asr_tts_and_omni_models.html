@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -329,11 +329,11 @@ window.MathJax = {
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -486,14 +486,14 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-ASR">QwenLM/Qwen3-ASR</a>（<code>2601.21337</code>）<br><a href="https://github.com/modelscope/FunASR">modelscope/FunASR</a> · <a href="https://github.com/k2-fsa/icefall">k2-fsa/icefall</a></td>
 <td style="text-align: left;">Apache-2.0 / MIT</td>
 <td style="text-align: left;">Apache-2.0 / FunASR Model Lic</td>
-<td style="text-align: left;"><code>Qwen3-ASR</code> 含 0.6B/1.7B 与强制对齐器；<code>X-ASR</code> 外部 Hub 检查点 <code>GilgameshWind/X-ASR-zh-en</code> 直出 <code>sherpa-onnx</code></td>
+<td style="text-align: left;"><code>Qwen3-ASR</code> 含 0.6B/1.7B 与强制对齐器；<code>X-ASR</code> 外部 Hub checkpoint <code>GilgameshWind/X-ASR-zh-en</code> 直出 <code>sherpa-onnx</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>VibeVoice-ASR</strong></td>
 <td style="text-align: left;"><a href="https://github.com/microsoft/VibeVoice">microsoft/VibeVoice</a><br><code>arXiv:2601.18184</code></td>
 <td style="text-align: left;">MIT</td>
 <td style="text-align: left;">MIT</td>
-<td style="text-align: left;">7.5 Hz 连续词元单遍完成小时级长音频说话人归因 ASR + 联合分离，避免分块拼接误差</td>
+<td style="text-align: left;">7.5 Hz 连续 token 单遍完成小时级长音频说话人归因 ASR + 联合分离，避免分块拼接误差</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Streaming Sortformer v2 / v2.1</strong></td>
@@ -679,7 +679,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <tr>
 <td style="text-align: left;"><strong><code>X-ASR-fork</code></strong></td>
 <td style="text-align: left;">统一多块 Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code> &amp; <code>x-asr-live-demo/</code></td>
-<td style="text-align: left;">单检查点切换 <code>160 / 480 / 960 / 1920 ms</code> 前瞻与离线模式，内置标点大小写，前端耦合 <code>FireRedVAD</code> 切句</td>
+<td style="text-align: left;">单 checkpoint 切换 <code>160 / 480 / 960 / 1920 ms</code> 前瞻与离线模式，内置标点大小写，前端耦合 <code>FireRedVAD</code> 切句</td>
 <td style="text-align: left;">160M 贪婪解码（160 ms → 480 ms → 离线）：LS-clean <code>3.49% → 2.99% → 2.56%</code>，WS-meeting <code>10.47% → 9.11% → 7.06%</code></td>
 </tr>
 <tr>
@@ -694,7 +694,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <ol>
 <li><strong>双阶段 VAD 防幻觉</strong>：Encoder-LLM 无空白符锚点，入口须串接流式 VAD（如 <code>FireRedStreamVad</code> / <code>Silero VAD</code>）跳过静音块，句末对整段 <code>all_audio</code> 做一次高精度复核。</li>
 <li><strong>前瞻甜点区定律</strong>：多块 Zipformer 前瞻从 <code>160 ms</code> 放宽至 <code>480 ms</code> 即可收回近一半流式精度损失，继续拉长至 <code>1920 ms</code> 边际收益递减；或采用 <code>X2Streaming-ASR</code>（<code>2609.08672</code>）按不确定度自适应等待发射。</li>
-<li><strong>跨模态投影器选型</strong>：<code>Linear</code> 帧拼接最简且时间戳最尖锐；补零 <code>Transformer</code> 兼顾局部上下文；<code>QFormer</code> 词元压缩率最高但时间对齐更平滑。</li>
+<li><strong>跨模态投影器选型</strong>：<code>Linear</code> 帧拼接最简且时间戳最尖锐；补零 <code>Transformer</code> 兼顾局部上下文；<code>QFormer</code> token 压缩率最高但时间对齐更平滑。</li>
 <li><strong>局部字幕防闪烁与叠词保护</strong>：在 UI 展示层保留 4 帧滑动多数票与最长公共前缀锁定，并在清洗相邻重复汉字时加入自然叠词白名单（如“慢慢看”），避免破坏语义。</li>
 </ol>
 <hr />
@@ -735,7 +735,7 @@ print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 <h3 id="sec-4-2">4.2 <code>Qwen3-Omni</code>（修正 <code>use_audio_in_video</code> 传递与提示词切片）</h3>
 <ul>
 <li><strong>官方仓库</strong>：<a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a>（<code>arXiv:2509.17765</code>，Apache-2.0）、<a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a>（<code>arXiv:2601.21337</code>）</li>
-<li><strong>核心契约</strong>：<code>30.5B</code>（3.3B 激活）仅指 MoE Thinker，完整 Instruct 套件含 Talker（3B-A0.3B）、AuT（~0.6B）、ViT、5L MTP 与 Code2Wav 共 <strong>~35.3B 参数</strong>（约 70+ GiB BF16）。官方接口要求将 <code>use_audio_in_video</code> <strong>同步传入 <code>process_mm_info</code>、<code>processor</code> 与 <code>model.generate</code> 三处</strong>，且解码前须切掉输入提示词元。另有专用低幻觉音频描述检查点 <code>Qwen3-Omni-30B-A3B-Captioner</code>。</li>
+<li><strong>核心契约</strong>：<code>30.5B</code>（3.3B 激活）仅指 MoE Thinker，完整 Instruct 套件含 Talker（3B-A0.3B）、AuT（~0.6B）、ViT、5L MTP 与 Code2Wav 共 <strong>~35.3B 参数</strong>（约 70+ GiB BF16）。官方接口要求将 <code>use_audio_in_video</code> <strong>同步传入 <code>process_mm_info</code>、<code>processor</code> 与 <code>model.generate</code> 三处</strong>，且解码前须切掉输入提示 token。另有专用低幻觉音频描述 checkpoint <code>Qwen3-Omni-30B-A3B-Captioner</code>。</li>
 </ul>
 <pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
@@ -777,7 +777,7 @@ with torch.no_grad():
         use_audio_in_video=use_audio_in_video,
     )
 
-# 切掉输入提示词元（若开启 thinker_return_dict_in_generate=True 则取 text_ids.sequences）
+# 切掉输入提示 token（若开启 thinker_return_dict_in_generate=True 则取 text_ids.sequences）
 seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
 gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
 print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
@@ -788,7 +788,7 @@ sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float(
 </blockquote>
 <h3 id="sec-4-3">4.3 <code>CosyVoice 3</code>、<code>Kyutai Pocket TTS</code> 与 <code>F5-TTS</code>（GPU 克隆与 CPU 端侧发声）</h3>
 <ul>
-<li><strong><code>CosyVoice 3</code>（Apache-2.0，25 Hz FSQ + 块感知因果流匹配）</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>arXiv:2505.17589</code>）。开源检查点为 <code>Fun-CosyVoice3-0.5B</code>，另有 <code>1.5B</code> 评测表口径，对比指标时切忌将两套评测口径混排（详见 §5）。</li>
+<li><strong><code>CosyVoice 3</code>（Apache-2.0，25 Hz FSQ + 块感知因果流匹配）</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>arXiv:2505.17589</code>）。开源 checkpoint 为 <code>Fun-CosyVoice3-0.5B</code>，另有 <code>1.5B</code> 评测表口径，对比指标时切忌将两套评测口径混排（详见 §5）。</li>
 </ul>
 <pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
 cd CosyVoice &amp;&amp; pip install -r requirements.txt
@@ -968,8 +968,8 @@ python cli.py --config song_config.toml
 <p>在读取上述权威榜单并与本手册复现脚本对照时，须严格锁定以下四项 2026 评测口径分界：</p>
 <ol>
 <li><strong>Open ASR 2026 双协议与 Pareto 跃迁</strong>：传统 8 数据集英文宏平均（LibriSpeech 等已趋饱和）与 2026 修订含噪声 <strong>URGENT24</strong> 套件不可混比；<code>IBM Granite Speech 5.0 TurboCTC</code>（<code>2609.20104</code>，~5.00% WER @ 12,600+ RTFx）与 <code>Cohere Transcribe 2</code>（4.39%～4.97% WER）已重塑 2026 开源 ASR 精度-吞吐 Pareto 前沿。</li>
-<li><strong>CosyVoice 3 评测口径严格分离</strong>：<code>Qwen3-TTS</code>（<code>2601.15621</code>）Tab. 5 报告 <code>CosyVoice 3</code> RL 版 <code>1.45% EN / 0.71% ZH</code>，而 <code>VoxCPM</code> 仓库 1.5B 同套件口径报 <code>2.22% EN / 1.12% ZH / SIM-o 0.781</code>；两套文本归一化器与检查点（0.5B vs 1.5B）不可拼在同一行比较。</li>
-<li><strong>MMAU 版本与 2026 推理新基线</strong>：MMAU 原始 <code>test-mini</code> 与修订 <code>v05.15.25</code> 在同一检查点上可相差 5～6 个百分点；同时对照 <code>Audio Flamingo Next</code>（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、<code>Fun-Audio-Chat-30B-A3B</code>（MMAU 77.9% / MMAU-Pro 59.9%）、<code>MiDashengLM-7B</code>、<code>Qwen3.5/3.8-Omni</code> 与 <code>StepAudio 3</code> 时须锁定对应子表口径。</li>
+<li><strong>CosyVoice 3 评测口径严格分离</strong>：<code>Qwen3-TTS</code>（<code>2601.15621</code>）Tab. 5 报告 <code>CosyVoice 3</code> RL 版 <code>1.45% EN / 0.71% ZH</code>，而 <code>VoxCPM</code> 仓库 1.5B 同套件口径报 <code>2.22% EN / 1.12% ZH / SIM-o 0.781</code>；两套文本归一化器与 checkpoint（0.5B vs 1.5B）不可拼在同一行比较。</li>
+<li><strong>MMAU 版本与 2026 推理新基线</strong>：MMAU 原始 <code>test-mini</code> 与修订 <code>v05.15.25</code> 在同一 checkpoint 上可相差 5～6 个百分点；同时对照 <code>Audio Flamingo Next</code>（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、<code>Fun-Audio-Chat-30B-A3B</code>（MMAU 77.9% / MMAU-Pro 59.9%）、<code>MiDashengLM-7B</code>、<code>Qwen3.5/3.8-Omni</code> 与 <code>StepAudio 3</code> 时须锁定对应子表口径。</li>
 <li><strong>音视频与音乐生成代理指标红线</strong>：V2A 拟音（<code>MMAudio</code>、<code>ThinkSound</code>、<code>Kling-Foley</code>）与整曲生成（<code>YuE2</code>、<code>ACE-Step 1.5</code>、<code>DiffRhythm 2</code>）评测中，<code>FAD</code>、<code>CLAP</code> 分数与 <code>DeSync</code> 同步误差均不能替代真人盲听与端到端音画偏移核验。</li>
 </ol>
 <hr />
@@ -978,7 +978,7 @@ python cli.py --config song_config.toml
 <li><strong>流式 ASR 长静音吐出“字幕由……提供”类幻觉</strong>：AED 与 Encoder-LLM 缺少空白符锚点，须像 <code>qwen3-asr-streaming</code> 一样在推理入口串接低延迟流式 VAD（如 <code>FireRedStreamVad</code> 或 <code>Silero VAD</code>），并对音频能量接近零的块跳过解码。</li>
 <li><strong>TTS 朗读出 Markdown 星号、代码块或读错中文多音字</strong>：不可把书面文本直接送入声学模型；在 LLM 解码端加 <code>forbidden_tokens</code> 掩码屏蔽格式符，在 TTS 前端执行非标准词展平（TN），并对高频错读多音字启用行内拼音覆写。</li>
 <li><strong>流匹配 TTS / SAM Audio 音色尖锐发飘或出现金属削波</strong>：优先检查 CFG 引导强度 <code>w_cfg</code> 是否大于 <code>3.0</code>、以及积分步数是否低于 <code>8</code> 步（未蒸馏模型）；将 <code>w_cfg</code> 回落至 <code>1.5～2.5</code> 并检查输入参考音是否存在背景混响或 16 kHz / 48 kHz 重采样错配。</li>
-<li><strong>音频推理模型开启长 <code>&lt;think&gt;</code> 后准确率反降</strong>：若底层模型未经声学锚定蒸馏，长链推理易退化为脱离声学的纯文本脑补；可将思考预算限制在 64～128 词元以内，或切换至经 MGRD 训练的推理检查点（如 <code>Step-Audio-R1</code>）。</li>
+<li><strong>音频推理模型开启长 <code>&lt;think&gt;</code> 后准确率反降</strong>：若底层模型未经声学锚定蒸馏，长链推理易退化为脱离声学的纯文本脑补；可将思考预算限制在 64～128 token 以内，或切换至经 MGRD 训练的推理 checkpoint（如 <code>Step-Audio-R1</code>）。</li>
 </ol>
 <hr />
 <h2 id="h2-参考文献">参考文献</h2>
@@ -998,7 +998,7 @@ python cli.py --config song_config.toml
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

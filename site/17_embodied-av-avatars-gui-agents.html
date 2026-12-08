@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -354,11 +354,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -442,7 +442,7 @@ window.MathJax = {
 <td>$100\sim 3{,}333\ \mathrm{ms}$</td>
 <td>$3{,}333\ \mathrm{ms}$</td>
 <td>$962.25\ \mathrm{ms}$</td>
-<td>视觉词元成本与上下文上限</td>
+<td>视觉 token 成本与上下文上限</td>
 </tr>
 <tr>
 <td><strong>具身 VLA / 伺服控制</strong></td>
@@ -794,13 +794,13 @@ window.MathJax = {
 <h2 id="sec-17-4">17.4 实时摄像头 / 屏幕流与 Voice-to-GUI 智能体</h2>
 <p>将全模态模型接入手机摄像头或电脑桌面共享，就诞生了第二类高频多时钟交互形态：<strong>实时看屏语音助手与 Voice-to-GUI 电脑操控智能体</strong>。与数字人不同，这里的视觉流是输入端而非输出端——系统要在“连续 $16\sim 24\ \mathrm{kHz}$ 语音通话”的同时，“节制地采样高分辨率画面”，并安全操控耗时数秒至数十秒的浏览器或操作系统界面。</p>
 <h3 id="sec-17-4-1">17.4.1 实时看图看屏管线与自适应抽帧节流数学</h3>
-<p>若把 $30\ \mathrm{FPS}$ 原始屏幕录像直接推给云端多模态 Live 接口，哪怕每帧仅占 $258$ 个视觉词元，每秒也会消耗 $7{,}740$ 个输入词元——一分钟即达 $464{,}400$ 词元，瞬间击穿上下文上限并引发账单雪崩。截至 2026 年 12 月，主流商业与开源看屏语音平台已全面转向<strong>低帧率脉冲抽帧 + 主动视觉静默决策</strong>架构：</p>
+<p>若把 $30\ \mathrm{FPS}$ 原始屏幕录像直接推给云端多模态 Live 接口，哪怕每帧仅占 $258$ 个视觉 token，每秒也会消耗 $7{,}740$ 个输入 token——一分钟即达 $464{,}400$ token，瞬间击穿上下文上限并引发账单雪崩。截至 2026 年 12 月，主流商业与开源看屏语音平台已全面转向<strong>低帧率脉冲抽帧 + 主动视觉静默决策</strong>架构：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（平台 / 模型（核验基准 2026-12-07） / 视觉 + 语音架构特点）"><table>
 <thead>
 <tr>
 <th scope="col">平台 / 模型（核验基准 2026-12-07）</th>
 <th scope="col">视觉 + 语音架构特点</th>
-<th scope="col">抽帧与词元节流策略</th>
+<th scope="col">抽帧与 token 节流策略</th>
 <th scope="col">主动交互机制</th>
 </tr>
 </thead>
@@ -814,13 +814,13 @@ window.MathJax = {
 <tr>
 <td><strong>OpenAI <code>gpt-realtime-2.1</code> + Vision</strong></td>
 <td>原生文本与音频双向会话中按需注入 <code>input_image</code> 画面帧</td>
-<td>应用层按 <code>0.5～1 FPS</code> 或画面变化触发注入（图像/文本词元：旗舰 <code>$5.00/1M</code>、缓存 <code>$0.50/1M</code>、mini <code>$0.80/1M</code>）</td>
+<td>应用层按 <code>0.5～1 FPS</code> 或画面变化触发注入（图像/文本 token：旗舰 <code>$5.00/1M</code>、缓存 <code>$0.50/1M</code>、mini <code>$0.80/1M</code>）</td>
 <td>依靠应用层定时巡检提示或边缘变更检测唤醒</td>
 </tr>
 <tr>
 <td><strong>MiniCPM-o 4.5</strong>（<code>arXiv:2604.27393</code>）</td>
 <td>开源 9B 端侧全双工全模态（<code>&lt;12 GiB</code> 内存，SigLIP2 + Whisper + Qwen3-8B + CosyVoice2）</td>
-<td>时空词元压缩支持最高 <strong><code>10 FPS</code></strong> 连续端侧视频与最高 <code>180 万</code>像素静帧</td>
+<td>时空 token 压缩支持最高 <strong><code>10 FPS</code></strong> 连续端侧视频与最高 <code>180 万</code>像素静帧</td>
 <td>原生全双工主动监测，无需云端回传即可主动提醒</td>
 </tr>
 <tr>
@@ -849,10 +849,10 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>自适应抽帧的词元节约可通过极简解析式核算。设总会话时长为 $T$（秒），用户处于说话或高频操作活跃期的占比为 $\rho_{\mathrm{act}} \in [0, 1]$，活跃帧率为 $f_{\mathrm{act}}$、空闲帧率为 $f_{\mathrm{idle}}$，单帧视觉编码消耗 $N_{\mathrm{tok}}$ 个词元，则有效平均帧率与相对固定帧率 $f_{\mathrm{fix}}$ 的词元削减比为：</p>
+<p>自适应抽帧的 token 节约可通过极简解析式核算。设总会话时长为 $T$（秒），用户处于说话或高频操作活跃期的占比为 $\rho_{\mathrm{act}} \in [0, 1]$，活跃帧率为 $f_{\mathrm{act}}$、空闲帧率为 $f_{\mathrm{idle}}$，单帧视觉编码消耗 $N_{\mathrm{tok}}$ 个 token，则有效平均帧率与相对固定帧率 $f_{\mathrm{fix}}$ 的 token 削减比为：</p>
 <p id="eq-17-15" class="equation-anchor">$$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{act}})\,f_{\mathrm{idle}}, \qquad R_{\mathrm{save}} = 1 - \frac{f_{\mathrm{eff}}}{f_{\mathrm{fix}}}, \qquad N_{\mathrm{vis}} = T\,f_{\mathrm{eff}}\,N_{\mathrm{tok}} \tag{17-15}$$</p>
-<p>实验 <code>E17-07</code> 核算了 1 小时屏幕协助会话（每帧 $258$ 词元、视觉单价 <code>$1.00 / 1M</code>）：固定 <code>1.0 FPS</code> 推流消耗 <code>928,800</code> 词元；启用 <code>1.0 / 0.3 FPS</code> 自适应策略（活跃占比 $25\%$）后，有效帧率降至 <code>0.475 FPS</code>，词元降至 <strong><code>441,180</code></strong>，立省 <strong><code>52.50%</code></strong>。</p>
-<p>若画面全程静默空闲，该双态策略相对固定 <code>1.0 FPS</code> 可省 <strong><code>70.00%</code></strong> 词元；若对比朴素 <code>5.0 FPS</code> 连续上传，更直接砍掉 <strong><code>90.50%</code></strong> 视觉开销，每小时视觉费用从 <code>$4.644</code> 压低至 <code>$0.4412</code>。</p>
+<p>实验 <code>E17-07</code> 核算了 1 小时屏幕协助会话（每帧 $258$ token、视觉单价 <code>$1.00 / 1M</code>）：固定 <code>1.0 FPS</code> 推流消耗 <code>928,800</code> token；启用 <code>1.0 / 0.3 FPS</code> 自适应策略（活跃占比 $25\%$）后，有效帧率降至 <code>0.475 FPS</code>，token 降至 <strong><code>441,180</code></strong>，立省 <strong><code>52.50%</code></strong>。</p>
+<p>若画面全程静默空闲，该双态策略相对固定 <code>1.0 FPS</code> 可省 <strong><code>70.00%</code></strong> token；若对比朴素 <code>5.0 FPS</code> 连续上传，更直接砍掉 <strong><code>90.50%</code></strong> 视觉开销，每小时视觉费用从 <code>$4.644</code> 压低至 <code>$0.4412</code>。</p>
 <p>除此之外，实时看屏管线必须恪守<strong>丢旧保新原则（Drop-Stale-Frame Policy）</strong>。当网络拥塞导致视频帧排队时，发送端应当直接丢弃过期旧画面而非排队回放，否则用户口头问出“屏幕里这个红色报错怎么修”时，模型看到的却是 4 秒前尚未切换的旧页面，立刻引发跨模态时空错位。</p>
 <h3 id="sec-17-4-2">17.4.2 Voice-to-GUI 异步解耦、混合定位与不可逆语音确认门控</h3>
 <p>当助手不仅要“看懂屏幕回答问题”，还要替用户点击按钮、填写表单与导出报表时，系统面临剧烈的<strong>双向速率冲突</strong>：语音对话容忍的响应边界在 $300\sim 800\ \mathrm{ms}$，而一条跨页面 GUI 操作链（打开仪表盘 $\to$ 筛选季度 $\to$ 点击画布按钮 $\to$ 等待接口返回）常耗时 $5\sim 30\ \mathrm{s}$。</p>
@@ -877,7 +877,7 @@ window.MathJax = {
 <tr>
 <td><strong>结构化 DOM / 无障碍树</strong></td>
 <td>Playwright/Puppeteer DOM、ARIA、macOS AX / Windows UIA</td>
-<td><code>0.2～0.6 s</code>；节点定位近乎确定性，词元消耗低一个量级</td>
+<td><code>0.2～0.6 s</code>；节点定位近乎确定性，token 消耗低一个量级</td>
 <td>标准网页表单与桌面原生控件；对自绘 <code>&lt;canvas&gt;</code>、远程视频流与游戏界面失效</td>
 </tr>
 <tr>
@@ -1058,7 +1058,7 @@ window.MathJax = {
 <tr>
 <td><strong>实时看屏与 Voice-to-GUI</strong></td>
 <td>长耗时网页或桌面多步异步任务操控</td>
-<td>固定高帧率上传触发词元账单暴涨；网络拥塞不丢旧帧引发跨时空幻觉；无确认门控时语音误识别会直接触发不可逆付款或删库</td>
+<td>固定高帧率上传触发 token 账单暴涨；网络拥塞不丢旧帧引发跨时空幻觉；无确认门控时语音误识别会直接触发不可逆付款或删库</td>
 <td>启用 <code>1.0 / 0.3 FPS</code> 自适应抽帧与丢旧保新策略；优先 DOM/a11y 树定位；强制落实语音确认门控与打断回滚状态机</td>
 </tr>
 <tr>
@@ -1254,16 +1254,16 @@ $$</p>
 $$</p>
 <p>当声场恶化至 $-15\ \mathrm{dB}$ 时，$p_{\mathrm{exc}}(-15) \approx 0.9802$，AV-ASR 错率攀升至 $35.35\%$ 并紧贴 $36\%$ 同口型物理上限。可见视觉唇读能提供逾 $5\ \mathrm{dB}$ 抗噪红利，却无法单独分辨同口型辅音，极低信噪比下仍需联用声学波束成形。</p>
 <p><a id="e17-07"></a></p>
-<h4 id="e17-07-heading">E17-07：实时看屏自适应抽帧词元与费用账本</h4>
-<p>某桌面语音助手连续运行 $T = 3{,}600\ \mathrm{s}$（1 小时），每帧编码消耗 $N_{\mathrm{tok}} = 258$ 个视觉词元，视觉单价为每百万词元 $1.00$ 美元。系统采用自适应节流：用户说话或屏幕变化活跃时采样 $f_{\mathrm{act}} = 1.0\ \mathrm{FPS}$，空闲静默时降至 $f_{\mathrm{idle}} = 0.3\ \mathrm{FPS}$。假设活跃占比 $\rho_{\mathrm{act}} = 25\%$，按<a class="eq-ref" href="#eq-17-15">式 (17-15)</a> 核算有效帧率、总词元数与每小时费用，并与固定 $1.0\ \mathrm{FPS}$、纯空闲状态及固定 $5.0\ \mathrm{FPS}$ 对比。</p>
-<p><strong>参考答案</strong>：将活跃占比 $\rho_{\mathrm{act}} = 0.25$ 代入<a class="eq-ref" href="#eq-17-15">式 (17-15)</a>，得有效抽帧率与 1 小时视觉词元总量：</p>
+<h4 id="e17-07-heading">E17-07：实时看屏自适应抽帧 token 与费用账本</h4>
+<p>某桌面语音助手连续运行 $T = 3{,}600\ \mathrm{s}$（1 小时），每帧编码消耗 $N_{\mathrm{tok}} = 258$ 个视觉 token，单价每百万 token $1.00$ 美元。系统采用自适应节流：用户说话或屏幕活跃时采样 $f_{\mathrm{act}} = 1.0\ \mathrm{FPS}$，静默时降至 $f_{\mathrm{idle}} = 0.3\ \mathrm{FPS}$。设活跃占比 $\rho_{\mathrm{act}} = 25\%$，按<a class="eq-ref" href="#eq-17-15">式 (17-15)</a> 核算有效帧率、总 token 数与每小时费用，并与固定 $1.0\ \mathrm{FPS}$、纯空闲及固定 $5.0\ \mathrm{FPS}$ 对比。</p>
+<p><strong>参考答案</strong>：将活跃占比 $\rho_{\mathrm{act}} = 0.25$ 代入<a class="eq-ref" href="#eq-17-15">式 (17-15)</a>，得有效抽帧率与 1 小时视觉 token 总量：</p>
 <p>$$
 f_{\mathrm{eff}} = 0.25 \times 1.0 + 0.75 \times 0.3 = 0.475\ \mathrm{FPS},
 $$</p>
 <p>$$
 N_{\mathrm{vis}} = 3600 \times 0.475 \times 258 = 441{,}180
 $$</p>
-<p>即每小时仅消耗 $441{,}180$ 个视觉词元。相比固定 $1.0\ \mathrm{FPS}$（$928{,}800$ 词元），自适应节流节省了 $(1 - 0.475 / 1.0) = 52.50\%$；若全时段处于静止空闲（$\rho_{\mathrm{act}} = 0$），则相对 $1.0\ \mathrm{FPS}$ 节省 $70.00\%$。若与固定 $5.0\ \mathrm{FPS}$（$4{,}644{,}000$ 词元、每小时 $4.644$ 美元）相比，词元消耗锐减 $90.50\%$，每小时视觉费用降至 $0.4412$ 美元。配合网络拥塞时的丢旧保新策略，自适应抽帧可在不牺牲关键动作响应的前提下把视觉账单压低一个数量级。</p>
+<p>即每小时仅消耗 $441{,}180$ 个视觉 token。相比固定 $1.0\ \mathrm{FPS}$（$928{,}800$ token），自适应节流节省了 $(1 - 0.475 / 1.0) = 52.50\%$；若全时段处于静止空闲（$\rho_{\mathrm{act}} = 0$），则相对 $1.0\ \mathrm{FPS}$ 节省 $70.00\%$。若与固定 $5.0\ \mathrm{FPS}$（$4{,}644{,}000$ token、每小时 $4.644$ 美元）相比，token 消耗锐减 $90.50\%$，每小时视觉费用降至 $0.4412$ 美元。配合网络拥塞时的丢旧保新策略，自适应抽帧可在不牺牲关键动作响应的前提下把视觉账单压低一个数量级。</p>
 <p><a id="e17-08"></a></p>
 <h4 id="e17-08-heading">E17-08：★ Voice-to-GUI 混合定位、打断回滚与不可逆确认门控</h4>
 <p>某 Voice-to-GUI 发票处理工作流包含四个顺序步骤：（1）打开仪表盘（DOM，耗时 $0.45\ \mathrm{s}$，可逆）；（2）筛选 Q3 发票（DOM，耗时 $0.35\ \mathrm{s}$，可逆）；（3）定位画布导出按钮（像素回退，耗时 $1.40\ \mathrm{s}$，可逆）；（4）提交银行电汇（DOM，耗时 $0.40\ \mathrm{s}$，不可逆）。分别分析以下三种运行场景的终态与耗时：（a）未获得语音授权；（b）已获得语音授权；（c）已授权但用户在 $t = 1.10\ \mathrm{s}$ 时发声打断。</p>
@@ -1431,7 +1431,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="16_safety-watermarking-privacy.html">← 第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

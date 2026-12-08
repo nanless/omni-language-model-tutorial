@@ -1143,6 +1143,7 @@ def render_page(
     pager_html: str = "",
     in_research: bool = False,
     course_home: tuple[str, str, str] | None = None,
+    site_title: str = "全模态与语音语言模型教程",
 ) -> str:
     prefix = "../" if in_research else ""
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
@@ -1168,7 +1169,7 @@ def render_page(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="tutorial-source-digest" content="{digest}">
-<title>{escape(title)} · 全模态与语音语言模型教程</title>
+<title>{escape(title)} · {escape(site_title)}</title>
 <style>{SITE_CSS}{extra_css}</style>
 <script>
 window.MathJax = {{
@@ -1261,6 +1262,7 @@ def build() -> int:
                 pager_html=pager,
                 in_research=False,
                 course_home=course_home if ch["html"] == "index.html" else None,
+                site_title=manifest["short_title_zh"],
             )
             (tmp_dir / ch["html"]).write_text(page_html, encoding="utf-8")
 
@@ -1279,6 +1281,7 @@ def build() -> int:
                 digest=digest,
                 en_counterpart_rel=f'../../site_en/research/{hb["html"]}',
                 in_research=True,
+                site_title=manifest["short_title_zh"],
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 

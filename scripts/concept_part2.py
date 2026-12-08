@@ -475,7 +475,7 @@ def make_fig105_concept_rnnt_lattice_stabilizer() -> Path:
     # Bottom legend card inside Panel (a)
     draw_box(
         ax, 0.40, 0.38, 5.80, 0.66,
-        "砖红折线：标准 RNN-T（水平走空白 $\\varepsilon$，垂直发词元，须遍历 $T+U$ 步）\n"
+        "砖红折线：标准 RNN-T（水平走空白 $\\varepsilon$，垂直发 token，须遍历 $T+U$ 步）\n"
         "青绿弧线：TDT 联合预测 $(y, d)$ 跳过连续冗余空白帧，解码提速 $2$–$5{\\times}$",
         fc="#FFFFFF", ec=PALETTE["line"], lw=0.9, fontsize=7.2, ha="left", pad_x=0.14, zorder=4,
     )
@@ -652,7 +652,7 @@ def make_fig107_concept_ar_vs_cfm_maskgct() -> Path:
         "范式 A：AR 语义 LM + 因果流匹配\n代表：CosyVoice 2/3 · Qwen3-TTS",
         ec=PALETTE["blue"], fc=TINTS["blue"], header_h=0.54, title_fs=7.7, rounding=0.12,
     )
-    draw_box(ax, 0.38, 4.02, 3.74, 0.48, "输入：文本词元 + $3\\,\\mathrm{s}$ 音色提示",
+    draw_box(ax, 0.38, 4.02, 3.74, 0.48, "输入：文本 token + $3\\,\\mathrm{s}$ 音色提示",
              fc="#FFFFFF", ec=PALETTE["blue"], lw=0.95, fontsize=7.3, zorder=4)
     draw_arrow(ax, (2.25, 3.99), (2.25, 3.75), color=PALETTE["blue"], lw=1.4)
 
@@ -749,7 +749,7 @@ def make_fig107_concept_ar_vs_cfm_maskgct() -> Path:
             ct = "$c$" if is_open else "M"
             ax.add_patch(Rectangle((cx, ry), 0.33, 0.21, facecolor=cfc, edgecolor=cec, lw=0.75, zorder=5))
             ax.text(cx + 0.165, ry + 0.105, ct, ha="center", va="center", fontsize=6.4, color=PALETTE["ink"], zorder=6)
-    ax.text(11.15, 2.50, "掩码率 $\\gamma(t) = \\cos(\\pi t / 2)$，逐轮锁定高置信词元",
+    ax.text(11.15, 2.50, "掩码率 $\\gamma(t) = \\cos(\\pi t / 2)$，逐轮锁定高置信 token",
             ha="center", va="center", fontsize=6.8, color=PALETTE["muted"], zorder=5)
 
     draw_arrow(ax, (11.15, 2.35), (11.15, 2.11), color=PALETTE["plum"], lw=1.4)
@@ -875,7 +875,7 @@ def make_fig109_concept_podcast_dialogue_prosody() -> Path:
         (13.4, 5.6),
         (0, 13.4),
         (0, 5.6),
-        "多说话人长时播客与对话式合成架构（上下文韵律继承 · 非语言词元 · 零漂移长程建模）",
+        "多说话人长时播客与对话式合成架构（上下文韵律继承 · 非语言 token · 零漂移长程建模）",
     )
 
     # Top: Multi-turn dialogue script with speaker badges & paralinguistic tags
@@ -903,7 +903,7 @@ def make_fig109_concept_podcast_dialogue_prosody() -> Path:
         draw_box(ax, kx, 2.86, 0.56, 0.36, ktxt, fc=kfc, ec=kec, lw=0.85, fontsize=7.2, rounding=0.05, zorder=4)
     draw_arrow(ax, (3.02, 3.04), (3.34, 3.04), color=PALETTE["teal"], lw=1.4, head_length=4.5, head_width=2.8)
     draw_box(ax, 0.36, 1.96, 3.70, 0.78,
-             "缓存前序 (文本词元 + 真实/已生声学码)\n使下一轮语速、停顿、情绪与笑声回响自然衔接",
+             "缓存前序 (文本 token + 真实/已生声学码)\n使下一轮语速、停顿、情绪与笑声回响自然衔接",
              fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.05, ha="left", pad_x=0.12, zorder=4)
 
     # Middle Card 2: Ultra-Low-Frame-Rate Backbone + Local Head

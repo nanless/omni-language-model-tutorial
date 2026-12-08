@@ -1,6 +1,6 @@
 # Chapter 11: Multimodal SFT, Preference Optimization & Audio RL
 
-🌐 [简体中文](../chapters/11_pretraining-data-rl.md) ｜ **English**
+🌐 [简体中文](../chapters/11_sft-preference-and-audio-rl.md) ｜ **English**
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 2b+3**, directly continuing from [Chapter 10a (Audio Data Engineering & Multimodal Pretraining)](10a_data-engineering-and-multimodal-pretraining.md). It assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside Chapter 10a's speech scaling laws, corpus licensing, curation funnels, and Stages 1–3 pretraining. **§11.1–§11.4** form the required engineering core (multimodal SFT and anti-forgetting, SFT quality gating and packing, offline preference optimization, and online/flow/differentiable audio RL); first-pass readers may skip `[★★ Advanced]` **§11.5** (DuplexPO, MGRD, 2026 Post-RLVR Audio RLHF, and distributed MoE stability). This chapter is the book's sole home for **multimodal post-training, preference optimization, and audio RL**; policy-gradient proofs live in Appendix C §21.1, discrete-diffusion VRPO lives in Chapter 15 §15.3, and multi-GPU CLI recipes plus end-to-end LoRA deployment live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md). All 18 zero-GPU NumPy verification scripts live in [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py).
 

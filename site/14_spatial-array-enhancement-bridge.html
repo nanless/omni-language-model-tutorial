@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -323,7 +323,7 @@ window.MathJax = {
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -351,11 +351,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -371,7 +371,7 @@ window.MathJax = {
       </span>
     </nav>
     <div class="content">
-      <h1>第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</h1>
+      <h1>第 14 章 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</h1>
 <p>前十三章已经完整建立起全模态与语音语言模型的底层表征、核心任务、实时对话工程、训练对齐与评测验收体系。从本章起进入第四部分——<strong>前沿扩展专题</strong>，首先正面回答真实物理世界落地的第一道大门：<strong>当语音不再来自安静录音棚的近讲单麦克风，而是来自混响会议室、街头噪声、多人交叠的鸡尾酒会、智能眼镜或开放式助听器时，经典麦克风阵列信号处理前端应当如何与神经音频编解码器及全模态大模型精密衔接</strong>。</p>
 <p>本教程与姊妹书《麦克风阵列信号处理》构成完整的“物理声学前端 $\to$ 全模态智能主干”双书课程体系。在许多真实部署现场，工程师把现成的单通道神经降噪模块直接串联到 Whisper 或语音大模型之前，却惊讶地发现客观感知分（PESQ、SI-SDR）涨了一大截，下游识别词错率（WER）反而比直接输入原始带噪音频更差；另一些团队把四通道全景声录音直接混缩为单声道送入多模态大模型，结果模型无论参数多大，对声源方位与仰角的判断都会瞬间退化为随机猜测。</p>
 <p>本章沿着“阵列衔接与 SE-ASR 失配机制 $\to$ 生成式语音增强与修复 $\to$ 空间音频大模型、FOA 与单麦微结构 $\to$ 球谐旋转等变与助听器低延迟墙 $\to$ 选型验收与 14 道零 GPU 练习”五条主线层层推进，彻底打通物理声学与生成式语言模型之间的接口盲区。</p>
@@ -381,7 +381,7 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-14-1">14.1 姊妹书物理阵列前端与全模态模型的系统衔接</h2>
-<p>把传统声学前端和现代全模态大模型简单拼在一起，常被误解为“老算法给新模型做个前菜”。事实恰恰相反：声波传播的时空几何规律决定了一批物理信息在单通道波形或离散语音词元空间里根本无法凭空恢复。只有在架构层明确物理阵列与神经网络各自不可替代的分工边界，端到端系统才能在远场、混响和全双工外放场景下同时兼顾低词错率与高听感自然度。</p>
+<p>把传统声学前端和现代全模态大模型简单拼在一起，常被误解为“老算法给新模型做个前菜”。事实恰恰相反：声波传播的时空几何规律决定了一批物理信息在单通道波形或离散语音 token 空间里根本无法凭空恢复。只有在架构层明确物理阵列与神经网络各自不可替代的分工边界，端到端系统才能在远场、混响和全双工外放场景下同时兼顾低词错率与高听感自然度。</p>
 <h3 id="sec-14-1-1">14.1.1 姊妹书九大阵列模块到语音/全模态大模型的接口地图</h3>
 <p>姊妹书《麦克风阵列信号处理》从底层波动方程出发，系统构建了声源定位、波束形成、声学回声消除、盲去混响、语音分离、声源追踪与可穿戴微阵列六大核心及四篇前沿模块。下表给出姊妹书各章物理输出与本书全模态大模型和实时语音智能体的精确接口映射，方便具备阵列背景或大模型背景的两类读者双向速查：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（姊妹书《麦克风阵列信号处理》章节 / 核心物理算法与输出信号）"><table>
@@ -396,7 +396,7 @@ window.MathJax = {
 <tr>
 <td><strong>第 4 章 · 声源定位（DOA）</strong></td>
 <td>GCC-PHAT、SRP-PHAT、MUSIC、ESPRIT 输出三维方位角与仰角</td>
-<td>向空间语音大模型（BAT、Spatial-Omni、方向性多说话人 LLM）注入显式方向词元或空间条件特征</td>
+<td>向空间语音大模型（BAT、Spatial-Omni、方向性多说话人 LLM）注入显式方向 token 或空间条件特征</td>
 </tr>
 <tr>
 <td><strong>第 5 章 · 波束形成（Beamforming）</strong></td>
@@ -442,7 +442,7 @@ window.MathJax = {
 </table></div>
 <p>从这张接口地图中可以提炼出一条贯穿全章的<strong>系统协同总原则</strong>：<strong>线性物理前端负责解决几何与因果可分离问题</strong>（扬声器已知参考回声、不同空间方向的并发干扰、房间晚期指数反射拖尾），<strong>神经大模型后端负责解决语义与流形先验问题</strong>（极低信噪比下的音素恢复、宽带修复、多模态指令理解与全双工轮次决策）。两者并非彼此替代，而是按物理因果次序首尾相接。</p>
 <h3 id="sec-14-1-2">14.1.2 线性空域滤波 vs. 神经编解码相位破坏：为何必须“先阵列、后编码”</h3>
-<p>在多设备边缘部署或云端全模态网关设计中，常出现一种看似诱人的带宽压缩方案：先把阵列里每一支麦克风的信号各自通过 Mimi 或 EnCodec 压缩成低码率离散词元，再传到云端解码后做波束形成。然而，物理波动光学与阵列信号处理立刻指出：<strong>对各通道独立实施神经编解码会系统性摧毁通道间相位一致性，导致空域零陷彻底坍塌</strong>。下面严格按五步展开协议给出定量证明。</p>
+<p>在多设备边缘部署或云端全模态网关设计中，常出现一种看似诱人的带宽压缩方案：先把阵列里每一支麦克风的信号各自通过 Mimi 或 EnCodec 压缩成低码率离散 token，再传到云端解码后做波束形成。然而，物理波动光学与阵列信号处理立刻指出：<strong>对各通道独立实施神经编解码会系统性摧毁通道间相位一致性，导致空域零陷彻底坍塌</strong>。下面严格按五步展开协议给出定量证明。</p>
 <h4 id="h4-第一步-物理与几何直觉">第一步：物理与几何直觉</h4>
 <p>均匀线性阵列之所以能在目标方向保持原声不失真、同时在旁向干扰方向挖出深达数十 dB 的空域零陷，依赖的是声波到达相邻麦克风之间精确到微秒级的相位差。传统线性波束形成器通过精确复数权重对齐目标相位、反相抵消干扰相位；而单通道神经音频编解码器的训练目标偏向人耳对数幅度谱与局部波形感知，并不会锁死跨通道亚毫秒级绝对相位。一旦各麦分别经过独立量化与声码器重建，通道间相位立刻出现随机抖动，原本精确对消的干扰波束便四散泄漏，甚至把目标人声自己相消。</p>
 <h4 id="h4-第二步-极小手算玩具例-4-麦均匀线阵">第二步：极小手算玩具例（4 麦均匀线阵）</h4>
@@ -521,7 +521,7 @@ window.MathJax = {
 <p>哪怕仅有 <code>15°</code> 的微小跨通道相位抖动，干扰零陷便瞬间从 <code>-57.25 dB</code> 抬升至 <code>-23.55 dB</code>；当抖动达到 <code>60°</code> 时，MVDR 输出 SINR 暴跌 <strong><code>14.721 dB</code></strong>，且目标说话人自身也被相消近 <code>14%</code>。因此，多麦前端必须遵循刚性级联律：<strong>相干多麦原始 PCM → AEC → WPE → 线性 MVDR/空域提取 → 神经音频编解码器 / 全模态大模型</strong>。</p>
 <h4 id="h4-第四步与第五步-架构图示导读与本节失效边界">第四步与第五步：架构图示导读与本节失效边界</h4>
 <figure id="fig-130" class="book-figure"><a class="figure-original" href="../figures/fig130_concept_array_to_omni_bridge.png" title="点击查看原尺寸图"><img alt="图130 麦克风阵列物理前端（AEC/WPE/MVDR）到神经编解码与全模态大模型的系统衔接图" src="../figures/fig130_concept_array_to_omni_bridge.png" /></a><figcaption>图130 麦克风阵列物理前端（AEC/WPE/MVDR）到神经编解码与全模态大模型的系统衔接图</figcaption></figure>
-<p>观察 <strong><a class="fig-ref" href="#fig-130">图 130</a></strong> 的全链路信号流，可以一眼看清三条核心边界：左侧物理域严格运行在采样时钟同步、相位相干的多通道 PCM 与复数 STFT 域内；中间衔接层负责控制非线性伪影（通过线性无失真滤波或观测回混）；右侧则进入第 3～4 章的低帧率离散词元或连续音频编码器世界。</p>
+<p>观察 <strong><a class="fig-ref" href="#fig-130">图 130</a></strong> 的全链路信号流，可以一眼看清三条核心边界：左侧物理域严格运行在采样时钟同步、相位相干的多通道 PCM 与复数 STFT 域内；中间衔接层负责控制非线性伪影（通过线性无失真滤波或观测回混）；右侧则进入第 3～4 章的低帧率离散 token 或连续音频编码器世界。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：当多支麦克风采用各自独立的廉价晶振且存在 <code>&gt;50 ppm</code> 未补偿采样率频偏（SRO），或麦克风阵列在高频超越半波长间距（$d > \lambda/2$）引发空间栅瓣混叠时，即使尚未经过神经编解码器，跨通道相位相干性也会在数百毫秒内漂移失效，必须先执行姊妹书第 10 章的在线 SRO 重采样补偿并限制高频阵列孔径。</p>
 </blockquote>
@@ -745,8 +745,8 @@ window.MathJax = {
 <p>然而，当退化叠加至负信噪比、重度混响与窄带截断时，判别式回归受限于条件均值模糊。生成式语音增强与修复由此分化为三条互补的技术路线：</p>
 <ol>
 <li><strong>连续扩散与流匹配修复路线</strong>：早期由 <strong>VoiceFixer</strong>（<code>arXiv:2109.13731</code>、<code>2204.05841</code>）以 ResUNet 接神经声码器打通多退化修复；随后 <strong>SGMSE+</strong>（<code>arXiv:2208.05830</code>，<code>sp-uhh/sgmse</code>，<strong>MIT</strong>）在复数 STFT 上建立分数匹配 SDE 扩散增强范式，<strong>StoRM</strong>（<code>arXiv:2212.11851</code>，<code>sp-uhh/storm</code>，<strong>MIT</strong>）进一步以“判别预测 + 随机扩散再生”显著提速。在此基础上，<strong>AudioSR</strong>（<code>arXiv:2309.07314</code>）将潜扩散推至 <code>48 kHz</code> 全带超分，<strong>SpeechFlow</strong>（<code>arXiv:2310.16338</code>，ICML 2024）以 6 万小时无转写语音掩码流匹配预训练统一 SE、SS 与零样本 TTS，<strong>FlowSE</strong>（<code>arXiv:2505.19476</code>、<code>2508.06840</code>）则用 OT-CFM（第 0 章 <code>§0.5.1</code>）实现高保真少步连续增强。</li>
-<li><strong>掩码生成语言模型（Masked Generative LM）路线</strong>：为兼顾语音先验与并行低延迟解码，<strong>MaskSR</strong>（<code>arXiv:2406.02092</code>）在离散声学编解码词元上执行迭代非自回归掩码去噪，一次性修复噪声、混响、带宽与编解码损伤；<strong>AnyEnhance</strong>（<code>arXiv:2501.15417</code>）进一步引入上下文音色提示（prompt-guidance）与自评判（self-critic）迭代精修，实现跨语音与歌声的免微调通用修复；<strong>Metis</strong>（<code>arXiv:2502.03128</code>）则把语音增强、目标提取与 TTS、声音转换统一纳入同一掩码生成语音基础模型中。</li>
-<li><strong>离散/混合语音语言模型路线</strong>：把语音增强直接表述为“带噪表征 $\to$ 干净语音词元”的条件语言建模，涵盖开创性工作 <strong>SELM</strong>、采用离散神经编解码词元与 df-Conformer 以更好保留音色与内容的 <strong>Genhancer</strong>（Yang 等，Interspeech 2024）、目标说话人提取延伸 <strong>TSELM</strong>（<code>arXiv:2409.07841</code>）与 <strong>LauraTSE</strong>（<code>arXiv:2504.07402</code>）、两阶段分层解决音色漂移的 <strong>GenSE</strong>（<code>arXiv:2502.02942</code>），以及五大标志性旗舰架构 <strong>LLaSE-G1</strong>、<strong>Miipher-2</strong>、<strong>UniSE</strong> 与 <strong>UniPASE</strong>。</li>
+<li><strong>掩码生成语言模型（Masked Generative LM）路线</strong>：为兼顾语音先验与并行低延迟解码，<strong>MaskSR</strong>（<code>arXiv:2406.02092</code>）在离散声学编解码 token 上执行迭代非自回归掩码去噪，一次性修复噪声、混响、带宽与编解码损伤；<strong>AnyEnhance</strong>（<code>arXiv:2501.15417</code>）进一步引入上下文音色提示（prompt-guidance）与自评判（self-critic）迭代精修，实现跨语音与歌声的免微调通用修复；<strong>Metis</strong>（<code>arXiv:2502.03128</code>）则把语音增强、目标提取与 TTS、声音转换统一纳入同一掩码生成语音基础模型中。</li>
+<li><strong>离散/混合语音语言模型路线</strong>：把语音增强直接表述为“带噪表征 $\to$ 干净语音 token”的条件语言建模，涵盖开创性工作 <strong>SELM</strong>、采用离散神经编解码 token 与 df-Conformer 以更好保留音色与内容的 <strong>Genhancer</strong>（Yang 等，Interspeech 2024）、目标说话人提取延伸 <strong>TSELM</strong>（<code>arXiv:2409.07841</code>）与 <strong>LauraTSE</strong>（<code>arXiv:2504.07402</code>）、两阶段分层解决音色漂移的 <strong>GenSE</strong>（<code>arXiv:2502.02942</code>），以及五大标志性旗舰架构 <strong>LLaSE-G1</strong>、<strong>Miipher-2</strong>、<strong>UniSE</strong> 与 <strong>UniPASE</strong>。</li>
 </ol>
 <p>下表汇总了生成式语音增强与修复的关键模型谱系，突出输入表征、输出载体与任务泛化能力的核心差异：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（模型名称 / 年份与核验出处）"><table>
@@ -777,35 +777,35 @@ window.MathJax = {
 <tr>
 <td><strong>SELM / Genhancer</strong></td>
 <td>2024，<code>2312.09747</code> / Interspeech 2024</td>
-<td>WavLM $k$-means（SELM）或编解码词元（Genhancer）</td>
-<td>离散语音词元条件语言建模（Genhancer 提升音色保真）</td>
+<td>WavLM $k$-means（SELM）或编解码 token（Genhancer）</td>
+<td>离散语音 token 条件语言建模（Genhancer 提升音色保真）</td>
 <td>单通道生成式去噪与修复</td>
 </tr>
 <tr>
 <td><strong>MaskSR</strong></td>
 <td>2024，<code>arXiv:2406.02092</code></td>
-<td>带噪梅尔/特征 $\to$ 离散声学编解码词元</td>
+<td>带噪梅尔/特征 $\to$ 离散声学编解码 token</td>
 <td>并行掩码迭代反掩蔽，绕开自回归慢解码</td>
 <td>去噪、去混响、BWE、编解码修复</td>
 </tr>
 <tr>
 <td><strong>AnyEnhance</strong></td>
 <td>2025，<code>arXiv:2501.15417</code></td>
-<td>退化音频 + 音色提示 $\to$ 离散编解码词元</td>
+<td>退化音频 + 音色提示 $\to$ 离散编解码 token</td>
 <td>提示引导掩码 LM + 自评判（self-critic）精修</td>
 <td>去噪、去混响、去削波、BWE、TSE（含歌声）</td>
 </tr>
 <tr>
 <td><strong>GenSE</strong></td>
 <td>2025，<code>arXiv:2502.02942</code></td>
-<td>带噪特征 $\to$ 语义词元（XLSR）$\to$ SimCodec 词元</td>
-<td>分层两阶段 LM + 词元链提示（缓解音色漂移）</td>
+<td>带噪特征 $\to$ 语义 token（XLSR）$\to$ SimCodec token</td>
+<td>分层两阶段 LM + token 链提示（缓解音色漂移）</td>
 <td>保音色生成式语音增强</td>
 </tr>
 <tr>
 <td><strong>LLaSE-G1</strong></td>
 <td>2025，<code>arXiv:2503.00493</code></td>
-<td><strong>连续 WavLM 特征</strong> $\to$ 离散 <strong>X-Codec2</strong> 词元</td>
+<td><strong>连续 WavLM 特征</strong> $\to$ 离散 <strong>X-Codec2</strong> token</td>
 <td>LLaMA 骨干 + 双通道输入输出，<strong>无需任务 ID</strong></td>
 <td><strong>SE、TSE、PLC、AEC、SS 五合一</strong></td>
 </tr>
@@ -826,7 +826,7 @@ window.MathJax = {
 <tr>
 <td><strong>UniSE</strong></td>
 <td>2025，<code>arXiv:2510.20441</code></td>
-<td><strong>连续 WavLM 特征</strong> $\to$ <strong>BiCodec</strong> 词元</td>
+<td><strong>连续 WavLM 特征</strong> $\to$ <strong>BiCodec</strong> token</td>
 <td>无提示解码器自回归 LM + <strong>渐进式强化学习</strong></td>
 <td>通用修复（SR）、目标提取（TSE）、分离（SS）</td>
 </tr>
@@ -844,11 +844,11 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-14-2-2">14.2.2 五大旗舰架构解剖：SELM、LLaSE-G1、UniSE、Miipher-2 与 UniPASE</h3>
 <p>这五款模型分别代表了生成式增强从“概念验证”走向“大一统低幻觉生产系统”的五块里程碑，值得逐一解剖其设计取舍。</p>
-<h4 id="sec-1">1. SELM（<code>arXiv:2312.09747</code>，ICASSP 2024）：离散词元增强的奠基与局限</h4>
-<p><strong>SELM</strong>（全称基于离散词元与语言模型的语音增强）首次提出用三阶段离散语言模型取代传统掩码网络：第一阶段用自监督编码器 WavLM 提取帧特征并经 $k$-means 聚类为离散带噪词元序列 $\tilde{\mathbf{c}}$；第二阶段训练语言模型预测对应的干净词元序列 $\hat{\mathbf{c}} = \arg\max_{\mathbf{c}} P_\theta(\mathbf{c} \mid \tilde{\mathbf{c}})$；第三阶段经由 detokenizer 与 HiFi-GAN 合成干净波形。</p>
-<p>SELM 证明了词元级语言建模可以彻底消除残余背景噪声并合成悦耳的人声，但也同时暴露了纯离散输入路线的两大硬伤：第一，前端 $k$-means 硬量化在噪声环境下直接丢弃了说话人细腻音色与连续声学置信度，导致重建人声容易出现<strong>说话人身份漂移</strong>；第二，低信噪比下错误硬词元会诱发后端语言模型自由发挥，产生<strong>音素级幻觉</strong>。</p>
+<h4 id="sec-1">1. SELM（<code>arXiv:2312.09747</code>，ICASSP 2024）：离散 token 增强的奠基与局限</h4>
+<p><strong>SELM</strong>（全称基于离散 token 与语言模型的语音增强）首次提出用三阶段离散语言模型取代传统掩码网络：第一阶段用自监督编码器 WavLM 提取帧特征并经 $k$-means 聚类为离散带噪 token 序列 $\tilde{\mathbf{c}}$；第二阶段训练语言模型预测对应的干净 token 序列 $\hat{\mathbf{c}} = \arg\max_{\mathbf{c}} P_\theta(\mathbf{c} \mid \tilde{\mathbf{c}})$；第三阶段经由 detokenizer 与 HiFi-GAN 合成干净波形。</p>
+<p>SELM 证明了 token 级语言建模可以彻底消除残余背景噪声并合成悦耳的人声，但也同时暴露了纯离散输入路线的两大硬伤：第一，前端 $k$-means 硬量化在噪声环境下直接丢弃了说话人细腻音色与连续声学置信度，导致重建人声容易出现<strong>说话人身份漂移</strong>；第二，低信噪比下错误硬 token 会诱发后端语言模型自由发挥，产生<strong>音素级幻觉</strong>。</p>
 <h4 id="sec-2">2. LLaSE-G1（<code>arXiv:2503.00493</code>，ASLP-Lab）：连续输入消除声学不一致，双通道统一五大任务</h4>
-<p>为根治 SELM 离散输入的声学失真与单任务局限，<strong>LLaSE-G1</strong>（官方仓 <code>ASLP-lab/LLaSE-G1</code>，Apache-2.0 代码）做出两项关键架构革新。首先，它放弃把带噪音频硬量化为离散词元，而是直接将<strong>连续 WavLM 特征</strong>送入 LLaMA 语言模型骨干，仅在输出端预测单码本 <strong>X-Codec2</strong>（见第 3 章）的干净离散语音词元。工程部署须留意传递许可陷阱：尽管代码仓采用 Apache-2.0，其上游 X-Codec2 权重附带 <strong>CC-BY-NC-4.0</strong> 非商用限制，商用落地需替换为合规声学编解码器。这种“连续入、离散出”的非对称设计既保留了输入端微弱的声学细节与说话人音色，又保住了输出端生成式流形先验的干净听感。</p>
+<p>为根治 SELM 离散输入的声学失真与单任务局限，<strong>LLaSE-G1</strong>（官方仓 <code>ASLP-lab/LLaSE-G1</code>，Apache-2.0 代码）做出两项关键架构革新。首先，它放弃把带噪音频硬量化为离散 token，而是直接将<strong>连续 WavLM 特征</strong>送入 LLaMA 语言模型骨干，仅在输出端预测单码本 <strong>X-Codec2</strong>（见第 3 章）的干净离散语音 token。工程部署须留意传递许可陷阱：尽管代码仓采用 Apache-2.0，其上游 X-Codec2 权重附带 <strong>CC-BY-NC-4.0</strong> 非商用限制，商用落地需替换为合规声学编解码器。这种“连续入、离散出”的非对称设计既保留了输入端微弱的声学细节与说话人音色，又保住了输出端生成式流形先验的干净听感。</p>
 <p>其次，LLaSE-G1 引入了极简的<strong>双通道统一输入输出接口（Dual-Channel I/O）</strong>，完全取消了人工任务 ID 提示符：在常规去噪（SE）或丢包隐藏（PLC）任务中，第二参考通道置零；在目标说话人提取（TSE）中，第二通道传入目标注册语音；在声学回声消除（AEC）中，第二通道传入远端扬声器参考信号；而在双人语音分离（SS）中，双输出通道同步生成两位说话人。单一模型无需切换任务标签，就能在测试时展现跨任务的涌现泛化能力。</p>
 <h4 id="sec-3">3. UniSE（<code>arXiv:2510.20441</code>，阿里巴巴）：无提示自回归统一与渐进式强化学习</h4>
 <p><strong>UniSE</strong> 在连续 WavLM 特征输入与 <strong>BiCodec</strong> 离散输出的基础上，进一步用单一无提示（prompt-free）解码器自回归语言模型统一了语音修复（SR）、目标说话人提取（TSE）与语音分离（SS）。更有启发意义的是它的后训练策略：纯最大似然交叉熵训练往往无法直接对齐人耳主观听感与说话人相似度，因此 UniSE 引入了<strong>渐进式强化学习（Progressive RL）</strong>微调（关于音频强化学习的数学推导归口第 11 章 <code>§11.4</code> 与附录 C <code>§21.1</code>），把感知质量与内容保真直接转化为序列级优化信号，显著缩小了自回归增强与真人盲听偏好的差距。</p>
@@ -969,7 +969,7 @@ window.MathJax = {
 <h4 id="h4-第一步-物理与几何直觉-3">第一步：物理与几何直觉</h4>
 <p>一阶全景声用 4 条共点同步通道完整记录空间中某一点的声场：一条全向声压通道 $W_{\mathrm{FOA}}$（如同把一支无方向球形话筒放在原点），以及三条互相正交的“8 字形”质点振速梯度通道 $(X, Y, Z)$，分别指向正前、正左与正上。就像风标同时记录气压波动和三维风速矢量一样，把声压与三维振速做共轭乘积并取实部，便得到空间能流的方向箭头——<strong>有功声强矢量</strong>，直接指向声源的三维来波方向。</p>
 <blockquote>
-<p><strong>全局符号防冲突提醒（<code>N3</code> / <code>N6</code>）</strong>：全书使用带下标的 <strong>$W_{\mathrm{FOA}}$</strong> 表示一阶全景声全向声压通道，不使用裸矩阵符号 $\mathbf{W}$（保留给神经网络投影权重矩阵）或文本词元 $w_i$；本节采用粗体 $\mathbf{u}, \mathbf{v}, \mathbf{I}_a$ 表示三维空间物理矢量，与<a href="21_appendix-advanced-math.html#sec-21-4">附录 C §21.4</a> 中的箭头记号 $\vec{u}, \vec{V}, \vec{I}_a$ 一一对应。</p>
+<p><strong>全局符号防冲突提醒（<code>N3</code> / <code>N6</code>）</strong>：全书使用带下标的 <strong>$W_{\mathrm{FOA}}$</strong> 表示一阶全景声全向声压通道，不使用裸矩阵符号 $\mathbf{W}$（保留给神经网络投影权重矩阵）或文本 token $w_i$；本节采用粗体 $\mathbf{u}, \mathbf{v}, \mathbf{I}_a$ 表示三维空间物理矢量，与<a href="21_appendix-advanced-math.html#sec-21-4">附录 C §21.4</a> 中的箭头记号 $\vec{u}, \vec{V}, \vec{I}_a$ 一一对应。</p>
 </blockquote>
 <h4 id="h4-第二步-极小手算玩具例-ambix-编码与-3d-来波还原">第二步：极小手算玩具例（AmbiX 编码与 3D 来波还原）</h4>
 <p>设定三维右手坐标系：正前为 $+x$（$\phi = 0^\circ$），正左为 $+y$（$\phi = +90^\circ$），正上为 $+z$（仰角 $\theta = +90^\circ$）。单位来波方向矢量（由原点指向声源）为 $\mathbf{u}(\phi, \theta) = [\cos\theta\cos\phi,\ \cos\theta\sin\phi,\ \sin\theta]^\top$。</p>
@@ -1468,7 +1468,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <td>加挂零重训观测回混 $\hat{\mathbf{y}} = \alpha\hat{\mathbf{s}} + (1-\alpha)\mathbf{y}$（$\alpha \approx 0.5\text{–}0.7$）或采用 ESPnet-SE++ 联合微调</td>
 </tr>
 <tr>
-<td><strong>离散词元生成式 SE（SELM 类）</strong></td>
+<td><strong>离散 token 生成式 SE（SELM 类）</strong></td>
 <td>中高信噪比且允许轻微音色微调的听感场景</td>
 <td>当输入信噪比跌至 <code>&lt;= -5 dB</code> 时，硬离散量化丢失连续声学置信度，语言模型先验接管并制造近半数流利但错误的音素幻觉</td>
 <td>改用连续 SSL 输入（LLaSE-G1 / UniSE）+ 低幻觉保真约束（UniPASE）并加 WER 门控</td>
@@ -1541,7 +1541,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p>后端 ASR 代理词错率随之走出清晰的 U 型曲线：原始带噪（$\alpha = 0$）为 $17.810\%$，纯非线性增强（$\alpha = 1$）因伪影冲击恶化至 $20.809\%$，而在 $\alpha^\star = 0.5$ 处降至谷底 $13.094\%$，同时 AB-SDR 升至 $5.0684\,\mathrm{dB}$。观测回混无需重训后端模型即可有效平抑非线性前端伪影。</p>
 <p><a id="e14-05"></a></p>
 <h4 id="e14-05-heading">E14-05：生成式增强低信噪比音素幻觉悬崖对比</h4>
-<p><strong>题目</strong>：在 $\mathbb{R}^4$ 单位超球面的 8 音素原型与结构化双元语言模型先验上（60 句、每句 16 帧），横跨 $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$ 对比判别式 MMSE 收缩、硬离散词元输入 SELM 与连续特征混合输入（LLaSE-G1 / UniPASE）的离流形均方误差、干净目标重建 MSE、音素错误率与先验驱动幻觉率。</p>
+<p><strong>题目</strong>：在 $\mathbb{R}^4$ 单位超球面的 8 音素原型与结构化双元语言模型先验上（60 句、每句 16 帧），横跨 $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$ 对比判别式 MMSE 收缩、硬离散 token 输入 SELM 与连续特征混合输入（LLaSE-G1 / UniPASE）的离流形均方误差、干净目标重建 MSE、音素错误率与先验驱动幻觉率。</p>
 <p><strong>参考答案</strong>：在 $-5\,\mathrm{dB}$ 低信噪比下，判别式收缩到最近原型的离流形 MSE 为 $0.1271$（干净目标重建 MSE 为 $0.1851$，听感浑浊），而两条生成式路线均严格落在声学流形上（离流形 MSE 恒为 $0.0$），但干净目标重建 MSE 分别为 $0.3917$（SELM）与 $0.2495$（连续混合）。硬离散输入 SELM 在量化阶段丢弃了连续声学不确定度，致使强语言模型先验在低信噪比全面接管：$-10\,\mathrm{dB}$ 时幻觉率达 $58.78\%$，$-5\,\mathrm{dB}$ 时仍高达 $48.22\%$（音素错误率 $71.15\%$）。</p>
 <p>保留连续高斯声学似然并克制先验权重的混合路线将幻觉率压低逾三倍：$-10\,\mathrm{dB}$ 降至 $28.56\%$，$-5\,\mathrm{dB}$ 降至 $15.11\%$（音素错误率同步降至 $50.42\%$）；当信噪比升至 $+5\,\mathrm{dB}$ 时，混合路线音素错误率更由 SELM 的 $26.77\%$ 大幅降至 $2.60\%$。生产级生成式增强应保留连续 SSL 证据并设声学保真约束。</p>
 <p><a id="e14-06"></a></p>
@@ -1653,10 +1653,10 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li>Kim, S.-B., Lee, J.-M., Jung, J., Oh, H.-B., Ryu, H., Harwath, D., &amp; Oh, T.-H. (2026). <em>Hear, Localize, and Reason: Spatially Aware Scene Understanding for Audio-Visual LLMs</em> (HLR-LLM). <code>arXiv:2610.21588</code>.</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="章节翻页"><a href="13_evaluation-benchmarks-selection.html">← 第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型 →</a></nav>
+    <nav class="pager" aria-label="章节翻页"><a href="13_evaluation-benchmarks-selection.html">← 第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

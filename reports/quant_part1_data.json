@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
+  "source_script_sha256": "6b6a1666e4111f8917a1f28f65b74e57f5bcd7d1426bad5c839f7a842e02086d",
   "generator_inputs": {
-    "scripts/make_quant_part1.py": "96e9d8f5cf451cdcd484e4c68b561cce5864935f51c9391d464ff56bd83281ff",
+    "scripts/make_quant_part1.py": "6b6a1666e4111f8917a1f28f65b74e57f5bcd7d1426bad5c839f7a842e02086d",
     "codes/chapters/ch00/core/math_foundations.py": "ef63f82cc226798d77477f5d5d1538d215dd28d1d1542d6b11b7ab5226507841",
     "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"
@@ -15,315 +15,315 @@
       "chapter": "ch00",
       "seed": 2026,
       "report": "codes/chapters/ch00/reports/figure00_omni_overview.json",
-      "report_sha256": "bb63df4d8e0ac7e4a11035c0a47c2fa6ee14be6bd4b728f12bb97f45650c7367"
+      "report_sha256": "93fadf241aea8f46519c6960c57b837d86c5ade4a6e02ee26330b6e416a6e2c3"
     },
     {
       "figure": "fig01_ch00_sampling_aliasing.png",
       "chapter": "ch00",
       "seed": null,
       "report": "codes/chapters/ch00/reports/figure01_ch00_sampling_aliasing.json",
-      "report_sha256": "e1eaaa760997e58c5cf56202c3a1052c01d1571c19f2031f67a3125f7a6b7b17"
+      "report_sha256": "040d05c69d7c5c2acf0cf92904e4db4a12b422895c417ca6a209374e455c070f"
     },
     {
       "figure": "fig02_ch00_stft_cola_mel.png",
       "chapter": "ch00",
       "seed": 2026,
       "report": "codes/chapters/ch00/reports/figure02_ch00_stft_cola_mel.json",
-      "report_sha256": "fbcf04ed0e230c433fbd28aefda73c536f3c03e1f4a364ee1ef7e14fc2509da0"
+      "report_sha256": "46839567a7fedb00e149316b7b97a14007a82e8585c6fffd225a6147cf03260a"
     },
     {
       "figure": "fig03_ch00_conv_rf_scaling.png",
       "chapter": "ch00",
       "seed": null,
       "report": "codes/chapters/ch00/reports/figure03_ch00_conv_rf_scaling.json",
-      "report_sha256": "02e8d29fdc1c5a1ebe2be16d8585858e613b84e3ab112a53db7a80e271c124bf"
+      "report_sha256": "50df8185b3c483a891d1f59e1f39b9e3bba77c2205f9b31e88b8cf88cd95f5f2"
     },
     {
       "figure": "fig04_ch00_rope_kv_growth.png",
       "chapter": "ch00",
       "seed": null,
       "report": "codes/chapters/ch00/reports/figure04_ch00_rope_kv_growth.json",
-      "report_sha256": "cda74b016576a21a4921bb6797784db4b9035878d2190f855cd5080208bf94a9"
+      "report_sha256": "792f40a425ad828ca77ea1c6608cbd27b5debf89ab44b5969381f78e41ead79d"
     },
     {
       "figure": "fig05_ch00_ctc_otcfm_toy.png",
       "chapter": "ch00",
       "seed": null,
       "report": "codes/chapters/ch00/reports/figure05_ch00_ctc_otcfm_toy.json",
-      "report_sha256": "5123c91d556fbc818619e627ed4fb683cdeae018b3ef493ed7b90a4505212f72"
+      "report_sha256": "ea47114bb7ca9511778a6bc52c9b06c68d7ffeee1066135fedb10ad04f722027"
     },
     {
       "figure": "fig06_ch01_rate_mismatch_ladder.png",
       "chapter": "ch01",
       "seed": null,
       "report": "codes/chapters/ch01/reports/figure06_ch01_rate_mismatch_ladder.json",
-      "report_sha256": "856fa94fd6e8a30d7ebf6cd904c2bcc74cbac27f9fdb450914944c53304637a0"
+      "report_sha256": "94894b858daebafde7c28c1f46b371acc44c9f18848bc2d91da9286383bbd812"
     },
     {
       "figure": "fig07_ch01_context_token_explosion.png",
       "chapter": "ch01",
       "seed": null,
       "report": "codes/chapters/ch01/reports/figure07_ch01_context_token_explosion.json",
-      "report_sha256": "6a518aed121a96cbea82fcaa68911570b442aa459383c6da2d7b858da2a2568d"
+      "report_sha256": "f1b12fde00946c5bc450830d3fdd502a5c159f4e4cc6daba8317e55f261b6832"
     },
     {
       "figure": "fig08_ch01_voice_tax_gap.png",
       "chapter": "ch01",
       "seed": null,
       "report": "codes/chapters/ch01/reports/figure08_ch01_voice_tax_gap.json",
-      "report_sha256": "2d5dddc385e4a1be98edb21029a9ce2c0c8699996d4f3a0454ec386e77244f83"
+      "report_sha256": "001b811d63db604462c1a99ef581a6fc48be7833e66d3385439f4c2ec490ae7e"
     },
     {
       "figure": "fig09_ch02_htk_vs_slaney_mel.png",
       "chapter": "ch02",
       "seed": null,
       "report": "codes/chapters/ch02/reports/figure09_ch02_htk_vs_slaney_mel.json",
-      "report_sha256": "77c2c82c046a8e8bee1afdb9ba26e6642a24fd047f924f699c317037046f994a"
+      "report_sha256": "346ce2e1b64bb5cf16b972bc174c662555ba1eb931742306e9e70737dd1a5b6e"
     },
     {
       "figure": "fig10_ch02_ssl_stride_rf_compare.png",
       "chapter": "ch02",
       "seed": null,
       "report": "codes/chapters/ch02/reports/figure10_ch02_ssl_stride_rf_compare.json",
-      "report_sha256": "88e4b60804575d0191328a5a22c1f04831863cbe9495e0bf90123503216c2052"
+      "report_sha256": "e5c1c3378ca7d6b001582662b513a8664989af77320f8af4df4c004947a7848d"
     },
     {
       "figure": "fig11_ch02_kmeans_purity_layers.png",
       "chapter": "ch02",
       "seed": 2026,
       "report": "codes/chapters/ch02/reports/figure11_ch02_kmeans_purity_layers.json",
-      "report_sha256": "9319fd7ebe8a9c81729fd7c664988486d648edf04057a4792c5554c388bf724d"
+      "report_sha256": "6b9909b3440090a625795a1df10d867ca4e67d4251aefe64ec2ea497d04fa573"
     },
     {
       "figure": "fig12_ch02_projector_compression.png",
       "chapter": "ch02",
       "seed": null,
       "report": "codes/chapters/ch02/reports/figure12_ch02_projector_compression.json",
-      "report_sha256": "8530de329f2729fdce0166b7b46e3c4484012824142ffa82a3abb702929a51a0"
+      "report_sha256": "6e7ba466f88c3dc56c1e8deca53cc0e9961ea164ab9d41187df03adc8cb086d2"
     },
     {
       "figure": "fig13_ch02_audio_encoder_rates.png",
       "chapter": "ch02",
       "seed": null,
       "report": "codes/chapters/ch02/reports/figure13_ch02_audio_encoder_rates.json",
-      "report_sha256": "2fbb5af8c7958b7b953a3fbe89078477db26965c3dfa383a4b554cd5fa173926"
+      "report_sha256": "a89c1bef22dc3ab31e6ff3d8f841088a2f1eda0c9dd84eaf95d2533264169bb0"
     },
     {
       "figure": "fig14_ch03_rvq_residual_decay.png",
       "chapter": "ch03",
       "seed": 2026,
       "report": "codes/chapters/ch03/reports/figure14_ch03_rvq_residual_decay.json",
-      "report_sha256": "8a2d67c63679247160eadac322b99cab2da6421dd52201bbbb3e13ab3373ef00"
+      "report_sha256": "c3674f90afc8610f8c20278c6158e659854c85bf149dd7e383818e127bf7f10e"
     },
     {
       "figure": "fig15_ch03_codebook_collapse_vs_fsq.png",
       "chapter": "ch03",
       "seed": 2026,
       "report": "codes/chapters/ch03/reports/figure15_ch03_codebook_collapse_vs_fsq.json",
-      "report_sha256": "b6f60f5f0780bd1f7c5eec701869f9c626921af4d7bbe7ab333630a5f408d8cf"
+      "report_sha256": "525bab891f38fc8ebd4300479592a3d19f00ac9bf7486c02a372821504b4c209"
     },
     {
       "figure": "fig16_ch03_codec_bitrate_pesq_pareto.png",
       "chapter": "ch03",
       "seed": null,
       "report": "codes/chapters/ch03/reports/figure16_ch03_codec_bitrate_pesq_pareto.json",
-      "report_sha256": "6adaf004454e76ffd2aa79230018ee7872981fe052d5caaf6da671813b75fe29"
+      "report_sha256": "573070a318ee18c94aa8b74fb386067ad859e63ee23c710f5780c3a30515eca9"
     },
     {
       "figure": "fig17_ch03_mimi_three_bitrates.png",
       "chapter": "ch03",
       "seed": null,
       "report": "codes/chapters/ch03/reports/figure17_ch03_mimi_three_bitrates.json",
-      "report_sha256": "455997106cf1cdfab4a24eff2aebfd6f2c67339fd0f03216b9f9e7e0d57eef6c"
+      "report_sha256": "14d5f3cd12d6932788f659c9dee9a7b3b72bd808c744c1ffa047795121644d82"
     },
     {
       "figure": "fig18_ch03_vocoder_streaming_ola.png",
       "chapter": "ch03",
       "seed": null,
       "report": "codes/chapters/ch03/reports/figure18_ch03_vocoder_streaming_ola.json",
-      "report_sha256": "182540ec302e23ac168f77dd001e2d49bae757b86047ab4316a6da0e34faa3ba"
+      "report_sha256": "e155c080b64210359ed5d6f9c73bd0446094dbb65779ee003c5f0733f4bc01c8"
     },
     {
       "figure": "fig19_ch03_causal_vs_dit_latency.png",
       "chapter": "ch03",
       "seed": null,
       "report": "codes/chapters/ch03/reports/figure19_ch03_causal_vs_dit_latency.json",
-      "report_sha256": "4d49fde9e4d984f1e3a4ee4a8241e129b6a50bff4b97d0d3ac0e6898458d21d8"
+      "report_sha256": "d010785a24ceef6c81db01ff82b8054fa534f6303716ba085803c189a05af955"
     },
     {
       "figure": "fig20_ch04_delay_pattern_steps.png",
       "chapter": "ch04",
       "seed": null,
       "report": "codes/chapters/ch04/reports/figure20_ch04_delay_pattern_steps.json",
-      "report_sha256": "66f01b20e5ccdf6ed2c0749b16e58b7dd8bf34307784da84f4927711c11547ae"
+      "report_sha256": "41dec7e0523e86ddfe336beac2e148f4676952f542f6d61eb1986146a5ef0f2b"
     },
     {
       "figure": "fig21_ch04_tmrope_40ms_timeline.png",
       "chapter": "ch04",
       "seed": null,
       "report": "codes/chapters/ch04/reports/figure21_ch04_tmrope_40ms_timeline.json",
-      "report_sha256": "cb67d78784323e685fd7245803976c0c22d0615a0213b88e66c9daa420e68cd6"
+      "report_sha256": "06f1ec4021f2d04b5bddd1e32014a5562488456b15c4f4da839e1e78e613ef1f"
     },
     {
       "figure": "fig22_ch04_dual_kv_memory.png",
       "chapter": "ch04",
       "seed": null,
       "report": "codes/chapters/ch04/reports/figure22_ch04_dual_kv_memory.json",
-      "report_sha256": "965c04e702f59a99f8c2bf511826cd9f119e72e6c1e4defe8a057ea5a096629d"
+      "report_sha256": "4cc08f4b6dc803e919a360a6bb2349ce10f5d3b56a9dfdf211e2964321c91fdb"
     },
     {
       "figure": "fig23_ch04_moe_active_params.png",
       "chapter": "ch04",
       "seed": null,
       "report": "codes/chapters/ch04/reports/figure23_ch04_moe_active_params.json",
-      "report_sha256": "03e27a9f7b4fbca8c046909c17ebaf7b3ec0cc9b1581b6c564e12986652a0f68"
+      "report_sha256": "10b0b6d956ca62f9a17dea8e353e5817668b45346b5eae2c517af4edaeb09e93"
     },
     {
       "figure": "fig24_ch04_omni_model_landscape.png",
       "chapter": "ch04",
       "seed": null,
       "report": "codes/chapters/ch04/reports/figure24_ch04_omni_model_landscape.json",
-      "report_sha256": "5ceb2351afb3b351adbb4b1dd7ec576e963675db506fee73b1f9f4539a6db58b"
+      "report_sha256": "0c7fa0086a71e98f122fe9d6747823b9be8dfe1d1e08d3c573c382bb401cea89"
     },
     {
       "figure": "fig25_ch05_ctc_vs_aed_wer.png",
       "chapter": "ch05",
       "seed": null,
       "report": "codes/chapters/ch05/reports/figure25_ch05_ctc_vs_aed_wer.json",
-      "report_sha256": "3c996224566914eda302877ab4dc722c8f727583aada06b06537b22637566ca4"
+      "report_sha256": "43c582041f0c703abcd8718269405d80d6a7cbaa17fb29bc572b970a430cf24e"
     },
     {
       "figure": "fig26_ch05_rnnt_streaming_latency.png",
       "chapter": "ch05",
       "seed": null,
       "report": "codes/chapters/ch05/reports/figure26_ch05_rnnt_streaming_latency.json",
-      "report_sha256": "26c8d828de24c811f3ec2b212864bed317b85d14a981f09039e80b644789ff94"
+      "report_sha256": "67a09796be1196348601a495dbd5c07af845ccb65398a30f73d8b7bd01e256e0"
     },
     {
       "figure": "fig27_ch05_open_asr_frontier.png",
       "chapter": "ch05",
       "seed": null,
       "report": "codes/chapters/ch05/reports/figure27_ch05_open_asr_frontier.json",
-      "report_sha256": "7405f0070f5dfed9d2287dbfd2f9468f4afaaaba03316f6e15fb1325b222f824"
+      "report_sha256": "54094766f8878eebe9921fbe205a1f95cbf43127c68f6769f1f9e33c2e90e9e5"
     },
     {
       "figure": "fig28_ch05_post_asr_stabilizer.png",
       "chapter": "ch05",
       "seed": 2026,
       "report": "codes/chapters/ch05/reports/figure28_ch05_post_asr_stabilizer.json",
-      "report_sha256": "bc65f829134f52851c11dd6c174ce0426ec1dff7281c727f5110029859e3fa9f"
+      "report_sha256": "22cbec4ce4a23373fef133636a4b2d9138dc919d2ce33d22b5c5f704d40db7b3"
     },
     {
       "figure": "fig29_ch05_s2st_waitk_lagging.png",
       "chapter": "ch05",
       "seed": null,
       "report": "codes/chapters/ch05/reports/figure29_ch05_s2st_waitk_lagging.json",
-      "report_sha256": "e3f70400baaffb1202329eaa7377b9c2c2aa92b1dc5728cebb260aa92f5ed904"
+      "report_sha256": "4412748793d6cf91fa9855c4b8d5fee9f87e7e745e3b5eabcf4687d2f4918914"
     },
     {
       "figure": "fig30_ch06_ar_tts_entropy_loop.png",
       "chapter": "ch06",
       "seed": 2026,
       "report": "codes/chapters/ch06/reports/figure30_ch06_ar_tts_entropy_loop.json",
-      "report_sha256": "17bb2f4d83153df9411ed5f78fa49b94c78d9396d9341de6eaa87b5db3049530"
+      "report_sha256": "dc36c96a63b15ecc77710560b112b4dfb5a04706b892eeb388f4e3657c9a949d"
     },
     {
       "figure": "fig31_ch06_otcfm_nfe_tradeoff.png",
       "chapter": "ch06",
       "seed": null,
       "report": "codes/chapters/ch06/reports/figure31_ch06_otcfm_nfe_tradeoff.json",
-      "report_sha256": "5e1bdb8347a7739426672cbcef48671a3e4141f9f2e4295d5c7d48398d365ca2"
+      "report_sha256": "e7f0b4848696a2c2464930fdff330e1b3fa57bb6813841981681bf5a35867ee4"
     },
     {
       "figure": "fig32_ch06_cfg_formant_overshoot.png",
       "chapter": "ch06",
       "seed": null,
       "report": "codes/chapters/ch06/reports/figure32_ch06_cfg_formant_overshoot.json",
-      "report_sha256": "6e00c2cbd3ba267f750f7775a8b25560e0a7ca8f793e2d381bf4a38e4991e3ba"
+      "report_sha256": "ae6532d6959d5d7cedf60bf206e1d2c93104fe85392126b6bd1b341093a698a5"
     },
     {
       "figure": "fig33_ch06_seed_tts_frontier.png",
       "chapter": "ch06",
       "seed": null,
       "report": "codes/chapters/ch06/reports/figure33_ch06_seed_tts_frontier.json",
-      "report_sha256": "49d10c8d55c33f17ca8b8ef11e8213aa695cb3ac6fd5c5eb30e0b537ca9deef7"
+      "report_sha256": "9ab455ccd2df1a362e2097a8c10b990bd149942832beaac840f59bcb6490d5dd"
     },
     {
       "figure": "fig34_ch06_capt_gop_scoring.png",
       "chapter": "ch06",
       "seed": null,
       "report": "codes/chapters/ch06/reports/figure34_ch06_capt_gop_scoring.json",
-      "report_sha256": "62b7d4057403e2de8a7af56c41b536504a1b8e304c83663f6492c53627640cf0"
+      "report_sha256": "ee2af3776f97fd93c7c9a12228f3fc3ad1e244a5e57836ae3700e093669f0341"
     },
     {
       "figure": "fig35_ch07_clap_infonce_matrix.png",
       "chapter": "ch07",
       "seed": null,
       "report": "codes/chapters/ch07/reports/figure35_ch07_clap_infonce_matrix.json",
-      "report_sha256": "ffd8c35d89d2bba1cb80e0e4782497fd3d98fcf2fd4520f7524afe2fc4eb5e8a"
+      "report_sha256": "e5a41236e2e94dcaaa151bcdbec77aa6162437b58f29d8e28253dc480640c936"
     },
     {
       "figure": "fig36_ch07_mmau_mmar_leaderboard.png",
       "chapter": "ch07",
       "seed": null,
       "report": "codes/chapters/ch07/reports/figure36_ch07_mmau_mmar_leaderboard.json",
-      "report_sha256": "801fee5d671ca72932fa8e1a1cec242bccff3e2dc03ca44f898b0f3cd1204421"
+      "report_sha256": "b3cf1a4263984289eacc6eddf927f188ec13879b3667455bbf0c88b333dcbb41"
     },
     {
       "figure": "fig37_ch07_ser_prosody_confusion.png",
       "chapter": "ch07",
       "seed": 2026,
       "report": "codes/chapters/ch07/reports/figure37_ch07_ser_prosody_confusion.json",
-      "report_sha256": "40f83a2239a73647de732b2aea10fa3450e112a14206709583d63d8336a621ea"
+      "report_sha256": "76279f3cad5cf79392af5de90c555eeab6e72f0c9fc420b85e43da5ba8d6bd58"
     },
     {
       "figure": "fig38_ch07_audio_cot_inverted_scaling.png",
       "chapter": "ch07",
       "seed": null,
       "report": "codes/chapters/ch07/reports/figure38_ch07_audio_cot_inverted_scaling.json",
-      "report_sha256": "760791ea843b265f19c344ab83f6f57aef21cd2c060c7a8bbc3da1f1cc6a81bf"
+      "report_sha256": "1bffa42579401c47d02bb41912bccce036c0a332fe1471ca493e0d7279d6f773"
     },
     {
       "figure": "fig39_ch07_mech_interp_probing_sae.png",
       "chapter": "ch07",
       "seed": null,
       "report": "codes/chapters/ch07/reports/figure39_ch07_mech_interp_probing_sae.json",
-      "report_sha256": "97ed198f24b2c5b8aac6986164f49a380d14c415cb5fba94284d445d1017929c"
+      "report_sha256": "2b2b59dd90e076296281f02c5b8bfd8b0f66269425eb3ef5991c9f75a3815b95"
     },
     {
       "figure": "fig40_ch08_otcfm_vs_curved_dit.png",
       "chapter": "ch08",
       "seed": null,
       "report": "codes/chapters/ch08/reports/figure40_ch08_otcfm_vs_curved_dit.json",
-      "report_sha256": "59a236290cb2caca823114fb8e5aacf70dfc6efdc018b68385b408c932a7f5c3"
+      "report_sha256": "6af5895a1b33089d98d02ee6a290f6b3f281e58c37393eb6d01264b665bfcb1d"
     },
     {
       "figure": "fig41_ch08_dual_cfg_pareto.png",
       "chapter": "ch08",
       "seed": null,
       "report": "codes/chapters/ch08/reports/figure41_ch08_dual_cfg_pareto.json",
-      "report_sha256": "3cd3cab00e387ebd5a347c50db311f8cca9895a5c25761476ba5d9204c1d5e45"
+      "report_sha256": "7b1a1cf6091a296ef0761c007be910083b73bbe63ded9bc5e2f1803c6b7ca058"
     },
     {
       "figure": "fig42_ch08_music_longform_drift.png",
       "chapter": "ch08",
       "seed": 2026,
       "report": "codes/chapters/ch08/reports/figure42_ch08_music_longform_drift.json",
-      "report_sha256": "466cbc5426541a9de7e175164b4a25fabae78d5ac2bdbfa4213fb3dc05a0a64f"
+      "report_sha256": "69174f3e49c3e36da1939fd2df39fd1b6a5054b93524c0495ce70234cc5420cf"
     },
     {
       "figure": "fig43_ch08_av_sync_offset_curve.png",
       "chapter": "ch08",
       "seed": null,
       "report": "codes/chapters/ch08/reports/figure43_ch08_av_sync_offset_curve.json",
-      "report_sha256": "47c35c7decfbdd3838060e5c331c04cf37e38c809b4e123688f33269d52e7dab"
+      "report_sha256": "2bd21e65b9d28228009166a884616c1c596e2e860ac7bcf0e9a233d380cafb6d"
     },
     {
       "figure": "fig44_ch08_sam_audio_stem_snr.png",
       "chapter": "ch08",
       "seed": 2026,
       "report": "codes/chapters/ch08/reports/figure44_ch08_sam_audio_stem_snr.json",
-      "report_sha256": "417d56412d27e333225e34e57796c9bf4fdcbff4aaff449e912c4fb762bdd22f"
+      "report_sha256": "e2ad1af53c5cc073039919090a3b997b5a7f877d0e3a555f0ab69af45c0135b5"
     }
   ]
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -298,7 +298,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -308,7 +308,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -336,11 +336,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -466,18 +466,18 @@ window.MathJax = {
         v  25 ms Hann 窗 (N_fft=400), 10 ms 帧移 (H=160), 40 维 HTK 梅尔滤波
   100 Hz 对数梅尔谱 (40 x 254 帧) -----&gt; 作为 100 Hz 重建保真参考 ref
         |
-        v  2x 时域均值池化 (pool=2 -&gt; 20 ms 词元步长)
+        v  2x 时域均值池化 (pool=2 -&gt; 20 ms token 步长)
    50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
         |
         v  Q = 1, 2, 4, 8 级残差向量量化 (每级码本 K = 2^3 = 8)
-  多级离散词元流 ----&gt; 实测码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
+  多级离散 token 流 ----&gt; 实测码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
         |
         v  端到端语音首响时间 (TTFA) 预算对比
   半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
 </code></pre>
 <p>在运行脚本之前，先用三步纸笔心算预判程序应该打印什么数字：</p>
 <ol>
-<li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，词元帧率为 $f_r = 50\ \mathrm{Hz}$（脚本变量记为 <code>f_tok</code>，每帧 $20\ \mathrm{ms}$）。</li>
+<li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，token 帧率为 $f_r = 50\ \mathrm{Hz}$（脚本变量记为 <code>f_tok</code>，每帧 $20\ \mathrm{ms}$）。</li>
 <li><strong>RVQ 码率、阶梯延迟与 PCM 基线</strong>：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（脚本打印为 <code>K=8</code>，需 $\log_2 V_q = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间（每级偏移 $\Delta = 1$ 帧，共偏移 $Q-1$ 帧）分别为：</li>
 </ol>
 <p>$$
@@ -591,7 +591,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </table></div>
 <p>对着这六行输出，先收下全书最核心的三条物理直觉：</p>
 <ol>
-<li><strong>三阶速率压缩是音频大模型的共同起点</strong>：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个 $16\ \mathrm{kHz}$ 采样点压缩到 $254$ 帧 $100\ \mathrm{Hz}$ 梅尔谱，再汇集为 $127$ 帧 $50\ \mathrm{Hz}$ 词元序列。帧率每降一档，后续 Transformer 注意力的二次方计算量就降一到两个数量级，但时域边界也会变粗。</li>
+<li><strong>三阶速率压缩是音频大模型的共同起点</strong>：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个 $16\ \mathrm{kHz}$ 采样点压缩到 $254$ 帧 $100\ \mathrm{Hz}$ 梅尔谱，再汇集为 $127$ 帧 $50\ \mathrm{Hz}$ token 序列。帧率每降一档，后续 Transformer 注意力的二次方计算量就降一到两个数量级，但时域边界也会变粗。</li>
 <li><strong>RVQ 逐级提质，但边际增益递减且推高延迟</strong>：从 $Q=1$ 增到 $Q=2$ 带来 <code>+2.13 dB</code> 的 SNR 提升，从 $Q=2$ 到 $Q=4$ 每级平均 <code>+1.62 dB</code>，而从 $Q=4$ 到 $Q=8$ 每级平均仅 <code>+0.74 dB</code>；同时全阶梯延迟从 <code>0.0 ms</code> 涨到 <code>140.0 ms</code>。如何让第一级承载核心语义、后级补足音色细节，是<a href="03_neural-codecs-tokenizers.html">第 3 章</a>与<a href="04_multistream-omni-architectures.html">第 4 章</a>的焦点。</li>
 <li><strong>半双工的延迟墙主要来自串行等待而非单次前向</strong>：哪怕网络缓冲同为 <code>80 ms</code>，级联管线仅静音端点检测（<code>300 ms</code>）一项就几乎赶上了原生全双工整条链路的耗时（<code>320 ms</code>）。</li>
 </ol>
@@ -688,7 +688,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

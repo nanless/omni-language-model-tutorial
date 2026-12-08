@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -329,11 +329,11 @@ window.MathJax = {
 <li><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -707,7 +707,7 @@ def audit_stereo_call(
 <li><strong>切片</strong>：统一 16/24 kHz WAV，以 <code>silero-vad</code>（MIT）配 <code>pyannote/speaker-diarization-3.1</code>（MIT）或 <code>Streaming Sortformer v2</code>（CC-BY-4.0，<code>arXiv:2507.18446</code>）切 3～30 s 单人段。</li>
 <li><strong>对齐</strong>：用 <code>Qwen3-ASR-1.7B</code>（Apache-2.0，<code>arXiv:2601.21337</code>）或 <code>faster-whisper</code>（MIT）转写并滤掉复读。</li>
 <li><strong>质量</strong>：卡死 <code>DNSMOS OVRL &gt;= 3.0</code>、<code>SNR &gt;= 15 dB</code> 与削波 <code>&lt; 0.1%</code>。</li>
-<li><strong>去重防污</strong>：对 4-gram 声学词元做 $b=16, r=8$（128 哈希）MinHash LSH 去重（$s^* \approx 0.71$），阻断 <code>LibriSpeech</code>/<code>AISHELL</code>/<code>Seed-TTS-Eval</code>/<code>MMAU</code>/<code>VoiceBench</code> 泄漏。</li>
+<li><strong>去重防污</strong>：对 4-gram 声学 token 做 $b=16, r=8$（128 哈希）MinHash LSH 去重（$s^* \approx 0.71$），阻断 <code>LibriSpeech</code>/<code>AISHELL</code>/<code>Seed-TTS-Eval</code>/<code>MMAU</code>/<code>VoiceBench</code> 泄漏。</li>
 <li><strong>四层许可</strong>：隔离商用 <strong><code>Emilia-YODAS</code></strong>（CC-BY-4.0，<code>arXiv:2501.15907</code>）与非商用 <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code>，封禁 <strong><code>GPL-3.0</code></strong>（如 <code>Seed-VC</code>，<code>arXiv:2411.09943</code>）。</li>
 </ul>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
@@ -786,11 +786,11 @@ def curate_manifest(
     return st
 </code></pre>
 <h3 id="sec-3-2">3.2 <code>ms-swift</code> 多阶段 LoRA SFT 与文本回放防遗忘（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 <code>E11-02</code> 语音税滑坡。依据 <code>Ch 10a</code>/<code>Ch 11</code> 的 <code>ρ_txt</code> 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 <code>1:1</code>（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调：Stage 1 先热身音频投影器并输出至 <code>output/stage1_aligner</code>，Stage 2 直接加载该检查点进行联合 LoRA 微调。</p>
+<p>纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 <code>E11-02</code> 语音税滑坡。依据 <code>Ch 10a</code>/<code>Ch 11</code> 的 <code>ρ_txt</code> 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 <code>1:1</code>（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong>（<code>arXiv:2503.20215</code>）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 <code>output/stage1_aligner</code>，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。</p>
 <p>若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 <code>Qwen/Qwen3-ASR-1.7B</code> 或 <code>FunAudioLLM/Fun-Audio-Chat-8B</code>（<code>arXiv:2512.20156</code>）。单卡 24 GiB 或 ZeRO-3 须按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 设 <code>ENABLE_AUDIO_OUTPUT=0</code> 跳过 Talker 防死锁。</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
-# Stage 2 必须直接加载 Stage 1 投影器热身输出目录，而非重新加载原始基座
-# Qwen/Qwen2.5-Omni-7B，否则 Stage 1 投影器热身权重将被丢弃。
+# Stage 2 必须直接加载 Stage 1 投影器 warmup 输出目录，而非重新加载原始基座
+# Qwen/Qwen2.5-Omni-7B，否则 Stage 1 投影器 warmup 权重将被丢弃。
 model: output/stage1_aligner
 tuner_type: lora
 torch_dtype: bfloat16
@@ -815,7 +815,7 @@ uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
 uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.50&quot; \
                &quot;qwen-omni-utils&gt;=0.0.9&quot; &quot;soundfile&quot; &quot;deepspeed&gt;=0.15&quot; &quot;ms-swift&quot;
 
-# Stage 1：从基座热身音频投影器（冻结 LLM 与视觉塔），输出检查点直喂 Stage 2
+# Stage 1：从基座 warmup 音频投影器（冻结 LLM 与视觉塔），输出 checkpoint 直喂 Stage 2
 ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --model Qwen/Qwen2.5-Omni-7B \
   --tuner_type full --dataset data/curated_bilingual_500.jsonl --torch_dtype bfloat16 \
   --num_train_epochs 1 --freeze_llm true --freeze_vit true --freeze_aligner false \
@@ -853,7 +853,7 @@ def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float)
     return (sft_mer &lt;= base_mer - 0.01) and ((base_txt - sft_txt) &lt;= 0.015)
 </code></pre>
 <h3 id="sec-3-3">3.3 上线前“四条评测红线”与第五合规门禁自动化审计（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>合并与量化后的检查点须严格按全书 <code>AGENTS.md §3</code>、第 13 章 <code>§13.1</code> 与第 20 章 <code>§20.4.3</code> 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> 进一步收紧至 <code>-0.05</code> / <code>0.75</code>：</p>
+<p>合并与量化后的 checkpoint 须严格按全书 <code>AGENTS.md §3</code>、第 13 章 <code>§13.1</code> 与第 20 章 <code>§20.4.3</code> 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> 进一步收紧至 <code>-0.05</code> / <code>0.75</code>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（门禁编号（对齐全书四红线） / 核心验收指标）"><table>
 <thead>
 <tr>
@@ -1012,13 +1012,13 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
 <li>训练与 RL 源码见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a>；Serving、端侧与 AEC 修复见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a>；零 GPU 练习与 Lab 1～6 见 <a href="05_exercises_audio_and_labs.html">HB-05</a>；榜单与许可总账见 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 及 <a href="index.html">HB-00</a>。</li>
-<li>对应正文：<code>10_voice-agent-engineering.md</code>、<code>10a_data-engineering-and-multimodal-pretraining.md</code>、<code>11_pretraining-data-rl.md</code>、<code>12_streaming-serving-edge.md</code>、<code>13_evaluation-benchmarks-selection.md</code>、<code>20_appendix-guide.md</code>。</li>
+<li>对应正文：<code>10_voice-agent-engineering.md</code>、<code>10a_data-engineering-and-multimodal-pretraining.md</code>、<code>11_sft-preference-and-audio-rl.md</code>、<code>12_streaming-serving-edge.md</code>、<code>13_evaluation-benchmarks-selection.md</code>、<code>20_appendix-guide.md</code>。</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

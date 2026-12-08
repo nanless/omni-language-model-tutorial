@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "project_slug": "omni-language-model-tutorial",
   "phase": "bilingual_complete",
-  "title_zh": "全模态、语音与音频语言模型及 Voice Agent：从底层原理到工程实践",
+  "title_zh": "全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践",
   "short_title_zh": "全模态与语音语言模型教程",
-  "title_en": "Omni, Speech & Audio Language Models and Real-Time Voice Agents: From Foundations to Production",
+  "title_en": "Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents",
   "short_title_en": "Omni & Speech LM Tutorial",
   "pdf_filename_zh": "omni-lm-tutorial.pdf",
   "pdf_filename_en": "omni-lm-tutorial-en.pdf",
@@ -216,8 +216,8 @@
     {
       "id": "ch11",
       "topic_no": 11,
-      "file": "11_pretraining-data-rl.md",
-      "html": "11_pretraining-data-rl.html",
+      "file": "11_sft-preference-and-audio-rl.md",
+      "html": "11_sft-preference-and-audio-rl.html",
       "title_zh": "第 11 章 · 多模态微调、偏好优化与音频强化学习",
       "title_en": "Chapter 11: Multimodal SFT, Preference Optimization & Audio RL",
       "part_zh": "第三部分 · 实时对话、训练与生产工程",
@@ -266,7 +266,7 @@
       "topic_no": 15,
       "file": "15_continuous-and-diffusion-audio-lm.md",
       "html": "15_continuous-and-diffusion-audio-lm.html",
-      "title_zh": "第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型",
+      "title_zh": "第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型",
       "title_en": "Chapter 15: Extension II — Tokenizer-Free Continuous & Discrete Diffusion LMs",
       "part_zh": "第四部分 · 前沿扩展专题",
       "difficulty": "较难",
@@ -416,8 +416,8 @@
     {
       "id": "lab01",
       "file": "assets/readme/lab/lab01_mel_rvq_codec.html",
-      "title_zh": "Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室",
-      "title_en": "Lab 1 · Mel Spectrogram & RVQ / FSQ Bitrate-Distortion",
+      "title_zh": "Lab 1 · Mel 谱与 RVQ 比特率失真实验室",
+      "title_en": "Lab 1 · Mel Spectrogram & RVQ Bitrate-Distortion",
       "authored": true
     },
     {
@@ -444,8 +444,8 @@
     {
       "id": "lab05",
       "file": "assets/readme/lab/lab05_grpo_diffro_alignment.html",
-      "title_zh": "Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室",
-      "title_en": "Lab 5 · GRPO Zero-Variance Collapse, DiffRO & Reward Hacking",
+      "title_zh": "Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室",
+      "title_en": "Lab 5 · GRPO/GSPO, DiffRO & DuplexPO Alignment",
       "authored": true
     },
     {
@@ -853,21 +853,21 @@
       "id": "fig56",
       "file": "figures/fig56_ch11_grpo_zero_variance_collapse.png",
       "script": "scripts/make_quant_part2.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "11_sft-preference-and-audio-rl.md",
       "authored": true
     },
     {
       "id": "fig57",
       "file": "figures/fig57_ch11_diffro_gumbel_temp.png",
       "script": "scripts/make_quant_part2.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "11_sft-preference-and-audio-rl.md",
       "authored": true
     },
     {
       "id": "fig58",
       "file": "figures/fig58_ch11_duplexpo_fcdr_pareto.png",
       "script": "scripts/make_quant_part2.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "11_sft-preference-and-audio-rl.md",
       "authored": true
     },
     {
@@ -1322,14 +1322,14 @@
       "id": "fig123",
       "file": "figures/fig123_concept_audio_rl_taxonomy.png",
       "script": "scripts/concept_part3.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "11_sft-preference-and-audio-rl.md",
       "authored": true
     },
     {
       "id": "fig124",
       "file": "figures/fig124_concept_duplexpo_mgrd_windows.png",
       "script": "scripts/concept_part3.py",
-      "chapter": "11_pretraining-data-rl.md",
+      "chapter": "11_sft-preference-and-audio-rl.md",
       "authored": true
     },
     {

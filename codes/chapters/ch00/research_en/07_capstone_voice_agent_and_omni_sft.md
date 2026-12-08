@@ -606,4 +606,4 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`20_appendix
 ## Further Navigation
 
 - Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 331 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
-- Companion core chapters: `10_voice-agent-engineering.md`, `10a_data-engineering-and-multimodal-pretraining.md`, `11_pretraining-data-rl.md`, `12_streaming-serving-edge.md`, `13_evaluation-benchmarks-selection.md`, `20_appendix-guide.md`.
+- Companion core chapters: `10_voice-agent-engineering.md`, `10a_data-engineering-and-multimodal-pretraining.md`, `11_sft-preference-and-audio-rl.md`, `12_streaming-serving-edge.md`, `13_evaluation-benchmarks-selection.md`, `20_appendix-guide.md`.

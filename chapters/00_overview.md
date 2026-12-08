@@ -1,4 +1,4 @@
-# 全模态、语音与音频语言模型及 Voice Agent 教程 · 导读与导航
+# 全模态与语音语言模型教程 · 导读与导航
 
 🌐 **简体中文** ｜ [English](../chapters_en/00_overview.md)
 
@@ -31,7 +31,7 @@
 
 读图 0 时，留意三个子图之间的因果链条：
 
-- **（a）模态速率鸿沟**：24 kHz 原始波形每秒有 24,000 个采样点，对数梅尔谱降到 100 帧/秒，自监督编码器为 50 帧/秒，现代神经音频编解码器压到 12.5 帧/秒，但仍约为人类自然口语（约 4 词元/秒）的三倍。跨越这三个数量级的压缩，正是第 2～3 章的主题。
+- **（a）模态速率鸿沟**：24 kHz 原始波形每秒有 24,000 个采样点，对数梅尔谱降到 100 帧/秒，自监督编码器为 50 帧/秒，现代神经音频编解码器压到 12.5 帧/秒，但仍约为人类自然口语（约 4 token/秒）的三倍。跨越这三个数量级的压缩，正是第 2～3 章的主题。
 - **（b）25 Hz 多级 RVQ 码率-保真权衡**：在同一段 2.56 秒四元音合成语音上，单级量化（$Q=1$，50 bps）仅能保留粗轮廓，梅尔重建信噪比为 3.35 dB；逐级叠加残差码本至 $Q=4$（200 bps）时，重建信噪比单调提升至 9.43 dB，同时呈现清晰的边际收益递减。
 - **（c）级联管线与原生全双工延迟分解**：常规级联系统依次等待端点检测、转写、首词输出、首包合成与网络缓冲，端到端延迟达 1150 ms；原生全双工直接以因果编解码帧推进双流，将延迟压至 320 ms，接近人类自然对话约 200 ms 的停顿节拍。
 
@@ -69,11 +69,11 @@
 | 第 9 章 | [`09_full-duplex-dialogue.md`](09_full-duplex-dialogue.md) | 进阶→较难 | 关卡 2b | L0～L3 全双工、五态机、双流神经动力学、语义端点与回馈词 | 已发布 |
 | 第 10 章 | [`10_voice-agent-engineering.md`](10_voice-agent-engineering.md) | 进阶 | 关卡 1A+2b | WebRTC/SIP、EagerEOT/回滚/AEC3 唯一基准、Remote MCP 与成本经济学 | 已发布 |
 | 第 10a 章 | [`10a_data-engineering-and-multimodal-pretraining.md`](10a_data-engineering-and-multimodal-pretraining.md) | 进阶→较难 | 关卡 2b | 语音/全模态缩放律、旗舰语料治理、MinHash 去重防污染与四模态预训练 | 已发布 |
-| 第 11 章 | [`11_pretraining-data-rl.md`](11_pretraining-data-rl.md) | 较难 | 关卡 2b+3 | 多模态微调、偏好优化与音频强化学习（SFT 防遗忘、DPO/GRPO/DAPO/DiffRO） | 已发布 |
+| 第 11 章 | [`11_sft-preference-and-audio-rl.md`](11_sft-preference-and-audio-rl.md) | 较难 | 关卡 2b+3 | 多模态微调、偏好优化与音频强化学习（SFT 防遗忘、DPO/GRPO/DAPO/DiffRO） | 已发布 |
 | 第 12 章 | [`12_streaming-serving-edge.md`](12_streaming-serving-edge.md) | 进阶→较难 | 关卡 1B+2b+3 | 解耦 Serving、投机解码、少步蒸馏、三子系统异构量化与端侧部署 | 已发布 |
 | 第 13 章 | [`13_evaluation-benchmarks-selection.md`](13_evaluation-benchmarks-selection.md) | 进阶/查阅 | 关卡 1A+2b | 评测科学、四条评测红线、7 大 SOTA 矩阵、`L01–L25` 四层许可与选型树 | 已发布 |
 | 第 14 章 | [`14_spatial-array-enhancement-bridge.md`](14_spatial-array-enhancement-bridge.md) | 较难 | 关卡 3 | 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 | 已发布 |
-| 第 15 章 | [`15_continuous-and-diffusion-audio-lm.md`](15_continuous-and-diffusion-audio-lm.md) | 较难 | 关卡 3 | 扩展专题 Ⅱ：无分词器连续潜空间与离散扩散音频语言模型 | 已发布 |
+| 第 15 章 | [`15_continuous-and-diffusion-audio-lm.md`](15_continuous-and-diffusion-audio-lm.md) | 较难 | 关卡 3 | 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 | 已发布 |
 | 第 16 章 | [`16_safety-watermarking-privacy.md`](16_safety-watermarking-privacy.md) | 进阶→较难 | 关卡 2b+3 | 扩展专题 Ⅲ：音频越狱、局部伪造定位、神经水印与合规治理 | 已发布 |
 | 第 17 章 | [`17_embodied-av-avatars-gui-agents.md`](17_embodied-av-avatars-gui-agents.md) | 进阶→较难 | 关卡 2b+3 | 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA | 已发布 |
 | 第 18 章 | [`18_multilingual-clinical-bioacoustics.md`](18_multilingual-clinical-bioacoustics.md) | 进阶→较难 | 关卡 2b+3 | 扩展专题 Ⅴ：**§18.1 声调与多语语码转换（Track B 必读）**、临床、神经与生物声学 | 已发布 |

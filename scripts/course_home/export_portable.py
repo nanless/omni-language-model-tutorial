@@ -104,7 +104,7 @@ def portable(template: str, css: str, script: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>全模态、语音与音频语言模型及 Voice Agent · 从底层原理到工程实践</title>
+<title>全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}}
 .skip-link{{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;

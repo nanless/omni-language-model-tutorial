@@ -582,7 +582,7 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
 def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     fig, ax = setup_canvas(
         (13.2, 6.6), (0, 13.2), (0, 6.6),
-        "范式 F 无分词器连续潜空间两大旗舰架构对照：Kyutai CALM / Pocket-TTS vs. Microsoft VibeVoice",
+        "范式 F 无 Tokenizer 连续潜空间两大旗舰架构对照：Kyutai CALM / Pocket-TTS vs. Microsoft VibeVoice",
     )
 
     # ---- Left Panel (a): Kyutai CALM / Pocket-TTS ----
@@ -714,16 +714,16 @@ def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
     draw_box(ax, 6.90, 1.72, 5.94, 0.96,
              "超低帧率长程优势与轻扩散头协同：\n"
              "• 单上下文窗口即可连贯生成 4 人自然轮次插话、笑声与长程音色一致的 90 分钟播客；\n"
-             "• 逐词元扩散头仅 4 层 MLP/DiT，计算开销远低于主干自注意力，兼顾质量与长程吞吐。",
+             "• 逐 token 扩散头仅 4 层 MLP/DiT，计算开销远低于主干自注意力，兼顾质量与长程吞吐。",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=6.95, ha="left", pad_x=0.12)
 
     # ---- Bottom Strip: Unified Paradigm F Taxonomy ----
     draw_box(ax, 0.18, 0.18, 12.84, 1.18, "", fc=PALETTE["bg"], ec=PALETTE["plum"], lw=1.2, rounding=0.09)
-    ax.text(6.60, 1.19, "范式 F 无分词器连续潜空间语言模型完整谱系速览", ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["plum"])
+    ax.text(6.60, 1.19, "范式 F 无 Tokenizer 连续潜空间语言模型完整谱系速览", ha="center", va="center", fontsize=8.3, fontweight=600, color=PALETTE["plum"])
     fam = [
         (0.34, "MELLE（变分梅尔连续 LM）\n连续梅尔谱 + 高斯采样 + 谱流损失\n验证无离散词表同样可流畅自回归", TINTS["slate"], PALETTE["slate"]),
         (3.52, r"CALM / Pocket-TTS（Kyutai）" + "\n" + r"$12.5\ \mathrm{Hz}$ 连续 Mimi-VAE + LSD 单步" + "\n主打极低流式首包与端侧实时", TINTS["blue"], PALETTE["blue"]),
-        (6.70, r"VibeVoice（Microsoft）" + "\n" + r"$7.5\ \mathrm{Hz}$ 双路 $\sigma\text{-VAE}$ + 4 层逐词元扩散" + "\n主打 90 分钟超长多角色播客生成", TINTS["teal"], PALETTE["teal"]),
+        (6.70, r"VibeVoice（Microsoft）" + "\n" + r"$7.5\ \mathrm{Hz}$ 双路 $\sigma\text{-VAE}$ + 4 层逐 token 扩散" + "\n主打 90 分钟超长多角色播客生成", TINTS["teal"], PALETTE["teal"]),
         (9.88, r"VoxCPM2（$48\ \mathrm{kHz}$ 广电级）" + "\n" + r"$16\to 48\ \mathrm{kHz}$ 非对称 AudioVAE" + "\n+ LocDiT 局域扩散，中文 " + r"$\mathrm{SIM\text{-}o}=0.795$", TINTS["ochre"], PALETTE["ochre"]),
     ]
     for fx, ftxt, ffc, fec in fam:
@@ -786,7 +786,7 @@ def make_fig133_concept_discrete_diffusion_diffa() -> Path:
 
     # Center-Right: Bidirectional LLaDA Backbone
     draw_box(ax, 7.22, 4.92, 2.52, 1.34,
-             "双向 LLaDA 理解/生成主干\n全注意力同时观察提示 " + r"$\mathbf{p}_0$" + "\n与全部已解蔽词元\n支持语音理解、推理与全模态生成",
+             "双向 LLaDA 理解/生成主干\n全注意力同时观察提示 " + r"$\mathbf{p}_0$" + "\n与全部已解蔽 token\n支持语音理解、推理与全模态生成",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=6.85)
 
     # Right: VRPO Preference Optimization
@@ -815,7 +815,7 @@ def make_fig133_concept_discrete_diffusion_diffa() -> Path:
     ax.text(1.81, 3.63, "冻结左侧上下文（Prefix · 锁定）", ha="center", va="center", fontsize=6.75, fontweight=600, color=PALETTE["slate"], zorder=5)
     for k, tok in enumerate(["明天", "上午", "会议", "改为"]):
         draw_box(ax, 0.48 + k * 0.68, 3.06, 0.60, 0.38, tok, fc="#FFFFFF", ec=PALETTE["slate"], lw=0.8, fontsize=6.6, rounding=0.04, zorder=5)
-    ax.text(1.81, 2.82, "原声学词元不动（音色/语速锚定）", ha="center", va="center", fontsize=6.25, color=PALETTE["muted"], zorder=5)
+    ax.text(1.81, 2.82, "原声学 token 不动（音色/语速锚定）", ha="center", va="center", fontsize=6.25, color=PALETTE["muted"], zorder=5)
 
     # Masked Infill Span (x=3.54..7.22)
     draw_box(ax, 3.54, 2.66, 3.74, 1.12, "", fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.2, ls="--", rounding=0.07)
@@ -891,7 +891,7 @@ def make_fig133_concept_discrete_diffusion_diffa() -> Path:
     draw_box(ax, 9.02, 0.36, 3.84, 1.34,
              "块扩散为何是离散扩散流式化必由之路？\n"
              "• 兼得自回归「定长流式输出 + 块间 KV 复用」与\n"
-             "  扩散模型「块内多词元并行 + 局部修改」\n"
+             "  扩散模型「块内多 token 并行 + 局部修改」\n"
              "• 将首包延迟 TTFA 从整句长度压降至单块时长",
              fc="#FFFFFF", ec=PALETTE["slate"], lw=0.95, fontsize=6.95, ha="left", pad_x=0.11)
 
@@ -1089,10 +1089,10 @@ def make_fig135_concept_latent_watermark_compliance() -> Path:
 
     # ---- Top-Right (a-2): Codec-Latent & Token-Intrinsic Watermarking ----
     draw_box(ax, 6.72, 3.42, 6.30, 3.06, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.25, rounding=0.10)
-    draw_box(ax, 6.88, 6.00, 5.98, 0.36, "(a-2) 编解码潜空间与离散词元内生水印（Latent-Mark / Redwing）",
+    draw_box(ax, 6.88, 6.00, 5.98, 0.36, "(a-2) 编解码潜空间与离散 token 内生水印（Latent-Mark / Redwing）",
              fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=8.0, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
-    draw_box(ax, 6.92, 5.18, 1.76, 0.68, "LM / Codec 内部\n离散词元或 VAE\n潜空间特征 " + r"$\mathbf{z}_t$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.85)
+    draw_box(ax, 6.92, 5.18, 1.76, 0.68, "LM / Codec 内部\n离散 token 或 VAE\n潜空间特征 " + r"$\mathbf{z}_t$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.0, fontsize=6.85)
     draw_box(ax, 8.98, 5.18, 1.94, 0.68, "生成期内生嵌入\nLatent-Mark / NeuMark\nRedwing 图拉普拉斯", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=6.85)
     draw_box(ax, 11.22, 5.18, 1.64, 0.68, "声码器还原波形\n水印深植声学流形\n天然抗转码洗白", fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.0, fontsize=6.85)
     draw_arrow(ax, (8.71, 5.52), (8.95, 5.52), color=PALETTE["ink"], lw=1.25)
@@ -1100,7 +1100,7 @@ def make_fig135_concept_latent_watermark_compliance() -> Path:
 
     # Visual green-list / latent-manifold survival schematic
     draw_box(ax, 6.92, 3.58, 5.94, 1.44, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=1.0, rounding=0.07)
-    ax.text(7.04, 4.86, "2026 抗洗白突破：水印写入语音词元 / 潜流形主干（非高频残差）", ha="left", va="center", fontsize=6.95, fontweight=600, color=PALETTE["teal"], zorder=5)
+    ax.text(7.04, 4.86, "2026 抗洗白突破：水印写入语音 token / 潜流形主干（非高频残差）", ha="left", va="center", fontsize=6.95, fontweight=600, color=PALETTE["teal"], zorder=5)
     # Mini red/green token distribution strip
     ax.add_patch(Rectangle((7.06, 4.22), 1.74, 0.46, facecolor=PALETTE["bg"], edgecolor=PALETTE["teal"], lw=0.8, zorder=4))
     rg_cols = [PALETTE["teal"], PALETTE["teal"], PALETTE["rust"], PALETTE["teal"], PALETTE["teal"], PALETTE["teal"], PALETTE["rust"], PALETTE["teal"]]
@@ -1440,12 +1440,12 @@ def make_fig137_concept_voice_gui_audiovla() -> Path:
 def make_fig138_concept_four_domain_shift_axes() -> Path:
     fig, ax = setup_canvas(
         (13.2, 6.8), (0, 13.2), (0, 6.8),
-        "打破洁净成人语音分词器“温室归纳偏置”的四条正交域偏移轴全景",
+        "打破洁净成人语音 Tokenizer“温室归纳偏置”的四条正交域偏移轴全景",
     )
 
     # ---- Center Core: Greenhouse Assumptions ----
     draw_box(ax, 4.52, 2.66, 4.16, 1.48,
-             "主流语音分词器隐含的五条「温室假设」\n"
+             "主流语音 Tokenizer 隐含的五条「温室假设」\n"
              "• 语种：英语或标准单语（重音计时）\n"
              "• 说话人：声带/构音正常的流利成年人\n"
              "• 载体：空气传播声波（非皮层/肌电）\n"
@@ -1928,12 +1928,12 @@ def make_fig141_concept_six_layer_triage_map() -> Path:
          "改用精确 " + r"$40\ \mathrm{ms}$" + " 物理 PTS 网格；\n启用 4000/3500 滑动 KV +\nRoPE 后缀左移平移"),
         ("L4", "对齐与强化\n学习病理层", PALETTE["plum"], TINTS["plum"],
          "音频 CoT 越长越错、RL\n梯度归零或 MoE 训崩",
-         "文本代理捷径 (STT) 稀释声学；\nGRPO 零方差 " + r"$p^G + (1-p)^G$" + "；\nMoE 路由切换词元比率震荡",
+         "文本代理捷径 (STT) 稀释声学；\nGRPO 零方差 " + r"$p^G + (1-p)^G$" + "；\nMoE 路由切换 token 比率震荡",
          "声学注意力占比 " + r"$\alpha_{\mathrm{aud}}$" + "；\n组内零方差坍塌率监测；\nKL 散度 " + r"$k_3$" + " 漂移曲线",
          "MGRD 声学锚定过滤；\nGSPO 序列几何均值比率；\nDuplexPO FCDR 关键窗掩码"),
         ("L5", "全双工状态\n与异步回滚", PALETTE["teal"], TINTS["teal"],
          "打断后模型自说自话、\n过时工具张冠李戴、p95 抖",
-         "快于实时 TTS 留下幻影词元\n" + r"$\rho_{\mathrm{phantom}} = 1 - \mathrm{RTF}_{\mathrm{tts}}$" + "；\n异步回调无代际围栏拦截",
+         "快于实时 TTS 留下幻影 token\n" + r"$\rho_{\mathrm{phantom}} = 1 - \mathrm{RTF}_{\mathrm{tts}}$" + "；\n异步回调无代际围栏拦截",
          "核对 played_ms 与发送历史差；\nOTel 串联方差贡献 " + r"$s_m^{\mathrm{var}}$" + "；\n审计回调代际 " + r"$r$" + " vs " + r"$g_j$",
          "item.truncate 按已播毫秒回滚；\nTaskLedger 围栏 " + r"$(r = g_j)$" + "；\nSmart-Turn 语义 EOT 防误切"),
         ("L6", "Serving 并发\n量化与成本", PALETTE["slate"], TINTS["slate"],
@@ -1983,17 +1983,17 @@ def make_fig142_concept_gate3_math_unification() -> Path:
              fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=8.3, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
     bridges = [
-        ("§21.1 音频 RL、偏好与可微词元",
+        ("§21.1 音频 RL、偏好与可微 token",
          "策略梯度最优基线 · DPO Gibbs 消配分\nSimPO · Schulman " + r"$k_3$" + " KL · GRPO / GSPO\n直通 Gumbel-Softmax DiffRO 偏差-方差",
          r"$k_3 = r - 1 - \ln r,\ \ \bar{r}_{\mathrm{GSPO}} = \left(\prod_t\, r_t\right)^{1/|y|}$",
-         r"序列比率稳定 MoE · 梯度直穿 $25\ \mathrm{Hz}$ 词元",
+         r"序列比率稳定 MoE · 梯度直穿 $25\ \mathrm{Hz}$ token",
          "第 11 章（预训练、数据与音频 RL 主场）\n+ 第 5 章热词/同传 GRPO · 第 8 章偏好对齐",
          PALETTE["rust"], TINTS["rust"]),
         ("§21.2 吸收态离散扩散 CTMC",
          "幂等转移生成元 " + r"$\mathbf{Q}_{\mathrm{abs}}$" + " 矩阵指数\n连续时间加权掩码交叉熵紧致 ELBO\nVRPO 对偶蒙特卡洛方差缩减定理",
          r"$e^{\Lambda(\tau)\mathbf{Q}_{\mathrm{abs}}},\ \ \mathcal{L}_{\mathrm{ELBO}} = \int w_\tau\,\mathcal{L}_{\mathrm{mask}}\,\mathrm{d}\tau$",
          "连续时间变分紧界 · VRPO 对偶降方差",
-         "第 15 章（无分词器连续与离散扩散 LM）\n支撑 DIFFA-2、LLaDA-TTS 与块扩散 KV",
+         "第 15 章（无 Tokenizer 连续与离散扩散 LM）\n支撑 DIFFA-2、LLaDA-TTS 与块扩散 KV",
          PALETTE["plum"], TINTS["plum"]),
         ("§21.3 InfoNCE 互信息与无偏 " + r"$\mathrm{FAD}_\infty$",
          "相关高斯下 InfoNCE 互信息解析下界\n秩亏 PSD 安全 Bures-Wasserstein 距离\n" + r"$1/n$" + " 样本外推无偏渐近估计 " + r"$\mathrm{FAD}_\infty$",

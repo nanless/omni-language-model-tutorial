@@ -124,7 +124,7 @@ def portable(template: str, css: str, script: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Omni, Speech &amp; Audio Language Models and Real-Time Voice Agents</title>
+<title>Omni &amp; Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}}
 .skip-link{{position:fixed;inset:8px auto auto 10px;z-index:30;background:#fff;color:#1C1E21;

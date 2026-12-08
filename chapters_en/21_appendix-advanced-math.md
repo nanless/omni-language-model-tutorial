@@ -8,7 +8,7 @@ When diving deeper into audio reinforcement learning (Chapter 11), heterogeneous
 
 This appendix forms the book's **Gate 3 on-demand advanced math toolbox**. To preserve zero forward mathematical dependencies, all six self-contained modules are isolated outside Chapter 0 and can be skipped on a first read of the core spine. Each module builds intuition with a hand-worked toy example, gives complete `aligned` derivations with degenerate-limit checks, and is independently verified in under 0.1 s by [`verify_gate3.py`](../codes/chapters/appendix_c/verify_gate3.py).
 
-> **Gate 3 On-Demand Index**: §21.1 serves [Chapter 11](11_pretraining-data-rl.md) (audio RL & preference alignment); §21.2 serves Chapter 15 (absorbing discrete diffusion & VRPO); §21.3 serves [Chapter 7](07_audio-understanding-reasoning.md), [Chapter 8](08_music-sfx-av-generation.md), and [Chapter 13](13_evaluation-benchmarks-selection.md) (InfoNCE & PSD-safe FAD); §21.4 serves Chapter 14 (FOA & $\mathrm{SO}(3)$ rotations); §21.5 serves [Chapter 9](09_full-duplex-dialogue.md) and [Chapter 10](10_voice-agent-engineering.md) (queueing tail latency & CTMC turn hazards); §21.6 serves [Chapter 12](12_streaming-serving-edge.md) (Hessian quantization sensitivity & optimal bit allocation). All notation obeys [Appendix A](19_appendix-symbols-math.md) rules `N1`–`N8`.
+> **Gate 3 On-Demand Index**: §21.1 serves [Chapter 11](11_sft-preference-and-audio-rl.md) (audio RL & preference alignment); §21.2 serves Chapter 15 (absorbing discrete diffusion & VRPO); §21.3 serves [Chapter 7](07_audio-understanding-reasoning.md), [Chapter 8](08_music-sfx-av-generation.md), and [Chapter 13](13_evaluation-benchmarks-selection.md) (InfoNCE & PSD-safe FAD); §21.4 serves Chapter 14 (FOA & $\mathrm{SO}(3)$ rotations); §21.5 serves [Chapter 9](09_full-duplex-dialogue.md) and [Chapter 10](10_voice-agent-engineering.md) (queueing tail latency & CTMC turn hazards); §21.6 serves [Chapter 12](12_streaming-serving-edge.md) (Hessian quantization sensitivity & optimal bit allocation). All notation obeys [Appendix A](19_appendix-symbols-math.md) rules `N1`–`N8`.
 
 ---
 
@@ -16,7 +16,7 @@ This appendix forms the book's **Gate 3 on-demand advanced math toolbox**. To pr
 
 ## 21.1 Audio Reinforcement Learning, Preference Alignment, and Straight-Through Gumbel-Softmax
 
-This section provides complete derivations for the reinforcement learning interfaces in [Chapter 11](11_pretraining-data-rl.md) (and Chapters 5, 6, 7, and 9): score-function expectations, trust-region clipped gradients, variational Gibbs optima, unbiased KL estimators, sequence-level importance variance compression, and differentiable discrete sampling gradients.
+This section provides complete derivations for the reinforcement learning interfaces in [Chapter 11](11_sft-preference-and-audio-rl.md) (and Chapters 5, 6, 7, and 9): score-function expectations, trust-region clipped gradients, variational Gibbs optima, unbiased KL estimators, sequence-level importance variance compression, and differentiable discrete sampling gradients.
 
 <a name="sec-21-1-1"></a>
 
@@ -173,7 +173,7 @@ In **Figure 85**, the left panel contrasts heavy-tailed token-level GRPO spikes 
 
 ### 21.1.7 Mathematical Comparison of Core Audio RL Optimizers
 
-To guide algorithm selection and hyperparameter diagnostics in [Chapter 11](11_pretraining-data-rl.md), the table below contrasts all seven optimizers proved in this section:
+To guide algorithm selection and hyperparameter diagnostics in [Chapter 11](11_sft-preference-and-audio-rl.md), the table below contrasts all seven optimizers proved in this section:
 
 | Algorithm | Gradient Mechanism | Needs $\pi_{\mathrm{ref}}$ | Ratio / Margin Granularity | Dominant Variance Source | Typical Audio / Omni Failure Mode |
 |---|---|---|---|---|---|
@@ -185,7 +185,7 @@ To guide algorithm selection and hyperparameter diagnostics in [Chapter 11](11_p
 | **GSPO** | Length-normalized sequence geometric mean | Yes ($k_3$ KL) | Sequence-level $s_j$ | Averaged sequence residual ($L\times$ smaller) | Keeping PPO $\varepsilon=0.2$ destroys trust-region constraint |
 | **DiffRO** | ST Gumbel-Softmax reparameterization | Yes (KL anchor) | Soft token Jacobian | $O(1/T_g^2)$ low-$T_g$ variance & high-$T_g$ bias | Reward-model overfitting triggers vocoder artifacts |
 
-Building on this unified ratio-and-variance foundation, [Chapter 11 §11.4](11_pretraining-data-rl.md#sec-11-4) covers modern variants including **DAPO** (Clip-Higher and dynamic sampling), **Dr. GRPO** (debiased length/std normalization), **SAPO** (smooth soft gating), and **Flow-GRPO** for continuous flow-matching SDE rollouts.
+Building on this unified ratio-and-variance foundation, [Chapter 11 §11.4](11_sft-preference-and-audio-rl.md#sec-11-4) covers modern variants including **DAPO** (Clip-Higher and dynamic sampling), **Dr. GRPO** (debiased length/std normalization), **SAPO** (smooth soft gating), and **Flow-GRPO** for continuous flow-matching SDE rollouts.
 
 ---
 

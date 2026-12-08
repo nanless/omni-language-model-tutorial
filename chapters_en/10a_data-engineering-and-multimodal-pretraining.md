@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/10a_data-engineering-and-multimodal-pretraining.md) ｜ **English**
 
-> **Prerequisites & Reading Guide**: This chapter sits at **Gate 2b** and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, and omni backbones from Chapters 2–4. It is the book's sole authoritative home for **speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining**. Multimodal SFT, preference optimization, and audio RL continue in [Chapter 11](11_pretraining-data-rl.md); the exhaustive 88-corpus catalog lives in Layer-2 Handbook [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md); runnable curation and LoRA recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+> **Prerequisites & Reading Guide**: This chapter sits at **Gate 2b** and assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside acoustic front-ends, discrete codecs, and omni backbones from Chapters 2–4. It is the book's sole authoritative home for **speech/omni scaling laws, open corpora and four-layer data licensing, wild-audio curation, deduplication, A/V synchronization, and four-modality pretraining**. Multimodal SFT, preference optimization, and audio RL continue in [Chapter 11](11_sft-preference-and-audio-rl.md); the exhaustive 88-corpus catalog lives in Layer-2 Handbook [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md); runnable curation and LoRA recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 | Reading Track | Recommended Coverage | Companion Labs & Handbooks |
 |---|---|---|
@@ -303,7 +303,7 @@ Modern omni foundation models abandoned single-stage encoder grafting in favor o
 
 ![Figure 122 Global architecture of the five-stage multimodal training curriculum and anti-forgetting defenses](../figures_en/fig122_concept_five_stage_training.png)
 
-Reading **Figure 122** from left to right highlights the clean architectural handoff between pretraining (Stages 1–3, this chapter) and post-training alignment (Stages 4–5, [Chapter 11](11_pretraining-data-rl.md)):
+Reading **Figure 122** from left to right highlights the clean architectural handoff between pretraining (Stages 1–3, this chapter) and post-training alignment (Stages 4–5, [Chapter 11](11_sft-preference-and-audio-rl.md)):
 
 1. **Stage 1 (Encoder–Projector Alignment Warmup)**: Freeze the text LLM backbone completely and train only audio encoders, vision encoders, and cross-modal projectors on ASR, audio captions, and image-text pairs. Computing cross-entropy strictly on text tokens aligns acoustic geometry before unfreezing prevents gradient shock.
 2. **Stage 2 (Four-Modality Interleaved Continual Pretraining)**: Unfreeze the backbone (or route via sparse MoE / MoLoRA adapters), combining unsupervised audio, synchronized A/V streams, interleaved speech-text, and **`45%–55%` pure text replay** while expanding context from `8k` toward `32k`, `256k`, or `1M+` tokens.
@@ -382,7 +382,7 @@ In Eq. `(10a-10)`, $\pi_\theta$ and $\pi_0$ denote the updated continual-pretrai
 
 On the left of **Figure 54**, temperature scaling $p_d \propto N_d^{1/T_{\mathrm{mix}}}$ over the five-domain split `[50%, 25%, 15%, 8%, 2%]` lifts the `2.0%` rare-dialect pool **`3.5×`** to **`7.0%`** at $T_{\mathrm{mix}} = 2$ and **`5.1×`** to **`10.2%`** at $T_{\mathrm{mix}} = 3$, while warning that $T_{\mathrm{mix}} \ge 5$ risks over-cycling small pools. (For hand verification, Chapter 11 lab `E11-01` runs a separate four-domain toy lifting `1.031%` by `5.69×` to `5.869%` at $T_{\mathrm{mix}} = 2$.)
 
-On the right, zero text replay ($\rho_{\mathrm{txt}} = 0$) causes a `43.65`-point text accuracy collapse, whereas **`0.45–0.55`** (harmonic-mean peak $\rho^* = 0.55$) marks the Pareto knee—matching Moshi (`50%`) and MiMo-Audio (`52%`) closely. Complete closed-form ODE derivations and SFT replay schedules continue in [Chapter 11 §11.1](11_pretraining-data-rl.md).
+On the right, zero text replay ($\rho_{\mathrm{txt}} = 0$) causes a `43.65`-point text accuracy collapse, whereas **`0.45–0.55`** (harmonic-mean peak $\rho^* = 0.55$) marks the Pareto knee—matching Moshi (`50%`) and MiMo-Audio (`52%`) closely. Complete closed-form ODE derivations and SFT replay schedules continue in [Chapter 11 §11.1](11_sft-preference-and-audio-rl.md).
 
 ---
 
@@ -433,9 +433,9 @@ The three walkthroughs below verify acoustic deduplication, million-hour curatio
 
 Every mathematical model in this chapter connects directly to deterministic zero-GPU code and runnable Layer-2 production workshops:
 
-- **Zero-GPU Numerical Labs (`~0.19 s` on CPU)**: Pure-NumPy verification of Figures 54 and 55 lives in [Chapter 11 §11.6.3](11_pretraining-data-rl.md) under **`E11-01`** (four-domain temperature mixing), **`E11-02`** (text-replay forgetting ODE), **`E11-03`** (five anti-forgetting defenses), **`E11-04`–`E11-05`** (six-stage Emilia funnel and DNSMOS sweep), **`E11-06`** (multi-stream codebook masking), and **`E11-07`** (`Lhotse` dynamic bucketing and FlashAttention `varlen` packing).
+- **Zero-GPU Numerical Labs (`~0.19 s` on CPU)**: Pure-NumPy verification of Figures 54 and 55 lives in [Chapter 11 §11.6.3](11_sft-preference-and-audio-rl.md) under **`E11-01`** (four-domain temperature mixing), **`E11-02`** (text-replay forgetting ODE), **`E11-03`** (five anti-forgetting defenses), **`E11-04`–`E11-05`** (six-stage Emilia funnel and DNSMOS sweep), **`E11-06`** (multi-stream codebook masking), and **`E11-07`** (`Lhotse` dynamic bucketing and FlashAttention `varlen` packing).
 - **End-to-End Bilingual Curation & LoRA Capstone**: Proceed to Layer-2 Handbook **[HB-07 Workshop 2 (500-Clip Curation, Acoustic MinHash, 4-Layer License Gate & `ms-swift` LoRA)](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; consult **[HB-06 §1A](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** for all 88 single-row corpora and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** for `Emilia-Pipe`/`Lhotse` scripts.
-- **Next Chapter Preview**: With clean, decontaminated, legally verified corpora and Stages 1–3 pretraining complete, [Chapter 11 (Multimodal SFT, Preference Optimization & Audio RL)](11_pretraining-data-rl.md) tackles SFT instruction adherence, DPO/SimPO/KTO, GRPO/DAPO/Dr. GRPO/GSPO/Flow-GRPO/DiffRO, and the 2026 Post-RLVR transition to Rubric Generative-RM Audio RLHF.
+- **Next Chapter Preview**: With clean, decontaminated, legally verified corpora and Stages 1–3 pretraining complete, [Chapter 11 (Multimodal SFT, Preference Optimization & Audio RL)](11_sft-preference-and-audio-rl.md) tackles SFT instruction adherence, DPO/SimPO/KTO, GRPO/DAPO/Dr. GRPO/GSPO/Flow-GRPO/DiffRO, and the 2026 Post-RLVR transition to Rubric Generative-RM Audio RLHF.
 
 ---
 

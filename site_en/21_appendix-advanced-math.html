@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="63a77766a201">
+<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -296,7 +296,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
@@ -368,11 +368,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ / FSQ Bitrate-Distortion</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1 · Mel Spectrogram &amp; RVQ Bitrate-Distortion</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2 · Multi-Stream Delay Pattern &amp; 3D TMRoPE</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3 · OT-CFM Flow Matching, CFG &amp; Few-Step Distillation</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In, Backchannels &amp; V2V Latency</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO Zero-Variance Collapse, DiffRO &amp; Reward Hacking</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5 · GRPO/GSPO, DiffRO &amp; DuplexPO Alignment</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6 · Heterogeneous Quantization, VRAM &amp; FOA Spatial Collapse</a></li>
 </ul>
 </nav></details>
@@ -393,11 +393,11 @@ window.MathJax = {
 <p>When diving deeper into audio reinforcement learning (Chapter 11), heterogeneous mixed-precision quantization (Chapter 12), distributional evaluation distances (Chapter 13), spatial Ambisonics rotations (Chapter 14), absorbing-state discrete diffusion (Chapter 15), or queueing tail latency and turn-taking hazards (Chapters 9–10), you will want step-by-step proofs and tight variance bounds.</p>
 <p>This appendix forms the book's <strong>Gate 3 on-demand advanced math toolbox</strong>. To preserve zero forward mathematical dependencies, all six self-contained modules are isolated outside Chapter 0 and can be skipped on a first read of the core spine. Each module builds intuition with a hand-worked toy example, gives complete <code>aligned</code> derivations with degenerate-limit checks, and is independently verified in under 0.1 s by <a href="../codes/chapters/appendix_c/verify_gate3.py"><code>verify_gate3.py</code></a>.</p>
 <blockquote>
-<p><strong>Gate 3 On-Demand Index</strong>: §21.1 serves <a href="11_pretraining-data-rl.html">Chapter 11</a> (audio RL &amp; preference alignment); §21.2 serves Chapter 15 (absorbing discrete diffusion &amp; VRPO); §21.3 serves <a href="07_audio-understanding-reasoning.html">Chapter 7</a>, <a href="08_music-sfx-av-generation.html">Chapter 8</a>, and <a href="13_evaluation-benchmarks-selection.html">Chapter 13</a> (InfoNCE &amp; PSD-safe FAD); §21.4 serves Chapter 14 (FOA &amp; $\mathrm{SO}(3)$ rotations); §21.5 serves <a href="09_full-duplex-dialogue.html">Chapter 9</a> and <a href="10_voice-agent-engineering.html">Chapter 10</a> (queueing tail latency &amp; CTMC turn hazards); §21.6 serves <a href="12_streaming-serving-edge.html">Chapter 12</a> (Hessian quantization sensitivity &amp; optimal bit allocation). All notation obeys <a href="19_appendix-symbols-math.html">Appendix A</a> rules <code>N1</code>–<code>N8</code>.</p>
+<p><strong>Gate 3 On-Demand Index</strong>: §21.1 serves <a href="11_sft-preference-and-audio-rl.html">Chapter 11</a> (audio RL &amp; preference alignment); §21.2 serves Chapter 15 (absorbing discrete diffusion &amp; VRPO); §21.3 serves <a href="07_audio-understanding-reasoning.html">Chapter 7</a>, <a href="08_music-sfx-av-generation.html">Chapter 8</a>, and <a href="13_evaluation-benchmarks-selection.html">Chapter 13</a> (InfoNCE &amp; PSD-safe FAD); §21.4 serves Chapter 14 (FOA &amp; $\mathrm{SO}(3)$ rotations); §21.5 serves <a href="09_full-duplex-dialogue.html">Chapter 9</a> and <a href="10_voice-agent-engineering.html">Chapter 10</a> (queueing tail latency &amp; CTMC turn hazards); §21.6 serves <a href="12_streaming-serving-edge.html">Chapter 12</a> (Hessian quantization sensitivity &amp; optimal bit allocation). All notation obeys <a href="19_appendix-symbols-math.html">Appendix A</a> rules <code>N1</code>–<code>N8</code>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-21-1">21.1 Audio Reinforcement Learning, Preference Alignment, and Straight-Through Gumbel-Softmax</h2>
-<p>This section provides complete derivations for the reinforcement learning interfaces in <a href="11_pretraining-data-rl.html">Chapter 11</a> (and Chapters 5, 6, 7, and 9): score-function expectations, trust-region clipped gradients, variational Gibbs optima, unbiased KL estimators, sequence-level importance variance compression, and differentiable discrete sampling gradients.</p>
+<p>This section provides complete derivations for the reinforcement learning interfaces in <a href="11_sft-preference-and-audio-rl.html">Chapter 11</a> (and Chapters 5, 6, 7, and 9): score-function expectations, trust-region clipped gradients, variational Gibbs optima, unbiased KL estimators, sequence-level importance variance compression, and differentiable discrete sampling gradients.</p>
 <h3 id="sec-21-1-1">21.1.1 Physical &amp; Information-Theoretic Intuition and Hand-Worked Toy Anchors</h3>
 <p>Post-training speech and omni models faces one fundamental obstacle: sampling discrete audio tokens is non-differentiable, whereas naturalness, verifiable acoustic reasoning answers, and full-duplex barge-in timing often yield only a scalar sequence reward $r(x,y)$ once the utterance ends.</p>
 <p>Policy-gradient methods (REINFORCE, PPO, GRPO, and GSPO) convert differentiation through discrete sampling into reward-weighted differentiation of log-likelihoods, controlling variance via baselines, clipping, group normalization, or sequence geometric means. Offline preference methods (DPO, SimPO) cancel intractable partition functions analytically via variational Gibbs optima, while DiffRO backpropagates differentiable multi-task reward gradients straight into token logits via Gumbel-Softmax.</p>
@@ -490,7 +490,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 <p><strong>Section Failure Boundary</strong>: When a frozen token-level reward model drifts away from the real waveform vocoder, even an unbiased, low-variance straight-through gradient can synthesize adversarial tokens that fool the scorer while sounding distorted. Always pair DiffRO with KL anchoring to $\pi_{\mathrm{ref}}$ and periodic blind waveform audits.</p>
 </blockquote>
 <h3 id="sec-21-1-7">21.1.7 Mathematical Comparison of Core Audio RL Optimizers</h3>
-<p>To guide algorithm selection and hyperparameter diagnostics in <a href="11_pretraining-data-rl.html">Chapter 11</a>, the table below contrasts all seven optimizers proved in this section:</p>
+<p>To guide algorithm selection and hyperparameter diagnostics in <a href="11_sft-preference-and-audio-rl.html">Chapter 11</a>, the table below contrasts all seven optimizers proved in this section:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Algorithm / Gradient Mechanism)"><table>
 <thead>
 <tr>
@@ -561,7 +561,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 </tr>
 </tbody>
 </table></div>
-<p>Building on this unified ratio-and-variance foundation, <a href="11_pretraining-data-rl.html#sec-11-4">Chapter 11 §11.4</a> covers modern variants including <strong>DAPO</strong> (Clip-Higher and dynamic sampling), <strong>Dr. GRPO</strong> (debiased length/std normalization), <strong>SAPO</strong> (smooth soft gating), and <strong>Flow-GRPO</strong> for continuous flow-matching SDE rollouts.</p>
+<p>Building on this unified ratio-and-variance foundation, <a href="11_sft-preference-and-audio-rl.html#sec-11-4">Chapter 11 §11.4</a> covers modern variants including <strong>DAPO</strong> (Clip-Higher and dynamic sampling), <strong>Dr. GRPO</strong> (debiased length/std normalization), <strong>SAPO</strong> (smooth soft gating), and <strong>Flow-GRPO</strong> for continuous flow-matching SDE rollouts.</p>
 <hr />
 <h2 id="sec-21-2">21.2 Absorbing-Mask Continuous-Time Discrete Diffusion ELBO and VRPO Bounds</h2>
 <p>This section gives complete derivations for absorbing-mask discrete diffusion audio and omni models in Chapter 15 (DIFFA, DIFFA-2, LLaDA-TTS, Omni-Diffusion): generator anti-idempotence, closed-form transition exponentials, the continuous-time variational ELBO, and VRPO antithetic variance reduction.</p>
@@ -1022,7 +1022,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>63a77766a201</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -301,7 +301,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html" class="active">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 <ul class="toc-sub">
@@ -317,7 +317,7 @@ window.MathJax = {
 <li><a href="#sec-16-2-4">16.2.4 五步法推导：时间交并比 IoU、段级 F1、边界 MAE 与滞回 FSM</a></li>
 <li><a href="#sec-16-3">16.3 神经音频水印、编解码洗白难题与神经音频指纹</a></li>
 <li><a href="#sec-16-3-1">16.3.1 后置波形水印与 AudioMarkBench 的“神经编解码洗白”实证</a></li>
-<li><a href="#sec-16-3-2">16.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯词元水印（Redwing）</a></li>
+<li><a href="#sec-16-3-2">16.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯 token 水印（Redwing）</a></li>
 <li><a href="#sec-16-3-3">16.3.3 五步法推导：扩频匹配滤波、脏纸潜空间嵌入与 Redwing 谱衰减定理</a></li>
 <li><a href="#sec-16-3-4">16.3.4 神经音频指纹：PeakNetFP 稀疏频谱峰点云抗变速检索</a></li>
 <li><a href="#sec-16-4">16.4 [★★ 进阶选读] 重编码信道水印容量上限与 PartialSpoof 边界校准</a></li>
@@ -358,11 +358,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -378,7 +378,7 @@ window.MathJax = {
       </span>
     </nav>
     <div class="content">
-      <h1>第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</h1>
+      <h1>第 16 章 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</h1>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b + 3（Gate 2b+3）</strong>，默认读者已完成第 0 章的短时傅里叶变换、信息论与概率基础，并熟悉第 3 章神经音频编解码器、第 7 章音频理解可解释性以及第 13 章音频评测红线。本章集中覆盖<strong>音频安全越狱、深度伪造检测与局部时间定位、神经音频水印、神经音频指纹、声纹隐私匿名化及 2026 年底全球合规治理</strong>。</p>
 <p>正文采用双轨编排：<strong>§16.1～§16.3 与 §16.5～§16.6</strong> 为核心主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§16.4</strong>（重编码信道香农容量界与 PartialSpoof 边界分数校准）。本章所有纯 NumPy 零 GPU 算法核位于 <a href="../codes/chapters/ch16/core/watermark_forgery_toy.py"><code>watermark_forgery_toy.py</code></a>，14 道练习入口为 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>，8 段确定性试听音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 统一导出。</p>
@@ -731,11 +731,11 @@ s_{t-1}, & \text{otherwise},
 </tbody>
 </table></div>
 <p>然而，<strong>AudioMarkBench</strong>（<code>arXiv:2406.06979</code>）在无盒、黑盒与白盒威胁模型下对 AudioSeal、WavMark 和 <strong>Timbre Watermarking</strong>（Liu 等，NDSS 2024，<code>arXiv:2312.03410</code>）施加十余种失真压测后，揭示了一个令全行业警醒的工程事实：虽然这些后置波形水印能够轻松扛住 MP3 压缩、加性高斯噪声和重采样等经典信号处理失真，<strong>但只要把带水印语音穿过一遍神经音频编解码器（如 EnCodec、DAC、Mimi）或声码器重合成，后置波形水印就会遭到严重破坏甚至彻底洗白</strong>。</p>
-<p>背后的物理机理与第 3 章的编解码器原理一脉相承：经典 MP3 压缩属于线性时频变换加量化，会尽量保留波形相位和带内微弱扰动；而神经音频编解码器是一个<strong>强非线性感知瓶颈</strong>——编码器把波形投影到紧致的低维语声潜空间并经残差矢量量化（RVQ）吸附到离散码本中心，解码器（神经声码器）再依据这些离散词元重新生成高频谐波纹理与全新相位。所有寄生在高频残差与细微相位里的后置波形水印，在编解码器眼里都属于“流形外无用噪声”，过一遍重编码就被连根丢弃。</p>
+<p>背后的物理机理与第 3 章的编解码器原理一脉相承：经典 MP3 压缩属于线性时频变换加量化，会尽量保留波形相位和带内微弱扰动；而神经音频编解码器是一个<strong>强非线性感知瓶颈</strong>——编码器把波形投影到紧致的低维语声潜空间并经残差矢量量化（RVQ）吸附到离散码本中心，解码器（神经声码器）再依据这些离散 token 重新生成高频谐波纹理与全新相位。所有寄生在高频残差与细微相位里的后置波形水印，在编解码器眼里都属于“流形外无用噪声”，过一遍重编码就被连根丢弃。</p>
 <p>在零 GPU 实验中，这一反差得到了清晰复现：在 <code>E16-07</code> 中，16 比特高频扩频水印以 <strong><code>32.40 dB</code></strong> 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$）。</p>
 <p>但在 <code>E16-08</code> 中，将同一段语音送入纯 NumPy 4 层 RVQ 编解码瓶颈重合成（重建信噪比仍高达 <code>21.55 dB</code>，听感依然清晰），波形水印误比特率瞬间飙升至 <strong><code>0.625</code></strong>（10/16 比特出错，$p = 0.8949$），与随机猜想无异。</p>
-<h3 id="sec-16-3-2">16.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯词元水印（Redwing）</h3>
-<p>既然神经编解码器会洗掉波形层的流形外扰动，水印研究便顺理成章地向上游跃迁——<strong>不再等波形生成完再贴创可贴，而是直接把水印写进编解码器的不变潜空间，或直接写进语音语言模型的离散词元流结构之中</strong>。这一路线以中科院自动化所的 <strong>WMCodec</strong>（<code>arXiv:2409.12121</code>，首个借迭代注意力烙印实现端到端神经编解码与深度水印联合训练的先驱）为起点，并在 2026 年爆发为完整抗重编码水印矩阵：</p>
+<h3 id="sec-16-3-2">16.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯 token 水印（Redwing）</h3>
+<p>既然神经编解码器会洗掉波形层的流形外扰动，水印研究便顺理成章地向上游跃迁——<strong>不再等波形生成完再贴创可贴，而是直接把水印写进编解码器的不变潜空间，或直接写进语音语言模型的离散 token 流结构之中</strong>。这一路线以中科院自动化所的 <strong>WMCodec</strong>（<code>arXiv:2409.12121</code>，首个借迭代注意力烙印实现端到端神经编解码与深度水印联合训练的先驱）为起点，并在 2026 年爆发为完整抗重编码水印矩阵：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（系统与论文 / 发布时间与出处）"><table>
 <thead>
 <tr>
@@ -767,8 +767,8 @@ s_{t-1}, & \text{otherwise},
 <tr>
 <td><strong>NeuMark</strong></td>
 <td>2026-09，<code>arXiv:2609.25719</code></td>
-<td><strong>RVQ 统一语音分词器潜层</strong></td>
-<td>将水印直接嵌入 RVQ 统一语音分词器的编解码对齐潜层，专攻神经编解码重合成鲁棒性</td>
+<td><strong>RVQ 统一语音 Tokenizer 潜层</strong></td>
+<td>将水印直接嵌入 RVQ 统一语音 Tokenizer 的编解码对齐潜层，专攻神经编解码重合成鲁棒性</td>
 </tr>
 <tr>
 <td><strong>DeltaMark</strong></td>
@@ -779,8 +779,8 @@ s_{t-1}, & \text{otherwise},
 <tr>
 <td><strong>Redwing</strong></td>
 <td>2026-09，<code>arXiv:2609.33774</code></td>
-<td><strong>离散语音词元流</strong>（图谱基）</td>
-<td>攻克重分词导致传统哈希绿表失效的难题：基于重分词替换图构造<strong>图拉普拉斯谱基</strong>划分词元，跨波形重编码保持词元水印显著性</td>
+<td><strong>离散语音 token 流</strong>（图谱基）</td>
+<td>攻克重分词导致传统哈希绿表失效的难题：基于重分词替换图构造<strong>图拉普拉斯谱基</strong>划分 token，跨波形重编码保持 token 水印显著性</td>
 </tr>
 <tr>
 <td><strong>Cross-Codec Augmentation</strong></td>
@@ -790,12 +790,12 @@ s_{t-1}, & \text{otherwise},
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-77" class="book-figure"><a class="figure-original" href="../figures/fig77_ch16_watermark_codec_survival.png" title="点击查看原尺寸图"><img alt="图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯词元水印存活率对比" src="../figures/fig77_ch16_watermark_codec_survival.png" /></a><figcaption>图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯词元水印存活率对比</figcaption></figure>
-<p>读 <strong><a class="fig-ref" href="#fig-77">图 77</a></strong> 时，请特别留意三条曲线在“神经编解码重编码 / 重分词”攻击下的剧烈分叉：传统后置波形水印与朴素哈希词元绿表在无攻击或传统 DSP 失真下表现优异，但一旦遭遇神经 RVQ 重编码或波形重分词，其误比特率与检测 $z$-分数立刻崩塌；而 <strong>Codec 潜空间水印（Latent-Mark / DeltaMark）</strong> 与 <strong>图拉普拉斯词元水印（Redwing）</strong> 借助与语音可懂度同生共死的不变低维子空间，在重编码之后依然保持高置信度检测。</p>
+<figure id="fig-77" class="book-figure"><a class="figure-original" href="../figures/fig77_ch16_watermark_codec_survival.png" title="点击查看原尺寸图"><img alt="图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯 token 水印存活率对比" src="../figures/fig77_ch16_watermark_codec_survival.png" /></a><figcaption>图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯 token 水印存活率对比</figcaption></figure>
+<p>读 <strong><a class="fig-ref" href="#fig-77">图 77</a></strong> 时，请特别留意三条曲线在“神经编解码重编码 / 重分词”攻击下的剧烈分叉：传统后置波形水印与朴素哈希 token 绿表在无攻击或传统 DSP 失真下表现优异，但一旦遭遇神经 RVQ 重编码或波形重分词，其误比特率与检测 $z$-分数立刻崩塌；而 <strong>Codec 潜空间水印（Latent-Mark / DeltaMark）</strong> 与 <strong>图拉普拉斯 token 水印（Redwing）</strong> 借助与语音可懂度同生共死的不变低维子空间，在重编码之后依然保持高置信度检测。</p>
 <h3 id="sec-16-3-3">16.3.3 五步法推导：扩频匹配滤波、脏纸潜空间嵌入与 Redwing 谱衰减定理</h3>
-<p>下面用一套连贯的数学框架打通三代音频水印——后置波形扩频水印、编解码潜空间脏纸水印与离散词元图拉普拉斯水印，并验证各自在重编码信道下的解析行为。</p>
+<p>下面用一套连贯的数学框架打通三代音频水印——后置波形扩频水印、编解码潜空间脏纸水印与离散 token 图拉普拉斯水印，并验证各自在重编码信道下的解析行为。</p>
 <p><strong>第一步：信息论与图谱直觉</strong>。后置波形水印像在画布背面用荧光笔写字，换画布临摹（神经编解码重合成）后字迹便彻底消失；编解码潜空间水印则把密码藏在画作主体轮廓里（借 Costa 脏纸编码预抵消宿主干扰），临摹者只要想保住语音清晰度，就必须把这组轮廓微调一并抄下。</p>
-<p><strong>Redwing</strong> 针对 Moshi / VALL-E 类离散语音大模型更进一步：波形重解码再重编码后，半数以上离散词元 ID 会跳变成声学近邻。若沿重分词转移图的平滑低频特征向量（Fiedler 向量）切分绿表，词元在近邻簇内跳转时仍大概率停留在同一阵营。</p>
+<p><strong>Redwing</strong> 针对 Moshi / VALL-E 类离散语音大模型更进一步：波形重解码再重编码后，半数以上离散 token ID 会跳变成声学近邻。若沿重分词转移图的平滑低频特征向量（Fiedler 向量）切分绿表，token 在近邻簇内跳转时仍大概率停留在同一阵营。</p>
 <p><strong>第二步：极小手算玩具例</strong>。先看二项检测显著性：设水印负载长度 $K = 16$ 比特，零假设 $H_0$ 为待测音频未嵌入水印，检测器每比特独立以 $1/2$ 概率猜对。若检测器全对（$M = 16$），假阳性 $p$-值为 $2^{-16} = 1/65536 \approx \mathbf{1.526 \times 10^{-5}}$；错 $1$ 比特时为 $17/65536 \approx \mathbf{2.594 \times 10^{-4}}$；经 RVQ 洗白后错 $6$ 比特时，$p = 14893/65536 \approx \mathbf{0.2272}$，失去统计显著性。</p>
 <p>再手算一个 $4$ 节点双簇词表的 Redwing 极小图例：设词表 $\{0,1\}$ 与 $\{2,3\}$ 为两个声学近邻簇，簇内重分词边权 $0.9$、跨簇边权 $0.1$，每节点度均为 $1$，转移步率 $\gamma = 0.5$。平滑特征向量 $\mathbf{v}_2 = \frac{1}{2}[1, 1, -1, -1]^\top$ 的归一化图拉普拉斯特征值为 $\lambda_2 = 0.2$，经 $1$ 步重分词后信号留存因子高达 $1 - \gamma\lambda_2 = \mathbf{0.90}$。</p>
 <p>反之，若采用跨簇交错的随机哈希切分 $\mathbf{v}_{\mathrm{hash}} = \frac{1}{2}[1, -1, 1, -1]^\top$，对应拉普拉斯能量为 $1.8$，经 $1$ 步重分词后信号留存因子暴跌至 $1 - 0.5\times 1.8 = \mathbf{0.10}$。</p>
@@ -813,10 +813,10 @@ s_{t-1}, & \text{otherwise},
 <p>直接左乘 $\mathbf{P}$ 即可检验无干扰恒等式：$\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$。</p>
 <p>当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。由于 $\mathbf{P}$ 将量化噪声方差投影压缩至 $K/L$ 倍，只要裕度 $\Delta$ 超过投影噪声标准差，便可在零原始音频参考下高置信还原载荷。</p>
 <ol start="3">
-<li><strong>Redwing 图拉普拉斯离散词元水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散词元 → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：</li>
+<li><strong>Redwing 图拉普拉斯离散 token 水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：</li>
 </ol>
 <p id="eq-16-16" class="equation-anchor">$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{16-16}$$</p>
-<p>设重编码导致的单步重分词信道为怠惰随机游走 $\mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$，其中 $1-\gamma \in (0, 1)$ 为词元留存概率。对 $\mathbf{L}_{\mathrm{sym}}$ 特征分解得特征值 $0 = \lambda_1 \lt  \lambda_2 \le \dots \le \lambda_V \le 2$ 与单位特征向量 $\mathbf{u}_m$，令 $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$。</p>
+<p>设重编码导致的单步重分词信道为怠惰随机游走 $\mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$，其中 $1-\gamma \in (0, 1)$ 为 token 留存概率。对 $\mathbf{L}_{\mathrm{sym}}$ 特征分解得特征值 $0 = \lambda_1 \lt  \lambda_2 \le \dots \le \lambda_V \le 2$ 与单位特征向量 $\mathbf{u}_m$，令 $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$。</p>
 <p>利用 $\mathbf{D}^{-1}\mathbf{A}\mathbf{v}_m = \mathbf{D}^{-1/2}(\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2})\mathbf{u}_m = (1 - \lambda_m)\mathbf{v}_m$，连续作用 $r$ 轮重分词后，便得到精确谱衰减定理：</p>
 <p id="eq-16-17" class="equation-anchor">$$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{16-17}$$</p>
 <p>因此，在等度正则图（如 <code>E16-10</code> 的对称声学簇图）上，将任意二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$ 中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ 后，其归一化狄利克雷能量决定了抗重分词能力：</p>
@@ -824,9 +824,9 @@ s_{t-1}, & \text{otherwise},
 <p>若词表重分词图的节点度分布不均匀，对应平稳分布下的精确瑞利商需改写为度加权形式 $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$，其中 $\mathbf{L} = \mathbf{D} - \mathbf{A}$，等价于对 $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$ 评估 $\mathbf{L}_{\mathrm{sym}}$。</p>
 <p>按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，可使 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 逼近理论下界 $\lambda_2 \ll 1$；而随机哈希绿表的能量趋近于平均特征值 $1.0$。</p>
 <p><strong>退化极限自检</strong>：在实验 <code>E16-10</code>（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，<a class="eq-ref" href="#eq-16-17">式 (16-17)</a> 的数值特征恒等式残差低至 <strong>$8.46 \times 10^{-16}$</strong>，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 <strong><code>0.0947</code></strong>，远低于朴素随机哈希的 <strong><code>0.9766</code></strong>。</p>
-<p>尽管重分词导致 <strong><code>82.92%</code></strong> 的离散词元 ID 发生改写，Redwing 的检测 $z$-分数仍从 <code>8.779</code> 保持在 <strong><code>6.971</code></strong>，而随机哈希绿表从 <code>9.553</code> 跌至 <strong><code>0.645</code></strong>。同期在实验 <code>E16-09</code> 中，编解码潜空间水印以 <code>18.02 dB</code> 信噪比嵌入，经未见 4 层 RVQ 重编码后仍取得 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$），叠加 20 dB 白噪声后仍维持 <code>0.125</code> 误比特率（$p = 0.00209$）。</p>
+<p>尽管重分词导致 <strong><code>82.92%</code></strong> 的离散 token ID 发生改写，Redwing 的检测 $z$-分数仍从 <code>8.779</code> 保持在 <strong><code>6.971</code></strong>，而随机哈希绿表从 <code>9.553</code> 跌至 <strong><code>0.645</code></strong>。同期在实验 <code>E16-09</code> 中，编解码潜空间水印以 <code>18.02 dB</code> 信噪比嵌入，经未见 4 层 RVQ 重编码后仍取得 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$），叠加 20 dB 白噪声后仍维持 <code>0.125</code> 误比特率（$p = 0.00209$）。</p>
 <blockquote>
-<p><strong>本节失效边界</strong>：如果攻击者采用跨说话人神经变声（Voice Conversion）或先做语音识别再以全新 TTS 音色重朗读（“语音-文字-语音”语义重述洗白），连低频谱包络与声学词元结构也会被彻底替换，此时一切信号级与潜空间水印均会失效，只能退回到文本语用层水印或平台侧调用日志溯源。</p>
+<p><strong>本节失效边界</strong>：如果攻击者采用跨说话人神经变声（Voice Conversion）或先做语音识别再以全新 TTS 音色重朗读（“语音-文字-语音”语义重述洗白），连低频谱包络与声学 token 结构也会被彻底替换，此时一切信号级与潜空间水印均会失效，只能退回到文本语用层水印或平台侧调用日志溯源。</p>
 </blockquote>
 <h3 id="sec-16-3-4">16.3.4 神经音频指纹：PeakNetFP 稀疏频谱峰点云抗变速检索</h3>
 <p>与需要修改信号的主动水印互补，<strong>被动神经音频指纹（Audio Fingerprinting, AFP）</strong>在不改动原始音频的前提下提取紧凑特征哈希，广泛用于版权音乐识别、训练语料溯源以及短视频二次剪辑追踪（如第 8 章提及的商业音乐生成版权争议）。</p>
@@ -994,10 +994,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <td>切换至 <code>SAL</code> / <code>BISL</code> 段内联合定位，强制验收固定工作点 IoU / 段级 F1 / 边界 MAE，辅以少量目标域 Platt 校准与滞回 FSM 解码</td>
 </tr>
 <tr>
-<td><strong>后置波形水印与朴素哈希词元绿表</strong></td>
+<td><strong>后置波形水印与朴素哈希 token 绿表</strong></td>
 <td>仅经历常规 MP3、白噪或线性重采样</td>
-<td>穿过一套未见神经音频编解码器（EnCodec / DAC / Mimi）经 RVQ 重合成后，波形水印误比特率升至随机水平（<code>0.375～0.625</code>），随机哈希词元绿表 $z$-分数跌破 <code>1.0</code></td>
-<td>升级至编解码潜空间水印（<code>Latent-Mark</code> / <code>DeltaMark</code>）与图拉普拉斯词元水印（<code>Redwing</code>），并叠加 C2PA 密码学清单做软硬双绑定</td>
+<td>穿过一套未见神经音频编解码器（EnCodec / DAC / Mimi）经 RVQ 重合成后，波形水印误比特率升至随机水平（<code>0.375～0.625</code>），随机哈希 token 绿表 $z$-分数跌破 <code>1.0</code></td>
+<td>升级至编解码潜空间水印（<code>Latent-Mark</code> / <code>DeltaMark</code>）与图拉普拉斯 token 水印（<code>Redwing</code>），并叠加 C2PA 密码学清单做软硬双绑定</td>
 </tr>
 <tr>
 <td><strong>经典固定 $\Delta t$ 星座音频指纹</strong></td>
@@ -1147,10 +1147,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <p><strong>参考答案</strong>：潜空间脏纸编码的嵌入信噪比为 $18.02\,\mathrm{dB}$，经未见 4 层 RVQ 重编码后语音重建信噪比保持 $21.98\,\mathrm{dB}$。在干净状态与纯未见 RVQ 重编码后，16 比特载荷均实现精确零误码存活，即 $\mathrm{BER} = 0.0$、$p_{\mathrm{val}} = 1.526 \times 10^{-5}$。</p>
 <p>即使在未见 RVQ 之后再叠加 $20\,\mathrm{dB}$ 白高斯噪声，误比特率仍控制在 $\mathrm{BER} = 0.125$（仅 2 比特出错），显著性保持 $p_{\mathrm{val}} = 0.00209$（$\lt  0.003$）。将水印锚定在编解码器必然保留的感知低频潜子空间内，是跨越神经重编码清洗攻击的治本方案。</p>
 <p><a id="e16-10"></a></p>
-<h4 id="e16-10-heading">E16-10：Redwing 图拉普拉斯离散词元水印谱衰减定理核验</h4>
-<p><strong>题目</strong>：在 $V = 32$ 词元、4 声学簇的重分词马尔可夫图上，设簇内转移概率 $0.90$、驻留概率 $0.40$、序列长 $L = 240$、偏置 $1.6$ 与重分词 $r = 2$ 步。按式 <a class="eq-ref" href="#eq-16-16">(16-16)</a>～<a class="eq-ref" href="#eq-16-18">(16-18)</a> 校验最小非平凡特征值 $\lambda_2$、两步理论衰减因子与特征恒等式残差，并对比 Redwing 谱水印与朴素随机哈希在重分词前后的狄利克雷能量、词元改写率与检测 $z$-分数。</p>
+<h4 id="e16-10-heading">E16-10：Redwing 图拉普拉斯离散 token 水印谱衰减定理核验</h4>
+<p><strong>题目</strong>：在 $V = 32$ token、4 声学簇的重分词马尔可夫图上，设簇内转移概率 $0.90$、驻留概率 $0.40$、序列长 $L = 240$、偏置 $1.6$ 与重分词 $r = 2$ 步。按式 <a class="eq-ref" href="#eq-16-16">(16-16)</a>～<a class="eq-ref" href="#eq-16-18">(16-18)</a> 校验最小非平凡特征值 $\lambda_2$、两步理论衰减因子与特征恒等式残差，并对比 Redwing 谱水印与朴素随机哈希在重分词前后的狄利克雷能量、token 改写率与检测 $z$-分数。</p>
 <p><strong>参考答案</strong>：归一化图拉普拉斯矩阵的最小非平凡特征值为 $\lambda_2 = 0.06933$，两步重分词的理论特征衰减因子为 $(1 - \gamma\lambda_2)^2 = 0.91854$，与矩阵幂次直接计算的特征恒等式残差仅为 $8.46 \times 10^{-16}$。Redwing 沿低频菲德勒特征向量划分绿名单，狄利克雷能量低至 $0.0947$，远小于随机哈希的高频震荡能量 $0.9766$。</p>
-<p>当 2 步重分词把高达 $82.92\%$ 的离散词元 ID 彻底改写后，朴素随机哈希的检测 $z$-分数由干净时的 $9.553$ 崩塌至 $0.645$（完全失效）；而 Redwing 凭借声学簇内绿名单平滑性，仅从 $8.779$ 缓降至 $6.971$，保持极高统计显著性。</p>
+<p>当 2 步重分词把高达 $82.92\%$ 的离散 token ID 彻底改写后，朴素随机哈希的检测 $z$-分数由干净时的 $9.553$ 崩塌至 $0.645$（完全失效）；而 Redwing 凭借声学簇内绿名单平滑性，仅从 $8.779$ 缓降至 $6.971$，保持极高统计显著性。</p>
 <p><a id="e16-11"></a></p>
 <h4 id="e16-11-heading">E16-11：★ 重编码香农水印容量对比与 PartialSpoof Platt 概率校准</h4>
 <p><strong>题目</strong>：按式 <a class="eq-ref" href="#eq-16-20">(16-20)</a>～<a class="eq-ref" href="#eq-16-22">(16-22)</a> 对比相同 RVQ 重编码下的两类香农水印容量及倍率：高频波形信道带宽 $2000\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = -14\,\mathrm{dB}$，低频潜空间信道带宽 $1200\,\mathrm{Hz}$、$\mathrm{SNR}_{\mathrm{eff}} = +6\,\mathrm{dB}$。再按式 <a class="eq-ref" href="#eq-16-23">(16-23)</a>～<a class="eq-ref" href="#eq-16-25">(16-25)</a> 利用目标域前 4 条样本（<code>[:4]</code>）拟合 Platt 参数 $(a, b)$，严格在留出集（<code>[4:]</code>）上评估跨域 PartialSpoof 的期望校准误差（ECE）改善。</p>
@@ -1211,10 +1211,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <li>U.S. Federal Communications Commission (2024–2026), <em>TCPA Declaratory Ruling on AI-Generated Voices in Robocalls</em>; Illinois <em>Biometric Information Privacy Act (BIPA, 740 ILCS 14 §15)</em>; Tennessee <em>ELVIS Act</em> (effective 2024-07-01); U.S. 119th Congress <em>NO FAKES Act of 2026</em> (<code>S.4591</code> / <code>H.R.8915</code>, unanimously advanced by Senate Judiciary 2026-06-18, pending full congressional passage as of 2026-12-07).</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="章节翻页"><a href="15_continuous-and-diffusion-audio-lm.html">← 第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
+    <nav class="pager" aria-label="章节翻页"><a href="15_continuous-and-diffusion-audio-lm.html">← 第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

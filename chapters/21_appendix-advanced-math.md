@@ -6,7 +6,7 @@
 
 本附录构成全书**关卡 3（Gate 3）按需进阶数学工具箱**。为严守零前向泄漏原则，以下六个独立专题全部剥离于第 0 章之外，首遍阅读主线章节时可完全跳过，需要深究定理证明或改造目标函数时再按章内路标直达对应小节。每小节均遵循五步展开协议：先建立物理或信息论直觉与手算玩具例，再给出不跳步的 `aligned` 完整推导与退化极限自检，并由独立纯 NumPy 脚本 [`verify_gate3.py`](../codes/chapters/appendix_c/verify_gate3.py) 在 0.1 秒内完成全部解析与守恒校验。
 
-> **关卡 3 按需调阅索引**：§21.1 服务[第 11 章](11_pretraining-data-rl.md)音频强化学习与偏好对齐；§21.2 服务第 15 章吸收态离散扩散与 VRPO；§21.3 服务[第 7 章](07_audio-understanding-reasoning.md)、[第 8 章](08_music-sfx-av-generation.md)与[第 13 章](13_evaluation-benchmarks-selection.md)的 InfoNCE 互信息与 PSD 安全 FAD；§21.4 服务第 14 章一阶全景声与 $\mathrm{SO}(3)$ 旋转桥接；§21.5 服务[第 9 章](09_full-duplex-dialogue.md)与[第 10 章](10_voice-agent-engineering.md)的排队尾延迟与连续时间马尔可夫轮次模型；§21.6 服务[第 12 章](12_streaming-serving-edge.md)的二阶海森量化灵敏度与最优位宽分配。全部公式严格遵守[附录 A](19_appendix-symbols-math.md)全局符号规范 `N1`～`N8`。
+> **关卡 3 按需调阅索引**：§21.1 服务[第 11 章](11_sft-preference-and-audio-rl.md)音频强化学习与偏好对齐；§21.2 服务第 15 章吸收态离散扩散与 VRPO；§21.3 服务[第 7 章](07_audio-understanding-reasoning.md)、[第 8 章](08_music-sfx-av-generation.md)与[第 13 章](13_evaluation-benchmarks-selection.md)的 InfoNCE 互信息与 PSD 安全 FAD；§21.4 服务第 14 章一阶全景声与 $\mathrm{SO}(3)$ 旋转桥接；§21.5 服务[第 9 章](09_full-duplex-dialogue.md)与[第 10 章](10_voice-agent-engineering.md)的排队尾延迟与连续时间马尔可夫轮次模型；§21.6 服务[第 12 章](12_streaming-serving-edge.md)的二阶海森量化灵敏度与最优位宽分配。全部公式严格遵守[附录 A](19_appendix-symbols-math.md)全局符号规范 `N1`～`N8`。
 
 ---
 
@@ -14,15 +14,15 @@
 
 ## 21.1 音频强化学习、偏好对齐与直通 Gumbel-Softmax 推导
 
-本节为[第 11 章](11_pretraining-data-rl.md)及第 5、6、7、9 章的强化学习接口提供完整的测度论期望、信任域截断梯度、变分最优策略、无偏 KL 估计量、序列级重要性方差压缩以及可微离散采样梯度证明。
+本节为[第 11 章](11_sft-preference-and-audio-rl.md)及第 5、6、7、9 章的强化学习接口提供完整的测度论期望、信任域截断梯度、变分最优策略、无偏 KL 估计量、序列级重要性方差压缩以及可微离散采样梯度证明。
 
 <a name="sec-21-1-1"></a>
 
 ### 21.1.1 物理与信息论直觉及极小手算玩具例
 
-语音与全模态模型后训练要解决的核心矛盾十分清晰：离散音频词元的采样操作不可微，而听感自然度、可验证声学推理答案或全双工打断退让时机往往只有整句生成完毕后才能评出标量奖励 $r(x,y)$。
+语音与全模态模型后训练要解决的核心矛盾十分清晰：离散音频 token 的采样操作不可微，而听感自然度、可验证声学推理答案或全双工打断退让时机往往只有整句生成完毕后才能评出标量奖励 $r(x,y)$。
 
-策略梯度家族（REINFORCE、PPO、GRPO 与 GSPO）把对离散样本求导改写为对采样对数似然的加权求导，再借助基线相减、信任域截断、组内归一化或序列级几何均值压制方差。离线偏好家族（DPO 与 SimPO）借助变分吉布斯最优解直接消去难以计算的配分函数；而 DiffRO 则利用 Gumbel-Softmax 连续松弛把冻结多任务奖励器的解析梯度直接反传至离散词元对数几率。
+策略梯度家族（REINFORCE、PPO、GRPO 与 GSPO）把对离散样本求导改写为对采样对数似然的加权求导，再借助基线相减、信任域截断、组内归一化或序列级几何均值压制方差。离线偏好家族（DPO 与 SimPO）借助变分吉布斯最优解直接消去难以计算的配分函数；而 DiffRO 则利用 Gumbel-Softmax 连续松弛把冻结多任务奖励器的解析梯度直接反传至离散 token 对数几率。
 
 先通过两组可纸笔复算的微型算例建立数值锚点（严格对应 `verify_gate3.py` §21.1）：
 
@@ -61,7 +61,7 @@ $$\begin{aligned}
 
 ### 21.1.3 PPO 信任域截断代理目标与分片梯度分析
 
-在在线多步更新中，采样来自旧策略 $\pi_{\mathrm{old}}$，而优化对象是当前策略 $\pi_\theta$。利用重要性采样恒等式，新策略相对旧策略的优势期望可写为 $\mathbb{E}_{y\sim\pi_{\mathrm{old}}}[\rho(\theta)\hat{A}]$，其中词元比率 $\rho_t(\theta) = \pi_\theta(y_t\mid x,y_{<t})/\pi_{\mathrm{old}}(y_t\mid x,y_{<t})$。
+在在线多步更新中，采样来自旧策略 $\pi_{\mathrm{old}}$，而优化对象是当前策略 $\pi_\theta$。利用重要性采样恒等式，新策略相对旧策略的优势期望可写为 $\mathbb{E}_{y\sim\pi_{\mathrm{old}}}[\rho(\theta)\hat{A}]$，其中 token 比率 $\rho_t(\theta) = \pi_\theta(y_t\mid x,y_{<t})/\pi_{\mathrm{old}}(y_t\mid x,y_{<t})$。
 
 若不限制 $\rho_t(\theta)$ 的偏离幅度，单批极端样本会把策略推离旧分布并引发崩溃。PPO 引入对称截断参数 $\varepsilon_{\mathrm{clip}} \in (0, 1)$ 构造悲观下界代理目标：
 
@@ -127,9 +127,9 @@ $$\begin{aligned}
 
 对于 GRPO 组相对优势 $\hat{A}_j = (r_j - \mu_R)/(\sigma_R + \delta)$，组内求和恒满足 $\sum_{j=1}^G \hat{A}_j = 0$（`verify_gate3.py` 误差 `1.11e-16`）。若同组 $G$ 条轨迹奖励全同（如全对或全错），则分子恒为零、整组梯度冻结（零方差坍塌，组内最大绝对优势精确为 $0.0$）。
 
-在稀疏 MoE 全模态模型中，门控边界跳变会在局部词元触发独立对数概率毛刺 $\Delta_{j,t} = \ln\frac{\pi_\theta(y_{j,t}\mid\cdot)}{\pi_{\mathrm{old}}(y_{j,t}\mid\cdot)}$。
+在稀疏 MoE 全模态模型中，门控边界跳变会在局部 token 触发独立对数概率毛刺 $\Delta_{j,t} = \ln\frac{\pi_\theta(y_{j,t}\mid\cdot)}{\pi_{\mathrm{old}}(y_{j,t}\mid\cdot)}$。
 
-在高斯扰动假设 $\Delta_{j,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_{\mathrm{jit}}^2)$ 下，词元比率 $\rho_{j,t} = e^{\Delta_{j,t}}$ 与 **GSPO** 长度归一化序列比率 $s_j = \exp\!\left(\frac{1}{L}\sum_{t=1}^L \Delta_{j,t}\right)$ 均服从对数正态分布，其闭式二阶矩为：
+在高斯扰动假设 $\Delta_{j,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_{\mathrm{jit}}^2)$ 下，token 比率 $\rho_{j,t} = e^{\Delta_{j,t}}$ 与 **GSPO** 长度归一化序列比率 $s_j = \exp\!\left(\frac{1}{L}\sum_{t=1}^L \Delta_{j,t}\right)$ 均服从对数正态分布，其闭式二阶矩为：
 
 $$\begin{aligned}
 \operatorname{Var}(\ln s_j) &= \operatorname{Var}\!\left(\frac{1}{L}\sum_{t=1}^{L}\Delta_{j,t}\right) = \frac{\sigma_{\mathrm{jit}}^2}{L}, \\
@@ -139,9 +139,9 @@ $$\begin{aligned}
 
 对数域方差按序列长度 $L$ 严格压缩 $L$ 倍；而在指数放大的线性域中，由于 $e^{\sigma_{\mathrm{jit}}^2}$ 呈指数膨胀，GSPO 在长音频回复上可将方差压低数百倍。
 
-`verify_gate3.py` 在序列长 $L=64$、15% 词元含 $\sigma=0.9$ 路由尖峰的非高斯混合仿真中（尾部比等方差高斯更重，词元线性方差约为对应高斯闭式值的 $3\times$），测得对数方差压缩 **`69.05×`**、线性比率方差压缩 **`249.5×`**。由 $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ 可定量说明为何 GSPO 截断边界 $\varepsilon_{\mathrm{GSPO}}$ 须较 PPO 的 `0.2` 收紧三个数量级至 $3\times 10^{-4}\sim 4\times 10^{-4}$。
+`verify_gate3.py` 在序列长 $L=64$、15% token 含 $\sigma=0.9$ 路由尖峰的非高斯混合仿真中（尾部比等方差高斯更重，token 线性方差约为对应高斯闭式值的 $3\times$），测得对数方差压缩 **`69.05×`**、线性比率方差压缩 **`249.5×`**。由 $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ 可定量说明为何 GSPO 截断边界 $\varepsilon_{\mathrm{GSPO}}$ 须较 PPO 的 `0.2` 收紧三个数量级至 $3\times 10^{-4}\sim 4\times 10^{-4}$。
 
-在全双工强化学习 **DuplexPO** 中，系统仅对轮次切换与打断关键窗内的词元乘以时机优势 $\hat{A}^{\mathrm{time}}$，对其余内容窗乘以语义优势 $\hat{A}^{\mathrm{cont}}$。其实质是在序列梯度求和中引入正交时域掩码，防止打断惩罚冲刷知识问答梯度。
+在全双工强化学习 **DuplexPO** 中，系统仅对轮次切换与打断关键窗内的 token 乘以时机优势 $\hat{A}^{\mathrm{time}}$，对其余内容窗乘以语义优势 $\hat{A}^{\mathrm{cont}}$。其实质是在序列梯度求和中引入正交时域掩码，防止打断惩罚冲刷知识问答梯度。
 
 <a name="sec-21-1-6"></a>
 
@@ -163,29 +163,29 @@ $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\d
 
 当温度 $T_g \to 0^+$ 时，$\tilde{\mathbf{y}}$ 趋近离散独热向量、松弛偏差归零，但外层系数 $1/T_g$ 令梯度方差按 $O(1/T_g^2)$ 剧烈膨胀。`verify_gate3.py` 测得式 `(21-14)` 对中心有限差分的最大误差仅 **`4.84e-11`**，而 2000 次蒙特卡洛梯度总方差从 $T_g=0.2$ 的 **`0.101715`** 陡降至 $T_g=1.0$ 的 **`0.007995`** 与 $T_g=2.0$ 的 **`0.001335`**。
 
-![图85 GRPO 词元级与 GSPO 序列级重要性比率方差压缩及 DiffRO 温度权衡对比](../figures/fig85_appc_grpo_gspo_ratio_variance.png)
+![图85 GRPO token 级与 GSPO 序列级重要性比率方差压缩及 DiffRO 温度权衡对比](../figures/fig85_appc_grpo_gspo_ratio_variance.png)
 
-读 **图 85** 时，左图对比词元级 GRPO 在 MoE 路由抖动下的重尾尖峰与 GSPO 序列几何均值紧致分布；右图刻画 DiffRO 随温度 $T_g$ 升高时方差急剧衰减、松弛偏差缓慢抬升的交叉甜点区（通常取 $T_g \in [0.5, 1.0]$）。
+读 **图 85** 时，左图对比 token 级 GRPO 在 MoE 路由抖动下的重尾尖峰与 GSPO 序列几何均值紧致分布；右图刻画 DiffRO 随温度 $T_g$ 升高时方差急剧衰减、松弛偏差缓慢抬升的交叉甜点区（通常取 $T_g \in [0.5, 1.0]$）。
 
-> **本节失效边界**：当冻结词元奖励器与真实波形声码器之间存在分布偏移时，即便直通解析梯度无偏且方差极低，策略仍可能生成欺骗词元奖励器但在声码器端失真的对抗语音词元，必须配合对 $\pi_{\mathrm{ref}}$ 的 KL 锚定与定期真实波形盲听核验。
+> **本节失效边界**：当冻结 token 奖励器与真实波形声码器之间存在分布偏移时，即便直通解析梯度无偏且方差极低，策略仍可能生成欺骗 token 奖励器但在声码器端失真的对抗语音 token，必须配合对 $\pi_{\mathrm{ref}}$ 的 KL 锚定与定期真实波形盲听核验。
 
 <a name="sec-21-1-7"></a>
 
 ### 21.1.7 音频强化学习七大算法数学性质总对照
 
-为便于在[第 11 章](11_pretraining-data-rl.md)做算法选型与超参诊断，下表将本节证明的七类核心优化器按方差阶、参考策略需求、梯度通路与典型语音失效模式集中对照：
+为便于在[第 11 章](11_sft-preference-and-audio-rl.md)做算法选型与超参诊断，下表将本节证明的七类核心优化器按方差阶、参考策略需求、梯度通路与典型语音失效模式集中对照：
 
 | 算法 | 梯度估计机制 | 需参考模型 $\pi_{\mathrm{ref}}$ | 比率 / 边际粒度 | 方差主导来源 | 音频与全模态典型风险 |
 |---|---|---|---|---|---|
 | **REINFORCE** | 得分函数加常数基线 | 否 | 整句轨迹 | 奖励量纲与长序列得分范数 | 长语音序列方差过大难以收敛 |
-| **PPO** | 词元比率单侧截断加价值网络 | 是（KL 罚） | 逐词元 $\rho_t$ | 价值网络误差与词元离策略偏移 | 显存需额外部署 Critic，长窗开销高 |
+| **PPO** | token 比率单侧截断加价值网络 | 是（KL 罚） | 逐 token $\rho_t$ | 价值网络误差与 token 离策略偏移 | 显存需额外部署 Critic，长窗开销高 |
 | **DPO** | 吉布斯最优解消去配分函数 | 是 | 整句隐式边际 | 离线偏好对标注噪声 | 易偏向较短或高频安全模板，存在长度偏置 |
-| **SimPO** | 长度归一化平均对数似然 | 否 | 词元均摊边际 | 缺乏参考锚点时的分布漂移 | $\gamma_{\mathrm{SimPO}}$ 过大易压崩通用语言流畅度 |
-| **GRPO** | 组内相对归一化免 Critic | 是（$k_3$ KL） | 逐词元 $\rho_{j,t}$ | 极端难度全平局与 MoE 路由抖动 | 题目偏斜触发零方差坍塌；MoE 词元尖峰发散 |
-| **GSPO** | 长度归一化序列几何均值 | 是（$k_3$ KL） | 序列级 $s_j$ | 序列平均残差（较词元降 $L\times$） | 若沿用 PPO 的 $\varepsilon=0.2$ 会丧失信任域约束 |
-| **DiffRO** | 直通 Gumbel-Softmax 重参数化 | 是（KL 锚定） | 词元软雅可比 | $O(1/T_g^2)$ 低温方差与高温偏差 | 词元多任务奖励器过拟合引发声码器对抗伪影 |
+| **SimPO** | 长度归一化平均对数似然 | 否 | token 均摊边际 | 缺乏参考锚点时的分布漂移 | $\gamma_{\mathrm{SimPO}}$ 过大易压崩通用语言流畅度 |
+| **GRPO** | 组内相对归一化免 Critic | 是（$k_3$ KL） | 逐 token $\rho_{j,t}$ | 极端难度全平局与 MoE 路由抖动 | 题目偏斜触发零方差坍塌；MoE token 尖峰发散 |
+| **GSPO** | 长度归一化序列几何均值 | 是（$k_3$ KL） | 序列级 $s_j$ | 序列平均残差（较 token 降 $L\times$） | 若沿用 PPO 的 $\varepsilon=0.2$ 会丧失信任域约束 |
+| **DiffRO** | 直通 Gumbel-Softmax 重参数化 | 是（KL 锚定） | token 软雅可比 | $O(1/T_g^2)$ 低温方差与高温偏差 | token 多任务奖励器过拟合引发声码器对抗伪影 |
 
-在此基础上，[第 11 章 §11.4](11_pretraining-data-rl.md#sec-11-4)进一步延伸出非对称上界截断与动态采样的 **DAPO**、去长度/标准差偏置的 **Dr. GRPO**、平滑软门控 **SAPO**，以及面向连续流匹配 SDE 采样的 **Flow-GRPO** 等现代变体，均共享上述核心比率与方差分析框架。
+在此基础上，[第 11 章 §11.4](11_sft-preference-and-audio-rl.md#sec-11-4)进一步延伸出非对称上界截断与动态采样的 **DAPO**、去长度/标准差偏置的 **Dr. GRPO**、平滑软门控 **SAPO**，以及面向连续流匹配 SDE 采样的 **Flow-GRPO** 等现代变体，均共享上述核心比率与方差分析框架。
 
 ---
 
@@ -199,11 +199,11 @@ $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\d
 
 ### 21.2.1 物理直觉、极小手算例与吸收态生成元闭式指数
 
-想象一条长度为 $L$ 的离散音频词元序列 $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$。按离散扩散文献惯例，本节记 $\tau=0$ 为原始洁净词元、$\tau=1$ 为全掩码态，以便与前向加噪积分方向一致。
+想象一条长度为 $L$ 的离散音频 token 序列 $\mathbf{x}_0 = (x_{0,1},\dots,x_{0,L}) \in \{1,\dots,V\}^L$。按离散扩散文献惯例，本节记 $\tau=0$ 为原始洁净 token、$\tau=1$ 为全掩码态，以便与前向加噪积分方向一致。
 
-随着扩散时间 $\tau$ 从 $0$ 增至 $1$，每个词元位置独立按瞬时掩码速率 $\sigma(\tau) \ge 0$ 随机跳变至特殊的吸收态掩码符 $\mathrm{[M]}$（编号 $V+1$），一旦进入 $\mathrm{[M]}$ 便不再跳出。
+随着扩散时间 $\tau$ 从 $0$ 增至 $1$，每个 token 位置独立按瞬时掩码速率 $\sigma(\tau) \ge 0$ 随机跳变至特殊的吸收态掩码符 $\mathrm{[M]}$（编号 $V+1$），一旦进入 $\mathrm{[M]}$ 便不再跳出。
 
-先看一个可手算的 $V=2$（总状态数 $S=3$：`[a, b, M]`）极小转移矩阵算例。取累积噪声积分 $\Lambda = \ln 2 \approx 0.6931$，则存活率 $\bar{\alpha} = e^{-\Lambda} = 0.5$，每个洁净词元以 `50%` 概率保持原样、以 `50%` 概率掉入吸收态 $\mathrm{[M]}$，而 $\mathrm{[M]}$ 以 `100%` 概率停留在自身：
+先看一个可手算的 $V=2$（总状态数 $S=3$：`[a, b, M]`）极小转移矩阵算例。取累积噪声积分 $\Lambda = \ln 2 \approx 0.6931$，则存活率 $\bar{\alpha} = e^{-\Lambda} = 0.5$，每个洁净 token 以 `50%` 概率保持原样、以 `50%` 概率掉入吸收态 $\mathrm{[M]}$，而 $\mathrm{[M]}$ 以 `100%` 概率停留在自身：
 
 $$\mathbf{Q}_{\mathrm{abs}} = \begin{bmatrix} -1 & 0 & 1 \\ 0 & -1 & 1 \\ 0 & 0 & 0 \end{bmatrix}, \qquad
 \mathbf{P}(\Lambda = \ln 2) = \begin{bmatrix} 0.5 & 0 & 0.5 \\ 0 & 0.5 & 0.5 \\ 0 & 0 & 1.0 \end{bmatrix} \tag{21-15}$$
@@ -226,15 +226,15 @@ $$\begin{aligned}
 = \bar{\alpha}_\tau\,\mathbf{I} + (1 - \bar{\alpha}_\tau)\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
 \end{aligned} \tag{21-17}$$
 
-其中 $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ 即洁净词元在时刻 $\tau$ 仍未被掩盖的精确存活概率。`verify_gate3.py` 在 $V=4,\ \Lambda=0.75$ 上核验了反幂等误差 **`0.0`**、式 `(21-17)` 与缩放平方泰勒矩阵指数的偏差仅 **`2.22e-16`**，以及行和守恒误差 **`0.0`**。
+其中 $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ 即洁净 token 在时刻 $\tau$ 仍未被掩盖的精确存活概率。`verify_gate3.py` 在 $V=4,\ \Lambda=0.75$ 上核验了反幂等误差 **`0.0`**、式 `(21-17)` 与缩放平方泰勒矩阵指数的偏差仅 **`2.22e-16`**，以及行和守恒误差 **`0.0`**。
 
 <a name="sec-21-2-2"></a>
 
 ### 21.2.2 连续时间离散扩散变分下界（ELBO）零跳步证明
 
-将 $[0, 1]$ 均分为 $N$ 步（步长 $\delta = 1/N$），记 $\tau_k = k\delta$、存活率 $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$。在前向马尔可夫链中，若某位置在时刻 $\tau_k$ 仍是洁净词元，则它在更早的 $\tau_{k-1}$ 必为同一洁净词元，逆向转移确定无熵。
+将 $[0, 1]$ 均分为 $N$ 步（步长 $\delta = 1/N$），记 $\tau_k = k\delta$、存活率 $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$。在前向马尔可夫链中，若某位置在时刻 $\tau_k$ 仍是洁净 token，则它在更早的 $\tau_{k-1}$ 必为同一洁净 token，逆向转移确定无熵。
 
-仅当 $x_k = \mathrm{[M]}$ 时逆向后验存在不确定性：洁净词元 $x_0$ 恰好在第 $k$ 步被掩盖的概率为 $\bar{\alpha}_{k-1} - \bar{\alpha}_k$，而在第 $k$ 步处于掩码态的总概率为 $1 - \bar{\alpha}_k$，由贝叶斯公式写出精确单步后验：
+仅当 $x_k = \mathrm{[M]}$ 时逆向后验存在不确定性：洁净 token $x_0$ 恰好在第 $k$ 步被掩盖的概率为 $\bar{\alpha}_{k-1} - \bar{\alpha}_k$，而在第 $k$ 步处于掩码态的总概率为 $1 - \bar{\alpha}_k$，由贝叶斯公式写出精确单步后验：
 
 $$q(x_{k-1} \mid x_k = \mathrm{[M]},\, x_0) = \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\mathbf{e}_{x_0} + \frac{1 - \bar{\alpha}_{k-1}}{1 - \bar{\alpha}_k}\,\mathbf{e}_{\mathrm{M}} \tag{21-18}$$
 
@@ -252,13 +252,13 @@ $$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^
 
 **奇点抵消与数值收敛自检**：选用线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 时，外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 看似在 $\tau \to 0^+$ 发散；但任意位置被掩盖的边缘概率恰为 $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$，两者在期望意义下精确相消。
 
-设单掩码词元交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(21-20)` 解析积分精确等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
+设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(21-20)` 解析积分精确等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
 
 <a name="sec-21-2-3"></a>
 
 ### 21.2.3 VRPO 离散扩散偏好优化与反义采样方差缩减证明
 
-离散扩散音频模型（如在吸收态掩码扩散中沿用 `LLaDA 1.5` 所提出 **VRPO** 方案的 `DIFFA-2`）不存在自回归逐词元精确对数似然 $\ln \pi_\theta(y\mid x)$，只能用蒙特卡洛估计的变分下界 $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$ 替代偏好边际。记单次采样时刻 $\tau$ 下的无偏负损失为 $g_w(\tau)$ 与 $g_l(\tau)$。
+离散扩散音频模型（如在吸收态掩码扩散中沿用 `LLaDA 1.5` 所提出 **VRPO** 方案的 `DIFFA-2`）不存在自回归逐 token 精确对数似然 $\ln \pi_\theta(y\mid x)$，只能用蒙特卡洛估计的变分下界 $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$ 替代偏好边际。记单次采样时刻 $\tau$ 下的无偏负损失为 $g_w(\tau)$ 与 $g_l(\tau)$。
 
 若对胜负样本 $(y_w, y_l)$ 各自独立抽取 $K$ 个随机时刻 $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$，边际差估计量 $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ 的方差是两者方差直接相加：
 
@@ -284,13 +284,13 @@ $$\begin{aligned}
 
 只要 $h(\tau)$ 近似单调，必有 $\operatorname{Cov}(h(u), h(1-u)) < 0$。当 $h(\tau)$ 呈线性时反义方差坍缩至机器零（`verify_gate3.py` 实测 `3.36e-32`）；即使引入非线性二次曲率（真值 `0.416667`），VRPO 保持无偏均值 **`0.416665`**，方差却由独立采样的 **`0.086902`** 锐减至 **`6.97e-06`**，压缩高达 **`12,475.0×`**。
 
-> **本节失效边界**：式 `(21-20)` 的连续时间下界假设反向一步解码对多个并发掩码位置做条件独立因子化近似；若并行步长过大导致同帧高度相关的相邻声学词元被一次性同时解锁，联合熵缺口会引发局部音色抖动，须采用多步置信度调度或块扩散自回归混合解码。
+> **本节失效边界**：式 `(21-20)` 的连续时间下界假设反向一步解码对多个并发掩码位置做条件独立因子化近似；若并行步长过大导致同帧高度相关的相邻声学 token 被一次性同时解锁，联合熵缺口会引发局部音色抖动，须采用多步置信度调度或块扩散自回归混合解码。
 
 <a name="sec-21-2-4"></a>
 
 ### 21.2.4 并行解码联合熵缺口界与块扩散流式化推导
 
-在离散扩散采样中，网络一次前向给出所有待解锁掩码集合 $\mathcal{U} \subseteq \{1,\dots,L\}$ 的边际分布 $\prod_{i\in\mathcal{U}} p_\theta(x_{0,i}\mid \mathbf{x}_\tau)$，从而忽略了同一步内同时解锁的词元之间的联合条件依赖。衡量单步并行解码引入的联合近似误差，可计算真实联合后验 $p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau)$ 与因子化乘积分布之间的 KL 散度：
+在离散扩散采样中，网络一次前向给出所有待解锁掩码集合 $\mathcal{U} \subseteq \{1,\dots,L\}$ 的边际分布 $\prod_{i\in\mathcal{U}} p_\theta(x_{0,i}\mid \mathbf{x}_\tau)$，从而忽略了同一步内同时解锁的 token 之间的联合条件依赖。衡量单步并行解码引入的联合近似误差，可计算真实联合后验 $p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau)$ 与因子化乘积分布之间的 KL 散度：
 
 $$\begin{aligned}
 D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_\tau)\right)
@@ -298,7 +298,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 &= \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_\tau\right) \ge 0.
 \end{aligned} \tag{21-23}$$
 
-右端 $\mathcal{I}(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau)$ 即集合 $\mathcal{U}$ 内部的条件总相关（多变量互信息）。对两个极端退化极限做检验：若每步只解锁单个词元（$|\mathcal{U}| = 1$），总相关严格为零，退化为无误差的任意序自回归采样；若一次性解锁整句语音（$|\mathcal{U}| = L$），连续音频帧间的强短时相关令 $\mathcal{I}$ 暴涨，生成语音会出现音素拼接断裂。
+右端 $\mathcal{I}(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau)$ 即集合 $\mathcal{U}$ 内部的条件总相关（多变量互信息）。对两个极端退化极限做检验：若每步只解锁单个 token（$|\mathcal{U}| = 1$），总相关严格为零，退化为无误差的任意序自回归采样；若一次性解锁整句语音（$|\mathcal{U}| = L$），连续音频帧间的强短时相关令 $\mathcal{I}$ 暴涨，生成语音会出现音素拼接断裂。
 
 **块扩散流式化（Block Diffusion）**正是对式 `(21-23)` 的结构化折中：将长度为 $L$ 的音频切分为 $M$ 个长度为 $B_{\mathrm{blk}}$ 的因果块，块间严格自回归传递 KV 缓存（支持流式低首包），块内仅对小尺寸局部集合 $|\mathcal{U}| \le B_{\mathrm{blk}}$ 执行数步迭代去掩码，把每步总相关误差封锁在有界局部窗内。
 
@@ -314,7 +314,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 
 ### 21.3.1 InfoNCE 互信息下界零跳步证明与对称 CLAP 梯度
 
-设音频表征 $A$ 与配对文本表征 $T$ 服从联合分布 $p(a,t)$，互信息定义为 $I(A;T) = \mathbb{E}_{p(a,t)}[\ln\frac{p(a,t)}{p(a)p(t)}]$。在批大小为 $K$ 的对比批次中，给定锚点音频 $a$，批次包含 1 个真实正例 $t_1 \sim p(t\mid a)$ 与 $K-1$ 个独立负例 $t_2,\dots,t_K \stackrel{\mathrm{i.i.d.}}{\sim} p(t)$。对任意打分函数 $f(a,t)$，InfoNCE 损失写为：
+设音频表征 $A$ 与配对文本表征 $T$ 服从联合分布 $p(a,t)$，互信息定义为 $I(A;T) = \mathbb{E}_{p(a,t)}[\ln\frac{p(a,t)}{p(a)p(t)}]$。在 batch size 为 $K$ 的对比批次中，给定锚点音频 $a$，批次包含 1 个真实正例 $t_1 \sim p(t\mid a)$ 与 $K-1$ 个独立负例 $t_2,\dots,t_K \stackrel{\mathrm{i.i.d.}}{\sim} p(t)$。对任意打分函数 $f(a,t)$，InfoNCE 损失写为：
 
 $$\mathcal{L}_{\mathrm{InfoNCE}}(f; K) = -\mathbb{E}\!\left[\ln\frac{e^{f(a, t_1)}}{e^{f(a, t_1)} + \sum_{j=2}^{K} e^{f(a, t_j)}}\right] \tag{21-24}$$
 
@@ -346,7 +346,7 @@ $$\frac{\partial \mathcal{L}_{\mathrm{InfoNCE}}}{\partial \mathbf{u}_a} = \frac{
 
 **退化极限与二维高斯精确核验**：当 $A \perp T$ 时，$I(A;T) = 0$，常打分 $f^* \equiv 0$ 给出 $\mathcal{L}_{\mathrm{InfoNCE}} = \ln K$，下界精确为 `0.0`（`verify_gate3.py` 误差 `0.0`）。
 
-对二维相关标准高斯分布（相关系数 $\rho = 0.85$），精确解析互信息为 $I(A;T) = -\ln(1 - 0.85^2) = \mathbf{1.281934\ \mathrm{nats}}$。`verify_gate3.py` 实测 InfoNCE 下界随批大小单调收紧：$K=4$ 得 **`0.762909`**、$K=16$ 得 **`1.121021`**、$K=64$ 得 **`1.251332`**，全数严格低于真值并稳步逼近。
+对二维相关标准高斯分布（相关系数 $\rho = 0.85$），精确解析互信息为 $I(A;T) = -\ln(1 - 0.85^2) = \mathbf{1.281934\ \mathrm{nats}}$。`verify_gate3.py` 实测 InfoNCE 下界随 batch size 单调收紧：$K=4$ 得 **`0.762909`**、$K=16$ 得 **`1.121021`**、$K=64$ 得 **`1.251332`**，全数严格低于真值并稳步逼近。
 
 <a name="sec-21-3-2"></a>
 
@@ -731,9 +731,9 @@ $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)
 
 | 关卡 3 模块 | 核心数学前提 | 必跑退化极限自检（单元测试锚点） | 违背前提时的工程补偿机制 |
 |---|---|---|---|
-| **§21.1 RL 与 DiffRO** | 采样分布绝对连续、KL 锚定有效、词元奖励器无严重域偏移 | 同策略步 $\rho_t \equiv 1$ 回归标准策略梯度；$L=1$ 时 GSPO 退化为单步 GRPO；$r \equiv 1$ 时 $k_3 = 0$ | 难度过滤防零方差坍塌；收紧 $\varepsilon_{\mathrm{GSPO}}$ 与 KL 权重；定期真声码器盲听抽检 |
+| **§21.1 RL 与 DiffRO** | 采样分布绝对连续、KL 锚定有效、token 奖励器无严重域偏移 | 同策略步 $\rho_t \equiv 1$ 回归标准策略梯度；$L=1$ 时 GSPO 退化为单步 GRPO；$r \equiv 1$ 时 $k_3 = 0$ | 难度过滤防零方差坍塌；收紧 $\varepsilon_{\mathrm{GSPO}}$ 与 KL 权重；定期真声码器盲听抽检 |
 | **§21.2 离散扩散与 VRPO** | 前向各位置独立加噪、反向步长足够细以压低联合熵缺口 | 线性调度下 $\tau\cdot(1/\tau) = 1$ 奇点相消；单步解锁 $\lvert\mathcal{U}\rvert=1$ 时总相关 $\mathcal{I} = 0$ | 改用块扩散流式化限制局部总相关；偏好对齐强制开启共享时刻加反义对采样 |
-| **§21.3 InfoNCE 与 FAD** | 批大小 $K$ 足够支撑目标互信息；嵌入近似单峰多元高斯 | $A \perp T$ 时 $\mathcal{L}_{\mathrm{InfoNCE}} = \ln K$（下界为 0）；同分布 FAD 为 0 且严格对称 | 扩充批大小或动量负例队列；小样本 FAD 强制做 $1/n$ 外推与对称特征值截断 |
+| **§21.3 InfoNCE 与 FAD** | batch size $K$ 足够支撑目标互信息；嵌入近似单峰多元高斯 | $A \perp T$ 时 $\mathcal{L}_{\mathrm{InfoNCE}} = \ln K$（下界为 0）；同分布 FAD 为 0 且严格对称 | 扩充 batch size 或动量负例队列；小样本 FAD 强制做 $1/n$ 外推与对称特征值截断 |
 | **§21.4 FOA 与 $\mathrm{SO}(3)$** | 远场平面波同相假设、通道间增益与相位严格校准 | 自由场扩散度 $\psi = 0$、六正交波扩散场 $\psi = 1$；三维旋转下 $\lVert\vec{I}_a\rVert_2$ 精确不变 | 强混响场结合扩散度加权或升级 HOA；编解码器采用联合保相空间残差量化 |
 | **§21.5 Kingman 与 CTMC** | 到达与服务近似平稳独立、有限状态链不可约遍历 | $c_a=c_s=1$ 精确还原 M/M/1；$c_s=0$ 精确还原 M/D/1；任意 $t$ 下 $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$ | 并发服务预留 $\rho_{\mathrm{util}} < 0.75$ 冗余；长停顿建模改用神经时变非齐次风险率 |
 | **§21.6 海森迹与 KKT** | 收敛极小点附近二次局部有效、跨层量化误差近似独立 | 等灵敏度退化为均匀位宽 $B_\ell^* \equiv \bar{B}$；随机探针 $\mathbb{E}[\mathbf{v}\mathbf{v}^\top] = \mathbf{I}$ 精确无偏 | 极低位宽切入 QAT；高离群编码器加 SmoothQuant 与细粒度分组；声码器末层锁死 FP16/FP32 |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 10a 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -308,7 +308,7 @@ window.MathJax = {
 <li><a href="#sec-10a-4-3">10a.4.3 递归合成数据模型塌缩与韵律同质化防线</a></li>
 <li><a href="#sec-10a-5">10a.5 四模态（图文音视）全模态联合预训练与防遗忘调度</a></li>
 <li><a href="#sec-10a-5-1">10a.5.1 五阶段渐进预训练课程与旗舰全模态蓝图</a></li>
-<li><a href="#sec-10a-5-2">10a.5.2 四模态词元预算、损失重加权与 ARIA 自适应速率交错</a></li>
+<li><a href="#sec-10a-5-2">10a.5.2 四模态 token 预算、损失重加权与 ARIA 自适应速率交错</a></li>
 <li><a href="#sec-10a-5-3">10a.5.3 文本回放帕累托膝点、温度配比与防遗忘上界</a></li>
 <li><a href="#sec-10a-6">10a.6 零 GPU 手算工作例题、失效边界总账与实战衔接</a></li>
 <li><a href="#sec-10a-6-1">10a.6.1 三道零 GPU 手算工作例题</a></li>
@@ -317,7 +317,7 @@ window.MathJax = {
 <li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
 </ul>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -327,7 +327,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -355,11 +355,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -377,7 +377,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 10a 章 · 音频数据工程、数据集治理与多模态预训练</h1>
 <blockquote>
-<p><strong>前置门槛与阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 2～4 章的声学前端、离散编解码器与全模态主干拓扑。本章是全书<strong>语音/全模态缩放律、开源语料与四层数据许可治理、野生音频清洗去重、音画同步与四模态联合预训练</strong>的唯一主讲章节；多模态微调（SFT）、偏好优化与强化学习承接于 <a href="11_pretraining-data-rl.html">第 11 章</a>，88 项语料全表归口 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06（数据集与许可全谱）</a>，可运行清洗与 LoRA 脚本归口 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>。</p>
+<p><strong>前置门槛与阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 2～4 章的声学前端、离散编解码器与全模态主干拓扑。本章是全书<strong>语音/全模态缩放律、开源语料与四层数据许可治理、野生音频清洗去重、音画同步与四模态联合预训练</strong>的唯一主讲章节；多模态微调（SFT）、偏好优化与强化学习承接于 <a href="11_sft-preference-and-audio-rl.html">第 11 章</a>，88 项语料全表归口 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06（数据集与许可全谱）</a>，可运行清洗与 LoRA 脚本归口 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（阅读轨道 / 建议覆盖范围）"><table>
 <thead>
@@ -400,28 +400,28 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>前十章系统拆解了从声波前端、离散词元化到全双工语音智能体的架构机理。但工业实践一再表明，决定全模态大模型能力上限与商用合法性的首要分水岭，往往不在注意力变体的微调，而在<strong>数据工程与多模态预训练治理</strong>。</p>
+<p>前十章系统拆解了从声波前端、离散 Tokenization 到全双工语音智能体的架构机理。但工业实践一再表明，决定全模态大模型能力上限与商用合法性的首要分水岭，往往不在注意力变体的微调，而在<strong>数据工程与多模态预训练治理</strong>。</p>
 <p>把百万乃至上亿小时野生音频与视频送入文本大语言模型时，团队会迎面撞上四重结构性瓶颈：其一是纯音频自回归的<strong>算力缩放税</strong>；其二是开源语料中隐蔽的<strong>非商用与强传染许可陷阱</strong>；其三是野生音轨的噪声、重复、评测集泄露与递归合成导致的<strong>韵律塌缩</strong>；其四是四模态联合训练中的<strong>视频梯度霸权与文本遗忘</strong>。</p>
 <p>本章沿真实工业数据管线展开。§10a.1 推导语音缩放律与文本初始化定律；§10a.2 构建旗舰语料架构图谱与四层许可防线；§10a.3 拆解六阶段野生清洗漏斗与无填充流式打包；§10a.4 补齐声学去重、基准防污染、音画同步与防合成塌缩机制；§10a.5 展开四模态联合预训练课程与防遗忘调度；§10a.6 给出三道手算工作例题、失效边界总账与实战衔接。</p>
 <hr />
 <h2 id="sec-10a-1">10a.1 语音与全模态预训练的缩放律与数据瓶颈</h2>
-<p>在文本大语言模型领域，增加参数量与词元数能够按幂律稳定换取语言推理涌现。然而当研究者试图跳过文本、仅凭离散声学词元从零训练纯语音语言模型（Textless Speech LM）时，算力效率出现了令人震惊的断崖式滑坡。</p>
+<p>在文本大语言模型领域，增加参数量与 token 数能够按幂律稳定换取语言推理涌现。然而当研究者试图跳过文本、仅凭离散声学 token 从零训练纯语音语言模型（Textless Speech LM）时，算力效率出现了令人震惊的断崖式滑坡。</p>
 <h3 id="sec-10a-1-1">10a.1.1 为何无文本语音语言模型缩放慢二至三个数量级</h3>
 <p>Cuervo &amp; Marxer（<code>arXiv:2404.00685</code>）对无文本语音语言模型开展了系统的算力最优缩放实验，揭示了一条根本性的定量定律：在相同语义困惑度与语法判别能力下，纯语音自回归模型所需的计算量比纯文本大模型高出 <strong>100 至 1,000 倍</strong>。</p>
-<p>造成这二至三个数量级鸿沟的物理根源并非网络深度不够，而是<strong>有效语义信息密度严重稀释</strong>。一段 1 秒的英语口语平均仅包含约 3.5 个文本子词（信息熵约 25～35 比特），但经过 25～50 Hz 神经声学词元化后，每秒展开为 25 至 400 个离散码本词元。</p>
+<p>造成这二至三个数量级鸿沟的物理根源并非网络深度不够，而是<strong>有效语义信息密度严重稀释</strong>。一段 1 秒的英语口语平均仅包含约 3.5 个文本子词（信息熵约 25～35 比特），但经过 25～50 Hz 神经声学 Tokenization 后，每秒展开为 25 至 400 个离散码本 token。</p>
 <p>其中绝大部分比特消耗在说话人音色、房间混响、微停顿与基频起伏上，真正承载句法与逻辑结构的语义信号被拉长了近一个数量级。由此可将语音预训练的幂律损失与有效语义比特效率写作：</p>
 <p id="eq-10a-1" class="equation-anchor">$$
 L_{\mathrm{speech}}(N, D) = E + A N^{-\alpha} + B D^{-\beta}, \qquad
 \eta_{\mathrm{sem}} = \frac{H_{\mathrm{text}}}{f_r \cdot Q_{\mathrm{eff}} \cdot \log_2 V}
 \tag{10a-1}
 $$</p>
-<p><a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a> 中，$N$ 为非嵌入参数量，$D$ 为有效声学词元数，$E$ 为不可约声学熵下界，$H_{\mathrm{text}}$ 为单位时间语音的文本语义熵率（bit/s），$f_r$ 为编解码帧率（Hz），$Q_{\mathrm{eff}}$ 为参与自回归预测的等效码本层数，$V$ 为单层词表大小。</p>
+<p><a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a> 中，$N$ 为非嵌入参数量，$D$ 为有效声学 token 数，$E$ 为不可约声学熵下界，$H_{\mathrm{text}}$ 为单位时间语音的文本语义熵率（bit/s），$f_r$ 为编解码帧率（Hz），$Q_{\mathrm{eff}}$ 为参与自回归预测的等效码本层数，$V$ 为单层词表大小。</p>
 <p>当 $f_r \cdot Q_{\mathrm{eff}}$ 过高而未经语义压缩时，语义比特占比 $\eta_{\mathrm{sem}}$ 常低于 <code>0.03</code>。模型必须消耗绝大部分梯度预算拟合局部声学连续性，才能艰难触及长程句法依赖，因此纯语音冷启动的语义缩放曲线极度扁平。</p>
 <h3 id="sec-10a-1-2">10a.1.2 文本主干初始化、词级交错与高样本效率对齐</h3>
 <p>破解<a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a> 算力困局的工业共识，是彻底放弃纯音频从零训练，转而以<strong>预训练文本大模型作几何先验</strong>，并结合低帧率语义压缩与音文交错对齐。2023～2026 年的五项里程碑工作逐步收窄了语音数据门槛：</p>
 <ul>
 <li><strong>TWIST（Hassid et al., <code>arXiv:2305.13009</code>）</strong>：首次系统证明，直接用预训练文本 LLM 权重初始化语音语言模型（Textually Pretrained SpeechLM），可在同等数据与算力下全面超越冷启动语音模型，且随着基座规模增大收益持续放大。</li>
-<li><strong>AudioPaLM（Rubenstein et al., <code>arXiv:2306.12925</code>）</strong>：将文本词表与离散音频词元融进统一自回归模型，证明多语文本先验能直接迁移至零样本语音翻译与跨语种声音保留。</li>
+<li><strong>AudioPaLM（Rubenstein et al., <code>arXiv:2306.12925</code>）</strong>：将文本词表与离散音频 token 融进统一自回归模型，证明多语文本先验能直接迁移至零样本语音翻译与跨语种声音保留。</li>
 <li><strong>Spirit LM（Nguyen et al., <code>arXiv:2402.05755</code>）</strong>：利用强制词级对齐构造“文本词—语音片段”交替流，在单一词表上打通跨模态语义空间，使模型在听觉与阅读之间共享推理回路。</li>
 <li><strong>SpeLangy（Udandarao et al., <code>arXiv:2510.20860</code>）</strong>：对网络音频筛选、合成数据增强与音文交错比例做了系统的数据中心消融，仅凭 3.8B 参数即在口语问答基准上以 <strong>+10.2 个百分点</strong>绝对优势击败参数量达其 3 倍的基线模型。</li>
 <li><strong>SALAD（Cuervo et al., <code>arXiv:2510.13632</code>）</strong>：融合主动样本筛选（Active Selection）与跨模态教师蒸馏，在严防纯文本灾难性遗忘的前提下，将达到同等语音理解精度所需的语音训练数据量压缩了 <strong>10 倍以上</strong>。</li>
@@ -435,7 +435,7 @@ D_{\mathrm{KL}}\!\left(p_{\mathrm{LLM}}(\cdot \mid x_t)\,\Big\|\,p_\theta(\cdot 
 \right]
 \tag{10a-2}
 $$</p>
-<p><a class="eq-ref" href="#eq-10a-2">式 (10a-2)</a> 的物理直觉很清晰：当学生仅在普通监督交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 上训练时，每个样本只提供稀疏的独热标签信号；叠加前向 KL 蒸馏后，音频投影器直接继承了文本基座在数十万亿文本词元上淬炼出的完整词表概率几何，从而把有效数据需求削减一个数量级。</p>
+<p><a class="eq-ref" href="#eq-10a-2">式 (10a-2)</a> 的物理直觉很清晰：当学生仅在普通监督交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 上训练时，每个样本只提供稀疏的独热标签信号；叠加前向 KL 蒸馏后，音频投影器直接继承了文本基座在数十万亿文本 token 上淬炼出的完整词表概率几何，从而把有效数据需求削减一个数量级。</p>
 <p>同时，式 <a class="eq-ref" href="#eq-10a-1">(10a-1)</a> 与 <a class="eq-ref" href="#eq-10a-2">(10a-2)</a> 共同确立了现代语音预训练的双引擎原则：<strong>前端把音频帧率压至 6.25～12.5 Hz 以逼近文本密度，后端借文本初始化与音文交错避免从零重学世界知识</strong>。</p>
 <hr />
 <h2 id="sec-10a-2">10a.2 旗舰开源语料架构与四层数据许可治理</h2>
@@ -598,7 +598,7 @@ $$</p>
 </table></div>
 <p>上表特别厘清了社区高频混淆的 <strong><code>NonSpeech7k</code> 与 <code>SynParaSpeech</code></strong>：前者是 2023 年发表于 <em>IET Signal Processing</em>（DOI <code>10.1049/sil2.12233</code>）的真实非言语人声分类库，后者则是 2025/2026 年的毫秒级时间戳副语言合成对话库（<code>arXiv:2509.14946</code>），二者在数据管线中必须分轨登记。</p>
 <h3 id="sec-10a-2-3">10a.2.3 四层许可治理与声音知情同意溯源门禁</h3>
-<p>开源语音模型最隐蔽的法律风险，在于<strong>代码仓库写着 Apache-2.0 或 MIT，但上游预训练语料或内置组件却带有非商用或强传染条款</strong>。正如第 13 章 §13.5 与 <code>HB-06 §3</code> 建立的<strong>四层许可审计框架</strong>，任何数据在进入分词器之前，都必须在数据清单中把四层溯源字段编译为硬 CI 门禁：</p>
+<p>开源语音模型最隐蔽的法律风险，在于<strong>代码仓库写着 Apache-2.0 或 MIT，但上游预训练语料或内置组件却带有非商用或强传染条款</strong>。正如第 13 章 §13.5 与 <code>HB-06 §3</code> 建立的<strong>四层许可审计框架</strong>，任何数据在进入 Tokenizer 之前，都必须在数据清单中把四层溯源字段编译为硬 CI 门禁：</p>
 <ol>
 <li><strong>第一层（清洗与训练代码许可）</strong>：如 <code>Emilia-Pipe</code>（MIT）、<code>ms-swift</code>（Apache-2.0）、<code>Lhotse</code>（Apache-2.0）。工具链宽松不代表产出语料可商用。</li>
 <li><strong>第二层（教师伪标与预处理模型权重许可）</strong>：若在数据清洗管线中使用了非商用的语音分离、ASR 或打分模型生成伪标签，须核查该模型卡是否对“合成输出用于商业训练”施加限制。例如 <code>Streaming Sortformer v2</code>（<code>arXiv:2507.18446</code>）为 <strong>CC-BY-4.0</strong>（<code>v2.1</code> 为 NVIDIA Open Model License），<code>pyannote/speaker-diarization-3.1</code> 为 <strong>MIT</strong>（<code>community-1</code> 为 CC-BY-4.0），均满足商业合规；而早期离线 <code>Sortformer v1</code> 则为非商用。</li>
@@ -645,19 +645,19 @@ $$</p>
 <p>读<a class="fig-ref" href="#fig-55">图 55</a> 时，请重点观察两个工程拐点。其一，左图 <code>S2</code> 源分离几乎未损耗有效时长（存活率仍保持 <code>92.47%</code>），却把均值 SNR 从 <code>13.10 dB</code> 瞬间推高至 <code>16.26 dB</code>，六级串联后残余污染率从 <code>49.20%</code> 压低至 <code>1.43%</code>（留存 <code>36.24%</code> 时长，详表见第 11 章 <code>E11-04</code>）。</p>
 <p>其二，右图扫描 DNSMOS 门槛显示：从 <code>2.5</code> 升至 <code>3.0</code> 仅损失 <code>3.52</code> 个百分点时长，就把干净纯度从 <code>93.89%</code> 拉高至 <code>98.57%</code>；若继续苛求至 <code>3.5</code> 或 <code>4.0</code>，时长留存骤跌至 <code>21.65%</code> 乃至 <code>4.15%</code>。因此工业界普遍将 <strong><code>DNSMOS &gt;= 3.0</code></strong> 锁定为预训练拐点，仅在最终精品 TTS 微调时再上调至 <code>3.5+</code>。</p>
 <h3 id="sec-10a-3-3">10a.3.3 顺序分片流式加载、动态分桶与无填充序列打包</h3>
-<p>清洗完的百万小时音频对应数十至数百 TB 存储体积。若继续使用随机 POSIX 散文件读取与固定批大小补零，集群会立即遭遇文件索引耗尽（inode exhaustion）与重尾时长引发的二次方注意力算力浪费。</p>
+<p>清洗完的百万小时音频对应数十至数百 TB 存储体积。若继续使用随机 POSIX 散文件读取与固定 batch size 补零，集群会立即遭遇文件索引耗尽（inode exhaustion）与重尾时长引发的二次方注意力算力浪费。</p>
 <p>工业音频基础设施以三层协同消除上述瓶颈，配套源码见 <code>HB-03 §4.2</code>，定量推导与实验见第 11 章 §11.2.3 式 <code>(11-8)</code> 与 <code>E11-07</code>：</p>
 <ul>
 <li><strong>顺序分片流式存储（<code>WebDataset</code> / <code>Lhotse</code> Shar）</strong>：<strong>Lhotse</strong>（Żelasko et al., <code>arXiv:2110.12561</code>）将数千条音频切片与 JSONL 元数据打进连续 <code>.tar</code> 顺序分片，经对象存储或本地 NVMe 线性流式预取，彻底消除百万散文件随机寻道延迟。</li>
 <li><strong>时长感知动态分桶（<code>DynamicCutSampler</code>）</strong>：按音频时长分位数分桶，并在同桶内动态累加至固定总时长上限 <code>max_duration</code>（如 180～300 s/卡），同时维护可断点续训的采样器状态以应对抢占式节点。在 <code>E11-07</code> 实测中，8 桶动态采样即可把填充浪费从 <code>68.49%</code> 压至 <code>20.21%</code>（注意力加速 <code>3.87×</code>）。</li>
-<li><strong>块对角无泄漏序列打包（FlashAttention <code>varlen</code>）</strong>：将多条音频与文本对话首尾拼接成满载长窗（8k～32k 词元），经 <code>cu_seqlens</code> 传递分段边界并同步重置旋转位置编码，将填充浪费压至 <code>0.90%</code>、释放 <code>6.53×</code> 自注意力算力，且跨样本注意力泄漏保持精确为零。</li>
+<li><strong>块对角无泄漏序列打包（FlashAttention <code>varlen</code>）</strong>：将多条音频与文本对话首尾拼接成满载长窗（8k～32k token），经 <code>cu_seqlens</code> 传递分段边界并同步重置旋转位置编码，将填充浪费压至 <code>0.90%</code>、释放 <code>6.53×</code> 自注意力算力，且跨样本注意力泄漏保持精确为零。</li>
 </ul>
 <hr />
 <h2 id="sec-10a-4">10a.4 声学去重、基准防污染、音画同步与合成退化防线</h2>
 <p>在文本大模型预训练中，MinHash 去重与评测集去污已是默认标配；然而音频领域长期忽视了四类更具破坏力的数据病理：<strong>跨平台搬运音频的声学近重复</strong>、<strong>同一说话人横跨训练与测试集的隐性泄露</strong>、<strong>音画错位视频污染多模态对齐</strong>，以及<strong>多代合成 TTS 语料诱发的韵律塌缩</strong>。本节建立完整的定量防线。</p>
 <h3 id="sec-10a-4-1">10a.4.1 大规模声学 MinHash LSH 去重与说话人互斥防污染</h3>
 <p>互联网播客切片、有声书镜像与短视频配音在跨平台传播中常被重新编码（MP3/AAC/Opus）、微调语速或截头去尾，导致原始波形 MD5 或文本转写精确匹配几乎全部漏检。工业音频去重必须落到<strong>抗压缩编码的声学表示层</strong>。</p>
-<p>现代音频管线并行运行两条声学指纹通道：其一面向精确/近似录音搬运，提取低维频谱峰值指纹（如 Chromaprint / 时频局部极大值散列）；其二面向跨语速、跨通道与语义级近重复，将离散 SSL 或神经编解码器首层语义词元（12.5～25 Hz）切分为长度为 $n$ 的重叠词元切片（$n$-gram shingles，常用 $n = 4$），再施加 <strong>MinHash 局部敏感哈希（LSH）</strong> 分带索引。</p>
+<p>现代音频管线并行运行两条声学指纹通道：其一面向精确/近似录音搬运，提取低维频谱峰值指纹（如 Chromaprint / 时频局部极大值散列）；其二面向跨语速、跨通道与语义级近重复，将离散 SSL 或神经编解码器首层语义 token（12.5～25 Hz）切分为长度为 $n$ 的重叠 token 切片（$n$-gram shingles，常用 $n = 4$），再施加 <strong>MinHash 局部敏感哈希（LSH）</strong> 分带索引。</p>
 <p>设两段音频切片集合的 Jaccard 相似度为 $s \in [0, 1]$，MinHash 签名总长度为 $K = b \cdot r$（划分为 $b$ 个频带，每带含 $r$ 行哈希）。两段音频至少在一个频带内完全碰撞、从而被召回判重或标记为疑似污染的精确概率，以及 S 形跃迁拐点阈值 $s^*$ 为：</p>
 <p id="eq-10a-5" class="equation-anchor">$$
 P_{\mathrm{hit}}(s; b, r) = 1 - \left(1 - s^r\right)^b, \qquad
@@ -686,7 +686,7 @@ $$</p>
 <p>第二，若整条曲线平坦（$\mathrm{SyncMargin}$ 低于设定阈值），则表明音轨极可能属于脱离画面的旁白或纯配乐，应将其路由至纯音频理解分片，而非送入强同步音视频生成训练集。</p>
 <p>在通用环境声与音效分片上，还须直面 <strong><code>AudioSet</code> 链接衰减与弱标签噪声</strong>。原始 <code>AudioSet</code> 的 YouTube 音源在 2026 年已有逾 15%～25% 失效，且粗粒度本体标签缺少声学事件顺序与空间细节。现代方案采用<strong>强多模态字幕模型再标注 + CLAP 跨模态一致性核验</strong>，代表路线包括 <code>AudioSetCaps</code>（<code>arXiv:2411.18953</code>）与 <code>Qwen3-Omni-Captioner</code>，并同步过滤视觉诱导幻觉，避免仅凭画面物体臆造音轨中不存在的声响。</p>
 <h3 id="sec-10a-4-3">10a.4.3 递归合成数据模型塌缩与韵律同质化防线</h3>
-<p>由于真实世界缺乏大规模“语音助手多轮问答”与“自然打断恢复”录音，2024～2026 年的 SFT 与持续预训练广泛引入 TTS 合成语音（如 <code>VoiceAssistant-400K</code>、Moshi 2 万小时合成对话与 <code>GLM-4-Voice</code> 词元合成流）。但 Shumailov 等人（<em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>）关于<strong>递归合成数据模型塌缩（Model Collapse）</strong>的理论与实证，在音频领域表现得尤为尖锐。</p>
+<p>由于真实世界缺乏大规模“语音助手多轮问答”与“自然打断恢复”录音，2024～2026 年的 SFT 与持续预训练广泛引入 TTS 合成语音，如 <code>VoiceAssistant-400K</code>、Moshi 2 万小时合成对话与 <code>GLM-4-Voice</code> 语音 token 合成流。但 Shumailov 等人（<em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>）关于<strong>递归合成数据模型塌缩（Model Collapse）</strong>的理论与实证，在音频领域表现得尤为尖锐。</p>
 <p>语音是一种高维连续风格分布：基频（$f_0$）动态范围、语速微波动、气口停顿与非言语笑叹位于分布的长尾。每次用温度偏低（或带 Top-$p$ / 分类器无关引导截断）的 TTS 采样生成下一代训练语料，都会施加一个小于 1 的解码方差收缩因子 $\gamma_{\mathrm{dec}} \in (0, 1)$ 以及有限样本抽样缩减 $(1 - 1/n_{\mathrm{eff}})$。</p>
 <p>设原始真人语音的韵律方差为 $\sigma_0^2$，每代训练语料中混入比例为 $\rho_{\mathrm{real}} \in [0, 1]$ 的<strong>真实人类锚定语音</strong>与比例 $1 - \rho_{\mathrm{real}}$ 的上代合成语音，则第 $g$ 代模型的期望韵律方差演化与渐近不动点闭式解为：</p>
 <p id="eq-10a-7" class="equation-anchor">$$
@@ -707,10 +707,10 @@ $$</p>
 <h3 id="sec-10a-5-1">10a.5.1 五阶段渐进预训练课程与旗舰全模态蓝图</h3>
 <p>2024～2026 年的工业实践早已告别“冻结编码器 + 简单投影微调”的单阶段硬拼接，收敛为<strong>逐级解冻、先理解后发声、先似然后对齐</strong>的五阶段标准课程。下图浓缩了五个阶段的参数冻结边界、损失掩码切换与反遗忘防线：</p>
 <figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures/fig122_concept_five_stage_training.png" title="点击查看原尺寸图"><img alt="图122 五阶段多模态训练课程与反遗忘防线全局架构概念图" src="../figures/fig122_concept_five_stage_training.png" /></a><figcaption>图122 五阶段多模态训练课程与反遗忘防线全局架构概念图</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-122">图 122</a> 时，请沿着自左向右的五个阶段追踪预训练到后训练的分工边界（本章主讲阶段 1～3 的预训练课程，阶段 4～5 的 SFT、偏好优化与强化学习承接于 <a href="11_pretraining-data-rl.html">第 11 章</a>）：</p>
+<p>读<a class="fig-ref" href="#fig-122">图 122</a> 时，请沿着自左向右的五个阶段追踪预训练到后训练的分工边界（本章主讲阶段 1～3 的预训练课程，阶段 4～5 的 SFT、偏好优化与强化学习承接于 <a href="11_sft-preference-and-audio-rl.html">第 11 章</a>）：</p>
 <ol>
-<li><strong>阶段 1（编码器—投影器对齐热身）</strong>：完全冻结预训练文本 LLM 主干，仅训练音频编码器、视觉编码器与跨模态投影适配器。数据以大规模 ASR、音频字幕与图文对为主，损失仅在文本词元上计算，消除随机投影器在初期以剧烈梯度震碎语言主干的风险。</li>
-<li><strong>阶段 2（四模态交错持续预训练）</strong>：解冻语言主干（或经稀疏 MoE / MoLoRA 路由参数），混入无监督音频、音视频同步流、交错音文流与 <strong>45%～55% 纯文本回放</strong>，并逐步将上下文窗从 8k 扩展至 32k、256k 乃至百万词元级（如 Gemini 1.5/2.5 与 Qwen3.5-Omni）。</li>
+<li><strong>阶段 1（编码器—投影器对齐 warmup）</strong>：完全冻结预训练文本 LLM 主干，仅训练音频编码器、视觉编码器与跨模态投影适配器。数据以大规模 ASR、音频字幕与图文对为主，损失仅在文本 token 上计算，消除随机投影器在初期以剧烈梯度震碎语言主干的风险。</li>
+<li><strong>阶段 2（四模态交错持续预训练）</strong>：解冻语言主干（或经稀疏 MoE / MoLoRA 路由参数），混入无监督音频、音视频同步流、交错音文流与 <strong>45%～55% 纯文本回放</strong>，并逐步将上下文窗从 8k 扩展至 32k、256k 乃至百万 token 级（如 Gemini 1.5/2.5 与 Qwen3.5-Omni）。</li>
 <li><strong>阶段 3（Talker 与声学编解码器语言模型预训练）</strong>：面向原生语音输出模型，在冻结或解耦 Thinker 的前提下独立训练 Talker 或深度 Transformer，学习从语义隐状态或内部独白自回归生成离散声学码本。</li>
 <li><strong>阶段 4～5（多模态/全双工 SFT 与偏好/强化对齐）</strong>：进入第 11 章范畴——先以指令微调建立交互规范与轮次切分，再通过离线偏好优化、可验证强化学习与 Rubric 生成式奖励音频 RLHF 校准推理深度与自然韵律。</li>
 </ol>
@@ -731,13 +731,13 @@ $$</p>
 </tr>
 <tr>
 <td><strong>GLM-4-Voice</strong>（<code>2412.02612</code>）</td>
-<td>GLM-4-9B 持续预训练至 <strong>1T 词元</strong>，融合无监督语音与合成音文交错流</td>
-<td>轻量文本到词元合成器直接生成离散语音流，免去声码器开销</td>
+<td>GLM-4-9B 持续预训练至 <strong>1T token</strong>，融合无监督语音与合成音文交错流</td>
+<td>轻量文本到 token 合成器直接生成离散语音流，免去声码器开销</td>
 </tr>
 <tr>
 <td><strong>Gemini 1.5 / 2.5</strong>（<code>2403.05530</code> / <code>2507.06261</code>）</td>
 <td>原生四模态稀疏 MoE 联合预训练，支持 <strong>1M～2M 长上下文</strong>（~11–19 h 音频）</td>
-<td>端到端原生音频词元入出，单窗音频大海捞针检索 &gt;99%</td>
+<td>端到端原生音频 token 入出，单窗音频大海捞针检索 &gt;99%</td>
 </tr>
 <tr>
 <td><strong>VITA-1.5 / Ola</strong>（<code>2501.01957</code> / <code>2502.04328</code>）</td>
@@ -751,18 +751,18 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Qwen2.5-Omni</strong>（<code>2503.20215</code>）</td>
-<td>逾 <strong>1.2T 多模态词元</strong>（约 300B 音频、100B 音视频）；对齐 → 全参交错 → 32k 长窗</td>
+<td>逾 <strong>1.2T 多模态 token</strong>（约 300B 音频、100B 音视频）；对齐 → 全参交错 → 32k 长窗</td>
 <td>Thinker–Talker 双系统隔离高帧率声学残差梯度</td>
 </tr>
 <tr>
 <td><strong>Kimi-Audio</strong>（<code>2504.18425</code>）</td>
 <td>逾 <strong>1,300 万 h</strong> 语音、音乐与环境声；单模态 → 音文映射 → 音文交错三子阶段</td>
-<td>12.5 Hz 离散语义词元叠加连续 Whisper 声学特征混合预训练</td>
+<td>12.5 Hz 离散语义 token 叠加连续 Whisper 声学特征混合预训练</td>
 </tr>
 <tr>
 <td><strong>Qwen3-Omni</strong>（<code>2509.17765</code>）</td>
 <td>文本优先加四模态混合预训练（保单模态零掉分）；16 码本流式 Talker 与 MTP</td>
-<td>30B-A3B 稀疏 MoE 路由分离文本与声学容量（具体词元数论文未公开）</td>
+<td>30B-A3B 稀疏 MoE 路由分离文本与声学容量（具体 token 数论文未公开）</td>
 </tr>
 <tr>
 <td><strong>Qwen3.5-Omni</strong>（<code>2604.15804</code>）</td>
@@ -771,7 +771,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Fun-Audio-Chat / MiMo-Audio</strong>（<code>2512.20156</code> / <code>2512.23808</code>）</td>
-<td>MiMo-Audio 跨 <strong>1 亿 h</strong>（阶段 2 约 <strong>5T 词元</strong>，2.6T 文本 : 2.4T 音频）；Fun-Audio-Chat 5 Hz 双分辨率</td>
+<td>MiMo-Audio 跨 <strong>1 亿 h</strong>（阶段 2 约 <strong>5T token</strong>，2.6T 文本 : 2.4T 音频）；Fun-Audio-Chat 5 Hz 双分辨率</td>
 <td>跨越亿小时与 5～6.25 Hz 低帧率阈值后涌现音频少样本 ICL</td>
 </tr>
 <tr>
@@ -781,10 +781,10 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-10a-5-2">10a.5.2 四模态词元预算、损失重加权与 ARIA 自适应速率交错</h3>
-<p>在四模态（文本、图像、音频、视频）联合批次里，一个极易被忽视的数值陷阱是<strong>密集视频流引发的梯度霸权</strong>。设一段 10 秒对话视频：文本转写仅约 35 词元；12.5 Hz 音频占 125 词元；若按 2 fps 采样视频且每帧占 256 视觉词元，视觉流瞬间吞掉 <code>5,120</code> 词元——占整条序列的 <strong>97%</strong>。</p>
-<p>若直接对所有词元按等权平均计算自回归交叉熵，单步反向传播梯度几乎全部被静态视频背景补丁占据，文本逻辑与稀疏声学事件在优化中被彻底淹没。</p>
-<p>现代全模态预训练因此引入<strong>模态均衡损失重加权</strong>：设各模态 $m \in \{\mathrm{txt}, \mathrm{img}, \mathrm{aud}, \mathrm{vid}\}$ 的当前批有效词元集合为 $\mathcal{I}_m$（词元数 $N_m = |\mathcal{I}_m|$），仅对批内活跃模态 $\mathcal{M}_{\mathrm{act}}$（满足 $N_m > 0$，避免缺失模态引发 $0^{-\gamma}$ 奇异）求和，目标优先级权重为 $\omega_m$，长度衰减指数为 $\gamma \in [0, 1]$：</p>
+<h3 id="sec-10a-5-2">10a.5.2 四模态 token 预算、损失重加权与 ARIA 自适应速率交错</h3>
+<p>在四模态（文本、图像、音频、视频）联合批次里，一个极易被忽视的数值陷阱是<strong>密集视频流引发的梯度霸权</strong>。设一段 10 秒对话视频：文本转写仅约 35 token；12.5 Hz 音频占 125 token；若按 2 fps 采样视频且每帧占 256 视觉 token，视觉流瞬间吞掉 <code>5,120</code> token——占整条序列的 <strong>97%</strong>。</p>
+<p>若直接对所有 token 按等权平均计算自回归交叉熵，单步反向传播梯度几乎全部被静态视频背景 patch 占据，文本逻辑与稀疏声学事件在优化中被彻底淹没。</p>
+<p>现代全模态预训练因此引入<strong>模态均衡损失重加权</strong>：设各模态 $m \in \{\mathrm{txt}, \mathrm{img}, \mathrm{aud}, \mathrm{vid}\}$ 的当前批有效 token 集合为 $\mathcal{I}_m$（token 数 $N_m = |\mathcal{I}_m|$），仅对批内活跃模态 $\mathcal{M}_{\mathrm{act}}$（满足 $N_m > 0$，避免缺失模态引发 $0^{-\gamma}$ 奇异）求和，目标优先级权重为 $\omega_m$，长度衰减指数为 $\gamma \in [0, 1]$：</p>
 <p id="eq-10a-8" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{omni}}(\theta) &= \sum_{m \in \mathcal{M}_{\mathrm{act}}} \frac{\omega_m}{Z_{\mathrm{omni}}\, N_m^{\gamma}} \sum_{t \in \mathcal{I}_m}\bigl(-\ln \pi_\theta(x_t \mid x_{\lt t})\bigr), \\
@@ -793,9 +793,9 @@ Z_{\mathrm{omni}} = \sum_{m \in \mathcal{M}_{\mathrm{act}}} \omega_m\, N_m^{1 - 
 \end{aligned}
 \tag{10a-8}
 $$</p>
-<p>检验<a class="eq-ref" href="#eq-10a-8">式 (10a-8)</a> 的两个极限：当 $\gamma = 0$ 时退化为全局词元等权平均，长视频主导梯度；当 $\gamma = 1$ 时每类活跃模态先按自身词元数独立归一化再按 $\omega_m$ 加权，确保 35 个文本词元与 5,120 个视频词元享有可控的梯度配额。工业实践通常取 $\gamma \in [0.5, 1.0]$ 并配合空间池化将视频压至 64～128 词元/帧。</p>
-<p>在语音与文本的流式交错对齐上，<strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）针对固定比例交错（例如死板按“1 个文本词元配 4 个音频词元”）在快慢语速切换时诱发吞字与卡顿的缺陷，提出<strong>自适应速率交错对齐（Adaptive Rate Interleaving Alignment，ARIA）</strong>。</p>
-<p>设音频编解码帧率为 $f_r$（Hz，同<a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a>），第 $k$ 个局部语义块包含的文本子词数为 $n_{\mathrm{txt}}(k) \triangleq \Delta w_k \ge 1$，瞬时语速为 $r_{\mathrm{spk}}(k)$（词元/秒），则 ARIA 先将瞬时交错比裁剪至安全区间 $[\rho_{\min}, \rho_{\max}]$，再动态分配声学块长度 $n_{\mathrm{aud}}(k)$：</p>
+<p>检验<a class="eq-ref" href="#eq-10a-8">式 (10a-8)</a> 的两个极限：当 $\gamma = 0$ 时退化为全局 token 等权平均，长视频主导梯度；当 $\gamma = 1$ 时每类活跃模态先按自身 token 数独立归一化再按 $\omega_m$ 加权，确保 35 个文本 token 与 5,120 个视频 token 享有可控的梯度配额。工业实践通常取 $\gamma \in [0.5, 1.0]$ 并配合空间池化将视频压至 64～128 token/帧。</p>
+<p>在语音与文本的流式交错对齐上，<strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）针对固定比例交错（例如死板按“1 个文本 token 配 4 个音频 token”）在快慢语速切换时诱发吞字与卡顿的缺陷，提出<strong>自适应速率交错对齐（Adaptive Rate Interleaving Alignment，ARIA）</strong>。</p>
+<p>设音频编解码帧率为 $f_r$（Hz，同<a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a>），第 $k$ 个局部语义块包含的文本子词数为 $n_{\mathrm{txt}}(k) \triangleq \Delta w_k \ge 1$，瞬时语速为 $r_{\mathrm{spk}}(k)$（token/秒），则 ARIA 先将瞬时交错比裁剪至安全区间 $[\rho_{\min}, \rho_{\max}]$，再动态分配声学块长度 $n_{\mathrm{aud}}(k)$：</p>
 <p id="eq-10a-9" class="equation-anchor">$$
 \begin{aligned}
 \rho_{\mathrm{interleave}}(k) &= \operatorname{clip}\!\left(\frac{f_r}{r_{\mathrm{spk}}(k)},\, \rho_{\min},\, \rho_{\max}\right), \\
@@ -819,12 +819,12 @@ $$</p>
 <figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures/fig54_ch11_multistage_curriculum_mix.png" title="点击查看原尺寸图"><img alt="图54 温度缩放多域语料混合比例、低资源过采样倍增与文本回放防语音税动力学曲线" src="../figures/fig54_ch11_multistage_curriculum_mix.png" /></a><figcaption>图54 温度缩放多域语料混合比例、低资源过采样倍增与文本回放防语音税动力学曲线</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-54">图 54</a> 时，左图以五域语料原始占比 <code>[50%, 25%, 15%, 8%, 2%]</code> 演示温度缩放采样 $p_d \propto N_d^{1/T_{\mathrm{mix}}}$：仅占 <code>2.0%</code> 的稀缺方言在 $T_{\mathrm{mix}} = 2$ 时平滑抬升 <strong><code>3.5×</code></strong> 至 <strong><code>7.0%</code></strong>，在 $T_{\mathrm{mix}} = 3$ 时进一步抬升 <strong><code>5.1×</code></strong> 至 <strong><code>10.2%</code></strong>（同时避免 $T_{\mathrm{mix}} \ge 5$ 诱发小语料多轮重复死记）。</p>
 <p>第 11 章配套课堂实验 <code>E11-01</code> 则采用四域算例，将 <code>1.031%</code> 稀缺方言在 $T_{\mathrm{mix}} = 2$ 时抬升 <code>5.69×</code> 至 <code>5.869%</code>。</p>
-<p>右图把文本准确率、音频准确率与双模态调和均值叠绘在同一横轴 $\rho_{\mathrm{txt}}$ 上：零回放（$\rho_{\mathrm{txt}} = 0$）使文本准确率暴跌 <code>43.65</code> 个百分点；在 <strong><code>0.45～0.55</code></strong> 区间（峰值 $\rho^* = 0.55$）取得双模态帕累托最优，与 Moshi（50%）和 MiMo-Audio（52%）的万亿词元实测高度吻合。具体常微分闭式推导与 SFT 阶段微调配比，详见 <a href="11_pretraining-data-rl.html">第 11 章 §11.1</a>。</p>
+<p>右图把文本准确率、音频准确率与双模态调和均值叠绘在同一横轴 $\rho_{\mathrm{txt}}$ 上：零回放（$\rho_{\mathrm{txt}} = 0$）使文本准确率暴跌 <code>43.65</code> 个百分点；在 <strong><code>0.45～0.55</code></strong> 区间（峰值 $\rho^* = 0.55$）取得双模态帕累托最优，与 Moshi（50%）和 MiMo-Audio（52%）的万亿 token 实测高度吻合。具体常微分闭式推导与 SFT 阶段微调配比，详见 <a href="11_sft-preference-and-audio-rl.html">第 11 章 §11.1</a>。</p>
 <hr />
 <h2 id="sec-10a-6">10a.6 零 GPU 手算工作例题、失效边界总账与实战衔接</h2>
 <h3 id="sec-10a-6-1">10a.6.1 三道零 GPU 手算工作例题</h3>
 <p>下列三道手算例题覆盖声学去重、清洗漏斗与四模态/合成退化预算，读者仅凭科学计算器或笔算即可复验：</p>
-<p><strong>工作例题 1（声学 MinHash LSH 参数整定，<a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a>）</strong>：团队计划用 $K = 128$ 维 MinHash 对 4-gram 语义词元执行去重与 <code>MMAU</code>/<code>VoiceBench</code> 评测集防污染，对比配置 A（$b = 16, r = 8$）与配置 B（$b = 32, r = 4$）在近重复样本（$s = 0.80$）与无关口语（$s = 0.30$）上的碰撞概率。</p>
+<p><strong>工作例题 1（声学 MinHash LSH 参数整定，<a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a>）</strong>：团队计划用 $K = 128$ 维 MinHash 对 4-gram 语义 token 执行去重与 <code>MMAU</code>/<code>VoiceBench</code> 评测集防污染，对比配置 A（$b = 16, r = 8$）与配置 B（$b = 32, r = 4$）在近重复样本（$s = 0.80$）与无关口语（$s = 0.30$）上的碰撞概率。</p>
 <ul>
 <li><strong>解</strong>：代入<a class="eq-ref" href="#eq-10a-5">式 (10a-5)</a> $P_{\mathrm{hit}}(s; b, r) = 1 - (1 - s^r)^b$。</li>
 <li>配置 A（$s^* \approx 16^{-1/8} = 0.7071$）：当 $s = 0.80$ 时，$0.80^8 = 0.16777$，$P_{\mathrm{hit}} = 1 - (1 - 0.16777)^{16} = \mathbf{94.70\%}$；当 $s = 0.30$ 时，$0.30^8 = 6.561 \times 10^{-5}$，$P_{\mathrm{hit}} = \mathbf{0.105\%}$。</li>
@@ -838,10 +838,10 @@ $$</p>
 <p><strong>工作例题 3（四模态梯度重平衡与合成韵律方差底线，式 <a class="eq-ref" href="#eq-10a-7">(10a-7)</a>–<a class="eq-ref" href="#eq-10a-8">(10a-8)</a>）</strong>：</p>
 <ul>
 <li>
-<p><strong>题面</strong>：(a) 10 s 视听样本含文本 $40$、音频 $125$、视频 $2{,}560$ 词元（$\omega_m = 1$），对比 $\gamma = 0$ 与 $\gamma = 0.5$ 下文本与音频合计梯度权重。(b) 递归合成语音取 $\gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) = 0.82$，对比 $\rho_{\mathrm{real}} = 0$（第 8 代）与 $\rho_{\mathrm{real}} = 0.30$（渐近稳态）保留的韵律方差占比。</p>
+<p><strong>题面</strong>：(a) 10 s 视听样本含文本 $40$、音频 $125$、视频 $2{,}560$ token（$\omega_m = 1$），对比 $\gamma = 0$ 与 $\gamma = 0.5$ 下文本与音频合计梯度权重。(b) 递归合成语音取 $\gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) = 0.82$，对比 $\rho_{\mathrm{real}} = 0$（第 8 代）与 $\rho_{\mathrm{real}} = 0.30$（渐近稳态）保留的韵律方差占比。</p>
 </li>
 <li>
-<p><strong>解</strong>：(a) $\gamma = 0$ 时，总词元 $2{,}725$，文本+音频梯度占比仅 $(40 + 125)/2725 = \mathbf{6.06\%}$，视频独占 <code>93.94%</code>。切换至 $\gamma = 0.5$ 时，按<a class="eq-ref" href="#eq-10a-8">式 (10a-8)</a> 各模态有效权重正比于 $N_m^{1-\gamma} = \sqrt{N_m}$，即 $\sqrt{40} = 6.325$、$\sqrt{125} = 11.180$、$\sqrt{2560} = 50.596$（合计 <code>68.101</code>），文本+音频梯度权重跃升至 $(6.325 + 11.180)/68.101 = \mathbf{25.70\%}$（提升逾 <code>4.2×</code>）。</p>
+<p><strong>解</strong>：(a) $\gamma = 0$ 时，总 token $2{,}725$，文本+音频梯度占比仅 $(40 + 125)/2725 = \mathbf{6.06\%}$，视频独占 <code>93.94%</code>。切换至 $\gamma = 0.5$ 时，按<a class="eq-ref" href="#eq-10a-8">式 (10a-8)</a> 各模态有效权重正比于 $N_m^{1-\gamma} = \sqrt{N_m}$，即 $\sqrt{40} = 6.325$、$\sqrt{125} = 11.180$、$\sqrt{2560} = 50.596$（合计 <code>68.101</code>），文本+音频梯度权重跃升至 $(6.325 + 11.180)/68.101 = \mathbf{25.70\%}$（提升逾 <code>4.2×</code>）。</p>
 </li>
 <li>(b) 按<a class="eq-ref" href="#eq-10a-7">式 (10a-7)</a>：$\rho_{\mathrm{real}} = 0$ 时，8 代后仅余 $0.82^8 = \mathbf{20.44\%}$ 韵律方差；引入 $\rho_{\mathrm{real}} = 0.30$ 真实人声锚定后，稳态不动点 $\sigma_\infty^2 / \sigma_0^2 = 0.30 / (1 - 0.70 \times 0.82) = 0.30 / 0.426 = \mathbf{70.42\%}$，成功守住自然韵律分布。</li>
 </ul>
@@ -878,7 +878,7 @@ $$</p>
 <td><strong>声学近重复与说话人泄露</strong></td>
 <td>仅靠文件名/转写去重而缺声学 LSH 与说话人连通分量切分</td>
 <td>评测集指标虚高、零样本克隆在真实陌生人上掉分</td>
-<td>部署 $b=16, r=8$ 语义词元 MinHash + 说话人聚类互斥切分</td>
+<td>部署 $b=16, r=8$ 语义 token MinHash + 说话人聚类互斥切分</td>
 </tr>
 <tr>
 <td><strong>音画错位与离屏旁白污染</strong></td>
@@ -903,9 +903,9 @@ $$</p>
 <h3 id="sec-10a-6-3">10a.6.3 动手实验衔接与下一章导航</h3>
 <p>本章的全部数据工程与多模态预训练公式，均已在零 GPU 实验套与 Layer-2 实战手册中提供了确定性代码复现路径：</p>
 <ul>
-<li><strong>零 GPU 数值实验（CPU 0.19 秒一键复算）</strong>：本章<a class="fig-ref" href="#fig-54">图 54</a> 与<a class="fig-ref" href="#fig-55">图 55</a> 对应的纯 NumPy 核心实验保留于 <a href="11_pretraining-data-rl.html">第 11 章 §11.6.3</a> 的 <strong><code>E11-01</code></strong>（四域温度混合）、<strong><code>E11-02</code></strong>（文本回放动力学）、<strong><code>E11-03</code></strong>（五大反遗忘防线）、<strong><code>E11-04</code>～<code>E11-05</code></strong>（Emilia 六阶段漏斗与 DNSMOS 扫描）、<strong><code>E11-06</code></strong>（多流码本掩码）与 <strong><code>E11-07</code></strong>（<code>Lhotse</code> 动态分桶与 FlashAttention <code>varlen</code> 打包）。</li>
+<li><strong>零 GPU 数值实验（CPU 0.19 秒一键复算）</strong>：本章<a class="fig-ref" href="#fig-54">图 54</a> 与<a class="fig-ref" href="#fig-55">图 55</a> 对应的纯 NumPy 核心实验保留于 <a href="11_sft-preference-and-audio-rl.html">第 11 章 §11.6.3</a> 的 <strong><code>E11-01</code></strong>（四域温度混合）、<strong><code>E11-02</code></strong>（文本回放动力学）、<strong><code>E11-03</code></strong>（五大反遗忘防线）、<strong><code>E11-04</code>～<code>E11-05</code></strong>（Emilia 六阶段漏斗与 DNSMOS 扫描）、<strong><code>E11-06</code></strong>（多流码本掩码）与 <strong><code>E11-07</code></strong>（<code>Lhotse</code> 动态分桶与 FlashAttention <code>varlen</code> 打包）。</li>
 <li><strong>端到端双语清洗、MinHash 防污与 LoRA 实战</strong>：请直接衔接 Layer-2 手册 <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2（500 条双语清洗、声学 MinHash、四层许可门禁与 <code>ms-swift</code> LoRA 部署）</a></strong>；完整 88 项语料单行台账见 <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a></strong>；<code>Emilia-Pipe</code> 与 <code>Lhotse</code> 多卡脚本见 <strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03 §4</a></strong>。</li>
-<li><strong>下一章预告</strong>：完成高质量语料治理与阶段 1～3 多模态预训练后，<a href="11_pretraining-data-rl.html">第 11 章（多模态微调、偏好优化与音频强化学习）</a> 将接力拆解 SFT 指令遵循与防遗忘、DPO/SimPO/KTO、GRPO/DAPO/Dr. GRPO/GSPO/Flow-GRPO/DiffRO，以及 2026 年从“可验证奖励陷阱”迈向 Rubric 生成式奖励音频 RLHF 的后训练范式跃迁。</li>
+<li><strong>下一章预告</strong>：完成高质量语料治理与阶段 1～3 多模态预训练后，<a href="11_sft-preference-and-audio-rl.html">第 11 章（多模态微调、偏好优化与音频强化学习）</a> 将接力拆解 SFT 指令遵循与防遗忘、DPO/SimPO/KTO、GRPO/DAPO/Dr. GRPO/GSPO/Flow-GRPO/DiffRO，以及 2026 年从“可验证奖励陷阱”迈向 Rubric 生成式奖励音频 RLHF 的后训练范式跃迁。</li>
 </ul>
 <hr />
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
@@ -916,10 +916,10 @@ $$</p>
 <li><strong>四模态联合预训练课程与防遗忘旗舰系统</strong>：Gemini Team (2024), <em>Gemini 1.5</em> (<a href="https://arxiv.org/abs/2403.05530">arXiv:2403.05530</a>); Défossez, A. et al. (2024), <em>Moshi</em> (<a href="https://arxiv.org/abs/2410.00037">arXiv:2410.00037</a>); Held, W. et al. (2024), <em>DiVA</em> (<a href="https://arxiv.org/abs/2410.02678">arXiv:2410.02678</a>); Zeng, A. et al. (2024), <em>GLM-4-Voice</em> (<a href="https://arxiv.org/abs/2412.02612">arXiv:2412.02612</a>); Fu, C. et al. (2025), <em>VITA-1.5</em> (<a href="https://arxiv.org/abs/2501.01957">arXiv:2501.01957</a>); Liu, Z. et al. (2025), <em>Ola</em> (<a href="https://arxiv.org/abs/2502.04328">arXiv:2502.04328</a>); Abouelenin, A. et al. (2025), <em>Phi-4-Multimodal</em> (<a href="https://arxiv.org/abs/2503.01743">arXiv:2503.01743</a>); Xu, J. et al. (2025), <em>Qwen2.5-Omni</em> (<a href="https://arxiv.org/abs/2503.20215">arXiv:2503.20215</a>) &amp; <em>Qwen3-Omni</em> (<a href="https://arxiv.org/abs/2509.17765">arXiv:2509.17765</a>); KimiTeam (2025), <em>Kimi-Audio</em> (<a href="https://arxiv.org/abs/2504.18425">arXiv:2504.18425</a>); Lu, K.-H. et al. (2025), <em>DeSTA2.5-Audio</em> (<a href="https://arxiv.org/abs/2507.02768">arXiv:2507.02768</a>); Comanici, G. et al. (2025), <em>Gemini 2.5</em> (<a href="https://arxiv.org/abs/2507.06261">arXiv:2507.06261</a>); Goel, A. et al. (2025), <em>Audio Flamingo 3 &amp; AudioSkills-XL</em> (<a href="https://arxiv.org/abs/2507.08128">arXiv:2507.08128</a>); Tongyi Fun Team (2025), <em>Fun-Audio-Chat</em> (<a href="https://arxiv.org/abs/2512.20156">arXiv:2512.20156</a>); Xiaomi MiMo-Audio Core Team (2025), <em>MiMo-Audio</em> (<a href="https://arxiv.org/abs/2512.23808">arXiv:2512.23808</a>); Qwen Team (2026), <em>Qwen3.5-Omni</em> (<a href="https://arxiv.org/abs/2604.15804">arXiv:2604.15804</a>); Cui, J. et al. (2026), <em>MiniCPM-o 4.5</em> (<a href="https://arxiv.org/abs/2604.27393">arXiv:2604.27393</a>)。</li>
 </ol>
     </div>
-    <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
+    <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>

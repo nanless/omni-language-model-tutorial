@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d725e32e762e">
+<meta name="tutorial-source-digest" content="404d40a178e9">
 <title>第 13 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -291,7 +291,7 @@ window.MathJax = {
 </li>
 <li><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="11_pretraining-data-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
 <li><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
@@ -337,7 +337,7 @@ window.MathJax = {
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
 <li><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频模型</a>
+<li><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
 <li><a href="16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
@@ -365,11 +365,11 @@ window.MathJax = {
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
-<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ/FSQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
 <li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
 <li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
 <li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
-<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO 零方差坍塌、DiffRO 与奖励黑客实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
 <li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
 </ul>
 </nav></details>
@@ -385,7 +385,7 @@ window.MathJax = {
       </span>
     </nav>
     <div class="content">
-      <h1>第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</h1>
+      <h1>第 13 章 数据集、定量榜单、评测红线与系统选型验收</h1>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b（Gate 1A+2b）</strong>，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章（含<a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>数据工程与全模态预训练）的核心流程。本章集中呈现全书 <strong>25 章 + 8 册手册</strong> 体系中关于<strong>评测数据污染审计、七大定量榜单、四条评测红线、247 仓四层许可审计与帕累托选型验收</strong>的核心原理与验收框架。正文采用双轨编排：<strong>§13.1～§13.6</strong> 为工程必修主干，首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§13.7</strong>（Bradley-Terry 极大似然置信区间、代理指标校准曲线与非半正定 FAD 计算）。全部纯 NumPy 零 GPU 验证代码位于 <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>，日期戳隔离的 2026 年 12 月七大榜单与商业价格快照归档于 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。</p>
 </blockquote>
@@ -416,7 +416,7 @@ window.MathJax = {
 <td><strong>2. 公开训练/测试集重叠</strong></td>
 <td>经典评测集内嵌于大规模爬虫或开放聚合语料，未做声学去重会直接污染 Open ASR 8 集或克隆测试集</td>
 <td><code>LibriSpeech</code>、<code>VoxPopuli</code>、<code>GigaSpeech</code>、<code>AMI</code> 混入 <code>YODAS v3</code>（<code>2609.29448</code>，110 万+ h / 48 kHz CC-BY-3.0）、<code>Granary</code>（<code>2505.13404</code>）与 <code>Common Voice</code>（<code>1912.06670</code>，v25.0 达 290→300+ 语种 CC0）</td>
-<td>训练入库前按<a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>强制运行 MinHash 离散词元去重与声学指纹碰撞排查</td>
+<td>训练入库前按<a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>强制运行 MinHash 离散 token 去重与声学指纹碰撞排查</td>
 </tr>
 <tr>
 <td><strong>3. 外链失效与存活漂移</strong></td>
@@ -451,7 +451,7 @@ window.MathJax = {
 <ol>
 <li><strong>数据集与精确划分</strong>：写明语料版本与切分，例如 LibriSpeech <code>test-clean</code> 共 2,620 句，MMAU 原始 <code>test-mini</code> 与修订版 <code>v05.15.25</code> 不可混用。</li>
 <li><strong>声学与任务条件</strong>：注明零样本或微调、干净近讲或远场混响、纯音频或音视频联合、直接解码或开启思维链（<code>+Think</code>）。</li>
-<li><strong>算法与因果配置</strong>：写清精确检查点、参数量、量化器层数 $Q$、码本大小 $V$、帧率（Hz）、码率（kbps）与前瞻帧数。</li>
+<li><strong>算法与因果配置</strong>：写清精确 checkpoint、参数量、量化器层数 $Q$、码本大小 $V$、帧率（Hz）、码率（kbps）与前瞻帧数。</li>
 <li><strong>指标精确定义与优劣方向</strong>：明确是 <code>PESQ-WB</code> 还是 <code>PESQ-NB</code>、是 <code>SIM-o</code> 还是 <code>SIM-r</code>、文本归一化器版本、以及越高越好（$\uparrow$）或越低越好（$\downarrow$）。</li>
 <li><strong>同条件基线</strong>：提供人类/真值上限、随机下限或同一评测脚本下重跑的经典基线（如 Whisper-large-v3 或级联基线）。</li>
 <li><strong>统计聚合与置信度</strong>：注明微平均还是宏平均、样本量 $N$、随机种子或 95% 置信区间（CI），避免拿单次抖动当显著提升。</li>
@@ -496,7 +496,7 @@ $$</p>
 \mathrm{WER} = \frac{N_S + N_D + N_I}{N} = \frac{1 + 1 + 1}{8} = 0.3750 \quad (37.50\%)
 \tag{13-2}
 $$</p>
-<p><strong>第三步：零跳步推导与多说话人扩展</strong>。遵循全书全局符号规范 <code>N6</code>（以 $N_D$ 表示删除数，与第 3 章判别器 $\mathcal{D}_\phi$ 严格区分），记参考词元序列 $R = (r_1, \dots, r_N)$、假设词元序列 $H = (h_1, \dots, h_M)$。定义前缀最小编辑代价表 $D(i, j)$ 表示将前 $i$ 个参考词元改写为前 $j$ 个假设词元所需的最少操作次数。初始化边界条件 $D(i, 0) = i$（连续 $i$ 次删除）与 $D(0, j) = j$（连续 $j$ 次插入），对任意 $1 \le i \le N$、$1 \le j \le M$ 递推：</p>
+<p><strong>第三步：零跳步推导与多说话人扩展</strong>。遵循全书全局符号规范 <code>N6</code>（以 $N_D$ 表示删除数，与第 3 章判别器 $\mathcal{D}_\phi$ 严格区分），记参考 token 序列 $R = (r_1, \dots, r_N)$、假设 token 序列 $H = (h_1, \dots, h_M)$。定义前缀最小编辑代价表 $D(i, j)$ 表示将前 $i$ 个参考 token 改写为前 $j$ 个假设 token 所需的最少操作次数。初始化边界条件 $D(i, 0) = i$（连续 $i$ 次删除）与 $D(0, j) = j$（连续 $j$ 次插入），对任意 $1 \le i \le N$、$1 \le j \le M$ 递推：</p>
 <p id="eq-13-3" class="equation-anchor">$$
 D(i, j) = \min\!\Big\{
 D(i-1, j-1) + \mathbb{I}[r_i \neq h_j],\;
@@ -505,15 +505,15 @@ D(i, j-1) + 1
 \Big\}
 \tag{13-3}
 $$</p>
-<p>从终点 $(N, M)$ 沿取到最小值的转移分支回溯至 $(0, 0)$，分别统计对角匹配步数 $N_C$、对角失配替换步数 $N_S$、纵向删除步数 $N_D$ 与横向插入步数 $N_I$。由于参考序列的每一个词元要么被匹配、要么被替换、要么被删除，而假设序列的每一个词元要么匹配、要么替换、要么属于插入，必然满足两条严格守恒律：</p>
+<p>从终点 $(N, M)$ 沿取到最小值的转移分支回溯至 $(0, 0)$，分别统计对角匹配步数 $N_C$、对角失配替换步数 $N_S$、纵向删除步数 $N_D$ 与横向插入步数 $N_I$。由于参考序列的每一个 token 要么被匹配、要么被替换、要么被删除，而假设序列的每一个 token 要么匹配、要么替换、要么属于插入，必然满足两条严格守恒律：</p>
 <p id="eq-13-4" class="equation-anchor">$$
 N_C + N_S + N_D = N, \qquad
 N_C + N_S + N_I = M, \qquad
 \mathrm{WER} = \frac{N_S + N_D + N_I}{N_C + N_S + N_D}
 \tag{13-4}
 $$</p>
-<p>将词元粒度替换为单个字符即可得到<strong>字错率（CER）</strong>，它是汉语、日语、泰语等无空格分词文字的必选口径。例如在 <code>E13-01</code> 中，参考 <code>"今天天气非常好"</code> 与假设 <code>"今天气非常的好"</code> 共有 $N = 7$ 字，漏 <code>"天"</code>、插 <code>"的"</code>，精确 $\mathrm{CER} = 2/7 = 0.2857$。</p>
-<p>针对中英混读（Code-Switching）语音，则采用<strong>混合错误率（MER）</strong>：汉字逐字切分、英文与数字串按词切分，防止一个 7 字母英文词的替换被 CER 放大成 6 次字符惩罚，同时防止整段中文在空格分词 WER 下被黏成单个巨型词元。</p>
+<p>将 token 粒度替换为单个字符即可得到<strong>字错率（CER）</strong>，它是汉语、日语、泰语等无空格分词文字的必选口径。例如在 <code>E13-01</code> 中，参考 <code>"今天天气非常好"</code> 与假设 <code>"今天气非常的好"</code> 共有 $N = 7$ 字，漏 <code>"天"</code>、插 <code>"的"</code>，精确 $\mathrm{CER} = 2/7 = 0.2857$。</p>
+<p>针对中英混读（Code-Switching）语音，则采用<strong>混合错误率（MER）</strong>：汉字逐字切分、英文与数字串按词切分，防止一个 7 字母英文词的替换被 CER 放大成 6 次字符惩罚，同时防止整段中文在空格分词 WER 下被黏成单个巨型 token。</p>
 <p>在多说话人会议转写中，由于聚类得到的说话人编号（<code>spk_0</code>, <code>spk_1</code>）与真实人名（<code>spk_A</code>, <code>spk_B</code>）不存在固定对应，直接逐轨算 WER 会因标签互换而崩溃。标准会议工具包 <strong>MeetEval</strong> 定义了<strong>拼接最小置换词错率（cpWER）</strong>：先将每位说话人的所有语段按时间顺序拼接为单条序列 $R_s$ 与 $H_s$（不足 $K$ 人的通道补空串），再遍历全部 $K!$ 种一一映射 $\pi \in \mathfrak{S}_K$ 寻优：</p>
 <p id="eq-13-5" class="equation-anchor">$$
 \mathrm{cpWER} = \frac{\min_{\pi \in \mathfrak{S}_K} \sum_{s=1}^{K} \mathrm{Edit}\!\left(R_s,\, H_{\pi(s)}\right)}{\sum_{s=1}^{K} |R_s|}
@@ -526,13 +526,13 @@ $$</p>
 <ol>
 <li><strong>逆文本归一化（ITN）数字与货币掩盖</strong>：将 <code>"$500"</code> 改写为 <code>"500 dollars"</code> 或把 <code>"twenty twenty six"</code> 改写为 <code>"2026"</code>，能将跨格式句子的 WER 凭空压低数个百分点；但在金融转账、医疗剂量或电话号码业务中，ITN 规则本身的格式化错误恰恰是用户最敏感的线上故障。</li>
 <li><strong>标点、连字符与缩略词失明</strong>：剥离逗号、句号、连字符与展开缩略词（<code>don't</code> $\to$ <code>do not</code>、<code>thirty-five</code> $\to$ <code>35</code>）后，可读性、断句边界与下游大语言模型分句质量在归一化 WER 里完全隐形。</li>
-<li><strong>中英混读与全半角符号破坏</strong>：把面向英文设计的空格分词和 ASCII 标点正则直接套用到中英混读句子上，会把整句无空格中文压成一个词元，或遗漏中文全角标点 <code>，</code>/<code>。</code> 造成大面积假错。</li>
+<li><strong>中英混读与全半角符号破坏</strong>：把面向英文设计的空格分词和 ASCII 标点正则直接套用到中英混读句子上，会把整句无空格中文压成一个 token，或遗漏中文全角标点 <code>，</code>/<code>。</code> 造成大面积假错。</li>
 <li><strong>单边归一化错配</strong>：不慎仅对假设输出做归一化、却忘了以相同规则处理参考真值（或双方采用不同版本归一化脚本），会令语义完全正确的句子凭空多出数十个百分点的虚假错词率。</li>
 <li><strong>静音循环插入主导微平均</strong>：编解码器型模型（如 Whisper）在长静音处容易反复吐出高频致谢词，单条长插入会严重扭曲语料库级微平均 WER，必须同时检查中位数与 $N_S / N_D / N_I$ 分项。</li>
 </ol>
 <figure id="fig-65" class="book-figure"><a class="figure-original" href="../figures/fig65_ch13_wer_normalizer_bias.png" title="点击查看原尺寸图"><img alt="图65 Whisper 文本归一化器五大陷阱与中英混读 MER 偏差实测" src="../figures/fig65_ch13_wer_normalizer_bias.png" /></a><figcaption>图65 Whisper 文本归一化器五大陷阱与中英混读 MER 偏差实测</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-65">图 65</a> 时，请对照实验 <code>E13-02</code> 与 <code>E13-03</code> 的精确输出。在包含货币、年份、缩略词、英美拼写与 1 处真实地名误识（<code>Boston</code> $\to$ <code>Austin</code>）的 5 句对照集上，原始未归一化微平均 WER 高达 <strong><code>62.50%</code></strong>，基础去标点小写降至 <code>44.12%</code>，双边 Whisper 归一化精准还原出唯一的真实词错 <strong><code>3.03%</code></strong>，而单边归一化错配则暴涨至 <strong><code>71.88%</code></strong>。</p>
-<p>在中英混读实验 <code>E13-03</code> 中，语义完全一致的混读句在不安全英文正则下录得 <strong><code>40.00%</code></strong> 假错、含标点 CER 为 <code>9.09%</code>，唯有 <code>MER</code> 精确给出 <strong><code>0.00%</code></strong>。当仅把单个英文词 <code>"Whisper"</code> 误识为 <code>"WavLM"</code> 时，CER 将其夸大为 <strong><code>50.00%</code></strong>（6/12 字符），而 <code>MER</code> 客观度量出 <strong><code>16.67%</code></strong>（1/6 词元）。因此，工程报告应始终<strong>双边同步归一化</strong>，并同时披露原始与归一化两套 WER/MER。</p>
+<p>在中英混读实验 <code>E13-03</code> 中，语义完全一致的混读句在不安全英文正则下录得 <strong><code>40.00%</code></strong> 假错、含标点 CER 为 <code>9.09%</code>，唯有 <code>MER</code> 精确给出 <strong><code>0.00%</code></strong>。当仅把单个英文词 <code>"Whisper"</code> 误识为 <code>"WavLM"</code> 时，CER 将其夸大为 <strong><code>50.00%</code></strong>（6/12 字符），而 <code>MER</code> 客观度量出 <strong><code>16.67%</code></strong>（1/6 token）。因此，工程报告应始终<strong>双边同步归一化</strong>，并同时披露原始与归一化两套 WER/MER。</p>
 <h3 id="sec-13-3-3">13.3.3 五步法推导：<code>SIM-o</code> 与 <code>SIM-r</code> 的超球面染色偏置与排名反转</h3>
 <p><strong>第一步：几何直觉</strong>。评测零样本语音克隆时，人们用说话人验证编码器（如 WavLM-Large TDNN 或 ECAPA-TDNN）把生成语音与提示语音映射为单位超球面上的向量，以余弦内积度量音色相似度。如果把参考提示音先送进待测模型自己的神经编解码器压缩再还原，再和生成语音比对（即 <code>SIM-r</code>），两段音频就共同携带了该编解码器的“电子味”染色特征——即使编解码器把原说话人音色毁掉了一大半，仅靠共同的失真底色也能刷出极高的虚假相似度。</p>
 <p><strong>第二步：极小手算玩具例</strong>（严格对应实验 <code>E13-06</code>）。设单位超球面中存在三个相互正交的单位方向：真实说话人方向 $\mathbf{u}_s$、待合成新句子内容/韵律方向 $\mathbf{v}_1$、以及编解码器特有的频谱染色方向 $\mathbf{c}$。原始提示音嵌入 $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}_s$；经编解码器重合成的提示音与生成的目标句嵌入分别建模为：</p>
@@ -760,7 +760,7 @@ $$</p>
 <tr>
 <td><strong>VoxCPM2（48 kHz）</strong></td>
 <td>开源 2.0B</td>
-<td>无词元连续 DiT-AR</td>
+<td>无 token 连续 DiT-AR</td>
 <td style="text-align: right;">1.84</td>
 <td style="text-align: right;">0.753</td>
 <td style="text-align: right;">0.97</td>
@@ -1373,7 +1373,7 @@ $$</p>
 <td><code>NVIDIA/NeMo</code>（<strong>已纠偏</strong>）</td>
 <td>Apache-2.0</td>
 <td><strong>代际精细分裂</strong>：<code>Parakeet-TDT v2/v3</code>、<code>Canary-1B v2</code>、<strong><code>Canary-Qwen-2.5B</code></strong> 与 <strong><code>Streaming Sortformer v2</code></strong> 均为 <strong>CC-BY-4.0</strong>，<strong><code>v2.1</code></strong> 为 <strong>NVIDIA Open Model License</strong>；仅早期离线 <code>Sortformer v1</code> 与 <code>Canary v1</code> 为 CC-BY-NC-4.0</td>
-<td>商用转写与流式日志均可选用 v2/v2.1 洁净检查点，勿误用 v1 旧版</td>
+<td>商用转写与流式日志均可选用 v2/v2.1 洁净 checkpoint，勿误用 v1 旧版</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong>L05</strong></td>
@@ -1526,7 +1526,7 @@ $$</p>
 </table></div>
 <figure id="fig-68" class="book-figure"><a class="figure-original" href="../figures/fig68_ch13_license_4layer_risk.png" title="点击查看原尺寸图"><img alt="图68 开源音频栈四层许可合规风险矩阵与阻断路径" src="../figures/fig68_ch13_license_4layer_risk.png" /></a><figcaption>图68 开源音频栈四层许可合规风险矩阵与阻断路径</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-68">图 68</a> 时，可对照实验 <code>E13-10</code> 与 <code>E13-11</code> 的自动化闸门审计输出。在商用 Pipecat 栈测试中（<code>E13-10</code>），8 组常见开源搭配有 <strong>5 组被四层闸门精确拦截（<code>BLOCK</code>）</strong>：<code>Qwen2.5-Omni-3B</code>、<code>F5-TTS</code>、Pipecat 中错用的 <code>livekit-turn-detector</code>、<code>LivePortrait</code> 与 <code>Parakeet + Sortformer</code>。</p>
-<p>需注意，<code>E13-10</code> 中被拦截的 <code>Sortformer</code> 对应早期离线 v1 非商用检查点，若升级为 <code>L04</code> 纠偏后的 <code>Streaming Sortformer v2/v2.1</code> 则可商用放行；同期测试中，<code>Qwen2.5-Omni-7B</code>、<code>Qwen3-TTS-12Hz + AudioSeal</code> 与 <code>smart-turn-v3 + silero-vad</code> 3 组顺利通过。</p>
+<p>需注意，<code>E13-10</code> 中被拦截的 <code>Sortformer</code> 对应早期离线 v1 非商用 checkpoint，若升级为 <code>L04</code> 纠偏后的 <code>Streaming Sortformer v2/v2.1</code> 则可商用放行；同期测试中，<code>Qwen2.5-Omni-7B</code>、<code>Qwen3-TTS-12Hz + AudioSeal</code> 与 <code>smart-turn-v3 + silero-vad</code> 3 组顺利通过。</p>
 <p>而在策略边界扫描（<code>E13-11</code>）中，同一款 <code>LTX-2</code> 在年营收 300 万美元时为 <code>WARN</code>，跨过 1,000 万美元后立即转为 <code>BLOCK</code>；同一款 <code>livekit-turn-detector</code> 切回 LiveKit 框架则从 <code>BLOCK</code> 放宽为框架绑定 <code>WARN</code>。把这类规则写进 CI 准入脚本，远比上线前夕临时翻法务邮件可靠。</p>
 <hr />
 <h2 id="sec-13-6">13.6 硬约束帕累托选型树与四大真实工程场景验收</h2>
@@ -1559,7 +1559,7 @@ $$</p>
 <td>串行延迟高；打断预合成浪费再增 15%～35%</td>
 </tr>
 <tr>
-<td><strong>按词元/按量原生 S2S</strong></td>
+<td><strong>按 token/按量原生 S2S</strong></td>
 <td><code>gemini-4-live</code> <code>~0.023</code>；<code>gemini-3.8-live</code> <code>0.0423</code>；<code>Nova 2 / 2.5 Sonic</code> <code>0.025～0.042</code>（2.5 扩至 256K）</td>
 <td>Live API 无前缀缓存，长通话须开滑窗压缩</td>
 </tr>
@@ -1839,7 +1839,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_streaming-serving-edge.html">← 第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d725e32e762e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
     </footer>
   </main>
 </div>
