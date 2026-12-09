@@ -31,7 +31,7 @@ Industrial curation funnels and deduplication algorithms belong to [**Chapter 10
 1. **TTS-Revoiced Text Contamination ("blind-audio high score" illusion)**: Reading text sets like MMLU, TriviaQA, or BBH through TTS (`VoiceBench`, `OpenAudioBench`, `Big-Bench Audio`, `VoxEval`) lets LLM backbones score high via pure text recall. *Audit action*: Run paired "text-only vs. native-audio" ablations to verify true acoustic gain.
 2. **Train-Test Acoustic Overlap**: Classic test sets (`LibriSpeech`, `VoxPopuli`, `GigaSpeech`, `AMI`) frequently overlap million-hour aggregators such as `YODAS v3` (`2609.29448`), `Granary` (`2505.13404`), and `Common Voice v25.0` (`1912.06670`). *Audit action*: Run Chapter 10a's discrete-token MinHash and acoustic-fingerprint collision checks prior to ingestion.
 3. **External Link Rot & Surviving-Split Drift**: Benchmarks tied to external video links (`AudioSet`, `AudioCaps`, `VGGSound`, `WorldSense`, `VoxConverse`) decay `15%–25%+` over time, silently shifting test sets across years. *Audit action*: Report exact surviving count $N$ and re-run baselines on one frozen local snapshot.
-4. **Composite Split & Non-Commercial Inheritance Taint**: Single repositories routinely mix commercial and NC shards—such as clean `Emilia-YODAS` (CC-BY-4.0) vs. original `Emilia` / `Emilia2` (CC-BY-NC), `People's Speech` (CC-BY-SA mix), `WavCaps` (BBC SFX NC), `LibriMix` (WHAM! NC), and `AudioSkills-XL` (OneWay NC). *Audit action*: Enforce shard-level allowlists separating `Emilia-YODAS` and `DuplexChat` (415k h CC-BY-4.0) from gated/NC corpora.
+4. **Composite Split & Non-Commercial Inheritance Taint**: Single repositories routinely mix commercial and NC shards—such as clean `Emilia-YODAS` (CC-BY-4.0) vs. original `Emilia` / `Emilia2` (CC-BY-NC), `People's Speech` (CC-BY-SA mix), `DuplexChat` (MIT metadata pointers only; no podcast audio redistributed), `WavCaps` (BBC SFX NC), `LibriMix` (WHAM! NC), and `AudioSkills-XL` (OneWay NC). *Audit action*: Enforce shard-level allowlists separating `Emilia-YODAS` from unredistributed-audio and gated/NC corpora.
 5. **Acoustic Register & Demographic Blindness**: Testing only clean studio healthy adult English (`LibriSpeech test-clean`, `LJSpeech`) conceals real noise, barge-in overlap, accents, dysarthria (`SAP`), and cross-species shifts (`BirdSet`). *Audit action*: Mandate dual-track "clean sanity + in-the-wild noisy/accented" splits (`URGENT24`, `HumDial-FDBench`).
 
 Condense these five risks into a three-column intake checklist (all 88 corpus details in [`HB-06 §1A`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
@@ -129,7 +129,7 @@ Dividing instead by window duration $D_{\mathrm{win}}$ fabricates a deflated $\m
 
 Its true $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{1.1375} > 1$ guarantees playback stalls, yet window-normalized $\mathrm{RTF}_{\mathrm{win}} = 0.2844$ displays a deceptive false pass. By contrast, Meta **T-Mimi** (`arXiv:2601.20094`) decodes a strictly causal 80 ms block on a mobile CPU in 4.4 ms, delivering a genuine $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.055}$.
 
-**Red Line 4: Mandatory artifact-probe release gate**. For speech enhancement, quantization, or ultra-low-bitrate codecs, watching WER or translation scores alone misses severe perceptual damage (see Chapter 12 §12.3.2 & §12.3.4). Geng et al. (`arXiv:2609.26823`) showed 6-bit mixed-precision PTQ on Qwen2-Audio *raised* FLEURS translation by `+2.36 chrF` while significantly degrading RAVDESS speaker-independent emotion accuracy by **`-3.91 pp`** ($p = 0.0148$), worsening to **`~ -10 pp`** at 4-bit.
+**Red Line 4: Mandatory artifact-probe release gate**. For speech enhancement, quantization, or ultra-low-bitrate codecs, watching WER or translation scores alone misses severe perceptual damage (see Chapter 12 §12.3.2 & §12.3.4). Geng et al. (`arXiv:2609.26823v2`) showed 6-bit mixed-precision PTQ on Qwen2-Audio leaves FLEURS translation virtually unchanged (`-0.13 chrF`, 95% CI `[-0.41, 0.10]` including zero) while significantly degrading RAVDESS speaker-independent emotion accuracy from `70.12%` to `66.41%` (**`-3.71 pp`**, `[-6.05, -1.37]`, $p = 0.0148$; 7-bit gives `-0.05 chrF` and `-1.17 pp`).
 
 > **🎧 Hear Red Line 4 Yourself (Direct Cross-Link to Chapter 12 Probe Audios)**: Why does "unchanged WER" not prove "unharmed audio"? Listen to Chapter 12's two counterexamples—[Full-INT4 Vocoder Metallic Buzz](../codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav) (vs. [FP32 Clean Reference](../codes/chapters/ch12/audio/ch12_ref_fp32_speech.wav)) and [Encoder W4A4 Smeared Fricatives](../codes/chapters/ch12/audio/ch12_encoder_w4a4_fricative_degraded.wav) (vs. [Safe W4A8](../codes/chapters/ch12/audio/ch12_encoder_w4a8_fricative_clean.wav))—to lock in instant auditory intuition.
 
@@ -336,7 +336,7 @@ Let us dissect the **Open ASR Leaderboard** as a complete worked example of the 
 |---|---:|---:|---:|---:|---|
 | **Cohere Transcribe 2** (2.0B / Nano) | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0; 2026 noisy-speech leader |
 | **IBM Granite 5.0 TurboCTC** (470M) | N/A | 7.41 (EN-v1) | 11.79 | 13,715 / **21,435** | Apache-2.0 (`2609.20104`); ultra-fast NAR |
-| **Qwen3-ASR-1.7B** (AuT+LLM) | **5.59** | 6.15 | 9.93 | 836 (0.6B `2,000×`) | Apache-2.0; 30 langs + 22 ZH dialects |
+| **Qwen3-ASR-1.7B** (AuT+LLM) | **5.59** | 6.15 | 9.93 | 836 (0.6B `2,000×` @ conc 128) | Apache-2.0; 30 langs + 22 ZH dialects |
 | **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | 418 | **CC-BY-4.0**; Legacy 8-set accuracy anchor |
 | **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 3,386 / **14,320** | **CC-BY-4.0**; high-throughput speed anchor |
 | **OpenAI Whisper-large-v3** (Baseline) | 7.44 | 8.24 | 13.73 | 146 / 471 | MIT; classic 99-lang reference baseline |
@@ -345,7 +345,7 @@ Let us dissect the **Open ASR Leaderboard** as a complete worked example of the 
 
 1. **Check the baseline's cross-suite shift**: Identical `Whisper-large-v3` rises from `7.44%` (Legacy 8-set) to `8.24%` (2026 9-set, `+0.80 pp`) because `URGENT24` noise scores `13.73%`. Never subtract 8-set `5.63%` from 9-set `4.97%` across columns.
 2. **Respect `N/A` cells**: `N/A` means unmeasured under that split—compare only within matching columns (e.g., 9-set `Cohere 4.97%`, `Qwen3-ASR 6.15%`, and `Whisper-v3 8.24%`).
-3. **Trace the 2D speed-accuracy Pareto frontier**: On Legacy 8-set, `Qwen3-ASR-1.7B` (`5.59%`), `Canary-Qwen-2.5B` (`5.63%, 418×`), and `Parakeet-TDT v2` (`6.05%, 3,386×`) are mutually non-dominated; on 2026 9-set, `Cohere Transcribe 2` and `Granite 5.0 TurboCTC` push the noisy-speed frontier outward.
+3. **Trace the 2D speed-accuracy Pareto frontier**: On Legacy 8-set (matched single-H200 RTFx), `Qwen3-ASR-1.7B` (`5.59%, 836×`) strictly dominates `Canary-Qwen-2.5B` (`5.63%, 418×`) and forms the 2D non-dominated frontier alongside `Parakeet-TDT v2` (`6.05%, 3,386×`); on 2026 9-set, `Cohere Transcribe 2` and `Granite 5.0 TurboCTC` push the noisy-speed frontier outward.
 4. **Check dedicated Mandarin splits separately**: English Open ASR never substitutes for Mandarin evaluation—in `Qwen3-ASR` Table 3, AISHELL-2 (`2.71%`) and SpeechIO (`2.88%`) decisively beat `Whisper-v3` (`5.06% / 7.56%`), alongside 4-set Mandarin anchor **`FireRedASR2S`** (`2.89%` mean CER, `2603.10420`; full breakdown in [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)).
 
 <a name="sec-13-4-2"></a>
@@ -393,7 +393,7 @@ Focused on **MMAU** (original vs. `v05.15.25` shifts `5–6 pp`), **MMAU-Pro** (
 | **Gemini 3.1 Pro** (Closed API) | `81.1` | **`72.2`** | **`83.7`** | `88.9` | Closed deep-reasoning leader |
 | **Step-Audio-R1.5** (Closed 32B) | `77.9` | N/A | N/A | N/A | `2604.25719`; MMSU **`79.03`**; Big Bench Audio **`98.30`** |
 | **Fun-Audio-Chat-30B-A3B** (Open MoE) | **`77.9`** | `59.9` | N/A | `85.6` | **Apache-2.0** (`2512.20156`) |
-| **Qwen3-Omni-30B-A3B-Thinking** (Open) | `77.6` (`v05`) | N/A | **`66.4`** | **`89.5`** | **Apache-2.0** open omni anchor (MMAU-Pro reported for Instruct only; Thinking not reported) |
+| **Qwen3-Omni-30B-A3B-Thinking** (Open) | `75.4` (Inst `77.5`) | N/A (Inst `62.9`) | **`66.4`** | **`88.8`** (Inst `85.5`) | **Apache-2.0** open anchor (closed Flash reports `77.6 / 89.5`) |
 | **Qwen2.5-Omni-7B** (Open Baseline) | `65.6` (`v05` `71+`) | `52.2` | `56.7` | `74.1` | **Apache-2.0** (3B is `L01` NC) |
 
 <a name="sec-13-4-5"></a>
@@ -423,7 +423,7 @@ The 5-column table below anchors tri-modal AV leaders (**Video-MME** always tags
 | **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | `Qwen3.8-Omni-Flash` hits Daily-Omni `85.10` |
 | **Gemini 3.1 / 3 Pro** (Closed) | **`65.5`** | `82.79` | **`88.6`** (3 Pro `w/o sub`) | Native audiovisual closed leader |
 | **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | `83.22` (Short `w/ audio`) | Cost-effective 9B on-device duplex anchor |
-| **Qwen3-Omni-30B-A3B** (Open) | `54.1` | `73.60` (Think) | `70.5` (`w/o sub`) | Apache-2.0 cloud open omni workhorse |
+| **Qwen3-Omni-30B-A3B** (Open) | `54.1` (Inst `54.0`) | `73.60` (Inst `71.85`) | N/A (Think; Inst `70.5` `w/o sub`) | Apache-2.0 cloud open omni workhorse |
 | **LongCat-Flash-Omni** (560B/27B) | **`60.89`** | N/A | `78.2` (`w/ audio`) | OmniBench `61.38` open frontier |
 
 **Separating hour-scale retrieval from multi-turn spoken memory**: Hour-scale unedited audio uses **`BLAB`**, **`AudioMarathon`**, and **`VoiceGiraffe`** (123 recordings averaging `55.2 min` for single-clip multi-hop QA), whereas genuine multi-turn spoken memory and instruction tracking belong to **`Audio MultiChallenge`** (`2512.14865`, 452 dialogues / 1,712 rubrics).
@@ -445,8 +445,8 @@ Four columns condense V2A foley, full-song music, separation/enhancement, and ve
 
 Read **Figure 67** with one unified visual rule—**all four panels place better models toward the upper-right (`↗ Upper-right is better`)**:
 
-1. **Top-left `(a)` Open ASR 8-set frontier**: Log RTFx increases rightward and inverted WER improves upward. `Canary-Qwen-2.5B` (`5.63%, 418×`) and `Parakeet-TDT-0.6B v2` (`6.05%, 3,386×`) trace the speed-accuracy curve, red dotted line marks accuracy leader `Qwen3-ASR-1.7B` (`5.59%, 2,000×`), far ahead of bottom-left `Whisper-large-v3` (`7.44%, 146×`).
-2. **Top-right `(b)` Audio understanding & spoken interaction**: `MMAU` (x) vs. `VoiceBench` (y). Closed `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro` lead top-right; notice the **open green ring (overlapping marker)**—open **`Qwen3-Omni-30B-A3B-Thinking`** encircles `Gemini 2.5 Pro`'s diamond, proving open MoE matches the prior closed flagship.
+1. **Top-left `(a)` Open ASR 8-set frontier**: Log RTFx increases rightward and inverted WER improves upward. Under matched single-H200 Open ASR RTFx, accuracy leader `Qwen3-ASR-1.7B` (`5.59%, 836×`) strictly dominates `Canary-Qwen-2.5B` (`5.63%, 418×`) and forms the speed-accuracy Pareto frontier with `Parakeet-TDT-0.6B v2` (`6.05%, 3,386×`)—note that the `2,000×` figure in `arXiv:2601.21337` belongs to `Qwen3-ASR-0.6B` offline throughput at concurrency 128 rather than `1.7B` single-GPU RTFx—far ahead of bottom-left `Whisper-large-v3` (`7.44%, 146×`).
+2. **Top-right `(b)` Audio understanding & spoken interaction**: `MMAU` (x) vs. `VoiceBench` (y). Closed `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro` lead top-right; open **`Qwen3-Omni-30B-A3B-Thinking`** reaches `88.8` on `VoiceBench` right beside closed `Gemini 2.5 Pro` (`89.6`), pairing with `Instruct` (`77.5%, 85.5`) across perception vs. reasoning (closed `Flash` reports `77.6% / 89.5`).
 3. **Bottom-left `(c)` `Seed-TTS-Eval` zero-shot cloning**: Both axes invert so lower error sits upper-right. Notice the starred **`Human`** reference and green arrow (`★ Open zero-shot cloning beats human baseline!`), led top-right by Apache-2.0 `Qwen3-TTS-12Hz-1.7B` and `CosyVoice 3`.
 4. **Bottom-right `(d)` Neural audio codec bitrate-fidelity frontier**: **Discrete bitrate is reversed (`6.0 → 0.6 kbps`, right = lower bandwidth)** so all four panels share `↗ Upper-right is better`! Red dotted `Mimi (6/8/16-cb)` traces matched scaling, `Qwen-TTS-Tokenizer-12Hz (16-cb)` and Matrix 3's `MOSS-Audio-Tokenizer` lead causal streaming, while blue squares (`DualCodec`, `BigCodec`, `X-Codec2`) mark non-causal offline compression extremes.
 
@@ -544,7 +544,7 @@ $$
 |---|---|---:|---:|---|
 | `GPT-4o-Transcribe` | **Failed gate** (cloud violates on-prem) | 5.80% | 500× | **Pruned in Stage 1 (infeasible)** |
 | `Whisper-large-v3` | Pass (on-prem + MIT) | 7.44% | 146× | **Pruned in Stage 2** (dominated by `Parakeet-v2`) |
-| **`Qwen3-ASR-1.7B`** | Pass (on-prem + Apache-2.0) | **5.59%** | 320× | **Kept on Frontier $\mathcal{P}^*$** (best accuracy) |
+| **`Qwen3-ASR-1.7B`** | Pass (on-prem + Apache-2.0) | **5.59%** | 836× | **Kept on Frontier $\mathcal{P}^*$** (best accuracy) |
 | **`Parakeet-TDT-0.6B v2`** | Pass (on-prem + CC-BY-4.0) | 6.05% | **3,386×** | **Kept on Frontier $\mathcal{P}^*$** (best throughput) |
 
 ![Figure 129: Open-Source Speech & Omni Selection Decision Tree (Hard Filters → Yes/No Decisions)](../figures_en/fig129_concept_selection_decision_tree.png)
@@ -564,8 +564,8 @@ Before comparing scenarios, anchor December 2026 unit economics on a standard 5-
 | Cost Tier (2026-12 Matched Anchor) | Representative Stacks & Cost (USD/min) | Key Selection Boundary |
 |---|---|---|
 | **Cascaded Voice Stacks** | Budget WebRTC `0.016–0.020`; Standard SIP/PSTN `0.035–0.046` | High serial latency; barge-in over-synthesis adds 15%–35% |
-| **Token-Billed Native S2S** | `gemini-4-live` `~0.023`; `gemini-3.8-live` `0.0423`; `Nova 2/2.5 Sonic` `0.025–0.042` | No prefix cache on Live API; enable sliding compression |
-| **Flagship Realtime APIs** | `gpt-live-1.1` active `0.050`/idle `0.020`; `gpt-realtime-2.1` cached `0.043–0.110` / busted `0.152+` | Prefix mutations trigger $O(K^2)$ rebilling spikes (`3.5×–8×`) |
+| **Token-Billed Native S2S** | `gemini-4-live` / `3.8-live` slide `~0.029`, raw `0.0423` (1-turn floor `~0.023`); `Nova 2/2.5 Sonic` `0.025–0.042` | No prefix cache on Live API; enable sliding compression |
+| **Flagship Realtime APIs** | `gpt-live-1.1` cached all-in `~0.058` (`0.050` front + backend tokens; `0.020` paused idle); `gpt-realtime-2.1` cached `0.043–0.110` / busted `0.152+` | Prefix mutations trigger $O(K^2)$ rebilling spikes (`3.5×–8×`) |
 | **Self-Hosted GPU (H100)** | `vLLM-Omni` FP8 compute `0.0033–0.0048` (`~0.006` w/ transport); `PersonaPlex-7B` `0.033–0.042` | Including MLOps staffing requires **278K–1.071M min/mo** break-even |
 
 Combining Figure 129 with our hard-constraint Pareto solver (`E13-12`, `E13-13`) summarizes all four real-world scenarios side by side:
@@ -575,7 +575,7 @@ Combining Figure 129 with our hard-constraint Pareto solver (`E13-12`, `E13-13`)
 | **A. Low-Latency Support Agent** (`E13-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70\%$ | Prunes busted `gpt-realtime-2.1`, PSTN cascade, NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **Self-hosted FP8 `vLLM-Omni`** (high vol) | FDB v3 + $\tau^3$-Voice + JSON schema + dual-channel judge |
 | **B. Offline Smartphone Edge** (`E13-12` S2) | Commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$ | Prunes cloud APIs, 6.5 GiB `MiniCPM-o 4.5`, NC `Qwen2.5-3B` | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | Thermal-throttle soak test + `T-Mimi` tail-FP32 check |
 | **C. Commercial Multilingual Dubbing TTS** (`E13-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`97 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.66%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
-| **D. Private Enterprise Meeting ASR** (`E13-13` S4) | On-prem, commercial-clean, Open ASR WER $\le 7.50\%$ | Prunes cloud `GPT-4o`, legacy `Sortformer v1`; dominates `Whisper-v3` | **`Qwen3-ASR-1.7B`** / **`Canary-Qwen-2.5B`** / **`Parakeet-TDT v2`** + `Sortformer v2/v2.1` or `pyannote` | MeetEval **`cpWER`** + ZH-EN **`MER`** + voiceprint consent |
+| **D. Private Enterprise Meeting ASR** (`E13-13` S4) | On-prem, commercial-clean, Open ASR WER $\le 7.50\%$ | Prunes cloud `GPT-4o`, legacy `Sortformer v1`; dominates `Canary-Qwen-2.5B`, `Whisper-v3` | **`Qwen3-ASR-1.7B`** / **`Parakeet-TDT v2`** + `Sortformer v2/v2.1` or `pyannote` | MeetEval **`cpWER`** + ZH-EN **`MER`** + voiceprint consent |
 
 > Note: In Scenario C, a 48 kHz continuous flow-matching candidate enters the frontier only when a fourth explicit objective—"native 48 kHz broadcast bandwidth"—is added (Chapter 15); EU/CN commercial distribution must append pure-MIT **`AudioSeal`** watermarking for EU AI Act Article 50 and GB 45438-2025 (Chapter 16). In Scenario D, shipping `pyannote-audio` (`3.1` MIT / `community-1` CC-BY-4.0) requires CI `HF_TOKEN` management and BIPA / GDPR Article 9 compliance.
 
@@ -1073,7 +1073,7 @@ Using §13.5 rules (verifiable via `chapter13_experiments.py`), test how verdict
 
 Apply Eq. `(13-10)` to six candidates each in S1 and S2 (first apply hard gates, then prune dominated options, then list frontier $\mathcal{P}^*$; check via `chapter13_experiments.py`):
 
-- **Scenario S1**: Hard gates: commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$. Candidates: ① `gemini-4-live` (com, 390 ms, 0.023, 79.6); ② `gpt-live-1.1` (com, 320 ms, 0.050, 81.7); ③ `gpt-realtime-2.1-uncached` (com, 340 ms, 0.152, 76.0); ④ `SelfHost-vLLM-Omni-FP8` (com, 234 ms, 0.006, 74.0); ⑤ `Cascaded-PSTN` (com, 580 ms, 0.040, 78.0); ⑥ `Freeze-Omni-Local` (NC, 280 ms, 0.010, 68.0).
+- **Scenario S1**: Hard gates: commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$. Candidates (matched 10-turn basis): ① `gemini-4-live` (com, 390 ms, 0.029, 79.6); ② `gpt-live-1.1` (com, 320 ms, 0.058, 81.7); ③ `gpt-realtime-2.1-uncached` (com, 340 ms, 0.152, 76.0); ④ `SelfHost-vLLM-Omni-FP8` (com, 234 ms, 0.006, 74.0); ⑤ `Cascaded-PSTN` (com, 580 ms, 0.040, 78.0); ⑥ `Freeze-Omni-Local` (NC, 280 ms, 0.010, 68.0).
 - **Scenario S2**: Hard gates: commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$; optimize RAM $\downarrow$, chunk $\downarrow$, quality $\uparrow$. Candidates: ① `Gemma-3n-E2B-LiteRT` (com/off, 2.0 GiB, 49 ms, 82); ② `Gemma-4-Edge-INT4` (com/off, 2.6 GiB, 55 ms, 86); ③ `Sherpa-Parakeet+Kokoro82M` (com/off, 0.9 GiB, 28 ms, 78); ④ `MiniCPM-o-4.5-Q4` (com/off, 6.5 GiB, 85 ms, 89); ⑤ `Qwen2.5-Omni-3B-Mobile` (NC/off, 2.4 GiB, 60 ms, 80); ⑥ `Cloud-Gemini-Live` (com/cloud, 0.1 GiB, 390 ms, 92).
 
 <details>
@@ -1101,12 +1101,12 @@ Apply Eq. `(13-10)` to six candidates each in S1 and S2 (first apply hard gates,
 Apply Eq. `(13-10)` to six candidates each in S3 and S4, distinguishing Stage-1 rejections, Stage-2 dominated candidates, and exact frontier $\mathcal{P}^*$ (check via `chapter13_experiments.py`):
 
 - **Scenario S3**: Hard gates: commercial-clean, EN WER $\le 2.20\%$, ZH CER $\le 1.30\%$; optimize EN $\downarrow$, ZH $\downarrow$, TTFA $\downarrow$. Candidates: ① `Qwen3-TTS-12Hz-1.7B` (com, 1.24%, 0.77%, 97 ms); ② `CosyVoice-3-RL` (com, 1.45%, 0.71%, 150 ms); ③ `48 kHz continuous flow-matching candidate` (com, 1.84%, 0.97%, 180 ms); ④ `F5-TTS-Emilia` (NC, 1.83%, 1.56%, 320 ms); ⑤ `Voxtral-4B-TTS` (NC, 1.60%, 1.10%, 140 ms); ⑥ `CosyVoice-2` (com, 2.57%, 1.45%, 150 ms).
-- **Scenario S4**: Hard gates: commercial-clean, on-prem, Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① `Qwen3-ASR-1.7B+Pyannote-MIT` (com/loc, 5.59%, 320×); ② `Canary-Qwen-2.5B+Pyannote-MIT` (com/loc, 5.63%, 418.28×); ③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT` (com/loc, 6.05%, 3386.02×); ④ `Whisper-large-v3+Pyannote-MIT` (com/loc, 7.44%, 145.51×); ⑤ `Parakeet-v2+Sortformer-NC` (NC/loc, 6.05%, 2800×); ⑥ `GPT-4o-Transcribe-Cloud` (com/cloud, 5.80%, 500×).
+- **Scenario S4**: Hard gates: commercial-clean, on-prem, Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① `Qwen3-ASR-1.7B+Pyannote-MIT` (com/loc, 5.59%, 836×); ② `Canary-Qwen-2.5B+Pyannote-MIT` (com/loc, 5.63%, 418.28×); ③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT` (com/loc, 6.05%, 3386.02×); ④ `Whisper-large-v3+Pyannote-MIT` (com/loc, 7.44%, 145.51×); ⑤ `Parakeet-v2+Sortformer-NC` (NC/loc, 6.05%, 2800×); ⑥ `GPT-4o-Transcribe-Cloud` (com/cloud, 5.80%, 500×).
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
-1. Practice **Stage-2 dominance elimination**: feasible candidates can still lose on *every* objective to another feasible option (inspect candidate ③ in S3 and candidate ④ in S4).
+1. Practice **Stage-2 dominance elimination**: feasible candidates can still lose on *every* objective to another feasible option (inspect candidate ③ in S3 and candidates ② and ④ in S4).
 2. **Common Pitfall**: Treating every feasible candidate as Pareto-optimal without checking pairwise dominance.
 
 </details>
@@ -1115,7 +1115,7 @@ Apply Eq. `(13-10)` to six candidates each in S3 and S4, distinguishing Stage-1 
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
 - **Scenario S3**: Stage 1 prunes **`3` options** (`F5-TTS-Emilia` and `Voxtral-4B-TTS` NC; `CosyVoice-2` exceeds both error caps). Among the 3 feasible options, the 48 kHz continuous candidate (`1.84%, 0.97%, 180 ms`) is strictly dominated on all three axes by `Qwen3-TTS-12Hz-1.7B` and `CosyVoice-3-RL`, leaving **`Qwen3-TTS-12Hz-1.7B` and `CosyVoice-3-RL`** on the 3D frontier (the 48 kHz option joins only if native 48 kHz bandwidth is added explicitly as objective 4).
-- **Scenario S4**: Stage 1 prunes **`2` options** (`Sortformer-NC` and cloud `GPT-4o`). Among the 4 feasible options, `Whisper-large-v3` (`7.44%, 145.51×`) is strictly dominated in both WER and RTFx, leaving **`Qwen3-ASR-1.7B`, `Canary-Qwen-2.5B`, and `Parakeet-TDT-0.6B-v2`** (with MIT Pyannote) on $\mathcal{P}^*$.
+- **Scenario S4**: Stage 1 prunes **`2` options** (`Sortformer-NC` and cloud `GPT-4o`). Among the 4 feasible options, unifying `Qwen3-ASR-1.7B` (`5.59%, 836×`) to matched single-H200 Open ASR RTFx means it strictly dominates `Canary-Qwen-2.5B` (`5.63%, 418.28×`) in both WER and RTFx, while all three strictly dominate `Whisper-large-v3` (`7.44%, 145.51×`), pruning **`2` options** in Stage 2 and leaving **`Qwen3-ASR-1.7B` and `Parakeet-TDT-0.6B-v2`** (with MIT Pyannote) on $\mathcal{P}^*$.
 
 **Engineering Takeaway**: Objective vectors govern frontier membership explicitly; new product specs (such as 48 kHz audio) should extend $\mathbf{f}$ transparently rather than hiding inside opaque scalar weights.
 

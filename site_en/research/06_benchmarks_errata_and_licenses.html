@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -584,7 +584,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><code>D21</code> / <code>D40</code></td>
-<td style="text-align: left;"><strong>Emilia-YODAS</strong> (114k h CC-BY-4.0, isolate original) &amp; <strong>DuplexChat</strong> (415k h dual-track CC-BY-4.0)</td>
+<td style="text-align: left;"><strong>Emilia-YODAS</strong> (114k h CC-BY-4.0, isolate original) &amp; <strong>DuplexChat</strong> (415k h MIT manifest, no audio redistributed)</td>
 <td style="text-align: left;"><code>B10</code> / <code>B38</code></td>
 <td style="text-align: left;"><strong>Audio MultiChallenge</strong> (multi-turn spoken memory) &amp; <strong>Full-Duplex-Bench v3</strong> (barge-in + tools)</td>
 </tr>
@@ -1010,9 +1010,9 @@ window.MathJax = {
 <td style="text-align: left;"><strong>DuplexChat</strong></td>
 <td style="text-align: left;"><code>arXiv:2607.04941</code> (Univ. Tokyo / AIST)</td>
 <td style="text-align: left;"><strong>415,357 h</strong> (282k EN + 132k JA); EN, JA</td>
-<td style="text-align: left;">Speaker-separated &amp; restored dual-track podcast dialogues for full-duplex pre-training</td>
-<td style="text-align: left;"><strong>CC-BY-4.0 (commercial OK w/ attribution)</strong></td>
-<td style="text-align: left;">200x larger than Fisher; minor residual separation bleed can leak crosstalk</td>
+<td style="text-align: left;">Speaker-separated dual-track podcast timestamp manifests for full-duplex pre-training</td>
+<td style="text-align: left;"><strong>Timestamp manifest MIT (no audio redistributed; verify per-podcast rights)</strong></td>
+<td style="text-align: left;">200x Fisher scale; metadata pointers only + minor residual bleed</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D41</strong></td>
@@ -2477,12 +2477,12 @@ window.MathJax = {
 <td style="text-align: left;"><strong>1. OpenAI</strong></td>
 <td style="text-align: left;"><strong>GPT-4o System Card</strong> (<code>arXiv:2410.21276</code>); <strong><code>gpt-realtime-2.1</code></strong> (2026-07-06); <strong><code>gpt-live-1.1</code> &amp; <code>Quip</code></strong> (2026-11-19)</td>
 <td style="text-align: left;"><strong>GPT-4o</strong> established native E2E audio/vision/text transformers and four audio safety pillars: unauthorized voice-cloning defense (preset voices + streaming output voice-checker), speaker-ID refusal (except canonical historical speeches like Gettysburg Address), ungrounded trait-attribution refusal, copyrighted singing/music blocking, and Preparedness evaluation. Late-2026 splits into two routes: <strong>Route 1</strong> monolithic 128K S2S (<code>gpt-realtime-2.1</code>, Remote MCP, <code>reasoning.effort</code>); <strong>Route 2</strong> decoupled full-duplex voice frontend (<code>gpt-live-1.1</code> + pluggable <code>GPT-6 Astra</code> backend, WebRTC Standby <code>session.idle_timeout_s</code> 5–60 s, split safety)</td>
-<td style="text-align: left;"><code>gpt-realtime-2.1</code> bills tokens (<code>$32</code> in / <strong><code>$0.40</code> cached in</strong> / <code>$64</code> out per 1M audio tokens; <code>-mini</code>: <code>$10/$0.30/$20</code>); <code>gpt-live-1.1</code> bills session minutes (<strong><code>$0.05/min</code> active / <code>$0.02/min</code> standby</strong>); <code>gpt-live-1</code> hits <strong>81.7%</strong> on $\tau^3$-Voice; <code>GPT-Realtime</code> reaches <strong>0.600</strong> Pass@1 on FDB v3</td>
+<td style="text-align: left;"><code>gpt-realtime-2.1</code> bills tokens (<code>$32</code> in / <strong><code>$0.40</code> cached in</strong> / <code>$64</code> out per 1M audio tokens; <code>-mini</code>: <code>$10/$0.30/$20</code>); <code>gpt-live-1.1</code> uses two-tier billing: <strong><code>$0.05/min</code> active voice frontend</strong> (<code>$0.02/min</code> paused standby only) <strong>plus separate backend LLM token billing</strong> (<strong><code>~$0.058/min</code></strong> cached 10-turn all-in); <code>gpt-live-1</code> hits <strong>81.7%</strong> on $\tau^3$-Voice; <code>GPT-Realtime</code> reaches <strong>0.600</strong> Pass@1 on FDB v3</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Google DeepMind</strong></td>
 <td style="text-align: left;"><strong>Gemini 1.5</strong> (<code>2403.05530</code>); <strong>Gemini 2.5</strong> (<code>2507.06261</code>); <strong><code>gemini-3.8-live</code></strong> (2026-09-15); <strong><code>gemini-4-live</code></strong> (2026-12-02); Vertex Suite</td>
-<td style="text-align: left;"><strong>1.5</strong> pioneered 1M–2M sparse MoE long-context audio (11–19 h audio NIAH &gt;99%; generalist matched specialist ASR on FLEURS/CoVoST-2). <strong>2.5</strong> established LLM-native speech token output with natural-language prosody steering (~4.7 MOS, 80+ langs). <strong>3.8 Live</strong> added async background reasoning (<code>server_content.interaction_status</code>: <code>IN_PROGRESS</code>/<code>IDLE</code>), mandatory <strong><code>behavior: NON_BLOCKING</code></strong> tools, permanent <code>proactive_audio</code>, and removed 2.5's <code>enable_affective_dialog</code>. <strong>4 Live</strong> blends Gemini 3 Pro + 4 Hydrogen (128K in / 64K out), restores 4-tier <code>thinking_level</code>, and introduces <strong>Proactive Video</strong>; Vertex adds <code>Chirp 3</code>, <code>Lyria 2</code>, <code>Veo 3.1</code></td>
+<td style="text-align: left;"><strong>1.5</strong> pioneered 1M–2M sparse MoE long-context audio (11–19 h audio NIAH &gt;99%; generalist matched specialist ASR on FLEURS/CoVoST-2). <strong>2.5</strong> established LLM-native speech token output with natural-language prosody steering (~4.7 MOS, 80+ langs). <strong>3.8 Live</strong> standard mode (and <strong>4 Live</strong> default/<code>MINIMAL</code>) supports both <code>BLOCKING</code> and <code>NON_BLOCKING</code> tools with <code>INTERRUPT / WHEN_IDLE / SILENT</code> response scheduling, whereas <strong>extended-thinking</strong> (<code>3.8-live-extended-thinking</code> and <strong>4 Live</strong> <code>LOW/MEDIUM/HIGH</code>) allows <strong><code>behavior: NON_BLOCKING</code></strong> only (disabling response scheduling) and tracks <code>server_content.interaction_status</code> (<code>IN_PROGRESS</code>/<code>IDLE</code>); both keep <code>proactive_audio</code> permanently enabled and remove 2.5's <code>enable_affective_dialog</code>. <strong>4 Live</strong> blends Gemini 3 Pro + 4 Hydrogen (128K in / 64K out), restores 4-tier <code>thinking_level</code>, and introduces <strong>Proactive Video</strong>; Vertex adds <code>Chirp 3</code>, <code>Lyria 2</code>, <code>Veo 3.1</code></td>
 <td style="text-align: left;"><strong><code>gemini-4-live</code></strong> achieves <strong><code>0.39 s</code></strong> TTFA, <strong><code>79.6%</code></strong> official Tau Voice v2 (up from 65.1% on 3.8 Live), and <strong><code>~$0.023/min</code></strong> combined audio (Live API lacks context caching; use <code>contextWindowCompression</code>). <code>3.8-flash-tts</code>: <code>$9/1M</code> (<code>$18</code> from 2027); <code>-lite-tts</code>: <code>$6/1M</code> (<code>$12</code> from 2027). Lifecycle: <code>gemini-2.5-flash</code> auto-routed to <code>3.5-flash-lite</code> on 2026-12-01</td>
 </tr>
 <tr>
@@ -2537,7 +2537,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-2-2">2.2 Seven Live-Verified 2026 Frontier Quantitative Dossiers</h3>
 <ol>
-<li><strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong>: 32B parameters with <strong>closed model weights</strong> (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR degrades prosody and multi-turn immersion, shifting post-training to rubric-based generative-RM <strong>Audio RLHF</strong>. Scores <strong><code>77.97</code></strong> across 8 audio benchmarks (Big Bench Audio S2T <strong><code>98.30</code></strong>, <code>MMSU</code> <strong><code>79.03</code></strong>, <code>MMAU</code> <strong><code>77.90</code></strong>, <code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>); keep distinct from <code>Step-Audio-R1.1</code>'s Dual-Brain streaming architecture.</li>
+<li><strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong>: 32B <strong>text-output (<code>AQTA</code>)</strong> model with <strong>closed weights</strong> (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR collapses spoken understanding into rigid multiple-choice answers, shifting to rubric-based generative-RM <strong>Audio RLHF</strong> for empathetic text replies (speech-output prosody RLHF belongs to <code>StepAudio 2.5</code> <code>2605.23463</code>). Scores <strong><code>77.97</code></strong> across 8 benchmarks (Big Bench Audio S2T <strong><code>98.30</code></strong>, <code>MMSU</code> <strong><code>79.03</code></strong>, <code>MMAU</code> <strong><code>77.90</code></strong>, <code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>); keep distinct from <code>Step-Audio-R1.1</code>'s Dual-Brain streaming architecture.</li>
 <li><strong><code>Qwen3.5-Omni</code> (<code>arXiv:2604.15804</code>)</strong>: Closed-API family (<code>Plus</code>/<code>Flash</code>/<code>Light</code>; exact total parameters undisclosed). Both Thinker and Talker interleave <strong>3:1 Gated DeltaNet + Full Attention MoE</strong> layers (supporting <strong>256K</strong> AV context) with <strong>ARIA</strong> adaptive rate-interleaving alignment. Table 5 reports <code>Plus</code> at <code>MMAU</code> <strong><code>82.2%</code></strong>, <code>MMAR</code> <strong><code>80.0%</code></strong>, <code>MMSU</code> <strong><code>82.8%</code></strong>, <code>VoiceBench</code> <strong><code>93.1</code></strong>, <code>Daily-Omni</code> <strong><code>84.68%</code></strong>, and <code>Video-MME (w/ audio)</code> <strong><code>83.7%</code></strong>.</li>
 <li><strong><code>DuplexSLA</code> (<code>arXiv:2605.20755</code>)</strong>: Single ~7B LLM backbone running a <strong>160 ms shared-clock 3-channel formulation</strong> (continuous user audio, discrete assistant audio, and a $\le 10$ tokens/chunk text action channel with zero external VAD). On 2,100-case <code>DuplexSLA-Bench</code>, achieves <strong><code>85.56%</code></strong> live tool accuracy at <strong><code>0.64 s</code></strong> latency (<strong>4.3x faster</strong> than cascaded <code>2.77 s</code>) and <strong><code>98.33%</code></strong> backchannel accuracy.</li>
 <li><strong><code>AdaptDuplex</code> (<code>arXiv:2609.29217</code>)</strong>: Adds explicit duplex protocol tokens to open-weight <code>Qwen3-Omni</code>, enabling <strong>training-free runtime logit-bias control</strong> along the latency-interruption frontier. Reaches <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong> on FDB v1 interruption and <strong><code>69.6–72.9</code></strong> Final score on bilingual human <code>HumDial-FDBench</code>.</li>
@@ -2801,11 +2801,11 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B-Thinking</strong> (Open)</td>
-<td style="text-align: center;">77.6 (v05.15.25) / 66.4</td>
-<td style="text-align: center;">89.5 / —</td>
+<td style="text-align: center;">75.4 (Inst 77.5) / 66.4</td>
+<td style="text-align: center;">88.8 (Inst 85.5) / —</td>
 <td style="text-align: center;">54.1</td>
 <td style="text-align: center;">73.60</td>
-<td style="text-align: left;">Instruct: 70.5 (w/o sub); Apache-2.0</td>
+<td style="text-align: left;">Inst: MMAU-Pro 62.9, Video-MME 70.5 (w/o sub); closed Flash 77.6 / 89.5; Apache-2.0</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>MiniCPM-o 4.5 (9B)</strong> (Open)</td>
@@ -2897,20 +2897,20 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>Google <code>gemini-4-live</code></strong> (2026-12-02)</td>
 <td style="text-align: left;">WebRTC/WS</td>
-<td style="text-align: center;"><strong><code>~$0.023</code></strong></td>
-<td style="text-align: left;">0.39 s TTFA; Live API <strong>lacks context caching</strong>, so long calls need <code>contextWindowCompression</code></td>
+<td style="text-align: center;"><strong><code>$0.029–$0.0423</code></strong> (1-turn floor <code>~$0.023</code>)</td>
+<td style="text-align: left;">0.39 s TTFA; shares <code>$3/$12</code> per 1M audio token rate with <code>3.8-live</code>; lacks cache so use <code>contextWindowCompression</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Google <code>gemini-3.8-live</code> / AWS <code>Nova 2.5 Sonic</code></strong></td>
 <td style="text-align: left;">WebRTC/SIP</td>
-<td style="text-align: center;"><strong><code>$0.025–$0.042</code></strong></td>
+<td style="text-align: center;"><strong><code>$0.025–$0.0423</code></strong></td>
 <td style="text-align: left;">Audio pricing converges at <code>$3 in / $12 out</code> per 1M tokens; Nova 2.5 keeps price at 256K ctx</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-live-1.1</code></strong> (2026-11-19)</td>
 <td style="text-align: left;">WebRTC/SIP</td>
-<td style="text-align: center;"><strong><code>$0.050</code> active / <code>$0.020</code> standby</strong></td>
-<td style="text-align: left;">Flat per-minute billing removes quadratic compounding; WebRTC Standby saves idle spend</td>
+<td style="text-align: center;"><strong>Cached all-in <code>~$0.058</code></strong> (<code>$0.050</code> front + backend)</td>
+<td style="text-align: left;"><code>$0.050/min</code> covers voice frontend only (<code>$0.020</code> paused standby); delegated backend LLM tokens billed separately</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>xAI <code>Grok Voice 3.0</code></strong></td>
@@ -3550,7 +3550,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

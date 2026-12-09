@@ -372,7 +372,7 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 
 Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 12 `§12.3`):
 
-1. **Thinker backbone—audit non-lexical speech tasks**: Geng et al., ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks*** (`arXiv:2609.26823`), exposed a lexical blindspot on `Qwen2-Audio` where 6-bit quantization already hurts emotion recognition despite stable translation scores, dropping ~10 pp at 4-bit. Keep `FP8`/`INT8` as the lossless default and run paralinguistic regressions before adopting INT4.
+1. **Thinker backbone—audit non-lexical speech tasks**: Geng et al., ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks*** (`arXiv:2609.26823v2`), exposed a lexical blindspot on `Qwen2-Audio`: 6-bit and 7-bit FLEURS translation differences have 95% CIs including zero (`-0.13` and `-0.05 chrF`), yet 6-bit RAVDESS emotion accuracy drops significantly by **`-3.71 pp`** ($p = 0.0148$), and same-budget controls do not identify the selected allocation as best. Keep `FP8`/`INT8` as the lossless default and run paralinguistic regressions before adopting lower bit-widths (`E12-08`).
 2. **Audio encoder—hold `W4A8` / dynamic `INT8`**: Avoid `W4A4` or aggressive static PTQ on Conformer/Whisper encoders (`arXiv:2203.15952`, `arXiv:2511.08093`).
 3. **Codec decoder & vocoder—keep final layers FP32**: Per `T-Mimi` (`arXiv:2601.20094`), quantize early blocks to INT8 while keeping the last two transformer layers and waveform output head in FP32 to prevent all-INT4 metallic buzz.
 

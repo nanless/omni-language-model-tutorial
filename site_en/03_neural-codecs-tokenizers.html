@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -736,7 +736,7 @@ d_j = \operatorname{clip}\!\left(\operatorname{round}(u_j + h_j),\; 0,\; L_j - 1
 I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \qquad V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j
 \end{aligned} \tag{3-15}$$</p>
 <p><code>E03-09</code> verifies exact <strong>$0.0$</strong> round-trip error. Representative models include <strong>LFSC</strong> (<code>2409.12117</code>, $21.5\ \mathrm{Hz}$) and <strong>Stable Codec</strong> (<code>2411.19842</code>, $25\ \mathrm{Hz}, [6]^6$).</p>
-<p>For commercially clean data, <strong>NeuCodec</strong> (<code>arXiv:2509.09550</code>, Apache-2.0) runs at $50\ \mathrm{Hz}$ with 8D <code>[4]*8</code> giving $V = 4^8 = \mathbf{65{,}536}$ ($16\ \mathrm{bits/frame}$) and exact bitrate <strong>$800.0\ \mathrm{bps}$</strong> (<code>E03-09</code>), with a 42M distilled encoder at RTF $0.003$.</p>
+<p>For commercially clean data, <strong>NeuCodec</strong> (<code>arXiv:2509.09550</code>, Apache-2.0) ingests fixed <strong>$16\ \mathrm{kHz}$ input</strong> (decoding to $24\ \mathrm{kHz}$) at $50\ \mathrm{Hz}$ with 8D <code>[4]*8</code>, giving $V = 4^8 = \mathbf{65{,}536}$ ($16\ \mathrm{bits/frame}$) and exact bitrate <strong>$800.0\ \mathrm{bps}$</strong> (<strong>$320\times$</strong> compression vs. $16\ \mathrm{kHz}$ 16-bit PCM; <code>E03-09</code>), with a 42M distilled encoder at RTF $0.003$. Cross-repo note: <a class="eq-ref" href="#eq-3-15">Eq. (3-15)</a> writes big-endian basis weights, whereas <code>neuphonic/neucodec</code> (<code>vector-quantize-pytorch</code>) uses even-level pre-shifting with a <strong>little-endian</strong> basis $\sum_{j=1}^8 d_j 4^{j-1}$—align endianness when matching upstream token IDs.</p>
 <h4 id="sec-2-2">2. Lookup-Free Quantization (LFQ, <code>arXiv:2310.05737</code>) and Two-Term Entropy Tug-of-War</h4>
 <p>Setting $L_j = 2$ yields binary <strong>LFQ</strong>: $\hat{\mathbf{z}} = \operatorname{sign}(\mathbf{z}) \in \{-1, +1\}^d$ ($V = 2^d$), with bit probability $P(b_j=1\mid z_j) = \sigma(2z_j / T_{\mathrm{temp}})$. Two opposing entropy terms keep codes healthy—the first lowers per-frame uncertainty (forcing <strong>decisive assignment</strong>), while the second raises batch marginal entropy (forcing <strong>balanced usage across all codes</strong>):</p>
 <p id="eq-3-16" class="equation-anchor">$$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\left(q(c \mid \mathbf{z})\right)\right]}_{\text{sample certainty}} - \gamma\, \underbrace{H\!\left(\mathbb{E}_{\mathbf{z}}\!\left[q(c \mid \mathbf{z})\right]\right)}_{\text{batch diversity}} \tag{3-16}$$</p>
@@ -820,13 +820,13 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 <p><strong>SpeechTokenizer</strong> (<code>2308.16692</code>, $50\ \mathrm{Hz}$, 8-stage RVQ, $4.0\ \mathrm{kbps}$) pioneered distilling frozen HuBERT features into layer 0 (<code>CB0</code>), while <strong>FACodec</strong> (<code>2403.03100</code>) used factorized VQ and gradient reversal to separate content, prosody, timbre, and detail. While building Moshi, however, Kyutai exposed a <strong>serial RVQ gradient clash</strong>: forcing <code>CB0</code> to shed pitch and timbre for semantics inflates the first residual $\mathbf{r}_1 = \mathbf{z}_s - \mathbf{q}_0$, forcing <code>CB1..7</code> to chase a huge deficit and lowering <code>PESQ</code> and <code>UTMOS</code>.</p>
 <p><strong>Mimi</strong> (Kyutai, <code>arXiv:2410.00037</code>) solved this with three coordinated choices, setting the $12.5\ \mathrm{Hz}$ causal streaming standard:</p>
 <h4 id="sec-1-3">1. Strictly Causal Stride Chain and Layer-by-Layer Receptive Field (<code>E03-10</code>)</h4>
-<p>Ingesting $24\ \mathrm{kHz}$ mono PCM with zero lookahead, Mimi runs four causal SEANet stages $(4, 5, 6, 8)$ to $25\ \mathrm{Hz}$ ($512$ channels), an 8-layer causal Transformer (250-frame sliding window $= 10.0\ \mathrm{s}$ at $25\ \mathrm{Hz}$), and a stride-2 causal conv to <strong>$12.5\ \mathrm{Hz}$</strong> ($80\ \mathrm{ms}$/frame). With kernels $k_\ell = 2 s_\ell$ and prefix strides $1, 4, 20, 120, 960$:</p>
+<p>Ingesting $24\ \mathrm{kHz}$ mono PCM with zero lookahead (<code>kyutai-labs/moshi</code> <code>loaders.py</code>), Mimi's pre-attention 10-layer causal SEANet stacks stem <code>(7,1,1)</code>, four <code>res(3,1,1) + down(2s,s,1)</code> stages ($4, 5, 6, 8$), and tail <code>(3,1,1)</code> to reach $25\ \mathrm{Hz}$ ($S_{\mathrm{SEANet}} = 960$, $512$ channels), followed by an 8-layer causal Transformer (<code>250</code>-frame sliding window $= 10.0\ \mathrm{s}$) and a stride-2 causal conv <code>(4,2,1)</code> to <strong>$12.5\ \mathrm{Hz}$</strong> ($S_{\mathrm{Mimi}} = 1{,}920$, $80\ \mathrm{ms}$/frame). Its pre-attention pure convolutional receptive field steps through:</p>
 <ul>
-<li>$R_1 = 1 + 7\cdot 1 = 8$, $R_2 = 8 + 9\cdot 4 = 44$, $R_3 = 44 + 11\cdot 20 = 264$, $R_4 = 264 + 15\cdot 120 = 2{,}064$, $R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944}$ samples ($206.0\ \mathrm{ms}$):</li>
+<li>Stem $R_0 = 7$; four <code>res + down</code> stages expand $16 \to 60 \to 320 \to 2{,}360$; tail <code>(3,1,1)</code> yields $R_{\mathrm{SEANet}} = 2{,}360 + 2\cdot 960 = \mathbf{4{,}280}$ samples (<strong>$178.33\ \mathrm{ms}$</strong>):</li>
 </ul>
 <p id="eq-3-18" class="equation-anchor">$$\begin{aligned}
-S_{\mathrm{Mimi}} &= 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1{,}920} \implies f_r = \frac{24{,}000}{1{,}920} = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
-R_1 &= 8,\quad R_2 = 44,\quad R_3 = 264,\quad R_4 = 2{,}064,\quad R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944\ \text{samples}}
+S_{\mathrm{SEANet}} &= 4 \times 5 \times 6 \times 8 = 960\ (25\ \mathrm{Hz}), \qquad S_{\mathrm{Mimi}} = 960 \times 2 = \mathbf{1{,}920} \implies f_r = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
+R_{\mathrm{SEANet}} &: 7 \to 16 \to 60 \to 320 \to 2{,}360 \to \mathbf{4{,}280\ \text{samples}}\ (\mathbf{178.33\ \mathrm{ms}},\ \text{pre-attention})
 \end{aligned} \tag{3-18}$$</p>
 <p>The decoder mirrors the encoder strictly: stride-2 causal transposed conv $\to$ 8-layer causal Transformer $\to$ reverse $(8, 6, 5, 4)$ SEANet upsampling, restoring click-free $24\ \mathrm{kHz}$ audio frame by frame.</p>
 <h4 id="sec-2-3">2. Parallel Split-RVQ Disentanglement and WavLM Layer-6 Cosine Distillation</h4>
@@ -853,7 +853,7 @@ v_{t,q} = \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{r}_t^{(q-1)} - \mathb
 <p><strong>Cross-Chapter Q&amp;A: Chapter 2 showed semantics peak at 60%–80% depth—why does Mimi distill layer 6 (25% depth) of 24-layer WavLM-Large?</strong></p>
 <p><strong>Causality!</strong> Deep bidirectional WavLM layers (e.g., layer 18) mix hundreds of milliseconds of <em>future</em> context through attention; a strictly causal Mimi encoder cannot peek ahead and fails to regress deep bidirectional teachers. Layer 6 sits at the exact sweet spot with solid phoneme separation yet largely local causal context.</p>
 </blockquote>
-<p><code>E03-10</code> reproduces these parameters on 8D orthogonal latents: stride <code>1,920</code>, rate <code>12.5 Hz</code>, receptive field <code>4,944</code>, Split-RVQ MSE <code>0.196548</code>, and cosine distillation loss <code>0.208828</code>. Mimi alone incurs $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\Delta_{\mathrm{ac}} = 1$) yields $160\ \mathrm{ms}$ theoretical and ~$200\ \mathrm{ms}$ measured latency (Chapters 4 and 9).</p>
+<p><code>E03-10</code> reproduces these parameters on 8D orthogonal latents: pre-attention SEANet stride <code>960</code> (<code>25 Hz</code>) and local conv receptive field <strong><code>4,280</code> samples (<code>178.33 ms</code>)</strong>, post-attention total stride <code>1,920</code> (<code>12.5 Hz</code>), Split-RVQ MSE <code>0.196548</code>, and cosine distillation loss <code>0.208828</code>. Mimi alone incurs $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\Delta_{\mathrm{ac}} = 1$) yields $160\ \mathrm{ms}$ theoretical and ~$200\ \mathrm{ms}$ measured latency (Chapters 4 and 9).</p>
 <h4 id="sec-3-4">3. Literature Pitfall: Mimi's Three Truncated Bitrates (0.83 / 1.10 / 2.20 kbps)</h4>
 <p>Official Mimi weights support up to $Q = 32$ with inference-time truncation. Papers evaluate different depths, causing hidden apples-to-oranges errors; plugging $12.5\ \mathrm{Hz}$ and $V_q = 2048$ ($11\ \mathrm{bits}$) into <a class="eq-ref" href="#eq-3-11">Eq. (3-11)</a> gives the three common operating points:</p>
 <p id="eq-3-21" class="equation-anchor">$$\begin{aligned}
@@ -1495,7 +1495,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <ul>
-<li><strong>Mimi geometry</strong>: Total stride $4\times 5\times 6\times 8\times 2 = \mathbf{1{,}920}$, frame rate <strong><code>12.5 Hz</code></strong>, receptive field <strong><code>4,944</code></strong> samples ($206.0\ \mathrm{ms}$).</li>
+<li><strong>Mimi geometry</strong>: Pre-attention 10-layer causal SEANet stride $4\times 5\times 6\times 8 = 960$ ($25\ \mathrm{Hz}$) with pure conv receptive field <strong><code>4,280</code></strong> samples (<strong>$178.33\ \mathrm{ms}$</strong>), followed by 8-layer $10\ \mathrm{s}$ causal sliding attention and $s=2$ downsampling to total stride <strong><code>1,920</code></strong> (<strong><code>12.5 Hz</code></strong>).</li>
 <li><strong>Split-RVQ &amp; distillation</strong>: Parallel reconstruction MSE <strong><code>0.196548</code></strong>, WavLM-L6 cosine distillation loss <strong><code>0.208828</code></strong>.</li>
 <li><strong>Physical takeaway</strong>: Parallel Split-RVQ removes the first-stage semantic-vs-acoustic clash, delivering high intelligibility and fidelity together at $12.5\ \mathrm{Hz}$.</li>
 </ul>
@@ -1660,7 +1660,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

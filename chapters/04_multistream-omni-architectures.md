@@ -291,19 +291,21 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 
 第 4.2 节揭示了单流统一词表的两难：高帧率声学码塞进文本词表会诱发配分竞争与“语音税”；可若退回传统级联管线（ASR $\to$ 文本 LLM $\to$ TTS），离散文字瓶颈又会把语气、反讽与环境声彻底抹平。
 
-工业全模态架构给出的主流答案是**解耦 Thinker–Talker 双系统**与 **3D 时间对齐旋转位置编码（TMRoPE）**：前者让“大脑（Thinker）”与“声道（Talker）”各司其职、以双轨连续隐状态相连，既保住副语言又根除文本语音税；后者把文本、音频和视频锚定到同一条 `40 ms` 物理时钟轴，终结 1D 位置编码的音画错位。
+工业全模态架构给出的主流答案是**解耦 Thinker–Talker 双系统**与 **3D 时间对齐旋转位置编码（TMRoPE）**：前者让“大脑（Thinker）”与“声道（Talker）”各司其职，既保住副语言又根除文本语音税；后者把文本、音频和视频锚定到统一的物理时钟网格（Qwen2.5-Omni 的 `40 ms` 与 Qwen3-Omni 的 `80 ms`），终结 1D 位置编码的音画错位。
 
 <a name="sec-4-3-1"></a>
 
-### 4.3.1 连续隐状态与文本 token 双轨桥接：为什么 Thinker–Talker 不同于级联？
+### 4.3.1 从双轨隐态桥接到多模态特征直连：为什么 Thinker–Talker 不同于级联？
 
 设经编码与时空对齐后的多模态上下文为 $\mathbf{Z}_{\mathrm{omni}}$。Thinker（参数 $\theta_T$）像标准多模态大模型一样自回归地推进文本思考与回答：
 
 $$\mathbf{h}_i^{\mathrm{think}} = \mathrm{Thinker}_{\theta_T}\!\left(\mathbf{Z}_{\mathrm{omni}},\, w_{<i}\right) \in \mathbb{R}^{d_T}, \qquad P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{<i}, \mathbf{Z}_{\mathrm{omni}}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{txt}} \mathbf{h}_i^{\mathrm{think}}\right)_{w_i} \tag{4-17}$$
 
-Thinker–Talker 与传统级联的根本分水岭在于中间的**双轨桥接接口**：级联只把离散字号 $w_i$ 丢给下游 TTS；而 Thinker–Talker（Qwen2.5-Omni / Qwen3-Omni）同步把 Thinker 顶层的**连续隐状态 $\mathbf{h}_i^{\mathrm{think}}$** 与**文本嵌入 $\mathbf{E}_{\mathrm{txt}}(w_i)$** 流式送入 Talker 维度空间，并对 Thinker 端施加梯度隔离（`stop_gradient`）防语音梯度污染语言智力：
+Thinker–Talker 与传统级联的分水岭在于**跨文字瓶颈的声学条件桥接**，并在三代系统间完成了解耦演进：**Qwen2.5-Omni**（`arXiv:2503.20215`）将 Thinker 顶层的**连续隐状态 $\mathbf{h}_i^{\mathrm{think}}$** 与**离散文本嵌入 $\mathbf{E}_{\mathrm{txt}}(w_i)$** 双轨送入 Talker（式 4-18）。
 
-$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$
+**Qwen3-Omni**（`arXiv:2509.17765` §2.1–2.3）为消除推理噪声对发音稳定性的干扰，**切断了 Talker 对 Thinker 顶层文本连续隐态的依赖**，令 MoE Talker **仅消费离散文本 token $w_i$ 并直连底层多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$**；**Qwen3.5-Omni**（`arXiv:2604.15804`）进一步演进为 $6.25\ \mathrm{Hz}$（$160\ \mathrm{ms}$）单流异步音频生成 `ARIA`：
+
+$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$
 
 在 `E04-09` 的玩具例中，两句回复吐出完全相同的字面“干得真棒”（共享嵌入 $\mathbf{e}_{\mathrm{same}}$），但 Thinker 在真诚与讽刺语境下输出 $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ 与 $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$（间距 $2.0$）。若取 $\alpha = 0$（退化为纯文本级联），Talker 输入间距瞬间塌缩为 **`0.0`**，语气彻底消失；开启连续桥接（$\alpha = 0.5$）后，Talker 立刻保留 **`1.0`** 的清晰情绪间距！
 
@@ -311,12 +313,12 @@ $$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}},\, 
 
 $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{<t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,<q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$
 
-![图102 Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流与双轨隐态桥接](../figures/fig102_concept_thinker_talker_qwen3.png)
+![图102 Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流（离散文本与底层多模态特征直连）](../figures/fig102_concept_thinker_talker_qwen3.png)
 
 **三步读懂图 102**：
 
-1. **从左侧三模态前端汇入**：①a 音频经 **AuT（约 0.6B）** $8\times$ 降采为 $12.5\ \mathrm{Hz}$、①b 视频经 **Qwen-ViT** 动态分块、①c 文本走 BPE 对角坐标，三路一起进入 ② `3D TMRoPE · 40 ms` 时钟融合后送入 ③ **Thinker（30.5B-A3.3B 稀疏 MoE，128 专家 Top-8）**；纯文本任务可直接向下输出，实现零语音税。
-2. **盯紧中间的“一虚一实”双轨桥接**：上方蓝虚线 **`文本轨 E(w_i)`** 锁死发音字词不胡说，下方绿实线 **`隐态轨 h_i`** 注入情绪与重音韵律，且标明**梯度隔离**防止声道训练污染大脑。
+1. **从左侧三模态前端汇入**：①a 音频经 **AuT（约 0.6B）** $8\times$ 降采为 $12.5\ \mathrm{Hz}$、①b 视觉升级为 **SigLIP2-So400m（约 543M）** 动态分辨率编码（取代 Qwen2.5-Omni 的 Qwen-ViT）、①c 文本走 BPE 对角坐标，三路经 ② **交错 TM-RoPE `[24, 20, 20]` · `80 ms`** 时钟融合（废除固定 2 秒分块）后送入 ③ **Thinker（30.5B-A3.3B 稀疏 MoE，128 专家 Top-8）**；纯文本任务直接向下输出，实现零语音税。
+2. **看清中间 Qwen3-Omni 的解耦桥接**：上方蓝虚线仅传递 Thinker 输出的**离散文本 token $w_i$**（切断了 Qwen2.5-Omni 的顶层文本连续隐态依赖），下方绿实线从前端**直连底层多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$** 提供韵律与声学语境，根除声道训练对大脑推理的反向干扰。
 3. **追踪右侧发声流水线**：④ **Talker（3B-A0.3B MoE）** 以 $12.5\ \mathrm{Hz}$ 预测主码 `CB0` $\to$ ⑤ **5L 轻量 MTP（~80M）** 同帧 15 微步补全 `CB1..15`（$2.2\ \mathrm{kbps}$）$\to$ ⑥ **Code2Wav（~200M 因果卷积）** 零前瞻上采样 $1{,}920\times$，首包 `234 ms` 输出 24 kHz 波形。
 
 围绕 Thinker–Talker 范式，除渐进分阶段对齐的 **VITA-1.5**（`2501.01957`）、**Ola**（`2502.04328`）与 **OpenOmni**（`2501.04561`）外，开源社区还分化出三类典型工程变体：
@@ -331,16 +333,16 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 
 <a name="sec-4-3-2"></a>
 
-### 4.3.2 3D 时间对齐位置编码（TMRoPE）与 40 ms 音视频分块交错
+### 4.3.2 3D 时间对齐位置编码（TMRoPE）：从 Qwen2.5 `40 ms` 到 Qwen3 `80 ms` 交错演进
 
 当 Thinker 同时摄入文本、音频与视频时，标准 1D RoPE 会撞上一道**物理时间错位壁垒**。
 
-#### 1. 物理直觉与 4 秒手算例（`E04-11`）
+#### 1. 物理直觉与 4 秒手算例（`E04-11`，Qwen2.5-Omni `40 ms` 基准）
 
-标准 1D RoPE 只按序列序号 $m = 0, 1, 2, \dots$ 旋转。但一段 $2\ \mathrm{s}$ 的 $25\ \mathrm{Hz}$ 音频只占 $50$ 个 token，同期 $2\ \mathrm{fps}$、$16\times 16$ 视频却占 $4 \times 256 = 1{,}024$ 个 token！在 $4\ \mathrm{s}$ 两块交错序列中（每块先排 1,024 视频再排 50 音频），观察物理时刻 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$：
+标准 1D RoPE 只按序列序号 $m = 0, 1, 2, \dots$ 旋转。但一段 $2\ \mathrm{s}$ 的 $25\ \mathrm{Hz}$ 音频只占 $50$ 个 token，同期 $2\ \mathrm{fps}$、$16\times 16$ 视频却占 $4 \times 256 = 1{,}024$ 个 token！在 Qwen2.5-Omni 的 $4\ \mathrm{s}$ 两块 $2\ \mathrm{s}$ 交错序列中（每块先排 1,024 视频再排 50 音频），观察物理时刻 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$：
 
 - **1D RoPE 视角**：第 2 帧视频左上角块落在序号 **`#512`**，同一毫秒的第 25 号音频却排在 **`#1049`**（$1024 + 25$）——同一声画被硬生生撕开 **`537` 格**（块首 $t_{\mathrm{c}} = 0$ 更拉开 `1,024` 格）！
-- **3D TMRoPE 视角**（Qwen2.5-Omni `2503.20215`，承袭 Qwen2-VL M-RoPE `2409.12191`）：将时间轴直接钉死在 **`40 ms` 物理挂钟刻度** $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ 上。$t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 时视频与音频的刻度同时为 **`p_t = 25`**，时间维相对偏移瞬间归零：**`25 - 25 = 0`**！
+- **3D TMRoPE 演进视角**：**Qwen2.5-Omni**（`2503.20215`，分块 `[16, 24, 24]`）将时间轴钉在 **`40 ms` 挂钟** $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ 上，$t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 时音视频同取 **`p_t = 25`**（偏移 `0`）；**Qwen3-Omni**（`2509.17765` §2.2）则配合 $12.5\ \mathrm{Hz}$ AuT 升级为**频段交错 `[24, 20, 20]`**、每时间单位 **`80 ms`**，并废除了固定 $2\ \mathrm{s}$ 分块限制；**Qwen3.5-Omni**（`2604.15804`）进一步对齐 $6.25\ \mathrm{Hz}$（**`160 ms`**）长上下文节拍。
 
 #### 2. 极小 4D 旋转手算与 `[16, 24, 24]` 分裂推导
 
@@ -370,15 +372,17 @@ $$\begin{aligned}
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}\!\left(p_{k,a} - p_{q,a}\right) \mathbf{k}^{(a)}
 \end{aligned} \tag{4-22}$$
 
-同时，参照国际广播标准 **ITU-R BT.1359-1 / EBU R37**，当以音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 时，特写口型严苛同步窗为 $[-60, +40]\ \mathrm{ms}$（详见第 8、17 章）；TMRoPE 将刻度定在 `40 ms` 恰好贴合声音超前 $+40\ \mathrm{ms}$ 的最严心理声学边界。打开 **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html)** 可亲自拖动 40 ms 时间刻度对比 1D 与 3D 对齐效果！
+同时，参照国际广播标准 **ITU-R BT.1359-1**（广播窗 $[-125, +45]\ \mathrm{ms}$）与 **EBU R37**（特写窗 $[-60, +40]\ \mathrm{ms}$），以音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（详见第 8、17 章）。
 
-![图21 3D TMRoPE 40 ms 物理时钟四轨对齐与 mrope_section 16-24-24 旋转周期波长谱分配](../figures/fig21_ch04_tmrope_40ms_timeline.png)
+在此标尺下，Qwen2.5-Omni 的 `40 ms` 基准刻度贴合 $+40\ \mathrm{ms}$ 边界，而 Qwen3-Omni 的 `80 ms` 刻度与 $12.5\ \mathrm{Hz}$ AuT 帧移严格 1:1 锁相（$\Delta p_t = 1$）。打开 **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html)** 可在 `Qwen2.5-Omni (40 ms)` 与 `Qwen3-Omni (80 ms)` 两组预设间一键切换对比！
 
-**三步读懂图 21**：
+![图21 Qwen2.5-Omni 基准：3D TMRoPE 40 ms 物理时钟四轨对齐与 mrope_section 16-24-24 波长谱分配](../figures/fig21_ch04_tmrope_40ms_timeline.png)
 
-1. **看左图 (a) 四条轨道如何共用 `40 ms` 挂钟**：横轴 $p_t \in [0, 100)$ 精确对应 $0\sim 4.0\ \mathrm{s}$（绿/米底色标出两个 $2\ \mathrm{s}$ 流式交错块）。无论音频是 $25\ \mathrm{Hz}$（$\Delta p_t = 1$）还是 Qwen3 的 $12.5\ \mathrm{Hz}$ AuT（$\Delta p_t = 2$），只要落在同一条红虚线上，就与 $2\ \mathrm{fps}$ 视频帧 `(p_t, r, c)` 共享完全相同的物理刻度！
-2. **看右图 (b) 的对数波长曲线（最易被忽略的关键设计）**：横轴是 $64$ 对旋转维索引，纵轴是旋转周期波长 $2\pi / \theta_j$。前 16 对（红线，时间轴 $T$）波长最短、**频率最高**，专门捕捉毫秒级音画微差；中后 48 对（蓝/绿线，空间 $H, W$）波长逐级拉长，负责大范围视觉网格排布。
-3. **对照下图 103(b) 底部对照条看 1D 错位对比**：图 21(a) 专注展示 40 ms 对齐后的多轨节拍，而图 103(b) 底部用具体时刻 $t = 1.0\ \mathrm{s}$ 直接对照了 1D 序号撕裂（视 `#512` vs 音 `#1049`，错位 `537` 格）与 40 ms 时钟归零（$\Delta p_t = 0$）。
+**三步读懂图 21（Qwen2.5-Omni `40 ms` 基准与 Qwen3 `80 ms` 对照）**：
+
+1. **看左图 (a) 四条轨道如何共用 `40 ms` 基准挂钟**：横轴 $p_t \in [0, 100)$ 对应 $0\sim 4.0\ \mathrm{s}$（绿/米底色标出 Qwen2.5-Omni 的两个 $2\ \mathrm{s}$ 交错块），$25\ \mathrm{Hz}$ 音频每步 $\Delta p_t = 1$、$12.5\ \mathrm{Hz}$ 对照流每步 $\Delta p_t = 2$；在 Qwen3-Omni 自有 `80 ms` 时钟下则直接简化为 $\Delta p_t = 1$ 且无需固定 $2\ \mathrm{s}$ 分块。
+2. **看右图 (b) 的对数波长曲线**：在 Qwen2.5-Omni 的连续分块 `[16, 24, 24]` 中，前 16 对（红线，时间轴 $T$）独占最高频，中后 48 对分配给空间 $H, W$；Qwen3-Omni 进一步升级为全频段交错 `[24, 20, 20]`，使时间轴同时拥有高频定位与低频超长上下文外推能力。
+3. **对照下图 103(b) 底部对照条看 1D 错位对比**：图 21(a) 展示 40 ms 对齐后的多轨节拍，图 103(b) 底部用 $t = 1.0\ \mathrm{s}$ 直接对照了 1D 序号撕裂（视 `#512` vs 音 `#1049`，错位 `537` 格）与物理时钟归零（$\Delta p_t = 0$）。
 
 ![图103 3D TMRoPE 三轴坐标立方体、2 秒交错协议与 1D 序号错位对比](../figures/fig103_concept_tmrope_3d_cube.png)
 
@@ -474,9 +478,9 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 |---|---|---|---|---|
 | **权重开放性** | 7B Apache-2.0 / 3B NC | 开源（Apache-2.0） | 闭源 API（公开报告） | 闭源 API（开源 Harness） |
 | **参数规模** | 7B 稠密（整包 ~11B） | 30.5B-A3.3B（整包 ~35.3B） | 数千亿级 MoE（未披露） | 约 125B / 6B 活跃布局 |
-| **音频前端** | Whisper-v3（25 Hz） | AuT 0.6B（12.5 Hz） | AuT + 多码本（>10 小时） | 原生多通道空间音视频 |
-| **主干注意力** | 全 GQA + TMRoPE | 全 GQA MoE + TMRoPE | **3:1 DeltaNet + GQA** | 稀疏 MoE（原生 **1M**） |
-| **声码与对齐** | 滑窗 DiT + BigVGAN | 5L MTP + **Code2Wav** | 混合 Talker + **ARIA** | 低延迟流式 + 智能体规划 |
+| **音视前端** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **SigLIP2(543M)** | 4×Conv2D **6.25 Hz(160ms)** | 原生多通道空间音视频 |
+| **主干与时钟** | 全 GQA · 40ms `[16,24,24]` | MoE · **80ms 交错 `[24,20,20]`** | **3:1 DeltaNet + GQA** | 稀疏 MoE（原生 **1M**） |
+| **桥接与声码** | 隐态+文本 $\to$ DiT+BigVGAN | **仅离散词+多模态** $\to$ **Code2Wav** | 单流异步 **ARIA** | 低延迟流式 + 智能体规划 |
 | **后训练 RL** | SFT / RLHF | **GSPO 序列级 RL**（第 11 章） | GSPO 家族 RL | 多模态智能体推理 RL |
 
 <a name="sec-4-4-3"></a>
@@ -566,7 +570,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 | 模型家族（路线） | 许可 | 总参 / 活跃参 | 核心架构特色 | 输出模态 |
 |---|---|---|---|---|
-| **Gemma 4**（端侧） | Apache-2.0 | `E2B/E4B/12B` 支持音频 | 端侧弹性网络；`26B-A4B/31B` 不含音频 | 文本（可调思考） |
+| **Gemma 4**（端侧） | Apache-2.0 | `E2B/E4B/12B` 三模态含音频 | 弹性架构（12B 免编码器，音频 $\le 30\ \mathrm{s}$）；`26B-A4B/31B` 无音频 | 文本（可调思考） |
 | **Phi-4-Multimodal**（端侧） | MIT | 约 5.6B（128K） | 冻结主干 + 多模态 LoRA + 12.5 Hz 编码器 | 文本 |
 | **LFM2 / 2.5 / 3-Audio**（端侧） | LFM Open（限营收） | 1.5B / 2B | 混合门控短卷积 + GQA 交错；自研 Codec | 文本 + 语音 |
 | **Fun-Audio-Chat**（中大型） | Apache-2.0 | 8B / 30B-A3B | 双分辨语音表征 + 多模态混训 | 文本 + 流式语音 |
@@ -634,7 +638,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 **三步读懂图 24**（两幅图均遵循 **`↗ 右上更优`**）：
 
-1. **看左图 (a) `MMAU × VoiceBench`（音频理解与口语交互）**：闭源 `Qwen3.5-Omni-Plus` 居右上前沿，`Gemini 3.1 Pro` 与 `Qwen3.5-Omni-Flash` 紧随其后；中部的绿色**空心环**标出坐标重合防遮挡——开源权重 **`Qwen3-Omni-30B-Think`** 已直接与闭源 **`Gemini 2.5 Pro`** 重合，证实开源全模态在纯音频理解上已逼近闭源前沿！
+1. **看左图 (a) `MMAU × VoiceBench`（音频理解与口语交互）**：闭源 `Qwen3.5-Omni-Plus` 居右上前沿，`Gemini 3.1 Pro` 与 `Qwen3.5-Omni-Flash` 紧随其后；开源权重 **`Qwen3-Omni-30B-Think`** 在 `VoiceBench` 达 `88.8` 逼近闭源 **`Gemini 2.5 Pro`**（`89.6`），而在 `MMAU` 直觉听觉题上呈现 `Instruct`（`77.5%`）→ `Think`（`75.4%`）的过度思考权衡（注：`77.6% / 89.5` 属闭源 `Qwen3-Omni-Flash`）。
 2. **看右图 (b) `WorldSense × Daily-Omni`（音视频同步对齐）**：右上角前沿虚线连接 `Qwen3.5-Omni-Plus` 与 `Gemini 3.1 Pro`；端侧 9B 开源模型 `MiniCPM-o 4.5` 在 Daily-Omni 时序对齐上突破 `80%` 表现亮眼，但整体而言开源权重在精细音视频同步上仍落后闭源顶配一大截。
 3. **提炼选型结论**：若你的业务聚焦语音理解与口语对话，自托管开源权重（如 Qwen3-Omni / MiniCPM-o 4.5）已具极高性价比；若涉及复杂实时音视频时空推理，前沿闭源 API 仍保有一代领先优势。
 
@@ -653,7 +657,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 | **端侧离线全模态** | 内存 $<12\ \mathrm{GiB}$、商用开源、语音输出 | **MiniCPM-o 4.5**（Apache-2.0, 9B） | 避开仅科研许可的 Qwen2.5-Omni-3B |
 | **私有化低延迟客服** | 80 GiB 卡、TTFA $<250\ \mathrm{ms}$、开源商用 | **Qwen3-Omni-30B-A3B**（Apache-2.0） | 整包 35.3B（70+ GiB）须 FP8 或双卡 |
 | **超长会议/视频（>2h）** | 连续音频 $\ge 10\ \mathrm{h}$、256K–1M | **Qwen3.5 / 3.8-Omni API** 或剪枝 | Qwen3.5/3.8 仅闭源 API，无公开权重 |
-| **端侧听觉理解转文本** | 内存 $<8\ \mathrm{GiB}$、仅需文本/工具 | **Gemma 4 E2B/E4B**、**Phi-4-MM** | Gemma 4 26B/31B 与 Llama 4 无原生音频 |
+| **端侧短句理解转文本** | 内存 $<8\ \mathrm{GiB}$、短音频 $\le 30\ \mathrm{s}$、仅文本 | **Gemma 4 E2B/E4B**、**Phi-4-MM** | Gemma 4 单段上限 30 s；26B/31B 与 Llama 4 无音频 |
 
 <a name="sec-4-5-3"></a>
 
@@ -1231,8 +1235,8 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 |---|---:|---:|---:|:---:|:---:|
 | **MiniCPM-o-4.5** | $10.5$ | $320$ | $0.50$ | 是 | 是 |
 | **Qwen3-Omni-30B-A3B** | $64.0$ | $234$ | $0.67$ | 是 | 是 |
-| **Qwen3.5-Omni-API** | $0.0$（云端） | $350$ | $10.00$ | 否（闭源） | 是 |
-| **Gemma-4-E4B** | $6.5$ | $200$ | $0.50$ | 是 | 否 |
+| **Qwen3.5-Omni-Flash-API** | $0.0$（云端） | $235$ | $10.00$ | 否（闭源） | 是 |
+| **Gemma-4-E4B** | $6.5$ | $200$ | $0.0083$ | 是 | 否 |
 | **Qwen2.5-Omni-3B** | $7.5$ | $650$ | $0.50$ | 否（科研） | 是 |
 
 四项业务画像约束如下：
@@ -1240,7 +1244,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 - **画像 1（端侧笔记本）**：显存 $\le 12\ \mathrm{GiB}$、TTFA $\le 500\ \mathrm{ms}$、音频 $\ge 0.1\ \mathrm{h}$、可商用开源且支持语音输出；
 - **画像 2（单卡自托管）**：显存 $\le 80\ \mathrm{GiB}$、TTFA $\le 250\ \mathrm{ms}$、音频 $\ge 0.5\ \mathrm{h}$、可商用开源且支持语音输出；
 - **画像 3（10 小时分析）**：允许云端 API、TTFA $\le 1000\ \mathrm{ms}$、音频 $\ge 10\ \mathrm{h}$ 且支持语音输出；
-- **画像 4（端侧转写）**：显存 $\le 8\ \mathrm{GiB}$、TTFA $\le 400\ \mathrm{ms}$、音频 $\ge 0.1\ \mathrm{h}$、可商用开源且仅需文本输出。
+- **画像 4（端侧短指令转写）**：显存 $\le 8\ \mathrm{GiB}$、TTFA $\le 400\ \mathrm{ms}$、短语音 $\ge 0.005\ \mathrm{h}$（$18\ \mathrm{s}$）、可商用开源且仅需文本输出。
 
 <details>
 <summary>💡 思路提示与易错点</summary>
@@ -1257,8 +1261,8 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 
 - **端侧笔记本（12 GiB）**：仅 **MiniCPM-o-4.5**（$10.5\ \mathrm{GiB}$、$320\ \mathrm{ms}$）通过；Qwen2.5-Omni-3B 虽仅占 $7.5\ \mathrm{GiB}$，但受限于 $650\ \mathrm{ms}$ 延迟与非商用科研许可被双票否决。
 - **单卡低延迟商用**：仅 **Qwen3-Omni-30B-A3B**（$64\ \mathrm{GiB}$、$234\ \mathrm{ms}$、$0.67\ \mathrm{h}$）满足全部条件。
-- **10 小时超长音频分析**：仅 **Qwen3.5-Omni-API** 覆盖 $10.0\ \mathrm{h}$ 连续上下文。
-- **端侧纯音频理解**：仅 **Gemma-4-E4B**（$6.5\ \mathrm{GiB}$、$200\ \mathrm{ms}$）同时过关。
+- **10 小时超长音频分析**：仅 **Qwen3.5-Omni-Flash-API**（首包 $235\ \mathrm{ms}$）覆盖 $10.0\ \mathrm{h}$ 连续上下文。
+- **端侧短指令听觉理解**：仅 **Gemma-4-E4B**（$6.5\ \mathrm{GiB}$、$200\ \mathrm{ms}$、上限 $30\ \mathrm{s}$）同时过关。
 
 **工程启示**：真实全模态选型不是单一基准榜单排序，商用许可与尾延迟硬约束往往会直接淘汰纸面参数最轻量的候选权重。
 

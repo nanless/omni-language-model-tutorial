@@ -124,6 +124,9 @@ class TestCh02ReceptiveField(unittest.TestCase):
         self.assertEqual(profiles["qwen3_omni_aut"].frame_rate_hz, 12.5)
         self.assertEqual(profiles["qwen3_omni_aut"].rf_waveform_samples, 2640)
         self.assertEqual(profiles["voxtral_realtime"].frame_rate_hz, 12.5)
+        self.assertEqual(profiles["voxtral_realtime"].rf_frames_or_samples, 5)
+        self.assertEqual(profiles["voxtral_realtime"].rf_waveform_samples, 1040)
+        self.assertEqual(profiles["voxtral_realtime"].rf_waveform_ms, 65.0)
         self.assertEqual(profiles["voxtral_realtime"].conv_lookahead_ms, 0.0)
         self.assertTrue(profiles["voxtral_realtime"].streaming_causal)
 
@@ -254,6 +257,8 @@ class TestCh02ExperimentsAndAudio(unittest.TestCase):
         self.assertLess(res["E02-04"]["mel40_lsd_db"], res["E02-04"]["mel8_lsd_db"])
         self.assertTrue(res["E02-05"]["matches_ch00"])
         self.assertEqual(res["E02-07"]["voxtral_lookahead_ms"], 0.0)
+        self.assertEqual(res["E02-07"]["voxtral_rf_wav_samples"], 1040)
+        self.assertEqual(res["E02-07"]["voxtral_rf_wav_ms"], 65.0)
         self.assertTrue(res["E02-09"]["monotone_nonincreasing"])
         self.assertLess(res["E02-10"]["limit_err"], 1e-12)
         self.assertEqual(res["E02-12"]["causal_future_leak"], 0.0)

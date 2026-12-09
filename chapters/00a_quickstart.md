@@ -93,7 +93,7 @@ py -3.13 -m venv .venv
    50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
         |
         v  Q = 1..8 级残差向量量化 (每级码本容量 K = 2^3 = 8)
-  多级离散 token 流 ----> 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
+  多级离散 token 流 ----> 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与单帧积攒缓冲 (ms)
         |
         v  端到端首响时间 (TTFA) 预算对比
   半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
@@ -102,14 +102,14 @@ py -3.13 -m venv .venv
 ### 运行前先用三步纸笔心算预测结果
 
 1. **奈奎斯特频率与帧率算术**：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，无混叠的最高频率是奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。STFT 帧移 $H = 160$ 个采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即每秒 $100$ 帧（$100\ \mathrm{Hz}$）；再经 $2\times$ 时域平均池化，token 帧率变为 $f_r = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。
-2. **RVQ 码率、阶梯延迟与原始 PCM 对比**：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（需 $\log_2 V_q = 3\ \mathrm{bits}$）。叠加 $Q$ 级残差码本且每级错开 $\Delta = 1$ 帧时，理论码率与凑齐首帧全部 $Q$ 层所需的阶梯等待时间分别为：
+2. **RVQ 码率、单帧积攒缓冲与原始 PCM 对比**：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（需 $\log_2 V_q = 3\ \mathrm{bits}$）。纯声学 RVQ 在**同一时间帧内**顺次量化残差，跨帧附加延迟恒为 $0\ \mathrm{ms}$，流式编码的固有等待仅取决于凑满单帧所需的积攒缓冲时间 $L_{\mathrm{buf}} = 1 / f_r$（仅当下游自回归生成端选用对角交错排程且不配深度头时，才会额外产生 $(Q-1)/f_r$ 排程开销，详见第 4 章）：
 
 $$
 R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
+L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$
 
-代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，阶梯延迟依次为 **$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$**。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。
+代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，而 $50\ \mathrm{Hz}$ 下的单帧积攒缓冲恒为 **$20.0\ \mathrm{ms}$**（与级数 $Q$ 无关）。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。
 
 3. **半双工级联与原生全双工 TTFA 预算**：传统级联必须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络抖动缓冲（$80\ \mathrm{ms}$），总计 $1150\ \mathrm{ms}$；原生全双工由因果编解码（$80\ \mathrm{ms}$）、双流主干（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，总计 $320\ \mathrm{ms}$，理论提速比为：
 
@@ -119,7 +119,7 @@ $$
 
 ### 完整可运行教学脚本（支持 `--save-wav` 导出亲耳试听）
 
-将下面完整、平直易读的纯 NumPy 代码保存为 `first_omni_lab.py`。在仓库根目录运行 `.venv/bin/python first_omni_lab.py`（Windows 用 `.\.venv\Scripts\python.exe first_omni_lab.py`）；如果在命令末尾追加 `--save-wav`，程序还会顺手用 Python 标准库 `wave` 生成一段 16 kHz 可播放的 `first_vowel.wav`，让你亲耳听一听自己刚用数学公式合成的四元音声音：
+仓库已内置同源模块 `codes/chapters/ch00/first_omni_lab.py`，可直接运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab`（实验 B 加 `--pool 8`）；你也可以将下面完整、平直易读的纯 NumPy 代码另存为 `first_omni_lab.py` 独立运行，末尾追加 `--save-wav` 即可用标准库 `wave` 导出一段 16 kHz 可播放的 `first_vowel.wav` 亲耳试听：
 
 ```python
 import sys
@@ -241,8 +241,8 @@ for q in range(1, q_max + 1):
         err_pow = max(float(np.mean((ref - upsampled) ** 2)), 1e-12)
         snr = 10.0 * np.log10(sig_pow / err_pow)
         bitrate_kbps = f_tok * q * bits / 1000.0
-        delay_ms = (q - 1) * 1000.0 / f_tok
-        print(f"  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={delay_ms:5.1f} ms")
+        frame_buf_ms = 1000.0 / f_tok
+        print(f"  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | frame_buf={frame_buf_ms:4.1f} ms")
 
 # 4. Turn-taking TTFA latency budget: Cascaded vs Native Full-Duplex
 cascaded_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0
@@ -254,10 +254,10 @@ print(f"TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | 
 
 ```text
 Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
-  Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | delay=  0.0 ms
-  Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | delay= 20.0 ms
-  Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | delay= 60.0 ms
-  Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | delay=140.0 ms
+  Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | frame_buf=20.0 ms
+  Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | frame_buf=20.0 ms
+  Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | frame_buf=20.0 ms
+  Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | frame_buf=20.0 ms
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
@@ -271,7 +271,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 > **为什么两个入门脚本打印的 SNR 不一样？**
 >
-> 你可能注意到，仓库里的快速演示脚本 `codes/chapters/ch00/quickstart_demo.py`（即[导读图 0](00_overview.md)的数据源）输出的是 `3.35 → 9.43 dB`，而上面的 `first_omni_lab.py` 输出的是 `6.86 → 15.19 dB`。两者共享完全相同的四元音思路与 `1150 ms / 320 ms` 延迟口径，区别在于教学侧重不同：`quickstart_demo.py` 采用更轻量的 **`25 Hz / Q=4 / bits=2`**（每级 4 个码字、总码率 50～200 bps），并在 25 Hz 池化帧上算误差，用来清爽地画出图 0；本节脚本扩展为 **`50 Hz / Q=8 / bits=3`**（每级 8 个码字、总码率 0.15～1.20 kbps），并把重建结果统一还原到 100 Hz 梅尔谱上打分，方便你清楚观察 8 级残差推高阶梯延迟的过程。
+> 你可能注意到，仓库里的快速演示脚本 `codes/chapters/ch00/quickstart_demo.py`（即[导读图 0](00_overview.md)的数据源）输出的是 `3.35 → 9.43 dB`，而上面的 `first_omni_lab.py` 输出的是 `6.86 → 15.19 dB`。两者共享完全相同的四元音思路与 `1150 ms / 320 ms` 延迟口径，区别在于教学侧重不同：`quickstart_demo.py` 采用更轻量的 **`25 Hz / Q=4 / bits=2`**（每级 4 个码字、总码率 50～200 bps），并在 25 Hz 池化帧上算误差，用来清爽地画出图 0；本节脚本扩展为 **`50 Hz / Q=8 / bits=3`**（每级 8 个码字、总码率 0.15～1.20 kbps），并把重建结果统一还原到 100 Hz 梅尔谱上打分，方便你清楚观察 8 级帧内残差逼近的过程。
 
 对照下方四行分工表，就能一眼读懂整段脚本的骨架：
 
@@ -280,12 +280,12 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 | 第 1 段（`f0 / f1..f3 / wav`） | 合成 16 kHz 四元音共振峰波形 | 27 个谐波被三条平滑移动的共振峰包络调制，加轻量呼吸声，追加 `--save-wav` 即可播放 |
 | 第 2 段（`frames / fb / ref, x`） | 算 100 Hz 对数梅尔谱并池化为 50 Hz | 每 25 ms 加 Hann 窗做 `rfft` 取功率，经 40 组三角梅尔带压维；留住 `ref` 作统一评分标尺 |
 | 第 3 段（`cb / residual / recon`） | 逐级拟合 8 层残差码本并测 SNR | 每级只对上一级没拟合完的 `residual` 做 $k$-means，累加 `recon` 后复原至 100 Hz 算误差 |
-| 第 4 段（`cascaded_ms / duplex_ms`） | 汇总级联与原生全双工首响预算 | 把 5 段串行等待与 4 段因果双流并排相加，直观算出 `3.59×` 提速比 |
+| 第 4 段（`cascaded_ms / duplex_ms`） | 汇总级联与原生全双工首响预算 | 把 5 段串行等待与 4 段因果双流相加算出 `3.59×` 提速比；下游生成端若用无深度头的对角排程才会另加跨帧开销（第 4 章） |
 
 对着屏幕上的六行输出，先收下贯穿全书的三条物理直觉：
 
-1. **三阶速率压缩是音频大模型的共同起点**：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个采样点压到 $254$ 帧梅尔谱，再汇成 $127$ 帧 $50\ \mathrm{Hz}$ token。帧率每降一档，后续 Transformer 注意力的二次方计算量就缩水一到两个数量级，但时间细节也会跟着变粗。
-2. **RVQ 逐级提质，但边际收益递减且推高阶梯延迟**：从 $Q=1 \to 2$ 一口气涨了 `+2.13 dB`，从 $Q=2 \to 4$ 每级平均涨 `+1.62 dB`，到 $Q=4 \to 8$ 每级只剩 `+0.74 dB`；与此同时，完整阶梯等待从 `0.0 ms` 涨到了 `140.0 ms`。如何让第一级挑大梁抓语义、后级补细节，正是[第 3 章](03_neural-codecs-tokenizers.md)与[第 4 章](04_multistream-omni-architectures.md)的焦点。
+1. **三阶速率压缩是音频大模型的共同起点**：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个采样点压到 $254$ 帧梅尔谱，再汇成 $127$ 帧 $50\ \mathrm{Hz}$ token。帧率每降一档，后续 Transformer 注意力的二次方计算量就缩水一到两个数量级，但单帧积攒缓冲（$1/f_r$）也会成倍变长。
+2. **纯 RVQ 编码跨帧零延迟，且逐级提质边际收益递减**：从 $Q=1 \to 2$ 一口气涨了 `+2.13 dB`，从 $Q=2 \to 4$ 每级平均涨 `+1.62 dB`，到 $Q=4 \to 8$ 每级只剩 `+0.74 dB`，而同一时间帧内叠满 8 层残差并不会增加跨帧编码缓冲（恒为 `20.0 ms`）。如何让第一级挑大梁抓语义、并在下游自回归生成时避免跨帧排程拖慢首音，正是[第 3 章](03_neural-codecs-tokenizers.md)与[第 4 章](04_multistream-omni-architectures.md)的焦点。
 3. **半双工的延迟墙主要来自串行等待而非单次前向**：即便网络抖动同为 `80 ms`，级联管线单单一个静音等待（`300 ms`）就几乎追平了原生全双工整条链路的全部耗时（`320 ms`）。
 
 ### 动手改一行：四个亲自验证系统规律的小实验
@@ -294,13 +294,13 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 #### 实验 A：只用 1 层码本（将 `q_max = 8` 改为 `q_max = 1`）
 
-- **你会看到**：码率骤降 8 倍（`1.20` → `0.15 kbps`），阶梯延迟归零（`0.0 ms`），但 100 Hz 梅尔 SNR 猛跌 `-8.33 dB`（`15.19` → `6.86 dB`）。
-- **为什么会这样**：单层量化最省比特也最快开口，却留不住音色细节与汉语四声起伏（详见[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)）。
+- **你会看到**：码率骤降 8 倍（`1.20` → `0.15 kbps`），单帧积攒缓冲仍为 `20.0 ms`，但 100 Hz 梅尔 SNR 猛跌 `-8.33 dB`（`15.19` → `6.86 dB`）。
+- **为什么会这样**：单层量化最省比特，却留不住音色细节与汉语四声起伏（详见[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)）。
 
 #### 实验 B：把帧率压到超低 12.5 Hz（将 `pool = 2` 改为 `pool = 8`）
 
-- **你会看到**：总帧数从 `127` 锐减到 `31` 帧，$Q=8$ 码率降 4 倍（`1.20` → `0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19` → `13.06 dB`），但全阶梯延迟暴涨 4 倍（`140.0` → `560.0 ms`）。
-- **为什么会这样**：超低帧率大幅减轻了主干长对话显存压力，但每帧长达 `80 ms`，硬等 8 级斜梯太慢，逼着现代架构改用单步偏移或独立小深度头（Depth Transformer，详见[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)）。
+- **你会看到**：总帧数从 `127` 锐减到 `31` 帧，$Q=8$ 码率降 4 倍（`1.20` → `0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19` → `13.06 dB`），同时单帧积攒缓冲扩大 4 倍（`20.0` → `80.0 ms`）。
+- **为什么会这样**：`12.5 Hz` 超低帧率大幅减轻了主干长对话显存压力，但单帧已占去 `80 ms` 实时预算（对应原生全双工首段 `Codec 80 ms`），这就要求下游生成端在同一帧内并行或经轻量深度头一次吐齐多层码本（详见[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)）。
 
 #### 实验 C：每级少给 1 比特（将 `bits = 3` 改为 `bits = 2`）
 

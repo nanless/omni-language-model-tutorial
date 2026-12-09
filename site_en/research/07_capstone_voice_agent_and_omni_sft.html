@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1788,7 +1788,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ol>
 <li><strong>Dual-Brain Upgrade</strong>: Move Workshop 1 to a <code>Gander</code>-style (<code>arXiv:2609.08977</code>) 1 s cerebellum + <code>faster-whisper</code> + 3-primitive MCP (<code>context_fetch</code>, <code>memory_search</code>, <code>share</code>).</li>
 <li><strong>Post-SFT Audio RL</strong>: Run <code>verl-omni</code>/<code>ms-swift</code> (<code>DAPO</code>, <code>DiffRO</code>, <code>DuplexPO</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a>) on merged Workshop 2 weights with difficulty filtering and prosody rewards.</li>
-<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 17), align TMRoPE via <code>round(t_ms / 40)</code>, and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and tight lip-sync <code>[-60, +40] ms</code>.</li>
+<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 17), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
 <li><strong>Anti-Spoofing &amp; Watermarks</strong>: Embed <code>WavMark</code>/<code>SilentCipher</code> (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with <code>AASIST</code>.</li>
 </ol>
 <hr />
@@ -1801,7 +1801,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

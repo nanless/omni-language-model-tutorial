@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1240,7 +1240,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <tr>
 <td><strong>EU · EU AI Act Art. 50</strong></td>
 <td><strong>Fully in force</strong> (<code>2026-08-02</code>; legacy grace expired <code>2026-12-02</code>)</td>
-<td>Dual-layer marking (C2PA + robust watermark) + spoken AI disclosure at onset</td>
+<td>Statutory machine-readable mark (EU Code of Practice recommends C2PA + robust watermark) + onset disclosure</td>
 <td>EUR 15M or <strong>3%</strong> global turnover</td>
 </tr>
 <tr>
@@ -1257,8 +1257,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </tr>
 <tr>
 <td><strong>U.S. State · BIPA §15 / ELVIS / CA SB 942</strong></td>
-<td><strong>All in force</strong> (ELVIS <code>2024-07-01</code>; SB 942 <code>2026-01-01</code>)</td>
-<td>BIPA written voiceprint consent; ELVIS bans unlicensed cloning; SB 942 free detector &amp; latent disclosure</td>
+<td><strong>All in force</strong> (ELVIS <code>2024-07-01</code>; SB 942 delayed to <code>2026-08-02</code> by <code>AB 853</code>)</td>
+<td>BIPA written voiceprint consent; ELVIS bans unlicensed cloning; SB 942 (&gt;=1M users) free detector &amp; latent disclosure</td>
 <td>BIPA USD 1k–5k/violation; SB 942 up to USD 5k/day</td>
 </tr>
 <tr>
@@ -1277,8 +1277,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <li>[ ] <strong>Gate 4 · Voiceprint consent &amp; sanitization</strong>: Maintain BIPA written consent and retention/destruction schedules for stored voiceprints; run randomized-$\alpha$ McAdams or neural anonymization before cloud logging.</li>
 <li>[ ] <strong>Gate 5 · Cloning rights &amp; pending-bill readiness</strong>: Verify voice-licensing authorization for every cloned timbre (ELVIS Act) and pre-wire rapid takedown APIs for pending <code>NO FAKES Act S.4591</code>.</li>
 </ul>
-<p>In <code>E16-14</code>, our deterministic compliance auditor verifies five canonical deployments: an EU workplace SER agent triggers <strong><code>PROHIBITED</code></strong>; an EU legacy model past the 2026-12-02 grace period carrying only C2PA without a robust watermark fails <strong><code>NON_COMPLIANT</code></strong>; a Chinese synthetic podcast missing <code>GB 45438-2025</code> implicit metadata fails <strong><code>NON_COMPLIANT</code></strong>.</p>
-<p>A U.S. unconsented AI robocaller with unauthorized voiceprints and voice cloning triggers <strong><code>3</code> enacted-law violations</strong> while tagging <code>NO FAKES Act (S.4591)</code> cleanly as <strong><code>PENDING_NOT_ENACTED</code></strong>; only a stack combining dual-layer marking, onset disclosure, and documented consent clears <strong><code>COMPLIANT</code></strong>.</p>
+<p>In <code>E16-14</code>, our deterministic compliance auditor verifies canonical cross-region deployments: an EU workplace SER agent triggers <strong><code>PROHIBITED</code></strong>; an EU model past the 2026-12-02 cutoff fails <strong><code>NON_COMPLIANT</code></strong> when unmarked, whereas carrying single-layer C2PA without a codec-resilient watermark flags <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong> under the EU Code of Practice on AI Transparency; a Chinese synthetic podcast missing <code>GB 45438-2025</code> implicit metadata fails <strong><code>NON_COMPLIANT</code></strong>.</p>
+<p>A U.S. unconsented AI robocaller with unauthorized voiceprints and cloning triggers <strong><code>3</code> enacted-law violations</strong>, a covered large provider missing a free detector fails California <code>SB 942 / AB 853</code> (in force <code>2026-08-02</code>) as <strong><code>NON_COMPLIANT</code></strong>, and federal <code>NO FAKES Act (S.4591)</code> is tagged <strong><code>PENDING_NOT_ENACTED</code></strong>; only a stack combining dual-layer marking, free detection, onset disclosure, and documented consent clears <strong><code>COMPLIANT</code></strong>.</p>
 <hr />
 <h2 id="sec-16-6">16.6 Failure-Boundary Ledger, Eight Deterministic Audition Clips, and 14 Zero-GPU Exercises (<code>E16-01</code> – <code>E16-14</code>)</h2>
 <h3 id="sec-16-6-1">16.6.1 Chapter Failure-Boundary Ledger</h3>
@@ -1848,10 +1848,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <ol>
 <li><strong>Profile 1 (EU workplace SER)</strong>: Violates EU AI Act Art. 5 absolute ban → <strong><code>PROHIBITED</code></strong>.</li>
-<li><strong>Profile 2 (EU legacy model without watermark)</strong>: Art. 50 grace expired <code>2026-12-02</code>; C2PA alone fails dual-layer marking → <strong><code>NON_COMPLIANT</code></strong>.</li>
+<li><strong>Profile 2 (EU legacy model with C2PA only)</strong>: Art. 50(2) mandates machine-readable marking while dual-layer C2PA + robust watermark is recommended by the EU Code of Practice; C2PA alone strips on transcoding → <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong> (zero mark is <strong><code>NON_COMPLIANT</code></strong>).</li>
 <li><strong>Profile 3 (China podcast missing implicit metadata)</strong>: Fails mandatory <code>GB 45438-2025</code> dual labeling → <strong><code>NON_COMPLIANT</code></strong>.</li>
-<li><strong>Profile 4 (U.S. triple-violation outbound stack)</strong>: Triggers <strong><code>3</code></strong> enacted-law violations (FCC TCPA robocall consent, BIPA §15 voiceprint consent, ELVIS Act unlicensed cloning) while classifying federal <code>NO FAKES Act (S.4591)</code> cleanly as <strong><code>PENDING_NOT_ENACTED</code></strong>.</li>
-<li><strong>Profile 5 (Full multi-region stack)</strong>: Clears all EU, China, and U.S. gates → <strong><code>COMPLIANT</code></strong>.</li>
+<li><strong>Profile 4 (U.S. outbound stack &amp; CA SB 942 / AB 853)</strong>: Outbound caller triggers <strong><code>3</code></strong> enacted-law violations (FCC TCPA, BIPA §15, ELVIS Act), covered large generators lacking a free detector fail CA <code>SB 942</code> (delayed to <code>2026-08-02</code> by <code>AB 853</code>, <strong><code>NON_COMPLIANT</code></strong>), and federal <code>NO FAKES Act (S.4591)</code> is classified <strong><code>PENDING_NOT_ENACTED</code></strong>.</li>
+<li><strong>Profile 5 (Full multi-region stack)</strong>: Clears all EU, China, and U.S. statutory and multilayer gates → <strong><code>COMPLIANT</code></strong>.</li>
 </ol>
 <ul>
 <li><strong>Governance takeaway</strong>: Encoding statutory rules into automated CI/CD pre-launch gates prevents costly cross-jurisdiction regulatory failures.</li>
@@ -1901,7 +1901,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_continuous-and-diffusion-audio-lm.html">← Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

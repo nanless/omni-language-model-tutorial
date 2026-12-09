@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -770,7 +770,7 @@ window.MathJax = {
 <ul>
 <li><strong>GLM-4-Voice</strong> (<code>arXiv:2412.02612</code>): $12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$ gives $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$—a <strong>$1{,}462.86\times$</strong> compression against 16 kHz 16-bit PCM ($256{,}000\ \mathrm{bps}$).</li>
 <li><strong>Single-Codec</strong> (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a>): $24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$ gives $R = \mathbf{304.6875\ \mathrm{bps}}$.</li>
-<li><strong>NeuCodec</strong> (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a>): $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ gives $R = \mathbf{800.0\ \mathrm{bps}}$.</li>
+<li><strong>NeuCodec</strong> (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a>): fixed $16\ \mathrm{kHz}$ input ($24\ \mathrm{kHz}$ decode), $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ (8D FSQ <code>[4]*8</code>, little-endian basis) gives $R = \mathbf{800.0\ \mathrm{bps}}$—a <strong>$320.0\times$</strong> compression against 16 kHz 16-bit PCM.</li>
 <li><strong>Mimi</strong> (<code>arXiv:2410.00037</code>): $12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$ gives $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$—a <strong>$349.09\times$</strong> compression against 24 kHz 16-bit PCM ($384{,}000\ \mathrm{bps}$).</li>
 <li><strong>EnCodec 24 kHz</strong> (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a>): $75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$ gives $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$—a <strong>$64.0\times$</strong> compression against 24 kHz PCM.</li>
 <li><strong>Step-Audio dual stream</strong> (<code>arXiv:2502.11946</code>): a 16.7 Hz linguistic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz semantic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.</li>
@@ -1334,9 +1334,9 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <p>Multiplying per-frame bit depth $\sum_q \log_2 V_q$ by frame rate $f_r$:</p>
 <ul>
-<li><strong>Single-stream and dual-stream tokenizers</strong>: GLM-4-Voice yields $12.5 \times 14 = 175.0\ \mathrm{bps}$; Single-Codec yields $23.4375 \times 13 = 304.6875\ \mathrm{bps}$; NeuCodec yields $50 \times 16 = 800.0\ \mathrm{bps}$; Step-Audio sums $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$.</li>
+<li><strong>Single-stream and dual-stream tokenizers</strong>: GLM-4-Voice yields $12.5 \times 14 = 175.0\ \mathrm{bps}$; Single-Codec yields $23.4375 \times 13 = 304.6875\ \mathrm{bps}$; NeuCodec (fixed $16\ \mathrm{kHz}$ input $\to 24\ \mathrm{kHz}$ decode, little-endian 8D FSQ <code>[4]*8</code>) yields $50 \times 16 = 800.0\ \mathrm{bps}$; Step-Audio sums $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$.</li>
 <li><strong>Eight-codebook RVQ codecs</strong>: Mimi yields $12.5 \times 8 \times 11 = 1{,}100.0\ \mathrm{bps}$ ($1.1\ \mathrm{kbps}$); EnCodec yields $75 \times 8 \times 10 = 6{,}000.0\ \mathrm{bps}$ ($6.0\ \mathrm{kbps}$).</li>
-<li><strong>Compression ratios against raw PCM</strong>: Against $24\ \mathrm{kHz}$ 16-bit PCM ($384{,}000\ \mathrm{bps}$), Mimi achieves $384{,}000 / 1{,}100.0 \approx 349.09\times$. Against $16\ \mathrm{kHz}$ 16-bit PCM ($256{,}000\ \mathrm{bps}$), GLM-4-Voice reaches $256{,}000 / 175.0 \approx 1{,}462.86\times$.</li>
+<li><strong>Compression ratios against raw PCM</strong>: Against $24\ \mathrm{kHz}$ 16-bit PCM ($384{,}000\ \mathrm{bps}$), Mimi achieves $384{,}000 / 1{,}100.0 \approx 349.09\times$. Against $16\ \mathrm{kHz}$ 16-bit PCM ($256{,}000\ \mathrm{bps}$), NeuCodec achieves $256{,}000 / 800.0 = \mathbf{320.0\times}$ and GLM-4-Voice reaches $256{,}000 / 175.0 \approx 1{,}462.86\times$.</li>
 </ul>
 <p><strong>Physical takeaway</strong>: Sub-kbps neural tokenizers rely heavily on decoder vocal priors to discard waveform redundancy, which preserves speech intelligibility at the cost of non-speech acoustics.</p>
 </details>
@@ -1493,7 +1493,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

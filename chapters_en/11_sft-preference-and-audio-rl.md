@@ -661,7 +661,7 @@ Experiment `E11-14` enumerates the exact discrete expected gradient on a 6-token
 | `2.0` | `0.01171` (`44.20×`) | `0.08699` (`5.95×`) | `0.37528` | `0.9558` |
 | `4.0` (too hot, high bias) | `0.00089` (`583.95×`) | `0.01654` (`31.28×`) | `0.46020` | `0.9422` |
 
-**Step 4 (Paired Visual Guide — Temperature Trade-Off Figure 57 + Skip-Vocoder Speedup Figure 57b)**:
+**Step 4 (Paired Visual Guide — Temperature Trade-Off Figure 57 + Vocoder-Synthesis-Free Schematic Figure 57b)**:
 
 ![Figure 57 DiffRO straight-through Gumbel-Softmax temperature sweep comparing gradient bias, variance reduction, and REINFORCE](../figures_en/fig57_ch11_diffro_gumbel_temp.png)
 
@@ -671,15 +671,15 @@ Experiment `E11-14` enumerates the exact discrete expected gradient on a 6-token
 > 2. **Check the variance-reduction ratio in panel `(b)`**: Red dashed `1.0×` marks equal variance to REINFORCE, and the pale red region below is worse than black-box policy gradients. Both curves cross safely above `1.0×` only past the `T_g ∈ [0.5, 1.0]` operating band.
 > 3. **Lock onto the `T_g = 1.0` sweet spot**: Pure Soft achieves **`5.11×`** variance reduction, whereas hard-forward ST achieves **`1.31×`** reduction while holding **`cos = 0.971`** directional alignment (never misattribute Soft's `5.11×` to ST; verify live in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)).
 
-Next, **Figure 57b** illustrates the end-to-end engineering payoff of skipping waveform vocoding and backpropagating directly in `25 Hz` discrete token space—winning on both perceptual quality and step latency:
+Next, **Figure 57b** presents a controlled pedagogical schematic contrasting waveform-level RL against DiffRO's direct `25 Hz` discrete-token optimization (in `arXiv:2507.05911` Table 2, `seed-tts-eval` English WER on `CosyVoice 2.0-SFT` drops from `4.26%` via `+DPO 3.28%` to `+DiffRO-ASR 2.57%`, and reaches `zh 0.78% / en 1.89%` on the base model):
 
-![Figure 57b DiffRO skipping vocoder backpropagation in 25 Hz token space for WER and prosody gains plus 17.5x faster backward steps](../figures_en/fig57b_ch11_diffro_skip_vocoder.png)
+![Figure 57b Controlled pedagogical schematic of DiffRO bypassing forward vocoder synthesis and external ASR in 25 Hz token space](../figures_en/fig57b_ch11_diffro_skip_vocoder.png)
 
-> **Three-Step Figure Guide (Figure 57b)**:
+> **Three-Step Figure Guide (Figure 57b, Controlled Pedagogical Schematic)**:
 >
-> 1. **Compare dual quality bars in panel `(a)`**: Red bars (left axis, synthesized WER ↓) drop from SFT Baseline **`2.42%`** through Offline DPO (`1.88%`) and Wave REINFORCE (`1.62%`) down to DiffRO **`1.38%`**, while hatched green bars (right axis, emotion/prosody match ↑) jump from **`68.5%`** to **`84.6%`**.
-> 2. **Check horizontal backward-step times in panel `(b)`**: Waveform REINFORCE must run full vocoder decoding and external ASR every step, costing **`420 ms / step`**. DiffRO backpropagates straight through lightweight frozen MTR at `25 Hz`, slashing step time to **`24 ms / step`**—a **`17.5×` speedup**!
-> 3. **Benchmark against the bottom SFT bar (`18 ms`)**: DiffRO's per-step alignment cost approaches plain supervised fine-tuning (and even beats dual-forward Offline DPO at `36 ms`), breaking speech RL's throughput wall.
+> 1. **Compare dual quality bars in panel `(a)`**: Red bars (left axis, synthesized WER ↓) drop from SFT Baseline **`2.42%`** through Offline DPO (`1.88%`) and Waveform RL (`1.62%`) to DiffRO **`1.38%`**, while hatched green bars (right axis, emotion/prosody match ↑) rise from **`68.5%`** to **`84.6%`**.
+> 2. **Clarify the exact mechanism in panel `(b)`**: Policy-gradient waveform RL **never backpropagates through the vocoder** (precisely because the flow-matching vocoder and external ASR are non-differentiable)—its **`420 ms / step`** pedagogical benchmark is dominated by **forward vocoder synthesis plus external ASR scoring**. DiffRO bypasses waveform synthesis altogether and backpropagates directly through frozen MTR at `25 Hz`, cutting total step time to **`24 ms / step`** (**`17.5×` schematic speedup**).
+> 3. **Benchmark against the bottom SFT bar (`18 ms`)**: Eliminating online waveform synthesis brings DiffRO's per-step evaluation-plus-update cost close to standard supervised fine-tuning (beating dual-forward Offline DPO at `36 ms`).
 
 > **Step 5 (Falsifiable Failure Boundary)**: Initializing DiffRO at ultra-low temperature ($T_g \le 0.1$) without annealing or gradient clipping sends backward variance past REINFORCE into divergence; furthermore, if frozen MTR lacks coverage of new speakers or languages, TTS policies learn adversarial token patterns that fool MTR while creating metallic vocoder artifacts.
 
@@ -875,11 +875,11 @@ Optimizing aggressively against closed-form verifiers (MCQ letters, discrete lab
 
 Frontier 2026 pipelines escaped this trap by pivoting toward **Post-RLVR Rubric Audio RLHF and a three-pillar post-training stack**:
 
-1. **Rubric-Based Generative-RM Audio RLHF (`Step-Audio-R1.5`)**: Introduces a rubric-guided generative reward model scoring analytical correctness, spoken fluency, prosodic naturalness, and multi-turn empathy jointly. `Step-Audio-R1.5` attains a **`77.97`** 8-benchmark average—including **`79.03` on `MMSU`**, **`98.30` on `Big Bench Audio`**, **`77.90` on `MMAU`**, and **`41.15`** on the natural multi-turn spoken memory benchmark **Audio MultiChallenge** (`arXiv:2512.14865`).
-2. **Task-Tailored RLHF + Verifiable Multi-Token Prediction (`StepAudio 2.5`)**: **StepAudio 2.5** (Lin et al., `arXiv:2605.23463`) routes objectives dynamically inside one unified ASR, TTS, and live-dialogue backbone—preserving verifiable accuracy and multi-token constraints on transcription while letting Audio RLHF sculpt natural conversational cadence.
-3. **The 2026 Audio Post-Training Triad**: Production stacks now combine three specialized engines—**RLVR (`DAPO` / `GSPO` / `MGRD`)** for objective localization, reasoning, and tool accuracy; **Rubric Generative-RM Audio RLHF** for prosody, empathy, and multi-turn naturalness; and **`DiffRO` / `Flow-GRPO` / `DMOSpeech 2`** for direct acoustic token and flow fidelity.
+1. **Rubric-Based Generative-RM Audio RLHF (`Step-Audio-R1.5`, Text-Output `AQTA`)**: Operating in audio-in / text-out (`AQTA`, `arXiv:2604.25719`) mode, a rubric-guided generative reward model scores acoustic correctness, multi-turn empathy, and conversational text phrasing (`R1.5` itself emits text rather than speech waveforms). `Step-Audio-R1.5` attains a **`77.97`** 8-benchmark average—including **`79.03` on `MMSU`**, **`98.30` on `Big Bench Audio`**, **`77.90` on `MMAU`**, and **`41.15`** on **Audio MultiChallenge** (`arXiv:2512.14865`).
+2. **Task-Tailored Acoustic RLHF + Verifiable Multi-Token Prediction (`StepAudio 2.5` Speech-Out)**: **StepAudio 2.5** (Lin et al., `arXiv:2605.23463`) routes objectives dynamically inside one unified ASR, TTS, and Realtime speech-output backbone—preserving verifiable accuracy on transcription while letting acoustic Audio RLHF directly sculpt speaking rate, breath pauses, and vocal persona.
+3. **The 2026 Audio Post-Training Triad**: Production stacks combine three engines—**RLVR (`DAPO` / `GSPO` / `MGRD`)** for objective localization, reasoning, and tool accuracy; **Rubric Generative-RM Audio RLHF** for empathetic text replies (`R1.5`) and live vocal prosody (`StepAudio 2.5`); and **`DiffRO` / `Flow-GRPO` / `DMOSpeech 2`** for direct token and flow waveform fidelity.
 
-What does a practical **Spoken Rubric** look like? Below is a four-axis scorecard for an anxious user saying *"I have an exam tomorrow and I'm too stressed to sleep,"* scored clause by clause by a generative judge:
+What does a practical **Spoken Output Rubric** (for speech-emitting branches such as `StepAudio 2.5` Realtime) look like? Below is a four-axis acoustic scorecard for an anxious user saying *"I have an exam tomorrow and I'm too stressed to sleep"*:
 
 | Spoken Rubric Axis | High-Score Behavior (Reward `+1`) | "Answering-Machine" Failure (Penalty `-1`) |
 |---|---|---|

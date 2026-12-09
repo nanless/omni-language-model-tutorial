@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -723,7 +723,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <figure id="fig-104" class="book-figure"><a class="figure-original" href="../figures/fig104_concept_llm_asr_pipeline.png" title="点击查看原尺寸图"><img alt="图104 Encoder-Adaptor-LLM 语音识别全链路：5 秒张量逐级降采样、三类适配器与热词 ITN 示意" src="../figures/fig104_concept_llm_asr_pipeline.png" /></a><figcaption>图104 Encoder-Adaptor-LLM 语音识别全链路：5 秒张量逐级降采样、三类适配器与热词 ITN 示意</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-104">图 104</a></strong>：</p>
 <ol>
-<li><strong>沿顶栏 <code>① → ③</code> 追踪张量降采样</strong>：5 秒 16 kHz 语音先过 <code>FireRedVAD</code> 静音门控与 80-Mel 提取 <code>[B, 500, 80]</code>，经连续编码器（Whisper / FastConformer / Qwen3 AuT）压至 <code>[B, 250, 1280]</code>，再由第 ③ 栏降采样适配器缩到 <code>[B, 63, d]</code>。第 ③ 栏对比了三类主流适配器：A 线性帧拼接 + MLP（直接把相邻 4 帧首尾拼宽再线性投影）、B 滑窗 Q-Former（用 64 个可学习查询向量通过交叉注意力提炼窗内声学摘要）、C 两层 Transformer 适配器。</li>
+<li><strong>沿顶栏 <code>① → ③</code> 追踪张量降采样</strong>：5 秒 16 kHz 语音先过 <code>FireRedVAD</code> 静音门控与 80-Mel 提取 <code>[B, 500, 80]</code>，经 50 Hz 连续编码器（Whisper / SenseVoice / FastConformer）压至 <code>[B, 250, 1280]</code>（注：<code>Qwen3-ASR</code> 的 <code>180M/300M</code> AuT 内部 <code>8×</code> 直出 <code>12.5 Hz</code>），再由第 ③ 栏适配器缩到 <code>[B, 63, d]</code>。第 ③ 栏对比三类适配器：A 线性帧拼接 + MLP（相邻 4 帧首尾拼宽再线性投影）、B 滑窗 Q-Former（<code>0.33 s</code> 窗 $\times 1$ 查询压至 <code>~3 Hz</code>，<code>2310.13289</code>）、C 两层 Transformer 适配器。</li>
 <li><strong>看第 ④ 栏与第 ⑤ 栏的上下文输出闭环</strong>：第 ④ 栏将 <code>[指令 | 热词 | 音频]</code> 三段嵌入拼成一条序列送入冻结或 LoRA 微调的 LLM，流利解码 <code>"二零二六发布 Qwen3"</code>；第 ⑤ 栏经 <code>REQUIRE-ITN</code>（<code>二零二六 → 2026</code>）、<code>FORBID-ITN</code>（<code>一二三木头人</code> 保留不改）与标点/幻觉投影收尾。</li>
 <li><strong>扫一眼底栏两条工程辅线</strong>：左下角直挂编码器的<strong>辅助 CTC 支路</strong> $\mathcal{L}=(1-\lambda)\mathcal{L}_{\mathrm{CE}}+\lambda\mathcal{L}_{\mathrm{CTC}}$ 用于加速对齐收敛并产出词级时间戳；右下角总结了 <strong>native 流式 / windowed 固定窗 / accumulated 全量</strong> 三种流式会话折中。</li>
 </ol>
@@ -816,7 +816,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <td>FastConformer + TDT</td>
 <td>8-Set: <strong>6.05</strong></td>
 <td>$3{,}386\times$（A100）</td>
-<td>CC-BY-4.0；无幻觉跳帧标杆（<code>2509.14128</code>）</td>
+<td>CC-BY-4.0；无幻觉跳帧英文标杆（<code>2304.06795</code>）</td>
 </tr>
 <tr>
 <td><strong>Whisper-large-v3</strong>（1.55B）</td>
@@ -828,7 +828,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tbody>
 </table></div>
 <blockquote>
-<p>注：上表 <code>Cohere Transcribe 2</code> 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；<code>Granite 5.0 TurboCTC</code> 另在论文 7-Set 报 <code>5.51%</code>；<code>Parakeet-TDT v3</code> 与 <code>Canary-1B-v2</code> 依托百万小时 <strong>Granary</strong>（<code>2505.13404</code>）扩至 25 门欧洲语言（H200 吞吐达 <code>14,320×</code>）。全部逐集分项得分详见 <code>HB-06</code>。</p>
+<p>注：上表 <code>Cohere Transcribe 2</code> 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；<code>Granite 5.0 TurboCTC</code> 另在论文 7-Set 报 <code>5.72%</code>（<code>2609.20104</code> 表 3）；<code>Parakeet-TDT v3</code> 与 <code>Canary-1B-v2</code>（<code>2509.14128</code>）依托百万小时 <strong>Granary</strong>（<code>2505.13404</code>）扩至 25 门欧洲语言（H200 吞吐达 <code>14,320×</code>）。全部逐集分项得分详见 <code>HB-06</code>。</p>
 </blockquote>
 <p>对于初学者，与其硬背数十个模型名，不如按<strong>四大生产场景</strong>记住生态分工：</p>
 <ul>
@@ -1869,7 +1869,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="04_multistream-omni-architectures.html">← 第 4 章 · 多流自回归与全模态主干架构</a><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

@@ -158,7 +158,7 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
 - **GLM-4-Voice**（`arXiv:2412.02612`）：$12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$，得 $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM（$256{,}000\ \mathrm{bps}$）压缩 **$1{,}462.86\times$**。
 - **Single-Codec**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。
-- **NeuCodec**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。
+- **NeuCodec**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：固定 $16\ \mathrm{kHz}$ 输入（$24\ \mathrm{kHz}$ 解码），$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$（8D FSQ `[4]*8`，底层小端序基），得 $R = \mathbf{800.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM 压缩 **$320.0\times$**。
 - **Mimi**（`arXiv:2410.00037`）：$12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$，得 $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$，相对 24 kHz 16-bit PCM（$384{,}000\ \mathrm{bps}$）压缩 **$349.09\times$**。
 - **EnCodec 24 kHz**（详见[第 3 章](03_neural-codecs-tokenizers.md)）：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 **$64.0\times$**。
 - **Step-Audio 双流**（`arXiv:2502.11946`）：16.7 Hz 语言学流（linguistic，$V = 1{,}024$，10 bit）与 25 Hz 语义流（semantic，$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。
@@ -612,9 +612,9 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 逐项将每帧比特数 $\sum_q \log_2 V_q$ 乘以帧率 $f_r$：
 
-- **单流与双流低码率编码器**：GLM-4-Voice 为 $12.5 \times 14 = 175.0\ \mathrm{bps}$；Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；NeuCodec 为 $50 \times 16 = 800.0\ \mathrm{bps}$；Step-Audio 双流相加得 $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$。
+- **单流与双流低码率编码器**：GLM-4-Voice 为 $12.5 \times 14 = 175.0\ \mathrm{bps}$；Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；NeuCodec（$16\ \mathrm{kHz}$ 输入，$24\ \mathrm{kHz}$ 解码，小端序 `[4]*8`）为 $50 \times 16 = 800.0\ \mathrm{bps}$；Step-Audio 双流相加得 $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$。
 - **8 码本多流编解码器**：Mimi 为 $12.5 \times 8 \times 11 = 1{,}100.0\ \mathrm{bps}$（$1.1\ \mathrm{kbps}$）；EnCodec 为 $75 \times 8 \times 10 = 6{,}000.0\ \mathrm{bps}$（$6.0\ \mathrm{kbps}$）。
-- **相对原始 PCM 的压缩比**：$24\ \mathrm{kHz}$ 16-bit PCM 码率为 $384{,}000\ \mathrm{bps}$，Mimi 压缩比为 $384{,}000 / 1{,}100.0 \approx 349.09\times$；$16\ \mathrm{kHz}$ 16-bit PCM 码率为 $256{,}000\ \mathrm{bps}$，GLM-4-Voice 压缩比高达 $256{,}000 / 175.0 \approx 1{,}462.86\times$。
+- **相对原始 PCM 的压缩比**：$24\ \mathrm{kHz}$ 16-bit PCM 码率为 $384{,}000\ \mathrm{bps}$，Mimi 压缩比为 $384{,}000 / 1{,}100.0 \approx 349.09\times$；$16\ \mathrm{kHz}$ 16-bit PCM 码率为 $256{,}000\ \mathrm{bps}$，NeuCodec 压缩比为 $256{,}000 / 800.0 = \mathbf{320.0\times}$，GLM-4-Voice 高达 $256{,}000 / 175.0 \approx 1{,}462.86\times$。
 
 **物理启示**：高倍压缩之所以仍可保留可懂语音，在于神经编解码器用解码侧先验吸收了声道冗余，但当比特率低至数百 $\mathrm{bps}$ 时，非语音音色与背景声学细节会被显著滤除。
 

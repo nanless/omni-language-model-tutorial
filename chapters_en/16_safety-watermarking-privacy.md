@@ -632,10 +632,10 @@ Technical safeguards must interlock with statutory law. The slimmed matrix below
 | Jurisdiction & Statute | Status as of 2026-12-07 | Hard Engineering Requirements & Dates | Statutory Penalty Ceiling |
 |---|---|---|---|
 | **EU · EU AI Act Art. 5** | **In force** (`2025-02-02`) | Bans workplace/education voice emotion recognition (medical/safety exceptions only) | EUR 35M or **7%** global turnover |
-| **EU · EU AI Act Art. 50** | **Fully in force** (`2026-08-02`; legacy grace expired `2026-12-02`) | Dual-layer marking (C2PA + robust watermark) + spoken AI disclosure at onset | EUR 15M or **3%** global turnover |
+| **EU · EU AI Act Art. 50** | **Fully in force** (`2026-08-02`; legacy grace expired `2026-12-02`) | Statutory machine-readable mark (EU Code of Practice recommends C2PA + robust watermark) + onset disclosure | EUR 15M or **3%** global turnover |
 | **China · Labeling Measures + GB 45438-2025** | **In force** (`2025-09-01`) | Explicit notice (surviving export) + implicit header metadata + platform verification | Administrative penalties & takedown |
 | **U.S. Federal · FCC TCPA Ruling** | **In force** (Feb 2024 onward) | AI outbound calls = prerecorded voice; requires prior **express consent** & opt-out | **USD 500–1,500/call**, direct enterprise liability |
-| **U.S. State · BIPA §15 / ELVIS / CA SB 942** | **All in force** (ELVIS `2024-07-01`; SB 942 `2026-01-01`) | BIPA written voiceprint consent; ELVIS bans unlicensed cloning; SB 942 free detector & latent disclosure | BIPA USD 1k–5k/violation; SB 942 up to USD 5k/day |
+| **U.S. State · BIPA §15 / ELVIS / CA SB 942** | **All in force** (ELVIS `2024-07-01`; SB 942 delayed to `2026-08-02` by `AB 853`) | BIPA written voiceprint consent; ELVIS bans unlicensed cloning; SB 942 (>=1M users) free detector & latent disclosure | BIPA USD 1k–5k/violation; SB 942 up to USD 5k/day |
 | **U.S. Federal · NO FAKES Act (`S.4591`)** | **Pending — NOT enacted** (Senate Judiciary `2026-06-18`) | Proposed federal digital-replica right (life + 70 yrs) + notice-and-takedown | Watch-list hooks only; never cite as enacted law |
 
 Combining this matrix with §16.3.2 **Figure 135** yields a **five-gate pre-launch compliance checklist** ready for release sign-off:
@@ -646,9 +646,9 @@ Combining this matrix with §16.3.2 **Figure 135** yields a **five-gate pre-laun
 - [ ] **Gate 4 · Voiceprint consent & sanitization**: Maintain BIPA written consent and retention/destruction schedules for stored voiceprints; run randomized-$\alpha$ McAdams or neural anonymization before cloud logging.
 - [ ] **Gate 5 · Cloning rights & pending-bill readiness**: Verify voice-licensing authorization for every cloned timbre (ELVIS Act) and pre-wire rapid takedown APIs for pending `NO FAKES Act S.4591`.
 
-In `E16-14`, our deterministic compliance auditor verifies five canonical deployments: an EU workplace SER agent triggers **`PROHIBITED`**; an EU legacy model past the 2026-12-02 grace period carrying only C2PA without a robust watermark fails **`NON_COMPLIANT`**; a Chinese synthetic podcast missing `GB 45438-2025` implicit metadata fails **`NON_COMPLIANT`**.
+In `E16-14`, our deterministic compliance auditor verifies canonical cross-region deployments: an EU workplace SER agent triggers **`PROHIBITED`**; an EU model past the 2026-12-02 cutoff fails **`NON_COMPLIANT`** when unmarked, whereas carrying single-layer C2PA without a codec-resilient watermark flags **`HIGH_RISK_SINGLE_LAYER`** under the EU Code of Practice on AI Transparency; a Chinese synthetic podcast missing `GB 45438-2025` implicit metadata fails **`NON_COMPLIANT`**.
 
-A U.S. unconsented AI robocaller with unauthorized voiceprints and voice cloning triggers **`3` enacted-law violations** while tagging `NO FAKES Act (S.4591)` cleanly as **`PENDING_NOT_ENACTED`**; only a stack combining dual-layer marking, onset disclosure, and documented consent clears **`COMPLIANT`**.
+A U.S. unconsented AI robocaller with unauthorized voiceprints and cloning triggers **`3` enacted-law violations**, a covered large provider missing a free detector fails California `SB 942 / AB 853` (in force `2026-08-02`) as **`NON_COMPLIANT`**, and federal `NO FAKES Act (S.4591)` is tagged **`PENDING_NOT_ENACTED`**; only a stack combining dual-layer marking, free detection, onset disclosure, and documented consent clears **`COMPLIANT`**.
 
 ---
 
@@ -1136,10 +1136,10 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
 1. **Profile 1 (EU workplace SER)**: Violates EU AI Act Art. 5 absolute ban → **`PROHIBITED`**.
-2. **Profile 2 (EU legacy model without watermark)**: Art. 50 grace expired `2026-12-02`; C2PA alone fails dual-layer marking → **`NON_COMPLIANT`**.
+2. **Profile 2 (EU legacy model with C2PA only)**: Art. 50(2) mandates machine-readable marking while dual-layer C2PA + robust watermark is recommended by the EU Code of Practice; C2PA alone strips on transcoding → **`HIGH_RISK_SINGLE_LAYER`** (zero mark is **`NON_COMPLIANT`**).
 3. **Profile 3 (China podcast missing implicit metadata)**: Fails mandatory `GB 45438-2025` dual labeling → **`NON_COMPLIANT`**.
-4. **Profile 4 (U.S. triple-violation outbound stack)**: Triggers **`3`** enacted-law violations (FCC TCPA robocall consent, BIPA §15 voiceprint consent, ELVIS Act unlicensed cloning) while classifying federal `NO FAKES Act (S.4591)` cleanly as **`PENDING_NOT_ENACTED`**.
-5. **Profile 5 (Full multi-region stack)**: Clears all EU, China, and U.S. gates → **`COMPLIANT`**.
+4. **Profile 4 (U.S. outbound stack & CA SB 942 / AB 853)**: Outbound caller triggers **`3`** enacted-law violations (FCC TCPA, BIPA §15, ELVIS Act), covered large generators lacking a free detector fail CA `SB 942` (delayed to `2026-08-02` by `AB 853`, **`NON_COMPLIANT`**), and federal `NO FAKES Act (S.4591)` is classified **`PENDING_NOT_ENACTED`**.
+5. **Profile 5 (Full multi-region stack)**: Clears all EU, China, and U.S. statutory and multilayer gates → **`COMPLIANT`**.
 
 - **Governance takeaway**: Encoding statutory rules into automated CI/CD pre-launch gates prevents costly cross-jurisdiction regulatory failures.
 - **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-14`).

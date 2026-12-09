@@ -553,7 +553,7 @@ $$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}
 |---|---|---|---|
 | **原始混音基底** | 冻结 DAC-VAE 编码器 | $\mathbf{z}_{\mathrm{mix}} \in \mathbb{R}^{T \times 128}$（严格 25 Hz 帧对齐） | 与噪声状态 $\mathbf{x}_\tau \in \mathbb{R}^{T\times 256}$ 沿**通道维拼接** |
 | **文本描述提示** | 冻结 **T5-base** | 变长 token 序列全局语义嵌入 $\mathbf{c}_{\mathrm{text}}$ | 经每个 DiT 块内的**专用交叉注意力层**注入 |
-| **视觉对象掩码序列** | Meta **PE-AV**（配 SAM 2 掩码） | 逐帧视觉发声目标特征重采样至 25 Hz 得到 $\mathbf{c}_{\mathrm{vis}}$ | 沿**通道维拼接**至 25 Hz 潜网格 |
+| **视觉对象掩码序列** | Meta **PE**（配 SAM 2 掩码） | 逐帧视觉发声目标特征重采样至 25 Hz 得到 $\mathbf{c}_{\mathrm{vis}}$ | 沿**通道维拼接**至 25 Hz 潜网格 |
 | **时间跨度锚点（Span）** | 帧级跨度编码器 | 将起止时间戳映射为 25 Hz 帧级离散锚点（`+` / `<sil>`） | 沿**通道维拼接**至 25 Hz 潜网格 |
 
 实验 `E08-15` 在一段 $3.0\ \mathrm{s}$（$75$ 帧）的音频上对两段起止跨度 $[(0.4, 1.0), (1.8, 2.4)]\ \mathrm{s}$ 执行编码，精确激活 $30$ 帧 `+` 锚点（占比 $40.0\%$）；与双轨潜状态、混音及视觉通道拼接后，DiT 单帧入口宽度正好等于 `256 + 128 + 64 + 16 = 464`。
@@ -562,7 +562,7 @@ $$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}
 
 > **跨章缩写消歧（必读！）**：本小节的 **`AED`** 是原论文使用的 **Audio Event Detection（声音事件检测，与第 7 章 §7.1 所讲的声学事件检测 SED 同义）**，用于识别每一帧里出现了什么声音事件；它**完全不同于**第 5 章 ASR 语境里的 **Attention-based Encoder–Decoder（注意力编解码器，亦简称 AED）**。初学者看到“冻结 AED 教师”时，切记把它读作“冻结的声音事件检测教师网络”，而非 Whisper 式转写编解码器。
 
-SAM Audio 开源了三个规模的流匹配 DiT 主干（参数量仅计 DiT，不含冻结 T5-base、PE-AV 与 DAC-VAE）：**`sam-audio-small`**（约 500M，12 层，第 2 块注入辅助对齐）、**`sam-audio-base`**（约 1B，16 层，第 4 块注入）与 **`sam-audio-large`**（约 3B，22 层，第 6 块注入）。按一手资料边界说明：原论文未公开三档变体的精确隐藏维度、注意力头数、辅助损失权重 $\lambda_{\mathrm{aux}}$ 及外部声音事件检测教师 checkpoint 标识符。
+SAM Audio 开源了三档流匹配 DiT 主干（仅计 DiT 参数，视觉提示用 **PE**，`PE-AV` 仅用于裁判 `SAJ`）：**`sam-audio-small`**（约 500M，12 层，隐藏维 `1536`，第 2 块对齐）、**`sam-audio-base`**（约 1B，16 层，隐藏维 `2048`，第 4 块对齐）与 **`sam-audio-large`**（约 3B，22 层，隐藏维 `2816`，第 6 块对齐）。据原论文 Table 8，三档隐藏维已公开，但注意力头数、$\lambda_{\mathrm{aux}}$ 与外部 AED 教师 checkpoint 仍未公开。
 
 架构细节上，DiT 使用共享 MLP 将流时间 $\tau \in [0, 1]$ 映射为全局调制向量，再叠加每层独立学习的深度偏置调制 AdaLN 与残差门控。训练损失将 OT-CFM 速度回归与早期中间层的冻结**声音事件检测（AED / SED）教师表征对齐损失**相加（与 §8.1.3 的 REPA 思想同源）：
 

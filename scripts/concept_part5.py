@@ -1574,27 +1574,27 @@ def make_fig153_concept_binaural_itd_ild_cone() -> Path:
         ec=PALETTE["teal"], fc=PALETTE["bg"], header_h=0.44, title_fs=8.6,
     )
 
-    hcx_b, hcy_b = 7.88, 3.16
+    hcx_b, hcy_b = 9.04, 3.16
     le_b, re_b = draw_head(hcx_b, hcy_b, r=0.50)
 
-    ax.plot([6.78, 9.68], [hcy_b, hcy_b], color=PALETTE["slate"], lw=1.0, ls=":", zorder=3)
-    ax.text(9.62, hcy_b + 0.08, "双耳轴", ha="right", va="bottom", fontsize=7.7, color=PALETTE["muted"])
+    ax.plot([6.78, 9.72], [hcy_b, hcy_b], color=PALETTE["slate"], lw=1.0, ls=":", zorder=3)
+    ax.text(6.84, hcy_b + 0.08, "双耳轴", ha="left", va="bottom", fontsize=7.7, color=PALETTE["muted"])
 
-    sf = (9.14, hcy_b + 1.15)
-    sb = (9.14, hcy_b - 1.15)
+    sf = (7.78, hcy_b + 1.15)
+    sb = (7.78, hcy_b - 1.15)
     cy_c = np.linspace(-1.32, 1.32, 60)
-    cx_c = 8.60 + 0.41 * (cy_c ** 2)
+    cx_c = 8.32 - 0.41 * (cy_c ** 2)
     ax.plot(cx_c, hcy_b + cy_c, color=PALETTE["rust"], lw=1.6, ls="--", zorder=4)
-    ax.text(8.88, hcy_b + 1.48, "混淆锥面", ha="center", va="bottom", fontsize=7.9, color=PALETTE["rust"], fontweight=600)
+    ax.text(8.04, hcy_b + 1.48, "混淆锥面", ha="center", va="bottom", fontsize=7.9, color=PALETTE["rust"], fontweight=600)
 
-    # Zero CJK inside math mode! Generous right offset (+0.40) clears red cone curve in both ZH & wider EN.
+    # Zero CJK inside math mode! Mirror cone & +45/+135 deg sources to left-ear (+Y) side in AmbiX right-handed frame.
     ax.add_patch(Circle(sf, 0.14, facecolor=PALETTE["blue"], edgecolor="#FFFFFF", lw=1.3, zorder=8))
-    ax.text(sf[0] + 0.40, sf[1] + 0.02, "$S_1$ 前\n($+45^\\circ$)", ha="left", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600)
+    ax.text(sf[0] - 0.34, sf[1] + 0.02, "$S_1$ 前\n($+45^\\circ$)", ha="right", va="center", fontsize=8.0, color=PALETTE["blue"], fontweight=600)
     ax.add_patch(Circle(sb, 0.14, facecolor=PALETTE["rust"], edgecolor="#FFFFFF", lw=1.3, zorder=8))
-    ax.text(sb[0] + 0.40, sb[1] - 0.02, "$S_2$ 后\n($+135^\\circ$)", ha="left", va="center", fontsize=8.0, color=PALETTE["rust"], fontweight=600)
+    ax.text(sb[0] - 0.34, sb[1] - 0.02, "$S_2$ 后\n($+135^\\circ$)", ha="right", va="center", fontsize=8.0, color=PALETTE["rust"], fontweight=600)
 
-    ax.plot([sf[0], re_b[0]], [sf[1], re_b[1]], color=PALETTE["blue"], lw=1.35, alpha=0.8, zorder=4)
-    ax.plot([sb[0], re_b[0]], [sb[1], re_b[1]], color=PALETTE["rust"], lw=1.35, alpha=0.8, zorder=4)
+    ax.plot([sf[0], le_b[0]], [sf[1], le_b[1]], color=PALETTE["blue"], lw=1.35, alpha=0.8, zorder=4)
+    ax.plot([sb[0], le_b[0]], [sb[1], le_b[1]], color=PALETTE["rust"], lw=1.35, alpha=0.8, zorder=4)
 
     draw_box(ax, 6.82, 0.94, 2.98, 0.72, "几何盲区：$\\Delta d_1 = \\Delta d_2$\n纯双耳无法区分前后!",
              fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.1, fontsize=8.0, text_color=PALETTE["rust"], fontweight=600, rounding=0.06)

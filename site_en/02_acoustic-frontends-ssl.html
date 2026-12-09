@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -829,7 +829,7 @@ $$</p>
 <li><strong>Qwen3-Omni AuT</strong> (<code>arXiv:2509.17765</code>) places 3 Conv2D downsampling blocks on $100\ \mathrm{Hz}$, 128-band Mel inputs for native <strong>$12.5\ \mathrm{Hz}$</strong> ($80.0\ \mathrm{ms}$/frame). Evaluating standard centered $3\times 3$ stride-$(2, 2)$ blocks gives $R_3^{(t)} = R_3^{(f)} = 15$, compresses frequency $128 \to 16$, spans $R_{\mathrm{wav}} = 400 + 14\times 160 = \mathbf{2640}$ samples (<strong>$165.0\ \mathrm{ms}$</strong>), and incurs $70.0\ \mathrm{ms}$ lookahead; dynamic chunked attention eliminates Whisper's 30 s padding.</li>
 </ul>
 </li>
-<li><strong>Step 4 (Zeroing lookahead to lock the $80\ \mathrm{ms}$ streaming floor): Voxtral Realtime ($12.5\ \mathrm{Hz}$)</strong>. Building on Voxtral (<code>arXiv:2507.13264</code>), Mistral's Voxtral Realtime (<code>arXiv:2602.11298</code>) runs a strictly causal $50\ \mathrm{Hz}$ encoder over $100\ \mathrm{Hz}$ Mel frames, followed by causal pooling $p = 4$ to reach <strong>$12.5\ \mathrm{Hz}$</strong>. Evaluating causal front-end <code>[(3, 1, 1), (3, 2, 1)]</code> plus causal pooling <code>(4, 4, 1)</code> yields $S_3 = 8$ ($80.0\ \mathrm{ms}$), $R_3 = 11$ Mel frames, $R_{\mathrm{wav}} = 400 + 10\times 160 = \mathbf{2000}$ samples ($125.0\ \mathrm{ms}$), and $P_3 = 2 + 2 + 6 = 10 = R_3 - 1$. Both <strong>convolutional and attention lookahead vanish identically</strong>, pinning algorithmic front-end delay at $80.0\ \mathrm{ms}$.</li>
+<li><strong>Step 4 (Zeroing lookahead to lock the $80\ \mathrm{ms}$ streaming floor): Voxtral Realtime ($12.5\ \mathrm{Hz}$)</strong>. Building on Voxtral (<code>arXiv:2507.13264</code>), Mistral's Voxtral Realtime (<code>arXiv:2602.11298</code> Table 1 &amp; §2) applies a 2-layer strictly causal conv stem <code>[(3, 1, 1), (3, 2, 1)]</code> to downsample $100\ \mathrm{Hz}$ <code>128-Mel</code> inputs to $50\ \mathrm{Hz}$ ($R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ Mel frames, local waveform RF $R_{\mathrm{wav}} = 400 + 4\times 160 = \mathbf{1{,}040}$ samples = <strong>$65.0\ \mathrm{ms}$</strong>, left padding $P_2 = 4 = R_{\mathrm{mel}} - 1$ giving $0.0\ \mathrm{ms}$ conv lookahead), followed by <strong>32 layers of <code>750</code>-frame ($15.0\ \mathrm{s}$) causal sliding-window self-attention</strong> and an exit <strong><code>4×</code> frame-stacking MLP (<code>1280×4 → 3072</code>)</strong> to <strong>$12.5\ \mathrm{Hz}$</strong> ($80.0\ \mathrm{ms}$ hop), with both conv and attention lookahead equal to zero.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Front-End Architecture / Input Domain)"><table>
 <thead>
@@ -837,9 +837,9 @@ $$</p>
 <th scope="col">Front-End Architecture</th>
 <th scope="col">Input Domain</th>
 <th scope="col">Rate / Hop</th>
-<th scope="col">Equiv. Waveform RF</th>
+<th scope="col">Stem Waveform RF</th>
 <th scope="col">Conv Lookahead / Streaming</th>
-<th scope="col">Encoder Attention</th>
+<th scope="col">Encoder Attention &amp; Adapter</th>
 </tr>
 </thead>
 <tbody>
@@ -879,18 +879,18 @@ $$</p>
 <td><strong>Voxtral Realtime</strong></td>
 <td>100 Hz 128-Mel</td>
 <td>$12.5\ \mathrm{Hz}$ / $80\ \mathrm{ms}$</td>
-<td>$2000$ smp ($125\ \mathrm{ms}$)</td>
+<td>$1040$ smp ($65.0\ \mathrm{ms}$)</td>
 <td><strong>$0.0\ \mathrm{ms}$ / Strictly causal</strong></td>
-<td>Strictly causal sliding window</td>
+<td>32L <code>15 s</code> causal window + <code>4×</code> Frame-Stack MLP</td>
 </tr>
 </tbody>
 </table></div>
 <figure id="fig-10" class="book-figure"><a class="figure-original" href="../figures_en/fig10_ch02_ssl_stride_rf_compare.png" title="Open full-size figure"><img alt="Figure 10: Cumulative frame step, pure convolutional receptive field, and inter-frame overlap ratio across five representative audio convolutional front-ends" src="../figures_en/fig10_ch02_ssl_stride_rf_compare.png" /></a><figcaption>Figure 10: Cumulative frame step, pure convolutional receptive field, and inter-frame overlap ratio across five representative audio convolutional front-ends</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-10">Figure 10</a></strong> (comparing production encoder stems alongside Chapter 3 codec stems):</p>
 <ol>
-<li><strong>Read the solid blue bars in panel (a) (cumulative hop $\Delta t$)</strong>: Hop sets the streaming buffering floor. EnCodec 24k ($13.3\ \mathrm{ms}$), HuBERT/WavLM ($20.0\ \mathrm{ms}$), and Whisper ($20.0\ \mathrm{ms}$) wait briefly per frame, whereas $8\times$-compressed FastConformer/AuT and Mimi SEANet inevitably raise the buffering floor to <strong>$80.0\ \mathrm{ms}$</strong> at $12.5\ \mathrm{Hz}$.</li>
-<li><strong>Compare the hatched green bars on the right (pure convolutional receptive field $R$)</strong>: At the same $20.0\ \mathrm{ms}$ hop, HuBERT spans $25\ \mathrm{ms}$ while Whisper adds STFT width to reach $65\ \mathrm{ms}$. At $80.0\ \mathrm{ms}$, AuT spans $165\ \mathrm{ms}$ and Mimi SEANet (Chapter 3) reaches $206\ \mathrm{ms}$.</li>
-<li><strong>Check the inter-frame overlap ratio $R / \Delta t$ in panel (b)</strong>: The red dashed line marks the no-overlap floor $R / \Delta t = 1$. Practical front-ends cluster between $1.25\times$ and $3.25\times$ (Whisper peaks at $3.25\times$), sharing $25\%\text{–}225\%$ of local context across adjacent frames for smoothness at the cost of higher overlap compute.</li>
+<li><strong>Read the solid blue bars in panel (a) (pre-attention convolutional hop $\Delta t$)</strong>: EnCodec 24k ($13.3\ \mathrm{ms}$), HuBERT/WavLM and Whisper ($20.0\ \mathrm{ms}$), and Mimi's pre-attention 25 Hz SEANet ($40.0\ \mathrm{ms}$, followed by $10\ \mathrm{s}$ causal attention and $s=2$ downsampling to $80.0\ \mathrm{ms}$) step upward progressively, while $8\times$-compressed FastConformer/AuT jumps straight to <strong>$80.0\ \mathrm{ms}$</strong>.</li>
+<li><strong>Compare the hatched green bars on the right (pre-attention pure convolutional receptive field $R$)</strong>: At $20.0\ \mathrm{ms}$ hop, HuBERT spans $25.0\ \mathrm{ms}$ while Whisper adds STFT width to reach $65.0\ \mathrm{ms}$. Counting <code>k=3</code> residual blocks and stem/tail convs, 10-layer causal SEANet spans $59.9\ \mathrm{ms}$ (<code>1,438</code> samples) in EnCodec 24k and <strong>$178.3\ \mathrm{ms}$ (<code>4,280</code> samples)</strong> in Mimi 25 Hz SEANet, while AuT spans $165.0\ \mathrm{ms}$.</li>
+<li><strong>Check the inter-frame overlap ratio $R / \Delta t$ in panel (b)</strong>: Above the red dashed floor $R / \Delta t = 1$, practical front-ends span $1.25\times$ to $4.49\times$ ($4.49\times$ and $4.46\times$ for 10-layer EnCodec and Mimi SEANet), trading overlap compute for smooth frame transitions.</li>
 </ol>
 <blockquote>
 <p><strong>One-Sentence Falsifiable Failure Boundary</strong>: Leaving even one centered strided convolution (instead of left-only padding) or one frame of future attention inside a streaming encoder guarantees that modifying future inputs $t > t_0$ induces a non-zero shift at $t \le t_0$ (<code>E02-12</code> verifies exact $0.0$ future leakage for strictly causal convolution).</p>
@@ -1285,11 +1285,11 @@ $$</p>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-13">Figure 13</a></strong>:</p>
 <ol>
 <li><strong>Separate gray bars from blue bars</strong>: Gray bars show each encoder's native backbone frame rate; blue bars show the final projected token rate entering the LLM. Most classic backbones (Whisper, HuBERT, Voxtral, MiniCPM-o 4.5, Ultravox) still have gray bars at <strong><code>50 Hz</code></strong>, relying on downstream adapters to shrink the sequence.</li>
-<li><strong>Spot the green "$12.5\ \mathrm{Hz}$ streaming omni sweet spot"</strong>: Whether via native $8\times$ front-end convolutions (Qwen3-Omni AuT, Phi-4-Multimodal, FastConformer / Parakeet) or a $50\ \mathrm{Hz}$ trunk plus $4\times$ causal pooling (Voxtral Realtime), blue interface bars converge cleanly on <strong><code>12.5 Hz</code> ($80\ \mathrm{ms}$/frame)</strong>.</li>
-<li><strong>Note the extremes</strong>: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing up to Ultravox's <code>6.25 Hz</code> maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.</li>
+<li><strong>Spot the green "$12.5\ \mathrm{Hz}$ streaming omni sweet spot"</strong>: Whether via native $8\times$ front-end convolutions (Qwen3-Omni AuT, Phi-4-Multimodal, FastConformer / Parakeet) or a $50\ \mathrm{Hz}$ causal attention trunk plus $4\times$ frame-stacking MLP (Voxtral Realtime), blue interface bars converge cleanly on <strong><code>12.5 Hz</code> ($80\ \mathrm{ms}$/frame)</strong>.</li>
+<li><strong>Note the extremes</strong>: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to <code>6.25 Hz</code> (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.</li>
 </ol>
 <blockquote>
-<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—such as <strong>SigLIP 2</strong> (<code>arXiv:2502.14786</code>, MiniCPM-o 4.5 and Gemma 4) and <strong>Qwen-ViT</strong> (<code>arXiv:2509.17765</code>, dynamic spatiotemporal patching in Qwen3-Omni; see Chapter 4 Figure 102). Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ video after spatial merging at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE audio-visual alignment, and Chapter 10a §10a.4 shows how pre-training prevents dense video gradients from drowning sparse audio gradients.</p>
+<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code> ~<code>543M</code>, <code>arXiv:2502.14786</code>) across <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>; Chapter 4 Figure 102), MiniCPM-o 4.5, and Gemma 4. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 10a §10a.4 covers multimodal gradient balancing.</p>
 </blockquote>
 <hr />
 <h2 id="sec-2-5">2.5 Failure Boundaries, Encoder Selection, and 16 Exercises (E02-01 to E02-16)</h2>
@@ -1334,7 +1334,7 @@ $$</p>
 <tr>
 <td><strong>Low-latency streaming ASR &amp; full-duplex voice</strong></td>
 <td>Voxtral Realtime causal encoder / causal FastConformer</td>
-<td>Strictly causal Strided Conv1D / causal pooling</td>
+<td><code>4×</code> Frame-Stack MLP (<code>1280×4→3072</code>) / causal Strided Conv</td>
 <td>12.5 Hz (80 ms)</td>
 <td>Zero future lookahead holds strict causal streaming floor; full-duplex in Chapters 9–10</td>
 </tr>
@@ -1508,20 +1508,20 @@ $$</p>
 </details>
 <p><a id="e02-07"></a></p>
 <h4 id="e02-07-heading">E02-07: Qwen3-Omni AuT 2D Downsampling vs. Voxtral Realtime Strict Causality</h4>
-<p><strong>Problem</strong> (hand math + check): Both front-ends map $100\ \mathrm{Hz}$ Mel spectrograms ($N_{\mathrm{win}} = 400, H = 160, f_s = 16\ \mathrm{kHz}$) to $12.5\ \mathrm{Hz}$. AuT uses three centered Conv2D layers with kernel $(3, 3)$, stride $(2, 2)$, dilation $(1, 1)$; Voxtral Realtime uses strictly causal convolutions <code>[(3, 1, 1), (3, 2, 1)]</code> plus causal $4\times$ pooling <code>(4, 4, 1)</code>. Using Eqs. <a class="eq-ref" href="#eq-2-15">(2-15)</a>–<a class="eq-ref" href="#eq-2-18">(2-18)</a>, find AuT's 2D Mel and waveform spans, plus Voxtral Realtime's waveform span and convolutional lookahead.</p>
+<p><strong>Problem</strong> (hand math + check): Both systems ingest $100\ \mathrm{Hz}$ Mel spectrograms ($N_{\mathrm{win}} = 400, H = 160, f_s = 16\ \mathrm{kHz}$) and feed the LLM at $12.5\ \mathrm{Hz}$. AuT uses three centered Conv2D layers with kernel $(3, 3)$, stride $(2, 2)$, dilation $(1, 1)$; Voxtral Realtime (<code>arXiv:2602.11298</code>) runs a 2-layer strictly causal conv stem <code>[(3, 1, 1), (3, 2, 1)]</code> to $50\ \mathrm{Hz}$, 32 layers of <code>750</code>-frame ($15.0\ \mathrm{s}$) causal sliding-window self-attention, and an exit <code>4×</code> frame-stacking MLP (<code>1280×4 → 3072</code>) to $12.5\ \mathrm{Hz}$. Using Eqs. <a class="eq-ref" href="#eq-2-15">(2-15)</a>–<a class="eq-ref" href="#eq-2-18">(2-18)</a>, find AuT's 2D Mel and waveform spans, plus Voxtral Realtime's stem local waveform RF, conv lookahead, and final interface hop.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 <ol>
-<li>Pooling <code>(4, 4, 1)</code> obeys the exact same stride and receptive-field recurrence as a 1D convolution with $k = 4, s = 4, d = 1$.</li>
-<li><strong>Common pitfall</strong>: Although Voxtral Realtime has zero convolutional lookahead ($L_{\mathrm{la}} = 0$), its $12.5\ \mathrm{Hz}$ output rate still carries an $80\ \mathrm{ms}$ frame-buffering hop $T_{\mathrm{hop}}$.</li>
+<li>Do not splice the exit <code>4×</code> frame-stacking MLP across 32 layers of $15.0\ \mathrm{s}$ causal attention into the entry conv recurrence—evaluate pure conv RF strictly on the 2-layer entry stem <code>[(3, 1, 1), (3, 2, 1)]</code>.</li>
+<li><strong>Common pitfall</strong>: Although Voxtral Realtime has zero conv and attention lookahead ($L_{\mathrm{la}} = 0$), its exit <code>4×</code> frame-stacking to $12.5\ \mathrm{Hz}$ still carries an $80\ \mathrm{ms}$ frame-accumulation hop $T_{\mathrm{hop}}$.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <ul>
 <li><strong>Qwen3-Omni AuT</strong>: Cumulative stride $2^3 = 8 \Rightarrow 12.5\ \mathrm{Hz}$; both time and frequency Mel spans equal $1 + 2(1+2+4) = \mathbf{15}$ units, mapping to $400 + 14\times 160 = \mathbf{2{,}640}$ samples (<strong>$165.0\ \mathrm{ms}$</strong>).</li>
-<li><strong>Voxtral Realtime</strong>: Cumulative stride $1\times 2\times 4 = 8 \Rightarrow 12.5\ \mathrm{Hz}$; Mel span is $1 + 2\cdot 1 + 2\cdot 1 + 3\cdot 2 = \mathbf{11}$ frames, mapping to $400 + 10\times 160 = \mathbf{2{,}000}$ samples (<strong>$125.0\ \mathrm{ms}$</strong>); left-only padding locks convolutional lookahead at exact <strong>$0.0\ \mathrm{ms}$</strong>.</li>
-<li><strong>Physical takeaway</strong>: At the same $12.5\ \mathrm{Hz}$ rate, centered convolutions trade $70\ \mathrm{ms}$ of future wait for wider context, while strictly causal stems lock latency to the $80\ \mathrm{ms}$ hop floor.</li>
+<li><strong>Voxtral Realtime</strong>: Entry 2-layer causal stem has stride $1\times 2 = 2 \Rightarrow 50\ \mathrm{Hz}$ and Mel RF $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = \mathbf{5}$ frames, mapping to local waveform RF $400 + 4\times 160 = \mathbf{1{,}040}$ samples (<strong>$65.0\ \mathrm{ms}$</strong>) with exact <strong>$0.0\ \mathrm{ms}$</strong> conv lookahead; after 32 layers of $15.0\ \mathrm{s}$ causal sliding attention, the exit <code>4×</code> frame-stacking MLP emits <strong>$12.5\ \mathrm{Hz}$ ($80.0\ \mathrm{ms}$ hop)</strong>.</li>
+<li><strong>Physical takeaway</strong>: At the same $12.5\ \mathrm{Hz}$ interface rate, centered convs trade $70\ \mathrm{ms}$ of future wait for wider initial context, while a causal stem + causal window + frame-stacking MLP zeros future lookahead at the $80\ \mathrm{ms}$ hop floor.</li>
 </ul>
 </details>
 <p><a id="e02-08"></a></p>
@@ -1701,7 +1701,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

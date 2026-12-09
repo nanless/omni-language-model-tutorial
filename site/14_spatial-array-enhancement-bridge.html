@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1126,7 +1126,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-70">图 70</a> 两步导读（<code>(a) → (b)</code> 对照双耳音频看懂空间坍缩与伪扩散度）</strong>：</p>
 <ol>
-<li><strong>先看 <code>(a)</code> 左图（极坐标声强箭头 vs. 圆心坍缩）</strong>：完整 4 通道 FOA 算出的有功声强矢量清晰指向三组实验方向 <code>+45°</code>、<code>−60° (300°)</code> 与 <code>+135°</code>（模长贴近单位圆 <code>1.0</code>，对应下方试听 <code>ch14_05/06</code> 的清晰声像定位）；一旦执行单声道混缩仅留 $W_{\mathrm{FOA}}$，所有声强矢量瞬间塌缩到圆心红色叉号 <code>||I_a|| = 0</code>（对应 <code>ch14_07</code> 声音钻回大脑正中）。注：<a class="fig-ref" href="#fig-70">图 70</a>(a) 极坐标按顺时针罗盘方位绘制三组角度，正文与代码采用右手系逆时针 AmbiX 约定，两者仅镜像映射，声强模长与坍缩结论完全等价。</li>
+<li><strong>先看 <code>(a)</code> 左图（逆时针右手系极坐标声强箭头 vs. 圆心坍缩）</strong>：按 AmbiX 三维右手系约定（正前 <code>0°</code> 在顶、左半平面为正角），完整 4 通道 FOA 算出的有功声强矢量清晰指向左前 <code>+45°</code>、左后 <code>+135°</code> 与右前 <code>−60° (300°)</code>（模长贴近单位圆 <code>1.0</code>，与下方试听 <code>ch14_05</code> 左耳更响及 <code>Lab 6</code> 罗盘方位完全一致）；一旦执行单声道混缩仅留 $W_{\mathrm{FOA}}$，所有声强矢量瞬间塌缩到圆心红色叉号 <code>||I_a|| = 0</code>（对应 <code>ch14_07</code> 声音钻回大脑正中）。</li>
 <li><strong>再看 <code>(b)</code> 右图（独立通道编码伪扩散度曲线）</strong>：横轴为单通道独立编解码引入的相位抖动 $\Delta\phi$（即正文 $\sigma_\phi$），纵轴为伪扩散度（<code>↓ 越接近 0 空间越保真</code>）。蓝色理论曲线 $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ 与 4 通道独立 RVQ 实测红点严丝合缝，到 <code>90°</code> 时飙升至 <strong><code>0.5947</code></strong>（$= 1 - 4/\pi^2$），把干声活生生变成强混响大厅！</li>
 </ol>
 </blockquote>
@@ -2030,7 +2030,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="章节翻页"><a href="13_evaluation-benchmarks-selection.html">← 第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="omni-cover" viewBox="0 0 860 444" role="img" aria-labelledby="omni-cover-title omni-cover-desc">
   <title id="omni-cover-title">End-to-End Architecture of Omni and Full-Duplex Speech Language Models</title>
-  <desc id="omni-cover-desc">Three-stage overview with plain-language subtitles: top-left compresses a 24 kHz waveform (paired with a 100 Hz Log-Mel spectral view) via Split-RVQ into 8 discrete 12.5 Hz codebooks (CB0 semantic plus CB1-7 acoustic); bottom-left bridges a 40 ms 3D TMRoPE Thinker into a same-frame 8-codebook residual MTP Talker (CB0, CB1, CB2-7) and causal Code2Wav vocoder; right uses color-matched legends to compare the 1150 ms cascaded latency waterfall against 320 ms native full-duplex (3.59x faster) plus backchannel preservation vs. barge-in KV rollback.</desc>
+  <desc id="omni-cover-desc">Three-stage overview with plain-language subtitles: top-left compresses a 24 kHz waveform (paired with a 100 Hz Log-Mel spectral view) via Split-RVQ into 8 discrete 12.5 Hz codebooks (CB0 semantic plus CB1-7 acoustic); bottom-left bridges a 40 ms 3D TMRoPE Thinker into a same-frame 8-codebook parallel residual Talker (CB0, CB1, CB2-7) and causal Code2Wav vocoder; right uses color-matched legends to compare the 1150 ms cascaded latency waterfall against 320 ms native full-duplex (3.59x faster) plus backchannel preservation vs. 150 ms barge-in yield with KV rollback.</desc>
   <defs>
     <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -294,7 +294,7 @@
   </g>
   <text x="386" y="236" text-anchor="middle" fill="#1F5A92" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="8.8" font-weight="700">8 CBs: CB0 Semantic (words) + CB1–7 Acoustic</text>
 
-  <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB MTP -> Causal Code2Wav -->
+  <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB Head -> Causal Code2Wav -->
   <rect x="16" y="260" width="496" height="172" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
   <text x="30" y="279" fill="#4A4640" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="11.4" font-weight="700">Dual-Stream Backbone · Thinker–Talker + Code2Wav</text>
   <text x="498" y="279" text-anchor="end" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.2" font-weight="700">3D TMRoPE · 40 ms tick · 8 CBs</text>
@@ -328,12 +328,12 @@
   <circle class="bridge-dot" cx="187" cy="345" r="3.4" fill="#6F4B7E"/>
   <text x="197" y="336" text-anchor="middle" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.0" font-weight="700">hₜ</text>
 
-  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual MTP: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
+  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
   <rect x="212" y="289" width="182" height="112" rx="7" fill="#F1F8F6" stroke="#237263" stroke-width="1.35"/>
-  <text x="220" y="303.5" fill="#237263" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="700">Talker (Mouth·MTP)</text>
+  <text x="220" y="303.5" fill="#237263" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="9.5" font-weight="700">Talker (8-CB Parallel)</text>
   <text x="387" y="303.5" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="700">12.5 Hz</text>
 
-  <!-- Unified 8-CB same-frame MTP grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
+  <!-- Unified 8-CB same-frame residual grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
   <g font-weight="700">
     <!-- Column headers -->
     <text x="276" y="317" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="600">t-1</text>
@@ -344,7 +344,7 @@
     <text x="219" y="352" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2">CB1</text>
     <text x="219" y="372" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2">CB2–7</text>
 
-    <!-- Same-frame MTP dashed highlight box around frame column t -->
+    <!-- Same-frame 8-CB dashed highlight box around frame column t -->
     <rect x="314" y="320" width="74" height="60" rx="4" fill="#237263" fill-opacity=".07" stroke="#237263" stroke-width="1.15" stroke-dasharray="3 2"/>
 
     <!-- Column t-1 pills (echoing Panel 1 frame 0 tokens) -->
@@ -371,7 +371,7 @@
     <rect x="318" y="362" width="66" height="15" rx="3" fill="#A8761A"/>
     <text x="351" y="372.5" text-anchor="middle" fill="#FFFFFF" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="8.3">Res 2–7</text>
   </g>
-  <text x="303" y="394" text-anchor="middle" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="8.5" font-weight="600">Same-frame 8-CB residual head (MTP)</text>
+  <text x="303" y="394" text-anchor="middle" fill="#5D5951" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="8.5" font-weight="600">Same-frame 8-CB Parallel Head</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
   <path d="M394 345H409" fill="none" stroke="#237263" stroke-width="1.8" marker-end="url(#arr-teal)"/>
@@ -487,5 +487,5 @@
 
   <!-- Two takeaway bullets -->
   <text x="552" y="390" fill="#A8761A" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="9.4" font-weight="700">● Backchannel (&quot;uh-huh&quot;): keeps talking</text>
-  <text x="552" y="409" fill="#B84A2E" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="9.4" font-weight="700">● True barge-in: KV rollback, yield &lt;320 ms</text>
+  <text x="552" y="409" fill="#B84A2E" font-family="'Helvetica Neue',Arial,system-ui,-apple-system,sans-serif" font-size="9.4" font-weight="700">● True barge-in: KV rollback, 150 ms yield</text>
 </svg>

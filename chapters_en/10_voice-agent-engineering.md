@@ -43,7 +43,7 @@ Before end-to-end speech foundation models matured, teams had no choice but to w
 Returning to our caller asking to **"reschedule tomorrow's flight to 10 AM"**—the architect's first choice is which topology picks up that phone. The three paradigms map onto Chapter 9's L0 external control, L2/L3 native dual-stream, and hybrid dual-brain tiers in Lu et al. (2026, `arXiv:2606.19453`), trading off **naturalness, compliance determinism, observability, and unit price** (full commercial SKU catalogs reside in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
 1. **Cascaded Pipeline (`VAD/EOT → ASR → LLM → Chunker → TTS`)**: Decouples listening, thinking, and speaking across explicit text boundaries. When a caller reads out an ID or booking number, text boundaries enable clean regex masking (**PII redaction**) and reliable JSON function calling at negligible text-LLM cost. Its price is an information bottleneck that strips laughter and urgency upon transcription, plus multi-hop latency (`510–850 ms`, or `270–480 ms` with speculation; time-to-first-audio is abbreviated **TTFA**).
-2. **Native Speech-to-Speech (Native S2S)**: One end-to-end model directly consumes and emits audio streams without intermediate transcription. **GPT-4o** (`arXiv:2410.21276`) pioneered replacing `2.8–5.4 s` three-stage cascades; commercial APIs now split into two tracks—**token-billed monolithic real-time lines** (`gpt-realtime-2.1`, `gemini-3.8/4-live`, `Nova 2.5 Sonic` with non-blocking tools and **Remote MCP**) and **flat per-minute decoupled duplex lines** (`gpt-live-1.1`, `Grok Voice 3.0`, adding telephony **DTMF** and Zero Data Retention **ZDR**). Open-source anchors include **Moshi**, **PersonaPlex-7B**, and **Qwen3-Omni** (Chapters 4 and 9).
+2. **Native Speech-to-Speech (Native S2S)**: One end-to-end model directly consumes and emits audio streams without intermediate transcription. **GPT-4o** (`arXiv:2410.21276`) pioneered replacing `2.8–5.4 s` three-stage cascades; commercial APIs now split into two tracks—**token-billed monolithic real-time lines** (`gpt-realtime-2.1`, `gemini-3.8/4-live`, `Nova 2.5 Sonic` with non-blocking tools and **Remote MCP**) and **per-minute / two-tier decoupled duplex lines** (two-tier `gpt-live-1.1` at `$0.05/min` active frontend speech plus separate backend reasoning tokens, alongside flat `$0.08/min` `Grok Voice 3.0`, adding telephony **DTMF** and Zero Data Retention **ZDR**). Open-source anchors include **Moshi**, **PersonaPlex-7B**, and **Qwen3-Omni** (Chapters 4 and 9).
 3. **Hybrid Dual-Brain Architecture**: The pragmatic enterprise sweet spot for delivering both `200 ms` human-like barge-in and strict airline-rebooking APIs. A fast **speech front-brain** owns listening, interruption rhythm, and conversational fillers, while an async **text back-brain** handles multi-step database queries, compliance validation, and long-horizon planning. Three variants dominate: Chat-Supervisor delegation, native hearing + text guardrails + streaming TTS, and native fast/slow split channels such as NVIDIA `NemotronLabs VoiceChat` and **`Gander`** (`arXiv:2609.08977`) dissected below.
 
 The table below compares all three paradigms across six production dimensions. Experiment `E10-01` benchmarks summed median per-hop latencies across the three topologies at `785.0 ms` vs. `370.0 ms` vs. `295.0 ms`, where Native S2S trims `62.42%` relative to a standard cascade:
@@ -290,7 +290,7 @@ In experiment `E10-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade'
 
 **How to read Figure 50 in three steps**:
 
-1. **Start with panel `(a)`'s horizontal waterfalls (`← Lower latency`, where segment labels sum exactly to each right-edge total)**: `Legacy Cascade Pipeline` stacks five stages to **`785 ms`** (`70+160+135+245+175`), far past the green `Human 200 ms` dashed line; `Opt. Speculative Cascade` drops to **`370 ms`** (`45+90+125+110`); `Native S2S Full-Duplex` reaches **`295 ms`** (`45+60+150+40`); and **`Gander Dual-Brain`** achieves **`290 ms`** (`45+70+45+80+50`) via its fast cerebellum and detached speech head.
+1. **Start with panel `(a)`'s three horizontal waterfalls (`← Lower latency`, where segment labels sum exactly to each right-edge total)**: `Legacy Cascade Pipeline` stacks five stages to **`785 ms`** (`70+160+135+245+175`), far past the green `Human 200 ms` dashed line; `Opt. Speculative Cascade` drops to **`370 ms`** (`45+90+125+110`); and `Native S2S Full-Duplex` reaches **`295 ms`** (`45+60+150+40`; `§10.1`'s `Gander` operates on `1 s` causal units without a published 5-hop ms breakdown and is excluded).
 2. **Next inspect panel `(b)`'s 6,000-trial Monte Carlo distributions and three dashed `p95` verticals**: Although `Legacy Cascade` has a `785 ms` median sum, right skew drives its measured `p50` to `803 ms`, **`p95` to `928 ms`**, and `p99` (`996 ms`) right up against the black **`1000 ms Interaction Lag Line`**. Meanwhile, `Opt. Cascade p95 = 421 ms` and `Native S2S p95 = 344 ms` stay safely in the left half.
 3. **Focus on the highest-leverage lever**: Eliminating serial hop count $M$ (removing inter-module serialization) and tightening per-hop variance $\sigma_i$ delivers far larger user-facing gains than shaving `10 ms` off one hop's median.
 
@@ -379,11 +379,16 @@ Waiting `2.5 s` for a flight database query feels harmless in text chat; on a ph
 
 Production voice agents rely on these two coordinated mechanisms to abolish tool dead air:
 
-1. **Native Non-Blocking Tool Scheduling (`NON_BLOCKING`)**: Supported by `gemini-3.8/4-live`, Amazon **`Nova 2.5 Sonic`** (via AWS Strands Bidi Agents), and NemotronLabs VoiceChat, tool calls run asynchronously without freezing dialogue. On `gemini-3.8-live` and extended thinking, `behavior: NON_BLOCKING` is mandatory (blocking calls error) and clients must track `server_content.interaction_status` (`IN_PROGRESS` vs. `IDLE`); upon completion, each `FunctionResponse` attaches one of three scheduling directives:
+1. **Native Non-Blocking Tool Scheduling (`NON_BLOCKING`)**: Supported by `gemini-3.8/4-live`, Amazon **`Nova 2.5 Sonic`** (via AWS Strands Bidi Agents), and NemotronLabs VoiceChat, tool calls run asynchronously without freezing dialogue. On the Gemini Live API, **standard fast mode** and **extended-thinking mode** enforce distinct contracts across synchronous/asynchronous tool declarations, response scheduling, and lifecycle signals (table below); in standard non-blocking mode where response scheduling is enabled, each `FunctionResponse` attaches one of three directives:
    - **`INTERRUPT`**: Highest priority—cuts off current agent speech immediately for urgent updates (e.g., fraud freeze alerts).
    - **`WHEN_IDLE`**: Standard business results—queues while speaking and delivers smoothly once the current sentence lands.
    - **`SILENT`**: Merges silently into background context for later turns without disturbing audio (e.g., logging CRM notes).
 2. **Two-Tier Filler Orchestration**: Tier 1 lets the model emit a contextual bridge in the same turn it invokes the tool (e.g., "Let me check Tuesday flights to Shanghai for you") while prompt constraints forbid fabricating results ahead of time. Tier 2 adds a framework watchdog timer: if an in-flight call exceeds `1.5–2.5 s`, the orchestrator plays a gentle holding prompt or subtle audio cue while keeping barge-in active so callers can cancel or refine constraints anytime. Experiment `E10-10` verifies all three scheduling modes and the timeout filler state machine.
+
+| Gemini Live Operating Mode | Endpoint & `thinking_level` | Tool Declaration (`BLOCKING` vs. `NON_BLOCKING`) | `FunctionResponse` Scheduling & Turn Signal |
+|---|---|---|---|
+| **Standard / Fast Default Mode** | `gemini-3.8-live`; `gemini-4-live` (omitted or `MINIMAL`) | Supports both `NON_BLOCKING` (default) and synchronous `BLOCKING` | Supports `INTERRUPT` / `WHEN_IDLE` / `SILENT`; closes turn on `turnComplete: true` |
+| **Extended / Deeper Thinking Mode** | `gemini-3.8-live-extended-thinking`; `gemini-4-live` (`LOW`/`MEDIUM`/`HIGH`) | **`NON_BLOCKING` only** (`BLOCKING` raises an API error) | **Disables 3-tier response scheduling** (model streams updates and integrates autonomously); track `server_content.interaction_status` (`IN_PROGRESS` / `IDLE`) |
 
 #### Model Context Protocol (MCP) for Voice Agents
 
@@ -607,8 +612,8 @@ On `E10-14` ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=2
 
 **Degenerate limits & live API benchmarks (`E10-13` & `E10-14`)**:
 
-1. **Quadratic turn-count penalty (`E10-13`)**: Splitting the same 5-minute call into **25 fast turns** under cache busting drives re-sent audio history to `43,200` tokens (`$1.3824`) plus `$0.1096` uncached text, pushing cost to **`$0.3368/min`**—**`7.81×`** the healthy 10-turn cached rate. Switching to a **flat per-minute** real-time line—such as `gpt-live-1.1` at `$0.05/min` active and `$0.02/min` standby (`$0.0440/min` at `80%` active)—eliminates cache-miss black swans structurally.
-2. **Uncached S2S & sliding compression (`E10-14`)**: On uncached interfaces—such as `gemini-3.8-live` and `Nova 2 / 2.5 Sonic` (`$3/$12` per 1M audio tokens at `25 tok/s`)—an uncompressed 10-turn call costs **`$0.0423/min`**, climbing to **`$0.1368/min`** over 40 turns (`20 min`). Enabling `contextWindowCompression` (`trigger=25,000, window=8,000`) pulls cost back to **`$0.0930/min`** (**`31.98%`** saved), while adding `1 FPS` low-resolution video adds **`+$0.0330/min`** over 5 minutes.
+1. **Quadratic turn-count penalty & two-tier billing boundary (`E10-13`)**: Splitting the same 5-minute call into **25 fast turns** under cache busting drives re-sent audio history to `43,200` tokens (`$1.3824`) plus `$0.1096` uncached text, pushing cost to **`$0.3368/min`**—**`7.81×`** the healthy 10-turn cached rate. By contrast, decoupled `gpt-live-1.1` is **not** an all-inclusive flat rate, but a **two-tier bill**: a **`$0.0500/min` active full-duplex speech frontend** (entering `$0.0200/min` standby *only* when WebRTC pauses inference across `session.idle_timeout_s` of `5–60 s`, so continuous 10-turn `30 s` dialogue never drops to standby) **plus a separate multi-turn text-token bill** for its delegated reasoning model (such as GPT-6 Astra, adding `+$0.0080/min` when prefix-cached for **`~$0.0580/min`** all-in, or rising linearly with turns if backend text prefix caching misses).
+2. **Uncached S2S 10-turn parity, sliding compression & video surcharge (`E10-14`)**: On uncached interfaces—`gemini-4-live` and `gemini-3.8-live` carry identical official audio token pricing (`$3/$12` per 1M tokens at `25 tok/s`, matching `Nova 2 / 2.5 Sonic`)—the oft-quoted `$0.023/min` is strictly a 1-turn zero-history floor. Aligned to our standard **5-minute, 10-turn workload**, both cost **`$0.0423/min`** uncompressed (or **`~$0.029/min`** under tight sliding compression) and climb to **`$0.1368/min`** over 40 uncompressed turns (`20 min`); enabling `contextWindowCompression` (`trigger=25,000, window=8,000`) pulls 40-turn cost back to **`$0.0930/min`** (**`31.98%`** saved). Adding `1 FPS` low-resolution video—officially **`70 tokens/frame`** under `Video (General) low/medium` (`2,100` video tokens per `30 s` turn)—accumulates `115,500` fresh plus re-sent tokens (`$0.1155`) over 10 turns, adding a **`+$0.0231/min`** video surcharge.
 
 The compact table below condenses the five `2026-12-08` pricing archetypes on our 5-minute, 10-turn ruler (full per-vendor SKU schedules reside in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
@@ -617,7 +622,7 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 | **Budget WebRTC Cascade** | Nova-3 + 4o-mini + Aura-2 | `$0.080–$0.100` | **`$0.016–$0.020`** | TTS (`~65%`); tighten pre-buffer |
 | **Standard PSTN Cascade** | Flux + GPT-5-mini + Sonic + Twilio | `$0.175–$0.230` | **`$0.035–$0.046`** | TTS (`~45%`) + PSTN (`~30%`) |
 | **Token-Billed S2S (Prefix-Cached)** | `gpt-realtime-2.1` (incl. `mini`) | Hit `$0.067–$0.55` / Miss **`$0.76+`** | Hit `$0.013–$0.11` / Miss **`$0.152–$0.47+`** | Prefix cache hit rate is the financial lifeline |
-| **Flat-Rate / Uncached Native S2S** | `gpt-live-1.1` / `gemini-3.8/4-live` / Nova | `$0.115–$0.220` | **`$0.021–$0.044`** (tier cap `$0.08`) | Flat rate immunizes compounding; compress uncached |
+| **Two-Tier / Uncached Native S2S** | `gpt-live-1.1` / `gemini-3.8/4-live` / Nova | Comp. `~$0.145` / Raw `$0.212` / 2-tier `~$0.290` | Gemini comp. **`~$0.029`**, raw **`$0.0423`**; `gpt-live-1.1` **`~$0.058`** | `$0.050` frontend + backend tokens; compress uncached |
 | **Self-Hosted H100 FP8 Decoupled (Compute)** | `vLLM-Omni` (`35%` util, ex-labor) | `$0.017–$0.024` (`$0.030` w/ trans.) | **`$0.0033–$0.0048`** (`$0.006` w/ trans.) | Diurnal headroom & monthly volume (§10.4.3) |
 
 #### Steps 4 & 5: Visual Guide & Failure Boundary
@@ -626,8 +631,8 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 
 **How to read Figure 52 in three steps** (unpacking why an $O(K^2)$ heading plots as a straight line):
 
-1. **Inspect panel `(a)`'s y-axis (`Unit Call Cost ($ / min)`)**: Because the **total bill** grows quadratically with turns ($\propto K^2$), dividing by call duration ($\propto K$) makes **per-minute unit cost surge linearly ($\propto K$)**! Red solid (`OpenAI Realtime Prefix Miss`) already reaches `$0.1520/min` at `10 Turns (5 min)` (`3.52×` costlier than hit) and nears `$0.50/min` by turn `40`. Gold dashed (`Cache Hit`) and purple dash-dot (`gpt-live-1.1`) overlap flat near **`≈ $0.044/min`**, while blue dotted (`Gemini 3.8 Live Raw`) climbs linearly to `$0.137/min` before green solid (`Slide 25k→8k`) bends flatter around turn `23`.
-2. **Scan panel `(b)`'s `2026-12` 10-turn unit-price ranges (`← Lower cost`)**: `Budget WebRTC Cascade ($0.016–$0.020)` and `Gemini 4 Live ($0.021–$0.025)` lead on the left, while the bottom red bar `gpt-realtime-2.1 Miss ($0.152–$0.470)` highlights cache-busting exposure immediately.
+1. **Inspect panel `(a)`'s y-axis (`Unit Call Cost ($ / min)`)**: Because the **total bill** grows quadratically with turns ($\propto K^2$), dividing by call duration ($\propto K$) makes **per-minute unit cost surge linearly ($\propto K$)**! Red solid (`OpenAI Realtime Prefix Miss`) already reaches `$0.1520/min` at `10 Turns (5 min)` (`3.52×` gold-dashed cache hit at `$0.0431/min`) and nears `$0.50/min` by turn `40`. Purple dash-dot (`gpt-live-1.1` two-tier billing) anchors continuous dialogue at **`$0.050/min` frontend floor + cached backend tokens `≈ $0.058/min`**, with a pale-purple slope band showing linear growth if backend text caching misses; blue dotted (`Gemini 3.8 / 4 Live Raw`) climbs from `$0.023/min` at turn 1 through **`$0.0423/min`** at turn 10 up to `$0.1368/min`, before green solid (`Slide 25k→8k`) bends flatter around turn `23`.
+2. **Scan panel `(b)`'s matched `2026-12` 10-turn unit-price ranges (`← Lower cost`)**: `Budget WebRTC Cascade ($0.016–$0.020)` leads on the left; `Gemini 3.8 / 4 Live` aligned to the same 10-turn workload spans **`$0.029–$0.0423/min`** (tight sliding window to uncompressed, whereas `$0.023` is a 1-turn floor); two-tier `gpt-live-1.1` sits at **`$0.058–$0.070/min`**; and the bottom red bar `gpt-realtime-2.1 Miss ($0.152–$0.470)` exposes audio cache-busting risk immediately.
 3. **Wire the production billing alarm**: Promote per-turn `cached_input_tokens` hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.
 
 > **Section Failure Boundary**: Sliding-window compression in Eq. `(10-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §10.5.1.
@@ -1179,13 +1184,13 @@ First compute heard characters per minute ($0.40 \times 850 = 340$), multiply by
 
 <a id="e10-13"></a>
 
-#### E10-13: `[Core · Hand Calculation]` Native S2S Quadratic Billing, Cache Busting & Flat-Rate Models
+#### E10-13: `[Core · Hand Calculation]` Native S2S Quadratic Billing, Cache Busting & Two-Tier Models
 
 Using `gpt-realtime-2.1` rates (audio in/cached/out `$32 / $0.40 / $64` per 1M tokens; text `$4 / $0.40 / $24` per 1M; 1,000-token system prompt), evaluate Eqs. `(10-14)`–`(10-15)` on a 5-minute call (`1,200` fresh audio input tokens, `2,400` audio output tokens, `40` text output tokens/turn):
 
 1. Compare cached vs. cache-busted per-minute cost and surge multiplier over 10 turns;
 2. Repeat with the same total audio split across 25 rapid turns (`48` audio in + `96` audio out + `16` text out per turn) when prefix caching breaks;
-3. Contrast `mini` cached pricing (audio `$10/$0.30/$20`, text `$0.60/$0.06/$2.40`) and flat-rate `gpt-live-1.1` (`80%` active at `$0.05/min`, `20%` standby at `$0.02/min`).
+3. Contrast `mini` cached pricing (audio `$10/$0.30/$20`, text `$0.60/$0.06/$2.40`) and two-tier `gpt-live-1.1` (`$0.0500/min` active voice frontend—entering `$0.0200/min` standby only while WebRTC inference is paused—plus `+$0.0080/min` cached backend reasoning LLM tokens).
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1201,8 +1206,8 @@ The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: split
    - **Cached**: history audio $\$0.0065$ + fresh/out audio $\$0.1920$ + text $\$0.0172$ = $\$0.2157$ $\implies$ **`$0.0431/min`**;
    - **Cache-busted**: history audio surges `80×` to `$0.5184`, and 9 uncached prompt repeats lift text to `$0.0496` $\implies$ `$0.7600` total, or **`$0.1520/min`** (**`3.52×`** surge).
 2. **25 rapid turns cache-busted**: $\Delta_{\mathrm{hist}} = 48 + 96 = 144$, so re-sent history jumps to $300 \times 144 = 43{,}200$ tokens ($\$1.3824$) + fresh/out audio $\$0.1920$ + text $\$0.1096$ = $\$1.6840$ $\implies$ **`$0.3368/min`** (**`7.81×`** the cached 10-turn baseline!).
-3. **Economy & flat-rate tiers**: Cached `mini` drops to **`$0.0134/min`**; blended `gpt-live-1.1` costs $0.80 \times 0.05 + 0.20 \times 0.02 = \mathbf{\$0.0440/\mathrm{min}}$, immunizing calls from quadratic blowups.
-4. **Common pitfall**: Forgetting that cache busting also un-caches the `1,000`-token system prompt across all $K - 1$ follow-up turns (`+$0.0324` on the 10-turn call).
+3. **Economy & two-tier lines**: Cached `mini` drops to **`$0.0134/min`**; across continuous 10-turn dialogue `gpt-live-1.1` remains active (`$0.0500/min` frontend) plus `+$0.0080/min` cached backend LLM tokens for $0.0500 + 0.0080 = \mathbf{\$0.0580/\mathrm{min}}$—avoiding audio re-send compounding, though uncached backend text still scales linearly with turns.
+4. **Common pitfall**: Forgetting that cache busting also un-caches the `1,000`-token system prompt across all $K - 1$ follow-up turns (`+$0.0324` on the 10-turn call), or blending `$0.02/min` WebRTC paused-standby rates into continuous active dialogue.
 
 </details>
 
@@ -1210,11 +1215,11 @@ The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: split
 
 #### E10-14: `[Core · Hand + Zero-GPU Sim]` Uncached S2S Compounding, Sliding Compression & Video Surcharge
 
-Consider an uncached S2S API (`gemini-3.8-live` profile: audio `$3` in / `$12` out per 1M tokens; text `$0.75` in / `$4.50` out; 1,000-token system prompt). Each turn streams 30 s audio input (`750` tokens), 12 s audio output (`300` tokens), and `80` text output tokens at 2 turns/min. Using Eq. `(10-16)`, calculate:
+Consider an uncached S2S API (`gemini-3.8-live` / `gemini-4-live` shared-rate profile: audio `$3` in / `$12` out per 1M tokens; text `$0.75` in / `$4.50` out; 1,000-token system prompt). Each turn streams 30 s audio input (`750` tokens), 12 s audio output (`300` tokens), and `80` text output tokens at 2 turns/min. Using Eq. `(10-16)`, calculate:
 
 1. Per-minute cost for 10 uncompressed turns (`5 min`) vs. 40 uncompressed turns (`20 min`);
 2. Per-minute cost and percentage savings on the 40-turn call with `contextWindowCompression` (`trigger = 25,000`, `window = 8,000` tokens);
-3. The extra per-minute video surcharge of adding `1 FPS` low-resolution video (`3,000` video tokens/turn at `$1.00/M`) to the 10-turn call.
+3. The extra per-minute video surcharge of adding `1 FPS` low-resolution video (official `70 tokens/frame`, or `2,100` video tokens per `30 s` turn at `$1.00/M`) to the 10-turn call.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1230,8 +1235,8 @@ Per-turn history growth is $\Delta_{\mathrm{hist}} = 750 + 300 = 1{,}050$. Acros
    - **5 min (10 turns)**: Re-sent audio history $45 \times 1{,}050 = 47{,}250$ tokens $\implies$ **`$0.0423/min`**;
    - **20 min (40 turns)**: Re-sent audio jumps to $780 \times 1{,}050 = 819{,}000$ tokens (`$2.457`, `89.8%` of total spend) $\implies$ **`$0.1368/min`**.
 2. **40 turns with sliding compression**: Triggering above `25,000` compacts media history back to `7,000` tokens, trimming re-sent audio to `527,450` tokens and pulling cost back to **`$0.0930/min`**—saving **`31.98%`**.
-3. **`1 FPS` low-resolution video tax**: Fresh plus re-sent video over 10 turns totals $(10 + 45) \times 3{,}000 = 165{,}000$ tokens (`$0.165`), adding **`+$0.0330/min`**.
-4. **Common pitfall**: Counting only fresh video frames ($10 \times 3{,}000 = 30{,}000$) while forgetting the `135,000` historical video tokens re-sent quadratically across turns!
+3. **`1 FPS` low-resolution video tax**: At `1 FPS × 70 = 2,100` video tokens per `30 s` turn, fresh plus re-sent video over 10 turns totals $(10 + 45) \times 2{,}100 = 115{,}500$ tokens (`$0.1155`), adding **`+$0.0231/min`**.
+4. **Common pitfall**: Counting only fresh video frames ($10 \times 2{,}100 = 21{,}000$) while forgetting the `94,500` historical video tokens re-sent quadratically across turns!
 
 </details>
 
@@ -1373,7 +1378,7 @@ Sketch `Ch0` and `Ch1` on a single `0–3 s` axis: Turn 1 V2V is `Ch1 onset - Ch
 23. Chromium Project. *Issue 687574: WebAudio Output Played Directly to `AudioContext.destination` Bypasses `getUserMedia` Acoustic Echo Cancellation (AEC)*.
 24. Model Context Protocol (`modelcontextprotocol/python-sdk`, MIT) & Kyutai Labs (`kyutai-labs/unmute`, MIT code / CC-BY-4.0 weights) Official Documentation (2025–2026).
 25. OpenAI (2026). *Realtime API (`gpt-realtime-2.1`, Remote MCP & `conversation.item.truncate`) and Full-Duplex `gpt-live-1.1` / `Quip` Documentation & Pricing* (Verified 2026-12-07).
-26. Google DeepMind (2026). *Gemini Live API (`gemini-4-live` & `gemini-3.8-live`), Mandatory `NON_BLOCKING` Function Calling, `interaction_status`, and `contextWindowCompression` Best Practices* (Verified 2026-12-07).
+26. Google DeepMind (2026). *Gemini Live API (`gemini-4-live` & `gemini-3.8-live`), `BLOCKING` vs. `NON_BLOCKING` Function Calling, `thinking_level` / `interaction_status`, and `contextWindowCompression` Best Practices* (Verified 2026-12-08).
 27. Amazon Web Services (2026). *Amazon Bedrock Nova 2 / 2.5 Sonic Bidirectional Streaming Speech-to-Speech Documentation & Pricing* (Verified 2026-12-07); xAI (2026). *Grok Voice 3.0 Realtime API*; Mistral AI (2026). *Voxtral 3 Enterprise Voice Stack*.
 28. LiveKit (2025–2026). *LiveKit Agents v1.x Architecture, SIP Trunking, Native MCP, Adaptive Interruption, and `AgentSession` Testing Harness*.
 29. Daily / Pipecat (2025–2026). *Pipecat Frame Pipeline Architecture, Smart-Turn v3 (BSD-2), `pipecat-ai-mcp-server`, and Pipecat Evals*.

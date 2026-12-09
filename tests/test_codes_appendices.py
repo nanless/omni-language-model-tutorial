@@ -35,6 +35,7 @@ from codes.chapters.appendix_b.core.cascade_triage import (
 from codes.chapters.appendix_b.verify_appendix_b import verify_all as verify_app_b
 from codes.chapters.appendix_c.verify_gate3 import (
     sample_heavy_tail_activations,
+    sym_quant_sqnr_db,
     verify_all as verify_app_c,
     verify_sec_21_1_rl_preference_diffro,
     verify_sec_21_2_discrete_diffusion_elbo_vrpo,
@@ -168,7 +169,7 @@ class TestAppendixBTriageAndCapstones(unittest.TestCase):
         self.assertEqual(diag_erle["layer"], "L1_ACOUSTIC_CLIENT")
         self.assertEqual(diag_erle["fault_code"], "AEC_REFERENCE_BYPASS")
 
-        # P1-24: Asymmetric ITU-R BT.1359 [-60 ms audio lag, +40 ms audio lead] lip-sync window
+        # P1-24 / P0-19: Asymmetric EBU R37 [-60 ms audio lag, +40 ms audio lead] lip-sync window
         d_lead_breach = diagnose_voice_fault({"av_skew_ms": 50.0})
         self.assertEqual(d_lead_breach["layer"], "L3_BACKBONE_KV_TMROPE")
         self.assertEqual(d_lead_breach["fault_code"], "TMROPE_MULTICLOCK_DRIFT")
@@ -240,12 +241,13 @@ class TestAppendixCGate3Proofs(unittest.TestCase):
         self.assertLess(s6["kkt_budget_err"], 1e-13)
         self.assertLess(s6["kkt_stationarity_err"], 1e-13)
         self.assertGreater(s6["kkt_loss_reduction_x"], 10.0)
-        # P0-12: shared finite-4th-moment heavy-tail Gaussian scale mixture generator parity
+        # P0-12 & P0-19: shared finite-4th-moment heavy-tail generator + full 2^B-level 2-bit non-inversion
         ht = sample_heavy_tail_activations()
         self.assertAlmostEqual(s6["kurtosis_heavy"], round(ht["kurtosis_heavy"], 2), places=12)
         self.assertAlmostEqual(s6["sqnr_4bit_drop_db"], round(ht["sqnr_4bit_drop_db"], 2), places=12)
         self.assertGreater(s6["kurtosis_heavy"], 10.0 * s6["kurtosis_gauss"])
         self.assertGreater(s6["sqnr_4bit_drop_db"], 8.0)
+        self.assertGreater(sym_quant_sqnr_db(ht["x_gauss"], 2), sym_quant_sqnr_db(ht["x_heavy"], 2))
 
     def test_gate3_runner_speed(self):
         t0 = time.perf_counter()

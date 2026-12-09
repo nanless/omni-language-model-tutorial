@@ -30,7 +30,7 @@
 | `D01` / `D03` | **YODAS v3**（1.1M h 48 kHz CC-BY-3.0）与 **Granary**（1M h 25 欧语 CC-BY-4.0） | `B50` / `B67` | **Open ASR 9 集（含 `URGENT24`）** 与 **URGENT 2026 SE 挑战赛**（取代 VoiceBank） |
 | `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v25**（300+ 语种 CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
 | `D15` / `D24` | **AISHELL-1**（Apache-2.0 普通话）与 **LibriTTS-R/P**（24 kHz CC-BY-4.0 洁净 TTS） | `B06` / `B07` | **HalluAudio**（三模态幻觉）与 **VoiceGiraffe**（113 h 小时级长音频理解） |
-| `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 双轨 CC-BY-4.0） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
+| `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 清单 MIT，不分发音频） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
 | `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | **$\tau^3$-Voice**（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
 
 ### 0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）
@@ -100,7 +100,7 @@
 
 | 编号 | 数据集名称 | 权威出处（arXiv / DOI / URL） | 规模与语种 / 采样率 | 交互模态与核心标注 | 精确许可与商用边界 | 已知陷阱、污染与漂移警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **D40** | **DuplexChat** | `arXiv:2607.04941`（东京大学 / AIST） | **415,357 h**（282k EN + 132k JA）；EN、JA | 经说话人分离与修复构造的超大规模双轨播客全双工预训练集 | **CC-BY-4.0（署名可商用）** | 规模达 Fisher 的 200 倍；分离残余偶有微弱串音泄漏 |
+| **D40** | **DuplexChat** | `arXiv:2607.04941`（东京大学 / AIST） | **415,357 h**（282k EN + 132k JA）；EN、JA | 野生播客说话人分离构造的超大规模双轨全双工时间戳清单 | **时间戳清单 MIT（不分发音频；底层播客须逐源核验商用权）** | 规模达 Fisher 200 倍；仅分发元数据指针且分离偶有串音 |
 | **D41** | **Seamless Interaction** | `arXiv:2506.22554`（Meta AI） | **>4,000 h**（4,000+ 参与者）；EN | 面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注 | **Meta 研究许可（非商用 / 门控）** | 多模态社交交互与数字人驱动标杆（见正文第 9、17 章） |
 | **D42** | **WildTurn** | `arXiv:2608.28630` | **~2,981 h** 真实立体声对话；EN | 面对面与电话多轮对话，标注主动/被动轮次与回馈词风格 | 开放研究（核验代码/HF 发布页协议） | 弥合棚录 Fisher/CANDOR 与野外主动轮次交互鸿沟 |
 | **D43** | **Fisher English** | Cieri et al., LREC 2004（`LDC2004S13`） | **~1,960 h**（~11,699 通双轨电话）；EN；**8 kHz** | 自发双轨电话对话；`Moshi` 与 `dGSLM` 奠基预训练语料 | **LDC 付费成员许可（受限）** | 8 kHz 窄带电话音质；衍生权重商用再分发须核查 LDC 条款 |
@@ -318,8 +318,8 @@
 
 | 家族 | 代表系统 / 报告编号 | 核心架构、流式协议与安全护栏 | 核验定价、关键实测与生命周期边界 |
 | :--- | :--- | :--- | :--- |
-| **1. OpenAI** | **GPT-4o System Card**（`arXiv:2410.21276`）；**`gpt-realtime-2.1`**（2026-07-06）；**`gpt-live-1.1` & `Quip`**（2026-11-19） | **GPT-4o** 奠定原生端到端音视文范式及四重音频安全：防未授权克隆（限预设音色 + 输出声纹检查器）、拒绝声纹身份识别（历史名篇除外）、拒绝无根据敏感属性推断、拦截版权音乐翻唱与 Preparedness 四维评估。2026 年底分岔为双路线：**路线 1** 为单体 128K S2S `gpt-realtime-2.1`，含 Remote MCP 与 `reasoning.effort`；**路线 2** 为解耦全双工前端 `gpt-live-1.1` 配 `GPT-6 Astra` 后端，支持 WebRTC 待机 `session.idle_timeout_s` 5–60 s 与分层安全 | `gpt-realtime-2.1` 按 token 计费，音频 `$32` 入 / **`$0.40` 缓存入** / `$64` 出每百万 token，`-mini` 为 `$10/$0.30/$20`；`gpt-live-1.1` 按分钟计费，活跃 **`$0.05/min`** / 待机 **`$0.02/min`**；`gpt-live-1` 在 $\tau^3$-Voice 达 **81.7%**，`GPT-Realtime` 在 FDB v3 达 **0.600** Pass@1 |
-| **2. Google DeepMind** | **Gemini 1.5**（`2403.05530`）；**Gemini 2.5**（`2507.06261`）；**`gemini-3.8-live`**（2026-09-15）；**`gemini-4-live`**（2026-12-02）；Vertex 套件 | **1.5** 首创 1M–2M 稀疏 MoE 音频长窗（11–19 h 音频 NIAH >99%，通用模型在 FLEURS/CoVoST-2 匹敌专精 ASR）。**2.5** 确立 LLM 原生音频 token 输出，以自然语言提示取代僵硬 SSML（80+ 语种，~4.7 MOS）。**3.8 Live** 引入异步后台推理协议（`server_content.interaction_status` 追踪 `IN_PROGRESS`/`IDLE`）、强制 **`behavior: NON_BLOCKING`** 工具调用、常开 `proactive_audio` 并移除 2.5 遗留 `enable_affective_dialog`。**4 Live** 融合 Gemini 3 Pro 与 4 Hydrogen，128K 入 / 64K 出，恢复四档 `thinking_level` 并首发 **Proactive Video**；Vertex 配套 `Chirp 3` / `Lyria 2` / `Veo 3.1` | **`gemini-4-live`** 首包延迟 **`0.39 s`**，官方 Tau Voice v2 达 **`79.6%`**（3.8 Live 为 65.1%），音频综合 **`~$0.023/min`**（Live API 不支持上下文缓存，须配 `contextWindowCompression`）。`3.8-flash-tts` `$9/1M`（2027 起 `$18`）、`-lite-tts` `$6/1M`（2027 起 `$12`）。生命周期：`gemini-2.5-flash` 已于 2026-12-01 自动路由至 `3.5-flash-lite` |
+| **1. OpenAI** | **GPT-4o System Card**（`arXiv:2410.21276`）；**`gpt-realtime-2.1`**（2026-07-06）；**`gpt-live-1.1` & `Quip`**（2026-11-19） | **GPT-4o** 奠定原生端到端音视文范式及四重音频安全：防未授权克隆（限预设音色 + 输出声纹检查器）、拒绝声纹身份识别（历史名篇除外）、拒绝无根据敏感属性推断、拦截版权音乐翻唱与 Preparedness 四维评估。2026 年底分岔为双路线：**路线 1** 为单体 128K S2S `gpt-realtime-2.1`，含 Remote MCP 与 `reasoning.effort`；**路线 2** 为解耦全双工前端 `gpt-live-1.1` 配 `GPT-6 Astra` 后端，支持 WebRTC 待机 `session.idle_timeout_s` 5–60 s 与分层安全 | `gpt-realtime-2.1` 按 token 计费，音频 `$32` 入 / **`$0.40` 缓存入** / `$64` 出每百万 token，`-mini` 为 `$10/$0.30/$20`；`gpt-live-1.1` 双层计费：前端语音层活跃 **`$0.05/min`**（仅暂停推理态 **`$0.02/min`** 待机）+ **后端委派 LLM 另按 token 计费**（10 轮带缓存全栈约 **`$0.058/min`**）；`gpt-live-1` 在 $\tau^3$-Voice 达 **81.7%**，`GPT-Realtime` 在 FDB v3 达 **0.600** Pass@1 |
+| **2. Google DeepMind** | **Gemini 1.5**（`2403.05530`）；**Gemini 2.5**（`2507.06261`）；**`gemini-3.8-live`**（2026-09-15）；**`gemini-4-live`**（2026-12-02）；Vertex 套件 | **1.5** 首创 1M–2M 稀疏 MoE 音频长窗（11–19 h 音频 NIAH >99%，通用模型在 FLEURS/CoVoST-2 匹敌专精 ASR）。**2.5** 确立 LLM 原生音频 token 输出，以自然语言提示取代僵硬 SSML（80+ 语种，~4.7 MOS）。**3.8 Live** 标准模式（及 **4 Live** 默认/`MINIMAL` 档）同时支持 `BLOCKING` 与 `NON_BLOCKING` 工具调用及 `INTERRUPT / WHEN_IDLE / SILENT` 三档返回调度，而**扩展思考模式**（`3.8-live-extended-thinking` 及 **4 Live** `LOW/MEDIUM/HIGH` 档）仅允许 **`behavior: NON_BLOCKING`**（禁用三档返回调度）并以 `server_content.interaction_status` 追踪 `IN_PROGRESS`/`IDLE`；两模式均常开 `proactive_audio` 并移除 2.5 遗留 `enable_affective_dialog`。**4 Live** 融合 Gemini 3 Pro 与 4 Hydrogen，128K 入 / 64K 出，恢复四档 `thinking_level` 并首发 **Proactive Video**；Vertex 配套 `Chirp 3` / `Lyria 2` / `Veo 3.1` | **`gemini-4-live`** 首包延迟 **`0.39 s`**，官方 Tau Voice v2 达 **`79.6%`**（3.8 Live 为 65.1%），音频综合 **`~$0.023/min`**（Live API 不支持上下文缓存，须配 `contextWindowCompression`）。`3.8-flash-tts` `$9/1M`（2027 起 `$18`）、`-lite-tts` `$6/1M`（2027 起 `$12`）。生命周期：`gemini-2.5-flash` 已于 2026-12-01 自动路由至 `3.5-flash-lite` |
 | **3. Amazon** | **Nova Sonic v1** → **Nova 2 Sonic** → **Nova 2.5 Sonic**（2026-10-05） | AWS Bedrock 统一语音编码器 + 多模态 LLM + 渲染器，经单条双向 RPC `InvokeModelWithBidirectionalStream` 支持原生打断、韵律自适应、可调停顿灵敏度（`low`/`medium`/`high`）及 Strands Bidi 异步非阻塞工具调用；**2.5 Sonic** 扩展至 **256K 上下文** / 64K 输出并覆盖 7 语种多语音色 | 音频 `$3/1M` 入 / `$12/1M` 出，文本 `$0.33/$2.75`（标准 10 轮约 **`$0.025–$0.042/min`**，2 与 2.5 同价）；在 MLS 与含噪 AMI 表现稳健 |
 | **4. Apple** | **AFM 2025**（`arXiv:2507.13575`）+ **SpeLangy**（`2510.20860`）/ **SALAD**（`2510.13632`）/ **DDSD** | **真值边界声明**：`arXiv:2507.13575` 仅涵盖**文本 + 视觉**架构，端侧 ~3B 采用跨层 KV 共享、2-bit QAT 与动态 LoRA，Private Cloud Compute 服务端采用并行轨稀疏混合专家 PT-MoE，**未公开原生端到端语音编解码器**。Apple 公开语音语言模型研究独立发布于 **`SpeLangy`**（3.8B 靠数据清洗在 Spoken QA 超越大 3× 模型 +10.2%）、**`SALAD`**（主动采样蒸馏，数据省 >10× 缓解遗忘）与 **`DDSD`**（设备定向语音检测） | 端侧 Swift Foundation Models 零 API 费；写作与架构引用须严格区分 `2507.13575` 视觉文本边界与 `SpeLangy`/`SALAD` 语音研究 |
 | **5. xAI** | **Grok Voice 3.0**（`grok-voice-think-fast-1.0`） | 原生双向全双工 S2S，暴露 OpenAI Realtime 兼容 WebSocket（`wss://api.x.ai/v1/realtime`），支持服务端 VAD、打断、电话 DTMF 按键识别、实时 Web/X 搜索与 Remote MCP，20–25+ 语种与 5 组表现力音色，支持企业零数据留存（ZDR） | 直连 API **`$0.08/min`**（特定美国区加收 10%）；$\tau^3$-Voice 达 **`67.3%`**（Retail 62.3 / Airline 66.0 / Telecom 73.7）；FDB v3 Pass@1 **`0.430`** |
@@ -331,7 +331,7 @@
 
 ### 2.2 2026 前沿七项定量实证档案（一手论文实时核验）
 
-1. **`Step-Audio-R1.5`（`arXiv:2604.25719`）**：32B 参数、**权重闭源**（仅评测与代码 Apache-2.0）。诊断“可验证奖励陷阱”——纯 RLVR 强迫丰富语音坍缩为僵硬文本答案而丧失韵律与多轮沉浸感，遂转向基于细粒度准则生成式奖励模型的 **Audio RLHF**；在 8 项基准均值达 **`77.97`**，其中 `Big Bench Audio`（S2T）**`98.30`**、`MMSU` **`79.03`**、`MMAU` **`77.90`**、`Audio MultiChallenge` **`41.15`**。注意须与 `Step-Audio-R1.1` 双脑流式架构严格区分。
+1. **`Step-Audio-R1.5`（`arXiv:2604.25719`）**：32B 参数、**纯文本输出（`AQTA`）且权重闭源**（仅评测与代码 Apache-2.0）。针对纯 RLVR 强迫语音理解坍缩为僵硬单选答案而丧失语境共情的陷阱，转向细粒度 Rubric 生成式奖励模型 **Audio RLHF** 优化多轮共情文本回复（端到端语音合成韵律 RLHF 归属 `StepAudio 2.5` `2605.23463`）；在 8 项基准均值达 **`77.97`**，其中 `Big Bench Audio`（S2T）**`98.30`**、`MMSU` **`79.03`**、`MMAU` **`77.90`**、`Audio MultiChallenge` **`41.15`**，须与 `Step-Audio-R1.1` 双脑流式架构区分。
 2. **`Qwen3.5-Omni`（`arXiv:2604.15804`）**：闭源 API 系列（Plus/Flash/Light，总参未公开），Thinker 与 Talker 均采用 **3:1 混合注意力 MoE**（每 3 层线性 **Gated DeltaNet** 配 1 层全注意力，支撑 **256K** 上下文）与 **ARIA** 自适应速率交错对齐；Table 5 实测 Plus 达 `MMAU` **`82.2%`**、`MMAR` **`80.0%`**、`MMSU` **`82.8%`**、`VoiceBench` **`93.1`**、`Daily-Omni` **`84.68%`**、`Video-MME (w/ audio)` **`83.7%`**。
 3. **`DuplexSLA`（`arXiv:2605.20755`）**：基于约 7B 主干运行 **160 ms 共享时钟三通道架构**（连续用户音频 + 离散助手音频 + 每块 $\le 10$ token 文本动作通道，无外部 VAD）；在 2,100 例 `DuplexSLA-Bench` 中，对话中工具调用准确率 **`85.56%`** 且延迟仅 **`0.64 s`**（较级联 `2.77 s` 快 **4.3×**），回馈词准确率达 **`98.33%`**。
 4. **`AdaptDuplex`（`arXiv:2609.29217`）**：为开源 `Qwen3-Omni` 显式引入双工协议 token，通过**免重训的运行时 logit 偏置**动态调节打断与延迟工作点；在 FDB v1 打断达 **`0.985` TOR @ `0.131 s`**，在双语真人 `HumDial-FDBench` 取得 **`69.6–72.9`** 综合分。
@@ -391,7 +391,7 @@
 | **Gemini 3.1 Pro (Preview)**（闭源） | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | —（Gemini 3 Pro: **88.6** w/o sub） |
 | **Step-Audio-R1.5 (32B)**（闭源） | 77.9 / — | — / — | — | — | 8 集均 77.97；Audio MC 41.15；Big Bench Audio **98.30**；MMSU **79.03** |
 | **Step-Audio-R1**（开源） | 77.7 / — | — / **98.7** | — | — | 开源音频推理早期标杆 |
-| **Qwen3-Omni-30B-A3B-Thinking**（开源） | 77.6（v05.15.25）/ 66.4 | 89.5 / — | 54.1 | 73.60 | Instruct: 70.5（w/o sub）；Apache-2.0 |
+| **Qwen3-Omni-30B-A3B-Thinking**（开源） | 75.4（Inst 77.5）/ 66.4 | 88.8（Inst 85.5）/ — | 54.1 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5（w/o sub）；闭源 Flash 报 77.6 / 89.5；Apache-2.0 |
 | **MiniCPM-o 4.5 (9B)**（开源） | — / — | — / — | 55.7 | **80.2** | 83.22（Short w/ audio）；端侧全双工主力 |
 | **LongCat-Flash-Omni (560B/27B)**（开源） | — / — | — / — | 60.89 | — | 78.2（w/ audio）；OmniBench **61.38** |
 | **Audio Flamingo Next (AF-Next)**（开源） | 75.76 / 63.0 | — / — | — | — | `2604.10905`；MMAU-Pro **58.7** |
@@ -415,9 +415,9 @@
 | **经济级 WebRTC 级联**（AssemblyAI + GPT-4o-mini + Aura-2） | WebRTC | **`$0.016–$0.020`** | TTS 占约 65%；文本 LLM 占比常 < 5% |
 | **标准 PSTN 级联**（Flux/Scribe v3 + GPT-5-mini + v4 Turbo + SIP） | PSTN/SIP | **`$0.035–$0.046`** | TTS（~40%）+ 电话中继（~25%）；高打断场景 TTS 浪费可增 15%–35% |
 | **Mistral `Voxtral 3` 欧盟级联 / Agent 栈** | WebRTC/SIP | **`$0.015–$0.080`** | Realtime STT `$0.008/min`，Mini TTS 3 `$13–$14.30/1M` 字符，全托管 Agent 最高约 `$0.08/min` |
-| **Google `gemini-4-live`**（2026-12-02） | WebRTC/WS | **`~$0.023`** | 0.39 s TTFA；Live API **不支持上下文缓存**，长对话须配 `contextWindowCompression` |
-| **Google `gemini-3.8-live` / AWS `Nova 2.5 Sonic`** | WebRTC/SIP | **`$0.025–$0.042`** | 音频单价收敛至 `$3 入 / $12 出` 每百万 token；Nova 2.5 扩至 256K 仍维持同价 |
-| **OpenAI `gpt-live-1.1`**（2026-11-19） | WebRTC/SIP | **`$0.050` 活跃 / `$0.020` 待机** | 按会话分钟平滑计费，消除多轮复利波动；WebRTC 待机降本显著 |
+| **Google `gemini-4-live`**（2026-12-02） | WebRTC/WS | **`$0.029–$0.0423`**（单轮底价 `~$0.023`） | 0.39 s TTFA；与 `3.8-live` 同为 `$3/$12` 每百万音频 token，无缓存须配 `contextWindowCompression` |
+| **Google `gemini-3.8-live` / AWS `Nova 2.5 Sonic`** | WebRTC/SIP | **`$0.025–$0.0423`** | 音频单价收敛至 `$3 入 / $12 出` 每百万 token；Nova 2.5 扩至 256K 仍维持同价 |
+| **OpenAI `gpt-live-1.1`**（2026-11-19） | WebRTC/SIP | **全栈缓存 `~$0.058`**（前端 `$0.050` + 后端 token） | 前端仅含语音层（仅静音暂停态切 `$0.020` 待机）；后端委派 LLM 另按多轮 token 计费 |
 | **xAI `Grok Voice 3.0`** | WS（Realtime 兼容） | **`$0.080`** | 含 Web/X 搜索与 Remote MCP；特定美国区另加 10% 附加费 |
 | **OpenAI `gpt-realtime-2.1`（前缀缓存命中）** | WebRTC | **`$0.043–$0.110`** | 缓存音频入参享 98.75% 折扣（`$0.40/1M`） |
 | **OpenAI `gpt-realtime-2.1`（缓存击穿反模式）** | WebRTC | **`$0.152–$0.470+`** | **中途改动 `instructions` 前缀触发 $O(K^2)$ 全价重计费，瞬时暴涨 3.5×–8×** |

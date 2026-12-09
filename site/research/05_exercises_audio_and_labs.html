@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -761,15 +761,15 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>16_safety-watermarking-privacy.md</code><br>第 16 章 · 安全、伪造定位、水印与合规</td>
 <td style="text-align: center;"><code>E16-01</code>～<code>E16-14</code><br><strong>14 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch16.chapter16_experiments</code></td>
-<td style="text-align: left;"><code>ch16/core/watermark_forgery_toy.py</code></td>
-<td style="text-align: left;">样本级/潜空间水印嵌入与 RVQ 重编码洗水对比、局部拼接时间戳定位、DET/EER 与 McAdams 声纹匿名</td>
+<td style="text-align: left;"><code>ch16/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py</code></td>
+<td style="text-align: left;">样本级/潜空间水印抗 RVQ 重编码、PartialSpoof 帧级定位、min-tDCF/EER、McAdams 匿名与 <code>SB 942 / AB 853</code> 合规审计</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>17_embodied-av-avatars-gui-agents.md</code><br>第 17 章 · 数字人、GUI 与 Audio-VLA</td>
 <td style="text-align: center;"><code>E17-01</code>～<code>E17-12</code><br><strong>12 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch17.chapter17_experiments</code></td>
-<td style="text-align: left;"><code>ch17/core/multiclock_avatar_vla.py</code></td>
-<td style="text-align: left;">25 Hz 音频 × 30 fps 口型 × 10 Hz 机器人动作多时钟同步、ITU-R BT.1359 口型窗与 VoiceGuard &lt;100 ms 硬件急停</td>
+<td style="text-align: left;"><code>ch17/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
+<td style="text-align: left;">24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 口型窗与 VoiceGuard &lt;100 ms 急停</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>18_multilingual-clinical-bioacoustics.md</code><br>第 18 章 · 声调、临床、神经与生物声学</td>
@@ -783,21 +783,21 @@ pip install -r requirements.txt
 <td style="text-align: center;"><code>E19-01</code>～<code>E19-15</code><br><strong>15 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_a.verify_appendix_a</code></td>
 <td style="text-align: left;"><code>appendix_a/core/numerical_traps.py</code></td>
-<td style="text-align: left;">15 项跨仓高频数值陷阱复现（Softmax 溢出、全掩码 NaN、轴序转置、非 PSD FAD 虚部漂移、CTC 空白 ID 错位等）</td>
+<td style="text-align: left;">15 项跨仓真实数值陷阱复现（Softmax 溢出、Log-Mel 下限欠流、HTK/Slaney 混用、偶数 FSQ 漏预平移、<code>(B,Q,T)</code> 轴序转置、帧移 RTF、CTC 空白折叠与 Whisper 归一化虚降 WER）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>20_appendix-guide.md</code><br>附录 B · 学习路线、排障树与综合实战</td>
 <td style="text-align: center;"><code>E20-01</code>～<code>E20-12</code><br><strong>12 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_b.verify_appendix_b</code></td>
 <td style="text-align: left;"><code>appendix_b/core/cascade_triage.py</code></td>
-<td style="text-align: left;">六级 Voice Agent 故障归因树、端到端系统验收打分与瓶颈根因定量定位</td>
+<td style="text-align: left;">六级 Voice Agent 故障归因树（L1–L6 上游物理优先）、端到端系统验收打分与瓶颈根因定量定位</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>21_appendix-advanced-math.md</code><br>附录 C · 关卡 3 进阶数学工具箱</td>
 <td style="text-align: center;"><code>§21.1</code>～<code>§21.6</code><br><strong>6 组定理核验</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
-<td style="text-align: left;">自包含高精度数值验证器（含 Taylor 缩放平方 <code>expm</code>）</td>
-<td style="text-align: left;">DPO 配分函数消去、CTMC 半群性质、InfoNCE 互信息下界、FOA $\mathrm{SO}(3)$ Wigner-D、Kingman G/G/1 与 KKT 异构位宽分配</td>
+<td style="text-align: left;"><code>appendix_c/verify_gate3.py</code>（含缩放平方 <code>expm</code> 与 PSD 安全 Bures FAD）</td>
+<td style="text-align: left;">DPO 配分函数消去、CTMC 反幂等半群、InfoNCE 下界与秩亏 PSD FAD、FOA $\mathrm{SO}(3)$ Wigner-D、Kingman G/G/1 与满 $2^B$ 电平 KKT 位宽分配</td>
 </tr>
 </tbody>
 </table></div>
@@ -1084,7 +1084,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -861,8 +861,8 @@ window.MathJax = {
 <p><strong>三步读<a class="fig-ref" href="#fig-141">图 141</a>（Z 型六级分支排障流程图）</strong>：</p>
 <ol>
 <li><strong>先看左侧红框入口与顶部排障铁律</strong>：遇到自打断、音画漂移、幻觉、并发卡顿或安全越狱异常时，沿物理信号链自左向右逐级执行探针隔离——每级底部都有一道菱形 <strong><code>探针正常?</code></strong> 闸门，走绿箭 <code>通过</code> 才进入下一级，走红箭 <code>异常</code> 立即落底做靶向修复。</li>
-<li><strong>再按 Z 型动线走通六级闸门</strong>：上排依次排查 <code>L1 前端与编解码</code>（Ch0/Ch1 ERLE、4–7.5 kHz、OLA 爆音）、<code>L2 多流时钟与 KV</code>（PTS <code>[-60,+40] ms</code>、KV 水位、<code>cu_seqlens</code>）与 <code>L3 任务与 RL 对齐</code>（声学权重 $\alpha_{\mathrm{aud}}$、GRPO 坍塌率）；经中部折返线转入下排运行时排查 <code>L4 全双工与传输</code>（<code>played_ms</code>、<code>r = g_j</code>）、<code>L5 服务化与量化</code>（帧移 $\mathrm{RTF}_{\mathrm{hop}}$、RAVDESS 情感基准探针、缓存命中）与 <code>L6 安全与垂直域</code>（越狱率、水印、宽带/临床停顿），六关全绿即达标放行。</li>
-<li><strong>最后核对粒度对应</strong>：<strong><a class="fig-ref" href="#fig-141">图 141</a></strong> 为方便线上 Z 型值班将采集与编解码合并为首站 <code>L1</code>、并在末站 <code>L6</code> 增补安全与垂直域闸门；下方<strong><a class="fig-ref" href="#fig-84">图 84</a>(a)</strong> 与 §20.3.2 详表则将客户端 <code>L1</code> 与编解码 <code>L2</code> 拆细列出，便于逐项查表核验。</li>
+<li><strong>再按 Z 型动线走通六级闸门</strong>：上排依次排查 <code>L1 · 声学采集与回声</code>（双声道 $\mathrm{ERLE}$、4–7.5 kHz、<code>AudioWorklet</code>）、<code>L2 · 前端与编解码</code>（HTK/Slaney、声调 $f_0$、流式块 <code>OLA</code> 爆音）与 <code>L3 · 主干与 TMRoPE</code>（EBU R37 <code>[-60,+40] ms</code>、<code>80 ms</code> 物理网格、滑窗 KV）；经中部折返线转入下排排查 <code>L4 · 遗忘与 RL 对齐</code>（声学权重 $\alpha_{\mathrm{aud}}$、GRPO 坍塌率）、<code>L5 · 全双工与状态机</code>（已播毫秒差值、代际围栏 $r = g_j$）与 <code>L6 · 流式服务与量化</code>（帧移 $\mathrm{RTF}_{\mathrm{hop}}$、RAVDESS 情感探针、前缀缓存），六关全绿即达标放行。</li>
+<li><strong>最后核对全章严格 1:1 映射</strong>：<strong><a class="fig-ref" href="#fig-141">图 141</a></strong>、下方<strong><a class="fig-ref" href="#fig-84">图 84</a>(a)</strong>、<a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> 与 §20.3.2 详表共享完全一致的 <code>L1–L6</code> 六层命名与因果顺序，按图即可逐层直查排障表。</li>
 </ol>
 <h3 id="sec-20-3-1">20.3.1 排障归因核心定量判据方程</h3>
 <p>在编写自动化值班告警脚本（对应 <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>）时，以下八条定量判据构成了六层故障隔离的数学阈值：</p>
@@ -1150,10 +1150,10 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <td>启用 Thinker–Talker 解耦服务、SM 空间切分、CUDA Graph、FP8 权重与 12.5 Hz 低帧率编解码</td>
 </tr>
 <tr>
-<td>整模型量化至 6-bit/4-bit 后，翻译 chrF 反升但客服情感识别暴跌、语音带金属电流声</td>
-<td>触犯三子系统异构量化铁律：LLM 陷入“词义盲点”，声码器末层遭遇 INT4 谐波畸变悬崖</td>
+<td>整模型量化至 6-bit/4-bit 后，翻译 chrF 无显著变化（区间含零）但情感识别显著下跌且语音带金属杂音</td>
+<td>触犯三子系统异构量化铁律：LLM 陷入“词义盲点”（<code>2609.26823v2</code> 6-bit <code>-3.71 pp</code>），声码器末层遭遇 INT4 畸变悬崖</td>
 <td>必跑副语言情感探针与 4～7 kHz 高频失真探针（红线 4），核查逐层海森敏感度</td>
-<td>执行异构混合精度：LLM 选 FP8/W4、音频编码器保 FP16/W4A8、声码器末两层与线性头锁死 FP16/FP32</td>
+<td>执行异构混合精度：LLM 选 FP8/INT8（低比特必测情感）、音频编码器保 FP16/W4A8、声码器末两层与线性头锁死 FP16/FP32</td>
 </tr>
 <tr>
 <td>上线商业 Realtime API 后，长通话月账单比单轮测算贵出 5～6 倍</td>
@@ -1794,7 +1794,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="19_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

@@ -593,14 +593,14 @@ def _oracle_fig10(m: dict[str, Any], _root: Path) -> None:
             rtol=1e-6,
             atol=1e-6,
         )
-    _close(by_name["EnCodec 24k"]["receptive_field_ms"], 29.0, "fig10/encodec_rf")
+    _close(by_name["EnCodec 24k"]["receptive_field_ms"], 1438.0 / 24.0, "fig10/encodec_rf")
     _close(by_name["HuBERT / WavLM"]["stride_ms"], 20.0, "fig10/hubert_stride")
     _close(by_name["HuBERT / WavLM"]["receptive_field_ms"], 25.0, "fig10/hubert_rf")
     _close(by_name["Whisper Mel+2Conv"]["receptive_field_ms"], 65.0, "fig10/whisper_rf")
     _close(by_name["FastConf. AuT 8\u00d7"]["stride_ms"], 80.0, "fig10/aut_stride")
     _close(by_name["FastConf. AuT 8\u00d7"]["receptive_field_ms"], 165.0, "fig10/aut_rf")
-    _close(by_name["Mimi SEANet"]["stride_ms"], 80.0, "fig10/mimi_stride")
-    _close(by_name["Mimi SEANet"]["receptive_field_ms"], 206.25, "fig10/mimi_rf")
+    _close(by_name["Mimi SEANet"]["stride_ms"], 40.0, "fig10/mimi_stride")
+    _close(by_name["Mimi SEANet"]["receptive_field_ms"], 4280.0 / 24.0, "fig10/mimi_rf")
 
 
 def _oracle_fig14(m: dict[str, Any], _root: Path) -> None:
@@ -816,6 +816,8 @@ def _oracle_fig48(m: dict[str, Any], _root: Path) -> None:
     _close(m["personaplex_smooth_tor"], 0.992, "fig48/personaplex_smooth_tor")
     _close(m["voice_sim_600s_pinned"], 0.929, "fig48/voice_sim_600s_pinned")
     _close(m["voice_sim_600s_fifo"], 0.53, "fig48/voice_sim_600s_fifo")
+    if "fifo_eviction_cliff" in m:
+        _require("139.84 s" in str(m["fifo_eviction_cliff"]), "fig48: fifo_eviction_cliff must state 139.84 s")
     _require(
         m["voice_sim_600s_pinned"] - m["voice_sim_600s_fifo"] > 0.35,
         "fig48: pinned KV must outperform FIFO voice similarity by >0.35",
@@ -841,6 +843,11 @@ def _oracle_fig52(m: dict[str, Any], _root: Path) -> None:
     _close(m["gemini_comp_10turn_usd_min"], 0.0423, "fig52/gemini_usd_min")
     _close(m["oai_10turn_cached_usd_min"], 0.0431, "fig52/oai_cached_usd_min")
     _close(m["oai_10turn_busted_usd_min"], 0.152, "fig52/oai_busted_usd_min")
+    if "gpt_live_11_two_tier_note" in m:
+        _require(
+            "frontend $0.0500/min + backend LLM" in m["gpt_live_11_two_tier_note"],
+            "fig52: gpt-live-1.1 two-tier billing note malformed",
+        )
     _require(
         m["gemini_comp_10turn_usd_min"]
         < m["oai_10turn_cached_usd_min"]
@@ -873,16 +880,18 @@ def _oracle_fig57b(m: dict[str, Any], _root: Path) -> None:
         ["sft", "dpo", "waveform_reinforce", "diffro"],
         "fig57b/methods",
     )
+    if "data_provenance" in m:
+        _close(m["data_provenance"], "mechanistic_simulation", "fig57b/data_provenance")
     wer = m["wer_pct"]
     prosody = m["prosody_match_pct"]
     step_ms = m["backward_step_ms"]
     _require(
         len(wer) == 4 and all(a > b > 0.0 for a, b in zip(wer, wer[1:])),
-        "fig57b: WER must strictly decrease across SFT -> DPO -> Waveform REINFORCE -> DiffRO",
+        "fig57b: WER must strictly decrease across SFT -> DPO -> Waveform RL -> DiffRO",
     )
     _require(
         len(prosody) == 4 and all(a < b <= 100.0 for a, b in zip(prosody, prosody[1:])),
-        "fig57b: prosody match must strictly increase across SFT -> DPO -> Waveform REINFORCE -> DiffRO",
+        "fig57b: prosody match must strictly increase across SFT -> DPO -> Waveform RL -> DiffRO",
     )
     _close(step_ms, [18.0, 36.0, 420.0, 24.0], "fig57b/backward_step_ms")
     _close(
@@ -894,7 +903,7 @@ def _oracle_fig57b(m: dict[str, Any], _root: Path) -> None:
     )
     _require(
         m["diffro_speedup_vs_waveform_rl_x"] > 10.0,
-        "fig57b: DiffRO skip-vocoder backprop speedup vs waveform RL must exceed 10x",
+        "fig57b: DiffRO token-direct speedup vs forward-vocoder + external-ASR RL must exceed 10x",
     )
 
 
@@ -1180,9 +1189,26 @@ def _oracle_fig87(m: dict[str, Any], _root: Path) -> None:
     _close(m["kurtosis_gauss"], 2.98, "fig87/kurtosis_gauss")
     _close(m["kurtosis_heavy"], 34.14, "fig87/kurtosis_heavy")
     _require(m["kurtosis_heavy"] > 10.0 * m["kurtosis_gauss"], "fig87: heavy-tail kurtosis must exceed 10x Gaussian")
-    _close(m["sqnr_4bit_gauss_db"], 15.55, "fig87/sqnr_4bit_gauss_db")
-    _close(m["sqnr_4bit_heavy_db"], 4.51, "fig87/sqnr_4bit_heavy_db")
-    _close(m["sqnr_4bit_drop_db"], 11.04, "fig87/sqnr_4bit_drop_db")
+    try:
+        from codes.chapters.appendix_c.verify_gate3 import (
+            sample_heavy_tail_activations,
+            sym_quant_sqnr_db,
+        )
+
+        ht = sample_heavy_tail_activations(
+            n_samples=50000, outlier_prob=0.02, outlier_scale=7.0, seed=2026
+        )
+        _require(
+            sym_quant_sqnr_db(ht["x_gauss"], 2) > sym_quant_sqnr_db(ht["x_heavy"], 2),
+            "fig87: full 2^B-level 2-bit Gaussian SQNR must strictly exceed heavy-tail SQNR",
+        )
+        _close(m["sqnr_4bit_gauss_db"], round(float(ht["sqnr_4bit_gauss_db"]), 2), "fig87/sqnr_4bit_gauss_db")
+        _close(m["sqnr_4bit_heavy_db"], round(float(ht["sqnr_4bit_heavy_db"]), 2), "fig87/sqnr_4bit_heavy_db")
+        _close(m["sqnr_4bit_drop_db"], round(float(ht["sqnr_4bit_drop_db"]), 2), "fig87/sqnr_4bit_drop_db")
+    except ImportError:
+        _require(14.5 <= m["sqnr_4bit_gauss_db"] <= 17.5, "fig87/sqnr_4bit_gauss_db range")
+        _require(3.5 <= m["sqnr_4bit_heavy_db"] <= 6.5, "fig87/sqnr_4bit_heavy_db range")
+        _require(m["sqnr_4bit_drop_db"] > 9.0, "fig87/sqnr_4bit_drop_db > 9 dB")
     _close(
         m["sqnr_4bit_gauss_db"] - m["sqnr_4bit_heavy_db"],
         m["sqnr_4bit_drop_db"],

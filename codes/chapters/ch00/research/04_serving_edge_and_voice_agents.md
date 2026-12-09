@@ -372,7 +372,7 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 
 三子系统异构量化（完整消融数据见正文第 12 章 `§12.3`）须守住三条底线：
 
-1. **Thinker 主干——以非词义声学任务验收**：Geng 等人论文 ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks***（`arXiv:2609.26823`）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”，6-bit 量化已令情感识别显著下滑而 4-bit 跌幅扩大至约 10 pp。因此 FP8/INT8 为默认无损线，启用 INT4 前须叠加情感与副语言回归测试。
+1. **Thinker 主干——以非词义声学任务验收**：Geng 等人论文 ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks***（`arXiv:2609.26823v2`）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”——6-bit 与 7-bit 混合精度下 FLEURS 翻译分差异的 95% 置信区间均含零（`-0.13` 与 `-0.05 chrF`），但 6-bit 在 RAVDESS 说话人无关情感识别上已显著下跌 **`-3.71 pp`**（$p = 0.0148$），同预算对照亦未证明特定模块分配最优。因此 FP8/INT8 为默认无损线，压至更低位宽前须叠加情感与副语言回归测试（详见 `E12-08`）。
 2. **音频编码器——守住 `W4A8` / 动态 `INT8`**：避免对 Conformer/Whisper 编码器启用 `W4A4` 或激进静态 PTQ（`arXiv:2203.15952`、`arXiv:2511.08093`）。
 3. **编解码器与声码器——保留末层 FP32**：参照 `T-Mimi`（`arXiv:2601.20094`），前段可量化至 INT8，但贴近波形输出的末两层与线性头保留 FP32，避免全 INT4 诱发金属底噪。
 

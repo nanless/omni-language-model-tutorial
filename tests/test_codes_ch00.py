@@ -65,9 +65,17 @@ class TestChapter00Core(unittest.TestCase):
         # wav2vec 2.0 exact feature extractor: stride=320, RF=400
         w2v = [(10, 5, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (2, 2, 1), (2, 2, 1)]
         self.assertEqual(conv1d_receptive_field(w2v), (320, 400))
-        # Mimi stride chain: 4*5*6*8*2 = 1920
-        mimi = [(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)]
-        self.assertEqual(conv1d_receptive_field(mimi)[0], 1920)
+        # Mimi 25 Hz 10-layer SEANet pre-attention chain: S=960, RF=4280 samples (178.33 ms) + post-attn s=2 -> 1920
+        mimi_seanet = [
+            (7, 1, 1),
+            (3, 1, 1), (8, 4, 1),
+            (3, 1, 1), (10, 5, 1),
+            (3, 1, 1), (12, 6, 1),
+            (3, 1, 1), (16, 8, 1),
+            (3, 1, 1),
+        ]
+        self.assertEqual(conv1d_receptive_field(mimi_seanet), (960, 4280))
+        self.assertEqual(conv1d_receptive_field(mimi_seanet)[0] * 2, 1920)
 
     def test_attention_causal_and_gqa_and_kv_bytes(self):
         q = np.eye(3)
@@ -300,6 +308,30 @@ class TestFetchUpstreamsStrongCopyleft(unittest.TestCase):
             encoding="utf-8",
         )
         self.assertEqual(proc_opt_in.returncode, 0, msg=proc_opt_in.stderr)
+
+    def test_first_omni_lab_frame_buffer_and_nola_boundary(self):
+        from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
+
+        res_50 = run_first_omni_lab(pool=2, quiet=True)
+        self.assertAlmostEqual(res_50["token_rate_hz"], 50.0, places=6)
+        self.assertAlmostEqual(res_50["frame_buf_ms"], 20.0, places=6)
+        self.assertTrue(all(st["frame_buf_ms"] == 20.0 for st in res_50["stages"]))
+
+        res_125 = run_first_omni_lab(pool=8, quiet=True)
+        self.assertAlmostEqual(res_125["token_rate_hz"], 12.5, places=6)
+        self.assertAlmostEqual(res_125["frame_buf_ms"], 80.0, places=6)
+        self.assertTrue(all(st["frame_buf_ms"] == 80.0 for st in res_125["stages"]))
+
+        # Verify NOLA vs zero-overlap breakdown on periodic Hann STFT/WOLA (P0-08)
+        n = 400 + 8 * 400
+        x = np.sin(2.0 * np.pi * 440.0 * np.arange(n) / 16000.0) + 0.5 * np.cos(
+            2.0 * np.pi * 1000.0 * np.arange(n) / 16000.0
+        )
+        for hop_ok in (160, 250):
+            rec_ok = istft_1d(stft_1d(x, n_fft=400, hop_length=hop_ok), hop_length=hop_ok, length=n)
+            self.assertLess(float(np.max(np.abs(x[400:-400] - rec_ok[400:-400]))), 1e-13)
+        rec_zero_ov = istft_1d(stft_1d(x, n_fft=400, hop_length=400), hop_length=400, length=n)
+        self.assertGreater(float(np.max(np.abs(x[400:-400] - rec_zero_ov[400:-400]))), 0.1)
 
 
 if __name__ == "__main__":

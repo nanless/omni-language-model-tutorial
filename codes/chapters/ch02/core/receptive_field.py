@@ -205,23 +205,27 @@ def build_standard_frontend_profiles() -> dict[str, FrontendProfile]:
         notes="3x Conv2D 8x subsampling (12.5 Hz, 80 ms hop, 15 Mel frames = 165 ms RF) + dynamic window",
     )
 
-    # 5. Voxtral Realtime: causal 50 Hz encoder [(3,1,1),(3,2,1)] + causal p=4 temporal pooling -> 12.5 Hz
-    vox_layers = [(3, 1, 1), (3, 2, 1), (4, 4, 1)]
-    vox = analyze_conv1d_chain(vox_layers, mode="causal")
+    # 5. Voxtral Realtime (arXiv:2602.11298): 2-layer causal conv stem [(3,1,1),(3,2,1)] -> 50 Hz
+    #    (R_mel=5 frames -> R_wav=1040 samples = 65.0 ms) + 32L 15.0 s causal sliding attention
+    #    + exit 4x frame-stacking MLP (1280*4 -> 3072) -> 12.5 Hz (80 ms hop)
+    vox_stem_layers = [(3, 1, 1), (3, 2, 1)]
+    vox = analyze_conv1d_chain(vox_stem_layers, mode="causal")
+    vox_stack_factor = 4
+    vox_total_stride = vox.cum_stride * vox_stack_factor
     vox_wav_rf = mel_rf_to_waveform_samples(vox.receptive_field, stft_win, stft_hop)
     profiles["voxtral_realtime"] = FrontendProfile(
-        name="Voxtral Realtime (Causal 50Hz + p=4)",
+        name="Voxtral Realtime (Causal 50Hz Stem + 32L 15s Attn + 4x Frame-Stack MLP)",
         input_domain="mel_100hz",
         sample_rate=fs,
-        frame_rate_hz=100.0 / vox.cum_stride,
-        frame_hop_ms=vox.cum_stride * 10.0,
+        frame_rate_hz=100.0 / vox_total_stride,
+        frame_hop_ms=vox_total_stride * 10.0,
         rf_frames_or_samples=vox.receptive_field,
         rf_waveform_samples=vox_wav_rf,
         rf_waveform_ms=vox_wav_rf / fs * 1000.0,
         conv_lookahead_ms=vox.right_lookahead * 10.0,
         attention_lookahead_ms=0.0,
         streaming_causal=True,
-        notes="Strictly causal Conv stem + causal attention + p=4 pooling (12.5 Hz, 0 ms future lookahead)",
+        notes="2L causal stem (50 Hz, 5 Mel frames = 1040 smp / 65.0 ms RF) + 32L 15s causal attn + 4x frame-stack MLP (12.5 Hz, 0 ms lookahead)",
     )
 
     return profiles

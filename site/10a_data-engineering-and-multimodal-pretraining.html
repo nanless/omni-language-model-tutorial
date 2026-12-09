@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 10a 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -706,7 +706,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Emilia2</strong>（<code>2611.13614</code>）</td>
-<td><strong>22.9 万 h</strong>；多语长音频（过半 <strong>&gt;5 分钟</strong>）；24 kHz</td>
+<td><strong>22.9 万 h</strong>；多语长音频（过半 <strong>&gt;5 分钟</strong>）；<strong>44.1 kHz</strong></td>
 <td>长时播客与多人对话，配 477 万控制指令与非言语标</td>
 <td>代码 <strong>Apache-2.0</strong>；<strong>数据集 CC-BY-NC-4.0</strong></td>
 </tr>
@@ -719,8 +719,8 @@ $$</p>
 <tr>
 <td><strong>DuplexChat</strong>（<code>2607.04941</code>）</td>
 <td><strong>41.5 万 h</strong>（28.2 万 EN + 13.2 万 JA）</td>
-<td>野生播客说话人分离构建的双轨全双工对话语料</td>
-<td><strong>CC-BY-4.0</strong>（署名可商用，规模为 Fisher 200 倍）</td>
+<td>野生播客说话人分离构建的双轨全双工时间戳清单</td>
+<td><strong>清单 MIT</strong>（<strong>不分发音频</strong>；底层播客须逐源核验授权）</td>
 </tr>
 <tr>
 <td><strong>Seamless Interaction</strong>（<code>2506.22554</code>）</td>
@@ -926,7 +926,7 @@ $$</p>
 <p><strong>审计结论</strong>：许可传染遵循<strong>逻辑与（Conjunctive）短板律</strong>——哪怕 6 个源里只有 1 个未过滤的非商用分片，直接混训出的模型权重整包都会丧失商用合法性。在原始 <code>128,522.3 h</code> 中，经四层硬门禁严格过滤后，真正可商用的洁净时长仅有 <strong><code>1,044.474 h</code></strong>（占比 <strong><code>0.81%</code></strong>），其余 <code>127,477.826 h</code> 必须被拦截替换！</p>
 <blockquote>
 <p><strong>新手起步选型卡：1,000 小时 100% 商用洁净栈 vs. 学术对照栈</strong></p>
-<p>若你只有单卡或小集群，想用最短路径搭出第一个可商用语音/对话原型，无需在 88 项清单里迷路，直接组合以下三套洁净分片即可起步：① <strong>基础英文与长上下文</strong>：<code>LibriHeavy</code>（CC-BY-4.0）或 <code>LibriSpeech train-960</code>（CC-BY-4.0）；② <strong>多语自发口语与双工</strong>：隔离路径 <code>Emilia-YODAS/</code>（CC-BY-4.0）+ <code>Mozilla Common Voice</code>（CC0-1.0）+ <code>DuplexChat</code>（CC-BY-4.0）；③ <strong>口语指令与风格 SFT</strong>：<code>UltraVoice</code>（MIT）+ <code>VoiceAssistant-400K</code>（Apache-2.0）。仅在纯学术论文复现且明确标明非商用权重时，才可额外接入 <code>Emilia2</code>、<code>WenetSpeech</code>、<code>AudioSkills-XL</code> 或 <code>Seamless Interaction</code>。</p>
+<p>若你只有单卡或小集群，想用最短路径搭出第一个可商用语音/对话原型，无需在 88 项清单里迷路，直接组合以下三套洁净分片即可起步：① <strong>基础英文与长上下文</strong>：<code>LibriHeavy</code>（CC-BY-4.0）或 <code>LibriSpeech train-960</code>（CC-BY-4.0）；② <strong>多语自发口语</strong>：隔离路径 <code>Emilia-YODAS/</code>（CC-BY-4.0）+ <code>Mozilla Common Voice</code>（CC0-1.0）+ <code>Granary</code>（CC-BY-4.0）；③ <strong>口语指令与风格 SFT</strong>：<code>UltraVoice</code>（MIT）+ <code>VoiceAssistant-400K</code>（Apache-2.0）。注意 <code>DuplexChat</code> 仅以 MIT 分发时间戳清单而不分发音频（底层播客版权未清洗，不可直接混入商用栈）；<code>Emilia2</code>、<code>WenetSpeech</code>、<code>AudioSkills-XL</code> 与 <code>Seamless Interaction</code> 仅限明确标明非商用权重的学术实验。</p>
 </blockquote>
 <hr />
 <h2 id="sec-10a-3">10a.3 工业级野生音频清洗漏斗与流式打包基础设施</h2>
@@ -934,7 +934,7 @@ $$</p>
 <h3 id="sec-10a-3-1">10a.3.1 六阶段野生音频清洗架构</h3>
 <p>从互联网播客、访谈与视频中采集的原始音轨充斥着背景音乐、多人重叠抢话、低信噪比环境噪声、损坏封装与转写幻觉死循环。开源于 Amphion 的 <strong>Emilia-Pipe</strong>（<code>arXiv:2407.05361</code>）及其长音频演进版 <strong>Emilia2</strong>（<code>arXiv:2611.13614</code>）确立了工业级六阶段清洗漏斗：</p>
 <ol>
-<li><strong>格式与响度标准化（<code>S1</code>）</strong>：将异构封装与有损编解码统一解码为 <strong>24 kHz 单声道 WAV</strong>（立体声空间预训练保留 <strong>48 kHz 双声道</strong>，如 <code>YODAS v3</code>），执行综合响度归一化（<code>-23 LUFS</code>，即国际广播电台统一的感知响度标尺，防止有的片段轻如耳语、有的震耳欲聋），并剔除损坏、截断或严重削波（clipping $\ge 0.1\%$，即波形顶底被硬截平产生刺耳失真）的文件。</li>
+<li><strong>格式与响度标准化（<code>S1</code>）</strong>：将异构封装统一解码为无损波形——<code>Emilia-Pipe</code> 采用 <strong>24 kHz 单声道 WAV</strong>，<code>Emilia2</code> 剔除 <code>&lt;24 kHz</code> 源后统一解码为 <strong>44.1 kHz 单声道 float32</strong>，立体声空间集如 <code>YODAS v3</code> 则保留 <strong>48 kHz 双声道</strong>；随后执行综合响度归一化（<code>-23 LUFS</code> 国际广播感知响度标尺，防止音量忽轻忽响），并剔除损坏、截断或严重削波（clipping $\ge 0.1\%$，波形顶底被硬截平）的文件。</li>
 <li><strong>音乐与人声源分离（<code>S2</code>）</strong>：调用高性能人声分离模型——如 <strong>BS-RoFormer</strong>（Lu et al., <code>arXiv:2309.02612</code>）或 UVR 人声分离族——剥离背景配乐（BGM）与片头音效。此步能以极低的时长损耗，挽救大批原本因背景音乐拉低信噪比的高价值自发口语。</li>
 <li><strong>说话人日志与去串音（<code>S3</code>）</strong>：采用商业洁净的 <strong><code>Streaming Sortformer v2</code></strong>（Medennikov et al., <code>arXiv:2507.18446</code>，CC-BY-4.0）或 <strong><code>pyannote.audio</code></strong>（Bredin et al., <code>arXiv:1911.01255</code>，3.1 版为 MIT）切分单说话人纯净段，淘汰多人重度重叠片段；全双工双轨语料（如 <code>DuplexChat</code>）则在此阶段分离双声道并校验串音残留。</li>
 <li><strong>细粒度语音活动检测切片（<code>S4</code>）</strong>：沿自然语流停顿将长录音切分为 <strong>3～30 秒</strong>的短训练窗（或面向长程播客的 1～5 分钟长窗），剥离首尾过长静音与无语义语气碎片，稳定下游批处理长度分布。</li>
@@ -2111,7 +2111,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

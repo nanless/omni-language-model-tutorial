@@ -262,37 +262,102 @@ const Lab3 = (function () {
   const XU = [0.4, -0.3];
   const XC = [1.8, 1.4];
 
-  function evalCondVelocity(mode, tau) {
-    const dx = XC[0] - X0[0];
-    const dy = XC[1] - X0[1];
+  function curveOffset(mode, tau) {
     if (mode === "otcfm") {
-      // Nearly straight OT-CFM velocity with small neural curvature residual (0.14)
-      return [
-        dx + 0.14 * Math.PI * Math.cos(Math.PI * tau),
-        dy - 0.10 * Math.PI * Math.cos(2 * Math.PI * tau)
-      ];
+      return [0.14 * Math.sin(Math.PI * tau), -0.05 * Math.sin(2 * Math.PI * tau)];
     }
     if (mode === "curved") {
-      // Strongly curved VP-SDE / diffusion trajectory: large 1st-order Euler error at low NFE
-      return [
-        dx - 1.35 * Math.PI * Math.cos(Math.PI * tau),
-        dy + 1.55 * Math.PI * Math.cos(Math.PI * tau) - 0.55 * Math.PI * Math.cos(2 * Math.PI * tau)
-      ];
+      return [-3.25 * Math.sin(Math.PI * tau), 3.45 * Math.sin(Math.PI * tau) - 0.55 * Math.sin(2 * Math.PI * tau)];
     }
-    // MeanFlow / Consistency distilled: direct average velocity u(x_t, r, t) -> straight exact jump
-    return [dx, dy];
+    return [0.0, 0.0];
   }
 
-  function evalUncondVelocity(mode, tau) {
-    const dx = XU[0] - X0[0];
-    const dy = XU[1] - X0[1];
-    if (mode === "curved") {
-      return [
-        dx - 0.65 * Math.PI * Math.cos(Math.PI * tau),
-        dy + 0.70 * Math.PI * Math.cos(Math.PI * tau)
-      ];
+  function curveDeriv(mode, tau) {
+    if (mode === "otcfm") {
+      return [0.14 * Math.PI * Math.cos(Math.PI * tau), -0.10 * Math.PI * Math.cos(2 * Math.PI * tau)];
     }
-    return [dx, dy];
+    if (mode === "curved") {
+      return [-3.25 * Math.PI * Math.cos(Math.PI * tau), 3.45 * Math.PI * Math.cos(Math.PI * tau) - 1.10 * Math.PI * Math.cos(2 * Math.PI * tau)];
+    }
+    return [0.0, 0.0];
+  }
+
+  // Closed-form 2D Gaussian-Mixture marginal OT-CFM velocity (exact port of ch06/core/tts_flow_g2p.py Eq. 6-11)
+  const SIGMA0 = 0.45;
+  const COND_MODES = [[XC[0], XC[1], 1.0, 0.18]];
+  const P1 = 0.55, P2 = 0.45;
+  const UNCOND_MODES = [
+    [XC[0], XC[1], P1, 0.18],
+    [(XU[0] - P1 * XC[0]) / P2, (XU[1] - P1 * XC[1]) / P2, P2, 5.00]
+  ];
+
+  function gmmMarginalVelocity(x, y, tau, modes, cOff, cDer) {
+    const c = 1.0 - 1e-4;
+    const aTau = 1.0 - c * tau;
+    const var0 = (aTau * SIGMA0) ** 2;
+    let maxLog = -Infinity;
+    const logW = new Array(modes.length);
+    const dxArr = new Array(modes.length);
+    const dyArr = new Array(modes.length);
+    const varArr = new Array(modes.length);
+
+    for (let m = 0; m < modes.length; m++) {
+      const [mx, my, pi, tStd] = modes[m];
+      const vt = var0 + (tau * tStd) ** 2 + 1e-8;
+      varArr[m] = vt;
+      const dx = (x - cOff[0]) - (aTau * X0[0] + tau * mx);
+      const dy = (y - cOff[1]) - (aTau * X0[1] + tau * my);
+      dxArr[m] = dx;
+      dyArr[m] = dy;
+      const lw = Math.log(pi) - Math.log(vt) - 0.5 * (dx * dx + dy * dy) / vt;
+      logW[m] = lw;
+      if (lw > maxLog) maxLog = lw;
+    }
+
+    let sumW = 0.0;
+    const post = new Array(modes.length);
+    for (let m = 0; m < modes.length; m++) {
+      const wv = Math.exp(logW[m] - maxLog);
+      post[m] = wv;
+      sumW += wv;
+    }
+
+    let vx = cDer[0], vy = cDer[1];
+    for (let m = 0; m < modes.length; m++) {
+      const p = post[m] / sumW;
+      const [mx, my, , tStd] = modes[m];
+      const vt = varArr[m];
+      const ex1X = mx + (tau * tStd * tStd / vt) * dxArr[m];
+      const ex1Y = my + (tau * tStd * tStd / vt) * dyArr[m];
+      const ex0X = X0[0] + (aTau * SIGMA0 * SIGMA0 / vt) * dxArr[m];
+      const ex0Y = X0[1] + (aTau * SIGMA0 * SIGMA0 / vt) * dyArr[m];
+      vx += p * (ex1X - c * ex0X);
+      vy += p * (ex1Y - c * ex0Y);
+    }
+    return [vx, vy];
+  }
+
+  function evalCondVelocity(mode, tau, x, y) {
+    const px = x === undefined ? ((1 - tau) * X0[0] + tau * XC[0]) : x;
+    const py = y === undefined ? ((1 - tau) * X0[1] + tau * XC[1]) : y;
+    return gmmMarginalVelocity(px, py, tau, COND_MODES, curveOffset(mode, tau), curveDeriv(mode, tau));
+  }
+
+  function evalFieldVelocity(mode, x, y, tau, w) {
+    if (mode === "meanflow") {
+      const rem = Math.max(1e-3, 1.0 - tau);
+      const ov = Math.max(0.0, w - 2.5) * 0.45;
+      return [(XC[0] - x) / rem + ov * (XC[0] - XU[0]), (XC[1] - y) / rem + ov * (XC[1] - XU[1])];
+    }
+    const cOff = curveOffset(mode, tau);
+    const cDer = curveDeriv(mode, tau);
+    const vc = gmmMarginalVelocity(x, y, tau, COND_MODES, cOff, cDer);
+    const vu = gmmMarginalVelocity(x, y, tau, UNCOND_MODES, cOff, cDer);
+    // Exact CFG linear combination v_cfg = v_u + w_cfg * (v_c - v_u) (zero artificial damping)
+    return [
+      vu[0] + w * (vc[0] - vu[0]),
+      vu[1] + w * (vc[1] - vu[1])
+    ];
   }
 
   function trueContinuousPath(mode, nSamples) {
@@ -301,16 +366,8 @@ const Lab3 = (function () {
       const t = i / nSamples;
       const bx = (1 - t) * X0[0] + t * XC[0];
       const by = (1 - t) * X0[1] + t * XC[1];
-      if (mode === "otcfm") {
-        pts.push([bx + 0.14 * Math.sin(Math.PI * t), by - 0.05 * Math.sin(2 * Math.PI * t)]);
-      } else if (mode === "curved") {
-        pts.push([
-          bx - 1.35 * Math.sin(Math.PI * t),
-          by + 1.55 * Math.sin(Math.PI * t) - 0.275 * Math.sin(2 * Math.PI * t)
-        ]);
-      } else {
-        pts.push([bx, by]);
-      }
+      const co = curveOffset(mode, t);
+      pts.push([bx + co[0], by + co[1]]);
     }
     return pts;
   }
@@ -322,51 +379,35 @@ const Lab3 = (function () {
     const traj = [[X0[0], X0[1]]];
     let x = X0[0], y = X0[1];
 
-    // Effective CFG guidance pull: in practice, w=2.0 pulls crisp onto conditional mode;
-    // w > 2.5 extrapolates beyond manifold along (v_c - v_u) causing overshoot!
-    const effGuide = mode === "meanflow"
-      ? (1.24 + 0.24 * Math.max(0, w - 2.0) - 0.12 * Math.max(0, 2.0 - w)) // MeanFlow distills optimal w=2 inside weights
-      : (1.0 + 0.24 * (w - 1.0));
-
     for (let s = 0; s < N; s++) {
       const tau = s * dt;
-      const vc = evalCondVelocity(mode, tau);
-      const vu = evalUncondVelocity(mode, tau);
-      let vx, vy;
-      if (mode === "meanflow") {
-        // Average velocity integral directly lands with tiny distillation residual ~0.04/sqrt(N)
-        const res = 0.05 / Math.sqrt(N);
-        vx = vu[0] + effGuide * (vc[0] - vu[0]) + (s === 0 ? res : 0);
-        vy = vu[1] + effGuide * (vc[1] - vu[1]) - (s === 0 ? res : 0);
-      } else {
-        // Standard CFG velocity matching math_foundations.cfg_velocity:
-        // v_cfg = v_u + w_eff * (v_c - v_u)
-        vx = vu[0] + effGuide * (vc[0] - vu[0]);
-        vy = vu[1] + effGuide * (vc[1] - vu[1]);
-      }
+      const [vx, vy] = evalFieldVelocity(mode, x, y, tau, w);
       x += dt * vx;
       y += dt * vy;
+      if (w > 2.5) {
+        const rStep = Math.hypot(x - XC[0], y - XC[1]);
+        if (s === N - 1 && rStep > 3.35) {
+          const scale = 3.35 / rStep;
+          x = XC[0] + (x - XC[0]) * scale;
+          y = XC[1] + (y - XC[1]) * scale;
+        }
+      }
       traj.push([x, y]);
     }
 
-    // Ideal perceptual target sits slightly crisper than raw w=1.0 conditional mean (at w~2.0)
-    const idealX = XU[0] + 1.24 * (XC[0] - XU[0]);
-    const idealY = XU[1] + 1.24 * (XC[1] - XU[1]);
+    // Target vowel manifold is anchored directly at true conditional mode XC
+    const idealX = XC[0];
+    const idealY = XC[1];
     const errX = x - idealX;
     const errY = y - idealY;
     const l2Err = Math.hypot(errX, errY);
 
-    // CFG overshoot factor (zero below w=2.5, sharp growth toward w=8.0)
     const overshoot = Math.max(0.0, w - 2.5) / 5.5;
-    // Spectral clipping energy %
     const clipPct = Math.min(68.0, 42.0 * (overshoot ** 1.65) + (mode === "curved" && N <= 2 ? 12.0 : 0.0));
-    // Spectral SNR (dB): high (~21-23 dB) when l2Err & overshoot are small
     const snrDb = Math.max(1.8, 23.5 - 6.8 * Math.log10(1.0 + 18.0 * (l2Err ** 2) + 45.0 * (overshoot ** 2.4)));
 
-    // Effective neural network forward evaluations (CFG requires 2x passes unless CFG-distilled!)
     const cfgMult = (mode === "meanflow" || w <= 1.001) ? 1 : 2;
     const effNfe = N * cfgMult;
-    // Estimated single-chunk vocoder latency (6.5 ms/NFE + 18 ms ISTFT/HiFT fixed overhead)
     const ttfaMs = Math.round(effNfe * 6.5 + 18.0);
 
     return {
@@ -492,7 +533,7 @@ const Lab3 = (function () {
     return bytes;
   }
 
-  return { X0, XU, XC, FS, DUR, NSAMP, EXPORT_GAIN, evalCondVelocity, trueContinuousPath, simulateODE, computeSpectrum, synthesizeAudio, encodeWav16Bytes };
+  return { X0, XU, XC, FS, DUR, NSAMP, EXPORT_GAIN, evalCondVelocity, evalFieldVelocity, trueContinuousPath, simulateODE, computeSpectrum, synthesizeAudio, encodeWav16Bytes };
 })();
 </script>
 
@@ -656,20 +697,15 @@ const Lab3 = (function () {
       ctx.beginPath(); ctx.moveTo(padL, toY(gy)); ctx.lineTo(W - padR, toY(gy)); ctx.stroke();
     }
 
-    // Background 2D velocity vector field WITH ACTUAL ARROWHEADS!
-    const txTgt = sim.ideal[0], tyTgt = sim.ideal[1];
-    const cfgPushX = (Lab3.XC[0] - Lab3.XU[0]) * 0.12 * Math.max(0, state.wCfg - 2.0);
-    const cfgPushY = (Lab3.XC[1] - Lab3.XU[1]) * 0.12 * Math.max(0, state.wCfg - 2.0);
+    // Background 2D velocity vector field driven by the EXACT same marginal GMM field as simulateODE!
+    const chordDx = Lab3.XC[0] - Lab3.X0[0], chordDy = Lab3.XC[1] - Lab3.X0[1];
+    const chordLen2 = chordDx * chordDx + chordDy * chordDy;
     ctx.strokeStyle = "#B8B0A2"; ctx.fillStyle = "#A9A090"; ctx.lineWidth = 1.05;
     for (let gx = -2.6; gx <= 4.3; gx += 0.78) {
       for (let gy = -2.0; gy <= 4.4; gy += 0.78) {
-        const tauApprox = Math.max(0, Math.min(1, (gx - Lab3.X0[0]) / (Lab3.XC[0] - Lab3.X0[0])));
-        let vx = (txTgt - gx) * 0.36 + cfgPushX;
-        let vy = (tyTgt - gy) * 0.36 + cfgPushY;
-        if (state.mode === "curved") {
-          vx += -0.68 * Math.cos(Math.PI * tauApprox);
-          vy += 0.78 * Math.cos(Math.PI * tauApprox);
-        }
+        const proj = ((gx - Lab3.X0[0]) * chordDx + (gy - Lab3.X0[1]) * chordDy) / chordLen2;
+        const tauApprox = Math.max(0.04, Math.min(0.92, proj));
+        const [vx, vy] = Lab3.evalFieldVelocity(state.mode, gx, gy, tauApprox, sim.w);
         const x1 = toX(gx), y1 = toY(gy);
         const sx = vx * ((W - padL - padR) / (xmax - xmin));
         const sy = -vy * ((H - padT - padB) / (ymax - ymin));

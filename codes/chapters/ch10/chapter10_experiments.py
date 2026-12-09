@@ -605,7 +605,9 @@ def _run_e10_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         text_in_price_per_m=0.60, text_cached_price_per_m=0.06, text_out_price_per_m=2.40,
         cache_enabled=True,
     )
-    gpt_live_11_per_min = 0.80 * 0.05 + 0.20 * 0.02
+    gpt_live_11_frontend = 0.0500
+    gpt_live_11_backend_cached = 0.0080
+    gpt_live_11_allin_cached = gpt_live_11_frontend + gpt_live_11_backend_cached
     res = {
         "realtime_10t_cached_per_min": round(oa_cached_10["per_min_usd"], 4),
         "realtime_10t_busted_per_min": round(oa_bust_10["per_min_usd"], 4),
@@ -613,7 +615,9 @@ def _run_e10_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "realtime_25t_busted_per_min": round(oa_bust_25["per_min_usd"], 4),
         "surge_25t_vs_cached10_x": round(oa_bust_25["per_min_usd"] / oa_cached_10["per_min_usd"], 2),
         "realtime_mini_cached_per_min": round(oa_mini_10["per_min_usd"], 4),
-        "gpt_live_11_blended_per_min": round(gpt_live_11_per_min, 4),
+        "gpt_live_11_frontend_active_per_min": round(gpt_live_11_frontend, 4),
+        "gpt_live_11_backend_cached_per_min": round(gpt_live_11_backend_cached, 4),
+        "gpt_live_11_allin_cached_per_min": round(gpt_live_11_allin_cached, 4),
     }
     if trace:
         print(
@@ -629,8 +633,12 @@ def _run_e10_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(
             format_trace_step(
                 2,
-                "Mini 缓存版与 gpt-live-1.1 定额混合对比" if lang == "zh" else "Mini cached vs. gpt-live-1.1 flat-rate benchmark",
-                f"mini=${res['realtime_mini_cached_per_min']:.4f}/min | gpt-live-1.1=${res['gpt_live_11_blended_per_min']:.4f}/min",
+                "Mini 缓存版与 gpt-live-1.1 双层分计对比" if lang == "zh" else "Mini cached vs. gpt-live-1.1 two-tier billing",
+                (
+                    f"mini=${res['realtime_mini_cached_per_min']:.4f}/min | "
+                    f"gpt-live-1.1=${res['gpt_live_11_frontend_active_per_min']:.4f} (voice) + "
+                    f"${res['gpt_live_11_backend_cached_per_min']:.4f} (backend) = ${res['gpt_live_11_allin_cached_per_min']:.4f}/min"
+                ),
             )
         )
     return res
@@ -669,7 +677,7 @@ def _run_e10_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0,
         text_prompt_tokens=1000.0, text_out_tok_per_turn=80.0,
         text_in_price_per_m=0.75, text_cached_price_per_m=0.75, text_out_price_per_m=4.50,
-        cache_enabled=False, video_tok_per_turn=3000.0, video_in_price_per_m=1.0,
+        cache_enabled=False, video_tok_per_turn=2100.0, video_in_price_per_m=1.0,
     )
     res = {
         "gemini_10t_uncomp_per_min": round(gem_10_uncomp["per_min_usd"], 4),
@@ -994,8 +1002,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E10-13",
         tier=3,
-        title_zh="原生 S2S 二次方上下文计费、缓存失效暴涨与定额模型对比",
-        title_en="Native S2S Quadratic Billing, Cache Busting, and Flat-Rate Models",
+        title_zh="原生 S2S 二次方上下文计费、缓存失效暴涨与双层分计模型对比",
+        title_en="Native S2S Quadratic Billing, Cache Busting, and Two-Tier Models",
         equations=("Eq. 10-14", "Eq. 10-15"),
         epistemic="exact",
         fn=_run_e10_13,

@@ -51,7 +51,7 @@ def _run_e17_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         lookahead_frames=3, video_fps=25.0, transport_jitter_ms=15.0,
     )
     if trace:
-        print(format_trace_step(1, "ITU-R BT.1359 tight [-60, +40] ms probes" if lang == "en" else "ITU-R BT.1359 严格窗 [-60, +40] ms 探针", probe_eval))
+        print(format_trace_step(1, "EBU R37 [-60, +40] ms / ITU-R BT.1359-1 probes" if lang == "en" else "EBU R37 [-60, +40] ms / ITU-R BT.1359-1 探针", probe_eval))
         print(format_trace_step(2, "Avatar Worker PTS audio hold" if lang == "en" else "Avatar Worker 共享 PTS 音频缓存", f"unmuxed lead=+{mux_plan['unmuxed_sync_lead_ms']:.1f} ms -> hold={mux_plan['muxed_audio_hold_ms']:.1f} ms (max skew={mux_plan['muxed_max_quant_skew_ms']:.1f} ms, AV TTFA={mux_plan['muxed_av_ttfa_ms']:.1f} ms)"))
     return {
         "probes": probe_eval,

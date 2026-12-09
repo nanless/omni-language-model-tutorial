@@ -30,12 +30,14 @@ from codes.chapters.ch00.core.math_foundations import kv_cache_bytes, rope_1d
 MIB = 1024.0 ** 2
 GIB = 1024.0 ** 3
 
-# Verified hardware envelope constants (FP16/BF16 dense Tensor Core TFLOPS, HBM/UMA BW in TB/s)
-HARDWARE_SPECS: dict[str, dict[str, float]] = {
+# Verified hardware envelope constants (dense FP16/BF16 with FP32 accumulate TFLOPS; HBM/UMA BW in TB/s).
+# Sources: NVIDIA Ada GPU Architecture Whitepaper Appendix A (RTX 4090 dense FP16 w/ FP32 acc = 165.2 TFLOPS,
+# dense FP8 = 330.3 TFLOPS); Apple M4 Max 40-core GPU (~32.4 TFLOPS FP16, no native hardware FP8).
+HARDWARE_SPECS: dict[str, dict[str, float | None]] = {
     "H100_SXM": {"peak_fp16_tflops": 989.0, "peak_fp8_tflops": 1979.0, "hbm_bw_tb_s": 3.35, "vram_gib": 80.0, "sms": 132.0},
     "A100_80G": {"peak_fp16_tflops": 312.0, "peak_fp8_tflops": 312.0, "hbm_bw_tb_s": 2.04, "vram_gib": 80.0, "sms": 108.0},
-    "RTX_4090": {"peak_fp16_tflops": 330.0, "peak_fp8_tflops": 660.0, "hbm_bw_tb_s": 1.008, "vram_gib": 24.0, "sms": 128.0},
-    "M4_MAX": {"peak_fp16_tflops": 54.0, "peak_fp8_tflops": 54.0, "hbm_bw_tb_s": 0.546, "vram_gib": 64.0, "sms": 40.0},
+    "RTX_4090": {"peak_fp16_tflops": 165.2, "peak_fp8_tflops": 330.3, "hbm_bw_tb_s": 1.008, "vram_gib": 24.0, "sms": 128.0},
+    "M4_MAX": {"peak_fp16_tflops": 32.4, "peak_fp8_tflops": None, "hbm_bw_tb_s": 0.546, "vram_gib": 64.0, "sms": 40.0},
 }
 
 

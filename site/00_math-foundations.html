@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -945,11 +945,12 @@ X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}} - 1} x[\ell H + m]\, w[m]\, e^{-\math
 <li><strong>中图（b）标准窗 $N = 400$（$25\ \mathrm{ms}$）与右图（c）长窗 $N = 2048$（$128\ \mathrm{ms}$）</strong>：中图是 Whisper / HuBERT / Log-Mel 通用的黄金折中，兼顾音素转移与共振峰；右图把 $200\ \mathrm{Hz}$ 谐波切分成清晰横虚线，却把瞬态起音在时间轴严重拖尾。</li>
 <li><strong>底部多分辨率 STFT（MR-STFT）横幅</strong>：既然单个窗长永远“顾此失彼”，现代神经声码器（第 3 章）干脆在损失函数里同时叠加 $N \in \{128, 256, 512, 1024, 2048\}$ 五把尺子，一把盯瞬态、一把盯谐波。</li>
 </ol>
-<p>下面严格证明<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>第三行的加权重叠相加（WOLA）满足<strong>恒定重叠相加（COLA）完美重建</strong>。若复数谱 $X[k, \ell]$ 未经改动，逆 DFT 精确还原出加窗帧 $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$（$0 \le m \lt  N_{\mathrm{win}}$）。代入 $\hat{x}[n]$ 的分子：</p>
+<p>下面严格证明<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>第三行带分母归一化的加权重叠相加（WOLA）实现完美重建的充要条件是<strong>非零重叠相加（NOLA，$W_2[n] > 0$）</strong>，并阐明它与<strong>恒定重叠相加（COLA，$W_2[n] \equiv C$）</strong>的精确边界。若复数谱 $X[k, \ell]$ 未经改动，逆 DFT 精确还原出加窗帧 $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$（$0 \le m \lt  N_{\mathrm{win}}$）。代入 $\hat{x}[n]$ 的分子：</p>
 <p>$$\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]
 = \sum_{\ell} w[n - \ell H] \cdot \bigl(x[n]\, w[n - \ell H]\bigr)
 = x[n] \sum_{\ell} w^2[n - \ell H].$$</p>
-<p>只要在采样点 $n$ 处窗函数平方和 $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$，分子分母中的 $W_2[n]$ 精确相消，恒有 $\hat{x}[n] = x[n]$。记相位角 $\phi = 2\pi m / N_{\mathrm{win}}$，零跳步对比一次窗与平方窗的重叠展开。当采用 $50\%$ 重叠（$H = N_{\mathrm{win}} / 2$）时，相邻两帧相位相差 $\pi$，利用 $\cos(\phi + \pi) = -\cos\phi$ 与倍角公式 $\cos^2\phi = (1 + \cos 2\phi)/2$ 逐项展开：</p>
+<p>只要在内部采样点 $n$ 处满足 <strong>NOLA 条件</strong> $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$（对应 <code>scipy.signal.check_NOLA</code>），分子分母中的 $W_2[n]$ 就精确相消，恒有 $\hat{x}[n] = x[n]$；只有省略逐点除法时，才额外要求平方窗满足严格常数 <strong>COLA 条件</strong> $W_2[n] \equiv C$。</p>
+<p>记相位角 $\phi = 2\pi m / N_{\mathrm{win}}$，在 $50\%$ 重叠（$H = N_{\mathrm{win}} / 2$）下利用 $\cos(\phi + \pi) = -\cos\phi$ 与 $\cos^2\phi = (1 + \cos 2\phi)/2$ 逐项展开：</p>
 <p>$$\begin{aligned}
 w[m] + w\!\left[m + \frac{N_{\mathrm{win}}}{2}\right]
 &= (0.5 - 0.5\cos\phi) + (0.5 + 0.5\cos\phi) = 1,\\
@@ -957,9 +958,9 @@ w^2[m] + w^2\!\left[m + \frac{N_{\mathrm{win}}}{2}\right]
 &= (0.25 - 0.5\cos\phi + 0.25\cos^2\phi) + (0.25 + 0.5\cos\phi + 0.25\cos^2\phi) \\
 &= 0.5 + 0.5\cos^2\phi = 0.5 + 0.25(1 + \cos 2\phi) = 0.75 + 0.25\cos(2\phi) \in [0.5, 1.0].
 \end{aligned}$$</p>
-<p>由此可见，$50\%$ 重叠仅对<strong>一次 Hann 窗</strong>满足严格常数 COLA（和恒为 $1$），而<strong>平方 Hann 窗叠加和</strong>会在 $[0.5, 1.0]$ 之间周期波动（均值 $0.75$，仍处处严格为正，因此<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>除以 $W_2[n]$ 依然无损重建）。</p>
-<p>再看 $75\%$ 重叠（$H = N_{\mathrm{win}} / 4$）：任意内部点同时被四帧覆盖，相位依次为 $\phi,\ \phi + \frac{\pi}{2},\ \phi + \pi,\ \phi + \frac{3\pi}{2}$。前两帧与后两帧各自配对，把 $\phi$ 换成 $\phi + \frac{\pi}{2}$ 后得到另一对平方和 $0.75 + 0.25\cos(2\phi + \pi) = 0.75 - 0.25\cos(2\phi)$，两组相加后余弦项精确抵消，平方和恒等于严格常数 $0.75 + 0.75 = \mathbf{1.50}$！</p>
-<p>在练习 <code>E00-04</code>（$N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$、$H = 160$）中，经逐点除以 $W_2[n]$ 归一化后，内部采样点的重建最大误差仅为 $6.66 \times 10^{-16}$，达到双精度浮点机器零。</p>
+<p>由此可见，$50\%$ 重叠仅对<strong>一次 Hann 窗</strong>满足常数 COLA（和恒为 $1$），其<strong>平方窗叠加和</strong>在 $[0.5, 1.0]$ 间周期波动，但处处满足 NOLA $W_2[n] > 0$，故<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>除以 $W_2[n]$ 后照样无损重建。</p>
+<p>再看 $75\%$ 重叠（$H = N_{\mathrm{win}} / 4$）：任意内部点同时被四帧覆盖，相位依次为 $\phi,\ \phi + \frac{\pi}{2},\ \phi + \pi,\ \phi + \frac{3\pi}{2}$。前两帧与后两帧各自配对，把 $\phi$ 换成 $\phi + \frac{\pi}{2}$ 后得到另一对平方和 $0.75 + 0.25\cos(2\phi + \pi) = 0.75 - 0.25\cos(2\phi)$，两组相加余弦项精确抵消，退化为免逐点除法的<strong>平方窗常数 COLA 特例</strong> $W_2[n] \equiv \mathbf{1.50}$（仅需统一乘常数 $2/3$）！</p>
+<p>在练习 <code>E00-04</code>（$N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$）中，标准语音帧移 $H = 160$（$60\%$ 重叠，$W_2[n] \in [0.85, 1.02]$）甚至 $H = 250$ 均满足 NOLA $W_2[n] > 0$，经除以 $W_2[n]$ 归一化后内部最大误差仅 $6.66 \times 10^{-16}$（双精度机器零）；直至 $H = 400$（零重叠）每帧首点 $w[0] = 0$ 令 $W_2[400\ell] = 0$ 违背 NOLA，该点信号才会彻底丢失。</p>
 <p><strong>失效边界</strong>：<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>的完美重建仅在<strong>同时保留复数谱的幅值与相位</strong>且首尾留出完整重叠边界时成立；若对幅度谱做非线性修改后直接复用原相位，相邻帧在时域重叠处会产生相位冲突，使逆 STFT 结果与目标幅度谱不再一致。</p>
 <h3 id="sec-0-2-2">0.2.2 梅尔标度（HTK 与 Slaney）、三角滤波器组与相位抹除</h3>
 <p>人类耳蜗基底膜对频率的分辨力并非线性分布：我们能轻易分辨 $200\ \mathrm{Hz}$ 与 $300\ \mathrm{Hz}$ 的音高差异，却很难听出 $5200\ \mathrm{Hz}$ 与 $5300\ \mathrm{Hz}$ 的区别。<strong>梅尔（Mel）标度</strong>将物理频率 $f$ 映射到近似符合人耳感知的非线性刻度，但工程生态中长期并存两套互不相同的转换公式，混用它们是音频模型迁移中最常见的隐蔽错误之一：</p>
@@ -986,10 +987,10 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 <p>代入四个频率点即可直观看到两套标度的数值差异：在 $500\ \mathrm{Hz}$、$1000\ \mathrm{Hz}$、$4000\ \mathrm{Hz}$ 与 $8000\ \mathrm{Hz}$ 处，HTK 值依次为 $607.45$、$999.99$、$2146.06$ 与 $2840.02$；Slaney 值依次为 $7.50$、$15.00$、$35.16$ 与 $45.25$。由于分界拐点与弯曲度不同，等间隔切分 $80$ 个三角滤波器时，两者的中心频率排布与高频权重截然不同。</p>
 <p>观察<a class="eq-ref" href="#eq-0-10">式 (0-10)</a>末行的矩阵运算 $\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2$，这里存在两次不可逆的信息压缩。第一，取功率谱 $\lvert X[k, \ell]\rvert^2 = (\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2$ 彻底<strong>抹除了复数相位 $\angle X[k, \ell]$</strong>。</p>
 <p>第二，非负三角权重矩阵 $\mathbf{W}_{\mathrm{mel}}$ 把 $201$ 个线性频点（$N_{\mathrm{fft}} = 400$）降维压缩成 $80$ 个梅尔频带（练习 <code>E00-05</code>），属于欠定投影。因此对数梅尔谱虽适合作为识别与理解编码器的输入，却<strong>无法通过线性逆运算直接变回波形</strong>，这也正是第 3 章和第 6 章引入神经声码器的数学根源。</p>
-<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures/fig02_ch00_stft_cola_mel.png" title="点击查看原尺寸图"><img alt="图2 周期 Hann 窗平方叠加和（COLA/WOLA）、40 通道 HTK 梅尔滤波器组与对数梅尔谱" src="../figures/fig02_ch00_stft_cola_mel.png" /></a><figcaption>图2 周期 Hann 窗平方叠加和（COLA/WOLA）、40 通道 HTK 梅尔滤波器组与对数梅尔谱</figcaption></figure>
+<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures/fig02_ch00_stft_cola_mel.png" title="点击查看原尺寸图"><img alt="图2 周期 Hann 平方窗 NOLA 与 75% 常数 COLA 对照、40 通道 HTK 梅尔滤波器组与对数梅尔谱" src="../figures/fig02_ch00_stft_cola_mel.png" /></a><figcaption>图2 周期 Hann 平方窗 NOLA 与 75% 常数 COLA 对照、40 通道 HTK 梅尔滤波器组与对数梅尔谱</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-2">图 2</a> 时，按左、中、右三步核对每一处细节：</p>
 <ol>
-<li><strong>左图（a）周期 Hann 窗平方叠加和</strong>：绿实线（$75\%$ 重叠，$H = 100$）保持严格常数 $1.50$；蓝虚线（$60\%$ 重叠，$H = 160$）在 $0.85\text{–}1.02$ 间轻微起伏；红点线（$50\%$ 重叠，$H = 200$）在 $[0.5, 1.0]$ 间周期摆动，但均严格大于零，经归一化后内部 STFT→ISTFT 重建 RMS 误差仅 <code>5.3e-17</code>。顺便解惑：绿线在约 <code>90 ms</code> 处提前跌回零，并非 $75\%$ 重叠失效，只是演示代码<strong>仅绘了 12 帧</strong>、步长更短故更早抵达右边界。</li>
+<li><strong>左图（a）Hann 平方窗 NOLA 与 75% 常数 COLA 对照</strong>：绿实线（$75\%$ 重叠，$H = 100$）保持严格常数 $1.50$（免除法的平方窗 COLA 特例）；蓝虚线（$60\%$ 重叠，$H = 160$）在 $0.85\text{–}1.02$ 间轻微起伏，红点线（$50\%$ 重叠，$H = 200$）在 $[0.5, 1.0]$ 间摆动——两者虽非常数，但均严格满足 NOLA $W_2[n] > 0$，故<a class="eq-ref" href="#eq-0-9">式 (0-9)</a> WOLA 归一化后在 $H = 160$ 下内部重建 RMS 误差仅 <code>5.3e-17</code>。顺便解惑：绿线在约 <code>90 ms</code> 处提前跌回零，只是演示代码<strong>仅绘了 12 帧</strong>、步长更短故更早抵达右边界。</li>
 <li><strong>中图（b）40 通道 HTK 梅尔滤波器组</strong>：为避免 $40$ 个三角形挤成一团，图中按“隔 3 抽 1”稀疏绘制，清晰呈现低频三角形尖窄密集（高分辨捕捉共振峰）、高频宽阔稀疏（对数压缩）的形态。</li>
 <li><strong>右图（c）四元音轨迹对数梅尔谱（$100\ \mathrm{Hz}$）</strong>：纵轴为 $0\text{–}39$ 号梅尔频带，明亮的黄色水平蜿蜒带正是元音 <code>/a/ → /i/ → /u/ → /e/</code> 的 $F_1 / F_2$ 共振峰轨迹。</li>
 </ol>
@@ -1085,62 +1086,71 @@ R_l &= R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad S_l = S_{l-1} \cdot s_l = \pr
 </tbody>
 </table></div>
 <p>值得注意，这套纯卷积前端最终给出 $20\ \mathrm{ms}$ 帧移（$f_r = 16000 / 320 = 50\ \mathrm{Hz}$）与 $25\ \mathrm{ms}$ 感受野，在时间尺度上精准对齐了传统短时语音分析窗。</p>
-<p><strong>实例 B：Mimi SEANet 五级下采样主干（$f_s = 24\ \mathrm{kHz}$，扩张率全为 $d_l = 1$）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（层号 / 递推算式）"><table>
+<p><strong>实例 B：Mimi 进入注意力前的 25 Hz 10 层因果 SEANet 主干（$f_s = 24\ \mathrm{kHz}$，$d_l = 1$）</strong></p>
+<p>按官方源码 <code>kyutai-labs/moshi</code>（<code>loaders.py</code>），Mimi 在 8 层因果 Transformer <strong>之前</strong>的 25 Hz SEANet 含首层 <code>(7,1,1)</code>、四组 <code>残差(3,1,1) + 下采样(2s, s, 1)</code>（步长依次 <code>4, 5, 6, 8</code>；每组残差末层 $1\times 1$ 卷积不扩感受野）与尾层 <code>(3,1,1)</code> 共 10 层有效空间卷积：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（阶段（层号） / 递推算式）"><table>
 <thead>
 <tr>
-<th scope="col">层号 $l$</th>
+<th scope="col">阶段（层号）</th>
 <th scope="col">$(k_l, s_l, d_l)$</th>
 <th scope="col">递推算式 $R_l = R_{l-1} + (k_l - 1) d_l S_{l-1}$</th>
 <th scope="col">累积步长 $S_l$（ms）</th>
-<th scope="col">感受野 $R_l$（ms）</th>
+<th scope="col">局部感受野 $R_l$（ms）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>$1$</td>
-<td>$(8, 4, 1)$</td>
-<td>$1 + 7 \times 1 \times 1 = 8$</td>
+<td>首层 (<code>L1</code>)</td>
+<td>$(7, 1, 1)$</td>
+<td>$1 + 6 \times 1 = 7$</td>
+<td>$1$（$0.04$）</td>
+<td>$7$（$0.29$）</td>
+</tr>
+<tr>
+<td>第 1 级 (<code>L2–L3</code>)</td>
+<td>$(3,1,1)\to(8,4,1)$</td>
+<td>$7 + 2\cdot 1 + 7\cdot 1 = 16$</td>
 <td>$4$（$0.17$）</td>
-<td>$8$（$0.33$）</td>
+<td>$16$（$0.67$）</td>
 </tr>
 <tr>
-<td>$2$</td>
-<td>$(10, 5, 1)$</td>
-<td>$8 + 9 \times 1 \times 4 = 44$</td>
+<td>第 2 级 (<code>L4–L5</code>)</td>
+<td>$(3,1,1)\to(10,5,1)$</td>
+<td>$16 + 2\cdot 4 + 9\cdot 4 = 60$</td>
 <td>$20$（$0.83$）</td>
-<td>$44$（$1.83$）</td>
+<td>$60$（$2.50$）</td>
 </tr>
 <tr>
-<td>$3$</td>
-<td>$(12, 6, 1)$</td>
-<td>$44 + 11 \times 1 \times 20 = 264$</td>
+<td>第 3 级 (<code>L6–L7</code>)</td>
+<td>$(3,1,1)\to(12,6,1)$</td>
+<td>$60 + 2\cdot 20 + 11\cdot 20 = 320$</td>
 <td>$120$（$5.00$）</td>
-<td>$264$（$11.00$）</td>
+<td>$320$（$13.33$）</td>
 </tr>
 <tr>
-<td>$4$</td>
-<td>$(16, 8, 1)$</td>
-<td>$264 + 15 \times 1 \times 120 = 2064$</td>
+<td>第 4 级 (<code>L8–L9</code>)</td>
+<td>$(3,1,1)\to(16,8,1)$</td>
+<td>$320 + 2\cdot 120 + 15\cdot 120 = 2360$</td>
 <td>$960$（$40.00$）</td>
-<td>$2064$（$86.00$）</td>
+<td>$2360$（$98.33$）</td>
 </tr>
 <tr>
-<td>$5$</td>
-<td>$(4, 2, 1)$</td>
-<td>$2064 + 3 \times 1 \times 960 = \mathbf{4944}$</td>
-<td>$\mathbf{1920}$（$\mathbf{80.00}$）</td>
-<td>$\mathbf{4944}$（$\mathbf{206.00}$）</td>
+<td>尾层 (<code>L10</code>)</td>
+<td>$(3, 1, 1)$</td>
+<td>$2360 + 2 \times 960 = \mathbf{4280}$</td>
+<td>$\mathbf{960}$（$\mathbf{40.00}$）</td>
+<td>$\mathbf{4280}$（$\mathbf{178.33}$）</td>
 </tr>
 </tbody>
 </table></div>
-<p>五级步长连乘 $4 \times 5 \times 6 \times 8 \times 2 = 1920$，将 $24\ \mathrm{kHz}$ 波形压缩到 $f_r = 24000 / 1920 = 12.5\ \mathrm{Hz}$（每帧 $80\ \mathrm{ms}$），同时单帧感受野扩大至 $4944$ 采样点（$206.0\ \mathrm{ms}$），足以覆盖一个完整音节的声学过渡。</p>
+<p>进入注意力前的四级步长连乘为 $4 \times 5 \times 6 \times 8 = 960$（$25\ \mathrm{Hz}$，$40.0\ \mathrm{ms}$/帧），纯卷积局部感受野精确为 <strong>$4280$ 采样点（$178.33\ \mathrm{ms}$）</strong>。</p>
+<p>其后先过 8 层 <code>250</code> 帧（$10.0\ \mathrm{s}$）因果滑窗 Transformer，再经末端因果卷积 <code>(4, 2, 1)</code> 下采样至总步长 $S = 960 \times 2 = \mathbf{1920}$（$12.5\ \mathrm{Hz}$，$80.0\ \mathrm{ms}$/帧）；不可跳过中间 $10\ \mathrm{s}$ 注意力层把 <code>(4,2,1)</code> 硬拼入纯卷积链。</p>
 <figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures/fig03_ch00_conv_rf_scaling.png" title="点击查看原尺寸图"><img alt="图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比" src="../figures/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-3">图 3</a> 时，按三步把左图演化曲线与右图七大前端贯通起来：</p>
 <ol>
 <li><strong>左图（a）看两条扩张路径</strong>：蓝色实线（HuBERT 7-CNN 感受野）与绿色虚线（累积步长）靠步长连乘在深层骤然上扬，第 7 层精准收束在 $R_7 = 400$ 样本（$25.0\ \mathrm{ms}$）与 $S_7 = 320$ 样本（$20.0\ \mathrm{ms} = 50\ \mathrm{Hz}$）；红棕色点划线则是空洞卷积（$d = 1, 2, 4, 8, 16, 32$、步长仅 $S = 2$），在保持 $0.125\ \mathrm{ms}$ 极细步长不降频的前提下，照样把感受野撑到 $16.2\ \mathrm{ms}$——这正是 WaveNet 与 HiFi-GAN 等声码器的核心手法。</li>
-<li><strong>右图（b）对比七大主流前端的蓝柱与棕柱</strong>：蓝色实心柱是最小缓冲步长 $\Delta t = 1 / f_r$（越短越利低延迟流式），斜纹棕柱是进入注意力之前的局部感受野——从 <code>Log-Mel (10 ms / 25 ms)</code>、<code>EnCodec-24k (13.3 ms / 29.0 ms)</code>、<code>HuBERT/WavLM (20.0 ms / 25.0 ms)</code>、<code>Qwen2.5-Omni (40.0 ms / 85.0 ms)</code> 一路拉长到 <code>AuT (80.0 ms / 165.0 ms)</code>、<code>Mimi SEANet (80.0 ms / 206.0 ms)</code> 与超低帧率 <code>ZipCodec (6.25 Hz, 160.0 ms / 240.0 ms)</code>。</li>
-<li><strong>结合<a class="fig-ref" href="#fig-145">图 145</a> 看懂延迟边界</strong>：像 Mimi 这类 $80.0\ \mathrm{ms}$ 帧步长、$206.0\ \mathrm{ms}$ 感受野的主流流式前端，正是靠严格因果左填充将 $206.0\ \mathrm{ms}$ 全部落在历史左侧，才免去了额外的 $103\ \mathrm{ms}$ 前瞻惩罚。</li>
+<li><strong>右图（b）对比七大主流前端的蓝柱与棕柱</strong>：蓝色实心柱是该卷积前端的累积步长 $\Delta t$，斜纹棕柱是进入注意力/循环层之前的纯卷积局部感受野——从 <code>Log-Mel (10.0 ms / 25.0 ms)</code>、<code>EnCodec-24k 10L SEANet (13.3 ms / 59.9 ms，1438 点)</code>、<code>HuBERT/WavLM (20.0 ms / 25.0 ms)</code>、<code>Qwen2.5-Omni (40.0 ms / 85.0 ms)</code>、<code>Mimi 25Hz SEANet (40.0 ms / 178.3 ms，4280 点)</code> 一路到 <code>AuT (80.0 ms / 165.0 ms)</code> 与超低帧率 <code>ZipCodec (6.25 Hz, 160.0 ms / 240.0 ms)</code>。</li>
+<li><strong>结合<a class="fig-ref" href="#fig-145">图 145</a> 看懂延迟边界</strong>：像 Mimi SEANet 这类进入注意力前局部感受野达 $178.3\ \mathrm{ms}$（后接 $10\ \mathrm{s}$ 因果滑窗与 $s=2$ 下采样至 $80.0\ \mathrm{ms}$ 帧移）的流式前端，正是靠严格因果左填充将感受野全部落在历史左侧，才彻底归零了未来前瞻等待。</li>
 </ol>
 <p><strong>失效边界</strong>：在流式编解码器实现中，若把某层残差支路的对称填充误当作因果填充，哪怕只有 $1$ 个未来帧泄露，整条编码器也会退化为非因果系统，流式逐块推理输出将与离线整句推理出现系统性漂移。</p>
 <h3 id="sec-0-2-4">0.2.4 缩放点积自注意力、交叉注意力、GQA、因果掩码与 KV 缓存显存</h3>
@@ -1404,7 +1414,7 @@ V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
 <p>FSQ 带来的工程优势非常突出：不需要存储庞大的码本嵌入矩阵，不需要承诺损失和 EMA 调参，而且隐式词表规模呈指数级膨胀。对照练习 <code>E00-12</code> 中的两个真实语音 Tokenizer 配置即可验证：</p>
 <ul>
 <li><strong>S3 Tokenizer 风格配置</strong>：$d_{\mathrm{fsq}} = 8$，每维 $L_j = 3$ 档（$\{-1, 0, +1\}$），隐式词表 $V = 3^8 = 6561$。</li>
-<li><strong>NeuCodec 官方配置</strong>：$d_{\mathrm{fsq}} = 8$，刻度向量 $[4, 4, 4, 4, 4, 4, 4, 4]$（简记 $[4]^8$），隐式词表 $V = 4^8 = 65{,}536$，每帧 $16\ \mathrm{bits}$、$50\ \mathrm{Hz}$ 下码率 $800.0\ \mathrm{bps}$，极值边界索引为 <code>neucodec_boundary_ids: [0, 65535]</code>。</li>
+<li><strong>NeuCodec 官方配置</strong>：固定 $16\ \mathrm{kHz}$ 输入（$24\ \mathrm{kHz}$ 解码），$d_{\mathrm{fsq}} = 8$、刻度 $[4]^8$，隐式词表 $V = 4^8 = 65{,}536$，$50\ \mathrm{Hz}$ 下码率 $800.0\ \mathrm{bps}$（相对 $16\ \mathrm{kHz}$ 16-bit PCM 压缩 $320\times$），两端极值索引恒为 <code>neucodec_boundary_ids: [0, 65535]</code>。注意<a class="eq-ref" href="#eq-0-19">式 (0-19)</a>采用教材直观的大端序基 $\prod_{r=j+1}^d L_r$，而 <code>neuphonic/neucodec</code> 底层的 <code>vector-quantize-pytorch</code> 采用偶数级预平移与<strong>小端序基</strong> $\sum_{j=1}^d d_j \prod_{r=1}^{j-1} L_r$，跨仓对齐中间 token ID 时须统一端序。</li>
 </ul>
 <figure id="fig-91" class="book-figure"><a class="figure-original" href="../figures/fig91_concept_rvq_fsq_geometry.png" title="点击查看原尺寸图"><img alt="图91 离散音频量化的两种几何哲学：多级 RVQ 残差逼近与 FSQ 隐式整数格点" src="../figures/fig91_concept_rvq_fsq_geometry.png" /></a><figcaption>图91 离散音频量化的两种几何哲学：多级 RVQ 残差逼近与 FSQ 隐式整数格点</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-91">图 91</a> 时，左右对照两幅几何示意即可建立清晰的直觉：</p>
@@ -1443,8 +1453,8 @@ V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
 </ol>
 <p>为什么要专门设置 $\varnothing$（代码与图表中也常记作 <code>_</code>），而不是只做“合并重复”？因为人类语言里存在连续相同的字母或音节（如英文 <code>"book"</code> 中的 <code>"oo"</code> 或 <code>"apple"</code> 中的 <code>"pp"</code>）。拿 5 帧路径 <code>(b, o, _, o, k)</code> 检验两步顺序的威力：先合并相邻重复时，第 3 帧的空白符 <code>_</code> 像一堵防撞墙隔开两个 <code>"o"</code>，所以无重复可并；再删除空白符，稳稳得到 <strong><code>"book"</code></strong>！如果反过来先删空白再合并重复，两个 <code>"o"</code> 撞在一起被吞掉一个，就会错成 <strong><code>"bok"</code></strong>。</p>
 <ul>
-<li>$\mathcal{B}(\mathrm{a}, \mathrm{a}, \varnothing) = \mathcal{B}_{\text{del}}(\mathrm{a}, \varnothing) = \text{@@CODETOKEN128@@aa''}$；</li>
-<li>$\mathcal{B}(\mathrm{b}, \mathrm{o}, \varnothing, \mathrm{o}, \mathrm{k}) = \text{@@CODETOKEN127@@bok''}$。</li>
+<li>$\mathcal{B}(\mathrm{a}, \mathrm{a}, \varnothing) = \mathcal{B}_{\text{del}}(\mathrm{a}, \varnothing) = \text{@@CODETOKEN129@@aa''}$；</li>
+<li>$\mathcal{B}(\mathrm{b}, \mathrm{o}, \varnothing, \mathrm{o}, \mathrm{k}) = \text{@@CODETOKEN128@@bok''}$。</li>
 </ul>
 <figure id="fig-144" class="book-figure"><a class="figure-original" href="../figures/fig144_concept_ctc_trellis_collapse.png" title="点击查看原尺寸图"><img alt="图144 CTC 空白符折叠法则与 5 帧格点路径追踪（&quot;book&quot; vs. &quot;bok&quot;）" src="../figures/fig144_concept_ctc_trellis_collapse.png" /></a><figcaption>图144 CTC 空白符折叠法则与 5 帧格点路径追踪（&quot;book&quot; vs. &quot;bok&quot;）</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-144">图 144</a> 时，按三步把 CTC 空白符的真实身份牢牢记住（图中 <code>_</code> 即正文里的空白符 $\varnothing$）：</p>
@@ -1916,7 +1926,7 @@ P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{dept
 <td><strong>T2 · 经典信号与主干手算</strong></td>
 <td><code>E00-04</code>、<code>E00-06</code>、<code>E00-07</code>、<code>E00-08</code>、<code>E00-09</code></td>
 <td>完整推演关卡 1B 时频与注意力算术</td>
-<td>Hann STFT COLA 重建、wav2vec 2.0 与 Mimi 感受野、因果掩码、GQA 与 KV 显存</td>
+<td>Hann STFT WOLA/NOLA 重建、wav2vec 2.0 与 Mimi 感受野、因果掩码、GQA 与 KV 显存</td>
 </tr>
 <tr>
 <td><strong>T3 · 量化、对齐与生成核心</strong></td>
@@ -1985,12 +1995,12 @@ $$</p>
 <p>在采样率 $f_s = 16\ \mathrm{kHz}$ 下生成长度 $N = 1680 = 400 + 8 \times 160$ 采样点的双频测试信号 $x[n] = \sin(2\pi \cdot 440\,n / f_s) + 0.5\cos(2\pi \cdot 1000\,n / f_s)$。采用周期 Hann 窗、窗长 $N_{\mathrm{fft}} = 400$（$25\ \mathrm{ms}$）与帧移 $H = 160$（$10\ \mathrm{ms}$）执行单边实数 STFT，再按<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>的加权叠加法（WOLA）还原，求复数谱矩阵形状及内部稳态区间 $[400, 1280)$ 内的最大绝对重建误差。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 思路提示与常见误区</summary>
-<p>实数单边谱频点数是 $N_{\mathrm{fft}}/2 + 1$（别忘加 1，包含直流与奈奎斯特两个端点！）；无补零帧数是 $1 + (N - N_{\mathrm{win}})/H$。$H = 160$（$60\%$ 重叠）虽非严格常数平方和，但只要分母除以 $\sum_\ell w^2[n - \ell H]$ 即可在内部区间实现机器零重建。</p>
+<p>实数单边谱频点数是 $N_{\mathrm{fft}}/2 + 1$（包含直流与奈奎斯特两个端点）；无补零帧数是 $1 + (N - N_{\mathrm{win}})/H$。$H = 160$（$60\%$ 重叠）虽非平方窗常数 COLA（$75\%$ 重叠才有 $W_2 \equiv 1.50$），但严格满足 <strong>NOLA 条件</strong> $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$，经分母逐点除以 $W_2[n]$ 即可实现机器零重建。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 参考答案（点击展开）</summary>
-<p>实数信号的非负频点数为 $N_{\mathrm{fft}} / 2 + 1 = 400 / 2 + 1 = 201$，完整不补零时间帧数为 $1 + (1680 - 400) / 160 = 9$，因此单边复数谱矩阵形状为 $\mathbf{201 \times 9}$。在帧移 $H = 160$（$60\%$ 重叠）下，周期 Hann 窗的平方和 $\sum_\ell w^2[n - \ell H]$ 在内部区间处处严格为正。</p>
-<p>经逐点平方窗归一化的逆 STFT 还原后，内部区间 $[400, 1280)$ 的最大绝对重建误差仅为 $\mathbf{6.66 \times 10^{-16}}$（脚本实测 $6.661338 \times 10^{-16}$），已触及双精度浮点机器零。边界提示：两端前 $400$ 点与末 $400$ 点叠加帧数不足，且若采用对称窗替代周期窗，或在流式分块中丢弃平方窗归一化，都会引入显著的幅值涟漪。</p>
+<p>实数信号的非负频点数为 $N_{\mathrm{fft}} / 2 + 1 = 400 / 2 + 1 = 201$，完整不补零时间帧数为 $1 + (1680 - 400) / 160 = 9$，因此单边复数谱矩阵形状为 $\mathbf{201 \times 9}$。在帧移 $H = 160$（$60\%$ 重叠）下，周期 Hann 窗的平方和 $W_2[n] = \sum_\ell w^2[n - \ell H]$ 在内部区间处处满足 NOLA 条件 $W_2[n] > 0$。</p>
+<p>经逐点除以 $W_2[n]$ 的 WOLA 逆变换还原后，内部区间 $[400, 1280)$ 的最大绝对重建误差仅为 $\mathbf{6.66 \times 10^{-16}}$（脚本实测 $6.661338 \times 10^{-16}$），触及双精度机器零。若将帧移改为零重叠 $H = 400$，窗首点 $w[0] = 0$ 使 $W_2[400\ell] = 0$ 违背 NOLA，内部重建误差立刻跳变失真；若不除以 $W_2[n]$ 则必须退回 $H = 100$（$75\%$ 重叠，$W_2 \equiv 1.50$）才无幅值涟漪。</p>
 </details>
 <p><a id="e00-05"></a></p>
 <h4 id="e00-05-heading">E00-05：从 STFT 功率谱映射到 80 维对数梅尔谱会改变帧率吗？</h4>
@@ -2017,16 +2027,16 @@ $$</p>
 <p>换算至 $16\ \mathrm{kHz}$ 物理时间：总步长 $320$ 点对应 $\mathbf{20.0\ \mathrm{ms}}$（输出帧率 $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$），感受野 $400$ 点恰好对应 $\mathbf{25.0\ \mathrm{ms}}$。这意味着 wav2vec 2.0 的七层卷积前端在时域尺度上刻意对齐了经典 $25\ \mathrm{ms}$ 窗长、$20\ \mathrm{ms}$ 步进的短时语音分析窗口。</p>
 </details>
 <p><a id="e00-07"></a></p>
-<h4 id="e00-07-heading">E00-07：Mimi 编解码器如何把 24 kHz 波形压缩到 12.5 Hz？</h4>
-<p>Mimi 神经音频编解码器的 SEANet 下采样主干在 $24\ \mathrm{kHz}$ 下串联五级步长卷积，核宽依次为 $(8, 10, 12, 16, 4)$，步长依次为 $(4, 5, 6, 8, 2)$（膨胀率均为 $1$）。依据<a class="eq-ref" href="#eq-0-11">式 (0-11)</a>计算总下采样倍率、输出 token 帧率与感受野时长，并对比 E00-06 说明超低帧率带来的延迟含义。（进阶螺旋回链：第 3 章练习 <code>E03-10</code> 将在此步长链基础上进一步剖析 Split-RVQ 与语义蒸馏。）</p>
+<h4 id="e00-07-heading">E00-07：Mimi 编解码器的 25 Hz SEANet 感受野与 12.5 Hz 总下采样链</h4>
+<p>Mimi 编解码器在 $24\ \mathrm{kHz}$ 下分两段下采样：进入注意力前的 10 层因果 SEANet 串联首层 $(7,1,1)$、四组残差与下采样 <code>[(3,1,1),(8,4,1), (3,1,1),(10,5,1), (3,1,1),(12,6,1), (3,1,1),(16,8,1)]</code> 及尾层 $(3,1,1)$；经 8 层 $10\ \mathrm{s}$ 因果滑窗 Transformer 后，再过一层 $(4,2,1)$ 因果卷积输出最终 token。按<a class="eq-ref" href="#eq-0-11">式 (0-11)</a>求进入注意力前的纯卷积步长与局部感受野，以及最终输出帧率。（螺旋回链：第 3 章 <code>E03-10</code> 将继续剖析 Split-RVQ 与语义蒸馏。）</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 思路提示与常见误区</summary>
-<p>先连乘五级步长 $4 \times 5 \times 6 \times 8 \times 2$ 得总倍率 $S_5$，再逐层用 $S_{l-1}$ 累加感受野。容易算错的细节是本题采样率为 <strong>$24\ \mathrm{kHz}$</strong>（而非 E00-06 的 $16\ \mathrm{kHz}$），换算毫秒时分母须除以 $24$。</p>
+<p>进入注意力前的四级步长 $4 \times 5 \times 6 \times 8 = 960$（$25\ \mathrm{Hz}$），须把首尾 <code>k=7, 3</code> 与四个 <code>k=3</code> 残差卷积一并纳入<a class="eq-ref" href="#eq-0-11">式 (0-11)</a>；注意力之后的 <code>(4, 2, 1)</code> 只把总步长翻倍至 $1920$（$12.5\ \mathrm{Hz}$），不能越过 $10\ \mathrm{s}$ 滑窗注意力硬拼进纯卷积感受野。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 参考答案（点击展开）</summary>
-<p>五级步长连乘得总下采样倍率 $S_5 = 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1920}$ 采样点，在 $24\ \mathrm{kHz}$ 下每帧跨度 $1920 / 24000 = 80.0\ \mathrm{ms}$，输出 token 帧率精确为 $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$。</p>
-<p>按<a class="eq-ref" href="#eq-0-11">式 (0-11)</a>逐层累加感受野：由 $1$ 依次增至 $8 \to 44 \to 264 \to 2064 \to \mathbf{4944}$ 采样点，对应 $4944 / 24000 = \mathbf{206.0\ \mathrm{ms}}$。相比 E00-06 的 $50\ \mathrm{Hz}$ 帧率，$12.5\ \mathrm{Hz}$ 将语言模型序列长度压缩 $4\times$、注意力计算量压缩 $16\times$；但单帧算法积攒时间达 $80.0\ \mathrm{ms}$，要求流式编解码必须使用全因果卷积并严格控制额外缓冲。</p>
+<p>进入注意力前的 10 层因果 SEANet 累积步长 $S_{\mathrm{SEANet}} = 4 \times 5 \times 6 \times 8 = \mathbf{960}$（$25\ \mathrm{Hz}$，$40.0\ \mathrm{ms}$/帧），纯卷积局部感受野按<a class="eq-ref" href="#eq-0-11">式 (0-11)</a>依次增至 $7 \to 16 \to 60 \to 320 \to 2360 \to \mathbf{4280}$ 采样点，对应 $4280 / 24000 = \mathbf{178.33\ \mathrm{ms}}$。</p>
+<p>通过 8 层 $10.0\ \mathrm{s}$ 因果滑窗注意力后，末端 $(4,2,1)$ 卷积将总步长推至 $S_{\mathrm{total}} = 960 \times 2 = \mathbf{1920}$ 采样点（$80.0\ \mathrm{ms}$/帧），最终输出 token 帧率为 $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$。相比 E00-06 的 $50\ \mathrm{Hz}$，$12.5\ \mathrm{Hz}$ 将主干序列压缩 $4\times$、平方注意力计算压缩 $16\times$，同时靠全因果左填充守住 $80.0\ \mathrm{ms}$ 单帧缓冲底线。</p>
 </details>
 <p><a id="e00-08"></a></p>
 <h4 id="e00-08-heading">E00-08：手算 $2 \times 2$ 因果缩放点积注意力，检验未来信息屏蔽</h4>
@@ -2148,7 +2158,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

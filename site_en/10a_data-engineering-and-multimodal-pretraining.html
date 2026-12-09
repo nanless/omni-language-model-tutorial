@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -720,7 +720,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Emilia2</strong> (<code>2611.13614</code>)</td>
-<td><strong><code>229k</code> h</strong>; multilingual long audio (<code>&gt;50%</code> <strong><code>&gt;5 min</code></strong>); <code>24 kHz</code></td>
+<td><strong><code>229k</code> h</strong>; multilingual long audio (<code>&gt;50%</code> <strong><code>&gt;5 min</code></strong>); <strong><code>44.1 kHz</code></strong></td>
 <td>Long-form podcasts &amp; multi-speaker dialogues w/ <code>4.77M</code> prompts</td>
 <td>Code <strong>Apache-2.0</strong>; <strong>dataset CC-BY-NC-4.0</strong></td>
 </tr>
@@ -733,8 +733,8 @@ $$</p>
 <tr>
 <td><strong>DuplexChat</strong> (<code>2607.04941</code>)</td>
 <td><strong><code>415k</code> h</strong> (<code>282k</code> EN + <code>132k</code> JA)</td>
-<td>Speaker-separated dual-track podcasts for full-duplex pretraining</td>
-<td><strong>CC-BY-4.0</strong> (commercial OK; <code>200×</code> Fisher scale)</td>
+<td>Speaker-separated dual-track podcast timestamp manifests</td>
+<td><strong>Manifest MIT</strong> (<strong>no audio redistributed</strong>; verify per-podcast rights)</td>
 </tr>
 <tr>
 <td><strong>Seamless Interaction</strong> (<code>2506.22554</code>)</td>
@@ -940,7 +940,7 @@ $$</p>
 <p><strong>Audit verdict</strong>: Licensing taint obeys a <strong>conjunctive (logical AND) weakest-link law</strong>—a single unfiltered non-commercial shard invalidates commercial rights for the whole checkpoint. Out of <code>128,522.3 h</code> raw audio, strict four-layer filtering leaves only <strong><code>1,044.474 h</code></strong> (<code>0.81%</code>) commercially clean and blocks <strong><code>127,477.826 h</code></strong> for replacement.</p>
 <blockquote>
 <p><strong>Beginner Starter Card: 1,000-Hour 100% Commercially Clean Stack vs. Academic Reference Stack</strong></p>
-<p>Building your first commercial speech or dialogue prototype on a single GPU or small cluster does not require auditing 88 corpora. Combine three clean blocks: (1) <strong>English &amp; long context</strong>: <code>LibriHeavy</code> (CC-BY-4.0) or <code>LibriSpeech train-960</code> (CC-BY-4.0); (2) <strong>Multilingual spontaneous &amp; duplex</strong>: path-filtered <code>Emilia-YODAS/</code> (CC-BY-4.0) + <code>Mozilla Common Voice</code> (CC0-1.0) + <code>DuplexChat</code> (CC-BY-4.0); (3) <strong>Spoken SFT &amp; style</strong>: <code>UltraVoice</code> (MIT) + <code>VoiceAssistant-400K</code> (Apache-2.0). Reserve <code>Emilia2</code>, <code>WenetSpeech</code>, <code>AudioSkills-XL</code>, and <code>Seamless Interaction</code> strictly for academic experiments labeled non-commercial.</p>
+<p>Building your first commercial speech or dialogue prototype on a single GPU or small cluster does not require auditing 88 corpora. Combine three clean blocks: (1) <strong>English &amp; long context</strong>: <code>LibriHeavy</code> (CC-BY-4.0) or <code>LibriSpeech train-960</code> (CC-BY-4.0); (2) <strong>Multilingual spontaneous speech</strong>: path-filtered <code>Emilia-YODAS/</code> (CC-BY-4.0) + <code>Mozilla Common Voice</code> (CC0-1.0) + <code>Granary</code> (CC-BY-4.0); (3) <strong>Spoken SFT &amp; style</strong>: <code>UltraVoice</code> (MIT) + <code>VoiceAssistant-400K</code> (Apache-2.0). Note that <code>DuplexChat</code> distributes MIT metadata timestamps only without redistributing podcast audio (requiring per-feed copyright clearance like <code>AudioSet</code>); reserve <code>Emilia2</code>, <code>WenetSpeech</code>, <code>AudioSkills-XL</code>, and <code>Seamless Interaction</code> strictly for non-commercial academic experiments.</p>
 </blockquote>
 <hr />
 <h2 id="sec-10a-3">10a.3 End-to-End Wild Audio Curation Funnel &amp; Streaming Packing</h2>
@@ -948,7 +948,7 @@ $$</p>
 <h3 id="sec-10a-3-1">10a.3.1 Six-Stage Wild-Audio Curation Architecture</h3>
 <p>Raw web podcasts, interviews, and videos mix background music, multi-speaker crosstalk, street noise, corrupted containers, and transcription hallucination loops. Open-sourced in Amphion, <strong>Emilia-Pipe</strong> (<code>arXiv:2407.05361</code>) and its long-form successor <strong>Emilia2</strong> (<code>arXiv:2611.13614</code>) established the canonical six-stage industrial funnel:</p>
 <ol>
-<li><strong>Format &amp; Loudness Standardization (<code>S1</code>)</strong>: Decode heterogeneous lossy containers to <strong><code>24 kHz</code> mono WAV</strong> (or <strong><code>48 kHz</code> stereo</strong> for spatial pretraining such as <code>YODAS v3</code>), normalize integrated loudness to <strong><code>-23 LUFS</code></strong> (broadcast perceptual loudness standard preventing whisper-to-shout swings), and drop corrupted, truncated, or clipped (<code>&gt;= 0.1%</code> hard-clipped samples) files.</li>
+<li><strong>Format &amp; Loudness Standardization (<code>S1</code>)</strong>: Decode heterogeneous containers to clean waveforms—<strong><code>24 kHz</code> mono WAV</strong> in <code>Emilia-Pipe</code>, <strong><code>44.1 kHz</code> mono float32</strong> (dropping <code>&lt;24 kHz</code> sources) in <code>Emilia2</code>, or <strong><code>48 kHz</code> stereo</strong> for spatial corpora like <code>YODAS v3</code>—normalize integrated loudness to <strong><code>-23 LUFS</code></strong>, and drop corrupted, truncated, or clipped (<code>&gt;= 0.1%</code> hard-clipped samples) files.</li>
 <li><strong>Vocal–Music Source Separation (<code>S2</code>)</strong>: Strip background music (BGM) and intro jingles via strong vocal separators such as <strong>BS-RoFormer</strong> (Lu et al., <code>arXiv:2309.02612</code>) or UVR models. This stage rescues high-value expressive podcasts with minimal duration loss.</li>
 <li><strong>Speaker Diarization &amp; Crosstalk Filtering (<code>S3</code>)</strong>: Segment multi-speaker audio into clean single-speaker turns using commercially permissive <strong><code>Streaming Sortformer v2</code></strong> (Medennikov et al., <code>arXiv:2507.18446</code>, CC-BY-4.0) or <strong><code>pyannote.audio</code></strong> (Bredin et al., <code>arXiv:1911.01255</code>, v3.1 MIT), discarding heavy overlaps; full-duplex pipelines (<code>DuplexChat</code>) separate dual channels and verify low crosstalk.</li>
 <li><strong>Fine-Grained VAD Segmentation (<code>S4</code>)</strong>: Slice long streams along natural pauses into <strong><code>3–30 s</code></strong> training segments (or <code>1–5 min</code> chunks for long-form podcasts), stripping trailing dead air and ultra-short fragments to stabilize batch lengths.</li>
@@ -2123,7 +2123,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_voice-agent-engineering.html">← Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

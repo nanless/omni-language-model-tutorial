@@ -416,17 +416,17 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     wav = synthesize_vowel_sequence(sample_rate=16000, duration_s=2.56)
     fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.8))
     fig.subplots_adjust(wspace=0.35, top=0.81)
-    add_takeaway_suptitle(fig, "75% 重叠满足严格 COLA 重建，梅尔滤波器组以低频高分辨逼近人耳听觉")
+    add_takeaway_suptitle(fig, "WOLA 仅需 NOLA (W₂>0) 即达机器零重建，75% 重叠退化为免除法常数 COLA")
 
-    # (a) Periodic Hann COLA squared-window sum & ISTFT round-trip error
+    # (a) Periodic Hann NOLA (>0) vs 75% strict squared-window COLA & ISTFT round-trip error
     ax = axes[0]
     wl = 400
     win = hann_window(wl, periodic=True)
     cola_stats: dict[str, dict[str, float]] = {}
     for hop, col, ls, lbl in [
-        (100, PALETTE["teal"], "-", r"75% 重叠 ($H=100$, 严格常数 $1.50$)"),
-        (160, PALETTE["blue"], "--", r"60% 重叠 ($H=160$, 10 ms 帧移)"),
-        (200, PALETTE["rust"], ":", r"50% 重叠 ($H=200$, 波动 $[0.5,1.0]$)"),
+        (100, PALETTE["teal"], "-", r"75% 重叠 ($H=100$, COLA 常数 $1.50$)"),
+        (160, PALETTE["blue"], "--", r"60% 重叠 ($H=160$, NOLA $W_2>0$)"),
+        (200, PALETTE["rust"], ":", r"50% 重叠 ($H=200$, NOLA $[0.5,1.0]$)"),
     ]:
         n_frames = 12
         out_len = wl + hop * (n_frames - 1)
@@ -442,7 +442,7 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     rec = istft_1d(spec, hop_length=160, win_length=400, length=wav.size)
     interior = slice(400, wav.size - 400)
     err_rms = float(np.sqrt(np.mean((wav[interior] - rec[interior]) ** 2)))
-    ax.text(0.03, 0.72, f"内部 STFT→ISTFT\nRMS 误差: {err_rms:.1e}", transform=ax.transAxes,
+    ax.text(0.03, 0.72, f"WOLA 归一化 (H=160)\n内部 RMS 误差: {err_rms:.1e}", transform=ax.transAxes,
             ha="left", va="top", fontsize=8.0,
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["teal"], "linewidth": 0.8})
     ax.annotate("仅绘 12 帧：步长小\n故 ≈90 ms 先达右边界", xy=(86.0, 0.85), xytext=(95.0, 1.24),
@@ -453,7 +453,7 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     ax.set_ylabel(r"窗平方叠加和 $\sum_{\ell} w^2[n - \ell H]$")
     ax.set_xlim(0, 148)
     ax.set_ylim(-0.08, 2.52)
-    ax.set_title("(a) 周期 Hann 窗 COLA 叠加条件", fontsize=10.3, pad=8)
+    ax.set_title("(a) Hann 平方窗 NOLA (>0) 与 75% COLA", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -548,24 +548,39 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.2, frameon=True)
 
-    # (b) Real front-ends: Cumulative Stride (ms) vs Local Receptive Field (ms)
-    # Mimi SEANet 5-stage downsampling backbone matches Ch0 Table Instance B: 4944/24000 = 206.0 ms
+    # (b) Real front-ends: Cumulative Stride (ms) vs Pre-Attention Local Receptive Field (ms)
+    # EnCodec-24k & Mimi 25 Hz 10-layer pre-attention SEANet include stem k=7, 4x res(k=3), and tail k=3:
+    # EnCodec-24k: S=320 (13.33 ms), R=1438 (59.92 ms); Mimi SEANet (25 Hz): S=960 (40.00 ms), R=4280 (178.33 ms)
     ax = axes[1]
-    s_enc, rf_enc = conv1d_receptive_field([(7, 1, 1), (4, 2, 1), (8, 4, 1), (10, 5, 1), (16, 8, 1)])
+    s_enc, rf_enc = conv1d_receptive_field([
+        (7, 1, 1),
+        (3, 1, 1), (4, 2, 1),
+        (3, 1, 1), (8, 4, 1),
+        (3, 1, 1), (10, 5, 1),
+        (3, 1, 1), (16, 8, 1),
+        (3, 1, 1),
+    ])
     s_q25_mel, rf_q25_mel = conv1d_receptive_field([(3, 2, 1), (3, 2, 1)])
     s_aut_mel, rf_aut_mel = conv1d_receptive_field([(3, 2, 1), (3, 2, 1), (3, 2, 1)])
-    s_mimi, rf_mimi = conv1d_receptive_field([(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)])
+    s_mimi, rf_mimi = conv1d_receptive_field([
+        (7, 1, 1),
+        (3, 1, 1), (8, 4, 1),
+        (3, 1, 1), (10, 5, 1),
+        (3, 1, 1), (12, 6, 1),
+        (3, 1, 1), (16, 8, 1),
+        (3, 1, 1),
+    ])
     names = [
         "Log-Mel (10 ms)",
         "EnCodec-24k (75 Hz)",
         "HuBERT/WavLM (50 Hz)",
         "Qwen2.5-Omni (25 Hz)",
+        "Mimi SEANet (25 Hz)",
         "AuT (12.5 Hz)",
-        "Mimi SEANet (12.5 Hz)",
         "ZipCodec (6.25 Hz)",
     ]
-    strides_ms = [10.0, s_enc / 24.0, hs_ms[-1], s_q25_mel * 10.0, s_aut_mel * 10.0, s_mimi / 24.0, 160.0]
-    rfs_ms = [25.0, rf_enc / 24.0, hrf_ms[-1], 25.0 + (rf_q25_mel - 1) * 10.0, 25.0 + (rf_aut_mel - 1) * 10.0, rf_mimi / 24.0, 240.0]
+    strides_ms = [10.0, s_enc / 24.0, hs_ms[-1], s_q25_mel * 10.0, s_mimi / 24.0, s_aut_mel * 10.0, 160.0]
+    rfs_ms = [25.0, rf_enc / 24.0, hrf_ms[-1], 25.0 + (rf_q25_mel - 1) * 10.0, rf_mimi / 24.0, 25.0 + (rf_aut_mel - 1) * 10.0, 240.0]
     y = np.arange(len(names))
     h = 0.36
     b1 = ax.barh(y + h / 2, strides_ms, height=h, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.6,
@@ -1146,14 +1161,28 @@ def make_fig09_ch02_htk_vs_slaney_mel() -> Path:
 def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
     fig.subplots_adjust(wspace=0.32, top=0.81)
-    add_takeaway_suptitle(fig, "前端卷积步长决定流式缓冲延迟，局部感受野普遍比步长宽 1.2～3.2 倍")
+    add_takeaway_suptitle(fig, "前端卷积步长决定流式缓冲延迟，局部感受野普遍比步长宽 1.25～4.49 倍")
 
     s_hub, rf_hub = conv1d_receptive_field([(10, 5, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (2, 2, 1), (2, 2, 1)])
     s_whisp_ms, rf_whisp_ms = 20.0, 65.0
     s_aut_mel, rf_aut_mel = conv1d_receptive_field([(3, 2, 1), (3, 2, 1), (3, 2, 1)])
     s_aut_ms, rf_aut_ms = s_aut_mel * 10.0, 25.0 + (rf_aut_mel - 1) * 10.0
-    s_enc, rf_enc = conv1d_receptive_field([(7, 1, 1), (4, 2, 1), (8, 4, 1), (10, 5, 1), (16, 8, 1)])
-    s_mimi, rf_mimi = conv1d_receptive_field([(7, 1, 1), (8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)])
+    s_enc, rf_enc = conv1d_receptive_field([
+        (7, 1, 1),
+        (3, 1, 1), (4, 2, 1),
+        (3, 1, 1), (8, 4, 1),
+        (3, 1, 1), (10, 5, 1),
+        (3, 1, 1), (16, 8, 1),
+        (3, 1, 1),
+    ])
+    s_mimi, rf_mimi = conv1d_receptive_field([
+        (7, 1, 1),
+        (3, 1, 1), (8, 4, 1),
+        (3, 1, 1), (10, 5, 1),
+        (3, 1, 1), (12, 6, 1),
+        (3, 1, 1), (16, 8, 1),
+        (3, 1, 1),
+    ])
 
     models = ["EnCodec\n24k", "HuBERT /\nWavLM", "Whisper\nMel+2Conv",
               "FastConf.\nAuT 8×", "Mimi\nSEANet"]
@@ -1167,15 +1196,15 @@ def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
     b1 = ax.bar(x - w / 2, strides, width=w, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.7,
                 label=r"累积帧步长 $\Delta t$（ms）")
     b2 = ax.bar(x + w / 2, rfs, width=w, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.7,
-                hatch="///", label=r"纯卷积感受野 $R$（ms，不含残差扩张）")
+                hatch="///", label=r"进入注意力前纯卷积感受野 $R$（ms）")
     for b, v in zip(b1, strides):
         ax.text(b.get_x() + b.get_width() / 2, v + 3.5, f"{v:.1f}", ha="center", fontsize=8.2)
     for b, v in zip(b2, rfs):
-        ax.text(b.get_x() + b.get_width() / 2, v + 3.5, f"{v:.0f}", ha="center", fontsize=8.2)
+        ax.text(b.get_x() + b.get_width() / 2, v + 3.5, f"{v:.1f}", ha="center", fontsize=8.2)
     add_better_corner(ax, "left", "↓ 步长越短最小延迟越低", xy=(0.025, 0.72))
     ax.set_xticks(x)
     ax.set_xticklabels(models, fontsize=8.6)
-    ax.set_ylim(0, 250)
+    ax.set_ylim(0, 235)
     ax.set_ylabel("时间长度（ms）")
     ax.set_title("(a) 典型编码器卷积前端步长与感受野精确计算", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
@@ -1185,15 +1214,15 @@ def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
     cols = [PALETTE["slate"], PALETTE["blue"], PALETTE["ochre"], PALETTE["teal"], PALETTE["rust"]]
     bars = ax.bar(models, ratios, color=cols, edgecolor="#222222", linewidth=0.7)
     ax.axhline(1.0, color=PALETTE["rust"], linestyle="--", linewidth=1.2)
-    ax.annotate(r"无重叠下界 $R/\Delta t = 1$", xy=(0.48, 1.0), xytext=(0.54, 3.25), ha="center",
+    ax.annotate(r"无重叠下界 $R/\Delta t = 1$", xy=(1.0, 1.0), xytext=(1.45, 3.85), ha="center",
                 fontsize=8.3, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.95},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    ax.text(3.35, 3.88, "高重叠 = 相邻帧计算冗余更高", ha="center", fontsize=8.2, color=PALETTE["slate"],
+    ax.text(2.85, 4.78, "高重叠 = 相邻帧计算冗余更高", ha="center", fontsize=8.2, color=PALETTE["slate"],
             bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F6F4EE", "edgecolor": PALETTE["slate"], "lw": 0.65})
     for b, r in zip(bars, ratios):
-        ax.text(b.get_x() + b.get_width() / 2, r + 0.08, f"{r:.2f}×", ha="center", fontsize=8.5)
-    ax.set_ylim(0, 4.35)
+        ax.text(b.get_x() + b.get_width() / 2, r + 0.09, f"{r:.2f}×", ha="center", fontsize=8.5)
+    ax.set_ylim(0, 5.25)
     ax.set_ylabel(r"帧间重叠因子 $R / \Delta t$（倍）")
     ax.set_title("(b) 卷积重叠度：相邻帧共享上下文比例", fontsize=10.2, pad=8)
     ax.tick_params(axis="x", labelsize=8.6)
@@ -2050,7 +2079,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     """Exact 40 ms wall-clock TMRoPE position IDs via tmrope_3d_position_ids & mrope_section [16,24,24]."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.15))
     fig.subplots_adjust(wspace=0.34, top=0.81, bottom=0.22)
-    add_takeaway_suptitle(fig, "3D TMRoPE 以 40 ms 物理时钟对齐音视频流，并将最高频旋转维分配给时间轴")
+    add_takeaway_suptitle(fig, "Qwen2.5-Omni 基准：3D TMRoPE 40 ms 时钟对齐（Qwen3 演进至 80 ms [24,20,20]）")
 
     ax = axes[0]
     aud25_t, vid2_t = tmrope_3d_position_ids(4.0, audio_hz=25.0, video_fps=2.0, tick_ms=40.0)
@@ -2062,7 +2091,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.scatter(aud25_t[::2], np.full_like(aud25_t[::2], 3.0, dtype=float), marker="|", s=90, color=PALETTE["blue"],
                label=r"25 Hz 音频 (Qwen2.5, $\Delta p_t=1$)")
     ax.scatter(aud12_t, np.full_like(aud12_t, 2.0, dtype=float), marker="o", s=16, color=PALETTE["teal"],
-               label=r"12.5 Hz AuT 音频 (Qwen3, $\Delta p_t=2$)")
+               label=r"12.5 Hz 音频对照 ($\Delta p_t=2$ @ 40 ms 钟)")
     ax.scatter(vid2_t, np.full_like(vid2_t, 1.0, dtype=float), marker="s", s=54, color=PALETTE["rust"], edgecolor="#111111",
                label=r"2 fps 视频帧 ($\Delta p_t \approx 12.5$, 共用 $p_t$)")
     ax.scatter(txt_t, np.full_like(txt_t, 0.0, dtype=float), marker="^", s=34, color=PALETTE["plum"],
@@ -2078,7 +2107,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.set_xlabel(r"统一 40 ms 物理时钟坐标 $p_t = \lfloor t_{\mathrm{c}} / 40\,\mathrm{ms} \rfloor$（0～100 对应 0～4.0 s）")
     ax.set_xlim(-2, 102)
     ax.set_ylim(-0.6, 3.98)
-    ax.set_title("(a) 3D TMRoPE 40 ms 物理时钟跨模态对齐", fontsize=10.2, pad=8)
+    ax.set_title("(a) Qwen2.5-Omni 40 ms 物理时钟四轨对齐基准", fontsize=10.1, pad=8)
     ax.grid(True, axis="x")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, frameon=True)
 
@@ -2099,7 +2128,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.set_xlabel(r"注意力头旋转维度对索引 $j$（$d_h = 128 \rightarrow 64$ 对）")
     ax.set_ylabel(r"旋转周期波长 $2\pi / \theta_j$（ticks，对数刻度）")
     ax.set_xlim(-1, 65)
-    ax.set_title("(b) mrope_section = [16, 24, 24] 子空间频谱分配", fontsize=10.2, pad=8)
+    ax.set_title("(b) Qwen2.5 mrope_section = [16, 24, 24] 频谱分配", fontsize=10.1, pad=8)
     ax.grid(True, which="both", alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.1, frameon=True)
 
@@ -2297,9 +2326,9 @@ def make_fig24_ch04_omni_model_landscape() -> Path:
         ("Qwen3.5-Omni-Plus", 82.2, 93.1, False, (-118, 2)),
         ("Gemini 3.1 Pro", 81.1, 88.9, False, (-22, 18)),
         ("Qwen3.5-Omni-Flash", 80.4, 87.8, False, (-14, -24)),
-        ("Qwen3-Omni-30B-Think", 77.6, 89.5, True, (-64, 24)),
+        ("Qwen3-Omni-30B-Think", 75.4, 88.8, True, (-118, 12)),
         ("Gemini 2.5 Pro", 77.4, 89.6, False, (-110, -4)),
-        ("Qwen3-Omni-30B-Inst", 76.5, 85.5, True, (-115, -14)),
+        ("Qwen3-Omni-30B-Inst", 77.5, 85.5, True, (-115, -16)),
         ("GPT-4o Audio", 72.9, 86.8, False, (-84, 8)),
         ("Kimi-Audio-7B", 68.2, 76.9, True, (10, -4)),
         ("Qwen2.5-Omni-7B", 65.6, 74.1, True, (10, -4)),
@@ -2307,17 +2336,14 @@ def make_fig24_ch04_omni_model_landscape() -> Path:
     for name, mmau, vb, is_open, offs in audio_pts:
         col = PALETTE["teal"] if is_open else PALETTE["blue"]
         mk = "o" if is_open else "^"
-        if name == "Qwen3-Omni-30B-Think":
-            ax.scatter([mmau], [vb], facecolors="none", edgecolors=col, marker="o", s=160, linewidths=2.2, zorder=6)
-        else:
-            sz = 68 if name == "Gemini 2.5 Pro" else 80
-            ax.scatter([mmau], [vb], color=col, marker=mk, s=sz, edgecolor="#111111", zorder=5)
+        sz = 68 if name == "Gemini 2.5 Pro" else 80
+        ax.scatter([mmau], [vb], color=col, marker=mk, s=sz, edgecolor="#111111", zorder=5)
         ax.annotate(name, (mmau, vb), textcoords="offset points", xytext=offs, fontsize=8.0,
                     arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
+    ax.annotate("", xy=(75.4, 88.8), xytext=(77.5, 85.5),
+                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.15, "ls": "--"})
     ax.scatter([], [], color=PALETTE["teal"], marker="o", edgecolor="#111111", s=65, label="开源权重 (Open Weights)")
     ax.scatter([], [], color=PALETTE["blue"], marker="^", edgecolor="#111111", s=65, label="闭源 API (Closed API)")
-    ax.scatter([], [], facecolors="none", edgecolors=PALETTE["teal"], marker="o", s=115, linewidths=2.0,
-               label="空心环 = 重合点防遮挡 (开源 Thinking)")
     add_better_corner(ax, "up-left", "↗ 右上更优（理解 + 交互双强）")
     ax.set_xlim(63.5, 85.8)
     ax.set_ylim(71.5, 97.6)
@@ -3411,7 +3437,7 @@ def make_fig36_ch07_mmau_mmar_leaderboard() -> Path:
         ("Qwen3.5-Omni-Plus", 82.2, 80.0, False),
         ("Qwen3.5-Omni-Flash", 80.4, 74.0, False),
         ("Gemini 2.5 Pro", 77.4, 74.7, False),
-        ("Qwen3-Omni-30B-Think", 77.6, 66.4, True),
+        ("Qwen3-Omni-30B-Think", 75.4, 66.4, True),
         ("GPT-4o Audio", 72.9, 63.5, False),
         ("Audio Flamingo 3 (+Think)", 74.3, 60.1, True),
         ("Qwen2.5-Omni-7B", 65.6, 56.7, True),

@@ -175,17 +175,33 @@ def _run_e00_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e00_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E00-07: Mimi SEANet downsampling stride chain (4,5,6,8) + stride-2 = 1920x (24kHz -> 12.5Hz)."""
-    mimi_layers = [(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)]
-    m_stride, m_rf = conv1d_receptive_field(mimi_layers)
+    """E00-07: Mimi 25 Hz 10-layer SEANet pre-attention RF (4280 samples = 178.33 ms) + post-attn s=2 -> 1920x (12.5 Hz)."""
+    mimi_seanet_10l = [
+        (7, 1, 1),
+        (3, 1, 1), (8, 4, 1),
+        (3, 1, 1), (10, 5, 1),
+        (3, 1, 1), (12, 6, 1),
+        (3, 1, 1), (16, 8, 1),
+        (3, 1, 1),
+    ]
+    seanet_stride, m_rf = conv1d_receptive_field(mimi_seanet_10l)
+    m_stride = seanet_stride * 2  # post-Transformer (4, 2, 1) causal conv -> 12.5 Hz
     if trace:
         cum_s, cur_rf = 1, 1
-        for i, (k, s, d) in enumerate(mimi_layers, start=1):
+        for i, (k, s, d) in enumerate(mimi_seanet_10l, start=1):
             cur_rf = cur_rf + (k - 1) * d * cum_s
             cum_s *= s
-            lbl = f"Stage {i} (k={k}, s={s})" if lang == "en" else f"第 {i} 级下采样 (k={k}, s={s})"
-            print(format_trace_step(i, lbl, f"cum_stride={cum_s}, RF={cur_rf} samples ({cur_rf / 24.0:.2f} ms)"))
-    return {"mimi_stride": m_stride, "mimi_hz": 24000.0 / m_stride, "mimi_rf_samples": m_rf}
+            lbl = f"SEANet L{i} (k={k}, s={s})" if lang == "en" else f"SEANet 第 {i} 层 (k={k}, s={s})"
+            print(format_trace_step(i, lbl, f"cum_stride={cum_s}, pre-attn RF={cur_rf} samples ({cur_rf / 24.0:.2f} ms)"))
+        tail_lbl = "8L 10s Causal Attn + Post-Conv (4,2,1)" if lang == "en" else "8层10s因果注意力 + 末端下采样 (4,2,1)"
+        print(format_trace_step(len(mimi_seanet_10l) + 1, tail_lbl, f"total_stride={m_stride} (12.5 Hz, 80.00 ms hop)"))
+    return {
+        "mimi_seanet_stride": seanet_stride,
+        "mimi_stride": m_stride,
+        "mimi_hz": 24000.0 / m_stride,
+        "mimi_rf_samples": m_rf,
+        "mimi_rf_ms": round(m_rf / 24.0, 4),
+    }
 
 
 def _run_e00_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
@@ -411,8 +427,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e00_04,
         section="§0.2.1",
         kernel="ch00/core/math_foundations.py",
-        try_it_zh="对比 hop_length=160 (40% 步长) 与 hop_length=250，观察内部重建误差变化。",
-        try_it_en="Compare hop_length=160 vs 250 to verify COLA reconstruction requirements.",
+        try_it_zh="对比 hop_length=160 (60% 重叠，满足 NOLA W_2>0) 与 hop_length=400 (零重叠端点触零违背 NOLA)，观察内部重建误差跳变。",
+        try_it_en="Compare hop_length=160 (60% overlap, satisfies NOLA W_2>0) vs hop_length=400 (zero-overlap endpoints hit zero, violating NOLA) to observe reconstruction breakdown.",
     ),
     ExerciseSpec(
         id="E00-05",

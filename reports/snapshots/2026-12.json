@@ -23,6 +23,8 @@
         "ttfa_s": 0.39,
         "tau_voice_v2_pct": 79.6,
         "approx_usd_per_min": 0.023,
+        "est_10turn_uncompressed_usd_per_min": 0.0423,
+        "est_10turn_tight_compressed_usd_per_min": 0.029,
         "context_window_in": 128000,
         "context_window_out": 64000,
         "features": [
@@ -50,8 +52,8 @@
         "flash_lite_tts_usd_per_1m_audio_out_thru_2026": 6.0,
         "flash_lite_tts_usd_per_1m_audio_out_from_2027": 12.0,
         "protocol_changes": [
-          "NON_BLOCKING function calling mandatory (blocking raises API error)",
-          "Track server_content.interaction_status (IN_PROGRESS vs IDLE) on extended-thinking",
+          "Standard gemini-3.8-live (and gemini-4-live default/MINIMAL) supports both NON_BLOCKING and BLOCKING tools plus INTERRUPT/WHEN_IDLE/SILENT response scheduling",
+          "Extended-thinking mode (gemini-3.8-live-extended-thinking and gemini-4-live LOW/MEDIUM/HIGH) requires NON_BLOCKING (BLOCKING raises API error), disables response scheduling, and tracks server_content.interaction_status (IN_PROGRESS vs IDLE)",
           "proactive_audio permanently enabled; legacy enable_affective_dialog removed"
         ]
       }
@@ -74,8 +76,11 @@
       "highlights": {
         "active_usd_per_min": 0.05,
         "standby_usd_per_min": 0.02,
-        "billing_unit": "per_session_minute",
-        "architecture": "Decoupled full-duplex voice frontend + pluggable backend LLM (e.g. GPT-6 Astra) + WebRTC Standby (session.idle_timeout_s 5-60 s)"
+        "backend_llm_billed_separately": true,
+        "est_backend_cached_llm_usd_per_min": 0.008,
+        "est_10turn_fullstack_cached_usd_per_min": 0.058,
+        "billing_unit": "per_session_minute_frontend_plus_backend_tokens",
+        "architecture": "Decoupled full-duplex voice frontend ($0.05/min active; $0.02/min WebRTC paused standby) + separately billed backend LLM (e.g. GPT-6 Astra)"
       }
     },
     {
@@ -1505,15 +1510,40 @@
           "bba_s2t_pct": 98.7
         },
         {
+          "model": "Qwen3-Omni-Flash-Instruct",
+          "open": false,
+          "mmau_pct": 77.6,
+          "mmau_split": "v05.15.25",
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": null,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2509.17765 Tab. 7 closed Flash-Instruct variant (do not conflate with open 30B-A3B)"
+        },
+        {
+          "model": "Qwen3-Omni-Flash-Thinking",
+          "open": false,
+          "mmau_pct": null,
+          "mmau_split": null,
+          "mmau_pro_pct": null,
+          "mmar_pct": null,
+          "mmsu_pct": null,
+          "voicebench": 89.5,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2509.17765 Tab. 11-12 closed Flash-Thinking variant (open 30B-A3B-Thinking is 75.4 / 88.8)"
+        },
+        {
           "model": "Qwen3-Omni-30B-A3B-Thinking",
           "open": true,
-          "mmau_pct": 77.6,
+          "mmau_pct": 75.4,
           "mmau_split": "v05.15.25",
           "mmau_pro_pct": null,
           "mmar_pct": 66.4,
           "mmsu_pct": null,
-          "voicebench": 89.5,
-          "bba_s2t_pct": null
+          "voicebench": 88.8,
+          "bba_s2t_pct": null,
+          "note": "arXiv:2509.17765 Tab. 7 & Tab. 11-12 open-weight Thinking checkpoint"
         },
         {
           "model": "Gemini 2.5 Pro",
@@ -1541,13 +1571,14 @@
         {
           "model": "Qwen3-Omni-30B-A3B-Instruct",
           "open": true,
-          "mmau_pct": 76.5,
+          "mmau_pct": 77.5,
           "mmau_split": "v05.15.25",
           "mmau_pro_pct": 62.9,
           "mmar_pct": null,
           "mmsu_pct": null,
           "voicebench": 85.5,
-          "bba_s2t_pct": null
+          "bba_s2t_pct": null,
+          "note": "arXiv:2509.17765 Tab. 7 & Tab. 11-12 open-weight Instruct checkpoint"
         },
         {
           "model": "Audio Flamingo Next (AF-Next-Captioner)",
@@ -2669,12 +2700,16 @@
       {
         "provider_model": "Google gemini-4-live",
         "approx_usd_per_min": 0.023,
+        "est_10turn_uncompressed_usd_per_min": 0.0423,
+        "est_10turn_tight_compressed_usd_per_min": 0.029,
+        "audio_in_usd_per_1m": 3.0,
+        "audio_out_usd_per_1m": 12.0,
         "audio_in_usd_per_min": 0.005,
         "audio_out_usd_per_min": 0.018,
         "video_usd_per_min": 0.002,
         "ttfa_s": 0.39,
         "context_caching": false,
-        "note": "Launched 2026-12-02; requires contextWindowCompression for long calls"
+        "note": "Launched 2026-12-02; identical $3/$12 per 1M audio token rate as 3.8-live ($0.023 1-turn floor; $0.0423 10-turn uncompressed, ~$0.029 w/ tight sliding compression)"
       },
       {
         "provider_model": "Google gemini-3.8-live / extended-thinking",
@@ -2684,7 +2719,7 @@
         "text_out_usd_per_1m": 4.5,
         "context_caching": false,
         "est_10turn_usd_per_min": 0.0423,
-        "note": "Mandatory NON_BLOCKING tools & interaction_status"
+        "note": "Standard mode supports BLOCKING & NON_BLOCKING + 3-tier scheduling; extended-thinking requires NON_BLOCKING (no scheduling) & interaction_status"
       },
       {
         "provider_model": "Amazon Bedrock Nova 2 / 2.5 Sonic",
@@ -2700,7 +2735,10 @@
         "provider_model": "OpenAI gpt-live-1.1",
         "active_usd_per_min": 0.05,
         "standby_usd_per_min": 0.02,
-        "note": "Launched 2026-11-19; decoupled frontend + WebRTC standby"
+        "backend_llm_billed_separately": true,
+        "est_backend_cached_llm_usd_per_min": 0.008,
+        "est_10turn_fullstack_cached_usd_per_min": 0.058,
+        "note": "Launched 2026-11-19; $0.05/min covers voice frontend only ($0.02/min WebRTC paused standby); delegated backend LLM tokens billed separately (~$0.058/min cached 10-turn all-in)"
       },
       {
         "provider_model": "xAI Grok Voice 3.0",

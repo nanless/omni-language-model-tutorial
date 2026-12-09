@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1144,7 +1144,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-70">Figure 70</a> Two-Step Walkthrough (<code>(a) → (b)</code> Pairing Polar Intensity Collapse with Binaural Audio)</strong>:</p>
 <ol>
-<li><strong>Start with <code>(a)</code> on the left (Polar Active Intensity vs. Origin Collapse)</strong>: Full 4-channel FOA active-intensity arrows point crisply to all three test directions—<code>+45°</code>, <code>-60° (300°)</code>, and <code>+135°</code>—reaching almost the unit circle <code>1.0</code> (matching the sharp stereo images in <code>ch14_05/06</code> below). Downmixing to mono $W_{\mathrm{FOA}}$ instantly collapses every arrow onto the red origin cross ($\|\bar{\mathbf{I}}_a\| = 0$), pulling the sound straight inside the center of your head (<code>ch14_07</code>). <em>Convention note</em>: Panel <code>(a)</code> plots compass bearings clockwise, whereas our text and code use right-handed counterclockwise AmbiX angles—the two are simple mirror reflections with identical intensity magnitudes and collapse physics.</li>
+<li><strong>Start with <code>(a)</code> on the left (Right-Handed Polar Active Intensity vs. Origin Collapse)</strong>: Plotted in the right-handed counterclockwise AmbiX convention (<code>0°</code> straight ahead at top, positive angles on the left), full 4-channel FOA active-intensity arrows point crisply to front-left <code>+45°</code>, rear-left <code>+135°</code>, and front-right <code>-60° (300°)</code> near the unit circle <code>1.0</code>—matching both the louder left-ear image in <code>ch14_05</code> and the <code>Lab 6</code> compass. Downmixing to mono $W_{\mathrm{FOA}}$ instantly collapses every arrow onto the red origin cross ($\|\bar{\mathbf{I}}_a\| = 0$), pulling the sound straight inside the center of your head (<code>ch14_07</code>).</li>
 <li><strong>Move to <code>(b)</code> on the right (Independent-Coding Artificial Diffuseness)</strong>: The horizontal axis sweeps independent per-channel phase jitter $\Delta\phi$ (our text's $\sigma_\phi$), while the vertical axis plots artificial diffuseness (<code>↓ closer to 0 preserves spatial cues</code>). The blue analytic curve $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ tracks the simulated 4-channel independent-RVQ red dots tightly, surging to <strong><code>0.5947</code></strong> ($= 1 - 4/\pi^2$) at <code>90°</code> and turning dry speech into a reverberant hall!</li>
 </ol>
 </blockquote>
@@ -2055,7 +2055,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_evaluation-benchmarks-selection.html">← Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

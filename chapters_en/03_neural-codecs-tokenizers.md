@@ -282,7 +282,7 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 
 `E03-09` verifies exact **$0.0$** round-trip error. Representative models include **LFSC** (`2409.12117`, $21.5\ \mathrm{Hz}$) and **Stable Codec** (`2411.19842`, $25\ \mathrm{Hz}, [6]^6$).
 
-For commercially clean data, **NeuCodec** (`arXiv:2509.09550`, Apache-2.0) runs at $50\ \mathrm{Hz}$ with 8D `[4]*8` giving $V = 4^8 = \mathbf{65{,}536}$ ($16\ \mathrm{bits/frame}$) and exact bitrate **$800.0\ \mathrm{bps}$** (`E03-09`), with a 42M distilled encoder at RTF $0.003$.
+For commercially clean data, **NeuCodec** (`arXiv:2509.09550`, Apache-2.0) ingests fixed **$16\ \mathrm{kHz}$ input** (decoding to $24\ \mathrm{kHz}$) at $50\ \mathrm{Hz}$ with 8D `[4]*8`, giving $V = 4^8 = \mathbf{65{,}536}$ ($16\ \mathrm{bits/frame}$) and exact bitrate **$800.0\ \mathrm{bps}$** (**$320\times$** compression vs. $16\ \mathrm{kHz}$ 16-bit PCM; `E03-09`), with a 42M distilled encoder at RTF $0.003$. Cross-repo note: Eq. (3-15) writes big-endian basis weights, whereas `neuphonic/neucodec` (`vector-quantize-pytorch`) uses even-level pre-shifting with a **little-endian** basis $\sum_{j=1}^8 d_j 4^{j-1}$—align endianness when matching upstream token IDs.
 
 #### 2. Lookup-Free Quantization (LFQ, `arXiv:2310.05737`) and Two-Term Entropy Tug-of-War
 
@@ -345,13 +345,13 @@ Feeding purely acoustic tokens straight into an LLM inflates word error rate and
 
 #### 1. Strictly Causal Stride Chain and Layer-by-Layer Receptive Field (`E03-10`)
 
-Ingesting $24\ \mathrm{kHz}$ mono PCM with zero lookahead, Mimi runs four causal SEANet stages $(4, 5, 6, 8)$ to $25\ \mathrm{Hz}$ ($512$ channels), an 8-layer causal Transformer (250-frame sliding window $= 10.0\ \mathrm{s}$ at $25\ \mathrm{Hz}$), and a stride-2 causal conv to **$12.5\ \mathrm{Hz}$** ($80\ \mathrm{ms}$/frame). With kernels $k_\ell = 2 s_\ell$ and prefix strides $1, 4, 20, 120, 960$:
+Ingesting $24\ \mathrm{kHz}$ mono PCM with zero lookahead (`kyutai-labs/moshi` `loaders.py`), Mimi's pre-attention 10-layer causal SEANet stacks stem `(7,1,1)`, four `res(3,1,1) + down(2s,s,1)` stages ($4, 5, 6, 8$), and tail `(3,1,1)` to reach $25\ \mathrm{Hz}$ ($S_{\mathrm{SEANet}} = 960$, $512$ channels), followed by an 8-layer causal Transformer (`250`-frame sliding window $= 10.0\ \mathrm{s}$) and a stride-2 causal conv `(4,2,1)` to **$12.5\ \mathrm{Hz}$** ($S_{\mathrm{Mimi}} = 1{,}920$, $80\ \mathrm{ms}$/frame). Its pre-attention pure convolutional receptive field steps through:
 
-- $R_1 = 1 + 7\cdot 1 = 8$, $R_2 = 8 + 9\cdot 4 = 44$, $R_3 = 44 + 11\cdot 20 = 264$, $R_4 = 264 + 15\cdot 120 = 2{,}064$, $R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944}$ samples ($206.0\ \mathrm{ms}$):
+- Stem $R_0 = 7$; four `res + down` stages expand $16 \to 60 \to 320 \to 2{,}360$; tail `(3,1,1)` yields $R_{\mathrm{SEANet}} = 2{,}360 + 2\cdot 960 = \mathbf{4{,}280}$ samples (**$178.33\ \mathrm{ms}$**):
 
 $$\begin{aligned}
-S_{\mathrm{Mimi}} &= 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1{,}920} \implies f_r = \frac{24{,}000}{1{,}920} = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
-R_1 &= 8,\quad R_2 = 44,\quad R_3 = 264,\quad R_4 = 2{,}064,\quad R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944\ \text{samples}}
+S_{\mathrm{SEANet}} &= 4 \times 5 \times 6 \times 8 = 960\ (25\ \mathrm{Hz}), \qquad S_{\mathrm{Mimi}} = 960 \times 2 = \mathbf{1{,}920} \implies f_r = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
+R_{\mathrm{SEANet}} &: 7 \to 16 \to 60 \to 320 \to 2{,}360 \to \mathbf{4{,}280\ \text{samples}}\ (\mathbf{178.33\ \mathrm{ms}},\ \text{pre-attention})
 \end{aligned} \tag{3-18}$$
 
 The decoder mirrors the encoder strictly: stride-2 causal transposed conv $\to$ 8-layer causal Transformer $\to$ reverse $(8, 6, 5, 4)$ SEANet upsampling, restoring click-free $24\ \mathrm{kHz}$ audio frame by frame.
@@ -386,7 +386,7 @@ $$\mathcal{L}_{\mathrm{distill}} = \frac{1}{T}\sum_{t=1}^{T}\left(1 - \frac{\lef
 >
 > **Causality!** Deep bidirectional WavLM layers (e.g., layer 18) mix hundreds of milliseconds of *future* context through attention; a strictly causal Mimi encoder cannot peek ahead and fails to regress deep bidirectional teachers. Layer 6 sits at the exact sweet spot with solid phoneme separation yet largely local causal context.
 
-`E03-10` reproduces these parameters on 8D orthogonal latents: stride `1,920`, rate `12.5 Hz`, receptive field `4,944`, Split-RVQ MSE `0.196548`, and cosine distillation loss `0.208828`. Mimi alone incurs $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\Delta_{\mathrm{ac}} = 1$) yields $160\ \mathrm{ms}$ theoretical and ~$200\ \mathrm{ms}$ measured latency (Chapters 4 and 9).
+`E03-10` reproduces these parameters on 8D orthogonal latents: pre-attention SEANet stride `960` (`25 Hz`) and local conv receptive field **`4,280` samples (`178.33 ms`)**, post-attention total stride `1,920` (`12.5 Hz`), Split-RVQ MSE `0.196548`, and cosine distillation loss `0.208828`. Mimi alone incurs $80\ \mathrm{ms}$ algorithmic latency; adding Moshi's 1-frame acoustic offset ($\Delta_{\mathrm{ac}} = 1$) yields $160\ \mathrm{ms}$ theoretical and ~$200\ \mathrm{ms}$ measured latency (Chapters 4 and 9).
 
 #### 3. Literature Pitfall: Mimi's Three Truncated Bitrates (0.83 / 1.10 / 2.20 kbps)
 
@@ -925,7 +925,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 <details>
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
-- **Mimi geometry**: Total stride $4\times 5\times 6\times 8\times 2 = \mathbf{1{,}920}$, frame rate **`12.5 Hz`**, receptive field **`4,944`** samples ($206.0\ \mathrm{ms}$).
+- **Mimi geometry**: Pre-attention 10-layer causal SEANet stride $4\times 5\times 6\times 8 = 960$ ($25\ \mathrm{Hz}$) with pure conv receptive field **`4,280`** samples (**$178.33\ \mathrm{ms}$**), followed by 8-layer $10\ \mathrm{s}$ causal sliding attention and $s=2$ downsampling to total stride **`1,920`** (**`12.5 Hz`**).
 - **Split-RVQ & distillation**: Parallel reconstruction MSE **`0.196548`**, WavLM-L6 cosine distillation loss **`0.208828`**.
 - **Physical takeaway**: Parallel Split-RVQ removes the first-stage semantic-vs-acoustic clash, delivering high intelligibility and fidelity together at $12.5\ \mathrm{Hz}$.
 

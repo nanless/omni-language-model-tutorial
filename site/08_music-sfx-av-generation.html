@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1221,7 +1221,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>视觉对象掩码序列</strong></td>
-<td>Meta <strong>PE-AV</strong>（配 SAM 2 掩码）</td>
+<td>Meta <strong>PE</strong>（配 SAM 2 掩码）</td>
 <td>逐帧视觉发声目标特征重采样至 25 Hz 得到 $\mathbf{c}_{\mathrm{vis}}$</td>
 <td>沿<strong>通道维拼接</strong>至 25 Hz 潜网格</td>
 </tr>
@@ -1238,7 +1238,7 @@ $$</p>
 <blockquote>
 <p><strong>跨章缩写消歧（必读！）</strong>：本小节的 <strong><code>AED</code></strong> 是原论文使用的 <strong>Audio Event Detection（声音事件检测，与第 7 章 §7.1 所讲的声学事件检测 SED 同义）</strong>，用于识别每一帧里出现了什么声音事件；它<strong>完全不同于</strong>第 5 章 ASR 语境里的 <strong>Attention-based Encoder–Decoder（注意力编解码器，亦简称 AED）</strong>。初学者看到“冻结 AED 教师”时，切记把它读作“冻结的声音事件检测教师网络”，而非 Whisper 式转写编解码器。</p>
 </blockquote>
-<p>SAM Audio 开源了三个规模的流匹配 DiT 主干（参数量仅计 DiT，不含冻结 T5-base、PE-AV 与 DAC-VAE）：<strong><code>sam-audio-small</code></strong>（约 500M，12 层，第 2 块注入辅助对齐）、<strong><code>sam-audio-base</code></strong>（约 1B，16 层，第 4 块注入）与 <strong><code>sam-audio-large</code></strong>（约 3B，22 层，第 6 块注入）。按一手资料边界说明：原论文未公开三档变体的精确隐藏维度、注意力头数、辅助损失权重 $\lambda_{\mathrm{aux}}$ 及外部声音事件检测教师 checkpoint 标识符。</p>
+<p>SAM Audio 开源了三档流匹配 DiT 主干（仅计 DiT 参数，视觉提示用 <strong>PE</strong>，<code>PE-AV</code> 仅用于裁判 <code>SAJ</code>）：<strong><code>sam-audio-small</code></strong>（约 500M，12 层，隐藏维 <code>1536</code>，第 2 块对齐）、<strong><code>sam-audio-base</code></strong>（约 1B，16 层，隐藏维 <code>2048</code>，第 4 块对齐）与 <strong><code>sam-audio-large</code></strong>（约 3B，22 层，隐藏维 <code>2816</code>，第 6 块对齐）。据原论文 Table 8，三档隐藏维已公开，但注意力头数、$\lambda_{\mathrm{aux}}$ 与外部 AED 教师 checkpoint 仍未公开。</p>
 <p>架构细节上，DiT 使用共享 MLP 将流时间 $\tau \in [0, 1]$ 映射为全局调制向量，再叠加每层独立学习的深度偏置调制 AdaLN 与残差门控。训练损失将 OT-CFM 速度回归与早期中间层的冻结<strong>声音事件检测（AED / SED）教师表征对齐损失</strong>相加（与 §8.1.3 的 REPA 思想同源）：</p>
 <p id="eq-8-18" class="equation-anchor">$$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1,\mathbf{c}}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau \mid \mathbf{z}_{\mathrm{mix}}, \mathbf{c}_{\mathrm{text}}, \mathbf{c}_{\mathrm{vis}}, \mathbf{c}_{\mathrm{span}}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\Big] + \lambda_{\mathrm{aux}}\,\mathcal{L}_{\mathrm{aux}}\!\bigl(\mathrm{MLP}_\ell(\mathbf{h}^{(\ell)}),\; \mathbf{f}_{\mathrm{AED}}\bigr) \tag{8-18}$$</p>
 <h4 id="sec-4">4. 推理管线：无 CFG 的 16 步中点 ODE 与 $k=8$ 感知重排（SAJ）</h4>
@@ -1943,7 +1943,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

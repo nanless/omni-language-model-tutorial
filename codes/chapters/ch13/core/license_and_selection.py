@@ -431,8 +431,8 @@ def build_selection_scenarios() -> dict[str, dict[str, Any]]:
             },
             "objectives": [("ttfa_ms", "min"), ("cost_per_min", "min"), ("task_score", "max")],
             "candidates": [
-                {"name": "gemini-4-live", "commercial_ok": True, "ttfa_ms": 390.0, "cost_per_min": 0.023, "task_score": 79.6},
-                {"name": "gpt-live-1.1", "commercial_ok": True, "ttfa_ms": 320.0, "cost_per_min": 0.050, "task_score": 81.7},
+                {"name": "gemini-4-live", "commercial_ok": True, "ttfa_ms": 390.0, "cost_per_min": 0.029, "task_score": 79.6},
+                {"name": "gpt-live-1.1", "commercial_ok": True, "ttfa_ms": 320.0, "cost_per_min": 0.058, "task_score": 81.7},
                 {"name": "gpt-realtime-2.1-uncached", "commercial_ok": True, "ttfa_ms": 340.0, "cost_per_min": 0.152, "task_score": 76.0},
                 {"name": "SelfHost-vLLM-Omni-FP8", "commercial_ok": True, "ttfa_ms": 234.0, "cost_per_min": 0.006, "task_score": 74.0},
                 {"name": "Cascaded-PSTN-Standard", "commercial_ok": True, "ttfa_ms": 580.0, "cost_per_min": 0.040, "task_score": 78.0},
@@ -483,7 +483,7 @@ def build_selection_scenarios() -> dict[str, dict[str, Any]]:
             },
             "objectives": [("open_asr_wer", "min"), ("rtfx", "max")],
             "candidates": [
-                {"name": "Qwen3-ASR-1.7B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.59, "rtfx": 320.0},
+                {"name": "Qwen3-ASR-1.7B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.59, "rtfx": 836.0},
                 {"name": "Canary-Qwen-2.5B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.63, "rtfx": 418.28},
                 {"name": "Parakeet-TDT-0.6B-v2+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 6.05, "rtfx": 3386.02},
                 {"name": "Whisper-large-v3+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 7.44, "rtfx": 145.51},

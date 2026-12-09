@@ -1172,7 +1172,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 1. **双系统升级**：升级实战一为 `Gander`（`arXiv:2609.08977`）式 1 s 小脑 + `faster-whisper` + 三原语 MCP（`context_fetch`/`memory_search`/`share`）。
 2. **音频偏好对齐**：按 [HB-03](03_training_sft_and_rl_recipes.md) 用 `verl-omni`/`ms-swift` 对实战二权重跑 `DAPO`/`DiffRO`/`DuplexPO`，验证难度过滤与韵律奖励。
-3. **音视频口型同步**：接摄像头与数字人（第 17 章），用 `round(t_ms / 40)` 对齐 TMRoPE，按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与紧口型窗 `[-60, +40] ms`。
+3. **音视频口型同步**：接摄像头与数字人（第 17 章），按所用基座对齐物理时钟（Qwen2.5-Omni 用 `round(t_ms / 40)`，Qwen3-Omni 用 `round(t_ms / 80)` 交错 `[24,20,20]`），按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与 EBU R37 紧口型窗 `[-60, +40] ms`。
 4. **反伪造与水印压测**：嵌入 `WavMark`/`SilentCipher`（MIT），经 24 kbps Opus 重编码测 BER，上行串联 `AASIST` 反伪造门禁。
 
 ---

@@ -43,6 +43,7 @@ from codes.chapters.ch12.core.hetero_quantization import (
 )
 from codes.chapters.ch12.core.kv_cache_vram import (
     GIB,
+    HARDWARE_SPECS,
     MIB,
     SlidingKVState,
     audio_context_token_budget,
@@ -84,6 +85,14 @@ class TestChapter12RooflineKvServingCore(unittest.TestCase):
         self.assertAlmostEqual(float(pre["arithmetic_intensity_flop_per_byte"]), 1024.0, places=12)
         self.assertEqual(pre["regime"], "compute_bound")
         self.assertAlmostEqual(float(pre["utilization_pct"]), 100.0, places=12)
+
+        # Verified RTX 4090 dense FP16 w/ FP32 accumulate (165.2 TFLOPS, ridge ~163.9) & M4 Max (32.4 TFLOPS, no FP8)
+        rtx = HARDWARE_SPECS["RTX_4090"]
+        self.assertEqual(rtx["peak_fp16_tflops"], 165.2)
+        self.assertEqual(rtx["peak_fp8_tflops"], 330.3)
+        self.assertAlmostEqual(float(rtx["peak_fp16_tflops"]) / float(rtx["hbm_bw_tb_s"]), 165.2 / 1.008, places=9)
+        self.assertEqual(HARDWARE_SPECS["M4_MAX"]["peak_fp16_tflops"], 32.4)
+        self.assertIsNone(HARDWARE_SPECS["M4_MAX"]["peak_fp8_tflops"])
 
         # Concurrency strictly increases when halving precision or lowering frame rate
         kv_tok = kv_cache_bytes(32, 8, 128, 1, 1, 2)

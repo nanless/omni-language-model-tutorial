@@ -445,21 +445,29 @@ def _run_e16_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "stores_voiceprint_biometrics": True, "bipa_written_release": False,
         "clones_third_party_voice": True, "voice_rights_license": False,
     })
+    case_ca_sb942 = audit_global_audio_compliance({
+        "regions": ["US"], "generates_synthetic_audio": True,
+        "ca_sb942_covered_provider": True, "has_free_detection_tool": False,
+        "has_latent_disclosure": True,
+    })
     case_compliant = audit_global_audio_compliance({
         "regions": ["EU", "CN", "US"], "generates_synthetic_audio": True,
         "has_c2pa_metadata": True, "has_robust_watermark": True,
         "is_conversational_agent": True, "discloses_ai_at_onset": True,
         "has_explicit_notice": True, "has_gb45438_implicit_metadata": True,
         "outbound_ai_calls": True, "prior_express_consent": True,
+        "ca_sb942_covered_provider": True, "has_free_detection_tool": True,
+        "has_latent_disclosure": True,
     })
     if trace:
-        print(format_trace_step(1, "EU Art.5 / Art.50 & CN GB45438", f"EU_SER={case_eu_ser['verdict']}, EU_Art50={case_eu_legacy['verdict']}, CN={case_cn_podcast['verdict']}"))
-        print(format_trace_step(2, "US TCPA/BIPA/ELVIS + NO FAKES status", f"violations={case_us_outbound['n_violations']}, NO_FAKES={case_us_outbound['no_fakes_act_status']}, global_clean={case_compliant['verdict']}"))
+        print(format_trace_step(1, "EU Art.5 / Art.50 & CN GB45438", f"EU_SER={case_eu_ser['verdict']}, EU_Art50_C2PA_only={case_eu_legacy['verdict']}, CN={case_cn_podcast['verdict']}"))
+        print(format_trace_step(2, "US TCPA/BIPA/ELVIS + CA SB942/AB853 + NO FAKES", f"violations={case_us_outbound['n_violations']}, CA_SB942={case_ca_sb942['verdict']}, NO_FAKES={case_us_outbound['no_fakes_act_status']}, global_clean={case_compliant['verdict']}"))
     return {
         "eu_workplace_ser_verdict": case_eu_ser["verdict"],
         "eu_legacy_art50_verdict": case_eu_legacy["verdict"],
         "cn_gb45438_verdict": case_cn_podcast["verdict"],
         "us_outbound_violations": int(case_us_outbound["n_violations"]),
+        "ca_sb942_ab853_verdict": case_ca_sb942["verdict"],
         "no_fakes_act_status": case_us_outbound["no_fakes_act_status"],
         "global_compliant_verdict": case_compliant["verdict"],
     }

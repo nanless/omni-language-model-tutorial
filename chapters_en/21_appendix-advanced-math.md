@@ -736,6 +736,8 @@ One extra autograd backward pass computes the Hessian–vector product $\mathbf{
 
 $$\mathbb{E}_{\mathbf{v}}\!\left[\mathbf{v}^\top \mathbf{H}_\ell \mathbf{v}\right] = \operatorname{Tr}\!\left(\mathbf{H}_\ell\,\mathbb{E}[\mathbf{v}\mathbf{v}^\top]\right) = \operatorname{Tr}(\mathbf{H}_\ell) \tag{21-55}$$
 
+Do not conflate two distinct second-order quantization paradigms: **HAWQ-V2** (Dong et al., `arXiv:1911.03852`) uses the forward per-parameter Hessian trace $\operatorname{Tr}(\mathbf{H}_\ell)/N_\ell$ from Eq. `(21-55)` to rank **cross-layer** sensitivity for mixed-precision bit allocation (§21.6.3), whereas **GPTQ / Optimal Brain Surgeon** (Frantar et al., `arXiv:2210.17323`) forms the **inverse** empirical layer-input Hessian $\mathbf{H}_F^{-1} = (2\mathbf{X}_\ell\mathbf{X}_\ell^\top)^{-1}$ to sequentially compensate remaining **intra-layer** weights via $\delta\mathbf{w} = -\frac{w_q - \mathrm{quant}(w_q)}{[\mathbf{H}_F^{-1}]_{qq}}(\mathbf{H}_F^{-1})_{:,q}$.
+
 <a name="sec-21-6-2"></a>
 
 ### 21.6.2 Heavy-Tailed Outlier Kurtosis $\kappa$ and 4-Bit SQNR Collapse
@@ -748,7 +750,7 @@ At fixed unit variance $\sigma^2 = 1$, larger kurtosis $\kappa = \mathbb{E}[x^4]
 
 To ensure strictly finite moments of all orders and closed-form analytical kurtosis, `verify_gate3.py` models heavy-tailed outlier activations via a unit-variance two-component Gaussian scale mixture $(1-p)\mathcal{N}(0,1) + p\mathcal{N}(0,s^2)$ ($p=0.02, s=7.0$, $N=50{,}000$, seed `2026`), with exact analytical kurtosis $\kappa = 3\frac{(1-p) + p s^4}{((1-p) + p s^2)^2} = \mathbf{38.27}$.
 
-Under equal symmetric 4-bit quantization, standard Gaussian samples (empirical kurtosis **`2.98`**) hold **`15.55 dB`** SQNR, whereas heavy-tailed outlier activations (empirical kurtosis **`34.14`**) plunge **`11.04 dB`** to **`4.51 dB`**. Across `2–8` bits, the heavy-tail penalty spans `-0.03, 5.62, 11.04, 11.82, 11.79, 11.81, 11.83 dB`, explaining quantitatively why Chapter 12 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.
+Using full $2^B$-level two's-complement uniform quantization aligned strictly with Eq. `(21-56)` (integer grid $[-2^{B-1}, 2^{B-1}-1]$ with exact zero and step $\Delta = 2x_{\max}/(2^B-1)$, preserving all $2^2=4$ levels at 2-bit rather than a degenerate 3-level grid), standard Gaussian samples (empirical kurtosis **`2.98`**) hold **`~16.1 dB`** SQNR at 4 bits, whereas heavy-tailed outlier activations (empirical kurtosis **`34.14`**) plunge **`> 11 dB`** to **`~4.8 dB`**. Across `2–8` bits, the heavy-tail SQNR penalty remains strictly positive at every bit-width and rises monotonically toward its high-resolution asymptote $20\log_{10}(x_{\max,\mathrm{heavy}}/x_{\max,\mathrm{gauss}}) \approx 11.8\ \mathrm{dB}$, explaining quantitatively why Chapter 12 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.
 
 <a name="sec-21-6-3"></a>
 
@@ -846,7 +848,7 @@ The table below records the deterministic numerical verification fingerprints pr
 | **§21.3** | InfoNCE MI lower bound & PSD-safe Bures–Wasserstein FAD | Truth `1.2819 nats` ($K=4/16/64 \to 0.76/1.12/1.25$); diag FAD err `0.0`; rank-def FAD `17.7858` | Ch 7, Ch 8, Ch 13 |
 | **§21.4** | FOA AmbiX active intensity, diffuseness & $\mathrm{SO}(3)$ Wigner-D | DOA err `3.55e-15°`; free/diffuse $\psi = 0.0 / 1.0$; equivariance `4.44e-16`; mono downmix `0.0` | Ch 14 (Mic-Array companion bridge) |
 | **§21.5** | G/G/1 Kingman tail latency & four-state turn-taking CTMC | M/M/1 `80 ms` vs. M/D/1 `40 ms`; $\rho:0.5\to 0.95$ jumps `19×`; CTMC invariants `< 1.5e-15` | Ch 9, Ch 10 |
-| **§21.6** | Second-order Hessian trace, Hutchinson, kurtosis & KKT bits | Hessian trace rel err `0.161%`; heavy-tail ($\kappa=34.14$) 4-bit `-11.04 dB`; KKT `[5.89, 7.89, 11.89]` cuts loss `20.42×` | Ch 12 (hetero quant & `T-Mimi`) |
+| **§21.6** | Second-order Hessian trace, HAWQ-V2/GPTQ, kurtosis & KKT bits | Hessian trace rel err `0.161%`; full-$2^B$ heavy-tail ($\kappa=34.14$) 4-bit drop `>11 dB` (positive across 2–8b); KKT `[5.89, 7.89, 11.89]` cuts loss `20.42×` | Ch 12 (hetero quant & `T-Mimi`) |
 
 Before turning any Gate 3 theorem into production code or a new research objective, audit the **assumptions and zero-cost degenerate unit tests** below. Any implementation that fails to recover its closed-form degenerate limit almost certainly hides a sign error, missing gradient term, or broken normalizer.
 

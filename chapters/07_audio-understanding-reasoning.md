@@ -196,7 +196,7 @@ CLAP 把声音与文本映射到同一向量点，适合检索和打分，却无
 | **Gemini 3.1 Pro**（闭源） | 81.1（test-mini） | **72.2** | **83.7** | `2604.15804`；深层多跳推理与抗捷径领先 |
 | **Step-Audio-R1 / R1.5**（32B） | 77.7 / 77.9 | N/A | N/A | `2511.15848` / `2604.25719`；R1 Big-Bench `98.7%` |
 | **Fun-Audio-Chat-30B-A3B**（开源） | **77.9** | 59.9 | N/A | `2512.20156`（Apache-2.0）；MMSU `70.1` |
-| **Qwen3-Omni-30B-Think**（开源） | 77.6（v05.15.25） | 62.9（Inst） | **66.4** | `2509.17765`（Apache-2.0）；VoiceBench `89.5` |
+| **Qwen3-Omni-30B-Think**（开源） | 75.4（Inst 77.5） | N/A（Inst 62.9） | **66.4** | `2509.17765`（Apache-2.0）；VoiceBench `88.8`（闭源 Flash `77.6/89.5`） |
 | **Audio Flamingo Next**（开源 NC） | 75.76（v05.15） | 58.7（Think） | 63.0（Cap） | `2604.10905`；30 min 长窗 + Temporal CoT |
 | **MiDashengLM-7B / DeSTA2.5** | 66.3 / 66.0 | N/A | N/A | 7B～8B 高效开源基线（MuChoMusic `71.35%`） |
 

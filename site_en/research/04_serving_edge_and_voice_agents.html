@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -997,7 +997,7 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 <h3 id="sec-5-2">5.2 Heterogeneous Quantization Rules, CLI Recipes &amp; Few-Step Flow Distillation Anchors (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 12 <code>§12.3</code>):</p>
 <ol>
-<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code> where 6-bit quantization already hurts emotion recognition despite stable translation scores, dropping ~10 pp at 4-bit. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting INT4.</li>
+<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823v2</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code>: 6-bit and 7-bit FLEURS translation differences have 95% CIs including zero (<code>-0.13</code> and <code>-0.05 chrF</code>), yet 6-bit RAVDESS emotion accuracy drops significantly by <strong><code>-3.71 pp</code></strong> ($p = 0.0148$), and same-budget controls do not identify the selected allocation as best. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting lower bit-widths (<code>E12-08</code>).</li>
 <li><strong>Audio encoder—hold <code>W4A8</code> / dynamic <code>INT8</code></strong>: Avoid <code>W4A4</code> or aggressive static PTQ on Conformer/Whisper encoders (<code>arXiv:2203.15952</code>, <code>arXiv:2511.08093</code>).</li>
 <li><strong>Codec decoder &amp; vocoder—keep final layers FP32</strong>: Per <code>T-Mimi</code> (<code>arXiv:2601.20094</code>), quantize early blocks to INT8 while keeping the last two transformer layers and waveform output head in FP32 to prevent all-INT4 metallic buzz.</li>
 </ol>
@@ -1427,7 +1427,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

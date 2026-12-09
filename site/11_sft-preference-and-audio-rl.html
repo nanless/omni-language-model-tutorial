@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 11 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1248,7 +1248,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>第四步：双图联动导读（温度权衡<a class="fig-ref" href="#fig-57">图 57</a> + 跳过声码器提速<a class="fig-ref" href="#fig-57b">图 57b</a>）</strong>。</p>
+<p><strong>第四步：双图联动导读（温度权衡<a class="fig-ref" href="#fig-57">图 57</a> + 免声码器前向合成教学示意对比<a class="fig-ref" href="#fig-57b">图 57b</a>）</strong>。</p>
 <figure id="fig-57" class="book-figure"><a class="figure-original" href="../figures/fig57_ch11_diffro_gumbel_temp.png" title="点击查看原尺寸图"><img alt="图57 DiffRO 直通 Gumbel-Softmax 温度扫描下的方差-偏差权衡与纯软 vs 直通方差压缩倍率" src="../figures/fig57_ch11_diffro_gumbel_temp.png" /></a><figcaption>图57 DiffRO 直通 Gumbel-Softmax 温度扫描下的方差-偏差权衡与纯软 vs 直通方差压缩倍率</figcaption></figure>
 <blockquote>
 <p><strong>三步读图指南（<a class="fig-ref" href="#fig-57">图 57</a>）</strong>：</p>
@@ -1258,14 +1258,14 @@ $$</p>
 <li><strong>最后锁定 <code>T_g = 1.0</code> 折衷点</strong>：纯软分支实现 <strong><code>5.11×</code></strong> 降噪，直通 ST 实现 <strong><code>1.31×</code></strong> 降噪并守住 <strong><code>cos = 0.971</code></strong> 的高方向一致性（切忌把纯软的 <code>5.11×</code> 误算到 ST 头上，在 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 中可直接验证）。</li>
 </ol>
 </blockquote>
-<p>紧接着，<strong><a class="fig-ref" href="#fig-57b">图 57b</a></strong> 从端到端工程收益角度展示了 DiffRO 跳过声码器解码、直接在 25 Hz 离散 token 空间反传的“质量与速度双赢”：</p>
-<figure id="fig-57b" class="book-figure"><a class="figure-original" href="../figures/fig57b_ch11_diffro_skip_vocoder.png" title="点击查看原尺寸图"><img alt="图57b DiffRO 跳过声码器在 25 Hz token 空间直传的 WER/韵律收益与 17.5 倍单步反传加速" src="../figures/fig57b_ch11_diffro_skip_vocoder.png" /></a><figcaption>图57b DiffRO 跳过声码器在 25 Hz token 空间直传的 WER/韵律收益与 17.5 倍单步反传加速</figcaption></figure>
+<p>紧接着，<strong><a class="fig-ref" href="#fig-57b">图 57b</a></strong> 以受控教学基准示意对比了传统波形级强化学习与 DiffRO 直接在 25 Hz 离散 token 空间穿过可微奖励器更新的效率与质量差异；原论文 <code>arXiv:2507.05911</code> Table 2 实测在 <code>CosyVoice 2.0-SFT</code> 上英文 <code>seed-tts-eval</code> WER 由 <code>4.26%</code> 经 <code>+DPO 3.28%</code> 降至 <code>+DiffRO-ASR 2.57%</code>，基座模型上更降至 <code>zh 0.78% / en 1.89%</code>：</p>
+<figure id="fig-57b" class="book-figure"><a class="figure-original" href="../figures/fig57b_ch11_diffro_skip_vocoder.png" title="点击查看原尺寸图"><img alt="图57b DiffRO 免去声码器前向合成与外部 ASR 在 25 Hz token 空间直传的质量与耗时对比（教学示意）" src="../figures/fig57b_ch11_diffro_skip_vocoder.png" /></a><figcaption>图57b DiffRO 免去声码器前向合成与外部 ASR 在 25 Hz token 空间直传的质量与耗时对比（教学示意）</figcaption></figure>
 <blockquote>
-<p><strong>三步读图指南（<a class="fig-ref" href="#fig-57b">图 57b</a>）</strong>：</p>
+<p><strong>三步读图指南（<a class="fig-ref" href="#fig-57b">图 57b</a>，受控教学示意）</strong>：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 质量双指标对比</strong>：红柱（左轴，合成 WER ↓）从 SFT 基线的 <strong><code>2.42%</code></strong> 经离线 DPO（<code>1.88%</code>）、波形 REINFORCE（<code>1.62%</code>）一路压低至 DiffRO 的 <strong><code>1.38%</code></strong>；同时绿斜纹柱（右轴，情感/韵律达标率 ↑）从 <strong><code>68.5%</code></strong> 跃升至 <strong><code>84.6%</code></strong>。</li>
-<li><strong>再看右栏 <code>(b)</code> 单步反向传播耗时横柱</strong>：传统波形 REINFORCE 每步都须跑完神经声码器解码再送入外部 ASR，耗时高达 <strong><code>420 ms / step</code></strong>；而 DiffRO 直接在 25 Hz token 空间穿过轻量冻结 MTR 反传，单步骤降至 <strong><code>24 ms / step</code></strong>——实现 <strong><code>17.5×</code> 反传加速</strong>！</li>
-<li><strong>最后对比最底条 SFT 基线（<code>18 ms</code>）</strong>：DiffRO 的单步后训练开销已经逼近普通监督微调（甚至快于需要双前向的离线 DPO <code>36 ms</code>），彻底打破了语音 RL“训不动”的算力瓶颈。</li>
+<li><strong>先看左栏 <code>(a)</code> 质量双指标教学对照</strong>：红柱（左轴，合成 WER ↓）从 SFT 基线的 <strong><code>2.42%</code></strong> 经离线 DPO（<code>1.88%</code>）、波形级 RL（<code>1.62%</code>）降至 DiffRO 的 <strong><code>1.38%</code></strong>；同时绿斜纹柱（右轴，情感/韵律达标率 ↑）从 <strong><code>68.5%</code></strong> 升至 <strong><code>84.6%</code></strong>。</li>
+<li><strong>再辨析右栏 <code>(b)</code> 的关键机制边界</strong>：传统策略梯度波形级 RL 恰因流匹配声码器与外部 ASR 不可微而<strong>从不对声码器做梯度反向传播</strong>——其单步 <strong><code>420 ms / step</code></strong>（教学示意基准）全部慢在<strong>前向声码器波形合成 + 外部 ASR 推理打分</strong>；而 DiffRO 免去波形合成、直接在 25 Hz token 空间穿过冻结 MTR 反传，单步总耗时降至 <strong><code>24 ms / step</code></strong>（<strong><code>17.5×</code> 教学示意加速</strong>）。</li>
+<li><strong>最后对比最底条 SFT 基线（<code>18 ms</code>）</strong>：省去在线波形合成后，DiffRO 的单步评估+更新总开销逼近普通监督微调（快于双前向离线 DPO 的 <code>36 ms</code>），从工程链路上解开了语音 RL 的吞吐枷锁。</li>
 </ol>
 <p><strong>第五步（一句话可证伪失效边界）</strong>：若在 DiffRO 中直接采用极低 Gumbel 温度（$T_g \le 0.1$）而不配退火或梯度裁剪，反向梯度方差将反超传统 REINFORCE 导致发散；此外，若冻结 MTR token 奖励模型未覆盖下游新说话人或新语种分布，TTS 策略会学会输出“骗过 MTR 分类器却在真实声码器里产生金属畸变”的对抗性 token 序列。</p>
 </blockquote>
@@ -1509,11 +1509,11 @@ $$</p>
 <p>当强化学习过度围绕封闭客观题（单选字母、离散标签或单一 WER）施压时，策略被迫将连续丰富、饱含副语言与情绪细微变化的人类声音强行坍缩为僵硬的离散文本判定。结果是模型虽在客观选择题上逼近天花板，却在开放式多轮语音对话中沦为机械生硬、丧失韵律自然度与情感共鸣的<strong>“答题机”</strong>。</p>
 <p>为跳出这一陷阱，2026 年的前沿系统完成了从“唯 RLVR 论”向<strong>后 RLVR 音频 RLHF 与三元混合后训练</strong>的战略转向：</p>
 <ol>
-<li><strong>Rubric 生成式奖励模型音频 RLHF（<code>Step-Audio-R1.5</code>）</strong>：引入面向语音交互细则（Rubric）的多维生成式奖励模型（Generative RM），联合评估分析正确性、口语流畅度、韵律贴合度与多轮语境共情。依托这一范式，<code>Step-Audio-R1.5</code> 在 8 项权威音频基准上取得 <strong><code>77.97</code></strong> 综合均分——其中 <strong><code>MMSU</code> 达 <code>79.03</code></strong>、<strong><code>Big Bench Audio</code> 达 <code>98.30</code></strong>、<strong><code>MMAU</code> 达 <code>77.90</code></strong>，并在多轮真实口语记忆基准 <strong>Audio MultiChallenge</strong>（<code>arXiv:2512.14865</code>）上拿到 <strong><code>41.15</code></strong>。</li>
-<li><strong>任务定制 RLHF 与可验证多 token 预测协同（<code>StepAudio 2.5</code>）</strong>：<strong>StepAudio 2.5</strong>（Lin et al., <code>arXiv:2605.23463</code>）进一步在统一 ASR、TTS 与实时口语对话模型中，按任务动态切换奖励通道——客观转写与精准槽位继续保留可验证奖励与多 token 预测约束，而开放式口语表达则交由定制音频 RLHF 塑造自然停顿与人设质感。</li>
-<li><strong>2026 音频后训练三元协同架构</strong>：工业界最终收敛为三支柱分工——<strong>RLVR（DAPO / GSPO / MGRD）</strong>守住声学定位、逻辑计算与工具调用的客观下限；<strong>Rubric 生成式音频 RLHF</strong>塑造开放对话的韵律、共情与多轮连贯度；<strong>DiffRO / Flow-GRPO / DMOSpeech 2</strong>直接对齐神经编解码器与流匹配语音合成的微观波形质感。</li>
+<li><strong>Rubric 生成式奖励模型音频 RLHF（<code>Step-Audio-R1.5</code>，纯文本输出 <code>AQTA</code>）</strong>：针对音频输入→文本输出（<code>AQTA</code>，<code>arXiv:2604.25719</code>），引入细则引导的多维生成式奖励模型（Generative RM），联合评估声学分析正确性、多轮语境共情与口语化文本表达（注：<code>R1.5</code> 本身不直接输出语音波形）。依托该范式，<code>Step-Audio-R1.5</code> 在 8 项权威音频基准取得 <strong><code>77.97</code></strong> 均分——<strong><code>MMSU</code> <code>79.03</code></strong>、<strong><code>Big Bench Audio</code> <code>98.30</code></strong>、<strong><code>MMAU</code> <code>77.90</code></strong>，并在多轮口语记忆基准 <strong>Audio MultiChallenge</strong>（<code>2512.14865</code>）获 <strong><code>41.15</code></strong>。</li>
+<li><strong>任务定制声学 RLHF 与可验证多 token 预测协同（<code>StepAudio 2.5</code> 语音输出）</strong>：<strong>StepAudio 2.5</strong>（Lin et al., <code>arXiv:2605.23463</code>）进一步在统一 ASR、TTS 与实时口语生成（Realtime）模型中按任务动态切换奖励通道——客观转写保留可验证奖励与多 token 预测约束，而端到端语音合成与实时对话则由声学 RLHF 直接塑造语速、呼吸停顿与情绪韵律。</li>
+<li><strong>2026 音频后训练三元协同架构</strong>：工业界最终收敛为三支柱分工——<strong>RLVR（DAPO / GSPO / MGRD）</strong>守住声学定位、逻辑计算与工具调用的客观下限；<strong>Rubric 生成式音频 RLHF</strong>塑造共情回复（<code>R1.5</code> 文本侧）与对话韵律（<code>StepAudio 2.5</code> 语音侧）；<strong>DiffRO / Flow-GRPO / DMOSpeech 2</strong>直接对齐神经编解码器与流匹配合成的微观波形质感。</li>
 </ol>
-<p>什么是真实可用的<strong>口语评分细则（Spoken Rubric）</strong>？下面展示一条针对用户焦急倾诉 <em>“我明天就要考试了，现在压力大得睡不着”</em> 的四维评分卡示例，生成式裁判会据此逐项打分而非只看单选对错：</p>
+<p>什么是真实可用的<strong>实时语音输出口语评分细则（Spoken Output Rubric，对应 <code>StepAudio 2.5</code> Realtime 等语音输出分支）</strong>？下面展示一条针对用户焦急倾诉 <em>“我明天就要考试了，现在压力大得睡不着”</em> 的四维声学评分卡示例：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（口语评分维度 / 高分表现（奖励 +1））"><table>
 <thead>
 <tr>
@@ -2516,7 +2516,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10a_data-engineering-and-multimodal-pretraining.html">← 第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

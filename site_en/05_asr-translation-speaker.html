@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -730,7 +730,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <figure id="fig-104" class="book-figure"><a class="figure-original" href="../figures_en/fig104_concept_llm_asr_pipeline.png" title="Open full-size figure"><img alt="Figure 104: Encoder-Adaptor-LLM ASR pipeline showing 5-second subsampling, three adapter topologies, and hotword ITN" src="../figures_en/fig104_concept_llm_asr_pipeline.png" /></a><figcaption>Figure 104: Encoder-Adaptor-LLM ASR pipeline showing 5-second subsampling, three adapter topologies, and hotword ITN</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-104">Figure 104</a></strong>:</p>
 <ol>
-<li><strong>Trace top stages <code>① → ③</code> for tensor subsampling</strong>: A 5-second 16 kHz waveform passes <code>FireRedVAD</code> gating and 80-Mel extraction (<code>[B, 500, 80]</code>), drops via a continuous encoder (<code>Whisper / SenseVoice / FastConformer / Qwen3 AuT</code>) to <code>[B, 250, 1280]</code>, and shrinks in stage <code>③</code> to <code>[B, 63, d]</code>. Stage <code>③</code> compares three adapters: <strong>A</strong> Linear Stack + MLP (concatenating 4 adjacent frames), <strong>B</strong> Window Q-Former (64 learnable cross-attention queries), and <strong>C</strong> 2-layer Transformer adapter.</li>
+<li><strong>Trace top stages <code>① → ③</code> for tensor subsampling</strong>: A 5-second 16 kHz waveform passes <code>FireRedVAD</code> gating and 80-Mel extraction (<code>[B, 500, 80]</code>), drops via a 50 Hz encoder (<code>Whisper / SenseVoice / FastConformer</code>) to <code>[B, 250, 1280]</code> (<code>Qwen3-ASR</code>'s <code>180M/300M</code> AuT instead subsamples <code>8×</code> directly to <code>12.5 Hz</code>), and shrinks in stage <code>③</code> to <code>[B, 63, d]</code>. Stage <code>③</code> compares three adapters: <strong>A</strong> Linear Stack + MLP (concatenating 4 adjacent frames), <strong>B</strong> Window Q-Former (<code>0.33 s</code> window $\times 1$ query $\to \sim 3\ \mathrm{Hz}$, <code>2310.13289</code>), and <strong>C</strong> 2-layer Transformer adapter.</li>
 <li><strong>Follow stages <code>④ → ⑤</code> for contextual decoding and ITN</strong>: Stage <code>④</code> concatenates <code>[Prompt | Hotword | Audio]</code> into a frozen or LoRA-tuned LLM, emitting <code>"two zero two six releases Qwen3"</code>. Stage <code>⑤</code> applies <code>REQUIRE-ITN</code> (<code>twenty twenty-six → 2026</code>), protects <code>FORBID-ITN</code> spans (keeping <code>"One Two Three"</code> intact), and runs punctuation plus hallucination projection.</li>
 <li><strong>Check both bottom engineering sidecars</strong>: On the bottom left, an encoder-attached <strong>auxiliary CTC branch</strong> $\mathcal{L}=(1-\lambda)\mathcal{L}_{\mathrm{CE}}+\lambda\mathcal{L}_{\mathrm{CTC}}$ accelerates alignment and yields frame timestamps; on the bottom right, three streaming session modes trade off <strong>native streaming</strong> (<code>≈ 100 ms</code>), <strong>windowed (fixed)</strong>, and <strong>accumulated (full)</strong> accuracy.</li>
 </ol>
@@ -823,7 +823,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <td>FastConformer + TDT</td>
 <td>8-Set: <strong>6.05</strong></td>
 <td>$3{,}386\times$ (A100)</td>
-<td>CC-BY-4.0; hallucination-free skip benchmark (<code>2509.14128</code>)</td>
+<td>CC-BY-4.0; hallucination-free skip benchmark (<code>2304.06795</code>)</td>
 </tr>
 <tr>
 <td><strong>Whisper-large-v3</strong> (1.55B)</td>
@@ -835,7 +835,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tbody>
 </table></div>
 <blockquote>
-<p>Note: <code>Cohere Transcribe 2</code> Nano (450M) reaches $20{,}472\times$ (9-Set <code>5.77%</code>); <code>Granite 5.0 TurboCTC</code> also reports <code>5.51%</code> on its paper 7-Set; <code>Parakeet-TDT v3</code> and <code>Canary-1B-v2</code> expand to 25 European languages via the 1M-hour <strong>Granary</strong> corpus (<code>2505.13404</code>, H200 throughput <code>14,320×</code>). Complete per-dataset splits reside in <code>HB-06</code> and <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>.</p>
+<p>Note: <code>Cohere Transcribe 2</code> Nano (450M) reaches $20{,}472\times$ (9-Set <code>5.77%</code>); <code>Granite 5.0 TurboCTC</code> also reports <code>5.72%</code> on its paper 7-Set (<code>2609.20104</code> Table 3); <code>Parakeet-TDT v3</code> and <code>Canary-1B-v2</code> (<code>2509.14128</code>) expand to 25 European languages via the 1M-hour <strong>Granary</strong> corpus (<code>2505.13404</code>, H200 throughput <code>14,320×</code>). Complete per-dataset splits reside in <code>HB-06</code> and <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>.</p>
 </blockquote>
 <p>Rather than memorizing dozens of checkpoints, beginners can organize the broader ecosystem into <strong>four production specialties</strong>:</p>
 <ul>
@@ -1878,7 +1878,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

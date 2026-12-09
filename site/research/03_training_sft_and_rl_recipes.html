@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1031,7 +1031,7 @@ if __name__ == &quot;__main__&quot;:
 <h2 id="sec-4">4. 大规模音频数据工程：<code>Emilia-Pipe</code>、<code>Lhotse</code> 与 <code>varlen</code> 打包（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
 <p>语音预训练的缩放律研究（Cuervo &amp; Marxer <code>arXiv:2404.00685</code>）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 <code>TWIST</code>（<code>arXiv:2305.13009</code>）与 <code>AudioPaLM</code>（<code>arXiv:2306.12925</code>）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> 托管，本节聚焦可直接执行的 CLI 与加载器配方。</p>
 <h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> 清洗运行配方与 <code>Emilia-YODAS</code> 商用子集隔离（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>Amphion 开源的 <code>Emilia-Pipe</code>（<code>arXiv:2407.05361</code>）源码位于 <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>，与长对话演进版 <code>Emilia2</code>（<code>arXiv:2611.13614</code>，229k h）同为 24 kHz 野外音频清洗主流流水线。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 <code>Emilia</code>（101k h）与 <code>Emilia2</code> 均为 <strong>CC-BY-NC-4.0</strong>，而 <code>Emilia-Large</code> 中的 <strong><code>Emilia-YODAS</code> 子集（<code>arXiv:2501.15907</code>，114k+ h）遵循 CC-BY-4.0</strong>，仅当隔离加载时才满足商业洁净要求：</p>
+<p>Amphion 开源的 <code>Emilia-Pipe</code>（<code>arXiv:2407.05361</code>）源码位于 <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>（24 kHz 标准清洗），其长对话演进版 <code>Emilia2</code>（<code>arXiv:2611.13614</code>，229k h）则剔除 <code>&lt;24 kHz</code> 源并统一解码为 <strong>44.1 kHz 单声道 float32</strong>。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 <code>Emilia</code>（101k h）与 <code>Emilia2</code> 均为 <strong>CC-BY-NC-4.0</strong>，而 <code>Emilia-Large</code> 中的 <strong><code>Emilia-YODAS</code> 子集（<code>arXiv:2501.15907</code>，114k+ h）遵循 CC-BY-4.0</strong>，仅当隔离加载时才满足商业洁净要求：</p>
 <pre><code class="language-bash"># 配方 1：运行 Emilia-Pipe 清洗自有授权或 CC0/CC-BY 原始音源（MIT 工具链）
 git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
 cd ~/src/Amphion/preprocessors/Emilia
@@ -1414,7 +1414,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

@@ -389,7 +389,11 @@ class TestChapter10ExperimentsAndAudioAssets(unittest.TestCase):
         self.assertEqual(results["E10-11"]["chunk_text_tokens_total"], 39)
         self.assertEqual(results["E10-11"]["chunk_zero_text_count"], 5)
         self.assertGreater(results["E10-13"]["surge_10t_multiplier"], 3.4)
+        self.assertAlmostEqual(results["E10-13"]["gpt_live_11_frontend_active_per_min"], 0.0500, places=4)
+        self.assertAlmostEqual(results["E10-13"]["gpt_live_11_backend_cached_per_min"], 0.0080, places=4)
+        self.assertAlmostEqual(results["E10-13"]["gpt_live_11_allin_cached_per_min"], 0.0580, places=4)
         self.assertGreater(results["E10-14"]["compression_savings_40t_pct"], 25.0)
+        self.assertAlmostEqual(results["E10-14"]["video_1fps_surcharge_per_min"], 0.0231, places=4)
         self.assertLess(results["E10-16"]["eff_wait_hit85_ms"], 50.0)
         self.assertAlmostEqual(results["E10-18"]["edge_blindspot_ms"], 110.0, places=6)
 

@@ -268,7 +268,7 @@
           <div class="kpi-card good" id="cardPesq">
             <p class="k" data-i18n="mPesq">声码器 PESQ-WB</p>
             <p class="v" id="outPesq">3.16</p>
-            <p class="s" id="subPesq">SI-SDR 38.6 dB</p>
+            <p class="s" id="subPesq">SI-SDR 41.5 dB</p>
             <p class="gloss" data-i18n="gPesq">满分 4.5；&gt;3.1 清晰自然，2.3 像破旧对讲机伴金属滋滋声。</p>
           </div>
         </div>
@@ -276,13 +276,13 @@
         <div class="kpi-grid">
           <div class="kpi-card" id="cardLex">
             <p class="k" data-i18n="kLex">LLM 词义 ΔchrF</p>
-            <p class="v" id="valLex">+0.42</p>
-            <p class="s" id="subLex">arXiv:2609.26823</p>
-            <p class="gloss" data-i18n="gLex">纯翻译/字面分；INT4 时看似没掉，易掩盖情感失明！</p>
+            <p class="v" id="valLex">+0.00</p>
+            <p class="s" id="subLex">arXiv:2609.26823v2</p>
+            <p class="gloss" data-i18n="gLex">6/7-bit 翻译 CI 均含零，看似无损却易掩盖副语言情感下滑！</p>
           </div>
           <div class="kpi-card" id="cardSer">
             <p class="k" data-i18n="mSer">LLM 情感 ΔSER</p>
-            <p class="v" id="outSer">-0.35 pp</p>
+            <p class="v" id="outSer">0.00 pp</p>
             <p class="s" id="subSer">副语言保真</p>
             <p class="gloss" data-i18n="gSer">听懂说话人喜怒哀乐的准确率；INT4 会暴跌 -10.0 pp。</p>
           </div>
@@ -560,8 +560,8 @@ const Lab6 = (function () {
 
     const llmMetrics = {
       fp16: { lexDelta: 0.00, serDelta: 0.00, serAcc: 70.12 },
-      int8: { lexDelta: 0.42, serDelta: -0.35, serAcc: 69.77 },
-      int4: { lexDelta: 1.15, serDelta: -10.00, serAcc: 60.12 }
+      int8: { lexDelta: 0.00, serDelta: 0.00, serAcc: 70.12 },
+      int4: { lexDelta: -0.65, serDelta: -10.00, serAcc: 60.12 }
     }[llmPrec] || { lexDelta: 0.0, serDelta: 0.0, serAcc: 70.12 };
 
     const encMetrics = {
@@ -571,11 +571,11 @@ const Lab6 = (function () {
     }[encPrec] || { werDelta: 0.0, fricErrDb: -26.4 };
 
     const vocMetrics = {
-      fp16:  { pesq: 3.21, sisdr: 41.5, buzzLevel: 0.00, sizeMb: 163.2 },
-      tmimi: { pesq: 3.16, sisdr: 38.6, buzzLevel: 0.04, sizeMb: 68.7 },
-      int8:  { pesq: 2.74, sisdr: 23.0, buzzLevel: 0.30, sizeMb: 40.8 },
-      int4:  { pesq: 2.32, sisdr: 11.9, buzzLevel: 1.00, sizeMb: 20.4 }
-    }[vocPrec] || { pesq: 3.21, sisdr: 41.5, buzzLevel: 0.0, sizeMb: 163.2 };
+      fp16:  { pesq: 3.21, sisdr: 44.2, buzzLevel: 0.00, sizeMb: 163.2 },
+      tmimi: { pesq: 3.16, sisdr: 41.5, buzzLevel: 0.04, sizeMb: 68.7 },
+      int8:  { pesq: 2.86, sisdr: 37.3, buzzLevel: 0.30, sizeMb: 40.8 },
+      int4:  { pesq: 2.32, sisdr: 12.4, buzzLevel: 1.00, sizeMb: 20.4 }
+    }[vocPrec] || { pesq: 3.21, sisdr: 44.2, buzzLevel: 0.0, sizeMb: 163.2 };
 
     return {
       modelKey,
@@ -759,11 +759,12 @@ const Lab6 = (function () {
       if (a > maxAbsGauss) maxAbsGauss = a;
     }
     const symSqnr = (arr, maxAbs, B) => {
+      const qMin = -(1 << (B - 1));
       const qMax = (1 << (B - 1)) - 1;
-      const step = maxAbs / qMax;
+      const step = (2.0 * maxAbs) / ((1 << B) - 1);
       let sp = 0, ep = 0;
       for (let i = 0; i < arr.length; i++) {
-        const q = Math.max(-qMax, Math.min(qMax, Math.round(arr[i] / step))) * step;
+        const q = Math.max(qMin, Math.min(qMax, Math.round(arr[i] / step))) * step;
         const e = arr[i] - q;
         sp += arr[i] * arr[i];
         ep += e * e;
@@ -1388,9 +1389,9 @@ const Lab6 = (function () {
 
     const llmPts = [
       { k: "fp16", lbl: "FP16", lex: 0.0, ser: 0.0 },
-      { k: "int8", lbl: "INT8", lex: 0.42, ser: -0.35 },
-      { k: "int6", lbl: "6-bit", lex: 2.36, ser: -3.91 },
-      { k: "int4", lbl: "INT4", lex: 1.15, ser: -10.0 }
+      { k: "int7", lbl: "7-bit", lex: -0.05, ser: -1.17 },
+      { k: "int6", lbl: "6-bit", lex: -0.13, ser: -3.71 },
+      { k: "int4", lbl: "4b-ext", lex: -0.65, ser: -10.0 }
     ];
     const step = lw / llmPts.length;
     llmPts.forEach((pt, idx) => {
@@ -1408,7 +1409,7 @@ const Lab6 = (function () {
       ctx.fillRect(cx + 2, Math.min(yZero, ySer), 11, Math.max(2, Math.abs(ySer - yZero)));
       ctx.fillStyle = active ? "#14171A" : "#5A554D";
       ctx.font = active ? "bold 9.5px monospace" : "9.5px monospace";
-      ctx.fillText(pt.lbl, cx - 12, H - 10);
+      ctx.fillText(pt.lbl, cx - 14, H - 10);
     });
     ctx.fillStyle = "#237263"; ctx.font = "9.5px sans-serif";
     ctx.fillText(zh ? "■ 翻译ΔchrF" : "■ Lex ΔchrF", lPadL, lTop - 3);
@@ -1433,7 +1434,7 @@ const Lab6 = (function () {
     const vocPts = [
       { k: "fp16",  lbl: "FP16",   pesq: 3.21, col: "#1F5A92" },
       { k: "tmimi", lbl: "T-Mimi", pesq: 3.16, col: "#237263" },
-      { k: "int8",  lbl: "INT8",   pesq: 2.74, col: "#B88428" },
+      { k: "int8",  lbl: "INT8",   pesq: 2.86, col: "#B88428" },
       { k: "int4",  lbl: "INT4",   pesq: 2.32, col: "#B84A2E" }
     ];
     const vStep = rw / vocPts.length;
@@ -1801,8 +1802,8 @@ const Lab6 = (function () {
     // Killer Engineering Takeaway Banner
     const punchEl = document.getElementById("vocPunchline");
     punchEl.innerHTML = zh
-      ? `<strong>⚡ 核心工程结论（为何严禁声码器 INT4）：</strong>在当前 ${sys.modelLabel} 配置下，把声码器从 <code>T-Mimi Mixed</code> 强压到 <code>全 INT4</code>，单卡 H100 并发仅从 <strong>${refTmimi.h100Streams} 路 → ${refVoc4.h100Streams} 路（+${streamGain} 路，几乎零并发收益！）</strong>，因为声码器只占总权重的 <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong>——却让音质 <strong>PESQ-WB 3.16 → 2.32</strong>、<strong>SI-SDR 38.6 → 11.9 dB</strong> 断崖暴跌！`
-      : `<strong>⚡ Killer Engineering Takeaway (Never INT4 Your Vocoder):</strong> On ${sys.modelLabel}, squeezing the vocoder from <code>T-Mimi Mixed</code> to <code>Full INT4</code> moves H100 concurrency from <strong>${refTmimi.h100Streams} → ${refVoc4.h100Streams} streams (+${streamGain}, near-zero gain!)</strong> because the vocoder is only <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong> of weights—yet crashes <strong>PESQ-WB 3.16 → 2.32</strong> and <strong>SI-SDR 38.6 → 11.9 dB</strong>!`;
+      ? `<strong>⚡ 核心工程结论（为何严禁声码器 INT4）：</strong>在当前 ${sys.modelLabel} 配置下，把声码器从 <code>T-Mimi Mixed</code> 强压到 <code>全 INT4</code>，单卡 H100 并发仅从 <strong>${refTmimi.h100Streams} 路 → ${refVoc4.h100Streams} 路（+${streamGain} 路，几乎零并发收益！）</strong>，因为声码器只占总权重的 <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong>——却让音质 <strong>PESQ-WB 3.16 → 2.32</strong>、<strong>SI-SDR 41.5 → 12.4 dB</strong> 断崖暴跌！`
+      : `<strong>⚡ Killer Engineering Takeaway (Never INT4 Your Vocoder):</strong> On ${sys.modelLabel}, squeezing the vocoder from <code>T-Mimi Mixed</code> to <code>Full INT4</code> moves H100 concurrency from <strong>${refTmimi.h100Streams} → ${refVoc4.h100Streams} streams (+${streamGain}, near-zero gain!)</strong> because the vocoder is only <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong> of weights—yet crashes <strong>PESQ-WB 3.16 → 2.32</strong> and <strong>SI-SDR 41.5 → 12.4 dB</strong>!`;
 
     document.querySelectorAll("button[data-model]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === state.model)));
     document.querySelectorAll("button[data-llm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.llm === state.llmPrec)));
@@ -1849,13 +1850,13 @@ const Lab6 = (function () {
     if (state.vocPrec === "int4") {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `反例 A 激活（声码器全 INT4 断崖·请点左侧播放器听金属蜂鸣！）：声码器仅占权重 ${sys.vocWeightSharePct.toFixed(1)}%，强压 INT4 并发仅增 +${streamGain} 路，却令 T-Mimi PESQ 从 3.21 跌至 2.32（SI-SDR 11.9 dB），激发出刺耳高频金属滋滋声！切回“T-Mimi Mixed”立复 3.16 PESQ。`
-        : `Counterexample A Active (Vocoder Full INT4 Cliff — press Play to hear metallic buzz!): The vocoder is just ${sys.vocWeightSharePct.toFixed(1)}% of weights (+${streamGain} streams gained!), yet INT4 crashes PESQ 3.21 → 2.32 (11.9 dB SI-SDR) with harsh metallic Snake buzzing. Switch to T-Mimi Mixed to recover 3.16 PESQ!`;
+        ? `反例 A 激活（声码器全 INT4 断崖·请点左侧播放器听金属蜂鸣！）：声码器仅占权重 ${sys.vocWeightSharePct.toFixed(1)}%，强压 INT4 并发仅增 +${streamGain} 路，却令 T-Mimi PESQ 从 3.21 跌至 2.32（SI-SDR 12.4 dB），激发出刺耳高频金属滋滋声！切回“T-Mimi Mixed”立复 3.16 PESQ。`
+        : `Counterexample A Active (Vocoder Full INT4 Cliff — press Play to hear metallic buzz!): The vocoder is just ${sys.vocWeightSharePct.toFixed(1)}% of weights (+${streamGain} streams gained!), yet INT4 crashes PESQ 3.21 → 2.32 (12.4 dB SI-SDR) with harsh metallic Snake buzzing. Switch to T-Mimi Mixed to recover 3.16 PESQ!`;
     } else if (blindspot) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `LLM 词义盲点警告（arXiv:2609.26823）：LLM 压至 INT4 后翻译 ΔchrF 仍维持 +1.15，但副语言情感识别（SER）暴跌 -10.0 pp！情绪语音代理务必保持 FP8/INT8 或加跑副语言探针。`
-        : `LLM Lexical Blindspot Warning (arXiv:2609.26823): Quantizing the LLM to INT4 keeps translation ΔchrF stable (+1.15), yet Speech Emotion Recognition (SER) plunges -10.0 pp! Keep FP8/INT8 for expressive voice agents.`;
+        ? `LLM 词义盲点警告（arXiv:2609.26823v2 + E12-08 外推）：论文证实 6-bit 翻译 ΔchrF=-0.13 (CI 含零) 时 RAVDESS 情感已显著跌 -3.71 pp (p=0.0148)；激进压至 4-bit 外推下词义仅微降 (-0.65) 而情感可跌约 -10.0 pp！情绪语音代理务必保持 FP8/INT8 或加跑副语言探针。`
+        : `LLM Lexical Blindspot Warning (arXiv:2609.26823v2 + E12-08 extrap.): At 6 bits FLEURS ΔchrF is -0.13 (95% CI includes 0) while RAVDESS SER already drops -3.71 pp (p=0.0148); pushing to 4-bit extrap. barely shifts ΔchrF (-0.65) while SER plunges ~-10.0 pp! Keep FP8/INT8 for expressive voice agents.`;
     } else if (encBad) {
       box.className = "note-box alert";
       box.textContent = zh

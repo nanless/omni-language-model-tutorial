@@ -291,19 +291,21 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 
 Section 4.2 exposed single-stream trade-offs: sharing one softmax invites the speech tax, yet classical cascades (ASR $\to$ LLM $\to$ TTS) strip tone, sarcasm, and ambient cues at the discrete text interface.
 
-Production omni models converged on **Decoupled Thinker–Talker Dual Systems** with **3D Time-Aligned Multimodal RoPE (TMRoPE)**: splitting "brain" (Thinker) and "vocal tract" (Talker) across a dual-track continuous bridge preserves paralinguistics with zero speech tax, while a shared `40 ms` physical clock ends 1D audio-visual misalignment.
+Production omni models converged on **Decoupled Thinker–Talker Dual Systems** with **3D Time-Aligned Multimodal RoPE (TMRoPE)**: splitting "brain" (Thinker) and "vocal tract" (Talker) preserves paralinguistics with zero speech tax, while a shared physical clock (`40 ms` in Qwen2.5-Omni, `80 ms` in Qwen3-Omni) ends 1D audio-visual misalignment.
 
 <a name="sec-4-3-1"></a>
 
-### 4.3.1 Dual-Track Bridge (Hidden States + Text Tokens): Why Thinker–Talker Is Not a Cascade
+### 4.3.1 From Dual-Track Hidden Bridge to Direct Multimodal Conditioning: Why Thinker–Talker Is Not a Cascade
 
 Given time-aligned multimodal context $\mathbf{Z}_{\mathrm{omni}}$, Thinker ($\theta_T$) autoregressively reasons and generates text just like a standard multimodal LLM:
 
 $$\mathbf{h}_i^{\mathrm{think}} = \mathrm{Thinker}_{\theta_T}\!\left(\mathbf{Z}_{\mathrm{omni}},\, w_{<i}\right) \in \mathbb{R}^{d_T}, \qquad P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{<i}, \mathbf{Z}_{\mathrm{omni}}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{txt}} \mathbf{h}_i^{\mathrm{think}}\right)_{w_i} \tag{4-17}$$
 
-The decisive split from a cascade is the **dual-track bridge**: instead of sending only discrete word IDs $w_i$ to TTS, Thinker–Talker (Qwen2.5-Omni / Qwen3-Omni) streams both Thinker's **continuous hidden state $\mathbf{h}_i^{\mathrm{think}}$** and **text embedding $\mathbf{E}_{\mathrm{txt}}(w_i)$** into Talker, with **`stop_gradient`** insulating Thinker weights from speech gradients:
+The decisive split from a cascade is **sub-textual acoustic conditioning**, which evolved cleanly across three generations. **Qwen2.5-Omni** (`arXiv:2503.20215`) feeds both Thinker's top **continuous hidden state $\mathbf{h}_i^{\mathrm{think}}$** and **discrete text embedding $\mathbf{E}_{\mathrm{txt}}(w_i)$** into Talker (Eq. 4-18).
 
-$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$
+**Qwen3-Omni** (`arXiv:2509.17765` §2.1–2.3) **severs Talker's dependency on Thinker's top text hidden states**, feeding its MoE Talker **only discrete text tokens $w_i$ paired directly with bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$** to prevent reasoning noise from destabilizing articulation; **Qwen3.5-Omni** (`arXiv:2604.15804`) then unifies asynchronous $6.25\ \mathrm{Hz}$ ($160\ \mathrm{ms}$) speech synthesis via single-stream `ARIA`:
+
+$$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$
 
 In `E04-09`, two replies share identical wording `"Great job"` ($\mathbf{e}_{\mathrm{same}}$), yet sincere vs. sarcastic Thinker states $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ and $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$ sit distance $2.0$ apart. Setting $\alpha = 0$ (hard text cascade) collapses Talker separation to **`0.0`**, wiping out sarcasm; enabling the continuous bridge ($\alpha = 0.5$) preserves a crisp **`1.0`** affect separation!
 
@@ -311,12 +313,12 @@ In `E04-09`, two replies share identical wording `"Great job"` ($\mathbf{e}_{\ma
 
 $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{<t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,<q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$
 
-![Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture and dual-track hidden-state bridge](../figures_en/fig102_concept_thinker_talker_qwen3.png)
+![Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture with discrete text plus direct bottom multimodal conditioning](../figures_en/fig102_concept_thinker_talker_qwen3.png)
 
 **Three Steps to Read Figure 102**:
 
-1. **Follow the three left-hand front-ends**: ①a Audio enters **AuT (~0.6B)** ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Video enters **Qwen-ViT** (dynamic 3D patches), and ①c Text uses diagonal BPE coordinates; all three merge through ② `3D TMRoPE · 40 ms` into ③ **Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)**, which can emit text directly with zero speech tax.
-2. **Inspect the center dashed-and-solid dual-track bridge**: Upper dashed blue **`Text track E(w_i)`** locks spoken wording to reasoned output, while lower solid green **`Latent track h_i`** passes emotion and prosody across a **stop-gradient barrier** protecting Thinker.
+1. **Follow the three left-hand front-ends**: ①a Audio enters **AuT (~0.6B)** ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision upgrades to **SigLIP2-So400m (~543M)** dynamic-resolution patches (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② **interleaved TM-RoPE `[24, 20, 20]` · `80 ms`** (dropping fixed 2 s chunking) into ③ **Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)**, emitting pure text with zero speech tax.
+2. **Inspect Qwen3-Omni's decoupled bridge**: Upper dashed blue passes **only discrete text tokens $w_i$** from Thinker (severing Qwen2.5-Omni's top text hidden-state link), while lower solid green routes **bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$** directly into Talker for prosody and acoustic grounding.
 3. **Trace the right-hand speech pipeline**: ④ **Talker (3B-A0.3B MoE)** predicts `CB0` at $12.5\ \mathrm{Hz}$ $\to$ ⑤ **5L Light MTP (~80M)** fills `CB1..15` in 15 micro-steps ($2.2\ \mathrm{kbps}$) $\to$ ⑥ **Code2Wav (~200M causal conv)** upsamples $1{,}920\times$ with zero lookahead for `234 ms` TTFA at 24 kHz.
 
 Alongside progressively aligned **VITA-1.5** (`2501.01957`), **Ola** (`2502.04328`), and **OpenOmni** (`2501.04561`), open Thinker–Talker variants cluster into three patterns:
@@ -331,16 +333,16 @@ Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B
 
 <a name="sec-4-3-2"></a>
 
-### 4.3.2 3D Time-Aligned Multimodal RoPE (TMRoPE) and 40 ms Audio-Video Chunk Interleaving
+### 4.3.2 3D Time-Aligned Multimodal RoPE (TMRoPE): From Qwen2.5 `40 ms` to Qwen3 `80 ms` Interleaved Clocks
 
 When Thinker ingests text, audio, and video together, standard 1D RoPE hits a **physical time-misalignment wall**.
 
-#### 1. Physical Intuition and 4-Second Hand Example (`E04-11`)
+#### 1. Physical Intuition and 4-Second Hand Example (`E04-11`, Qwen2.5-Omni `40 ms` Baseline)
 
-Standard 1D RoPE rotates strictly by sequence index $m = 0, 1, 2, \dots$. Yet $2\ \mathrm{s}$ of $25\ \mathrm{Hz}$ audio takes only $50$ tokens, while $2\ \mathrm{fps}$, $16\times 16$ video takes $4 \times 256 = 1{,}024$ tokens! In a $4\ \mathrm{s}$ clip split into two $2\ \mathrm{s}$ chunks (1,024 video followed by 50 audio per chunk), check wall-clock instant $t_{\mathrm{c}} = 1.0\ \mathrm{s}$:
+Standard 1D RoPE rotates strictly by sequence index $m = 0, 1, 2, \dots$. Yet $2\ \mathrm{s}$ of $25\ \mathrm{Hz}$ audio takes only $50$ tokens, while $2\ \mathrm{fps}$, $16\times 16$ video takes $4 \times 256 = 1{,}024$ tokens! In Qwen2.5-Omni's $4\ \mathrm{s}$ stream split into two $2\ \mathrm{s}$ chunks (1,024 video followed by 50 audio per chunk), check wall-clock instant $t_{\mathrm{c}} = 1.0\ \mathrm{s}$:
 
 - **1D RoPE view**: Video frame 2's top-left patch lands at index **`#512`**, while co-occurring audio token 25 lands at **`#1049`** ($1024 + 25$)—ripping simultaneous sight and sound **`537` tokens apart** (`1,024` apart at $t_{\mathrm{c}} = 0$)!
-- **3D TMRoPE view** (Qwen2.5-Omni `2503.20215`, extending Qwen2-VL M-RoPE `2409.12191`): Locks time onto a **`40 ms` physical clock** $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$. At $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, both video and audio get **`p_t = 25`**, collapsing relative temporal skew to **`25 - 25 = 0`**!
+- **3D TMRoPE evolution**: **Qwen2.5-Omni** (`2503.20215`, contiguous `[16, 24, 24]`) locks time onto a **`40 ms` clock** $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ (`p_t = 25` for both at $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, skew `0`); **Qwen3-Omni** (`2509.17765` §2.2) upgrades to **frequency-interleaved `[24, 20, 20]`** at **`80 ms` per temporal unit** (matching $12.5\ \mathrm{Hz}$ AuT 1:1 without fixed $2\ \mathrm{s}$ chunks); and **Qwen3.5-Omni** (`2604.15804`) steps down to $6.25\ \mathrm{Hz}$ (**`160 ms`**).
 
 #### 2. Tiny 4D Rotation Check and `[16, 24, 24]` Split Derivation
 
@@ -371,15 +373,15 @@ $$\begin{aligned}
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}\!\left(p_{k,a} - p_{q,a}\right) \mathbf{k}^{(a)}
 \end{aligned} \tag{4-22}$$
 
-Under broadcast standards **ITU-R BT.1359-1 / EBU R37** (with audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$, tight close-up lip-sync window $[-60, +40]\ \mathrm{ms}$; Chapters 8 and 17), a `40 ms` tick sits right on the strict $+40\ \mathrm{ms}$ audio-lead boundary. Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to drag the 40 ms clock live and compare 1D vs. 3D alignment!
+Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (tight close-up lip-sync window $[-60, +40]\ \mathrm{ms}$ with audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 17), Qwen2.5-Omni's `40 ms` baseline tick matches the $+40\ \mathrm{ms}$ bound while Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
 
-![Figure 21: Four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum](../figures_en/fig21_ch04_tmrope_40ms_timeline.png)
+![Figure 21: Qwen2.5-Omni baseline four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum](../figures_en/fig21_ch04_tmrope_40ms_timeline.png)
 
-**Three Steps to Read Figure 21**:
+**Three Steps to Read Figure 21 (Qwen2.5-Omni `40 ms` Baseline vs. Qwen3 `80 ms`)**:
 
-1. **Trace all four tracks on the shared `40 ms` clock in panel (a)**: $p_t \in [0, 100)$ spans $0\sim 4.0\ \mathrm{s}$ across two $2\ \mathrm{s}$ interleaved chunks. Whether audio runs at $25\ \mathrm{Hz}$ ($\Delta p_t = 1$) or Qwen3's $12.5\ \mathrm{Hz}$ AuT ($\Delta p_t = 2$), tokens on the same red dashed vertical line share the exact physical tick of $2\ \mathrm{fps}$ video `(p_t, r, c)`.
-2. **Inspect the log wavelength curve in panel (b)**: Across all 64 pairs, the first 16 pairs (red, time $T$) have the shortest wavelength and **highest frequency** for millisecond lip-sync, while pairs 16–63 (blue/green, spatial $H, W$) span progressively longer wavelengths for 2D patch grids.
-3. **Pair with Figure 103(b)'s bottom strip**: Figure 21(a) displays aligned 40 ms ticks, while Figure 103(b) directly contrasts $t = 1.0\ \mathrm{s}$ under 1D indexing (`#512` vs. `#1049`, `537`-token gap) against 40 ms TMRoPE ($\Delta p_t = 0$).
+1. **Trace all four tracks on the `40 ms` baseline clock in panel (a)**: $p_t \in [0, 100)$ spans $0\sim 4.0\ \mathrm{s}$ across Qwen2.5-Omni's two $2\ \mathrm{s}$ chunks, stepping $25\ \mathrm{Hz}$ audio by $\Delta p_t = 1$ and $12.5\ \mathrm{Hz}$ reference audio by $\Delta p_t = 2$ (simplifying to $\Delta p_t = 1$ without $2\ \mathrm{s}$ chunks under Qwen3-Omni's native `80 ms` clock).
+2. **Inspect the log wavelength curve in panel (b)**: In Qwen2.5-Omni's contiguous `[16, 24, 24]` split, the first 16 pairs (red, time $T$) claim the highest frequencies while pairs 16–63 cover spatial $H, W$; Qwen3-Omni interleaves `[24, 20, 20]` across all frequencies so time gains long-context extrapolation too.
+3. **Pair with Figure 103(b)'s bottom strip**: Figure 21(a) displays aligned 40 ms ticks, while Figure 103(b) contrasts $t = 1.0\ \mathrm{s}$ under 1D indexing (`#512` vs. `#1049`, `537`-token gap) against physical-clock alignment ($\Delta p_t = 0$).
 
 ![Figure 103: 3D TMRoPE coordinate cube, 2-second chunk interleaving protocol, and 1D sequence-index misalignment contrast](../figures_en/fig103_concept_tmrope_3d_cube.png)
 
@@ -475,9 +477,9 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 |---|---|---|---|---|
 | **Weights / License** | 7B Apache-2.0 / 3B NC | Open (Apache-2.0) | Closed API (public report) | Closed API (open Harness) |
 | **Parameter Scale** | 7B dense (~11B bundle) | 30.5B-A3.3B (~35.3B full) | Hundreds-of-B MoE (undisclosed) | ~125B / 6B active layout |
-| **Audio Front-End** | Whisper-v3 (25 Hz) | AuT 0.6B (12.5 Hz) | AuT + multi-cb (>10 hr) | Native multi-ch spatial AV |
-| **Backbone Attention** | Full GQA + TMRoPE | Full GQA MoE + TMRoPE | **3:1 DeltaNet + GQA** | Sparse MoE (native **1M**) |
-| **Vocoder & Alignment** | Sliding DiT + BigVGAN | 5L MTP + **Code2Wav** | Hybrid Talker + **ARIA** | Low-latency + agentic plan |
+| **AV Front-Ends** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **SigLIP2(543M)** | 4×Conv2D **6.25 Hz(160ms)** | Native multi-ch spatial AV |
+| **Backbone & Clock** | Full GQA · 40ms `[16,24,24]` | MoE · **80ms interl. `[24,20,20]`** | **3:1 DeltaNet + GQA** | Sparse MoE (native **1M**) |
+| **Bridge & Vocoder** | Hidden+text $\to$ DiT+BigVGAN | **Text+MM only** $\to$ **Code2Wav** | Single-stream **ARIA** | Low-latency + agentic plan |
 | **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 11) | GSPO-family RL | Multimodal agentic RL |
 
 <a name="sec-4-4-3"></a>
@@ -567,7 +569,7 @@ Organized across **compact edge, cloud sparse MoE, and vision-only control**, th
 
 | Model Family (Track) | License | Total / Active Params | Key Architectural Highlight | Output Modalities |
 |---|---|---|---|---|
-| **Gemma 4** (Edge) | Apache-2.0 | `E2B/E4B/12B` audio-only | Elastic MatFormer; `26B-A4B/31B` have no audio | Text (tunable thinking) |
+| **Gemma 4** (Edge) | Apache-2.0 | `E2B/E4B/12B` audio-enabled (tri-modal) | Elastic MatFormer (12B encoder-free, $\le 30\ \mathrm{s}$ clips); `26B-A4B/31B` have no audio | Text (tunable thinking) |
 | **Phi-4-Multimodal** (Edge) | MIT | ~5.6B (128K) | Frozen trunk + MoLoRA + 12.5 Hz encoder | Text |
 | **LFM2 / 2.5 / 3-Audio** (Edge) | LFM Open (rev. cap) | 1.5B / 2B | Hybrid gated-short-conv + GQA; in-house codec | Text + speech |
 | **Fun-Audio-Chat** (Mid/Large) | Apache-2.0 | 8B / 30B-A3B | Dual-resolution speech + Core-Cocktail mix | Text + streaming speech |
@@ -635,7 +637,7 @@ Before reading the dual-panel landscape below, note what each benchmark tests (f
 
 **Three Steps to Read Figure 24** (both panels follow **`↗ Upper-right is better`**):
 
-1. **Read panel (a) `MMAU × VoiceBench` (audio comprehension & spoken chat)**: Closed `Qwen3.5-Omni-Plus` leads top-right, trailed by `Gemini 3.1 Pro` and `Qwen3.5-Omni-Flash`. In the middle, the green **open ring** prevents occlusion where open-weight **`Qwen3-Omni-30B-Think`** overlaps closed **`Gemini 2.5 Pro`**—proving open weights now approach the closed audio-only frontier!
+1. **Read panel (a) `MMAU × VoiceBench` (audio comprehension & spoken chat)**: Closed `Qwen3.5-Omni-Plus` leads top-right, trailed by `Gemini 3.1 Pro` and `Qwen3.5-Omni-Flash`. Open-weight **`Qwen3-Omni-30B-Think`** reaches `88.8` on `VoiceBench`—nearly matching closed **`Gemini 2.5 Pro`** (`89.6`)—while trading off direct `MMAU` perception from `Instruct` (`77.5%`) to `Think` (`75.4%`; `77.6% / 89.5` belong to closed `Qwen3-Omni-Flash`).
 2. **Read panel (b) `WorldSense × Daily-Omni` (synchronized AV alignment)**: The upper-right frontier connects `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro`. Compact 9B open `MiniCPM-o 4.5` impresses past `80%` on `Daily-Omni`, yet open weights overall still trail top closed APIs on fine AV temporal alignment.
 3. **Draw the selection takeaway**: For voice comprehension and spoken dialogue, self-hosted open weights (`Qwen3-Omni` / `MiniCPM-o 4.5`) already deliver outstanding ROI; for complex real-time AV spatiotemporal reasoning, frontier closed APIs retain a generational lead.
 
@@ -654,7 +656,7 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 | **On-device offline omni** | VRAM $<12\ \mathrm{GiB}$, commercial open, speech out | **MiniCPM-o 4.5** (Apache-2.0, 9B) | Avoid research-only Qwen2.5-Omni-3B |
 | **Private low-latency voice** | 80 GiB GPU, TTFA $<250\ \mathrm{ms}$, commercial open | **Qwen3-Omni-30B-A3B** (Apache-2.0) | Full 35.3B bundle (70+ GiB) needs FP8 or 2 GPUs |
 | **Multi-hour AV QA (>2 h)** | Continuous audio $\ge 10\ \mathrm{h}$, 256K–1M | **Qwen3.5 / 3.8-Omni API** or pruning | Qwen3.5/3.8 are closed APIs with no public weights |
-| **On-device audio-to-text** | VRAM $<8\ \mathrm{GiB}$, text/tools only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Gemma 4 26B/31B and Llama 4 lack native audio |
+| **On-device short-clip audio-to-text** | VRAM $<8\ \mathrm{GiB}$, clip $\le 30\ \mathrm{s}$, text/tools only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Gemma 4 caps clips at 30 s; 26B/31B and Llama 4 lack audio |
 
 <a name="sec-4-5-3"></a>
 
@@ -1232,8 +1234,8 @@ Enforcing $(N_{\mathrm{sp}} + 1)/N_{\mathrm{txt}} \le R_{\mathrm{global}}$ step 
 |---|---:|---:|---:|:---:|:---:|
 | **MiniCPM-o-4.5** | $10.5$ | $320$ | $0.50$ | Yes | Yes |
 | **Qwen3-Omni-30B-A3B** | $64.0$ | $234$ | $0.67$ | Yes | Yes |
-| **Qwen3.5-Omni-API** | $0.0$ (cloud) | $350$ | $10.00$ | No (closed) | Yes |
-| **Gemma-4-E4B** | $6.5$ | $200$ | $0.50$ | Yes | No |
+| **Qwen3.5-Omni-Flash-API** | $0.0$ (cloud) | $235$ | $10.00$ | No (closed) | Yes |
+| **Gemma-4-E4B** | $6.5$ | $200$ | $0.0083$ | Yes | No |
 | **Qwen2.5-Omni-3B** | $7.5$ | $650$ | $0.50$ | No (research) | Yes |
 
 Four target profiles:
@@ -1241,7 +1243,7 @@ Four target profiles:
 - **Profile 1 (Edge laptop)**: VRAM $\le 12\ \mathrm{GiB}$, TTFA $\le 500\ \mathrm{ms}$, audio $\ge 0.1\ \mathrm{h}$, commercial open weights, speech output;
 - **Profile 2 (Single-GPU self-host)**: VRAM $\le 80\ \mathrm{GiB}$, TTFA $\le 250\ \mathrm{ms}$, audio $\ge 0.5\ \mathrm{h}$, commercial open weights, speech output;
 - **Profile 3 (10-hour analysis)**: Cloud API permitted, TTFA $\le 1000\ \mathrm{ms}$, audio $\ge 10\ \mathrm{h}$, speech output;
-- **Profile 4 (Edge transcription)**: VRAM $\le 8\ \mathrm{GiB}$, TTFA $\le 400\ \mathrm{ms}$, audio $\ge 0.1\ \mathrm{h}$, commercial open weights, text output only.
+- **Profile 4 (Edge short-command audio-to-text)**: VRAM $\le 8\ \mathrm{GiB}$, TTFA $\le 400\ \mathrm{ms}$, clip $\ge 0.005\ \mathrm{h}$ ($18\ \mathrm{s}$), commercial open weights, text output only.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1258,8 +1260,8 @@ Intersecting all five constraints leaves one exact match per profile:
 
 - **Edge laptop (12 GiB)**: **MiniCPM-o-4.5** ($10.5\ \mathrm{GiB}, 320\ \mathrm{ms}$); `Qwen2.5-Omni-3B` is double-vetoed by $650\ \mathrm{ms}$ TTFA and non-commercial license.
 - **Single-GPU low-latency**: **Qwen3-Omni-30B-A3B** ($64\ \mathrm{GiB}, 234\ \mathrm{ms}, 0.67\ \mathrm{h}$).
-- **10-hour analysis**: **Qwen3.5-Omni-API**, the sole candidate reaching $10.0\ \mathrm{h}$.
-- **Edge audio-to-text**: **Gemma-4-E4B** ($6.5\ \mathrm{GiB}, 200\ \mathrm{ms}$).
+- **10-hour analysis**: **Qwen3.5-Omni-Flash-API** ($235\ \mathrm{ms}$ TTFA), the sole candidate reaching $10.0\ \mathrm{h}$.
+- **Edge short-command audio-to-text**: **Gemma-4-E4B** ($6.5\ \mathrm{GiB}, 200\ \mathrm{ms}$, $30\ \mathrm{s} \approx 0.0083\ \mathrm{h}$ clip ceiling).
 
 **Engineering takeaway**: Real-world omni selection is a hard-constraint intersection, not a leaderboard sort—licensing and tail-latency caps frequently disqualify nominally compact checkpoints.
 

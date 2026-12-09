@@ -96,7 +96,8 @@ def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
 
     # Layer 3: Backbone / KV / TMRoPE
     av_skew_ms = float(telemetry.get("av_skew_ms", 0.0))
-    # Asymmetric ITU-R BT.1359 / EBU R37 tight close-up window: [-60 ms audio lag, +40 ms audio lead]
+    # Asymmetric EBU R37 tight close-up lip-sync window [-60 ms audio lag, +40 ms audio lead]
+    # (ITU-R BT.1359-1 general detectability threshold is [-125 ms, +45 ms]; positive = audio leads video).
     if av_skew_ms > 40.0 or av_skew_ms < -60.0:
         excess_ms = (av_skew_ms - 40.0) if av_skew_ms > 40.0 else (-60.0 - av_skew_ms)
         sev = excess_ms * 1.2 + 36.0
@@ -104,8 +105,8 @@ def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
             sev,
             "L3_BACKBONE_KV_TMROPE",
             "TMROPE_MULTICLOCK_DRIFT",
-            "Verify 40 ms shared wall-clock temporal IDs across audio ticks, video fps, and Delay-Pattern offset",
-            "Re-anchor audio/video rotary IDs to unified wall-clock tick and enforce ITU-R BT.1359 [-60, +40] ms window",
+            "Verify 40/80 ms shared wall-clock temporal IDs across audio ticks, video fps, and Delay-Pattern offset",
+            "Re-anchor audio/video rotary IDs to unified wall-clock tick and enforce EBU R37 [-60, +40] ms window (ITU-R BT.1359-1 [-125, +45] ms)",
         ))
     kv_ratio = float(telemetry.get("kv_vram_gib", 4.0)) / max(float(telemetry.get("gpu_vram_gib", 24.0)), 1.0)
     if kv_ratio > 0.85 or bool(telemetry.get("rope_shift_bug", False)):
@@ -413,7 +414,7 @@ def e20_05_delay_tmrope_av_sync_budget() -> dict[str, Any]:
     correct_tick_ms = np.round(true_ms / 40.0) * 40.0  # shape: (10,)
     drift_bug_ms = float(np.max(np.abs(true_ms - wrong_tick_ms)))
     drift_ok_ms = float(np.max(np.abs(true_ms - correct_tick_ms)))
-    # ITU-R BT.1359 lip-sync bound: [-60, +40] ms
+    # EBU R37 tight lip-sync bound: [-60, +40] ms (ITU-R BT.1359-1 [-125, +45] ms)
     diag = diagnose_voice_fault({"av_skew_ms": drift_bug_ms})
 
     return {
@@ -644,7 +645,7 @@ def e20_11_hetero_quant_h100_concurrency() -> dict[str, Any]:
     h_sens = np.array([1.0, 20.0, 2000.0])  # shape: (3,) [LLM, Encoder, VocoderTail]
     loss_uniform_int4 = float(np.sum(h_sens * (4.0 ** (-np.array([4.0, 4.0, 4.0])))))
     loss_hetero_4_8_16 = float(np.sum(h_sens * (4.0 ** (-np.array([4.0, 8.0, 16.0])))))
-    diag = diagnose_voice_fault({"ser_drop_pp": 3.91, "wer_delta_pp": -0.3})
+    diag = diagnose_voice_fault({"ser_drop_pp": 3.71, "wer_delta_pp": -0.13})
 
     return {
         "id": "E20-11",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>附录 C · 关卡 3 进阶数学工具箱（按需查阅） · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1066,12 +1066,15 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <p>在十亿至百亿参数级全模态模型中，显式构造 $N_\ell \times N_\ell$ 海森矩阵完全不可行。工程上采用 <strong>Hutchinson 随机迹估计定理</strong>：抽取各分量独立取 $\pm 1$（Rademacher 分布）的随机探针向量 $\mathbf{v} \in \{-1, +1\}^{N_\ell}$，其外积期望满足 $\mathbb{E}[\mathbf{v}\mathbf{v}^\top] = \mathbf{I}_{N_\ell}$。</p>
 <p>借助自动微分，仅需一次额外反向传播即可直接算出海森向量积 $\mathbf{H}_\ell\mathbf{v} = \nabla_{\mathbf{w}_\ell}(\mathbf{v}^\top \nabla_{\mathbf{w}_\ell}\mathcal{L})$，从而以 $O(N_\ell)$ 线性开销无偏估计海森矩阵迹：</p>
 <p id="eq-21-55" class="equation-anchor">$$\mathbb{E}_{\mathbf{v}}\!\left[\mathbf{v}^\top \mathbf{H}_\ell \mathbf{v}\right] = \operatorname{Tr}\!\left(\mathbf{H}_\ell\,\mathbb{E}[\mathbf{v}\mathbf{v}^\top]\right) = \operatorname{Tr}(\mathbf{H}_\ell) \tag{21-55}$$</p>
+<p>工程实现中切忌混淆两类二阶量化路线：<strong>HAWQ-V2</strong>（Dong 等，<code>arXiv:1911.03852</code>）用<a class="eq-ref" href="#eq-21-55">式 (21-55)</a> 的平均正向海森迹 $\operatorname{Tr}(\mathbf{H}_\ell)/N_\ell$ 评估<strong>跨层</strong>灵敏度，为混合精度位宽分配提供依据（§21.6.3）。</p>
+<p>相反，<strong>GPTQ / OBS</strong>（Frantar 等，<code>arXiv:2210.17323</code>）在<strong>层内</strong>求经验海森 $\mathbf{H}_F = 2\mathbf{X}_\ell\mathbf{X}_\ell^\top$ 的逆对角元 $[\mathbf{H}_F^{-1}]_{qq}$，按 $\delta\mathbf{w} = -\frac{w_q - \mathrm{quant}(w_q)}{[\mathbf{H}_F^{-1}]_{qq}}(\mathbf{H}_F^{-1})_{:,q}$ 逐列补偿余下权重。</p>
 <h3 id="sec-21-6-2">21.6.2 重尾离群峰度 $\kappa$ 放大步长平方与 SQNR 坍塌机理</h3>
 <p>即便两层海森迹相近，编码器的高频擦音激活与声码器的 <code>Snake</code> 周期激活在 4-bit 量化下仍远比近似高斯的 LLM 权重脆弱。根源在于均匀量化步长由区间全宽 $R_\ell = 2 x_{\max,\ell}$ 决定：</p>
 <p id="eq-21-56" class="equation-anchor">$$\Delta_\ell(B_\ell) = \frac{R_\ell}{2^{B_\ell} - 1} \approx R_\ell\, 2^{-B_\ell} \quad\Longrightarrow\quad \Delta_\ell^2 \approx R_\ell^2 \cdot 4^{-B_\ell} \tag{21-56}$$</p>
 <p>在相同方差 $\sigma^2 = 1$ 下，分布<strong>峰度</strong> $\kappa = \mathbb{E}[x^4]/\sigma^4 \gg 3$（标准高斯基准为 $3$）越大，样本极值 $x_{\max}$ 越容易被少数离群通道拉远，迫使整组量化步长成倍放宽，从而让 99% 的正常幅值被迫挤在极少数粗糙台阶内。</p>
 <p>为保证四阶与高阶矩严格有限且解析可核验，<code>verify_gate3.py</code> 采用等方差二分量高斯尺度混合模型 $(1-p)\mathcal{N}(0,1) + p\mathcal{N}(0,s^2)$（$p=0.02, s=7.0$，$N=50{,}000$，固定种子 <code>2026</code>）刻画重尾离群激活，其闭式理论峰度为 $\kappa = 3\frac{(1-p) + p s^4}{((1-p) + p s^2)^2} = \mathbf{38.27}$。</p>
-<p>在同等对称 4-bit 量化下，标准高斯分布（实测峰度 <strong><code>2.98</code></strong>）维持 <strong><code>15.55 dB</code></strong> SQNR，而重尾离群激活（实测峰度 <strong><code>34.14</code></strong>）的 SQNR 断崖下跌 <strong><code>11.04 dB</code></strong> 至 <strong><code>4.51 dB</code></strong>。横跨 <code>2～8 bit</code> 的 SQNR 跌落依次为 <code>-0.03, 5.62, 11.04, 11.82, 11.79, 11.81, 11.83 dB</code>，定量解释了为何第 12 章要求对编码器与声码器施加小分组缩窄 $R_\ell$、通道平滑或保留更高位宽。</p>
+<p>采用与<a class="eq-ref" href="#eq-21-56">式 (21-56)</a> 对齐的满 $2^B$ 电平带零点补码量化，即整数网格 $[-2^{B-1}, 2^{B-1}-1]$、步长 $\Delta = 2x_{\max}/(2^B-1)$，确保 2-bit 具备完整 4 电平。在 4-bit 下，标准高斯样本（实测峰度 <strong><code>2.98</code></strong>）维持约 <strong><code>16.1 dB</code></strong> SQNR，而重尾离群激活（实测峰度 <strong><code>34.14</code></strong>）骤降超 <strong><code>11 dB</code></strong> 至约 <strong><code>4.8 dB</code></strong>。</p>
+<p>横跨 <code>2～8 bit</code>，重尾 SQNR 惩罚全程严格为正，并随位宽单调收敛至高分辨率渐近上限 $20\log_{10}(x_{\max,\mathrm{heavy}}/x_{\max,\mathrm{gauss}}) \approx 11.8\ \mathrm{dB}$，定量解释了为何第 12 章要求对编码器与声码器施加小分组缩窄 $R_\ell$、通道平滑或保留更高位宽。</p>
 <h3 id="sec-21-6-3">21.6.3 闭式 KKT 最优跨子系统异构位宽分配定理</h3>
 <p>把<a class="eq-ref" href="#eq-21-56">式 (21-56)</a> 代入<a class="eq-ref" href="#eq-21-54">式 (21-54)</a>，定义子系统总灵敏度系数 $c_\ell = \frac{1}{24}\operatorname{Tr}(\mathbf{H}_\ell) R_\ell^2 > 0$ 与单位参数灵敏度 $\rho_\ell = c_\ell / N_\ell > 0$。在平均位宽预算 $\bar{B}$ 与总参数量 $N_{\mathrm{tot}} = \sum_{\ell=1}^L N_\ell$ 的总比特上限 $N_{\mathrm{tot}}\bar{B}$ 约束下，求解严格凸优化问题：</p>
 <p id="eq-21-57" class="equation-anchor">$$\min_{\{B_\ell\}} \sum_{\ell=1}^{L} c_\ell\, 4^{-B_\ell} \qquad \text{s.t.}\quad \sum_{\ell=1}^{L} N_\ell B_\ell \le N_{\mathrm{tot}}\,\bar{B} \tag{21-57}$$</p>
@@ -1210,8 +1213,8 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </tr>
 <tr>
 <td><strong>§21.6</strong></td>
-<td>二阶海森迹微扰、Hutchinson 估迹、离群峰度与 KKT 最优分配</td>
-<td>海森迹相对误差 <code>0.161%</code>；重尾激活（$\kappa=34.14$）4-bit 跌 <code>-11.04 dB</code>；KKT 分配 <code>[5.89, 7.89, 11.89]</code> 降损 <code>20.42×</code></td>
+<td>二阶海森迹微扰、HAWQ-V2/GPTQ、离群峰度与 KKT 最优分配</td>
+<td>海森迹相对误差 <code>0.161%</code>；满 $2^B$ 电平重尾（$\kappa=34.14$）4-bit 跌 <code>&gt;11 dB</code>（2–8 bit 全正）；KKT <code>[5.89, 7.89, 11.89]</code> 降损 <code>20.42×</code></td>
 <td>Ch 12（异构量化与 <code>T-Mimi</code>）</td>
 </tr>
 </tbody>
@@ -1270,7 +1273,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="章节翻页"><a href="20_appendix-guide.html">← 附录 B · 学习路线、领域地图、六级排障树与综合实战</a><span></span></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

@@ -317,8 +317,8 @@ def make_fig104_concept_llm_asr_pipeline() -> Path:
     # Stage ②: Audio Encoder
     draw_header_card(ax, 2.82, 1.66, 2.30, 3.24, "② 连续语音编码器", ec=PALETTE["blue"], fc=TINTS["blue"], title_fs=8.3)
     draw_box(ax, 2.96, 3.38, 2.02, 0.92,
-             "• Whisper / SenseVoice\n• FastConformer\n• Qwen3 AuT (0.65B)",
-             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.6, ha="left", pad_x=0.10, zorder=4)
+             "• Whisper / SenseVoice\n• FastConformer (50 Hz)\n(Qwen3-ASR AuT: 8× → 12.5 Hz)",
+             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.3, ha="left", pad_x=0.09, zorder=4)
     ax.text(3.97, 3.12, "卷积降采样 2× (50 Hz)", ha="center", va="center", fontsize=7.6, color=PALETTE["blue"], zorder=5)
     draw_frame_strip(ax, 3.00, 2.64, 1.94, 0.28, 8, "#C7DCF0", PALETTE["blue"], gap=0.03, zorder=5)
     draw_box(ax, 2.96, 1.82, 2.02, 0.64, "[B, 250, 1280]\n冻结或低 lr 微调",
@@ -328,8 +328,8 @@ def make_fig104_concept_llm_asr_pipeline() -> Path:
     draw_header_card(ax, 5.48, 1.66, 2.50, 3.24, "③ 降采样适配器", ec=PALETTE["teal"], fc=TINTS["teal"], title_fs=8.3)
     draw_box(ax, 5.62, 3.74, 2.22, 0.56, "A. Linear 帧拼接 + MLP",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.7, zorder=4)
-    draw_box(ax, 5.62, 3.08, 2.22, 0.56, "B. Window Q-Former (64Q)",
-             fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.7, zorder=4)
+    draw_box(ax, 5.62, 3.08, 2.22, 0.56, "B. Window Q-Former (0.33s×1Q)",
+             fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.5, zorder=4)
     draw_box(ax, 5.62, 2.42, 2.22, 0.56, "C. 2层 Transformer 适配器",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.7, zorder=4)
     draw_frame_strip(ax, 5.64, 1.90, 1.02, 0.28, 4, "#BCE2D9", PALETTE["teal"], gap=0.04, zorder=5)
@@ -1642,8 +1642,8 @@ def make_fig115_concept_sam_audio_dual_stem() -> Path:
     )
     draw_box(
         ax, 0.34, 2.80, 2.46, 0.88,
-        "视觉掩码 (Visual)\nSAM 2 → c_vis (25 Hz)",
-        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, fontsize=7.5, rounding=0.07, zorder=4,
+        "视觉掩码 (Visual)\nSAM 2 → PE → c_vis (25 Hz)",
+        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.05, fontsize=7.3, rounding=0.07, zorder=4,
     )
     draw_box(
         ax, 0.34, 1.76, 2.46, 0.88,
@@ -1694,7 +1694,7 @@ def make_fig115_concept_sam_audio_dual_stem() -> Path:
     # DiT Evolution Box (3 concise lines!)
     draw_box(
         ax, 3.60, 1.66, 4.94, 1.24,
-        "12 / 16 / 22 层 DiT（16 步 Midpoint ODE + CFG）\n"
+        "12 / 16 / 22 层 DiT（16 步 Midpoint ODE，无 CFG，32 NFE）\n"
         "• T5 文本经每层 Cross-Attention 注入\n"
         "• 训练期早中层挂接 AED 辅助对齐损失",
         fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=7.6, ha="left", pad_x=0.14, rounding=0.08, zorder=4,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -762,7 +762,7 @@ window.MathJax = {
 <ul>
 <li><strong>GLM-4-Voice</strong>（<code>arXiv:2412.02612</code>）：$12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$，得 $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM（$256{,}000\ \mathrm{bps}$）压缩 <strong>$1{,}462.86\times$</strong>。</li>
 <li><strong>Single-Codec</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$，得 $R = \mathbf{304.6875\ \mathrm{bps}}$。</li>
-<li><strong>NeuCodec</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。</li>
+<li><strong>NeuCodec</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：固定 $16\ \mathrm{kHz}$ 输入（$24\ \mathrm{kHz}$ 解码），$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$（8D FSQ <code>[4]*8</code>，底层小端序基），得 $R = \mathbf{800.0\ \mathrm{bps}}$，相对 16 kHz 16-bit PCM 压缩 <strong>$320.0\times$</strong>。</li>
 <li><strong>Mimi</strong>（<code>arXiv:2410.00037</code>）：$12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$，得 $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$，相对 24 kHz 16-bit PCM（$384{,}000\ \mathrm{bps}$）压缩 <strong>$349.09\times$</strong>。</li>
 <li><strong>EnCodec 24 kHz</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 <strong>$64.0\times$</strong>。</li>
 <li><strong>Step-Audio 双流</strong>（<code>arXiv:2502.11946</code>）：16.7 Hz 语言学流（linguistic，$V = 1{,}024$，10 bit）与 25 Hz 语义流（semantic，$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。</li>
@@ -1327,9 +1327,9 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <summary>✅ 参考答案（点击展开）</summary>
 <p>逐项将每帧比特数 $\sum_q \log_2 V_q$ 乘以帧率 $f_r$：</p>
 <ul>
-<li><strong>单流与双流低码率编码器</strong>：GLM-4-Voice 为 $12.5 \times 14 = 175.0\ \mathrm{bps}$；Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；NeuCodec 为 $50 \times 16 = 800.0\ \mathrm{bps}$；Step-Audio 双流相加得 $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$。</li>
+<li><strong>单流与双流低码率编码器</strong>：GLM-4-Voice 为 $12.5 \times 14 = 175.0\ \mathrm{bps}$；Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；NeuCodec（$16\ \mathrm{kHz}$ 输入，$24\ \mathrm{kHz}$ 解码，小端序 <code>[4]*8</code>）为 $50 \times 16 = 800.0\ \mathrm{bps}$；Step-Audio 双流相加得 $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$。</li>
 <li><strong>8 码本多流编解码器</strong>：Mimi 为 $12.5 \times 8 \times 11 = 1{,}100.0\ \mathrm{bps}$（$1.1\ \mathrm{kbps}$）；EnCodec 为 $75 \times 8 \times 10 = 6{,}000.0\ \mathrm{bps}$（$6.0\ \mathrm{kbps}$）。</li>
-<li><strong>相对原始 PCM 的压缩比</strong>：$24\ \mathrm{kHz}$ 16-bit PCM 码率为 $384{,}000\ \mathrm{bps}$，Mimi 压缩比为 $384{,}000 / 1{,}100.0 \approx 349.09\times$；$16\ \mathrm{kHz}$ 16-bit PCM 码率为 $256{,}000\ \mathrm{bps}$，GLM-4-Voice 压缩比高达 $256{,}000 / 175.0 \approx 1{,}462.86\times$。</li>
+<li><strong>相对原始 PCM 的压缩比</strong>：$24\ \mathrm{kHz}$ 16-bit PCM 码率为 $384{,}000\ \mathrm{bps}$，Mimi 压缩比为 $384{,}000 / 1{,}100.0 \approx 349.09\times$；$16\ \mathrm{kHz}$ 16-bit PCM 码率为 $256{,}000\ \mathrm{bps}$，NeuCodec 压缩比为 $256{,}000 / 800.0 = \mathbf{320.0\times}$，GLM-4-Voice 高达 $256{,}000 / 175.0 \approx 1{,}462.86\times$。</li>
 </ul>
 <p><strong>物理启示</strong>：高倍压缩之所以仍可保留可懂语音，在于神经编解码器用解码侧先验吸收了声道冗余，但当比特率低至数百 $\mathrm{bps}$ 时，非语音音色与背景声学细节会被显著滤除。</p>
 </details>
@@ -1489,7 +1489,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

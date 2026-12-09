@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1253,7 +1253,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Step 4 (Paired Visual Guide — Temperature Trade-Off <a class="fig-ref" href="#fig-57">Figure 57</a> + Skip-Vocoder Speedup <a class="fig-ref" href="#fig-57b">Figure 57b</a>)</strong>:</p>
+<p><strong>Step 4 (Paired Visual Guide — Temperature Trade-Off <a class="fig-ref" href="#fig-57">Figure 57</a> + Vocoder-Synthesis-Free Schematic <a class="fig-ref" href="#fig-57b">Figure 57b</a>)</strong>:</p>
 <figure id="fig-57" class="book-figure"><a class="figure-original" href="../figures_en/fig57_ch11_diffro_gumbel_temp.png" title="Open full-size figure"><img alt="Figure 57 DiffRO straight-through Gumbel-Softmax temperature sweep comparing gradient bias, variance reduction, and REINFORCE" src="../figures_en/fig57_ch11_diffro_gumbel_temp.png" /></a><figcaption>Figure 57 DiffRO straight-through Gumbel-Softmax temperature sweep comparing gradient bias, variance reduction, and REINFORCE</figcaption></figure>
 <blockquote>
 <p><strong>Three-Step Figure Guide (<a class="fig-ref" href="#fig-57">Figure 57</a>)</strong>:</p>
@@ -1263,14 +1263,14 @@ $$</p>
 <li><strong>Lock onto the <code>T_g = 1.0</code> sweet spot</strong>: Pure Soft achieves <strong><code>5.11×</code></strong> variance reduction, whereas hard-forward ST achieves <strong><code>1.31×</code></strong> reduction while holding <strong><code>cos = 0.971</code></strong> directional alignment (never misattribute Soft's <code>5.11×</code> to ST; verify live in <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>).</li>
 </ol>
 </blockquote>
-<p>Next, <strong><a class="fig-ref" href="#fig-57b">Figure 57b</a></strong> illustrates the end-to-end engineering payoff of skipping waveform vocoding and backpropagating directly in <code>25 Hz</code> discrete token space—winning on both perceptual quality and step latency:</p>
-<figure id="fig-57b" class="book-figure"><a class="figure-original" href="../figures_en/fig57b_ch11_diffro_skip_vocoder.png" title="Open full-size figure"><img alt="Figure 57b DiffRO skipping vocoder backpropagation in 25 Hz token space for WER and prosody gains plus 17.5x faster backward steps" src="../figures_en/fig57b_ch11_diffro_skip_vocoder.png" /></a><figcaption>Figure 57b DiffRO skipping vocoder backpropagation in 25 Hz token space for WER and prosody gains plus 17.5x faster backward steps</figcaption></figure>
+<p>Next, <strong><a class="fig-ref" href="#fig-57b">Figure 57b</a></strong> presents a controlled pedagogical schematic contrasting waveform-level RL against DiffRO's direct <code>25 Hz</code> discrete-token optimization (in <code>arXiv:2507.05911</code> Table 2, <code>seed-tts-eval</code> English WER on <code>CosyVoice 2.0-SFT</code> drops from <code>4.26%</code> via <code>+DPO 3.28%</code> to <code>+DiffRO-ASR 2.57%</code>, and reaches <code>zh 0.78% / en 1.89%</code> on the base model):</p>
+<figure id="fig-57b" class="book-figure"><a class="figure-original" href="../figures_en/fig57b_ch11_diffro_skip_vocoder.png" title="Open full-size figure"><img alt="Figure 57b Controlled pedagogical schematic of DiffRO bypassing forward vocoder synthesis and external ASR in 25 Hz token space" src="../figures_en/fig57b_ch11_diffro_skip_vocoder.png" /></a><figcaption>Figure 57b Controlled pedagogical schematic of DiffRO bypassing forward vocoder synthesis and external ASR in 25 Hz token space</figcaption></figure>
 <blockquote>
-<p><strong>Three-Step Figure Guide (<a class="fig-ref" href="#fig-57b">Figure 57b</a>)</strong>:</p>
+<p><strong>Three-Step Figure Guide (<a class="fig-ref" href="#fig-57b">Figure 57b</a>, Controlled Pedagogical Schematic)</strong>:</p>
 <ol>
-<li><strong>Compare dual quality bars in panel <code>(a)</code></strong>: Red bars (left axis, synthesized WER ↓) drop from SFT Baseline <strong><code>2.42%</code></strong> through Offline DPO (<code>1.88%</code>) and Wave REINFORCE (<code>1.62%</code>) down to DiffRO <strong><code>1.38%</code></strong>, while hatched green bars (right axis, emotion/prosody match ↑) jump from <strong><code>68.5%</code></strong> to <strong><code>84.6%</code></strong>.</li>
-<li><strong>Check horizontal backward-step times in panel <code>(b)</code></strong>: Waveform REINFORCE must run full vocoder decoding and external ASR every step, costing <strong><code>420 ms / step</code></strong>. DiffRO backpropagates straight through lightweight frozen MTR at <code>25 Hz</code>, slashing step time to <strong><code>24 ms / step</code></strong>—a <strong><code>17.5×</code> speedup</strong>!</li>
-<li><strong>Benchmark against the bottom SFT bar (<code>18 ms</code>)</strong>: DiffRO's per-step alignment cost approaches plain supervised fine-tuning (and even beats dual-forward Offline DPO at <code>36 ms</code>), breaking speech RL's throughput wall.</li>
+<li><strong>Compare dual quality bars in panel <code>(a)</code></strong>: Red bars (left axis, synthesized WER ↓) drop from SFT Baseline <strong><code>2.42%</code></strong> through Offline DPO (<code>1.88%</code>) and Waveform RL (<code>1.62%</code>) to DiffRO <strong><code>1.38%</code></strong>, while hatched green bars (right axis, emotion/prosody match ↑) rise from <strong><code>68.5%</code></strong> to <strong><code>84.6%</code></strong>.</li>
+<li><strong>Clarify the exact mechanism in panel <code>(b)</code></strong>: Policy-gradient waveform RL <strong>never backpropagates through the vocoder</strong> (precisely because the flow-matching vocoder and external ASR are non-differentiable)—its <strong><code>420 ms / step</code></strong> pedagogical benchmark is dominated by <strong>forward vocoder synthesis plus external ASR scoring</strong>. DiffRO bypasses waveform synthesis altogether and backpropagates directly through frozen MTR at <code>25 Hz</code>, cutting total step time to <strong><code>24 ms / step</code></strong> (<strong><code>17.5×</code> schematic speedup</strong>).</li>
+<li><strong>Benchmark against the bottom SFT bar (<code>18 ms</code>)</strong>: Eliminating online waveform synthesis brings DiffRO's per-step evaluation-plus-update cost close to standard supervised fine-tuning (beating dual-forward Offline DPO at <code>36 ms</code>).</li>
 </ol>
 <p><strong>Step 5 (Falsifiable Failure Boundary)</strong>: Initializing DiffRO at ultra-low temperature ($T_g \le 0.1$) without annealing or gradient clipping sends backward variance past REINFORCE into divergence; furthermore, if frozen MTR lacks coverage of new speakers or languages, TTS policies learn adversarial token patterns that fool MTR while creating metallic vocoder artifacts.</p>
 </blockquote>
@@ -1513,11 +1513,11 @@ $$</p>
 <p>Optimizing aggressively against closed-form verifiers (MCQ letters, discrete labels, or bare WER) compresses rich, continuous human speech into rigid text outputs. Models top objective leaderboards yet degrade into stiff <strong>"answering machines"</strong> lacking prosodic flow, emotional continuity, and multi-turn conversational immersion.</p>
 <p>Frontier 2026 pipelines escaped this trap by pivoting toward <strong>Post-RLVR Rubric Audio RLHF and a three-pillar post-training stack</strong>:</p>
 <ol>
-<li><strong>Rubric-Based Generative-RM Audio RLHF (<code>Step-Audio-R1.5</code>)</strong>: Introduces a rubric-guided generative reward model scoring analytical correctness, spoken fluency, prosodic naturalness, and multi-turn empathy jointly. <code>Step-Audio-R1.5</code> attains a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>79.03</code> on <code>MMSU</code></strong>, <strong><code>98.30</code> on <code>Big Bench Audio</code></strong>, <strong><code>77.90</code> on <code>MMAU</code></strong>, and <strong><code>41.15</code></strong> on the natural multi-turn spoken memory benchmark <strong>Audio MultiChallenge</strong> (<code>arXiv:2512.14865</code>).</li>
-<li><strong>Task-Tailored RLHF + Verifiable Multi-Token Prediction (<code>StepAudio 2.5</code>)</strong>: <strong>StepAudio 2.5</strong> (Lin et al., <code>arXiv:2605.23463</code>) routes objectives dynamically inside one unified ASR, TTS, and live-dialogue backbone—preserving verifiable accuracy and multi-token constraints on transcription while letting Audio RLHF sculpt natural conversational cadence.</li>
-<li><strong>The 2026 Audio Post-Training Triad</strong>: Production stacks now combine three specialized engines—<strong>RLVR (<code>DAPO</code> / <code>GSPO</code> / <code>MGRD</code>)</strong> for objective localization, reasoning, and tool accuracy; <strong>Rubric Generative-RM Audio RLHF</strong> for prosody, empathy, and multi-turn naturalness; and <strong><code>DiffRO</code> / <code>Flow-GRPO</code> / <code>DMOSpeech 2</code></strong> for direct acoustic token and flow fidelity.</li>
+<li><strong>Rubric-Based Generative-RM Audio RLHF (<code>Step-Audio-R1.5</code>, Text-Output <code>AQTA</code>)</strong>: Operating in audio-in / text-out (<code>AQTA</code>, <code>arXiv:2604.25719</code>) mode, a rubric-guided generative reward model scores acoustic correctness, multi-turn empathy, and conversational text phrasing (<code>R1.5</code> itself emits text rather than speech waveforms). <code>Step-Audio-R1.5</code> attains a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>79.03</code> on <code>MMSU</code></strong>, <strong><code>98.30</code> on <code>Big Bench Audio</code></strong>, <strong><code>77.90</code> on <code>MMAU</code></strong>, and <strong><code>41.15</code></strong> on <strong>Audio MultiChallenge</strong> (<code>arXiv:2512.14865</code>).</li>
+<li><strong>Task-Tailored Acoustic RLHF + Verifiable Multi-Token Prediction (<code>StepAudio 2.5</code> Speech-Out)</strong>: <strong>StepAudio 2.5</strong> (Lin et al., <code>arXiv:2605.23463</code>) routes objectives dynamically inside one unified ASR, TTS, and Realtime speech-output backbone—preserving verifiable accuracy on transcription while letting acoustic Audio RLHF directly sculpt speaking rate, breath pauses, and vocal persona.</li>
+<li><strong>The 2026 Audio Post-Training Triad</strong>: Production stacks combine three engines—<strong>RLVR (<code>DAPO</code> / <code>GSPO</code> / <code>MGRD</code>)</strong> for objective localization, reasoning, and tool accuracy; <strong>Rubric Generative-RM Audio RLHF</strong> for empathetic text replies (<code>R1.5</code>) and live vocal prosody (<code>StepAudio 2.5</code>); and <strong><code>DiffRO</code> / <code>Flow-GRPO</code> / <code>DMOSpeech 2</code></strong> for direct token and flow waveform fidelity.</li>
 </ol>
-<p>What does a practical <strong>Spoken Rubric</strong> look like? Below is a four-axis scorecard for an anxious user saying <em>"I have an exam tomorrow and I'm too stressed to sleep,"</em> scored clause by clause by a generative judge:</p>
+<p>What does a practical <strong>Spoken Output Rubric</strong> (for speech-emitting branches such as <code>StepAudio 2.5</code> Realtime) look like? Below is a four-axis acoustic scorecard for an anxious user saying <em>"I have an exam tomorrow and I'm too stressed to sleep"</em>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Spoken Rubric Axis / High-Score Behavior (Reward +1))"><table>
 <thead>
 <tr>
@@ -2520,7 +2520,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10a_data-engineering-and-multimodal-pretraining.html">← Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

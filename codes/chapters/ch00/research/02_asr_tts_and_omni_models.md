@@ -23,7 +23,7 @@ uv pip install "pocket_tts" "soundfile" "sherpa-onnx" "sounddevice" "fastapi" "u
 # 环境 A（Tier 1/2 NVIDIA GPU：Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio）
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
-uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=4.57" "soundfile" "accelerate"
+uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=5.16.0" "soundfile" "accelerate"
 ```
 
 激活环境 B 后，将下方 20 行脚本保存为 `hello_pocket_tts.py` 并执行（可替换为本地 16 kHz WAV 路径体验零样本克隆）：
@@ -83,9 +83,11 @@ print(
 ```python
 # 源码解剖：qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)
 # 对应 Layer-1 纯 NumPy 核：ch05/core/ctc_rnnt_beam.py (LCP 去闪烁与前缀稳定器)
-from collections import Counter, deque
+from collections import deque
 
-REDUPLICATION_WHITELIST = {"慢慢", "看看", "好好", "轻轻", "常常", "刚刚"}
+SAFE_REDUPLICATION_CHARS = frozenset(
+    "爸妈哥姐弟妹爷奶叔婆看试想问说听笑走跑慢慢高高兴兴明明白白干干净净谢刚常轻轻好好小小大大"
+)
 
 
 class StreamingCaptionStabilizer:
@@ -120,12 +122,19 @@ class StreamingCaptionStabilizer:
 
     @staticmethod
     def _dedup_zh_safe(text: str) -> str:
-        # 3) 清洗流式重拼引发的相邻重复字，同时保护合法中文叠词不被误删
-        out = []
-        for ch in text:
-            if out and out[-1] == ch and (out[-1] + ch) not in REDUPLICATION_WHITELIST:
-                continue
-            out.append(ch)
+        # 3) 仅对 CJK 汉字执行游程折叠（对齐 ch05/core/ctc_rnnt_beam.py），绝不误伤阿拉伯数字与英文拼写
+        out: list[str] = []
+        i, n = 0, len(text)
+        while i < n:
+            ch = text[i]
+            j = i + 1
+            while j < n and text[j] == ch:
+                j += 1
+            if "\u4e00" <= ch <= "\u9fff" and (j - i) >= 2:
+                out.append(ch * (2 if ch in SAFE_REDUPLICATION_CHARS else 1))
+            else:
+                out.append(text[i:j])
+            i = j
         return "".join(out)
 ```
 
@@ -151,14 +160,14 @@ def forward_transformer_projector(x, linear_proj, blocks, k: int = 5):
         h = blk(h)                                       # 跨帧融合辅音与共协同发音边界
     return h
 
-# 3) QFormer 滑窗查询投影（0.333 s 窗 + Q_n=64 查询）：压缩率最高，但时间对齐偏平滑
+# 3) Window Q-Former 滑窗查询投影（0.333 s 窗 + Q_n=1 查询 → ~3 Hz，arXiv:2310.13289）：压缩率最高，时间对齐偏平滑
 def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
-    # 把 50 Hz 序列切为 0.333 s 局部窗，用固定数量可学习 queries 交叉注意抽取摘要
+    # 把 50 Hz 序列切为 0.333 s 局部窗（17 帧），每窗用 Q_n=1（或 <=4）个可学习 query 抽取摘要，确保输出帧 < T
     b, t, d = x.shape
     n_win = t // win_frames
     x_win = x[:, : n_win * win_frames].reshape(b * n_win, win_frames, d)
-    q = queries.expand(b * n_win, -1, -1)                # (B*n_win, Q_n, D_q)
-    return cross_attn(q, x_win, x_win).reshape(b, -1, q.shape[-1])
+    q = queries[:, :1, :].expand(b * n_win, -1, -1)      # (B*n_win, Q_n=1, D_q)
+    return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
 四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见第 5 章图 28 与图 105）：
@@ -200,7 +209,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 | :--- | :--- | :--- |
 | **`use_audio_in_video`（`Qwen3-Omni` 三处同步）** | 协调视频音轨抽取、`<\|AUDIO\|>` 占位展开与 3D TMRoPE 时钟对齐 | 漏传其中任意一处会触发占位 token 数量不匹配报错，或模型静默丢弃视频伴音 |
 | **`sway_sampling_coef = -1.0`（`F5-TTS`）** | 把流匹配时间步向 $t \to 0$ 加密采样，优先稳住早期声学骨架 | 改为 `0.0`（均匀步长）或 `+1.0` 在 `nfe_step=16` 下清晰度明显下滑、辅音粘连 |
-| **`cfg_strength`（`1.5～2.5`，`F5-TTS` / `SAM Audio`）** | 平衡条件引导贴合度与潜空间分布稳定性 | 大于 `3.0` 会触发引导过冲，输出出现明显金属削波与音色发飘 |
+| **`cfg_strength`（`1.5～2.5`，`F5-TTS` 等流匹配 TTS）** | 平衡条件引导贴合度与潜空间分布稳定性（注：`SAM Audio` 推理不启用 CFG） | 大于 `3.0` 会触发引导过冲，输出出现明显金属削波与音色发飘 |
 | **`nfe_step`（`16～32`，未蒸馏流匹配）** | 保证常微分方程数值积分误差可控 | 低于 `8` 步（未做少步蒸馏时）导致频谱发糊、高频细节丢失 |
 | **`reranking_candidates = 8`（`SAM Audio`）** | 多候选采样后用打分器挑出目标声源最纯净的一路 | 改为 `1` 可近似线性省去重排耗时，但复杂多声源场景串音残留显著上升 |
 | **`<\|endofprompt\|>` 与 `[háng][zhǎng]`（`CosyVoice 3`）** | 界定指令区与参考音频转写区，并在行内强制覆写多音字读音 | 漏写 `<\|endofprompt\|>` 会把系统提示词直接朗读出来；不标多音字易将“行长”误读 |
@@ -211,7 +220,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 
 1. **流式 ASR 长静音吐出“字幕由……提供”类幻觉**：AED 与 Encoder-LLM 缺少空白符锚点，须像 `qwen3-asr-streaming` 一样在推理入口串接低延迟流式 VAD（如 `FireRedStreamVad` 或 `Silero VAD`），并对音频能量接近零的块跳过解码。
 2. **TTS 朗读出 Markdown 星号、代码块或读错中文多音字**：不可把书面文本直接送入声学模型；在 LLM 解码端加 `forbidden_tokens` 掩码屏蔽格式符，在 TTS 前端执行非标准词展平（TN），并对高频错读多音字启用行内拼音覆写。
-3. **流匹配 TTS / SAM Audio 音色尖锐发飘或出现金属削波**：优先检查 CFG 引导强度 `w_cfg` 是否大于 `3.0` 以及积分步数是否低于 `8` 步；将 `w_cfg` 回落至 `1.5～2.5`，并核查输入参考音是否存在背景混响或 16 kHz / 48 kHz 重采样错配。
+3. **流匹配 TTS 音色尖锐发飘或出现金属削波**：优先检查 CFG 引导强度 `w_cfg` 是否大于 `3.0` 以及积分步数是否低于 `8` 步（`SAM Audio` 默认无 CFG，优先核查 `reranking_candidates` 与采样率）；将 TTS 的 `w_cfg` 回落至 `1.5～2.5`，并核查输入参考音是否存在背景混响或 16 kHz / 48 kHz 重采样错配。
 4. **音频推理模型开启长 `<think>` 后准确率反降**：若底层模型未经声学锚定蒸馏，长链推理易退化为脱离声学的纯文本脑补；可将思考预算限制在 64～128 token 以内，或切换至经 MGRD 训练的推理 checkpoint（如 `Step-Audio-R1`）。
 
 ---
@@ -227,8 +236,8 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 
 ### 4.2 `[Tier 1 单卡 GPU]` `IBM Granite Speech 5.0 TurboCTC`（Apache-2.0 超高吞吐 ASR）
 
-- **官方仓库与论文**：HF [`ibm-granite/granite-speech-5.0-470m-turboctc`](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)（`arXiv:2609.20104`，Apache-2.0）
-- **核心契约**：470M 编码器金字塔下采样 + 贪婪 CTC 解码，16 kHz 输入原生输出多语标点大小写文本，在 H200 上实现 **12,600+ RTFx** 吞吐与 **~5.00%** Open ASR WER。
+- **官方仓库与论文**：HF [`ibm-granite/granite-speech-5.0-470m-turboctc`](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)（`arXiv:2609.20104`，Apache-2.0，要求 `transformers>=5.16.0`）
+- **核心契约**：470M 编码器金字塔下采样 + 贪婪 CTC 解码，16 kHz 输入原生输出多语标点大小写文本，在 H200 上实现 **21,435× RTFx** 吞吐与论文 7-Set **5.72%**（2026 9-Set **7.41%**）WER。
 
 ```python
 import torch
@@ -447,7 +456,7 @@ sf.write("qwen3_omni_reply.wav", audio_wav.reshape(-1).detach().float().cpu().nu
 
 > 仅需单卡多语 ASR 时，可直接调用 `qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")` 并执行 `model.transcribe(audio=wav_16k, language=None)`。
 
-- **`Step-Audio-R1`（Apache-2.0，33B MGRD 推理）**：[`stepfun-ai/Step-Audio-R1`](https://github.com/stepfun-ai/Step-Audio-R1)（`arXiv:2511.15848`）。注意区分后续演进——**`Step-Audio-R1.1`** 为双脑实时流式架构，**`Step-Audio-R1.5`（`arXiv:2604.25719`）**以音频 RLHF 克服 RLVR 僵硬语调陷阱，**`StepAudio 3`**（`2609.14005` / `12945` / `16034`）覆盖 Realtime / Gen / Music。本地部署推荐通过 OpenAI 兼容 vLLM 端点发送 base64 WAV：
+- **`Step-Audio-R1`（Apache-2.0，33B MGRD 推理）**：[`stepfun-ai/Step-Audio-R1`](https://github.com/stepfun-ai/Step-Audio-R1)（`arXiv:2511.15848`）。注意区分后续演进——**`Step-Audio-R1.1`** 为双脑实时流式架构，**`Step-Audio-R1.5`（`arXiv:2604.25719`）**为纯文本输出（`AQTA`）Rubric RLHF 模型（口语韵律 RLHF 归属 `StepAudio 2.5` `2605.23463`），**`StepAudio 3`**（`2609.14005` / `12945` / `16034`）覆盖 Realtime / Gen / Music。本地部署推荐通过 OpenAI 兼容 vLLM 端点发送 base64 WAV：
 
 ```bash
 # 按 Step-Audio-R1 仓库说明启动 vLLM 服务后（>= 80 GiB VRAM），发起多模态声学推理
@@ -478,7 +487,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 | 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
 | :--- | :--- | :--- | :--- | :--- |
-| **IBM Granite Speech 5.0 TurboCTC** | HF: `ibm-granite/granite-speech-5.0-470m-turboctc`<br>`arXiv:2609.20104` | Apache-2.0 | **Apache-2.0**（标准版） | 470M 金字塔下采样编码器 CTC，**~5.00% Open ASR WER @ 12,600+ RTFx (H200)**；另设 `-nc` 非商用变体须区分 |
+| **IBM Granite Speech 5.0 TurboCTC** | HF: `ibm-granite/granite-speech-5.0-470m-turboctc`<br>`arXiv:2609.20104` | Apache-2.0 | **Apache-2.0**（标准版） | 470M 金字塔下采样编码器 CTC（需 `transformers>=5.16.0`），**7-Set 5.72% / 9-Set 7.41% WER @ 21,435× RTFx (H200)**；另设 `-nc` 非商用变体须区分 |
 | **Cohere Transcribe 2 / 2 Nano** | HF: `CohereLabs/cohere-transcribe-2.0` (2B / 450M) | Apache-2.0 | **Apache-2.0** | FastConformer + 轻量解码器，14 语种，**4.39%～4.97% EN WER**，支持 Verbatim / Clean 切换 |
 | **Voxtral Realtime** | [mistralai/mistral-common](https://github.com/mistralai/mistral-common) + `vLLM`<br>`arXiv:2602.11298`（Speech `2507.13264`） | Apache-2.0 | **Apache-2.0**（Speech/Realtime） | 3.4B LM + 970M 因果编码器 DSM，`/v1/realtime` <500 ms；同族 `Voxtral-4B-TTS`（`2603.25551`）权重为 **CC-BY-NC-4.0** |
 | **Moonshine v2** | [moonshine-ai/moonshine](https://github.com/moonshine-ai/moonshine)<br>`arXiv:2602.12241`（v1 `2410.15608`） | MIT | **MIT**（英文与全部流式） | 遍历流式编码器解耦首字延迟与句长，端侧极速；旧版非流式多语权重用 Moonshine Community NC |
@@ -525,7 +534,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 在读取上述权威榜单并与本手册复现脚本对照时，须严格锁定以下四项 2026 评测口径分界：
 
-1. **Open ASR 2026 双协议与 Pareto 跃迁**：传统 8 数据集英文宏平均（LibriSpeech 等已趋饱和）与 2026 修订含噪声 **URGENT24** 套件不可混比；`IBM Granite Speech 5.0 TurboCTC`（`2609.20104`，~5.00% WER @ 12,600+ RTFx）与 `Cohere Transcribe 2`（4.39%～4.97% WER）已重塑 2026 开源 ASR 精度-吞吐 Pareto 前沿。
+1. **Open ASR 2026 双协议与 Pareto 跃迁**：传统 8 数据集英文宏平均（LibriSpeech 等已趋饱和）与 2026 修订含噪声 **URGENT24** 套件不可混比；`IBM Granite Speech 5.0 TurboCTC`（`2609.20104`，论文 7-Set 5.72% / 2026 9-Set 7.41% WER @ 21,435× RTFx）与 `Cohere Transcribe 2`（4.39%～4.97% WER）已重塑 2026 开源 ASR 精度-吞吐 Pareto 前沿。
 2. **CosyVoice 3 评测口径严格分离**：`Qwen3-TTS`（`2601.15621`）Tab. 5 报告 `CosyVoice 3` RL 版 `1.45% EN / 0.71% ZH`，而 `VoxCPM` 仓库 1.5B 同套件口径报 `2.22% EN / 1.12% ZH / SIM-o 0.781`；两套文本归一化器与 checkpoint（0.5B vs 1.5B）不可拼在同一行比较。
 3. **MMAU 版本与 2026 推理新基线**：MMAU 原始 `test-mini` 与修订 `v05.15.25` 在同一 checkpoint 上可相差 5～6 个百分点；同时对照 `Audio Flamingo Next`（MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%）、`Fun-Audio-Chat-30B-A3B`（MMAU 77.9% / MMAU-Pro 59.9%）、`MiDashengLM-7B`、`Qwen3.5/3.8-Omni` 与 `StepAudio 3` 时须锁定对应子表口径。
 4. **音视频与音乐生成代理指标红线**：V2A 拟音（`MMAudio`、`ThinkSound`、`Kling-Foley`）与整曲生成（`YuE2`、`ACE-Step 1.5`、`DiffRhythm 2`）评测中，`FAD`、`CLAP` 分数与 `DeSync` 同步误差均不能替代真人盲听与端到端音画偏移核验。

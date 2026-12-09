@@ -453,13 +453,13 @@ def _run_e04_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         ("edge_laptop_12g", 12.0, 500.0, 0.1, True, True),
         ("prod_selfhost_low_latency", 80.0, 250.0, 0.5, True, True),
         ("long_audio_10h_api", 999.0, 1000.0, 10.0, False, True),
-        ("edge_audio_to_text", 8.0, 400.0, 0.1, True, False),
+        ("edge_audio_to_text", 8.0, 400.0, 0.005, True, False),
     ]
     catalog = [
         {"model": "MiniCPM-o-4.5", "vram_gib": 10.5, "ttfa_ms": 320.0, "max_audio_hours": 0.5, "commercial_open": True, "audio_out": True},
         {"model": "Qwen3-Omni-30B-A3B", "vram_gib": 64.0, "ttfa_ms": 234.0, "max_audio_hours": 0.67, "commercial_open": True, "audio_out": True},
-        {"model": "Qwen3.5-Omni-API", "vram_gib": 0.0, "ttfa_ms": 350.0, "max_audio_hours": 10.0, "commercial_open": False, "audio_out": True},
-        {"model": "Gemma-4-E4B", "vram_gib": 6.5, "ttfa_ms": 200.0, "max_audio_hours": 0.5, "commercial_open": True, "audio_out": False},
+        {"model": "Qwen3.5-Omni-Flash-API", "vram_gib": 0.0, "ttfa_ms": 235.0, "max_audio_hours": 10.0, "commercial_open": False, "audio_out": True},
+        {"model": "Gemma-4-E4B", "vram_gib": 6.5, "ttfa_ms": 200.0, "max_audio_hours": 0.0083, "commercial_open": True, "audio_out": False},
         {"model": "Qwen2.5-Omni-3B", "vram_gib": 7.5, "ttfa_ms": 650.0, "max_audio_hours": 0.5, "commercial_open": False, "audio_out": True},
     ]
     matched: dict[str, list[str]] = {}

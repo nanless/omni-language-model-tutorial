@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -506,7 +506,7 @@ uv pip install &quot;pocket_tts&quot; &quot;soundfile&quot; &quot;sherpa-onnx&qu
 # Env A (Tier 1/2 NVIDIA GPU: Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio)
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
-uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.57&quot; &quot;soundfile&quot; &quot;accelerate&quot;
+uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=5.16.0&quot; &quot;soundfile&quot; &quot;accelerate&quot;
 </code></pre>
 <p>Activate Env B, save the 20-line script below as <code>hello_pocket_tts.py</code>, and run it (you can replace <code>"alba"</code> with any local 16 kHz reference WAV path for zero-shot voice cloning):</p>
 <pre><code class="language-python">import time
@@ -606,8 +606,10 @@ print(
 # Layer-1 pure-NumPy twin: ch05/core/ctc_rnnt_beam.py (LCP anti-flicker &amp; prefix stabilizer)
 from collections import deque
 
-# Protect natural lexical reduplications (e.g., English &quot;bye-bye&quot; or Mandarin pinyin &quot;man-man&quot;/&quot;kan-kan&quot;)
-REDUPLICATION_WHITELIST = {&quot;bye-bye&quot;, &quot;so-so&quot;, &quot;man-man&quot;, &quot;kan-kan&quot;, &quot;hao-hao&quot;}
+# Whitelist valid Mandarin reduplicated characters (matched to ch05/core/ctc_rnnt_beam.py)
+SAFE_REDUPLICATION_CHARS = frozenset(
+    &quot;\u7238\u5988\u54e5\u59d0\u5f1f\u59b9\u770b\u6162\u597d\u521a\u5e38\u8f7b\u8bd5\u60f3\u95ee\u8bf4\u542c\u7b11\u8d70\u8dd1&quot;
+)
 
 
 class StreamingCaptionStabilizer:
@@ -627,7 +629,7 @@ class StreamingCaptionStabilizer:
         if len(self.history) == self.history.maxlen:
             lcp = self._longest_common_prefix(list(self.history))
             if len(lcp) &gt; len(self.committed):
-                self.committed = self._dedup_safe(lcp)
+                self.committed = self._dedup_zh_safe(lcp)
 
         draft = partial[len(self.committed) :]
         return self.committed, draft  # committed text stays frozen; only draft updates dynamically
@@ -641,14 +643,21 @@ class StreamingCaptionStabilizer:
         return prefix
 
     @staticmethod
-    def _dedup_safe(text: str) -&gt; str:
-        # 3) Collapse adjacent duplicate tokens from chunk re-stitching without stripping valid reduplications
+    def _dedup_zh_safe(text: str) -&gt; str:
+        # 3) Run-length fold CJK stutters only, leaving ASCII digits and Latin words untouched
         out: list[str] = []
-        for tok in text.split():
-            if out and out[-1].lower() == tok.lower() and f&quot;{out[-1].lower()}-{tok.lower()}&quot; not in REDUPLICATION_WHITELIST:
-                continue
-            out.append(tok)
-        return &quot; &quot;.join(out)
+        i, n = 0, len(text)
+        while i &lt; n:
+            ch = text[i]
+            j = i + 1
+            while j &lt; n and text[j] == ch:
+                j += 1
+            if &quot;\u4e00&quot; &lt;= ch &lt;= &quot;\u9fff&quot; and (j - i) &gt;= 2:
+                out.append(ch * (2 if ch in SAFE_REDUPLICATION_CHARS else 1))
+            else:
+                out.append(text[i:j])
+            i = j
+        return &quot;&quot;.join(out)
 </code></pre>
 <h3 id="sec-2-2">2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (<code>funasr/models/llm_asr/adaptor.py</code>)</h3>
 <p>Auditing <code>funasr-repo/funasr/models/llm_asr/adaptor.py</code> (154 lines) shows how <code>@tables.register</code> implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to Chapter 2 and <a href="../../codes/chapters/ch02/core/ssl_kmeans_projector.py"><code>ch02/core/ssl_kmeans_projector.py</code></a>):</p>
@@ -669,14 +678,14 @@ def forward_transformer_projector(x, linear_proj, blocks, k: int = 5):
         h = blk(h)                                       # blends consonant and co-articulation borders
     return h
 
-# 3) QFormer sliding-window queries (0.333 s window + Q_n=64 queries): max compression, softer timestamps
+# 3) Window Q-Former sliding queries (0.333 s window + Q_n=1 query -&gt; ~3 Hz, arXiv:2310.13289): max compression
 def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
-    # Slice 50 Hz stream into 0.333 s windows and extract fixed-length summaries via cross-attention
+    # Slice 50 Hz stream into 17-frame (0.333 s) windows and extract Q_n=1 summary query per window (&lt; T)
     b, t, d = x.shape
     n_win = t // win_frames
     x_win = x[:, : n_win * win_frames].reshape(b * n_win, win_frames, d)
-    q = queries.expand(b * n_win, -1, -1)                # (B*n_win, Q_n, D_q)
-    return cross_attn(q, x_win, x_win).reshape(b, -1, q.shape[-1])
+    q = queries[:, :1, :].expand(b * n_win, -1, -1)      # (B*n_win, Q_n=1, D_q)
+    return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 </code></pre>
 <p>Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain <code>X2Streaming-ASR</code>, <code>arXiv:2609.08672</code>) are distilled below alongside Chapter 5 Figures 28 and 105:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Local Repo / Paradigm &amp; Key Source Files)"><table>
@@ -753,8 +762,8 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 <td style="text-align: left;">Changing to <code>0.0</code> (uniform) or <code>+1.0</code> visibly degrades clarity and blurs consonants at <code>nfe_step=16</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>cfg_strength</code> (<code>1.5–2.5</code>, <code>F5-TTS</code> / <code>SAM Audio</code>)</strong></td>
-<td style="text-align: left;">Balances prompt adherence against latent-space distribution stability</td>
+<td style="text-align: left;"><strong><code>cfg_strength</code> (<code>1.5–2.5</code>, <code>F5-TTS</code> flow TTS)</strong></td>
+<td style="text-align: left;">Balances prompt adherence against latent distribution stability (<code>SAM Audio</code> runs CFG-free)</td>
 <td style="text-align: left;">Exceeding <code>3.0</code> triggers guidance overshoot, causing harsh metallic clipping and unstable speaker timbre</td>
 </tr>
 <tr>
@@ -788,7 +797,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 <ol>
 <li><strong>Streaming ASR emits "Subtitles provided by..." hallucinations during long silence</strong>: AED and Encoder-LLM models lack a blank-token anchor. Place a low-latency streaming VAD (such as <code>FireRedStreamVad</code> or <code>Silero VAD</code>) at ingress as in <code>qwen3-asr-streaming</code>, and skip decoding on near-zero-energy chunks.</li>
 <li><strong>TTS reads Markdown asterisks, code blocks, or mispronounces Mandarin polyphones</strong>: Never pass raw written text directly into acoustic synthesis. Mask markup tokens via <code>forbidden_tokens</code> during LLM decoding, run pre-TTS text normalization (TN), and apply inline pinyin overrides on error-prone polyphones.</li>
-<li><strong>Flow-matching TTS or SAM Audio sounds shrill or clips metallically</strong>: Check whether CFG guidance <code>w_cfg</code> exceeds <code>3.0</code> or integration steps dropped below <code>8</code> on an undistilled model. Pull <code>w_cfg</code> back to <code>1.5–2.5</code> and inspect reference audio for room reverb or 16 kHz / 48 kHz resampling errors.</li>
+<li><strong>Flow-matching TTS sounds shrill or clips metallically</strong>: Check whether CFG guidance <code>w_cfg</code> exceeds <code>3.0</code> or integration steps dropped below <code>8</code> on an undistilled model (<code>SAM Audio</code> runs without CFG; check <code>reranking_candidates</code> and sample rate instead). Pull TTS <code>w_cfg</code> back to <code>1.5–2.5</code> and inspect reference audio for room reverb or 16 kHz / 48 kHz resampling errors.</li>
 <li><strong>Enabling long <code>&lt;think&gt;</code> traces lowers audio reasoning accuracy</strong>: Without acoustically grounded distillation, long chains drift into text-only hallucination disconnected from acoustic evidence. Cap thinking budgets to 64–128 tokens or switch to an MGRD-trained checkpoint such as <code>Step-Audio-R1</code>.</li>
 </ol>
 <hr />
@@ -801,8 +810,8 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 </ul>
 <h3 id="sec-4-2">4.2 <code>[Tier 1 Single GPU]</code> <code>IBM Granite Speech 5.0 TurboCTC</code> (Apache-2.0 High-Throughput ASR)</h3>
 <ul>
-<li><strong>Official Hub &amp; Paper</strong>: <a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"><code>ibm-granite/granite-speech-5.0-470m-turboctc</code></a> (<code>arXiv:2609.20104</code>, Apache-2.0)</li>
-<li><strong>Core Contract</strong>: 470M encoder-only pyramidal Conformer with greedy CTC decoding, ingesting 16 kHz audio to emit punctuated, cased multilingual text at <strong>12,600+ RTFx (H200)</strong> and <strong>~5.00%</strong> Open ASR WER.</li>
+<li><strong>Official Hub &amp; Paper</strong>: <a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"><code>ibm-granite/granite-speech-5.0-470m-turboctc</code></a> (<code>arXiv:2609.20104</code>, Apache-2.0, requires <code>transformers&gt;=5.16.0</code>)</li>
+<li><strong>Core Contract</strong>: 470M encoder-only pyramidal Conformer with greedy CTC decoding, ingesting 16 kHz audio to emit punctuated, cased multilingual text at <strong>21,435× RTFx (H200)</strong> and <strong>5.72%</strong> paper 7-Set (<strong>7.41%</strong> 2026 9-Set) WER.</li>
 </ul>
 <pre><code class="language-python">import torch
 import torchaudio
@@ -1004,7 +1013,7 @@ sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float(
 <p>For single-GPU multilingual ASR alone, load <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> and call <code>model.transcribe(audio=wav_16k, language=None)</code>.</p>
 </blockquote>
 <ul>
-<li><strong><code>Step-Audio-R1</code> (Apache-2.0, 33B MGRD Reasoning)</strong>: <a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a> (<code>arXiv:2511.15848</code>). Keep subsequent releases distinct—<strong><code>Step-Audio-R1.1</code></strong> uses Dual-Brain streaming, <strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong> applies audio RLHF to defeat the RLVR rigid-tone trap, and <strong><code>StepAudio 3</code></strong> (<code>2609.14005</code> / <code>12945</code> / <code>16034</code>) covers Realtime, Gen, and Music. Query a local vLLM endpoint via base64 WAV:</li>
+<li><strong><code>Step-Audio-R1</code> (Apache-2.0, 33B MGRD Reasoning)</strong>: <a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a> (<code>arXiv:2511.15848</code>). Keep subsequent releases distinct—<strong><code>Step-Audio-R1.1</code></strong> uses Dual-Brain streaming, <strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong> is a text-output (<code>AQTA</code>) Rubric RLHF model (spoken prosody RLHF belongs to <code>StepAudio 2.5</code> <code>2605.23463</code>), and <strong><code>StepAudio 3</code></strong> (<code>2609.14005</code> / <code>12945</code> / <code>16034</code>) covers Realtime, Gen, and Music. Query a local vLLM endpoint via base64 WAV:</li>
 </ul>
 <pre><code class="language-bash"># Start Step-Audio-R1 vLLM server per official repo docs (&gt;= 80 GiB VRAM), then query acoustic reasoning
 python -c '
@@ -1044,7 +1053,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <td style="text-align: left;">HF: <code>ibm-granite/granite-speech-5.0-470m-turboctc</code><br><code>arXiv:2609.20104</code></td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;"><strong>Apache-2.0</strong> (standard)</td>
-<td style="text-align: left;">470M pyramidal Conformer CTC, <strong>~5.00% Open ASR WER @ 12,600+ RTFx (H200)</strong>; separate <code>-nc</code> variant is non-commercial</td>
+<td style="text-align: left;">470M pyramidal Conformer CTC (requires <code>transformers&gt;=5.16.0</code>), <strong>7-Set 5.72% / 9-Set 7.41% WER @ 21,435× RTFx (H200)</strong>; separate <code>-nc</code> variant is non-commercial</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Cohere Transcribe 2 / 2 Nano</strong></td>
@@ -1253,7 +1262,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 </ul>
 <p>When comparing reproduction runs against those canonical tables, enforce four 2026 protocol boundaries:</p>
 <ol>
-<li><strong>Open ASR Dual-Suite Split &amp; 2026 Pareto Frontier</strong>: Keep the legacy 8-dataset English average separate from the revised 2026 suite including noisy <strong>URGENT24</strong>. <code>IBM Granite Speech 5.0 TurboCTC</code> (<code>2609.20104</code>, ~5.00% WER @ 12,600+ RTFx) and <code>Cohere Transcribe 2</code> (4.39%–4.97% WER) now define the open accuracy-throughput frontier.</li>
+<li><strong>Open ASR Dual-Suite Split &amp; 2026 Pareto Frontier</strong>: Keep the legacy 8-dataset English average separate from the revised 2026 suite including noisy <strong>URGENT24</strong>. <code>IBM Granite Speech 5.0 TurboCTC</code> (<code>2609.20104</code>, paper 7-Set 5.72% / 2026 9-Set 7.41% WER @ 21,435× RTFx) and <code>Cohere Transcribe 2</code> (4.39%–4.97% WER) now define the open accuracy-throughput frontier.</li>
 <li><strong>CosyVoice 3 Cross-Harness Separation</strong>: <code>Qwen3-TTS</code> (<code>2601.15621</code>) Tab. 5 reports <code>CosyVoice 3</code> RL at <code>1.45% EN / 0.71% ZH</code>, whereas the <code>VoxCPM</code> 1.5B harness reports <code>2.22% EN / 1.12% ZH / SIM-o 0.781</code>. Never merge metrics across different checkpoints (<code>0.5B</code> vs <code>1.5B</code>) or text normalizers on one row.</li>
 <li><strong>MMAU Split Versioning &amp; 2026 Reasoning Baselines</strong>: Original <code>test-mini</code> and revised <code>v05.15.25</code> diverge by 5–6 pp on identical checkpoints; lock split labels when comparing <code>Audio Flamingo Next</code> (MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%), <code>Fun-Audio-Chat-30B-A3B</code> (MMAU 77.9% / MMAU-Pro 59.9%), <code>MiDashengLM-7B</code>, <code>Qwen3.5/3.8-Omni</code>, and <code>StepAudio 3</code>.</li>
 <li><strong>Audio/Music Proxy Metric Red Line</strong>: For V2A Foley (<code>MMAudio</code>, <code>ThinkSound</code>, <code>Kling-Foley</code>) and full-song generation (<code>YuE2</code>, <code>ACE-Step 1.5</code>, <code>DiffRhythm 2</code>), proxy metrics (<code>FAD</code>, <code>CLAP</code>, <code>DeSync</code>) never replace human blind listening or end-to-end AV offset audits.</li>
@@ -1276,7 +1285,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

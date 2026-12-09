@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1769,7 +1769,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ol>
 <li><strong>双系统升级</strong>：升级实战一为 <code>Gander</code>（<code>arXiv:2609.08977</code>）式 1 s 小脑 + <code>faster-whisper</code> + 三原语 MCP（<code>context_fetch</code>/<code>memory_search</code>/<code>share</code>）。</li>
 <li><strong>音频偏好对齐</strong>：按 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> 用 <code>verl-omni</code>/<code>ms-swift</code> 对实战二权重跑 <code>DAPO</code>/<code>DiffRO</code>/<code>DuplexPO</code>，验证难度过滤与韵律奖励。</li>
-<li><strong>音视频口型同步</strong>：接摄像头与数字人（第 17 章），用 <code>round(t_ms / 40)</code> 对齐 TMRoPE，按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 <code>[-125, +45] ms</code> 与紧口型窗 <code>[-60, +40] ms</code>。</li>
+<li><strong>音视频口型同步</strong>：接摄像头与数字人（第 17 章），按所用基座对齐物理时钟（Qwen2.5-Omni 用 <code>round(t_ms / 40)</code>，Qwen3-Omni 用 <code>round(t_ms / 80)</code> 交错 <code>[24,20,20]</code>），按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 <code>[-125, +45] ms</code> 与 EBU R37 紧口型窗 <code>[-60, +40] ms</code>。</li>
 <li><strong>反伪造与水印压测</strong>：嵌入 <code>WavMark</code>/<code>SilentCipher</code>（MIT），经 24 kbps Opus 重编码测 BER，上行串联 <code>AASIST</code> 反伪造门禁。</li>
 </ol>
 <hr />
@@ -1782,7 +1782,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

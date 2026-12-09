@@ -213,7 +213,7 @@ In `E05-05`, a rate-budget audit on 30-second audio illustrates the compression:
 
 **Three-Step Guide to Figure 104**:
 
-1. **Trace top stages `① → ③` for tensor subsampling**: A 5-second 16 kHz waveform passes `FireRedVAD` gating and 80-Mel extraction (`[B, 500, 80]`), drops via a continuous encoder (`Whisper / SenseVoice / FastConformer / Qwen3 AuT`) to `[B, 250, 1280]`, and shrinks in stage `③` to `[B, 63, d]`. Stage `③` compares three adapters: **A** Linear Stack + MLP (concatenating 4 adjacent frames), **B** Window Q-Former (64 learnable cross-attention queries), and **C** 2-layer Transformer adapter.
+1. **Trace top stages `① → ③` for tensor subsampling**: A 5-second 16 kHz waveform passes `FireRedVAD` gating and 80-Mel extraction (`[B, 500, 80]`), drops via a 50 Hz encoder (`Whisper / SenseVoice / FastConformer`) to `[B, 250, 1280]` (`Qwen3-ASR`'s `180M/300M` AuT instead subsamples `8×` directly to `12.5 Hz`), and shrinks in stage `③` to `[B, 63, d]`. Stage `③` compares three adapters: **A** Linear Stack + MLP (concatenating 4 adjacent frames), **B** Window Q-Former (`0.33 s` window $\times 1$ query $\to \sim 3\ \mathrm{Hz}$, `2310.13289`), and **C** 2-layer Transformer adapter.
 2. **Follow stages `④ → ⑤` for contextual decoding and ITN**: Stage `④` concatenates `[Prompt | Hotword | Audio]` into a frozen or LoRA-tuned LLM, emitting `"two zero two six releases Qwen3"`. Stage `⑤` applies `REQUIRE-ITN` (`twenty twenty-six → 2026`), protects `FORBID-ITN` spans (keeping `"One Two Three"` intact), and runs punctuation plus hallucination projection.
 3. **Check both bottom engineering sidecars**: On the bottom left, an encoder-attached **auxiliary CTC branch** $\mathcal{L}=(1-\lambda)\mathcal{L}_{\mathrm{CE}}+\lambda\mathcal{L}_{\mathrm{CTC}}$ accelerates alignment and yields frame timestamps; on the bottom right, three streaming session modes trade off **native streaming** (`≈ 100 ms`), **windowed (fixed)**, and **accumulated (full)** accuracy.
 
@@ -240,10 +240,10 @@ Following a strict one-headline-metric rule (matched-protocol WER + primary $\ma
 | **Qwen3-ASR-1.7B** (and 0.6B) | AuT Encoder + Qwen3 | 8-Set: **5.59** | $836\times$ (H200) | Apache-2.0; 30 langs + 22 ZH dialects (`2601.21337`) |
 | **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418\times$ (A100) | CC-BY-4.0; legacy 8-Set frontier (`L04`) |
 | **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.85 | $31\times$ (A100) | Apache-2.0; legacy 8B LLM baseline (`2505.08699`) |
-| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$ (A100) | CC-BY-4.0; hallucination-free skip benchmark (`2509.14128`) |
+| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$ (A100) | CC-BY-4.0; hallucination-free skip benchmark (`2304.06795`) |
 | **Whisper-large-v3** (1.55B) | 32-Enc 32-Dec AED | 8-Set: 7.44 | $146\times$ (A100) | MIT; classic 99-language baseline (`2212.04356`) |
 
-> Note: `Cohere Transcribe 2` Nano (450M) reaches $20{,}472\times$ (9-Set `5.77%`); `Granite 5.0 TurboCTC` also reports `5.51%` on its paper 7-Set; `Parakeet-TDT v3` and `Canary-1B-v2` expand to 25 European languages via the 1M-hour **Granary** corpus (`2505.13404`, H200 throughput `14,320×`). Complete per-dataset splits reside in `HB-06` and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
+> Note: `Cohere Transcribe 2` Nano (450M) reaches $20{,}472\times$ (9-Set `5.77%`); `Granite 5.0 TurboCTC` also reports `5.72%` on its paper 7-Set (`2609.20104` Table 3); `Parakeet-TDT v3` and `Canary-1B-v2` (`2509.14128`) expand to 25 European languages via the 1M-hour **Granary** corpus (`2505.13404`, H200 throughput `14,320×`). Complete per-dataset splits reside in `HB-06` and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
 
 Rather than memorizing dozens of checkpoints, beginners can organize the broader ecosystem into **four production specialties**:
 

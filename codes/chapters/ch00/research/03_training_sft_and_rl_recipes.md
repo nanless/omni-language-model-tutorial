@@ -447,7 +447,7 @@ if __name__ == "__main__":
 
 ### 4.1 `Emilia-Pipe` 清洗运行配方与 `Emilia-YODAS` 商用子集隔离（`[C-隔离环境复现配方]`）
 
-Amphion 开源的 `Emilia-Pipe`（`arXiv:2407.05361`）源码位于 `open-mmlab/Amphion/tree/main/preprocessors/Emilia`，与长对话演进版 `Emilia2`（`arXiv:2611.13614`，229k h）同为 24 kHz 野外音频清洗主流流水线。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 `Emilia`（101k h）与 `Emilia2` 均为 **CC-BY-NC-4.0**，而 `Emilia-Large` 中的 **`Emilia-YODAS` 子集（`arXiv:2501.15907`，114k+ h）遵循 CC-BY-4.0**，仅当隔离加载时才满足商业洁净要求：
+Amphion 开源的 `Emilia-Pipe`（`arXiv:2407.05361`）源码位于 `open-mmlab/Amphion/tree/main/preprocessors/Emilia`（24 kHz 标准清洗），其长对话演进版 `Emilia2`（`arXiv:2611.13614`，229k h）则剔除 `<24 kHz` 源并统一解码为 **44.1 kHz 单声道 float32**。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 `Emilia`（101k h）与 `Emilia2` 均为 **CC-BY-NC-4.0**，而 `Emilia-Large` 中的 **`Emilia-YODAS` 子集（`arXiv:2501.15907`，114k+ h）遵循 CC-BY-4.0**，仅当隔离加载时才满足商业洁净要求：
 
 ```bash
 # 配方 1：运行 Emilia-Pipe 清洗自有授权或 CC0/CC-BY 原始音源（MIT 工具链）

@@ -586,10 +586,12 @@ def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
 # §21.6: Second-Order Taylor Hessian Trace Quantization Bound & KKT Allocation
 # ---------------------------------------------------------------------------
 def sym_quant_sqnr_db(x: np.ndarray, bits: int = 4) -> float:
-    """Symmetric mid-tread uniform quantization SQNR (dB) at full max-abs dynamic range."""
-    qmax = (2 ** (bits - 1)) - 1
-    step = float(np.max(np.abs(x))) / qmax
-    xq = np.round(x / step) * step
+    """Full 2^B-level two's-complement uniform quantization SQNR (dB) with exact zero (Eq. 21-56)."""
+    qmin = -(1 << (bits - 1))
+    qmax = (1 << (bits - 1)) - 1
+    amax = float(np.max(np.abs(x)))
+    step = (2.0 * amax) / float((1 << bits) - 1)
+    xq = np.clip(np.round(x / step), qmin, qmax) * step
     return 10.0 * math.log10(float(np.mean(x ** 2)) / max(float(np.mean((x - xq) ** 2)), 1e-15))
 
 

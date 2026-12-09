@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -868,8 +868,8 @@ window.MathJax = {
 <p><strong>How to Read <a class="fig-ref" href="#fig-141">Figure 141</a> in Three Steps (Z-Flow 6-Stage Branching Triage Chart)</strong>:</p>
 <ol>
 <li><strong>Start at the red left-hand entry box and top triage law</strong>: When self-barge-in, AV drift, hallucinations, concurrency stalls, or jailbreak anomalies strike, probe strictly left-to-right along the physical signal chain. Every stage terminates in a diamond <strong><code>Probe OK?</code></strong> gate—follow the green <code>Pass</code> arrow onward, or drop along the red <code>Fail</code> arrow for an immediate targeted fix.</li>
-<li><strong>Trace all six stages along the Z-shaped flow</strong>: The top row audits <code>L1 · Front-End &amp; Codecs</code> (Ch0/Ch1 ERLE, 4–7.5 kHz, OLA clicks), <code>L2 · Multi-Stream &amp; KV</code> (PTS <code>[-60,+40] ms</code>, KV level, <code>cu_seqlens</code>), and <code>L3 · Tasks &amp; RL Align</code> (audio weight $\alpha_{\mathrm{aud}}$, GRPO zero-variance collapse). Crossing the middle bridge into runtime, the bottom row audits <code>L4 · Duplex &amp; Transport</code> (<code>played_ms</code> delta, <code>r = g_j</code>), <code>L5 · Serving &amp; Quant</code> (hop $\mathrm{RTF}_{\mathrm{hop}}$, RAVDESS SER, cache hit), and <code>L6 · Safety &amp; Domains</code> (jailbreak/WM, WB &amp; clinical pause shift); passing all six gates clears live telemetry.</li>
-<li><strong>Note the granularity mapping</strong>: For rapid Z-flow on-call triage, <strong><a class="fig-ref" href="#fig-141">Figure 141</a></strong> merges client capture and codecs into <code>L1</code> and adds safety/vertical domains at <code>L6</code>, whereas <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(a)</strong> and §20.3.2 below split client (<code>L1</code>) and codec/vocoder (<code>L2</code>) separately for detailed table lookup.</li>
+<li><strong>Trace all six stages along the Z-shaped flow</strong>: The top row audits <code>L1 · Acoustic &amp; AEC</code> (stereo $\mathrm{ERLE}$, 4–7.5 kHz, <code>AudioWorklet</code>), <code>L2 · Front-End &amp; Codecs</code> (HTK/Slaney, tone $f_0$, streaming <code>OLA</code> clicks), and <code>L3 · Backbone &amp; TMRoPE</code> (EBU R37 <code>[-60,+40] ms</code>, <code>80 ms</code> grid, sliding KV). Crossing the middle bridge, the bottom row audits <code>L4 · Forgetting &amp; RL Align</code> (audio weight $\alpha_{\mathrm{aud}}$, GRPO zero-variance collapse), <code>L5 · Duplex &amp; Rollback</code> (played-ms delta, generation fence $r = g_j$), and <code>L6 · Serving &amp; Quant</code> (hop $\mathrm{RTF}_{\mathrm{hop}}$, RAVDESS SER probe, prefix cache); passing all six gates clears live telemetry.</li>
+<li><strong>Strict 1-to-1 layer parity</strong>: <strong><a class="fig-ref" href="#fig-141">Figure 141</a></strong>, <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(a)</strong>, <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, and the §20.3.2 tables share the exact same <code>L1–L6</code> layer names and causal ordering.</li>
 </ol>
 <h3 id="sec-20-3-1">20.3.1 Core Quantitative Triage Equations</h3>
 <p>When automating on-call alerts (mirroring <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>), the eight equations below define the exact mathematical thresholds isolating all six fault layers:</p>
@@ -1157,10 +1157,10 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <td>Deploy disaggregated Thinker–Talker serving, SM partitioning, CUDA Graphs, FP8 weights, and 12.5 Hz low-rate codecs</td>
 </tr>
 <tr>
-<td>Uniform 6-bit/4-bit quantization improves translation chrF yet craters support emotion accuracy and adds buzz</td>
-<td>Violates heterogeneous quantization law: LLM enters Lexical Blindspot while final vocoder layers hit INT4 harmonic cliff</td>
+<td>Uniform 6-bit/4-bit quantization leaves translation chrF flat (CI includes zero) yet drops support emotion accuracy and adds buzz</td>
+<td>Violates heterogeneous quantization law: LLM enters Lexical Blindspot (<code>2609.26823v2</code> 6-bit <code>-3.71 pp</code>) while final vocoder layers hit INT4 harmonic cliff</td>
 <td>Run mandatory SER and 4–7 kHz fricative probes (Red Line 4) and inspect per-layer Hessian traces</td>
-<td>Apply heterogeneous precision: FP8/W4 for LLM, FP16/W4A8 for audio encoder, and strict FP16/FP32 on final vocoder layers &amp; head</td>
+<td>Apply heterogeneous precision: FP8/INT8 for LLM (probe SER before W4), FP16/W4A8 for audio encoder, and strict FP16/FP32 on final vocoder layers &amp; head</td>
 </tr>
 <tr>
 <td>Commercial Realtime API bills for long calls run 5–6× higher than single-turn estimates</td>
@@ -1789,7 +1789,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

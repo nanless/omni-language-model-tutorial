@@ -255,7 +255,7 @@ def _run_e02_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e02_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E02-07: Qwen3-Omni AuT (3x Conv2D 8x) vs Voxtral Realtime Causal (50 Hz + p=4)."""
+    """E02-07: Qwen3-Omni AuT (3x Conv2D 8x) vs Voxtral Realtime (2L causal stem 65ms + 32L 15s attn + 4x MLP)."""
     profiles = build_standard_frontend_profiles()
     aut_t, aut_f = analyze_conv2d_chain([((3, 3), (2, 2), (1, 1))] * 3, mode="centered")
     aut = profiles["qwen3_omni_aut"]
@@ -263,16 +263,18 @@ def _run_e02_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     if trace:
         if lang == "en":
             print(format_trace_step(1, "Qwen3-Omni AuT (3x Conv2D 8x)", f"rate={aut.frame_rate_hz} Hz, Mel RF=({aut_t.receptive_field}t x {aut_f.receptive_field}f), wav RF={aut.rf_waveform_ms} ms"))
-            print(format_trace_step(2, "Voxtral Realtime Causal (50 Hz + p=4)", f"rate={vox.frame_rate_hz} Hz, wav RF={vox.rf_waveform_ms} ms, conv lookahead={vox.conv_lookahead_ms} ms"))
+            print(format_trace_step(2, "Voxtral Realtime (2L Causal Stem + 4x MLP)", f"rate={vox.frame_rate_hz} Hz, stem wav RF={vox.rf_waveform_ms} ms ({vox.rf_waveform_samples} smp), conv lookahead={vox.conv_lookahead_ms} ms"))
         else:
             print(format_trace_step(1, "Qwen3-Omni AuT (3x Conv2D 8 倍下采样)", f"帧率={aut.frame_rate_hz} Hz, Mel视野=({aut_t.receptive_field}时 x {aut_f.receptive_field}频), 波形视野={aut.rf_waveform_ms} ms"))
-            print(format_trace_step(2, "Voxtral Realtime 严格因果前端", f"帧率={vox.frame_rate_hz} Hz, 波形视野={vox.rf_waveform_ms} ms, 卷积前瞻={vox.conv_lookahead_ms} ms"))
+            print(format_trace_step(2, "Voxtral Realtime 2层因果Stem+4×帧拼接", f"接口帧率={vox.frame_rate_hz} Hz, Stem波形视野={vox.rf_waveform_ms} ms ({vox.rf_waveform_samples} 点), 卷积前瞻={vox.conv_lookahead_ms} ms"))
     return {
         "aut_hz": aut.frame_rate_hz,
         "aut_rf_mel_t": aut_t.receptive_field,
         "aut_rf_mel_f": aut_f.receptive_field,
         "aut_rf_wav_ms": aut.rf_waveform_ms,
         "voxtral_hz": vox.frame_rate_hz,
+        "voxtral_stem_rf_mel_frames": vox.rf_frames_or_samples,
+        "voxtral_rf_wav_samples": vox.rf_waveform_samples,
         "voxtral_rf_wav_ms": vox.rf_waveform_ms,
         "voxtral_lookahead_ms": vox.conv_lookahead_ms,
     }

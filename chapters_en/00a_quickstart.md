@@ -93,7 +93,7 @@ Trace the signal flow and rate-reduction stages first so every printed number ma
    50 Hz Acoustic Frames (127 frames x 40 dims, zero-mean centered)
         |
         v  Q = 1..8 Residual Vector Quantization stages (codebook size K = 2^3 = 8)
-  Multi-Stage Token Stream ----> Bitrate (kbps), 100 Hz Mel SNR (dB), staircase delay (ms)
+  Multi-Stage Token Stream ----> Bitrate (kbps), 100 Hz Mel SNR (dB), single-frame buffer (ms)
         |
         v  End-to-End Time-to-First-Audio (TTFA) Turn-Taking Budget
   Cascaded Pipeline (1150 ms)  vs.  Native Full-Duplex Dual-Stream (320 ms, 3.59x faster)
@@ -102,14 +102,14 @@ Trace the signal flow and rate-reduction stages first so every printed number ma
 ### Predict the Numbers by Hand Before Running
 
 1. **Nyquist frequency and frame rate**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, the highest alias-free frequency is the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
-2. **RVQ bitrate, staircase delay, and PCM baseline**: Each codebook holds $V_q = 2^b = 2^3 = 8$ centroids ($\log_2 V_q = 3\ \mathrm{bits}$). Stacking $Q$ residual stages offset by $\Delta = 1$ frame each gives theoretical bitrate and full-staircase wait time:
+2. **RVQ bitrate, single-frame buffer, and PCM baseline**: Each codebook holds $V_q = 2^b = 2^3 = 8$ centroids ($\log_2 V_q = 3\ \mathrm{bits}$). Pure acoustic RVQ quantizes residuals sequentially **within the same time frame** with $0\ \mathrm{ms}$ of cross-frame algorithmic lookahead, so streaming encoding waits only for one frame's accumulation buffer $L_{\mathrm{buf}} = 1 / f_r$ (an extra $(Q-1)/f_r$ scheduling span arises only if a downstream autoregressive generator adopts a diagonal delay pattern without a depth head, covered in Chapter 4):
 
 $$
 R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
+L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$
 
-For $Q \in \{1, 2, 4, 8\}$, bitrates should equal **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$**, with staircase delays of **$0.0$, $20.0$, $60.0$, and $140.0\ \mathrm{ms}$**. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.
+For $Q \in \{1, 2, 4, 8\}$, bitrates should equal **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$**, while the single-frame accumulation buffer at $50\ \mathrm{Hz}$ stays a constant **$20.0\ \mathrm{ms}$** regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.
 
 3. **Cascaded vs. native full-duplex TTFA budget**: A classic cascade waits serially across silence endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. Native full-duplex pipelines causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$) for $320\ \mathrm{ms}$:
 
@@ -119,7 +119,7 @@ $$
 
 ### Complete Readable Teaching Script (Pass `--save-wav` to Hear Your Vowel!)
 
-Save the standalone script below as `first_omni_lab.py` and run `.venv/bin/python first_omni_lab.py` from the repository root (`.\.venv\Scripts\python.exe first_omni_lab.py` on Windows). Append `--save-wav` to write a playable 16 kHz `first_vowel.wav` via Python's built-in `wave` module so you can listen to the four-vowel trajectory you just synthesized:
+The repository bundles this module at `codes/chapters/ch00/first_omni_lab.py` (run `.venv/bin/python -m codes.chapters.ch00.first_omni_lab` directly, or pass `--pool 8` for Experiment B); you can also save the standalone NumPy script below as `first_omni_lab.py` and append `--save-wav` to export a playable 16 kHz `first_vowel.wav`:
 
 ```python
 import sys
@@ -241,8 +241,8 @@ for q in range(1, q_max + 1):
         err_pow = max(float(np.mean((ref - upsampled) ** 2)), 1e-12)
         snr = 10.0 * np.log10(sig_pow / err_pow)
         bitrate_kbps = f_tok * q * bits / 1000.0
-        delay_ms = (q - 1) * 1000.0 / f_tok
-        print(f"  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={delay_ms:5.1f} ms")
+        frame_buf_ms = 1000.0 / f_tok
+        print(f"  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | frame_buf={frame_buf_ms:4.1f} ms")
 
 # 4. Turn-taking TTFA latency budget: Cascaded vs Native Full-Duplex
 cascaded_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0
@@ -254,10 +254,10 @@ With the default parameters and fixed seed (`2026`), your terminal prints the ex
 
 ```text
 Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
-  Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | delay=  0.0 ms
-  Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | delay= 20.0 ms
-  Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | delay= 60.0 ms
-  Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | delay=140.0 ms
+  Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | frame_buf=20.0 ms
+  Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | frame_buf=20.0 ms
+  Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | frame_buf=20.0 ms
+  Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | frame_buf=20.0 ms
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
@@ -271,7 +271,7 @@ Because one audio stream packs **pitch intonation, vowel formants, and breath te
 
 > **Why Do the Two Starter Scripts Report Different SNR Numbers?**
 >
-> You may notice that the repo's quick check `codes/chapters/ch00/quickstart_demo.py` (which draws [Overview Figure 0](00_overview.md)) prints `3.35 → 9.43 dB`, whereas `first_omni_lab.py` above prints `6.86 → 15.19 dB`. Both share the same four-vowel idea and `1150 ms / 320 ms` latency budget, with two intentional teaching settings: `quickstart_demo.py` runs a lighter **`25 Hz / Q=4 / bits=2`** configuration (`50–200 bps`, scored on 25 Hz pooled frames) for Figure 0, while this lab expands to **`50 Hz / Q=8 / bits=3`** (`0.15–1.20 kbps`, upsampled back to a fixed 100 Hz reference) so you can watch deep 8-stage staircase delay grow clearly.
+> You may notice that the repo's quick check `codes/chapters/ch00/quickstart_demo.py` (which draws [Overview Figure 0](00_overview.md)) prints `3.35 → 9.43 dB`, whereas `first_omni_lab.py` above prints `6.86 → 15.19 dB`. Both share the same four-vowel idea and `1150 ms / 320 ms` latency budget, with two intentional teaching settings: `quickstart_demo.py` runs a lighter **`25 Hz / Q=4 / bits=2`** configuration (`50–200 bps`, scored on 25 Hz pooled frames) for Figure 0, while this lab expands to **`50 Hz / Q=8 / bits=3`** (`0.15–1.20 kbps`, upsampled back to a fixed 100 Hz reference) so you can watch 8-stage in-frame residual refinement clearly.
 
 These four rows summarize what each block of the script does:
 
@@ -280,12 +280,12 @@ These four rows summarize what each block of the script does:
 | Block 1 (`f0 / f1..f3 / wav`) | Synthesizes a 16 kHz four-vowel waveform | Shapes 27 harmonics with 3 moving formants + breath noise; pass `--save-wav` to listen |
 | Block 2 (`frames / fb / ref, x`) | Computes 100 Hz Log-Mel and pools to 50 Hz | Windows 25 ms slices, runs `rfft`, applies 40 Mel bands; keeps `ref` as fixed target |
 | Block 3 (`cb / residual / recon`) | Fits 8 residual codebooks and logs SNR | Runs $k$-means on leftover `residual`, sums `recon`, scores on 100 Hz `ref` |
-| Block 4 (`cascaded_ms / duplex_ms`) | Sums cascaded vs. native full-duplex TTFA | Contrasts five serial waits against four causal dual-stream stages (`3.59×` faster) |
+| Block 4 (`cascaded_ms / duplex_ms`) | Sums cascaded vs. native full-duplex TTFA | Contrasts 5 serial waits vs. 4 causal dual-stream stages (`3.59×` faster); downstream diagonal scheduling without a depth head adds cross-frame lag only during generation (Chapter 4) |
 
 Take away three core physical intuitions from these six lines of output:
 
-1. **Three-stage rate convergence anchors every audio LM**: The same $2.56\ \mathrm{s}$ clip shrinks from $40960$ samples at $16\ \mathrm{kHz}$ to $254$ Mel frames at $100\ \mathrm{Hz}$ and $127$ tokens at $50\ \mathrm{Hz}$. Each reduction slashes quadratic Transformer cost while coarsening fine timing.
-2. **RVQ improves fidelity with diminishing returns and rising delay**: Jumping from $Q=1 \to 2$ gains `+2.13 dB`, $Q=2 \to 4$ averages `+1.62 dB`/stage, and $Q=4 \to 8$ averages only `+0.74 dB`/stage—while full staircase wait climbs from `0.0 ms` to `140.0 ms`. Separating semantic content into stage 1 and timbre into later stages is the heart of [Chapter 3](03_neural-codecs-tokenizers.md) and [Chapter 4](04_multistream-omni-architectures.md).
+1. **Three-stage rate convergence anchors every audio LM**: The same $2.56\ \mathrm{s}$ clip shrinks from $40960$ samples at $16\ \mathrm{kHz}$ to $254$ Mel frames at $100\ \mathrm{Hz}$ and $127$ tokens at $50\ \mathrm{Hz}$. Each reduction slashes quadratic Transformer cost while lengthening the single-frame accumulation buffer ($1/f_r$).
+2. **Pure RVQ encoding adds zero cross-frame delay with diminishing SNR returns**: Jumping from $Q=1 \to 2$ gains `+2.13 dB`, $Q=2 \to 4$ averages `+1.62 dB`/stage, and $Q=4 \to 8$ averages only `+0.74 dB`/stage—while stacking all 8 residual stages inside the same frame keeps the encoding buffer fixed at `20.0 ms`. Routing semantic content into stage 1 while avoiding cross-frame scheduling lag during downstream generation is the heart of [Chapter 3](03_neural-codecs-tokenizers.md) and [Chapter 4](04_multistream-omni-architectures.md).
 3. **Serial waiting—not single-step compute—builds the half-duplex wall**: Even with an identical `80 ms` network buffer, the cascaded silence wait alone (`300 ms`) nearly equals the entire native full-duplex budget (`320 ms`).
 
 ### Change One Line: Four Verified Intuition Experiments
@@ -294,13 +294,13 @@ Starting from your original `first_omni_lab.py` each time, edit **one parameter 
 
 #### Experiment A: Keep Only One Codebook Stage (`q_max = 8` → `q_max = 1`)
 
-- **What you see**: Bitrate drops 8× (`1.20` → `0.15 kbps`) and staircase delay vanishes (`0.0 ms`), yet 100 Hz Mel SNR plunges `-8.33 dB` (`15.19` → `6.86 dB`).
-- **Why it matters**: Single-stage VQ maximizes compression and starts speaking immediately, but strips speaker timbre and tonal pitch detail (see [Ch. 3 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)).
+- **What you see**: Bitrate drops 8× (`1.20` → `0.15 kbps`), the single-frame buffer stays `20.0 ms`, yet 100 Hz Mel SNR plunges `-8.33 dB` (`15.19` → `6.86 dB`).
+- **Why it matters**: Single-stage VQ maximizes compression, but strips speaker timbre and tonal pitch detail (see [Ch. 3 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)).
 
 #### Experiment B: Squeeze to Ultra-Low 12.5 Hz (`pool = 2` → `pool = 8`)
 
-- **What you see**: Frame count falls from `127` to `31`, $Q=8$ bitrate drops 4× (`1.20` → `0.30 kbps`), SNR dips only `-2.13 dB` (`15.19` → `13.06 dB`), but full staircase delay quadruples (`140.0` → `560.0 ms`).
-- **Why it matters**: Ultra-low frame rates save huge backbone context memory, but 80 ms frames make full staircases too slow—motivating single-step offsets or a small Depth Transformer (see [Ch. 4 §4.1](04_multistream-omni-architectures.md#sec-4-1)).
+- **What you see**: Frame count falls from `127` to `31`, $Q=8$ bitrate drops 4× (`1.20` → `0.30 kbps`), SNR dips only `-2.13 dB` (`15.19` → `13.06 dB`), while the single-frame accumulation buffer quadruples (`20.0` → `80.0 ms`).
+- **Why it matters**: Ultra-low `12.5 Hz` frame rates save huge backbone context memory, but a single frame already consumes `80 ms` of the real-time budget (`Codec 80 ms` in native full-duplex), motivating same-frame parallel or lightweight Depth Transformer heads during generation (see [Ch. 4 §4.1](04_multistream-omni-architectures.md#sec-4-1)).
 
 #### Experiment C: Drop One Bit Per Stage (`bits = 3` → `bits = 2`)
 

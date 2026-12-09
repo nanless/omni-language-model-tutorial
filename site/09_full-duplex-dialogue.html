@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -597,8 +597,8 @@ window.MathJax = {
 <li><strong>L0～L3 架构层级（Architectural Hierarchy）</strong>：定位“何时说、何时停”的双工决策到底落在软件栈的哪一层。<ul>
 <li><strong>L0（外置工程控制层）</strong>：语言模型本身保持纯半双工，全双工体验完全由外挂 VAD、EOT 分类器、回声消除与流式管道清队列拼接而成（如经典 LiveKit / Pipecat 级联智能体）。优点是可观测性强、合规护栏确定，缺点是声学副语言丢失且跨模块跳数多。</li>
 <li><strong>L1（隐状态边车预测层）</strong>：冻结或轻调 LLM 主干，在流式音频分块隐状态上挂载专用双工状态预测头，代表为 <strong>Freeze-Omni</strong>（<code>2411.00774</code>）与可插拔模块 <strong>FlexDuo</strong>（<code>2502.13472</code>）。它既保留冻结大模型的文本智商，又把轮次决策推进到模型内部表征层。</li>
-<li><strong>L2（token 级同步双流层）</strong>：系统在同一离散时钟步 $t$ 上，把用户麦克风音频 token 流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统输出流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$（系统音频 token 加内心文本流）同步并排建模，无需外置 VAD。代表架构有高频锁步的 <strong>Moshi</strong>、<strong>PersonaPlex-7B</strong> 与 <code>1 Hz</code> 时分复用的 <strong>MiniCPM-o 4.5</strong>（均在 <code>§9.3</code> 逐帧拆解）。</li>
-<li><strong>L3（连续共享对话潜状态层）</strong>：绕开离散 token 切块与显式状态标签，在连续潜空间中以耦合动力学同步演化双方声学与意图轨迹。例如无编解码连续流 <strong>SALMONN-omni</strong>（<code>2505.17060</code>）迈出关键一步，更广义的连续潜态交互截至 2026 年底仍属开放前沿。</li>
+<li><strong>L2（token/块级同步双流层）</strong>：系统在同一时钟步 $t$ 上把用户音频流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统输出流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ 同步并排建模，无需外置 VAD。代表架构有高频锁步的 <strong>Moshi</strong>、<strong>PersonaPlex-7B</strong>、<code>1 Hz</code> 时分复用的 <strong>MiniCPM-o 4.5</strong>，以及免码本连续块流 <strong>SALMONN-omni</strong>（<code>2505.17060</code>，按 Lu et al. <code>2606.19453</code> 归属 <code>L2</code>）。</li>
+<li><strong>L3（连续共享对话潜状态层）</strong>：绕开显式状态标签与分流切块，在单一共享双人连续潜空间中以耦合动力学同步演化双方声学与意图轨迹；据 Lu et al. 综述（<code>2606.19453</code>），截至 2026 年底尚无已发表系统落入 <code>L3</code>。</li>
 </ul>
 </li>
 <li><strong>$T \times I \times R$ 交互本体论（Interaction Ontology）</strong>：把每次人机互动编码为“时序 $T \times$ 意图 $I \times$ 响应 $R$”三元组。例如：系统播报时用户轻声应“嗯”，对应 <code>(overlap, backchannel, keep_speaking)</code>；用户急促插话“等等，改成周三”，对应 <code>(overlap, barge_in, yield_and_rollback)</code>；用户句中犹豫停顿，对应 <code>(gap, hesitation, hold_wait)</code>。</li>
@@ -1214,7 +1214,7 @@ window.MathJax = {
 <li><strong>用户通道注入 <code>440 Hz</code> 纯正弦哨兵</strong>：在 Prefill 音色与文本提示的整个 0 起始索引窗口 $[0, S_p)$（共 $S_v + S_t$ 帧）内，用户音频通道不填静音，而是填入 Mimi 编码的 <strong><code>440 Hz</code> 纯正弦波</strong>。原生 Moshi 在长对话微调后把“用户通道静音”直接关联为“轮到我开口接话的 TRP 信号”，若 Prefill 时在用户侧喂静音，模型会在提示还没读完时就抢先发声；<code>440 Hz</code> 纯正弦波作为分布外声学哨兵，向时间主干发出明确信号——“系统设定加载中，此时保持静默”。</li>
 <li><strong>KV Cache 永久钉住（KV-Cache Pinning / Attention Sink）</strong>：长对话超过时间主干滑窗容量 $W$ 后，若按先进先出（FIFO）淘汰旧键值，位于序列最前端 $[0, S_p)$ 的音色与角色提示会被冲出缓存，导致聊到几分钟后音色漂移、人设遗忘。PersonaPlex 在滑动更新窗口时将提示区间 $[0, S_p)$ 的键/值状态<strong>永久钉住（pinned）</strong>在 KV Cache 头部，仅对后续对话帧做滑动淘汰，从而在任意长会话中保持音色与角色一致。</li>
 </ol>
-<p>在训练配方上，PersonaPlex 从预训练 Moshi-7B 出发，混合了 <strong>1,217 小时真人全双工电话对话</strong>（Fisher English Corpus 7,303 通对话，叠加静音注入与负偏移扰动以锤炼重叠、回馈与打断）以及 LLM+TTS 合成的多轮角色扮演语料（具体学习率与提示/对话损失权重 <code>[论文未公开]</code>）。在 Full-Duplex-Bench v1 评测中，PersonaPlex-7B 将平滑轮次延迟压至 <strong><code>70 ms</code></strong>（Smooth Turn TOR 达 <strong><code>0.992</code></strong>），打断退让达 <strong><code>1.000</code></strong>，打断后 GPT-4o 语义连贯分从原生 Moshi 的 <code>0.765</code> 跃升至 <strong><code>4.210</code></strong>。</p>
+<p>训练配方上，PersonaPlex 从 Moshi-7B 出发，混合 <strong>1,217 小时真人全双工通话</strong>（Fisher 7,303 通对话，含静音与负偏移扰动）与 LLM+TTS 角色扮演语料，以学习率 <code>LR = 2e-6 / 4e-6</code> 微调（<code>2602.06053</code> 附录表 6）。在 Full-Duplex-Bench v1 中，纯合成版平滑延迟为 <strong><code>70 ms</code></strong>（TOR <strong><code>0.992</code></strong>），开源混训版（<code>personaplex-7b-v1</code>）为 <strong><code>170 ms</code></strong>（TOR <strong><code>0.908</code></strong>），打断退让 <strong><code>1.000</code></strong>，打断后语义分由 <code>0.765</code> 升至 <strong><code>4.210</code></strong>。</p>
 <p><strong>🎧 耳机试听 PersonaPlex <code>440 Hz</code> 哨兵（<code>Group A</code> 第 5 段，<code>3.20 s</code> 立体声，共享增益 <code>1.0667</code>）</strong>：戴上耳机，紧盯下表秒级时间戳——先听左耳前 <code>1.50 s</code> 的纯音“嘀——”如何稳稳按住模型不抢话，再听右耳音色预热与仅隔 <code>70 ms</code> 的超快接话：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
 <thead>
@@ -1267,9 +1267,9 @@ window.MathJax = {
 <figure id="fig-48" class="book-figure"><a class="figure-original" href="../figures/fig48_ch09_personaplex_kv_prefill.png" title="点击查看原尺寸图"><img alt="图48 PersonaPlex-7B 混合系统提示、KV Cache 永久钉住与 440 Hz 正弦波防抢话机制" src="../figures/fig48_ch09_personaplex_kv_prefill.png" /></a><figcaption>图48 PersonaPlex-7B 混合系统提示、KV Cache 永久钉住与 440 Hz 正弦波防抢话机制</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-48">图 48</a></strong>：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 的 <code>216 s</code> 断崖遗忘曲线</strong>（对应真实配置滑窗 $W = 3{,}000$ 帧 @ <code>12.5 Hz</code>、提示长 $S_p = 300$ 帧）：前 <code>3.6</code> 分钟（$(3000 - 300)/12.5 = 216\ \mathrm{s}$）内，普通 FIFO 与 KV 钉住完全重叠，表面风平浪静；可一旦跨过浅红预警带 <code>216–240 s</code>，FIFO 逐帧把提示槽挤出窗口，音色相似度（红实线）与人设遵循率（金点划线）瞬间断崖跌破 <code>0.55</code> 与 <code>0.42</code>，而顶部绿实线与蓝虚线（KV 钉住）聊满 <code>600 s</code> 依然稳锁 <code>0.94</code>！</li>
-<li><strong>再看右栏 <code>(b)</code> 的双纵轴对比</strong>（蓝色左轴柱 = 平滑轮次延迟↓，绿斜纹右轴柱 = 平滑接管率 Smooth TOR↑）：<code>PersonaPlex (KV 钉住)</code> 以 <strong><code>70 ms</code></strong> 极速延迟（大幅跑在 <code>200 ms</code> 红色人类停顿线之下）叠加 <strong><code>0.99</code></strong> 接管率拔得头筹，而 <code>Freeze-Omni</code>（<code>953 ms / 0.34</code>）与 <code>Gemini Live v1</code>（<code>1301 ms / 0.66</code>）明显滞后。</li>
-<li><strong>最关键的工程启示</strong>：永久 KV 钉住守住长聊不漂移，<code>440 Hz</code> 哨兵消除冷启动抢话——二者合力才把 7B 双流模型推上 <code>&lt;100 ms</code> 延迟与高接管率兼得的甜点。</li>
+<li><strong>先看左栏 <code>(a)</code> 的 <code>139.84 s</code> 断崖遗忘曲线</strong>（滑窗 $W = 2{,}048$ 帧 @ <code>12.5 Hz</code>、提示 $S_p = 300$ 帧）：前 <code>2.33</code> 分钟（$(2048 - 300)/12.5 = 139.84\ \mathrm{s}$）内，普通 FIFO 与 KV 钉住完全重叠；一旦跨入浅红淘汰带 <code>139.84–163.84 s</code>，FIFO 逐帧将提示槽挤出窗口，音色相似度与人设遵循率瞬间断崖跌破 <code>0.55</code> 与 <code>0.42</code>，而顶部绿实线与蓝虚线（KV 钉住）聊满 <code>600 s</code> 仍稳锁 <code>0.93+</code>！</li>
+<li><strong>再看右栏 <code>(b)</code> 的双纵轴对比</strong>（蓝色左轴柱 = 平滑轮次延迟↓，绿斜纹右轴柱 = 平滑接管率 Smooth TOR↑）：<code>PersonaPlex</code> 纯合成版达 <strong><code>70 ms / 0.99</code></strong>，开源混训发布版达 <strong><code>170 ms / 0.91</code></strong>（均跑在 <code>200 ms</code> 红色人类停顿线之下），而 <code>Freeze-Omni</code>（<code>953 ms / 0.34</code>）与 <code>Gemini Live v1</code>（<code>1301 ms / 0.66</code>）明显滞后。</li>
+<li><strong>最关键的工程启示</strong>：永久 KV 钉住根治 $W = 2{,}048$ 滑窗 <code>139.84 s</code> 遗忘，<code>440 Hz</code> 哨兵消除冷启动抢话——二者合力才让 7B 双流开源模型兼得 <code>&lt;200 ms</code> 延迟与高接管率。</li>
 </ol>
 <blockquote>
 <p><strong>本节失效边界</strong>：若业务场景把极长的多页 SOP 规则硬塞入混合系统提示（导致 $S_p$ 逼近甚至超过滑窗容量 $W$ 的一半），由<a class="eq-ref" href="#eq-9-15">式 (9-15)</a> 可知留给实时对话上下文的有效窗口 $W - S_p$ 会被严重挤压，模型虽记住了音色与人设却会迅速遗忘用户两轮前刚说过的关键订单信息；此时应把长规则检索外移至异步后端大脑（第 10 章）。</p>
@@ -1283,7 +1283,7 @@ window.MathJax = {
 <li><strong>核心统一主干（Qwen3-8B）</strong>：在单一共享 KV Cache 中交错容纳视觉、听觉、文本与主动控制 token；</li>
 <li><strong>解耦语音解码头（CosyVoice2，<code>~0.3B</code>）</strong>：接收主干隐状态与文本块，以 <strong><code>25 Hz</code> 单码本 FSQ</strong>（$3^8 = 6{,}561$ 词表）经流式条件流匹配梅尔生成与 HiFTNet 声码器异步合成 <code>24 kHz</code> 语音。</li>
 </ul>
-<p><strong>Omni-Flow 1 Hz 主动 TDM 数学机制</strong>：将连续墙钟切分为周期 $\Delta T = 1.0\ \mathrm{s}$ 的宏时间片 $k = 1, 2, \dots$（更细粒度子片毫秒边界 <code>[论文未公开]</code>）。每个时间片先打包当前 <code>1 s</code> 的异步音视频感知包 $\mathbf{I}_k = [\langle\mathrm{vis}\rangle, \mathbf{V}_k, \langle\mathrm{aud}\rangle, \mathbf{A}_k]$（共 $64 + 10 + 2 = 76$ token），<strong>无论系统是否正在播报上一片语音，都在时间片边界无阻塞追加到 Qwen3-8B 的 KV Cache</strong>，形成严格交错的统一时间轴：</p>
+<p><strong>Omni-Flow 1 Hz 主动 TDM 数学机制</strong>：将连续墙钟切分为周期 $\Delta T = 1.0\ \mathrm{s}$ 的宏时间片 $k = 1, 2, \dots$（子片级毫秒切分边界原论文未披露）。每个时间片先打包当前 <code>1 s</code> 的异步音视频感知包 $\mathbf{I}_k = [\langle\mathrm{vis}\rangle, \mathbf{V}_k, \langle\mathrm{aud}\rangle, \mathbf{A}_k]$（共 $64 + 10 + 2 = 76$ token），<strong>无论系统是否正在播报上一片语音，都在时间片边界无阻塞追加到 Qwen3-8B 的 KV Cache</strong>，形成严格交错的统一时间轴：</p>
 <p id="eq-9-19" class="equation-anchor">$$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \mathbf{O}_2,\; \dots,\; \mathbf{I}_k,\; \mathbf{O}_k \,\Big], \qquad g_k \in \big\{\langle\mathrm{SPEAK}\rangle,\; \langle\mathrm{LISTEN}\rangle\big\} \tag{9-19}$$</p>
 <p>在每片 $\mathbf{I}_k$ 之后，Qwen3-8B 首先输出一枚 <strong><code>1 Hz</code> 主动门控 token $g_k$</strong>：</p>
 <ul>
@@ -1316,7 +1316,7 @@ window.MathJax = {
    在实验 <code>E09-15</code> 中，面对 $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$ 的外部工具调用，设 $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$、垫话 $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$：串行阻塞死寂长达 <strong><code>1,580.0 ms</code></strong>，而并行通道将感知冷场压至 <strong><code>480.0 ms</code></strong>（削减 <strong><code>69.62%</code></strong>）。在 Full-Duplex-Bench 上，VoiceChat-11B 更刷新了多项开源 SOTA：合成停顿 TOR 压至 <strong><code>0.153</code></strong>（CANDOR 真人停顿 <strong><code>0.255</code></strong>）、打断退让 <strong><code>100%</code></strong>、打断后 GPT-4o 连贯分 <strong><code>4.330/5</code></strong>，FDB v1.5 回馈词恢复率高达 <strong><code>93.0%</code></strong>。须特别注意许可边界：VoiceChat 11B 权重采用 <strong><code>OpenMDW License Agreement v1.1</code></strong>（偏研究向开放权重条款，区别于 PersonaPlex-7B 的 NVIDIA Open Model License），商用上线前须核对条款边界。</li>
 </ol>
 <p><strong>由点及面收束：全双工地标模型分组速查</strong>。此处将原 20 模型巨表瘦身为两张 <code>≤ 5</code> 列清爽分组表；包含 <code>LSLM / OmniFlatten / Mini-Omni2 / VITA-1.5 / Hibiki / MoshiVis / Voila / Stream-Omni / DuplexMamba</code> 的完整 20 系统档案与引文详见研究手册 <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>：</p>
-<p><strong>表 9-1a：L1 隐态边车与 L3 无编解码连续流代表</strong></p>
+<p><strong>表 9-1a：L1 隐态边车与 L2 免码本连续块流代表</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（模型（出处） / 层级与主干）"><table>
 <thead>
 <tr>
@@ -1344,9 +1344,9 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>SALMONN-omni</strong>（<code>2505.17060</code>）</td>
-<td><strong>L3</strong> · 无编解码 Llama-3-8B</td>
-<td>连续流编解码 + 动态 <code>thinking</code> 态</td>
-<td>绕开离散码本统一回声与打断</td>
+<td><strong>L2</strong> · 免码本 Llama-3-8B</td>
+<td>连续块编解码 + 动态 <code>thinking</code> 态</td>
+<td>绕开 RVQ 统一回声与打断（<code>L3</code> 尚无发表系统）</td>
 <td>开源仓库</td>
 </tr>
 </tbody>
@@ -1387,8 +1387,8 @@ window.MathJax = {
 <tr>
 <td><strong>PersonaPlex-7B</strong>（<code>2602.06053</code>）</td>
 <td><code>12.5 Hz</code> 双流 7B + Mimi</td>
-<td>混合提示 + KV 永久钉住 + <code>440 Hz</code> 哨兵</td>
-<td>平滑延迟 <strong><code>70 ms</code></strong>，零样本音色</td>
+<td>混合提示 + KV 钉住（$W=2048$）+ <code>440 Hz</code> 哨兵</td>
+<td>开源混训 <strong><code>170 ms</code></strong>（纯合成 <code>70 ms</code>）</td>
 <td><code>MIT</code> + NVIDIA 开放</td>
 </tr>
 <tr>
@@ -2374,7 +2374,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

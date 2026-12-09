@@ -552,7 +552,7 @@ Follow **Figure 115** strictly left to right across `① → ② → ③`:
 |---|---|---|---|
 | **Original Mixture** | Frozen DAC-VAE encoder | $\mathbf{z}_{\mathrm{mix}} \in \mathbb{R}^{T \times 128}$ (exact 25 Hz frame lock) | **Channel-concatenated** with noisy state $\mathbf{x}_\tau \in \mathbb{R}^{T\times 256}$ |
 | **Text Prompt** | Frozen **T5-base** | Variable-length semantic token sequence $\mathbf{c}_{\mathrm{text}}$ | **Dedicated cross-attention** inside every DiT block |
-| **Visual Object Masks** | Meta **PE-AV** (+ SAM 2 masks) | Framewise sounding-object visual features resampled to 25 Hz ($\mathbf{c}_{\mathrm{vis}}$) | **Channel-concatenated** onto the 25 Hz latent grid |
+| **Visual Object Masks** | Meta **PE** (+ SAM 2 masks) | Framewise sounding-object visual features resampled to 25 Hz ($\mathbf{c}_{\mathrm{vis}}$) | **Channel-concatenated** onto the 25 Hz latent grid |
 | **Temporal Span Anchors** | Framewise span encoder | Maps start/end timestamps to 25 Hz discrete anchors (`+` active / `<sil>` inactive) | **Channel-concatenated** onto the 25 Hz latent grid |
 
 In `E08-15`, encoding two spans $[(0.4, 1.0), (1.8, 2.4)]\ \mathrm{s}$ across $3.0\ \mathrm{s}$ ($75$ frames) activates exactly $30$ `+` frames ($40.0\%$), giving a concatenated DiT frame width of `256 + 128 + 64 + 16 = 464`.
@@ -561,7 +561,7 @@ In `E08-15`, encoding two spans $[(0.4, 1.0), (1.8, 2.4)]\ \mathrm{s}$ across $3
 
 > **Cross-Chapter Acronym Disambiguation (Must Read)**: Here, **`AED`** follows the original paper's **Audio Event Detection** (synonymous with Chapter 7 §7.1's Sound Event Detection, SED), recognizing which sound events occur in each frame. It is **completely distinct** from Chapter 5's ASR acronym **Attention-based Encoder–Decoder (AED)**. Whenever you read "frozen AED teacher" below, read it as a frozen *sound-event detector*, never a Whisper-style transcription encoder–decoder.
 
-SAM Audio releases three open DiT scales (counting DiT parameters only, excluding frozen T5-base, PE-AV, and DAC-VAE): **`sam-audio-small`** (~500M, 12 layers, auxiliary alignment at block 2), **`sam-audio-base`** (~1B, 16 layers, block 4), and **`sam-audio-large`** (~3B, 22 layers, block 6). Primary-source transparency note: the paper does not disclose exact hidden widths, head counts, auxiliary loss weight $\lambda_{\mathrm{aux}}$, or the external sound-event teacher checkpoint ID.
+SAM Audio releases three open DiT scales (counting DiT parameters only, excluding frozen T5-base, visual **PE**, and DAC-VAE; `PE-AV` is used only inside judge `SAJ`): **`sam-audio-small`** (~500M, 12 layers, hidden width `1536`, auxiliary alignment at block 2), **`sam-audio-base`** (~1B, 16 layers, width `2048`, block 4), and **`sam-audio-large`** (~3B, 22 layers, width `2816`, block 6). While Table 8 discloses hidden widths, exact head counts, auxiliary weight $\lambda_{\mathrm{aux}}$, and the external AED teacher checkpoint ID remain undisclosed.
 
 A shared MLP maps flow time $\tau \in [0, 1]$ to global modulation parameters combined with per-layer learned depth biases for AdaLN and residual gating. Training sums OT-CFM velocity regression with early-layer **Audio Event Detection (AED / SED) teacher alignment** (cognate with §8.1.3 REPA):
 

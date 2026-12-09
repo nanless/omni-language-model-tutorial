@@ -1,10 +1,10 @@
-"""Chapter 17 core sub-module 1: Multi-clock sync, ITU-R BT.1359, SyncNet & PTS muxing.
+"""Chapter 17 core sub-module 1: Multi-clock sync, EBU R37 / ITU-R BT.1359-1, SyncNet & PTS muxing.
 
 Textbook anchor: Chapter 17 §17.1.1 (Eq. 17-1..17-3) & §17.2.1 (Eq. 17-4..17-7)
   - §17.1.1: Heterogeneous clock ppm drift, ZOH/FOH/lookahead-linear resampling,
     and Avatar Worker shared-PTS audio hold re-muxing (Eq. 17-1..17-3)
-  - §17.2.1: ITU-R BT.1359 / EBU R37 asymmetric lip-sync tolerance windows and
-    SyncNet LSE-D / LSE-C parabolic offset estimation (Eq. 17-4..17-7)
+  - §17.2.1: EBU R37 [-60, +40] ms & ITU-R BT.1359-1 [-125, +45] ms asymmetric lip-sync
+    windows (positive = audio leads video) and SyncNet LSE-D / LSE-C estimation (Eq. 17-4..17-7)
 
 Epistemic classification:
   - [Exact Algorithm]: evaluate_lipsync_window, syncnet_lse_metrics,
@@ -57,18 +57,18 @@ def _as_finite_array(arr, name: str, *, ndim: int | None = None) -> np.ndarray:
 
 
 def evaluate_lipsync_window(sync_lead_ms: float) -> dict:
-    """[Exact Algorithm] Asymmetric lip-sync tolerance under ITU-R BT.1359 / EBU R37.
+    """[Exact Algorithm] Asymmetric lip-sync tolerance under EBU R37 & ITU-R BT.1359-1.
 
     Textbook anchor: Ch 17 §17.2.1, Eq. (17-4), Experiment E17-01 & Fig. 78.
 
-    Sign convention (ITU-R BT.1359 / EBU R37 lead convention):
-        sync_lead_ms = t_video - t_audio  (ms)
-        sync_lead_ms > 0  ==> audio LEADS video (physically unnatural -> tighter +40 ms cap)
-        sync_lead_ms < 0  ==> audio LAGS video  (natural speed-of-sound delay -> -60 ms cap)
-        audio_lag_ms = -sync_lead_ms = Delta_AV (Chapter 8 Eq. 8-12 convention)
+    Unified positive audio-lead sign convention (Ch 8 Eq. 8-12 & Ch 17 Eq. 17-4):
+        sync_lead_ms = Delta_AV = t_video - t_audio  (ms)
+        sync_lead_ms > 0  ==> audio LEADS video (physically unnatural -> EBU R37 +40 ms / BT.1359-1 +45 ms cap)
+        sync_lead_ms < 0  ==> audio LAGS video  (natural acoustic propagation -> EBU R37 -60 ms / BT.1359-1 -125 ms cap)
+        audio_lag_ms = -sync_lead_ms = t_audio - t_video (positive when audio lags video)
     """
     lead = _require_finite_scalar(sync_lead_ms, "sync_lead_ms")
-    # Eq. (17-4): three nested asymmetric human perceptual bands (tight / detect / accept).
+    # Eq. (17-4): EBU R37 [-60, +40] ms broadcast/close-up band vs. ITU-R BT.1359-1 [-125, +45] / [-185, +90] ms.
     in_tight = -60.0 <= lead <= 40.0
     in_detect = -125.0 <= lead <= 45.0
     in_accept = -185.0 <= lead <= 90.0
@@ -90,6 +90,7 @@ def evaluate_lipsync_window(sync_lead_ms: float) -> dict:
         "sync_lead_ms": lead,
         "audio_lag_ms": -lead,
         "in_tight_window": in_tight,
+        "in_ebu_r37_tight_window": in_tight,
         "in_bt1359_detectability": in_detect,
         "in_bt1359_acceptability": in_accept,
         "margin_to_tight_ms": margin_tight,
@@ -189,8 +190,8 @@ def audio_visual_mux_pts_plan(
 
     Textbook anchor: Ch 17 §17.1.1, Eq. (17-3), Experiment E17-01 & Fig. 78.
     Why hold audio: publishing TTS directly while the avatar buffers co-articulation
-    lookahead + GPU render makes audio arrive early by > +40 ms, violating ITU-R BT.1359;
-    holding audio inside the Avatar Worker to share rendered video PTS caps skew to <= 0.5 frame.
+    lookahead + GPU render makes audio arrive early by > +40 ms (breaching EBU R37 [-60, +40] ms
+    and ITU-R BT.1359-1 +45 ms audio-lead limits); holding audio to share video PTS caps skew to <= 0.5 frame.
     """
     tts_ms = _require_finite_scalar(tts_first_chunk_ms, "tts_first_chunk_ms", min_val=0.0)
     render_ms = _require_finite_scalar(avatar_render_ms, "avatar_render_ms", min_val=0.0)

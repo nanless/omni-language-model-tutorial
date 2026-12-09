@@ -300,7 +300,7 @@ class TestChapter04Experiments(unittest.TestCase):
         self.assertTrue(res["E04-17"]["dense_txt_aria_invariant"])
         self.assertEqual(res["E04-18"]["edge_laptop_12g"], ["MiniCPM-o-4.5"])
         self.assertEqual(res["E04-18"]["prod_selfhost_low_latency"], ["Qwen3-Omni-30B-A3B"])
-        self.assertEqual(res["E04-18"]["long_audio_10h_api"], ["Qwen3.5-Omni-API"])
+        self.assertEqual(res["E04-18"]["long_audio_10h_api"], ["Qwen3.5-Omni-Flash-API"])
         self.assertEqual(res["E04-18"]["edge_audio_to_text"], ["Gemma-4-E4B"])
 
 

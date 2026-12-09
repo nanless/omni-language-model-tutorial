@@ -106,8 +106,8 @@
         <p class="guide-step-p" data-i18n="g2p">取消反例，依次切 Parallel（看红叉盲猜）→ MusicGen Delay → Moshi RQ-Depth，多点几次「单步推进 +1」追踪网格上的虚线因果箭头。</p>
       </div>
       <div class="guide-step">
-        <p class="guide-step-h" data-i18n="g3h">③ 推广到大模型（40 ms 物理时钟）</p>
-        <p class="guide-step-p" data-i18n="g3p">切到「Qwen3 3D TMRoPE」：真实全模态不只排音频，还要用 40 ms 统一挂钟（p_t = ⌊τ/40 ms⌋）消灭 1D 序号 537 格音画错位（第 4 章图 103）。</p>
+        <p class="guide-step-h" data-i18n="g3h">③ 对比两代物理时钟（40 ms vs 80 ms）</p>
+        <p class="guide-step-p" data-i18n="g3p">依次切换「Qwen2.5 TMRoPE (40ms)」基准与「Qwen3 TM-RoPE (80ms)」预设，对比 [16,24,24] 2 秒分块与 [24,20,20] 交错无分块时钟对齐（第 4 章图 21/102/103）。</p>
       </div>
     </div>
   </div>
@@ -120,7 +120,8 @@
         <button type="button" data-mode="parallel" aria-pressed="false" data-i18n="mPar">Parallel 并行</button>
         <button type="button" data-mode="delay" aria-pressed="true" data-i18n="mDelay">MusicGen Delay</button>
         <button type="button" data-mode="rq" aria-pressed="false" data-i18n="mRq">Moshi RQ-Depth</button>
-        <button type="button" data-mode="tmrope" aria-pressed="false" data-i18n="mTmrope">Qwen3 3D TMRoPE</button>
+        <button type="button" data-mode="tmrope" aria-pressed="false" data-i18n="mTmrope">Qwen2.5 TMRoPE (40ms)</button>
+        <button type="button" data-mode="tmrope80" aria-pressed="false" data-i18n="mTmrope80">Qwen3 TM-RoPE (80ms)</button>
       </div>
 
       <div class="dur-row" role="group" aria-label="Duration selector">
@@ -225,11 +226,13 @@ const Lab2 = (function () {
   // 2 * L * B * H_kv * S * d_h * 2 bytes.
   // Default: L=32, H_kv=8 (GQA-4 on 32Q), d_h=128, B=1, b=2 => 131,072 bytes = 0.125 MiB per step.
   const KV_BYTES_PER_STEP = 2 * 32 * 1 * 8 * 1 * 128 * 2; // 131072 B = 0.125 MiB
-  const TMROPE_TICK_MS = 40;
+  const TMROPE_TICK_MS = 40; // Qwen2.5-Omni 40 ms baseline (arXiv:2503.20215)
   const MROPE_SECTION = [16, 24, 24];
+  const TMROPE_QWEN3_TICK_MS = 80; // Qwen3-Omni 80 ms interleaved [24, 20, 20] (arXiv:2509.17765)
+  const MROPE_QWEN3_SECTION = [24, 20, 20];
 
-  function tmropeTick(timeMs) {
-    return Math.floor(Number(timeMs) / TMROPE_TICK_MS);
+  function tmropeTick(timeMs, tickMs) {
+    return Math.floor(Number(timeMs) / (tickMs || TMROPE_TICK_MS));
   }
 
   function delayScheduleSteps(tFrames, Q) {
@@ -285,36 +288,48 @@ const Lab2 = (function () {
       firstPktMs = 160.0;      // 80 ms Mimi frame + 80 ms acoustic delay tau=1
       previewMaxStep = 8 * 4;  // animate 8 temporal steps x 4 depth micro-steps
     } else if (mode === "tmrope") {
-      // Qwen3-Omni: 12.5 Hz AuT audio (Delta p_t = 2) + 2 fps video (64 merged patches/frame) + ~3.5 tok/s text
-      // Compare fairly against unmerged Ch 4 E04-11 AV baseline: 25 Hz audio + 2 fps x 256 patches + text!
+      // Qwen2.5-Omni 40 ms baseline ([16, 24, 24], 2 s chunks; 25 Hz Whisper audio)
+      audTok = Math.round(durSec * 25.0);
+      vidTok = Math.round(durSec * 2.0) * 64;
+      txtTok = Math.round(durSec * 3.5);
+      steps = audTok + vidTok + txtTok;
+      unmergedAvSteps = Math.round(durSec * 25.0) + Math.round(durSec * 2.0) * 256 + txtTok;
+      firstPktMs = 234.0;      // Preserves benchmark reference latency contract
+      previewMaxStep = 20;     // 4 seconds in 0.2 s increments (40 ms ticks 0..100)
+    } else if (mode === "tmrope80") {
+      // Qwen3-Omni 80 ms interleaved [24, 20, 20] (12.5 Hz AuT Delta p_t = 1 + SigLIP2 dynamic patches, no 2 s fixed chunks)
       audTok = Math.round(durSec * 12.5);
       vidTok = Math.round(durSec * 2.0) * 64;
       txtTok = Math.round(durSec * 3.5);
       steps = audTok + vidTok + txtTok;
       unmergedAvSteps = Math.round(durSec * 25.0) + Math.round(durSec * 2.0) * 256 + txtTok;
-      firstPktMs = 234.0;      // Qwen3-Omni verified cold-start first-packet latency (2509.17765)
-      previewMaxStep = 20;     // 4 seconds in 0.2 s increments (40 ms ticks 0..100)
+      firstPktMs = 234.0;      // Qwen3-Omni verified cold-start first-packet latency (arXiv:2509.17765)
+      previewMaxStep = 20;     // 4 seconds in 0.2 s increments (80 ms ticks 0..50)
     }
 
+    const isTmropeMode = mode === "tmrope" || mode === "tmrope80";
+    const activeTickMs = mode === "tmrope80" ? TMROPE_QWEN3_TICK_MS : TMROPE_TICK_MS;
+    const activeAudioHz = mode === "tmrope" ? 25.0 : fr;
     const base12 = Math.round(durSec * 12.5);
     const kv = kvMiB(steps, false);
-    // In multimodal TMRoPE mode, normalize fairly against unmerged AV baseline (not audio-only!)
-    // so beginners are not misled by comparing audio+video tokens against an audio-only denominator.
-    const flopsMult = mode === "tmrope"
+    const flopsMult = isTmropeMode
       ? (steps / unmergedAvSteps) ** 2
       : (steps / base12) ** 2;
     audioFlopsMult = (audTok / base12) ** 2;
-    const ticksPerSec = 1000 / TMROPE_TICK_MS; // 25 ticks/s
-    const audioTickStride = ticksPerSec / fr;  // 25 / 12.5 = 2 ticks per audio frame
+    const ticksPerSec = 1000 / activeTickMs;
+    const audioTickStride = ticksPerSec / activeAudioHz;
 
     return {
-      fr, Q, tFrames, steps, firstPktMs, kvMiB: kv, kvMhaGiB: (kv * 4) / 1024,
+      fr: activeAudioHz, Q, tFrames, steps, firstPktMs, kvMiB: kv, kvMhaGiB: (kv * 4) / 1024,
       flopsMult, audioFlopsMult, audTok, vidTok, txtTok, unmergedAvSteps,
-      ticksPerSec, audioTickStride, previewMaxStep, counterexample: false
+      tickMs: activeTickMs, ticksPerSec, audioTickStride, previewMaxStep, counterexample: false
     };
   }
 
-  return { computeMetrics, kvMiB, tmropeTick, delayScheduleSteps, KV_BYTES_PER_STEP, TMROPE_TICK_MS, MROPE_SECTION };
+  return {
+    computeMetrics, kvMiB, tmropeTick, delayScheduleSteps,
+    KV_BYTES_PER_STEP, TMROPE_TICK_MS, MROPE_SECTION, TMROPE_QWEN3_TICK_MS, MROPE_QWEN3_SECTION
+  };
 })();
 </script>
 
@@ -348,20 +363,21 @@ const Lab2 = (function () {
       backCh4: "返回第 4 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 02",
       title: "多码本怎样排布才不会撑爆上下文？",
-      intro: "本实验在浏览器本地实时演算五种多流自回归与音视频同步排布（Flatten 展平 / Parallel 并行 / MusicGen Delay / Moshi RQ-Depth / Qwen3-Omni 3D TMRoPE）。单步推进观察虚线因果箭头、主干步数、首包延迟与 BF16 KV Cache 显存，并开启“关键反例”直击长音频展平灾难。",
+      intro: "本实验在浏览器本地实时演算多流自回归与两代 3D TMRoPE 音视频时钟（Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5-Omni 40 ms 基准 / Qwen3-Omni 80 ms 交错预设）。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。",
       guideTitle: "🧭 3 步引导探索（从“显存爆炸”看懂现代多流排布）",
       g1h: "① 点这里（触发反例）",
       g1p: "勾选下方「关键反例 (10 min · 75 Hz × 8 Flatten)」——看步数飙到 360,000 步、32 头 MHA 显存飙到 175.8 GiB 直接撑爆 80 GB 单卡！",
       g2h: "② 切模式 + 单步推进",
       g2p: "取消反例，依次切 Parallel（看红叉盲猜）→ MusicGen Delay → Moshi RQ-Depth，多点几次「单步推进 +1」追踪网格上的虚线因果箭头。",
-      g3h: "③ 推广到大模型（40 ms 物理时钟）",
-      g3p: "切到「Qwen3 3D TMRoPE」：真实全模态不只排音频，还要用 40 ms 统一挂钟（p_t = ⌊τ/40 ms⌋）消灭 1D 序号 537 格音画错位（第 4 章图 103）。",
+      g3h: "③ 对比两代物理时钟（40 ms vs 80 ms）",
+      g3p: "依次切「Qwen2.5 TMRoPE (40ms)」基准与「Qwen3 TM-RoPE (80ms)」预设，对比 [16,24,24] 2 秒分块与 [24,20,20] 交错无分块时钟（第 4 章图 21/102/103）。",
       step1: "01 / 选择多流调度模式与音频时长",
       mFlat: "Flatten 展平",
       mPar: "Parallel 并行",
       mDelay: "MusicGen Delay",
       mRq: "Moshi RQ-Depth",
-      mTmrope: "Qwen3 3D TMRoPE",
+      mTmrope: "Qwen2.5 TMRoPE (40ms)",
+      mTmrope80: "Qwen3 TM-RoPE (80ms)",
       durLbl: "评估音频时长：",
       btnStep: "单步推进 +1 →",
       btnPlay: "▶ 自动步进演示",
@@ -392,20 +408,21 @@ const Lab2 = (function () {
       backCh4: "Chapter 4 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 02",
       title: "How Do Multi-Stream Patterns Prevent Context Explosion?",
-      intro: "Interactively step through five multi-codebook and omni-modal schedules directly in your browser (Flatten, Parallel, MusicGen Delay, Moshi RQ-Depth, and Qwen3-Omni 12.5 Hz + 2 fps 3D TMRoPE). Inspect dashed causal arrows, step counts, first-packet latency, BF16 KV-cache footprint, and the 10-min flattened explosion.",
-      guideTitle: "🧭 3-Step Guided Discovery (From Context Explosion to 40 ms Omni Clocks)",
+      intro: "Interactively step through multi-codebook and two generations of 3D TMRoPE clocks directly in your browser (Flatten, Parallel, MusicGen Delay, Moshi RQ-Depth, Qwen2.5-Omni 40 ms baseline, and Qwen3-Omni 80 ms interleaved preset). Inspect causal arrows, step counts, first-packet latency, and BF16 KV memory.",
+      guideTitle: "🧭 3-Step Guided Discovery (From Context Explosion to 40/80 ms Omni Clocks)",
       g1h: "① Click Here (Trigger Counterexample)",
       g1p: "Check Key Counterexample (10 min, 75 Hz x 8 Flatten) below—watch steps explode to 360,000 and 32-head MHA KV hit 175.8 GiB, OOMing an 80 GB GPU!",
       g2h: "② Switch Modes & Step +1",
       g2p: "Uncheck it, compare Parallel (red X = blind guess) vs. MusicGen Delay vs. Moshi RQ-Depth, and click Step +1 to trace the dashed causal arrows.",
-      g3h: "③ Scale to Real Omni Models (40 ms Clock)",
-      g3p: "Switch to Qwen3 3D TMRoPE: real omni models lock 12.5 Hz audio + 2 fps video onto one 40 ms clock (p_t = floor(t/40 ms)), collapsing 537-token 1D drift to 0 (Ch 4 Fig 103).",
+      g3h: "③ Compare Two Omni Clocks (40 ms vs. 80 ms)",
+      g3p: "Toggle between Qwen2.5 TMRoPE (40ms) baseline ([16,24,24], 2 s chunks) and Qwen3 TM-RoPE (80ms) preset (interleaved [24,20,20], chunk-free; Ch 4 Figs 21/102/103).",
       step1: "01 / Choose Schedule Pattern & Audio Duration",
       mFlat: "Flatten",
       mPar: "Parallel",
       mDelay: "MusicGen Delay",
       mRq: "Moshi RQ-Depth",
-      mTmrope: "Qwen3 3D TMRoPE",
+      mTmrope: "Qwen2.5 TMRoPE (40ms)",
+      mTmrope80: "Qwen3 TM-RoPE (80ms)",
       durLbl: "Audio Duration:",
       btnStep: "Step +1 →",
       btnPlay: "▶ Step Animation",
@@ -479,26 +496,34 @@ const Lab2 = (function () {
     const qCols = ["#1F5A92", "#237263", "#B88428", "#7A4B7B"];
     const step = state.step;
 
-    if (!state.ce && state.mode === "tmrope") {
-      // Draw 4-second 3D TMRoPE timeline (ticks p_t = floor(t / 40 ms) in 0..100, matching Ch 4 Eq. 4-21 & fig103)
-      const curTick = Math.min(100, step * 5);
+    if (!state.ce && (state.mode === "tmrope" || state.mode === "tmrope80")) {
+      const is80 = state.mode === "tmrope80";
+      const tickMs = is80 ? 80 : 40;
+      const maxTicks = is80 ? 50 : 100;
+      const stepTicks = is80 ? 2.5 : 5;
+      const curTick = Math.min(maxTicks, Math.round(step * stepTicks));
       const x0 = 112, x1 = W - 248, span = x1 - x0;
-      const toX = (pt) => x0 + (pt / 100) * span;
+      const toX = (pt) => x0 + (pt / maxTicks) * span;
 
-      // 2-second interleaved blocks background
-      ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
-      ctx.fillRect(toX(0), 28, toX(50) - toX(0), 192);
-      ctx.fillStyle = "rgba(184, 132, 40, 0.09)";
-      ctx.fillRect(toX(50), 28, toX(100) - toX(50), 192);
-
-      ctx.fillStyle = "#237263"; ctx.font = "11.5px sans-serif";
-      ctx.fillText(zh ? "2 s 交错块 #1 (p_t ∈ [0, 50))" : "2 s Chunk #1 (p_t in [0, 50))", toX(2), 20);
-      ctx.fillStyle = "#B88428";
-      ctx.fillText(zh ? "2 s 交错块 #2 (p_t ∈ [50, 100))" : "2 s Chunk #2 (p_t in [50, 100))", toX(52), 20);
+      if (!is80) {
+        ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+        ctx.fillRect(toX(0), 28, toX(50) - toX(0), 192);
+        ctx.fillStyle = "rgba(184, 132, 40, 0.09)";
+        ctx.fillRect(toX(50), 28, toX(100) - toX(50), 192);
+        ctx.fillStyle = "#237263"; ctx.font = "11.5px sans-serif";
+        ctx.fillText(zh ? "Qwen2.5: 2 s 交错块 #1 (p_t ∈ [0, 50))" : "Qwen2.5: 2 s Chunk #1 (p_t in [0, 50))", toX(2), 20);
+        ctx.fillStyle = "#B88428";
+        ctx.fillText(zh ? "2 s 交错块 #2 (p_t ∈ [50, 100))" : "2 s Chunk #2 (p_t in [50, 100))", toX(52), 20);
+      } else {
+        ctx.fillStyle = "rgba(31, 90, 146, 0.07)";
+        ctx.fillRect(toX(0), 28, toX(50) - toX(0), 192);
+        ctx.fillStyle = "#1F5A92"; ctx.font = "11.5px sans-serif";
+        ctx.fillText(zh ? "Qwen3-Omni: 80 ms 连续流式时钟 (p_t ∈ [0, 50), 废除固定 2 s 分块 · SigLIP2)" : "Qwen3-Omni: 80 ms Continuous Clock (p_t in [0, 50), chunk-free · SigLIP2)", toX(1), 20);
+      }
 
       const tracks = [
-        { y: 66, lbl: zh ? "音频 12.5 Hz" : "Audio 12.5 Hz", sub: "Δp_t = 2", col: "#237263" },
-        { y: 126, lbl: zh ? "视频 2 fps" : "Video 2 fps", sub: "500ms/f", col: "#B84A2E" },
+        { y: 66, lbl: is80 ? "AuT 12.5 Hz" : "Whisper 25 Hz", sub: "Δp_t = 1", col: "#237263" },
+        { y: 126, lbl: is80 ? "SigLIP2 2fps" : "Qwen-ViT 2fps", sub: "500ms/f", col: "#B84A2E" },
         { y: 184, lbl: zh ? "文本 (n,n,n)" : "Text (n,n,n)", sub: "1D RoPE", col: "#7A4B7B" },
       ];
       tracks.forEach(tr => {
@@ -510,16 +535,15 @@ const Lab2 = (function () {
         ctx.fillText(tr.sub, 12, tr.y + 14);
       });
 
-      // Audio ticks (12.5 Hz => every 80 ms => Delta p_t = 80/40 = 2 ticks exactly!)
-      for (let pt = 0; pt <= 98; pt += 2) {
+      const audPlotStep = is80 ? 1 : 2;
+      for (let pt = 0; pt < maxTicks; pt += audPlotStep) {
         const active = pt <= curTick;
         const isNow = Math.abs(pt - curTick) <= 1;
         ctx.fillStyle = isNow ? "#B84A2E" : (active ? "#237263" : "#D6D1C6");
         ctx.fillRect(toX(pt) - 3, 52, 6, 26);
       }
 
-      // Video frames (2 fps => k * 500 ms => exact floor(t / 40 ms): 0, 12, 25, 37, 50, 62, 75, 87!)
-      const vidTicks = [0, 1, 2, 3, 4, 5, 6, 7].map(k => Lab2.tmropeTick(k * 500));
+      const vidTicks = [0, 1, 2, 3, 4, 5, 6, 7].map(k => Lab2.tmropeTick(k * 500, tickMs));
       let latestVid = 0;
       vidTicks.forEach((pt, idx) => {
         const active = pt <= curTick;
@@ -534,13 +558,11 @@ const Lab2 = (function () {
         drawCenteredText(ctx, `F${idx}`, toX(pt) - 10, 20, 128);
       });
 
-      // Dashed causal alignment arrow on active video frame syncing Video F_k <-> Audio tick at same p_t
       const syncPt = vidTicks[latestVid];
       drawDashedArrow(ctx, toX(syncPt), 108, toX(syncPt), 80, "#B84A2E", [3, 2], 1.7);
 
-      // Text tokens
       for (let i = 0; i < 14; i++) {
-        const pt = Math.round(i * 7.2);
+        const pt = Math.round(i * (maxTicks / 13.9));
         const active = pt <= curTick;
         ctx.fillStyle = active ? "#7A4B7B" : "#D6D1C6";
         ctx.beginPath();
@@ -548,14 +570,12 @@ const Lab2 = (function () {
         ctx.fill();
       }
 
-      // Current clock cursor
       ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(toX(curTick), 28); ctx.lineTo(toX(curTick), 224); ctx.stroke();
       ctx.fillStyle = "#1F5A92"; ctx.font = "11.5px monospace";
-      const clkTxt = `p_t=${curTick} (${(curTick * 0.04).toFixed(2)}s)`;
+      const clkTxt = `p_t=${curTick} (${(curTick * tickMs / 1000).toFixed(2)}s)`;
       ctx.fillText(clkTxt, Math.min(x1 - 125, Math.max(x0, toX(curTick) + 5)), 240);
 
-      // Right inset: 4x4 2D Spatial Patch Grid sharing exact floor(t/40ms) p_t (widened cells -> zero overflow!)
       const px0 = x1 + 22, py0 = 56, cs = 42, cgap = 4;
       const boxW = 4 * cs + 3 * cgap + 20;
       ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 1.4;
@@ -564,7 +584,6 @@ const Lab2 = (function () {
       const vidPtNow = vidTicks[latestVid];
       ctx.fillText(zh ? `帧 F${latestVid} 空间切片 (p_t=${vidPtNow})` : `Frame F${latestVid} Slice (p_t=${vidPtNow})`, px0, 47);
 
-      // Dashed guide from active video frame to spatial slice panel
       drawDashedArrow(ctx, toX(syncPt) + 10, 124, px0 - 11, 124, "#1F5A92", [4, 3], 1.4);
 
       for (let r = 0; r < 4; r++) {
@@ -579,16 +598,19 @@ const Lab2 = (function () {
         }
       }
       ctx.fillStyle = "#5A554D"; ctx.font = "10.5px monospace";
-      ctx.fillText(`mrope_section = [16, 24, 24]`, px0, 244);
+      ctx.fillText(is80 ? `interleaved [24, 20, 20]` : `mrope_section = [16, 24, 24]`, px0, 244);
 
-      // Bottom Ch 4 fig103 / E04-11 alignment callout bar
       ctx.fillStyle = "#EEF4F2"; ctx.strokeStyle = "#237263"; ctx.lineWidth = 1;
       ctx.fillRect(12, H - 38, W - 24, 28); ctx.strokeRect(12, H - 38, W - 24, 28);
       ctx.fillStyle = "#184F45"; ctx.font = "10.5px sans-serif";
       ctx.fillText(
-        zh
-          ? "40 ms 时钟（Ch 4 图 103）：25 tick/s ÷ 12.5 Hz ⇒ Δp_t=2；t=1.0s 时 1D 错位 537 格（视#512 vs 音#1049）→ 3D TMRoPE 对齐 Δp_t = 25-25 = 0！"
-          : "40 ms Clock (Ch 4 Fig 103): 25/s / 12.5 Hz => Δp_t=2; at t=1.0s, 1D RoPE drifts 537 (vid #512 vs aud #1049) -> 3D TMRoPE Δp_t = 25-25 = 0!",
+        is80
+          ? (zh
+              ? "Qwen3-Omni 80 ms 时钟（交错 [24,20,20]）：12.5 Hz AuT Δp_t=1，SigLIP2 动态视觉，废除 2s 分块；Talker 仅消费离散词+底层多模态特征！"
+              : "Qwen3-Omni 80 ms Clock (interleaved [24,20,20]): 12.5 Hz AuT Δp_t=1, SigLIP2 vision, chunk-free; Talker uses discrete text + bottom MM features!")
+          : (zh
+              ? "Qwen2.5-Omni 40 ms 基准（Ch 4 图 21/103）：[16,24,24] 2s 分块；t=1.0s 时 1D 错位 537 格（视#512 vs 音#1049）→ 3D TMRoPE Δp_t = 25-25 = 0！"
+              : "Qwen2.5-Omni 40 ms Baseline (Ch 4 Figs 21/103): [16,24,24] 2s chunks; at t=1.0s, 1D drifts 537 (#512 vs #1049) -> 3D TMRoPE Δp_t = 25-25 = 0!"),
         22, H - 20, W - 44
       );
       return;
@@ -841,7 +863,7 @@ const Lab2 = (function () {
 
     if (state.step >= m.previewMaxStep) state.step = 0;
 
-    const isTmrope = !state.ce && state.mode === "tmrope";
+    const isTmrope = !state.ce && (state.mode === "tmrope" || state.mode === "tmrope80");
     document.getElementById("outSteps").textContent = `${m.steps.toLocaleString()} ${zh ? "步" : "steps"}`;
     document.getElementById("barSteps").style.width = `${Math.min(100, (Math.log10(Math.max(10, m.steps)) / 5.6) * 100)}%`;
 
@@ -874,9 +896,11 @@ const Lab2 = (function () {
       glossFlops.textContent = I18N[state.lang].gFlops;
     }
 
+    const maxClockTicks = state.mode === "tmrope80" ? 50 : 100;
+    const curClockTick = Math.min(maxClockTicks, Math.round(state.step * (state.mode === "tmrope80" ? 2.5 : 5)));
     document.getElementById("stepBadge").textContent =
       isTmrope
-        ? `Clock p_t = ${Math.min(100, state.step * 5)} / 100`
+        ? `Clock p_t = ${curClockTick} / ${maxClockTicks}`
         : `Step ${state.step + 1} / ${m.previewMaxStep}`;
 
     // Comparison cards
@@ -884,7 +908,7 @@ const Lab2 = (function () {
       `<span class="nowrap">${steps.toLocaleString()} ${zh ? "步" : "st"}</span> · <span class="nowrap">${fmtMem(mib)}</span>`;
     document.getElementById("c30Val").innerHTML = fmtCard(m30.steps, m30.kvMiB);
     document.getElementById("c30Desc").textContent = isTmrope
-      ? (zh ? `音频 ${m30.audTok} + 视频 ${m30.vidTok} + 文本 ${m30.txtTok} · 40 ms 时钟` : `${m30.audTok} aud + ${m30.vidTok} vid + ${m30.txtTok} txt · 40 ms clock`)
+      ? (zh ? `音频 ${m30.audTok} + 视频 ${m30.vidTok} + 文本 ${m30.txtTok} · ${m30.tickMs} ms 时钟` : `${m30.audTok} aud + ${m30.vidTok} vid + ${m30.txtTok} txt · ${m30.tickMs} ms clock`)
       : (zh ? `32L GQA-8 BF16（0.125 MiB/步）` : `32L GQA-8 BF16 (0.125 MiB/step)`);
 
     document.getElementById("c600Val").innerHTML = fmtCard(m600.steps, m600.kvMiB);
@@ -924,21 +948,26 @@ const Lab2 = (function () {
       box.textContent = zh
         ? `Moshi RQ-Transformer 主干每 80 ms 仅推进一步 (${m.steps.toLocaleString()} 步, KV ${fmtMem(m.kvMiB)})，由 6 层轻量深度子网沿竖直虚线箭头在单帧内串行预测 Q 码本，配合 τ=1 声学延迟实现 160 ms 理论全双工延迟。`
         : `Moshi RQ-Transformer steps its 7B Temporal backbone once per 80 ms (${m.steps.toLocaleString()} steps, KV ${fmtMem(m.kvMiB)}) while a 6L Depth Transformer predicts codebooks vertically within each frame, achieving 160 ms theoretical latency (tau=1).`;
+    } else if (state.mode === "tmrope") {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `Qwen2.5-Omni 40 ms 基准（Ch 4 图 21/103）：采用 [16, 24, 24] 分块旋转与 2 秒交错块，将 25 Hz Whisper 音频（Δp_t=1）与 2 fps Qwen-ViT 视频（p_t=⌊500k/40⌋）锁在同一物理时钟上；${durEff} s 视听总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文），相比未合并 256p 音视频算力直降 ${(1 / m.flopsMult).toFixed(0)}×！`
+        : `Qwen2.5-Omni 40 ms Baseline (Ch 4 Figs 21/103): Contiguous [16, 24, 24] split with 2 s interleaved chunks locks 25 Hz Whisper audio (Delta p_t=1) and 2 fps Qwen-ViT video (p_t=floor(500k/40)) onto one 40 ms clock. Its ${m.steps.toLocaleString()} tokens (${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt) cut O(S^2) FLOPs by ${(1 / m.flopsMult).toFixed(0)}x vs. unmerged 256p AV!`;
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `Qwen3-Omni 3D TMRoPE 将 12.5 Hz AuT 音频（Δp_t=2）与 2 fps 视频（p_t=⌊500k/40⌋）锚定在同一 40 ms 物理时钟上（2 秒交错分块），Thinker+Talker+Code2Wav 冷启首包延迟仅 234 ms；${durEff} s 视听总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文），相比未合并 256p 音视频算力直降 ${(1 / m.flopsMult).toFixed(0)}×！`
-        : `Qwen3-Omni 3D TMRoPE locks 12.5 Hz AuT audio (Delta p_t=2) and 2 fps video (p_t=floor(500k/40)) onto one 40 ms physical clock in 2 s interleaved chunks (234 ms cold-start lag). Its ${m.steps.toLocaleString()} multimodal tokens (${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt) cut O(S^2) FLOPs by ${(1 / m.flopsMult).toFixed(0)}x vs. unmerged 256p AV!`;
+        ? `Qwen3-Omni 80 ms 交错预设（arXiv:2509.17765）：升级为频段交错 [24, 20, 20]、每时间单位 80 ms（与 12.5 Hz AuT Δp_t=1 严丝合缝，废除固定 2 秒分块），视觉换用 SigLIP2-So400m（~543M），MoE Talker 仅消费离散文本 token 并直连底层多模态特征，Code2Wav 冷启首包 234 ms；${durEff} s 总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文）！`
+        : `Qwen3-Omni 80 ms Interleaved Preset (arXiv:2509.17765): Frequency-interleaved [24, 20, 20] at 80 ms/tick (1:1 with 12.5 Hz AuT Delta p_t=1, no fixed 2 s chunks) + SigLIP2-So400m (~543M) vision; MoE Talker consumes discrete text tokens + direct bottom multimodal features with 234 ms Code2Wav cold-start lag (${m.steps.toLocaleString()} tokens: ${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt)!`;
     }
 
     // Exact math details drawer
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>步数公式</b>：Flatten <code>S = Q·T</code>；Parallel / Moshi 主干 <code>S = T</code>；Delay <code>S = T + Q - 1</code>；TMRoPE <code>S = T_aud + N_vid·P + L_txt</code>（其中 <code>P=64</code> 合并视觉块，对比未合并 <code>P=256</code> 块大幅压缩）。</p>
          <p>• <b>KV 显存公式</b>：<code>KV_bytes = 2 · L · B · H_kv · S · d_h · b</code>。本页默认 <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code>，单步精确占 <code>131,072 B = 0.125 MiB</code>（若为 <code>H_kv=32</code> 标准 MHA 则为 <code>0.50 MiB/步</code>）。</p>
-         <p>• <b>TMRoPE 40 ms 时钟比例（Ch 4 Eq. 4-21 &amp; 图 103）</b>：<code>p_t = floor(τ / 40 ms)</code>（25 ticks/s），故 <code>12.5 Hz</code> 音频步长 <code>Δp_t = 25/12.5 = 2</code>，<code>2 fps</code> 视频帧落在 <code>p_t = 0, 12, 25, 37, 50, 62, 75, 87</code>；<code>mrope_section = [16, 24, 24]</code>（32T + 48H + 48W），音频走对角 <code>(p_t, p_t, p_t)</code> 保留满容量 1D 位置分辨力。</p>`
+         <p>• <b>两代 3D TMRoPE 时钟演进（Ch 4 §4.3.2）</b>：Qwen2.5-Omni 基准采用 <code>40 ms</code> 挂钟（<code>[16, 24, 24]</code> 连续分块 + <code>2 s</code> 块交错）；Qwen3-Omni 升级为 <code>80 ms</code> 挂钟（<code>[24, 20, 20]</code> 频段交错 + 废除固定 <code>2 s</code> 分块，<code>12.5 Hz</code> AuT <code>Δp_t = 1</code>，视觉采用 <code>SigLIP2-So400m</code>）。</p>`
       : `<p>• <b>Step Counts</b>: Flatten <code>S = Q*T</code>; Parallel / Moshi Temporal <code>S = T</code>; Delay <code>S = T + Q - 1</code>; TMRoPE <code>S = T_aud + N_vid*P + L_txt</code> (<code>P=64</code> merged patches vs. <code>P=256</code> unmerged AV baseline).</p>
          <p>• <b>KV Memory</b>: <code>KV_bytes = 2 * L * B * H_kv * S * d_h * b</code>. Default uses <code>L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)</code> = exact <code>131,072 B = 0.125 MiB/step</code> (4x higher = <code>0.50 MiB/step</code> for 32-head MHA).</p>
-         <p>• <b>TMRoPE 40 ms Clock Ratio (Ch 4 Eq. 4-21 &amp; Fig 103)</b>: <code>p_t = floor(t / 40 ms)</code> (25 ticks/s), so <code>12.5 Hz</code> audio advances by <code>Delta p_t = 25/12.5 = 2</code> while <code>2 fps</code> video lands at <code>p_t = 0, 12, 25, 37, 50, 62, 75, 87</code>; <code>mrope_section = [16, 24, 24]</code> (32T + 48H + 48W) with audio on diagonal <code>(p_t, p_t, p_t)</code>.</p>`;
+         <p>• <b>Two-Gen 3D TMRoPE Clocks (Ch 4 §4.3.2)</b>: Qwen2.5-Omni baseline uses a <code>40 ms</code> tick (contiguous <code>[16, 24, 24]</code> + <code>2 s</code> chunks); Qwen3-Omni upgrades to an <code>80 ms</code> tick (interleaved <code>[24, 20, 20]</code>, chunk-free, <code>12.5 Hz</code> AuT <code>Delta p_t = 1</code>, <code>SigLIP2-So400m</code> vision).</p>`;
 
     drawCanvas(m);
   }
@@ -956,7 +985,7 @@ const Lab2 = (function () {
       state.mode = btn.dataset.mode;
       state.ce = false;
       document.getElementById("ceToggle").checked = false;
-      state.step = state.mode === "delay" ? 4 : (state.mode === "tmrope" ? 5 : 2);
+      state.step = state.mode === "delay" ? 4 : ((state.mode === "tmrope" || state.mode === "tmrope80") ? 5 : 2);
       document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       update();
     });

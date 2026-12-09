@@ -486,24 +486,34 @@ def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e03_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E03-10: Mimi stride chain & Split-RVQ semantic-acoustic decoupling + WavLM distillation."""
-    mimi_chain = [(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)]
-    mimi_stride, mimi_rf = conv1d_receptive_field(mimi_chain)
+    """E03-10: Mimi 25 Hz 10L SEANet RF (4280 samples) + post-attn s=2 -> 12.5 Hz & Split-RVQ + WavLM distillation."""
+    mimi_seanet_10l = [
+        (7, 1, 1),
+        (3, 1, 1), (8, 4, 1),
+        (3, 1, 1), (10, 5, 1),
+        (3, 1, 1), (12, 6, 1),
+        (3, 1, 1), (16, 8, 1),
+        (3, 1, 1),
+    ]
+    seanet_stride, mimi_rf = conv1d_receptive_field(mimi_seanet_10l)
+    mimi_stride = seanet_stride * 2  # post-attention (4, 2, 1) causal conv -> 12.5 Hz
     z_mimi, split_res = _build_mimi_split_rvq_fixture()
     proj_p = np.vstack([np.eye(4), np.zeros((4, 4))])
     wavlm_tgt = z_mimi[:, :4]
     distill_loss = wavlm_cosine_distillation_loss(split_res["z_sem_hat"], proj_p, wavlm_tgt)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "Mimi 5-stage stride chain", f"S={mimi_stride} ({24000.0/mimi_stride} Hz), RF={mimi_rf} samples ({mimi_rf/24.0:.1f} ms)"))
+            print(format_trace_step(1, "Mimi 10L SEANet + post-attn s=2", f"S_seanet={seanet_stride} (25 Hz, pre-attn RF={mimi_rf} smp = {mimi_rf/24.0:.2f} ms) -> S_total={mimi_stride} (12.5 Hz)"))
             print(format_trace_step(2, "Parallel Split-RVQ recon MSE & WavLM cosine loss", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
         else:
-            print(format_trace_step(1, "Mimi 五级步长链", f"总步长={mimi_stride} ({24000.0/mimi_stride} Hz), 感受野={mimi_rf} 采样点 ({mimi_rf/24.0:.1f} ms)"))
+            print(format_trace_step(1, "Mimi 10层 SEANet + 注意力后 s=2", f"S_seanet={seanet_stride} (25 Hz, 注意力前感受野={mimi_rf} 点 = {mimi_rf/24.0:.2f} ms) -> 总步长={mimi_stride} (12.5 Hz)"))
             print(format_trace_step(2, "并行 Split-RVQ 重建 MSE 与 WavLM 余弦蒸馏损失", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
     return {
+        "mimi_seanet_stride": seanet_stride,
         "mimi_stride": mimi_stride,
         "mimi_hz": 24000.0 / mimi_stride,
         "mimi_rf_samples": mimi_rf,
+        "mimi_rf_ms": round(mimi_rf / 24.0, 4),
         "split_rvq_mse": round(float(split_res["recon_mse"]), 6),
         "wavlm_cosine_distill_loss": round(distill_loss, 6),
     }

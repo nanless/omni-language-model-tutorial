@@ -169,13 +169,14 @@ def _run_e01_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     r_enc = codec_bitrate_bps(75.0, [1024] * 8)
     r_step = codec_bitrate_bps(16.7, [1024]) + codec_bitrate_bps(25.0, [4096])
     mimi_comp = compression_ratio_vs_pcm(r_mimi, sample_rate_hz=24000.0)
+    neu_comp = compression_ratio_vs_pcm(r_neu, sample_rate_hz=16000.0)
     glm_comp = compression_ratio_vs_pcm(r_glm, sample_rate_hz=16000.0)
     if trace:
         for idx, (name, bps) in enumerate(
             [
                 ("GLM-4-Voice (12.5 Hz, V=16384)", r_glm),
                 ("Single-Codec (23.4375 Hz, V=8192)", r_single),
-                ("NeuCodec (50 Hz, 4^8=65536)", r_neu),
+                ("NeuCodec (16k in->24k out, 50 Hz, 4^8=65536)", r_neu),
                 ("Mimi 8-cb (12.5 Hz, 8x2048)", r_mimi),
                 ("EnCodec 8-cb (75 Hz, 8x1024)", r_enc),
                 ("Step-Audio dual (16.7+25 Hz)", r_step),
@@ -183,7 +184,7 @@ def _run_e01_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             start=1,
         ):
             print(format_trace_step(idx, name, round(bps, 4), unit="bps"))
-        print(format_trace_step(7, "Compression vs raw PCM", f"Mimi={mimi_comp:.2f}x (24k), GLM={glm_comp:.2f}x (16k)"))
+        print(format_trace_step(7, "Compression vs raw PCM", f"Mimi={mimi_comp:.2f}x (24k), NeuCodec={neu_comp:.1f}x (16k), GLM={glm_comp:.2f}x (16k)"))
     return {
         "glm4voice_bps": round(r_glm, 4),
         "single_codec_bps": round(r_single, 4),
@@ -192,6 +193,7 @@ def _run_e01_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "encodec_bps": round(r_enc, 4),
         "step_audio_dual_bps": round(r_step, 4),
         "mimi_vs_24k_pcm_ratio": round(mimi_comp, 2),
+        "neucodec_vs_16k_pcm_ratio": round(neu_comp, 2),
         "glm_vs_16k_pcm_ratio": round(glm_comp, 2),
     }
 

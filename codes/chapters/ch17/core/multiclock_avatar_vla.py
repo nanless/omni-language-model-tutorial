@@ -3,7 +3,7 @@
 Textbook anchor: Chapter 17 (§17.1–§17.5, Eq. 17-1 through Eq. 17-22).
 
 The original 1,003-line monolith has been cleanly decomposed into three cohesive modules:
-  1. ``multiclock_sync.py``  — §17.1.1 & §17.2.1 ITU-R BT.1359, SyncNet LSE-D/C, PTS mux & clock resampling
+  1. ``multiclock_sync.py``  — §17.1.1 & §17.2.1 EBU R37 / ITU-R BT.1359-1, SyncNet LSE-D/C, PTS mux & clock resampling
   2. ``avatar_rendering.py`` — §17.2.2–17.2.4 & §17.3 Dual-Anchor drift, barge-in cross-fade, dyadic nod, ASD & AV-ASR
   3. ``gui_and_audiovla.py`` — §17.4 & §17.5 adaptive vision, Voice-to-GUI rollback, contact acoustics, VoiceGuard, SocialVLA & glasses
 

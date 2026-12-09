@@ -281,7 +281,9 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 
 `E03-09` 实测混合进制往返误差为精确 **$0.0$**。代表系统包括 **LFSC**（`2409.12117`，$21.5\ \mathrm{Hz}$）与 **Stable Codec**（`2411.19842`，$25\ \mathrm{Hz}, [6]^6$）。
 
-面向商用洁净数据场景的代表是 **NeuCodec**（`arXiv:2509.09550`，Apache-2.0）：运行于 $50\ \mathrm{Hz}$，8 维刻度 `[4]*8` 对应 $V = 4^8 = \mathbf{65{,}536}$（$16\ \mathrm{bit}$/帧），精确码率 **$800.0\ \mathrm{bps}$**（`E03-09`），42M 蒸馏版编码 RTF 仅 $0.003$。
+面向商用洁净数据场景的代表是 **NeuCodec**（`arXiv:2509.09550`，Apache-2.0）：固定接收 **$16\ \mathrm{kHz}$ 输入**并解码出 $24\ \mathrm{kHz}$ 波形，运行于 $50\ \mathrm{Hz}$，8 维刻度 `[4]*8` 对应 $V = 4^8 = \mathbf{65{,}536}$（$16\ \mathrm{bit}$/帧），精确码率 **$800.0\ \mathrm{bps}$**（相对 $16\ \mathrm{kHz}$ 16-bit PCM 压缩 **$320\times$**，`E03-09`），42M 蒸馏版编码 RTF 仅 $0.003$。
+
+跨仓复用提示：式 (3-15) 按教材大端序基书写，而 `neuphonic/neucodec` 底层 `vector-quantize-pytorch` 采用偶数级预平移与**小端序基** $\sum_{j=1}^8 d_j 4^{j-1}$，复现官方离散 ID 时须对齐端序。
 
 #### 2. 无查表量化（LFQ，`arXiv:2310.05737`）与双项熵博弈
 
@@ -344,13 +346,15 @@ $d = 1$ 时上界归零；$d = 13$（FocalCodec，$V = 8{,}192$）时理论上�
 
 #### 1. 严格因果步长链与感受野逐层递推（`E03-10`）
 
-输入 $24\ \mathrm{kHz}$ 单声道波形，Mimi 编码器全程零前瞻：经因果 SEANet 四级下采样 $(4, 5, 6, 8)$ 降至 $25\ \mathrm{Hz}$（通道 $512$），再过 8 层因果 Transformer（250 帧滑窗，在 $25\ \mathrm{Hz}$ 下严格等于 $10.0\ \mathrm{s}$），最后经步长 $2$ 因果卷积降至 **$12.5\ \mathrm{Hz}$**（$80\ \mathrm{ms}$/帧）。按核长 $k_\ell = 2 s_\ell$ 逐层手算感受野（前置步幅依次为 $1, 4, 20, 120, 960$）：
+输入 $24\ \mathrm{kHz}$ 单声道波形，Mimi 编码器全程零前瞻（`kyutai-labs/moshi` `loaders.py`）：进入注意力前的 10 层因果 SEANet 由首层 `(7,1,1)`、四组 `残差(3,1,1) + 下采样(2s,s,1)`（步幅 $4, 5, 6, 8$）与尾层 `(3,1,1)` 降至 $25\ \mathrm{Hz}$（$S_{\mathrm{SEANet}} = 960$，通道 $512$）。
 
-- $R_1 = 1 + 7\cdot 1 = 8$，$R_2 = 8 + 9\cdot 4 = 44$，$R_3 = 44 + 11\cdot 20 = 264$，$R_4 = 264 + 15\cdot 120 = 2{,}064$，$R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944}$ 采样点（$206.0\ \mathrm{ms}$）：
+随后接 8 层因果 Transformer（`250` 帧滑窗 $= 10.0\ \mathrm{s}$），再经步长 $2$ 的因果卷积 `(4,2,1)` 降至 **$12.5\ \mathrm{Hz}$**（$S_{\mathrm{Mimi}} = 1{,}920$，$80\ \mathrm{ms}$/帧）。进入注意力前的纯卷积感受野逐级递推为：
+
+- 首层 $R_0 = 7$；经四组 `残差 + 下采样` 依次扩至 $16 \to 60 \to 320 \to 2{,}360$；尾层 `(3,1,1)` 给出 $R_{\mathrm{SEANet}} = 2{,}360 + 2\cdot 960 = \mathbf{4{,}280}$ 采样点（**$178.33\ \mathrm{ms}$**）：
 
 $$\begin{aligned}
-S_{\mathrm{Mimi}} &= 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1{,}920} \implies f_r = \frac{24{,}000}{1{,}920} = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
-R_1 &= 8,\quad R_2 = 44,\quad R_3 = 264,\quad R_4 = 2{,}064,\quad R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944\ \text{samples}}
+S_{\mathrm{SEANet}} &= 4 \times 5 \times 6 \times 8 = 960\ (25\ \mathrm{Hz}), \qquad S_{\mathrm{Mimi}} = 960 \times 2 = \mathbf{1{,}920} \implies f_r = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
+R_{\mathrm{SEANet}} &: 7 \to 16 \to 60 \to 320 \to 2{,}360 \to \mathbf{4{,}280\ \text{samples}}\ (\mathbf{178.33\ \mathrm{ms}},\ \text{pre-attention})
 \end{aligned} \tag{3-18}$$
 
 解码器呈严格镜像：步长 $2$ 因果转置卷积 $\to$ 8 层因果 Transformer $\to$ 逆序 $(8, 6, 5, 4)$ SEANet 上采样，逐帧无咔哒还原 $24\ \mathrm{kHz}$ 波形。
@@ -384,7 +388,7 @@ $$\mathcal{L}_{\mathrm{distill}} = \frac{1}{T}\sum_{t=1}^{T}\left(1 - \frac{\lef
 > **跨章释疑：第 2 章刚讲“语义在第 60%–80% 深层达峰”，为何 Mimi 却选 24 层 WavLM-Large 的第 6 层（25% 深度）？**
 > 原因就在“因果性约束”！WavLM 深层（如第 18 层）经过十余层双向自注意力，掺入了大量**未来数百毫秒的语境信息**；而 Mimi 编码器是严格因果的，一眼未来都不能偷看，根本学不动深层双向教师！选择第 6 层恰好落在“已有足够音素分离度、又高度依赖局部因果上下文”的工程甜点。
 
-`E03-10` 在 8 维正交语义/声学潜态上复现了上述参数：总步幅 `1,920`、帧率 `12.5 Hz`、感受野 `4,944` 点、并行重构 MSE `0.196548`、余弦蒸馏损失 `0.208828`。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 4、9 章）。
+`E03-10` 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 `960`（`25 Hz`）、纯卷积局部感受野 **`4,280` 点（`178.33 ms`）**，注意力后总步幅 `1,920`（`12.5 Hz`）、并行重构 MSE `0.196548`、余弦蒸馏损失 `0.208828`。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 4、9 章）。
 
 #### 3. 文献评测陷阱：Mimi 三档截断码率（0.83 / 1.10 / 2.20 kbps）
 
@@ -923,7 +927,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 <details>
 <summary>✅ 参考答案与物理启示</summary>
 
-- **Mimi 时空几何**：总步长 $4\times 5\times 6\times 8\times 2 = \mathbf{1{,}920}$ 点，输出帧率 **`12.5 Hz`**，感受野 **`4,944`** 采样点（$206.0\ \mathrm{ms}$）。
+- **Mimi 时空几何**：进入注意力前 10 层因果 SEANet 步长 $4\times 5\times 6\times 8 = 960$（$25\ \mathrm{Hz}$）、纯卷积局部感受野 **`4,280`** 采样点（**$178.33\ \mathrm{ms}$**）；后接 8 层 $10\ \mathrm{s}$ 因果滑窗注意力与 $s=2$ 下采样，总步长 **`1,920`** 点，输出帧率 **`12.5 Hz`**。
 - **Split-RVQ 与蒸馏指标**：脚本实测并行重构 MSE 为 **`0.196548`**，WavLM-L6 余弦蒸馏损失为 **`0.208828`**。
 - **物理启示**：并行 Split-RVQ 解除了串联 RVQ 首层的语义–声学梯度冲突，使 $12.5\ \mathrm{Hz}$ 流式编解码同时兼顾可懂度与音色。
 

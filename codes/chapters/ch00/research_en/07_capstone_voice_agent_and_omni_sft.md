@@ -1187,7 +1187,7 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`20_appendix
 
 1. **Dual-Brain Upgrade**: Move Workshop 1 to a `Gander`-style (`arXiv:2609.08977`) 1 s cerebellum + `faster-whisper` + 3-primitive MCP (`context_fetch`, `memory_search`, `share`).
 2. **Post-SFT Audio RL**: Run `verl-omni`/`ms-swift` (`DAPO`, `DiffRO`, `DuplexPO` per [HB-03](03_training_sft_and_rl_recipes.md)) on merged Workshop 2 weights with difficulty filtering and prosody rewards.
-3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 17), align TMRoPE via `round(t_ms / 40)`, and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and tight lip-sync `[-60, +40] ms`.
+3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 17), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
 4. **Anti-Spoofing & Watermarks**: Embed `WavMark`/`SilentCipher` (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with `AASIST`.
 
 ---

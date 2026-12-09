@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -991,7 +991,7 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 <h3 id="sec-5-2">5.2 异构量化守则、命令清单与少步流蒸馏锚点（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>三子系统异构量化（完整消融数据见正文第 12 章 <code>§12.3</code>）须守住三条底线：</p>
 <ol>
-<li><strong>Thinker 主干——以非词义声学任务验收</strong>：Geng 等人论文 <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong>（<code>arXiv:2609.26823</code>）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”，6-bit 量化已令情感识别显著下滑而 4-bit 跌幅扩大至约 10 pp。因此 FP8/INT8 为默认无损线，启用 INT4 前须叠加情感与副语言回归测试。</li>
+<li><strong>Thinker 主干——以非词义声学任务验收</strong>：Geng 等人论文 <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong>（<code>arXiv:2609.26823v2</code>）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”——6-bit 与 7-bit 混合精度下 FLEURS 翻译分差异的 95% 置信区间均含零（<code>-0.13</code> 与 <code>-0.05 chrF</code>），但 6-bit 在 RAVDESS 说话人无关情感识别上已显著下跌 <strong><code>-3.71 pp</code></strong>（$p = 0.0148$），同预算对照亦未证明特定模块分配最优。因此 FP8/INT8 为默认无损线，压至更低位宽前须叠加情感与副语言回归测试（详见 <code>E12-08</code>）。</li>
 <li><strong>音频编码器——守住 <code>W4A8</code> / 动态 <code>INT8</code></strong>：避免对 Conformer/Whisper 编码器启用 <code>W4A4</code> 或激进静态 PTQ（<code>arXiv:2203.15952</code>、<code>arXiv:2511.08093</code>）。</li>
 <li><strong>编解码器与声码器——保留末层 FP32</strong>：参照 <code>T-Mimi</code>（<code>arXiv:2601.20094</code>），前段可量化至 INT8，但贴近波形输出的末两层与线性头保留 FP32，避免全 INT4 诱发金属底噪。</li>
 </ol>
@@ -1416,7 +1416,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

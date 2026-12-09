@@ -157,8 +157,8 @@ def build_course_cover(lang: str, animated: bool) -> str:
         desc = (
             "顶部三步路径以通俗副标题概括全书主线。左上方展示 24 kHz 连续波形（附 100 Hz 对数梅尔时频视图）"
             "经 Split-RVQ 编码压缩为 12.5 Hz 的 8 路离散码本（CB0 语义 + CB1..7 声学）；左下方展示 Thinker 大脑与 "
-            "Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本 MTP 残差预测（CB0 + CB1 + CB2–7）及因果 "
-            "Code2Wav 流式合成；右侧以同色图例对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词保流与真实打断 KV 回滚。"
+            "Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本多码本残差预测（CB0 + CB1 + CB2–7）及因果 "
+            "Code2Wav 流式合成；右侧以同色图例对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词保流与真实打断 150 ms 让话及 KV 回滚。"
         )
         step1 = "01 · 连续声波 → 12.5 Hz 离散码"
         step1_sub = "把声音切块编码（说啥 + 音色）"
@@ -189,12 +189,12 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_tok_lbls = ("词1", "词2", "词3")
         p2_thinker_sub1 = "理解音视频 · 专注文本推理"
         p2_thinker_sub2 = "传隐状态 hₜ 给嘴巴"
-        p2_talker_hdr = "Talker (嘴巴·MTP)"
+        p2_talker_hdr = "Talker (多码本并行头)"
         p2_frame_t = "帧 t (同帧)"
         p2_mtp_cb0 = "语义 809"
         p2_mtp_cb1 = "声学 518"
         p2_mtp_cb2 = "残差 2–7"
-        p2_talker_sub = "同帧补全 8 码本（MTP 残差头）"
+        p2_talker_sub = "同帧补全 8 码本（多码本并行头）"
         p2_voc_sub = "因果声码器"
         p2_footer = "解耦优势：大脑专注推理不降智（零语音税），嘴巴按 80 ms 帧流式出声"
 
@@ -210,17 +210,17 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p3_bc_tag = "回馈词“嗯”"
         p3_bi_tag = "打断 · 回滚"
         p3_bul1 = "● 回馈词（嗯/对）：系统持续输出不误断"
-        p3_bul2 = "● 真实打断：回滚 KV 记忆，<320 ms 让话"
+        p3_bul2 = "● 真实打断：回滚 KV 记忆，150 ms 让话"
     else:
         title = "End-to-End Architecture of Omni and Full-Duplex Speech Language Models"
         desc = (
             "Three-stage overview with plain-language subtitles: top-left compresses a 24 kHz "
             "waveform (paired with a 100 Hz Log-Mel spectral view) via Split-RVQ into 8 discrete "
             "12.5 Hz codebooks (CB0 semantic plus CB1-7 acoustic); bottom-left bridges a 40 ms "
-            "3D TMRoPE Thinker into a same-frame 8-codebook residual MTP Talker (CB0, CB1, CB2-7) "
+            "3D TMRoPE Thinker into a same-frame 8-codebook parallel residual Talker (CB0, CB1, CB2-7) "
             "and causal Code2Wav vocoder; right uses color-matched legends to compare the 1150 ms "
             "cascaded latency waterfall against 320 ms native full-duplex (3.59x faster) plus "
-            "backchannel preservation vs. barge-in KV rollback."
+            "backchannel preservation vs. 150 ms barge-in yield with KV rollback."
         )
         step1 = "01 · Wave → 12.5 Hz Codec Tokens"
         step1_sub = "Slice audio into words + timbre"
@@ -251,12 +251,12 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_tok_lbls = ("T1", "T2", "T3")
         p2_thinker_sub1 = "Multimodal LLM reasoning"
         p2_thinker_sub2 = "Passes hidden hₜ to Talker"
-        p2_talker_hdr = "Talker (Mouth·MTP)"
+        p2_talker_hdr = "Talker (8-CB Parallel)"
         p2_frame_t = "Frame t"
         p2_mtp_cb0 = "Sem 809"
         p2_mtp_cb1 = "Aco 518"
         p2_mtp_cb2 = "Res 2–7"
-        p2_talker_sub = "Same-frame 8-CB residual head (MTP)"
+        p2_talker_sub = "Same-frame 8-CB Parallel Head"
         p2_voc_sub = "Causal Vocoder"
         p2_footer = "Decoupled benefit: keeps LLM IQ intact while streaming 80 ms audio chunks"
 
@@ -272,7 +272,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p3_bc_tag = "Backchannel"
         p3_bi_tag = "Barge-in"
         p3_bul1 = '● Backchannel ("uh-huh"): keeps talking'
-        p3_bul2 = "● True barge-in: KV rollback, yield <320 ms"
+        p3_bul2 = "● True barge-in: KV rollback, 150 ms yield"
 
     # Style block: animated version includes pure-CSS @keyframes + explicit reduced-motion guard
     if animated:
@@ -622,7 +622,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
   </g>
   <text x="386" y="236" text-anchor="middle" fill="{BLUE}" font-family="{font}" font-size="{p1_cap_r_fs}" font-weight="700">{_xml_escape(p1_cap_r)}</text>
 
-  <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB MTP -> Causal Code2Wav -->
+  <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB Head -> Causal Code2Wav -->
   <rect x="16" y="260" width="496" height="172" rx="8" fill="{CARD_BG}" stroke="{CARD_BORDER}"/>
   <text x="30" y="279" fill="{INK_TITLE}" font-family="{font}" font-size="11.4" font-weight="700">{_xml_escape(p2_title)}</text>
   <text x="498" y="279" text-anchor="end" fill="{PLUM}" font-family="{FONT_MONO}" font-size="9.2" font-weight="700">{_xml_escape(p2_badge)}</text>
@@ -656,12 +656,12 @@ def build_course_cover(lang: str, animated: bool) -> str:
   <circle class="bridge-dot" cx="187" cy="345" r="3.4" fill="{PLUM}"/>
   <text x="197" y="336" text-anchor="middle" fill="{PLUM}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">hₜ</text>
 
-  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual MTP: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
+  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
   <rect x="212" y="289" width="182" height="112" rx="7" fill="#F1F8F6" stroke="{TEAL}" stroke-width="1.35"/>
   <text x="220" y="303.5" fill="{TEAL}" font-family="{font}" font-size="9.5" font-weight="700">{_xml_escape(p2_talker_hdr)}</text>
   <text x="387" y="303.5" text-anchor="end" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.2" font-weight="700">12.5 Hz</text>
 
-  <!-- Unified 8-CB same-frame MTP grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
+  <!-- Unified 8-CB same-frame residual grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
   <g font-weight="700">
     <!-- Column headers -->
     <text x="276" y="317" text-anchor="middle" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="8.2" font-weight="600">t-1</text>
@@ -672,7 +672,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
     <text x="219" y="352" fill="{TEAL}" font-family="{FONT_MONO}" font-size="8.2">CB1</text>
     <text x="219" y="372" fill="{AMBER}" font-family="{FONT_MONO}" font-size="8.2">CB2–7</text>
 
-    <!-- Same-frame MTP dashed highlight box around frame column t -->
+    <!-- Same-frame 8-CB dashed highlight box around frame column t -->
     <rect x="314" y="320" width="74" height="60" rx="4" fill="{TEAL}" fill-opacity=".07" stroke="{TEAL}" stroke-width="1.15" stroke-dasharray="3 2"/>
 
     <!-- Column t-1 pills (echoing Panel 1 frame 0 tokens) -->

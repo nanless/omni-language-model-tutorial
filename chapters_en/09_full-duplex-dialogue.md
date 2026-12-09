@@ -87,8 +87,8 @@ Industry teams often lump VAD-interruptible cascades and native dual-stream mode
 1. **L0–L3 Architectural Hierarchy**: Pinpoints which stack layer owns the "when to speak, when to stop" decision.
    - **L0 (External Engineering Control)**: The language model remains half-duplex; full-duplex behavior comes entirely from external VAD, EOT classifiers, AEC, and queue flushes (classic LiveKit / Pipecat cascades). High observability and strict guardrails, at the cost of lost prosody and multi-hop latency.
    - **L1 (Hidden-State Sidecar Prediction)**: Freezes or lightly tunes the LLM backbone and attaches a duplex state classifier to streaming chunk hidden states—exemplified by **Freeze-Omni** (`2411.00774`) and pluggable **FlexDuo** (`2502.13472`). Preserves text intelligence while pulling turn control into model representations.
-   - **L2 (Token-Level Synchronous Dual-Stream)**: User audio tokens $\mathbf{c}^{(\mathrm{usr})}_t$ and system outputs $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ advance together on one discrete clock $t$ without external VAD. Anchor designs include `12.5 Hz` lockstep **Moshi** and **PersonaPlex-7B**, plus `1 Hz` time-division multiplexed **MiniCPM-o 4.5** (dissected in `§9.3`).
-   - **L3 (Continuous Shared Dialogue Latent State)**: Skips discrete tokenization and explicit state tags, evolving both speakers continuously inside coupled latent dynamics. Codec-free **SALMONN-omni** (`2505.17060`) takes a decisive step, while broader continuous latent dialogue remains an open frontier.
+   - **L2 (Token/Chunk-Level Synchronous Dual-Stream)**: User audio $\mathbf{c}^{(\mathrm{usr})}_t$ and system outputs $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ advance together on one clock $t$ without external VAD. Anchor designs include `12.5 Hz` lockstep **Moshi** and **PersonaPlex-7B**, `1 Hz` TDM **MiniCPM-o 4.5**, and codec-free block-streaming **SALMONN-omni** (`2505.17060`, classified as `L2` in Lu et al. `2606.19453`).
+   - **L3 (Continuous Shared Dialogue Latent State)**: Skips explicit turn switches and chunking, evolving both speakers continuously inside one shared dyadic latent space; per Lu et al. (`2606.19453`), no published system yet occupies `L3` as of late 2026.
 2. **$T \times I \times R$ Interaction Ontology**: Encodes each conversational event as Timing $T \times$ Intent $I \times$ Response $R$. A soft "mm-hmm" during agent speech maps to `(overlap, backchannel, keep_speaking)`; an urgent "Wait—make it Wednesday" maps to `(overlap, barge_in, yield_and_rollback)`; a mid-clause pause maps to `(gap, hesitation, hold_wait)`.
 3. **5-State Decision FSM**: Replaces brittle `LISTEN / SPEAK` switching with five explicit states: **`IDLE`** (standby), **`LISTEN`** (attentive listening), **`WAIT`** (hesitation buffer), **`SPEAK`** (system monologue), and **`DUAL`** (double-talk arbitration).
 
@@ -439,7 +439,7 @@ Vanilla Moshi locks vocal timbre and persona inside pre-trained weights, blockin
 2. **`440 Hz` pure-sine sentinel on the user channel**: Across the 0-indexed prefill span $[0, S_p)$ ($S_v + S_t$ frames), the user channel receives Mimi-encoded **`440 Hz` pure sine audio** instead of silence. Long-conversation tuning teaches vanilla Moshi that user silence signals "my turn to speak," so silent prefill triggers premature cut-ins. The out-of-distribution `440 Hz` tone unambiguously tells the temporal backbone: "configuration loading—stay quiet."
 3. **Permanent KV-Cache Pinning (Attention Sink)**: When long calls outgrow sliding-window capacity $W$, standard FIFO eviction flushes the opening $[0, S_p)$ prompt frames, inducing voice drift and persona amnesia. PersonaPlex **permanently pins** $[0, S_p)$ at the head of the KV cache while sliding only dialogue frames, locking identity over arbitrary durations.
 
-PersonaPlex fine-tunes Moshi-7B on **1,217 hours of real full-duplex calls** (7,303 Fisher English Corpus calls augmented with silence injection and negative-offset perturbations) blended with LLM+TTS multi-turn role-play dialogues (exact learning rates and loss weights `[not disclosed in paper]`). On Full-Duplex-Bench v1, PersonaPlex-7B hits **`70 ms`** smooth turn latency (`Smooth Turn TOR = 0.992`), **`1.000`** interruption yielding, and boosts post-barge-in GPT-4o coherence from Moshi's `0.765` to **`4.210`**.
+PersonaPlex fine-tunes Moshi-7B on **1,217 hours of real full-duplex calls** (7,303 Fisher English calls augmented with silence and negative-offset perturbations) blended with LLM+TTS role-play dialogues at learning rates `LR = 2e-6 / 4e-6` (`2602.06053` Appendix Table 6). On Full-Duplex-Bench v1, its pure-synthetic variant hits **`70 ms`** smooth turn latency (`Smooth TOR = 0.992`), while the open Fisher-mixed release (`personaplex-7b-v1`) measures **`170 ms`** (`Smooth TOR = 0.908`), **`1.000`** interruption yielding, and **`4.210`** post-barge-in GPT-4o coherence (up from Moshi's `0.765`).
 
 **🎧 Headphone Demo of the PersonaPlex `440 Hz` Sentinel (`Group A` Clip 5, `3.20 s` stereo, shared gain `1.0667`)**: Put on headphones and follow the timestamps below—hear the steady `1.50 s` `440 Hz` tone in your left ear suppress premature speech while the right ear warms up voice and role prompts, then snaps back in `70 ms`:
 
@@ -503,9 +503,9 @@ Why does $\mathrm{SF}$ cleanly split a pure tone from quiet room noise? By the *
 
 **How to read Figure 48 in three steps**:
 
-1. **Inspect panel `(a)`'s `216 s` eviction cliff** (production window $W = 3{,}000$ frames at `12.5 Hz`, prompt $S_p = 300$ frames): For the opening `3.6 min` ($(3000 - 300)/12.5 = 216\ \mathrm{s}$), plain FIFO overlaps pinned KV with zero warning. Once past the shaded `216–240 s` eviction band, FIFO's timbre similarity (solid red) and persona adherence (dash-dot gold) plunge below `0.55` and `0.42`, whereas pinned KV (top green and dashed blue) holds `~0.94` all the way to `600 s`.
-2. **Read panel `(b)`'s dual y-axis bars** (blue left bars = Smooth Turn Latency $\downarrow$; hatched green right bars = Smooth TOR $\uparrow$): `PersonaPlex (KV Pin)` leads with **`70 ms`** latency (far beneath the red `200 ms` human line) and **`0.99`** Smooth TOR, whereas `Freeze-Omni` (`953 ms / 0.34`) and `Gemini Live v1` (`1301 ms / 0.66`) lag markedly.
-3. **Take away the joint lesson**: Permanent KV pinning protects long-call identity while the `440 Hz` sentinel prevents cold-start cut-ins—together pushing a 7B dual-stream model into the sub-100 ms, high-TOR sweet spot.
+1. **Inspect panel `(a)`'s `139.84 s` eviction cliff** (true window $W = 2{,}048$ frames at `12.5 Hz` = `163.84 s`, prompt $S_p = 300$ frames): For the opening `2.33 min` ($(2048 - 300)/12.5 = 139.84\ \mathrm{s}$), plain FIFO overlaps pinned KV. Entering the shaded `139.84–163.84 s` eviction band flushes prompt slots, collapsing FIFO timbre similarity and persona adherence below `0.55` and `0.42`, whereas pinned KV holds `~0.93+` through `600 s`.
+2. **Read panel `(b)`'s dual y-axis bars** (blue left bars = Smooth Turn Latency $\downarrow$; hatched green right bars = Smooth TOR $\uparrow$): `PersonaPlex` synthetic hits **`70 ms / 0.99`** and the open Fisher-mixed checkpoint hits **`170 ms / 0.91`** (both beneath the `200 ms` human pause line), outpacing `Freeze-Omni` (`953 ms / 0.34`) and `Gemini Live v1` (`1301 ms / 0.66`).
+3. **Take away the joint lesson**: Permanent KV pinning cures the $W = 2{,}048$ (`139.84 s`) sliding-window cliff while the `440 Hz` sentinel prevents cold-start cut-ins, keeping the open 7B dual-stream checkpoint under `200 ms`.
 
 > **Section Failure Boundary**: Packing multi-page SOP manuals into the hybrid prompt so $S_p$ approaches half of $W$ starves the live dialogue window $W - S_p$ in Eq. (9-15). The agent keeps its voice yet forgets order details spoken two turns ago; lengthy policy lookup belongs in an asynchronous backend brain (Chapter 10).
 
@@ -564,13 +564,13 @@ Four specialized architectures complement the three mainlines above by tackling 
 
 **Closing the landscape: compact grouped landmark tables**. Rather than a 20-row wall, the two `≤ 5`-column tables below anchor the major paradigms; the exhaustive 20-system archive—including `LSLM`, `OmniFlatten`, `Mini-Omni2`, `VITA-1.5`, `Hibiki`, `MoshiVis`, `Voila`, `Stream-Omni`, and `DuplexMamba`—lives in Layer-2 Handbooks [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
-**Table 9-1a: L1 Hidden-State Sidecars & L3 Codec-Free Continuous Streams**
+**Table 9-1a: L1 Hidden-State Sidecars & L2 Codec-Free Continuous Block Streams**
 
 | Model (Source) | Level & Backbone | Core Duplex Control Mechanism | Key Metric / Feature | Open Status |
 |---|---|---|---|---|
 | **Freeze-Omni** (`2411.00774`) | L1 · Frozen Qwen2 + TiCodec | Hidden-state 3-way sidecar ($\nabla_{\theta_{\mathrm{LLM}}}=0$) | Zero text forgetting; barge-in `3.62/5` | Research open (NC weights) |
 | **FlexDuo** (`2502.13472`) | L1 · Pluggable module | Explicit `Idle` state + semantic buffer | Cuts Fisher false cuts `24.9%` | Research open |
-| **SALMONN-omni** (`2505.17060`) | **L3** · Codec-free Llama-3-8B | Continuous encoder/synth + `thinking` state | Unifies echo & barge-in without RVQ | Open repo |
+| **SALMONN-omni** (`2505.17060`) | **L2** · Codec-free Llama-3-8B | Continuous block encoder/synth + `thinking` | Unifies echo & barge-in (`L3` has no published system) | Open repo |
 
 **Table 9-1b: L2 Synchronous Dual-Stream, Active TDM & Parallel Tool Models**
 
@@ -579,7 +579,7 @@ Four specialized architectures complement the three mainlines above by tackling 
 | **dGSLM** (`2203.16502`) | Textless dual-tower HuBERT | Dual-channel discrete unit generation | Pioneer of overlap & laughter; no text IQ | Open source |
 | **SyncLLM** (`2409.15594`) | Wall-clock Llama-3-8B | `160–240 ms` chunk lookahead for both sides | Natively absorbs WAN RTT jitter | Research open |
 | **Moshi** (`2410.00037`) | `12.5 Hz` dual-stream 7B + Mimi | 17 lockstep streams + Inner Monologue | `160 ms` floor / `~200 ms` measured | Open (`CC-BY-4.0`) |
-| **PersonaPlex-7B** (`2602.06053`) | `12.5 Hz` dual-stream 7B + Mimi | Hybrid prompt + KV pin + `440 Hz` sentinel | **`70 ms`** smooth turn; zero-shot voice | `MIT` + NVIDIA Open |
+| **PersonaPlex-7B** (`2602.06053`) | `12.5 Hz` dual-stream 7B + Mimi | Hybrid prompt + KV pin ($W=2048$) + `440 Hz` | Open mixed **`170 ms`** (synth `70 ms`) | `MIT` + NVIDIA Open |
 | **MiniCPM-o 4.5** (`2604.27393`) | 9B edge A/V + CosyVoice2 | **Omni-Flow `1 Hz` active TDM** gate | `<12 GiB` edge see-listen-speak | **`Apache-2.0`** |
 | **NemotronLabs VoiceChat** (`2609.21967`) | 11B hybrid Mamba/TF | Parallel ASR + speech + **tool channel** | Pause TOR **`0.153`**, BC res. `93%` | `OpenMDW v1.1` (audit) |
 | **Fun-Audio-Chat-Duplex / StepAudio 3 RT** | Dual-res 8B / Think-While-Speaking | Frame-rate bridging / private thought track | Clean `Apache-2.0` / FDB `98.9` | Open / Open code |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1241,7 +1241,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <tr>
 <td><strong>欧盟 · EU AI Act 第 50 条</strong></td>
 <td><strong>全面生效</strong>（<code>2026-08-02</code>；旧模型宽限 <code>2026-12-02</code> 届满）</td>
-<td>双层标识（C2PA + 鲁棒水印）+ 交互起点口语披露 AI 身份</td>
+<td>法定可机读溯源（《AI 透明度行为准则》推荐 C2PA + 鲁棒水印双层）+ 起点口语披露</td>
 <td>1,500 万欧元或全球营收 <strong>3%</strong></td>
 </tr>
 <tr>
@@ -1258,8 +1258,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </tr>
 <tr>
 <td><strong>美国州法 · BIPA §15 / ELVIS / CA SB 942</strong></td>
-<td><strong>均已生效</strong>（ELVIS <code>2024-07-01</code>；SB 942 <code>2026-01-01</code>）</td>
-<td>BIPA 声纹书面授权；ELVIS 禁无证声音克隆；SB 942 大厂免费检测与隐式披露</td>
+<td><strong>均已生效</strong>（ELVIS <code>2024-07-01</code>；SB 942 经 <code>AB 853</code> 顺延至 <code>2026-08-02</code>）</td>
+<td>BIPA 声纹书面授权；ELVIS 禁无证克隆；SB 942（月活 ≥100 万）免费检测与隐式披露</td>
 <td>BIPA 1–5 千美元/次；SB 942 最高 5 千美元/日</td>
 </tr>
 <tr>
@@ -1278,8 +1278,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <li>[ ] <strong>门禁 4 · 声纹隐私与授权台账</strong>：留存或用于身份核验的声纹须落齐 BIPA 书面授权与销毁周期，原始通话入云前优先过随机 $\alpha$ McAdams 或神经解耦匿名器。</li>
 <li>[ ] <strong>门禁 5 · 克隆权与待决法案预留</strong>：严控音色克隆权利证明（应对 ELVIS Act），前置声音版权核验与快速下架 API（平滑承接美国待决 <code>NO FAKES Act S.4591</code>）。</li>
 </ul>
-<p>在实验 <code>E16-14</code> 中，自动化合规审计引擎对五大典型部署场景完成了确定性核验：欧盟职场情感识别智能体直接触发 <strong><code>PROHIBITED</code></strong> 否决；欧盟旧模型在 2026-12-02 宽限期届满后仅具 C2PA 而缺鲁棒水印判定为 <strong><code>NON_COMPLIANT</code></strong>；中国合成播客缺少 <code>GB 45438-2025</code> 隐式元数据同样判定为 <strong><code>NON_COMPLIANT</code></strong>。</p>
-<p>同时，美国无同意 AI 外呼兼无授权声纹留存与声音克隆一次性检出 <strong><code>3</code> 项现行法违规</strong>，并准确将 <code>NO FAKES Act (S.4591)</code> 标注为 <strong><code>PENDING_NOT_ENACTED</code></strong>；只有配齐双层标识、首句披露与前置同意的跨区系统方能通过 <strong><code>COMPLIANT</code></strong> 验收。</p>
+<p>在实验 <code>E16-14</code> 中，自动化合规审计引擎对典型跨区部署场景完成了确定性核验：欧盟职场情感识别智能体直接触发 <strong><code>PROHIBITED</code></strong> 否决；欧盟旧模型在 2026-12-02 届满后若完全无标记则判 <strong><code>NON_COMPLIANT</code></strong>，若仅具易被剥离的单层 C2PA 而缺抗重编码水印则按欧盟《AI 透明度行为准则》分层告警为 <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong>；中国合成播客缺少 <code>GB 45438-2025</code> 隐式元数据同样判定为 <strong><code>NON_COMPLIANT</code></strong>。</p>
+<p>同时，美国无同意 AI 外呼兼无授权声纹留存与声音克隆检出 <strong><code>3</code> 项现行法违规</strong>，月活超百万却未开放免费检测器的合成服务触发加州 <code>SB 942 / AB 853</code>（<code>2026-08-02</code> 生效）<strong><code>NON_COMPLIANT</code></strong>，并准确将 <code>NO FAKES Act (S.4591)</code> 标注为 <strong><code>PENDING_NOT_ENACTED</code></strong>；唯有配齐双层标识、免费检测接口、首句披露与前置同意的跨区系统方能通过 <strong><code>COMPLIANT</code></strong> 验收。</p>
 <hr />
 <h2 id="sec-16-6">16.6 失效边界、8 段确定性试听音频与 14 道零 GPU 练习（E16-01 ～ E16-14）</h2>
 <h3 id="sec-16-6-1">16.6.1 全章核心机制失效边界总表</h3>
@@ -1848,10 +1848,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>📖 分步参考解答与常见错误陷阱</summary>
 <ol>
 <li><strong>场景 1（欧盟职场情感识别）</strong>：直接触犯 EU AI Act 第 5 条绝对禁令 → <strong><code>PROHIBITED</code></strong>。</li>
-<li><strong>场景 2（欧盟旧模型缺水印）</strong>：第 50 条宽限期已于 <code>2026-12-02</code> 届满，仅 C2PA 不足双层标识 → <strong><code>NON_COMPLIANT</code></strong>。</li>
+<li><strong>场景 2（欧盟旧模型仅单层 C2PA）</strong>：第 50(2) 条要求可机读溯源，双层（C2PA + 鲁棒水印）属欧盟《透明度行为准则》推荐示范路径，单层 C2PA 易在重编码中脱落 → <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong>（完全无标则为 <strong><code>NON_COMPLIANT</code></strong>）。</li>
 <li><strong>场景 3（中国合成播客缺隐式标）</strong>：违背 <code>GB 45438-2025</code> 强制显隐双标识 → <strong><code>NON_COMPLIANT</code></strong>。</li>
-<li><strong>场景 4（美国三合一违规外呼）</strong>：同时触发 <strong><code>3</code></strong> 项现行法违规（FCC TCPA 无同意 AI 外呼、BIPA §15 无书面声纹授权、ELVIS Act 无许可克隆声音）；同时准确将联邦 <code>NO FAKES Act (S.4591)</code> 标为 <strong><code>PENDING_NOT_ENACTED</code></strong>。</li>
-<li><strong>场景 5（全栈合规配置）</strong>：满足欧中美全部生效门禁 → <strong><code>COMPLIANT</code></strong>。</li>
+<li><strong>场景 4（美国三合一违规外呼与加州 SB 942）</strong>：外呼栈触发 <strong><code>3</code></strong> 项现行法违规（FCC TCPA、BIPA §15、ELVIS Act），大型合成提供方缺免费检测器则违背经 <code>AB 853</code> 顺延至 <code>2026-08-02</code> 生效的加州 <code>SB 942</code>（<strong><code>NON_COMPLIANT</code></strong>），同时将联邦 <code>NO FAKES Act (S.4591)</code> 标为 <strong><code>PENDING_NOT_ENACTED</code></strong>。</li>
+<li><strong>场景 5（全栈合规配置）</strong>：满足欧中美全部生效门禁与双层溯源 → <strong><code>COMPLIANT</code></strong>。</li>
 </ol>
 <ul>
 <li><strong>⚠️ 常见错误陷阱</strong>：把尚在国会待决的 <code>NO FAKES Act</code> 误算进现行法违规计数（错报 4 项），或误以为 EU Art. 50 旧模型仍在宽限期内。</li>
@@ -1902,7 +1902,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="15_continuous-and-diffusion-audio-lm.html">← 第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

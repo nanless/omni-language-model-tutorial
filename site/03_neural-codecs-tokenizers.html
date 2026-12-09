@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d2006fe02f1b">
+<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -730,7 +730,8 @@ d_j = \operatorname{clip}\!\left(\operatorname{round}(u_j + h_j),\; 0,\; L_j - 1
 I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \qquad V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j
 \end{aligned} \tag{3-15}$$</p>
 <p><code>E03-09</code> 实测混合进制往返误差为精确 <strong>$0.0$</strong>。代表系统包括 <strong>LFSC</strong>（<code>2409.12117</code>，$21.5\ \mathrm{Hz}$）与 <strong>Stable Codec</strong>（<code>2411.19842</code>，$25\ \mathrm{Hz}, [6]^6$）。</p>
-<p>面向商用洁净数据场景的代表是 <strong>NeuCodec</strong>（<code>arXiv:2509.09550</code>，Apache-2.0）：运行于 $50\ \mathrm{Hz}$，8 维刻度 <code>[4]*8</code> 对应 $V = 4^8 = \mathbf{65{,}536}$（$16\ \mathrm{bit}$/帧），精确码率 <strong>$800.0\ \mathrm{bps}$</strong>（<code>E03-09</code>），42M 蒸馏版编码 RTF 仅 $0.003$。</p>
+<p>面向商用洁净数据场景的代表是 <strong>NeuCodec</strong>（<code>arXiv:2509.09550</code>，Apache-2.0）：固定接收 <strong>$16\ \mathrm{kHz}$ 输入</strong>并解码出 $24\ \mathrm{kHz}$ 波形，运行于 $50\ \mathrm{Hz}$，8 维刻度 <code>[4]*8</code> 对应 $V = 4^8 = \mathbf{65{,}536}$（$16\ \mathrm{bit}$/帧），精确码率 <strong>$800.0\ \mathrm{bps}$</strong>（相对 $16\ \mathrm{kHz}$ 16-bit PCM 压缩 <strong>$320\times$</strong>，<code>E03-09</code>），42M 蒸馏版编码 RTF 仅 $0.003$。</p>
+<p>跨仓复用提示：<a class="eq-ref" href="#eq-3-15">式 (3-15)</a> 按教材大端序基书写，而 <code>neuphonic/neucodec</code> 底层 <code>vector-quantize-pytorch</code> 采用偶数级预平移与<strong>小端序基</strong> $\sum_{j=1}^8 d_j 4^{j-1}$，复现官方离散 ID 时须对齐端序。</p>
 <h4 id="sec-2-2">2. 无查表量化（LFQ，<code>arXiv:2310.05737</code>）与双项熵博弈</h4>
 <p>当每维取 $L_j = 2$ 时退化为二值 <strong>LFQ</strong>：$\hat{\mathbf{z}} = \operatorname{sign}(\mathbf{z}) \in \{-1, +1\}^d$（$V = 2^d$），软概率 $P(b_j=1\mid z_j) = \sigma(2z_j / T_{\mathrm{temp}})$。LFQ 用两项反向博弈的熵正则保持码本健康：第一项压低单帧不确定度（逼每帧<strong>果断站队</strong>），第二项拉高整批边际熵（逼全批<strong>雨露均沾</strong>、别全挤去同一格）：</p>
 <p id="eq-3-16" class="equation-anchor">$$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\left(q(c \mid \mathbf{z})\right)\right]}_{\text{sample certainty}} - \gamma\, \underbrace{H\!\left(\mathbb{E}_{\mathbf{z}}\!\left[q(c \mid \mathbf{z})\right]\right)}_{\text{batch diversity}} \tag{3-16}$$</p>
@@ -814,13 +815,14 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 <p><strong>SpeechTokenizer</strong>（<code>2308.16692</code>，$50\ \mathrm{Hz}$ 8 层 RVQ，$4.0\ \mathrm{kbps}$）率先把冻结 HuBERT 特征蒸馏进第 0 层 <code>CB0</code>；<strong>FACodec</strong>（<code>2403.03100</code>）用因子化 VQ 与梯度反转拆解内容、韵律、音色与声学细节。但 Kyutai 在打造 Moshi 时发现：<strong>串联 RVQ 里硬塞语义蒸馏会酿成剧烈梯度冲突</strong>——语义监督强迫 <code>CB0</code> 扔掉音高和音色，导致首级残差 $\mathbf{r}_1 = \mathbf{z}_s - \mathbf{q}_0$ 异常庞大，后级 <code>CB1..7</code> 苦苦追赶仍拉低 <code>PESQ</code> 与 <code>UTMOS</code>。</p>
 <p><strong>Mimi</strong>（Kyutai，<code>arXiv:2410.00037</code>）用三项协同设计破局，确立了 $12.5\ \mathrm{Hz}$ 因果流式语音编解码标杆：</p>
 <h4 id="sec-1-3">1. 严格因果步长链与感受野逐层递推（<code>E03-10</code>）</h4>
-<p>输入 $24\ \mathrm{kHz}$ 单声道波形，Mimi 编码器全程零前瞻：经因果 SEANet 四级下采样 $(4, 5, 6, 8)$ 降至 $25\ \mathrm{Hz}$（通道 $512$），再过 8 层因果 Transformer（250 帧滑窗，在 $25\ \mathrm{Hz}$ 下严格等于 $10.0\ \mathrm{s}$），最后经步长 $2$ 因果卷积降至 <strong>$12.5\ \mathrm{Hz}$</strong>（$80\ \mathrm{ms}$/帧）。按核长 $k_\ell = 2 s_\ell$ 逐层手算感受野（前置步幅依次为 $1, 4, 20, 120, 960$）：</p>
+<p>输入 $24\ \mathrm{kHz}$ 单声道波形，Mimi 编码器全程零前瞻（<code>kyutai-labs/moshi</code> <code>loaders.py</code>）：进入注意力前的 10 层因果 SEANet 由首层 <code>(7,1,1)</code>、四组 <code>残差(3,1,1) + 下采样(2s,s,1)</code>（步幅 $4, 5, 6, 8$）与尾层 <code>(3,1,1)</code> 降至 $25\ \mathrm{Hz}$（$S_{\mathrm{SEANet}} = 960$，通道 $512$）。</p>
+<p>随后接 8 层因果 Transformer（<code>250</code> 帧滑窗 $= 10.0\ \mathrm{s}$），再经步长 $2$ 的因果卷积 <code>(4,2,1)</code> 降至 <strong>$12.5\ \mathrm{Hz}$</strong>（$S_{\mathrm{Mimi}} = 1{,}920$，$80\ \mathrm{ms}$/帧）。进入注意力前的纯卷积感受野逐级递推为：</p>
 <ul>
-<li>$R_1 = 1 + 7\cdot 1 = 8$，$R_2 = 8 + 9\cdot 4 = 44$，$R_3 = 44 + 11\cdot 20 = 264$，$R_4 = 264 + 15\cdot 120 = 2{,}064$，$R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944}$ 采样点（$206.0\ \mathrm{ms}$）：</li>
+<li>首层 $R_0 = 7$；经四组 <code>残差 + 下采样</code> 依次扩至 $16 \to 60 \to 320 \to 2{,}360$；尾层 <code>(3,1,1)</code> 给出 $R_{\mathrm{SEANet}} = 2{,}360 + 2\cdot 960 = \mathbf{4{,}280}$ 采样点（<strong>$178.33\ \mathrm{ms}$</strong>）：</li>
 </ul>
 <p id="eq-3-18" class="equation-anchor">$$\begin{aligned}
-S_{\mathrm{Mimi}} &= 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1{,}920} \implies f_r = \frac{24{,}000}{1{,}920} = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
-R_1 &= 8,\quad R_2 = 44,\quad R_3 = 264,\quad R_4 = 2{,}064,\quad R_5 = 2{,}064 + 3\cdot 960 = \mathbf{4{,}944\ \text{samples}}
+S_{\mathrm{SEANet}} &= 4 \times 5 \times 6 \times 8 = 960\ (25\ \mathrm{Hz}), \qquad S_{\mathrm{Mimi}} = 960 \times 2 = \mathbf{1{,}920} \implies f_r = \mathbf{12.5\ \mathrm{Hz}}\ (80\ \mathrm{ms/\text{frame}}), \\
+R_{\mathrm{SEANet}} &: 7 \to 16 \to 60 \to 320 \to 2{,}360 \to \mathbf{4{,}280\ \text{samples}}\ (\mathbf{178.33\ \mathrm{ms}},\ \text{pre-attention})
 \end{aligned} \tag{3-18}$$</p>
 <p>解码器呈严格镜像：步长 $2$ 因果转置卷积 $\to$ 8 层因果 Transformer $\to$ 逆序 $(8, 6, 5, 4)$ SEANet 上采样，逐帧无咔哒还原 $24\ \mathrm{kHz}$ 波形。</p>
 <h4 id="sec-2-3">2. Split-RVQ 并行解耦与 WavLM 第 6 层余弦蒸馏</h4>
@@ -847,7 +849,7 @@ v_{t,q} = \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{r}_t^{(q-1)} - \mathb
 <p><strong>跨章释疑：第 2 章刚讲“语义在第 60%–80% 深层达峰”，为何 Mimi 却选 24 层 WavLM-Large 的第 6 层（25% 深度）？</strong>
 原因就在“因果性约束”！WavLM 深层（如第 18 层）经过十余层双向自注意力，掺入了大量<strong>未来数百毫秒的语境信息</strong>；而 Mimi 编码器是严格因果的，一眼未来都不能偷看，根本学不动深层双向教师！选择第 6 层恰好落在“已有足够音素分离度、又高度依赖局部因果上下文”的工程甜点。</p>
 </blockquote>
-<p><code>E03-10</code> 在 8 维正交语义/声学潜态上复现了上述参数：总步幅 <code>1,920</code>、帧率 <code>12.5 Hz</code>、感受野 <code>4,944</code> 点、并行重构 MSE <code>0.196548</code>、余弦蒸馏损失 <code>0.208828</code>。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 4、9 章）。</p>
+<p><code>E03-10</code> 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 <code>960</code>（<code>25 Hz</code>）、纯卷积局部感受野 <strong><code>4,280</code> 点（<code>178.33 ms</code>）</strong>，注意力后总步幅 <code>1,920</code>（<code>12.5 Hz</code>）、并行重构 MSE <code>0.196548</code>、余弦蒸馏损失 <code>0.208828</code>。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 4、9 章）。</p>
 <h4 id="sec-3-4">3. 文献评测陷阱：Mimi 三档截断码率（0.83 / 1.10 / 2.20 kbps）</h4>
 <p>Mimi 官方权重支持最高 $Q = 32$ 并在推理期任意截断。不同论文选取的截断层数悬殊，直接跨表比较会造成巨大误判；代入<a class="eq-ref" href="#eq-3-11">式 (3-11)</a>（$12.5\ \mathrm{Hz}, V_q = 2048 \Rightarrow 11\ \mathrm{bit}$）核算三档工作点：</p>
 <p id="eq-3-21" class="equation-anchor">$$\begin{aligned}
@@ -1489,7 +1491,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 参考答案与物理启示</summary>
 <ul>
-<li><strong>Mimi 时空几何</strong>：总步长 $4\times 5\times 6\times 8\times 2 = \mathbf{1{,}920}$ 点，输出帧率 <strong><code>12.5 Hz</code></strong>，感受野 <strong><code>4,944</code></strong> 采样点（$206.0\ \mathrm{ms}$）。</li>
+<li><strong>Mimi 时空几何</strong>：进入注意力前 10 层因果 SEANet 步长 $4\times 5\times 6\times 8 = 960$（$25\ \mathrm{Hz}$）、纯卷积局部感受野 <strong><code>4,280</code></strong> 采样点（<strong>$178.33\ \mathrm{ms}$</strong>）；后接 8 层 $10\ \mathrm{s}$ 因果滑窗注意力与 $s=2$ 下采样，总步长 <strong><code>1,920</code></strong> 点，输出帧率 <strong><code>12.5 Hz</code></strong>。</li>
 <li><strong>Split-RVQ 与蒸馏指标</strong>：脚本实测并行重构 MSE 为 <strong><code>0.196548</code></strong>，WavLM-L6 余弦蒸馏损失为 <strong><code>0.208828</code></strong>。</li>
 <li><strong>物理启示</strong>：并行 Split-RVQ 解除了串联 RVQ 首层的语义–声学梯度冲突，使 $12.5\ \mathrm{Hz}$ 流式编解码同时兼顾可懂度与音色。</li>
 </ul>
@@ -1654,7 +1656,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
     </footer>
   </main>
 </div>

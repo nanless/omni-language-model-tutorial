@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1066,12 +1066,13 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <p>Materializing an $N_\ell \times N_\ell$ Hessian for billion-parameter omni models is impossible. Instead, <strong>Hutchinson's stochastic trace estimator</strong> draws Rademacher probe vectors $\mathbf{v} \in \{-1, +1\}^{N_\ell}$ satisfying $\mathbb{E}[\mathbf{v}\mathbf{v}^\top] = \mathbf{I}_{N_\ell}$.</p>
 <p>One extra autograd backward pass computes the Hessian–vector product $\mathbf{H}_\ell\mathbf{v} = \nabla_{\mathbf{w}_\ell}(\mathbf{v}^\top \nabla_{\mathbf{w}_\ell}\mathcal{L})$ in $O(N_\ell)$ time, estimating the trace unbiasedly:</p>
 <p id="eq-21-55" class="equation-anchor">$$\mathbb{E}_{\mathbf{v}}\!\left[\mathbf{v}^\top \mathbf{H}_\ell \mathbf{v}\right] = \operatorname{Tr}\!\left(\mathbf{H}_\ell\,\mathbb{E}[\mathbf{v}\mathbf{v}^\top]\right) = \operatorname{Tr}(\mathbf{H}_\ell) \tag{21-55}$$</p>
+<p>Do not conflate two distinct second-order quantization paradigms: <strong>HAWQ-V2</strong> (Dong et al., <code>arXiv:1911.03852</code>) uses the forward per-parameter Hessian trace $\operatorname{Tr}(\mathbf{H}_\ell)/N_\ell$ from <a class="eq-ref" href="#eq-21-55">Eq. (21-55)</a> to rank <strong>cross-layer</strong> sensitivity for mixed-precision bit allocation (§21.6.3), whereas <strong>GPTQ / Optimal Brain Surgeon</strong> (Frantar et al., <code>arXiv:2210.17323</code>) forms the <strong>inverse</strong> empirical layer-input Hessian $\mathbf{H}_F^{-1} = (2\mathbf{X}_\ell\mathbf{X}_\ell^\top)^{-1}$ to sequentially compensate remaining <strong>intra-layer</strong> weights via $\delta\mathbf{w} = -\frac{w_q - \mathrm{quant}(w_q)}{[\mathbf{H}_F^{-1}]_{qq}}(\mathbf{H}_F^{-1})_{:,q}$.</p>
 <h3 id="sec-21-6-2">21.6.2 Heavy-Tailed Outlier Kurtosis $\kappa$ and 4-Bit SQNR Collapse</h3>
 <p>Even at comparable Hessian trace, high-frequency fricative activations in audio encoders and periodic <code>Snake</code> activations in neural vocoders break far faster at 4 bits than near-Gaussian LLM weights. The reason is that uniform step size scales with full dynamic span $R_\ell = 2 x_{\max,\ell}$:</p>
 <p id="eq-21-56" class="equation-anchor">$$\Delta_\ell(B_\ell) = \frac{R_\ell}{2^{B_\ell} - 1} \approx R_\ell\, 2^{-B_\ell} \quad\Longrightarrow\quad \Delta_\ell^2 \approx R_\ell^2 \cdot 4^{-B_\ell} \tag{21-56}$$</p>
 <p>At fixed unit variance $\sigma^2 = 1$, larger kurtosis $\kappa = \mathbb{E}[x^4]/\sigma^4 \gg 3$ (standard Gaussian baseline $3$) sends a handful of outlier channels far out on the tail, stretching $x_{\max}$ and forcing 99% of ordinary values into a few coarse quantization bins.</p>
 <p>To ensure strictly finite moments of all orders and closed-form analytical kurtosis, <code>verify_gate3.py</code> models heavy-tailed outlier activations via a unit-variance two-component Gaussian scale mixture $(1-p)\mathcal{N}(0,1) + p\mathcal{N}(0,s^2)$ ($p=0.02, s=7.0$, $N=50{,}000$, seed <code>2026</code>), with exact analytical kurtosis $\kappa = 3\frac{(1-p) + p s^4}{((1-p) + p s^2)^2} = \mathbf{38.27}$.</p>
-<p>Under equal symmetric 4-bit quantization, standard Gaussian samples (empirical kurtosis <strong><code>2.98</code></strong>) hold <strong><code>15.55 dB</code></strong> SQNR, whereas heavy-tailed outlier activations (empirical kurtosis <strong><code>34.14</code></strong>) plunge <strong><code>11.04 dB</code></strong> to <strong><code>4.51 dB</code></strong>. Across <code>2–8</code> bits, the heavy-tail penalty spans <code>-0.03, 5.62, 11.04, 11.82, 11.79, 11.81, 11.83 dB</code>, explaining quantitatively why Chapter 12 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.</p>
+<p>Using full $2^B$-level two's-complement uniform quantization aligned strictly with <a class="eq-ref" href="#eq-21-56">Eq. (21-56)</a> (integer grid $[-2^{B-1}, 2^{B-1}-1]$ with exact zero and step $\Delta = 2x_{\max}/(2^B-1)$, preserving all $2^2=4$ levels at 2-bit rather than a degenerate 3-level grid), standard Gaussian samples (empirical kurtosis <strong><code>2.98</code></strong>) hold <strong><code>~16.1 dB</code></strong> SQNR at 4 bits, whereas heavy-tailed outlier activations (empirical kurtosis <strong><code>34.14</code></strong>) plunge <strong><code>&gt; 11 dB</code></strong> to <strong><code>~4.8 dB</code></strong>. Across <code>2–8</code> bits, the heavy-tail SQNR penalty remains strictly positive at every bit-width and rises monotonically toward its high-resolution asymptote $20\log_{10}(x_{\max,\mathrm{heavy}}/x_{\max,\mathrm{gauss}}) \approx 11.8\ \mathrm{dB}$, explaining quantitatively why Chapter 12 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.</p>
 <h3 id="sec-21-6-3">21.6.3 Closed-Form KKT Optimal Cross-Subsystem Bit Allocation Theorem</h3>
 <p>Substituting <a class="eq-ref" href="#eq-21-56">Eq. (21-56)</a> into <a class="eq-ref" href="#eq-21-54">Eq. (21-54)</a>, define total subsystem sensitivity $c_\ell = \frac{1}{24}\operatorname{Tr}(\mathbf{H}_\ell) R_\ell^2 > 0$ and per-parameter sensitivity $\rho_\ell = c_\ell / N_\ell > 0$. Under average bit budget $\bar{B}$ across $N_{\mathrm{tot}} = \sum_{\ell=1}^L N_\ell$ parameters, solve the strictly convex problem:</p>
 <p id="eq-21-57" class="equation-anchor">$$\min_{\{B_\ell\}} \sum_{\ell=1}^{L} c_\ell\, 4^{-B_\ell} \qquad \text{s.t.}\quad \sum_{\ell=1}^{L} N_\ell B_\ell \le N_{\mathrm{tot}}\,\bar{B} \tag{21-57}$$</p>
@@ -1210,8 +1211,8 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </tr>
 <tr>
 <td><strong>§21.6</strong></td>
-<td>Second-order Hessian trace, Hutchinson, kurtosis &amp; KKT bits</td>
-<td>Hessian trace rel err <code>0.161%</code>; heavy-tail ($\kappa=34.14$) 4-bit <code>-11.04 dB</code>; KKT <code>[5.89, 7.89, 11.89]</code> cuts loss <code>20.42×</code></td>
+<td>Second-order Hessian trace, HAWQ-V2/GPTQ, kurtosis &amp; KKT bits</td>
+<td>Hessian trace rel err <code>0.161%</code>; full-$2^B$ heavy-tail ($\kappa=34.14$) 4-bit drop <code>&gt;11 dB</code> (positive across 2–8b); KKT <code>[5.89, 7.89, 11.89]</code> cuts loss <code>20.42×</code></td>
 <td>Ch 12 (hetero quant &amp; <code>T-Mimi</code>)</td>
 </tr>
 </tbody>
@@ -1271,7 +1272,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

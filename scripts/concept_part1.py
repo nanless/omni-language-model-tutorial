@@ -1507,7 +1507,7 @@ def make_fig97_concept_five_adapters() -> Path:
             "① 帧拼接 MLP",
             "Frame-Stack",
             "相邻 r=4 帧拼接\n(B,500,d_a) → (B,125,d)\n125 token (12.5 Hz)",
-            "SLAM-ASR / AF3\n定速率 · 实现最简",
+            "SLAM-ASR / Voxtral RT\n定速率 · 实现最简",
             TINTS["blue"],
             PALETTE["blue"],
         ),
@@ -1516,7 +1516,7 @@ def make_fig97_concept_five_adapters() -> Path:
             "② 步长卷积/池化",
             "Strided Conv",
             "Conv1D / Pool (s=4)\n(B,500,d_a) → (B,125,d)\n125 token (12.5 Hz)",
-            "Qwen3-Omni / Voxtral\n定速率 · 平移平滑",
+            "Qwen2-Audio / Qwen3-Omni\n定速率 · 平移平滑",
             TINTS["teal"],
             PALETTE["teal"],
         ),
@@ -2081,10 +2081,10 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
         (13.8, 5.85),
         (0, 13.8),
         (0, 5.85),
-        "Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流（双轨隐态桥接）",
+        "Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流（离散文本 + 底层多模态直连）",
     )
 
-    # ① Multimodal Encoders (AuT + Qwen-ViT + Text) with crisp frame rates & tensor shapes
+    # ① Multimodal Encoders (AuT + SigLIP2-So400m + Text) matching arXiv:2509.17765v1 §2.1-2.3
     draw_box(ax, 0.20, 3.98, 2.48, 1.38, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.25, rounding=0.09, zorder=3)
     draw_wave_segment(ax, 0.40, 2.48, 5.08, 0.13, PALETTE["teal"], cycles=5.5, lw=1.05, zorder=5)
     ax.text(1.44, 4.46, "①a 音频 16 kHz → AuT (~0.6B)\n8× Conv2D → 12.5 Hz\n(B, 12.5T, D)",
@@ -2096,7 +2096,7 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
             ax.add_patch(Rectangle((0.76 + pc * 0.34, 3.30 + pr * 0.17), 0.28, 0.13,
                                    facecolor="#9EC1E2" if (pr + pc) % 2 == 0 else "#4B83B8",
                                    edgecolor="#FFFFFF", lw=0.4, zorder=5))
-    ax.text(1.44, 2.82, "①b 视觉 2 fps → Qwen-ViT\n动态时空分块\n(B, N_v, D)",
+    ax.text(1.44, 2.82, "①b 视觉 → SigLIP2-So400m\n(~543M) 动态分辨率\n(B, N_v, D)",
             ha="center", va="center", fontsize=7.55, color=PALETTE["ink"], linespacing=1.36, zorder=5)
 
     draw_box(ax, 0.20, 0.78, 2.48, 1.38, "", fc=TINTS["slate"], ec=PALETTE["slate"], lw=1.25, rounding=0.09, zorder=3)
@@ -2104,11 +2104,11 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
     ax.text(1.44, 1.24, "①c 文本对话 → BPE\n对角坐标 (n, n, n)\n(B, L_txt, D)",
             ha="center", va="center", fontsize=7.55, color=PALETTE["ink"], linespacing=1.36, zorder=5)
 
-    # ② Dedicated vertical 3D TMRoPE fusion rail
+    # ② Dedicated vertical Interleaved TM-RoPE [24,20,20] · 80 ms fusion rail
     draw_box(ax, 3.00, 0.94, 0.58, 4.24, "", fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.25, rounding=0.08, zorder=3)
     ax.text(
-        3.29, 3.06, "② 3D TMRoPE · 40 ms 时钟融合",
-        ha="center", va="center", rotation=90, fontsize=8.0, color=PALETTE["plum"], fontweight="semibold", zorder=5,
+        3.29, 3.06, "② 交错 TM-RoPE [24,20,20] · 80 ms",
+        ha="center", va="center", rotation=90, fontsize=7.85, color=PALETTE["plum"], fontweight="semibold", zorder=5,
     )
     for y_in in (4.66, 3.06, 1.46):
         draw_arrow(ax, (2.71, y_in), (2.97, y_in), color=PALETTE["slate"], lw=1.35, zorder=5)
@@ -2131,7 +2131,7 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
 
     draw_box(
         ax, 4.06, 1.56, 2.38, 2.08,
-        "30.5B-A3.3B 稀疏 MoE\n48 层 · 原生理解全模态\n输出文本 w_i 与隐态 h_i",
+        "30.5B-A3.3B 稀疏 MoE\n48 层 · 原生理解全模态\n仅向 Talker 传离散词 w_i",
         fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.65,
         text_color=PALETTE["ink"], linespacing=1.65, rounding=0.07, zorder=4,
     )
@@ -2143,22 +2143,22 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
     )
     draw_arrow(ax, (5.25, 1.17), (5.25, 0.87), color=PALETTE["blue"], lw=1.4, zorder=5)
 
-    # TRUE DUAL-RAIL BRIDGE (Thinker -> Talker, matching Ch4 L306 verbatim!)
-    # Upper dashed blue rail: Discrete text embedding E(w_i)
+    # Qwen3-Omni Authentic Bridge: Discrete text w_i + Direct Bottom Multimodal Features (Z_mm)!
     draw_arrow(ax, (6.62, 3.60), (7.86, 3.60), color=PALETTE["blue"], lw=1.75, ls="--", head_length=5.0, head_width=3.2, zorder=5)
     draw_box(
-        ax, 6.72, 3.80, 1.06, 0.50,
-        "文本轨 E(w_i)",
+        ax, 6.66, 3.80, 1.18, 0.50,
+        "离散文本 token w_i",
         fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, ls="--", fontsize=7.5, text_color=PALETTE["blue"], rounding=0.05, zorder=6,
     )
-    # Lower solid teal rail: Continuous hidden state h_i^think
+    ax.plot([3.29, 3.29, 6.62], [5.18, 5.42, 5.42], color=PALETTE["teal"], lw=1.45, zorder=4)
     draw_arrow(ax, (6.62, 2.50), (7.86, 2.50), color=PALETTE["teal"], lw=2.0, head_length=5.4, head_width=3.4, zorder=5)
+    ax.plot([6.62, 6.62], [5.42, 2.50], color=PALETTE["teal"], lw=1.45, ls=":", zorder=4)
     draw_box(
-        ax, 6.72, 2.70, 1.06, 0.50,
-        "隐态轨 h_i",
+        ax, 6.66, 2.70, 1.18, 0.50,
+        "底层音视特征 Z_mm",
         fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.5, text_color=PALETTE["teal"], rounding=0.05, zorder=6,
     )
-    ax.text(7.24, 2.08, "梯度隔离\n防污染 Thinker", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], linespacing=1.28, zorder=6)
+    ax.text(7.25, 2.06, "切断顶层文本隐态\n直连底层多模态", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], linespacing=1.28, zorder=6)
 
     # ④ Talker MoE Card (concise 3-line body!)
     draw_header_card(
@@ -2168,7 +2168,7 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
     )
     draw_box(
         ax, 8.04, 1.78, 2.00, 2.22,
-        "3B-A0.3B 稀疏 MoE\n融合 E(w_i) + h_i 韵律\n12.5 Hz (80 ms/帧)\n预测主码 CB0 (B,1,T)",
+        "3B-A0.3B 稀疏 MoE\n消费离散 w_i + 底层 Z_mm\n12.5 Hz (80 ms/帧)\n预测主码 CB0 (B,1,T)",
         fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.55,
         text_color=PALETTE["ink"], linespacing=1.55, rounding=0.07, zorder=4,
     )

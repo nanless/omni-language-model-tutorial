@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -766,15 +766,15 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>16_safety-watermarking-privacy.md</code><br>Ch. 16: Safety, Spoof, Watermarks &amp; Law</td>
 <td style="text-align: center;"><code>E16-01</code>–<code>E16-14</code><br><strong>14 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch16.chapter16_experiments</code></td>
-<td style="text-align: left;"><code>ch16/core/watermark_forgery_toy.py</code></td>
-<td style="text-align: left;">Waveform vs. latent watermark survival through RVQ re-encoding, partial-splice timestamp localization, DET/EER, McAdams anonymization</td>
+<td style="text-align: left;"><code>ch16/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py</code></td>
+<td style="text-align: left;">Waveform vs. latent watermark survival through RVQ re-encoding, PartialSpoof localization, min-tDCF/EER, McAdams anonymization &amp; <code>SB 942 / AB 853</code> audit</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>17_embodied-av-avatars-gui-agents.md</code><br>Ch. 17: Avatars, GUI &amp; Audio-VLA</td>
 <td style="text-align: center;"><code>E17-01</code>–<code>E17-12</code><br><strong>12 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch17.chapter17_experiments</code></td>
-<td style="text-align: left;"><code>ch17/core/multiclock_avatar_vla.py</code></td>
-<td style="text-align: left;">25 Hz audio x 30 fps lip-sync x 10 Hz robot multi-clock sync, ITU-R BT.1359 sync window, &lt;100 ms VoiceGuard hardware e-stop</td>
+<td style="text-align: left;"><code>ch17/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
+<td style="text-align: left;">24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, &lt;100 ms VoiceGuard e-stop</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>18_multilingual-clinical-bioacoustics.md</code><br>Ch. 18: Tonal, Clinical, Neural &amp; Bio</td>
@@ -788,21 +788,21 @@ pip install -r requirements.txt
 <td style="text-align: center;"><code>E19-01</code>–<code>E19-15</code><br><strong>15 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_a.verify_appendix_a</code></td>
 <td style="text-align: left;"><code>appendix_a/core/numerical_traps.py</code></td>
-<td style="text-align: left;">15 recurring cross-repo numerical traps (Softmax overflow, all-masked NaN, axis swap, non-PSD FAD imaginary drift, CTC blank-ID clash)</td>
+<td style="text-align: left;">15 verified cross-repo numerical traps (Softmax overflow, Log-Mel floor underflow, HTK/Slaney mismatch, even-FSQ pre-shift, <code>(B,Q,T)</code> axis swap, hop RTF, CTC blank collapse, Whisper WER normalizer)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>20_appendix-guide.md</code><br>App. B: Paths, Triage &amp; Capstones</td>
 <td style="text-align: center;"><code>E20-01</code>–<code>E20-12</code><br><strong>12 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_b.verify_appendix_b</code></td>
 <td style="text-align: left;"><code>appendix_b/core/cascade_triage.py</code></td>
-<td style="text-align: left;">Six-level Voice Agent fault triage tree, end-to-end acceptance scoring, quantitative root-cause localization</td>
+<td style="text-align: left;">Six-level Voice Agent fault triage tree (L1–L6 upstream-physics-first), end-to-end acceptance scoring, quantitative root-cause localization</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>21_appendix-advanced-math.md</code><br>App. C: Gate 3 Advanced Math Toolbox</td>
 <td style="text-align: center;"><code>§21.1</code>–<code>§21.6</code><br><strong>6 theorem checks</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
-<td style="text-align: left;">Self-contained high-precision verifier (scaling-and-squaring Taylor <code>expm</code>)</td>
-<td style="text-align: left;">DPO partition cancellation, CTMC semigroup property, InfoNCE MI lower bound, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, KKT bit allocation</td>
+<td style="text-align: left;"><code>appendix_c/verify_gate3.py</code> (scaling-and-squaring Taylor <code>expm</code> &amp; PSD-safe Bures FAD)</td>
+<td style="text-align: left;">DPO partition cancellation, CTMC anti-idempotent semigroup, InfoNCE &amp; rank-deficient PSD FAD, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, full-$2^B$ KKT bit allocation</td>
 </tr>
 </tbody>
 </table></div>
@@ -1089,7 +1089,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>

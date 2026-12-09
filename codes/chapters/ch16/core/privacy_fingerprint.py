@@ -427,15 +427,25 @@ def audit_global_audio_compliance(
                 }
             )
         if profile.get("generates_synthetic_audio"):
-            has_dual_mark = bool(profile.get("has_c2pa_metadata")) and bool(
-                profile.get("has_robust_watermark")
-            )
-            if not has_dual_mark:
+            has_c2pa = bool(profile.get("has_c2pa_metadata"))
+            has_wm = bool(profile.get("has_robust_watermark"))
+            if not has_c2pa and not has_wm:
                 findings.append(
                     {
                         "statute": "EU AI Act Art. 50(2) (in force 2026-08-02; grace expired 2026-12-02)",
                         "severity": "NON_COMPLIANT",
-                        "issue": "Missing dual-layer C2PA metadata + robust machine-readable audio watermark.",
+                        "issue": "Missing any machine-readable provenance mark (neither C2PA metadata nor robust audio watermark).",
+                    }
+                )
+            elif not (has_c2pa and has_wm):
+                findings.append(
+                    {
+                        "statute": "EU AI Act Art. 50(2) & EU Code of Practice on AI Transparency (2026-08-02)",
+                        "severity": "HIGH_RISK_SINGLE_LAYER",
+                        "issue": (
+                            "Single-layer marking only (e.g., C2PA without codec-resilient watermark); "
+                            "EU Code of Practice recommends multilayer C2PA + robust watermark because container metadata strips easily."
+                        ),
                     }
                 )
         if profile.get("is_conversational_agent") and not profile.get("discloses_ai_at_onset"):
@@ -493,11 +503,31 @@ def audit_global_audio_compliance(
                     ),
                 }
             )
+        is_ca_sb942_covered = bool(profile.get("ca_sb942_covered_provider")) or (
+            int(profile.get("monthly_users", 0) or 0) >= 1_000_000
+        )
+        if profile.get("generates_synthetic_audio") and is_ca_sb942_covered:
+            has_latent = bool(profile.get("has_latent_disclosure")) or (
+                bool(profile.get("has_c2pa_metadata")) and bool(profile.get("has_robust_watermark"))
+            )
+            if not (bool(profile.get("has_free_detection_tool")) and has_latent):
+                findings.append(
+                    {
+                        "statute": "California SB 942 as amended by AB 853 (in force 2026-08-02)",
+                        "severity": "NON_COMPLIANT",
+                        "issue": (
+                            "Covered large generative AI provider (>=1M monthly users) must offer a free "
+                            "public AI detection tool and embed latent provenance disclosures."
+                        ),
+                    }
+                )
 
     if any(f["severity"] == "PROHIBITED" for f in findings):
         verdict = "PROHIBITED"
-    elif findings:
+    elif any(f["severity"] == "NON_COMPLIANT" for f in findings):
         verdict = "NON_COMPLIANT"
+    elif any(f["severity"] == "HIGH_RISK_SINGLE_LAYER" for f in findings):
+        verdict = "HIGH_RISK_SINGLE_LAYER"
     else:
         verdict = "COMPLIANT"
 

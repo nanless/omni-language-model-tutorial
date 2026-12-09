@@ -328,23 +328,23 @@ $$
 - **第 3 步（零参拼接与 $8\times$ 降采破长序列瓶颈）：SenseVoice LFR（$16.67\ \mathrm{Hz}$）与 Qwen3-Omni AuT（$12.5\ \mathrm{Hz}$）**。
   - **SenseVoice**（`arXiv:2407.04051`）用无参数低帧率拼接（`lfr_m = 7, lfr_n = 6`）把连续 $7$ 帧 $80$ 维 Fbank 拼为 $560$ 维、步幅 $6$ 滑动：等价于单层 $(k=7, s=6, d=1)$，输出 **$16.67\ \mathrm{Hz}$**（$60.0\ \mathrm{ms}$/帧），$R_{\mathrm{wav}} = 400 + 6\times 160 = \mathbf{1360}$ 采样点（$85.0\ \mathrm{ms}$），居中前瞻 $30.0\ \mathrm{ms}$；后端接带局部深层卷积的双向注意力编码器（SAN-M）实现高速离线转写，也是 CosyVoice S3Tokenizer 的骨架（见第 3 章）。
   - **Qwen3-Omni AuT**（`arXiv:2509.17765`）在 $100\ \mathrm{Hz}$、$128$ 通道梅尔谱前部署 3 层 Conv2D 下采样块实现 $8\times$ 压缩，原生输出 **$12.5\ \mathrm{Hz}$**（$80.0\ \mathrm{ms}$/帧）。按标准 $3\times 3$、步幅 $(2, 2)$ 居中核复算：双轴感受野 $R_3^{(t)} = R_3^{(f)} = 15$，频率轴从 $128$ 压至 $16$ 通道，折合波形 $R_{\mathrm{wav}} = 400 + 14\times 160 = \mathbf{2640}$ 采样点（**$165.0\ \mathrm{ms}$**），居中前瞻 $70.0\ \mathrm{ms}$；后端以动态分块注意力摆脱了 Whisper 的 $30\ \mathrm{s}$ 补零枷锁。
-- **第 4 步（归零未来前瞻，守住 $80\ \mathrm{ms}$ 流式底线）：Voxtral Realtime（$12.5\ \mathrm{Hz}$）**。Mistral 在 Voxtral（`arXiv:2507.13264`）后推出的 Voxtral Realtime（`arXiv:2602.11298`），先用严格因果 $50\ \mathrm{Hz}$ 编码器处理 $100\ \mathrm{Hz}$ 梅尔谱，再接严格因果池化 $p = 4$ 输出 **$12.5\ \mathrm{Hz}$**。按因果前级 `[(3, 1, 1), (3, 2, 1)]` 接因果池化 `(4, 4, 1)` 复算：累积步幅 $S_3 = 8$（$80.0\ \mathrm{ms}$），$R_3 = 11$ 梅尔帧，波形感受野 $R_{\mathrm{wav}} = 400 + 10\times 160 = \mathbf{2000}$ 采样点（$125.0\ \mathrm{ms}$）；累积左填充 $P_3 = 2 + 2 + 6 = 10 = R_3 - 1$，**卷积前瞻与注意力前瞻双双归零**，前端总算法延迟锁定在 $80.0\ \mathrm{ms}$。
+- **第 4 步（归零未来前瞻，守住 $80\ \mathrm{ms}$ 流式底线）：Voxtral Realtime（$12.5\ \mathrm{Hz}$）**。Mistral 在 Voxtral（`arXiv:2507.13264`）后推出的 Voxtral Realtime（`arXiv:2602.11298` Table 1 & §2），入口以 2 层严格因果卷积 Stem `[(3, 1, 1), (3, 2, 1)]` 将 $100\ \mathrm{Hz}$ `128-Mel` 压至 $50\ \mathrm{Hz}$：谱域感受野 $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ 帧，局部波形感受野 $R_{\mathrm{wav}} = 400 + 4\times 160 = \mathbf{1{,}040}$ 采样点（**$65.0\ \mathrm{ms}$**），左填充 $P_2 = 4 = R_{\mathrm{mel}} - 1$ 令卷积前瞻为 $0.0\ \mathrm{ms}$。中间经 **32 层 `750` 帧（$15.0\ \mathrm{s}$）因果滑窗自注意力**，出口再以 **`4×` 帧拼接 MLP（`1280×4 → 3072`）** 压至 **$12.5\ \mathrm{Hz}$**（$80.0\ \mathrm{ms}$ 步长），卷积与注意力前瞻双双归零。
 
-| 前端架构 | 输入域 | 帧率 / 帧移 | 等效波形 RF | 卷积前瞻 / 因果流式 | 编码器注意力模式 |
+| 前端架构 | 输入域 | 帧率 / 帧移 | 入口卷积波形 RF | 卷积前瞻 / 因果流式 | 编码器注意力与适配器 |
 |---|---|---|---|---|---|
 | **wav2vec 2.0 / HuBERT** | 16 kHz PCM | $50.0\ \mathrm{Hz}$ / $20\ \mathrm{ms}$ | $400$ 点（$25\ \mathrm{ms}$） | $5.0\ \mathrm{ms}$ 重叠 / 非流式 | 整句双向 |
 | **Whisper 编码器** | 100 Hz Mel | $50.0\ \mathrm{Hz}$ / $20\ \mathrm{ms}$ | $1040$ 点（$65\ \mathrm{ms}$） | $20.0\ \mathrm{ms}$ / 非流式 | 30 s 固定块双向 |
 | **SenseVoice LFR (7/6)** | 100 Hz Fbank | $16.67\ \mathrm{Hz}$ / $60\ \mathrm{ms}$ | $1360$ 点（$85\ \mathrm{ms}$） | $30.0\ \mathrm{ms}$ / 非流式 | 整句双向 SAN-M |
 | **Qwen3-Omni AuT** | 100 Hz 128-Mel | $12.5\ \mathrm{Hz}$ / $80\ \mathrm{ms}$ | $2640$ 点（$165\ \mathrm{ms}$） | $70.0\ \mathrm{ms}$ / 分块流式 | 动态分块窗口 |
-| **Voxtral Realtime** | 100 Hz 128-Mel | $12.5\ \mathrm{Hz}$ / $80\ \mathrm{ms}$ | $2000$ 点（$125\ \mathrm{ms}$） | **$0.0\ \mathrm{ms}$ / 严格因果** | 严格因果滑动窗 |
+| **Voxtral Realtime** | 100 Hz 128-Mel | $12.5\ \mathrm{Hz}$ / $80\ \mathrm{ms}$ | $1040$ 点（$65.0\ \mathrm{ms}$） | **$0.0\ \mathrm{ms}$ / 严格因果** | 32L `15 s` 因果滑窗 + `4×` 帧拼接 MLP |
 
 ![图10 五类典型音频卷积前端的累积帧步长、纯卷积感受野与帧间重叠因子对比](../figures/fig10_ch02_ssl_stride_rf_compare.png)
 
 **三步读懂图 10**（对比表中典型卷积前端与第 3 章编解码器前端）：
 
-1. **先看左图 (a) 的深蓝柱（累积步长 $\Delta t$）**：它决定了流式缓冲底线。EnCodec 24k（$13.3\ \mathrm{ms}$）、HuBERT/WavLM 与 Whisper（均为 $20.0\ \mathrm{ms}$）步长短、单帧等待短；而 $8\times$ 压缩的 FastConformer/AuT 与 Mimi SEANet 将帧率压到 $12.5\ \mathrm{Hz}$ 后，固有缓冲步长不可避免地抬升到 **$80.0\ \mathrm{ms}$**。
-2. **再对比每组右侧的斜纹绿柱（纯卷积感受野 $R$）**：同为 $20.0\ \mathrm{ms}$ 步长，HuBERT 波形感受野仅 $25\ \mathrm{ms}$，Whisper 因叠加 STFT 窗宽扩至 $65\ \mathrm{ms}$；同为 $80.0\ \mathrm{ms}$ 步长，AuT 感受野为 $165\ \mathrm{ms}$，而第 3 章将细讲的 Mimi SEANet 达到 $206\ \mathrm{ms}$。
-3. **最后看右图 (b) 的帧间重叠因子 $R / \Delta t$**：红虚线标出“无重叠下界 $R / \Delta t = 1$”。所有实用前端的重叠因子都落在 $1.25\times \sim 3.25\times$ 之间（Whisper 最高达 $3.25\times$），说明相邻输出帧会共享 $25\% \sim 225\%$ 的局部输入上下文以换取平滑过渡，但也相应抬升了重叠计算冗余。
+1. **先看左图 (a) 的深蓝柱（进入注意力前的卷积累积步长 $\Delta t$）**：EnCodec 24k（$13.3\ \mathrm{ms}$）、HuBERT/WavLM 与 Whisper（$20.0\ \mathrm{ms}$）以及进入 $10\ \mathrm{s}$ 因果注意力前的 Mimi 25 Hz SEANet（$40.0\ \mathrm{ms}$，注意力后经 $s=2$ 降至 $80.0\ \mathrm{ms}$）步长递进，而前端一次压满 $8\times$ 的 FastConformer/AuT 直接升至 **$80.0\ \mathrm{ms}$**。
+2. **再对比每组右侧的斜纹绿柱（进入注意力前的纯卷积感受野 $R$）**：同为 $20.0\ \mathrm{ms}$ 步长，HuBERT 感受野仅 $25.0\ \mathrm{ms}$，Whisper 叠加 STFT 窗宽扩至 $65.0\ \mathrm{ms}$；计入 `k=3` 残差块与首尾层后，10 层因果 SEANet 的 EnCodec 24k 达 $59.9\ \mathrm{ms}$（`1,438` 点），Mimi 25 Hz SEANet 达 **$178.3\ \mathrm{ms}$（`4,280` 点）**，AuT 为 $165.0\ \mathrm{ms}$。
+3. **最后看右图 (b) 的帧间重叠因子 $R / \Delta t$**：红虚线标出“无重叠下界 $R / \Delta t = 1$”。实用前端的重叠因子分布在 $1.25\times \sim 4.49\times$ 之间，其中 EnCodec 与 Mimi 10 层 SEANet 因残差叠加分别达 $4.49\times$ 与 $4.46\times$，以局部重叠计算换取帧间平滑过渡。
 
 > **一句话可证伪失效边界**：在流式推理管线中只要残留任意一层未改为左侧填充的居中步幅卷积，或在编码器中保留哪怕 $1$ 帧未来注意力，改变未来时刻 $t > t_0$ 的输入采样必然导致 $t \le t_0$ 的输出特征发生非零偏移（`E02-12` 实测严格因果卷积未来泄漏为精确 $0.0$）。
 
@@ -706,10 +706,10 @@ $$
 **三步读懂图 13**：
 
 1. **区分灰条与蓝条**：灰条是编码器主干原生帧率，蓝条是经适配器压后送入大语言模型的最终接口速率。绝大多数经典编码器（Whisper、HuBERT、Voxtral、MiniCPM-o 4.5、Ultravox）的灰条都停在 **`50 Hz`**，依靠后级适配器压短序列。
-2. **锁定浅绿色的“$12.5\ \mathrm{Hz}$ 流式全模态收敛甜点带”**：无论靠前端原生 $8\times$ 卷积直接输出 $12.5\ \mathrm{Hz}$（Qwen3-Omni AuT、Phi-4-Multimodal、FastConformer / Parakeet），还是靠 $50\ \mathrm{Hz}$ 主干接 $4\times$ 因果池化（Voxtral Realtime），蓝条都不约而同汇集在 **`12.5 Hz`（$80\ \mathrm{ms}$/帧）**。
-3. **识别两极权衡**：偏右侧 $25\text{–}50\ \mathrm{Hz}$ 保细粒度但显存沉重；最顶部 Ultravox 压到 `6.25 Hz` 极致省上下文，却要付出 $160\ \mathrm{ms}$ 帧缓冲代价。
+2. **锁定浅绿色的“$12.5\ \mathrm{Hz}$ 流式全模态收敛甜点带”**：无论靠前端原生 $8\times$ 卷积直接输出 $12.5\ \mathrm{Hz}$（Qwen3-Omni AuT、Phi-4-Multimodal、FastConformer / Parakeet），还是靠 $50\ \mathrm{Hz}$ 因果注意力主干后接 $4\times$ 帧拼接 MLP（Voxtral Realtime），蓝条都不约而同汇集在 **`12.5 Hz`（$80\ \mathrm{ms}$/帧）**。
+3. **识别两极权衡**：偏右侧 $25\text{–}50\ \mathrm{Hz}$ 保细粒度但显存沉重；最顶部 Ultravox 与 Qwen3.5-Omni 压到 `6.25 Hz` 极致省上下文，却要付出 $160\ \mathrm{ms}$ 帧缓冲代价。
 
-> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在真正的全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一大语言模型——例如 MiniCPM-o 4.5 与 Gemma 4 采用 **SigLIP 2**（`arXiv:2502.14786`），Qwen3-Omni 采用支持动态时空分块的 **Qwen-ViT**（`arXiv:2509.17765`，见第 4 章图 102）。三模态速率量级悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，而 $2\ \mathrm{fps}$ 视频经空间合并后仍高达 $130\text{–}500\ \mathrm{tok/s}$。如何用三维时间位置编码（TMRoPE）对齐音视双流详见第 4 章 §4.3，如何在预训练期防止高密度视频梯度淹没稀疏音频梯度详见第 10a 章 §10a.4。
+> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（`arXiv:2503.20215`）承袭 Qwen2-VL 的动态分块 **Qwen-ViT**，而 **Qwen3-Omni**（`arXiv:2509.17765`，见第 4 章图 102）、MiniCPM-o 4.5 与 Gemma 4 统一采用 **SigLIP 2**（`SigLIP2-So400m` 约 `543M`，`arXiv:2502.14786`）。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 4 章 §4.3，预训练梯度平衡见第 10a 章 §10a.4。
 
 ---
 
@@ -741,7 +741,7 @@ $$
 |---|---|---|---|---|
 | **高精多语种语音转写与 LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ 或 $r=5$) 或 LFR | 10～16.7 Hz | 保持帧级对齐、训练简单稳定；解码与后处理见第 5 章 |
 | **通用音频理解（语音+音乐+音效）** | Qwen3-Omni AuT 或 Whisper + BEATs / EAT 双路 | 轻量 MLP / 步幅 Conv（或超长音频用窗口 Q-Former） | 3～12.5 Hz | 二维频谱块补齐多声部环境音盲区；推理与 CoT 见第 7 章 |
-| **低延迟流式转写与全双工语音交互** | Voxtral Realtime 因果编码器 / 因果 FastConformer | 严格因果步幅 Conv1D / 因果池化 | 12.5 Hz（80 ms） | 零未来前瞻，严守流式因果底线；全双工调度见第 9～10 章 |
+| **低延迟流式转写与全双工语音交互** | Voxtral Realtime 因果编码器 / 因果 FastConformer | `4×` 帧拼接 MLP（`1280×4→3072`）/ 因果步幅 Conv | 12.5 Hz（80 ms） | 零未来前瞻，严守流式因果底线；全双工调度见第 9～10 章 |
 | **超长录音（10 分钟～数小时）问答** | AuT 动态窗口 / 滑窗 CLAP / Whisper 分块 | 高倍率 MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9～6.25 Hz | 控制 KV 缓存与平方注意力爆炸；服务期优化见第 12 章 |
 | **离散神经音频编解码器的语义教师** | 冻结 WavLM（中高层）或 w2v-BERT 2.0 / SenseVoice | 层加权融合或中间层直接抽特征 | 25～50 Hz | 优先取 60%～80% 音素纯度峰值层；蒸馏细节见第 3 章 |
 
@@ -910,13 +910,15 @@ $$
 
 #### E02-07：Qwen3-Omni AuT 二维下采样 vs. Voxtral Realtime 严格因果前端
 
-**题目**（纯手算 + 核验）：两者均输入 $100\ \mathrm{Hz}$ 梅尔谱（$N_{\mathrm{win}} = 400, H = 160, f_s = 16\ \mathrm{kHz}$）并输出 $12.5\ \mathrm{Hz}$ 帧流。AuT 采用三层居中二维卷积，核宽 $(3, 3)$、步幅 $(2, 2)$、空洞 $(1, 1)$；Voxtral Realtime 采用两层严格因果卷积 `[(3, 1, 1), (3, 2, 1)]` 接严格因果 $4\times$ 池化 `(4, 4, 1)`。按式 (2-15)～(2-18) 求 AuT 的二维谱域与波形视野，以及 Voxtral Realtime 的波形视野与卷积前瞻延迟。
+**题目**（纯手算 + 核验）：两者均输入 $100\ \mathrm{Hz}$ 梅尔谱（$N_{\mathrm{win}} = 400, H = 160, f_s = 16\ \mathrm{kHz}$）并以 $12.5\ \mathrm{Hz}$ 对接主干。AuT 采用三层居中二维卷积，核宽 $(3, 3)$、步幅 $(2, 2)$、空洞 $(1, 1)$。
+
+Voxtral Realtime（`arXiv:2602.11298`）入口采用两层严格因果卷积 Stem `[(3, 1, 1), (3, 2, 1)]` 降至 $50\ \mathrm{Hz}$，经 32 层 `750` 帧（$15.0\ \mathrm{s}$）因果滑窗注意力后，出口用 `4×` 帧拼接 MLP（`1280×4 → 3072`）降至 $12.5\ \mathrm{Hz}$。按式 (2-15)～(2-18) 求 AuT 的二维谱域与波形视野，以及 Voxtral Realtime 入口因果 Stem 的局部波形视野、卷积前瞻与最终接口步长。
 
 <details>
 <summary>💡 思路提示与易错点</summary>
 
-1. 池化 `(4, 4, 1)` 在步幅与感受野递推中完全等价于核宽 $k = 4$、步幅 $s = 4$、空洞 $d = 1$ 的一维卷积。
-2. **易错点**：Voxtral Realtime 虽是零卷积前瞻（$L_{\mathrm{la}} = 0$），但 $12.5\ \mathrm{Hz}$ 仍固有 $80\ \mathrm{ms}$ 的帧缓冲等待 $T_{\mathrm{hop}}$。
+1. 不可跳过中间 32 层 $15.0\ \mathrm{s}$ 因果自注意力把出口 `4×` 帧拼接硬串进入口卷积递推——纯卷积感受野仅对入口 2 层因果 Stem `[(3, 1, 1), (3, 2, 1)]` 计算。
+2. **易错点**：Voxtral Realtime 虽是零卷积与零注意力前瞻（$L_{\mathrm{la}} = 0$），但出口 `4×` 帧拼接到 $12.5\ \mathrm{Hz}$ 仍固有 $80\ \mathrm{ms}$ 的单步凑帧步长 $T_{\mathrm{hop}}$。
 
 </details>
 
@@ -924,8 +926,8 @@ $$
 <summary>✅ 参考答案与物理启示</summary>
 
 - **Qwen3-Omni AuT**：累积步幅 $2^3 = 8 \Rightarrow 12.5\ \mathrm{Hz}$；时频双轴梅尔感受野均为 $1 + 2(1+2+4) = \mathbf{15}$ 帧/频带，折合波形 $400 + 14\times 160 = \mathbf{2{,}640}$ 点（**$165.0\ \mathrm{ms}$**）。
-- **Voxtral Realtime**：累积步幅 $1\times 2\times 4 = 8 \Rightarrow 12.5\ \mathrm{Hz}$；谱域感受野 $1 + 2\cdot 1 + 2\cdot 1 + 3\cdot 2 = \mathbf{11}$ 帧，折合波形 $400 + 10\times 160 = \mathbf{2{,}000}$ 点（**$125.0\ \mathrm{ms}$**）；全程左填充令卷积前瞻严格为 **$0.0\ \mathrm{ms}$**。
-- **物理启示**：同在 $12.5\ \mathrm{Hz}$，居中卷积用未来 $70\ \mathrm{ms}$ 换取更宽视野，而严格因果前端将延迟钉死在 $80\ \mathrm{ms}$ 底线。
+- **Voxtral Realtime**：入口 2 层因果 Stem 步幅 $1\times 2 = 2 \Rightarrow 50\ \mathrm{Hz}$，谱域感受野 $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = \mathbf{5}$ 帧，折合局部波形感受野 $400 + 4\times 160 = \mathbf{1{,}040}$ 点（**$65.0\ \mathrm{ms}$**），左填充令卷积前瞻严格为 **$0.0\ \mathrm{ms}$**；经 32 层 $15.0\ \mathrm{s}$ 因果滑窗注意力后，出口 `4×` 帧拼接输出 **$12.5\ \mathrm{Hz}$（$80.0\ \mathrm{ms}$ 步长）**。
+- **物理启示**：同在 $12.5\ \mathrm{Hz}$，居中卷积用未来 $70\ \mathrm{ms}$ 换取更宽初始视野，而严格因果 Stem + 因果滑窗 + 帧拼接将未来前瞻归零，守住 $80\ \mathrm{ms}$ 流式底线。
 
 </details>
 

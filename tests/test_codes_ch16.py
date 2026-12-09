@@ -288,7 +288,11 @@ class TestChapter16WatermarkingFingerprintingAndPrivacy(unittest.TestCase):
         r_eu_50 = audit_global_audio_compliance(
             {"regions": ["EU"], "generates_synthetic_audio": True, "has_c2pa_metadata": True, "has_robust_watermark": False}
         )
-        self.assertEqual(r_eu_50["verdict"], "NON_COMPLIANT")
+        self.assertEqual(r_eu_50["verdict"], "HIGH_RISK_SINGLE_LAYER")
+        r_eu_50_none = audit_global_audio_compliance(
+            {"regions": ["EU"], "generates_synthetic_audio": True, "has_c2pa_metadata": False, "has_robust_watermark": False}
+        )
+        self.assertEqual(r_eu_50_none["verdict"], "NON_COMPLIANT")
         r_cn = audit_global_audio_compliance(
             {"regions": ["CN"], "generates_synthetic_audio": True, "has_explicit_notice": True, "has_gb45438_implicit_metadata": False}
         )
@@ -307,6 +311,18 @@ class TestChapter16WatermarkingFingerprintingAndPrivacy(unittest.TestCase):
         self.assertEqual(r_us["verdict"], "NON_COMPLIANT")
         self.assertEqual(r_us["n_violations"], 3)
         self.assertEqual(r_us["no_fakes_act_status"], "PENDING_NOT_ENACTED")
+        r_ca_sb942 = audit_global_audio_compliance(
+            {
+                "regions": ["US"],
+                "generates_synthetic_audio": True,
+                "monthly_users": 2_000_000,
+                "has_free_detection_tool": False,
+                "has_latent_disclosure": True,
+            }
+        )
+        self.assertEqual(r_ca_sb942["verdict"], "NON_COMPLIANT")
+        self.assertIn("AB 853", r_ca_sb942["violations"][0]["statute"])
+        self.assertIn("2026-08-02", r_ca_sb942["violations"][0]["statute"])
 
 
 class TestChapter16ExperimentsAndAudioAssets(unittest.TestCase):

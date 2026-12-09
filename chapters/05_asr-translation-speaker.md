@@ -211,7 +211,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 **三步读懂图 104**：
 
-1. **沿顶栏 `① → ③` 追踪张量降采样**：5 秒 16 kHz 语音先过 `FireRedVAD` 静音门控与 80-Mel 提取 `[B, 500, 80]`，经连续编码器（Whisper / FastConformer / Qwen3 AuT）压至 `[B, 250, 1280]`，再由第 ③ 栏降采样适配器缩到 `[B, 63, d]`。第 ③ 栏对比了三类主流适配器：A 线性帧拼接 + MLP（直接把相邻 4 帧首尾拼宽再线性投影）、B 滑窗 Q-Former（用 64 个可学习查询向量通过交叉注意力提炼窗内声学摘要）、C 两层 Transformer 适配器。
+1. **沿顶栏 `① → ③` 追踪张量降采样**：5 秒 16 kHz 语音先过 `FireRedVAD` 静音门控与 80-Mel 提取 `[B, 500, 80]`，经 50 Hz 连续编码器（Whisper / SenseVoice / FastConformer）压至 `[B, 250, 1280]`（注：`Qwen3-ASR` 的 `180M/300M` AuT 内部 `8×` 直出 `12.5 Hz`），再由第 ③ 栏适配器缩到 `[B, 63, d]`。第 ③ 栏对比三类适配器：A 线性帧拼接 + MLP（相邻 4 帧首尾拼宽再线性投影）、B 滑窗 Q-Former（`0.33 s` 窗 $\times 1$ 查询压至 `~3 Hz`，`2310.13289`）、C 两层 Transformer 适配器。
 2. **看第 ④ 栏与第 ⑤ 栏的上下文输出闭环**：第 ④ 栏将 `[指令 | 热词 | 音频]` 三段嵌入拼成一条序列送入冻结或 LoRA 微调的 LLM，流利解码 `"二零二六发布 Qwen3"`；第 ⑤ 栏经 `REQUIRE-ITN`（`二零二六 → 2026`）、`FORBID-ITN`（`一二三木头人` 保留不改）与标点/幻觉投影收尾。
 3. **扫一眼底栏两条工程辅线**：左下角直挂编码器的**辅助 CTC 支路** $\mathcal{L}=(1-\lambda)\mathcal{L}_{\mathrm{CE}}+\lambda\mathcal{L}_{\mathrm{CTC}}$ 用于加速对齐收敛并产出词级时间戳；右下角总结了 **native 流式 / windowed 固定窗 / accumulated 全量** 三种流式会话折中。
 
@@ -238,10 +238,10 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 | **Qwen3-ASR-1.7B**（含 0.6B） | AuT 编码器 + Qwen3 | 8-Set: **5.59** | $836\times$（H200） | Apache-2.0；30 语与 22 中文方言（`2601.21337`） |
 | **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418\times$（A100） | CC-BY-4.0；历史 8-Set 前沿（`L04`） |
 | **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.85 | $31\times$（A100） | Apache-2.0；旧代大模型对照（`2505.08699`） |
-| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$（A100） | CC-BY-4.0；无幻觉跳帧标杆（`2509.14128`） |
+| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$（A100） | CC-BY-4.0；无幻觉跳帧英文标杆（`2304.06795`） |
 | **Whisper-large-v3**（1.55B） | 32 编 32 解 AED | 8-Set: 7.44 | $146\times$（A100） | MIT；99 语经典开源基线（`2212.04356`） |
 
-> 注：上表 `Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.51%`；`Parakeet-TDT v3` 与 `Canary-1B-v2` 依托百万小时 **Granary**（`2505.13404`）扩至 25 门欧洲语言（H200 吞吐达 `14,320×`）。全部逐集分项得分详见 `HB-06`。
+> 注：上表 `Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.72%`（`2609.20104` 表 3）；`Parakeet-TDT v3` 与 `Canary-1B-v2`（`2509.14128`）依托百万小时 **Granary**（`2505.13404`）扩至 25 门欧洲语言（H200 吞吐达 `14,320×`）。全部逐集分项得分详见 `HB-06`。
 
 对于初学者，与其硬背数十个模型名，不如按**四大生产场景**记住生态分工：
 

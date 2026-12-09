@@ -264,8 +264,8 @@ def make_fig116_concept_l0_l3_duplex_levels() -> Path:
     levels = [
         (0.36, "L0 外置级联", "VAD+规则在网外\n550–1200 ms · 丢韵律", TINTS["slate"], PALETTE["slate"]),
         (3.44, "L1 隐态边车", "读冻结 LLM 隐态 " + r"$h_t$" + "\n300–500 ms · Freeze-Omni", TINTS["blue"], PALETTE["blue"]),
-        (6.52, "L2 双流同步", "U/S 锁步或 1 Hz TDM\n80 ms 响应 · Moshi / MiniCPM", TINTS["teal"], PALETTE["teal"]),
-        (9.60, "L3 连续潜态", "无显式开关连续协同\n亚帧韵律耦合 · 前沿探索", TINTS["plum"], PALETTE["plum"]),
+        (6.52, "L2 双流同步", "U/S 锁步或 1 Hz TDM\nMoshi / MiniCPM / SALMONN-omni", TINTS["teal"], PALETTE["teal"]),
+        (9.60, "L3 连续潜态", "共享双人连续潜空间\n截至 2026 尚无已发表系统", TINTS["plum"], PALETTE["plum"]),
     ]
 
     for idx, (lx, tag, desc, fc, ec) in enumerate(levels):
@@ -1241,7 +1241,7 @@ def make_fig126_concept_hetero_quant_3subsystems() -> Path:
         (
             3.60, "子系统 1\nLLM 骨干\n(Thinker)", PALETTE["blue"], 8.40,
             2.38, 5.90, "安全区：FP8 / INT8 / W4A16\n文本推理与 ASR 词错率基本无损",
-            8.52, 3.92, "词义盲点警示：6-bit 翻译升 +2.36，\n但情感骤跌 -3.91 pp（4-bit -10 pp）",
+            8.52, 3.92, "词义盲点警示：6-bit 翻译差 -0.13 (CI 含 0)，\n但 RAVDESS 情感显著跌 -3.71 pp (p=0.015)",
             "情感↓",
         ),
         (

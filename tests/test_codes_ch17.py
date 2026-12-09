@@ -40,9 +40,11 @@ from codes.chapters.ch17.examples.generate_ch17_audio import (
 
 class TestChapter17SyncAndMulticlockCore(unittest.TestCase):
     def test_itu_bt1359_asymmetric_bounds_and_sign_duality(self):
-        # Exact tight close-up window boundaries [-60, +40] ms
+        # Exact EBU R37 tight close-up window boundaries [-60, +40] ms (positive = audio leads video)
         self.assertTrue(evaluate_lipsync_window(-60.0)["in_tight_window"])
+        self.assertTrue(evaluate_lipsync_window(-60.0)["in_ebu_r37_tight_window"])
         self.assertTrue(evaluate_lipsync_window(+40.0)["in_tight_window"])
+        self.assertTrue(evaluate_lipsync_window(+40.0)["in_ebu_r37_tight_window"])
         self.assertFalse(evaluate_lipsync_window(-60.1)["in_tight_window"])
         self.assertFalse(evaluate_lipsync_window(+40.1)["in_tight_window"])
 

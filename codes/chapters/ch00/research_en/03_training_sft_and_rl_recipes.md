@@ -450,7 +450,7 @@ Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs 
 
 ### 4.1 `Emilia-Pipe` CLI Recipe & Commercial-Clean `Emilia-YODAS` Isolation (`[C-Isolated GPU Recipe]`)
 
-Amphion's `Emilia-Pipe` (`arXiv:2407.05361`, `open-mmlab/Amphion/tree/main/preprocessors/Emilia`) and long-dialogue `Emilia2` (`arXiv:2611.13614`, 229k h) standardize 24 kHz cleaning. Enforce the license boundary strictly: original `Emilia` (101k h) and `Emilia2` are **CC-BY-NC-4.0**, whereas isolated **`Emilia-YODAS` (`arXiv:2501.15907`, 114k+ h) is CC-BY-4.0**:
+Amphion's `Emilia-Pipe` (`arXiv:2407.05361`, `open-mmlab/Amphion/tree/main/preprocessors/Emilia`, 24 kHz cleaning) and long-dialogue `Emilia2` (`arXiv:2611.13614`, 229k h, dropping `<24 kHz` sources and standardizing on **44.1 kHz mono float32**) define wild-audio curation. Enforce the license boundary strictly: original `Emilia` (101k h) and `Emilia2` are **CC-BY-NC-4.0**, whereas isolated **`Emilia-YODAS` (`arXiv:2501.15907`, 114k+ h) is CC-BY-4.0**:
 
 ```bash
 # Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)

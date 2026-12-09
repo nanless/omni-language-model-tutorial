@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="34faf89ed01b">
+<meta name="tutorial-source-digest" content="65f1a604e54e">
 <title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -959,11 +959,12 @@ X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}} - 1} x[\ell H + m]\, w[m]\, e^{-\math
 <li><strong>Panel (b) standard window $N = 400$ ($25\ \mathrm{ms}$) vs. panel (c) long window $N = 2048$ ($128\ \mathrm{ms}$)</strong>: Panel (b) hits the Whisper/HuBERT/Log-Mel sweet spot balancing formants and phoneme boundaries, whereas panel (c) separates $200\ \mathrm{Hz}$ harmonics into crisp horizontal dashed lines at the cost of heavy temporal smearing.</li>
 <li><strong>Bottom Multi-Resolution STFT (MR-STFT) banner</strong>: Because no single window wins on both axes, modern neural vocoders (Chapter 3) stack five STFT losses across $N \in \{128, 256, 512, 1024, 2048\}$ simultaneously—short windows guard transients while long windows guard harmonics.</li>
 </ol>
-<p>Now prove that weighted overlap-add (WOLA) in line 3 of <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> satisfies <strong>Constant Overlap-Add (COLA) perfect reconstruction</strong>. When complex spectra $X[k, \ell]$ are unmodified, the IDFT exactly recovers each windowed frame $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$ for $0 \le m \lt  N_{\mathrm{win}}$. Substituting into the numerator of $\hat{x}[n]$ gives:</p>
+<p>Now prove that normalized weighted overlap-add (WOLA) in line 3 of <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> achieves perfect reconstruction if and only if it satisfies <strong>Nonzero Overlap-Add (NOLA, $W_2[n] > 0$)</strong>, and distinguish NOLA sharply from strict <strong>Constant Overlap-Add (COLA, $W_2[n] \equiv C$)</strong>. When complex spectra $X[k, \ell]$ are unmodified, the IDFT recovers each windowed frame $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$ for $0 \le m \lt  N_{\mathrm{win}}$. Substituting into the numerator of $\hat{x}[n]$ gives:</p>
 <p>$$\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]
 = \sum_{\ell} w[n - \ell H] \cdot \bigl(x[n]\, w[n - \ell H]\bigr)
 = x[n] \sum_{\ell} w^2[n - \ell H].$$</p>
-<p>Whenever $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$, it cancels identically to yield $\hat{x}[n] = x[n]$. Setting $\phi = 2\pi m / N_{\mathrm{win}}$, expand unsquared vs. squared Hann sums at $50\%$ overlap ($H = N_{\mathrm{win}} / 2$) using $\cos(\phi + \pi) = -\cos\phi$ and $\cos^2\phi = (1 + \cos 2\phi)/2$:</p>
+<p>Whenever the <strong>NOLA condition</strong> $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$ holds (<code>scipy.signal.check_NOLA</code>), $W_2[n]$ cancels identically to yield $\hat{x}[n] = x[n]$; strict squared-window <strong>COLA</strong> ($W_2[n] \equiv C$) is required only if pointwise division by $W_2[n]$ is omitted.</p>
+<p>Setting $\phi = 2\pi m / N_{\mathrm{win}}$, expand unsquared vs. squared Hann sums at $50\%$ overlap ($H = N_{\mathrm{win}} / 2$) using $\cos(\phi + \pi) = -\cos\phi$ and $\cos^2\phi = (1 + \cos 2\phi)/2$:</p>
 <p>$$\begin{aligned}
 w[m] + w\!\left[m + \frac{N_{\mathrm{win}}}{2}\right]
 &= (0.5 - 0.5\cos\phi) + (0.5 + 0.5\cos\phi) = 1,\\
@@ -971,8 +972,8 @@ w^2[m] + w^2\!\left[m + \frac{N_{\mathrm{win}}}{2}\right]
 &= (0.25 - 0.5\cos\phi + 0.25\cos^2\phi) + (0.25 + 0.5\cos\phi + 0.25\cos^2\phi) \\
 &= 0.5 + 0.5\cos^2\phi = 0.5 + 0.25(1 + \cos 2\phi) = 0.75 + 0.25\cos(2\phi) \in [0.5, 1.0].
 \end{aligned}$$</p>
-<p>Thus $50\%$ overlap satisfies strict constant COLA only for the <strong>unsquared</strong> Hann window ($\sum w = 1$), whereas the <strong>squared</strong> sum ripples across $[0.5, 1.0]$ (mean $0.75$, still strictly positive so dividing by $W_2[n]$ stays lossless).</p>
-<p>At $75\%$ overlap ($H = N_{\mathrm{win}} / 4$), four overlapping frames carry phases $\phi, \phi + \frac{\pi}{2}, \phi + \pi, \phi + \frac{3\pi}{2}$. Pairing the two $\pi$-shifted pairs gives $(0.75 + 0.25\cos 2\phi) + (0.75 - 0.25\cos 2\phi) = \mathbf{1.50}$ identically! In Exercise <code>E00-04</code> ($N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$, $H = 160$), dividing by $W_2[n]$ holds maximum interior error to $6.66 \times 10^{-16}$—double-precision machine epsilon.</p>
+<p>Thus $50\%$ overlap satisfies strict COLA only for the <strong>unsquared</strong> Hann window ($\sum w = 1$), whereas the <strong>squared</strong> sum ripples across $[0.5, 1.0]$—yet obeys NOLA $W_2[n] > 0$ everywhere, so <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> WOLA remains lossless.</p>
+<p>At $75\%$ overlap ($H = N_{\mathrm{win}} / 4$), four overlapping frames carry phases $\phi, \phi + \frac{\pi}{2}, \phi + \pi, \phi + \frac{3\pi}{2}$. Pairing the two $\pi$-shifted pairs gives $(0.75 + 0.25\cos 2\phi) + (0.75 - 0.25\cos 2\phi) = \mathbf{1.50}$ identically—a <strong>division-free squared-window COLA special case</strong> requiring only constant scaling by $2/3$! In Exercise <code>E00-04</code> ($N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$), standard $60\%$ overlap ($H = 160$, $W_2[n] \in [0.85, 1.02]$) and even $H = 250$ satisfy NOLA $W_2[n] > 0$, reaching $6.66 \times 10^{-16}$ machine-zero error after dividing by $W_2[n]$; reconstruction breaks down only at zero overlap $H = 400$, where $w[0] = 0$ forces $W_2[400\ell] = 0$ and violates NOLA.</p>
 <p><strong>Failure Boundary</strong>: Perfect reconstruction in <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> holds only when both magnitude and phase are preserved and boundary frames provide full overlap. Modifying magnitudes nonlinearly while reusing original phases introduces cross-frame phase conflicts, so the inverted waveform no longer matches the target magnitude spectrogram.</p>
 <h3 id="sec-0-2-2">0.2.2 Mel Scale (HTK vs. Slaney), Triangular Filterbanks &amp; Phase Erasure</h3>
 <p>Human cochlear frequency resolution is nonlinear: listeners easily distinguish $200\ \mathrm{Hz}$ from $300\ \mathrm{Hz}$, yet barely tell $5200\ \mathrm{Hz}$ from $5300\ \mathrm{Hz}$. The <strong>Mel scale</strong> warps physical frequency $f$ toward perceptual pitch spacing.</p>
@@ -1000,10 +1001,10 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 <p>Evaluating four frequencies makes the HTK vs. Slaney mismatch obvious. At $500$, $1000$, $4000$, and $8000\ \mathrm{Hz}$, HTK yields $607.45$, $999.99$, $2146.06$, and $2840.02$, whereas Slaney yields $7.50$, $15.00$, $35.16$, and $45.25$. Splitting 80 triangular filters evenly on each scale produces noticeably different center frequencies and high-frequency weights.</p>
 <p>Notice two irreversible information losses in $\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2$. First, computing the power spectrum $\lvert X[k, \ell]\rvert^2 = (\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2$ <strong>erases complex phase $\angle X[k, \ell]$</strong> completely.</p>
 <p>Second, the non-negative filterbank matrix $\mathbf{W}_{\mathrm{mel}}$ projects $201$ linear bins ($N_{\mathrm{fft}} = 400$) down to $80$ Mel bands (Exercise <code>E00-05</code>), an underdetermined compression. Log-Mel spectrograms therefore excel as inputs for recognition and understanding encoders, yet <strong>cannot be linearly inverted back to waveforms</strong>—the mathematical reason Chapters 3 and 6 require neural vocoders.</p>
-<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures_en/fig02_ch00_stft_cola_mel.png" title="Open full-size figure"><img alt="Figure 2: Periodic Hann squared-window overlap-add (COLA/WOLA), 40-band HTK Mel filterbank, and log-Mel spectrogram" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></a><figcaption>Figure 2: Periodic Hann squared-window overlap-add (COLA/WOLA), 40-band HTK Mel filterbank, and log-Mel spectrogram</figcaption></figure>
+<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures_en/fig02_ch00_stft_cola_mel.png" title="Open full-size figure"><img alt="Figure 2: Periodic Hann squared-window NOLA vs. 75% constant COLA, 40-band HTK Mel filterbank, and log-Mel spectrogram" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></a><figcaption>Figure 2: Periodic Hann squared-window NOLA vs. 75% constant COLA, 40-band HTK Mel filterbank, and log-Mel spectrogram</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-2">Figure 2</a> left, middle, and right to verify three key details:</p>
 <ol>
-<li><strong>Panel (a) periodic Hann squared-window sum</strong>: Solid green ($75\%$ overlap, $H = 100$) holds flat at exact constant $1.50$; dashed blue ($60\%$ overlap, $H = 160$) ripples gently around $0.85\text{–}1.02$; dotted red ($50\%$ overlap, $H = 200$) oscillates across $[0.5, 1.0]$—all strictly positive, giving interior STFT→ISTFT RMS error <code>5.3e-17</code>. Notice green drops back to zero near <code>90 ms</code> not from COLA failure, but simply because the plot draws <strong>12 frames</strong> and the shorter hop hits the right edge sooner.</li>
+<li><strong>Panel (a) Hann squared-window NOLA vs. 75% constant COLA</strong>: Solid green ($75\%$ overlap, $H = 100$) holds flat at exact constant $1.50$ (division-free squared-window COLA); dashed blue ($60\%$ overlap, $H = 160$) ripples across $0.85\text{–}1.02$ and dotted red ($50\%$ overlap, $H = 200$) oscillates across $[0.5, 1.0]$—non-constant yet strictly satisfying NOLA $W_2[n] > 0$, so normalized <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> WOLA at $H = 160$ achieves interior STFT→ISTFT RMS error <code>5.3e-17</code>. Green drops back to zero near <code>90 ms</code> simply because the plot draws <strong>12 frames</strong> and the shorter hop hits the right edge sooner.</li>
 <li><strong>Panel (b) 40-band HTK Mel filterbank</strong>: Plotting every 3rd triangle avoids visual crowding while showing narrow, dense low-frequency filters (for sharp formant tracking) widening into broad log-compressed high-frequency bands.</li>
 <li><strong>Panel (c) 4-vowel log-Mel spectrogram ($100\ \mathrm{Hz}$)</strong>: Mel bands $0\text{–}39$ show bright yellow winding $F_1/F_2$ formant tracks sweeping through <code>/a/ → /i/ → /u/ → /e/</code>.</li>
 </ol>
@@ -1099,62 +1100,70 @@ R_l &= R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad S_l = S_{l-1} \cdot s_l = \pr
 </tbody>
 </table></div>
 <p>Notice how cleanly this pure-convolutional stack lands on a $20\ \mathrm{ms}$ hop ($f_r = 16000 / 320 = 50\ \mathrm{Hz}$) and a $25\ \mathrm{ms}$ receptive field—precisely matching classical short-time speech analysis windows.</p>
-<p><strong>Case B: Mimi SEANet five-stage downsampling backbone ($f_s = 24\ \mathrm{kHz}$, all $d_l = 1$)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Layer / Recurrence)"><table>
+<p><strong>Case B: Mimi's pre-attention 25 Hz 10-layer causal SEANet backbone ($f_s = 24\ \mathrm{kHz}$, all $d_l = 1$)</strong></p>
+<p>In official <code>kyutai-labs/moshi</code> (<code>loaders.py</code>), Mimi's 25 Hz SEANet <strong>before</strong> its 8-layer causal Transformer comprises stem <code>(7,1,1)</code>, four <code>res(3,1,1) + down(2s,s,1)</code> stages ($s = 4, 5, 6, 8$; each residual block's trailing $1\times 1$ conv adds zero span), and tail <code>(3,1,1)</code>—10 spatial conv layers in total:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Stage (Layers) / Recurrence)"><table>
 <thead>
 <tr>
-<th scope="col">Layer $l$</th>
+<th scope="col">Stage (Layers)</th>
 <th scope="col">$(k_l, s_l, d_l)$</th>
 <th scope="col">Recurrence $R_l = R_{l-1} + (k_l - 1) d_l S_{l-1}$</th>
 <th scope="col">Cumulative Stride $S_l$ (ms)</th>
-<th scope="col">Receptive Field $R_l$ (ms)</th>
+<th scope="col">Local RF $R_l$ (ms)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>$1$</td>
-<td>$(8, 4, 1)$</td>
-<td>$1 + 7 \times 1 \times 1 = 8$</td>
+<td>Stem (<code>L1</code>)</td>
+<td>$(7, 1, 1)$</td>
+<td>$1 + 6 \times 1 = 7$</td>
+<td>$1$ ($0.04$)</td>
+<td>$7$ ($0.29$)</td>
+</tr>
+<tr>
+<td>Stage 1 (<code>L2–L3</code>)</td>
+<td>$(3,1,1)\to(8,4,1)$</td>
+<td>$7 + 2\cdot 1 + 7\cdot 1 = 16$</td>
 <td>$4$ ($0.17$)</td>
-<td>$8$ ($0.33$)</td>
+<td>$16$ ($0.67$)</td>
 </tr>
 <tr>
-<td>$2$</td>
-<td>$(10, 5, 1)$</td>
-<td>$8 + 9 \times 1 \times 4 = 44$</td>
+<td>Stage 2 (<code>L4–L5</code>)</td>
+<td>$(3,1,1)\to(10,5,1)$</td>
+<td>$16 + 2\cdot 4 + 9\cdot 4 = 60$</td>
 <td>$20$ ($0.83$)</td>
-<td>$44$ ($1.83$)</td>
+<td>$60$ ($2.50$)</td>
 </tr>
 <tr>
-<td>$3$</td>
-<td>$(12, 6, 1)$</td>
-<td>$44 + 11 \times 1 \times 20 = 264$</td>
+<td>Stage 3 (<code>L6–L7</code>)</td>
+<td>$(3,1,1)\to(12,6,1)$</td>
+<td>$60 + 2\cdot 20 + 11\cdot 20 = 320$</td>
 <td>$120$ ($5.00$)</td>
-<td>$264$ ($11.00$)</td>
+<td>$320$ ($13.33$)</td>
 </tr>
 <tr>
-<td>$4$</td>
-<td>$(16, 8, 1)$</td>
-<td>$264 + 15 \times 1 \times 120 = 2064$</td>
+<td>Stage 4 (<code>L8–L9</code>)</td>
+<td>$(3,1,1)\to(16,8,1)$</td>
+<td>$320 + 2\cdot 120 + 15\cdot 120 = 2360$</td>
 <td>$960$ ($40.00$)</td>
-<td>$2064$ ($86.00$)</td>
+<td>$2360$ ($98.33$)</td>
 </tr>
 <tr>
-<td>$5$</td>
-<td>$(4, 2, 1)$</td>
-<td>$2064 + 3 \times 1 \times 960 = \mathbf{4944}$</td>
-<td>$\mathbf{1920}$ ($\mathbf{80.00}$)</td>
-<td>$\mathbf{4944}$ ($\mathbf{206.00}$)</td>
+<td>Tail (<code>L10</code>)</td>
+<td>$(3, 1, 1)$</td>
+<td>$2360 + 2 \times 960 = \mathbf{4280}$</td>
+<td>$\mathbf{960}$ ($\mathbf{40.00}$)</td>
+<td>$\mathbf{4280}$ ($\mathbf{178.33}$)</td>
 </tr>
 </tbody>
 </table></div>
-<p>Multiplying all five strides yields $4 \times 5 \times 6 \times 8 \times 2 = 1920$, compressing $24\ \mathrm{kHz}$ audio straight down to $f_r = 24000 / 1920 = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$ per frame) with a $4944$-sample ($206.0\ \mathrm{ms}$) receptive field spanning a full syllable transition.</p>
+<p>Pre-attention strides multiply to $4 \times 5 \times 6 \times 8 = 960$ ($25\ \mathrm{Hz}$, $40.0\ \mathrm{ms}$/frame) with a pure convolutional local receptive field of <strong>$4280$ samples ($178.33\ \mathrm{ms}$)</strong>. Mimi then runs an 8-layer <code>250</code>-frame ($10.0\ \mathrm{s}$) causal sliding-window Transformer before a final stride-2 causal conv <code>(4, 2, 1)</code> reaches $S = 960 \times 2 = \mathbf{1920}$ ($12.5\ \mathrm{Hz}$, $80.0\ \mathrm{ms}$/frame); never splice the post-attention <code>(4,2,1)</code> layer directly onto the pre-attention conv chain.</p>
 <figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures_en/fig03_ch00_conv_rf_scaling.png" title="Open full-size figure"><img alt="Figure 3: Multi-stage convolutional receptive field scaling and comparison of seven mainstream audio front-ends" src="../figures_en/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>Figure 3: Multi-stage convolutional receptive field scaling and comparison of seven mainstream audio front-ends</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-3">Figure 3</a> in three steps to connect both panels:</p>
 <ol>
 <li><strong>Panel (a) two expansion paths</strong>: Solid blue (HuBERT 7-CNN receptive field) and dashed green (cumulative stride) accelerate sharply through multiplied strides to land at $R_7 = 400$ samples ($25.0\ \mathrm{ms}$) and $S_7 = 320$ samples ($20.0\ \mathrm{ms} = 50\ \mathrm{Hz}$); dash-dotted rust plots dilated convolutions ($d = 1, \dots, 32$, stride only $S = 2$), reaching a $16.2\ \mathrm{ms}$ receptive field at $0.125\ \mathrm{ms}$ fine resolution—the key trick behind WaveNet and HiFi-GAN vocoders.</li>
-<li><strong>Panel (b) blue hop bars vs. hatched brown RF bars across seven front-ends</strong>: Blue bars mark minimum frame buffer delay $\Delta t = 1 / f_r$ (shorter = lower latency), while hatched brown bars mark pre-attention local receptive field—spanning <code>Log-Mel (10.0 / 25.0 ms)</code>, <code>EnCodec-24k (13.3 / 29.0 ms)</code>, <code>HuBERT/WavLM (20.0 / 25.0 ms)</code>, <code>Qwen2.5-Omni (40.0 / 85.0 ms)</code>, <code>AuT (80.0 / 165.0 ms)</code>, <code>Mimi SEANet (80.0 / 206.0 ms)</code>, and ultra-low-rate <code>ZipCodec (6.25 Hz, 160.0 / 240.0 ms)</code>.</li>
-<li><strong>Link back to <a class="fig-ref" href="#fig-145">Figure 145</a>'s latency boundary</strong>: Streaming codecs like Mimi ($80.0\ \mathrm{ms}$ hop, $206.0\ \mathrm{ms}$ receptive field) avoid an extra $103\ \mathrm{ms}$ lookahead penalty only by placing the entire $206.0\ \mathrm{ms}$ span strictly in the past via causal left padding.</li>
+<li><strong>Panel (b) blue hop bars vs. hatched brown RF bars across seven front-ends</strong>: Blue bars mark cumulative conv hop $\Delta t$, while hatched brown bars mark pre-attention/pre-RNN pure convolutional local receptive field—spanning <code>Log-Mel (10.0 / 25.0 ms)</code>, <code>EnCodec-24k 10L SEANet (13.3 / 59.9 ms, 1438 smp)</code>, <code>HuBERT/WavLM (20.0 / 25.0 ms)</code>, <code>Qwen2.5-Omni (40.0 / 85.0 ms)</code>, <code>Mimi 25Hz SEANet (40.0 / 178.3 ms, 4280 smp)</code>, <code>AuT (80.0 / 165.0 ms)</code>, and ultra-low-rate <code>ZipCodec (6.25 Hz, 160.0 / 240.0 ms)</code>.</li>
+<li><strong>Link back to <a class="fig-ref" href="#fig-145">Figure 145</a>'s latency boundary</strong>: Streaming stems like Mimi SEANet ($178.3\ \mathrm{ms}$ pre-attention RF, followed by $10\ \mathrm{s}$ causal attention and $s=2$ downsampling to an $80.0\ \mathrm{ms}$ hop) avoid future lookahead penalties by placing the entire local span strictly in the past via causal left padding.</li>
 </ol>
 <p><strong>Failure Boundary</strong>: In a streaming codec, accidentally using symmetric padding on even one residual branch leaks future frames, breaking strict causality and causing chunk-by-chunk streaming inference to drift systematically from offline full-utterance inference.</p>
 <h3 id="sec-0-2-4">0.2.4 Scaled Dot-Product Attention, Cross-Attention, GQA, Causal Masks &amp; KV Memory</h3>
@@ -1420,7 +1429,7 @@ V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
 <p>FSQ offers compelling engineering benefits: zero codebook matrices, zero commitment or EMA hyperparameters, and exponential implicit vocabulary growth. Compare two real speech-tokenizer configurations verified in Exercise <code>E00-12</code>:</p>
 <ul>
 <li><strong>S3Tokenizer-style configuration</strong>: $d_{\mathrm{fsq}} = 8$ with $L_j = 3$ levels ($\{-1, 0, +1\}$) per dimension, yielding $V = 3^8 = 6561$.</li>
-<li><strong>Official NeuCodec configuration</strong>: $d_{\mathrm{fsq}} = 8$ with uniform level vector $[4, 4, 4, 4, 4, 4, 4, 4]$ ($[4]^8$), yielding implicit vocabulary $V = 4^8 = 65{,}536$ ($16\ \mathrm{bits/frame}$, or $800.0\ \mathrm{bps}$ at $50\ \mathrm{Hz}$, with boundary indices <code>neucodec_boundary_ids: [0, 65535]</code>).</li>
+<li><strong>Official NeuCodec configuration</strong>: Fixed $16\ \mathrm{kHz}$ input ($24\ \mathrm{kHz}$ decode), $d_{\mathrm{fsq}} = 8$ with $[4]^8$, yielding implicit vocabulary $V = 4^8 = 65{,}536$ ($800.0\ \mathrm{bps}$ at $50\ \mathrm{Hz}$, a $320\times$ compression against $16\ \mathrm{kHz}$ 16-bit PCM, with extreme boundary IDs <code>neucodec_boundary_ids: [0, 65535]</code>). Note <a class="eq-ref" href="#eq-0-19">Eq. (0-19)</a> writes big-endian basis weights $\prod_{r=j+1}^d L_r$, whereas <code>neuphonic/neucodec</code> (<code>vector-quantize-pytorch</code>) applies even-level pre-shifting with a <strong>little-endian</strong> basis $\sum_{j=1}^d d_j \prod_{r=1}^{j-1} L_r$—align endianness when matching intermediate upstream token IDs.</li>
 </ul>
 <figure id="fig-91" class="book-figure"><a class="figure-original" href="../figures_en/fig91_concept_rvq_fsq_geometry.png" title="Open full-size figure"><img alt="Figure 91: Two geometric philosophies of discrete audio quantization: multi-stage RVQ residual refinement vs. FSQ implicit integer grid" src="../figures_en/fig91_concept_rvq_fsq_geometry.png" /></a><figcaption>Figure 91: Two geometric philosophies of discrete audio quantization: multi-stage RVQ residual refinement vs. FSQ implicit integer grid</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-91">Figure 91</a> left and right to lock in the geometric contrast:</p>
@@ -1933,7 +1942,7 @@ P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{dept
 <td><strong>T2 · Classic Signal &amp; Backbone Hand Checks</strong></td>
 <td><code>E00-04</code>, <code>E00-06</code>, <code>E00-07</code>, <code>E00-08</code>, <code>E00-09</code></td>
 <td>Master Gate 1B time–frequency and attention arithmetic</td>
-<td>Hann STFT COLA, wav2vec 2.0 &amp; Mimi receptive fields, causal masks, GQA &amp; KV memory</td>
+<td>Hann STFT WOLA/NOLA, wav2vec 2.0 &amp; Mimi receptive fields, causal masks, GQA &amp; KV memory</td>
 </tr>
 <tr>
 <td><strong>T3 · Quantization, Alignment &amp; Generation Core</strong></td>
@@ -2002,12 +2011,12 @@ $$</p>
 <p>At $f_s = 16\ \mathrm{kHz}$, synthesize a $1680$-sample ($400 + 8 \times 160$) two-tone signal $x[n] = \sin(2\pi \cdot 440\,n / f_s) + 0.5\cos(2\pi \cdot 1000\,n / f_s)$. Compute its one-sided real STFT with a periodic Hann window of length $N_{\mathrm{fft}} = 400$ ($25\ \mathrm{ms}$) and hop $H = 160$ ($10\ \mathrm{ms}$), invert via <a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a> WOLA, and find the spectrogram dimensions and maximum absolute error over interior interval $[400, 1280)$.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
-<p>One-sided real FFT bins equal $N_{\mathrm{fft}}/2 + 1$ (do not forget the <code>+1</code> for DC and Nyquist!), and unpadded frame count is $1 + (N - N_{\mathrm{win}})/H$. Although $H = 160$ ($60\%$ overlap) does not give a constant squared-window sum, dividing pointwise by $\sum_\ell w^2[n - \ell H]$ still achieves machine-zero interior reconstruction.</p>
+<p>One-sided real FFT bins equal $N_{\mathrm{fft}}/2 + 1$ (including DC and Nyquist), and unpadded frame count is $1 + (N - N_{\mathrm{win}})/H$. Although $H = 160$ ($60\%$ overlap) is not squared-window constant COLA ($W_2 \equiv 1.50$ requires $75\%$ overlap), it strictly satisfies <strong>NOLA</strong> ($W_2[n] = \sum_\ell w^2[n - \ell H] > 0$), so dividing pointwise by $W_2[n]$ yields machine-zero interior reconstruction.</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Reference Answer (Click to Expand)</summary>
-<p>One-sided frequency bins equal $N_{\mathrm{fft}} / 2 + 1 = 400 / 2 + 1 = 201$, and unpadded complete frames equal $1 + (1680 - 400) / 160 = 9$, giving a complex spectrogram of shape $\mathbf{201 \times 9}$. At hop $H = 160$ ($60\%$ overlap), the squared periodic Hann window sum $\sum_\ell w^2[n - \ell H]$ is strictly positive throughout the interior.</p>
-<p>Pointwise squared-window normalization in inverse STFT achieves a maximum interior reconstruction error of $\mathbf{6.66 \times 10^{-16}}$ (exact script value $6.661338 \times 10^{-16}$), at the double-precision rounding floor. Boundary note: the first and last $400$ samples lack full overlap, and substituting a symmetric window or omitting squared-window normalization introduces amplitude ripple.</p>
+<p>One-sided frequency bins equal $N_{\mathrm{fft}} / 2 + 1 = 400 / 2 + 1 = 201$, and unpadded complete frames equal $1 + (1680 - 400) / 160 = 9$, giving a complex spectrogram of shape $\mathbf{201 \times 9}$. At hop $H = 160$ ($60\%$ overlap), the squared periodic Hann window sum $W_2[n] = \sum_\ell w^2[n - \ell H]$ strictly obeys NOLA ($W_2[n] > 0$) across the interior.</p>
+<p>Pointwise $W_2[n]$ normalization in WOLA achieves a maximum interior reconstruction error of $\mathbf{6.66 \times 10^{-16}}$ (exact script value $6.661338 \times 10^{-16}$), at the double-precision rounding floor. At zero overlap $H = 400$, the window endpoint $w[0] = 0$ forces $W_2[400\ell] = 0$ (violating NOLA) and ruins reconstruction at frame boundaries; without dividing by $W_2[n]$, only $75\%$ overlap ($H = 100$, $W_2 \equiv 1.50$) avoids amplitude ripple.</p>
 </details>
 <p><a id="e00-05"></a></p>
 <h4 id="e00-05-heading">E00-05: Does Projecting a Power Spectrogram onto 80 Mel Bands Change Frame Rate?</h4>
@@ -2034,16 +2043,16 @@ $$</p>
 <p>At $16\ \mathrm{kHz}$, a cumulative stride of $320$ samples equals $\mathbf{20.0\ \mathrm{ms}}$ (frame rate $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$), and the receptive field of $400$ samples equals $\mathbf{25.0\ \mathrm{ms}}$. Thus wav2vec 2.0's convolutional front end deliberately mirrors the classic $25\ \mathrm{ms}$ window and $20\ \mathrm{ms}$ hop of short-time speech analysis.</p>
 </details>
 <p><a id="e00-07"></a></p>
-<h4 id="e00-07-heading">E00-07: How Does Mimi Compress 24 kHz Waveforms Down to 12.5 Hz?</h4>
-<p>Mimi's SEANet encoder stacks five strided 1D convolutions on $24\ \mathrm{kHz}$ audio with kernel widths $(8, 10, 12, 16, 4)$ and strides $(4, 5, 6, 8, 2)$ (all dilation $1$). Use <a class="eq-ref" href="#eq-0-11">Eq. (0-11)</a> to compute the total downsampling factor, token frame rate, and receptive field duration, and contrast the streaming latency implications against E00-06. (Spiral link: Chapter 3 Exercise <code>E03-10</code> builds directly on this stride stack to analyze Split-RVQ and semantic distillation.)</p>
+<h4 id="e00-07-heading">E00-07: Mimi's 25 Hz 10-Layer SEANet Receptive Field and 12.5 Hz Total Stride Chain</h4>
+<p>On $24\ \mathrm{kHz}$ audio, Mimi downsamples in two phases: a pre-attention 10-layer causal SEANet stacking stem $(7,1,1)$, four <code>res + down</code> pairs <code>[(3,1,1),(8,4,1), (3,1,1),(10,5,1), (3,1,1),(12,6,1), (3,1,1),(16,8,1)]</code>, and tail $(3,1,1)$, followed by an 8-layer $10\ \mathrm{s}$ causal sliding-window Transformer and a post-attention $(4,2,1)$ causal conv. Using <a class="eq-ref" href="#eq-0-11">Eq. (0-11)</a>, compute the pre-attention SEANet stride and pure convolutional receptive field, plus the final output token rate. (Spiral link: Chapter 3 <code>E03-10</code> extends this chain to Split-RVQ and semantic distillation.)</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
-<p>Multiply all five strides $4 \times 5 \times 6 \times 8 \times 2$ for $S_5$, then step $R_l$ using $S_{l-1}$ at each stage. Watch the sampling rate: Mimi runs at <strong>$24\ \mathrm{kHz}$</strong> (not E00-06's $16\ \mathrm{kHz}$), so divide samples by $24$ when converting to milliseconds.</p>
+<p>Include stem/tail <code>k=7, 3</code> and all four <code>k=3</code> residual convs across the pre-attention stride $4 \times 5 \times 6 \times 8 = 960$ ($25\ \mathrm{Hz}$); the post-attention <code>(4, 2, 1)</code> conv doubles total stride to $1920$ ($12.5\ \mathrm{Hz}$) and must not be spliced across the $10\ \mathrm{s}$ attention window into pure conv RF.</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Reference Answer (Click to Expand)</summary>
-<p>Multiplying all five strides yields a total downsampling factor of $S_5 = 4 \times 5 \times 6 \times 8 \times 2 = \mathbf{1920}$ samples. At $24\ \mathrm{kHz}$, each frame spans $1920 / 24000 = 80.0\ \mathrm{ms}$, producing an exact token rate of $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$.</p>
-<p>Accumulating receptive field via <a class="eq-ref" href="#eq-0-11">Eq. (0-11)</a> progresses through $1 \to 8 \to 44 \to 264 \to 2064 \to \mathbf{4944}$ samples, or $\mathbf{206.0\ \mathrm{ms}}$. Compared with E00-06's $50\ \mathrm{Hz}$ rate, $12.5\ \mathrm{Hz}$ shrinks sequence length by $4\times$ and quadratic attention cost by $16\times$, while committing $80.0\ \mathrm{ms}$ of inherent algorithmic framing delay per step.</p>
+<p>Mimi's 10-layer pre-attention causal SEANet accumulates stride $S_{\mathrm{SEANet}} = 4 \times 5 \times 6 \times 8 = \mathbf{960}$ ($25\ \mathrm{Hz}$, $40.0\ \mathrm{ms}$/frame) and pure convolutional local receptive field $7 \to 16 \to 60 \to 320 \to 2360 \to \mathbf{4280}$ samples, or $4280 / 24000 = \mathbf{178.33\ \mathrm{ms}}$.</p>
+<p>After the 8-layer $10.0\ \mathrm{s}$ causal sliding-window Transformer, the trailing $(4,2,1)$ conv doubles total stride to $S_{\mathrm{total}} = 960 \times 2 = \mathbf{1920}$ samples ($80.0\ \mathrm{ms}$/frame), yielding $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$. Relative to E00-06's $50\ \mathrm{Hz}$, $12.5\ \mathrm{Hz}$ cuts backbone sequence length $4\times$ and quadratic attention cost $16\times$ while holding the causal single-frame buffer at $80.0\ \mathrm{ms}$.</p>
 </details>
 <p><a id="e00-08"></a></p>
 <h4 id="e00-08-heading">E00-08: Hand-Checking 2 × 2 Causal Scaled Dot-Product Attention</h4>
@@ -2163,7 +2172,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
     </footer>
   </main>
 </div>
