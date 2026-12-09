@@ -19,7 +19,7 @@
       <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>Open Technical Monograph · 15-Min Quickstart × 4-Gate Math Ladder × Zero-GPU NumPy</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">Cutoff: 2026-12-08</span></p>
       <h1 id="course-title" tabindex="-1">Omni &amp; Speech Language Model Tutorial<br> <span>From Foundations to Voice Agents</span></h1>
       <p class="course-online-note">This portable single-file edition embeds the interactive mechanism workbench directly. Chapter links, the 6 browser labs, and the 4 audition WAV pairs require internet access; for full offline use, clone the repository and open <code>site_en/index.html</code>.</p>
-      <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human language carries only 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this monograph builds step by step across neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and streaming production serving.</p>
+      <p class="course-deck">Raw microphones deliver 16,000 to 48,000 samples per second, while spoken human meaning flows at just 3 to 5 text tokens per second. Starting from this three-order-of-magnitude rate gap, this textbook guides you step by step through neural codecs, multi-stream omni backbones, speech generation, full-duplex barge-in, audio RL, and low-VRAM streaming serving.</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15-Min Zero-GPU Quickstart <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">Ch 0 · 4-Gate Math Ladder</a>
@@ -27,20 +27,20 @@
         <a class="course-quiet" href="#course-cases">🔊 Hear 4 Failure-Mode Contrasts <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="Monograph scope overview">
-        <div><strong>25 Chapters + 8 Handbooks</strong><span>Overview, Quickstart, Ch 0–18 (incl. 10a), App A–C &amp; HB-07</span></div>
-        <div><strong>331 Exercises · 247 Pinned Repos</strong><span>35 pure-NumPy kernels + 9-category 5-tier license lockfile</span></div>
-        <div><strong>102 Audio Demos + 6 Browser Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
-        <div><strong>143 Bilingual Figs + 88 Reports</strong><span>88 datasets, 88 benchmarks, 7 SOTA matrices &amp; CI ledgers</span></div>
+        <div><strong>25 Chapters + 8 Handbooks</strong><span>Overview, Quickstart, Ch 0–18, App A–C &amp; Capstone</span></div>
+        <div><strong>339 Exercises · 36 NumPy Kernels</strong><span>Every core math idea runs deterministically on laptop CPU</span></div>
+        <div><strong>112 Audio Demos + 6 Browser Labs</strong><span>Shared-gain failure contrasts + offline WebAudio</span></div>
+        <div><strong>158 Bilingual Figs · 100% Offline</strong><span>Self-contained bilingual static sites &amp; tagged A4 PDFs</span></div>
       </div>
-      <p class="course-note">25 chapters (incl. 10a) · 8 Layer-2 handbooks (incl. HB-07) · 247 pinned repos (9 categories, L01–L25) · 143 figures · 102 audio demos · 6 browser labs<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</span></p>
+      <p class="course-note">25 bilingual chapters · 8 source &amp; capstone handbooks · 158 bilingual figures · 112 audition WAVs · 6 offline browser labs<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">Information cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
       <div class="course-demo-heading">
-        <span>From Cascaded Waiting to Full-Duplex Interaction</span>
-        <span>16 kHz Audio → 12.5 Hz Dual-Stream → V2V Latency &amp; Rollback</span>
+        <span>From Walkie-Talkie Waiting to Live Phone-Call Full-Duplex</span>
+        <span>16 kHz Audio → 12.5 Hz Dual-Stream → Latency &amp; Rollback</span>
       </div>
-      <p class="course-plot-caption">Switch between the three operating modes below to compare native Thinker-Talker full-duplex (320 ms), a three-stage cascaded pipeline (1150 ms), and five-state barge-in rollback (150 ms yield). Scroll sideways on narrow screens.</p>
+      <p class="course-plot-caption">A classic cascade feels like a walkie-talkie: you stop talking, wait 1.15 s for transcription, thinking, and synthesis. Native full-duplex works like a live phone call: it replies in 0.32 s and stops within 0.15 s the moment you interrupt. Click below to switch modes.</p>
       <div class="course-plot-scroll" tabindex="0" role="region" aria-label="Real-time voice and omni interaction mechanism diagram">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
         <title id="course-plot-title">Comparison of cascaded pipeline, native full-duplex dual-stream, and barge-in KV rollback</title>
@@ -343,30 +343,30 @@
   </section>
 
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
-    <p class="course-kicker">Deterministic Failure-Mode Contrasts × Locked Export Gain</p>
-    <h2 id="course-cases-title">Hear When Models Fail Before Reading a Single Proof</h2>
-    <p class="course-section-intro">Strong offline benchmarks often hide catastrophic production failures. All four A/B audio contrasts below are synthesized deterministically on CPU with strictly locked within-pair export gains, letting you hear streaming chunk clicks, full-duplex backchannel vs. barge-in dynamics, vocoder quantization cliffs, and Mandarin pitch-contour collapse in seconds.</p>
-    <p class="course-safety-banner" role="note"><strong>Volume Safety Notice:</strong> Lower your device volume before pressing Play. Autoplay is strictly disabled and only one track plays at a time. Case 2 is stereo full-duplex (Left ear = User mic, Right ear = System output); headphones are recommended.</p>
+    <p class="course-kicker">4 Featured A/B Failure Contrasts · Locked Equal Gain</p>
+    <h2 id="course-cases-title">Hear What Goes Wrong Before Reading a Single Proof</h2>
+    <p class="course-section-intro">Spend one minute listening to four everyday voice-AI failure modes before opening any equations. Each A/B pair is synthesized deterministically on CPU at the exact same export gain so you hear the bug in Track A and the fix in Track B immediately. All 104 additional chapter WAVs (112 clips across 18 chapters) are indexed in the <a href="#audio-assets">Audio Map below</a>.</p>
+    <p class="course-safety-banner" role="note"><strong>Volume Safety Notice:</strong> Lower your device volume before pressing Play. Autoplay is disabled and only one track plays at a time. Case 2 is stereo (Left ear = You, Right ear = Assistant); headphones are recommended.</p>
     <div class="course-ab-grid">
       <article class="course-ab-card" data-accent="blue">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 01 · Ch 3 RVQ &amp; Streaming OLA</p>
-          <span class="course-ab-badge">16 kHz Mono · Gain 0.862</span>
+          <p class="course-ab-tag">CASE 01 · Ch 3 Streaming Crossfade</p>
+          <span class="course-ab-badge">16 kHz Mono · Equal Gain</span>
         </div>
-        <h3>Hard Chunk-Seam Clicks vs. Complementary Hann OLA</h3>
-        <p class="course-ab-desc">Concatenating 160 ms causal chunks without phase crossfading injects sharp boundary clicks (<code>click_ratio = 57.38</code>). Applying a complementary Hann overlap-add window (<code>w<sub>out</sub> + w<sub>in</sub> = 1</code>) cuts seam discontinuities by 19x.</p>
+        <h3>Why Does Streaming Speech Make Sharp "Click" Pops?</h3>
+        <p class="course-ab-desc">To speak with low latency, streaming models output 0.16 s audio chunks. Gluing chunks end-to-end leaves waveform jumps that sound like rhythmic clicks (click ratio 57.38); blending seams with a smooth overlap-add crossfade (Hann OLA) cuts clicks nearly 19x. Listen to the pops in A, then switch to B.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case01-a">A · Failure: 160 ms Hard-Cut Chunk Clicks</h4>
-              <span class="course-ab-metric">click_ratio = 57.38</span>
+              <h4 id="case01-a">A · Bug: Hard-Cut 0.16 s Chunk Seam Clicks</h4>
+              <span class="course-ab-metric">click ratio 57.38</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-a" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case01-b">B · Fix: Complementary Hann OLA Crossfade</h4>
-              <span class="course-ab-metric">click_ratio = 3.06 (-18.7x)</span>
+              <h4 id="case01-b">B · Fix: Smooth Overlap-Add Crossfade (Hann OLA)</h4>
+              <span class="course-ab-metric">click ratio 3.06 (-18.7x)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-b" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
           </div>
@@ -381,28 +381,28 @@
       <article class="course-ab-card" data-accent="green">
         <div class="course-ab-head">
           <p class="course-ab-tag">CASE 02 · Ch 9 Full-Duplex Stereo</p>
-          <span class="course-ab-badge">Stereo L=User / R=System · Gain 1.037</span>
+          <span class="course-ab-badge">Stereo L=You / R=Assistant · Headphones</span>
         </div>
-        <h3>Backchannel Continuation vs. True Barge-In Rollback</h3>
-        <p class="course-ab-desc">In full-duplex dialogue, a gentle 320 ms user backchannel (1.10–1.42 s) stays in <code>DUAL</code> state so the assistant finishes fluently; a decisive user barge-in at 1.30 s yields within 150 ms, rolls back unplayed KV history, and pivots cleanly at 2.65 s.</p>
+        <h3>How Does an Agent Tell "Uh-Huh" From a Real Interruption?</h3>
+        <p class="course-ab-desc">Put on headphones: both clips overlap your voice with the assistant. In A, a brief "uh-huh" at 1.10–1.42 s signals agreement, so the assistant keeps speaking smoothly; in B, a decisive interruption at 1.30 s makes the assistant yield within 0.15 s and pivot cleanly at 2.65 s.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case02-a">A · Backchannel Hold: Fluent DUAL Continuation</h4>
-              <span class="course-ab-metric">320 ms backchannel</span>
+              <h4 id="case02-a">A · Polite Backchannel: Keep Talking Smoothly (DUAL)</h4>
+              <span class="course-ab-metric">320 ms backchannel hold</span>
             </div>
             <audio controls preload="none" aria-labelledby="case02-a" src="../codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav"></audio>
           </div>
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case02-b">B · True Barge-In: 150 ms Yield &amp; Rollback</h4>
+              <h4 id="case02-b">B · True Barge-In: Yield Floor in 0.15 s</h4>
               <span class="course-ab-metric">yield = 150 ms</span>
             </div>
             <audio controls preload="none" aria-labelledby="case02-b" src="../codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav"></audio>
           </div>
         </div>
         <div class="course-ab-links">
-          <a href="09_full-duplex-dialogue.html#sec-9-2">Read Ch 9 · EOT &amp; Barge-In →</a>
+          <a href="09_full-duplex-dialogue.html#sec-9-2">Read Ch 9 · Turn-Taking &amp; Rollback →</a>
           <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Lab 4</a>
           <a href="../codes/chapters/ch09/audio/MANIFEST.json">ch09 Manifest</a>
         </div>
@@ -410,22 +410,22 @@
 
       <article class="course-ab-card" data-accent="red">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 03 · Ch 12 Heterogeneous Quantization</p>
-          <span class="course-ab-badge">16 kHz Mono · Gain 1.048</span>
+          <p class="course-ab-tag">CASE 03 · Ch 12 Low-Bit Compression</p>
+          <span class="course-ab-badge">16 kHz Mono · Equal Gain</span>
         </div>
-        <h3>Full-INT4 Vocoder Buzz vs. Hybrid INT8 + FP32 Tail</h3>
-        <p class="course-ab-desc">While LLM backbones tolerate W4A8, quantizing a neural vocoder with periodic Snake activations to uniform INT4 triggers severe metallic buzz (<code>+17.9 dB</code> HF error). Keeping only the waveform-adjacent tail in FP32 restores SI-SDR from 10.10 dB to 38.63 dB.</p>
+        <h3>Why Does 4-Bit Quantization Turn Speech Into Metallic Buzz?</h3>
+        <p class="course-ab-desc">To fit a speech model onto one GPU or phone, teams compress weights to low precision. The text backbone handles 4-bit math fine, but crushing the final waveform synthesizer (vocoder) to uniform INT4 injects harsh electrical buzzing (clarity SI-SDR drops to 10.10 dB). Protecting just the final output layer in FP32 restores clean speech (38.63 dB).</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case03-a">A · Failure: Uniform Full-INT4 Vocoder Buzz</h4>
-              <span class="course-ab-metric">SI-SDR 10.10 dB · HF +17.9 dB</span>
+              <h4 id="case03-a">A · Bug: Uniform 4-Bit (INT4) Vocoder Buzz</h4>
+              <span class="course-ab-metric">SI-SDR 10.10 dB · buzz +17.9 dB</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-a" src="../codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case03-b">B · Fix: Mixed INT8 + FP32 Waveform Tail</h4>
+              <h4 id="case03-b">B · Fix: Mixed INT8 + High-Precision FP32 Tail</h4>
               <span class="course-ab-metric">SI-SDR 38.63 dB (+28.5 dB)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="../codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav"></audio>
@@ -440,23 +440,23 @@
 
       <article class="course-ab-card" data-accent="plum">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 04 · Ch 18 Tonal Pitch Collapse</p>
-          <span class="course-ab-badge">16 kHz Mandarin /ma/ Quartet · Gain 0.803</span>
+          <p class="course-ab-tag">CASE 04 · Ch 18 Tonal Pitch Loss</p>
+          <span class="course-ab-badge">16 kHz Mandarin /ma/ 4 Tones · Equal Gain</span>
         </div>
-        <h3>Mandarin 4-Tone f₀ Preserved vs. Coarse Quantization Collapse</h3>
-        <p class="course-ab-desc">Ultra-low-bitrate single-stream semantic tokenizers trained predominantly on non-tonal speech often discard fundamental frequency. Flattening the Mandarin /ma/ four-tone quartet (T1 55, T2 35, T3 214, T4 51) to a constant 192 Hz destroys lexical meaning.</p>
+        <h3>Why Can Ultra-Low Bitrates Erase Four Different Words?</h3>
+        <p class="course-ab-desc">Ultra-low-bitrate tokenizers trained mostly on English often throw away fine pitch contours. Listen to Track A, where four Mandarin /ma/ tones (flat, rising, dipping, falling) distinguish four meanings; in Track B, coarse quantization flattens pitch to a constant 192 Hz and all four words collapse into one monotone.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case04-a">A · Clean Reference: Mandarin 4-Tone f₀ Preserved</h4>
+              <h4 id="case04-a">A · Clean Reference: Four Distinct Pitch Contours</h4>
               <span class="course-ab-metric">T1(55) · T2(35) · T3(214) · T4(51)</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-a" src="../codes/chapters/ch18/audio/ch18_mandarin_4tones_clean.wav"></audio>
           </div>
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case04-b">B · Failure: Pitch Flattened to Constant f₀ = 192 Hz</h4>
-              <span class="course-ab-metric">Tone collapse · Lexical loss</span>
+              <h4 id="case04-b">B · Bug: Coarse Quantization Flattened to 192 Hz</h4>
+              <span class="course-ab-metric">Tone collapse · Meaning lost</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-b" src="../codes/chapters/ch18/audio/ch18_mandarin_4tones_collapsed.wav"></audio>
           </div>
@@ -468,17 +468,21 @@
         </div>
       </article>
     </div>
+    <p class="course-lab-footer">
+      <span>Want to hear multi-stream drift, model collapse, reward hacking, cafe false barge-in, Bluetooth muffling, and 3D mono collapse? All 112 clips span 18 chapters.</span>
+      <a href="#audio-assets">Explore the full 112-WAV Audio Map ↓</a>
+    </p>
   </section>
 
   <section class="course-tasks course-width" id="course-tasks" aria-labelledby="course-tasks-title">
     <p class="course-kicker">Architecture &amp; Core Curriculum</p>
     <h2 id="course-tasks-title">From 1D Waveforms to Full-Duplex Voice Agents: Six Core Pillars</h2>
-    <p class="course-section-intro">Audio and omni-modal foundation models are far more than a text LLM with a speech adapter bolted on. This monograph organizes the complete stack into six pillars, pairing zero-skip derivations with pure-NumPy verification kernels and failure boundaries.</p>
+    <p class="course-section-intro">Audio and omni-modal foundation models are far more than a text LLM with a microphone bolted on. This book organizes the entire stack into six clear pillars—each pairing plain physical intuition with zero-skip math and pure-NumPy code.</p>
     <div class="course-task-grid">
       <article class="course-task-card">
         <div class="course-task-meta"><span>01 · Ch 2–3</span><strong>Waveforms → Tokens</strong></div>
         <h3>Acoustic Front-Ends &amp; Neural Codecs</h3>
-        <p>Master STFT/Mel filterbanks, causal receptive fields, HuBERT/WavLM/AuT self-supervised encoders, VQ/RVQ/Split-RVQ/FSQ, Mimi and Qwen-TTS-12Hz semantic distillation, and causal vocoders.</p>
+        <p>Trace how raw audio waves become Log-Mel spectrograms and self-supervised features, compress into ~12.5 Hz discrete tokens via residual quantization (RVQ / FSQ), and reconstruct smoothly through causal vocoders.</p>
         <div class="course-task-links">
           <a href="02_acoustic-frontends-ssl.html">Ch 2 · Front-Ends &amp; SSL →</a>
           <a href="03_neural-codecs-tokenizers.html">Ch 3 · Neural Codecs →</a>
@@ -487,7 +491,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>02 · Ch 4</span><strong>Spatiotemporal Sync</strong></div>
         <h3>Multi-Stream &amp; Omni-Modal Backbones</h3>
-        <p>Reconcile text (~4 Hz), speech (12.5–75 Hz), and video frame rates across Flatten, Parallel, MusicGen Delay Pattern, Moshi RQ-Transformer, Thinker–Talker decoupling, and Qwen3/3.5-Omni 3D TMRoPE.</p>
+        <p>Reconcile mismatched text (~4 Hz), speech (12.5–75 Hz), and video frame rates by comparing Flatten, Parallel, Delay Pattern, Thinker–Talker decoupling, and 3D time-aligned rotary embeddings (TMRoPE).</p>
         <div class="course-task-links">
           <a href="04_multistream-omni-architectures.html">Enter Ch 4 · Multi-Stream Omni Backbones →</a>
         </div>
@@ -495,7 +499,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>03 · Ch 5–8</span><strong>Listen, Reason &amp; Generate</strong></div>
         <h3>Core Speech &amp; General Audio Tasks</h3>
-        <p>Unify LLM-ASR / RNN-T / Hibiki simultaneous translation, AR + OT-CFM zero-shot TTS, CLAP, Audio CoT inverted scaling and mechanistic interpretability, plus music/SFX, LTX-2 AV diffusion, and SAM Audio.</p>
+        <p>Cover streaming ASR and simultaneous translation, zero-shot voice cloning with flow matching (OT-CFM), emotion and audio chain-of-thought reasoning, plus music/SFX, joint audio-video diffusion, and prompted separation.</p>
         <div class="course-task-links">
           <a href="05_asr-translation-speaker.html">Ch 5 ASR</a>
           <a href="06_tts-speech-generation.html">Ch 6 TTS</a>
@@ -506,7 +510,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>04 · Ch 9–10</span><strong>320 ms Live Dialogue</strong></div>
         <h3>Full-Duplex Dialogue &amp; Voice Agents</h3>
-        <p>Dissect the L0–L3 full-duplex hierarchy, five-state turn machine, Smart-Turn semantic EOT, and backchannel discrimination, then engineer WebRTC/SIP pipelines, barge-in rollback, and <code>$/min</code> unit economics.</p>
+        <p>Unpack human 200 ms turn timing, five-state full-duplex dialogue control, semantic endpointing, and backchannels, then engineer WebRTC media transport, barge-in rollback, and per-minute cost budgets.</p>
         <div class="course-task-links">
           <a href="09_full-duplex-dialogue.html">Ch 9 · Full-Duplex →</a>
           <a href="10_voice-agent-engineering.html">Ch 10 · Voice Agents →</a>
@@ -515,7 +519,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>05 · Ch 10a–12</span><strong>Data, RL &amp; Serving</strong></div>
         <h3>Data Pretraining, Audio RL &amp; Edge Serving</h3>
-        <p>New Ch 10a dissects Emilia/YODAS v3 curation, deduplication, and 4-modality pretraining; Ch 11 focuses on multimodal SFT and DPO/GRPO/GSPO/DiffRO/DuplexPO; Ch 12 covers vLLM-Omni/VoxServe disaggregation, distillation, and quantization.</p>
+        <p>Ch 10a details large-scale audio curation, deduplication, and 4-modality pretraining; Ch 11 covers anti-forgetting SFT and audio RL (GRPO / DiffRO); Ch 12 tackles disaggregated serving, few-step distillation, and mixed quantization.</p>
         <div class="course-task-links">
           <a href="10a_data-engineering-and-multimodal-pretraining.html">Ch 10a · Data &amp; Pretraining →</a>
           <a href="11_sft-preference-and-audio-rl.html">Ch 11 · SFT &amp; RL →</a>
@@ -525,7 +529,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>06 · Ch 13–18</span><strong>Red Lines &amp; Frontiers</strong></div>
         <h3>Evaluation, Safety &amp; Five Frontier Extensions</h3>
-        <p>Enforce four audio evaluation red lines, seven like-for-like SOTA matrices (88 datasets + 88 benchmarks), and L01–L25 license selection, then extend into mic-array front-ends, CALM/DIFFA-2, AudioSeal forensics, embodied Audio-VLA, and vertical acoustics.</p>
+        <p>Apply four evaluation red lines, apples-to-apples selection trees, and four-layer open-weight licensing, then branch into mic-array front-ends, continuous/diffusion audio LMs, latent watermarks, avatars/VLA, and tonal/clinical acoustics.</p>
         <div class="course-task-links">
           <a href="13_evaluation-benchmarks-selection.html">Ch 13 · Eval &amp; Selection →</a>
           <a href="14_spatial-array-enhancement-bridge.html">Ch 14–18 Frontiers →</a>
@@ -545,43 +549,43 @@
   <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
     <p class="course-kicker">Single-File Offline HTML5 + WebAudio · One-Click Failure Toggles</p>
     <h2 id="course-labs-title">6 Zero-Install Interactive Browser Labs</h2>
-    <p class="course-section-intro">No GPU and no Python installation required. Launch any lab directly in your browser to sweep live parameters, inspect Canvas spectrograms and waveforms, and trigger one-click critical counterexamples (with built-in EN/ZH switching).</p>
+    <p class="course-section-intro">No GPU and no Python install needed. Drag sliders, watch live waveforms and spectra update, and flip one-click failure switches to break—and then repair—six core mechanisms right in your browser.</p>
     <div class="course-labs-grid">
       <a class="course-lab-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">Quickstart · Ch 2, 3, 18</span></div>
-        <strong>Mel Spectrogram &amp; RVQ / FSQ Rate–Distortion</strong>
-        <span class="course-lab-desc">Sweep residual codebook depth Q = 1–8 and listen live to bitrate vs. Mel reconstruction SNR.</span>
-        <span class="course-lab-fail">Counterexample: Mandarin 4-tone f₀ flattening at Q = 1</span>
+        <strong>Why Does Heavy Audio Compression Blur Speech &amp; Pitch?</strong>
+        <span class="course-lab-desc">Sweep residual codebook depth (Q = 1–8) and hear clarity return as bitrate rises.</span>
+        <span class="course-lab-fail">Failure toggle: ultra-low bitrate flattens Mandarin four tones</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">Ch 4</span></div>
-        <strong>Multi-Stream Delay Pattern &amp; 3D TMRoPE</strong>
-        <span class="course-lab-desc">Compare Flatten, Parallel, MusicGen Delay, Moshi RQ-Depth, and 40 ms AV positional clocks side by side.</span>
-        <span class="course-lab-fail">Counterexample: 10-min 75 Hz × 8 Flatten KV explosion</span>
+        <strong>How Do Text, Audio &amp; Video Share One Model Clock?</strong>
+        <span class="course-lab-desc">Step cell by cell across Flatten, Parallel, Delay Pattern, and 3D time grids to budget sequence length.</span>
+        <span class="course-lab-fail">Failure toggle: 10-min flattened audio overflows GPU memory</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">Ch 6, 8, 12</span></div>
-        <strong>OT-CFM Flow Matching, CFG &amp; Distillation</strong>
-        <span class="course-lab-desc">Tune ODE step count and CFG guidance across straight flows, curved VP-SDE, and 2-step MeanFlow with live audio.</span>
-        <span class="course-lab-fail">Counterexample: CFG 8.0 clipping &amp; 2-step Euler collapse</span>
+        <strong>Sculpting Speech From Noise: Why Straight Flows Win</strong>
+        <span class="course-lab-desc">Compare straight OT-CFM, curved diffusion, and 2-step distillation while auditioning live formants.</span>
+        <span class="course-lab-fail">Failure toggle: high guidance metallic clip &amp; 2-step collapse</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 04</span><span class="course-lab-ch">Quickstart · Ch 9, 10</span></div>
-        <strong>Full-Duplex Barge-In, Backchannels &amp; V2V Waterfall</strong>
-        <span class="course-lab-desc">Contrast 1150 ms cascade against 320 ms full-duplex five-state dynamics and trace live KV rollback.</span>
-        <span class="course-lab-fail">Counterexample: Cafe noise + "uh-huh" false interruption</span>
+        <strong>Why Does a 1-Second Pause Break Natural Conversation?</strong>
+        <span class="course-lab-desc">Feel 1150 ms walkie-talkie cascade vs. 320 ms live full-duplex and trigger live barge-in rollback.</span>
+        <span class="course-lab-fail">Failure toggle: cafe noise + "uh-huh" triggers a false cutoff</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 05</span><span class="course-lab-ch">Ch 11 · App C</span></div>
-        <strong>GRPO Zero-Variance Collapse, DiffRO &amp; DuplexPO</strong>
-        <span class="course-lab-desc">Explore group size G, Gumbel-Softmax temperature, and audible WER–prosody Pareto speech trade-offs.</span>
-        <span class="course-lab-fail">Counterexample: Zero-variance collapse &amp; monotone reward hack</span>
+        <strong>Why Can Audio RL Produce Flat "Robotic" Speech?</strong>
+        <span class="course-lab-desc">Tune group size and prosody guardrails to hear how optimizing WER alone strips natural expressiveness.</span>
+        <span class="course-lab-fail">Failure toggle: zero-variance collapse &amp; monotone reward hack</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">
         <div class="course-lab-top"><span class="course-lab-id">LAB 06</span><span class="course-lab-ch">Ch 12, 14</span></div>
-        <strong>Heterogeneous Quantization, H100 VRAM &amp; FOA Spatial</strong>
-        <span class="course-lab-desc">Budget 7B / 30B-A3B GiB concurrency and drag a 2D azimuth compass to hear binaural stereo and FOA active intensity.</span>
-        <span class="course-lab-fail">Counterexample: INT4 vocoder buzz &amp; mono spatial collapse</span>
+        <strong>How to Save VRAM Safely &amp; Why Mono Kills 3D Direction</strong>
+        <span class="course-lab-desc">Budget GPU concurrency across precisions and drag a 2D compass on headphones to hear 3D spatial sound.</span>
+        <span class="course-lab-fail">Failure toggle: INT4 vocoder buzz &amp; mono center collapse</span>
       </a>
     </div>
     <p class="course-lab-footer">
@@ -591,14 +595,14 @@
   </section>
 
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
-    <p class="course-kicker">Structured Study Map by Role &amp; Time Budget</p>
-    <h2 id="course-path-title">Three Reading Tracks: Choose Your Entry Point</h2>
-    <p class="course-section-intro">The textbook separates its linear core spine (Gates 1A→2b) from on-demand graduate proofs (Gate 3 in Appendix C). Pick the track that matches your schedule, whether you want an executive weekend pass or full multi-GPU reproduction.</p>
-    <ol class="course-routes">
+    <p class="course-kicker">Canonical Four-Track Study Map · Unified Site-Wide</p>
+    <h2 id="course-path-title">Four Reading Tracks (Tracks A–D): Pick Your Starting Point</h2>
+    <p class="course-section-intro">The textbook separates its linear core spine (Gates 1A→2b) from on-demand graduate proofs (Gate 3 in Appendix C). Pick the track that fits your background and schedule—from a weekend sprint to full research reproduction.</p>
+    <ol class="course-routes" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));">
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK A</span><span class="course-route-time">Weekend · 6–8 hours</span></div>
-        <h3>Weekend Architecture &amp; Selection Sprint</h3>
-        <p>Built for tech leads, product architects, and cross-domain readers: finish the 15-minute zero-GPU quickstart plus Labs 1 &amp; 4, internalize the six paradigms, V2V critical-path latency, per-minute economics, and four evaluation red lines.</p>
+        <h3>Weekend Architecture Sprint</h3>
+        <p>Built for product architects, tech leads, and big-picture readers: complete the 15-minute zero-GPU quickstart plus Labs 1 &amp; 4, master the six paradigms, V2V latency, per-minute cost, and four evaluation red lines.</p>
         <div class="course-route-chips">
           <a href="00a_quickstart.html">00a Quickstart</a>
           <a href="00_math-foundations.html#sec-0-1">Gate 1A</a>
@@ -609,24 +613,37 @@
         </div>
       </li>
       <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Track · 6 weeks</span></div>
-        <h3>6-Week Core Algorithms &amp; Voice Agent Track</h3>
-        <p>Built for speech, audio, and LLM engineers: unlock Gates 1A → 1B → 2a → 2b linearly through Chapters 0–13 (including new Ch 10a data &amp; pretraining; skip Appendix C on pass one), pairing Ch 18 §18.1 (tonal f₀ &amp; code-switching) as a Core Extension alongside Ch 5 §5.3.</p>
+        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Spine · ~6 weeks</span></div>
+        <h3>Core Algorithms &amp; Voice Agent Spine</h3>
+        <p>Built for beginners and speech/ML/voice engineers: progress linearly through Gates 1A → 1B → 2a → 2b and Chapters 0–13 (skip Appendix C on pass one), pair Ch 18 §18.1 tonal speech with Ch 5 §5.3, and ship HB-07.</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 4-Gate Math</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 Codecs</a>
           <a href="04_multistream-omni-architectures.html">04 Backbones</a>
-          <a href="05_asr-translation-speaker.html#sec-5-3">05–08 Tasks (incl. §5.3)</a>
+          <a href="05_asr-translation-speaker.html#sec-5-3">05–08 Tasks</a>
           <a href="10a_data-engineering-and-multimodal-pretraining.html">10a Data/Pretrain</a>
-          <a href="11_sft-preference-and-audio-rl.html">11–12 SFT/RL/Serve</a>
+          <a href="11_sft-preference-and-audio-rl.html">11–12 RL/Serving</a>
           <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">18.1 Tonal/CS</a>
-          <a href="20_appendix-guide.html#sec-20-1">Dual-Track Map</a>
+          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
         </div>
       </li>
-      <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">Full Monograph · 10–14 weeks</span></div>
-        <h3>Frontier Research, GPU Recipes &amp; HB-07 Capstone</h3>
-        <p>Built for researchers and full-stack builders: complete Track B, master all six Gate 3 proofs in Appendix C and Frontier Extensions I–V (Ch 14–18), reproduce Mimi, Qwen3-Omni, ms-swift, and vLLM-Omni via 8 Layer-2 handbooks, and ship the HB-07 Voice Agent &amp; Omni SFT Capstone.</p>
+      <li style="border-top-color:var(--amber);">
+        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">Gap-Focused · 2–4 weeks</span></div>
+        <h3>DSP &amp; LLM Background Fast-Track</h3>
+        <p>Built for experienced speech/DSP or text-only LLM engineers: skip familiar basics and target cross-domain blind spots—DSP readers focus on omni backbones, RL &amp; quantization; LLM readers focus on sampling, Mel, 3D clocks &amp; codecs.</p>
+        <div class="course-route-chips">
+          <a href="00_math-foundations.html">00 Self-Check</a>
+          <a href="02_acoustic-frontends-ssl.html">02–03 Acoustics</a>
+          <a href="04_multistream-omni-architectures.html">04 Backbones</a>
+          <a href="10_voice-agent-engineering.html">10 Transport</a>
+          <a href="12_streaming-serving-edge.html">12 Quantization</a>
+          <a href="14_spatial-array-enhancement-bridge.html">14 Array Bridge</a>
+        </div>
+      </li>
+      <li style="border-top-color:var(--plum);">
+        <div class="course-route-meta"><span class="course-route-id">TRACK D</span><span class="course-route-time">Full Monograph · 10–14 weeks</span></div>
+        <h3>Frontier Research &amp; Capstone Deployment</h3>
+        <p>Built for researchers and full-stack builders: complete Track B, master all six Gate 3 proofs in Appendix C and Frontier Extensions I–V (Ch 14–18), and pair all 8 Layer-2 handbooks with multi-GPU and HB-07 deployment.</p>
         <div class="course-route-chips">
           <a href="21_appendix-advanced-math.html">App C Gate 3</a>
           <a href="14_spatial-array-enhancement-bridge.html">14 Spatial</a>
@@ -647,7 +664,7 @@
       <a href="20_appendix-guide.html">Appendix B · Study Paths &amp; 6-Layer Fault Triage</a>
       <a href="21_appendix-advanced-math.html">Appendix C · Gate 3 Advanced Proofs</a>
       <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · Voice Agent &amp; Omni SFT Capstone</a>
-      <a href="research/index.html">Layer-2 Source Handbooks (8)</a>
+      <a href="research/index.html">Source &amp; Capstone Handbooks (8)</a>
       <a href="../dist/omni-lm-tutorial-en.pdf">Download Complete English PDF</a>
     </p>
   </section>
@@ -656,11 +673,11 @@
     <div class="course-width">
       <p class="course-kicker">From Prototyping to Live Production</p>
       <h2 id="course-engineering-title">Production Voice Agent &amp; Streaming Serving Loop</h2>
-      <p class="course-section-intro">An offline demo is only the beginning. Before shipping a real-time speech or omni-modal system to phones, meeting rooms, or edge devices, lock down media transport latency, heterogeneous quantization budgets, apples-to-apples acceptance criteria, and deterministic fault triage.</p>
+      <p class="course-section-intro">Getting a laptop demo running is only the first step. Before shipping a real-time speech or omni model to phones, meeting rooms, or edge devices, lock down transport latency, VRAM-vs-quality trade-offs, honest evaluation, and systematic fault triage.</p>
       <div class="course-engineering-grid">
         <article>
-          <h3>01 · Media Transport, Rollback &amp; Unit Economics</h3>
-          <p>Compare WebRTC, SIP, and WebSocket jitter, budget end-to-end V2V critical paths and async tool-call rollback, eliminate Bluetooth HFP 3.4 kHz traps, and model <code>$/min</code> break-even against self-hosted GPUs using the 2026-12 snapshot.</p>
+          <h3>01 · Media Transport, Rollback &amp; Call Costs</h3>
+          <p>Compare WebRTC, SIP, and WebSocket behavior under packet loss, budget end-to-end voice latency and async tool-call rollback, avoid Bluetooth 3.4 kHz narrowband muffling, and model per-minute API vs. self-hosted GPU break-even.</p>
           <div>
             <a href="10_voice-agent-engineering.html">Enter Ch 10 →</a>
             <a href="10_voice-agent-engineering.html#sec-10-3">Rollback &amp; Client Traps</a>
@@ -668,8 +685,8 @@
           </div>
         </article>
         <article>
-          <h3>02 · Disaggregated Serving &amp; Heterogeneous Quantization</h3>
-          <p>Profile encoder, Thinker prefill/decode, Talker, and vocoder roofline limits plus dual-stream KV memory ledgers, then deploy vLLM-Omni / VoxServe stage disaggregation, 2-step MeanFlow distillation, and mixed-precision vocoder tails.</p>
+          <h3>02 · Disaggregated Serving &amp; Mixed Quantization</h3>
+          <p>Spot compute vs. memory-bandwidth (Roofline) limits across encoder, Thinker, Talker, and vocoder stages, then apply stage-disaggregated serving, few-step flow distillation, and mixed-precision vocoder protection.</p>
           <div>
             <a href="12_streaming-serving-edge.html">Enter Ch 12 →</a>
             <a href="12_streaming-serving-edge.html#sec-12-2">Disaggregated Engines</a>
@@ -677,8 +694,8 @@
           </div>
         </article>
         <article>
-          <h3>03 · Four Red Lines, License Audit &amp; 6-Layer Triage</h3>
-          <p>Prevent mismatched benchmark comparisons and inflated <code>SIM-r</code> scores with the hard-constraint Pareto selection tree and four-layer license matrix; diagnose live latency spikes, echo loops, or quality cliffs top-down with Appendix B.</p>
+          <h3>03 · Evaluation Red Lines, Licensing &amp; Triage</h3>
+          <p>Catch text-normalizer bias and proxy-metric inflation using hard-constraint selection trees and four-layer open-weight license checks; trace live latency spikes, echo loops, or audio degradation top-down via Appendix B.</p>
           <div>
             <a href="13_evaluation-benchmarks-selection.html">Ch 13 · Eval &amp; Selection →</a>
             <a href="20_appendix-guide.html">Appendix B · Fault Triage →</a>
@@ -688,8 +705,8 @@
       </div>
       <div class="course-bridge">
         <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone · End-to-End Full-Duplex WebRTC Voice Agent &amp; Omni LoRA SFT →</a>
-        <a href="research/04_serving_edge_and_voice_agents.html">HB-04 Handbook · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit →</a>
-        <a class="course-bridge-down" href="#main-content">↓ Continue Reading: Full 25-Document Overview (incl. 10a), Figure 0 &amp; Complete Chapter Table</a>
+        <a href="research/04_serving_edge_and_voice_agents.html">HB-04 Handbook · Streaming Serving, Edge Deployment &amp; Voice Agent Stacks →</a>
+        <a class="course-bridge-down" href="#main-content">↓ Continue Reading: Full 25-Chapter Roadmap, Figure Map &amp; 112-WAV Audio Guide</a>
       </div>
       <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">Information cutoff: 2026-12-08</strong> · All content, benchmarks, pinned repository snapshots, and pricing reflect only information published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</p>
     </div>

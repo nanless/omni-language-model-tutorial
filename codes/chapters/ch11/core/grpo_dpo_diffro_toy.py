@@ -1,15 +1,19 @@
-"""Pure-NumPy zero-GPU Audio RL & Preference Optimization core (Ch 11).
+"""Pure-NumPy zero-GPU Audio RL & Preference Optimization core (Ch. 11).
 
-Implements exact toy verifiers and analytical gradients for:
-  - Offline Preference Optimization: DPO (and audio duration bias), SimPO, KTO
-  - Online Verifiable RL: GRPO (group advantage, Schulman k3 KL, zero-variance tie collapse,
-    and single-metric WER vs. prosody reward hacking)
-  - Sequence-Level MoE-Stable RL: GSPO (arXiv:2507.18071) length-normalized sequence importance
-    ratio vs. GRPO token-level ratio under sparse MoE expert-routing jitter
-  - Differentiable Token-Space RL: DiffRO (arXiv:2507.05911) Straight-Through Gumbel-Softmax
-    analytical Jacobian and temperature T_g bias-variance trade-off vs. REINFORCE
-  - Full-Duplex Decoupled RL: DuplexPO (arXiv:2607.07148) FCDR critical-window masking
-  - Acoustic-Grounded Filtering: MGRD (Step-Audio-R1, arXiv:2511.15848) rejection & composite RLVR
+Textbook anchors: Chapter 11 (§11.3.1–§11.3.2, §11.4.1–§11.4.3, §11.5.1–§11.5.2),
+Equations (11-9)–(11-23).
+
+Epistemic scope:
+  - [Exact Algorithm]: DPO loss/gradient & duration bias (Eq. 11-9, 11-10), SimPO length-normalized
+    margin (Eq. 11-11), KTO prospect-theory unpaired optimization (Eq. 11-12), GRPO group advantage
+    & Schulman k3 KL & zero-variance tie collapse (Eq. 11-13..11-15), GSPO length-normalized sequence
+    importance ratio (Eq. 11-17, 11-18), DiffRO Straight-Through Gumbel-Softmax Jacobian (Eq. 11-19,
+    11-20), DuplexPO FCDR critical-window masked gradient (Eq. 11-21, 11-22), and MGRD acoustic-grounded
+    rejection filter & composite RLVR separation (Eq. 11-23).
+  - [Mechanistic Toy]: Monte Carlo sparse MoE expert-routing jitter comparison (`simulate_moe_routing_jitter_compare`).
+  - [Stylized Model]: Phenomenological 2D clarity/drawl Goodhart reward-hacking curve (`audio_reward_hacking_sim`,
+    Eq. 11-16) and exponential Pareto trajectory (`duplexpo_pareto_sim`) — pedagogical illustrations of
+    empirical curves, not first-principles acoustic simulators.
 """
 from __future__ import annotations
 
@@ -49,7 +53,7 @@ def dpo_loss_and_grad(
     ref_logp_l: np.ndarray | float,
     beta: float = 0.1,
 ) -> dict:
-    """Exact Direct Preference Optimization (DPO) loss, implicit rewards & analytical gradients."""
+    """[Exact Algorithm] Direct Preference Optimization (DPO) loss, implicit rewards & gradients (Ch. 11 §11.3.1, Eq. 11-9–11-10)."""
     lw = np.asarray(logp_w, dtype=np.float64)
     ll = np.asarray(logp_l, dtype=np.float64)
     rw = np.asarray(ref_logp_w, dtype=np.float64)
@@ -90,7 +94,7 @@ def dpo_duration_bias_demo(
     beta_simpo: float = 2.0,
     gamma_simpo: float = 0.3,
 ) -> dict:
-    """Contrast unnormalized sequence-sum log-prob vs. length-normalized SimPO on mismatched durations.
+    """[Exact Algorithm] Unnormalized sequence-sum log-prob vs. length-normalized SimPO on mismatched durations (Ch. 11 §11.3.1, Eq. 11-9–11-11).
 
     When an expressive winning utterance y_w is 2x longer than a rushed losing utterance y_l,
     raw log-likelihood sum_t log pi(y_t) favors the shorter sequence even though y_w has higher
@@ -130,7 +134,7 @@ def simpo_loss_and_grad(
     beta: float = 2.0,
     gamma: float = 0.5,
 ) -> dict:
-    """Exact Simple Preference Optimization (SimPO, arXiv:2405.14734) loss & analytical gradients.
+    """[Exact Algorithm] Simple Preference Optimization (SimPO, arXiv:2405.14734) loss & gradients (Ch. 11 §11.3.2, Eq. 11-11).
 
     Reference-free, length-normalized margin:
         Delta_SimPO = (beta / |y_w|) * log pi(y_w|x) - (beta / |y_l|) * log pi(y_l|x) - gamma
@@ -174,14 +178,14 @@ def kto_loss_and_grad(
     lambda_u: float = 1.33,
     z_ref: float | None = None,
 ) -> dict:
-    """Exact Kahneman-Tversky Optimization (KTO, arXiv:2402.01306) for unpaired binary audio feedback.
+    """[Exact Algorithm] Kahneman-Tversky Optimization (KTO, arXiv:2402.01306) for unpaired feedback (Ch. 11 §11.3.2, Eq. 11-12).
 
     Uses prospect-theory asymmetric weights (lambda_u > lambda_d for loss aversion) with
     stop-gradient KL reference point z_0 = max(0, mean(logp - ref_logp)) unless provided.
     """
-    lp = np.asarray(logp, dtype=np.float64)
-    rp = np.asarray(ref_logp, dtype=np.float64)
-    des = np.asarray(is_desirable, dtype=bool)
+    lp = np.asarray(logp, dtype=np.float64)  # (N,)
+    rp = np.asarray(ref_logp, dtype=np.float64)  # (N,)
+    des = np.asarray(is_desirable, dtype=bool)  # (N,)
     if lp.shape != rp.shape or lp.shape != des.shape:
         raise ValueError("logp, ref_logp, and is_desirable must share identical shapes.")
 
@@ -224,7 +228,10 @@ def grpo_group_advantage_and_objective(
     beta_kl: float = 0.04,
     delta_std: float = 1e-8,
 ) -> dict:
-    """Exact GRPO group-relative advantages, clipped token objective, Schulman k3 KL & gradient.
+    """[Exact Algorithm] GRPO group-relative advantages, clipped token objective & Schulman k3 KL (Ch. 11 §11.4.1, Eq. 11-13–11-14).
+
+    Why Schulman k3 KL (`r - log r - 1`): unlike naive `log_new - log_ref`, k3 is strictly
+    non-negative per sample and has much lower variance while remaining unbiased in expectation.
 
     Parameters
     ----------
@@ -239,9 +246,9 @@ def grpo_group_advantage_and_objective(
     mask : np.ndarray or None, shape (G, T)
         Binary mask (1.0 for active response tokens, 0.0 for padding/masked tokens).
     """
-    r = np.asarray(rewards, dtype=np.float64)
-    lp_new = np.asarray(token_logp_new, dtype=np.float64)
-    lp_old = np.asarray(token_logp_old, dtype=np.float64)
+    r = np.asarray(rewards, dtype=np.float64)  # (G,)
+    lp_new = np.asarray(token_logp_new, dtype=np.float64)  # (G, T)
+    lp_old = np.asarray(token_logp_old, dtype=np.float64)  # (G, T)
     if lp_new.ndim != 2 or lp_old.shape != lp_new.shape or r.shape != (lp_new.shape[0],):
         raise ValueError("Expected rewards shape (G,) and token_logp shape (G, T).")
 
@@ -320,7 +327,7 @@ def grpo_zero_variance_collapse_sim(
     n_trials: int = 2000,
     seed: int = 2026,
 ) -> dict:
-    """Analytical & Monte Carlo verification of GRPO zero-variance tie collapse.
+    """[Exact Algorithm] Analytical & Monte Carlo verification of GRPO zero-variance tie collapse (Ch. 11 §11.4.1, Eq. 11-15).
 
     For Bernoulli verifiable rewards r_j ~ Bernoulli(p) in a group of size G:
         P_collapse(p, G) = p^G + (1 - p)^G.
@@ -354,8 +361,10 @@ def audio_reward_hacking_sim(
     prosody_weight: float = 0.0,
     beta_kl: float = 0.002,
 ) -> dict:
-    """Simulate Goodhart's Law / WER reward hacking destroying TTS prosody vs. balanced guardrails.
+    """[Stylized Model] Phenomenological Goodhart's Law / WER reward hacking vs. prosody guardrails (Ch. 11 §11.4.1, Eq. 11-16).
 
+    Epistemic note: parameterized analytical response surface (not a real ASR/MOS model) designed
+    to make the mechanism of single-metric proxy over-optimization transparent on a 2D plane.
     Policy parameterizes a 2D speech style mean theta = (u_clarity, u_drawl):
       - u_clarity >= 0 improves both ASR intelligibility and human naturalness (with saturation).
       - u_drawl > 0 slows/flattens speech into robotic hyper-articulation: it keeps lowering
@@ -432,10 +441,15 @@ def gspo_vs_grpo_moe_stability(
     eps_gspo: float = 4e-4,
     delta_std: float = 1e-8,
 ) -> dict:
-    """Compute exact GSPO (arXiv:2507.18071) sequence-level ratio & objective vs. token-level GRPO."""
-    lp_new = np.asarray(token_logp_new, dtype=np.float64)
-    lp_old = np.asarray(token_logp_old, dtype=np.float64)
-    r = np.asarray(rewards, dtype=np.float64)
+    """[Exact Algorithm] GSPO (arXiv:2507.18071) sequence-level ratio vs. token-level GRPO (Ch. 11 §11.4.2, Eq. 11-17–11-18).
+
+    Why geometric-mean sequence ratios stabilize sparse MoE RL: expert-routing flips create huge
+    zero-mean per-token log-prob spikes that blow up token-level `exp(d_t)` ratios in GRPO, whereas
+    averaging `d_t` over length |y_j| cancels routing noise by O(1/sqrt(|y_j|)).
+    """
+    lp_new = np.asarray(token_logp_new, dtype=np.float64)  # (G, T)
+    lp_old = np.asarray(token_logp_old, dtype=np.float64)  # (G, T)
+    r = np.asarray(rewards, dtype=np.float64)  # (G,)
     if lp_new.ndim != 2 or lp_old.shape != lp_new.shape or r.shape != (lp_new.shape[0],):
         raise ValueError("Shape mismatch in GSPO inputs.")
 
@@ -494,7 +508,7 @@ def simulate_moe_routing_jitter_compare(
     n_batches: int = 40,
     seed: int = 2026,
 ) -> dict:
-    """Monte Carlo comparison of GRPO vs. GSPO under sparse MoE expert-routing flip spikes."""
+    """[Mechanistic Toy] Monte Carlo comparison of GRPO vs. GSPO under sparse MoE routing flip spikes (Ch. 11 §11.4.2, Eq. 11-17–11-18)."""
     rng = np.random.default_rng(seed)
     tok_stds, seq_stds = [], []
     tok_maxs, seq_maxs = [], []
@@ -551,7 +565,7 @@ def diffro_gumbel_softmax_step(
     straight_through: bool = True,
     seed: int = 2026,
 ) -> dict:
-    """Exact DiffRO (arXiv:2507.05911) forward pass and analytical Jacobian w.r.t. policy logits.
+    """[Exact Algorithm] DiffRO (arXiv:2507.05911) Straight-Through Gumbel-Softmax forward & Jacobian (Ch. 11 §11.4.3, Eq. 11-19–11-20).
 
     Parameters
     ----------
@@ -567,9 +581,9 @@ def diffro_gumbel_softmax_step(
         If True, uses hard one-hot forward (matching exact discrete MTR domain) with soft backward.
         If False, uses pure soft Gumbel-Softmax forward & backward (exact smooth gradient check).
     """
-    z = np.asarray(logits, dtype=np.float64)
-    e_mtr = np.asarray(mtr_embed, dtype=np.float64)
-    e_tgt = np.asarray(target_embed, dtype=np.float64)
+    z = np.asarray(logits, dtype=np.float64)  # (T, V)
+    e_mtr = np.asarray(mtr_embed, dtype=np.float64)  # (V, D)
+    e_tgt = np.asarray(target_embed, dtype=np.float64)  # (T, D)
     if t_g <= 0.0:
         raise ValueError("Gumbel temperature t_g must be strictly positive.")
     t_len, vocab = z.shape
@@ -639,7 +653,7 @@ def diffro_temperature_bias_variance(
     n_mc: int = 350,
     seed: int = 2026,
 ) -> dict:
-    """Measure exact gradient bias and variance across Gumbel temperatures T_g vs. REINFORCE.
+    """[Exact Algorithm] Exact discrete gradient bias & variance sweep across T_g vs. REINFORCE (Ch. 11 §11.4.3, Eq. 11-19–11-20).
 
     For single-step discrete vocabulary V, enumerates the exact discrete expected loss gradient:
         grad_true = grad_z E_{v ~ pi(z)}[L(v)] = sum_v p_v * (L(v) - E[L]) * e_v
@@ -753,7 +767,7 @@ def duplexpo_fcdr_windowed_update(
     adv_clip: float = 5.0,
     delta_std: float = 1e-8,
 ) -> dict:
-    """Exact DuplexPO (arXiv:2607.07148) FCDR reward & critical-window masked GRPO gradient.
+    """[Exact Algorithm] DuplexPO (arXiv:2607.07148) FCDR reward & critical-window masked gradient (Ch. 11 §11.5.1, Eq. 11-21–11-22).
 
     Notice the decoupling invariant: policy gradients on semantic content tokens outside
     critical_window_mask W_i are identically 0.0, preventing conversational-timing RL from
@@ -808,7 +822,12 @@ def duplexpo_fcdr_windowed_update(
 
 
 def duplexpo_pareto_sim(n_steps: int = 50) -> dict:
-    """Compare Naive Global Duplex RL vs. DuplexPO Windowed FCDR on Barge-In Yield vs. Reasoning."""
+    """[Stylized Model] Phenomenological Pareto curves: Naive Global Duplex RL vs. DuplexPO FCDR (Ch. 11 §11.5.1).
+
+    Epistemic note: stylized exponential-saturation curves calibrated to arXiv:2607.07148 empirical
+    endpoints (barge-in yield vs. reasoning retention); use `duplexpo_fcdr_windowed_update` for
+    exact gradient decoupling verification.
+    """
     steps = np.arange(n_steps + 1, dtype=np.float64)
     # SFT baseline: 76.0% barge-in yield, 78.5% semantic reasoning (OpenBookQA/MMSU proxy)
     y0, s0 = 0.760, 0.785
@@ -845,15 +864,15 @@ def mgrd_rejection_and_distill_loop(
     lam_fmt: float = 0.20,
     delta_std: float = 1e-8,
 ) -> dict:
-    """Exact MGRD (Step-Audio-R1, arXiv:2511.15848) acoustic-grounded rejection filter & composite RLVR.
+    """[Exact Algorithm] MGRD (Step-Audio-R1, arXiv:2511.15848) acoustic-grounded rejection & RLVR (Ch. 11 §11.5.2, Eq. 11-23).
 
     Contrasts pure-accuracy RLVR (which positively rewards lucky textual-surrogate guesses!)
     against MGRD's modality-grounded reward R = r_acc + lam_g * r_ground + lam_fmt * r_fmt
     and multi-criterion self-distillation filtering.
     """
-    acc = np.asarray(is_correct, dtype=np.float64)
-    grd = np.asarray(grounding_scores, dtype=np.float64)
-    fmt = np.asarray(format_ok, dtype=np.float64)
+    acc = np.asarray(is_correct, dtype=np.float64)  # (G,)
+    grd = np.asarray(grounding_scores, dtype=np.float64)  # (G,)
+    fmt = np.asarray(format_ok, dtype=np.float64)  # (G,)
     if acc.shape != grd.shape or acc.shape != fmt.shape:
         raise ValueError("is_correct, grounding_scores, and format_ok must have matching shapes.")
 

@@ -3,6 +3,7 @@
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio
     .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check
+    .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --guide
 """
 from __future__ import annotations
 
@@ -367,11 +368,92 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") -> str:
+    """Format a structured blind-listening guide for Chapter 5 audio demos (zero WAV changes)."""
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        manifest = strict_json_loads(manifest_path.read_bytes())
+    else:
+        _, manifest = synthesize_all_ch05_assets()
+
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    sv = manifest["speaker_verification_diagnostics"]
+    noisy = by_name["ch05_noisy_snr5_sim.wav"]
+    halluc = by_name["ch05_silence_halluc_trigger.wav"]
+    ovl = by_name["ch05_overlap_two_talkers.wav"]
+    ovl_w = ovl["overlap_window_s"]
+
+    if lang == "en":
+        lines = [
+            "========================================================================",
+            "Chapter 5 Blind-Listening Guide (ASR Noise, Hallucination & Overlap)",
+            "========================================================================",
+            f"Asset directory: {output_dir}  (16 kHz mono PCM16, 2.56 s/clip, shared group gains)",
+            "",
+            "[Group A: ASR Noise & Silence Hallucination — Shared Gain"
+            f" = {manifest['shared_group_gains']['asr_snr_halluc']:.4f}]",
+            "  1. ch05_clean_speech_sim.wav        — Clean Speaker A (f0~122 Hz, 5 syllables across 0.10–2.46 s)",
+            f"  2. ch05_noisy_snr5_sim.wav          — Same speech + band-shaped babble at exact {noisy['measured_snr_db']:.1f} dB SNR",
+            f"  3. ch05_silence_halluc_trigger.wav  — Brief speech onset [0.08–0.56 s] + ~1.95 s room hum ({halluc['silence_tail_rms_dbfs']:.2f} dBFS)",
+            "  Listening Cues:",
+            "    - Compare #1 vs #2 at fixed volume: speech-band babble masks consonant onsets & high formants.",
+            "    - In #3, listen past 0.60 s: steady 60/120 Hz hum keeps low-energy frames non-zero,",
+            "      which triggers AED silence hallucinations (see E05-08 AUDIORATIO collapse & subspace projection).",
+            "",
+            "[Group B: Speaker Verification & Two-Talker Overlap — Shared Gain"
+            f" = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}]",
+            "  4. ch05_speaker_a_ref.wav           — Speaker A enrollment (f0~122 Hz, formant scale 0.95x)",
+            "  5. ch05_speaker_b_ref.wav           — Speaker B enrollment (f0~232 Hz, formant scale 1.24x)",
+            f"  6. ch05_overlap_two_talkers.wav     — Cocktail-party mix: Spk A [0.08–1.62 s] + Spk B [0.92–2.46 s]",
+            f"                                        Central overlap window [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] ({ovl['overlap_duration_s']:.2f} s)",
+            "  Listening Cues & Objective Diagnostics:",
+            f"    - Proxy spectral cosine: cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
+            f" cos(A_clean, B_ref)={sv['cos_clean_a_vs_ref_b']:.4f} (gap={sv['cos_clean_a_vs_ref_a'] - sv['cos_clean_a_vs_ref_b']:.4f}).",
+            f"    - Focus on [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] in #6: two distinct pitches (122 Hz vs 232 Hz) collide simultaneously;",
+            "      single-speaker clustering can pick at most 1 speaker here, creating the irreducible DER miss floor (E05-17).",
+            "========================================================================",
+        ]
+    else:
+        lines = [
+            "========================================================================",
+            "第 5 章 · 音频盲听导览指南（ASR 噪声、静音幻觉与双人重叠对话）",
+            "========================================================================",
+            f"音频目录：{output_dir}（16 kHz 单声道 PCM16，每条 2.56 s，组内共享增益）",
+            "",
+            f"【A 组：ASR 信噪比退化与静音幻觉诱发 —— 共享增益 = {manifest['shared_group_gains']['asr_snr_halluc']:.4f}】",
+            "  1. ch05_clean_speech_sim.wav        — 干净说话人 A 模拟语音（f0≈122 Hz，0.10–2.46 s 五音节）",
+            f"  2. ch05_noisy_snr5_sim.wav          — 叠加语音带巴布噪声，精确校准 SNR = {noisy['measured_snr_db']:.1f} dB",
+            f"  3. ch05_silence_halluc_trigger.wav  — 0.08–0.56 s 短语音 + ~1.95 s 低电平房间工频嗡声（尾段 {halluc['silence_tail_rms_dbfs']:.2f} dBFS）",
+            "  听辨要点：",
+            "    - 固定音量对比 #1 与 #2：关注语音带噪声如何掩蔽辅音起音爆发与高共振峰。",
+            "    - 细听 #3 的 0.60 s 之后：持续 60/120 Hz 微弱嗡声容易诱发 AED 静音幻觉（对应 E05-08 注意力探针与正交投影）。",
+            "",
+            f"【B 组：声纹验证与双说话人鸡尾酒会重叠 —— 共享增益 = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}】",
+            "  4. ch05_speaker_a_ref.wav           — 说话人 A 注册参考（低基频 f0≈122 Hz，共振峰缩放 0.95x）",
+            "  5. ch05_speaker_b_ref.wav           — 说话人 B 注册参考（高基频 f0≈232 Hz，共振峰缩放 1.24x）",
+            f"  6. ch05_overlap_two_talkers.wav     — 双人重叠混合：A [0.08–1.62 s] + B [0.92–2.46 s]",
+            f"                                        中段重叠窗口 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]（持续 {ovl['overlap_duration_s']:.2f} s）",
+            "  听辨要点与客观诊断：",
+            f"    - 谱包络声纹余弦：cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
+            f" cos(A_clean, B_ref)={sv['cos_clean_a_vs_ref_b']:.4f}（分离间隔 {sv['cos_clean_a_vs_ref_a'] - sv['cos_clean_a_vs_ref_b']:.4f}）。",
+            f"    - 重点听 #6 的 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]：122 Hz 与 232 Hz 双声部同时发声，",
+            "      传统单人聚类每帧只能指派 1 人，必然产生不可突破的 DER 漏检地板（对应 E05-16 / E05-17）。",
+            "========================================================================",
+        ]
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide with timestamps")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide(args.output_dir, lang=args.lang))
+        return 0
 
     if args.check:
         try:

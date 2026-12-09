@@ -9,54 +9,77 @@
     color-scheme: light;
     --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
     --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428;
+    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428; --plum:#7A4B7B;
     --line:#DDD7CB; --line-strong:#C5BEB0;
   }
   * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.66 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:58rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.5rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.9rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:59rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.15rem; border-bottom:1px solid var(--line); font-size:.91rem; }
   .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
   .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
   .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
   :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .vol-warn { font-size:.86rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.36rem; padding:.44rem .75rem; margin:.65rem 0 .45rem; }
+  .vol-warn { font-size:.85rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.36rem; padding:.44rem .74rem; margin:.6rem 0 .42rem; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.75rem,4.2vw,2.45rem); line-height:1.15; margin:.35rem 0 .55rem; color:#14171A; }
-  h2 { font-size:1.1rem; margin:0 0 .55rem; color:#181B1F; }
-  p { margin:.55rem 0; }
-  .sub { color:var(--muted); font-size:.94rem; }
+  h1 { font-size:clamp(1.7rem,4.1vw,2.4rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
+  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
+  p { margin:.5rem 0; }
+  .sub { color:var(--muted); font-size:.93rem; }
+  .guide-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--a); border-radius:.5rem; padding:.85rem 1rem; margin:1rem 0 1.1rem; box-shadow:0 4px 14px rgba(28,30,33,.035); }
+  .guide-title { font-size:.86rem; font-weight:750; color:var(--a); letter-spacing:.03em; margin:0 0 .55rem; }
+  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
+  .guide-step { background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.58rem .7rem; font-size:.85rem; line-height:1.48; }
+  .guide-step-h { font-weight:720; color:#181B1F; margin:0 0 .22rem; font-size:.86rem; }
+  .guide-step-p { margin:0; color:var(--muted); }
   .grid-two { display:grid; grid-template-columns:1.05fr .95fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.1rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
   .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.5rem; flex-wrap:wrap; margin:.75rem 0; }
-  button { min-height:40px; border-radius:.38rem; padding:.4rem .9rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+  .actions { display:flex; gap:.48rem; flex-wrap:wrap; margin:.65rem 0; }
+  button { min-height:40px; border-radius:.38rem; padding:.4rem .86rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; }
   button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
   button.barge { background:#FDF2EE; border-color:var(--b); color:var(--b); }
   button.barge:hover { background:var(--b); color:#fff; }
-  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.35rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.3rem; font-size:.92rem; }
-  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); }
-  .bar-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.2rem .6rem; margin:.65rem 0 .32rem; font-size:.82rem; color:var(--muted); }
+  button.barge.standby { opacity:.66; background:var(--stone); border-color:var(--line-strong); color:var(--muted); }
+  button.barge.standby:hover { opacity:.9; background:var(--stone); color:var(--ink); }
+  .slider-grid { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:.55rem 0 .45rem; }
+  .slider-block { padding:.5rem .68rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; }
+  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.35rem; font-size:.83rem; font-weight:620; margin-bottom:.22rem; }
+  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; font-size:.83rem; }
+  .slider-hint { font-size:.75rem; color:var(--muted); margin:.12rem 0 0; line-height:1.35; }
+  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
+  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.38rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.32rem; font-size:.9rem; }
+  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); flex-shrink:0; }
+  .bar-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.2rem .6rem; margin:.62rem 0 .28rem; font-size:.82rem; color:var(--muted); }
   .bar-total { font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .bar-stack { display:flex; height:28px; border-radius:4px; overflow:hidden; border:1px solid #262A30; background:var(--stone); margin:0 0 .55rem; font-size:11px; color:#fff; font-weight:700; font-variant-numeric:tabular-nums; }
+  .bar-stack { display:flex; height:28px; border-radius:4px; overflow:hidden; border:1px solid #262A30; background:var(--stone); margin:0 0 .5rem; font-size:11px; color:#fff; font-weight:700; font-variant-numeric:tabular-nums; }
   .bar-stack .bar-seg { display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; flex:0 0 auto; }
   .bar-stack .bar-seg + .bar-seg { box-shadow:inset 1px 0 0 rgba(255,255,255,.32); }
-  .bar-legend { display:flex; flex-wrap:wrap; gap:.38rem .48rem; margin:0 0 .7rem; }
-  .legend-item { display:inline-flex; align-items:center; gap:.35rem; padding:.22rem .52rem; border-radius:.34rem; background:var(--panel-soft); border:1px solid var(--line); font-size:.8rem; line-height:1.35; color:var(--ink); max-width:100%; }
+  .bar-legend { display:flex; flex-wrap:wrap; gap:.35rem .45rem; margin:0 0 .45rem; }
+  .legend-item { display:inline-flex; align-items:center; gap:.34rem; padding:.2rem .5rem; border-radius:.34rem; background:var(--panel-soft); border:1px solid var(--line); font-size:.79rem; line-height:1.35; color:var(--ink); max-width:100%; }
   .legend-swatch { width:10px; height:10px; border-radius:2px; flex:0 0 auto; border:1px solid rgba(28,30,33,.2); }
   .legend-name { font-weight:620; }
   .legend-val { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .fsm-row { display:flex; gap:.45rem; flex-wrap:wrap; margin:.7rem 0; }
-  .fsm-pill { padding:.25rem .65rem; border-radius:999px; border:1px solid var(--line-strong); background:var(--panel-soft); font-size:.84rem; font-family:ui-monospace,monospace; }
+  .metric-gloss { font-size:.79rem; color:var(--muted); margin:.18rem 0 .45rem; line-height:1.42; }
+  .fsm-row { display:flex; gap:.4rem; flex-wrap:wrap; margin:.55rem 0 .25rem; }
+  .fsm-pill { padding:.24rem .6rem; border-radius:999px; border:1px solid var(--line-strong); background:var(--panel-soft); font-size:.82rem; font-family:ui-monospace,monospace; }
   .fsm-pill.active { background:var(--ok); color:#fff; border-color:var(--ok); font-weight:700; }
+  .fsm-pill.warn { background:var(--ochre); color:#fff; border-color:var(--ochre); font-weight:700; }
   .fsm-pill.err { background:var(--b); color:#fff; border-color:var(--b); font-weight:700; }
-  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.91rem; margin-top:.75rem; }
+  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.65rem; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .log { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.84rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.7rem .85rem; min-height:110px; line-height:1.58; white-space:pre-wrap; word-break:break-word; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.68rem; margin:.5rem 0 .75rem; min-width:0; }
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.4rem; }
+  .viz-cap { font-size:.83rem; font-weight:650; color:#32363C; margin:0; }
+  .playhead-badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:.78rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); color:#181B1F; }
+  .canvas-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:840 / 235; }
+  .log { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.83rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.68rem .85rem; min-height:96px; line-height:1.58; white-space:pre-wrap; word-break:break-word; }
   .log.is-ready { color:var(--muted); }
-  @media (max-width:760px) { .grid-two { grid-template-columns:1fr; } }
+  @media (max-width:760px) { .grid-two, .guide-grid, .slider-grid { grid-template-columns:1fr; } }
+  @media (max-width:640px) { .canvas-scroll canvas { min-width:620px; width:100%; height:auto; } }
 </style>
 </head>
 <body>
@@ -72,8 +95,26 @@
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 04</p>
     <h1 data-i18n="title">为什么 1 秒延迟会毁掉自然对话？</h1>
-    <p class="sub" data-i18n="intro">人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，触发一轮对话并尝试中途点击“立即打断”，对比两种架构的等待瀑布与五态机反应。</p>
+    <p class="sub" data-i18n="intro">人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，点“发送提问”看实时时间线播放头推进，待助手进入 SPEAK 发声后再点击“立即打断 / 回馈词”，直观对比五态机与回滚行为。</p>
   </header>
+
+  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
+    <p class="guide-title" data-i18n="guideTitle">🧭 3 步引导探索（亲眼看见 1 秒冷场与咖啡馆误打断）</p>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g1h">① 点这里（触发咖啡馆反例）</p>
+        <p class="guide-step-p" data-i18n="g1p">保持「级联管线」，勾选「咖啡馆反例」，点「▶ 发送一轮用户提问」看播放头熬过 1150 ms，进 SPEAK 后点「✋ 打断」——看它把“嗯”误判成硬打断丢掉 620 ms！</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g2h">② 拖这里（改瓶颈滑块并切模式）</p>
+        <p class="guide-step-p" data-i18n="g2p">拖动「VAD 静音等待」与「网络 RTT」滑块发现串行级联难破 500 ms；再切到「原生全双工 (320 ms)」重跑，看 DUAL 态吸收“嗯/对”！</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g3h">③ 推广到大模型（为什么这样做）</p>
+        <p class="guide-step-p" data-i18n="g3p">Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 9～10 章）。</p>
+      </div>
+    </div>
+  </div>
 
   <div class="grid-two">
     <section aria-labelledby="c-h">
@@ -82,10 +123,30 @@
         <button type="button" data-mode="cascaded" aria-pressed="true" data-i18n="mCas">级联管线 (1150 ms)</button>
         <button type="button" data-mode="duplex" aria-pressed="false" data-i18n="mDup">原生全双工 (320 ms)</button>
       </div>
+
+      <div class="slider-grid">
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="vadRange" data-i18n="lblVad">VAD 静音等待</label>
+            <output id="vadVal">300 ms</output>
+          </div>
+          <input id="vadRange" type="range" min="100" max="600" step="20" value="300">
+          <p class="slider-hint" id="vadHint" data-i18n="hintVad">仅级联管线需要静音超时；拖动不中断当前仿真。</p>
+        </div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="netRange" data-i18n="lblNet">网络往返 RTT</label>
+            <output id="netVal">80 ms</output>
+          </div>
+          <input id="netRange" type="range" min="20" max="200" step="10" value="80">
+          <p class="slider-hint" data-i18n="hintNet">弱网环境下两套架构都会增加 RTT 传输耗时。</p>
+        </div>
+      </div>
+
       <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。</div>
       <div class="actions">
         <button type="button" id="runBtn" data-i18n="runTurn">▶ 发送一轮用户提问</button>
-        <button type="button" id="bargeBtn" class="barge" data-i18n="bargeIn">✋ 立即打断 / 回馈词</button>
+        <button type="button" id="bargeBtn" class="barge standby" data-i18n="bargeIn">✋ 立即打断 / 回馈词</button>
         <button type="button" id="resetBtn" data-i18n="resetBtn">↺ 重置</button>
       </div>
       <label class="toggle">
@@ -95,26 +156,38 @@
     </section>
 
     <section aria-labelledby="s-h">
-      <h2 id="s-h" data-i18n="step2">02 / 全双工五态机与当前总延迟</h2>
+      <h2 id="s-h" data-i18n="step2">02 / 全双工状态机与端到端延迟瀑布</h2>
       <div class="fsm-row" id="fsmRow">
         <span class="fsm-pill active" data-st="IDLE">IDLE</span>
         <span class="fsm-pill" data-st="LISTEN">LISTEN</span>
         <span class="fsm-pill" data-st="WAIT">WAIT</span>
         <span class="fsm-pill" data-st="SPEAK">SPEAK</span>
         <span class="fsm-pill" data-st="DUAL">DUAL</span>
+        <span class="fsm-pill" data-st="ROLLBACK">ROLLBACK</span>
       </div>
+      <p id="fsmGloss" class="metric-gloss"></p>
       <div class="bar-head">
         <span id="barScaleLabel" class="bar-scale"></span>
         <span id="barTotalBadge" class="bar-total"></span>
       </div>
       <div id="latencyBar" class="bar-stack" role="img"></div>
       <div id="latencyLegend" class="bar-legend" role="list"></div>
+      <p class="metric-gloss" data-i18n="v2vGloss">人话：V2V（端到端语音延迟）= 你说完到听见 AI 第一个字的等待；人类停顿约 200 ms，超过 800 ms 就会明显冷场尴尬。</p>
       <div id="summaryBox" class="note-box" aria-live="polite"></div>
     </section>
   </div>
 
   <section aria-labelledby="l-h">
-    <h2 id="l-h" data-i18n="step3">03 / 实时事件时间线与打断回滚追踪</h2>
+    <h2 id="l-h" data-i18n="step3">03 / 实时双轨可视化时间线播放头与打断回滚日志</h2>
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="tlCap">实时同步播放头（用户语音 / 内部管线与状态 / 助手发声与回滚）</p>
+        <span id="playheadBadge" class="playhead-badge">t = 0 ms · IDLE</span>
+      </div>
+      <div class="canvas-scroll">
+        <canvas id="timelineCanvas" width="840" height="235" role="img" aria-labelledby="l-h"></canvas>
+      </div>
+    </div>
     <div id="eventLog" class="log" aria-live="polite"></div>
   </section>
 </main>
@@ -137,12 +210,20 @@ const Lab4 = (function () {
     { id: "net", n: "Net 80", zh: "网络往返 (Net)", en: "Network RTT", v: 80, c: "#7A4B7B" }
   ];
 
-  function computePipeline(mode) {
+  function computePipeline(mode, opts) {
     const isCascaded = mode === "cascaded";
-    const stages = isCascaded ? CASCADED_STAGES : DUPLEX_STAGES;
+    const vadMs = (opts && typeof opts.vadMs === "number") ? opts.vadMs : 300;
+    const netMs = (opts && typeof opts.netMs === "number") ? opts.netMs : 80;
+    const baseStages = isCascaded ? CASCADED_STAGES : DUPLEX_STAGES;
+    const stages = baseStages.map(s => {
+      let v = s.v;
+      if (isCascaded && s.id === "vad") v = vadMs;
+      if (s.id === "net") v = netMs;
+      return { ...s, v };
+    });
     const totalMs = stages.reduce((acc, s) => acc + s.v, 0);
-    const cascadedTotalMs = CASCADED_STAGES.reduce((acc, s) => acc + s.v, 0);
-    const duplexTotalMs = DUPLEX_STAGES.reduce((acc, s) => acc + s.v, 0);
+    const cascadedTotalMs = CASCADED_STAGES.reduce((acc, s) => acc + (s.id === "vad" ? vadMs : (s.id === "net" ? netMs : s.v)), 0);
+    const duplexTotalMs = DUPLEX_STAGES.reduce((acc, s) => acc + (s.id === "net" ? netMs : s.v), 0);
     return {
       mode: isCascaded ? "cascaded" : "duplex",
       stages,
@@ -154,15 +235,43 @@ const Lab4 = (function () {
     };
   }
 
-  function simulateBargeIn(mode, cafe) {
+  function simulateBargeIn(mode, cafe, currentFsm) {
     const isCascaded = mode === "cascaded";
+    // When caller passes currentFsm, prevent false barge-in/rollback while assistant is NOT speaking!
+    if (currentFsm !== undefined && currentFsm !== "SPEAK" && currentFsm !== "DUAL") {
+      return {
+        mode: isCascaded ? "cascaded" : "duplex",
+        cafe: Boolean(cafe),
+        nextFsm: currentFsm,
+        isError: false,
+        flushedBuffer: false,
+        truncatedMs: 0,
+        outcome: "not_speaking"
+      };
+    }
     if (cafe) {
       if (isCascaded) {
-        return { mode: "cascaded", cafe: true, nextFsm: "LISTEN", isError: true, flushedBuffer: true, truncatedMs: 620, outcome: "false_barge_in" };
+        return {
+          mode: "cascaded",
+          cafe: true,
+          nextFsm: currentFsm !== undefined ? "ROLLBACK" : "LISTEN",
+          isError: true,
+          flushedBuffer: true,
+          truncatedMs: 620,
+          outcome: "false_barge_in"
+        };
       }
       return { mode: "duplex", cafe: true, nextFsm: "DUAL", isError: false, flushedBuffer: false, truncatedMs: 0, outcome: "backchannel_continue" };
     }
-    return { mode: isCascaded ? "cascaded" : "duplex", cafe: false, nextFsm: "LISTEN", isError: false, flushedBuffer: true, truncatedMs: 0, outcome: "true_barge_in" };
+    return {
+      mode: isCascaded ? "cascaded" : "duplex",
+      cafe: false,
+      nextFsm: currentFsm !== undefined ? "ROLLBACK" : "LISTEN",
+      isError: false,
+      flushedBuffer: true,
+      truncatedMs: 0,
+      outcome: "true_barge_in"
+    };
   }
 
   return { HUMAN_TURN_GAP_MS, BEEP_GAIN, CASCADED_STAGES, DUPLEX_STAGES, computePipeline, simulateBargeIn };
@@ -179,48 +288,113 @@ const Lab4 = (function () {
     return "zh";
   }
 
-  let state = { mode: "cascaded", cafe: false, lang: detectInitialLang(), fsm: "IDLE", timers: [], logs: [] };
+  let state = {
+    mode: "cascaded",
+    cafe: false,
+    vadMs: 300,
+    netMs: 80,
+    lang: detectInitialLang(),
+    fsm: "IDLE",
+    fsmTone: "active",
+    timers: [],
+    animTimer: null,
+    turnStartWall: 0,
+    turnActive: false,
+    playheadMs: 0,
+    speakStartMs: null,
+    bargeEvent: null, // { tMs, outcome }
+    logs: []
+  };
 
   const I18N = {
     zh: {
       pageTitle: "Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室",
       navLabel: "课程导航",
+      guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backQuick: "15 分钟入门前哨",
       backCh9: "第 9 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 04",
       title: "为什么 1 秒延迟会毁掉自然对话？",
-      intro: "人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，触发一轮对话并尝试中途点击“立即打断”，对比两种架构的等待瀑布与五态机反应。",
+      intro: "人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，点“发送提问”看实时时间线播放头推进，待助手进入 SPEAK 发声后再点击“立即打断 / 回馈词”，直观对比五态机与回滚行为。",
+      guideTitle: "🧭 3 步引导探索（亲眼看见 1 秒冷场与咖啡馆误打断）",
+      g1h: "① 点这里（触发咖啡馆反例）",
+      g1p: "保持「级联管线」，勾选「咖啡馆反例」，点「▶ 发送一轮用户提问」看播放头熬过 1150 ms，进 SPEAK 后点「✋ 打断」——看它把“嗯”误判成硬打断丢掉 620 ms！",
+      g2h: "② 拖这里（改瓶颈滑块并切模式）",
+      g2p: "拖动「VAD 静音等待」与「网络 RTT」滑块发现串行级联难破 500 ms；再切到「原生全双工 (320 ms)」重跑，看 DUAL 态吸收“嗯/对”！",
+      g3h: "③ 推广到大模型（为什么这样做）",
+      g3p: "Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 9～10 章）。",
       step1: "01 / 选择语音智能体架构并模拟对话",
       mCas: "级联管线 (1150 ms)",
       mDup: "原生全双工 (320 ms)",
+      lblVad: "VAD 静音等待",
+      hintVad: "仅级联管线需要静音超时；拖动不中断当前仿真。",
+      hintVadBypass: "原生全双工由 80 ms 因果 Codec 替代静音 VAD，无需苦等停顿！",
+      lblNet: "网络往返 RTT",
+      hintNet: "弱网环境下两套架构都会增加 RTT 传输耗时。",
       volWarn: "🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。",
       runTurn: "▶ 发送一轮用户提问",
       bargeIn: "✋ 立即打断 / 回馈词",
       resetBtn: "↺ 重置",
       cafeLabel: "关键反例：咖啡馆噪声 + 用户说“嗯/对”回馈词（非真实打断）",
-      step2: "02 / 全双工五态机与当前总延迟",
-      step3: "03 / 实时事件时间线与打断回滚追踪"
+      step2: "02 / 全双工状态机与端到端延迟瀑布",
+      v2vGloss: "人话：V2V（端到端语音延迟）= 你说完到听见 AI 第一个字的等待；人类停顿约 200 ms，超过 800 ms 就会明显冷场尴尬。",
+      step3: "03 / 实时双轨可视化时间线播放头与打断回滚日志",
+      tlCap: "实时同步播放头（用户语音 / 内部管线与状态 / 助手发声与回滚）"
     },
     en: {
       pageTitle: "Lab 4 · Full-Duplex Barge-In, Backchannels & V2V Latency Lab",
       navLabel: "Course navigation",
+      guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backQuick: "15-Min Quickstart",
       backCh9: "Chapter 9 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 04",
       title: "Why Does a 1-Second Latency Break Natural Conversation?",
-      intro: "Human face-to-face turn gaps average ~200 ms. Toggle Cascaded vs. Native Full-Duplex, start a turn, and trigger a mid-utterance barge-in to watch latency stages and the 5-state duplex FSM.",
+      intro: "Human face-to-face turn gaps average ~200 ms. Toggle Cascaded vs. Native Full-Duplex, click Send to watch the live timeline playhead advance, and trigger Barge-In / Backchannel once SPEAK starts to compare FSM & rollback behavior.",
+      guideTitle: "🧭 3-Step Guided Discovery (Watch 1 s Dead Air & Café False Barge-In)",
+      g1h: "① Click Here (Trigger Café Counterexample)",
+      g1p: "Keep Cascaded, check Café backchannel, click Send to watch the playhead crawl across 1150 ms, then click Barge-In during SPEAK to see a false halt drop 620 ms!",
+      g2h: "② Drag Bottlenecks & Switch Mode",
+      g2p: "Drag VAD Wait & Network RTT sliders to see why serial pipelines struggle below 500 ms; then switch to Native Full-Duplex (320 ms) and watch DUAL absorb 'uh-huh'!",
+      g3h: "③ Scale to Real Models (Why Systems Do This)",
+      g3p: "Moshi, MiniCPM-o, and Qwen-Omni listen while speaking in DUAL, triggering precise KV ROLLBACK only on real interruptions to prevent phantom memory (Ch 9-10).",
       step1: "01 / Pick Voice Agent Mode & Simulate Turn",
       mCas: "Cascaded (1150 ms)",
       mDup: "Native Full-Duplex (320 ms)",
+      lblVad: "Acoustic VAD Wait",
+      hintVad: "Used by Cascaded endpointing; dragging never interrupts playback.",
+      hintVadBypass: "Native Full-Duplex uses 80 ms causal codec frames instead of silence VAD!",
+      lblNet: "Network RTT",
+      hintNet: "Network round-trip adds latency to both architectures.",
       volWarn: "🔊 Volume Safety Notice: Lower your volume first. Autoplay is disabled; clicking Send or Barge-In plays a brief fixed low-gain (0.06) WebAudio cue tone to mark first-packet onset.",
       runTurn: "▶ Send User Utterance",
       bargeIn: "✋ Barge-In / Backchannel",
       resetBtn: "↺ Reset",
       cafeLabel: "Key Counterexample: Café Noise + User Backchannel ('Uh-huh', non-interrupting)",
-      step2: "02 / 5-State Duplex FSM & Latency Breakdown",
-      step3: "03 / Live Event Timeline & Barge-In Context Rollback"
+      step2: "02 / Duplex State Machine & End-to-End Latency Waterfall",
+      v2vGloss: "Plain meaning: V2V = total wait from end of your sentence until the AI's first spoken sound (human gap ~200 ms; >800 ms feels awkward).",
+      step3: "03 / Live Synchronized Visual Timeline Playhead & Rollback Trace",
+      tlCap: "Live playhead (User Mic / Pipeline & FSM State / Assistant Speaker & Rollback)"
+    }
+  };
+
+  const FSM_GLOSS = {
+    zh: {
+      IDLE: "当前状态 IDLE（待机）：助手未在说话，请先点「▶ 发送一轮用户提问」启动对话。",
+      LISTEN: "当前状态 LISTEN（倾听）：用户刚说完，系统正在接收尾音并判断句末。",
+      WAIT: "当前状态 WAIT（等待首包）：管线正在串行或双流推理，此时用户耳朵里是一片沉默！",
+      SPEAK: "当前状态 SPEAK（正在播报）：首包已出声！现在可以点击「✋ 立即打断 / 回馈词」测试反应。",
+      DUAL: "当前状态 DUAL（边听边说）：全双工模型听见了用户的“嗯/对”，判定为非打断回馈词，平稳继续播报！",
+      ROLLBACK: "当前状态 ROLLBACK（截断回滚）：立即掐断扬声器并按已播毫秒回滚未播历史，防止大模型产生幻影记忆。"
+    },
+    en: {
+      IDLE: "State IDLE: assistant is silent. Click 'Send User Utterance' first before testing barge-in.",
+      LISTEN: "State LISTEN: capturing the end of the user's utterance.",
+      WAIT: "State WAIT: pipeline is computing the first audio packet—the user hears dead silence right now!",
+      SPEAK: "State SPEAK: first packet is playing! Click 'Barge-In / Backchannel' now to test interruption handling.",
+      DUAL: "State DUAL: full-duplex model hears user 'uh-huh' while speaking and continues smoothly without halting!",
+      ROLLBACK: "State ROLLBACK: speaker halted immediately and unplayed tokens truncated from history to prevent phantom context."
     }
   };
 
@@ -235,34 +409,49 @@ const Lab4 = (function () {
       g.gain.value = Lab4.BEEP_GAIN;
       osc.connect(g); g.connect(ctx.destination);
       osc.start();
-      setTimeout(() => { osc.stop(); ctx.close(); }, ms);
+      setTimeout(() => { try { osc.stop(); ctx.close(); } catch (_) {} }, ms);
     } catch (_) {}
   }
 
   function clearTimers() {
     state.timers.forEach(clearTimeout);
     state.timers = [];
+    if (state.animTimer) { clearInterval(state.animTimer); state.animTimer = null; }
+    state.turnActive = false;
   }
 
-  function setFsm(name, isErr = false) {
+  function syncBargeButton() {
+    const btn = document.getElementById("bargeBtn");
+    if (!btn) return;
+    const canBarge = state.fsm === "SPEAK" || state.fsm === "DUAL";
+    btn.className = canBarge ? "barge" : "barge standby";
+    btn.setAttribute("aria-disabled", String(!canBarge));
+  }
+
+  function setFsm(name, tone = "active") {
     state.fsm = name;
+    state.fsmTone = tone;
     document.querySelectorAll(".fsm-pill").forEach(el => {
-      el.className = "fsm-pill" + (el.dataset.st === name ? (isErr ? " err" : " active") : "");
+      el.className = "fsm-pill" + (el.dataset.st === name ? (" " + tone) : "");
     });
+    const gEl = document.getElementById("fsmGloss");
+    if (gEl) gEl.textContent = FSM_GLOSS[state.lang][name] || "";
+    syncBargeButton();
+    drawTimeline();
   }
 
   function renderLog() {
     const el = document.getElementById("eventLog");
     if (state.logs.length === 0) {
-      const pipe = Lab4.computePipeline(state.mode);
+      const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
       const isZh = state.lang === "zh";
       const modeName = isZh
         ? (state.mode === "cascaded" ? "级联管线" : "原生全双工")
         : (state.mode === "cascaded" ? "Cascaded" : "Native Full-Duplex");
       el.className = "log is-ready";
       el.textContent = isZh
-        ? `就绪（${modeName}，端到端 ${pipe.totalMs} ms）：点击“▶ 发送一轮用户提问”运行对话仿真，或在发声途中点击“✋ 立即打断 / 回馈词”观察延迟、五态机与回滚日志。`
-        : `Ready (${modeName}, ${pipe.totalMs} ms V2V): click "▶ Send User Utterance" to run a turn simulation, or trigger "✋ Barge-In / Backchannel" mid-utterance to inspect latency, FSM transitions, and rollback logs.`;
+        ? `就绪（${modeName}，端到端 ${pipe.totalMs} ms）：点击“▶ 发送一轮用户提问”看播放头实时推进，进入 SPEAK 态后再点击“✋ 立即打断 / 回馈词”。`
+        : `Ready (${modeName}, ${pipe.totalMs} ms V2V): click "▶ Send User Utterance" to watch the live playhead advance, then click "✋ Barge-In / Backchannel" once SPEAK begins.`;
       return;
     }
     el.className = "log";
@@ -274,6 +463,206 @@ const Lab4 = (function () {
     renderLog();
   }
 
+  function drawTimeline() {
+    const canvas = document.getElementById("timelineCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
+    const tMin = -400, tMax = 2600;
+    const padL = 104, padR = 18, padT = 30, padB = 28;
+    const plotW = W - padL - padR;
+    const toX = t => padL + ((t - tMin) / (tMax - tMin)) * plotW;
+
+    // Update live playhead badge
+    const badge = document.getElementById("playheadBadge");
+    if (badge) {
+      const tShown = Math.max(0, Math.round(state.playheadMs));
+      badge.textContent = `t = ${tShown} ms · ${state.fsm}`;
+    }
+
+    // Track definitions
+    const tracks = [
+      { y: 42, h: 42, lbl: zh ? "用户麦克风" : "User Mic" },
+      { y: 100, h: 46, lbl: zh ? "内部流水线" : "Pipeline/FSM" },
+      { y: 162, h: 42, lbl: zh ? "助手扬声器" : "Assistant Out" }
+    ];
+
+    // Background track bands & vertical time ticks
+    tracks.forEach(tr => {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(padL, tr.y, plotW, tr.h);
+      ctx.strokeStyle = "#E0DAD0"; ctx.lineWidth = 1;
+      ctx.strokeRect(padL, tr.y, plotW, tr.h);
+      ctx.fillStyle = "#1C1E21"; ctx.font = "11.5px sans-serif";
+      ctx.fillText(tr.lbl, 10, tr.y + tr.h / 2 + 4);
+    });
+
+    // Time gridlines every 500 ms + t=0 EOT line
+    for (let t = 0; t <= 2500; t += 500) {
+      const x = toX(t);
+      ctx.strokeStyle = t === 0 ? "#262A30" : "#EAE4DA";
+      ctx.lineWidth = t === 0 ? 1.4 : 1;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+      ctx.fillText(`${t}ms`, x - 12, H - 9);
+    }
+    ctx.fillStyle = "#4E5968"; ctx.font = "10px sans-serif";
+    ctx.fillText(zh ? "句末 t=0" : "EOT t=0", toX(0) - 22, 18);
+
+    // 200 ms human natural turn-gap benchmark line
+    const x200 = toX(200);
+    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x200, padT); ctx.lineTo(x200, H - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#237263"; ctx.font = "10px sans-serif";
+    ctx.fillText(zh ? "200ms 人类停顿" : "200ms Human Gap", x200 + 4, 18);
+
+    // Track 1: User initial utterance [-380, 0]
+    const ux0 = toX(-380), ux1 = toX(0);
+    ctx.fillStyle = "#D9E6F2"; ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 1.1;
+    ctx.fillRect(ux0, tracks[0].y + 6, ux1 - ux0, tracks[0].h - 12);
+    ctx.strokeRect(ux0, tracks[0].y + 6, ux1 - ux0, tracks[0].h - 12);
+    ctx.fillStyle = "#1F5A92"; ctx.font = "10.5px sans-serif";
+    ctx.fillText(zh ? "用户提问" : "User Ask", ux0 + 12, tracks[0].y + 25);
+
+    // Track 2: Pipeline stages starting at t=0
+    let cursor = 0;
+    pipe.stages.forEach(st => {
+      const sx0 = toX(cursor);
+      const sx1 = toX(cursor + st.v);
+      const sw = Math.max(2, sx1 - sx0);
+      ctx.fillStyle = st.c;
+      ctx.fillRect(sx0, tracks[1].y + 7, sw, tracks[1].h - 14);
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 0.8;
+      ctx.strokeRect(sx0, tracks[1].y + 7, sw, tracks[1].h - 14);
+      if (sw >= 36) {
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "9.5px monospace";
+        const tag = `${st.id.toUpperCase()}`;
+        ctx.fillText(tag, sx0 + 4, tracks[1].y + 26);
+      }
+      cursor += st.v;
+    });
+
+    // Dead-air bracket label above Track 3 during [0, totalMs]
+    const xSpeak = toX(pipe.totalMs);
+    ctx.fillStyle = state.mode === "cascaded" ? "rgba(184,74,46,0.08)" : "rgba(35,114,99,0.08)";
+    ctx.fillRect(toX(0), tracks[2].y + 4, xSpeak - toX(0), tracks[2].h - 8);
+    ctx.fillStyle = state.mode === "cascaded" ? "#B84A2E" : "#237263";
+    ctx.font = "10px monospace";
+    const waitLbl = zh ? `静默等待 ${pipe.totalMs}ms` : `Wait ${pipe.totalMs}ms`;
+    if (xSpeak - toX(0) >= 68) {
+      ctx.fillText(waitLbl, toX(0) + 8, tracks[2].y + 25);
+    }
+
+    // Track 2 & Track 3: SPEAK region [totalMs, endSpeak]
+    const be = state.bargeEvent;
+    const speakEndT = (be && (be.outcome === "false_barge_in" || be.outcome === "true_barge_in"))
+      ? be.tMs
+      : 2520;
+    const visibleSpeakEnd = state.fsm === "IDLE"
+      ? pipe.totalMs
+      : Math.min(speakEndT, Math.max(pipe.totalMs, state.playheadMs));
+
+    // Planned assistant speech ghost envelope
+    const xEndGhost = toX(2520);
+    ctx.fillStyle = "rgba(35, 114, 99, 0.08)";
+    ctx.fillRect(xSpeak, tracks[2].y + 6, xEndGhost - xSpeak, tracks[2].h - 12);
+
+    // Active SPEAK / DUAL ribbon on Track 2
+    if (visibleSpeakEnd > pipe.totalMs) {
+      const xVis = toX(visibleSpeakEnd);
+      const isDual = be && be.outcome === "backchannel_continue";
+      ctx.fillStyle = isDual ? "#237263" : "#2D8272";
+      ctx.fillRect(xSpeak, tracks[1].y + 7, xVis - xSpeak, tracks[1].h - 14);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "10.5px monospace";
+      if (xVis - xSpeak >= 46) {
+        ctx.fillText(isDual ? "SPEAK -> DUAL" : "SPEAK", xSpeak + 6, tracks[1].y + 26);
+      }
+
+      // Synthesized visual speech waveform bars on Track 3
+      ctx.fillStyle = "#237263";
+      for (let t = pipe.totalMs + 15; t < visibleSpeakEnd; t += 24) {
+        const amp = 6 + 9 * Math.abs(Math.sin(t * 0.025) * Math.cos(t * 0.011));
+        const bx = toX(t);
+        ctx.fillRect(bx, tracks[2].y + tracks[2].h / 2 - amp, 3.2, amp * 2);
+      }
+    }
+
+    // Barge-in / Backchannel overlay on Track 1, 2, 3
+    if (be) {
+      const bx = toX(be.tMs);
+      const bW = toX(be.tMs + 280) - bx;
+      // Track 1: User speech trigger bubble
+      const isBack = state.cafe;
+      ctx.fillStyle = isBack ? "#FBF0D9" : "#FBEAE5";
+      ctx.strokeStyle = isBack ? "#B88428" : "#B84A2E";
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(bx, tracks[0].y + 6, bW, tracks[0].h - 12);
+      ctx.strokeRect(bx, tracks[0].y + 6, bW, tracks[0].h - 12);
+      ctx.fillStyle = isBack ? "#7A5512" : "#9E361B";
+      ctx.font = "10.5px sans-serif";
+      ctx.fillText(isBack ? (zh ? "回馈词“嗯”" : "Backchannel") : (zh ? "打断“等等!”" : "Barge 'Wait!'"), bx + 5, tracks[0].y + 25);
+
+      if (be.outcome === "false_barge_in") {
+        // Track 2 & 3: Red false rollback + 620 ms dropped zone
+        const dropW = Math.min(toX(2550) - bx, toX(be.tMs + 620) - bx);
+        ctx.fillStyle = "rgba(184, 74, 46, 0.22)";
+        ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+        ctx.fillRect(bx, tracks[2].y + 6, dropW, tracks[2].h - 12);
+        ctx.strokeRect(bx, tracks[2].y + 6, dropW, tracks[2].h - 12);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#9E361B"; ctx.font = "10.5px sans-serif";
+        ctx.fillText(zh ? "✕ 误杀 620ms 缓冲" : "X 620ms Dropped", bx + 6, tracks[2].y + 25);
+        ctx.fillStyle = "#B84A2E";
+        ctx.fillRect(bx, tracks[1].y + 7, Math.max(88, dropW * 0.65), tracks[1].h - 14);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
+        ctx.fillText("ROLLBACK (ERR)", bx + 5, tracks[1].y + 26);
+      } else if (be.outcome === "backchannel_continue") {
+        // Track 2: Green DUAL highlight box
+        ctx.fillStyle = "rgba(35, 114, 99, 0.18)";
+        ctx.strokeStyle = "#237263"; ctx.lineWidth = 1.4;
+        ctx.fillRect(bx, tracks[2].y + 5, Math.min(toX(2550) - bx, 170), tracks[2].h - 10);
+        ctx.strokeRect(bx, tracks[2].y + 5, Math.min(toX(2550) - bx, 170), tracks[2].h - 10);
+        ctx.fillStyle = "#184F45"; ctx.font = "10px sans-serif";
+        ctx.fillText(zh ? "DUAL: 平稳续播" : "DUAL: Continue", bx + 6, tracks[2].y + 18);
+      } else if (be.outcome === "true_barge_in") {
+        // Track 2 & 3: Intentional amber/blue ROLLBACK of unplayed KV
+        const rbW = Math.min(toX(2550) - bx, 180);
+        ctx.fillStyle = "#B88428";
+        ctx.fillRect(bx, tracks[1].y + 7, Math.max(92, rbW * 0.7), tracks[1].h - 14);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "10px monospace";
+        ctx.fillText("ROLLBACK (KV)", bx + 6, tracks[1].y + 26);
+        ctx.fillStyle = "rgba(184, 132, 40, 0.16)";
+        ctx.strokeStyle = "#B88428"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+        ctx.fillRect(bx, tracks[2].y + 6, rbW, tracks[2].h - 12);
+        ctx.strokeRect(bx, tracks[2].y + 6, rbW, tracks[2].h - 12);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#7A5512"; ctx.font = "10px sans-serif";
+        ctx.fillText(zh ? "截断未播文本历史" : "Truncate unplayed KV", bx + 6, tracks[2].y + 25);
+      }
+    }
+
+    // Live vertical moving playhead needle!
+    const px = toX(Math.max(tMin, Math.min(tMax, state.playheadMs)));
+    ctx.strokeStyle = state.fsm === "ROLLBACK" ? "#B84A2E" : "#1F5A92";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(px, padT - 4); ctx.lineTo(px, H - padB + 2); ctx.stroke();
+    // Playhead top triangle cap
+    ctx.fillStyle = state.fsm === "ROLLBACK" ? "#B84A2E" : "#1F5A92";
+    ctx.beginPath();
+    ctx.moveTo(px, padT + 4);
+    ctx.lineTo(px - 5, padT - 5);
+    ctx.lineTo(px + 5, padT - 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function applyLang() {
     const isEn = state.lang === "en";
     const dict = I18N[state.lang];
@@ -281,6 +670,8 @@ const Lab4 = (function () {
     document.title = dict.pageTitle;
     const nav = document.getElementById("topNav");
     if (nav) nav.setAttribute("aria-label", dict.navLabel);
+    const guide = document.getElementById("guideCard");
+    if (guide) guide.setAttribute("aria-label", dict.guideAria);
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
@@ -292,6 +683,8 @@ const Lab4 = (function () {
     document.querySelectorAll("a[data-site-page]").forEach(a => {
       a.setAttribute("href", siteBase + a.dataset.sitePage);
     });
+    const gEl = document.getElementById("fsmGloss");
+    if (gEl) gEl.textContent = FSM_GLOSS[state.lang][state.fsm] || "";
     renderLog();
   }
 
@@ -302,9 +695,22 @@ const Lab4 = (function () {
     const totalBadge = document.getElementById("barTotalBadge");
     const box = document.getElementById("summaryBox");
     const zh = state.lang === "zh";
-    const pipe = Lab4.computePipeline(state.mode);
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
     const total = pipe.totalMs;
     const saved = pipe.cascadedTotalMs - total;
+
+    document.getElementById("vadVal").textContent = `${state.vadMs} ms`;
+    document.getElementById("netVal").textContent = `${state.netMs} ms`;
+    const vadHint = document.getElementById("vadHint");
+    if (vadHint) {
+      vadHint.textContent = state.mode === "duplex" ? I18N[state.lang].hintVadBypass : I18N[state.lang].hintVad;
+    }
+
+    // Update mode button labels dynamically so slider changes stay transparent
+    const casBtn = document.querySelector('button[data-mode="cascaded"]');
+    const dupBtn = document.querySelector('button[data-mode="duplex"]');
+    if (casBtn) casBtn.textContent = zh ? `级联管线 (${pipe.cascadedTotalMs} ms)` : `Cascaded (${pipe.cascadedTotalMs} ms)`;
+    if (dupBtn) dupBtn.textContent = zh ? `原生全双工 (${pipe.duplexTotalMs} ms)` : `Native Full-Duplex (${pipe.duplexTotalMs} ms)`;
 
     if (scaleLabel) {
       scaleLabel.textContent = zh
@@ -314,7 +720,7 @@ const Lab4 = (function () {
     if (totalBadge) {
       totalBadge.textContent = zh
         ? (saved > 0 ? `总计 ${total} ms · 省 ${saved} ms` : `总计 ${total} ms`)
-        : (saved > 0 ? `Total ${total} ms · −${saved} ms` : `Total ${total} ms`);
+        : (saved > 0 ? `Total ${total} ms · -${saved} ms` : `Total ${total} ms`);
     }
 
     bar.innerHTML = pipe.stages.map(p => {
@@ -345,7 +751,7 @@ const Lab4 = (function () {
       box.className = "note-box alert";
       box.textContent = zh
         ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 9～10 章）。`
-        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 9–10).`;
+        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 9-10).`;
     } else if (state.mode === "duplex") {
       box.className = "note-box";
       box.textContent = zh
@@ -358,47 +764,94 @@ const Lab4 = (function () {
         : `Total V2V: ${total} ms (~${pipe.ratioToHuman.toFixed(2)}x human ~200 ms gap). Serial VAD endpointing and ASR finalization dominate the critical path.`;
     }
     if (state.logs.length === 0) renderLog();
+    drawTimeline();
   }
 
   document.getElementById("runBtn").addEventListener("click", () => {
     clearTimers();
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
     state.logs = [];
+    state.bargeEvent = null;
+    state.playheadMs = 0;
+    state.speakStartMs = pipe.totalMs;
+    state.turnStartWall = Date.now();
+    state.turnActive = true;
     renderLog();
-    setFsm("LISTEN");
+    setFsm("LISTEN", "active");
     log("[t=0 ms] 用户结束提问，进入 LISTEN -> WAIT", "[t=0 ms] User finishes utterance: LISTEN -> WAIT");
+
+    // Start live moving playhead animation (user-initiated only, auto-stops at 2520 ms)
+    state.animTimer = setInterval(() => {
+      if (!state.turnActive) { clearInterval(state.animTimer); state.animTimer = null; return; }
+      const elapsed = Date.now() - state.turnStartWall;
+      state.playheadMs = Math.min(2520, elapsed);
+      drawTimeline();
+      if (state.playheadMs >= 2520) {
+        clearInterval(state.animTimer);
+        state.animTimer = null;
+        state.turnActive = false;
+      }
+    }, 35);
+
     if (state.mode === "cascaded") {
-      state.timers.push(setTimeout(() => { setFsm("WAIT"); log("[t=300 ms] 声学 VAD 静音超时确认句末", "[t=300 ms] VAD silence timeout confirms EOT"); }, 300));
-      state.timers.push(setTimeout(() => { log("[t=500 ms] 流式 ASR 定稿完成 -> 发送文本至 LLM", "[t=500 ms] Streaming ASR finalized -> dispatch to LLM"); }, 500));
-      state.timers.push(setTimeout(() => { log("[t=850 ms] LLM 首词到达 (TTFT) -> 切句送入 TTS", "[t=850 ms] LLM TTFT -> chunked to TTS"); }, 850));
-      state.timers.push(setTimeout(() => { setFsm("SPEAK"); beep(520, 120); log("[t=1150 ms] 扬声器播放首包语音 (TTFA=1150 ms) — 可尝试点击打断", "[t=1150 ms] First audio packet played (V2V=1150 ms) — try barge-in"); }, 1150));
+      const tVad = state.vadMs;
+      const tAsr = tVad + 200;
+      const tLlm = tAsr + 350;
+      const tOut = pipe.totalMs;
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tVad); setFsm("WAIT", "active"); log(`[t=${tVad} ms] 声学 VAD 静音超时确认句末`, `[t=${tVad} ms] VAD silence timeout confirms EOT`); }, tVad));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tAsr); drawTimeline(); log(`[t=${tAsr} ms] 流式 ASR 定稿完成 -> 发送文本至 LLM`, `[t=${tAsr} ms] Streaming ASR finalized -> dispatch to LLM`); }, tAsr));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tLlm); drawTimeline(); log(`[t=${tLlm} ms] LLM 首词到达 (TTFT) -> 切句送入 TTS`, `[t=${tLlm} ms] LLM TTFT -> chunked to TTS`); }, tLlm));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut + 220); setFsm("SPEAK", "active"); beep(520, 120); log(`[t=${tOut} ms] 扬声器播放首包语音 (TTFA=${tOut} ms) — 现在可点击“✋ 立即打断 / 回馈词”`, `[t=${tOut} ms] First audio packet played (V2V=${tOut} ms) — click Barge-In now`); }, tOut));
     } else {
-      state.timers.push(setTimeout(() => { setFsm("WAIT"); log("[t=80 ms] 12.5 Hz 因果 Codec 首帧编码完成", "[t=80 ms] 12.5 Hz causal codec frame ready"); }, 80));
-      state.timers.push(setTimeout(() => { log("[t=180 ms] 双流主干预测轮次转换并输出首组音频 token", "[t=180 ms] Dual-stream backbone predicts turn yield & emits audio tokens"); }, 180));
-      state.timers.push(setTimeout(() => { setFsm("SPEAK"); beep(660, 120); log("[t=320 ms] 因果声码器首包发声 (V2V=320 ms) — 接近人类自然停顿", "[t=320 ms] Causal vocoder plays first packet (V2V=320 ms)"); }, 320));
+      const tCodec = 80;
+      const tDual = 180;
+      const tOut = pipe.totalMs;
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tCodec); setFsm("WAIT", "active"); log(`[t=${tCodec} ms] 12.5 Hz 因果 Codec 首帧编码完成`, `[t=${tCodec} ms] 12.5 Hz causal codec frame ready`); }, tCodec));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tDual); drawTimeline(); log(`[t=${tDual} ms] 双流主干预测轮次转换并输出首组音频 token`, `[t=${tDual} ms] Dual-stream backbone predicts turn yield & emits audio tokens`); }, tDual));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut + 220); setFsm("SPEAK", "active"); beep(660, 120); log(`[t=${tOut} ms] 因果声码器首包发声 (V2V=${tOut} ms) — 接近人类自然停顿，现在可测试打断`, `[t=${tOut} ms] Causal vocoder plays first packet (V2V=${tOut} ms) — try Barge-In now`); }, tOut));
     }
   });
 
   document.getElementById("bargeBtn").addEventListener("click", () => {
-    clearTimers();
-    const res = Lab4.simulateBargeIn(state.mode, state.cafe);
-    setFsm(res.nextFsm, res.isError);
+    // Fix IDLE false barge-in bug: ONLY transition to ROLLBACK / DUAL when assistant is actually speaking!
+    const res = Lab4.simulateBargeIn(state.mode, state.cafe, state.fsm);
+    if (res.outcome === "not_speaking") {
+      log(
+        `[状态保护 · 当前 ${state.fsm}] 助手尚未进入 SPEAK 播报状态，不触发误打断或回滚！请先点击“▶ 发送一轮用户提问”，待进入 SPEAK 态后再点打断。`,
+        `[State Guard · ${state.fsm}] Assistant is not in SPEAK yet—no false barge-in or rollback triggered. Click "▶ Send User Utterance" first, then trigger barge-in once SPEAK begins.`
+      );
+      drawTimeline();
+      return;
+    }
+
+    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
+    const eventT = Math.min(2200, Math.max(pipe.totalMs + 180, Math.round(state.playheadMs)));
+    state.bargeEvent = { tMs: eventT, outcome: res.outcome };
+
     if (res.outcome === "false_barge_in") {
+      clearTimers();
+      state.playheadMs = eventT;
+      setFsm("ROLLBACK", "err");
       beep(240, 160);
       log(
-        "[反例触发] 用户仅轻声附和“嗯”，但纯声学 VAD 误判为打断！已粗暴清空 TTS 缓冲并截断 620 ms 未播历史。",
-        "[Counterexample] User only said 'uh-huh', yet acoustic VAD triggered a false barge-in, flushing TTS buffer and dropping 620 ms!"
+        `[t=${eventT} ms · 反例触发] 用户仅轻声附和“嗯”，但纯声学 VAD 误判为打断 -> ROLLBACK！粗暴清空 TTS 缓冲并截断 620 ms 未播历史。`,
+        `[t=${eventT} ms · Counterexample] User only said 'uh-huh', yet acoustic VAD triggered a false ROLLBACK—flushing TTS buffer and dropping 620 ms!`
       );
     } else if (res.outcome === "backchannel_continue") {
+      setFsm("DUAL", "active");
       beep(740, 90);
       log(
-        "[全双工处理] 进入 DUAL 态：双流语义判定“嗯”为非打断回馈词，继续平稳播报不丢上下文。",
-        "[Full-Duplex] Entered DUAL state: recognized 'uh-huh' as a non-interrupting backchannel and continued smoothly."
+        `[t=${eventT} ms · 全双工处理] 进入 DUAL 态：双流语义判定“嗯”为非打断回馈词，不回滚、不卡壳，继续平稳播报。`,
+        `[t=${eventT} ms · Full-Duplex] Entered DUAL state: recognized 'uh-huh' as a non-interrupting backchannel and continued smoothly.`
       );
     } else {
+      clearTimers();
+      state.playheadMs = eventT;
+      setFsm("ROLLBACK", "warn");
       beep(390, 110);
       log(
-        "[真实打断] 立即停止扬声器播放，并按实际已播毫秒数执行 conversation.item.truncate 回滚未播文本，防止大模型产生幻影记忆。",
-        "[True Barge-In] Stopped playback and truncated unplayed assistant tokens from history to prevent phantom context."
+        `[t=${eventT} ms · 真实打断 -> ROLLBACK] 立即停止扬声器，并按实际已播毫秒执行截断回滚（truncate），删去未说出口的草稿文本，防止大模型产生幻影记忆。`,
+        `[t=${eventT} ms · True Barge-In -> ROLLBACK] Halted playback immediately and truncated unplayed assistant tokens from KV history to prevent phantom context.`
       );
     }
   });
@@ -406,7 +859,9 @@ const Lab4 = (function () {
   document.getElementById("resetBtn").addEventListener("click", () => {
     clearTimers();
     state.logs = [];
-    setFsm("IDLE");
+    state.bargeEvent = null;
+    state.playheadMs = 0;
+    setFsm("IDLE", "active");
     renderLog();
   });
 
@@ -415,12 +870,25 @@ const Lab4 = (function () {
       clearTimers();
       state.mode = btn.dataset.mode;
       state.logs = [];
-      setFsm("IDLE");
+      state.bargeEvent = null;
+      state.playheadMs = 0;
+      setFsm("IDLE", "active");
       document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       renderStatic();
       renderLog();
     });
   });
+
+  // Non-killing bottleneck sliders: adjust parameters smoothly without throwing errors or halting active state!
+  document.getElementById("vadRange").addEventListener("input", e => {
+    state.vadMs = Number(e.target.value);
+    renderStatic();
+  });
+  document.getElementById("netRange").addEventListener("input", e => {
+    state.netMs = Number(e.target.value);
+    renderStatic();
+  });
+
   document.getElementById("cafeToggle").addEventListener("change", e => { state.cafe = e.target.checked; renderStatic(); });
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
@@ -433,6 +901,7 @@ const Lab4 = (function () {
     renderStatic();
   });
   applyLang();
+  setFsm("IDLE", "active");
   renderStatic();
 })();
 </script>

@@ -1,9 +1,18 @@
 """Chapter 12 pure-NumPy core: uniform symmetric/asymmetric INT8/INT4 quantization,
 per-tensor vs. per-channel SQNR, second-order Hessian sensitivity & bit allocation,
-and the Three-Subsystem Heterogeneous Quantization Law simulator:
-  1) LLM backbone lexical-vs-paralinguistic gap ("Lexical Blindspot", arXiv:2609.26823)
-  2) Audio encoder W4A8 vs. W4A4 noisy-speech / fricative degradation (2203.15952, 2511.08093)
-  3) Neural codec/vocoder full-INT4 Snake/upsampling cliff vs. inner-INT8 + tail-FP32 (T-Mimi, 2601.20094)
+and the Three-Subsystem Heterogeneous Quantization Law simulators.
+
+Textbook anchors: Chapter 12 (§12.3.1–§12.3.4), Equations (12-9)–(12-13).
+
+Epistemic scope:
+  - [Exact Algorithm]: Symmetric & asymmetric uniform quantization (Eq. 12-9, 12-10),
+    per-tensor vs. per-channel SQNR & SI-SDR (Eq. 12-11), diagonal second-order Hessian
+    sensitivity & exact DP mixed-precision knapsack allocator (Eq. 12-12), and BigVGAN
+    periodic Snake activation (Eq. 12-13).
+  - [Mechanistic Toy]: Three-Subsystem Heterogeneous Quantization simulators —
+    1) LLM backbone lexical-vs-paralinguistic subspace gap ("Lexical Blindspot", arXiv:2609.26823)
+    2) Audio encoder 32-band orthonormal DCT-II W4A8 vs. W4A4 noisy-fricative proxy
+    3) 2-channel polyphase + Snake vocoder full-INT4 metallic buzz cliff vs. T-Mimi mixed precision.
 """
 from __future__ import annotations
 
@@ -18,7 +27,7 @@ from codes.chapters.ch00.core.math_foundations import pcm_sqnr_db
 # ---------------------------------------------------------------------------
 
 def compute_sqnr_db(ref: np.ndarray, approx: np.ndarray) -> float:
-    """Signal-to-Quantization-Noise Ratio in dB: 10 log10(sum(ref^2) / sum((ref - approx)^2))."""
+    """[Exact Algorithm] Signal-to-Quantization-Noise Ratio in dB (Ch. 12 §12.3.1, Eq. 12-11)."""
     r = np.asarray(ref, dtype=np.float64)
     a = np.asarray(approx, dtype=np.float64)
     if r.shape != a.shape:
@@ -33,7 +42,7 @@ def compute_sqnr_db(ref: np.ndarray, approx: np.ndarray) -> float:
 
 
 def compute_si_sdr_db(ref: np.ndarray, est: np.ndarray) -> float:
-    """Scale-Invariant Signal-to-Distortion Ratio (SI-SDR) in dB."""
+    """[Exact Algorithm] Scale-Invariant Signal-to-Distortion Ratio (SI-SDR) in dB (Ch. 12 §12.3.3–§12.3.4)."""
     r = np.asarray(ref, dtype=np.float64).ravel()
     e = np.asarray(est, dtype=np.float64).ravel()
     if r.shape != e.shape or r.size == 0:
@@ -60,7 +69,7 @@ def high_freq_buzz_ratio_db(
     sample_rate: int = 16000,
     cutoff_hz: float = 3500.0,
 ) -> float:
-    """High-frequency error-to-reference energy ratio above cutoff_hz (dB; lower is cleaner)."""
+    """[Exact Algorithm] High-frequency error-to-reference energy ratio above cutoff_hz in dB (Ch. 12 §12.3.3–§12.3.4)."""
     r = np.asarray(ref, dtype=np.float64).ravel()
     e = np.asarray(est, dtype=np.float64).ravel()
     if r.shape != e.shape or r.size < 16:
@@ -80,7 +89,7 @@ def uniform_quantize_symmetric(
     *,
     axis: int | None = None,
 ) -> dict[str, np.ndarray | float]:
-    """Symmetric signed uniform quantization onto [-q_max, +q_max] with q_max = 2^(B-1) - 1.
+    """[Exact Algorithm] Symmetric signed uniform quantization onto [-q_max, +q_max] (Ch. 12 §12.3.1, Eq. 12-9 & 12-11).
 
     When `axis` is None, uses per-tensor scaling; when `axis` is set (e.g., axis=0 for
     output channels of shape (C_out, C_in)), computes one scale per slice along `axis`.
@@ -119,7 +128,11 @@ def uniform_quantize_asymmetric(
     *,
     axis: int | None = None,
 ) -> dict[str, np.ndarray | float]:
-    """Asymmetric unsigned affine quantization onto [0, 2^B - 1] with zero-point z_p."""
+    """[Exact Algorithm] Asymmetric unsigned affine quantization onto [0, 2^B - 1] with zero-point z_p (Ch. 12 §12.3.1, Eq. 12-10).
+
+    Why asymmetric rescues ReLU activations: signed symmetric quantization wastes half its integer
+    bins on empty negative values; shifting by `z_p` recovers ~1 full bit (+6 dB SQNR).
+    """
     if not isinstance(bits, int) or bits < 2 or bits > 16:
         raise ValueError("bits must be an integer in [2, 16]")
     arr = np.asarray(x, dtype=np.float64)
@@ -156,7 +169,7 @@ def per_tensor_vs_per_channel_sqnr(
     weights: np.ndarray,
     bits: int = 4,
 ) -> dict[str, float]:
-    """Compare per-tensor vs. per-channel symmetric SQNR on a 2D weight matrix (C_out, C_in)."""
+    """[Exact Algorithm] Compare per-tensor vs. per-channel symmetric SQNR on (C_out, C_in) (Ch. 12 §12.3.1, Eq. 12-9 & 12-11)."""
     w = np.asarray(weights, dtype=np.float64)
     if w.ndim != 2:
         raise ValueError("weights must be a 2D matrix (C_out, C_in)")
@@ -181,7 +194,7 @@ def hessian_quantization_loss(
     hessian_diag: np.ndarray,
     bits: int,
 ) -> dict[str, float]:
-    """Diagonal second-order Taylor perturbation bound: dL ~ 0.5 * sum_j H_jj * (dw_j)^2."""
+    """[Exact Algorithm] Diagonal second-order Taylor perturbation bound dL ~ 0.5 sum_j H_jj dw_j^2 (Ch. 12 §12.3.1, Eq. 12-12)."""
     w = np.asarray(weights, dtype=np.float64).ravel()
     h = np.asarray(hessian_diag, dtype=np.float64).ravel()
     if w.shape != h.shape or np.any(h < 0.0):
@@ -202,7 +215,7 @@ def hessian_mixed_precision_allocator(
     avg_bit_budget: float,
     candidate_bits: tuple[int, ...] = (4, 8, 16),
 ) -> dict[str, object]:
-    """Exact dynamic-programming bit allocator minimizing total Hessian loss sum_l dL_l.
+    """[Exact Algorithm] Exact DP mixed-precision allocator minimizing total Hessian loss (Ch. 12 §12.3.1, Eq. 12-12).
 
     Solves the discrete multiple-choice knapsack problem over candidate bit-widths so
     high-curvature waveform-adjacent layers receive higher precision while low-curvature
@@ -260,7 +273,7 @@ def hessian_mixed_precision_allocator(
 # ---------------------------------------------------------------------------
 
 def snake_activation(x: np.ndarray, alpha: float = 4.0) -> np.ndarray:
-    """BigVGAN periodic Snake activation: x + (1 / alpha) * sin^2(alpha * x)."""
+    """[Exact Algorithm] BigVGAN periodic Snake activation x + (1/alpha) sin^2(alpha x) (Ch. 12 §12.3.4, Eq. 12-13)."""
     if alpha <= 0.0:
         raise ValueError("alpha must be strictly positive")
     arr = np.asarray(x, dtype=np.float64)
@@ -273,7 +286,8 @@ def simulate_llm_lexical_blindspot(
     n_samples: int = 400,
     seed: int = 1208,
 ) -> list[dict[str, float]]:
-    """Replicate the LLM Lexical Blindspot (arXiv:2609.26823):
+    """[Mechanistic Toy] Replicate the LLM Lexical Blindspot (arXiv:2609.26823; Ch. 12 §12.3.2).
+
     Discrete semantic/lexical classification sits on wide-margin directions that stay
     intact down to 6-bit (and survive well at 4-bit), whereas fine continuous prosody /
     emotion cues live in low-energy orthogonal subspaces that degrade rapidly at <=6-bit.
@@ -281,11 +295,11 @@ def simulate_llm_lexical_blindspot(
     rng = np.random.default_rng(seed)
     d = 32
     # 4 lexical classes (wide margin along dims 0..3) and 4 emotion classes (subtle prosody dims 4..7)
-    lex_labels = rng.integers(0, 4, size=n_samples)
-    emo_labels = rng.integers(0, 4, size=n_samples)
+    lex_labels = rng.integers(0, 4, size=n_samples)  # (N,)
+    emo_labels = rng.integers(0, 4, size=n_samples)  # (N,)
 
     # Hidden states: strong lexical projection (amp 2.4) + subtle prosodic projection (amp 0.36) + shared noise
-    h_base = rng.standard_normal((n_samples, d)) * 0.16
+    h_base = rng.standard_normal((n_samples, d)) * 0.16  # (N, D)
     for i in range(n_samples):
         h_base[i, lex_labels[i]] += 2.40
         h_base[i, 4 + emo_labels[i]] += 0.36
@@ -334,7 +348,7 @@ def simulate_encoder_w4a8_vs_w4a4(
     snr_db: float = 8.0,
     seed: int = 1209,
 ) -> dict[str, object]:
-    """Simulate Audio Encoder (Conformer/Whisper) W4A8 vs W4A4 quantization on noisy speech.
+    """[Mechanistic Toy] Audio Encoder (Conformer/Whisper) W4A8 vs. W4A4 noisy fricative degradation (Ch. 12 §12.3.3).
 
     Models an orthogonal filterbank/encoder block where activations carry high-crest-factor
     acoustic frames (vowels + high-frequency fricatives + noise):
@@ -342,7 +356,7 @@ def simulate_encoder_w4a8_vs_w4a4(
     - W4A4: 4-bit per-channel weights + 4-bit activations -> coarse 16-level activation floor
       wipes out weak high-frequency fricatives (4-7 kHz) and elevates spectral distortion.
     """
-    sig = np.asarray(signal, dtype=np.float64).ravel()
+    sig = np.asarray(signal, dtype=np.float64).ravel()  # (N,)
     rng = np.random.default_rng(seed)
 
     # Frame into overlapping 32-sample analysis windows (orthogonal DCT-like bank)
@@ -417,7 +431,7 @@ def simulate_vocoder_quant_cliff(
     bits_tail: int = 32,
     snake_alpha: float = 5.0,
 ) -> dict[str, object]:
-    """Simulate neural vocoder inner-layer vs. waveform-adjacent tail-layer quantization.
+    """[Mechanistic Toy] Neural vocoder inner-layer vs. waveform-adjacent tail quantization cliff (Ch. 12 §12.3.4, Eq. 12-13).
 
     Architecture mirrors a compact residual upsampling + Snake vocoder (T-Mimi / BigVGAN):
     - Inner latent projection (10 residual blocks compressed into a clean spectral-domain stage)
@@ -427,7 +441,7 @@ def simulate_vocoder_quant_cliff(
     preserves SI-SDR (>24 dB) with minimal HF buzz; pushing all layers to INT4 triggers
     checkerboard upsampling phase mismatch + Snake harmonic distortion + metallic buzz!
     """
-    ref = np.asarray(ref_wave, dtype=np.float64).ravel()
+    ref = np.asarray(ref_wave, dtype=np.float64).ravel()  # (N,)
     n = ref.size
     if n < 64:
         raise ValueError("ref_wave must contain at least 64 samples")

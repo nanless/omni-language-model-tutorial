@@ -26,7 +26,7 @@ This handbook assembles the standalone modules of Handbooks 01–06 into two shi
 
 | Hardware Tier | Typical Spec | Workshop 1 Scope | Workshop 2 Scope |
 | :--- | :--- | :--- | :--- |
-| **Tier 0 · CPU Dry-Run** | Laptop CPU (16 GiB RAM) | WebRTC + Silero + Smart-Turn ONNX + MCP + stereo QA (cloud API) | 500-clip curation, MinHash, 4-layer license audit, `sherpa-onnx`/`llama.cpp` |
+| **Tier 0 · CPU Dry-Run** | Laptop CPU (16 GiB RAM, zero API keys) | §2.3–§2.5 zero-API-key dry-run loop (rollback + mock async MCP + synthetic stereo QA) | §3.1–§3.3 zero-GPU dry runs for curation, MinHash, MER, Four Red Lines & license audit |
 | **Tier 1 · Single 24 GiB** | 1×RTX 4090 / L4 / A10G | Local ASR/TTS + full Workshop 1 loop | `Qwen2.5-Omni-7B` LoRA (`r=16`, BF16) or `Qwen3-ASR-1.7B` SFT & FP8 |
 | **Tier 2 · Multi-GPU** | 2×48 GiB L40S / 2×80 GiB H100 | Multi-stream load & dual-brain serving | `Qwen2.5-Omni-7B` / `Fun-Audio-Chat-8B` ZeRO-2/3 + `vLLM-Omni`/`SGLang-Omni` |
 
@@ -38,6 +38,15 @@ Hard release gates (any single failure blocks launch):
 ---
 
 ## 2. Workshop 1: Sub-400 ms Full-Duplex WebRTC Voice Agent with MCP
+
+> **Workshop 1 Pre-Flight & Expected PASS Output**
+>
+> - **Tier 0 Zero-Cost Dry Run (Recommended First Step, `< 1 min`)**: No cloud API keys needed—run §2.3 `phantom_rollback.py`, §2.4 stereo forensics, and §2.5 `tier0_ws1_dry_run.py` directly inside the root `.venv`.
+> - **Tier 1/2 Live WebRTC Call Pre-Flight**: Install §2.1 dependencies in an isolated `uv` venv, populate `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*` in `.env`, start the local MCP server in Terminal 1 (`http://127.0.0.1:8765/mcp`), then run §2.2 `voice_agent_mcp.py` in Terminal 2.
+> - **Expected PASS Outputs (Verified Tier-0 Baselines)**:
+>   - §2.3 rollback payload: `generation_id = 1`, `truncate_event.audio_end_ms = 900`, `trimmed_assistant_turn` includes `"[interrupted at 900 ms]"`;
+>   - §2.4 stereo forensics: `v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`, `barge_stop_p95_ms = 160.0`, `backchannel_fir = 0.0`, `erle_db = 29.92`, `cache_hit_ratio = 0.88`, `passed = true`;
+>   - §2.5 dry-run harness: `fillers_emitted = ["Checking now."]`, `stale_mcp_result.status = "superseded"`, `fresh_mcp_result.status = "ok"`, `dry_run_passed = true`.
 
 This workshop uses a 100% permissive commercial stack: `Pipecat` (BSD-2-Clause), `Silero VAD v5` (MIT), `Smart-Turn v3` (BSD-2-Clause, 8 MB CPU ONNX), and `mcp` (MIT). Teams operating LiveKit SFU/SIP can swap to `livekit-agents` per [HB-04](04_serving_edge_and_voice_agents.md) §7.1, noting that `livekit/turn-detector` weights are restricted to LiveKit Agents.
 
@@ -60,12 +69,14 @@ MCP_SERVER_URL=http://127.0.0.1:8765/mcp
 EOF
 ```
 
-### 2.2 Full-Duplex Pipeline & Non-Blocking Remote MCP Calling (`[C-Isolated GPU Recipe]`)
+### 2.2 Full-Duplex Pipeline, Wired Rollback & Non-Blocking MCP (`[C-Isolated GPU Recipe]`)
 
-External APIs often take 1–4 s. Below, `voice_agent_mcp.py` joins WebRTC, `Silero VAD v5`, `Smart-Turn v3`, and async Remote MCP: slow calls emit a `350 ms` filler and `3.0 s` heartbeat, `GenerationFence` (`Gander`, `arXiv:2609.08977`) drops stale results on barge-in, and the frozen prompt guards prefix caching.
+External APIs often take 1–4 s. Below, `voice_agent_mcp.py` wires WebRTC, `Silero VAD v5`, `Smart-Turn v3`, §2.3's `PhantomRollbackController`, and async Remote MCP.
+
+Slow calls emit a `350 ms` filler and `3.0 s` heartbeat; on barge-in, `GenerationFence` (`Gander`, `arXiv:2609.08977`) drops stale callbacks while `PhantomRollbackController` trims unspoken text at `played_ms`.
 
 ```python
-"""Workshop 1: Sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP."""
+"""Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback & non-blocking MCP."""
 from __future__ import annotations
 
 import asyncio
@@ -76,6 +87,7 @@ from typing import Any
 from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
@@ -102,6 +114,8 @@ STATIC_PROMPT = "Concise bilingual voice assistant. Reply in 1-2 spoken sentence
 
 @dataclass
 class GenerationFence:
+    """Monotonic epoch guard inspired by Gander (arXiv:2609.08977)."""
+
     gen: int = 0
 
     def bump(self) -> int:
@@ -110,58 +124,110 @@ class GenerationFence:
 
 
 class NonBlockingMCPBridge:
-    def __init__(self, url: str, fence: GenerationFence) -> None:
-        self.url, self.fence, self.task = url, fence, None
+    """Dispatches Remote MCP calls with spoken heartbeats and barge-in rollback fencing."""
 
-    def on_user_barge_in(self, played_ms: int | None = None) -> int:
-        # Advance fence on verified barge-in (paired with client conversation.item.truncate
-        # rollback at played_ms) so any in-flight or late Remote MCP reply is dropped.
-        return self.fence.bump()
+    def __init__(
+        self,
+        url: str,
+        fence: GenerationFence,
+        rollback: PhantomRollbackController,
+    ) -> None:
+        self.url = url
+        self.fence = fence
+        self.rollback = rollback
+        self.task: PipelineTask | None = None
+
+    def on_user_barge_in(self, played_ms: int | None = None) -> tuple[int, dict[str, Any] | None]:
+        """Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies."""
+        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
+        new_gen = self.fence.bump()
+        self.rollback.generation_id = new_gen
+        return new_gen, truncate_event
 
     async def _invoke(self, name: str, args: dict[str, Any]) -> str:
-        async with streamablehttp_client(self.url) as (rs, ws, _):
-            async with ClientSession(rs, ws) as s:
-                await s.initialize()
-                res = await s.call_tool(name, arguments=args)
-                return " ".join(getattr(c, "text", str(c)) for c in res.content).strip()
+        async with streamablehttp_client(self.url) as (read_stream, write_stream, _):
+            async with ClientSession(read_stream, write_stream) as session:
+                await session.initialize()
+                result = await session.call_tool(name, arguments=args)
+                return " ".join(getattr(chunk, "text", str(chunk)) for chunk in result.content).strip()
 
-    async def _heartbeat(self, fut: asyncio.Task[str], g: int) -> None:
-        for wait_s, msg in ((0.35, "Checking now."), (3.0, "Still fetching.")):
+    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -> None:
+        for wait_s, filler in ((0.35, "Checking now."), (3.0, "Still fetching.")):
             await asyncio.sleep(wait_s)
-            if not fut.done() and g == self.fence.gen and self.task:
-                await self.task.queue_frame(TTSSpeakFrame(msg))
+            if not tool_task.done() and call_gen == self.fence.gen and self.task is not None:
+                await self.task.queue_frame(TTSSpeakFrame(filler))
 
     async def handle_tool(self, params: FunctionCallParams) -> None:
-        g = self.fence.gen
-        fut = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
-        hb = asyncio.create_task(self._heartbeat(fut, g))
+        call_gen = self.fence.gen
+        tool_task = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
+        heartbeat_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
         try:
-            data = await asyncio.wait_for(fut, timeout=8.0)
+            data = await asyncio.wait_for(tool_task, timeout=8.0)
         except asyncio.TimeoutError:
             data = "Tool timed out; ask user to retry."
         finally:
-            hb.cancel()
-        ok = g == self.fence.gen
-        await params.result_callback({"status": "ok" if ok else "superseded", "data": data if ok else ""})
+            heartbeat_task.cancel()
+        still_current = call_gen == self.fence.gen
+        await params.result_callback(
+            {
+                "status": "ok" if still_current else "superseded",
+                "data": data if still_current else "",
+            }
+        )
 
 
 class BargeInFenceProcessor(FrameProcessor):
-    def __init__(self, bridge: NonBlockingMCPBridge) -> None:
+    """Wires StartInterruptionFrame directly into PhantomRollbackController and LLMContext."""
+
+    def __init__(
+        self,
+        bridge: NonBlockingMCPBridge,
+        rollback: PhantomRollbackController,
+        context: LLMContext,
+    ) -> None:
         super().__init__()
         self.bridge = bridge
+        self.rollback = rollback
+        self.context = context
+
+    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -> None:
+        item_id = truncate_event["item_id"]
+        rolled_back = next(
+            (m["content"] for m in reversed(self.rollback.history) if m.get("item_id") == item_id),
+            None,
+        )
+        if rolled_back is None:
+            return
+        for msg in reversed(self.context.messages):
+            if msg.get("role") == "assistant":
+                msg["content"] = rolled_back
+                break
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
-        if isinstance(frame, StartInterruptionFrame):
-            self.bridge.on_user_barge_in()
+        if isinstance(frame, TTSSpeakFrame) and frame.text:
+            est_ms = max(400, int(len(frame.text) * 65))
+            turn_id = f"asst_{len(self.rollback.history) + 1}"
+            self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
+        elif isinstance(frame, StartInterruptionFrame):
+            played_ms = getattr(frame, "played_ms", None)
+            if played_ms is None:
+                played_ms = self.rollback.elapsed_played_ms()
+            _, truncate_event = self.bridge.on_user_barge_in(played_ms=played_ms)
+            if truncate_event is not None:
+                self._sync_truncated_assistant_message(truncate_event)
         await self.push_frame(frame, direction)
 
 
 async def main() -> None:
     load_dotenv(override=True)
-    bridge = NonBlockingMCPBridge(os.environ["MCP_SERVER_URL"], GenerationFence())
-    tp = DailyTransport(
-        os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"], "CapstoneAgent",
+    fence = GenerationFence()
+    rollback = PhantomRollbackController()
+    bridge = NonBlockingMCPBridge(os.environ["MCP_SERVER_URL"], fence, rollback)
+    transport = DailyTransport(
+        os.environ["DAILY_ROOM_URL"],
+        os.environ["DAILY_TOKEN"],
+        "CapstoneAgent",
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
@@ -171,25 +237,25 @@ async def main() -> None:
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
     llm = OpenAILLMService(api_key=os.environ["OPENAI_API_KEY"], model="gpt-4o-mini")
     llm.register_function("lookup_order_status", bridge.handle_tool)
-    strat = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
-    agg = LLMContextAggregatorPair(
-        LLMContext(messages=[{"role": "system", "content": STATIC_PROMPT}]),
-        user_params=LLMUserAggregatorParams(strategies=strat),
+    context = LLMContext(messages=[{"role": "system", "content": STATIC_PROMPT}])
+    strategies = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
+    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+    pipeline = Pipeline(
+        [
+            transport.input(),
+            DeepgramSTTService(api_key=os.environ["DEEPGRAM_API_KEY"]),
+            agg.user(),
+            BargeInFenceProcessor(bridge, rollback, context),
+            llm,
+            CartesiaTTSService(
+                api_key=os.environ["CARTESIA_API_KEY"],
+                voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22",
+            ),
+            transport.output(),
+            agg.assistant(),
+        ]
     )
-    pipe = Pipeline([
-        tp.input(),
-        DeepgramSTTService(api_key=os.environ["DEEPGRAM_API_KEY"]),
-        agg.user(),
-        BargeInFenceProcessor(bridge),
-        llm,
-        CartesiaTTSService(
-            api_key=os.environ["CARTESIA_API_KEY"],
-            voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22",
-        ),
-        tp.output(),
-        agg.assistant(),
-    ])
-    task = PipelineTask(pipe, PipelineParams(allow_interruptions=True, enable_metrics=True))
+    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     bridge.task = task
     await PipelineRunner().run(task)
 
@@ -200,18 +266,376 @@ if __name__ == "__main__":
 
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, `E20-09`). The controller below syncs to client `played_ms`, emits `conversation.item.truncate`, trims local history, and bumps `generation_id`.
+At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, `E20-09`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
 
 ```python
-"""Workshop 1: Client-playback-synced Phantom Context Rollback."""
+"""Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
+import time
 from typing import Any
 
 
 @dataclass
 class PhantomRollbackController:
+    history: list[dict[str, Any]] = field(default_factory=list)
+    active: dict[str, Any] | None = None
+    generation_id: int = 0
+    pending_truncations: list[dict[str, Any]] = field(default_factory=list)
+
+    def start_turn(
+        self,
+        item_id: str,
+        text: str,
+        total_ms: int,
+        started_at_s: float | None = None,
+    ) -> None:
+        self.active = {
+            "id": item_id,
+            "text": text,
+            "ms": max(1, total_ms),
+            "started_at_s": time.monotonic() if started_at_s is None else started_at_s,
+            "cut": False,
+        }
+        self.history.append({"role": "assistant", "item_id": item_id, "content": text})
+
+    def elapsed_played_ms(self, now_s: float | None = None) -> int:
+        if not self.active:
+            return 0
+        current_s = time.monotonic() if now_s is None else now_s
+        elapsed_ms = int(round(max(0.0, current_s - self.active["started_at_s"]) * 1000.0))
+        return min(elapsed_ms, self.active["ms"])
+
+    def on_barge_in(
+        self,
+        played_ms: int | None = None,
+        now_s: float | None = None,
+    ) -> dict[str, Any] | None:
+        self.generation_id += 1
+        if not self.active or self.active["cut"]:
+            return None
+        resolved_ms = self.elapsed_played_ms(now_s) if played_ms is None else played_ms
+        clamped_ms = max(0, min(int(resolved_ms), self.active["ms"]))
+        self.active["cut"] = True
+
+        total_chars = len(self.active["text"])
+        keep_chars = int(round(total_chars * (clamped_ms / float(self.active["ms"]))))
+        spoken_prefix = self.active["text"][:keep_chars].rstrip()
+        if keep_chars < total_chars:
+            spoken_prefix = f"{spoken_prefix} [interrupted at {clamped_ms} ms]".strip()
+
+        for msg in reversed(self.history):
+            if msg.get("item_id") == self.active["id"]:
+                msg["content"] = spoken_prefix
+                break
+
+        truncate_event = {
+            "type": "conversation.item.truncate",
+            "item_id": self.active["id"],
+            "content_index": 0,
+            "audio_end_ms": clamped_ms,
+        }
+        self.pending_truncations.append(truncate_event)
+        return truncate_event
+
+
+if __name__ == "__main__":
+    controller = PhantomRollbackController()
+    controller.start_turn(
+        item_id="turn_001",
+        text="Your order 42 is scheduled for delivery tomorrow between nine and eleven.",
+        total_ms=6000,
+    )
+    event = controller.on_barge_in(played_ms=900)
+    assert event is not None and event["audio_end_ms"] == 900
+    assert "[interrupted at 900 ms]" in controller.history[-1]["content"]
+    print(
+        json.dumps(
+            {
+                "generation_id": controller.generation_id,
+                "truncate_event": event,
+                "trimmed_assistant_turn": controller.history[-1]["content"],
+            },
+            indent=2,
+        )
+    )
+```
+
+Close three client echo traps before launch (browser JS fix in [HB-04](04_serving_edge_and_voice_agents.md) §7.3):
+
+- **Chromium Bug 687574**: Route `AudioWorklet` via `MediaStreamAudioDestinationNode` to a hidden unmuted (`muted=false`) `<audio>` element so `libwebrtc` AEC3 receives the speaker reference.
+- **iOS Hardware AEC**: Use `.playAndRecord` + `.voiceChat` + `.defaultToSpeaker` with a 1.5 s greeting ramp for filter convergence.
+- **Bluetooth HFP**: Recalibrate VAD noise floors on 8 kHz CVSD route switches and select narrowband-safe ASR.
+
+### 2.4 Stereo Forensics, 4-Tier QA & Prefix-Cache Billing (`[C-Isolated GPU Recipe]`)
+
+Server logs miss downlink transit and client audio buffers. Record dual-channel edge audio (`Ch0=user uplink`, `Ch1=agent downlink`) and run the Tier-0 CPU script below (uses `soundfile` when installed, with stdlib `wave` fallback).
+
+It verifies V2V `p50/p95/p99` TTFA, barge-in stop latency, backchannel false-interruption rate, single-talk `ERLE` over known quiet-user windows `solo_windows_ms`, and prefix-cache cost.
+
+```python
+"""Workshop 1: Dual-channel stereo forensics & prefix-cache cost auditor."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import wave
+
+import numpy as np
+
+
+def _read_stereo_wav(wav_path: str | Path) -> tuple[np.ndarray, int]:
+    """Load stereo audio as float64 in [-1, 1]; uses soundfile if installed, else stdlib wave."""
+    try:
+        import soundfile as sf  # type: ignore[import-not-found]
+
+        wav, sample_rate = sf.read(str(wav_path), always_2d=True)
+        return np.asarray(wav, dtype=np.float64), int(sample_rate)
+    except ImportError:
+        with wave.open(str(wav_path), "rb") as reader:
+            sample_rate = reader.getframerate()
+            n_channels = reader.getnchannels()
+            raw = reader.readframes(reader.getnframes())
+        pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+        return pcm.reshape(-1, n_channels), sample_rate
+
+
+def _write_stereo_pcm16(wav_path: Path, stereo: np.ndarray, sample_rate: int) -> None:
+    """Write float stereo array (N, 2) in [-1, 1] to 16-bit PCM WAV using stdlib wave."""
+    clipped = np.clip(stereo, -1.0, 1.0)
+    pcm16 = (clipped * 32767.0).astype(np.int16)
+    with wave.open(str(wav_path), "wb") as writer:
+        writer.setnchannels(2)
+        writer.setsampwidth(2)
+        writer.setframerate(sample_rate)
+        writer.writeframes(pcm16.tobytes())
+
+
+def _frame_rms_db(signal: np.ndarray, hop_samples: int) -> np.ndarray:
+    """Compute per-frame RMS level in dBFS over non-overlapping hop_samples windows."""
+    n_frames = len(signal) // hop_samples
+    frames = signal[: n_frames * hop_samples].reshape(n_frames, hop_samples)
+    mean_square = np.mean(frames * frames, axis=1) + 1e-12
+    return 20.0 * np.log10(np.sqrt(mean_square))
+
+
+def _active_segments(active_mask: np.ndarray, hop_ms: float) -> list[tuple[float, float]]:
+    """Convert a boolean frame activity mask into contiguous (start_ms, end_ms) intervals."""
+    segments: list[tuple[float, float]] = []
+    start_idx: int | None = None
+    for idx, is_active in enumerate(active_mask):
+        if is_active and start_idx is None:
+            start_idx = idx
+        elif not is_active and start_idx is not None:
+            segments.append((start_idx * hop_ms, idx * hop_ms))
+            start_idx = None
+    if start_idx is not None:
+        segments.append((start_idx * hop_ms, len(active_mask) * hop_ms))
+    return segments
+
+
+def _window_mask(
+    n_frames: int,
+    hop_ms: float,
+    windows_ms: list[tuple[float, float]],
+) -> np.ndarray:
+    """Build a boolean frame mask selecting frame centers inside any [start_ms, end_ms) window."""
+    frame_centers_ms = (np.arange(n_frames) + 0.5) * hop_ms
+    mask = np.zeros(n_frames, dtype=bool)
+    for start_ms, end_ms in windows_ms:
+        mask |= (frame_centers_ms >= start_ms) & (frame_centers_ms < end_ms)
+    return mask
+
+
+def audit_stereo_call(
+    wav_path: str | Path,
+    usage: list[dict[str, int]],
+    minutes: float,
+    solo_windows_ms: list[tuple[float, float]] | None = None,
+    price_in_per_m: float = 32.0,
+    price_cache_per_m: float = 0.40,
+    price_out_per_m: float = 64.0,
+) -> dict[str, object]:
+    """Audit edge-recorded stereo audio (Ch0=user, Ch1=agent) plus token-billing logs."""
+    # Step 1: Load dual-channel audio and detect 20 ms speech segments above -38 dBFS.
+    wav, sample_rate = _read_stereo_wav(wav_path)
+    hop_ms = 20.0
+    hop_samples = int(sample_rate * 0.02)
+    user_db = _frame_rms_db(wav[:, 0], hop_samples)
+    agent_db = _frame_rms_db(wav[:, 1], hop_samples)
+    user_active = user_db > -38.0
+    agent_active = agent_db > -38.0
+    user_segments = _active_segments(user_active, hop_ms)
+    agent_segments = _active_segments(agent_active, hop_ms)
+
+    # Step 2: Classify overlapping user speech into short backchannels vs. true barge-ins,
+    # and measure turn-handoff V2V latency only on non-backchannel user turns.
+    v2v_latencies_ms: list[float] = []
+    barge_in_stop_ms: list[float] = []
+    backchannel_count = 0
+    backchannel_false_stops = 0
+
+    for user_start_ms, user_end_ms in user_segments:
+        utterance_ms = user_end_ms - user_start_ms
+        overlapping_agent_ends = [
+            agent_end_ms
+            for agent_start_ms, agent_end_ms in agent_segments
+            if agent_start_ms < user_start_ms < agent_end_ms
+        ]
+
+        is_backchannel = bool(overlapping_agent_ends) and (150.0 <= utterance_ms <= 300.0)
+        is_true_barge_in = bool(overlapping_agent_ends) and (utterance_ms >= 400.0)
+
+        if is_backchannel:
+            backchannel_count += 1
+            remaining_agent_ms = overlapping_agent_ends[0] - user_start_ms
+            if remaining_agent_ms < 400.0:
+                backchannel_false_stops += 1
+            continue
+
+        if is_true_barge_in:
+            stop_delay_ms = max(0.0, overlapping_agent_ends[0] - user_start_ms)
+            barge_in_stop_ms.append(stop_delay_ms)
+
+        # Pair this completed user turn with the earliest agent reply within [0, 2500] ms.
+        candidate_gaps_ms = [
+            agent_start_ms - user_end_ms
+            for agent_start_ms, _ in agent_segments
+            if 0.0 <= (agent_start_ms - user_end_ms) <= 2500.0
+        ]
+        if candidate_gaps_ms:
+            v2v_latencies_ms.append(min(candidate_gaps_ms))
+
+    # Step 3: Measure single-talk ERLE strictly on known quiet-user windows
+    # rather than gating on echo-contaminated ~user_active (which masks AEC failure).
+    if solo_windows_ms:
+        solo_mask = agent_active & _window_mask(len(agent_db), hop_ms, solo_windows_ms)
+    else:
+        solo_mask = agent_active
+
+    if np.any(solo_mask):
+        agent_power_linear = float(np.mean(10.0 ** (agent_db[solo_mask] / 10.0))) + 1e-12
+        echo_power_linear = float(np.mean(10.0 ** (user_db[solo_mask] / 10.0))) + 1e-12
+        erle_db = float(10.0 * np.log10(agent_power_linear / echo_power_linear))
+    else:
+        erle_db = 0.0
+
+    # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
+    prompt_tokens = sum(turn.get("prompt_tokens", 0) for turn in usage)
+    cached_tokens = sum(turn.get("cached_tokens", 0) for turn in usage)
+    output_tokens = sum(turn.get("output_tokens", 0) for turn in usage)
+    uncached_prompt_tokens = max(0, prompt_tokens - cached_tokens)
+    cache_hit_ratio = cached_tokens / max(1, prompt_tokens)
+
+    total_cost_usd = (
+        uncached_prompt_tokens * price_in_per_m
+        + cached_tokens * price_cache_per_m
+        + output_tokens * price_out_per_m
+    ) / 1e6
+    cost_per_min_usd = total_cost_usd / max(0.01, minutes)
+
+    # Step 5: Compute release-gate percentiles and overall pass/fail verdict.
+    latency_samples = v2v_latencies_ms if v2v_latencies_ms else [9999.0]
+    v2v_p50 = float(np.percentile(latency_samples, 50))
+    v2v_p95 = float(np.percentile(latency_samples, 95))
+    v2v_p99 = float(np.percentile(latency_samples, 99))
+    stop_p95 = float(np.percentile(barge_in_stop_ms if barge_in_stop_ms else [0.0], 95))
+    backchannel_fir = backchannel_false_stops / max(1, backchannel_count)
+
+    passed = (
+        v2v_p95 <= 400.0
+        and stop_p95 <= 250.0
+        and backchannel_fir < 0.05
+        and erle_db >= 20.0
+        and cache_hit_ratio >= 0.80
+    )
+    return {
+        "v2v_ms": {"p50": round(v2v_p50, 1), "p95": round(v2v_p95, 1), "p99": round(v2v_p99, 1)},
+        "barge_stop_p95_ms": round(stop_p95, 1),
+        "backchannel_fir": round(backchannel_fir, 4),
+        "erle_db": round(erle_db, 2),
+        "cache_hit_ratio": round(cache_hit_ratio, 4),
+        "cost_per_min_usd": round(cost_per_min_usd, 4),
+        "passed": passed,
+    }
+
+
+def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -> list[tuple[float, float]]:
+    """Generate a deterministic 6 s stereo call WAV on CPU for zero-API-key QA verification."""
+    n_samples = int(6.0 * sample_rate)
+    t_sec = np.arange(n_samples, dtype=np.float64) / sample_rate
+    stereo = np.full((n_samples, 2), 1e-4, dtype=np.float64)
+
+    def add_tone(ch: int, start_s: float, end_s: float, freq_hz: float, amp: float) -> None:
+        sl = slice(int(start_s * sample_rate), int(end_s * sample_rate))
+        stereo[sl, ch] += amp * np.sin(2.0 * np.pi * freq_hz * t_sec[sl])
+
+    # Turn 1: user speaks [0.20, 1.20]s -> agent replies [1.46, 2.80]s (V2V = 260 ms)
+    add_tone(0, 0.20, 1.20, 320.0, 0.25)
+    add_tone(1, 1.46, 2.80, 440.0, 0.25)
+    # Weak residual echo (~30 dB ERLE) on user mic during far-end solo windows
+    add_tone(0, 1.46, 2.80, 440.0, 0.008)
+    # Short backchannel "uh-huh" [2.00, 2.22]s (220 ms); agent keeps talking until 2.80s
+    add_tone(0, 2.00, 2.22, 300.0, 0.25)
+    # Turn 2: agent speaks [3.20, 4.16]s, user barges in [4.00, 4.70]s -> agent stops in 160 ms
+    add_tone(1, 3.20, 4.16, 440.0, 0.25)
+    add_tone(0, 4.00, 4.70, 340.0, 0.25)
+    # Post-barge-in reply [4.94, 5.60]s (V2V = 240 ms)
+    add_tone(1, 4.94, 5.60, 440.0, 0.25)
+
+    _write_stereo_pcm16(wav_path, stereo, sample_rate)
+    return [(1500.0, 1960.0), (2300.0, 2760.0)]
+
+
+if __name__ == "__main__":
+    demo_usage = [
+        {"prompt_tokens": 3000, "cached_tokens": 2640, "output_tokens": 120},
+        {"prompt_tokens": 3000, "cached_tokens": 2640, "output_tokens": 120},
+        {"prompt_tokens": 3000, "cached_tokens": 2640, "output_tokens": 120},
+    ]
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        demo_wav = Path(tmp_dir) / "demo_stereo_call.wav"
+        solo_windows = synthesize_demo_stereo_call(demo_wav)
+        report = audit_stereo_call(demo_wav, demo_usage, minutes=1.0, solo_windows_ms=solo_windows)
+    assert report["passed"] is True
+    print(json.dumps(report, indent=2))
+```
+
+Wire this auditor into a 4-tier QA pyramid:
+
+- **Tier 1 (PR, `< 30 s`)**: Unit-test rollback and `GenerationFence`; **Tier 2 (nightly)**: run fixed bilingual WAV fixtures with local Kokoro/Moonshine and `pytest-timeout`.
+- **Tier 3 (pre-release)**: Inject `tc netem` 2–5% loss on split backchannel vs barge-in suites; **Tier 4 (prod)**: align edge stereo recordings, OTel spans, and `cached_tokens` invoices.
+
+### 2.5 Tier-0 Zero-API-Key Local Dry-Run Harness (Workshop 1 CPU Verification)
+
+Without paid cloud keys (Daily, Deepgram, OpenAI, or Cartesia), save `tier0_ws1_dry_run.py` below and run `.venv/bin/python tier0_ws1_dry_run.py` on CPU.
+
+In under one second, it exercises slow async MCP heartbeats, barge-in phantom rollback at `played_ms=900`, and `GenerationFence` stale-reply rejection:
+
+```python
+"""Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy)."""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+import json
+from typing import Any
+
+
+@dataclass
+class LocalGenerationFence:
+    gen: int = 0
+
+    def bump(self) -> int:
+        self.gen += 1
+        return self.gen
+
+
+@dataclass
+class LocalPhantomRollback:
     history: list[dict[str, Any]] = field(default_factory=list)
     active: dict[str, Any] | None = None
     generation_id: int = 0
@@ -224,115 +648,128 @@ class PhantomRollbackController:
         self.generation_id += 1
         if not self.active or self.active["cut"]:
             return None
-        ms = max(0, min(played_ms, self.active["ms"]))
+        clamped_ms = max(0, min(played_ms, self.active["ms"]))
         self.active["cut"] = True
-        keep = int(round(len(self.active["text"]) * (ms / float(self.active["ms"]))))
+        keep = int(round(len(self.active["text"]) * (clamped_ms / float(self.active["ms"]))))
         spoken = self.active["text"][:keep].rstrip()
         if keep < len(self.active["text"]):
-            spoken = f"{spoken} [interrupted at {ms} ms]".strip()
+            spoken = f"{spoken} [interrupted at {clamped_ms} ms]".strip()
         for msg in reversed(self.history):
             if msg.get("item_id") == self.active["id"]:
                 msg["content"] = spoken
                 break
-        return {"type": "conversation.item.truncate", "item_id": self.active["id"],
-                "content_index": 0, "audio_end_ms": ms}
-```
-
-Close three client echo traps before launch (browser JS fix in [HB-04](04_serving_edge_and_voice_agents.md) §7.2):
-
-- **Chromium Bug 687574**: Route `AudioWorklet` via `MediaStreamAudioDestinationNode` to a hidden unmuted (`muted=false`) `<audio>` element so `libwebrtc` AEC3 receives the speaker reference.
-- **iOS Hardware AEC**: Use `.playAndRecord` + `.voiceChat` + `.defaultToSpeaker` with a 1.5 s greeting ramp for filter convergence.
-- **Bluetooth HFP**: Recalibrate VAD noise floors on 8 kHz CVSD route switches and select narrowband-safe ASR.
-
-### 2.4 Stereo Forensics, 4-Tier QA & Prefix-Cache Billing (`[C-Isolated GPU Recipe]`)
-
-Server logs miss downlink transit and client audio buffers. Record dual-channel edge audio (`Ch0=user uplink`, `Ch1=agent downlink`) and run the Tier-0 CPU NumPy auditor below to verify V2V `p50/p95/p99` TTFA, barge-in stop latency, backchannel false-interruption rate, single-talk `ERLE` over known quiet-user windows `solo_windows_ms` (avoiding `~u_on` loud-echo bias), and prefix-cache cost.
-
-```python
-"""Workshop 1: Dual-channel stereo forensics & prefix-cache cost auditor."""
-from __future__ import annotations
-
-import numpy as np
-import soundfile as sf
+        return {
+            "type": "conversation.item.truncate",
+            "item_id": self.active["id"],
+            "content_index": 0,
+            "audio_end_ms": clamped_ms,
+        }
 
 
-def _rms_db(x: np.ndarray, hop: int) -> np.ndarray:
-    frames = x[: (len(x) // hop) * hop].reshape(-1, hop)
-    return 20.0 * np.log10(np.sqrt(np.mean(frames * frames, axis=1) + 1e-12))
+class LocalMockMCPBridge:
+    """In-process async mirror of NonBlockingMCPBridge for zero-API-key CPU dry runs."""
+
+    def __init__(self, fence: LocalGenerationFence, rollback: LocalPhantomRollback) -> None:
+        self.fence = fence
+        self.rollback = rollback
+        self.spoken_fillers: list[str] = []
+
+    def on_user_barge_in(self, played_ms: int) -> tuple[int, dict[str, Any] | None]:
+        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
+        new_gen = self.fence.bump()
+        self.rollback.generation_id = new_gen
+        return new_gen, truncate_event
+
+    async def _mock_remote_tool(self, order_id: str, delay_s: float) -> str:
+        await asyncio.sleep(delay_s)
+        return f"order={order_id}, status=out_for_delivery, eta_min=18"
+
+    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -> None:
+        # Compressed timings for sub-second dry run (production uses 0.35 s / 3.0 s).
+        for wait_s, filler in ((0.04, "Checking now."), (0.18, "Still fetching.")):
+            await asyncio.sleep(wait_s)
+            if not tool_task.done() and call_gen == self.fence.gen:
+                self.spoken_fillers.append(filler)
+
+    async def call_order_tool(self, order_id: str, delay_s: float) -> dict[str, str]:
+        call_gen = self.fence.gen
+        tool_task = asyncio.create_task(self._mock_remote_tool(order_id, delay_s))
+        hb_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
+        try:
+            data = await asyncio.wait_for(tool_task, timeout=2.0)
+        finally:
+            hb_task.cancel()
+        still_current = call_gen == self.fence.gen
+        return {
+            "status": "ok" if still_current else "superseded",
+            "data": data if still_current else "",
+        }
 
 
-def _segments(mask: np.ndarray, hop_ms: float) -> list[tuple[float, float]]:
-    out, start = [], None
-    for i, on in enumerate(mask):
-        if on and start is None:
-            start = i
-        elif not on and start is not None:
-            out.append((start * hop_ms, i * hop_ms))
-            start = None
-    return out + ([(start * hop_ms, len(mask) * hop_ms)] if start is not None else [])
+async def run_workshop1_dry_run() -> dict[str, Any]:
+    fence = LocalGenerationFence()
+    rollback = LocalPhantomRollback()
+    bridge = LocalMockMCPBridge(fence, rollback)
 
+    # 1) Start a 6000 ms assistant response while launching a slow 0.16 s Remote MCP query.
+    rollback.start_turn(
+        item_id="turn_001",
+        text="Your order 42 is out for delivery and should arrive by five o'clock today.",
+        total_ms=6000,
+    )
+    stale_call = asyncio.create_task(bridge.call_order_tool(order_id="42", delay_s=0.16))
 
-def _window_mask(
-    n_frames: int, hop_ms: float, windows_ms: list[tuple[float, float]]
-) -> np.ndarray:
-    t_ms = (np.arange(n_frames) + 0.5) * hop_ms
-    mask = np.zeros(n_frames, dtype=bool)
-    for start_ms, end_ms in windows_ms:
-        mask |= (t_ms >= start_ms) & (t_ms < end_ms)
-    return mask
+    # 2) After 0.08 s (heartbeat already spoken), user barges in at client played_ms=900.
+    await asyncio.sleep(0.08)
+    new_gen, truncate_event = bridge.on_user_barge_in(played_ms=900)
+    stale_result = await stale_call
 
+    # 3) Next user request executes on the fresh generation epoch and succeeds cleanly.
+    fresh_result = await bridge.call_order_tool(order_id="99", delay_s=0.02)
 
-def audit_stereo_call(
-    wav_path: str,
-    usage: list[dict[str, int]],
-    minutes: float,
-    solo_windows_ms: list[tuple[float, float]] | None = None,
-    p_in: float = 32.0,
-    p_cache: float = 0.40,
-    p_out: float = 64.0,
-) -> dict[str, object]:
-    wav, sr = sf.read(wav_path, always_2d=True)
-    hop_ms, hop = 20.0, int(sr * 0.02)
-    u_db, a_db = _rms_db(wav[:, 0], hop), _rms_db(wav[:, 1], hop)
-    u_on, a_on = u_db > -38.0, a_db > -38.0
-    u_segs, a_segs = _segments(u_on, hop_ms), _segments(a_on, hop_ms)
+    assert "Checking now." in bridge.spoken_fillers
+    assert truncate_event is not None and truncate_event["audio_end_ms"] == 900
+    assert stale_result == {"status": "superseded", "data": ""}
+    assert fresh_result["status"] == "ok" and "order=99" in fresh_result["data"]
 
-    v2v = [min(d) for _, ue in u_segs if (d := [a0 - ue for a0, _ in a_segs if 0 <= a0 - ue <= 2500])]
-    stops, bc_n, bc_err = [], 0, 0
-    for us, ue in u_segs:
-        ov = [a1 for a0, a1 in a_segs if a0 < us < a1]
-        if ov and 150.0 <= ue - us <= 300.0:
-            bc_n += 1
-            bc_err += int((ov[0] - us) < 400.0)
-        elif ov and ue - us >= 400.0:
-            stops.append(max(0.0, ov[0] - us))
-
-    # Measure single-talk ERLE strictly on known far-end-only / quiet-user windows
-    # rather than gating on echo-contaminated ~u_on (which hides loud-echo AEC failure).
-    solo = a_on & _window_mask(len(a_db), hop_ms, solo_windows_ms) if solo_windows_ms else a_on
-    erle = float(10.0 * np.log10((np.mean(10.0 ** (a_db[solo] / 10.0)) + 1e-12) /
-                                 (np.mean(10.0 ** (u_db[solo] / 10.0)) + 1e-12))) if np.any(solo) else 0.0
-    pt, ct, ot = (sum(t.get(k, 0) for t in usage) for k in ("prompt_tokens", "cached_tokens", "output_tokens"))
-    hit = ct / max(1, pt)
-    cpm = ((max(0, pt - ct) * p_in + ct * p_cache + ot * p_out) / 1e6) / max(0.01, minutes)
-    p50, p95, p99 = (float(np.percentile(v2v or [9999.0], q)) for q in (50, 95, 99))
-    stop_p95, fir = float(np.percentile(stops or [0.0], 95)), bc_err / max(1, bc_n)
     return {
-        "v2v_ms": {"p50": round(p50, 1), "p95": round(p95, 1), "p99": round(p99, 1)},
-        "barge_stop_p95_ms": round(stop_p95, 1), "backchannel_fir": round(fir, 4),
-        "erle_db": round(erle, 2), "cache_hit_ratio": round(hit, 4), "cost_per_min_usd": round(cpm, 4),
-        "passed": p95 <= 400.0 and stop_p95 <= 250.0 and fir < 0.05 and erle >= 20.0 and hit >= 0.80,
+        "fillers_emitted": bridge.spoken_fillers,
+        "barge_in_generation": new_gen,
+        "truncate_event": truncate_event,
+        "trimmed_history": rollback.history[-1]["content"],
+        "stale_mcp_result": stale_result,
+        "fresh_mcp_result": fresh_result,
+        "dry_run_passed": True,
     }
+
+
+if __name__ == "__main__":
+    summary = asyncio.run(run_workshop1_dry_run())
+    print(json.dumps(summary, indent=2))
 ```
 
-Wire this auditor into a 4-tier QA pyramid:
-
-- **Tier 1 (PR, `< 30 s`)**: Unit-test rollback and `GenerationFence`; **Tier 2 (nightly)**: run fixed bilingual WAV fixtures with local Kokoro/Moonshine and `pytest-timeout`.
-- **Tier 3 (pre-release)**: Inject `tc netem` 2–5% loss on split backchannel vs barge-in suites; **Tier 4 (prod)**: align edge stereo recordings, OTel spans, and `cached_tokens` invoices.
+> **Workshop 1 Common Failure Triage (If X Fails → Check Y)**
+>
+> | If X Fails | Check Y (First Diagnostics & Immediate Fix) |
+> | :--- | :--- |
+> | MCP connection refused or returns `"Tool timed out"` | Verify Terminal 1 is running the local MCP server and `MCP_SERVER_URL` in `.env` includes the `/mcp` suffix; probe with `curl` before raising `timeout` |
+> | Assistant self-interrupts at 200 ms with `erle_db < 20 dB` | Browser WebAudio bypassed AEC3 (Chromium Bug 687574); add the hidden `<audio>` sink per [HB-04](04_serving_edge_and_voice_agents.md) §7.3, or test on headphones first |
+> | `backchannel_fir >= 0.05` ("uh-huh" stops playback) | Check whether `SileroVADAnalyzer` `stop_secs` was tuned too high or `LocalSmartTurnAnalyzerV3` semantic turn-stop strategy was omitted |
+> | Next turn claims unspoken text or plays stale MCP output | Confirm `BargeInFenceProcessor` sits right after `agg.user()`, passes client `played_ms` to `on_user_barge_in`, and increments `fence.gen` |
+> | Multi-turn bill spikes with `cache_hit_ratio < 0.80` | Check whether `STATIC_PROMPT` interpolates timestamps or dynamic state per turn, busting prefix caching into $O(K^2)$ full-price re-billing |
 
 ---
 
 ## 3. Workshop 2: Bilingual Curation, Omni LoRA SFT & Quantized Serving
+
+> **Workshop 2 Pre-Flight & Expected PASS Output**
+>
+> - **Tier 0 Zero-GPU Dry Run (Recommended First Step, `< 1 min`)**: Run §3.1 curation & 4-layer license gate, §3.2 bilingual MER retention validator, and §3.3 Four Red Lines automated auditor directly in the root `.venv` to confirm data and compliance gates first.
+> - **Tier 1/2 Single/Multi-GPU Fine-Tuning Pre-Flight**: Install §3.2 dependencies (`torch>=2.5`, `ms-swift`, `qwen-omni-utils`) in an isolated `uv` venv, confirm `>= 24 GiB` VRAM and `>= 25 GiB` disk cache, and always set `ENABLE_AUDIO_OUTPUT=0`.
+> - **Expected PASS Outputs (Verified Tier-0 Baselines)**:
+>   - §3.1 curation & license gate: `curation_stats = {"kept": 2, "quality": 1, "license": 1, "eval_leak": 1, "dup": 1}`, `jsonl_lines = 2`;
+>   - §3.2 bilingual MER retention: `base_mer = 0.2105` drops to `sft_mer = 0.0`, `text_drop_pp = 0.8` (`<= 1.5 pp`), `sft_passed = true`;
+>   - §3.3 Four Red Lines + Gate 5: `passing_candidate.approved = true` (`rtf_hop = 0.525`, `ser_drop_pp = 1.2`, `si_sdr_drop_db = 0.8`), `blocked_candidate.approved = false` (flags `rl4_artifact_probes` and `gate5_compliance`).
 
 This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe curation, contamination blocking, `ms-swift` LoRA SFT, the Four Red Lines audit, and cloud/edge quantized deployment.
 
@@ -354,6 +791,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
 from typing import Any
 
 import numpy as np
@@ -368,64 +806,137 @@ BANNED_LICENSE_RE = re.compile(
 def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -> np.ndarray:
     shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
     sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
-    for sh in shingles:
-        h0 = int.from_bytes(hashlib.blake2b(",".join(map(str, sh)).encode(), digest_size=8).digest(), "little")
-        for i in range(num_perm):
-            v = np.uint64((h0 * (6364136223846793005 + 2 * i) + 1442695040888963407) & ((1 << 64) - 1))
-            if v < sig[i]:
-                sig[i] = v
+    for shingle in shingles:
+        raw = ",".join(map(str, shingle)).encode("utf-8")
+        h0 = int.from_bytes(hashlib.blake2b(raw, digest_size=8).digest(), "little")
+        for perm_idx in range(num_perm):
+            mixed = (h0 * (6364136223846793005 + 2 * perm_idx) + 1442695040888963407) & ((1 << 64) - 1)
+            val = np.uint64(mixed)
+            if val < sig[perm_idx]:
+                sig[perm_idx] = val
     return sig
 
 
 def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -> list[tuple[int, bytes]]:
-    return [(b, sig[b * rows : (b + 1) * rows].tobytes()) for b in range(bands)]
+    return [(band, sig[band * rows : (band + 1) * rows].tobytes()) for band in range(bands)]
 
 
 def license_violations(layers: dict[str, str]) -> list[str]:
     bad: list[str] = []
-    for k in ("code", "weights", "upstream_data", "embedded_deps"):
-        v = layers.get(k, "UNKNOWN").upper().strip()
-        if not v or v == "UNKNOWN" or BANNED_LICENSE_RE.search(v):
-            bad.append(f"{k}={v or 'UNKNOWN'}")
+    for layer_name in ("code", "weights", "upstream_data", "embedded_deps"):
+        val = layers.get(layer_name, "UNKNOWN").upper().strip()
+        if not val or val == "UNKNOWN" or BANNED_LICENSE_RE.search(val):
+            bad.append(f"{layer_name}={val or 'UNKNOWN'}")
     return bad
 
 
 def curate_manifest(
-    records: list[dict[str, Any]], eval_bands: set[tuple[int, bytes]], out_jsonl: Path, limit: int = 500
+    records: list[dict[str, Any]],
+    eval_bands: set[tuple[int, bytes]],
+    out_jsonl: Path,
+    limit: int = 500,
 ) -> dict[str, int]:
-    seen: set[tuple[int, bytes]] = set()
-    lines, st = [], {"kept": 0, "quality": 0, "license": 0, "eval_leak": 0, "dup": 0}
-    for r in records:
-        if len(lines) >= limit:
+    seen_bands: set[tuple[int, bytes]] = set()
+    kept_lines: list[str] = []
+    stats = {"kept": 0, "quality": 0, "license": 0, "eval_leak": 0, "dup": 0}
+    for rec in records:
+        if len(kept_lines) >= limit:
             break
-        if not (3.0 <= r["duration_s"] <= 30.0 and r["dnsmos_ovrl"] >= 3.0 and r["snr_db"] >= 15.0):
-            st["quality"] += 1
+        quality_ok = 3.0 <= rec["duration_s"] <= 30.0 and rec["dnsmos_ovrl"] >= 3.0 and rec["snr_db"] >= 15.0
+        if not quality_ok:
+            stats["quality"] += 1
             continue
-        if license_violations(r["license_layers"]):
-            st["license"] += 1
+        if license_violations(rec["license_layers"]):
+            stats["license"] += 1
             continue
-        keys = lsh_keys(minhash_sig(r["acoustic_tokens"]))
-        if any(k in eval_bands for k in keys):
-            st["eval_leak"] += 1
+        keys = lsh_keys(minhash_sig(rec["acoustic_tokens"]))
+        if any(key in eval_bands for key in keys):
+            stats["eval_leak"] += 1
             continue
-        if any(k in seen for k in keys):
-            st["dup"] += 1
+        if any(key in seen_bands for key in keys):
+            stats["dup"] += 1
             continue
-        seen.update(keys)
-        lines.append(json.dumps({
-            "messages": [{"role": "user", "content": "<audio>Transcribe and summarize intent."},
-                         {"role": "assistant", "content": r["transcript"]}],
-            "audios": [r["wav_path"]], "meta": {"clip_id": r["clip_id"], "lang": r["lang"]},
-        }, ensure_ascii=False))
-        st["kept"] += 1
+        seen_bands.update(keys)
+        kept_lines.append(
+            json.dumps(
+                {
+                    "messages": [
+                        {"role": "user", "content": "<audio>Transcribe and summarize intent."},
+                        {"role": "assistant", "content": rec["transcript"]},
+                    ],
+                    "audios": [rec["wav_path"]],
+                    "meta": {"clip_id": rec["clip_id"], "lang": rec["lang"]},
+                },
+                ensure_ascii=False,
+            )
+        )
+        stats["kept"] += 1
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
-    out_jsonl.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
-    return st
+    out_jsonl.write_text("\n".join(kept_lines) + ("\n" if kept_lines else ""), encoding="utf-8")
+    return stats
+
+
+if __name__ == "__main__":
+    clean_lic = {
+        "code": "Apache-2.0",
+        "weights": "Apache-2.0",
+        "upstream_data": "CC-BY-4.0",
+        "embedded_deps": "MIT",
+    }
+    nc_lic = dict(clean_lic, upstream_data="CC-BY-NC-4.0")
+    eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
+    eval_index = set(lsh_keys(minhash_sig(eval_tokens)))
+
+    demo_records = [
+        {
+            "clip_id": "zh_001", "lang": "zh", "wav_path": "wav/zh_001.wav",
+            "duration_s": 5.2, "dnsmos_ovrl": 3.6, "snr_db": 22.0,
+            "license_layers": clean_lic, "acoustic_tokens": [11, 12, 13, 14, 15, 16, 17, 18],
+            "transcript": "Check delivery status for order forty-two.",
+        },
+        {
+            "clip_id": "en_002", "lang": "en", "wav_path": "wav/en_002.wav",
+            "duration_s": 4.8, "dnsmos_ovrl": 3.8, "snr_db": 24.5,
+            "license_layers": clean_lic, "acoustic_tokens": [31, 32, 33, 34, 35, 36, 37, 38],
+            "transcript": "Please schedule a callback tomorrow at ten.",
+        },
+        {
+            "clip_id": "low_snr_003", "lang": "zh", "wav_path": "wav/low_003.wav",
+            "duration_s": 6.0, "dnsmos_ovrl": 2.4, "snr_db": 9.5,
+            "license_layers": clean_lic, "acoustic_tokens": [51, 52, 53, 54, 55, 56, 57, 58],
+            "transcript": "High-noise rejected clip",
+        },
+        {
+            "clip_id": "nc_taint_004", "lang": "en", "wav_path": "wav/nc_004.wav",
+            "duration_s": 5.0, "dnsmos_ovrl": 3.9, "snr_db": 25.0,
+            "license_layers": nc_lic, "acoustic_tokens": [61, 62, 63, 64, 65, 66, 67, 68],
+            "transcript": "Non-commercial corpus sample",
+        },
+        {
+            "clip_id": "eval_leak_005", "lang": "en", "wav_path": "wav/leak_005.wav",
+            "duration_s": 5.5, "dnsmos_ovrl": 3.7, "snr_db": 23.0,
+            "license_layers": clean_lic, "acoustic_tokens": list(eval_tokens),
+            "transcript": "Leaked benchmark utterance",
+        },
+        {
+            "clip_id": "dup_006", "lang": "zh", "wav_path": "wav/dup_006.wav",
+            "duration_s": 5.2, "dnsmos_ovrl": 3.6, "snr_db": 22.0,
+            "license_layers": clean_lic, "acoustic_tokens": [11, 12, 13, 14, 15, 16, 17, 18],
+            "transcript": "Check delivery status for order forty-two.",
+        },
+    ]
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        out_path = Path(tmp_dir) / "curated_bilingual.jsonl"
+        summary = curate_manifest(demo_records, eval_index, out_path, limit=500)
+        assert summary == {"kept": 2, "quality": 1, "license": 1, "eval_leak": 1, "dup": 1}
+        print(json.dumps({"curation_stats": summary, "jsonl_lines": len(out_path.read_text(encoding="utf-8").splitlines())}, indent=2))
 ```
 
 ### 3.2 Multi-Stage `ms-swift` LoRA SFT & Anti-Forgetting Text Replay (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E11-02` voice-tax forgetting. Matching the `Ch 10a`/`Ch 11` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), we mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$) on Apache-2.0 **`Qwen/Qwen2.5-Omni-7B`** (`arXiv:2503.20215`): Stage 1 warms up the audio aligner into `output/stage1_aligner`, and Stage 2 loads that checkpoint directly for joint LoRA SFT.
+Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E11-02` voice-tax forgetting. Matching the `Ch 10a`/`Ch 11` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).
+
+On Apache-2.0 **`Qwen/Qwen2.5-Omni-7B`** (`arXiv:2503.20215`), Stage 1 warms up the audio aligner into `output/stage1_aligner`, and Stage 2 loads that checkpoint directly for joint LoRA SFT.
 
 For ASR or voice-chat scopes, swap `--model` to Apache-2.0 `Qwen/Qwen3-ASR-1.7B` or `FunAudioLLM/Fun-Audio-Chat-8B` (`arXiv:2512.20156`). On 24 GiB GPUs or ZeRO-3, set `ENABLE_AUDIO_OUTPUT=0` per [HB-03](03_training_sft_and_rl_recipes.md) §2.4 to bypass the unused Talker and prevent deadlocks.
 
@@ -477,27 +988,69 @@ Verify bilingual MER improvement and text-replay retention (`<= 1.5 pp` text dro
 """Workshop 2: Post-SFT bilingual MER & text-replay retention validator."""
 from __future__ import annotations
 
+import json
 import re
 
 
+def tokenize_bilingual(text: str) -> list[str]:
+    """Split CJK characters individually and keep alphanumeric Latin words intact."""
+    return re.findall(r"[\u4e00-\u9fff]|[a-z0-9]+", text.lower())
+
+
+def levenshtein_distance(ref_tokens: list[str], hyp_tokens: list[str]) -> int:
+    """Compute exact token-level edit distance via standard dynamic programming."""
+    prev_row = list(range(len(hyp_tokens) + 1))
+    for i, ref_tok in enumerate(ref_tokens, start=1):
+        curr_row = [i] + [0] * len(hyp_tokens)
+        for j, hyp_tok in enumerate(hyp_tokens, start=1):
+            sub_cost = 0 if ref_tok == hyp_tok else 1
+            curr_row[j] = min(
+                prev_row[j] + 1,          # deletion
+                curr_row[j - 1] + 1,      # insertion
+                prev_row[j - 1] + sub_cost,  # substitution / match
+            )
+        prev_row = curr_row
+    return prev_row[-1]
+
+
 def corpus_mer(pairs: list[tuple[str, str]]) -> float:
-    edits = ref_n = 0
-    for rs, hs in pairs:
-        r = re.findall(r"[\u4e00-\u9fff]|[a-z0-9]+", rs.lower())
-        h = re.findall(r"[\u4e00-\u9fff]|[a-z0-9]+", hs.lower())
-        dp = list(range(len(h) + 1))
-        for i, rt in enumerate(r, 1):
-            prev, dp[0] = dp[0], i
-            for j, ht in enumerate(h, 1):
-                cur, dp[j] = dp[j], min(dp[j] + 1, dp[j - 1] + 1, prev + int(rt != ht))
-                prev = cur
-        edits += dp[-1]
-        ref_n += len(r)
-    return edits / max(1, ref_n)
+    total_edits = 0
+    total_ref_tokens = 0
+    for ref_text, hyp_text in pairs:
+        ref_tokens = tokenize_bilingual(ref_text)
+        hyp_tokens = tokenize_bilingual(hyp_text)
+        total_edits += levenshtein_distance(ref_tokens, hyp_tokens)
+        total_ref_tokens += len(ref_tokens)
+    return total_edits / max(1, total_ref_tokens)
 
 
 def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -> bool:
     return (sft_mer <= base_mer - 0.01) and ((base_txt - sft_txt) <= 0.015)
+
+
+if __name__ == "__main__":
+    # Unicode escapes exercise CJK character + Latin word tokenization while keeping source ASCII-clean.
+    ref_zh_en_1 = "\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b order 42 \u7684\u72b6\u6001"
+    hyp_zh_en_1 = "\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b older 42 \u7684\u88c5\u6001"
+    ref_zh_en_2 = "\u5f00\u542f prefix cache \u964d\u4f4e\u5ef6\u8fdf"
+    hyp_zh_en_2 = "\u5f00\u542f pre fix cache \u964d\u4f4e\u5ef6\u8fdf"
+    base_pairs = [(ref_zh_en_1, hyp_zh_en_1), (ref_zh_en_2, hyp_zh_en_2)]
+    sft_pairs = [(ref_zh_en_1, ref_zh_en_1), (ref_zh_en_2, ref_zh_en_2)]
+    base_mer = corpus_mer(base_pairs)
+    sft_mer = corpus_mer(sft_pairs)
+    passed = sft_passed(base_mer, sft_mer, base_txt=0.812, sft_txt=0.804)
+    assert passed is True
+    print(
+        json.dumps(
+            {
+                "base_mer": round(base_mer, 4),
+                "sft_mer": round(sft_mer, 4),
+                "text_drop_pp": round((0.812 - 0.804) * 100.0, 2),
+                "sft_passed": passed,
+            },
+            indent=2,
+        )
+    )
 ```
 
 ### 3.3 Pre-Launch Four Red Lines & Gate 5 Compliance Automated Audit (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
@@ -516,6 +1069,7 @@ Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines i
 """Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor."""
 from __future__ import annotations
 
+import json
 from typing import Any
 
 
@@ -554,6 +1108,30 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
         "gates": gates,
         "approved": all(gates.values()),
     }
+
+
+if __name__ == "__main__":
+    passing_candidate = {
+        "same_panel_blind": True, "cmos_ci_low": -0.02,
+        "pinned_normalizer": True, "mer_pct": 5.8, "tone_f0_cents": 31.5,
+        "sim_o": 0.81, "judge_flip": 0.08,
+        "compute_ms": 42.0, "hop_ms": 80.0, "ttfa_p95_ms": 340.0,
+        "fp16_ser": 0.78, "quant_ser": 0.768,
+        "fp16_si_sdr_db": 14.2, "quant_si_sdr_db": 13.4,
+        "fricative_keep": 0.94, "vocoder_tail_dtype": "FP16",
+        "sbom_violations": [], "watermark_survived": True,
+    }
+    blocked_candidate = dict(
+        passing_candidate,
+        quant_ser=0.67,  # -11 pp lexical-blindspot SER drop
+        vocoder_tail_dtype="INT4",
+        sbom_violations=["upstream_data=CC-BY-NC-4.0"],
+    )
+    verdict_ok = four_red_lines_audit(passing_candidate)
+    verdict_bad = four_red_lines_audit(blocked_candidate)
+    assert verdict_ok["approved"] is True
+    assert verdict_bad["approved"] is False
+    print(json.dumps({"passing_candidate": verdict_ok, "blocked_candidate": verdict_bad}, indent=2))
 ```
 
 ### 3.4 Production Quantized Deployment: Cloud FP8 & Edge Fallback (`[C-Isolated GPU Recipe]`)
@@ -577,6 +1155,17 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
   --decoder=decoder-epoch.onnx --joiner=joiner-epoch.int8.onnx test_bilingual.wav
 ```
 
+> **Workshop 2 Common Failure Triage (If X Fails → Check Y)**
+>
+> | If X Fails | Check Y (First Diagnostics & Immediate Fix) |
+> | :--- | :--- |
+> | Valid corpora rejected in bulk under `license` by `curate_manifest` | Confirm every record populates all four `license_layers` keys (`code`/`weights`/`upstream_data`/`embedded_deps`); any missing key triggers `UNKNOWN` rejection |
+> | ZeRO-3 multi-GPU SFT deadlocks or hangs on step 1 | Verify `ENABLE_AUDIO_OUTPUT=0` is exported before `swift sft` to bypass the unused Talker branch (details in [HB-03](03_training_sft_and_rl_recipes.md) §2.4) |
+> | Stage 2 finishes yet audio aligner warmup gains vanish | Check that `model:` in YAML points to `output/stage1_aligner`, not the raw base model (which silently discards Stage 1 weights) |
+> | Bilingual MER improves but pure-text logic drops `> 1.5 pp` | Confirm `commercial_text_replay_500.jsonl` is included in `dataset` so text replay holds the $\rho_{\mathrm{txt}} \approx 0.50$ Pareto knee |
+> | Red Line 4 fails (`ser_drop_pp > 2.0` or metallic vocoder buzz) | Check whether quantization accidentally pushed vocoder tail layers to `INT4` (keep `FP16`/`FP32`) or ran `W4A4` on the continuous audio encoder (verify in Lab 6 Tab `6A`) |
+> | Cloud `vllm serve` hits OOM or `TTFA p95 > 400 ms` | Verify `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching` flags are set and concurrency fits within single-GPU HBM bandwidth |
+
 ---
 
 ## 4. Troubleshooting Playbook & Extension Challenges
@@ -598,12 +1187,12 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`20_appendix
 
 1. **Dual-Brain Upgrade**: Move Workshop 1 to a `Gander`-style (`arXiv:2609.08977`) 1 s cerebellum + `faster-whisper` + 3-primitive MCP (`context_fetch`, `memory_search`, `share`).
 2. **Post-SFT Audio RL**: Run `verl-omni`/`ms-swift` (`DAPO`, `DiffRO`, `DuplexPO` per [HB-03](03_training_sft_and_rl_recipes.md)) on merged Workshop 2 weights with difficulty filtering and prosody rewards.
-3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 17), align TMRoPE via `round(t_ms / 40)`, and hold ITU-R BT.1359 `[-45, +125] ms` and tight lip-sync `[-40, +60] ms`.
+3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 17), align TMRoPE via `round(t_ms / 40)`, and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and tight lip-sync `[-60, +40] ms`.
 4. **Anti-Spoofing & Watermarks**: Embed `WavMark`/`SilentCipher` (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with `AASIST`.
 
 ---
 
 ## Further Navigation
 
-- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 331 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
+- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 339 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
 - Companion core chapters: `10_voice-agent-engineering.md`, `10a_data-engineering-and-multimodal-pretraining.md`, `11_sft-preference-and-audio-rl.md`, `12_streaming-serving-edge.md`, `13_evaluation-benchmarks-selection.md`, `20_appendix-guide.md`.

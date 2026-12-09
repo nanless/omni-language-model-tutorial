@@ -391,8 +391,8 @@
       "id": "hb05",
       "file": "05_exercises_audio_and_labs.md",
       "html": "05_exercises_audio_and_labs.html",
-      "title_zh": "手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南",
-      "title_en": "HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips & 6 Browser Labs",
+      "title_zh": "手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南",
+      "title_en": "HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
       "authored": true
     },
     {
@@ -864,6 +864,13 @@
       "authored": true
     },
     {
+      "id": "fig57b",
+      "file": "figures/fig57b_ch11_diffro_skip_vocoder.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_sft-preference-and-audio-rl.md",
+      "authored": true
+    },
+    {
       "id": "fig58",
       "file": "figures/fig58_ch11_duplexpo_fcdr_pareto.png",
       "script": "scripts/make_quant_part2.py",
@@ -1025,6 +1032,13 @@
       "authored": true
     },
     {
+      "id": "fig80b",
+      "file": "figures/fig80b_ch18_codeswitch_bpe_lal.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
       "id": "fig81",
       "file": "figures/fig81_ch18_stutter_vad_and_clinical_confound.png",
       "script": "scripts/make_quant_part2.py",
@@ -1034,6 +1048,13 @@
     {
       "id": "fig82",
       "file": "figures/fig82_ch18_neuro_bio_domain_shift.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "18_multilingual-clinical-bioacoustics.md",
+      "authored": true
+    },
+    {
+      "id": "fig82b",
+      "file": "figures/fig82b_ch18_industrial_dcase_shift.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "18_multilingual-clinical-bioacoustics.md",
       "authored": true
@@ -1456,6 +1477,90 @@
       "file": "figures/fig142_concept_gate3_math_unification.png",
       "script": "scripts/concept_part4.py",
       "chapter": "21_appendix-advanced-math.md",
+      "authored": true
+    },
+    {
+      "id": "fig143",
+      "file": "figures/fig143_concept_quickstart_tracks_map.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "00_overview.md",
+      "authored": true
+    },
+    {
+      "id": "fig144",
+      "file": "figures/fig144_concept_ctc_trellis_collapse.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig145",
+      "file": "figures/fig145_concept_conv1d_causal_padding.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "00_math-foundations.md",
+      "authored": true
+    },
+    {
+      "id": "fig146",
+      "file": "figures/fig146_concept_interleaved_ar_strip.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig147",
+      "file": "figures/fig147_concept_masked_otcfm_sway_cfg.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "06_tts-speech-generation.md",
+      "authored": true
+    },
+    {
+      "id": "fig148",
+      "file": "figures/fig148_concept_packing_block_diag_mask.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "10a_data-engineering-and-multimodal-pretraining.md",
+      "authored": true
+    },
+    {
+      "id": "fig149",
+      "file": "figures/fig149_concept_webrtc_udp_vs_tcp_hol.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "10_voice-agent-engineering.md",
+      "authored": true
+    },
+    {
+      "id": "fig150",
+      "file": "figures/fig150_concept_aec_loop_vap_heatmap.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "09_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig151",
+      "file": "figures/fig151_concept_grpo_vs_gspo_moe_routing.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "11_sft-preference-and-audio-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig152",
+      "file": "figures/fig152_concept_hybrid_deltanet_kv_budget.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "04_multistream-omni-architectures.md",
+      "authored": true
+    },
+    {
+      "id": "fig153",
+      "file": "figures/fig153_concept_binaural_itd_ild_cone.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "14_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig154",
+      "file": "figures/fig154_concept_psychoacoustic_masking_tdcf.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "16_safety-watermarking-privacy.md",
       "authored": true
     }
   ]

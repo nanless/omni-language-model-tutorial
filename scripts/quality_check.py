@@ -3,13 +3,13 @@
 
 Independent hardcoded-baseline verifier covering:
 - 25 authored chapters & 8 research handbooks (monotonic \\tag{c-k}, total
-  \\tag equations, 331 unique exercise anchors, blockquote/table math hygiene,
+  \\tag equations, 339 unique exercise anchors, blockquote/table math hygiene,
   relative links, 21 denylisted arXiv IDs, and 6 retired acronyms)
-- 143 ZH PNG figures & 88 strict JSON numerical reports via
+- 158 ZH PNG figures & 91 strict JSON numerical reports via
   ``scripts.portable_figure_report_checks``
 - 6 offline interactive browser labs (zero autoplay, zero external CDN URLs)
 - ``SOURCES.lock.json`` (247 entries, 247 pinned 40-hex SHAs) & ``fetch_upstreams.py``
-- 102 audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
+- 112 audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial.pdf`` structure, CTM scale,
   links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
   HTML input provenance.
@@ -53,12 +53,15 @@ from scripts.pdf_input_identity import verify_pdf_input_metadata
 
 EXPECTED_CHAPTERS = 25
 EXPECTED_RESEARCH = 8
-EXPECTED_FIGURES = 143
+EXPECTED_FIGURES = 158
+EXPECTED_FIGURE_IDS: frozenset[str] = frozenset(
+    {*(f"fig-{i}" for i in range(155)), "fig-57b", "fig-80b", "fig-82b"}
+)
 EXPECTED_LABS = 6
-EXPECTED_AUDIO_WAVS = 102
-EXPECTED_EXERCISES = 331
+EXPECTED_AUDIO_WAVS = 112
+EXPECTED_EXERCISES = 339
 EXPECTED_EQUATIONS = 559
-EXPECTED_SITE_AUDIO_TAGS = 110
+EXPECTED_SITE_AUDIO_TAGS = 153
 EXPECTED_SITE_MIN_EQ_ANCHORS = 500
 EXPECTED_PDF_MIN_PAGES = 500
 EXPECTED_PDF_MIN_FORMULAS = 15000
@@ -119,7 +122,7 @@ LOCKFILE_REQUIRED_TEXT_FIELDS: tuple[str, ...] = (
 
 TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?)-(\d+)\}")
 ALL_TAG_RE = re.compile(r"\\tag\{([^}]+)\}")
-EXERCISE_ANCHOR_RE = re.compile(r'<a\s+id="(e\d{2}-\d{2})"[^>]*></a>')
+EXERCISE_ANCHOR_RE = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"[^>]*></a>')
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 AUTOPLAY_ATTR_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
 FULL_GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -287,9 +290,9 @@ class SiteDomInspector(HTMLParser):
 
         if elem_id == "main-content":
             self.main_content_ids += 1
-        if re.fullmatch(r"e\d{2}-\d{2}", elem_id):
+        if re.fullmatch(r"e\d{2}[a-z]?-\d{2}", elem_id):
             self.exercise_ids.add(elem_id)
-        if t == "figure" and re.fullmatch(r"fig-\d+", elem_id):
+        if t == "figure" and re.fullmatch(r"fig-\d+[a-z]?", elem_id):
             self.figure_ids.add(elem_id)
         if re.fullmatch(r"eq-\d+[a-z]?-\d+", elem_id):
             self.equation_ids.add(elem_id)
@@ -484,8 +487,8 @@ def verify_site_contract(
         errors.append(
             f"{site_label}/ unique id='eXX-YY' anchors={len(all_exercise_ids)}, expected {expected_exercises}"
         )
-    expected_fig_ids = {f"fig-{i}" for i in range(expected_figures)}
-    if all_figure_ids != expected_fig_ids:
+    expected_fig_ids = set(EXPECTED_FIGURE_IDS)
+    if len(expected_fig_ids) != expected_figures or all_figure_ids != expected_fig_ids:
         missing = sorted(expected_fig_ids - all_figure_ids)
         extra = sorted(all_figure_ids - expected_fig_ids)
         errors.append(
@@ -880,7 +883,7 @@ def main() -> int:
 
     print(
         f"QUALITY CHECK PASSED: {EXPECTED_CHAPTERS} authored chapters, "
-        f"{EXPECTED_RESEARCH} research handbooks, {EXPECTED_FIGURES} ZH figures & 88 reports, "
+        f"{EXPECTED_RESEARCH} research handbooks, {EXPECTED_FIGURES} ZH figures & 91 reports, "
         f"{EXPECTED_LABS} labs, {EXPECTED_AUDIO_WAVS} WAVs ({EXPECTED_SITE_AUDIO_TAGS} site players), "
         f"{EXPECTED_EXERCISES} exercises, {EXPECTED_EQUATIONS} equation tags, "
         f"{EXPECTED_LOCKFILE_TOTAL} lockfile repos, site/ & dist/{manifest['pdf_filename_zh']} verified."

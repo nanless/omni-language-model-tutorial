@@ -2,6 +2,16 @@
 prompt budgeting, streaming TTFA, multi-speaker dialogue prosody, VoiceCraft
 rearrangement, segmentation-free CTC-GOP (GOP-SF), and TTS reward interfaces.
 
+Textbook Anchors:
+- Ch 06 §6.1.3, Eq. (6-1)–(6-3): Zero-shot prompt concat vs. global speaker prefix [Exact Algorithm]
+- Ch 06 §6.1.3, Eq. (6-4)–(6-6): Step Shannon entropy, cursor velocity & rep-aware sampling [Exact Algorithm]
+- Ch 06 §6.1.3, Eq. (6-7)–(6-8): Streaming TTS additive TTFA waterfall & steady RTF [Exact Algorithm]
+- Ch 06 §6.4.1, Eq. (6-19): Factorized attribute orthogonality probe (FACodec/NS3) [Exact Algorithm]
+- Ch 06 §6.4.2, Eq. (6-20): Multi-speaker podcast turn overlap & f0 entrainment [Mechanistic Toy]
+- Ch 06 §6.4.3, Eq. (6-21): VoiceCraft bidirectional token rearrangement [Exact Algorithm]
+- Ch 06 §6.4.4, Eq. (6-22)–(6-24): CTC forward-backward, GOP_FA & GOP-SF [Exact Algorithm]
+- Ch 06 §6.5.3 (E06-18): Multi-objective TTS reward signal bundle [Stylized Model]
+
 Zero GPU required; every routine uses explicit shapes and finite numerical guards.
 """
 from __future__ import annotations
@@ -19,7 +29,9 @@ from codes.chapters.ch00.core.math_foundations import stable_softmax
 # ---------------------------------------------------------------------------
 
 def step_shannon_entropy(probs: np.ndarray, eps: float = 1e-15) -> np.ndarray:
-    """Compute per-step Shannon entropy H_t = -sum_k p_{t,k} ln p_{t,k} (nats).
+    """[Exact Algorithm] Compute per-step Shannon entropy H_t = -sum_k p_{t,k} ln p_{t,k} (nats).
+
+    Textbook anchor: Ch 06 §6.1.3, Eq. (6-4) (E06-01).
 
     Args:
         probs: Probability array of shape (T, V) with rows summing to 1.
@@ -28,7 +40,7 @@ def step_shannon_entropy(probs: np.ndarray, eps: float = 1e-15) -> np.ndarray:
     Returns:
         1D float64 array of shape (T,) in [0, ln V].
     """
-    p = np.asarray(probs, dtype=np.float64)
+    p = np.asarray(probs, dtype=np.float64)  # (T, V) step distributions
     if p.ndim != 2 or p.shape[0] < 1 or p.shape[1] < 2:
         raise ValueError("probs must have shape (T, V) with T >= 1, V >= 2")
     if not np.all(np.isfinite(p)) or np.any(p < -1e-12):
@@ -37,8 +49,9 @@ def step_shannon_entropy(probs: np.ndarray, eps: float = 1e-15) -> np.ndarray:
     row_sums = np.sum(p, axis=1)
     if not np.allclose(row_sums, 1.0, atol=1e-5):
         raise ValueError("each row of probs must sum to 1")
+    # Replace <= eps entries with 1.0 inside log so 0 * log(0) evaluates cleanly to 0 without NaN
     p_safe = np.where(p > eps, p, 1.0)
-    return -np.sum(np.where(p > eps, p * np.log(p_safe), 0.0), axis=1)
+    return -np.sum(np.where(p > eps, p * np.log(p_safe), 0.0), axis=1)  # (T,)
 
 
 def ar_tts_entropy_and_loop_detector(
@@ -52,9 +65,10 @@ def ar_tts_entropy_and_loop_detector(
     ngram_repeat_thresh: int = 2,
     low_entropy_run: int = 3,
 ) -> dict:
-    """Detect AR TTS repetition loops (entropy collapse + n-gram loop) and
+    """[Exact Algorithm] Detect AR TTS repetition loops (entropy collapse + n-gram loop) and
     alignment-skip instabilities (entropy spikes).
 
+    Textbook anchor: Ch 06 §6.1.3, Eq. (6-4) (E06-01).
     Returns exact per-step entropies, normalized ratios H_t / ln(V), detected
     loop/spike step indices, and summary diagnostic flags.
     """
@@ -121,13 +135,14 @@ def repetition_aware_sampling_logits(
     max_consecutive_same: int = 2,
     temperature: float = 1.0,
 ) -> dict:
-    """Apply VALL-E 2 inspired repetition-aware logit dampening & hard cap.
+    """[Exact Algorithm] VALL-E 2 inspired repetition-aware logit dampening & hard cap.
 
+    Textbook anchor: Ch 06 §6.1.3, Eq. (6-6) (E06-01).
     1. Subtracts `penalty_strength * count(k)` for tokens appearing in `recent_tokens`.
     2. If the tail of `recent_tokens` already contains `max_consecutive_same`
        identical copies of token `k_last`, masks `k_last` to -inf (unless V == 1).
     """
-    z = np.asarray(logits, dtype=np.float64).copy()
+    z = np.asarray(logits, dtype=np.float64).copy()  # (V,) raw next-token logits
     if z.ndim != 1 or z.size < 2:
         raise ValueError("logits must be a 1D array with V >= 2")
     if not np.all(np.isfinite(z)):
@@ -191,12 +206,13 @@ def attention_monotonicity_and_skip_probe(
     backtrack_eps: float = 0.25,
     diag_sigma: float = 0.18,
 ) -> dict:
-    """Analyze text-to-speech alignment matrix A of shape (T_audio, L_text).
+    """[Exact Algorithm] Analyze text-to-speech alignment matrix A of shape (T_audio, L_text).
 
+    Textbook anchor: Ch 06 §6.1.3, Eq. (6-5) (E06-02).
     Computes expected text cursor mu_t, velocity delta_mu_t, monotonic step
     ratio, skipped text indices, stall runs, and Gaussian diagonal focus score.
     """
-    a = np.asarray(attn_weights, dtype=np.float64)
+    a = np.asarray(attn_weights, dtype=np.float64)  # (T_audio, L_text) cross-attention map
     if a.ndim != 2 or a.shape[0] < 2 or a.shape[1] < 2:
         raise ValueError("attn_weights must have shape (T_audio >= 2, L_text >= 2)")
     if np.any(a < -1e-12) or not np.all(np.isfinite(a)):
@@ -263,8 +279,9 @@ def zero_shot_prompt_concat_budget(
     n_codebooks: int = 16,
     global_spk_prefix_tokens: int = 32,
 ) -> dict:
-    """Compare in-context acoustic prompt continuation vs. global speaker prefix.
+    """[Exact Algorithm] Compare in-context acoustic prompt continuation vs. global speaker prefix.
 
+    Textbook anchor: Ch 06 §6.1.3, Eq. (6-1)–(6-3) (E06-03).
     Models VALL-E / CosyVoice / Qwen3-TTS prompt concatenation `[txt_p || txt_y,
     aud_p || aud_y]` against transcript-free fixed speaker prefix (e.g., Spark-TTS
     32 global tokens or MiniMax learnable speaker encoder).
@@ -319,8 +336,9 @@ def streaming_tts_ttfa_ms(
     ola_ms: float = 0.0,
     offline_utterance_s: float | None = None,
 ) -> dict:
-    """Additive Time-to-First-Audio (TTFA) latency budget for streaming vs offline TTS.
+    """[Exact Algorithm] Additive Time-to-First-Audio (TTFA) latency budget for streaming vs offline TTS.
 
+    Textbook anchor: Ch 06 §6.1.3, Eq. (6-7)–(6-8) (E06-04).
     Distinguishes:
       - text_wait_ms: waiting for initial LLM text chunk (or full sentence if offline)
       - lm_gen_ms: autoregressive LM steps needed to emit `first_chunk_frames + lookahead_frames`
@@ -367,10 +385,12 @@ def factorized_attribute_orthogonality(
     timbre_emb: np.ndarray,
     ridge: float = 1e-4,
 ) -> dict:
-    """Measure subspace disentanglement across (content, prosody, timbre) embeddings.
+    """[Exact Algorithm] Measure subspace disentanglement across (content, prosody, timbre) embeddings.
 
-    Computes normalized cross-correlation Frobenius norms and linear predictability R^2
-    between pairs; near-zero values indicate orthogonal FACodec-style factorization.
+    Textbook anchor: Ch 06 §6.4.1, Eq. (6-19) (E06-14).
+    Computes normalized cross-correlation Frobenius norms and ridge-regularized
+    linear predictability R^2 between pairs; near-zero values indicate orthogonal
+    FACodec-style factorization. Input shapes: (N, D_c), (N, D_p), (N, D_t).
     """
     names = ("content", "prosody", "timbre")
     mats = [np.asarray(m, dtype=np.float64) for m in (content_emb, prosody_emb, timbre_emb)]
@@ -422,9 +442,10 @@ def podcast_dialogue_turn_scheduler(
     interruption_overlap_ms: float = 260.0,
     f0_entrainment_alpha: float = 0.25,
 ) -> dict:
-    """Schedule multi-speaker podcast turns with overlaps (negative FTO) and
+    """[Mechanistic Toy] Schedule multi-speaker podcast turns with overlaps (negative FTO) and
     cross-turn f0 prosodic entrainment (Sesame CSM / Dia / FireRedTTS-2 model).
 
+    Textbook anchor: Ch 06 §6.4.2, Eq. (6-20) (E06-15).
     Each turn dict supports:
       speaker_id (str), n_words (int), role ('main'|'backchannel'|'interruption'),
       base_f0_hz (float), rate_scale (float, optional), fto_override_ms (float, optional).
@@ -518,13 +539,14 @@ def voicecraft_token_rearrangement(
     end_token: int = -2,
     replacement_tokens: np.ndarray | None = None,
 ) -> dict:
-    """VoiceCraft (arXiv:2403.16973) bidirectional token rearrangement for causal AR editing.
+    """[Exact Algorithm] VoiceCraft (arXiv:2403.16973) bidirectional token rearrangement for causal AR editing.
 
+    Textbook anchor: Ch 06 §6.4.3, Eq. (6-21) (E06-16).
     Moves masked edit span [edit_start, edit_end) to the sequence tail:
       rearranged = [left, MASK, right, MASK, edit_span, END]
     so a strictly causal decoder attends to BOTH left and right unedited contexts.
     """
-    arr = np.asarray(tokens, dtype=int)
+    arr = np.asarray(tokens, dtype=int)  # (T,) or (T, Q) discrete acoustic codec grid
     if arr.ndim not in (1, 2) or arr.shape[0] < 2:
         raise ValueError("tokens must be 1D (T,) or 2D (T, Q) with T >= 2")
     t_len = arr.shape[0]
@@ -590,12 +612,13 @@ def ctc_forward_backward_log(
     *,
     blank: int = 0,
 ) -> dict:
-    """Exact log-space CTC forward (alpha), backward (beta), total log-likelihood,
+    """[Exact Algorithm] Log-space CTC forward (alpha), backward (beta), total log-likelihood,
     and per-frame state occupation posteriors gamma_t(s).
 
+    Textbook anchor: Ch 06 §6.4.4, Eq. (6-23) (E06-17).
     Verifies sum_s gamma_t(s) == 1 at every frame t = 0..T-1.
     """
-    lp = np.asarray(log_probs, dtype=np.float64)
+    lp = np.asarray(log_probs, dtype=np.float64)  # (T, V) framewise phoneme log-probs
     if lp.ndim != 2 or lp.shape[0] < 1 or lp.shape[1] < 2:
         raise ValueError("log_probs must have shape (T >= 1, V >= 2)")
     if not np.all(np.isfinite(lp)):
@@ -613,7 +636,7 @@ def ctc_forward_backward_log(
     s_len = len(ext)
     neg_inf = -1e30
 
-    alpha = np.full((t_len, s_len), neg_inf, dtype=np.float64)
+    alpha = np.full((t_len, s_len), neg_inf, dtype=np.float64)  # (T, 2U+1) forward log-masses
     alpha[0, 0] = lp[0, ext[0]]
     if s_len > 1:
         alpha[0, 1] = lp[0, ext[1]]
@@ -634,8 +657,8 @@ def ctc_forward_backward_log(
         end_vals.append(alpha[t_len - 1, s_len - 2])
     total_log_prob = _logsumexp_list(end_vals, neg_inf)
 
-    # Backward beta_t(s): log prob of remaining frames t+1..T-1 starting from state s at t
-    beta = np.full((t_len, s_len), neg_inf, dtype=np.float64)
+    # Backward beta_t(s): (T, 2U+1) log prob of remaining frames t+1..T-1 starting from state s at t
+    beta = np.full((t_len, s_len), neg_inf, dtype=np.float64)  # (T, 2U+1)
     beta[t_len - 1, s_len - 1] = 0.0
     if s_len >= 2:
         beta[t_len - 1, s_len - 2] = 0.0
@@ -682,8 +705,9 @@ def classical_forced_alignment_gop(
     exclude_blank: bool = True,
     blank: int = 0,
 ) -> list[dict]:
-    """Classical forced-alignment Goodness of Pronunciation (GOP_FA).
+    """[Exact Algorithm] Classical forced-alignment Goodness of Pronunciation (GOP_FA).
 
+    Textbook anchor: Ch 06 §6.4.4, Eq. (6-22) (E06-17).
     For each aligned phoneme span (phoneme_id, t_start, t_end):
       GOP_FA = (1 / (t_end - t_start)) * sum_{t=t_start}^{t_end-1}
                [ log P(p | x_t) - max_{q in V} log P(q | x_t) ] <= 0.
@@ -726,8 +750,9 @@ def ctc_gop_segmentation_free(
     blank: int = 0,
     include_deletion: bool = False,
 ) -> dict:
-    """Segmentation-Free CTC Goodness of Pronunciation (GOP-SF, Cao et al., arXiv:2507.16838).
+    """[Exact Algorithm] Segmentation-Free CTC Goodness of Pronunciation (GOP-SF, Cao et al., arXiv:2507.16838).
 
+    Textbook anchor: Ch 06 §6.4.4, Eq. (6-23)–(6-24) (E06-17).
     For each position u in canonical_seq = (y_0, ..., y_{U-1}):
       - Evaluates exact CTC marginal log P_CTC(y | X) over ALL valid paths.
       - Substitutes slot u with every non-blank phoneme q in V (and optionally
@@ -808,9 +833,10 @@ def tts_reward_signal_bundle(
     loop_count: int = 0,
     weights: tuple[float, float, float, float] = (0.45, 0.30, 0.15, 0.10),
 ) -> dict:
-    """Compute scalar TTS evaluation / reward signal bundle fed to post-training
+    """[Stylized Model] Compute scalar TTS evaluation / reward signal bundle fed to post-training
     optimizers (RL math & DiffRO/GRPO derivations live exclusively in Ch 11 §11.4).
 
+    Textbook anchor: Ch 06 §6.5.3 (E06-18).
     Components normalized to [0, 1] before weighted aggregation:
       r_intel = clip(1 - asr_wer, 0, 1)
       r_sim   = clip(sim_o, 0, 1)

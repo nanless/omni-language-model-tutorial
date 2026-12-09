@@ -37,7 +37,23 @@ const englishLabels = {
   "内": "inner", "外": "outer", "无": "none", "有": "with", "非": "not",
   "真": "true", "假": "false", "单": "single", "双": "dual", "多": "multi",
   "全": "full", "半": "half", "实": "real", "虚": "imaginary",
-  "零": "zero", "一": "one", "二": "two", "三": "three", "四": "four"
+  "零": "zero", "一": "one", "二": "two", "三": "three", "四": "four",
+  "主干": "backbone", "保留率": "retention rate", "信任域比率": "trust region ratio",
+  "信用与奖励来源": "credit and reward source", "八度": "octave",
+  "单帧总耗时": "single frame total time", "单靠方差凭空虚高": "inflated purely by variance",
+  "卷积": "convolution", "原始波形": "raw waveform",
+  "参考策略锚定": "reference policy anchoring", "因果编码器": "causal encoder",
+  "因果解码器": "causal decoder", "垂线长": "perpendicular length",
+  "声带细锯齿": "vocal fold fine harmonics", "声道大包络": "vocal tract coarse envelope",
+  "复制重建梯度": "copy reconstruction gradient", "大包络": "coarse envelope",
+  "帧拼接": "frame stacking", "帧跨度": "frame stride", "影长": "projection length",
+  "总卡时": "total GPU hours", "情感": "emotion",
+  "掩码粒度与可微通道": "mask granularity and differentiable path",
+  "查字典": "codebook lookup", "每帧比特数": "bits per frame",
+  "每秒槽位数": "slots per second", "细锯齿": "fine harmonics",
+  "编码": "encode", "解码": "decode", "词义": "lexical meaning",
+  "语料小时": "corpus hours", "轴转置": "axis transpose", "适配器": "adapter",
+  "门控": "gating", "隐式格点": "implicit grid"
 };
 
 function englishFormulaSpeech(rawSpeech, identity) {

@@ -3,6 +3,16 @@
 probes, MaskGCT cosine unmasking schedule, Pre-TTS text hygiene sanitizer,
 forbidden_tokens logits masker, and Mandarin polyphone G2P disambiguator.
 
+Textbook Anchors:
+- Ch 06 §6.2.3, Eq. (6-9)–(6-10): OT-CFM linear conditional path & masked infilling loss [Exact Algorithm]
+- Ch 06 §6.2.3, Eq. (6-11)–(6-12): Closed-form curved GMM marginal velocity & Euler/Midpoint ODE [Exact Algorithm]
+- Ch 06 §6.2.3, Eq. (6-13)–(6-14): F5-TTS Sway Sampling grid & strict monotonicity bound [Exact Algorithm]
+- Ch 06 §6.2.3, Eq. (6-15)–(6-16): CFG & MegaTTS 3 multi-condition CFG [Exact Algorithm] & overshoot probe [Mechanistic Toy]
+- Ch 06 §6.2.4 (E06-09): MaskGCT iterative cosine vs. linear unmasking schedule [Exact Algorithm]
+- Ch 06 §6.3.2 (E06-10): Pre-TTS Markdown/URL/NSW hygiene sanitizer [Mechanistic Toy]
+- Ch 06 §6.3.3, Eq. (6-17): Decoding-time forbidden_tokens masking & exact renormalization [Exact Algorithm]
+- Ch 06 §6.3.3, Eq. (6-18): Mandarin polyphone rules [Mechanistic Toy] & g2pW candidate softmax [Exact Algorithm]
+
 Zero GPU required; adheres to global notation N1-N8 (flow time tau in [0, 1],
 CFG guidance scale w_cfg where w_cfg=0 uncond, w_cfg=1 cond, w_cfg>1 extrapolate).
 """
@@ -26,8 +36,9 @@ def ot_cfm_conditional_path(
     *,
     sigma_min: float = 1e-4,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Optimal-Transport linear conditional path psi_tau(x0 | x1) & velocity u_tau.
+    """[Exact Algorithm] Optimal-Transport linear conditional path psi_tau(x0 | x1) & velocity u_tau.
 
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-9) (E06-05).
     psi_tau(x0 | x1) = (1 - (1 - sigma_min) * tau) * x0 + tau * x1
     u_tau(x0 | x1)   = x1 - (1 - sigma_min) * x0
     """
@@ -52,15 +63,16 @@ def ot_cfm_masked_loss(
     *,
     sigma_min: float = 1e-4,
 ) -> dict:
-    """Masked OT-CFM speech infilling MSE loss (Voicebox / F5-TTS / CosyVoice).
+    """[Exact Algorithm] Masked OT-CFM speech infilling MSE loss (Voicebox / F5-TTS / CosyVoice).
 
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-10) (E06-05).
     mask == 1 marks target frames to synthesize; mask == 0 marks unmasked prompt
-    frames whose loss contribution is strictly zero.
+    frames whose loss contribution and gradient are strictly zero.
     """
-    vp = np.asarray(v_pred, dtype=np.float64)
-    a0 = np.asarray(x0, dtype=np.float64)
-    a1 = np.asarray(x1, dtype=np.float64)
-    m = np.asarray(mask, dtype=np.float64)
+    vp = np.asarray(v_pred, dtype=np.float64)  # (T, D) predicted velocity field
+    a0 = np.asarray(x0, dtype=np.float64)      # (T, D) Gaussian prior noise
+    a1 = np.asarray(x1, dtype=np.float64)      # (T, D) target Mel/latent frames
+    m = np.asarray(mask, dtype=np.float64)     # (T,) or (T, D) binary/soft infilling mask
     if vp.shape != a0.shape or a0.shape != a1.shape:
         raise ValueError("v_pred, x0, x1 must have identical shape")
     if m.ndim == 1 and vp.ndim == 2 and m.shape[0] == vp.shape[0]:
@@ -93,12 +105,13 @@ def ot_cfm_masked_loss(
 
 
 def sway_sampling_grid(n_steps: int, sway_coef: float = -1.0) -> np.ndarray:
-    """F5-TTS (arXiv:2410.06885) Sway Sampling non-uniform ODE time grid.
+    """[Exact Algorithm] F5-TTS (arXiv:2410.06885) Sway Sampling non-uniform ODE time grid.
 
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-13)–(6-14) (E06-07).
     f_sway(u; s) = u + s * (cos(pi * u / 2) - 1 + u),  u in [0, 1].
-    Strictly non-decreasing for s in [-1.0, 2 / (pi - 2)).
+    Strictly non-decreasing iff f'_sway(u; s) >= 0 on [0, 1], giving s in [-1.0, 2 / (pi - 2)).
     Negative s (default s = -1.0) packs denser steps near tau = 0 where coarse
-    alignment & formant structure lock in.
+    alignment & formant structure lock in. Returns shape (n_steps + 1,).
     """
     if n_steps < 1:
         raise ValueError("n_steps must be >= 1")
@@ -121,10 +134,11 @@ def marginal_gmm_ot_velocity(
     target_std: float = 0.18,
     sigma_min: float = 1e-4,
 ) -> np.ndarray:
-    """Exact closed-form marginal OT-CFM velocity field v_tau(x) transporting
+    """[Exact Algorithm] Closed-form marginal OT-CFM velocity field v_tau(x) transporting
     N(0, I) at tau=0 to a multi-modal Gaussian Mixture (e.g., 2D vowel formants)
     sum_m pi_m N(mu_m, target_std^2 I) at tau=1.
 
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-11) (E06-06, E06-07, E06-08).
     Under linear interpolation X_tau = a_tau * X_0 + tau * X_1 with
     a_tau = 1 - (1 - sigma_min) * tau, the marginal given component m is Gaussian
     with mean (tau * mu_m) and variance s_tau^2 = a_tau^2 + (tau * target_std)^2.
@@ -200,13 +214,15 @@ def integrate_ode_trajectory(
     method: str = "euler",
     cfg_factor: int = 1,
 ) -> dict:
-    """Integrate dx/dtau = velocity_fn(x, tau) over tau_grid via Euler or RK2 Midpoint.
+    """[Exact Algorithm] Integrate dx/dtau = velocity_fn(x, tau) over tau_grid via Euler or RK2 Midpoint.
+
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-12) (E06-06, E06-07).
 
     Args:
         velocity_fn: Callable (x, tau) -> velocity matching x.shape.
         x0: Initial state at tau_grid[0], shape (D,) or (B, D).
         tau_grid: Monotonic 1D grid of length N+1 from 0 to 1.
-        method: 'euler' (1 eval/step) or 'midpoint' (2 evals/step).
+        method: 'euler' (O(h), 1 eval/step) or 'midpoint' (O(h^2), 2 evals/step).
         cfg_factor: 1 for unguided / CFG-distilled, 2 for standard two-pass CFG.
     """
     grid = np.asarray(tau_grid, dtype=np.float64)
@@ -256,7 +272,7 @@ def cfg_guided_velocity(
     v_uncond: np.ndarray,
     w_cfg: float,
 ) -> np.ndarray:
-    """Global textbook CFG convention (N5):
+    """[Exact Algorithm] Global textbook CFG convention (Ch 06 §6.2.3, Eq. 6-15; N5):
       v_tilde = (1 - w_cfg) * v_uncond + w_cfg * v_cond
               = v_uncond + w_cfg * (v_cond - v_uncond).
     w_cfg = 0 -> unconditional; w_cfg = 1 -> standard conditional; w_cfg > 1 -> extrapolate.
@@ -275,7 +291,9 @@ def multi_condition_cfg_velocity(
     w_txt: float,
     w_spk: float,
 ) -> np.ndarray:
-    """MegaTTS 3 (arXiv:2502.18924) factorized multi-condition CFG velocity:
+    """[Exact Algorithm] MegaTTS 3 (arXiv:2502.18924) factorized multi-condition CFG velocity.
+
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-16) (E06-08).
       v_tilde = v(0,0) + w_txt * (v(c_txt, 0) - v(0,0))
                        + w_spk * (v(c_txt, c_spk) - v(c_txt, 0)).
     """
@@ -299,9 +317,10 @@ def cfg_overshoot_probe(
     clip_radius: float = 1.65,
     method: str = "midpoint",
 ) -> list[dict]:
-    """Sweep w_cfg on a 2D formant GMM OT-CFM problem to quantify under-guidance,
+    """[Mechanistic Toy] Sweep w_cfg on a 2D formant GMM OT-CFM problem to quantify under-guidance,
     sweet-spot convergence, and high-w overshoot / spectral clipping distortion.
 
+    Textbook anchor: Ch 06 §6.2.3, Eq. (6-15) (E06-08).
     Models realistic conditional ambiguity: conditional distribution places
     (1 - cond_blur) mass on the sharp target formant `target_mean` and
     `cond_blur` mass on the unconditional multi-vowel prior `uncond_means`.
@@ -371,8 +390,9 @@ def maskgct_iterative_unmask_schedule(
     *,
     schedule: str = "cosine",
 ) -> dict:
-    """Conceptual MaskGCT (arXiv:2409.00750) parallel mask-and-predict unmasking schedule.
+    """[Exact Algorithm] Conceptual MaskGCT (arXiv:2409.00750) parallel mask-and-predict unmasking schedule.
 
+    Textbook anchor: Ch 06 §6.2.4 (E06-09).
     At round r = 1..R, remaining masked fraction follows:
       cosine:  gamma(r/R) = cos(pi * r / (2 * R))
       linear:  gamma(r/R) = 1 - r / R
@@ -461,8 +481,9 @@ def _num_str_to_zh(num_str: str) -> str:
 
 
 def sanitize_pre_tts_text(raw_text: str, *, lang: str = "zh") -> dict:
-    """Sanitize raw LLM written/Markdown output into speakable text for streaming TTS.
+    """[Mechanistic Toy] Sanitize raw LLM written/Markdown output into speakable text for streaming TTS.
 
+    Textbook anchor: Ch 06 §6.3.2 (E06-10).
     Strips fenced code, markdown formatting, table pipes, raw URLs, and expands
     Non-Standard Words (dates, currencies, percentages, versions).
     """
@@ -582,13 +603,14 @@ def apply_forbidden_tokens_mask(
     *,
     temperature: float = 1.0,
 ) -> dict:
-    """Decoding-time forbidden_tokens logits processor (MiniCPM-o 4.5 / vLLM pattern).
+    """[Exact Algorithm] Decoding-time forbidden_tokens logits processor (MiniCPM-o 4.5 / vLLM pattern).
 
+    Textbook anchor: Ch 06 §6.3.3, Eq. (6-17) (E06-11).
     Sets logits[k] = -inf for every k in forbidden_ids before softmax, proving:
       P_masked(k) = 0                         for k in forbidden_ids
       P_masked(k) = P_raw(k) / (1 - P_forbid) for k not in forbidden_ids.
     """
-    z = np.asarray(logits, dtype=np.float64)
+    z = np.asarray(logits, dtype=np.float64)  # (V,) unnormalized decoding logits
     if z.ndim != 1 or z.size < 2 or not np.all(np.isfinite(z)):
         raise ValueError("logits must be a finite 1D vector of length >= 2")
     if temperature <= 0.0 or not math.isfinite(temperature):
@@ -702,9 +724,10 @@ _INLINE_PINYIN_RE = re.compile(r"([\u4e00-\u9fff])\[([a-zA-Zāáǎàēéěèīí
 
 
 def disambiguate_mandarin_polyphones(text: str) -> dict:
-    """Resolve Mandarin polyphones using context lexicon rules plus deterministic
+    """[Mechanistic Toy] Resolve Mandarin polyphones using context lexicon rules plus deterministic
     inline Pinyin inpainting overrides (e.g., '这个行[háng]业' or '重[zhòng]庆').
 
+    Textbook anchor: Ch 06 §6.3.2–§6.3.3 (E06-12, E06-13).
     Supports CosyVoice 3 / IndexTTS hybrid grapheme + inline Pinyin override syntax.
     """
     overrides: dict[int, str] = {}
@@ -775,14 +798,15 @@ def g2pw_candidate_weighted_softmax(
     candidate_mask: np.ndarray,
     prior_weights: np.ndarray | None = None,
 ) -> dict:
-    """Toy g2pW (arXiv:2203.10430) conditional weighted softmax over valid readings.
+    """[Exact Algorithm] g2pW (arXiv:2203.10430) conditional weighted softmax over valid readings.
 
+    Textbook anchor: Ch 06 §6.3.3, Eq. (6-18) (E06-12).
     Restricts probability mass strictly to valid candidate pronunciations of the
     target grapheme (`candidate_mask == 1`), assigning exact zero probability to
     all invalid phonemes outside that character's pronunciation set.
     """
-    z = np.asarray(logits, dtype=np.float64)
-    mask = np.asarray(candidate_mask, dtype=bool)
+    z = np.asarray(logits, dtype=np.float64)   # (V_phon,) global phoneme logits
+    mask = np.asarray(candidate_mask, dtype=bool)  # (V_phon,) valid-reading mask for grapheme c_i
     if z.ndim != 1 or mask.shape != z.shape or not np.any(mask) or not np.all(np.isfinite(z)):
         raise ValueError("logits and candidate_mask must be matching finite 1D arrays with >=1 True")
     if prior_weights is None:

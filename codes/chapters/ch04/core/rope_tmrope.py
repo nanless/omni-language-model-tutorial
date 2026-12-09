@@ -1,11 +1,15 @@
 """Chapter 4 core module 2: 3D TMRoPE, 40 ms AV block scheduler & ARIA alignment.
 
-Implements pure-NumPy, zero-GPU reference algorithms for:
-  1. 3D Time-Aligned Multimodal RoPE (TMRoPE) with [16, 24, 24] split-rotation (Qwen2.5/3-Omni)
-  2. Exact verification of 1D-RoPE degeneration for text (n, n, n) & 3D relative-offset invariance
-  3. 40 ms wall-clock 2-second chronological audio-video interleaved block scheduler
-  4. 1D RoPE vs. 3D TMRoPE cross-modal temporal skew comparison
-  5. ARIA (Adaptive Rate Interleave Alignment, Qwen3.5-Omni) prefix ratio monitor
+Pedagogical Map (Ch 04 §4.3.2 & §4.4.3, ``chapters/04_multistream-omni-architectures.md``):
+- §4.3.2 (Eq. 4-20..4-22): 1D RoPE, 3D Time-Aligned Multimodal RoPE (TMRoPE) with
+  ``[16, 24, 24]`` split-rotation verifying 1D degeneration for text ``(n, n, n)``,
+  norm preservation, and 3D relative-offset invariance; plus the 40 ms wall-clock
+  2-second chronological audio-video interleaved block scheduler.
+- §4.4.3 (Eq. 4-31): ARIA (Adaptive Rate Interleave Alignment, Qwen3.5-Omni) prefix
+  ratio monitor vs. fixed ``m:n`` interleaving overshoot & trailing-tail comparison.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all rotary transforms, wall-clock schedulers, and ARIA prefix monitors.
 """
 from __future__ import annotations
 
@@ -20,7 +24,7 @@ import numpy as np
 # ---------------------------------------------------------------------------
 
 def rope_1d_vector(x: np.ndarray, pos: int | float, base: float = 10000.0) -> np.ndarray:
-    """Standard 1D RoPE on an even-dimensional vector x of shape (..., d_h)."""
+    """[Exact Algorithm] Standard 1D RoPE on vector ``x (..., d_h)`` (Ch 04 §4.3.2, Eq. 4-20 baseline)."""
     v = np.asarray(x, dtype=np.float64)
     if v.ndim < 1 or v.shape[-1] % 2 != 0 or v.shape[-1] == 0:
         raise ValueError("last dimension of x must be a positive even integer")
@@ -48,17 +52,10 @@ def tmrope_3d_rotate(
     mrope_section: tuple[int, int, int] = (16, 24, 24),
     base: float = 10000.0,
 ) -> np.ndarray:
-    """Apply 3D TMRoPE split-rotation to vector(s) x of shape (..., d_h).
+    """[Exact Algorithm] 3D TMRoPE ``[16, 24, 24]`` split-rotation on ``x (..., d_h)`` (Ch 04 §4.3.2, Eq. 4-20 & 4-22).
 
-    Partitions the d_h // 2 rotary frequency pairs (theta_j = base^{-2j / d_h})
-    into three disjoint contiguous subspaces of sizes (s_t, s_h, s_w) summing to
-    d_h // 2 (default [16, 24, 24] for d_h = 128 -> 32 + 48 + 48 = 128 dims):
-      - pairs [0, s_t)             rotate by p_t * theta_j
-      - pairs [s_t, s_t + s_h)     rotate by p_h * theta_j
-      - pairs [s_t + s_h, d_h / 2) rotate by p_w * theta_j
-
-    When p_t == p_h == p_w == n (text or audio tokens), this degenerates identically
-    to standard 1D RoPE at position n!
+    Partitions ``d_h // 2`` frequency pairs into ``(s_t, s_h, s_w)``; when
+    ``p_t == p_h == p_w == n`` (text or audio), this degenerates identically to 1D RoPE.
     """
     v = np.asarray(x, dtype=np.float64)
     if v.ndim < 1 or v.shape[-1] % 2 != 0 or v.shape[-1] == 0:
@@ -104,11 +101,7 @@ def tmrope_3d_rotate(
 # ---------------------------------------------------------------------------
 
 def wallclock_tick_id(timestamp_sec: float, tick_ms: float = 40.0, offset: int = 0) -> int:
-    """Quantize physical wall-clock timestamp (seconds) to causal TMRoPE floor tick ID.
-
-    Follows Ch 4 Eq. (4-21): ``floor(tau / tick_ms) + offset`` (causal bin indexing,
-    distinct from Ch 0 ``tmrope_3d_position_ids`` nearest-tick ``np.round`` convention).
-    """
+    """[Exact Algorithm] Causal TMRoPE wall-clock floor tick ``floor(tau / tick_ms) + offset`` (Ch 04 §4.3.2, Eq. 4-21)."""
     if not math.isfinite(timestamp_sec) or timestamp_sec < 0.0:
         raise ValueError("timestamp_sec must be finite and non-negative")
     if not math.isfinite(tick_ms) or tick_ms <= 0.0:
@@ -127,17 +120,10 @@ def schedule_2s_av_blocks(
     tick_ms: float = 40.0,
     start_offset: int = 0,
 ) -> dict[str, object]:
-    """Chronological 2-second interleaved audio+video TMRoPE scheduler (Qwen2.5-Omni).
+    """[Exact Algorithm] Chronological 2-second AV block TMRoPE scheduler (Ch 04 §4.3.2, Eq. 4-21).
 
-    Within each `block_sec` (default 2.0 s) window:
-      - Video frames falling in [b * block_sec, (b+1) * block_sec) emit patch tokens with
-        3D position (p_t(tau_v), r, c).
-      - Audio frames falling in [b * block_sec, (b+1) * block_sec) emit tokens with
-        3D position (p_t(tau_a), p_t(tau_a), p_t(tau_a)).
-      - Blocks are interleaved chronologically: [vid_blk_0, aud_blk_0, vid_blk_1, aud_blk_1, ...].
-
-    Also computes the exact 1D sequential index gap vs. 3D TMRoPE temporal gap for
-    co-occurring audio and video tokens sharing the same physical timestamp tau.
+    Emits ``[vid_blk_0, aud_blk_0, vid_blk_1, aud_blk_1, ...]`` and measures exact 1D
+    sequential index gap vs. 3D TMRoPE wall-clock tick skew between co-occurring AV pairs.
     """
     if duration_sec <= 0.0 or not math.isfinite(duration_sec):
         raise ValueError("duration_sec must be finite and positive")
@@ -242,13 +228,10 @@ def aria_interleave(
     text_tokens: Sequence[object],
     speech_frames: Sequence[object],
 ) -> dict[str, object]:
-    """Adaptive Rate Interleave Alignment (ARIA) scheduler & prefix ratio monitor.
+    """[Exact Algorithm] Adaptive Rate Interleave Alignment (ARIA) scheduler (Ch 04 §4.4.3, Eq. 4-31; arXiv:2604.15804).
 
-    Enforces the monotonic prefix speech-to-text constraint before appending each
-    speech unit:
-        (N_speech(prefix) + 1) / N_text(prefix) <= N_speech_total / N_text_total = R_global
-
-    Returns the interleaved sequence, per-step prefix ratios, and invariant checks.
+    Enforces ``(N_speech(prefix) + 1) / N_text(prefix) <= R_global`` at every step so the
+    Talker speech stream never outruns the Thinker text stream.
     """
     n_txt = len(text_tokens)
     n_sp = len(speech_frames)
@@ -316,15 +299,7 @@ def compare_aria_vs_fixed_interleave(
     fixed_text_chunk: int = 1,
     fixed_speech_chunk: int = 2,
 ) -> dict[str, float | int | bool]:
-    """Compare ARIA against a fixed m:n interleaving ratio on mismatched text/speech rates.
-
-    Measures:
-      - `fixed_max_ratio_overshoot`: max_k (N_sp(k)/N_txt(k) - R_global), >0 means Talker
-        runs ahead of Thinker text (risking hallucinated/garbled speech).
-      - `fixed_trailing_speech_tail`: un-interleaved trailing speech frames dumped after text ends.
-      - `aria_max_ratio_overshoot`: guaranteed <= 0 (up to float epsilon).
-      - `aria_trailing_speech_tail`: trailing speech frames after final text token.
-    """
+    """[Exact Algorithm] Compare ARIA vs fixed m:n interleaving overshoot & trailing tail (Ch 04 §4.4.3, Eq. 4-31)."""
     if n_text_tokens < 1 or n_speech_frames < 1:
         raise ValueError("n_text_tokens and n_speech_frames must be >= 1")
     if fixed_text_chunk < 1 or fixed_speech_chunk < 1:

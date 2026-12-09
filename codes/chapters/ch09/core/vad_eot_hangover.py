@@ -1,6 +1,19 @@
 """Pure-NumPy zero-GPU core for acoustic VAD hysteresis & hangover, semantic/prosodic
 EOT endpointing, eager speculative EOT, backchannel vs barge-in classification,
 NLMS acoustic echo cancellation rescue, and heard-prefix barge-in rollback.
+
+Every public kernel maps directly to numbered equations and sections in Chapter 9
+(``chapters/09_full-duplex-dialogue.md`` §9.1–§9.2):
+  1. §9.2.1 Eq. (9-6): Frame acoustic VAD feature extraction & Schmitt-trigger hysteresis
+     with hangover latency tax [Exact Algorithm].
+  2. §9.2.2 Eq. (9-7): Semantic/prosodic adaptive EOT timeout, tie-safe ROC AUC benchmark
+     [Exact Algorithm / Mechanistic Toy], and Deepgram Flux eager speculative EOT expected
+     latency/compute tradeoff [Exact Algorithm].
+  3. §9.1.3 Eq. (9-5): 4-class overlap acoustic-semantic discriminator (backchannel vs.
+     barge-in vs. side-talk vs. ambient noise) [Exact Algorithm].
+  4. §9.2.3: Normalized LMS (NLMS) Acoustic Echo Canceller with Geigel + energy double-talk
+     detector (DTD) weight-freeze [Exact Algorithm], echo self-interruption simulation
+     [Mechanistic Toy], and heard-prefix ``audio_end_ms`` barge-in rollback [Exact Algorithm].
 """
 from __future__ import annotations
 
@@ -16,19 +29,25 @@ def compute_frame_vad_features(
     frame_ms: float = 20.0,
     hop_ms: float = 10.0,
 ) -> dict[str, np.ndarray]:
-    """Extract deterministic acoustic VAD features (dBFS energy, ZCR, speech-band ratio)."""
-    x = np.asarray(signal, dtype=np.float64)
+    """Extract deterministic acoustic VAD features (dBFS energy, ZCR, speech-band ratio).
+
+    Implements Ch 9 §9.2.1 acoustic front-end features.
+    Epistemic badge: [Exact Algorithm] (physical DSP features; logistic speech-probability
+    proxy is a calibrated [Mechanistic Toy]).
+    """
+    x = np.asarray(signal, dtype=np.float64)  # (N_samples,)
     n_frame = int(round(sample_rate * frame_ms / 1000.0))
     n_hop = int(round(sample_rate * hop_ms / 1000.0))
     if len(x) < n_frame:
         x = np.pad(x, (0, n_frame - len(x)))
     n_frames = 1 + (len(x) - n_frame) // n_hop
 
-    energy_db = np.empty(n_frames, dtype=np.float64)
-    zcr = np.empty(n_frames, dtype=np.float64)
-    speech_ratio = np.empty(n_frames, dtype=np.float64)
-    win = np.hanning(n_frame)
-    freqs = np.fft.rfftfreq(n_frame, d=1.0 / sample_rate)
+    energy_db = np.empty(n_frames, dtype=np.float64)  # (T,)
+    zcr = np.empty(n_frames, dtype=np.float64)  # (T,)
+    speech_ratio = np.empty(n_frames, dtype=np.float64)  # (T,)
+    win = np.hanning(n_frame)  # (n_frame,)
+    freqs = np.fft.rfftfreq(n_frame, d=1.0 / sample_rate)  # (n_frame//2 + 1,)
+    # Vocal formants concentrate in 250-3400 Hz; clicks/hiss leak outside this band.
     speech_band = (freqs >= 250.0) & (freqs <= 3400.0)
 
     for i in range(n_frames):
@@ -61,6 +80,9 @@ def vad_hysteresis_hangover(
     hop_ms: float = 20.0,
 ) -> dict[str, object]:
     """Dual-threshold Schmitt trigger VAD with onset debounce and hangover countdown.
+
+    Implements Ch 9 §9.2.1 Eq. (9-6): Delta_hang = N_hang * H_ms.
+    Epistemic badge: [Exact Algorithm].
 
     Prevents stop-consonant micro-pauses from fragmenting utterances, at the direct
     cost of an endpointing hangover latency tax of hangover_frames * hop_ms.
@@ -111,7 +133,9 @@ def adaptive_eot_timeout_ms(
 ) -> float:
     """Adaptive endpointing silence duration driven by semantic/prosodic EOT confidence.
 
+    Implements Ch 9 §9.2.2 Eq. (9-7):
         tau_end(p_eot) = tau_min + (tau_max - tau_min) * (1 - p_eot)^gamma
+    Epistemic badge: [Exact Algorithm].
 
     Degenerate limits:
       - p_eot = 1.0 (syntactically & prosodically complete) -> tau_min (~180 ms)
@@ -132,7 +156,11 @@ def semantic_eot_decision(
     tau_max_ms: float = 1200.0,
     gamma: float = 1.5,
 ) -> dict[str, float | bool]:
-    """Fuse semantic completeness and prosodic finality into an EOT endpoint decision."""
+    """Fuse semantic completeness and prosodic finality into an EOT endpoint decision.
+
+    Implements Ch 9 §9.2.2 Eq. (9-7) decision gate.
+    Epistemic badge: [Exact Algorithm].
+    """
     p_eot = min(max(w_sem * p_sem + w_pros * p_pros, 0.0), 1.0)
     tau = adaptive_eot_timeout_ms(p_eot, tau_min_ms=tau_min_ms, tau_max_ms=tau_max_ms, gamma=gamma)
     return {
@@ -174,6 +202,9 @@ def _compute_roc_auc(labels: np.ndarray, scores: np.ndarray) -> tuple[list[float
 def evaluate_vad_vs_eot_roc(n_samples: int = 400, seed: int = 903) -> dict[str, object]:
     """Benchmark acoustic-only silence timer vs semantic+prosodic EOT on complete turns
     (y=1) vs mid-turn hesitations (y=0) whose pause durations heavily overlap.
+
+    Implements Ch 9 §9.2.2 Fig. 47 ROC separation benchmark.
+    Epistemic badge: [Mechanistic Toy] (synthetic overlapping pause distributions + exact ROC AUC).
     """
     rng = np.random.default_rng(seed)
     n_pos = n_samples // 2
@@ -237,6 +268,9 @@ def speculative_eot_expected_cost(
 ) -> dict[str, float]:
     """Model Deepgram Flux EagerEndOfTurn speculative LLM launch vs TurnResumed rollback.
 
+    Implements Ch 9 §9.2.2 speculative endpointing expected-latency vs. cancel-compute ledger.
+    Epistemic badge: [Exact Algorithm].
+
     When EagerEndOfTurn fires eot_confirm_extra_ms before final EndOfTurn:
       - With probability p_hit, user stops speaking -> perceived latency drops by
         min(eot_confirm_extra_ms, llm_ttft_ms) with zero wasted compute.
@@ -266,7 +300,10 @@ def classify_overlap_event(
     snr_db: float,
     harmonicity: float,
 ) -> dict[str, object]:
-    """Classify an overlapping acoustic event during system speech into 4 production classes:
+    """Classify an overlapping acoustic event during system speech into 4 production classes.
+
+    Implements Ch 9 §9.1.3 Eq. (9-5) 4-class overlap discrimination rule.
+    Epistemic badge: [Exact Algorithm] (deterministic rule engine with calibrated weights):
       - ambient_noise (cough/clatter: low harmonicity) -> IGNORE
       - side_talk     (bystander speech: low near-field SNR) -> IGNORE
       - backchannel   (short, gentle onset, high backchannel lexical prior) -> CONTINUE_DUAL
@@ -303,20 +340,23 @@ def nlms_aec_cancel(
     """Pure-NumPy Normalized Least Mean Squares (NLMS) Acoustic Echo Canceller
     with Geigel + near-end energy Double-Talk Detector (DTD) weight-freeze gate.
 
+    Implements Ch 9 §9.2.3 & Ch 10 Eq. (10-12) adaptive echo cancellation.
+    Epistemic badge: [Exact Algorithm].
+
     Models linear acoustic coupling y_echo[n] = h^T x_ref[n : n-L] and subtracts
     estimated echo from mic capture d[n] = s_near[n] + y_echo[n], yielding
     residual e[n] and Echo Return Loss Enhancement (ERLE in dB). When near-end
     speech / barge-in double-talk is detected, filter adaptation freezes across
     a hangover window so weights do not diverge on near-end speech.
     """
-    d = np.asarray(mic_signal, dtype=np.float64)
-    x = np.asarray(far_end_ref, dtype=np.float64)
+    d = np.asarray(mic_signal, dtype=np.float64)  # (N,)
+    x = np.asarray(far_end_ref, dtype=np.float64)  # (N,)
     n = min(len(d), len(x))
-    w = np.zeros(filter_len, dtype=np.float64)
-    e = np.zeros(n, dtype=np.float64)
-    y_hat = np.zeros(n, dtype=np.float64)
-    buf = np.zeros(filter_len, dtype=np.float64)
-    dtd_active = np.zeros(n, dtype=bool)
+    w = np.zeros(filter_len, dtype=np.float64)  # (L,) adaptive room impulse estimate
+    e = np.zeros(n, dtype=np.float64)  # (N,) echo-cancelled residual
+    y_hat = np.zeros(n, dtype=np.float64)  # (N,) predicted loudspeaker echo
+    buf = np.zeros(filter_len, dtype=np.float64)  # (L,) tapped delay line of far-end x[n..n-L+1]
+    dtd_active = np.zeros(n, dtype=bool)  # (N,) double-talk freeze mask
 
     alpha = 0.985
     p_d = 0.0
@@ -372,6 +412,9 @@ def simulate_echo_self_interruption(
 ) -> dict[str, object]:
     """Demonstrate loudspeaker echo triggering false VAD self-barge-in without AEC,
     and NLMS AEC eliminating self-echo (>20 dB ERLE) while preserving genuine barge-in.
+
+    Implements Ch 9 §9.2.3 echo self-interruption vs. AEC rescue experiment.
+    Epistemic badge: [Mechanistic Toy] (3-tap linear room impulse response + exact NLMS AEC).
     """
     n = int(round(sample_rate * duration_s))
     t = np.arange(n, dtype=np.float64) / sample_rate
@@ -449,6 +492,9 @@ def compute_bargein_rollback(
     tts_rtf: float = 0.15,
 ) -> dict[str, object]:
     """Compute millisecond-accurate heard-prefix truncation (`audio_end_ms`) on barge-in.
+
+    Implements Ch 9 §9.2.3 & Ch 10 Eq. (10-10) heard-prefix rollback.
+    Epistemic badge: [Exact Algorithm].
 
     Because streaming TTS / S2S synthesis runs faster than real time (RTF < 1),
     an entire 8 s utterance may already sit in the LLM history & playback buffer

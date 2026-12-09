@@ -1,6 +1,19 @@
 """Chapter 8 pure-NumPy numerical core: Audio-Visual DeSync estimator, Scaled RoPE,
 Audio Sink Token, Meta SAM Audio dual-stem DAC-VAE energy conservation & SI-SDR,
 CLAP/SAJ best-of-k candidate reranking, and closed-form Fréchet distance (FAD).
+
+Every public kernel maps directly to numbered equations and sections in Chapter 8
+(``chapters/08_music-sfx-av-generation.md`` §8.3–§8.4):
+  1. §8.3.1 Eq. (8-12)–(8-15): Log-spectral-flux onset envelope, normalized cross-correlation
+     DeSync lag estimator, parabolic sub-frame interpolation & ITU-R BT.1359 window
+     [Exact Algorithm].
+  2. §8.3.1 & §8.3.3 Eq. (8-16): Heterogeneous-rate Scaled RoPE phase alignment & Identity-RoPE
+     Audio Sink Token attention [Exact Algorithm].
+  3. §8.4.2–§8.4.3 Eq. (8-17)–(8-21): Meta SAM Audio 25 Hz DAC-VAE dual-stem packing/unpacking,
+     exact scale-invariant SI-SDR, linear conservation projection & audit [Exact Algorithm],
+     plus 16-step Midpoint CFG dual-stem ODE sampler [Mechanistic Toy].
+  4. §8.4.3 Eq. (8-22) & Metric Box #3: CLAP+SAJ best-of-k candidate reranking & closed-form
+     Gaussian Fréchet Audio Distance (FAD) [Exact Algorithm].
 """
 from __future__ import annotations
 
@@ -33,8 +46,12 @@ def compute_onset_envelope(
     frame_rate_hz: float = 100.0,
     n_fft: int = 512,
 ) -> np.ndarray:
-    """Half-wave rectified log-spectral flux onset envelope at frame_rate_hz."""
-    sig = _as_finite_float_array(signal, "signal")
+    """Half-wave rectified log-spectral flux onset envelope at frame_rate_hz.
+
+    Implements Ch 8 §8.3.1 Eq. (8-13).
+    Epistemic badge: [Exact Algorithm].
+    """
+    sig = _as_finite_float_array(signal, "signal")  # (N_samples,)
     if sig.ndim != 1 or sig.size < n_fft:
         raise ValueError("signal must be 1D with length >= n_fft")
     if sample_rate <= 0 or frame_rate_hz <= 0.0:
@@ -43,11 +60,12 @@ def compute_onset_envelope(
     hop = max(1, int(round(sample_rate / frame_rate_hz)))
     # Pad half a window on both sides so frame index ell aligns centered on ell * hop
     pad = n_fft // 2
-    padded = np.pad(sig, (pad, pad), mode="constant")
-    spec = stft_1d(padded, n_fft=n_fft, hop_length=hop)
-    log_mag = np.log1p(10.0 * np.abs(spec))
-    diff = np.diff(log_mag, axis=1, prepend=log_mag[:, :1])
-    flux = np.mean(np.maximum(diff, 0.0), axis=0)
+    padded = np.pad(sig, (pad, pad), mode="constant")  # (N_samples + n_fft,)
+    spec = stft_1d(padded, n_fft=n_fft, hop_length=hop)  # (F, T)
+    # Log compression prevents a single loud low-frequency mode from drowning crisp attack transients.
+    log_mag = np.log1p(10.0 * np.abs(spec))  # (F, T)
+    diff = np.diff(log_mag, axis=1, prepend=log_mag[:, :1])  # (F, T)
+    flux = np.mean(np.maximum(diff, 0.0), axis=0)  # (T,)
     return flux
 
 
@@ -59,6 +77,9 @@ def estimate_av_desync_ms(
     sub_sample_parabolic: bool = True,
 ) -> dict[str, np.ndarray | float | bool]:
     """Estimate signed audio-minus-video lag in milliseconds via normalized cross-correlation.
+
+    Implements Ch 8 §8.3.1 Eq. (8-12), (8-14), and (8-15).
+    Epistemic badge: [Exact Algorithm].
 
     Convention:
         offset_ms > 0  ==> audio is LATE (arrives after visual impact)
@@ -137,6 +158,9 @@ def scaled_rope_av_phase_alignment(
 ) -> dict[str, float]:
     """Verify Scaled RoPE phase alignment between heterogeneous video & audio clocks.
 
+    Implements Ch 8 §8.3.1 Eq. (8-16).
+    Epistemic badge: [Exact Algorithm].
+
     For a shared physical wall-clock timestamp real_time_s:
         video token index  p_v = video_fps * real_time_s
         audio token index  p_a = audio_fps * real_time_s
@@ -181,13 +205,16 @@ def audio_sink_token_attention(
 ) -> dict[str, np.ndarray | float]:
     """Single-head scaled dot-product attention with optional Identity-RoPE Audio Sink Token.
 
+    Implements Ch 8 §8.3.3 streaming Audio Sink Token attention absorption.
+    Epistemic badge: [Exact Algorithm].
+
     When content audio keys have weak alignment with query q (e.g., silence or off-screen
     segments), standard softmax forces 100% weight onto noisy tokens; prepending a zero-
     rotation sink key k_sink with near-zero value v_sink absorbs surplus probability mass.
     """
-    q_arr = _as_finite_float_array(q, "q")
-    kc = _as_finite_float_array(k_content, "k_content")
-    vc = _as_finite_float_array(v_content, "v_content")
+    q_arr = _as_finite_float_array(q, "q")  # (L_q, D)
+    kc = _as_finite_float_array(k_content, "k_content")  # (L_k, D)
+    vc = _as_finite_float_array(v_content, "v_content")  # (L_k, D_v)
     if q_arr.ndim != 2 or kc.ndim != 2 or vc.ndim != 2:
         raise ValueError("q, k_content, v_content must be 2D (L, D)")
     d = q_arr.shape[1]
@@ -195,20 +222,20 @@ def audio_sink_token_attention(
         raise ValueError("dimension mismatch in attention inputs")
 
     if k_sink is not None and v_sink is not None:
-        ks = _as_finite_float_array(k_sink, "k_sink").reshape(1, d)
-        vs = _as_finite_float_array(v_sink, "v_sink").reshape(1, vc.shape[1])
-        k_all = np.concatenate([ks, kc], axis=0)
-        v_all = np.concatenate([vs, vc], axis=0)
+        ks = _as_finite_float_array(k_sink, "k_sink").reshape(1, d)  # (1, D)
+        vs = _as_finite_float_array(v_sink, "v_sink").reshape(1, vc.shape[1])  # (1, D_v)
+        k_all = np.concatenate([ks, kc], axis=0)  # (L_k + 1, D)
+        v_all = np.concatenate([vs, vc], axis=0)  # (L_k + 1, D_v)
         has_sink = True
     else:
         k_all, v_all = kc, vc
         has_sink = False
 
-    logits = (q_arr @ k_all.T) / math.sqrt(d)
-    logits = logits - np.max(logits, axis=-1, keepdims=True)
-    weights = np.exp(logits)
+    logits = (q_arr @ k_all.T) / math.sqrt(d)  # (L_q, L_all)
+    logits = logits - np.max(logits, axis=-1, keepdims=True)  # max-shift prevents exp overflow
+    weights = np.exp(logits)  # (L_q, L_all)
     weights /= np.sum(weights, axis=-1, keepdims=True)
-    out = weights @ v_all
+    out = weights @ v_all  # (L_q, D_v)
     sink_mass = float(np.mean(weights[:, 0])) if has_sink else 0.0
     content_mass = float(np.mean(np.sum(weights[:, 1:], axis=1))) if has_sink else 1.0
     return {
@@ -230,6 +257,9 @@ def si_sdr_db(
     eps: float = 1e-12,
 ) -> float:
     """Exact Scale-Invariant Signal-to-Distortion Ratio (SI-SDR) in dB.
+
+    Implements Ch 8 §8.4.3 Eq. (8-19)–(8-20).
+    Epistemic badge: [Exact Algorithm].
 
     Zero-mean convention (standard in BSS/separation benchmarks) ensures DC offset
     invariance and strict scale invariance: SI-SDR(s, c * s_hat) == SI-SDR(s, s_hat)
@@ -267,21 +297,29 @@ def si_sdr_db(
 
 
 def dac_vae_dual_stem_pack(z_tgt: np.ndarray, z_res: np.ndarray) -> np.ndarray:
-    """Pack SAM Audio target + residual 25 Hz DAC-VAE latents: (T, D) + (T, D) -> (T, 2D)."""
-    zt = _as_finite_float_array(z_tgt, "z_tgt")
-    zr = _as_finite_float_array(z_res, "z_res")
+    """Pack SAM Audio target + residual 25 Hz DAC-VAE latents: (T, D) + (T, D) -> (T, 2D).
+
+    Implements Ch 8 §8.4.2 Eq. (8-17) channel concatenation x_1 = [z_tgt || z_res].
+    Epistemic badge: [Exact Algorithm].
+    """
+    zt = _as_finite_float_array(z_tgt, "z_tgt")  # (T, D)
+    zr = _as_finite_float_array(z_res, "z_res")  # (T, D)
     if zt.ndim != 2 or zr.shape != zt.shape:
         raise ValueError("z_tgt and z_res must have identical 2D shape (T, D)")
-    return np.concatenate([zt, zr], axis=-1)
+    return np.concatenate([zt, zr], axis=-1)  # (T, 2D)
 
 
 def dac_vae_dual_stem_unpack(x_concat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Unpack SAM Audio concatenated latent (T, 2D) -> (z_tgt (T, D), z_res (T, D))."""
-    xc = _as_finite_float_array(x_concat, "x_concat")
+    """Unpack SAM Audio concatenated latent (T, 2D) -> (z_tgt (T, D), z_res (T, D)).
+
+    Implements Ch 8 §8.4.2 Eq. (8-17) inverse split.
+    Epistemic badge: [Exact Algorithm].
+    """
+    xc = _as_finite_float_array(x_concat, "x_concat")  # (T, 2D)
     if xc.ndim != 2 or xc.shape[1] % 2 != 0:
         raise ValueError("x_concat must have 2D shape (T, 2D)")
     d = xc.shape[1] // 2
-    return xc[:, :d], xc[:, d:]
+    return xc[:, :d], xc[:, d:]  # (T, D), (T, D)
 
 
 def project_mixture_consistent_dual_stem(
@@ -289,12 +327,17 @@ def project_mixture_consistent_dual_stem(
     est_tgt: np.ndarray,
     est_res: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Project unconstrained dual-stem estimates onto exact linear conservation s_tgt + s_res = mix."""
-    mix = _as_finite_float_array(mixture, "mixture")
-    st = _as_finite_float_array(est_tgt, "est_tgt")
-    sr = _as_finite_float_array(est_res, "est_res")
+    """Project unconstrained dual-stem estimates onto exact linear conservation s_tgt + s_res = mix.
+
+    Implements Ch 8 §8.4.3 Eq. (8-21) minimum-L2 projection onto the mixture hyperplane.
+    Epistemic badge: [Exact Algorithm].
+    """
+    mix = _as_finite_float_array(mixture, "mixture")  # (...)
+    st = _as_finite_float_array(est_tgt, "est_tgt")  # (...)
+    sr = _as_finite_float_array(est_res, "est_res")  # (...)
     if not (mix.shape == st.shape == sr.shape):
         raise ValueError("mixture, est_tgt, est_res must share identical shape")
+    # Splitting the conservation residual 50/50 minimizes ||s_t' - s_t||^2 + ||s_r' - s_r||^2.
     delta = mix - (st + sr)
     return st + 0.5 * delta, sr + 0.5 * delta
 
@@ -307,7 +350,11 @@ def dual_stem_energy_conservation_audit(
     ref_res: np.ndarray | None = None,
     eps: float = 1e-12,
 ) -> dict[str, float]:
-    """Audit SAM Audio dual-stem waveform/latent mixture conservation, bleed, and SI-SDR."""
+    """Audit SAM Audio dual-stem waveform/latent mixture conservation, bleed, and SI-SDR.
+
+    Implements Ch 8 §8.4.3 Eq. (8-19)–(8-21).
+    Epistemic badge: [Exact Algorithm].
+    """
     mix = _as_finite_float_array(mixture, "mixture").ravel()
     st = _as_finite_float_array(est_tgt, "est_tgt").ravel()
     sr = _as_finite_float_array(est_res, "est_res").ravel()
@@ -356,7 +403,11 @@ def encode_span_anchor_prompts(
     spans_sec: Sequence[tuple[float, float]],
     embed_dim: int = 16,
 ) -> dict[str, np.ndarray | int]:
-    """Encode Meta SAM Audio frame-level temporal span prompts ('+' active vs '<sil>')."""
+    """Encode Meta SAM Audio frame-level temporal span prompts ('+' active vs '<sil>').
+
+    Implements Ch 8 §8.4.2 temporal span conditioning channel.
+    Epistemic badge: [Exact Algorithm].
+    """
     if n_frames < 1 or frame_rate_hz <= 0.0 or embed_dim < 2:
         raise ValueError("invalid span prompt parameters")
     frame_times = (np.arange(n_frames, dtype=np.float64) + 0.5) / frame_rate_hz
@@ -389,6 +440,9 @@ def sam_audio_dual_stem_ode_sample(
     curvature_eps: float = 0.25,
 ) -> dict[str, np.ndarray | float]:
     """Toy 16-step Midpoint ODE sampler simulating SAM Audio [target || residual] CFG flow.
+
+    Implements Ch 8 §8.4.2 Eq. (8-17)–(8-18) dual-stem flow sampling & NFE accounting.
+    Epistemic badge: [Mechanistic Toy] (analytic curved velocity field around OT-CFM bridge).
 
     Uses a mild nonlinear velocity perturbation (curvature_eps) around the OT-CFM
     conditional field so step-count & Euler-vs-Midpoint accuracy differences are faithful.
@@ -440,6 +494,9 @@ def rerank_candidates_clap_saj(
     eps: float = 1e-12,
 ) -> dict[str, np.ndarray | int | float]:
     """Rank k separation/generation candidates via combined CLAP cosine + SAJ judge score.
+
+    Implements Ch 8 §8.4.3 Eq. (8-22) test-time Best-of-k reranking.
+    Epistemic badge: [Exact Algorithm].
 
     Args:
         candidate_embeds: Shape (K, D) audio embeddings for K stochastic candidates.
@@ -494,22 +551,25 @@ def frechet_gaussian_distance(
     mu_g: np.ndarray,
     cov_g: np.ndarray,
 ) -> float:
-    """Exact Fréchet distance between N(mu_r, cov_r) and N(mu_g, cov_g):
+    """Exact Fréchet distance between N(mu_r, cov_r) and N(mu_g, cov_g).
 
+    Implements Ch 8 §8.3 / Minimal Operational Metric Box #3 closed-form FAD:
         d_F^2 = ||mu_r - mu_g||_2^2 + Tr(cov_r + cov_g - 2 (cov_r^{1/2} cov_g cov_r^{1/2})^{1/2})
+    Epistemic badge: [Exact Algorithm].
 
     Uses symmetric eigendecomposition so the PSD matrix square root stays real and stable.
     """
-    mr = _as_finite_float_array(mu_r, "mu_r").ravel()
-    mg = _as_finite_float_array(mu_g, "mu_g").ravel()
-    cr = _as_finite_float_array(cov_r, "cov_r")
-    cg = _as_finite_float_array(cov_g, "cov_g")
+    mr = _as_finite_float_array(mu_r, "mu_r").ravel()  # (D,)
+    mg = _as_finite_float_array(mu_g, "mu_g").ravel()  # (D,)
+    cr = _as_finite_float_array(cov_r, "cov_r")  # (D, D)
+    cg = _as_finite_float_array(cov_g, "cov_g")  # (D, D)
     d = mr.size
     if mg.size != d or cr.shape != (d, d) or cg.shape != (d, d):
         raise ValueError("mean/covariance shape mismatch")
 
-    cr_sym = 0.5 * (cr + cr.T)
-    cg_sym = 0.5 * (cg + cg.T)
+    # Symmetrize covariances and compute Tr((C_r^{1/2} C_g C_r^{1/2})^{1/2}) via eigh so no complex drift occurs.
+    cr_sym = 0.5 * (cr + cr.T)  # (D, D)
+    cg_sym = 0.5 * (cg + cg.T)  # (D, D)
     evals_r, evecs_r = np.linalg.eigh(cr_sym)
     if np.min(evals_r) < -1e-9:
         raise ValueError("cov_r must be positive semi-definite")

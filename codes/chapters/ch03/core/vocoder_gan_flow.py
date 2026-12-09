@@ -1,15 +1,17 @@
 """Chapter 3 pure-NumPy neural vocoder, loss, and streaming DSP core (zero GPU).
 
-Implements:
-1. Multi-Resolution STFT (MR-STFT) spectral convergence & log-magnitude L1 loss.
-2. GAN Hinge (SoundStream/EnCodec/Mimi & standard Lim-Ye) + Feature Matching loss.
-3. Transposed-Conv1D checkerboard aliasing demonstration & BigVGAN Snake activation.
-4. Strictly causal Conv1D offline pass and per-layer ring-buffer streaming state
-   with machine-precision equivalence.
-5. Chunk-boundary hard cut vs. complementary Hann OLA crossfade (w_out + w_in = 1)
-   and boundary click transient diagnostics.
-6. Streaming algorithmic latency decomposition & upsampling chain verifier
-   (Mimi, CosyVoice 2, Qwen2.5-Omni sliding-window DiT vs. Qwen3-Omni Code2Wav).
+Pedagogical Map (Ch 03 §3.1 & §3.5, ``chapters/03_neural-codecs-tokenizers.md``):
+- §3.1.1 (Eq. 3-1..3-2): Multi-Resolution STFT spectral convergence & log-magnitude L1 loss.
+- §3.1.2 (Eq. 3-3..3-4): GAN Hinge (SoundStream/EnCodec/Mimi vs Lim-Ye) & Feature Matching loss.
+- §3.5.1 (Eq. 3-24..3-26): Transposed-Conv1D checkerboard overlap profile, BigVGAN Snake
+  periodic activation, and iSTFT streaming tail length ``N_fft - H``.
+- §3.5.3 (Eq. 3-27..3-28): Strictly causal dilated Conv1D offline vs per-layer ring-buffer
+  streaming equivalence, and complementary Hann OLA crossfade ``w_out + w_in == 1``.
+- §3.5.4 (Eq. 3-29): Upsampling chain verifier & streaming vocoder latency budget decomposition.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all spectral losses, causal ring-buffer states, OLA stitching,
+  and latency budget calculations.
 """
 from __future__ import annotations
 
@@ -55,7 +57,7 @@ def single_resolution_stft_loss(
     win_length: int | None = None,
     eps: float = 1e-7,
 ) -> dict[str, float]:
-    """Single-resolution spectral convergence + log-magnitude L1 loss."""
+    """[Exact Algorithm] Single-resolution spectral convergence + log-mag L1 loss (Ch 03 §3.1.1, Eq. 3-1)."""
     yt = _as_1d_float(y_true, "y_true")
     yp = _as_1d_float(y_pred, "y_pred")
     if yt.shape != yp.shape:
@@ -86,7 +88,7 @@ def multi_resolution_stft_loss(
     ),
     eps: float = 1e-7,
 ) -> dict[str, float | list[dict[str, float]]]:
-    """Multi-Resolution STFT loss averaged across (n_fft, hop_length, win_length) scales."""
+    """[Exact Algorithm] Multi-Resolution STFT loss across (n_fft, hop, win) scales (Ch 03 §3.1.1, Eq. 3-2)."""
     if not resolutions:
         raise ValueError("resolutions must be non-empty")
     per_scale = [
@@ -108,7 +110,7 @@ def multi_resolution_stft_loss(
 # ---------------------------------------------------------------------------
 
 def gan_hinge_discriminator_loss(d_real: np.ndarray, d_fake: np.ndarray) -> float:
-    """Multi-scale / multi-period discriminator hinge loss: E[max(0, 1-D(x))] + E[max(0, 1+D(x_hat))]."""
+    """[Exact Algorithm] Discriminator hinge loss ``E[max(0, 1-D(x))] + E[max(0, 1+D(x_hat))]`` (Ch 03 §3.1.2, Eq. 3-3)."""
     r = np.asarray(d_real, dtype=np.float64)
     f = np.asarray(d_fake, dtype=np.float64)
     if r.size == 0 or f.size == 0 or not (np.all(np.isfinite(r)) and np.all(np.isfinite(f))):
@@ -117,10 +119,10 @@ def gan_hinge_discriminator_loss(d_real: np.ndarray, d_fake: np.ndarray) -> floa
 
 
 def gan_hinge_generator_loss(d_fake: np.ndarray, *, variant: str = "codec_hinge") -> float:
-    """Generator adversarial loss.
+    """[Exact Algorithm] Generator adversarial hinge loss (Ch 03 §3.1.2, Eq. 3-3).
 
-    variant='codec_hinge' (SoundStream / EnCodec / Mimi): E[max(0, 1 - D(x_hat))].
-    variant='standard_hinge' (Lim & Ye 2017):            -E[D(x_hat)].
+    ``variant='codec_hinge'`` (SoundStream / EnCodec / Mimi): ``E[max(0, 1 - D(x_hat))]``.
+    ``variant='standard_hinge'`` (Lim & Ye 2017): ``-E[D(x_hat)]``.
     """
     f = np.asarray(d_fake, dtype=np.float64)
     if f.size == 0 or not np.all(np.isfinite(f)):
@@ -139,7 +141,7 @@ def feature_matching_loss(
     normalize: bool = True,
     eps: float = 1e-8,
 ) -> float:
-    """L1 feature matching loss across discriminator intermediate feature maps."""
+    """[Exact Algorithm] Normalized L1 discriminator feature-matching loss (Ch 03 §3.1.2, Eq. 3-4)."""
     if not real_features or len(real_features) != len(fake_features):
         raise ValueError("real_features and fake_features must be non-empty lists of equal length")
     terms = []
@@ -162,10 +164,10 @@ def feature_matching_loss(
 # ---------------------------------------------------------------------------
 
 def transposed_conv1d_overlap_profile(n_in: int, kernel_size: int, stride: int) -> np.ndarray:
-    """Output overlap multiplicity of a unit-weight 1D transposed convolution.
+    """[Exact Algorithm] Output overlap multiplicity of a 1D transposed conv (Ch 03 §3.5.1, Eq. 3-24).
 
-    When kernel_size % stride != 0, interior samples receive unequal kernel
-    overlaps, injecting periodic checkerboard spectral replicas at f_s / stride.
+    When ``kernel_size % stride != 0``, interior samples receive unequal kernel overlaps,
+    injecting periodic checkerboard spectral replicas at ``f_s / stride``.
     """
     if n_in < 2 or kernel_size < 1 or stride < 1:
         raise ValueError("require n_in >= 2, kernel_size >= 1, stride >= 1")
@@ -178,7 +180,11 @@ def transposed_conv1d_overlap_profile(n_in: int, kernel_size: int, stride: int) 
 
 
 def snake_activation(x: np.ndarray, alpha: float = 1.0) -> np.ndarray:
-    """BigVGAN periodic inductive-bias activation: f_alpha(x) = x + sin^2(alpha * x) / alpha."""
+    """[Exact Algorithm] BigVGAN Snake activation ``x + sin^2(alpha * x) / alpha`` (Ch 03 §3.5.1, Eq. 3-25).
+
+    Derivative ``1 + sin(2*alpha*x) >= 0`` everywhere guarantees global monotonicity while
+    providing a learnable periodic inductive bias for harmonic audio synthesis.
+    """
     if alpha <= 0.0 or not math.isfinite(alpha):
         raise ValueError("alpha must be finite and strictly positive")
     arr = np.asarray(x, dtype=np.float64)
@@ -196,14 +202,9 @@ def causal_conv1d_offline(
     *,
     dilation: int = 1,
 ) -> np.ndarray:
-    """Strictly causal 1D convolution with left-only zero padding (K - 1) * dilation.
+    """[Exact Algorithm] Strictly causal 1D convolution with left-only padding ``(K - 1) * d`` (Ch 03 §3.5.3, Eq. 3-27).
 
-    Shapes:
-        x:      (C_in, T)
-        weight: (C_out, C_in, K)
-        bias:   (C_out,) or None
-    Returns:
-        y:      (C_out, T)
+    Shapes: ``x (C_in, T)``, ``weight (C_out, C_in, K)``, ``bias (C_out,)`` -> ``y (C_out, T)``.
     """
     x_arr = np.asarray(x, dtype=np.float64)
     w_arr = np.asarray(weight, dtype=np.float64)
@@ -230,7 +231,7 @@ def causal_conv1d_offline(
 
 
 class CausalConv1DStreamState:
-    """Per-layer ring-buffer state cache of length (K - 1) * dilation for causal Conv1D."""
+    """[Exact Algorithm] Per-layer ring-buffer cache of length ``(K - 1) * d`` (Ch 03 §3.5.3, Eq. 3-27)."""
 
     def __init__(
         self,
@@ -278,7 +279,7 @@ def causal_conv1d_stack_stream(
     layers: list[tuple[np.ndarray, np.ndarray | None, int]],
     chunk_sizes: list[int],
 ) -> tuple[np.ndarray, np.ndarray, float]:
-    """Compare multi-layer offline causal Conv1D against chunked ring-buffer streaming."""
+    """[Exact Algorithm] Verify offline causal Conv1D stack == chunked ring-buffer stream (Ch 03 §3.5.3, Eq. 3-27)."""
     x_arr = np.asarray(x, dtype=np.float64)
     if sum(chunk_sizes) != x_arr.shape[1]:
         raise ValueError("sum(chunk_sizes) must equal input time length T")
@@ -308,17 +309,18 @@ def causal_conv1d_stack_stream(
 # ---------------------------------------------------------------------------
 
 def complementary_hann_fade(fade_len: int) -> tuple[np.ndarray, np.ndarray]:
-    """Half-Hann complementary fade weights satisfying w_out[n] + w_in[n] == 1."""
+    """[Exact Algorithm] Complementary half-Hann weights ``w_out + w_in == 1`` (Ch 03 §3.5.3, Eq. 3-28)."""
     if not isinstance(fade_len, (int, np.integer)) or int(fade_len) < 2:
         raise ValueError("fade_len must be an integer >= 2")
-    n = np.arange(int(fade_len), dtype=np.float64)
+    n = np.arange(int(fade_len), dtype=np.float64)  # (L_ovl,)
+    # Half-sample offset (n + 0.5)/L ensures symmetric endpoints strictly inside (0, 1) with exact unity sum.
     w_in = 0.5 * (1.0 - np.cos(np.pi * (n + 0.5) / float(fade_len)))
     w_out = 1.0 - w_in
     return w_out, w_in
 
 
 def stitch_chunks_hard_cut(chunks: list[np.ndarray]) -> tuple[np.ndarray, list[int]]:
-    """Directly concatenate non-overlapping chunks, returning stitched signal and seam indices."""
+    """[Exact Algorithm] Directly concatenate non-overlapping chunks (Ch 03 §3.5.3, Eq. 3-28 baseline)."""
     if not chunks:
         raise ValueError("chunks must be non-empty")
     clean = [_as_1d_float(c, "chunk") for c in chunks]
@@ -334,11 +336,7 @@ def stitch_chunks_ola_crossfade(
     chunks: list[np.ndarray],
     overlap_len: int,
 ) -> tuple[np.ndarray, list[int]]:
-    """Stitch overlapping chunks via exact complementary Hann crossfade (w_out + w_in = 1).
-
-    Each chunk must have length > overlap_len. Consecutive chunks advance by
-    hop = chunk_len - overlap_len, crossfading their overlapping region smoothly.
-    """
+    """[Exact Algorithm] Stitch overlapping chunks via complementary Hann OLA crossfade (Ch 03 §3.5.3, Eq. 3-28)."""
     if not chunks:
         raise ValueError("chunks must be non-empty")
     clean = [_as_1d_float(c, "chunk") for c in chunks]
@@ -368,7 +366,7 @@ def boundary_click_metric(
     *,
     window: int = 16,
 ) -> dict[str, float]:
-    """Quantify first-difference click discontinuity at chunk boundaries vs. interior median."""
+    """[Exact Algorithm] First-difference click discontinuity ratio at chunk seams (Ch 03 §3.5.3, Eq. 3-28)."""
     y = _as_1d_float(signal, "signal")
     if y.size < 4:
         raise ValueError("signal too short")
@@ -395,7 +393,7 @@ def boundary_click_metric(
 # ---------------------------------------------------------------------------
 
 def upsampling_chain_product(rates: list[int] | tuple[int, ...]) -> int:
-    """Cumulative upsampling/downsampling factor across convolutional stages."""
+    """[Exact Algorithm] Cumulative upsampling/downsampling product across stages (Ch 03 §3.5.4, Eq. 3-29)."""
     if not rates or any(not isinstance(r, (int, np.integer)) or int(r) < 1 for r in rates):
         raise ValueError("rates must be a non-empty sequence of positive integers")
     prod = 1
@@ -412,11 +410,7 @@ def streaming_latency_budget_ms(
     acoustic_delay_frames: float = 0.0,
     compute_ms: float = 0.0,
 ) -> dict[str, float]:
-    """Decompose streaming codec/vocoder algorithmic and end-to-end latency in ms.
-
-    L_total = L_chunk + L_lookahead + L_acoustic_delay + L_compute
-    where frame period T_frame = 1000 / frame_rate_hz.
-    """
+    """[Exact Algorithm] Streaming codec/vocoder latency decomposition in ms (Ch 03 §3.5.4, Eq. 3-29)."""
     if frame_rate_hz <= 0.0 or not math.isfinite(frame_rate_hz):
         raise ValueError("frame_rate_hz must be finite and positive")
     if min(block_size_frames, lookahead_frames, acoustic_delay_frames, compute_ms) < 0.0:
@@ -438,7 +432,7 @@ def streaming_latency_budget_ms(
 
 
 def istft_streaming_tail_samples(n_fft: int, hop_length: int) -> int:
-    """Minimum persistent OLA tail buffer length (N_fft - H) for click-free streaming iSTFT."""
+    """[Exact Algorithm] Persistent OLA tail buffer length ``N_fft - H`` for streaming iSTFT (Ch 03 §3.5.1, Eq. 3-26)."""
     if n_fft < 2 or hop_length < 1 or hop_length > n_fft:
         raise ValueError("require 1 <= hop_length <= n_fft and n_fft >= 2")
     return int(n_fft - hop_length)

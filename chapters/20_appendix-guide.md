@@ -14,22 +14,29 @@
 
 ## 20.1 全书阅读路线回链、25 章与 8 手册资产速查及关卡自测
 
-全书 25 篇主文档的唯一权威阅读路线基准统一维护在**[全书导读与导航地图](00_overview.md)**第 3 节，完整涵盖 Track A～D 分周计划、DSP/LLM 双背景跳读映射与 `关卡 1A → 1B → 2a → 2b → 关卡 3` 依赖拓扑；本附录不再重复抄录多套路线表，以消除跨文档版本漂移。全书核心工程主干已纳入**[第 10a 章（数据工程与四模态预训练）](10a_data-engineering-and-multimodal-pretraining.md)**、**[第 18 章 §18.1（声调与语码转换）](18_multilingual-clinical-bioacoustics.md#sec-18-1)**及 **[HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**。
+全书 25 篇主文档的唯一权威分周阅读路线统一维护在**[全书导读与导航地图](00_overview.md)**第 3 节（含完整 Track A～D 逐周表与 `关卡 1A → 1B → 2a → 2b → 关卡 3` 依赖拓扑），本附录保持单一真相源不重复抄表；下面先提供一张 **1 分钟选路速决卡片**，方便不同背景读者立刻定位起步章节：
+
+| 学习者画像与目标 | 建议主轨（详表见 `00_overview.md` §3） | 优先直奔核心章节 | 预计上手周期 |
+|---|---|---|---|
+| **产品架构师 / 跨界速览全景** | **Track A（周末全景速览轨）** | `00a` → Ch 1 → Ch 9–10 → Ch 13 选型红线 | `6～8 小时` |
+| **零基础初学者 / 语音系统工程师** | **Track B（核心主干贯通轨）** | Ch 0–13 核心主干 → Ch 18 §18.1 → `HB-07` | `约 6 周` |
+| **传统语音 DSP 或纯文本 LLM 背景** | **Track C（双背景跨界速通轨）** | 跳过已熟基础，直攻 Ch 2–4 / 7–12 盲区 | `2～4 周` |
+| **算法研究员 / 全栈技术主力** | **Track D（前沿科研深潜轨）** | 完整主干 + Ch 14–18 + 附录 C + `HB-06` | `10～14 周` |
 
 <a name="sec-20-1-1"></a>
 
 ### 20.1.1 25 章、8 篇源码手册与全仓实证资产速查索引
 
-> **全仓权威资产计数基线（2026-12 定版）**：**25** 篇主教材文档（含第 10a 章）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**247** 个跨 **9** 大类别精确锁定的上游开源仓库（`SOURCES.lock.json`）、**102** 段确定性机制验证 WAV、**143** 张静态/概念插图、**88** 份机器核验 JSON 报告、**331** 道纯 NumPy 练习、**6** 个零安装浏览器交互实验室、**7** 张同口径 SOTA 基准矩阵（`HB-06` 与 `2026-12.json`）及 **25** 条许可暗礁条目（`L01–L25`）。
+> **全仓权威资产计数基线（2026-12 定版）**：**25** 篇主教材文档（含第 10a 章）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**247** 个跨 **9** 大类别锁定的上游开源仓库（`SOURCES.lock.json`）、**112** 段确定性机制验证 WAV、**158** 张静态/概念插图、**91** 份机器核验 JSON 报告、**36** 个零 GPU 纯 NumPy 核心算法核、**339** 道可运行练习、**6** 个零安装浏览器交互实验室、**7** 张同口径 SOTA 基准矩阵（`HB-06` 与 `2026-12.json`）及 **25** 条许可暗礁条目（`L01–L25`）。
 
-| 模块分组 | 涵盖主文档（全部 25 章） | 前置数学关卡 | 配套浏览器实验室与实验入口 |
-|---|---|---|---|
-| **入门与数学基石** | [导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–2b）、[第 1 章](01_problem-definition.md) | 零门槛 → 关卡 1A | `quickstart_demo.py`、`E00`–`E01` |
-| **前端、编解码与主干** | [第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 4 章](04_multistream-omni-architectures.md)（多流全模态） | 关卡 1B → 2a → 2b | [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html)、`E02`–`E04` |
-| **核心语音与音视频任务** | [第 5 章](05_asr-translation-speaker.md)（ASR/同传）、[第 6 章](06_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV） | 关卡 2b | [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html)、`E05`–`E08` |
-| **全双工、智能体与数据工程** | [第 9 章](09_full-duplex-dialogue.md)（全双工）、[第 10 章](10_voice-agent-engineering.md)（Voice Agent）、[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练） | 关卡 2b（含 §10.4 经济学） | [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、`E09`–`E10`（10a 衔接 `E11-01`–`E11-07`） |
-| **后训练、Serving 与评测选型** | [第 11 章](11_sft-preference-and-audio-rl.md)（音频 RL）、[第 12 章](12_streaming-serving-edge.md)（Serving/量化）、[第 13 章](13_evaluation-benchmarks-selection.md)（四红线/选型） | 关卡 2b + 关卡 3 | [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html)、`E11`–`E13` |
-| **五大扩展专题与三篇附录** | [第 14 章](14_spatial-array-enhancement-bridge.md)（空间阵列）、[第 15 章](15_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 16 章](16_safety-watermarking-privacy.md)（安全水印）、[第 17 章](17_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 18 章](18_multilingual-clinical-bioacoustics.md)（`§18.1` Track B 必读延伸 + 临床/生物）、[附录 A](19_appendix-symbols-math.md) / 本附录 / [附录 C](21_appendix-advanced-math.md) | 关卡 3（按需） | `E14`–`E20`、`verify_appendix_a/b.py`、`verify_gate3.py` |
+为避免超宽表格折行，下按六大教学模块列出全部 25 篇主文档、前置关卡与配套实验入口：
+
+- **模块 1 · 入门与数学基石**（零门槛 → 关卡 1A）：[导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–2b）、[第 1 章](01_problem-definition.md)；配套 `quickstart_demo.py` 与 `E00`–`E01`。
+- **模块 2 · 前端、编解码与全模态主干**（关卡 1B → 2b）：[第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 4 章](04_multistream-omni-architectures.md)（多流主干）；配套 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 `E02`–`E04`。
+- **模块 3 · 核心语音与音视频任务**（关卡 2b）：[第 5 章](05_asr-translation-speaker.md)（ASR/同传）、[第 6 章](06_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV）；配套 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 与 `E05`–`E08`。
+- **模块 4 · 全双工、智能体与数据工程**（关卡 2b）：[第 9 章](09_full-duplex-dialogue.md)（全双工）、[第 10 章](10_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 10a 章](10a_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 `E09`–`E10`、`E10a-01`–`E10a-08`。
+- **模块 5 · 后训练、Serving 与评测选型**（关卡 2b + 3）：[第 11 章](11_sft-preference-and-audio-rl.md)（音频 RL）、[第 12 章](12_streaming-serving-edge.md)（Serving/量化）、[第 13 章](13_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E11`–`E13`。
+- **模块 6 · 五大扩展专题与三篇附录**（关卡 3 按需）：[第 14 章](14_spatial-array-enhancement-bridge.md)（空间阵列）、[第 15 章](15_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 16 章](16_safety-watermarking-privacy.md)（安全水印）、[第 17 章](17_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 18 章](18_multilingual-clinical-bioacoustics.md)（`§18.1` Track B 必读延伸 + 临床/生物）、[附录 A](19_appendix-symbols-math.md) / 本附录 / [附录 C](21_appendix-advanced-math.md)；配套 `E14`–`E20`、`verify_appendix_a/b.py` 与 `verify_gate3.py`。
 
 下表将全部 **8 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）**绑定到对应学习节点，帮助读者从纯 NumPy 原理核平滑过渡到真实 GPU 生产仓库：
 
@@ -40,7 +47,7 @@
 | **[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)**（理解与生成模型） | 通关第 4～8 章后 | Qwen3-ASR/Omni、FunASR、CosyVoice 3、F5-TTS、SAM Audio 与 LTX-2 |
 | **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**（数据、训练与 RL） | 通关第 10a、11 章后 | Emilia/YODAS 清洗、MinHash 去重、`ms-swift` ZeRO-2/3、MoE EP 与 GRPO/GSPO |
 | **[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)**（Serving 与 Agent） | 通关第 9～10、12、14 章后 | `vLLM-Omni`、`SGLang-Omni`、`llama.cpp-omni`、Pipecat/LiveKit 与 `Gander` |
-| **[HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)**（练习与音频索引） | 复现全仓实验时 | 331 道练习、102 段确定性 WAV、143 张图与 88 份 JSON 报告全映射 |
+| **[HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)**（练习与音频索引） | 复现全仓实验时 | 339 道练习、112 段确定性 WAV、158 张图与 36 个纯 NumPy 内核全映射 |
 | **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**（榜单与许可锁表） | 通关第 13 章及上线前 | 2026-12 快照 7 大 SOTA 矩阵、`L01–L25` 许可暗礁与 247 仓审计台账 |
 | **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**（端到端综合实战） | 完成主干后冲刺上线 | **Workshop 1**（亚 400 ms WebRTC Voice Agent + MCP）与 **Workshop 2**（双语 Omni LoRA SFT + 部署） |
 
@@ -48,7 +55,7 @@
 
 ### 20.1.2 六条关卡晋级口头自测清单
 
-在跨入下一阶段前，建议用下面六条**关卡晋级口头自测题**检验真实掌握度，而非只靠翻完页数衡量进度：
+在跨入下一阶段前，建议先合上教材口述下面六条**关卡晋级自测题**，再展开折叠答案逐项核对核心算式与物理要点：
 
 1. **关卡 1A→1B 自测**：不查公式，口述 16 kHz 采样为何会把 10 kHz 高频折叠为 6 kHz，以及为何 `float16` 下对数几率超过 11.1 就必须做最大值平移。
 2. **关卡 1B→2a 自测**：不看笔记本，写出 32 层、8 KV 头、头维 128、FP16 下单 token KV 占 `128 KiB` 的算术步骤，并解释为什么纯文本 3D TMRoPE 退化为 1D RoPE。
@@ -56,6 +63,18 @@
 4. **关卡 2b→主线任务自测**：画出 3 帧 CTC 折叠中 `a ∅ a` 与 `a a` 的区别，并手算两步 OT-CFM 直线积分在 $w_{\mathrm{cfg}}=1$ 与 $w_{\mathrm{cfg}}=2$ 下的外推落点。
 5. **Part II→Part III 自测**：解释为什么单指标 WER 优化会诱发机械拖腔、为何持续预训练需要约 `50%` 文本回放（第 10a 章），以及为什么五态全双工机必须引入 `WAIT` 与 `DUAL` 两个中间状态。
 6. **Part III→关卡 3 与实战自测**：说明 H100 单路解码为何只利用不到 0.5% 算力，以及为何 6-bit 量化可能让翻译 chrF 反升却令情感识别显著下降。
+
+<details>
+<summary>✅ 六条口头自测参考答案与核验要点（点击展开）</summary>
+
+1. **关卡 1A→1B**：$16\ \mathrm{kHz}$ 采样的奈奎斯特上限是 $8\ \mathrm{kHz}$，$10\ \mathrm{kHz}$ 超过上限 $2\ \mathrm{kHz}$，按镜像折叠落到 $|10 - 16| = 6\ \mathrm{kHz}$；`float16` 最大有限数为 $65{,}504$，$\ln 65504 \approx 11.09$，直接求 $\exp(z)$ 会溢出为 `inf/inf = NaN`，先减最大值利用平移不变性可彻底消除上溢（见 `E19-01`）。
+2. **关卡 1B→2a**：每层存 K 和 V 两份张量，FP16 每元素占 $2\ \mathrm{B}$，故单 token 占 $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$（核心勿漏系数 `2`）；纯文本 token 的三维位置坐标 $(t, h, w)$ 三分量相等且同步递增，旋转角退化为单一位置标量，即与标准 1D RoPE 完全一致。
+3. **关卡 2a→2b**：$L = 4$ 半宽为 $1.5$，$\tanh(z)\in(-1, 1)$ 乘 $1.5$ 落在开区间 $(-1.5, 1.5)$，直接取整只能产出 $\{-1, 0, +1\}$ 共 3 级，四维死码率为 $1 - (3/4)^4 = 68.36\%$（`E19-04`）；Mimi 将语义码本与声学 RVQ 并联解耦，防止早期强声学重建损失挤占语义容量。
+4. **关卡 2b→主线**：CTC 严格“先合并相邻重复、再删空白符 $\varnothing$”，故 `a ∅ a` 保留双写 `"aa"`，而 `a a` 折叠为单字 `"a"`（`E19-11`）；在 OT-CFM 直线路径上，$w_{\mathrm{cfg}} = 1$ 沿条件速度 $\mathbf{v}_c$ 走到 $\mathbf{x}_1$，$w_{\mathrm{cfg}} = 2$ 按 $\mathbf{v}_u + 2(\mathbf{v}_c - \mathbf{v}_u)$ 沿条件方向额外外推一倍差向量。
+5. **Part II→Part III**：单指标 WER 奖励诱发古德哈特捷径，策略通过放慢吐字、拉平抑扬顿挫迎合冻结 ASR 而牺牲自然度（`E20-08`）；持续预训练混入约 `50%` 纯文本回放以对冲音频梯度引发的语言能力遗忘；五态机引入 `WAIT` 缓冲思考停顿、`DUAL` 过滤短回馈词“嗯/好”，避免二态 VAD 频发抢话。
+6. **Part III→关卡 3**：单路解码每步只算 1 个 token，读写全量权重却只做极少乘加，算术强度不足 $1\ \mathrm{FLOP/B}$，相对 H100 约 $295\ \mathrm{FLOP/B}$ 硬件拐点利用率低于 $0.4\%$；低比特量化噪声可充当词义轻微正则令 chrF 持平甚至微升，却会破坏编码器与声码器高频韵律微差，令情感识别暴跌（词义盲点与红线 4）。
+
+</details>
 
 ---
 
@@ -83,18 +102,20 @@
 
 ### 20.2.2 权威基准测试与评测生态总图（严格同口径锚点）
 
-下表按任务域梳理截至 2026 年底业界公认的权威评测生态（完整 **7 大同口径 SOTA 矩阵**、样本偏置剖析与许可边界详见[第 13 章](13_evaluation-benchmarks-selection.md)与 Layer-2 手册 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+下表按任务域精简梳理截至 2026 年底业界公认的权威评测生态（完整 **7 大同口径 SOTA 矩阵**与许可边界详见[第 13 章](13_evaluation-benchmarks-selection.md)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
 
-| 评测任务域 | 代表权威基准与开源工具链 | 核心关注指标与方向 | 必防评测陷阱（对应红线） |
+| 任务域 | 代表基准与工具 | 核心指标与方向 | 必防陷阱（对应红线） |
 |---|---|---|---|
-| **神经编解码与音质** | `Codec-SUPERB`、`VERSA`、LibriSpeech-test | PESQ-WB（$\uparrow$）、STOI（$\uparrow$）、UTMOS（$\uparrow$）、dWER（$\downarrow$）、SIM-o（$\uparrow$） | 锁定码本数与码率（如 Mimi 6/8/16 码本三口径）；不混用 `SIM-r`（红线 2） |
-| **语音识别与说话人** | `Open ASR Leaderboard`、LibriSpeech、WenetSpeech、FLEURS、`MeetEval` | WER / CER（$\downarrow$）、DER（$\downarrow$）、cpWER / tcpWER（$\downarrow$）、RTFx（$\uparrow$） | 锁死同版本文本归一化脚本，防范 Whisper 规则制造虚假落差（`E19-15`） |
-| **语音合成与克隆** | `Seed-TTS-Eval`（en/zh/hard）、`EmergentTTS-Eval`、`TTSDS2`、盲测竞技场 | WER（$\downarrow$）、SIM-o（$\uparrow$）、Bradley-Terry Elo（$\uparrow$）、TTFA（$\downarrow$） | 警惕高保真区间 UTMOS 逆序失效（`E13-15`）；不可跨面板比绝对 MOS（红线 1） |
-| **音频理解与长时推理** | `MMAU`、`MMAU-Pro`、`MMAR`、Clotho、AudioCaps、IEMOCAP、`AudioMarathon`、`BLAB`、`VoiceGiraffe` | 准确率（$\uparrow$）、小时级长音频检索/问答（$\uparrow$）、WA/UA（$\uparrow$） | 检查纯文本捷径与长思维链倒置扩展（第 7 章 §7.4）；`VoiceGiraffe` 专测小时级长音频记忆 |
-| **音乐、音效与 AV** | `MusicCaps`、`AudioSet`、`VGGSound`、`fadtk` | $\mathrm{FAD}_\infty$（$\downarrow$）、CLAPScore（$\uparrow$）、DeSync（$\downarrow$）、SI-SDRi（$\uparrow$） | 小样本 FAD 须做 $1/n$ 外推并用 PSD 安全特征分解（§21.3）；区分 16k vs. 48k 特征 |
-| **全双工与智能体** | `Full-Duplex-Bench v1–v3`、`VoiceBench`、`VoiceAgentBench`、`CAVA`、`τ-Voice`、`Big-Bench Audio` | Pause/Smooth/Int TOR、BC Resumption（$\uparrow$）、Tool JSON 准确率（$\uparrow$） | 静态离线分数与真实双向交互偏好弱相关；须同步核查 JSON 格式崩溃（第 10、13 章） |
-| **全模态音视频** | `OmniBench`、`WorldSense`、`Daily-Omni`、`Video-MME`、`OVO-Bench` | 跨模态推理准确率（$\uparrow$）、流式在线记忆准确率（$\uparrow$） | 区分仅靠视觉帧即可猜出的伪多模态题与真音画联合推理题 |
-| **安全、伪造与生物声学** | `ASVspoof 5`、`CodecFake+`、`PartialSpoof`、`JALMBench`、`SACRED-Bench`、`AudioSafetyBench`、`BEANS-Next`、`BirdSet`、DCASE | EER（$\downarrow$）、片段 F1/tIoU（$\uparrow$）、攻击成功率 ASR（$\downarrow$）、水印 BER（$\downarrow$） | 局部篡改须报告帧/片段级定位指标而非整句 EER；水印须测神经编解码重编码存活率 |
+| **神经编解码** | `Codec-SUPERB`、`VERSA` | PESQ / STOI / UTMOS↑、dWER↓、SIM-o↑ | 锁码本数与码率；禁混 `SIM-r`（红线 2） |
+| **识别与说话人** | `Open ASR`、LibriSpeech、`MeetEval` | WER / CER↓、DER↓、cpWER↓、RTFx↑ | 锁死同版归一化脚本（`E19-15`） |
+| **合成与克隆** | `Seed-TTS-Eval`、`TTSDS2` | WER↓、SIM-o↑、Elo↑、TTFA↓ | 高保真 UTMOS 逆序；禁跨面板比 MOS |
+| **理解与推理** | `MMAU-Pro`、`MMAR`、`VoiceGiraffe` | 准确率↑、小时级记忆↑、WA/UA↑ | 防纯文本捷径与长 CoT 倒置（Ch 7） |
+| **音乐与 AV** | `MusicCaps`、`VGGSound`、`fadtk` | $\mathrm{FAD}_\infty$↓、CLAP↑、DeSync↓、SI-SDRi↑ | 小样本 $1/n$ 外推与 PSD 安全（§21.3） |
+| **全双工 Agent** | `Full-Duplex-Bench`、`VoiceBench`、`τ-Voice` | TOR / BC↑、Tool JSON 准确率↑ | 静态分与交互脱节；核 JSON 崩塌 |
+| **音视频全模态** | `OmniBench`、`WorldSense`、`OVO-Bench` | 跨模态准确率↑、在线记忆↑ | 筛除仅看画面可猜的伪多模态题 |
+| **安全与生物声学** | `ASVspoof 5`、`PartialSpoof`、`BEANS-Next` | EER↓、tIoU↑、ASR↓、水印 BER↓ | 局部篡改报 tIoU；测重编码水印存活 |
+
+> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 测重建语音经 ASR 的错词增幅；`DER/cpWER` 测多说话人日志与最劣置换识别；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
 
 <a name="sec-20-2-3"></a>
 
@@ -107,7 +128,7 @@
 | **浪潮一：自监督表征与弱监督规模化** | `2020–2022` | 掩码预测与对比学习摆脱强标注瓶颈；68 万小时弱监督统一多语 ASR/翻译编码器 | wav2vec 2.0、HuBERT、WavLM、BEATs、Whisper、EnCodec（RVQ 神经音频编解码器起点） |
 | **浪潮二：离散音频语言模型与非 AR 流匹配** | `2023–2024` | 音频 Tokenization 接入自回归 LM 实现零样本语音/音乐生成；OT-CFM 直线路径取代百步弯曲扩散；跨模态适配器兴起 | VALL-E、AudioLM、MusicGen（延迟模式）、DAC、SALMONN、Qwen2-Audio、SpeechTokenizer、F5-TTS、Matcha-TTS、Emilia 数据管线 |
 | **浪潮三：原生全双工与解耦 Thinker–Talker** | `2024.05–2025` | 端到端全双工突破 300 ms 交互红线；Thinker–Talker 解耦与 3D TMRoPE 成为全模态主流；开源低帧率语义-声学编解码成熟 | GPT-4o、Moshi 与 Mimi（12.5 Hz Split-RVQ）、SyncLLM、GLM-4-Voice、CosyVoice 2、Qwen2.5-Omni、Phi-4-Multimodal、Kimi-Audio、Audio Flamingo 3、SAM Audio、Qwen3-Omni（30B-A3B + Code2Wav + GSPO） |
-| **浪潮四：超低帧率、音频 RL、无 token 连续/扩散与双脑智能体** | `2025.11–2026.12` | 6.25–12.5 Hz 因果 token 与亿小时预训练涌现音频 ICL；音频 RL 根治声学推理倒置与全双工时机耦合；无 token 连续潜空间与吸收态离散扩散并行突破；小脑-大脑语音智能体与三子系统异构量化全面工程化 | Step-Audio-R1（MGRD）、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5（1 Hz TDM）、Qwen3.5/3.8-Omni、Gemma 4、T-Mimi、vLLM-Omni / VoxServe、VibeVoice / VoxCPM2 / DIFFA-2、Gander（小脑-大脑代际围栏）、DuplexPO、AudioSAE、`gpt-live-1.1`、`gemini-4-live` |
+| **浪潮四：超低帧率、音频 RL、无 token 连续/扩散与双脑智能体** | `2025.11–2026.12` | 6.25–12.5 Hz 因果 token 与亿小时预训练涌现音频 ICL；音频 RL 根治声学推理倒置与全双工时机耦合；无 token 连续潜空间与吸收态离散扩散并行突破；小脑-大脑语音智能体与三子系统异构量化全面工程化 | Step-Audio-R1（MGRD）、MiMo-Audio、Qwen-TTS-12Hz、ZipCodec、PersonaPlex-7B、MiniCPM-o 4.5（1 Hz TDM）、Qwen3.5/3.8-Omni、Gemma 4、T-Mimi、vLLM-Omni / VoxServe、VibeVoice / Pocket TTS / DIFFA-2、Gander（小脑-大脑代际围栏）、DuplexPO、AudioSAE、`gpt-live-1.1`、`gemini-4-live` |
 
 <a name="sec-20-2-4"></a>
 
@@ -121,7 +142,7 @@
 
 ### 20.2.5 精读必选一手文献清单（按七大主题模块分轨）
 
-对于进入 Track C 的研究者与高年级学生，与其漫无目的地追读每日新增预印本，不如先把奠定全书七大技术支柱的 36 篇经核验一手代表作逐篇精读并对照对应章节的代码核。下表按主责章节与阅读优先级整理推荐精读清单：
+对于进入 Track C 的研究者与高年级学生，与其漫无目的地追读每日新增预印本，不如先把奠定全书七大技术支柱的 36 篇经核验一手代表作逐篇精读并对照对应章节的代码核。初学者建议先从 **`[入门 Top-5]`**（`HuBERT`、`FSQ`、`Mimi/Moshi`、`Qwen2.5-Omni`、`Gander`）起步，再按七大主题板块延伸：
 
 | 主题板块 | 必读一手代表作与核验 arXiv 编号 | 对应章节 | 精读核心关注点 |
 |---|---|---|---|
@@ -145,7 +166,11 @@
 
 ![图141 六级全链路语音与全模态智能体排障归因拓扑树](../figures/fig141_concept_six_layer_triage_map.png)
 
-读 **图 141** 时，遵循**“自顶向下按物理边界隔离、自底向上按严重度优先级裁决”**的排障纪律：首先用双声道立体声录音（`Ch0=User`、`Ch1=Agent`）与频谱截止探针排除 Layer 1 声学与客户端硬件破损；接着依次检验 Layer 2 编解码与声码器保真度、Layer 3 主干时钟与显存状态、Layer 4 对齐与强化学习病理、Layer 5 全双工状态机与异步回滚一致性，最后在 Layer 6 审计 HBM 带宽并发、异构量化盲区与单位计费结构。
+**三步读图 141（Z 型六级分支排障流程图）**：
+
+1. **先看左侧红框入口与顶部排障铁律**：遇到自打断、音画漂移、幻觉、并发卡顿或安全越狱异常时，沿物理信号链自左向右逐级执行探针隔离——每级底部都有一道菱形 **`探针正常?`** 闸门，走绿箭 `通过` 才进入下一级，走红箭 `异常` 立即落底做靶向修复。
+2. **再按 Z 型动线走通六级闸门**：上排依次排查 `L1 前端与编解码`（Ch0/Ch1 ERLE、4–7.5 kHz、OLA 爆音）、`L2 多流时钟与 KV`（PTS `[-60,+40] ms`、KV 水位、`cu_seqlens`）与 `L3 任务与 RL 对齐`（声学权重 $\alpha_{\mathrm{aud}}$、GRPO 坍塌率）；经中部折返线转入下排运行时排查 `L4 全双工与传输`（`played_ms`、`r = g_j`）、`L5 服务化与量化`（帧移 $\mathrm{RTF}_{\mathrm{hop}}$、RAVDESS 情感基准探针、缓存命中）与 `L6 安全与垂直域`（越狱率、水印、宽带/临床停顿），六关全绿即达标放行。
+3. **最后核对粒度对应**：**图 141** 为方便线上 Z 型值班将采集与编解码合并为首站 `L1`、并在末站 `L6` 增补安全与垂直域闸门；下方**图 84(a)** 与 §20.3.2 详表则将客户端 `L1` 与编解码 `L2` 拆细列出，便于逐项查表核验。
 
 <a name="sec-20-3-1"></a>
 
@@ -157,7 +182,7 @@
 
 $$P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10} \ge \theta_{\mathrm{vad}}, \qquad \eta_{\mathrm{fric}}(f_c) = \frac{\sum_{f_k \in [f_1, f_2],\, f_k \le f_c} |X[k]|^2}{\sum_{f_k \in [f_1, f_2]} |X[k]|^2} \tag{20-1}$$
 
-2. **Layer 2 声调基频音分均方根误差与流式块边界爆音分贝**：人耳音高感知服从对数音分标度（$1200\ \mathrm{cents} = 1$ 个八度），块边界瞬态跳变按相邻采样一阶差分幅值度量：
+2. **Layer 2 声调基频音分均方根误差与流式块边界爆音分贝**：人耳音高感知服从对数音分标度（$1200\ \mathrm{cents} = 1$ 个八度），块边界瞬态跳变按相邻采样一阶差分幅值度量。注意式 `(20-1)` 衡量**功率**比用 $10\log_{10}$，而式 `(20-2)` 衡量**幅值**差用 $20\log_{10}$（功率与幅值平方成正比）：
 
 $$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log_2\frac{\hat{f}_0[t]}{f_0[t]}\right)^2}, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}\!\big\lvert y[M] - y[M-1]\big\rvert \tag{20-2}$$
 
@@ -165,7 +190,7 @@ $$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log
 
 $$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{20-3}$$
 
-   > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)` 使用**视频相对音频滞后口径** $\Delta_{\mathrm{AV}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}$，对应可察觉带 $[-45, +125]\ \mathrm{ms}$、严窗 $[-40, +60]\ \mathrm{ms}$；[第 17 章 §17.2.1](17_embodied-av-avatars-gui-agents.md#sec-17-2-1)式 `(17-4)` 与本附录使用 **ITU-R BT.1359 / EBU R37 音频提前量口径** $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\Delta_{\mathrm{AV}}$，对应可察觉带 $[-125, +45]\ \mathrm{ms}$、数字人严窗 $[-60, +40]\ \mathrm{ms}$。二者严格互为相反数，描述完全同一的心理声学不对称窗。
+   > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)` 与[第 17 章 §17.2.1](17_embodied-av-avatars-gui-agents.md#sec-17-2-1)式 `(17-4)` 及本附录均采用完全一致的 **ITU-R BT.1359 / EBU R37 音频提前量口径** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。
 
 4. **Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释**：二元通过率 $p$、组规模 $G$ 时的梯度冻结率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比下界：
 
@@ -182,7 +207,7 @@ $$\begin{aligned}
 
 $$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{20-6}$$
 
-7. **Layer 6 多轮会话前缀缓存失效的 $O(K^2)$ 二次方计费律**：设 $K$ 轮对话每轮新增 $\Delta N$ 音频输入 token、新输入单价 $p_{\mathrm{in}}$、缓存命中单价 $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$；前缀缓存一旦失效，总输入计费 token 从线性 $K\Delta N$ 暴涨至二次方 $\frac{1}{2}K(K+1)\Delta N$：
+7. **Layer 6 多轮会话前缀缓存失效的 $O(K^2)$ 二次方计费律**：设 $K$ 轮对话每轮新增 $\Delta N$ 音频输入 token、新输入单价 $p_{\mathrm{in}}$、缓存命中单价 $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$。前缀缓存失效时，第 1 轮付 $1$ 份、第 2 轮重付前 $2$ 份……第 $K$ 轮重付 $K$ 份，总输入按 $1 + 2 + \dots + K = \frac{1}{2}K(K+1)$ 呈二次方暴涨（如 $K = 20$ 轮须付 $210$ 份，是线性新输入 $20$ 份的 $10.5\times$）：
 
 $$\begin{aligned}
 C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
@@ -195,7 +220,11 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 ![图84 六级语音智能体故障归因延迟预算与方差分解对比](../figures/fig84_appb_fault_triage_latency_budget.png)
 
-读 **图 84** 时，可对照 `cascade_triage.py` 与实验 `E20-10` 的精确数据：级联管线端到端 $p95 = 1{,}297.0\ \mathrm{ms}$，方差高度集中在 LLM 首字与断句缓冲（`46.88%`）及静音 VAD 等待（`35.63%`），网络仅占 `1.85%`；原生全双工取消了显式静音 VAD 等待环节，将 $p95$ 压至 `363.3 ms`。因此排障若不先测分阶段方差，把精力花在压缩网络毫秒延迟上对整体 $p95$ 几乎无益。
+**三步读图 84**：
+
+1. **先用左图 `(a)` 六级热力图查表定位**：明确读出三轴标签——横轴为 **`观测故障症状`**、纵轴为 **`排障层级 L1–L6`**、右侧色条为 **`归因置信度`**。值班时先按线上现象选定列，再自上而下锁定高置信格子（主对角线六格依次达 `0.95 / 0.95 / 0.95 / 0.95 / 0.92 / 0.98`）；同时留意跨层连带格——例如“自我打断回声”在 `L1` 为 `0.95`、在 `L5` 为 `0.75`，直接提醒工程师先排上游 `L1` 回声再调下游 `L5` 状态机。
+2. **再看右图 `(b)` 锈红级联柱（对应 `E20-10`）**：五阶段级联管线端到端 $p_{95} = 1{,}297.0\ \mathrm{ms}$，红框双箭头指出 `82.5%` 总方差集中在 **`LLM / LM 解码首字 (46.9%)`** 与 **`静音 VAD 等待 (35.6%)`**，而 **`网络传输 RTT` 仅占 `1.9%`**（精确 `1.85%`，统一舍入 `1.9%`）。因此优化级联尾延迟须优先打掉 LLM 断句与静音等待，而非在网络毫秒抖动上内耗。
+3. **最后破除右图 `(b)` 青绿柱 `72.8%` 的视觉误解**：原生全双工移除显式静音 VAD 等待后，总 $p_{95}$ 骤降至 `363.3 ms`，总方差大幅收缩逾一个数量级；原本绝对量未变的网络抖动因此成了残余方差里的头号大项（相对占比 `72.8%`），绝不代表全双工网络质量更差。
 
 为避免跨章核对端到端语音往返延迟（V2V）时混淆不同测试工况，下表统一汇总全书**三档 V2V 时延基准口径**（与[导读](00_overview.md)及[第 10 章](10_voice-agent-engineering.md)完全一致）：
 
@@ -280,6 +309,12 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 在 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 中，上述四步被形式化为确定性的分层裁决逻辑：Layer 1 物理层异常严格优先于下游 Layer 2～6 告警（无论下游严重度打分高低），同时口型失步监测严格执行非对称 ITU-R BT.1359 / EBU R37 窗口（音频超前 $>+40\ \mathrm{ms}$ 或滞后 $<-60\ \mathrm{ms}$）。在 12 组覆盖全部六层的标准故障快照测试集（每层 2 组）中，该引擎实现 **`12 / 12`（`100.0%`）精确归因**，且在正常 SLO 遥测输入下稳定返回健康无故障状态。
 
+> **值班实录：一场由浏览器 AEC 旁路引发的四重告警风暴**
+>
+> 1. **现象风暴**：网页端客服上线后同时爆出 4 条告警——打断率飙升至 `60%`、ASR 反复识别出助手自己的话、上下文截断回滚频发、端到端响应跌破 `1.5 s`。
+> 2. **按图 141 从 `L1` 首站起测**：值班工程师先按住修改 `L5` 打断阈值的冲动，在网关抓取 30 秒双声道波形，测得单讲 $\mathrm{ERLE} = 3\ \mathrm{dB} < 10\ \mathrm{dB}$——菱形闸门 `探针正常?` 立即判红！
+> 3. **靶向根治与复测**：排查前端代码发现 `WebAudio` 直接输出到 `audioContext.destination` 绕过了 Chromium AEC3 参考支路；改经 `MediaStreamAudioDestinationNode` 绑定至 DOM `<audio>` 元素后，ERLE 恢复至 `24 dB`，四条下游告警同步归零。
+
 ---
 
 <a name="sec-20-4"></a>
@@ -288,12 +323,14 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 本节提供 12 道横跨全书第 0～18 章的综合工程诊断题（每级 2 题，覆盖全部六级排障层）。每道题都将线上真实故障抽象为可纸笔估算、且由 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) 确定性核验的纯 NumPy 计算实验；末尾附三套端到端毕业实战项目规格书，用于把零 GPU 原理闭环延伸至 Layer-2 真实 GPU 生产系统。
 
-全部 12 道综合诊断题按排障层级分为两层，建议先掌握物理端与模型基础层诊断，再攻克对齐、全双工并发与成本经济学综合题：
+全部 12 道综合诊断题按难度与排障类型划分为四阶刷题路线（题号 `E20-01`～`E20-12` 保持稳定，每题配折叠思路提示与参考答案），运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` 可在 0.03 秒内完整复现：
 
-| 练习分层 | 题号范围 | 建议先修与核心主题 |
+| 练习阶梯 | 题号范围 | 核心排查主题与跨章串联 |
 |---|---|---|
-| **基础与核心练习** | `E20-01`～`E20-06` | 覆盖排障 Layer 1～3（第 3、4、5、10、12、14、17、18 章）：AEC 旁路、窄带擦音墙、声调坍塌、声码器爆音、TMRoPE 漂移与滑窗 KV/RoPE |
-| **★ 进阶与前沿延伸练习** | `E20-07`～`E20-12` | 覆盖排障 Layer 4～6（第 6、7、9、10、11、12、13 章）：GRPO 坍塌与 CoT 稀释、reward hacking、幻影回滚围栏、尾延迟方差、H100 异构量化与账单经济学 |
+| **[T1 热身] 热身直觉** | [E20-01](#e20-01)、[E20-02](#e20-02)、[E20-08](#e20-08) | AEC 残余回声功率、蓝牙/PSTN 擦音墙、TTS 单指标剪刀差告警 |
+| **[T2 推导] 手算推导** | [E20-04](#e20-04)、[E20-05](#e20-05)、[E20-07](#e20-07)、[E20-09](#e20-09)、[E20-12](#e20-12) | 互补 Hann OLA 消噪、TMRoPE 漂移、GRPO 坍塌与 CoT 稀释、幻影围栏、$O(K^2)$ 账单 |
+| **[T3 实验] 代码实验** | [E20-03](#e20-03)、[E20-06](#e20-06)、[E20-10](#e20-10) | 声调音分 RMSE 诊断、15 min 滑窗 KV/RoPE 平移、五阶段尾延迟方差分解 |
+| **[T4 系统] 系统设计** | [E20-11](#e20-11) | H100 带宽并发上限与三子系统异构混合精度分配 |
 
 <a name="sec-20-4-1"></a>
 
@@ -301,26 +338,50 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 <a id="e20-01"></a>
 
-#### E20-01：Layer 1 · 客户端 AEC 旁路自我打断与上游优先归因
+#### E20-01：`[T1 热身]` Layer 1 · 客户端 AEC 旁路自我打断与上游优先归因
 
-某全双工语音终端下行播音参考功率为 $P_{\mathrm{ref}} = 1.0$（$0\ \mathrm{dB}$），上行 VAD 语音活动触发门限为 $\theta_{\mathrm{vad}} = 0.05$（$-13\ \mathrm{dB}$）。
+**题目**：某全双工语音终端下行播音参考功率为 $P_{\mathrm{ref}} = 1.0$（$0\ \mathrm{dB}$），上行 VAD 语音活动触发门限为 $\theta_{\mathrm{vad}} = 0.05$（$-13\ \mathrm{dB}$）。
 
 按式 `(20-1)` 分别计算健康 AEC（$\mathrm{ERLE} = 24\ \mathrm{dB}$）与遭遇浏览器 AEC 旁路（$\mathrm{ERLE} = 3\ \mathrm{dB}$）时的残余回声功率 $P_{\mathrm{echo}}$ 及 VAD 触发状态；若监控同时上报 $60\%$ 回馈误打断率，六级引擎应将根因归属哪一层？
 
-**参考答案**：将两种回声返回损耗代入式 `(20-1)` 的功率衰减关系 $P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10}$：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：功率衰减使用 $10^{-\mathrm{ERLE}/10}$——每衰减 $10\ \mathrm{dB}$ 功率缩小 $10\times$，$3\ \mathrm{dB}$ 仅缩小一半（约 $0.5$）。
+- **常见误区**：看到 $60\%$ 误打断率就直奔 Layer 5 调高打断阈值——按照**图 84(a)** 与上游物理优先纪律，只要 Layer 1 残余回声越门限，必须优先锁定 `L1_ACOUSTIC_CLIENT`。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+将两种回声返回损耗代入式 `(20-1)` 的功率衰减关系 $P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10}$：
 
 - **健康 AEC**（$24\ \mathrm{dB}$）：$P_{\mathrm{echo}} = 10^{-2.4} \approx 0.003981 < 0.05$，残余回声被压在门限之下逾 $12\times$，不会误触 VAD。
 - **AEC 旁路故障**（$3\ \mathrm{dB}$）：$P_{\mathrm{echo}} = 10^{-0.3} \approx 0.501187 > 0.05$，残余回声超出门限 $10$ 倍以上，持续把系统自己的声音送入上行引发自我打断。
 
 即便 Layer 5 同时闪现 $60\%$ 回馈误打断告警，上游物理优先原则仍将根因精确锁定为 `L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS`。线上值班遇回声风暴须先查立体声 ERLE，再动打断状态机。
 
+</details>
+
 <a id="e20-02"></a>
 
-#### E20-02：Layer 1 · 蓝牙 HFP 与 PSTN 3.4 kHz 擦音能量墙
+#### E20-02：`[T1 热身]` Layer 1 · 蓝牙 HFP 与 PSTN 3.4 kHz 擦音能量墙
 
-构造 $24\ \mathrm{kHz}$ 复合测试语音，同时包含 $400 / 1{,}200\ \mathrm{Hz}$ 元音共振峰与 $5{,}200 / 6{,}400\ \mathrm{Hz}$ 清擦音能量峰。按式 `(20-1)` 核算 $4.0\sim 7.5\ \mathrm{kHz}$ 擦音子带在三种链路下的能量保留比 $\eta_{\mathrm{fric}}$：全宽带 WebRTC（$24\ \mathrm{kHz}$）、宽带蓝牙 mSBC（$16\ \mathrm{kHz}$）与窄带 HFP/PSTN G.711（$3.4\ \mathrm{kHz}$ 低通截断）。
+**题目**：构造 $24\ \mathrm{kHz}$ 复合测试语音，同时包含 $400 / 1{,}200\ \mathrm{Hz}$ 元音共振峰与 $5{,}200 / 6{,}400\ \mathrm{Hz}$ 清擦音能量峰。按式 `(20-1)` 核算 $4.0\sim 7.5\ \mathrm{kHz}$ 擦音子带在三种链路下的能量保留比 $\eta_{\mathrm{fric}}$：全宽带 WebRTC（$24\ \mathrm{kHz}$）、宽带蓝牙 mSBC（$16\ \mathrm{kHz}$）与窄带 HFP/PSTN G.711（$3.4\ \mathrm{kHz}$ 低通截断）。
 
-**参考答案**：依据各传输链路的奈奎斯特与低通截止频率核对 $4.0\sim 7.5\ \mathrm{kHz}$ 擦音带保留比：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：将擦音频带 $[4.0, 7.5]\ \mathrm{kHz}$ 依次与三条链路的有效截止频率（$12$ / $7.5$ / $3.4\ \mathrm{kHz}$）比大小即可判断能量去留。
+- **常见误区**：把采样率 $8\ \mathrm{kHz}$ 当成“有效带宽 $8\ \mathrm{kHz}$”——奈奎斯特上限仅 $4\ \mathrm{kHz}$，而电话标准 G.711 的抗混叠带通进一步收窄至 $3.4\ \mathrm{kHz}$，把擦音频带连根切除。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+依据各传输链路的奈奎斯特与低通截止频率核对 $4.0\sim 7.5\ \mathrm{kHz}$ 擦音带保留比：
 
 | 音频传输链路 | 有效带宽上限 | $4.0\sim 7.5\ \mathrm{kHz}$ 擦音保留比 | 听感与 ASR 后果 |
 |---|---|---|---|
@@ -330,15 +391,28 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 由于 $3.4\ \mathrm{kHz}$ 截断频率严格低于 $4.0\ \mathrm{kHz}$ 擦音带下界，窄带电话与蓝牙免提通话把高频清擦音能量精确削成 $0.00\%$，引擎自动归因为 `L1_ACOUSTIC_CLIENT / HFP_OR_PSTN_NARROWBAND`。排查辅音混淆前务必先核验网关语谱图有效截止频率。
 
+</details>
+
 <a id="e20-03"></a>
 
-#### E20-03：Layer 2 · 超低码率单码本声调基频坍塌诊断
+#### E20-03：`[T3 实验]` Layer 2 · 超低码率单码本声调基频坍塌诊断
 
-模拟普通话阴平（55）、阳平（35）、上声（214）与去声（51）四条标准 $f_0$ 轨迹（覆盖 $100\sim 250\ \mathrm{Hz}$）。对比 1 码本语义瓶颈（将基频强烈拉向说话人均值 $185\ \mathrm{Hz}$）与 Split-RVQ 声学保真编解码。
+**题目**：模拟普通话阴平（55）、阳平（35）、上声（214）与去声（51）四条标准 $f_0$ 轨迹（覆盖 $100\sim 250\ \mathrm{Hz}$）。对比 1 码本语义瓶颈（将基频强烈拉向说话人均值 $185\ \mathrm{Hz}$）与 Split-RVQ 声学保真编解码。
 
 按式 `(20-2)` 比较两者的基频音分均方根误差 $\mathrm{RMSE}_{\mathrm{cents}}$、误差放大倍数、四声模板近邻自匹配数及引擎归因故障码。
 
-**参考答案**：按每八度 $1{,}200$ 音分的对数尺度（式 `(20-2)`）对四声轨迹做重构审计，结果对比如下：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：回忆第 18 章 `E18-02` 的声调坍塌机理，并记住 $1\ \mathrm{st} = 100\ \mathrm{cents}$、$1\ \text{八度} = 1{,}200\ \mathrm{cents}$；若误差超 $300\ \mathrm{cents}$（逾 3 个半音），高平与降升调必然大面积串义。
+- **常见误区**：单看英语 LibriSpeech 的 WER 或 UTMOS 放行单码本编解码器，却在普通话/粤语四声探针上直接溃败。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+按每八度 $1{,}200$ 音分的对数尺度（式 `(20-2)`）对四声轨迹做重构审计，结果对比如下：
 
 | 编解码架构 | 基频音分误差 $\mathrm{RMSE}_{\mathrm{cents}}$ | 相对误差倍数 | 四声模板自匹配 |
 |---|---|---|---|
@@ -347,33 +421,59 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 单码本语义瓶颈产生的 $357.96\ \mathrm{cents}$ 误差接近 $3.6$ 个半音，导致半数声调落入错误模板邻域，远超临床与声调语言可辨门槛；Split-RVQ 将误差压缩 $16.80\times$ 至 $21.31\ \mathrm{cents}$（约 $1/5$ 半音）。排障引擎准确锁定 `L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE`，提示低码率部署必须保留声调或残差声学支路。
 
+</details>
+
 <a id="e20-04"></a>
 
-#### E20-04：Layer 2 · 流式声码器块边界爆音与互补 Hann OLA 消噪
+#### E20-04：`[T2 推导]` Layer 2 · 流式声码器块边界爆音与互补 Hann OLA 消噪
 
-某 $24\ \mathrm{kHz}$ 流式声码器按每块 $80\ \mathrm{ms}$（$1{,}920$ 采样）无状态分块合成，相邻块拼接处出现 $180^\circ$ 相位翻转（采样值从 $+0.85$ 骤跌至 $-0.85$）。
+**题目**：某 $24\ \mathrm{kHz}$ 流式声码器按每块 $80\ \mathrm{ms}$（$1{,}920$ 采样）无状态分块合成，相邻块拼接处出现 $180^\circ$ 相位翻转（采样值从 $+0.85$ 骤跌至 $-0.85$）。
 
-按式 `(20-2)` 计算直接拼接的跳变幅值与爆音电平 $\mathrm{Click}_{\mathrm{dB}}$，并对比施加 $10\ \mathrm{ms}$（$240$ 采样）互补余弦窗交叉淡入淡出（OLA）后的最大相邻步长、跳变缩减倍数与相对连续正弦波的超额台阶电平。
+按式 `(20-2)` 计算直接拼接的跳变幅值与爆音电平 $\mathrm{Click}_{\mathrm{dB}}$，并对比施加 $10\ \mathrm{ms}$（$240$ 采样）互补 Hann 窗交叉淡入淡出后的最大相邻步长、跳变缩减倍数与相对连续正弦波的超额台阶电平；互补窗满足 $w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] \equiv 1$ 且 $w_{\mathrm{in}}[n] = \sin^2(\frac{\pi n}{2 L_{\mathrm{ola}}})$。
 
-**参考答案**：无保护硬拼接在块边界处形成剧烈不连续阶跃：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：直接拼接台阶为 $|-0.85 - 0.85| = 1.70$，用幅值分贝 $20\log_{10}(1.70)$ 求 $\mathrm{Click}_{\mathrm{dB}}$；互补 Hann 窗在 $240$ 个重叠样点上平滑把权重从 $1\to 0$ 过渡，把一次突变摊平到 $240$ 步。
+- **常见误区**：把幅值差代入 $10\log_{10}$ 算出错误的 $+2.30\ \mathrm{dB}$，或在交叉淡化时用普通矩形平均导致边界幅度凹陷。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+无保护硬拼接在块边界处形成剧烈不连续阶跃：
 
 $$
 |\Delta y_{\mathrm{naive}}| = |(-0.85) - 0.85| = 1.7000, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}(1.70) \approx +4.61\ \mathrm{dB}.
 $$
 
-这一高达 $+4.61\ \mathrm{dB}$ 的瞬间阶跃在听感上呈现刺耳的周期性“咔嗒”爆音。在块交界处引入 $10\ \mathrm{ms}$ 互补 Hann 窗叠加平滑后，过渡带最大相邻采样差降至 $0.04697$（跳变幅值骤降 $1.70 / 0.04697 \approx 36.19\times$），相对连续正弦基线的超额步长低至 $-54.04\ \mathrm{dB}$（完全听不可辨）。引擎精确告警 `L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK`。
+这一高达 $+4.61\ \mathrm{dB}$ 的瞬间阶跃在听感上呈现刺耳的周期性“咔嗒”爆音。在块交界处引入 $10\ \mathrm{ms}$ 互补 Hann 窗（满足恒等加权 $w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] \equiv 1$）重叠相加平滑后，过渡带最大相邻采样差降至 $0.04697$（跳变幅值骤降 $1.70 / 0.04697 \approx 36.19\times$），相对连续正弦基线的超额步长低至 $-54.04\ \mathrm{dB}$（完全听不可辨）。引擎精确告警 `L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK`。
+
+</details>
 
 <a id="e20-05"></a>
 
-#### E20-05：Layer 3 · 多流延迟模式与 3D TMRoPE 音画时钟漂移预算
+#### E20-05：`[T2 推导]` Layer 3 · 多流延迟模式与 3D TMRoPE 音画时钟漂移预算
 
-（1）在 $f_r = 12.5\ \mathrm{Hz}$（$80\ \mathrm{ms}$/步）、$Q = 8$ 码本与 $4.0\ \mathrm{s}$ 语音（$50$ 帧）下，对比 MusicGen 阶梯延迟（$\Delta_q = q - 1$）与 Moshi 单步声学延迟的附加首音延迟与总步数。
+**题目**：（1）在 $f_r = 12.5\ \mathrm{Hz}$（$80\ \mathrm{ms}$/步）、$Q = 8$ 码本与 $4.0\ \mathrm{s}$ 语音（$50$ 帧）下，对比 MusicGen 阶梯延迟（$\Delta_q = q - 1$）与 Moshi 单步声学延迟的附加首音延迟与总步数。
 
 （2）在 $40\ \mathrm{ms}$ 墙钟网格与 $2\ \mathrm{FPS}$ 视频流（每帧 $500\ \mathrm{ms} = 12.5$ 格，共 $10$ 帧覆盖 $5\ \mathrm{s}$）上，按式 `(20-3)` 对比错误向下取整（每帧 $12$ 格）与精确四舍五入的最大时钟偏移，并对照 ITU-R BT.1359 口型窗（$60\ \mathrm{ms}$）归因。
 
-**参考答案**：（1）MusicGen 阶梯模式最大偏移为 $Q - 1 = 7$ 步，引入 $7 \times 80 = 560.0\ \mathrm{ms}$ 首音延迟，总序列拉长至 $50 + 7 = 57$ 步；Moshi 仅对声学层滞后 $1$ 步，附加延迟缩减至 $80.0\ \mathrm{ms}$。
+<details>
+<summary>💡 思路提示与常见误区</summary>
 
-（2）对 $2\ \mathrm{FPS}$ 视频的 $10$ 个采样点（索引 $k = 0, \dots, 9$），向下取整每帧少计 $0.5$ 格（即 $20\ \mathrm{ms}$）。由式 `(20-3)` 可得第 $9$ 步累计偏移为
+- **解题抓手**：第（1）问中，阶梯模式最后一层码本滞后 $Q - 1 = 7$ 步；第（2）问注意每帧向下取整都会单向少算 $0.5$ 格（$20\ \mathrm{ms}$），9 个间隔线性累积出 $180\ \mathrm{ms}$ 漂移。
+- **常见误区**：以为“每次只差半格 $20\ \mathrm{ms}$，在 $60\ \mathrm{ms}$ 窗口内无所谓”——错误出现在**逐帧累加取整步长**而非对绝对墙钟时间戳四舍五入，导致误差随时间无限发散。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+（1）MusicGen 阶梯模式最大偏移为 $Q - 1 = 7$ 步，引入 $7 \times 80 = 560.0\ \mathrm{ms}$ 首音延迟，总序列拉长至 $50 + 7 = 57$ 步；Moshi 仅对声学层滞后 $1$ 步，附加延迟缩减至 $80.0\ \mathrm{ms}$。
+
+（2）对 $2\ \mathrm{FPS}$ 视频的 $10$ 个采样点（索引 $k = 0, \dots, 9$），向下取整每帧少计 $0.5$ 格（即 $20\ \mathrm{ms}$）。由式 `(20-3)` 可得第 $9$ 步累计偏移为：
 
 $$
 \Delta t_{\mathrm{skew}}(9) = 20 \times 9 = 180.0\ \mathrm{ms} > 60\ \mathrm{ms},
@@ -381,15 +481,28 @@ $$
 
 仅 $5\ \mathrm{s}$ 内便击穿特写口型容忍窗 $3$ 倍之多。改用精确四舍五入后，每帧量化误差互不累积，最大偏差锁死在半格 $20.0\ \mathrm{ms}$ 内。引擎准确归因为 `L3_BACKBONE_KV_TMROPE / TMROPE_MULTICLOCK_DRIFT`。
 
+</details>
+
 <a id="e20-06"></a>
 
-#### E20-06：Layer 3 · 长对话双流 KV 显存核算与滑窗 RoPE 后缀平移
+#### E20-06：`[T3 实验]` Layer 3 · 长对话双流 KV 显存核算与滑窗 RoPE 后缀平移
 
-某 7B 级 GQA 主干配置 $L_{\mathrm{lyr}} = 32$ 层、$n_{\mathrm{kv}} = 8$ 键值头、$d_k = 128$、FP16 精度（单 token 占 $128\ \mathrm{KiB}$）。（1）核算 $15\ \mathrm{min}$（$900\ \mathrm{s}$）连续音频在 $50\ \mathrm{Hz}$ 与 $12.5\ \mathrm{Hz}$ 前端下的 KV 缓存容量（$\mathrm{GiB}$）。
+**题目**：某 7B 级 GQA 主干配置 $L_{\mathrm{lyr}} = 32$ 层、$n_{\mathrm{kv}} = 8$ 键值头、$d_k = 128$、FP16 精度（单 token 占 $128\ \mathrm{KiB}$）。（1）核算 $15\ \mathrm{min}$（$900\ \mathrm{s}$）连续音频在 $50\ \mathrm{Hz}$ 与 $12.5\ \mathrm{Hz}$ 前端下的 KV 缓存容量（$\mathrm{GiB}$）。
 
 （2）在 `llama.cpp-omni` 滑窗淘汰中，取长窗基数 $\theta = 10^6$、原键位置 $3{,}600$、查询位置 $3{,}999$（相对滞后 $399$ 步）。丢弃 $500$ 个中间历史 token 后，对比执行 $-500$ 后缀 RoPE 平移与遗漏平移的注意力点积误差。
 
-**参考答案**：（1）单 token KV 显存为 $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$。$900\ \mathrm{s}$ 连续对话的显存占用为：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：单 token 显存乘以总帧数 $900 f_r$ 再除以 $1024^2\ \mathrm{KiB/GiB}$；滑窗删掉 $500$ 个旧键后，保留的键坐标必须同步左移 $-500$，才能保持查询与键之间的相对距离 $399$ 步不变。
+- **常见误区**：把 $1024^2$ 错写成 $10^6$ 混用二进制与十进制（见 `E19-09`），或在滑窗剪枝时直接拼接裸键缓存却忘调 `seq_add(-500)` 做旋转补偿。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+（1）单 token KV 显存为 $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$。$900\ \mathrm{s}$ 连续对话的显存占用为：
 
 $$
 \mathrm{KV}_{50\ \mathrm{Hz}} = \frac{900 \times 50 \times 128\ \mathrm{KiB}}{1024^2\ \mathrm{KiB/GiB}} \approx 5.4932\ \mathrm{GiB}, \qquad \mathrm{KV}_{12.5\ \mathrm{Hz}} = \frac{5.4932}{4} \approx 1.3733\ \mathrm{GiB}.
@@ -399,19 +512,32 @@ $$
 
 （2）淘汰 $500$ 个旧 token 后，若对保留后缀同步施加 $-500$ 旋转平移（键移至 $3{,}100$、查询移至 $3{,}499$），相对滞后保持 $399$ 不变，点积误差仅为双精度舍入 $7.15 \times 10^{-14}$；若遗漏后缀旋转更新，相对位置骤变引发高达 $1.9429$ 的剧烈畸变，引擎精准锁定 `L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG`。
 
+</details>
+
 <a name="sec-20-4-2"></a>
 
 ### 20.4.2 Layer 4～Layer 6 跨章诊断题（E20-07～E20-12）
 
 <a id="e20-07"></a>
 
-#### E20-07：★ Layer 4 · Audio-CoT 注意力稀释与 GRPO 零方差坍塌联合诊断
+#### E20-07：`[T2 推导]` ★ Layer 4 · Audio-CoT 注意力稀释与 GRPO 零方差坍塌联合诊断
 
-（1）在组相对策略优化（GRPO，每组采样 $G = 8$ 条回复）中，按式 `(20-4)` 分别计算均衡题库（通过率 $p = 0.50$）与过易偏斜题库（$p = 0.95$）下组内全对或全错引发的零方差梯度坍塌率。
+**题目**：（1）在组相对策略优化（GRPO，每组采样 $G = 8$ 条回复）中，按式 `(20-4)` 分别计算均衡题库（通过率 $p = 0.50$）与过易偏斜题库（$p = 0.95$）下组内全对或全错引发的零方差梯度坍塌率。
 
 （2）设输入音频含 $N_{\mathrm{aud}} = 100$ token，按式 `(20-4)` 对比短思考链（$L_{\mathrm{cot}} = 40$ token）与冗长文本思考链（$L_{\mathrm{cot}} = 900$ token）下的音频注意力占比 $\alpha_{\mathrm{aud}}$，并指出归因故障码。
 
-**参考答案**：（1）代入式 `(20-4)` 的二项极端事件概率 $P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G$：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：组内二元奖励方差为零，当且仅当 $G$ 条独立样本全对（概率 $p^G$）或全错（概率 $(1-p)^G$）；等权注意力占比直接算 $N_{\mathrm{aud}} / (N_{\mathrm{aud}} + L_{\mathrm{cot}})$。
+- **常见误区**：只算了全对概率 $0.95^8$ 而漏加全错项 $(1-p)^G$（在 $p=0.50$ 时会直接少算一半）。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+（1）代入式 `(20-4)` 的二项极端事件概率 $P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G$：
 
 $$
 P_{\mathrm{collapse}}(0.50, 8) = 2 \times 0.5^8 = \frac{1}{128} \approx 0.78\%, \qquad P_{\mathrm{collapse}}(0.95, 8) = 0.95^8 + 0.05^8 \approx 66.34\%.
@@ -421,27 +547,53 @@ $$
 
 （2）同步按 $\alpha_{\mathrm{aud}} = N_{\mathrm{aud}} / (N_{\mathrm{aud}} + L_{\mathrm{cot}})$ 核算音频注意力份额：短思考链时为 $100 / 140 \approx 71.43\%$；一旦放任冗长文本思考链膨胀至 $900$ token，音频注意力断崖稀释至 $100 / 1000 = 10.00\%$，诱发“文本自洽但听觉幻觉”的倒挂缩放。引擎锁定 `L4_ALIGNMENT_RL_HALLUCINATION / GRPO_ZERO_VARIANCE_COLLAPSE`。
 
+</details>
+
 <a id="e20-08"></a>
 
-#### E20-08：★ Layer 4 · TTS 单指标 reward hacking 与红线 2 复合告警
+#### E20-08：`[T1 热身]` ★ Layer 4 · TTS 单指标 reward hacking 与红线 2 复合告警
 
-某语音合成强化学习实验仅以冻结 ASR 的离线错词率（WER）作为单一奖励信号：训练后代理 WER 从 $17.73\%$ 降至 $2.87\%$，而真人盲听韵律平均分（MOS）反由峰值 $4.15$ 跌至 $3.27$。
+**题目**：某语音合成强化学习实验仅以冻结 ASR 的离线错词率（WER）作为单一奖励信号：训练后代理 WER 从 $17.73\%$ 降至 $2.87\%$，而真人盲听韵律平均分（MOS）反由峰值 $4.15$ 跌至 $3.27$。
 
 计算 WER 变化量与 MOS 跌落幅度，说明为何该现象触发评测红线 2 复合告警及对应的工程根治手段。
 
-**参考答案**：定量计算反向剪刀差：代理词错率下降了 $\Delta\mathrm{WER} = 2.87\% - 17.73\% = -14.86\ \mathrm{pp}$，但真实人类韵律评分同时骤降 $\Delta\mathrm{MOS} = 4.15 - 3.27 = 0.88$ 分。
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：分别做减法求 $\Delta\mathrm{WER}$ 与 $\Delta\mathrm{MOS}$，留意两个指标“一个暴涨、一个暴跌”的反向剪刀叉形态。
+- **常见误区**：离线流水线里只把 ASR WER 接入看板自动发版，把明显呆板的“机械念经”模型当成 SOTA 推向线上。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+定量计算反向剪刀差：代理词错率下降了 $\Delta\mathrm{WER} = 2.87\% - 17.73\% = -14.86\ \mathrm{pp}$，但真实人类韵律评分同时骤降 $\Delta\mathrm{MOS} = 4.15 - 3.27 = 0.88$ 分。
 
 策略通过放慢吐字、拉平抑扬顿挫来迎合冻结 ASR 的识别偏好，以牺牲自然度换取代理分飙升，是典型的古德哈特 reward hacking。由于同时满足 $\Delta\mathrm{WER} < -3.0\ \mathrm{pp}$ 且韵律跌幅 $> 0.35$，诊断引擎立即拉响红线 2 警报 `L4_ALIGNMENT_RL_HALLUCINATION / REWARD_HACKING_PROSODY_COLLAPSE`。上线对齐训练必须引入多目标约束与 KL 散度锚定，并用盲听验证守底线。
 
+</details>
+
 <a id="e20-09"></a>
 
-#### E20-09：★ Layer 5 · 幻影上下文回滚与 `TaskLedger` 代际围栏
+#### E20-09：`[T2 推导]` ★ Layer 5 · 幻影上下文回滚与 `TaskLedger` 代际围栏
 
-（1）某全双工流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 远快于实时地预生成语音。当用户在播音第 $t_{\mathrm{barge}} = 0.90\ \mathrm{s}$ 时开口打断，按式 `(20-5)` 核算后台已生成的语音时长与用户未听见的幻影上下文占比 $\rho_{\mathrm{phantom}}$。
+**题目**：（1）某全双工流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 远快于实时地预生成语音。当用户在播音第 $t_{\mathrm{barge}} = 0.90\ \mathrm{s}$ 时开口打断，按式 `(20-5)` 核算后台已生成的语音时长与用户未听见的幻影上下文占比 $\rho_{\mathrm{phantom}}$。
 
 （2）在 Gander 异步任务账本中，主目标改口将当前代际推进至 $g = 2$，此时先后抵达三条工具回调：旧代际主任务（$r = 1$）、只读旁路 `"Baggage 23 kg"`（$b_{\mathrm{fork}} = 1$）与新代际主任务 `"Wednesday nonstop"`（$r = 2$）。按式 `(20-5)` 判定各回调放行结果。
 
-**参考答案**：（1）在 $0.90\ \mathrm{s}$ 播放窗口内，快于实时的后台已吐出 $0.90 / 0.15 = 6.00\ \mathrm{s}$ 的文本与声学 token，而用户实际只听见 $0.90\ \mathrm{s}$。由式 `(20-5)` 得幻影未播比例高达
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：$\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 意味着算 $0.15\ \mathrm{s}$ 就能造出 $1\ \mathrm{s}$ 语音，因此播完 $0.90\ \mathrm{s}$ 时后台已经吐出了 $0.90 / 0.15 = 6.0\ \mathrm{s}$；代际围栏按逻辑或 $(b_{\mathrm{fork}} = 1) \lor (r = g_j)$ 放行。
+- **常见误区**：把只读旁路查询（如查询行李额 $b_{\mathrm{fork}} = 1$）也随主目标改口一刀切拦截，造成不必要的信息丢失。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+（1）在 $0.90\ \mathrm{s}$ 播放窗口内，快于实时的后台已吐出 $0.90 / 0.15 = 6.00\ \mathrm{s}$ 的文本与声学 token，而用户实际只听见 $0.90\ \mathrm{s}$。由式 `(20-5)` 得幻影未播比例高达：
 
 $$
 \rho_{\mathrm{phantom}} = 1 - 0.15 = 85.00\%.
@@ -451,34 +603,60 @@ $$
 
 （2）按式 `(20-5)` 围栏判据 $(b_{\mathrm{fork}} = 1) \lor (r = g)$，系统精准拦截 $1$ 条过时主回调（$r = 1$），仅放行合法只读旁路 `"Baggage 23 kg"` 与新代际 `"Wednesday nonstop"`。引擎将此类竞态归因为 `L5_DUPLEX_ROLLBACK_TRANSPORT / BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE`。
 
+</details>
+
 <a id="e20-10"></a>
 
-#### E20-10：★ Layer 5 · 五阶段级联 vs. 原生全双工 V2V 尾延迟蒙特卡洛归因
+#### E20-10：`[T3 实验]` ★ Layer 5 · 五阶段级联 vs. 原生全双工 V2V 尾延迟蒙特卡洛归因
 
-在 $N = 4{,}000$ 次固定种子对数正态蒙特卡洛仿真中，五阶段级联管线各环节中位数与对数标准差依次为：VAD（$380\ \mathrm{ms}, 0.22$）、ASR（$160\ \mathrm{ms}, 0.25$）、LLM（$260\ \mathrm{ms}, 0.35$）、TTS（$140\ \mathrm{ms}, 0.25$）与网络（$60\ \mathrm{ms}, 0.30$）。
+**题目**：在 $N = 4{,}000$ 次固定种子对数正态蒙特卡洛仿真中，五阶段级联管线各环节中位数与对数标准差依次为：VAD（$380\ \mathrm{ms}, 0.22$）、ASR（$160\ \mathrm{ms}, 0.25$）、LLM（$260\ \mathrm{ms}, 0.35$）、TTS（$140\ \mathrm{ms}, 0.25$）与网络（$60\ \mathrm{ms}, 0.30$）。
 
 比较级联管线的各阶段中位数之和、真实端到端 $p50/p95/p99$、按式 `(20-6)` 拆解的五阶段方差占比，以及原生全双工 S2S 的端到端分位数与 $p95$ 加速比。
 
-**参考答案**：五阶段独立对数正态变量相加呈现出明显的右尾放大效应，仿真分位数对比如下：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：右偏对数正态分布的均值高于中位数，且五项独立相加时均值可加、方差可加，但分位数不可简单相加；结合**图 84(b)** 对照级联与全双工两套方差归因。
+- **常见误区**：看到**图 84(b)** 全双工网络方差占比高达 `72.8%` 就误以为全双工网络更差——其实是因为取消 VAD 后总方差暴跌十几倍，绝对抖动不变的网络才凸显为头号残余项。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+五阶段独立对数正态变量相加呈现出明显的右尾放大效应，仿真分位数对比如下：
 
 | 语音交互架构 | 阶段 $p50$ 之和 | 端到端 $p50$ | 端到端 $p95$ | 端到端 $p99$ |
 |---|---|---|---|---|
 | 五阶段级联管线 | $1{,}001.8\ \mathrm{ms}$ | $1{,}025.7\ \mathrm{ms}$ | $1{,}297.0\ \mathrm{ms}$ | $1{,}445.3\ \mathrm{ms}$ |
 | 原生全双工 S2S | — | $322.8\ \mathrm{ms}$ | $363.3\ \mathrm{ms}$ | $383.3\ \mathrm{ms}$ |
 
-按式 `(20-6)` 对级联总方差做精确归因：LLM 独占 $46.88\%$、VAD 占 $35.63\%$、ASR 占 $8.35\%$、TTS 占 $6.27\%$、网络仅占 $1.85\%$（五项经验占比和为 $98.98\%$，余差源于有限样本阶段间协方差），前两项合计贡献超过 $82\%$ 的尾延迟抖动。
+按式 `(20-6)` 对级联总方差做精确归因：LLM 独占 $46.9\%$（精确 $46.88\%$）、VAD 占 $35.6\%$（$35.63\%$）、ASR 占 $8.3\%$（$8.35\%$）、TTS 占 $6.3\%$（$6.27\%$）、网络仅占 $1.9\%$（$1.85\%$，与**图 84(b)** 统一舍入口径；五项和为 $98.98\%$，余差源于有限样本协方差），前两项合计贡献超过 $82.5\%$ 的尾延迟抖动。
 
 原生全双工将 $p95$ 端到端延迟压缩 $1297.0 / 363.3 \approx 3.57\times$，稳居 $400\ \mathrm{ms}$ 自然交互红线以内。优化级联系统须直击 LLM 首词与 VAD 端点，而非在网络毫秒级微调上内耗；引擎将此类尾延迟放大归因为 `L5_DUPLEX_ROLLBACK_TRANSPORT / V2V_TAIL_LATENCY_AMPLIFICATION`。
 
+</details>
+
 <a id="e20-11"></a>
 
-#### E20-11：★ Layer 6 · H100 带宽并发上限与三子系统异构混合精度分配
+#### E20-11：`[T4 系统]` ★ Layer 6 · H100 带宽并发上限与三子系统异构混合精度分配
 
-（1）单卡 H100（$B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$，有效利用率 $75\%$）以 $f_r = 12.5\ \mathrm{Hz}$ 服务 $8{,}192$ token 上下文对话。比较 7B 稠密 FP16（权重 $14\ \mathrm{GB}$，单路 KV $1.0\ \mathrm{GiB}$）与 30B-A3B 稀疏激活 MoE FP8（激活权重 $3.3\ \mathrm{GB}$，FP8 单路 KV $0.5\ \mathrm{GiB}$）的解码带宽并发上限 $C_{\max}$。
+**题目**：（1）单卡 H100（$B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$，有效利用率 $75\%$）以 $f_r = 12.5\ \mathrm{Hz}$ 服务 $8{,}192$ token 上下文对话。比较 7B 稠密 FP16（权重 $14\ \mathrm{GB}$，单路 KV $1.0\ \mathrm{GiB}$）与 30B-A3B 稀疏激活 MoE FP8（激活权重 $3.3\ \mathrm{GB}$，FP8 单路 KV $0.5\ \mathrm{GiB}$）的解码带宽并发上限 $C_{\max}$。
 
 （2）设 LLM、音频编码器与声码器末层三子系统的海森敏感度为 $\mathbf{h} = [1, 20, 2000]$，量化扰动按 $\sum_l h_l \cdot 4^{-b_l}$ 估算。对比均匀 4-bit 与异构 `[4, 8, 16]` 位宽的总扰动及失真降幅。
 
-**参考答案**：（1）单步 $80\ \mathrm{ms}$ 有效带宽预算为 $3.35 \times 10^{12} \times 0.75 / 12.5 = 201.0\ \mathrm{GB}$。单路 KV 容量分别为 $1.0\ \mathrm{GiB} \approx 1.0737\ \mathrm{GB}$ 与 $0.5\ \mathrm{GiB} \approx 0.5369\ \mathrm{GB}$，扣除权重读取后得：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：单步 $80\ \mathrm{ms}$ 的有效 HBM 读字节预算 $= \eta_{\mathrm{bw}} B_{\mathrm{HBM}} / f_r$，减去权重读取后除以单路 KV 字节数（注意把 $\mathrm{GiB}$ 换算为十进制 $\mathrm{GB}$ 保持同口径！）；量化步长平方按 $4^{-b}$ 衰减。
+- **常见误区**：把 $1.0\ \mathrm{GiB}$ 直接当作 $1.0\ \mathrm{GB}$ 去除，或忽略大批量 MoE 请求把所有专家权重全激活后的真实权重读取上限。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+（1）单步 $80\ \mathrm{ms}$ 有效带宽预算为 $3.35 \times 10^{12} \times 0.75 / 12.5 = 201.0\ \mathrm{GB}$。单路 KV 容量分别为 $1.0\ \mathrm{GiB} \approx 1.0737\ \mathrm{GB}$ 与 $0.5\ \mathrm{GiB} \approx 0.5369\ \mathrm{GB}$，扣除权重读取后得：
 
 - **7B 稠密 FP16**：$C_{\max} = \lfloor (201.0 - 14.0) / 1.07374 \rfloor = 174$ 路并发。
 - **3.3B 激活 MoE FP8**：$C_{\max} = \lfloor (201.0 - 3.3) / 0.53687 \rfloor = 368$ 路并发（吞吐翻逾两倍）。须注意 `3.3 GB` 为理想单请求激活下界；大批量均匀路由会同时激活全部 `30 GB` 专家权重，实际带宽上限收紧至约 `318` 路。
@@ -495,15 +673,28 @@ $$
 
 异构混合精度将量化失真骤降 $7.894531 / 0.004212 \approx 1{,}874.3\times$，避免低比特压垮声码器谐波与副语言敏感度（触发 `QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF`）。
 
+</details>
+
 <a id="e20-12"></a>
 
-#### E20-12：★ Layer 6 · 前缀缓存失效 $O(K^2)$ 账单爆炸与自建 GPU 盈亏平衡点
+#### E20-12：`[T2 推导]` ★ Layer 6 · 前缀缓存失效 $O(K^2)$ 账单爆炸与自建 GPU 盈亏平衡点
 
-（1）某 $K = 20$ 轮、总长 $10\ \mathrm{min}$ 的语音通话每轮新增 $\Delta N = 750$ 音频输入 token 与 $N_{\mathrm{out}} = 300$ 输出 token，商业实时接口每百万 token 单价为新输入 $32$ 美元、缓存命中 $0.40$ 美元、输出 $64$ 美元。按式 `(20-7)` 核算缓存命中与失效的分钟成本及涨价倍数。
+**题目**：（1）某 $K = 20$ 轮、总长 $10\ \mathrm{min}$ 的语音通话每轮新增 $\Delta N = 750$ 音频输入 token 与 $N_{\mathrm{out}} = 300$ 输出 token，商业实时接口每百万 token 单价为新输入 $32$ 美元、缓存命中 $0.40$ 美元、输出 $64$ 美元。按式 `(20-7)` 核算缓存命中与失效的分钟成本及涨价倍数。
 
 （2）若商业接口综合均价为 $0.045$ 美元/分钟，自建集群边际成本为 $0.005$ 美元/分钟，月度固定 GPU 与运维成本 $F_{\mathrm{mo}} = 18{,}000$ 美元，按式 `(20-8)` 解出自建盈亏平衡月通话量 $M^*$。
 
-**参考答案**：（1）20 轮累计重放输入 token 达 $750 \times 20 \times 21 / 2 = 157{,}500$（其中新输入 $15{,}000$、历史前缀 $142{,}500$），总输出 $6{,}000$ token。代入式 `(20-7)` 并除以 $10\ \mathrm{min}$：
+<details>
+<summary>💡 思路提示与常见误区</summary>
+
+- **解题抓手**：20 轮总重放份数为 $20 \times 21 / 2 = 210$ 份（其中 $20$ 份为新输入、$190$ 份为历史前缀）；单价以“每百万 token”计，总金额别忘除以 $10^6$ 再除以 $10\ \mathrm{min}$。
+- **常见误区**：系统提示词里随手放一个每秒变化的 `current_timestamp`，表面看只多了 5 个 token，却导致 190 份历史前缀的缓存全部失效，瞬间把账单推高近 6 倍。
+
+</details>
+
+<details>
+<summary>✅ 参考答案（点击展开）</summary>
+
+（1）20 轮累计重放输入 token 达 $750 \times 20 \times 21 / 2 = 157{,}500$（其中新输入 $15{,}000$、历史前缀 $142{,}500$），总输出 $6{,}000$ token。代入式 `(20-7)` 并除以 $10\ \mathrm{min}$：
 
 - **前缀缓存命中**：$C_{\mathrm{hit}} / 10 = (15000 \times 32 + 142500 \times 0.40 + 6000 \times 64) / 10^7 = 0.0921$ 美元/分钟。
 - **动态提示击穿缓存**：$C_{\mathrm{miss}} / 10 = (157500 \times 32 + 6000 \times 64) / 10^7 = 0.5424$ 美元/分钟，账单暴涨 $0.5424 / 0.0921 \approx 5.89\times$，引擎精准告警 `QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK`。
@@ -515,6 +706,8 @@ M^* = \frac{18{,}000}{0.045 - 0.005} = 450{,}000.0\ \mathrm{min/month}.
 $$
 
 固定静态系统提示以保住前缀缓存命中率，并在月通话量跨越 $45$ 万分钟后再启动自建 GPU 集群，是语音智能体商业化的核心经济学纪律。
+
+</details>
 
 下表汇总全部 12 道综合诊断题的核验结果；执行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` 可在 0.03 秒内完整复现并验证 12/12 六级归因准确率：
 
@@ -537,7 +730,19 @@ $$
 
 ### 20.4.3 Layer-1 端到端综合实战架构蓝图与四红线验收量表（直连 `HB-07`）
 
-完成全书核心主干与纯 NumPy 零 GPU 实验后，学习者常面临最后一道门槛：如何把单章算法核拼装成一套**可演示、可压测、可合规审计的端到端生产系统**。本节给出全书**双主线 Layer-1 工程实战规格书**与统一**四红线 Pass/Fail 验收量表**，完整 GPU 启动命令、代码脚手架与运行日志模板无缝衔接至 Layer-2 手册 **[HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**。
+完成全书核心主干与纯 NumPy 零 GPU 实验后，学习者常面临最后一道门槛：如何把单章算法核拼装成一套**可演示、可压测、可合规审计的端到端生产系统**。本节给出全书**硬件与预算门槛、双主线 Layer-1 工程规格书、30 分钟冷启动清单**与统一**四红线 Pass/Fail 验收量表**，完整 GPU 启动命令与运行脚本直连至 Layer-2 手册 **[HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**。
+
+| 实战硬件档位 | 适用主线 | 硬件与预算要求 | 预计工时（M1→M4） |
+|---|---|---|---|
+| **Tier 0 · 零 GPU 本地干跑** | 主线一干跑 + 全部 M1 基线 | 任意 CPU 笔记本，费用 `$0` | 2～4 小时 |
+| **Tier 1 · 云端 API 闭环** | 主线一完整 WebRTC Voice Agent | CPU 笔记本 + 约 `$5` Realtime API 额度 | 1～2 天 |
+| **Tier 2 · 单卡 GPU 微调** | 主线二 LoRA SFT + 量化部署 | 单卡 RTX 4090（24 GiB）或 A100（80 GiB） | 2～4 天 |
+
+> **前 30 分钟冷启动 Checklist（平滑交棒至 `HB-07`）**：
+>
+> 1. 运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b`——确认 12/12 六级归因引擎全绿通过；
+> 2. 打开 **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，先跑通 Workshop 1 的 Tier 0 零费用本地干跑闭环（验证 `GenerationFence` 与 `PhantomRollbackController` 状态流转）；
+> 3. 再按硬件条件二选一：配置麦克风与 API Key 拉起主线一真实 WebRTC 通话，或备齐 24 GiB 单卡启动主线二 10 条本地样本过拟合自检。
 
 #### 实战主线一：亚 400 ms WebRTC 全双工语音智能体（含远程 MCP 工具与幻影回滚）
 

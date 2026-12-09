@@ -2,20 +2,18 @@
 
 🌐 [简体中文](../chapters/11_sft-preference-and-audio-rl.md) ｜ **English**
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 2b+3**, directly continuing from [Chapter 10a (Audio Data Engineering & Multimodal Pretraining)](10a_data-engineering-and-multimodal-pretraining.md). It assumes Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside Chapter 10a's speech scaling laws, corpus licensing, curation funnels, and Stages 1–3 pretraining. **§11.1–§11.4** form the required engineering core (multimodal SFT and anti-forgetting, SFT quality gating and packing, offline preference optimization, and online/flow/differentiable audio RL); first-pass readers may skip `[★★ Advanced]` **§11.5** (DuplexPO, MGRD, 2026 Post-RLVR Audio RLHF, and distributed MoE stability). This chapter is the book's sole home for **multimodal post-training, preference optimization, and audio RL**; policy-gradient proofs live in Appendix C §21.1, discrete-diffusion VRPO lives in Chapter 15 §15.3, and multi-GPU CLI recipes plus end-to-end LoRA deployment live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md). All 18 zero-GPU NumPy verification scripts live in [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter sits at **Gate 2b+3**, continuing from [Chapter 10a (Audio Data Engineering & Multimodal Pretraining)](10a_data-engineering-and-multimodal-pretraining.md) and assuming Chapter 0 foundations (log-likelihood, KL divergence, cross-entropy) alongside Chapter 10a's speech scaling laws, corpus governance, and Stages 1–3 pretraining. **§11.1–§11.4** form the required engineering core (multimodal SFT and anti-forgetting, SFT quality gating and packing, one master RL equation with offline preference optimization, and online/flow/differentiable audio RL); first-pass readers may skip `[★★ Advanced]` **§11.5**. Pair your reading with interactive **[Browser Lab 5 (GRPO/GSPO, DiffRO & DuplexPO Alignment Lab)](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)**, **4 deterministic comparative listening clips** ([`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)), and **18 pure-NumPy zero-GPU exercises** ([`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)). Policy-gradient proofs live in Appendix C §21.1, discrete-diffusion VRPO lives in Chapter 15 §15.3, and multi-GPU CLI recipes plus bilingual LoRA deployment live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
-| Reading Track | Recommended Coverage | Skip or Consult On Demand |
+| Reading Track | Recommended Coverage | Interactive Lab, Audio & Skip Guidance |
 |---|---|---|
-| **Core Engineering Track (First Pass)** | §11.1 SFT adherence & anti-forgetting → §11.2 synthetic chat & packing → §11.3 DPO/SimPO/KTO → §11.4 GRPO/GSPO/DAPO/Flow-GRPO/DiffRO → §11.6 | Skip §11.5 `[★★]` and Appendix C §21.1 on first pass |
+| **Core Engineering Track (First Pass)** | §11.1 SFT adherence & anti-forgetting → §11.2 synthetic chat & packing → §11.3 one master equation & offline preference → §11.4 online & differentiable audio RL → §11.6 | Pair with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and the 4 audio clips; skip §11.5 `[★★]` on first pass |
 | **Research & Systems Deep Dive** | Full chapter including §11.5 (DuplexPO, MGRD, 2026 Post-RLVR Audio RLHF & MoE ZeRO-2/3 VRAM) | Pair with Appendix C §21.1 proofs, `HB-03` & `HB-07` Workshop 2 |
 
-[Chapter 10a](10a_data-engineering-and-multimodal-pretraining.md) established million-hour audio governance, four-layer licensing gates, deduplication, and Stages 1–3 four-modality pretraining. Yet two post-training chasms still separate a freshly pretrained checkpoint from a production assistant.
+[Chapter 10a](10a_data-engineering-and-multimodal-pretraining.md) established million-hour audio governance, four-layer licensing gates, deduplication, and Stages 1–3 four-modality pretraining. Yet two post-training chasms still separate a freshly pretrained checkpoint from a production assistant: **SFT forgetting and instruction dulling** (amplifying the "voice tax," eroding text reasoning, and breaking formatting constraints) and the **likelihood-versus-perception mismatch** (where teacher-forced cross-entropy fails against exposure bias, inverted CoT scaling, monotone prosody, and full-duplex cut-ins).
 
-First is **SFT forgetting and instruction dulling**: narrow speech fine-tuning amplifies the "voice tax," erodes text reasoning, and breaks strict formatting constraints. Second is the **likelihood-versus-perception mismatch**: teacher-forced cross-entropy cannot resolve exposure bias, inverted CoT scaling, monotone prosody, or aggressive full-duplex cut-ins.
+This chapter follows a three-step arc: protect existing intelligence first, unify the RL framework second, and then dissect each audio-specific knob one by one. Section §11.1 covers multimodal SFT instruction adherence, five anti-forgetting defenses, and replay dynamics; §11.2 bridges Chapter 10a's funnel into synthetic spoken dialogue, multi-stream masking, and leak-free `varlen` packing; §11.3 unifies the chapter under **one Master Audio-RL Equation + six architectural knobs** and derives offline DPO, SimPO, and KTO.
 
-This chapter dissects the full modern audio post-training loop. Section §11.1 covers multimodal SFT instruction adherence, five anti-forgetting defenses, and replay dynamics; §11.2 bridges Chapter 10a's funnel into synthetic spoken dialogue, multi-stream masking, and leak-free `varlen` packing; §11.3 derives offline DPO, SimPO, and KTO.
-
-Section §11.4 covers GRPO, GSPO, DiffRO, 2025–2026 policy upgrades (`DAPO`, `Dr. GRPO`, `SAPO`, `CISPO`), and continuous flow-matching RL (`Flow-GRPO`, `DanceGRPO`, `DMOSpeech 2`). Section §11.5 examines DuplexPO, MGRD, the 2026 Post-RLVR shift to Rubric Audio RLHF, and distributed MoE stability; §11.6 compiles failure boundaries, selection matrices, and 18 zero-GPU exercises.
+Section §11.4 dissects online verifiable RL (GRPO, GSPO, and the four upgrades `DAPO`, `Dr. GRPO`, `SAPO`, `CISPO`), continuous flow-matching RL, and differentiable token optimization (DiffRO). Section §11.5 examines critical-window full-duplex surgery (DuplexPO), acoustic-grounded filtering (MGRD), 2026 Post-RLVR Audio RLHF, and multi-GPU MoE stability; §11.6 compiles failure boundaries, selection matrices, and 18 tiered zero-GPU exercises.
 
 ---
 
@@ -32,7 +30,7 @@ Section §11.4 covers GRPO, GSPO, DiffRO, 2025–2026 policy upgrades (`DAPO`, `
 Post-training audits from 2025–2026 exposed a pervasive failure mode: models scoring strongly on ASR and audio MCQs often fail spoken prompts carrying strict constraints such as word limits, JSON slots, or multi-turn persona shifts. Two diagnostic benchmarks and two sample-efficient SFT paradigms now anchor Stage 4:
 
 - **Quantitative adherence & forgetting probes**: **IFEval-Audio** (Gao et al., `arXiv:2505.16774`) tests verifiable spoken formatting constraints directly; **Speech-IFEval** (Lu et al., `arXiv:2505.19037`) pairs identical instructions across text and speech modalities to quantify SFT-induced catastrophic forgetting.
-- **Sample-efficient self-distilled SFT**: **SALAD** (Cuervo et al., `arXiv:2510.13632`) combines active sample selection with cross-modal teacher distillation to close the speech-text gap using **over `10×` less speech data**; **DeSTA2.5-Audio** (Lu et al., `arXiv:2507.02768`) aligns general hearing on `5M` self-generated QA pairs without external style mismatch; **MiniCPM-o 4.5** (Cui et al., `arXiv:2604.27393`) jointly fine-tunes live audiovisual instructions over `1 Hz` TDM frames.
+- **Sample-efficient self-distilled SFT**: **SALAD** (Cuervo et al., `arXiv:2510.13632`) combines active uncertainty sampling with cross-modal teacher distillation to narrow the speech-text gap using **over `10×` less speech data**; **DeSTA2.5-Audio** (Lu et al., `arXiv:2507.02768`) aligns general hearing on `5M` self-generated QA pairs without external style mismatch; **MiniCPM-o 4.5** (Cui et al., `arXiv:2604.27393`) jointly fine-tunes live audiovisual instructions over `1 Hz` TDM frames.
 
 <a name="sec-11-1-2"></a>
 
@@ -47,12 +45,12 @@ Injecting hearing into a strong text LLM exposes engineers to three tightly coup
 Practice across 2024–2026 crystallized **five complementary anti-forgetting defenses**, acting on parameter isolation, scaling regularization, target distributions, data ratios, and modular topology:
 
 - **Defense 1 — Frozen Backbone + Modality-Routed Adapters (MoLoRA)**: Pioneered by **Phi-4-Multimodal** (`arXiv:2503.01743`) and **Freeze-Omni** (`arXiv:2411.00774`), locking `100%` of base text weights while activating dedicated audio $\mathrm{LoRA}_A$ and projectors exclusively on audio paths. Pure text prompts bypass audio adapters entirely, guaranteeing mathematically zero text drift.
-- **Defense 2 — SALMONN Stage-3 Activation Tuning**: **SALMONN** (`arXiv:2310.13289`) showed that overfitted cross-modal emergence is masked rather than erased by excessive LoRA scaling: dialing LoRA scale $\alpha / r$ down toward `2.0` at inference restores story-telling from audio. Generating a handful of long cross-modal completions at reduced scale and fine-tuning for just `~12` steps at full scale permanently lifts the suppression.
-- **Defense 3 — Self-Generated Cross-Modal Context Distillation**: External human or third-party audio SFT targets differ stylistically from the base LLM, pulling its distribution off-center under cross-entropy. **DiVA** (`arXiv:2410.02678`) feeds speech transcripts through the frozen base LLM as a teacher and minimizes KL divergence so the audio-conditioned student matches its own text distribution—beating early full-tuning baselines with `~3,500 h` at `<1%` compute. **DeSTA2.5-Audio** (`arXiv:2507.02768`) scales this to `5M` self-generated pairs (`DeSTA-AQA5M`).
+- **Defense 2 — SALMONN Stage-3 Activation Tuning**: LoRA attaches a low-rank parallel branch $\mathbf{W}' = \mathbf{W} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}$ beside frozen weights $\mathbf{W}$. **SALMONN** (`arXiv:2310.13289`) showed that after short-caption overfitting, cross-modal storytelling is masked rather than erased by an oversized scale $\alpha / r$: dialing $\alpha / r$ down toward `2.0` at inference immediately restores emergence. Self-generating a few long completions at reduced scale and tuning `~12` steps at full scale permanently lifts the suppression.
+- **Defense 3 — Self-Generated Cross-Modal Context Distillation**: External human or third-party audio SFT targets differ stylistically from the base LLM, pulling its distribution off-center under cross-entropy. **DiVA** (`arXiv:2410.02678`) feeds speech transcripts through the frozen base LLM as a teacher and minimizes KL divergence so the audio-conditioned student matches its own text distribution—beating early full-tuning baselines with `~3,500 h` at `<1%` compute (over `100×` cheaper). **DeSTA2.5-Audio** (`arXiv:2507.02768`) scales this to `5M` self-generated pairs (`DeSTA-AQA5M`).
 - **Defense 4 — High-Ratio Pure Text Replay & Interleaved Continual Pre-Training**: Full-parameter unfreezing for deep acoustic reasoning requires sustained text replay in every batch. Industrial consensus converges near **`50%`**: **Moshi** (`arXiv:2410.00037`) retains `50%` pure text batches in Stage 1, **MiMo-Audio** (`arXiv:2512.23808`) trains on **`2.6T` text vs. `2.4T` audio (`~52%` text)**, and **GLM-4-Voice** (`arXiv:2412.02612`) synthesizes interleaved audio tokens straight from web text.
 - **Defense 5 — Thinker–Talker & Sparse MoE Decoupling**: **Qwen2.5-Omni** (`arXiv:2503.20215`) and **Qwen3-Omni** (`arXiv:2509.17765`) confine semantic planning to the Thinker and isolate high-rate acoustic codebooks in a separate Talker, blocking fine-grained acoustic gradients from eroding core language features. Sparse MoE routing further partitions acoustic and textual capacity across specialized experts.
 
-For self-generated context distillation (Defense 3), let $\mathbf{X}_a$ denote encoded audio, $\mathbf{X}_t$ its transcript or metadata prompt, $p_{\mathrm{ref}}(\cdot \mid \mathbf{X}_t)$ the frozen text teacher, and $p_\theta(\cdot \mid \mathbf{X}_a)$ the trainable audio student. Token-level forward KL distillation optimizes:
+For self-generated context distillation (Defense 3, extending Chapter 10a SALAD Eq. `(10a-2)` to multi-step SFT sequences), let $\mathbf{X}_a$ denote encoded audio, $\mathbf{X}_t$ its transcript or metadata prompt, $p_{\mathrm{ref}}(\cdot \mid \mathbf{X}_t)$ the frozen text teacher, and $p_\theta(\cdot \mid \mathbf{X}_a)$ the trainable audio student. Token-level forward KL distillation optimizes:
 
 $$
 \mathcal{L}_{\mathrm{distill}}(\theta)
@@ -105,9 +103,17 @@ $$
 \tag{11-4}
 $$
 
-Collecting $r_{\mathrm{txt}}$ terms with total relaxation rate $\lambda_{\mathrm{tot}} = \gamma_f (1 - \rho) + \gamma_r \rho$ gives $\frac{d r_{\mathrm{txt}}}{ds} + \lambda_{\mathrm{tot}} r_{\mathrm{txt}} = \gamma_r \rho + \gamma_f (1 - \rho) r_{\min}$.
+Collecting $r_{\mathrm{txt}}$ terms in Eq. `(11-4)` with total relaxation rate $\lambda_{\mathrm{tot}} = \gamma_f (1 - \rho) + \gamma_r \rho$ and steady-state equilibrium $r_{\mathrm{txt}}^{\infty}(\rho) = \frac{\gamma_r \rho + \gamma_f (1 - \rho) r_{\min}}{\lambda_{\mathrm{tot}}}$ yields the standard first-order linear ODE $\frac{d r_{\mathrm{txt}}}{ds} + \lambda_{\mathrm{tot}} r_{\mathrm{txt}} = \lambda_{\mathrm{tot}} r_{\mathrm{txt}}^{\infty}(\rho)$.
 
-Multiplying by integrating factor $e^{\lambda_{\mathrm{tot}} s}$, integrating from $0$ to $S$, and pairing with exponential audio skill acquisition $a_{\mathrm{aud}}(S)$ yields the exact closed form:
+Multiplying both sides by the integrating factor $e^{\lambda_{\mathrm{tot}} s}$ collapses the left side into $\frac{d}{ds}\bigl(e^{\lambda_{\mathrm{tot}} s} r_{\mathrm{txt}}(s)\bigr)$. Integrating from $s = 0$ to $S$ with $r_{\mathrm{txt}}(0) = 1$ gives:
+
+$$
+\left.e^{\lambda_{\mathrm{tot}} s}\, r_{\mathrm{txt}}(s)\right|_{0}^{S}
+= e^{\lambda_{\mathrm{tot}} S} r_{\mathrm{txt}}(S) - 1
+= r_{\mathrm{txt}}^{\infty}(\rho)\!\left(e^{\lambda_{\mathrm{tot}} S} - 1\right)
+$$
+
+Multiplying through by $e^{-\lambda_{\mathrm{tot}} S}$ and pairing with exponential audio skill acquisition $a_{\mathrm{aud}}(S)$ yields the exact closed-form solution:
 
 $$
 \begin{aligned}
@@ -180,6 +186,17 @@ Z_w &= \sum_{t=1}^{T}\alpha_{\mathrm{txt}}\, m_t^{\mathrm{txt}} + \mathbb{I}_{\m
 \tag{11-7}
 $$
 
+Equation `(11-7)` looks dense at first glance, yet unpacking it into a **4-step minimal toy table** makes every mask transparent. Set $T = 4$ (2 content words and 2 silence `<PAD>` steps), $Q = 3$ codebooks, $\alpha_{\mathrm{txt}} = 1$, $\alpha_{\mathrm{sem}} = 10$, $\alpha_{\mathrm{aco}} = 1$, and $\mathbb{I}_{\mathrm{aud}} = 1$:
+
+| Step $t$ | User Mic $U_t$ (Mask) | Assistant Text $W_t$ ($m_t^{\mathrm{txt}}$) | Semantic $\tilde{V}_{t,1}$ ($\alpha_{\mathrm{sem}}$) | Acoustic Residuals $\tilde{V}_{t,2..3}$ ($\alpha_{\mathrm{aco}}$) |
+|---|---|---|---|---|
+| `t = 1` | Mic audio (**`0` ignored**) | `"Hello"` (**`1.0`**) | Semantic token (**`10.0`**) | 2 residual layers (**`1.0`** each) |
+| `t = 2` | Mic audio (**`0` ignored**) | `<PAD>` (**`0.5` down-weighted**) | Semantic token (**`10.0`**) | 2 residual layers (**`1.0`** each) |
+| `t = 3` | Mic audio (**`0` ignored**) | `"Please"` (**`1.0`**) | Semantic token (**`10.0`**) | 2 residual layers (**`1.0`** each) |
+| `t = 4` | Mic audio (**`0` ignored**) | `<PAD>` (**`0.5` down-weighted**) | Semantic token (**`10.0`**) | 2 residual layers (**`1.0`** each) |
+
+Hand-summing the joint normalizer gives $Z_w = (1.0 + 0.5 + 1.0 + 0.5) + 4 \times (10 + 2 \times 1) = 3.0 + 48.0 = 51.0$. Inside every audio step, the first semantic codebook commands $10 / 12 = 83.33\%$ of the audio weight, preventing high-frequency acoustic residuals from drowning out spoken content.
+
 Equation `(11-7)` encodes three battle-tested recipes, with joint normalizer $Z_w$ summing active text and audio weights (while per-branch diagnostics normalize text by $\sum_t m_t^{\mathrm{txt}}$ and audio by $T(\alpha_{\mathrm{sem}} + (Q-1)\alpha_{\mathrm{aco}})$). First, because silence and inter-word `PAD` frames dominate conversational timelines, Moshi halves text-pad loss weight $m_t^{\mathrm{txt}}$ to `0.5` (`1.0` on content words) to avoid diluting semantic gradients.
 
 Second, the first semantic codebook ($q=1$) governs lexical coherence and receives a much larger weight $\alpha_{\mathrm{sem}}$ than residual acoustic layers $\alpha_{\mathrm{aco}}$ (up to $100\times$ higher in early Moshi recipes). Third, MiMo-Audio sets $\mathbb{I}_{\mathrm{aud}} = 0$ during Stage 1 comprehension warmup with differential learning rates before flipping to `1` in Stage 2.
@@ -206,7 +223,11 @@ W_{\mathrm{pad}} = 1 - \frac{\sum_{i=1}^{B} L_i}{B \cdot L_{\max}}, \qquad
 \tag{11-8}
 $$
 
-Equation `(11-8)` exposes quadratic amplification: even `68%` token padding burns more than six times the true self-attention FLOPs because compute scales with $L_{\max}^2$. Experiment `E11-07` benchmarks all three strategies on `512` heavy-tailed log-normal clips (`1–45 s`, `12.5 Hz`):
+Equation `(11-8)` exposes quadratic amplification cleanly on a 4-clip hand example: suppose one batch holds token lengths `[10, 12, 15, 100]` (`137` real tokens). Naive zero-padding inflates the tensor to $4 \times 100 = 400$ tokens—a **`65.75%`** padding waste.
+
+Self-attention FLOPs explode even faster, jumping from real block-diagonal work $10^2 + 12^2 + 15^2 + 100^2 = 10{,}469$ to $4 \times 100^2 = 40{,}000$, wasting **`3.82×`** compute! Packing with FlashAttention `varlen` and block-diagonal `cu_seqlens` masks (visualized in [Chapter 10a §10a.3.3 Figure 148](10a_data-engineering-and-multimodal-pretraining.md)) reclaims all wasted FLOPs with zero leakage.
+
+Experiment `E11-07` benchmarks all three strategies on `512` heavy-tailed log-normal clips (`1–45 s`, `12.5 Hz`):
 
 - **Fixed-16 random padded batches**: **`68.49%`** padding waste (only `31.51%` active tokens).
 - **Lhotse `DynamicCutSampler` (8 buckets, `max_duration=120 s`)**: Padding waste drops to **`20.21%`**, accelerating self-attention compute by **`3.87×`**.
@@ -218,11 +239,51 @@ Equation `(11-8)` exposes quadratic amplification: even `68%` token padding burn
 
 <a name="sec-11-3"></a>
 
-## 11.3 Offline Preference Optimization: DPO, SimPO, KTO & Audio Alignment
+## 11.3 One Master Audio-RL Equation, Six Architectural Knobs & Offline Preference Families
 
-Even after Stages 1–4 supervised training, autoregressive speech and audio generators suffer **exposure bias**: training conditions on ground-truth prior tokens, whereas inference feeds back noisy self-sampled tokens, accumulating skipped words, repetition loops, hard-word collapse, or flat robotic prosody.
+Even after Stages 1–4 supervised training, autoregressive speech and audio generators suffer **exposure bias**. Picture a `25 Hz` TTS stream: during teacher-forced training, the model always receives ground-truth prior codebooks; at inference, one slightly off-pitch token at frame 12 forces frames 13–20 to condition on a noisy prefix, snowballing into skipped words, repetition loops, hard-word collapse, or robotic monotone prosody.
 
-Chapter 6 §6.5 and Chapter 8 §8.1 defined four verifiable perceptual axes (intelligibility, speaker similarity, naturalness, and paralinguistic affect). This section and §11.4 serve as this book's sole home for turning those perceptual criteria into policy parameter updates.
+Chapter 6 §6.5 and Chapter 8 §8.1 defined four verifiable perceptual axes (intelligibility, speaker similarity, naturalness, and paralinguistic affect). Readers opening audio post-training papers often confront over a dozen acronyms—DPO, SimPO, KTO, GRPO, GSPO, DiffRO, DAPO, Flow-GRPO, DuplexPO, and MGRD—and mistake them for a dozen unrelated mathematical frameworks.
+
+The opposite is true. **Before memorizing a single acronym, you only need one unified Master Audio-RL Equation.** Recall plain REINFORCE: sample reply $y$ for audio prompt $x$; if its relative advantage $A(x, y) > 0$, push its log-probability up along $+\nabla_\theta \ln \pi_\theta(y \mid x)$; if $A(x, y) < 0$, push it down; then subtract a KL anchor against frozen reference policy $\pi_{\mathrm{ref}}$ to prevent forgetting.
+
+Writing that intuition with six tunable knobs produces the **unified audio policy-update skeleton** (unnumbered; every algorithm in this chapter specializes one or two knobs):
+
+$$
+\nabla_\theta \mathcal{J}_{\mathrm{master}}(\theta)
+= \mathbb{E}_{x,\, y \sim \pi_{\mathrm{samp}}}\!\left[
+\sum_{t \in \mathcal{M}(y)}
+\underbrace{w_{j,t}(\theta)}_{\text{Knob 3: Trust-region ratio/gate}}
+\cdot
+\underbrace{A_j(x, y)}_{\text{Knob 2: Credit and reward source}}
+\cdot
+\underbrace{\nabla_\theta \ln \pi_\theta\!\left(y_{j,t} \mid x, y_{j,<t}\right)}_{\text{Knob 4/6: Mask granularity and diff. path}}
+\right]
+- \underbrace{\beta_{\mathrm{KL}}\, \nabla_\theta D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\right)}_{\text{Knob 5: Reference policy anchor}}
+$$
+
+Every audio alignment method in this chapter simply **turns one or two of these six architectural knobs** to cure a concrete audio failure mode:
+
+| Architectural Knob | Audio Pain Point Solved | Knob Setting → Algorithm Family |
+|---|---|---|
+| **Knob 1: Sampling & Data Mode** ($\pi_{\mathrm{samp}}$) | No online verifier? Only offline pairs or unary thumbs-down logs? | Offline pairs → **DPO / SimPO**; unary feedback → **KTO**; online $G$ rollouts → **GRPO family** |
+| **Knob 2: Credit & Reward Source** ($A_j$) | Critic VRAM too high? Bare WER/MCQ rules turn chat into an "answering machine"? | Group z-score (no Critic) → **GRPO**; drop `/std` → **Dr. GRPO**; acoustic grounding → **MGRD**; open chat → **Rubric Gen-RM** |
+| **Knob 3: Trust-Region Granularity** ($w_{j,t}$) | Sparse MoE routing flips spike per-token ratios? Hard clip creates dead zones? | Sequence geometric mean → **GSPO**; clip-higher → **DAPO**; soft gate → **SAPO**; stop-grad clip weight → **CISPO** |
+| **Knob 4: Time / Trajectory Mask** ($\mathcal{M}(y)$) | Full-duplex timing RL erodes QA IQ? All-tie groups waste zero-grad FLOPs? | Barge-in window mask → **DuplexPO**; online drop zero-var ties → **DAPO**; word-error mask → **FPO / TKTO** |
+| **Knob 5: Reference Anchor** ($\beta_{\mathrm{KL}}$) | Long speech log-prob sums incentivize rushed delivery? Reference doubles VRAM? | Reference-free length normalization → **SimPO**; token non-negative anchor → **Schulman $k_3$ KL** |
+| **Knob 6: Discrete / Continuous Bridge** | Vocoder waveform decoding too slow? Deterministic flow ODE lacks step density? | Skip vocoder + Gumbel-ST into frozen MTR → **DiffRO**; flow ODE → Gaussian SDE → **Flow-GRPO / DanceGRPO** |
+
+Projecting these six knobs onto **sampling mode (offline vs. online)** versus **credit and gradient granularity (black-box advantages vs. acoustic-surgical / differentiable gradients)** yields our chapter-wide 2D mechanism map:
+
+![Figure 123 2D mechanism map of audio reinforcement learning and preference optimization across sampling mode and credit-gradient granularity](../figures_en/fig123_concept_audio_rl_taxonomy.png)
+
+> **Three-Step Figure Guide (Figure 123)**:
+>
+> 1. **Read the two axes first**: The horizontal axis sets **how data are sampled** (static offline preferences on the left; on-policy online group rollouts on the right). The vertical axis sets **gradient precision** (sequence/token black-box advantage at bottom; acoustic/temporal surgery or end-to-end differentiable backprop at top).
+> 2. **Compare the two foundational bottom quadrants**: Bottom-left **DPO / SimPO / KTO** cancel the partition function in closed form without rollouts yet remain capped by static datasets (§11.3). Bottom-right **GRPO / GSPO** eliminate the Critic via group-relative advantages and smooth sparse-MoE routing spikes via sequence geometric mean $s_j = (\prod \rho_t)^{1/L}$ (§11.4.1–§11.4.2).
+> 3. **Inspect the two audio-specialized top quadrants**: Top-left **DiffRO** (CosyVoice 3) uses Straight-Through Gumbel-Softmax to skip the vocoder and backpropagate frozen ASR/SER rewards straight into `25 Hz` discrete tokens (§11.4.3). Top-right **DuplexPO** (temporal key-window mask `m = 0/1/0`) and **MGRD** (rejecting text shortcut STT, passing acoustic-anchored ATT) pin credit directly to physical acoustic causality (§11.5).
+
+With this 2D map and six knobs in hand, we start in the cleanest bottom-left quadrant—offline preference optimization—and turn each knob sequentially.
 
 <a name="sec-11-3-1"></a>
 
@@ -237,7 +298,19 @@ Chapter 6 §6.5 and Chapter 8 §8.1 defined four verifiable perceptual axes (int
 - **Qwen2.5/3-Omni Talker & ARDM-DPO (`arXiv:2509.18928`)**: Qwen-Omni relies on DPO for Talker stability and prosody; ARDM-DPO extends DPO to hybrid autoregressive-diffusion speech trajectories.
 - **Expressive & Style-Controlled Spoken Alignment**: **OpenOmni** (Luo et al., `arXiv:2501.04561`) layers emotional speech preference tuning atop progressive multimodal alignment; **Step-Audio-AQAA** (Huang et al., `arXiv:2506.08967`) and **UltraVoice** (Tu et al., `arXiv:2510.22588`, MIT commercially clean) align expressive spoken dialogues across emotion, rate, volume, and accent.
 
-**Step 1 (Information-Theoretic Intuition)**: KL-regularized RL balances maximizing reward against staying close to reference policy $\pi_{\mathrm{ref}}$. DPO inverts this optimality relation: since the optimal policy's log-likelihood ratio uniquely determines its implicit reward, substituting that ratio back into the Bradley–Terry pairwise model collapses RL into one binary cross-entropy loss.
+**Step 1 (Information-Theoretic Intuition — Inverting the Gibbs Optimum in Three Lines)**: Maximizing KL-regularized reward $\mathbb{E}[r(x, y)] - \beta_{\mathrm{DPO}} D_{\mathrm{KL}}(\pi \| \pi_{\mathrm{ref}})$ yields statistical physics' classic Gibbs-tilted optimal policy:
+
+$$
+\pi^*(y \mid x) = \frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y \mid x)\exp\!\left(\frac{r(x, y)}{\beta_{\mathrm{DPO}}}\right)
+$$
+
+Taking natural logs on both sides and rearranging exposes the implicit reward immediately:
+
+$$
+r(x, y) = \beta_{\mathrm{DPO}} \ln\frac{\pi^*(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)} + \beta_{\mathrm{DPO}} \ln Z(x)
+$$
+
+Subtracting $r(x, y_l)$ from $r(x, y_w)$ under the same prompt $x$ cancels the intractable normalizer $\beta_{\mathrm{DPO}} \ln Z(x)$ identically! Plugging the difference into the Bradley–Terry win probability $P(y_w \succ y_l \mid x) = \sigma(r(x, y_w) - r(x, y_l))$ compresses RL into binary cross-entropy (full variational proof in Appendix C §21.1).
 
 **Step 2 (Minimal Hand Example, matching `E11-08`)**: Take TTS prompt $x$ with winner $y_w$ and loser $y_l$, log-probabilities $\ln\pi_\theta(y_w\mid x) = -10.0$, $\ln\pi_{\mathrm{ref}}(y_w\mid x) = -12.0$, $\ln\pi_\theta(y_l\mid x) = -14.0$, $\ln\pi_{\mathrm{ref}}(y_l\mid x) = -13.0$, and KL coefficient $\beta_{\mathrm{DPO}} = 0.2$.
 
@@ -248,7 +321,7 @@ $$
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_w\mid x)} = -0.2\,\sigma(-0.6) \approx -0.070869
 $$
 
-**Step 3 (Step-by-Step Derivation & Limit Checks)**: From the closed-form KL-regularized optimal policy (full variational derivation and partition-function cancellation in Appendix C §21.1), reparameterizing $r_\theta(x, y) = \beta_{\mathrm{DPO}} \ln\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}} \ln Z(x)$ cancels the intractable normalizer $\beta_{\mathrm{DPO}} \ln Z(x)$ when differencing $(y_w, y_l)$ under shared prompt $x$:
+**Step 3 (Step-by-Step Derivation & Limit Checks)**: Substituting the implicit reward difference into negative log win probability gives the DPO objective:
 
 $$
 \begin{aligned}
@@ -261,7 +334,7 @@ $$
 \tag{11-9}
 $$
 
-Using $\frac{d}{du}\big(-\ln\sigma(u)\big) = -\sigma(-u)$ gives clean adaptive gradient weights:
+Using $\frac{d}{du}\big(-\ln\sigma(u)\big) = -(1 - \sigma(u)) = -\sigma(-u)$ gives clean adaptive gradient weights:
 
 $$
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_w \mid x)} = -\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}}), \qquad
@@ -274,13 +347,20 @@ When rankings are inverted ($\Delta_{\mathrm{DPO}} < 0$), $\sigma(-\Delta_{\math
 **Degenerate-limit & audio-specific trap checks**:
 
 1. **Initialization limit**: At step 0 ($\pi_\theta \equiv \pi_{\mathrm{ref}}$), $\Delta_{\mathrm{DPO}} = 0$, loss equals exact $\ln 2 \approx 0.693147$ (`0.0` error in `E11-08`), and gradient weight equals `0.5`.
-2. **Audio Duration Scale Bias**: Unlike text, `12.5–25 Hz` discrete speech tokens make an expressive, naturally paused winner $y_w$ up to twice as long as a rushed loser $y_l$ (`160` vs. `80` tokens). Because total log-likelihood sums negative values across frames, even when $y_w$ beats $y_l$ per token (`-1.10 > -1.35`, `+0.25/tok` better), its unnormalized sequence log-likelihood flips sign and trails by **`68.0 nats`** (`-176.0` vs. `-108.0`, `E11-08`). Moreover, sequence length multiplies per-token reference miscalibration on the longer clip $2\times$: under skewed reference averages (`-1.02` vs. `-1.42/tok` at $\beta_{\mathrm{DPO}} = 0.1$), the DPO margin drops to $-1.84$, incentivizing rushed speech.
+2. **Audio Duration Scale Bias**: At `12.5–25 Hz`, an expressive, naturally paused winner $y_w$ often runs twice as long as a rushed loser $y_l$. Because per-token log-probabilities are negative, unnormalized sequence sums trigger **length inversion and amplified reference drift** (`E11-08`, $\beta_{\mathrm{DPO}} = 0.1$):
+
+| Candidate Speech (`E11-08` Pair) | Token Length | Mean Log-Prob $\overline{\ln\pi_\theta}$ | Unnormalized Sum | Ref Mean $\overline{\ln\pi_{\mathrm{ref}}}$ | Per-Token Drift × Length |
+|---|---:|---:|---:|---:|---:|
+| **Expressive Winner $y_w$ (natural pauses)** | **`160` tokens** | **`-1.10`** (`+0.25` better) | **`-176.0`** (`68` lower!) | `-1.02` | `(-0.08) × 160 = -12.8` |
+| **Rushed Loser $y_l$ (clipped pacing)** | `80` tokens | `-1.35` | `-108.0` | `-1.42` | `(+0.07) × 80 = +5.6` |
+
+Two inversions strike simultaneously: first, although the natural clip scores `+0.25/tok` higher, its unnormalized sequence sum trails by **`68.0 nats`**; second, multiplying a tiny reference miscalibration by `160` drives the DPO margin down to $0.1 \times (-12.8 - 5.6) = \mathbf{-1.84}$, rewarding rushed speech that chops off natural pauses!
 
 <a name="sec-11-3-2"></a>
 
 ### 11.3.2 SimPO Length Normalization, Unpaired KTO & Terminology Disambiguation
 
-To eliminate duration bias and avoid keeping $\pi_{\mathrm{ref}}$ resident in VRAM, **Simple Preference Optimization (SimPO, Meng et al., `arXiv:2405.14734`)** uses **length-normalized average log-likelihood** as its implicit reward alongside an explicit target margin $\gamma > 0$:
+Turning **Knob 5** to cure duration inversion while eliminating $\pi_{\mathrm{ref}}$ VRAM overhead, **Simple Preference Optimization (SimPO, Meng et al., `arXiv:2405.14734`)** uses **length-normalized average log-likelihood** as its implicit reward alongside an explicit target margin $\gamma > 0$:
 
 $$
 \mathcal{L}_{\mathrm{SimPO}}(\theta)
@@ -300,7 +380,7 @@ In experiment `E11-09`, on the same 2:1 duration pair (`160` vs. `80` tokens, $\
 
 A second industrial hurdle is **missing preference pairs**. Live voice-support and TTS telemetry provide abundant unary thumbs-up/down labels (mispronounced clips or high-satisfaction recordings) without matched winner-loser pairs for the identical utterance.
 
-**Kahneman–Tversky Optimization (KTO, Ethayarajh et al., `arXiv:2402.01306`)** applies prospect-theoretic **loss aversion** directly to unpaired binary labels $(x, y, s \in \{+1, -1\})$.
+**Kahneman–Tversky Optimization (KTO, Ethayarajh et al., `arXiv:2402.01306`)** applies prospect-theoretic **loss aversion**—humans resent one harsh audio glitch far more than they celebrate one routine good utterance—directly to unpaired binary labels $(x, y, s \in \{+1, -1\})$.
 
 With log-ratio $r_{\mathrm{KL}} = \ln\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$, stop-gradient batch KL baseline $z_0 = \max\!\left(0, \operatorname{sg}\!\left(\mathbb{E}[r_{\mathrm{KL}}]\right)\right)$, and asymmetric weights $\lambda_U > \lambda_D$ (typically $\lambda_D = 1.0,\ \lambda_U = 1.33$):
 
@@ -313,13 +393,16 @@ $$
 \tag{11-12}
 $$
 
+Feel loss aversion via a **2-sample KTO hand calculation**: set $\beta_{\mathrm{KTO}} = 0.2$, $z_0 = 0.25$, $\lambda_D = 1.0$, and $\lambda_U = 1.33$ on one thumbs-up clip ($s=+1, r_{\mathrm{KL}}=+1.0$) and one thumbs-down glitchy clip ($s=-1, r_{\mathrm{KL}}=-1.0$):
+
+- **Positive loss**: $1.0 \times \bigl(1 - \sigma(0.2 \times (1.0 - 0.25))\bigr) = 1 - \sigma(0.15) = \mathbf{0.4626}$;
+- **Negative loss**: $1.33 \times \bigl(1 - \sigma(0.2 \times (0.25 - (-1.0)))\bigr) = 1.33 \times (1 - \sigma(0.25)) = 1.33 \times 0.4378 = \mathbf{0.5823}$! Even though the raw symmetric negative loss (`0.4378`) is smaller, the `1.33` factor amplifies penalty pressure by one-third so the policy eliminates audio glitches and mispronunciations first.
+
 In speech synthesis, **TKTO** (`arXiv:2510.05799`) refines KTO to token-level updates, slashing Japanese LLM-TTS character error rate by `54%` using unpaired mispronunciation flags alone. Related extensions address rater noise and multi-objective balance: **UNO** (`arXiv:2406.00654`, uncertainty-aware), **RIO** (`arXiv:2407.02243`, inverse Bayesian consistency), and **MPO** (`arXiv:2509.00685`, multi-dimensional preference optimization).
 
 Earlier milestones—**MusicRL** (`arXiv:2402.04229`, `300k` music preference RLHF) and **Seed-TTS** (`arXiv:2406.02430`, RL plus self-distillation)—likewise proved perceptual alignment's leverage. Experiment `E11-10` verifies KTO loss (`0.583765`) and analytical gradients across 6 imbalanced unpaired clips to `3.70e-11` finite-difference accuracy.
 
-![Figure 123 Comprehensive taxonomy of audio reinforcement learning and preference optimization algorithms](../figures_en/fig123_concept_audio_rl_taxonomy.png)
-
-**Figure 123** splits audio alignment along two axes—online sampling versus static offline data, and how gradients cross discrete tokens. Offline methods (DPO / SimPO / KTO) are simple yet bounded by static datasets; online verifiable RL (GRPO / GSPO / DuplexPO / MGRD) breaks that ceiling with on-policy rollouts and programmatic verifiers; differentiable token optimization (DiffRO) passes analytical gradients directly through discrete speech tokens via straight-through Gumbel-Softmax. Section §11.4 dissects this core engine room.
+Offline preference optimization is clean and stable, yet capped by static datasets—the policy cannot explore better reasoning chains or prosodic pacing online. Next, we cross into the right and upper quadrants of Figure 123: online verifiable RL and differentiable token optimization (§11.4).
 
 ---
 
@@ -329,11 +412,13 @@ Earlier milestones—**MusicRL** (`arXiv:2402.04229`, `300k` music preference RL
 
 Offline DPO overfits static datasets quickly, whereas audio tasks—acoustic QA, event timestamping, simultaneous translation, and multi-axis prosody—naturally supply cheap, objective **programmatic verifiers** and **frozen perceptual evaluators**. Across 2025–2026, this fueled three landmark online and differentiable audio RL lines: **GRPO**, **GSPO**, and **DiffRO**.
 
+> **Interactive Lab Fast-Track**: While reading this section, open zero-install **[Lab 5 (GRPO/GSPO, DiffRO & DuplexPO Alignment Lab)](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** in your browser—drag group size $G$, prompt pass rate $p$, sparse-MoE routing-flip rate, and Gumbel temperature $T_g$ to observe zero-variance collapse, GSPO ratio compression, and DiffRO bias–variance trade-offs live.
+
 <a name="sec-11-4-1"></a>
 
 ### 11.4.1 Five-Step Derivation: GRPO Group Advantages, Zero-Variance Collapse & Reward Hacking
 
-Standard PPO maintains a value Critic equal in size to the policy, adding `40%–50%` VRAM and tuning overhead on 7B–32B omni backbones. **Group Relative Policy Optimization (GRPO, Shao et al., `arXiv:2402.03300`)** eliminates the Critic entirely: for each audio prompt $x$, $\pi_{\mathrm{old}}$ samples $G$ candidate responses $\{y_1, \dots, y_G\}$, computing relative advantages from the group mean and standard deviation.
+Standard PPO maintains a value Critic equal in size to the policy, adding `40%–50%` VRAM and tuning overhead on 7B–32B omni backbones. **Group Relative Policy Optimization (GRPO, Shao et al., `arXiv:2402.03300`)** turns **Knobs 1 and 2** of the Master Equation: for each audio prompt $x$, $\pi_{\mathrm{old}}$ samples $G$ candidate replies $\{y_1, \dots, y_G\}$, computing relative advantages directly from group mean and standard deviation without any Critic.
 
 In Reinforcement Learning with Verifiable Rewards (RLVR) for audio, each rollout's composite scalar reward combines **verifiable accuracy**, **structural formatting**, and **anti-cheating penalties**:
 
@@ -346,25 +431,26 @@ R_{\mathrm{ASR}} &= \max\!\left(0,\, 1 - \mathrm{WER}(y_j, y^*)\right), \qquad
 \tag{11-13}
 $$
 
-Equation `(11-13)` derives its power from **physical unforgeability**: acoustic QA, temporal intersection-over-union (`tIoU`), and ASR edit distance resist pure text guessing.
-
-On the understanding side, GRPO underpins **R1-AQA** (`2503.11197`, `64.5%` MMAU from `38k` clips), **R1-Omni** (`2503.05379`, audiovisual emotion attribution), **SARI** (`2504.15900`, curriculum-guided reasoning), **EchoInk-R1** (`2505.04623`), **Audio-Thinker** (`2508.08039`, adaptive thinking gates), and **AudioRubrics** (`2608.02831`, evolving rubrics).
-
-On the generation and self-supervised side, **F5R-TTS** (`2504.02407`) recasts flow matching as a stochastic policy for GRPO, **Hibiki-Zero** (`2602.11072`) removes word-level alignment in real-time translation, and **Audio-R1** (`2610.34609`) turns self-supervised acoustic mask infilling and reordering into label-free verifiable rewards.
-
 **Step 1 (Group-Contest Intuition)**: Hand the same listening exam simultaneously to $G$ students of identical skill ($G$ independent policy rollouts). After objective grading, rather than hiring an expensive oracle teacher to predict expected scores, simply grade on the group curve: paths above the group mean earn positive reinforcement while those below are suppressed.
 
-**Step 2 (Minimal Hand Example, matching `E11-11`)**: Let $G = 4$ with binary verifier scores $\mathbf{r} = (1, 1, 0, 0)$. Group mean is $\mu_R = 0.5$ and population standard deviation is $\sigma_R = \sqrt{((0.5)^2 \times 4)/4} = 0.5$, producing exact advantages:
+**Step 2 (End-to-End $G = 4$ GRPO Walkthrough, matching `E11-11`)**: Suppose prompt $x$ is a 6-second street recording asking *"How many times did the dog bark before the siren started?"* (ground truth: `2 barks`). Sampling $G = 4$ rollouts with clip bound $\varepsilon = 0.2$ (safe band `[0.8, 1.2]`):
 
-$$
-\hat{\mathbf{A}} = \frac{\mathbf{r} - 0.5}{0.5} = (+1,\; +1,\; -1,\; -1)
-$$
+| Rollout $y_j$ | Sampled Reply Summary | Reward $r_j$ | Adv $\hat{A}_j$ | Token-1 $\Delta\ln\pi$ | Ratio $\rho = e^{\Delta\ln\pi}$ | Clipping & Gradient Status |
+|---|---|---:|---:|---:|---:|---|
+| Rollout 1 | `"Barks at 1.1s & 2.3s → 2"` | `1` | **`+1.0`** | `+0.10` | `1.105` | Inside `[0.8, 1.2]` → **normal positive update** |
+| Rollout 2 | `"Two barks before siren → 2"` | `1` | **`+1.0`** | **`+0.25`** | **`1.284 > 1.20`** | **Upper clip hit → token grad zeroed** |
+| Rollout 3 | `"Noisy street, maybe 3"` | `0` | **`-1.0`** | `-0.10` | `0.905` | Inside `[0.8, 1.2]` → **normal negative push** |
+| Rollout 4 | `"Only a siren, no dog → 0"` | `0` | **`-1.0`** | **`-0.30`** | **`0.741 < 0.80`** | **Lower clip hit → token grad zeroed** |
 
-Now test the extremes: if the prompt is too easy ($\mathbf{r} = (1, 1, 1, 1)$) or too hard ($\mathbf{r} = (0, 0, 0, 0)$), $\sigma_R = 0$ and $r_j - \mu_R \equiv 0$. **All four advantages collapse to exact `0.0`**—burning expensive autoregressive audio rollout FLOPs for **zero policy gradient**.
+Trace all three gears by hand. First, mean $\mu_R = (1+1+0+0)/4 = 0.5$ and std $\sigma_R = 0.5$, yielding $\hat{\mathbf{A}} = (+1, +1, -1, -1)$. Second, on Rollout 2's first token, probability jumped `28.4%` (beyond the `20%` cap), so $\min(\rho\hat{A}, 1.2\hat{A})$ picks the constant `1.2` and zeros its derivative—protecting trust-region stability while creating the hard-clip dead zone addressed by `SAPO`/`CISPO` (§11.4.4).
 
-**Step 3 (Step-by-Step Derivation, Zero-Variance Collapse & Reward Hacking)**: For rollouts $\{y_j\}_{j=1}^{G} \sim \pi_{\mathrm{old}}(\cdot \mid x)$, let token importance ratio be $\rho_{j,t}(\theta) = \frac{\pi_\theta(y_{j,t} \mid x, y_{j,<t})}{\pi_{\mathrm{old}}(y_{j,t} \mid x, y_{j,<t})}$.
+Third, if an easy prompt yields all-correct $\mathbf{r} = (1, 1, 1, 1)$ or a hard prompt yields all-wrong $\mathbf{r} = (0, 0, 0, 0)$, then $\sigma_R = 0$ and $r_j - \mu_R \equiv 0$: all four advantages collapse to `0.0`, burning expensive autoregressive rollout compute for **exact zero gradient**.
 
-GRPO combines a clipped surrogate with Schulman's unbiased non-negative $k_3$ KL estimator ($e^u - u - 1 \ge 0$ guarantees token-wise non-negativity; full measure-theoretic and variance proofs appear in Appendix C §21.1):
+**Step 3 (Step-by-Step Derivation, Schulman $k_3$ KL Intuition & Two Audio Failure Modes)**: For rollouts $\{y_j\}_{j=1}^{G} \sim \pi_{\mathrm{old}}(\cdot \mid x)$, let token importance ratio be $\rho_{j,t}(\theta) = \frac{\pi_\theta(y_{j,t} \mid x, y_{j,<t})}{\pi_{\mathrm{old}}(y_{j,t} \mid x, y_{j,<t})}$.
+
+Why does Eq. `(11-14)` use Schulman's **$k_3$ estimator** $r - \ln r - 1$ (with $r = \pi_{\mathrm{ref}} / \pi_\theta$) instead of naive $-\ln r = \ln(\pi_\theta / \pi_{\mathrm{ref}})$? Plug in two ratios: naive $-\ln r$ swings **negative (`-0.6931`)** at $r = 2.0$ and `+0.6931` at $r = 0.5$, creating violent single-sample sign flips.
+
+By convexity ($r - \ln r - 1 \ge 0$), $k_3$ evaluates to **`+0.1931`** at $r = 0.5$, **`0.0`** at $r = 1.0$, and **`+0.3069`** at $r = 2.0$—**strictly non-negative per token with low variance** (measure-theoretic proof in Appendix C §21.1):
 
 $$
 \begin{aligned}
@@ -386,6 +472,10 @@ $$
 \tag{11-14}
 $$
 
+Anchored by Eqs. `(11-13)`–`(11-14)`, audio RLVR scaled rapidly across understanding and generation in 2025–2026. On the understanding side, GRPO powers **R1-AQA** (`2503.11197`, `64.5%` MMAU), **R1-Omni** (`2503.05379`), **SARI** (`2504.15900`), **EchoInk-R1** (`2505.04623`), **Audio-Thinker** (`2508.08039`), and **AudioRubrics** (`2608.02831`).
+
+On the generation and self-supervised side, key systems include **F5R-TTS** (`2504.02407`), **Hibiki-Zero** (`2602.11072`, alignment-free real-time simultaneous translation), and **Audio-R1** (`2610.34609`, label-free acoustic mask-infilling RLVR).
+
 Two audio RLVR failure modes now admit exact closed-form analysis:
 
 1. **Zero-Variance Collapse Probability Law**: For binary verifiable rewards $r_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p)$ (e.g., multiple-choice audio QA or thresholded `tIoU >= 0.5`), all-ones occurs with probability $p^G$ and all-zeros with $(1 - p)^G$. Because both events are disjoint, group gradient freeze probability and effective rollout utilization obey:
@@ -398,7 +488,7 @@ $$
 
 Plugging in $G = 8$ (`E11-11`, verified via 2,000 Monte Carlo draws within `0.0256`) shows a sharp cliff: well-calibrated prompts ($p = 0.50$) collapse only $2 \times 0.5^8 \approx 0.78\%$ of the time, whereas miscalibrated prompts ($p = 0.95$ or $p = 0.05$) collapse **`66.34%`** of the time—wasting two-thirds of rollout compute.
 
-Three remedies fix this in practice: easy-to-hard dynamic curriculum filtering (discarding all-tie groups as in SARI), replacing binary thresholds with smooth continuous scores (`1 - WER` or continuous `tIoU`), and enlarging $G$ or dropping standard-deviation division to prevent noisy blowups.
+Three remedies fix this in practice: easy-to-hard dynamic curriculum filtering (discarding all-tie groups as in SARI and DAPO), replacing binary thresholds with smooth continuous scores (`1 - WER` or continuous `tIoU`), and enlarging $G$ or dropping standard-deviation division to prevent noisy blowups.
 
 2. **Single-Metric Audio Reward Hacking (Goodhart's Law)**: Optimizing a single proxy—such as `1 - WER` from a frozen ASR model under weak KL anchoring—quickly teaches TTS or dialogue models an ASR cheat: **stretching syllables, slowing down, and flattening pitch into monotone robotic enunciation**. Frozen ASR loves slow, un-coarticulated monotone speech, so proxy WER drops steadily while human MOS plunges.
 
@@ -413,15 +503,28 @@ J_{\mathrm{proxy}}(u_c, u_d) &= w_{\mathrm{wer}}\!\left(1 - \mathrm{WER} + 0.045
 \tag{11-16}
 $$
 
-With WER-only rewards ($w_{\mathrm{pro}}=0,\ \beta_{\mathrm{KL}}=0.001$), `E11-12` drives proxy WER down from `17.73%` to **`2.87%`**, yet drawl spikes to $u_d = 1.858$ and true MOS collapses from its **`4.1488`** peak down to **`3.2672`** (**`-0.8816`**).
+With WER-only rewards ($w_{\mathrm{pro}}=0,\ \beta_{\mathrm{KL}}=0.001$), `E11-12` drives proxy WER down from `17.73%` to **`2.87%`**, yet drawl spikes to $u_d = 1.858$ and true MOS collapses from its **`4.1488`** peak at Step 9 down to **`3.2672`** (**`-0.8816`**).
 
 Adding prosody fidelity and moderate KL regularization ($w_{\mathrm{pro}}=0.8,\ \beta_{\mathrm{KL}}=0.025$) still lowers WER to `4.36%` while pinning drawl at `0.178` and lifting true MOS to **`4.4080`**. Note also that $1/|y_j|$ normalization in Eq. `(11-14)` creates **length bias** (longer wrong answers dilute per-token negative penalties), commonly fixed via length penalties or global valid-token normalization.
 
-**Step 4 (Visual Guide)**:
+**Step 4 (Visual Guide & Listening Comparison)**:
 
-![Figure 56 GRPO group-advantage zero-variance collapse probability and WER-only reward-hacking prosody collapse](../figures_en/fig56_ch11_grpo_zero_variance_collapse.png)
+![Figure 56 GRPO group-advantage zero-variance collapse U-wall and WER-only reward-hacking scissors contrast](../figures_en/fig56_ch11_grpo_zero_variance_collapse.png)
 
-In **Figure 56**, the left U-shaped trough shows nearly `100%` gradient efficiency only at moderate difficulty—confirming offline difficulty bucketing is essential for audio GRPO. The right panel marks the exact Goodhart scissor point where proxy WER keeps falling while true MOS turns downward.
+> **Three-Step Figure Guide (Figure 56)**:
+>
+> 1. **Start at panel `(a)`'s U-shaped collapse wall**: Pass rate $p$ runs horizontally against zero-variance freeze probability $p^G + (1-p)^G$. Only inside the green **Effective Offline Difficulty Band (`0.15 < p < 0.85`)** do curves hug `0%`; near `p → 0` or `p → 1`, they shoot straight up—hitting **`66.3%`** zero-grad batches at `p = 0.95, G = 8`.
+> 2. **Compare the stacked WER ↓ and MOS ↑ bands in panel `(b)`**: In the top band, the red dashed single-WER curve pushes WER down to `2.87%` (even below the green guarded curve's `4.36%`), looking deceptively victorious.
+> 3. **Track the vertical gold line `Step 9: Reward Hacking Onset`**: In the bottom band, red dashed blind MOS peaks briefly at `4.15` then reverses sharply down to **`3.27`** as drawl turns robotic, while the green Prosody+KL guardrail climbs monotonically to **`4.408`**—Goodhart's Law caught live.
+
+#### 🎧 Comparative Listening Pair 1: WER-Only Reward Hacking (Robotic Drawl) vs. Prosody+KL Guarded Natural Speech
+
+The table below provides two deterministic 16 kHz mono clips generated by [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py) (full diagnostics in [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)), sharing explicit export gain **`1.035713`** (**Listening safety note: keep headphone volume moderate before playback**):
+
+| Audio Clip Link (`16 kHz` Mono, Shared Gain `1.035713`) | Duration | RMS / Peak (dBFS) | Second-by-Second Listening Cues & Measured Acoustics |
+|---|---:|---|---|
+| [ch11_wer_reward_hacking_robotic.wav](../codes/chapters/ch11/audio/ch11_wer_reward_hacking_robotic.wav) | **`3.20 s`** | `-13.230` / `-2.714` | **Stretched `1.455×`** robotic drawl: four syllables spaced at `0.12 / 0.88 / 1.64 / 2.40 s` with exaggerated **`240.0 ms`** hard mechanical pauses and dead-flat `142 Hz` pitch ($f_0$ std just **`0.25 Hz`**) |
+| [ch11_prosody_kl_guarded_natural.wav](../codes/chapters/ch11/audio/ch11_prosody_kl_guarded_natural.wav) | **`2.20 s`** | `-12.876` / `-1.412` | Prosody+KL guarded natural speech: connected pacing at `0.10 / 0.56 / 1.06 / 1.54 s` (**`60.0 ms`** natural pauses) and expressive `122–222 Hz` intonation ($f_0$ std **`27.18 Hz`**) with crisp consonants |
 
 > **Step 5 (Falsifiable Failure Boundary)**: Running fixed $G \le 8$ GRPO on extreme-difficulty binary audio tasks ($p < 0.05$ or $p > 0.95$) freezes over two-thirds of rollout batches at exact zero gradient; optimizing frozen-ASR `1 - WER` alone without prosody guardrails and KL anchoring lowers proxy WER while degrading blind human MOS through robotic drawl.
 
@@ -429,18 +532,18 @@ In **Figure 56**, the left U-shaped trough shows nearly `100%` gradient efficien
 
 ### 11.4.2 Five-Step Derivation: GSPO Sequence-Level Importance Ratios & MoE Routing Stability
 
-When omni backbones scale from dense 7B models to sparse Mixture-of-Experts architectures (such as **Qwen3-Omni-30B-A3B**, 48 layers, 128 experts, Top-8 active), token-level GRPO hits a hidden numerical explosion: **expert-routing flip variance**. **Group Sequence Policy Optimization (GSPO, Zheng et al., `arXiv:2507.18071`)** solves this cleanly and powers Qwen3-Omni post-training.
+When omni backbones scale from dense 7B models to sparse Mixture-of-Experts architectures (such as **Qwen3-Omni-30B-A3B**, 48 layers, 128 experts, Top-8 active), token-level GRPO hits a hidden numerical explosion: **expert-routing flip variance**. **Group Sequence Policy Optimization (GSPO, Zheng et al., `arXiv:2507.18071`)** turns **Knob 3** of the Master Equation and powers Qwen3-Omni post-training.
 
 **Step 1 (Expert-Routing Intuition)**: Inside sparse MoE, a `0.01%` router weight tweak can flip boundary tokens from Expert A to Expert B, jolting single-token log-probabilities by `±1.5+` and launching token ratios $\rho_{j,t} = e^{\Delta \ln \pi}$ into the dozens.
 
-Across a 128-token reply, however, isolated positive and negative routing flips largely cancel out, leaving the sequence distribution close to $\pi_{\mathrm{old}}$. GSPO elevates importance sampling and clipping to the **length-normalized sequence geometric mean**, naturally averaging out per-token routing spikes.
+Across a 128-token reply, isolated positive and negative flips largely cancel out. By a quick Central Limit Theorem check, `10%` independent flips (`~12.8` steps) with std `1.15` have summed log-std $\sqrt{12.8} \times 1.15 \approx 4.11$; dividing by `128` via the geometric mean collapses per-step log-diff std down to **`4.11 / 128 ≈ 0.032`**! GSPO moves both importance ratios and clipping to this **length-normalized sequence geometric mean**.
 
 **Step 2 (Minimal Hand Example, matching `E11-13`)**: Take two 4-token replies whose old log-probabilities sit at `0`, with MoE routing-flip log-differences $\Delta\ln\pi_1 = (+1.20, -1.20, +0.0002, +0.0002)$ and $\Delta\ln\pi_2 = (-0.90, +0.90, -0.0002, -0.0002)$.
 
 - Under **token-level GRPO**: Reply 1's opening token ratio spikes to $\rho_{1,1} = e^{1.20} \approx 3.3201$, smashing past `1.2` clipping and skewing sequence gradients.
 - Under **sequence-level GSPO**: Reply 1's average log-difference is just $(1.20 - 1.20 + 0.0002 + 0.0002)/4 = +0.0001$, keeping its sequence ratio safely at $s_1 = e^{0.0001} \approx 1.0001$ inside the trust region.
 
-**Step 3 (Step-by-Step Derivation & Variance Compression Check)**: Define the length-normalized sequence importance ratio $s_j(\theta)$ and plug it directly into the sequence-clipped objective:
+**Step 3 (Step-by-Step Derivation & Why $\varepsilon_{\mathrm{GSPO}}$ Tightens by $10^3\times$)**: Define the length-normalized sequence importance ratio $s_j(\theta)$ and plug it directly into the sequence-clipped objective:
 
 $$
 \begin{aligned}
@@ -464,29 +567,58 @@ $$
 \tag{11-18}
 $$
 
-Whereas GRPO multiplies each token by its own wildly oscillating $\rho_{j,t}(\theta)$, GSPO shares one variance-compressed scalar weight $s_j(\theta)$ across the entire sequence—restoring sequence-level consistency without complex MoE routing-replay patches.
+Readers often ask: **why must $\varepsilon_{\mathrm{GSPO}}$ shrink three orders of magnitude from PPO/GRPO's `0.2` down to `3e-4–4e-4`?** Check two lines of math: on an $L = 500$-token audio reply, a tiny `+0.001` per-token log-shift already pushes joint sequence likelihood up by $e^{500 \times 0.001} = e^{0.5} = \mathbf{1.65\times}$ (`65%` drift).
 
-Because geometric averaging compresses $s_j(\theta)$ tightly around `1`, GSPO shrinks its clip band by three orders of magnitude relative to PPO/GRPO's `0.2`, typically setting **$\varepsilon_{\mathrm{GSPO}} \approx 3\times 10^{-4}\text{–}4\times 10^{-4}$** (asymptotic variance proof in Appendix C §21.1).
+Taking the 500th root makes $s_j = e^{0.001} = \mathbf{1.001}$ look deceptively tiny! Leaving $\varepsilon = 0.2$ on $s_j$ would permit joint sequence drift up to $e^{0.2 \times 500} = e^{100}$—disabling the trust region completely. Hence GSPO tightens $\varepsilon_{\mathrm{GSPO}}$ as $O(1/L)$ to the $10^{-4}$ scale (asymptotic variance proof in Appendix C §21.1).
 
 **Degenerate-limit & simulation check (`E11-13`)**: At sequence length $|y_j| = 1$, $s_j(\theta) \equiv \rho_{j,1}(\theta)$, recovering single-step GRPO identically.
 
-In `E11-13`'s independent sparse-MoE jitter benchmark ($G = 8$, length $L = 128$, `10%` tokens flipping independently with log-std `1.15`), GRPO token ratios show std **`0.9761`**, extreme spikes up to **`63.69`**, and `4.31%` clipped tokens.
+In `E11-13`'s independent sparse-MoE jitter benchmark ($G = 8$, length $L = 128$, `10%` tokens flipping independently with log-std `1.15`), GRPO token ratios show std **`0.9761`**, extreme spikes up to **`63.69`**, and `4.31%` clipped tokens. GSPO compresses sequence-ratio std **`32.8×`** down to **`0.029723`** and tames peak spikes to **`1.120405`**.
 
-By the Central Limit Theorem (Appendix C §21.1.5 Eq. `(21-12)`), averaging $L = 128$ independent log-ratio flips scales standard deviation as $O(1/\sqrt{L})$ toward `~0.032`: GSPO compresses sequence-ratio std by **`32.8×`** down to **`0.029723`** and tames peak spikes from `63.69` down to **`1.120405`**. Under such strong synthetic flips and tight $\varepsilon_{\mathrm{GSPO}} = 4\times 10^{-4}$, `55.94%` of sequences hit the sequence clip—capping each sequence coherently with one scalar trust-region factor instead of letting isolated `63.69×` token spikes corrupt intra-sequence gradients.
+Under tight $\varepsilon_{\mathrm{GSPO}} = 4\times 10^{-4}$, `55.94%` of sequences hit the sequence clip—capping each rollout coherently with one scalar trust-region factor instead of letting isolated `63.69×` token spikes shred intra-sequence gradients.
 
-> **Steps 4 & 5 (Falsifiable Failure Boundary)**: Running token-level GRPO on sparse MoE omni models without routing replay triggers routing-flip spikes, heavy spurious clipping, and divergence; conversely, leaving GSPO's clip bound at PPO's `0.2` instead of tightening to $10^{-4}$ disables trust-region protection and causes catastrophic off-policy drift.
+**Step 4 (Visual Guide & Listening Stability Contrast)**:
+
+![Figure 151 MoE audio RL stability comparing token-level GRPO routing spikes against sequence-level GSPO geometric-mean smoothing](../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png)
+
+> **Three-Step Figure Guide (Figure 151)**:
+>
+> 1. **Follow the MoE expert routing tracks atop panel `(a)`**: Old policy $\pi_{\mathrm{old}}$ routes 8 audio tokens to `[E2, E1, E2, E5, E1, E4, E2, E5]`. After one gradient step to $\pi_\theta$, only two boundary tokens switch experts—**`y3` (`E2 → E7`)** and **`y6` (`E4 → E7`)**.
+> 2. **Inspect the token-ratio bar chart below panel `(a)`**: Those two flips alone erupt into tall red spikes **`3.28!`** and **`3.22!`** far outside the dashed clip band `[1 - ε, 1 + ε]`, blowing up intra-sequence gradient variance.
+> 3. **Compare panel `(b)`'s GSPO smoothing**: Taking the sequence geometric mean $s(y) = (\prod_{t=1}^{|y|} r_t)^{1/|y|}$ flattens the faint red spikes into one uniform green band **`s(y) = 1.14`**, resting safely inside the illustrative `[0.8, 1.2]` band (tightened to $10^{-4}$ on long production sequences) so sparse MoE converges cleanly.
+
+#### 🎧 Comparative Listening Pair 2: Unguarded GRPO Routing Jitter / Cold-Temp Instability vs. GSPO Smoothly Aligned Speech
+
+Both 16 kHz mono clips below share explicit export gain **`0.737657`** (diagnostics in [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)), letting you hear how unguarded token-level instability manifests as pitch warble and stutter versus GSPO's smooth voice (**keep listening volume moderate**):
+
+| Audio Clip Link (`16 kHz` Mono, Shared Gain `0.737657`) | Duration | RMS / Peak (dBFS) | Second-by-Second Listening Cues & Measured Acoustics |
+|---|---:|---|---|
+| [ch11_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch11/audio/ch11_grpo_collapse_high_temp_jitter.wav) | `2.56 s` | `-15.964` / `-1.412` | Unguarded GRPO / DiffRO instability: frame-to-frame $f_0$ jump RMS surges to **`63.31 Hz`** (**`18.09×`** roughness inflation) with severe warble and rhythmic stutter glitches at **`0.86–1.06 s`** and **`1.62–1.82 s`** |
+| [ch11_gspo_aligned_smooth_speech.wav](../codes/chapters/ch11/audio/ch11_gspo_aligned_smooth_speech.wav) | `2.56 s` | `-15.789` / `-4.965` | Sequence-level GSPO + tuned DiffRO aligned speech: frame-to-frame $f_0$ delta RMS holds steady at **`3.50 Hz`** with smooth formants, zero warble, and zero stutter glitches |
+
+> **Step 5 (Falsifiable Failure Boundary)**: Running token-level GRPO on sparse MoE omni models without routing replay triggers routing-flip spikes, heavy spurious clipping, and divergence; conversely, leaving GSPO's clip bound at PPO's `0.2` instead of tightening to $10^{-4}$ disables trust-region protection and causes catastrophic off-policy drift.
 
 <a name="sec-11-4-3"></a>
 
 ### 11.4.3 Five-Step Derivation: DiffRO Straight-Through Gumbel-Softmax Token Optimization
 
-In neural-codec TTS (such as **CosyVoice 3**, `2505.17589`, `25 Hz` `6,561`-code FSQ), online RL faces two severe bottlenecks: every sampled token sequence must run slow flow matching and vocoding just to be scored by external Whisper, and discrete $\arg\max$ sampling blocks backpropagation, forcing high-variance black-box estimators. **Differentiable Reward Optimization (DiffRO, Gao et al., `arXiv:2507.05911`)** breaks both bottlenecks simultaneously.
+In neural-codec TTS (such as **CosyVoice 3**, `2505.17589`, `25 Hz` `6,561`-code FSQ), online RL faces two severe bottlenecks: every sampled token sequence must run slow flow matching and vocoding just to be scored by external Whisper, and discrete $\arg\max$ sampling blocks backpropagation, forcing high-variance black-box estimators. **Differentiable Reward Optimization (DiffRO, Gao et al., `arXiv:2507.05911`)** turns **Knob 6** of the Master Equation to break both bottlenecks at once.
 
-**Step 1 (Direct Gradient Highway Intuition)**: If our goal is adjusting the TTS LM's logits $\mathbf{z}_t$ over discrete speech tokens, why decode `24 kHz` waveforms only to re-encode them? DiffRO freezes a lightweight **Multi-Task Rewarder (MTR)** pre-trained directly in **discrete `25 Hz` token space** to score ASR, emotion (SER), audio quality (SQA), and speaker attributes—then backpropagates analytical MTR gradients straight into TTS weights via **Straight-Through Gumbel-Softmax**.
+**Step 1 (Direct Gradient Highway & Two Classic Math Tricks)**: If our goal is adjusting the TTS LM's logits $\mathbf{z}_t$ over discrete speech tokens, why decode `24 kHz` waveforms only to re-encode them? DiffRO pretrains and freezes a lightweight **Multi-Task Rewarder (MTR)** directly in **discrete `25 Hz` token space** to score ASR, emotion (SER), audio quality (SQA), and speaker attributes—then pushes gradients straight through discrete sampling via two accessible tricks:
 
-**Step 2 (Minimal Hand Example)**: Take a $V = 2$ vocabulary with logits $\mathbf{z} = (0.8, 0.2)$, Gumbel noise $\mathbf{g} = (0.4, 0.0)$, and temperature $T_g = 1.0$. Perturbed logits $(1.2, 0.2)$ give soft distribution $\tilde{\mathbf{y}} = \operatorname{softmax}(1.2, 0.2) \approx (0.7311, 0.2689)$.
+1. **The Gumbel-Max Trick (why double logs $g = -\ln(-\ln u)$?)**: Transforming uniform noise $u_v \sim \mathcal{U}(0, 1)$ into Gumbel noise $g_v = -\ln(-\ln u_v)$ and taking $\arg\max_v(z_v + g_v)$ picks class $v$ with exact probability $\operatorname{softmax}(\mathbf{z})_v$. Replacing hard $\arg\max$ with temperature-$T_g$ $\operatorname{softmax}$ turns non-differentiable roulette sampling into a smooth differentiable map.
+2. **Straight-Through (ST) Forward/Backward Split**: Writing $\hat{\mathbf{y}}^{\mathrm{ST}} = \mathbf{y}_{\mathrm{hard}} + \tilde{\mathbf{y}} - \operatorname{sg}(\tilde{\mathbf{y}})$ makes $\tilde{\mathbf{y}} - \tilde{\mathbf{y}} = \mathbf{0}$ **in the forward pass** (emitting exact hard one-hot $\mathbf{y}_{\mathrm{hard}}$ matching frozen MTR's discrete input domain), while **in the backward pass** $\nabla \mathbf{y}_{\mathrm{hard}} = \mathbf{0}$ and $\nabla \operatorname{sg}(\tilde{\mathbf{y}}) = \mathbf{0}$ so gradients glide straight through $\nabla \tilde{\mathbf{y}}$!
 
-The forward pass emits hard one-hot $\hat{\mathbf{y}}^{\mathrm{ST}} = (1, 0)$ matching MTR's discrete input domain, while the backward pass flows exact gradients to $(z_1, z_2)$ through the soft Jacobian $\frac{1}{T_g}\tilde{y}_v(\delta_{vk} - \tilde{y}_k)$.
+**Step 2 (Minimal 2-Token Hand Example Including Backprop)**: Take a $V = 2$ vocabulary with logits $\mathbf{z} = (0.8, 0.2)$, Gumbel noise $\mathbf{g} = (0.4, 0.0)$, and $T_g = 1.0$. Perturbed logits $(1.2, 0.2)$ yield soft probabilities $\tilde{\mathbf{y}} = \operatorname{softmax}(1.2, 0.2) \approx (0.7311, 0.2689)$ and hard forward one-hot $\hat{\mathbf{y}}^{\mathrm{ST}} = (1, 0)$.
+
+Suppose frozen MTR returns downstream loss gradients $\partial \mathcal{L}_{\mathrm{MTR}} / \partial \tilde{\mathbf{y}} = (0.2, 1.0)$ (token 1 has lower WER loss). Computing the soft weighted mean $\bar{g} = 0.7311 \times 0.2 + 0.2689 \times 1.0 = 0.4152$ and plugging into Eq. `(11-20)` gives:
+
+$$
+\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_1} = 0.7311 \times (0.2 - 0.4152) = \mathbf{-0.1573}, \qquad
+\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_2} = 0.2689 \times (1.0 - 0.4152) = \mathbf{+0.1573}
+$$
+
+Gradient descent subtracts the negative gradient ($z_1 \leftarrow z_1 + 0.1573\eta$), automatically boosting superior token 1 and suppressing inferior token 2 through one transparent analytical chain.
 
 **Step 3 (Step-by-Step Derivation & Temperature Bias–Variance Trade-Off)**: From step-$t$ logits $\mathbf{z}_t \in \mathbb{R}^{V}$ and i.i.d. Gumbel draws $g_{t,v} = -\ln(-\ln u_{t,v})$ ($u_{t,v} \sim \mathcal{U}(0, 1)$), temperature $T_g > 0$ defines soft relaxation $\tilde{\mathbf{y}}_t \in \Delta^{V-1}$ and straight-through estimator $\hat{\mathbf{y}}_t^{\mathrm{ST}}$:
 
@@ -529,11 +661,25 @@ Experiment `E11-14` enumerates the exact discrete expected gradient on a 6-token
 | `2.0` | `0.01171` (`44.20×`) | `0.08699` (`5.95×`) | `0.37528` | `0.9558` |
 | `4.0` (too hot, high bias) | `0.00089` (`583.95×`) | `0.01654` (`31.28×`) | `0.46020` | `0.9422` |
 
-**Step 4 (Visual Guide)**:
+**Step 4 (Paired Visual Guide — Temperature Trade-Off Figure 57 + Skip-Vocoder Speedup Figure 57b)**:
 
 ![Figure 57 DiffRO straight-through Gumbel-Softmax temperature sweep comparing gradient bias, variance reduction, and REINFORCE](../figures_en/fig57_ch11_diffro_gumbel_temp.png)
 
-In **Figure 57**, steep variance decay on the left log axis intersects monotonically rising bias near $T_g \approx 1.0$. Crucially, the **`5.11×`** reduction at $T_g = 1.0$ belongs to the **pure soft branch** (`0.10128` vs. `0.51733`), whereas hard-forward **ST** adds discrete evaluation variance—sitting worse than REINFORCE at $T_g = 0.5$ (`0.38×`) before beating REINFORCE by **`1.31×`** at $T_g = 1.0$ (`5.95×` at $T_g = 2.0$), all while keeping `>0.97` cosine alignment and skipping vocoding.
+> **Three-Step Figure Guide (Figure 57)**:
+>
+> 1. **Spot the scissors crossing in panel `(a)`**: Left-axis variance curves (solid blue Soft, dashed green ST) plunge rapidly as $T_g$ rises, while right-axis brown ST $L_2$ bias climbs monotonically; at ultra-low `T_g = 0.1`, ST variance exceeds the red dashed REINFORCE baseline by **`23×`** (`12.08 / 0.517`).
+> 2. **Check the variance-reduction ratio in panel `(b)`**: Red dashed `1.0×` marks equal variance to REINFORCE, and the pale red region below is worse than black-box policy gradients. Both curves cross safely above `1.0×` only past the `T_g ∈ [0.5, 1.0]` operating band.
+> 3. **Lock onto the `T_g = 1.0` sweet spot**: Pure Soft achieves **`5.11×`** variance reduction, whereas hard-forward ST achieves **`1.31×`** reduction while holding **`cos = 0.971`** directional alignment (never misattribute Soft's `5.11×` to ST; verify live in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)).
+
+Next, **Figure 57b** illustrates the end-to-end engineering payoff of skipping waveform vocoding and backpropagating directly in `25 Hz` discrete token space—winning on both perceptual quality and step latency:
+
+![Figure 57b DiffRO skipping vocoder backpropagation in 25 Hz token space for WER and prosody gains plus 17.5x faster backward steps](../figures_en/fig57b_ch11_diffro_skip_vocoder.png)
+
+> **Three-Step Figure Guide (Figure 57b)**:
+>
+> 1. **Compare dual quality bars in panel `(a)`**: Red bars (left axis, synthesized WER ↓) drop from SFT Baseline **`2.42%`** through Offline DPO (`1.88%`) and Wave REINFORCE (`1.62%`) down to DiffRO **`1.38%`**, while hatched green bars (right axis, emotion/prosody match ↑) jump from **`68.5%`** to **`84.6%`**.
+> 2. **Check horizontal backward-step times in panel `(b)`**: Waveform REINFORCE must run full vocoder decoding and external ASR every step, costing **`420 ms / step`**. DiffRO backpropagates straight through lightweight frozen MTR at `25 Hz`, slashing step time to **`24 ms / step`**—a **`17.5×` speedup**!
+> 3. **Benchmark against the bottom SFT bar (`18 ms`)**: DiffRO's per-step alignment cost approaches plain supervised fine-tuning (and even beats dual-forward Offline DPO at `36 ms`), breaking speech RL's throughput wall.
 
 > **Step 5 (Falsifiable Failure Boundary)**: Initializing DiffRO at ultra-low temperature ($T_g \le 0.1$) without annealing or gradient clipping sends backward variance past REINFORCE into divergence; furthermore, if frozen MTR lacks coverage of new speakers or languages, TTS policies learn adversarial token patterns that fool MTR while creating metallic vocoder artifacts.
 
@@ -541,28 +687,38 @@ In **Figure 57**, steep variance decay on the left log axis intersects monotonic
 
 ### 11.4.4 2025–2026 Policy Upgrades (`DAPO` / `Dr. GRPO` / `SAPO` / `CISPO`) & Continuous Flow-Matching RL
 
-Building atop GRPO and GSPO, 2025–2026 post-training advanced along two complementary fronts: **eliminating structural biases in group-relative policy gradients** and **extending online RL to continuous flow-matching and few-step distilled TTS generators**.
+Building atop GRPO and GSPO, 2025–2026 post-training advanced along two fronts: **single-knob surgical upgrades to GRPO Eq. `(11-14)`** and **online RL for continuous flow-matching and few-step distilled speech generators**.
 
-**1. Four GRPO-Family Policy Upgrades (`DAPO` / `Dr. GRPO` / `SAPO` / `CISPO`)**
+**1. Equation-Diff Table for Four GRPO-Family Upgrades (`DAPO` / `Dr. GRPO` / `SAPO` / `CISPO`)**
 
-1. **DAPO (Yu et al., `arXiv:2503.14476`)**: Fixes entropy collapse and zero-variance tie waste via four coordinated upgrades—**Clip-Higher** sets an asymmetric upper clip ($\varepsilon_{\mathrm{high}} > \varepsilon_{\mathrm{low}}$, e.g., `0.28` vs. `0.20`) to encourage rare reasoning tokens; **dynamic sampling** drops zero-std all-tie groups online; **token-level loss aggregation** normalizes across global valid tokens rather than $1/|y_j|$; and soft overlong penalties curb runaway rollouts.
-2. **Dr. GRPO (Liu et al., `arXiv:2503.20783`)**: Exposes two subtle GRPO biases: $1/|y_j|$ length normalization rewards verbose wrong answers, while dividing by $\sigma_R$ magnifies noise on near-constant extreme-difficulty groups. Dr. GRPO removes both divisors, applying fixed-length normalization and centered advantages $A_j^{\mathrm{Dr}} = r_j - \mu_R$.
-3. **SAPO (Gao et al., `arXiv:2511.20347`)**: Replaces hard ratio clipping with temperature-controlled smooth soft gating, attenuating outlier MoE routing ratios continuously without zero-gradient dead zones.
-4. **CISPO (MiniMax-M1, `arXiv:2506.13585`)**: Clips only the stop-gradient importance weight $\hat{\rho}_{j,t} = \operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h))$ rather than the surrogate objective, keeping non-zero gradients alive on rare self-correction and tool-calling tokens.
+Rather than memorizing four acronyms, read the **equation-diff table** below showing the exact algebraic term each method modifies in Eq. `(11-14)`:
+
+| Algorithm & Source | Exact Change Relative to GRPO Eq. `(11-14)` | Audio RL Pathology Cured | Concrete Numerical Effect |
+|---|---|---|---|
+| **DAPO** (`2503.14476`) | Asymmetric clip $[1-\varepsilon_l, 1+\varepsilon_h]$ (`0.20 / 0.28`) + drop $\sigma_R = 0$ groups + global token mean | Entropy collapse, zero-grad ties, long-wrong penalty dilution | Gives rare acoustic reasoning tokens `40%` wider upward room |
+| **Dr. GRPO** (`2503.20783`) | Replace $1/\lvert y_j\rvert$ with fixed $L_{\max}$; drop $1/\sigma_R$ for centered $A_j = r_j - \mu_R$ | Verbose wrong answers diluting penalties; tiny-std noise spikes | Eliminates length cheating and extreme-prompt gradient spikes |
+| **SAPO** (`2511.20347`) | Replace hard $\operatorname{clip}(\cdot)$ with smooth temperature soft gate $g_\tau(\rho_{j,t})$ | Hard-clipping dead zones from sparse MoE ratio jitter | Attenuates outlier ratios smoothly without abrupt zeroing |
+| **CISPO** (`2506.13585`) | Use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$ | PPO/GRPO clipping killing gradients on rare reflection/tool tokens | Caps ratio weight while keeping $\nabla \ln\pi_\theta$ non-zero |
+
+Notice the crisp contrast in the bottom row (**CISPO** vs. GRPO): in vanilla GRPO, once a rare self-correction or tool-calling token exceeds $1 + \varepsilon$, the clipped surrogate becomes constant $(1+\varepsilon)\hat{A}_j$ with **exact zero derivative**; CISPO clips and stop-gradients only the multiplicative weight while retaining $\ln\pi_\theta$ outside, keeping gradients bounded yet alive.
 
 **2. Online RL for Continuous Flow-Matching & Few-Step Distilled TTS**
 
-Modern TTS (Chapter 6) and SFX generators (Chapter 8) rely on continuous Optimal-Transport Flow Matching (OT-CFM / Rectified Flow). Deterministic ODE trajectories lack analytical per-step transition likelihoods, blocking naive GRPO. Three milestones closed this gap:
+Modern TTS (Chapter 6) and SFX generators (Chapter 8) rely on continuous Optimal-Transport Flow Matching (OT-CFM / Rectified Flow). Readers often ask: **why cannot we run GRPO directly on a flow-matching TTS model?**
 
-- **Flow-GRPO (Liu et al., `arXiv:2505.05470`) & DanceGRPO (Xue et al., `arXiv:2505.07818`)**: Reformulate deterministic flow ODEs into marginally equivalent reverse-time SDEs, yielding closed-form Gaussian transition densities $\pi_\theta(\mathbf{x}_{t-\Delta t}\mid \mathbf{x}_t, c)$ and exact per-step log-likelihoods:
+The obstacle is physical: standard flow-matching inference integrates a **deterministic ODE**—given initial noise $\mathbf{x}_1$, the next state $\mathbf{x}_{t-\Delta t}$ is a zero-width Dirac $\delta$ spike with no stochastic exploration and no finite step log-likelihood $\ln \pi_\theta(\mathbf{x}_{t-\Delta t} \mid \mathbf{x}_t)$. Three 2025 milestones broke this barrier:
+
+- **Flow-GRPO (Liu et al., `arXiv:2505.05470`) & DanceGRPO (Xue et al., `arXiv:2505.07818`)**: Rewrite the deterministic flow ODE into a marginally equivalent reverse-time SDE by injecting tiny Gaussian exploration noise $\sigma_t d\bar{\mathbf{w}}_t$ at each step:
 
 $$
 d\mathbf{x}_t = \left[\mathbf{v}_\theta(\mathbf{x}_t, t) - \frac{\sigma_t^2}{2}\,\nabla_{\mathbf{x}_t}\ln p_t(\mathbf{x}_t)\right]dt + \sigma_t\, d\bar{\mathbf{w}}_t
 $$
 
-This unlocks online group-relative RL directly on continuous acoustic velocity fields (matching `F5R-TTS` `arXiv:2504.02407`), optimizing `1 - WER`, speaker similarity, and audio aesthetics end to end.
+Here $\nabla_{\mathbf{x}_t}\ln p_t$ maps linearly from the velocity field $\mathbf{v}_\theta$, turning every discrete step $\mathbf{x}_t \to \mathbf{x}_{t-\Delta t}$ into a closed-form Gaussian $\mathcal{N}(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \Delta t\,\mathbf{I})$.
 
-- **DMOSpeech (Li et al., `arXiv:2410.11097`) & DMOSpeech 2 (Li et al., `arXiv:2507.14988`)**: Pair DMD2 distribution-matching distillation with direct perceptual metric optimization, compressing diffusion TTS to **`2–4` steps** while adding online RL over duration predictors to surpass teacher naturalness and intelligibility.
+Its log-likelihood reduces to a simple squared error $-\frac{\|\mathbf{x}_{t-\Delta t} - \boldsymbol{\mu}_\theta\|^2}{2\sigma_t^2 \Delta t} + \text{const}$—letting GRPO (and `F5R-TTS`, `arXiv:2504.02407`) optimize `1 - WER`, speaker similarity, and audio aesthetics directly through continuous flow velocity fields.
+
+- **DMOSpeech (Li et al., `arXiv:2410.11097`) & DMOSpeech 2 (Li et al., `arXiv:2507.14988`)**: Pair DMD2 distribution-matching distillation (compressing multi-step diffusion teachers into few-step students via two-sided score matching) with direct perceptual metric optimization, reaching **`2–4` steps** while adding online RL over duration predictors to surpass teacher naturalness and intelligibility.
 
 <a name="sec-11-4-5"></a>
 
@@ -605,9 +761,15 @@ Chapter 9 framed full-duplex turn-taking via five-state dynamics. Full-duplex RL
 
 **Step 1 (Surgical-Mask Intuition)**: Over 90% of a five-minute conversation consists of steady semantic exposition. Interactive polish is determined almost entirely inside brief **Dynamics-Critical Windows $W_i$**—turn boundaries, backchannel slots, and milliseconds following user barge-in. DuplexPO activates RL gradients exclusively inside $W_i$, zeroing gradients on every semantic token outside $W_i$ under reference KL anchoring.
 
-**Step 2 (Minimal Hand Example, matching `E11-15`)**: Suppose an interruption window $W_i$ spans steps `2, 3, 4` of a 10-token reply (leaving 7 plain semantic steps outside), with $G = 4$ rollouts and active event flags $(m_{\mathrm{on}}, m_{\mathrm{bc}}, m_{\mathrm{off}}) = (1, 0, 1)$.
+**Step 2 (Minimal Hand Example, matching `E11-15`)**: Suppose an interruption window $W_i$ spans steps `2, 3, 4` of a 10-token reply (leaving 7 plain semantic steps outside), with $G = 4$ rollouts and active event gates $(m_{\mathrm{on}}, m_{\mathrm{bc}}, m_{\mathrm{off}}) = (1, 0, 1)$.
 
-Onset errors are `0, 1, 3, 6` frames, stop-tail leaks `0, 1, 4, 8` frames, and chatter penalties `0, 0, 1, 2`. Under illustrative weights `(1.0, 0.8, 0.5, 0.25)` and $k_{\mathrm{on}}=0.35$, FCDR scores evaluate to `+1.0000`, `+0.2047`, `-1.9001`, `-4.3775`, giving clipped group advantages `[+1.0881, +0.7066, -0.3031, -1.4916]`, while gradients on all 7 outside semantic tokens equal exact `0.0`.
+In the illustrative structure, onset reward is $R_{\mathrm{on}} = e^{-0.35|e|}$, tail penalty $R_{\mathrm{off}} = -n_{\mathrm{tail}}$, and chatter penalty $R_{\mathrm{reg}} = -c$, with weights `(1.0, 0.8, 0.5, 0.25)`. Across four rollouts with onset errors `[0, 1, 3, 6]`, stop-tail leaks `[0, 1, 4, 8]`, and chatter counts `[0, 0, 1, 2]`, Rollout 2 ($e = 1, n_{\mathrm{tail}} = 1, c = 0$) evaluates to:
+
+$$
+R_{\mathrm{FCD}}^{(i, 2)} = 1.0 \times e^{-0.35 \times 1} - 0.5 \times 1 - 0.25 \times 0 = 0.7047 - 0.5000 = \mathbf{+0.2047}
+$$
+
+Evaluating all four rollouts yields FCDR scores `[+1.0000, +0.2047, -1.9001, -4.3775]` and clipped advantages `[+1.0881, +0.7066, -0.3031, -1.4916]`, while gradients on all 7 outside semantic tokens equal exact **`0.0`**.
 
 **Step 3 (Step-by-Step Derivation & Decoupling Check)**: Inside $W_i$, the **Factorized Conversational Dynamics Reward (FCDR)** decomposes rollout $k$'s temporal credit into four orthogonal terms:
 
@@ -645,9 +807,13 @@ In `arXiv:2607.07148`, DuplexPO boosts interruption yielding on Fisher and Full-
 
 **Step 4 (Visual Guide)**:
 
-![Figure 58 Pareto frontier of interruption yielding vs. semantic reasoning retention under DuplexPO critical-window FCDR optimization](../figures_en/fig58_ch11_duplexpo_fcdr_pareto.png)
+![Figure 58 Pareto frontier of interruption yielding vs. semantic reasoning retention under DuplexPO critical-window FCDR optimization and key-window gradient masking](../figures_en/fig58_ch11_duplexpo_fcdr_pareto.png)
 
-In **Figure 58**, naive global RL slides downward-right into a zero-sum IQ-versus-speed trap, whereas DuplexPO drives almost horizontally straight onto the upper-right Pareto frontier.
+> **Three-Step Figure Guide (Figure 58)**:
+>
+> 1. **Follow the speed-vs-IQ split in panel `(a)`**: Starting from the same SFT checkpoint (`76.0%` yield; labeled `78.4%` reasoning on the plot, `78.5%` in the `E11-15` kernel), red dashed naive global RL slides downward-right—reaching `97.1%` yield at a **`-9.3 pp`** reasoning loss (`-9.4 pp` vs. `78.5%`). Green solid **DuplexPO** marches almost horizontally to the upper-right Pareto corner (**`99.4%`** yield, **`78.1%`** reasoning).
+> 2. **Inspect the timeline surgery in panel `(b)`**: Across a `4.8 s` (60-frame, `12.5 Hz`) dialogue, the pale red global-RL backdrop perturbs every single frame with timing gradients—eroding regular reply prose.
+> 3. **Focus on the dark green pulse at `t = 2.56 s`**: Right where the user barges in, DuplexPO sets the gradient mask to `1.0` exclusively inside the **8-frame (`640 ms`) key window $W_i$**, holding every regular body token at exact **`0.0`** to decouple *when to speak* from *what to say*.
 
 > **Step 5 (Falsifiable Failure Boundary)**: If automated window localization misaligns $W_i$ by over `300 ms`—missing genuine interruption onset frames or pulling long prose passages inside $W_i$—DuplexPO degrades into zero-signal updates or reproduces global RL's semantic decline.
 
@@ -675,6 +841,13 @@ MGRD cycles through four iterative steps: cold-start SFT, rollout sampling with 
 
 Step-Audio-R1 ablations also prove that strict `<think>...</think>` formatting reward $r_{\mathrm{fmt}}$ is mandatory to prevent reasoning-length collapse across rounds. Primary-source boundary: exact $\lambda_g$ and outer iteration count $M$ are `[not disclosed in paper]`.
 
+To make the contrast between audio-blind **Surrogate Text Thinking (STT)** and genuine **Acoustic-Anchored Thinking (ATT)** concrete, consider a sarcastic recording where the speaker drawls *"Great!"* over a brief scoff and distant siren:
+
+- **Text-Shortcut Trace (STT, rejected by MGRD)**: `<think>The transcript says "Great!", which lexically expresses positive praise, so the sentiment is positive...</think>`—even if it guesses the multiple-choice answer by luck, it never listened to the audio.
+- **Acoustic-Anchored Trace (ATT, passed by MGRD)**: `<think>Between 0.8 and 1.4 s, the vowel in "Great" drops abnormally in pitch and stretches into a drawl followed by a short scoff, clashing with the literal words—true intent is sarcastic.</think>`
+
+How is acoustic grounding $r_{\mathrm{ground}}(y_{\mathrm{think}, j}, \mathbf{X}_a)$ scored automatically? Two complementary checks work together: an acoustic evidence verifier checks whether cited timestamps, pitch shifts, pauses, or sound events match measured waveform cues; and a **counterfactual audio-masking test** blanks out $\mathbf{X}_a$ leaving only text—if the trace still reaches the same conclusion effortlessly, it relied on a text shortcut rather than physical sound.
+
 Experiment `E11-16` compares both methods across 8 rollouts (3 genuinely grounded correct traces, 2 lucky ungrounded text-surrogate guesses, and 3 wrong traces):
 
 - **Naive accuracy-only GRPO**: Retains all 5 correct traces (mean grounding only `0.5900`) and hands the 2 ungrounded shortcuts an identical **`+0.7746`** positive advantage.
@@ -682,7 +855,11 @@ Experiment `E11-16` compares both methods across 8 rollouts (3 genuinely grounde
 
 ![Figure 124 Conceptual comparison of DuplexPO critical-window masking and MGRD acoustic-grounding rejection filtering](../figures_en/fig124_concept_duplexpo_mgrd_windows.png)
 
-**Figure 124** highlights their shared mathematical core: DuplexPO applies surgical masking along the **time axis**, while MGRD applies grounding gates along the **sample trajectory axis**. Both prove one unifying law of audio RL—**credit assignment must align with physical acoustic causality, or coarse global scalars inevitably breed cross-modal shortcuts or forgetting**.
+> **Three-Step Figure Guide (Figure 124)**:
+>
+> 1. **Read panel `(a)`'s temporal surgery (DuplexPO)**: Three tracks align `User Ch`, `System Ch`, and `FCDR Mask`. Only inside the dashed barge-in box—where the user interrupts and the system must emit `Yield <sil>`—does the mask flip to `m_t = 1 (update)`; surrounding semantic replies remain locked at `m_t = 0` for zero knowledge regression.
+> 2. **Read panel `(b)`'s trajectory filter (MGRD)**: On the sarcastic `"Great"` clip with siren and prosodic stress, red dashed Path A (text shortcut STT) is discarded outright, while green Path B (acoustic-anchored ATT citing drawl and scoff) passes into self-distillation and RLVR.
+> 3. **Synthesize their shared law**: DuplexPO isolates gradient noise along the **time axis**, while MGRD prunes spurious shortcuts along the **trajectory axis**—audio RL succeeds only when credit assignment locks onto physical acoustic causality.
 
 <a name="sec-11-5-3"></a>
 
@@ -702,6 +879,15 @@ Frontier 2026 pipelines escaped this trap by pivoting toward **Post-RLVR Rubric 
 2. **Task-Tailored RLHF + Verifiable Multi-Token Prediction (`StepAudio 2.5`)**: **StepAudio 2.5** (Lin et al., `arXiv:2605.23463`) routes objectives dynamically inside one unified ASR, TTS, and live-dialogue backbone—preserving verifiable accuracy and multi-token constraints on transcription while letting Audio RLHF sculpt natural conversational cadence.
 3. **The 2026 Audio Post-Training Triad**: Production stacks now combine three specialized engines—**RLVR (`DAPO` / `GSPO` / `MGRD`)** for objective localization, reasoning, and tool accuracy; **Rubric Generative-RM Audio RLHF** for prosody, empathy, and multi-turn naturalness; and **`DiffRO` / `Flow-GRPO` / `DMOSpeech 2`** for direct acoustic token and flow fidelity.
 
+What does a practical **Spoken Rubric** look like? Below is a four-axis scorecard for an anxious user saying *"I have an exam tomorrow and I'm too stressed to sleep,"* scored clause by clause by a generative judge:
+
+| Spoken Rubric Axis | High-Score Behavior (Reward `+1`) | "Answering-Machine" Failure (Penalty `-1`) |
+|---|---|---|
+| **1. Acoustic Empathy & Pacing** | Slightly slower, warm tone opening with genuine emotional reassurance | Cold newscaster cadence racing through a textbook stress checklist |
+| **2. Spoken Conciseness** | Fits within `20–25 s` using natural short breath-phrased sentences | Recites "First, second, third..." for ninety uninterrupted seconds |
+| **3. Actionable Micro-Step** | Offers 1–2 immediate actions (box breathing or locking key notes) | Generic platitudes or off-topic factual trivia |
+| **4. Zero Text / Robotic Artifacts** | No vocalized Markdown symbols and no mechanical catchphrase loops | Reads asterisks/colons aloud or lapses into robotic syllable drawl |
+
 <a name="sec-11-5-4"></a>
 
 ### 11.5.4 MoE Expert Parallelism (EP), DeepSpeed ZeRO-2/3 Audio-Head Boundaries & VRAM Budgets
@@ -709,7 +895,18 @@ Frontier 2026 pipelines escaped this trap by pivoting toward **Post-RLVR Rubric 
 Deploying these algorithms on multi-GPU clusters requires accounting for four systems realities driven by **audio sequence inflation** and **heterogeneous multimodal heads**:
 
 1. **Frame rate sets the long-context VRAM floor**: Compared to `~3.5 tok/s` text, raw `50 Hz` encoders emit `30,000` tokens per 10 minutes; `25 Hz` (CosyVoice / Step-Audio) emits `15,000`; `12.5 Hz` (Mimi / GLM-4-Voice / Kimi-Audio / Qwen3-Omni AuT) compresses to `7,500`; `6.25 Hz` patching (MiMo-Audio) drops to `3,750`. Long-window jobs require FlashAttention `varlen` packing plus activation checkpointing.
-2. **BF16 stability & mixed-precision AdamW VRAM math**: Deep Conformers, log-Mel normalization, Gumbel-Softmax, and Schulman KL exponentials overflow FP16 scaling into NaNs readily, making **`bfloat16`** compute with **`fp32`** optimizer states the industry standard. Given total parameters $N$, data parallelism $P_{\mathrm{DP}}$, expert parallelism $P_{\mathrm{EP}}$, and expert share $f_{\mathrm{exp}}$, local parameter count is $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$. At `16 bytes/param` (`2 B` BF16 weights + `2 B` grads + `12 B` FP32 AdamW), static VRAM across ZeRO stages $z \in \{0, 1, 2, 3\}$ and checkpointed activation VRAM approximate:
+2. **BF16 stability & mixed-precision AdamW VRAM breakdown**: Deep Conformers, log-Mel normalization, Gumbel-Softmax, and Schulman KL exponentials overflow FP16 scaling into NaNs readily, making **`bfloat16`** compute with **`fp32`** optimizer states the industry standard. Where do the **`16 bytes/param`** come from, and what does each ZeRO stage shard? Breaking down the ledger makes it unmistakable:
+
+| Stored State | Precision & Bytes/Param | ZeRO-0 (None) | ZeRO-1 (Opt) | ZeRO-2 (Opt+Grad) | ZeRO-3 (All) |
+|---|---:|---|---|---|---|
+| **Forward Weights** | BF16 · **`2 B`** | Full | Full | Full | Sharded $1/P_{\mathrm{DP}}$ |
+| **Backward Gradients** | BF16 · **`2 B`** | Full | Full | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ |
+| **FP32 Master + Adam $m, v$** | FP32 · `4+4+4 = 12 B` | Full | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ | Sharded $1/P_{\mathrm{DP}}$ |
+| **Per-Param GPU Total** | **`16 B` total** | `16` | `4 + 12/P` | `2 + 14/P` | `16/P` |
+
+Given total parameters $N$, data parallelism $P_{\mathrm{DP}}$, expert parallelism $P_{\mathrm{EP}}$, and expert share $f_{\mathrm{exp}}$, local parameter count is $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$.
+
+In checkpointed activation Eq. `(11-24)`, **$2 L_{\mathrm{lyr}}$** stores one BF16 input boundary tensor per layer (`2 B × L`), while **`34`** approximates the transient peak bytes needed to recompute one Transformer block's attention, FFN, and norm activations during backprop (see Chapter 12 and Megatron activation accounting):
 
 $$
 M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
@@ -735,7 +932,7 @@ Experiment `E11-17` audits per-GPU VRAM at `S=8192` with activation checkpointin
 | 30B-A3B MoE (48L, `88%` experts) 8×GPU `EP=4` + `DP=2` ZeRO-2 | `87.53 GiB` | Simplified $P_{\mathrm{DP}}=2$ sharding; sharding non-experts across all 8 GPUs saves `~17.6 GiB` |
 
 3. **DeepSpeed ZeRO-2 vs. ZeRO-3 Audio-Head Compatibility & Megatron EP**: Official `ms-swift` recipes for Qwen2.5/3-Omni expose one sharp systems boundary: under **DeepSpeed ZeRO-3** full parameter sharding, conditional branching or dynamic Talker execution can trigger cross-rank all-gather deadlocks or gradient mismatches. Thinker-only training under ZeRO-3 or Megatron-Core therefore mandates `ENABLE_AUDIO_OUTPUT=0`; joint Thinker+Talker tuning should default to **DeepSpeed ZeRO-2** or Megatron-Core with expert parallelism `EP`, grouped GEMM, and sequence parallelism.
-4. **Differential Cross-Modal Learning Rates & Global Grad-Norm Clipping**: Fresh audio projectors tolerate far larger steps than sensitive pre-trained LLM weights. In experiment `E11-18` (initial loss `47.6250`), applying one projector-sized LR globally without clipping diverges violently (max LLM step `3.24e+44`). Splitting component LRs (e.g., MiMo-Audio `2e-4` projector vs. `3e-5` LLM) plus global norm clipping (7 clip events, max LLM step `0.0367`) converges smoothly to **`0.0003`** within 40 steps.
+4. **Differential Cross-Modal Learning Rates & Global Grad-Norm Clipping**: Why cannot every module share one learning rate? Picture loss curvature (Hessian $H$): a freshly initialized audio projector sits in a **wide shallow bowl** ($H = 4$) needing large steps, whereas a trillion-token pretrained LLM sits inside a **steep narrow canyon** ($H = 180$) whose stability ceiling is $\eta < 2 / H = 0.011$—any larger step vaults across the canyon wall and diverges exponentially! In `E11-18` (initial loss `47.6250`), a uniform `0.08` LR sends max LLM step to `3.24e+44`, whereas differential LRs (e.g., MiMo-Audio `2e-4` projector vs. `3e-5` LLM) plus global norm clipping (7 clip events, max LLM step `0.0367`) converge smoothly to **`0.0003`** in 40 steps.
 
 The table below maps major 2025–2026 open audio/omni training stacks; full multi-GPU YAML recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md), and the 500-clip bilingual `ms-swift` LoRA capstone lives in [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md):
 
@@ -789,29 +986,46 @@ Before launching multimodal SFT, preference optimization, or audio RL at cluster
 
 ### 11.6.3 18 Zero-GPU Hands-On Exercises (`E11-01` – `E11-18`)
 
-Run the command below from the repository root to deterministically reproduce all 18 experiments in **`~0.19 s`** on a standard laptop CPU. Pure-NumPy kernels reside in [`data_curriculum_mixer.py`](../codes/chapters/ch11/core/data_curriculum_mixer.py) and [`grpo_dpo_diffro_toy.py`](../codes/chapters/ch11/core/grpo_dpo_diffro_toy.py), driven by [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py):
+Run the command below from the repository root to deterministically reproduce all 18 experiments in **`~0.19 s`** on a standard laptop CPU. Pure-NumPy kernels reside in [`data_curriculum_mixer.py`](../codes/chapters/ch11/core/data_curriculum_mixer.py) and [`grpo_dpo_diffro_toy.py`](../codes/chapters/ch11/core/grpo_dpo_diffro_toy.py), driven by [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py); pair with interactive **[Browser Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** and listening diagnostics in [`ch11/audio/MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json):
 
 ```bash
 .venv/bin/python -m codes.chapters.ch11.chapter11_experiments
 ```
 
-All 18 exercises mirror the chapter's dual-track structure and are grouped into two difficulty tiers:
+All 18 exercises follow a **T1–T4 four-tier roadmap** aligned 1:1 with the chapter's dual-track structure:
 
-| Exercise Tier | IDs | Prerequisite & Scope |
-|---|---|---|
-| **Core & Foundational Exercises** | `E11-01`–`E11-14` | Covers temperature mixing, anti-forgetting defenses, Emilia data curation, `varlen` packing, offline preference optimization, and online/differentiable audio RL (§11.1–§11.4) |
-| **★ Advanced & Frontier Exercises** | `E11-15`–`E11-18` | Pairs with `[★★ Advanced]` §11.5: DuplexPO critical-window decoupling, MGRD acoustic-grounded filtering, distributed MoE VRAM budgets, and cross-modal gradient balancing |
+| Exercise Tier | Exercise IDs | Chapter Section | Target Skills & Prerequisites |
+|---|---|---|---|
+| **T1 Warm-Up** | `E11-01`–`E11-05` | §11.1, §11.2.1 | Master temperature mixing, text-replay dynamics, five anti-forgetting defenses & Emilia curation funnel |
+| **T2 Hand Math** | `E11-06`–`E11-10` | §11.2.2–§11.3 | Compute multi-stream masks, `varlen` packing, DPO duration bias, SimPO invariance & KTO loss aversion |
+| **T3 Mechanism** | `E11-11`–`E11-14` | §11.4 (paired w/ Lab 5) | Diagnose GRPO zero-variance collapse, WER reward hacking, GSPO MoE jitter & DiffRO temperature sweep |
+| **T4 Frontier & Systems** | `E11-15`–`E11-18` | §11.5 `[★★ Advanced]` | Master DuplexPO key-window surgery, MGRD acoustic grounding, MoE ZeRO-2/3 VRAM & differential LRs |
+
+> **Study Workflow**: Estimate the key numbers or predict the parameter perturbation before expanding `💡 Intuition Hint & Common Pitfalls` and `✅ Reference Answer (Click to Expand)`, then cross-check with `chapter11_experiments.py` and [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en).
 
 <a id="e11-01"></a>
 
-#### E11-01: Temperature-Scaled Multi-Domain Mixing and Rare-Dialect Limits
+#### E11-01: `[T1 Warm-Up]` Temperature-Scaled Multi-Domain Mixing and Rare-Dialect Limits
 
 Using the temperature-scaled sampling law $p_d \propto N_d^{1/T_{\mathrm{mix}}}$ from Eqs. `(11-2)`–`(11-3)`, solve two mixing problems:
 
 1. For the two-domain hand example $N = [100, 1]$ at $T_{\mathrm{mix}} = 2$, compute the low-resource domain's sampling share and relative oversampling boost;
 2. For a four-domain pretraining corpus (text $2600\ \mathrm{B}$, speech $1800\ \mathrm{B}$, general audio $400\ \mathrm{B}$, rare dialect $50\ \mathrm{B}$ tokens), compute dialect share and boost across $T_{\mathrm{mix}} \in \{1, 2, 5\}$, plus the $L_1$ distance to uniform at $T_{\mathrm{mix}} = 1000$.
 
-**Reference Answer**: On the two-domain example, square-root scaling gives unnormalized weights $[100^{1/2}, 1^{1/2}] = [10, 1]$, so the small domain's share is $1 / 11 = 0.090909$. Relative to its natural share $1 / 101$, the oversampling boost is $(1/11)/(1/101) = 101 / 11 = 9.181818\times$.
+**Try Changing Parameters**: Set $T_{\mathrm{mix}} = 0.5$ inside `temperature_scaled_mix()` and predict whether rare-dialect sampling share expands or shrinks further.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Subtract $\ln N_{\max}$ before exponentiating**: Computing $2600^{1/T}$ in log-space via Softmax avoids trillion-token floating-point overflow while staying mathematically exact.
+2. **Boost definition**: Oversampling boost $\kappa_d$ divides temperature-scaled share $p_d(T)$ by natural share $p_d(1)$, not by uniform $1/D$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+On the two-domain example, square-root scaling gives unnormalized weights $[100^{1/2}, 1^{1/2}] = [10, 1]$, so the small domain's share is $1 / 11 = 0.090909$. Relative to its natural share $1 / 101$, the oversampling boost is $(1/11)/(1/101) = 101 / 11 = 9.181818\times$.
 
 Across the $4850\ \mathrm{B}$-token four-domain corpus, rare-dialect allocation evolves as follows:
 
@@ -825,13 +1039,28 @@ At $T_{\mathrm{mix}} = 1000$, the sampling weights collapse toward uniform $[0.2
 
 **Engineering Takeaway**: Moderate temperatures ($T_{\mathrm{mix}} \in [2, 3]$) lift scarce speech dialects by roughly $5\times$ without memorizing small corpora via excessive epoch repetition.
 
+</details>
+
 <a id="e11-02"></a>
 
-#### E11-02: Voice-Tax Text-Replay Dynamics and the Pareto Knee
+#### E11-02: `[T1 Warm-Up]` Voice-Tax Text-Replay Dynamics and the Pareto Knee
 
 Evaluate the closed-form continual-pretraining ODE in Eqs. `(11-4)`–`(11-5)` with base text accuracy $0.78$, forgetting floor $0.30$, audio ceiling $0.86$, rates $\gamma_f = 0.0024$, $\gamma_r = 0.0060$, $\gamma_a = 0.0048$, and $S = 1000$ steps. Compute text accuracy, voice-tax drop, and audio accuracy at text-replay ratios $\rho \in \{0, 0.50, 1.0\}$, then locate the optimal ratio $\rho^*$ maximizing the bimodal harmonic mean.
 
-**Reference Answer**: With total relaxation rate $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r \rho$ evaluated at $S = 1000$, Eqs. `(11-4)`–`(11-5)` produce three clear regimes:
+**Try Changing Parameters**: Extend $S$ to `5000` steps in `voice_tax_replay_retention()` and observe how closely $\rho = 0$ text accuracy approaches the `0.30` forgetting floor.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Normalized floor $r_{\min}$**: Convert $r_{\min} = 0.30 / 0.78 \approx 0.3846$ first, solve for $r_{\mathrm{txt}}(S)$, and multiply back by $\mathrm{Acc}_{\mathrm{base}} = 0.78$.
+2. **Harmonic mean penalizes imbalance**: $2ab/(a+b)$ collapses strictly to `0` whenever either modality hits `0` (such as audio at $\rho = 1$).
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+With total relaxation rate $\lambda_{\mathrm{tot}} = \gamma_f(1 - \rho) + \gamma_r \rho$ evaluated at $S = 1000$, Eqs. `(11-4)`–`(11-5)` produce three clear regimes:
 
 | Text Replay Ratio $\rho$ | Text Accuracy | Voice-Tax Drop | Audio Accuracy | Qualitative Regime |
 |---:|---:|---:|---:|---|
@@ -843,13 +1072,28 @@ Scanning $\rho \in [0, 1]$ at $0.01$ resolution places the harmonic-mean optimum
 
 **Engineering Takeaway**: This closed-form model explains why production omni continual-pretraining recipes consistently reserve roughly $50\%$ of steps for pure-text replay to suppress the voice tax.
 
+</details>
+
 <a id="e11-03"></a>
 
-#### E11-03: Head-to-Head Comparison of Five Anti-Forgetting Defenses
+#### E11-03: `[T1 Warm-Up]` Head-to-Head Comparison of Five Anti-Forgetting Defenses
 
 Compare five anti-forgetting methods on an 8-dimensional, 4-class bimodal interference probe ($160$ evaluation items with systematic cross-modal rotation, 80 steps, $\eta = 0.15$): naive full fine-tuning, $50\%$ text replay, MoLoRA with frozen base weights (rank $2$), SALMONN LoRA discounting ($0.35$) plus 12-step activation tuning, and self-generated KL context distillation (Eq. `(11-1)`). Report text accuracy, audio accuracy, and key drift metrics.
 
-**Reference Answer**: At fixed seed, the five defenses separate cleanly across accuracy and drift:
+**Try Changing Parameters**: Raise MoLoRA rank from `2` to `4` in `molora_activation_distill_compare()` and predict whether audio accuracy approaches self-distillation while text KL drift stays identically `0.0`.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Physical isolation vs. dynamic balance**: Only architectures freezing base text weights completely (MoLoRA and frozen-backbone KL distillation) guarantee exact `0.0` text KL drift.
+2. **Why SALMONN tunes only 12 steps**: Activation tuning lifts LoRA masking; running too many steps re-induces overfitting.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+At fixed seed, the five defenses separate cleanly across accuracy and drift:
 
 | Anti-Forgetting Defense | Text Acc ($\uparrow$) | Audio Acc ($\uparrow$) | Key Drift Characteristic |
 |---|---:|---:|---|
@@ -863,13 +1107,28 @@ MoLoRA isolates the text branch completely for zero text drift, though low rank 
 
 **Engineering Takeaway**: When zero degradation on pure-text reasoning is non-negotiable, route audio through frozen-backbone adapters or cross-modal KL distillation rather than full-parameter audio fine-tuning.
 
+</details>
+
 <a id="e11-04"></a>
 
-#### E11-04: Six-Stage Emilia-Pipe Wild-Audio Curation Funnel
+#### E11-04: `[T1 Warm-Up]` Six-Stage Emilia-Pipe Wild-Audio Curation Funnel
 
 Run the six-stage Emilia-Pipe curation funnel on $4,000$ heterogeneous wild web clips ($15.22\ \mathrm{h}$ raw audio spanning clean speech, music-backed speech, multi-speaker overlap, low-SNR noise, and ASR hallucinations): standardization, source separation, diarization (purity $\ge 0.80$), VAD segmentation ($3$–$30\ \mathrm{s}$), ASR filtering ($\mathrm{WER} \le 25\%$), and acoustic gating ($\mathrm{DNSMOS} \ge 3.0$, $\mathrm{SNR} \ge 10\ \mathrm{dB}$). Audit yield, precision, contamination, DNSMOS, and WER via Eq. `(11-6)`.
 
-**Reference Answer**: Cascading source separation with progressive acoustic and text gates dramatically purifies the corpus:
+**Try Changing Parameters**: Disable stage `S2` source separation in `emilia_quality_funnel_sim()` and predict how many percentage points final duration yield drops.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Duration yield, not clip count**: Eq. `(11-6)` defines $\eta_k$ by surviving hours over raw hours so tiny silent fragments do not skew corpus estimates.
+2. **Complementary metrics**: Clean precision and noise contamination always satisfy $\mathrm{Prec}_k + \mathrm{Contam}_k \equiv 1$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Cascading source separation with progressive acoustic and text gates dramatically purifies the corpus:
 
 - **Volume & yield**: Retained duration trims from $15.22\ \mathrm{h}$ to $5.52\ \mathrm{h}$, an hour retention ratio of $36.24\%$.
 - **Purity & contamination**: Clean precision jumps from $50.80\%$ raw to $98.57\%$ final, while noise contamination collapses from $49.20\%$ down to $1.43\%$.
@@ -877,13 +1136,28 @@ Run the six-stage Emilia-Pipe curation funnel on $4,000$ heterogeneous wild web 
 
 **Engineering Takeaway**: Nearly half of raw crawled audio is unusable; separating background music before quality gating salvages valuable podcast speech while driving contamination below $2\%$.
 
+</details>
+
 <a id="e11-05"></a>
 
-#### E11-05: DNSMOS Quality Threshold Yield–Precision Pareto Sweep
+#### E11-05: `[T1 Warm-Up]` DNSMOS Quality Threshold Yield–Precision Pareto Sweep
 
 Holding stages 1–5 of `E11-04` fixed over the same $4,000$ wild clips, sweep the final DNSMOS gate across $2.0$, $2.5$, $3.0$, $3.5$, and $4.0$. Compare duration retention, clean precision, and mean retained DNSMOS across all five points, explaining why $3.0$ marks the industrial knee.
 
-**Reference Answer**: Sweeping the acoustic threshold maps a sharp Pareto elbow:
+**Try Changing Parameters**: Compare marginal cost (hours lost per `+1%` precision gained) between `3.0` and `3.5` in `emilia_threshold_sweep()`, and decide which stage justifies `3.5`.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Watch the marginal cliff**: Moving `2.5 → 3.0` buys almost `+5 pp` purity for `-3.5 pp` duration; moving `3.0 → 3.5` buys only `+1.43 pp` purity while discarding nearly `40%` of remaining hours.
+2. **Chapter 10a handoff**: See Chapter 10a `E10a-02` and Figure 55 for how high gates mis-prune expressive emotional voices.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Sweeping the acoustic threshold maps a sharp Pareto elbow:
 
 | DNSMOS Threshold | Hour Retention | Clean Precision | Mean Retained DNSMOS |
 |---:|---:|---:|---:|
@@ -897,13 +1171,28 @@ Moving from $2.5$ to $3.0$ costs only $3.52$ percentage points of audio while pu
 
 **Engineering Takeaway**: Pretraining pipelines should cut at the $3.0$ elbow to preserve acoustic diversity at scale, reserving $3.5+$ filtering strictly for late-stage SFT or voice-cloning fine-tuning.
 
+</details>
+
 <a id="e11-06"></a>
 
-#### E11-06: Multi-Stream Masked Cross-Entropy (Moshi Weighting & MiMo Stages)
+#### E11-06: `[T2 Hand Math]` Multi-Stream Masked Cross-Entropy (Moshi Weighting & MiMo Stages)
 
 Consider an 8-codebook audio-text model ($T = 20$ steps, text vocab $32$, audio vocab $64$) where $50\%$ of text positions are padding tokens down-weighted by $0.5$. Codebook 1 carries semantic tokens ($\alpha_{\mathrm{sem}} = 10.0$) and codebooks 2–8 carry acoustic residuals ($\alpha_{\mathrm{aco}} = 1.0$). Using Eq. `(11-7)`, compare Stage 1 (audio loss masked off) vs. Stage 2 (audio enabled), and contrast weighted vs. equal-weighted ($\alpha_{\mathrm{sem}} = 1.0$) audio losses and semantic weight share.
 
-**Reference Answer**: Evaluating Eq. `(11-7)` under the fixed seed gives:
+**Try Changing Parameters**: Raise $\alpha_{\mathrm{sem}}$ to `100.0` (early Moshi recipe) in `multistream_ce_loss_masked()` and hand-compute the new semantic audio gradient share.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Per-step denominator**: Total audio weight per step is $\alpha_{\mathrm{sem}} + (Q - 1)\alpha_{\mathrm{aco}} = 10 + 7 \times 1 = 17$, giving semantic share $10 / 17$.
+2. **Joint vs. branch normalization**: Stage-2 total loss divides by joint $Z_w$, whereas standalone audio diagnostics divide by $17 T$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Evaluating Eq. `(11-7)` under the fixed seed gives:
 
 - **Stage 1 (understanding warm-up)**: Weighted text cross-entropy equals $3.7085$, while audio weights are zeroed so audio loss is strictly $0.0$.
 - **Stage 2 (joint generation)**: Raw semantic codebook loss is $3.03742$ vs. mean acoustic residual loss $4.71779$. The semantic codebook commands an audio gradient share of
@@ -916,13 +1205,28 @@ Weighted audio loss therefore drops to $3.72934$, and combining text and weighte
 
 **Engineering Takeaway**: Without strong semantic-codebook up-weighting, multi-codebook speech LMs spend most of their gradient capacity chasing fine waveform residuals instead of coherent spoken content.
 
+</details>
+
 <a id="e11-07"></a>
 
-#### E11-07: Lhotse Dynamic Bucketing vs. FlashAttention `varlen` Packing
+#### E11-07: `[T2 Hand Math]` Lhotse Dynamic Bucketing vs. FlashAttention `varlen` Packing
 
 On $512$ heavy-tailed log-normal audio clips ($1$–$45\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$), evaluate Eq. `(11-8)` across three batching strategies: naive fixed batching ($B = 16$), Lhotse 8-bucket dynamic duration sampling ($120\ \mathrm{s}$ max batch), and FlashAttention `varlen` packing into $2048$-token containers with block-diagonal `cu_seqlens` masks. Compare padding waste, self-attention FLOP speedup, and cross-example leakage.
 
-**Reference Answer**: Because clip durations span over an order of magnitude, fixed random batches pad short utterances to the batch maximum and pay quadratic $O(L_{\max}^2)$ attention waste:
+**Try Changing Parameters**: Reduce bucket count from `8` to `2` in `lhotse_dynamic_bucket_and_varlen()` and predict how sharply dynamic-bucketing padding waste rebounds.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Quadratic amplification**: Never estimate attention speedup as `1 / active_ratio`—self-attention FLOPs scale as $L_{\max}^2$, so `68%` padding wastes over `6×` attention compute.
+2. **Leakage boundary**: Leak-free packing requires block-diagonal `cu_seqlens` masks (Chapter 10a Figure 148).
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Because clip durations span over an order of magnitude, fixed random batches pad short utterances to the batch maximum and pay quadratic $O(L_{\max}^2)$ attention waste:
 
 | Batching / Packing Method | Padding Waste ($\downarrow$) | Token Utilization ($\uparrow$) | Attention FLOP Speedup | Cross-Example Leakage |
 |---|---:|---:|---:|---:|
@@ -934,13 +1238,30 @@ Explicit block-diagonal causal masking across packed sequences guarantees zero c
 
 **Engineering Takeaway**: Replacing fixed padded batches with variable-length sequence packing and block-diagonal masking recovers more than $6\times$ effective attention throughput with zero cross-clip contamination.
 
+</details>
+
 <a id="e11-08"></a>
 
-#### E11-08: DPO Hand Derivation, Gradient Check, and Audio Duration Bias
+#### E11-08: `[T2 Hand Math]` DPO Hand Derivation, Gradient Check, and Audio Duration Bias
 
-For Eqs. `(11-9)`–`(11-10)` with $\beta_{\mathrm{DPO}} = 0.2$, take $\ln\pi_\theta(y_w) = -10.0$, $\ln\pi_\theta(y_l) = -14.0$, $\ln\pi_{\mathrm{ref}}(y_w) = -12.0$, and $\ln\pi_{\mathrm{ref}}(y_l) = -13.0$. Compute the DPO margin, loss, analytical gradient with respect to $\ln\pi_\theta(y_w)$, and exact loss at $\pi_\theta = \pi_{\mathrm{ref}}$. Next, test a $2:1$ duration pair (expressive winner: $160$ tokens at $-1.10$/tok; rushed loser: $80$ tokens at $-1.35$/tok; skewed reference at $-1.02$/tok vs. $-1.42$/tok, $\beta_{\mathrm{DPO}} = 0.1$) for raw sequence-gap inversion and length-amplified DPO margin.
+For Eqs. `(11-9)`–`(11-10)` with $\beta_{\mathrm{DPO}} = 0.2$, take $\ln\pi_\theta(y_w) = -10.0$, $\ln\pi_\theta(y_l) = -14.0$, $\ln\pi_{\mathrm{ref}}(y_w) = -12.0$, and $\ln\pi_{\mathrm{ref}}(y_l) = -13.0$. Compute the DPO margin, loss, analytical gradient with respect to $\ln\pi_\theta(y_w)$, and exact loss at $\pi_\theta = \pi_{\mathrm{ref}}$.
 
-**Reference Answer**: Plugging into Eq. `(11-9)` yields the implicit reward margin:
+Next, test a $2:1$ duration pair (expressive winner: $160$ tokens at $-1.10$/tok; rushed loser: $80$ tokens at $-1.35$/tok; skewed reference at $-1.02$/tok vs. $-1.42$/tok, $\beta_{\mathrm{DPO}} = 0.1$) for raw sequence-gap inversion and length-amplified DPO margin.
+
+**Try Changing Parameters**: Scale $\beta_{\mathrm{DPO}}$ from `0.2` up to `2.0` in `dpo_loss_and_grad()` and watch how rapidly gradient weight $\sigma(-\Delta_{\mathrm{DPO}})$ saturates toward zero.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Watch the double negatives**: Implicit reward difference is $(\ln\pi_\theta(y_w) - \ln\pi_{\mathrm{ref}}(y_w)) - (\ln\pi_\theta(y_l) - \ln\pi_{\mathrm{ref}}(y_l))$; keep signs carefully paired on $y_l$.
+2. **Length magnifies drift**: Sequence log-prob equals `length × mean_log_prob`, so `160` tokens turn a tiny `-0.08/tok` reference mismatch into `-12.8`.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Plugging into Eq. `(11-9)` yields the implicit reward margin:
 
 $$
 \Delta_{\mathrm{DPO}} = 0.2 \times \bigl[(-10.0 - (-12.0)) - (-14.0 - (-13.0))\bigr] = 0.2 \times (2.0 + 1.0) = 0.600000.
@@ -952,13 +1273,28 @@ On the $2:1$ audio pair, total log-probabilities are $-176.0$ (winner) vs. $-108
 
 **Engineering Takeaway**: Summing unnormalized log-probabilities across variable-duration audio turns both inverts raw sequence comparisons and amplifies reference miscalibration on longer expressive clips.
 
+</details>
+
 <a id="e11-09"></a>
 
-#### E11-09: SimPO Length Normalization and Exact Scale Invariance
+#### E11-09: `[T2 Hand Math]` SimPO Length Normalization and Exact Scale Invariance
 
 Apply reference-free SimPO (Eq. `(11-11)`, $\beta_{\mathrm{SimPO}} = 2.0$, $\gamma = 0.3$) to the duration-mismatched audio pair from `E11-08` ($|y_w| = 160$, $\ln\pi_\theta(y_w) = -176.0$; $|y_l| = 80$, $\ln\pi_\theta(y_l) = -108.0$). Compute the length-normalized rewards, margin, and loss, then verify exact invariance when both lengths and log-probabilities double ($320$ and $160$ tokens).
 
-**Reference Answer**: Dividing each sequence's total log-probability by its length and scaling by $\beta_{\mathrm{SimPO}} = 2.0$ yields:
+**Try Changing Parameters**: Raise target margin $\gamma$ from `0.3` to `0.8` in `simpo_loss_and_grad()` and predict whether $\Delta_{\mathrm{SimPO}}$ flips negative and increases gradient magnitude.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Divide by individual lengths first**: Eq. `(11-11)` normalizes each utterance by its own token length $|y_w|$ or $|y_l|$ before multiplying by $\beta_{\mathrm{SimPO}}$ and subtracting $\gamma$.
+2. **Terminology check**: Reference-free preference loss `SimPO` is completely distinct from simultaneous speech translation RL `SimPOTrans`.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Dividing each sequence's total log-probability by its length and scaling by $\beta_{\mathrm{SimPO}} = 2.0$ yields:
 
 $$
 \hat{r}_w = 2.0 \times \frac{-176.0}{160} = -2.20, \qquad
@@ -971,13 +1307,28 @@ Scaling both lengths and total log-probabilities by $2\times$ ($-352.0/320$ and 
 
 **Engineering Takeaway**: SimPO eliminates reference-model VRAM while enforcing exact duration-scale invariance, making it ideal for offline speech alignment across varying speaking rates.
 
+</details>
+
 <a id="e11-10"></a>
 
-#### E11-10: KTO Unpaired Preference Optimization and Loss-Aversion Gradients
+#### E11-10: `[T2 Hand Math]` KTO Unpaired Preference Optimization and Loss-Aversion Gradients
 
 Evaluate KTO (Eq. `(11-12)`, $\beta_{\mathrm{KTO}} = 0.2$, $\lambda_D = 1.0$, $\lambda_U = 1.33$, baseline $z_0 = 0.25$) on six unpaired audio clips—two desirable followed by four undesirable—with policy log-probabilities $[-8.0, -9.5, -11.0, -10.5, -13.0, -12.0]$ and reference log-probabilities $[-9.0, -9.5, -10.5, -11.5, -12.0, -11.5]$. Compute total loss, desirable vs. undesirable mean losses, and finite-difference gradient agreement.
 
-**Reference Answer**: Per-clip log-ratios are $r = [+1.0, 0.0, -0.5, +1.0, -1.0, -0.5]$. Evaluating $\lambda_i\bigl(1 - \sigma(\beta_{\mathrm{KTO}} s_i(r_i - z_0))\bigr)$ separates the two groups cleanly:
+**Try Changing Parameters**: Change $\lambda_U$ from `1.33` to symmetric `1.0` in `kto_loss_and_grad()` and predict how sharply undesirable mean loss and total batch loss drop.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Opposite sign conventions**: Desirable clips pass $\beta(r_i - z_0)$ inside the sigmoid, whereas undesirable clips pass $\beta(z_0 - r_i)$; never swap the two.
+2. **Stop-gradient baseline $z_0$**: Treat $z_0$ as a fixed constant when differentiating with respect to $\ln \pi_\theta$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Per-clip log-ratios are $r = [+1.0, 0.0, -0.5, +1.0, -1.0, -0.5]$. Evaluating $\lambda_i\bigl(1 - \sigma(\beta_{\mathrm{KTO}} s_i(r_i - z_0))\bigr)$ separates the two groups cleanly:
 
 - **Desirable clips ($s = +1, \lambda_D = 1.0$)**: Mean loss equals $0.487534$.
 - **Undesirable clips ($s = -1, \lambda_U = 1.33$)**: Prospect-theory loss aversion amplifies penalty weight, raising mean loss to $0.631881$.
@@ -985,13 +1336,30 @@ Evaluate KTO (Eq. `(11-12)`, $\beta_{\mathrm{KTO}} = 0.2$, $\lambda_D = 1.0$, $\
 
 **Engineering Takeaway**: KTO trains directly on unpaired thumbs-up/thumbs-down production telemetry while weighting undesirable artifacts more steeply than positive clicks.
 
+</details>
+
 <a id="e11-11"></a>
 
-#### E11-11: GRPO Group Advantages, Schulman KL, and Zero-Variance Collapse
+#### E11-11: `[T3 Mechanism]` GRPO Group Advantages, Schulman KL, and Zero-Variance Collapse
 
-Evaluate Eq. `(11-14)` on a $G = 4, T = 3$ rollout group with rewards $\mathbf{r} = [1, 1, 0, 0]$, $\varepsilon = 0.2$, $\beta_{\mathrm{KL}} = 0.04$, uniform $\ln\pi_{\mathrm{old}} = -2.0$, $\ln\pi_{\mathrm{ref}} = -2.05$, and new-policy shifts $[0.10, 0.05, 0]$, $[0.25, 0, 0]$, $[-0.10, 0, 0]$, $[-0.30, 0, 0]$. Compute group advantages, objective value, Schulman KL, clipped fraction, and all-tie gradient norm. Also evaluate Eq. `(11-15)` collapse rates at $G = 8$ for $p \in \{0.05, 0.50, 0.95\}$.
+Evaluate Eq. `(11-14)` on a $G = 4, T = 3$ rollout group with rewards $\mathbf{r} = [1, 1, 0, 0]$, $\varepsilon = 0.2$, $\beta_{\mathrm{KL}} = 0.04$, uniform $\ln\pi_{\mathrm{old}} = -2.0$, $\ln\pi_{\mathrm{ref}} = -2.05$, and new-policy shifts $[0.10, 0.05, 0]$, $[0.25, 0, 0]$, $[-0.10, 0, 0]$, $[-0.30, 0, 0]$.
 
-**Reference Answer**: Reward mean $\mu_r = 0.5$ and std $\sigma_r = 0.5$ yield group advantages $\hat{\mathbf{A}} = [+1.0, +1.0, -1.0, -1.0]$. Across the 12 tokens, two trigger clipping—token $(1,0)$ has $e^{0.25} = 1.284 > 1.2$ with positive advantage, and token $(3,0)$ has $e^{-0.30} = 0.741 < 0.8$ with negative advantage—so the clipped fraction is $2 / 12 = 16.67\%$.
+Compute group advantages, objective value, Schulman KL, clipped fraction, and all-tie gradient norm, plus Eq. `(11-15)` collapse rates at $G = 8$ for $p \in \{0.05, 0.50, 0.95\}$.
+
+**Try Changing Parameters**: Double $G$ from `8` to `16` in `grpo_zero_variance_collapse_sim()` or [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and predict how far the `p = 0.95` collapse rate falls from `66.34%`.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Count only active clip directions**: Positive advantage ($\hat{A}_j > 0$) clips only when $\rho > 1 + \varepsilon$, while negative advantage ($\hat{A}_j < 0$) clips only when $\rho < 1 - \varepsilon$.
+2. **Schulman $k_3$ ratio direction**: Eq. `(11-14)` uses $r = \pi_{\mathrm{ref}} / \pi_\theta = \exp(\ln\pi_{\mathrm{ref}} - \ln\pi_\theta)$, not $\pi_\theta / \pi_{\mathrm{ref}}$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Reward mean $\mu_r = 0.5$ and std $\sigma_r = 0.5$ yield group advantages $\hat{\mathbf{A}} = [+1.0, +1.0, -1.0, -1.0]$. Across the 12 tokens, two trigger clipping—token $(1,0)$ has $e^{0.25} = 1.284 > 1.2$ with positive advantage, and token $(3,0)$ has $e^{-0.30} = 0.741 < 0.8$ with negative advantage—so the clipped fraction is $2 / 12 = 16.67\%$.
 
 Evaluating Eq. `(11-14)` gives $J_{\mathrm{GRPO}} = 0.053966$ and mean non-negative Schulman KL $0.008356$. On an all-tie group ($[1, 1, 1, 1]$), $\sigma_r = 0$ triggers zero-variance collapse with an exact $0.0$ gradient norm.
 
@@ -999,13 +1367,28 @@ For $G = 8$, Eq. `(11-15)` yields $P_{\mathrm{collapse}} = p^8 + (1-p)^8 = 66.34
 
 **Engineering Takeaway**: Without dynamic difficulty filtering to prune trivial and impossible audio prompts, GRPO wastes two-thirds of rollout compute generating zero-gradient ties.
 
+</details>
+
 <a id="e11-12"></a>
 
-#### E11-12: WER-Only Reward Hacking vs. Multi-Metric Prosody Guardrails
+#### E11-12: `[T3 Mechanism]` WER-Only Reward Hacking vs. Multi-Metric Prosody Guardrails
 
 Track 90 gradient-ascent steps ($\eta = 0.45$, initial $\mathrm{WER} = 17.73\%$) of Eq. `(11-16)` over the 2D speech style policy (clarity vs. robotic drawl). Contrast WER-only optimization ($w_{\mathrm{wer}} = 1.0, w_{\mathrm{pro}} = 0.0, \beta_{\mathrm{KL}} = 0.001$) against a prosody-guardrailed objective ($w_{\mathrm{wer}} = 1.0, w_{\mathrm{pro}} = 0.8, \beta_{\mathrm{KL}} = 0.025$) on final WER, drawl intensity, and perceptual MOS.
 
-**Reference Answer**: Because proxy ASR rewards slightly favor slow hyper-articulation even after natural clarity saturates, unguarded optimization rapidly over-optimizes drawl:
+**Try Changing Parameters**: Keep $w_{\mathrm{pro}} = 0$ while raising $\beta_{\mathrm{KL}}$ to `0.15` in `audio_reward_hacking_sim()` and test whether strong KL anchoring alone preserves natural MOS or freezes WER gains too.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Locate the scissor onset**: Around Step 9 (compare Figure 56(b) and §11.4.1 Listening Pair 1), natural clarity $u_c$ improves both WER and MOS early on; once $u_c$ saturates, pure-WER gradients surge into robotic drawl $u_d$.
+2. **Both guardrails matter**: KL prevents drifting far from base speech while prosody provides an orthogonal directional signal.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Because proxy ASR rewards slightly favor slow hyper-articulation even after natural clarity saturates, unguarded optimization rapidly over-optimizes drawl:
 
 | Optimization Regime | Final WER ($\downarrow$) | Final Drawl | Peak MOS | Final MOS ($\uparrow$) | MOS Drop from Peak |
 |---|---:|---:|---:|---:|---:|
@@ -1016,28 +1399,60 @@ WER-only RL drives ASR error down to $2.87\%$ at the cost of a $1.858$ robotic d
 
 **Engineering Takeaway**: Goodhart's Law strikes speech RL fast—production alignment must jointly constrain intelligibility, prosody, speaker similarity, and reference KL divergence.
 
+</details>
+
 <a id="e11-13"></a>
 
-#### E11-13: GSPO Sequence-Level Ratios vs. Sparse MoE Routing Jitter
+#### E11-13: `[T3 Mechanism]` GSPO Sequence-Level Ratios vs. Sparse MoE Routing Jitter
 
-Compare token-level GRPO against sequence-level GSPO (Eqs. `(11-17)`–`(11-18)`) when sparse MoE routing flips cause large zero-mean per-token log-prob spikes. First test a 2-sequence, 4-token hand example with shifts $[+1.20, -1.20, 0.0002, 0.0002]$ and $[-0.90, +0.90, -0.0002, -0.0002]$. Then evaluate 40 Monte Carlo batches ($G = 8, L = 128$, $10\%$ independent routing-flip rate, GRPO $\varepsilon = 0.2$, GSPO $\varepsilon = 4 \times 10^{-4}$).
+Compare token-level GRPO against sequence-level GSPO (Eqs. `(11-17)`–`(11-18)`) when sparse MoE routing flips cause large zero-mean per-token log-prob spikes. First test a 2-sequence, 4-token hand example with shifts $[+1.20, -1.20, 0.0002, 0.0002]$ and $[-0.90, +0.90, -0.0002, -0.0002]$.
 
-**Reference Answer**: In the hand example, opposing routing flips drive the peak token ratio to $e^{1.20} = 3.3201$, whereas GSPO's sequence geometric mean cancels the spikes directly to $e^{0.0001} = 1.0001$.
+Then evaluate 40 Monte Carlo batches ($G = 8, L = 128$, $10\%$ independent routing-flip rate, GRPO $\varepsilon = 0.2$, GSPO $\varepsilon = 4 \times 10^{-4}$).
+
+**Try Changing Parameters**: Quadruple sequence length $L$ from `128` to `512` in `simulate_moe_routing_jitter_compare()` or [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and predict by CLT how much further GSPO sequence-ratio std shrinks (hint: $\sqrt{4} = 2\times$).
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Average in log-space before exponentiating**: GSPO computes $s_j = \exp(\frac{1}{|y_j|}\sum \Delta \ln \pi_t)$, canceling opposite-sign flips inside the mean before applying `exp`.
+2. **Never reuse $\varepsilon = 0.2$**: Recall §11.4.2's $L = 500$ budget—sequence-level clip bounds must tighten to $10^{-4}$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+In the hand example, opposing routing flips drive the peak token ratio to $e^{1.20} = 3.3201$, whereas GSPO's sequence geometric mean cancels the spikes directly to $e^{0.0001} = 1.0001$.
 
 Across the 128-token MoE Monte Carlo benchmark, independent log-ratio averaging obeys the $1/\sqrt{L}$ Central Limit Theorem scaling law (Appendix C §21.1.5 Eq. `(21-12)`):
 
 - **Token-level GRPO**: Ratio std hits $0.9761$ with outlier spikes up to $63.69$, clipping $4.31\%$ of tokens while injecting severe intra-sequence weight noise.
 - **Sequence-level GSPO**: Ratio std shrinks **$32.8\times$** to $0.029723$ and peak spikes fall to $1.120405$; under strong flip amplitude and tight $\varepsilon_{\mathrm{GSPO}} = 4 \times 10^{-4}$, sequence clipping fires on $55.94\%$ of sequences, capping each rollout coherently rather than letting single-token spikes distort gradients.
 
-**Engineering Takeaway**: On sparse MoE omni models, GSPO's sequence geometric average reduces routing-jitter std by $O(\sqrt{L})$ (`32.8×` at $L=128$) and tames $60\times$ token spikes cleanly.
+**Engineering Takeaway**: On sparse MoE omni models, GSPO's sequence geometric average reduces routing-jitter std by $O(\sqrt{L})$ (`32.8×` at $L=128$) and tames $60\times$ token spikes cleanly (pair with Figure 151 and §11.4.2 Listening Pair 2).
+
+</details>
 
 <a id="e11-14"></a>
 
-#### E11-14: DiffRO Straight-Through Gumbel-Softmax Gradients and Temperature Sweep
+#### E11-14: `[T3 Mechanism]` DiffRO Straight-Through Gumbel-Softmax Gradients and Temperature Sweep
 
 On a DiffRO step ($V = 6$ speech tokens, $D = 4$ frozen MTR embedding, $\beta_{\mathrm{KL}} = 0.1$, Eqs. `(11-19)`–`(11-20)`), verify the soft-branch analytical Jacobian against central finite differences at $T_g = 0.8$. Then run 350 Monte Carlo draws comparing REINFORCE (variance $0.51733$) against both soft relaxation and straight-through (ST) Gumbel-Softmax across $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$.
 
-**Reference Answer**: At $T_g = 0.8$, the soft-branch analytical gradient agrees with finite differences to $1.03 \times 10^{-10}$. Sweeping $T_g$ exposes both the soft-branch and ST variance reductions against REINFORCE:
+**Try Changing Parameters**: Lower $T_g$ to `0.05` in `diffro_temperature_bias_variance()` or [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and predict by how many times ST variance explodes past REINFORCE.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Separate Soft from ST**: Straight-through uses hard one-hot forward draws with soft backward Jacobians, creating higher variance than pure soft relaxation (`1.31×` ST vs. `5.11×` Soft at $T_g = 1.0$).
+2. **Cold $1/T_g^2$ variance blow-up**: Because Eq. `(11-20)` scales the Jacobian by $1/T_g$, gradient variance inflates quadratically as $1/T_g^2$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+At $T_g = 0.8$, the soft-branch analytical gradient agrees with finite differences to $1.03 \times 10^{-10}$. Sweeping $T_g$ exposes both the soft-branch and ST variance reductions against REINFORCE:
 
 | Temp $T_g$ | Soft Var (vs. RF) | ST Var (vs. RF) | ST Bias ($L_2$) | ST Cosine vs. True |
 |---:|---:|---:|---:|---:|
@@ -1052,30 +1467,60 @@ Very low temperature ($0.1$) explodes Jacobian variance via $1/T_g$ (`5.70` soft
 
 **Engineering Takeaway**: Never attribute pure soft relaxation's $5.11\times$ variance reduction to the hard-forward ST estimator; practical DiffRO starts near $T_g \approx 1.0$ under a KL anchor to balance variance, bias, and discrete MTR fidelity.
 
+</details>
+
 <a id="e11-15"></a>
 
-#### E11-15: ★ DuplexPO Critical-Window FCDR and Zero Semantic Gradient Leakage
+#### E11-15: `[T4 Frontier]` ★ DuplexPO Critical-Window FCDR and Zero Semantic Gradient Leakage
 
 Evaluate Eqs. `(11-21)`–`(11-22)` on four 10-token duplex rollouts where only tokens $\{2, 3, 4\}$ form the Dynamics-Critical Window $W_i$ (all other positions are semantic content). Given onset errors $[0, 1, 3, 6]$, barge-in tails $[0, 1, 4, 8]$, excess chatter $[0, 0, 1, 2]$, event masks $(1, 0, 1)$, weights $(1.0, 0.8, 0.5, 0.25)$, and decay $0.35$, compute FCDR scores, clipped advantages, outside-window gradient leakage, window gradient norm, and the 50-step yield–reasoning Pareto outcomes.
 
-**Reference Answer**: Substituting onset decay $e^{-0.35|e|}$, tail penalty $-0.5 n_{\mathrm{tail}}$, and chatter penalty $-0.25 c$ into Eq. `(11-21)` yields FCDR scores $[1.0000, 0.2047, -1.9001, -4.3775]$ and clipped standardized advantages $[+1.0881, +0.7066, -0.3031, -1.4916]$.
+**Try Changing Parameters**: Expand the active window from `{2, 3, 4}` to the full utterance `{0..9}` in `duplexpo_fcdr_windowed_update()` and verify how outside-window leakage jumps above `0.0`, reproducing global RL's reasoning drop.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Backchannel gate $m_{\mathrm{bc}} = 0$**: Because the event mask is `(1, 0, 1)`, the middle backchannel term $R_{\mathrm{bc}}$ multiplies by zero, leaving only onset, stop-tail, and chatter terms.
+2. **Exact source of zero leakage**: Eq. `(11-22)` sums strictly over $t \in W_i$, so outside tokens never enter the surrogate loss graph.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Substituting onset decay $e^{-0.35|e|}$, tail penalty $-0.5 n_{\mathrm{tail}}$, and chatter penalty $-0.25 c$ into Eq. `(11-21)` yields FCDR scores $[1.0000, 0.2047, -1.9001, -4.3775]$ and clipped standardized advantages $[+1.0881, +0.7066, -0.3031, -1.4916]$.
 
 Because Eq. `(11-22)` masks gradients strictly to $t \in W_i$, outside-window semantic gradient leakage is identically **$0.0$**, focusing all update energy inside the transition window (gradient norm $0.08571$).
 
-Over 50 RL steps from the same SFT checkpoint ($76.0\%$ barge-in yield, $78.5\%$ reasoning):
+Over 50 RL steps from the same SFT checkpoint ($76.0\%$ barge-in yield, $78.5\%$ reasoning—labeled `78.4%` on Figure 58):
 
 - **Naive global duplex RL**: Lifts yield to $97.09\%$, yet degrades semantic reasoning down to $69.08\%$.
 - **DuplexPO windowed FCDR**: Reaches **$99.38\%$** yield while retaining **$78.12\%$** reasoning—saving **$+9.04$ percentage points** of reasoning accuracy.
 
 **Engineering Takeaway**: Confining full-duplex RL gradients to turn-transition windows prevents conversational timing optimization from overwriting core semantic reasoning weights.
 
+</details>
+
 <a id="e11-16"></a>
 
-#### E11-16: ★ MGRD Acoustic-Grounded Rejection and Shortcut Advantage Suppression
+#### E11-16: `[T4 Frontier]` ★ MGRD Acoustic-Grounded Rejection and Shortcut Advantage Suppression
 
 Consider 8 audio chain-of-thought rollouts: 5 are answer-correct and well-formatted (3 genuinely grounded with acoustic scores $0.92, 0.85, 0.78$; 2 lucky text-surrogate shortcuts scoring $0.22, 0.18$) and 3 are incorrect (scores $0.60, 0.30, 0.15$; last also misformatted). Applying Eq. `(11-23)` with $\theta_g = 0.65$, $\lambda_g = 0.60$, and $\lambda_{\mathrm{fmt}} = 0.20$, compare naive accuracy filtering against MGRD on retention counts, mean grounding, and group advantages.
 
-**Reference Answer**: Naive RLVR treats all five correct traces equally, reinforcing lucky text-only shortcuts alongside genuine listening:
+**Try Changing Parameters**: Raise $\lambda_g$ to `1.5` in `mgrd_rejection_and_distill_loop()` and predict whether the two lucky text-shortcut traces drop below zero into negative advantage.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Two coupled defenses**: MGRD prunes shortcuts via the hard gate $\theta_g = 0.65$ before self-distillation AND separates grounded vs. lucky traces inside GRPO via $\lambda_g r_{\mathrm{ground}}$.
+2. **Retained mean grounding**: Average the three accepted acoustic traces directly: $(0.92 + 0.85 + 0.78) / 3 = 0.8500$.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Naive RLVR treats all five correct traces equally, reinforcing lucky text-only shortcuts alongside genuine listening:
 
 | Filtering & Reward Policy | Retained Traces | Shortcuts Rejected | Retained Mean Grounding | Shortcut Mean Adv | Grounded Mean Adv |
 |---|---:|---:|---:|---:|---:|
@@ -1086,16 +1531,31 @@ MGRD filters out both shortcuts ($2$ rejected), raises distillation grounding qu
 
 **Engineering Takeaway**: Countering inverted scaling in audio reasoning requires verifying that chain-of-thought steps actually cite acoustic evidence rather than guessing from text priors.
 
+</details>
+
 <a id="e11-17"></a>
 
-#### E11-17: ★ 7B Dense and 30B-A3B MoE BF16 Distributed VRAM Budgets
+#### E11-17: `[T4 Systems]` ★ 7B Dense and 30B-A3B MoE BF16 Distributed VRAM Budgets
 
 Using Eq. `(11-24)` for mixed-precision BF16 + FP32 AdamW ($16\ \mathrm{B/param}$ static: 2 B weights, 2 B grads, 12 B FP32 optimizer states) at $S = 8192$, $B = 1$ with activation checkpointing, compute the 7B decimal static floor and per-GPU binary `GiB` totals for:
 
 1. 7B dense ($L_{\mathrm{lyr}} = 32, d = 4096$): 1-GPU ZeRO-0, 4-GPU ZeRO-2, 4-GPU ZeRO-3, and 1-GPU LoRA ($1.5\%$ trainable);
 2. 30B-A3B MoE ($L_{\mathrm{lyr}} = 48, d = 2048$, $88\%$ expert params): 8 GPUs with $\mathrm{EP} = 4$ and ZeRO-2.
 
-**Reference Answer**: The 7B full-parameter static floor equals $7\times 10^9 \times 16 = 112.0\ \mathrm{GB}$ decimal ($104.31\ \mathrm{GiB}$ binary), plus $\approx 3.06\ \mathrm{GiB}$ of checkpointed 8K activations. Per-GPU totals across topologies are:
+**Try Changing Parameters**: Increase expert parallelism to `EP = 8` for the 30B-A3B MoE inside `distributed_memory_budget()` and check whether per-GPU VRAM drops safely under the `80 GiB` H100 ceiling.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Separate GB from GiB strictly**: $1\ \mathrm{GiB} = 2^{30} \approx 1.0737 \times 10^9\ \mathrm{B}$, so $112.0\ \mathrm{GB} / 1.07374 = 104.31\ \mathrm{GiB}$.
+2. **MoE local parameter count**: $N_{\mathrm{loc}} = 30\mathrm{B} \times (0.12 + 0.88 / 4) = 10.2\mathrm{B}$, then apply ZeRO-2's `2 + 14/P_DP = 9 B/param` at `P_DP = 8 / 4 = 2`.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+The 7B full-parameter static floor equals $7\times 10^9 \times 16 = 112.0\ \mathrm{GB}$ decimal ($104.31\ \mathrm{GiB}$ binary), plus $\approx 3.06\ \mathrm{GiB}$ of checkpointed 8K activations. Per-GPU totals across topologies are:
 
 | Model & Parallel Topology | Sharding Behavior | Per-GPU Total (`GiB`) |
 |---|---|---:|
@@ -1109,13 +1569,28 @@ Note: This simplified budget shards replicated non-expert grads and optimizer st
 
 **Engineering Takeaway**: Four 80 GiB GPUs run 7B full fine-tuning comfortably under ZeRO-2 without risking ZeRO-3 audio-head bugs, while 30B MoE at `EP=4` slightly overflows 80 GiB and calls for `EP=8`.
 
+</details>
+
 <a id="e11-18"></a>
 
-#### E11-18: ★ Differential Cross-Modal Learning Rates and Global Gradient Clipping
+#### E11-18: `[T4 Systems]` ★ Differential Cross-Modal Learning Rates and Global Gradient Clipping
 
 Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic blocks modeling an audio projector ($H = 4$, $w_0 = 3.5$), pretrained encoder ($H = 35$, $w_0 = 1.0$), and pretrained LLM ($H = 180$, $w_0 = 0.25$). Contrast a uniform projector learning rate ($0.08$, unclipped) against differential learning rates ($0.08 / 0.015 / 0.004$) with global norm clipping ($12.0$) on initial loss, final loss, clip count, and peak LLM step size.
 
-**Reference Answer**: Initial coupled quadratic loss equals
+**Try Changing Parameters**: Keep differential LRs in `cross_modal_grad_clip_sim()`, raise only the LLM LR to `0.012` (just past the $2 / 180 = 0.0111$ boundary), and predict whether the LLM branch begins oscillating again.
+
+<details>
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+
+1. **Stability ceiling $\eta < 2 / H$**: One SGD step on $\frac{1}{2} H x^2$ multiplies $x$ by $(1 - \eta H)$; once $|1 - \eta H| > 1$ ($\eta > 2/H$), sign-flipping oscillations grow exponentially.
+2. **45× curvature spread**: Stability ceilings span `< 0.50` (projector), `< 0.057` (encoder), and `< 0.0111` (pretrained LLM).
+
+</details>
+
+<details>
+<summary>✅ Reference Answer (Click to Expand)</summary>
+
+Initial coupled quadratic loss equals
 
 $$
 \mathcal{L}_0 = \frac{1}{2}\bigl(4\times 3.5^2 + 35\times 1.0^2 + 180\times 0.25^2\bigr) = 47.6250.
@@ -1127,6 +1602,8 @@ Stability for curvature $H$ demands $\eta < 2 / H$:
 - **Differential LRs + global clipping**: The LLM block obeys $0.004\times 180 = 0.72 < 2$, global clipping fires across the opening $7$ steps to cap transient spikes, max LLM step stays bounded at $0.0367$, and loss converges cleanly to $0.0003$.
 
 **Engineering Takeaway**: Randomly initialized audio adapters and converged LLM backbones differ in curvature by nearly two orders of magnitude; differential learning rates plus global gradient clipping are essential to prevent Stage-1/2 blow-ups.
+
+</details>
 
 ---
 

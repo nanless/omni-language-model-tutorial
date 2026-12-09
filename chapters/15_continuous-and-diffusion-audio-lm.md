@@ -36,7 +36,7 @@
 下面通过一个极简手算例直观比较连续潜空间与离散多码本的账本（对应实验 `E15-01`）。考虑 $24\ \mathrm{kHz}$ 语音、$12.5\ \mathrm{Hz}$ 帧率（每帧 $80\ \mathrm{ms}$，压缩比 $1{,}920\times$）的一段 $10\ \mathrm{s}$ 语音（共 $125$ 帧）：
 
 1. **离散 8 码本 RVQ（Mimi 默认口径，$V_q = 2{,}048$）**：每码 $11\ \mathrm{bit}$，每帧承载 $8 \times 11 = 88\ \mathrm{bit}$，码率为 $12.5 \times 88 = 1{,}100\ \mathrm{bps}$。展平序列长达 $125 \times 8 = 1{,}000$ token；采用延迟模式需额外付出 $(8 - 1) \times 80 = 560\ \mathrm{ms}$ 对齐滞后。
-2. **连续高斯潜向量（CALM 语音口径，$D = 32$ 维）**：每帧仅占语言模型 **1 个序列位置**（$10\ \mathrm{s}$ 仅 $125$ 帧，比展平离散流短 $8\times$），且零深度子网延迟。设连续潜通道信噪比为 $20\ \mathrm{dB}$（线性信噪比 $\mathrm{SNR} = 100$），由香农高斯信道容量公式可得每帧有效容量与等效码率：
+2. **连续高斯潜向量（CALM 语音口径，$D = 32$ 维）**：每帧仅占语言模型 **1 个序列位置**（$10\ \mathrm{s}$ 仅 $125$ 帧，比展平离散流短 $8\times$），且零深度子网延迟。初学者常会疑惑：32 维 `float32` 向量表面上有 $32 \times 32 = 1{,}024$ 比特，为什么还要算“信噪比”？这就像一把刻着微米线却总在轻微抖动的尺子——VAE 注入噪声、编码重构误差与预测不确定性共同构成等效高斯底噪 $\sigma_{\mathrm{inj}}^2$，把每维可分辨的独立状态数锁死在香农信道容量之内。设该潜通道信噪比为 $20\ \mathrm{dB}$（线性信噪比 $\mathrm{SNR} = 100$），由香农高斯信道容量公式可得每帧有效容量与等效码率：
 
 $$\begin{aligned}
 C_{\mathrm{frame}} &= \frac{D}{2}\log_2\!\bigl(1 + \mathrm{SNR}\bigr) = 16 \times \log_2(101) \approx 106.53\ \mathrm{bits/frame}, \\
@@ -44,6 +44,15 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 \end{aligned} \tag{15-1}$$
 
 在不增加语言模型步数、也不引入多码本延迟的前提下，单个 $32$ 维连续潜向量已拥有 $1.211\times$ 于 8 码本 RVQ 的信息容量，并且保留了端到端可微的平滑流形几何。
+
+> **🎧 即学即听 15-A：亲耳对比“连续平滑轨迹 vs. 低码率离散量化蜂鸣”（共享导出增益 `1.3255`，请先调低音量）**
+>
+> 两段 $2.56\ \mathrm{s}$ 音频由同一条 `/a/-/i/-/e/-/u/-/o/` 五音节共振峰轨迹合成，五个音节分别位于 `0.08–0.52`、`0.58–1.02`、`1.08–1.52`、`1.58–2.02` 与 `2.08–2.48 s`，直观展示低码率单码本离散化的听觉代价：
+>
+> | 试听音频 | 关键时间戳与听觉定位 | 对数梅尔 RMSE | 核心物理 takeaway |
+> |---|---|---:|---|
+> | [`ch15_ref_clean_phrase.wav`](../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav) | 全程 `0.08–2.48 s` 五音节平滑过渡 | $0.0000$ | 干净连续参考锚点：基频与共振峰柔和滑移，无任何台阶感 |
+> | [`ch15_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav) | 留意 `0.58–2.02 s` 每隔 `80 ms` 的音高阶梯跳变 | $5.4270$ | `12.5 Hz` 粗糙 4 质心单码本强制把平滑共振峰切碎成台阶，伴随明显高频蜂鸣 |
 
 <a name="sec-15-1-2"></a>
 
@@ -77,15 +86,25 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 
 ## 15.2 无 Tokenizer 连续潜空间音频语言模型（MELLE、CALM、VibeVoice、VoxCPM2）
 
-当语言模型不再输出词表上的离散概率分布，而是直接输出连续向量 $\mathbf{z}_t \in \mathbb{R}^{D}$ 时，三个在离散模型中几乎被掩盖的数学问题会迎面扑来：第一，**单峰均值回归模糊与帧停滞**（为什么不能只用 $L_2$ 回归预测下一帧）；第二，**开环连续暴露偏差**（微小预测误差如何在几十秒后把状态推出声学流形）；第三，**多峰分布采样的步数延迟**（如何避免每帧跑 20 步扩散把实时率拖垮）。本节依次剖析四座里程碑系统，展示学术界与工业界如何逐一破解这三道关卡。
+当语言模型不再输出词表上的离散概率分布，而是直接输出连续向量 $\mathbf{z}_t \in \mathbb{R}^{D}$ 时，三个在离散模型中几乎被掩盖的数学问题会迎面扑来：第一，**单峰均值回归模糊与帧停滞**；第二，**开环连续暴露偏差**；第三，**多峰分布采样的步数延迟**。
+
+为了方便由点及面地把握全局，本节按一条“发现瓶颈 → 架构破局”的四级演进阶梯展开：
+
+1. **MELLE（§15.2.1）**：率先证明无 VQ 连续自回归可行，用频谱通量损失打破帧停滞 → *但单峰高斯头在复杂韵律下仍偏模糊*。
+2. **VibeVoice（§15.2.2）**：引入 $\sigma$-VAE 固定方差管道压制长程漂移，并用 4 层逐帧扩散头替代单峰高斯，一口气解锁 90 分钟播客 → *但每帧多步扩散在纯 CPU 端侧延迟偏高*。
+3. **CALM / Pocket-TTS（§15.2.3）**：将 16 步 ODE 蒸馏为 1 步拉格朗日流映射头（LSD），在笔记本 CPU 跑出约 $6\times$ 实时 → *受限于 $24\ \mathrm{kHz}$ 对称编解码带宽*。
+4. **VoxCPM2（§15.2.4）**：提出非对称 $16\ \mathrm{kHz}\to 48\ \mathrm{kHz}$ AudioVAE V2 与半离散 FSQ 局域块扩散，把连续路线推至录音室全频带。
 
 <a name="sec-15-2-1"></a>
 
 ### 15.2.1 连续自回归高斯似然与 MELLE 变分频谱通量（`arXiv:2407.08551`）
 
-#### 1. 物理直觉：为何纯 MSE 回归会陷入“模糊复读”
+#### 1. 物理直觉：为何纯 MSE 回归会陷入“谷底模糊与停滞复读”
 
-语音声学轨迹在每一帧都具备高度多峰性——同一个音节可以用略高或略低的基频、偏亮或偏暗的音色发出来。如果用一个确定性回归头去最小化均方误差 $\|\hat{\mathbf{y}}_t - \mathbf{y}_t\|_2^2$，最优解是所有可能合法声学帧的**条件期望均值**，在频谱上表现为共振峰被涂抹变宽、听感发闷。更棘手的是，相邻声学帧高度自相关（$10\ \mathrm{ms}$ 梅尔谱相邻帧极其接近），模型很容易学会一条偷懒捷径：把上一帧 $\mathbf{y}_{t-1}$ 几乎原封不动地抄写到第 $t$ 帧，从而在开环生成时陷入长音卡死（帧停滞）。
+语音声学轨迹在每一帧都具备高度多峰性——同一个音节可以用略高或略低的基频、偏亮或偏暗的音色发出来。下面用一个两值数字直觉看清均方误差（MSE）的陷阱：
+
+- **双峰谷底演示**：假设下一帧合法的声学特征等概率落在 $+1.0$（清亮音色）或 $-1.0$（低沉音色）两个峰值处，中间 $0.0$ 是概率密度为零的“死谷”。确定性 MSE 回归为了最小化 $\frac{1}{2}(\hat{z}-1)^2 + \frac{1}{2}(\hat{z}+1)^2$，只能输出条件期望均值 $\hat{z}^* = 0.0$——结果精准掉进两峰之间的空白谷底（见图 132(a) 的“MSE 均值”红叉），在频谱上表现为共振峰被涂抹变宽、听感发闷嗡鸣。
+- **停滞抄写捷径**：由于 $10\ \mathrm{ms}$ 相邻梅尔帧高度自相关，模型还极易学会偷懒把上一帧 $\mathbf{y}_{t-1}$ 原样抄到第 $t$ 帧，在开环推理时卡死在拉长单音上。
 
 微软亚洲研究院与香港中文大学提出的 **MELLE**（Meng 等，`arXiv:2407.08551`）率先打破离散编解码器垄断：它采用单阶段因果 Transformer，直接以连续梅尔谱帧 $\mathbf{y}_t \in \mathbb{R}^{d_{\mathrm{mel}}}$ 为自回归单元，用**变分对角高斯采样头**恢复发声多样性，并用**频谱通量损失（Spectrogram Flux Loss）**打破帧停滞。
 
@@ -120,7 +139,7 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 
 当 $\boldsymbol{\mu}_t = \mathbf{0}$ 且 $\boldsymbol{\sigma}_t = \sigma_p \mathbf{1}$ 时，KL 散度严格归零。实验 `E15-02` 验证了对角公式与各向同性闭式解之间的数值偏差精确为 $0.0$。
 
-MELLE 的完整训练损失将重建回归、变分 KL、**频谱通量损失**与停止预测二元交叉熵组合为一体：
+这里顺便解答初学者常见的衔接疑问：为什么式 `(15-3)` 推导了高斯 NLL，而下面 MELLE 的实际训练总损失式 `(15-4)` 却改用 $L_1 + L_2$ 回归？因为在声学梅尔谱重建中，若直接最小化自适应方差 NLL，模型容易把难预测的帧方差 $\sigma_{t,d}^2$ 拉得很大来逃避惩罚；MELLE 因此把随机采样与 KL 正则放在潜变量 $\mathbf{z}_t$ 一侧，而在输出梅尔帧 $\hat{\mathbf{y}}_t$ 上采用稳健的 $L_1 + L_2$ 损失（相当于固定各向同性方差的 NLL 再叠加防模糊的 $L_1$ 项），再配**频谱通量损失**与停止预测损失组合成完整目标：
 
 $$\mathcal{L}_{\mathrm{MELLE}} = \underbrace{\frac{1}{T}\sum_{t=0}^{T-1}\Big(\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_1 + \|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_2^2\Big)}_{\mathcal{L}_{\mathrm{reg}}} + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \underbrace{-\frac{\lambda_{\mathrm{flux}}}{T-1}\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1}_{\lambda_{\mathrm{flux}}\mathcal{L}_{\mathrm{flux}}} + \mathcal{L}_{\mathrm{stop}} \tag{15-4}$$
 
@@ -128,35 +147,50 @@ $$\mathcal{L}_{\mathrm{MELLE}} = \underbrace{\frac{1}{T}\sum_{t=0}^{T-1}\Big(\|\
 
 实验 `E15-02` 在 $24\times 16$ 正弦演化频谱上实测：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失高达 **`4.2101`**，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（精确 `-3.456075`）、总损失骤降至 **`-0.4836`**，强力驱动自回归步向前演进。
 
-尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以精准拟合高度非高斯的声学后验分布。为此，微软研究院后续推出直接继任者 **FELLE**（`arXiv:2502.11128`），将 MELLE 的对角高斯头替换为**逐 token 粗到细流匹配（Token-Wise Coarse-to-Fine Flow Matching）**与动态先验条件，彻底消除单峰高斯导致的频谱模糊。
+尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以拟合复杂多峰声学后验。随后的演化沿两条桥梁迅速通向现代连续大模型：
 
-同期沿连续潜扩散路线演进的还包括：以音素速率 VAE-GAN 潜扩散统一合成、零样本适配与文本语音编辑的 **DiffVoice**（`arXiv:2304.11750`），以及消除显式音素对齐与时长预测器的可扩展潜扩散 DiT 架构 **DiTTo-TTS**（`arXiv:2406.11427`，ICLR 2025）。
-
-逐 token/逐块条件扩散架构 **SALAD**（`arXiv:2410.16048`）、**DiTAR**（`arXiv:2502.03930`）与多模态 **Transfusion**（`arXiv:2408.11039`）更进一步：宏观因果 Transformer 提取历史条件 $\mathbf{h}_m$，微观扩散小网络再以 $\mathbf{h}_m$ 为条件生成多峰连续潜块，由此打开了 VibeVoice、CALM 与 VoxCPM2 的爆发窗口。
+- **单帧升级为流匹配**：MELLE 继任者 **FELLE**（`arXiv:2502.11128`）把高斯头换为逐 token 粗到细流匹配；同期潜扩散路线诞生了 **DiffVoice**（`arXiv:2304.11750`）与零对齐 **DiTTo-TTS**（`arXiv:2406.11427`）。
+- **宏观自回归 + 微观条件扩散**：**SALAD**（`arXiv:2410.16048`）、**DiTAR**（`arXiv:2502.03930`）与多模态 **Transfusion**（`arXiv:2408.11039`）确立了“宏观因果主干提特征 $\mathbf{h}_m$ + 微观小扩散头生成多峰潜块”的黄金分工，直接开启了下文 VibeVoice 与 CALM 的工程爆发。
 
 <a name="sec-15-2-2"></a>
 
 ### 15.2.2 $\sigma$-VAE 固定方差噪声注入与 VibeVoice 7.5 Hz 超长播客（`arXiv:2508.19205`）
 
-#### 1. 物理直觉：为何连续自回归长句会滚雪球崩溃，以及 $\sigma$-VAE 的防漂移护栏
+#### 1. 物理直觉：复印机式“暴露偏差”与 $\sigma$-VAE 防漂移护栏
 
-离散语言模型在每一步采样后，输入下一步的一定是词表里某一个**严格合法的码字嵌入**——即便选错了词，向量本身也仍然稳稳落在训练流形之内。连续自回归模型却没有这个“安全网”：第 $t$ 步生成的潜向量 $\hat{\mathbf{z}}_t$ 只要偏离训练分布哪怕 $2\%$，被原样送入第 $t+1$ 步时就会触发轻微分布外误差，第 $t+2$ 步误差进一步放大，几十秒后就会滑出声学流形，变成金属啸叫或彻底沉默。这就是连续空间的**暴露偏差漂移（Exposure-Bias Drift）**。
+离散语言模型每步采样后，输入下一步的一定是词表里某一个**严格合法的码字嵌入**——即便选错了词，向量本身也稳稳落在训练流形内。连续自回归模型却像**用复印机反复复印复印件**：第一张印偏的微小灰斑会被当成第二张的“原稿”，印完 120 轮后整页纸只剩满屏噪点。第 $t$ 步潜向量 $\hat{\mathbf{z}}_t$ 只要偏离训练流形 $2\%$，被原样送入第 $t+1$ 步就会引发正反馈放大，几十秒后滑出声学流形变成金属啸叫——这就是连续空间的**暴露偏差漂移（Exposure-Bias Drift）**。
 
-更微妙的是，标准连续 VAE 在与自回归主干联合或预训练时，为了压低重构误差，编码器学出的后验方差常常发生**方差坍缩**（$\sigma_\phi(\mathbf{x}) \to 0$）。这把潜流形压成了一张薄如蝉翼的“刀锋”，语言模型推理时哪怕踩偏一根头发丝的距离就会跌落悬崖。微软研究院的 **VibeVoice**（Peng 等，`arXiv:2508.19205`）借鉴 *LatentLM* 的 **$\sigma$-VAE** 思想，干脆取消编码器自主缩小方差的权力，强制向连续潜变量注入服从预设分布的固定尺度高斯噪声，把“薄刀锋”拓宽成一根具有容错半径的“光滑管道”。
+更微妙的是，普通连续 VAE 在追求低重建误差时，编码器学出的后验方差常会急剧缩小，触发**方差坍缩**（$\sigma_\phi(\mathbf{x}) \to 0$）。这把原本宽容的潜空间压成了一张薄如蝉翼的“刀锋”，自回归预测哪怕偏离一根头发丝就会跌落悬崖。微软研究院的 **VibeVoice**（Peng 等，`arXiv:2508.19205`）借鉴 *LatentLM* 的 **$\sigma$-VAE** 思想，取消编码器自主缩小方差的权力，改为注入预设尺度的固定高斯噪声，把“薄刀锋”拓宽成一根带容错半径的“光滑管道”。
 
-![图132 范式 F 无 Tokenizer 连续潜空间两大旗舰架构对照：Kyutai CALM/Pocket-TTS 连续 Mimi-VAE + LSD 单步流头 vs. Microsoft VibeVoice 7.5 Hz 双路连续编码器 + 4 层 Next-Token Diffusion](../figures/fig132_concept_continuous_lm_calm_vibevoice.png)
+![图132 范式 F 无 Tokenizer 连续潜空间双架构对照：左栏 Kyutai CALM / Pocket-TTS（12.5 Hz 连续 Mimi-VAE + LSD 单步流映射头），右栏 Microsoft VibeVoice（7.5 Hz 双路 σ-VAE + 4 层流式扩散头，对比自回归 MELLE）](../figures/fig132_concept_continuous_lm_calm_vibevoice.png)
 
-读**图 132** 时，请对照左右两翼的设计哲学：右侧 **VibeVoice** 将超低帧率（$7.5\ \mathrm{Hz}$）双路连续编码器送入 Qwen2.5 骨干，再以 4 层轻量逐 token 扩散头建模多峰连续潜向量；左侧 **Kyutai CALM / Pocket-TTS** 则直接在连续 Mimi-VAE（$12.5\ \mathrm{Hz}$）上用 1 步 LSD 流映射头消除多步扩散延迟。
+读**图 132** 建议按三步走：
 
-#### 2. 极小手算玩具例：开环特征值放大 vs. 噪声注入岭收缩
+1. **先看左栏 `(a)`（Kyutai CALM / Pocket-TTS）**：顶行展示 $24\ \mathrm{kHz}$ 波形经去掉 RVQ 的连续 Mimi-VAE（$12.5\ \mathrm{Hz}$）进入连续自回归 LM，再由 $N_{\mathrm{FE}}=1$ 的 LSD 单步流映射头直达 $\hat{\mathbf{z}}_{t+1}$；下方两张机理小图分别点破两大痛点——左下解释为何拒绝掉进双峰谷底嗡鸣的 MSE 均值改用流采样，右下展示 LSD 如何把 $16$ 步弯曲 ODE 压成 1 条直达弦线。
+2. **再看右栏 `(b)`（Microsoft VibeVoice）**：顶行把 $7.5\ \mathrm{Hz}$ 语义编码与声学 $\sigma$-VAE 拼入 Qwen2.5 主干，再交由 4 层轻量 Next-Token Diffusion 头预测多峰潜向量；左下条形图直接核算出 $90\ \mathrm{min}$ 播客的帧数对比——$50\ \mathrm{Hz}$ 需 `270k`、$12.5\ \mathrm{Hz}$ 需 `67.5k` 均爆出红线，唯有 $7.5\ \mathrm{Hz}$ 的 `40.5k` 稳稳落入 `64K` 窗口上限内。
+3. **重点辨析右下角“$\sigma$-VAE 稳方差防塌缩”小图与底注**：这里纵轴追踪的是**编码器后验方差 $\sigma_\phi$**——普通 VAE 随训练向下塌缩至零（红虚线），而 $\sigma$-VAE 将方差锁死在青绿稳态带内以抑制自回归漂移（注意它与下文图 72(a) 向上发散的预测误差曲线物理量相反）；底部总结对照传统自回归 MELLE，凸显轻量扩散头在 90 分钟 4 人播客上的低开销优势。
 
-考虑一维零均值连续声学潜轨迹 $z_{t+1} = a z_t + u_t$，取平稳自回归系数 $a = 0.96$、信号方差 $\sigma_z^2 = 0.50$。若预测器在无噪声的干净流形上用教师强制训练，遇分布外误差产生微小正反馈增益 $\eta = 0.08$，则开环误差满足 $e_{t+1} = (a + \eta) e_t = 1.04\,e_t$。短短 $120$ 步（仅 $16\ \mathrm{s}$）后，初始单步误差会被放大 $1.04^{120} \approx 110.7$ 倍。
+#### 2. 极小手算玩具例：开环特征值放大、维纳岭收缩证明与“双悬崖”对照
 
-如果在编码端启用 $\sigma$-VAE，向训练输入注入方差 $\sigma_{\mathrm{inj}}^2 = 0.35^2 = 0.1225$ 的独立高斯噪声，最优最小二乘预测器自动获得维纳/岭收缩系数：
+考虑一维零均值连续声学潜轨迹 $z_{t+1} = a z_t + u_t$，取平稳自回归系数 $a = 0.96$、信号方差 $\sigma_z^2 = 0.50$。若预测器在无噪流形上用教师强制训练，遇分布外偏移产生正反馈增益 $\eta = 0.08$，则开环误差满足 $e_{t+1} = (a + \eta)e_t = 1.04\,e_t$。短短 $120$ 步（仅 $16\ \mathrm{s}$）后，初始单步误差会被放大 $1.04^{120} \approx 110.7$ 倍。
 
-$$\gamma(\sigma_{\mathrm{inj}}) = \frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 < 1$$
+为什么向训练输入加随机噪声就能把 $1.04$ 拉回到 $1$ 以下？用三行微积分就能把维纳/岭收缩系数算透。设独立噪声 $\epsilon \sim \mathcal{N}(0, \sigma_{\mathrm{inj}}^2)$，预测器用带噪输入 $z_t + \epsilon$ 线性回归真实下一帧 $z_{t+1} = a z_t + u_t$，令均方预测误差对权重 $w$ 求导归零：
 
-只要闭环误差特征值被压到严格小于 $1$，任何单步随机预测误差都会以 $0.8353^k$ 的指数速率迅速衰减，即使生成 90 分钟长播客也稳态有界。
+$$\begin{aligned}
+\mathcal{L}(w) &= \mathbb{E}\bigl[(a z_t - w(z_t + \epsilon))^2\bigr] = (a - w)^2\sigma_z^2 + w^2\sigma_{\mathrm{inj}}^2, \\
+\frac{\mathrm{d}\mathcal{L}}{\mathrm{d}w} &= -2(a - w)\sigma_z^2 + 2w\sigma_{\mathrm{inj}}^2 = 0 \implies w^* = a\,\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = a\,\gamma(\sigma_{\mathrm{inj}})
+\end{aligned}$$
+
+代入 $\sigma_{\mathrm{inj}} = 0.35$（即 $\sigma_{\mathrm{inj}}^2 = 0.1225$），收缩因子与闭环特征值随之落定：
+
+$$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 < 1$$
+
+只要闭环误差特征值严格小于 $1$，任何单步随机误差都会按 $0.8353^k$ 指数衰减，生成 90 分钟长播客也稳态有界。初学者务必要把 $\sigma$-VAE 两侧的两类“坍缩”区分清楚：
+
+> **⚠️ 易混双悬崖对照：方差坍缩（左崖）vs. 后验坍缩（右崖）**
+>
+> - **左悬崖——方差坍缩（$\sigma_{\mathrm{inj}} \to 0$）**：潜流形细如刀锋，$\lambda_{\mathrm{cl}} = 1.04 > 1$，开环暴露偏差滚雪球爆炸（末帧 RMS 飙至 `12.62`），听觉表现为音高飘移与刺耳金属啸叫。
+> - **右悬崖——后验坍缩（$\sigma_{\mathrm{inj}} \to \infty$）**：注入噪声彻底淹没信号，连续潜通道信噪比归零（如 $\sigma_{\mathrm{inj}} = 2.0$ 时容量跌至 `0.0849 bits/dim`），解码器发现潜向量里全是白噪、索性将其“静音忽略”，听觉表现为发闷含糊。
 
 #### 3. 零跳步数学推导：$\sigma$-VAE、VibeVoice 3200 倍步长链与逐 token 扩散头
 
@@ -164,13 +198,26 @@ $$\gamma(\sigma_{\mathrm{inj}}) = \frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm
 
 $$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{15-5}$$
 
-由此形成一条双向硬约束（详细推导见进阶选读 §15.4.2）：注入尺度 $|\sigma|$ 必须高于临界稳定下界 $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$ 以压制暴露偏差，同时不可过高以免信道容量坍塌。
+由此形成一条双向硬约束（详细推导见进阶选读 §15.4.2）：注入尺度 $|\sigma|$ 必须高于临界稳定下界 $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$ 以压制暴露偏差，同时低于后验坍缩上界 $\sigma_{\max}$ 以保留必需声学带宽。
 
-实验 `E15-03` 在 8 维 120 步轨迹上测得 $\sigma_{\min} = 0.1414$。无 $\sigma$-VAE 时闭环特征值 $\lambda_{\mathrm{cl}} = 1.04$，末帧 RMS 爆炸至 **`12.6183`**；启用 $\sigma_{\mathrm{inj}} = 0.35$ 后特征值收缩为 $0.8353$，末帧 RMS 稳压在 **`0.0944`**（缩小 $133\times$）；而推高至 $\sigma_{\mathrm{inj}} = 2.0$ 时，单维容量骤降至 **`0.0849 bits/dim`**，引发后验坍缩。
+实验 `E15-03` 在 8 维 120 步轨迹上测得 $\sigma_{\min} = 0.1414$。无 $\sigma$-VAE 时闭环特征值 $\lambda_{\mathrm{cl}} = 1.04$，末帧 RMS 爆炸至 **`12.6183`**；启用 $\sigma_{\mathrm{inj}} = 0.35$ 后特征值收缩为 $0.8353$，末帧 RMS 稳压在 **`0.0944`**（误差压缩约 **`133.7×`**，图中四舍五入标为 `134×`）；而推高至 $\sigma_{\mathrm{inj}} = 2.0$ 时，单维容量骤降至 **`0.0849 bits/dim`**，引发后验坍缩。
 
-![图72 连续潜空间自回归暴露偏差漂移与 sigma-VAE 噪声注入稳定窗口：左图展示无噪声注入时的指数发散与适度 sigma-VAE 稳态收敛，右图揭示稳定下界与后验坍缩上界之间的可行设计走廊](../figures/fig72_ch15_sigma_vae_posterior.png)
+![图72 连续潜空间自回归暴露偏差漂移与 sigma-VAE 噪声注入稳定窗口：左图对比无噪声、噪声不足与 sigma=0.35 稳态收敛（误差压缩 134 倍），右图展示失稳区、VibeVoice 等安全设计走廊与后验坍缩模糊区](../figures/fig72_ch15_sigma_vae_posterior.png)
 
-读**图 72** 时，请把左右两图合在一起看：左图呈现开环步数拉长后，无 $\sigma$-VAE 轨迹如何越过流形边界呈指数发散，而适度噪声注入将其锁死在低误差稳态管道内；右图横轴扫过 $\sigma_{\mathrm{inj}}$，清楚标出左侧“暴露偏差失稳区”、中间“安全走廊”与右侧“后验坍缩模糊区”。
+读**图 72** 请按 `(a) → (b)` 三步把握连续 AR 的稳定护栏：
+
+1. **先看左图 `(a)`（对数纵轴，越低越稳）**：红实线（无 $\sigma$-VAE，$\lambda_{\mathrm{cl}}=1.04$）与黄虚线（噪声不足 $\sigma=0.10 < \sigma_{\min}$，$\lambda=1.02$）在 120 步内持续指数抬头，红线末帧 RMS 飙至 `12.62`；青绿实线（$\sigma=0.35, \lambda=0.84$）始终紧贴底部稳态带，把误差压低 `133.7×`（图注取整 `134×`，末帧 `0.0944`）。
+2. **再看右图 `(b)` 的双色纵轴**：横轴扫过编码器注入噪声 $\sigma_{\mathrm{inj}} \in [0, 1.0]$。蓝色左轴画闭环谱半径 $\lambda_{\mathrm{cl}}(\sigma)$，它在红点线 $\sigma_{\min}=0.1414$ 处跌破 `1.0` 失稳红线；紫色右轴画 VAE 重建失真 MSE，随 $\sigma_{\mathrm{inj}}$ 增大单调攀升。
+3. **锁定中间绿色安全走廊**：左红区（$\sigma < 0.1414$）是暴露偏差失稳区，右米黄区（本玩具标定 $\sigma > 0.55$）是重建模糊的后验坍缩区；唯有中间绿色区间（VibeVoice 等系统的安全设计走廊，深绿圆点标出 $\sigma=0.35$）兼得长程稳定与清晰重构。
+
+> **🎧 即学即听 15-B：听见暴露偏差在 `1.28 s` 后如何爆发，以及 $\sigma$-VAE 如何一键稳场（共享增益 `1.3255`）**
+>
+> 两段音频共享同一 `2.56 s` 五元音潜轨迹与初始步噪，唯一差异是训练期是否开启 $\sigma=0.40$ 噪声注入：
+>
+> | 试听音频 | 关键时间戳与听觉变化 | 前半 / 后半 RMSE | 核心物理 takeaway |
+> |---|---|---:|---|
+> | [`ch15_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav) | **`0.00–1.28 s`** 尚可辨认 → **`1.28–2.56 s`** 音高跑偏、金属刺耳毛刺爆发 | `3.3408` / **`7.5300`** | 无 $\sigma$-VAE（$\lambda_{\mathrm{cl}}=1.07$）复印机误差逐帧滚雪球，后半程跌出解码流形 |
+> | [`ch15_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav) | 全程 `0.08–2.48 s`（尤其对比 **`1.28–2.56 s`** 末三音节）紧锁原音色 | 全程 `0.6136` / 后半 **`0.5933`** | $\sigma=0.40$ 把 $\lambda_{\mathrm{cl}}$ 压至 `0.9224 < 1`，后半程失真猛降 **`12.7×`** |
 
 **第二步：VibeVoice 精确 $3{,}200\times$ 步长链与 90 分钟单次生成**。为在常规 $64\mathrm{k}$ 上下文中一口气生成长达 **90 分钟**的多人播客，VibeVoice 将 $24\ \mathrm{kHz}$ 声波压缩至 **$7.5\ \mathrm{Hz}$**（每帧 $133.33\ \mathrm{ms}$）。
 
@@ -204,13 +251,17 @@ Kyutai 提出的 **CALM（Continuous Audio Language Models，`2509.06926`）** �
 
 #### 2. 极小手算玩具例：弯曲流上的 1 步欧拉飞离 vs. LSD 一步直达
 
-设二维弯曲流场让噪声起点 $\mathbf{x}_0$ 沿半径线性收缩且以角速度 $\omega = 2.4\ \mathrm{rad}$ 旋转的螺线飞向目标潜向量 $\mathbf{z}_t$：
+设二维弯曲流场让噪声起点 $\mathbf{x}_0$ 沿半径线性收缩且以角速度 $\omega$ 旋转的螺线飞向目标潜向量 $\mathbf{z}_t$：
 
 $$\mathbf{x}(\tau) = \mathbf{z}_t + (1 - \tau)\,\mathbf{R}(\omega\tau)\,(\mathbf{x}_0 - \mathbf{z}_t), \qquad \tau \in [0, 1] \tag{15-8}$$
 
-若用标准条件流匹配（CFM）学习瞬时速度场 $\mathbf{b}_\tau(\mathbf{x})$，推理时只走 1 步欧拉法 $\hat{\mathbf{x}}_1 = \mathbf{x}_0 + \mathbf{b}_0(\mathbf{x}_0)$，起点旋转切线会把样本远远甩离终点。
+先用一组随手可算的四分之一圆弧数字感受为何单步欧拉会跑偏：取目标 $\mathbf{z}_t = [0, 0]^\top$、噪声起点 $\mathbf{x}_0 = [1, 0]^\top$、旋转角 $\omega = \pi/2$（转过 $90^\circ$）。对式 `(15-8)` 求导得起点 $\tau = 0$ 处的瞬时速度为 $\mathbf{x}'(0) = [-1, +\pi/2]^\top \approx [-1, +1.57]^\top$。若直接走 1 步欧拉法，终点落在：
 
-实验 `E15-05` 在 4 维向量上测得 1 步欧拉误差高达 **`8.0829`**，4 步仍有 **`1.3596`**，直到 16 步中点法才压至 **`0.0153`**。相反，LSD 直接参数化双时间流映射 $X_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{x}_{\tau_{\mathrm{src}}})$，把整段旋转积分打包进一次前向，单步误差精确为 **`0.0`**。
+$$\hat{\mathbf{x}}_1^{\mathrm{Euler}} = [1, 0]^\top + 1 \cdot [-1, +1.57]^\top = [0, +1.57]^\top$$
+
+它沿起点切线横飞出去，离真正目标 $[0, 0]^\top$ 偏出整整 **`1.57`**！反观 LSD 流映射 $f_\phi([1, 0]^\top, 0, 1)$，它直接学习起点到终点的弯曲弦映射，单步精确落回 $[0, 0]^\top$（误差 `0.0`，见图 132(a) 右下插图）。
+
+实验 `E15-05` 将这一算例扩至 $\omega = 2.4\ \mathrm{rad}$ 的 4 维向量：1 步欧拉误差高达 **`8.0829`**，4 步仍有 **`1.3596`**，直到 16 步中点法才压至 **`0.0153`**；而 LSD 把整段旋转积分打包进一次前向，单步误差精确为 **`0.0`**。
 
 #### 3. 零跳步数学推导：连续 Mimi-VAE、LSD 流映射方程与高温采样
 
@@ -220,7 +271,9 @@ $$\mathcal{L}_{\mathrm{VAE}} = \lambda_t \mathcal{L}_t(\mathbf{x}, \hat{\mathbf{
 
 **第二，线性流匹配与 LSD 双时间流映射（衔接第 12 章 §12.4）**。在噪声 $\mathbf{x}_0 = \boldsymbol{\epsilon}$ 与目标帧 $\mathbf{x}_1 = \mathbf{z}_t$ 之间建立条件流 $\mathbf{x}_\tau = (1-\tau)\boldsymbol{\epsilon} + \tau \mathbf{z}_t$，瞬时条件速度为 $\mathbf{z}_t - \boldsymbol{\epsilon}$。
 
-与第 12 章 §12.4 讨论的 MeanFlow 需计算雅可比向量积（JVP）不同，**LSD** 直接参数化任意两时刻 $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}})$ 间的流映射 $f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t)$，使其同时满足**半群自洽律**与**拉格朗日时间导数方程**：
+初学者可以把下面两行方程想成**直飞航班与中转联程**：第一条“半群自洽律”要求“从北京飞上海、再从上海飞东京”的落地位置，必须等于“北京直飞东京”；第二条“拉格朗日时间导数方程”要求航班在任意终点时刻的瞬时航向，必须贴合当地风速场 $\mathbf{b}_{\tau_{\mathrm{dst}}}$。
+
+与第 12 章 §12.4 的 MeanFlow 需计算雅可比向量积（JVP）不同，**LSD** 直接参数化任意两时刻 $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}})$ 间的流映射 $f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t)$，使其同时满足这两条物理约束：
 
 $$\begin{aligned}
 f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{mid}}, \mathbf{h}_t),\; \tau_{\mathrm{mid}}, \tau_{\mathrm{dst}}, \mathbf{h}_t\Big) &= f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t), \\
@@ -256,7 +309,11 @@ $$\hat{\mathbf{z}}_t = f_\phi\bigl(\boldsymbol{\epsilon}',\; \tau_{\mathrm{src}}
 
 $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}920}{640} = 3.0, \qquad \Delta f_{\mathrm{Nyquist}} = \frac{f_{s,\mathrm{out}} - f_{s,\mathrm{in}}}{2} = 24.0 - 8.0 = +16.0\ \mathrm{kHz} \tag{15-12}$$
 
-为同时兼顾语言模型的长上下文效率、显式语义-声学解耦与高保真连续细节，VoxCPM2 的 2B 主干划分为四个串联级（`LocEnc → TSLM → 半离散 FSQ → RALM → LocDiT`）：
+为同时兼顾语言模型的长上下文效率、显式语义-声学解耦与高保真连续细节，VoxCPM2 的 2B 主干划分为四个串联级。先用一段 **1 秒音频的张量形状流** 建立直觉：
+
+`16 kHz 输入 [16,000]` $\xrightarrow{\text{AudioVAE V2 编码}}$ `25 Hz 连续潜帧 [25, 64]` $\xrightarrow{\text{LocEnc } P=4}$ `6.25 Hz 块特征 [6.25, 256]` $\xrightarrow{\text{TSLM + FSQ}}$ `512 维 9 级语义骨架` $\xrightarrow{\text{RALM + LocDiT}}$ `预测潜帧 [25, 64]` $\xrightarrow{\text{AudioVAE V2 解码}}$ **`48 kHz 波形 [48,000]`**。
+
+其中半离散 FSQ 使用 $\mathbf{q} = \operatorname{round}(4\tanh(\mathbf{W}_{\mathrm{fsq}}\mathbf{h}))$：由于 $\tanh$ 将输出压进 $(-1, 1)$，乘以 $4$ 后落在 $(-4, 4)$，取整正好产生 $L = 9$ 个对称整数格点 $\{-4, -3, \dots, +4\}$。之所以叫“半离散”，是因为只有语义骨架过 FSQ 离散格点，声学细节全程留在连续潜空间中由 LocDiT 生成：
 
 | 阶段模块 | 经核验结构规格 | 帧率 / 张量形态 | 数学职责与信息流 |
 |---|---|---|---|
@@ -268,16 +325,16 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 
 #### 3. Seed-TTS-Eval 同口径定量对照（遵循八要素与评测红线）
 
-按照全书评测八要素口径，下表汇总 **Seed-TTS-Eval** 上连续潜空间旗舰与离散/非自回归基线的已核验公开数据（完整基准协议见第 13 章 §13.4）。其中 `test-en` 源自 Common Voice 英语、`test-zh` 源自 DiDiSpeech 中文、`test-hard` 为中文难句；英文 WER 由 `Whisper-large-v3` 评估，中文 CER 由 `Paraformer-zh` 评估，`SIM-o` 为微调 `WavLM-large` 相对原始参考提示的余弦相似度：
+按照全书评测八要素口径，下表汇总 **Seed-TTS-Eval** 上连续潜空间旗舰与离散/非自回归基线的已核验公开数据（完整协议见第 13 章 §13.4）。英文 WER 由 `Whisper-large-v3` 评估，中文 CER 由 `Paraformer-zh` 评估，`SIM-o` 为微调 `WavLM-large` 相对原始提示的余弦相似度：
 
-| 模型 | 开源与参数量 | 架构范式 | `test-en` WER (%) $\downarrow$ | `test-en` `SIM-o` $\uparrow$ | `test-zh` CER (%) $\downarrow$ | `test-zh` `SIM-o` $\uparrow$ | `test-hard` CER (%) $\downarrow$ | 一手出处 |
-|---|---|---|---|---|---|---|---|---|
-| **真人参考（Ground Truth）** | — | 真实录音 | $2.14$ | $0.734$ | $1.26$ | $0.755$ | — | Seed-TTS-Eval 官方基线 |
-| **VoxCPM2（48 kHz）** | 开源 · 2.0B | 范式 F 连续非对称 VAE + LocDiT | $1.84$ | **$0.753$** | $0.97$ | **$0.795$** | $8.13$ | OpenBMB `VoxCPM2` 官方报告 |
-| **VibeVoice-1.5B** | 开源 · 1.5B | 范式 F 7.5 Hz $\sigma$-VAE + NTD（90 分钟） | $3.04$ | $0.689$ | $1.16$ | $0.744$ | — | VibeVoice 技术报告（`2508.19205`） |
-| **Qwen3-TTS-12Hz-1.7B** | 开源 · 1.7B | 范式 D/E 双轨 12.5 Hz 多码本 | **$1.24$** | 另见跨语表 | $0.77$ | 另见跨语表 | — | `arXiv:2601.15621` 表 5 |
-| **CosyVoice 3（1.5B）** | 开源 · 1.5B | 范式 C 离散 FSQ + 流匹配（经 RL） | $1.45$ / $2.22^*$ | $0.720^*$ | **$0.71$** / $1.12^*$ | $0.781^*$ | **$5.83^*$** | `2601.15621` 表 5 / VoxCPM 复测$^*$ |
-| **F5-TTS** | 开源 · 0.3B | 非自回归 OT-CFM DiT | $1.83$ | $0.647$ | $1.56$ | $0.741$ | $8.67$ | `2601.15621` 表 5 / ModelScope |
+| 模型（参数与架构范式） | `test-en` WER (%) $\downarrow$ / `SIM-o` $\uparrow$ | `test-zh` CER (%) $\downarrow$ / `SIM-o` $\uparrow$ | `test-hard` CER (%) $\downarrow$ | 一手出处 |
+|---|---|---|---|---|
+| **真人参考（Ground Truth）** | $2.14$ / $0.734$ | $1.26$ / $0.755$ | — | Seed-TTS-Eval 官方基线 |
+| **VoxCPM2**（开源 2.0B · 48 kHz 连续非对称 VAE + LocDiT） | $1.84$ / **$0.753$** | $0.97$ / **$0.795$** | $8.13$ | OpenBMB 官方报告 |
+| **VibeVoice-1.5B**（开源 1.5B · 7.5 Hz $\sigma$-VAE + NTD） | $3.04$ / $0.689$ | $1.16$ / $0.744$ | — | VibeVoice 报告（`2508.19205`） |
+| **Qwen3-TTS-12Hz-1.7B**（开源 1.7B · 12.5 Hz 双轨多码本） | **$1.24$** / 另见跨语表 | $0.77$ / 另见跨语表 | — | `arXiv:2601.15621` 表 5 |
+| **CosyVoice 3**（开源 1.5B · 离散 FSQ + 流匹配 RL） | $1.45$ / $2.22^*$（`SIM-o` $0.720^*$） | **$0.71$** / $1.12^*$（`SIM-o` $0.781^*$） | **$5.83^*$** | `2601.15621` 表 5 / 开源复测$^*$ |
+| **F5-TTS**（开源 0.3B · 非自回归 OT-CFM DiT） | $1.83$ / $0.647$ | $1.56$ / $0.741$ | $8.67$ | `2601.15621` 表 5 / ModelScope |
 
 > **跨报告归一化口径说明**：表中带 `*` 项为不同开源仓库在略有差异的 ASR 文本归一化脚本下的同测口径（详见第 13 章 §13.3 文本归一化陷阱）；此外，表内客观 `WER/SIM-o` 属于代理指标，不能直接等同于真人盲听自然度，且 VibeVoice 的核心优势在于长达 **90 分钟多人对话连贯性**而非单短句打榜。从中仍可清晰看出：无 Tokenizer 连续方案 **VoxCPM2** 在中英 `SIM-o`（$0.795 / 0.753$）上全面追平乃至反超真人参考基准，同时原生输出 $48\ \mathrm{kHz}$ 音频，验证了取消离散 VQ 后音色保真度的结构红利。
 
@@ -305,13 +362,22 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 
 自回归模型写一句话或吐一段语音，必须像打字机一样从第 1 格严格敲到第 $L$ 格——即使第 1 格很模糊而第 50 格非常明确，也必须硬着头皮先猜第 1 格，错一步则步步歪。吸收掩码离散扩散则更像拼图：前向过程在连续扩散时间 $\tau \in [0, 1]$ 上把干净 token 随机涂黑为吸收态 $[\mathrm{M}]$（一旦涂黑便不再变回原词，直到 $\tau = 1$ 全序列变为掩码）；反向推理时，双向注意力一次性扫视全序列，优先揭开**置信度最高（或香农熵最低）**的骨干 token，把尚未拿准的过渡帧重新涂回掩码，在下一轮借着刚揭开的左右邻居把模糊处填得严丝合缝。
 
-![图133 吸收掩码离散扩散音频与全模态模型架构（DIFFA-2、LLaDA-TTS 与 Omni-Diffusion）：双向 dLLM 并行解蔽、双语义-声学适配器与块扩散因果 KV 缓存拓扑](../figures/fig133_concept_discrete_diffusion_diffa.png)
+![图133 吸收态离散扩散三阶演进：① DIFFA-2 全句并行解蔽（噪声时间 τ: 1→0 与序列位 y_1..y_6）与 VRPO 对偶采样；② LLaDA-TTS 冻结左右语境原位填空；③ 块扩散块间因果 KV 缓存与块内双向去噪](../figures/fig133_concept_discrete_diffusion_diffa.png)
 
-读**图 133** 时，注意三条核心数据通路的互补性：上层为 **DIFFA-2** 的双语义-声学适配器对接双向 LLaDA 理解骨干；中层为 **LLaDA-TTS** 冻结编辑区间外上下文、在双向注意力下原位填空的机制；下层则展示**块扩散**如何以块间因果掩码与块内双向掩码同时赢得 KV 缓存与局域并行。
+读**图 133** 请自上而下按 **`① → ② → ③`** 三阶演进主线把握离散扩散如何一步步走向实用：
 
-#### 2. 极小手算玩具例：前向留存概率、ELBO 权重与多步解蔽增益
+1. **先看顶层 `①`（全句并行解蔽 + VRPO）**：音频经双路适配器送入双向 LLaDA 主干；中央网格严格区分纵轴**噪声时间 $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$** 与横轴**序列位 $y_1 \dots y_6$**，展示高置信位一旦解蔽即被锁定；最右侧 VRPO 用**对偶采样**估算 $\widehat{\Delta\mathrm{ELBO}}$ 并回传低方差梯度。
+2. **再看中层 `②`（冻结左右语境原位填空）**：把`“明天上午会议改为”`与`“在三号会议室举行”`两侧冻结，仅对中段 4 个 `[M]` 做双向并行解蔽，一口气填出`“下午三点准时开始”`，天然承接左右音色与韵律（单向自回归模型无法看见右侧韵律）。
+3. **最后看底层 `③`（块扩散流式化）**：左侧 $3\times 3$ 注意力矩阵把块间设为因果 `KV`（右上角 $-\infty$ 禁止偷看未来块 $B_3$）、块内保留 `双向`；块 $B_1$ 解蔽完立即写入 KV 缓存并流式吐音，从而把首包延迟压至单块时长。
 
-遵循全书符号规范 `N1–N2`：**连续扩散时间一律记为 $\tau \in (0, 1]$**，序列 token 位置记为 $i \in \{1, \dots, L\}$，避免与离散帧步 $t$ 混淆。需要留意时间方向约定：§15.2.3 连续流匹配沿 $\tau = 0$（噪声）$\to \tau = 1$（数据）演化，而本节吸收态离散扩散沿前向加噪文献惯例取 $\tau = 0$（洁净 token）$\to \tau = 1$（全掩码态 $[\mathrm{M}]$），与[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)一致，留存概率统一记为 $\bar{\alpha}_\tau$（从 $\bar{\alpha}_0 = 1$ 单调降至 $\bar{\alpha}_1 = 0$）。对比两种常用调度：
+#### 2. 极小手算玩具例：时间方向预警、前向留存概率与 ELBO 权重
+
+> **⚠️ 扩散时间轴方向提醒（避免与 §15.2.3 混淆）**
+>
+> - **§15.2.3 连续流匹配（OT-CFM / LSD）**：$\tau = 0$ 是纯噪声，$\tau = 1$ 是干净数据，推理沿 $\tau: 0 \to 1$ 前进。
+> - **本节吸收态离散扩散（MDLM / LLaDA）**：遵循前向加噪惯例，$\tau = 0$ 是洁净 token，$\tau = 1$ 是全掩码态 $[\mathrm{M}]$，留存概率 $\bar{\alpha}_\tau$ 从 $1$ 单调降至 $0$；**反向生成推理沿 $\tau: 1.0 \to 0.0$ 推进**，与[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)及图 133 完全一致。
+
+遵循全书符号规范 `N1–N2`：连续扩散时间一律记为 $\tau \in (0, 1]$，序列位置记为 $i \in \{1, \dots, L\}$（图中输出 token 记为 $y_1, \dots, y_6$），避免与离散帧步 $t$ 混淆。下面对比两种常用调度：
 
 1. **线性调度**：$\bar{\alpha}_\tau = 1 - \tau$，导数 $\bar{\alpha}'_\tau = -1$。在 $\tau = 0.25$ 处，掩码率为 $1 - \bar{\alpha}_{0.25} = 0.25$，连续时间 ELBO 权重 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / 0.25 = 4.0$。
 2. **余弦调度**：$\bar{\alpha}_\tau = \cos\!\bigl(\frac{\pi}{2}\tau\bigr)$，导数 $\bar{\alpha}'_\tau = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau\bigr)$。在 $\tau = 0.25$ 处，留存率高达 $\cos(\pi/8) \approx 0.9239$，掩码率仅 $0.0761$，权重 $w(0.25) \approx 7.8969$；在 $\tau = 0.50$ 处，掩码率仅 $1 - \frac{\sqrt{2}}{2} \approx 0.2929$。可见余弦调度在低噪声段（$\tau$ 较小）保留了更细腻的局部声学细化预算，避免了线性调度在收尾阶段过早耗尽解蔽步数（对应实验 `E15-08`）。
@@ -328,7 +394,9 @@ $$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,
 
 $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{15-14}$$
 
-**退化极限与数值自检**：代入线性调度 $\bar{\alpha}_\tau = 1 - \tau$，权重恰好化简为 $-\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / \tau$——这正是 8B 开源掩码扩散语言模型基座 **LLaDA**（Nie 等，`arXiv:2502.09992`，MIT）以及构建于其上的 DIFFA-2 与 LLaDA-TTS 的核心训练公式。直观上，随机掩码下期望被掩盖的 token 数正比于 $\tau$，乘以 $1/\tau$ 恰好抵消掩码数量缩放，使每个扩散时间尺度对总似然界的贡献严格平衡（进阶选读 §15.4.1 将证明该界在贝叶斯最优去噪器下与真实联合负对数似然精确零间隙相等）。
+**退化极限与权重直觉**：怎样直观理解式 `(15-14)` 前面的权重 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$？它正是统计学里的**解蔽失效率（Unmasking Hazard Rate）**：分子 $-\bar{\alpha}'_\tau$ 是当前瞬间新揭开的 token 速率，分母 $1 - \bar{\alpha}_\tau$ 是此刻仍被盖住的掩码比例。
+
+代入线性调度 $\bar{\alpha}_\tau = 1 - \tau$，权重化简为 $1/\tau$——这正是开源 8B 基座 **LLaDA**（Nie 等，`arXiv:2502.09992`，MIT）以及 DIFFA-2 与 LLaDA-TTS 的核心公式。随机掩码下期望被盖住的 token 数正比于 $\tau$，乘以 $1/\tau$ 恰好抵消掩码个数缩放，使每个噪声时间段对似然界的贡献严格平衡（§15.4.1 将证明该界零间隙）。
 
 **第三步：反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$；Wang 等人提出的 **ReMDM** 进一步允许对已解蔽但低置信的 token 执行迭代重掩码纠错，解锁推理期算力扩展（Inference-Time Scaling）。
 
@@ -341,13 +409,35 @@ $$H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau
 
 3. 依据调度目标剩余掩码数 $\lfloor L' (1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$，仅保留得分最高的 $K_s$ 个位置写入 $\hat{x}_i$，其余低置信度位置继续保持（或在 ReMDM 中重新置回）$[\mathrm{M}]$，留待下一步在更完整双向上下文中重新预测。
 
-为什么步数过少会触发严重语音毛刺？因为同一轮中并行解蔽的所有 token 彼此**条件独立采样**——若 $S = 1$ 或 $S = 2$，相邻两个声学帧在看不到彼此结果的情况下同时落子，极易拼出不合法的共振峰跳变与音节断裂。
+为什么步数过少会触发严重语音毛刺？我们直接把**图 133 顶层 `①`** 的 6 个 token 位 $y_1 \dots y_6$ 拿来做一次 **3 步解蔽全流程走查**（对应 $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$）：
+
+| 推理轮次与噪声时间 $\tau$ | 当前 6 位序列状态 | 双向主干预测各掩码位最高置信度 | 本轮动作（锁定最高置信位） |
+|---|---|---|---|
+| **初始**（$\tau = 1.0$） | `[ [M], [M], [M], [M], [M], [M] ]` | — | 全画布涂黑，尚未落子 |
+| **第 1 步**（$\tau \to 0.6$） | `[ [M], y_2, [M], [M], y_5, [M] ]` | `[0.42, 0.91*, 0.55, 0.38, 0.88*, 0.49]` | 优先锁定高把握的 $y_2, y_5$ 作双向锚点 |
+| **第 2 步**（$\tau \to 0.2$） | `[ y_1, y_2, y_3, [M], y_5, y_6 ]` | `[0.89*, –, 0.84*, 0.61, –, 0.86*]` | 看见 $y_2, y_5$ 后，邻位 $y_1, y_3, y_6$ 置信度暴涨并锁定 |
+| **第 3 步**（$\tau \to 0.0$） | `[ y_1, y_2, y_3, y_4, y_5, y_6 ]` | `[–, –, –, 0.96*, –, –]` | 左右语境齐备，补全最难衔接位 $y_4$ 收官 |
+
+对照上表一眼就能明白症结所在：同一轮中并行解蔽的所有 token 彼此**条件独立采样**。若强行压缩到 $S = 1$ 步，位置 1、3、4、6 只能在看不见 $y_2, y_5$ 的情况下凭 $38\%\text{–}55\%$ 的低置信盲猜，极易拼出不合法的共振峰跳变与音节断裂。
 
 实验 `E15-09` 在 64 帧局部耦合序列上给出清晰的步数相变：置信度解蔽准确率随 $S$ 从 `47.79%`（$S=1$）、`72.40%`（$S=2$）跃升至 `99.09%`（$S=4$）、`99.61%`（$S=8$）与 `100.00%`（$S=16$）。同等 8 步下，置信度（`99.61%`）与负熵（`85.03%`）均大幅领先随机解蔽（`69.01%`）。
 
-![图73 吸收掩码离散扩散步数精度曲线与调度对比：左图对比 1～16 步并行解蔽下置信度、负熵与随机策略的准确率爬升，右图对比线性与余弦调度的留存概率及 ELBO 权重分布](../figures/fig73_ch15_masked_diffusion_steps.png)
+![图73 吸收掩码离散扩散步数相变与调度剖面：左图对比 1～16 步置信度、负熵与随机解蔽准确率（置信度 4 步即达 99.1%），右图对比线性与余弦留存概率及 ELBO 权重剖面](../figures/fig73_ch15_masked_diffusion_steps.png)
 
-读**图 73** 时，左图展示了 $S = 2 \to 4 \to 8$ 之间的陡峭精度爬坡，说明局部耦合 token 只需少量迭代即可建立双向上下文一致性；右图精确绘制了线性 $\bar{\alpha}_{\mathrm{lin}}(\tau) = 1 - \tau$ 与余弦 $\bar{\alpha}_{\mathrm{cos}}(\tau) = \cos(\frac{\pi}{2}\tau)$（$\tau = 0.5$ 时掩码率 `0.2929`，与 `E15-08` 一致）的留存率及权重曲线，解释为何余弦调度在低噪声收尾区提供更细致的精修步数。
+读**图 73** 请按 `(a) → (b)` 三步把握并行解蔽的步数门槛与调度设计：
+
+1. **先看左图 `(a)`（$S = 1 \to 16$ 步数相变）**：三条曲线在 $S=1$ 全被锁在 `47.8%`；随着步数增至 $S=2 \to 4$，绿色置信度优先曲线爆发陡峭相变，仅 4 步就跃升至 `99.1%`（8 步 `99.6%`、16 步 `100.0%`），显著领先蓝色负熵与红色随机解蔽。
+2. **再看右图 `(b)` 的阅读方向提示**：横轴 $\tau$ 从左到右画的是前向加噪 `0.0 → 1.0`（洁净到全掩码），因此**反向生成推理时请从右往左看（$\tau: 1.0 \to 0.0$）**；左侧青蓝纵轴画留存率 $\bar{\alpha}(\tau)$，右侧棕红纵轴画 ELBO 权重 $w(\tau)$。
+3. **聚焦最左绿色阴影带（$\tau < 0.25$ 低噪声收尾区）**：余弦留存曲线（绿实线）在此段比线性（蓝虚线）更平缓、ELBO 权重（红点划线）抬得更高，把更多精修步数留给最后的声学细节打磨。
+
+> **🎧 即学即听 15-C：亲耳分辨“2 步并行拼缝毛刺 vs. 8 步迭代平滑精修”（共享增益 `1.3255`）**
+>
+> 两段音频均由同一 12 簇余弦置信度离散扩散器解码，仅将并行步数从 $S=2$ 增至 $S=8$：
+>
+> | 试听音频 | 关键时间戳与听觉定位 | token / 转移准确率 | 对数梅尔 RMSE | 核心物理 takeaway |
+> |---|---|---:|---:|---|
+> | [`ch15_discrete_diff_2step.wav`](../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav) | 重点听 **`0.58–2.02 s`** 中间三音节 `/i/-/e/-/u/` 的突兀切音与跳帧毛刺 | `56.25%` / `42.86%` | $1.2671$ | $S=2$ 条件独立盲猜过多，邻帧来不及看彼此结果就硬落子 |
+> | [`ch15_discrete_diff_8step.wav`](../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav) | 同段 **`0.58–2.02 s`** 音节过渡彻底丝滑，再对照 15-B 的 `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | 8 步完全消除拼缝；残余 `0.7307`（略高于连续 $\sigma$-VAE 的 `0.6136`）即离散词表的不可约量化地板 |
 
 <a name="sec-15-3-2"></a>
 
@@ -369,9 +459,17 @@ $$\begin{aligned}
 \mathcal{C}_{\mathrm{AR}} &= \sum_{t=0}^{L - 1} \bigl(L_p + t + 1\bigr)
 \end{aligned} \tag{15-16}$$
 
-**双极限自检（实验 `E15-11`）**：令 $B_{\mathrm{blk}} = 1$、$S_{\mathrm{blk}} = 1$，式 `(15-16)` 的 $\mathcal{C}_{\mathrm{block}}$ 精确退化为纯自回归 $\mathcal{C}_{\mathrm{AR}}$（误差 `0.0`）；令 $B_{\mathrm{blk}} = L$、$S_{\mathrm{blk}} = S_{\mathrm{full}}$ 且 $L_p = 0$，它又精确退化为全序列扩散 $\mathcal{C}_{\mathrm{full}}$（误差 `0.0`）。
+**双极限自检与 3 行算术验算（实验 `E15-11`）**：令 $B_{\mathrm{blk}} = 1$、$S_{\mathrm{blk}} = 1$，式 `(15-16)` 的 $\mathcal{C}_{\mathrm{block}}$ 精确退化为纯自回归 $\mathcal{C}_{\mathrm{AR}}$（误差 `0.0`）；令 $B_{\mathrm{blk}} = L$、$S_{\mathrm{blk}} = S_{\mathrm{full}}$ 且 $L_p = 0$，它又精确退化为全序列扩散 $\mathcal{C}_{\mathrm{full}}$（误差 `0.0`）。
 
-在 $L = 128$ 帧（$12.5\ \mathrm{Hz}$ 约 $10.2\ \mathrm{s}$）、提示 $L_p = 32$ 的流式任务上，相比 $32$ 步全序列扩散，取 $B_{\mathrm{blk}} = 16$（每块 $1.28\ \mathrm{s}$）、$S_{\mathrm{blk}} = 4$ 的块扩散将 TTFA 从 **`455.68 ms`** 压至 **`17.23 ms`**（加速 **`26.45×`**），并借 KV 缓存复用把总注意力计算削减 **`15.38×`**。
+把具体参数 $L_p = 32$、$L = 128$（$12.5\ \mathrm{Hz}$ 约 $10.24\ \mathrm{s}$）、$B_{\mathrm{blk}} = 16$（共 $N_b = 8$ 块，每块 $1.28\ \mathrm{s}$）、$S_{\mathrm{blk}} = 4$ 与全序列 $S_{\mathrm{full}} = 32$ 直接代入式 `(15-16)`：
+
+$$\begin{aligned}
+\mathcal{C}_{\mathrm{full}} &= 32 \times (32 + 128)^2 = \mathbf{819{,}200}, \\
+\mathcal{C}_{\mathrm{block}}^{(b=0)} &= 4 \times 16 \times (32 + 16) = \mathbf{3{,}072}, \\
+\mathcal{C}_{\mathrm{block}} &= 64 \times \sum_{b=0}^{7}(48 + 16b) = 64 \times 832 = \mathbf{53{,}248} \implies \frac{819{,}200}{53{,}248} = \mathbf{15.38\times}
+\end{aligned}$$
+
+全序列扩散必须跑完全部 $819{,}200$ 次注意力配对才吐第 1 帧，而块扩散仅算完首块 $3{,}072$ 对便立刻流式发声！正是凭借这 $266\times$ 的首块算力缩减，块扩散在该 $10.24\ \mathrm{s}$ 任务上把 TTFA 从 **`455.68 ms`** 压至 **`17.23 ms`**（加速 **`26.45×`**，30 s 长句加速 **`130×`**），总注意力计算量同步削减 **`15.38×`**。
 
 #### 2. 三大离散扩散旗舰架构剖析
 
@@ -402,13 +500,13 @@ $$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\
 | **CALM / Pocket-TTS**（`2509.06926`） | 24 kHz → **12.5 Hz** 语音 / 25 Hz 音乐 | 连续 Mimi-VAE（$\mathbb{R}^{32}$ / $\mathbb{R}^{128}$） | 因果 Transformer（Pocket-TTS 约 100M） | **1 步 MLP 流映射头（LSD）** | **拉格朗日自蒸馏（LSD）** + 潜 CFG |
 | **VibeVoice**（`2508.19205`） | 24 kHz → **7.5 Hz**（$3{,}200\times$） | 双路连续 **$\sigma$-VAE** + 语义编码器（$\mathbb{R}^{64}$） | Qwen2.5（1.5B / 7B，64k $\approx 90\ \mathrm{min}$） | 4 层 **Next-Token Diffusion**（123M / 40M） | DDPM / DPM-Solver + CFG |
 | **VoxCPM2**（`2606.06928`） | **16 kHz 入 / 48 kHz 出**；25 Hz → 6.25 Hz | **非对称 AudioVAE V2**（$\mathbb{R}^{64}$）+ 512 维 9 级 FSQ | LocEnc → TSLM（28L）→ RALM（8L） | **LocDiT**（12L，$d=1024$）CFM 欧拉 + CFG | 端到端 CFM + FSQ 直通估计 |
-| **DIFFA / DIFFA-2**（`2507.18452` / `2601.23161`） | 16 kHz Whisper 特征帧 | Whisper-Large-V3 + 双语义/声学 Q-Former | **LLaDA-8B** 双向掩码 dLLM | 迭代置信度并行解蔽（文本输出） | 四阶段课程 + **VRPO 反义 ELBO** |
+| **DIFFA / DIFFA-2**（`2507.18452` / `2601.23161`） | 16 kHz Whisper 特征帧 | Whisper-Large-V3 + 双语义/声学 Q-Former | **LLaDA-8B** 双向掩码 dLLM | 迭代置信度并行解蔽（文本输出） | 四阶段课程 + **VRPO 对偶 ELBO** |
 | **LLaDA-TTS**（`2603.26364`） | 24 kHz → **25 Hz** | CosyVoice 3 单码本 FSQ（$3^8=6{,}561$） | **Qwen2-0.5B** 双向注意力迁移 | 固定 $64$ 步并行解蔽 + CosyVoice 声码器 | 掩码扩散 ELBO + **零样本对齐头编辑** |
 | **Omni-Diffusion**（`2603.06577`） | 16/24 kHz 统一多模态 | SenseVoice + GLM-4-Voice + MAGViT-v2 + BPE | **Dream-7B-Instruct** 双向 dLLM | **负熵解码** + 位置惩罚（$\gamma_p=0.5$） | 衰减尾填充掩码（$\gamma=0.6$） |
 
 <a name="sec-15-3-3"></a>
 
-### 15.3.3 VRPO：离散扩散反义 ELBO 方差缩减偏好优化
+### 15.3.3 VRPO：离散扩散对偶 ELBO 方差缩减偏好优化
 
 > **跨章分工声明**：[第 11 章 §11.3～§11.4](11_sft-preference-and-audio-rl.md) 已系统建立自回归与流匹配音频模型的强化学习与偏好优化体系（DPO、SimPO、KTO、GRPO、GSPO、DiffRO、MGRD 与 DuplexPO）。离散扩散模型缺乏精确的逐 token 自回归对数似然，无法直接套用标准 DPO；由 **LLaDA 1.5**（Zhu 等，`arXiv:2505.19223`）率先提出并被 **DIFFA-2**（`arXiv:2601.23161`）引入音频对齐的**方差缩减偏好优化（VRPO）**集中在本节剖析，底层连续时间 ELBO 证明见[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)。
 
@@ -422,16 +520,22 @@ $$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\
 
 $$\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta})\bigr] > -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}]\bigr) \tag{15-18}$$
 
-二阶泰勒展开表明，这种非线性偏差与梯度的随机抖动都正比于估计量的方差 $\mathrm{Var}(\hat{\Delta})$。当训练步数宝贵、每条样本只允许做少量蒙特卡洛前向（例如总预算 $N_{\mathrm{mc}} = 8$ 次）时，朴素采样会让方差暴涨、偏好边界漂移甚至训练发散。**VRPO（Variance-Reduced Preference Optimization）**通过两根支柱从根源上压缩方差。
+先用两个极简数字验算为何“无偏估计塞进凸损失反而跑偏”：设真实偏好边际 $\Delta = 0$，真损失为 $-\ln\sigma(0) = \ln 2 \approx \mathbf{0.6931}$。若无偏蒙特卡洛估计量以各 $50\%$ 概率抖动到 $+2$ 或 $-2$（均值仍严格为 $0$），实际期望损失却暴涨至：
 
-#### 2. 极小手算玩具例：反义配对如何凭空消灭一半以上方差
+$$\mathbb{E}[f(\hat{\Delta})] = \frac{1}{2}\bigl[-\ln\sigma(+2) - \ln\sigma(-2)\bigr] = \frac{1}{2}(0.1269 + 2.1269) = \mathbf{1.1269}\quad (\text{单靠方差凭空虚高 } +62.6\%!)$$
 
-设某蒙特卡洛估计量 $X$ 在随机时间 $\tau \in (0, 1]$ 上单调递减，即 $\tau$ 越大上下文越稀薄、策略相对参考的优势越小，记作 $X(\tau) = 1 - \tau$，单次抽样方差为 $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$。
+二阶泰勒展开表明，这种非线性偏差与梯度抖动都正比于方差 $\mathrm{Var}(\hat{\Delta})$。在固定前向预算（如 $N_{\mathrm{mc}} = 8$）下，**VRPO（Variance-Reduced Preference Optimization）**靠两根支柱斩断方差。
+
+#### 2. 极小手算玩具例：像“跷跷板”一样的对偶采样如何零算力消方差
+
+把 **VRPO 对偶采样（Antithetic Sampling）**想成游乐场里的**跷跷板**：如果每次随机抽样都把木板一端抬高或压低，单点读数就会剧烈晃动；可只要每次同时在对称位置 $(u, 1-u)$（以及互补时间 $(\tau, 1-\tau)$）各坐一个人，一端偏高 $+0.3$ 时另一端正好偏低 $-0.3$，两端一平均就把线性斜率带来的抖动完全抵消！
+
+用一行代数验证这个跷跷板效应。设单次估计量随扩散时间线性递减 $X(\tau) = 1 - \tau$（$\tau \sim \mathcal{U}(0, 1]$），单次抽样方差为 $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$：
 
 1. **两次独立抽样平均**：$\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_1) + X(\tau_2))$，方差减半为 $\frac{1}{24} \approx 0.0417$。
-2. **反义配对（Antithetic Pairing）**：令 $\tau_2 = 1 - \tau_1$，构造 $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$。因为两次抽样呈负相关（$\rho = -1$），组合方差 $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ 直接坍缩为 **`0`**。在真实的含随机掩码扩散 ELBO 中，$\rho$ 虽不至于达到 $-1$，但仍能稳定落在强烈负相关区间（如 $\rho \approx -0.48$），零额外算力即可斩断近半方差。
+2. **对偶配对（Antithetic Pairing）**：令 $\tau_2 = 1 - \tau_1$，构造 $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$。由于两次抽样完美负相关（$\rho = -1$），组合方差 $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ 直接归 **`0`**。在真实随机掩码扩散 ELBO 中，$\rho$ 虽不至于达到 $-1$，但仍稳落在强负相关区间（如 $\rho \approx -0.48$），零额外算力即可再斩断近半方差。
 
-#### 3. 零跳步数学推导：DPO-ELBO 解析梯度、最优预算分配与反义估计量
+#### 3. 零跳步数学推导：DPO-ELBO 解析梯度、最优预算分配与对偶估计量
 
 **第一步：DPO-ELBO 目标与精确解析梯度**。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_k \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_k) = -\bar{\alpha}'_{\tau_k} / (1 - \bar{\alpha}_{\tau_k})$，则条件 ELBO 估计为：
 
@@ -458,32 +562,38 @@ $$\begin{aligned}
 
 $$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{15-22}$$
 
-仔细审视式 `(15-22)` 的右端：在固定总预算 $N_{\mathrm{mc}}$ 下，第二项 $\mathbb{E}_\tau[v(\tau)] / N_{\mathrm{mc}}$ 是一个**完全不随分配比例改变的常数**；而第一项 $\mathrm{Var}_\tau(\mu(\tau)) / n_\tau$ 严格随时间采样数 $n_\tau$ 增大而单调缩小。因此，在任何正整数因子分解中，将时间采样拉满、每个时间点仅抽单次掩码——即 **$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$**——是严格全局方差最小解。
+仔细审视式 `(15-22)` 的物理含义：外层 $\mathrm{Var}_\tau(\mu(\tau))$ 衡量“抽到轻掩码（简单）还是重掩码（极难）带来的难度跨度”，内层 $\mathbb{E}_\tau[v(\tau)]$ 衡量“固定掩码比例下随机挑哪几个词被盖住的抖动”。
 
-**第三步：VRPO 支柱二——反义采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。
+在固定总预算 $N_{\mathrm{mc}}$ 下，第二项 $\mathbb{E}_\tau[v(\tau)] / N_{\mathrm{mc}}$ 是**完全不随分配比例改变的常数**；而第一项 $\mathrm{Var}_\tau(\mu(\tau)) / n_\tau$ 严格随时间采样数 $n_\tau$ 增大而缩小。因此，将时间采样拉满、每个时间点仅抽单次掩码——即 **$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$**——是严格全局方差最小解。
 
-在 $n_{\mathrm{mask}} = 1$ 基础上，把偶数预算 $N_{\mathrm{mc}}$ 两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_k$ 与均匀随机数 $\mathbf{u}_k$，构造对称反义搭档 $\tau'_k = 1 - \tau_k$（截断于 $[\epsilon_\tau, 1]$ 时改取 $1 + \epsilon_\tau - \tau_k$）与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$，并共享给策略与参考模型（同构于[附录 C 式 `(21-22)`](21_appendix-advanced-math.md#sec-21-2-3)）：
+**第三步：VRPO 支柱二——对偶采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。
+
+在 $n_{\mathrm{mask}} = 1$ 基础上，把偶数预算 $N_{\mathrm{mc}}$ 两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_k$ 与均匀随机数 $\mathbf{u}_k$，构造对称对偶搭档 $\tau'_k = 1 - \tau_k$（截断于 $[\epsilon_\tau, 1]$ 时改取 $1 + \epsilon_\tau - \tau_k$）与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$，并共享给策略与参考模型（同构于[附录 C 式 `(21-22)`](21_appendix-advanced-math.md#sec-21-2-3)）：
 
 $$\begin{aligned}
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{15-23}$$
 
-只要反义对相关系数 $\rho < 0$，总方差就在同预算 $N_{\mathrm{mc}}$ 次独立抽样 $\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$ 基础上再乘以压缩因子 $(1 + \rho)$，进而同步压低式 `(15-18)` 中的非线性琴生偏差。
+只要对偶样本对的相关系数 $\rho < 0$，总方差就在同预算 $N_{\mathrm{mc}}$ 次独立抽样 $\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$ 基础上再乘以压缩因子 $(1 + \rho)$，进而同步压低式 `(15-18)` 中的非线性琴生偏差。
 
-实验 `E15-13` 在固定预算 $N_{\mathrm{mc}} = 8$ 上完成三组同预算实测：朴素分配 $1\times 8$ 的 ELBO 优势方差高达 **`3.4186`**、琴生偏差 `0.02284`；切换至 VRPO 最优分配 $8\times 1$ 后方差骤降至 **`0.9498`**（缩小 `3.60×`）。
+实验 `E15-13` 在固定预算 $N_{\mathrm{mc}} = 8$ 上完成三组同预算实测：朴素分配 $1\times 8$ 的 ELBO 优势方差高达 **`3.4186`**、琴生偏差 `22.84×10^-3`；切换至 VRPO 最优分配 $8\times 1$ 后方差骤降至 **`0.9498`**（缩小 `3.60×`）、琴生偏差同步降至 **`8.20×10^-3`**。
 
-叠加反义配对后，实测反义对相关性达 **$\rho = -0.4769$**，总方差进一步压至 **`0.5753`**（累计降噪 **`5.94×`**），琴生偏差骤降至 **`0.00356`**（误差缩小 **`6.4×`**）。
+叠加 **VRPO 对偶配对**后，实测相关性达 **$\rho = -0.4769$**，总方差进一步压至 **`0.5753`**（累计降噪 **`5.94×`**），琴生偏差骤降至 **`3.56×10^-3`**（误差缩小 **`6.4×`**）。
 
-![图74 离散扩散 VRPO 方差缩减与块扩散流式延迟对照：左图对比固定预算下朴素采样、最优分配与 VRPO 反义采样的 ELBO 方差与琴生偏差，右图展示块扩散相对全序列扩散的 26 倍 TTFA 压缩](../figures/fig74_ch15_vrpo_block_diffusion.png)
+![图74 离散扩散 VRPO 对偶采样降噪与块扩散流式 TTFA 压缩：左图对比固定 8 次预算下朴素分配、VRPO 最优分配与 VRPO 对偶配对的方差和琴生偏差，右图展示块扩散在 10.24 s 快 26.4×、30 s 快 130× 且恒定破 200 ms 实时线](../figures/fig74_ch15_vrpo_block_diffusion.png)
 
-读**图 74** 时，左图把“相同 8 次前向算力”下的方差阶梯一眼呈现：单是改写预算分配便砍掉逾七成方差，再配反义采样连非线性琴生偏差也一并抹平；右图则把全序列扩散、块扩散与纯自回归的首包音频延迟放在同一对数坐标下，直观凸显块扩散对实时语音交互的解锁作用。
+读**图 74** 请按 `(a) → (b)` 三步拆解离散扩散训练与推理的两大加速杠杆：
+
+1. **先看左图 `(a)` 的三组双色柱（同为 8 次前向预算，越低越优）**：蓝/绿实柱读左轴（ELBO 优势方差），红斜线柱读右轴（琴生偏差 $\times 10^{-3}$）。从朴素 $1\times 8$（`3.419` / `22.84`）改到 VRPO 最优 $8\times 1$（`0.950` / `8.20`），再升级到 **VRPO 对偶配对**（`0.575` / `3.56`，$\rho = -0.477$），零额外算力把方差压低 `5.94×`、琴生偏差压低 `6.4×`。
+2. **再看右图 `(b)` 的对数纵轴首包延迟**：横轴从 `2.5 s` 拉长到 `30 s` 目标音频，黄色虚线标出实时语音交互 `200 ms` 阈值。红色全序列离散扩散的 TTFA 随句长二次膨胀，超过 `4 s` 便击穿红线，在 `30 s` 音频上飙升至 `2,240 ms` 以上。
+3. **盯紧绿色水平线（块扩散 `17.2 ms`）**：凭借块间因果 KV 缓存，块扩散首包延迟完全不随总时长增长——在 **`10.24 s`** 音频上快 **`26.4×`**，在 **`30 s`** 长音频上快 **`130×`**，恒定稳守 **`200 ms` 实时线**之下，逼近纯因果 AR 基线（`4.0 ms`）。
 
 <a name="sec-15-3-4"></a>
 
-### 15.3.4 语音编辑与声音转换全景（衔接第 6 章四象限 TTS 地图与 §6.4.3）
+### 15.3.4 跨路线应用汇总：连续流匹配 vs. 离散扩散在语音编辑与声音转换中的分工（衔接第 6 章 §6.4.3）
 
-局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）天生需要同时关照左右声学上下文或实现内容-音色正交解耦，因此成为连接[第 6 章四象限 TTS 谱系及 §6.4.3](06_tts-speech-generation.md#sec-6-4-3)（`VoiceCraft` token 重排、`SSR-Speech`、`FreeVC`、`OpenVoice`）、[第 8 章 §8.4](08_music-sfx-av-generation.md#sec-8-4)（通用音频编辑分离）与本章连续流/离散扩散架构的天然枢纽。
+局部语音编辑（增、删、替、风格改写）与零样本声音转换（Voice Conversion, VC）既需要**路线 F-A 连续流匹配**的细粒度音色重建，也受益于**路线 F-B 双向离散扩散**的原位双侧上下文冻结填空。本节将两类路线放进同一张选型总账，并与[第 6 章四象限 TTS 谱系及 §6.4.3](06_tts-speech-generation.md#sec-6-4-3)（`VoiceCraft`、`SSR-Speech`、`FreeVC`、`OpenVoice`）及[第 8 章 §8.4](08_music-sfx-av-generation.md#sec-8-4)衔接。
 
 下表以单一权威总账收束 2023～2026 年最具工程代表性的八大语音编辑与声音转换系统，涵盖免训练近邻检索、流匹配/扩散转换、迭代指令编辑与终身发音适配四类范式：
 
@@ -528,7 +638,7 @@ $$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau}
 
 $$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{15-24}$$
 
-下面在一个可完全手算的 **2 token 耦合联合分布 $p(x_1, x_2)$** 上检验式 `(15-24)` 的两项深刻性质（对应实验 `E15-14`，一般 $L$ 维连续时间生成器推广见[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)）。
+下面在一个可完全手算的 **2 token 耦合联合分布 $p(x_1, x_2)$** 上检验式 `(15-24)` 的两项深刻性质（对应实验 `E15-14`，一般 $L$ 维连续时间生成器推广见[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)）。先看一个极简 $2\times 2$ 直觉检验：设两枚硬币永远同步正反（$p(0,0)=p(1,1)=0.5$），则联合熵 $H(X_1, X_2)=\ln 2$、条件熵 $H(X_1\mid X_2)=0$、边缘熵 $H(X_1)=H(X_2)=\ln 2$；只要一个位置已经揭开，另一个位置毫无悬念。下面的积分正是把这个直觉推广到任意相关性：
 
 对任意严格单调的调度函数 $\bar{\alpha}_\tau$（$\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$），设贝叶斯最优去噪器精确输出条件后验 $p^*(x_{0,i} \mid \mathbf{x}_\tau)$。在时间 $\tau$，四个掩码事件对应的条件交叉熵期望分别为：
 
@@ -574,7 +684,12 @@ $$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) < 1 \iff \si
 
 $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{15-27}$$
 
-合二为一，**$\sigma$-VAE 的可行工程走廊即半开区间 $(\sigma_{\min}, \sigma_{\max}]$**。若模型将帧率压得过低（$f_r$ 过小）且通道维数 $D$ 过窄，指数项 $2^{2 R_{\min}/(D f_r)}$ 会迅速放大并把 $\sigma_{\max}$ 压到 $\sigma_{\min}$ 以下，导致稳定区间彻底消失——这正是 VibeVoice 在压低到 $7.5\ \mathrm{Hz}$ 时把连续声学潜维设到宽裕的 $D = 64$、并额外并联无 VAE 瓶颈的 $340\mathrm{M}$ 语义编码器的深层数学缘由。
+合二为一，**$\sigma$-VAE 的可行工程走廊即半开区间 $(\sigma_{\min}, \sigma_{\max}]$**。取 VibeVoice 的真实参数 $f_r = 7.5\ \mathrm{Hz}$、$R_{\min} = 1{,}000\ \mathrm{bps}$、$\sigma_z = \sqrt{0.5} \approx 0.7071$ 与 $\sigma_{\min} = 0.1414$，直接代入式 `(15-27)` 对比潜维宽窄：
+
+- **宽潜维 $D = 64$（VibeVoice 实际配置）**：指数 $\frac{2R_{\min}}{D f_r} = \frac{2{,}000}{480} = 4.167 \implies \sigma_{\max} = \frac{0.7071}{\sqrt{2^{4.167} - 1}} \approx \mathbf{0.172} > \sigma_{\min} = 0.1414$，稳定走廊真实存在。
+- **窄潜维 $D = 16$（反例）**：指数暴涨至 $16.67 \implies \sigma_{\max} \approx \mathbf{0.0022} \ll \sigma_{\min} = 0.1414$，走廊彻底消失！
+
+这组代入直观解释了为什么 VibeVoice 在压低到 $7.5\ \mathrm{Hz}$ 时，既把连续声学潜维设到宽裕的 $D = 64$，又额外并联无 VAE 瓶颈的 $340\mathrm{M}$ 语义编码器分担信息率。
 
 ---
 
@@ -593,22 +708,22 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 | **变分高斯连续 AR（MELLE）** | 轻量单阶段无 VQ 短中句语音合成 | 纯 $L_2$ 回归引发频谱模糊与帧停滞；单峰高斯难以表达复杂多峰韵律与长时稳定 | 加入频谱通量损失 $\mathcal{L}_{\mathrm{flux}}$；长句升级为 $\sigma$-VAE + 逐帧扩散头 |
 | **$\sigma$-VAE + 逐 token 扩散 / LSD（VibeVoice、CALM/Pocket-TTS）** | 90 分钟超长多人播客或端侧高保真连续语音流 | 无 $\sigma$-VAE 噪声注入时 $\lambda_{\mathrm{cl}} > 1$ 在数十秒后漂移崩溃；过度注入（$\sigma_{\mathrm{inj}} > \sigma_{\max}$）触发后验坍缩发闷；未蒸馏多步头令 CPU 实时率超 $1$ | 将 $\sigma_{\mathrm{inj}}$ 锚定在 $(\sigma_{\min}, \sigma_{\max}]$ 稳定窗；端侧部署采用 CALM / LSD 单步流映射头 |
 | **非对称 16→48 kHz VAE + 块流匹配（VoxCPM2）** | 录音室级 48 kHz 零样本高相似度语音合成 | 非对称超分本质是先验补全，对分布外高频乐器泛音或特殊声学指纹无法保证物理保真 | 结合半离散 FSQ（$512\times 9$）稳定语义骨架，工业声学检测场景仍保留原始 $48\ \mathrm{kHz}$ 输入 |
-| **吸收掩码离散扩散、块扩散与 VRPO（DIFFA-2、LLaDA-TTS、Omni-Diffusion）** | 原生零样本词级语音编辑、图文音统一生成与并行音频理解 | 全序列扩散无法复用 KV 缓存且 TTFA 等于全句时长；$S \le 2$ 步并行解蔽引发拼缝毛刺；朴素 DPO-ELBO 在低预算下高方差且有琴生偏差 | 流式部署采用块扩散（$B_{\mathrm{blk}} = 16$）；对齐采用 VRPO（$n_{\mathrm{mask}}=1$ + 反义采样）；长句叠加尾段位置惩罚 $\gamma_p = 0.5$ |
+| **吸收掩码离散扩散、块扩散与 VRPO（DIFFA-2、LLaDA-TTS、Omni-Diffusion）** | 原生零样本词级语音编辑、图文音统一生成与并行音频理解 | 全序列扩散无法复用 KV 缓存且 TTFA 等于全句时长；$S \le 2$ 步并行解蔽引发拼缝毛刺；朴素 DPO-ELBO 在低预算下高方差且有琴生偏差 | 流式部署采用块扩散（$B_{\mathrm{blk}} = 16$）；对齐采用 VRPO（$n_{\mathrm{mask}}=1$ + 对偶采样）；长句叠加尾段位置惩罚 $\gamma_p = 0.5$ |
 
 <a name="sec-15-5-2"></a>
 
-### 15.5.2 6 段确定性试听音频对照（共享导出增益）
+### 15.5.2 6 段确定性试听音频总索引（已内嵌至对应原理小节）
 
-> **机制验证合成音频试听提示（六轨共用导出增益 `1.3255`，请先调低音量，禁用自动播放）**：以下 6 段 $16\ \mathrm{kHz}$ 单声道音频由 [`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py) 从同一条 $2.56\ \mathrm{s}$、$25\ \mathrm{Hz}$（$64$ 帧）连续五元音共振峰潜轨迹确定性合成，全程严格禁用逐文件峰值归一化，完整元数据记录于 [`MANIFEST.json`](../codes/chapters/ch15/audio/MANIFEST.json)。它们将本章三大物理机制直接转化为可听辨的对照。
+> **机制验证合成音频总账（六轨共用导出增益 `1.3255`，禁用逐文件峰值归一化，完整元数据见 [`MANIFEST.json`](../codes/chapters/ch15/audio/MANIFEST.json)）**：全部 6 段 $16\ \mathrm{kHz}$、$2.56\ \mathrm{s}$ 音频由 [`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py) 从同一五元音共振峰潜轨迹确定性合成，并已按机理拆入正文三处“即学即听”盒（**15-A** 见 §15.1.1、**15-B** 见 §15.2.2、**15-C** 见 §15.3.1）。下表保留总索引以便一键复听对比：
 
-| 音频文件 | 共享增益 | RMS / Peak (dBFS) | 相对参考对数梅尔 RMSE | 核心诊断指标与听觉观察要点 |
-|---|---|---|---|---|
-| [`ch15_ref_clean_phrase.wav`](../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav) | `1.3255` | $-19.13$ / $-6.67$ | $0.0000$ | 干净参考锚点：连续平滑演化的 `/a/-/i/-/e/-/u/-/o/` 五音节语调与清晰共振峰 |
-| [`ch15_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav) | `1.3255` | $-18.18$ / $-6.01$ | $5.4270$ | 低码率离散量化蜂鸣：12.5 Hz 粗糙 4 质心单码本带来明显阶梯音高跳变与高频蜂鸣 |
-| [`ch15_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav) | `1.3255` | $-17.43$ / $-1.41$ | $5.8186$ | 无 $\sigma$-VAE 连续 AR 暴露偏差（$\lambda_{\mathrm{cl}}=1.07$）：前半段 RMSE `3.3408` 尚可辨认，后半段漂移飙升至 **`7.5300`** 并爆发金属畸变 |
-| [`ch15_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav) | `1.3255` | $-19.21$ / $-6.77$ | **$0.6136$** | $\sigma$-VAE 稳态连续轨迹（$\sigma=0.40, \lambda_{\mathrm{cl}}=0.9224$）：后半段 RMSE 仅 **`0.5933`**（比无 $\sigma$-VAE 低 `12.7×`），全程紧贴参考共振峰 |
-| [`ch15_discrete_diff_2step.wav`](../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav) | `1.3255` | $-18.93$ / $-6.86$ | $1.2671$ | 2 步吸收掩码离散扩散：token 准确率仅 `56.25%`（转移连贯度 `42.86%`），可听见孤立帧跳变与生硬音节衔接 |
-| [`ch15_discrete_diff_8step.wav`](../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav) | `1.3255` | $-19.04$ / $-6.85$ | $0.7307$ | 8 步迭代置信度细化：token 与转移准确率双双升至 **`100%`**，听感显著平滑；残余 `0.7307` 直观体现离散词表相对连续轨迹的不可约量化地板（高于 $\sigma$-VAE 连续方案的 `0.6136`） |
+| 音频文件与归属小节 | RMS / Peak (dBFS) | 对数梅尔 RMSE | 听觉焦点时间戳与核心诊断 |
+|---|---:|---:|---|
+| [`ch15_ref_clean_phrase.wav`](../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav)（§15.1.1） | $-19.13$ / $-6.67$ | $0.0000$ | `0.08–2.48 s` 干净参考锚点：五音节共振峰平滑滑移 |
+| [`ch15_discrete_low_bitrate_buzz.wav`](../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav)（§15.1.1） | $-18.18$ / $-6.01$ | $5.4270$ | `0.58–2.02 s` 每 `80 ms` 呈阶梯音高跳变与高频蜂鸣 |
+| [`ch15_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav)（§15.2.2） | $-17.43$ / $-1.41$ | $5.8186$ | `0.00–1.28 s` 尚可辨认 → `1.28–2.56 s` 漂移飙升至 **`7.5300`** 爆发金属畸变 |
+| [`ch15_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav)（§15.2.2） | $-19.21$ / $-6.77$ | **$0.6136$** | `1.28–2.56 s` 后半段 RMSE 仅 **`0.5933`**（低 `12.7×`），全程紧锁共振峰 |
+| [`ch15_discrete_diff_2step.wav`](../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav)（§15.3.1） | $-18.93$ / $-6.86$ | $1.2671$ | `0.58–2.02 s` 仅 `56.25%` 准确率（转移 `42.86%`），听见突兀拼缝跳帧 |
+| [`ch15_discrete_diff_8step.wav`](../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav)（§15.3.1） | $-19.04$ / $-6.85$ | $0.7307$ | `0.58–2.02 s` 准确率升至 **`100%`**；残余 `0.7307` 为离散词表不可约量化地板 |
 
 <a name="sec-15-5-3"></a>
 
@@ -621,150 +736,452 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 ```
 
-| 练习层级 | 题号范围 | 核心训练主题 |
+为便于初学者循序渐进，下表按四阶难度给出推荐刷题路线（各题保留原有编号锚点，思考提示与分步解答默认折叠防剧透）：
+
+| 练习阶梯 | 推荐题号 | 核心训练目标与能力跃迁 |
 |---|---|---|
-| **基础与核心练习** | [E15-01](#e15-01)～[E15-11](#e15-11) | 连续与离散容量账本、MELLE 频谱通量、$\sigma$-VAE 李雅普诺夫稳态、VibeVoice 续航、CALM/LSD 单步流与 Pocket-TTS RTF、VoxCPM2 非对称超分、吸收态离散扩散与块扩散流式加速 |
-| **★ 进阶与前沿延伸练习** | [E15-12](#e15-12)～[E15-14](#e15-14) | VRPO 离散扩散 DPO-ELBO 解析梯度校验、固定预算反义方差与琴生偏差缩减、连续时间吸收态 ELBO 零间隙与互信息定理 |
+| **第一阶：入门热身与直觉计算** | [E15-01](#e15-01)、[E15-04](#e15-04)、[E15-07](#e15-07) | 纸笔算清离散 vs 连续容量账本、VibeVoice 90 分钟步幅链、VoxCPM2 非对称超分 |
+| **第二阶：核心机制与手算推导** | [E15-02](#e15-02)、[E15-06](#e15-06)、[E15-08](#e15-08)、[E15-11](#e15-11) | 对角高斯 NLL 退化、Pocket-TTS CPU 实时率、吸收态调度权重、块扩散 KV 加速 |
+| **第三阶：零 GPU 代码仿真与反例** | [E15-03](#e15-03)、[E15-05](#e15-05)、[E15-09](#e15-09)、[E15-10](#e15-10) | $\sigma$-VAE 暴露偏差稳态走廊、LSD vs 多步欧拉曲率误差、迭代解蔽相变与零样本编辑 |
+| **第四阶：★ 前沿对齐与理论闭式校验** | [E15-12](#e15-12)、[E15-13](#e15-13)、[E15-14](#e15-14) | VRPO DPO-ELBO 有限差分梯度、对偶配对方差与琴生消偏、连续时间 ELBO 零间隙定理 |
 
 <a id="e15-01"></a>
 
-#### E15-01：离散多码本开销与连续高斯潜容量账本对比
+#### E15-01：`[热身 · 纸笔]` 离散多码本开销与连续高斯潜容量账本对比
 
-**题目**：考虑一段时长 $10\,\mathrm{s}$、采样率 $24\,\mathrm{kHz}$、帧率 $12.5\,\mathrm{Hz}$ 的语音流。按式 `(15-1)` 对比以下两种表征：（1）8 码本、词表 $2{,}048$ 的离散 RVQ 流的压缩比、比特率、延迟模式滞后与展平 token 数；（2）32 维、信噪比 $20\,\mathrm{dB}$ 的连续高斯潜流的帧数、香农等效容量及相对离散流的容量比。
+**题目**：考虑一段时长 $10\,\mathrm{s}$、采样率 $24\,\mathrm{kHz}$、帧率 $12.5\,\mathrm{Hz}$ 的语音流。按式 `(15-1)` 对比以下两种表征：（1）8 码本、每层词表 $V_q = 2{,}048$ 的离散 RVQ 流的压缩比、比特率、延迟模式滞后与展平 token 数；（2）32 维、信噪比 $20\,\mathrm{dB}$（即线性 $\mathrm{SNR}=100$）的连续高斯潜流的帧数、香农等效容量及相对离散流的容量比。
 
-**参考答案**：采样率 $24\,\mathrm{kHz}$ 降至 $12.5\,\mathrm{Hz}$ 对应 $1{,}920\times$ 压缩（每帧 $80\,\mathrm{ms}$），$10\,\mathrm{s}$ 音频共 $125$ 帧。离散 8 码本流每码 $\log_2 2048 = 11\,\mathrm{bits}$，总码率为 $12.5 \times 8 \times 11 = 1{,}100.0\,\mathrm{bps}$；采用延迟模式需额外付出 $(8 - 1) \times 80 = 560.0\,\mathrm{ms}$ 滞后，若展平输入主干则膨胀为 $1{,}000$ token。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-在同等 $12.5\,\mathrm{Hz}$ 下，32 维连续流仅占 $125$ 帧（零延迟滞后、序列短 $8\times$），由式 `(15-1)` 得香农信道容量 $12.5 \times 16 \log_2(101) = 1{,}331.6\,\mathrm{bps}$，容量为离散方案的 $1.211\times$。连续潜表征能以极短单流序列承载高信息密度，直接缓解长音频注意力瓶颈。
+1. 先算单帧跨度 $T_f = 1 / 12.5 = 80\,\mathrm{ms}$ 与总帧数 $10 \times 12.5 = 125$ 帧；延迟模式第 $Q$ 层滞后 $(Q - 1)$ 帧。
+2. 香农公式里 $20\,\mathrm{dB}$ 先转线性倍率 $10^{20/10} = 100$，再算 $\frac{D}{2}\log_2(1 + 100)$，注意不要漏掉 $+1$。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **离散 8 码本 RVQ**：
+   - 压缩比 $R = 24{,}000 / 12.5 = \mathbf{1{,}920\times}$，帧长 $80\,\mathrm{ms}$，$10\,\mathrm{s}$ 共 $125$ 帧。
+   - 单码比特 $\log_2 2048 = 11\,\mathrm{bits}$，总码率 $12.5 \times 8 \times 11 = \mathbf{1{,}100.0\,\mathrm{bps}}$。
+   - 延迟模式滞后 $(8 - 1) \times 80 = \mathbf{560.0\,\mathrm{ms}}$；展平为一维序列共 $125 \times 8 = \mathbf{1{,}000}$ token。
+2. **32 维连续高斯潜流**：
+   - 同样 $12.5\,\mathrm{Hz}$ 仅占 **$125$ 帧**（序列短 $8\times$，零延迟模式滞后）。
+   - 代入式 `(15-1)`：$C_{\mathrm{frame}} = \frac{32}{2}\log_2(1 + 100) = 16 \times 6.6582 = 106.53\,\mathrm{bits/frame}$，等效码率 $R_{\mathrm{cont}} = 12.5 \times 106.53 = \mathbf{1{,}331.6\,\mathrm{bps}}$，容量为离散流的 $1{,}331.6 / 1{,}100.0 = \mathbf{1.211\times}$。
+
+- **⚠️ 常见错误陷阱**：误把 $20\,\mathrm{dB}$ 直接当线性信噪比 $20$ 代入 $\log_2(1+20)$，或忘记延迟模式是 $(Q - 1)$ 帧而非 $Q$ 帧。
+- **物理启示**：连续潜表征能以极短单流序列承载更高信息密度，从根源缓解长音频注意力二次膨胀。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-01`）。
+
+</details>
 
 <a id="e15-02"></a>
 
-#### E15-02：对角高斯 NLL 退化校验与 MELLE 频谱通量防停滞
+#### E15-02：`[核心 · 推导与实验]` 对角高斯 NLL 退化校验与 MELLE 频谱通量防停滞
 
-**题目**：首先在 4 维玩具帧上，设对角高斯各维同方差 $\sigma = 0.5$，核验式 `(15-2)`～`(15-3)` 的对角高斯 NLL 是否与各向同性闭式解严格一致。随后在 $24 \times 16$ 演化频谱上取 $\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$，按式 `(15-4)` 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹”两类预测的通量损失与总损失。
+**题目**：本练习分两步完成。
 
-**参考答案**：当各维对数方差均设为 $\ln(0.5^2)$ 时，逐维对角高斯 NLL 与各向同性解析式之间的数值误差精确为 $0.0$，验证两者在常方差极限下完全等价。
+- **（1）纸笔手算**：取 4 维玩具帧 $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$、预测均值 $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$，对角标准差均为 $\sigma = 0.5$，分别用式 `(15-3)` 逐维求和与各向同性闭式解计算 NLL 并核验差值。
+- **（2）零 GPU 实验**：在 `chapter15_experiments.py` 的 $24 \times 16$ 正弦演化梅尔谱上取 $\lambda_{\mathrm{KL}} = 0.01$ 与 $\lambda_{\mathrm{flux}} = 0.5$，按式 `(15-4)` 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹（含 $0.08$ 标准差微噪）”的通量损失与总损失。
 
-在 $24 \times 16$ 演化梅尔谱上（按式 `(15-4)` 沿 16 个梅尔通道求和并对时间步取均值），若解码器退化为偷懒抄写上一真值帧，频谱通量项 $\mathcal{L}_{\mathrm{flux}} = 0.0$，总损失高达 $4.2101$；反之，紧跟真实动态演化的预测将频谱通量项拉低至 $-3.4561$（精确 $-3.456075$），总损失显著降至 $-0.4836$。引入显式通量奖励可有效打破连续回归模型的“帧停滞”局部最优。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+
+1. 先逐维求平方差之和 $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.18$，再除以 $2\sigma^2 = 0.5$。
+2. 抄写上一帧时 $\boldsymbol{\gamma}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，因此通量项 $-\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ 恒等于 $0$。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **4 维 NLL 退化校验**：
+   - 逐维平方误差和 $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.04 + 0.01 + 0.04 + 0.09 = 0.18$。
+   - 代入各向同性式：$\frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 = 0.9032 + 0.36 = \mathbf{1.2632\,\mathrm{nats}}$。
+   - 与式 `(15-3)` 逐维求和结果之差精确为 **`0.0`**。
+2. **MELLE 频谱通量防停滞（零 GPU 实测）**：
+   - 沿 16 个梅尔通道求和再对时间步取均值：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$，总损失高达 **`4.2101`**。
+   - 紧跟动态演化预测把 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（精确 `-3.456075`），总损失骤降至 **`-0.4836`**。
+
+- **⚠️ 常见错误陷阱**：写代码时对特征维误用 `mean(axis=-1)` 而非 `sum(axis=-1)`，会把回归与通量项相对 $\mathcal{L}_{\mathrm{KL}}$ 凭空缩水 $16\times$。
+- **物理启示**：显式负通量项为帧间变化提供梯度推力，直接瓦解连续自回归的“偷懒抄写”局部最优。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-02`）。
+
+</details>
 
 <a id="e15-03"></a>
 
-#### E15-03：连续自回归暴露偏差漂移与 $\sigma$-VAE 李雅普诺夫稳态
+#### E15-03：`[实验 · 零 GPU]` 连续自回归暴露偏差漂移与 $\sigma$-VAE 李雅普诺夫稳态
 
-**题目**：在 $120$ 步、$8$ 维周期潜轨迹上设定真实转移系数 $a = 0.96$、未正则反馈增益 $\eta = 0.08$、单步预测噪声 $0.035$（40 次试验）。按式 `(15-5)` 与式 `(15-26)`～`(15-27)` 计算临界噪声下界 $\sigma_{\min}$，并对比 $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$ 三档下的闭环特征值 $\lambda_{\mathrm{cl}}$、末帧误差 RMS 及高噪声下的单维信道容量。
+**题目**：在 `chapter15_experiments.py` 的 $120$ 步、$8$ 维正弦潜轨迹上开展 40 次试验，设定单维信号方差 $\sigma_z^2 \approx 0.50$、真实系数 $a = 0.96$、反馈增益 $\eta = 0.08$、单步噪声 $0.035$：
 
-**参考答案**：由式 `(15-26)` 求得临界稳定下界 $\sigma_{\min} = \sigma_z\sqrt{a + \eta - 1} = 0.1414$。无噪声注入（$\sigma_{\mathrm{inj}} = 0.0$）时闭环放大因子 $\lambda_{\mathrm{cl}} = 1.04 > 1$，微小暴露偏差在 120 步内呈指数失控，末帧误差 RMS 飙升至 $12.6183$。
+1. 先手算式 `(15-26)` 的临界稳定下界 $\sigma_{\min}$，及 $\sigma_{\mathrm{inj}} \in \{0.0, 0.35\}$ 的闭环特征值 $\lambda_{\mathrm{cl}}$；
+2. 再运行脚本对比 $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$ 三档下的末帧误差 RMS 与 $\sigma_{\mathrm{inj}}=2.0$ 时的单维信道容量。
 
-施加适度 $\sigma$-VAE 训练噪声（$\sigma_{\mathrm{inj}} = 0.35 > \sigma_{\min}$）后，维纳收缩将闭环特征值压至 $\lambda_{\mathrm{cl}} = 0.8353 < 1$，含微弱岭收缩偏置项与单步噪声 `0.035` 的末帧 RMS 稳稳收敛在 $0.0944$（样本潜空间信噪比 $5.932\,\mathrm{dB}$）。若过度加大至 $\sigma_{\mathrm{inj}} = 2.0$，虽仍稳定，但单维信道容量坍塌至 $0.0849\,\mathrm{bits/dim}$，触发后验坍缩与音质发闷。工程上须把注入噪声精确锁定在稳态走廊 $(\sigma_{\min}, \sigma_{\max}]$ 内。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+
+1. 临界点满足 $\lambda_{\mathrm{cl}} = \frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\min}^2}(a + \eta) = 1$，把 $a + \eta = 1.04$ 与 $\sigma_z^2 = 0.50$ 直接解出 $\sigma_{\min} = \sqrt{0.50 \times 0.04}$。
+2. $\sigma_{\mathrm{inj}} = 2.0$ 时信噪比 $\sigma_z^2 / \sigma_{\mathrm{inj}}^2 = 0.50 / 4.0 = 0.125$，代入 $\frac{1}{2}\log_2(1 + 0.125)$ 即可算出单维容量。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **纸笔临界值核算**：
+   - $\sigma_{\min} = \sqrt{0.50 \times (1.04 - 1)} = \sqrt{0.02} = \mathbf{0.1414}$。
+   - 无噪声（$\sigma_{\mathrm{inj}} = 0$）：$\gamma = 1.0 \implies \lambda_{\mathrm{cl}} = \mathbf{1.0400} > 1$（指数发散）。
+   - 适度噪声（$\sigma_{\mathrm{inj}} = 0.35$）：$\gamma = \frac{0.50}{0.50 + 0.1225} = 0.8032 \implies \lambda_{\mathrm{cl}} = 0.8032 \times 1.04 = \mathbf{0.8353} < 1$（指数收敛）。
+2. **40 次蒙特卡洛零 GPU 实测**：
+   - $\sigma_{\mathrm{inj}} = 0.0$：120 步末帧 RMS 飙升至 **`12.6183`**。
+   - $\sigma_{\mathrm{inj}} = 0.35$：末帧 RMS 稳稳收束在 **`0.0944`**（缩小 `133.7×`，样本潜信噪比 `5.932 dB`）。
+   - $\sigma_{\mathrm{inj}} = 2.0$：单维容量塌陷至 $\frac{1}{2}\log_2(1 + 0.125) = \mathbf{0.0849\,\mathrm{bits/dim}}$，触发后验坍缩与重构发闷。
+
+- **⚠️ 常见错误陷阱**：把 $\sigma_z^2 = 0.50$ 错当成 $\sigma_z = 0.50$，导致 $\sigma_{\min}$ 算成 $0.10$（偏小 $\sqrt{2}$ 倍）。
+- **物理启示**：$\sigma$-VAE 的注入尺度必须卡在 $(\sigma_{\min}, \sigma_{\max}]$ 安全走廊内，左偏爆漂移、右偏失信息。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-03`）。
+
+</details>
 
 <a id="e15-04"></a>
 
-#### E15-04：VibeVoice 精确步幅链与 64k 上下文 90 分钟续航核算
+#### E15-04：`[热身 · 纸笔]` VibeVoice 精确步幅链与 64k 上下文 90 分钟续航核算
 
-**题目**：依据式 `(15-6)` 核对 Microsoft VibeVoice 在 $24\,\mathrm{kHz}$ 采样率、六级下采样步幅链 $[8, 5, 5, 4, 2, 2]$ 下的总压缩比、帧率、单帧时长与 90 分钟语音总帧数。设主干上下文上限为 $65{,}536$ token 并预留 $20\%$ 文本开销，对比 VibeVoice $7.5\,\mathrm{Hz}$、$12.5\,\mathrm{Hz}$ 单流模型与 $50\,\mathrm{Hz}$ 8 码本展平流各自支持的最大音频分钟数。
+**题目**：依据式 `(15-6)` 核对 Microsoft VibeVoice 在 $24\,\mathrm{kHz}$ 采样率、六级下采样步幅链 $[8, 5, 5, 4, 2, 2]$ 下的总压缩比、帧率、单帧时长与 90 分钟语音总帧数。设主干上下文上限为 $65{,}536$ token 并预留 $20\%$ 给文本剧本（向下取整剩余 $52{,}428$ 音频槽位），对比 VibeVoice $7.5\,\mathrm{Hz}$、$12.5\,\mathrm{Hz}$ 单流模型与 $50\,\mathrm{Hz}$ 8 码本展平流各自支持的最大音频分钟数。
 
-**参考答案**：六级步幅连乘得总压缩比 $8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200\times$，帧率降至 $24{,}000 / 3{,}200 = 7.5\,\mathrm{Hz}$，每帧跨度 $133.333\,\mathrm{ms}$。生成 90 分钟长播客仅需 $90 \times 60 \times 7.5 = 40{,}500$ 帧，轻松装入 64k 窗口。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-扣除 20% 文本后剩余 $52{,}428$ 音频 token 预算：VibeVoice 最长可连续承载 $116.51\,\mathrm{min}$ 语音；$12.5\,\mathrm{Hz}$ 单流上限为 $69.90\,\mathrm{min}$；而 $50\,\mathrm{Hz}$ 8-RVQ 展平流每秒消耗 400 token，续航骤缩至 $2.18\,\mathrm{min}$。超低帧率连续潜表征是突破小时级多说话人长音频上下文墙的钥匙。
+1. 先把 6 个步幅连乘求 $R_{\mathrm{VibeVoice}}$，再用 $24{,}000 / R$ 得帧率 $f_r$。
+2. 展平 8 码本 $50\,\mathrm{Hz}$ 流每秒消耗 $50 \times 8 = 400$ 个序列槽位，最大分钟数 $= 52{,}428 / (60 \times \text{每秒槽位数})$。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **步幅链与 90 分钟帧数**：
+   - 总压缩比 $R = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = \mathbf{3{,}200\times}$。
+   - 帧率 $f_r = 24{,}000 / 3{,}200 = \mathbf{7.5\,\mathrm{Hz}}$，单帧时长 $1{,}000 / 7.5 = \mathbf{133.333\,\mathrm{ms}}$。
+   - 90 分钟音频总帧数 $= 90 \times 60 \times 7.5 = \mathbf{40{,}500}$ 帧（低于 $52{,}428$ 预算，可单窗直出）。
+2. **三类方案 64k 续航对比（音频可用 $52{,}428$ 槽位）**：
+   - **VibeVoice $7.5\,\mathrm{Hz}$**：$52{,}428 / (7.5 \times 60) = \mathbf{116.51\,\mathrm{min}}$。
+   - **$12.5\,\mathrm{Hz}$ 单流**：$52{,}428 / (12.5 \times 60) = \mathbf{69.90\,\mathrm{min}}$。
+   - **$50\,\mathrm{Hz}$ 8-RVQ 展平流**（$400\,\mathrm{tok/s}$）：$52{,}428 / (400 \times 60) = \mathbf{2.18\,\mathrm{min}}$（差距逾 $53\times$）。
+
+- **⚠️ 常见错误陷阱**：忘记给文本剧本扣掉 20% 上下文，或漏乘 8 码本展平系数导致高估 EnCodec 续航 $8\times$。
+- **物理启示**：超低帧率连续潜表征是突破小时级多说话人长播客上下文墙的关键钥匙。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-04`）。
+
+</details>
 
 <a id="e15-05"></a>
 
-#### E15-05：CALM / LSD 单步流映射与多步 CFM 数值积分精度对比
+#### E15-05：`[实验 · 零 GPU]` CALM / LSD 单步流映射与多步 CFM 数值积分精度对比
 
-**题目**：在式 `(15-8)` 与 `(15-10)` 定义的 4 维弯曲螺线流（角速度 $\omega = 2.4$）上，分别检验拉格朗日自蒸馏（LSD）流映射的单步跳转误差、半群自洽误差与中心差分拉格朗日 PDE 残差，再与传统条件流匹配（CFM）欧拉法（1/4/16 步）和中点法（4/16 步）的终点误差对比。
+**题目**：在式 `(15-8)` 与 `(15-10)` 定义的 4 维弯曲螺线流上取角速度 $\omega = 2.4\ \mathrm{rad}$、目标 $\mathbf{z}_t = [1.1, -0.7, 0.85, -1.25]^\top$、起点 $\mathbf{e}_0 = [-0.6, 1.0, -0.4, 0.75]^\top$，运行 `chapter15_experiments.py`：
 
-**参考答案**：解析流映射满足精确半群演化，在单步跳转（$\tau: 0 \to 1$）与两段复合（$0 \to 0.35 \to 0.8$）校验中误差均为精确 $0.0$；在 $\tau = 0.45$ 处的中心差分拉格朗日 PDE 残差仅 $1.41 \times 10^{-10}$，确认流映射与瞬时速度场严格自洽。
+1. 检验拉格朗日自蒸馏（LSD）流映射的单步跳转误差（$0\to 1$）、半群自洽误差（$0\to 0.35\to 0.8$）与 $\tau=0.45$ 处中心差分拉格朗日 PDE 残差；
+2. 与传统条件流匹配（CFM）欧拉法（1/4/16 步）和中点法（4/16 步）的终点误差横向对比。
 
-相比之下，沿弯曲流线作数值积分的 CFM 面临明显的曲率离散误差：欧拉法 1 步误差高达 $8.0829$，增至 4 步仍有 $1.3596$，直至 16 步才降至 $0.0408$；二阶中点法 4 步与 16 步误差分别为 $0.2126$ 与 $0.0153$。通过自蒸馏直接学习双时间流映射，可把多步弯曲积分一步坍缩为零曲率误差。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+
+1. 旋转角 $\omega = 2.4\ \mathrm{rad} \approx 137.5^\circ$ 弯曲极其剧烈；一阶欧拉法全局截断误差按 $O(1/S)$ 缩小，二阶中点法按 $O(1/S^2)$ 缩小。
+2. LSD 把旋转矩阵 $\mathbf{R}(\omega(\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}))$ 直接打包进双时间映射，所以跳过数值离散化。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **LSD 双时间流映射校验**：
+   - 单步跳转（$\tau: 0 \to 1$）与两段半群复合（$0 \to 0.35 \to 0.8$）误差均精确为 **`0.0`**。
+   - $\tau = 0.45$ 处中心差分拉格朗日 PDE 残差仅 **`1.41e-10`**，证实流映射与瞬时速度场严格自洽。
+2. **传统 CFM 数值积分误差阶梯**：
+   - 欧拉法：1 步高达 **`8.0829`**，4 步仍达 **`1.3596`**，16 步降至 **`0.0408`**。
+   - 二阶中点法：4 步 **`0.2126`**，16 步压至 **`0.0153`**。
+
+- **⚠️ 常见错误陷阱**：误以为“只要把线性插值速度场训准，1 步欧拉就能零误差”——实际高维多峰边际速度场天然弯曲，1 步欧拉必然沿切线飞出。
+- **物理启示**：通过自蒸馏直接学习双时间流映射，可把多步弯曲积分一步坍缩为零曲率误差。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-05`）。
+
+</details>
 
 <a id="e15-06"></a>
 
-#### E15-06：Pocket-TTS 高斯温度先验、潜空间 CFG 与 CPU 实时率核算
+#### E15-06：`[核心 · 推导]` Pocket-TTS 高斯温度先验、潜空间 CFG 与 CPU 实时率核算
 
-**题目**：在 [E15-05](#e15-05) 的连续流模型上，依据式 `(15-11)` 取高斯温度 $T_{\mathrm{temp}} = 0.7$、在 $\tau = 0.25$ 处取潜空间无分类器引导权重 $w_{\mathrm{cfg}} = 2.0$，计算先验标准差与 CFG 速度矢量范数。在 $12.5\,\mathrm{Hz}$（$80\,\mathrm{ms}$/帧）CPU 推理预算下（主干 $11.0\,\mathrm{ms}$、单次流头前向 $2.0\,\mathrm{ms}$），对比单步 LSD 头与 16 步 CFG 流匹配头的 RTF 与综合加速比。
+**题目**：在 [E15-05](#e15-05) 的连续流模型上，依据式 `(15-11)` 取高斯温度 $T_{\mathrm{temp}} = 0.7$、在 $\tau = 0.25$ 处取潜空间无分类器引导权重 $w_{\mathrm{cfg}} = 2.0$，计算先验采样标准差并核对脚本输出的 CFG 速度矢量范数。随后在 $12.5\,\mathrm{Hz}$（$80\,\mathrm{ms}$/帧）CPU 推理预算下（主干每帧 $11.0\,\mathrm{ms}$、流头单次前向 $2.0\,\mathrm{ms}$），手算对比 1 步 LSD 头与 16 步 CFG 流匹配头（每步 2 次前向，共 32 NFE）的 RTF、实时倍率 RTFx 与端到端加速比。
 
-**参考答案**：温度 $T_{\mathrm{temp}} = 0.7$ 将初始高斯采样标准差柔和收缩至 $\sqrt{0.7} = 0.83666$，抑制尾部奇异采样；在 $\tau = 0.25$ 处无分类器引导组合出的潜空间速度范数为 $14.0597$。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-落到 $80\,\mathrm{ms}$ 帧预算上：单步 LSD 头仅需 $11.0 + 1 \times 2.0 = 13.0\,\mathrm{ms}$，实测 $\mathrm{RTF} = 0.1625$（达到 $6.154\times$ CPU 实时吞吐）；而 16 步 CFG 流匹配需 $32$ 次头前向，单帧耗时 $11.0 + 32 \times 2.0 = 75.0\,\mathrm{ms}$（$\mathrm{RTF} = 0.9375$，逼近卡顿红线）。LSD 单步蒸馏带来了 $5.769\times$ 端到端 CPU 推理加速。
+1. 方差乘以温度 $T_{\mathrm{temp}} = 0.7$，故标准差是 $\sqrt{0.7}$ 而非 $0.7$。
+2. $\mathrm{RTF} = \text{单帧总耗时} / \text{帧跨度 } 80\,\mathrm{ms}$；实时倍率 $\mathrm{RTFx} = 1 / \mathrm{RTF}$。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **温度先验与 CFG 范数**：
+   - 先验标准差 $\sqrt{0.7} = \mathbf{0.83666}$（柔和收缩尾部奇异采样）；脚本测得 $\tau = 0.25$ 处 CFG 速度范数为 **`14.0597`**。
+2. **CPU 实时率手算对照（帧预算 $80\,\mathrm{ms}$）**：
+   - **单步 LSD 头（1 NFE）**：单帧耗时 $11.0 + 1 \times 2.0 = 13.0\,\mathrm{ms} \implies \mathrm{RTF} = 13.0 / 80 = \mathbf{0.1625}$，即 **`6.154×` 实时**。
+   - **16 步 CFG 流匹配（32 NFE）**：单帧耗时 $11.0 + 32 \times 2.0 = 75.0\,\mathrm{ms} \implies \mathrm{RTF} = 75.0 / 80 = \mathbf{0.9375}$（逼近实时卡顿红线）。
+   - **综合端到端加速比**：$75.0 / 13.0 = \mathbf{5.769\times}$。
+
+- **⚠️ 常见错误陷阱**：忘记 CFG 每步需要同时跑有条件与无条件两路前向（$16 \times 2 = 32$ NFE），导致少算一半耗时。
+- **物理启示**：LSD 单步蒸馏直接拆除了逐帧扩散的 NFE 延迟墙，使 100M 级 Pocket-TTS 在普通笔记本 CPU 跑出约 $6\times$ 实时流式合成。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-06`）。
+
+</details>
 
 <a id="e15-07"></a>
 
-#### E15-07：VoxCPM2 非对称 16→48 kHz AudioVAE V2 与半离散 FSQ 容量
+#### E15-07：`[热身 · 纸笔]` VoxCPM2 非对称 16→48 kHz AudioVAE V2 与半离散 FSQ 容量
 
-**题目**：按式 `(15-12)` 核对 OpenBMB VoxCPM2 的非对称编解码架构：输入 $16\,\mathrm{kHz}$、输出 $48\,\mathrm{kHz}$，编码步幅链 $[2, 5, 8, 8]$、解码步幅链 $[8, 6, 5, 2, 2, 2]$，局部块长 $P = 4$，语义瓶颈采用 512 维、$L = 9$ 级有限标量量化（FSQ）。计算 $R_{\mathrm{enc}}$、$R_{\mathrm{dec}}$、非对称比、潜帧率、LM 块率、奈奎斯特带宽增量、每块 FSQ 比特容量及随机样本激活的格点数。
+**题目**：按式 `(15-12)` 核对 OpenBMB VoxCPM2 的非对称编解码架构：输入 $16\,\mathrm{kHz}$、输出 $48\,\mathrm{kHz}$，编码步幅链 $[2, 5, 8, 8]$、解码步幅链 $[8, 6, 5, 2, 2, 2]$，局部块长 $P = 4$，语义瓶颈采用 512 维、$L = 9$ 级有限标量量化（FSQ）。手算 $R_{\mathrm{enc}}$、$R_{\mathrm{dec}}$、非对称比 $\rho_{\mathrm{asym}}$、潜帧率、LM 块率、奈奎斯特带宽增量与每块 FSQ 比特容量，并用脚本核验随机样本激活的格点数。
 
-**参考答案**：编码总下采样 $R_{\mathrm{enc}} = 2 \times 5 \times 8 \times 8 = 640$，解码总上采样 $R_{\mathrm{dec}} = 8 \times 6 \times 5 \times 2 \times 2 \times 2 = 1{,}920$，非对称超分比 $\rho_{\mathrm{asym}} = 1{,}920 / 640 = 3.0$，在重构阶段将奈奎斯特上限由 $8.0\,\mathrm{kHz}$ 推展至 $24.0\,\mathrm{kHz}$（净增 $+16.0\,\mathrm{kHz}$）。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-两侧在瓶颈处完美对齐于 $16{,}000 / 640 = 25.0\,\mathrm{Hz}$ 潜帧率；经 $P = 4$ 打包后，主干自回归步率进一步压低至 $6.25\,\mathrm{Hz}$。512 维 9 级 FSQ 单块信息容量高达 $512 \log_2 9 = 1{,}623.0\,\mathrm{bits/patch}$，且经直通估计器测试全部 9 个离散格点均被充分激活，兼顾语义稳定与 48 kHz 高保真。
+1. 奈奎斯特带宽永远是采样率的一半：$f_s / 2$，所以 $16 \to 48\,\mathrm{kHz}$ 对应带宽从 $8\,\mathrm{kHz}$ 扩至 $24\,\mathrm{kHz}$。
+2. 512 维、每维 $L=9$ 级 FSQ 的总比特容量为 $512 \log_2 9$。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **非对称步幅与带宽扩展**：
+   - 编码下采样 $R_{\mathrm{enc}} = 2 \times 5 \times 8 \times 8 = \mathbf{640}$，解码上采样 $R_{\mathrm{dec}} = 8 \times 6 \times 5 \times 2 \times 2 \times 2 = \mathbf{1{,}920}$。
+   - 非对称超分比 $\rho_{\mathrm{asym}} = 1{,}920 / 640 = \mathbf{3.0}$，奈奎斯特上限从 $8.0\,\mathrm{kHz}$ 扩至 $24.0\,\mathrm{kHz}$（净增 **`+16.0 kHz`**）。
+2. **帧率对齐与 FSQ 容量**：
+   - 瓶颈潜帧率 $16{,}000 / 640 = 48{,}000 / 1{,}920 = \mathbf{25.0\,\mathrm{Hz}}$；经 $P = 4$ 打包后主干块率降至 $25.0 / 4 = \mathbf{6.25\,\mathrm{Hz}}$。
+   - 每块 FSQ 容量 $512 \log_2 9 = 512 \times 3.169925 = \mathbf{1{,}623.0\,\mathrm{bits/patch}}$；脚本直通估计实测全部 **`9`** 个离散格点（`{-4..+4}`）均被激活。
+
+- **⚠️ 常见错误陷阱**：把采样率差 $48 - 16 = 32\,\mathrm{kHz}$ 错当成奈奎斯特带宽增量（忘除以 $2$）。
+- **物理启示**：非对称 VAE 把带宽扩展原生吸收进解码端，但 $8\text{–}24\,\mathrm{kHz}$ 高频属于生成式先验补全，不可替代物理高频传感器。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-07`）。
+
+</details>
 
 <a id="e15-08"></a>
 
-#### E15-08：吸收态离散扩散线性与余弦调度及经验掩码率核验
+#### E15-08：`[核心 · 推导]` 吸收态离散扩散线性与余弦调度及经验掩码率核验
 
-**题目**：按式 `(15-13)`～`(15-14)` 对比吸收态离散扩散的线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 与余弦调度 $\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$：计算 $\tau = 0.25$ 处的线性 ELBO 权重、余弦掩码概率与余弦 ELBO 权重，以及 $\tau = 0.50$ 处的余弦掩码概率；并在 $20{,}000$ token 前向加噪抽样上核验线性（$\tau = 0.40$）与余弦（$\tau = 0.50$）的经验掩码率。
+**题目**：按式 `(15-13)`～`(15-14)` 对比吸收态离散扩散的线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 与余弦调度 $\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$：
 
-**参考答案**：在线性调度下，$\bar{\alpha}'_\tau = -1$ 且 $1 - \bar{\alpha}_\tau = \tau$，故 $\tau = 0.25$ 处 ELBO 权重为 $1 / 0.25 = 4.0$。切换至余弦调度后，低噪声区掩码演进更平缓：$\tau = 0.25$ 处掩码概率仅 $1 - \cos(\pi/8) = 0.0761$，但分母收缩使权重升至 $7.8969$；$\tau = 0.50$ 处理论掩码概率为 $1 - \sqrt{2}/2 = 0.2929$。
+1. 手算 $\tau = 0.25$ 处的线性 ELBO 权重 $w_{\mathrm{lin}}(0.25)$、余弦掩码概率 $1 - \bar{\alpha}_{\mathrm{cos}}(0.25)$、余弦 ELBO 权重 $w_{\mathrm{cos}}(0.25)$，以及 $\tau = 0.50$ 处的余弦掩码概率；
+2. 在脚本的 $20{,}000$ token 前向加噪抽样上核验线性（$\tau = 0.40$）与余弦（$\tau = 0.50$）的经验掩码率。
 
-对 $20{,}000$ token 执行独立伯努利吸收加噪，测得线性 $\tau = 0.40$ 经验掩码率为 $0.4037$（理论 $0.4000$），余弦 $\tau = 0.50$ 经验掩码率为 $0.2946$（理论 $0.2929$），均在蒙特卡洛标准误内精确吻合。余弦调度把更多精修预算集中在低掩码高上下文阶段，有利于声学细节收敛。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+
+1. ELBO 权重通式为 $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$；对余弦调度求导别忘链式法则因子 $\frac{\pi}{2}$。
+2. $\cos(\pi/8) \approx 0.92388$，$\sin(\pi/8) \approx 0.38268$，$\cos(\pi/4) = \sqrt{2}/2 \approx 0.70711$。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **解析调度与权重手算**：
+   - 线性 $\tau = 0.25$：$\bar{\alpha}'_\tau = -1$，$1 - \bar{\alpha}_{0.25} = 0.25 \implies w_{\mathrm{lin}}(0.25) = 1 / 0.25 = \mathbf{4.0}$。
+   - 余弦 $\tau = 0.25$：掩码概率 $1 - \cos(\pi/8) = 1 - 0.92388 = \mathbf{0.0761}$；导数 $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = 0.60111 / 0.07612 = \mathbf{7.8969}$。
+   - 余弦 $\tau = 0.50$：掩码概率 $1 - \cos(\pi/4) = 1 - 0.70711 = \mathbf{0.2929}$。
+2. **20,000 token 蒙特卡洛验算**：
+   - 线性 $\tau = 0.40$ 经验掩码率 **`0.4037`**（理论 `0.4000`）；余弦 $\tau = 0.50$ 经验掩码率 **`0.2946`**（理论 `0.2929`），均落在统计标准误内。
+
+- **⚠️ 常见错误陷阱**：把余弦求导漏乘 $\frac{\pi}{2}$，或者混淆 $\bar{\alpha}_\tau$（留存率）与 $1 - \bar{\alpha}_\tau$（掩码率）。
+- **物理启示**：余弦调度在低噪声收尾区保持较低掩码率与更高 ELBO 权重，把精修算力集中在声学细节定型阶段。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-08`）。
+
+</details>
 
 <a id="e15-09"></a>
 
-#### E15-09：并行迭代解蔽步数曲线与置信度、负熵及随机策略对比
+#### E15-09：`[实验 · 零 GPU]` 并行迭代解蔽步数曲线与置信度、负熵及随机策略对比
 
-**题目**：在长度 $L = 64$、词表 $V = 12$ 的局部耦合声学 token 序列上（12 组随机种子平均），使用余弦进度表运行并行吸收态离散扩散逆向解蔽。记录置信度策略在步数 $S \in \{1, 2, 4, 8, 16\}$ 下的 token 准确率曲线，并在固定 $S = 8$ 步时横向对比置信度、式 `(15-15)` 负熵与随机解蔽三种策略。
+**题目**：运行 `chapter15_experiments.py`，在长度 $L = 64$、词表 $V = 12$ 的局部耦合声学 token 序列上（12 组随机种子平均），使用余弦进度表执行并行吸收态离散扩散逆向解蔽。记录置信度策略在步数 $S \in \{1, 2, 4, 8, 16\}$ 下的 token 准确率曲线，并在固定 $S = 8$ 步时横向对比置信度、式 `(15-15)` 负熵与随机解蔽三种策略。
 
-**参考答案**：受相邻帧声学耦合驱动，多步并行细化展现出急剧的准确率跃升：置信度解蔽在 $S = 1$ 步（一次性全预测）仅得 $0.4779$，2 步升至 $0.7240$，4 步即跨过拐点达 $0.9909$，8 步达 $0.9961$，16 步达到精确 $1.0000$。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-在同等 8 步算力下，优先锁定高确定性锚点的策略大幅领先盲目随机解蔽：置信度策略准确率 $0.9961$，Omni-Diffusion 负熵策略 $0.8503$，而随机解蔽仅 $0.6901$。并行扩散应在 4–8 步以上配合确定性引导顺序，方可消除单步独立采样造成的拼缝毛刺。
+1. 观察准确率随 $S$ 增长时，拐点并非均匀线性上升，而是集中在 $S = 2 \to 4$ 发生陡峭相变。
+2. 想想看：为什么先锁定高把握锚点，能帮下一轮把邻近模糊位的条件分布收紧？
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **步数相变曲线（置信度优先）**：
+   - $S = 1$（一次性独立全预测）：**`0.4779`**；$S = 2$：**`0.7240`**；$S = 4$：**`0.9909`**（关键拐点！）；$S = 8$：**`0.9961`**；$S = 16$：**`1.0000`**。
+2. **同等 8 步三策略横向对比**：
+   - 置信度优先 **`0.9961`** $>$ Omni-Diffusion 负熵优先 **`0.8503`** $>$ 盲目随机解蔽 **`0.6901`**。
+
+- **⚠️ 常见错误陷阱**：误以为“离散扩散可以像单步流蒸馏一样强压到 $S=1$”——没有条件耦合传递的 $S=1$ 会直接跌回 `47.8%` 并引发严重音素拼缝（回听 15-C 音频对照）。
+- **物理启示**：在 4–8 步以上配合确定性引导顺序，才能以少量双向迭代换取接近 $100\%$ 的局部声学一致。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-09`）。
+
+</details>
 
 <a id="e15-10"></a>
 
-#### E15-10：Omni-Diffusion 尾段位置惩罚与 LLaDA-TTS 零样本词级编辑
+#### E15-10：`[实验 · 零 GPU]` Omni-Diffusion 尾段位置惩罚与 LLaDA-TTS 零样本词级编辑
 
-**题目**：完成两项离散扩散控制实验：（1）在 $L = 140$ 序列（线性 10 步负熵解蔽、尾段起始 $i \ge 100$）上，验证式 `(15-17)` 的位置惩罚 $\gamma_p = 0.5$ 对末尾 40 token 平均解蔽步序的影响；（2）在 $L = 100$ 序列上按 LLaDA-TTS 替换协议对词跨度 $[40, 52)$ 加 $C = 5$ 双向过渡裕量执行 8 步局部重绘，统计掩码总 token 数、外部改动数与编辑区准确率。
+**题目**：运行 `chapter15_experiments.py` 完成两项离散扩散控制实验：（1）在 $L = 140$ 序列（线性 10 步负熵解蔽、尾段起始 $i \ge 100$）上，验证式 `(15-17)` 的位置惩罚 $\gamma_p = 0.5$ 对末尾 40 token 平均解蔽步序的影响；（2）在 $L = 100$ 序列上按 LLaDA-TTS 替换协议，先手算词跨度 $[40, 52)$ 加左右各 $C = 5$ 过渡裕量后的掩码总 token 数，再用脚本验证 8 步局部重绘后的外部改动数与编辑区准确率。
 
-**参考答案**：未加位置惩罚（$\gamma_p = 0.0$）时，末尾 40 个 token 的平均解蔽步为 $4.725$，与中段同时成型易引发前后语义撕裂；启用 $\gamma_p = 0.5$ 后，末尾段平均解蔽步显著后移至 $7.900$，迫使模型优先锚定前文再平滑收尾。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-在 LLaDA-TTS 零样本替换编辑中，跨度 $[40, 52)$ 向左右各扩 5 token 形成 $[35, 57)$ 共 $22$ 个掩码 token；其余 78 个上下文 token 在双向注意力中保持完全冻结（外部改动数精确为 $0$），经 8 步重绘后编辑区还原准确率达 $1.0$（$100\%$）。天然支持双侧上下文冻结重绘是离散扩散相对单向自回归的独到优势。
+1. 替换跨度 $[40, 52)$ 本身长 $52 - 40 = 12$ 个 token，左右各扩 $C = 5$ 个 token 形成闭开区间 $[35, 57)$。
+2. 位置惩罚把 $i \ge 100$ 的负熵得分整体拉低，从而在排序选 top-$K$ 时自然把末尾推迟到后期轮次。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **Omni-Diffusion 尾段位置惩罚**：
+   - 无惩罚（$\gamma_p = 0.0$）：末尾 40 token 平均在第 **`4.725`** 步解蔽，易与中段碰撞产生韵律接缝。
+   - 启用 $\gamma_p = 0.5$：末尾平均解蔽步序后移至第 **`7.900`** 步，引导生成沿全局到局部健康推进。
+2. **LLaDA-TTS 零样本替换编辑**：
+   - 掩码区间扩展为 $[40-5,\, 52+5) = [35, 57)$，共 **$12 + 2 \times 5 = 22$** 个掩码 token；其余 $78$ 个上下文完全冻结。
+   - 8 步双向重绘后：外部改动数精确为 **`0`**，编辑区还原准确率达 **`1.0`（$100\%$）**。
+
+- **⚠️ 常见错误陷阱**：只扩一侧裕量或忘记把左右两翼各加 $5$（误算成 $12 + 5 = 17$ 个 token）。
+- **物理启示**：冻结左右上下文并预留协同发音过渡裕量，是离散扩散在原位局部重绘上显著胜过单向 AR 的核心结构优势。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-10`）。
+
+</details>
 
 <a id="e15-11"></a>
 
-#### E15-11：块扩散流式 KV 缓存加速与双极限退化自检
+#### E15-11：`[核心 · 推导]` 块扩散流式 KV 缓存加速与双极限退化自检
 
-**题目**：在提示长度 $L_p = 32$、生成长度 $L = 128$、帧率 $12.5\,\mathrm{Hz}$ 下，按式 `(15-16)` 对比全序列离散扩散（$S_{\mathrm{full}} = 32$）、块扩散（块长 $B_{\mathrm{blk}} = 16$、每块 $S_{\mathrm{blk}} = 4$ 步）与纯自回归基线的首包音频延迟（TTFA）与注意力计算量削减倍数；再在 $L = 64$ 上验证 $B = 1, S_{\mathrm{blk}} = 1$ 退化至 AR 与 $B = L, L_p = 0$ 退化至全序列扩散的误差。
+**题目**：在提示长度 $L_p = 32$、生成长度 $L = 128$、帧率 $12.5\,\mathrm{Hz}$ 下，按式 `(15-16)`：（1）先手算全序列离散扩散（$S_{\mathrm{full}} = 32$）与块扩散（块长 $B_{\mathrm{blk}} = 16$、每块 $S_{\mathrm{blk}} = 4$ 步）的总注意力计算对数之比；（2）再运行脚本对比两者及纯自回归基线的 TTFA，并在 $L = 64$ 上检验 $B = 1, S_{\mathrm{blk}} = 1$（退化至 AR）与 $B = L, L_p = 0$（退化至全序列扩散）的双极限误差。
 
-**参考答案**：全序列扩散无法复用 KV 缓存且须待全句 $128$ token 解蔽完成方能发声，TTFA 高达 $455.68\,\mathrm{ms}$。块扩散对已定稿前缀块严格复用因果 KV 缓存，仅在当前 16 token 活跃块内执行 4 步双向精修，首块完成后立即吐音，将 TTFA 骤压至 $17.23\,\mathrm{ms}$（加速 $26.45\times$，逼近纯自回归的 $4.01\,\mathrm{ms}$），同时把总注意力配对计算量削减 $15.38\times$。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-双极限自检给出精确零误差：$B = 1, S_{\mathrm{blk}} = 1$ 时总延迟与纯 AR 偏差精确为 $0.0$；$B = L, L_p = 0$ 时 TTFA 与全序列扩散偏差精确为 $0.0$。块扩散以单一块长超参连续贯通了自回归流式与并行扩散两端。
+1. $L = 128, B_{\mathrm{blk}} = 16$ 共有 $N_b = 8$ 块；块 $b = 0, \dots, 7$ 每次可见的历史加当前长度为 $48, 64, \dots, 160$，等差数列求平均即 $(48 + 160)/2 = 104$。
+2. 全序列扩散首包延迟覆盖全部 $32$ 步全局前向，块扩散首包只需完成第 0 块（$b=0$）的 $4$ 步。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **总注意力配对数手算**：
+   - 全序列扩散：$\mathcal{C}_{\mathrm{full}} = 32 \times (32 + 128)^2 = 32 \times 25{,}600 = \mathbf{819{,}200}$。
+   - 块扩散：$8$ 块等差求和 $\sum_{b=0}^{7}(48 + 16b) = 8 \times 104 = 832$，乘以 $S_{\mathrm{blk}}B_{\mathrm{blk}} = 64$ 得 $\mathcal{C}_{\mathrm{block}} = \mathbf{53{,}248}$。
+   - 计算量削减倍数：$819{,}200 / 53{,}248 = \mathbf{15.38\times}$。
+2. **流式 TTFA 与双极限自检（脚本核验）**：
+   - TTFA：全序列扩散 **`455.68 ms`** → 块扩散 **`17.23 ms`**（加速 **`26.45×`**，紧追纯 AR 的 **`4.01 ms`**）。
+   - 双极限误差：$B=1, S_{\mathrm{blk}}=1$ 相对纯 AR 总延迟偏差精确为 **`0.0`**；$B=L, L_p=0$ 相对全序列扩散 TTFA 偏差精确为 **`0.0`**。
+
+- **⚠️ 常见错误陷阱**：把块索引从 $b=1$ 开始代入 $(b+1)B_{\mathrm{blk}}$，或忘记首块计算仍要包含提示长度 $L_p = 32$。
+- **物理启示**：块扩散以单一块长超参连续贯通了自回归流式与双向并行扩散两端。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-11`）。
+
+</details>
 
 <a id="e15-12"></a>
 
-#### E15-12：★ VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验
+#### E15-12：`[挑战 ★ · 实验]` VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验
 
-**题目**：在 $N_{\mathrm{mc}} = 4$ 组蒙特卡洛掩码实现（$\tau \in \{0.2, 0.4, 0.6, 0.8\}$）、序列长 $L = 6$、词表 $V = 5$、偏好温度 $\beta_{\mathrm{DPO}} = 0.15$ 的设置下，依据式 `(15-19)`～`(15-21)` 计算离散扩散 DPO-ELBO 损失值与偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$，并利用步长 $\epsilon = 10^{-6}$ 的中心有限差分逐项核验胜出与落败策略 logits 的解析梯度精度。
+**题目**：运行 `chapter15_experiments.py` 的 `E15-12` 模块：在 $N_{\mathrm{mc}} = 4$ 组蒙特卡洛掩码实现（$\tau \in \{0.2, 0.4, 0.6, 0.8\}$）、序列长 $L = 6$、词表 $V = 5$、偏好温度 $\beta_{\mathrm{DPO}} = 0.15$（固定种子 `1512`）下，依据式 `(15-19)`～`(15-21)` 计算离散扩散 DPO-ELBO 损失值与偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}}$，并以步长 $\epsilon = 10^{-6}$ 的中心有限差分核验胜出与落败策略 logits 的解析梯度最大绝对误差。
 
-**参考答案**：代入四组掩码实现对胜出与落败响应分别估算带权 ELBO 差值，求得偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}} = -1.105607$，经对数 Sigmoid 映射得精确 DPO-ELBO 损失 $\mathcal{L}_{\mathrm{DPO\text{-}E}} = 0.779502$。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-将式 `(15-21)` 推出的解析梯度 $\nabla_{\theta_w}\mathcal{L}$、$\nabla_{\theta_l}\mathcal{L}$ 与中心有限差分在胜出与落败 logits 的 5 组抽检坐标上逐一比对，最大绝对误差仅为 $8.79 \times 10^{-11}$。该检验确认了离散扩散偏好优化反向传播梯度的严格正确性，为后续方差缩减提供无偏梯度基座。
+1. 先核对标量损失关系：已知 $\hat{\Delta}_{\mathrm{ELBO}}$ 与 $\beta_{\mathrm{DPO}} = 0.15$，可用 $\ln(1 + e^{-\beta \hat{\Delta}})$ 手算交叉复验 $\mathcal{L}_{\mathrm{DPO\text{-}E}}$。
+2. 胜出样本 $\mathbf{y}_w$ 与落败样本 $\mathbf{y}_l$ 的梯度只差一个正负号，且均被二值掩码 $m_{k,i}$ 门控——未掩码位梯度恒为零。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **损失与边际交叉验算**：
+   - 脚本代入四组掩码实现算得偏好优势边际 $\hat{\Delta}_{\mathrm{ELBO}} = \mathbf{-1.105607}$。
+   - 手算验证损失：$\beta_{\mathrm{DPO}}\hat{\Delta} = 0.15 \times (-1.105607) = -0.165841 \implies \ln(1 + e^{+0.165841}) = \mathbf{0.779502}$。
+2. **中心有限差分梯度校验**：
+   - 对胜出 logits 3 组抽检坐标与落败 logits 2 组抽检坐标逐一比对式 `(15-21)` 解析梯度与 $[f(u+\epsilon)-f(u-\epsilon)]/(2\epsilon)$，最大绝对误差仅 **`8.79e-11`**。
+
+- **⚠️ 常见错误陷阱**：忘记给每个掩码位乘上调度权重 $w(\tau_k) = 1/\tau_k$ 或漏除 $N_{\mathrm{mc}}$，导致梯度量级漂移。
+- **物理启示**：有限差分校验确认离散扩散偏好反传梯度的精确性，是部署 VRPO 方差缩减的可靠基座。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-12`）。
+
+</details>
 
 <a id="e15-13"></a>
 
-#### E15-13：★ VRPO 固定预算方差缩减与非线性琴生偏差实证
+#### E15-13：`[挑战 ★ · 实验]` VRPO 固定预算方差缩减与非线性琴生偏差实证
 
-**题目**：在固定预算 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$（$L = 16, \beta_{\mathrm{DPO}} = 0.25$、240 次试验）下，按式 `(15-18)` 与 `(15-22)`～`(15-23)` 对比三组方案的偏好边际方差与琴生偏差 $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$：（1）朴素 $1 \times 8$；（2）VRPO 最优 $8 \times 1$；（3）反义配对（$\tau$ 与 $1 + \epsilon_\tau - \tau$ 互补且掩码反向偶合）。
+**题目**：运行 `chapter15_experiments.py` 的 `E15-13` 模块，在固定预算 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$（$L = 16, \beta_{\mathrm{DPO}} = 0.25$、240 次试验、种子 `1513`）下，按式 `(15-18)` 与 `(15-22)`～`(15-23)` 对比三组方案的偏好边际方差与琴生偏差 $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$：
 
-**参考答案**：依据全方差分解式 `(15-22)`，外层时间步方差仅随 $1/n_\tau$ 下降，内层掩码方差则已按 $1/N_{\mathrm{mc}}$ 固定。朴素 $1 \times 8$ 仅采单个 $\tau$，导致边际方差高达 $3.4186$、经凸损失放大产生 $0.02284$ 的琴生正偏；改用 VRPO 最优分配 $8 \times 1$ 后，方差立即骤降至 $0.9498$。
+1. 朴素分配 $1 \times 8$；
+2. VRPO 最优分配 $8 \times 1$；
+3. VRPO 对偶配对：扩散时间 $\tau$ 与 $1 + \epsilon_\tau - \tau$ 互补，且掩码均匀随机数 $\mathbf{u}$ 与 $\mathbf{1}-\mathbf{u}$ 反向偶合。
 
-进一步引入反义互补配对后，成对样本呈现显著负相关（$\rho = -0.4769$），把方差再压低至 $0.5753$（相对朴素方案缩减 $5.94\times$），非线性琴生偏差同步降至 $0.00356$（缩减 $6.4\times$）。在同等显存与算力下，最大化独立时间步采样并配合反义配对是稳定离散扩散 RL/DPO 训练的必备手段。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+
+1. 用全方差公式 `(15-22)` 先做定性预判：内层掩码项除以总预算 $N_{\mathrm{mc}} = 8$ 不变，唯有拉大 $n_\tau$ 才能压低外层时间方差。
+2. 已知 $8 \times 1$ 方差与对偶相关系数 $\rho$，用式 `(15-23)` 的 $(1 + \rho)$ 估算对偶方差，看看是否与实测一致。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **预算重配收益（$1 \times 8 \to 8 \times 1$）**：
+   - 朴素 $1 \times 8$ 仅采 1 个时间步，偏好边际方差高达 **`3.4186`**，琴生偏差达 **`0.02284`**。
+   - 改为 VRPO 最优 $8 \times 1$ 后，方差立即骤降至 **`0.9498`**（缩小 `3.60×`），琴生偏差降至 `0.00820`。
+2. **对偶配对二次压降**：
+   - 引入互补对偶配对后，成对样本呈现显著负相关 **$\rho = -0.4769$**，总方差压至 **`0.5753`**（相对朴素方案累计降噪 **`5.94×`**），琴生偏差骤降至 **`0.00356`**（缩减 **`6.4×`**）。
+
+- **⚠️ 常见错误陷阱**：误把 $n_\tau \times n_{\mathrm{mask}}$ 的对称采样当成“增加了 2 倍算力”——实际上 $4$ 对对偶样本总计仍是 $8$ 次前向，算力预算丝毫未增。
+- **物理启示**：在同等显存与算力下，“时间步拉满 + 对偶配对”是稳住离散扩散 RL/DPO 训练的零成本利器。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-13`）。
+
+</details>
 
 <a id="e15-14"></a>
 
-#### E15-14：★ 连续时间吸收态 ELBO 双 token 精确零间隙与互信息定理
+#### E15-14：`[挑战 ★ · 推导与实验]` 连续时间吸收态 ELBO 双 token 精确零间隙与互信息定理
 
-**题目**：在给定强相关 $4 \times 4$ 双 token 联合分布 $p(x_1, x_2)$ 上，计算精确联合熵 $H(X_1, X_2)$ 与互信息 $I(X_1; X_2)$。采用 400 点高斯—勒让德数值求积计算式 `(15-24)`～`(15-25)` 的连续时间吸收态 ELBO：分别检验线性与余弦调度下贝叶斯最优去噪器的 ELBO 间隙，并求忽略 token 耦合的独立分解模型的 ELBO 及其相对联合熵的超额量。
+**题目**：运行 `chapter15_experiments.py` 的 `E15-14` 模块：在强相关 $4 \times 4$ 双 token 联合分布 $p(x_1, x_2)$（主对角概率 $0.34, 0.22, 0.14, 0.06$，其余非对角概率之和 $0.24$）上，计算精确联合熵 $H(X_1, X_2)$ 与互信息 $I(X_1; X_2)$。随后以 400 点高斯—勒让德数值求积计算式 `(15-24)`～`(15-25)` 的连续时间吸收态 ELBO：分别检验线性与余弦调度下贝叶斯最优去噪器的 ELBO 间隙，并核验忽略耦合的独立分解模型的 ELBO 超额量是否严格等于互信息。
 
-**参考答案**：该强相关双 token 分布的精确联合熵为 $H(X_1, X_2) = 2.044659\,\mathrm{nats}$，两 token 间互信息为 $I(X_1; X_2) = 0.521609\,\mathrm{nats}$。对贝叶斯最优去噪器积分发现，无论线性调度还是余弦调度，连续时间 ELBO 与精确联合负对数似然之间的间隙均达到机器零（线性为精确 $0.0$，余弦为 $8.88 \times 10^{-16}$），印证连续时间吸收态 ELBO 的无松弛紧致性与调度无关性。
+<details>
+<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
-反之，当去噪模型错误假设两 token 条件独立时，其 ELBO 升至 $2.566268\,\mathrm{nats}$，超出联合熵的松弛量恰好等于互信息 $0.521609\,\mathrm{nats}$（偏差精确 $0.0$）。这从信息论上证明，离散扩散逼近似然下界的成败完全取决于双向网络捕获跨 token 互信息的能力。
+1. 回顾式 `(15-25)` 的换元技巧 $u = \bar{\alpha}_\tau$：只要调度严格单调从 $1$ 降到 $0$，导数因子 $-\bar{\alpha}'_\tau\,\mathrm{d}\tau$ 自动变成 $\mathrm{d}u$，因此积分结果完全不依赖调度形状。
+2. 独立分解模型把条件熵 $H(X_1\mid X_2)$ 错估为边缘熵 $H(X_1)$，由 $H(X_1) + H(X_2) - H(X_1, X_2) = I(X_1; X_2)$ 即可预判超额量。
+
+</details>
+
+<details>
+<summary>📖 分步参考解答与常见错误陷阱</summary>
+
+1. **信息论基准值**：
+   - 精确联合熵 $H(X_1, X_2) = \mathbf{2.044659\,\mathrm{nats}}$，互信息 $I(X_1; X_2) = \mathbf{0.521609\,\mathrm{nats}}$。
+2. **连续时间 ELBO 零间隙与独立超额校验**：
+   - 贝叶斯最优去噪器下，线性调度间隙精确为 **`0.0`**、余弦调度间隙为 **`8.88e-16`**（机器零），证实连续时间吸收态 ELBO 严格紧致且与调度无关。
+   - 忽略耦合的独立分解模型 ELBO 升至 **`2.566268 nats`**，超出联合熵的松弛量 $2.566268 - 2.044659 = \mathbf{0.521609\,\mathrm{nats}}$，与互信息偏差精确为 **`0.0`**。
+
+- **⚠️ 常见错误陷阱**：误以为连续时间下余弦调度能给贝叶斯最优去噪器带来更紧的理论下界——实际上理论下界完全相同，余弦调度的优势体现在**有限离散采样步数与神经函数近似**阶段。
+- **物理启示**：离散扩散逼近似然下界的成败，本质上取决于双向网络捕获跨 token 互信息的能力。
+- **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-14`）。
+
+</details>
 
 ---
 

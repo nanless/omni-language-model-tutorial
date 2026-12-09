@@ -50,7 +50,6 @@ from scripts.build_markdown_helpers import (
     _math_ranges,
     _merge_ranges,
     protect_code,
-    render_markdown,
     restore_code,
     shield_math,
     unshield_math,
@@ -66,8 +65,10 @@ from scripts.build_site import (
     IMG_SRC_RE,
     STANDALONE_IMG_P_RE,
     anchor_numbered_equations,
+    enhance_details,
     link_equation_references,
     link_figure_references,
+    render_markdown,
 )
 from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
 from scripts.pdf_input_identity import (
@@ -213,6 +214,43 @@ p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid #1F5A92;
 .tutorial-solution-box > :first-child { margin-top: 0; }
 .tutorial-solution-box > :last-child { margin-bottom: 0; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.tutorial-hint-box {
+  margin: 8px 0 12px; padding: 7px 11px;
+  border: 0.75px solid #DDD7CB; border-left: 3.5px solid #1F5A92;
+  background: #FAF8F3; border-radius: 0 3px 3px 0;
+  break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3;
+}
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9; border-left: 3.5px solid #B87324; background: #FDF8EE;
+}
+details.tutorial-solution,
+details.tutorial-solution-box {
+  margin: 8px 0 14px; padding: 7px 11px;
+  border: 0.75px solid #CFE0DA; border-left: 3.5px solid #237263;
+  background: #F3F6F4; border-radius: 0 3px 3px 0;
+  break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3;
+}
+details > summary {
+  display: block; list-style: none; font-weight: 700; font-size: 0.96em; line-height: 1.45;
+  margin: 0 0 6px; padding: 0 0 4px;
+  border-bottom: 0.75px solid rgba(28, 30, 33, 0.10);
+  color: #184775;
+  break-inside: avoid; page-break-inside: avoid;
+  break-after: avoid; page-break-after: avoid;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::marker { content: ""; }
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; border-bottom-color: rgba(184, 115, 36, 0.22); }
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; border-bottom-color: rgba(35, 114, 99, 0.22); }
+details > summary + * { margin-top: 0; }
+details > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+.tutorial-disclosure-toolbar { display: none !important; }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid #237263; padding: 6px 11px; border-radius: 0 3px 3px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 p.tutorial-problem-lead { border-left: 2.5px solid #1F5A92; padding-left: 10px; }
@@ -220,6 +258,7 @@ p.tutorial-problem-lead > strong:first-child { color: #1F5A92; }
 p.tutorial-solution-lead,
 p.tutorial-problem-lead,
 p.tutorial-short-lead,
+details > summary,
 .tutorial-problem-box > p:first-child:not(:last-child),
 .tutorial-solution-box > p:first-child:not(:last-child),
 blockquote > p:first-child:not(:last-child) {
@@ -229,6 +268,9 @@ blockquote > p:first-child:not(:last-child) {
 p:has(+ pre),
 .tutorial-solution-box > p:has(+ table),
 .tutorial-problem-box > p:has(+ table),
+details > p:has(+ table),
+details > p:has(+ ol),
+details > p:has(+ ul),
 blockquote > p:has(+ ol),
 blockquote > p:has(+ ul),
 blockquote > p:has(+ table) {
@@ -236,13 +278,15 @@ blockquote > p:has(+ table) {
   break-after: avoid; page-break-after: avoid;
 }
 .tutorial-problem-box > p.tutorial-problem-lead:last-child,
-.tutorial-solution-box > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
+.tutorial-solution-box > p.tutorial-solution-lead:last-child,
+details.tutorial-disclosure > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
 .book-ending { break-inside: avoid; page-break-inside: avoid; }
 .book-end-list { margin-top: 0; }
 .book-end, .end-mark { margin-top: 16px; margin-bottom: 4px; text-align: center; font-weight: 700; color: #5A554D; border-top: 1px solid #DDD7CB; padding-top: 8px; break-before: avoid; page-break-before: avoid; }
 @media print {
   body { max-width: none; margin: 0; padding: 0; }
   h1, h2, h3, h4 { break-after: avoid; break-inside: avoid; page-break-inside: avoid; }
+  details > summary { break-after: avoid; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid; }
   .chap p.tutorial-anchor-only { margin: 0; break-after: avoid; page-break-after: avoid; }
   .chap p.tutorial-short-lead, p.tutorial-exercise-lead,
   p.tutorial-solution-lead, p.tutorial-problem-lead, p.tutorial-short-lead,
@@ -255,6 +299,9 @@ blockquote > p:has(+ table) {
   p:has(+ pre),
 .tutorial-solution-box > p:has(+ table),
 .tutorial-problem-box > p:has(+ table),
+details > p:has(+ table),
+details > p:has(+ ol),
+details > p:has(+ ul),
 blockquote > p:has(+ ol),
 blockquote > p:has(+ ul),
 blockquote > p:has(+ table) {
@@ -262,11 +309,13 @@ blockquote > p:has(+ table) {
   break-after: avoid; page-break-after: avoid;
 }
   .tutorial-problem-box > p.tutorial-problem-lead:last-child,
-  .tutorial-solution-box > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
-  .tutorial-problem-box, .tutorial-solution-box { orphans: 3; widows: 3; }
+  .tutorial-solution-box > p.tutorial-solution-lead:last-child,
+  details.tutorial-disclosure > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
+  .tutorial-problem-box, .tutorial-solution-box, .tutorial-hint-box, details { orphans: 3; widows: 3; break-inside: auto; page-break-inside: auto; }
   .cover, .cover *, h1, h2, h3, h4, th, td, code, pre, blockquote,
   .tutorial-exercise-id, .tutorial-exercise-lead, .tutorial-exercise-card,
-  .tutorial-problem-box, .tutorial-solution-box, .tutorial-solution-lead {
+  .tutorial-problem-box, .tutorial-solution-box, .tutorial-solution-lead,
+  .tutorial-hint-box, details, details > summary {
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }
@@ -724,13 +773,13 @@ def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, d
         num_m = FIG_NUM_IN_SRC_RE.search(unescape(src_m.group(2)))
         if not num_m:
             return match.group(0)
-        fig_num = int(num_m.group(1))
-        fig_id = f"fig-{fig_num}"
+        fig_num_key = f"{int(num_m.group(1))}{num_m.group(2)}"
+        fig_id = f"fig-{fig_num_key}"
         id_attr = ""
         if fig_id not in existing_ids:
             existing_ids.add(fig_id)
             id_attr = f' id="{fig_id}"'
-            fig_map[str(fig_num)] = fig_id
+            fig_map[fig_num_key] = fig_id
         alt_m = IMG_ALT_RE.search(img_tag)
         alt_text = unescape(alt_m.group(2)).strip() if alt_m else ""
         if id_attr and alt_text:
@@ -996,6 +1045,11 @@ def normalize_heading_hierarchy(html_body: str) -> str:
     return HEADING_ANY_HTML_RE.sub(repl, html_body)
 
 
+def force_open_pdf_details(html_body: str) -> str:
+    """Force every content <details> open in PDF print HTML and attach hint/solution box classes."""
+    return enhance_details(html_body, force_open=True, pdf_box_classes=True)
+
+
 def build_combined_html_for_edition(
     build_date: str,
     manifest: dict | None = None,
@@ -1027,6 +1081,7 @@ def build_combined_html_for_edition(
         raw_md = md_path.read_text(encoding="utf-8")
         body_html = render_markdown(raw_md)
         body_html = strip_per_chapter_chrome(body_html)
+        body_html = force_open_pdf_details(body_html)
         body_html, eq_ids = anchor_numbered_equations(body_html)
         body_html, fig_map = anchor_pdf_figures(body_html, english=english)
         for eq_id in eq_ids:
@@ -1671,6 +1726,8 @@ _ROLE_FALLBACK_MAP = {
     "/Aside": "/Sect",
     "/Header": "/Sect",
     "/Footer": "/Sect",
+    "/Details": "/Sect",
+    "/Summary": "/P",
     "/DocumentFragment": "/Sect",
     "/Artifact": "/NonStruct",
 }
@@ -1812,13 +1869,13 @@ def normalize_pdf_semantics(
                 resolved_target = (aliases or {}).get(target, target)
                 if target in titles:
                     description = ("Jump to: " if english else "跳转到：") + titles[target]
-                elif (ex_m := re.search(r"e\d{2}-\d{2}$", resolved_target, re.I)) is not None:
+                elif (ex_m := re.search(r"e\d{2}[a-z]?-\d{2}$", resolved_target, re.I)) is not None:
                     description = ("View exercise: " if english else "查看练习：") + ex_m.group(0).upper()
                 elif (eq_m := re.search(r"eq-(\d+[a-z]?-\d+)$", resolved_target)) is not None:
                     description = (
                         f"Jump to: Equation ({eq_m.group(1)})" if english else f"跳转到：公式 ({eq_m.group(1)})"
                     )
-                elif (fig_m := re.search(r"fig-(\d+)$", resolved_target)) is not None:
+                elif (fig_m := re.search(r"fig-(\d+[a-z]?)$", resolved_target)) is not None:
                     description = (
                         f"Jump to: Figure {fig_m.group(1)}" if english else f"跳转到：图 {fig_m.group(1)}"
                     )

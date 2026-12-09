@@ -1,18 +1,18 @@
 """Chapter 2 SSL objectives and five cross-modal adapter architectures (pure NumPy, zero GPU).
 
-Reuses ``stable_softmax``, ``cross_entropy``, ``scaled_dot_product_attention``,
-and ``kv_cache_bytes`` from ``codes.chapters.ch00.core.math_foundations``.
+Pedagogical Map (Ch 02 §2.3–§2.4, ``chapters/02_acoustic-frontends-ssl.md``):
+- §2.3.1 (Eq. 2-19..2-20): Deterministic Lloyd's k-means++ with monotonic inertia & cluster purity.
+- §2.3.2 (Eq. 2-21..2-23): wav2vec 2.0 masked contrastive InfoNCE & HuBERT masked cluster CE.
+- §2.4.1–§2.4.5 (Eq. 2-26..2-34): Five cross-modal projector / adapter architectures:
+    1. Frame-Stack MLP (Eq. 2-27: SLAM-ASR, Ultravox, Qwen2-Audio, AF3)
+    2. Strided Conv1D causal / centered downsampler (Eq. 2-28)
+    3. Window-Level Q-Former cross-attention resampler (Eq. 2-29: SALMONN)
+    4. CIF / C-Former adaptive soft-integration with exact mass conservation (Eq. 2-30..2-31)
+    5. Gated Cross-Attention XATTN-Dense with zero-init identity (Eq. 2-32)
+  plus 10-minute attention-pair & KV-cache cost comparator (Eq. 2-33..2-34).
 
-Implements:
-  - Deterministic Lloyd's k-means objective with monotonic inertia tracking and cluster purity
-  - Masked-frame contrastive InfoNCE loss (wav2vec 2.0) and masked discrete CE loss (HuBERT)
-  - Five cross-modal projector / adapter architectures:
-      1. Frame-Stack MLP (SLAM-ASR, Ultravox, Qwen2-Audio, AF3)
-      2. Strided Conv1D (causal / centered) + AvgPool Linear
-      3. Window-Level Q-Former cross-attention (SALMONN)
-      4. CIF / C-Former adaptive soft-integration (X-LLM)
-      5. Gated Cross-Attention XATTN-Dense (Audio Flamingo 1 & 2)
-  - Attention pair-count & KV-cache cost comparator
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all SSL loss functions, Lloyd's k-means, and 5 adapter forwards.
 """
 from __future__ import annotations
 
@@ -37,13 +37,16 @@ def kmeans_fit_deterministic(
     n_iters: int = 20,
     seed: int = 2026,
 ) -> dict:
-    """Run deterministic Lloyd's k-means with k-means++ seeding on x (T, D) and track inertia."""
-    data = np.asarray(x, dtype=np.float64)
+    """[Exact Algorithm] Deterministic Lloyd's k-means++ on ``x (T, D)`` (Ch 02 §2.3.1, Eq. 2-19).
+
+    Every assignment + centroid update step is guaranteed non-increasing in squared inertia.
+    """
+    data = np.asarray(x, dtype=np.float64)  # (T, D)
     if data.ndim != 2 or data.shape[0] < k or k < 1:
         raise ValueError("require 2D x with T >= k >= 1")
     rng = np.random.default_rng(seed)
     # Deterministic k-means++ seeding avoids empty/merged clusters on well-separated data
-    centers = np.empty((k, data.shape[1]), dtype=np.float64)
+    centers = np.empty((k, data.shape[1]), dtype=np.float64)  # (K, D)
     first_idx = int(rng.integers(0, data.shape[0]))
     centers[0] = data[first_idx]
     min_sq_dist = np.sum((data - centers[0]) ** 2, axis=-1)
@@ -92,7 +95,7 @@ def kmeans_fit_deterministic(
 
 
 def cluster_purity(cluster_ids: np.ndarray, true_labels: np.ndarray) -> float:
-    """Compute standard cluster purity: (1/T) sum_c max_a |{t: z_t=c, y_t=a}|."""
+    """[Exact Algorithm] Cluster purity ``(1/T) sum_c max_a |{t: z_t=c, y_t=a}|`` (Ch 02 §2.3.1, Eq. 2-20)."""
     z = np.asarray(cluster_ids, dtype=int)
     y = np.asarray(true_labels, dtype=int)
     if z.ndim != 1 or z.shape != y.shape or z.size == 0:
@@ -121,14 +124,14 @@ def wav2vec2_infonce_loss(
     negatives: np.ndarray,
     temperature: float = 0.1,
 ) -> tuple[float, np.ndarray]:
-    """Masked-frame contrastive InfoNCE loss (wav2vec 2.0).
+    """[Exact Algorithm] Masked-frame contrastive InfoNCE loss (Ch 02 §2.3.2, Eq. 2-21 & 2-22).
 
     Shapes:
-        context:   (M, D) contextualized Transformer outputs at masked frames
-        positives: (M, D) true quantized targets at masked frames
-        negatives: (M, K_neg, D) distractor quantized targets per masked frame
+        context:   ``(M, D)`` contextualized Transformer outputs at masked frames
+        positives: ``(M, D)`` true quantized targets at masked frames
+        negatives: ``(M, K_neg, D)`` distractor quantized targets per masked frame
     Returns:
-        (mean_loss_nats, per_frame_losses)
+        ``(mean_loss_nats, per_frame_losses (M,))``
     """
     if temperature <= 0.0 or not math.isfinite(temperature):
         raise ValueError("temperature must be finite and positive")
@@ -153,14 +156,14 @@ def hubert_masked_ce_loss(
     mask: np.ndarray,
     temperature: float = 0.1,
 ) -> float:
-    """HuBERT masked discrete cluster prediction cross-entropy over masked positions.
+    """[Exact Algorithm] HuBERT masked discrete cluster cross-entropy (Ch 02 §2.3.2, Eq. 2-23).
 
     Shapes:
-        context:         (T, D_ctx)
-        proj_w:          (D_ctx, D_emb)
-        codebook:        (K, D_emb)
-        target_clusters: (T,) integer cluster IDs in [0, K-1]
-        mask:            (T,) boolean mask (True = masked frame scored in loss)
+        context:         ``(T, D_ctx)``
+        proj_w:          ``(D_ctx, D_emb)``
+        codebook:        ``(K, D_emb)``
+        target_clusters: ``(T,)`` integer cluster IDs in ``[0, K-1]``
+        mask:            ``(T,)`` boolean mask (True = masked frame scored in loss)
     """
     if temperature <= 0.0:
         raise ValueError("temperature must be positive")
@@ -202,10 +205,9 @@ def frame_stack_mlp_adapter(
     *,
     pad_tail: bool = True,
 ) -> np.ndarray:
-    """Adapter 1: Frame-Stack + 2-layer GELU MLP.
+    """[Exact Algorithm] Adapter 1: Frame-Stack + 2-layer GELU MLP (Ch 02 §2.4.1, Eq. 2-27).
 
-    Input h: (B, T, d_a) -> stacked (B, T_out, r * d_a) -> output (B, T_out, d_llm).
-    w1: (r * d_a, d_mid), b1: (d_mid,), w2: (d_mid, d_llm), b2: (d_llm,).
+    Input ``h (B, T, d_a)`` -> stacked ``(B, T_out, r * d_a)`` -> output ``(B, T_out, d_llm)``.
     """
     arr = np.asarray(h, dtype=np.float64)
     if arr.ndim != 3 or stack_factor < 1:
@@ -232,12 +234,10 @@ def strided_conv1d_adapter(
     *,
     causal: bool = False,
 ) -> np.ndarray:
-    """Adapter 2: Strided Conv1D downsampler (causal or centered).
+    """[Exact Algorithm] Adapter 2: Strided Conv1D downsampler (Ch 02 §2.4.2, Eq. 2-28).
 
-    Input h:      (B, T, d_a)
-    weight:       (d_llm, d_a, k)
-    bias:         (d_llm,)
-    Output:       (B, T_out, d_llm)
+    Input ``h (B, T, d_a)``, ``weight (d_llm, d_a, k)``, ``bias (d_llm,)`` -> ``(B, T_out, d_llm)``.
+    With ``causal=True``, all ``k - 1`` padding sits on the left so zero future frames leak.
     """
     arr = np.asarray(h, dtype=np.float64)
     w = np.asarray(weight, dtype=np.float64)
@@ -273,13 +273,9 @@ def window_qformer_adapter(
     w_o: np.ndarray,
     window_size: int = 17,
 ) -> tuple[np.ndarray, list[np.ndarray]]:
-    """Adapter 3: Window-Level Q-Former cross-attention resampler (SALMONN).
+    """[Exact Algorithm] Adapter 3: Window-Level Q-Former resampler (Ch 02 §2.4.3, Eq. 2-29).
 
-    Input h:       (B, T, d_a)
-    queries:       (N_q, d_q) learnable query bank shared across windows
-    w_k, w_v:      (d_a, d_q)
-    w_o:           (d_q, d_llm)
-    Returns:       (output (B, M_w * N_q, d_llm), attention_weights_per_window_b0)
+    Input ``h (B, T, d_a)``, ``queries (N_q, d_q)`` -> ``(B, M_w * N_q, d_llm)``.
     """
     arr = np.asarray(h, dtype=np.float64)
     q = np.asarray(queries, dtype=np.float64)
@@ -320,14 +316,12 @@ def cif_adapter(
     alphas: np.ndarray | None = None,
     beta: float = 1.0,
 ) -> dict:
-    """Adapter 4: Continuous Integrate-and-Fire (CIF / C-Former) adaptive projector.
+    """[Exact Algorithm] Adapter 4: Continuous Integrate-and-Fire (CIF) projector (Ch 02 §2.4.4, Eq. 2-30 & 2-31).
 
-    Operates on a single utterance h of shape (T, d_a) with either explicit
-    per-frame firing weights ``alphas`` in (0, 1) or learned sigmoid weights
-    ``sigmoid(h @ w_alpha + b_alpha)``.
-
-    Guarantees exact weight conservation:
-        num_emitted * beta + residual_weight == sum(alphas).
+    Operates on a single utterance ``h (T, d_a)`` with firing weights ``alphas (T,)``
+    and threshold ``beta > 0``. Uses a ``while`` loop so even when ``beta < 1.0`` and a
+    single frame's ``alpha_t`` triggers multiple firings, every emitted vector stays strictly
+    inside the convex hull of ``h`` and satisfies ``num_emitted * beta + residual == sum(alphas)``.
     """
     arr = np.asarray(h, dtype=np.float64)
     if arr.ndim != 2 or not math.isfinite(beta) or beta <= 0.0:
@@ -390,12 +384,11 @@ def gated_cross_attention_adapter(
     w_o: np.ndarray,
     gate_gamma: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Adapter 5: Gated Cross-Attention (Audio Flamingo XATTN-Dense).
+    """[Exact Algorithm] Adapter 5: Gated Cross-Attention XATTN-Dense (Ch 02 §2.4.5, Eq. 2-32).
 
-    x_text:  (B, L_txt, d_llm)
-    z_audio: (B, T_a, d_llm)
-    Returns: (y_text (B, L_txt, d_llm), b0_attn_weights (L_txt, T_a))
-    When gate_gamma == 0.0, tanh(0) == 0 -> exact identity preservation y_text == x_text.
+    Shapes: ``x_text (B, L_txt, d_llm)``, ``z_audio (B, T_a, d_llm)``.
+    Why ``tanh(0) == 0`` matters: initializing ``gate_gamma=0.0`` guarantees exact
+    identity preservation ``y_text == x_text`` at step 0, protecting frozen LLM text priors.
     """
     xt = np.asarray(x_text, dtype=np.float64)
     za = np.asarray(z_audio, dtype=np.float64)
@@ -429,7 +422,7 @@ def compare_adapter_costs(
     head_dim: int = 128,
     bytes_per_elem: int = 2,
 ) -> list[dict]:
-    """Compare audio token count, attention pairs, and KV cache across the 5 adapters."""
+    """[Exact Algorithm] Compare audio tokens, attention pairs & KV VRAM across 5 adapters (Ch 02 §2.4.5, Eq. 2-33 & 2-34)."""
     t_enc = int(round(duration_s * encoder_hz))
     specs = [
         ("Raw 50 Hz (no adapter)", t_enc, "self"),

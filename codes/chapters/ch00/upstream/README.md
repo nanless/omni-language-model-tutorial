@@ -10,7 +10,7 @@
 
 本仓库严格分离两类代码资产，确保初学者零门槛复现，同时方便研究者与工程师深入一手开源源码：
 
-- **Layer 1（本仓库零 GPU 纯 NumPy 教学核）**：位于 [`codes/chapters/`](../../README.md) 下的 35 个纯 NumPy 模块、331 道编号练习、15 套共 102 段确定性 WAV 与 88 份分图数值报告。全部代码在主 `.venv`（仅 6 个轻量包）中离线运行，不依赖 PyTorch、CUDA、外部权重或商业 API 密钥。
+- **Layer 1（本仓库零 GPU 纯 NumPy 教学核）**：位于 [`codes/chapters/`](../../README.md) 下的 36 个纯 NumPy 逻辑核（56 个 `core/*.py` 模块）、339 道编号练习、18 套共 112 段确定性 WAV 与 91 份分图数值报告。全部代码在主 `.venv`（仅 6 个轻量包）中离线运行，不依赖 PyTorch、CUDA、外部权重或商业 API 密钥。
 - **Layer 2（上游参考仓与 GPU 复现手册）**：由 [`SOURCES.lock.json`](../SOURCES.lock.json) 登记 247 个上游项目（`schema_version: 2.1`，提交核验于 `2026-12-08`），247 仓全部锁定实测 40 位提交摘要且 0 仓 `unverified_upstream`，并配合 [`fetch_upstreams.py`](fetch_upstreams.py) 与 8 篇 [Layer-2 源码与 GPU 复现手册](../research/README.md) 记录真实入口路径、张量轴序对照与隔离环境复现配方。
 
 本地按需检出的第三方仓库默认存放在本目录下的 `_downloads/` 中。该路径已列入仓库根目录 [`.gitignore`](../../../../.gitignore)，不会随本教材 Git 提交发布；其中的上游 `README`、源码与脚本均保留原项目许可证，不属于本仓库的 [MIT](../../../../LICENSE) 或 [CC BY-NC-SA 4.0](../../../../LICENSE-DOCS) 授权范围。

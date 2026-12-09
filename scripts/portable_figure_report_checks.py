@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Independent, hardcoded-baseline verifier for all 143 figures and 88 JSON reports.
+"""Independent, hardcoded-baseline verifier for all 158 figures and 91 JSON reports.
 
 Design philosophy (modeled on the sister microphone-array-signal-processing tutorial):
-- Zero self-referential inventory discovery: expected counts (143 ZH PNGs = 88
-  quantitative fig00-fig87 + 55 palette-quantized concept fig88-fig142; 143 EN
-  PNGs; 88 strict per-figure JSON numerical reports), exact filenames, exact
-  source scripts, exact dependency input sets, exact deterministic seeds, and
-  all 581 per-report numeric field/type schema paths are hardcoded publication
-  baselines rather than inferred from directory globs.
+- Zero self-referential inventory discovery: expected counts (158 ZH PNGs = 91
+  quantitative fig00-fig87 + fig57b/fig80b/fig82b + 67 palette-quantized concept
+  fig88-fig154; 158 EN PNGs; 91 strict per-figure JSON numerical reports), exact
+  filenames, exact source scripts, exact dependency input sets, exact deterministic
+  seeds, and all 600 per-report numeric field/type schema paths are hardcoded
+  publication baselines rather than inferred from directory globs.
 - End-to-end cryptographic provenance verification: verifies PNG headers, Pillow
   integrity, dimensions, palette quantization, exact tEXt provenance keys, and
   live SHA-256 digests of every source script, dependency input, numerical report,
   translation script, and translation table (catching stale PNGs immediately).
 - Independent physics and regression oracles: enforces strict duplicate-key/finite
-  JSON parsing across all 88 reports plus 37 independent domain-invariant math
+  JSON parsing across all 91 reports plus 41 independent domain-invariant math
   and regression assertions spanning every chapter and appendix.
 
 Usage (from repository root):
@@ -47,10 +47,12 @@ from codes.chapters.ch00.io_contracts import strict_json_loads, validate_parent_
 # Hardcoded Publication Baselines (NEVER derived from directory globs)
 # ---------------------------------------------------------------------------
 
-EXPECTED_TOTAL_FIGURES = 143
-EXPECTED_QUANT_FIGURES = 88
-EXPECTED_CONCEPT_FIGURES = 55
-EXPECTED_REPORT_COUNT = 88
+EXPECTED_TOTAL_FIGURES = 158
+EXPECTED_QUANT_FIGURES = 91
+EXPECTED_CONCEPT_FIGURES = 67
+EXPECTED_REPORT_COUNT = 91
+
+FigureNumber = int | str
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MIN_PNG_WIDTH = 800
@@ -122,23 +124,27 @@ PART1_INPUTS: tuple[str, ...] = (
     "codes/chapters/ch00/io_contracts.py",
     "codes/chapters/ch00/quickstart_demo.py",
     "scripts/make_quant_part1.py",
+    "scripts/quant_style.py",
 )
 
 PART2_INPUTS: tuple[str, ...] = (
     "codes/chapters/ch00/io_contracts.py",
     "scripts/make_quant_part2.py",
+    "scripts/quant_style.py",
 )
 
 PART2_SNAPSHOT_INPUTS: tuple[str, ...] = (
     "codes/chapters/ch00/io_contracts.py",
     "reports/snapshots/2026-12.json",
     "scripts/make_quant_part2.py",
+    "scripts/quant_style.py",
 )
 
 PART2_LOCKFILE_INPUTS: tuple[str, ...] = (
     "codes/chapters/ch00/SOURCES.lock.json",
     "codes/chapters/ch00/io_contracts.py",
     "scripts/make_quant_part2.py",
+    "scripts/quant_style.py",
 )
 
 
@@ -146,9 +152,9 @@ PART2_LOCKFILE_INPUTS: tuple[str, ...] = (
 class FigureContract:
     """Hardcoded publication contract for one published figure asset."""
 
-    number: int
+    number: FigureNumber
     filename: str
-    kind: str  # "quant" (0..87) or "concept" (88..142)
+    kind: str  # "quant" (0..87 + 57b/80b/82b) or "concept" (88..154)
     source_script: str
     chapter: str | None
     report_path: str | None
@@ -215,6 +221,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(55, 'fig55_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure55_ch11_emilia_data_funnel.json', None, PART2_INPUTS),
     FigureContract(56, 'fig56_ch11_grpo_zero_variance_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure56_ch11_grpo_zero_variance_collapse.json', None, PART2_INPUTS),
     FigureContract(57, 'fig57_ch11_diffro_gumbel_temp.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure57_ch11_diffro_gumbel_temp.json', 2026, PART2_INPUTS),
+    FigureContract('57b', 'fig57b_ch11_diffro_skip_vocoder.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure57b_ch11_diffro_skip_vocoder.json', None, PART2_INPUTS),
     FigureContract(58, 'fig58_ch11_duplexpo_fcdr_pareto.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure58_ch11_duplexpo_fcdr_pareto.json', None, PART2_INPUTS),
     FigureContract(59, 'fig59_ch12_prefill_decode_roofline.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure59_ch12_prefill_decode_roofline.json', None, PART2_INPUTS),
     FigureContract(60, 'fig60_ch12_voxserve_sm_partition.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure60_ch12_voxserve_sm_partition.json', None, PART2_INPUTS),
@@ -238,8 +245,10 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(78, 'fig78_ch17_lipsync_itu_bt1359.png', 'quant', 'scripts/make_quant_part2.py', 'ch17', 'codes/chapters/ch17/reports/figure78_ch17_lipsync_itu_bt1359.json', None, PART2_INPUTS),
     FigureContract(79, 'fig79_ch17_audiovla_multiclock_control.png', 'quant', 'scripts/make_quant_part2.py', 'ch17', 'codes/chapters/ch17/reports/figure79_ch17_audiovla_multiclock_control.json', 1709, PART2_INPUTS),
     FigureContract(80, 'fig80_ch18_tonal_f0_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure80_ch18_tonal_f0_collapse.json', 1802, PART2_INPUTS),
+    FigureContract('80b', 'fig80b_ch18_codeswitch_bpe_lal.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure80b_ch18_codeswitch_bpe_lal.json', None, PART2_INPUTS),
     FigureContract(81, 'fig81_ch18_stutter_vad_and_clinical_confound.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure81_ch18_stutter_vad_and_clinical_confound.json', 1804, PART2_INPUTS),
     FigureContract(82, 'fig82_ch18_neuro_bio_domain_shift.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure82_ch18_neuro_bio_domain_shift.json', None, PART2_INPUTS),
+    FigureContract('82b', 'fig82b_ch18_industrial_dcase_shift.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure82b_ch18_industrial_dcase_shift.json', 1814, PART2_INPUTS),
     FigureContract(83, 'fig83_appa_numerical_traps_error.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_a', 'codes/chapters/appendix_a/reports/figure83_appa_numerical_traps_error.json', None, PART2_INPUTS),
     FigureContract(84, 'fig84_appb_fault_triage_latency_budget.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_b', 'codes/chapters/appendix_b/reports/figure84_appb_fault_triage_latency_budget.json', 2026, PART2_INPUTS),
     FigureContract(85, 'fig85_appc_grpo_gspo_ratio_variance.png', 'quant', 'scripts/make_quant_part2.py', 'appendix_c', 'codes/chapters/appendix_c/reports/figure85_appc_grpo_gspo_ratio_variance.json', 2026, PART2_INPUTS),
@@ -300,6 +309,18 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(140, 'fig140_concept_tensor_axis_bridge.png', 'concept', 'scripts/concept_part4.py', None, None, None, ('scripts/concept_part4.py',)),
     FigureContract(141, 'fig141_concept_six_layer_triage_map.png', 'concept', 'scripts/concept_part4.py', None, None, None, ('scripts/concept_part4.py',)),
     FigureContract(142, 'fig142_concept_gate3_math_unification.png', 'concept', 'scripts/concept_part4.py', None, None, None, ('scripts/concept_part4.py',)),
+    FigureContract(143, 'fig143_concept_quickstart_tracks_map.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(144, 'fig144_concept_ctc_trellis_collapse.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(145, 'fig145_concept_conv1d_causal_padding.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(146, 'fig146_concept_interleaved_ar_strip.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(147, 'fig147_concept_masked_otcfm_sway_cfg.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(148, 'fig148_concept_packing_block_diag_mask.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(149, 'fig149_concept_webrtc_udp_vs_tcp_hol.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(150, 'fig150_concept_aec_loop_vap_heatmap.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(151, 'fig151_concept_grpo_vs_gspo_moe_routing.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(152, 'fig152_concept_hybrid_deltanet_kv_budget.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(153, 'fig153_concept_binaural_itd_ild_cone.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(154, 'fig154_concept_psychoacoustic_masking_tdcf.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
 )
 
 QUANT_CONTRACTS: tuple[FigureContract, ...] = tuple(
@@ -308,12 +329,17 @@ QUANT_CONTRACTS: tuple[FigureContract, ...] = tuple(
 CONCEPT_CONTRACTS: tuple[FigureContract, ...] = tuple(
     c for c in FIGURE_CONTRACTS if c.kind == "concept"
 )
-CONTRACTS_BY_NUMBER: dict[int, FigureContract] = {
+CONTRACTS_BY_NUMBER: dict[FigureNumber, FigureContract] = {
     c.number: c for c in FIGURE_CONTRACTS
 }
 CONTRACTS_BY_FILENAME: dict[str, FigureContract] = {
     c.filename: c for c in FIGURE_CONTRACTS
 }
+
+
+def _fig_tag(number: FigureNumber) -> str:
+    """Format an integer or split-string figure identifier (e.g. 0 -> 'fig00', '57b' -> 'fig57b')."""
+    return f"fig{number:02d}" if isinstance(number, int) else f"fig{number}"
 
 
 # ---------------------------------------------------------------------------
@@ -394,11 +420,12 @@ def _extract_numeric_schema(value: Any) -> dict[str, frozenset[str]]:
     return {path: frozenset(codes) for path, codes in actual.items()}
 
 
-def _check_numeric_schema(number: int, metrics: dict[str, Any]) -> int:
+def _check_numeric_schema(number: FigureNumber, metrics: dict[str, Any]) -> int:
     """Verify exact numeric field paths and bool/int/float types for a report."""
+    tag = _fig_tag(number)
     expected = _REPORT_NUMERIC_SCHEMAS.get(number)
     if expected is None:
-        raise ValueError(f"fig{number:02d}: missing hardcoded numeric schema baseline")
+        raise ValueError(f"{tag}: missing hardcoded numeric schema baseline")
     actual = _extract_numeric_schema(metrics)
     if actual != expected:
         missing = sorted(expected.keys() - actual.keys())
@@ -407,7 +434,7 @@ def _check_numeric_schema(number: int, metrics: dict[str, Any]) -> int:
             p for p in actual.keys() & expected.keys() if actual[p] != expected[p]
         )
         raise ValueError(
-            f"fig{number:02d} numeric schema differs: "
+            f"{tag} numeric schema differs: "
             f"missing={missing[:5]}, extra={extra[:5]}, wrong_types={wrong[:5]}"
         )
     return len(expected)
@@ -469,7 +496,7 @@ def _check_ordinary_png_directory(
 
 
 # ---------------------------------------------------------------------------
-# Independent Domain-Invariant Physics & Regression Oracles (37 Key Figures)
+# Independent Domain-Invariant Physics & Regression Oracles (41 Key Figures)
 # ---------------------------------------------------------------------------
 
 
@@ -738,6 +765,22 @@ def _oracle_fig40(m: dict[str, Any], _root: Path) -> None:
     )
 
 
+def _oracle_fig43(m: dict[str, Any], _root: Path) -> None:
+    win = m["itu_bt1359_window_ms"]
+    _close(win, [-125.0, 45.0], "fig43/itu_bt1359_window_ms")
+    _close(m["xcorr_peak_sync_ms"], 0.0, "fig43/xcorr_peak_sync_ms", atol=1e-9)
+    _close(m["xcorr_peak_drift_ms"], -120.0, "fig43/xcorr_peak_drift_ms")
+    _require(
+        win[0] < m["xcorr_peak_drift_ms"] < m["xcorr_peak_sync_ms"] < win[1],
+        "fig43: xcorr sync and drift peaks must lie within ITU-R BT.1359 [-125, +45] ms window",
+    )
+    _require(
+        m["joint_av_in_window_mass_pct"] > 95.0
+        and m["joint_av_in_window_mass_pct"] > m["posthoc_v2a_in_window_mass_pct"] + 15.0,
+        "fig43: joint AV in-window mass must exceed 95% and beat post-hoc V2A by >15pp",
+    )
+
+
 def _oracle_fig44(m: dict[str, Any], _root: Path) -> None:
     by_method = {row["method"]: row for row in m["separation_methods"]}
     _require(
@@ -821,6 +864,37 @@ def _oracle_fig56(m: dict[str, Any], _root: Path) -> None:
     _require(
         m["guarded_final_mos"] - m["hacked_final_mos"] > 1.1,
         "fig56: guarded MOS must exceed reward-hacked MOS by >1.1",
+    )
+
+
+def _oracle_fig57b(m: dict[str, Any], _root: Path) -> None:
+    _close(
+        m["methods"],
+        ["sft", "dpo", "waveform_reinforce", "diffro"],
+        "fig57b/methods",
+    )
+    wer = m["wer_pct"]
+    prosody = m["prosody_match_pct"]
+    step_ms = m["backward_step_ms"]
+    _require(
+        len(wer) == 4 and all(a > b > 0.0 for a, b in zip(wer, wer[1:])),
+        "fig57b: WER must strictly decrease across SFT -> DPO -> Waveform REINFORCE -> DiffRO",
+    )
+    _require(
+        len(prosody) == 4 and all(a < b <= 100.0 for a, b in zip(prosody, prosody[1:])),
+        "fig57b: prosody match must strictly increase across SFT -> DPO -> Waveform REINFORCE -> DiffRO",
+    )
+    _close(step_ms, [18.0, 36.0, 420.0, 24.0], "fig57b/backward_step_ms")
+    _close(
+        m["diffro_speedup_vs_waveform_rl_x"],
+        step_ms[2] / step_ms[3],
+        "fig57b/diffro_speedup_vs_waveform_rl_x",
+        rtol=1e-6,
+        atol=1e-6,
+    )
+    _require(
+        m["diffro_speedup_vs_waveform_rl_x"] > 10.0,
+        "fig57b: DiffRO skip-vocoder backprop speedup vs waveform RL must exceed 10x",
     )
 
 
@@ -977,6 +1051,34 @@ def _oracle_fig80(m: dict[str, Any], _root: Path) -> None:
     _require(lal[0] < 0.0 < lal[1], "fig80: LAL must flip acoustic LID margin from negative to positive")
 
 
+def _oracle_fig80b(m: dict[str, Any], _root: Path) -> None:
+    ratios = m["audio_to_text_ratio_12p5hz"]
+    _require(
+        ratios["english_mono"] > ratios["zh_en_codeswitch"] > ratios["low_resource_yoruba"] > 0.0,
+        "fig80b: audio-to-text token ratio must drop from EN mono -> ZH-EN code-switch -> Yoruba",
+    )
+    _close(
+        m["yoruba_bpe_fertility_vs_en"],
+        ratios["english_mono"] / ratios["low_resource_yoruba"],
+        "fig80b/yoruba_bpe_fertility_vs_en",
+        rtol=1e-3,
+        atol=1e-3,
+    )
+    _close(m["lal_margin_before"], -1.2, "fig80b/lal_margin_before")
+    _close(m["lal_margin_after"], 1.595, "fig80b/lal_margin_after")
+    _require(
+        m["lal_margin_before"] < 0.0 < m["lal_margin_after"],
+        "fig80b: LAL must flip acoustic LID margin from negative to positive",
+    )
+    _close(
+        m["lal_margin_gain"],
+        m["lal_margin_after"] - m["lal_margin_before"],
+        "fig80b/lal_margin_gain",
+        rtol=1e-6,
+        atol=1e-6,
+    )
+
+
 def _oracle_fig82(m: dict[str, Any], _root: Path) -> None:
     _close(m["ecog_chunk_step_ms"], 80.0, "fig82/ecog_chunk_step_ms")
     _close(m["ecog_streaming_ms"], 210.0, "fig82/ecog_streaming_ms")
@@ -993,6 +1095,41 @@ def _oracle_fig82(m: dict[str, Any], _root: Path) -> None:
     _require(
         m["dcase_adapted_pauc"] > 0.99 and m["dcase_dual_mic_pauc"] > 0.99,
         "fig82: adapted and dual-mic pAUC must recover above 0.99",
+    )
+
+
+def _oracle_fig82b(m: dict[str, Any], _root: Path) -> None:
+    _close(m["dcase_source_pauc"], 1.0, "fig82b/dcase_source_pauc")
+    _close(m["dcase_shift_pauc"], 0.6957, "fig82b/dcase_shift_pauc")
+    _close(m["dcase_adapted_pauc"], 0.9997, "fig82b/dcase_adapted_pauc")
+    _close(
+        m["dcase_shift_drop"],
+        m["dcase_source_pauc"] - m["dcase_shift_pauc"],
+        "fig82b/dcase_shift_drop",
+        rtol=1e-5,
+        atol=1e-5,
+    )
+    _close(
+        m["dcase_adapt_recovery"],
+        m["dcase_adapted_pauc"] - m["dcase_shift_pauc"],
+        "fig82b/dcase_adapt_recovery",
+        rtol=1e-5,
+        atol=1e-5,
+    )
+    _close(m["dcase_single_mic_noise_pauc"], 0.5432, "fig82b/dcase_single_mic_noise_pauc")
+    _close(m["dcase_dual_mic_pauc"], 0.9937, "fig82b/dcase_dual_mic_pauc")
+    _close(
+        m["dcase_dual_mic_gain"],
+        m["dcase_dual_mic_pauc"] - m["dcase_single_mic_noise_pauc"],
+        "fig82b/dcase_dual_mic_gain",
+        rtol=1e-5,
+        atol=1e-5,
+    )
+    _require(
+        m["dcase_shift_drop"] > 0.30
+        and m["dcase_adapted_pauc"] > 0.99
+        and m["dcase_dual_mic_pauc"] > 0.99,
+        "fig82b: DCASE shift drop >0.30 and adapted/dual-mic >0.99 recovery invariants violated",
     )
 
 
@@ -1055,7 +1192,7 @@ def _oracle_fig87(m: dict[str, Any], _root: Path) -> None:
     )
 
 
-_REPORT_ORACLES: dict[int, Callable[[dict[str, Any], Path], None]] = {
+_REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     0: _oracle_fig00,
     1: _oracle_fig01,
     2: _oracle_fig02,
@@ -1071,12 +1208,14 @@ _REPORT_ORACLES: dict[int, Callable[[dict[str, Any], Path], None]] = {
     31: _oracle_fig31,
     37: _oracle_fig37,
     40: _oracle_fig40,
+    43: _oracle_fig43,
     44: _oracle_fig44,
     47: _oracle_fig47,
     48: _oracle_fig48,
     50: _oracle_fig50,
     52: _oracle_fig52,
     56: _oracle_fig56,
+    "57b": _oracle_fig57b,
     58: _oracle_fig58,
     60: _oracle_fig60,
     61: _oracle_fig61,
@@ -1088,7 +1227,9 @@ _REPORT_ORACLES: dict[int, Callable[[dict[str, Any], Path], None]] = {
     77: _oracle_fig77,
     78: _oracle_fig78,
     80: _oracle_fig80,
+    "80b": _oracle_fig80b,
     82: _oracle_fig82,
+    "82b": _oracle_fig82b,
     83: _oracle_fig83,
     85: _oracle_fig85,
     86: _oracle_fig86,
@@ -1283,7 +1424,7 @@ def verify_png_provenance(
 
 
 def validate_single_report(
-    number: int,
+    number: FigureNumber,
     report: dict[str, Any],
     *,
     root: Path | str = ROOT,
@@ -1293,63 +1434,64 @@ def validate_single_report(
 
     Returns ``(numeric_schema_paths_checked, oracle_ran, live_digests_checked)``.
     """
+    tag = _fig_tag(number)
     root_path = Path(root).resolve()
     contract = CONTRACTS_BY_NUMBER.get(number)
     if contract is None or contract.kind != "quant":
-        raise ValueError(f"fig{number:02d}: not a quantitative report figure")
+        raise ValueError(f"{tag}: not a quantitative report figure")
     if type(report) is not dict:
-        raise ValueError(f"fig{number:02d}: report root must be a JSON object")
+        raise ValueError(f"{tag}: report root must be a JSON object")
 
-    _finite_tree(report, f"fig{number:02d}")
+    _finite_tree(report, tag)
 
     actual_top = frozenset(report.keys())
     if actual_top != REPORT_TOP_LEVEL_KEYS:
         missing = sorted(REPORT_TOP_LEVEL_KEYS - actual_top)
         extra = sorted(actual_top - REPORT_TOP_LEVEL_KEYS)
         raise ValueError(
-            f"fig{number:02d}: top-level keys differ (missing={missing}, extra={extra})"
+            f"{tag}: top-level keys differ (missing={missing}, extra={extra})"
         )
 
-    _close(report["schema_version"], 1, f"fig{number:02d}/schema_version")
-    _close(report["figure"], contract.filename, f"fig{number:02d}/figure")
-    _close(report["chapter"], contract.chapter, f"fig{number:02d}/chapter")
-    _close(report["seed"], contract.expected_seed, f"fig{number:02d}/seed")
-    _close(report["source_script"], contract.source_script, f"fig{number:02d}/source_script")
+    _close(report["schema_version"], 1, f"{tag}/schema_version")
+    _close(report["figure"], contract.filename, f"{tag}/figure")
+    _close(report["chapter"], contract.chapter, f"{tag}/chapter")
+    _close(report["seed"], contract.expected_seed, f"{tag}/seed")
+    _close(report["source_script"], contract.source_script, f"{tag}/source_script")
 
     digests_checked = 0
     src_sha = report["source_script_sha256"]
     if type(src_sha) is not str or not SHA256_HEX_RE.match(src_sha):
-        raise ValueError(f"fig{number:02d}: malformed source_script_sha256")
+        raise ValueError(f"{tag}: malformed source_script_sha256")
     live_src_sha = _sha256_file(root_path / contract.source_script, sha_cache)
     digests_checked += 1
     if src_sha != live_src_sha:
         raise ValueError(
-            f"fig{number:02d}: stale report source_script_sha256 "
+            f"{tag}: stale report source_script_sha256 "
             f"(report={src_sha[:16]}.., live={live_src_sha[:16]}..)"
         )
 
     gen_inputs = report["generator_inputs"]
     if type(gen_inputs) is not dict:
-        raise ValueError(f"fig{number:02d}: generator_inputs must be a dict")
+        raise ValueError(f"{tag}: generator_inputs must be a dict")
     if set(gen_inputs.keys()) != set(contract.expected_inputs):
         raise ValueError(
-            f"fig{number:02d}: generator_inputs keys {sorted(gen_inputs.keys())} != "
+            f"{tag}: generator_inputs keys {sorted(gen_inputs.keys())} != "
             f"{sorted(contract.expected_inputs)}"
         )
     for rel_path, embedded_sha in gen_inputs.items():
         if type(embedded_sha) is not str or not SHA256_HEX_RE.match(embedded_sha):
-            raise ValueError(f"fig{number:02d}: malformed generator_inputs digest for {rel_path}")
+            raise ValueError(f"{tag}: malformed generator_inputs digest for {rel_path}")
         live_dep_sha = _sha256_file(root_path / rel_path, sha_cache)
         digests_checked += 1
         if embedded_sha != live_dep_sha:
             raise ValueError(
-                f"fig{number:02d}: stale generator_inputs digest for {rel_path} "
+                f"{tag}: stale generator_inputs digest for {rel_path} "
                 f"(report={embedded_sha[:16]}.., live={live_dep_sha[:16]}..)"
             )
 
     metrics = report["metrics"]
     if type(metrics) is not dict or not metrics:
-        raise ValueError(f"fig{number:02d}: metrics must be a non-empty JSON object")
+        raise ValueError(f"{tag}: metrics must be a non-empty JSON object")
 
     schema_paths = _check_numeric_schema(number, metrics)
 
@@ -1454,12 +1596,18 @@ def run_portable_figure_report_checks(
     sha_cache: dict[Path, str] = {}
 
     # 0. Self-consistency guard on hardcoded publication constants
+    expected_quant_ids: set[FigureNumber] = {*range(88), "57b", "80b", "82b"}
+    expected_all_ids: set[FigureNumber] = {*expected_quant_ids, *range(88, 155)}
+    actual_ids = [c.number for c in FIGURE_CONTRACTS]
     if (
         len(FIGURE_CONTRACTS) != EXPECTED_TOTAL_FIGURES
         or len(QUANT_CONTRACTS) != EXPECTED_QUANT_FIGURES
         or len(CONCEPT_CONTRACTS) != EXPECTED_CONCEPT_FIGURES
-        or [c.number for c in FIGURE_CONTRACTS] != list(range(EXPECTED_TOTAL_FIGURES))
-        or set(_REPORT_NUMERIC_SCHEMAS.keys()) != set(range(EXPECTED_REPORT_COUNT))
+        or len(actual_ids) != len(set(actual_ids))
+        or set(actual_ids) != expected_all_ids
+        or {c.number for c in QUANT_CONTRACTS} != expected_quant_ids
+        or set(_REPORT_NUMERIC_SCHEMAS.keys()) != expected_quant_ids
+        or not all(c.filename.startswith(f"{_fig_tag(c.number)}_") for c in FIGURE_CONTRACTS)
     ):
         errors.append("Internal hardcoded baseline catalog integrity check failed")
         return {
@@ -1515,7 +1663,7 @@ def run_portable_figure_report_checks(
     if check_en:
         _check_en_translation_table(root_path, errors)
 
-    # 3. Verify all 88 JSON numerical reports (strict JSON, live digests, schemas, oracles)
+    # 3. Verify all JSON numerical reports (strict JSON, live digests, schemas, oracles)
     reports_verified = 0
     oracles_verified = 0
     numeric_schema_paths = 0
@@ -1541,12 +1689,12 @@ def run_portable_figure_report_checks(
         except Exception as exc:
             errors.append(f"Report {contract.report_path}: {exc}")
 
-    # 4. Verify all 143 ZH PNGs and (when enabled) all 143 EN PNGs + ZH/EN provenance parity
+    # 4. Verify all ZH PNGs and (when enabled) all EN PNGs + ZH/EN provenance parity
     zh_quant_ok = 0
     zh_concept_ok = 0
     en_quant_ok = 0
     en_concept_ok = 0
-    zh_meta_by_num: dict[int, dict[str, str]] = {}
+    zh_meta_by_num: dict[FigureNumber, dict[str, str]] = {}
 
     for contract in FIGURE_CONTRACTS:
         zh_path = root_path / "figures" / contract.filename
@@ -1643,12 +1791,12 @@ def check_portable_figure_reports(
 
 
 # ---------------------------------------------------------------------------
-# Hardcoded Per-Report Numeric Field/Type Schema Catalog (88 Reports, 581 Paths)
+# Hardcoded Per-Report Numeric Field/Type Schema Catalog (91 Reports, 600 Paths)
 # ---------------------------------------------------------------------------
 # Rejects unreviewed new numeric fields, removed fields, and bool/int/float
-# substitutions across every quantitative figure report (fig00..fig87).
+# substitutions across every quantitative figure report (fig00..fig87 + 57b/80b/82b).
 
-_REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
+_REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     0: """
         f:/cascaded_v2v_ms
         f:/duplex_v2v_ms
@@ -2179,6 +2327,12 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
         f:/soft_var_red_T1p0_x
         f:/st_var_red_T1p0_x
     """,
+    "57b": """
+        f:/backward_step_ms/*
+        f:/diffro_speedup_vs_waveform_rl_x
+        f:/prosody_match_pct/*
+        f:/wer_pct/*
+    """,
     58: """
         f:/base_tor_pct
         f:/duplexpo_reasoning_pct
@@ -2345,6 +2499,15 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
         f:/toneunit_rmse_cents
         f:/toneunit_tone_acc_pct
     """,
+    "80b": """
+        f:/audio_to_text_ratio_12p5hz/english_mono
+        f:/audio_to_text_ratio_12p5hz/low_resource_yoruba
+        f:/audio_to_text_ratio_12p5hz/zh_en_codeswitch
+        f:/lal_margin_after
+        f:/lal_margin_before
+        f:/lal_margin_gain
+        f:/yoruba_bpe_fertility_vs_en
+    """,
     81: """
         f:/deconf_auc/balanced
         f:/deconf_auc/device_leak
@@ -2367,6 +2530,16 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
         f:/ecog_batch_ms
         f:/ecog_chunk_step_ms
         f:/ecog_streaming_ms
+    """,
+    "82b": """
+        f:/dcase_adapt_recovery
+        f:/dcase_adapted_pauc
+        f:/dcase_dual_mic_gain
+        f:/dcase_dual_mic_pauc
+        f:/dcase_shift_drop
+        f:/dcase_shift_pauc
+        f:/dcase_single_mic_noise_pauc
+        f:/dcase_source_pauc
     """,
     83: """
         f:/fsq_4d_dead_code_pct
@@ -2408,7 +2581,7 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[int, str] = {
     """,
 }
 
-_REPORT_NUMERIC_SCHEMAS: dict[int, dict[str, frozenset[str]]] = {
+_REPORT_NUMERIC_SCHEMAS: dict[FigureNumber, dict[str, frozenset[str]]] = {
     number: {
         path: frozenset(types)
         for line in content.splitlines()
@@ -2427,8 +2600,8 @@ _REPORT_NUMERIC_SCHEMAS: dict[int, dict[str, frozenset[str]]] = {
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Independent hardcoded-baseline verifier for all 143 ZH PNGs, "
-            "143 EN PNGs, and 88 strict per-figure JSON numerical reports."
+            f"Independent hardcoded-baseline verifier for all {EXPECTED_TOTAL_FIGURES} ZH PNGs, "
+            f"{EXPECTED_TOTAL_FIGURES} EN PNGs, and {EXPECTED_REPORT_COUNT} strict per-figure JSON numerical reports."
         )
     )
     parser.add_argument(
@@ -2450,7 +2623,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "--no-en",
         dest="check_en",
         action="store_false",
-        help="Verify ZH figures/ and 88 JSON reports only (skip figures_en/).",
+        help=f"Verify ZH figures/ and {EXPECTED_REPORT_COUNT} JSON reports only (skip figures_en/).",
     )
     parser.add_argument(
         "--root",
@@ -2480,17 +2653,17 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     en_part = (
-        f", {v['en_figures']}/143 EN PNGs "
+        f", {v['en_figures']}/{EXPECTED_TOTAL_FIGURES} EN PNGs "
         f"({v['en_quant_figures']} quant + {v['en_concept_figures']} palette-P concept)"
         if summary["check_en"]
         else " (EN skipped)"
     )
     print(
         f"PORTABLE FIGURE & REPORT CHECKS PASSED: "
-        f"{v['zh_figures']}/143 ZH PNGs "
+        f"{v['zh_figures']}/{EXPECTED_TOTAL_FIGURES} ZH PNGs "
         f"({v['zh_quant_figures']} quant + {v['zh_concept_figures']} palette-P concept)"
         f"{en_part}, "
-        f"{v['reports']}/88 JSON reports "
+        f"{v['reports']}/{EXPECTED_REPORT_COUNT} JSON reports "
         f"({v['numeric_schema_paths']} numeric schema paths, {v['report_oracles']} domain oracles), "
         f"{v['live_digests_checked']} live SHA-256 digests verified."
     )

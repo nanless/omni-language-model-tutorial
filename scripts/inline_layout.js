@@ -5,7 +5,9 @@
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -146,7 +148,7 @@
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -158,7 +160,7 @@
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -177,7 +179,7 @@
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -188,6 +190,139 @@
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -209,6 +344,7 @@
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -220,24 +356,52 @@
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -247,6 +411,7 @@
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -254,21 +419,25 @@
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -297,7 +466,7 @@
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -345,17 +514,43 @@
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -388,13 +583,28 @@
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();

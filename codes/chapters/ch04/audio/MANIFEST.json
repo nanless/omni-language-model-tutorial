@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "chapter": "ch04",
+  "generator": "codes/chapters/ch04/examples/generate_ch04_audio.py",
+  "seed": 202604,
+  "sample_rate": 16000,
+  "shared_group_gains": {
+    "multistream_delay_alignment": 0.851236
+  },
+  "physical_diagnostics": {
+    "frame_rate_hz": 12.5,
+    "frame_misalignment_ms": 80.0,
+    "aligned_crossband_lag_ms": 0.0,
+    "misaligned_crossband_lag_ms": 80.0,
+    "aligned_zero_lag_corr": 0.8071,
+    "misaligned_zero_lag_corr": 0.6007
+  },
+  "files": [
+    {
+      "filename": "ch04_multistream_aligned.wav",
+      "group": "multistream_delay_alignment",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.851236,
+      "rms_dbfs": -15.38,
+      "peak_dbfs": -3.692,
+      "bytes": 81964,
+      "sha256": "571b9b6e9695a13974ad603926b9384e3a5e5d6873f945f06de9e8f1ee96864d",
+      "description": "16 kHz 4-syllable /pa-ti-ke-so/ utterance with properly aligned q=1 base and q=2..8 fine acoustic codebooks (0 ms offset)",
+      "syllable_onsets_s": [
+        0.16,
+        0.76,
+        1.36,
+        1.96
+      ],
+      "codebook_misalignment_ms": 0.0,
+      "measured_crossband_lag_ms": 0.0,
+      "zero_lag_band_corr": 0.8071
+    },
+    {
+      "filename": "ch04_multistream_misaligned.wav",
+      "group": "multistream_delay_alignment",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.851236,
+      "rms_dbfs": -15.762,
+      "peak_dbfs": -1.412,
+      "bytes": 81964,
+      "sha256": "406d33511810296a1ab28e77a663da4b1d8dde8717feb12e971d07f4e9a51e35",
+      "description": "Same 4-syllable utterance with q=2..8 fine harmonics and consonant bursts misaligned by +80 ms (1 Mimi frame) causing ghostly double-echo phase smear",
+      "syllable_onsets_s": [
+        0.16,
+        0.76,
+        1.36,
+        1.96
+      ],
+      "codebook_misalignment_ms": 80.0,
+      "measured_crossband_lag_ms": 80.0,
+      "zero_lag_band_corr": 0.6007
+    }
+  ]
+}

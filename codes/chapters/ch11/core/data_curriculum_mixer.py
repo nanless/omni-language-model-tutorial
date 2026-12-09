@@ -1,13 +1,18 @@
-"""Pure-NumPy zero-GPU curriculum, data engineering, packing & memory models (Ch 11).
+"""Pure-NumPy zero-GPU curriculum, data engineering, packing & memory models (Ch. 11).
 
-Implements exact mathematical verifiers for:
-  - Temperature-scaled multi-domain corpus mixing: p_d proportional to N_d^(1 / T_mix)
-  - Voice Tax continual-pretraining forgetting vs. text-replay retention dynamics
-  - Five anti-forgetting defenses (Full FT, Replay, MoLoRA, SALMONN Activation Tuning, KL Distill)
-  - Emilia-Pipe 6-stage wild audio curation funnel & DNSMOS threshold Pareto sweep
-  - Multi-stream masked cross-entropy (Moshi padding/semantic weights & MiMo-Audio stage masking)
-  - Lhotse DynamicCutSampler duration bucketing vs. FlashAttention varlen sequence packing
-  - BF16 / AdamW distributed VRAM budgeting (ZeRO-0/2/3, LoRA, MoE EP) & cross-modal grad balance
+Textbook anchors: Chapter 11 (§11.1.2–§11.1.3, §11.2.1–§11.2.3, §11.5.4),
+Equations (11-1)–(11-8) and (11-24).
+
+Epistemic scope:
+  - [Exact Algorithm]: Temperature-scaled multi-domain mixing (Eq. 11-2, 11-3),
+    multi-stream masked cross-entropy (Eq. 11-7), Lhotse bucketing vs. FlashAttention
+    `varlen` packing & zero cross-example attention leakage (Eq. 11-8), and BF16/AdamW
+    distributed VRAM accounting across ZeRO-0/2/3, LoRA & MoE EP (Eq. 11-24).
+  - [Mechanistic Toy]: 2-modality linear probe comparing 5 anti-forgetting defenses
+    (Eq. 11-1), Emilia-Pipe 6-stage Monte Carlo wild-audio curation funnel (Eq. 11-6),
+    and 3-block quadratic cross-modal gradient-norm clipping simulator (§11.5.4).
+  - [Stylized Model]: Phenomenological two-state linear-relaxation ODE for Voice Tax
+    text-replay retention dynamics (Eq. 11-4, 11-5).
 """
 from __future__ import annotations
 
@@ -28,7 +33,10 @@ def _softmax(logits: np.ndarray, axis: int = -1) -> np.ndarray:
 
 
 def temperature_scaled_mix(domain_sizes: np.ndarray, t_mix: float) -> dict:
-    """Compute temperature-scaled domain sampling probabilities p_d ~ N_d^(1 / T_mix).
+    """[Exact Algorithm] Compute temperature-scaled domain sampling probabilities p_d ~ N_d^(1 / T_mix) (Ch. 11 §11.1.3, Eq. 11-2–11-3).
+
+    Why log-space stabilization: raising billion-token corpus counts directly to (1 / T_mix)
+    risks float overflow/underflow at extreme temperatures; subtracting max(ln N_d / T_mix) is exact.
 
     Parameters
     ----------
@@ -38,7 +46,7 @@ def temperature_scaled_mix(domain_sizes: np.ndarray, t_mix: float) -> dict:
         Mixing temperature T_mix > 0. T_mix = 1 yields natural proportions;
         T_mix -> inf approaches uniform 1/D; T_mix -> 0+ concentrates on argmax(N_d).
     """
-    sizes = np.asarray(domain_sizes, dtype=np.float64)
+    sizes = np.asarray(domain_sizes, dtype=np.float64)  # (D,)
     if sizes.ndim != 1 or sizes.size == 0 or np.any(sizes <= 0.0):
         raise ValueError("domain_sizes must be a 1D array of strictly positive numbers.")
     if t_mix <= 0.0:
@@ -79,15 +87,15 @@ def voice_tax_replay_retention(
     gamma_restore: float = 0.0060,
     gamma_audio: float = 0.0048,
 ) -> dict:
-    """Closed-form two-state continual-pretraining forgetting vs. text-replay dynamics.
+    """[Stylized Model] Closed-form two-state continual-pretraining forgetting vs. text-replay ODE (Ch. 11 §11.1.3, Eq. 11-4–11-5).
 
-    Text retention r_txt(s) obeys the exact linear relaxation ODE:
+    Phenomenological relaxation model capturing the empirical Pareto knee around rho_txt ~ 0.3–0.5:
         dr_txt/ds = -gamma_forget * (1 - rho) * (r_txt - r_min)
                     + gamma_restore * rho * (1 - r_txt),   r_txt(0) = 1.
     Audio capability grows with audio update share (1 - rho):
         a_aud(S) = 1 - exp(-gamma_audio * (1 - rho) * S).
     """
-    rhos = np.asarray(replay_ratios, dtype=np.float64)
+    rhos = np.asarray(replay_ratios, dtype=np.float64)  # (R,)
     if np.any((rhos < 0.0) | (rhos > 1.0)):
         raise ValueError("replay_ratios must lie in [0, 1].")
     if n_steps < 0:
@@ -134,8 +142,12 @@ def molora_activation_distill_compare(
     kl_weight: float = 0.85,
     seed: int = 2026,
 ) -> dict:
-    """Compare five anti-forgetting mechanisms on a deterministic 2-modality linear probe.
+    """[Mechanistic Toy] Compare five anti-forgetting defenses on a 2-modality linear probe (Ch. 11 §11.1.2, Eq. 11-1).
 
+    Why a modality-rotated linear probe exposes forgetting: audio features undergo a systematic
+    orthogonal rotation + gain shift relative to text features, so naive audio-only SGD overwrites
+    text hyperplanes unless protected by replay, routed frozen-backbone LoRA, scale-discounted
+    activation tuning, or frozen-teacher KL context distillation.
     Evaluates:
       1. naive_full_ft: Full weight updates on audio-only task (severe text forgetting)
       2. text_replay_50: Full weight updates mixing 50% text replay + 50% audio
@@ -147,9 +159,9 @@ def molora_activation_distill_compare(
     """
     rng = np.random.default_rng(seed)
     # Construct correlated text and audio feature distributions sharing a common semantic core
-    w_base = rng.normal(0.0, 0.9, size=(d_model, n_classes))
+    w_base = rng.normal(0.0, 0.9, size=(d_model, n_classes))  # (D, C)
     n_eval = 160
-    x_txt = rng.normal(0.0, 1.0, size=(n_eval, d_model))
+    x_txt = rng.normal(0.0, 1.0, size=(n_eval, d_model))  # (N_eval, D)
     p_txt_teacher = _softmax(x_txt @ w_base, axis=1)
     y_txt = np.argmax(p_txt_teacher, axis=1)
 
@@ -266,7 +278,7 @@ def emilia_quality_funnel_sim(
     max_dur_s: float = 30.0,
     seed: int = 2026,
 ) -> dict:
-    """Simulate the 6-stage Emilia-Pipe wild audio data curation funnel.
+    """[Mechanistic Toy] Simulate the 6-stage Emilia-Pipe wild audio curation funnel (Ch. 11 §11.2.1, Eq. 11-6).
 
     Stages mirror arXiv:2407.05361:
       0. Raw crawled wild podcasts/web audio
@@ -390,7 +402,7 @@ def emilia_threshold_sweep(
     n_clips: int = 4000,
     seed: int = 2026,
 ) -> dict:
-    """Sweep Emilia-Pipe DNSMOS threshold to expose the yield vs. purity Pareto frontier."""
+    """[Mechanistic Toy] Sweep Emilia-Pipe DNSMOS threshold to expose the yield vs. purity frontier (Ch. 11 §11.2.1, Eq. 11-6)."""
     rows = []
     for thr in thresholds:
         res = emilia_quality_funnel_sim(n_clips=n_clips, dnsmos_threshold=float(thr), seed=seed)
@@ -418,7 +430,11 @@ def multistream_ce_loss_masked(
     pad_weight: float = 0.5,
     audio_loss_enabled: bool = True,
 ) -> dict:
-    """Compute multi-stream masked cross-entropy (Moshi padding/semantic & MiMo stage masking).
+    """[Exact Algorithm] Multi-stream masked cross-entropy — Moshi weighting & MiMo stage masking (Ch. 11 §11.2.2, Eq. 11-7).
+
+    Why semantic codebook gets 10x weight & text padding gets 0.5x weight: semantic RVQ-0 carries
+    lexical/phonetic content while acoustic residuals RVQ-1..7 outnumber it 7:1; without 10x upweighting,
+    acoustic texture gradients drown out semantic alignment.
 
     Parameters
     ----------
@@ -495,14 +511,13 @@ def lhotse_dynamic_bucket_and_varlen(
     pack_context_tokens: int = 2048,
     n_buckets: int = 8,
 ) -> dict:
-    """Compare Naive Fixed-Batch Padding, Lhotse DynamicCutSampler, and FlashAttention varlen packing.
+    """[Exact Algorithm] Naive Fixed-Batch Padding vs. Lhotse DynamicCutSampler vs. FlashAttention varlen (Ch. 11 §11.2.3, Eq. 11-8).
 
-    Quantifies:
-      - Padding waste fraction: 1 - real_tokens / padded_tokens
-      - Quadratic self-attention FLOP work proportional to sum(L^2)
-      - Exact block-diagonal cross-example attention leakage (verified 0.0 for varlen)
+    Why varlen beats naive padding quadratically: speech clip lengths are heavily right-skewed
+    (1 s–45 s), so padding every batch to max(L) inflates O(L^2) self-attention FLOPs by >3x,
+    whereas `cu_seqlens` block-diagonal packing eliminates both pad waste and cross-example leakage.
     """
-    durs = np.asarray(durations_s, dtype=np.float64)
+    durs = np.asarray(durations_s, dtype=np.float64)  # (N_clips,)
     if durs.ndim != 1 or durs.size == 0 or np.any(durs <= 0.0):
         raise ValueError("durations_s must be a 1D array of positive durations.")
 
@@ -626,7 +641,7 @@ def distributed_memory_budget(
     lora_param_frac: float = 0.015,
     act_checkpoint: bool = True,
 ) -> dict:
-    """Estimate per-GPU BF16 + FP32-AdamW training memory breakdown in GiB (2^30 bytes).
+    """[Exact Algorithm] Per-GPU BF16 + FP32-AdamW training memory budget in GiB (Ch. 11 §11.5.4, Eq. 11-24).
 
     Standard mixed-precision AdamW static floor (bytes/param):
       - BF16 weights:       2 bytes
@@ -697,7 +712,12 @@ def cross_modal_grad_clip_sim(
     max_grad_norm: float = 12.0,
     seed: int = 2026,
 ) -> dict:
-    """Simulate Stage-1/2 cross-modal gradient norm imbalance & global norm clipping stability."""
+    """[Mechanistic Toy] Stage-1/2 cross-modal gradient norm imbalance & global clipping stability (Ch. 11 §11.5.4).
+
+    Why differential learning rates are essential: randomly initialized audio projectors need large
+    LRs on flat curvature (`h_proj=4`), whereas pretrained LLM weights sit in steep valleys (`h_llm=180`)
+    where a shared projector LR causes immediate loss explosion.
+    """
     rng = np.random.default_rng(seed)
     # Three coupled parameter blocks: randomly init projector (large init error, low curvature),
     # pretrained encoder (medium curvature), pretrained LLM (steep curvature, sensitive to large LR)

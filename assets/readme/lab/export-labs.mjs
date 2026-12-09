@@ -144,6 +144,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
       this.style = Object.create(null);
       this.dataset = Object.create(null);
       this.checked = false;
+      this.hidden = false;
       this.value = "";
       this.src = "";
       this.width = 0;
@@ -154,6 +155,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
         this.setAttribute(k, v);
       }
       if ("checked" in attrs) this.checked = true;
+      if ("hidden" in attrs) this.hidden = true;
       if ("value" in attrs) this.value = attrs.value;
       if ("width" in attrs) this.width = Number(attrs.width) || 0;
       if ("height" in attrs) this.height = Number(attrs.height) || 0;
@@ -189,6 +191,14 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html" } = {}) {
     hasAttribute(name) {
       return name.toLowerCase() in this.attributes;
     }
+
+    removeAttribute(name) {
+      const k = name.toLowerCase();
+      delete this.attributes[k];
+      if (k === "hidden") this.hidden = false;
+    }
+
+    focus() {}
 
     get textContent() {
       if (this._innerHTML !== null) return stripTags(this._innerHTML);
@@ -726,27 +736,97 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
       }
     }
   } else if (lab.id === "lab05") {
+    // Verify 4 accessible ARIA tabs & default active Tab 1 (WER Reward Hacking Audition)
+    const tabIds = ["wer", "grpo", "gspo", "diffro"];
+    const tabs = tabIds.map(id => dom.byId.get(`tab-${id}`));
+    const panels = tabIds.map(id => dom.byId.get(`panel-${id}`));
+    assert.ok(tabs.every(Boolean) && panels.every(Boolean), "lab05: missing 1 or more of the 4 ARIA tabs/panels");
+    assert.equal(tabs[0].getAttribute("aria-selected"), "true", "lab05: Tab 1 (wer) must be default active");
+    assert.equal(panels[0].hidden, false, "lab05: panel-wer must be visible by default");
+    for (let i = 1; i < 4; i++) {
+      assert.equal(tabs[i].getAttribute("aria-selected"), "false", `lab05: tab-${tabIds[i]} must start inactive`);
+      assert.equal(panels[i].hidden, true, `lab05: panel-${tabIds[i]} must start hidden`);
+    }
+
+    // Click through all 4 tabs and verify ARIA states, zero CJK, and non-killing audio
+    const blobsBeforeTabs = dom.createdBlobs.length;
+    for (let i = 0; i < 4; i++) {
+      dom.canvasLogs.length = 0;
+      tabs[i].click();
+      assert.equal(tabs[i].getAttribute("aria-selected"), "true", `lab05: tab-${tabIds[i]} failed to activate`);
+      assert.equal(panels[i].hidden, false, `lab05: panel-${tabIds[i]} failed to show`);
+      allIssues.push(...collectEnglishCjkViolations(dom, `tab:${tabIds[i]}`));
+    }
+    assert.equal(dom.createdBlobs.length, blobsBeforeTabs, "lab05: switching tabs must NOT rebuild/interrupt audio");
+
+    // Exercise controls in Tabs 2, 3, 4 and verify non-killing audio
+    tabs[1].click();
     clickAll("button[data-g]");
-    clickAll("button[data-clip]");
-    clickAll("button[data-tg]");
     setRange("pRange", [0.0, 0.5, 1.0]);
-    setRange("tgRange", [0.1, 1.0, 3.0]);
+    setRange("sigRange", [0.0, 0.24]);
+    tabs[2].click();
+    clickAll("button[data-clip]");
+    clickAll("button[data-seqlen]");
+    setRange("jitRange", [5, 10, 15]);
+    tabs[3].click();
+    clickAll("button[data-tg]");
+    setRange("tgRange", [0.1, 0.5, 1.0, 3.0]);
+    assert.equal(dom.createdBlobs.length, blobsBeforeTabs, "lab05: unrelated non-audio sliders must NOT rebuild/kill audio");
+
+    // Exercise Tab 1 controls & DuplexPO bonus extension
+    tabs[0].click();
     setRange("proRange", [0.0, 0.8]);
     toggleCheckbox("maskToggle");
-    dom.byId.get("ceABtn")?.click();
-    allIssues.push(...collectEnglishCjkViolations(dom, "ceA"));
-    dom.byId.get("ceBBtn")?.click();
-    allIssues.push(...collectEnglishCjkViolations(dom, "ceB"));
+    setRange("fcdrRange", [0.0, 1.5]);
     dom.byId.get("abRefBtn")?.click();
     allIssues.push(...collectEnglishCjkViolations(dom, "abRef"));
+    dom.byId.get("abPolicyBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "abPolicy"));
+
+    // Verify Counterexample auto-switch: CE-A -> Tab 2 (grpo), CE-B -> Tab 1 (wer)
+    dom.canvasLogs.length = 0;
+    dom.byId.get("ceABtn")?.click();
+    assert.equal(dom.byId.get("tab-grpo").getAttribute("aria-selected"), "true", "lab05: CE-A must auto-switch to Tab 2 (grpo)");
+    assert.equal(dom.byId.get("panel-grpo").hidden, false, "lab05: CE-A must reveal panel-grpo");
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceA"));
+
+    dom.canvasLogs.length = 0;
+    dom.byId.get("ceBBtn")?.click();
+    assert.equal(dom.byId.get("tab-wer").getAttribute("aria-selected"), "true", "lab05: CE-B must auto-switch to Tab 1 (wer)");
+    assert.equal(dom.byId.get("panel-wer").hidden, false, "lab05: CE-B must reveal panel-wer");
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceB"));
     dom.byId.get("resetBtn")?.click();
   } else if (lab.id === "lab06") {
+    // Verify 2 accessible ARIA tabs (6A default active, 6B spatial)
+    const tab6a = dom.byId.get("tab-6a");
+    const tab6b = dom.byId.get("tab-6b");
+    const panel6a = dom.byId.get("panel-6a");
+    const panel6b = dom.byId.get("panel-6b");
+    assert.ok(tab6a && tab6b && panel6a && panel6b, "lab06: missing ARIA tabs 6A/6B or panels");
+    assert.equal(tab6a.getAttribute("aria-selected"), "true", "lab06: Tab 6A must be default active");
+    assert.equal(panel6a.hidden, false, "lab06: panel-6a must be visible by default");
+    assert.equal(tab6b.getAttribute("aria-selected"), "false", "lab06: Tab 6B must start inactive");
+    assert.equal(panel6b.hidden, true, "lab06: panel-6b must start hidden");
+
+    // Exercise Tab 6A controls + interactive kurtosis slider (must NOT rebuild audio!)
+    const blobsBefore6aNonAudio = dom.createdBlobs.length;
     clickAll("button[data-model]");
     clickAll("button[data-llm]");
     clickAll("button[data-enc]");
+    clickAll("button[data-kurt]");
+    setRange("kurtRange", [1.0, 7.0, 12.0]);
+    assert.equal(dom.createdBlobs.length, blobsBefore6aNonAudio, "lab06: LLM/Encoder/Kurtosis controls must NOT rebuild/kill audio");
     clickAll("button[data-voc]");
+
+    // Switch to Tab 6B & exercise FOA spatial controls (slider drag 'input' must not spam WAV rebuilds)
+    dom.canvasLogs.length = 0;
+    tab6b.click();
+    assert.equal(tab6b.getAttribute("aria-selected"), "true", "lab06: Tab 6B failed to activate");
+    assert.equal(panel6b.hidden, false, "lab06: panel-6b failed to show");
+    allIssues.push(...collectEnglishCjkViolations(dom, "tab:6b"));
+
     clickAll("button[data-spatial]");
-    for (const az of ["90", "-45", "180"]) {
+    for (const az of ["90", "-45", "135", "180"]) {
       const btn = dom.documentObj.querySelectorAll("button[data-az]").find(b => b.dataset.az === az);
       if (btn) {
         dom.canvasLogs.length = 0;
@@ -754,11 +834,30 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
         allIssues.push(...collectEnglishCjkViolations(dom, `az:${az}`));
       }
     }
+    const blobsBeforeDrag = dom.createdBlobs.length;
+    setRange("azRange", [45, -90]);
     setRange("elRange", [30]);
-    dom.byId.get("ceABtn")?.click();
-    allIssues.push(...collectEnglishCjkViolations(dom, "ceA"));
+    assert.equal(dom.createdBlobs.length, blobsBeforeDrag, "lab06: dragging azRange/elRange (input) must NOT rebuild WAV mid-drag");
+    dom.byId.get("azRange").dispatchEvent("change");
+    assert.equal(dom.createdBlobs.length, blobsBeforeDrag + 1, "lab06: releasing azRange (change) should rebuild stereo WAV once");
+
+    // Verify MANDATORY Counterexample Auto-Switch:
+    // From Tab 6A -> clicking CE-B MUST auto-switch to Tab 6B; then clicking CE-A MUST auto-switch to Tab 6A!
+    tab6a.click();
+    assert.equal(tab6a.getAttribute("aria-selected"), "true");
+    dom.canvasLogs.length = 0;
     dom.byId.get("ceBBtn")?.click();
-    allIssues.push(...collectEnglishCjkViolations(dom, "ceB"));
+    assert.equal(tab6b.getAttribute("aria-selected"), "true", "lab06: clicking Counterexample B MUST auto-switch to Tab 6B");
+    assert.equal(panel6b.hidden, false, "lab06: Counterexample B must reveal panel-6b");
+    assert.equal(panel6a.hidden, true, "lab06: Counterexample B must hide panel-6a");
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceB:autoswitch-6b"));
+
+    dom.canvasLogs.length = 0;
+    dom.byId.get("ceABtn")?.click();
+    assert.equal(tab6a.getAttribute("aria-selected"), "true", "lab06: clicking Counterexample A MUST auto-switch to Tab 6A");
+    assert.equal(panel6a.hidden, false, "lab06: Counterexample A must reveal panel-6a");
+    assert.equal(panel6b.hidden, true, "lab06: Counterexample A must hide panel-6b");
+    allIssues.push(...collectEnglishCjkViolations(dom, "ceA:autoswitch-6a"));
     dom.byId.get("resetBtn")?.click();
   }
 
@@ -771,6 +870,26 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   assert.equal(backPill.getAttribute("href"), "../../../site/index.html", `${lab.id}: ZH back-pill href mismatch`);
   assert.equal(backPill.textContent.trim(), "← 中文课程站", `${lab.id}: ZH back-pill label mismatch`);
   assert.equal(langBtn.textContent, "English", `${lab.id}: ZH langBtn text mismatch`);
+
+  // Exercise all tabs & counterexample auto-switch in ZH mode as well (lab05 & lab06)
+  if (lab.id === "lab05") {
+    for (const id of ["wer", "grpo", "gspo", "diffro"]) {
+      dom.byId.get(`tab-${id}`).click();
+      assert.equal(dom.byId.get(`tab-${id}`).getAttribute("aria-selected"), "true", `lab05 ZH: tab-${id} failed`);
+    }
+    dom.byId.get("ceABtn").click();
+    assert.equal(dom.byId.get("tab-grpo").getAttribute("aria-selected"), "true", "lab05 ZH: CE-A must switch to grpo");
+    dom.byId.get("ceBBtn").click();
+    assert.equal(dom.byId.get("tab-wer").getAttribute("aria-selected"), "true", "lab05 ZH: CE-B must switch to wer");
+    dom.byId.get("resetBtn").click();
+  } else if (lab.id === "lab06") {
+    dom.byId.get("tab-6a").click();
+    dom.byId.get("ceBBtn").click();
+    assert.equal(dom.byId.get("tab-6b").getAttribute("aria-selected"), "true", "lab06 ZH: CE-B must switch to 6B");
+    dom.byId.get("ceABtn").click();
+    assert.equal(dom.byId.get("tab-6a").getAttribute("aria-selected"), "true", "lab06 ZH: CE-A must switch to 6A");
+    dom.byId.get("resetBtn").click();
+  }
 
   dom.canvasLogs.length = 0;
   langBtn.click(); // ZH -> EN
@@ -911,18 +1030,32 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(gCol.sigma, 0);
     assert.equal(gCol.advNorm, 0);
     assert.ok(gCol.advantages.every(a => a === 0), "lab05: CE-A must yield identically zero advantages");
-    // 2. GSPO MoE variance suppression
+    // 2. FIXED GSPO independent-flip MoE variance suppression (Ch 11 E11-13 / fig85 / fig151 — ZERO paired cancellation!)
     const gspo = M.computeGspoStats("gspo", 8);
-    assert.ok(gspo.suppression > 500, `lab05: GSPO suppression expected >500x, got ${gspo.suppression.toFixed(1)}x`);
-    assert.equal(gspo.seqClipPct, 0);
-    assert.ok(gspo.tokClipPct > 5.0 && gspo.maxTokRatio > 5.0);
-    // 3. DiffRO straight-through Gumbel-Softmax bias-variance tradeoff
+    const gspoShort = M.computeGspoStats("gspo", 8, { seqLen: 32 });
+    const gspoLong = M.computeGspoStats("gspo", 8, { seqLen: 256 });
+    assert.equal(gspo.pairedCancellation, false, "lab05: GSPO must use independent MoE flips without paired cancellation");
+    assert.ok(gspo.stdSuppression > 15.0 && gspo.stdSuppression < 80.0,
+      `lab05: GSPO honest CLT std suppression at L=128 expected in (15x, 80x), got ${gspo.stdSuppression.toFixed(1)}x`);
+    assert.ok(gspo.varSuppression > 300.0, `lab05: GSPO variance suppression expected >300x, got ${gspo.varSuppression.toFixed(1)}x`);
+    assert.ok(gspoLong.stdSeq < gspoShort.stdSeq, "lab05: GSPO sequence std must shrink with 1/sqrt(L)");
+    assert.ok(gspo.seqOutOfBandPct < 5.0, `lab05: GSPO sequence ratios should stay inside [0.8,1.2] (got ${gspo.seqOutOfBandPct}% out)`);
+    assert.ok(gspo.tokOutOfBandPct > 5.0 && gspo.maxTokRatio > 5.0, "lab05: token ratios must exhibit real MoE spikes");
+    // 3. FIXED DiffRO nonlinear MTR Pure-Soft vs Straight-Through (ST) bias-variance tradeoff (Ch 11 E11-14 / fig57)
     const dCold = M.computeDiffRO(0.10);
+    const dHalf = M.computeDiffRO(0.50);
     const dSweet = M.computeDiffRO(1.00);
     const dHot = M.computeDiffRO(3.00);
-    assert.ok(dCold.varRatioToReinforce > 3.0, `lab05: cold DiffRO T_g=0.1 must explode variance (got ${dCold.varRatioToReinforce.toFixed(2)}x)`);
-    assert.ok(dSweet.varRatioToReinforce < 0.45 && dSweet.cosSim > 0.95, "lab05: sweet-spot DiffRO T_g=1.0 must beat REINFORCE variance with high cosine alignment");
-    assert.ok(dHot.biasL2 > M.computeDiffRO(0.50).biasL2, "lab05: hot T_g=3.0 must have higher L2 bias than T_g=0.5");
+    for (const [lbl, d] of [["0.1", dCold], ["0.5", dHalf], ["1.0", dSweet], ["3.0", dHot]]) {
+      assert.ok(d.stVar > d.softVar, `lab05: DiffRO T_g=${lbl} must distinguish stVar (${d.stVar.toFixed(4)}) > softVar (${d.softVar.toFixed(4)})`);
+    }
+    assert.ok(dCold.stVarRatioToReinforce > 8.0 && dCold.softVarRatioToReinforce > 4.0,
+      `lab05: cold DiffRO T_g=0.1 must explode both ST (${dCold.stVarRatioToReinforce.toFixed(1)}x) and Soft (${dCold.softVarRatioToReinforce.toFixed(1)}x)`);
+    assert.ok(dSweet.softVarRedVsRf > 3.5 && dSweet.stVarRedVsRf > 1.1 && dSweet.stVarRedVsRf < dSweet.softVarRedVsRf * 0.55,
+      `lab05: T_g=1.0 must separate Pure-Soft (${dSweet.softVarRedVsRf.toFixed(2)}x) vs ST (${dSweet.stVarRedVsRf.toFixed(2)}x) matching E11-14/fig57`);
+    assert.ok(dSweet.cosSim > 0.95, `lab05: sweet-spot DiffRO T_g=1.0 must preserve cosine alignment (got ${dSweet.cosSim.toFixed(3)})`);
+    assert.ok(dHot.stBiasL2 > dHalf.stBiasL2 && dHot.stBiasL2 > dSweet.stBiasL2,
+      "lab05: hot T_g=3.0 must have strictly higher ST L2 bias than T_g=0.5 and T_g=1.0");
     // 4. DuplexPO surgical window mask
     const dupMask = M.computeDuplexPO(1.0, true);
     const dupGlob = M.computeDuplexPO(1.0, false);
@@ -942,7 +1075,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(f0Std(audNat.f0Trace) > 18.0 && f0Std(audHack.f0Trace) < 2.0, "lab05: WER hacking must flatten synthesized F0 into robotic monotone");
     assert.ok(peakAbs(audNat.pcm) < 0.95 && peakAbs(audHack.pcm) < 0.95, "lab05: synthesized audio clipped");
     assertWavHeaderAndBounds(M.encodeWav16MonoBytes(audHack.pcm), 16000, 1, "lab05");
-    return `GRPO CE-A Â=0, GSPO=${Math.round(gspo.suppression)}x, DiffRO(0.1/1.0)=${dCold.varRatioToReinforce.toFixed(1)}x/${dSweet.varRatioToReinforce.toFixed(2)}x, WER-hack ΔMOS=-${hack.mosDrop.toFixed(2)}`;
+    return `GRPO CE-A Â=0, GSPO=${gspo.stdSuppression.toFixed(1)}x std (${Math.round(gspo.varSuppression)}x var, i.i.d.), DiffRO(1.0) Soft=${dSweet.softVarRedVsRf.toFixed(2)}x/ST=${dSweet.stVarRedVsRf.toFixed(2)}x, WER-hack ΔMOS=-${hack.mosDrop.toFixed(2)}`;
   }
 
   if (lab.id === "lab06") {
@@ -955,12 +1088,21 @@ function verifyLabModelInvariants(lab, modelScript) {
       `lab06: high kurtosis must collapse per-tensor INT4 SQNR (${sqClean.sqnrPerTensorDb.toFixed(2)} -> ${sqOutlier.sqnrPerTensorDb.toFixed(2)} dB)`);
     assert.ok(sqOutlier.perChannelGainDb > 9.0,
       `lab06: per-channel scaling must rescue >9 dB SQNR (got +${sqOutlier.perChannelGainDb.toFixed(2)} dB)`);
-    // 2. Three-subsystem heterogeneous quantization & H100 VRAM/PESQ/SER
+    // 1b. Interactive heavy-tail activation kurtosis sweep (Appendix C fig87b)
+    const ht1 = M.computeHeavyTailSqnr(1.0);
+    const ht7 = M.computeHeavyTailSqnr(7.0);
+    const ht12 = M.computeHeavyTailSqnr(12.0);
+    assert.ok(ht1.kurtosisHeavy < 3.5 && ht7.kurtosisHeavy > 15.0 && ht12.kurtosisHeavy > ht7.kurtosisHeavy,
+      `lab06: heavy-tail kurtosis must climb monotonically (${ht1.kurtosisHeavy.toFixed(1)} -> ${ht7.kurtosisHeavy.toFixed(1)} -> ${ht12.kurtosisHeavy.toFixed(1)})`);
+    assert.ok(ht1.sqnr4HeavyDb > ht7.sqnr4HeavyDb + 8.0 && ht7.sqnr4HeavyDb > ht12.sqnr4HeavyDb,
+      `lab06: 4-bit SQNR must collapse monotonically with kurtosis (${ht1.sqnr4HeavyDb.toFixed(1)} -> ${ht7.sqnr4HeavyDb.toFixed(1)} -> ${ht12.sqnr4HeavyDb.toFixed(1)} dB)`);
+    // 2. Three-subsystem heterogeneous quantization & H100 VRAM/PESQ/SER (+0 stream vocoder INT4 trap)
     const fp16 = M.computeQuantSystem("7b", "fp16", "fp16", "fp16");
     const rec = M.computeQuantSystem("7b", "int8", "int8", "tmimi");
     const ceA = M.computeQuantSystem("7b", "int8", "int8", "int4");
     const llm4 = M.computeQuantSystem("7b", "int4", "int8", "tmimi");
     assert.ok(rec.h100Streams > fp16.h100Streams, "lab06: hetero int8+tmimi must increase H100 streams over FP16");
+    assert.ok(ceA.h100Streams - rec.h100Streams <= 1, `lab06: vocoder INT4 should yield ~0 stream gain over T-Mimi (${rec.h100Streams} -> ${ceA.h100Streams})`);
     assert.ok(rec.vocWeightSharePct < 6.0, `lab06: vocoder weight share should be <6%, got ${rec.vocWeightSharePct.toFixed(2)}%`);
     assert.equal(fp16.vocMetrics.pesq, 3.21);
     assert.equal(rec.vocMetrics.pesq, 3.16);
@@ -999,7 +1141,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     }
     assert.ok(peakAbs(binFoa.left) < 0.95 && peakAbs(binFoa.right) < 0.95 && peakAbs(binMono.left) < 0.95);
     assertWavHeaderAndBounds(M.encodeWav16Bytes([binFoa.left, binFoa.right]), 16000, 2, "lab06:foa");
-    return `SQNR(kurt=${sqOutlier.excessKurtosis.toFixed(1)}): ${sqOutlier.sqnrPerTensorDb.toFixed(1)}→${sqOutlier.sqnrPerChannelDb.toFixed(1)} dB (+${sqOutlier.perChannelGainDb.toFixed(1)} dB), T-Mimi PESQ 3.16 vs INT4 2.32, FOA +45°→Mono L===R`;
+    return `HeavyTail(κ=${ht7.kurtosisHeavy.toFixed(1)}): -${ht7.drop4Db.toFixed(1)} dB 4b SQNR, Voc INT4 +${ceA.h100Streams - rec.h100Streams} streams & PESQ 3.16→2.32, FOA +45°→Mono L===R`;
   }
 
   throw new Error(`Unknown lab ${lab.id}`);

@@ -49,16 +49,19 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf _pages
-          mkdir -p _pages/assets/readme/lab _pages/dist _pages/scripts/vendor _pages/codes/chapters/ch00 _pages/reports/snapshots
+          mkdir -p _pages/assets/readme/lab _pages/dist _pages/scripts/vendor _pages/codes/chapters/ch00/upstream _pages/reports/snapshots
           cp -R site figures _pages/
           cp -R site_en figures_en _pages/
+          cp requirements.txt _pages/
           cp assets/readme/*.svg assets/readme/course-intro*.html _pages/assets/readme/
-          cp assets/readme/lab/*.html assets/readme/lab/README.md assets/readme/lab/README_EN.md _pages/assets/readme/lab/
+          cp assets/readme/lab/*.html assets/readme/lab/export-labs.mjs assets/readme/lab/README.md assets/readme/lab/README_EN.md _pages/assets/readme/lab/
           cp dist/omni-lm-tutorial*.pdf _pages/dist/
           cp -R scripts/vendor/mathjax-3.2.2 _pages/scripts/vendor/
-          cp scripts/book_manifest.json _pages/scripts/
+          cp scripts/book_manifest.json scripts/README.md scripts/README_EN.md scripts/quality_check.py scripts/style_lint.py _pages/scripts/
           cp reports/snapshots/2026-12.json _pages/reports/snapshots/
+          cp codes/chapters/README.md codes/chapters/README_EN.md _pages/codes/chapters/
           cp codes/chapters/ch00/SOURCES.lock.json codes/chapters/ch00/COVERAGE*.md codes/chapters/ch00/THIRD_PARTY*.md _pages/codes/chapters/ch00/
+          cp codes/chapters/ch00/upstream/README.md codes/chapters/ch00/upstream/README_EN.md _pages/codes/chapters/ch00/upstream/
           python -c '
           import shutil
           from pathlib import Path

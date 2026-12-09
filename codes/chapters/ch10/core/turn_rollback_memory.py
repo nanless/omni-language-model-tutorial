@@ -1,5 +1,18 @@
 """Pure-NumPy barge-in context rollback, Gander TaskLedger generation fence,
 sub-100 ms speculative memory prefetch, and dual-channel stereo forensics for Ch. 10.
+
+Textbook anchors: Chapter 10 (§10.1.3, §10.3.1–§10.3.2, §10.5.1–§10.5.2),
+Equations (10-1)–(10-2), (10-10)–(10-11), and (10-19)–(10-21).
+
+Epistemic scope:
+  - [Exact Algorithm]: Played-millisecond / Twilio-mark context rollback (Eq. 10-10, 10-11),
+    non-blocking tool scheduling (`INTERRUPT`/`WHEN_IDLE`/`SILENT`, §10.3.1),
+    Gander Cerebellum-Brain 3-primitive TaskLedger & generation fence (Eq. 10-1, 10-2),
+    analytical speculative memory prefetch expectation (Eq. 10-19),
+    backchannel/barge-in confusion matrix (Eq. 10-20), and edge dual-channel stereo
+    referee clock forensics (Eq. 10-21).
+  - [Mechanistic Toy]: Monte Carlo log-normal memory prefetch validation (`simulate_memory_budget`)
+    and 4-tier QA failure-class coverage matrix (`evaluate_qa_pyramid_coverage`).
 """
 from __future__ import annotations
 
@@ -36,8 +49,10 @@ def truncate_context_on_barge_in(
     acked_marks: set[str] | None = None,
     min_word_coverage: float = 0.5,
 ) -> dict[str, object]:
-    """Roll back generated assistant transcript to strictly what the user acoustically heard.
+    """[Exact Algorithm] Roll back assistant transcript to what the user acoustically heard (Ch. 10 §10.3.2, Eq. 10-10–10-11).
 
+    Why needed: TTS runs faster than real time (RTF ~ 0.15), so several seconds of unplayed text
+    already sit in the LLM history at barge-in; failing to truncate causes "phantom context" hallucinations.
     - mode="audio_end_ms" (OpenAI Realtime `conversation.item.truncate`): keeps words whose
       audible played fraction meets `min_word_coverage` (default 50% of word duration heard).
     - mode="twilio_mark" (Twilio Media Streams `clear` + `mark`): keeps only segments whose
@@ -91,7 +106,7 @@ def truncate_context_on_barge_in(
 
 
 class PlaybackSyncTracker:
-    """Tracks faster-than-real-time TTS buffer generation vs actual client audio playout."""
+    """[Exact Algorithm] Tracks faster-than-real-time TTS buffer generation vs. client playout (Ch. 10 §10.3.2, Eq. 10-10–10-11)."""
 
     def __init__(self, tts_rtf: float = 0.15) -> None:
         if tts_rtf <= 0.0:
@@ -163,7 +178,7 @@ class PendingToolCall:
 
 
 class NonBlockingToolScheduler:
-    """Models Gemini Live / Nova 2 Sonic non-blocking tool callbacks and filler orchestration."""
+    """[Exact Algorithm] Non-blocking async tool callbacks (`INTERRUPT`/`WHEN_IDLE`/`SILENT`) & timeout fillers (Ch. 10 §10.3.1)."""
 
     def __init__(self) -> None:
         self.agent_speaking: bool = False
@@ -277,7 +292,7 @@ def resolve_task_target(
     active: Sequence[ActiveTask],
     recent: Sequence[ActiveTask] = (),
 ) -> ResolveOutcome:
-    """Deterministic task-reference resolver mirroring Gander's front-brain contract."""
+    """[Exact Algorithm] Deterministic task-reference resolver mirroring Gander's front-brain contract (Ch. 10 §10.1.3)."""
     if action not in {"change", "stop", "reply"}:
         raise ValueError(f"unsupported action: {action!r}")
     norm_ref = (ref or "").strip()
@@ -319,11 +334,11 @@ class TaskRecord:
 
 
 class GanderTaskLedger:
-    """Execution-generation fenced ledger for Gander's Cerebellum-Brain architecture.
+    """[Exact Algorithm] Execution-generation fenced ledger for Gander's Cerebellum-Brain architecture (Ch. 10 §10.1.3, Eq. 10-1–10-2).
 
     Enforces the 3 front-brain operations (`task_start`, `task_send` main/fork, `task_resolve`)
-    and strictly fences stale async Brain results whose `run_generation < current_generation`
-    or whose task was cancelled.
+    and strictly fences stale async Brain results whose `run_generation != current_generation`
+    or whose task was cancelled — preventing late tool completions from corrupting steered state.
     """
 
     TEXT_TOKENS_PER_1S_UNIT = 8
@@ -508,7 +523,7 @@ class GanderTaskLedger:
 # ---------------------------------------------------------------------------
 
 class SpeculativeMemoryPrefetcher:
-    """Analytical + Monte Carlo model for partial-STT speculative memory prefetch."""
+    """[Exact Algorithm] Closed-form expected critical-path wait for partial-STT speculative memory prefetch (Ch. 10 §10.5.1, Eq. 10-19)."""
 
     def __init__(
         self,
@@ -553,11 +568,11 @@ def simulate_memory_budget(
     n_turns: int = 5000,
     seed: int = 1016,
 ) -> dict[str, float]:
-    """Monte Carlo validation of speculative prefetch P50/P95 critical-path wait."""
+    """[Mechanistic Toy] Monte Carlo validation of speculative memory prefetch P50/P95 wait (Ch. 10 §10.5.1, Eq. 10-19)."""
     rng = np.random.default_rng(seed)
-    q_lat = rng.lognormal(mean=math.log(query_median_ms), sigma=query_sigma_ln, size=n_turns)
-    hits = rng.random(n_turns) < hit_rate
-    wait = np.where(hits, np.maximum(1.0, q_lat - lead_time_ms), q_lat)
+    q_lat = rng.lognormal(mean=math.log(query_median_ms), sigma=query_sigma_ln, size=n_turns)  # (N_turns,)
+    hits = rng.random(n_turns) < hit_rate  # (N_turns,) bool speculative hit indicator
+    wait = np.where(hits, np.maximum(1.0, q_lat - lead_time_ms), q_lat)  # (N_turns,) effective EOT wait (ms)
     return {
         "hit_rate": hit_rate,
         "sync_p50_ms": float(np.percentile(q_lat, 50)),
@@ -574,7 +589,7 @@ def simulate_memory_budget(
 # ---------------------------------------------------------------------------
 
 def evaluate_qa_pyramid_coverage() -> dict[str, object]:
-    """Quantify failure-mode detection coverage across the 4-tier voice QA pyramid.
+    """[Mechanistic Toy] Failure-mode detection coverage across the 4-tier voice QA pyramid (Ch. 10 §10.5.2).
 
     Failure classes:
       1. tool_schema_logic (JSON args, state machine)
@@ -597,9 +612,9 @@ def evaluate_backchannel_bargein_confusion(
     bargein_scores: Sequence[float],
     threshold: float,
 ) -> dict[str, float]:
-    """Compute false-stop rate on user backchannels vs missed-stop rate on true barge-ins."""
-    bc = np.asarray(backchannel_scores, dtype=np.float64)
-    bi = np.asarray(bargein_scores, dtype=np.float64)
+    """[Exact Algorithm] False-stop rate on backchannels vs. miss rate on true barge-ins (Ch. 10 §10.5.2, Eq. 10-20)."""
+    bc = np.asarray(backchannel_scores, dtype=np.float64)  # (N_bc,)
+    bi = np.asarray(bargein_scores, dtype=np.float64)  # (N_bi,)
     if bc.size == 0 or bi.size == 0:
         raise ValueError("score arrays must be non-empty")
     false_stop_rate = float(np.mean(bc >= threshold))
@@ -624,22 +639,22 @@ def analyze_dual_channel_stereo(
     energy_threshold_rms: float = 0.03,
     server_reported_v2v_ms: float | None = None,
 ) -> dict[str, object]:
-    """Independent energy-based referee clock over edge dual-channel stereo (Ch0=User, Ch1=Agent).
+    """[Exact Algorithm] Energy-based referee clock over edge dual-channel stereo Ch0/Ch1 (Ch. 10 §10.5.2, Eq. 10-21).
 
-    Extracts ground-truth acoustic spans, true V2V turn latency (end of Ch0 Turn 1 -> onset of
-    Ch1 Turn 1), true barge-in stop latency (onset of Ch0 Turn 2 -> cessation of Ch1 Turn 1),
-    total double-talk overlap duration, and server-vs-edge discrepancy exposing hidden buffers.
+    Why server OTel spans under-report V2V: server telemetry stops when audio bytes leave the
+    backend, missing downlink RTT + jitter buffer + OS speaker queue; independent edge stereo
+    recording exposes the exact `edge_blindspot_ms` discrepancy.
     """
-    u = np.asarray(ch0_user, dtype=np.float64)
-    a = np.asarray(ch1_agent, dtype=np.float64)
+    u = np.asarray(ch0_user, dtype=np.float64)  # (N,) Ch0 user mic track
+    a = np.asarray(ch1_agent, dtype=np.float64)  # (N,) Ch1 agent render track
     n = min(u.size, a.size)
     hop = max(1, int(round(sample_rate * hop_ms / 1000.0)))
     n_frames = n // hop
     if n_frames == 0:
         raise ValueError("stereo signals too short")
 
-    u_act = np.zeros(n_frames, dtype=bool)
-    a_act = np.zeros(n_frames, dtype=bool)
+    u_act = np.zeros(n_frames, dtype=bool)  # (F,) per-hop user voice activity
+    a_act = np.zeros(n_frames, dtype=bool)  # (F,) per-hop agent voice activity
     for i in range(n_frames):
         sl = slice(i * hop, (i + 1) * hop)
         u_act[i] = float(np.sqrt(np.mean(u[sl] ** 2))) >= energy_threshold_rms

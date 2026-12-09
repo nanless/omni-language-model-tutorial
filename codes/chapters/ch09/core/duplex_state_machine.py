@@ -2,6 +2,23 @@
 dual-stream flagship mechanics (Moshi, PersonaPlex, MiniCPM-o 4.5, SyncLLM,
 Freeze-Omni, SALMONN-omni, NemotronLabs VoiceChat), FDB metrics, and
 continuous-time Markov turn-taking hazard rates.
+
+Every public kernel maps directly to numbered equations and sections in Chapter 9
+(``chapters/09_full-duplex-dialogue.md``):
+  1. §9.1.1 Eq. (9-1)–(9-2): Levinson anticipatory planning paradox [Exact Algorithm]
+     & Stivers cross-linguistic TRP gap mixture [Mechanistic Toy].
+  2. §9.1.3 Eq. (9-3)–(9-4): Lu et al. 5-state full-duplex dialogue FSM & trace runner
+     [Exact Algorithm].
+  3. §9.3.1 Eq. (9-11)–(9-14): Moshi 12.5 Hz dual-stream delay floor & RQ-Transformer
+     chain-rule factorization [Exact Algorithm].
+  4. §9.3.2–§9.3.3 Eq. (9-15)–(9-18): PersonaPlex KV-cache pinning vs. FIFO eviction
+     [Mechanistic Toy] & 440 Hz pure-sine sentinel spectral separation [Exact Algorithm].
+  5. §9.3.4–§9.3.5 Eq. (9-19)–(9-21): MiniCPM-o 4.5 1 Hz TDM ledger, SyncLLM chunk
+     lookahead RTT bound, Freeze-Omni L1 sidecar gate & VoiceChat parallel tool dead-air
+     [Exact Algorithm].
+  6. §9.4–§9.5 Eq. (9-22)–(9-25): Full-Duplex-Bench JSD/TOR metrics, 4-state CTMC
+     Kolmogorov forward matrix exponential & VAP 256-state marginal projection
+     [Exact Algorithm].
 """
 from __future__ import annotations
 
@@ -32,6 +49,9 @@ def anticipatory_planning_margin(
 ) -> dict[str, float]:
     """Quantify Levinson's (2016) cognitive paradox of ~200 ms turn-taking.
 
+    Implements Ch 9 §9.1.1 Eq. (9-1)–(9-2).
+    Epistemic badge: [Exact Algorithm].
+
     If human word/clause planning requires T_plan (~600 ms) while cross-linguistic
     inter-turn gaps cluster near Delta_TRP (~200 ms, Stivers et al. 2009), the
     listener must initiate response formulation at least
@@ -54,6 +74,9 @@ def simulate_human_trp_gap_stats(
     seed: int = 901,
 ) -> dict[str, float]:
     """Simulate a realistic cross-linguistic inter-turn offset distribution (ms).
+
+    Implements Ch 9 §9.1.1 Stivers et al. (2009) empirical TRP histogram simulator.
+    Epistemic badge: [Mechanistic Toy] (3-component Gaussian mixture matching empirical modal peak).
 
     Models Stivers et al. (2009) empirical shape: a tight modal peak near +200 ms,
     a mild left tail of brief latches/overlaps (< 0 ms), and a right skew of
@@ -106,6 +129,9 @@ class DuplexFSMConfig:
 
 class DuplexFSM:
     """Deterministic 5-state full-duplex dialogue state machine.
+
+    Implements Ch 9 §9.1.3 Eq. (9-3)–(9-4) transition dynamics.
+    Epistemic badge: [Exact Algorithm].
 
     States:
         IDLE   - Mutual silence; neither party holds the floor.
@@ -294,7 +320,11 @@ def run_duplex_fsm_trace(
     frames: Sequence[dict[str, float]],
     config: DuplexFSMConfig | None = None,
 ) -> dict[str, object]:
-    """Execute a frame sequence through DuplexFSM and aggregate event counters."""
+    """Execute a frame sequence through DuplexFSM and aggregate event counters.
+
+    Implements Ch 9 §9.1.3 Eq. (9-3)–(9-4) scenario trace & ablation evaluator.
+    Epistemic badge: [Exact Algorithm].
+    """
     fsm = DuplexFSM(config)
     trace: list[dict[str, object]] = []
     counts = {
@@ -334,7 +364,11 @@ def moshi_dual_stream_latency(
     n_codebooks: int = 8,
     codebook_size: int = 2048,
 ) -> dict[str, float]:
-    """Compute Moshi (arXiv:2410.00037) lockstep clock, delay floor & bitrate."""
+    """Compute Moshi (arXiv:2410.00037) lockstep clock, delay floor & bitrate.
+
+    Implements Ch 9 §9.3.1 Eq. (9-11) & Eq. (9-14): T_lat = (1 + Delta_a) / f_r.
+    Epistemic badge: [Exact Algorithm].
+    """
     frame_ms = 1000.0 / frame_rate_hz
     algo_latency_ms = frame_ms * (1 + acoustic_delay_steps)
     practical_latency_ms = algo_latency_ms + compute_overhead_ms
@@ -361,28 +395,31 @@ def moshi_rq_step_probabilities(
 ) -> dict[str, float]:
     """Toy RQ-Transformer exact chain-rule factorization for one 80 ms Moshi tick.
 
+    Implements Ch 9 §9.3.1 Eq. (9-12)–(9-13).
+    Epistemic badge: [Exact Algorithm].
+
     Verifies:
         log P(W_t, c^(sys)_{t,1:Q} | h_t)
           = log P(W_t | h_t) + sum_{q=1}^Q log P(c^(sys)_{t,q} | h_t, W_t, c^(sys)_{t,<q})
     where user tokens c^(usr)_{t,1:Q} are teacher-forced into h_{t+1} rather than
     sampled at inference.
     """
-    h = np.asarray(temporal_hidden, dtype=np.float64)
-    p_text = stable_softmax(w_text @ h)
+    h = np.asarray(temporal_hidden, dtype=np.float64)  # (D_temp,)
+    p_text = stable_softmax(w_text @ h)  # (V_txt,)
     lp_text = float(math.log(max(float(p_text[sampled_text]), 1e-30)))
 
     q_count = len(sampled_sys_codes)
-    depth_state = h[: w_depth_heads.shape[2]].copy()
+    depth_state = h[: w_depth_heads.shape[2]].copy()  # (D_dep,)
     lp_codebooks: list[float] = []
-    # Step 0 conditions on Inner Monologue text embedding
-    depth_state = np.tanh(depth_state + e_depth_prev[0, sampled_text % e_depth_prev.shape[1]])
+    # Step 0 conditions Depth Transformer on Inner Monologue text embedding W_t before q=1..Q.
+    depth_state = np.tanh(depth_state + e_depth_prev[0, sampled_text % e_depth_prev.shape[1]])  # (D_dep,)
     for q in range(q_count):
-        logits_q = w_depth_heads[q] @ depth_state
-        probs_q = stable_softmax(logits_q)
+        logits_q = w_depth_heads[q] @ depth_state  # (V_aud,)
+        probs_q = stable_softmax(logits_q)  # (V_aud,)
         cq = int(sampled_sys_codes[q])
         lp_codebooks.append(float(math.log(max(float(probs_q[cq]), 1e-30))))
         if q + 1 < q_count:
-            depth_state = np.tanh(depth_state + e_depth_prev[q + 1, cq % e_depth_prev.shape[1]])
+            depth_state = np.tanh(depth_state + e_depth_prev[q + 1, cq % e_depth_prev.shape[1]])  # (D_dep,)
 
     joint_logprob = lp_text + sum(lp_codebooks)
     return {
@@ -402,6 +439,9 @@ def personaplex_kv_pinning_attention(
     seed: int = 911,
 ) -> dict[str, object]:
     """Compare PersonaPlex KV-Cache Pinning (Attention Sink) vs FIFO sliding eviction.
+
+    Implements Ch 9 §9.3.3 Eq. (9-15)–(9-17).
+    Epistemic badge: [Mechanistic Toy] (synthetic single-head attention with persona anchor).
 
     Models a Temporal Transformer attention head with fixed KV budget W over
     long conversations (t = 1 .. total_steps):
@@ -479,6 +519,10 @@ def personaplex_440hz_sentinel_separation(
     """Quantify why PersonaPlex injects a 440 Hz pure sine wave on the user channel
     during prefill instead of silence.
 
+    Implements Ch 9 §9.3.3 Eq. (9-18) Wiener spectral flatness & tonal concentration.
+    Epistemic badge: [Exact Algorithm] (FFT spectral flatness & concentration;
+    premature-speak logit proxy is a [Stylized Model] gate calibration).
+
     Computes narrowband tonal concentration (peak power ratio in +/- 20 Hz around
     440 Hz), spectral flatness (Wiener entropy), and resulting premature-speech
     probability from a calibrated Moshi-like prefill gate.
@@ -547,6 +591,9 @@ def minicpm_tdm_schedule(
 ) -> dict[str, object]:
     """Model MiniCPM-o 4.5 (arXiv:2604.27393) 1 Hz Omni-Flow TDM token & KV budget.
 
+    Implements Ch 9 §9.3.4 Eq. (9-19).
+    Epistemic badge: [Exact Algorithm].
+
     Each 1.0 s TDM macro-slice appends I_k = [<vis>, V_k (64), <aud>, A_k (10)]
     plus 1 Hz gate g_k in {<SPEAK>, <LISTEN>} and (if speaking) text hidden states
     handed off asynchronously to the decoupled ~0.3B CosyVoice2 25 Hz FSQ head.
@@ -595,6 +642,9 @@ def syncllm_chunk_lookahead_schedule(
 ) -> dict[str, object]:
     """Analyze SyncLLM (arXiv:2409.15594) wall-clock chunk lookahead vs network RTT.
 
+    Implements Ch 9 §9.3.5 Eq. (9-20): RTT_max = 2 * (L_a * T_c - T_infer).
+    Epistemic badge: [Exact Algorithm].
+
     To sustain glitch-free synchronous full-duplex delivery, the client playout
     buffer provided by lookahead_chunks * chunk_ms must absorb one-way uplink +
     downlink transport plus server inference:
@@ -635,13 +685,16 @@ def freeze_omni_l1_gate(
 ) -> dict[str, object]:
     """L1 Freeze-Omni (arXiv:2411.00774) frozen-LLM sidecar duplex state head.
 
+    Implements Ch 9 §9.3.5 frozen-backbone L1 duplex gate.
+    Epistemic badge: [Exact Algorithm].
+
     Demonstrates strict zero-gradient isolation of the pretrained LLM backbone
     (only sidecar parameters W_state, b_state update) while predicting 3 states:
     0=CONTINUE_LISTEN, 1=START_SPEAK, 2=STOP_SPEAK_BARGEIN.
     """
-    h = np.asarray(chunk_hidden, dtype=np.float64)
-    logits = h @ w_state_head.T + b_state_head[None, :]
-    probs = stable_softmax(logits, axis=-1)
+    h = np.asarray(chunk_hidden, dtype=np.float64)  # (N_chunks, D)
+    logits = h @ w_state_head.T + b_state_head[None, :]  # (N_chunks, 3)
+    probs = stable_softmax(logits, axis=-1)  # (N_chunks, 3)
     preds = np.argmax(probs, axis=-1).tolist()
     labels = ["CONTINUE_LISTEN", "START_SPEAK", "STOP_SPEAK_BARGEIN"]
     return {
@@ -659,6 +712,9 @@ def voicechat_parallel_tool_timeline(
 ) -> dict[str, float]:
     """Compare serial blocking tool call vs NemotronLabs VoiceChat (arXiv:2609.21967)
     dedicated parallel tool-calling channel with simultaneous on-hold speech.
+
+    Implements Ch 9 §9.3.5 Eq. (9-21).
+    Epistemic badge: [Exact Algorithm].
     """
     serial_dead_air_ms = tool_exec_ms + tts_first_pkt_ms
     # Parallel channel speaks on-hold acknowledgment immediately while tool runs
@@ -677,7 +733,11 @@ def voicechat_parallel_tool_timeline(
 
 
 def jensen_shannon_divergence(p: Sequence[float], q: Sequence[float], base: float = 2.0) -> float:
-    """Compute bounded Jensen-Shannon divergence JSD(P || Q) in [0, 1] (base=2)."""
+    """Compute bounded Jensen-Shannon divergence JSD(P || Q) in [0, 1] (base=2).
+
+    Implements Ch 9 §9.5.1 Full-Duplex-Bench backchannel timing distribution metric.
+    Epistemic badge: [Exact Algorithm].
+    """
     p_arr = np.asarray(p, dtype=np.float64)
     q_arr = np.asarray(q, dtype=np.float64)
     p_arr = p_arr / max(float(np.sum(p_arr)), 1e-12)
@@ -703,7 +763,11 @@ def compute_fdb_metrics(
     interrupt_latencies_s: Sequence[float],
     bc_resumed_v15: Sequence[int] | None = None,
 ) -> dict[str, float]:
-    """Compute core Full-Duplex-Bench v1 / v1.5 (arXiv:2503.04721) metrics."""
+    """Compute core Full-Duplex-Bench v1 / v1.5 (arXiv:2503.04721) metrics.
+
+    Implements Ch 9 §9.5.1 Pause TOR, Backchannel TOR/JSD, Smooth Turn, Interruption & v1.5 resumption.
+    Epistemic badge: [Exact Algorithm].
+    """
     pause_tor = float(np.mean(pause_takeovers)) if len(pause_takeovers) else 0.0
     bc_tor = float(np.mean(bc_takeovers)) if len(bc_takeovers) else 0.0
     bc_jsd = jensen_shannon_divergence(bc_emitted_hist, bc_human_hist, base=2.0)
@@ -748,6 +812,9 @@ def ctmc_turn_hazard_evolution(
     horizons_s: Sequence[float] = (0.1, 0.2, 0.5, 1.0, 2.0),
 ) -> dict[str, object]:
     """Solve 4-state continuous-time Markov turn-taking ODE dp/dt = p(t) Q.
+
+    Implements Ch 9 §9.4 Eq. (9-22)–(9-24) Kolmogorov forward evolution via exact matrix exponential.
+    Epistemic badge: [Exact Algorithm].
 
     Canonical 4-state joint voice activity space:
         0: (0,0) mutual silence
@@ -815,6 +882,9 @@ def vap_projection_probabilities(
     """Compute Voice Activity Projection (VAP, arXiv:2205.09812) marginal shift vs hold
     probabilities over the 256 discrete future 2-speaker activity states.
 
+    Implements Ch 9 §9.4 Eq. (9-25).
+    Epistemic badge: [Exact Algorithm].
+
     Each state index s in {0..255} encodes 8 binary bits:
       - bits 0..3: speaker A (user) activity across 4 future bins (0.2, 0.4, 0.6, 0.8 s -> 2.0 s)
       - bits 4..7: speaker B (sys)  activity across 4 future bins
@@ -824,18 +894,18 @@ def vap_projection_probabilities(
       - p_hold_usr: usr remains dominant without sys takeover
       - p_overlap_bc: both active briefly in near bins
     """
-    logits = np.asarray(bin_logits_256, dtype=np.float64)
+    logits = np.asarray(bin_logits_256, dtype=np.float64)  # (256,)
     if logits.shape != (256,):
         raise ValueError("VAP projection requires exactly 256 state logits (2^(2*4))")
-    probs = stable_softmax(logits)
-    idx = np.arange(256, dtype=int)
-    usr_bits = np.stack([(idx >> b) & 1 for b in range(4)], axis=1).astype(np.float64)
-    sys_bits = np.stack([(idx >> (b + 4)) & 1 for b in range(4)], axis=1).astype(np.float64)
-    w = np.asarray(bin_weights_s, dtype=np.float64)
+    probs = stable_softmax(logits)  # (256,)
+    idx = np.arange(256, dtype=int)  # (256,)
+    usr_bits = np.stack([(idx >> b) & 1 for b in range(4)], axis=1).astype(np.float64)  # (256, 4)
+    sys_bits = np.stack([(idx >> (b + 4)) & 1 for b in range(4)], axis=1).astype(np.float64)  # (256, 4)
+    w = np.asarray(bin_weights_s, dtype=np.float64)  # (4,)
     w = w / np.sum(w)
 
-    usr_score = usr_bits @ w
-    sys_score = sys_bits @ w
+    usr_score = usr_bits @ w  # (256,)
+    sys_score = sys_bits @ w  # (256,)
     near_usr = 0.5 * (usr_bits[:, 0] + usr_bits[:, 1])
     near_sys = 0.5 * (sys_bits[:, 0] + sys_bits[:, 1])
 

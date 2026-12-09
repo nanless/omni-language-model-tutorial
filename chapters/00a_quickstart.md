@@ -6,35 +6,41 @@
 
 ---
 
-刚读完[全书导读](00_overview.md)，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听音频语言模型的核心矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见量化失真、也没体会过延迟墙之前，就先被跨学科记号劝退了。
+刚读完[全书导读](00_overview.md)，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听语音大模型最核心的物理矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见失真、也没体会过一秒延迟墙之前，就先被一堆跨学科记号拦住了脚步。
 
-本篇不堆砌定理推导，也不下载外部权重，只帮你办妥四件事：免安装听懂编解码失真与全双工延迟、5 分钟搭好纯 NumPy 环境、用一段独立脚本跑通波形到 RVQ 与响应延迟预算，并选定贴合时间预算的学习路线。
+本篇不堆砌定理推导，也不下载任何模型权重，只帮你轻松办妥四件事：免安装听懂编解码失真与全双工延迟、5 分钟搭好纯 NumPy 环境、用一段逐行注释的独立脚本跑通“波形 → 梅尔谱 → 残差量化 → 延迟预算”（并可选导出可播放的 `.wav` 亲耳试听），最后选定贴合自己背景的学习轨道。
 
 ---
 
 ## 1. 零安装听觉体验与 5 分钟本地环境配置
 
-打开命令行之前，先花 3 分钟体验仓库自带的免安装单文件浏览器实验室。它们全部在本地网页中用纯前端数学与 WebAudio 实时合成 16 kHz 音频，不需要安装 Python，也不申请麦克风权限（点击播放前请先调低耳机或音箱音量，所有实验室默认关闭自动播放）。
+### 第一步：用耳朵建立直觉（3 分钟，无需装 Python）
 
-1. **Lab 1（Mel 与 RVQ 码率失真）**：[在线运行 Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)，或克隆后离线打开 [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html)。依次将深度从 $Q=1$ 切到 $2, 4, 8$，听见金属量化噪声退去；再开启**“关键反例：普通话四声声调预设”**，感受极低码率抹平基频带来的声调混同。
-2. **Lab 4（全双工打断与 V2V 延迟瀑布）**：[在线运行 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html)，或离线打开 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。对比 1150 ms 级联与 320 ms 全双工的首响等待，点击**“立即打断”**观察状态回滚，再开启**“关键反例：咖啡馆噪声与回馈词”**。全部 6 个实验室见[总索引](../assets/readme/lab/README.md)。
-3. **首页 4 组 A/B 失效对照展区**：访问[在线失效对照区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或离线打开 [`site/index.html#course-cases`](../site/index.html#course-cases)，组内锁定同一导出增益，直接听辨四类线上事故：
-   - **Case 01（第 3 章）**：160 ms 因果块硬切爆音（咔哒比 `57.38×`）对比互补 Hann OLA 平滑拼接（`3.06×`，降 `18.7×`）。
-   - **Case 02（第 9 章，建议戴耳机）**：左耳用户、右耳系统，对比 320 ms 回馈词 `DUAL` 续讲与 150 ms 真实打断收声。
-   - **Case 03（第 12 章）**：声码器全 INT4 金属蜂鸣（尺度不变信失真比 SI-SDR `10.10 dB`）对比 INT8 + FP32 末层保护（`38.63 dB`）。
-   - **Case 04（第 18 章）**：普通话 `/ma/` 四声基频保留对比极低码率压平为恒定 `192 Hz` 的词义丧失。
+打开终端之前，先点开仓库自带的两个免安装单文件浏览器实验室，再听完课程首页的 4 组 A/B 对照。它们都在本地浏览器里实时合成 16 kHz 音频，不申请麦克风权限，也默认关闭自动播放（点击播放前请先调低耳机或音箱音量）：
 
-把仓库克隆到本地后，只需认清下面 5 个核心目录，就能顺畅定位正文、代码、实验室与插图：
+1. **Lab 1（压缩码率与失真）**：[在线打开 Lab 1](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)，或克隆后离线双击 [`lab01_mel_rvq_codec.html`](../assets/readme/lab/lab01_mel_rvq_codec.html)。把残差码本层数从 $Q=1$ 逐步调到 $2, 4, 8$，亲耳听见发糊的金属量化杂音一点点退去；再打开**“普通话四声反例”**，感受极低码率抹平音高（基频 $f_0$）带来的声调混同。
+2. **Lab 4（全双工打断与延迟瀑布）**：[在线打开 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html)，或离线双击 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。先体验 1,150 ms 级联管线像“对讲机”一样的冷场等待，再切到 320 ms 原生全双工并点**“立即打断”**，最后打开**“咖啡馆噪声与回馈词”**反例。全部 6 个实验室见[实验室总索引](../assets/readme/lab/README.md)。
+3. **首页 4 组精选 A/B 失效对照**：打开[在线反例展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或本地 [`site/index.html#course-cases`](../site/index.html#course-cases)。每组 A/B 锁定完全相同的音量增益，方便直接听出四类真实线上毛病：
+   - **Case 01（第 3 章）**：把流式音频切成 0.16 秒小块直接硬拼，接头处会发出刺耳的“咔哒”声（咔哒比衡量接缝突跳强度，高达 `57.38`）；改用淡入淡出重叠拼接（Hann OLA，让相邻块权重之和恒为 1）后，突跳降至 `3.06`（降 `18.7×`）。
+   - **Case 02（第 9 章，建议戴耳机）**：左耳是你，右耳是助手。听辨轻声附和“嗯”（320 ms）时系统保持 `DUAL` 态流畅讲完，对比真正抢话时系统在 `150 ms` 内干脆收声让出话筒。
+   - **Case 03（第 12 章）**：把发声模块（声码器）一刀切压到 4 比特（INT4）时，声音冒出尖锐电流蜂鸣——衡量还原干净程度的清晰度指标 **SI-SDR**（越高越干净，低于 15 dB 通常已有明显杂音）跌到 `10.10 dB`；仅把最后一层留作高精度 FP32，清晰度立刻拉回 `38.63 dB`。
+   - **Case 04（第 18 章）**：同一段普通话 `/ma/` 四声，粗量化把音高起伏压成一条恒定 `192 Hz` 的直线后，“妈、麻、马、骂”四个词听起来混成同一个平调。
+
+### 第二步：认清 5 个目录，5 分钟配好零 GPU 环境
+
+把仓库克隆到本地后，只需记住下面 5 个顶层目录，就能轻松找到全书所有正文、代码、插图与音频：
 
 | 仓库目录 | 里面放了什么 | 常用场景 |
 |---|---|---|
-| `chapters/` 与 `chapters_en/` | 25 篇中英双语正文（含 `Ch 10a`）、导读与附录 A/B/C | 日常阅读学习与查公式 |
-| `codes/chapters/` | 35 个纯 NumPy 核、331 道练习、88 份报告、102 段 WAV、8 篇手册与 247 仓锁表 | 复算算例、跑练习、试听与查 GPU 配方 |
-| `assets/readme/lab/` | 6 个免安装单文件双语浏览器实验室 | 零基础试听或课堂演示 |
-| `figures/` 与 `figures_en/` | 2 × 143 张中英文高清编号 PNG 插图 | 放大查看曲线与架构细节 |
-| `scripts/` 与 `tests/` | 文风审计、站点/PDF 构建与跨平台回归测试 | 核验环境健康或检查改动 |
+| `chapters/` 与 `chapters_en/` | 25 篇中英双语主文档、导读与附录 A/B/C | 日常阅读学习与随时查公式 |
+| `codes/chapters/` | 36 个纯 NumPy 内核、339 道练习、112 段 WAV 与 8 篇实战手册 | 复算算例、跑练习、试听与查 GPU 配方 |
+| `assets/readme/lab/` | 6 个免安装单文件双语浏览器实验室 | 零基础直觉试听或课堂演示 |
+| `figures/` 与 `figures_en/` | 2 × 158 张中英文高清编号原理图 | 放大查看曲线、拐点与架构细节 |
+| `scripts/` 与 `tests/` | 构建脚本、文风检查与自动化单元测试 | 核验本地环境健康或检查改动 |
 
-接下来配置零 GPU 本地环境。根目录 `requirements.txt` 仅固定 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow` 与 `fonttools` 六个轻量包，通常半分钟内装完。在 **macOS / Linux** 仓库根目录先确认 `python3 --version` 不低于 `3.12`（低于则换用 `python3.13`），再执行：
+接下来配置本地 Python 环境。根目录 `requirements.txt` 仅固定 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow` 与 `fonttools` 六个轻量依赖，无需安装 PyTorch 或 CUDA，通常半分钟就能装完。
+
+在 **macOS / Linux** 仓库根目录先确认 `python3 --version` 不低于 `3.12`（若系统默认版本偏低，请将第一行替换为 `python3.13`），再依次执行：
 
 ```bash
 python3 -m venv .venv
@@ -52,118 +58,199 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 ```
 
-最后一条命令会在半秒内运行第 0 章全部 16 道零 GPU 数学基础练习（`E00-01` ～ `E00-16`），以退出码 `0` 结束并打印各题确定性核对结果。首次配置若遇到报错，直接按下方四行速查表排查：
+最后一条命令会在半秒内运行第 0 章全部 16 道零 GPU 基础数学练习（`E00-01` ～ `E00-16`），以退出码 `0` 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：
 
 | 常见现象 | 常见原因 | 一步解决办法 |
 |---|---|---|
-| `python3: command not found` | 系统未安装 Python 3.12+，或 Windows 下命令名为 `py` / `python` | 运行 `python --version` 核对版本不低于 `3.12`，或改用明确解释器路径 |
-| `No module named 'codes'` | 在 `chapters/` 或 `codes/` 子目录运行，或漏掉 `-m` 参数 | 用 `cd` 回到包含 `requirements.txt` 的仓库根目录并保留 `-m` |
-| `pip install` 下载缓慢或超时 | 默认官方索引网络波动 | 临时追加国内镜像，例如 `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
-| 报找不到已安装的 `numpy` | 终端调用了系统全局 `python` 而非虚拟环境解释器 | 始终显式运行 `.venv/bin/python`（Windows 用 `.\.venv\Scripts\python.exe`） |
+| `python3: command not found` | 未安装 Python 3.12+，或 Windows 下命令名为 `py` / `python` | 运行 `python --version` 核对不低于 `3.12`，或改用明确路径 |
+| `No module named 'codes'` | 在 `chapters/` 或 `codes/` 子目录运行，或漏掉 `-m` | `cd` 回到包含 `requirements.txt` 的仓库根目录并保留 `-m` |
+| `pip install` 下载慢或超时 | 官方软件源网络波动 | 临时追加国内镜像，如 `-i https://pypi.tuna.tsinghua.edu.cn/simple` |
+| 报找不到已安装的 `numpy` | 终端调用了系统全局 `python` 而非虚拟环境 | 始终显式执行 `.venv/bin/python`（Windows 用 `.\.venv\Scripts\python.exe`） |
 
-第 0 章自检通过后，就可以亲手跑通下方第一个端到端音频语言模型实验了。
+第 0 章自检顺利通过后，就可以亲手跑通下方第一个端到端音频语言模型实验了。
 
 ---
 
 ## 2. 15 分钟第一个语音实验：波形、Log-Mel、RVQ 与全双工延迟
 
-下面我们用一段不依赖任何仓库模块的纯 NumPy 脚本，从零搭起一条完整的“迷你语音离散化与交互延迟实验台”，一次走通全书最核心的四个物理环节：**声波采样 → 梅尔时频压缩 → 多级残差向量量化 → 端到端首响延迟对比**。
+下面我们用一段不依赖任何仓库模块的纯 NumPy 脚本，从零搭起一条完整的“迷你语音离散化与交互延迟实验台”，一次走通全书最核心的四个物理环节：**声波合成 → 梅尔时频压缩 → 多级残差向量量化 → 端到端首响延迟对比**。
+
+开始读代码前，先用三句大白话认识马上会见到的三个核心名词：
+
+- **谐波与共振峰（Harmonics & Formants）**：声带振动发出的基本音高叫基频 $f_0$，它的整数倍频率 $2f_0, 3f_0, \dots$ 叫谐波；而口腔张合与舌位变化就像共鸣箱，会把其中某几段频率放大成能量峰——这些峰就是**共振峰**（$F_1, F_2, F_3$），决定了人耳听到的是 `/a/`、`/i/`、`/u/` 还是 `/e/`。
+- **残差向量量化（RVQ）与 $k$-means 聚类**：想把连续的语音特征变成离散编号，最直觉的办法是用 $k$-means 聚类把相似的语音帧归到 $K$ 个代表点（码本）里。第一级量化记下最粗的轮廓，再用下一级码本专门去拟合“上一级没拟合干净的剩菜（残差）”，一层层叠出清晰音质。
+- **首响延迟（TTFA，Time-to-First-Audio）**：从你话音落下到耳机里响起助手第一个音节之间经过的毫秒数，直接决定对话像对讲机还是像打电话。
 
 先看清信号流向与速率收敛图，让后面打印出来的每一个数字都能心算对上：
 
 ```text
-  16 kHz 合成元音波形 (40,960 点, 2.56 s; f0 平滑起伏, /a/->/i/->/u/->/e/)
+  16 kHz 合成元音波形 (40,960 点, 2.56 s; f0 平滑起伏, /a/ -> /i/ -> /u/ -> /e/)
         |
-        v  25 ms Hann 窗 (N_fft=400), 10 ms 帧移 (H=160), 40 维 HTK 梅尔滤波
-  100 Hz 对数梅尔谱 (40 x 254 帧) -----> 作为 100 Hz 重建保真参考 ref
+        v  25 ms Hann 窗 (n_fft=400), 10 ms 帧移 (hop=160), 40 带 HTK 梅尔滤波
+  100 Hz 对数梅尔谱 (40 x 254 帧) -----> 保留为 100 Hz 固定保真参考 ref
         |
-        v  2x 时域均值池化 (pool=2 -> 20 ms token 步长)
+        v  2x 时域均值池化 (pool=2 -> 每帧 20 ms)
    50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
         |
-        v  Q = 1, 2, 4, 8 级残差向量量化 (每级码本 K = 2^3 = 8)
-  多级离散 token 流 ----> 实测码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
+        v  Q = 1..8 级残差向量量化 (每级码本容量 K = 2^3 = 8)
+  多级离散 token 流 ----> 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
         |
-        v  端到端语音首响时间 (TTFA) 预算对比
+        v  端到端首响时间 (TTFA) 预算对比
   半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
 ```
 
-在运行脚本之前，先用三步纸笔心算预判程序应该打印什么数字：
+### 运行前先用三步纸笔心算预测结果
 
-1. **奈奎斯特频率与帧率算术**：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，token 帧率为 $f_r = 50\ \mathrm{Hz}$（脚本变量记为 `f_tok`，每帧 $20\ \mathrm{ms}$）。
-2. **RVQ 码率、阶梯延迟与 PCM 基线**：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（脚本打印为 `K=8`，需 $\log_2 V_q = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间（每级偏移 $\Delta = 1$ 帧，共偏移 $Q-1$ 帧）分别为：
+1. **奈奎斯特频率与帧率算术**：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，无混叠的最高频率是奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。STFT 帧移 $H = 160$ 个采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即每秒 $100$ 帧（$100\ \mathrm{Hz}$）；再经 $2\times$ 时域平均池化，token 帧率变为 $f_r = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。
+2. **RVQ 码率、阶梯延迟与原始 PCM 对比**：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（需 $\log_2 V_q = 3\ \mathrm{bits}$）。叠加 $Q$ 级残差码本且每级错开 $\Delta = 1$ 帧时，理论码率与凑齐首帧全部 $Q$ 层所需的阶梯等待时间分别为：
 
 $$
 R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
 L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
 $$
 
-代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，阶梯延迟依次为 **$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$**。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM（$256\ \mathrm{kbps}$，理论 SQNR 约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 意味着超过 $200\times$ 压缩。
+代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，阶梯延迟依次为 **$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$**。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。
 
-3. **级联管线与原生全双工首响延迟（TTFA，Time-to-First-Audio）预算**：传统半双工级联须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$），合计 $1150\ \mathrm{ms}$；原生全双工按因果编解码帧（$80\ \mathrm{ms}$）、双流主干步进（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，合计 $320\ \mathrm{ms}$，理论提速比应为：
+3. **半双工级联与原生全双工 TTFA 预算**：传统级联必须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络抖动缓冲（$80\ \mathrm{ms}$），总计 $1150\ \mathrm{ms}$；原生全双工由因果编解码（$80\ \mathrm{ms}$）、双流主干（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，总计 $320\ \mathrm{ms}$，理论提速比为：
 
 $$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
 $$
 
-将下面完整、自包含的纯 NumPy 代码保存为 `first_omni_lab.py`，在仓库根目录执行 `.venv/bin/python first_omni_lab.py`；Windows PowerShell 中执行 `.\.venv\Scripts\python.exe first_omni_lab.py`：
+### 完整可运行教学脚本（支持 `--save-wav` 导出亲耳试听）
+
+将下面完整、平直易读的纯 NumPy 代码保存为 `first_omni_lab.py`。在仓库根目录运行 `.venv/bin/python first_omni_lab.py`（Windows 用 `.\.venv\Scripts\python.exe first_omni_lab.py`）；如果在命令末尾追加 `--save-wav`，程序还会顺手用 Python 标准库 `wave` 生成一段 16 kHz 可播放的 `first_vowel.wav`，让你亲耳听一听自己刚用数学公式合成的四元音声音：
 
 ```python
+import sys
+import wave
 import numpy as np
 
-fs, dur, n_fft, hop, n_mels = 16000, 2.56, 400, 160, 40
-pool, bits, q_max, vad_eot = 2, 3, 8, 300.0
+# --- Core experiment parameters (edit one at a time to test!) ---
+fs = 16000          # Audio sampling rate (Hz): 16,000 samples per second
+dur = 2.56          # Utterance duration (seconds) -> 40,960 samples
+n_fft = 400         # STFT analysis window: 400 samples = 25 ms
+hop = 160           # STFT hop stride: 160 samples = 10 ms (100 Hz Mel rate)
+n_mels = 40         # Number of triangular Mel frequency bands
+pool = 2            # Temporal pooling factor: 100 Hz / 2 = 50 Hz token rate
+bits = 3            # Bits per codebook stage: K = 2**3 = 8 centroids
+q_max = 8           # Number of residual vector quantization (RVQ) stages
+vad_eot = 300.0     # Cascaded silence-hangover wait time (ms)
+
 rng = np.random.default_rng(2026)
 
-# 1. Deterministic 16 kHz voiced vowel trajectory (/a/ -> /i/ -> /u/ -> /e/)
+# 1. Synthesize a 16 kHz four-vowel waveform (/a/ -> /i/ -> /u/ -> /e/)
 n = int(round(fs * dur))
 t = np.arange(n, dtype=np.float64) / fs
-f0 = 135.0 + 35.0 * np.sin(2 * np.pi * 0.75 * t) + 12.0 * np.cos(2 * np.pi * 1.9 * t)
-phase = 2 * np.pi * np.cumsum(f0) / fs
-f1, f2, f3 = [np.interp(t, [0, 0.85, 1.71, dur], v) for v in (
-    [730, 270, 300, 530], [1090, 2290, 870, 1840], [2440, 3010, 2240, 2480])]
-wav = sum((1 / (1 + ((h * f0 - f1) / 85) ** 2) + 1 / (1 + ((h * f0 - f2) / 115) ** 2)
-           + 1 / (1 + ((h * f0 - f3) / 175) ** 2)) / (h ** 0.7) * np.sin(h * phase) for h in range(1, 28))
+
+# Smooth pitch (fundamental frequency f0) contour and cumulative phase
+f0 = 135.0 + 35.0 * np.sin(2.0 * np.pi * 0.75 * t) + 12.0 * np.cos(2.0 * np.pi * 1.9 * t)
+phase = 2.0 * np.pi * np.cumsum(f0) / fs
+
+# Vocal-tract formant trajectories (F1, F2, F3 in Hz) across four vowels
+anchor_t = [0.0, 0.85, 1.71, dur]
+f1 = np.interp(t, anchor_t, [730.0, 270.0, 300.0, 530.0])
+f2 = np.interp(t, anchor_t, [1090.0, 2290.0, 870.0, 1840.0])
+f3 = np.interp(t, anchor_t, [2440.0, 3010.0, 2240.0, 2480.0])
+
+wav = np.zeros(n, dtype=np.float64)
+for h in range(1, 28):
+    harm_hz = h * f0
+    formant_env = (
+        1.0 / (1.0 + ((harm_hz - f1) / 85.0) ** 2)
+        + 1.0 / (1.0 + ((harm_hz - f2) / 115.0) ** 2)
+        + 1.0 / (1.0 + ((harm_hz - f3) / 175.0) ** 2)
+    )
+    wav += (formant_env / (h ** 0.7)) * np.sin(h * phase)
+
+# Add subtle breath noise and normalize peak amplitude to 0.7
 wav += 0.025 * np.std(wav) * rng.standard_normal(n)
 wav = 0.7 * wav / (np.max(np.abs(wav)) + 1e-12)
 
-# 2. 100 Hz Log-Mel spectrogram -> temporal pooling to f_tok = (fs / hop) / pool
-win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n_fft) / n_fft)
+# Optional: pass `--save-wav` to export a playable 16-bit mono WAV file
+if "--save-wav" in sys.argv:
+    pcm16 = np.clip(np.round(wav * 32767.0), -32768, 32767).astype("<i2")
+    with wave.open("first_vowel.wav", "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(fs)
+        wf.writeframes(pcm16.tobytes())
+    print("Saved playable audio: first_vowel.wav (16 kHz mono PCM16)")
+
+# 2. Compute 100 Hz Log-Mel spectrogram, then pool to f_tok = (fs / hop) / pool
+win = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(n_fft) / n_fft)
 n_frames = 1 + (n - n_fft) // hop
-frames = np.lib.stride_tricks.sliding_window_view(wav, n_fft)[::hop][:n_frames] * win
+frames = np.empty((n_frames, n_fft), dtype=np.float64)
+for i in range(n_frames):
+    start = i * hop
+    frames[i] = wav[start : start + n_fft] * win
+
 power = np.abs(np.fft.rfft(frames, n=n_fft, axis=1).T) ** 2
-mel_pts = np.linspace(0.0, 2595.0 * np.log10(1.0 + fs / 1400.0), n_mels + 2)
-hz_pts, freqs = 700.0 * (10.0 ** (mel_pts / 2595.0) - 1.0), np.linspace(0.0, fs / 2.0, n_fft // 2 + 1)
-fb = np.maximum(0.0, np.minimum(
-    (freqs[None, :] - hz_pts[:-2, None]) / np.maximum(hz_pts[1:-1, None] - hz_pts[:-2, None], 1e-12),
-    (hz_pts[2:, None] - freqs[None, :]) / np.maximum(hz_pts[2:, None] - hz_pts[1:-1, None], 1e-12)))
+
+# Build 40-band HTK triangular Mel filterbank (0 Hz .. Nyquist fs/2)
+max_mel = 2595.0 * np.log10(1.0 + (fs / 2.0) / 700.0)
+mel_pts = np.linspace(0.0, max_mel, n_mels + 2)
+hz_pts = 700.0 * (10.0 ** (mel_pts / 2595.0) - 1.0)
+freqs = np.linspace(0.0, fs / 2.0, n_fft // 2 + 1)
+
+fb = np.zeros((n_mels, freqs.size), dtype=np.float64)
+for m in range(n_mels):
+    left_hz, center_hz, right_hz = hz_pts[m], hz_pts[m + 1], hz_pts[m + 2]
+    rising = (freqs - left_hz) / max(center_hz - left_hz, 1e-12)
+    falling = (right_hz - freqs) / max(right_hz - center_hz, 1e-12)
+    fb[m] = np.maximum(0.0, np.minimum(rising, falling))
+
 log_mel = np.log(np.maximum(fb @ power, 1e-10))
-f_tok, t_tok = (fs / hop) / pool, n_frames // pool
-ref = log_mel[:, : t_tok * pool]
+f_tok = (fs / hop) / pool
+t_tok = n_frames // pool
+
+# Keep 100 Hz zero-mean Log-Mel as a fixed fidelity reference (`ref`)
+ref = log_mel[:, : t_tok * pool].copy()
 ref -= ref.mean(axis=1, keepdims=True)
 x = ref.reshape(n_mels, t_tok, pool).mean(axis=2).T
 
 # 3. Deterministic multi-stage RVQ (Q = 1..q_max, codebook size K = 2**bits)
-k_size, sig_pow = 1 << bits, float(np.mean(ref ** 2))
-residual, recon = x.copy(), np.zeros_like(x)
+k_size = 2 ** bits
+sig_pow = float(np.mean(ref ** 2))
+residual = x.copy()
+recon = np.zeros_like(x)
+
 print(f"Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} Hz ({t_tok} frames, K={k_size})")
 for q in range(1, q_max + 1):
-    cb = residual[rng.choice(t_tok, size=k_size, replace=False)].copy()
+    # Initialize stage-q centroids from random frames of the current residual
+    init_idx = rng.choice(t_tok, size=k_size, replace=False)
+    cb = residual[init_idx].copy()
+
+    # Run 12 deterministic k-means iterations on the residual frames
     for _ in range(12):
-        idx = np.argmin(np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1), axis=-1)
+        sq_dist = np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
+        nearest = np.argmin(sq_dist, axis=-1)
         for c in range(k_size):
-            if np.any(idx == c): cb[c] = residual[idx == c].mean(axis=0)
-    q_vec = cb[np.argmin(np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1), axis=-1)]
-    recon += q_vec; residual -= q_vec
+            members = residual[nearest == c]
+            if members.size > 0:
+                cb[c] = members.mean(axis=0)
+
+    # Quantize current residual, accumulate reconstruction, pass leftover onward
+    final_dist = np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
+    q_vec = cb[np.argmin(final_dist, axis=-1)]
+    recon += q_vec
+    residual -= q_vec
+
     if q in (1, 2, 4, 8) or q == q_max:
-        snr = 10.0 * np.log10(sig_pow / max(float(np.mean((ref - np.repeat(recon.T, pool, axis=1)) ** 2)), 1e-12))
-        print(f"  Q={q} | bitrate={f_tok * q * bits / 1000.0:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={(q - 1) * 1000 / f_tok:5.1f} ms")
+        upsampled = np.repeat(recon.T, pool, axis=1)
+        err_pow = max(float(np.mean((ref - upsampled) ** 2)), 1e-12)
+        snr = 10.0 * np.log10(sig_pow / err_pow)
+        bitrate_kbps = f_tok * q * bits / 1000.0
+        delay_ms = (q - 1) * 1000.0 / f_tok
+        print(f"  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={delay_ms:5.1f} ms")
 
 # 4. Turn-taking TTFA latency budget: Cascaded vs Native Full-Duplex
-cascaded_ms, duplex_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0, 80.0 + 100.0 + 60.0 + 80.0
+cascaded_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0
+duplex_ms = 80.0 + 100.0 + 60.0 + 80.0
 print(f"TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | Speedup={cascaded_ms / duplex_ms:.2f}x")
 ```
 
-在上述固定种子（`seed=2026`）与参数下，终端会打印以下逐位精确的实测输出：
+在默认参数与固定种子（`2026`）下，终端会打印以下逐位一致的实测结果：
 
 ```text
 Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
@@ -174,69 +261,102 @@ Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 ```
 
-> **参数口径对齐说明**：上方独立脚本 `first_omni_lab.py` 采用 `50 Hz / Q=8`（`pool=2, bits=3`），码率 `0.15–1.20 kbps`、SNR `6.86–15.19 dB`，专用于直观展示深层阶梯延迟并原样锁定以保 CI 回归确定性。仓库脚本 `codes/chapters/ch00/quickstart_demo.py`（图 0 数据源）则取 `25 Hz / Q=4`（`pool=4, bits=2`），码率 `50–200 bps`、SNR `3.35–9.43 dB`，两者共享同一段波形与 1150 ms / 320 ms 延迟口径。
+如果你加了 `--save-wav` 并点开播放 `first_vowel.wav`（播放前先调低音量），按时间轴能清晰听出三处与代码逐行对应的声音变化：
 
-如果你第一次见到 `sliding_window_view`、HTK 梅尔滤波器组或残差迭代量化，对照下面四行就能一眼看清整段代码的分工：
+- **0.00 s → 0.85 s（从 `/a/` 滑向 `/i/`）**：第一共振峰 $F_1$ 从 `730 Hz` 降到 `270 Hz`，第二共振峰 $F_2$ 从 `1090 Hz` 抬升到 `2290 Hz`，音色从开口饱满的“啊”平滑过渡到明亮尖细的“衣”。
+- **0.85 s → 1.71 s（从 `/i/` 滑向 `/u/`）**：$F_2$ 迅速回落至 `870 Hz`，声音变得圆润低沉，类似圆唇发出的“乌”。
+- **1.71 s → 2.56 s（从 `/u/` 滑向 `/e/`）**：$F_1$ 与 $F_2$ 同步上扬至 `530 / 1840 Hz`，同时整段音高 $f_0$ 始终在 `135 Hz` 上下自然起伏，模拟真实说话时的语调波动。
 
-| 代码段 | 做的事情 | 新手读懂要点 |
+正是因为声波里同时打包了**音高起伏、元音共振峰包络与背景气息**，后续神经编解码器才既要大幅压低帧率，又要小心保住这些听感细节。
+
+> **为什么两个入门脚本打印的 SNR 不一样？**
+>
+> 你可能注意到，仓库里的快速演示脚本 `codes/chapters/ch00/quickstart_demo.py`（即[导读图 0](00_overview.md)的数据源）输出的是 `3.35 → 9.43 dB`，而上面的 `first_omni_lab.py` 输出的是 `6.86 → 15.19 dB`。两者共享完全相同的四元音思路与 `1150 ms / 320 ms` 延迟口径，区别在于教学侧重不同：`quickstart_demo.py` 采用更轻量的 **`25 Hz / Q=4 / bits=2`**（每级 4 个码字、总码率 50～200 bps），并在 25 Hz 池化帧上算误差，用来清爽地画出图 0；本节脚本扩展为 **`50 Hz / Q=8 / bits=3`**（每级 8 个码字、总码率 0.15～1.20 kbps），并把重建结果统一还原到 100 Hz 梅尔谱上打分，方便你清楚观察 8 级残差推高阶梯延迟的过程。
+
+对照下方四行分工表，就能一眼读懂整段脚本的骨架：
+
+| 代码段 | 干了什么 | 新手读懂要点 |
 |---|---|---|
-| 第 1 段（`f0 / f1..f3 / wav`） | 合成 16 kHz 带音高起伏的四元音共振峰波形 | 27 个谐波经三条移动共振峰包络调制，并混入轻量呼吸底噪，模拟真实浊音谱结构 |
-| 第 2 段（`frames / fb / ref, x`） | 计算 100 Hz 对数梅尔谱并池化为 50 Hz 声学帧 | 周期 Hann 窗加权后做 `rfft` 取功率谱，乘以 40 组三角梅尔滤波器；保留 `ref` 以便在统一 100 Hz 基准上测 SNR |
-| 第 3 段（`cb / residual / recon`） | 逐级拟合残差码本并统计重建 SNR 与阶梯延迟 | 每级只对上一级剩下的 `residual` 做 $k$-means 聚类，累加 `recon` 后按 `np.repeat` 还原至 100 Hz 对比误差 |
-| 第 4 段（`cascaded_ms / duplex_ms`） | 汇总半双工级联与原生全双工的 TTFA 预算 | 直观对比串行等待端点/转写/生成与因果双流步进的延迟差距 |
+| 第 1 段（`f0 / f1..f3 / wav`） | 合成 16 kHz 四元音共振峰波形 | 27 个谐波被三条平滑移动的共振峰包络调制，加轻量呼吸声，追加 `--save-wav` 即可播放 |
+| 第 2 段（`frames / fb / ref, x`） | 算 100 Hz 对数梅尔谱并池化为 50 Hz | 每 25 ms 加 Hann 窗做 `rfft` 取功率，经 40 组三角梅尔带压维；留住 `ref` 作统一评分标尺 |
+| 第 3 段（`cb / residual / recon`） | 逐级拟合 8 层残差码本并测 SNR | 每级只对上一级没拟合完的 `residual` 做 $k$-means，累加 `recon` 后复原至 100 Hz 算误差 |
+| 第 4 段（`cascaded_ms / duplex_ms`） | 汇总级联与原生全双工首响预算 | 把 5 段串行等待与 4 段因果双流并排相加，直观算出 `3.59×` 提速比 |
 
-对着这六行输出，先收下全书最核心的三条物理直觉：
+对着屏幕上的六行输出，先收下贯穿全书的三条物理直觉：
 
-1. **三阶速率压缩是音频大模型的共同起点**：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个 $16\ \mathrm{kHz}$ 采样点压缩到 $254$ 帧 $100\ \mathrm{Hz}$ 梅尔谱，再汇集为 $127$ 帧 $50\ \mathrm{Hz}$ token 序列。帧率每降一档，后续 Transformer 注意力的二次方计算量就降一到两个数量级，但时域边界也会变粗。
-2. **RVQ 逐级提质，但边际增益递减且推高延迟**：从 $Q=1$ 增到 $Q=2$ 带来 `+2.13 dB` 的 SNR 提升，从 $Q=2$ 到 $Q=4$ 每级平均 `+1.62 dB`，而从 $Q=4$ 到 $Q=8$ 每级平均仅 `+0.74 dB`；同时全阶梯延迟从 `0.0 ms` 涨到 `140.0 ms`。如何让第一级承载核心语义、后级补足音色细节，是[第 3 章](03_neural-codecs-tokenizers.md)与[第 4 章](04_multistream-omni-architectures.md)的焦点。
-3. **半双工的延迟墙主要来自串行等待而非单次前向**：哪怕网络缓冲同为 `80 ms`，级联管线仅静音端点检测（`300 ms`）一项就几乎赶上了原生全双工整条链路的耗时（`320 ms`）。
+1. **三阶速率压缩是音频大模型的共同起点**：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个采样点压到 $254$ 帧梅尔谱，再汇成 $127$ 帧 $50\ \mathrm{Hz}$ token。帧率每降一档，后续 Transformer 注意力的二次方计算量就缩水一到两个数量级，但时间细节也会跟着变粗。
+2. **RVQ 逐级提质，但边际收益递减且推高阶梯延迟**：从 $Q=1 \to 2$ 一口气涨了 `+2.13 dB`，从 $Q=2 \to 4$ 每级平均涨 `+1.62 dB`，到 $Q=4 \to 8$ 每级只剩 `+0.74 dB`；与此同时，完整阶梯等待从 `0.0 ms` 涨到了 `140.0 ms`。如何让第一级挑大梁抓语义、后级补细节，正是[第 3 章](03_neural-codecs-tokenizers.md)与[第 4 章](04_multistream-omni-architectures.md)的焦点。
+3. **半双工的延迟墙主要来自串行等待而非单次前向**：即便网络抖动同为 `80 ms`，级联管线单单一个静音等待（`300 ms`）就几乎追平了原生全双工整条链路的全部耗时（`320 ms`）。
 
-### 动手改一行：四个已验证的直觉实验
+### 动手改一行：四个亲自验证系统规律的小实验
 
-回到原脚本，每次只改动第 4 行参数中的**一个数值**并重新运行，把屏幕结果与下表逐项核对，亲手验证四条支配语音与全模态系统的核心规律：
+回到刚保存的 `first_omni_lab.py`，每次只修改文件顶部参数区里的**一行数字**再重新运行，亲手见证四条支配语音与全模态大模型的硬规律：
 
-| 随手改一行代码（每次从原脚本改一处） | 复跑实测结果 | 背后揭示的系统规律（对应章节） |
-|---|---|---|
-| 将 `q_max = 8` 改为 `q_max = 1` | 码率骤降 $8\times$（`1.20` → `0.15 kbps`），阶梯延迟归零（`0.0 ms`），但 100 Hz 梅尔 SNR 跌去 `-8.33 dB`（`15.19` → `6.86 dB`） | 单级量化极度省码率与零阶梯等待，但会丢失音色与基频细节（[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)） |
-| 将 `pool = 2` 改为 `pool = 8`（`50.0 Hz` → `12.5 Hz`） | 帧数减至 `31` 帧，$Q=8$ 码率降 $4\times$（`1.20` → `0.30 kbps`），100 Hz 梅尔 SNR 降 `-2.13 dB`（`15.19` → `13.06 dB`），全阶梯延迟增至 $4\times$（`140.0` → `560.0 ms`） | 超低帧率大幅减轻主干上下文压力，但 80 ms 帧长使纯阶梯延迟不可接受，迫使架构改用 $\Delta=1$ 或 Depth Transformer（[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)） |
-| 将 `bits = 3` 改为 `bits = 2`（$V_q = 8 \to 4$） | $Q=8$ 码率降三分之一（`1.20` → `0.80 kbps`），100 Hz 梅尔 SNR 跌 `-2.98 dB`（`15.19` → `12.21 dB`）；$Q=1$ 更是由 `6.86` 跌至 `3.71 dB` | 每级少 1 比特就会使码本容量减半，首级语义聚类粒度随之显著变粗（[第 0 章 §0.3](00_math-foundations.md#sec-0-3)、[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)） |
-| 将 `vad_eot = 300.0` 改为 `vad_eot = 700.0` | 级联 TTFA 增加 `+400 ms`（`1150` → `1550 ms`），全双工维持 `320 ms`，两者速度差拉大至 `4.84×` | 保守静音拖尾窗口可减少误截断，却会立刻把对话拉入明显迟滞区，催生语义端点预测（[第 9 章 §9.2](09_full-duplex-dialogue.md#sec-9-2)、[第 10 章 §10.2](10_voice-agent-engineering.md#sec-10-2)） |
+#### 实验 A：只用 1 层码本（将 `q_max = 8` 改为 `q_max = 1`）
+
+- **你会看到**：码率骤降 8 倍（`1.20` → `0.15 kbps`），阶梯延迟归零（`0.0 ms`），但 100 Hz 梅尔 SNR 猛跌 `-8.33 dB`（`15.19` → `6.86 dB`）。
+- **为什么会这样**：单层量化最省比特也最快开口，却留不住音色细节与汉语四声起伏（详见[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)）。
+
+#### 实验 B：把帧率压到超低 12.5 Hz（将 `pool = 2` 改为 `pool = 8`）
+
+- **你会看到**：总帧数从 `127` 锐减到 `31` 帧，$Q=8$ 码率降 4 倍（`1.20` → `0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19` → `13.06 dB`），但全阶梯延迟暴涨 4 倍（`140.0` → `560.0 ms`）。
+- **为什么会这样**：超低帧率大幅减轻了主干长对话显存压力，但每帧长达 `80 ms`，硬等 8 级斜梯太慢，逼着现代架构改用单步偏移或独立小深度头（Depth Transformer，详见[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)）。
+
+#### 实验 C：每级少给 1 比特（将 `bits = 3` 改为 `bits = 2`）
+
+- **你会看到**：码本容量从 $K=8$ 减半到 $K=4$，$Q=8$ 码率降三分之一（`1.20` → `0.80 kbps`），SNR 跌去 `-2.98 dB`（`15.19` → `12.21 dB`）；$Q=1$ 更从 `6.86` 跌到 `3.71 dB`。
+- **为什么会这样**：每少 1 比特都会把可用代表点腰斩，首级语义聚类的颗粒感立刻变粗（详见[第 0 章 §0.3](00_math-foundations.md#sec-0-3)与[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)）。
+
+#### 实验 D：拉长保守静音等待（将 `vad_eot = 300.0` 改为 `vad_eot = 700.0`）
+
+- **你会看到**：级联 TTFA 立刻加长 `+400 ms`（`1150` → `1550 ms`），原生全双工稳守 `320 ms`，两者速度差扩大到 `4.84×`。
+- **为什么会这样**：为了防止用户在句中思考时被误打断，传统语音助手只能拉长静音等待，却把聊天拖成慢动作——这正是[第 9 章](09_full-duplex-dialogue.md#sec-9-2)引入语义端点预测的直接原因。
 
 ---
 
-## 3. 按时间预算选定学习路线与实验台自检速查
+## 3. 选定学习轨道与本地实验台自检
 
-本书把前置数学分为两层：主线必需的**关卡 1A → 1B → 2a → 2b** 严格线性排在[第 0 章](00_math-foundations.md)，零前向跳跃；专题所需的**关卡 3** 高阶推导（RL、离散扩散、FOA 声学与海森量化）独立归档于[附录 C](21_appendix-advanced-math.md)，首遍跳过、按需回查。
+本书把前置数学分成两层：主线必需的**关卡 1A → 1B → 2a → 2b** 严格按顺序排在[第 0 章](00_math-foundations.md)，零前向跳读；前沿专题所需的**关卡 3** 高阶证明独立收在[附录 C](21_appendix-advanced-math.md)，首遍放心跳过即可。
 
-| 学习路线 | 建议投入 | 精确阅读顺序 | 完成后收获 |
+根据你的背景与时间预算，直接从下方全站统一的四条轨道（**Track A–D**）中选一条起步，详细分周计划与双背景跳读表见[全书导读第 3 节](00_overview.md)：
+
+| 学习轨道 | 预计投入 | 推荐起点与主干 | 完成后你能做到 |
 |---|---|---|---|
-| **周末直觉与选型速通（Track A）** | 约 6～8 小时（1 个周末） | 本篇 → [第 0 章关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [第 9～10 章](09_full-duplex-dialogue.md) → [第 10a 章 §10a.2](10a_data-engineering-and-multimodal-pretraining.md) → [第 13 章](13_evaluation-benchmarks-selection.md) | 吃透速率鸿沟、六大范式、全双工延迟预算、分钟成本与四条评测红线 |
-| **核心算法与 Voice Agent 工程师主线（Track B）** | 约 6 周（核心主干） | [关卡 1A](00_math-foundations.md#sec-0-1) → [第 1 章](01_problem-definition.md) → [关卡 1B](00_math-foundations.md#sec-0-2) → [第 2 章](02_acoustic-frontends-ssl.md) → [关卡 2a](00_math-foundations.md#sec-0-3) → [第 3 章](03_neural-codecs-tokenizers.md) → [关卡 2b](00_math-foundations.md#sec-0-4) → [第 4～10、10a、11～13 章](04_multistream-omni-architectures.md) ＋ [第 18 章 §18.1](18_multilingual-clinical-bioacoustics.md#sec-18-1) ＋ [HB-07 实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) | 贯通编解码、多流主干、数据预训练、全双工打断、声调语码与量化部署 |
-| **全书通读与前沿研究深潜（Track D）** | 长期精读与复现 | 核心主线 ＋ [附录 C 关卡 3](21_appendix-advanced-math.md) ＋ [第 14～18 章五大专题](14_spatial-array-enhancement-bridge.md) ＋ [8 篇 Layer-2 源码手册](../codes/chapters/ch00/research/README.md)与 [247 仓锁表](../codes/chapters/ch00/SOURCES.lock.json) | 覆盖麦克风阵列、连续与扩散 LM、水印、具身 AV、临床声调与多卡源码复现 |
+| **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A → 第 1、9–10、10a.2、13 章 | 吃透六大范式、延迟成本与选型红线 |
+| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～13 章 + §18.1 + HB-07 | 复现核心算法并上线实时 Voice Agent |
+| **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
+| **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 14～18 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
 
-完整 Track A～D 路线基准（含双背景跳读）见[全书导读](00_overview.md)第 3 节。阅读时建议先看配图与锚点手算再顺推导；查陌生符号翻[附录 A](19_appendix-symbols-math.md)，排查流式延迟、爆音或量化掉点翻[附录 B 六级排障表](20_appendix-guide.md#sec-20-3)。学完第三部分准备上线真实亚 400 ms WebRTC Voice Agent 与全模态 LoRA 的读者，可直接进入 [HB-07 端到端综合实战手册](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+阅读时建议养成三个省力习惯：先看插图与小数字手算例再顺推导；遇到陌生记号随手翻[附录 A（符号与词典）](19_appendix-symbols-math.md)；遇到延迟突增、爆音或量化掉质，直接翻[附录 B §20.3 六级排障树](20_appendix-guide.md#sec-20-3)。准备动手搭建真实亚 400 ms WebRTC Voice Agent 与全模态微调的读者，可直接进入 [HB-07 端到端毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
-### 音频试听安全与本地回归自检读法
+### 音频试听安全与本地环境核验读法
 
-> **适用范围与试听提示**：打开全书 102 段配套 `.wav` 文件前请先调低音量，纯音、爆音与高频蜂鸣体感更响。每组 A/B 合成音频在组内锁定统一导出增益，用于隔离单一物理机理；双声道全双工（Case 02）与双耳 FOA 声场（Lab 6 面板 B）建议佩戴耳机。
+> **试听安全提示**：打开全书 112 段 `.wav` 音频前请先调低音量，纯音、爆音与高频电流声的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 14 章）建议佩戴耳机。
 
-在仓库根目录复制以下命令可复跑入门基准、第 0 章练习、单元测试或跨平台 CI；Windows PowerShell 将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`：
+在仓库根目录运行下方三条命令，即可随时确认本地零 GPU 实验台健康；Windows PowerShell 中请将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python scripts/style_lint.py --strict
-.venv/bin/python scripts/run_portable_ci.py
 ```
 
-第一次运行上述自检脚本时，对照以下读数即可快速确认本地环境健康：
+首次运行后，只需核对三项标志性读数即可放心继续：
 
-- **`quickstart_demo`（与图 0 同源）**：输出 `40960` 点元音波形、`shape=(40, 254)` 到 25 Hz 帧 `shape=(63, 40)`、$Q=1\text{–}4$（$V_q = 4$，50～200 bps）梅尔 SNR 从 `3.35 dB` 升至 `9.43 dB`，以及级联 `1150 ms` 对比全双工 `320 ms`（`3.59×`）。
-- **`chapter00_exercises`（16 道零 GPU 练习）**：核对 `E00-01`（`49.9257 / 98.0905 dB`）、`E00-04` STFT 重建误差 `6.66e-16`、`E00-10` RoPE 误差 `4.44e-16`、`E00-13` CTC 概率 `0.8` 与 `E00-16` KV 显存 `147456` 字节。
-- **`run_portable_ci.py`（全仓跨平台门禁）**：依次串联锚点、双语栏、中英严格文风检查、全书各章实验与音频清单 `--check`、单元测试及中英发布质量门禁；每步打印 `<<< [步骤名] OK`，全通过时以 `ALL PORTABLE CI GATES PASSED` 结束。
+- **`quickstart_demo`（图 0 数据源）**：输出 `40960` 点波形、25 Hz 帧 `shape=(63, 40)`、$Q=1\text{–}4$ 梅尔 SNR 从 `3.35 dB` 升至 `9.43 dB`，以及级联 `1150 ms` 对比全双工 `320 ms`（`3.59×`）。
+- **`chapter00_exercises`（第 0 章 16 题）**：全部以退出码 `0` 结束，首题量化信噪比输出 `49.9257 / 98.0905 dB`，STFT 与 RoPE 重建误差均处于机器双精度量级（约 $10^{-16}$）。
+- **`unittest`（跨章单元测试）**：结尾打印 `OK`，说明全部 36 个零 GPU 教学内核与跨章自检均运行正常。如需重建站点、插图或运行完整仓库检查脚本，详见[`scripts/README.md`](../scripts/README.md)。
 
-全书 25 篇主文档、331 道练习、102 段试听 WAV（另含 16 段规划真实锚点规格）与 6 个实验室索引见[练习、音频与实验室总手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)；全部 8 篇源码手册见 [HB-00 总索引](../codes/chapters/ch00/research/README.md)。环境已就绪，按选定路线进入[第 0 章关卡 1A](00_math-foundations.md#sec-0-1) 或[第 1 章](01_problem-definition.md)吧。
+全书 339 道练习、112 段音频与 6 个实验室的速查索引见 [HB-05 练习与音频手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)，全部 8 篇源码手册见 [HB-00 总索引](../codes/chapters/ch00/research/README.md)。
+
+### 15 分钟通关自检：带走这四件事再翻第 0 章
+
+- **听觉直觉已建立**：亲耳分辨过分块硬切爆音、普通话四声拉平、声码器 INT4 蜂鸣与超过 1 秒的级联冷场。
+- **零 GPU 环境已就绪**：`.venv` 虚拟环境跑通了 `chapter00_exercises` 与 `first_omni_lab.py`，且听过了自己合成的 `first_vowel.wav`。
+- **四个系统旋钮已亲测**：亲手改过 `q_max`、`pool`、`bits` 与 `vad_eot`，见过码率、音质、帧率与响应延迟之间的硬权衡。
+- **学习轨道已选定**：明确了接下来走 **Track A / B / C / D** 中的哪一条，首遍跳过[附录 C](21_appendix-advanced-math.md) 轻松启程。
+
+现在就按选定轨道进入[第 0 章关卡 1A](00_math-foundations.md#sec-0-1) 或[第 1 章](01_problem-definition.md)吧！
 
 ---
 

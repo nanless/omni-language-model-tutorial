@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -276,7 +410,7 @@ window.MathJax = {
 <li><a href="#sec-1-2-3">1.2.3 二次注意力计算量与 KV 缓存显存缩放</a></li>
 <li><a href="#sec-1-3">1.3 六大架构范式全景（范式 A～F）与历史演进</a></li>
 <li><a href="#sec-1-3-1">1.3.1 2021～2026 年五个演进阶段全景</a></li>
-<li><a href="#sec-1-3-2">1.3.2 六大架构范式（范式 A～F）的 I/O 契约与失效边界</a></li>
+<li><a href="#sec-1-3-2">1.3.2 六大架构范式（范式 A～F）的痛点演进链与 I/O 契约</a></li>
 <li><a href="#sec-1-4">1.4 实时性度量（RTF、TTFA、V2V）与“语音税”现象</a></li>
 <li><a href="#sec-1-4-1">1.4.1 帧移归一化 RTF、RTFx 与“窗长归一化陷阱”</a></li>
 <li><a href="#sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</a></li>
@@ -345,7 +479,7 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -378,9 +512,47 @@ window.MathJax = {
 <p>本章建立全书的四块基石：第一，按模态域与双工层级划清五类核心术语边界；第二，用可纸笔复算的算例看清音频到文本的速率鸿沟与上下文爆炸；第三，梳理 2021～2026 年演进脉络与六大架构范式（范式 A～F）；第四，严格定义帧移归一化 <code>RTF</code>、端到端 <code>V2V</code> 延迟，并拆解数据处理不等式与“语音税”现象。全章算例均对应纯 NumPy 核心 <a href="../codes/chapters/ch01/core/rate_mismatch.py">rate_mismatch.py</a> 与 12 道可复现练习 <a href="../codes/chapters/ch01/chapter01_experiments.py">chapter01_experiments.py</a>。</p>
 <hr />
 <h2 id="sec-1-1">1.1 五类核心概念的严格边界（ALM、SLM、SDM、OLM 与 Voice Agent）</h2>
-<p>文献和产品文档常将音频模型、语音模型、对话模型、全模态模型与语音智能体混用。为避免后续讨论张冠李戴，本节先按输入输出空间、时间同步层级和外部动作空间给出严格定义。</p>
+<p>文献和产品文档常将音频模型、语音模型、对话模型、全模态模型与语音智能体混用。急着背定义之前，先从<strong>一段具体的 3 秒钟真实语音</strong>切入——假设你在嘈杂咖啡馆里轻叹一口气，带着反讽语气说：“<em>行啊，那你可真棒——顺便帮我把明早去上海的航班改晚两小时。</em>”</p>
+<p>在 $16\ \mathrm{kHz}$ 采样率下，这 $3$ 秒声波是一串 <strong>$48{,}000$ 个连续实数点</strong>，里面同时紧紧打包了四层截然不同的信息：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（信息层次 / 直观例子（在这 3 秒声波里））"><table>
+<thead>
+<tr>
+<th scope="col">信息层次</th>
+<th scope="col">直观例子（在这 3 秒声波里）</th>
+<th scope="col">近似信息率</th>
+<th scope="col">仅靠纯文字转写能否保留？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 字面词义</strong></td>
+<td>“行啊……把明早去上海的航班改晚两小时”</td>
+<td>约 $40\ \mathrm{bps}$</td>
+<td>能保留（对应 $12\text{–}25$ 个汉字）</td>
+</tr>
+<tr>
+<td><strong>② 声调与韵律</strong></td>
+<td>故意拖长的重音、尾音下沉的反讽语气</td>
+<td>约 $50\text{–}100\ \mathrm{bps}$</td>
+<td><strong>丢失</strong>（字面像夸奖，语气实为吐槽）</td>
+</tr>
+<tr>
+<td><strong>③ 说话人副语言</strong></td>
+<td>叹气声、性别音色、焦急情绪与语速停顿</td>
+<td>约 $100\text{–}300\ \mathrm{bps}$</td>
+<td><strong>丢失</strong>（无法判断是谁说、急不急）</td>
+</tr>
+<tr>
+<td><strong>④ 声学环境线索</strong></td>
+<td>咖啡馆人声、杯碟碰撞或身后登机广播</td>
+<td>数百至数千 $\mathrm{bps}$</td>
+<td><strong>完全丢失</strong>（转写器直接过滤）</td>
+</tr>
+</tbody>
+</table></div>
+<p>正是因为不同应用需要读取的层数不同、交互方式不同（有的离线问答，有的边听边插话，有的还要调接口改签航班），学术界与工业界才自然分化出五类系统。下面按输入输出空间、时间同步层级和外部动作空间给出严格契约。</p>
 <h3 id="sec-1-1-1">1.1.1 模态域定义与五类模型的形式化契约</h3>
-<p>先约定全书沿用的六个信号与动作空间：</p>
+<p>先约定全书沿用的六个信号与动作空间（式中的星号 <code>*</code> 称为 Kleene 星号，简单理解就是“由词表拼出的任意有限长度文字序列”）：</p>
 <p id="eq-1-1" class="equation-anchor">$$\begin{aligned}
 \mathcal{T} &= \mathcal{V}_{\mathrm{text}}^{*}, \qquad
 \mathcal{S} \subset \mathbb{R}^{T_{\mathrm{wav}}}, \qquad
@@ -390,16 +562,16 @@ window.MathJax = {
 \mathcal{U}_{\mathrm{tool}} = \text{external tools and actions}.
 \end{aligned} \tag{1-1}$$</p>
 <p><a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 中，$\mathcal{T}$ 为文本词表上的离散序列；$\mathcal{S}$ 为人类口语波形，兼含词汇、音色与韵律；$\mathcal{A}$ 为广义声学波形，涵盖口语 $\mathcal{S}$、音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$；$\mathcal{I}$、$\mathcal{V}$ 为静态图像与带时间戳的视频流；$\mathcal{U}_{\mathrm{tool}}$ 为外部函数调用与状态读写动作。</p>
-<p>据此可将五类系统严格区分：</p>
+<p>据此可将五类系统严格区分（各具体模型的内部细节留待第 2～10 章主责章节逐一剖析）：</p>
 <ol>
-<li><strong>音频语言模型（ALM / LALM）</strong>：面向广义声学域 $\mathcal{A}$ 的理解或生成模型。理解型 LALM 签名为 $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，代表为 LTU、SALMONN、Qwen2-Audio、Audio Flamingo 3 与 DIFFA-2；通用生成型 ALM 签名为 $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM、MusicGen 与 Kimi-Audio。其声学范围严格宽于纯语音模型，多数理解型 LALM 以离线回合制运行。</li>
-<li><strong>语音语言模型（SLM / SpeechLM）</strong>：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。依 Arora 等人（<code>arXiv:2504.08528</code>）与 Cui 等人（<code>arXiv:2410.03751</code>）划分，SLM 含无文本纯语音模型 $\mathcal{S} \to \mathcal{S}$（如 GSLM、dGSLM）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（如 TWIST、Spirit-LM、GLM-4-Voice、Step-Audio 与 MiMo-Audio）。</li>
-<li><strong>口语对话模型（SDM）</strong>：面向实时多轮人机口语交互的 SLM 或全模态分支，显式建模轮次切换、停顿、回馈词与插话打断。<strong>半双工 SDM</strong> 轮流听说，代表如 LLaMA-Omni；<strong>全双工 SDM</strong> 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$，代表如 dGSLM、Moshi、SyncLLM、Freeze-Omni、MinMo 与 PersonaPlex（详见第 9 章）。</li>
-<li><strong>全模态语言模型（OLM / Omni-MLLM）</strong>：单一统一架构原生接收至少三种异构模态，如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$，并原生输出至少两种模态（典型为同步流式文本与语音）。代表体系包括 GPT-4o、Gemini Live、Qwen2.5/3/3.5-Omni、MiniCPM-o 2.6/4.5 与 Ming-Omni，其核心增量在于视觉感知与音画时间同步（详见第 4 章）。</li>
-<li><strong>语音智能体（Voice Agent）</strong>：系统级软件与模型闭环，而非单一权重 checkpoint。按 Negi 等人综述（<code>arXiv:2609.30798</code>），无论是外部编排的流式级联框架（LiveKit Agents、Pipecat），还是原生语音接口（OpenAI Live API、Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 10 章）。</li>
+<li><strong>音频语言模型（ALM / LALM）</strong>：面向广义声学域 $\mathcal{A}$ 的理解或生成模型。理解型 LALM 签名为 $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，代表如 SALMONN、Qwen2-Audio 与 Audio Flamingo 3；通用生成型 ALM 签名为 $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM 与 MusicGen。其声学范围严格宽于纯语音模型，多数理解型 LALM 以离线回合制运行。</li>
+<li><strong>语音语言模型（SLM / SpeechLM）</strong>：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。依 Arora 等人（<code>arXiv:2504.08528</code>）与 Cui 等人（<code>arXiv:2410.03751</code>）划分，SLM 含无文本纯语音模型 $\mathcal{S} \to \mathcal{S}$（如 GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（如 Spirit-LM、GLM-4-Voice 与 MiMo-Audio）。</li>
+<li><strong>口语对话模型（SDM）</strong>：面向实时多轮人机口语交互的 SLM 或全模态分支，显式建模轮次切换、停顿、回馈词与插话打断。<strong>半双工 SDM</strong> 轮流听说（如 LLaMA-Omni）；<strong>全双工 SDM</strong> 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（如 dGSLM、Moshi、Freeze-Omni 与 PersonaPlex，详见第 9 章）。</li>
+<li><strong>全模态语言模型（OLM / Omni-MLLM）</strong>：单一统一架构原生接收至少三种异构模态，如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$，并原生输出至少两种模态（典型为同步流式文本与语音）。代表体系包括 GPT-4o、Gemini Live、Qwen2.5/3/3.5-Omni 与 MiniCPM-o 4.5，其核心增量在于视觉感知与音画时间同步（详见第 4 章）。</li>
+<li><strong>语音智能体（Voice Agent）</strong>：系统级软件与模型闭环，而非单一权重 checkpoint。按 Negi 等人综述（<code>arXiv:2609.30798</code>），无论是外部编排的流式级联框架（LiveKit、Pipecat），还是原生语音接口（OpenAI / Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 10 章）。</li>
 </ol>
 <p>下表给出五类概念的形式化输入输出契约总览：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（类别 / 输入模态域）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（类别 / 输入模态域）"><table>
 <thead>
 <tr>
 <th scope="col">类别</th>
@@ -417,7 +589,7 @@ window.MathJax = {
 <td>$\mathcal{T}$ 或 $\mathcal{A} \cup \mathcal{T}$</td>
 <td>离线 / 回合制</td>
 <td>可选</td>
-<td>LTU、SALMONN、Qwen2-Audio、Audio Flamingo 3、DIFFA-2</td>
+<td>SALMONN、Qwen2-Audio、Audio Flamingo 3</td>
 </tr>
 <tr>
 <td><strong>SLM / SpeechLM</strong></td>
@@ -425,7 +597,7 @@ window.MathJax = {
 <td>$\mathcal{S}$ + $\mathcal{T}$</td>
 <td>离线 / 流式</td>
 <td>可选</td>
-<td>GSLM、AudioLM、TWIST、Spirit-LM、GLM-4-Voice、MiMo-Audio</td>
+<td>GSLM、AudioLM、Spirit-LM、GLM-4-Voice、MiMo-Audio</td>
 </tr>
 <tr>
 <td><strong>SDM（半双工）</strong></td>
@@ -433,7 +605,7 @@ window.MathJax = {
 <td>$\mathcal{S}$ + $\mathcal{T}$</td>
 <td>流式轮流听说</td>
 <td>可选</td>
-<td>LLaMA-Omni、LLaMA-Omni 2、Mini-Omni、GLM-4-Voice</td>
+<td>LLaMA-Omni、LLaMA-Omni 2、GLM-4-Voice</td>
 </tr>
 <tr>
 <td><strong>SDM（全双工）</strong></td>
@@ -441,7 +613,7 @@ window.MathJax = {
 <td>连续 $\mathcal{S}^{(\mathrm{sys})}(t)$ + $\mathcal{T}$</td>
 <td>同步双工 L0～L3</td>
 <td>可选</td>
-<td>dGSLM、Moshi、LSLM、SyncLLM、Freeze-Omni、PersonaPlex</td>
+<td>dGSLM、Moshi、SyncLLM、Freeze-Omni、PersonaPlex</td>
 </tr>
 <tr>
 <td><strong>OLM / Omni</strong></td>
@@ -449,7 +621,7 @@ window.MathJax = {
 <td>$\mathcal{T} \cup \mathcal{S}$ 或含图像</td>
 <td>回合制 / 全双工</td>
 <td>原生或接口</td>
-<td>GPT-4o、Gemini Live、Qwen2.5/3/3.5-Omni、MiniCPM-o 4.5</td>
+<td>GPT-4o、Gemini Live、Qwen3/3.5-Omni、MiniCPM-o 4.5</td>
 </tr>
 <tr>
 <td><strong>Voice Agent</strong></td>
@@ -457,21 +629,26 @@ window.MathJax = {
 <td>实时语音 + 工具调用</td>
 <td>含传输与回声消除</td>
 <td><strong>核心必需</strong></td>
-<td>LiveKit/Pipecat 级联、OpenAI/Gemini Live API、Gander</td>
+<td>LiveKit/Pipecat 级联、OpenAI/Gemini Live API</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-1-1-2">1.1.2 全双工架构的 L0～L3 层级与概念包含关系</h3>
 <p>针对全双工口语对话，Lu 等人（<code>arXiv:2606.19453</code>）按“空闲、倾听、发声、等待与并发状态机决策所在位置”将现有架构划分为 <strong>L0～L3 四级层级</strong>：</p>
 <ul>
-<li><strong>L0（外部模块控制）</strong>：由语言模型外部的语音活动检测（VAD）、端点检测器或编排脚本决定截断与播放，典型如级联管线与 FireRedChat、FlexDuo、X-Talk。其优点是热插拔灵活，缺点是声学阈值易把自然附和误判成打断。</li>
+<li><strong>L0（外部模块控制）</strong>：由语言模型外部的语音活动检测（VAD）、端点检测器或编排脚本决定截断与播放（如 LiveKit/Pipecat 级联管线）。优点是热插拔灵活，缺点是声学阈值易把自然附和误判成打断。</li>
 <li><strong>L1（隐状态旁路预测）</strong>：挂载轻量分类头读取主干每块隐状态，实时判定继续发声、让出话权或等待，代表为 Freeze-Omni 与 MinMo。</li>
-<li><strong>L2（token 级同步双流）</strong>：单一序列模型在固定帧时钟上同步追踪用户与系统双轨（并行双流或定长时间片交错），原生学会打断与回馈词，代表为 Moshi、LSLM、SyncLLM、OmniFlatten 与 MiniCPM-o 4.5。</li>
+<li><strong>L2（token 级同步双流）</strong>：单一序列模型在固定帧时钟上同步追踪用户与系统双轨——要么像 Moshi 那样双轨并行前进，要么采用<strong>时分复用（TDM）</strong>把同一时间轴切成短片段交替塞入用户与助手两路信号（如 MiniCPM-o 4.5），原生学会打断与回馈词。</li>
 <li><strong>L3（共享连续潜态）</strong>：用户流入音频与系统流出音频因果共同更新连续共享潜状态，无离散切片边界。按 <code>arXiv:2606.19453</code> 综述，L3 截至 2026 年中期仍属开放前沿，尚无量产落地系统。</li>
 </ul>
-<p>对照<a class="fig-ref" href="#fig-93">图 1-1</a> 可以一眼看清五类概念的集合包含关系与 L0～L3 控制层级位置：</p>
-<figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures/fig93_concept_five_model_boundaries.png" title="点击查看原尺寸图"><img alt="图1-1 五类模型概念边界与 L0～L3 全双工包含关系" src="../figures/fig93_concept_five_model_boundaries.png" /></a><figcaption>图1-1 五类模型概念边界与 L0～L3 全双工包含关系</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-93">图 1-1</a> 时聚焦三条边界：声学域上 $\mathcal{S} \subset \mathcal{A}$，故 SLM 是 ALM 的声学子域，而全双工 SDM 在时间并发上超越离线 ALM；模态上 OLM 在 ALM 上叠加视觉，结合流式双工即兼任 SDM；最外层 Voice Agent 同时囊括 L0 级联与 L1/L2 原生模型，关键标志是闭环连接外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与传输层。</p>
+<p>对照<a class="fig-ref" href="#fig-93">图 93</a> 可以一眼看清五类概念的集合包含关系与 L0～L3 控制层级位置：</p>
+<figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures/fig93_concept_five_model_boundaries.png" title="点击查看原尺寸图"><img alt="图93 五类模型概念边界与 L0～L3 全双工包含关系" src="../figures/fig93_concept_five_model_boundaries.png" /></a><figcaption>图93 五类模型概念边界与 L0～L3 全双工包含关系</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-93">图 93</a> 时，按三步把五大边界刻进脑海：</p>
+<ol>
+<li><strong>先看最外层红色虚线大框（⑤ Voice Agent）</strong>：虚线框代表系统级工程边界——无论内核用的是 L0 级联还是原生大模型，必须外接 WebRTC/回声消除、轮次打断、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与安全护栏才叫语音智能体。</li>
+<li><strong>再看左半幅三层嵌套盒</strong>：最内侧 <strong>② SLM</strong>（人类口语）经箭头演化出具备双流并发能力的 <strong>③ SDM</strong>，两者都被囊括在广义声学 <strong>① ALM</strong> 之内；而 <strong>④ OLM</strong> 在 ALM 上叠加图像与视频（$\mathcal{I}/\mathcal{V}$），原生同步输出文本与语音。</li>
+<li><strong>最后顺着右半幅自上而下看 L0 → L3</strong>：控制权一步步从模型外部脚本（L0）、隐态侧车分类头（L1）、固定时钟同步双流或 TDM（L2）下沉至尚在探索的连续共享潜态（L3）。</li>
+</ol>
 <blockquote>
 <p><strong>可证伪边界判据</strong>：若某系统仅输出文本且无外部工具闭环，即便支持复杂音乐与环境声推理，也属于 ALM 而非 SDM 或 Voice Agent；若某端到端模型在播放期间丢弃麦克风输入，则最多属于半双工 SDM，不满足 L0～L3 全双工定义。</p>
 </blockquote>
@@ -487,7 +664,9 @@ window.MathJax = {
 <p>据此，对角延迟模式或时间步并行架构的主干序列步数分别缩减为：</p>
 <p id="eq-1-3" class="equation-anchor">$$N_{\mathrm{delay}} = T_{\mathrm{aud}} + Q - 1, \qquad N_{\mathrm{par}} = T_{\mathrm{aud}}. \tag{1-3}$$</p>
 <p>退化极限自检：当单流表征 $Q = 1$ 时，<a class="eq-ref" href="#eq-1-2">式 (1-2)</a> 与<a class="eq-ref" href="#eq-1-3">式 (1-3)</a> 同时退化为 $N_{\mathrm{flat}} = N_{\mathrm{delay}} = N_{\mathrm{par}} = T_{\mathrm{aud}}$。</p>
-<p>取 <strong>60 秒（1 分钟）</strong> 与 <strong>600 秒（10 分钟）</strong> 语音，以自然口语 $f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$ 为统一参考基线，逐层手算单元数（与入门前哨图 0 及 <code>E01-02</code> 同口径）：</p>
+<p>先回到刚解剖过的那句 <strong>$3$ 秒钟改签语音</strong>，亲手算通“三个数量级速率鸿沟”的具体数字：在 $16\ \mathrm{kHz}$ 采样下，这 $3$ 秒包含 <strong>$48{,}000$ 个波形点</strong>；按 $10\ \mathrm{ms}$ 帧移压成 $100\ \mathrm{Hz}$ 对数梅尔谱，瞬间缩到 <strong>$300$ 帧</strong>。</p>
+<p>再经 $12.5\ \mathrm{Hz}$ 神经编解码器压缩，只剩 <strong>$\lfloor 12.5 \times 3 \rfloor = 37$ 步</strong>；而对应自然口语文本（约 $4\ \mathrm{tok/s}$）仅 <strong>$12$ 个 token</strong>！从 $16{,}000\ \mathrm{Hz} \to 12.5\ \mathrm{Hz} \to 4\ \mathrm{tok/s}$，每降一档都在为后续语言模型“瘦身”。</p>
+<p>现在把视角放大到真实通话时长——取 <strong>60 秒（1 分钟）</strong> 与 <strong>600 秒（10 分钟）</strong> 语音，以自然口语 $f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$ 为统一参考基线，逐层手算单元数（与导读图 0 及 <code>E01-02</code> 同口径）：</p>
 <ol>
 <li><strong>24 kHz 原始 PCM</strong>（$f_r = 24{,}000\ \mathrm{Hz}, Q = 1$）：60 秒含 $1{,}440{,}000$ 采样点，10 分钟达 $14{,}400{,}000$ 点，是同段文本的 <strong>$6{,}000\times$</strong>。</li>
 <li><strong>100 Hz Log-Mel 谱</strong>（10 ms 帧移，$Q = 1$）：60 秒为 $6{,}000$ 帧，10 分钟为 $60{,}000$ 帧，为文本的 <strong>$25\times$</strong>。</li>
@@ -497,7 +676,7 @@ window.MathJax = {
 <li><strong>12.5 Hz 单码本语音 token</strong>（GLM-4-Voice，$Q = 1$）：60 秒严格为 $750$ token，10 分钟为 $7{,}500$ token，稳定在文本的 $3.125\times$。</li>
 <li><strong>自然口语文本基线</strong>（$f_{\mathrm{txt}} = 4\ \mathrm{tok/s}$）：60 秒为 $240$ token，10 分钟为 $2{,}400$ token。</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（音频表征层级 / 帧率 （Hz））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（音频表征层级 / 帧率 （Hz））"><table>
 <thead>
 <tr>
 <th scope="col">音频表征层级</th>
@@ -567,9 +746,14 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>结合<a class="fig-ref" href="#fig-6">图 1-2</a> 可以直观感受这跨越近四个数量级的逐级压缩阶梯：</p>
-<figure id="fig-6" class="book-figure"><a class="figure-original" href="../figures/fig06_ch01_rate_mismatch_ladder.png" title="点击查看原尺寸图"><img alt="图1-2 音频到文本的模态速率鸿沟阶梯" src="../figures/fig06_ch01_rate_mismatch_ladder.png" /></a><figcaption>图1-2 音频到文本的模态速率鸿沟阶梯</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-6">图 1-2</a> 时关注两段关键落差：24 kHz 波形压至 100 Hz 梅尔谱消去 $240\times$ 冗余（第 2 章），再压至 12.5 Hz 编解码再降 $8\times$（第 3 章）；同时可见若把多码本 $Q = 8$ 粗暴展平，速率会瞬间反弹回高密度区。注：本节手算与练习取 $4.0\ \mathrm{tok/s}$ 口语文本作整数基线，<a class="fig-ref" href="#fig-6">图 1-2</a> 与<a class="fig-ref" href="#fig-7">图 1-3</a> 则按较慢自然语速 $3.5\ \mathrm{tok/s}$ 绘制（24 kHz PCM 对应 $6{,}857\times$，1 分钟 $210$ token）。</p>
+<p>结合<a class="fig-ref" href="#fig-6">图 6</a> 可以同时看清“速率阶梯有多陡”以及“帧率能不能无限往下压”两件事：</p>
+<figure id="fig-6" class="book-figure"><a class="figure-original" href="../figures/fig06_ch01_rate_mismatch_ladder.png" title="点击查看原尺寸图"><img alt="图6 九级音频到文本速率阶梯与帧率-单帧延迟双曲线制约" src="../figures/fig06_ch01_rate_mismatch_ladder.png" /></a><figcaption>图6 九级音频到文本速率阶梯与帧率-单帧延迟双曲线制约</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-6">图 6</a> 时，按三步把左图速率阶梯与右图延迟双曲线联动起来：</p>
+<ol>
+<li><strong>左图（a）九级对数速率阶梯（相差 $6{,}000\times$）</strong>：横轴为对数刻度，每一大格差 $10$ 倍。从顶端 $24\ \mathrm{kHz}$ 原始 PCM（<code>24000 /s</code>）到最底端自然口语文本（<code>4 /s</code>），横跨三个多数量级；特别留意第二根紫柱——一旦把 $75\ \mathrm{Hz}$ 8-RVQ EnCodec 粗暴展平，速率瞬间反弹到 <code>600 /s</code>，比 $100\ \mathrm{Hz}$ 梅尔谱还要长 $6\times$！</li>
+<li><strong>右图（b）帧率与单帧延迟的双曲线墙 $T_{\mathrm{frame}} = 1 / f_r$</strong>：为什么不干脆把帧率压到 $1\ \mathrm{Hz}$？因为单帧必须攒够 $1 / f_r$ 秒声音才能发车！压到 <code>U-Codec 5 Hz</code> 时，仅凑齐 $1$ 帧就要干等 $200\ \mathrm{ms}$，一头撞上红点线标出的<strong>人类自然对话停顿（$\approx 200\ \mathrm{ms}$）</strong>；<code>ZipCodec 6.25 Hz</code> 仍需 $160\ \mathrm{ms}$。</li>
+<li><strong>锁定绿色竖带 <code>10–15 Hz 流式甜点</code></strong>：以 <code>Mimi / Qwen3-Omni</code> 为代表的 <strong>$12.5\ \mathrm{Hz}$</strong> 恰好卡在双曲线拐点处——单帧缓冲仅 $80\ \mathrm{ms}$、序列仅约为文本的 $3.125\times$，兼顾了短序列与低延迟。</li>
+</ol>
 <h3 id="sec-1-2-2">1.2.2 离散码率公式与 1 分钟 / 10 分钟 / 1 小时序列展开</h3>
 <p>设离散编解码器帧率为 $f_r\ \mathrm{Hz}$，共 $Q$ 层码本，第 $q$ 层词表大小为 $V_q > 1$。其总码率（采用十进制 <code>bps</code> / <code>kbps</code>）与相对 $f_s\ \mathrm{Hz}$、$B_{\mathrm{bit}}$ 比特原始 PCM 的压缩倍数为：</p>
 <p id="eq-1-4" class="equation-anchor">$$R = f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \tag{1-4}$$</p>
@@ -584,7 +768,7 @@ window.MathJax = {
 <li><strong>Step-Audio 双流</strong>（<code>arXiv:2502.11946</code>）：16.7 Hz 语义流（$V = 1{,}024$，10 bit）与 25 Hz 声学流（$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。</li>
 </ul>
 <p>当音频拉长到 1 分钟、10 分钟与 1 小时，多码本展平会迅速冲破常见 $128\mathrm{k} = 131{,}072$ token 上下文上限（对应 <code>E01-03</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（编解码与排布方式 / 1 分钟（60 s））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（编解码与排布方式 / 1 分钟（60 s））"><table>
 <thead>
 <tr>
 <th scope="col">编解码与排布方式</th>
@@ -628,24 +812,29 @@ window.MathJax = {
 <p>仅靠把 75 Hz 展平改为 12.5 Hz 时间步并行，同等 128k 窗口可容纳音频时长就从 3.64 分钟跃升 48 倍至近 3 小时。</p>
 <h3 id="sec-1-2-3">1.2.3 二次注意力计算量与 KV 缓存显存缩放</h3>
 <blockquote>
-<p><strong><code>[前瞻预览]</code> 仅凭关卡 1A 乘法即可看懂的两条缩放律</strong>：第一，全局自注意力让序列中每两个位置两两比对，共产生 $N \times N = N^2$ 对运算，因此帧率减半可令计算量缩小 $4\times$。第二，流式生成时会把每个历史 token 的“键”与“值”两组定长向量存入显存，总容量仅是“token 数 $\times$ 单 token 字节数”的线性乘法；完整注意力矩阵、GQA 分组推导与显存带宽 Roofline 详见<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>、<a href="04_multistream-omni-architectures.html">第 4 章</a>与<a href="12_streaming-serving-edge.html#sec-12-1">第 12 章 §12.1</a>。</p>
+<p><strong><code>[前瞻预览]</code> 仅凭关卡 1A 乘法即可看懂的两条缩放律</strong>：第一，全局自注意力让 $N$ 个位置两两比对——先算 $N \times N$ 对长度 $d_{\mathrm{model}}$ 的点积（每对 $d$ 次乘加 $= 2 N^2 d$ FLOPs），再用权重把 $N$ 个长度 $d_{\mathrm{model}}$ 的值向量加权求和（又是 $2 N^2 d$ FLOPs），两步相加恰好得 <strong>$4 N^2 d_{\mathrm{model}}$ FLOPs</strong>，所以帧率减半计算量立缩 $4\times$。第二，流式生成时模型像做笔记一样，为每个历史步在每层显存里各贴<strong>两张定长便签纸</strong>（一张“键”向量、一张“值”向量），总容量就是“$2 \times$ 层数 $\times$ 并发路数 $\times$ 头数 $\times$ 步数 $\times$ 单头维 $\times$ 单数精度字节”的线性连乘！完整推导见<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>与<a href="12_streaming-serving-edge.html#sec-12-1">第 12 章 §12.1</a>。</p>
 </blockquote>
 <p>按上述黑盒缩放关系，单层核心浮点运算量（FLOPs，对应 $2 N^2 d_{\mathrm{model}}$ 次乘加 MACs）正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：</p>
 <p id="eq-1-6" class="equation-anchor">$$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$</p>
 <p>以 10 分钟音频和 $d_{\mathrm{model}} = 4{,}096$ 为例（对应 <code>E01-04</code>），100 Hz 梅尔谱的 60,000 帧产生 $3.6 \times 10^9$ 配对，单层注意力需 $58{,}982.4\ \mathrm{GFLOPs}$；压至 50 Hz 缩小 $4\times$，压至 12.5 Hz（7,500 步）严格缩小 <strong>$64\times$</strong> 至 $921.6\ \mathrm{GFLOPs}$；相较 4 tok/s 文本，100 Hz 梅尔谱的二次代价仍高出 <strong>$625\times$</strong>。</p>
-<p>同理，对于层数 $L$、batch size $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两份向量）：</p>
+<p>同理，对于层数 $L$、batch size $B$、键值头数 $H_{\mathrm{kv}}$、头维 $d_h$、每元素字节数 $b_{\mathrm{elem}}$ 的分组查询注意力（GQA）主干，流式历史 KV 缓存总字节数为（乘数 $2$ 来自键、值两张“便签纸”）：</p>
 <p id="eq-1-7" class="equation-anchor">$$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$</p>
-<p>严格按全书 <code>N7</code> 二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单 token 占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。</p>
-<p>代入<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 核验不同速率的显存压力（对应 <code>E01-06</code>）：</p>
+<p>严格按二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单 token 占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。</p>
+<p>代入<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 核验不同速率的显存压力（对应 <code>E01-06</code>，KV 显存直观曲线见<a href="00_math-foundations.html#sec-0-2-5">第 0 章图 4(b)</a>）：</p>
 <ul>
 <li><strong>4 tok/s 文本</strong>，10 分钟（2,400 token）：$\mathbf{300.0\ \mathrm{MiB}}$。</li>
 <li><strong>12.5 Hz 时间步</strong>，10 分钟（7,500 token）：$\mathbf{937.5\ \mathrm{MiB}}$；1 小时（45,000 token）：$\mathbf{5.49\ \mathrm{GiB}}$。</li>
 <li><strong>50 Hz SSL</strong>，10 分钟（30,000 token）：$\mathbf{3.66\ \mathrm{GiB}}$。</li>
 <li><strong>600 tok/s 展平 EnCodec</strong>，10 分钟（360,000 token）：$\mathbf{43.95\ \mathrm{GiB}}$，单 KV 缓存已击穿 24 GiB 单卡。在 24 GiB 纯 KV 预算下，600 tok/s 展平流仅撑 <strong>5.46 分钟</strong>，而 12.5 Hz 流可撑 <strong>262.14 分钟</strong>。</li>
 </ul>
-<p><a class="fig-ref" href="#fig-7">图 1-3</a> 直观展示多码本展开与 KV 缓存显存随音频时长的发散斜率：</p>
-<figure id="fig-7" class="book-figure"><a class="figure-original" href="../figures/fig07_ch01_context_token_explosion.png" title="点击查看原尺寸图"><img alt="图1-3 多码本展开、序列长度爆炸与 KV 缓存显存缩放" src="../figures/fig07_ch01_context_token_explosion.png" /></a><figcaption>图1-3 多码本展开、序列长度爆炸与 KV 缓存显存缩放</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-7">图 1-3</a> 时留意 128k 上下文与 24 GiB 显存两条警戒线：低帧率与非展平多流排布，是让长音频真正进入工程可用区的前提。</p>
+<p><a class="fig-ref" href="#fig-7">图 7</a> 把多码本展开引发的<strong>上下文窗口爆炸</strong>与<strong>二次注意力算力倍率</strong>并排量化出来：</p>
+<figure id="fig-7" class="book-figure"><a class="figure-original" href="../figures/fig07_ch01_context_token_explosion.png" title="点击查看原尺寸图"><img alt="图7 不同音频表示的上下文 token 爆炸曲线与二次注意力计算倍率" src="../figures/fig07_ch01_context_token_explosion.png" /></a><figcaption>图7 不同音频表示的上下文 token 爆炸曲线与二次注意力计算倍率</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-7">图 7</a> 时，按三步核对窗口与算力两堵硬墙：</p>
+<ol>
+<li><strong>左图（a）盯住 $10$ 分钟竖虚线与 $32\mathrm{k} / 128\mathrm{k}$ 两条水平警戒线</strong>：在 $10$ 分钟锚点上，红实线（<code>EnCodec 8-RVQ 展平 600 tok/s</code>）冲到 <strong>$36$ 万 token</strong>，不到 $4$ 分钟就早早击穿 <code>128k</code> 长窗上限；而深绿菱形线（<code>Qwen3 AuT / Mimi 12.5 tok/s</code>）仅占 <strong>$7{,}500$ 步</strong>，即便拉到 $60$ 分钟（$45{,}000$ 步）仍远在 <code>128k</code> 安全区内。</li>
+<li><strong>右图（b）看对数纵轴上的二次算力倍率柱状图</strong>：以人类口语文本（<code>4.0 Hz = 1.0×</code>）为基线，<code>ZipCodec (6.25 Hz)</code> 仅增至 <code>2.4×</code>，<code>AuT / Mimi (12.5 Hz)</code> 为 <code>9.8×</code>，<code>S3Tok (25 Hz)</code> 升至 <code>39.1×</code>，<code>Whisper (50 Hz)</code> 达 <code>156×</code>，而一旦展平 <code>EnCodec (600 Hz)</code>，自注意力算力暴涨整整 <strong><code>22,500×</code></strong>（恰好等于 $(600/4)^2$）！</li>
+<li><strong>带走架构铁律</strong>：帧率高 $10$ 倍不仅让窗口缩水 $10$ 倍，更会让标准自注意力算力暴涨 $100$ 倍——压低帧率且拒绝多码本展平，是长音频进入工程可用区的先决条件。</li>
+</ol>
 <blockquote>
 <p><strong>失效边界</strong>：<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 与<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 以全局稠密自注意力为前提；若主干采用滑动窗口、混合线性注意力（如 Qwen3.5-Omni）或固定查询跨注意力，长序列复杂度可降至线性，但前端仍须先把波形压至低帧率表征。</p>
 </blockquote>
@@ -654,7 +843,7 @@ window.MathJax = {
 <p>面对上述边界与速率矛盾，音频与全模态语言模型在 2021～2026 年迅速迭代。本节先以五阶段时间线定位演进脉络，再在统一黑盒 I/O 口径下拆解六大架构范式。</p>
 <h3 id="sec-1-3-1">1.3.1 2021～2026 年五个演进阶段全景</h3>
 <p>下表按时间顺序汇总五个阶段的里程碑工作与核心进展，具体内部结构统一留待各主责章节解剖：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（演进阶段 / 时间跨度）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（演进阶段 / 时间跨度）"><table>
 <thead>
 <tr>
 <th scope="col">演进阶段</th>
@@ -703,8 +892,17 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、Tokenizer 层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于<a href="03_neural-codecs-tokenizers.html">第 3～4 章</a>、<a href="13_evaluation-benchmarks-selection.html">第 13 章</a>与 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>。</p>
-<h3 id="sec-1-3-2">1.3.2 六大架构范式（范式 A～F）的 I/O 契约与失效边界</h3>
-<p>所有音频、语音与全模态模型均可归入以下六大黑盒范式之一，内部张量推导将在后续主责章节逐一展开。</p>
+<h3 id="sec-1-3-2">1.3.2 六大架构范式（范式 A～F）的痛点演进链与 I/O 契约</h3>
+<p>初学者看六大范式最怕像逛博物馆一样死记六个孤立展柜。其实，<strong>只要拿着开头那句“带着反讽叹气改签航班”的 3 秒语音一路闯关，六大范式恰好是被上一个范式的硬伤一步步逼出来的</strong>：</p>
+<ul>
+<li><strong>A（级联）</strong>最早跑通改签，却一头撞上两堵墙——等待超 $1$ 秒，且纯文本窄门把反讽叹气抹得一干二净；</li>
+<li>于是 <strong>B（连续编码器 + 适配器）</strong>撤掉转写窄门，直接让大模型听见语气与咖啡馆噪声——但 B 只能听懂并打字，<strong>不会开口说话</strong>；</li>
+<li>于是 <strong>C（单流离散自回归）</strong>把语音离散化后与文字交错排成一队（<code>T A A T A A</code>），用标准大模型直接开口说话——但单码本极低码率塞不下细腻音色与复杂背景音；</li>
+<li>于是 <strong>D（多流 / 深度子网）</strong>用 $8$ 层并行码本加轻量深度头把高保真与 $\approx 200\ \mathrm{ms}$ 全双工拉满——但刚性同步时钟逼着模型边算边说，复杂逻辑推理遭遇严重“语音税”；</li>
+<li>于是 <strong>E（Thinker–Talker 双脑）</strong>干脆拆成“冷静思考的脑（Thinker）”和“流式发声的嘴（Talker）”，兼得零语音税智力与亚 $250\ \mathrm{ms}$ 流式发声；</li>
+<li>最后 <strong>F（连续潜空间 / 扩散流）</strong>干脆彻底抛弃离散码本量化，在连续潜态或双向并行去噪空间追求极致无损音质与局部无缝编辑。</li>
+</ul>
+<p>沿着这条因果链，下面逐一核对六大范式的黑盒 I/O 契约与失效边界（内部张量推导留待各主责章节展开）：</p>
 <p><strong>范式 A：级联管线（ASR → 文本 LLM → TTS）与半级联变体</strong></p>
 <p>范式 A 在输入语音 $\mathbf{x}_{\mathrm{aud}}$ 与输出语音 $\mathbf{y}_{\mathrm{aud}}$ 之间插入输入转写 $\hat{\mathbf{w}}_{\mathrm{in}}$ 与回复文本 $\hat{\mathbf{w}}_{\mathrm{out}}$ 两道离散文本窄门，工程中做单点解码：</p>
 <p id="eq-1-8" class="equation-anchor">$$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathbf{w} \mid \mathbf{x}_{\mathrm{aud}}), \quad
@@ -744,10 +942,16 @@ window.MathJax = {
 <li><strong>契约与优势</strong>：连续路线免除量化失真并通过成块预测压缩步数；双向扩散天生具备左右双侧上下文视野，天然胜任语音局部无缝编辑与并行推理。</li>
 <li><strong>失效边界</strong>：整句非自回归与全局扩散往往需要预设总时长，开放式流式对话难度高于因果自回归，需借助分块流匹配或块扩散折中；多步去噪迭代也会抬高单块算力延迟。</li>
 </ul>
-<p><a class="fig-ref" href="#fig-94">图 1-4</a> 汇总了六大范式的黑盒信号拓扑与主责章节指针：</p>
-<figure id="fig-94" class="book-figure"><a class="figure-original" href="../figures/fig94_concept_six_paradigms_io.png" title="点击查看原尺寸图"><img alt="图1-4 六大架构范式（范式 A～F）黑盒 I/O 拓扑与速率契约" src="../figures/fig94_concept_six_paradigms_io.png" /></a><figcaption>图1-4 六大架构范式（范式 A～F）黑盒 I/O 拓扑与速率契约</figcaption></figure>
+<p><a class="fig-ref" href="#fig-94">图 94</a> 用六张彼此截然不同的真实信号拓扑图，把范式 A～F 的内部数据流一次摊开对比。首次见到的缩写可先作黑盒记号：<code>AuT</code> 与 <code>ViT</code> 分别指音频和视觉编码器，<code>VAE</code> 指连续压缩自编码器，<code>Code2Wav</code> 指流式声码器，内部结构见第 2～6 章：</p>
+<figure id="fig-94" class="book-figure"><a class="figure-original" href="../figures/fig94_concept_six_paradigms_io.png" title="点击查看原尺寸图"><img alt="图94 六大架构范式（范式 A～F）真实信号拓扑与速率契约对比" src="../figures/fig94_concept_six_paradigms_io.png" /></a><figcaption>图94 六大架构范式（范式 A～F）真实信号拓扑与速率契约对比</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-94">图 94</a> 时，按三步把上排三类与下排三类的结构分水岭看清楚：</p>
+<ol>
+<li><strong>上排（① A → ② B → ③ C）看“文本窄门如何被拆掉”</strong>：① A 中间有一道红色虚线文本漏斗，明确标出“断韵律”与“串行延迟累加”；② B 把 Mel 谱经 <code>AuT + 适配</code> 注入冻结 LLM，绕开了转写丢韵律但右侧止步于“仅文本”；③ C 把 VQ 音频 token 与 BPE 文本拼成单条 <code>T A A T A A</code> 交错序列送进因果 AR，实现极简架构原生发声。</li>
+<li><strong>下排（④ D → ⑤ E → ⑥ F）看“多流并发、双脑解耦与去量化”</strong>：④ D（Moshi 风格）用横向时间态 $h_1, h_2, h_3$ 搭配竖向 Depth 阶梯接力吐出 <code>Mimi 8-RVQ</code>，直接因果直解波形（首包 $\approx 200\ \mathrm{ms}$）；⑤ E（Qwen3-Omni 风格）让 <code>Thinker</code> 分出两条出口——上方虚线框直出文本守住“零语音税”，下方传隐状态 $h_i$ 给 <code>Talker → Code2Wav</code>（首包 $\approx 234\ \mathrm{ms}$）；⑥ F（VibeVoice 风格）跳过所有离散词表，直接把连续 VAE 潜变量 $z_0$ 并行去噪到 $z_1$ 再解码波形。</li>
+<li><strong>对照每张卡片底栏看权衡铁律</strong>：没有任何一种拓扑通吃所有维度——越靠近原生全双工与无量化保真，调度与训练防遗忘代价也随之攀升。</li>
+</ol>
 <p>下表给出六大范式的横向契约总对照（对应 <code>E01-07</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（对比维度 / 范式 A：级联）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（对比维度 / 范式 A：级联）"><table>
 <thead>
 <tr>
 <th scope="col">对比维度</th>
@@ -860,7 +1064,7 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 <p><strong>失效边界</strong>：任何仅报 $\mathrm{RTF} \lt  1$ 而未同步注明帧移口径、前瞻帧数 $N_{\mathrm{look}}$、硬件型号与并发路数的实时性声明，均不具备工程可复现性。</p>
 </blockquote>
 <h3 id="sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</h3>
-<p>Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对话的典型轮次停顿集中在约 <strong>$200\ \mathrm{ms}$</strong>。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身需超过 $600\ \mathrm{ms}$，因此人类之所以能接得这么快，靠的是边听边预测话轮终点并提前构思。</p>
+<p>Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对话的典型轮次停顿集中在约 <strong>$200\ \mathrm{ms}$</strong>。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身就需要超过 $600\ \mathrm{ms}$——为什么准备一个词要 $600\ \mathrm{ms}$，接话停顿却只有 $200\ \mathrm{ms}$？答案在于人脑在对方话音未落前约 $400\ \mathrm{ms}$ 就已经提前猜出句尾并悄悄起跑；而级联系统被迫等对方彻底闭嘴、再干等 $300\ \mathrm{ms}$ 静音确认后才开跑，从机制上就慢了一大拍。</p>
 <p>反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和（依次为语音活动与话轮终点检测 VAD/EOT、ASR、LLM、TTS 与网络传输）：</p>
 <p id="eq-1-12" class="equation-anchor">$$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$</p>
 <p>代入全书统一三档 V2V 延迟基线（与<a href="index.html">全书导读</a>、<code>E01-10</code> 及第 10 章 <code>E10-01</code> 逐位对齐）：</p>
@@ -873,7 +1077,43 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 <blockquote>
 <p><strong><code>[前瞻预览]</code> 仅凭关卡 1A 二元熵即可理解的信息守恒</strong>：<strong>数据处理不等式（DPI）</strong>讲的是一条直白规律——下游任何模型都不可能凭空找回上游已经扔掉的声学线索。本节只用关卡 1A 的离散熵 $H(Y)$ 与条件不确定度 $H(Y \mid \hat{W})$ 就能手算出精确比特损失，一般 KL 散度证明见<a href="21_appendix-advanced-math.html#sec-21-3">附录 C §21.3</a>。</p>
 </blockquote>
-<p>构造极小二元玩具例（<code>E01-11</code>）：设真实意图 $Y \in \{0, 1\}$ 由字面词极性 $W \in \{0, 1\}$ 与独立反讽韵律 $S \in \{0, 1\}$ 通过异或决定，即 $Y = W \oplus S$，并取 $P(W = 1) = 0.5$、反讽概率 $P(S = 1) = p_{\mathrm{irony}} = 0.25$。</p>
+<p>构造极小二元玩具例（<code>E01-11</code>）：设真实意图 $Y \in \{0, 1\}$ 由字面词极性 $W \in \{0, 1\}$ 与独立反讽韵律 $S \in \{0, 1\}$ 通过异或决定，即 $Y = W \oplus S$，并取 $P(W = 1) = 0.5$、反讽概率 $P(S = 1) = p_{\mathrm{irony}} = 0.25$。把抽象异或放进四句日常对话真值表，立刻秒懂：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（字面文本 / 声学反讽标志）"><table>
+<thead>
+<tr>
+<th scope="col">字面文本 $W$</th>
+<th scope="col">声学反讽标志 $S$</th>
+<th scope="col">真实意图 $Y = W \oplus S$</th>
+<th scope="col">日常对话举例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code>（正向词）</td>
+<td><code>0</code>（正常语气）</td>
+<td><strong><code>1</code>（真心夸奖）</strong></td>
+<td>“你可真棒！”（真诚明快）</td>
+</tr>
+<tr>
+<td><code>1</code>（正向词）</td>
+<td><code>1</code>（反讽拖腔）</td>
+<td><strong><code>0</code>（其实吐槽）</strong></td>
+<td>“行啊，那你可真棒——”（叹气反讽）</td>
+</tr>
+<tr>
+<td><code>0</code>（负向词）</td>
+<td><code>0</code>（正常语气）</td>
+<td><strong><code>0</code>（真心不满）</strong></td>
+<td>“这也太糟糕了。”（无奈抱怨）</td>
+</tr>
+<tr>
+<td><code>0</code>（负向词）</td>
+<td><code>1</code>（反讽调侃）</td>
+<td><strong><code>1</code>（反话表扬）</strong></td>
+<td>“你小子真‘坏’啊！”（笑着打趣）</td>
+</tr>
+</tbody>
+</table></div>
 <p>设完整语音观测为 $X = (W, A)$，声学信道 $A$ 以错误率 $\epsilon_a$ 反映 $S$；级联转写 $\hat{W}$ 以词错率 $\epsilon_w$ 反映 $W$ 并彻底丢弃 $A$。因 $Y \to X \to \hat{W}$ 构成串联处理链，离散互信息满足：</p>
 <p id="eq-1-13" class="equation-anchor">$$H(Y) = -\sum_{y} P(y)\log_2 P(y), \qquad
 I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
@@ -884,8 +1124,12 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <li>经 0% WER 纯文本瓶颈仅见 $\hat{W} = W$ 时，无论 $\hat{W}$ 取 0 或 1，真实意图都有 0.25 概率翻转，故 $H(Y \mid \hat{W}) = -(0.25\log_2 0.25 + 0.75\log_2 0.75) \approx \mathbf{0.811278\ \mathrm{bit}}$。</li>
 <li>于是 $I(Y; \hat{W}) = 1 - 0.811278 = \mathbf{0.188722\ \mathrm{bit}}$：即便转写零错误，纯文本窄门仍永久蒸发了 <strong>$81.13\%$</strong> 的意图信息，下游纯文本模型准确率封顶 $75\%$。</li>
 </ol>
-<p><strong>退化极限与噪声自检</strong>：无反讽时 $p_{\mathrm{irony}} = 0$，纯文本保留全部 $1.0\ \mathrm{bit}$，对应纯粹字面问答中级联无损的情形；当 $p_{\mathrm{irony}} = 0.5$ 时 $I(Y; \hat{W}) = \mathbf{0\ \mathrm{bit}}$，纯文本彻底失效。</p>
-<p>在现实噪声 $\epsilon_a = 0.10, \epsilon_w = 0.05$ 且 $p_{\mathrm{irony}} = 0.25$ 下，完整语音仍保留 $0.6010\ \mathrm{bit}$，显著高于纯文本的 $0.1515\ \mathrm{bit}$，不等式 $I(Y; \hat{W}) \le I(Y; X)$ 全域成立。</p>
+<p><strong>退化极限与有噪信道贝叶斯手算</strong>：无反讽时 $p_{\mathrm{irony}} = 0$，纯文本保留全部 $1.0\ \mathrm{bit}$，对应纯粹字面问答中级联无损的情形；当 $p_{\mathrm{irony}} = 0.5$ 时 $I(Y; \hat{W}) = \mathbf{0\ \mathrm{bit}}$，纯文本彻底失效。</p>
+<p>再代入现实噪声 $\epsilon_a = 0.10,\ \epsilon_w = 0.05$（$p_{\mathrm{irony}} = 0.25$）逐行手算检验：</p>
+<ul>
+<li><strong>纯文本端</strong>：词义与反讽两路独立翻转的合概率为 $0.25 \times 0.95 + 0.75 \times 0.05 = \mathbf{0.275}$，故 $I(Y; \hat{W}) = 1 - H_2(0.275) \approx \mathbf{0.1515\ \mathrm{bit}}$。</li>
+<li><strong>完整语音端</strong>：观测到声学反讽标志的边缘概率为 $P(A=1) = 0.25 \times 0.90 + 0.75 \times 0.10 = \mathbf{0.30}$、$P(A=0) = \mathbf{0.70}$；由贝叶斯公式得后验 $P(S=1 \mid A=1) = \frac{0.25 \times 0.90}{0.30} = \mathbf{0.75}$ 与 $P(S=1 \mid A=0) = \frac{0.25 \times 0.10}{0.70} = \frac{1}{28} \approx \mathbf{0.0357}$。加权条件熵 $H(S \mid A) = 0.30\,H_2(0.75) + 0.70\,H_2(1/28) \approx 0.2434 + 0.1556 = \mathbf{0.3990\ \mathrm{bit}}$，从而 $I(Y; X) = 1 - 0.3990 = \mathbf{0.6010\ \mathrm{bit}}$，依然高出纯文本近 $4\times$，不等式 $I(Y; \hat{W}) \le I(Y; X)$ 全域成立！</li>
+</ul>
 <h3 id="sec-1-4-4">1.4.4 “语音税”现象：为什么听清了字却变笨了？</h3>
 <p>既然原生语音模型绕过了文本窄门又显著降了延迟，为何大量严肃任务仍偏爱级联管线？核心障碍正是 2024～2026 年被系统揭示的<strong>“语音税”（Voice Tax）</strong>：同一道推理题，用清晰口语输入原生语音模型的得分常大幅低于等价文本输入，即使模型内部识别准确率近乎完美。</p>
 <p>设等价文本得分为 $A_{\mathrm{text}}$、语音原生得分为 $A_{\mathrm{voice}}$（百分制），定义绝对跌幅与相对语音税：</p>
@@ -895,12 +1139,17 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <ol>
 <li><strong>实证悬崖（VERA，<code>arXiv:2509.26542</code>）</strong>：跨 2,931 条语音原生推理任务，竞赛数学项的文本前沿模型达 <strong>$74.8\%$</strong>，对应语音原生模型骤降至 <strong>$6.1\%$</strong>——绝对跌幅 $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ 个百分点，智力保留率仅 <strong>$8.16\%$</strong>，相对语音税达 <strong>$91.84\%$</strong>；同时快速流式模型普遍卡在约 <strong>$10\%$</strong> 的低延迟平台期。</li>
 <li><strong>跨阶段量化（S2SBench，<code>arXiv:2505.14438</code>）</strong>：利用成对困惑度差值 $\Delta\mathrm{PPL}$ 量化语音与等价文本的知识退化，刻画多阶段微调的遗忘代价。</li>
-<li><strong>方向对齐但幅值分叉（<code>arXiv:2510.12116</code>）</strong>：探针证明问题不在前端“没听清”，而在中后层 Transformer——语音与文本隐状态虽在余弦方向接近，欧氏范数幅值却在深层显著偏离。</li>
-<li><strong>几何对齐不等价于功能等价（Hsu 等人，<code>arXiv:2603.01502</code>）</strong>：即便跨模态表征在中心核对齐（CKA）上高度一致，末层输出逻辑值的答案间隔仍会坍缩，决策边界并不等价。</li>
+<li><strong>方向对齐但幅值分叉（<code>arXiv:2510.12116</code>）与几何对齐不等价（Hsu 等人，<code>arXiv:2603.01502</code>）</strong>：探针证明问题不在前端“没听清”，而在深层表示——语音与文本隐状态虽在余弦方向与几何相似度上高度贴近，但欧氏范数幅值与末层 logits 答案间隔却显著坍缩。用一组<strong>二维 Softmax 玩具数字</strong>秒懂这一机理：设正确项权重为 $[1, 0]$，文本隐向量为 $[10, 0]$，语音隐向量方向完全一致但长度缩为 $[1, 0]$——两者余弦相似度高达 <strong><code>1.00</code></strong>，看似完美对齐！可送进 Softmax 一算，文本输出 $\frac{e^{10}}{e^{10}+1} = \mathbf{99.995\%}$ 笃定答对，语音却只给 $\frac{e^1}{e^1+1} = \mathbf{73.1\%}$ 摇摆猜测；连续走完 $5$ 步数学推理，连乘正确率 $0.731^5 \approx \mathbf{20.9\%}$ 直接雪崩！</li>
+<li><strong>双层落差实证（Big-Bench Audio &amp; <code>arXiv:2512.23808</code>）</strong>：语音税不只发生在“听语音输入”（纯文本 → 语音入文字出 S2T），还会继续叠加在“开口说语音输出”（S2T → 语音入语音出 S2S）。例如 2024 基线 GPT-4o 在 Big-Bench Audio 上从纯文本 <strong>$92.0\%$</strong> 跌至语音 <strong>$66.0\%$</strong>（<strong>$-26.0\ \mathrm{pp}$</strong>）；而在同一评测框架下，即便是前沿开源 7B 模型从 S2T 切到 S2S 仍会再掉 $0.6\text{–}12.7\ \mathrm{pp}$。</li>
 </ol>
-<p><a class="fig-ref" href="#fig-8">图 1-5</a> 将数据处理不等式的纯文本信息损失与 VERA 语音税断崖并置对照：</p>
-<figure id="fig-8" class="book-figure"><a class="figure-original" href="../figures/fig08_ch01_voice_tax_gap.png" title="点击查看原尺寸图"><img alt="图1-5 语音税跨模态智力落差、低延迟平台与信息瓶颈对照" src="../figures/fig08_ch01_voice_tax_gap.png" /></a><figcaption>图1-5 语音税跨模态智力落差、低延迟平台与信息瓶颈对照</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-8">图 1-5</a> 时留意左右镜像张力：全靠纯文本中转会在反讽和副语言上遭遇 81.13% 的硬信息蒸发，而直接端到端语音推理又会在复杂逻辑上遭遇 68.7 个百分点的语音税。</p>
+<p><a class="fig-ref" href="#fig-8">图 8</a> 左右并排把“纯文本 vs. 原生语音”与“听语音答文字（S2T）vs. 听语音答语音（S2S）”两层语音税完整量化出来：</p>
+<figure id="fig-8" class="book-figure"><a class="figure-original" href="../figures/fig08_ch01_voice_tax_gap.png" title="点击查看原尺寸图"><img alt="图8 VERA 与 Big-Bench Audio 经典语音税落差及同框架 S2T vs. S2S 语音输出损耗" src="../figures/fig08_ch01_voice_tax_gap.png" /></a><figcaption>图8 VERA 与 Big-Bench Audio 经典语音税落差及同框架 S2T vs. S2S 语音输出损耗</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-8">图 8</a> 时，按三步看清两层语音税如何联手拉低复杂推理成绩：</p>
+<ol>
+<li><strong>左图（a）看两组经典纯文本 vs. 语音断崖</strong>：左侧 <strong>VERA 竞赛数学</strong>从蓝柱 $74.8\%$ 暴跌至红斜纹柱 $6.1\%$（<strong>$-68.7\ \mathrm{pp}$</strong>），左侧金色点线同时标出 <strong>VERA 低延迟流式基线（$\approx 10\%$）</strong>；右侧 <strong>Big-Bench Audio GPT-4o（2024 基线）</strong>从 $92.0\%$ 跌至 $66.0\%$（<strong>$-26.0\ \mathrm{pp}$</strong>），可见即便通用大模型也难逃跨模态折损。</li>
+<li><strong>右图（b）剥离第二层“开口发声税”（S2T → S2S）</strong>：在同评测框架的 Big-Bench Audio 上，同一模型只把输出从文字（绿柱）切换为语音（棕斜纹柱），<code>MiMo-Audio 7B</code> 从 <code>72.9%</code> 掉至 <code>60.2%</code>（<code>-12.7 pp</code>），<code>Kimi-Audio 7B</code> 掉 <code>-8.4 pp</code>，<code>Step-Audio 2-mini-7B</code> 掉 <code>-3.4 pp</code>，<code>Gemini 2.5 Flash</code> 掉 <code>-3.0 pp</code>，而采用 Thinker–Talker 解耦架构的 <code>Qwen2.5 Omni-7B</code>（<code>54.2% → 53.6%</code>）仅微跌 <strong><code>-0.6 pp</code></strong>！</li>
+<li><strong>对照 §1.4.3 与<a class="fig-ref" href="#fig-8">图 8</a> 把握全书张力</strong>：纯文本级联会因 DPI 在反讽副语言上蒸发 $81.13\%$ 信息，而原生端到端发声又会在深层推理上付出 $26\text{–}69\ \mathrm{pp}$ 语音税——化解这一两难正是第 4、7、10a、11 章的核心主线。</li>
+</ol>
 <p>工程界据此演化出四条核心缓解路线：Thinker–Talker 解耦或冻结主干（Qwen3-Omni、Freeze-Omni），内心独白与文本交错脚手架（Moshi、GLM-4-Voice），表征与行为联合强化学习——如 TARS（<code>arXiv:2601.05543</code>）、R1-AQA 与 Audio-Reasoner（见第 7、11 章），以及快慢双速异步思考（快通道先自然应答、慢通道后台推理，见第 10 章）。</p>
 <blockquote>
 <p><strong>失效边界</strong>：语音税主要暴露于多步符号计算与严格约束推理；在情感共鸣、声学环境感知与日常口语闲聊场景中，原生语音模型在自然度与副语言理解上反而显著优于纯文本级联。基准分完整八要素口径与四条音频评测红线统一归口第 13 章。</p>
@@ -910,7 +1159,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <h3 id="sec-1-5-1">1.5.1 核心要点回顾与初步选型直觉</h3>
 <p>全章凝练为四个可检验的定量锚点：第一，以<a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 的模态域与 L0～L3 控制层级划清 ALM、SLM、SDM、OLM 与 Voice Agent；第二，24 kHz PCM 相对 4 tok/s 口语高出 6,000 倍，压低帧率至 12.5 Hz 且避免多码本展平是遏制 $O(N^2)$ 算力与 KV 缓存爆炸的关键；第三，范式 A～F 各有不可兼得的延迟、保真与智力边界；第四，<code>RTF</code> 必按帧移 $T_{\mathrm{hop}}$ 归一化并区分前瞻帧数，且架构设计须直面数据处理不等式与语音税的双重夹击。</p>
 <p>在进入第 13 章完整选型树前，可先按下表建立直觉映射：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（典型业务场景 / 首选架构范式）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（典型业务场景 / 首选架构范式）"><table>
 <thead>
 <tr>
 <th scope="col">典型业务场景</th>
@@ -953,41 +1202,59 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>全书 25 章与实战路标</strong>：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、<strong><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章（数据工程、去重防污染与四模态预训练）</a></strong>、<a href="11_sft-preference-and-audio-rl.html">第 11 章（多模态 SFT、偏好优化与音频 RL）</a>及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a>与 <a href="../codes/chapters/ch00/SOURCES.lock.json">247 仓开源锁表</a>。</p>
+<p><strong>全书 25 章与实战路标</strong>：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、<strong><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章（数据工程、去重防污染与四模态预训练）</a></strong>、<a href="11_sft-preference-and-audio-rl.html">第 11 章（多模态 SFT、偏好优化与音频 RL）</a>及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a>与<a href="../codes/chapters/ch00/upstream/README.md">开源仓库索引</a>。</p>
 </blockquote>
 <h3 id="sec-1-5-2">1.5.2 12 道零 GPU 练习与完整详解（E01-01 ～ E01-12）</h3>
-<p>全部 12 道练习均先手算再与下列确定性命令交叉核验：</p>
+<p>全部 12 道练习均先纸笔手算，再与下列零 GPU 确定性命令交叉核验：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments
 </code></pre>
-<p>以下 $12$ 道练习按学习梯度分为两层，方便按需选做并对照正文公式逐项推导：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（练习层级 / 涵盖题号）"><table>
+<p>下表在严格保留 <code>E01-01</code> ～ <code>E01-12</code> 原有编号与锚点的前提下，按 <strong>4 阶（T1–T4）渐进路线</strong>组织全章练习；每道题的思路提示与参考答案默认折叠防剧透，建议先独立试算再展开核对：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（阶梯 / 推荐题号）"><table>
 <thead>
 <tr>
-<th scope="col">练习层级</th>
-<th scope="col">涵盖题号</th>
-<th scope="col">核心训练主题</th>
-<th scope="col">对应正文</th>
+<th scope="col">阶梯</th>
+<th scope="col">推荐题号</th>
+<th scope="col">训练目标与难度</th>
+<th scope="col">覆盖核心主题</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>基础与核心练习</strong></td>
-<td><a href="#e01-01">E01-01</a>～<a href="#e01-07">E01-07</a></td>
-<td>五类系统边界、模态速率阶梯、多码本展开、二次注意力、码率与 KV 显存、六大范式预算</td>
-<td>§1.1～§1.3</td>
+<td><strong>T1 · 概念边界与量级热身</strong></td>
+<td><a href="#e01-01">E01-01</a>、<a href="#e01-02">E01-02</a>、<a href="#e01-05">E01-05</a></td>
+<td>建立系统边界与速率/码率量纲直觉</td>
+<td>五类模型契约、$6{,}000\times$ 速率阶梯、六大编解码器码率与压缩比</td>
 </tr>
 <tr>
-<td><strong>★ 进阶与前沿延伸练习</strong></td>
-<td><a href="#e01-08">E01-08</a>～<a href="#e01-12">E01-12</a></td>
-<td>帧移 RTF 窗长陷阱、严格因果与前瞻 TTFA、级联 vs. 原生 V2V、DPI 瓶颈与语音税选型</td>
-<td>§1.4～§1.5</td>
+<td><strong>T2 · 序列窗口与显存算力手算</strong></td>
+<td><a href="#e01-03">E01-03</a>、<a href="#e01-04">E01-04</a>、<a href="#e01-06">E01-06</a></td>
+<td>量化 128k 窗口、$O(N^2)$ 与 24 GiB 墙</td>
+<td>多码本展平 vs. 延迟时长上限、二次注意力缩减、GQA KV 显存续航</td>
+</tr>
+<tr>
+<td><strong>T3 · 实时性陷阱与延迟拆解</strong></td>
+<td><a href="#e01-07">E01-07</a>、<a href="#e01-08">E01-08</a>、<a href="#e01-09">E01-09</a>、<a href="#e01-10">E01-10</a></td>
+<td>吃透流式工程实时性与延迟预算</td>
+<td>六范式步数与 TTFA、帧移 RTF 窗长陷阱、严格因果 vs. 前瞻、V2V 敏感度</td>
+</tr>
+<tr>
+<td><strong>T4 · 信息瓶颈、语音税与选型</strong></td>
+<td><a href="#e01-11">E01-11</a>、<a href="#e01-12">E01-12</a></td>
+<td>综合权衡保真、延迟与推理智力</td>
+<td>DPI 反讽信息蒸发（无噪/有噪 Bayes）、VERA 语音税量化与业务选型</td>
 </tr>
 </tbody>
 </table></div>
 <p><a id="e01-01"></a></p>
 <h4 id="e01-01-heading">E01-01：五类语音与全模态系统的严格边界判定</h4>
 <p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-1-1">式 (1-1)</a>的输入输出集合契约与 L0～L3 双工等级，判定以下五套系统的规范归属：（1）输入环境声与文本、离线输出文本的问答系统；（2）输入纯人类口语波形、离线输出纯口语波形的续写模型；（3）接收连续双向口语流、单模型按固定帧时钟同步追踪双轨并同时输出文本与语音的对话系统；（4）接收文本、音频、图像与视频四模态、同步输出文本与语音并配备 L1 双工头的模型；（5）在双向语音通路外挂 L0 外部 VAD 与航班改签 API 回调的闭环服务。</p>
-<p><strong>参考答案</strong>：逐项对照<a class="eq-ref" href="#eq-1-1">式 (1-1)</a>与 §1.1 分类判据：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>依次核对三把尺子：① 声学域是否超越口语 $\mathcal{S}$ 含环境声/音乐 $\mathcal{A}$；② 是否含视觉 $\mathcal{I}/\mathcal{V}$ 或同步双流时钟；③ 是否闭环接入外部工具 $\mathcal{U}_{\mathrm{tool}}$。常见误区是把任何能对话的模型都统称 Voice Agent，忽略了外部工具与传输闭环才是系统级智能体的分水岭。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>逐项对照<a class="eq-ref" href="#eq-1-1">式 (1-1)</a>与 §1.1 分类判据：</p>
 <ul>
 <li><strong>（1）环境声+文本离线问答</strong>：输入含广义非语音音频 $\mathcal{A}$ 且无双向语音流与视觉模态，离线仅输出文本 $\mathcal{T}$，归属 <strong>ALM</strong>。</li>
 <li><strong>（2）纯口语波形续写</strong>：输入与输出均限定在纯人类口语域 $\mathcal{S} \to \mathcal{S}$ 且为离线非双工生成，归属 <strong>SLM</strong>。</li>
@@ -996,118 +1263,196 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <li><strong>（5）带航班改签回调的语音闭环</strong>：接入外部可观测工具集合 $\mathcal{U}_{\mathrm{tool}}$ 并执行业务状态变更，归属系统级 <strong>Voice Agent</strong>。</li>
 </ul>
 <p><strong>物理启示</strong>：系统命名取决于输入输出模态域、双工时钟耦合深度与外部工具闭环三项契约，不能仅凭是否包含语音输入一概而论。</p>
+</details>
 <p><a id="e01-02"></a></p>
 <h4 id="e01-02-heading">E01-02：音频到文本的模态速率阶梯（60 秒与 10 分钟）</h4>
 <p><strong>题目</strong>：以自然口语文本速率 $4\ \mathrm{tok/s}$ 为基准，按<a class="eq-ref" href="#eq-1-2">式 (1-2)</a>计算时长 $D = 60\ \mathrm{s}$ 与 $D = 600\ \mathrm{s}$（10 分钟）音频在六种表征下的单元总数：$24\ \mathrm{kHz}$ 原始 PCM、$100\ \mathrm{Hz}$ 对数梅尔谱、$50\ \mathrm{Hz}$ 自监督特征、$75\ \mathrm{Hz} \times 8$ 码本展平 EnCodec、$12.5\ \mathrm{Hz} \times 8$ 码本 Mimi（区分时间步与展平总量）以及文本 token。最后计算 $24\ \mathrm{kHz}$ PCM、展平 EnCodec 与 Mimi 时间步相对文本的倍率。</p>
-<p><strong>参考答案</strong>：将帧率 $f_r$、时长 $D$ 与码本数 $Q$ 代入 $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ 与 $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>先算出 $60\ \mathrm{s}$ 各层数值，$600\ \mathrm{s}$ 直接整体乘 $10$ 即可；算相对文本倍率只需比较<strong>每秒速率</strong> $f_r \cdot Q / 4$（与时长 $D$ 无关）。常见误区是把 Mimi 的时间步（$12.5\ \mathrm{Hz}$）与展平总 token 数（$12.5 \times 8 = 100\ \mathrm{tok/s}$）混在一起。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>将帧率 $f_r$、时长 $D$ 与码本数 $Q$ 代入 $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ 与 $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$：</p>
 <ul>
 <li><strong>$60\ \mathrm{s}$ 音频单元数</strong>：$24\ \mathrm{kHz}$ PCM 为 $24{,}000 \times 60 = 1{,}440{,}000$ 采样点；$100\ \mathrm{Hz}$ 梅尔谱为 $6{,}000$ 帧；$50\ \mathrm{Hz}$ SSL 为 $3{,}000$ 帧；EnCodec 展平为 $75 \times 60 \times 8 = 36{,}000$ token；Mimi 时间步为 $12.5 \times 60 = 750$ 步（8 码本展平为 $6{,}000$ token）；自然文本仅 $4 \times 60 = 240$ token。</li>
 <li><strong>$600\ \mathrm{s}$ 音频单元数</strong>：所有结果严格放大 $10$ 倍，依次为 PCM $14{,}400{,}000$ 采样点、梅尔谱 $60{,}000$ 帧、SSL $30{,}000$ 帧、展平 EnCodec $360{,}000$ token、Mimi 时间步 $7{,}500$ 步（展平 $60{,}000$ token）以及文本 $2{,}400$ token。</li>
 <li><strong>相对文本的速率倍率</strong>：$24\ \mathrm{kHz}$ PCM 为 $1{,}440{,}000 / 240 = 6{,}000.0\times$，展平 EnCodec 为 $36{,}000 / 240 = 150.0\times$，而 Mimi 主干时间步已压缩至 $750 / 240 = 3.125\times$。</li>
 </ul>
 <p><strong>物理启示</strong>：音频与文本之间横亘近四个数量级的采样速率鸿沟，将主干帧率压至 $12.5\ \mathrm{Hz}$ 是把语音纳入文本大模型上下文窗口的前提。</p>
+</details>
 <p><a id="e01-03"></a></p>
 <h4 id="e01-03-heading">E01-03：多码本序列展开与 128k 上下文临界时长</h4>
 <p><strong>题目</strong>：考虑 EnCodec（$f_r = 75\ \mathrm{Hz}$，$Q = 8$）与 Mimi（$f_r = 12.5\ \mathrm{Hz}$，$Q = 8$）两种 8 码本编解码器。按<a class="eq-ref" href="#eq-1-2">式 (1-2)</a>与<a class="eq-ref" href="#eq-1-3">式 (1-3)</a>，分别计算 $60\ \mathrm{s}$、$600\ \mathrm{s}$ 与 $3{,}600\ \mathrm{s}$（1 小时）下 EnCodec 的展平长度与延迟排布步数，以及 Mimi 的展平长度与并行时间步数。在 $128\mathrm{k}$（$131{,}072$ token）上下文窗口上限内，求展平 EnCodec 与时间步 Mimi 各自可容纳的最长连续音频分钟数。</p>
-<p><strong>参考答案</strong>：对三种时长 $D \in \{60, 600, 3600\}\ \mathrm{s}$ 分别代入展平公式 $N_{\mathrm{flat}} = f_r D Q$、延迟公式 $N_{\mathrm{delay}} = f_r D + Q - 1$ 与并行时间步公式 $N_{\mathrm{par}} = f_r D$：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>牢记三条式子：展平是乘以 $Q$，延迟是加上 $Q - 1$（这里加 $7$），时间步并行是直接取 $f_r D$。算临界时长时别把 $128\mathrm{k}$ 当作十进制 $128{,}000$——在上下文窗口里 $128\mathrm{k} = 128 \times 1{,}024 = 131{,}072$。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>对三种时长 $D \in \{60, 600, 3600\}\ \mathrm{s}$ 分别代入展平公式 $N_{\mathrm{flat}} = f_r D Q$、延迟公式 $N_{\mathrm{delay}} = f_r D + Q - 1$ 与并行时间步公式 $N_{\mathrm{par}} = f_r D$：</p>
 <ul>
 <li><strong>EnCodec（$75\ \mathrm{Hz}, Q = 8$）</strong>：展平长度依次为 $36{,}000$、$360{,}000$ 与 $2{,}160{,}000$ token；MusicGen 式延迟步数（$75D + 7$）依次为 $4{,}507$、$45{,}007$ 与 $270{,}007$ 步。</li>
 <li><strong>Mimi（$12.5\ \mathrm{Hz}, Q = 8$）</strong>：展平长度依次为 $6{,}000$、$60{,}000$ 与 $360{,}000$ token；并行/深度时间步数依次为 $750$、$7{,}500$ 与 $45{,}000$ 步。</li>
 <li><strong>128k 上下文临界时长</strong>：展平 EnCodec 每秒消耗 $75 \times 8 = 600$ token，最长仅能容纳 $131{,}072 / (600 \times 60) \approx 3.6409$ 分钟；而时间步 Mimi 每秒仅占 $12.5$ 步，可容纳 $131{,}072 / (12.5 \times 60) \approx 174.7627$ 分钟（约 $2.91$ 小时）。</li>
 </ul>
 <p><strong>失效边界</strong>：若将高帧率多码本直接一维展平输入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。</p>
+</details>
 <p><a id="e01-04"></a></p>
 <h4 id="e01-04-heading">E01-04：二次自注意力算力爆炸与帧率平方缩减</h4>
-<p><strong>题目</strong>：设输入为 $10$ 分钟（$D = 600\ \mathrm{s}$）音频，Transformer 主干隐藏维 $d_{\mathrm{model}} = 4{,}096$。分别计算 $100\ \mathrm{Hz}$ 梅尔谱、$50\ \mathrm{Hz}$ SSL、$12.5\ \mathrm{Hz}$ Mimi 与 $4\ \mathrm{tok/s}$ 文本的序列长度 $N$、注意力配对数 $N^2$ 与单层核心矩阵乘计算量 $4 N^2 d_{\mathrm{model}}$（以 $\mathrm{GFLOPs}$ 计），并依据<a class="eq-ref" href="#eq-1-6">式 (1-6)</a>验证从 $100\ \mathrm{Hz}$ 降频至其余三种速率的平方缩减倍率。</p>
-<p><strong>参考答案</strong>：先计算各速率在 $600\ \mathrm{s}$ 下的长度 $N = f_r D$，再代入 $N^2$ 与 $4 N^2 d_{\mathrm{model}} / 10^9$：</p>
+<p><strong>题目</strong>：设输入为 $10$ 分钟（$D = 600\ \mathrm{s}$）音频，Transformer 主干隐藏维 $d_{\mathrm{model}} = 4{,}096$。分别计算 $100\ \mathrm{Hz}$ 梅尔谱、$50\ \mathrm{Hz}$ SSL、$12.5\ \mathrm{Hz}$ Mimi 与 $4\ \mathrm{tok/s}$ 文本的序列长度 $N$、注意力配对数 $N^2$ 与单层核心计算量 $4 N^2 d_{\mathrm{model}}$（以 $\mathrm{GFLOPs}$ 计，按 $10^9$ 换算），并按<a class="eq-ref" href="#eq-1-6">式 (1-6)</a>验证从 $100\ \mathrm{Hz}$ 降频的平方缩减倍率。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>先按 $N = 600 f_r$ 求出四个序列长度，算缩减比直接用 $(f_{r,1}/f_{r,2})^2$ 即可交叉验算。注意单层核心计算量里有两个 $2 N^2 d_{\mathrm{model}}$（一次打分、一次加权求和），合计系数是 <strong><code>4</code></strong> 而不是 <code>2</code>！</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>先计算各速率在 $600\ \mathrm{s}$ 下的长度 $N = f_r D$，再代入 $N^2$ 与 $4 N^2 d_{\mathrm{model}} / 10^9$：</p>
 <ul>
 <li><strong>$100\ \mathrm{Hz}$ 梅尔谱</strong>：$N = 60{,}000$，注意力配对数 $N^2 = 3.6 \times 10^9$，单层计算量 $4 \times 3.6 \times 10^9 \times 4{,}096 / 10^9 = 58{,}982.4\ \mathrm{GFLOPs}$。</li>
 <li><strong>$50\ \mathrm{Hz}$ SSL 与 $12.5\ \mathrm{Hz}$ Mimi</strong>：$50\ \mathrm{Hz}$ 对应 $N = 30{,}000$、$N^2 = 9.0 \times 10^8$（单层 $14{,}745.6\ \mathrm{GFLOPs}$）；$12.5\ \mathrm{Hz}$ 对应 $N = 7{,}500$、$N^2 = 5.625 \times 10^7$，单层骤降至 $4 \times 5.625 \times 10^7 \times 4{,}096 / 10^9 = 921.6\ \mathrm{GFLOPs}$。</li>
 <li><strong>$4\ \mathrm{tok/s}$ 文本与平方缩减比</strong>：文本仅 $N = 2{,}400$、$N^2 = 5.76 \times 10^6$（单层 $94.37\ \mathrm{GFLOPs}$）。由<a class="eq-ref" href="#eq-1-6">式 (1-6)</a>，从 $100\ \mathrm{Hz}$ 降至 $50\ \mathrm{Hz}$、$12.5\ \mathrm{Hz}$ 与 $4\ \mathrm{tok/s}$ 的注意力算力缩减比依次为 $(100/50)^2 = 4.0\times$、$(100/12.5)^2 = 64.0\times$ 与 $(100/4)^2 = 625.0\times$。</li>
 </ul>
 <p><strong>物理启示</strong>：在标准全局自注意力下，时间帧率每砍半一次即可节省 $4\times$ Prefill 计算量，这正是现代全模态编码器将帧率统一压向 $12.5\ \mathrm{Hz}$ 的核心驱动力。</p>
+</details>
 <p><a id="e01-05"></a></p>
 <h4 id="e01-05-heading">E01-05：编解码器精确比特率与原始 PCM 压缩比</h4>
 <p><strong>题目</strong>：利用<a class="eq-ref" href="#eq-1-4">式 (1-4)</a>十进制比特率公式与<a class="eq-ref" href="#eq-1-5">式 (1-5)</a>压缩比，手算以下系统的码率（$\mathrm{bps}$）：GLM-4-Voice（$12.5\ \mathrm{Hz}, V = 16{,}384$）、Single-Codec（$23.4375\ \mathrm{Hz}, V = 8{,}192$）、NeuCodec（$50\ \mathrm{Hz}, V = 65{,}536$）、Mimi（$12.5\ \mathrm{Hz}, 8 \times 2{,}048$）与 EnCodec（$75\ \mathrm{Hz}, 8 \times 1{,}024$）。</p>
 <p>再加入 Step-Audio 双流：一路为 $16.7\ \mathrm{Hz}, V = 1{,}024$，另一路为 $25\ \mathrm{Hz}, V = 4{,}096$；最后求 Mimi 相对 $24\ \mathrm{kHz}$ 16-bit PCM 与 GLM-4-Voice 相对 $16\ \mathrm{kHz}$ 16-bit PCM 的压缩比。</p>
-<p><strong>参考答案</strong>：逐项将每帧比特数 $\sum_q \log_2 V_q$ 乘以帧率 $f_r$：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>先把词表大小全部换成 $2$ 的幂次读出比特数：$1024=2^{10}, 2048=2^{11}, 4096=2^{12}, 8192=2^{13}, 16384=2^{14}, 65536=2^{16}$。常见误区是算双流或压缩比时忘记区分 $24\ \mathrm{kHz}$ PCM（$384\ \mathrm{kbps}$）与 $16\ \mathrm{kHz}$ PCM（$256\ \mathrm{kbps}$）。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>逐项将每帧比特数 $\sum_q \log_2 V_q$ 乘以帧率 $f_r$：</p>
 <ul>
 <li><strong>单流与双流低码率编码器</strong>：GLM-4-Voice 为 $12.5 \times 14 = 175.0\ \mathrm{bps}$；Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；NeuCodec 为 $50 \times 16 = 800.0\ \mathrm{bps}$；Step-Audio 双流相加得 $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$。</li>
 <li><strong>8 码本多流编解码器</strong>：Mimi 为 $12.5 \times 8 \times 11 = 1{,}100.0\ \mathrm{bps}$（$1.1\ \mathrm{kbps}$）；EnCodec 为 $75 \times 8 \times 10 = 6{,}000.0\ \mathrm{bps}$（$6.0\ \mathrm{kbps}$）。</li>
 <li><strong>相对原始 PCM 的压缩比</strong>：$24\ \mathrm{kHz}$ 16-bit PCM 码率为 $384{,}000\ \mathrm{bps}$，Mimi 压缩比为 $384{,}000 / 1{,}100.0 \approx 349.09\times$；$16\ \mathrm{kHz}$ 16-bit PCM 码率为 $256{,}000\ \mathrm{bps}$，GLM-4-Voice 压缩比高达 $256{,}000 / 175.0 \approx 1{,}462.86\times$。</li>
 </ul>
 <p><strong>物理启示</strong>：高倍压缩之所以仍可保留可懂语音，在于神经编解码器用解码侧先验吸收了声道冗余，但当比特率低至数百 $\mathrm{bps}$ 时，非语音音色与背景声学细节会被显著滤除。</p>
+</details>
 <p><a id="e01-06"></a></p>
 <h4 id="e01-06-heading">E01-06：长上下文 GQA 模型的 KV 缓存显存预算</h4>
 <p><strong>题目</strong>：给定采用分组查询注意力的主干模型：$L = 32$ 层、$H_{\mathrm{kv}} = 8$ 个键值头、单头维 $d_h = 128$、batch size $B = 1$、FP16 精度（$b_{\mathrm{elem}} = 2\ \mathrm{B}$）。</p>
 <p>按二进制单位（$\mathrm{KiB}/\mathrm{MiB}/\mathrm{GiB}$，底数 $1{,}024$）与<a class="eq-ref" href="#eq-1-7">式 (1-7)</a>，求：（1）单 token KV 占用；（2）$10$ 分钟音频在 $4\ \mathrm{tok/s}$、$12.5\ \mathrm{Hz}$、$50\ \mathrm{Hz}$、$600\ \mathrm{tok/s}$ 及 $1$ 小时 $12.5\ \mathrm{Hz}$ 的显存；（3）纯 KV 预算 $24\ \mathrm{GiB}$ 在 $12.5\ \mathrm{Hz}$ 与 $600\ \mathrm{tok/s}$ 下的最长分钟数。</p>
-<p><strong>参考答案</strong>：按<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$ 逐步展开：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>先算出单 token 占用恰好等于 $128\ \mathrm{KiB} = \frac{1}{8}\ \mathrm{MiB}$，后面所有算术瞬间变得像口算一样轻松（每 $8$ 个 token 占 $1\ \mathrm{MiB}$）！常见误区是漏乘键值因子 $2$，或把 $\mathrm{GiB} = 1024\ \mathrm{MiB}$ 误按 $1000$ 换算。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>按<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$ 逐步展开：</p>
 <ul>
 <li><strong>（1）单 token KV 占用</strong>：$2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$。</li>
 <li><strong>（2）不同时长与速率的显存占用</strong>：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ token）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ token）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ token）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ token）增至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ token）占 $5.4932\ \mathrm{GiB}$。</li>
 <li><strong>（3）24 GiB 纯 KV 预算的续航上限</strong>：$24\ \mathrm{GiB}$ 可容纳 $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ token。在 $12.5\ \mathrm{Hz}$ 下可维持 $196{,}608 / (12.5 \times 60) \approx 262.14$ 分钟，而在 $600\ \mathrm{tok/s}$ 下仅能维持 $196{,}608 / (600 \times 60) \approx 5.46$ 分钟。</li>
 </ul>
 <p><strong>失效边界</strong>：在单卡 24 GiB 显存上，扣除模型权重与激活后实际可用 KV 空间更小；不经降频的展平声学流会在数分钟内直接触发 OOM。</p>
+</details>
 <p><a id="e01-07"></a></p>
 <h4 id="e01-07-heading">E01-07：六大架构范式的 10 分钟步数与首包延迟对照</h4>
 <p><strong>题目</strong>：在 $10$ 分钟（$600\ \mathrm{s}$）连续音频输入场景下，比较范式 A（级联，$4\ \mathrm{tok/s}$ 文本入模）与范式 B～F（均按 $12.5\ \mathrm{Hz}$ 音频主干步频入模）的骨干输入步数及典型冷启动首包音频延迟（TTFA）区间，指出最稳定进入 $250\ \mathrm{ms}$ 以内的两类范式并解释原因。</p>
-<p><strong>参考答案</strong>：逐范式汇总主干步数与 TTFA 区间：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>不要把“主干步数最少”和“首包延迟最低”画等号！范式 A 主干步数最少（$2{,}400$ 步），但因为前面横着静音等待、转写和整句合成，TTFA 反而是最慢的；结合<a class="fig-ref" href="#fig-94">图 94</a> 与 §1.3.2 对照表找出真正消除整句等待的两类架构。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>逐范式汇总主干步数与 TTFA 区间：</p>
 <ul>
 <li><strong>范式 A（级联 ASR→LLM→TTS）</strong>：主干仅需处理 $600 \times 4 = 2{,}400$ 个文本步，推理最轻，但受串行端点检测、转写与合成累加制约，TTFA 落在 $700\text{–}1{,}500\ \mathrm{ms}$。</li>
 <li><strong>范式 B、C 与 F</strong>：在 $12.5\ \mathrm{Hz}$ 下输入步数均为 $600 \times 12.5 = 7{,}500$ 步。其中范式 B 仅做音频理解与文本输出（无语音 TTFA）；范式 C（单流/交错自回归）TTFA 约 $300\text{–}800\ \mathrm{ms}$；范式 F（连续潜块/离散扩散）跨度较大，从流式分块的 $150\ \mathrm{ms}$ 到离线非自回归的 $1{,}000\ \mathrm{ms}$ 不等。</li>
 <li><strong>亚 250 ms 的两类核心范式</strong>：<strong>范式 D</strong>（Moshi 类时间-深度双流）占 $7{,}500$ 步、TTFA 仅 $160\text{–}250\ \mathrm{ms}$，通过固定时钟并行推进用户与助手双轨消除 VAD 停顿；<strong>范式 E</strong>（Qwen3-Omni 类解耦 Thinker–Talker）同样占 $7{,}500$ 步、TTFA 为 $210\text{–}250\ \mathrm{ms}$，借助流式小块编码与轻量 Talker 并发吐出声学帧。</li>
 </ul>
 <p><strong>物理启示</strong>：极低首包延迟的核心在于消除整句等待并实现流式并发解码，而非单纯压短历史上下文步数。</p>
+</details>
 <p><a id="e01-08"></a></p>
 <h4 id="e01-08-heading">E01-08：帧移归一化 RTF 与分析窗长陷阱</h4>
 <p><strong>题目</strong>：某流式听觉前端采用分析窗长 $T_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $T_{\mathrm{hop}} = 10\ \mathrm{ms}$，实测每推进一帧的端到端计算耗时为 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。依据<a class="eq-ref" href="#eq-1-9">式 (1-9)</a>与<a class="eq-ref" href="#eq-1-10">式 (1-10)</a>，计算：（1）按帧移口径的真实实时率 $\mathrm{RTF}_{\mathrm{true}}$ 与吞吐倍数 $\mathrm{RTFx}$；（2）若误以分析窗长做分母得到的虚假 $\mathrm{RTF}_{\mathrm{fake}}$ 及低估倍数；（3）持续推流 $D = 60\ \mathrm{s}$ 后系统真实累积的队列积压时长。</p>
-<p><strong>参考答案</strong>：严格区分帧移到达节拍与分析窗重叠长度：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>想象一条每 $10\ \mathrm{ms}$ 掉下一个新包裹的传送带，工人处理一个包裹却要 $12\ \mathrm{ms}$——不管工人的双手一次能捧多宽（窗长 $25\ \mathrm{ms}$），每 $10\ \mathrm{ms}$ 净欠账 $2\ \mathrm{ms}$！因此真实 RTF 分母永远是帧移 $T_{\mathrm{hop}}$。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>严格区分帧移到达节拍与分析窗重叠长度：</p>
 <ul>
 <li><strong>（1）真实帧移实时率</strong>：音频流每 $10\ \mathrm{ms}$ 到达一帧新数据，故真实 $\mathrm{RTF}_{\mathrm{true}} = T_{\mathrm{proc}} / T_{\mathrm{hop}} = 12 / 10 = 1.20 > 1.0$，对应 $\mathrm{RTFx} = 1 / 1.20 \approx 0.8333\times$，系统<strong>无法实时运行</strong>。</li>
 <li><strong>（2）窗长陷阱与低估倍数</strong>：若错将重叠窗长 $T_{\mathrm{win}} = 25\ \mathrm{ms}$ 当作分母，会得出看似充裕的虚假值 $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = 0.48 \lt  1.0$，将真实负载低估了 $T_{\mathrm{win}} / T_{\mathrm{hop}} = 25 / 10 = 2.5\times$。</li>
 <li><strong>（3）60 秒推流队列积压</strong>：由<a class="eq-ref" href="#eq-1-10">式 (1-10)</a>，每秒净欠账 $\mathrm{RTF}_{\mathrm{true}} - 1 = 0.20\ \mathrm{s}$，推流 $60\ \mathrm{s}$ 后积压时长达 $\Delta_{\mathrm{q}}(60) = 60 \times 0.20 = 12.0\ \mathrm{s}$。</li>
 </ul>
 <p><strong>失效边界</strong>：凡存在重叠分帧的流式模块，实时性审计必须以帧移步进时间 $T_{\mathrm{hop}}$ 归一化；误用窗长会在上线后引发不可逆的延迟雪崩。</p>
+</details>
 <p><a id="e01-09"></a></p>
 <h4 id="e01-09-heading">E01-09：严格因果与 3 帧前瞻的算法延迟和 TTFA 核算</h4>
 <p><strong>题目</strong>：某 $12.5\ \mathrm{Hz}$ 流式语音系统帧移 $T_{\mathrm{hop}} = 80\ \mathrm{ms}$，单步计算耗时 $T_{\mathrm{proc}} = 35\ \mathrm{ms}$，端到端网络与抖动缓冲 $L_{\mathrm{net}} = 60\ \mathrm{ms}$。</p>
 <p>按<a class="eq-ref" href="#eq-1-11">式 (1-11)</a>的分解 $L_{\mathrm{alg}} = (1 + N_{\mathrm{look}}) T_{\mathrm{hop}}$ 与 $L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}$，对比严格因果（$N_{\mathrm{look}} = 0$）与 3 帧前瞻（$N_{\mathrm{look}} = 3$）的算法延迟、总 TTFA 及纯前瞻额外开销。</p>
-<p><strong>参考答案</strong>：分别代入 $N_{\mathrm{look}} = 0$ 与 $N_{\mathrm{look}} = 3$ 核算：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>别漏掉公式里括号里的 <strong><code>1</code></strong>！即便严格因果（$N_{\mathrm{look}} = 0$），你也必须先等当前这第 $1$ 帧完整录完（耗时 $1 \times T_{\mathrm{hop}} = 80\ \mathrm{ms}$）才能启动计算，再加上未来 $3$ 帧前瞻就一共要等 $4$ 帧。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>分别代入 $N_{\mathrm{look}} = 0$ 与 $N_{\mathrm{look}} = 3$ 核算：</p>
 <ul>
 <li><strong>严格因果模式（$N_{\mathrm{look}} = 0$）</strong>：仅需凑齐当前 $1$ 帧缓冲，算法延迟 $L_{\mathrm{alg}} = 1 \times 80 = 80.0\ \mathrm{ms}$，总首包延迟 $L_{\mathrm{TTFA}} = 80.0 + 35.0 + 60.0 = 175.0\ \mathrm{ms}$。</li>
 <li><strong>3 帧右前瞻模式（$N_{\mathrm{look}} = 3$）</strong>：必须多等未来 $3$ 帧到达后才能吐出当前帧，算法延迟增至 $(1 + 3) \times 80 = 320.0\ \mathrm{ms}$，总首包延迟升至 $320.0 + 35.0 + 60.0 = 415.0\ \mathrm{ms}$。</li>
 <li><strong>纯前瞻额外代价</strong>：仅增加 $3$ 帧前瞻就凭空多耗 $3 \times 80 = 240.0\ \mathrm{ms}$，已超过严格因果下的全部端到端延迟。</li>
 </ul>
 <p><strong>物理启示</strong>：在低帧率系统上，“可流式分块”与“严格因果”截然不同；哪怕只引入几帧未来前瞻，也会因单帧周期拉长而直接击穿 $250\ \mathrm{ms}$ 拟人对话阈值。</p>
+</details>
 <p><a id="e01-10"></a></p>
 <h4 id="e01-10-heading">E01-10：级联 vs. 原生全双工 V2V 延迟及端点等待敏感度</h4>
 <p><strong>题目</strong>：给定一组典型语音对话端到端分段预算：级联流水线的 VAD/EOT、ASR、LLM 首字、TTS 首包与网络耗时依次为 $300$、$200$、$350$、$220$、$80\ \mathrm{ms}$；原生全双工模型的编解码缓冲、双流推理、声码器与网络耗时依次为 $80$、$100$、$60$、$80\ \mathrm{ms}$。参照人类自然话轮间隙 $200\ \mathrm{ms}$ 与<a class="eq-ref" href="#eq-1-12">式 (1-12)</a>，求两者总 V2V 延迟、加速比、超出人类间隙的余量；再计算级联 VAD/EOT 保守拉长至 $650\ \mathrm{ms}$ 时的总延迟与端点占比。</p>
-<p><strong>参考答案</strong>：按<a class="eq-ref" href="#eq-1-12">式 (1-12)</a>逐段求和并做敏感度分析：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>串行链路直接做加法，注意“超出人类间隙的余量”是减去 $200\ \mathrm{ms}$；把 VAD/EOT 从 $300$ 拉到 $650\ \mathrm{ms}$ 时，其余四段不变，因此总延迟正好增加 $+350\ \mathrm{ms}$。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>按<a class="eq-ref" href="#eq-1-12">式 (1-12)</a>逐段求和并做敏感度分析：</p>
 <ul>
 <li><strong>基准对照与加速比</strong>：级联总延迟为 $300 + 200 + 350 + 220 + 80 = 1{,}150.0\ \mathrm{ms}$，超出人类自然停顿 $950.0\ \mathrm{ms}$；原生全双工总延迟仅 $80 + 100 + 60 + 80 = 320.0\ \mathrm{ms}$，仅超出人类停顿 $120.0\ \mathrm{ms}$。两者端到端提速倍率为 $1{,}150.0 / 320.0 \approx 3.5938\times$。</li>
 <li><strong>保守端点等待的放大效应</strong>：若为减少误切话轮而将级联 VAD/EOT 挂起时长增至 $650\ \mathrm{ms}$，级联总延迟立即涨至 $650 + 200 + 350 + 220 + 80 = 1{,}500.0\ \mathrm{ms}$，单单端点等待就占总延迟的 $650 / 1{,}500 \approx 43.33\%$。</li>
 </ul>
 <p><strong>物理启示</strong>：级联系统的最大延迟瓶颈往往不在神经网络推理本身，而在“不敢过早判定用户说完”的静音挂起时间；全双工模型通过持续同步监听从机制上移除了硬性静默门槛。</p>
+</details>
 <p><a id="e01-11"></a></p>
 <h4 id="e01-11-heading">E01-11：数据处理不等式与纯文本瓶颈的反讽信息损失</h4>
-<p><strong>题目</strong>：在 §1.4 的意图信道模型中，字面词极性 $W \sim \mathrm{Bernoulli}(0.5)$，独立韵律反讽标志 $S \sim \mathrm{Bernoulli}(p_{\mathrm{irony}})$，真实意图为 $Y = W \oplus S$（$H(Y) = 1.0\ \mathrm{bit}$）。完整语音 $X = (W, A)$ 以概率 $\epsilon_a$ 翻转 $S$，级联转写 $\hat{W}$ 丢弃 $A$ 并以词错率 $\epsilon_w$ 翻转 $W$。</p>
+<p><strong>题目</strong>：在 §1.4.3 的意图信道模型中，字面词极性 $W \sim \mathrm{Bernoulli}(0.5)$，独立韵律反讽标志 $S \sim \mathrm{Bernoulli}(p_{\mathrm{irony}})$，真实意图为 $Y = W \oplus S$（$H(Y) = 1.0\ \mathrm{bit}$）。完整语音 $X = (W, A)$ 以概率 $\epsilon_a$ 翻转 $S$，级联转写 $\hat{W}$ 丢弃 $A$ 并以词错率 $\epsilon_w$ 翻转 $W$。</p>
 <p>依据<a class="eq-ref" href="#eq-1-13">式 (1-13)</a>验证：（1）$p_{\mathrm{irony}} = 0.25$ 且无噪、$0\%$ WER 时的 $I(Y; X)$、$I(Y; \hat{W})$ 与信息损失率；（2）$p_{\mathrm{irony}} = 0.50$ 时的 $I(Y; \hat{W})$；（3）$\epsilon_a = 0.10, \epsilon_w = 0.05$（$p_{\mathrm{irony}} = 0.25$）时是否仍满足 $I(Y; \hat{W}) \le I(Y; X)$。</p>
-<p><strong>参考答案</strong>：利用二元熵 $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ 与马尔可夫链 $Y \to X \to \hat{W}$ 逐项精确求值：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>第（3）小问最容易算错的地方在于把声学信道条件熵误写成 $H_2(\epsilon_a) = H_2(0.10)$！因为反讽先验 $p_{\mathrm{irony}} = 0.25 \ne 0.5$ 是非对称的，必须先算边缘分布 $P(A=1)=0.30,\ P(A=0)=0.70$，再用贝叶斯公式分别求两个后验条件熵并加权平均。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>利用二元熵 $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ 与马尔可夫链 $Y \to X \to \hat{W}$ 逐项精确求值：</p>
 <ul>
 <li><strong>（1）无噪 0% WER（$p_{\mathrm{irony}} = 0.25$）</strong>：完整语音精确观测 $(W, S)$，可完全还原 $Y$，故 $I(Y; X) = 1.0\ \mathrm{bit}$。纯文本仅见 $\hat{W} = W$，翻转概率为 $0.25$，得 $I(Y; \hat{W}) = 1 - H_2(0.25) \approx 0.188722\ \mathrm{bit}$。单由丢弃韵律造成的不可逆损失达 $0.811278\ \mathrm{bit}$，占比 $81.13\%$。</li>
 <li><strong>（2）最大反讽不确定性（$p_{\mathrm{irony}} = 0.50$）</strong>：此时 $\hat{W}$ 与 $Y$ 统计独立，$H(Y \mid \hat{W}) = H_2(0.5) = 1.0\ \mathrm{bit}$，故 $I(Y; \hat{W}) = 0.0\ \mathrm{bit}$，完美转写仍完全无法判断意图。</li>
 <li><strong>（3）有噪信道检验（$\epsilon_a = 0.10, \epsilon_w = 0.05$）</strong>：文本端总翻转率为 $0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$，故 $I(Y; \hat{W}) = 1 - H_2(0.275) \approx 0.151452\ \mathrm{bit}$。语音端由于 $S$ 先验非均匀，$P(A=0) = 0.70$、$P(A=1) = 0.30$，后验条件熵 $H(S \mid A) \approx 0.398983\ \mathrm{bit}$，故 $I(Y; X) \approx 0.601017\ \mathrm{bit}$。三组实验全部严格满足 $I(Y; \hat{W}) \le I(Y; X)$。</li>
 </ul>
 <p><strong>物理启示</strong>：即便 ASR 词错率降至 $0\%$，把声波先压为纯文本再交由 LLM 推理也构成不可逆的信息瓶颈，任何下游文本大模型都无法凭空恢复已丢失的副语言韵律。</p>
+</details>
 <p><a id="e01-12"></a></p>
 <h4 id="e01-12-heading">E01-12：“语音税”定量刻画与三类业务场景的范式选型</h4>
 <p><strong>题目</strong>：根据 VERA（<code>arXiv:2509.26542</code>）在竞赛级数学任务上的评测记录，同一底座在纯文本条件下准确率为 $74.8\%$，切换为端到端原生语音后跌至 $6.1\%$，主流低延迟语音模型整体也停滞在约 $10.0\%$ 的平台期。依据<a class="eq-ref" href="#eq-1-14">式 (1-14)</a>计算绝对跌幅、智力保留率与相对语音税；随后为以下三类真实业务给出架构范式推荐与核心理由：（a）银行合规金融问答；（b）超低延迟情感闲聊陪伴；（c）端侧实时看图听音多模态助手。</p>
-<p><strong>参考答案</strong>：先代入<a class="eq-ref" href="#eq-1-14">式 (1-14)</a>量化能力落差，再按业务约束匹配 §1.5 选型矩阵：</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<p>分清三个指标的分母：绝对跌幅直接相减（单位“百分点 pp”，不要写成 <code>%</code> 引发歧义）；智力保留率是 $A_{\mathrm{voice}} / A_{\mathrm{text}}$；相对语音税是 $1 - \text{保留率}$。做选型时，先盯死每个场景“绝对不能失守的唯一底线”（合规零语音税 vs. 200 ms 拟人节拍 vs. 端侧音画双工内存）。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>先代入<a class="eq-ref" href="#eq-1-14">式 (1-14)</a>量化能力落差，再按业务约束匹配 §1.5 选型矩阵：</p>
 <ul>
 <li><strong>语音税精确量化</strong>：文本 $74.8\%$ 对原生语音 $6.1\%$，绝对跌幅为 $74.8 - 6.1 = 68.7$ 个百分点，智力保留率为 $6.1 / 74.8 \approx 8.16\%$，相对语音税高达 $(74.8 - 6.1) / 74.8 \approx 91.84\%$。即便以 $10.0\%$ 的低延迟平台期计，绝对跌幅仍达 $64.8$ 个百分点。</li>
 <li><strong>三类场景范式推荐</strong>：（a）<strong>银行合规金融问答</strong>零容忍事实幻觉且要求保留完整文本推理，首选<strong>范式 A（级联）或冻结主干的解耦范式 E（Thinker–Talker）</strong>；（b）<strong>超低延迟情感闲聊陪伴</strong>核心指标是自然插话与 $200\ \mathrm{ms}$ 级响应节拍，首选<strong>范式 D（Moshi 类时间-深度全双工）</strong>；（c）<strong>端侧实时看图听音助手</strong>需在有限显存内同步处理音视频并兼顾智力，首选<strong>范式 E（MiniCPM-o 4.5 类端侧时分复用 Thinker–Talker）</strong>。</li>
 </ul>
 <p><strong>物理启示</strong>：在当前阶段，端到端语音拟人度与复杂符号推理深度之间仍存在显著权衡，工程选型应首先明确哪一项是不可妥协的业务底线。</p>
+</details>
 <hr />
 <h2 id="h2-参考文献与延伸阅读">参考文献与延伸阅读</h2>
 <ol>
@@ -1138,12 +1483,13 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <li><strong>Hsu, M.-H., Tian, X., Zhang, J., et al.</strong> (2026). <em>Geometric Alignment without Functional Equivalence: A Layer-wise Analysis of the Speech-Text Modality Gap</em>. <code>arXiv:2603.01502</code>.</li>
 <li><strong>Wang, C., Lu, H., Zhang, X., et al.</strong> (2026). <em>Closing the Modality Reasoning Gap for Speech Large Language Models</em> (TARS). <code>arXiv:2601.05543</code>.</li>
 <li><strong>Stivers, T., Enfield, N. J., Brown, P., et al.</strong> (2009). <em>Universals and cultural variation in turn-taking in conversation</em>. PNAS, 106(26), 10587–10592; <strong>Levinson, S. C.</strong> (2016). <em>Turn-taking in human communication</em>. Trends in Cognitive Sciences, 20(1), 6–14.</li>
+<li><strong>Xiaomi MiMo Core Team, Zhang, D., Wang, G., et al.</strong> (2025). <em>MiMo-Audio: Audio Language Models are Few-Shot Learners</em>. <code>arXiv:2512.23808</code>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -1154,7 +1500,9 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1295,7 +1643,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1307,7 +1655,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1326,7 +1674,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1337,6 +1685,139 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1358,6 +1839,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1369,24 +1851,52 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1396,6 +1906,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1403,21 +1914,25 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1446,7 +1961,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1494,17 +2009,43 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1537,13 +2078,28 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1749,6 +2305,10 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

@@ -345,9 +345,81 @@ def normalize_blockquote_lists(text):
     return "".join(out)
 
 
+_TOP_LIST_ITEM_RE = re.compile(r"^(?:[-*+]|\d+\.)[ \t]+\S")
+_NESTED_23_BULLET_RE = re.compile(r"^( {2,3})([-*+][ \t]+\S.*)$")
+
+
+def normalize_nested_list_indent(text):
+    """Promote 2- or 3-space nested bullets inside top-level lists to 4 spaces.
+
+    CommonMark/GFM allows 3-space nested bullets under ``1. `` items, whereas
+    Python-Markdown requires 4 spaces (default ``tab_length=4``) and otherwise
+    flattens nested ``- item`` lines inline into the parent paragraph. Applied
+    strictly outside fenced code blocks and raw ``<pre>``/``<code>`` blocks.
+    """
+    ranges = _merge_ranges(code_block_ranges(text))
+    starts = [a for a, _ in ranges]
+    ends = [b for _, b in ranges]
+
+    out = []
+    offset = 0
+    in_top_list = False
+    in_nested_23 = False
+
+    for raw_line in text.splitlines(keepends=True):
+        line_start = offset
+        offset += len(raw_line)
+        if raw_line.endswith("\r\n"):
+            line, eol = raw_line[:-2], "\r\n"
+        elif raw_line.endswith("\n"):
+            line, eol = raw_line[:-1], "\n"
+        elif raw_line.endswith("\r"):
+            line, eol = raw_line[:-1], "\r"
+        else:
+            line, eol = raw_line, ""
+
+        if _inside_sorted_ranges(starts, ends, line_start):
+            in_top_list = False
+            in_nested_23 = False
+            out.append(raw_line)
+            continue
+
+        if not line.strip():
+            in_nested_23 = False
+            out.append(raw_line)
+            continue
+
+        if _TOP_LIST_ITEM_RE.match(line):
+            in_top_list = True
+            in_nested_23 = False
+            out.append(raw_line)
+            continue
+
+        if in_top_list:
+            m_nested = _NESTED_23_BULLET_RE.match(line)
+            if m_nested:
+                in_nested_23 = True
+                out.append("    " + m_nested.group(2) + eol)
+                continue
+            if line.startswith(" "):
+                if in_nested_23 and re.match(r"^ {4,5}\S", line):
+                    out.append("  " + line + eol)
+                else:
+                    out.append(raw_line)
+                continue
+            # Non-indented non-list line terminates the top-level list
+            in_top_list = False
+            in_nested_23 = False
+
+        out.append(raw_line)
+
+    return "".join(out)
+
+
 def render_markdown(text):
     protected, repo = shield_math(text)
     protected = normalize_blockquote_lists(protected)
+    protected = normalize_nested_list_indent(protected)
     html = markdown.markdown(protected, extensions=MARKDOWN_EXTENSIONS)
     return unshield_math(html, repo)
 

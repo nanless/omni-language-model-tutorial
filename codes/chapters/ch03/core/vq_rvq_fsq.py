@@ -1,10 +1,20 @@
 """Chapter 3 pure-NumPy quantization core: VQ-VAE STE, EMA, SimVQ, Rotation Trick,
 Factorized L2-VQ, RVQ / Split-RVQ, and Implicit Quantizers (FSQ / LFQ / BSQ).
 
-Every routine runs deterministically on CPU with zero GPU dependencies and
-explicit shape / finiteness checks. Tensor convention follows N9 time-major
-(T, D) and (T, Q); conversion helpers bridge codebook-major (Q, T) layouts used
-by EnCodec, DAC, and Mimi.
+Pedagogical Map (Ch 03 §3.1–§3.3, ``chapters/03_neural-codecs-tokenizers.md``):
+- §3.1.3 (Eq. 3-5..3-10): VQ-VAE STE exact forward/backward gradients, codebook
+  utilization & perplexity, EMA online k-means with dead-code expiration reset,
+  SimVQ global coupled projection ``C_eff = C @ W``, and Rotation Trick ``SO(D)``
+  gradient transport.
+- §3.2.1–§3.2.4 (Eq. 3-11..3-17): Codec bitrate arithmetic, N9 ``(T, Q) <-> (Q, T)``
+  axis bridge, multi-stage RVQ with quantizer dropout, DAC factorized L2-normalized
+  spherical VQ, and implicit lookup-free quantizers (FSQ, LFQ, BSQ).
+- §3.3.1 (Eq. 3-18..3-21): Mimi Split-RVQ parallel semantic/acoustic decoupling and
+  WavLM-Large Layer-6 cosine distillation loss.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all quantization, gradient, and distillation routines:
+  every forward/backward formula matches finite differences to machine precision.
 """
 from __future__ import annotations
 
@@ -29,7 +39,7 @@ def _as_2d_float(arr: np.ndarray, name: str) -> np.ndarray:
 
 
 def swap_time_codebook_axes(tokens: np.ndarray) -> np.ndarray:
-    """Bridge time-major (..., T, Q) and codebook-major (..., Q, T) layouts (N9)."""
+    """[Exact Algorithm] Bridge time-major ``(..., T, Q)`` and codebook-major ``(..., Q, T)`` layouts (Ch 03 §3.2.1, N9)."""
     arr = np.asarray(tokens)
     if arr.ndim not in (2, 3):
         raise ValueError("tokens must have shape (T, Q) or (B, T, Q)")
@@ -41,7 +51,7 @@ def swap_time_codebook_axes(tokens: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 def codec_bitrate_bps(frame_rate_hz: float, codebook_sizes: list[int] | tuple[int, ...]) -> float:
-    """Exact discrete codec bitrate R = f_r * sum_q log2(V_q) in decimal bps (N7)."""
+    """[Exact Algorithm] Discrete codec bitrate ``R = f_r * sum_q log2(V_q)`` in bps (Ch 03 §3.2.1, Eq. 3-11 & 3-21)."""
     if frame_rate_hz <= 0.0 or not math.isfinite(frame_rate_hz):
         raise ValueError("frame_rate_hz must be finite and strictly positive")
     if not codebook_sizes:
@@ -55,7 +65,7 @@ def codec_bitrate_bps(frame_rate_hz: float, codebook_sizes: list[int] | tuple[in
 
 
 def codebook_utilization_and_perplexity(indices: np.ndarray, vocab_size: int) -> dict[str, float]:
-    """Compute active code ratio, Shannon entropy (nats), and codebook perplexity."""
+    """[Exact Algorithm] Codebook active ratio, entropy (nats), and perplexity ``exp(H)`` (Ch 03 §3.1.3, Eq. 3-6)."""
     if not isinstance(vocab_size, (int, np.integer)) or int(vocab_size) < 2:
         raise ValueError("vocab_size must be an integer >= 2")
     idx = np.asarray(indices, dtype=np.int64).ravel()
@@ -83,15 +93,15 @@ def codebook_utilization_and_perplexity(indices: np.ndarray, vocab_size: int) ->
 # ---------------------------------------------------------------------------
 
 def vq_nearest_neighbors(z_e: np.ndarray, codebook: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Euclidean nearest-neighbor lookup: z_e (T, D), codebook (V, D)."""
-    z = _as_2d_float(z_e, "z_e")
-    cb = _as_2d_float(codebook, "codebook")
+    """[Exact Algorithm] Euclidean nearest-neighbor lookup ``z_e (T, D)``, ``codebook (V, D)`` (Ch 03 §3.1.3, Eq. 3-5)."""
+    z = _as_2d_float(z_e, "z_e")  # (T, D)
+    cb = _as_2d_float(codebook, "codebook")  # (V, D)
     if z.shape[1] != cb.shape[1]:
         raise ValueError("z_e and codebook must share feature dimension D")
-    # ||z - e||^2 = ||z||^2 + ||e||^2 - 2 z e^T (stable non-negative distance)
-    dists = np.sum((z[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
-    indices = np.argmin(dists, axis=-1)
-    return indices, cb[indices]
+    # Direct (z - e)^2 avoids catastrophic cancellation of ||z||^2 + ||e||^2 - 2 z e^T on close vectors.
+    dists = np.sum((z[:, None, :] - cb[None, :, :]) ** 2, axis=-1)  # (T, V)
+    indices = np.argmin(dists, axis=-1)  # (T,)
+    return indices, cb[indices]  # (T,), (T, D)
 
 
 def vq_ste_forward_backward(
@@ -101,9 +111,9 @@ def vq_ste_forward_backward(
     *,
     beta: float = 0.25,
 ) -> dict[str, np.ndarray | float]:
-    """VQ-VAE forward quantization and analytical STE + commitment/codebook gradients.
+    """[Exact Algorithm] VQ-VAE STE forward & analytical commitment/codebook gradients (Ch 03 §3.1.3, Eq. 3-5).
 
-    Loss per element (mean over T and D):
+    Loss per element (mean over ``T`` and ``D``):
         L_cb     = mean((sg[z_e] - z_q)^2)
         L_commit = beta * mean((z_e - sg[z_q])^2)
 
@@ -159,10 +169,10 @@ def rotation_trick_forward_backward(
     grad_output: np.ndarray,
     eps: float = 1e-8,
 ) -> dict[str, np.ndarray]:
-    """Fifty et al. (ICLR 2025, arXiv:2410.06424) Rotation Trick VQ gradient estimator.
+    """[Exact Algorithm] Rotation Trick VQ gradient transport (Ch 03 §3.1.3, Eq. 3-9 & 3-10; arXiv:2410.06424).
 
-    Constructs per-frame orthogonal rotation R (via two Householder reflections)
-    and scalar scale lambda = ||z_q|| / ||z_e|| such that:
+    Constructs per-frame proper rotation ``R in SO(D)`` (via two Householder reflections)
+    and scalar scale ``lambda = ||z_q|| / ||z_e||`` for ``z_e, z_q, grad_output (T, D)``:
         z_q_rot = sg[lambda * R] @ z_e  ==  z_q   (forward)
         dL/dz_e = lambda * R^T @ grad_output      (backward)
     """
@@ -239,7 +249,7 @@ def ema_codebook_update(
     dead_threshold: float | None = 2.0,
     rng: np.random.Generator | None = None,
 ) -> dict[str, np.ndarray | int]:
-    """Online k-means EMA codebook update with optional dead-code expiration reset."""
+    """[Exact Algorithm] Online k-means EMA codebook update + dead-code reset (Ch 03 §3.1.3, Eq. 3-7)."""
     z = _as_2d_float(z_e, "z_e")
     idx = np.asarray(indices, dtype=np.int64).ravel()
     count = np.asarray(ema_count, dtype=np.float64).copy()
@@ -294,11 +304,11 @@ def simvq_forward_backward(
     *,
     beta: float = 0.25,
 ) -> dict[str, np.ndarray | float]:
-    """SimVQ linear reparameterization (Zhu et al., ICCV 2025, arXiv:2411.02038).
+    """[Exact Algorithm] SimVQ linear reparameterization ``C_eff = C @ W`` (Ch 03 §3.1.3, Eq. 3-8; arXiv:2411.02038).
 
-    Effective codebook C_eff = C @ W, where latent basis C (V, D) is frozen and
-    linear projection W (D, D) is learned. Every selected code updates W, causing
-    a global coupled update across all V effective code vectors C_eff.
+    Latent basis ``C (V, D_c)`` stays frozen while linear projection ``W (D_c, D)`` is learned.
+    Even if only 1 codeword fires, ``dL/dW = C^T dL/dC_eff`` moves all ``V`` rows of ``C_eff``
+    together via Gram coupling ``C C^T``, eliminating isolated dead-code drift.
     """
     z = _as_2d_float(z_e, "z_e")
     basis = _as_2d_float(frozen_basis, "frozen_basis")
@@ -335,7 +345,7 @@ def l2_normalized_vq(
     w_out: np.ndarray | None = None,
     eps: float = 1e-8,
 ) -> dict[str, np.ndarray]:
-    """Factorized L2-normalized VQ (DAC, arXiv:2306.06546) on the unit hypersphere."""
+    """[Exact Algorithm] Factorized L2-normalized spherical VQ (Ch 03 §3.2.2, Eq. 3-13; DAC arXiv:2306.06546)."""
     z = _as_2d_float(z_e, "z_e")
     cb = _as_2d_float(codebook, "codebook")
     u = z if w_in is None else z @ _as_2d_float(w_in, "w_in")
@@ -372,7 +382,7 @@ def rvq_encode_decode(
     *,
     active_quantizers: int | None = None,
 ) -> dict[str, np.ndarray | list[float]]:
-    """Multi-stage RVQ supporting variable active depth (quantizer dropout / truncation)."""
+    """[Exact Algorithm] Multi-stage RVQ with quantizer dropout / truncation (Ch 03 §3.2.1, Eq. 3-12)."""
     z = _as_2d_float(z_e, "z_e")
     if not codebooks:
         raise ValueError("codebooks must be a non-empty list")
@@ -413,7 +423,7 @@ def wavlm_cosine_distillation_loss(
     wavlm_target: np.ndarray,
     eps: float = 1e-8,
 ) -> float:
-    """Mimi WavLM-Large Layer-6 cosine distillation loss: mean(1 - cos(P z_sem, h_bar))."""
+    """[Exact Algorithm] Mimi WavLM-Large Layer-6 cosine distillation loss (Ch 03 §3.3.1, Eq. 3-20)."""
     z_sem = _as_2d_float(z_sem_hat, "z_sem_hat")
     p_mat = _as_2d_float(proj_p, "proj_p")
     target = _as_2d_float(wavlm_target, "wavlm_target")
@@ -436,11 +446,11 @@ def split_rvq_encode_decode(
     *,
     active_ac_quantizers: int | None = None,
 ) -> dict[str, np.ndarray | list[float]]:
-    """Mimi Split-RVQ (arXiv:2410.00037): parallel semantic 1-VQ + acoustic (Q-1)-RVQ.
+    """[Exact Algorithm] Mimi Split-RVQ parallel semantic 1-VQ + acoustic RVQ (Ch 03 §3.3.1, Eq. 3-19; arXiv:2410.00037).
 
-    Unlike standard sequential RVQ, the acoustic branch quantizes W_in^ac z_e
-    directly rather than the residual of the semantic branch, then sums both
-    projected outputs: z_hat = z_sem_hat + z_ac_hat.
+    Unlike sequential RVQ, the acoustic branch quantizes ``W_in^ac z_e`` in parallel rather
+    than taking the semantic residual, avoiding WavLM distillation gradient interference,
+    then recombines ``z_hat = z_sem_hat + z_ac_hat`` of shape ``(T, D)``.
     """
     z = _as_2d_float(z_e, "z_e")
     u_sem = z @ _as_2d_float(w_in_sem, "w_in_sem")
@@ -481,13 +491,12 @@ def fsq_encode_decode(
     z_e: np.ndarray,
     levels: list[int] | tuple[int, ...],
 ) -> dict[str, np.ndarray | int]:
-    """Finite Scalar Quantization (Mentzer et al., arXiv:2309.15505).
+    """[Exact Algorithm] Finite Scalar Quantization (Ch 03 §3.2.4, Eq. 3-15; arXiv:2309.15505).
 
-    Supports both odd and even levels L_d >= 2 uniformly via half-width shifting:
-        h_d = (L_d - 1) / 2
-        u_d = h_d * tanh(z_d)
-        digit_d = clip(round(u_d + h_d), 0, L_d - 1)
-        z_hat_d = (digit_d - h_d) / h_d   in [-1, 1]
+    Supports both odd and even levels ``L_d >= 2`` uniformly via half-width shifting before
+    rounding so even levels (e.g., NeuCodec ``[4]*8``) never lose half-integer lattice points:
+        h_d = (L_d - 1) / 2,  u_d = h_d * tanh(z_d),
+        digit_d = clip(round(u_d + h_d), 0, L_d - 1),  z_hat_d = (digit_d - h_d) / h_d.
     """
     z = _as_2d_float(z_e, "z_e")
     lv = np.asarray(levels, dtype=np.int64)
@@ -512,7 +521,7 @@ def fsq_encode_decode(
 
 
 def fsq_indices_to_codes(token_ids: np.ndarray, levels: list[int] | tuple[int, ...]) -> np.ndarray:
-    """Exact inverse bijection mapping mixed-radix FSQ token IDs back to codes in [-1, 1]^d."""
+    """[Exact Algorithm] Exact inverse bijection from FSQ mixed-radix IDs to ``[-1, 1]^d`` (Ch 03 §3.2.4, Eq. 3-15)."""
     lv = np.asarray(levels, dtype=np.int64)
     if lv.ndim != 1 or np.any(lv < 2):
         raise ValueError("levels must be 1D integers >= 2")
@@ -537,11 +546,11 @@ def lfq_encode_decode(
     gamma: float = 1.0,
     temperature: float = 1.0,
 ) -> dict[str, np.ndarray | float | int]:
-    """Lookup-Free Quantization (MAGVIT-v2, arXiv:2310.05737) with entropy regularizer.
+    """[Exact Algorithm] Lookup-Free Quantization with entropy regularizer (Ch 03 §3.2.4, Eq. 3-16; arXiv:2310.05737).
 
-    Binary quantization sign(z) in {-1, +1}^d (ties >= 0 mapped to +1).
-    When d <= 12, computes exact per-sample and marginal code entropies over all 2^d codes:
-        L_ent = E_z[H(q(c | z))] - gamma * H(E_z[q(c | z)])
+    Binary quantization ``sign(z) in {-1, +1}^d`` (ties >= 0 mapped to +1).
+    When ``d <= 12``, computes exact per-sample and marginal code entropies over all ``2^d`` codes:
+        L_ent = E_z[H(q(c | z))] - gamma * H(E_z[q(c | z)]).
     """
     z = _as_2d_float(z_e, "z_e")
     if temperature <= 0.0 or not math.isfinite(temperature):
@@ -600,12 +609,11 @@ def lfq_encode_decode(
 
 
 def bsq_encode_decode(z_e: np.ndarray, eps: float = 1e-8) -> dict[str, np.ndarray | float | int]:
-    """Binary Spherical Quantization (Zhao et al., ICLR 2025, arXiv:2406.07548).
+    """[Exact Algorithm] Binary Spherical Quantization (Ch 03 §3.2.4, Eq. 3-17; arXiv:2406.07548).
 
-    Projects z onto unit sphere u = z / ||z||_2, then quantizes to:
-        u_hat = sign(u) / sqrt(d)
-    Guarantees bounded squared error:
-        ||u - u_hat||_2^2 = 2 - 2 <u, u_hat> <= 2 * (1 - 1 / sqrt(d)).
+    Projects ``z (T, d)`` onto the unit sphere ``u = z / ||z||_2``, quantizes to
+    ``u_hat = sign(u) / sqrt(d)``, and enforces the worst-case squared error bound
+    ``||u - u_hat||_2^2 <= 2 * (1 - 1 / sqrt(d))``.
     """
     z = _as_2d_float(z_e, "z_e")
     dim = z.shape[1]

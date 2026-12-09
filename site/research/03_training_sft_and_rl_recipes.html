@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -324,7 +458,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html" class="active">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -351,12 +485,51 @@ window.MathJax = {
     <div class="content">
       <h1>手册 03 · 预训练、多模态 SFT 与音频 RL 源码实录（HB-03）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>（音频数据工程与全模态预训练）、第 11 章（对齐与音频 RL）及附录 C <code>§21.1</code>，系统整理按模型隔离的 GPU 训练环境、上游 <code>modelscope/ms-swift</code>（基于本地审计快照逐行核验）源码与配方、DeepSpeed ZeRO-3 语音输出死锁机理、<code>verl-omni</code> 分布式后训练、<code>DAPO</code>/<code>Dr. GRPO</code>/<code>SAPO</code>/<code>CISPO</code>/<code>Flow-GRPO</code> 与 2026 后 RLVR 音频 RLHF 配方、<code>Emilia-Pipe</code>/<code>Lhotse</code> 数据管线，以及九大开源语音训练框架（含 <code>TRL</code> 与 <code>OpenRLHF</code>）工程选型。</p>
+<p><strong>手册定位</strong>：本手册对应正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>（音频数据工程与全模态预训练）、第 11 章（对齐与音频 RL）及附录 C <code>§21.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 后置参考字典与排障矩阵”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库 URL 与四层许可均与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 对齐。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 2</a>。</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. 隔离 GPU 训练环境与硬件显存基线（<code>[C-隔离环境复现配方]</code>）</h2>
-<p>教程根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 331 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 <code>transformers</code> 主版本存在互斥约束：现代 <code>Qwen3-ASR</code> / <code>Qwen2.5-Omni</code> / <code>Qwen3-Omni</code> 需 <code>transformers&gt;=4.50</code>，而旧版 <code>Qwen2-Audio-7B</code> 脚本锁定 <code>transformers==4.48.*</code>。请按模型家族用 <code>uv</code> 或 <code>venv</code> 创建独立环境，避免反向污染主 <code>.venv</code> 或触发版本冲突。</p>
+<h2 id="sec-1">1. 20 行可运行 Hello-World、环境隔离与参数红线 <code>[Tier 1 单卡 GPU]</code></h2>
+<p>许多初学者一上来就直接挂载 20,000 条语音样本跑多卡微调，等了几小时才发现 <code>&lt;audio&gt;</code> 占位符未展开、路径读错或显存溢出。正确做法是先用仓库自带的 3 段短 WAV 做一次 <strong>10 分钟单卡过拟合预检</strong>：只要 3 条样本能在 30 步内把 <code>train_loss</code> 压到 <code>0.1</code> 以下，就证明音频重采样、特征投影、词表对齐与反向传播全部通畅。</p>
+<h3 id="sec-1-1">1.1 20 行 3 样本过拟合预检（Hello-World）</h3>
+<p>先激活下方 §1.2 的 <strong>Env A</strong>，在仓库根目录运行这 20 行脚本，自动生成 <code>tiny_sft_3.jsonl</code>、校验音频时长与预期 12.5 Hz AuT token 长度，并打印下一步的单卡 30 步过拟合命令：</p>
+<pre><code class="language-python">import json, pathlib, soundfile as sf
+
+# 1) 直接复用本仓库自带的 3 段确定性测试 WAV（无需额外下载语料）
+samples = [
+    (&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, &quot;三元音谐波共振峰测试句，16 比特清晰采样。&quot;),
+    (&quot;codes/chapters/ch03/audio/ch03_ref_clean.wav&quot;, &quot;四元音与擦音清晰参考波形。&quot;),
+    (&quot;codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav&quot;, &quot;四级残差量化重建语音样例。&quot;),
+]
+
+out_path = pathlib.Path(&quot;tiny_sft_3.jsonl&quot;)
+with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    for rel, transcript in samples:
+        wav_path = str(pathlib.Path(rel).resolve())
+        info = sf.info(wav_path)
+        est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz 帧率估算
+        rec = {
+            &quot;messages&quot;: [
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;请准确转写这段音频内容。&quot;},
+                {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: transcript},
+            ],
+            &quot;audios&quot;: [wav_path],
+        }
+        f.write(json.dumps(rec, ensure_ascii=False) + &quot;\n&quot;)
+        print(f&quot;[Sanity] {pathlib.Path(rel).name:&lt;24s} | {info.duration:.2f}s @ {info.samplerate}Hz -&gt; ~{est_tokens} audio tokens&quot;)
+</code></pre>
+<p>确认终端打印出 3 条合法路径与 <code>25～32</code> 个音频 token 估算值后，在单张 16–24 GiB GPU 上执行 30 步过拟合冒烟测试（约 2～5 分钟即可观察 <code>loss</code> 从 <code>~2.5</code> 迅速收敛至 <code>&lt; 0.1</code>）：</p>
+<pre><code class="language-bash">CUDA_VISIBLE_DEVICES=0 swift sft \
+    --model Qwen/Qwen3-ASR-1.7B --dataset tiny_sft_3.jsonl \
+    --tuner_type lora --torch_dtype bfloat16 --lora_rank 8 --lora_alpha 32 \
+    --per_device_train_batch_size 1 --gradient_accumulation_steps 1 \
+    --learning_rate 2e-4 --max_steps 30 --logging_steps 5 --output_dir output/sanity_3clips
+</code></pre>
+<blockquote>
+<p><strong>零 GPU 读者替代入口 <code>[Tier 0 CPU 可跑]</code></strong>：若当前仅有一台普通笔记本，可直接运行 §3.2 底部自带测试入口的 <code>audio_temporal_rlvr_reward</code>，或执行 <code>.venv/bin/python -m codes.chapters.ch11.chapter11_experiments</code>，在纯 CPU 上验证 DPO、GRPO、GSPO 与 DiffRO 的解析梯度。</p>
+</blockquote>
+<h3 id="sec-1-2">1.2 隔离 GPU 训练环境与硬件显存基线（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>教程根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 339 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 <code>transformers</code> 主版本存在互斥约束：现代 <code>Qwen3-ASR</code> / <code>Qwen2.5-Omni</code> / <code>Qwen3-Omni</code> 需 <code>transformers&gt;=4.50</code>，而旧版 <code>Qwen2-Audio-7B</code> 锁定 <code>transformers==4.48.*</code>。请按模型家族用 <code>uv</code> 拆分独立环境：</p>
 <pre><code class="language-bash"># 环境 A（现代旗舰）：Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral（transformers&gt;=4.50）
 uv venv ~/venvs/omni-train-swift --python 3.11
 source ~/venvs/omni-train-swift/bin/activate
@@ -374,11 +547,10 @@ uv pip install &quot;git+https://github.com/modelscope/ms-swift.git&quot;
 uv venv ~/venvs/omni-rl-verl --python 3.11
 source ~/venvs/omni-rl-verl/bin/activate
 uv pip install &quot;ray[default]&quot; &quot;vllm&quot; &quot;vllm-omni&quot; &quot;verl&quot; &quot;soundfile&quot; &quot;librosa&quot;
-# 安装 verl-omni 扩展并声明 VERL_USE_EXTERNAL_MODULES=verl_omni
 git clone https://github.com/verl-project/verl-omni.git ~/src/verl-omni
 uv pip install -e ~/src/verl-omni --no-deps
 </code></pre>
-<p>全模态训练的显存开销由主干权重、优化器状态、变长音频序列激活与可选的 Talker/Rollout 引擎共同决定。下表汇总本手册全部典型配方的实测卡数与单卡显存基线，便于在启动作业前核对集群预算：</p>
+<p>下表汇总本手册典型配方的实测卡数与单卡显存基线，便于在启动多卡作业前核对集群预算：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（训练任务与模型 / 框架与并行策略）"><table>
 <thead>
 <tr>
@@ -455,12 +627,493 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-1-3">1.3 关键参数红线表：为什么设它与设错的故障后果</h3>
+<p>在复制下方 30 行以上的生产 CLI 之前，先掌握这 8 个决定训练成败的核心开关：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（参数 / 开关 / 为什么要设它）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">参数 / 开关</th>
+<th scope="col" style="text-align: left;">为什么要设它</th>
+<th scope="col" style="text-align: left;">设错会触发什么故障</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>ENABLE_AUDIO_OUTPUT=0</code></strong></td>
+<td style="text-align: left;">建图前跳过 Talker 与 Token2Wav 加载，只让 Thinker 进入计算图</td>
+<td style="text-align: left;">在 DeepSpeed ZeRO-3 下漏设会令 Talker 被分片纳管却从不前向，触发跨卡同步死锁与保存报错（详剖见 §2.4）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--freeze_vit true --freeze_aligner true</code></strong></td>
+<td style="text-align: left;">小样本 SFT 冷启时冻结视觉与对齐器，保护底层多模态感知</td>
+<td style="text-align: left;">样本少于数千条时贸然全解冻易破坏通用特征；若要适配新方言或专业声学领域，再设 <code>freeze_aligner=false</code> 并配文本回放</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>文本回放比例 $\rho_{\mathrm{txt}} \approx 0.5$</strong></td>
+<td style="text-align: left;">在音频指令微调中按 30%～50% 混入纯文本指令回放样本</td>
+<td style="text-align: left;">纯音频单任务微调不加回放会触发“语音税”遗忘，逻辑推理、代码与多轮遵循能力大幅滑坡</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--lora_rank 8 --lora_alpha 32</code></strong></td>
+<td style="text-align: left;">保持缩放系数 $\alpha / r = 4$ 的经典经验比，兼顾表达力与稳定性</td>
+<td style="text-align: left;">盲目拉高 <code>alpha</code> 相当于放大有效学习率导致损失震荡；<code>alpha</code> 过低则音频领域术语适配缓慢</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--num_generations 8</code>（<code>G</code>）</strong></td>
+<td style="text-align: left;">为每条提示在线采样 $G$ 条候选以估计组内基线均值与标准差</td>
+<td style="text-align: left;">$G$ 过小（如 <code>2</code>）导致优势估计高方差噪声；$G$ 过大按倍数撑爆长回复激活显存触发 OOM</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--beta 0.0</code> / <code>use_kl_in_reward=False</code></strong></td>
+<td style="text-align: left;">现代 GRPO/GSPO/DAPO 依靠裁剪上下界控步长，释放参考模型显存</td>
+<td style="text-align: left;">强行施加过重 KL 惩罚会束缚声学思维链探索，且额外多占一份完整参考权重显存</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--moe_aux_loss_coeff 1e-3</code></strong></td>
+<td style="text-align: left;">强制稀疏 MoE 路由器把音频 token 均衡分配给各专家子网络</td>
+<td style="text-align: left;">关闭负载均衡损失后，音频 token 极易塌缩至少数热点专家，引发单卡显存尖峰与损失发散</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>VIDEO_MAX_PIXELS</code> / <code>FPS_MAX_FRAMES</code></strong></td>
+<td style="text-align: left;">为四模态混合批中的高分辨率长视频设置硬上限</td>
+<td style="text-align: left;">未限幅时偶发混入超长高帧率视频，瞬间推高注意力显存并导致训练中途 OOM 中断</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
-<h2 id="sec-2">2. <code>modelscope/ms-swift</code> 一手源码审计与训练配方（<code>[A-一手源码核验]</code>）</h2>
-<p>本节所有源码路径、类名、环境变量与 CLI 参数均逐行核验自上游 <a href="https://github.com/modelscope/ms-swift"><code>modelscope/ms-swift</code></a>（Apache-2.0；行号对应本地审计快照）。框架将音频与全模态模型统一注册在 <code>swift/model/models/</code> 与 <code>swift/template/templates/</code> 两层抽象中，使同一套 <code>swift sft</code>、<code>megatron sft</code> 与 <code>swift rlhf</code> 命令行能够直接驱动多代音频及全模态主干。</p>
-<h3 id="sec-2-1">2.1 主流音频与全模态模型家族注册表（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h3>
-<p>核查 <code>swift/model/models/</code> 注册表与 2025–2026 主流生态演进，下表聚焦现役主力家族（将早期 2023–2024 历史 checkpoint 收拢至末行兼容注记）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（序号 / 注册类型标识）"><table>
+<h2 id="sec-2">2. <code>modelscope/ms-swift</code> 核心源码逐行解剖与训练配方（<code>[A-一手源码核验]</code>）</h2>
+<p>本节所有源码路径、类名、环境变量与 CLI 参数均逐行核验自上游 <a href="https://github.com/modelscope/ms-swift"><code>modelscope/ms-swift</code></a>（Apache-2.0；行号对应本地审计快照）。框架将音频与全模态模型统一注册在 <code>swift/model/models/</code> 与 <code>swift/template/templates/</code> 两层抽象中，使同一套 <code>swift sft</code>、<code>megatron sft</code> 与 <code>swift rlhf</code> 命令行能够直接驱动多代音频及全模态主干（完整 8 大家族注册表后置在 §5.1 供按需查阅）。</p>
+<h3 id="sec-2-1">2.1 <code>grpo_algorithm.py</code> 奖励路由与组内优势源码解剖（<code>[A-一手源码核验]</code>）</h3>
+<p>除 §2.4 逐行剖析的 <code>swift/model/models/qwen.py</code> 之外，理解音频强化学习最关键的另一份上游文件是 <code>swift/rl_core/grpo_algorithm.py</code>。它把批内在线生成的 <code>GRPOSample</code> 列表依次分派给同步规则器、异步协程或神经网络奖励模型，拼出 <code>[N, n_funcs]</code> 奖励矩阵并计算组内相对优势（对应 Layer-1 <a href="../../codes/chapters/ch11/core/grpo_dpo_diffro_toy.py"><code>ch11/core/grpo_dpo_diffro_toy.py</code></a>）：</p>
+<pre><code class="language-python"># 源码解剖：ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func &amp; group advantage)
+# 对应 Layer-1 纯 NumPy 核：ch11/core/grpo_dpo_diffro_toy.py
+def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: int):
+    # 1) 奖励矩阵拼装：N = B * G 条候选回复，每个奖励函数返回长度 N 的分数向量
+    n_samples = len(samples)
+    rewards_per_func = torch.zeros((n_samples, len(reward_funcs)))  # [N, n_funcs]
+    for col, fn in enumerate(reward_funcs):
+        rewards_per_func[:, col] = torch.tensor(fn(samples))        # 支持规则、协程或 RM 插件
+
+    # 2) 加权求和得到每条回复的标量总奖励，并按组大小 G 重排为 [B, G]
+    total_rewards = (rewards_per_func * reward_weights).sum(dim=-1).view(-1, group_size)
+
+    # 3) 组内归一化优势：这就是“零方差坍塌”的数学来源！
+    #    当同一提示的 G 条回复全对或全错时，std == 0 -&gt; advantages 全为 0 -&gt; 策略梯度彻底消失
+    mean_r = total_rewards.mean(dim=1, keepdim=True)                # [B, 1]
+    std_r = total_rewards.std(dim=1, keepdim=True)                  # [B, 1]
+    advantages = (total_rewards - mean_r) / (std_r + 1e-4)          # Dr. GRPO 改为不除以 std_r
+    return advantages.view(-1)                                      # [N]
+</code></pre>
+<p>看懂这 15 行源码，也就看懂了后文 §2.6 中 <strong>DAPO</strong>（动态过滤 <code>std == 0</code> 的全对/全错组）与 <strong>Dr. GRPO</strong>（去掉 <code>std_r</code> 除数偏置）的底层动机。</p>
+<h3 id="sec-2-2">2.2 现代单卡 Audio / Omni LoRA 微调配方（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>通过 §1.1 的 3 样本预检后，可直接在 <strong>Env A（<code>transformers&gt;=4.50</code>）</strong> 中以 Apache-2.0 商业洁净 checkpoint 启动全量单卡微调：纯语音转写与领域热词适配首选 <strong><code>Qwen3-ASR-1.7B</code></strong>（1×16～24 GiB）；多模态理解与音频指令微调首选 <strong><code>Qwen2.5-Omni-7B</code> Thinker</strong> 并前置 <code>ENABLE_AUDIO_OUTPUT=0</code>（跳过 Talker 加载，单张 24～48 GiB GPU 稳定收敛）：</p>
+<pre><code class="language-bash"># 选项 1：Qwen3-ASR-1.7B 单卡领域 ASR LoRA（1 * 16-24 GiB）
+CUDA_VISIBLE_DEVICES=0 \
+swift sft \
+    --model Qwen/Qwen3-ASR-1.7B \
+    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#20000' \
+    --load_from_cache_file true \
+    --split_dataset_ratio 0.01 \
+    --tuner_type lora --torch_dtype bfloat16 \
+    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --num_train_epochs 1 --per_device_train_batch_size 2 --gradient_accumulation_steps 8 \
+    --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
+    --output_dir output/qwen3_asr_lora
+
+# 选项 2：Qwen2.5-Omni-7B Thinker 单卡音频/多模态 LoRA（1 * 24-48 GiB）
+CUDA_VISIBLE_DEVICES=0 \
+ENABLE_AUDIO_OUTPUT=0 \
+swift sft \
+    --model Qwen/Qwen2.5-Omni-7B \
+    # 混入 5000 条纯文本指令回放（rho_txt ≈ 0.33）防语音税遗忘
+    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
+              'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
+    --tuner_type lora --torch_dtype bfloat16 \
+    --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
+    --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    # 冻结视觉塔与对齐器，聚焦语言主干多模态指令适配
+    --freeze_vit true --freeze_aligner true --max_length 2048 \
+    --output_dir output/qwen25_omni_thinker_1gpu_lora
+</code></pre>
+<blockquote>
+<p><strong>旧版 <code>Qwen2-Audio-7B-Instruct</code> 兼容注记</strong>：若须复现 <code>examples/train/multimodal/audio.sh</code>，请先激活 <strong>Env A-Legacy（<code>transformers==4.48.*</code>）</strong>，将 <code>--model</code> 设为 <code>Qwen/Qwen2-Audio-7B-Instruct</code> 并移除 <code>ENABLE_AUDIO_OUTPUT=0</code> 即可，避免与 <code>transformers&gt;=4.50</code> 主环境混装。</p>
+</blockquote>
+<p>自定义音频指令微调数据集统一采用 JSONL 格式，消息正文中以 <code>&lt;audio&gt;</code> 占位符标示音频插入位置，并在同级 <code>audios</code> 字段中按顺序填入音频绝对路径。微调阶段若需在保留通用文本能力的同时适配新声学域，可将 <code>freeze_aligner</code> 设为 <code>false</code> 并保持 30%～50% 纯文本指令回放样本。</p>
+<pre><code class="language-json">{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;请转写这段语音并判断说话人情绪。&quot;}, {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;转写：航班又延误两小时了。\n情绪：愤怒&quot;}], &quot;audios&quot;: [&quot;/data/wavs/clip_001.wav&quot;]}
+</code></pre>
+<h3 id="sec-2-3">2.3 四模态 Omni DeepSpeed ZeRO-2 联合微调配方（<code>[A-一手源码核验]</code>）</h3>
+<p>当同一批次同时混入文本、图像、音频与视频四类样本时，视觉帧数与分辨率上限会直接决定激活显存峰值。核验 <code>examples/train/multimodal/omni/sft.sh</code> 可见，官方 4×35 GiB 标准配方通过环境变量显式收紧 <code>VIDEO_MAX_PIXELS</code>、<code>FPS_MAX_FRAMES</code> 与 <code>MAX_PIXELS</code>，并配合 <code>--deepspeed zero2</code> 完成四模态联训：</p>
+<pre><code class="language-bash"># 源码位置：ms-swift/examples/train/multimodal/omni/sft.sh（4 * 35 GiB）
+nproc_per_node=4
+
+# [1] 视觉/视频显存限幅与并行环境变量（切至 ZeRO-3 须改为 ENABLE_AUDIO_OUTPUT=0，见 §2.4）
+CUDA_VISIBLE_DEVICES=0,1,2,3 \
+ENABLE_AUDIO_OUTPUT=1 \
+NPROC_PER_NODE=$nproc_per_node \
+VIDEO_MAX_PIXELS=50176 \
+FPS_MAX_FRAMES=12 \
+MAX_PIXELS=1003520 \
+swift sft \
+    --model Qwen/Qwen2.5-Omni-7B \
+    # [2] 四模态均衡混训：文本 + OCR 图像 + 语音 ASR + 视频对话
+    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
+              'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
+              'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
+              'swift/VideoChatGPT:all#2000' \
+    --load_from_cache_file true --split_dataset_ratio 0.01 \
+    # [3] LoRA 参数配置与视觉/对齐器冻结策略
+    --tuner_type lora --torch_dtype bfloat16 \
+    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_vit true --freeze_aligner true \
+    # [4] 有效全局 batch size = 1 * 4 * (16 / 4) = 16
+    --num_train_epochs 1 --per_device_train_batch_size 1 --per_device_eval_batch_size 1 \
+    --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
+    --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
+    # [5] 评估、保存与 ZeRO-2 调度
+    --eval_steps 50 --save_steps 50 --save_total_limit 2 --logging_steps 5 \
+    --dataloader_num_workers 4 --deepspeed zero2 \
+    --output_dir output/qwen25_omni_4mod
+</code></pre>
+<p>同仓库还提供两项直接复用的配套脚本：一是 <code>examples/train/packing/qwen2_5_omni.sh</code>，在四模态短样本居多时开启序列打包以减少填充算力浪费；二是 <code>examples/export/quantize/omni/gptq.sh</code>，用于在微调完成后对 Thinker 主干执行 GPTQ 量化导出，同时保持前端与声码器精度不被破坏。</p>
+<h3 id="sec-2-4">2.4 DeepSpeed ZeRO-3 <code>ENABLE_AUDIO_OUTPUT=0</code> 陷阱逐行机理剖析（<code>[A-一手源码核验]</code>）</h3>
+<p>在 <code>examples/train/multimodal/omni/sft.sh</code> 第 5 行与 <code>docs/source/Instruction/Command-line-parameters.md</code> 第 890 行中，官方反复提示：<strong>使用 DeepSpeed ZeRO-3 训练 Qwen2.5-Omni 或 Qwen3-Omni 时，必须设置 <code>ENABLE_AUDIO_OUTPUT=0</code>（或 <code>False</code>）</strong>。许多工程师在多卡微调时忽略此标志，直接遭遇死锁、梯度同步超时或 <code>AssertionError</code>。</p>
+<p>逐行核验 <code>swift/model/models/qwen.py</code> 与 <code>swift/model/utils.py</code>，其底层触发链路十分清晰（本节可作为阅读开源训练框架源码的标准范例）：</p>
+<ol>
+<li><strong>配置加载期实例化 Talker（<code>qwen.py</code> L1654–L1660 与 L1861–L1867）</strong>：<code>Qwen2_5OmniLoader.get_config()</code> 与 <code>Qwen3OmniLoader.get_config()</code> 均通过 <code>get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)</code> 读取环境变量。若未显式设为 <code>0</code>，则沿用 checkpoint <code>config.json</code> 中默认的 <code>enable_audio_output = True</code>，导致 <code>from_pretrained()</code> 将 <code>model.thinker</code>、<code>model.talker</code> 与 <code>model.token2wav</code> 全部实例化进计算图。</li>
+<li><strong>前向传播定向劫持至 Thinker（<code>qwen.py</code> L1667、L1876 与 <code>use_submodel_func</code>）</strong>：加载完成后，两类 Loader 立即调用 <code>swift/model/utils.py</code> 中的 <code>use_submodel_func(base_model, 'thinker')</code>，把顶层模型的 <code>forward</code>、<code>generate</code>、<code>get_input_embeddings</code> 与 <code>gradient_checkpointing_enable</code> 全部重写为直接转发给 <code>base_model.thinker</code>。因此，整个 SFT 训练步只会经过 <code>thinker</code> 及其音视频编码塔，<code>talker</code> 与 <code>token2wav</code> 参数从未参与前向和反向传播。</li>
+<li><strong>ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁</strong>：在 <strong>DeepSpeed ZeRO-2</strong> 下，模型参数本身不跨卡切分，未参与前向的 <code>talker</code> 参数只多占一份静态显存，不会阻断梯度归约；但在 <strong>DeepSpeed ZeRO-3</strong> 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 <code>all-gather</code> 生命周期钩子。由于 <code>talker</code> 参数既被 ZeRO-3 切分纳管，又被 <code>use_submodel_func</code> 永久绕过，极易在参数收集计数、混合精度 checkpoint 保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。</li>
+</ol>
+<pre><code class="language-python"># 关键核验片段：ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
+def get_config(self, model_dir: str):
+    self._check_qwen_omni_utils()
+    config = super().get_config(model_dir)
+    enable_audio_output = get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)
+    if enable_audio_output is not None:
+        config.enable_audio_output = enable_audio_output
+    return config
+
+def get_model(self, model_dir: str, config, processor, model_kwargs):
+    ...
+    model = super().get_model(model_dir, config, processor, model_kwargs)
+    _compat_qwen3_omni_mixed_data(model.thinker, processor)
+    base_model = model.model if 'AWQ' in model.__class__.__name__ else model
+    use_submodel_func(base_model, 'thinker')  # 顶层 forward 仅路由至 thinker
+    patch_get_input_embeddings(base_model.thinker.visual, 'patch_embed')
+    patch_get_input_embeddings(base_model.thinker.audio_tower, 'conv_out')
+    return model
+</code></pre>
+<p><strong>工程规避与权重回拼策略</strong>：</p>
+<ul>
+<li><strong>ZeRO-3 或 Megatron-Core 训练 Thinker 时</strong>：务必在命令行前置 <code>ENABLE_AUDIO_OUTPUT=0</code>，使 <code>from_pretrained()</code> 在建图前即跳过 <code>talker</code> 与 <code>token2wav</code> 加载；推理阶段若需恢复语音输出，直接以 LoRA 适配器挂载回含 Talker 的完整基座权重，或将合并后的 Thinker 权重覆盖回原全模态目录即可。</li>
+<li><strong>若确实要端到端微调 Talker 语音生成</strong>：不应在 <code>use_submodel_func(base_model, 'thinker')</code> 路径下开启 ZeRO-3，而应采用解耦两阶段训练，先训 Thinker 再冻结并用专用脚本对齐 Talker 语音 token（见手册 04 中 <code>Gander</code> 的 Stage 1 / Stage 2 分离设计）。</li>
+</ul>
+<h3 id="sec-2-5">2.5 Qwen3-Omni-30B-A3B MoE 的三种并行配方（<code>[A-一手源码核验]</code>）</h3>
+<p>面对 <code>Qwen3-Omni-30B-A3B-Instruct</code> 这类 30.5B Thinker（完整包约 35.3B、3.3B 激活）的稀疏专家全模态模型，<code>ms-swift</code> 提供了从 Transformers 到 Megatron-Core 的三级阶梯配方，且在 <code>examples/ascend/train/qwen3_omni/</code> 中同步收录了昇腾 NPU 适配脚本：</p>
+<ul>
+<li><strong>阶梯一（Transformers + Packing，2×48 GiB）</strong>：<code>examples/models/qwen3_omni/transformers.sh</code>，开启 <code>--packing true --attn_impl flash_attn --gradient_checkpointing true</code>，适合中小规模指令验证。</li>
+<li><strong>阶梯二（Transformers + ZeRO-3 + Grouped MM，2×60 GiB）</strong>：<code>examples/models/qwen3_omni/zero3.sh</code>，核心在于引入 <code>--experts_impl grouped_mm --padding_free true --deepspeed zero3</code>，把稀疏专家路由矩阵乘合并为单次分组 GEMM，避免逐专家小核启动开销（实战启动时建议同步显式附加 <code>ENABLE_AUDIO_OUTPUT=0</code>）。</li>
+<li><strong>阶梯三（Megatron-Core 专家并行 <code>EP=2</code>，2×50 GiB）</strong>：<code>examples/megatron/multimodal/omni/moe.sh</code>，在长序列高吞吐场景下综合效率最高，核心 CLI 如下：</li>
+</ul>
+<pre><code class="language-bash"># 源码位置：ms-swift/examples/megatron/multimodal/omni/moe.sh（2 * 50 GiB）
+# [1] 显存碎片防护、跳过 Talker 与视觉 token 上限
+PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
+ENABLE_AUDIO_OUTPUT=0 \
+NPROC_PER_NODE=2 \
+IMAGE_MAX_TOKEN_NUM=1024 \
+VIDEO_MAX_TOKEN_NUM=128 \
+FPS_MAX_FRAMES=12 \
+CUDA_VISIBLE_DEVICES=0,1 \
+megatron sft \
+    --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
+    --save_safetensors true --merge_lora false \
+    # [2] 多模态数据与 LoRA 冻结策略
+    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
+              'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
+              'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
+    --load_from_cache_file true --split_dataset_ratio 0.01 \
+    --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_llm false --freeze_vit true --freeze_aligner true \
+    # [3] Megatron MoE 四大核心加速与负载均衡开关
+    --sequence_parallel true --packing true \
+    --expert_model_parallel_size 2 \
+    --moe_permute_fusion true \
+    --moe_grouped_gemm true \
+    --moe_shared_expert_overlap true \
+    --moe_aux_loss_coeff 1e-3 \
+    # [4] 全层重计算与融合交叉熵消除大词表 logits 峰值
+    --micro_batch_size 1 --global_batch_size 4 \
+    --recompute_granularity full --recompute_method uniform --recompute_num_layers 1 \
+    --finetune true --cross_entropy_loss_fusion true \
+    --lr 1e-4 --lr_warmup_fraction 0.05 --min_lr 1e-5 --num_train_epochs 1 \
+    --eval_steps 100 --save_steps 100 --max_length 4096 \
+    --dataloader_num_workers 8 --dataset_num_proc 8 \
+    --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct
+</code></pre>
+<p>该配方有四个面向 MoE 全模态的精细开关：<code>--moe_permute_fusion true</code> 与 <code>--moe_grouped_gemm true</code> 融合 token 重排和分组专家乘加；<code>--moe_shared_expert_overlap true</code> 把共享专家计算与跨卡专家通信重叠掩盖；<code>--moe_aux_loss_coeff 1e-3</code> 防止音频 token 全部塌缩进少数专家导致负载失衡；<code>--cross_entropy_loss_fusion true</code> 消除大词表 <code>logits</code> 显存尖峰。</p>
+<h3 id="sec-2-6">2.6 Omni GRPO、GSPO、DAPO/SAPO/CISPO 与 2026 后 RLVR 配方（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h3>
+<p>核验 <code>swift/rl_core/grpo_algorithm.py</code>、<code>swift/rlhf_trainers/grpo_trainer.py</code>、<code>swift/megatron/trainers/grpo_trainer.py</code> 与 <code>swift/ray/megatron/grpo_trainer.py</code>，<code>ms-swift</code> 已将在线强化学习从单机扩展到 Megatron 与 Ray 架构，原生覆盖 <strong>GRPO</strong>、<strong>GSPO</strong>、<strong>DAPO</strong>、<strong>Dr. GRPO</strong>、<strong>SAPO</strong>、<strong>CISPO</strong>、<strong>RLOO</strong> 与 <strong>REINFORCE++</strong> 等策略族。</p>
+<h4 id="h4-配方-a-qwen2-5-omni-7b-多模态-grpo-4-50-g">配方 A：Qwen2.5-Omni-7B 多模态 GRPO（4×50 GiB，ZeRO-2）</h4>
+<pre><code class="language-bash"># 源码位置：ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh（4 * 50 GiB）
+MAX_PIXELS=1003520 NPROC_PER_NODE=4 ENABLE_AUDIO_OUTPUT=1 CUDA_VISIBLE_DEVICES=0,1,2,3 \
+swift rlhf \
+    --rlhf_type grpo --model Qwen/Qwen2.5-Omni-7B \
+    # [1] 外部奖励插件与权重（准确率 1.0 + 格式校验 0.5）
+    --reward_funcs external_r1v_acc format --reward_weights 1 0.5 \
+    --external_plugins examples/train/grpo/plugin/plugin.py \
+    --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 --load_from_cache_file true \
+    # [2] LoRA 适配器与低学习率（RL 阶段通常为 SFT 的 1/10）
+    --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --torch_dtype bfloat16 --learning_rate 1e-5 --num_train_epochs 1 \
+    # [3] 组采样参数：每条提示采样 G=8 路长回复，温度 1.0 鼓励探索
+    --per_device_train_batch_size 2 --per_device_eval_batch_size 2 --gradient_accumulation_steps 1 \
+    --max_length 8192 --max_completion_length 2048 \
+    --num_generations 8 --temperature 1.0 --top_p 0.99 --top_k 50 \
+    --system 'examples/train/grpo/prompt.txt' \
+    --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
+</code></pre>
+<h4 id="h4-配方-b-一句话看懂-grpo-家族演进与策略开关对照-a-一手源码核验">配方 B：一句话看懂 GRPO 家族演进与策略开关对照（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h4>
+<p>初学者看到 6 个缩写连珠炮般出现容易发怵。其实它们全部源自标准 GRPO 在语音与 MoE 上暴露出的<strong>三个具体现象</strong>，每个改进算法只改了目标函数里的<strong>一小块</strong>：</p>
+<pre><code class="language-text">标准 GRPO 在语音 MoE 上常见的三大故障:
+  ├─ 现象 1：MoE 每次前向路由微抖，token 级比率乘积爆炸 ──► GSPO（改序列级几何平均）/ SAPO（改软门控）
+  ├─ 现象 2：全对/全错组 std=0 梯度归零 + 难长回复被拉长 ──► DAPO（动态重采样 + Clip-Higher + token-mean）
+  └─ 现象 3：除数偏置稀释难题 / 硬裁剪扼杀反思 token    ──► Dr. GRPO（去长度与 std 偏置）/ CISPO（裁剪 IS 权重）
+</code></pre>
+<p>下表列出各算法在 <code>ms-swift</code>、<code>verl</code> 与 <code>TRL</code> 中的精确配置开关（完整数学推导见正文第 11 章 <code>§11.4</code> 与附录 C <code>§21.1</code>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（策略算法与出处 / 核心机制修正）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">策略算法与出处</th>
+<th scope="col" style="text-align: left;">核心机制修正</th>
+<th scope="col" style="text-align: left;"><code>ms-swift</code> / <code>verl</code> / <code>TRL</code> 关键配置开关</th>
+<th scope="col" style="text-align: left;">适用语音/全模态场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>GSPO</strong><br><code>arXiv:2507.18071</code></td>
+<td style="text-align: left;">序列级几何平均重要性比率 $s_j(\theta)$ + 收窄非对称裁剪</td>
+<td style="text-align: left;"><code>--importance_sampling_level sequence --epsilon 3e-4 --epsilon_high 4e-4 --beta 0.0 --steps_per_generation 32</code></td>
+<td style="text-align: left;">30B+ MoE 全模态长思维链 RL，抑制路由抖动方差</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DAPO</strong><br><code>arXiv:2503.14476</code></td>
+<td style="text-align: left;"><strong>Clip-Higher</strong> + <strong>动态重采样</strong>（剔除全对/全错组）+ <strong>token 级策略损失</strong> + 过长截断软惩罚</td>
+<td style="text-align: left;"><code>verl</code>：<code>algorithm.filter_groups.enable=True</code> + <code>clip_ratio_high=0.28</code> + <code>loss_agg_mode=token-mean</code></td>
+<td style="text-align: left;">根治 GRPO 零方差坍塌与长音视频回复长度偏置</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dr. GRPO</strong><br><code>arXiv:2503.20783</code></td>
+<td style="text-align: left;">去除长度归一化与组标准差除数偏置，避免难题被稀释</td>
+<td style="text-align: left;"><code>TRL</code> <code>GRPOConfig(loss_type="dr_grpo", scale_rewards=False)</code></td>
+<td style="text-align: left;">短音频感知题与长推理题混训的均衡梯度</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SAPO</strong><br><code>arXiv:2511.20347</code></td>
+<td style="text-align: left;">以温度可控软门控取代硬裁剪，平滑压制离群比率</td>
+<td style="text-align: left;"><code>ms-swift</code> <code>--loss_type sapo</code>（配合 colocate vLLM <code>sleep_level=1</code>）</td>
+<td style="text-align: left;">MoE 稀疏专家策略更新的平滑稳定替代</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CISPO</strong><br><code>arXiv:2506.13585</code></td>
+<td style="text-align: left;">直接裁剪重要性采样权重而非目标比率，保护罕见反思 token 梯度</td>
+<td style="text-align: left;">自定义或 <code>verl</code> IS-weight clip 钩子（保留低频推理 token 梯度）</td>
+<td style="text-align: left;">多步声学推理与复杂跨模态工具调用纠错</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-配方-c-连续流匹配-rl-少步蒸馏协同与-2026-后-rlvr-范式">配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（<code>[B-官方文档与论文]</code>）</h4>
+<p>除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 11 章 <code>§11.4–11.5</code>）：</p>
+<ul>
+<li><strong>连续流匹配在线 RL——<code>Flow-GRPO</code>（<code>arXiv:2505.05470</code>）与 <code>DanceGRPO</code>（<code>arXiv:2505.07818</code>）</strong>：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 <code>F5R-TTS</code> <code>arXiv:2504.02407</code> 底层机理）。</li>
+<li><strong>少步分布匹配蒸馏 + 直接指标 RL——<code>DMOSpeech</code>（<code>arXiv:2410.11097</code>）与 <code>DMOSpeech 2</code>（<code>arXiv:2507.14988</code>）</strong>：先以 <code>DMD2</code> 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。</li>
+<li><strong>后 RLVR 反思与 Rubric 生成式奖励音频 RLHF</strong>：<code>Omni-R1</code>（<code>arXiv:2505.09439</code>）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；<strong><code>Step-Audio-R1.5</code></strong>（<code>arXiv:2604.25719</code>，32B 权重闭源，区别于双脑流式的 <code>Step-Audio-R1.1</code>）进一步揭示<strong>“可验证奖励陷阱”</strong>——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 <strong>Rubric 生成式奖励模型</strong>执行音频 <strong>RLHF</strong>（8 项音频基准均分 <code>77.97</code>，<code>MMSU 98.30</code>、<code>MMAU 77.90</code>、<code>Audio MC 41.15</code>）。配套的 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；<strong><code>Qwen3.5-Omni</code></strong>（<code>arXiv:2604.15804</code>）则以 <strong>ARIA</strong> 自适应速率交错对齐稳定流式语音生成。</li>
+</ul>
+<hr />
+<h2 id="sec-3">3. 分布式多模态 RL：<code>verl</code> 与 <code>verl-omni</code> 配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p>当强化学习步入 30B+ MoE 规模或多节点音视频长序列采样时，Rollout 生成往往占据 70% 以上的端到端墙钟时间。字节跳动开源的 <code>verl-project/verl</code>（原 <code>volcengine/verl</code>，Apache-2.0）及其官方全模态扩展 <code>verl-project/verl-omni</code>（Apache-2.0）通过 HybridFlow 架构将 FSDP/Megatron 训练进程与 <code>vllm-omni</code> 异步推理进程解耦，成为大规模 Omni RLVR 的主力引擎。</p>
+<h3 id="sec-3-1">3.1 <code>verl-omni</code> 驱动 Qwen3-Omni Thinker GRPO/GSPO 配方（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>使用 <code>verl-omni</code> 前必须导出 <code>VERL_USE_EXTERNAL_MODULES=verl_omni</code>，以便框架在启动期动态注册全模态数据整理器与 <code>vllm_omni</code> Rollout 后端。仓库内置了预置配方 <code>examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh</code>，最小通用启动命令（带分组注释）如下：</p>
+<pre><code class="language-bash">export VERL_USE_EXTERNAL_MODULES=verl_omni
+
+python3 -m verl_omni.trainer.main_omni \
+  --config-name=omni_trainer \
+  # [1] 音视频多模态 Parquet 训练与验证分片
+  data.train_files=&quot;$HOME/data/avqa_r1/train.parquet&quot; \
+  data.val_files=&quot;$HOME/data/avqa_r1/test.parquet&quot; \
+  # [2] Actor 采用 FSDP 分片训练，Rollout 交给双卡 TP=2 的 vllm_omni 异步采样
+  actor_rollout_ref.model.path=&quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot; \
+  actor_rollout_ref.actor.strategy=fsdp \
+  actor_rollout_ref.actor.ppo_mini_batch_size=16 \
+  actor_rollout_ref.rollout.name=vllm_omni \
+  actor_rollout_ref.rollout.tensor_parallel_size=2 \
+  # [3] 策略估计器与去 KL 惩罚（释放参考权重开销并减少探索束缚）
+  algorithm.adv_estimator=grpo \
+  algorithm.use_kl_in_reward=False \
+  reward.reward_manager.source=register \
+  reward.reward_manager.name=naive \
+  trainer.total_training_steps=100 \
+  trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
+</code></pre>
+<h3 id="sec-3-2">3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（<code>[B-官方文档与论文]</code>）</h3>
+<p>正文第 11 章指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>）与“可验证奖励陷阱”（<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>）。在 <code>ms-swift</code> <code>--external_plugins</code> 或 <code>verl-omni</code> <code>reward_manager</code> 中，建议按<strong>三元协同原则</strong>组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（<code>DiffRO</code>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（任务类别 / 主可验证准确率奖励）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">任务类别</th>
+<th scope="col" style="text-align: left;">主可验证准确率奖励 $R_{\mathrm{acc}}$</th>
+<th scope="col" style="text-align: left;">辅助格式 / 生成式 Rubric 裁判</th>
+<th scope="col" style="text-align: left;">工程防作弊要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>ASR / 语码转换转写</strong></td>
+<td style="text-align: left;">$\max(0, 1 - \mathrm{WER}(y, y^*))$ 或 $\mathbb{I}[\mathrm{WER} \lt  \tau]$</td>
+<td style="text-align: left;">语种脚本一致性惩罚 + <code>StepAudio 2.5</code> 可验证 MTP 约束</td>
+<td style="text-align: left;">统一文本归一化规则，避免标点差异引发虚假梯度</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>声音事件定位（SED）</strong></td>
+<td style="text-align: left;">时间区间交并比 $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$</td>
+<td style="text-align: left;">事件集合 F1 + 严格 JSON 时间戳解析校验</td>
+<td style="text-align: left;">毫秒级边界无法靠语言先验蒙对，强迫模型锚定声学帧</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>多选题与开放式音频对话</strong></td>
+<td style="text-align: left;">客观题精确匹配 + <strong>Rubric 生成式 RM</strong>（韵律/共情/多轮连贯）</td>
+<td style="text-align: left;"><code>&lt;think&gt;...&lt;/think&gt;&lt;answer&gt;...&lt;/answer&gt;</code> + 长度惩罚</td>
+<td style="text-align: left;">平衡分析准确度与自然口语交互，避开“答题机”退化</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>零样本 TTS 与表达力</strong></td>
+<td style="text-align: left;">冻结 ASR WER + WavLM <code>SIM-o</code> + UTMOS / SER</td>
+<td style="text-align: left;">非言语发声 <code>NV-CER</code> 与时长异常惩罚</td>
+<td style="text-align: left;">离散 token 优先用 <code>DiffRO</code> 可微直通梯度；连续流模型对接 <code>Flow-GRPO</code> / <code>DMOSpeech 2</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>全双工轮次控制（DuplexPO）</strong></td>
+<td style="text-align: left;">仅在动态关键窗口计算因子化对话奖励 <code>FCDR</code></td>
+<td style="text-align: left;">分离“何时说/退让”与“说什么”两条奖励轴</td>
+<td style="text-align: left;">防止模型靠一直沉默刷低误打断率，或靠强行抢话刷高信息量</td>
+</tr>
+</tbody>
+</table></div>
+<p>下方插件骨架无需 GPU 即可在纯 Python 环境中直接执行验收（附 <code>__main__</code> 样例对照）：</p>
+<pre><code class="language-python"># 最小音频时序定位 + 格式校验 RLVR 插件骨架（兼容 ms-swift / verl-omni，纯 CPU 可运行）
+import re
+
+
+def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -&gt; float:
+    ps, pe = min(pred_span), max(pred_span)
+    gs, ge = min(gold_span), max(gold_span)
+    inter = max(0.0, min(pe, ge) - max(ps, gs))
+    union = max(pe, ge) - min(ps, gs)
+    return inter / union if union &gt; 1e-6 else 0.0
+
+
+def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) -&gt; float:
+    fmt_ok = bool(re.fullmatch(r&quot;\s*&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;\s*&quot;, completion, re.S))
+    ans_match = re.search(r&quot;&lt;answer&gt;\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*&lt;/answer&gt;&quot;, completion)
+    tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
+    # 防止过长无效文本代理思维链稀释声学注意力
+    think_match = re.search(r&quot;&lt;think&gt;(.*?)&lt;/think&gt;&quot;, completion, re.S)
+    len_pen = 0.1 if (think_match and len(think_match.group(1)) &gt; 1600) else 0.0
+    return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
+
+
+if __name__ == &quot;__main__&quot;:
+    gold = (1.20, 2.80)
+    good = &quot;&lt;think&gt;在 1.2s 附近出现高频犬吠突发能量。&lt;/think&gt;&lt;answer&gt;[1.25, 2.75]&lt;/answer&gt;&quot;
+    bad_long = &quot;&lt;think&gt;&quot; + &quot;推测&quot; * 900 + &quot;&lt;/think&gt;&lt;answer&gt;[0.0, 4.0]&lt;/answer&gt;&quot;
+    print(f&quot;good={audio_temporal_rlvr_reward(good, gold):.3f} | bad_long={audio_temporal_rlvr_reward(bad_long, gold):.3f}&quot;)
+</code></pre>
+<hr />
+<h2 id="sec-4">4. 大规模音频数据工程：<code>Emilia-Pipe</code>、<code>Lhotse</code> 与 <code>varlen</code> 打包（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<p>语音预训练的缩放律研究（Cuervo &amp; Marxer <code>arXiv:2404.00685</code>）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 <code>TWIST</code>（<code>arXiv:2305.13009</code>）与 <code>AudioPaLM</code>（<code>arXiv:2306.12925</code>）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> 托管，本节聚焦可直接执行的 CLI 与加载器配方。</p>
+<h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> 清洗运行配方与 <code>Emilia-YODAS</code> 商用子集隔离（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>Amphion 开源的 <code>Emilia-Pipe</code>（<code>arXiv:2407.05361</code>）源码位于 <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>，与长对话演进版 <code>Emilia2</code>（<code>arXiv:2611.13614</code>，229k h）同为 24 kHz 野外音频清洗主流流水线。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 <code>Emilia</code>（101k h）与 <code>Emilia2</code> 均为 <strong>CC-BY-NC-4.0</strong>，而 <code>Emilia-Large</code> 中的 <strong><code>Emilia-YODAS</code> 子集（<code>arXiv:2501.15907</code>，114k+ h）遵循 CC-BY-4.0</strong>，仅当隔离加载时才满足商业洁净要求：</p>
+<pre><code class="language-bash"># 配方 1：运行 Emilia-Pipe 清洗自有授权或 CC0/CC-BY 原始音源（MIT 工具链）
+git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
+cd ~/src/Amphion/preprocessors/Emilia
+# config.json 关键质检门槛：sample_rate=24000, min_dur=3.0, max_dur=30.0, dnsmos_ovrl&gt;=3.0
+python main.py \
+  --config_path config.json \
+  --batch_size 16 \
+  --compute_type float16 \
+  --whisper_arch medium \
+  --threads 8
+
+# 配方 2：商业模型仅拉取 Emilia-YODAS（CC-BY-4.0），禁止混入原版 Emilia（CC-BY-NC-4.0）
+python3 -c '
+from datasets import load_dataset
+ds = load_dataset(
+    &quot;amphion/Emilia-Dataset&quot;,
+    data_files={&quot;train&quot;: &quot;Emilia-YODAS/EN/*.tar&quot;},  # 严格限定 CC-BY-4.0 子目录
+    streaming=True,
+)
+print(next(iter(ds[&quot;train&quot;])).keys())
+'
+</code></pre>
+<h3 id="sec-4-2">4.2 <code>Lhotse</code> 动态时长分桶、<code>WebDataset</code> 顺序分片与 <code>varlen</code> 序列打包（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>先用一组 <strong>3 条音频手算例</strong>看懂为什么要放弃固定 <code>batch_size</code> 零填充。假设按 12.5 Hz 编码的同一批次内有 3 条音频，时长分别为 <code>3.2 s</code>、<code>4.0 s</code> 与 <code>28.8 s</code>（对应 <code>40</code>、<code>50</code> 与 <code>360</code> 个音频 token，总有效 token 仅 <code>450</code> 个）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（组装方式 / 送入 GPU 的张量形态与总 token 数）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">组装方式</th>
+<th scope="col" style="text-align: left;">送入 GPU 的张量形态与总 token 数</th>
+<th scope="col" style="text-align: center;">无效填充占比</th>
+<th scope="col" style="text-align: left;">跨样本注意力隔离方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>传统右填充（Padding）</strong></td>
+<td style="text-align: left;">全部补齐至最长样本 <code>360</code>，形态 <code>(3, 360)</code> 共 <code>1,080</code> token</td>
+<td style="text-align: center;"><strong>58.3%</strong>（<code>630 / 1080</code> 空算）</td>
+<td style="text-align: left;">构造二维 <code>attention_mask</code> 屏蔽尾部</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FlashAttention <code>varlen</code> 打包</strong></td>
+<td style="text-align: left;">首尾拼接为一维满载流 <code>(450,)</code>，配 <code>cu_seqlens = [0, 40, 90, 450]</code></td>
+<td style="text-align: center;"><strong>0.0%</strong>（零浪费）</td>
+<td style="text-align: left;">内核按 <code>cu_seqlens</code> 自动施加块对角因果掩码</td>
+</tr>
+</tbody>
+</table></div>
+<p>生产级语音与全模态数据加载普遍采用三层协同基础设施：</p>
+<ul>
+<li><strong>顺序分片存储（<code>WebDataset</code> / <code>Lhotse Shar</code>）</strong>：将数百万条短音频、转写 JSON 与说话人元数据打包为 256 MiB～1 GiB 连续 <code>.tar</code> 分片，通过对象存储或本地 NVMe 顺序流式读取，彻底消除随机寻道瓶颈。</li>
+<li><strong>时长感知动态分桶（<code>Lhotse</code> <code>DynamicCutSampler</code>）</strong>：按音频时长排序分桶，以每批总时长上限 <code>max_duration</code>（如 180 s～300 s）取代固定 <code>batch_size</code>，把同批填充率压低至 5% 以下；同时原生支持分布式 rank 切分与可断点续训的状态化采样器。</li>
+<li><strong>无填充序列打包（FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>）</strong>：在 Stage 2 长上下文多模态预训练（8k～32k token）中，把多段独立的“音频 token + 文本 token”样本首尾拼接成满载序列，既杜绝跨样本注意力泄漏，又消除填充位计算。</li>
+</ul>
+<pre><code class="language-python"># 隔离环境最小配方：Lhotse Shar + DynamicCutSampler + FlashAttention varlen 边界组装
+from lhotse import CutSet
+from lhotse.dataset.sampling import DynamicCutSampler
+import numpy as np
+
+
+def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_hz: float = 12.5):
+    cuts = CutSet.from_shar(in_dir=shar_dir, shuffle_shards=True)
+    sampler = DynamicCutSampler(
+        cuts,
+        max_duration=max_duration,
+        shuffle=True,
+        drop_last=True,
+    )
+    first_batch = next(iter(sampler))
+    # 将变长音频序列拼接为一维无填充流，并生成 FlashAttention varlen 所需的 cu_seqlens
+    seq_lens = [max(1, int(round(c.duration * token_hz))) for c in first_batch]
+    cu_seqlens = np.zeros(len(seq_lens) + 1, dtype=np.int32)
+    cu_seqlens[1:] = np.cumsum(seq_lens)
+    max_seqlen = int(max(seq_lens))
+    return len(first_batch), cu_seqlens, max_seqlen
+</code></pre>
+<hr />
+<h2 id="sec-5">5. 后置参考字典：<code>ms-swift</code> 注册表、九大训练框架与排障矩阵</h2>
+<p>以下三张字典表汇总上游模型家族注册标识、9 套主流开源训练框架许可边界，以及抗遗忘与多卡训练排障对照，便于选型与排错时随时翻查。</p>
+<h3 id="sec-5-1">5.1 <code>ms-swift</code> 主流音频与全模态模型家族注册表（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h3>
+<p>核查 <code>swift/model/models/</code> 注册表与 2025–2026 主流生态演进，下表聚焦现役主力家族（2023–2024 历史 checkpoint 收拢至末行）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（序号 / 注册类型标识）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">序号</th>
@@ -546,414 +1199,9 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 现代单卡 Audio / Omni LoRA 微调配方（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>为彻底消除环境依赖冲突，推荐直接在 <strong>Env A（<code>transformers&gt;=4.50</code>）</strong> 中以 Apache-2.0 商业洁净 checkpoint 起步：纯语音转写与领域热词适配优先选 <strong><code>Qwen3-ASR-1.7B</code></strong>（1×16～24 GiB）；多模态理解与音频指令微调优先选 <strong><code>Qwen2.5-Omni-7B</code> Thinker</strong> 并前置 <code>ENABLE_AUDIO_OUTPUT=0</code>（跳过 Talker 加载，单张 24～48 GiB GPU 即可稳定收敛）：</p>
-<pre><code class="language-bash"># 现代旗舰配方（Env A，transformers&gt;=4.50，Apache-2.0 商用洁净）：
-# 选项 1：Qwen3-ASR-1.7B 单卡领域 ASR LoRA（1 * 16-24 GiB）
-CUDA_VISIBLE_DEVICES=0 \
-swift sft \
-    --model Qwen/Qwen3-ASR-1.7B \
-    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#20000' \
-    --load_from_cache_file true \
-    --split_dataset_ratio 0.01 \
-    --tuner_type lora \
-    --torch_dtype bfloat16 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --gradient_accumulation_steps 8 \
-    --learning_rate 1e-4 \
-    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    --max_length 2048 --warmup_ratio 0.05 \
-    --output_dir output/qwen3_asr_lora
-
-# 选项 2：Qwen2.5-Omni-7B Thinker 单卡音频/多模态 LoRA（1 * 24-48 GiB）
-CUDA_VISIBLE_DEVICES=0 \
-ENABLE_AUDIO_OUTPUT=0 \
-swift sft \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
-              'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
-    --tuner_type lora --torch_dtype bfloat16 \
-    --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
-    --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    --freeze_vit true --freeze_aligner true --max_length 2048 \
-    --output_dir output/qwen25_omni_thinker_1gpu_lora
-</code></pre>
-<blockquote>
-<p><strong>旧版 <code>Qwen2-Audio-7B-Instruct</code> 兼容注记</strong>：若须复现 <code>examples/train/multimodal/audio.sh</code>，请先激活 <strong>Env A-Legacy（<code>transformers==4.48.*</code>）</strong>，将 <code>--model</code> 设为 <code>Qwen/Qwen2-Audio-7B-Instruct</code> 并移除 <code>ENABLE_AUDIO_OUTPUT=0</code> 即可，避免与 <code>transformers&gt;=4.50</code> 主环境混装。</p>
-</blockquote>
-<p>自定义音频指令微调数据集统一采用 JSONL 格式，消息正文中以 <code>&lt;audio&gt;</code> 占位符标示音频插入位置，并在同级 <code>audios</code> 字段中按顺序填入音频绝对路径。微调阶段若需保留通用文本能力，建议把 <code>freeze_aligner</code> 设为 <code>false</code> 的同时混入 30%～50% 纯文本指令回放样本。</p>
-<pre><code class="language-json">{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;请转写这段语音并判断说话人情绪。&quot;}, {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;转写：航班又延误两小时了。\n情绪：愤怒&quot;}], &quot;audios&quot;: [&quot;/data/wavs/clip_001.wav&quot;]}
-</code></pre>
-<h3 id="sec-2-3">2.3 四模态 Omni DeepSpeed ZeRO-2 联合微调配方（<code>[A-一手源码核验]</code>）</h3>
-<p>当同一批次同时混入文本、图像、音频与视频四类样本时，视觉帧数与分辨率上限会直接决定激活显存峰值。核验 <code>examples/train/multimodal/omni/sft.sh</code> 可见官方 4×35 GiB 标准配方通过环境变量显式收紧 <code>VIDEO_MAX_PIXELS</code>、<code>FPS_MAX_FRAMES</code> 与 <code>MAX_PIXELS</code>，并配合 <code>--deepspeed zero2</code> 完成四模态联训：</p>
-<pre><code class="language-bash"># 源码位置：ms-swift/examples/train/multimodal/omni/sft.sh（4 * 35 GiB）
-nproc_per_node=4
-
-# 注意：若切换至 DeepSpeed ZeRO-3，必须改为 ENABLE_AUDIO_OUTPUT=0（机理见 §2.4）
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
-ENABLE_AUDIO_OUTPUT=1 \
-NPROC_PER_NODE=$nproc_per_node \
-VIDEO_MAX_PIXELS=50176 \
-FPS_MAX_FRAMES=12 \
-MAX_PIXELS=1003520 \
-swift sft \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
-              'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
-              'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
-              'swift/VideoChatGPT:all#2000' \
-    --load_from_cache_file true \
-    --split_dataset_ratio 0.01 \
-    --tuner_type lora \
-    --torch_dtype bfloat16 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 1 \
-    --per_device_eval_batch_size 1 \
-    --learning_rate 1e-4 \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --freeze_vit true \
-    --freeze_aligner true \
-    --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
-    --eval_steps 50 \
-    --save_steps 50 \
-    --save_total_limit 2 \
-    --logging_steps 5 \
-    --max_length 2048 \
-    --output_dir output/qwen25_omni_4mod \
-    --warmup_ratio 0.05 \
-    --dataloader_num_workers 4 \
-    --deepspeed zero2
-</code></pre>
-<p>同仓库还提供两项直接复用的配套脚本：一是 <code>examples/train/packing/qwen2_5_omni.sh</code>，在四模态短样本居多时开启序列打包以减少填充算力浪费；二是 <code>examples/export/quantize/omni/gptq.sh</code>，用于在微调完成后对 Thinker 主干执行 GPTQ 量化导出，同时保持前端与声码器精度不被破坏。</p>
-<h3 id="sec-2-4">2.4 DeepSpeed ZeRO-3 <code>ENABLE_AUDIO_OUTPUT=0</code> 陷阱逐行机理剖析（<code>[A-一手源码核验]</code>）</h3>
-<p>在 <code>examples/train/multimodal/omni/sft.sh</code> 第 5 行与 <code>docs/source/Instruction/Command-line-parameters.md</code> 第 890 行中，官方反复提示：<strong>使用 DeepSpeed ZeRO-3 训练 Qwen2.5-Omni 或 Qwen3-Omni 时，必须设置 <code>ENABLE_AUDIO_OUTPUT=0</code>（或 <code>False</code>）</strong>。许多工程师在多卡微调时忽略此标志，直接遭遇死锁、梯度同步超时或 <code>AssertionError</code>。</p>
-<p>逐行核验 <code>swift/model/models/qwen.py</code> 与 <code>swift/model/utils.py</code>，其底层触发链路十分清晰：</p>
-<ol>
-<li><strong>配置加载期实例化 Talker（<code>qwen.py</code> L1654–L1660 与 L1861–L1867）</strong>：<code>Qwen2_5OmniLoader.get_config()</code> 与 <code>Qwen3OmniLoader.get_config()</code> 均通过 <code>get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)</code> 读取环境变量。若未显式设为 <code>0</code>，则沿用 checkpoint <code>config.json</code> 中默认的 <code>enable_audio_output = True</code>，导致 <code>from_pretrained()</code> 将 <code>model.thinker</code>、<code>model.talker</code> 与 <code>model.token2wav</code> 全部实例化进计算图。</li>
-<li><strong>前向传播定向劫持至 Thinker（<code>qwen.py</code> L1667、L1876 与 <code>use_submodel_func</code>）</strong>：加载完成后，两类 Loader 立即调用 <code>swift/model/utils.py</code> 中的 <code>use_submodel_func(base_model, 'thinker')</code>，把顶层模型的 <code>forward</code>、<code>generate</code>、<code>get_input_embeddings</code> 与 <code>gradient_checkpointing_enable</code> 全部重写为直接转发给 <code>base_model.thinker</code>。因此，整个 SFT 训练步只会经过 <code>thinker</code> 及其音视频编码塔，<code>talker</code> 与 <code>token2wav</code> 参数从未参与前向和反向传播。</li>
-<li><strong>ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁</strong>：在 <strong>DeepSpeed ZeRO-2</strong> 下，模型参数本身不跨卡切分，未参与前向的 <code>talker</code> 参数只多占一份静态显存，不会阻断梯度归约；但在 <strong>DeepSpeed ZeRO-3</strong> 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 <code>all-gather</code> 生命周期钩子。由于 <code>talker</code> 参数既被 ZeRO-3 切分纳管，又被 <code>use_submodel_func</code> 永久绕过，极易在参数收集计数、混合精度 checkpoint 保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。</li>
-</ol>
-<pre><code class="language-python"># 关键核验片段：ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
-def get_config(self, model_dir: str):
-    self._check_qwen_omni_utils()
-    config = super().get_config(model_dir)
-    enable_audio_output = get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)
-    if enable_audio_output is not None:
-        config.enable_audio_output = enable_audio_output
-    return config
-
-def get_model(self, model_dir: str, config, processor, model_kwargs):
-    ...
-    model = super().get_model(model_dir, config, processor, model_kwargs)
-    _compat_qwen3_omni_mixed_data(model.thinker, processor)
-    base_model = model.model if 'AWQ' in model.__class__.__name__ else model
-    use_submodel_func(base_model, 'thinker')  # 顶层 forward 仅路由至 thinker
-    patch_get_input_embeddings(base_model.thinker.visual, 'patch_embed')
-    patch_get_input_embeddings(base_model.thinker.audio_tower, 'conv_out')
-    return model
-</code></pre>
-<p><strong>工程规避与权重回拼策略</strong>：</p>
-<ul>
-<li><strong>ZeRO-3 或 Megatron-Core 训练 Thinker 时</strong>：务必在命令行前置 <code>ENABLE_AUDIO_OUTPUT=0</code>，使 <code>from_pretrained()</code> 在建图前即跳过 <code>talker</code> 与 <code>token2wav</code> 加载；推理阶段若需恢复语音输出，直接以 LoRA 适配器挂载回含 Talker 的完整基座权重，或将合并后的 Thinker 权重覆盖回原全模态目录即可。</li>
-<li><strong>若确实要端到端微调 Talker 语音生成</strong>：不应在 <code>use_submodel_func(base_model, 'thinker')</code> 路径下开启 ZeRO-3，而应采用解耦两阶段训练，先训 Thinker 再冻结并用专用脚本对齐 Talker 语音 token（见手册 04 中 <code>Gander</code> 的 Stage 1 / Stage 2 分离设计）。</li>
-</ul>
-<h3 id="sec-2-5">2.5 Qwen3-Omni-30B-A3B MoE 的三种并行配方（<code>[A-一手源码核验]</code>）</h3>
-<p>面对 <code>Qwen3-Omni-30B-A3B-Instruct</code> 这类 30.5B Thinker（完整包约 35.3B、3.3B 激活）的稀疏专家全模态模型，<code>ms-swift</code> 提供了从 Transformers 到 Megatron-Core 的三级阶梯配方，且在 <code>examples/ascend/train/qwen3_omni/</code> 中同步收录了昇腾 NPU 适配脚本：</p>
-<ul>
-<li><strong>阶梯一（Transformers + Packing，2×48 GiB）</strong>：<code>examples/models/qwen3_omni/transformers.sh</code>，开启 <code>--packing true --attn_impl flash_attn --gradient_checkpointing true</code>，适合中小规模指令验证。</li>
-<li><strong>阶梯二（Transformers + ZeRO-3 + Grouped MM，2×60 GiB）</strong>：<code>examples/models/qwen3_omni/zero3.sh</code>，核心在于引入 <code>--experts_impl grouped_mm --padding_free true --deepspeed zero3</code>，把稀疏专家路由矩阵乘合并为单次分组 GEMM，避免逐专家小核启动开销（实战启动时建议同步显式附加 <code>ENABLE_AUDIO_OUTPUT=0</code>）。</li>
-<li><strong>阶梯三（Megatron-Core 专家并行 <code>EP=2</code>，2×50 GiB）</strong>：<code>examples/megatron/multimodal/omni/moe.sh</code>，在长序列高吞吐场景下综合效率最高，核心 CLI 如下：</li>
-</ul>
-<pre><code class="language-bash"># 源码位置：ms-swift/examples/megatron/multimodal/omni/moe.sh（2 * 50 GiB）
-PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
-ENABLE_AUDIO_OUTPUT=0 \
-NPROC_PER_NODE=2 \
-IMAGE_MAX_TOKEN_NUM=1024 \
-VIDEO_MAX_TOKEN_NUM=128 \
-FPS_MAX_FRAMES=12 \
-CUDA_VISIBLE_DEVICES=0,1 \
-megatron sft \
-    --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
-    --save_safetensors true \
-    --merge_lora false \
-    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
-              'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
-              'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
-    --load_from_cache_file true \
-    --tuner_type lora \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --sequence_parallel true \
-    --packing true \
-    --freeze_llm false \
-    --freeze_vit true \
-    --freeze_aligner true \
-    --split_dataset_ratio 0.01 \
-    --expert_model_parallel_size 2 \
-    --moe_permute_fusion true \
-    --moe_grouped_gemm true \
-    --moe_shared_expert_overlap true \
-    --moe_aux_loss_coeff 1e-3 \
-    --micro_batch_size 1 \
-    --global_batch_size 4 \
-    --recompute_granularity full \
-    --recompute_method uniform \
-    --recompute_num_layers 1 \
-    --finetune true \
-    --cross_entropy_loss_fusion true \
-    --lr 1e-4 \
-    --lr_warmup_fraction 0.05 \
-    --min_lr 1e-5 \
-    --num_train_epochs 1 \
-    --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct \
-    --eval_steps 100 \
-    --save_steps 100 \
-    --max_length 4096 \
-    --dataloader_num_workers 8 \
-    --dataset_num_proc 8
-</code></pre>
-<p>该配方有四个面向 MoE 全模态的精细开关：<code>--moe_permute_fusion true</code> 与 <code>--moe_grouped_gemm true</code> 融合 token 重排和分组专家乘加；<code>--moe_shared_expert_overlap true</code> 把共享专家计算与跨卡专家通信重叠掩盖；<code>--moe_aux_loss_coeff 1e-3</code> 防止音频 token 全部塌缩进少数专家导致负载失衡；<code>--cross_entropy_loss_fusion true</code> 消除大词表 <code>logits</code> 显存尖峰。</p>
-<h3 id="sec-2-6">2.6 Omni GRPO、GSPO、DAPO/SAPO/CISPO 与 2026 后 RLVR 配方（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h3>
-<p>核验 <code>swift/rl_core/grpo_algorithm.py</code>、<code>swift/rlhf_trainers/grpo_trainer.py</code>、<code>swift/megatron/trainers/grpo_trainer.py</code> 与 <code>swift/ray/megatron/grpo_trainer.py</code>，<code>ms-swift</code> 已将在线强化学习从单机扩展到 Megatron 与 Ray 架构，原生覆盖 <strong>GRPO</strong>、<strong>GSPO</strong>、<strong>DAPO</strong>、<strong>Dr. GRPO</strong>、<strong>SAPO</strong>、<strong>CISPO</strong>、<strong>RLOO</strong> 与 <strong>REINFORCE++</strong> 等策略族。</p>
-<p>在 <code>swift/rl_core/grpo_algorithm.py</code> 中，<code>compute_rewards_per_func()</code> 接收批内在线生成的 <code>GRPOSample</code> 列表，自动分派同步规则校验器、异步协程或神经网络 <code>nn.Module</code> 奖励插件，拼出形状 <code>[N, n_funcs]</code> 的奖励矩阵并计算组内相对优势。</p>
-<h4 id="h4-配方-a-qwen2-5-omni-7b-多模态-grpo-4-50-g">配方 A：Qwen2.5-Omni-7B 多模态 GRPO（4×50 GiB，ZeRO-2）</h4>
-<pre><code class="language-bash"># 源码位置：ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh（4 * 50 GiB）
-MAX_PIXELS=1003520 \
-NPROC_PER_NODE=4 \
-ENABLE_AUDIO_OUTPUT=1 \
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
-swift rlhf \
-    --rlhf_type grpo \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --reward_funcs external_r1v_acc format \
-    --reward_weights 1 0.5 \
-    --tuner_type lora \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --torch_dtype bfloat16 \
-    --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 \
-    --load_from_cache_file true \
-    --external_plugins examples/train/grpo/plugin/plugin.py \
-    --max_completion_length 2048 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --per_device_eval_batch_size 2 \
-    --learning_rate 1e-5 \
-    --gradient_accumulation_steps 1 \
-    --max_length 8192 \
-    --num_generations 8 \
-    --temperature 1.0 \
-    --top_p 0.99 \
-    --top_k 50 \
-    --system 'examples/train/grpo/prompt.txt' \
-    --deepspeed zero2 \
-    --log_completions true \
-    --output_dir output/qwen25_omni_grpo
-</code></pre>
-<h4 id="h4-配方-b-gspo-dapo-dr-grpo-sapo-与-cispo-">配方 B：GSPO、DAPO、Dr. GRPO、SAPO 与 CISPO 策略开关对照（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h4>
-<p>针对 MoE 路由抖动、组内零方差坍塌与长回复长度偏置，2025–2026 主流策略优化算法在 <code>ms-swift</code>、<code>verl</code> 与 <code>TRL</code> 中对应以下核心开关（数学推导见正文第 11 章 <code>§11.4</code> 与附录 C <code>§21.1</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（策略算法与出处 / 核心机制修正）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">策略算法与出处</th>
-<th scope="col" style="text-align: left;">核心机制修正</th>
-<th scope="col" style="text-align: left;"><code>ms-swift</code> / <code>verl</code> / <code>TRL</code> 关键配置开关</th>
-<th scope="col" style="text-align: left;">适用语音/全模态场景</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>GSPO</strong><br><code>arXiv:2507.18071</code></td>
-<td style="text-align: left;">序列级几何平均重要性比率 $s_j(\theta)$ + 收窄非对称裁剪</td>
-<td style="text-align: left;"><code>--importance_sampling_level sequence --epsilon 3e-4 --epsilon_high 4e-4 --beta 0.0 --steps_per_generation 32</code></td>
-<td style="text-align: left;">30B+ MoE 全模态长思维链 RL，抑制路由抖动方差</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>DAPO</strong><br><code>arXiv:2503.14476</code></td>
-<td style="text-align: left;"><strong>Clip-Higher</strong> + <strong>动态重采样</strong>（剔除全对/全错组）+ <strong>token 级策略损失</strong> + 过长截断软惩罚</td>
-<td style="text-align: left;"><code>verl</code>：<code>algorithm.filter_groups.enable=True</code> + <code>clip_ratio_high=0.28</code> + <code>loss_agg_mode=token-mean</code></td>
-<td style="text-align: left;">根治 GRPO 零方差坍塌与长音视频回复长度偏置</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Dr. GRPO</strong><br><code>arXiv:2503.20783</code></td>
-<td style="text-align: left;">去除长度归一化与组标准差除数偏置，避免难题被稀释</td>
-<td style="text-align: left;"><code>TRL</code> <code>GRPOConfig(loss_type="dr_grpo", scale_rewards=False)</code></td>
-<td style="text-align: left;">短音频感知题与长推理题混训的均衡梯度</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>SAPO</strong><br><code>arXiv:2511.20347</code></td>
-<td style="text-align: left;">以温度可控软门控取代硬裁剪，平滑压制离群比率</td>
-<td style="text-align: left;"><code>ms-swift</code> <code>--loss_type sapo</code>（配合 colocate vLLM <code>sleep_level=1</code>）</td>
-<td style="text-align: left;">MoE 稀疏专家策略更新的平滑稳定替代</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>CISPO</strong><br><code>arXiv:2506.13585</code></td>
-<td style="text-align: left;">直接裁剪重要性采样权重而非目标比率，保护罕见反思 token 梯度</td>
-<td style="text-align: left;">自定义或 <code>verl</code> IS-weight clip 钩子（保留低频推理 token 梯度）</td>
-<td style="text-align: left;">多步声学推理与复杂跨模态工具调用纠错</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-配方-c-连续流匹配-rl-少步蒸馏协同与-2026-后-rlvr-范式">配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（<code>[B-官方文档与论文]</code>）</h4>
-<p>除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 11 章 <code>§11.4–11.5</code>）：</p>
-<ul>
-<li><strong>连续流匹配在线 RL——<code>Flow-GRPO</code>（<code>arXiv:2505.05470</code>）与 <code>DanceGRPO</code>（<code>arXiv:2505.07818</code>）</strong>：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 <code>F5R-TTS</code> <code>arXiv:2504.02407</code> 底层机理）。</li>
-<li><strong>少步分布匹配蒸馏 + 直接指标 RL——<code>DMOSpeech</code>（<code>arXiv:2410.11097</code>）与 <code>DMOSpeech 2</code>（<code>arXiv:2507.14988</code>）</strong>：先以 <code>DMD2</code> 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。</li>
-<li><strong>后 RLVR 反思与 Rubric 生成式奖励音频 RLHF</strong>：<code>Omni-R1</code>（<code>arXiv:2505.09439</code>）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；<strong><code>Step-Audio-R1.5</code></strong>（<code>arXiv:2604.25719</code>，32B 权重闭源，区别于双脑流式的 <code>Step-Audio-R1.1</code>）进一步揭示<strong>“可验证奖励陷阱”</strong>——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 <strong>Rubric 生成式奖励模型</strong>执行音频 <strong>RLHF</strong>（8 项音频基准均分 <code>77.97</code>，<code>MMSU 98.30</code>、<code>MMAU 77.90</code>、<code>Audio MC 41.15</code>）。配套的 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；<strong><code>Qwen3.5-Omni</code></strong>（<code>arXiv:2604.15804</code>）则以 <strong>ARIA</strong> 自适应速率交错对齐稳定流式语音生成。</li>
-</ul>
-<hr />
-<h2 id="sec-3">3. 分布式多模态 RL：<code>verl</code> 与 <code>verl-omni</code> 配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>当强化学习步入 30B+ MoE 规模或多节点音视频长序列采样时，Rollout 生成往往占据 70% 以上的端到端墙钟时间。字节跳动开源的 <code>verl-project/verl</code>（原 <code>volcengine/verl</code>，Apache-2.0）及其官方全模态扩展 <code>verl-project/verl-omni</code>（Apache-2.0）通过 HybridFlow 架构将 FSDP/Megatron 训练进程与 <code>vllm-omni</code> 异步推理进程解耦，成为大规模 Omni RLVR 的主力引擎。</p>
-<h3 id="sec-3-1">3.1 <code>verl-omni</code> 驱动 Qwen3-Omni Thinker GRPO/GSPO 配方（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>使用 <code>verl-omni</code> 前必须导出 <code>VERL_USE_EXTERNAL_MODULES=verl_omni</code> 以注册全模态数据整理器与 <code>vllm_omni</code> Rollout 后端。仓库内置了预置配方 <code>examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh</code>，最小通用启动命令如下：</p>
-<pre><code class="language-bash">export VERL_USE_EXTERNAL_MODULES=verl_omni
-
-python3 -m verl_omni.trainer.main_omni \
-  --config-name=omni_trainer \
-  data.train_files=&quot;$HOME/data/avqa_r1/train.parquet&quot; \
-  data.val_files=&quot;$HOME/data/avqa_r1/test.parquet&quot; \
-  actor_rollout_ref.model.path=&quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot; \
-  actor_rollout_ref.actor.strategy=fsdp \
-  actor_rollout_ref.actor.ppo_mini_batch_size=16 \
-  actor_rollout_ref.rollout.name=vllm_omni \
-  actor_rollout_ref.rollout.tensor_parallel_size=2 \
-  algorithm.adv_estimator=grpo \
-  algorithm.use_kl_in_reward=False \
-  reward.reward_manager.source=register \
-  reward.reward_manager.name=naive \
-  trainer.total_training_steps=100 \
-  trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
-</code></pre>
-<h3 id="sec-3-2">3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（<code>[B-官方文档与论文]</code>）</h3>
-<p>正文第 11 章指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>）与“可验证奖励陷阱”（<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>）。在 <code>ms-swift</code> <code>--external_plugins</code> 或 <code>verl-omni</code> <code>reward_manager</code> 中，建议按<strong>三元协同原则</strong>组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（<code>DiffRO</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（任务类别 / 主可验证准确率奖励）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">任务类别</th>
-<th scope="col" style="text-align: left;">主可验证准确率奖励 $R_{\mathrm{acc}}$</th>
-<th scope="col" style="text-align: left;">辅助格式 / 生成式 Rubric 裁判</th>
-<th scope="col" style="text-align: left;">工程防作弊要点</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>ASR / 语码转换转写</strong></td>
-<td style="text-align: left;">$\max(0, 1 - \mathrm{WER}(y, y^*))$ 或 $\mathbb{I}[\mathrm{WER} \lt  \tau]$</td>
-<td style="text-align: left;">语种脚本一致性惩罚 + <code>StepAudio 2.5</code> 可验证 MTP 约束</td>
-<td style="text-align: left;">统一文本归一化规则，避免标点差异引发虚假梯度</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>声音事件定位（SED）</strong></td>
-<td style="text-align: left;">时间区间交并比 $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$</td>
-<td style="text-align: left;">事件集合 F1 + 严格 JSON 时间戳解析校验</td>
-<td style="text-align: left;">毫秒级边界无法靠语言先验蒙对，强迫模型锚定声学帧</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>多选题与开放式音频对话</strong></td>
-<td style="text-align: left;">客观题精确匹配 + <strong>Rubric 生成式 RM</strong>（韵律/共情/多轮连贯）</td>
-<td style="text-align: left;"><code>&lt;think&gt;...&lt;/think&gt;&lt;answer&gt;...&lt;/answer&gt;</code> + 长度惩罚</td>
-<td style="text-align: left;">平衡分析准确度与自然口语交互，避开“答题机”退化</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>零样本 TTS 与表达力</strong></td>
-<td style="text-align: left;">冻结 ASR WER + WavLM <code>SIM-o</code> + UTMOS / SER</td>
-<td style="text-align: left;">非言语发声 <code>NV-CER</code> 与时长异常惩罚</td>
-<td style="text-align: left;">离散 token 优先用 <code>DiffRO</code> 可微直通梯度；连续流模型对接 <code>Flow-GRPO</code> / <code>DMOSpeech 2</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>全双工轮次控制（DuplexPO）</strong></td>
-<td style="text-align: left;">仅在动态关键窗口计算因子化对话奖励 <code>FCDR</code></td>
-<td style="text-align: left;">分离“何时说/退让”与“说什么”两条奖励轴</td>
-<td style="text-align: left;">防止模型靠一直沉默刷低误打断率，或靠强行抢话刷高信息量</td>
-</tr>
-</tbody>
-</table></div>
-<pre><code class="language-python"># 最小音频时序定位 + 格式校验 RLVR 插件骨架（兼容 ms-swift / verl-omni）
-import re
-
-
-def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -&gt; float:
-    ps, pe = min(pred_span), max(pred_span)
-    gs, ge = min(gold_span), max(gold_span)
-    inter = max(0.0, min(pe, ge) - max(ps, gs))
-    union = max(pe, ge) - min(ps, gs)
-    return inter / union if union &gt; 1e-6 else 0.0
-
-
-def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) -&gt; float:
-    fmt_ok = bool(re.fullmatch(r&quot;\s*&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;\s*&quot;, completion, re.S))
-    ans_match = re.search(r&quot;&lt;answer&gt;\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*&lt;/answer&gt;&quot;, completion)
-    tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
-    # 防止过长无效文本代理思维链稀释声学注意力
-    think_match = re.search(r&quot;&lt;think&gt;(.*?)&lt;/think&gt;&quot;, completion, re.S)
-    len_pen = 0.1 if (think_match and len(think_match.group(1)) &gt; 1600) else 0.0
-    return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
-</code></pre>
-<hr />
-<h2 id="sec-4">4. 大规模音频数据工程：<code>Emilia-Pipe</code>、<code>Lhotse</code> 与 <code>varlen</code> 打包（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>语音预训练的缩放律研究（Cuervo &amp; Marxer <code>arXiv:2404.00685</code>）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 <code>TWIST</code>（<code>arXiv:2305.13009</code>）与 <code>AudioPaLM</code>（<code>arXiv:2306.12925</code>）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> 托管，本节聚焦可直接执行的 CLI 与加载器配方。</p>
-<h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> 清洗运行配方与 <code>Emilia-YODAS</code> 商用子集隔离（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>Amphion 开源的 <code>Emilia-Pipe</code>（<code>arXiv:2407.05361</code>）源码位于 <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>，与长对话演进版 <code>Emilia2</code>（<code>arXiv:2611.13614</code>，229k h）同为 24 kHz 野外音频清洗主流流水线。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 <code>Emilia</code>（101k h）与 <code>Emilia2</code> 均为 <strong>CC-BY-NC-4.0</strong>，而 <code>Emilia-Large</code> 中的 <strong><code>Emilia-YODAS</code> 子集（<code>arXiv:2501.15907</code>，114k+ h）遵循 CC-BY-4.0</strong>，仅当隔离加载时才满足商业洁净要求：</p>
-<pre><code class="language-bash"># 配方 1：运行 Emilia-Pipe 清洗自有授权或 CC0/CC-BY 原始音源（MIT 工具链）
-git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
-cd ~/src/Amphion/preprocessors/Emilia
-# config.json 关键质检门槛：sample_rate=24000, min_dur=3.0, max_dur=30.0, dnsmos_ovrl&gt;=3.0
-python main.py \
-  --config_path config.json \
-  --batch_size 16 \
-  --compute_type float16 \
-  --whisper_arch medium \
-  --threads 8
-
-# 配方 2：商业模型仅拉取 Emilia-YODAS（CC-BY-4.0），禁止混入原版 Emilia（CC-BY-NC-4.0）
-python3 -c '
-from datasets import load_dataset
-ds = load_dataset(
-    &quot;amphion/Emilia-Dataset&quot;,
-    data_files={&quot;train&quot;: &quot;Emilia-YODAS/EN/*.tar&quot;},  # 严格限定 CC-BY-4.0 子目录
-    streaming=True,
-)
-print(next(iter(ds[&quot;train&quot;])).keys())
-'
-</code></pre>
-<h3 id="sec-4-2">4.2 <code>Lhotse</code> 动态时长分桶、<code>WebDataset</code> 顺序分片与 <code>varlen</code> 序列打包（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>生产级语音与全模态数据加载普遍采用三层协同基础设施：</p>
-<ul>
-<li><strong>顺序分片存储（<code>WebDataset</code> / <code>Lhotse Shar</code>）</strong>：将数百万条短音频、转写 JSON 与说话人元数据打包为 256 MiB～1 GiB 连续 <code>.tar</code> 分片，通过对象存储（S3/GCS/OSS）或本地 NVMe 顺序流式读取，彻底消除随机寻道瓶颈。</li>
-<li><strong>时长感知动态分桶（<code>Lhotse</code> <code>DynamicCutSampler</code>）</strong>：按音频时长排序分桶，以每批总时长上限 <code>max_duration</code>（例如 180 s～300 s）取代固定 <code>batch_size</code>，把同批填充率压低至 5% 以下；同时原生支持分布式 rank 切分与可断点续训的状态化采样器（应对抢占式 GPU 节点）。</li>
-<li><strong>无填充序列打包（FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>）</strong>：在 Stage 2 长上下文多模态预训练（8k～32k token）中，把多段独立的“音频 token + 文本 token”样本首尾拼接成满载序列，通过累积长度数组 <code>cu_seqlens</code> 构造块对角因果注意力掩码，既杜绝跨样本注意力泄漏，又消除填充位计算。</li>
-</ul>
-<pre><code class="language-python"># 隔离环境最小配方：Lhotse Shar + DynamicCutSampler + FlashAttention varlen 边界组装
-from lhotse import CutSet
-from lhotse.dataset.sampling import DynamicCutSampler
-import numpy as np
-
-
-def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_hz: float = 12.5):
-    cuts = CutSet.from_shar(in_dir=shar_dir, shuffle_shards=True)
-    sampler = DynamicCutSampler(
-        cuts,
-        max_duration=max_duration,
-        shuffle=True,
-        drop_last=True,
-    )
-    first_batch = next(iter(sampler))
-    # 将变长音频序列拼接为一维无填充流，并生成 FlashAttention varlen 所需的 cu_seqlens
-    seq_lens = [max(1, int(round(c.duration * token_hz))) for c in first_batch]
-    cu_seqlens = np.zeros(len(seq_lens) + 1, dtype=np.int32)
-    cu_seqlens[1:] = np.cumsum(seq_lens)
-    max_seqlen = int(max(seq_lens))
-    return len(first_batch), cu_seqlens, max_seqlen
-</code></pre>
-<hr />
-<h2 id="sec-5">5. 主流开源语音与全模态训练框架横评（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>除 <code>ms-swift</code> 与 <code>verl-omni</code> 之外，开源训练生态在语音全栈（<code>ESPnet</code>、<code>WeNet</code>、<code>NeMo</code>）、轻量微调与编解码（<code>SLAM-LLM</code>、<code>Amphion</code>、<code>LLaMA-Factory</code>、<code>Unsloth</code>）及通用后训练对齐（<strong><code>TRL</code></strong>、<strong><code>OpenRLHF</code></strong>）三条主线上分工清晰。下表对照 9 个高频开源框架（许可边界核验自 <code>SOURCES.lock.json</code> Cat 4）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（框架与官方仓库 / 核心定位与代表模型）"><table>
+<h3 id="sec-5-2">5.2 九大开源语音与全模态训练框架横评（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
+<p>除 <code>ms-swift</code> 与 <code>verl-omni</code> 之外，开源训练生态在语音全栈（<code>ESPnet</code>、<code>WeNet</code>、<code>NeMo</code>）、轻量微调与编解码（<code>SLAM-LLM</code>、<code>Amphion</code>、<code>LLaMA-Factory</code>、<code>Unsloth</code>）及通用后训练对齐（<strong><code>TRL</code></strong>、<strong><code>OpenRLHF</code></strong>）三条主线上分工清晰（许可边界核验自 <code>SOURCES.lock.json</code> Cat 4，核验日期：<code>2026-12-08</code>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（框架与官方仓库 / 核心定位与代表模型）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">框架与官方仓库</th>
@@ -1055,11 +1303,9 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --n_samples_per_prompt 8 --colocate_all_models --vllm_enable_sleep \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
-<hr />
-<h2 id="sec-6">6. 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h2>
-<p>五大抗遗忘机制的理论推导——涵盖 MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦——详见正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> 与第 11 章 <code>§11.1–11.2</code>。本节只保留可直接套入命令行的配置差分表与多卡故障定位表。</p>
-<h3 id="sec-6-1">6.1 抗遗忘与后 RLVR 对齐的关键配置差分</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（工程目标 / 对应机制与论文）"><table>
+<h3 id="sec-5-3">5.3 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> 与第 11 章 <code>§11.1–11.2</code>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（工程目标 / 对应机制与论文）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">工程目标</th>
@@ -1095,8 +1341,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-6-2">6.2 多卡音频/全模态训练高频排障矩阵</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（故障现象 / 高概率根因）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（故障现象 / 高概率根因）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">故障现象</th>
@@ -1116,7 +1361,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <td style="text-align: left;"><strong>导入模型报 <code>transformers</code> 属性错</strong></td>
 <td style="text-align: left;"><code>Qwen2-Audio</code>（需 <code>4.48.*</code>）与 <code>Qwen3-ASR</code>/<code>Qwen3-Omni</code>（需 <code>&gt;=4.50</code>）混装在同一环境</td>
 <td style="text-align: left;">执行 <code>python -c "import transformers; print(transformers.__version__)"</code></td>
-<td style="text-align: left;">按 §1 用 <code>uv venv</code> 拆分 Env A（<code>&gt;=4.50</code>）与 Env A-Legacy（<code>4.48.*</code>）</td>
+<td style="text-align: left;">按 §1.2 用 <code>uv venv</code> 拆分 Env A（<code>&gt;=4.50</code>）与 Env A-Legacy（<code>4.48.*</code>）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>偶发 OOM 且显存随步数剧烈震荡</strong></td>
@@ -1169,7 +1414,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -1180,7 +1425,9 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1321,7 +1568,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1333,7 +1580,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1352,7 +1599,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1363,6 +1610,139 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1384,6 +1764,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1395,24 +1776,52 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1422,6 +1831,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1429,21 +1839,25 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1472,7 +1886,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1520,17 +1934,43 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1563,13 +2003,28 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1775,6 +2230,10 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

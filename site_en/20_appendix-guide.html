@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
+<meta name="tutorial-source-digest" content="d6cdeecb8595">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -245,6 +379,7 @@ window.MathJax = {
     pageReady: function () {
       return MathJax.startup.defaultPageReady().then(function () {
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       });
     }
   }
@@ -348,7 +483,7 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
 <li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
@@ -382,59 +517,56 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-20-1">20.1 Canonical Reading-Route Pointer, 25-Chapter &amp; 8-Handbook Asset Index, and Oral Gate Self-Check</h2>
-<p>The book's <strong>canonical home</strong> for reading routes—covering Tracks A–D, DSP/LLM dual-background fast tracks, and the acyclic <code>Gate 1A → 1B → 2a → 2b → Gate 3</code> prerequisite graph—lives in Section 3 of <strong><a href="index.html">Overview &amp; Navigation</a></strong>. We intentionally avoid duplicating route tables here to prevent cross-file drift. The core Track B engineering spine explicitly integrates <strong><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a (Data Engineering &amp; Multimodal Pretraining)</a></strong>, <strong><a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">Chapter 18 §18.1 (Tonal &amp; Code-Switching Speech)</a></strong>, and <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone Workshop</a></strong>.</p>
-<h3 id="sec-20-1-1">20.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets</h3>
-<blockquote>
-<p><strong>Canonical Repository Truth Counts (2026-12 Freeze)</strong>: <strong>25</strong> main chapters (<code>+10a</code>), <strong>8</strong> Layer-2 source &amp; capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>247</strong> pinned upstream repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>), <strong>102</strong> deterministic mechanism-verification WAVs, <strong>143</strong> figures, <strong>88</strong> JSON verification reports, <strong>331</strong> pure-NumPy exercises, <strong>6</strong> zero-install browser labs, <strong>7</strong> apples-to-apples SOTA matrices (<code>HB-06</code> &amp; <code>2026-12.json</code>), and <strong>25</strong> documented license traps (<code>L01–L25</code>).</p>
-</blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Module Group / Core Documents Covered (All 25 Chapters))"><table>
+<p>The book's <strong>canonical home</strong> for weekly reading routes—covering Tracks A–D, DSP/LLM dual-background fast tracks, and the acyclic <code>Gate 1A → 1B → 2a → 2b → Gate 3</code> prerequisite graph—lives in Section 3 of <strong><a href="index.html">Overview &amp; Navigation</a></strong>. We intentionally avoid duplicating full route schedules here to prevent cross-file drift; instead, use the <strong>1-Minute Track Picker Card</strong> below to locate your starting chapter immediately:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Learner Profile &amp; Goal / Recommended Track (Full Schedule in 00_overview.md §3))"><table>
 <thead>
 <tr>
-<th scope="col">Module Group</th>
-<th scope="col">Core Documents Covered (All 25 Chapters)</th>
-<th scope="col">Math Gate</th>
-<th scope="col">Paired Browser Labs &amp; Kernels</th>
+<th scope="col">Learner Profile &amp; Goal</th>
+<th scope="col">Recommended Track (Full Schedule in <code>00_overview.md</code> §3)</th>
+<th scope="col">Priority Starting Chapters</th>
+<th scope="col">Typical Ramp-Up</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Onboarding &amp; Math Bedrock</strong></td>
-<td><a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Ch 0</a> (Gates 1A–2b), <a href="01_problem-definition.html">Ch 1</a></td>
-<td>Zero-Barrier → Gate 1A</td>
-<td><code>quickstart_demo.py</code>, <code>E00</code>–<code>E01</code></td>
+<td><strong>Product Architect / Big-Picture Sprint</strong></td>
+<td><strong>Track A (Weekend Architecture Sprint)</strong></td>
+<td><code>00a</code> → Ch 1 → Ch 9–10 → Ch 13 Red Lines</td>
+<td><code>6–8 hours</code></td>
 </tr>
 <tr>
-<td><strong>Front-Ends, Codecs &amp; Backbones</strong></td>
-<td><a href="02_acoustic-frontends-ssl.html">Ch 2</a> (SSL), <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (Codecs), <a href="04_multistream-omni-architectures.html">Ch 4</a> (Omni Backbones)</td>
-<td>Gate 1B → 2a → 2b</td>
-<td><a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>, <code>E02</code>–<code>E04</code></td>
+<td><strong>Beginner / Speech &amp; Voice Engineer</strong></td>
+<td><strong>Track B (Full Core Spine Track)</strong></td>
+<td>Ch 0–13 core spine → Ch 18 §18.1 → <code>HB-07</code></td>
+<td><code>~6 weeks</code></td>
 </tr>
 <tr>
-<td><strong>Core Speech &amp; AV Tasks</strong></td>
-<td><a href="05_asr-translation-speaker.html">Ch 5</a> (ASR/S2ST), <a href="06_tts-speech-generation.html">Ch 6</a> (TTS/Cloning), <a href="07_audio-understanding-reasoning.html">Ch 7</a> (Understanding), <a href="08_music-sfx-av-generation.html">Ch 8</a> (Music/SFX/AV)</td>
-<td>Gate 2b</td>
-<td><a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a>, <code>E05</code>–<code>E08</code></td>
+<td><strong>Speech DSP or Text-LLM Engineer</strong></td>
+<td><strong>Track C (Dual-Background Fast Track)</strong></td>
+<td>Skip familiar basics; target Ch 2–4 / 7–12 gaps</td>
+<td><code>2–4 weeks</code></td>
 </tr>
 <tr>
-<td><strong>Full-Duplex, Agents &amp; Data</strong></td>
-<td><a href="09_full-duplex-dialogue.html">Ch 9</a> (Full-Duplex), <a href="10_voice-agent-engineering.html">Ch 10</a> (Voice Agents), <a href="10a_data-engineering-and-multimodal-pretraining.html">Ch 10a</a> (Data &amp; Pretraining)</td>
-<td>Gate 2b (+ §10.4 econ)</td>
-<td><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, <code>E09</code>–<code>E10</code> (Ch 10a → <code>E11-01</code>–<code>E11-07</code>)</td>
-</tr>
-<tr>
-<td><strong>RL, Serving &amp; Selection</strong></td>
-<td><a href="11_sft-preference-and-audio-rl.html">Ch 11</a> (Audio RL), <a href="12_streaming-serving-edge.html">Ch 12</a> (Serving/Quant), <a href="13_evaluation-benchmarks-selection.html">Ch 13</a> (Red Lines/Selection)</td>
-<td>Gate 2b + Gate 3</td>
-<td><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, <code>E11</code>–<code>E13</code></td>
-</tr>
-<tr>
-<td><strong>Five Extensions &amp; Appendices</strong></td>
-<td><a href="14_spatial-array-enhancement-bridge.html">Ch 14</a> (Spatial), <a href="15_continuous-and-diffusion-audio-lm.html">Ch 15</a> (Diffusion LM), <a href="16_safety-watermarking-privacy.html">Ch 16</a> (Safety), <a href="17_embodied-av-avatars-gui-agents.html">Ch 17</a> (Embodied AV), <a href="18_multilingual-clinical-bioacoustics.html">Ch 18</a> (<code>§18.1</code> Track B Core Ext + Clinical/Bio), <a href="19_appendix-symbols-math.html">App A</a> / App B / <a href="21_appendix-advanced-math.html">App C</a></td>
-<td>Gate 3 (on-demand)</td>
-<td><code>E14</code>–<code>E20</code>, <code>verify_appendix_a/b.py</code>, <code>verify_gate3.py</code></td>
+<td><strong>Researcher / Full-Stack Technical Lead</strong></td>
+<td><strong>Track D (Frontier Research Track)</strong></td>
+<td>Full spine + Ch 14–18 + App C + <code>HB-06</code></td>
+<td><code>10–14 weeks</code></td>
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-20-1-1">20.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets</h3>
+<blockquote>
+<p><strong>Canonical Repository Truth Counts (2026-12 Freeze)</strong>: <strong>25</strong> main chapters (<code>+10a</code>), <strong>8</strong> Layer-2 source &amp; capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>247</strong> pinned upstream repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>), <strong>112</strong> deterministic mechanism-verification WAVs, <strong>158</strong> static/conceptual figures, <strong>91</strong> machine-verified JSON reports, <strong>36</strong> zero-GPU pure-NumPy core algorithm kernels, <strong>339</strong> runnable exercises, <strong>6</strong> zero-install browser labs, <strong>7</strong> apples-to-apples SOTA matrices (<code>HB-06</code> &amp; <code>2026-12.json</code>), and <strong>25</strong> documented license traps (<code>L01–L25</code>).</p>
+</blockquote>
+<p>To keep navigation scannable without wide multi-link table wrapping, all 25 core chapters, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:</p>
+<ul>
+<li><strong>Module 1 · Onboarding &amp; Math Bedrock</strong> (Zero-Barrier → Gate 1A): <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Ch 0</a> (Gates 1A–2b), <a href="01_problem-definition.html">Ch 1</a>; paired with <code>quickstart_demo.py</code> and <code>E00</code>–<code>E01</code>.</li>
+<li><strong>Module 2 · Front-Ends, Codecs &amp; Omni Backbones</strong> (Gate 1B → 2b): <a href="02_acoustic-frontends-ssl.html">Ch 2</a> (Front-Ends/SSL), <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (Codecs), <a href="04_multistream-omni-architectures.html">Ch 4</a> (Multi-Stream Backbones); paired with <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>, and <code>E02</code>–<code>E04</code>.</li>
+<li><strong>Module 3 · Core Speech &amp; Audio-Visual Tasks</strong> (Gate 2b): <a href="05_asr-translation-speaker.html">Ch 5</a> (ASR/S2ST), <a href="06_tts-speech-generation.html">Ch 6</a> (TTS/Cloning), <a href="07_audio-understanding-reasoning.html">Ch 7</a> (Understanding/Reasoning), <a href="08_music-sfx-av-generation.html">Ch 8</a> (Music/SFX/AV); paired with <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a> and <code>E05</code>–<code>E08</code>.</li>
+<li><strong>Module 4 · Full-Duplex, Agents &amp; Data Engineering</strong> (Gate 2b): <a href="09_full-duplex-dialogue.html">Ch 9</a> (Full-Duplex), <a href="10_voice-agent-engineering.html">Ch 10</a> (Voice Agents &amp; Unit Economics), <a href="10a_data-engineering-and-multimodal-pretraining.html">Ch 10a</a> (Data &amp; Pretraining); paired with <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, <code>E09</code>–<code>E10</code>, and <code>E10a-01</code>–<code>E10a-08</code>.</li>
+<li><strong>Module 5 · Post-Training, Serving &amp; Evaluation</strong> (Gate 2b + Gate 3): <a href="11_sft-preference-and-audio-rl.html">Ch 11</a> (Audio RL), <a href="12_streaming-serving-edge.html">Ch 12</a> (Serving/Quantization), <a href="13_evaluation-benchmarks-selection.html">Ch 13</a> (Four Red Lines/Selection); paired with <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and <code>E11</code>–<code>E13</code>.</li>
+<li><strong>Module 6 · Five Frontier Extensions &amp; Three Appendices</strong> (Gate 3 on-demand): <a href="14_spatial-array-enhancement-bridge.html">Ch 14</a> (Spatial Arrays), <a href="15_continuous-and-diffusion-audio-lm.html">Ch 15</a> (Continuous/Diffusion LM), <a href="16_safety-watermarking-privacy.html">Ch 16</a> (Safety/Watermarking), <a href="17_embodied-av-avatars-gui-agents.html">Ch 17</a> (Embodied AV), <a href="18_multilingual-clinical-bioacoustics.html">Ch 18</a> (<code>§18.1</code> Track B core extension + Clinical/Bio), <a href="19_appendix-symbols-math.html">App A</a> / App B / <a href="21_appendix-advanced-math.html">App C</a>; paired with <code>E14</code>–<code>E20</code>, <code>verify_appendix_a/b.py</code>, and <code>verify_gate3.py</code>.</li>
+</ul>
 <p>The table below pairs all <strong>8 Layer-2 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> with study milestones to bridge pure-NumPy educational kernels straight into live GPU production stacks:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Handbook &amp; Direct Link / Recommended Trigger Point)"><table>
 <thead>
@@ -473,7 +605,7 @@ window.MathJax = {
 <tr>
 <td><strong><a href="research/05_exercises_audio_and_labs.html">HB-05</a></strong> (Asset &amp; Exercise Map)</td>
 <td>Full repo reproduction</td>
-<td>Cross-index of 331 exercises, 102 deterministic WAVs, 143 figures &amp; 88 reports</td>
+<td>Cross-index of 339 exercises, 112 deterministic WAVs, 158 figures &amp; 36 pure-NumPy kernels</td>
 </tr>
 <tr>
 <td><strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong> (SOTA &amp; License Ledger)</td>
@@ -488,7 +620,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-20-1-2">20.1.2 Six Oral Gate-Promotion Self-Checks</h3>
-<p>Before moving to the next phase, test true comprehension with these six <strong>oral gate-promotion checks</strong> rather than counting pages read:</p>
+<p>Before moving to the next phase, close the book and answer these six <strong>oral gate-promotion checks</strong> aloud, then expand the reference answers below to verify every formula and physical argument:</p>
 <ol>
 <li><strong>Gate 1A → 1B check</strong>: Without notes, explain why $16\ \mathrm{kHz}$ sampling folds a $10\ \mathrm{kHz}$ tone to $6\ \mathrm{kHz}$ and why <code>float16</code> logits above <code>11.1</code> require max subtraction.</li>
 <li><strong>Gate 1B → 2a check</strong>: Derive mentally why 32 layers, 8 KV heads, head dim 128 in FP16 use <code>128 KiB</code> per token, and why text-only 3D TMRoPE reduces to 1D RoPE.</li>
@@ -497,6 +629,17 @@ window.MathJax = {
 <li><strong>Part II → Part III check</strong>: Explain why optimizing WER alone causes flat drawling, why continual pre-training needs ~<code>50%</code> text replay (Chapter 10a), and why a full-duplex FSM requires both <code>WAIT</code> and <code>DUAL</code> states.</li>
 <li><strong>Part III → Gate 3 &amp; Capstone check</strong>: Explain why single-stream H100 decoding uses under 0.5% of compute FLOPs, and why 6-bit quantization can raise translation chrF while severely hurting emotion accuracy.</li>
 </ol>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Six Oral Self-Check Reference Answers & Key Formulas (Click to Expand)</summary>
+<ol>
+<li><strong>Gate 1A → 1B</strong>: At $16\ \mathrm{kHz}$, the Nyquist limit is $8\ \mathrm{kHz}$; a $10\ \mathrm{kHz}$ tone overshoots by $2\ \mathrm{kHz}$ and mirrors back to $|10 - 16| = 6\ \mathrm{kHz}$. Because <code>float16</code> tops out at $65{,}504$ ($\ln 65504 \approx 11.09$), raw $\exp(z)$ overflows to <code>inf/inf = NaN</code>; subtracting $\max z$ exploits shift invariance to prevent overflow (<code>E19-01</code>).</li>
+<li><strong>Gate 1B → 2a</strong>: Each layer stores both K and V tensors at $2\ \mathrm{B}$ per FP16 element, giving $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$ per token (never drop the leading factor of <code>2</code>). For text-only tokens, 3D coordinates $(t, h, w)$ increment identically, collapsing the rotation angle into a single scalar equivalent to 1D RoPE.</li>
+<li><strong>Gate 2a → 2b</strong>: At $L = 4$, half-width is $1.5$, so $1.5\tanh(z) \in (-1.5, 1.5)$ rounds only to the 3 levels $\{-1, 0, +1\}$, leaving $1 - (3/4)^4 = 68.36\%$ dead codes in 4D (<code>E19-04</code>). Mimi decouples its semantic codebook in parallel with acoustic RVQ so heavy early acoustic reconstruction losses do not crowd out semantic capacity.</li>
+<li><strong>Gate 2b → Core Tasks</strong>: CTC strictly merges adjacent duplicates first and deletes blanks $\varnothing$ second, so <code>a ∅ a</code> preserves <code>"aa"</code> whereas <code>a a</code> collapses to <code>"a"</code> (<code>E19-11</code>). Along an OT-CFM straight path, $w_{\mathrm{cfg}} = 1$ follows conditional velocity $\mathbf{v}_c$ to $\mathbf{x}_1$, while $w_{\mathrm{cfg}} = 2$ extrapolates one extra difference vector via $\mathbf{v}_u + 2(\mathbf{v}_c - \mathbf{v}_u)$.</li>
+<li><strong>Part II → Part III</strong>: Optimizing WER alone induces Goodhart reward hacking—slowing syllables and flattening prosody to satisfy a frozen ASR judge (<code>E20-08</code>). Mixing ~<code>50%</code> text replay during continual pre-training prevents catastrophic text forgetting, while a five-state FSM uses <code>WAIT</code> to buffer thinking pauses and <code>DUAL</code> to pass short backchannels ("uh-huh/yeah") without false stops.</li>
+<li><strong>Part III → Gate 3 &amp; Capstone</strong>: Single-stream decoding computes one token per step while streaming all weights from HBM, keeping arithmetic intensity below $1\ \mathrm{FLOP/B}$—under $0.4\%$ of H100's ~<code>295 FLOP/B</code> ridge point. Coarse quantization noise can mildly regularize lexical decoding (leaving chrF flat or slightly higher) while erasing high-frequency prosodic cues and tanking SER (Lexical Blindspot, Red Line 4).</li>
+</ol>
+</details>
 <hr />
 <h2 id="sec-20-2">20.2 Speech, Audio, and Omni Field Landscape Map (2020–2026)</h2>
 <p>Speech and omni-modal AI sits at the intersection of signal processing, phonetics, computational linguistics, and machine learning. Each community follows different publication cycles, code conventions, and evaluation norms. This section maps key venues, benchmarks, seven-year milestones, licensing traps, and curated primary literature.</p>
@@ -556,67 +699,70 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-20-2-2">20.2.2 Authoritative Benchmarks and Evaluation Ecosystem (Apples-to-Apples Anchors)</h3>
-<p>The table below catalogs the field's standard evaluation suites as of late 2026. All <strong>7 apples-to-apples SOTA matrices</strong>, bias diagnostics, and license details reside in <a href="13_evaluation-benchmarks-selection.html">Chapter 13</a> and Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Domain / Representative Benchmarks &amp; Toolkits)"><table>
+<p>The table below offers a concise domain map of the field's standard late-2026 evaluation suites (full <strong>7 apples-to-apples SOTA matrices</strong> and license bounds live in <a href="13_evaluation-benchmarks-selection.html">Chapter 13</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Domain / Representative Suites &amp; Tools)"><table>
 <thead>
 <tr>
 <th scope="col">Task Domain</th>
-<th scope="col">Representative Benchmarks &amp; Toolkits</th>
+<th scope="col">Representative Suites &amp; Tools</th>
 <th scope="col">Primary Metrics &amp; Polarity</th>
 <th scope="col">Mandatory Pitfall Guard (Red Line)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Neural Codecs &amp; Quality</strong></td>
-<td><code>Codec-SUPERB</code>, <code>VERSA</code>, LibriSpeech-test</td>
-<td>PESQ-WB ($\uparrow$), STOI ($\uparrow$), UTMOS ($\uparrow$), dWER ($\downarrow$), SIM-o ($\uparrow$)</td>
-<td>Pin codebook depth and bitrate (e.g., Mimi 6/8/16 levels); never mix <code>SIM-r</code> (Red Line 2)</td>
+<td><strong>Neural Codecs</strong></td>
+<td><code>Codec-SUPERB</code>, <code>VERSA</code></td>
+<td>PESQ / STOI / UTMOS↑, dWER↓, SIM-o↑</td>
+<td>Pin codebooks &amp; bitrate; never mix <code>SIM-r</code> (Red Line 2)</td>
 </tr>
 <tr>
-<td><strong>ASR &amp; Speaker Tasks</strong></td>
-<td><code>Open ASR Leaderboard</code>, LibriSpeech, WenetSpeech, FLEURS, <code>MeetEval</code></td>
-<td>WER / CER ($\downarrow$), DER ($\downarrow$), cpWER / tcpWER ($\downarrow$), RTFx ($\uparrow$)</td>
-<td>Lock identical text-normalization versions to avoid Whisper rule swings (<code>E19-15</code>)</td>
+<td><strong>ASR &amp; Speaker</strong></td>
+<td><code>Open ASR</code>, LibriSpeech, <code>MeetEval</code></td>
+<td>WER / CER↓, DER↓, cpWER↓, RTFx↑</td>
+<td>Lock identical text normalizer version (<code>E19-15</code>)</td>
 </tr>
 <tr>
-<td><strong>TTS &amp; Voice Cloning</strong></td>
-<td><code>Seed-TTS-Eval</code> (en/zh/hard), <code>EmergentTTS-Eval</code>, <code>TTSDS2</code>, blind arenas</td>
-<td>WER ($\downarrow$), SIM-o ($\uparrow$), Bradley-Terry Elo ($\uparrow$), TTFA ($\downarrow$)</td>
-<td>Watch for UTMOS rank inversion at high fidelity (<code>E13-15</code>); never mix panels' raw MOS (Red Line 1)</td>
+<td><strong>TTS &amp; Cloning</strong></td>
+<td><code>Seed-TTS-Eval</code>, <code>TTSDS2</code></td>
+<td>WER↓, SIM-o↑, Elo↑, TTFA↓</td>
+<td>High-fidelity UTMOS inversion; no cross-panel MOS</td>
 </tr>
 <tr>
-<td><strong>Audio Understanding &amp; Long QA</strong></td>
-<td><code>MMAU</code>, <code>MMAU-Pro</code>, <code>MMAR</code>, Clotho, AudioCaps, IEMOCAP, <code>AudioMarathon</code>, <code>BLAB</code>, <code>VoiceGiraffe</code></td>
-<td>Accuracy ($\uparrow$), hour-scale long-audio QA ($\uparrow$), WA/UA ($\uparrow$)</td>
-<td>Audit text shortcuts &amp; Audio-CoT inverted scaling (Ch 7 §7.4); <code>VoiceGiraffe</code> targets hour-scale audio QA</td>
+<td><strong>Understanding</strong></td>
+<td><code>MMAU-Pro</code>, <code>MMAR</code>, <code>VoiceGiraffe</code></td>
+<td>Accuracy↑, hour-scale QA↑, WA/UA↑</td>
+<td>Guard text shortcuts &amp; Audio-CoT inversion (Ch 7)</td>
 </tr>
 <tr>
-<td><strong>Music, SFX &amp; AV Sync</strong></td>
-<td><code>MusicCaps</code>, <code>AudioSet</code>, <code>VGGSound</code>, <code>fadtk</code></td>
-<td>$\mathrm{FAD}_\infty$ ($\downarrow$), CLAPScore ($\uparrow$), DeSync ($\downarrow$), SI-SDRi ($\uparrow$)</td>
-<td>Extrapolate $\mathrm{FAD}_\infty$ via $1/n$ with PSD-safe eigendecomposition (§21.3); separate 16k vs. 48k backbones</td>
+<td><strong>Music &amp; AV</strong></td>
+<td><code>MusicCaps</code>, <code>VGGSound</code>, <code>fadtk</code></td>
+<td>$\mathrm{FAD}_\infty$↓, CLAP↑, DeSync↓, SI-SDRi↑</td>
+<td>$1/n$ extrapolation &amp; PSD-safe eigendecomp (§21.3)</td>
 </tr>
 <tr>
-<td><strong>Full-Duplex &amp; Agents</strong></td>
-<td><code>Full-Duplex-Bench v1–v3</code>, <code>VoiceBench</code>, <code>VoiceAgentBench</code>, <code>CAVA</code>, <code>τ-Voice</code>, <code>Big-Bench Audio</code></td>
-<td>Pause/Smooth/Int TOR, BC Resumption ($\uparrow$), Tool JSON Acc ($\uparrow$)</td>
-<td>Static offline scores correlate weakly with live duplex preference; verify JSON schema stability (Ch 10, 13)</td>
+<td><strong>Full-Duplex</strong></td>
+<td><code>Full-Duplex-Bench</code>, <code>VoiceBench</code>, <code>τ-Voice</code></td>
+<td>TOR / BC↑, Tool JSON Acc↑</td>
+<td>Static scores miss live timing; verify JSON schema</td>
 </tr>
 <tr>
-<td><strong>Omni Audio-Visual</strong></td>
-<td><code>OmniBench</code>, <code>WorldSense</code>, <code>Daily-Omni</code>, <code>Video-MME</code>, <code>OVO-Bench</code></td>
-<td>Cross-modal QA Acc ($\uparrow$), streaming online memory Acc ($\uparrow$)</td>
-<td>Separate visual-shortcut items from genuine joint audio-visual reasoning questions</td>
+<td><strong>Omni AV</strong></td>
+<td><code>OmniBench</code>, <code>WorldSense</code>, <code>OVO-Bench</code></td>
+<td>Cross-modal Acc↑, online memory↑</td>
+<td>Filter visual-only shortcut items</td>
 </tr>
 <tr>
-<td><strong>Safety, Spoofing &amp; Bio</strong></td>
-<td><code>ASVspoof 5</code>, <code>CodecFake+</code>, <code>PartialSpoof</code>, <code>JALMBench</code>, <code>SACRED-Bench</code>, <code>AudioSafetyBench</code>, <code>BEANS-Next</code>, <code>BirdSet</code>, DCASE</td>
-<td>EER ($\downarrow$), Segment F1/tIoU ($\uparrow$), Attack Success Rate ($\downarrow$), Watermark BER ($\downarrow$)</td>
-<td>Report frame/segment localization for partial spoofs rather than utterance EER; test codec re-encoding survival</td>
+<td><strong>Safety &amp; Bio</strong></td>
+<td><code>ASVspoof 5</code>, <code>PartialSpoof</code>, <code>BEANS-Next</code></td>
+<td>EER↓, tIoU↑, ASR↓, Watermark BER↓</td>
+<td>Report tIoU for partial spoofs; test codec survival</td>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>One-Line Metric Cheat Sheet</strong>: <code>PESQ/STOI/UTMOS</code> measure speech quality and intelligibility while <code>dWER</code> tracks codec-induced ASR word error; <code>DER/cpWER</code> measure diarization and speaker-attributed recognition; <code>SIM-o</code> scores cosine similarity against raw prompt timbre while <code>DeSync/SI-SDRi</code> score AV alignment and separation gain; <code>TOR/BC</code> measure turn take-over and backchannel pass-through; <code>EER/tIoU/BER</code> track spoof equal error rate, tamper localization IoU, and watermark bit error rate.</p>
+</blockquote>
 <h3 id="sec-20-2-3">20.2.3 Seven-Year Technical Evolution Timeline (2020–2026)</h3>
 <p>Across seven years, speech and audio modeling moved through four major paradigm shifts—from isolated front-end task models to unified continuous and discrete native omni-modal agents.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Wave / Period)"><table>
@@ -651,14 +797,14 @@ window.MathJax = {
 <td><strong>Wave 4: Ultra-Low-Rate Tokens, Audio RL, Tokenizer-Free LMs &amp; Dual-Brain Agents</strong></td>
 <td><code>2025.11–2026.12</code></td>
 <td>6.25–12.5 Hz causal codecs and 100M-hour scale unlock audio ICL; audio RL fixes inverted scaling &amp; duplex timing; continuous latent &amp; discrete diffusion LMs mature alongside dual-brain agents and heterogeneous quantization</td>
-<td>Step-Audio-R1 (MGRD), MiMo-Audio, Qwen-TTS-12Hz, ZipCodec, PersonaPlex-7B, MiniCPM-o 4.5 (1 Hz TDM), Qwen3.5/3.8-Omni, Gemma 4, T-Mimi, vLLM-Omni / VoxServe, VibeVoice / VoxCPM2 / DIFFA-2, Gander (dual-brain fencing), DuplexPO, AudioSAE, <code>gpt-live-1.1</code>, <code>gemini-4-live</code></td>
+<td>Step-Audio-R1 (MGRD), MiMo-Audio, Qwen-TTS-12Hz, ZipCodec, PersonaPlex-7B, MiniCPM-o 4.5 (1 Hz TDM), Qwen3.5/3.8-Omni, Gemma 4, T-Mimi, vLLM-Omni / VoxServe, VibeVoice / Pocket TTS / DIFFA-2, Gander (dual-brain fencing), DuplexPO, AudioSAE, <code>gpt-live-1.1</code>, <code>gemini-4-live</code></td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-20-2-4">20.2.4 Five-Tier Open-Source License Policy and Commercial API Compliance Pointer</h3>
 <p>Checking only a GitHub root <code>LICENSE</code> badge risks severe commercial launch blockers. Instead of duplicating a second license matrix here, this monograph maintains one authoritative <strong>five-tier open-source policy</strong> (<code>permissive</code>, <code>weak_copyleft</code>, <strong><code>strong_copyleft</code> such as <code>GPL-3.0</code></strong>, <code>non_commercial</code>, and <code>custom_commercial_terms</code>) paired with four-layer code/weight/data/dependency auditing and commercial API sunset/watermarking compliance (EU AI Act Art. 50, China GB 45438-2025) across <strong>247 pinned repositories in 9 categories</strong> (<code>SOURCES.lock.json</code>) and <strong>25 license traps (<code>L01–L25</code>)</strong>. Consult <strong><a href="13_evaluation-benchmarks-selection.html#sec-13-5-2">Chapter 13 §13.5.2</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a></strong> directly for every pre-launch clearance review.</p>
 <h3 id="sec-20-2-5">20.2.5 Curated Primary Reading List (Stratified Across Seven Pillars)</h3>
-<p>For Track C researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars first alongside the matching book chapters and pure-NumPy kernels:</p>
+<p>For Track C researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars alongside the matching book chapters and pure-NumPy kernels—beginners should start with the <strong><code>[Starter Top-5]</code></strong> (<code>HuBERT</code>, <code>FSQ</code>, <code>Mimi/Moshi</code>, <code>Qwen2.5-Omni</code>, <code>Gander</code>) before expanding across all seven pillars:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Topic Pillar / Essential Primary Papers &amp; Verified arXiv IDs)"><table>
 <thead>
 <tr>
@@ -719,7 +865,12 @@ window.MathJax = {
 <p>When a live voice agent suddenly sounds muffled, interrupts itself every second, stalls past 1.5 s, returns stale tool data, or spikes 5× in API cost, tuning LLM temperature or rewriting prompts almost never fixes the underlying bug.</p>
 <p>A voice stack is a strictly causal physical pipeline. Distortion injected at Layer 1—such as a bypassed browser AEC reference or a Bluetooth narrowband link—propagates downstream disguised as "VAD false barge-in," "ASR deletions," "emotion collapse," or "LLM hallucination."</p>
 <figure id="fig-141" class="book-figure"><a class="figure-original" href="../figures_en/fig141_concept_six_layer_triage_map.png" title="Open full-size figure"><img alt="Figure 141: Six-layer end-to-end voice and omni-modal agent fault attribution topology tree" src="../figures_en/fig141_concept_six_layer_triage_map.png" /></a><figcaption>Figure 141: Six-layer end-to-end voice and omni-modal agent fault attribution topology tree</figcaption></figure>
-<p>When consulting <strong><a class="fig-ref" href="#fig-141">Figure 141</a></strong>, follow the discipline of <strong>top-down isolation along physical boundaries, with bottom-up severity adjudication favoring upstream physics</strong>. First eliminate Layer 1 hardware and transport damage using dual-channel stereo captures (<code>Ch0=User</code>, <code>Ch1=Agent</code>) and bandwidth probes. Then audit Layer 2 codec/vocoder fidelity, Layer 3 backbone clocks and KV memory, Layer 4 alignment/RL pathologies, Layer 5 duplex FSM and rollback coherence, and finally Layer 6 serving roofline, heterogeneous quantization, and billing curves.</p>
+<p><strong>How to Read <a class="fig-ref" href="#fig-141">Figure 141</a> in Three Steps (Z-Flow 6-Stage Branching Triage Chart)</strong>:</p>
+<ol>
+<li><strong>Start at the red left-hand entry box and top triage law</strong>: When self-barge-in, AV drift, hallucinations, concurrency stalls, or jailbreak anomalies strike, probe strictly left-to-right along the physical signal chain. Every stage terminates in a diamond <strong><code>Probe OK?</code></strong> gate—follow the green <code>Pass</code> arrow onward, or drop along the red <code>Fail</code> arrow for an immediate targeted fix.</li>
+<li><strong>Trace all six stages along the Z-shaped flow</strong>: The top row audits <code>L1 · Front-End &amp; Codecs</code> (Ch0/Ch1 ERLE, 4–7.5 kHz, OLA clicks), <code>L2 · Multi-Stream &amp; KV</code> (PTS <code>[-60,+40] ms</code>, KV level, <code>cu_seqlens</code>), and <code>L3 · Tasks &amp; RL Align</code> (audio weight $\alpha_{\mathrm{aud}}$, GRPO zero-variance collapse). Crossing the middle bridge into runtime, the bottom row audits <code>L4 · Duplex &amp; Transport</code> (<code>played_ms</code> delta, <code>r = g_j</code>), <code>L5 · Serving &amp; Quant</code> (hop $\mathrm{RTF}_{\mathrm{hop}}$, RAVDESS SER, cache hit), and <code>L6 · Safety &amp; Domains</code> (jailbreak/WM, WB &amp; clinical pause shift); passing all six gates clears live telemetry.</li>
+<li><strong>Note the granularity mapping</strong>: For rapid Z-flow on-call triage, <strong><a class="fig-ref" href="#fig-141">Figure 141</a></strong> merges client capture and codecs into <code>L1</code> and adds safety/vertical domains at <code>L6</code>, whereas <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(a)</strong> and §20.3.2 below split client (<code>L1</code>) and codec/vocoder (<code>L2</code>) separately for detailed table lookup.</li>
+</ol>
 <h3 id="sec-20-3-1">20.3.1 Core Quantitative Triage Equations</h3>
 <p>When automating on-call alerts (mirroring <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>), the eight equations below define the exact mathematical thresholds isolating all six fault layers:</p>
 <ol>
@@ -727,7 +878,7 @@ window.MathJax = {
 </ol>
 <p id="eq-20-1" class="equation-anchor">$$P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10} \ge \theta_{\mathrm{vad}}, \qquad \eta_{\mathrm{fric}}(f_c) = \frac{\sum_{f_k \in [f_1, f_2],\, f_k \le f_c} |X[k]|^2}{\sum_{f_k \in [f_1, f_2]} |X[k]|^2} \tag{20-1}$$</p>
 <ol start="2">
-<li><strong>Layer 2 tonal pitch RMSE in cents and chunk-boundary click level</strong>: Human pitch perception follows a logarithmic cent scale ($1200\ \mathrm{cents} = 1\ \mathrm{octave}$), while streaming boundary clicks are quantified by the adjacent-sample first difference:</li>
+<li><strong>Layer 2 tonal pitch RMSE in cents and chunk-boundary click level</strong>: Human pitch perception follows a logarithmic cent scale ($1200\ \mathrm{cents} = 1\ \mathrm{octave}$), while streaming boundary clicks are quantified by the adjacent-sample first difference. Note that <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a> measures a <strong>power</strong> ratio via $10\log_{10}$, whereas <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a> measures an <strong>amplitude</strong> jump via $20\log_{10}$ (since power scales with amplitude squared):</li>
 </ol>
 <p id="eq-20-2" class="equation-anchor">$$\mathrm{RMSE}_{\mathrm{cents}} = \sqrt{\frac{1}{N}\sum_{t=1}^{N}\left(1200\log_2\frac{\hat{f}_0[t]}{f_0[t]}\right)^2}, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}\!\big\lvert y[M] - y[M-1]\big\rvert \tag{20-2}$$</p>
 <ol start="3">
@@ -735,7 +886,7 @@ window.MathJax = {
 </ol>
 <p id="eq-20-3" class="equation-anchor">$$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 \rfloor \cdot 40 \big\rvert = 20\,k\ \mathrm{ms} \tag{20-3}$$</p>
 <blockquote>
-<p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code> uses <strong>audio-lag relative to video</strong> $\Delta_{\mathrm{AV}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}$ (detectability $[-45, +125]\ \mathrm{ms}$, tight $[-40, +60]\ \mathrm{ms}$), whereas <a href="17_embodied-av-avatars-gui-agents.html#sec-17-2-1">Chapter 17 §17.2.1</a> Eq. <code>(17-4)</code> and this appendix use <strong>ITU-R BT.1359 / EBU R37 audio-lead</strong> $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\Delta_{\mathrm{AV}}$ (detectability $[-125, +45]\ \mathrm{ms}$, tight avatar window $[-60, +40]\ \mathrm{ms}$). Both sign conventions encode the exact same asymmetric physical tolerance window (stricter when audio leads video).</p>
+<p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code>, <a href="17_embodied-av-avatars-gui-agents.html#sec-17-2-1">Chapter 17 §17.2.1</a> Eq. <code>(17-4)</code>, and this appendix all adopt the identical <strong>ITU-R BT.1359 / EBU R37 audio-lead convention</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.</p>
 </blockquote>
 <ol start="4">
 <li><strong>Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution</strong>: For binary pass rate $p$ and group size $G$, and for $N_{\mathrm{aud}}$ audio tokens competing against a verbose text chain of length $L_{\mathrm{cot}}$:</li>
@@ -753,7 +904,7 @@ window.MathJax = {
 </ol>
 <p id="eq-20-6" class="equation-anchor">$$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{20-6}$$</p>
 <ol start="7">
-<li><strong>Layer 6 $O(K^2)$ quadratic billing law under multi-turn prefix-cache misses</strong>: Over $K$ turns adding $\Delta N$ audio input tokens per turn at fresh price $p_{\mathrm{in}}$ vs. cached price $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$, breaking prefix caching blows billed input from linear $K\Delta N$ to quadratic $\frac{1}{2}K(K+1)\Delta N$:</li>
+<li><strong>Layer 6 $O(K^2)$ quadratic billing law under multi-turn prefix-cache misses</strong>: Over $K$ turns adding $\Delta N$ audio input tokens per turn at fresh price $p_{\mathrm{in}}$ vs. cached price $p_{\mathrm{cache}} \ll p_{\mathrm{in}}$, breaking prefix caching bills 1 share on turn 1, 2 shares on turn 2, and $K$ shares on turn $K$, exploding cumulative input as $1 + 2 + \dots + K = \frac{1}{2}K(K+1)$ (at $K = 20$ turns, <code>210</code> shares—<code>10.5×</code> the <code>20</code> fresh shares):</li>
 </ol>
 <p id="eq-20-7" class="equation-anchor">$$\begin{aligned}
 C_{\mathrm{miss}} &= \frac{K(K+1)}{2}\,\Delta N\, p_{\mathrm{in}} + K\, N_{\mathrm{out}}\, p_{\mathrm{out}}, \\
@@ -764,7 +915,12 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </ol>
 <p id="eq-20-8" class="equation-anchor">$$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\mathrm{min/month}) \tag{20-8}$$</p>
 <figure id="fig-84" class="book-figure"><a class="figure-original" href="../figures_en/fig84_appb_fault_triage_latency_budget.png" title="Open full-size figure"><img alt="Figure 84: Six-layer voice agent fault attribution latency budgets and variance decomposition comparison" src="../figures_en/fig84_appb_fault_triage_latency_budget.png" /></a><figcaption>Figure 84: Six-layer voice agent fault attribution latency budgets and variance decomposition comparison</figcaption></figure>
-<p>Inspecting <strong><a class="fig-ref" href="#fig-84">Figure 84</a></strong> against <code>cascade_triage.py</code> (<code>E20-10</code>) clarifies why cascaded pipelines ($p95 = 1{,}297.0\ \mathrm{ms}$) trail native full-duplex ($p95 = 363.3\ \mathrm{ms}$, which eliminates explicit silence-VAD wait). Cascaded variance concentrates in LLM first-token and chunking (<code>46.88%</code>) plus silence-VAD waiting (<code>35.63%</code>), while network accounts for just <code>1.85%</code>—so trimming 10 ms off network hops barely moves $p95$.</p>
+<p><strong>How to Read <a class="fig-ref" href="#fig-84">Figure 84</a> in Three Steps</strong>:</p>
+<ol>
+<li><strong>Use the 3-axis diagnostic heatmap in Panel <code>(a)</code> to isolate root causes</strong>: Read all three axes explicitly—horizontal <strong><code>Observed symptom</code></strong>, vertical <strong><code>Triage Level L1–L6</code></strong>, and right colorbar <strong><code>Attribution conf.</code></strong>. Pick the live symptom column and scan top-down for high-confidence cells (diagonal anchors hit <code>0.95 / 0.95 / 0.95 / 0.95 / 0.92 / 0.98</code>), while noting cross-layer spillovers such as <code>Self-Barge-In Echo</code> (<code>0.95</code> at <code>L1</code> vs. <code>0.75</code> at <code>L5</code>), which warn engineers to fix upstream <code>L1</code> echo before tuning <code>L5</code> FSM thresholds.</li>
+<li><strong>Inspect the rust-red cascaded bars in Panel <code>(b)</code> (<code>E20-10</code>)</strong>: Across the five-stage cascade ($p_{95} = 1{,}297.0\ \mathrm{ms}$), the red callout shows <strong><code>82.5%</code></strong> of total variance concentrates in <strong><code>LLM / LM First Token</code> (<code>46.9%</code>)</strong> and <strong><code>Silence VAD Wait</code> (<code>35.6%</code>)</strong>, whereas <strong><code>Network RTT</code></strong> accounts for just <strong><code>1.9%</code></strong> (exact <code>1.85%</code>, rounded consistently to <code>1.9%</code>). Cutting cascaded tail latency demands tackling LLM chunking and VAD waiting rather than chasing millisecond network tweaks.</li>
+<li><strong>Debunk the <code>72.8%</code> hatched teal bar in Panel <code>(b)</code></strong>: Removing explicit silence-VAD wait in native full-duplex (<code>No VAD</code>) drops $p_{95}$ to <code>363.3 ms</code> and shrinks total variance by over an order of magnitude. Unchanged absolute network jitter therefore becomes <code>72.8%</code> of the much smaller residual variance—never meaning full-duplex has worse networking.</li>
+</ol>
 <p>To keep Voice-to-Voice (V2V) latency figures strictly consistent across chapters, the table below maps all <strong>three canonical V2V benchmark scenarios</strong> used in this book (harmonized with <a href="index.html">Overview</a> and <a href="10_voice-agent-engineering.html">Chapter 10</a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Canonical V2V Scenario / Home Chapters &amp; Experiments)"><table>
 <thead>
@@ -1030,45 +1186,82 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <li><strong>Step 4: Roofline, Paralinguistic Probes &amp; Billing Audit (Isolate Layer 6)</strong>. Recompute measured $\mathrm{RTF}_{\mathrm{hop}}$ using new hop duration and verify HBM concurrency ceiling $C_{\max}$. Gate every quantized checkpoint with SER and 4–7 kHz fricative probes, and audit monthly <code>cached_tokens</code> hit rates to stop quadratic billing drift early.</li>
 </ol>
 <p>Inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (<code>&gt; +40 ms</code> audio lead or <code>&lt; -60 ms</code> audio lag). Across 12 canonical fault snapshots spanning all six layers (two per layer), the engine achieves <strong><code>12 / 12</code> (<code>100.0%</code>) exact attribution</strong> and cleanly reports a healthy no-fault state under nominal telemetry.</p>
+<blockquote>
+<p><strong>On-Call Case Study: A Four-Alert Storm Triggered by Browser AEC Bypass</strong></p>
+<ol>
+<li><strong>Symptom storm</strong>: Immediately after web launch, four alerts fire together—interruption rate spikes to <code>60%</code>, ASR repeatedly transcribes the agent's own replies, context truncations cascade nonstop, and end-to-end latency blows past <code>1.5 s</code>.</li>
+<li><strong>Probe <code>L1</code> first per <a class="fig-ref" href="#fig-141">Figure 141</a></strong>: Resisting the urge to tweak <code>L5</code> barge-in thresholds, the on-call engineer captures 30 s of stereo edge audio and measures single-talk $\mathrm{ERLE} = 3\ \mathrm{dB} \lt  10\ \mathrm{dB}$—tripping the <code>L1</code> <code>Probe OK?</code> gate red immediately.</li>
+<li><strong>Targeted fix &amp; verification</strong>: Front-end inspection shows <code>WebAudio</code> outputting directly to <code>audioContext.destination</code>, bypassing Chromium AEC3's reference tap; rerouting through <code>MediaStreamAudioDestinationNode</code> into a DOM <code>&lt;audio&gt;</code> element restores ERLE to <code>24 dB</code> and clears all four downstream alerts at once.</li>
+</ol>
+</blockquote>
 <hr />
 <h2 id="sec-20-4">20.4 Twelve Cross-Chapter Diagnostic Exercises and Capstone Blueprints (E20-01–E20-12)</h2>
 <p>This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–18 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a>, followed by three end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.</p>
-<p>All 12 cross-chapter diagnostics are grouped into two tiers by triage layer—master physical client, codec, and backbone diagnostics first, then tackle alignment, full-duplex concurrency, and unit economics:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Exercise Tier / IDs)"><table>
+<p>All 12 cross-chapter diagnostics are organized into a four-tier progression roadmap (IDs <code>E20-01</code>–<code>E20-12</code> stay stable, each paired with collapsible hints and worked answers); run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> to reproduce every number in 0.03 seconds:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
-<th scope="col">Exercise Tier</th>
-<th scope="col">IDs</th>
-<th scope="col">Prerequisites &amp; Core Scope</th>
+<th scope="col">Tier</th>
+<th scope="col">Exercise IDs</th>
+<th scope="col">Core Triage Topics &amp; Cross-Chapter Links</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Core &amp; Foundational Exercises</strong></td>
-<td><code>E20-01</code>–<code>E20-06</code></td>
-<td>Triage Layers 1–3 (Ch 3–5, 10, 12, 14, 17–18): AEC bypass, narrowband fricatives, tonal collapse, vocoder OLA clicks, TMRoPE drift, and sliding-window KV/RoPE</td>
+<td><strong><code>[T1 Warmup]</code> Warmup Intuition</strong></td>
+<td><a href="#e20-01">E20-01</a>, <a href="#e20-02">E20-02</a>, <a href="#e20-08">E20-08</a></td>
+<td>Residual AEC echo power, Bluetooth/PSTN fricative wall, single-metric TTS scissor alarm</td>
 </tr>
 <tr>
-<td><strong>★ Advanced &amp; Frontier Exercises</strong></td>
-<td><code>E20-07</code>–<code>E20-12</code></td>
-<td>Triage Layers 4–6 (Ch 6–7, 9–13): GRPO collapse &amp; CoT dilution, reward hacking, phantom rollback fencing, tail-latency variance, H100 hetero quant, and $O(K^2)$ billing</td>
+<td><strong><code>[T2 Derive]</code> Hand Derivation</strong></td>
+<td><a href="#e20-04">E20-04</a>, <a href="#e20-05">E20-05</a>, <a href="#e20-07">E20-07</a>, <a href="#e20-09">E20-09</a>, <a href="#e20-12">E20-12</a></td>
+<td>Complementary Hann OLA, TMRoPE drift, GRPO collapse &amp; CoT dilution, phantom fencing, $O(K^2)$ billing</td>
+</tr>
+<tr>
+<td><strong><code>[T3 Lab]</code> Coding Experiment</strong></td>
+<td><a href="#e20-03">E20-03</a>, <a href="#e20-06">E20-06</a>, <a href="#e20-10">E20-10</a></td>
+<td>Tonal pitch RMSE audit, 15-min sliding KV/RoPE shift, 5-stage tail-latency variance decomposition</td>
+</tr>
+<tr>
+<td><strong><code>[T4 System]</code> System Design</strong></td>
+<td><a href="#e20-11">E20-11</a></td>
+<td>H100 bandwidth concurrency ceiling and three-subsystem heterogeneous mixed precision</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-20-4-1">20.4.1 Layer 1–Layer 3 Cross-Chapter Diagnostics (E20-01–E20-06)</h3>
 <p><a id="e20-01"></a></p>
-<h4 id="e20-01-heading">E20-01: Layer 1 · Client AEC Bypass Self-Interruption and Upstream-First Attribution</h4>
-<p>A full-duplex voice client plays downlink speech at reference power $P_{\mathrm{ref}} = 1.0$ ($0\ \mathrm{dB}$) with an uplink VAD trigger threshold $\theta_{\mathrm{vad}} = 0.05$ ($-13\ \mathrm{dB}$). Using <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a>, compute residual echo power $P_{\mathrm{echo}}$ and VAD status under healthy AEC ($\mathrm{ERLE} = 24\ \mathrm{dB}$) versus browser AEC bypass ($\mathrm{ERLE} = 3\ \mathrm{dB}$). If telemetry also reports $60\%$ backchannel false interruptions, which layer owns root cause?</p>
-<p><strong>Reference Answer</strong>: Substituting both ERLE figures into <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a> ($P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10}$) gives:</p>
+<h4 id="e20-01-heading">E20-01: <code>[T1 Warmup]</code> Layer 1 · Client AEC Bypass Self-Interruption and Upstream-First Attribution</h4>
+<p><strong>Problem</strong>: A full-duplex voice client plays downlink speech at reference power $P_{\mathrm{ref}} = 1.0$ ($0\ \mathrm{dB}$) with an uplink VAD trigger threshold $\theta_{\mathrm{vad}} = 0.05$ ($-13\ \mathrm{dB}$). Using <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a>, compute residual echo power $P_{\mathrm{echo}}$ and VAD status under healthy AEC ($\mathrm{ERLE} = 24\ \mathrm{dB}$) versus browser AEC bypass ($\mathrm{ERLE} = 3\ \mathrm{dB}$). If telemetry also reports $60\%$ backchannel false interruptions, which layer owns root cause?</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Power attenuation scales as $10^{-\mathrm{ERLE}/10}$—every $10\ \mathrm{dB}$ cuts power $10\times$, so $3\ \mathrm{dB}$ halves it to roughly $0.5$.</li>
+<li><strong>Common Pitfall</strong>: Jumping straight to Layer 5 to raise barge-in thresholds upon seeing a $60\%$ false-interruption alert—under <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(a)</strong> and the upstream-physics-first rule, any Layer 1 echo breach must pin <code>L1_ACOUSTIC_CLIENT</code> first.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>Substituting both ERLE figures into <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a> ($P_{\mathrm{echo}} = P_{\mathrm{ref}}\,10^{-\mathrm{ERLE}_{\mathrm{dB}}/10}$) gives:</p>
 <ul>
 <li><strong>Healthy AEC</strong> ($24\ \mathrm{dB}$): $P_{\mathrm{echo}} = 10^{-2.4} \approx 0.003981 \lt  0.05$, keeping residual echo more than $12\times$ below threshold with zero false VAD triggers.</li>
 <li><strong>AEC bypass fault</strong> ($3\ \mathrm{dB}$): $P_{\mathrm{echo}} = 10^{-0.3} \approx 0.501187 > 0.05$, exceeding threshold by over $10\times$ and triggering nonstop self-interruption.</li>
 </ul>
 <p>Even when Layer 5 flashes a simultaneous $60\%$ backchannel false-interruption alert, upstream-physics priority pins root cause strictly to <code>L1_ACOUSTIC_CLIENT / AEC_REFERENCE_BYPASS</code>. Always audit raw stereo ERLE before tuning downstream barge-in state machines.</p>
+</details>
 <p><a id="e20-02"></a></p>
-<h4 id="e20-02-heading">E20-02: Layer 1 · Bluetooth HFP and PSTN 3.4 kHz Fricative Energy Wall</h4>
-<p>Synthesize $24\ \mathrm{kHz}$ composite speech combining $400 / 1{,}200\ \mathrm{Hz}$ vowel formants and $5{,}200 / 6{,}400\ \mathrm{Hz}$ unvoiced fricative peaks. Using <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a>, compute $4.0\text{–}7.5\ \mathrm{kHz}$ fricative energy retention $\eta_{\mathrm{fric}}$ across three client transports: fullband WebRTC ($24\ \mathrm{kHz}$), wideband Bluetooth mSBC ($16\ \mathrm{kHz}$), and narrowband Bluetooth HFP / PSTN G.711 ($3.4\ \mathrm{kHz}$ low-pass cutoff).</p>
-<p><strong>Reference Answer</strong>: Evaluating the $4.0\text{–}7.5\ \mathrm{kHz}$ fricative band across each link's passband reveals an abrupt physical cliff:</p>
+<h4 id="e20-02-heading">E20-02: <code>[T1 Warmup]</code> Layer 1 · Bluetooth HFP and PSTN 3.4 kHz Fricative Energy Wall</h4>
+<p><strong>Problem</strong>: Synthesize $24\ \mathrm{kHz}$ composite speech combining $400 / 1{,}200\ \mathrm{Hz}$ vowel formants and $5{,}200 / 6{,}400\ \mathrm{Hz}$ unvoiced fricative peaks. Using <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a>, compute $4.0\text{–}7.5\ \mathrm{kHz}$ fricative energy retention $\eta_{\mathrm{fric}}$ across three client transports: fullband WebRTC ($24\ \mathrm{kHz}$), wideband Bluetooth mSBC ($16\ \mathrm{kHz}$), and narrowband Bluetooth HFP / PSTN G.711 ($3.4\ \mathrm{kHz}$ low-pass cutoff).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Compare the fricative band $[4.0, 7.5]\ \mathrm{kHz}$ directly against each transport's effective passband limit ($12$ / $7.5$ / $3.4\ \mathrm{kHz}$) to see which energy survives.</li>
+<li><strong>Common Pitfall</strong>: Mistaking an $8\ \mathrm{kHz}$ sample rate for $8\ \mathrm{kHz}$ of audio bandwidth—Nyquist caps it at $4\ \mathrm{kHz}$, and G.711 anti-aliasing filters clamp it further to $3.4\ \mathrm{kHz}$, slicing the fricative band completely off.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>Evaluating the $4.0\text{–}7.5\ \mathrm{kHz}$ fricative band across each link's passband reveals an abrupt physical cliff:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Client Audio Transport / Effective Bandwidth)"><table>
 <thead>
 <tr>
@@ -1100,10 +1293,20 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </tbody>
 </table></div>
 <p>Because the $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, narrowband telephony strips $100\%$ of high-frequency fricative energy ($\eta_{\mathrm{fric}} = 0.00\%$). The triage engine automatically flags <code>L1_ACOUSTIC_CLIENT / HFP_OR_PSTN_NARROWBAND</code>; always inspect spectrogram cutoff before blaming ASR weights for consonant confusions.</p>
+</details>
 <p><a id="e20-03"></a></p>
-<h4 id="e20-03-heading">E20-03: Layer 2 · Ultra-Low-Rate Single-Codebook Tonal $f_0$ Collapse</h4>
-<p>Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{–}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the $185\ \mathrm{Hz}$ speaker mean) against an acoustic Split-RVQ codec using <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a> for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.</p>
-<p><strong>Reference Answer</strong>: Auditing pitch reconstruction in logarithmic cents ($1{,}200$ cents per octave, <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a>) exposes severe tonal loss under single-codebook compression:</p>
+<h4 id="e20-03-heading">E20-03: <code>[T3 Lab]</code> Layer 2 · Ultra-Low-Rate Single-Codebook Tonal $f_0$ Collapse</h4>
+<p><strong>Problem</strong>: Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{–}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the $185\ \mathrm{Hz}$ speaker mean) against an acoustic Split-RVQ codec using <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a> for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Recall the tonal collapse mechanism from Chapter 18 <code>E18-02</code> and use $1\ \mathrm{semitone} = 100\ \mathrm{cents}$, $1\ \mathrm{octave} = 1{,}200\ \mathrm{cents}$; errors past $300\ \mathrm{cents}$ (&gt;3 semitones) inevitably merge lexical tone contours.</li>
+<li><strong>Common Pitfall</strong>: Signing off a single-codebook tokenizer based solely on English LibriSpeech WER or UTMOS, only to collapse on Mandarin/Cantonese four-tone probes.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>Auditing pitch reconstruction in logarithmic cents ($1{,}200$ cents per octave, <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a>) exposes severe tonal loss under single-codebook compression:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Codec Architecture / Pitch)"><table>
 <thead>
 <tr>
@@ -1129,60 +1332,130 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </tbody>
 </table></div>
 <p>A $357.96\ \mathrm{cents}$ error spans nearly $3.6$ semitones, collapsing half the four-tone templates into wrong neighbors. Split-RVQ shrinks error by $16.80\times$ to $21.31\ \mathrm{cents}$ ($\sim 0.2$ semitones). Triage raises <code>L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE</code>, confirming tonal languages require explicit pitch or acoustic RVQ preservation.</p>
+</details>
 <p><a id="e20-04"></a></p>
-<h4 id="e20-04-heading">E20-04: Layer 2 · Streaming Vocoder Chunk-Boundary Click and Hann OLA Fix</h4>
-<p>A $24\ \mathrm{kHz}$ streaming vocoder decodes stateless $80\ \mathrm{ms}$ ($1{,}920$-sample) chunks where an adjacent boundary suffers a $180^\circ$ phase flip from $+0.85$ down to $-0.85$. Using <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a>, compute raw boundary jump and $\mathrm{Click}_{\mathrm{dB}}$, then compare against a $10\ \mathrm{ms}$ ($240$-sample) complementary cosine cross-fade (OLA) on maximum adjacent step, jump reduction factor, and excess step relative to a continuous sine wave.</p>
-<p><strong>Reference Answer</strong>: Raw stateless concatenation creates an audible hard discontinuity right at the chunk edge:</p>
+<h4 id="e20-04-heading">E20-04: <code>[T2 Derive]</code> Layer 2 · Streaming Vocoder Chunk-Boundary Click and Hann OLA Fix</h4>
+<p><strong>Problem</strong>: A $24\ \mathrm{kHz}$ streaming vocoder decodes stateless $80\ \mathrm{ms}$ ($1{,}920$-sample) chunks where an adjacent boundary suffers a $180^\circ$ phase flip from $+0.85$ down to $-0.85$. Using <a class="eq-ref" href="#eq-20-2">Eq. (20-2)</a>, compute raw boundary jump and $\mathrm{Click}_{\mathrm{dB}}$, then compare against a $10\ \mathrm{ms}$ ($240$-sample) complementary Hann cross-fade (OLA, satisfying $w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] \equiv 1$ with $w_{\mathrm{in}}[n] = \sin^2(\frac{\pi n}{2 L_{\mathrm{ola}}})$) on maximum adjacent step, jump reduction factor, and excess step relative to a continuous sine wave.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: The raw step is $|-0.85 - 0.85| = 1.70$, converted via amplitude decibels $20\log_{10}(1.70)$; complementary Hann weights transition smoothly from $1 \to 0$ over $240$ samples, spreading one hard cliff across $240$ tiny steps.</li>
+<li><strong>Common Pitfall</strong>: Plugging an amplitude jump into power decibels $10\log_{10}$ (erroneously getting $+2.30\ \mathrm{dB}$), or cross-fading with a naive rectangular average that creates an amplitude dip at the boundary.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>Raw stateless concatenation creates an audible hard discontinuity right at the chunk edge:</p>
 <p>$$
 |\Delta y_{\mathrm{naive}}| = |(-0.85) - 0.85| = 1.7000, \qquad \mathrm{Click}_{\mathrm{dB}} = 20\log_{10}(1.70) \approx +4.61\ \mathrm{dB}.
 $$</p>
-<p>Applying a $10\ \mathrm{ms}$ complementary Hann overlap-add cross-fade lowers the peak sample-to-sample step to $0.04697$—a $1.70 / 0.04697 \approx 36.19\times$ reduction—while dropping excess step power relative to a clean sine wave to $-54.04\ \mathrm{dB}$ (completely inaudible). The rule engine isolates <code>L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK</code>, underscoring why stateful caching or OLA cross-fading is mandatory in chunked vocoders.</p>
+<p>Applying a $10\ \mathrm{ms}$ complementary Hann overlap-add cross-fade ($w_{\mathrm{out}}[n] + w_{\mathrm{in}}[n] \equiv 1$) lowers the peak sample-to-sample step to $0.04697$—a $1.70 / 0.04697 \approx 36.19\times$ reduction—while dropping excess step power relative to a clean sine wave to $-54.04\ \mathrm{dB}$ (completely inaudible). The rule engine isolates <code>L2_FRONTEND_CODEC_VOCODER / VOCODER_CHUNK_BOUNDARY_CLICK</code>, underscoring why stateful caching or OLA cross-fading is mandatory in chunked vocoders.</p>
+</details>
 <p><a id="e20-05"></a></p>
-<h4 id="e20-05-heading">E20-05: Layer 3 · Multi-Stream Delay Pattern and 3D TMRoPE Clock Drift Budget</h4>
-<p>(1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use <a class="eq-ref" href="#eq-20-3">Eq. (20-3)</a> to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ ITU-R BT.1359 lip-sync bound.</p>
-<p><strong>Reference Answer</strong>: (1) MusicGen's stair-step offset spans $Q - 1 = 7$ steps, adding $7 \times 80 = 560.0\ \mathrm{ms}$ of first-frame delay ($50 + 7 = 57$ total steps), whereas Moshi delays acoustic layers by $1$ step for only $80.0\ \mathrm{ms}$ of overhead.</p>
+<h4 id="e20-05-heading">E20-05: <code>[T2 Derive]</code> Layer 3 · Multi-Stream Delay Pattern and 3D TMRoPE Clock Drift Budget</h4>
+<p><strong>Problem</strong>: (1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use <a class="eq-ref" href="#eq-20-3">Eq. (20-3)</a> to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ ITU-R BT.1359 lip-sync bound.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: In part (1), the final stair-step codebook lags by $Q - 1 = 7$ steps; in part (2), flooring drops $0.5$ ticks ($20\ \mathrm{ms}$) on every frame interval, accumulating linearly to $180\ \mathrm{ms}$ over $9$ intervals.</li>
+<li><strong>Common Pitfall</strong>: Assuming "a half-tick $20\ \mathrm{ms}$ error stays safely inside $60\ \mathrm{ms}$"—accumulating rounded per-frame deltas instead of rounding absolute wall-clock timestamps makes drift grow without bound.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>(1) MusicGen's stair-step offset spans $Q - 1 = 7$ steps, adding $7 \times 80 = 560.0\ \mathrm{ms}$ of first-frame delay ($50 + 7 = 57$ total steps), whereas Moshi delays acoustic layers by $1$ step for only $80.0\ \mathrm{ms}$ of overhead.</p>
 <p>(2) Across $10$ video frames ($k = 0, \dots, 9$), truncating $12.5$ ticks down to $12$ loses $20\ \mathrm{ms}$ every frame. By <a class="eq-ref" href="#eq-20-3">Eq. (20-3)</a>, cumulative drift by frame $9$ hits</p>
 <p>$$
 \Delta t_{\mathrm{skew}}(9) = 20 \times 9 = 180.0\ \mathrm{ms} > 60\ \mathrm{ms},
 $$</p>
 <p>breaching the close-up lip-sync ceiling $3\times$ over in just $5\ \mathrm{s}$. Exact rounding bounds per-frame quantization error non-cumulatively to $\le 20.0\ \mathrm{ms}$. Triage pins <code>L3_BACKBONE_KV_TMROPE / TMROPE_MULTICLOCK_DRIFT</code>.</p>
+</details>
 <p><a id="e20-06"></a></p>
-<h4 id="e20-06-heading">E20-06: Layer 3 · Dual-Stream KV VRAM Budget and Sliding-Window RoPE Shift</h4>
-<p>A 7B GQA backbone has $L_{\mathrm{lyr}} = 32$ layers, $n_{\mathrm{kv}} = 8$ KV heads, $d_k = 128$, and FP16 precision ($128\ \mathrm{KiB}$/token). (1) Compute 15-minute ($900\ \mathrm{s}$) KV-cache VRAM in $\mathrm{GiB}$ at $50\ \mathrm{Hz}$ vs. $12.5\ \mathrm{Hz}$. (2) In <code>llama.cpp-omni</code> sliding-window eviction ($\theta = 10^6$, key at $3{,}600$, query at $3{,}999$, lag $399$), after evicting $500$ historical tokens, compare dot-product error with vs. without a $-500$ suffix RoPE shift.</p>
-<p><strong>Reference Answer</strong>: (1) Each token consumes $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$ of KV cache. Over $900\ \mathrm{s}$, continuous audio demands:</p>
+<h4 id="e20-06-heading">E20-06: <code>[T3 Lab]</code> Layer 3 · Dual-Stream KV VRAM Budget and Sliding-Window RoPE Shift</h4>
+<p><strong>Problem</strong>: A 7B GQA backbone has $L_{\mathrm{lyr}} = 32$ layers, $n_{\mathrm{kv}} = 8$ KV heads, $d_k = 128$, and FP16 precision ($128\ \mathrm{KiB}$/token). (1) Compute 15-minute ($900\ \mathrm{s}$) KV-cache VRAM in $\mathrm{GiB}$ at $50\ \mathrm{Hz}$ vs. $12.5\ \mathrm{Hz}$. (2) In <code>llama.cpp-omni</code> sliding-window eviction ($\theta = 10^6$, key at $3{,}600$, query at $3{,}999$, lag $399$), after evicting $500$ historical tokens, compare dot-product error with vs. without a $-500$ suffix RoPE shift.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Multiply per-token KV size by $900 f_r$ and divide by $1024^2\ \mathrm{KiB/GiB}$; after evicting $500$ old keys, shift retained suffix key indices by $-500$ to preserve the relative lag of $399$ steps.</li>
+<li><strong>Common Pitfall</strong>: Dividing by $10^6$ instead of $1024^2$ (mixing decimal and binary units, see <code>E19-09</code>), or concatenating raw evicted key buffers without invoking <code>seq_add(-500)</code> phase compensation.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>(1) Each token consumes $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$ of KV cache. Over $900\ \mathrm{s}$, continuous audio demands:</p>
 <p>$$
 \mathrm{KV}_{50\ \mathrm{Hz}} = \frac{900 \times 50 \times 128\ \mathrm{KiB}}{1024^2\ \mathrm{KiB/GiB}} \approx 5.4932\ \mathrm{GiB}, \qquad \mathrm{KV}_{12.5\ \mathrm{Hz}} = \frac{5.4932}{4} \approx 1.3733\ \mathrm{GiB}.
 $$</p>
 <p>Lowering codec frame rate to $12.5\ \mathrm{Hz}$ cuts per-stream memory $4\times$.</p>
 <p>(2) After evicting $500$ tokens, shifting retained suffix positions by $-500$ (key $3{,}100$, query $3{,}499$) preserves lag $399$ identically with dot-product error $7.15 \times 10^{-14}$. Omitting the RoPE suffix shift distorts the inner product by $1.9429$, raising <code>L3_BACKBONE_KV_TMROPE / KV_PRESSURE_OR_ROPE_SHIFT_BUG</code>.</p>
+</details>
 <h3 id="sec-20-4-2">20.4.2 Layer 4–Layer 6 Cross-Chapter Diagnostics (E20-07–E20-12)</h3>
 <p><a id="e20-07"></a></p>
-<h4 id="e20-07-heading">E20-07: ★ Layer 4 · Audio-CoT Attention Dilution and GRPO Zero-Variance Collapse</h4>
-<p>(1) In Group Relative Policy Optimization (GRPO) with group size $G = 8$, use <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a> to compute batch zero-variance collapse probability on balanced prompts ($p = 0.50$) versus overly easy skewed prompts ($p = 0.95$). (2) For $N_{\mathrm{aud}} = 100$ audio tokens, compute <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a> audio attention share under short reasoning ($L_{\mathrm{cot}} = 40$) versus verbose text CoT ($L_{\mathrm{cot}} = 900$), and identify the fault code.</p>
-<p><strong>Reference Answer</strong>: (1) Evaluating <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a>'s all-pass/all-fail collapse rate $P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G$ gives:</p>
+<h4 id="e20-07-heading">E20-07: <code>[T2 Derive]</code> ★ Layer 4 · Audio-CoT Attention Dilution and GRPO Zero-Variance Collapse</h4>
+<p><strong>Problem</strong>: (1) In Group Relative Policy Optimization (GRPO) with group size $G = 8$, use <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a> to compute batch zero-variance collapse probability on balanced prompts ($p = 0.50$) versus overly easy skewed prompts ($p = 0.95$). (2) For $N_{\mathrm{aud}} = 100$ audio tokens, compute <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a> audio attention share under short reasoning ($L_{\mathrm{cot}} = 40$) versus verbose text CoT ($L_{\mathrm{cot}} = 900$), and identify the fault code.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Within-group binary reward variance vanishes if and only if all $G$ independent rollouts pass ($p^G$) or all fail ($(1-p)^G$); equal-weight audio attention share is $N_{\mathrm{aud}} / (N_{\mathrm{aud}} + L_{\mathrm{cot}})$.</li>
+<li><strong>Common Pitfall</strong>: Computing only the all-pass term $p^G$ and forgetting the all-fail term $(1-p)^G$—which cuts the collapse probability in half at $p = 0.50$.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>(1) Evaluating <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a>'s all-pass/all-fail collapse rate $P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G$ gives:</p>
 <p>$$
 P_{\mathrm{collapse}}(0.50, 8) = 2 \times 0.5^8 = \frac{1}{128} \approx 0.78\%, \qquad P_{\mathrm{collapse}}(0.95, 8) = 0.95^8 + 0.05^8 \approx 66.34\%.
 $$</p>
 <p>Unbalanced prompt difficulty wastes nearly two-thirds of RL rollouts on zero-advantage groups.</p>
 <p>(2) Audio attention share $\alpha_{\mathrm{aud}} = N_{\mathrm{aud}} / (N_{\mathrm{aud}} + L_{\mathrm{cot}})$ drops from $100 / 140 \approx 71.43\%$ at $40$ reasoning tokens down to $100 / 1000 = 10.00\%$ at $900$ tokens, driving inverted-scaling auditory hallucination. Triage pins <code>L4_ALIGNMENT_RL_HALLUCINATION / GRPO_ZERO_VARIANCE_COLLAPSE</code>.</p>
+</details>
 <p><a id="e20-08"></a></p>
-<h4 id="e20-08-heading">E20-08: ★ Layer 4 · Single-Metric TTS Reward Hacking and Red Line 2 Alert</h4>
-<p>A TTS reinforcement-learning run optimizes frozen ASR WER alone: proxy WER falls from $17.73\%$ down to $2.87\%$, while blind human prosody MOS drops from its $4.15$ peak down to $3.27$. Compute both deltas, explain why Red Line 2 fires a compound alarm, and state the alignment fix.</p>
-<p><strong>Reference Answer</strong>: Computing the scissor divergence gives a proxy WER improvement of $\Delta\mathrm{WER} = 2.87\% - 17.73\% = -14.86\ \mathrm{pp}$ paired with a severe human quality loss of $\Delta\mathrm{MOS} = 4.15 - 3.27 = 0.88$ points.</p>
+<h4 id="e20-08-heading">E20-08: <code>[T1 Warmup]</code> ★ Layer 4 · Single-Metric TTS Reward Hacking and Red Line 2 Alert</h4>
+<p><strong>Problem</strong>: A TTS reinforcement-learning run optimizes frozen ASR WER alone: proxy WER falls from $17.73\%$ down to $2.87\%$, while blind human prosody MOS drops from its $4.15$ peak down to $3.27$. Compute both deltas, explain why Red Line 2 fires a compound alarm, and state the alignment fix.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Subtract start vs. end for both $\Delta\mathrm{WER}$ and $\Delta\mathrm{MOS}$, and spot the signature scissor divergence where proxy score surges while human quality plunges.</li>
+<li><strong>Common Pitfall</strong>: Wiring offline ASR WER alone into CI release dashboards and promoting flat, robotic-sounding checkpoints as "SOTA."</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>Computing the scissor divergence gives a proxy WER improvement of $\Delta\mathrm{WER} = 2.87\% - 17.73\% = -14.86\ \mathrm{pp}$ paired with a severe human quality loss of $\Delta\mathrm{MOS} = 4.15 - 3.27 = 0.88$ points.</p>
 <p>By slowing articulation and flattening intonation to appease the frozen ASR judge, the policy exploits a classic Goodhart shortcut. Because $\Delta\mathrm{WER} \lt  -3.0\ \mathrm{pp}$ coincides with a $>0.35$ MOS drop, the engine fires Red Line 2 alarm <code>L4_ALIGNMENT_RL_HALLUCINATION / REWARD_HACKING_PROSODY_COLLAPSE</code>. Speech RL must pair intelligibility rewards with prosody judges, KL anchors, and blind listening checks.</p>
+</details>
 <p><a id="e20-09"></a></p>
-<h4 id="e20-09-heading">E20-09: ★ Layer 5 · Phantom Context Rollback and <code>TaskLedger</code> Generation Fencing</h4>
-<p>(1) Streaming TTS generates ahead of playback at $\mathrm{RTF}_{\mathrm{tts}} = 0.15$. When the user barges in at $t_{\mathrm{barge}} = 0.90\ \mathrm{s}$, compute generated speech duration and unplayed phantom ratio $\rho_{\mathrm{phantom}}$ via <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a>. (2) In Gander's <code>TaskLedger</code>, after a goal revision bumps active generation to $g = 2$, classify three arriving callbacks via <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a>: stale primary ($r = 1$), read-only fork <code>"Baggage 23 kg"</code> ($b_{\mathrm{fork}} = 1$), and fresh primary <code>"Wednesday nonstop"</code> ($r = 2$).</p>
-<p><strong>Reference Answer</strong>: (1) Within $0.90\ \mathrm{s}$ of wall playback, the server has already generated $0.90 / 0.15 = 6.00\ \mathrm{s}$ of speech tokens while the user heard only $0.90\ \mathrm{s}$. <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> exposes a massive unplayed phantom share:</p>
+<h4 id="e20-09-heading">E20-09: <code>[T2 Derive]</code> ★ Layer 5 · Phantom Context Rollback and <code>TaskLedger</code> Generation Fencing</h4>
+<p><strong>Problem</strong>: (1) Streaming TTS generates ahead of playback at $\mathrm{RTF}_{\mathrm{tts}} = 0.15$. When the user barges in at $t_{\mathrm{barge}} = 0.90\ \mathrm{s}$, compute generated speech duration and unplayed phantom ratio $\rho_{\mathrm{phantom}}$ via <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a>. (2) In Gander's <code>TaskLedger</code>, after a goal revision bumps active generation to $g = 2$, classify three arriving callbacks via <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a>: stale primary ($r = 1$), read-only fork <code>"Baggage 23 kg"</code> ($b_{\mathrm{fork}} = 1$), and fresh primary <code>"Wednesday nonstop"</code> ($r = 2$).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ means $0.15\ \mathrm{s}$ of compute generates $1\ \mathrm{s}$ of speech, so after $0.90\ \mathrm{s}$ of wall playback the server already synthesized $0.90 / 0.15 = 6.0\ \mathrm{s}$; the fence admits via logical OR $(b_{\mathrm{fork}} = 1) \lor (r = g_j)$.</li>
+<li><strong>Common Pitfall</strong>: Dropping valid read-only side queries (such as baggage rules, $b_{\mathrm{fork}} = 1$) blindly whenever the main goal changes, losing helpful factual context.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>(1) Within $0.90\ \mathrm{s}$ of wall playback, the server has already generated $0.90 / 0.15 = 6.00\ \mathrm{s}$ of speech tokens while the user heard only $0.90\ \mathrm{s}$. <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> exposes a massive unplayed phantom share:</p>
 <p>$$
 \rho_{\mathrm{phantom}} = 1 - 0.15 = 85.00\%.
 $$</p>
 <p>Without truncating server history to exact client playback timestamps, the LLM hallucinates that the user heard the final $5.10\ \mathrm{s}$.</p>
 <p>(2) Applying <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a>'s fence $(b_{\mathrm{fork}} = 1) \lor (r = g)$ drops $1$ stale primary callback ($r = 1$) while admitting <code>"Baggage 23 kg"</code> and <code>"Wednesday nonstop"</code>. Triage attributes such races to <code>L5_DUPLEX_ROLLBACK_TRANSPORT / BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE</code>.</p>
+</details>
 <p><a id="e20-10"></a></p>
-<h4 id="e20-10-heading">E20-10: ★ Layer 5 · Five-Stage Cascaded vs. Native Full-Duplex V2V Tail Latency</h4>
-<p>In $N = 4{,}000$ seeded log-normal Monte Carlo trials, five cascaded stages have medians and log-sigmas: VAD ($380\ \mathrm{ms}, 0.22$), ASR ($160\ \mathrm{ms}, 0.25$), LLM ($260\ \mathrm{ms}, 0.35$), TTS ($140\ \mathrm{ms}, 0.25$), and network ($60\ \mathrm{ms}, 0.30$). Compare the sum of cascaded medians against true end-to-end $p50/p95/p99$, decompose variance shares via <a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a>, and compare against native full-duplex S2S latency.</p>
-<p><strong>Reference Answer</strong>: Summing independent right-skewed log-normal stages amplifies tail latency well beyond the naive sum of stage medians:</p>
+<h4 id="e20-10-heading">E20-10: <code>[T3 Lab]</code> ★ Layer 5 · Five-Stage Cascaded vs. Native Full-Duplex V2V Tail Latency</h4>
+<p><strong>Problem</strong>: In $N = 4{,}000$ seeded log-normal Monte Carlo trials, five cascaded stages have medians and log-sigmas: VAD ($380\ \mathrm{ms}, 0.22$), ASR ($160\ \mathrm{ms}, 0.25$), LLM ($260\ \mathrm{ms}, 0.35$), TTS ($140\ \mathrm{ms}, 0.25$), and network ($60\ \mathrm{ms}, 0.30$). Compare the sum of cascaded medians against true end-to-end $p50/p95/p99$, decompose variance shares via <a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a>, and compare against native full-duplex S2S latency.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Right-skewed log-normal variables have means above medians; independent sums add means and variances cleanly, never percentiles. Cross-check <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(b)</strong> for both variance profiles.</li>
+<li><strong>Common Pitfall</strong>: Misreading the <code>72.8%</code> full-duplex network bar in <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(b)</strong> as worse networking—dropping silence VAD shrinks total variance by over $10\times$, turning constant network jitter into the largest remaining slice.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>Summing independent right-skewed log-normal stages amplifies tail latency well beyond the naive sum of stage medians:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Voice Pipeline / Sum of Stage)"><table>
 <thead>
 <tr>
@@ -1210,11 +1483,22 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Variance decomposition via <a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a> assigns $46.88\%$ to LLM, $35.63\%$ to VAD, $8.35\%$ to ASR, $6.27\%$ to TTS, and just $1.85\%$ to network (summing to $98.98\%$ due to finite-sample cross-stage covariances)—over $82\%$ of tail jitter comes from LLM and VAD alone. Native full-duplex cuts $p95$ latency by $1297.0 / 363.3 \approx 3.57\times$, holding cleanly under the $400\ \mathrm{ms}$ conversational budget. Triage attributes this serial variance buildup to <code>L5_DUPLEX_ROLLBACK_TRANSPORT / V2V_TAIL_LATENCY_AMPLIFICATION</code>.</p>
+<p>Variance decomposition via <a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a> assigns $46.9\%$ ($46.88\%$) to LLM, $35.6\%$ ($35.63\%$) to VAD, $8.3\%$ ($8.35\%$) to ASR, $6.3\%$ ($6.27\%$) to TTS, and just $1.9\%$ ($1.85\%$, matching <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(b)</strong>'s rounded labels; summing to $98.98\%$ due to finite-sample covariances)—over $82.5\%$ of tail jitter comes from LLM and VAD alone.</p>
+<p>Native full-duplex cuts $p95$ latency by $1297.0 / 363.3 \approx 3.57\times$, holding cleanly under the $400\ \mathrm{ms}$ conversational budget. Triage attributes this serial variance buildup to <code>L5_DUPLEX_ROLLBACK_TRANSPORT / V2V_TAIL_LATENCY_AMPLIFICATION</code>.</p>
+</details>
 <p><a id="e20-11"></a></p>
-<h4 id="e20-11-heading">E20-11: ★ Layer 6 · H100 Concurrency Ceiling and Heterogeneous Mixed Precision</h4>
-<p>(1) One H100 ($B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$, $75\%$ efficiency) serves $8{,}192$-token contexts at $f_r = 12.5\ \mathrm{Hz}$. Compute decoding bandwidth ceilings $C_{\max}$ for 7B dense FP16 ($14\ \mathrm{GB}$ weights, $1.0\ \mathrm{GiB}$ KV/stream) vs. 30B-A3B MoE FP8 ($3.3\ \mathrm{GB}$ active weights, $0.5\ \mathrm{GiB}$ FP8 KV/stream). (2) Given three-subsystem Hessian sensitivities $\mathbf{h} = [1, 20, 2000]$ (LLM, audio encoder, vocoder tail) with loss $\sum_l h_l \cdot 4^{-b_l}$, compare uniform 4-bit against heterogeneous <code>[4, 8, 16]</code> bits.</p>
-<p><strong>Reference Answer</strong>: (1) Effective bandwidth per $80\ \mathrm{ms}$ step is $3.35 \times 10^{12} \times 0.75 / 12.5 = 201.0\ \mathrm{GB}$. Subtracting model weights and dividing by per-stream KV bytes ($1.0737\ \mathrm{GB}$ FP16 vs. $0.5369\ \mathrm{GB}$ FP8) yields:</p>
+<h4 id="e20-11-heading">E20-11: <code>[T4 System]</code> ★ Layer 6 · H100 Concurrency Ceiling and Heterogeneous Mixed Precision</h4>
+<p><strong>Problem</strong>: (1) One H100 ($B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$, $75\%$ efficiency) serves $8{,}192$-token contexts at $f_r = 12.5\ \mathrm{Hz}$. Compute decoding bandwidth ceilings $C_{\max}$ for 7B dense FP16 ($14\ \mathrm{GB}$ weights, $1.0\ \mathrm{GiB}$ KV/stream) vs. 30B-A3B MoE FP8 ($3.3\ \mathrm{GB}$ active weights, $0.5\ \mathrm{GiB}$ FP8 KV/stream). (2) Given three-subsystem Hessian sensitivities $\mathbf{h} = [1, 20, 2000]$ (LLM, audio encoder, vocoder tail) with loss $\sum_l h_l \cdot 4^{-b_l}$, compare uniform 4-bit against heterogeneous <code>[4, 8, 16]</code> bits.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Per-step $80\ \mathrm{ms}$ HBM read budget is $\eta_{\mathrm{bw}} B_{\mathrm{HBM}} / f_r$; subtract weight reads and divide by per-stream KV bytes (convert $\mathrm{GiB}$ to decimal $\mathrm{GB}$ first). Squared quantization step decays as $4^{-b}$.</li>
+<li><strong>Common Pitfall</strong>: Dividing directly by $1.0\ \mathrm{GB}$ instead of $1.0\ \mathrm{GiB} = 1.0737\ \mathrm{GB}$, or overlooking that large-batch MoE routing eventually activates all $30\ \mathrm{GB}$ of expert weights.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>(1) Effective bandwidth per $80\ \mathrm{ms}$ step is $3.35 \times 10^{12} \times 0.75 / 12.5 = 201.0\ \mathrm{GB}$. Subtracting model weights and dividing by per-stream KV bytes ($1.0737\ \mathrm{GB}$ FP16 vs. $0.5369\ \mathrm{GB}$ FP8) yields:</p>
 <ul>
 <li><strong>7B dense FP16</strong>: $C_{\max} = \lfloor (201.0 - 14.0) / 1.07374 \rfloor = 174$ concurrent streams.</li>
 <li><strong>3.3B-active MoE FP8</strong>: $C_{\max} = \lfloor (201.0 - 3.3) / 0.53687 \rfloor = 368$ streams (over $2\times$ capacity). Note that <code>3.3 GB</code> is an idealized single-request lower bound; under large-batch uniform routing, all <code>30 GB</code> of experts load, lowering the ceiling to roughly <code>318</code> streams.</li>
@@ -1227,10 +1511,20 @@ $$</p>
 \mathcal{D}_{\mathrm{hetero}} = 1\cdot 4^{-4} + 20\cdot 4^{-8} + 2000\cdot 4^{-16} \approx 0.004212.
 $$</p>
 <p>Heterogeneous mixed precision slashes quantization distortion by $1{,}874.3\times$, preventing vocoder harmonic cliffs and paralinguistic blindspots (<code>QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF</code>).</p>
+</details>
 <p><a id="e20-12"></a></p>
-<h4 id="e20-12-heading">E20-12: ★ Layer 6 · Quadratic $O(K^2)$ Prefix-Cache Bill Shock and Self-Host Breakeven</h4>
-<p>(1) A $K = 20$-turn, $10\ \mathrm{min}$ call adds $\Delta N = 750$ audio input tokens and $N_{\mathrm{out}} = 300$ output tokens per turn at Realtime API rates (<code>USD 32</code> fresh input, <code>USD 0.40</code> cached input, <code>USD 64</code> output per 1M tokens). Compute per-minute cost with cache hits vs. cache misses and the multiplier via <a class="eq-ref" href="#eq-20-7">Eq. (20-7)</a>. (2) With commercial <code>USD 0.045/min</code>, self-hosted marginal <code>USD 0.005/min</code>, and fixed monthly cluster/ops cost $F_{\mathrm{mo}} = \mathrm{USD}\ 18{,}000$, solve <a class="eq-ref" href="#eq-20-8">Eq. (20-8)</a> for breakeven volume $M^*$.</p>
-<p><strong>Reference Answer</strong>: (1) Over 20 turns, cumulative replayed input reaches $750 \times 20 \times 21 / 2 = 157{,}500$ tokens ($15{,}000$ fresh, $142{,}500$ cached prefix) alongside $6{,}000$ output tokens. Dividing <a class="eq-ref" href="#eq-20-7">Eq. (20-7)</a> by $10\ \mathrm{min}$ yields:</p>
+<h4 id="e20-12-heading">E20-12: <code>[T2 Derive]</code> ★ Layer 6 · Quadratic $O(K^2)$ Prefix-Cache Bill Shock and Self-Host Breakeven</h4>
+<p><strong>Problem</strong>: (1) A $K = 20$-turn, $10\ \mathrm{min}$ call adds $\Delta N = 750$ audio input tokens and $N_{\mathrm{out}} = 300$ output tokens per turn at Realtime API rates (<code>USD 32</code> fresh input, <code>USD 0.40</code> cached input, <code>USD 64</code> output per 1M tokens). Compute per-minute cost with cache hits vs. cache misses and the multiplier via <a class="eq-ref" href="#eq-20-7">Eq. (20-7)</a>. (2) With commercial <code>USD 0.045/min</code>, self-hosted marginal <code>USD 0.005/min</code>, and fixed monthly cluster/ops cost $F_{\mathrm{mo}} = \mathrm{USD}\ 18{,}000$, solve <a class="eq-ref" href="#eq-20-8">Eq. (20-8)</a> for breakeven volume $M^*$.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ul>
+<li><strong>Key Hook</strong>: Across 20 turns, cumulative replayed chunks equal $20 \times 21 / 2 = 210$ shares ($20$ fresh + $190$ historical prefix); since rates are per million tokens, divide total cost by $10^6$ and then by $10\ \mathrm{min}$.</li>
+<li><strong>Common Pitfall</strong>: Injecting a live <code>current_timestamp</code> into the system prompt—seemingly just 5 extra tokens—invalidates all 190 historical prefix shares and multiplies the bill nearly $6\times$.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<p>(1) Over 20 turns, cumulative replayed input reaches $750 \times 20 \times 21 / 2 = 157{,}500$ tokens ($15{,}000$ fresh, $142{,}500$ cached prefix) alongside $6{,}000$ output tokens. Dividing <a class="eq-ref" href="#eq-20-7">Eq. (20-7)</a> by $10\ \mathrm{min}$ yields:</p>
 <ul>
 <li><strong>Prefix cache hit</strong>: $C_{\mathrm{hit}} / 10 = (15000 \times 32 + 142500 \times 0.40 + 6000 \times 64) / 10^7 = \mathrm{USD}\ 0.0921/\mathrm{min}$.</li>
 <li><strong>Dynamic prompt cache miss</strong>: $C_{\mathrm{miss}} / 10 = (157500 \times 32 + 6000 \times 64) / 10^7 = \mathrm{USD}\ 0.5424/\mathrm{min}$—a $5.89\times$ bill shock flagged as <code>QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK</code>.</li>
@@ -1240,6 +1534,7 @@ $$</p>
 M^* = \frac{18{,}000}{0.045 - 0.005} = 450{,}000.0\ \mathrm{min/month}.
 $$</p>
 <p>Pin static system prefixes to protect cache hit rates, and defer dedicated self-hosted GPU clusters until sustained monthly traffic crosses the $450\text{k}\ \mathrm{min}$ breakeven floor.</p>
+</details>
 <p>The table below summarizes all 12 diagnostic checks; run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> to reproduce 12/12 six-layer attribution in 0.03 seconds:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (ID / Layer)"><table>
 <thead>
@@ -1339,13 +1634,51 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-20-4-3">20.4.3 Layer-1 End-to-End Capstone Specification and Four-Red-Lines Grading Rubric (Linked to <code>HB-07</code>)</h3>
-<p>After mastering the core spine and pure-NumPy experiments, practitioners face one decisive leap: assembling single-chapter kernels into an <strong>auditable, stress-tested production system</strong>. This section defines the book's <strong>two flagship Layer-1 Engineering Capstone Specifications</strong> and unified <strong>Four-Red-Lines Pass/Fail Grading Rubric</strong>, linking straight into Layer-2 Handbook <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone Workshop</a></strong> for full GPU launch scripts and configs.</p>
+<p>After mastering the core spine and pure-NumPy experiments, practitioners face one decisive leap: assembling single-chapter kernels into an <strong>auditable, stress-tested production system</strong>. This section defines the book's <strong>hardware &amp; budget tiers, dual Layer-1 capstone specifications, 30-minute cold-start checklist</strong>, and unified <strong>Four-Red-Lines Pass/Fail Grading Rubric</strong>, linking directly to Layer-2 Handbook <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone Workshop</a></strong> for full GPU launch scripts and configs.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Hardware Tier / Applicable Track)"><table>
+<thead>
+<tr>
+<th scope="col">Hardware Tier</th>
+<th scope="col">Applicable Track</th>
+<th scope="col">Hardware &amp; Budget Requirements</th>
+<th scope="col">Estimated Time (M1 → M4)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 0 · Zero-GPU Local Dry-Run</strong></td>
+<td>Track 1 dry-run + all M1 baselines</td>
+<td>Any CPU laptop, <code>$0</code> cloud spend</td>
+<td>2–4 hours</td>
+</tr>
+<tr>
+<td><strong>Tier 1 · Cloud API Loop</strong></td>
+<td>Track 1 full WebRTC Voice Agent</td>
+<td>CPU laptop + ~<code>$5</code> Realtime API credit</td>
+<td>1–2 days</td>
+</tr>
+<tr>
+<td><strong>Tier 2 · Single-GPU Fine-Tuning</strong></td>
+<td>Track 2 LoRA SFT + quantized serving</td>
+<td>Single RTX 4090 (24 GiB) or A100 (80 GiB)</td>
+<td>2–4 days</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>First 30-Minute Cold-Start Checklist (Smooth Handoff to <code>HB-07</code>)</strong>:</p>
+<ol>
+<li>Run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> to confirm all 12/12 six-layer triage checks pass green;</li>
+<li>Open <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong> and complete Workshop 1's Tier 0 <code>$0</code> local dry-run loop (verifying <code>GenerationFence</code> and <code>PhantomRollbackController</code> state transitions);</li>
+<li>Branch by available hardware: wire a microphone + API key to launch a live Track 1 WebRTC call, or prepare a 24 GiB GPU to run Track 2's 10-clip local overfitting sanity check.</li>
+</ol>
+</blockquote>
 <h4 id="h4-capstone-track-1-sub-400-ms-webrtc-f">Capstone Track 1: Sub-400 ms WebRTC Full-Duplex Voice Agent with Remote MCP &amp; Phantom Context Rollback</h4>
 <p>This track links directly to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 1</a></strong> (integrating Chapters 9–10 and Lab 4). Its goal is shipping a live browser voice agent that handles rapid barge-in, passes short backchannels without halting, and runs slow tools asynchronously without corrupting dialogue state.</p>
 <ul>
 <li><strong>End-to-End Reference Dataflow</strong>: Capture browser PCM via off-thread <code>AudioWorklet</code> while routing downlink playback through <code>MediaStreamAudioDestinationNode</code> attached to a DOM <code>&lt;audio&gt;</code> element to preserve Chrome AEC3 reference. Stream over WebRTC SFU into <code>Pipecat</code> (BSD-2) or <code>LiveKit</code>; run <code>Silero VAD v5</code> (MIT) plus 8 MB ONNX <code>Smart-Turn v3</code> (BSD-2) semantic EOT in parallel; serve dialogue from a prefix-pinned Thinker–Talker or Realtime API; offload slow lookups to an async <strong>Remote MCP</strong> worker ($350\ \mathrm{ms}$ filler, $3.0\ \mathrm{s}$ heartbeat, and <code>Gander</code>-style <code>GenerationFence</code> from <code>2609.08977</code>); on verified barge-in, send client played-ms immediately to trigger <code>conversation.item.truncate</code> rollback and flush queued audio.</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Stage &amp; Stereo Forensics Axis / Baseline Stack &amp; Anti-Failure Guard)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Stage &amp; Stereo Forensics Axis / Baseline Stack &amp; Anti-Failure Guard)"><table>
 <thead>
 <tr>
 <th scope="col">Stage &amp; Stereo Forensics Axis</th>
@@ -1394,7 +1727,7 @@ $$</p>
 </blockquote>
 <h4 id="h4-unified-four-red-lines-pass-fail-cap">Unified Four-Red-Lines Pass/Fail Capstone Grading Rubric</h4>
 <p>Both academic courses and production launch reviews must enforce every gate below as a hard release blocker—any single Hard Fail disqualifies deployment:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Evaluation Gate (Red Line) / Required Quantitative Metric)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Evaluation Gate (Red Line) / Required Quantitative Metric)"><table>
 <thead>
 <tr>
 <th scope="col">Evaluation Gate (Red Line)</th>
@@ -1456,7 +1789,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
     </footer>
   </main>
 </div>
@@ -1467,7 +1800,9 @@ $$</p>
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1608,7 +1943,7 @@ $$</p>
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1620,7 +1955,7 @@ $$</p>
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1639,7 +1974,7 @@ $$</p>
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1650,6 +1985,139 @@ $$</p>
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1671,6 +2139,7 @@ $$</p>
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1682,24 +2151,52 @@ $$</p>
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1709,6 +2206,7 @@ $$</p>
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1716,21 +2214,25 @@ $$</p>
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1759,7 +2261,7 @@ $$</p>
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1807,17 +2309,43 @@ $$</p>
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1850,13 +2378,28 @@ $$</p>
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -2061,6 +2604,10 @@ $$</p>
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

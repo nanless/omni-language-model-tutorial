@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
+<meta name="tutorial-source-digest" content="d6cdeecb8595">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -245,6 +379,7 @@ window.MathJax = {
     pageReady: function () {
       return MathJax.startup.defaultPageReady().then(function () {
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       });
     }
   }
@@ -329,7 +464,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html" class="active">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
@@ -356,28 +491,54 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 02: ASR, TTS &amp; Omni-Modal Open-Source Inference Analysis (HB-02)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to Chapters 5–8, summarizing four locally source-verified streaming ASR patterns (<code>qwen3-asr-streaming</code>, <code>FunASR</code>, <code>X-ASR</code>, <code>sherpa-asr-mic</code>) alongside 2025–2026 flagship ASR/diarization, TTS, omni/audio-understanding, and V2A/music-generation architecture contracts, four-layer license audits, and runnable isolated recipes.</p>
-<p><strong>Evidence Badges &amp; Canonical Sources</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; upstream licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, while exhaustive benchmarks live in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
+<p><strong>Handbook Scope</strong>: Companion to Chapters 5–8, structured in four progressive steps—<strong>20-line CPU Hello-World → line-by-line streaming ASR, projector &amp; Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes &amp; postponed model-lineage dictionary</strong>—so beginners run a faster-than-real-time speech model on a laptop before scaling up to single-24 GiB and multi-80 GiB omni inference.</p>
+<p><strong>Evidence Badges &amp; Canonical Sources</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; upstream licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, while exhaustive quantitative matrices live canonically in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. Environment Isolation &amp; Hardware Memory Baselines</h2>
-<p>The root <code>.venv</code> locks only six zero-GPU dependencies to keep pure-NumPy kernels and offline builds deterministic. When reproducing PyTorch/CUDA, Apple MLX, or <code>sherpa-onnx</code> inference recipes from this handbook, separate virtual environments by backend runtime.</p>
-<pre><code class="language-bash"># Environment A: NVIDIA GPU (PyTorch / Transformers / Qwen3 / CosyVoice / F5-TTS / SAM Audio)
-python3 -m venv ~/venvs/omni-infer-cuda
-source ~/venvs/omni-infer-cuda/bin/activate
-pip install --upgrade pip
-pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.51&quot; &quot;soundfile&quot; &quot;accelerate&quot;
-
-# Environment B: Apple Silicon edge streaming ASR (MLX + sherpa-onnx, zero CUDA)
-python3 -m venv ~/venvs/omni-asr-edge
+<h2 id="sec-1">1. 20-Line Runnable Hello-World &amp; Environment Baselines <code>[Tier 0 CPU]</code></h2>
+<p>You do not need an 80 GiB GPU node for your first open-source speech inference run. With the ~100M-parameter <strong><code>Kyutai Pocket TTS</code></strong> (Continuous Audio Language Model, CALM, <code>arXiv:2509.06926</code>), any ordinary laptop CPU synthesizes natural speech faster than real time and reports the live real-time factor <code>RTF</code>.</p>
+<p>First create isolated virtual environments outside the repository by hardware backend (never install into the root zero-GPU <code>.venv</code>):</p>
+<pre><code class="language-bash"># Env B (Tier 0 CPU / Apple Silicon edge inference, zero CUDA dependencies)
+uv venv ~/venvs/omni-asr-edge --python 3.11
 source ~/venvs/omni-asr-edge/bin/activate
-pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&quot; &quot;fastapi&quot; &quot;uvicorn&quot; &quot;websockets&quot;
+uv pip install &quot;pocket_tts&quot; &quot;soundfile&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&quot; &quot;fastapi&quot; &quot;uvicorn&quot; &quot;websockets&quot;
+
+# Env A (Tier 1/2 NVIDIA GPU: Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio)
+uv venv ~/venvs/omni-infer-cuda --python 3.11
+source ~/venvs/omni-infer-cuda/bin/activate
+uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=4.57&quot; &quot;soundfile&quot; &quot;accelerate&quot;
 </code></pre>
-<p>The table below lists minimum recommended memory and precision settings so you can verify hardware headroom before downloading checkpoints:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Model / Runtime / Parameter Scale)"><table>
+<p>Activate Env B, save the 20-line script below as <code>hello_pocket_tts.py</code>, and run it (you can replace <code>"alba"</code> with any local 16 kHz reference WAV path for zero-shot voice cloning):</p>
+<pre><code class="language-python">import time
+import soundfile as sf
+from pocket_tts import TTSModel
+
+t0 = time.perf_counter()
+tts_model = TTSModel.load_model()  # ~100M CALM, runs on laptop CPU by default
+voice_state = tts_model.get_state_for_audio_prompt(&quot;alba&quot;)  # Or pass a local reference WAV path
+
+text = &quot;Pocket TTS generates continuous audio faster than real time on a laptop CPU.&quot;
+t_gen0 = time.perf_counter()
+audio = tts_model.generate_audio(voice_state, text)
+gen_s = time.perf_counter() - t_gen0
+
+wav_np = audio.squeeze().detach().cpu().numpy()
+sr = tts_model.sample_rate
+dur_s = len(wav_np) / sr
+sf.write(&quot;pocket_tts_cpu.wav&quot;, wav_np, sr)
+print(
+    f&quot;[Pocket TTS CPU] shape={tuple(audio.shape)} | sr={sr} Hz | &quot;
+    f&quot;dur={dur_s:.2f}s | gen={gen_s:.2f}s | RTF={gen_s / dur_s:.3f} (load={t_gen0 - t0:.1f}s)&quot;
+)
+</code></pre>
+<p>Expected terminal output (<code>RTF &lt; 1.0</code> means generation finishes faster than audio playback duration, satisfying real-time streaming):</p>
+<pre><code class="language-text">[Pocket TTS CPU] shape=(1, 108480) | sr=24000 Hz | dur=4.52s | gen=0.81s | RTF=0.179 (load=2.4s)
+</code></pre>
+<p>Once your laptop loop works, pick your next model tier using the memory budget matrix below:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Hardware Tier &amp; Model / Parameter Scale)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Model / Runtime</th>
+<th scope="col" style="text-align: left;">Hardware Tier &amp; Model</th>
 <th scope="col" style="text-align: center;">Parameter Scale</th>
 <th scope="col" style="text-align: left;">Recommended Precision &amp; Backend</th>
 <th scope="col" style="text-align: center;">Minimum VRAM / RAM Budget</th>
@@ -386,61 +547,488 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>sherpa-onnx Zipformer / Pocket TTS</strong></td>
+<td style="text-align: left;"><strong>Tier 0 · sherpa-onnx Zipformer / Pocket TTS</strong></td>
 <td style="text-align: center;">~70M–160M</td>
 <td style="text-align: left;">FP32 / INT8 (CPU or CoreML)</td>
 <td style="text-align: center;">&lt; 1 GiB RAM</td>
 <td style="text-align: left;">Zero-GPU laptop real-time dictation and edge CPU streaming TTS</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Granite 5.0 TurboCTC / Qwen3-ASR</strong></td>
+<td style="text-align: left;"><strong>Tier 1 · Granite 5.0 TurboCTC / Qwen3-ASR</strong></td>
 <td style="text-align: center;">470M–1.7B</td>
 <td style="text-align: left;">BF16 / FP16 / 4-bit MLX</td>
 <td style="text-align: center;">1.2–4 GiB</td>
 <td style="text-align: left;">Ultra-high-throughput non-AR CTC or local WebSocket multilingual ASR</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>F5-TTS / CosyVoice 3 / MMAudio / ACE-Step 1.5</strong></td>
+<td style="text-align: left;"><strong>Tier 1 · F5-TTS / CosyVoice 3 / MMAudio / ACE-Step 1.5</strong></td>
 <td style="text-align: center;">0.3B–2B</td>
 <td style="text-align: left;">FP16 / BF16 (CUDA)</td>
 <td style="text-align: center;">6–16 GiB VRAM</td>
 <td style="text-align: left;">Zero-shot cloning, streaming TTS, V2A Foley, and full-song generation</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3 / AF-Next / MiDashengLM</strong></td>
+<td style="text-align: left;"><strong>Tier 1 · Audio Flamingo 3 / AF-Next / MiDashengLM</strong></td>
 <td style="text-align: center;">7B–9B Dense</td>
 <td style="text-align: left;">BF16 (CUDA)</td>
 <td style="text-align: center;">18–24 GiB VRAM</td>
 <td style="text-align: left;">Long-audio understanding (AF-Next up to 30 min), multi-turn QA, and captioning</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Meta SAM Audio (Base/Large)</strong></td>
+<td style="text-align: left;"><strong>Tier 1 · Meta SAM Audio (Base/Large)</strong></td>
 <td style="text-align: center;">1B / 3B DiT</td>
 <td style="text-align: left;">BF16 (CUDA, 48 kHz)</td>
 <td style="text-align: center;">16–32 GiB VRAM</td>
 <td style="text-align: left;">Text, visual, and span-prompted source separation</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B</strong></td>
+<td style="text-align: left;"><strong>Tier 2 · Qwen3-Omni-30B-A3B</strong></td>
 <td style="text-align: center;"><strong>30.5B Thinker</strong> (3.3B active)<br><strong>~35.3B full Instruct bundle</strong></td>
 <td style="text-align: left;">BF16 / FP8 MoE (CUDA)</td>
-<td style="text-align: center;">2x48/80 GiB (BF16)<br>or 1x80 GiB (FP8)</td>
+<td style="text-align: center;">2×48/80 GiB (BF16)<br>or 1×80 GiB (FP8)</td>
 <td style="text-align: left;">Full bundle with Talker/AuT/ViT/Code2Wav is ~70+ GiB BF16; 234 ms TTFA</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Step-Audio-R1 (33B)</strong></td>
+<td style="text-align: left;"><strong>Tier 2 · Step-Audio-R1 (33B)</strong></td>
 <td style="text-align: center;">~33B</td>
 <td style="text-align: left;">BF16 / INT8 (CUDA)</td>
-<td style="text-align: center;">2x48 GiB or 1x80 GiB</td>
+<td style="text-align: center;">2×48 GiB or 1×80 GiB</td>
 <td style="text-align: left;">Acoustically grounded long chain-of-thought reasoning (MGRD)</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. 2026 Flagship Four-Layer License &amp; Architecture Catalog (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Before deploying any speech or omni model, verify all four license boundaries together: <strong>code license, weight license, upstream data or teacher lineage, and commercial admission</strong> (verified <code>2026-12-08</code>). The tables below cover the 2025–2026 frontier across three task tracks while fixing frequent license and version misconceptions.</p>
-<h3 id="sec-2-1">2.1 Open ASR 2026 Pareto Frontier &amp; Speaker Diarization (Ch. 5)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model / Repository / Official Source &amp; Verified Paper)"><table>
+<h2 id="sec-2">2. Core Upstream Source Anatomy: Streaming ASR, Projectors &amp; Thinker–Talker (<code>[A-Source Verified]</code>)</h2>
+<p>Black-box API calls produce outputs, but reading core upstream code is how you diagnose production failures. This section walks line by line through three locally audited mechanisms: a streaming ASR anti-flicker stabilizer, three audio-to-LLM cross-modal projectors, and the <code>Qwen3-Omni</code> / <code>CosyVoice 3</code> front-end contracts.</p>
+<h3 id="sec-2-1">2.1 Streaming ASR Anti-Flicker Stabilizer &amp; VAD Silence Gate (<code>qwen3-asr-streaming</code> &amp; <code>sherpa-asr-mic</code>)</h3>
+<p>Auditing <code>qwen3-asr-streaming/server_mlx.py</code> (872 lines) and <code>sherpa-asr-mic/stream_asr.py</code> (263 lines) reveals that clean live captions never dump raw microphone chunks straight into a decoder. Instead, three cooperating layers run together—<strong>streaming VAD silence skipping + 4-frame majority/LCP locking + lexical reduplication protection</strong> (companion to Chapter 5 and <a href="../../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ch05/core/ctc_rnnt_beam.py</code></a>):</p>
+<pre><code class="language-python"># Source anatomy: qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)
+# Layer-1 pure-NumPy twin: ch05/core/ctc_rnnt_beam.py (LCP anti-flicker &amp; prefix stabilizer)
+from collections import deque
+
+# Protect natural lexical reduplications (e.g., English &quot;bye-bye&quot; or Mandarin pinyin &quot;man-man&quot;/&quot;kan-kan&quot;)
+REDUPLICATION_WHITELIST = {&quot;bye-bye&quot;, &quot;so-so&quot;, &quot;man-man&quot;, &quot;kan-kan&quot;, &quot;hao-hao&quot;}
+
+
+class StreamingCaptionStabilizer:
+    def __init__(self, vote_window: int = 4) -&gt; None:
+        self.history: deque[str] = deque(maxlen=vote_window)
+        self.committed = &quot;&quot;
+
+    def step(self, chunk_pcm, vad, recognizer) -&gt; tuple[str, str]:
+        # 1) Dual-stage VAD anti-hallucination: Encoder-LLM lacks CTC blank anchors, so skip silence
+        if not vad.is_speech(chunk_pcm):
+            return self.committed, &quot;&quot;
+
+        partial = recognizer.decode_chunk(chunk_pcm)
+        self.history.append(partial)
+
+        # 2) 4-frame sliding majority vote + Longest Common Prefix (LCP) lock to stop trailing jitter
+        if len(self.history) == self.history.maxlen:
+            lcp = self._longest_common_prefix(list(self.history))
+            if len(lcp) &gt; len(self.committed):
+                self.committed = self._dedup_safe(lcp)
+
+        draft = partial[len(self.committed) :]
+        return self.committed, draft  # committed text stays frozen; only draft updates dynamically
+
+    @staticmethod
+    def _longest_common_prefix(texts: list[str]) -&gt; str:
+        prefix = texts[0]
+        for s in texts[1:]:
+            while prefix and not s.startswith(prefix):
+                prefix = prefix[:-1]
+        return prefix
+
+    @staticmethod
+    def _dedup_safe(text: str) -&gt; str:
+        # 3) Collapse adjacent duplicate tokens from chunk re-stitching without stripping valid reduplications
+        out: list[str] = []
+        for tok in text.split():
+            if out and out[-1].lower() == tok.lower() and f&quot;{out[-1].lower()}-{tok.lower()}&quot; not in REDUPLICATION_WHITELIST:
+                continue
+            out.append(tok)
+        return &quot; &quot;.join(out)
+</code></pre>
+<h3 id="sec-2-2">2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (<code>funasr/models/llm_asr/adaptor.py</code>)</h3>
+<p>Auditing <code>funasr-repo/funasr/models/llm_asr/adaptor.py</code> (154 lines) shows how <code>@tables.register</code> implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to Chapter 2 and <a href="../../codes/chapters/ch02/core/ssl_kmeans_projector.py"><code>ch02/core/ssl_kmeans_projector.py</code></a>):</p>
+<pre><code class="language-python"># Source anatomy: funasr/models/llm_asr/adaptor.py (154-line core tensor shape flow)
+# Suppose audio encoder emits x: (B, T=500, D_a=1024) @ 50 Hz (10 s audio), target LLM D_llm=3584
+
+# 1) Linear frame stacking (k=5 -&gt; 10 Hz): sharpest timestamps, simplest implementation
+def forward_linear_projector(x, linear1, linear2, k: int = 5):
+    b, t, d = x.shape
+    t_trim = (t // k) * k                                # truncate to exact multiple of k
+    x_cat = x[:, :t_trim].reshape(b, t_trim // k, k * d) # (B, 100, 5120)
+    return linear2(torch.relu(linear1(x_cat)))           # (B, 100, 3584) -&gt; 10 tok/s
+
+# 2) Zero-padded Transformer projector: runs 2 self-attention blocks after stacking for local context
+def forward_transformer_projector(x, linear_proj, blocks, k: int = 5):
+    h = forward_linear_projector(x, *linear_proj, k=k)   # (B, 100, 3584)
+    for blk in blocks:
+        h = blk(h)                                       # blends consonant and co-articulation borders
+    return h
+
+# 3) QFormer sliding-window queries (0.333 s window + Q_n=64 queries): max compression, softer timestamps
+def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
+    # Slice 50 Hz stream into 0.333 s windows and extract fixed-length summaries via cross-attention
+    b, t, d = x.shape
+    n_win = t // win_frames
+    x_win = x[:, : n_win * win_frames].reshape(b * n_win, win_frames, d)
+    q = queries.expand(b * n_win, -1, -1)                # (B*n_win, Q_n, D_q)
+    return cross_attn(q, x_win, x_win).reshape(b, -1, q.shape[-1])
+</code></pre>
+<p>Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain <code>X2Streaming-ASR</code>, <code>arXiv:2609.08672</code>) are distilled below alongside Chapter 5 Figures 28 and 105:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Local Repo / Paradigm &amp; Key Source Files)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Local Repo</th>
+<th scope="col" style="text-align: left;">Paradigm &amp; Key Source Files</th>
+<th scope="col" style="text-align: left;">Chunking, Endpointing &amp; Anti-Flicker Mechanisms</th>
+<th scope="col" style="text-align: left;">Measured Latency &amp; Accuracy Profile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>qwen3-asr-streaming</code></strong></td>
+<td style="text-align: left;">Encoder-LLM WebSocket server<br><code>server_mlx.py</code> (872 L) / <code>server_transformers.py</code> (527 L)</td>
+<td style="text-align: left;"><code>MLXStreamingSession</code> splits <code>native</code> (~100 ms), <code>windowed</code> (4 s non-overlapping + full <code>finish()</code> re-decode, zero flicker), and <code>accumulated</code> (LCP lock); <code>FireRedStreamVad</code> skips silence</td>
+<td style="text-align: left;">0.6B uses ~1.2 GiB on Apple Silicon MLX; Transformers backend defaults to 4 s window / 2 s stride</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>funasr-repo</code></strong></td>
+<td style="text-align: left;">Modular speech framework (55 models)<br><code>funasr/models/llm_asr/model.py</code> &amp; <code>adaptor.py</code> (154 L)</td>
+<td style="text-align: left;"><code>@tables.register</code> decouples encoder, projector, and LLM with optional <code>CTC</code> head (<code>0.5</code>); 154 lines implement <code>Linear</code>, <code>QFormer</code>, and padded <code>Transformer</code> projectors</td>
+<td style="text-align: left;">Co-hosts <code>LLMASR</code>, streaming <code>Paraformer</code>, <code>SenseVoice</code>, and <code>FSMN-VAD</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>X-ASR-fork</code></strong></td>
+<td style="text-align: left;">Unified multi-chunk Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code> &amp; <code>x-asr-live-demo/</code></td>
+<td style="text-align: left;">Single checkpoint switches <code>160 / 480 / 960 / 1920 ms</code> lookahead and offline modes with built-in punctuation/casing + <code>FireRedVAD</code></td>
+<td style="text-align: left;">160M greedy (160 ms → 480 ms → offline): LS-clean <code>3.49% → 2.99% → 2.56%</code>, WS-meeting <code>10.47% → 9.11% → 7.06%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>sherpa-asr-mic</code></strong></td>
+<td style="text-align: left;">263-line CPU mic streaming client<br><code>stream_asr.py</code></td>
+<td style="text-align: left;">100 ms <code>sounddevice</code> queue → <code>OnlineRecognizer.from_transducer</code> (<code>max_active_paths=8</code>); 3-rule endpointing (<code>1.8 s / 0.45 s / 12.0 s</code>) + 4-frame majority/LCP + reduplication whitelist</td>
+<td style="text-align: left;">Stable pure CPU/CoreML local dictation reference</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Four Reusable Streaming-ASR Engineering Patterns</strong>:</p>
+<ol>
+<li><strong>Dual-Stage VAD Anti-Hallucination</strong>: Encoder-LLM models lack blank-token anchors; place a streaming VAD (<code>FireRedStreamVad</code> / <code>Silero VAD</code>) at ingress to skip silence and run one full-utterance pass on <code>all_audio</code> at utterance end.</li>
+<li><strong>Lookahead Sweet Spot</strong>: Widening Zipformer lookahead from <code>160 ms</code> to <code>480 ms</code> recovers nearly half of streaming WER loss, while pushing to <code>1920 ms</code> gives diminishing returns; adaptive policies (<code>X2Streaming-ASR</code>, <code>2609.08672</code>) wait only under high uncertainty.</li>
+<li><strong>Cross-Modal Projector Trade-Offs</strong>: <code>Linear</code> frame stacking yields the sharpest timestamps, zero-padded <code>Transformer</code> blends local context, and <code>QFormer</code> maximizes compression at softer alignment boundaries.</li>
+<li><strong>Partial Anti-Flicker &amp; Reduplication Guard</strong>: Stabilize live UI captions with a 4-frame majority vote / LCP filter, and protect natural lexical reduplications (such as Mandarin <em>manman kan</em> or English <em>bye-bye</em>) when collapsing duplicate streaming tokens.</li>
+</ol>
+<h3 id="sec-2-3">2.3 <code>Qwen3-Omni</code> Thinker–Talker Three-Point Contract &amp; <code>CosyVoice 3</code> Front-End</h3>
+<p>In <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a>, the full Instruct bundle pairs a <strong>30.5B Thinker</strong> (3.3B active MoE) with <strong>Talker (3B-A0.3B) + AuT (~0.6B) + ViT + 5L MTP + Code2Wav</strong> (totaling <strong>~35.3B parameters</strong>). Its inference chain carries one notoriously fragile three-point flag coupling:</p>
+<pre><code class="language-text">1. process_mm_info(conv, use_audio_in_video=True)  ─► Controls whether audio tracks are extracted from video containers
+2. processor(..., use_audio_in_video=True)         ─► Expands &lt;|AUDIO|&gt; placeholders to match extracted audio duration
+3. model.generate(..., use_audio_in_video=True)    ─► Aligns internal 3D TMRoPE interleaved AV timestamps
+   └─ Returns (text_ids, audio_wav) ─► Slice text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] to drop prompt tokens
+</code></pre>
+<p>In <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>CosyVoice 3</code>), <code>&lt;|endofprompt|&gt;</code> separates the system style instruction from the reference audio transcript, while inline pinyin annotations (such as <code>[háng][zhǎng]</code>) override ambiguous polyphones before the LLM generates 25 Hz 8D FSQ semantic tokens rendered by chunk-aware causal OT-CFM + HiFTNet at 24 kHz.</p>
+<hr />
+<h2 id="sec-3">3. Critical Flag Red-Line Table &amp; High-Frequency Troubleshooting</h2>
+<p>Mastering these eight inference switches prevents 90% of silent outputs, garbled speech, metallic clipping, and hallucination failures:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Flag / Switch / Why Set It)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Flag / Switch</th>
+<th scope="col" style="text-align: left;">Why Set It</th>
+<th scope="col" style="text-align: left;">What Breaks When Misconfigured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>use_audio_in_video</code> (<code>Qwen3-Omni</code> 3-way sync)</strong></td>
+<td style="text-align: left;">Synchronizes video audio extraction, <code>&lt;\|AUDIO\|&gt;</code> expansion, and 3D TMRoPE clocks</td>
+<td style="text-align: left;">Omitting it in any one of the three calls triggers placeholder-count mismatch errors or silently drops video audio</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>sway_sampling_coef = -1.0</code> (<code>F5-TTS</code>)</strong></td>
+<td style="text-align: left;">Concentrates flow-matching steps toward $t \to 0$ to lock in early acoustic structure</td>
+<td style="text-align: left;">Changing to <code>0.0</code> (uniform) or <code>+1.0</code> visibly degrades clarity and blurs consonants at <code>nfe_step=16</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>cfg_strength</code> (<code>1.5–2.5</code>, <code>F5-TTS</code> / <code>SAM Audio</code>)</strong></td>
+<td style="text-align: left;">Balances prompt adherence against latent-space distribution stability</td>
+<td style="text-align: left;">Exceeding <code>3.0</code> triggers guidance overshoot, causing harsh metallic clipping and unstable speaker timbre</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>nfe_step</code> (<code>16–32</code>, undistilled flow matching)</strong></td>
+<td style="text-align: left;">Keeps ODE numerical integration error bounded</td>
+<td style="text-align: left;">Dropping below <code>8</code> steps without few-step distillation blurs spectra and strips high-frequency detail</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>reranking_candidates = 8</code> (<code>SAM Audio</code>)</strong></td>
+<td style="text-align: left;">Scores multiple generated candidates to pick the cleanest target separation</td>
+<td style="text-align: left;">Lowering to <code>1</code> cuts reranking latency nearly linearly, yet leaves noticeably more multi-source crosstalk</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>&lt;\|endofprompt\|&gt;</code> &amp; <code>[háng][zhǎng]</code> (<code>CosyVoice 3</code>)</strong></td>
+<td style="text-align: left;">Separates system instructions from reference transcripts and pins polyphone readings</td>
+<td style="text-align: left;">Omitting <code>&lt;\|endofprompt\|&gt;</code> makes TTS speak the system prompt aloud; skipping inline pinyin misreads polyphones</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio <code>&lt;think&gt;</code> budget cap (<code>64–128</code> tok)</strong></td>
+<td style="text-align: left;">Stops non-grounded models from drifting into text-only speculation</td>
+<td style="text-align: left;">Uncapped chains dilute acoustic attention and lower accuracy as thinking length grows (inverted scaling)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Streaming lookahead <code>160 ms</code> vs <code>480 ms</code> (<code>X-ASR</code>)</strong></td>
+<td style="text-align: left;"><code>480 ms</code> hits the accuracy-latency elbow for streaming recognition</td>
+<td style="text-align: left;">Squeezing below <code>160 ms</code> raises WER by over 1 percentage point on meetings and reverberant audio</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Four High-Frequency Inference Troubleshooting Checks</strong>:</p>
+<ol>
+<li><strong>Streaming ASR emits "Subtitles provided by..." hallucinations during long silence</strong>: AED and Encoder-LLM models lack a blank-token anchor. Place a low-latency streaming VAD (such as <code>FireRedStreamVad</code> or <code>Silero VAD</code>) at ingress as in <code>qwen3-asr-streaming</code>, and skip decoding on near-zero-energy chunks.</li>
+<li><strong>TTS reads Markdown asterisks, code blocks, or mispronounces Mandarin polyphones</strong>: Never pass raw written text directly into acoustic synthesis. Mask markup tokens via <code>forbidden_tokens</code> during LLM decoding, run pre-TTS text normalization (TN), and apply inline pinyin overrides on error-prone polyphones.</li>
+<li><strong>Flow-matching TTS or SAM Audio sounds shrill or clips metallically</strong>: Check whether CFG guidance <code>w_cfg</code> exceeds <code>3.0</code> or integration steps dropped below <code>8</code> on an undistilled model. Pull <code>w_cfg</code> back to <code>1.5–2.5</code> and inspect reference audio for room reverb or 16 kHz / 48 kHz resampling errors.</li>
+<li><strong>Enabling long <code>&lt;think&gt;</code> traces lowers audio reasoning accuracy</strong>: Without acoustically grounded distillation, long chains drift into text-only hallucination disconnected from acoustic evidence. Cap thinking budgets to 64–128 tokens or switch to an MGRD-trained checkpoint such as <code>Step-Audio-R1</code>.</li>
+</ol>
+<hr />
+<h2 id="sec-4">4. Hardware-Tiered Isolated Reproduction Recipes Across Eight Tasks (<code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Recipes below escalate from <strong>Tier 0 CPU → Tier 1 Single 16–24 GiB GPU → Tier 2 Multi-GPU 80 GiB</strong>. The bundled <a href="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav"><code>codes/chapters/ch00/audio/ch00_pcm_16bit.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="codes/chapters/ch00/audio/ch00_pcm_16bit.wav" src="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">Use the WAV link above to download.</audio> (16 kHz) works for API smoke tests; swap in clean human speech WAVs for real transcription and voice cloning.</p>
+<h3 id="sec-4-1">4.1 <code>[Tier 0 CPU]</code> <code>Kyutai Pocket TTS</code> &amp; <code>sherpa-onnx</code> Zero-GPU Loop</h3>
+<ul>
+<li><strong><code>Kyutai Pocket TTS</code> (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)</strong>: <a href="https://github.com/kyutai-labs/pocket-tts"><code>kyutai-labs/pocket-tts</code></a> (<code>arXiv:2509.06926</code>, MIT code; verify gated HF CC-BY-4.0 cloning weights); see §1 Hello-World for the complete runnable script.</li>
+<li><strong><code>sherpa-onnx</code> zero-GPU microphone dictation</strong>: After installing <code>sherpa-onnx</code> and <code>sounddevice</code>, invoke <code>OnlineRecognizer.from_transducer</code> (<code>max_active_paths=8</code>) with <code>X-ASR</code> or Zipformer ONNX checkpoints for sub-200 ms offline streaming captions on a laptop CPU.</li>
+</ul>
+<h3 id="sec-4-2">4.2 <code>[Tier 1 Single GPU]</code> <code>IBM Granite Speech 5.0 TurboCTC</code> (Apache-2.0 High-Throughput ASR)</h3>
+<ul>
+<li><strong>Official Hub &amp; Paper</strong>: <a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"><code>ibm-granite/granite-speech-5.0-470m-turboctc</code></a> (<code>arXiv:2609.20104</code>, Apache-2.0)</li>
+<li><strong>Core Contract</strong>: 470M encoder-only pyramidal Conformer with greedy CTC decoding, ingesting 16 kHz audio to emit punctuated, cased multilingual text at <strong>12,600+ RTFx (H200)</strong> and <strong>~5.00%</strong> Open ASR WER.</li>
+</ul>
+<pre><code class="language-python">import torch
+import torchaudio
+from transformers import AutoModelForCTC, AutoProcessor
+
+model_id = &quot;ibm-granite/granite-speech-5.0-470m-turboctc&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForCTC.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+wav, sr = torchaudio.load(&quot;sample_16k.wav&quot;)
+target_sr = processor.feature_extractor.sampling_rate  # 16000 Hz
+if sr != target_sr:
+    wav = torchaudio.functional.resample(wav, sr, target_sr)
+wav_mono = wav.mean(dim=0).numpy()
+
+inputs = processor(
+    [wav_mono], sampling_rate=target_sr, return_tensors=&quot;pt&quot;, padding=True
+).to(model.device, dtype=model.dtype)
+
+with torch.no_grad():
+    pred_ids = model.generate(**inputs)
+print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
+</code></pre>
+<h3 id="sec-4-3">4.3 <code>[Tier 1 Single GPU]</code> <code>CosyVoice 3</code> &amp; <code>F5-TTS</code> (Zero-Shot Cloning &amp; Flow-Matching TTS)</h3>
+<ul>
+<li><strong><code>CosyVoice 3</code> (Apache-2.0, 25 Hz FSQ + chunk-aware causal flow matching)</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>arXiv:2505.17589</code>). The open checkpoint below is <code>Fun-CosyVoice3-0.5B</code>; keep its scores separate from the <code>1.5B</code> benchmark harness (see §6).</li>
+</ul>
+<pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
+cd CosyVoice &amp;&amp; pip install -r requirements.txt
+</code></pre>
+<pre><code class="language-python">import sys
+import torchaudio
+
+sys.path.append(&quot;third_party/Matcha-TTS&quot;)
+from cosyvoice.cli.cosyvoice import AutoModel
+
+cosy = AutoModel(model_dir=&quot;pretrained_models/Fun-CosyVoice3-0.5B&quot;)
+prompt = &quot;You are a helpful assistant.&lt;|endofprompt|&gt;I hope your future work turns out even better.&quot;
+target = &quot;After reviewing the financial report, ask [háng][zhǎng] to confirm the budget before three.&quot;
+
+for idx, out in enumerate(cosy.inference_zero_shot(target, prompt, &quot;prompt_16k.wav&quot;, stream=False)):
+    torchaudio.save(f&quot;cosyvoice3_out_{idx}.wav&quot;, out[&quot;tts_speech&quot;], cosy.sample_rate)
+</code></pre>
+<ul>
+<li><strong><code>F5-TTS</code> (Non-AR OT-CFM DiT, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/SWivid/F5-TTS"><code>SWivid/F5-TTS</code></a> (<code>arXiv:2410.06885</code>), recommended <code>nfe_step=16..32</code>, <code>cfg_strength=2.0</code>, <code>sway_sampling_coef=-1.0</code>:</li>
+</ul>
+<pre><code class="language-bash">pip install f5-tts
+f5-tts_infer-cli \
+  --model F5TTS_v1_Base \
+  --ref_audio prompt_16k.wav \
+  --ref_text &quot;Exact verbatim transcript of the reference prompt audio.&quot; \
+  --gen_text &quot;Flow matching compresses acoustic sampling from hundreds of steps down to sixteen straight steps.&quot; \
+  --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
+  --output_dir ./f5_out
+</code></pre>
+<h3 id="sec-4-4">4.4 <code>[Tier 1 Single GPU]</code> <code>MiDashengLM-7B</code> &amp; <code>Audio Flamingo Next (AF-Next)</code> (Long-Audio Understanding)</h3>
+<ul>
+<li><strong><code>MiDashengLM-7B</code> (Apache-2.0, publicly reproducible training data)</strong>: <a href="https://github.com/xiaomi-research/dasheng-lm"><code>xiaomi-research/dasheng-lm</code></a> (<code>arXiv:2508.03983</code>; siblings <code>-Gen</code> <code>2608.11804</code> and <code>-Spatial</code> <code>2610.11156</code>). Pairs the Dasheng audio encoder with Qwen2.5 for 4× faster TTFT:</li>
+</ul>
+<pre><code class="language-python">import torch
+from transformers import AutoModelForCausalLM, AutoProcessor, AutoTokenizer
+
+model_id = &quot;mispeech/midashenglm-7b-1021-bf16&quot;
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+model = AutoModelForCausalLM.from_pretrained(
+    model_id, trust_remote_code=True, torch_dtype=torch.bfloat16
+).to(device).eval()
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
+
+messages = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Describe the speech, musical instruments, and ambient events in this audio.&quot;},
+        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene.wav&quot;},
+    ]}
+]
+with torch.no_grad():
+    inputs = processor.apply_chat_template(
+        messages, tokenize=True, add_generation_prompt=True, add_special_tokens=True, return_dict=True
+    ).to(device=model.device, dtype=model.dtype)
+    gen = model.generate(**inputs, max_new_tokens=256)
+    print(tokenizer.batch_decode(gen[:, inputs[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0])
+</code></pre>
+<ul>
+<li><strong><code>Audio Flamingo Next (AF-Next)</code> &amp; <code>Audio Flamingo 3</code> (Native HF <code>transformers</code>)</strong>: <a href="https://github.com/NVIDIA/audio-flamingo"><code>NVIDIA/audio-flamingo</code></a> · <strong>AF-Next <code>arXiv:2604.10905</code></strong> / AF3 <code>arXiv:2507.08128</code> (MIT code, <strong>weights under NVIDIA OneWay Noncommercial License</strong>). <code>AF-Next</code> scales native audio understanding from 10 minutes to <strong>30 minutes</strong> with timestamp-grounded Temporal Audio CoT (<code>nvidia/audio-flamingo-next-hf</code>, <code>-think-hf</code>, <code>-captioner-hf</code>), reaching MMAU <strong>75.76%</strong>, MMAR <strong>63.0%</strong>, and MMAU-Pro <strong>58.7%</strong>:</li>
+</ul>
+<pre><code class="language-python">import torch
+from transformers import AutoModelForSeq2SeqLM, AutoProcessor
+# For legacy Audio Flamingo 3, swap to AudioFlamingo3ForConditionalGeneration + &quot;nvidia/audio-flamingo-3-hf&quot;
+
+model_id = &quot;nvidia/audio-flamingo-next-hf&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForSeq2SeqLM.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+conversation = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene_16k.wav&quot;},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Which two ambient sounds appear sequentially, with timestamps, and is the music major or minor?&quot;},
+    ]}
+]
+batch = processor.apply_chat_template(
+    conversation, tokenize=True, add_generation_prompt=True, return_dict=True
+).to(model.device)
+if &quot;input_features&quot; in batch:
+    batch[&quot;input_features&quot;] = batch[&quot;input_features&quot;].to(model.dtype)
+
+with torch.no_grad():
+    out_ids = model.generate(**batch, max_new_tokens=512)
+reply = processor.batch_decode(out_ids[:, batch[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0]
+print(reply)
+</code></pre>
+<blockquote>
+<p>If running the legacy LLaVA repository CLI, always include the required <code>--conv-mode auto</code> flag: <code>python llava/cli/infer_audio.py --model-base nvidia/audio-flamingo-3 --conv-mode auto --media sample_scene.wav --text "..."</code>.</p>
+</blockquote>
+<h3 id="sec-4-5">4.5 <code>[Tier 1 Single GPU]</code> <code>Meta SAM Audio</code>, <code>MMAudio</code> &amp; <code>ACE-Step 1.5</code> (Separation, V2A &amp; Music)</h3>
+<ul>
+<li><strong><code>Meta SAM Audio</code> (SAM License, HF gated)</strong>: <a href="https://github.com/facebookresearch/sam-audio"><code>facebookresearch/sam-audio</code></a> (<code>arXiv:2512.18099</code>), 48 kHz DAC-VAE dual-track flow matching with 16-step Midpoint ODE and $k=8$ candidate reranking:</li>
+</ul>
+<pre><code class="language-bash">pip install git+https://github.com/facebookresearch/sam-audio.git soundfile
+</code></pre>
+<pre><code class="language-python">import soundfile as sf
+import torch
+from sam_audio import SAMAudio, SAMAudioProcessor
+
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device).eval()
+processor = SAMAudioProcessor.from_pretrained(&quot;facebook/sam-audio-large&quot;)
+
+batch = processor(audios=[&quot;mixture_48k.wav&quot;], descriptions=[&quot;a dog barking in the background&quot;]).to(device)
+with torch.inference_mode():
+    result = model.separate(batch, predict_spans=False, reranking_candidates=8)
+
+sr = processor.audio_sampling_rate  # 48000 Hz
+sf.write(&quot;sam_target_48k.wav&quot;, result.target[0].cpu().numpy(), sr)
+sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
+</code></pre>
+<ul>
+<li><strong><code>MMAudio</code> (Multimodal V2A Flow Matching, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/hkchengrex/MMAudio"><code>hkchengrex/MMAudio</code></a> (<code>arXiv:2412.15322</code>, requires system <code>ffmpeg</code>):</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/hkchengrex/MMAudio.git &amp;&amp; cd MMAudio
+pip install -e .
+python demo.py --duration=8 --video=sample_clip.mp4 --prompt=&quot;heavy rain hitting a metal roof with distant thunder&quot;
+</code></pre>
+<ul>
+<li><strong><code>ACE-Step 1.5</code> (Hybrid Planning LM + DiT Full-Song Generation, Full MIT)</strong>: <a href="https://github.com/ace-step/ACE-Step-1.5"><code>ace-step/ACE-Step-1.5</code></a> (<code>arXiv:2602.00744</code>):</li>
+</ul>
+<pre><code class="language-bash">git clone https://github.com/ace-step/ACE-Step-1.5.git &amp;&amp; cd ACE-Step-1.5
+uv sync
+python cli.py --configure --config song_config.toml
+python cli.py --config song_config.toml
+</code></pre>
+<h3 id="sec-4-6">4.6 <code>[Tier 2 Multi-GPU 80 GiB]</code> <code>Qwen3-Omni-30B-A3B</code> &amp; <code>Step-Audio-R1</code> (33B)</h3>
+<ul>
+<li><strong><code>Qwen3-Omni</code> (Apache-2.0, Thinker–Talker Omni Bundle)</strong>: <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a> (<code>arXiv:2509.17765</code>) and <a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a> (<code>arXiv:2601.21337</code>). A dedicated low-hallucination captioner (<code>Qwen3-Omni-30B-A3B-Captioner</code>) is also released.</li>
+</ul>
+<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
+</code></pre>
+<pre><code class="language-python">import soundfile as sf
+import torch
+from transformers import Qwen3OmniMoeForConditionalGeneration, Qwen3OmniMoeProcessor
+from qwen_omni_utils import process_mm_info
+
+model_id = &quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot;
+processor = Qwen3OmniMoeProcessor.from_pretrained(model_id)
+model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
+).eval()
+
+use_audio_in_video = True  # Must be passed identically to all three calls below!
+conversation = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;audio&quot;, &quot;audio&quot;: &quot;sample_16k.wav&quot;},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Summarize the speaker's main points and emotional shifts.&quot;},
+    ]}
+]
+text = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
+audios, images, videos = process_mm_info(conversation, use_audio_in_video=use_audio_in_video)
+inputs = processor(
+    text=text, audio=audios, images=images, videos=videos,
+    return_tensors=&quot;pt&quot;, padding=True, use_audio_in_video=use_audio_in_video,
+).to(model.device).to(model.dtype)
+
+with torch.no_grad():
+    text_ids, audio_wav = model.generate(
+        **inputs, return_audio=True, speaker=&quot;Chelsie&quot;, use_audio_in_video=use_audio_in_video,
+    )
+
+# Slice off input prompt tokens (use text_ids.sequences if thinker_return_dict_in_generate=True)
+seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
+gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
+print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
+sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
+</code></pre>
+<blockquote>
+<p>For single-GPU multilingual ASR alone, load <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> and call <code>model.transcribe(audio=wav_16k, language=None)</code>.</p>
+</blockquote>
+<ul>
+<li><strong><code>Step-Audio-R1</code> (Apache-2.0, 33B MGRD Reasoning)</strong>: <a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a> (<code>arXiv:2511.15848</code>). Keep subsequent releases distinct—<strong><code>Step-Audio-R1.1</code></strong> uses Dual-Brain streaming, <strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong> applies audio RLHF to defeat the RLVR rigid-tone trap, and <strong><code>StepAudio 3</code></strong> (<code>2609.14005</code> / <code>12945</code> / <code>16034</code>) covers Realtime, Gen, and Music. Query a local vLLM endpoint via base64 WAV:</li>
+</ul>
+<pre><code class="language-bash"># Start Step-Audio-R1 vLLM server per official repo docs (&gt;= 80 GiB VRAM), then query acoustic reasoning
+python -c '
+import base64, requests
+audio_b64 = base64.b64encode(open(&quot;sample.wav&quot;, &quot;rb&quot;).read()).decode()
+payload = {
+    &quot;model&quot;: &quot;Step-Audio-R1&quot;,
+    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;input_audio&quot;, &quot;input_audio&quot;: {&quot;data&quot;: audio_b64, &quot;format&quot;: &quot;wav&quot;}},
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Determine whether the speaker is sarcastic, citing specific pitch and pause cues.&quot;}
+    ]}],
+    &quot;max_tokens&quot;: 1024, &quot;temperature&quot;: 0.6
+}
+print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=payload, timeout=120).json()[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;])
+'
+</code></pre>
+<blockquote>
+<p>For open-weight Apache-2.0 speech-to-speech dialogue, see <strong><code>Fun-Audio-Chat</code></strong> (<a href="https://github.com/FunAudioLLM/Fun-Audio-Chat"><code>FunAudioLLM/Fun-Audio-Chat</code></a>, <code>arXiv:2512.20156</code>), running <code>examples/infer_s2s.py</code> or a local web service on a single 24 GiB GPU.</p>
+</blockquote>
+<hr />
+<h2 id="sec-5">5. Postponed Reference Catalog: 2026 Flagship Four-Layer License &amp; Architecture Taxonomy (Verified: 2026-12-08)</h2>
+<p>Before deploying any speech or omni model, verify all four license boundaries together: <strong>code license, weight license, upstream data or teacher lineage, and commercial admission</strong>. Use these three lookup tables on demand across task tracks while avoiding common license and version misconceptions.</p>
+<h3 id="sec-5-1">5.1 Open ASR 2026 Pareto Frontier &amp; Speaker Diarization (Ch. 5, <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repository / Official Source &amp; Verified Paper)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model / Repository</th>
@@ -491,7 +1079,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;"><a href="https://github.com/QwenLM/Qwen3-ASR">QwenLM/Qwen3-ASR</a> (<code>2601.21337</code>)<br><a href="https://github.com/modelscope/FunASR">modelscope/FunASR</a> · <a href="https://github.com/k2-fsa/icefall">k2-fsa/icefall</a></td>
 <td style="text-align: left;">Apache-2.0 / MIT</td>
 <td style="text-align: left;">Apache-2.0 / FunASR Model Lic</td>
-<td style="text-align: left;"><code>Qwen3-ASR</code> ships 0.6B/1.7B + aligner; <code>X-ASR</code> external Hub checkpoint <code>GilgameshWind/X-ASR-zh-en</code> exports directly to <code>sherpa-onnx</code></td>
+<td style="text-align: left;"><code>Qwen3-ASR</code> ships 0.6B/1.7B + forced aligner; <code>X-ASR</code> external Hub checkpoint <code>GilgameshWind/X-ASR-zh-en</code> exports directly to <code>sherpa-onnx</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>VibeVoice-ASR</strong></td>
@@ -505,7 +1093,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;"><a href="https://github.com/NVIDIA/NeMo">NVIDIA/NeMo</a><br><code>arXiv:2507.18446</code> (Granary <code>2505.13404</code> ecosystem)</td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;"><strong>v2: CC-BY-4.0</strong><br><strong>v2.1: NVIDIA Open Model Lic</strong></td>
-<td style="text-align: left;"><strong>License correction</strong>: Both v2 and v2.1 allow <strong>commercial use</strong> (only offline v1 <code>2409.06656</code> was CC-BY-NC-4.0); &gt;200x RTFx streaming</td>
+<td style="text-align: left;"><strong>License correction</strong>: Both v2 and v2.1 allow <strong>commercial use</strong> (only offline v1 <code>2409.06656</code> was CC-BY-NC-4.0); &gt;200× RTFx streaming</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>pyannote.audio, DiariZen &amp; EEND</strong></td>
@@ -516,8 +1104,8 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 Omni-Modal &amp; Audio Understanding / Reasoning LMs (Ch. 4, 7, 9)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Model / Repository / Official Source &amp; Verified Paper)"><table>
+<h3 id="sec-5-2">5.2 Omni-Modal &amp; Audio Understanding / Reasoning LMs (Ch. 4, 7, 9, <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model / Repository / Official Source &amp; Verified Paper)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model / Repository</th>
@@ -561,14 +1149,14 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 <td style="text-align: left;"><a href="https://github.com/xiaomi-research/dasheng-lm">xiaomi-research/dasheng-lm</a> (<code>2508.03983</code>)<br>Gen <code>2608.11804</code> · Spatial <code>2610.11156</code></td>
 <td style="text-align: left;">Apache-2.0</td>
 <td style="text-align: left;"><strong>Apache-2.0</strong> (all three)</td>
-<td style="text-align: left;">Dasheng encoder + general audio captions (4x faster TTFT); <code>-Gen</code> adds AR flow-matching generation; <code>-Spatial</code> adds binaural DOA/distance/motion</td>
+<td style="text-align: left;">Dasheng encoder + general audio captions (4× faster TTFT); <code>-Gen</code> adds AR flow-matching generation; <code>-Spatial</code> adds binaural DOA/distance/motion</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>LFM2 / LFM2.5 / LFM3-Audio</strong></td>
 <td style="text-align: left;"><a href="https://github.com/Liquid4All/liquid-audio">Liquid4All/liquid-audio</a><br><code>arXiv:2511.23404</code></td>
 <td style="text-align: left;">LFM Open Lic v1.0</td>
 <td style="text-align: left;"><strong>LFM Open Lic v1.0 (10M USD revenue cap)</strong></td>
-<td style="text-align: left;">Edge hybrid gated short-conv + GQA interleaved S2S (1.5B–2B + 74M <code>LiquidCodec</code>); free commercial only for orgs with <strong>&lt;= 10M USD</strong> annual revenue</td>
+<td style="text-align: left;">Edge hybrid gated short-conv + GQA interleaved S2S (1.5B–2B + 74M <code>LiquidCodec</code>); free commercial only for orgs with <strong>$\le$ 10M USD</strong> annual revenue</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Gemma 4 (Audio-Capable Subset)</strong></td>
@@ -579,8 +1167,8 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-3">2.3 TTS, Voice Conversion, V2A Foley &amp; Music Generation Flagships (Ch. 6, 8)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repository / Official Source &amp; Verified Paper)"><table>
+<h3 id="sec-5-3">5.3 TTS, Voice Conversion, V2A Foley &amp; Music Generation Flagships (Ch. 6, 8, <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Model / Repository / Official Source &amp; Verified Paper)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model / Repository</th>
@@ -657,314 +1245,7 @@ pip install &quot;mlx-qwen3-asr&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. Concise Streaming ASR Design Patterns from Four Local Repos (<code>[A-Source Verified]</code>)</h2>
-<p>To reserve space for runnable recipes across all of Chapters 5–8, the four locally audited streaming ASR codebases (contrasted with adaptive wait-when-uncertain <code>X2Streaming-ASR</code>, <code>arXiv:2609.08672</code>) are distilled below alongside Chapter 5 Figures 28 and 105:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Local Repo / Paradigm &amp; Key Source Files)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Local Repo</th>
-<th scope="col" style="text-align: left;">Paradigm &amp; Key Source Files</th>
-<th scope="col" style="text-align: left;">Chunking, Endpointing &amp; Anti-Flicker Mechanisms</th>
-<th scope="col" style="text-align: left;">Measured Latency &amp; Accuracy Profile</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong><code>qwen3-asr-streaming</code></strong></td>
-<td style="text-align: left;">Encoder-LLM WebSocket server<br><code>server_mlx.py</code> (872 L) / <code>server_transformers.py</code> (527 L)</td>
-<td style="text-align: left;"><code>MLXStreamingSession</code> splits <code>native</code> (~100 ms), <code>windowed</code> (4 s chunks + full <code>finish()</code> re-decode, zero flicker), and <code>accumulated</code> (LCP lock); <code>FireRedStreamVad</code> skips silence</td>
-<td style="text-align: left;">0.6B uses ~1.2 GiB on Apple Silicon MLX; Transformers backend defaults to 4 s window / 2 s stride</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><code>funasr-repo</code></strong></td>
-<td style="text-align: left;">Modular speech framework (55 models)<br><code>funasr/models/llm_asr/model.py</code> &amp; <code>adaptor.py</code> (154 L)</td>
-<td style="text-align: left;"><code>@tables.register</code> decouples encoder, projector, and LLM with optional <code>CTC</code> head (<code>0.5</code>); <code>adaptor.py</code> implements <code>Linear</code>, <code>QFormer</code> (0.333 s window, 64 queries), and padded <code>Transformer</code></td>
-<td style="text-align: left;">Co-hosts <code>LLMASR</code>, streaming <code>Paraformer</code>, <code>SenseVoice</code>, and <code>FSMN-VAD</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><code>X-ASR-fork</code></strong></td>
-<td style="text-align: left;">Unified multi-chunk Zipformer Transducer<br><code>X-ASR-zh-en/zipformer/</code> &amp; <code>x-asr-live-demo/</code></td>
-<td style="text-align: left;">Single checkpoint switches <code>160 / 480 / 960 / 1920 ms</code> lookahead and offline modes with built-in punctuation/casing + <code>FireRedVAD</code></td>
-<td style="text-align: left;">160M greedy (160 ms → 480 ms → offline): LS-clean <code>3.49% → 2.99% → 2.56%</code>, WS-meeting <code>10.47% → 9.11% → 7.06%</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong><code>sherpa-asr-mic</code></strong></td>
-<td style="text-align: left;">263-line CPU mic streaming client<br><code>stream_asr.py</code></td>
-<td style="text-align: left;">100 ms <code>sounddevice</code> queue → <code>OnlineRecognizer.from_transducer</code> (<code>max_active_paths=8</code>); 3-rule endpointing (<code>1.8 s / 0.45 s / 12.0 s</code>) + 4-frame majority/LCP stabilizer + reduplication whitelist</td>
-<td style="text-align: left;">Stable pure CPU/CoreML local dictation reference</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Four Reusable Streaming-ASR Engineering Patterns</strong>:</p>
-<ol>
-<li><strong>Dual-Stage VAD Anti-Hallucination</strong>: Autoregressive LLM-ASR lacks blank tokens; place a streaming VAD (<code>FireRedStreamVad</code> / <code>Silero VAD</code>) at ingress to skip silence and run one full-utterance pass on <code>all_audio</code> at utterance end.</li>
-<li><strong>Lookahead Sweet Spot</strong>: Widening Zipformer lookahead from <code>160 ms</code> to <code>480 ms</code> recovers nearly half of streaming WER loss, while pushing to <code>1920 ms</code> gives diminishing returns; adaptive policies (<code>X2Streaming-ASR</code>, <code>2609.08672</code>) wait only under high uncertainty.</li>
-<li><strong>Cross-Modal Projector Trade-Offs</strong>: <code>Linear</code> frame stacking preserves sharpest timestamps, zero-padded <code>Transformer</code> blends local context, and <code>QFormer</code> maximizes compression at softer alignment boundaries.</li>
-<li><strong>Partial Anti-Flicker &amp; Reduplication Guard</strong>: Stabilize live UI captions with a 4-frame majority vote / LCP filter, and protect natural lexical reduplications when collapsing duplicate streaming tokens.</li>
-</ol>
-<hr />
-<h2 id="sec-4">4. Runnable Isolated-Environment Recipes Across All Core Tasks (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>The scripts below span <strong>ASR → Omni → GPU/CPU TTS → Long-Audio Understanding → Audio Reasoning → Source Separation → V2A Foley → Music Generation</strong>, focusing on verified API contracts and fixing known recipe bugs.</p>
-<h3 id="sec-4-1">4.1 <code>IBM Granite Speech 5.0 TurboCTC</code> (2026 High-Throughput Apache-2.0 ASR)</h3>
-<ul>
-<li><strong>Official Hub &amp; Paper</strong>: <a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"><code>ibm-granite/granite-speech-5.0-470m-turboctc</code></a> (<code>arXiv:2609.20104</code>, Apache-2.0)</li>
-<li><strong>Core Contract</strong>: 470M encoder-only pyramidal Conformer with greedy CTC decoding, ingesting 16 kHz audio to emit punctuated, cased multilingual text at <strong>12,600+ RTFx (H200)</strong> and <strong>~5.00%</strong> Open ASR WER.</li>
-</ul>
-<pre><code class="language-bash">pip install &quot;transformers&gt;=4.57&quot; &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;soundfile&quot; &quot;accelerate&quot;
-</code></pre>
-<pre><code class="language-python">import soundfile as sf
-import torch
-import torchaudio
-from transformers import AutoModelForCTC, AutoProcessor
-
-model_id = &quot;ibm-granite/granite-speech-5.0-470m-turboctc&quot;
-processor = AutoProcessor.from_pretrained(model_id)
-model = AutoModelForCTC.from_pretrained(
-    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
-).eval()
-
-wav, sr = torchaudio.load(&quot;sample_16k.wav&quot;)
-target_sr = processor.feature_extractor.sampling_rate  # 16000 Hz
-if sr != target_sr:
-    wav = torchaudio.functional.resample(wav, sr, target_sr)
-wav_mono = wav.mean(dim=0).numpy()
-
-inputs = processor(
-    [wav_mono], sampling_rate=target_sr, return_tensors=&quot;pt&quot;, padding=True
-).to(model.device, dtype=model.dtype)
-
-with torch.no_grad():
-    pred_ids = model.generate(**inputs)
-print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
-</code></pre>
-<h3 id="sec-4-2">4.2 <code>Qwen3-Omni</code> (Fixed <code>use_audio_in_video</code> Contract &amp; Prompt Slicing)</h3>
-<ul>
-<li><strong>Official Repos</strong>: <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a> (<code>arXiv:2509.17765</code>, Apache-2.0), <a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a> (<code>arXiv:2601.21337</code>)</li>
-<li><strong>Core Contract</strong>: <code>30.5B</code> (3.3B active) covers the MoE Thinker alone; the full Instruct bundle including Talker (3B-A0.3B), AuT (~0.6B), ViT, 5L MTP, and Code2Wav totals <strong>~35.3B parameters</strong> (~70+ GiB BF16). Pass <code>use_audio_in_video</code> consistently to <strong>all three calls</strong> (<code>process_mm_info</code>, <code>processor</code>, and <code>model.generate</code>) and slice off input prompt tokens before decoding. A dedicated low-hallucination captioner (<code>Qwen3-Omni-30B-A3B-Captioner</code>) is also released.</li>
-</ul>
-<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;qwen-omni-utils&quot; &quot;qwen-asr&quot; &quot;accelerate&quot; &quot;soundfile&quot;
-</code></pre>
-<pre><code class="language-python">import soundfile as sf
-import torch
-from transformers import Qwen3OmniMoeForConditionalGeneration, Qwen3OmniMoeProcessor
-from qwen_omni_utils import process_mm_info
-
-model_id = &quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot;
-processor = Qwen3OmniMoeProcessor.from_pretrained(model_id)
-model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
-    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
-).eval()
-
-use_audio_in_video = True
-conversation = [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
-        {&quot;type&quot;: &quot;audio&quot;, &quot;audio&quot;: &quot;sample_16k.wav&quot;},
-        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Summarize the speaker's main points and emotional shifts.&quot;},
-    ]}
-]
-text = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
-audios, images, videos = process_mm_info(conversation, use_audio_in_video=use_audio_in_video)
-inputs = processor(
-    text=text,
-    audio=audios,
-    images=images,
-    videos=videos,
-    return_tensors=&quot;pt&quot;,
-    padding=True,
-    use_audio_in_video=use_audio_in_video,
-).to(model.device).to(model.dtype)
-
-with torch.no_grad():
-    text_ids, audio_wav = model.generate(
-        **inputs,
-        return_audio=True,
-        speaker=&quot;Chelsie&quot;,
-        use_audio_in_video=use_audio_in_video,
-    )
-
-# Slice off input prompt tokens (use text_ids.sequences if thinker_return_dict_in_generate=True)
-seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
-gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
-print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
-sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
-</code></pre>
-<blockquote>
-<p>For lightweight multilingual ASR alone, load <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> and call <code>model.transcribe(audio=wav_16k, language=None)</code>.</p>
-</blockquote>
-<h3 id="sec-4-3">4.3 <code>CosyVoice 3</code>, <code>Kyutai Pocket TTS</code> &amp; <code>F5-TTS</code> (GPU Cloning &amp; CPU Edge TTS)</h3>
-<ul>
-<li><strong><code>CosyVoice 3</code> (Apache-2.0, 25 Hz FSQ + chunk-aware causal flow matching)</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>arXiv:2505.17589</code>). The open checkpoint shown below is <code>Fun-CosyVoice3-0.5B</code>; keep its scores separate from the <code>1.5B</code> VoxCPM evaluation harness (see §5).</li>
-</ul>
-<pre><code class="language-bash">git clone --recursive https://github.com/FunAudioLLM/CosyVoice.git
-cd CosyVoice &amp;&amp; pip install -r requirements.txt
-</code></pre>
-<pre><code class="language-python">import sys
-import torchaudio
-
-sys.path.append(&quot;third_party/Matcha-TTS&quot;)
-from cosyvoice.cli.cosyvoice import AutoModel
-
-cosy = AutoModel(model_dir=&quot;pretrained_models/Fun-CosyVoice3-0.5B&quot;)
-prompt = &quot;You are a helpful assistant.&lt;|endofprompt|&gt;I hope your future work turns out even better.&quot;
-target = &quot;After reviewing the budget, ask [háng][zhǎng] to sign off before three o'clock.&quot;
-
-for idx, out in enumerate(cosy.inference_zero_shot(target, prompt, &quot;prompt_16k.wav&quot;, stream=False)):
-    torchaudio.save(f&quot;cosyvoice3_out_{idx}.wav&quot;, out[&quot;tts_speech&quot;], cosy.sample_rate)
-</code></pre>
-<ul>
-<li><strong><code>Kyutai Pocket TTS</code> (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)</strong>: <a href="https://github.com/kyutai-labs/pocket-tts"><code>kyutai-labs/pocket-tts</code></a> (<code>arXiv:2509.06926</code>, MIT code; verify HF gated CC-BY-4.0 cloning weights).</li>
-</ul>
-<pre><code class="language-bash">pip install pocket_tts soundfile
-</code></pre>
-<pre><code class="language-python">import soundfile as sf
-from pocket_tts import TTSModel
-
-tts_model = TTSModel.load_model()
-# Supply a built-in voice name (&quot;alba&quot;) or a local reference WAV path for zero-shot cloning
-voice_state = tts_model.get_state_for_audio_prompt(&quot;alba&quot;)
-audio_tensor = tts_model.generate_audio(
-    voice_state, &quot;Pocket TTS runs continuous audio generation faster than real time on a laptop CPU.&quot;
-)
-sf.write(&quot;pocket_tts_cpu.wav&quot;, audio_tensor.squeeze().detach().cpu().numpy(), tts_model.sample_rate)
-</code></pre>
-<ul>
-<li><strong><code>F5-TTS</code> (Non-AR OT-CFM DiT, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/SWivid/F5-TTS"><code>SWivid/F5-TTS</code></a> (<code>arXiv:2410.06885</code>), recommended settings <code>nfe_step=16..32</code>, <code>cfg_strength=2.0</code>, <code>sway_sampling_coef=-1.0</code>:</li>
-</ul>
-<pre><code class="language-bash">pip install f5-tts
-f5-tts_infer-cli \
-  --model F5TTS_v1_Base \
-  --ref_audio prompt_16k.wav \
-  --ref_text &quot;Exact verbatim transcript of the reference prompt audio.&quot; \
-  --gen_text &quot;Flow matching compresses acoustic sampling from hundreds of steps down to sixteen straight steps.&quot; \
-  --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
-  --output_dir ./f5_out
-</code></pre>
-<h3 id="sec-4-4">4.4 <code>Audio Flamingo Next (AF-Next)</code> &amp; <code>Audio Flamingo 3</code> (Native HF <code>transformers</code>)</h3>
-<ul>
-<li><strong>Official Repo &amp; Papers</strong>: <a href="https://github.com/NVIDIA/audio-flamingo"><code>NVIDIA/audio-flamingo</code></a> · <strong>AF-Next <code>arXiv:2604.10905</code></strong> / AF3 <code>arXiv:2507.08128</code> (MIT code, <strong>weights under NVIDIA OneWay Noncommercial License</strong>)</li>
-<li><strong>Core Contract</strong>: <code>AF-Next</code> expands native audio understanding from 10 minutes to <strong>30 minutes</strong> and adds timestamp-grounded Temporal Audio CoT (<code>nvidia/audio-flamingo-next-hf</code>, <code>-think-hf</code>, <code>-captioner-hf</code>), reaching MMAU <strong>75.76%</strong>, MMAR <strong>63.0%</strong>, and MMAU-Pro <strong>58.7%</strong>. Prefer the native Hugging Face <code>transformers</code> API over cloning the legacy LLaVA repository:</li>
-</ul>
-<pre><code class="language-bash">pip install -U &quot;transformers&gt;=4.57&quot; &quot;accelerate&quot; &quot;soundfile&quot;
-</code></pre>
-<pre><code class="language-python">import torch
-from transformers import AutoModelForSeq2SeqLM, AutoProcessor
-# For legacy Audio Flamingo 3, swap to AudioFlamingo3ForConditionalGeneration + &quot;nvidia/audio-flamingo-3-hf&quot;
-
-model_id = &quot;nvidia/audio-flamingo-next-hf&quot;
-processor = AutoProcessor.from_pretrained(model_id)
-model = AutoModelForSeq2SeqLM.from_pretrained(
-    model_id, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;
-).eval()
-
-conversation = [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
-        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene_16k.wav&quot;},
-        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Which two ambient sounds appear sequentially, with timestamps, and is the music major or minor?&quot;},
-    ]}
-]
-batch = processor.apply_chat_template(
-    conversation, tokenize=True, add_generation_prompt=True, return_dict=True
-).to(model.device)
-if &quot;input_features&quot; in batch:
-    batch[&quot;input_features&quot;] = batch[&quot;input_features&quot;].to(model.dtype)
-
-with torch.no_grad():
-    out_ids = model.generate(**batch, max_new_tokens=512)
-reply = processor.batch_decode(out_ids[:, batch[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0]
-print(reply)
-</code></pre>
-<blockquote>
-<p>If running the legacy LLaVA CLI, always include the required <code>--conv-mode auto</code> flag: <code>python llava/cli/infer_audio.py --model-base nvidia/audio-flamingo-3 --conv-mode auto --media sample_scene.wav --text "..."</code>.</p>
-</blockquote>
-<h3 id="sec-4-5">4.5 <code>MiDashengLM-7B</code> (Apache-2.0 General Audio) &amp; <code>Step-Audio-R1</code> (33B MGRD Reasoning)</h3>
-<ul>
-<li><strong><code>MiDashengLM-7B</code> (Apache-2.0, publicly reproducible training data)</strong>: <a href="https://github.com/xiaomi-research/dasheng-lm"><code>xiaomi-research/dasheng-lm</code></a> (<code>arXiv:2508.03983</code>; siblings <code>-Gen</code> <code>2608.11804</code> and <code>-Spatial</code> <code>2610.11156</code>). Pairs the Dasheng audio encoder with Qwen2.5 for 4x faster TTFT:</li>
-</ul>
-<pre><code class="language-python">import torch
-from transformers import AutoModelForCausalLM, AutoProcessor, AutoTokenizer
-
-model_id = &quot;mispeech/midashenglm-7b-1021-bf16&quot;
-device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
-model = AutoModelForCausalLM.from_pretrained(
-    model_id, trust_remote_code=True, torch_dtype=torch.bfloat16
-).to(device).eval()
-tokenizer = AutoTokenizer.from_pretrained(model_id)
-processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
-
-messages = [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
-        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Describe the speech, musical instruments, and ambient events in this audio.&quot;},
-        {&quot;type&quot;: &quot;audio&quot;, &quot;path&quot;: &quot;sample_scene.wav&quot;},
-    ]}
-]
-with torch.no_grad():
-    inputs = processor.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=True, add_special_tokens=True, return_dict=True
-    ).to(device=model.device, dtype=model.dtype)
-    gen = model.generate(**inputs, max_new_tokens=256)
-    print(tokenizer.batch_decode(gen[:, inputs[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True)[0])
-</code></pre>
-<ul>
-<li><strong><code>Step-Audio-R1</code> (Apache-2.0, 33B MGRD)</strong>: <a href="https://github.com/stepfun-ai/Step-Audio-R1"><code>stepfun-ai/Step-Audio-R1</code></a> (<code>arXiv:2511.15848</code>). Keep subsequent releases distinct: <strong><code>Step-Audio-R1.1</code></strong> introduces Dual-Brain streaming, <strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong> applies audio RLHF to defeat the RLVR rigid-tone trap, and <strong><code>StepAudio 3</code></strong> (<code>2609.14005</code> / <code>12945</code> / <code>16034</code>) covers Realtime, Gen, and Music. Query a local <code>Step-Audio-R1</code> vLLM endpoint via base64 WAV:</li>
-</ul>
-<pre><code class="language-bash"># Start Step-Audio-R1 vLLM server per official repo docs (&gt;= 80 GiB VRAM), then query acoustic reasoning
-python -c '
-import base64, requests
-audio_b64 = base64.b64encode(open(&quot;sample.wav&quot;, &quot;rb&quot;).read()).decode()
-payload = {
-    &quot;model&quot;: &quot;Step-Audio-R1&quot;,
-    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
-        {&quot;type&quot;: &quot;input_audio&quot;, &quot;input_audio&quot;: {&quot;data&quot;: audio_b64, &quot;format&quot;: &quot;wav&quot;}},
-        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Determine whether the speaker is sarcastic, citing specific pitch and pause cues.&quot;}
-    ]}],
-    &quot;max_tokens&quot;: 1024, &quot;temperature&quot;: 0.6
-}
-print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=payload, timeout=120).json()[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;])
-'
-</code></pre>
-<blockquote>
-<p>For open-weight Apache-2.0 speech-to-speech chat, see <strong><code>Fun-Audio-Chat</code></strong> (<a href="https://github.com/FunAudioLLM/Fun-Audio-Chat"><code>FunAudioLLM/Fun-Audio-Chat</code></a>, <code>arXiv:2512.20156</code>), running <code>examples/infer_s2s.py</code> or a local web demo on a single 24 GiB GPU.</p>
-</blockquote>
-<h3 id="sec-4-6">4.6 <code>Meta SAM Audio</code> (48 kHz Separation), <code>MMAudio</code> (V2A Foley) &amp; <code>ACE-Step 1.5</code> (MIT Music)</h3>
-<ul>
-<li><strong><code>Meta SAM Audio</code> (SAM License, HF gated)</strong>: <a href="https://github.com/facebookresearch/sam-audio"><code>facebookresearch/sam-audio</code></a> (<code>arXiv:2512.18099</code>), 48 kHz DAC-VAE dual-track flow matching with 16-step Midpoint ODE and $k=8$ candidate reranking:</li>
-</ul>
-<pre><code class="language-bash">pip install git+https://github.com/facebookresearch/sam-audio.git soundfile
-</code></pre>
-<pre><code class="language-python">import soundfile as sf
-import torch
-from sam_audio import SAMAudio, SAMAudioProcessor
-
-device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
-model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device).eval()
-processor = SAMAudioProcessor.from_pretrained(&quot;facebook/sam-audio-large&quot;)
-
-batch = processor(audios=[&quot;mixture_48k.wav&quot;], descriptions=[&quot;a dog barking in the background&quot;]).to(device)
-with torch.inference_mode():
-    result = model.separate(batch, predict_spans=False, reranking_candidates=8)
-
-sr = processor.audio_sampling_rate  # 48000 Hz
-sf.write(&quot;sam_target_48k.wav&quot;, result.target[0].cpu().numpy(), sr)
-sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
-</code></pre>
-<ul>
-<li><strong><code>MMAudio</code> (Multimodal V2A Flow Matching, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/hkchengrex/MMAudio"><code>hkchengrex/MMAudio</code></a> (<code>arXiv:2412.15322</code>, requires system <code>ffmpeg</code>):</li>
-</ul>
-<pre><code class="language-bash">git clone https://github.com/hkchengrex/MMAudio.git &amp;&amp; cd MMAudio
-pip install -e .
-python demo.py --duration=8 --video=sample_clip.mp4 --prompt=&quot;heavy rain hitting a metal roof with distant thunder&quot;
-</code></pre>
-<ul>
-<li><strong><code>ACE-Step 1.5</code> (Hybrid Planning LM + DiT Full-Song Generation, Full MIT)</strong>: <a href="https://github.com/ace-step/ACE-Step-1.5"><code>ace-step/ACE-Step-1.5</code></a> (<code>arXiv:2602.00744</code>):</li>
-</ul>
-<pre><code class="language-bash">git clone https://github.com/ace-step/ACE-Step-1.5.git &amp;&amp; cd ACE-Step-1.5
-uv sync
-# Generate a TOML recipe interactively, or launch batch / REST API synthesis
-python cli.py --configure --config song_config.toml
-python cli.py --config song_config.toml
-</code></pre>
-<hr />
-<h2 id="sec-5">5. Canonical Quantitative Benchmark Pointer &amp; <code>2026-12</code> Protocol Guardrails (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<h2 id="sec-6">6. Canonical Quantitative Benchmark Pointer &amp; <code>2026-12</code> Protocol Guardrails (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>To uphold single-source discipline and prevent silent drift across duplicated leaderboard tables, this handbook no longer duplicates full Open ASR, Seed-TTS-Eval, MMAU/MMAR, or audio-generation matrices. Consult the canonical sources directly:</p>
 <ul>
 <li><strong>Machine-Readable Canonical Baseline</strong>: <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (Matrices 1–7 covering Open ASR, Seed-TTS / EmergentTTS, Neural Codecs, Audio Understanding &amp; Reasoning, Full-Duplex &amp; Voice Agents, Omni &amp; Long Audio, and V2A/Music/Separation).</li>
@@ -976,14 +1257,6 @@ python cli.py --config song_config.toml
 <li><strong>CosyVoice 3 Cross-Harness Separation</strong>: <code>Qwen3-TTS</code> (<code>2601.15621</code>) Tab. 5 reports <code>CosyVoice 3</code> RL at <code>1.45% EN / 0.71% ZH</code>, whereas the <code>VoxCPM</code> 1.5B harness reports <code>2.22% EN / 1.12% ZH / SIM-o 0.781</code>. Never merge metrics across different checkpoints (<code>0.5B</code> vs <code>1.5B</code>) or text normalizers on one row.</li>
 <li><strong>MMAU Split Versioning &amp; 2026 Reasoning Baselines</strong>: Original <code>test-mini</code> and revised <code>v05.15.25</code> diverge by 5–6 pp on identical checkpoints; lock split labels when comparing <code>Audio Flamingo Next</code> (MMAU 75.76% / MMAR 63.0% / MMAU-Pro 58.7%), <code>Fun-Audio-Chat-30B-A3B</code> (MMAU 77.9% / MMAU-Pro 59.9%), <code>MiDashengLM-7B</code>, <code>Qwen3.5/3.8-Omni</code>, and <code>StepAudio 3</code>.</li>
 <li><strong>Audio/Music Proxy Metric Red Line</strong>: For V2A Foley (<code>MMAudio</code>, <code>ThinkSound</code>, <code>Kling-Foley</code>) and full-song generation (<code>YuE2</code>, <code>ACE-Step 1.5</code>, <code>DiffRhythm 2</code>), proxy metrics (<code>FAD</code>, <code>CLAP</code>, <code>DeSync</code>) never replace human blind listening or end-to-end AV offset audits.</li>
-</ol>
-<hr />
-<h2 id="sec-6">6. High-Frequency Inference Troubleshooting Checklist</h2>
-<ol>
-<li><strong>Streaming ASR emits "Subtitles provided by..." hallucinations during long silence</strong>: AED and Encoder-LLM models lack a blank-token anchor. Place a low-latency streaming VAD (such as <code>FireRedStreamVad</code> or <code>Silero VAD</code>) at the ingress as in <code>qwen3-asr-streaming</code>, and skip decoding on near-zero-energy chunks.</li>
-<li><strong>TTS reads Markdown asterisks, code blocks, or mispronounces Mandarin polyphones</strong>: Never pass raw written text directly to acoustic synthesis. Mask markup tokens via <code>forbidden_tokens</code> during LLM decoding, run pre-TTS text normalization (TN) on non-standard words, and apply inline pinyin overrides for error-prone polyphones.</li>
-<li><strong>Flow-matching TTS or SAM Audio sounds shrill or clips metallically</strong>: Check whether CFG guidance <code>w_cfg</code> exceeds <code>3.0</code> or integration steps dropped below <code>8</code> on an undistilled model. Pull <code>w_cfg</code> back to <code>1.5–2.5</code> and inspect reference audio for room reverb or 16 kHz / 48 kHz resampling errors.</li>
-<li><strong>Enabling long <code>&lt;think&gt;</code> traces lowers audio reasoning accuracy</strong>: Without acoustically grounded distillation, long chains drift into text-only hallucination disconnected from acoustic evidence. Cap thinking budgets to 64–128 tokens or switch to an MGRD-trained checkpoint such as <code>Step-Audio-R1</code>.</li>
 </ol>
 <hr />
 <h2 id="h2-references">References</h2>
@@ -1003,7 +1276,7 @@ python cli.py --config song_config.toml
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
     </footer>
   </main>
 </div>
@@ -1014,7 +1287,9 @@ python cli.py --config song_config.toml
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1155,7 +1430,7 @@ python cli.py --config song_config.toml
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1167,7 +1442,7 @@ python cli.py --config song_config.toml
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1186,7 +1461,7 @@ python cli.py --config song_config.toml
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1197,6 +1472,139 @@ python cli.py --config song_config.toml
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1218,6 +1626,7 @@ python cli.py --config song_config.toml
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1229,24 +1638,52 @@ python cli.py --config song_config.toml
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1256,6 +1693,7 @@ python cli.py --config song_config.toml
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1263,21 +1701,25 @@ python cli.py --config song_config.toml
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1306,7 +1748,7 @@ python cli.py --config song_config.toml
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1354,17 +1796,43 @@ python cli.py --config song_config.toml
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1397,13 +1865,28 @@ python cli.py --config song_config.toml
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1608,6 +2091,10 @@ python cli.py --config song_config.toml
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

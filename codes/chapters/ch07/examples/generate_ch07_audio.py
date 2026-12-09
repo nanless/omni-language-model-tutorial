@@ -13,6 +13,7 @@ Generates 6 controlled listening WAV files in ``codes/chapters/ch07/audio/`` plu
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio
     .venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio --check
+    .venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio --guide
 """
 from __future__ import annotations
 
@@ -308,6 +309,33 @@ def generate_or_check(*, check: bool = False, out_dir: Path = AUDIO_DIR) -> int:
     return 0
 
 
+def format_listening_guide() -> str:
+    """Return structured 3-sentence blind-listening guides & timestamps for Chapter 7 WAVs."""
+    return "\n".join(
+        [
+            "=== Chapter 7 Blind-Listening Guide (Shared Export Gain = 0.55, 16 kHz) ===",
+            "",
+            "[Group A: Paralinguistic SER Prosody Contrast (3 Tracks)]",
+            "  Files: ch07_ser_excited_fast.wav -> ch07_ser_calm_slow.wav -> ch07_ser_hesitant_pause.wav",
+            "  1. Play all three 2.40 s clips back-to-back without touching volume: excited packs 12 rapid syllables starting at 0.16 s (every 0.19 s, ~245 Hz f0), calm slows to 5 smooth syllables at 0.28, 0.74, 1.20, 1.66, 2.12 s (~128 Hz f0), and hesitant breaks into 4 isolated fragments at 0.22, 0.95, 1.68, 2.18 s.",
+            "  2. Listen for how speaking rate, pitch range, spectral brightness, and ~48% silent pauses carry emotion even when every clip uses the exact same 4-vowel sequence (zero lexical content!).",
+            "  3. This explains why text-only transcripts miss sarcasm/hesitation and why SER requires acoustic prosody encoders plus speaker z-normalization (Ch 7 §7.3, E07-07..09).",
+            "",
+            "[Group B: Polyphonic Acoustic Scenes (2 Tracks)]",
+            "  Files: ch07_scene_alarm_plus_voice.wav -> ch07_scene_rain_plus_chime.wav",
+            "  1. In ch07_scene_alarm_plus_voice.wav track the 5 sharp dual-tone alarm pulses (2480+2960 Hz) at 0.20, 0.62, 1.04, 1.46, 1.88 s cutting across the 6 voiced speech syllables (0.25-2.20 s).",
+            "  2. In ch07_scene_rain_plus_chime.wav listen for 4 resonant harmonic chimes (C5-E5-G5-C6) struck at 0.22, 0.78, 1.34, 1.86 s ringing out above broadband rain ambience.",
+            "  3. Overlapping polyphonic events expose why clip-level tagging loses onset/offset timestamps and why frame-level SED + cross-modal grounding are needed (Ch 7 §7.1.2 & §7.2.3).",
+            "",
+            "[Group C: Temporal Order Blindness Probe (A->B vs. B->A)]",
+            "  File: ch07_temporal_order_ab_vs_ba.wav (2.40 s = two 1.20 s halves)",
+            "  1. Compare Half 1 (0.00-1.20 s: high alarm at 0.14 s followed by 523 Hz chime at 0.60 s) against Half 2 (1.20-2.40 s: chime first at 1.34 s followed by alarm at 1.94 s).",
+            "  2. Your ear trivially hears the reversed order ('BEEP-ding' vs. 'ding-BEEP'), yet global mean-pooled spectra of both halves have cosine similarity > 0.999 (Eq. 7-7).",
+            "  3. Any audio encoder or projector that collapses time before LLM reasoning suffers severe temporal-order blindness (Ch 7 §7.2.3, E07-05).",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -315,7 +343,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Verify on-disk WAVs and MANIFEST.json byte-for-byte.",
     )
+    parser.add_argument(
+        "--guide",
+        action="store_true",
+        help="Print structured blind-listening instructions and timestamps.",
+    )
     args = parser.parse_args(argv)
+    if args.guide:
+        print(format_listening_guide())
+        return 0
     return generate_or_check(check=args.check)
 
 

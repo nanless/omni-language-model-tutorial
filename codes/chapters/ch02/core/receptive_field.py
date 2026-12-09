@@ -1,15 +1,14 @@
 """Chapter 2 Conv1D/Conv2D stride, receptive field, and lookahead analyzer (zero GPU).
 
-Reuses ``conv1d_receptive_field`` from ``codes.chapters.ch00.core.math_foundations``
-and extends it with:
-  - Exact input index intervals [n_min(t), n_max(t)] for causal, centered, and valid Conv1D
-  - 2D Conv (time x frequency) stride and receptive field analyzer
-  - End-to-end front-end latency & lookahead presets for:
-      * wav2vec 2.0 / HuBERT / WavLM (50 Hz raw-waveform 7-layer CNN)
-      * Whisper Encoder (50 Hz, 2x Conv1D on 100 Hz Mel + 30 s bidirectional chunk)
-      * SenseVoice LFR (lfr_m=7, lfr_n=6 -> 16.67 Hz on 100 Hz Fbank)
-      * Qwen3-Omni AuT (3x Conv2D 8x downsampling -> 12.5 Hz on 100 Hz Mel)
-      * Voxtral Realtime (causal 50 Hz encoder + p=4 temporal pooling -> 12.5 Hz)
+Pedagogical Map (Ch 02 §2.2, ``chapters/02_acoustic-frontends-ssl.md``):
+- §2.2.1 (Eq. 2-12..2-18): Cumulative stride, receptive field, exact causal / centered /
+  valid input spans ``[n_min(t), n_max(t)]``, right-side algorithmic lookahead, separable
+  Conv2D (time x freq) analysis, and Mel-to-waveform RF conversion.
+- §2.2.2: Exact architectural profiles for wav2vec 2.0 / HuBERT / WavLM, Whisper Encoder,
+  SenseVoice LFR, Qwen3-Omni AuT, and Voxtral Realtime.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all stride, receptive-field, and lookahead recursions.
 """
 from __future__ import annotations
 
@@ -44,7 +43,7 @@ def analyze_conv1d_chain(
     layers: list[tuple[int, int, int]],
     mode: PaddingMode = "valid",
 ) -> Conv1DChainAnalysis:
-    """Analyze a stack of [(kernel, stride, dilation), ...] under causal/centered/valid padding.
+    """[Exact Algorithm] Exact Conv1D stride, RF & padding-span analyzer (Ch 02 §2.2.1, Eq. 2-12..2-15).
 
     Cross-checks cumulative stride and receptive field against ch00 ``conv1d_receptive_field``.
     """
@@ -60,6 +59,8 @@ def analyze_conv1d_chain(
 
     for k, s, d in layers:
         span = (k - 1) * d
+        # Why causal places the entire span on the left: ensures output t depends strictly
+        # on inputs <= S_L * t so right_lookahead == 0 (Eq. 2-15).
         if mode == "causal":
             p_left = span
         elif mode == "centered":
@@ -89,16 +90,17 @@ def analyze_conv2d_chain(
     layers_2d: list[tuple[tuple[int, int], tuple[int, int], tuple[int, int]]],
     mode: PaddingMode = "centered",
 ) -> tuple[Conv1DChainAnalysis, Conv1DChainAnalysis]:
-    """Analyze separable (time, freq) Conv2D stacks: [((k_t,k_f), (s_t,s_f), (d_t,d_f)), ...]."""
+    """[Exact Algorithm] Separable (time, freq) Conv2D RF analyzer (Ch 02 §2.2.1, Eq. 2-16)."""
     t_layers = [(k[0], s[0], d[0]) for k, s, d in layers_2d]
     f_layers = [(k[1], s[1], d[1]) for k, s, d in layers_2d]
     return analyze_conv1d_chain(t_layers, mode=mode), analyze_conv1d_chain(f_layers, mode=mode)
 
 
 def mel_rf_to_waveform_samples(rf_mel_frames: int, stft_win_samples: int = 400, stft_hop_samples: int = 160) -> int:
-    """Convert a receptive field measured in Mel frames to raw waveform samples."""
+    """[Exact Algorithm] Convert Mel-frame receptive field to raw waveform samples (Ch 02 §2.2.1, Eq. 2-17)."""
     if rf_mel_frames < 1:
         raise ValueError("rf_mel_frames must be >= 1")
+    # First Mel frame spans N_win samples; each additional Mel frame advances by H samples.
     return stft_win_samples + (rf_mel_frames - 1) * stft_hop_samples
 
 
@@ -121,7 +123,7 @@ class FrontendProfile:
 
 
 def build_standard_frontend_profiles() -> dict[str, FrontendProfile]:
-    """Compute exact profiles for the five reference front-ends studied in Chapter 2."""
+    """[Exact Algorithm] Reference encoder rate, RF, and lookahead profiles (Ch 02 §2.2.1–2.2.2, Eq. 2-12..2-18)."""
     fs = 16000
     stft_win = 400  # 25 ms
     stft_hop = 160  # 10 ms (100 Hz)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
+<meta name="tutorial-source-digest" content="d6cdeecb8595">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -245,6 +379,7 @@ window.MathJax = {
     pageReady: function () {
       return MathJax.startup.defaultPageReady().then(function () {
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       });
     }
   }
@@ -329,7 +464,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html" class="active">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
@@ -356,13 +491,51 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 03: Pre-Training, Multimodal SFT &amp; Audio RL Recipes (HB-03)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> (audio data engineering and multimodal pre-training), Chapter 11 (alignment and audio RL), and Appendix C <code>§21.1</code>. Covers model-isolated GPU environments, upstream <code>modelscope/ms-swift</code> source recipes, DeepSpeed ZeRO-3 audio-output deadlock mechanics, <code>verl-omni</code>, modern policy optimization (<code>DAPO</code>, <code>Dr. GRPO</code>, <code>SAPO</code>, <code>CISPO</code>, <code>Flow-GRPO</code>), 2026 post-RLVR Audio RLHF, <code>Emilia-Pipe</code>/<code>Lhotse</code>, and nine open-source training frameworks including <code>TRL</code> and <code>OpenRLHF</code>.</p>
-<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repository URLs and four-layer licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For a full bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 2</a>.</p>
+<p><strong>Handbook Scope</strong>: Companion to <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> (audio data engineering and multimodal pre-training), Chapter 11 (alignment and audio RL), and Appendix C <code>§21.1</code>. Structured in four progressive steps—<strong>20-line Hello-World &amp; flag red lines → core <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data-engineering recipes → postponed reference catalog &amp; troubleshooting matrix</strong>—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.</p>
+<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repository URLs and four-layer licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 2</a>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. Isolated GPU Training Environments &amp; Memory Baselines (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>The root <code>.venv</code> locks six zero-GPU dependencies so all 331 pure-NumPy exercises and offline PDF builds stay deterministic.</p>
-<p>Audio checkpoints require conflicting <code>transformers</code> versions: modern <code>Qwen3-ASR</code> and <code>Qwen2.5/3-Omni</code> need <code>transformers&gt;=4.50</code>, whereas legacy <code>Qwen2-Audio-7B</code> pins <code>transformers==4.48.*</code>. Create per-model <code>uv</code> or <code>venv</code> environments outside the repo.</p>
+<h2 id="sec-1">1. 20-Line Runnable Hello-World, Environment Isolation &amp; Flag Red Lines <code>[Tier 1 Single GPU]</code></h2>
+<p>Many beginners launch multi-GPU fine-tuning straight onto 20,000 clips, only to discover hours later that <code>&lt;audio&gt;</code> placeholders never expanded, paths broke, or memory overflowed. Start with a <strong>10-minute single-GPU overfit sanity check</strong> on three bundled repo WAVs: once 30 steps drive <code>train_loss</code> below <code>0.1</code>, you have verified audio resampling, feature projection, token alignment, and backpropagation end to end.</p>
+<h3 id="sec-1-1">1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)</h3>
+<p>Activate <strong>Env A</strong> from §1.2 and run the 20-line script below from the repository root to generate <code>tiny_sft_3.jsonl</code>, verify durations and expected 12.5 Hz AuT token counts, and prepare your single-GPU smoke run:</p>
+<pre><code class="language-python">import json, pathlib, soundfile as sf
+
+# 1) Reuse three bundled deterministic repo WAVs (zero extra dataset download required)
+samples = [
+    (&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, &quot;Three-vowel harmonic formant test sentence sampled cleanly at sixteen bits.&quot;),
+    (&quot;codes/chapters/ch03/audio/ch03_ref_clean.wav&quot;, &quot;Four-vowel and fricative clean reference speech waveform.&quot;),
+    (&quot;codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav&quot;, &quot;Four-stage residual vector quantization reconstructed speech sample.&quot;),
+]
+
+out_path = pathlib.Path(&quot;tiny_sft_3.jsonl&quot;)
+with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    for rel, transcript in samples:
+        wav_path = str(pathlib.Path(rel).resolve())
+        info = sf.info(wav_path)
+        est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz frame estimate
+        rec = {
+            &quot;messages&quot;: [
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe this audio accurately.&quot;},
+                {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: transcript},
+            ],
+            &quot;audios&quot;: [wav_path],
+        }
+        f.write(json.dumps(rec, ensure_ascii=False) + &quot;\n&quot;)
+        print(f&quot;[Sanity] {pathlib.Path(rel).name:&lt;24s} | {info.duration:.2f}s @ {info.samplerate}Hz -&gt; ~{est_tokens} audio tokens&quot;)
+</code></pre>
+<p>After verifying three valid paths and <code>25–32</code> estimated audio tokens, launch a 30-step overfit smoke run on a single 16–24 GiB GPU (in 2–5 minutes, <code>train_loss</code> drops rapidly from <code>~2.5</code> to <code>&lt; 0.1</code>):</p>
+<pre><code class="language-bash">CUDA_VISIBLE_DEVICES=0 swift sft \
+    --model Qwen/Qwen3-ASR-1.7B --dataset tiny_sft_3.jsonl \
+    --tuner_type lora --torch_dtype bfloat16 --lora_rank 8 --lora_alpha 32 \
+    --per_device_train_batch_size 1 --gradient_accumulation_steps 1 \
+    --learning_rate 2e-4 --max_steps 30 --logging_steps 5 --output_dir output/sanity_3clips
+</code></pre>
+<blockquote>
+<p><strong>Zero-GPU Reader Alternative <code>[Tier 0 CPU]</code></strong>: On a CPU-only laptop, run the self-contained <code>audio_temporal_rlvr_reward</code> fixture at the bottom of §3.2, or run <code>.venv/bin/python -m codes.chapters.ch11.chapter11_experiments</code> to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.</p>
+</blockquote>
+<h3 id="sec-1-2">1.2 Isolated GPU Training Environments &amp; Hardware VRAM Baselines (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>The root <code>.venv</code> locks six zero-GPU packages so all 339 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting <code>transformers</code> versions: modern <code>Qwen3-ASR</code>, <code>Qwen2.5-Omni</code>, and <code>Qwen3-Omni</code> need <code>transformers&gt;=4.50</code>, whereas legacy <code>Qwen2-Audio-7B</code> pins <code>transformers==4.48.*</code>. Split environments by model family with <code>uv</code>:</p>
 <pre><code class="language-bash"># Env A (Modern Flagship): Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral (transformers&gt;=4.50)
 uv venv ~/venvs/omni-train-swift --python 3.11
 source ~/venvs/omni-train-swift/bin/activate
@@ -370,7 +543,7 @@ uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;tr
 uv pip install &quot;qwen-omni-utils&gt;=0.0.9&quot; &quot;soundfile&quot; &quot;decord&quot; &quot;trl&quot; &quot;math_verify&quot;
 uv pip install &quot;git+https://github.com/modelscope/ms-swift.git&quot;
 
-# Env A-Legacy (Pinned Isolation): Legacy Qwen2-Audio-7B scripts only (strict transformers==4.48.*)
+# Env A-Legacy (Version Isolation): Legacy Qwen2-Audio-7B scripts only (strict transformers==4.48.*)
 uv venv ~/venvs/omni-train-qwen2audio --python 3.10
 source ~/venvs/omni-train-qwen2audio/bin/activate
 uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers==4.48.*&quot; &quot;soundfile&quot; &quot;deepspeed&gt;=0.15&quot;
@@ -380,18 +553,17 @@ uv pip install &quot;git+https://github.com/modelscope/ms-swift.git&quot;
 uv venv ~/venvs/omni-rl-verl --python 3.11
 source ~/venvs/omni-rl-verl/bin/activate
 uv pip install &quot;ray[default]&quot; &quot;vllm&quot; &quot;vllm-omni&quot; &quot;verl&quot; &quot;soundfile&quot; &quot;librosa&quot;
-# Install verl-omni plugin and export VERL_USE_EXTERNAL_MODULES=verl_omni
 git clone https://github.com/verl-project/verl-omni.git ~/src/verl-omni
 uv pip install -e ~/src/verl-omni --no-deps
 </code></pre>
-<p>Omni-modal training memory is governed jointly by backbone weights, optimizer states, variable-length audio activations, and optional Talker or rollout engines. The table below summarizes measured GPU counts and per-GPU VRAM baselines across all recipes in this handbook:</p>
+<p>The table below summarizes measured GPU counts and per-GPU VRAM baselines so you can verify cluster capacity before launching jobs:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Training Job &amp; Model / Framework &amp; Parallelism)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Training Job &amp; Model</th>
 <th scope="col" style="text-align: left;">Framework &amp; Parallelism</th>
 <th scope="col" style="text-align: left;">Precision &amp; Key Flags</th>
-<th scope="col" style="text-align: center;">Measured GPUs x VRAM</th>
+<th scope="col" style="text-align: center;">Measured GPUs × VRAM</th>
 <th scope="col" style="text-align: left;">Primary Memory Bottleneck</th>
 </tr>
 </thead>
@@ -400,73 +572,557 @@ uv pip install -e ~/src/verl-omni --no-deps
 <td style="text-align: left;"><strong>Qwen3-ASR-1.7B Single-GPU LoRA (Flagship)</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> single-GPU <code>swift sft</code> (Env A)</td>
 <td style="text-align: left;">BF16, 12.5 Hz AuT, <code>r=8</code>, <code>transformers&gt;=4.50</code></td>
-<td style="text-align: center;">1x16–24 GiB</td>
+<td style="text-align: center;">1×16–24 GiB</td>
 <td style="text-align: left;">Variable-length Mel features and long multilingual sequences</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen2.5-Omni-7B Thinker Single-GPU LoRA</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> single-GPU <code>swift sft</code> (Env A)</td>
 <td style="text-align: left;">BF16, <code>ENABLE_AUDIO_OUTPUT=0</code>, frozen towers, <code>r=8</code></td>
-<td style="text-align: center;">1x24–48 GiB</td>
+<td style="text-align: center;">1×24–48 GiB</td>
 <td style="text-align: left;">Thinker-only 7B weights plus audio/vision activations</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen2-Audio-7B Single-GPU LoRA (Legacy)</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> (<strong>isolated Env A-Legacy</strong>)</td>
 <td style="text-align: left;">BF16, frozen audio tower, <code>transformers==4.48.*</code></td>
-<td style="text-align: center;">1x24–48 GiB</td>
+<td style="text-align: center;">1×24–48 GiB</td>
 <td style="text-align: left;">Variable-length Mel activations and <code>max_length=2048</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen2.5-Omni-7B 4-Modal SFT</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> + DeepSpeed ZeRO-2</td>
 <td style="text-align: left;">BF16, LoRA <code>all-linear</code>, <code>ENABLE_AUDIO_OUTPUT=1</code></td>
-<td style="text-align: center;">4x35 GiB</td>
+<td style="text-align: center;">4×35 GiB</td>
 <td style="text-align: left;">Mixed AV batch activations and resident Talker</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B Transformers SFT</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> + FlashAttention packing</td>
 <td style="text-align: left;">BF16, LoRA, <code>--packing true</code></td>
-<td style="text-align: center;">2x48 GiB</td>
+<td style="text-align: center;">2×48 GiB</td>
 <td style="text-align: left;">Full 30.5B MoE resident weights and expert activations</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B ZeRO-3 SFT</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> + DeepSpeed ZeRO-3</td>
 <td style="text-align: left;">BF16, <code>ENABLE_AUDIO_OUTPUT=0</code>, <code>grouped_mm</code></td>
-<td style="text-align: center;">2x60 GiB</td>
+<td style="text-align: center;">2×60 GiB</td>
 <td style="text-align: left;">ZeRO-3 cross-rank parameter gather and batch size 8</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B Megatron MoE</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> <code>megatron sft</code> (<code>EP=2</code>)</td>
 <td style="text-align: left;">BF16, <code>ENABLE_AUDIO_OUTPUT=0</code>, SP + full recompute</td>
-<td style="text-align: center;">2x50 GiB</td>
+<td style="text-align: center;">2×50 GiB</td>
 <td style="text-align: left;">Expert-parallel All-to-All traffic and packed sequence length</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen2.5-Omni-7B Multimodal GRPO/DAPO</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> <code>swift rlhf</code> + ZeRO-2</td>
 <td style="text-align: left;">BF16, LoRA, <code>G=8</code>, <code>max_length=8192</code></td>
-<td style="text-align: center;">4x50 GiB</td>
+<td style="text-align: center;">4×50 GiB</td>
 <td style="text-align: left;">8-way long completion activations and policy ratio buffers</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>GSPO / SAPO Sequence-Level Full RL</strong></td>
 <td style="text-align: left;"><code>ms-swift</code> / <code>verl-omni</code> + vLLM</td>
 <td style="text-align: left;">BF16, colocated vLLM, <code>sleep_level=1</code>, <code>G=16</code></td>
-<td style="text-align: center;">8x80 GiB</td>
+<td style="text-align: center;">8×80 GiB</td>
 <td style="text-align: left;">16-way 8k CoT rollouts and KV-cache footprint</td>
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-1-3">1.3 Critical Flag Red-Line Table: Why Set It &amp; Failure Modes</h3>
+<p>Before copying any 30-line production CLI below, understand these eight switches that separate stable convergence from silent deadlocks or catastrophic forgetting:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Flag / Switch / Why Set It)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Flag / Switch</th>
+<th scope="col" style="text-align: left;">Why Set It</th>
+<th scope="col" style="text-align: left;">What Breaks When Misconfigured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>ENABLE_AUDIO_OUTPUT=0</code></strong></td>
+<td style="text-align: left;">Skips loading Talker and Token2Wav before graph build so only Thinker enters training</td>
+<td style="text-align: left;">Omitting under DeepSpeed ZeRO-3 shards Talker without ever running its forward pass, causing rank deadlocks and save failures (see §2.4)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--freeze_vit true --freeze_aligner true</code></strong></td>
+<td style="text-align: left;">Protects pretrained visual and audio-alignment towers during small-sample cold starts</td>
+<td style="text-align: left;">Unfreezing everything with &lt;1k clips corrupts general perception; unfreeze <code>freeze_aligner=false</code> plus text replay only for new dialects/domains</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Text replay ratio $\rho_{\mathrm{txt}} \approx 0.5$</strong></td>
+<td style="text-align: left;">Mixes 30%–50% pure-text instruction replay into audio SFT batches</td>
+<td style="text-align: left;">Audio-only fine-tuning triggers "speech tax" forgetting, degrading reasoning, coding, and multi-turn instruction following</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--lora_rank 8 --lora_alpha 32</code></strong></td>
+<td style="text-align: left;">Preserves the canonical $\alpha / r = 4$ scaling ratio for capacity and stability</td>
+<td style="text-align: left;">Inflating <code>alpha</code> amplifies the effective learning rate into loss oscillation; setting <code>alpha</code> too low slows domain acoustic adaptation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--num_generations 8</code> (<code>G</code>)</strong></td>
+<td style="text-align: left;">Samples $G$ online candidates per prompt to estimate group baseline mean and std</td>
+<td style="text-align: left;">Small $G$ (e.g., <code>2</code>) injects noisy advantage estimates; excessive $G$ multiplies long-completion activations into OOM</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--beta 0.0</code> / <code>use_kl_in_reward=False</code></strong></td>
+<td style="text-align: left;">Modern GRPO/GSPO/DAPO relies on ratio clipping and frees reference-model VRAM</td>
+<td style="text-align: left;">Heavy KL penalties constrain acoustic CoT exploration while keeping an extra full reference model resident in VRAM</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--moe_aux_loss_coeff 1e-3</code></strong></td>
+<td style="text-align: left;">Forces sparse MoE routers to spread audio tokens across experts evenly</td>
+<td style="text-align: left;">Disabling load balancing collapses audio tokens onto hot experts, triggering per-GPU memory spikes and divergence</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>VIDEO_MAX_PIXELS</code> / <code>FPS_MAX_FRAMES</code></strong></td>
+<td style="text-align: left;">Enforces hard caps on high-resolution long video clips in four-modal batches</td>
+<td style="text-align: left;">Uncapped outlier videos spike attention activation memory mid-run and crash jobs with sporadic OOMs</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
-<h2 id="sec-2">2. <code>modelscope/ms-swift</code> Source Audit &amp; Training Recipes (<code>[A-Source Verified]</code>)</h2>
-<p>Every file path, class name, environment variable, and CLI flag in this section is verified against upstream <a href="https://github.com/modelscope/ms-swift"><code>modelscope/ms-swift</code></a> (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under <code>swift/model/models/</code> and <code>swift/template/templates/</code> for <code>swift sft</code>, <code>megatron sft</code>, and <code>swift rlhf</code>.</p>
-<h3 id="sec-2-1">2.1 Active Audio &amp; Omni Model Family Registry (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>Auditing <code>swift/model/models/</code> alongside 2025–2026 upstream ecosystems gives the active model matrix below, while collapsing legacy 2023–2024 checkpoints into a single compatibility footnote row:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (No. / Model Type Key)"><table>
+<h2 id="sec-2">2. Core Upstream Source Anatomy &amp; Training Recipes for <code>modelscope/ms-swift</code> (<code>[A-Source Verified]</code>)</h2>
+<p>Every file path, class name, environment variable, and CLI flag below is verified line by line against upstream <a href="https://github.com/modelscope/ms-swift"><code>modelscope/ms-swift</code></a> (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under <code>swift/model/models/</code> and <code>swift/template/templates/</code> for <code>swift sft</code>, <code>megatron sft</code>, and <code>swift rlhf</code> (the full 8-family registry is postponed to §5.1 as a lookup table).</p>
+<h3 id="sec-2-1">2.1 Reward Routing &amp; Group Advantage Anatomy in <code>grpo_algorithm.py</code> (<code>[A-Source Verified]</code>)</h3>
+<p>Alongside <code>swift/model/models/qwen.py</code> (dissected in §2.4), the most important upstream file for audio RL is <code>swift/rl_core/grpo_algorithm.py</code>. It dispatches each batch of online <code>GRPOSample</code> completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the <code>[N, n_funcs]</code> matrix, and computes group-relative advantages (matching Layer-1 <a href="../../codes/chapters/ch11/core/grpo_dpo_diffro_toy.py"><code>ch11/core/grpo_dpo_diffro_toy.py</code></a>):</p>
+<pre><code class="language-python"># Source anatomy: ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func &amp; group advantage)
+# Layer-1 pure-NumPy twin: ch11/core/grpo_dpo_diffro_toy.py
+def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: int):
+    # 1) Assemble reward matrix: N = B * G candidate completions, each func returns length-N vector
+    n_samples = len(samples)
+    rewards_per_func = torch.zeros((n_samples, len(reward_funcs)))  # [N, n_funcs]
+    for col, fn in enumerate(reward_funcs):
+        rewards_per_func[:, col] = torch.tensor(fn(samples))        # supports rules, async, or RM plugins
+
+    # 2) Weighted sum per completion, reshaped into prompt groups [B, G]
+    total_rewards = (rewards_per_func * reward_weights).sum(dim=-1).view(-1, group_size)
+
+    # 3) Group-normalized advantage: the exact mathematical origin of &quot;zero-variance collapse&quot;!
+    #    When all G completions pass or fail together, std == 0 -&gt; advantages == 0 -&gt; policy gradient vanishes
+    mean_r = total_rewards.mean(dim=1, keepdim=True)                # [B, 1]
+    std_r = total_rewards.std(dim=1, keepdim=True)                  # [B, 1]
+    advantages = (total_rewards - mean_r) / (std_r + 1e-4)          # Dr. GRPO removes division by std_r
+    return advantages.view(-1)                                      # [N]
+</code></pre>
+<p>Reading those 15 lines immediately reveals why §2.6 introduces <strong>DAPO</strong> (dynamically filtering <code>std == 0</code> all-pass/all-fail groups) and <strong>Dr. GRPO</strong> (removing the <code>std_r</code> denominator bias).</p>
+<h3 id="sec-2-2">2.2 Modern Single-GPU Audio / Omni LoRA Fine-Tuning Recipes (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>After passing the 3-clip sanity check in §1.1, launch full single-GPU fine-tuning in <strong>Env A (<code>transformers&gt;=4.50</code>)</strong> on Apache-2.0 checkpoints. Use <strong><code>Qwen3-ASR-1.7B</code></strong> (1×16–24 GiB) for domain ASR and hotword adaptation, or <strong><code>Qwen2.5-Omni-7B</code> Thinker</strong> with <code>ENABLE_AUDIO_OUTPUT=0</code> (1×24–48 GiB) for multimodal audio instruction tuning:</p>
+<pre><code class="language-bash"># Option 1: Qwen3-ASR-1.7B single-GPU domain ASR LoRA (1 * 16-24 GiB)
+CUDA_VISIBLE_DEVICES=0 \
+swift sft \
+    --model Qwen/Qwen3-ASR-1.7B \
+    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#20000' \
+    --load_from_cache_file true \
+    --split_dataset_ratio 0.01 \
+    --tuner_type lora --torch_dtype bfloat16 \
+    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --num_train_epochs 1 --per_device_train_batch_size 2 --gradient_accumulation_steps 8 \
+    --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
+    --output_dir output/qwen3_asr_lora
+
+# Option 2: Qwen2.5-Omni-7B Thinker single-GPU audio/omni LoRA (1 * 24-48 GiB)
+CUDA_VISIBLE_DEVICES=0 \
+ENABLE_AUDIO_OUTPUT=0 \
+swift sft \
+    --model Qwen/Qwen2.5-Omni-7B \
+    # Mix 5,000 pure-text replay examples (rho_txt ~ 0.33) to prevent speech-tax forgetting
+    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
+              'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
+    --tuner_type lora --torch_dtype bfloat16 \
+    --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
+    --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    # Freeze vision tower and aligner to focus adaptation on multimodal instruction following
+    --freeze_vit true --freeze_aligner true --max_length 2048 \
+    --output_dir output/qwen25_omni_thinker_1gpu_lora
+</code></pre>
+<blockquote>
+<p><strong>Legacy <code>Qwen2-Audio-7B-Instruct</code> Compatibility Note</strong>: To reproduce <code>examples/train/multimodal/audio.sh</code>, activate <strong>Env A-Legacy (<code>transformers==4.48.*</code>)</strong>, set <code>--model Qwen/Qwen2-Audio-7B-Instruct</code>, and drop <code>ENABLE_AUDIO_OUTPUT=0</code> so it never clashes with the <code>transformers&gt;=4.50</code> primary environment.</p>
+</blockquote>
+<p>Custom audio SFT datasets follow JSONL format with <code>&lt;audio&gt;</code> placeholders inside message strings and ordered absolute file paths in the sibling <code>audios</code> array. To adapt to a new acoustic domain while preserving general text reasoning, set <code>freeze_aligner</code> to <code>false</code> and retain 30%–50% pure-text instruction replay samples:</p>
+<pre><code class="language-json">{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe this utterance and classify the speaker's emotion.&quot;}, {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Transcript: The flight has been delayed by two more hours.\nEmotion: angry&quot;}], &quot;audios&quot;: [&quot;/data/wavs/clip_001.wav&quot;]}
+</code></pre>
+<h3 id="sec-2-3">2.3 Four-Modal Omni DeepSpeed ZeRO-2 Joint SFT Recipe (<code>[A-Source Verified]</code>)</h3>
+<p>When a single batch mixes text, image, audio, and video samples, video frame counts and resolution caps dominate peak activation memory. The verified 4×35 GiB script <code>examples/train/multimodal/omni/sft.sh</code> caps <code>VIDEO_MAX_PIXELS</code>, <code>FPS_MAX_FRAMES</code>, and <code>MAX_PIXELS</code> via environment variables and trains all four modalities under <code>--deepspeed zero2</code>:</p>
+<pre><code class="language-bash"># Source path: ms-swift/examples/train/multimodal/omni/sft.sh (4 * 35 GiB)
+nproc_per_node=4
+
+# [1] Vision/video memory caps &amp; distributed env (switching to ZeRO-3 requires ENABLE_AUDIO_OUTPUT=0; see §2.4)
+CUDA_VISIBLE_DEVICES=0,1,2,3 \
+ENABLE_AUDIO_OUTPUT=1 \
+NPROC_PER_NODE=$nproc_per_node \
+VIDEO_MAX_PIXELS=50176 \
+FPS_MAX_FRAMES=12 \
+MAX_PIXELS=1003520 \
+swift sft \
+    --model Qwen/Qwen2.5-Omni-7B \
+    # [2] Balanced four-modal mix: text + OCR images + ASR audio + video chat
+    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
+              'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
+              'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
+              'swift/VideoChatGPT:all#2000' \
+    --load_from_cache_file true --split_dataset_ratio 0.01 \
+    # [3] LoRA hyperparameters and vision/aligner freeze policy
+    --tuner_type lora --torch_dtype bfloat16 \
+    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_vit true --freeze_aligner true \
+    # [4] Effective global batch size = 1 * 4 * (16 / 4) = 16
+    --num_train_epochs 1 --per_device_train_batch_size 1 --per_device_eval_batch_size 1 \
+    --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
+    --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
+    # [5] Evaluation, checkpoint retention, and ZeRO-2 scheduling
+    --eval_steps 50 --save_steps 50 --save_total_limit 2 --logging_steps 5 \
+    --dataloader_num_workers 4 --deepspeed zero2 \
+    --output_dir output/qwen25_omni_4mod
+</code></pre>
+<p>Two companion scripts in the same repository are directly reusable: <code>examples/train/packing/qwen2_5_omni.sh</code> enables sequence packing to eliminate padding waste on short multimodal clips, and <code>examples/export/quantize/omni/gptq.sh</code> exports GPTQ-quantized Thinker backbones post-SFT without degrading the acoustic front-end or vocoder.</p>
+<h3 id="sec-2-4">2.4 Line-by-Line Mechanics of the DeepSpeed ZeRO-3 <code>ENABLE_AUDIO_OUTPUT=0</code> Trap (<code>[A-Source Verified]</code>)</h3>
+<p>Both <code>examples/train/multimodal/omni/sft.sh</code> (line 5) and <code>docs/source/Instruction/Command-line-parameters.md</code> (line 890) warn that <strong>training Qwen2.5-Omni or Qwen3-Omni under DeepSpeed ZeRO-3 requires <code>ENABLE_AUDIO_OUTPUT=0</code> (or <code>False</code>)</strong>. Omitting this flag causes deadlocks, gradient-sync timeouts, or <code>AssertionError</code> crashes on multi-GPU runs.</p>
+<p>Tracing <code>swift/model/models/qwen.py</code> and <code>swift/model/utils.py</code> exposes the exact failure chain:</p>
+<ol>
+<li><strong>Talker instantiated at config load (<code>qwen.py</code> L1654–L1660 and L1861–L1867)</strong>: Both <code>Qwen2_5OmniLoader.get_config()</code> and <code>Qwen3OmniLoader.get_config()</code> read <code>get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)</code>. If unset, the checkpoint's default <code>enable_audio_output = True</code> persists, causing <code>from_pretrained()</code> to instantiate <code>model.thinker</code>, <code>model.talker</code>, and <code>model.token2wav</code> inside the module tree.</li>
+<li><strong>Forward pass hijacked to Thinker (<code>qwen.py</code> L1667, L1876 and <code>use_submodel_func</code>)</strong>: Immediately after loading, both loaders invoke <code>use_submodel_func(base_model, 'thinker')</code> from <code>swift/model/utils.py</code>, redirecting top-level <code>forward</code>, <code>generate</code>, <code>get_input_embeddings</code>, and <code>gradient_checkpointing_enable</code> straight to <code>base_model.thinker</code>. Consequently, SFT steps traverse only <code>thinker</code> and its towers, leaving <code>talker</code> and <code>token2wav</code> completely untouched.</li>
+<li><strong>Silent tolerance under ZeRO-2 vs. sharding hook deadlock under ZeRO-3</strong>: Under <strong>DeepSpeed ZeRO-2</strong>, parameters are not sharded across ranks, so unused <code>talker</code> weights merely waste static VRAM without blocking gradient reduction. Under <strong>DeepSpeed ZeRO-3</strong>, initialization installs parameter-sharding and forward/backward <code>all-gather</code> lifecycle hooks on every registered submodule. Because <code>talker</code> is sharded yet permanently bypassed by <code>use_submodel_func</code>, parameter gather counts, mixed-precision checkpoint saves, and cross-rank barriers desynchronize and deadlock while wasting sharded VRAM.</li>
+</ol>
+<pre><code class="language-python"># Verified snippet: ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
+def get_config(self, model_dir: str):
+    self._check_qwen_omni_utils()
+    config = super().get_config(model_dir)
+    enable_audio_output = get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)
+    if enable_audio_output is not None:
+        config.enable_audio_output = enable_audio_output
+    return config
+
+def get_model(self, model_dir: str, config, processor, model_kwargs):
+    ...
+    model = super().get_model(model_dir, config, processor, model_kwargs)
+    _compat_qwen3_omni_mixed_data(model.thinker, processor)
+    base_model = model.model if 'AWQ' in model.__class__.__name__ else model
+    use_submodel_func(base_model, 'thinker')  # Top-level forward routes exclusively to thinker
+    patch_get_input_embeddings(base_model.thinker.visual, 'patch_embed')
+    patch_get_input_embeddings(base_model.thinker.audio_tower, 'conv_out')
+    return model
+</code></pre>
+<p><strong>Workarounds &amp; Weight Re-Assembly</strong>:</p>
+<ul>
+<li><strong>Training Thinker with ZeRO-3 or Megatron-Core</strong>: Always prepend <code>ENABLE_AUDIO_OUTPUT=0</code> so <code>from_pretrained()</code> skips loading <code>talker</code> and <code>token2wav</code> entirely. At inference time, restore speech generation by attaching the trained LoRA adapter to the full base checkpoint containing Talker, or overwrite the Thinker shard inside the full directory with merged weights.</li>
+<li><strong>When end-to-end Talker fine-tuning is genuinely required</strong>: Never enable ZeRO-3 along the <code>use_submodel_func(base_model, 'thinker')</code> path. Use a decoupled two-stage curriculum—train Thinker first, freeze it, then align Talker speech tokens with a dedicated script (see <code>Gander</code>'s Stage 1 / Stage 2 split in Handbook 04).</li>
+</ul>
+<h3 id="sec-2-5">2.5 Three Parallelism Recipes for Qwen3-Omni-30B-A3B MoE (<code>[A-Source Verified]</code>)</h3>
+<p>For sparse MoE omni models like <code>Qwen3-Omni-30B-A3B-Instruct</code> (30.5B Thinker / ~35.3B full bundle, 3.3B active parameters), <code>ms-swift</code> offers a three-tier escalation ladder from Transformers to Megatron-Core, plus Ascend NPU scripts under <code>examples/ascend/train/qwen3_omni/</code>:</p>
+<ul>
+<li><strong>Tier 1 (Transformers + Packing, 2×48 GiB)</strong>: <code>examples/models/qwen3_omni/transformers.sh</code> sets <code>--packing true --attn_impl flash_attn --gradient_checkpointing true</code> for rapid small-scale instruction checks.</li>
+<li><strong>Tier 2 (Transformers + ZeRO-3 + Grouped MM, 2×60 GiB)</strong>: <code>examples/models/qwen3_omni/zero3.sh</code> adds <code>--experts_impl grouped_mm --padding_free true --deepspeed zero3</code>, fusing sparse expert GEMMs into one grouped kernel (always pass <code>ENABLE_AUDIO_OUTPUT=0</code> in production launches).</li>
+<li><strong>Tier 3 (Megatron-Core Expert Parallelism <code>EP=2</code>, 2×50 GiB)</strong>: <code>examples/megatron/multimodal/omni/moe.sh</code> delivers the highest long-sequence throughput:</li>
+</ul>
+<pre><code class="language-bash"># Source path: ms-swift/examples/megatron/multimodal/omni/moe.sh (2 * 50 GiB)
+# [1] Allocator fragmentation guard, skip Talker, and cap vision tokens
+PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
+ENABLE_AUDIO_OUTPUT=0 \
+NPROC_PER_NODE=2 \
+IMAGE_MAX_TOKEN_NUM=1024 \
+VIDEO_MAX_TOKEN_NUM=128 \
+FPS_MAX_FRAMES=12 \
+CUDA_VISIBLE_DEVICES=0,1 \
+megatron sft \
+    --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
+    --save_safetensors true --merge_lora false \
+    # [2] Multimodal datasets and LoRA freeze policy
+    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
+              'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
+              'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
+    --load_from_cache_file true --split_dataset_ratio 0.01 \
+    --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_llm false --freeze_vit true --freeze_aligner true \
+    # [3] Four core Megatron MoE speed &amp; load-balancing flags
+    --sequence_parallel true --packing true \
+    --expert_model_parallel_size 2 \
+    --moe_permute_fusion true \
+    --moe_grouped_gemm true \
+    --moe_shared_expert_overlap true \
+    --moe_aux_loss_coeff 1e-3 \
+    # [4] Full-layer activation recompute &amp; fused cross-entropy to cap logit VRAM spikes
+    --micro_batch_size 1 --global_batch_size 4 \
+    --recompute_granularity full --recompute_method uniform --recompute_num_layers 1 \
+    --finetune true --cross_entropy_loss_fusion true \
+    --lr 1e-4 --lr_warmup_fraction 0.05 --min_lr 1e-5 --num_train_epochs 1 \
+    --eval_steps 100 --save_steps 100 --max_length 4096 \
+    --dataloader_num_workers 8 --dataset_num_proc 8 \
+    --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct
+</code></pre>
+<p>Four switches govern MoE stability and speed: <code>--moe_permute_fusion true</code> and <code>--moe_grouped_gemm true</code> fuse routing with grouped GEMMs, while <code>--moe_shared_expert_overlap true</code> hides cross-GPU traffic behind compute. Add <code>--moe_aux_loss_coeff 1e-3</code> to prevent audio-token expert collapse, and enable <code>--cross_entropy_loss_fusion true</code> to avoid large-vocabulary logit memory spikes.</p>
+<h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO &amp; 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<p>Auditing <code>swift/rl_core/grpo_algorithm.py</code>, <code>swift/rlhf_trainers/grpo_trainer.py</code>, <code>swift/megatron/trainers/grpo_trainer.py</code>, and <code>swift/ray/megatron/grpo_trainer.py</code> confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering <strong>GRPO</strong>, <strong>GSPO</strong>, <strong>DAPO</strong>, <strong>Dr. GRPO</strong>, <strong>SAPO</strong>, <strong>CISPO</strong>, <strong>RLOO</strong>, and <strong>REINFORCE++</strong>.</p>
+<h4 id="h4-recipe-a-qwen2-5-omni-7b-multimodal-">Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4×50 GiB, ZeRO-2)</h4>
+<pre><code class="language-bash"># Source path: ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh (4 * 50 GiB)
+MAX_PIXELS=1003520 NPROC_PER_NODE=4 ENABLE_AUDIO_OUTPUT=1 CUDA_VISIBLE_DEVICES=0,1,2,3 \
+swift rlhf \
+    --rlhf_type grpo --model Qwen/Qwen2.5-Omni-7B \
+    # [1] External reward plugins and weights (accuracy 1.0 + format check 0.5)
+    --reward_funcs external_r1v_acc format --reward_weights 1 0.5 \
+    --external_plugins examples/train/grpo/plugin/plugin.py \
+    --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 --load_from_cache_file true \
+    # [2] LoRA adapter and conservative RL learning rate (~1/10 of SFT LR)
+    --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --torch_dtype bfloat16 --learning_rate 1e-5 --num_train_epochs 1 \
+    # [3] Group rollout sampling: G=8 completions per prompt at temperature 1.0
+    --per_device_train_batch_size 2 --per_device_eval_batch_size 2 --gradient_accumulation_steps 1 \
+    --max_length 8192 --max_completion_length 2048 \
+    --num_generations 8 --temperature 1.0 --top_p 0.99 --top_k 50 \
+    --system 'examples/train/grpo/prompt.txt' \
+    --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
+</code></pre>
+<h4 id="h4-recipe-b-grpo-family-evolution-polic">Recipe B: GRPO Family Evolution &amp; Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
+<p>Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches <strong>one specific piece</strong> of standard GRPO in response to <strong>three concrete audio/MoE failure symptoms</strong>:</p>
+<pre><code class="language-text">Three Failure Modes of Standard GRPO on Speech MoE Models:
+  ├─ Symptom 1: MoE routing jitter causes token-level IS ratio products to explode
+  │             ──► GSPO (sequence geometric-mean ratio) / SAPO (smooth soft gating)
+  ├─ Symptom 2: All-pass/all-fail groups have std=0 (zero gradient) + long-reply bias
+  │             ──► DAPO (dynamic group filtering + Clip-Higher + token-mean loss)
+  └─ Symptom 3: Length/std divisor biases dilute hard items / hard clips kill rare tokens
+                ──► Dr. GRPO (remove length &amp; std biases) / CISPO (clip IS weights directly)
+</code></pre>
+<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (full derivations live in Chapter 11 <code>§11.4</code> and Appendix C <code>§21.1</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Algorithm &amp; Reference / Core Algorithmic Fix)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Algorithm &amp; Reference</th>
+<th scope="col" style="text-align: left;">Core Algorithmic Fix</th>
+<th scope="col" style="text-align: left;">Key Flags (<code>ms-swift</code> / <code>verl</code> / <code>TRL</code>)</th>
+<th scope="col" style="text-align: left;">Best Audio / Omni Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>GSPO</strong><br><code>arXiv:2507.18071</code></td>
+<td style="text-align: left;">Sequence-level geometric-mean IS ratio $s_j(\theta)$ + tight asymmetric clip</td>
+<td style="text-align: left;"><code>--importance_sampling_level sequence --epsilon 3e-4 --epsilon_high 4e-4 --beta 0.0 --steps_per_generation 32</code></td>
+<td style="text-align: left;">30B+ MoE long-CoT RL where token-level ratios explode</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DAPO</strong><br><code>arXiv:2503.14476</code></td>
+<td style="text-align: left;"><strong>Clip-Higher</strong> + <strong>Dynamic Sampling</strong> (drops all-pass/all-fail groups) + <strong>Token-Level Loss</strong> + overlong shaping</td>
+<td style="text-align: left;"><code>verl</code>: <code>algorithm.filter_groups.enable=True</code>, <code>clip_ratio_high=0.28</code>, <code>loss_agg_mode=token-mean</code></td>
+<td style="text-align: left;">Cures GRPO zero-variance collapse and long AV completion bias</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dr. GRPO</strong><br><code>arXiv:2503.20783</code></td>
+<td style="text-align: left;">Removes length-normalization and group-std division biases from R1-Zero GRPO</td>
+<td style="text-align: left;"><code>TRL</code> <code>GRPOConfig(loss_type="dr_grpo", scale_rewards=False)</code></td>
+<td style="text-align: left;">Mixed short perception and long reasoning audio batches</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SAPO</strong><br><code>arXiv:2511.20347</code></td>
+<td style="text-align: left;">Replaces hard clipping with temperature-controlled smooth soft gating</td>
+<td style="text-align: left;"><code>ms-swift</code> <code>--loss_type sapo</code> (paired with colocated vLLM <code>sleep_level=1</code>)</td>
+<td style="text-align: left;">Smooth, low-variance policy updates on sparse MoE backbones</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CISPO</strong><br><code>arXiv:2506.13585</code></td>
+<td style="text-align: left;">Clips IS weights directly instead of objective ratios so rare reflection tokens keep gradients</td>
+<td style="text-align: left;">Custom or <code>verl</code> IS-weight clip hook preserving low-probability tokens</td>
+<td style="text-align: left;">Multi-step acoustic reasoning and complex tool-call recovery</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation &amp; 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
+<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 11 <code>§11.4–11.5</code>):</p>
+<ul>
+<li><strong>Continuous Flow-Matching Online RL (<code>Flow-GRPO</code> <code>arXiv:2505.05470</code> / <code>DanceGRPO</code> <code>arXiv:2505.07818</code>)</strong>: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying <code>F5R-TTS</code> <code>arXiv:2504.02407</code>).</li>
+<li><strong>Few-Step Distillation + Metric RL (<code>DMOSpeech</code> <code>arXiv:2410.11097</code> / <code>DMOSpeech 2</code> <code>arXiv:2507.14988</code>)</strong>: Combines <code>DMD2</code> distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.</li>
+<li><strong>Post-RLVR Critique &amp; Rubric Generative-RM Audio RLHF</strong>: <code>Omni-R1</code> (<code>arXiv:2505.09439</code>) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, 32B closed weights; distinct from dual-brain <code>Step-Audio-R1.1</code>) diagnoses the <strong>"Verifiable Reward Trap"</strong> where pure RLVR flattens prosody and empathy, pivoting to <strong>Rubric Generative-RM Audio RLHF</strong> (<code>77.97</code> 8-bench avg, <code>MMSU 98.30</code>, <code>MMAU 77.90</code>, <code>Audio MC 41.15</code>). Companion <strong><code>StepAudio 2.5</code></strong> (<code>arXiv:2605.23463</code>) pairs task-tailored RLHF with verifiable ASR MTP, while <strong><code>Qwen3.5-Omni</code></strong> (<code>arXiv:2604.15804</code>) adds <strong>ARIA</strong> adaptive-rate interleaved alignment for streaming speech generation.</li>
+</ul>
+<hr />
+<h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> &amp; <code>verl-omni</code> Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>At 30B+ MoE scale or multi-node AV rollout lengths, generation often consumes over 70% of wall-clock time. ByteDance's <code>verl-project/verl</code> (formerly <code>volcengine/verl</code>, Apache-2.0) and its official omni extension <code>verl-project/verl-omni</code> (Apache-2.0) decouple FSDP/Megatron training from asynchronous <code>vllm-omni</code> rollouts via HybridFlow.</p>
+<h3 id="sec-3-1">3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with <code>verl-omni</code> (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Always export <code>VERL_USE_EXTERNAL_MODULES=verl_omni</code> before launch so the multimodal data collator and <code>vllm_omni</code> rollout backend register properly. The repo ships preset <code>examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh</code>; a minimal annotated launch looks like this:</p>
+<pre><code class="language-bash">export VERL_USE_EXTERNAL_MODULES=verl_omni
+
+python3 -m verl_omni.trainer.main_omni \
+  --config-name=omni_trainer \
+  # [1] Audio-visual multimodal Parquet train and validation shards
+  data.train_files=&quot;$HOME/data/avqa_r1/train.parquet&quot; \
+  data.val_files=&quot;$HOME/data/avqa_r1/test.parquet&quot; \
+  # [2] FSDP-sharded actor paired with 2-GPU TP=2 async vllm_omni rollouts
+  actor_rollout_ref.model.path=&quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot; \
+  actor_rollout_ref.actor.strategy=fsdp \
+  actor_rollout_ref.actor.ppo_mini_batch_size=16 \
+  actor_rollout_ref.rollout.name=vllm_omni \
+  actor_rollout_ref.rollout.tensor_parallel_size=2 \
+  # [3] Policy estimator without KL reward penalty (frees reference VRAM &amp; aids exploration)
+  algorithm.adv_estimator=grpo \
+  algorithm.use_kl_in_reward=False \
+  reward.reward_manager.source=register \
+  reward.reward_manager.name=naive \
+  trainer.total_training_steps=100 \
+  trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
+</code></pre>
+<h3 id="sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (<code>[B-Official Docs &amp; Paper]</code>)</h3>
+<p>Coarse rule rewards trigger inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (<code>DiffRO</code>) in <code>ms-swift</code> <code>--external_plugins</code> or <code>verl-omni</code> <code>reward_manager</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Family / Primary Verifiable Accuracy Reward)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Task Family</th>
+<th scope="col" style="text-align: left;">Primary Verifiable Accuracy Reward $R_{\mathrm{acc}}$</th>
+<th scope="col" style="text-align: left;">Auxiliary Format / Rubric Generative Judge</th>
+<th scope="col" style="text-align: left;">Anti-Hacking Safeguards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>ASR / Code-Switched Transcription</strong></td>
+<td style="text-align: left;">$\max(0, 1 - \mathrm{WER}(y, y^*))$ or $\mathbb{I}[\mathrm{WER} \lt  \tau]$</td>
+<td style="text-align: left;">Script-consistency penalty + <code>StepAudio 2.5</code> verifiable MTP check</td>
+<td style="text-align: left;">Freeze one text normalizer so punctuation noise never injects fake gradients</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sound Event Detection (SED)</strong></td>
+<td style="text-align: left;">Temporal IoU $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$</td>
+<td style="text-align: left;">Event-set F1 + strict JSON timestamp schema check</td>
+<td style="text-align: left;">Millisecond boundaries cannot be guessed from text priors, forcing acoustic grounding</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio Reasoning &amp; Open Dialogue</strong></td>
+<td style="text-align: left;">Exact MCQ match + <strong>Rubric Generative RM</strong> (prosody/empathy/coherence)</td>
+<td style="text-align: left;"><code>&lt;think&gt;...&lt;/think&gt;&lt;answer&gt;...&lt;/answer&gt;</code> + length penalty</td>
+<td style="text-align: left;">Balances analytical correctness with natural speech, avoiding robotic answers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Zero-Shot Expressive TTS</strong></td>
+<td style="text-align: left;">Frozen ASR WER + WavLM <code>SIM-o</code> + UTMOS / SER</td>
+<td style="text-align: left;">Non-verbal vocalization <code>NV-CER</code> &amp; duration outlier penalty</td>
+<td style="text-align: left;">Use differentiable <code>DiffRO</code> for discrete tokens; pair continuous flow models with <code>Flow-GRPO</code> or <code>DMOSpeech 2</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Full-Duplex Turn Control (DuplexPO)</strong></td>
+<td style="text-align: left;">Factorized conversational reward <code>FCDR</code> over dynamic critical windows</td>
+<td style="text-align: left;">Decouple "when to speak/yield" from "what to say" reward axes</td>
+<td style="text-align: left;">Prevents degenerate always-silent policies or aggressive interruptive policies</td>
+</tr>
+</tbody>
+</table></div>
+<p>The plugin skeleton below runs in pure Python with zero GPU (including a <code>__main__</code> self-test):</p>
+<pre><code class="language-python"># Minimal temporal grounding + format RLVR plugin skeleton (ms-swift / verl-omni compatible, CPU-runnable)
+import re
+
+
+def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -&gt; float:
+    ps, pe = min(pred_span), max(pred_span)
+    gs, ge = min(gold_span), max(gold_span)
+    inter = max(0.0, min(pe, ge) - max(ps, gs))
+    union = max(pe, ge) - min(ps, gs)
+    return inter / union if union &gt; 1e-6 else 0.0
+
+
+def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) -&gt; float:
+    fmt_ok = bool(re.fullmatch(r&quot;\s*&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;\s*&quot;, completion, re.S))
+    ans_match = re.search(r&quot;&lt;answer&gt;\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*&lt;/answer&gt;&quot;, completion)
+    tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
+    # Penalize overly long text-proxy traces that dilute acoustic attention
+    think_match = re.search(r&quot;&lt;think&gt;(.*?)&lt;/think&gt;&quot;, completion, re.S)
+    len_pen = 0.1 if (think_match and len(think_match.group(1)) &gt; 1600) else 0.0
+    return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
+
+
+if __name__ == &quot;__main__&quot;:
+    gold = (1.20, 2.80)
+    good = &quot;&lt;think&gt;Sharp high-frequency bark burst begins near 1.2s.&lt;/think&gt;&lt;answer&gt;[1.25, 2.75]&lt;/answer&gt;&quot;
+    bad_long = &quot;&lt;think&gt;&quot; + &quot;guess &quot; * 320 + &quot;&lt;/think&gt;&lt;answer&gt;[0.0, 4.0]&lt;/answer&gt;&quot;
+    print(f&quot;good={audio_temporal_rlvr_reward(good, gold):.3f} | bad_long={audio_temporal_rlvr_reward(bad_long, gold):.3f}&quot;)
+</code></pre>
+<hr />
+<h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code> &amp; <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.</p>
+<h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe &amp; Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Amphion's <code>Emilia-Pipe</code> (<code>arXiv:2407.05361</code>, <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>) and long-dialogue <code>Emilia2</code> (<code>arXiv:2611.13614</code>, 229k h) standardize 24 kHz cleaning. Enforce the license boundary strictly: original <code>Emilia</code> (101k h) and <code>Emilia2</code> are <strong>CC-BY-NC-4.0</strong>, whereas isolated <strong><code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>, 114k+ h) is CC-BY-4.0</strong>:</p>
+<pre><code class="language-bash"># Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)
+git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
+cd ~/src/Amphion/preprocessors/Emilia
+# Key config.json gates: sample_rate=24000, min_dur=3.0, max_dur=30.0, dnsmos_ovrl&gt;=3.0
+python main.py \
+  --config_path config.json \
+  --batch_size 16 \
+  --compute_type float16 \
+  --whisper_arch medium \
+  --threads 8
+
+# Recipe 2: Load ONLY CC-BY-4.0 Emilia-YODAS for commercial runs (exclude NC Emilia split)
+python3 -c '
+from datasets import load_dataset
+ds = load_dataset(
+    &quot;amphion/Emilia-Dataset&quot;,
+    data_files={&quot;train&quot;: &quot;Emilia-YODAS/EN/*.tar&quot;},  # Strictly pin CC-BY-4.0 subfolder
+    streaming=True,
+)
+print(next(iter(ds[&quot;train&quot;])).keys())
+'
+</code></pre>
+<h3 id="sec-4-2">4.2 <code>Lhotse</code> Dynamic Duration Bucketing, <code>WebDataset</code> Shards &amp; <code>varlen</code> Packing (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>First work through a <strong>3-clip hand calculation</strong> showing why fixed <code>batch_size</code> right-padding wastes compute. Suppose one 12.5 Hz batch holds clips of <code>3.2 s</code>, <code>4.0 s</code>, and <code>28.8 s</code> (<code>40</code>, <code>50</code>, and <code>360</code> audio tokens; <code>450</code> valid tokens total):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Assembly Strategy / GPU Tensor Shape &amp; Total Tokens)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Assembly Strategy</th>
+<th scope="col" style="text-align: left;">GPU Tensor Shape &amp; Total Tokens</th>
+<th scope="col" style="text-align: center;">Wasted Pad Fraction</th>
+<th scope="col" style="text-align: left;">Cross-Sample Attention Isolation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Classic Right-Padding</strong></td>
+<td style="text-align: left;">Padded to max length <code>360</code>: shape <code>(3, 360)</code> = <code>1,080</code> tokens</td>
+<td style="text-align: center;"><strong>58.3%</strong> (<code>630 / 1080</code> wasted)</td>
+<td style="text-align: left;">2D <code>attention_mask</code> hides trailing pads</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>FlashAttention <code>varlen</code> Packing</strong></td>
+<td style="text-align: left;">Concatenated 1D stream <code>(450,)</code> + <code>cu_seqlens = [0, 40, 90, 450]</code></td>
+<td style="text-align: center;"><strong>0.0%</strong> (zero waste)</td>
+<td style="text-align: left;">Kernel enforces block-diagonal causal masks from <code>cu_seqlens</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Production audio and omni data loaders combine three cooperating layers:</p>
+<ul>
+<li><strong>Sequential sharded storage (<code>WebDataset</code> / <code>Lhotse Shar</code>)</strong>: Packs millions of short clips, transcripts, and speaker metadata into contiguous 256 MiB–1 GiB <code>.tar</code> shards streamed sequentially from object storage or local NVMe, eliminating random seek overhead.</li>
+<li><strong>Duration-aware dynamic bucketing (<code>Lhotse</code> <code>DynamicCutSampler</code>)</strong>: Groups similar durations and bounds each batch by total seconds (<code>max_duration</code>, e.g., 180–300 s) instead of fixed <code>batch_size</code>, driving padding below 5% with stateful resumable distributed sharding.</li>
+<li><strong>Padding-free sequence packing (FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>)</strong>: During Stage 2 long-context multimodal pre-training (8k–32k tokens), concatenates independent audio+text samples end-to-end with zero cross-sample leakage or pad compute.</li>
+</ul>
+<pre><code class="language-python"># Isolated minimal recipe: Lhotse Shar + DynamicCutSampler + FlashAttention varlen boundaries
+from lhotse import CutSet
+from lhotse.dataset.sampling import DynamicCutSampler
+import numpy as np
+
+
+def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_hz: float = 12.5):
+    cuts = CutSet.from_shar(in_dir=shar_dir, shuffle_shards=True)
+    sampler = DynamicCutSampler(
+        cuts,
+        max_duration=max_duration,
+        shuffle=True,
+        drop_last=True,
+    )
+    first_batch = next(iter(sampler))
+    # Pack variable-length audio streams into 1D unpadded layout with cu_seqlens for FlashAttention varlen
+    seq_lens = [max(1, int(round(c.duration * token_hz))) for c in first_batch]
+    cu_seqlens = np.zeros(len(seq_lens) + 1, dtype=np.int32)
+    cu_seqlens[1:] = np.cumsum(seq_lens)
+    max_seqlen = int(max(seq_lens))
+    return len(first_batch), cu_seqlens, max_seqlen
+</code></pre>
+<hr />
+<h2 id="sec-5">5. Postponed Reference Catalog: <code>ms-swift</code> Registry, Nine Training Frameworks &amp; Troubleshooting Matrix</h2>
+<p>Use these three lookup tables on demand to verify model type keys, compare license boundaries across nine training frameworks, and diagnose multi-GPU training failures.</p>
+<h3 id="sec-5-1">5.1 Active Audio &amp; Omni Model Family Registry in <code>ms-swift</code> (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<p>Auditing <code>swift/model/models/</code> alongside 2025–2026 upstream ecosystems gives the active model matrix below, while collapsing legacy 2023–2024 checkpoints into a single compatibility row:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (No. / Model Type Key)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">No.</th>
@@ -552,417 +1208,9 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 Modern Single-GPU Audio / Omni LoRA Fine-Tuning Recipes (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>To avoid <code>transformers</code> version clashes, start in <strong>Env A (<code>transformers&gt;=4.50</code>)</strong> using Apache-2.0 checkpoints. Pick <strong><code>Qwen3-ASR-1.7B</code></strong> (1x16–24 GiB) for domain ASR adaptation, or <strong><code>Qwen2.5-Omni-7B</code> Thinker</strong> with <code>ENABLE_AUDIO_OUTPUT=0</code> (1x24–48 GiB) for multimodal audio instruction tuning:</p>
-<pre><code class="language-bash"># Modern Flagship Recipes (Env A, transformers&gt;=4.50, Apache-2.0 clean):
-# Option 1: Qwen3-ASR-1.7B single-GPU domain ASR LoRA (1 * 16-24 GiB)
-CUDA_VISIBLE_DEVICES=0 \
-swift sft \
-    --model Qwen/Qwen3-ASR-1.7B \
-    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#20000' \
-    --load_from_cache_file true \
-    --split_dataset_ratio 0.01 \
-    --tuner_type lora \
-    --torch_dtype bfloat16 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --gradient_accumulation_steps 8 \
-    --learning_rate 1e-4 \
-    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    --max_length 2048 --warmup_ratio 0.05 \
-    --output_dir output/qwen3_asr_lora
-
-# Option 2: Qwen2.5-Omni-7B Thinker single-GPU audio/omni LoRA (1 * 24-48 GiB)
-CUDA_VISIBLE_DEVICES=0 \
-ENABLE_AUDIO_OUTPUT=0 \
-swift sft \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
-              'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
-    --tuner_type lora --torch_dtype bfloat16 \
-    --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
-    --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    --freeze_vit true --freeze_aligner true --max_length 2048 \
-    --output_dir output/qwen25_omni_thinker_1gpu_lora
-</code></pre>
-<blockquote>
-<p><strong>Legacy <code>Qwen2-Audio-7B-Instruct</code> Compatibility Note</strong>: To reproduce <code>examples/train/multimodal/audio.sh</code>, activate <strong>Env A-Legacy (<code>transformers==4.48.*</code>)</strong>, pass <code>--model Qwen/Qwen2-Audio-7B-Instruct</code>, and drop <code>ENABLE_AUDIO_OUTPUT=0</code> so it never collides with the <code>transformers&gt;=4.50</code> main environment.</p>
-</blockquote>
-<p>Custom audio SFT datasets follow JSONL format with <code>&lt;audio&gt;</code> placeholders inside message strings and ordered absolute file paths in the sibling <code>audios</code> array. To preserve general text reasoning during fine-tuning, set <code>freeze_aligner</code> to <code>false</code> while mixing 30%–50% text-only instruction replay samples:</p>
-<pre><code class="language-json">{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe this utterance and classify the speaker's emotion.&quot;}, {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Transcript: The flight has been delayed by two more hours.\nEmotion: angry&quot;}], &quot;audios&quot;: [&quot;/data/wavs/clip_001.wav&quot;]}
-</code></pre>
-<h3 id="sec-2-3">2.3 Four-Modal Omni DeepSpeed ZeRO-2 Joint SFT Recipe (<code>[A-Source Verified]</code>)</h3>
-<p>When a single batch mixes text, image, audio, and video samples, video frame counts and resolution caps dominate peak activation memory. The verified 4x35 GiB script <code>examples/train/multimodal/omni/sft.sh</code> caps <code>VIDEO_MAX_PIXELS</code>, <code>FPS_MAX_FRAMES</code>, and <code>MAX_PIXELS</code> via environment variables and trains all four modalities under <code>--deepspeed zero2</code>:</p>
-<pre><code class="language-bash"># Source path: ms-swift/examples/train/multimodal/omni/sft.sh (4 * 35 GiB)
-nproc_per_node=4
-
-# Warning: if switching to DeepSpeed ZeRO-3, you MUST set ENABLE_AUDIO_OUTPUT=0 (see §2.4)
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
-ENABLE_AUDIO_OUTPUT=1 \
-NPROC_PER_NODE=$nproc_per_node \
-VIDEO_MAX_PIXELS=50176 \
-FPS_MAX_FRAMES=12 \
-MAX_PIXELS=1003520 \
-swift sft \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
-              'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
-              'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
-              'swift/VideoChatGPT:all#2000' \
-    --load_from_cache_file true \
-    --split_dataset_ratio 0.01 \
-    --tuner_type lora \
-    --torch_dtype bfloat16 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 1 \
-    --per_device_eval_batch_size 1 \
-    --learning_rate 1e-4 \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --freeze_vit true \
-    --freeze_aligner true \
-    --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
-    --eval_steps 50 \
-    --save_steps 50 \
-    --save_total_limit 2 \
-    --logging_steps 5 \
-    --max_length 2048 \
-    --output_dir output/qwen25_omni_4mod \
-    --warmup_ratio 0.05 \
-    --dataloader_num_workers 4 \
-    --deepspeed zero2
-</code></pre>
-<p>Two companion scripts in the same repository are directly reusable: <code>examples/train/packing/qwen2_5_omni.sh</code> enables sequence packing to curb padding waste on short multimodal clips, and <code>examples/export/quantize/omni/gptq.sh</code> applies GPTQ quantization to the Thinker backbone post-SFT without degrading the acoustic front-end or vocoder.</p>
-<h3 id="sec-2-4">2.4 Line-by-Line Mechanics of the DeepSpeed ZeRO-3 <code>ENABLE_AUDIO_OUTPUT=0</code> Trap (<code>[A-Source Verified]</code>)</h3>
-<p>Both <code>examples/train/multimodal/omni/sft.sh</code> (line 5) and <code>docs/source/Instruction/Command-line-parameters.md</code> (line 890) warn that <strong>training Qwen2.5-Omni or Qwen3-Omni under DeepSpeed ZeRO-3 requires <code>ENABLE_AUDIO_OUTPUT=0</code> (or <code>False</code>)</strong>. Omitting this flag causes deadlocks, gradient-sync timeouts, or <code>AssertionError</code> crashes on multi-GPU runs.</p>
-<p>Tracing <code>swift/model/models/qwen.py</code> and <code>swift/model/utils.py</code> exposes the exact failure chain:</p>
-<ol>
-<li><strong>Talker instantiated at config load (<code>qwen.py</code> L1654–L1660 and L1861–L1867)</strong>: Both <code>Qwen2_5OmniLoader.get_config()</code> and <code>Qwen3OmniLoader.get_config()</code> read <code>get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)</code>. If unset, the checkpoint's default <code>enable_audio_output = True</code> persists, causing <code>from_pretrained()</code> to instantiate <code>model.thinker</code>, <code>model.talker</code>, and <code>model.token2wav</code> inside the module tree.</li>
-<li><strong>Forward pass hijacked to Thinker (<code>qwen.py</code> L1667, L1876 and <code>use_submodel_func</code>)</strong>: Immediately after loading, both loaders invoke <code>use_submodel_func(base_model, 'thinker')</code> from <code>swift/model/utils.py</code>, redirecting top-level <code>forward</code>, <code>generate</code>, <code>get_input_embeddings</code>, and <code>gradient_checkpointing_enable</code> straight to <code>base_model.thinker</code>. Consequently, SFT steps traverse only <code>thinker</code> and its towers, leaving <code>talker</code> and <code>token2wav</code> completely untouched.</li>
-<li><strong>Silent tolerance under ZeRO-2 vs. sharding hook deadlock under ZeRO-3</strong>: Under <strong>DeepSpeed ZeRO-2</strong>, parameters are not sharded across ranks, so unused <code>talker</code> weights merely waste static VRAM without blocking gradient reduction. Under <strong>DeepSpeed ZeRO-3</strong>, initialization installs parameter-sharding and forward/backward <code>all-gather</code> lifecycle hooks on every registered submodule. Because <code>talker</code> is sharded yet permanently bypassed by <code>use_submodel_func</code>, parameter gather counts, mixed-precision checkpoint saves, and cross-rank barriers desynchronize and deadlock while wasting sharded VRAM.</li>
-</ol>
-<pre><code class="language-python"># Verified snippet: ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
-def get_config(self, model_dir: str):
-    self._check_qwen_omni_utils()
-    config = super().get_config(model_dir)
-    enable_audio_output = get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)
-    if enable_audio_output is not None:
-        config.enable_audio_output = enable_audio_output
-    return config
-
-def get_model(self, model_dir: str, config, processor, model_kwargs):
-    ...
-    model = super().get_model(model_dir, config, processor, model_kwargs)
-    _compat_qwen3_omni_mixed_data(model.thinker, processor)
-    base_model = model.model if 'AWQ' in model.__class__.__name__ else model
-    use_submodel_func(base_model, 'thinker')  # Top-level forward routes exclusively to thinker
-    patch_get_input_embeddings(base_model.thinker.visual, 'patch_embed')
-    patch_get_input_embeddings(base_model.thinker.audio_tower, 'conv_out')
-    return model
-</code></pre>
-<p><strong>Workarounds &amp; Weight Re-Assembly</strong>:</p>
-<ul>
-<li><strong>Training Thinker with ZeRO-3 or Megatron-Core</strong>: Always prepend <code>ENABLE_AUDIO_OUTPUT=0</code> so <code>from_pretrained()</code> skips loading <code>talker</code> and <code>token2wav</code> entirely. At inference time, restore speech generation by attaching the trained LoRA adapter to the full base checkpoint containing Talker, or overwrite the Thinker shard inside the full directory with merged weights.</li>
-<li><strong>When end-to-end Talker fine-tuning is genuinely required</strong>: Never enable ZeRO-3 along the <code>use_submodel_func(base_model, 'thinker')</code> path. Use a decoupled two-stage curriculum—train Thinker first, freeze it, then align Talker speech tokens with a dedicated script (see <code>Gander</code>'s Stage 1 / Stage 2 split in Handbook 04).</li>
-</ul>
-<h3 id="sec-2-5">2.5 Three Parallelism Recipes for Qwen3-Omni-30B-A3B MoE (<code>[A-Source Verified]</code>)</h3>
-<p>For sparse MoE omni models like <code>Qwen3-Omni-30B-A3B-Instruct</code> (30.5B Thinker / ~35.3B full bundle, 3.3B active parameters), <code>ms-swift</code> offers a three-tier escalation ladder from Transformers to Megatron-Core, plus Ascend NPU scripts under <code>examples/ascend/train/qwen3_omni/</code>:</p>
-<ul>
-<li><strong>Tier 1 (Transformers + Packing, 2x48 GiB)</strong>: <code>examples/models/qwen3_omni/transformers.sh</code> sets <code>--packing true --attn_impl flash_attn --gradient_checkpointing true</code> for rapid small-scale instruction checks.</li>
-<li><strong>Tier 2 (Transformers + ZeRO-3 + Grouped MM, 2x60 GiB)</strong>: <code>examples/models/qwen3_omni/zero3.sh</code> adds <code>--experts_impl grouped_mm --padding_free true --deepspeed zero3</code>, fusing sparse expert GEMMs into one grouped kernel (always pass <code>ENABLE_AUDIO_OUTPUT=0</code> in production launches).</li>
-<li><strong>Tier 3 (Megatron-Core Expert Parallelism <code>EP=2</code>, 2x50 GiB)</strong>: <code>examples/megatron/multimodal/omni/moe.sh</code> delivers the highest long-sequence throughput:</li>
-</ul>
-<pre><code class="language-bash"># Source path: ms-swift/examples/megatron/multimodal/omni/moe.sh (2 * 50 GiB)
-PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
-ENABLE_AUDIO_OUTPUT=0 \
-NPROC_PER_NODE=2 \
-IMAGE_MAX_TOKEN_NUM=1024 \
-VIDEO_MAX_TOKEN_NUM=128 \
-FPS_MAX_FRAMES=12 \
-CUDA_VISIBLE_DEVICES=0,1 \
-megatron sft \
-    --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
-    --save_safetensors true \
-    --merge_lora false \
-    --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
-              'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
-              'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
-    --load_from_cache_file true \
-    --tuner_type lora \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --sequence_parallel true \
-    --packing true \
-    --freeze_llm false \
-    --freeze_vit true \
-    --freeze_aligner true \
-    --split_dataset_ratio 0.01 \
-    --expert_model_parallel_size 2 \
-    --moe_permute_fusion true \
-    --moe_grouped_gemm true \
-    --moe_shared_expert_overlap true \
-    --moe_aux_loss_coeff 1e-3 \
-    --micro_batch_size 1 \
-    --global_batch_size 4 \
-    --recompute_granularity full \
-    --recompute_method uniform \
-    --recompute_num_layers 1 \
-    --finetune true \
-    --cross_entropy_loss_fusion true \
-    --lr 1e-4 \
-    --lr_warmup_fraction 0.05 \
-    --min_lr 1e-5 \
-    --num_train_epochs 1 \
-    --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct \
-    --eval_steps 100 \
-    --save_steps 100 \
-    --max_length 4096 \
-    --dataloader_num_workers 8 \
-    --dataset_num_proc 8
-</code></pre>
-<p>Four switches govern MoE stability and speed: <code>--moe_permute_fusion true</code> and <code>--moe_grouped_gemm true</code> fuse routing with grouped GEMMs, while <code>--moe_shared_expert_overlap true</code> hides cross-GPU traffic behind compute.</p>
-<p>Add <code>--moe_aux_loss_coeff 1e-3</code> to prevent audio-token expert collapse, and enable <code>--cross_entropy_loss_fusion true</code> to avoid logit memory spikes.</p>
-<h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO &amp; 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>Auditing <code>swift/rl_core/grpo_algorithm.py</code>, <code>swift/rlhf_trainers/grpo_trainer.py</code>, <code>swift/megatron/trainers/grpo_trainer.py</code>, and <code>swift/ray/megatron/grpo_trainer.py</code> confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering <strong>GRPO</strong>, <strong>GSPO</strong>, <strong>DAPO</strong>, <strong>Dr. GRPO</strong>, <strong>SAPO</strong>, <strong>CISPO</strong>, <strong>RLOO</strong>, and <strong>REINFORCE++</strong>.</p>
-<p>Inside <code>swift/rl_core/grpo_algorithm.py</code>, <code>compute_rewards_per_func()</code> dispatches synchronous rule verifiers, async coroutines, or <code>nn.Module</code> reward models across each batch of <code>GRPOSample</code> objects, assembling the <code>[N, n_funcs]</code> matrix for group-relative advantage estimation.</p>
-<h4 id="h4-recipe-a-qwen2-5-omni-7b-multimodal-">Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4x50 GiB, ZeRO-2)</h4>
-<pre><code class="language-bash"># Source path: ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh (4 * 50 GiB)
-MAX_PIXELS=1003520 \
-NPROC_PER_NODE=4 \
-ENABLE_AUDIO_OUTPUT=1 \
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
-swift rlhf \
-    --rlhf_type grpo \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --reward_funcs external_r1v_acc format \
-    --reward_weights 1 0.5 \
-    --tuner_type lora \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --torch_dtype bfloat16 \
-    --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 \
-    --load_from_cache_file true \
-    --external_plugins examples/train/grpo/plugin/plugin.py \
-    --max_completion_length 2048 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --per_device_eval_batch_size 2 \
-    --learning_rate 1e-5 \
-    --gradient_accumulation_steps 1 \
-    --max_length 8192 \
-    --num_generations 8 \
-    --temperature 1.0 \
-    --top_p 0.99 \
-    --top_k 50 \
-    --system 'examples/train/grpo/prompt.txt' \
-    --deepspeed zero2 \
-    --log_completions true \
-    --output_dir output/qwen25_omni_grpo
-</code></pre>
-<h4 id="h4-recipe-b-gspo-dapo-dr-grpo-sapo-cisp">Recipe B: GSPO, DAPO, Dr. GRPO, SAPO &amp; CISPO Policy Switches (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
-<p>To cure MoE routing jitter, zero-variance group collapse, and response-length bias, modern 2025–2026 policy optimizers map to these exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (derivations in Chapter 11 <code>§11.4</code> and Appendix C <code>§21.1</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Algorithm &amp; Reference / Core Algorithmic Fix)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Algorithm &amp; Reference</th>
-<th scope="col" style="text-align: left;">Core Algorithmic Fix</th>
-<th scope="col" style="text-align: left;">Key Flags (<code>ms-swift</code> / <code>verl</code> / <code>TRL</code>)</th>
-<th scope="col" style="text-align: left;">Best Audio / Omni Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>GSPO</strong><br><code>arXiv:2507.18071</code></td>
-<td style="text-align: left;">Sequence-level geometric-mean IS ratio $s_j(\theta)$ + tight asymmetric clip</td>
-<td style="text-align: left;"><code>--importance_sampling_level sequence --epsilon 3e-4 --epsilon_high 4e-4 --beta 0.0 --steps_per_generation 32</code></td>
-<td style="text-align: left;">30B+ MoE long-CoT RL where token-level ratios explode</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>DAPO</strong><br><code>arXiv:2503.14476</code></td>
-<td style="text-align: left;"><strong>Clip-Higher</strong> + <strong>Dynamic Sampling</strong> (drops all-pass/all-fail groups) + <strong>Token-Level Loss</strong> + overlong shaping</td>
-<td style="text-align: left;"><code>verl</code>: <code>algorithm.filter_groups.enable=True</code>, <code>clip_ratio_high=0.28</code>, <code>loss_agg_mode=token-mean</code></td>
-<td style="text-align: left;">Cures GRPO zero-variance collapse and long AV completion bias</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Dr. GRPO</strong><br><code>arXiv:2503.20783</code></td>
-<td style="text-align: left;">Removes length-normalization and group-std division biases from R1-Zero GRPO</td>
-<td style="text-align: left;"><code>TRL</code> <code>GRPOConfig(loss_type="dr_grpo", scale_rewards=False)</code></td>
-<td style="text-align: left;">Mixed short perception and long reasoning audio batches</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>SAPO</strong><br><code>arXiv:2511.20347</code></td>
-<td style="text-align: left;">Replaces hard clipping with temperature-controlled smooth soft gating</td>
-<td style="text-align: left;"><code>ms-swift</code> <code>--loss_type sapo</code> (paired with colocated vLLM <code>sleep_level=1</code>)</td>
-<td style="text-align: left;">Smooth, low-variance policy updates on sparse MoE backbones</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>CISPO</strong><br><code>arXiv:2506.13585</code></td>
-<td style="text-align: left;">Clips IS weights directly instead of objective ratios so rare reflection tokens keep gradients</td>
-<td style="text-align: left;">Custom or <code>verl</code> IS-weight clip hook preserving low-probability tokens</td>
-<td style="text-align: left;">Multi-step acoustic reasoning and complex tool-call recovery</td>
-</tr>
-</tbody>
-</table></div>
-<h4 id="h4-recipe-c-flow-matching-rl-few-step-d">Recipe C: Flow-Matching RL, Few-Step Distillation &amp; 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
-<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 11 <code>§11.4–11.5</code>):</p>
-<ul>
-<li><strong>Continuous Flow-Matching Online RL (<code>Flow-GRPO</code> <code>arXiv:2505.05470</code> / <code>DanceGRPO</code> <code>arXiv:2505.07818</code>)</strong>: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying <code>F5R-TTS</code> <code>arXiv:2504.02407</code>).</li>
-<li><strong>Few-Step Distillation + Metric RL (<code>DMOSpeech</code> <code>arXiv:2410.11097</code> / <code>DMOSpeech 2</code> <code>arXiv:2507.14988</code>)</strong>: Combines <code>DMD2</code> distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.</li>
-<li><strong>Post-RLVR Critique &amp; Rubric Generative-RM Audio RLHF</strong>: <code>Omni-R1</code> (<code>arXiv:2505.09439</code>) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, 32B closed weights; distinct from dual-brain <code>Step-Audio-R1.1</code>) diagnoses the <strong>"Verifiable Reward Trap"</strong> where pure RLVR flattens prosody and empathy, pivoting to <strong>Rubric Generative-RM Audio RLHF</strong> (<code>77.97</code> 8-bench avg, <code>MMSU 98.30</code>, <code>MMAU 77.90</code>, <code>Audio MC 41.15</code>). Companion <strong><code>StepAudio 2.5</code></strong> (<code>arXiv:2605.23463</code>) pairs task-tailored RLHF with verifiable ASR MTP, while <strong><code>Qwen3.5-Omni</code></strong> (<code>arXiv:2604.15804</code>) adds <strong>ARIA</strong> streaming speech alignment.</li>
-</ul>
-<hr />
-<h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> &amp; <code>verl-omni</code> (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>At 30B+ MoE scale, rollout generation often exceeds 70% of wall-clock time. ByteDance's <code>verl-project/verl</code> and <code>verl-project/verl-omni</code> (both Apache-2.0) decouple FSDP/Megatron training from asynchronous <code>vllm-omni</code> rollouts via HybridFlow.</p>
-<h3 id="sec-3-1">3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with <code>verl-omni</code> (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Always export <code>VERL_USE_EXTERNAL_MODULES=verl_omni</code> before launch so the multimodal data collator and <code>vllm_omni</code> rollout backend register properly. The repo ships preset <code>examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh</code>; a minimal general invocation looks like this:</p>
-<pre><code class="language-bash">export VERL_USE_EXTERNAL_MODULES=verl_omni
-
-python3 -m verl_omni.trainer.main_omni \
-  --config-name=omni_trainer \
-  data.train_files=&quot;$HOME/data/avqa_r1/train.parquet&quot; \
-  data.val_files=&quot;$HOME/data/avqa_r1/test.parquet&quot; \
-  actor_rollout_ref.model.path=&quot;Qwen/Qwen3-Omni-30B-A3B-Instruct&quot; \
-  actor_rollout_ref.actor.strategy=fsdp \
-  actor_rollout_ref.actor.ppo_mini_batch_size=16 \
-  actor_rollout_ref.rollout.name=vllm_omni \
-  actor_rollout_ref.rollout.tensor_parallel_size=2 \
-  algorithm.adv_estimator=grpo \
-  algorithm.use_kl_in_reward=False \
-  reward.reward_manager.source=register \
-  reward.reward_manager.name=naive \
-  trainer.total_training_steps=100 \
-  trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
-</code></pre>
-<h3 id="sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>Coarse rule rewards trigger inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Combine verifiable rules, rubric judges, and differentiable rewards (<code>DiffRO</code>) in <code>ms-swift</code> or <code>verl-omni</code>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Family / Primary Verifiable Accuracy Reward)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Task Family</th>
-<th scope="col" style="text-align: left;">Primary Verifiable Accuracy Reward $R_{\mathrm{acc}}$</th>
-<th scope="col" style="text-align: left;">Auxiliary Format / Rubric Generative Judge</th>
-<th scope="col" style="text-align: left;">Anti-Hacking Safeguards</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>ASR / Code-Switched Transcription</strong></td>
-<td style="text-align: left;">$\max(0, 1 - \mathrm{WER}(y, y^*))$ or $\mathbb{I}[\mathrm{WER} \lt  \tau]$</td>
-<td style="text-align: left;">Script-consistency penalty + <code>StepAudio 2.5</code> verifiable MTP check</td>
-<td style="text-align: left;">Freeze one text normalizer so punctuation noise never injects fake gradients</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Sound Event Detection (SED)</strong></td>
-<td style="text-align: left;">Temporal IoU $\mathrm{tIoU}([t_s, t_e], [t_s^*, t_e^*])$</td>
-<td style="text-align: left;">Event-set F1 + strict JSON timestamp schema check</td>
-<td style="text-align: left;">Millisecond boundaries cannot be guessed from text priors, forcing acoustic grounding</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Audio Reasoning &amp; Open Dialogue</strong></td>
-<td style="text-align: left;">Exact MCQ match + <strong>Rubric Generative RM</strong> (prosody/empathy/coherence)</td>
-<td style="text-align: left;"><code>&lt;think&gt;...&lt;/think&gt;&lt;answer&gt;...&lt;/answer&gt;</code> + length penalty</td>
-<td style="text-align: left;">Balances analytical correctness with natural speech, avoiding robotic answers</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Zero-Shot Expressive TTS</strong></td>
-<td style="text-align: left;">Frozen ASR WER + WavLM <code>SIM-o</code> + UTMOS / SER</td>
-<td style="text-align: left;">Non-verbal vocalization <code>NV-CER</code> &amp; duration outlier penalty</td>
-<td style="text-align: left;">Use differentiable <code>DiffRO</code> for discrete tokens; pair continuous flow models with <code>Flow-GRPO</code> or <code>DMOSpeech 2</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Full-Duplex Turn Control (DuplexPO)</strong></td>
-<td style="text-align: left;">Factorized conversational reward <code>FCDR</code> over dynamic critical windows</td>
-<td style="text-align: left;">Decouple "when to speak/yield" from "what to say" reward axes</td>
-<td style="text-align: left;">Prevents degenerate always-silent policies or aggressive interruptive policies</td>
-</tr>
-</tbody>
-</table></div>
-<pre><code class="language-python"># Minimal temporal grounding + format RLVR plugin skeleton (compatible with ms-swift / verl-omni)
-import re
-
-
-def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -&gt; float:
-    ps, pe = min(pred_span), max(pred_span)
-    gs, ge = min(gold_span), max(gold_span)
-    inter = max(0.0, min(pe, ge) - max(ps, gs))
-    union = max(pe, ge) - min(ps, gs)
-    return inter / union if union &gt; 1e-6 else 0.0
-
-
-def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) -&gt; float:
-    fmt_ok = bool(re.fullmatch(r&quot;\s*&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;\s*&quot;, completion, re.S))
-    ans_match = re.search(r&quot;&lt;answer&gt;\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*&lt;/answer&gt;&quot;, completion)
-    tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
-    # Penalize overly long text-proxy traces that dilute acoustic attention
-    think_match = re.search(r&quot;&lt;think&gt;(.*?)&lt;/think&gt;&quot;, completion, re.S)
-    len_pen = 0.1 if (think_match and len(think_match.group(1)) &gt; 1600) else 0.0
-    return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
-</code></pre>
-<hr />
-<h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code> &amp; <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>).</p>
-<p>See <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable recipes.</p>
-<h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe &amp; Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Amphion's <code>Emilia-Pipe</code> (<code>arXiv:2407.05361</code>, <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>) and long-dialogue <code>Emilia2</code> (<code>arXiv:2611.13614</code>, 229k h) standardize 24 kHz cleaning.</p>
-<p>Enforce the license boundary strictly: <code>Emilia</code> (101k h) and <code>Emilia2</code> are <strong>CC-BY-NC-4.0</strong>, whereas isolated <strong><code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>, 114k+ h) is CC-BY-4.0</strong>:</p>
-<pre><code class="language-bash"># Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)
-git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
-cd ~/src/Amphion/preprocessors/Emilia
-# Key config.json gates: sample_rate=24000, min_dur=3.0, max_dur=30.0, dnsmos_ovrl&gt;=3.0
-python main.py \
-  --config_path config.json \
-  --batch_size 16 \
-  --compute_type float16 \
-  --whisper_arch medium \
-  --threads 8
-
-# Recipe 2: Load ONLY CC-BY-4.0 Emilia-YODAS for commercial runs (exclude NC Emilia split)
-python3 -c '
-from datasets import load_dataset
-ds = load_dataset(
-    &quot;amphion/Emilia-Dataset&quot;,
-    data_files={&quot;train&quot;: &quot;Emilia-YODAS/EN/*.tar&quot;},  # Strictly pin CC-BY-4.0 subfolder
-    streaming=True,
-)
-print(next(iter(ds[&quot;train&quot;])).keys())
-'
-</code></pre>
-<h3 id="sec-4-2">4.2 <code>Lhotse</code> Dynamic Duration Bucketing, <code>WebDataset</code> Shards &amp; <code>varlen</code> Packing (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Production audio and omni data loaders combine three cooperating layers:</p>
-<ul>
-<li><strong>Sequential sharded storage (<code>WebDataset</code> / <code>Lhotse Shar</code>)</strong>: Packs millions of short clips, transcripts, and speaker metadata into contiguous 256 MiB–1 GiB <code>.tar</code> shards streamed sequentially from S3/GCS/OSS or local NVMe, eliminating random seek overhead.</li>
-<li><strong>Duration-aware dynamic bucketing (<code>Lhotse</code> <code>DynamicCutSampler</code>)</strong>: Groups similar durations and bounds each batch by total seconds (<code>max_duration</code>, e.g., 180–300 s) instead of fixed <code>batch_size</code>, driving padding below 5% with stateful resumable distributed sharding for preemptible GPUs.</li>
-<li><strong>Padding-free sequence packing (FlashAttention-2 <code>varlen</code> / <code>cu_seqlens</code>)</strong>: During Stage 2 long-context multimodal pre-training (8k–32k tokens), concatenates independent audio+text samples end-to-end with cumulative lengths <code>cu_seqlens</code> to enforce block-diagonal causal masks with zero cross-sample leakage or pad compute.</li>
-</ul>
-<pre><code class="language-python"># Isolated minimal recipe: Lhotse Shar + DynamicCutSampler + FlashAttention varlen boundaries
-from lhotse import CutSet
-from lhotse.dataset.sampling import DynamicCutSampler
-import numpy as np
-
-
-def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_hz: float = 12.5):
-    cuts = CutSet.from_shar(in_dir=shar_dir, shuffle_shards=True)
-    sampler = DynamicCutSampler(
-        cuts,
-        max_duration=max_duration,
-        shuffle=True,
-        drop_last=True,
-    )
-    first_batch = next(iter(sampler))
-    # Pack variable-length audio streams into 1D unpadded layout with cu_seqlens for FlashAttention varlen
-    seq_lens = [max(1, int(round(c.duration * token_hz))) for c in first_batch]
-    cu_seqlens = np.zeros(len(seq_lens) + 1, dtype=np.int32)
-    cu_seqlens[1:] = np.cumsum(seq_lens)
-    max_seqlen = int(max(seq_lens))
-    return len(first_batch), cu_seqlens, max_seqlen
-</code></pre>
-<hr />
-<h2 id="sec-5">5. Open-Source Speech &amp; Omni Training Frameworks Comparison (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Beyond <code>ms-swift</code> and <code>verl-omni</code>, open-source training spans full-stack speech suites (<code>ESPnet</code>, <code>WeNet</code>, <code>NeMo</code>), lightweight fine-tuning and codec stacks (<code>SLAM-LLM</code>, <code>Amphion</code>, <code>LLaMA-Factory</code>, <code>Unsloth</code>), and general post-training engines (<strong><code>TRL</code></strong>, <strong><code>OpenRLHF</code></strong>). Nine major frameworks are compared below against <code>SOURCES.lock.json</code> Cat 4:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Framework &amp; Official Repo / Core Scope &amp; Representative Models)"><table>
+<h3 id="sec-5-2">5.2 Nine Open-Source Speech &amp; Omni Training Frameworks Comparison (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Beyond <code>ms-swift</code> and <code>verl-omni</code>, open-source training spans full-stack speech suites (<code>ESPnet</code>, <code>WeNet</code>, <code>NeMo</code>), lightweight fine-tuning and codec stacks (<code>SLAM-LLM</code>, <code>Amphion</code>, <code>LLaMA-Factory</code>, <code>Unsloth</code>), and general post-training engines (<strong><code>TRL</code></strong>, <strong><code>OpenRLHF</code></strong>). Nine major frameworks are audited below against <code>SOURCES.lock.json</code> Cat 4 (verified <code>2026-12-08</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Framework &amp; Official Repo / Core Scope &amp; Representative Models)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Framework &amp; Official Repo</th>
@@ -1032,7 +1280,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/unslothai/unsloth">unslothai/unsloth</a></strong></td>
 <td style="text-align: left;">Single-GPU memory-optimized LoRA/QLoRA/GRPO (Whisper, Orpheus/CSM TTS, Gemma 3n/4)</td>
-<td style="text-align: left;">Custom Triton kernels delivering up to 2x speedup and 70% VRAM reduction</td>
+<td style="text-align: left;">Custom Triton kernels delivering up to 2× speedup and 70% VRAM reduction</td>
 <td style="text-align: left;"><strong>Split license</strong>: core <code>unsloth/*</code> is Apache-2.0, while <strong>Studio UI &amp; CLI are AGPL-3.0</strong></td>
 <td style="text-align: left;">Single-GPU fine-tuning of discrete-token TTS and compact multimodal models; keep Studio UI out of proprietary stacks</td>
 </tr>
@@ -1064,11 +1312,9 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --n_samples_per_prompt 8 --colocate_all_models --vllm_enable_sleep \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
-<hr />
-<h2 id="sec-6">6. Anti-Forgetting Config Diffs &amp; Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> and Chapter 11 <code>§11.1–11.2</code>. This section provides directly actionable CLI config diffs and a multi-GPU diagnostic matrix.</p>
-<h3 id="sec-6-1">6.1 Concrete Config Diffs for Anti-Forgetting &amp; Post-RLVR Alignment</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Engineering Goal / Mechanism &amp; Reference)"><table>
+<h3 id="sec-5-3">5.3 Anti-Forgetting Config Diffs &amp; Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> and Chapter 11 <code>§11.1–11.2</code>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Engineering Goal / Mechanism &amp; Reference)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Engineering Goal</th>
@@ -1090,7 +1336,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <tr>
 <td style="text-align: left;"><strong>Recover reasoning after short-task SFT</strong></td>
 <td style="text-align: left;">Activation Tuning (<code>2310.13289</code>)</td>
-<td style="text-align: left;">Lower inference LoRA scaling <code>lora_alpha / lora_rank</code> to 0.5x to sample long replies, then fine-tune ~12 low-LR steps</td>
+<td style="text-align: left;">Lower inference LoRA scaling <code>lora_alpha / lora_rank</code> to 0.5× to sample long replies, then fine-tune ~12 low-LR steps</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Shield semantics from speech gradients</strong></td>
@@ -1104,8 +1350,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-6-2">6.2 Multi-GPU Audio &amp; Omni Training Troubleshooting Matrix</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symptom / Most Likely Root Cause)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Symptom / Most Likely Root Cause)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Symptom</th>
@@ -1125,7 +1370,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <td style="text-align: left;"><strong>Model import throws <code>transformers</code> attr errors</strong></td>
 <td style="text-align: left;"><code>Qwen2-Audio</code> (<code>4.48.*</code>) mixed into a <code>Qwen3-ASR</code>/<code>Qwen3-Omni</code> (<code>&gt;=4.50</code>) venv</td>
 <td style="text-align: left;">Run <code>python -c "import transformers; print(transformers.__version__)"</code></td>
-<td style="text-align: left;">Split Env A (<code>&gt;=4.50</code>) and Env A-Legacy (<code>4.48.*</code>) via <code>uv venv</code> per §1</td>
+<td style="text-align: left;">Split Env A (<code>&gt;=4.50</code>) and Env A-Legacy (<code>4.48.*</code>) via <code>uv venv</code> per §1.2</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sporadic OOMs with sharp step-to-step VRAM spikes</strong></td>
@@ -1178,7 +1423,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
     </footer>
   </main>
 </div>
@@ -1189,7 +1434,9 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1330,7 +1577,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1342,7 +1589,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1361,7 +1608,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1372,6 +1619,139 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1393,6 +1773,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1404,24 +1785,52 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1431,6 +1840,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1438,21 +1848,25 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1481,7 +1895,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1529,17 +1943,43 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1572,13 +2012,28 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1783,6 +2238,10 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate all 143 English figures into figures_en/ non-destructively.
+"""Generate all 158 English figures into figures_en/ non-destructively.
 
-Runs all 6 deterministic Chinese figure scripts in-process while:
+Runs all 7 deterministic Chinese figure scripts in-process while:
 1. Redirecting all figure output paths from figures/ -> figures_en/ and all
    report writes to an isolated temporary directory (zero edits to figures/ or reports/).
 2. Translating every matplotlib Text artist, legend label, and tick label via
@@ -80,6 +80,7 @@ FIGURE_SCRIPTS = (
     "scripts/concept_part2.py",
     "scripts/concept_part3.py",
     "scripts/concept_part4.py",
+    "scripts/concept_part5.py",
 )
 
 TRANSLATIONS_PATH = ROOT / "scripts" / "figure_en_translations.json"
@@ -627,10 +628,12 @@ def _check_xtick_overlaps(fig: plt.Figure, renderer) -> list[tuple[plt.Axes, mte
 
 
 def _is_short_math_axis_label(text: str) -> bool:
-    """Return True for short pure-math/axis labels (e.g., '$+X$', '$\\mathbf{R}\\mathbf{u}$') exempt from box shrink."""
+    """Return True for short pure-math/axis labels (e.g., '$+X$', '$\\mathbf{R}\\mathbf{u}$', 'Q', 'T') exempt from box shrink."""
     s = text.strip()
     if not s or "\n" in s:
         return False
+    if len(s) == 1 and s.isascii() and s.isalpha():
+        return True
     if s.startswith("$") and s.endswith("$") and s.count("$") == 2:
         vis = _strip_latex_for_width(s).strip()
         if 0 < len(vis) <= 6 and " " not in vis:
@@ -738,8 +741,11 @@ class _MatplotlibLogCapture(logging.Handler):
         super().__init__(level=logging.WARNING)
         self._current_fig_ref = current_fig_ref
         self._records = records
+        self.paused = False
 
     def emit(self, record: logging.LogRecord) -> None:
+        if self.paused:
+            return
         msg = record.getMessage()
         fig_name = self._current_fig_ref[0] or "<init>"
         self._records.append((fig_name, record.name, msg))
@@ -757,6 +763,7 @@ def generate_all(
     translator = Translator(TRANSLATIONS_PATH)
 
     from codes.chapters.ch00 import io_contracts
+    from scripts import quant_style
 
     orig_savefig = plt.Figure.savefig
     orig_rc_update = plt.rcParams.update
@@ -764,6 +771,7 @@ def generate_all(
     orig_pil_save = Image.Image.save
     orig_write_text = Path.write_text
     orig_write_json_report = io_contracts.write_json_report
+    orig_audit_typography = quant_style.audit_figure_typography
 
     current_script = ""
     current_fig_ref = [""]
@@ -1054,12 +1062,25 @@ def generate_all(
                 return dst
             return orig_write_json_report(path, payload)
 
+        def hook_audit_typography(*args, **kwargs):
+            # audit_figure_typography draws the figure BEFORE hook_savefig translates CJK -> EN;
+            # silence pre-translation missing-CJK-glyph warnings/logs from English fonts while
+            # keeping post-translation strict glyph checking in hook_savefig fully active.
+            log_handler.paused = True
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    return orig_audit_typography(*args, **kwargs)
+            finally:
+                log_handler.paused = False
+
         plt.rcParams.update = hook_rc_update
         plt.Figure.savefig = hook_savefig
         Image.open = hook_open
         Image.Image.save = hook_pil_save
         Path.write_text = hook_write_text
         io_contracts.write_json_report = hook_write_json_report
+        quant_style.audit_figure_typography = hook_audit_typography
 
         try:
             targets = only_scripts or list(FIGURE_SCRIPTS)
@@ -1080,6 +1101,7 @@ def generate_all(
             Image.Image.save = orig_pil_save
             Path.write_text = orig_write_text
             io_contracts.write_json_report = orig_write_json_report
+            quant_style.audit_figure_typography = orig_audit_typography
 
     unique_gen = sorted(set(generated))
     if extract_missing is not None:

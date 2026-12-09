@@ -4,7 +4,7 @@
 - Round 2: README offline MathJax accuracy, Course Home SVG U+2225 removal & concise Panel 2 formula,
   and Lab 04 `#latencyLegend` + initial ready-state log text.
 - Round 3: `00a_quickstart.md` byte-identical executable `first_omni_lab.py` (exact Q=1..8 SNR & TTFA),
-  25 ZH / 25 EN chapter structural parity (331 anchors, exact equation tags, 0 collapsed blockquote lists,
+  25 ZH / 25 EN chapter structural parity (339 anchors, exact equation tags, 0 collapsed blockquote lists,
   0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 of 21 denylisted arXiv IDs,
   0 of 6 retired acronyms), `E20-10` fault attribution + L1 precedence, Ch. 12 `arXiv:2609.26823` Geng et al.,
   Ch. 09 ZH `E09-11` threshold `0.86`, and Ch. 17 EN `E17-10/11` explicit meter-to-cm conversions.
@@ -113,12 +113,20 @@ class TestRound1Regressions(unittest.TestCase):
         m = re.search(r"def make_fig138_concept_four_domain_shift_axes.*?(?=\ndef |\Z)", script_text, re.S)
         self.assertIsNotNone(m)
         fn_src = m.group(0)
-        self.assertIn("五条「温室假设」", fn_src)
+        self.assertTrue(
+            "五条「温室假设」" in fn_src or "五条「温室预设」" in fn_src,
+            "fig138 must state five greenhouse assumptions/presets, not four",
+        )
         self.assertNotIn("四条「温室假设」", fn_src)
-        box_m = re.search(r"五条「温室假设」.*?fc=TINTS", fn_src, re.S)
+        box_m = re.search(r"五条「温室[假预]设」.*?fc=TINTS", fn_src, re.S)
         self.assertIsNotNone(box_m)
-        bullets = re.findall(r"•\s*[^\\\"\n]+", box_m.group(0))
-        self.assertEqual(len(bullets), 5, f"Expected 5 greenhouse assumptions in fig138, got {bullets}")
+        items = re.findall(r"•\s*[^\\\"\n]+", box_m.group(0))
+        if not items:
+            # Wave B compact hub lists all 5 greenhouse assumptions separated by `·`
+            line_m = re.search(r"五条「温室[假预]设」\\n\"\s*\n\s*\"([^\"]+)\"", box_m.group(0))
+            self.assertIsNotNone(line_m, f"Expected 5-item assumption line in fig138 hub: {box_m.group(0)!r}")
+            items = [part.strip() for part in line_m.group(1).split("·") if part.strip()]
+        self.assertEqual(len(items), 5, f"Expected 5 greenhouse assumptions in fig138, got {items}")
 
     def test_figure_en_translations_zero_cjk_arrows_and_order_projector(self) -> None:
         trans = strict_json_loads((ROOT / "scripts" / "figure_en_translations.json").read_bytes())
@@ -266,8 +274,8 @@ class TestRound3Regressions(unittest.TestCase):
             en_text = en_path.read_text(encoding="utf-8")
 
             # 1. Exact <a id="eXX-YY"></a> parity
-            z_ex = re.findall(r'<a id="(e\d{2}-\d{2})"></a>', zh_text)
-            e_ex = re.findall(r'<a id="(e\d{2}-\d{2})"></a>', en_text)
+            z_ex = re.findall(r'<a id="(e\d{2}[a-z]?-\d{2})"></a>', zh_text)
+            e_ex = re.findall(r'<a id="(e\d{2}[a-z]?-\d{2})"></a>', en_text)
             self.assertEqual(z_ex, e_ex, f"Exercise anchor mismatch in {zh_path.name}")
             total_ex_zh += len(z_ex)
             total_ex_en += len(e_ex)
@@ -326,8 +334,8 @@ class TestRound3Regressions(unittest.TestCase):
                 self.assertIsNone(deny_arxiv_re.search(masked), f"Denylisted arXiv ID in {rel}")
                 self.assertIsNone(retired_re.search(masked), f"Retired acronym in {rel}")
 
-        self.assertEqual(total_ex_zh, 331)
-        self.assertEqual(total_ex_en, 331)
+        self.assertEqual(total_ex_zh, 339)
+        self.assertEqual(total_ex_en, 339)
         self.assertEqual(total_tag_zh, 559)
         self.assertEqual(total_tag_en, 559)
 

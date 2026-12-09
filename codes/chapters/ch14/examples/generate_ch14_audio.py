@@ -4,6 +4,7 @@
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch14.examples.generate_ch14_audio
     .venv/bin/python -m codes.chapters.ch14.examples.generate_ch14_audio --check
+    .venv/bin/python -m codes.chapters.ch14.examples.generate_ch14_audio --guide
 """
 from __future__ import annotations
 
@@ -477,6 +478,33 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for every Chapter 14 stereo/binaural audio group."""
+    return "\n".join(
+        [
+            "=== Chapter 14 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
+            "",
+            "[Group A: SE-ASR OPD Mismatch, Observation Adding & Generative Clean Reconstruction]",
+            "  Files: ch14_01_noisy_reverb_input.wav -> ch14_02_aggressive_se_musical_noise.wav -> ch14_03_observation_adding_balanced.wav -> ch14_04_generative_clean_recon.wav",
+            "  1. Play ch14_01 through ch14_04 in order on headphones without changing volume, comparing both the background room ambience and the crispness of the six vowel syllables across 0.18-3.04 s.",
+            "  2. Notice how ch14_02 strips steady noise yet introduces warbling 'musical-noise' chirps and punched spectral holes, whereas ch14_03 (Observation Adding, alpha=0.60) smoothly masks those nonlinear artifacts and lifts SAR by >4 dB.",
+            "  3. Compare ch14_03 against ch14_04 (dry on-manifold generative reconstruction) to hear why generative SE delivers zero spectral holes even though intrusive metrics alone cannot distinguish on-manifold clarity from hallucination risk.",
+            "",
+            "[Group B: Binaural AmbiX FOA Spatial Localization vs. Mono-Downmix Collapse (HEADPHONES REQUIRED)]",
+            "  Files: ch14_05_binaural_left_45deg_foa.wav -> ch14_06_binaural_right_45deg_foa.wav -> ch14_07_mono_downmix_spatial_collapse.wav",
+            "  1. Put on stereo headphones and alternate ch14_05 (+45 deg Left), ch14_06 (-45 deg Right), and ch14_07 (mono W_FOA collapse) at a comfortable level.",
+            "  2. In ch14_05 the bright formant phrase locks firmly to the left (+3.17 dB ILD, +0.38 ms ITD) and mirrors cleanly to the right in ch14_06 (-3.17 dB ILD), while ch14_07 collapses instantly into a dead-center point inside the head (0.00 dB ILD, 0.00 ms ITD).",
+            "  3. Zeroing the (Y, Z, X) dipole channels destroys directional Fisher information completely, proving why Spatial-Omni front-ends must preserve phase-coherent 4-channel FOA rather than feeding a mono downmix.",
+            "",
+            "[Group C: Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall (12 ms vs. 2 ms A/B in One Clip)]",
+            "  Files: ch14_08_hearing_aid_comb_12ms_vs_2ms.wav",
+            "  1. Listen continuously to ch14_08 from start to finish, contrasting the first three syllables [0.10-1.42 s] (12 ms processed delay) directly against the identical repeat [1.78-3.10 s] (2 ms processed delay).",
+            "  2. The first half sounds unmistakably hollow, metallic, and 'inside a tin pipe' due to 44 dense destructive comb notches across 300-4000 Hz, whereas the second half snaps open into crisp, natural timbre with only 7 broad ripples.",
+            "  3. This audible threshold demonstrates why open-fit hearables enforce a hard <5 ms acoustic latency wall and cannot insert standard 20-80 ms neural audio codecs directly into the ear-canal forward path.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -484,8 +512,17 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Verify existing stereo/binaural WAVs and MANIFEST.json match exactly",
     )
+    parser.add_argument(
+        "--guide",
+        action="store_true",
+        help="Print concise 3-sentence blind-listening instructions for all 3 audio groups",
+    )
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

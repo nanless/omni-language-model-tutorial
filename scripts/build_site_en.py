@@ -21,7 +21,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.build_markdown_helpers import (
-    render_markdown,
     validate_url_schemes,
 )
 from scripts.build_site import (
@@ -32,11 +31,13 @@ from scripts.build_site import (
     anchor_numbered_equations,
     assign_heading_ids,
     enhance_body_html,
+    enhance_details,
     enhance_tables,
     inject_audio_players,
     link_equation_references,
     link_figure_references,
     load_course_home,
+    render_markdown,
     wrap_and_anchor_figures,
 )
 from scripts.manifest_utils import (
@@ -65,7 +66,7 @@ HB_TITLE_EN = {
     "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
-    "hb05": "HB-05 · 331 Zero-GPU Exercises, Audio Suites & 6 Browser Labs",
+    "hb05": "HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
     "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 247-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
@@ -123,7 +124,11 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
                 return f'{attr}={quote_ch}../../{base[len("../../../../"):]}?lang=en{frag_part}{quote_ch}'
             if base.startswith("../../../../"):
                 return f'{attr}={quote_ch}../../{base[len("../../../../"):]}{frag_part}{quote_ch}'
-            if base.startswith("../") and not base.startswith("../../"):
+            if base.startswith("../../../"):
+                return f'{attr}={quote_ch}../../codes/{base[len("../../../"):]}{frag_part}{quote_ch}'
+            if base.startswith("../../"):
+                return f'{attr}={quote_ch}../../codes/chapters/{base[len("../../"):]}{frag_part}{quote_ch}'
+            if base.startswith("../"):
                 return f'{attr}={quote_ch}../../codes/chapters/ch00/{base[len("../"):]}{frag_part}{quote_ch}'
         return match.group(0)
 
@@ -261,6 +266,7 @@ window.MathJax = {{
     pageReady: function () {{
       return MathJax.startup.defaultPageReady().then(function () {{
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       }});
     }}
   }}

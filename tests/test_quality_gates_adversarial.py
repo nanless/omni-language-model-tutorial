@@ -1,8 +1,8 @@
 """Adversarial quality-gate regression tests (positive invariants + negative mutation tests).
 
 Covers:
-1. `scripts/portable_figure_report_checks.py` positive baseline (143 ZH, 143 EN, 88 reports,
-   37 oracles, 581 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+1. `scripts/portable_figure_report_checks.py` positive baseline (158 ZH, 158 EN, 91 reports,
+   41 oracles, 600 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -68,16 +68,44 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(summary["errors"], [])
 
         verified = summary["verified"]
-        self.assertEqual(verified["zh_figures"], 143)
-        self.assertEqual(verified["zh_quant_figures"], 88)
-        self.assertEqual(verified["zh_concept_figures"], 55)
-        self.assertEqual(verified["en_figures"], 143)
-        self.assertEqual(verified["en_quant_figures"], 88)
-        self.assertEqual(verified["en_concept_figures"], 55)
-        self.assertEqual(verified["reports"], 88)
-        self.assertEqual(verified["report_oracles"], 37)
-        self.assertEqual(verified["numeric_schema_paths"], 581)
-        self.assertGreaterEqual(verified["live_digests_checked"], 1500)
+        self.assertEqual(verified["zh_figures"], 158)
+        self.assertEqual(verified["zh_quant_figures"], 91)
+        self.assertEqual(verified["zh_concept_figures"], 67)
+        self.assertEqual(verified["en_figures"], 158)
+        self.assertEqual(verified["en_quant_figures"], 91)
+        self.assertEqual(verified["en_concept_figures"], 67)
+        self.assertEqual(verified["reports"], 91)
+        self.assertEqual(verified["report_oracles"], 41)
+        self.assertEqual(verified["numeric_schema_paths"], 600)
+        self.assertGreaterEqual(verified["live_digests_checked"], 2000)
+
+    def test_negative_rejects_corrupted_split_fig_and_fig43_oracles(self) -> None:
+        cases: tuple[tuple[int | str, str, object, str], ...] = (
+            (43, "xcorr_peak_drift_ms", -10.0, r"fig43/xcorr_peak_drift_ms"),
+            (43, "itu_bt1359_window_ms", [-100.0, 45.0], r"fig43/itu_bt1359_window_ms"),
+            ("57b", "diffro_speedup_vs_waveform_rl_x", 2.0, r"fig57b/diffro_speedup_vs_waveform_rl_x"),
+            ("80b", "lal_margin_gain", 0.5, r"fig80b/lal_margin_gain"),
+            ("82b", "dcase_shift_drop", 0.05, r"fig82b/dcase_shift_drop"),
+        )
+        for fig_id, metric_key, bad_value, err_pattern in cases:
+            with self.subTest(fig_id=fig_id, metric_key=metric_key):
+                contract = pfrc.CONTRACTS_BY_NUMBER[fig_id]
+                assert contract.report_path is not None
+                report = strict_json_loads((ROOT / contract.report_path).read_bytes())
+                pfrc.validate_single_report(fig_id, copy.deepcopy(report), root=ROOT)
+
+                mutated = copy.deepcopy(report)
+                mutated["metrics"][metric_key] = bad_value
+                with self.assertRaisesRegex(ValueError, err_pattern):
+                    pfrc.validate_single_report(fig_id, mutated, root=ROOT)
+
+        # Also verify string-ID top-level error formatting does not crash on non-int number
+        contract_57b = pfrc.CONTRACTS_BY_NUMBER["57b"]
+        assert contract_57b.report_path is not None
+        bad_schema_57b = strict_json_loads((ROOT / contract_57b.report_path).read_bytes())
+        bad_schema_57b["metrics"]["unexpected_extra_metric"] = 1.0
+        with self.assertRaisesRegex(ValueError, r"fig57b numeric schema differs"):
+            pfrc.validate_single_report("57b", bad_schema_57b, root=ROOT)
 
     def test_negative_rejects_stale_fig56_4p46_value(self) -> None:
         contract = pfrc.CONTRACTS_BY_NUMBER[56]
@@ -136,22 +164,24 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
                 pfrc.verify_png_provenance(bad_rep_sha, contract, is_en=False, root=ROOT)
 
     def test_negative_rejects_non_palette_rgba_concept_png(self) -> None:
-        contract = pfrc.CONTRACTS_BY_NUMBER[88]
-        self.assertEqual(contract.kind, "concept")
-        src_png = ROOT / "figures" / contract.filename
+        for fig_num in (88, 143):
+            with self.subTest(fig_num=fig_num):
+                contract = pfrc.CONTRACTS_BY_NUMBER[fig_num]
+                self.assertEqual(contract.kind, "concept")
+                src_png = ROOT / "figures" / contract.filename
 
-        with tempfile.TemporaryDirectory(prefix="omni-concept-neg-") as tmp:
-            tmp_dir = Path(tmp)
-            # Control: palette-P copy passes
-            good_p = tmp_dir / "good_p.png"
-            _copy_png_with_text(src_png, good_p)
-            pfrc.verify_png_provenance(good_p, contract, is_en=False, root=ROOT)
+                with tempfile.TemporaryDirectory(prefix="omni-concept-neg-") as tmp:
+                    tmp_dir = Path(tmp)
+                    # Control: palette-P copy passes
+                    good_p = tmp_dir / "good_p.png"
+                    _copy_png_with_text(src_png, good_p)
+                    pfrc.verify_png_provenance(good_p, contract, is_en=False, root=ROOT)
 
-            # Mutated RGBA concept PNG with intact provenance MUST be rejected
-            bad_rgba = tmp_dir / "bad_rgba.png"
-            _copy_png_with_text(src_png, bad_rgba, convert_mode="RGBA")
-            with self.assertRaisesRegex(ValueError, r"mode='P'|RGBA"):
-                pfrc.verify_png_provenance(bad_rgba, contract, is_en=False, root=ROOT)
+                    # Mutated RGBA concept PNG with intact provenance MUST be rejected
+                    bad_rgba = tmp_dir / "bad_rgba.png"
+                    _copy_png_with_text(src_png, bad_rgba, convert_mode="RGBA")
+                    with self.assertRaisesRegex(ValueError, r"mode='P'|RGBA"):
+                        pfrc.verify_png_provenance(bad_rgba, contract, is_en=False, root=ROOT)
 
     def test_negative_rejects_cjk_leakage_into_en_png_text_metadata(self) -> None:
         # Build a miniature isolated temp_root where all digests match so the ONLY failure

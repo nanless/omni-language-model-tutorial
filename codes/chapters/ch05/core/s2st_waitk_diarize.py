@@ -1,6 +1,11 @@
-"""Chapter 5 pure-NumPy core for simultaneous speech translation (Wait-k, AL/LAAL,
-EMMA monotonic attention) and speaker intelligence (cosine SV, AAM-Softmax,
-EER/minDCF, PIT permutation-invariant loss, DER, SOT, cpWER & tcpWER).
+"""Chapter 5 pure-NumPy core for simultaneous speech translation & speaker intelligence.
+
+Textbook Anchors:
+- Ch 05 §5.3.2, Eq. (5-16)–(5-17): Wait-k policy schedule and AL_hyp / AL_ref / LAAL [Exact Algorithm]
+- Ch 05 §5.3.3, Eq. (5-18): Singularity-free EMMA monotonic expected attention [Exact Algorithm]
+- Ch 05 §5.4.1, Eq. (5-19)–(5-20): Cosine SV, AAM-Softmax (ArcFace) & EER/minDCF [Exact Algorithm]
+- Ch 05 §5.4.2, Eq. (5-21): Exact factorial PIT BCE loss & 3-term diarization DER [Exact Algorithm]
+- Ch 05 §5.4.3, Eq. (5-22)–(5-23): SOT chronological serialization, cpWER & tcpWER [Exact Algorithm]
 """
 from __future__ import annotations
 
@@ -22,8 +27,9 @@ def wait_k_read_write_schedule(
     *,
     chunk_ms: float = 320.0,
 ) -> dict:
-    """Deterministic Wait-k READ/WRITE policy schedule (Ma et al., STACL).
+    """[Exact Algorithm] Deterministic Wait-k READ/WRITE policy schedule (Ma et al., STACL).
 
+    Textbook anchor: Ch 05 §5.3.2, Eq. (5-16) (E05-12).
     Target token t in {1, ..., tgt_len} attends to source prefix g(t) = min(t + k - 1, src_len).
     """
     if src_len < 1 or tgt_len < 1 or k < 1:
@@ -56,15 +62,16 @@ def compute_al_laal(
     src_len: float,
     ref_len: int | None = None,
 ) -> dict[str, float | int]:
-    """Compute exact AL_hyp, AL_ref, and Length-Adaptive Average Lagging (LAAL).
+    """[Exact Algorithm] Compute exact AL_hyp, AL_ref, and Length-Adaptive Average Lagging (LAAL).
 
+    Textbook anchor: Ch 05 §5.3.2, Eq. (5-17) (E05-13).
     References:
-    - Ma et al. (2019, STACL): gamma_hyp = |y| / |X| (vulnerable to under-generation).
-    - SimulEval (2020): gamma_ref = |y*| / |X| (vulnerable to over-generation).
+    - Ma et al. (2019, STACL): gamma_hyp = |y| / |X| (vulnerable to under-generation -> AL_hyp < 0).
+    - SimulEval (2020): gamma_ref = |y*| / |X| (vulnerable to over-generation -> AL_ref < 0).
     - Papi et al. (2022, arXiv:2206.05807): LAAL uses gamma* = max(|y|, |y*|) / |X|,
       eliminating negative-lag loopholes under both under- and over-generation.
     """
-    d = np.asarray(delays, dtype=np.float64)
+    d = np.asarray(delays, dtype=np.float64)  # (|y|,) per-token emission delays d(t)
     if d.ndim != 1 or d.size < 1:
         raise ValueError("delays must be a non-empty 1D sequence")
     if src_len <= 0.0:
@@ -102,20 +109,21 @@ def compute_al_laal(
 
 
 def emma_monotonic_expected_alpha(p_stop: np.ndarray) -> dict[str, np.ndarray | float]:
-    """Singularity-free MMA / EMMA expected monotonic attention distribution.
+    """[Exact Algorithm] Singularity-free MMA / EMMA expected monotonic attention distribution.
 
+    Textbook anchor: Ch 05 §5.3.3, Eq. (5-18) (E05-14).
     Given Bernoulli write probabilities p_{i,j} in [0, 1] of shape (I, J),
-    defines q_{i,j} = alpha_{i,j} / p_{i,j} to avoid 0/0 division:
+    defines q_{i,j} = alpha_{i,j} / p_{i,j} to avoid 0/0 division when p_{i,j} == 0:
         q_{i,0} = alpha_{i-1,0}  (with alpha_{0,0} = 1 for i=0 init),
         q_{i,j} = (1 - p_{i,j-1}) * q_{i,j-1} + alpha_{i-1,j},
         alpha_{i,j} = p_{i,j} * q_{i,j}.
     """
-    p = np.asarray(p_stop, dtype=np.float64)
+    p = np.asarray(p_stop, dtype=np.float64)  # (I, J) stepwise write probabilities
     if p.ndim != 2 or np.any(p < 0.0) or np.any(p > 1.0):
         raise ValueError("p_stop must be a 2D array with entries in [0, 1]")
     n_tgt, n_src = p.shape
-    alpha = np.zeros((n_tgt, n_src), dtype=np.float64)
-    prev_alpha = np.zeros(n_src, dtype=np.float64)
+    alpha = np.zeros((n_tgt, n_src), dtype=np.float64)  # (I, J) expected attention weights
+    prev_alpha = np.zeros(n_src, dtype=np.float64)      # (J,) previous target step alpha_{i-1}
     prev_alpha[0] = 1.0
 
     for i in range(n_tgt):
@@ -141,7 +149,7 @@ def emma_monotonic_expected_alpha(p_stop: np.ndarray) -> dict[str, np.ndarray | 
 # ---------------------------------------------------------------------------
 
 def cosine_similarity(e1: np.ndarray, e2: np.ndarray) -> float:
-    """Cosine similarity s(e1, e2) = (e1^T e2) / (||e1|| ||e2||)."""
+    """[Exact Algorithm] Cosine similarity s(e1, e2) = (e1^T e2) / (||e1|| ||e2||) (Ch 05 §5.4.1)."""
     a = np.asarray(e1, dtype=np.float64).ravel()
     b = np.asarray(e2, dtype=np.float64).ravel()
     if a.shape != b.shape or a.size == 0:
@@ -161,15 +169,16 @@ def aam_softmax_loss(
     scale: float = 30.0,
     margin: float = 0.2,
 ) -> dict[str, float | np.ndarray]:
-    """Additive Angular Margin Softmax (ArcFace / AAM-Softmax, Deng et al. 1801.07698).
+    """[Exact Algorithm] Additive Angular Margin Softmax (ArcFace / AAM-Softmax, Deng et al. 1801.07698).
 
+    Textbook anchor: Ch 05 §5.4.1, Eq. (5-19) (E05-15).
     embeddings: (N, D), weights: (C, D), labels: (N,) in [0, C-1].
     Replaces target logit s * cos(theta_y) with s * cos(theta_y + m).
     At margin=0.0, degenerates identically to scaled cosine Softmax.
     """
-    e = np.asarray(embeddings, dtype=np.float64)
-    w = np.asarray(weights, dtype=np.float64)
-    y = np.asarray(labels, dtype=int)
+    e = np.asarray(embeddings, dtype=np.float64)  # (N, D)
+    w = np.asarray(weights, dtype=np.float64)     # (C, D)
+    y = np.asarray(labels, dtype=int)             # (N,)
     if e.ndim != 2 or w.ndim != 2 or e.shape[1] != w.shape[1]:
         raise ValueError("embeddings (N, D) and weights (C, D) must share width D")
     if y.shape != (e.shape[0],) or np.any(y < 0) or np.any(y >= w.shape[0]):
@@ -177,9 +186,10 @@ def aam_softmax_loss(
     if scale <= 0.0 or not math.isfinite(scale) or margin < 0.0 or not math.isfinite(margin) or margin >= math.pi:
         raise ValueError("require finite scale > 0 and 0 <= margin < pi")
 
-    e_norm = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
-    w_norm = w / np.maximum(np.linalg.norm(w, axis=1, keepdims=True), 1e-12)
-    cos_theta = np.clip(e_norm @ w_norm.T, -1.0 + 1e-12, 1.0 - 1e-12)
+    e_norm = e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)  # (N, D) unit-sphere embeddings
+    w_norm = w / np.maximum(np.linalg.norm(w, axis=1, keepdims=True), 1e-12)  # (C, D) unit-sphere prototypes
+    # Clip strictly inside (-1, 1) so arccos never hits NaN from floating-point overshoot
+    cos_theta = np.clip(e_norm @ w_norm.T, -1.0 + 1e-12, 1.0 - 1e-12)         # (N, C)
 
     logits = scale * cos_theta.copy()
     row_idx = np.arange(e.shape[0])
@@ -213,8 +223,9 @@ def compute_eer_and_mindcf(
     c_miss: float = 1.0,
     c_fa: float = 1.0,
 ) -> dict[str, float]:
-    """Exact Equal Error Rate (EER) and Minimum Detection Cost Function (minDCF).
+    """[Exact Algorithm] Equal Error Rate (EER) and Minimum Detection Cost Function (minDCF).
 
+    Textbook anchor: Ch 05 §5.4.1, Eq. (5-20) (E05-15).
     Decision rule: accept iff score >= threshold.
     - P_fa(theta) = fraction of non-target scores >= theta.
     - P_fr(theta) = fraction of target scores < theta.
@@ -269,13 +280,14 @@ def pit_binary_cross_entropy(
     *,
     eps: float = 1e-7,
 ) -> dict:
-    """Exact Permutation Invariant Training (PIT) BCE loss over all S! permutations.
+    """[Exact Algorithm] Permutation Invariant Training (PIT) BCE loss over all S! permutations.
 
+    Textbook anchor: Ch 05 §5.4.2, Eq. (5-21) (E05-16).
     preds, targets: shape (T, S), with preds in (0, 1) and targets in {0, 1}.
     Also returns naive fixed-order BCE loss to contrast permutation collapse.
     """
-    p = np.clip(np.asarray(preds, dtype=np.float64), eps, 1.0 - eps)
-    y = np.asarray(targets, dtype=np.float64)
+    p = np.clip(np.asarray(preds, dtype=np.float64), eps, 1.0 - eps)  # (T, S) clamped away from {0, 1}
+    y = np.asarray(targets, dtype=np.float64)                         # (T, S) binary ground truth
     if p.ndim != 2 or p.shape != y.shape:
         raise ValueError("preds and targets must be 2D arrays of identical shape (T, S)")
     _, n_spk = p.shape
@@ -308,14 +320,15 @@ def compute_der(
     *,
     frame_sec: float = 0.01,
 ) -> dict[str, float | list[int]]:
-    """Exact Diarization Error Rate (DER) with optimal 1-to-1 speaker mapping.
+    """[Exact Algorithm] Diarization Error Rate (DER) with optimal 1-to-1 speaker mapping.
 
+    Textbook anchor: Ch 05 §5.4.2 (E05-17).
     ref_active: (T, S_ref) binary activity matrix.
     hyp_active: (T, S_hyp) binary activity matrix.
     DER = (Missed + FalseAlarm + SpeakerConfusion) / TotalRefSpeech.
     """
-    r = (np.asarray(ref_active) > 0).astype(int)
-    h = (np.asarray(hyp_active) > 0).astype(int)
+    r = (np.asarray(ref_active) > 0).astype(int)  # (T, S_ref)
+    h = (np.asarray(hyp_active) > 0).astype(int)  # (T, S_hyp)
     if r.ndim != 2 or h.ndim != 2 or r.shape[0] != h.shape[0]:
         raise ValueError("ref_active and hyp_active must be 2D with matching frame count T")
     t_len, s_ref = r.shape
@@ -370,8 +383,9 @@ def format_sot_sequence(
     sc_token: str = "<sc>",
     eos_token: str = "<eos>",
 ) -> list[str]:
-    """Serialized Output Training (SOT, Kanda et al. arXiv:2003.12687) chronological serialization.
+    """[Exact Algorithm] Serialized Output Training (SOT, Kanda et al. arXiv:2003.12687) chronological serialization.
 
+    Textbook anchor: Ch 05 §5.4.3, Eq. (5-22) (E05-18).
     utterances: list of (start_time_s, speaker_id, word_list).
     Orders utterances by start_time_s and joins with <sc> delimiter + <eos>.
     """
@@ -389,7 +403,7 @@ def compute_cpwer(
     ref_by_spk: dict[str, list[str]],
     hyp_by_spk: dict[str, list[str]],
 ) -> dict[str, float | int | list[tuple[str, str]]]:
-    """Concatenated minimum-permutation WER (cpWER, MeetEval arXiv:2307.11394)."""
+    """[Exact Algorithm] Concatenated minimum-permutation WER (cpWER, MeetEval arXiv:2307.11394; Ch 05 §5.4.3, E05-18)."""
     ref_keys = sorted(ref_by_spk.keys())
     hyp_keys = sorted(hyp_by_spk.keys())
     s_max = max(len(ref_keys), len(hyp_keys))
@@ -430,11 +444,11 @@ def _time_constrained_edit_distance(
     hyp_timed: list[tuple[str, float]],
     collar_s: float,
 ) -> int:
-    """Levenshtein DP with infinite match/substitution cost when |t_ref - t_hyp| > collar_s."""
+    """[Exact Algorithm] Levenshtein DP with infinite match/sub cost when |t_ref - t_hyp| > collar_s (Eq. 5-23)."""
     n = len(ref_timed)
     m = len(hyp_timed)
     inf = 10**9
-    dp = np.full((n + 1, m + 1), inf, dtype=int)
+    dp = np.full((n + 1, m + 1), inf, dtype=int)  # (N+1, M+1) time-constrained edit table
     for i in range(n + 1):
         dp[i, 0] = i
     for j in range(m + 1):
@@ -446,6 +460,7 @@ def _time_constrained_edit_distance(
             hw, ht = hyp_timed[j - 1]
             cost_del = dp[i - 1, j] + 1
             cost_ins = dp[i, j - 1] + 1
+            # Forbid diagonal alignment outside the temporal collar so far-apart identical words cannot match
             if abs(rt - ht) <= collar_s + 1e-12:
                 cost_sub = dp[i - 1, j - 1] + (0 if rw == hw else 1)
             else:
@@ -460,8 +475,9 @@ def compute_tcpwer(
     *,
     collar_s: float = 5.0,
 ) -> dict[str, float | int]:
-    """Time-constrained minimum-permutation WER (tcpWER, MeetEval arXiv:2307.11394).
+    """[Exact Algorithm] Time-constrained minimum-permutation WER (tcpWER, MeetEval arXiv:2307.11394).
 
+    Textbook anchor: Ch 05 §5.4.3, Eq. (5-23) (E05-18).
     Eliminates cpWER's loophole of matching identical words uttered far apart in time.
     """
     ref_keys = sorted(ref_timed_by_spk.keys())

@@ -12,6 +12,7 @@ so relative loudness and spectral distortion differences are faithfully preserve
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio
     .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
+    .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --guide
 """
 from __future__ import annotations
 
@@ -402,11 +403,43 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for every Chapter 15 audio comparison pair."""
+    return "\n".join(
+        [
+            "=== Chapter 15 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
+            "",
+            "[Pair A: Clean Continuous Reference vs. Low-Bitrate Discrete Single-VQ Buzz]",
+            "  Files: ch15_ref_clean_phrase.wav -> ch15_discrete_low_bitrate_buzz.wav",
+            "  1. Play ch15_ref_clean_phrase.wav first and then ch15_discrete_low_bitrate_buzz.wav at fixed volume, tracking the smooth 5-syllable vowel glide (/a/ -> /i/ -> /e/ -> /u/ -> /o/) across 0.08-2.48 s.",
+            "  2. Notice how the coarse 12.5 Hz 4-centroid VQ clip flattens smooth pitch/formant transitions into robotic staircases while adding harsh high-frequency metallic buzzing.",
+            "  3. This contrast illustrates why ultra-low-bitrate single-codebook discrete tokenizers hit a severe acoustic fidelity ceiling that continuous latent LMs (MELLE, VibeVoice, CALM) eliminate.",
+            "",
+            "[Pair B: Continuous AR Exposure-Bias Drift (No sigma-VAE) vs. sigma-VAE Stabilization]",
+            "  Files: ch15_cont_ar_drift_no_sigma.wav -> ch15_cont_ar_sigma_vae_stable.wav (ref: ch15_ref_clean_phrase.wav)",
+            "  1. Play ch15_cont_ar_drift_no_sigma.wav and focus specifically on how syllables 1-2 [0.08-1.02 s] compare against syllables 4-5 [1.58-2.48 s], then immediately play ch15_cont_ar_sigma_vae_stable.wav.",
+            "  2. Without sigma-VAE noise injection (lambda_cl > 1), the early syllables start reasonable but the late half snowballs into severe pitch warp and metallic off-manifold roughness, whereas ch15_cont_ar_sigma_vae_stable.wav stays cleanly locked to the reference through the final syllable.",
+            "  3. Injecting fixed-variance training noise contracts the closed-loop error eigenvalue below 1 (Lyapunov stability), making 90-minute continuous latent rollouts possible without compounding drift.",
+            "",
+            "[Pair C: Absorbing-Mask Discrete Diffusion — 2-Step Coarse vs. 8-Step Iterative Refinement]",
+            "  Files: ch15_discrete_diff_2step.wav -> ch15_discrete_diff_8step.wav (ref: ch15_ref_clean_phrase.wav)",
+            "  1. Alternate between ch15_discrete_diff_2step.wav and ch15_discrete_diff_8step.wav, paying close attention to mid-syllable formant jumps and frame-to-frame continuity.",
+            "  2. In ch15_discrete_diff_2step.wav, unmasking too many coupled tokens simultaneously causes abrupt vowel glitches and choppy timbral stutters, while ch15_discrete_diff_8step.wav restores smooth syllable trajectories.",
+            "  3. Confidence-guided iterative unmasking lets bidirectional context lock in anchor frames first so neighboring tokens resolve coherently in just 8 parallel steps instead of 64 sequential AR steps.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

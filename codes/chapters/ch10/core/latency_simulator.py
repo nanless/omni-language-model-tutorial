@@ -1,14 +1,19 @@
 """Pure-NumPy V2V latency, real-time transport/DSP, and unit-economics kernels for Ch. 10.
 
+Textbook anchors: Chapter 10 (§10.1.1, §10.2.1–§10.2.4, §10.3.3, §10.4.1–§10.4.3),
+Equations (10-3)–(10-9) and (10-12)–(10-18).
+
+Epistemic scope:
+  - [Exact Algorithm]: Closed-form shifted log-normal moments (Eq. 10-3, 10-4),
+    preemptive EagerEndOfTurn & clause chunker budgets (Eq. 10-6, 10-7),
+    causal autocorrelation-gated PLC (Eq. 10-8), ITU-T G.711 mu-law companding (Eq. 10-9),
+    NLMS adaptive AEC filter (Eq. 10-12), cascaded & quadratic S2S billing (Eq. 10-13..10-16),
+    and H100 HBM concurrency / self-host breakeven accounting (Eq. 10-17, 10-18).
+  - [Mechanistic Toy]: Monte Carlo V2V tail-amplification simulator (Eq. 10-5),
+    WebRTC UDP vs. WebSocket TCP HoL discrete-event transport model (§10.2.1),
+    and 3-tap RIR echo-bleed VAD audit proxy for Chromium Bug 687574 (§10.3.3).
+
 All kernels are strictly deterministic given explicit seeds and require zero GPU dependencies.
-Covers:
-  1. V2V critical-path Monte Carlo & closed-form moments (Cascade vs Optimized vs Native S2S)
-  2. Preemptive generation (EagerEndOfTurn) & adaptive clause chunking latency tradeoffs
-  3. WebRTC UDP jitter/PLC vs WebSocket TCP Head-of-Line (HoL) blocking
-  4. Opus 20 ms PLC (zero-fill vs linear pitch-extrapolated crossfade), Bluetooth HFP/SCO,
-     PSTN G.711 (3.4 kHz brick-wall + ITU-T mu-law companding), and NLMS AEC convergence
-  5. Voice Agent Cost Economics (Dec 2026 snapshot): cascaded $/min, S2S O(K^2) billing &
-     cache-invalidation surge, Gemini/Nova contextWindowCompression, and H100 self-host breakeven.
 """
 from __future__ import annotations
 
@@ -21,10 +26,12 @@ import numpy as np
 
 @dataclass(frozen=True)
 class StageSpec:
-    """Shifted log-normal latency model for a single voice-pipeline hop.
+    """[Exact Algorithm] Shifted log-normal latency model for a single voice-pipeline hop (Ch. 10 §10.2.2, Eq. 10-3).
 
-    L = floor_ms + LogNormal(mu_ln, sigma_ln), where median = floor_ms + exp(mu_ln).
+    L_i = floor_ms + LogNormal(mu_ln, sigma_ln), where median = floor_ms + exp(mu_ln).
     Setting sigma_ln = 0.0 yields a strictly deterministic constant stage.
+    Why shifted log-normal: physical lower bounds (RTT, codec frame) set `floor_ms`, while
+    queueing/GC/scheduling jitter creates a right-skewed tail controlled by `sigma_ln`.
     """
 
     name: str
@@ -59,7 +66,7 @@ class StageSpec:
 
 
 def analytic_stage_sum_moments(stages: Sequence[StageSpec]) -> dict[str, float]:
-    """Exact closed-form mean, variance, std, and naive sum-of-medians for independent hops."""
+    """[Exact Algorithm] Closed-form mean, variance, std, and sum-of-medians for independent hops (Ch. 10 §10.2.2, Eq. 10-3–10-4)."""
     if not stages:
         raise ValueError("stages must be non-empty")
     sum_medians = sum(s.median_ms for s in stages)
@@ -83,8 +90,10 @@ def simulate_v2v_latency(
     correlated_jitter_prob: float = 0.0,
     correlated_spike_ms: float = 0.0,
 ) -> dict[str, object]:
-    """Simulate end-to-end V2V critical-path latency percentiles across serial hops.
+    """[Mechanistic Toy] Simulate end-to-end V2V critical-path latency percentiles across serial hops (Ch. 10 §10.2.2, Eq. 10-3–10-5).
 
+    Why percentiles diverge from sum-of-medians: even independent right-skewed hops push the
+    sum's P95/P99 well above sum(P50_i) because P(at least one tail hop) = 1 - (1 - alpha)^M.
     Returns sample P50/P90/P95/P99, mean, std, per-stage P50/P95 shares, and tail-amplification
     ratios relative to the naive sum of stage medians.
     """
@@ -94,14 +103,14 @@ def simulate_v2v_latency(
         raise ValueError("n_trials must be positive")
     rng = np.random.default_rng(seed)
 
-    stage_draws = np.zeros((len(stages), n_trials), dtype=np.float64)
+    stage_draws = np.zeros((len(stages), n_trials), dtype=np.float64)  # (M_stages, N_trials)
     stage_summary: list[dict[str, float | str]] = []
     for idx, st in enumerate(stages):
         if st.median_excess_ms == 0.0 or st.sigma_ln == 0.0:
-            draws = np.full(n_trials, st.median_ms, dtype=np.float64)
+            draws = np.full(n_trials, st.median_ms, dtype=np.float64)  # (N_trials,)
         else:
             mu_ln = math.log(st.median_excess_ms)
-            draws = st.floor_ms + rng.lognormal(mean=mu_ln, sigma=st.sigma_ln, size=n_trials)
+            draws = st.floor_ms + rng.lognormal(mean=mu_ln, sigma=st.sigma_ln, size=n_trials)  # (N_trials,)
         stage_draws[idx] = draws
         stage_summary.append(
             {
@@ -112,7 +121,7 @@ def simulate_v2v_latency(
             }
         )
 
-    total = np.sum(stage_draws, axis=0) - overlap_ms
+    total = np.sum(stage_draws, axis=0) - overlap_ms  # (N_trials,) critical-path latency per turn
     if not (0.0 <= correlated_jitter_prob <= 1.0):
         raise ValueError("correlated_jitter_prob must lie in [0, 1]")
     p_s = float(correlated_jitter_prob) if (correlated_jitter_prob > 0.0 and correlated_spike_ms > 0.0) else 0.0
@@ -160,7 +169,7 @@ def preemptive_generation_savings(
     false_resume_prob: float,
     speculative_cost_fraction: float = 0.65,
 ) -> dict[str, float]:
-    """Exact latency savings vs speculative compute waste for EagerEndOfTurn pre-generation.
+    """[Exact Algorithm] Latency savings vs. speculative compute waste for EagerEndOfTurn (Ch. 10 §10.2.3, Eq. 10-6).
 
     When EagerEndOfTurn fires `eager_lead_ms` before final EOT:
       - With prob (1 - p_resume), user indeed stops -> masks min(eager_lead_ms, llm_ttft_ms).
@@ -190,10 +199,10 @@ def clause_chunker_latency_benefit(
     tts_rtf: float = 0.15,
     speaking_rate_wps: float = 2.6,
 ) -> dict[str, float]:
-    """Compare first-clause streaming chunking vs full-sentence buffering latency.
+    """[Exact Algorithm] First-clause streaming chunking vs. full-sentence buffering latency (Ch. 10 §10.2.3, Eq. 10-7).
 
     Also verifies whether chunk 2 finishes synthesizing before chunk 1 finishes playback
-    (hiding subsequent synthesis behind first-clause audio duration).
+    (hiding subsequent synthesis behind first-clause audio duration for glitch-free handoff).
     """
     if words_per_sec_llm <= 0.0 or speaking_rate_wps <= 0.0:
         raise ValueError("rates must be positive")
@@ -235,21 +244,20 @@ def simulate_webrtc_vs_tcp_hol(
     jitter_buffer_ms: float = 40.0,
     seed: int = 1004,
 ) -> dict[str, float]:
-    """Compare WebRTC (UDP + jitter buffer + PLC drop) vs WebSocket (TCP HoL retransmit).
+    """[Mechanistic Toy] Compare WebRTC (UDP + jitter buffer + PLC drop) vs. WebSocket TCP HoL blocking (Ch. 10 §10.2.1).
 
     For WebRTC: each packet arrives at t_send + one_way + jitter; lost packets (prob=loss_rate)
     or packets arriving past jitter_buffer_ms are concealed via PLC without stalling later frames.
     For TCP WebSocket: a dropped packet stalls ALL subsequent packets in the receive queue until
-    retransmission succeeds (each retry adds 1 RTT = 2 * base_one_way_ms + jitter), creating
-    Head-of-Line (HoL) freeze cascades.
+    retransmission succeeds (RTO + exponential backoff), creating Head-of-Line (HoL) freeze cascades.
     """
     if not (0.0 <= loss_rate < 0.8):
         raise ValueError("loss_rate must lie in [0, 0.8)")
     rng = np.random.default_rng(seed)
 
-    send_times = np.arange(n_packets, dtype=np.float64) * frame_ms
-    net_jitter = np.maximum(0.0, rng.normal(0.0, jitter_std_ms, size=n_packets))
-    lost = rng.random(n_packets) < loss_rate
+    send_times = np.arange(n_packets, dtype=np.float64) * frame_ms  # (N_pkt,)
+    net_jitter = np.maximum(0.0, rng.normal(0.0, jitter_std_ms, size=n_packets))  # (N_pkt,)
+    lost = rng.random(n_packets) < loss_rate  # (N_pkt,) bool packet-drop mask
 
     # WebRTC UDP path: constant playout deadline = base_one_way + jitter_buffer
     udp_arrivals = send_times + base_one_way_ms + net_jitter
@@ -301,9 +309,9 @@ def simulate_webrtc_vs_tcp_hol(
 
 
 def sqnr_db(reference: np.ndarray, test: np.ndarray) -> float:
-    """Signal-to-quantization/reconstruction noise ratio in dB."""
-    ref = np.asarray(reference, dtype=np.float64)
-    tst = np.asarray(test, dtype=np.float64)
+    """[Exact Algorithm] Signal-to-quantization/reconstruction noise ratio in dB (Ch. 10 §10.2.4)."""
+    ref = np.asarray(reference, dtype=np.float64)  # (N,)
+    tst = np.asarray(test, dtype=np.float64)  # (N,)
     err = ref - tst
     p_sig = float(np.mean(ref ** 2)) + 1e-18
     p_err = float(np.mean(err ** 2)) + 1e-18
@@ -318,9 +326,9 @@ def log_spectral_distance_db(
     hop_length: int = 160,
     floor_db: float = -60.0,
 ) -> float:
-    """Frame-averaged Log-Spectral Distance (LSD, dB) over active speech bins with standard dynamic floor."""
-    ref = np.asarray(reference, dtype=np.float64)
-    tst = np.asarray(test, dtype=np.float64)
+    """[Exact Algorithm] Frame-averaged Log-Spectral Distance (LSD, dB) with dynamic floor (Ch. 10 §10.2.4)."""
+    ref = np.asarray(reference, dtype=np.float64)  # (N,)
+    tst = np.asarray(test, dtype=np.float64)  # (N,)
     n = min(ref.size, tst.size)
     if n < n_fft:
         raise ValueError("signals shorter than n_fft")
@@ -350,11 +358,11 @@ def apply_fft_bandpass(
     f_high: float,
     transition_hz: float = 120.0,
 ) -> np.ndarray:
-    """Deterministic zero-phase raised-cosine spectral bandpass filter (pure NumPy)."""
-    x = np.asarray(signal, dtype=np.float64)
-    spec = np.fft.rfft(x)
-    freqs = np.fft.rfftfreq(x.size, d=1.0 / sample_rate)
-    mask = np.ones_like(freqs)
+    """[Exact Algorithm] Zero-phase raised-cosine spectral bandpass filter (Ch. 10 §10.2.4, PSTN/HFP cutoff)."""
+    x = np.asarray(signal, dtype=np.float64)  # (N,)
+    spec = np.fft.rfft(x)  # (N//2 + 1,)
+    freqs = np.fft.rfftfreq(x.size, d=1.0 / sample_rate)  # (N//2 + 1,)
+    mask = np.ones_like(freqs)  # (N//2 + 1,) raised-cosine spectral taper prevents Gibbs ringing
 
     if f_low > 0.0:
         lo_start = max(0.0, f_low - transition_hz)
@@ -376,8 +384,12 @@ def apply_fft_bandpass(
 
 
 def mulaw_encode_decode(signal: np.ndarray, mu: float = 255.0) -> np.ndarray:
-    """Exact symmetric mid-tread ITU-T G.711 mu-law 8-bit companding over [-1, 1]."""
-    x = np.clip(np.asarray(signal, dtype=np.float64), -1.0, 1.0)
+    """[Exact Algorithm] Symmetric mid-tread ITU-T G.711 mu-law 8-bit companding over [-1, 1] (Ch. 10 §10.2.4, Eq. 10-9).
+
+    Why logarithmic companding: compresses loud amplitudes and allocates fine quantization steps
+    near zero, preserving soft consonants (-32 dBFS) with ~+17 dB higher SQNR than 8-bit linear PCM.
+    """
+    x = np.clip(np.asarray(signal, dtype=np.float64), -1.0, 1.0)  # (N,)
     # Forward companding: F(x) = sgn(x) * ln(1 + mu * |x|) / ln(1 + mu)
     fx = np.sign(x) * np.log1p(mu * np.abs(x)) / math.log1p(mu)
     # Symmetric 8-bit sign+7-bit magnitude quantization (exact 0 -> 0, no DC offset on silence)
@@ -387,8 +399,8 @@ def mulaw_encode_decode(signal: np.ndarray, mu: float = 255.0) -> np.ndarray:
 
 
 def uniform_8bit_quantize(signal: np.ndarray) -> np.ndarray:
-    """Symmetric mid-tread 8-bit linear PCM quantization over [-1, 1] for mu-law comparison."""
-    x = np.clip(np.asarray(signal, dtype=np.float64), -1.0, 1.0)
+    """[Exact Algorithm] Symmetric mid-tread 8-bit linear PCM quantization over [-1, 1] for mu-law comparison (Ch. 10 §10.2.4)."""
+    x = np.clip(np.asarray(signal, dtype=np.float64), -1.0, 1.0)  # (N,)
     return np.round(x * 127.0) / 127.0
 
 
@@ -398,10 +410,10 @@ def fricative_band_energy_ratio(
     band_low: float = 3800.0,
     band_high: float = 7600.0,
 ) -> float:
-    """Fraction of total spectral energy residing in the voiceless fricative band [3.8, 7.6] kHz."""
-    x = np.asarray(signal, dtype=np.float64)
-    power = np.abs(np.fft.rfft(x)) ** 2
-    freqs = np.fft.rfftfreq(x.size, d=1.0 / sample_rate)
+    """[Exact Algorithm] Fraction of spectral energy in the voiceless fricative band [3.8, 7.6] kHz (Ch. 10 §10.2.4)."""
+    x = np.asarray(signal, dtype=np.float64)  # (N,)
+    power = np.abs(np.fft.rfft(x)) ** 2  # (N//2 + 1,)
+    freqs = np.fft.rfftfreq(x.size, d=1.0 / sample_rate)  # (N//2 + 1,)
     in_band = (freqs >= band_low) & (freqs <= band_high)
     total = float(np.sum(power)) + 1e-18
     return float(np.sum(power[in_band]) / total)
@@ -466,14 +478,16 @@ def simulate_packet_loss_plc(
     seed: int = 1005,
     loss_mask: np.ndarray | None = None,
 ) -> dict[str, object]:
-    """Apply 20 ms frame packet loss with either zero-fill or causal pitch/crossfade PLC.
+    """[Exact Algorithm] 20 ms frame packet loss with zero-fill vs. causal autocorrelation-gated PLC (Ch. 10 §10.2.4, Eq. 10-8).
 
-    Returns reconstructed waveform, drop mask, SNR (dB), LSD (dB), and frame-boundary
-    click energy (mean squared jump across lost-frame edges).
+    Why voiced/unvoiced gating: blindly repeating periodic pitch cycles across voiceless fricatives
+    creates metallic buzz; gating on autocorrelation >= 0.45 switches to exponential decay on transients.
+    Returns reconstructed waveform `(N,)`, drop mask `(n_frames,)`, SNR (dB), LSD (dB), and
+    frame-boundary click energy (mean squared jump across lost-frame edges).
     """
     if mode not in {"zero", "linear_plc"}:
         raise ValueError(f"unsupported PLC mode: {mode!r}")
-    x = np.asarray(signal, dtype=np.float64)
+    x = np.asarray(signal, dtype=np.float64)  # (N,)
     frame_len = int(round(sample_rate * frame_ms / 1000.0))
     n_frames = x.size // frame_len
     if n_frames < 4:
@@ -565,13 +579,13 @@ def simulate_aec_echo_bleed(
     aec_erle_db: float = 0.0,
     vad_rms_threshold: float = 0.045,
 ) -> dict[str, object]:
-    """Simulate far-end TTS leaking into mic capture (Chromium Bug 687574 vs WebRTC AEC3).
+    """[Mechanistic Toy] Far-end TTS leaking into mic capture — Chromium Bug 687574 vs. WebRTC AEC3 (Ch. 10 §10.3.3).
 
     Constructs a 3-tap room impulse response (direct + two early reflections), attenuates by
     `aec_erle_db`, and evaluates false self-interruption rate during far-end-only speech frames.
     """
-    near = np.asarray(near_end, dtype=np.float64)
-    far = np.asarray(far_end, dtype=np.float64)
+    near = np.asarray(near_end, dtype=np.float64)  # (N,)
+    far = np.asarray(far_end, dtype=np.float64)  # (N,)
     n = min(near.size, far.size)
     near = near[:n]
     far = far[:n]
@@ -629,17 +643,21 @@ def nlms_aec_convergence_sim(
     ambient_noise_std: float = 0.002,
     seed: int = 10081,
 ) -> dict[str, object]:
-    """Pure-NumPy NLMS adaptive AEC convergence tracker illustrating the 0..2.5 s cold-start leak."""
-    x = np.asarray(far_end, dtype=np.float64)
-    h = np.asarray(rir, dtype=np.float64)
+    """[Exact Algorithm] Pure-NumPy NLMS adaptive AEC convergence tracker (Ch. 10 §10.3.3, Eq. 10-12).
+
+    Why the 0..2.5 s cold-start leak matters: before adaptive filter weights `w` lock onto the
+    room impulse response `h`, residual echo triggers false barge-ins unless guarded at call start.
+    """
+    x = np.asarray(far_end, dtype=np.float64)  # (N,) far-end speaker reference
+    h = np.asarray(rir, dtype=np.float64)  # (L_rir,) true room impulse response
     n = x.size
     rng = np.random.default_rng(seed)
-    echo = np.convolve(x, h, mode="full")[:n]
+    echo = np.convolve(x, h, mode="full")[:n]  # (N,) acoustic echo at microphone
     mic_noise = rng.standard_normal(n) * ambient_noise_std if ambient_noise_std > 0.0 else np.zeros(n)
-    mic = echo + mic_noise
+    mic = echo + mic_noise  # (N,) desired signal d[n]
 
-    w = np.zeros(filter_len, dtype=np.float64)
-    err = np.zeros(n, dtype=np.float64)
+    w = np.zeros(filter_len, dtype=np.float64)  # (L_f,) adaptive FIR tap weights
+    err = np.zeros(n, dtype=np.float64)  # (N,) residual echo error e[n]
     # Use a padded view for fast dot products
     x_pad = np.concatenate([np.zeros(filter_len - 1, dtype=np.float64), x])
     for t in range(n):
@@ -688,7 +706,11 @@ def cascaded_cost_per_min(
     barge_in_waste_ratio: float = 0.20,
     transport_per_min: float = 0.0065,
 ) -> dict[str, float]:
-    """Exact per-minute unit economics for a cascaded STT -> LLM -> TTS voice agent."""
+    """[Exact Algorithm] Per-minute unit economics for a cascaded STT -> LLM -> TTS voice agent (Ch. 10 §10.4.1, Eq. 10-13).
+
+    Why TTS dominates over LLM: modern fast LLMs cost <$0.001/min with prefix caching, whereas
+    billed TTS characters scale with `(1 + barge_in_waste_ratio)` due to faster-than-real-time synthesis.
+    """
     if call_duration_min <= 0.0 or n_turns <= 0:
         raise ValueError("call_duration_min and n_turns must be positive")
 
@@ -747,8 +769,10 @@ def s2s_quadratic_billing(
     video_tok_per_turn: float = 0.0,
     video_in_price_per_m: float = 1.0,
 ) -> dict[str, float]:
-    """Exact multi-turn O(K^2) S2S billing simulator with optional prompt caching & sliding compression.
+    """[Exact Algorithm] Multi-turn O(K^2) S2S billing with prompt caching & sliding compression (Ch. 10 §10.4.2, Eq. 10-14–10-16).
 
+    Why O(K^2) explodes on cache busting: mutating the system prefix or injecting dynamic RAG text
+    invalidates KV prefix caching, re-billing the triangular sum K(K-1)/2 of audio history at full rate.
     Supports:
       - OpenAI Realtime (cached vs prefix-mutation cache miss)
       - Google Gemini 4 Live / 3.8 Live & Amazon Nova 2 Sonic (no caching; optional
@@ -844,7 +868,7 @@ def hbm_bandwidth_concurrency_ceiling(
     bw_efficiency: float = 0.65,
     latency_budget_ms: float = 80.0,
 ) -> dict[str, float]:
-    """First-principles HBM bandwidth ceiling for real-time voice decode concurrency.
+    """[Exact Algorithm] First-principles HBM bandwidth ceiling for real-time voice decode (Ch. 10 §10.4.3, Eq. 10-17).
 
     In memory-bandwidth-bound autoregressive decode, each step reads model weights + active KV.
     Continuous full-duplex models (duty_cycle=1.0) decode every 80 ms frame even during silence,
@@ -876,7 +900,7 @@ def self_host_gpu_unit_cost(
     monthly_minutes: float = 500000.0,
     min_ha_nodes: int = 2,
 ) -> dict[str, float]:
-    """Exact self-hosted GPU per-minute cost with diurnal utilization, HA floor & MLOps amortization."""
+    """[Exact Algorithm] Self-hosted GPU per-minute cost with diurnal utilization, HA floor & MLOps (Ch. 10 §10.4.3, Eq. 10-18)."""
     if gpu_hourly_usd <= 0.0 or k_max_streams <= 0.0 or not (0.0 < effective_utilization <= 1.0):
         raise ValueError("invalid GPU cost, k_max_streams, or utilization")
     if monthly_minutes <= 0.0:
@@ -909,7 +933,7 @@ def self_host_breakeven_minutes(
     monthly_ops_usd: float = 15000.0,
     diurnal_peak_to_avg: float = 3.5,
 ) -> dict[str, float]:
-    """Solve M* = F_ops / (c_API - c_self_var) and equivalent avg/peak concurrent calls."""
+    """[Exact Algorithm] Solve monthly break-even volume M* = F_ops / (c_API - c_self_var) (Ch. 10 §10.4.3, Eq. 10-18)."""
     margin = api_per_min - self_variable_per_min
     if margin <= 0.0:
         return {

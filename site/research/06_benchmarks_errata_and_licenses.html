@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
 <title>手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -324,7 +458,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -351,14 +485,125 @@ window.MathJax = {
     <div class="content">
       <h1>手册 06 · 权威数据集与基准全谱、闭源技术报告、四层许可陷阱与勘误总账（HB-06）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文第 13 章、第 16 章与全书数据/选型体系，集中托管五项全书唯一权威查阅资产：严格单行单实体拆包的 <strong>§1A 权威数据集全谱</strong>与 <strong>§1B 权威评测基准全谱</strong>、<strong>§2 十大闭源技术报告与 2026-12 定量榜单快照</strong>、绑定 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>§3 四层许可审计与 <code>L01</code>–<code>L25</code> 高危陷阱</strong>，以及 <strong>§4 全书取证级勘误与 21 项 CI 禁用门禁总账</strong>。</p>
+<p><strong>手册定位与信息截止日（<code>2026-12-08</code>）</strong>：本手册对应正文第 13 章、第 16 章与全书数据/选型体系，采用 <strong><code>2026-12-08</code></strong> 核验截止口径，集中托管五项全书唯一权威查阅资产：<strong>§0 初学者 60 秒速查入口</strong>、严格单行单实体拆包的 <strong>§1A 88 项权威语料</strong>与 <strong>§1B 88 项评测基准</strong>、<strong>§2 十大闭源技术报告与 2026-12 定量榜单快照</strong>、绑定 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>§3 四层许可审计与 <code>L01</code>–<code>L25</code> 高危陷阱</strong>，以及 <strong>§4 全书取证级勘误与 21 项 CI 禁用门禁总账</strong>。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[B-官方文档与论文]</code></strong>；全部编号经 <code>2026-12-08</code> 官方 arXiv/DOI/模型卡一手核验，未公开商业参数标注“未公开”，跨文献未覆盖格统一留 <code>—</code>。</p>
+</blockquote>
+<hr />
+<h2 id="sec-0">0. 初学者 60 秒速查入口：Top-10 SOTA、必识基准与商用安全选型卡（<code>2026-12-08</code>）</h2>
+<p>从正文第 13 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定<strong>六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯</strong>，再按编号直达后文完整明细。</p>
+<h3 id="sec-0-1">0.1 六大赛道 60 秒选型速查卡（同步 <code>2026-12.json</code>）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（赛道 / 首选必跑防饱和基准）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">赛道</th>
+<th scope="col" style="text-align: left;">首选必跑防饱和基准</th>
+<th scope="col" style="text-align: left;">商用安全开源标杆（Apache-2.0 / MIT / CC-BY）</th>
+<th scope="col" style="text-align: left;">闭源参考上限</th>
+<th scope="col" style="text-align: left;">第一避坑提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>ASR 转写</strong></td>
+<td style="text-align: left;">Open ASR（2026 9 集含 <code>URGENT24</code>）+ 中文 4 集</td>
+<td style="text-align: left;"><code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code></td>
+<td style="text-align: left;"><code>Voxtral Transcribe 3</code> / <code>Scribe v3</code></td>
+<td style="text-align: left;">8 集与 9 集差 <code>+0.5–1.8 pp</code>，不跨版混比</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>零样本 TTS</strong></td>
+<td style="text-align: left;"><code>Seed-TTS-Eval</code> + <code>CV3-Eval</code> + <code>TTSDS2</code></td>
+<td style="text-align: left;"><code>Qwen3-TTS-12Hz-1.7B</code>、<code>CosyVoice 3</code>、<code>Kokoro-82M</code></td>
+<td style="text-align: left;"><code>MiniMax Speech 2.6</code> / <code>Eleven v4</code></td>
+<td style="text-align: left;">避开原版 Emilia NC 权重（<code>L05</code>）；只认 <code>SIM-o</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>神经编解码</strong></td>
+<td style="text-align: left;"><code>LibriSpeech test-clean</code> + <code>MUSHRA</code></td>
+<td style="text-align: left;"><code>MOSS-Audio-Tokenizer</code>、<code>Qwen-TTS-12Hz</code>、<code>Mimi</code>、<code>NeuCodec</code></td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">锁定同码率与严格因果延迟（如 80 ms）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>音频理解推理</strong></td>
+<td style="text-align: left;"><code>MMAU-Pro</code> + <code>MMAR</code> + <code>HalluAudio</code></td>
+<td style="text-align: left;"><code>Qwen3-Omni-30B-A3B</code>、<code>Fun-Audio-Chat-30B-A3B</code>、<code>MiniCPM-o 4.5</code></td>
+<td style="text-align: left;"><code>Qwen3.5-Omni-Plus</code> / <code>Gemini 3.1 Pro</code></td>
+<td style="text-align: left;">标清 <code>MMAU v05.15.25</code> 版本并加纯文本消融</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>全双工 / Agent</strong></td>
+<td style="text-align: left;"><code>Full-Duplex-Bench v3</code> + $\tau^3$-Voice</td>
+<td style="text-align: left;"><code>MiniCPM-o 4.5</code> + <code>Pipecat</code> + <code>Silero VAD v5</code> + <code>Smart-Turn v3</code></td>
+<td style="text-align: left;"><code>gpt-live-1.1</code> / <code>gemini-4-live</code> / <code>Ava Zero</code></td>
+<td style="text-align: left;">必测 $\mathrm{pass}^k$ 与 JSON 参数填充率防 0.51% 塌陷</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>音视频 / 增强</strong></td>
+<td style="text-align: left;"><code>WorldSense</code> + <code>Daily-Omni</code> + <code>URGENT 2026</code></td>
+<td style="text-align: left;"><code>Qwen3-Omni</code>、<code>UniPASE</code>（SE）、<code>AudioSeal</code>/<code>WavMark</code>（MIT 水印）</td>
+<td style="text-align: left;"><code>Gemini 3.1 Pro</code> / <code>SeedRealtime</code></td>
+<td style="text-align: left;"><code>Video-MME</code> 严分 <code>w/ audio</code>、<code>w/o sub</code> 与 <code>w/ sub</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-0-2">0.2 初学者必识 Top-10 商用洁净语料与 Top-10 防饱和基准速记表</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（编号与类别 / Top-10 商用洁净语料（见 §1A））"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">编号与类别</th>
+<th scope="col" style="text-align: left;">Top-10 商用洁净语料（见 §1A）</th>
+<th scope="col" style="text-align: left;">编号与类别</th>
+<th scope="col" style="text-align: left;">Top-10 防饱和必跑基准（见 §1B）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>D01</code> / <code>D03</code></td>
+<td style="text-align: left;"><strong>YODAS v3</strong>（1.1M h 48 kHz CC-BY-3.0）与 <strong>Granary</strong>（1M h 25 欧语 CC-BY-4.0）</td>
+<td style="text-align: left;"><code>B50</code> / <code>B67</code></td>
+<td style="text-align: left;"><strong>Open ASR 9 集（含 <code>URGENT24</code>）</strong> 与 <strong>URGENT 2026 SE 挑战赛</strong>（取代 VoiceBank）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>D07</code> / <code>D11</code></td>
+<td style="text-align: left;"><strong>LibriHeavy</strong>（50k h 含标点 CC-BY-4.0）与 <strong>Common Voice v25</strong>（300+ 语种 CC0）</td>
+<td style="text-align: left;"><code>B02</code> / <code>B03</code></td>
+<td style="text-align: left;"><strong>MMAU-Pro</strong>（49 技能）与 <strong>MMAR</strong>（四层深度声学推理，抗饱和）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>D15</code> / <code>D24</code></td>
+<td style="text-align: left;"><strong>AISHELL-1</strong>（Apache-2.0 普通话）与 <strong>LibriTTS-R/P</strong>（24 kHz CC-BY-4.0 洁净 TTS）</td>
+<td style="text-align: left;"><code>B06</code> / <code>B07</code></td>
+<td style="text-align: left;"><strong>HalluAudio</strong>（三模态幻觉）与 <strong>VoiceGiraffe</strong>（113 h 小时级长音频理解）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>D21</code> / <code>D40</code></td>
+<td style="text-align: left;"><strong>Emilia-YODAS</strong>（114k h CC-BY-4.0，须隔离原版）与 <strong>DuplexChat</strong>（415k h 双轨 CC-BY-4.0）</td>
+<td style="text-align: left;"><code>B10</code> / <code>B38</code></td>
+<td style="text-align: left;"><strong>Audio MultiChallenge</strong>（多轮口语记忆）与 <strong>Full-Duplex-Bench v3</strong>（打断+工具调用）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>D51</code> / <code>D57</code></td>
+<td style="text-align: left;"><strong>UltraVoice</strong>（830 h MIT 风格对话）与 <strong>FSD50K</strong>（自托管事件库，须按条滤除 NC）</td>
+<td style="text-align: left;"><code>B44</code> / <code>B61</code></td>
+<td style="text-align: left;"><strong>$\tau^3$-Voice</strong>（企业合规语音智能体）与 <strong>TTSDS2</strong>（五轴分布距 $\rho=0.67$，辅以 <code>B71</code> ASVspoof 5）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-0-3">0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）</h3>
+<blockquote>
+<p><strong>立项前 30 秒速判原则</strong>：开源仓库根目录的 <code>MIT</code> 或 <code>Apache-2.0</code> 仅覆盖代码层，商用必须同时查清四层许可（完整 <code>L01</code>–<code>L25</code> 详表见 §3.3）。</p>
+<ul>
+<li><strong>绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）</strong>：<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code>、<code>Canary-Qwen-2.5B</code>、<code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-TTS-12Hz</code>、<code>CosyVoice 3</code>、<code>NeuCodec</code>、<code>Mimi</code>、<code>Qwen3-Omni-30B-A3B</code>、<code>Streaming Sortformer v2</code>、<code>pyannote 3.1</code>（HF 门控可商用）、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、<code>AudioSeal</code>/<code>WavMark</code>/<code>SilentCipher</code>、<code>Emilia-YODAS</code>（隔离原版）、<code>DuplexChat</code>、<code>UltraVoice</code>。</li>
+<li><strong>黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）</strong>：<code>Gemma 4</code>（仅 <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> 支持音频，见 <code>L02</code>）、<code>LFM2/3</code>（<code>≤$10M</code> 营收，<code>L15</code>）、<code>Stable Codec/Audio</code>（<code>&lt;$1M ARR</code>，<code>L17</code>）、<code>Baichuan-Omni-1.5</code>（<code>&lt;1M DAU</code>，<code>L10</code>）、<code>livekit/turn-detector</code>（绑定 LiveKit 框架，<code>L07</code>）、<code>HunyuanVideo-Foley</code>（排除 EU/UK/KR，<code>L18</code>）、<code>sam-audio</code>（SAM License，<code>L13</code>）。</li>
+<li><strong>红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）</strong>：原版 <code>Emilia</code> 101k 传染权重（<code>F5-TTS</code>/<code>Spark-TTS</code>/<code>X-Codec 2.0</code>/<code>LLaSE-G1</code>，<code>L05</code>）、<code>Voxtral-4B-TTS</code>（EARS NC，<code>L03</code>）、<code>Qwen2.5-Omni-3B</code>（<code>L01</code>）、<code>WenetSpeech</code>/<code>Expresso</code>/<code>EARS</code>/<code>AudioSkills-XL</code>（<code>L24</code>）、<code>Seed-VC</code>（<code>GPL-3.0</code> 强传染，<code>L23</code>）、<code>Unsloth Studio UI</code>（<code>AGPL-3.0</code>，<code>L09</code>）、<code>LivePortrait</code> 默认 <code>InsightFace</code>（<code>L11</code>）、<code>asvspoof5</code>/<code>dynamic-superb</code>（无根 LICENSE，<code>L14</code>）。</li>
+</ul>
 </blockquote>
 <hr />
 <h2 id="h2-1a-权威语音-音频与全模态数据集全谱-严格单行单实体-b-官方文档与论">1A. 权威语音、音频与全模态数据集全谱（严格单行单实体，<code>[B-官方文档与论文]</code>）</h2>
 <p>为杜绝多语料捆绑引发的非商用许可传染与编号错配，本节实行<strong>严格“一行一实体”建账规则</strong>，完整拆包并核验全书涉及的 <strong>88 项权威语料</strong>（完整覆盖 54 项核心旗舰库及各细分场景语料）。</p>
 <h3 id="h3-1a-1-asr-语音翻译与大规模语音预训练语料-19-项">1A.1 ASR、语音翻译与大规模语音预训练语料（19 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（编号 / 数据集名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（编号 / 数据集名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -545,7 +790,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1a-2-tts-零样本克隆-表达风格与副语言情感语料-20-项">1A.2 TTS、零样本克隆、表达风格与副语言情感语料（20 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（编号 / 数据集名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（编号 / 数据集名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -741,7 +986,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1a-3-口语对话-全双工与语音助手对齐语料-16-项">1A.3 口语对话、全双工与语音助手对齐语料（16 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（编号 / 数据集名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（编号 / 数据集名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -901,7 +1146,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1a-4-通用音频事件-音频字幕-音乐与音视频联合语料-24-项">1A.4 通用音频事件、音频字幕、音乐与音视频联合语料（24 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（编号 / 数据集名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编号 / 数据集名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1133,7 +1378,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1a-5-临床病理-生物声学-多语语码转换与具身边缘语料-9-项">1A.5 临床病理、生物声学、多语语码转换与具身边缘语料（9 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（编号 / 数据集名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（编号 / 数据集名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1233,7 +1478,7 @@ window.MathJax = {
 <h2 id="h2-1b-权威评测基准与挑战赛全谱-严格单行单实体-b-官方文档与论文">1B. 权威评测基准与挑战赛全谱（严格单行单实体，<code>[B-官方文档与论文]</code>）</h2>
 <p>本节将全书跨任务评测体系严格按单行单实体拆包为 <strong>88 项核验基准</strong>（完整覆盖 62 组核心前沿基准族并拆离全部复合条目），覆盖全模态推理、长上下文、全双工、智能体工具调用、语音识别与日志、语音合成、音频增强与安全防伪。</p>
 <h3 id="h3-1b-1-全模态-语音理解-声学推理-幻觉与长上下文基准-27-项">1B.1 全模态 / 语音理解、声学推理、幻觉与长上下文基准（27 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1492,7 +1737,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-2-三模态音视频全模态基准-7-项">1B.2 三模态音视频全模态基准（7 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1571,7 +1816,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-3-全双工对话-轮次预测与-voice-agent-工具调用基准-">1B.3 全双工对话、轮次预测与 Voice Agent 工具调用基准（15 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1722,7 +1967,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-4-asr-说话人日志与同声传译基准-9-项">1B.4 ASR、说话人日志与同声传译基准（9 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1819,7 +2064,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-5-tts-美学与语音质量评估基准-7-项">1B.5 TTS、美学与语音质量评估基准（7 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1898,7 +2143,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-6-音乐推理与语音增强-分离基准-5-项">1B.6 音乐推理与语音增强 / 分离基准（5 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1959,7 +2204,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-7-安全越狱-深伪反欺骗与语音隐私基准-14-项">1B.7 安全越狱、深伪反欺骗与语音隐私基准（14 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2101,7 +2346,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-8-临床-生物声学与工业边缘基准-4-项">1B.8 临床、生物声学与工业边缘基准（4 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2154,7 +2399,7 @@ window.MathJax = {
 </table></div>
 <h3 id="h3-1c-七项饱和-历史基线警示表-historical-sanity-ba">1C. 七项饱和/历史基线警示表（<code>[Historical / Sanity Baseline Only]</code>）</h3>
 <p>下列 7 项经典数据集或基准在 2026 年已高度饱和或存在结构性缺陷，<strong>不得再作为核心 SOTA 主张的唯一依据</strong>，仅保留作健全性检验或历史对照：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（序号 / 饱和 / 历史基线）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（序号 / 饱和 / 历史基线）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">序号</th>
@@ -2212,7 +2457,7 @@ window.MathJax = {
 <h2 id="sec-2">2. 闭源技术报告、系统卡、2026 前沿实证与定量榜单快照（<code>[B-官方文档与论文]</code>）</h2>
 <p>商业模型版本、系统卡机制与公开榜单随时间快速演进。本节汇总<strong>十大闭源体系（17 套生产系统）</strong>的架构、安全护栏与协议细节，并将全部时间敏感定量数字与定价锁定在 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（核验基准日 <strong><code>2026-12-08</code></strong>），严格遵守正文第 13 章八要素披露标准与四条音频评测红线。</p>
 <h3 id="sec-2-1">2.1 十大闭源语音与全模态技术报告及系统卡总账（10 家族 / 17 系统）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（家族 / 代表系统 / 报告编号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（家族 / 代表系统 / 报告编号）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">家族</th>
@@ -2295,375 +2540,314 @@ window.MathJax = {
 <li><strong><code>Ava Zero</code>（$\tau^3$-Voice 双口径调和与模块化实证）</strong>：由 Avartha 打造的专精模块化编排栈，组合 <strong><code>Qwen-ASR</code> + <code>DeepSeek-V4.1-Flash</code> + <code>Fish Audio</code> TTS</strong>，证明精密编排的模块化语音智能体在强政策合规任务上可胜过单体闭源 S2S；官方分片口径区分清晰——<strong>英文三域标准集 <code>91.0%</code></strong>（Retail 83.3 / Airline 94.0 / Telecom 95.6），<strong>6 语多语集 <code>86.0%</code></strong>。</li>
 </ol>
 <h3 id="sec-2-3">2.3 核心同口径 SOTA 榜单精华矩阵（<code>reports/snapshots/2026-12.json</code>）</h3>
-<h4 id="h4-矩阵-a-asr-开源榜单-hf-open-asr-经典-8-英集-20">矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 英集 + 2026 <code>URGENT24</code> 演进与中英同框）</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（模型 / 参数量）"><table>
+<h4 id="h4-矩阵-a-asr-开源榜单-hf-open-asr-经典-8-集-vs-">矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 集 vs. 2026 9 集与中英同框）</h4>
+<p>下表严格区分<strong>经典 8 集</strong>（<code>arXiv:2510.06961</code>）与 <strong>2026 修订 9 集</strong>（<code>v1.18.0</code>，新增 <code>URGENT24</code> 含噪赛道，同模型均 WER 普遍上移 <code>+0.5–1.8 pp</code>），未公布交集标 <code>—</code>，同步 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（模型（参数量） / 架构）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">模型</th>
-<th scope="col" style="text-align: center;">参数量</th>
+<th scope="col" style="text-align: left;">模型（参数量）</th>
 <th scope="col" style="text-align: left;">架构</th>
-<th scope="col" style="text-align: center;">Open ASR 均 WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;">经典 8 集 WER (%) $\downarrow$</th>
+<th scope="col" style="text-align: center;">2026 9 集 / <code>URGENT24</code> (%) $\downarrow$</th>
 <th scope="col" style="text-align: center;">RTFx $\uparrow$</th>
-<th scope="col" style="text-align: left;">许可与 2026 前沿 / 中英同框备注</th>
+<th scope="col" style="text-align: left;">许可与中英同框备注</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Cohere Transcribe 2</strong></td>
+<td style="text-align: left;"><strong>Cohere Transcribe 2</strong>（2.0B / Nano）</td>
+<td style="text-align: left;">Enc-Dec</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: left;">Encoder-Decoder</td>
-<td style="text-align: center;"><strong>4.39–4.97</strong></td>
-<td style="text-align: center;">—</td>
-<td style="text-align: left;">Apache-2.0；2026 Open ASR 精度前沿领跑（配 <code>URGENT24</code> 抗噪赛道）</td>
+<td style="text-align: center;"><strong>4.97</strong> / <strong>6.77</strong>（7 集 4.39）</td>
+<td style="text-align: center;">8,718 / <strong>20,472</strong></td>
+<td style="text-align: left;">Apache-2.0；2026 9 集与抗噪前沿领跑</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>IBM Granite Speech 5.0 TurboCTC</strong></td>
-<td style="text-align: center;">470M</td>
+<td style="text-align: left;"><strong>IBM Granite Speech 5.0 TurboCTC</strong>（470M）</td>
 <td style="text-align: left;">Conformer / TurboCTC</td>
-<td style="text-align: center;"><strong>~5.00</strong></td>
-<td style="text-align: center;"><strong>12,600+</strong></td>
-<td style="text-align: left;"><code>arXiv:2609.20104</code>，Apache-2.0；2026 精度-吞吐帕累托新标杆</td>
+<td style="text-align: center;">—（7 语版 7 集 <strong>5.51</strong>）</td>
+<td style="text-align: center;">7.41 / 11.79（EN-v1 上榜版）</td>
+<td style="text-align: center;">13,715 / <strong>21,435</strong></td>
+<td style="text-align: left;"><code>arXiv:2609.20104</code>，Apache-2.0；论文 7 集 robust FT 5.72%</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-ASR-1.7B</strong></td>
-<td style="text-align: center;">1.7B</td>
+<td style="text-align: left;"><strong>Qwen3-ASR-1.7B</strong>（1.7B）</td>
 <td style="text-align: left;">AuT / Qwen3 LLM</td>
 <td style="text-align: center;"><strong>5.59</strong></td>
-<td style="text-align: center;">—（0.6B C=128 达 2,000×）</td>
-<td style="text-align: left;">LS-other <strong>3.38%</strong> / AISHELL-2 <strong>2.71%</strong> / SpeechIO <strong>2.88%</strong>（<code>2601.21337</code>）</td>
+<td style="text-align: center;">6.15 / 9.93</td>
+<td style="text-align: center;">836（0.6B 达 2,000×）</td>
+<td style="text-align: left;">Apache-2.0；LS-other <strong>3.38%</strong> / AISHELL-2 <strong>2.71%</strong> / SpeechIO <strong>2.88%</strong>（<code>2601.21337</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>NVIDIA Canary-Qwen-2.5B</strong></td>
-<td style="text-align: center;">2.5B</td>
+<td style="text-align: left;"><strong>NVIDIA Canary-Qwen-2.5B</strong>（2.5B）</td>
 <td style="text-align: left;">FastConformer / Qwen</td>
 <td style="text-align: center;">5.63</td>
+<td style="text-align: center;">—</td>
 <td style="text-align: center;">418.28</td>
-<td style="text-align: left;"><strong>CC-BY-4.0</strong>（商用洁净 LLM 混合 ASR 标杆）</td>
+<td style="text-align: left;"><strong>CC-BY-4.0</strong>（商用洁净 8 集 LLM 混合 ASR 标杆）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>IBM Granite-Speech-3.3-8B</strong></td>
-<td style="text-align: center;">8B</td>
+<td style="text-align: left;"><strong>IBM Granite-Speech-3.3-8B</strong>（8B）</td>
 <td style="text-align: left;">Conformer / Granite</td>
 <td style="text-align: center;">5.85</td>
+<td style="text-align: center;">—</td>
 <td style="text-align: center;">31.0</td>
 <td style="text-align: left;">早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>NVIDIA Parakeet-TDT-0.6B v2</strong></td>
-<td style="text-align: center;">0.6B</td>
+<td style="text-align: left;"><strong>NVIDIA Parakeet-TDT-0.6B</strong>（v2 / v3）</td>
 <td style="text-align: left;">FastConformer / TDT</td>
-<td style="text-align: center;">6.05</td>
-<td style="text-align: center;"><strong>3,386.02</strong></td>
-<td style="text-align: left;"><strong>CC-BY-4.0</strong>；v3 扩至 25 欧语（6.32% WER / 3,332.74×）</td>
+<td style="text-align: center;">6.05 / 6.32</td>
+<td style="text-align: center;">— / 6.95（<code>URGENT24</code> 11.50）</td>
+<td style="text-align: center;">3,386 / <strong>14,320</strong></td>
+<td style="text-align: left;"><strong>CC-BY-4.0</strong>；v3 扩至 25 欧语（H200 实测 <code>14,320×</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Microsoft Phi-4-Multimodal</strong></td>
-<td style="text-align: center;">5.6B</td>
+<td style="text-align: left;"><strong>Microsoft Phi-4-Multimodal</strong>（5.6B）</td>
 <td style="text-align: left;">Conformer / MoLoRA</td>
 <td style="text-align: center;">6.14</td>
+<td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: left;"><strong>MIT</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>OpenAI Whisper-large-v3 / turbo</strong></td>
-<td style="text-align: center;">1.55B / 809M</td>
+<td style="text-align: left;"><strong>OpenAI Whisper-large-v3 / turbo</strong>（1.55B / 809M）</td>
 <td style="text-align: left;">Transformer Enc-Dec</td>
 <td style="text-align: center;">7.44 / 7.83</td>
-<td style="text-align: center;">145.51 / 200.0</td>
+<td style="text-align: center;">8.24 / 13.73（v3）</td>
+<td style="text-align: center;">146 / 471（turbo 200）</td>
 <td style="text-align: left;"><strong>MIT</strong>；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56%</td>
 </tr>
 </tbody>
 </table></div>
 <p>中文四集同框架按 AISHELL-1/2 与 WenetSpeech 两子集均值 CER 计（源 <code>2501.14350</code> 与 <code>2603.10420</code>）：<strong><code>FireRedASR2-LLM</code> 2.89%</strong>、<code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>、<code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>、<code>Seed-ASR</code> <strong>3.33%</strong>、<code>SenseVoice-L</code> <strong>4.47%</strong>、<code>Paraformer-Large</code> <strong>4.56%</strong>、<code>Whisper-large-v3</code> <strong>9.86%</strong>。</p>
 <h4 id="h4-矩阵-b-零样本-tts-seed-tts-eval-与神经编解码器重建">矩阵 B：零样本 TTS（<code>Seed-TTS-Eval</code>）与神经编解码器重建（<code>LibriSpeech test-clean</code>）</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（零样本 TTS 模型 / 开源）"><table>
+<p>下两表将原先 8 列宽表合并为 5～6 列紧凑视图，零信息损失且适配离线网页与 PDF 排版：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（零样本 TTS 模型（规模 / 开源） / test-en WER / SIM-o）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">零样本 TTS 模型</th>
-<th scope="col" style="text-align: center;">开源</th>
-<th scope="col" style="text-align: center;">参数量</th>
-<th scope="col" style="text-align: center;"><code>test-en</code> WER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;"><code>test-en</code> SIM-o $\uparrow$</th>
-<th scope="col" style="text-align: center;"><code>test-zh</code> CER (%) $\downarrow$</th>
-<th scope="col" style="text-align: center;"><code>test-zh</code> SIM-o $\uparrow$</th>
-<th scope="col" style="text-align: center;"><code>test-hard</code> CER (%) $\downarrow$</th>
+<th scope="col" style="text-align: left;">零样本 TTS 模型（规模 / 开源）</th>
+<th scope="col" style="text-align: center;"><code>test-en</code> WER $\downarrow$ / SIM-o $\uparrow$</th>
+<th scope="col" style="text-align: center;"><code>test-zh</code> CER $\downarrow$ / SIM-o $\uparrow$</th>
+<th scope="col" style="text-align: center;"><code>test-hard</code> CER $\downarrow$</th>
+<th scope="col" style="text-align: left;">许可与口径备注</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Human (Ground Truth)</strong></td>
+<td style="text-align: left;"><strong>Human (Ground Truth)</strong>（—）</td>
+<td style="text-align: center;">2.14 / 0.734</td>
+<td style="text-align: center;">1.26 / 0.755</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">2.14</td>
-<td style="text-align: center;">0.734</td>
-<td style="text-align: center;">1.26</td>
-<td style="text-align: center;">0.755</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;">人类朗读真值参考基线</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-TTS-12Hz-1.7B-Base</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">1.7B</td>
-<td style="text-align: center;"><strong>1.24</strong></td>
-<td style="text-align: center;">—（10 语 Tab. 6）</td>
-<td style="text-align: center;">0.77</td>
+<td style="text-align: left;"><strong>Qwen3-TTS-12Hz-1.7B-Base</strong>（1.7B / 是）</td>
+<td style="text-align: center;"><strong>1.24</strong> / —</td>
+<td style="text-align: center;">0.77 / —</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;">Apache-2.0（<code>2601.15621</code>）；10 语 SIM 见原论文 Tab. 6</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>CosyVoice 3 (RL / Tab. 5)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">0.5B–1.5B</td>
-<td style="text-align: center;">1.45</td>
-<td style="text-align: center;">0.720</td>
-<td style="text-align: center;"><strong>0.71</strong></td>
-<td style="text-align: center;">0.781</td>
+<td style="text-align: left;"><strong>CosyVoice 3 (RL / Tab. 5)</strong>（0.5B–1.5B / 是）</td>
+<td style="text-align: center;">1.45 / 0.720</td>
+<td style="text-align: center;"><strong>0.71</strong> / 0.781</td>
 <td style="text-align: center;"><strong>5.83</strong></td>
+<td style="text-align: left;">Apache-2.0（<code>2505.17589</code>）；<code>hard</code> SIM-o 0.758</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>VoxCPM2 (48 kHz 无码本)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">2.0B</td>
-<td style="text-align: center;">1.84</td>
-<td style="text-align: center;"><strong>0.753</strong></td>
-<td style="text-align: center;">0.97</td>
-<td style="text-align: center;"><strong>0.795</strong></td>
+<td style="text-align: left;"><strong>VoxCPM2 (48 kHz 无码本)</strong>（2.0B / 是）</td>
+<td style="text-align: center;">1.84 / <strong>0.753</strong></td>
+<td style="text-align: center;">0.97 / <strong>0.795</strong></td>
 <td style="text-align: center;">8.13</td>
+<td style="text-align: left;">Apache-2.0（<code>2606.06928</code>）；仅录已核验 Seed-TTS-Eval 实测</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>F5-TTS</strong>（权重 NC）</td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">0.3B</td>
-<td style="text-align: center;">1.83</td>
-<td style="text-align: center;">0.647</td>
-<td style="text-align: center;">1.56</td>
-<td style="text-align: center;">0.741</td>
+<td style="text-align: left;"><strong>F5-TTS</strong>（0.3B / 是，权重 NC）</td>
+<td style="text-align: center;">1.83 / 0.647</td>
+<td style="text-align: center;">1.56 / 0.741</td>
 <td style="text-align: center;">8.67</td>
+<td style="text-align: left;">代码 MIT，权重受原版 Emilia NC 传染（见 <code>L05</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>IndexTTS 2</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">1.5B</td>
-<td style="text-align: center;">2.23</td>
-<td style="text-align: center;">0.706</td>
-<td style="text-align: center;">1.03</td>
-<td style="text-align: center;">0.765</td>
+<td style="text-align: left;"><strong>IndexTTS 2</strong>（1.5B / 是）</td>
+<td style="text-align: center;">2.23 / 0.706</td>
+<td style="text-align: center;">1.03 / 0.765</td>
 <td style="text-align: center;">7.12</td>
+<td style="text-align: left;">含 Bilibili 规模与竞品条款（见 <code>L10</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>VibeVoice-1.5B</strong>（90 min）</td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">1.5B</td>
-<td style="text-align: center;">3.04</td>
-<td style="text-align: center;">0.689</td>
-<td style="text-align: center;">1.16</td>
-<td style="text-align: center;">0.744</td>
+<td style="text-align: left;"><strong>VibeVoice-1.5B</strong>（1.5B / 是，90 min）</td>
+<td style="text-align: center;">3.04 / 0.689</td>
+<td style="text-align: center;">1.16 / 0.744</td>
 <td style="text-align: center;">—</td>
+<td style="text-align: left;">面向长程多说话人连续潜空间合成（<code>2508.19205</code>）</td>
 </tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（神经编解码器（LibriSpeech test-clean） / 因果）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（神经编解码器（因果性） / 帧率 / 码率）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">神经编解码器（<code>LibriSpeech test-clean</code>）</th>
-<th scope="col" style="text-align: center;">因果</th>
+<th scope="col" style="text-align: left;">神经编解码器（因果性）</th>
 <th scope="col" style="text-align: center;">帧率 / 码率</th>
 <th scope="col" style="text-align: center;">PESQ-WB $\uparrow$</th>
 <th scope="col" style="text-align: center;">STOI $\uparrow$</th>
-<th scope="col" style="text-align: center;">UTMOS $\uparrow$</th>
-<th scope="col" style="text-align: center;">SIM $\uparrow$</th>
+<th scope="col" style="text-align: center;">UTMOS / SIM $\uparrow$</th>
 <th scope="col" style="text-align: center;">dWER / Recon WER (%) $\downarrow$</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz (16-cb)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">12.5 Hz / 2.20 kbps</td>
-<td style="text-align: center;"><strong>3.21</strong></td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer</strong>（因果 80 ms）</td>
+<td style="text-align: center;">12.5 Hz / 2.00 kbps</td>
+<td style="text-align: center;"><strong>3.41</strong></td>
 <td style="text-align: center;"><strong>0.96</strong></td>
-<td style="text-align: center;"><strong>4.16</strong></td>
-<td style="text-align: center;"><strong>0.95</strong></td>
-<td style="text-align: center;">—</td>
+<td style="text-align: center;">— / <strong>0.95</strong></td>
+<td style="text-align: center;">—（Apache-2.0，<code>2602.10934</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mimi (16-cb / 8-cb / 6-cb 三口径)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">12.5 Hz / 2.20 / 1.10 / 0.83 kbps</td>
+<td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz (16-cb)</strong>（因果）</td>
+<td style="text-align: center;">12.5 Hz / 2.20 kbps</td>
+<td style="text-align: center;">3.21</td>
+<td style="text-align: center;"><strong>0.96</strong></td>
+<td style="text-align: center;"><strong>4.16</strong> / <strong>0.95</strong></td>
+<td style="text-align: center;">—（Apache-2.0）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mimi (16 / 8 / 6-cb 三口径)</strong>（因果）</td>
+<td style="text-align: center;">12.5 Hz / 2.20 · 1.10 · 0.83 kbps</td>
 <td style="text-align: center;">2.88 / 2.26 / 1.99</td>
 <td style="text-align: center;">0.94 / 0.90 / 0.89</td>
-<td style="text-align: center;">3.87 / 3.50 / 3.43</td>
-<td style="text-align: center;">0.87 / 0.70 / —</td>
-<td style="text-align: center;">— / 6.91 / —</td>
+<td style="text-align: center;">3.87·3.50·3.43 / 0.87·0.70·—</td>
+<td style="text-align: center;">— / 6.91 / —（CC-BY-4.0）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>X-Codec 2.0 (FSQ 65536)</strong></td>
-<td style="text-align: center;">否</td>
+<td style="text-align: left;"><strong>X-Codec 2.0 (FSQ 65536)</strong>（非因果）</td>
 <td style="text-align: center;">50.0 Hz / 0.80 kbps</td>
 <td style="text-align: center;">2.44</td>
 <td style="text-align: center;">0.92</td>
-<td style="text-align: center;">4.13</td>
-<td style="text-align: center;">0.82</td>
-<td style="text-align: center;">2.47（HuBERT-L）</td>
+<td style="text-align: center;">4.13 / 0.82</td>
+<td style="text-align: center;">2.47（HuBERT-L；权重 NC <code>L05</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>FocalCodec-S@50-65k</strong>（80 ms）</td>
-<td style="text-align: center;">是</td>
+<td style="text-align: left;"><strong>FocalCodec-S@50-65k</strong>（因果 80 ms）</td>
 <td style="text-align: center;">50.0 Hz / 0.80 kbps</td>
 <td style="text-align: center;">—（作者省略）</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">3.85</td>
-<td style="text-align: center;">0.970</td>
+<td style="text-align: center;">3.85 / <strong>0.970</strong></td>
 <td style="text-align: center;">3.68（Whisper-s）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>ZipCodec</strong>（160 ms）</td>
-<td style="text-align: center;">是</td>
+<td style="text-align: left;"><strong>ZipCodec</strong>（因果 160 ms）</td>
 <td style="text-align: center;"><strong>6.25 Hz</strong> / 0.80 kbps</td>
 <td style="text-align: center;">—（作者省略）</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;"><strong>3.89</strong></td>
-<td style="text-align: center;">—</td>
+<td style="text-align: center;"><strong>3.89</strong> / —</td>
 <td style="text-align: center;"><strong>2.83</strong>（Whisper-s）</td>
 </tr>
 </tbody>
 </table></div>
 <h4 id="h4-矩阵-c-音频理解推理-全双工-voice-agent-与全模态基准快照">矩阵 C：音频理解推理、全双工 Voice Agent 与全模态基准快照</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（模型 / 开源）"><table>
+<p>下表由原先 9 列精简为 6 列高可读视图，完整保留全部核验数值与版本口径标注：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（模型（开源状态） / MMAU / MMAR (%)）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">模型</th>
-<th scope="col" style="text-align: center;">开源</th>
-<th scope="col" style="text-align: center;">MMAU (%)</th>
-<th scope="col" style="text-align: center;">MMAR (%)</th>
-<th scope="col" style="text-align: center;">VoiceBench</th>
-<th scope="col" style="text-align: center;">Big-Bench Audio (S2T)</th>
+<th scope="col" style="text-align: left;">模型（开源状态）</th>
+<th scope="col" style="text-align: center;">MMAU / MMAR (%)</th>
+<th scope="col" style="text-align: center;">VoiceBench / BB-Audio (S2T)</th>
 <th scope="col" style="text-align: center;">WorldSense (%)</th>
 <th scope="col" style="text-align: center;">Daily-Omni (%)</th>
-<th scope="col" style="text-align: center;">Video-MME (%)（严格标定模式）</th>
+<th scope="col" style="text-align: left;">Video-MME（标定模式）与补充锚点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Qwen3.5-Omni-Plus</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: center;"><strong>82.2</strong></td>
-<td style="text-align: center;">80.0</td>
-<td style="text-align: center;"><strong>93.1</strong></td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;"><strong>Qwen3.5-Omni-Plus</strong>（闭源）</td>
+<td style="text-align: center;"><strong>82.2</strong> / 80.0</td>
+<td style="text-align: center;"><strong>93.1</strong> / —</td>
 <td style="text-align: center;">62.8</td>
 <td style="text-align: center;">84.68</td>
-<td style="text-align: center;">83.7（w/ audio）</td>
+<td style="text-align: left;">83.7（w/ audio）；MMSU 82.8</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Gemini 3.1 Pro (Preview)</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: center;">81.1</td>
-<td style="text-align: center;"><strong>83.7</strong></td>
-<td style="text-align: center;">88.9</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;"><strong>Gemini 3.1 Pro (Preview)</strong>（闭源）</td>
+<td style="text-align: center;">81.1 / <strong>83.7</strong></td>
+<td style="text-align: center;">88.9 / —</td>
 <td style="text-align: center;"><strong>65.5</strong></td>
 <td style="text-align: center;">82.79</td>
-<td style="text-align: center;">—（Gemini 3 Pro: <strong>88.6</strong> w/o sub）</td>
+<td style="text-align: left;">—（Gemini 3 Pro: <strong>88.6</strong> w/o sub）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Step-Audio-R1.5 (32B)</strong></td>
-<td style="text-align: center;">否</td>
-<td style="text-align: center;">77.9</td>
+<td style="text-align: left;"><strong>Step-Audio-R1.5 (32B)</strong>（闭源）</td>
+<td style="text-align: center;">77.9 / —</td>
+<td style="text-align: center;">— / —</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—（8 集均 77.97；Audio MC 41.15）</td>
+<td style="text-align: left;">8 集均 77.97；Audio MC 41.15；MMSU <strong>98.3</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Step-Audio-R1</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">77.7</td>
+<td style="text-align: left;"><strong>Step-Audio-R1</strong>（开源）</td>
+<td style="text-align: center;">77.7 / —</td>
+<td style="text-align: center;">— / <strong>98.7</strong></td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;"><strong>98.7</strong></td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;">开源音频推理早期标杆</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B-Thinking</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">77.6（v05.15.25）</td>
-<td style="text-align: center;">66.4</td>
-<td style="text-align: center;">89.5</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B-Thinking</strong>（开源）</td>
+<td style="text-align: center;">77.6（v05.15.25）/ 66.4</td>
+<td style="text-align: center;">89.5 / —</td>
 <td style="text-align: center;">54.1</td>
 <td style="text-align: center;">73.60</td>
-<td style="text-align: center;">—（Instruct: 70.5 w/o sub）</td>
+<td style="text-align: left;">Instruct: 70.5（w/o sub）；Apache-2.0</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MiniCPM-o 4.5 (9B)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;"><strong>MiniCPM-o 4.5 (9B)</strong>（开源）</td>
+<td style="text-align: center;">— / —</td>
+<td style="text-align: center;">— / —</td>
 <td style="text-align: center;">55.7</td>
 <td style="text-align: center;"><strong>80.2</strong></td>
-<td style="text-align: center;">83.22（Short w/ audio）</td>
+<td style="text-align: left;">83.22（Short w/ audio）；端侧全双工主力</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>LongCat-Flash-Omni (560B/27B)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: left;"><strong>LongCat-Flash-Omni (560B/27B)</strong>（开源）</td>
+<td style="text-align: center;">— / —</td>
+<td style="text-align: center;">— / —</td>
 <td style="text-align: center;">60.89</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">78.2（w/ audio；OmniBench <strong>61.38</strong>）</td>
+<td style="text-align: left;">78.2（w/ audio）；OmniBench <strong>61.38</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo Next (AF-Next)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">75.76</td>
-<td style="text-align: center;">63.0</td>
+<td style="text-align: left;"><strong>Audio Flamingo Next (AF-Next)</strong>（开源）</td>
+<td style="text-align: center;">75.76 / 63.0</td>
+<td style="text-align: center;">— / —</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—（<code>2604.10905</code>，MMAU-Pro <strong>58.7</strong>）</td>
+<td style="text-align: left;"><code>2604.10905</code>；MMAU-Pro <strong>58.7</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Audio Flamingo 3 (7B +Think)</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">74.26</td>
-<td style="text-align: center;">60.1</td>
+<td style="text-align: left;"><strong>Audio Flamingo 3 (7B +Think)</strong>（开源）</td>
+<td style="text-align: center;">74.26 / 60.1</td>
+<td style="text-align: center;">— / —</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—（MMAU-Pro 51.7）</td>
+<td style="text-align: left;">MMAU-Pro 51.7；NVIDIA OneWay NC（<code>L12</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MiMo-Audio-7B-Instruct</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">81.68（v05.15.25）</td>
+<td style="text-align: left;"><strong>MiMo-Audio-7B-Instruct</strong>（开源）</td>
+<td style="text-align: center;">81.68（v05.15.25）/ —</td>
+<td style="text-align: center;">— / 72.9</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">72.9</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
-<td style="text-align: center;">—（原划分 59.2，凸显划分漂移）</td>
+<td style="text-align: left;">原划分 59.2，凸显 MMAU 划分漂移</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Qwen2.5-Omni-7B</strong></td>
-<td style="text-align: center;">是</td>
-<td style="text-align: center;">65.60（v05.15.25: 71.0+）</td>
-<td style="text-align: center;">56.7</td>
-<td style="text-align: center;">74.12</td>
-<td style="text-align: center;">54.2</td>
+<td style="text-align: left;"><strong>Qwen2.5-Omni-7B</strong>（开源）</td>
+<td style="text-align: center;">65.60（v05: 71.0+）/ 56.7</td>
+<td style="text-align: center;">74.12 / 54.2</td>
 <td style="text-align: center;">45.4</td>
 <td style="text-align: center;">62.07</td>
-<td style="text-align: center;">64.3（w/o sub）/ 72.4（w/ sub）</td>
+<td style="text-align: left;">64.3（w/o sub）/ 72.4（w/ sub）；Apache-2.0</td>
 </tr>
 </tbody>
 </table></div>
@@ -2676,7 +2860,7 @@ window.MathJax = {
 </ul>
 <h3 id="sec-2-4">2.4 商业 Voice API 与自建 GPU 单位成本经济学快照（<code>2026-12</code>）</h3>
 <p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 token 系统提示词：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（架构与代表栈 / 传输层）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（架构与代表栈 / 传输层）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">架构与代表栈</th>
@@ -2760,7 +2944,7 @@ window.MathJax = {
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 分类架构与五级许可拉取策略</h3>
 <p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。同步实施<strong>五级许可门禁</strong>：<code>permissive</code>、<code>weak_copyleft</code>、<strong><code>strong_copyleft</code></strong>（默认拒绝稀疏检出，专防 GPL-3.0 强传染）、<code>non_commercial_research</code> 与 <code>closed_api_metadata_only</code>。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
 <p>须严格区分“源码只读检出许可”与“商业生产部署许可”：<code>open-mmlab/Amphion</code> 与 <code>KwaiVGI/LivePortrait</code> 的源码树本身均为 MIT，因此在只读源码检出层归属 <code>permissive</code>；但若商用其配套 <code>Emilia</code> 权重（见 <code>L05</code>）或内嵌 <code>InsightFace</code> 检测器（见 <code>L11</code>），仍将触发非商用传染陷阱。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（分类编号 / 领域分类）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（分类编号 / 领域分类）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">分类编号</th>
@@ -2825,7 +3009,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-3-3">3.3 二十五类高危四层开源许可陷阱总账（<code>L01</code>–<code>L25</code>）</h3>
 <p>下表涵盖语音、全模态、音乐音效、端侧运行时与临床生物声学全栈，作为项目立项前的强制合规自查清单：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（编号 / 涉及项目 / 仓库）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（编号 / 涉及项目 / 仓库）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -3015,7 +3199,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-3-4">3.4 已核验的 18 组上游规范仓库迁移路径</h3>
 <p>撰文与自动化拉取脚本应统一采用下表右侧的规范权威地址，避免沿用旧组织名、废弃客户端包或论文简称导致 404：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">常见旧简称 / 迁移前路径</th>
@@ -3120,7 +3304,7 @@ window.MathJax = {
 <h2 id="sec-4">4. 全书取证级引用勘误与永久 CI 禁用门禁总账（<code>[B-官方文档与论文]</code>）</h2>
 <p>全书经 <code>2026-12-08</code> 对全仓与审校报告共计 901 个唯一 arXiv 编号实施 100% 官方页面直连核验，确立零容忍 CI 引用门禁。以下正文与表格仅列<strong>经一手源核验的唯一权威正解</strong>；全部 21 项禁用编号与 6 项退役/虚构缩写按 <a href="../../scripts/quality_check.py"><code>scripts/quality_check.py</code></a> 门禁规则单独收录于 §4.3 机器可读围栏块中，确保正文中零触发。</p>
 <h3 id="sec-4-1">4.1 高易错论文编号、误映射真实论文与规范基准名权威正解表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（研究对象 / 权威核验编号 / 规范名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 26（研究对象 / 权威核验编号 / 规范名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">研究对象</th>
@@ -3237,7 +3421,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-4-2">4.2 关键技术规格、作者归属与同名文献消歧真值表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（序号 / 模型 / 文献）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（序号 / 模型 / 文献）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">序号</th>
@@ -3357,7 +3541,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -3368,7 +3552,9 @@ window.MathJax = {
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -3509,7 +3695,7 @@ window.MathJax = {
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -3521,7 +3707,7 @@ window.MathJax = {
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -3540,7 +3726,7 @@ window.MathJax = {
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -3551,6 +3737,139 @@ window.MathJax = {
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -3572,6 +3891,7 @@ window.MathJax = {
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -3583,24 +3903,52 @@ window.MathJax = {
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -3610,6 +3958,7 @@ window.MathJax = {
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -3617,21 +3966,25 @@ window.MathJax = {
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -3660,7 +4013,7 @@ window.MathJax = {
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -3708,17 +4061,43 @@ window.MathJax = {
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -3751,13 +4130,28 @@ window.MathJax = {
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -3963,6 +4357,10 @@ window.MathJax = {
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

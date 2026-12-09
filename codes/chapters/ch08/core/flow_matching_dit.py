@@ -1,6 +1,22 @@
 """Chapter 8 pure-NumPy numerical core: DiT AdaLN-Zero, OT-CFM vs. v-prediction,
 Dual-CFG, timing conditioning, masked-ODE audio inpainting, and REPA alignment.
 
+Every public kernel maps directly to numbered equations and sections in Chapter 8
+(``chapters/08_music-sfx-av-generation.md`` §8.1–§8.2):
+  1. §8.1.3 Eq. (8-1)–(8-2): AdaLN-Zero DiT modulation, zero-init identity & Jacobian
+     [Exact Algorithm].
+  2. §8.1.3 Eq. (8-3)–(8-4): Cosine VP schedule & closed-form v-prediction inversion
+     [Exact Algorithm].
+  3. §8.1.3 Eq. (8-5)–(8-6): OT-CFM straight-line interpolation, geometric tortuosity /
+     Rectified-Flow curvature, and Euler/Midpoint ODE comparison [Exact Algorithm /
+     Mechanistic Toy].
+  4. §8.1.3 Eq. (8-7): Sequential Dual-CFG velocity decomposition & clipping Pareto audit
+     [Exact Algorithm / Mechanistic Toy].
+  5. §8.1.3 Eq. (8-8)–(8-9): Masked-ODE audio inpainting clamping & REPA intermediate
+     representation cosine alignment loss + analytical gradients [Exact Algorithm].
+  6. §8.2.1 Eq. (8-10)–(8-11): Long-form 96-bar musical beat-drift random walk vs. hybrid
+     DiT metrical anchoring [Mechanistic Toy].
+
 All functions run deterministically on CPU with zero GPU or deep-learning framework
 dependencies, following global notation N1-N9 (flow time tau in [0, 1], discrete
 frame step t, guidance weights w_cfg / (w_1, w_2), binary mask m_bin).
@@ -28,24 +44,33 @@ def _as_finite_float_array(arr: np.ndarray | list | float, name: str) -> np.ndar
 
 
 def silu(x: np.ndarray) -> np.ndarray:
-    """SiLU / Swish activation x * sigmoid(x), numerically stable."""
-    arr = _as_finite_float_array(x, "x")
+    """SiLU / Swish activation x * sigmoid(x), numerically stable.
+
+    Implements Ch 8 §8.1.3 Eq. (8-1) conditioning nonlinearity.
+    Epistemic badge: [Exact Algorithm].
+    """
+    arr = _as_finite_float_array(x, "x")  # (...)
+    # Split positive/negative branches to avoid exp(large positive) overflow.
     pos = arr >= 0.0
     sig = np.empty_like(arr)
     sig[pos] = 1.0 / (1.0 + np.exp(-arr[pos]))
     exp_x = np.exp(arr[~pos])
     sig[~pos] = exp_x / (1.0 + exp_x)
-    return arr * sig
+    return arr * sig  # (...)
 
 
 def layer_norm_no_affine(x: np.ndarray, eps: float = 1e-6) -> np.ndarray:
-    """Parameter-free LayerNorm along the last axis (DiT AdaLN-Zero base norm)."""
-    arr = _as_finite_float_array(x, "x")
+    """Parameter-free LayerNorm along the last axis (DiT AdaLN-Zero base norm).
+
+    Implements Ch 8 §8.1.3 Eq. (8-2) affine-free normalization before AdaLN modulation.
+    Epistemic badge: [Exact Algorithm].
+    """
+    arr = _as_finite_float_array(x, "x")  # (..., D)
     if eps <= 0.0 or not math.isfinite(eps):
         raise ValueError("eps must be finite and strictly positive")
-    mean = np.mean(arr, axis=-1, keepdims=True)
-    var = np.mean((arr - mean) ** 2, axis=-1, keepdims=True)
-    return (arr - mean) / np.sqrt(var + eps)
+    mean = np.mean(arr, axis=-1, keepdims=True)  # (..., 1)
+    var = np.mean((arr - mean) ** 2, axis=-1, keepdims=True)  # (..., 1)
+    return (arr - mean) / np.sqrt(var + eps)  # (..., D)
 
 
 # ---------------------------------------------------------------------------
@@ -57,19 +82,23 @@ def sinusoidal_timestep_embedding(
     dim: int,
     max_period: float = 10000.0,
 ) -> np.ndarray:
-    """Continuous flow-time tau in [0, 1] Fourier embedding of shape (..., dim)."""
+    """Continuous flow-time tau in [0, 1] Fourier embedding of shape (..., dim).
+
+    Implements Ch 8 §8.1.3 DiT continuous flow-time conditioning input.
+    Epistemic badge: [Exact Algorithm].
+    """
     if not isinstance(dim, int) or dim < 2 or dim % 2 != 0:
         raise ValueError("dim must be an even integer >= 2")
     if max_period <= 1.0 or not math.isfinite(max_period):
         raise ValueError("max_period must be finite and > 1")
-    t_arr = _as_finite_float_array(tau, "tau")
+    t_arr = _as_finite_float_array(tau, "tau")  # (...)
     scalar = t_arr.ndim == 0
-    t_flat = np.atleast_1d(t_arr)
+    t_flat = np.atleast_1d(t_arr)  # (...,)
     half = dim // 2
-    freqs = np.exp(-math.log(max_period) * np.arange(half, dtype=np.float64) / max(half, 1))
+    freqs = np.exp(-math.log(max_period) * np.arange(half, dtype=np.float64) / max(half, 1))  # (dim/2,)
     # Scale [0, 1] flow time by 1000 so low/high frequencies span meaningful phase ranges
-    args = (t_flat[..., None] * 1000.0) * freqs
-    emb = np.concatenate([np.cos(args), np.sin(args)], axis=-1)
+    args = (t_flat[..., None] * 1000.0) * freqs  # (..., dim/2)
+    emb = np.concatenate([np.cos(args), np.sin(args)], axis=-1)  # (..., dim)
     return emb[0] if scalar else emb
 
 
@@ -81,6 +110,9 @@ def timing_conditioning_embed(
     max_seconds: float = 512.0,
 ) -> dict[str, np.ndarray | float]:
     """Stable Audio style timing conditioning embedding for (seconds_start, seconds_total).
+
+    Implements Ch 8 §8.1.4 & §8.2.2 Stable Audio duration/position disambiguation.
+    Epistemic badge: [Exact Algorithm].
 
     Maps normalized start time, total duration, and relative progress into a smooth
     concatenated Fourier feature vector so a fixed-window DiT distinguishes intro,
@@ -142,11 +174,15 @@ def adaln_zero_modulate(
     gamma: np.ndarray,
     beta: np.ndarray,
 ) -> np.ndarray:
-    """Apply AdaLN scale-shift: (1 + gamma) * h_norm + beta."""
-    hn = _as_finite_float_array(h_norm, "h_norm")
-    g = _as_finite_float_array(gamma, "gamma")
-    b = _as_finite_float_array(beta, "beta")
-    return (1.0 + g) * hn + b
+    """Apply AdaLN scale-shift: (1 + gamma) * h_norm + beta.
+
+    Implements Ch 8 §8.1.3 Eq. (8-2) affine modulation centered at identity (gamma=0 -> scale 1).
+    Epistemic badge: [Exact Algorithm].
+    """
+    hn = _as_finite_float_array(h_norm, "h_norm")  # (T, D)
+    g = _as_finite_float_array(gamma, "gamma")  # (1, D) or (D,)
+    b = _as_finite_float_array(beta, "beta")  # (1, D) or (D,)
+    return (1.0 + g) * hn + b  # (T, D)
 
 
 def adaln_zero_split_params(
@@ -156,19 +192,22 @@ def adaln_zero_split_params(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Compute (gamma1, beta1, alpha1, gamma2, beta2, alpha2) from conditioning vector.
 
+    Implements Ch 8 §8.1.3 Eq. (8-1) MLP projection from conditioning c_emb.
+    Epistemic badge: [Exact Algorithm].
+
     Shapes:
         c_emb: (D_c,)
         w_mod: (6 * D, D_c)
         b_mod: (6 * D,)
     """
-    c = _as_finite_float_array(c_emb, "c_emb")
-    w = _as_finite_float_array(w_mod, "w_mod")
-    b = _as_finite_float_array(b_mod, "b_mod")
+    c = _as_finite_float_array(c_emb, "c_emb")  # (D_c,)
+    w = _as_finite_float_array(w_mod, "w_mod")  # (6*D, D_c)
+    b = _as_finite_float_array(b_mod, "b_mod")  # (6*D,)
     if c.ndim != 1 or w.ndim != 2 or b.ndim != 1:
         raise ValueError("c_emb must be 1D, w_mod 2D, b_mod 1D")
     if w.shape[1] != c.shape[0] or w.shape[0] != b.shape[0] or b.shape[0] % 6 != 0:
         raise ValueError("shape mismatch in AdaLN-Zero projection")
-    raw = w @ silu(c) + b
+    raw = w @ silu(c) + b  # (6*D,)
     d = b.shape[0] // 6
     chunks = np.split(raw, 6)
     assert all(ch.shape == (d,) for ch in chunks)
@@ -186,6 +225,9 @@ def adaln_zero_dit_block(
 ) -> dict[str, np.ndarray]:
     """Execute one DiT AdaLN-Zero block on token matrix x of shape (T, D).
 
+    Implements Ch 8 §8.1.3 Eq. (8-1)–(8-2).
+    Epistemic badge: [Exact Algorithm].
+
     Equations:
         h1 = (1 + gamma1) * LN(x) + beta1
         y  = x + alpha1 * Attn(h1)
@@ -195,20 +237,21 @@ def adaln_zero_dit_block(
     When w_mod = 0 and b_mod = 0 (AdaLN-Zero initialization), gamma = beta = alpha = 0
     so z == x identically regardless of attn_fn and ffn_fn weights.
     """
-    x_arr = _as_finite_float_array(x, "x")
+    x_arr = _as_finite_float_array(x, "x")  # (T, D)
     if x_arr.ndim != 2:
         raise ValueError("x must have shape (T, D)")
     g1, b1, a1, g2, b2, a2 = adaln_zero_split_params(c_emb, w_mod, b_mod)
     if g1.shape[0] != x_arr.shape[1]:
         raise ValueError("AdaLN parameter dim must match x.shape[1]")
 
-    h1 = adaln_zero_modulate(layer_norm_no_affine(x_arr, eps=eps), g1[None, :], b1[None, :])
-    attn_out = _as_finite_float_array(attn_fn(h1), "attn_out")
-    y = x_arr + a1[None, :] * attn_out
+    # Broadcast (1, D) parameters across all T sequence tokens.
+    h1 = adaln_zero_modulate(layer_norm_no_affine(x_arr, eps=eps), g1[None, :], b1[None, :])  # (T, D)
+    attn_out = _as_finite_float_array(attn_fn(h1), "attn_out")  # (T, D)
+    y = x_arr + a1[None, :] * attn_out  # (T, D); zero-init alpha1 makes block an exact identity
 
-    h2 = adaln_zero_modulate(layer_norm_no_affine(y, eps=eps), g2[None, :], b2[None, :])
-    ffn_out = _as_finite_float_array(ffn_fn(h2), "ffn_out")
-    z = y + a2[None, :] * ffn_out
+    h2 = adaln_zero_modulate(layer_norm_no_affine(y, eps=eps), g2[None, :], b2[None, :])  # (T, D)
+    ffn_out = _as_finite_float_array(ffn_fn(h2), "ffn_out")  # (T, D)
+    z = y + a2[None, :] * ffn_out  # (T, D)
 
     return {
         "out": z,
@@ -233,7 +276,11 @@ def adaln_zero_block_jacobian_wrt_input(
     ffn_fn: Callable[[np.ndarray], np.ndarray],
     eps_fd: float = 1e-6,
 ) -> np.ndarray:
-    """Central finite-difference Jacobian dz/dx flattened to (T*D, T*D) for toy checks."""
+    """Central finite-difference Jacobian dz/dx flattened to (T*D, T*D) for toy checks.
+
+    Implements Ch 8 §8.1.3 Eq. (8-2) zero-init gradient highway audit (dz/dx == I).
+    Epistemic badge: [Exact Algorithm].
+    """
     x_arr = _as_finite_float_array(x, "x")
     n = x_arr.size
     jac = np.zeros((n, n), dtype=np.float64)
@@ -253,6 +300,9 @@ def adaln_zero_block_jacobian_wrt_input(
 def cosine_diffusion_schedule(tau: float | np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Variance-preserving trigonometric schedule in noise->data flow time tau in [0, 1].
 
+    Implements Ch 8 §8.1.3 Eq. (8-3) unit-circle schedule.
+    Epistemic badge: [Exact Algorithm].
+
     alpha(tau) = sin(pi/2 * tau), sigma(tau) = cos(pi/2 * tau),
     satisfying alpha^2 + sigma^2 = 1, alpha(0)=0, sigma(0)=1 (pure noise),
     alpha(1)=1, sigma(1)=0 (clean latent).
@@ -271,10 +321,13 @@ def v_prediction_forward_and_inverse(
 ) -> dict[str, np.ndarray | float]:
     """Compute v-prediction latent, target velocity, and exact closed-form inversion.
 
+    Implements Ch 8 §8.1.3 Eq. (8-3)–(8-4).
+    Epistemic badge: [Exact Algorithm].
+
     Under alpha^2 + sigma^2 = 1:
         z_tau = alpha * z_1 + sigma * eps
         v_tau = alpha * eps - sigma * z_1
-    Inverse recovery:
+    Inverse recovery (orthogonal 2x2 rotation avoids 1/alpha blowup at low SNR):
         z_1_hat = alpha * z_tau - sigma * v_tau
         eps_hat = sigma * z_tau + alpha * v_tau
     """
@@ -309,7 +362,11 @@ def ot_cfm_interpolate_and_velocity(
     z_1: np.ndarray,
     tau: float,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """OT-CFM straight-line interpolation z_tau = (1 - tau) z_0 + tau z_1 and u_tau = z_1 - z_0."""
+    """OT-CFM straight-line interpolation z_tau = (1 - tau) z_0 + tau z_1 and u_tau = z_1 - z_0.
+
+    Implements Ch 8 §8.1.3 Eq. (8-5).
+    Epistemic badge: [Exact Algorithm].
+    """
     if not math.isfinite(tau) or tau < 0.0 or tau > 1.0:
         raise ValueError("tau must be finite and in [0, 1]")
     z0 = _as_finite_float_array(z_0, "z_0")
@@ -324,6 +381,9 @@ def path_straightness_curvature(
     dt: float | None = None,
 ) -> dict[str, float]:
     """Compute geometric path straightness & Rectified Flow curvature metrics.
+
+    Implements Ch 8 §8.1.3 Eq. (8-6) tortuosity rho_len and RF curvature.
+    Epistemic badge: [Exact Algorithm].
 
     Args:
         trajectory: Array of shape (N + 1, ...) containing states z_{tau_0} .. z_{tau_N}.
@@ -375,7 +435,11 @@ def integrate_ode_trajectory(
     n_steps: int = 16,
     method: str = "midpoint",
 ) -> np.ndarray:
-    """Integrate dz/dtau = v(z, tau) from tau=0 to tau=1 using Euler or Midpoint (RK2)."""
+    """Integrate dz/dtau = v(z, tau) from tau=0 to tau=1 using Euler or Midpoint (RK2).
+
+    Implements Ch 8 §8.1.3 & §8.4.2 ODE solver backbone (returns shape (n_steps+1, *z_0.shape)).
+    Epistemic badge: [Exact Algorithm].
+    """
     if not isinstance(n_steps, int) or n_steps < 1:
         raise ValueError("n_steps must be an integer >= 1")
     if method not in ("euler", "midpoint"):
@@ -403,6 +467,9 @@ def compare_otcfm_vs_curved_vp_ode(
     step_counts: list[int] | tuple[int, ...] = (1, 2, 4, 8, 16, 32),
 ) -> dict[str, dict]:
     """Compare OT-CFM straight velocity vs. curved trigonometric VP velocity field.
+
+    Implements Ch 8 §8.1.3 Eq. (8-5)–(8-6) straightness vs. curvature truncation experiment.
+    Epistemic badge: [Mechanistic Toy] (analytic trigonometric arc with mild off-arc feedback).
 
     The exact curved VP trajectory is:
         z_exact(tau) = cos(pi/2 * tau) * z_0 + sin(pi/2 * tau) * z_1
@@ -465,11 +532,13 @@ def dual_cfg_velocity(
     w_1: float,
     w_2: float,
 ) -> np.ndarray:
-    """Sequential Dual-CFG velocity combiner:
+    """Sequential Dual-CFG velocity combiner.
 
+    Implements Ch 8 §8.1.3 Eq. (8-7):
         v_tilde = v(null, null)
                 + w_1 * (v(c_1, null) - v(null, null))
                 + w_2 * (v(c_1, c_2) - v(c_1, null))
+    Epistemic badge: [Exact Algorithm].
 
     Properties:
         - When w_1 == w_2 == w, telescopes exactly to single CFG:
@@ -496,6 +565,9 @@ def dual_cfg_pareto_audit(
     clip_radius: float = 3.5,
 ) -> list[dict[str, float]]:
     """Sweep (w_1, w_2) to measure directional adherence vs. clipping distortion.
+
+    Implements Ch 8 §8.1.3 Eq. (8-7) saturation cliff audit.
+    Epistemic badge: [Mechanistic Toy] (spherical clip-radius proxy for VAE latent overflow).
 
     Simulates the well-known CFG over-saturation / distortion cliff: moderate guidance
     increases alignment with both modality delta directions, whereas excessive guidance
@@ -546,6 +618,9 @@ def masked_ode_inpaint(
     method: str = "midpoint",
 ) -> dict[str, np.ndarray | float]:
     """Masked-ODE audio inpainting / DAW repainting solver along flow time tau in [0, 1].
+
+    Implements Ch 8 §8.1.3 Eq. (8-8) exact bridge clamping on unmasked frames.
+    Epistemic badge: [Exact Algorithm].
 
     Args:
         z_known: Clean reference latent of shape (T, D).
@@ -616,37 +691,40 @@ def repa_cosine_alignment_loss(
 ) -> dict[str, np.ndarray | float]:
     """REPA frame-wise negative cosine alignment loss + exact gradients w.r.t. projector.
 
+    Implements Ch 8 §8.1.3 Eq. (8-9).
+    Epistemic badge: [Exact Algorithm].
+
     Used in HunyuanVideo-Foley (against ATST-Frame) and ACE-Step (against MERT/m-HuBERT):
         p_t = h_t @ W_proj^T + b_proj
         L_REPA = -(1/T) * sum_t <p_t, y_t> / (||p_t||_2 * ||y_t||_2)
     """
-    h = _as_finite_float_array(h_hidden, "h_hidden")
-    y = _as_finite_float_array(y_teacher, "y_teacher")
-    w = _as_finite_float_array(w_proj, "w_proj")
+    h = _as_finite_float_array(h_hidden, "h_hidden")  # (T, D_h)
+    y = _as_finite_float_array(y_teacher, "y_teacher")  # (T, D_y)
+    w = _as_finite_float_array(w_proj, "w_proj")  # (D_y, D_h)
     if h.ndim != 2 or y.ndim != 2 or w.ndim != 2:
         raise ValueError("h_hidden, y_teacher, w_proj must be 2D")
     t_len, d_h = h.shape
     d_y = y.shape[1]
     if y.shape[0] != t_len or w.shape != (d_y, d_h):
         raise ValueError("shape mismatch in REPA inputs")
-    b = np.zeros(d_y, dtype=np.float64) if b_proj is None else _as_finite_float_array(b_proj, "b_proj")
+    b = np.zeros(d_y, dtype=np.float64) if b_proj is None else _as_finite_float_array(b_proj, "b_proj")  # (D_y,)
     if b.shape != (d_y,):
         raise ValueError("b_proj must have shape (D_y,)")
 
-    p = h @ w.T + b[None, :]
-    p_norm = np.sqrt(np.sum(p * p, axis=1, keepdims=True) + eps)
-    y_norm = np.sqrt(np.sum(y * y, axis=1, keepdims=True) + eps)
-    p_hat = p / p_norm
-    y_hat = y / y_norm
+    p = h @ w.T + b[None, :]  # (T, D_y)
+    p_norm = np.sqrt(np.sum(p * p, axis=1, keepdims=True) + eps)  # (T, 1)
+    y_norm = np.sqrt(np.sum(y * y, axis=1, keepdims=True) + eps)  # (T, 1)
+    p_hat = p / p_norm  # (T, D_y)
+    y_hat = y / y_norm  # (T, D_y)
 
-    cos_sim = np.sum(p_hat * y_hat, axis=1)
+    cos_sim = np.sum(p_hat * y_hat, axis=1)  # (T,)
     loss = float(-np.mean(cos_sim))
 
-    # Analytical gradient dL/dp_t = -(1 / (T * ||p_t||)) * (y_hat_t - cos_t * p_hat_t)
-    grad_p = -(y_hat - cos_sim[:, None] * p_hat) / (t_len * p_norm)
-    grad_w = grad_p.T @ h
-    grad_b = np.sum(grad_p, axis=0)
-    grad_h = grad_p @ w
+    # Tangent projection removes component parallel to p_hat, matching hypersphere geometry.
+    grad_p = -(y_hat - cos_sim[:, None] * p_hat) / (t_len * p_norm)  # (T, D_y)
+    grad_w = grad_p.T @ h  # (D_y, D_h)
+    grad_b = np.sum(grad_p, axis=0)  # (D_y,)
+    grad_h = grad_p @ w  # (T, D_h)
 
     return {
         "loss": loss,
@@ -669,6 +747,9 @@ def music_longform_drift_simulate(
     seed: int = 808,
 ) -> dict[str, np.ndarray | float]:
     """Compare long-form rhythmic phase drift: open-loop AR vs. hybrid LM+DiT anchor.
+
+    Implements Ch 8 §8.2.1 Eq. (8-11) biased random-walk beat drift vs. stationary grid.
+    Epistemic badge: [Mechanistic Toy] (stochastic timing walk with exact closed-form RMS).
 
     - Open-loop AR accumulates step-to-step timing error like a biased random walk:
       E[e_b^2] = (b * ar_bias_ms)^2 + b * ar_jitter_ms^2.

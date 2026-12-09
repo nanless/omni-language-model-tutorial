@@ -13,9 +13,9 @@
     --line:#DDD7CB; --line-strong:#C5BEB0;
   }
   * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:62rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.62 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:64rem; margin:auto; padding:clamp(1rem,3.2vw,2.2rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.8rem; margin-bottom:1.05rem; border-bottom:1px solid var(--line); font-size:.91rem; }
   .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
@@ -23,66 +23,115 @@
   .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
   :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.66rem,3.9vw,2.32rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
-  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
-  h3 { font-size:.96rem; margin:.4rem 0 .4rem; color:#262A30; }
-  p { margin:.48rem 0; }
+  h1 { font-size:clamp(1.56rem,3.6vw,2.2rem); line-height:1.18; margin:.3rem 0 .45rem; color:#14171A; }
+  h2 { font-size:1.06rem; margin:0 0 .5rem; color:#181B1F; }
+  h3 { font-size:.96rem; margin:0 0 .42rem; color:#181B1F; }
+  p { margin:.42rem 0; }
   .sub { color:var(--muted); font-size:.91rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .grid-two { display:grid; grid-template-columns:1.06fr .94fr; gap:1.05rem; margin-top:.65rem; }
-  .ce-bar { display:grid; grid-template-columns:1fr 1fr auto; gap:.55rem; align-items:stretch; }
-  .actions { display:flex; gap:.42rem; flex-wrap:wrap; margin:.45rem 0; }
-  button { min-height:36px; border-radius:.38rem; padding:.34rem .74rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.86rem; font-weight:600; cursor:pointer; }
+
+  /* 3-Step Guided Discovery Card */
+  .guide-card { background:linear-gradient(135deg,#FDFBF6 0%,#F3F7F5 100%); border:1px solid #C9D9D3; border-left:4px solid var(--ok); border-radius:.52rem; padding:.88rem 1.08rem; margin:.85rem 0 .95rem; box-shadow:0 4px 14px rgba(28,30,33,.04); }
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.52rem; }
+  .guide-title { font-weight:750; font-size:.93rem; color:var(--ok); margin:0; }
+  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
+  .guide-step { background:rgba(255,255,255,.86); border:1px solid #DCE5E1; border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; }
+  .guide-step strong { display:block; color:#181B1F; font-size:.85rem; margin-bottom:.16rem; }
+  .guide-step .gnum { display:inline-block; background:var(--ok); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
+
+  /* Quick Counterexample Strip */
+  .ce-bar { display:grid; grid-template-columns:1fr 1fr auto; gap:.52rem; align-items:stretch; margin:0 0 .92rem; }
+  button { min-height:36px; border-radius:.38rem; padding:.34rem .74rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.86rem; font-weight:600; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
   button:hover { border-color:var(--a); color:var(--a); }
   button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  button.chip { min-height:30px; padding:.18rem .52rem; font-size:.80rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  button.chip { min-height:30px; padding:.18rem .54rem; font-size:.80rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
   button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
   button.secondary:hover, button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
-  button.ce-btn { text-align:left; background:#FDF5F3; border:1px solid #DFB0A4; border-left:3.5px solid var(--b); color:#7D2C18; padding:.48rem .78rem; font-size:.85rem; line-height:1.38; }
+  button.ce-btn { text-align:left; background:#FDF5F3; border:1px solid #DFB0A4; border-left:3.5px solid var(--b); color:#7D2C18; padding:.48rem .76rem; font-size:.84rem; line-height:1.36; }
   button.ce-btn:hover { background:#FBE8E3; border-color:var(--b); color:#641F0E; }
   button.ce-btn[aria-pressed="true"] { background:var(--b); border-color:var(--b); color:#fff; }
-  .subsys-box { padding:.58rem .75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; margin:.5rem 0; }
-  .subsys-head { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.88rem; font-weight:660; margin-bottom:.34rem; }
-  .subsys-head span.tag { font-family:ui-monospace,monospace; font-size:.77rem; color:var(--muted); font-weight:600; white-space:nowrap; flex-shrink:0; }
-  .slider-block { margin:.55rem 0; padding:.56rem .75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
-  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.88rem; font-weight:620; margin-bottom:.25rem; }
+
+  /* Accessible 2-Tab Bar (6A / 6B) */
+  .tab-bar { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:0 0 .95rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.12rem; text-align:left; padding:.62rem .88rem; background:var(--panel); border:1.5px solid var(--line-strong); border-radius:.48rem; color:var(--ink); min-height:58px; }
+  .tab-btn:hover { border-color:var(--a); color:var(--a); background:#F5F9FC; }
+  .tab-btn[aria-selected="true"] { background:var(--a); border-color:var(--a); color:#fff; box-shadow:0 4px 12px rgba(31,90,146,.18); }
+  .tab-btn .t-k { font-size:.74rem; font-weight:750; opacity:.82; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-btn .t-name { font-size:.93rem; font-weight:720; line-height:1.28; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  section.card { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.05rem 1.18rem; margin:0 0 1rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  .punchline { background:#FDF5F3; border:1px solid #E5B7AB; border-left:4px solid var(--b); border-radius:.42rem; padding:.56rem .84rem; margin:.45rem 0 .78rem; font-size:.88rem; color:#6D2412; line-height:1.5; }
+  .punchline strong { color:#8D2B14; }
+  .analogy { background:#FBF8F0; border:1px solid #E6DEC8; border-left:3.5px solid var(--ochre); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:#4A3A1A; margin:.3rem 0 .76rem; line-height:1.5; }
+
+  .grid-two { display:grid; grid-template-columns:1.03fr .97fr; gap:1rem; margin-top:.45rem; align-items:start; }
+  .actions { display:flex; gap:.4rem; flex-wrap:wrap; margin:.4rem 0; }
+  .subsys-box { padding:.54rem .74rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; margin:.46rem 0; }
+  .subsys-head { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-size:.87rem; font-weight:660; margin-bottom:.28rem; }
+  .subsys-head span.tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.76rem; color:var(--muted); font-weight:600; white-space:nowrap; flex-shrink:0; }
+  .slider-block { margin:.5rem 0; padding:.54rem .74rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
+  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.87rem; font-weight:620; margin-bottom:.22rem; }
   .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
+  .slider-hint { font-size:.78rem; color:var(--muted); margin:.18rem 0 0; line-height:1.38; }
   input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
-  audio { width:100%; display:block; margin:.48rem 0 .2rem; }
-  .vol-warn { font-size:.83rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.34rem; padding:.4rem .7rem; margin:.48rem 0 .35rem; }
-  .metric-row { display:grid; grid-template-columns:9.5rem 1fr 6.6rem; gap:.52rem; align-items:center; margin:.48rem 0; font-size:.88rem; }
-  .meter { height:.64rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
+
+  audio { width:100%; display:block; margin:.45rem 0 .18rem; }
+  .vol-warn { font-size:.82rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.34rem; padding:.4rem .7rem; margin:.45rem 0 .32rem; line-height:1.44; }
+
+  /* KPI Cards with Plain-Language Glosses */
+  .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.56rem; margin:.35rem 0 .56rem; }
+  .kpi-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.54rem .68rem; display:flex; flex-direction:column; gap:.1rem; }
+  .kpi-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
+  .kpi-card.good { background:#F2F8F6; border-color:#B9D8CE; }
+  .kpi-card .k { font-size:.75rem; font-weight:650; color:var(--muted); margin:0; }
+  .kpi-card .v { font-size:clamp(.92rem,1.35vw,1.06rem); font-weight:780; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--ink); margin:.08rem 0; font-variant-numeric:tabular-nums; }
+  .kpi-card.danger .v { color:var(--b); }
+  .kpi-card.good .v { color:var(--ok); }
+  .kpi-card .s { font-size:.75rem; font-weight:650; color:var(--a); margin:0; }
+  .kpi-card.danger .s { color:var(--b); }
+  .kpi-card.good .s { color:var(--ok); }
+  .kpi-card .gloss { font-size:.74rem; color:var(--muted); line-height:1.34; margin:.14rem 0 0; padding-top:.2rem; border-top:1px dashed var(--line); }
+
+  .metric-row { display:grid; grid-template-columns:8.8rem 1fr 6.2rem; gap:.48rem; align-items:center; margin:.4rem 0; font-size:.86rem; }
+  .meter { height:.6rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
   .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
   .meter.warn span { background:var(--b); }
   .meter.ok span { background:var(--ok); }
   .meter.ochre span { background:var(--ochre); }
-  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.86rem; font-variant-numeric:tabular-nums; }
-  .cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:.6rem 0; }
-  .cmp-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .72rem; }
-  .cmp-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
-  .cmp-card .k { font-size:.76rem; color:var(--muted); margin:0; }
-  .cmp-card .v { font-size:clamp(.9rem,1.25vw,1.0rem); font-weight:750; font-family:ui-monospace,monospace; margin:.16rem 0; color:var(--ink); }
-  .cmp-card.danger .v { color:var(--b); }
-  .cmp-card .d { font-size:.76rem; color:var(--muted); margin:0; }
-  #subWall { word-break:keep-all; }
-  .note-box { padding:.64rem .86rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.87rem; margin-top:.65rem; line-height:1.54; }
+  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
+
+  .note-box { padding:.6rem .84rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.86rem; margin-top:.56rem; line-height:1.52; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-grid { display:grid; grid-template-columns:1fr 1fr; gap:.88rem; margin-top:.65rem; }
-  .viz-grid.panel-b-viz { grid-template-columns:0.72fr 1.28fr; }
+
+  .viz-grid { display:grid; grid-template-columns:1fr 1fr; gap:.86rem; margin-top:.7rem; }
+  .viz-grid.panel-b-viz { grid-template-columns:0.74fr 1.26fr; }
   .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; min-width:0; }
-  .viz-cap { font-size:.82rem; font-weight:660; color:var(--muted); margin:0 0 .38rem; }
-  canvas { display:block; width:100%; height:auto; }
+  .viz-cap { font-size:.82rem; font-weight:660; color:#262A30; margin:0 0 .38rem; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:520 / 252; }
   #vramCanvas, #quantCanvas { aspect-ratio:520 / 252; }
+  #kurtCanvas { aspect-ratio:640 / 248; }
   #compassCanvas { aspect-ratio:1 / 1; max-width:276px; margin:0 auto; }
   #bfmtCanvas { aspect-ratio:520 / 272; }
   canvas.interactive { cursor:crosshair; touch-action:none; }
-  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.32rem; }
-  .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.79rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
-  details { margin-top:.72rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .86rem; font-size:.87rem; }
+
+  /* Interactive Kurtosis Sub-Card in Tab 6A */
+  .kurt-card { margin-top:.85rem; padding:.88rem 1rem; background:#FAF7F2; border:1px solid #DED5C5; border-left:4px solid var(--plum); border-radius:.48rem; }
+  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.32rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--stone); border:1px solid var(--line-strong); color:#262A30; }
+
+  details { margin-top:.75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
   summary { cursor:pointer; font-weight:650; color:var(--a); }
   code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em; background:#EFECE4; padding:.08rem .3rem; border-radius:.22rem; }
-  @media (max-width:820px) { .grid-two, .viz-grid, .viz-grid.panel-b-viz, .cmp-grid, .ce-bar { grid-template-columns:1fr; } .metric-row { grid-template-columns:8.2rem 1fr 5.8rem; } }
-  @media (max-width:520px) { .subsys-head { flex-direction:column; align-items:flex-start; gap:.18rem; } .subsys-head span.tag { white-space:normal; } }
+
+  @media (max-width:860px) {
+    .guide-grid, .ce-bar, .tab-bar, .grid-two, .viz-grid, .viz-grid.panel-b-viz, .kpi-grid { grid-template-columns:1fr; }
+    .metric-row { grid-template-columns:7.6rem 1fr 5.4rem; }
+  }
+  @media (max-width:520px) {
+    .subsys-head { flex-direction:column; align-items:flex-start; gap:.16rem; }
+    .subsys-head span.tag { white-space:normal; }
+  }
 </style>
 </head>
 <body>
@@ -98,28 +147,62 @@
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 06</p>
-    <h1 data-i18n="title">三子系统异构量化显存墙与 FOA 空间声场单声道坍缩</h1>
-    <p class="sub" data-i18n="intro">本实验整合第 12 章与第 14 章核心物理机制：面板 A 独立配置全模态三大子系统（LLM 骨干 / 音频编码器 / 编解码声码器）精度，核算二进制 GiB 显存、单卡 H100 并发路数、词义盲点与 T-Mimi 声码器 PESQ 悬崖；面板 B 拖动 2D 方位角罗盘实时解算 AmbiX FOA 有功声强矢量与双耳立体声渲染，亲耳听辨声码器 INT4 金属蜂鸣与单声道混缩空间坍缩。</p>
+    <h1 data-i18n="title">怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？</h1>
+    <p class="sub" data-i18n="intro">关联第 12 章、第 14 章与附录 C（§21.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
   </header>
 
-  <section aria-labelledby="ce-h">
-    <div class="step-bar">
-      <h2 id="ce-h" style="margin:0" data-i18n="ceTitle">⚡ 一键关键反例触发器（Key Counterexamples）</h2>
-      <span class="badge" id="globalBadge">7B Dense · T-Mimi Mixed · FOA +45°</span>
+  <!-- 3-Step Guided Discovery Card -->
+  <div class="guide-card" role="region" aria-labelledby="guide-h">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">🧭 新手 3 步探索指南（先听反例 → 再拖峰度与罗盘 → 推广到大模型）</p>
+      <span class="badge" id="globalBadge">7B · Voc:T-Mimi · FOA +45°</span>
     </div>
-    <div class="ce-bar" style="margin-top:.45rem">
-      <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">反例 A：声码器全 INT4（高频金属量化蜂鸣 · PESQ 3.21 → 2.32 断崖·可试听）</button>
-      <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">反例 B：立体声/FOA 单声道混缩（有功声强归零 · 3D 方位坍缩正中·可试听）</button>
-      <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐异构配置</button>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <strong><span class="gnum">①</span><span data-i18n="g1Head">点这里 · 揭穿“声码器 INT4”陷阱</span></strong>
+        <span data-i18n="g1Body">在默认 Tab 6A 先听 T-Mimi 清晰语音，再点“反例 A”听刺耳金属蜂鸣——并盯住 H100 并发路数：居然一路都没多出来（+0 路）！</span>
+      </div>
+      <div class="guide-step">
+        <strong><span class="gnum">②</span><span data-i18n="g2Head">拖这里 · 亲手拉爆峰度 κ 与空间坍缩</span></strong>
+        <span data-i18n="g2Body">拖动 6A 下方的“重尾离群峰度 κ”滑块看 4-bit SQNR 骤跌 &gt;12 dB；再点“反例 B”（自动切 6B）戴耳机听 3D 声像瞬间塌陷正中！</span>
+      </div>
+      <div class="guide-step">
+        <strong><span class="gnum">③</span><span data-i18n="g3Head">推广到真实部署与空间音频大模型</span></strong>
+        <span data-i18n="g3Body">生产部署黄金法则：LLM 压 INT8/FP8 省显存、声码器末层保留 FP32（T-Mimi）、且空间全模态模型前端严禁把多通道混缩成单声道！</span>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- PANEL A: THREE-SUBSYSTEM HETEROGENEOUS QUANTIZATION & VRAM CALCULATOR -->
-  <section aria-labelledby="pa-h">
+  <!-- One-Click Key Counterexamples (AUTO-SWITCH to 6A / 6B!) -->
+  <div class="ce-bar" role="group" aria-label="一键关键反例触发器" id="ceGroup">
+    <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 反例 A：声码器全 INT4（自动切 6A · +0 并发却触发金属蜂鸣）</button>
+    <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）</button>
+    <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐异构配置</button>
+  </div>
+
+  <!-- Accessible 2-Tab Switch (6A / 6B) -->
+  <div class="tab-bar" role="tablist" aria-label="实验 6A 与 6B 页签切换" id="lab6Tablist">
+    <button type="button" role="tab" id="tab-6a" class="tab-btn" data-tab="6a" aria-selected="true" aria-controls="panel-6a" tabindex="0">
+      <span class="t-k" data-i18n="tab6aK">TAB 6A · 第 12 章 &amp; 附录 C（默认）</span>
+      <span class="t-name" data-i18n="tab6aN">三子系统异构量化、显存与重尾峰度 κ</span>
+    </button>
+    <button type="button" role="tab" id="tab-6b" class="tab-btn" data-tab="6b" aria-selected="false" aria-controls="panel-6b" tabindex="-1">
+      <span class="t-k" data-i18n="tab6bK">TAB 6B · 第 14 章空间听觉</span>
+      <span class="t-name" data-i18n="tab6bN">4 通道 FOA 空间声场与单声道坍缩</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 6A: THREE-SUBSYSTEM QUANTIZATION, VRAM & HEAVY-TAIL KURTOSIS       -->
+  <!-- ====================================================================== -->
+  <section id="panel-6a" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-6a">
     <div class="step-bar">
-      <h2 id="pa-h" style="margin:0" data-i18n="paTitle">面板 A / 三子系统异构量化与 H100 显存并发计算器（第 12 章）</h2>
-      <span class="badge" id="paBadge">VRAM: 13.8 GiB · H100: 102 streams</span>
+      <h2 id="pa-h" style="margin:0" data-i18n="paTitle">Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 12 章）</h2>
+      <span class="badge" id="paBadge">VRAM: 11.2 GiB · H100: 140 路</span>
     </div>
+
+    <!-- Killer Engineering Takeaway Banner -->
+    <div id="vocPunchline" class="punchline" aria-live="polite"></div>
 
     <div class="grid-two">
       <div>
@@ -128,11 +211,11 @@
             <span data-i18n="llmHead">1. LLM 推理主干规模与精度</span>
             <span class="tag" id="llmTag">7.6B Dense</span>
           </div>
-          <div class="actions" role="group" aria-label="LLM Model Size">
+          <div class="actions" role="group" aria-label="LLM 模型规模" id="modelGroup">
             <button type="button" data-model="7b" aria-pressed="true" data-i18n="m7b">7B 稠密 (7.6B Active)</button>
             <button type="button" data-model="30b" aria-pressed="false" data-i18n="m30b">30B-A3B MoE (3.3B Active)</button>
           </div>
-          <div class="actions" role="group" aria-label="LLM Precision">
+          <div class="actions" role="group" aria-label="LLM 精度" id="llmPrecGroup">
             <button type="button" class="chip" data-llm="fp16" aria-pressed="false">FP16</button>
             <button type="button" class="chip" data-llm="int8" aria-pressed="true">INT8 / FP8</button>
             <button type="button" class="chip" data-llm="int4" aria-pressed="false">INT4</button>
@@ -144,7 +227,7 @@
             <span data-i18n="encHead">2. 连续音频编码器精度（Conformer / AuT）</span>
             <span class="tag" id="encTag">0.45B · W8A8</span>
           </div>
-          <div class="actions" role="group" aria-label="Encoder Precision">
+          <div class="actions" role="group" aria-label="音频编码器精度" id="encPrecGroup">
             <button type="button" class="chip" data-enc="fp16" aria-pressed="false">FP16</button>
             <button type="button" class="chip" data-enc="int8" aria-pressed="true">INT8 / FP8</button>
             <button type="button" class="chip" data-enc="int4" aria-pressed="false">INT4 (W4A4)</button>
@@ -156,7 +239,7 @@
             <span data-i18n="vocHead">3. 神经编解码器与声码器精度（T-Mimi / Code2Wav）</span>
             <span class="tag" id="vocTag">0.20B · 1.6% wt</span>
           </div>
-          <div class="actions" role="group" aria-label="Vocoder Precision">
+          <div class="actions" role="group" aria-label="声码器精度" id="vocPrecGroup">
             <button type="button" class="chip" data-voc="fp16" aria-pressed="false">FP16</button>
             <button type="button" class="chip" data-voc="tmimi" aria-pressed="true" data-i18n="btnTmimi">T-Mimi Mixed (INT8+FP32尾)</button>
             <button type="button" class="chip" data-voc="int8" aria-pressed="false">INT8 / FP8</button>
@@ -164,53 +247,57 @@
           </div>
         </div>
 
-        <div class="vol-warn" data-i18n="volWarnA">🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。点击“反例 A”即可立闻全 INT4 高频金属蜂鸣。</div>
-        <audio id="vocPlayer" controls preload="metadata" aria-labelledby="pa-h"></audio>
+        <div class="vol-warn" data-i18n="volWarnA">🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。仅切换声码器精度会刷新下方音频，拖动峰度或切换 LLM 不会打断试听。</div>
+        <audio id="vocPlayer" controls preload="metadata" aria-label="声码器量化试听播放器"></audio>
       </div>
 
       <div>
-        <div class="metric-row">
-          <span data-i18n="mVram">总运行显存 (1 路)</span>
-          <div class="meter"><span id="barVram" style="width:18%"></span></div>
-          <output class="val" id="outVram">11.2 GiB</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mStreams">H100 80G 并发上限</span>
-          <div class="meter ok"><span id="barStreams" style="width:65%"></span></div>
-          <output class="val" id="outStreams">102 路</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mSer">LLM 情感 SER 保持</span>
-          <div class="meter warn"><span id="barSer" style="width:98%"></span></div>
-          <output class="val" id="outSer">-0.35 pp</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mPesq">声码器 PESQ-WB</span>
-          <div class="meter ok"><span id="barPesq" style="width:94%"></span></div>
-          <output class="val" id="outPesq">3.16</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mSisdr">声码器 SI-SDR</span>
-          <div class="meter ochre"><span id="barSisdr" style="width:90%"></span></div>
-          <output class="val" id="outSisdr">38.6 dB</output>
+        <div class="kpi-grid">
+          <div class="kpi-card" id="cardVram">
+            <p class="k" data-i18n="mVram">总运行显存 (1 路)</p>
+            <p class="v" id="outVram">10.48 GiB</p>
+            <p class="s" id="subVram">单卡 80 GiB 内</p>
+            <p class="gloss" data-i18n="gVram">常驻权重 + 10 分钟 KV 缓存；声码器仅占极小零头。</p>
+          </div>
+          <div class="kpi-card good" id="cardStreams">
+            <p class="k" data-i18n="mStreams">H100 80G 并发上限</p>
+            <p class="v" id="outStreams">140 路</p>
+            <p class="s" id="subWall">显存 140 · 带宽 359</p>
+            <p class="gloss" data-i18n="gStreams">单张 H100 可同时服务多少路实时语音；↑越大越省钱。</p>
+          </div>
+          <div class="kpi-card good" id="cardPesq">
+            <p class="k" data-i18n="mPesq">声码器 PESQ-WB</p>
+            <p class="v" id="outPesq">3.16</p>
+            <p class="s" id="subPesq">SI-SDR 38.6 dB</p>
+            <p class="gloss" data-i18n="gPesq">满分 4.5；&gt;3.1 清晰自然，2.3 像破旧对讲机伴金属滋滋声。</p>
+          </div>
         </div>
 
-        <div class="cmp-grid">
-          <div class="cmp-card" id="cardLex">
-            <p class="k" data-i18n="kLex">词义翻译 ΔchrF</p>
+        <div class="kpi-grid">
+          <div class="kpi-card" id="cardLex">
+            <p class="k" data-i18n="kLex">LLM 词义 ΔchrF</p>
             <p class="v" id="valLex">+0.42</p>
-            <p class="d" id="subLex">2609.26823</p>
+            <p class="s" id="subLex">arXiv:2609.26823</p>
+            <p class="gloss" data-i18n="gLex">纯翻译/字面分；INT4 时看似没掉，易掩盖情感失明！</p>
           </div>
-          <div class="cmp-card" id="cardFric">
+          <div class="kpi-card" id="cardSer">
+            <p class="k" data-i18n="mSer">LLM 情感 ΔSER</p>
+            <p class="v" id="outSer">-0.35 pp</p>
+            <p class="s" id="subSer">副语言保真</p>
+            <p class="gloss" data-i18n="gSer">听懂说话人喜怒哀乐的准确率；INT4 会暴跌 -10.0 pp。</p>
+          </div>
+          <div class="kpi-card" id="cardFric">
             <p class="k" data-i18n="kFric">编码器噪声 ΔWER</p>
             <p class="v" id="valFric">+0.0 pp</p>
-            <p class="d" id="subFric">擦音完好</p>
+            <p class="s" id="subFric">擦音完好</p>
+            <p class="gloss" data-i18n="gFric">W4A4 会压碎 4–7 kHz 清擦音 (/s/, /f/)，令错词涨 +3.6 pp。</p>
           </div>
-          <div class="cmp-card" id="cardWall">
-            <p class="k" data-i18n="kWall">H100 主瓶颈</p>
-            <p class="v" id="valWall">VRAM</p>
-            <p class="d" id="subWall">显存&nbsp;140 · 带宽&nbsp;359</p>
-          </div>
+        </div>
+
+        <div class="metric-row">
+          <span data-i18n="mSisdr">声码器 SI-SDR 保真</span>
+          <div class="meter ochre"><span id="barSisdr" style="width:92%"></span></div>
+          <output class="val" id="outSisdr">38.6 dB</output>
         </div>
 
         <div id="paExplain" class="note-box" aria-live="polite"></div>
@@ -219,37 +306,92 @@
 
     <div class="viz-grid">
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capVram">(a1) 显存分量拆解（GiB，注意声码器权重仅占极小比例）与 H100 并发上限对比</p>
-        <canvas id="vramCanvas" width="520" height="252" role="img" aria-labelledby="pa-h"></canvas>
+        <p class="viz-cap" data-i18n="capVram">(a1) 二进制 GiB 显存构成（声码器仅 1%–6%）与 H100 并发上限对比</p>
+        <canvas id="vramCanvas" width="520" height="252" role="img" aria-label="H100 显存分量分解与并发路数对比"></canvas>
       </div>
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capQuant">(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 量化悬崖</p>
-        <canvas id="quantCanvas" width="520" height="252" role="img" aria-labelledby="pa-h"></canvas>
+        <p class="viz-cap" data-i18n="capQuant">(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 断崖</p>
+        <canvas id="quantCanvas" width="520" height="252" role="img" aria-label="LLM 词义盲点与声码器 PESQ 量化悬崖"></canvas>
+      </div>
+    </div>
+
+    <!-- Interactive Activation Kurtosis (kappa) & 4-bit SQNR Collapse Microscope (App C fig87 & E12-07) -->
+    <div class="kurt-card" role="region" aria-labelledby="kurt-h">
+      <div class="step-bar">
+        <h3 id="kurt-h" style="margin:0" data-i18n="kurtTitle">🔬 附录 C（图 87）显微镜：拖动激活重尾峰度 κ，亲眼看 4-bit SQNR 断崖崩塌！</h3>
+        <span class="badge" id="kurtBadge">κ = 21.5 · 4-bit SQNR = 6.9 dB (-10.6 dB)</span>
+      </div>
+      <div class="grid-two" style="margin-top:.35rem">
+        <div>
+          <div class="slider-block" style="margin-top:0">
+            <div class="slider-head">
+              <label for="kurtRange" data-i18n="lblKurt">激活离群尖刺放大倍数 α（1% 重尾通道，映射实时峰度 κ）</label>
+              <output id="kurtVal">α = 7.0× (κ = 21.5)</output>
+            </div>
+            <input id="kurtRange" type="range" min="1.0" max="12.0" step="0.5" value="7.0">
+            <div class="actions" style="margin:.34rem 0 .1rem" role="group" aria-label="峰度预设" id="kurtPresetGroup">
+              <button type="button" class="chip" data-kurt="1.0" aria-pressed="false" data-i18n="kpGauss">α=1 高斯 (κ≈3)</button>
+              <button type="button" class="chip" data-kurt="7.0" aria-pressed="true" data-i18n="kpFig87">α=7 重尾 (图 87)</button>
+              <button type="button" class="chip" data-kurt="12.0" aria-pressed="false" data-i18n="kpExt">α=12 极端离群 (κ≈77)</button>
+            </div>
+            <p class="slider-hint" data-i18n="hintKurt">哪怕只有 1% 的激活尖刺，也会把整张量最大幅值 x_max 拉宽几倍，迫使 4-bit 的 15 个刻度步长 Δ 暴涨，99% 正常声音全被粗暴舍入成锯齿噪声！</p>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-grid" style="margin-top:0">
+            <div class="kpi-card" id="cardKurt">
+              <p class="k" data-i18n="kKurt">当前激活峰度 κ</p>
+              <p class="v" id="outKurt">21.5</p>
+              <p class="s" id="subKurt">重尾离群！</p>
+              <p class="gloss" data-i18n="gKurt">纯高斯分布 κ=3.0；κ 越大代表少数通道尖刺越吓人。</p>
+            </div>
+            <div class="kpi-card danger" id="cardSqnr4">
+              <p class="k" data-i18n="kSqnr4">4-bit 逐张量 SQNR</p>
+              <p class="v" id="outSqnr4">6.94 dB</p>
+              <p class="s" id="subSqnr4">暴跌 -10.6 dB</p>
+              <p class="gloss" data-i18n="gSqnr4">4-bit 量化信噪比（↑越高越清晰）；&lt;10 dB 波形严重失真。</p>
+            </div>
+            <div class="kpi-card good" id="cardRescue">
+              <p class="k" data-i18n="kRescue">逐通道定标挽回</p>
+              <p class="v" id="outRescue">+9.5 dB</p>
+              <p class="s" id="subRescue">E12-07 实测</p>
+              <p class="gloss" data-i18n="gRescue">按通道独立缩放（或 SmoothQuant）可立救回大段 SQNR。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="viz-wrap" style="margin-top:.45rem">
+        <p class="viz-cap" data-i18n="capKurt">(a3) 等方差重尾激活分布（红）拉宽 x_max 与 2–8 bit 均匀量化 SQNR 塌陷曲线（对齐附录 C 图 87b）</p>
+        <canvas id="kurtCanvas" width="640" height="248" role="img" aria-label="激活重尾峰度与 2 至 8 比特均匀量化 SQNR 曲线"></canvas>
       </div>
     </div>
   </section>
 
-  <!-- PANEL B: FOA SPATIAL AUDIO & STEREO-TO-MONO COLLAPSE -->
-  <section aria-labelledby="pb-h">
+  <!-- ====================================================================== -->
+  <!-- TAB 6B: 4-CHANNEL FOA SPATIAL AUDIO & STEREO-TO-MONO COLLAPSE          -->
+  <!-- ====================================================================== -->
+  <section id="panel-6b" class="card tab-panel" role="tabpanel" aria-labelledby="tab-6b" hidden style="display:none">
     <div class="step-bar">
-      <h2 id="pb-h" style="margin:0" data-i18n="pbTitle">面板 B / FOA 一阶全景声方位罗盘与单声道混缩空间坍缩（第 14 章）</h2>
+      <h2 id="pb-h" style="margin:0" data-i18n="pbTitle">Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 14 章）</h2>
       <span class="badge" id="pbBadge">AmbiX FOA · φ=+45° · ||I_a||/E=1.00</span>
     </div>
 
+    <div class="analogy" data-i18n="pbAnalogy">💡 空间听觉人话速查：4 通道 FOA 就像 4 只紧挨在一起的麦克风——W 管全向响度，X 管前后，Y 管左右，Z 管上下。光靠左右两只耳朵无法区分左前 +45° 和左后 +135°（两者到达两耳的时间差 ITD 完全一样，叫“混淆锥”），但 FOA 的 X 通道正负号一帧就能打破前后混淆！一旦粗暴混缩成单声道，Y=Z=X 全归零，3D 空间信息永远不可逆蒸发！</div>
+
     <div class="grid-two">
       <div>
-        <div class="actions" role="group" aria-label="Spatial Mode">
+        <div class="actions" role="group" aria-label="空间声场模式" id="spatialGroup">
           <button type="button" data-spatial="foa" aria-pressed="true" data-i18n="btnFoa">4 通道 FOA (AmbiX ACN/SN3D)</button>
           <button type="button" data-spatial="mono" aria-pressed="false" data-i18n="btnMono">单声道混缩 (仅留 W_FOA, Y=Z=X=0)</button>
         </div>
 
         <div class="slider-block">
           <div class="slider-head">
-            <label for="azRange" data-i18n="lblAz">水平方位角 φ（0°正前 / +90°正左 / -90°正右 / ±180°正后）</label>
+            <label for="azRange" data-i18n="lblAz">水平方位角 φ（拖动实时转罗盘，松手刷新立体声）</label>
             <output id="azVal">+45°</output>
           </div>
           <input id="azRange" type="range" min="-180" max="180" step="5" value="45">
-          <div class="actions" style="margin:.32rem 0 0">
+          <div class="actions" style="margin:.32rem 0 0" role="group" aria-label="方位角快捷预设" id="azPresetGroup">
             <button type="button" class="chip" data-az="90">+90° L</button>
             <button type="button" class="chip" data-az="45">+45° FL</button>
             <button type="button" class="chip" data-az="0">0° Front</button>
@@ -258,63 +400,68 @@
             <button type="button" class="chip" data-az="135">+135° BL</button>
             <button type="button" class="chip" data-az="180">180° Back</button>
           </div>
+          <p class="slider-hint" data-i18n="hintAz">试试交替点击 +45° FL 与 +135° BL：ITD 完全相等，但 X 通道从 +0.71 翻转为 -0.71！</p>
         </div>
 
         <div class="slider-block">
           <div class="slider-head">
-            <label for="elRange" data-i18n="lblEl">仰角 θ（决定垂直通道 Z = sin θ）</label>
+            <label for="elRange" data-i18n="lblEl">仰角 θ（决定上下垂直通道 Z = sin θ）</label>
             <output id="elVal">0°</output>
           </div>
           <input id="elRange" type="range" min="-45" max="45" step="5" value="0">
         </div>
 
-        <div class="vol-warn" data-i18n="volWarnB">🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +45° / -45° 再点“反例 B”听声像瞬间塌缩正中。</div>
-        <audio id="foaPlayer" controls preload="metadata" aria-labelledby="pb-h"></audio>
+        <div class="vol-warn" data-i18n="volWarnB">🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +90° L / -90° R 再点“反例 B”听声像瞬间塌缩正中。</div>
+        <audio id="foaPlayer" controls preload="metadata" aria-label="双耳立体声 FOA 试听播放器"></audio>
       </div>
 
       <div>
-        <div class="metric-row">
-          <span data-i18n="mDoa">有功声强估计 DOA</span>
-          <div class="meter ok"><span id="barDoa" style="width:100%"></span></div>
-          <output class="val" id="outDoa">+45.0°</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mInt">归一化声强 ||I_a||/E</span>
-          <div class="meter"><span id="barInt" style="width:100%"></span></div>
-          <output class="val" id="outInt">1.000</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mDiff">声场扩散度 ψ</span>
-          <div class="meter warn"><span id="barDiff" style="width:0%"></span></div>
-          <output class="val" id="outDiff">0.000</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mItd">双耳时间差 ITD</span>
-          <div class="meter ochre"><span id="barItd" style="width:58%"></span></div>
-          <output class="val" id="outItd">+0.381 ms</output>
-        </div>
-        <div class="metric-row">
-          <span data-i18n="mIld">双耳声级差 ILD</span>
-          <div class="meter"><span id="barIld" style="width:48%"></span></div>
-          <output class="val" id="outIld">+4.2 dB</output>
+        <div class="kpi-grid">
+          <div class="kpi-card good" id="cardDoa">
+            <p class="k" data-i18n="mDoa">有功声强估计 DOA</p>
+            <p class="v" id="outDoa">+45.0°</p>
+            <p class="s" id="subDoa">||I_a||/E = 1.000</p>
+            <p class="gloss" data-i18n="gDoa">模型从声场反推的声源方向；单声道混缩后彻底无解。</p>
+          </div>
+          <div class="kpi-card" id="cardItd">
+            <p class="k" data-i18n="mItdIld">双耳 ITD / ILD</p>
+            <p class="v" id="outItd">+0.381 ms</p>
+            <p class="s" id="outIld">ILD +5.94 dB</p>
+            <p class="gloss" data-i18n="gItd">左耳比右耳早到几毫秒、响几分贝；单声道双双归零。</p>
+          </div>
+          <div class="kpi-card" id="cardDiff">
+            <p class="k" data-i18n="mDiff">声场扩散度 ψ</p>
+            <p class="v" id="outDiff">0.000</p>
+            <p class="s" id="subDiff">清晰点声源</p>
+            <p class="gloss" data-i18n="gDiff">0 = 方向清晰；1.0 = 全漫反射/丧失全部方位指向。</p>
+          </div>
         </div>
 
-        <div class="cmp-grid">
-          <div class="cmp-card" id="cardFoaW">
+        <div class="kpi-grid">
+          <div class="kpi-card" id="cardFoaW">
             <p class="k">W_FOA / X</p>
             <p class="v" id="valWX">1.00 / 0.71</p>
-            <p class="d" id="subWX">ACN 0 / 3</p>
+            <p class="s" id="subWX">ACN 0 / 3</p>
+            <p class="gloss" data-i18n="gWX">W=全向麦，X=前后轴；靠 X 正负号分辨正前 vs 正后！</p>
           </div>
-          <div class="cmp-card" id="cardFoaYZ">
+          <div class="kpi-card" id="cardFoaYZ">
             <p class="k">Y / Z</p>
             <p class="v" id="valYZ">0.71 / 0.00</p>
-            <p class="d" id="subYZ">ACN 1 / 2</p>
+            <p class="s" id="subYZ">ACN 1 / 2</p>
+            <p class="gloss" data-i18n="gYZ">Y=左右轴，Z=上下仰角；混缩单声道时 Y,Z,X 全部清零。</p>
           </div>
-          <div class="cmp-card" id="cardFisher">
+          <div class="kpi-card good" id="cardFisher">
             <p class="k" data-i18n="kFisher">方向 Fisher 信息</p>
             <p class="v" id="valFisher">Full 3D</p>
-            <p class="d" id="subFisher">无混淆锥</p>
+            <p class="s" id="subFisher">打破 +135° 混淆锥</p>
+            <p class="gloss" data-i18n="gFisher">信号中是否还残留方位信息；=0 代表任何算法都救不回。</p>
           </div>
+        </div>
+
+        <div class="metric-row">
+          <span data-i18n="mInt">归一化有功声强 ||I_a||/E</span>
+          <div class="meter ok"><span id="barInt" style="width:100%"></span></div>
+          <output class="val" id="outInt">1.000</output>
         </div>
 
         <div id="pbExplain" class="note-box" aria-live="polite"></div>
@@ -323,20 +470,20 @@
 
     <div class="viz-grid panel-b-viz">
       <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capCompass">(b1) 可拖拽 2D 方位角罗盘（点击或拖动声源 · 箭头为有功声强矢量 I_a）</p>
-        <canvas id="compassCanvas" class="interactive" width="400" height="400" role="img" aria-labelledby="pb-h"></canvas>
+        <p class="viz-cap" data-i18n="capCompass">(b1) 可拖拽 2D 方位角罗盘（点击/拖动声源 · 绿箭头 = 有功声强矢量 I_a）</p>
+        <canvas id="compassCanvas" class="interactive" width="400" height="400" role="img" aria-label="可拖拽 2D 方位角罗盘与有功声强矢量"></canvas>
       </div>
       <div class="viz-wrap">
         <p class="viz-cap" data-i18n="capBfmt">(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比</p>
-        <canvas id="bfmtCanvas" width="520" height="272" role="img" aria-labelledby="pb-h"></canvas>
+        <canvas id="bfmtCanvas" width="520" height="272" role="img" aria-label="AmbiX 四通道幅值与左右耳双耳电平对比"></canvas>
       </div>
     </div>
-
-    <details>
-      <summary data-i18n="mathSum">展开查看异构量化显存公式、T-Mimi 声码器与 AmbiX FOA 有功声强方程（第 12 &amp; 14 章）</summary>
-      <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
-    </details>
   </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 12、14 章 &amp; 附录 C）</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
 </main>
 
 <script id="lab-model">
@@ -379,13 +526,11 @@ const Lab6 = (function () {
     if (prec === "fp16") return 2.0;
     if (prec === "int8") return 1.0;
     if (prec === "int4") return 0.5;
-    // T-Mimi Mixed INT8 (T1..T10) + FP32 Tail (T11..T12 + Linear Head L):
-    // 68.7 MB vs 163.2 MB FP32 => 0.421 * 4 B = 1.684 B/param (58% smaller than FP32)
     if (prec === "tmimi") return isVocoder ? 1.684 : 1.25;
     return 2.0;
   }
 
-  // Panel A: Three-Subsystem Heterogeneous Quantization & VRAM + H100 Streams (Ch 12 Eqs 12-3, 12-4, §12.3)
+  // Panel 6A: Three-Subsystem Heterogeneous Quantization & VRAM + H100 Streams (Ch 12 Eqs 12-3, 12-4, §12.3)
   function computeQuantSystem(modelKey, llmPrec, encPrec, vocPrec) {
     const m = MODELS[modelKey] || MODELS["7b"];
     const bLlm = bytesPerParam(llmPrec, false);
@@ -397,7 +542,6 @@ const Lab6 = (function () {
     const vocGib = (m.pVoc * bVoc) / GIB;
     const weightsGib = llmGib + encGib + vocGib;
 
-    // KV Cache precision follows LLM FP16 vs FP8 KV when quantized
     const bKv = llmPrec === "fp16" ? 2.0 : 1.0;
     const kvBytesPerTok = 2 * m.layers * m.hKv * m.dHead * bKv;
     const kvPerStreamGib = (kvBytesPerTok * CTX_TOKENS) / GIB;
@@ -405,31 +549,27 @@ const Lab6 = (function () {
     const totalVram1StreamGib = weightsGib + kvPerStreamGib + m.runtimeGib;
     const vocWeightSharePct = (vocGib / Math.max(1e-9, weightsGib)) * 100.0;
 
-    // H100 80 GiB Concurrent Streams: min(C_max_VRAM, C_max_BW) (Eq 12-3)
     const freeForKvGib = Math.max(0.0, H100_VRAM_GIB - weightsGib - m.runtimeGib);
     const cMaxVram = Math.floor(freeForKvGib / kvPerStreamGib);
 
     const activeWeightBytes = m.pLlmActive * bLlm + m.pVoc * bVoc;
-    const bwBudgetPerFrame = (ETA_BW * H100_BW_BPS) / FRAME_HZ; // bytes per 80 ms frame
+    const bwBudgetPerFrame = (ETA_BW * H100_BW_BPS) / FRAME_HZ;
     const cMaxBw = Math.max(0, Math.floor((bwBudgetPerFrame - activeWeightBytes) / (CTX_TOKENS * kvBytesPerTok)));
     const h100Streams = Math.min(cMaxVram, cMaxBw);
     const bottleneck = cMaxVram <= cMaxBw ? "VRAM" : "HBM-BW";
 
-    // LLM Lexical vs SER Drop (arXiv:2609.26823)
     const llmMetrics = {
       fp16: { lexDelta: 0.00, serDelta: 0.00, serAcc: 70.12 },
       int8: { lexDelta: 0.42, serDelta: -0.35, serAcc: 69.77 },
       int4: { lexDelta: 1.15, serDelta: -10.00, serAcc: 60.12 }
     }[llmPrec] || { lexDelta: 0.0, serDelta: 0.0, serAcc: 70.12 };
 
-    // Audio Encoder Fricative & Noise WER (arXiv:2203.15952, 2511.08093, E12-09)
     const encMetrics = {
       fp16: { werDelta: 0.0, fricErrDb: -26.4 },
       int8: { werDelta: 0.0, fricErrDb: -18.8 },
       int4: { werDelta: 3.6, fricErrDb: -2.1 }
     }[encPrec] || { werDelta: 0.0, fricErrDb: -26.4 };
 
-    // Vocoder PESQ-WB & SI-SDR (Meta T-Mimi arXiv:2601.20094, Table 2 & E12-10)
     const vocMetrics = {
       fp16:  { pesq: 3.21, sisdr: 41.5, buzzLevel: 0.00, sizeMb: 163.2 },
       tmimi: { pesq: 3.16, sisdr: 38.6, buzzLevel: 0.04, sizeMb: 68.7 },
@@ -451,51 +591,41 @@ const Lab6 = (function () {
     };
   }
 
-  // Panel B: AmbiX FOA (W_FOA, Y, Z, X), Active Intensity Vector DOA & Stereo-to-Mono Collapse (Ch 14 §14.3)
+  // Panel 6B: AmbiX FOA (W_FOA, Y, Z, X), Active Intensity Vector DOA & Stereo-to-Mono Collapse (Ch 14 §14.3)
   function computeFOA(azimuthDeg, elevationDeg, monoDownmix) {
     const azDeg = Math.max(-180, Math.min(180, Number(azimuthDeg)));
     const elDeg = Math.max(-45, Math.min(45, Number(elevationDeg)));
     const phi = (azDeg * Math.PI) / 180.0;
     const theta = (elDeg * Math.PI) / 180.0;
 
-    // True unit direction vector u = [cos(theta)cos(phi), cos(theta)sin(phi), sin(theta)]
     const ux = Math.cos(theta) * Math.cos(phi);
     const uy = Math.cos(theta) * Math.sin(phi);
     const uz = Math.sin(theta);
 
-    // AmbiX ACN/SN3D channels: [W_FOA, Y, Z, X]
     const W_FOA = 1.0;
     const X = monoDownmix ? 0.0 : ux;
     const Y = monoDownmix ? 0.0 : uy;
     const Z = monoDownmix ? 0.0 : uz;
 
-    // Active Intensity Vector I_a = Re(W_FOA* * [X, Y, Z]) (Eq 14-13)
     const Ix = W_FOA * X;
     const Iy = W_FOA * Y;
     const Iz = W_FOA * Z;
     const iNorm = Math.hypot(Ix, Iy, Iz);
 
-    // Energy Density E = 0.5 * (|W_FOA|^2 + ||v||^2) (Eq 14-13)
     const energyE = 0.5 * (W_FOA * W_FOA + X * X + Y * Y + Z * Z);
     const normIntensityRatio = iNorm / Math.max(1e-12, energyE);
-    // Diffuseness psi = 1 - ||I_a|| / E (Eq 14-15)
     const diffuseness = Math.max(0.0, Math.min(1.0, 1.0 - normIntensityRatio));
 
     const collapsed = Boolean(monoDownmix) || iNorm < 1e-9;
     const estAzDeg = collapsed ? null : (Math.atan2(Iy, Ix) * 180.0) / Math.PI;
     const estElDeg = collapsed ? null : (Math.atan2(Iz, Math.hypot(Ix, Iy)) * 180.0) / Math.PI;
 
-    // Woodworth Spherical-Head ITD (Eq 14-11): a_head = 0.0875 m, c = 343 m/s
-    // Positive phi = Left => sound arrives at Left ear earlier (+ITD ms)
     const aHead = 0.0875;
     const cSound = 343.0;
     const latAngle = Math.asin(Math.max(-1.0, Math.min(1.0, Math.cos(theta) * Math.sin(phi))));
     const itdMs = collapsed ? 0.0 : ((aHead / cSound) * (latAngle + Math.sin(latAngle)) * 1000.0);
-
-    // Spherical-head high-frequency ILD (dB, positive = Left ear louder)
     const ildDb = collapsed ? 0.0 : (8.4 * Math.cos(theta) * Math.sin(phi));
 
-    // Cone of Confusion mirror azimuth (same sin(phi) => identical ITD!)
     let mirrorAz = azDeg >= 0 ? (180 - azDeg) : (-180 - azDeg);
     if (mirrorAz > 180) mirrorAz -= 360;
     if (mirrorAz < -180) mirrorAz += 360;
@@ -519,10 +649,9 @@ const Lab6 = (function () {
   }
 
   const FS = 16000;
-  const EXPORT_GAIN = 0.24; // Shared fixed export gain across all audio clips (no per-clip boost!)
+  const EXPORT_GAIN = 0.24;
 
   // Uniform Symmetric Quantization SQNR vs Outlier Kurtosis (Ch 12 §12.3.1, E12-07)
-  // Deterministic 32x64 Gaussian weight matrix where channel 0 is amplified by outlierScale.
   function computeUniformQuantSqnr(bits, outlierScale) {
     const B = Math.max(2, Math.min(16, Math.round(bits)));
     const scale = Math.max(1.0, Number(outlierScale));
@@ -537,7 +666,7 @@ const Lab6 = (function () {
       mat[i] = r * Math.cos(2 * Math.PI * u2);
       mat[i + 1] = r * Math.sin(2 * Math.PI * u2);
     }
-    for (let c = 0; c < nCol; c++) mat[c] *= scale; // Outlier channel 0
+    for (let c = 0; c < nCol; c++) mat[c] *= scale;
 
     let mean = 0;
     for (let i = 0; i < total; i++) mean += mat[i];
@@ -596,7 +725,118 @@ const Lab6 = (function () {
     };
   }
 
-  // Synthesize Vocoder Audio (Panel A): INT4 metallic checkerboard + Snake buzz vs T-Mimi clean audio
+  // Interactive Heavy-Tail Activation Kurtosis (kappa) vs 2..8-bit SQNR (Appendix C §21.6 / fig87b)
+  // Pre-seeded base Gaussian draws with 1% heavy-tail mask so slider sweep is smooth & strictly monotonic.
+  const HT_BASE = (function () {
+    const N = 4096, p = 0.01;
+    const baseZ = new Float64Array(N);
+    const isOut = new Uint8Array(N);
+    let s = 20262106;
+    const randU = () => { s = (1664525 * s + 1013904223) >>> 0; return (s + 0.5) / 4294967296; };
+    const randN = () => Math.sqrt(-2.0 * Math.log(Math.max(1e-7, randU()))) * Math.cos(2 * Math.PI * randU());
+    for (let i = 0; i < N; i++) {
+      baseZ[i] = randN();
+      isOut[i] = randU() < p ? 1 : 0;
+    }
+    // Pre-normalize pure Gaussian reference
+    const xGauss = new Float64Array(N);
+    let mean = 0;
+    for (let i = 0; i < N; i++) mean += baseZ[i];
+    mean /= N;
+    let m2 = 0, m4 = 0;
+    for (let i = 0; i < N; i++) {
+      const d = baseZ[i] - mean;
+      xGauss[i] = d;
+      m2 += d * d;
+      m4 += d * d * d * d;
+    }
+    const sd = Math.sqrt(m2 / N);
+    const kurtosisGauss = (m4 / N) / ((m2 / N) ** 2);
+    let maxAbsGauss = 0;
+    for (let i = 0; i < N; i++) {
+      xGauss[i] /= sd;
+      const a = Math.abs(xGauss[i]);
+      if (a > maxAbsGauss) maxAbsGauss = a;
+    }
+    const symSqnr = (arr, maxAbs, B) => {
+      const qMax = (1 << (B - 1)) - 1;
+      const step = maxAbs / qMax;
+      let sp = 0, ep = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const q = Math.max(-qMax, Math.min(qMax, Math.round(arr[i] / step))) * step;
+        const e = arr[i] - q;
+        sp += arr[i] * arr[i];
+        ep += e * e;
+      }
+      return 10.0 * Math.log10(sp / Math.max(1e-18, ep));
+    };
+    const bitsGrid = [2, 3, 4, 5, 6, 7, 8];
+    const sqnrGaussCurve = bitsGrid.map(b => symSqnr(xGauss, maxAbsGauss, b));
+    const nBins = 41, xLim = 10.0;
+    const histGauss = new Float64Array(nBins);
+    const toBin = v => Math.max(0, Math.min(nBins - 1, Math.floor(((v + xLim) / (2 * xLim)) * nBins)));
+    for (let i = 0; i < N; i++) histGauss[toBin(xGauss[i])]++;
+    for (let b = 0; b < nBins; b++) histGauss[b] /= N;
+    return { N, p, baseZ, isOut, xGauss, kurtosisGauss, maxAbsGauss, bitsGrid, sqnrGaussCurve, histGauss, symSqnr };
+  })();
+
+  function computeHeavyTailSqnr(outlierScale) {
+    const alpha = Math.max(1.0, Math.min(14.0, Number(outlierScale)));
+    const N = HT_BASE.N;
+    const xHeavy = new Float64Array(N);
+    let mean = 0;
+    for (let i = 0; i < N; i++) {
+      const v = HT_BASE.baseZ[i] * (HT_BASE.isOut[i] ? alpha : 1.0);
+      xHeavy[i] = v;
+      mean += v;
+    }
+    mean /= N;
+    let m2 = 0, m4 = 0;
+    for (let i = 0; i < N; i++) {
+      const d = xHeavy[i] - mean;
+      xHeavy[i] = d;
+      m2 += d * d;
+      m4 += d * d * d * d;
+    }
+    const sd = Math.sqrt(m2 / N);
+    const kurtosisHeavy = (m4 / N) / ((m2 / N) ** 2);
+    let maxAbsHeavy = 0;
+    for (let i = 0; i < N; i++) {
+      xHeavy[i] /= sd;
+      const a = Math.abs(xHeavy[i]);
+      if (a > maxAbsHeavy) maxAbsHeavy = a;
+    }
+
+    const bitsGrid = HT_BASE.bitsGrid;
+    const sqnrGaussCurve = HT_BASE.sqnrGaussCurve;
+    const sqnrHeavyCurve = bitsGrid.map(b => HT_BASE.symSqnr(xHeavy, maxAbsHeavy, b));
+
+    const nBins = 41, xLim = 10.0;
+    const histHeavy = new Float64Array(nBins);
+    const toBin = v => Math.max(0, Math.min(nBins - 1, Math.floor(((v + xLim) / (2 * xLim)) * nBins)));
+    for (let i = 0; i < N; i++) histHeavy[toBin(xHeavy[i])]++;
+    for (let b = 0; b < nBins; b++) histHeavy[b] /= N;
+
+    const e12 = computeUniformQuantSqnr(4, alpha);
+    return {
+      outlierScale: alpha,
+      kurtosisGauss: HT_BASE.kurtosisGauss,
+      kurtosisHeavy,
+      maxAbsGauss: HT_BASE.maxAbsGauss,
+      maxAbsHeavy,
+      bitsGrid,
+      sqnrGaussCurve,
+      sqnrHeavyCurve,
+      sqnr4GaussDb: sqnrGaussCurve[2],
+      sqnr4HeavyDb: sqnrHeavyCurve[2],
+      drop4Db: sqnrGaussCurve[2] - sqnrHeavyCurve[2],
+      perChannelRescueDb: e12.perChannelGainDb,
+      histGauss: HT_BASE.histGauss,
+      histHeavy
+    };
+  }
+
+  // Synthesize Vocoder Audio (Panel 6A)
   function synthesizeVocoderAudio(vocPrec) {
     const dur = 1.9;
     const nSamp = Math.round(FS * dur);
@@ -648,7 +888,7 @@ const Lab6 = (function () {
     return pcm;
   }
 
-  // Synthesize Stereo Binaural FOA Audio (Panel B): exact fractional Woodworth ITD + ILD + Front/Back pinna notch
+  // Synthesize Stereo Binaural FOA Audio (Panel 6B)
   function synthesizeBinauralFOA(foa) {
     const dur = 2.0;
     const nSamp = Math.round(FS * dur);
@@ -657,7 +897,6 @@ const Lab6 = (function () {
     let phase = 0.0;
     let lcg = 20260614;
     const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-
     const backFactor = foa.collapsed ? 0.0 : Math.max(0.0, -foa.X);
 
     for (let i = 0; i < nSamp; i++) {
@@ -754,10 +993,27 @@ const Lab6 = (function () {
     return bytes;
   }
 
+  // Fast (<0.01 ms) analytical L/R binaural RMS preview for silky 60fps compass & slider dragging
+  function estimateBinauralRms(foa) {
+    const baseMonoDbfs = -17.4;
+    if (foa.collapsed) return { rmsLDbfs: baseMonoDbfs, rmsRDbfs: baseMonoDbfs };
+    const ratio = Math.pow(10.0, foa.ildDb / 20.0);
+    const norm = Math.sqrt(0.5 * (ratio * ratio + 1.0));
+    const gainL = ratio / norm;
+    const gainR = 1.0 / norm;
+    const shadowAttenL = 1.0 - Math.max(0.0, -foa.Y) * 0.22;
+    const shadowAttenR = 1.0 - Math.max(0.0, foa.Y) * 0.22;
+    const rearAtten = 1.0 - Math.max(0.0, -foa.X) * 0.14;
+    return {
+      rmsLDbfs: baseMonoDbfs + 20 * Math.log10(Math.max(1e-6, gainL * shadowAttenL * rearAtten)),
+      rmsRDbfs: baseMonoDbfs + 20 * Math.log10(Math.max(1e-6, gainR * shadowAttenR * rearAtten))
+    };
+  }
+
   return {
     FS, EXPORT_GAIN, GIB, H100_VRAM_GIB,
-    computeQuantSystem, computeUniformQuantSqnr, computeFOA,
-    synthesizeVocoderAudio, synthesizeBinauralFOA, encodeWav16Bytes
+    computeQuantSystem, computeUniformQuantSqnr, computeHeavyTailSqnr, computeFOA,
+    estimateBinauralRms, synthesizeVocoderAudio, synthesizeBinauralFOA, encodeWav16Bytes
   };
 })();
 </script>
@@ -773,11 +1029,15 @@ const Lab6 = (function () {
     return "zh";
   }
 
+  const TAB_IDS = ["6a", "6b"];
+
   let state = {
+    activeTab: "6a",
     model: "7b",
     llmPrec: "int8",
     encPrec: "int8",
     vocPrec: "tmimi",
+    kurtScale: 7.0,
     azDeg: 45,
     elDeg: 0,
     monoDownmix: false,
@@ -787,110 +1047,243 @@ const Lab6 = (function () {
   };
 
   let vocBlobUrl = null;
+  let lastVocKey = null;
+  let lastHtKey = null;
+  let lastHt = null;
   let foaBlobUrl = null;
-  let lastFoaKey = null;
+  let lastFoaAudioKey = null;
   let lastFoaBin = null;
   let draggingCompass = false;
+  const SQ_CLEAN_REF = Lab6.computeUniformQuantSqnr(4, 1.0);
+  const SQ_OUTLIER_REF = Lab6.computeUniformQuantSqnr(4, 12.0);
 
   const I18N = {
     zh: {
       pageTitle: "Lab 6 · 三子系统异构量化显存与 FOA 空间声场坍缩实验室",
       navLabel: "课程导航",
+      ceGroupLabel: "一键关键反例触发器",
+      tablistLabel: "实验 6A 与 6B 页签切换",
+      modelGroupLabel: "LLM 模型规模",
+      llmPrecLabel: "LLM 精度",
+      encPrecLabel: "音频编码器精度",
+      vocPrecLabel: "声码器精度",
+      vocPlayerLabel: "声码器量化试听播放器",
+      kurtPresetLabel: "峰度预设",
+      spatialGroupLabel: "空间声场模式",
+      azPresetLabel: "方位角快捷预设",
+      foaPlayerLabel: "双耳立体声 FOA 试听播放器",
+      vramAria: "H100 显存分量分解与并发路数对比",
+      quantAria: "LLM 词义盲点与声码器 PESQ 量化悬崖",
+      kurtAria: "激活重尾峰度与 2 至 8 比特均匀量化 SQNR 曲线",
+      compassAria: "可拖拽 2D 方位角罗盘与有功声强矢量",
+      bfmtAria: "AmbiX 四通道幅值与左右耳双耳电平对比",
       backHome: "← 中文课程站",
       backCh12: "第 12 章正文",
       backCh14: "第 14 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 06",
-      title: "三子系统异构量化显存墙与 FOA 空间声场单声道坍缩",
-      intro: "本实验整合第 12 章与第 14 章核心物理机制：面板 A 独立配置全模态三大子系统（LLM 骨干 / 音频编码器 / 编解码声码器）精度，核算二进制 GiB 显存、单卡 H100 并发路数、词义盲点与 T-Mimi 声码器 PESQ 悬崖；面板 B 拖动 2D 方位角罗盘实时解算 AmbiX FOA 有功声强矢量与双耳立体声渲染，亲耳听辨声码器 INT4 金属蜂鸣与单声道混缩空间坍缩。",
-      ceTitle: "⚡ 一键关键反例触发器（Key Counterexamples）",
-      ceABtn: "反例 A：声码器全 INT4（高频金属量化蜂鸣 · PESQ 3.21 → 2.32 断崖·可试听）",
-      ceBBtn: "反例 B：立体声/FOA 单声道混缩（有功声强归零 · 3D 方位坍缩正中·可试听）",
+      title: "怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？",
+      intro: "关联第 12 章、第 14 章与附录 C（§21.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
+      guideTitle: "🧭 新手 3 步探索指南（先听反例 → 再拖峰度与罗盘 → 推广到大模型）",
+      g1Head: "点这里 · 揭穿“声码器 INT4”陷阱",
+      g1Body: "在默认 Tab 6A 先听 T-Mimi 清晰语音，再点“反例 A”听刺耳金属蜂鸣——并盯住 H100 并发路数：居然一路都没多出来（+0 路）！",
+      g2Head: "拖这里 · 亲手拉爆峰度 κ 与空间坍缩",
+      g2Body: "拖动 6A 下方的“重尾离群峰度 κ”滑块看 4-bit SQNR 骤跌 >12 dB；再点“反例 B”（自动切 6B）戴耳机听 3D 声像瞬间塌陷正中！",
+      g3Head: "推广到真实部署与空间音频大模型",
+      g3Body: "生产部署黄金法则：LLM 压 INT8/FP8 省显存、声码器末层保留 FP32（T-Mimi）、且空间全模态模型前端严禁把多通道混缩成单声道！",
+      ceABtn: "⚡ 反例 A：声码器全 INT4（自动切 6A · +0 并发却触发金属蜂鸣）",
+      ceBBtn: "⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）",
       btnReset: "↺ 恢复推荐异构配置",
-      paTitle: "面板 A / 三子系统异构量化与 H100 显存并发计算器（第 12 章）",
+      tab6aK: "TAB 6A · 第 12 章 & 附录 C（默认）",
+      tab6aN: "三子系统异构量化、显存与重尾峰度 κ",
+      tab6bK: "TAB 6B · 第 14 章空间听觉",
+      tab6bN: "4 通道 FOA 空间声场与单声道坍缩",
+      paTitle: "Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 12 章）",
       llmHead: "1. LLM 推理主干规模与精度",
       m7b: "7B 稠密 (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
       encHead: "2. 连续音频编码器精度（Conformer / AuT）",
       vocHead: "3. 神经编解码器与声码器精度（T-Mimi / Code2Wav）",
       btnTmimi: "T-Mimi Mixed (INT8+FP32尾)",
-      volWarnA: "🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。点击“反例 A”即可立闻全 INT4 高频金属蜂鸣。",
+      volWarnA: "🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。仅切换声码器精度会刷新下方音频，拖动峰度或切换 LLM 不会打断试听。",
       mVram: "总运行显存 (1 路)",
+      gVram: "常驻权重 + 10 分钟 KV 缓存；声码器仅占极小零头。",
       mStreams: "H100 80G 并发上限",
-      mSer: "LLM 情感 SER 变化",
+      gStreams: "单张 H100 可同时服务多少路实时语音；↑越大越省钱。",
       mPesq: "声码器 PESQ-WB",
-      mSisdr: "声码器 SI-SDR",
-      kLex: "词义翻译 ΔchrF",
+      gPesq: "满分 4.5；>3.1 清晰自然，2.3 像破旧对讲机伴金属滋滋声。",
+      kLex: "LLM 词义 ΔchrF",
+      gLex: "纯翻译/字面分；INT4 时看似没掉，易掩盖情感失明！",
+      mSer: "LLM 情感 ΔSER",
+      gSer: "听懂说话人喜怒哀乐的准确率；INT4 会暴跌 -10.0 pp。",
       kFric: "编码器噪声 ΔWER",
-      kWall: "H100 主瓶颈",
-      capVram: "(a1) 显存分量拆解（GiB，注意声码器权重仅占极小比例）与 H100 并发上限对比",
-      capQuant: "(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 量化悬崖",
-      pbTitle: "面板 B / FOA 一阶全景声方位罗盘与单声道混缩空间坍缩（第 14 章）",
+      gFric: "W4A4 会压碎 4–7 kHz 清擦音 (/s/, /f/)，令错词涨 +3.6 pp。",
+      mSisdr: "声码器 SI-SDR 保真",
+      capVram: "(a1) 二进制 GiB 显存构成（声码器仅 1%–6%）与 H100 并发上限对比",
+      capQuant: "(a2) LLM 词义盲点 (arXiv:2609.26823) 与 T-Mimi 声码器 PESQ 断崖",
+      kurtTitle: "🔬 附录 C（图 87）显微镜：拖动激活重尾峰度 κ，亲眼看 4-bit SQNR 断崖崩塌！",
+      lblKurt: "激活离群尖刺放大倍数 α（1% 重尾通道，映射实时峰度 κ）",
+      kpGauss: "α=1 高斯 (κ≈3)",
+      kpFig87: "α=7 重尾 (图 87)",
+      kpExt: "α=12 极端离群 (κ≈77)",
+      hintKurt: "哪怕只有 1% 的激活尖刺，也会把整张量最大幅值 x_max 拉宽几倍，迫使 4-bit 的 15 个刻度步长 Δ 暴涨，99% 正常声音全被粗暴舍入成锯齿噪声！",
+      kKurt: "当前激活峰度 κ",
+      gKurt: "纯高斯分布 κ=3.0；κ 越大代表少数通道尖刺越吓人。",
+      kSqnr4: "4-bit 逐张量 SQNR",
+      gSqnr4: "4-bit 量化信噪比（↑越高越清晰）；<10 dB 波形严重失真。",
+      kRescue: "逐通道定标挽回",
+      gRescue: "按通道独立缩放（或 SmoothQuant）可立救回大段 SQNR。",
+      capKurt: "(a3) 等方差重尾激活分布（红）拉宽 x_max 与 2–8 bit 均匀量化 SQNR 塌陷曲线（对齐附录 C 图 87b）",
+      pbTitle: "Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 14 章）",
+      pbAnalogy: "💡 空间听觉人话速查：4 通道 FOA 就像 4 只紧挨在一起的麦克风——W 管全向响度，X 管前后，Y 管左右，Z 管上下。光靠左右两只耳朵无法区分左前 +45° 和左后 +135°（两者到达两耳的时间差 ITD 完全一样，叫“混淆锥”），但 FOA 的 X 通道正负号一帧就能打破前后混淆！一旦粗暴混缩成单声道，Y=Z=X 全归零，3D 空间信息永远不可逆蒸发！",
       btnFoa: "4 通道 FOA (AmbiX ACN/SN3D)",
       btnMono: "单声道混缩 (仅留 W_FOA, Y=Z=X=0)",
-      lblAz: "水平方位角 φ（0°正前 / +90°正左 / -90°正右 / ±180°正后）",
-      lblEl: "仰角 θ（决定垂直通道 Z = sin θ）",
-      volWarnB: "🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +45° / -45° 再点“反例 B”听声像瞬间塌缩正中。",
+      lblAz: "水平方位角 φ（拖动实时转罗盘，松手刷新立体声）",
+      hintAz: "试试交替点击 +45° FL 与 +135° BL：ITD 完全相等，但 X 通道从 +0.71 翻转为 -0.71！",
+      lblEl: "仰角 θ（决定上下垂直通道 Z = sin θ）",
+      volWarnB: "🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +90° L / -90° R 再点“反例 B”听声像瞬间塌缩正中。",
       mDoa: "有功声强估计 DOA",
-      mInt: "归一化声强 ||I_a||/E",
+      gDoa: "模型从声场反推的声源方向；单声道混缩后彻底无解。",
+      mItdIld: "双耳 ITD / ILD",
+      gItd: "左耳比右耳早到几毫秒、响几分贝；单声道双双归零。",
       mDiff: "声场扩散度 ψ",
-      mItd: "双耳时间差 ITD",
-      mIld: "双耳声级差 ILD",
+      gDiff: "0 = 方向清晰；1.0 = 全漫反射/丧失全部方位指向。",
+      gWX: "W=全向麦，X=前后轴；靠 X 正负号分辨正前 vs 正后！",
+      gYZ: "Y=左右轴，Z=上下仰角；混缩单声道时 Y,Z,X 全部清零。",
       kFisher: "方向 Fisher 信息",
-      capCompass: "(b1) 可拖拽 2D 方位角罗盘（点击或拖动声源 · 箭头为有功声强矢量 I_a）",
+      gFisher: "信号中是否还残留方位信息；=0 代表任何算法都救不回。",
+      mInt: "归一化有功声强 ||I_a||/E",
+      capCompass: "(b1) 可拖拽 2D 方位角罗盘（点击/拖动声源 · 绿箭头 = 有功声强矢量 I_a）",
       capBfmt: "(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比",
-      mathSum: "展开查看异构量化显存公式、T-Mimi 声码器与 AmbiX FOA 有功声强方程（第 12 & 14 章）"
+      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 12、14 章 & 附录 C）"
     },
     en: {
       pageTitle: "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Audio Lab",
       navLabel: "Course navigation",
+      ceGroupLabel: "One-click key counterexamples",
+      tablistLabel: "Lab 6A and 6B tabs",
+      modelGroupLabel: "LLM model scale",
+      llmPrecLabel: "LLM precision",
+      encPrecLabel: "Audio encoder precision",
+      vocPrecLabel: "Vocoder precision",
+      vocPlayerLabel: "Vocoder quantization audio player",
+      kurtPresetLabel: "Kurtosis presets",
+      spatialGroupLabel: "Spatial audio mode",
+      azPresetLabel: "Azimuth angle presets",
+      foaPlayerLabel: "Binaural FOA stereo audio player",
+      vramAria: "H100 binary VRAM breakdown and concurrent stream comparison",
+      quantAria: "LLM lexical blindspot and T-Mimi vocoder PESQ cliff",
+      kurtAria: "Activation heavy-tail kurtosis vs 2 to 8 bit uniform quantization SQNR curves",
+      compassAria: "Draggable 2D azimuth compass with active intensity vector",
+      bfmtAria: "AmbiX four-channel gains and binaural left right ear levels",
       backHome: "← English Site",
       backCh12: "Chapter 12 Text",
       backCh14: "Chapter 14 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 06",
-      title: "Three-Subsystem Heterogeneous Quantization & FOA Spatial Audio Collapse",
-      intro: "Bridging Chapters 12 & 14: Panel A independently configures LLM Backbone, Audio Encoder, and Codec/Vocoder precision to compute binary GiB VRAM, H100 concurrent streams, Lexical-vs-SER Blindspot (arXiv:2609.26823), and T-Mimi PESQ cliffs. Panel B provides a draggable 2D azimuth compass computing AmbiX FOA active intensity DOA and stereo binaural playback—audibly exposing INT4 vocoder metallic buzz and stereo-to-mono spatial collapse.",
-      ceTitle: "⚡ One-Click Key Counterexamples",
-      ceABtn: "Counterexample A: Vocoder Full INT4 (Audible High-Freq Metallic Buzz · PESQ 3.21 → 2.32)",
-      ceBBtn: "Counterexample B: Stereo-to-Mono Downmix (FOA Intensity Vanishes · Audio Collapses to Center)",
+      title: "How Do We Fit an Omni Model on One GPU Without Ruining Audio—and Why Does Mono Kill 3D Space?",
+      intro: "Bridging Chapter 12, Chapter 14 & Appendix C (§21.6). Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
+      guideTitle: "🧭 3-Step Guided Discovery (Hear Counterexample → Drag Kurtosis & Compass → Scale to Production)",
+      g1Head: "Click Here · Expose the Vocoder INT4 Trap",
+      g1Body: "In Tab 6A, play clean T-Mimi speech, then click Counterexample A to hear harsh metallic buzz—while H100 concurrent streams gain literally +0!",
+      g2Head: "Drag Here · Crash 4-bit SQNR & Collapse 3D Space",
+      g2Body: "Drag the Kurtosis κ slider in 6A to watch 4-bit SQNR drop >12 dB; then click Counterexample B (auto-opens 6B) on headphones to hear 3D audio snap dead-center!",
+      g3Head: "Generalize to Production Omni Systems",
+      g3Body: "Golden serving rules: quantize LLM to INT8/FP8, protect the tiny Vocoder tail in FP32 (T-Mimi), and never collapse spatial FOA/stereo inputs to mono!",
+      ceABtn: "⚡ Counterexample A: Vocoder Full INT4 (Opens 6A · +0 Streams Yet Metallic Buzz)",
+      ceBBtn: "⚡ Counterexample B: Mono Downmix (Opens 6B · Intensity Vanishes & Center Collapse)",
       btnReset: "↺ Reset Recommended Hetero Mix",
-      paTitle: "Panel A / Three-Subsystem Heterogeneous Quantization & VRAM Calculator (Ch 12)",
+      tab6aK: "TAB 6A · CH. 12 & APP. C (DEFAULT)",
+      tab6aN: "3-Subsystem Quantization, VRAM & Kurtosis κ",
+      tab6bK: "TAB 6B · CH. 14 SPATIAL AUDIO",
+      tab6bN: "4-Channel FOA Spatial Field & Mono Collapse",
+      paTitle: "Tab 6A / Three-Subsystem Heterogeneous Quantization & H100 VRAM Calculator (Ch. 12)",
       llmHead: "1. LLM Backbone Size & Precision",
       m7b: "7B Dense (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
       encHead: "2. Continuous Audio Encoder Precision (Conformer / AuT)",
       vocHead: "3. Neural Codec / Vocoder Precision (T-Mimi / Code2Wav)",
       btnTmimi: "T-Mimi Mixed (INT8+FP32 Tail)",
-      volWarnA: "🔊 Vocoder Safety Notice: Lower your volume before playing. Autoplay is disabled and all vocoder modes share a fixed export gain (0.24). Trigger Counterexample A to hear INT4 metallic quantization buzz.",
+      volWarnA: "🔊 Vocoder Safety Notice: Lower your volume before playing. Autoplay is disabled and all vocoder modes share a fixed export gain (0.24). Only vocoder precision changes refresh audio—kurtosis/LLM tweaks never interrupt playback.",
       mVram: "Total VRAM (1 Stream)",
+      gVram: "Resident weights + 10-min KV cache; vocoder is a tiny sliver.",
       mStreams: "H100 80G Max Streams",
-      mSer: "LLM Emotion ΔSER",
+      gStreams: "Real-time concurrent streams per H100; higher = lower serving cost.",
       mPesq: "Vocoder PESQ-WB",
-      mSisdr: "Vocoder SI-SDR",
-      kLex: "Lexical ΔchrF",
+      gPesq: "Scale up to 4.5; >3.1 sounds crisp, 2.3 sounds like a buzzy walkie-talkie.",
+      kLex: "LLM Lexical ΔchrF",
+      gLex: "Text translation score; stays flat at INT4, hiding paralinguistic blindness!",
+      mSer: "LLM Emotion ΔSER",
+      gSer: "Speech emotion accuracy; INT4 crashes it by -10.0 pp.",
       kFric: "Encoder Noise ΔWER",
-      kWall: "H100 Bottleneck",
-      capVram: "(a1) Binary VRAM Breakdown (GiB; notice Vocoder is only 1–6%) & H100 Concurrent Streams",
-      capQuant: "(a2) LLM Lexical-vs-SER Blindspot (arXiv:2609.26823) & T-Mimi Vocoder PESQ Cliff",
-      pbTitle: "Panel B / FOA Spatial Audio Compass & Stereo-to-Mono Collapse (Ch 14)",
+      gFric: "W4A4 crushes weak 4–7 kHz fricatives (/s/, /f/), spiking WER +3.6 pp.",
+      mSisdr: "Vocoder SI-SDR Fidelity",
+      capVram: "(a1) Binary GiB VRAM Breakdown (Vocoder is only 1–6%) & H100 Concurrent Streams",
+      capQuant: "(a2) LLM Lexical Blindspot (arXiv:2609.26823) & T-Mimi Vocoder PESQ Cliff",
+      kurtTitle: "🔬 Appendix C (Fig. 87) Microscope: Drag Activation Kurtosis κ to Watch 4-bit SQNR Collapse!",
+      lblKurt: "Outlier Channel Scale α (1% heavy-tail activations → live kurtosis κ)",
+      kpGauss: "α=1 Gaussian (κ≈3)",
+      kpFig87: "α=7 Heavy-Tail (Fig 87)",
+      kpExt: "α=12 Extreme (κ≈77)",
+      hintKurt: "Even 1% outlier spikes stretch the tensor max |x_max| several-fold, inflating the 15-level 4-bit step Δ so 99% of normal audio rounds into harsh noise!",
+      kKurt: "Activation Kurtosis κ",
+      gKurt: "Pure Gaussian κ=3.0; higher κ means steeper outlier spikes.",
+      kSqnr4: "4-bit Per-Tensor SQNR",
+      gSqnr4: "Quantization SNR (higher = cleaner); <10 dB means severe waveform distortion.",
+      kRescue: "Per-Channel Rescue",
+      gRescue: "Independent per-channel scaling (or SmoothQuant) recovers most lost dB.",
+      capKurt: "(a3) Unit-Variance Heavy-Tail Distribution (Red) & 2–8 Bit Uniform SQNR Collapse (App. C Fig. 87b)",
+      pbTitle: "Tab 6B / 4-Channel FOA Spatial Compass & Mono Downmix Collapse (Ch. 14)",
+      pbAnalogy: "💡 Plain-language spatial guide: 4-ch FOA acts like 4 co-located mics—W captures omnidirectional loudness, X Front/Back, Y Left/Right, Z Up/Down. Two ears alone cannot distinguish +45° Front-Left from +135° Back-Left (identical ITD = Cone of Confusion), yet FOA's signed X channel resolves it in 1 frame! Mixing to mono zeroes Y=Z=X and permanently destroys 3D space!",
       btnFoa: "4-ch FOA (AmbiX ACN/SN3D)",
       btnMono: "Stereo-to-Mono Downmix (W_FOA only, Y=Z=X=0)",
-      lblAz: "Horizontal Azimuth φ (0° Front / +90° Left / -90° Right / ±180° Back)",
+      lblAz: "Horizontal Azimuth φ (live compass on drag, stereo WAV refreshes on release)",
+      hintAz: "Toggle +45° FL vs +135° BL: identical ITD (+0.381 ms), yet X flips from +0.71 to -0.71!",
       lblEl: "Elevation θ (controls vertical channel Z = sin θ)",
-      volWarnB: "🎧 Binaural Headphone Notice: Use headphones and lower volume before playing. Autoplay is disabled with fixed export gain (0.24). Switch +45° / -45°, then click Counterexample B to hear total center collapse.",
+      volWarnB: "🎧 Binaural Headphone Notice: Use headphones and lower volume before playing. Autoplay is disabled with fixed export gain (0.24). Compare +90° L / -90° R, then click Counterexample B to hear total center collapse.",
       mDoa: "Active Intensity DOA",
-      mInt: "Norm Intensity ||I_a||/E",
+      gDoa: "Estimated sound arrival angle; becomes undefined (N/A) under mono collapse.",
+      mItdIld: "Binaural ITD / ILD",
+      gItd: "Interaural arrival-time (ms) & loudness (dB) cues; both vanish in mono.",
       mDiff: "Diffuseness ψ",
-      mItd: "Woodworth ITD",
-      mIld: "Spherical-Head ILD",
+      gDiff: "0 = crisp point source; 1.0 = isotropic/zero directional focus.",
+      gWX: "W = omni mic, X = Front/Back; sign of X breaks Front vs. Back confusion!",
+      gYZ: "Y = Left/Right, Z = Up/Down; mono downmix zeroes Y, Z, and X.",
       kFisher: "DOA Fisher Info",
-      capCompass: "(b1) Interactive 2D Azimuth Compass (Click/Drag Source · Bold Arrow = Active Intensity I_a)",
+      gFisher: "Whether directional cues remain in signal; 0 means unrecoverable loss.",
+      mInt: "Norm Intensity ||I_a||/E",
+      capCompass: "(b1) Interactive 2D Azimuth Compass (Click/Drag Source · Green Arrow = Active Intensity I_a)",
       capBfmt: "(b2) AmbiX B-Format (W_FOA, Y, Z, X) Gains & Binaural Left/Right Ear Levels",
-      mathSum: "Expand Heterogeneous Quantization, T-Mimi Vocoder & AmbiX FOA Intensity Equations (Ch 12 & 14)"
+      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 12, 14 & App. C)"
     }
   };
 
   function encodeWav16(channels) {
     return new Blob([Lab6.encodeWav16Bytes(channels)], { type: "audio/wav" });
+  }
+
+  function setActiveTab(tabId, focusTab) {
+    if (!TAB_IDS.includes(tabId)) return;
+    state.activeTab = tabId;
+    TAB_IDS.forEach(id => {
+      const active = id === tabId;
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      if (btn) {
+        btn.setAttribute("aria-selected", String(active));
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+        if (active && focusTab && typeof btn.focus === "function") btn.focus();
+      }
+      if (panel) {
+        panel.className = active ? "card tab-panel active" : "card tab-panel";
+        panel.style.display = active ? "block" : "none";
+        if (active) {
+          if (typeof panel.removeAttribute === "function") panel.removeAttribute("hidden");
+          panel.hidden = false;
+        } else {
+          panel.setAttribute("hidden", "");
+          panel.hidden = true;
+        }
+      }
+    });
   }
 
   function drawVramCanvas(sys) {
@@ -904,9 +1297,8 @@ const Lab6 = (function () {
     const zh = state.lang === "zh";
     const padL = 16, padR = 16;
 
-    // Top half: Horizontal Stacked Bar of 80 GiB H100 VRAM Budget
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? `单路运行显存分解 vs H100 80 GiB 显存墙 (${sys.totalVram1StreamGib.toFixed(2)} GiB)` : `1-Stream VRAM vs H100 80 GiB Cap (${sys.totalVram1StreamGib.toFixed(2)} GiB)`, padL, 18);
+    ctx.fillText(zh ? `单路显存分解 vs H100 80 GiB 上限 (${sys.totalVram1StreamGib.toFixed(2)} GiB)` : `1-Stream VRAM vs H100 80 GiB Cap (${sys.totalVram1StreamGib.toFixed(2)} GiB)`, padL, 18);
 
     const barX = padL, barY = 30, barW = W - padL - padR, barH = 34;
     const capGib = 80.0;
@@ -930,7 +1322,6 @@ const Lab6 = (function () {
       curX += sw;
     });
 
-    // Legend row
     let lx = padL;
     ctx.font = "10px monospace";
     segs.forEach(sg => {
@@ -941,31 +1332,30 @@ const Lab6 = (function () {
       lx += 96;
     });
 
-    // Bottom half: Compare H100 Concurrent Streams across 4 preset quantization recipes
     const compY0 = 112;
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? "单卡 H100 80G 实时并发路数对比（12.5 Hz · 10 min 上下文）" : "H100 80G Concurrent Streams (12.5 Hz · 10 min Context)", padL, compY0);
+    ctx.fillText(zh ? "单卡 H100 80G 并发路数（注意 T-Mimi vs 声码器 INT4 几乎无差！）" : "H100 80G Streams (T-Mimi vs Vocoder INT4 = ~0 Gain!)", padL, compY0);
 
     const fp16Ref = Lab6.computeQuantSystem(state.model, "fp16", "fp16", "fp16");
     const recRef = Lab6.computeQuantSystem(state.model, "int8", "int8", "tmimi");
-    const all4Ref = Lab6.computeQuantSystem(state.model, "int4", "int4", "int4");
+    const voc4Ref = Lab6.computeQuantSystem(state.model, "int8", "int8", "int4");
     const rows = [
       { lbl: zh ? "当前配置" : "Current", val: sys.h100Streams, col: "#1F5A92", sub: `${sys.bottleneck}` },
       { lbl: zh ? "全 FP16 基线" : "All FP16", val: fp16Ref.h100Streams, col: "#7C8794", sub: `${fp16Ref.totalVram1StreamGib.toFixed(1)}G` },
-      { lbl: zh ? "推荐异构(T-Mimi)" : "Rec Hetero", val: recRef.h100Streams, col: "#237263", sub: "PESQ 3.16" },
-      { lbl: zh ? "全 INT4 (禁！)" : "All INT4 (!)", val: all4Ref.h100Streams, col: "#B84A2E", sub: "PESQ 2.32" }
+      { lbl: zh ? "推荐(T-Mimi)" : "Rec(T-Mimi)", val: recRef.h100Streams, col: "#237263", sub: "PESQ 3.16" },
+      { lbl: zh ? "声码器 INT4!" : "Voc INT4 (!)", val: voc4Ref.h100Streams, col: "#B84A2E", sub: "PESQ 2.32" }
     ];
     const maxS = Math.max(50, ...rows.map(r => r.val)) * 1.15;
     rows.forEach((r, idx) => {
       const y = compY0 + 16 + idx * 29;
       ctx.fillStyle = "#262A30"; ctx.font = "10.5px sans-serif";
       ctx.fillText(r.lbl, padL, y + 14);
-      const bx = 122, bwMax = W - bx - 108;
+      const bx = 116, bwMax = W - bx - 112;
       ctx.fillStyle = "#EAE5DA";
       ctx.fillRect(bx, y + 2, bwMax, 17);
       ctx.fillStyle = r.col;
       ctx.fillRect(bx, y + 2, Math.max(4, (r.val / maxS) * bwMax), 17);
-      ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px monospace";
+      ctx.fillStyle = "#181B1F"; ctx.font = "bold 10px monospace";
       ctx.fillText(`${r.val} (${r.sub})`, bx + bwMax + 6, y + 14);
     });
   }
@@ -983,13 +1373,12 @@ const Lab6 = (function () {
     ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    // LEFT: LLM Lexical-vs-SER Blindspot (arXiv:2609.26823)
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 10.5px sans-serif";
     ctx.fillText(zh ? "LLM 词义盲点 (arXiv:2609.26823)" : "LLM Lexical Blindspot (2609.26823)", 10, 16);
 
     const lPadL = 32, lPadR = 10, lTop = 32, lBot = H - 30;
     const lw = midX - lPadL - lPadR;
-    const yZero = lTop + (lBot - lTop) * 0.28; // +4 top, -12 bottom
+    const yZero = lTop + (lBot - lTop) * 0.28;
     const toLY = val => yZero - (val / 12.0) * (lBot - yZero);
 
     ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1;
@@ -1011,11 +1400,9 @@ const Lab6 = (function () {
         ctx.fillStyle = "rgba(31, 90, 146, 0.10)";
         ctx.fillRect(cx - step * 0.44, lTop, step * 0.88, lBot - lTop);
       }
-      // Lexical bar (teal)
       const yLex = toLY(pt.lex);
       ctx.fillStyle = "#237263";
       ctx.fillRect(cx - 13, Math.min(yZero, yLex), 11, Math.max(2, Math.abs(yLex - yZero)));
-      // SER drop bar (terracotta)
       const ySer = toLY(pt.ser);
       ctx.fillStyle = "#B84A2E";
       ctx.fillRect(cx + 2, Math.min(yZero, ySer), 11, Math.max(2, Math.abs(ySer - yZero)));
@@ -1028,7 +1415,6 @@ const Lab6 = (function () {
     ctx.fillStyle = "#B84A2E";
     ctx.fillText(zh ? "■ 情感ΔSER(pp)" : "■ SER Δ(pp)", lPadL + 84, lTop - 3);
 
-    // RIGHT: T-Mimi Vocoder PESQ-WB Cliff (3.21 -> 3.16 vs 2.74 vs 2.32)
     const rL = midX + 34, rR = 10, rTop = 32, rBot = H - 30;
     const rw = W - rL - rR;
     const toRY = pesq => rBot - ((pesq - 2.0) / (3.4 - 2.0)) * (rBot - rTop);
@@ -1071,6 +1457,139 @@ const Lab6 = (function () {
     });
   }
 
+  // Interactive Kurtosis & 2..8-bit SQNR Collapse Canvas (App C fig87b!)
+  function drawKurtCanvas(ht) {
+    const canvas = document.getElementById("kurtCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.48);
+    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // LEFT: Unit-variance activation density (log Y to expose heavy tails)
+    const padL = 38, padR = 14, padT = 28, padB = 32;
+    const lw = midX - padL - padR, lh = H - padT - padB;
+    const nBins = ht.histGauss.length;
+    const logMin = -3.8, logMax = -0.3;
+    const toHY = f => {
+      const lf = f <= 1e-4 ? logMin : Math.max(logMin, Math.min(logMax, Math.log10(f)));
+      return H - padB - ((lf - logMin) / (logMax - logMin)) * lh;
+    };
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText(zh ? `等方差激活分布（对数密度 · κ=${ht.kurtosisHeavy.toFixed(1)}）` : `Unit-Var Activations (Log Density · κ=${ht.kurtosisHeavy.toFixed(1)})`, 10, 17);
+
+    const bw = lw / nBins;
+    for (let b = 0; b < nBins; b++) {
+      const bx = padL + b * bw;
+      if (ht.histGauss[b] > 1e-4) {
+        const yg = toHY(ht.histGauss[b]);
+        ctx.fillStyle = "rgba(35, 114, 99, 0.42)";
+        ctx.fillRect(bx, yg, Math.max(2, bw - 1), H - padB - yg);
+      }
+      if (ht.histHeavy[b] > 1e-4) {
+        const yh = toHY(ht.histHeavy[b]);
+        ctx.fillStyle = "rgba(184, 74, 46, 0.58)";
+        ctx.fillRect(bx + 1, yh, Math.max(1.5, bw - 2), H - padB - yh);
+      }
+    }
+
+    // Annotate x_max stretch
+    ctx.fillStyle = "#1E6356"; ctx.font = "9.5px monospace";
+    ctx.fillText(zh ? `高斯 max=${ht.maxAbsGauss.toFixed(1)}σ` : `Gauss max=${ht.maxAbsGauss.toFixed(1)}σ`, padL + 4, padT + 12);
+    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px monospace";
+    ctx.fillText(zh ? `重尾 max=${ht.maxAbsHeavy.toFixed(1)}σ!` : `Heavy max=${ht.maxAbsHeavy.toFixed(1)}σ!`, padL + 4, padT + 26);
+
+    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ctx.fillText("-10σ", padL - 6, H - 15);
+    ctx.fillText("0", padL + lw * 0.5 - 3, H - 15);
+    ctx.fillText("+10σ", padL + lw - 24, H - 15);
+    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "红尾撑爆 x_max → 4-bit 步长 Δ 翻倍" : "Red tails stretch x_max → 4-bit Δ explodes", padL + 22, H - 3);
+
+    // RIGHT: 2..8-bit SQNR curves (App C fig87b!)
+    const rL = midX + 44, rR = 16, rT = 28, rB = H - 32;
+    const rw = W - rL - rR, rh = rB - rT;
+    const toBX = b => rL + ((b - 2) / 6) * rw;
+    const toBY = db => rB - ((Math.max(-6, Math.min(48, db)) - (-6)) / 54.0) * rh;
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText(zh ? "2–8 bit 均匀量化 SQNR (dB) · 4-bit 坍缩" : "2–8 Bit Uniform SQNR (dB) · 4-Bit Drop", midX + 12, 17);
+
+    // Highlight 4-bit column
+    const x4 = toBX(4);
+    ctx.fillStyle = "rgba(184, 74, 46, 0.09)";
+    ctx.fillRect(x4 - 14, rT, 28, rh);
+
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    [0, 10, 20, 30, 40].forEach(db => {
+      const y = toBY(db);
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillText(`${db}`, midX + 14, y + 3);
+    });
+
+    // Gaussian SQNR curve (teal solid)
+    ctx.strokeStyle = "#237263"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ht.bitsGrid.forEach((b, i) => {
+      const x = toBX(b), y = toBY(ht.sqnrGaussCurve[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Heavy-tail SQNR curve (terracotta dashed)
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 3]);
+    ctx.beginPath();
+    ht.bitsGrid.forEach((b, i) => {
+      const x = toBX(b), y = toBY(ht.sqnrHeavyCurve[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // 4-bit vertical drop arrow & markers
+    const y4G = toBY(ht.sqnr4GaussDb), y4H = toBY(ht.sqnr4HeavyDb);
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x4, y4G + 5); ctx.lineTo(x4, y4H - 5); ctx.stroke();
+    [[y4G, "#237263"], [y4H, "#B84A2E"]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(x4, yy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    // Place INT4 drop callout inside an opaque #FAF8F3 pill in clear upper-left margin above both curves
+    const dropTxt = `INT4: -${ht.drop4Db.toFixed(1)} dB`;
+    ctx.font = "bold 10px monospace";
+    const dropTw = ctx.measureText(dropTxt).width;
+    const pillW = dropTw + 12;
+    const pillH = 19;
+    const pillX = rL + 8;
+    const pillY = Math.min(y4G - 38, rT + 46);
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 2]);
+    ctx.beginPath(); ctx.moveTo(x4, pillY + pillH); ctx.lineTo(x4, y4G - 6); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(pillX, pillY, pillW, pillH);
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1;
+    ctx.strokeRect(pillX, pillY, pillW, pillH);
+    ctx.fillStyle = "#B84A2E";
+    ctx.fillText(dropTxt, pillX + 6, pillY + 13);
+
+    ctx.fillStyle = "#237263"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "— 高斯 (κ=3)" : "— Gauss (κ=3)", rL + 6, rT + 12);
+    ctx.fillStyle = "#B84A2E";
+    ctx.fillText(zh ? `-- 重尾 (κ=${ht.kurtosisHeavy.toFixed(1)})` : `-- Heavy (κ=${ht.kurtosisHeavy.toFixed(1)})`, rL + 92, rT + 12);
+
+    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ht.bitsGrid.forEach(b => ctx.fillText(`${b}b`, toBX(b) - 6, H - 15));
+    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "量化位宽（每增 1 bit 理论 +6 dB）" : "Bit-Width (+6 dB/bit theoretical slope)", rL + 42, H - 3);
+  }
+
   function drawCompassCanvas(foa) {
     const canvas = document.getElementById("compassCanvas");
     const ctx = canvas.getContext("2d");
@@ -1083,18 +1602,15 @@ const Lab6 = (function () {
     const cx = W * 0.50, cy = H * 0.51;
     const R = Math.min(W, H) * 0.275;
 
-    // Outer rings
     ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1.3;
     [0.35, 0.70, 1.0].forEach(f => {
       ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke();
     });
-    // Crosshairs (0° Front = UP, +90° Left = LEFT, -90° Right = RIGHT, 180° Back = DOWN)
     ctx.beginPath();
     ctx.moveTo(cx, cy - R - 8); ctx.lineTo(cx, cy + R + 8);
     ctx.moveTo(cx - R - 8, cy); ctx.lineTo(cx + R + 8, cy);
     ctx.stroke();
 
-    // Cardinal direction labels (AmbiX Right-Handed: +x Front up, +y Left left!)
     ctx.fillStyle = "#5A554D"; ctx.font = "bold 11.5px monospace";
     ctx.textAlign = "center";
     ctx.fillText(zh ? "0° 正前 (+X)" : "0° Front (+X)", cx, cy - R - 16);
@@ -1109,14 +1625,12 @@ const Lab6 = (function () {
     ctx.font = "10.5px monospace";
     ctx.fillText("(-Y)", cx + R + 12, cy + 13);
 
-    // Map azimuth phi (0=up, +90=left, -90=right) to canvas (x, y)
     const azToXY = (deg, radScale) => {
       const rad = (deg * Math.PI) / 180.0;
       const r = R * radScale;
       return [cx - r * Math.sin(rad), cy - r * Math.cos(rad)];
     };
 
-    // Cone of Confusion mirror dashed line (when not collapsed and not pure L/R)
     if (!foa.collapsed && Math.abs(Math.abs(foa.azDeg) - 90) > 4) {
       const [sx, sy] = azToXY(foa.azDeg, 1.0);
       const [mx, my] = azToXY(foa.mirrorAz, 1.0);
@@ -1131,7 +1645,6 @@ const Lab6 = (function () {
       ctx.textAlign = "left";
     }
 
-    // Listener head at center with nose pointing UP (0° Front) and Left/Right ear ILD indicators
     const earGlowL = foa.collapsed ? 0.2 : Math.max(0.15, Math.min(1.0, 0.5 + foa.ildDb / 14));
     const earGlowR = foa.collapsed ? 0.2 : Math.max(0.15, Math.min(1.0, 0.5 - foa.ildDb / 14));
     ctx.fillStyle = `rgba(31, 90, 146, ${earGlowL})`;
@@ -1141,19 +1654,15 @@ const Lab6 = (function () {
 
     ctx.fillStyle = "#EFEAE0"; ctx.strokeStyle = "#262A30"; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Nose triangle
     ctx.fillStyle = "#262A30";
     ctx.beginPath(); ctx.moveTo(cx, cy - 24); ctx.lineTo(cx - 5.5, cy - 16); ctx.lineTo(cx + 5.5, cy - 16); ctx.closePath(); ctx.fill();
 
-    // True source handle on perimeter
     const [srcX, srcY] = azToXY(foa.azDeg, 1.0);
     ctx.fillStyle = foa.collapsed ? "#9A9386" : "#1F5A92";
     ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(srcX, srcY, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Active Intensity Vector I_a arrow!
     if (foa.collapsed) {
-      // Intensity vector vanishes completely -> red collapsed dot at head center!
       ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 10, cy + 10);
@@ -1168,7 +1677,6 @@ const Lab6 = (function () {
       const [ix, iy] = azToXY(foa.estAzDeg, Math.max(0.20, horizLen * 0.88));
       ctx.strokeStyle = "#237263"; ctx.lineWidth = 3.4;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ix, iy); ctx.stroke();
-      // Arrowhead
       const ang = Math.atan2(iy - cy, ix - cx);
       ctx.fillStyle = "#237263";
       ctx.beginPath();
@@ -1202,7 +1710,6 @@ const Lab6 = (function () {
     ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    // LEFT: AmbiX 4-channel signed gains [W_FOA, Y, Z, X]
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
     ctx.fillText(zh ? "AmbiX B-Format 4 通道增益" : "AmbiX B-Format 4-Ch Gains", 10, 16);
 
@@ -1243,7 +1750,6 @@ const Lab6 = (function () {
     });
     ctx.textAlign = "left";
 
-    // RIGHT: Binaural Left vs Right Ear RMS (dBFS)
     const rL = midX + 26, rR = 14, rTop = 36, rBot = H - 56;
     const rw = W - rL - rR;
     ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
@@ -1288,6 +1794,15 @@ const Lab6 = (function () {
   function updatePanelA(rebuildAudio) {
     const zh = state.lang === "zh";
     const sys = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, state.vocPrec);
+    const refTmimi = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "tmimi");
+    const refVoc4 = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "int4");
+    const streamGain = refVoc4.h100Streams - refTmimi.h100Streams;
+
+    // Killer Engineering Takeaway Banner
+    const punchEl = document.getElementById("vocPunchline");
+    punchEl.innerHTML = zh
+      ? `<strong>⚡ 核心工程结论（为何严禁声码器 INT4）：</strong>在当前 ${sys.modelLabel} 配置下，把声码器从 <code>T-Mimi Mixed</code> 强压到 <code>全 INT4</code>，单卡 H100 并发仅从 <strong>${refTmimi.h100Streams} 路 → ${refVoc4.h100Streams} 路（+${streamGain} 路，几乎零并发收益！）</strong>，因为声码器只占总权重的 <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong>——却让音质 <strong>PESQ-WB 3.16 → 2.32</strong>、<strong>SI-SDR 38.6 → 11.9 dB</strong> 断崖暴跌！`
+      : `<strong>⚡ Killer Engineering Takeaway (Never INT4 Your Vocoder):</strong> On ${sys.modelLabel}, squeezing the vocoder from <code>T-Mimi Mixed</code> to <code>Full INT4</code> moves H100 concurrency from <strong>${refTmimi.h100Streams} → ${refVoc4.h100Streams} streams (+${streamGain}, near-zero gain!)</strong> because the vocoder is only <strong>${refTmimi.vocWeightSharePct.toFixed(1)}%</strong> of weights—yet crashes <strong>PESQ-WB 3.16 → 2.32</strong> and <strong>SI-SDR 38.6 → 11.9 dB</strong>!`;
 
     document.querySelectorAll("button[data-model]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.model === state.model)));
     document.querySelectorAll("button[data-llm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.llm === state.llmPrec)));
@@ -1300,62 +1815,86 @@ const Lab6 = (function () {
     document.getElementById("paBadge").textContent = `VRAM: ${sys.totalVram1StreamGib.toFixed(2)} GiB · H100: ${sys.h100Streams} ${zh ? "路" : "streams"}`;
 
     document.getElementById("outVram").textContent = `${sys.totalVram1StreamGib.toFixed(2)} GiB`;
-    document.getElementById("barVram").style.width = `${Math.min(100, (sys.totalVram1StreamGib / 80) * 100)}%`;
+    document.getElementById("subVram").textContent = zh ? `KV 单路 ${sys.kvPerStreamGib.toFixed(2)} GiB` : `KV/stream ${sys.kvPerStreamGib.toFixed(2)} GiB`;
 
     document.getElementById("outStreams").textContent = zh ? `${sys.h100Streams} 路` : `${sys.h100Streams}`;
-    document.getElementById("barStreams").style.width = `${Math.min(100, (sys.h100Streams / 260) * 100)}%`;
+    document.getElementById("subWall").textContent = zh
+      ? `受限于 ${sys.bottleneck} (显存 ${sys.cMaxVram} · 带宽 ${sys.cMaxBw})`
+      : `${sys.bottleneck}-bound (VRAM ${sys.cMaxVram} · BW ${sys.cMaxBw})`;
+    document.getElementById("cardStreams").className = sys.h100Streams < 20 ? "kpi-card danger" : "kpi-card good";
 
-    document.getElementById("outSer").textContent = `${sys.llmMetrics.serDelta.toFixed(2)} pp`;
-    document.getElementById("barSer").style.width = `${Math.min(100, Math.abs(sys.llmMetrics.serDelta) * 10)}%`;
-
+    const vocBad = state.vocPrec === "int4" || state.vocPrec === "int8";
     document.getElementById("outPesq").textContent = sys.vocMetrics.pesq.toFixed(2);
-    document.getElementById("barPesq").style.width = `${Math.min(100, ((sys.vocMetrics.pesq - 2.0) / 1.3) * 100)}%`;
+    document.getElementById("subPesq").textContent = `SI-SDR ${sys.vocMetrics.sisdr.toFixed(1)} dB`;
+    document.getElementById("cardPesq").className = state.vocPrec === "int4" ? "kpi-card danger" : (state.vocPrec === "int8" ? "kpi-card" : "kpi-card good");
 
     document.getElementById("outSisdr").textContent = `${sys.vocMetrics.sisdr.toFixed(1)} dB`;
     document.getElementById("barSisdr").style.width = `${Math.min(100, (sys.vocMetrics.sisdr / 42) * 100)}%`;
 
-    // Cards
     const blindspot = state.llmPrec === "int4";
     document.getElementById("valLex").textContent = `${sys.llmMetrics.lexDelta >= 0 ? "+" : ""}${sys.llmMetrics.lexDelta.toFixed(2)}`;
-    document.getElementById("subLex").textContent = blindspot ? (zh ? "词义盲点！SER -10pp" : "Blindspot! SER -10pp") : "arXiv:2609.26823";
-    document.getElementById("cardLex").className = blindspot ? "cmp-card danger" : "cmp-card";
+    document.getElementById("subLex").textContent = blindspot ? (zh ? "词义盲点！表面无伤" : "Blindspot! Looks flat") : "arXiv:2609.26823";
+    document.getElementById("cardLex").className = blindspot ? "kpi-card danger" : "kpi-card";
+
+    document.getElementById("outSer").textContent = `${sys.llmMetrics.serDelta.toFixed(2)} pp`;
+    document.getElementById("subSer").textContent = blindspot ? (zh ? "情绪识别暴跌！" : "Emotion crashed!") : (zh ? "副语言保真" : "Prosody intact");
+    document.getElementById("cardSer").className = blindspot ? "kpi-card danger" : "kpi-card good";
 
     const encBad = state.encPrec === "int4";
     document.getElementById("valFric").textContent = `+${sys.encMetrics.werDelta.toFixed(1)} pp`;
-    document.getElementById("subFric").textContent = encBad ? (zh ? "高频擦音受损！" : "Fricatives crushed!") : (zh ? "擦音保真" : "Clean fricatives");
-    document.getElementById("cardFric").className = encBad ? "cmp-card danger" : "cmp-card";
+    document.getElementById("subFric").textContent = encBad ? (zh ? "高频擦音受损！" : "Fricatives crushed!") : (zh ? "擦音完好" : "Clean fricatives");
+    document.getElementById("cardFric").className = encBad ? "kpi-card danger" : "kpi-card";
 
-    document.getElementById("valWall").textContent = sys.bottleneck;
-    document.getElementById("subWall").textContent = zh
-      ? `显存\u00A0${sys.cMaxVram} · 带宽\u00A0${sys.cMaxBw}`
-      : `VRAM\u00A0${sys.cMaxVram} · BW\u00A0${sys.cMaxBw}`;
-    document.getElementById("cardWall").className = sys.h100Streams < 20 ? "cmp-card danger" : "cmp-card";
-
-    // Diagnostic box
     const box = document.getElementById("paExplain");
     if (state.vocPrec === "int4") {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `关键反例 A（声码器全 INT4 悬崖·请点左侧播放器听金属蜂鸣！）：声码器仅占模型总权重的 ${sys.vocWeightSharePct.toFixed(1)}%，压到 INT4 省下的显存微不足道，却让 T-Mimi PESQ-WB 从 3.21 断崖暴跌至 2.32（SI-SDR 11.9 dB），15 级粗糙量化叠加上采样棋盘格混叠与 Snake 周期激活放大，激发出刺耳的高频金属滋滋声！切回“T-Mimi Mixed (INT8+FP32尾)”立即恢复 3.16 PESQ。`
-        : `Counterexample A (Vocoder Full INT4 Cliff — press Play on Panel A to hear metallic buzz!): The vocoder is only ${sys.vocWeightSharePct.toFixed(1)}% of total weight bytes, yet INT4 crashes T-Mimi PESQ-WB from 3.21 down to 2.32 (11.9 dB SI-SDR) due to 15-level quantization, transposed-conv checkerboard aliasing, and Snake harmonic distortion. Switch to "T-Mimi Mixed" to recover 3.16 PESQ!`;
+        ? `反例 A 激活（声码器全 INT4 断崖·请点左侧播放器听金属蜂鸣！）：声码器仅占权重 ${sys.vocWeightSharePct.toFixed(1)}%，强压 INT4 并发仅增 +${streamGain} 路，却令 T-Mimi PESQ 从 3.21 跌至 2.32（SI-SDR 11.9 dB），激发出刺耳高频金属滋滋声！切回“T-Mimi Mixed”立复 3.16 PESQ。`
+        : `Counterexample A Active (Vocoder Full INT4 Cliff — press Play to hear metallic buzz!): The vocoder is just ${sys.vocWeightSharePct.toFixed(1)}% of weights (+${streamGain} streams gained!), yet INT4 crashes PESQ 3.21 → 2.32 (11.9 dB SI-SDR) with harsh metallic Snake buzzing. Switch to T-Mimi Mixed to recover 3.16 PESQ!`;
     } else if (blindspot) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `LLM 骨干词义盲点警告（arXiv:2609.26823）：将 LLM 压至 INT4 后，纯文本/翻译指标 ΔchrF 仍维持 +1.15 看似毫无波动，但副语言声学情感识别（RAVDESS SER）暴跌 -10.0 pp！情绪交互场景务必加跑副语言探针或保持 FP8/INT8。`
-        : `LLM Lexical Blindspot Warning (arXiv:2609.26823): Quantizing the LLM backbone to INT4 keeps text/translation chrF stable (+1.15), yet paralinguistic emotion accuracy (RAVDESS SER) drops by -10.0 pp! Use FP8/INT8 or paralinguistic probes for expressive voice agents.`;
+        ? `LLM 词义盲点警告（arXiv:2609.26823）：LLM 压至 INT4 后翻译 ΔchrF 仍维持 +1.15，但副语言情感识别（SER）暴跌 -10.0 pp！情绪语音代理务必保持 FP8/INT8 或加跑副语言探针。`
+        : `LLM Lexical Blindspot Warning (arXiv:2609.26823): Quantizing the LLM to INT4 keeps translation ΔchrF stable (+1.15), yet Speech Emotion Recognition (SER) plunges -10.0 pp! Keep FP8/INT8 for expressive voice agents.`;
     } else if (encBad) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `音频编码器 W4A4 擦音失真警告（arXiv:2203.15952）：把连续梅尔谱编码器激活压至 INT4 会碾碎 4–7 kHz 弱能量清擦音（/s/, /f/），噪声集 WER 飙升 +3.6 pp，建议编码器维持 FP16 或动态 INT8。`
-        : `Audio Encoder W4A4 Warning (arXiv:2203.15952): 4-bit activations crush weak 4–7 kHz fricatives (/s/, /f/), spiking noisy WER by +3.6 pp. Keep the continuous audio encoder at FP16 or dynamic INT8.`;
+        ? `音频编码器 W4A4 擦音受损警告：4-bit 激活碾碎 4–7 kHz 弱能量清擦音（/s/, /f/），噪声集 WER 飙升 +3.6 pp，建议编码器保持 FP16 或动态 INT8。`
+        : `Audio Encoder W4A4 Warning: 4-bit activations crush weak 4–7 kHz fricatives (/s/, /f/), spiking noisy WER by +3.6 pp. Keep the continuous audio encoder at FP16 or dynamic INT8.`;
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `符合三子系统异构量化律：单路显存 ${sys.totalVram1StreamGib.toFixed(2)} GiB，单张 H100 80 GiB 可稳扛 ${sys.h100Streams} 路 12.5 Hz 长对话（受限于 ${sys.bottleneck}）；声码器权重仅占 ${sys.vocWeightSharePct.toFixed(1)}%，保留 ${state.vocPrec === "tmimi" ? "T-Mimi 末两层+线性头 FP32（PESQ 3.16，体积比 FP32 减 58%）" : "FP16（PESQ 3.21）"} 即可守住高保真波形。`
-        : `Sound Three-Subsystem Heterogeneous Quantization: 1-stream VRAM is ${sys.totalVram1StreamGib.toFixed(2)} GiB, supporting ${sys.h100Streams} concurrent 12.5 Hz streams on 1×H100 80 GiB (${sys.bottleneck}-bound). The vocoder is only ${sys.vocWeightSharePct.toFixed(1)}% of weights—preserving ${state.vocPrec === "tmimi" ? "T-Mimi INT8+FP32 tail (PESQ 3.16, -58% size vs FP32)" : "FP16 (PESQ 3.21)"} protects waveform fidelity.`;
+        ? `健康异构量化配比：单路显存 ${sys.totalVram1StreamGib.toFixed(2)} GiB，单张 H100 80 GiB 稳扛 ${sys.h100Streams} 路（受限于 ${sys.bottleneck}）；声码器仅占 ${sys.vocWeightSharePct.toFixed(1)}% 权重，保留 ${state.vocPrec === "tmimi" ? "T-Mimi 末两层+线性头 FP32（PESQ 3.16，体积比 FP32 减 58%）" : "FP16（PESQ 3.21）"} 守住高保真波形。`
+        : `Healthy Heterogeneous Mix: 1-stream VRAM is ${sys.totalVram1StreamGib.toFixed(2)} GiB, supporting ${sys.h100Streams} streams on 1×H100 80 GiB (${sys.bottleneck}-bound). Keeping ${state.vocPrec === "tmimi" ? "T-Mimi INT8+FP32 tail (PESQ 3.16, -58% size)" : "FP16 (PESQ 3.21)"} protects waveform quality at tiny weight cost.`;
     }
 
-    if (rebuildAudio) {
+    // Update Interactive Kurtosis Microscope (App C fig87) — cached by kurtScale for 60fps!
+    const htKey = state.kurtScale.toFixed(1);
+    if (!lastHt || htKey !== lastHtKey) {
+      lastHt = Lab6.computeHeavyTailSqnr(state.kurtScale);
+      lastHtKey = htKey;
+    }
+    const ht = lastHt;
+    document.getElementById("kurtRange").value = state.kurtScale.toFixed(1);
+    document.getElementById("kurtVal").textContent = `α = ${state.kurtScale.toFixed(1)}× (κ = ${ht.kurtosisHeavy.toFixed(1)})`;
+    document.querySelectorAll("button[data-kurt]").forEach(b => {
+      b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.kurt) - state.kurtScale) < 0.05));
+    });
+    document.getElementById("kurtBadge").textContent = `κ = ${ht.kurtosisHeavy.toFixed(1)} · 4-bit SQNR = ${ht.sqnr4HeavyDb.toFixed(1)} dB (-${ht.drop4Db.toFixed(1)} dB)`;
+    document.getElementById("outKurt").textContent = ht.kurtosisHeavy.toFixed(1);
+    document.getElementById("subKurt").textContent = ht.kurtosisHeavy > 10 ? (zh ? "重尾尖刺爆发！" : "Heavy-tail spikes!") : (ht.kurtosisHeavy > 4 ? (zh ? "轻度重尾" : "Mild tails") : (zh ? "接近纯高斯" : "Near Gaussian"));
+    document.getElementById("cardKurt").className = ht.kurtosisHeavy > 10 ? "kpi-card danger" : "kpi-card";
+
+    document.getElementById("outSqnr4").textContent = `${ht.sqnr4HeavyDb.toFixed(2)} dB`;
+    document.getElementById("subSqnr4").textContent = zh ? `较高斯跌 -${ht.drop4Db.toFixed(1)} dB` : `-${ht.drop4Db.toFixed(1)} dB vs Gauss`;
+    document.getElementById("cardSqnr4").className = ht.sqnr4HeavyDb < 10 ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outRescue").textContent = `+${Math.max(0, ht.perChannelRescueDb).toFixed(1)} dB`;
+    document.getElementById("subRescue").textContent = zh ? "E12-07 逐通道挽回" : "E12-07 per-channel";
+
+    // Rebuild Vocoder audio ONLY when vocPrec changed!
+    if (rebuildAudio && state.vocPrec !== lastVocKey) {
+      lastVocKey = state.vocPrec;
       const pcm = Lab6.synthesizeVocoderAudio(state.vocPrec);
       if (vocBlobUrl) URL.revokeObjectURL(vocBlobUrl);
       vocBlobUrl = URL.createObjectURL(encodeWav16([pcm]));
@@ -1366,7 +1905,8 @@ const Lab6 = (function () {
 
     drawVramCanvas(sys);
     drawQuantCanvas(sys);
-    return sys;
+    drawKurtCanvas(ht);
+    return { sys, ht };
   }
 
   function updatePanelB(rebuildAudio) {
@@ -1391,55 +1931,58 @@ const Lab6 = (function () {
     document.getElementById("outDoa").textContent = foa.collapsed
       ? (zh ? "坍缩 (无解)" : "Collapsed (N/A)")
       : `${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}°`;
-    document.getElementById("barDoa").style.width = foa.collapsed ? "0%" : "100%";
+    document.getElementById("subDoa").textContent = `||I_a||/E = ${foa.normIntensityRatio.toFixed(3)}`;
+    document.getElementById("cardDoa").className = foa.collapsed ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outItd").textContent = `${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(3)} ms`;
+    document.getElementById("outIld").textContent = `ILD ${foa.ildDb >= 0 ? "+" : ""}${foa.ildDb.toFixed(2)} dB`;
+    document.getElementById("cardItd").className = foa.collapsed ? "kpi-card danger" : "kpi-card";
+
+    document.getElementById("outDiff").textContent = foa.diffuseness.toFixed(3);
+    document.getElementById("subDiff").textContent = foa.collapsed ? (zh ? "方向彻底丢失" : "Direction lost") : (zh ? "清晰点声源" : "Crisp point source");
+    document.getElementById("cardDiff").className = foa.collapsed ? "kpi-card danger" : "kpi-card";
 
     document.getElementById("outInt").textContent = foa.normIntensityRatio.toFixed(3);
     document.getElementById("barInt").style.width = `${foa.normIntensityRatio * 100}%`;
 
-    document.getElementById("outDiff").textContent = foa.diffuseness.toFixed(3);
-    document.getElementById("barDiff").style.width = `${foa.diffuseness * 100}%`;
-
-    document.getElementById("outItd").textContent = `${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(3)} ms`;
-    document.getElementById("barItd").style.width = `${Math.min(100, (Math.abs(foa.itdMs) / 0.68) * 100)}%`;
-
-    document.getElementById("outIld").textContent = `${foa.ildDb >= 0 ? "+" : ""}${foa.ildDb.toFixed(2)} dB`;
-    document.getElementById("barIld").style.width = `${Math.min(100, (Math.abs(foa.ildDb) / 8.5) * 100)}%`;
-
     document.getElementById("valWX").textContent = `${foa.W_FOA.toFixed(2)} / ${foa.X.toFixed(2)}`;
     document.getElementById("valYZ").textContent = `${foa.Y.toFixed(2)} / ${foa.Z.toFixed(2)}`;
-    document.getElementById("cardFoaYZ").className = foa.collapsed ? "cmp-card danger" : "cmp-card";
+    document.getElementById("cardFoaYZ").className = foa.collapsed ? "kpi-card danger" : "kpi-card";
 
     document.getElementById("valFisher").textContent = foa.collapsed ? "0.000" : "Full 3D";
     document.getElementById("subFisher").textContent = foa.collapsed
       ? (zh ? "方位互信息=0！" : "Mutual info = 0!")
       : (zh ? `打破 ${Math.round(foa.mirrorAz)}° 混淆锥` : `Breaks ${Math.round(foa.mirrorAz)}° cone`);
-    document.getElementById("cardFisher").className = foa.collapsed ? "cmp-card danger" : "cmp-card";
+    document.getElementById("cardFisher").className = foa.collapsed ? "kpi-card danger" : "kpi-card good";
 
     const foaKey = `${foa.azDeg}:${foa.elDeg}:${foa.monoDownmix}`;
-    if (foaKey !== lastFoaKey || !lastFoaBin) {
+    let bin;
+    if (rebuildAudio && foaKey !== lastFoaAudioKey) {
       lastFoaBin = Lab6.synthesizeBinauralFOA(foa);
-      lastFoaKey = foaKey;
-    }
-    const bin = lastFoaBin;
-    if (rebuildAudio) {
+      lastFoaAudioKey = foaKey;
       if (foaBlobUrl) URL.revokeObjectURL(foaBlobUrl);
-      foaBlobUrl = URL.createObjectURL(encodeWav16([bin.left, bin.right]));
+      foaBlobUrl = URL.createObjectURL(encodeWav16([lastFoaBin.left, lastFoaBin.right]));
       const fp = document.getElementById("foaPlayer");
       fp.pause();
       fp.src = foaBlobUrl;
+      bin = lastFoaBin;
+    } else if (foaKey === lastFoaAudioKey && lastFoaBin) {
+      bin = lastFoaBin;
+    } else {
+      bin = Lab6.estimateBinauralRms(foa);
     }
 
     const box = document.getElementById("pbExplain");
     if (foa.collapsed) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `关键反例 B（单声道混缩空间坍缩·戴耳机点击播放！）：丢弃 (Y, Z, X) 仅留 W_FOA 后，方向偏导 ∂W_FOA/∂φ ≡ 0，Fisher 信息矩阵恒为零，有功声强矢量 I_a 彻底归零，扩散度坍塌为 1.000；左右耳采样逐点相等（ITD=0.000 ms, ILD=0.00 dB），无论原声源在何处，三维声像瞬间塌陷到大脑正中！`
-        : `Counterexample B (Stereo-to-Mono Spatial Collapse — put on headphones & press Play!): Dropping (Y, Z, X) leaves only omnidirectional W_FOA where ∂W_FOA/∂φ ≡ 0, Fisher Information vanishes, active intensity vector I_a = (0,0,0), and Left === Right bit-for-bit (ITD=0 ms, ILD=0 dB). The entire 3D soundstage collapses dead-center!`;
+        ? `反例 B 激活（单声道混缩空间坍缩·戴耳机点击播放！）：丢弃 (Y, Z, X) 仅留 W_FOA 后，方向偏导 ∂W_FOA/∂φ ≡ 0，Fisher 信息矩阵恒为零，有功声强矢量 I_a = (0,0,0)；左右耳采样逐点相等（ITD=0.000 ms, ILD=0.00 dB），无论原声源在何处，三维声像瞬间塌陷到大脑正中！`
+        : `Counterexample B Active (Stereo-to-Mono Spatial Collapse — put on headphones & press Play!): Dropping (Y, Z, X) leaves only W_FOA where ∂W_FOA/∂φ ≡ 0, Fisher Information vanishes, active intensity I_a = (0,0,0), and Left === Right bit-for-bit (ITD=0 ms, ILD=0 dB). The 3D soundstage collapses dead-center!`;
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `AmbiX FOA 精确锁定来波方向 φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}°（有功声强 ||I_a||/E = 1.000，扩散度 ψ = 0.000）。注意：左前 ${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}° 与镜像 ${foa.mirrorAz >= 0 ? "+" : ""}${Math.round(foa.mirrorAz)}° 拥有完全相同的双耳 ITD（${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(3)} ms），但 FOA 的 X 通道正负号一帧即可打破双耳混淆锥！`
-        : `AmbiX FOA resolves exact DOA φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}° (||I_a||/E = 1.000, diffuseness ψ = 0.000). Note that ${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}° and mirror ${foa.mirrorAz >= 0 ? "+" : ""}${Math.round(foa.mirrorAz)}° share the exact same binaural ITD (${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(3)} ms), yet FOA's signed X channel breaks the Cone of Confusion in a single frame!`;
+        ? `AmbiX FOA 精确锁定来波方向 φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}°（有功声强 ||I_a||/E = 1.000，扩散度 ψ = 0.000）。注意：${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}° 与镜像 ${foa.mirrorAz >= 0 ? "+" : ""}${Math.round(foa.mirrorAz)}° 拥有完全相同的双耳 ITD（${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(3)} ms），但 FOA 的 X 通道正负号一帧即可打破双耳混淆锥！`
+        : `AmbiX FOA resolves exact DOA φ̂=${foa.estAzDeg >= 0 ? "+" : ""}${foa.estAzDeg.toFixed(1)}° (||I_a||/E = 1.000, diffuseness ψ = 0.000). Notice that ${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}° and mirror ${foa.mirrorAz >= 0 ? "+" : ""}${Math.round(foa.mirrorAz)}° share the exact same binaural ITD (${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(3)} ms), yet FOA's signed X channel breaks the Cone of Confusion in one frame!`;
     }
 
     drawCompassCanvas(foa);
@@ -1449,29 +1992,42 @@ const Lab6 = (function () {
 
   function updateAll(rebuildVocAudio, rebuildFoaAudio) {
     const zh = state.lang === "zh";
-    const sys = updatePanelA(rebuildVocAudio);
+    const { ht } = updatePanelA(rebuildVocAudio);
     const foa = updatePanelB(rebuildFoaAudio);
 
     document.getElementById("ceABtn").setAttribute("aria-pressed", String(state.ceA));
     document.getElementById("ceBBtn").setAttribute("aria-pressed", String(state.ceB));
     const vocShort = state.vocPrec === "tmimi" ? "T-Mimi" : state.vocPrec.toUpperCase();
     document.getElementById("globalBadge").textContent =
-      `${state.model.toUpperCase()} · Voc:${vocShort} · ${foa.collapsed ? "MONO COLLAPSE" : `FOA ${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}°`}`;
+      `${state.model.toUpperCase()} · Voc:${vocShort} · κ=${ht.kurtosisHeavy.toFixed(1)} · ${foa.collapsed ? "MONO COLLAPSE" : `FOA ${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}°`}`;
 
-    const sqClean = Lab6.computeUniformQuantSqnr(4, 1.0);
-    const sqOutlier = Lab6.computeUniformQuantSqnr(4, 12.0);
+    const sqClean = SQ_CLEAN_REF;
+    const sqOutlier = SQ_OUTLIER_REF;
     document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>双流全模态显存账本与 H100 并发（式 12-3～12-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；单卡并发上限受容量与带宽短板约束：<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。</p>
-         <p>• <b>均匀量化 SQNR 与离群通道峰度（式 12-11，E12-07）</b>：当 32×64 权重通道 0 放大 <code>12×</code> 时，超额峰度由 <code>${sqClean.excessKurtosis.toFixed(1)}</code> 飙升至 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>，INT4 每张量 SQNR 由 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code> 暴跌至 <code>${sqOutlier.sqnrPerTensorDb.toFixed(2)} dB</code>，而每通道缩放立刻挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（达 <code>${sqOutlier.sqnrPerChannelDb.toFixed(2)} dB</code>）。</p>
-         <p>• <b>三子系统异构量化律（§12.3）</b>：LLM INT4 触发词义盲点（<code>arXiv:2609.26823</code>，翻译 chrF 不降而情感 SER 跌 <code>-10 pp</code>）；编码器 <code>W4A4</code> 损伤高频擦音；声码器仅占 <code>1%～6%</code> 权重，全 INT4 使 <code>T-Mimi</code> PESQ 从 <code>3.21 → 2.32</code>，而内层 INT8 + 末两层与线性头 FP32 稳守 <code>3.16</code> 并减容 <code>58%</code>。</p>
-         <p>• <b>AmbiX FOA 有功声强与单声道零 Fisher 信息（式 14-12～14-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；混缩为单声道 <code>W_FOA</code> 时 <code>∂W_FOA/∂φ ≡ 0 ⇒ I_Fisher = 0</code> 且 <code>I_a ≡ 0</code>。</p>`
-      : `<p>• <b>Omni VRAM Ledger &amp; H100 Streams (Eqs 12-3–12-4)</b>: Uses binary <code>GiB = 2³⁰ B</code>; concurrent streams equal <code>min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz.</p>
-         <p>• <b>Uniform Quantization SQNR vs. Outlier Kurtosis (Eq 12-11, E12-07)</b>: Scaling channel 0 of a 32×64 tensor by <code>12×</code> pushes excess kurtosis from <code>${sqClean.excessKurtosis.toFixed(1)}</code> to <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>, crashing per-tensor INT4 SQNR from <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code> to <code>${sqOutlier.sqnrPerTensorDb.toFixed(2)} dB</code>; per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (to <code>${sqOutlier.sqnrPerChannelDb.toFixed(2)} dB</code>).</p>
-         <p>• <b>Three-Subsystem Heterogeneous Quantization (§12.3)</b>: LLM INT4 hits the Lexical Blindspot (<code>arXiv:2609.26823</code>, flat chrF but <code>-10 pp</code> SER); Encoder W4A4 crushes fricatives; Vocoder full INT4 crashes <code>T-Mimi</code> PESQ from <code>3.21 → 2.32</code>, whereas <code>T-Mimi</code> Mixed INT8+FP32 tail holds <code>3.16</code> at <code>-58%</code> size.</p>
-         <p>• <b>AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs 14-12–14-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
+      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 12-3～12-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。声码器仅占 <code>1%～6%</code> 权重，强压 INT4 几乎零并发收益却毁音质。</p>
+         <p>• <b>Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E12-07）</b>：1% 离群激活放大 <code>α</code> 倍把等方差峰度推高至 <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>，令 4-bit 逐张量 SQNR 由 <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> 骤跌至 <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code>（<code>-${ht.drop4Db.toFixed(1)} dB</code>）；在 E12-07 32×64 矩阵（<code>12×</code> 离群通道，超额峰度 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>）上，逐通道缩放立即挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（相对纯净 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>）。</p>
+         <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 14-12～14-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
+      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 12-3–12-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. Vocoder weights are only <code>1–6%</code>—INT4 gains ~0 streams while destroying audio.</p>
+         <p>• <b>Tab 6A · Heavy-Tail Kurtosis κ &amp; 4-Bit SQNR Collapse (App. C Fig. 87, E12-07)</b>: Scaling 1% outlier activations by <code>α=${state.kurtScale.toFixed(1)}×</code> raises kurtosis to <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>, dropping 4-bit per-tensor SQNR from <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> to <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code> (<code>-${ht.drop4Db.toFixed(1)} dB</code>); on E12-07's 32×64 matrix (12× channel, excess kurtosis <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>), per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (vs clean <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>).</p>
+         <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 14-12–14-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
   }
 
-  // Interactive Compass Pointer Events
+  // ---- Tab Events (Click + Keyboard Arrows) ----
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => {
+      setActiveTab(id, false);
+      updateAll(false, false); // Switching tabs never kills audio
+    });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      } else if (e.key === "Home") setActiveTab(TAB_IDS[0], true);
+      else if (e.key === "End") setActiveTab(TAB_IDS[TAB_IDS.length - 1], true);
+    });
+  });
+
+  // ---- Interactive Compass Pointer Events ----
   function handleCompassPointer(e) {
     const canvas = document.getElementById("compassCanvas");
     const rect = canvas.getBoundingClientRect();
@@ -1481,7 +2037,6 @@ const Lab6 = (function () {
     const cy = canvas.height * 0.51;
     const dx = px - cx;
     const dy = py - cy;
-    // 0° = up (dy < 0), +90° = left (dx < 0), -90° = right (dx > 0)
     let deg = (Math.atan2(-dx, -dy) * 180.0) / Math.PI;
     deg = Math.round(deg / 5) * 5;
     if (deg > 180) deg = 180;
@@ -1503,12 +2058,12 @@ const Lab6 = (function () {
     if (draggingCompass) {
       draggingCompass = false;
       handleCompassPointer(e);
-      updatePanelB(true); // rebuild binaural stereo WAV cleanly on release
+      updatePanelB(true);
     }
   });
   compassEl.addEventListener("pointercancel", () => { draggingCompass = false; });
 
-  // Panel A Controls
+  // ---- Tab 6A Controls (Non-killing audio!) ----
   document.querySelectorAll("button[data-model]").forEach(btn => {
     btn.addEventListener("click", () => { state.model = btn.dataset.model; updateAll(false, false); });
   });
@@ -1526,7 +2081,18 @@ const Lab6 = (function () {
     });
   });
 
-  // Panel B Controls
+  document.getElementById("kurtRange").addEventListener("input", e => {
+    state.kurtScale = Number(e.target.value);
+    updateAll(false, false); // Never touches audio!
+  });
+  document.querySelectorAll("button[data-kurt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.kurtScale = Number(btn.dataset.kurt);
+      updateAll(false, false);
+    });
+  });
+
+  // ---- Tab 6B Controls (Defer slider WAV rebuild to 'change' so drag is silky smooth!) ----
   document.querySelectorAll("button[data-spatial]").forEach(btn => {
     btn.addEventListener("click", () => {
       state.monoDownmix = btn.dataset.spatial === "mono";
@@ -1536,7 +2102,11 @@ const Lab6 = (function () {
   });
   document.getElementById("azRange").addEventListener("input", e => {
     state.azDeg = Number(e.target.value);
-    updateAll(false, true);
+    updateAll(false, false); // Live compass & B-format without killing audio mid-drag
+  });
+  document.getElementById("azRange").addEventListener("change", e => {
+    state.azDeg = Number(e.target.value);
+    updateAll(false, true); // Clean stereo WAV rebuild on release
   });
   document.querySelectorAll("button[data-az]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1546,22 +2116,24 @@ const Lab6 = (function () {
   });
   document.getElementById("elRange").addEventListener("input", e => {
     state.elDeg = Number(e.target.value);
+    updateAll(false, false);
+  });
+  document.getElementById("elRange").addEventListener("change", e => {
+    state.elDeg = Number(e.target.value);
     updateAll(false, true);
   });
 
-  // One-click Key Counterexamples
+  // ---- One-Click Key Counterexamples with AUTO-SWITCH to 6A / 6B! ----
   document.getElementById("ceABtn").addEventListener("click", () => {
     state.ceA = !state.ceA;
-    if (state.ceA) {
-      state.vocPrec = "int4";
-    } else {
-      state.vocPrec = "tmimi";
-    }
+    setActiveTab("6a", false);
+    state.vocPrec = state.ceA ? "int4" : "tmimi";
     updateAll(true, false);
   });
 
   document.getElementById("ceBBtn").addEventListener("click", () => {
     state.ceB = !state.ceB;
+    setActiveTab("6b", false);
     if (state.ceB) {
       if (Math.abs(state.azDeg) < 10) state.azDeg = 45;
       state.monoDownmix = true;
@@ -1573,6 +2145,7 @@ const Lab6 = (function () {
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     state.model = "7b"; state.llmPrec = "int8"; state.encPrec = "int8"; state.vocPrec = "tmimi";
+    state.kurtScale = 7.0;
     state.azDeg = 45; state.elDeg = 0; state.monoDownmix = false;
     state.ceA = false; state.ceB = false;
     updateAll(true, true);
@@ -1583,15 +2156,40 @@ const Lab6 = (function () {
     const dict = I18N[state.lang];
     document.documentElement.lang = isEn ? "en" : "zh-CN";
     document.title = dict.pageTitle;
-    const nav = document.getElementById("topNav");
-    if (nav) nav.setAttribute("aria-label", dict.navLabel);
+
+    const ariaMap = [
+      ["topNav", dict.navLabel],
+      ["ceGroup", dict.ceGroupLabel],
+      ["lab6Tablist", dict.tablistLabel],
+      ["modelGroup", dict.modelGroupLabel],
+      ["llmPrecGroup", dict.llmPrecLabel],
+      ["encPrecGroup", dict.encPrecLabel],
+      ["vocPrecGroup", dict.vocPrecLabel],
+      ["vocPlayer", dict.vocPlayerLabel],
+      ["kurtPresetGroup", dict.kurtPresetLabel],
+      ["spatialGroup", dict.spatialGroupLabel],
+      ["azPresetGroup", dict.azPresetLabel],
+      ["foaPlayer", dict.foaPlayerLabel],
+      ["vramCanvas", dict.vramAria],
+      ["quantCanvas", dict.quantAria],
+      ["kurtCanvas", dict.kurtAria],
+      ["compassCanvas", dict.compassAria],
+      ["bfmtCanvas", dict.bfmtAria]
+    ];
+    ariaMap.forEach(([id, lbl]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", lbl);
+    });
+
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
     document.querySelectorAll("[data-i18n]").forEach(el => {
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
+
     const siteBase = isEn ? "../../../site_en/" : "../../../site/";
     document.querySelectorAll("a[data-site-page]").forEach(a => {
       a.setAttribute("href", siteBase + a.dataset.sitePage);
@@ -1609,6 +2207,7 @@ const Lab6 = (function () {
     updateAll(false, false);
   });
 
+  setActiveTab("6a", false);
   applyLang();
   updateAll(true, true);
 })();

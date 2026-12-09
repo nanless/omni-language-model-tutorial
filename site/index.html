@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 .course-page { --course-paper:#FAF8F3; background:#F6F4EF; }
@@ -680,8 +814,34 @@ window.MathJax = {
 <li><a href="index.html" class="active">导读与导航</a>
 <ul class="toc-sub">
 <li><a href="#sec-1">1. 这是一份什么样的教程</a></li>
-<li><a href="#sec-2">2. 全书 25 篇主文档与 8 篇研究手册一览</a></li>
-<li><a href="#sec-3">3. 按背景选择你的阅读路线（全书唯一路线基准：Track A～D）</a></li>
+<li><a href="#sec-2">2. 全书 25 篇主文档与 8 篇实战手册一览</a></li>
+<li><a href="#h3-阶段-0-导读与数学热身-4-篇-配图-19-张">阶段 0：导读与数学热身（4 篇 · 配图 19 张）</a></li>
+<li><a href="#h3-阶段-1-听觉前端-编解码与多流主干-3-篇-配图-27-张">阶段 1：听觉前端、编解码与多流主干（3 篇 · 配图 27 张）</a></li>
+<li><a href="#h3-阶段-2-核心听觉与发声任务-4-篇-配图-33-张">阶段 2：核心听觉与发声任务（4 篇 · 配图 33 张）</a></li>
+<li><a href="#h3-阶段-3-全双工对话-训练对齐与生产工程-6-篇-配图-43-张">阶段 3：全双工对话、训练对齐与生产工程（6 篇 · 配图 43 张）</a></li>
+<li><a href="#h3-阶段-4-五大前沿扩展专题与三大附录-8-篇-配图-36-张">阶段 4：五大前沿扩展专题与三大附录（8 篇 · 配图 36 张）</a></li>
+<li><a href="#sec-3">3. 四条阅读轨道与四关卡数学阶梯（Track A–D）</a></li>
+<li><a href="#h3-track-a-周末全景速览-6-8-小时">Track A · 周末全景速览（6～8 小时）</a></li>
+<li><a href="#h3-track-b-核心算法与-voice-agent-主线-约-6-周">Track B · 核心算法与 Voice Agent 主线（约 6 周）</a></li>
+<li><a href="#h3-track-c-dsp-llm-双背景直通-2-4-周">Track C · DSP / LLM 双背景直通（2～4 周）</a></li>
+<li><a href="#h3-track-d-前沿深研与毕业实战-10-14-周">Track D · 前沿深研与毕业实战（10～14 周）</a></li>
+<li><a href="#sec-4">4. 25 篇各章学习目标：读完这章你能解决什么问题</a></li>
+<li><a href="#h3-导读-前哨与奠基篇-00-overview-第-1-章">导读、前哨与奠基篇（00_overview ～ 第 1 章）</a></li>
+<li><a href="#h3-表征-编解码与多流主干篇-第-2-4-章">表征、编解码与多流主干篇（第 2 ～ 4 章）</a></li>
+<li><a href="#h3-核心听觉与发声任务篇-第-5-8-章">核心听觉与发声任务篇（第 5 ～ 8 章）</a></li>
+<li><a href="#h3-全双工-训练与生产工程篇-第-9-13-章-含第-10a-章">全双工、训练与生产工程篇（第 9 ～ 13 章，含第 10a 章）</a></li>
+<li><a href="#h3-五大前沿专题与附录工具箱-第-14-18-章-附录-a-b-c">五大前沿专题与附录工具箱（第 14 ～ 18 章、附录 A/B/C）</a></li>
+<li><a href="#sec-5">5. 全书 158 张插图视觉导航地图</a></li>
+<li><a href="#h3-导读-第-0-章与第-1-章-19-张">导读、第 0 章与第 1 章（19 张）</a></li>
+<li><a href="#h3-第-2-4-章-前端-编解码与多流主干-27-张">第 2～4 章：前端、编解码与多流主干（27 张）</a></li>
+<li><a href="#h3-第-5-8-章-核心听觉与发声任务-33-张">第 5～8 章：核心听觉与发声任务（33 张）</a></li>
+<li><a href="#h3-第-9-13-章-全双工-数据-rl-与生产工程-43-张">第 9～13 章：全双工、数据、RL 与生产工程（43 张）</a></li>
+<li><a href="#h3-第-14-18-章与附录-a-b-c-36-张">第 14～18 章与附录 A/B/C（36 张）</a></li>
+<li><a href="#sec-6">6. 贯穿全书的十条核心概念主线</a></li>
+<li><a href="#sec-7">7. 动手复现与全书 18 章 112 段试听音频地图</a></li>
+<li><a href="#h3-全书-18-章-112-段试听音频地图-按可听见的失效现象分类">全书 18 章 112 段试听音频地图（按可听见的失效现象分类）</a></li>
+<li><a href="#sec-8">8. 初学者高频常见问题（FAQ）</a></li>
+<li><a href="#sec-9">9. 第一周动手起手清单</a></li>
 </ul>
 </li>
 <li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
@@ -749,7 +909,7 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -786,7 +946,7 @@ window.MathJax = {
       <p class="course-kicker" style="display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .55rem;"><span>开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</span><span class="course-cutoff-pill" style="display:inline-block;padding:1px 9px;border-radius:999px;background:#16436E;color:#FFFFFF;font-size:.82em;letter-spacing:.03em;vertical-align:middle;text-transform:none;">信息截止 2026-12-08</span></p>
       <h1 id="course-title" tabindex="-1">全模态与语音语言模型教程<br><span>从底层原理到 Voice Agent 实践</span></h1>
       <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、6 个实验室与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
-      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类口语语义每秒只有 3～5 个文本 token。本教程从这三个数量级的速率鸿沟出发，不跳步贯通神经编解码、多流全模态主干、语音生成、全双工打断、强化学习与生产级流式部署。</p>
+      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类开口说话每秒只有约 3～5 个文本 token。本书从这道跨越三个数量级的速率鸿沟出发，由浅入深讲清神经编解码、多流全模态主干、语音生成、全双工实时打断、音频强化学习与低显存流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
         <a class="course-secondary" href="00_math-foundations.html">第 0 章四级数学阶梯</a>
@@ -794,20 +954,20 @@ window.MathJax = {
         <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>25 篇主文档 + 8 源码手册</strong><span>导读、前哨、第 0～18 章（含 10a）、附录 A/B/C 与 HB-07 实战</span></div>
-        <div><strong>331 道零 GPU 练习 · 247 锁定仓</strong><span>35 个纯 NumPy 内核 + 9 大领域 5 级四层许可锁表</span></div>
-        <div><strong>102 段确定性音频 + 6 交互实验室</strong><span>共享增益反例对照 + 单文件离线 WebAudio</span></div>
-        <div><strong>143 张双语编号图 + 88 份数值报告</strong><span>88 语料 / 88 基准 / 7 组 SOTA 矩阵与自动化门禁</span></div>
+        <div><strong>25 篇主文档 + 8 篇实战手册</strong><span>导读、前哨、第 0～18 章、附录 A/B/C 与端到端实战</span></div>
+        <div><strong>339 道零 GPU 练习 · 36 个核</strong><span>纯 NumPy 逐行可复算，普通笔记本即可跑通</span></div>
+        <div><strong>112 段试听音频 + 6 个实验室</strong><span>共享增益失效对照 + 免安装离线 WebAudio</span></div>
+        <div><strong>158 张双语原理图 · 全离线</strong><span>自带中英静态课程站与标签化 A4 合订本 PDF</span></div>
       </div>
-      <p class="course-note">25 篇主文档（含 10a） · 8 篇 Layer-2 源码手册（含 HB-07） · 247 仓 100% 锁定四层许可（L01–L25） · 143 张双语编号图 · 102 段音频 · 6 个离线实验室<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">信息截止日期：2026-12-08</strong>。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。</span></p>
+      <p class="course-note">25 篇中英双语主文档 · 8 篇源码与实战手册 · 158 张双语原理图 · 112 段确定性试听 WAV · 6 个离线互动实验室<br><span style="color:#2C2F33;"><strong style="color:#181B1F;">信息截止日期：2026-12-08</strong>。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。</span></p>
     </div>
 
     <figure class="course-demo" data-mode="duplex">
       <div class="course-demo-heading">
-        <span>从级联等待到全双工实时交互</span>
-        <span>16 kHz 波形 → 12.5 Hz 双流 → V2V 延迟与打断回滚</span>
+        <span>从“对讲机等待”到“打电话式全双工”</span>
+        <span>16 kHz 波形 → 12.5 Hz 双流 → 响应延迟与打断回滚</span>
       </div>
-      <p class="course-plot-caption">点击下方三个按钮切换工作模式，对比 Thinker–Talker 原生全双工（320 ms）、三级级联管线（1150 ms）与五态打断回滚（150 ms 收声）。窄屏可横向滚动查看完整原理图。</p>
+      <p class="course-plot-caption">传统级联就像对讲机——你说完停住，对方听写、思考再念出来，得等 1.15 秒；原生全双工就像打电话——边听边说，0.32 秒就能接话，你一插嘴它 0.15 秒就收声。点击下方按钮切换对比三种模式。</p>
       <div class="course-plot-scroll" tabindex="0" role="region" aria-label="语音与全模态实时交互机制示意图">
       <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
         <title id="course-plot-title">全模态语音语言模型的级联管线、全双工双流与打断回滚机制对比图</title>
@@ -1113,30 +1273,30 @@ window.MathJax = {
   </section>
 
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
-    <p class="course-kicker">确定性失效反例对照 × 共享锁定导出增益</p>
-    <h2 id="course-cases-title">先用耳朵听清“什么时候会失效”</h2>
-    <p class="course-section-intro">离线指标漂亮却在线上崩溃，是语音与全模态系统最常见的工程事故。下面四组 A/B 对照音频均由仓库零 GPU 确定性脚本生成，每组内部严格锁定同一导出增益，让你在几秒内直接听出流式接缝爆音、全双工回馈与打断、声码器量化悬崖和普通话声调坍塌。</p>
-    <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页严禁任何自动播放，一次仅播放一条音轨。第 2 组为双声道全双工立体声（左耳 = 用户麦克风，右耳 = 系统播报），推荐佩戴耳机听辨。</p>
+    <p class="course-kicker">精选 4 组 A/B 失效对照 · 组内锁定统一音量</p>
+    <h2 id="course-cases-title">先用耳朵听清“为什么会出问题”</h2>
+    <p class="course-section-intro">翻开公式之前，先花一分钟亲耳听四类最常见的真实语音事故。每组 A/B 音频都在同等音量增益下由纯 NumPy 确定性生成：先听 A 里的毛病，再切 B 感受修好后的变化。全书其余 104 段试听音频（共 18 章 112 段 WAV）内嵌于各章正文，总览见<a href="#audio-assets">下方音频地图</a>。</p>
+    <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页禁用任何自动播放，一次仅播放一条音轨。第 2 组为左右耳双声道（左耳 = 你说话，右耳 = 助手播报），推荐佩戴耳机试听。</p>
     <div class="course-ab-grid">
       <article class="course-ab-card" data-accent="blue">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 01 · 第 3 章 RVQ 与流式 OLA</p>
-          <span class="course-ab-badge">16 kHz 单声道 · 增益锁定 0.862</span>
+          <p class="course-ab-tag">CASE 01 · 第 3 章流式拼接</p>
+          <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
         </div>
-        <h3>流式分块硬截断爆音 vs. 互补 Hann OLA 拼接</h3>
-        <p class="course-ab-desc">160 ms 因果块若直接硬拼接，块边界相位跳变会制造尖锐“咔哒”声（爆音比 57.38）；采用满足 <code>w<sub>out</sub> + w<sub>in</sub> = 1</code> 的互补 Hann 重叠相加交叉淡化后，接缝跳变骤降 19 倍。</p>
+        <h3>为什么语音流一卡顿就发出“咔哒”爆音？</h3>
+        <p class="course-ab-desc">为了边生成边播放，系统会把声音切成 0.16 秒的小块。直接硬拼时，接头处波形突然断开，耳朵立刻听到规律的“咔哒”爆音（爆音比 57.38）；改用淡入淡出重叠拼接（Hann OLA）后，接缝爆音下降近 19 倍。先听 A 里的咔哒杂音，再切 B 听平滑过渡。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case01-a">A · 失效反例：160 ms 硬切分块爆音</h4>
-              <span class="course-ab-metric">click_ratio = 57.38</span>
+              <h4 id="case01-a">A · 出错现象：0.16 秒小块硬拼的“咔哒”爆音</h4>
+              <span class="course-ab-metric">爆音比 57.38</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-a" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case01-b">B · 修复对照：互补 Hann OLA 平滑拼接</h4>
-              <span class="course-ab-metric">click_ratio = 3.06 (−18.7×)</span>
+              <h4 id="case01-b">B · 修复效果：淡入淡出重叠拼接（Hann OLA）</h4>
+              <span class="course-ab-metric">爆音比 3.06（降 18.7×）</span>
             </div>
             <audio controls preload="none" aria-labelledby="case01-b" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
           </div>
@@ -1150,29 +1310,29 @@ window.MathJax = {
 
       <article class="course-ab-card" data-accent="green">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 02 · 第 9 章全双工立体声</p>
-          <span class="course-ab-badge">立体声 L=用户 / R=系统 · 增益 1.037</span>
+          <p class="course-ab-tag">CASE 02 · 第 9 章全双工对话</p>
+          <span class="course-ab-badge">立体声 左=你 / 右=助手 · 推荐戴耳机</span>
         </div>
-        <h3>回馈词 DUAL 不断流 vs. 真实打断 150 ms 收声</h3>
-        <p class="course-ab-desc">在全双工对话中，用户轻声附和“嗯”（1.10–1.42 s）应留在 DUAL 状态让系统流畅讲完；当用户在 1.30 s 发起明确抢话时，系统须在 150 ms 内立即收声、回滚上下文并在 2.65 s 切入新回答。</p>
+        <h3>边听边说时，助手怎么分辨“嗯”与真实插话？</h3>
+        <p class="course-ab-desc">同样是在助手讲话中途出声：A 轨里你只在 1.10–1.42 秒轻声附和一句“嗯”，助手听懂你在点头，保持流式播报不断开；B 轨里你在 1.30 秒真正开口插话，助手必须在 0.15 秒内干脆收声，再于 2.65 秒无缝切入新回答。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case02-a">A · 回馈词保流：DUAL 状态平滑续讲</h4>
-              <span class="course-ab-metric">320 ms 回馈不断流</span>
+              <h4 id="case02-a">A · 轻声附和：听懂“嗯”并流畅讲完（DUAL）</h4>
+              <span class="course-ab-metric">320 ms 附和不断流</span>
             </div>
             <audio controls preload="none" aria-labelledby="case02-a" src="../codes/chapters/ch09/audio/ch09_05_backchannel_through_dual.wav"></audio>
           </div>
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case02-b">B · 真实打断：150 ms 迅速收声让渡话语权</h4>
-              <span class="course-ab-metric">yield = 150 ms</span>
+              <h4 id="case02-b">B · 真实插话：0.15 秒迅速收声让出话筒</h4>
+              <span class="course-ab-metric">收声延迟 150 ms</span>
             </div>
             <audio controls preload="none" aria-labelledby="case02-b" src="../codes/chapters/ch09/audio/ch09_07_true_bargein_yield.wav"></audio>
           </div>
         </div>
         <div class="course-ab-links">
-          <a href="09_full-duplex-dialogue.html#sec-9-2">读第 9 章 · EOT 与打断回滚 →</a>
+          <a href="09_full-duplex-dialogue.html#sec-9-2">读第 9 章 · 轮次与打断回滚 →</a>
           <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">打开 Lab 4</a>
           <a href="../codes/chapters/ch09/audio/MANIFEST.json">ch09 音频清单</a>
         </div>
@@ -1180,23 +1340,23 @@ window.MathJax = {
 
       <article class="course-ab-card" data-accent="red">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 03 · 第 12 章异构量化悬崖</p>
-          <span class="course-ab-badge">16 kHz 单声道 · 增益锁定 1.048</span>
+          <p class="course-ab-tag">CASE 03 · 第 12 章低精度压缩</p>
+          <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
         </div>
-        <h3>声码器全 INT4 金属电流声 vs. INT8 + FP32 尾部保护</h3>
-        <p class="course-ab-desc">LLM 主干可安全 W4A8 量化，但若对含周期 Snake 激活与多相上采样的神经声码器一刀切全 INT4，高频谐波误差升至 +17.9 dB；仅将贴近波形输出的末层保留 FP32，SI-SDR 即从 10.10 dB 拉回 38.63 dB。</p>
+        <h3>为什么一压到 4 比特，人声就冒出刺耳电流声？</h3>
+        <p class="course-ab-desc">为了把大模型塞进单张显卡或手机，工程师常做低精度量化。文本主干压到 4 比特通常没问题，但若把负责合成波形的发声模块（声码器）一刀切压到全 INT4，高频立刻冒出刺耳金属蜂鸣（清晰度 SI-SDR 跌到 10.10 dB）；只保护最后一层留作高精度（FP32），杂音瞬间消失，SI-SDR 拉回 38.63 dB。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case03-a">A · 失效反例：声码器全 INT4 高频金属蜂鸣</h4>
-              <span class="course-ab-metric">SI-SDR 10.10 dB · 蜂鸣 +17.9 dB</span>
+              <h4 id="case03-a">A · 出错现象：声码器全 4 比特（INT4）金属蜂鸣</h4>
+              <span class="course-ab-metric">SI-SDR 10.10 dB · 杂音 +17.9 dB</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-a" src="../codes/chapters/ch12/audio/ch12_vocoder_full_int4_buzz.wav"></audio>
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case03-b">B · 修复对照：混合 INT8 + FP32 尾部保真</h4>
-              <span class="course-ab-metric">SI-SDR 38.63 dB (+28.5 dB)</span>
+              <h4 id="case03-b">B · 修复效果：混合 INT8 + 末层 FP32 保护</h4>
+              <span class="course-ab-metric">SI-SDR 38.63 dB（+28.5 dB）</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="../codes/chapters/ch12/audio/ch12_vocoder_mixed_int8_fp32tail.wav"></audio>
           </div>
@@ -1210,22 +1370,22 @@ window.MathJax = {
 
       <article class="course-ab-card" data-accent="plum">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 04 · 第 18 章声调基频坍塌</p>
-          <span class="course-ab-badge">16 kHz 普通话 /ma/ 四声 · 增益 0.803</span>
+          <p class="course-ab-tag">CASE 04 · 第 18 章中文声调失真</p>
+          <span class="course-ab-badge">16 kHz 普通话 /ma/ 四声 · 组内等音量</span>
         </div>
-        <h3>普通话四声基频保留 vs. 超低码率量化拉平坍塌</h3>
-        <p class="course-ab-desc">在英语语料上训练的超低码率单流语义量化器常忽略音高轨迹。同一段普通话 /ma/ 四声（阴平 55、阳平 35、上声 214、去声 51）一旦基频被粗量化压平为恒定 192 Hz，四个词义立即混同串音。</p>
+        <h3>为什么极低码率压缩会把“妈麻马骂”变成一个字？</h3>
+        <p class="course-ab-desc">在英文语料上训练出的超低码率压缩器，往往把省比特的代价转嫁到音高起伏上。先听 A 轨里清晰起伏的普通话四声（阴平 55、阳平 35、上声 214、去声 51）；再切 B 轨，一旦基频被粗量化压成恒定 192 Hz 的一条直线，四个截然不同的词义立刻混成同一个平调。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case04-a">A · 干净参考：普通话 /ma/ 四声 f₀ 完整保留</h4>
-              <span class="course-ab-metric">T1(55) · T2(35) · T3(214) · T4(51)</span>
+              <h4 id="case04-a">A · 干净参考：普通话 /ma/ 四声起伏清晰</h4>
+              <span class="course-ab-metric">一声 55 · 二声 35 · 三声 214 · 四声 51</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-a" src="../codes/chapters/ch18/audio/ch18_mandarin_4tones_clean.wav"></audio>
           </div>
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case04-b">B · 失效反例：粗量化抹平基频（f₀ 恒定 192 Hz）</h4>
+              <h4 id="case04-b">B · 出错现象：粗量化压平音高（恒定 192 Hz）</h4>
               <span class="course-ab-metric">声调坍塌 · 词义丧失</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-b" src="../codes/chapters/ch18/audio/ch18_mandarin_4tones_collapsed.wav"></audio>
@@ -1238,34 +1398,38 @@ window.MathJax = {
         </div>
       </article>
     </div>
+    <p class="course-lab-footer">
+      <span>想继续听多流错位、模型塌缩、reward hacking、咖啡馆误打断、蓝牙窄带失真与 3D 空间坍缩？全书 18 章共收录 112 段对照音频。</span>
+      <a href="#audio-assets">浏览全书 112 段音频地图 ↓</a>
+    </p>
   </section>
 
   <section class="course-tasks course-width" id="course-tasks" aria-labelledby="course-tasks-title">
     <p class="course-kicker">全书知识架构与六大核心支柱</p>
     <h2 id="course-tasks-title">从一维声波到实时全双工智能体：六大技术支柱</h2>
-    <p class="course-section-intro">音频与全模态大模型不是“在文本 LLM 上挂一个语音接口”那么简单。全书将跨越三个数量级速率鸿沟的技术体系拆解为六大支柱，每根支柱都配齐零跳步推导、纯 NumPy 复算内核与失效反例。</p>
+    <p class="course-section-intro">音频与全模态大模型不只是“在文本大模型外面挂一个麦克风”。全书把这套跨越三个数量级速率鸿沟的系统拆成六根清晰支柱，每根支柱都配齐物理直觉、零跳步推导与纯 NumPy 可复算代码。</p>
     <div class="course-task-grid">
       <article class="course-task-card">
-        <div class="course-task-meta"><span>01 · 第 2～3 章</span><strong>波形 → 离散/连续 Token</strong></div>
-        <h3>声学表征与神经编解码</h3>
-        <p>拆解 STFT/Mel、因果卷积感受野、HuBERT/WavLM/AuT 自监督语音与通用音频编码器，深入 VQ/RVQ/Split-RVQ/FSQ、Mimi 与 Qwen-TTS-12Hz 语义蒸馏及因果声码器。</p>
+        <div class="course-task-meta"><span>01 · 第 2～3 章</span><strong>波形 → 低帧率序列</strong></div>
+        <h3>听觉前端与神经编解码</h3>
+        <p>讲透声音如何从每秒数万点的波形变成梅尔频谱与自监督语音特征，再通过残差向量量化（RVQ / FSQ）压成每秒仅十余帧的离散 token，并由因果声码器无卡顿还原成清晰人声。</p>
         <div class="course-task-links">
           <a href="02_acoustic-frontends-ssl.html">第 2 章 · 前端与 SSL →</a>
           <a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经编解码 →</a>
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>02 · 第 4 章</span><strong>多流时空对齐主干</strong></div>
+        <div class="course-task-meta"><span>02 · 第 4 章</span><strong>多模态时空对齐</strong></div>
         <h3>多流与全模态主干架构</h3>
-        <p>直面文本（~4 Hz）、音频（12.5–75 Hz）与视频帧率差异，对比展平、并行、MusicGen 延迟模式、Moshi RQ-Transformer、Thinker–Talker 解耦与 Qwen3/3.5-Omni 3D TMRoPE。</p>
+        <p>解决文字（约 4 Hz）、语音（12.5～75 Hz）和视频帧率各不相同的排布难题：由浅入深对比展平、并行、斜梯延迟模式（Delay Pattern）、Thinker–Talker 双脑解耦与 3D 时钟位置编码（TMRoPE）。</p>
         <div class="course-task-links">
           <a href="04_multistream-omni-architectures.html">进入第 4 章 · 多流全模态架构 →</a>
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>03 · 第 5～8 章</span><strong>听觉理解与发声生成</strong></div>
+        <div class="course-task-meta"><span>03 · 第 5～8 章</span><strong>听懂、推理与生成</strong></div>
         <h3>核心语音与通用音频任务</h3>
-        <p>统一贯通 LLM-ASR / RNN-T / Hibiki 同声传译、AR + OT-CFM 零样本 TTS、CLAP 与 Audio CoT 倒置扩展及机理可解释性，延伸至音乐音效、LTX-2 音视频联合扩散与 SAM Audio 分离。</p>
+        <p>系统贯通流式语音识别与同声传译、零样本声音克隆与流匹配合成（OT-CFM）、情绪副语言与声学思维链，进一步延伸到音乐音效生成、原生音视频同步与指令提示音轨分离。</p>
         <div class="course-task-links">
           <a href="05_asr-translation-speaker.html">第 5 章 ASR</a>
           <a href="06_tts-speech-generation.html">第 6 章 TTS</a>
@@ -1276,7 +1440,7 @@ window.MathJax = {
       <article class="course-task-card">
         <div class="course-task-meta"><span>04 · 第 9～10 章</span><strong>320 ms 边听边说</strong></div>
         <h3>全双工对话与 Voice Agent</h3>
-        <p>剖析 L0–L3 全双工分层、五态对话机、Smart-Turn 语义端点与回馈词分辨；落地 WebRTC/SIP 传输、异步工具打断回滚、蓝牙 HFP 客户端陷阱与 <code>$/min</code> 单位经济学。</p>
+        <p>拆解人类 200 ms 接话节拍、五态全双工对话机、语义停顿预测与回馈词判别；落到工程端，走通 WebRTC 弱网传输、打断历史精准回滚、蓝牙窄带避坑与每分钟通话成本模型。</p>
         <div class="course-task-links">
           <a href="09_full-duplex-dialogue.html">第 9 章 · 全双工 →</a>
           <a href="10_voice-agent-engineering.html">第 10 章 · Voice Agent →</a>
@@ -1285,7 +1449,7 @@ window.MathJax = {
       <article class="course-task-card">
         <div class="course-task-meta"><span>05 · 第 10a～12 章</span><strong>数据、RL 与端侧推理</strong></div>
         <h3>数据预训练、音频 RL 与流式部署</h3>
-        <p>新增第 10a 章剖析 Emilia / YODAS v3 数据治理、去重防污染与四模态预训练；第 11 章聚焦多模态 SFT 与 DPO/GRPO/GSPO/DiffRO/DuplexPO；第 12 章打通 vLLM-Omni / VoxServe 解耦、少步蒸馏与异构量化。</p>
+        <p>第 10a 章讲清野生音频清洗、去重防污染与四模态预训练；第 11 章拆解防遗忘微调与音频强化学习（GRPO / DiffRO）；第 12 章打通阶段解耦推理、少步蒸馏与三子系统异构量化。</p>
         <div class="course-task-links">
           <a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 数据与预训练 →</a>
           <a href="11_sft-preference-and-audio-rl.html">第 11 章 · 微调与 RL →</a>
@@ -1295,7 +1459,7 @@ window.MathJax = {
       <article class="course-task-card">
         <div class="course-task-meta"><span>06 · 第 13～18 章</span><strong>红线评测与前沿专题</strong></div>
         <h3>客观评测、安全与跨学科前沿</h3>
-        <p>建立四条评测红线、七大同口径 SOTA 矩阵（88 语料 + 88 基准）与 L01–L25 选型树，并延展至麦克风阵列前端衔接、CALM/DIFFA-2 无分词与扩散模型、AudioSeal 水印定位、具身 Audio-VLA 及声调/临床/生物声学。</p>
+        <p>建立四条评测红线、同口径选型决策树与四层开源许可边界，并延伸至麦克风阵列前端衔接、无 Tokenizer 连续与扩散模型、抗重编码潜空间水印、数字人具身控制与声调/临床声学。</p>
         <div class="course-task-links">
           <a href="13_evaluation-benchmarks-selection.html">第 13 章 · 评测选型 →</a>
           <a href="14_spatial-array-enhancement-bridge.html">第 14～18 章前沿 →</a>
@@ -1315,60 +1479,60 @@ window.MathJax = {
   <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
     <p class="course-kicker">单文件离线 HTML5 + WebAudio · 一键触发关键反例</p>
     <h2 id="course-labs-title">6 个免安装浏览器互动实验室</h2>
-    <p class="course-section-intro">无需 GPU、无需安装 Python，点击即可在浏览器中拖拽参数、实时观测 Canvas 波形与频谱，并用一键反例开关亲手复现教材中的六类高危失效边界（均支持页内中英切换）。</p>
+    <p class="course-section-intro">无需显卡、无需装 Python，点开网页就能拖滑块、看实时波形与频谱，并用一键“反例开关”亲手把系统弄坏再修好（均支持页内中英切换）。</p>
     <div class="course-labs-grid">
       <a class="course-lab-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">前哨 · 第 2、3、18 章</span></div>
-        <strong>Mel 频谱与 RVQ / FSQ 码率失真</strong>
-        <span class="course-lab-desc">逐级切换残差码本深度 Q=1～8，实时听辨码率与梅尔重建信噪比权衡。</span>
-        <span class="course-lab-fail">反例开关：普通话四声在 Q=1 极低码率下拉平坍塌</span>
+        <strong>压缩越狠，声音为什么会变糊、变调？</strong>
+        <span class="course-lab-desc">逐级增减残差码本层数（Q=1～8），边听边看码率压缩与音质恢复之间的拉锯战。</span>
+        <span class="course-lab-fail">一键反例：极低码率下普通话四声拉成同一平调</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">第 4 章</span></div>
-        <strong>多流延迟模式与 3D TMRoPE 时钟</strong>
-        <span class="course-lab-desc">同屏对比 Flatten、Parallel、MusicGen Delay、Moshi RQ-Depth 与 40 ms 音视频位置网格。</span>
-        <span class="course-lab-fail">反例开关：10 分钟 75 Hz × 8 码本展平引发 KV 爆炸</span>
+        <strong>文字、语音、画面不同步，怎么排进同一个模型？</strong>
+        <span class="course-lab-desc">逐格演示展平、并行、斜梯延迟（Delay Pattern）与 3D 物理时钟如何平衡步数与显存。</span>
+        <span class="course-lab-fail">一键反例：10 分钟多码本直接展平撑爆 GPU 显存</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab03_flow_matching_ode.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">第 6、8、12 章</span></div>
-        <strong>OT-CFM 流匹配、CFG 与少步蒸馏</strong>
-        <span class="course-lab-desc">交互调节采样步数与 CFG 权重，对比直线流、弯曲扩散与 2 步 MeanFlow 并试听共振峰。</span>
-        <span class="course-lab-fail">反例开关：CFG 8.0 金属削波 &amp; 2 步朴素 Euler 坍缩</span>
+        <strong>把纯噪声雕成人声：为何直线比弯路快 10 倍？</strong>
+        <span class="course-lab-desc">拖动采样步数与听话旋钮（CFG），对比直线流匹配、弯曲扩散与 2 步蒸馏并实时试听。</span>
+        <span class="course-lab-fail">一键反例：引导过猛出现金属破音 &amp; 2 步弯曲扩散糊掉</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab04_duplex_latency_bargein.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 04</span><span class="course-lab-ch">前哨 · 第 9、10 章</span></div>
-        <strong>全双工打断、回馈词与 V2V 延迟瀑布</strong>
-        <span class="course-lab-desc">对比 1150 ms 级联与 320 ms 原生全双工五态机，实时触发打断并追踪 KV 回滚。</span>
-        <span class="course-lab-fail">反例开关：咖啡馆噪声叠加“嗯/对”回馈词误打断</span>
+        <strong>为什么超过 1 秒的等待会毁掉自然聊天？</strong>
+        <span class="course-lab-desc">对比 1150 ms 对讲机级联与 320 ms 电话式全双工，点按钮模拟插话抢麦与历史回滚。</span>
+        <span class="course-lab-fail">一键反例：咖啡馆背景噪声加一声“嗯”误打断播报</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 05</span><span class="course-lab-ch">第 11 章 · 附录 C</span></div>
-        <strong>GRPO 零方差坍塌、DiffRO 与 DuplexPO</strong>
-        <span class="course-lab-desc">探索组大小 G、Gumbel-Softmax 温度与 WER–韵律帕累托语音合成权衡。</span>
-        <span class="course-lab-fail">反例开关：全同奖励零方差 &amp; WER 单指标机器人平调</span>
+        <strong>强化学习训语音，为什么越训越像“机器人腔”？</strong>
+        <span class="course-lab-desc">调节采样组大小与韵律护栏，亲耳听单盯字错率（WER）如何把抑扬顿挫磨成机械平调。</span>
+        <span class="course-lab-fail">一键反例：奖励全同致梯度归零 &amp; 单 WER 变平调机械音</span>
       </a>
       <a class="course-lab-card" href="../assets/readme/lab/lab06_quantization_vram_spatial.html">
         <div class="course-lab-top"><span class="course-lab-id">LAB 06</span><span class="course-lab-ch">第 12、14 章</span></div>
-        <strong>异构量化、H100 显存与 FOA 空间声场</strong>
-        <span class="course-lab-desc">核算 7B / 30B-A3B 并发 GiB 显存，并拖拽 2D 声源罗盘体验双耳立体声与 FOA 有功声强。</span>
-        <span class="course-lab-fail">反例开关：声码器全 INT4 蜂鸣 &amp; 立体声下混空间坍缩</span>
+        <strong>怎么省显存又不毁音质？单声道为何抹杀方位感？</strong>
+        <span class="course-lab-desc">核算大模型不同精度下的显卡并发路数，并戴上耳机拖拽 2D 声源罗盘体验 3D 环绕定位。</span>
+        <span class="course-lab-fail">一键反例：声码器全 INT4 电流蜂鸣 &amp; 混成单声道声像坍缩正中</span>
       </a>
     </div>
     <p class="course-lab-footer">
-      <span>所有实验室零外部依赖，可直接离线打开。</span>
+      <span>所有实验室零外部依赖，双击本地 HTML 即可离线运行。</span>
       <a href="../assets/readme/lab/README.md">查看 6 个实验室完整实验清单与使用说明 →</a>
     </p>
   </section>
 
   <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
-    <p class="course-kicker">分背景与分时间预算课程地图</p>
-    <h2 id="course-path-title">三条阅读轨道：按你的时间与目标切入</h2>
-    <p class="course-section-intro">全书刻意把“零门槛线性主干（关卡 1A→2b）”与“按需进阶证明（关卡 3 / 附录 C）”清晰分离。无论你只有周末 6 小时，还是准备搭建生产级语音智能体或开展顶会研究，都可以直接走对应轨道。</p>
-    <ol class="course-routes">
+    <p class="course-kicker">全站统一四条轨道 · 按背景与时间切入</p>
+    <h2 id="course-path-title">四条阅读轨道（Track A–D）：选最顺手的起点</h2>
+    <p class="course-section-intro">全书刻意把“零门槛线性主干（关卡 1A→2b）”与“按需高阶推导（关卡 3 / 附录 C）”清晰分开。无论你只有周末 6 小时、已有传统语音或纯文本 LLM 经验，还是准备完整复现与上线系统，都能直接对号入座。</p>
+    <ol class="course-routes" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));">
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK A</span><span class="course-route-time">周末 · 6～8 小时</span></div>
-        <h3>周末架构与选型冲刺</h3>
-        <p>适合技术负责人、产品架构师与跨界初探者：跑通 15 分钟零 GPU 起手与 Lab 1 / Lab 4，吃透六大范式、V2V 延迟关键路径、每分钟成本与四条评测红线，快速完成商业或开源技术选型。</p>
+        <h3>周末全景速览</h3>
+        <p>适合产品架构师、技术负责人与想先看全局的读者：跑通 15 分钟入门前哨与 Lab 1 / Lab 4，吃透六大范式、端到端延迟、每分钟通话成本与四条评测红线，快速建立架构选型直觉。</p>
         <div class="course-route-chips">
           <a href="00a_quickstart.html">00a 上手</a>
           <a href="00_math-foundations.html#sec-0-1">关卡 1A</a>
@@ -1379,24 +1543,37 @@ window.MathJax = {
         </div>
       </li>
       <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 6 周</span></div>
-        <h3>6 周核心算法与 Voice Agent 主线</h3>
-        <p>适合语音/LLM 算法与系统工程师：按关卡 1A → 1B → 2a → 2b 线性通关第 0～13 章（含新增 10a 数据与预训练，首遍跳过附录 C），并将第 18 章 §18.1（声调 f₀ 与语码转换）作为核心扩展与第 5 章 §5.3 联动研读。</p>
+        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 约 6 周</span></div>
+        <h3>核心算法与 Voice Agent 主线</h3>
+        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～13 章（首遍跳过附录 C），联动研读第 18 章 §18.1 中文声调与第 5 章 §5.3，并用 HB-07 完成上线闭环。</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 四级数学</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 编解码</a>
           <a href="04_multistream-omni-architectures.html">04 主干</a>
-          <a href="05_asr-translation-speaker.html#sec-5-3">05–08 任务（含 §5.3）</a>
+          <a href="05_asr-translation-speaker.html#sec-5-3">05–08 任务</a>
           <a href="10a_data-engineering-and-multimodal-pretraining.html">10a 数据/预训练</a>
-          <a href="11_sft-preference-and-audio-rl.html">11–12 SFT/RL/Serving</a>
+          <a href="11_sft-preference-and-audio-rl.html">11–12 RL/Serving</a>
           <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">18.1 声调/语码</a>
-          <a href="20_appendix-guide.html#sec-20-1">双背景直通</a>
+          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
         </div>
       </li>
-      <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">全书深研 · 10～14 周</span></div>
-        <h3>前沿专题、GPU 复现与 HB-07 综合实战</h3>
-        <p>适合研究者与全栈主力：在主线之上精读附录 C 关卡 3 与第 14～18 章五大扩展专题，结合 8 篇 Layer-2 源码手册在 GPU 复现 Mimi、Qwen3-Omni、ms-swift、vLLM-Omni，并以 HB-07 完成端到端 Voice Agent 与全模态微调实战。</p>
+      <li style="border-top-color:var(--amber);">
+        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">按盲区定制 · 2～4 周</span></div>
+        <h3>DSP / LLM 双背景直通</h3>
+        <p>适合已有传统语音 DSP 或纯文本 LLM 背景的工程师：跳过已熟基础，直击跨界高发盲区——DSP 背景直攻多流主干、RL 与量化；LLM 背景直补采样、梅尔谱、3D 时钟、编解码与传输延迟。</p>
+        <div class="course-route-chips">
+          <a href="00_math-foundations.html">00 双背景自检</a>
+          <a href="02_acoustic-frontends-ssl.html">02–03 声学补课</a>
+          <a href="04_multistream-omni-architectures.html">04 多流主干</a>
+          <a href="10_voice-agent-engineering.html">10 传输延迟</a>
+          <a href="12_streaming-serving-edge.html">12 异构量化</a>
+          <a href="14_spatial-array-enhancement-bridge.html">14 阵列衔接</a>
+        </div>
+      </li>
+      <li style="border-top-color:var(--plum);">
+        <div class="course-route-meta"><span class="course-route-id">TRACK D</span><span class="course-route-time">全书深研 · 10～14 周</span></div>
+        <h3>前沿深研与毕业实战</h3>
+        <p>适合科研人员与全栈主力：在 Track B 基础上精读附录 C 关卡 3 与第 14～18 章五大扩展专题，结合 8 篇源码与实战手册完成多卡复现、前沿探索与 HB-07 生产级部署。</p>
         <div class="course-route-chips">
           <a href="21_appendix-advanced-math.html">附录 C 关卡 3</a>
           <a href="14_spatial-array-enhancement-bridge.html">14 空间阵列</a>
@@ -1404,8 +1581,8 @@ window.MathJax = {
           <a href="16_safety-watermarking-privacy.html">16 安全水印</a>
           <a href="17_embodied-av-avatars-gui-agents.html">17 具身 AV</a>
           <a href="18_multilingual-clinical-bioacoustics.html">18 声调临床</a>
-          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 综合实战</a>
-          <a href="research/index.html">8 篇源码手册</a>
+          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>
+          <a href="research/index.html">8 篇实战手册</a>
         </div>
       </li>
     </ol>
@@ -1417,7 +1594,7 @@ window.MathJax = {
       <a href="20_appendix-guide.html">附录 B · 学习路线与六级排障树</a>
       <a href="21_appendix-advanced-math.html">附录 C · 关卡 3 高阶推导</a>
       <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · 端到端 Voice Agent 与全模态微调实战</a>
-      <a href="research/index.html">Layer-2 源码手册索引（8 篇）</a>
+      <a href="research/index.html">源码与实战手册总索引（8 篇）</a>
       <a href="../dist/omni-lm-tutorial.pdf">下载中文合订本 PDF</a>
     </p>
   </section>
@@ -1426,11 +1603,11 @@ window.MathJax = {
     <div class="course-width">
       <p class="course-kicker">从原理验证走向真实线上服务</p>
       <h2 id="course-engineering-title">生产级 Voice Agent 与流式 Serving 落地闭环</h2>
-      <p class="course-section-intro">离线 Demo 跑通只是起点。把语音与全模态模型交付到真实通话、会议与端侧设备前，必须同时锁死传输关键路径、异构量化预算、同口径验收红线与六级排障流程。</p>
+      <p class="course-section-intro">笔记本上跑通 Demo 只是第一步。把语音与全模态模型交付到真实电话、会议与端侧设备前，必须先算清延迟瓶颈、显存与精度平衡、同口径验收红线和线上排障路径。</p>
       <div class="course-engineering-grid">
         <article>
-          <h3>01 · 传输关键路径、打断回滚与成本账本</h3>
-          <p>对比 WebRTC / SIP / WebSocket 媒体面抖动，核算端到端 V2V 关键路径延迟与异步工具调用回滚状态机，排查蓝牙 HFP 3.4 kHz 窄带陷阱，并用 2026-12 快照测算 <code>$/min</code> 与自建 GPU 盈亏平衡。</p>
+          <h3>01 · 弱网传输、打断回滚与通话成本</h3>
+          <p>对比 WebRTC、SIP 与 WebSocket 在丢包下的卡顿表现，拆解端到端关键延迟与异步工具打断回滚，避开蓝牙通话 3.4 kHz 窄带陷阱，并按 2026-12 快照测算每分钟成本与自建显卡盈亏平衡。</p>
           <div>
             <a href="10_voice-agent-engineering.html">进入第 10 章 →</a>
             <a href="10_voice-agent-engineering.html#sec-10-3">打断回滚与客户端陷阱</a>
@@ -1438,8 +1615,8 @@ window.MathJax = {
           </div>
         </article>
         <article>
-          <h3>02 · 阶段解耦 Serving 与异构量化上线</h3>
-          <p>拆分编码器、Thinker Prefill/Decode、Talker 与声码器的 Roofline 瓶颈与双流 KV 显存账本，应用 vLLM-Omni / VoxServe 阶段解耦、2 步 MeanFlow 蒸馏与三子系统异构量化铁律。</p>
+          <h3>02 · 解耦推理引擎与异构量化上线</h3>
+          <p>看清编码器、Thinker Prefill/Decode、Talker 与声码器各自的算力与显存带宽瓶颈（Roofline），落地多阶段解耦推理、少步蒸馏提速与保护声码器末层的混合精度量化方案。</p>
           <div>
             <a href="12_streaming-serving-edge.html">进入第 12 章 →</a>
             <a href="12_streaming-serving-edge.html#sec-12-2">阶段解耦引擎</a>
@@ -1448,7 +1625,7 @@ window.MathJax = {
         </article>
         <article>
           <h3>03 · 四条评测红线、合规选型与六级排障</h3>
-          <p>杜绝跨口径刷榜与 <code>SIM-r</code> 虚高，按硬约束帕累托树与四层开源许可矩阵完成选型；线上遇到延迟突增、自我打断或量化掉分时，直接对照附录 B 六级排障树自上而下定位根因。</p>
+          <p>识别文本归一化偏差与代理指标虚高，按硬约束决策树与四层开源许可清单稳妥选型；线上遇到延迟飙升、回声自打断或量化掉质时，直接照着附录 B 六级排障树逐层锁定根因。</p>
           <div>
             <a href="13_evaluation-benchmarks-selection.html">第 13 章 · 评测与选型 →</a>
             <a href="20_appendix-guide.html">附录 B · 六级排障树 →</a>
@@ -1457,9 +1634,9 @@ window.MathJax = {
         </article>
       </div>
       <div class="course-bridge">
-        <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端实战 · WebRTC 全双工 Voice Agent + ms-swift 全模态微调闭环 →</a>
-        <a href="research/04_serving_edge_and_voice_agents.html">HB-04 源码手册 · vLLM-Omni / VoxServe / llama.cpp-omni / Gander / LiveKit →</a>
-        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书 25 篇详细导读（含 10a）、图 0 核心矛盾与分章总表</a>
+        <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战 · WebRTC 全双工 Voice Agent + 全模态微调闭环 →</a>
+        <a href="research/04_serving_edge_and_voice_agents.html">HB-04 实战手册 · 流式 Serving、端侧部署与实时通话框架剖析 →</a>
+        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书 25 篇详细导读、插图地图与 112 段音频总览</a>
       </div>
       <p class="course-cutoff-note" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed #353B43;font-size:.86rem;color:#E5E0D5;"><strong style="color:#F0C684;">信息截止日期：2026-12-08</strong> · 本站所有正文、基准榜单、锁定仓库快照与商业价格均仅采用 2026-12-08 及之前公开发布的信息，不包含该日期之后的模型发布、接口变更或价格调整。</p>
     </div>
@@ -1475,372 +1652,847 @@ window.MathJax = {
     </nav>
     <div id="main-content" class="content" tabindex="-1">
       <h2>全模态与语音语言模型教程 · 导读与导航</h2>
-<p>你对着手机轻声说一句“帮我查一下明天的航班”，屏幕尚未亮起，语音助手已经听懂你的犹豫停顿，在不到半秒内开口回应。在更复杂的场景里，它还要同时看见摄像头画面、分辨厨房里的水壶鸣叫、听出你的焦急语气，并在你临时插话改口时立刻收声。本书从最基础的一维声波采样出发，一步步讲清语音、通用音频与全模态语言模型的底层数学原理、训练与强化学习方法，以及实时语音智能体的系统工程。</p>
+<p>你对着手机轻声说一句“帮我查一下明天的航班”，屏幕还没亮起，语音助手已经听懂你的犹豫停顿，在不到半秒内开口回应。在更复杂的场景里，它还要同时看见摄像头画面、分辨厨房里的水壶鸣叫、听出你的焦急语气，并在你临时插话改口时立刻收声。本书从最基础的一维声波采样出发，一步步讲清语音、通用音频与全模态语言模型的底层数学原理、训练与强化学习方法，以及实时语音智能体的系统工程。</p>
 <ul>
-<li><strong>第一次接触</strong>：先打开免安装的<a href="../assets/readme/lab/lab01_mel_rvq_codec.html">浏览器实验室 1（Mel 与 RVQ 量化）</a>和<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4（全双工打断与延迟）</a>，亲耳听见离散量化的码率失真并感受一秒延迟墙；全部 6 个零安装交互实验室见<a href="../assets/readme/lab/README.md">实验室总索引</a>。随后跟着<a href="00a_quickstart.html">15 分钟零 GPU 入门前哨</a>在普通笔记本上跑通第一个端到端实验。</li>
-<li><strong>按背景切入</strong>：全书假定的最低门槛仅为大学微积分、基础实线性代数、初等概率与基础 NumPy。第 0 章按关卡 1A、1B、2a、2b 线性补齐声学信号、Transformer、量化与流匹配底座；传统信号处理读者与纯文本大模型读者均可按第 0 章开头的自检表跳过已熟小节。</li>
-<li><strong>工程与复现</strong>：需要多卡训练、端侧推理或实时通信源码剖析的读者，可直接查阅 <a href="research/index.html">8 篇 Layer-2 源码与 GPU 复现手册总索引</a>、<a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战手册</a>与 <a href="../codes/chapters/ch00/SOURCES.lock.json">247 个上游开源仓库锁表</a>（覆盖 9 大分类与 5 档许可分级含 <code>strong_copyleft</code>，100% 锁定实时 40 位 Git SHA）。</li>
+<li><strong>第一次接触</strong>：先打开免安装的<a href="../assets/readme/lab/lab01_mel_rvq_codec.html">浏览器实验室 1（压缩码率与失真）</a>和<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4（全双工打断与延迟）</a>，亲耳听见低码率如何压平普通话四声、亲身感受超过一秒的对话等待；全部 6 个实验室见<a href="../assets/readme/lab/README.md">实验室总索引</a>。接着花 15 分钟跟着<a href="00a_quickstart.html">入门前哨</a>在普通笔记本上跑通第一个纯 NumPy 实验。</li>
+<li><strong>按背景切入</strong>：全书的最低前置要求仅为大学微积分、基础实线性代数、初等概率与基础 NumPy。第 0 章按关卡 1A、1B、2a、2b 线性补齐声学信号、Transformer、量化与流匹配底座；传统信号处理读者与纯文本大模型读者可按第 3 节的 <strong>Track C</strong> 跳过已熟小节。</li>
+<li><strong>工程与复现</strong>：准备在多卡 GPU 上微调模型或上线实时通话系统的读者，可配合全书配套的 <strong><a href="research/index.html">8 篇源码与实战手册</a></strong>（含 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端毕业实战</a>）与<a href="../codes/chapters/ch00/upstream/README.md">上游开源仓库索引</a>动手落地。</li>
 </ul>
 <blockquote>
 <p><strong>信息截止日期：2026-12-08</strong>。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 这是一份什么样的教程</h2>
-<p>传统语音交互依赖“语音识别（ASR）→ 文本大模型（LLM）→ 语音合成（TTS）”三段串联。这种级联方式虽然便于接入现有文本能力，却把语气、笑声、停顿和环境声全部压扁成了冰冷的文字，还叠加出超过一秒的串行等待。现代语音、音频与全模态语言模型试图打通声学波形与语义推理之间的壁垒，下表按输入输出与职责区分全书的六大核心环节：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（核心环节 / 在真实场景中解决什么问题）"><table>
+<p>传统语音助手依赖“语音识别（ASR）→ 文本大模型（LLM）→ 语音合成（TTS）”三段串联，就像拿对讲机对话：你说完停住，系统听写、思考再念出来，不仅把语气、笑声、停顿和环境声全部压成冰冷文字，还会叠加出超过一秒的串行等待。现代语音、音频与全模态语言模型试图打通声学波形与语义推理的壁垒，下表把全书内容归纳为六个紧密衔接的环节：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（核心环节 / 解决什么实际问题）"><table>
 <thead>
 <tr>
 <th scope="col">核心环节</th>
-<th scope="col">在真实场景中解决什么问题</th>
-<th scope="col">关键原理与核心机制</th>
-<th scope="col">对应规划章节</th>
+<th scope="col">解决什么实际问题</th>
+<th scope="col">关键机制</th>
+<th scope="col">对应章节</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>听觉表征与神经编解码</strong></td>
-<td>怎样把每秒数万采样点的波形压缩成低帧率序列，且仍能高质量还原？</td>
-<td>STFT/Mel、自监督语音与音频编码器、VQ/RVQ/FSQ、语义蒸馏与因果声码器</td>
+<td><strong>听觉前端与编解码</strong></td>
+<td>把高采样率波形压成大模型吃得下的低帧率序列</td>
+<td>STFT/Mel、自监督编码、RVQ/FSQ、因果声码</td>
 <td>第 2～3 章</td>
 </tr>
 <tr>
-<td><strong>多流与全模态主干架构</strong></td>
-<td>文本、语音、通用音频和视频帧率相差悬殊，如何在同一主干中时空对齐？</td>
-<td>延迟模式、RQ-Transformer、Thinker–Talker 解耦与 3D 时间对齐位置编码</td>
+<td><strong>多流全模态主干</strong></td>
+<td>让帧率各异的文字、语音与视频在同一模型对齐</td>
+<td>Delay Pattern、Thinker–Talker、3D TMRoPE</td>
 <td>第 4 章</td>
 </tr>
 <tr>
-<td><strong>核心语音与听觉任务</strong></td>
-<td>如何覆盖识别、合成、翻译、情感、声学推理、音乐音效与通用提示分离？</td>
-<td>LLM-ASR/RNN-T、流匹配 TTS、Audio CoT 与机理可解释性、音视频生成与 SAM Audio</td>
+<td><strong>听觉与发声任务</strong></td>
+<td>统一覆盖转写、同传、克隆、推理与音视频生成</td>
+<td>LLM-ASR/RNN-T、流匹配 TTS、声学思维链</td>
 <td>第 5～8 章</td>
 </tr>
 <tr>
-<td><strong>全双工对话与 Voice Agent</strong></td>
-<td>如何在边听边说时区分回馈词与真实打断，并控制延迟与分钟成本？</td>
-<td>L0～L3 全双工层级、语义端点检测、WebRTC/SIP、打断回滚与成本经济学</td>
+<td><strong>全双工与智能体</strong></td>
+<td>边听边说分辨附和与插话，控制延迟与成本</td>
+<td>五态对话机、语义端点、WebRTC 与历史回滚</td>
 <td>第 9～10 章</td>
 </tr>
 <tr>
-<td><strong>数据、预训练、RL 与部署</strong></td>
-<td>如何清洗去重语音语料、做四模态预训练与音频 RL，并完成量化与端侧部署？</td>
-<td>缩放律与 MinHash 去重、防遗忘 SFT、DPO/GRPO/DAPO/Flow-GRPO/DiffRO、解耦推理与异构量化</td>
+<td><strong>数据、RL 与部署</strong></td>
+<td>清洗语料防遗忘、用强化学习提质并塞进边缘端</td>
+<td>多模态预训练、音频 RL、解耦 Serving 与量化</td>
 <td>第 10a、11～12 章</td>
 </tr>
 <tr>
-<td><strong>评测红线、安全与前沿专题</strong></td>
-<td>怎样识别评测陷阱与许可雷区，并衔接麦克风阵列、扩散模型、水印与垂直声学？</td>
-<td>四条评测红线、7 大 SOTA 矩阵、<code>L01–L25</code> 许可陷阱、阵列衔接、连续/扩散模型与声调临床声学</td>
+<td><strong>评测与前沿专题</strong></td>
+<td>避开刷榜与许可陷阱，延伸至空间、安全与临床</td>
+<td>四条评测红线、阵列衔接、扩散 LM、水印声调</td>
 <td>第 13～18 章</td>
 </tr>
 </tbody>
 </table></div>
-<p>翻开公式之前，可以先看下方<a class="fig-ref" href="#fig-0">图 0</a>。它由本仓库零 GPU 入门脚本固定种子生成，把全书反复面对的三个底层矛盾直观地画在了一起：</p>
+<p>翻开公式之前，先看下方<a class="fig-ref" href="#fig-0">图 0</a>。它由本仓库零 GPU 入门脚本用固定种子直接算出来，把全书反复面对的三组底层矛盾画在同一张画布上：</p>
 <figure id="fig-0" class="book-figure"><a class="figure-original" href="../figures/fig00_omni_overview.png" title="点击查看原尺寸图"><img alt="图0 模态速率鸿沟、RVQ 比特率失真与全双工延迟对比" src="../figures/fig00_omni_overview.png" /></a><figcaption>图0 模态速率鸿沟、RVQ 比特率失真与全双工延迟对比</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-0">图 0</a> 时，留意三个子图之间的因果链条：</p>
+<p>读<a class="fig-ref" href="#fig-0">图 0</a> 时，建议按从左到右的顺序重点核对三处细节：</p>
 <ul>
-<li><strong>（a）模态速率鸿沟</strong>：24 kHz 原始波形每秒有 24,000 个采样点，对数梅尔谱降到 100 帧/秒，自监督编码器为 50 帧/秒，现代神经音频编解码器压到 12.5 帧/秒，但仍约为人类自然口语（约 4 token/秒）的三倍。跨越这三个数量级的压缩，正是第 2～3 章的主题。</li>
-<li><strong>（b）25 Hz 多级 RVQ 码率-保真权衡</strong>：在同一段 2.56 秒四元音合成语音上，单级量化（$Q=1$，50 bps）仅能保留粗轮廓，梅尔重建信噪比为 3.35 dB；逐级叠加残差码本至 $Q=4$（200 bps）时，重建信噪比单调提升至 9.43 dB，同时呈现清晰的边际收益递减。</li>
-<li><strong>（c）级联管线与原生全双工延迟分解</strong>：常规级联系统依次等待端点检测、转写、首词输出、首包合成与网络缓冲，端到端延迟达 1150 ms；原生全双工直接以因果编解码帧推进双流，将延迟压至 320 ms，接近人类自然对话约 200 ms 的停顿节拍。</li>
+<li><strong>（a）横轴是对数刻度</strong>：每一大格代表 10 倍差距，而非线性等距。24 kHz 原始波形每秒 24,000 点，对数梅尔谱压到 100 帧/秒，自监督编码器为 50 帧/秒，现代神经编解码器降到 12.5 帧/秒，但依然约是人类口语（约 4 token/秒）的三倍。跨越这 6,000 倍速率落差，正是第 2～3 章的主题。</li>
+<li><strong>（b）残差量化的边际收益递减</strong>：在同一段 2.56 秒四元音合成语音上，单级量化（$Q=1$，50 bps）只能留住粗轮廓，重建信噪比仅 3.35 dB；升到 $Q=2$ 立刻暴涨 <code>+2.97 dB</code> 到 6.32 dB，再升到 $Q=3 \to 4$（200 bps）时单级增幅收窄为 <code>+1.45 dB</code>（达 9.43 dB）。越往后每多一层码本越费算力、收益越缓。</li>
+<li><strong>（c）盯住 200 ms 人类自然节拍虚线</strong>：传统级联管线依次等待静音端点、转写、首词输出、首包合成与网络缓冲，总耗时 1,150 ms（约人类 200 ms 停顿的 5.75 倍）；原生全双工按因果帧并行推进，将延迟压至 320 ms，已贴近面对面交谈节奏。</li>
 </ul>
 <blockquote>
-<p><strong>适用范围与复现提示</strong>：<a class="fig-ref" href="#fig-0">图 0</a> 中的量化曲线基于固定种子合成的受控元音序列计算，用于剥离噪声、直观隔离码率与重建误差关系；真实语音编解码器与大模型定量成绩均单独汇总于第 13 章、<code>HB-06</code> 与日期戳快照（7 大 SOTA 矩阵）中。</p>
+<p><strong>适用范围与试听入口</strong>：<a class="fig-ref" href="#fig-0">图 0</a> 的量化曲线基于受控合成元音，用于排除背景噪声干扰、直观隔离码率与误差关系；真实模型榜单汇总于第 13 章与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>。想先用耳朵建立直觉，可直接打开课程首页的 <strong><a href="https://nanless.github.io/omni-language-model-tutorial/site/#course-cases">4 组精选 A/B 失效对照</a></strong>（覆盖分块爆音、回馈词与插话、INT4 声码器电流声与普通话四声坍塌），或跳转<a href="#audio-assets">第 7 节音频地图</a>。</p>
 </blockquote>
-<p>下表统一全书三档端到端语音延迟（V2V）口径，便于跨<a href="00a_quickstart.html">入门前哨</a>、<a href="01_problem-definition.html">第 1 章</a>、<a href="10_voice-agent-engineering.html">第 10 章</a>与<a href="20_appendix-guide.html">附录 B</a>核对数值：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（延迟口径场景 / 典型总延迟（中位 / P95））"><table>
+<p>为了方便后续跨章核对数字，下表用一句话口径统一全书三档端到端语音延迟（Voice-to-Voice，V2V）基准，完整的分段耗时与 P95 长尾分析将在<a href="10_voice-agent-engineering.html#sec-10-1">第 10 章</a>与<a href="20_appendix-guide.html#sec-20-3">附录 B</a>展开：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（延迟档位 / 代表总延迟）"><table>
 <thead>
 <tr>
-<th scope="col">延迟口径场景</th>
-<th scope="col">典型总延迟（中位 / P95）</th>
-<th scope="col">对应架构与拆分组成</th>
-<th scope="col">全书统一引用位置</th>
+<th scope="col">延迟档位</th>
+<th scope="col">代表总延迟</th>
+<th scope="col">直观体感与系统特征</th>
+<th scope="col">主要引用章节</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>传统未优化级联（Legacy）</strong></td>
-<td><strong><code>1,150 ms</code></strong>（教学 5 段）；生产 8 跳中位 <code>785.0 ms</code> / P95 <code>927.6 ms</code></td>
-<td>保守静音端点 + 串行 ASR/LLM/TTS + 网络（噪声长尾见 <code>E20-10</code> <code>1,001.8 ms / 1,297 ms P95</code>）</td>
-<td><a class="fig-ref" href="#fig-0">图 0</a>、<code>00a</code>、第 1 章 <code>E01-10</code>、第 10 章 <code>E10-01/02</code>、附录 B</td>
+<td><strong>传统未优化级联</strong></td>
+<td><code>1,150 ms</code>（生产中位约 <code>785 ms</code>）</td>
+<td>类似对讲机：保守静音等待叠加串行转写与合成，停顿感明显</td>
+<td><a class="fig-ref" href="#fig-0">图 0</a>、<code>00a</code>、第 1、10 章</td>
 </tr>
 <tr>
-<td><strong>深度优化投机级联（Optimized）</strong></td>
-<td><strong><code>370–410 ms</code></strong>（7 跳中位 <code>370.0 ms</code> / P95 <code>421.4 ms</code>）</td>
-<td>融合对话语音识别语义端点 + 投机预生成 LLM + 快速子句流式 TTS</td>
-<td>第 1 章 §1.4.2、第 10 章 <code>E10-01/02</code></td>
+<td><strong>优化投机级联</strong></td>
+<td><code>370～410 ms</code></td>
+<td>借助语义端点预测、大模型抢跑生成与子句流式合成明显提速</td>
+<td>第 1 章、第 10 章</td>
 </tr>
 <tr>
-<td><strong>原生全双工 S2S（Native S2S）</strong></td>
-<td><strong><code>240–295 ms</code></strong>（生产 4 跳中位 <code>295.0 ms</code> / P95 <code>343.9 ms</code>；教学 <code>320 ms</code>）</td>
-<td>纯因果双流核 <code>240 ms</code>（<code>80+100+60 ms</code>），含网络后逼近人类 <code>~200 ms</code> 自然停顿</td>
-<td><a class="fig-ref" href="#fig-0">图 0</a>、<code>00a</code>、第 1 章 <code>E01-10</code>、第 9～10 章 <code>E10-01/02</code></td>
+<td><strong>原生全双工 S2S</strong></td>
+<td><code>240～320 ms</code>（含网络）</td>
+<td>类似打电话：因果双流边听边说，逼近人类约 <code>200 ms</code> 自然节拍</td>
+<td><a class="fig-ref" href="#fig-0">图 0</a>、<code>00a</code>、第 1、9～10 章</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. 全书 25 篇主文档与 8 篇研究手册一览</h2>
-<p>全书采用严格的三层信息分流：Layer-1 正文 <strong>25 篇主文档</strong>（含新增核心章 <code>10a</code>）承载恒久原理、零跳步推导、手算例与失效边界；Layer-2 的 <strong>8 篇源码研究手册</strong>（<code>HB-00</code>–<code>HB-07</code>，含新增 <code>HB-07</code> 端到端综合实战）承载 GPU 训练/推理配方与开源仓解剖；Layer-3 维护机器契约、锁表与跨平台测试。</p>
-<p>当前仓库已完成中英双语全套资产：<strong>25 篇主文档、8 篇研究手册、247 个锁定上游开源仓库</strong>（9 大分类、5 档许可分级含 <code>strong_copyleft</code>、100% 实时 40 位 Git SHA）、<strong>2 × 143 张中英文编号插图、88 份定量 JSON 报告、102 段随仓试听 WAV</strong>（另含 16 段规划真实锚点规格）、<strong>331 道零 GPU 纯 NumPy 练习</strong>（35 个内核）、<strong>6 个浏览器实验室、<code>L01–L25</code> 四层许可陷阱与 7 大 SOTA 矩阵</strong>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（篇号 / 规范文档）"><table>
+<h2 id="sec-2">2. 全书 25 篇主文档与 8 篇实战手册一览</h2>
+<p>全书采用清晰的分层组织：<strong>25 篇主文档</strong>专注恒久原理、零跳步推导、极小手算例与失效边界；<strong>8 篇源码与实战手册（<code>HB-00</code>–<code>HB-07</code>）</strong>承载多卡 GPU 训练配方、上游开源代码剖析与端到端工程部署；配套 <strong>36 个零 GPU 纯 NumPy 内核、339 道可运行练习、158 张双语原理图、112 段确定性试听 WAV 与 6 个离线浏览器实验室</strong>。</p>
+<p>为方便按阶段推进，下表将全部 25 篇主文档分为五个阶段列出：</p>
+<h3 id="h3-阶段-0-导读与数学热身-4-篇-配图-19-张">阶段 0：导读与数学热身（4 篇 · 配图 19 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（篇号 / 文档与前置要求）"><table>
 <thead>
 <tr>
 <th scope="col">篇号</th>
-<th scope="col">规范文档</th>
-<th scope="col">难度</th>
-<th scope="col">前置关卡</th>
-<th scope="col">核心主题</th>
-<th scope="col">状态</th>
+<th scope="col">文档与前置要求</th>
+<th scope="col">配图</th>
+<th scope="col">一句话核心内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>导读</td>
-<td><a href="index.html"><code>00_overview.md</code></a>（本页）</td>
-<td>入门</td>
-<td>无</td>
-<td>场景入口、核心矛盾图示、V2V 口径表与全书唯一路线基准</td>
-<td>已发布</td>
+<td><a href="index.html"><code>00_overview.md</code></a>（无前置）</td>
+<td>2 张</td>
+<td>场景入口、<a class="fig-ref" href="#fig-0">图 0</a> 核心矛盾、<a class="fig-ref" href="#fig-143">图 143</a> 轨道地铁图与全书地图</td>
 </tr>
 <tr>
 <td>前哨</td>
-<td><a href="00a_quickstart.html"><code>00a_quickstart.md</code></a></td>
-<td>入门</td>
-<td>无</td>
-<td>免安装浏览器实验、零 GPU 端到端起手代码与实验台自检</td>
-<td>已发布</td>
+<td><a href="00a_quickstart.html"><code>00a_quickstart.md</code></a>（无前置）</td>
+<td>0 张</td>
+<td>免安装试听、5 分钟配环境与纯 NumPy 起手实验</td>
 </tr>
 <tr>
 <td>第 0 章</td>
-<td><a href="00_math-foundations.html"><code>00_math-foundations.md</code></a></td>
-<td>入门→进阶</td>
-<td>线性通关</td>
-<td>关卡 1A、1B、2a、2b 数学与深度学习预备 + 16 道练习</td>
-<td>已发布</td>
+<td><a href="00_math-foundations.html"><code>00_math-foundations.md</code></a>（线性通关）</td>
+<td>12 张</td>
+<td>关卡 1A→2b 数学、信号与深度学习预备 + 16 题</td>
 </tr>
 <tr>
 <td>第 1 章</td>
-<td><a href="01_problem-definition.html"><code>01_problem-definition.md</code></a></td>
-<td>入门</td>
-<td>关卡 1A</td>
-<td>五类模型边界、速率鸿沟、六大架构范式、实时因子与语音税</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 2 章</td>
-<td><a href="02_acoustic-frontends-ssl.html"><code>02_acoustic-frontends-ssl.md</code></a></td>
-<td>入门→进阶</td>
-<td>关卡 1B</td>
-<td>STFT/Mel、卷积感受野、语音与通用音频 SSL 及跨模态投影器</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 3 章</td>
-<td><a href="03_neural-codecs-tokenizers.html"><code>03_neural-codecs-tokenizers.md</code></a></td>
-<td>进阶</td>
-<td>关卡 2a</td>
-<td>VQ/RVQ/FSQ、语义蒸馏、低帧率 Codec 与因果声码器</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 4 章</td>
-<td><a href="04_multistream-omni-architectures.html"><code>04_multistream-omni-architectures.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b</td>
-<td>延迟模式、RQ-Transformer、Thinker–Talker 与 3D TMRoPE</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 5 章</td>
-<td><a href="05_asr-translation-speaker.html"><code>05_asr-translation-speaker.md</code></a></td>
-<td>进阶</td>
-<td>关卡 2b</td>
-<td>LLM-ASR、流式转写、后处理文本层、同声传译与说话人日志</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 6 章</td>
-<td><a href="06_tts-speech-generation.html"><code>06_tts-speech-generation.md</code></a></td>
-<td>进阶</td>
-<td>关卡 2b</td>
-<td>四象限 TTS、流匹配与零样本克隆、语音编辑/VC 与发音评测</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 7 章</td>
-<td><a href="07_audio-understanding-reasoning.html"><code>07_audio-understanding-reasoning.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b</td>
-<td>CLAP、Audio QA/Caption、情感副语言、声学推理与机理可解释性</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 8 章</td>
-<td><a href="08_music-sfx-av-generation.html"><code>08_music-sfx-av-generation.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b</td>
-<td>音乐与音效生成、原生音视频联合生成、Foley 同步与 SAM Audio 分离</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 9 章</td>
-<td><a href="09_full-duplex-dialogue.html"><code>09_full-duplex-dialogue.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b</td>
-<td>L0～L3 全双工、五态机、双流神经动力学、语义端点与回馈词</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 10 章</td>
-<td><a href="10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a></td>
-<td>进阶</td>
-<td>关卡 1A+2b</td>
-<td>WebRTC/SIP、EagerEOT/回滚/AEC3 唯一基准、Remote MCP 与成本经济学</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 10a 章</td>
-<td><a href="10a_data-engineering-and-multimodal-pretraining.html"><code>10a_data-engineering-and-multimodal-pretraining.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b</td>
-<td>语音/全模态缩放律、旗舰语料治理、MinHash 去重防污染与四模态预训练</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 11 章</td>
-<td><a href="11_sft-preference-and-audio-rl.html"><code>11_sft-preference-and-audio-rl.md</code></a></td>
-<td>较难</td>
-<td>关卡 2b+3</td>
-<td>多模态微调、偏好优化与音频强化学习（SFT 防遗忘、DPO/GRPO/DAPO/DiffRO）</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 12 章</td>
-<td><a href="12_streaming-serving-edge.html"><code>12_streaming-serving-edge.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 1B+2b+3</td>
-<td>解耦 Serving、投机解码、少步蒸馏、三子系统异构量化与端侧部署</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 13 章</td>
-<td><a href="13_evaluation-benchmarks-selection.html"><code>13_evaluation-benchmarks-selection.md</code></a></td>
-<td>进阶/查阅</td>
-<td>关卡 1A+2b</td>
-<td>评测科学、四条评测红线、7 大 SOTA 矩阵、<code>L01–L25</code> 四层许可与选型树</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 14 章</td>
-<td><a href="14_spatial-array-enhancement-bridge.html"><code>14_spatial-array-enhancement-bridge.md</code></a></td>
-<td>较难</td>
-<td>关卡 3</td>
-<td>扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 15 章</td>
-<td><a href="15_continuous-and-diffusion-audio-lm.html"><code>15_continuous-and-diffusion-audio-lm.md</code></a></td>
-<td>较难</td>
-<td>关卡 3</td>
-<td>扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 16 章</td>
-<td><a href="16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b+3</td>
-<td>扩展专题 Ⅲ：音频越狱、局部伪造定位、神经水印与合规治理</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 17 章</td>
-<td><a href="17_embodied-av-avatars-gui-agents.html"><code>17_embodied-av-avatars-gui-agents.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b+3</td>
-<td>扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>第 18 章</td>
-<td><a href="18_multilingual-clinical-bioacoustics.html"><code>18_multilingual-clinical-bioacoustics.md</code></a></td>
-<td>进阶→较难</td>
-<td>关卡 2b+3</td>
-<td>扩展专题 Ⅴ：<strong>§18.1 声调与多语语码转换（Track B 必读）</strong>、临床、神经与生物声学</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>附录 A</td>
-<td><a href="19_appendix-symbols-math.html"><code>19_appendix-symbols-math.md</code></a></td>
-<td>查阅</td>
-<td>无</td>
-<td>全局唯一符号基准、跨仓张量轴序桥接、术语词典与 15 道陷阱题</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>附录 B</td>
-<td><a href="20_appendix-guide.html"><code>20_appendix-guide.md</code></a></td>
-<td>查阅</td>
-<td>无</td>
-<td>领域全景地图、六级故障排障树、12 道诊断题与综合实战架构蓝图</td>
-<td>已发布</td>
-</tr>
-<tr>
-<td>附录 C</td>
-<td><a href="21_appendix-advanced-math.html"><code>21_appendix-advanced-math.md</code></a></td>
-<td>较难/查阅</td>
-<td>关卡 3</td>
-<td>按需查阅的高阶推导：强化学习、离散扩散、InfoNCE/FAD、FOA 与海森量化</td>
-<td>已发布</td>
+<td><a href="01_problem-definition.html"><code>01_problem-definition.md</code></a>（关卡 1A）</td>
+<td>5 张</td>
+<td>五类模型边界、速率鸿沟、六大范式与语音税</td>
 </tr>
 </tbody>
 </table></div>
-<p>配套 <strong>8 篇 Layer-2 源码研究手册</strong>详见 <a href="research/index.html">总索引 HB-00</a>，覆盖编解码（<code>HB-01</code>）、推理剖析（<code>HB-02</code>）、训练与 RL（<code>HB-03</code>）、Serving 与 Voice Agent（<code>HB-04</code>）、331 道练习与 102 段音频（<code>HB-05</code>）、全量语料/7 大榜单/247 仓许可总账（<code>HB-06</code>），以及新增的 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a>（亚 400 ms WebRTC Voice Agent + Remote MCP 与双语全模态 LoRA 落地）。</p>
-<hr />
-<h2 id="sec-3">3. 按背景选择你的阅读路线（全书唯一路线基准：Track A～D）</h2>
-<p>本节是全书<strong>唯一权威阅读路线入口</strong>，<a href="20_appendix-guide.html#sec-20-1">附录 B §20.1</a> 直接回链本节而不再重复维护路线表。全书刻意将主干与前沿深水区分开，并将 <strong><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章（数据工程与四模态预训练）</a></strong>、<strong><a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1（声调与多语语码转换）</a></strong> 以及 <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a></strong> 纳入核心工程主干：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（学习轨道 / 目标读者与投入）"><table>
+<h3 id="h3-阶段-1-听觉前端-编解码与多流主干-3-篇-配图-27-张">阶段 1：听觉前端、编解码与多流主干（3 篇 · 配图 27 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（篇号 / 文档与前置要求）"><table>
 <thead>
 <tr>
-<th scope="col">学习轨道</th>
-<th scope="col">目标读者与投入</th>
-<th scope="col">精确阅读与实战顺序</th>
-<th scope="col">完成后可独立交付能力</th>
+<th scope="col">篇号</th>
+<th scope="col">文档与前置要求</th>
+<th scope="col">配图</th>
+<th scope="col">一句话核心内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Track A：周末架构与选型冲刺</strong></td>
-<td>产品架构师与技术负责人（约 <code>6～8 小时</code>）</td>
-<td>本页 → <a href="00a_quickstart.html">入门前哨</a>（Lab 1 &amp; Lab 4）→ <a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="09_full-duplex-dialogue.html">第 9 章</a> §9.1–9.2 → <a href="10_voice-agent-engineering.html">第 10 章</a> §10.1/§10.4 → <a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> §10a.2（语料与许可门禁）→ <a href="13_evaluation-benchmarks-selection.html">第 13 章</a>（四红线、7 大矩阵、<code>L01–L25</code>）→ <a href="20_appendix-guide.html#sec-20-3">附录 B §20.3</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> 验收门禁</td>
-<td>界定六大范式、核算三档 V2V 延迟与每分钟成本、识别四条评测红线与 <code>L01–L25</code> 许可陷阱并完成技术选型</td>
+<td>第 2 章</td>
+<td><a href="02_acoustic-frontends-ssl.html"><code>02_acoustic-frontends-ssl.md</code></a>（关卡 1B）</td>
+<td>8 张</td>
+<td>STFT/Mel、因果卷积感受野、语音/音频 SSL 与适配器</td>
 </tr>
 <tr>
-<td><strong>Track B：核心算法与 Voice Agent 工程师主线</strong></td>
-<td>零基础初学者与算法/语音工程师（约 <code>6 周</code>）</td>
-<td><a href="00a_quickstart.html">入门前哨</a> → 关卡 1A → 第 1 章 → 关卡 1B → 第 2 章 → 关卡 2a → 第 3 章 → 关卡 2b → 第 4～10 章 → <strong><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a></strong> → 第 11～13 章 → <strong><a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1（Track B 必读：声调与多语语码转换）</a></strong> → 附录 A/B → <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 双工坊实战</a></strong>（首遍跳过 <code>[★★]</code> 与附录 C）</td>
-<td>零 GPU 复现编解码、多流主干、全双工与异构量化，攻克中文声调/语码转换退化，并上线 WebRTC Voice Agent 与全模态 LoRA</td>
+<td>第 3 章</td>
+<td><a href="03_neural-codecs-tokenizers.html"><code>03_neural-codecs-tokenizers.md</code></a>（关卡 2a）</td>
+<td>9 张</td>
+<td>VQ/RVQ/FSQ、语义蒸馏、低帧率 Codec 与因果声码器</td>
 </tr>
 <tr>
-<td><strong>Track C：DSP / 纯文本 LLM 双背景直通</strong></td>
-<td>传统语音 DSP 或纯文本 LLM 工程师（按盲区直通）</td>
-<td><strong>语音 DSP / 阵列背景</strong>：扫读第 0 章 §0.1.1–0.1.2 与 §0.2.1–0.2.2，精读 §0.2.3–0.5 → 第 3～4、9～10、<strong>10a</strong>、11～12 章 → <strong>第 18 章 §18.1</strong> → 第 14 章（衔接《麦克风阵列信号处理》）＋ <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong>。<br><strong>纯文本 LLM 背景</strong>：扫读第 0 章 §0.1.3–0.1.4 与 §0.2.4，精读采样、STFT/Mel、TMRoPE 与 §0.3 量化 → 第 1～3、9～10、<strong>10a</strong>、12 章 → <strong>第 18 章 §18.1</strong> ＋ <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong></td>
-<td>跳过已熟基础、直击跨界高发盲区（KV 带宽墙、蓝牙 HFP 截断、声码器 INT4 啸叫、词义盲点与声调坍缩）</td>
-</tr>
-<tr>
-<td><strong>Track D：前沿研究者与全书专著深潜</strong></td>
-<td>科研人员与全栈负责人（约 <code>10～14 周</code>）</td>
-<td>完成 Track B 全量（含 <strong>第 10a 章</strong>与 <strong>第 18 章 §18.1</strong>）→ <a href="21_appendix-advanced-math.html">附录 C 关卡 3</a> 全部六节 → 全书 <code>[★★]</code> 进阶选读 → 第 14～18 章五大扩展专题 → 全套 <strong>8 篇 Layer-2 源码手册（<code>HB-00</code>–<code>HB-07</code>）</strong>与 247 仓多卡复现</td>
-<td>从第一性原理推导音频 RL、离散扩散、FOA 空间声学与海森量化，独立开展顶会创新与全栈生产排障</td>
+<td>第 4 章</td>
+<td><a href="04_multistream-omni-architectures.html"><code>04_multistream-omni-architectures.md</code></a>（关卡 2b）</td>
+<td>10 张</td>
+<td>延迟模式、RQ-Transformer、Thinker–Talker 与 TMRoPE</td>
 </tr>
 </tbody>
 </table></div>
-<p>首遍按轨道推进时，先看配图与锚点手算再顺推导；遇到陌生记号翻<a href="19_appendix-symbols-math.html">附录 A</a>，排查线上延迟、爆音或量化掉点翻<a href="20_appendix-guide.html#sec-20-3">附录 B §20.3 六级排障树</a>。</p>
+<h3 id="h3-阶段-2-核心听觉与发声任务-4-篇-配图-33-张">阶段 2：核心听觉与发声任务（4 篇 · 配图 33 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（篇号 / 文档与前置要求）"><table>
+<thead>
+<tr>
+<th scope="col">篇号</th>
+<th scope="col">文档与前置要求</th>
+<th scope="col">配图</th>
+<th scope="col">一句话核心内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 5 章</td>
+<td><a href="05_asr-translation-speaker.html"><code>05_asr-translation-speaker.md</code></a>（关卡 2b）</td>
+<td>8 张</td>
+<td>LLM-ASR、流式换能器、后处理稳态、同传与说话人日志</td>
+</tr>
+<tr>
+<td>第 6 章</td>
+<td><a href="06_tts-speech-generation.html"><code>06_tts-speech-generation.md</code></a>（关卡 2b）</td>
+<td>9 张</td>
+<td>四象限 TTS、OT-CFM 流匹配、零样本克隆与对话合成</td>
+</tr>
+<tr>
+<td>第 7 章</td>
+<td><a href="07_audio-understanding-reasoning.html"><code>07_audio-understanding-reasoning.md</code></a>（关卡 2b）</td>
+<td>8 张</td>
+<td>CLAP、音频问答、情感副语言、声学思维链与可解释性</td>
+</tr>
+<tr>
+<td>第 8 章</td>
+<td><a href="08_music-sfx-av-generation.html"><code>08_music-sfx-av-generation.md</code></a>（关卡 2b）</td>
+<td>8 张</td>
+<td>音乐与音效生成、原生音视频同步扩散与指令分离</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-阶段-3-全双工对话-训练对齐与生产工程-6-篇-配图-43-张">阶段 3：全双工对话、训练对齐与生产工程（6 篇 · 配图 43 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（篇号 / 文档与前置要求）"><table>
+<thead>
+<tr>
+<th scope="col">篇号</th>
+<th scope="col">文档与前置要求</th>
+<th scope="col">配图</th>
+<th scope="col">一句话核心内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 9 章</td>
+<td><a href="09_full-duplex-dialogue.html"><code>09_full-duplex-dialogue.md</code></a>（关卡 2b）</td>
+<td>9 张</td>
+<td>L0～L3 全双工、五态机、语义端点预测与回馈词分辨</td>
+</tr>
+<tr>
+<td>第 10 章</td>
+<td><a href="10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>（关卡 1A+2b）</td>
+<td>8 张</td>
+<td>WebRTC/SIP、打断历史回滚、蓝牙窄带与每分钟成本</td>
+</tr>
+<tr>
+<td>第 10a 章</td>
+<td><a href="10a_data-engineering-and-multimodal-pretraining.html"><code>10a_data-engineering-and-multimodal-pretraining.md</code></a>（关卡 2b）</td>
+<td>4 张</td>
+<td>音频缩放律、野生语料清洗去重与四模态预训练课程</td>
+</tr>
+<tr>
+<td>第 11 章</td>
+<td><a href="11_sft-preference-and-audio-rl.html"><code>11_sft-preference-and-audio-rl.md</code></a>（关卡 2b+3）</td>
+<td>7 张</td>
+<td>多模态防遗忘 SFT、DPO/GRPO/GSPO/DiffRO 与 DuplexPO</td>
+</tr>
+<tr>
+<td>第 12 章</td>
+<td><a href="12_streaming-serving-edge.html"><code>12_streaming-serving-edge.md</code></a>（关卡 1B+2b+3）</td>
+<td>9 张</td>
+<td>阶段解耦 Serving、少步蒸馏、三子系统异构量化与端侧</td>
+</tr>
+<tr>
+<td>第 13 章</td>
+<td><a href="13_evaluation-benchmarks-selection.html"><code>13_evaluation-benchmarks-selection.md</code></a>（关卡 1A+2b）</td>
+<td>6 张</td>
+<td>四条评测红线、同口径 SOTA 矩阵、许可风险与选型树</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-阶段-4-五大前沿扩展专题与三大附录-8-篇-配图-36-张">阶段 4：五大前沿扩展专题与三大附录（8 篇 · 配图 36 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（篇号 / 文档与前置要求）"><table>
+<thead>
+<tr>
+<th scope="col">篇号</th>
+<th scope="col">文档与前置要求</th>
+<th scope="col">配图</th>
+<th scope="col">一句话核心内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 14 章</td>
+<td><a href="14_spatial-array-enhancement-bridge.html"><code>14_spatial-array-enhancement-bridge.md</code></a>（关卡 3）</td>
+<td>6 张</td>
+<td>空间音频 FOA、麦克风阵列前端衔接与生成式语音增强</td>
+</tr>
+<tr>
+<td>第 15 章</td>
+<td><a href="15_continuous-and-diffusion-audio-lm.html"><code>15_continuous-and-diffusion-audio-lm.md</code></a>（关卡 3）</td>
+<td>5 张</td>
+<td>无 Tokenizer 连续潜空间自回归与离散扩散音频 LM</td>
+</tr>
+<tr>
+<td>第 16 章</td>
+<td><a href="16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a>（关卡 2b+3）</td>
+<td>6 张</td>
+<td>语音越狱、局部伪造定位、潜空间水印与隐私合规</td>
+</tr>
+<tr>
+<td>第 17 章</td>
+<td><a href="17_embodied-av-avatars-gui-agents.html"><code>17_embodied-av-avatars-gui-agents.md</code></a>（关卡 2b+3）</td>
+<td>4 张</td>
+<td>音视频锁相、实时驱动数字人、Voice-to-GUI 与 Audio-VLA</td>
+</tr>
+<tr>
+<td>第 18 章</td>
+<td><a href="18_multilingual-clinical-bioacoustics.html"><code>18_multilingual-clinical-bioacoustics.md</code></a>（关卡 2b+3）</td>
+<td>7 张</td>
+<td>声调与语码转换（§18.1 主线必读）、临床、神经与生物声学</td>
+</tr>
+<tr>
+<td>附录 A</td>
+<td><a href="19_appendix-symbols-math.html"><code>19_appendix-symbols-math.md</code></a>（随时翻查）</td>
+<td>2 张</td>
+<td>全局符号表、跨仓张量轴序桥接、双语词典与 15 道陷阱题</td>
+</tr>
+<tr>
+<td>附录 B</td>
+<td><a href="20_appendix-guide.html"><code>20_appendix-guide.md</code></a>（随时翻查）</td>
+<td>2 张</td>
+<td>领域地图、六级故障排障树、12 道诊断题与实战规格</td>
+</tr>
+<tr>
+<td>附录 C</td>
+<td><a href="21_appendix-advanced-math.html"><code>21_appendix-advanced-math.md</code></a>（关卡 3 按需）</td>
+<td>4 张</td>
+<td>高阶推导工具箱：音频 RL、离散扩散、FOA 与海森量化</td>
+</tr>
+</tbody>
+</table></div>
+<p>配套 <strong>8 篇源码与实战手册</strong>全部收录在 <a href="research/index.html">HB-00 总索引</a>中：编解码源码（<code>HB-01</code>）、主流模型推理（<code>HB-02</code>）、多卡训练与 RL 配方（<code>HB-03</code>）、流式 Serving 与 Voice Agent（<code>HB-04</code>）、339 题与 112 段音频总表（<code>HB-05</code>）、榜单快照与许可审计（<code>HB-06</code>），以及 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端全双工 Voice Agent 与全模态微调毕业实战</a>。</p>
+<hr />
+<h2 id="sec-3">3. 四条阅读轨道与四关卡数学阶梯（Track A–D）</h2>
+<p>本节是全书<strong>唯一权威阅读路线基准</strong>，<a href="20_appendix-guide.html#sec-20-1">附录 B §20.1</a> 直接回链本节。开始挑轨道前，先认识全书的<strong>四关卡线性数学阶梯</strong>——它能避免你一口气被太多跨学科公式卡住：</p>
+<ol>
+<li><strong>关卡 1A（<a href="00_math-foundations.html#sec-0-1">第 0 章 §0.1</a>）→ 解锁第 1 章</strong>：仅用实数采样、分贝、点积与香农熵，零复数、零反向传播。</li>
+<li><strong>关卡 1B（<a href="00_math-foundations.html#sec-0-2">第 0 章 §0.2</a>）→ 解锁第 2 章</strong>：补齐复相量、STFT/梅尔谱、1D 卷积感受野、注意力/GQA 与 3D TMRoPE。</li>
+<li><strong>关卡 2a / 2b（<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3–§0.5</a>）→ 解锁第 3～13 章</strong>：先学 VQ/RVQ/FSQ 攻克第 3 章，再补 CTC、多流因子分解与 OT-CFM 流匹配贯通全主干。</li>
+<li><strong>关卡 3（<a href="21_appendix-advanced-math.html">附录 C</a>）→ 按需查阅</strong>：强化学习方差证明、离散扩散 ELBO、FOA 球谐与海森量化独立收在附录 C，首遍直接跳过即可。</li>
+</ol>
+<p>先用下方四行速查表一眼锁定最适合你的轨道，再阅读对应卡片的具体步骤：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（轨道编号 / 适合人群）"><table>
+<thead>
+<tr>
+<th scope="col">轨道编号</th>
+<th scope="col">适合人群</th>
+<th scope="col">预计投入</th>
+<th scope="col">核心收获</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Track A</strong></td>
+<td>产品架构师、技术负责人、跨界初探者</td>
+<td><code>6～8 小时</code></td>
+<td>吃透六大范式、延迟成本账本与选型红线</td>
+</tr>
+<tr>
+<td><strong>Track B</strong></td>
+<td>零基础初学者、算法与语音系统工程师</td>
+<td><code>约 6 周</code></td>
+<td>零 GPU 贯通核心原理并上线 Voice Agent</td>
+</tr>
+<tr>
+<td><strong>Track C</strong></td>
+<td>传统语音 DSP 或纯文本 LLM 工程师</td>
+<td><code>2～4 周</code></td>
+<td>跳过已熟基础，直攻跨界高发盲区</td>
+</tr>
+<tr>
+<td><strong>Track D</strong></td>
+<td>算法研究员、全栈技术主力</td>
+<td><code>10～14 周</code></td>
+<td>掌握前沿专题、高阶推导与多卡复现</td>
+</tr>
+</tbody>
+</table></div>
+<p>对照下方<a class="fig-ref" href="#fig-143">图 143</a> 的地铁线路图，可以一眼看清四条轨道如何跨过或停留在线性数学关卡之上：</p>
+<figure id="fig-143" class="book-figure"><a class="figure-original" href="../figures/fig143_concept_quickstart_tracks_map.png" title="点击查看原尺寸图"><img alt="图143 全书四条阅读轨道与四关卡线性数学阶梯地铁图" src="../figures/fig143_concept_quickstart_tracks_map.png" /></a><figcaption>图143 全书四条阅读轨道与四关卡线性数学阶梯地铁图</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-143">图 143</a> 时，按三步即可快速为自己选定路线：</p>
+<ol>
+<li><strong>先看纵列四块背景色区</strong>：从左到右依次对应关卡 1A（采样·分贝·熵）、关卡 1B（STFT·Conv1D·注意力）、关卡 2a/2b（RVQ·CTC·多流·OT-CFM）与关卡 3（附录 C 高阶数学与前沿专题），每一色块向上支撑它所框住的章节站点。</li>
+<li><strong>再看横向四条彩色地铁线与虚线拱桥</strong>：实心彩圈代表必停精读站点，虚线拱桥代表首遍可安全跳过。Track A（红橙线）读完第 1 章便越过底层编解码直奔第 9/10/13 章选型账本；Track B（深绿线）贯通主干后首遍跳过第 14～18 章直达 HB-07 实战（该站中的附录 C 核验仅面向 Track D）；Track C（蓝线）跳过已熟入门直攻跨界盲区；Track D（紫线）全程零跳读。</li>
+<li><strong>最后落点起步</strong>：在左侧四张卡片里选定与你时间预算匹配的一条轨道，只需按沿线色块顺序通关对应数学关卡，不必一上来硬啃全书。</li>
+</ol>
+<h3 id="h3-track-a-周末全景速览-6-8-小时">Track A · 周末全景速览（6～8 小时）</h3>
+<ul>
+<li><strong>第一步（1 小时）</strong>：跑通<a href="00a_quickstart.html">入门前哨</a>，亲手体验 Lab 1 与 Lab 4，感受码率压缩与一秒延迟墙。</li>
+<li><strong>第二步（3 小时）</strong>：读完<a href="00_math-foundations.html#sec-0-1">关卡 1A</a> 与<a href="01_problem-definition.html">第 1 章</a>，建立五类模型、速率鸿沟与六大范式的清晰心智模型。</li>
+<li><strong>第三步（3 小时）</strong>：重点精读<a href="09_full-duplex-dialogue.html#sec-9-1">第 9 章 §9.1–§9.2</a>、<a href="10_voice-agent-engineering.html#sec-10-1">第 10 章 §10.1 与 §10.4</a>、<a href="10a_data-engineering-and-multimodal-pretraining.html#sec-10a-2">第 10a 章 §10a.2</a> 与<a href="13_evaluation-benchmarks-selection.html">第 13 章</a>。</li>
+<li><strong>完成后交付</strong>：能独立区分六大架构范式，核算三档 V2V 延迟与每分钟通话成本，识别四条评测红线与开源许可雷区。</li>
+</ul>
+<h3 id="h3-track-b-核心算法与-voice-agent-主线-约-6-周">Track B · 核心算法与 Voice Agent 主线（约 6 周）</h3>
+<ul>
+<li><strong>第 1 周（打底）</strong>：完成<a href="00a_quickstart.html">入门前哨</a> → 关卡 1A → <a href="01_problem-definition.html">第 1 章</a> → 关卡 1B → <a href="02_acoustic-frontends-ssl.html">第 2 章</a>。</li>
+<li><strong>第 2～3 周（编解码与任务）</strong>：通关关卡 2a → <a href="03_neural-codecs-tokenizers.html">第 3 章</a> → 关卡 2b → <a href="04_multistream-omni-architectures.html">第 4～8 章</a>（首遍跳过 <code>[★★]</code> 小节）。</li>
+<li><strong>第 4～5 周（对话、训练与部署）</strong>：依次精读<a href="09_full-duplex-dialogue.html">第 9～10 章</a> → <a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> → <a href="11_sft-preference-and-audio-rl.html">第 11～13 章</a>，并联动研读<a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1（中文声调与语码转换）</a>与<a href="05_asr-translation-speaker.html#sec-5-3">第 5 章 §5.3</a>。</li>
+<li><strong>第 6 周（实战闭环）</strong>：配合<a href="19_appendix-symbols-math.html">附录 A/B</a> 巩固排障，按 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。</li>
+</ul>
+<h3 id="h3-track-c-dsp-llm-双背景直通-2-4-周">Track C · DSP / LLM 双背景直通（2～4 周）</h3>
+<ul>
+<li><strong>如果你来自语音 DSP / 麦克风阵列背景</strong>：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力、量化与流匹配（§0.2.3–0.5）；主干直攻第 3～4、9～12 章（含第 10a 章）与第 18 章 §18.1，再读<a href="14_spatial-array-enhancement-bridge.html">第 14 章</a>无缝衔接《麦克风阵列信号处理》，最后用 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a>落地。</li>
+<li><strong>如果你来自纯文本 LLM 背景</strong>：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、3D TMRoPE 与残差量化（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5、§0.3）；主干直攻第 1～3、9～10a、12 章与第 18 章 §18.1，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。</li>
+</ul>
+<h3 id="h3-track-d-前沿深研与毕业实战-10-14-周">Track D · 前沿深研与毕业实战（10～14 周）</h3>
+<ul>
+<li><strong>主干夯实</strong>：完整走完 Track B 全量内容与零 GPU 核复算，补齐各章标注 <code>[★★]</code> 的进阶推导小节。</li>
+<li><strong>高阶数学与五大专题</strong>：逐节研读<a href="21_appendix-advanced-math.html">附录 C 关卡 3</a> 全部六大工具箱，依次深潜<a href="14_spatial-array-enhancement-bridge.html">第 14～18 章</a>五大前沿扩展专题。</li>
+<li><strong>工程复现</strong>：结合全部 <a href="research/index.html">8 篇源码与实战手册</a>与上游仓库快照，完成多卡训练、流式引擎剖析与全栈生产级故障排查。</li>
+</ul>
+<hr />
+<h2 id="sec-4">4. 25 篇各章学习目标：读完这章你能解决什么问题</h2>
+<p>不确定某一章是否值得花时间？下面用最平实的语言列出全部 25 篇主文档各自解决的真实问题与读完后的直接收获。</p>
+<h3 id="h3-导读-前哨与奠基篇-00-overview-第-1-章">导读、前哨与奠基篇（<code>00_overview</code> ～ 第 1 章）</h3>
+<ul>
+<li><strong><a href="index.html">导读 · <code>00_overview.md</code></a></strong>（本页）：用一张图和四条路线建立全局坐标系，帮你决定先听什么、先跑什么、哪些章节可以放心跳过。</li>
+<li><strong><a href="00a_quickstart.html">入门前哨 · <code>00a_quickstart.md</code></a></strong>：15 分钟内配好零 GPU Python 环境，亲手跑通波形 → 梅尔谱 → 残差量化 → 延迟预算完整代码，还能导出音频亲耳听见自己合成的元音。</li>
+<li><strong><a href="00_math-foundations.html">第 0 章 · 数学、信号与深度学习预备</a></strong>：把跨越信号处理、大模型、量化与流匹配的四套数学工具排成零前向依赖的四道关卡。读完后，你不会再被复相量、STFT 窗函数、GQA、RoPE、RVQ、CTC 或流匹配方程拦住去路。</li>
+<li><strong><a href="01_problem-definition.html">第 1 章 · 问题定义与六大架构范式</a></strong>：回答“为什么要从传统级联走向原生全模态”。读完后，你能精准界定五类语音模型边界，算清 6,000 倍速率鸿沟带来的上下文爆炸，并解释为什么给大模型加语音会诱发“语音税”掉智。</li>
+</ul>
+<h3 id="h3-表征-编解码与多流主干篇-第-2-4-章">表征、编解码与多流主干篇（第 2 ～ 4 章）</h3>
+<ul>
+<li><strong><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a></strong>：讲清声音怎样被翻译成大模型读得懂的连续特征。读完后，你能手算 STFT 帧率与卷积感受野，辨别语音与通用音频自监督编码器分工，并为长音频挑选不爆显存的投影适配器。</li>
+<li><strong><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a></strong>：解决“怎么把声音压到每秒 12.5 帧离散 token，还能不卡顿、不爆音地还原出来”。读完后，你能排查码本坍塌、理解语义-声学解耦，并用 Hann OLA 消除流式分块“咔哒”声。</li>
+<li><strong><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a></strong>：解决文字、语音、视频帧率不同步的建模难题。读完后，你能对比展平、并行、Delay Pattern 与 RQ-Transformer 的步数代价，吃透 Thinker–Talker 解耦与 3D TMRoPE 40 ms 物理时钟。</li>
+</ul>
+<h3 id="h3-核心听觉与发声任务篇-第-5-8-章">核心听觉与发声任务篇（第 5 ～ 8 章）</h3>
+<ul>
+<li><strong><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a></strong>：打通从离线高精度转写到实时字幕与多人会议记录的全链路。读完后，你能设计低抖动流式字幕、治理中文叠字与正则化、权衡同传延迟，并分清多人重叠语音的分离与日志策略。</li>
+<li><strong><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a></strong>：拆解现代语音合成如何仅凭 3 秒参考音克隆音色，并自然插入停顿与笑声。读完后，你能对比自回归与 OT-CFM 流匹配路线，调试 CFG 权重避免破音，并搭建口语化前处理管线。</li>
+<li><strong><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a></strong>：解决“模型听见了却没听懂潜台词”的难题。读完后，你能理解跨模态对齐、反讽语气识别，明白音频思维链为何会越想越错（倒置扩展），并用探针与稀疏自编码器定位幻觉。</li>
+<li><strong><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a></strong>：把视角从人声扩展到完整听觉世界。读完后，你能读懂音频 DiT 调制机理、长曲节拍防漂移、原生音视频同步生成，以及按文字或画面提示分离任意音轨的思路。</li>
+</ul>
+<h3 id="h3-全双工-训练与生产工程篇-第-9-13-章-含第-10a-章">全双工、训练与生产工程篇（第 9 ～ 13 章，含第 10a 章）</h3>
+<ul>
+<li><strong><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a></strong>：揭秘语音助手如何做到“边听边说、礼貌不抢话、一喊就停”。读完后，你能设计五态全双工对话机，用语义端点替代呆板静音计时，并区分附和词与真实插话。</li>
+<li><strong><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a></strong>：把模型真正搬上电话网和浏览器。读完后，你能对比 WebRTC 与 WebSocket 抗丢包表现、实现按已播毫秒回滚历史、排查蓝牙窄带音质暴跌，并算清每分钟 API 与自建显卡盈亏线。</li>
+<li><strong><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a></strong>：回答“高质量音频语料从哪来、怎么混配才不遗忘文本能力”。读完后，你能搭建多阶段音频清洗去重漏斗，设计文本回放比例与多模态预训练课程。</li>
+<li><strong><a href="11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a></strong>：讲透音频后训练的独特陷阱。读完后，你能处理无填充打包防串音、化解 GRPO 组内全同导致的零方差坍塌、平衡 DiffRO 温度，并用韵律护栏堵住单盯字错率的 reward hacking。</li>
+<li><strong><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a></strong>：把几十亿参数塞进有限显存并跑出高并发。读完后，你能画清 Prefill 与 Decode 阶段的 Roofline 瓶颈，应用阶段解耦与 2 步流匹配蒸馏，并按三子系统异构量化守住声码器音质。</li>
+<li><strong><a href="13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a></strong>：帮你练就识别水分榜单与法律雷区的火眼金睛。读完后，你能执行四条评测红线，在同口径前沿矩阵上做多目标权衡，并按四层许可审计做出稳妥的商业选型。</li>
+</ul>
+<h3 id="h3-五大前沿专题与附录工具箱-第-14-18-章-附录-a-b-c">五大前沿专题与附录工具箱（第 14 ～ 18 章、附录 A/B/C）</h3>
+<ul>
+<li><strong><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 空间音频、麦克风阵列前端衔接与生成式语音增强</a></strong>：回答“前端降噪为何反而让识别率变差”。读完后，你能用观测回混兼顾听感与识别，理解一阶全景声（FOA）三维方位与单声道坍缩，并看清助听器 5 ms 梳状滤波红线。</li>
+<li><strong><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章 · 无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></strong>：探索离散量化之外的下一代路线。读完后，你能明白为何连续自回归需要噪声注入稳态，以及离散掩码扩散与块扩散如何兼顾并行编辑与流式输出。</li>
+<li><strong><a href="16_safety-watermarking-privacy.html">第 16 章 · 安全越狱、局部伪造定位、神经水印与合规治理</a></strong>：守护语音 AI 的安全底线。读完后，你能辨识声学越狱与局部拼接伪造，理解波形水印为何会被编解码洗白而潜空间水印能存活，并对照全球音频合规要点。</li>
+<li><strong><a href="17_embodied-av-avatars-gui-agents.html">第 17 章 · 实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></strong>：把声音接入画面、屏幕操控与物理机器人。读完后，你能掌握唇形同步容差窗口、长时音画时钟漂移校准，以及机械臂接触听觉与 50 ms 语音急停安全环。</li>
+<li><strong><a href="18_multilingual-clinical-bioacoustics.html">第 18 章 · 声调与多语、临床病理、神经语音及生物工业声学</a></strong>：打破“洁净成人英语”的温室假设。读完后，你能攻克汉语四声与语码转换退化（§18.1），避免默认 VAD 误切口吃停顿，并认识脑机无声语音、鸟鸣混叠与工业轴承异响诊断。</li>
+<li><strong><a href="19_appendix-symbols-math.html">附录 A · 全局符号、张量轴序、双语词典与数值陷阱</a></strong>：常备案头词典。遇到陌生记号、跨开源仓张量维度转置或归一化公式打架时，直接翻表对照。</li>
+<li><strong><a href="20_appendix-guide.html">附录 B · 领域地图、六级排障树与综合实战规格</a></strong>：线上值班救火手册。出现首响飙升、回声自打断、金属电流声或识别掉点时，按六级排障树逐层定位根因。</li>
+<li><strong><a href="21_appendix-advanced-math.html">附录 C · 关卡 3 高阶数学工具箱</a></strong>：独立存放音频强化学习、离散扩散、对比学习与空间声学等高阶证明，读到对应前沿章节时再按需直查。</li>
+</ul>
+<hr />
+<h2 id="sec-5">5. 全书 158 张插图视觉导航地图</h2>
+<p>全书共配有 <strong>158 张中英双语编号图</strong>，其中 <code>图 0</code>～<code>图 87</code>（含 <code>57b / 80b / 82b</code>）共 91 张纯 NumPy 定量仿真与实测曲线图，<code>图 88</code>～<code>图 154</code> 共 67 张架构与机理概念图。</p>
+<p><strong>初学者三句读图心法</strong>：① 读<strong>架构与机理图</strong>时，先找输入和输出，顺着箭头看数据尺寸怎样一步步缩小；② 读<strong>定量曲线图</strong>时，先扫横纵轴单位、是否采用对数刻度以及红色红线/阈值位置；③ 读<strong>对比图</strong>时，先找拐点、交叉点和失效边界，再回正文看公式推导。</p>
+<h3 id="h3-导读-第-0-章与第-1-章-19-张">导读、第 0 章与第 1 章（19 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（所在文档 / 图号范围（数量））"><table>
+<thead>
+<tr>
+<th scope="col">所在文档</th>
+<th scope="col">图号范围（数量）</th>
+<th scope="col">视觉主题与读图抓手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导读 <code>00_overview.md</code></td>
+<td><a class="fig-ref" href="#fig-0">图 0</a>、<a class="fig-ref" href="#fig-143">图 143</a>（2 张）</td>
+<td>速率鸿沟（对数轴）、RVQ 码率曲线、全双工延迟对比与四轨地铁图</td>
+</tr>
+<tr>
+<td>第 0 章 <code>00_math-foundations.md</code></td>
+<td>图 1～5、图 88～92、图 144～145（12 张）</td>
+<td>关卡路线、混叠与 PCM、STFT 测不准、COLA/梅尔、因果左填充、感受野、GQA、RoPE、RVQ/FSQ、CTC 折叠与流匹配</td>
+</tr>
+<tr>
+<td>第 1 章 <code>01_problem-definition.md</code></td>
+<td>图 6～8、图 93～94（5 张）</td>
+<td>五类模型边界、速率阶梯与双曲线延迟、上下文与二次算力爆炸、六大范式真实拓扑与两类语音税</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-第-2-4-章-前端-编解码与多流主干-27-张">第 2～4 章：前端、编解码与多流主干（27 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（所在文档 / 图号范围（数量））"><table>
+<thead>
+<tr>
+<th scope="col">所在文档</th>
+<th scope="col">图号范围（数量）</th>
+<th scope="col">视觉主题与读图抓手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 2 章 <code>02_acoustic-frontends-ssl.md</code></td>
+<td>图 9～13、图 95～97（8 张）</td>
+<td>波形到 LLM 压缩链、HTK/Slaney 梅尔、SSL 感受野与层纯度、五类投影适配器压缩对比</td>
+</tr>
+<tr>
+<td>第 3 章 <code>03_neural-codecs-tokenizers.md</code></td>
+<td>图 14～19、图 98～100（9 张）</td>
+<td>STE 梯度、码本坍塌 vs FSQ、RVQ 能量衰减、Mimi Split-RVQ、帕累托前沿与 OLA/声码延迟</td>
+</tr>
+<tr>
+<td>第 4 章 <code>04_multistream-omni-architectures.md</code></td>
+<td>图 20～24、图 101～103、图 146、图 152（10 张）</td>
+<td>多流排布步数、单流交错序列、Thinker–Talker、3D TMRoPE、双流 KV 与混合 DeltaNet 显存预算</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-第-5-8-章-核心听觉与发声任务-33-张">第 5～8 章：核心听觉与发声任务（33 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（所在文档 / 图号范围（数量））"><table>
+<thead>
+<tr>
+<th scope="col">所在文档</th>
+<th scope="col">图号范围（数量）</th>
+<th scope="col">视觉主题与读图抓手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 5 章 <code>05_asr-translation-speaker.md</code></td>
+<td>图 25～29、图 104～106（8 张）</td>
+<td>CTC vs AED、LLM-ASR 管线、RNN-T 流式格点与 LCP 稳态、Wait-k 同传与多人日志 PIT/SOT</td>
+</tr>
+<tr>
+<td>第 6 章 <code>06_tts-speech-generation.md</code></td>
+<td>图 30～34、图 107～109、图 147（9 张）</td>
+<td>AR 熵坍缩、掩码 OT-CFM 与 Sway 采样、CFG 共振峰过冲、Seed-TTS 前沿、前处理卫生与对话韵律</td>
+</tr>
+<tr>
+<td>第 7 章 <code>07_audio-understanding-reasoning.md</code></td>
+<td>图 35～39、图 110～112（8 张）</td>
+<td>CLAP 相似度矩阵、音频问答流、情感混淆矩阵、思维链倒置扩展、探针与 AudioSAE 干预</td>
+</tr>
+<tr>
+<td>第 8 章 <code>08_music-sfx-av-generation.md</code></td>
+<td>图 40～44、图 113～115（8 张）</td>
+<td>AdaLN-Zero DiT、直线流 vs 弯曲扩散、双 CFG 前沿、长曲漂移、音画同步与双轨提示分离</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-第-9-13-章-全双工-数据-rl-与生产工程-43-张">第 9～13 章：全双工、数据、RL 与生产工程（43 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（所在文档 / 图号范围（数量））"><table>
+<thead>
+<tr>
+<th scope="col">所在文档</th>
+<th scope="col">图号范围（数量）</th>
+<th scope="col">视觉主题与读图抓手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 9 章 <code>09_full-duplex-dialogue.md</code></td>
+<td>图 45～49、图 116～118、图 150（9 张）</td>
+<td>人类 200 ms 间隔、L0～L3、五态状态机、回声消除环与 VAP 热力图、回馈词与 TDM</td>
+</tr>
+<tr>
+<td>第 10 章 <code>10_voice-agent-engineering.md</code></td>
+<td>图 50～53、图 119～121、图 149（8 张）</td>
+<td>双脑代际围栏、V2V 延迟瀑布、WebRTC UDP vs TCP 队头阻塞、丢包 PLC、回滚与成本曲线</td>
+</tr>
+<tr>
+<td>第 10a 章 <code>10a_data-engineering...md</code></td>
+<td>图 54～55、图 122、图 148（4 张）</td>
+<td>野生音频清洗漏斗、五阶段课程、防串音块对角打包掩码与防遗忘文本回放动力学</td>
+</tr>
+<tr>
+<td>第 11 章 <code>11_sft-preference-and-audio-rl.md</code></td>
+<td>图 56～58、图 57b、图 123～124、图 151（7 张）</td>
+<td>音频 RL 谱系、GRPO vs GSPO 路由稳态、DiffRO 跳过声码器直传与 DuplexPO 关键窗口</td>
+</tr>
+<tr>
+<td>第 12 章 <code>12_streaming-serving-edge.md</code></td>
+<td>图 59～64、图 125～127（9 张）</td>
+<td>Roofline 瓶颈、解耦 Serving 与 SM 切分、三子系统异构量化、少步蒸馏、剪枝与端侧滑动 KV</td>
+</tr>
+<tr>
+<td>第 13 章 <code>13_evaluation-benchmarks...md</code></td>
+<td>图 65～68、图 128～129（6 张）</td>
+<td>四条评测红线、文本归一化偏差、代理指标反转、跨任务前沿、四层许可风险与选型决策树</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-第-14-18-章与附录-a-b-c-36-张">第 14～18 章与附录 A/B/C（36 张）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（所在文档 / 图号范围（数量））"><table>
+<thead>
+<tr>
+<th scope="col">所在文档</th>
+<th scope="col">图号范围（数量）</th>
+<th scope="col">视觉主题与读图抓手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 14 章 <code>14_spatial-array...md</code></td>
+<td>图 69～71、图 130～131、图 153（6 张）</td>
+<td>阵列到 Omni 衔接、双耳 ITD/ILD 与前后混淆锥、降噪回混、FOA 空间坍缩与 5 ms 助听器墙</td>
+</tr>
+<tr>
+<td>第 15 章 <code>15_continuous-and-diffusion...md</code></td>
+<td>图 72～74、图 132～133（5 张）</td>
+<td>连续潜空间架构、噪声注入稳态窗、掩码离散扩散步数曲线、VRPO 方差缩减与块扩散延迟</td>
+</tr>
+<tr>
+<td>第 16 章 <code>16_safety-watermarking...md</code></td>
+<td>图 75～77、图 134～135、图 154（6 张）</td>
+<td>四类声学攻防栈、心理声学掩蔽与 min-tDCF、语音越狱、局部伪造定位与潜空间水印存活率</td>
+</tr>
+<tr>
+<td>第 17 章 <code>17_embodied-av-avatars...md</code></td>
+<td>图 78～79、图 136～137（4 张）</td>
+<td>多时钟音画锁相、口型同步不对称容差窗、Voice-to-GUI 双通道与具身接触声学急停环</td>
+</tr>
+<tr>
+<td>第 18 章 <code>18_multilingual-clinical...md</code></td>
+<td>图 80～82、图 80b、图 82b、图 138～139（7 张）</td>
+<td>打破温室假设、普通话四声坍塌、语码转换 BPE 碎裂、临床口吃与鸟鸣/工业轴承域偏移</td>
+</tr>
+<tr>
+<td>附录 A / B / C（3 篇）</td>
+<td>图 83～87、图 140～142（8 张）</td>
+<td>张量轴序桥接与 15 陷阱（A）、六级排障拓扑与延迟预算（B）、RL/排队论/海森与关卡 3 总图（C）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-6">6. 贯穿全书的十条核心概念主线</h2>
+<p>25 篇文档看似庞大，其实围绕十条反复出现的核心主线展开。阅读任何一章时，都可以顺手把它挂回这十条主线之一：</p>
+<ol>
+<li><strong>三阶速率压缩主线</strong>：原始波形（16～48 kHz）→ 梅尔谱（100 Hz）→ 编码器/编解码器（50～12.5 Hz）→ 自然文本语义（~4 tok/s）。第 1 章量化鸿沟，第 2～3 章动手压缩，第 12 章用动态剪枝再削长音频计算量。</li>
+<li><strong>因果约束与流式延迟主线</strong>：只要想“边说边播”，就不能偷看未来帧。这条线从第 0 章因果卷积、第 3 章 Hann OLA 与因果声码器，一路穿到第 5 章流式字幕、第 9 章全双工与第 14 章 5 ms 助听器延迟红线。</li>
+<li><strong>模态鸿沟与“语音税”防遗忘主线</strong>：直接把语音灌进纯文本大模型，推理智力往往大幅下滑。第 1 章定义语音税，第 4 章用 Thinker–Talker 双系统隔离，第 10a～11 章用文本回放与关键窗口掩码守住语言智力。</li>
+<li><strong>量化误差与失真权衡主线</strong>：从第 0 章 PCM 位深，到第 3 章 RVQ/FSQ 码本深度与第 18 章声调基频坍塌，再到第 12 章三子系统异构量化保护声码器末层，核心都在回答“省下的比特到底牺牲了哪部分听感”。</li>
+<li><strong>多模态时空对齐主线</strong>：不同模态帧率各异时怎么放进同一条序列？第 4 章对比展平、并行、Delay Pattern、RQ-Transformer 与 3D TMRoPE，第 8 章与第 17 章进一步延伸至音画同步与多时钟锁相。</li>
+<li><strong>生成范式演化主线</strong>：语音与音频生成沿着“离散自回归 → OT-CFM 直线流匹配 → 少步蒸馏 → 无 Tokenizer 连续与离散扩散”持续演进，贯穿第 6、8、12、15 章。</li>
+<li><strong>全双工时序与状态回滚主线</strong>：让 AI 像人一样聊天，需要“前端 AEC 压回声 → 语义端点判断说完没有 → DUAL 态放行附和词 → 真实插话 150 ms 收声并按已播毫秒裁剪历史”四环紧扣（第 9～10 章）。</li>
+<li><strong>数据治理与奖励对齐主线</strong>：模型上限先由数据纯度决定（第 10a 章清洗去重），再靠后训练对齐补齐表达力与克制感（第 11 章化解 GRPO 零方差坍塌、DiffRO 温度震荡与单 WER reward hacking）。</li>
+<li><strong>评测红线与工程经济主线</strong>：任何漂亮分数都要先过四条评测红线与四层许可审查（第 13 章），再代入每分钟通话成本、GPU 显存带宽与盈亏平衡公式检验能否真正上线（第 10、12 章）。</li>
+<li><strong>物理世界与长尾人群边界主线</strong>：真实语音不在安静录音棚里。第 14、16、17、18 章把模型拉回混响房间、对抗伪造、物理机器人、中文四声、口吃病理与自然界声景，补全真实落地的最后一公里。</li>
+</ol>
+<hr />
+<h2 id="sec-7">7. 动手复现与全书 18 章 112 段试听音频地图</h2>
+<p>先按<a href="00a_quickstart.html">入门前哨</a>配好 <code>.venv</code> 虚拟环境，在仓库根目录执行下面三条命令即可核验本地纯 NumPy 实验台；Windows PowerShell 中将 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code> 即可：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m unittest discover -s tests -v
+</code></pre>
+<p>全部 339 道零 GPU 练习的入口与运行命令见<a href="../codes/chapters/README.md">代码目录说明</a>与 <a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a>。</p>
+<p><a id="audio-assets"></a></p>
+<h3 id="h3-全书-18-章-112-段试听音频地图-按可听见的失效现象分类">全书 18 章 112 段试听音频地图（按可听见的失效现象分类）</h3>
+<blockquote>
+<p><strong>试听安全提示</strong>：打开任意 <code>.wav</code> 文件前请先调低设备音量——纯音、爆音、高 CFG 削波、INT4 蜂鸣与工业异响的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 14 章）建议佩戴耳机听辨。</p>
+</blockquote>
+<p>课程首页 <a href="https://nanless.github.io/omni-language-model-tutorial/site/#course-cases">反例展区</a> 精选了 <strong>4 组 A/B 试听（8 段 WAV）</strong> 供零门槛快速入门；下表把全书 <strong>18 个章节共 112 段确定性对照音频</strong> 按“你能听见什么声音问题”完整归类，点击清单即可查看每段时长与听音要点：</p>
+<h4 id="sec-1-2">1. 采样、压缩、编解码与多流错位（4 章 · 20 段）</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（章节 / 段数）"><table>
+<thead>
+<tr>
+<th scope="col">章节</th>
+<th scope="col" style="text-align: right;">段数</th>
+<th scope="col">你能听见的典型现象</th>
+<th scope="col">对应正文与清单</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 0 章</td>
+<td style="text-align: right;">4</td>
+<td>高频扫频折叠变低频（混叠）与 4-bit 沙哑量化颗粒声</td>
+<td><a href="00_math-foundations.html">第 0 章</a> · <a href="../codes/chapters/ch00/audio/MANIFEST.json"><code>ch00 清单</code></a></td>
+</tr>
+<tr>
+<td>第 2 章</td>
+<td style="text-align: right;">6</td>
+<td>8 带粗梅尔发闷、12.5 Hz 过粗降采样抹糊爆破音</td>
+<td><a href="02_acoustic-frontends-ssl.html">第 2 章</a> · <a href="../codes/chapters/ch02/audio/MANIFEST.json"><code>ch02 清单</code></a></td>
+</tr>
+<tr>
+<td>第 3 章</td>
+<td style="text-align: right;">8</td>
+<td>RVQ/FSQ 深度对比；160 ms 硬切“咔哒”爆音 vs. Hann OLA 平滑</td>
+<td><a href="03_neural-codecs-tokenizers.html">第 3 章</a> · <a href="../codes/chapters/ch03/audio/MANIFEST.json"><code>ch03 清单</code></a></td>
+</tr>
+<tr>
+<td>第 4 章</td>
+<td style="text-align: right;">2</td>
+<td>多码本对齐发声 vs. 缺 1 帧（80 ms）错位导致的重影发糊</td>
+<td><a href="04_multistream-omni-architectures.html">第 4 章</a> · <a href="../codes/chapters/ch04/audio/MANIFEST.json"><code>ch04 清单</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-2-2">2. 识别、生成、推理与音视频同步（4 章 · 24 段）</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（章节 / 段数）"><table>
+<thead>
+<tr>
+<th scope="col">章节</th>
+<th scope="col" style="text-align: right;">段数</th>
+<th scope="col">你能听见的典型现象</th>
+<th scope="col">对应正文与清单</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 5 章</td>
+<td style="text-align: right;">6</td>
+<td>5 dB 噪声、双人重叠抢话与诱发幻觉的长段静音</td>
+<td><a href="05_asr-translation-speaker.html">第 5 章</a> · <a href="../codes/chapters/ch05/audio/MANIFEST.json"><code>ch05 清单</code></a></td>
+</tr>
+<tr>
+<td>第 6 章</td>
+<td style="text-align: right;">6</td>
+<td>CFG 过高金属削波破音（注意降音量）与喜怒平静三类韵律</td>
+<td><a href="06_tts-speech-generation.html">第 6 章</a> · <a href="../codes/chapters/ch06/audio/MANIFEST.json"><code>ch06 清单</code></a></td>
+</tr>
+<tr>
+<td>第 7 章</td>
+<td style="text-align: right;">6</td>
+<td>警报/雨声混合场景、前后时序翻转与犹豫/兴奋情绪线索</td>
+<td><a href="07_audio-understanding-reasoning.html">第 7 章</a> · <a href="../codes/chapters/ch07/audio/MANIFEST.json"><code>ch07 清单</code></a></td>
+</tr>
+<tr>
+<td>第 8 章</td>
+<td style="text-align: right;">6</td>
+<td>和弦与打击乐混合音轨盲分离，以及音画同步对比</td>
+<td><a href="08_music-sfx-av-generation.html">第 8 章</a> · <a href="../codes/chapters/ch08/audio/MANIFEST.json"><code>ch08 清单</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-3-2">3. 全双工对话、弱网通话、数据清洗、RL 与端侧量化（5 章 · 32 段）</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（章节 / 段数）"><table>
+<thead>
+<tr>
+<th scope="col">章节</th>
+<th scope="col" style="text-align: right;">段数</th>
+<th scope="col">你能听见的典型现象</th>
+<th scope="col">对应正文与清单</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 9 章</td>
+<td style="text-align: right;">10</td>
+<td>立体声全双工：1.2 s 冷场、犹豫误切、回馈词保流/误停与回声自打断</td>
+<td><a href="09_full-duplex-dialogue.html">第 9 章</a> · <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>ch09 清单</code></a></td>
+</tr>
+<tr>
+<td>第 10 章</td>
+<td style="text-align: right;">6</td>
+<td>蓝牙 HFP / 电话窄带擦音消失、5% 丢包爆音修复与回声泄漏</td>
+<td><a href="10_voice-agent-engineering.html">第 10 章</a> · <a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>ch10 清单</code></a></td>
+</tr>
+<tr>
+<td>第 10a 章</td>
+<td style="text-align: right;">4</td>
+<td>野生杂音削波 vs. Emilia 清洗对比；8 代合成数据递归塌缩成单调平声</td>
+<td><a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a> · <a href="../codes/chapters/ch10a/audio/MANIFEST.json"><code>ch10a 清单</code></a></td>
+</tr>
+<tr>
+<td>第 11 章</td>
+<td style="text-align: right;">4</td>
+<td>单 WER reward hacking 机械腔 vs. 韵律守卫；GRPO 路由抖动 vs. GSPO 平稳</td>
+<td><a href="11_sft-preference-and-audio-rl.html">第 11 章</a> · <a href="../codes/chapters/ch11/audio/MANIFEST.json"><code>ch11 清单</code></a></td>
+</tr>
+<tr>
+<td>第 12 章</td>
+<td style="text-align: right;">8</td>
+<td>声码器 INT4 金属电流蜂鸣、W4A4 擦音发糊与 2 步扩散坍缩</td>
+<td><a href="12_streaming-serving-edge.html">第 12 章</a> · <a href="../codes/chapters/ch12/audio/MANIFEST.json"><code>ch12 清单</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-4-2">4. 前沿专题：空间声场、扩散、安全、具身与垂直声学（5 章 · 36 段）</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（章节 / 段数）"><table>
+<thead>
+<tr>
+<th scope="col">章节</th>
+<th scope="col" style="text-align: right;">段数</th>
+<th scope="col">你能听见的典型现象</th>
+<th scope="col">对应正文与清单</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 14 章</td>
+<td style="text-align: right;">8</td>
+<td>过度降噪“水下冒泡”音乐噪声、双耳左右声像与单声道坍缩、助听器空罐梳状回声</td>
+<td><a href="14_spatial-array-enhancement-bridge.html">第 14 章</a> · <a href="../codes/chapters/ch14/audio/MANIFEST.json"><code>ch14 清单</code></a></td>
+</tr>
+<tr>
+<td>第 15 章</td>
+<td style="text-align: right;">6</td>
+<td>连续自回归无稳态后半段撕裂漂移 vs. 稳态，以及离散扩散少步伪影</td>
+<td><a href="15_continuous-and-diffusion-audio-lm.html">第 15 章</a> · <a href="../codes/chapters/ch15/audio/MANIFEST.json"><code>ch15 清单</code></a></td>
+</tr>
+<tr>
+<td>第 16 章</td>
+<td style="text-align: right;">8</td>
+<td>局部拼接伪造、高频对抗扰动、环境提示注入与不可察觉水印</td>
+<td><a href="16_safety-watermarking-privacy.html">第 16 章</a> · <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>ch16 清单</code></a></td>
+</tr>
+<tr>
+<td>第 17 章</td>
+<td style="text-align: right;">4</td>
+<td>视觉节拍驱动的唇形滞后 120 ms、机械臂接触滑移与车间语音急停</td>
+<td><a href="17_embodied-av-avatars-gui-agents.html">第 17 章</a> · <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>ch17 清单</code></a></td>
+</tr>
+<tr>
+<td>第 18 章</td>
+<td style="text-align: right;">10</td>
+<td>普通话四声拉平坍塌、口吃阻塞、呼吸音、高频鸟鸣混叠与轴承故障异响</td>
+<td><a href="18_multilingual-clinical-bioacoustics.html">第 18 章</a> · <a href="../codes/chapters/ch18/audio/MANIFEST.json"><code>ch18 清单</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-8">8. 初学者高频常见问题（FAQ）</h2>
+<p><strong>零 GPU、只有普通笔记本电脑能不能学完整本书？</strong></p>
+<p>完全可以。全部 25 篇主文档、6 个免安装浏览器实验室、112 段试听音频、36 个纯 NumPy 内核与 339 道可运行练习都可以在普通 CPU 笔记本上秒级跑通。只有想亲手微调几十亿参数大模型或部署高并发服务时，才需要参照 <a href="research/index.html">HB-01～HB-07 源码手册</a> 租用云端 GPU。</p>
+<p><strong>数学或信号处理基础薄弱，从哪一节开始最稳妥？</strong></p>
+<p>不要一上来硬啃第 0 章全篇。先用浏览器听首页 4 组反例、跑通<a href="00a_quickstart.html">入门前哨</a>，再只读<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A（§0.1）</a>就直接进入<a href="01_problem-definition.html">第 1 章</a>；准备学第 2 章时再读关卡 1B，准备学第 3 章时再读关卡 2a。每一关都配了小数字手算例，首遍直接跳过<a href="21_appendix-advanced-math.html">附录 C</a>即可。</p>
+<p><strong>我只关注工程选型或 Voice Agent 落地，只看哪几章最划算？</strong></p>
+<p>直接走 <strong>Track A（周末全景速览）</strong>：先看<a href="00a_quickstart.html">入门前哨</a>与<a href="01_problem-definition.html">第 1 章</a>，再精读<a href="09_full-duplex-dialogue.html">第 9～10 章</a>（全双工交互、WebRTC 传输与成本）、<a href="12_streaming-serving-edge.html#sec-12-2">第 12 章 §12.2–§12.3</a>（解耦部署与量化红线）和<a href="13_evaluation-benchmarks-selection.html">第 13 章</a>（评测与选型树），线上排错随时翻<a href="20_appendix-guide.html#sec-20-3">附录 B §20.3</a>。</p>
+<p><strong>中文版和英文版怎么配合使用最高效？</strong></p>
+<p>每篇文档顶部都有一键中英切换栏，全书 25 篇主文档、8 篇手册、158 张图与 6 个实验室保持逐节、逐公式、逐题编号同步。日常精读概念和推导建议看中文版，遇到需要写论文、读上游英文源码或查专业缩写时，切到英文版或查阅<a href="19_appendix-symbols-math.html">附录 A 双语词典</a>即可精准对应。</p>
+<p><strong>不同论文里的 WER、MOS、UTMOS 分数能直接比高低吗？</strong></p>
+<p>不能直接排高低。文本归一化规则不同（如是否保留标点或拆数字）就能让同一模型的字错率差出数个百分点；打分听众面板不同也会造成 MOS 整体漂移；客观代理分数更存在天花板压缩。横向对比前，务必按<a href="13_evaluation-benchmarks-selection.html">第 13 章四条评测红线</a>对齐测试集、归一化器与同口径预算。</p>
+<p><strong>图片看不到或公式没有正常渲染怎么办？</strong></p>
+<p>请保持仓库原有目录结构在本地打开，避免把单个 Markdown 文件单独复制到其他路径导致相对图片路径失效。离线阅读推荐直接用浏览器打开本地静态课程站 <a href="../site/index.html"><code>site/index.html</code></a> 或阅读合订本 PDF <a href="../dist/omni-lm-tutorial.pdf"><code>dist/omni-lm-tutorial.pdf</code></a>，两者均内置离线矢量公式（SVG）排版，无需联网即可清晰显示所有公式与图表。</p>
+<hr />
+<h2 id="sec-9">9. 第一周动手起手清单</h2>
+<ul>
+<li>[ ] <strong>第 1 天</strong>：调低音量，在课程首页听完 4 组 A/B 失效对照，并打开 Lab 1 与 Lab 4 亲手触发“普通话四声坍塌”和“咖啡馆误打断”。</li>
+<li>[ ] <strong>第 2 天</strong>：跟着<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a> 5 分钟配好 <code>.venv</code>，运行 <code>first_omni_lab.py --save-wav</code>，亲耳听见自己用 NumPy 合成的四元音波形。</li>
+<li>[ ] <strong>第 3 天</strong>：动手完成入门前哨的 4 个“改一行代码验证规律”小实验，并在第 3 节中为自己选定 <strong>Track A / B / C / D</strong> 之一。</li>
+<li>[ ] <strong>第 4 天</strong>：按顺序读完<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A（§0.1）</a>，跑通 <code>.venv/bin/python -m codes.chapters.ch00.chapter00_exercises</code> 核对输出。</li>
+<li>[ ] <strong>第 5 天</strong>：通读<a href="01_problem-definition.html">第 1 章</a>，用自己的话讲清楚“6,000 倍速率鸿沟”、“六大范式区别”以及“什么是语音税”。</li>
+<li>[ ] <strong>第 6 天</strong>：若走 Track A，直接跳读第 9～10 章与第 13 章；若走 Track B/C，推进到<a href="00_math-foundations.html#sec-0-2">第 0 章关卡 1B（§0.2）</a>与<a href="02_acoustic-frontends-ssl.html">第 2 章</a>。</li>
+<li>[ ] <strong>第 7 天</strong>：把<a href="19_appendix-symbols-math.html">附录 A（符号表）</a>与<a href="20_appendix-guide.html">附录 B（排障树）</a>加入浏览器书签，随时边读边查，开启系统学习。</li>
+</ul>
+<hr />
+<blockquote>
+<p>📄 本篇信息：配图 2 张（<a class="fig-ref" href="#fig-0">图 0</a>、<a class="fig-ref" href="#fig-143">图 143</a>） ｜ 下一篇：<a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手</a> ｜ <a href="00_math-foundations.html">第 0 章：数学、信号与深度学习预备</a> ｜ <a href="21_appendix-advanced-math.html">附录 C：高阶数学工具箱</a></p>
+</blockquote>
     </div>
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -1851,7 +2503,9 @@ window.MathJax = {
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1992,7 +2646,7 @@ window.MathJax = {
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -2004,7 +2658,7 @@ window.MathJax = {
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -2023,7 +2677,7 @@ window.MathJax = {
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -2034,6 +2688,139 @@ window.MathJax = {
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -2055,6 +2842,7 @@ window.MathJax = {
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -2066,24 +2854,52 @@ window.MathJax = {
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -2093,6 +2909,7 @@ window.MathJax = {
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -2100,21 +2917,25 @@ window.MathJax = {
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -2143,7 +2964,7 @@ window.MathJax = {
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -2191,17 +3012,43 @@ window.MathJax = {
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -2234,13 +3081,28 @@ window.MathJax = {
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -2446,6 +3308,10 @@ window.MathJax = {
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }
@@ -2502,8 +3368,11 @@ window.MathJax = {
           // Literal percent signs remain valid in fragment identifiers.
         }
         const base = rawHref.split("#", 1)[0];
+        const canonicalRe = /^(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
         const section = anchor ? document.getElementById(anchor) : null;
-        const keep = section && (section.closest(".course") || sharedAnchors.has(anchor));
+        const keep =
+          (anchor && canonicalRe.test(anchor)) ||
+          (section && (section.closest(".course") || sharedAnchors.has(anchor)));
         peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
       }
       keepCoursePosition();

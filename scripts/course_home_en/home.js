@@ -20,8 +20,11 @@
           // Literal percent signs remain valid in fragment identifiers.
         }
         const base = rawHref.split("#", 1)[0];
+        const canonicalRe = /^(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
         const section = anchor ? document.getElementById(anchor) : null;
-        const keep = section && (section.closest(".course") || sharedAnchors.has(anchor));
+        const keep =
+          (anchor && canonicalRe.test(anchor)) ||
+          (section && (section.closest(".course") || sharedAnchors.has(anchor)));
         peer.setAttribute("href", keep ? `${base}#${encodeURIComponent(anchor)}` : base);
       }
       keepCoursePosition();

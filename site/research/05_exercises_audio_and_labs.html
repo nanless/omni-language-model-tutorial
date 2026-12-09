@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
-<title>手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<title>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -324,7 +458,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -342,48 +476,109 @@ window.MathJax = {
   <main class="main" id="main-content" tabindex="-1">
     
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span>
       <span class="lang-pill">
         <a href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
       </span>
     </nav>
     <div class="content">
-      <h1>手册 05 · 331 道零 GPU 练习、音频套组与 6 个浏览器实验室指南（HB-05）</h1>
+      <h1>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南（HB-05）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册是全书 <strong>25 篇双语主章节</strong>（含新增核心章 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>）与 <strong>8 篇 Layer-2 工程手册</strong>（<code>HB-00</code>～<code>HB-07</code>）对应 Layer-1 零 GPU 教学资产的总台账与验收指南，涵盖 <strong>35 个纯 NumPy 核心模块</strong>、<strong>331 道稳定编号练习（<code>E00</code>～<code>E20</code>）</strong>、<strong>261+ 项单元测试</strong>、<strong>2 × 143 张双语插图与 88 份分图数值报告</strong>、附录 C 关卡 3 验证器、<strong>102 段确定性合成 WAV 与 <code>--check</code> 只读契约</strong>、<strong>16 段 CC0 / CC-BY-4.0 真实语音短锚点规范</strong>，以及 <strong>6 个免安装离线浏览器实验室</strong>；完成零 GPU 实操后可直接衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端生产实战</a>。</p>
-<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部路径、练习编号与音频清单均直接核验自本仓库当前代码树。</p>
+<p><strong>手册定位</strong>：本手册是全书 <strong>25 篇双语主章节</strong>（含独立代码与音频套件的 <a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章</a>）与 <strong>8 篇 Layer-2 工程手册</strong>（<code>HB-00</code>～<code>HB-07</code>）对应 Layer-1 零 GPU 教学资产的实操指南与验收总账，涵盖 <strong>36 个纯 NumPy 核心模块</strong>、<strong>339 道稳定编号练习</strong>（<code>E00-01</code>～<code>E20-12</code> 含 <code>E10a-01</code>～<code>E10a-08</code>）、<strong>330+ 项单元测试</strong>、<strong>2 × 158 张双语插图</strong>（91 份量化图 JSON 报告 + 67 张概念图）、附录 C 关卡 3 验证器、<strong>18 章 112 段确定性 WAV 与 <code>--guide</code>/<code>--check</code> 契约</strong>、<strong>16 段 CC0 / CC-BY-4.0 真实短语音锚点规范</strong>，以及 <strong>6 个升级版免安装离线浏览器实验室</strong>；完成零 GPU 实操后可直接衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端生产实战</a>。</p>
+<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. 零 GPU 主环境与全量快速核验命令（<code>[A-一手源码核验]</code>）</h2>
-<p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <code>requirements.txt</code> 锁定的 6 个基础包，即可离线复现全书 25 章与 8 篇手册对应的 331 道编号练习、261+ 项单元测试、143 张双语插图（88 份分图数值报告）、102 段确定性 WAV（15 套只读校验）及 6 个浏览器实验室。</p>
-<pre><code class="language-bash"># 在仓库根目录创建并激活零 GPU 主环境
-python3 -m venv .venv
-source .venv/bin/activate
+<h2 id="sec-1">1. 学习者起步：统一 CLI 速查卡与 30 分钟实操路线（<code>[A-一手源码核验]</code>）</h2>
+<p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <a href="../../requirements.txt"><code>requirements.txt</code></a> 锁定的基础包，即可离线运行全部 <strong>339 道练习</strong>、盲听 <strong>112 段受控 WAV</strong>，并在浏览器中双击体验 <strong>6 个互动实验室</strong>。</p>
+<h3 id="sec-1-1">1.1 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）</h3>
+<p>共享无外部依赖运行框架 <a href="../../codes/chapters/ch00/cli_runner.py"><code>codes/chapters/ch00/cli_runner.py</code></a> 已在全书全部 <strong>23/23</strong> 套零 GPU 实验入口（<code>ch00</code>–<code>ch18</code> 含 <code>ch10a</code> 与 <code>appendix_a</code>–<code>appendix_c</code>）完整实装统一命令行接口，彻底告别运行单章即刷屏满页原始字典的困扰：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（统一标志 / 参数写法与含义）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">统一标志</th>
+<th scope="col" style="text-align: left;">参数写法与含义</th>
+<th scope="col" style="text-align: left;">初学者典型用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--list</code></td>
+<td style="text-align: left;">仅列出本章练习表（不执行计算），含难度徽章、认识论标签与公式号</td>
+<td style="text-align: left;">动手前先看清本章有哪些 <code>[T1 热身]</code> 与 <code>[T2 推导]</code> 题</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>-e</code> / <code>--exercise</code></td>
+<td style="text-align: left;">按稳定编号单跑或逗号多选（不区分大小写，输错提示相近题号）</td>
+<td style="text-align: left;"><code>--exercise E10a-01</code> 或 <code>-e E10a-02,E10a-03</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--tier</code></td>
+<td style="text-align: left;">按难度分级筛选：<code>1</code>=<code>T1 热身</code>、<code>2</code>=<code>T2 推导</code>、<code>3</code>=<code>T3 实验</code>、<code>4</code>=<code>T4 系统</code></td>
+<td style="text-align: left;"><code>--tier 1</code> 先热身，或 <code>--tier 1,2</code> 连做热身与手算校验</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--trace</code></td>
+<td style="text-align: left;">开启分步教学追踪，逐行打印 <code>[Step 01]</code> 中间标量、物理单位与张量形状</td>
+<td style="text-align: left;">配合单题使用，把纸笔推导每一步和数值对齐</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--json</code></td>
+<td style="text-align: left;">输出确定性 NumPy 安全 JSON（适合脚本比对或课堂自动批改）</td>
+<td style="text-align: left;"><code>--exercise E10a-06 --json</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--lang</code></td>
+<td style="text-align: left;">终端输出语言切换：<code>zh</code>（默认中文）或 <code>en</code>（英文）</td>
+<td style="text-align: left;"><code>--list --lang en</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>-q</code> / <code>--quiet</code></td>
+<td style="text-align: left;">静默执行并返回结果字典，不向标准输出打印</td>
+<td style="text-align: left;">供单元测试或二次教学脚本静默调用</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash"># 0. 在仓库根目录创建并激活零 GPU 主环境
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 运行 15 分钟入门前哨演示与第 0 章数学练习
+# 1. 先跑 15 分钟入门前哨与第 0 章基础数学练习
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 
-# 2. 运行全书 261+ 项单元测试（覆盖 ch00-ch18、三篇附录与对抗门禁）
-.venv/bin/python -m unittest discover -s tests -v
+# 2. 统一 CLI 速查演示（以第 10a 章 8 道数据工程与预训练实验为例）
+.venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --list
+.venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --exercise E10a-01 --trace
+.venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --tier 1 --trace
+.venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --exercise E10a-03 --json
+.venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --list --lang en
 
-# 3. 执行音频、88 份分图数值报告、6 个浏览器实验室、文风与双语质量门禁
-.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
-.venv/bin/python scripts/portable_figure_report_checks.py
-node assets/readme/lab/export-labs.mjs --check
-.venv/bin/python scripts/style_lint.py --strict
-.venv/bin/python scripts/quality_check.py
-.venv/bin/python scripts/quality_check_en.py
-.venv/bin/python scripts/run_portable_ci.py
+# 3. 音频盲听三步导览模式（--guide）与零写入完整性校验（--check）
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
+.venv/bin/python -m codes.chapters.ch10a.examples.generate_ch10a_audio --guide
+.venv/bin/python -m codes.chapters.ch11.examples.generate_ch11_audio --guide
+.venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
-<p>单元测试遵循<strong>非循环验证原则</strong>：所有数值断言均来自纸笔闭式解析解（如 Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 <code>&lt; 1e-6</code>）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。</p>
+<blockquote>
+<p><strong>难度分级与认识论双徽章说明</strong>：<code>--list</code> 会为每道题标出两类标签，帮助初学者分清“可直接搬进生产的真算法”与“教学机理演示”。</p>
+<ul>
+<li><strong>难度四档（<code>--tier 1|2|3|4</code>）</strong>：<code>[T1 热身]</code> 建立直观量级、<code>[T2 推导]</code> 纸笔公式对拍、<code>[T3 实验]</code> 改参数观察退化、<code>[T4 系统]</code> 跨模块工程预算。</li>
+<li><strong>认识论三层</strong>：<code>[精确算法]</code> 可直接迁移至 PyTorch/C++ 生产代码；<code>[机理仿真]</code> 用小维度真实信号或矩阵复现物理效应；<code>[现象学模型]</code> 用解析响应曲线刻画论文趋势，仅用于建立直觉。</li>
+</ul>
+</blockquote>
+<h3 id="sec-1-2">1.2 只有 30 分钟？初学者三步听觉与实验起步路线</h3>
+<ol>
+<li><strong>第 0～10 分钟（免安装双实验室）</strong>：浏览器双击打开 <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 拖动 <code>Q=1→8</code> 并勾选“普通话四声反例”；再打开 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。</li>
+<li><strong>第 10～20 分钟（<code>--guide</code> 盲听四组新旧典型失效）</strong>：运行上方 <code>--guide</code> 命令，按提示依次盲听 <code>ch04</code> 多流错位 80 ms 幽灵双回声、<code>ch10a</code> 野外音频清洗与 Gen-8 递归塌缩、<code>ch11</code> 冻结 ASR 诱发的机器人慢速顿读，以及 <code>ch12</code> 声码器全 INT4 金属蜂鸣。</li>
+<li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>chapter10a_experiments --exercise E10a-01 --trace</code> 与 <code>quickstart_demo</code>，把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
+</ol>
 <hr />
-<h2 id="sec-2">2. 全书 25 章零 GPU 练习与 35 个纯 NumPy 内核唯一映射表（<code>[A-一手源码核验]</code>）</h2>
-<p>全书 25 篇双语章节除导读（<code>00_overview.md</code>）、入门前哨（<code>00a_quickstart.md</code>，对应 <code>quickstart_demo.py</code>）与新增核心章 <code>10a_data-engineering-and-multimodal-pretraining.md</code>（承接 <code>fig54</code>/<code>fig55</code>/<code>fig122</code>、3 道手算例题并桥接 <code>E11-01</code>～<code>E11-05</code>）外，第 0～18 章与附录 A、B 共编排 <strong>331 道稳定编号练习（<code>E00-01</code>～<code>E20-12</code>）</strong>，附录 C 配有独立关卡 3 数值验证器 <code>verify_gate3.py</code>，底层共享 <strong>35 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用，不重复复制）。</p>
+<h2 id="sec-2">2. 全书 25 章 339 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
+<p>全书 <strong>25 篇双语章节</strong>中，除导读（<code>00_overview.md</code>）与入门前哨（<code>00a_quickstart.md</code>，对应 <code>quickstart_demo.py</code>）外，第 0～18 章（含独立套件 <strong>第 10a 章</strong>）与附录 A、B 共编排 <strong>339 道稳定编号练习</strong>（<code>E00-01</code>～<code>E20-12</code> 与 <code>E10a-01</code>～<code>E10a-08</code>），附录 C 配有独立关卡 3 数值验证器 <code>verify_gate3.py</code>。</p>
+<p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch13</code>–<code>ch18</code> 6 个门面模块拆分为 20 个 <code>&lt;= 550</code> 行聚焦子模块）。</p>
 <h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～4 章，共 80 题）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（章节文件与主题 / 练习编号与题数）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">章节文件与主题</th>
@@ -439,7 +634,7 @@ node assets/readme/lab/export-labs.mjs --check
 </tbody>
 </table></div>
 <h3 id="sec-2-2">2.2 核心任务体系（第 5～8 章，共 68 题）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">章节文件与主题</th>
@@ -480,8 +675,8 @@ node assets/readme/lab/export-labs.mjs --check
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-3">2.3 实时对话、训练、部署与评测选型（第 9～13 章，共 88 题）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（章节文件与主题 / 练习编号与题数）"><table>
+<h3 id="sec-2-3">2.3 实时对话、数据预训练、训练对齐、部署与评测（第 9～13 章含第 10a 章，共 96 题）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">章节文件与主题</th>
@@ -508,10 +703,10 @@ node assets/readme/lab/export-labs.mjs --check
 </tr>
 <tr>
 <td style="text-align: left;"><code>10a_data-engineering-and-multimodal-pretraining.md</code><br>第 10a 章 · 音频数据工程与全模态预训练</td>
-<td style="text-align: center;">3 道工作例题<br>（桥接 <code>E11-01</code>～<code>05</code>）</td>
-<td style="text-align: left;">复用 <code>codes.chapters.ch11.chapter11_experiments</code></td>
-<td style="text-align: left;">复用 <code>ch11/core/data_curriculum_mixer.py</code></td>
-<td style="text-align: left;">承接 <code>fig54</code>/<code>fig55</code>/<code>fig122</code>；MinHash 去重碰撞概率、六阶段清洗留存与四模态配比，衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 工作坊 2</a></td>
+<td style="text-align: center;"><strong><code>E10a-01</code>～<code>E10a-08</code></strong><br><strong>8 题</strong>（含 3 工作例题）</td>
+<td style="text-align: left;"><code>codes.chapters.ch10a.chapter10a_experiments</code></td>
+<td style="text-align: left;"><code>ch10a/core/data_pretraining.py</code></td>
+<td style="text-align: left;">SALAD 缩放律与前向 KL、10 片段 Emilia <code>S1–S6</code> 清洗漏斗、4-gram MinHash LSH、六源四层许可防污、Synchformer 5 时延对齐、Gen 0→10 递归塌缩、四模态损失重加权与 ARIA/WebDataset 吞吐（支持全套统一 CLI）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>11_sft-preference-and-audio-rl.md</code><br>第 11 章 · 多阶段对齐与音频 RL</td>
@@ -537,7 +732,7 @@ node assets/readme/lab/export-labs.mjs --check
 </tbody>
 </table></div>
 <h3 id="sec-2-4">2.4 前沿扩展专题与三大附录（第 14～21 章，共 95 题 + 关卡 3 验证器）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（章节文件与主题 / 练习编号与题数）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">章节文件与主题</th>
@@ -607,30 +802,15 @@ node assets/readme/lab/export-labs.mjs --check
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. 确定性合成音频套组、<code>io_contracts.py</code> 与 <code>--check</code> 契约（<code>[A-一手源码核验]</code>）</h2>
-<p>语音与全模态教材中的许多核心机制（混叠折叠、相位丢失、RVQ 金属失真、分块接缝爆音、INT4 声码器蜂鸣、FOA 空间坍缩、普通话声调丢失）仅看折线图很难建立感官直觉。本仓库通过确定性纯 NumPy 数学合成构建受控听觉对照实验，全部生成脚本均遵循统一的声学与文件系统契约。</p>
-<h3 id="sec-3-1">3.1 同组共享导出增益与 <code>io_contracts.py</code> 前置安全契约（<code>[A-一手源码核验]</code>）</h3>
-<p>直接核验 <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> 与 <code>codes/chapters/ch00/io_contracts.py</code>，全仓音频资产严格执行五项铁律：</p>
-<ol>
-<li><strong>同组共享显式导出增益（<code>shared_group_gain_no_per_file_peak_norm</code>）</strong>：同一对照实验组内的所有 WAV 必须乘以相同的 <code>export_gain</code>，不执行逐文件峰值归一化，从而在盲听中忠实保留幅度衰减、量化底噪抬升与过冲削波的相对能量关系；编码前校验 <code>peak_linear &lt;= 0.999</code> 防止意外削顶，并施加 20 ms 平方正弦淡入淡出消除首尾爆音。</li>
-<li><strong>bit 级确定性 PCM16 编码</strong>：使用双精度 <code>float64</code> 合成，经 <code>np.rint(scaled * 32768.0)</code>（向偶舍入、无抖动）裁剪至 <code>[-32768, 32767]</code> 后写入小端有符号 16-bit WAV，确保 macOS、Linux 与 Windows 生成逐字节一致的 SHA-256 摘要。</li>
-<li><strong>安全听觉前端规范</strong>：所有 HTML <code>&lt;audio&gt;</code> 标签关闭自动播放，并默认标注“请先调低设备音量，本组为受控教学合成信号”。</li>
-<li><strong><code>io_contracts.py</code> 六大文件与 JSON 前置契约</strong>：
-   - <code>validate_parent_chain(path)</code>：禁止词法父路径穿越（<code>..</code>）、拒绝符号链接与硬链接异常，保障生成物仅落盘于普通目录内的单链接普通文件；
-   - <code>validate_asset_directory(directory, members, check=...)</code>：严格比对目标目录成员集合与预期列表，防止残留孤儿 WAV 或缺少成员；
-   - <code>strict_json_loads(data)</code>：解析 UTF-8 JSON 时拒绝重复键及 <code>NaN</code>/<code>Infinity</code> 非有限浮点常量；
-   - <code>same_metadata(actual, expected)</code>：递归校验类型与值严格相等；
-   - <code>validate_report_destination(path, forbidden_roots=...)</code> 与 <code>write_json_report(...)</code>：先序列化并回读校验，再通过同目录临时文件 <code>os.replace</code> 原子发布。</li>
-<li><strong>只读 <code>--check</code> 校验协议</strong>：运行 <code>.venv/bin/python -m codes.chapters.chXX.examples.generate_chXX_audio --check</code> 时，脚本在内存中重新合成全部 WAV，依次比对生成器源文件 SHA-256、<code>MANIFEST.json</code> 元数据以及磁盘 WAV 逐字节内容，<strong>全程零写入、零修改</strong>，直接接入 CI 门禁。</li>
-</ol>
-<h3 id="sec-3-2">3.2 全书 15 个确定性合成音频套组清单（当前已生成 102 段 WAV）（<code>[A-一手源码核验]</code>）</h3>
-<p>全书规划至多 120 段确定性合成 WAV，截至当前代码树已完成 <strong>15 章共 102 段 WAV</strong> 与对应 <code>MANIFEST.json</code> 的全量生成与只读校验；其余章节（第 1、4、10a、11、13 章、导读/前哨及三篇附录）偏重理论、数据调度或指标，不配独立合成音频：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（章节目录 / 音频数量）"><table>
+<h2 id="sec-3">3. 全书 18 套确定性合成音频（112 段 WAV）与 <code>--guide</code> 盲听导览（<code>[A-一手源码核验]</code>）</h2>
+<p>语音与全模态教材中的关键失效机制——如混叠折返、多流错位回声、数据清洗与递归塌缩、WER reward hacking、INT4 声码器蜂鸣、FOA 空间坍缩与普通话四声拉平——仅看曲线难以形成感官直觉。全书已完成 <strong>18 章共 112 段确定性合成 WAV</strong> 与对应 <code>MANIFEST.json</code> 的全量落地（较前期新增 <strong><code>ch04</code> 2 段、<code>ch10a</code> 4 段、<code>ch11</code> 4 段</strong>），仅第 1、13 章、导读/前哨及三篇附录偏重理论或指标而不配独立合成音频。</p>
+<p>下表列出全部 <strong>18 套 / 112 段 WAV</strong> 的清单、脚本路径与核心听觉对照；全部 <strong>18/18</strong> 套生成器均同时支持零写入 <strong><code>--check</code></strong> 只读校验与 <strong><code>--guide</code></strong> 三步盲听导览卡片：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（章节目录 / 音频数量）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">章节目录</th>
 <th scope="col" style="text-align: center;">音频数量</th>
-<th scope="col" style="text-align: left;">生成与 <code>--check</code> 脚本路径</th>
+<th scope="col" style="text-align: left;">生成与校验脚本路径（均支持 <code>--check</code> 与 <code>--guide</code>）</th>
 <th scope="col" style="text-align: left;">核心听觉对照机制与典型文件名</th>
 </tr>
 </thead>
@@ -638,176 +818,199 @@ node assets/readme/lab/export-labs.mjs --check
 <tr>
 <td style="text-align: left;"><code>ch00/audio/</code></td>
 <td style="text-align: center;"><strong>4</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch00/examples/generate_ch00_audio.py</code></td>
+<td style="text-align: left;"><code>ch00/examples/generate_ch00_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">16 kHz 干净扫频 vs 4 kHz 混叠折返；16-bit vs 4-bit 均匀 PCM 量化噪声</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch02/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch02/examples/generate_ch02_audio.py</code></td>
+<td style="text-align: left;"><code>ch02/examples/generate_ch02_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">干净元音、STFT COLA 完美重建、40-bin vs 8-bin Mel 逆重建、50 Hz vs 12.5 Hz 步幅压缩</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch03/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch03/examples/generate_ch03_audio.py</code></td>
+<td style="text-align: left;"><code>ch03/examples/generate_ch03_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">参考音 vs RVQ <code>Q=1/2/4</code>（50～200 bps）渐进清晰、FSQ 3 级 vs 8 级网格、硬切块爆音 vs OLA 平滑拼接</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ch04/audio/</code></strong></td>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: left;"><code>ch04/examples/generate_ch04_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
+<td style="text-align: left;"><strong>新增多流对齐对照</strong>：<code>ch04_multistream_aligned.wav</code>（<code>q=1</code> 与 <code>q=2..8</code> 0 ms 融合）vs <code>ch04_multistream_misaligned.wav</code>（<code>+80 ms</code> 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch05/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch05/examples/generate_ch05_audio.py</code></td>
+<td style="text-align: left;"><code>ch05/examples/generate_ch05_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">干净语音、5 dB 低信噪比、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch06/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch06/examples/generate_ch06_audio.py</code></td>
+<td style="text-align: left;"><code>ch06/examples/generate_ch06_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">中性/高兴高基频/低沉慢速韵律对照；CFG <code>w=1</code> 欠引导、<code>w=3</code> 均衡与 <code>w=8</code> 共振峰过冲失真</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch07/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch07/examples/generate_ch07_audio.py</code></td>
+<td style="text-align: left;"><code>ch07/examples/generate_ch07_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch08/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch08/examples/generate_ch08_audio.py</code></td>
+<td style="text-align: left;"><code>ch08/examples/generate_ch08_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch09/audio/</code></td>
 <td style="text-align: center;"><strong>10</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch09/examples/generate_ch09_audio.py</code></td>
-<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、PersonaPlex 440 Hz Prefill</td>
+<td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
+<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch10/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch10/examples/generate_ch10_audio.py</code></td>
+<td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ch10a/audio/</code></strong></td>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><code>ch10a/examples/generate_ch10a_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
+<td style="text-align: left;"><strong>新增数据清洗与塌缩对照</strong>：<code>ch10a_wild_noisy_bgm_clipped.wav</code>（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs <code>ch10a_emilia_cleaned_speech.wav</code>（46.9 dB 清洗语音）；<code>ch10a_collapse_gen0_natural_prosody.wav</code>（$f_0$ 33.57 Hz）vs <code>ch10a_collapse_gen8_monotone.wav</code>（8 代塌缩至 1.44 Hz、方差降 99.82%）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ch11/audio/</code></strong></td>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
+<td style="text-align: left;"><strong>新增音频 RL 对齐对照</strong>：<code>ch11_wer_reward_hacking_robotic.wav</code>（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs <code>ch11_prosody_kl_guarded_natural.wav</code>（2.20 s 自然韵律）；<code>ch11_grpo_collapse_high_temp_jitter.wav</code>（帧间跳变 63.31 Hz + 卡顿毛刺）vs <code>ch11_gspo_aligned_smooth_speech.wav</code>（3.50 Hz 顺滑基频）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch12/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch12/examples/generate_ch12_audio.py</code></td>
+<td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">FP32 参考音、混合精度（INT8+FP32 尾层）vs 全 INT4 声码器蜂鸣、编码器 W4A8 vs W4A4 擦音退化、16 步 ODE vs 2 步朴素 Euler 坍缩 vs 2 步 MeanFlow</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch14/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch14/examples/generate_ch14_audio.py</code></td>
+<td style="text-align: left;"><code>ch14/examples/generate_ch14_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">带噪混响输入、激进降噪音乐噪声、观测叠加平衡、生成式重建、FOA 左右 $\pm 45^\circ$ 双耳渲染 vs 单声道空间坍缩、助听器 12 ms vs 2 ms 梳状滤波</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch15/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch15/examples/generate_ch15_audio.py</code></td>
+<td style="text-align: left;"><code>ch15/examples/generate_ch15_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">参考短语、低码率离散蜂鸣、无 $\sigma$-VAE 连续自回归漂移 vs $\sigma$-VAE 稳定生成、离散扩散 2 步 vs 8 步并行解掩</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch16/audio/</code></td>
 <td style="text-align: center;"><strong>8</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch16/examples/generate_ch16_audio.py</code></td>
+<td style="text-align: left;"><code>ch16/examples/generate_ch16_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">真实参考、局部拼接篡改、高频对抗扰动、环境音提示注入、波形水印洁净 vs RVQ 重编码被洗掉 vs 潜空间水印存活、McAdams 声纹匿名</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch17/audio/</code></td>
 <td style="text-align: center;"><strong>4</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch17/examples/generate_ch17_audio.py</code></td>
+<td style="text-align: left;"><code>ch17/examples/generate_ch17_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">数字人口型同步锚点 vs 120 ms 滞后失步、机器人接触滑动撞击声、车间噪声下 VoiceGuard 急停指令</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch18/audio/</code></td>
 <td style="text-align: center;"><strong>10</strong></td>
-<td style="text-align: left;"><code>codes/chapters/ch18/examples/generate_ch18_audio.py</code></td>
+<td style="text-align: left;"><code>ch18/examples/generate_ch18_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;">普通话四声清晰 vs 低码率声调坍塌、口吃卡顿延长、构音障碍含糊、干咳与哮鸣呼吸音、鸟鸣调频啁啾与 8 kHz 混叠、健康轴承 vs 外圈故障 BPFO 冲击</td>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>听觉安全与盲听提示</strong>：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 <code>ch09</code>、<code>ch14</code>）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。</p>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. 16 段 CC0 / CC-BY-4.0 真实短语音锚点治理规范（<code>[A-一手源码核验]</code>）</h2>
-<p>纯 NumPy 合成共振峰能够以零版权、零 GPU 成本精准孤立单一物理机制（如混叠或棋盘格噪声），但机械合成音质与自然人声存在明显差距。按照 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 确立的双轨听觉架构，全书在保持合成套组主体的同时，规划引入 <strong>16 段 SHA-256 锁定的真实短语音锚点（每段 2～4 秒）</strong>，用于补齐自然口语听感参照（涵盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响等典型工况）。</p>
-<p>每段真实音频锚点在合入仓库前，必须同时满足六项硬性准入与登记要求：</p>
+<blockquote>
+<p><strong>当前落地状态透明说明</strong>：本仓库现已全量交付上述 <strong>112 段确定性纯 NumPy 合成 WAV</strong>；下列 <strong>16 段真实短语音锚点</strong>目前处于“<strong>六字段治理规范已锁定、第三方原音按合规流程分批待入库</strong>”状态，本地目录暂不含真实录音文件，便于初学者明确资产边界而不必在仓库内空搜。</p>
+</blockquote>
+<p>按照 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 确立的双轨听觉架构，每段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响）在合入仓库前须同时满足六项准入契约：</p>
 <ol>
-<li><strong>许可白名单</strong>：音源仅限 <strong>CC0 1.0</strong>（如 Mozilla Common Voice 公共领域子集）或 <strong>CC-BY-4.0</strong>（如 LibriSpeech、FLEURS 及明确标注 CC-BY 的 AISHELL-3/VoxPopuli 摘录），拒绝引入任何 <strong>CC-BY-NC</strong>（如 Emilia、WenetSpeech、Expresso）或需签署机构协议的付费/门控语料（如 Fisher、Switchboard、IEMOCAP、CANDOR）。</li>
-<li><strong>时长与体积上限</strong>：严格裁切为 2～4 秒教学短片段，统一单声道 16 kHz / 24 kHz PCM16 编码，不存储完整长录音，兼顾仓库体积与合理教学演示边界。</li>
+<li><strong>许可白名单</strong>：音源仅限 <strong>CC0 1.0</strong>（如 Mozilla Common Voice 公域子集）或 <strong>CC-BY-4.0</strong>（如 LibriSpeech、FLEURS 及明确标注 CC-BY 的 AISHELL-3/VoxPopuli 摘录），不引入任何 <strong>CC-BY-NC</strong>（如 Emilia、WenetSpeech、Expresso）或受限机构协议语料（如 Fisher、Switchboard、IEMOCAP、CANDOR）。</li>
+<li><strong>时长与体积上限</strong>：裁切为 2～4 秒教学短片段，统一单声道 16 kHz / 24 kHz PCM16 编码，不存储完整长录音。</li>
 <li><strong>保留原许可声明</strong>：在 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 中逐条保留原始许可文本与完整署名，不对第三方录音套用仓库自身的 MIT 或 CC BY-NC-SA 4.0 再许可。</li>
-<li><strong>六字段溯源锁表</strong>：每条锚点须在 <code>MANIFEST.json</code> 与 <code>THIRD_PARTY.md</code> 同步登记：<code>原始下载 URL</code>、<code>精确许可证标识</code>、<code>裁剪起止秒数（start_s, end_s）</code>、<code>WAV 文件 SHA-256</code>、<code>完整作者/语料署名</code> 与 <code>关联教学章节与对比目标</code>。</li>
+<li><strong>六字段溯源锁表</strong>：在 <code>MANIFEST.json</code> 与 <code>THIRD_PARTY.md</code> 同步登记原始下载 URL、精确许可证标识、裁剪起止秒数（<code>start_s, end_s</code>）、WAV 文件 SHA-256、完整作者/语料署名与关联教学章节。</li>
 <li><strong>共享增益与禁止二次修音</strong>：真实锚点若与降噪/量化/编解码对照样本同组呈现，同样适用同组共享导出增益契约，不隐蔽施加响度最大化处理。</li>
 <li><strong>只读完整性验证</strong>：真实锚点一经锁入 <code>MANIFEST.json</code>，由质量门禁校验磁盘字节与登记哈希一致，防止无意覆盖或重编码失真。</li>
 </ol>
 <hr />
-<h2 id="sec-5">5. 六个免安装离线浏览器互动实验室与校验指南（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
+<h2 id="sec-5">5. 六个升级版免安装离线浏览器互动实验室与校验指南（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
 <p><code>assets/readme/lab/</code> 目录已完整发布 <strong>6 个单文件、零构建、零 CDN、可双击离线运行的双语浏览器互动实验室</strong>：含 <strong>5 个音频/WebAudio 实验室</strong>（<code>lab01</code>、<code>lab03</code>、<code>lab04</code>、<code>lab05</code>、<code>lab06</code>）与 <strong>1 个纯视觉多流调度实验室</strong>（<code>lab02</code>），全部通过 <code>node assets/readme/lab/export-labs.mjs --check --verbose</code> 验证。</p>
-<p>六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。</p>
+<p>六个实验室共享四项工程约束：暖色高对比度无障碍配色、兼容 <code>file://</code> 的 <code>?lang=zh|en</code> 实时双语切换、全部含音频实验禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的<strong>“关键反例”</strong>开关。其中 <strong>Lab 5</strong> 与 <strong>Lab 6</strong> 进一步面向初学者采用聚焦分页组织：<strong>Lab 5</strong> 划分为 <strong>4 个聚焦标签页</strong>逐一拆解音频强化学习四大算法，<strong>Lab 6</strong> 划分为 <strong><code>6A / 6B</code> 2 个聚焦标签页</strong>分别承载第 12 章异构量化显存与第 14 章 FOA 空间声场，避免多算法同屏堆叠造成过载。</p>
 <h3 id="sec-5-1">5.1 六大浏览器实验室与“关键反例”全景对照表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编号与文件路径 / 当前状态）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（编号与文件路径 / 难度与分页结构）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">编号与文件路径</th>
-<th scope="col" style="text-align: center;">当前状态</th>
+<th scope="col" style="text-align: center;">难度与分页结构</th>
 <th scope="col" style="text-align: center;">关联章节</th>
 <th scope="col" style="text-align: left;">实装交互控件与可视化画布</th>
-<th scope="col" style="text-align: left;">强制“关键反例”开关（实测 / 规格）</th>
+<th scope="col" style="text-align: left;">一键“关键反例”开关（实测 / 规格）</th>
 <th scope="col" style="text-align: left;">对应 Python 交叉验证核</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Lab 1</strong><br><code>assets/readme/lab/lab01_mel_rvq_codec.html</code></td>
-<td style="text-align: center;">已发布</td>
+<td style="text-align: left;"><strong>Lab 1</strong><br><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><code>lab01_mel_rvq_codec.html</code></a></td>
+<td style="text-align: center;"><code>★ 入门必做</code><br>单页交互</td>
 <td style="text-align: center;"><code>00a</code>、第 2、3、18 章</td>
-<td style="text-align: left;"><code>原始参考 (PCM) / Q=1 / Q=2 / Q=4 / Q=8</code> 切换按钮 + <code>toneToggle</code> 普通话四声复选框；固定增益 <code>0.28</code> 本地 16 kHz PCM16 WAV 试听；$f_0$/$F_1$ 量化轨迹画布与码率 / 谱重建 SNR / 基频保留指标</td>
-<td style="text-align: left;"><strong>“切换为普通话四声声调轮廓”</strong>：在 <code>Q=1 (75 bps)</code> 极低码率下，连续上升/全降基频被压成 2 档粗糙阶梯（<code>F0=26.9%</code>），听感上声调严重坍塌</td>
+<td style="text-align: left;"><code>原始参考 (PCM) / Q=1 / Q=2 / Q=4 / Q=8</code> 切换 + <code>toneToggle</code> 普通话四声复选框；固定增益 <code>0.28</code> 本地 16 kHz WAV 试听；$f_0$/$F_1$ 量化轨迹画布与码率 / SNR 指标</td>
+<td style="text-align: left;"><strong>普通话四声轮廓反例</strong>：在 <code>Q=1 (75 bps)</code> 极低码率下，连续上升/全降基频被压成 2 档粗糙阶梯（<code>F0=26.9%</code>），听感声调明显拉平</td>
 <td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch18/core/tonal_clinical_bio_toy.py</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Lab 2</strong><br><code>assets/readme/lab/lab02_delay_pattern_tmrope.html</code></td>
-<td style="text-align: center;">已发布</td>
+<td style="text-align: left;"><strong>Lab 2</strong><br><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><code>lab02_delay_pattern_tmrope.html</code></a></td>
+<td style="text-align: center;"><code>★★ 架构进阶</code><br>单页可视化</td>
 <td style="text-align: center;">第 4 章</td>
-<td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen3 3D TMRoPE</code> 五模式 + 时长预设（<code>30 s / 120 s / 600 s</code>）+ 单步/自动步进/重置 + <code>ceToggle</code>；$T \times Q$ 因果锥网格与 40 ms 3D TMRoPE 时钟画布（<strong>纯视觉调度，无音频</strong>）</td>
-<td style="text-align: left;"><strong>“将 30 s 扩展至 10 min，并使用 75 Hz × 8 码本 Flatten 展平”</strong>：序列暴涨至 360,000 步（175.8 GiB MHA KV Cache，相对 30 s 膨胀 20×，自注意力 FLOPs 暴涨 400×）</td>
+<td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen3 3D TMRoPE</code> 五模式 + 时长预设（<code>30 s / 120 s / 600 s</code>）+ 单步/自动步进；$T \times Q$ 因果锥网格与 40 ms 时钟画布（纯视觉无音频）</td>
+<td style="text-align: left;"><strong>10 min Flatten 爆炸反例</strong>：75 Hz × 8 码本展平至 600 s，序列暴涨至 360,000 步（175.8 GiB MHA KV Cache，相对 30 s 膨胀 20×，注意力 FLOPs 增 400×）</td>
 <td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Lab 3</strong><br><code>assets/readme/lab/lab03_flow_matching_ode.html</code></td>
-<td style="text-align: center;">已发布</td>
+<td style="text-align: left;"><strong>Lab 3</strong><br><a href="../../assets/readme/lab/lab03_flow_matching_ode.html"><code>lab03_flow_matching_ode.html</code></a></td>
+<td style="text-align: center;"><code>★★ 架构进阶</code><br>单页交互</td>
 <td style="text-align: center;">第 6、8、12 章</td>
-<td style="text-align: left;"><code>OT-CFM / VP-SDE / 2-step MeanFlow</code> 三范式 + NFE 滑块（<code>1–32</code>）与快捷档位（<code>1, 2, 4, 8, 16, 32</code>）+ CFG 滑块（<code>1.0–8.0</code>）+ Oracle 参考音开关 + 双反例复选框；2D 共振峰 $(F_1, F_2)$ 轨线与频谱双画布 + 固定增益 <code>0.24</code> 元音试听</td>
-<td style="text-align: left;"><strong>双反例</strong>：A. <strong>拉满 CFG $w_{\mathrm{cfg}}=8.0$</strong> 触发共振峰过冲与刺耳金属削波（<code>clip=42.0%</code>）；B. <strong>2 步朴素 Euler 弯曲扩散坍缩</strong>（切至 2 步 MeanFlow 即时对比）</td>
+<td style="text-align: left;"><code>OT-CFM / VP-SDE / 2-step MeanFlow</code> 三范式 + NFE 滑块（<code>1–32</code>）+ CFG 滑块（<code>1.0–8.0</code>）+ Oracle 参考音开关；2D 共振峰 $(F_1, F_2)$ 轨线与频谱双画布 + 固定增益 <code>0.24</code> 试听</td>
+<td style="text-align: left;"><strong>双反例</strong>：A. <strong>CFG $w_{\mathrm{cfg}}=8.0$ 过冲</strong>诱发刺耳金属削波（<code>clip=42.0%</code>）；B. <strong>2 步朴素 Euler 弯曲扩散坍缩</strong>（切至 2 步 MeanFlow 即时对照）</td>
 <td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch12/core/consistency_pruning_toy.py</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Lab 4</strong><br><code>assets/readme/lab/lab04_duplex_latency_bargein.html</code></td>
-<td style="text-align: center;">已发布</td>
+<td style="text-align: left;"><strong>Lab 4</strong><br><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><code>lab04_duplex_latency_bargein.html</code></a></td>
+<td style="text-align: center;"><code>★ 入门必做</code><br>单页交互</td>
 <td style="text-align: center;"><code>00a</code>、第 9、10 章</td>
-<td style="text-align: left;"><code>级联管线 (1150 ms)</code> vs <code>原生全双工 (320 ms)</code> 架构切换 + <code>发送一轮提问 / 立即打断 / 重置</code> 按钮 + <code>cafeToggle</code> 咖啡馆噪声回馈词复选框；五态机面板、分阶段 V2V 延迟瀑布（标示 200 ms 人类轮次间隔）、回滚事件日志与固定低增益 <code>0.06</code> WebAudio 首包提示音</td>
-<td style="text-align: left;"><strong>“咖啡馆噪声 + 用户说‘嗯/对’回馈词（非真实打断）”</strong>：级联能量 VAD 立刻触发 <code>false_barge_in</code> 误切并截断 620 ms，原生全双工进入 <code>DUAL</code> 平滑续说</td>
+<td style="text-align: left;"><code>级联管线 (1150 ms)</code> vs <code>原生全双工 (320 ms)</code> 架构切换 + <code>发送提问 / 立即打断 / 重置</code> + <code>cafeToggle</code>；五态机面板、V2V 延迟瀑布（标示 200 ms 人类轮次间隔）与回滚事件日志</td>
+<td style="text-align: left;"><strong>咖啡馆回馈词误打断反例</strong>：用户在背景噪中说“嗯/对”，级联能量 VAD 触发 <code>false_barge_in</code> 误切 620 ms，原生全双工保持 <code>DUAL</code> 平滑续说</td>
 <td style="text-align: left;"><code>ch09/core/duplex_state_machine.py</code><br><code>ch09/core/vad_eot_hangover.py</code><br><code>ch10/core/latency_simulator.py</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Lab 5</strong><br><code>assets/readme/lab/lab05_grpo_diffro_alignment.html</code></td>
-<td style="text-align: center;">已发布</td>
+<td style="text-align: left;"><strong>Lab 5</strong><br><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><code>lab05_grpo_diffro_alignment.html</code></a></td>
+<td style="text-align: center;"><code>★★★ 算法深潜</code><br><strong>4 个聚焦标签页</strong></td>
 <td style="text-align: center;">第 11 章、附录 C</td>
-<td style="text-align: left;">GRPO / GSPO / DiffRO / DuplexPO 模式；组大小 $G$、Gumbel 温度 $T_g$、FCDR 权重与实时四画布及共振峰发声</td>
-<td style="text-align: left;"><strong>双反例</strong>：A. <strong>全同奖励零方差坍塌</strong>（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. <strong>过度优化 WER reward hacking</strong>（实听机械单调韵律）</td>
+<td style="text-align: left;">拆分为 <strong>4 个聚焦标签页</strong>：① <strong>Tab 1</strong> WER reward hacking 盲听与韵律护栏（<code>w_pro</code>）；② <strong>Tab 2</strong> GRPO 零方差坍塌与 GSPO 序列级 MoE 稳态（<code>G, p, σ_R</code>）；③ <strong>Tab 3</strong> DiffRO 温度旋钮（<code>T_g</code>）偏差–方差曲线；④ <strong>Tab 4</strong> DuplexPO 手术掩码（<code>λ_FCDR, W_i</code>）防语音税</td>
+<td style="text-align: left;"><strong>双反例</strong>：A. <strong>全相同奖励组零方差坍塌</strong>（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. <strong>单指标 WER reward hacking</strong>（实听平调机械腔）</td>
 <td style="text-align: left;"><code>ch11/core/grpo_dpo_diffro_toy.py</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Lab 6</strong><br><code>assets/readme/lab/lab06_quantization_vram_spatial.html</code></td>
-<td style="text-align: center;">已发布</td>
+<td style="text-align: left;"><strong>Lab 6</strong><br><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><code>lab06_quantization_vram_spatial.html</code></a></td>
+<td style="text-align: center;"><code>★★★ 部署深潜</code><br><strong>2 个聚焦标签页（<code>6A / 6B</code>）</strong></td>
 <td style="text-align: center;">第 12、14 章</td>
-<td style="text-align: left;">7B/30B-A3B 预设；三子系统独立精度选择（LLM/编码器/声码器）与显存并发估算；FOA 2D 方位罗盘与双耳试听</td>
-<td style="text-align: left;"><strong>双反例</strong>：A. <strong>声码器全 INT4 量化</strong>（PESQ 跌至 2.32 并实听金属电流底噪）；B. <strong>立体声下混单声道</strong>（FOA 方位完全坍缩）</td>
+<td style="text-align: left;">拆分为 <strong><code>6A / 6B</code> 双聚焦标签页</strong>：<strong><code>6A</code>（第 12 章）</strong> 7B / 30B-A3B 三子系统独立精度与 H100 显存并发计算器；<strong><code>6B</code>（第 14 章）</strong> 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听</td>
+<td style="text-align: left;"><strong>双反例</strong>：A（<code>6A</code>）. <strong>声码器全 INT4 量化</strong>（PESQ 跌至 2.32 并实听金属电流底噪）；B（<code>6B</code>）. <strong>FOA 单声道混缩</strong>（有功声强归零、声像坍缩正中）</td>
 <td style="text-align: left;"><code>ch12/core/kv_cache_vram.py</code><br><code>ch12/core/hetero_quantization.py</code><br><code>ch14/core/spatial_foa_bridge.py</code></td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-5-2">5.2 自动化校验契约与 Node.js ↔ Python 数学内核交叉验证（<code>[A-一手源码核验]</code>）</h3>
-<p>全书全部 <strong>6 个实验室（<code>lab01</code>～<code>lab06</code>）</strong>均已将纯数学与 DSP 逻辑完整隔离在独立的 <code>&lt;script id="lab-model"&gt;</code> 代码块中，分别导出确定性模型对象 <strong><code>Lab1</code>～<code>Lab6</code></strong>。仓库内置零外部依赖的 Node.js（v20/v22+）验证契约脚本 <a href="../../assets/readme/lab/export-labs.mjs"><code>assets/readme/lab/export-labs.mjs</code></a>，在沙盒 <code>vm.Context</code> 与轻量级 DOM/Canvas/AudioContext 模拟环境中一次性完成三类验收：</p>
+<p>全部 <strong>6 个实验室（<code>lab01</code>～<code>lab06</code>）</strong>均将纯数学与 DSP 逻辑完整隔离在 <code>&lt;script id="lab-model"&gt;</code> 代码块中，分别导出确定性模型对象 <strong><code>Lab1</code>～<code>Lab6</code></strong>。零外部依赖验证脚本 <a href="../../assets/readme/lab/export-labs.mjs"><code>assets/readme/lab/export-labs.mjs</code></a> 在沙盒 <code>vm.Context</code> 与轻量级 DOM/Canvas/AudioContext 模拟环境中一次性完成三类验收：</p>
 <ol>
 <li><strong>离线与听觉安全门禁</strong>：校验 0 外链 CDN、0 自动播放或初始化期自动发声，且全部 5 个含音频实验室均展示音量安全提示并守住固定共享导出增益；</li>
 <li><strong>数值与声学不变量</strong>：直接执行 <code>Lab1</code>～<code>Lab6</code> 核验 RVQ SNR 阶梯、Delay Pattern 与 10 min Flatten 步数/KV 显存、OT-CFM/CFG 削波率、1150 ms vs 320 ms 打断状态机、GRPO 零方差与 GSPO 方差压缩、T-Mimi PESQ 与 FOA 单声道坍缩；</li>
@@ -841,18 +1044,47 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 '
 </code></pre>
 <hr />
+<h2 id="sec-6">6. 维护者参考：<code>io_contracts.py</code> 安全契约与全仓 CI 校验（<code>[A-一手源码核验]</code>）</h2>
+<blockquote>
+<p><strong>面向贡献者与审校人员</strong>：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 158 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。</p>
+</blockquote>
+<h3 id="sec-6-1">6.1 同组共享导出增益与 <code>io_contracts.py</code> 五项铁律</h3>
+<p>直接核验 <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> 与 <a href="../../codes/chapters/ch00/io_contracts.py"><code>codes/chapters/ch00/io_contracts.py</code></a>，全仓音频与报告资产严格执行五项铁律：</p>
+<ol>
+<li><strong>同组共享显式导出增益（<code>shared_group_gain_no_per_file_peak_norm</code>）</strong>：同一对照实验组内所有 WAV 乘以相同 <code>export_gain</code>，不做逐文件峰值归一化；编码前校验 <code>peak_linear &lt;= 0.999</code> 并施加 20 ms 平方正弦淡入淡出消除首尾爆音。</li>
+<li><strong>bit 级确定性 PCM16 编码</strong>：使用双精度 <code>float64</code> 合成，经 <code>np.rint(scaled * 32768.0)</code>（向偶舍入、无抖动）裁剪至 <code>[-32768, 32767]</code> 后写入小端 16-bit WAV，确保跨平台逐字节一致的 SHA-256 摘要。</li>
+<li><strong>安全听觉前端规范</strong>：所有 HTML <code>&lt;audio&gt;</code> 标签禁用自动播放并默认附音量安全提示。</li>
+<li><strong><code>io_contracts.py</code> 六大文件与 JSON 前置契约</strong>：<code>validate_parent_chain</code> 阻断父路径穿越与符号链接异常；<code>validate_asset_directory</code> 校验目录成员完整集合；<code>strict_json_loads</code> 拒绝重复键及 <code>NaN</code>/<code>Infinity</code>；<code>same_metadata</code> 递归校验类型与值；<code>validate_report_destination</code> 与 <code>write_json_report</code> 经同目录临时文件 <code>os.replace</code> 原子落盘。</li>
+<li><strong>只读 <code>--check</code> 校验协议</strong>：运行 <code>generate_chXX_audio --check</code> 时在内存中重算全部 WAV，比对生成器 SHA-256、<code>MANIFEST.json</code> 与磁盘字节，全程零写入、零修改。</li>
+</ol>
+<h3 id="sec-6-2">6.2 全仓非循环单元测试与便携 CI 门禁命令</h3>
+<p>单元测试遵循<strong>非循环验证原则</strong>：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 <code>&lt; 1e-6</code>）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。</p>
+<pre><code class="language-bash"># 1. 运行全书 330+ 项单元测试（覆盖 ch00-ch18 含 ch10a、三篇附录与对抗门禁）
+.venv/bin/python -m unittest discover -s tests -v
+
+# 2. 执行音频、91 份分图报告（158 张插图）、6 个实验室、语言栏、文风与双语质量门禁
+.venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
+.venv/bin/python scripts/portable_figure_report_checks.py
+node assets/readme/lab/export-labs.mjs --check
+.venv/bin/python scripts/language_bars.py --check
+.venv/bin/python scripts/style_lint.py --strict
+.venv/bin/python scripts/quality_check.py
+.venv/bin/python scripts/quality_check_en.py
+.venv/bin/python scripts/run_portable_ci.py
+</code></pre>
+<hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
 <li>从零 GPU 练习进阶到端到端生产实战（工作坊 1：亚 400 ms WebRTC + MCP 语音智能体；工作坊 2：双语 Omni LoRA 微调与量化部署）：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战</a>。</li>
-<li>全书 25 章、8 篇手册、143 张双语插图与 88 份报告权威总清单：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>。</li>
+<li>全书 25 章、8 篇手册、158 张双语插图与 91 份量化报告权威总清单：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>。</li>
 <li>第三方组件与真实短语音锚点许可登记：详见 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
-<li>评测红线、全量定量榜单快照与四层许可审计：详见 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料、榜单、许可与勘误总账</a>。</li>
+<li>评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料、榜单、许可与勘误总账</a>。</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -863,7 +1095,9 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1004,7 +1238,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1016,7 +1250,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1035,7 +1269,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1046,6 +1280,139 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1067,6 +1434,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1078,24 +1446,52 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1105,6 +1501,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1112,21 +1509,25 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1155,7 +1556,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1203,17 +1604,43 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1246,13 +1673,28 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1458,6 +1900,10 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

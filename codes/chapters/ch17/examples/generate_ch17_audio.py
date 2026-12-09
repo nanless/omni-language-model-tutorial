@@ -3,6 +3,7 @@
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio
     .venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --check
+    .venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --guide
 """
 from __future__ import annotations
 
@@ -403,11 +404,37 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for both Chapter 17 audio groups."""
+    return "\n".join(
+        [
+            "=== Chapter 17 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "",
+            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. +120 ms Audio Lag (§17.2.1)]",
+            "  Files: ch17_avatar_lipsync_anchor.wav -> ch17_avatar_desync_lag120ms.wav",
+            "  1. Play ch17_avatar_lipsync_anchor.wav then ch17_avatar_desync_lag120ms.wav, tracking the five 2.6 kHz visual mouth-opening click beats at 0.32, 0.80, 1.28, 1.76, and 2.24 s.",
+            "  2. In the anchor clip each click locks tightly onto the bilabial /p, b/ plosive onset (Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",
+            "  3. Even though -120 ms barely sits inside general broadcast detectability (-125 ms), it breaches the [-60, +40] ms close-up avatar window by 60 ms, demonstrating why Avatar Workers must re-mux audio to shared video PTS.",
+            "",
+            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§17.5.2-17.5.3)]",
+            "  Files: ch17_robot_contact_slip_impact.wav -> ch17_voiceguard_estop_workshop.wav",
+            "  1. Play ch17_robot_contact_slip_impact.wav listening through the steady 85/170/255 Hz servo hum for the crisp high-frequency snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s, then play ch17_voiceguard_estop_workshop.wav focusing on 1.20-1.56 s.",
+            "  2. Contrast the momentary high-kurtosis metallic click (kurtosis ~ 11.2) against the sustained sandy scrape (kurtosis ~ 4.3), and notice how the urgent spoken 'STOP!' cuts through heavy workshop fan noise at +3.0 dB active SNR.",
+            "  3. High-pass contact isolation (>2 kHz) rejects 38 dB of motor hum to distinguish slip from click in <10 ms, while decoupled local VoiceGuard E-stop avoids 800-1300 ms cloud-LLM and action-chunk delays.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

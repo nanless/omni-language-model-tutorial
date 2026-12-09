@@ -2,6 +2,10 @@
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.appendix_c.verify_gate3
+    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --list
+    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --exercise 21.1 --trace
+    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --tier 4 --lang en
+    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --json
 
 Verifies:
 - 21.1 Policy Gradient baseline, DPO Gibbs cancellation, SimPO, k3 KL, GRPO/GSPO variance,
@@ -18,12 +22,14 @@ Verifies:
 """
 from __future__ import annotations
 
-import json
+from collections.abc import Callable, Sequence
 import math
 import time
 from typing import Any
 
 import numpy as np
+
+from codes.chapters.ch00.cli_runner import ChapterCLI, ExerciseSpec, format_trace_step
 
 
 def _expm_taylor_ss(mat: np.ndarray, order: int = 18) -> np.ndarray:
@@ -705,17 +711,7 @@ def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
     }
 
 
-def verify_all() -> dict[str, Any]:
-    """Run and assert all 6 Gate-3 proof verifiers (§21.1-§21.6)."""
-    t0 = time.perf_counter()
-    s1 = verify_sec_21_1_rl_preference_diffro()
-    s2 = verify_sec_21_2_discrete_diffusion_elbo_vrpo()
-    s3 = verify_sec_21_3_infonce_mi_and_psd_fad()
-    s4 = verify_sec_21_4_foa_intensity_and_so3()
-    s5 = verify_sec_21_5_kingman_gg1_and_ctmc_turn()
-    s6 = verify_sec_21_6_hessian_quant_bound()
-
-    # §21.1 assertions
+def _assert_21_1(s1: dict[str, Any]) -> None:
     assert s1["baseline_bias_err"] < 1e-14
     assert s1["pg_var_bopt"] <= s1["pg_var_bmean"] < s1["pg_var_b0"]
     assert s1["dpo_partition_cancel_err"] < 1e-13
@@ -726,20 +722,23 @@ def verify_all() -> dict[str, Any]:
     assert s1["diffro_grad_err"] < 1e-9
     assert s1["diffro_temp_vars"]["T_0.2"] > s1["diffro_temp_vars"]["T_1.0"] > s1["diffro_temp_vars"]["T_2.0"]
 
-    # §21.2 assertions
+
+def _assert_21_2(s2: dict[str, Any]) -> None:
     assert s2["idempotency_err"] < 1e-15
     assert s2["expm_match_err"] < 1e-13 and s2["row_sum_err"] < 1e-15
     assert s2["discrete_to_cont_elbo_err"] < 2e-3
     assert s2["vrpo_linear_var"] < 1e-28
     assert s2["vrpo_var_reduction_x"] > 100.0
 
-    # §21.3 assertions
+
+def _assert_21_3(s3: dict[str, Any]) -> None:
     assert s3["infonce_bound_k4"] < s3["infonce_bound_k16"] < s3["infonce_bound_k64"] < s3["true_mi_nats"]
     assert s3["indep_mi_bound_err"] < 1e-14
     assert s3["fad_diag_err"] < 1e-12 and s3["fad_symmetry_err"] < 1e-12 and s3["fad_identity_err"] < 1e-12
     assert s3["rankdef_psd_fad"] >= 0.0 and math.isfinite(s3["rankdef_psd_fad"])
 
-    # §21.4 assertions
+
+def _assert_21_4(s4: dict[str, Any]) -> None:
     assert s4["doa_err_deg"] < 1e-11
     assert s4["free_field_diffuseness"] < 1e-11
     assert abs(s4["isotropic_diffuseness"] - 1.0) < 1e-11
@@ -748,7 +747,8 @@ def verify_all() -> dict[str, Any]:
     assert s4["intensity_rotation_err"] < 1e-14 and s4["intensity_norm_preserve_err"] < 1e-14
     assert s4["mono_downmix_intensity_norm"] == 0.0
 
-    # §21.5 assertions
+
+def _assert_21_5(s5: dict[str, Any]) -> None:
     assert abs(s5["mm1_wq_rho08_ms"] - 80.0) < 1e-9
     assert abs(s5["md1_wq_rho08_ms"] - 40.0) < 1e-9
     assert abs(s5["heavy_traffic_095_over_050_x"] - 19.0) < 1e-9
@@ -758,12 +758,110 @@ def verify_all() -> dict[str, Any]:
     assert s5["stat_resid_err"] < 1e-14 and s5["ergodic_conv_err"] < 1e-10
     assert s5["competing_risk_err"] < 1e-5
 
-    # §21.6 assertions
+
+def _assert_21_6(s6: dict[str, Any]) -> None:
     assert s6["hessian_trace_rel_err"] < 0.02
     assert s6["kurtosis_heavy"] > s6["kurtosis_gauss"] * 3.0
     assert s6["sqnr_4bit_gauss_db"] > s6["sqnr_4bit_heavy_db"] + 6.0
     assert s6["kkt_budget_err"] < 1e-13 and s6["kkt_stationarity_err"] < 1e-13
     assert s6["kkt_loss_reduction_x"] > 10.0
+
+
+def _make_section_runner(
+    sec_id: str,
+    verify_fn: Callable[[], dict[str, Any]],
+    assert_fn: Callable[[dict[str, Any]], None],
+) -> Callable[..., dict[str, Any]]:
+    def _runner(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+        res = verify_fn()
+        assert_fn(res)
+        if trace:
+            for idx, (k, v) in enumerate(res.items(), start=1):
+                print(format_trace_step(idx, k, v))
+            msg = f"§{sec_id} proof assertions verified: PASS" if lang == "en" else f"§{sec_id} 定理数值断言核验: PASS"
+            print(format_trace_step(len(res) + 1, "Assert" if lang == "en" else "断言", msg))
+        return res
+
+    return _runner
+
+
+EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
+    ExerciseSpec(
+        id="21.1", tier=2,
+        title_zh="音频强化学习、DPO/SimPO、k3 KL、GRPO/GSPO 与 DiffRO 雅可比核验",
+        title_en="Audio RL, DPO/SimPO Partition Cancel, k3 KL, GRPO/GSPO & DiffRO Jacobian",
+        equations=("Eq. 21-1..21-14",), epistemic="exact", section="§21.1",
+        kernel="appendix_c/verify_gate3.py",
+        fn=_make_section_runner("21.1", verify_sec_21_1_rl_preference_diffro, _assert_21_1),
+    ),
+    ExerciseSpec(
+        id="21.2", tier=3,
+        title_zh="吸收态掩码连续时间离散扩散 ELBO 与 VRPO 对偶采样方差缩减",
+        title_en="Absorbing-Mask CTMC Discrete Diffusion ELBO and VRPO Antithetic Variance Reduction",
+        equations=("Eq. 21-15..21-23",), epistemic="exact", section="§21.2",
+        kernel="appendix_c/verify_gate3.py",
+        fn=_make_section_runner("21.2", verify_sec_21_2_discrete_diffusion_elbo_vrpo, _assert_21_2),
+    ),
+    ExerciseSpec(
+        id="21.3", tier=2,
+        title_zh="InfoNCE 互信息下界与秩亏 PSD 安全 Fréchet 音频距离（FAD）",
+        title_en="InfoNCE Mutual-Information Lower Bound and PSD-Safe Rank-Deficient FAD",
+        equations=("Eq. 21-24..21-34",), epistemic="exact", section="§21.3",
+        kernel="appendix_c/verify_gate3.py",
+        fn=_make_section_runner("21.3", verify_sec_21_3_infonce_mi_and_psd_fad, _assert_21_3),
+    ),
+    ExerciseSpec(
+        id="21.4", tier=3,
+        title_zh="一阶全景声（FOA）有功声强 DOA、扩散度与 SO(3) Wigner-D 等变性",
+        title_en="FOA Active Intensity DOA, Diffuseness and SO(3) Wigner-D Equivariance",
+        equations=("Eq. 21-35..21-44",), epistemic="exact", section="§21.4",
+        kernel="appendix_c/verify_gate3.py",
+        fn=_make_section_runner("21.4", verify_sec_21_4_foa_intensity_and_so3, _assert_21_4),
+    ),
+    ExerciseSpec(
+        id="21.5", tier=4,
+        title_zh="G/G/1 Kingman 排队尾延迟与 CTMC 轮次交替 Kolmogorov 方程",
+        title_en="G/G/1 Kingman Tail Latency and CTMC Turn-Taking Kolmogorov Equation",
+        equations=("Eq. 21-45..21-52",), epistemic="exact", section="§21.5",
+        kernel="appendix_c/verify_gate3.py",
+        fn=_make_section_runner("21.5", verify_sec_21_5_kingman_gg1_and_ctmc_turn, _assert_21_5),
+    ),
+    ExerciseSpec(
+        id="21.6", tier=4,
+        title_zh="二阶泰勒海森迹量化扰动界、离群峰度坍塌与 KKT 最优位宽分配",
+        title_en="Second-Order Taylor Hessian Trace Quantization Bound and KKT Bit Allocation",
+        equations=("Eq. 21-53..21-60",), epistemic="exact", section="§21.6",
+        kernel="appendix_c/verify_gate3.py",
+        fn=_make_section_runner("21.6", verify_sec_21_6_hessian_quant_bound, _assert_21_6),
+    ),
+)
+
+
+def _build_cli() -> ChapterCLI:
+    return ChapterCLI(
+        chapter_id="appendix_c",
+        title_zh="附录 C · 关卡 3 进阶数学定理零 GPU 高精度核验套件（§21.1–§21.6）",
+        title_en="Appendix C: Gate-3 Advanced Mathematics Proof Verifiers (§21.1–§21.6)",
+        specs=EXERCISE_SPECS,
+    )
+
+
+def verify_all() -> dict[str, Any]:
+    """Run and assert all 6 Gate-3 proof verifiers (§21.1-§21.6)."""
+    t0 = time.perf_counter()
+    s1 = verify_sec_21_1_rl_preference_diffro()
+    s2 = verify_sec_21_2_discrete_diffusion_elbo_vrpo()
+    s3 = verify_sec_21_3_infonce_mi_and_psd_fad()
+    s4 = verify_sec_21_4_foa_intensity_and_so3()
+    s5 = verify_sec_21_5_kingman_gg1_and_ctmc_turn()
+    s6 = verify_sec_21_6_hessian_quant_bound()
+
+    _assert_21_1(s1)
+    _assert_21_2(s2)
+    _assert_21_3(s3)
+    _assert_21_4(s4)
+    _assert_21_5(s5)
+    _assert_21_6(s6)
 
     elapsed = time.perf_counter() - t0
     return {
@@ -779,10 +877,9 @@ def verify_all() -> dict[str, Any]:
     }
 
 
-def main() -> int:
-    report = verify_all()
-    print(json.dumps(report, indent=2, ensure_ascii=False))
-    return 0
+def main(argv: Sequence[str] | None = None) -> int:
+    """Unified ChapterCLI entry point supporting --list/--exercise/--tier/--trace/--json/--lang/--quiet."""
+    return _build_cli().main(argv)
 
 
 if __name__ == "__main__":

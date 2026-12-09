@@ -2,12 +2,26 @@
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch03.chapter03_experiments
+    .venv/bin/python -m codes.chapters.ch03.chapter03_experiments --list
+    .venv/bin/python -m codes.chapters.ch03.chapter03_experiments --exercise E03-04 --trace
+    .venv/bin/python -m codes.chapters.ch03.chapter03_experiments --tier 4 --lang en
+    .venv/bin/python -m codes.chapters.ch03.chapter03_experiments --json
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
+import copy
+from functools import lru_cache
 import math
+from typing import Any
+
 import numpy as np
 
+from codes.chapters.ch00.cli_runner import (
+    ChapterCLI,
+    ExerciseSpec,
+    format_trace_step,
+)
 from codes.chapters.ch00.core.math_foundations import conv1d_receptive_field
 from codes.chapters.ch03.core.vocoder_gan_flow import (
     boundary_click_metric,
@@ -57,184 +71,88 @@ def _fit_kmeans(x: np.ndarray, k: int, rng: np.random.Generator, iters: int = 10
     return centers
 
 
-def run_all_experiments() -> dict[str, dict]:
-    """Run E03-01..E03-18 deterministically on CPU (< 0.5 s total)."""
-    out: dict[str, dict] = {}
+@lru_cache(maxsize=1)
+def _ch03_rng_checkpoints() -> dict[str, dict[str, Any]]:
+    """Snapshot canonical bit-generator states per exercise so standalone & full runs match bit-for-bit."""
     rng = np.random.default_rng(202603)
+    snaps: dict[str, dict[str, Any]] = {}
 
-    # E03-01: Multi-Resolution STFT loss sensitivity (identical vs phase-shifted vs distorted)
-    fs = 16000
-    t_arr = np.arange(2048, dtype=np.float64) / fs
-    y_clean = 0.6 * np.sin(2.0 * np.pi * 220.0 * t_arr) + 0.3 * np.sin(2.0 * np.pi * 880.0 * t_arr)
-    y_phase = 0.6 * np.sin(2.0 * np.pi * 220.0 * t_arr + 0.8) + 0.3 * np.sin(2.0 * np.pi * 880.0 * t_arr - 1.1)
-    y_env = 0.6 * np.sin(2.0 * np.pi * 220.0 * t_arr) + 0.12 * np.sin(2.0 * np.pi * 1200.0 * t_arr)
-    loss_same = multi_resolution_stft_loss(y_clean, y_clean)
-    loss_phase = multi_resolution_stft_loss(y_clean, y_phase)
-    loss_env = multi_resolution_stft_loss(y_clean, y_env)
-    out["E03-01"] = {
-        "identical_total": round(float(loss_same["total_loss"]), 8),
-        "phase_shift_sc": round(float(loss_phase["sc_loss"]), 4),
-        "phase_shift_total": round(float(loss_phase["total_loss"]), 4),
-        "envelope_shift_sc": round(float(loss_env["sc_loss"]), 4),
-        "envelope_shift_total": round(float(loss_env["total_loss"]), 4),
-    }
+    def _snap(eid: str) -> None:
+        snaps[eid] = copy.deepcopy(rng.bit_generator.state)
 
-    # E03-02: GAN Hinge (discriminator margin + codec generator hinge) & Feature Matching
-    d_real = np.array([1.2, 0.8, 0.5, 1.5])
-    d_fake_bad = np.array([-0.9, -0.4, -1.3, -0.2])
-    d_fake_good = np.array([0.8, 0.9, 1.1, 0.7])
-    fm_real = [np.array([[1.0, -2.0], [0.5, 1.5]]), np.array([[0.8, 0.2]])]
-    fm_fake = [np.array([[0.9, -1.8], [0.6, 1.4]]), np.array([[0.7, 0.3]])]
-    out["E03-02"] = {
-        "d_loss_weak_g": round(gan_hinge_discriminator_loss(d_real, d_fake_bad), 6),
-        "g_loss_weak_codec_hinge": round(gan_hinge_generator_loss(d_fake_bad, variant="codec_hinge"), 6),
-        "g_loss_strong_codec_hinge": round(gan_hinge_generator_loss(d_fake_good, variant="codec_hinge"), 6),
-        "fm_loss_norm": round(feature_matching_loss(fm_real, fm_fake, normalize=True), 6),
-    }
-
-    # E03-03: VQ-VAE STE forward equality & analytical vs numerical commitment gradient
-    ze_toy = np.array([[1.2, -0.7], [-0.8, 0.9]])
-    cb_toy = np.array([[1.0, -1.0], [-1.0, 1.0], [0.0, 0.0]])
-    g_out = np.array([[0.5, -0.25], [0.1, 0.4]])
-    vq_res = vq_ste_forward_backward(ze_toy, cb_toy, g_out, beta=0.25)
-    # Finite-difference check on commitment loss w.r.t. z_e[0, 0]
-    eps_fd = 1e-6
-    ze_p = ze_toy.copy(); ze_p[0, 0] += eps_fd
-    ze_m = ze_toy.copy(); ze_m[0, 0] -= eps_fd
-    fd_grad = (
-        float(vq_ste_forward_backward(ze_p, cb_toy, g_out, beta=0.25)["loss_commitment"])
-        - float(vq_ste_forward_backward(ze_m, cb_toy, g_out, beta=0.25)["loss_commitment"])
-    ) / (2.0 * eps_fd)
-    out["E03-03"] = {
-        "indices": vq_res["indices"].tolist(),
-        "forward_ste_diff": float(np.max(np.abs(vq_res["z_q_ste"] - vq_res["z_q"]))),
-        "loss_codebook": round(float(vq_res["loss_codebook"]), 6),
-        "commit_grad_err": abs(float(vq_res["grad_z_e_commit"][0, 0]) - fd_grad),
-    }
-
-    # E03-04: Codebook collapse under drift vs EMA + dead-code expiration reset
-    vocab = 32
-    dim = 4
-    cb_init = rng.standard_normal((vocab, dim)) * 0.4
-    cb_init[4:] += 6.0  # Simulate 28 poorly initialized codes outside data manifold
-    data_drift = rng.standard_normal((160, dim)) * 0.5
-    idx_vanilla, _ = vq_nearest_neighbors(data_drift, cb_init)
-    stat_before = codebook_utilization_and_perplexity(idx_vanilla, vocab)
-    ema_cnt = np.zeros(vocab, dtype=np.float64)
+    # E03-04 draws
+    _snap("E03-04")
+    cb_init = rng.standard_normal((32, 4)) * 0.4
+    cb_init[4:] += 6.0
+    data_drift = rng.standard_normal((160, 4)) * 0.5
+    ema_cnt = np.zeros(32, dtype=np.float64)
     ema_sum = cb_init.copy() * 1e-3
     cb_ema = cb_init.copy()
-    total_resets = 0
-    for step in range(4):
+    for _ in range(4):
         idx_cur, _ = vq_nearest_neighbors(data_drift, cb_ema)
         upd = ema_codebook_update(
             data_drift, idx_cur, ema_cnt, ema_sum, decay=0.8, dead_threshold=1.5, rng=rng
         )
-        cb_ema = upd["codebook"]
-        ema_cnt = upd["ema_count"]
-        ema_sum = upd["ema_sum"]
-        total_resets += int(upd["n_reset"])
-    idx_after, _ = vq_nearest_neighbors(data_drift, cb_ema)
-    stat_after = codebook_utilization_and_perplexity(idx_after, vocab)
-    out["E03-04"] = {
-        "util_before": round(stat_before["utilization"], 4),
-        "ppl_before": round(stat_before["perplexity"], 3),
-        "util_after": round(stat_after["utilization"], 4),
-        "ppl_after": round(stat_after["perplexity"], 3),
-        "total_resets": total_resets,
-    }
+        cb_ema, ema_cnt, ema_sum = upd["codebook"], upd["ema_count"], upd["ema_sum"]
 
-    # E03-05: SimVQ linear reparameterization C_eff = C @ W (global update when only 1 code fires)
-    basis_c = rng.standard_normal((16, 4))
-    proj_w = np.eye(4, dtype=np.float64)
-    z_single = basis_c[0:1] + np.array([[0.25, -0.15, 0.10, -0.20]])
-    sim_res = simvq_forward_backward(z_single, basis_c, proj_w, np.ones_like(z_single), beta=0.25)
-    direct_nonzero = int(np.sum(np.linalg.norm(sim_res["grad_c_eff_direct"], axis=1) > 1e-12))
-    w_updated = proj_w - 0.5 * sim_res["grad_w"]
-    c_eff_delta = np.linalg.norm((basis_c @ w_updated) - sim_res["c_eff"], axis=1)
-    coupled_moved = int(np.sum(c_eff_delta > 1e-12))
-    out["E03-05"] = {
-        "direct_vq_updated_codes": direct_nonzero,
-        "simvq_coupled_moved_codes": coupled_moved,
-        "vocab_size": 16,
-    }
+    # E03-05 draws
+    _snap("E03-05")
+    rng.standard_normal((16, 4))
 
-    # E03-06: Rotation Trick (Fifty et al., ICLR 2025) exact orthogonality & forward equivalence
-    ze_rot = np.array([[2.0, 0.0, 0.0], [1.0, 1.0, -0.5]])
-    zq_rot = np.array([[0.0, 1.5, 0.0], [-0.5, 1.2, 0.8]])
-    g_rot = np.array([[1.0, 0.0, 0.0], [0.3, -0.7, 0.2]])
-    rot_res = rotation_trick_forward_backward(ze_rot, zq_rot, g_rot)
-    r0 = rot_res["rotations"][0]
-    ortho_err = float(np.max(np.abs(r0.T @ r0 - np.eye(3))))
-    fwd_err = float(np.max(np.abs(rot_res["z_q_rot"] - zq_rot)))
-    out["E03-06"] = {
-        "ortho_err": ortho_err,
-        "forward_err": fwd_err,
-        "scale_frame0": round(float(rot_res["scales"][0]), 6),
-        "grad_frame0": [round(float(v), 6) for v in rot_res["grad_z_e"][0]],
-    }
+    # E03-07 draws
+    _snap("E03-07")
+    rng.standard_normal((24, 16))
+    rng.standard_normal((16, 8))
+    rng.standard_normal((32, 8))
 
-    # E03-07: Factorized L2-normalized VQ (DAC) unit-sphere identity & scale invariance
-    z_l2 = rng.standard_normal((24, 16))
-    w_in = rng.standard_normal((16, 8)) / math.sqrt(16)
-    cb_l2 = rng.standard_normal((32, 8))
-    res_1x = l2_normalized_vq(z_l2, cb_l2, w_in=w_in)
-    res_5x = l2_normalized_vq(5.0 * z_l2, cb_l2, w_in=w_in)
-    euclid_check = np.sum((res_1x["u_hat"][:, None, :] - res_1x["cb_hat"][None, :, :]) ** 2, axis=-1)
-    sphere_err = float(np.max(np.abs(euclid_check - res_1x["sq_dists"])))
-    out["E03-07"] = {
-        "sphere_identity_err": sphere_err,
-        "scale_invariant_match": bool(np.array_equal(res_1x["indices"], res_5x["indices"])),
-    }
-
-    # E03-08: Multi-stage RVQ residual energy decay & quantizer dropout (Q=1, 2, 4, 8)
+    # E03-08 draws
+    _snap("E03-08")
     z_rvq = rng.standard_normal((128, 8))
-    rvq_cbs = []
     rem = z_rvq.copy()
     for _ in range(8):
         cb_q = _fit_kmeans(rem, k=8, rng=rng, iters=8)
-        rvq_cbs.append(cb_q)
         _, q_vec = vq_nearest_neighbors(rem, cb_q)
         rem = rem - q_vec
-    rvq_full = rvq_encode_decode(z_rvq, rvq_cbs, active_quantizers=8)
-    rvq_q4 = rvq_encode_decode(z_rvq, rvq_cbs, active_quantizers=4)
-    tokens_qt = swap_time_codebook_axes(rvq_full["indices"])
-    out["E03-08"] = {
-        "snr_q1_q2_q4_q8_db": [
-            round(rvq_full["stage_snr_db"][q - 1], 3) for q in (1, 2, 4, 8)
-        ],
-        "truncation_q4_matches_full_stage4": abs(rvq_q4["stage_mse"][-1] - rvq_full["stage_mse"][3]) < 1e-12,
-        "swapped_shape_qt": list(tokens_qt.shape),
-    }
 
-    # E03-09: Implicit quantizers FSQ (S3 / X-Codec2 / NeuCodec / Stable), LFQ & BSQ error bound
-    s3_levels = [3] * 8
-    xcodec2_levels = [4] * 8
-    neucodec_levels = [4] * 8
-    z_fsq_neu = rng.standard_normal((32, 8)) * 1.4
-    fsq_neu = fsq_encode_decode(z_fsq_neu, neucodec_levels)
-    roundtrip_err = float(
-        np.max(np.abs(fsq_indices_to_codes(fsq_neu["token_ids"], neucodec_levels) - fsq_neu["codes"]))
-    )
-    bsq_res = bsq_encode_decode(rng.standard_normal((64, 13)))
-    lfq_uniform = lfq_encode_decode(rng.standard_normal((64, 6)) * 2.0, gamma=1.0)
-    lfq_collapsed = lfq_encode_decode(np.ones((64, 6)) * 2.0, gamma=1.0)
-    out["E03-09"] = {
-        "s3_vocab": int(np.prod(s3_levels)),
-        "xcodec2_vocab": int(np.prod(xcodec2_levels)),
-        "neucodec_levels": neucodec_levels,
-        "neucodec_vocab": int(fsq_neu["vocab_size"]),
-        "neucodec_bits_per_frame": round(math.log2(int(fsq_neu["vocab_size"])), 2),
-        "neucodec_bps_50hz": round(codec_bitrate_bps(50.0, [int(fsq_neu["vocab_size"])]), 2),
-        "fsq_roundtrip_err": roundtrip_err,
-        "bsq_d13_max_sq_err": round(float(bsq_res["max_sq_error"]), 6),
-        "bsq_d13_bound": round(float(bsq_res["theoretical_bound"]), 6),
-        "lfq_uniform_lt_collapsed": bool(lfq_uniform["entropy_loss"] < lfq_collapsed["entropy_loss"]),
-    }
+    # E03-09 draws
+    _snap("E03-09")
+    rng.standard_normal((32, 8))
+    rng.standard_normal((64, 13))
+    rng.standard_normal((64, 6))
 
-    # E03-10: Mimi stride chain & Split-RVQ semantic-acoustic decoupling + WavLM distillation
-    mimi_chain = [(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)]
-    mimi_stride, mimi_rf = conv1d_receptive_field(mimi_chain)
-    # Toy latent with orthogonal semantic (dims 0..3) and acoustic (dims 4..7) subspaces
+    # E03-10 draws
+    _snap("E03-10")
+    z_mimi = rng.standard_normal((64, 8))
+    _fit_kmeans(z_mimi[:, :4], k=8, rng=rng, iters=8)
+    ac_rem = z_mimi[:, 4:].copy()
+    for _ in range(3):
+        c = _fit_kmeans(ac_rem, k=8, rng=rng, iters=8)
+        _, qv = vq_nearest_neighbors(ac_rem, c)
+        ac_rem = ac_rem - qv
+
+    # E03-14 draws
+    _snap("E03-14")
+    rng.standard_normal((3, 40))
+    rng.standard_normal((4, 3, 3))
+    rng.standard_normal(4)
+    rng.standard_normal((2, 4, 3))
+    rng.standard_normal(2)
+
+    # E03-17 draws
+    _snap("E03-17")
+    return snaps
+
+
+def _rng_for(eid: str) -> np.random.Generator:
+    """Return a fresh Generator initialized to the exact canonical state for ``eid``."""
+    rng = np.random.default_rng(0)
+    rng.bit_generator.state = copy.deepcopy(_ch03_rng_checkpoints()[eid])
+    return rng
+
+
+def _build_mimi_split_rvq_fixture() -> tuple[np.ndarray, dict[str, Any]]:
+    """Pure helper constructing the deterministic Mimi Split-RVQ latent & result (shared by E03-10 & E03-18)."""
+    rng = _rng_for("E03-10")
     z_mimi = rng.standard_normal((64, 8))
     w_in_sem = np.vstack([np.eye(4), np.zeros((4, 4))])
     w_out_sem = np.hstack([np.eye(4), np.zeros((4, 4))])
@@ -251,75 +169,12 @@ def run_all_experiments() -> dict[str, dict]:
     split_res = split_rvq_encode_decode(
         z_mimi, w_in_sem, w_out_sem, sem_cb, w_in_ac, w_out_ac, ac_cbs
     )
-    # Compare with WavLM-L6 cosine distillation loss
-    proj_p = np.vstack([np.eye(4), np.zeros((4, 4))])
-    wavlm_tgt = z_mimi[:, :4]
-    distill_loss = wavlm_cosine_distillation_loss(split_res["z_sem_hat"], proj_p, wavlm_tgt)
-    out["E03-10"] = {
-        "mimi_stride": mimi_stride,
-        "mimi_hz": 24000.0 / mimi_stride,
-        "mimi_rf_samples": mimi_rf,
-        "split_rvq_mse": round(float(split_res["recon_mse"]), 6),
-        "wavlm_cosine_distill_loss": round(distill_loss, 6),
-    }
+    return z_mimi, split_res
 
-    # E03-11: Mimi 3-bitrate evaluation trap & multi-codec bitrate arithmetic
-    out["E03-11"] = {
-        "mimi_6cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 6) / 1000.0, 4),
-        "mimi_8cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 8) / 1000.0, 4),
-        "mimi_16cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 16) / 1000.0, 4),
-        "qwen_tts_12hz_kbps": round(codec_bitrate_bps(12.5, [2048] * 16) / 1000.0, 4),
-        "single_codec_bps": round(codec_bitrate_bps(24000.0 / 1024.0, [8192]), 4),
-        "s3tokenizer_bps": round(codec_bitrate_bps(25.0, [3 ** 8]), 4),
-        "focalcodec_12hz_bps": round(codec_bitrate_bps(12.5, [2 ** 13]), 4),
-        "tadicodec_6hz_bps": round(codec_bitrate_bps(6.25, [2 ** 14]), 4),
-    }
 
-    # E03-12: Ultra-low fixed frame rate latency floor vs VFR merging & Acoustic BPE compression
-    frame_rates = [50.0, 25.0, 12.5, 6.25, 5.0]
-    floor_ms = {f"{fr:g}Hz": round(1000.0 / fr, 2) for fr in frame_rates}
-    # Toy VFR merge: collapse runs of identical steady-vowel/silence frames (max span=4)
-    seq_fixed = [0, 0, 0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 5, 0, 0, 0, 6, 7]
-    vfr_units = []
-    i = 0
-    while i < len(seq_fixed):
-        j = i + 1
-        while j < len(seq_fixed) and seq_fixed[j] == seq_fixed[i] and (j - i) < 4:
-            j += 1
-        vfr_units.append((seq_fixed[i], j - i))
-        i = j
-    # Toy Acoustic BPE: merge most frequent adjacent pair on repeated phonetic motif
-    tok_seq = [1, 2, 3, 1, 2, 3, 4, 1, 2, 3, 5, 1, 2, 3]
-    merged_seq = []
-    idx_p = 0
-    while idx_p < len(tok_seq):
-        if idx_p + 1 < len(tok_seq) and tok_seq[idx_p] == 1 and tok_seq[idx_p + 1] == 2:
-            merged_seq.append(100)
-            idx_p += 2
-        else:
-            merged_seq.append(tok_seq[idx_p])
-            idx_p += 1
-    out["E03-12"] = {
-        "frame_floor_ms": floor_ms,
-        "vfr_compression_ratio": round(len(seq_fixed) / len(vfr_units), 4),
-        "bpe_compression_ratio": round(len(tok_seq) / len(merged_seq), 4),
-    }
-
-    # E03-13: Transposed Conv1D checkerboard aliasing vs divisible kernel & Snake activation
-    prof_bad = transposed_conv1d_overlap_profile(n_in=8, kernel_size=5, stride=2)
-    prof_good = transposed_conv1d_overlap_profile(n_in=8, kernel_size=4, stride=2)
-    interior_bad = prof_bad[4:-4]
-    interior_good = prof_good[4:-4]
-    x_sn = np.linspace(-2.0, 2.0, 9)
-    y_sn = snake_activation(x_sn, alpha=2.0)
-    out["E03-13"] = {
-        "uneven_k5_s2_interior_min_max": [float(np.min(interior_bad)), float(np.max(interior_bad))],
-        "divisible_k4_s2_interior_min_max": [float(np.min(interior_good)), float(np.max(interior_good))],
-        "snake_zero_point": round(float(y_sn[4]), 6),
-        "snake_monotone_nonneg_deriv": bool(np.all(np.diff(y_sn) > 0.0)),
-    }
-
-    # E03-14: Causal Conv1D 2-layer dilated ring-buffer streaming vs offline exact equivalence
+def _run_causal_stream_fixture() -> float:
+    """Pure helper running the 2-layer dilated causal Conv1D ring-buffer check (shared by E03-14 & E03-18)."""
+    rng = _rng_for("E03-14")
     x_stream = rng.standard_normal((3, 40))
     w1 = rng.standard_normal((4, 3, 3)) * 0.4
     b1 = rng.standard_normal(4) * 0.1
@@ -330,13 +185,12 @@ def run_all_experiments() -> dict[str, dict]:
         layers=[(w1, b1, 1), (w2, b2, 2)],
         chunk_sizes=[1, 3, 5, 7, 11, 13],
     )
-    out["E03-14"] = {
-        "max_abs_err": max_stream_err,
-        "cache_frames_l1_l2": [(3 - 1) * 1, (3 - 1) * 2],
-        "istft_tail_n1024_h256": istft_streaming_tail_samples(1024, 256),
-    }
+    return max_stream_err
 
-    # E03-15: Chunk-boundary hard cut vs complementary Hann OLA crossfade (w_out + w_in = 1)
+
+def _run_ola_vs_hard_fixture() -> tuple[float, dict[str, float], dict[str, float]]:
+    """Pure helper running hard-cut vs complementary Hann OLA seam check (shared by E03-15 & E03-18)."""
+    fs = 16000
     w_out, w_in = complementary_hann_fade(128)
     unity_err = float(np.max(np.abs((w_out + w_in) - 1.0)))
     hop = 640
@@ -344,7 +198,7 @@ def run_all_experiments() -> dict[str, dict]:
     chunks_hard = []
     chunks_ola = []
     for ci in range(4):
-        phase_err = 0.75 * (ci % 2)  # Simulates non-causal chunk phase mismatch
+        phase_err = 0.75 * (ci % 2)
         t_h = (np.arange(hop, dtype=np.float64) + ci * hop) / fs
         chunks_hard.append(0.7 * np.sin(2.0 * np.pi * 240.0 * t_h + phase_err))
         t_o = (np.arange(hop + ovl, dtype=np.float64) + ci * hop) / fs
@@ -353,21 +207,422 @@ def run_all_experiments() -> dict[str, dict]:
     sig_ola, b_ola = stitch_chunks_ola_crossfade(chunks_ola, overlap_len=ovl)
     m_hard = boundary_click_metric(sig_hard, b_hard, window=8)
     m_ola = boundary_click_metric(sig_ola, b_ola, window=8)
-    out["E03-15"] = {
+    return unity_err, m_hard, m_ola
+
+
+# ---------------------------------------------------------------------------
+# Standalone per-exercise runners (E03-01 .. E03-18)
+# ---------------------------------------------------------------------------
+
+
+def _run_e03_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-01: Multi-Resolution STFT loss sensitivity (identical vs phase-shifted vs distorted)."""
+    fs = 16000
+    t_arr = np.arange(2048, dtype=np.float64) / fs
+    y_clean = 0.6 * np.sin(2.0 * np.pi * 220.0 * t_arr) + 0.3 * np.sin(2.0 * np.pi * 880.0 * t_arr)
+    y_phase = 0.6 * np.sin(2.0 * np.pi * 220.0 * t_arr + 0.8) + 0.3 * np.sin(2.0 * np.pi * 880.0 * t_arr - 1.1)
+    y_env = 0.6 * np.sin(2.0 * np.pi * 220.0 * t_arr) + 0.12 * np.sin(2.0 * np.pi * 1200.0 * t_arr)
+    loss_same = multi_resolution_stft_loss(y_clean, y_clean)
+    loss_phase = multi_resolution_stft_loss(y_clean, y_phase)
+    loss_env = multi_resolution_stft_loss(y_clean, y_env)
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Identical waveform MR-STFT loss", round(float(loss_same["total_loss"]), 8)))
+            print(format_trace_step(2, "Pure phase-shift (+0.8/-1.1 rad) MR-STFT", f"SC={loss_phase['sc_loss']:.4f}, total={loss_phase['total_loss']:.4f}"))
+            print(format_trace_step(3, "Harmonic envelope distortion (880->1200 Hz)", f"SC={loss_env['sc_loss']:.4f}, total={loss_env['total_loss']:.4f}"))
+        else:
+            print(format_trace_step(1, "完全相同波形 MR-STFT 损失", round(float(loss_same["total_loss"]), 8)))
+            print(format_trace_step(2, "纯相位偏移 (+0.8/-1.1 rad) MR-STFT", f"SC={loss_phase['sc_loss']:.4f}, total={loss_phase['total_loss']:.4f}（幅度谱近乎不敏感）"))
+            print(format_trace_step(3, "谱包络畸变 (880->1200 Hz) MR-STFT", f"SC={loss_env['sc_loss']:.4f}, total={loss_env['total_loss']:.4f}"))
+    return {
+        "identical_total": round(float(loss_same["total_loss"]), 8),
+        "phase_shift_sc": round(float(loss_phase["sc_loss"]), 4),
+        "phase_shift_total": round(float(loss_phase["total_loss"]), 4),
+        "envelope_shift_sc": round(float(loss_env["sc_loss"]), 4),
+        "envelope_shift_total": round(float(loss_env["total_loss"]), 4),
+    }
+
+
+def _run_e03_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-02: GAN Hinge (discriminator margin + codec generator hinge) & Feature Matching."""
+    d_real = np.array([1.2, 0.8, 0.5, 1.5])
+    d_fake_bad = np.array([-0.9, -0.4, -1.3, -0.2])
+    d_fake_good = np.array([0.8, 0.9, 1.1, 0.7])
+    fm_real = [np.array([[1.0, -2.0], [0.5, 1.5]]), np.array([[0.8, 0.2]])]
+    fm_fake = [np.array([[0.9, -1.8], [0.6, 1.4]]), np.array([[0.7, 0.3]])]
+    d_loss = gan_hinge_discriminator_loss(d_real, d_fake_bad)
+    g_weak = gan_hinge_generator_loss(d_fake_bad, variant="codec_hinge")
+    g_strong = gan_hinge_generator_loss(d_fake_good, variant="codec_hinge")
+    fm_loss = feature_matching_loss(fm_real, fm_fake, normalize=True)
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Discriminator hinge loss (weak generator)", round(d_loss, 6)))
+            print(format_trace_step(2, "Codec generator hinge: weak G vs strong G", f"{g_weak:.6f} -> {g_strong:.6f}"))
+            print(format_trace_step(3, "Normalized 2-layer L1 feature matching loss", round(fm_loss, 6)))
+        else:
+            print(format_trace_step(1, "判别器 Hinge 损失 (弱生成器)", round(d_loss, 6)))
+            print(format_trace_step(2, "编解码生成器 Hinge 损失 (弱 -> 强)", f"{g_weak:.6f} -> {g_strong:.6f}"))
+            print(format_trace_step(3, "双层归一化 L1 特征匹配损失", round(fm_loss, 6)))
+    return {
+        "d_loss_weak_g": round(d_loss, 6),
+        "g_loss_weak_codec_hinge": round(g_weak, 6),
+        "g_loss_strong_codec_hinge": round(g_strong, 6),
+        "fm_loss_norm": round(fm_loss, 6),
+    }
+
+
+def _run_e03_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-03: VQ-VAE STE forward equality & analytical vs numerical commitment gradient."""
+    ze_toy = np.array([[1.2, -0.7], [-0.8, 0.9]])
+    cb_toy = np.array([[1.0, -1.0], [-1.0, 1.0], [0.0, 0.0]])
+    g_out = np.array([[0.5, -0.25], [0.1, 0.4]])
+    vq_res = vq_ste_forward_backward(ze_toy, cb_toy, g_out, beta=0.25)
+    eps_fd = 1e-6
+    ze_p = ze_toy.copy(); ze_p[0, 0] += eps_fd
+    ze_m = ze_toy.copy(); ze_m[0, 0] -= eps_fd
+    fd_grad = (
+        float(vq_ste_forward_backward(ze_p, cb_toy, g_out, beta=0.25)["loss_commitment"])
+        - float(vq_ste_forward_backward(ze_m, cb_toy, g_out, beta=0.25)["loss_commitment"])
+    ) / (2.0 * eps_fd)
+    grad_err = abs(float(vq_res["grad_z_e_commit"][0, 0]) - fd_grad)
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Nearest-neighbor indices & STE forward equality", f"idx={vq_res['indices'].tolist()}, max|z_q_ste - z_q|={float(np.max(np.abs(vq_res['z_q_ste'] - vq_res['z_q']))):.1e}"))
+            print(format_trace_step(2, "Codebook & commitment MSE (beta=0.25)", f"L_cb={vq_res['loss_codebook']:.6f}, L_cmt={vq_res['loss_commitment']:.6f}"))
+            print(format_trace_step(3, "Commitment grad analytic vs central FD", f"analytic={vq_res['grad_z_e_commit'][0,0]:.8f}, fd={fd_grad:.8f}, err={grad_err:.2e}"))
+        else:
+            print(format_trace_step(1, "最近邻索引与 STE 前向严格等价性", f"idx={vq_res['indices'].tolist()}, max|z_q_ste - z_q|={float(np.max(np.abs(vq_res['z_q_ste'] - vq_res['z_q']))):.1e}"))
+            print(format_trace_step(2, "码本损失与承诺损失 (beta=0.25)", f"L_cb={vq_res['loss_codebook']:.6f}, L_cmt={vq_res['loss_commitment']:.6f}"))
+            print(format_trace_step(3, "承诺损失解析梯度 vs 中心有限差分", f"解析={vq_res['grad_z_e_commit'][0,0]:.8f}, 差分={fd_grad:.8f}, 误差={grad_err:.2e}"))
+    return {
+        "indices": vq_res["indices"].tolist(),
+        "forward_ste_diff": float(np.max(np.abs(vq_res["z_q_ste"] - vq_res["z_q"]))),
+        "loss_codebook": round(float(vq_res["loss_codebook"]), 6),
+        "commit_grad_err": grad_err,
+    }
+
+
+def _run_e03_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-04: Codebook collapse under drift vs EMA + dead-code expiration reset."""
+    rng = _rng_for("E03-04")
+    vocab = 32
+    dim = 4
+    cb_init = rng.standard_normal((vocab, dim)) * 0.4
+    cb_init[4:] += 6.0  # Simulate 28 poorly initialized codes outside data manifold
+    data_drift = rng.standard_normal((160, dim)) * 0.5
+    idx_vanilla, _ = vq_nearest_neighbors(data_drift, cb_init)
+    stat_before = codebook_utilization_and_perplexity(idx_vanilla, vocab)
+    if trace:
+        if lang == "en":
+            print(format_trace_step(0, "Vanilla VQ (no reset, 28 codes stranded at +6.0)", f"active={int(stat_before['active_codes'])}/{vocab} ({stat_before['utilization']*100:.1f}%), PPL={stat_before['perplexity']:.3f}"))
+        else:
+            print(format_trace_step(0, "朴素 VQ（无复活，28 码字初始化在 +6.0 荒漠区）", f"活跃={int(stat_before['active_codes'])}/{vocab} ({stat_before['utilization']*100:.1f}%), 困惑度={stat_before['perplexity']:.3f}"))
+    ema_cnt = np.zeros(vocab, dtype=np.float64)
+    ema_sum = cb_init.copy() * 1e-3
+    cb_ema = cb_init.copy()
+    total_resets = 0
+    for step in range(4):
+        idx_cur, _ = vq_nearest_neighbors(data_drift, cb_ema)
+        upd = ema_codebook_update(
+            data_drift, idx_cur, ema_cnt, ema_sum, decay=0.8, dead_threshold=1.5, rng=rng
+        )
+        cb_ema = upd["codebook"]
+        ema_cnt = upd["ema_count"]
+        ema_sum = upd["ema_sum"]
+        total_resets += int(upd["n_reset"])
+        if trace:
+            idx_s, _ = vq_nearest_neighbors(data_drift, cb_ema)
+            st_s = codebook_utilization_and_perplexity(idx_s, vocab)
+            lbl = f"EMA Step {step + 1} (reset={int(upd['n_reset'])})" if lang == "en" else f"EMA 第 {step + 1} 步 (复活 {int(upd['n_reset'])} 死码)"
+            print(format_trace_step(step + 1, lbl, f"active={int(st_s['active_codes'])}/{vocab} ({st_s['utilization']*100:.1f}%), PPL={st_s['perplexity']:.3f}"))
+    idx_after, _ = vq_nearest_neighbors(data_drift, cb_ema)
+    stat_after = codebook_utilization_and_perplexity(idx_after, vocab)
+    return {
+        "util_before": round(stat_before["utilization"], 4),
+        "ppl_before": round(stat_before["perplexity"], 3),
+        "util_after": round(stat_after["utilization"], 4),
+        "ppl_after": round(stat_after["perplexity"], 3),
+        "total_resets": total_resets,
+    }
+
+
+def _run_e03_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-05: SimVQ linear reparameterization C_eff = C @ W (global update when only 1 code fires)."""
+    rng = _rng_for("E03-05")
+    basis_c = rng.standard_normal((16, 4))
+    proj_w = np.eye(4, dtype=np.float64)
+    z_single = basis_c[0:1] + np.array([[0.25, -0.15, 0.10, -0.20]])
+    sim_res = simvq_forward_backward(z_single, basis_c, proj_w, np.ones_like(z_single), beta=0.25)
+    direct_nonzero = int(np.sum(np.linalg.norm(sim_res["grad_c_eff_direct"], axis=1) > 1e-12))
+    w_updated = proj_w - 0.5 * sim_res["grad_w"]
+    c_eff_delta = np.linalg.norm((basis_c @ w_updated) - sim_res["c_eff"], axis=1)
+    coupled_moved = int(np.sum(c_eff_delta > 1e-12))
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Direct VQ nonzero rows when only code 0 fires", f"{direct_nonzero}/16"))
+            print(format_trace_step(2, "SimVQ rows moved after 1 step on W (C_eff = C @ W)", f"{coupled_moved}/16 (100% globally coupled)"))
+        else:
+            print(format_trace_step(1, "仅 0 号码字命中时，直接 VQ 更新行数", f"{direct_nonzero}/16"))
+            print(format_trace_step(2, "SimVQ 更新共享投影矩阵 W 后联动移动码字数", f"{coupled_moved}/16（全体码字协同旋转！）"))
+    return {
+        "direct_vq_updated_codes": direct_nonzero,
+        "simvq_coupled_moved_codes": coupled_moved,
+        "vocab_size": 16,
+    }
+
+
+def _run_e03_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-06: Rotation Trick (Fifty et al., ICLR 2025) exact orthogonality & forward equivalence."""
+    ze_rot = np.array([[2.0, 0.0, 0.0], [1.0, 1.0, -0.5]])
+    zq_rot = np.array([[0.0, 1.5, 0.0], [-0.5, 1.2, 0.8]])
+    g_rot = np.array([[1.0, 0.0, 0.0], [0.3, -0.7, 0.2]])
+    rot_res = rotation_trick_forward_backward(ze_rot, zq_rot, g_rot)
+    r0 = rot_res["rotations"][0]
+    ortho_err = float(np.max(np.abs(r0.T @ r0 - np.eye(3))))
+    fwd_err = float(np.max(np.abs(rot_res["z_q_rot"] - zq_rot)))
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "SO(3) orthogonality ||R^T R - I||_inf & forward err", f"ortho={ortho_err:.2e}, fwd={fwd_err:.2e}"))
+            print(format_trace_step(2, "Frame-0 scale lambda=||z_q||/||z_e|| & rotated grad", f"lambda={rot_res['scales'][0]:.4f}, grad={np.round(rot_res['grad_z_e'][0], 6).tolist()}"))
+        else:
+            print(format_trace_step(1, "SO(3) 正交误差 ||R^T R - I||_inf 与前向等价误差", f"正交={ortho_err:.2e}, 前向={fwd_err:.2e}"))
+            print(format_trace_step(2, "第 0 帧模长比 lambda 与旋转反传梯度", f"lambda={rot_res['scales'][0]:.4f}, grad={np.round(rot_res['grad_z_e'][0], 6).tolist()}"))
+    return {
+        "ortho_err": ortho_err,
+        "forward_err": fwd_err,
+        "scale_frame0": round(float(rot_res["scales"][0]), 6),
+        "grad_frame0": [round(float(v), 6) for v in rot_res["grad_z_e"][0]],
+    }
+
+
+def _run_e03_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-07: Factorized L2-normalized VQ (DAC) unit-sphere identity & scale invariance."""
+    rng = _rng_for("E03-07")
+    z_l2 = rng.standard_normal((24, 16))
+    w_in = rng.standard_normal((16, 8)) / math.sqrt(16)
+    cb_l2 = rng.standard_normal((32, 8))
+    res_1x = l2_normalized_vq(z_l2, cb_l2, w_in=w_in)
+    res_5x = l2_normalized_vq(5.0 * z_l2, cb_l2, w_in=w_in)
+    euclid_check = np.sum((res_1x["u_hat"][:, None, :] - res_1x["cb_hat"][None, :, :]) ** 2, axis=-1)
+    sphere_err = float(np.max(np.abs(euclid_check - res_1x["sq_dists"])))
+    scale_match = bool(np.array_equal(res_1x["indices"], res_5x["indices"]))
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Unit-sphere identity max ||u-e||^2 - (2 - 2<u,e>)", sphere_err))
+            print(format_trace_step(2, "Scale invariance (1x vs 5x latent indices identical)", scale_match))
+        else:
+            print(format_trace_step(1, "单位球面恒等式误差 ||u-e||^2 - (2 - 2<u,e>)", sphere_err))
+            print(format_trace_step(2, "5 倍幅值缩放索引严格不变性", scale_match))
+    return {
+        "sphere_identity_err": sphere_err,
+        "scale_invariant_match": scale_match,
+    }
+
+
+def _run_e03_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-08: Multi-stage RVQ residual energy decay & quantizer dropout (Q=1, 2, 4, 8)."""
+    rng = _rng_for("E03-08")
+    z_rvq = rng.standard_normal((128, 8))
+    rvq_cbs = []
+    rem = z_rvq.copy()
+    for _ in range(8):
+        cb_q = _fit_kmeans(rem, k=8, rng=rng, iters=8)
+        rvq_cbs.append(cb_q)
+        _, q_vec = vq_nearest_neighbors(rem, cb_q)
+        rem = rem - q_vec
+    rvq_full = rvq_encode_decode(z_rvq, rvq_cbs, active_quantizers=8)
+    rvq_q4 = rvq_encode_decode(z_rvq, rvq_cbs, active_quantizers=4)
+    tokens_qt = swap_time_codebook_axes(rvq_full["indices"])
+    snrs = [round(rvq_full["stage_snr_db"][q - 1], 3) for q in (1, 2, 4, 8)]
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "RVQ SNR progression (Q=1, 2, 4, 8)", snrs, unit="dB"))
+            print(format_trace_step(2, "N9 axis bridge (T, Q) -> (Q, T)", f"{rvq_full['indices'].shape} -> {tokens_qt.shape}"))
+        else:
+            print(format_trace_step(1, "8 级 RVQ 重建信噪比递进 (Q=1, 2, 4, 8)", snrs, unit="dB"))
+            print(format_trace_step(2, "N9 张量轴序桥接 (T, Q) -> (Q, T)", f"{rvq_full['indices'].shape} -> {tokens_qt.shape}"))
+    return {
+        "snr_q1_q2_q4_q8_db": snrs,
+        "truncation_q4_matches_full_stage4": abs(rvq_q4["stage_mse"][-1] - rvq_full["stage_mse"][3]) < 1e-12,
+        "swapped_shape_qt": list(tokens_qt.shape),
+    }
+
+
+def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-09: Implicit quantizers FSQ (S3 / X-Codec2 / NeuCodec / Stable), LFQ & BSQ error bound."""
+    rng = _rng_for("E03-09")
+    s3_levels = [3] * 8
+    xcodec2_levels = [4] * 8
+    neucodec_levels = [4] * 8
+    z_fsq_neu = rng.standard_normal((32, 8)) * 1.4
+    fsq_neu = fsq_encode_decode(z_fsq_neu, neucodec_levels)
+    roundtrip_err = float(
+        np.max(np.abs(fsq_indices_to_codes(fsq_neu["token_ids"], neucodec_levels) - fsq_neu["codes"]))
+    )
+    bsq_res = bsq_encode_decode(rng.standard_normal((64, 13)))
+    lfq_uniform = lfq_encode_decode(rng.standard_normal((64, 6)) * 2.0, gamma=1.0)
+    lfq_collapsed = lfq_encode_decode(np.ones((64, 6)) * 2.0, gamma=1.0)
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "FSQ NeuCodec [4]*8 vocab & 50 Hz bitrate", f"V={fsq_neu['vocab_size']} (16 bit/frame -> 800 bps), bijection err={roundtrip_err}"))
+            print(format_trace_step(2, "BSQ d=13 max squared error vs theoretical bound", f"{bsq_res['max_sq_error']:.6f} <= {bsq_res['theoretical_bound']:.6f}"))
+            print(format_trace_step(3, "LFQ entropy regularizer (uniform vs collapsed)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
+        else:
+            print(format_trace_step(1, "NeuCodec 8D FSQ [4]*8 词表与 50 Hz 码率", f"V={fsq_neu['vocab_size']} (16 bit/帧 -> 800 bps), 双射回环误差={roundtrip_err}"))
+            print(format_trace_step(2, "BSQ d=13 实测最大球面误差 vs 理论上界", f"{bsq_res['max_sq_error']:.6f} <= {bsq_res['theoretical_bound']:.6f}"))
+            print(format_trace_step(3, "LFQ 熵正则对比 (均匀活跃 vs 坍缩常量)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
+    return {
+        "s3_vocab": int(np.prod(s3_levels)),
+        "xcodec2_vocab": int(np.prod(xcodec2_levels)),
+        "neucodec_levels": neucodec_levels,
+        "neucodec_vocab": int(fsq_neu["vocab_size"]),
+        "neucodec_bits_per_frame": round(math.log2(int(fsq_neu["vocab_size"])), 2),
+        "neucodec_bps_50hz": round(codec_bitrate_bps(50.0, [int(fsq_neu["vocab_size"])]), 2),
+        "fsq_roundtrip_err": roundtrip_err,
+        "bsq_d13_max_sq_err": round(float(bsq_res["max_sq_error"]), 6),
+        "bsq_d13_bound": round(float(bsq_res["theoretical_bound"]), 6),
+        "lfq_uniform_lt_collapsed": bool(lfq_uniform["entropy_loss"] < lfq_collapsed["entropy_loss"]),
+    }
+
+
+def _run_e03_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-10: Mimi stride chain & Split-RVQ semantic-acoustic decoupling + WavLM distillation."""
+    mimi_chain = [(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)]
+    mimi_stride, mimi_rf = conv1d_receptive_field(mimi_chain)
+    z_mimi, split_res = _build_mimi_split_rvq_fixture()
+    proj_p = np.vstack([np.eye(4), np.zeros((4, 4))])
+    wavlm_tgt = z_mimi[:, :4]
+    distill_loss = wavlm_cosine_distillation_loss(split_res["z_sem_hat"], proj_p, wavlm_tgt)
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Mimi 5-stage stride chain", f"S={mimi_stride} ({24000.0/mimi_stride} Hz), RF={mimi_rf} samples ({mimi_rf/24.0:.1f} ms)"))
+            print(format_trace_step(2, "Parallel Split-RVQ recon MSE & WavLM cosine loss", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
+        else:
+            print(format_trace_step(1, "Mimi 五级步长链", f"总步长={mimi_stride} ({24000.0/mimi_stride} Hz), 感受野={mimi_rf} 采样点 ({mimi_rf/24.0:.1f} ms)"))
+            print(format_trace_step(2, "并行 Split-RVQ 重建 MSE 与 WavLM 余弦蒸馏损失", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
+    return {
+        "mimi_stride": mimi_stride,
+        "mimi_hz": 24000.0 / mimi_stride,
+        "mimi_rf_samples": mimi_rf,
+        "split_rvq_mse": round(float(split_res["recon_mse"]), 6),
+        "wavlm_cosine_distill_loss": round(distill_loss, 6),
+    }
+
+
+def _run_e03_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-11: Mimi 3-bitrate evaluation trap & multi-codec bitrate arithmetic."""
+    res = {
+        "mimi_6cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 6) / 1000.0, 4),
+        "mimi_8cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 8) / 1000.0, 4),
+        "mimi_16cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 16) / 1000.0, 4),
+        "qwen_tts_12hz_kbps": round(codec_bitrate_bps(12.5, [2048] * 16) / 1000.0, 4),
+        "single_codec_bps": round(codec_bitrate_bps(24000.0 / 1024.0, [8192]), 4),
+        "s3tokenizer_bps": round(codec_bitrate_bps(25.0, [3 ** 8]), 4),
+        "focalcodec_12hz_bps": round(codec_bitrate_bps(12.5, [2 ** 13]), 4),
+        "tadicodec_6hz_bps": round(codec_bitrate_bps(6.25, [2 ** 14]), 4),
+    }
+    if trace:
+        print(format_trace_step(1, "Mimi 3-bitrate trap (6/8/16 cb @ 12.5 Hz)", f"{res['mimi_6cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_16cb_kbps']} kbps"))
+        print(format_trace_step(2, "Ultra-low single-stream codecs", f"Single={res['single_codec_bps']} bps, S3={res['s3tokenizer_bps']} bps, Focal={res['focalcodec_12hz_bps']} bps, TaDi={res['tadicodec_6hz_bps']} bps"))
+    return res
+
+
+def _run_e03_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-12: Ultra-low fixed frame rate latency floor vs VFR merging & Acoustic BPE compression."""
+    frame_rates = [50.0, 25.0, 12.5, 6.25, 5.0]
+    floor_ms = {f"{fr:g}Hz": round(1000.0 / fr, 2) for fr in frame_rates}
+    seq_fixed = [0, 0, 0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 5, 0, 0, 0, 6, 7]
+    vfr_units = []
+    i = 0
+    while i < len(seq_fixed):
+        j = i + 1
+        while j < len(seq_fixed) and seq_fixed[j] == seq_fixed[i] and (j - i) < 4:
+            j += 1
+        vfr_units.append((seq_fixed[i], j - i))
+        i = j
+    tok_seq = [1, 2, 3, 1, 2, 3, 4, 1, 2, 3, 5, 1, 2, 3]
+    merged_seq = []
+    idx_p = 0
+    while idx_p < len(tok_seq):
+        if idx_p + 1 < len(tok_seq) and tok_seq[idx_p] == 1 and tok_seq[idx_p + 1] == 2:
+            merged_seq.append(100)
+            idx_p += 2
+        else:
+            merged_seq.append(tok_seq[idx_p])
+            idx_p += 1
+    if trace:
+        print(format_trace_step(1, "Fixed-rate algorithmic floor 1000/f_r", floor_ms))
+        print(format_trace_step(2, "VFR run-length merge (20 -> 9 units)", f"ratio={len(seq_fixed)/len(vfr_units):.4f}x"))
+        print(format_trace_step(3, "Acoustic BPE bigram (1,2)->100 (14 -> 10 tokens)", f"ratio={len(tok_seq)/len(merged_seq):.4f}x"))
+    return {
+        "frame_floor_ms": floor_ms,
+        "vfr_compression_ratio": round(len(seq_fixed) / len(vfr_units), 4),
+        "bpe_compression_ratio": round(len(tok_seq) / len(merged_seq), 4),
+    }
+
+
+def _run_e03_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-13: Transposed Conv1D checkerboard aliasing vs divisible kernel & Snake activation."""
+    prof_bad = transposed_conv1d_overlap_profile(n_in=8, kernel_size=5, stride=2)
+    prof_good = transposed_conv1d_overlap_profile(n_in=8, kernel_size=4, stride=2)
+    interior_bad = prof_bad[4:-4]
+    interior_good = prof_good[4:-4]
+    x_sn = np.linspace(-2.0, 2.0, 9)
+    y_sn = snake_activation(x_sn, alpha=2.0)
+    if trace:
+        print(format_trace_step(1, "k=5, s=2 interior overlap (checkerboard!)", interior_bad.astype(int).tolist()))
+        print(format_trace_step(2, "k=4, s=2 interior overlap (uniform)", interior_good.astype(int).tolist()))
+        print(format_trace_step(3, "BigVGAN Snake(x, alpha=2.0) monotone check", f"f(0)={y_sn[4]:.6f}, strictly_inc={bool(np.all(np.diff(y_sn) > 0.0))}"))
+    return {
+        "uneven_k5_s2_interior_min_max": [float(np.min(interior_bad)), float(np.max(interior_bad))],
+        "divisible_k4_s2_interior_min_max": [float(np.min(interior_good)), float(np.max(interior_good))],
+        "snake_zero_point": round(float(y_sn[4]), 6),
+        "snake_monotone_nonneg_deriv": bool(np.all(np.diff(y_sn) > 0.0)),
+    }
+
+
+def _run_e03_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-14: Causal Conv1D 2-layer dilated ring-buffer streaming vs offline exact equivalence."""
+    max_stream_err = _run_causal_stream_fixture()
+    tail_len = istft_streaming_tail_samples(1024, 256)
+    if trace:
+        print(format_trace_step(1, "Irregular chunk schedule [1, 3, 5, 7, 11, 13] max |offline - stream|", max_stream_err))
+        print(format_trace_step(2, "Ring-buffer cache frames (k=3, d=1 & d=2)", [(3 - 1) * 1, (3 - 1) * 2]))
+        print(format_trace_step(3, "Streaming iSTFT OLA tail (N_fft=1024, H=256)", tail_len, unit="samples"))
+    return {
+        "max_abs_err": max_stream_err,
+        "cache_frames_l1_l2": [(3 - 1) * 1, (3 - 1) * 2],
+        "istft_tail_n1024_h256": tail_len,
+    }
+
+
+def _run_e03_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-15: Chunk-boundary hard cut vs complementary Hann OLA crossfade (w_out + w_in = 1)."""
+    unity_err, m_hard, m_ola = _run_ola_vs_hard_fixture()
+    supp = m_hard["max_seam_diff"] / max(m_ola["max_seam_diff"], 1e-12)
+    if trace:
+        print(format_trace_step(1, "Complementary Hann unity err max |w_out + w_in - 1|", unity_err))
+        print(format_trace_step(2, "Hard cut vs 128-sample OLA max seam jump", f"{m_hard['max_seam_diff']:.4f} -> {m_ola['max_seam_diff']:.4f} ({supp:.2f}x suppression)"))
+    return {
         "ola_unity_err": unity_err,
         "hard_max_seam_diff": round(m_hard["max_seam_diff"], 4),
         "ola_max_seam_diff": round(m_ola["max_seam_diff"], 4),
-        "click_suppression_x": round(m_hard["max_seam_diff"] / max(m_ola["max_seam_diff"], 1e-12), 2),
+        "click_suppression_x": round(supp, 2),
     }
 
-    # E03-16: Streaming vocoder latency & upsampling chain (Qwen3-Omni Code2Wav vs DiT vs Mimi)
+
+def _run_e03_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-16: Streaming vocoder latency & upsampling chain (Qwen3-Omni Code2Wav vs DiT vs Mimi)."""
     code2wav_up = upsampling_chain_product([8, 5, 4, 3]) * upsampling_chain_product([2, 2])
     mimi_up = upsampling_chain_product([2, 8, 6, 5, 4])
     lat_mimi = streaming_latency_budget_ms(12.5, block_size_frames=1.0, lookahead_frames=0.0, acoustic_delay_frames=1.0)
     lat_code2wav = streaming_latency_budget_ms(12.5, block_size_frames=1.0, lookahead_frames=0.0, compute_ms=17.0)
     lat_cosy2 = streaming_latency_budget_ms(25.0, block_size_frames=1.0, lookahead_frames=3.0, compute_ms=20.0)
     lat_qwen25_dit = streaming_latency_budget_ms(25.0, block_size_frames=24.0, lookahead_frames=24.0, compute_ms=40.0)
-    out["E03-16"] = {
+    if trace:
+        print(format_trace_step(1, "Upsampling chains (Code2Wav vs Mimi)", f"{code2wav_up}x vs {mimi_up}x (12.5 Hz -> 24 kHz)"))
+        print(format_trace_step(2, "First-packet latency comparison", f"Code2Wav={lat_code2wav['total_latency_ms']:.1f} ms | Mimi/Moshi={lat_mimi['algorithmic_latency_ms']:.1f} ms | CosyVoice2={lat_cosy2['algorithmic_latency_ms']:.1f} ms | Qwen2.5-DiT={lat_qwen25_dit['algorithmic_latency_ms']:.1f} ms"))
+    return {
         "code2wav_upsample": code2wav_up,
         "mimi_upsample": mimi_up,
         "mimi_moshi_algo_ms": round(lat_mimi["algorithmic_latency_ms"], 2),
@@ -376,8 +631,10 @@ def run_all_experiments() -> dict[str, dict]:
         "qwen25_dit_block_window_ms": round(lat_qwen25_dit["algorithmic_latency_ms"], 2),
     }
 
-    # E03-17: Red Line #4 artifact probe — speech-trained codebook on speech vs music/sibilant OOD
-    # Speech manifold lies mostly in low-frequency dims 0..3; music/sibilant activates dims 4..7
+
+def _run_e03_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-17: Red Line #4 artifact probe — speech-trained codebook on speech vs music/sibilant OOD."""
+    rng = _rng_for("E03-17")
     speech_train = np.hstack([rng.standard_normal((120, 4)) * 1.2, rng.standard_normal((120, 4)) * 0.1])
     speech_cb = _fit_kmeans(speech_train, k=16, rng=rng, iters=10)
     speech_test = np.hstack([rng.standard_normal((40, 4)) * 1.2, rng.standard_normal((40, 4)) * 0.1])
@@ -386,17 +643,30 @@ def run_all_experiments() -> dict[str, dict]:
     _, q_mu = vq_nearest_neighbors(music_ood, speech_cb)
     snr_speech = 10.0 * math.log10(float(np.mean(speech_test ** 2)) / max(float(np.mean((speech_test - q_sp) ** 2)), 1e-12))
     snr_music_ood = 10.0 * math.log10(float(np.mean(music_ood ** 2)) / max(float(np.mean((music_ood - q_mu) ** 2)), 1e-12))
-    out["E03-17"] = {
+    drop_db = snr_speech - snr_music_ood
+    if trace:
+        print(format_trace_step(1, "Speech-trained 16-codebook in-domain SNR", round(snr_speech, 3), unit="dB"))
+        print(format_trace_step(2, "Music/sibilant OOD SNR & drop", f"{snr_music_ood:.3f} dB (drop = -{drop_db:.3f} dB)"))
+    return {
         "speech_in_domain_snr_db": round(snr_speech, 3),
         "music_ood_snr_db": round(snr_music_ood, 3),
-        "ood_snr_drop_db": round(snr_speech - snr_music_ood, 3),
+        "ood_snr_drop_db": round(drop_db, 3),
     }
 
-    # E03-18: End-to-End Chapter 3 Capstone (Split-RVQ vs FSQ + Causal Ring Buffer + MR-STFT)
+
+def _run_e03_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E03-18: Standalone End-to-End Chapter 3 Capstone (decoupled from E03-10/14/15 local state)."""
+    z_mimi, split_res = _build_mimi_split_rvq_fixture()
+    max_stream_err = _run_causal_stream_fixture()
+    _, m_hard, m_ola = _run_ola_vs_hard_fixture()
     fsq_cap = fsq_encode_decode(z_mimi[:, :6], [4, 4, 4, 4, 4, 4])
     cap_util = codebook_utilization_and_perplexity(fsq_cap["token_ids"], int(fsq_cap["vocab_size"]))
     cap_lat = streaming_latency_budget_ms(12.5, block_size_frames=1.0, lookahead_frames=0.0, compute_ms=17.0)
-    out["E03-18"] = {
+    if trace:
+        print(format_trace_step(1, "Split-RVQ MSE & 6D FSQ [4]^6 active codes", f"MSE={split_res['recon_mse']:.6f}, active={int(cap_util['active_codes'])}/{int(fsq_cap['vocab_size'])}"))
+        print(format_trace_step(2, "Causal Conv1D stream err & OLA vs Hard click ratio", f"err={max_stream_err:.2e}, click={m_ola['click_ratio']:.3f}x vs {m_hard['click_ratio']:.3f}x"))
+        print(format_trace_step(3, "12.5 Hz E2E first-packet latency", round(cap_lat["total_latency_ms"], 2), unit="ms"))
+    return {
         "split_rvq_mse": round(float(split_res["recon_mse"]), 6),
         "fsq_active_codes": int(cap_util["active_codes"]),
         "causal_stream_err": max_stream_err,
@@ -405,15 +675,267 @@ def run_all_experiments() -> dict[str, dict]:
         "e2e_12hz_ms": round(cap_lat["total_latency_ms"], 2),
     }
 
-    return out
+
+# ---------------------------------------------------------------------------
+# Declarative Exercise Registry (aligned 1:1 with Ch 03 §3.6.3 T1-T4 Roadmap)
+# ---------------------------------------------------------------------------
+
+EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
+    ExerciseSpec(
+        id="E03-01",
+        tier=1,
+        title_zh="多分辨率 STFT 损失对相移与包络畸变的敏感度",
+        title_en="Multi-Resolution STFT Sensitivity to Phase Shift vs. Envelope Distortion",
+        equations=("Eq. 3-1", "Eq. 3-2"),
+        epistemic="exact",
+        fn=_run_e03_01,
+        section="§3.1.1",
+        kernel="ch03/core/vocoder_gan_flow.py",
+        try_it_zh="对比纯相移与谐波频率畸变的 MR-STFT 差距，理解为何波形 MSE 不可用作感知损失。",
+        try_it_en="Compare phase-shift vs frequency-distortion MR-STFT to see why waveform MSE fails.",
+    ),
+    ExerciseSpec(
+        id="E03-02",
+        tier=1,
+        title_zh="GAN Hinge 对抗目标与归一化特征匹配损失手算核验",
+        title_en="Hand-Verified GAN Hinge Objectives & Normalized Feature Matching",
+        equations=("Eq. 3-3", "Eq. 3-4"),
+        epistemic="exact",
+        fn=_run_e03_02,
+        section="§3.1.2",
+        kernel="ch03/core/vocoder_gan_flow.py",
+        try_it_zh="将 d_fake_good 全部提到 1.2 以上，观察 codec_hinge 损失精确饱和归零。",
+        try_it_en="Push all d_fake_good > 1.0 to observe exact hinge margin saturation at 0.0.",
+    ),
+    ExerciseSpec(
+        id="E03-03",
+        tier=1,
+        title_zh="VQ-VAE 直通估计前向等价与承诺损失解析梯度验证",
+        title_en="VQ-VAE STE Forward Equivalence & Analytical Commitment Gradient",
+        equations=("Eq. 3-5",),
+        epistemic="exact",
+        fn=_run_e03_03,
+        section="§3.1.3",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="改变承诺权重 beta（如 0.25 -> 1.0），确认解析梯度随 beta 严格线性缩放。",
+        try_it_en="Scale beta from 0.25 to 1.0 and verify analytical gradient matches finite diff.",
+    ),
+    ExerciseSpec(
+        id="E03-04",
+        tier=1,
+        title_zh="码本坍缩与 EMA 加死码过期重启机制修复",
+        title_en="Codebook Collapse Under Drift & EMA Dead-Code Reset Recovery",
+        equations=("Eq. 3-6", "Eq. 3-7"),
+        epistemic="mechanistic_toy",
+        fn=_run_e03_04,
+        section="§3.1.3",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="把 dead_threshold 设为 None 关闭复活，观察困惑度永远卡在 3.595（87.5% 死码）。",
+        try_it_en="Set dead_threshold=None to watch perplexity stay trapped at 3.595 (87.5% dead codes).",
+    ),
+    ExerciseSpec(
+        id="E03-05",
+        tier=1,
+        title_zh="SimVQ 线性重参数化 C_eff = C W 的全局耦合更新",
+        title_en="SimVQ Global Coupled Codebook Updates via C_eff = C W",
+        equations=("Eq. 3-8",),
+        epistemic="exact",
+        fn=_run_e03_05,
+        section="§3.1.3",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="观察仅 1 个码字命中时，SimVQ 凭借共享投影 W 让全部 16/16 有效码字协同移动。",
+        try_it_en="See how 1 firing code moves all 16/16 effective codewords simultaneously via shared W.",
+    ),
+    ExerciseSpec(
+        id="E03-06",
+        tier=1,
+        title_zh="Rotation Trick 正交旋转等价性与反向梯度转角验证",
+        title_en="Rotation Trick Orthogonality, Forward Equivalence & Gradient Rotation",
+        equations=("Eq. 3-9", "Eq. 3-10"),
+        epistemic="exact",
+        fn=_run_e03_06,
+        section="§3.1.3",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="测试反平行向量 z_q = -2 * z_e，核验双 Householder 构造仍保持 det(R) = +1。",
+        try_it_en="Test antipodal z_q = -2 * z_e and verify proper SO(D) rotation det(R) == +1.",
+    ),
+    ExerciseSpec(
+        id="E03-07",
+        tier=2,
+        title_zh="DAC 因子化 L2 归一化 VQ 的球面恒等与尺度不变性",
+        title_en="DAC Factorized L2-Normalized VQ Spherical Identity & Scale Invariance",
+        equations=("Eq. 3-13",),
+        epistemic="exact",
+        fn=_run_e03_07,
+        section="§3.2.2",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="把输入潜变量放大 100 倍，验证归一化到单位球面后最近邻索引保持 100% 不变。",
+        try_it_en="Scale input latents by 100x and confirm unit-sphere nearest-neighbor IDs never change.",
+    ),
+    ExerciseSpec(
+        id="E03-08",
+        tier=2,
+        title_zh="8 级 RVQ 残差信噪比递进、截断等价与轴序桥接",
+        title_en="Eight-Stage RVQ SNR Decay, Truncation Equivalence & Axis Bridging",
+        equations=("Eq. 3-12",),
+        epistemic="mechanistic_toy",
+        fn=_run_e03_08,
+        section="§3.2.1",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="配合试听 ch03_rvq_q1/q2/q4 WAV，亲耳验证前两级贡献最大、后级边际递减。",
+        try_it_en="Listen to ch03_rvq_q1/q2/q4 WAVs to hear diminishing residual returns across Q.",
+    ),
+    ExerciseSpec(
+        id="E03-09",
+        tier=2,
+        title_zh="隐式无查表量化器综合检验（FSQ、LFQ 与 BSQ 误差上界）",
+        title_en="Implicit Lookup-Free Quantizers: FSQ, LFQ & BSQ Error Bounds",
+        equations=("Eq. 3-15", "Eq. 3-16", "Eq. 3-17"),
+        epistemic="exact",
+        fn=_run_e03_09,
+        section="§3.2.4",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="核验 NeuCodec 8D FSQ [4]*8 的 65,536 隐式词表 (800 bps @ 50 Hz) 与零回环误差。",
+        try_it_en="Verify NeuCodec 8D FSQ [4]*8 (65,536 vocab, 800 bps @ 50 Hz) and exact round-trip.",
+    ),
+    ExerciseSpec(
+        id="E03-10",
+        tier=3,
+        title_zh="Mimi 五级步长链、并行 Split-RVQ 解耦与 WavLM 余弦蒸馏",
+        title_en="Mimi Stride Chain, Parallel Split-RVQ & WavLM Cosine Distillation",
+        equations=("Eq. 3-18", "Eq. 3-19", "Eq. 3-20"),
+        epistemic="mechanistic_toy",
+        fn=_run_e03_10,
+        section="§3.3.1",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="只保留 semantic 分支 vs 叠加 3 级 acoustic 分支，观察并行解耦的重建 MSE 降幅。",
+        try_it_en="Compare semantic-only vs full Split-RVQ reconstruction MSE with WavLM distillation.",
+    ),
+    ExerciseSpec(
+        id="E03-11",
+        tier=3,
+        title_zh="Mimi 三档码率评测陷阱与主流 Tokenizer 比特率算术",
+        title_en="The Mimi Three-Bitrate Trap & Major Tokenizer Bitrate Arithmetic",
+        equations=("Eq. 3-11", "Eq. 3-21"),
+        epistemic="exact",
+        fn=_run_e03_11,
+        section="§3.3.1",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="切记核对论文评测的是 Mimi 6-cb (0.825k)、8-cb (1.1k) 还是 16-cb (2.2k)！",
+        try_it_en="Always check whether a paper benchmarks Mimi at 6 (0.825k), 8 (1.1k), or 16 cb (2.2k).",
+    ),
+    ExerciseSpec(
+        id="E03-12",
+        tier=3,
+        title_zh="超低固定帧率物理延迟底线、变帧率合并与声学 BPE 压缩",
+        title_en="Ultra-Low Frame-Rate Latency Floors, VFR Merging & Acoustic BPE",
+        equations=("Eq. 3-22", "Eq. 3-23"),
+        epistemic="exact",
+        fn=_run_e03_12,
+        section="§3.4.1–3.4.3",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="观察 5 Hz 固定帧率强制带来 200 ms 单帧底线，而 VFR/BPE 可在保持高频率下压短序列。",
+        try_it_en="See 5 Hz impose a 200 ms frame floor while VFR/BPE compress runs without huge frames.",
+    ),
+    ExerciseSpec(
+        id="E03-13",
+        tier=4,
+        title_zh="转置卷积棋盘混叠与 BigVGAN Snake 周期激活单调性",
+        title_en="Transposed-Conv1D Checkerboard Aliasing & BigVGAN Snake Activation",
+        equations=("Eq. 3-24", "Eq. 3-25"),
+        epistemic="exact",
+        fn=_run_e03_13,
+        section="§3.5.1",
+        kernel="ch03/core/vocoder_gan_flow.py",
+        try_it_zh="将 kernel_size 设为 stride 的整数倍 (4 % 2 == 0)，立即消除 2/3 交替棋盘格。",
+        try_it_en="Choose kernel_size divisible by stride (4 % 2 == 0) to eliminate 2/3 checkerboard overlap.",
+    ),
+    ExerciseSpec(
+        id="E03-14",
+        tier=4,
+        title_zh="两层空洞因果 Conv1D 环形缓存等价性与流式 iSTFT 尾长",
+        title_en="Dilated Causal Conv1D Ring-Buffer Equivalence & Streaming iSTFT Tail",
+        equations=("Eq. 3-26", "Eq. 3-27"),
+        epistemic="exact",
+        fn=_run_e03_14,
+        section="§3.5.3",
+        kernel="ch03/core/vocoder_gan_flow.py",
+        try_it_zh="任意打乱 chunk_sizes 分块计划（含逐帧 B=1），离线与环形缓存流式输出始终双精度等价。",
+        try_it_en="Try any chunk schedule (including B=1) and confirm machine-zero streaming drift.",
+    ),
+    ExerciseSpec(
+        id="E03-15",
+        tier=4,
+        title_zh="块边界硬切 vs. 互补 Hann 窗 OLA 交叉淡化压制咔哒声",
+        title_en="Chunk-Boundary Hard Cut vs. Complementary Hann OLA Crossfade",
+        equations=("Eq. 3-28",),
+        epistemic="exact",
+        fn=_run_e03_15,
+        section="§3.5.3",
+        kernel="ch03/core/vocoder_gan_flow.py",
+        try_it_zh="试听 ch03_chunk_hard_click.wav 与 ch03_chunk_ola_smooth.wav，对比 160 ms 节拍爆音消失。",
+        try_it_en="Listen to ch03_chunk_hard_click.wav vs ch03_chunk_ola_smooth.wav for seam clicks.",
+    ),
+    ExerciseSpec(
+        id="E03-16",
+        tier=4,
+        title_zh="流式声码器上采样链与四类旗舰系统首包延迟预算",
+        title_en="Streaming Vocoder Upsampling Chains & First-Packet Latency Budgets",
+        equations=("Eq. 3-29",),
+        epistemic="exact",
+        fn=_run_e03_16,
+        section="§3.5.4",
+        kernel="ch03/core/vocoder_gan_flow.py",
+        try_it_zh="对比严格因果 Code2Wav (97 ms) 与 24+24 帧滑窗 DiT (1920 ms 算法窗) 的 20 倍落差。",
+        try_it_en="Compare causal Code2Wav (97 ms) against 24+24 frame sliding-window DiT (1920 ms).",
+    ),
+    ExerciseSpec(
+        id="E03-17",
+        tier=4,
+        title_zh="域外伪影探针——语音码本在音乐与强擦音上的失真跌落",
+        title_en="Red Line #4 OOD Probe: Speech Codebooks on Music & Sibilants",
+        equations=("Eq. 3-30",),
+        epistemic="mechanistic_toy",
+        fn=_run_e03_17,
+        section="§3.6.1",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="观察纯语音训练码本面对高频/和弦域外输入时 SNR 骤跌，体会通用音频训练数据的必要性。",
+        try_it_en="Observe SNR collapse when a speech-only codebook encounters high-band OOD music.",
+    ),
+    ExerciseSpec(
+        id="E03-18",
+        tier=4,
+        title_zh="全章端到端综合闭环校验",
+        title_en="End-to-End Chapter 3 Capstone: Quantization, Streaming & Latency",
+        equations=("Eq. 3-15", "Eq. 3-19", "Eq. 3-27", "Eq. 3-28", "Eq. 3-29"),
+        epistemic="mechanistic_toy",
+        fn=_run_e03_18,
+        section="§3.6.3",
+        kernel="ch03/core/vq_rvq_fsq.py",
+        try_it_zh="单独运行 --exercise E03-18 --trace，验证 Split-RVQ、FSQ、因果缓存、OLA 与 97 ms 闭环。",
+        try_it_en="Run --exercise E03-18 --trace standalone to verify full quantization-to-streaming closure.",
+    ),
+)
 
 
-def main() -> int:
-    results = run_all_experiments()
-    print("=== 第 3 章 18 道零 GPU 编解码器与声码器实验（E03-01 ～ E03-18）===")
-    for eid, payload in results.items():
-        print(f"  {eid}: {payload}")
-    return 0
+def build_cli() -> ChapterCLI:
+    """Build the unified Chapter 3 CLI runner."""
+    return ChapterCLI(
+        chapter_id="ch03",
+        title_zh="第 3 章 · 神经音频编解码器、离散分词与流式声码器",
+        title_en="Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders",
+        specs=EXERCISE_SPECS,
+    )
+
+
+def run_all_experiments() -> dict[str, dict]:
+    """Run E03-01..E03-18 deterministically on CPU (< 0.5 s total)."""
+    return {spec.id: spec.fn(trace=False, lang="zh") for spec in EXERCISE_SPECS}
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entrypoint supporting --list, --exercise, --tier, --trace, --json, --lang, --quiet."""
+    return build_cli().main(argv)
 
 
 if __name__ == "__main__":

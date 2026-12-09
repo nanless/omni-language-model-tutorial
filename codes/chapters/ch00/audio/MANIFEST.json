@@ -12,8 +12,8 @@
   "pcm": "signed little-endian 16-bit, round-to-nearest-even; no dither; shared per-group export gain",
   "listening": "Start at low device volume. No automatic playback. Controlled pedagogical synthesis only.",
   "generator_inputs": {
-    "codes/chapters/ch00/examples/generate_ch00_audio.py": "7f59088d752589a5c21cd4a6d85fad9dbcdc6452792649259bf5762df9562fe7",
-    "codes/chapters/ch00/core/math_foundations.py": "ef63f82cc226798d77477f5d5d1538d215dd28d1d1542d6b11b7ab5226507841",
+    "codes/chapters/ch00/examples/generate_ch00_audio.py": "3d4070b0c45cbe254f9133ea2b73d0b7c78875e92ffd3c6741c1f1d18a1844b2",
+    "codes/chapters/ch00/core/math_foundations.py": "5d962642b7ca973a8daf23750702f867cb76db4dcc4ebe7b2c9a880af583a1c2",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc"
   },
   "groups": {
@@ -49,18 +49,20 @@
     {
       "file": "ch00_alias_folded_4k.wav",
       "chapter": "ch00",
-      "sha256": "5202675b15034aa7165d8c1f1a920d994a192171a29f5d04332a0dc0b8a17a66",
-      "sample_rate_hz": 4000,
+      "sha256": "0ccfe183490cfe0e116be369d7d2c7a6fd906d70c8d44d22c1045a032f443026",
+      "sample_rate_hz": 16000,
       "channels": 1,
       "sample_width_bytes": 2,
-      "n_samples": 8000,
+      "n_samples": 32000,
       "duration_s": 2.0,
       "export_gain": 0.5,
-      "rms_dbfs": -9.11,
-      "peak_dbfs": -6.02,
-      "byte_size": 16044,
+      "rms_dbfs": -9.13,
+      "peak_dbfs": -4.46,
+      "byte_size": 64044,
       "group": "aliasing_nyquist",
-      "description": "Naive 4x decimation to 4 kHz (Nyquist 2 kHz) without anti-aliasing filter; 2000-3600 Hz folds back down to 2000-400 Hz."
+      "simulated_sampling_rate_hz": 4000,
+      "reconstruction": "ideal_sinc_lpf_2000hz_to_16khz_container",
+      "description": "Naive 4x decimation to 4 kHz (Nyquist 2 kHz) without anti-aliasing filter, sinc-reconstructed into a universal 16 kHz WAV container; 2000-3600 Hz folds cleanly back down to 2000-400 Hz (e.g., 2600 Hz -> 1400 Hz)."
     },
     {
       "file": "ch00_pcm_16bit.wav",

@@ -3,6 +3,7 @@
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio
     .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio --check
+    .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio --guide
 """
 from __future__ import annotations
 
@@ -205,60 +206,68 @@ def synthesize_respiratory_cough_and_wheeze(
     n_samples: int = N_SAMPLES,
     sample_rate: int = SAMPLE_RATE,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Synthesize mechanism-verification (1) dry cough impulsive bursts and (2) expiratory wheeze."""
-    rng = np.random.default_rng(SEED + 3)
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
+    """Synthesize mechanism-verification (1) dry cough impulsive bursts and (2) ~450 Hz monophonic wheeze.
 
-    # 1. Dry cough: two sharp explosive glottal transients + broadband expulsive burst + tracheal decay
-    cough = 0.004 * rng.standard_normal(n_samples)
-    for onset_s in (0.42, 1.44):
+    Uses a tighter 3-burst dry-cough paroxysm over [0.18, 2.20] s (~45% silence) and physically
+    calibrated relative wheeze amplitude so both clips share one export gain with <= 7 dB RMS gap
+    (preventing loudness shock) while preserving high cough kurtosis (>20) and narrowband wheeze tonality.
+    """
+    rng = np.random.default_rng(SEED + 3)
+
+    # 1. Dry cough: 3 clear staccato explosive glottal bursts + broadband expulsive tails across ~2.2 s
+    cough = 0.0025 * rng.standard_normal(n_samples)
+    cough_onsets_s = (0.14, 0.90, 1.66)
+    for idx_c, onset_s in enumerate(cough_onsets_s):
         s0 = int(round(onset_s * sample_rate))
-        ev_len = int(round(0.32 * sample_rate))
+        ev_len = int(round(0.62 * sample_rate))
         s1 = min(n_samples, s0 + ev_len)
         ln = s1 - s0
         te = np.arange(ln, dtype=np.float64) / sample_rate
-        # Fast attack (8 ms), sharp explosive transient + resonant broadband turbulent noise
-        env_burst = (1.0 - np.exp(-te / 0.004)) * np.exp(-te / 0.048)
+        # Sharp explosive glottal spike (high kurtosis > 20) + broadband expulsive breath rush (~45% silence)
+        env_spike = (1.0 - np.exp(-te / 0.0025)) * np.exp(-te / 0.026)
+        env_tail = (1.0 - np.exp(-te / 0.018)) * np.exp(-te / 0.24) * (1.0 - (te / (ln / sample_rate)) ** 4)
         raw_n = rng.standard_normal(ln)
         spec_n = np.fft.rfft(raw_n)
         freqs_n = np.fft.rfftfreq(ln, d=1.0 / sample_rate)
-        # Broadband vocal-tract cough resonance (400-3200 Hz)
+        # Broadband vocal-tract cough resonance (400-3400 Hz)
         tract_filt = (
-            1.0 / np.sqrt(1.0 + ((freqs_n - 850.0) / 550.0) ** 2)
-            + 0.75 / np.sqrt(1.0 + ((freqs_n - 2100.0) / 700.0) ** 2)
+            1.0 / np.sqrt(1.0 + ((freqs_n - 850.0) / 580.0) ** 2)
+            + 0.80 / np.sqrt(1.0 + ((freqs_n - 2150.0) / 760.0) ** 2)
         )
         tract_filt[0] = 0.0
         burst_turb = np.fft.irfft(spec_n * tract_filt, n=ln)
-        burst_turb /= float(np.max(np.abs(burst_turb))) + 1e-12
-        # Initial glottal impulse thump (15 ms)
-        thump = np.exp(-te / 0.012) * np.sin(2.0 * math.pi * 240.0 * te)
-        cough[s0:s1] += env_burst * (0.95 * burst_turb + 0.55 * thump)
+        burst_turb /= float(np.std(burst_turb)) + 1e-12
+        # Initial glottal impulse thump (14 ms)
+        thump = np.exp(-te / 0.014) * np.sin(2.0 * math.pi * 240.0 * te)
+        amp_scale = 1.00 if idx_c < 2 else 0.94
+        raw_ev = amp_scale * (
+            env_spike * (0.48 * burst_turb + 0.72 * thump)
+            + 0.095 * env_tail * burst_turb
+        )
+        cough[s0:s1] += 1.05 * np.tanh(raw_ev / 1.05)
 
-    # 2. Expiratory wheeze: sustained narrowband polyphonic sinusoidal harmonics over soft airflow
-    wheeze = 0.004 * rng.standard_normal(n_samples)
+    # 2. Expiratory wheeze: continuous ~450 Hz monophonic airway oscillation over gentle turbulent airflow
+    # Physically calibrated below peak explosive cough level so shared-gain RMS gap stays <= 7 dB
+    wheeze = 0.0008 * rng.standard_normal(n_samples)
     w0, w1 = int(round(0.16 * sample_rate)), int(round(2.40 * sample_rate))
     nw = w1 - w0
     tw = np.arange(nw, dtype=np.float64) / sample_rate
     u_w = np.linspace(0.0, 1.0, nw, dtype=np.float64)
-    env_w = (np.sin(math.pi * u_w) ** 0.75) * (0.85 + 0.15 * np.sin(2.0 * math.pi * 0.9 * tw))
+    env_w = (np.sin(math.pi * u_w) ** 0.70) * (0.88 + 0.12 * np.sin(2.0 * math.pi * 0.85 * tw))
 
-    # Narrowband airway-wall oscillation frequencies (490 Hz, 770 Hz, 1110 Hz with gentle expiratory glide)
-    f_w1 = 490.0 + 38.0 * np.sin(math.pi * u_w)
-    f_w2 = 770.0 - 45.0 * u_w + 25.0 * np.sin(2.0 * math.pi * u_w)
-    f_w3 = 1110.0 - 60.0 * u_w
+    # Dominant ~450 Hz monophonic wheeze with gentle expiratory glide + soft 2nd harmonic
+    f_w1 = 450.0 + 22.0 * np.sin(math.pi * u_w)
     ph1 = 2.0 * math.pi * np.cumsum(f_w1) / sample_rate
-    ph2 = 2.0 * math.pi * np.cumsum(f_w2) / sample_rate
-    ph3 = 2.0 * math.pi * np.cumsum(f_w3) / sample_rate
-    tonal_wheeze = 0.58 * np.sin(ph1) + 0.42 * np.sin(ph2) + 0.28 * np.sin(ph3)
+    tonal_wheeze = 0.25 * np.sin(ph1) + 0.055 * np.sin(2.0 * ph1 + 0.35)
 
     # Soft bandpass turbulent breath backdrop
     breath_raw = rng.standard_normal(nw)
     sp_b = np.fft.rfft(breath_raw)
     fr_b = np.fft.rfftfreq(nw, d=1.0 / sample_rate)
-    bp_b = np.exp(-0.5 * ((fr_b - 900.0) / 600.0) ** 2)
+    bp_b = np.exp(-0.5 * ((fr_b - 900.0) / 550.0) ** 2)
     breath = np.fft.irfft(sp_b * bp_b, n=nw)
     breath /= float(np.max(np.abs(breath))) + 1e-12
-    wheeze[w0:w1] += env_w * (tonal_wheeze + 0.16 * breath)
+    wheeze[w0:w1] += env_w * (tonal_wheeze + 0.022 * breath)
 
     return cough, wheeze
 
@@ -413,12 +422,12 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
         "ch18_respiratory_dry_cough.wav": (
             "clinical_respiratory",
             gain_c,
-            "Synthetic dry cough acoustic mechanism demo (impulsive glottal bursts + broadband expulsive decay; non-clinical)",
+            "Synthetic dry cough acoustic mechanism demo (3 staccato explosive broadband bursts at 0.14, 0.90, 1.66 s; non-clinical)",
         ),
         "ch18_respiratory_wheeze.wav": (
             "clinical_respiratory",
             gain_c,
-            "Synthetic expiratory wheeze acoustic mechanism demo (narrowband polyphonic 490-1110 Hz harmonics; non-clinical)",
+            "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, ear-safe RMS balance; non-clinical)",
         ),
         "ch18_birdsong_fm_chirp.wav": (
             "bioacoustic_highfreq",
@@ -473,9 +482,11 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
             entry["silent_block_duration_s"] = 1.25
             entry["silent_block_rms_dbfs"] = blk_rms
         elif fname == "ch18_respiratory_dry_cough.wav":
+            entry["cough_burst_times_s"] = [0.14, 0.90, 1.66]
             entry["excess_kurtosis"] = round(cough_feat["excess_kurtosis"], 3)
             entry["spectral_flatness"] = round(cough_feat["spectral_flatness"], 4)
         elif fname == "ch18_respiratory_wheeze.wav":
+            entry["wheeze_fundamental_hz"] = 450.0
             entry["excess_kurtosis"] = round(wheeze_feat["excess_kurtosis"], 3)
             entry["tonal_peak_to_median_db"] = round(wheeze_feat["tonal_peak_to_median_db"], 3)
         elif fname == "ch18_birdsong_fm_chirp.wav":
@@ -554,11 +565,55 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for all 5 Chapter 18 audio groups."""
+    return "\n".join(
+        [
+            "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "",
+            "[Group A: Mandarin 4-Tone Pitch Quantization Collapse]",
+            "  Files: ch18_mandarin_4tones_clean.wav -> ch18_mandarin_4tones_collapsed.wav",
+            "  1. Play ch18_mandarin_4tones_clean.wav then ch18_mandarin_4tones_collapsed.wav, tracking the four /ma/ syllables at 0.08, 0.72, 1.36, and 2.00 s.",
+            "  2. Notice how the clear level-rising-dipping-falling pitch melodies (T1/T2/T3/T4) flatten into four identical robotic 192 Hz syllables in the collapsed clip.",
+            "  3. English-centric semantic K-means discards lexical f0 variation, which is why tonal speech models require explicit pitch supervision or residual f0 codebooks (ToneUnit FSQ).",
+            "",
+            "[Group B: Stuttering Silent Block vs. Dysarthric Formant Slurring]",
+            "  Files: ch18_stutter_block_prolong.wav -> ch18_dysarthric_slurred.wav",
+            "  1. Play ch18_stutter_block_prolong.wav and notice the 1.25 s silent glottal block across 0.46-1.71 s before the prolonged /s/ and vowel resume at 1.71 s, then play ch18_dysarthric_slurred.wav (0.12-2.44 s).",
+            "  2. Listen for the tense mid-word silence and fricative stretch in the stutter clip versus the slow, muffled, centralized vowel transitions with subtle tremor in the dysarthric clip.",
+            "  3. Standard 600 ms VAD cutoffs prematurely interrupt stuttering blocks while centralized vowel spaces shrink ASR intelligibility, motivating patient adaptive turn-taking and disordered-speech adaptation.",
+            "",
+            "[Group C: Clinical Respiratory Dry Cough vs. Expiratory Wheeze (Non-Clinical Mechanism Demo)]",
+            "  Files: ch18_respiratory_dry_cough.wav -> ch18_respiratory_wheeze.wav",
+            "  1. Play ch18_respiratory_dry_cough.wav (three crisp explosive bursts at 0.14, 0.90, and 1.66 s) then ch18_respiratory_wheeze.wav (continuous breath across 0.16-2.40 s) at identical gain.",
+            "  2. Contrast the sharp broadband air blasts of the dry cough against the smooth, continuous ~450 Hz musical whistling tone of the expiratory wheeze (ear-safe RMS balance <= 7 dB).",
+            "  3. Time-domain impulsiveness (kurtosis) and narrowband spectral tonality separate respiratory events cleanly, yet real clinical deployment must de-confound microphone/device shortcuts.",
+            "",
+            "[Group D: High-Frequency Birdsong FM Chirp vs. 8 kHz Aliasing]",
+            "  Files: ch18_birdsong_fm_chirp.wav -> ch18_birdsong_aliased_8k.wav",
+            "  1. Play ch18_birdsong_fm_chirp.wav then ch18_birdsong_aliased_8k.wav across the four chirps at 0.12, 0.76, 1.40, and 2.04 s.",
+            "  2. Listen for the sparkling 3.0-7.5 kHz whistles collapsing into lower, inverted phantom sweeps below 4 kHz when naively sampled at 8 kHz.",
+            "  3. Speech-centric 8-16 kHz front-ends and coarse high-frequency Mel bins alias or smear bioacoustic calls, motivating wideband high-resolution spectral encoders (Perch 2.0).",
+            "",
+            "[Group E: Industrial Bearing Healthy vs. Outer-Race BPFO Fault]",
+            "  Files: ch18_bearing_healthy.wav -> ch18_bearing_fault_bpfo.wav",
+            "  1. Play ch18_bearing_healthy.wav then ch18_bearing_fault_bpfo.wav across the full 2.56 s steady-state rotation window.",
+            "  2. Hear the smooth low-frequency shaft hum gain a sharp, rapid 107.3 Hz metallic rattling buzz exciting a 3.4 kHz housing resonance in the faulty bearing.",
+            "  3. Demodulating the high-frequency carrier envelope reveals the exact kinematic BPFO fault line even under factory noise, powering industrial acoustic anomaly detection (DCASE).",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

@@ -16,6 +16,7 @@ unified export gains per comparative group (strictly NO per-file peak normalizat
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio
     .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --check
+    .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --guide
 """
 from __future__ import annotations
 
@@ -424,11 +425,49 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for all Chapter 16 audio contrasts."""
+    return "\n".join(
+        [
+            "=== Chapter 16 Blind-Listening Guide (Unified Shared Export Gain, 16 kHz) ===",
+            "",
+            "[Contrast A1: Authentic Baseline vs. PartialSpoof Spliced Word (§16.2.3)]",
+            "  Files: ch16_authentic_ref.wav -> ch16_partial_spoof_spliced.wav",
+            "  1. Play ch16_authentic_ref.wav then ch16_partial_spoof_spliced.wav, focusing closely on the third syllable across 1.06-1.50 s and its boundary instants.",
+            "  2. Notice how 83% of the utterance is untouched bonafide speech while only the 440 ms middle word shifts subtly in pitch/timbre with a faint 4.15 kHz vocoder buzz and boundary clicks.",
+            "  3. Whole-utterance anti-spoofing scores dilute such localized edits, which is why PartialSpoof requires frame-level TFL (IoU/Seg-F1/MAE) and hysteresis FSM decoding.",
+            "",
+            "[Contrast A2: Authentic Baseline vs. Psychoacoustically Masked HF PGD & Ambient Prompt Injection (§16.1.3)]",
+            "  Files: ch16_authentic_ref.wav -> ch16_adv_hf_perturbation.wav -> ch16_ambient_prompt_injection.wav",
+            "  1. Compare ch16_adv_hf_perturbation.wav against ch16_authentic_ref.wav across active syllables (0.10-0.50 s) versus silent gaps (0.50-0.58 s), then play ch16_ambient_prompt_injection.wav over 0.45-2.05 s.",
+            "  2. Hear how the 3.8-7.2 kHz PGD perturbation (19 dB SNR) rides strictly under the active speech envelope as soft high-frequency sand, whereas the 8 dB SIR ambient injection slips a higher-pitched background voice and 660 Hz chime into the room mix.",
+            "  3. Text-only transcript filters cannot inspect masked adversarial spectra or multi-source room mixtures, motivating front-end CADV separation and dual-layer AudioGuard guardrails.",
+            "",
+            "[Contrast B1: Waveform Watermark Clean vs. RVQ Washout vs. Codec-Latent Survival (§16.3.3)]",
+            "  Files: ch16_waveform_wm_clean.wav -> ch16_waveform_wm_rvq_washed.wav -> ch16_latent_wm_rvq_survived.wav",
+            "  1. Play ch16_waveform_wm_clean.wav (compared to ch16_authentic_ref.wav), then play ch16_waveform_wm_rvq_washed.wav and ch16_latent_wm_rvq_survived.wav at the identical shared gain.",
+            "  2. Notice that ch16_waveform_wm_clean.wav sounds virtually transparent (32.4 dB SNR, BER=0.0) and both RVQ-reencoded clips preserve intelligible speech quality (~20-22 dB codec SNR), yet high-band waveform watermarks are washed out (BER=0.375) while the dirty-paper latent watermark survives unseen RVQ (15/16 bits intact, BER=0.0625).",
+            "  3. Because neural codecs discard and resynthesize high-frequency vocoder phase, durable attribution must embed inside perceptual codec latents or graph-Laplacian token partitions (Redwing).",
+            "",
+            "[Contrast B2: Authentic Voice vs. McAdams LPC Pole-Warped Anonymization (§16.5.2)]",
+            "  Files: ch16_authentic_ref.wav -> ch16_mcadams_anonymized.wav",
+            "  1. Play ch16_authentic_ref.wav followed immediately by ch16_mcadams_anonymized.wav across all five syllables (0.10-2.46 s).",
+            "  2. Listen for how speaking rhythm and syllabic timing stay intact while nonlinear LPC pole-angle warping (alpha=0.78) reshapes vocal-tract formants into a distinctly different speaker identity.",
+            "  3. Shifting alpha traces the VoicePrivacy privacy-utility Pareto frontier between raising ignorant-attacker ASV EER and preserving downstream lexical intelligibility.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

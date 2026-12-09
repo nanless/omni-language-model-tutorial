@@ -1,13 +1,18 @@
-"""Chapter 12 pure-NumPy core:
-1) Few-step ODE flow distillation (OT-CFM vs. curved flow Euler/Midpoint vs.
-   MeanFlow average velocity identity, Shortcut binary self-consistency, and
-   Lagrangian Self-Distillation / LSD 1-step flow map) using strict N2 continuous
-   flow time tau in [0, 1] (endpoints tau_src, tau_dst).
-2) Long-audio dynamic token pruning & early exit:
-   - Triage (arXiv:2609.38878): closed-form pre-LLM linear attention prediction
-   - AudioTETRIS (arXiv:2610.13600): acoustic geometric transition-guided pruning
-   - SPAR-K (arXiv:2603.09215): periodic alternating early exit vs. naive early exit drift
-   - AudioKV (arXiv:2604.06694): layered semantic/acoustic KV compression budget
+"""Chapter 12 pure-NumPy core: few-step flow-matching distillation & long-audio dynamic compute.
+
+Textbook anchors: Chapter 12 (§12.4.1–§12.4.2), Equations (12-14)–(12-21).
+
+Epistemic scope:
+  - [Exact Algorithm]: Analytically solvable 2D curved spiral ODE flow map, explicit Euler &
+    Midpoint (RK2) solvers, forward lower-endpoint MeanFlow average velocity & PDE identity
+    (Eq. 12-17, 12-18), Shortcut binary self-consistency (Eq. 12-16), few-step NFE/RTFx table
+    (Eq. 12-14..12-18), Triage closed-form pre-prefill ridge attention pruner (Eq. 12-19),
+    AudioTETRIS geometric transition pruner (Eq. 12-20), and AudioKV layered compression
+    memory ratio (Eq. 12-21).
+  - [Mechanistic Toy]: SPAR-K periodic alternating early-exit vs. naive early-exit KV drift
+    recurrence (`spark_periodic_early_exit_sim`, §12.4.2).
+
+Uses strict N2 continuous flow time tau in [0, 1] (endpoints tau_src, tau_dst).
 """
 from __future__ import annotations
 
@@ -34,7 +39,7 @@ def curved_flow_exact_map(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> np.ndarray:
-    """Exact two-time flow map X_{tau_src, tau_dst}(z_src) for a curved spiral ODE.
+    """[Exact Algorithm] Exact two-time flow map X_{tau_src, tau_dst}(z_src) for a 2D spiral ODE (Ch. 12 §12.4.1, Eq. 12-14–12-18).
 
     Underlying linear time-invariant ODE toward target z_target:
         d(z - z_target) / dtau = (-decay * I + omega * J) (z - z_target),
@@ -64,7 +69,7 @@ def curved_flow_velocity(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> np.ndarray:
-    """Instantaneous velocity v(z, tau) = (-decay * I + omega * J)(z - z_target)."""
+    """[Exact Algorithm] Instantaneous spiral velocity v(z, tau) = (-decay*I + omega*J)(z - z_target) (Ch. 12 §12.4.1)."""
     _ = tau  # autonomous curved vector field
     z_arr = np.asarray(z, dtype=np.float64)
     zt = np.asarray(z_target, dtype=np.float64)
@@ -84,7 +89,7 @@ def exact_meanflow_avg_velocity(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> np.ndarray:
-    """Exact forward lower-endpoint MeanFlow average velocity u(z_src, tau_src, tau_dst).
+    """[Exact Algorithm] Forward lower-endpoint MeanFlow average velocity u(z_src, tau_src, tau_dst) (Ch. 12 §12.4.1, Eq. 12-17).
 
     Under Rule N2 (tau=0 noise z_0 -> tau=1 clean audio z_1, tau_src <= tau_dst):
         u(z(tau_src), tau_src, tau_dst) = (z(tau_dst) - z(tau_src)) / (tau_dst - tau_src)
@@ -109,7 +114,7 @@ def verify_meanflow_identity(
     decay: float = 1.6,
     eps: float = 1e-6,
 ) -> dict[str, float]:
-    """Numerically verify the forward lower-endpoint MeanFlow PDE Identity (Rule N2):
+    """[Exact Algorithm] Numerically verify forward lower-endpoint MeanFlow PDE Identity (Ch. 12 §12.4.1, Eq. 12-17–12-18).
 
         u(z, tau_src, tau_dst) = v(z, tau_src) + (tau_dst - tau_src) * (d/dtau_src) u(z, tau_src, tau_dst),
     where the total derivative along the forward flow at the lower endpoint is:
@@ -141,7 +146,7 @@ def integrate_ode_euler(
     tau_start: float = 0.0,
     tau_end: float = 1.0,
 ) -> np.ndarray:
-    """Explicit first-order Euler ODE integration over [tau_start, tau_end]."""
+    """[Exact Algorithm] Explicit first-order Euler ODE integration returning trajectory `(n_steps + 1, ...)` (Ch. 12 §12.4.1)."""
     if n_steps < 1:
         raise ValueError("n_steps must be >= 1")
     dt = (tau_end - tau_start) / n_steps
@@ -162,7 +167,7 @@ def integrate_ode_midpoint(
     tau_start: float = 0.0,
     tau_end: float = 1.0,
 ) -> np.ndarray:
-    """Explicit second-order Midpoint (RK2) ODE integration over [tau_start, tau_end]."""
+    """[Exact Algorithm] Explicit second-order Midpoint (RK2) ODE integration returning `(n_steps + 1, ...)` (Ch. 12 §12.4.1)."""
     if n_steps < 1:
         raise ValueError("n_steps must be >= 1")
     dt = (tau_end - tau_start) / n_steps
@@ -186,7 +191,7 @@ def shortcut_forward_avg_velocity(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> np.ndarray:
-    """Forward Shortcut displacement velocity s(z_src, tau_src, delta) = (X_{tau, tau+delta}(z) - z)/delta."""
+    """[Exact Algorithm] Forward Shortcut displacement velocity s(z_src, tau_src, delta) (Ch. 12 §12.4.1, Eq. 12-16)."""
     if abs(delta) < 1e-10:
         return curved_flow_velocity(z_src, tau_src, z_target, omega=omega, decay=decay)
     z_next = curved_flow_exact_map(z_src, tau_src, tau_src + delta, z_target, omega=omega, decay=decay)
@@ -202,7 +207,7 @@ def verify_shortcut_binary_consistency(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> dict[str, float]:
-    """Verify Shortcut binary self-consistency (Frans et al., arXiv:2410.12557):
+    """[Exact Algorithm] Verify Shortcut binary self-consistency (Frans et al., arXiv:2410.12557; Ch. 12 §12.4.1, Eq. 12-16):
         s(z, tau, 2*delta) == 0.5 * [ s(z, tau, delta) + s(z + delta * s_1, tau + delta, delta) ].
     """
     s_double = shortcut_forward_avg_velocity(z_src, tau_src, 2.0 * delta, z_target, omega=omega, decay=decay)
@@ -221,7 +226,7 @@ def few_step_distill_rtfx_table(
     step_ms: float = 3.2,
     hop_ms: float = 80.0,
 ) -> list[dict[str, float | str]]:
-    """Compute NFE, per-chunk latency, hop-normalized RTF, and RTFx across ODE / distillation regimes."""
+    """[Exact Algorithm] NFE, per-chunk latency, hop-normalized RTF, and RTFx across ODE / distillation regimes (Ch. 12 §12.4.1)."""
     if step_ms <= 0.0 or hop_ms <= 0.0:
         raise ValueError("step_ms and hop_ms must be positive")
     configs = [
@@ -264,7 +269,7 @@ def triage_closed_form_pruner(
     ridge_lambda: float = 1e-2,
     base_window_min: float = 22.0,
 ) -> dict[str, object]:
-    """Triage (arXiv:2609.38878) closed-form pre-LLM linear attention predictor & token pruner.
+    """[Exact Algorithm] Triage (arXiv:2609.38878) closed-form pre-LLM linear attention pruner (Ch. 12 §12.4.2, Eq. 12-19).
 
     Fits w* = (H^T H + lambda I)^(-1) H^T a on calibration encoder states H -> aggregated
     LLM cross-layer attention scores a, scores incoming test frames BEFORE LLM prefill,
@@ -273,10 +278,10 @@ def triage_closed_form_pruner(
     - Effective audio window expansion: base_window_min / keep_ratio (e.g., 22 -> ~62 min)
     - Quadratic prefill attention FLOP reduction: 1 - keep_ratio^2
     """
-    h_tr = np.asarray(enc_train, dtype=np.float64)
-    a_tr = np.asarray(attn_train, dtype=np.float64).ravel()
-    h_te = np.asarray(enc_test, dtype=np.float64)
-    a_te = np.asarray(attn_test, dtype=np.float64).ravel()
+    h_tr = np.asarray(enc_train, dtype=np.float64)  # (N_tr, D)
+    a_tr = np.asarray(attn_train, dtype=np.float64).ravel()  # (N_tr,)
+    h_te = np.asarray(enc_test, dtype=np.float64)  # (N_te, D)
+    a_te = np.asarray(attn_test, dtype=np.float64).ravel()  # (N_te,)
     if h_tr.ndim != 2 or h_te.ndim != 2 or h_tr.shape[1] != h_te.shape[1]:
         raise ValueError("encoder features must be 2D arrays with matching feature dim")
     if not (0.0 < keep_ratio <= 1.0):
@@ -325,7 +330,7 @@ def audiotetris_transition_pruner(
     *,
     keep_ratio: float = 0.25,
 ) -> dict[str, float]:
-    """AudioTETRIS (arXiv:2610.13600) acoustic geometric transition pruner vs. uniform stride.
+    """[Exact Algorithm] AudioTETRIS (arXiv:2610.13600) acoustic geometric transition pruner vs. uniform stride (Ch. 12 §12.4.2, Eq. 12-20).
 
     Computes local geometric transition signal:
         g_t = ||h_t - h_{t-1}||_2 + ||h_{t+1} - h_t||_2
@@ -333,8 +338,8 @@ def audiotetris_transition_pruner(
     during steady-state vowels or silence. Compares consonant-transition recall at
     75% token elimination (keep_ratio=0.25) against naive uniform stride downsampling.
     """
-    h = np.asarray(enc_feats, dtype=np.float64)
-    cmask = np.asarray(consonant_mask, dtype=bool).ravel()
+    h = np.asarray(enc_feats, dtype=np.float64)  # (T, D)
+    cmask = np.asarray(consonant_mask, dtype=bool).ravel()  # (T,)
     if h.ndim != 2 or h.shape[0] != cmask.size or h.shape[0] < 4:
         raise ValueError("enc_feats (T, D) and consonant_mask (T,) must align with T >= 4")
     if not (0.0 < keep_ratio <= 1.0):
@@ -379,8 +384,7 @@ def spark_periodic_early_exit_sim(
     kv_decay_coupling: float = 0.94,
     refresh_reset_factor: float = 0.08,
 ) -> dict[str, float]:
-    """Simulate SPAR-K (arXiv:2603.09215) scheduled periodic alternating early exit
-    vs. naive continuous early exit on autoregressive speech tokens.
+    """[Mechanistic Toy] SPAR-K (arXiv:2603.09215) periodic alternating early exit vs. naive early-exit KV drift (Ch. 12 §12.4.2).
 
     - Full-depth baseline: executes all `n_layers` every frame -> zero drift, 100% compute.
     - Naive early exit: exits at `exit_layer` continuously once local confidence is high ->
@@ -438,7 +442,7 @@ def audiokv_layered_compression_budget(
     deep_keep_ratio: float = 0.60,
     bytes_per_elem: int = 2,
 ) -> dict[str, float]:
-    """AudioKV (arXiv:2604.06694) layer-aware acoustic/semantic KV retention budget.
+    """[Exact Algorithm] AudioKV (arXiv:2604.06694) layer-aware acoustic/semantic KV retention budget (Ch. 12 §12.4.2, Eq. 12-21).
 
     Shallow acoustic layers exhibit high local temporal redundancy and compress aggressively,
     while deeper semantic layers retain broader contextual keys.

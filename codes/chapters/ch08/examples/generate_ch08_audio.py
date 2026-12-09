@@ -7,12 +7,13 @@ Group A (sam_audio_dual_stem, shared export gain):
     - ch08_sam_separated_target.wav  : Blind harmonic-percussive soft-Wiener separated target stem
 
 Group B (av_foley_sync, shared export gain):
-    - ch08_av_in_sync.wav            : Foley impacts aligned at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)
-    - ch08_av_desync_120ms.wav       : Same Foley impacts delayed by +120 ms (approaching +125 ms limit)
+    - ch08_av_in_sync.wav            : 2.6 kHz visual-beat clicks + Foley knocks aligned at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)
+    - ch08_av_desync_120ms.wav       : Same 2.6 kHz visual-beat clicks with Foley knocks delayed +120 ms (audible double-tap)
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio
     .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
+    .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --guide
 """
 from __future__ import annotations
 
@@ -47,6 +48,7 @@ N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202608
 
 VISUAL_IMPACT_TIMES_S = (0.40, 1.00, 1.60, 2.20)
+VISUAL_CLICK_FREQ_HZ = 2600.0
 DESYNC_SHIFT_MS = 120.0
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
@@ -178,6 +180,31 @@ def _blind_hpss_wiener_separate(mixture: np.ndarray) -> tuple[np.ndarray, np.nda
     return rec_h + 0.5 * delta, rec_p + 0.5 * delta
 
 
+def _synthesize_visual_click_track(
+    beat_times_s: tuple[float, ...],
+    sample_rate: int = SAMPLE_RATE,
+    n_samples: int = N_SAMPLES,
+    freq_hz: float = VISUAL_CLICK_FREQ_HZ,
+) -> np.ndarray:
+    """Crisp 2.6 kHz visual-beat cue click track marking exact video impact timestamps.
+
+    Modeled on Chapter 17's visual anchor click: narrowband around 2.6 kHz so human ears
+    instantly perceive 0 ms lock vs. +120 ms double-tap lag, while broadband Foley cracks
+    still dominate full-band log-spectral-flux onset detection.
+    """
+    track = np.zeros(n_samples, dtype=np.float64)
+    click_len = int(round(0.020 * sample_rate))
+    tc = np.arange(click_len, dtype=np.float64) / sample_rate
+    att = 0.5 * (1.0 - np.cos(math.pi * np.clip(tc / 0.0012, 0.0, 1.0)))
+    pulse = 0.72 * att * np.exp(-tc / 0.0045) * np.sin(2.0 * math.pi * freq_hz * tc)
+    for t_beat in beat_times_s:
+        idx = int(round(t_beat * sample_rate))
+        end = min(n_samples, idx + click_len)
+        if end > idx >= 0:
+            track[idx:end] += pulse[: end - idx]
+    return track
+
+
 def _synthesize_foley_track(
     impact_times_s: tuple[float, ...],
     sample_rate: int = SAMPLE_RATE,
@@ -281,13 +308,17 @@ def synthesize_all_ch08_assets() -> tuple[dict[str, bytes], dict]:
         ref_res=group_a["ch08_percussion_residual.wav"],
     )
 
-    # --- Group B: AV Foley Sync vs. +120 ms DeSync ---
-    sync_raw = _synthesize_foley_track(VISUAL_IMPACT_TIMES_S, SAMPLE_RATE, N_SAMPLES, seed=SEED + 17)
+    # --- Group B: AV Foley Sync vs. +120 ms DeSync (with 2.6 kHz visual-beat reference click track) ---
+    visual_clicks = _synthesize_visual_click_track(VISUAL_IMPACT_TIMES_S, SAMPLE_RATE, N_SAMPLES)
+    foley_sync_raw = _synthesize_foley_track(VISUAL_IMPACT_TIMES_S, SAMPLE_RATE, N_SAMPLES, seed=SEED + 17)
     delayed_times = tuple(round(t0 + DESYNC_SHIFT_MS / 1000.0, 6) for t0 in VISUAL_IMPACT_TIMES_S)
-    desync_raw = _synthesize_foley_track(delayed_times, SAMPLE_RATE, N_SAMPLES, seed=SEED + 17)
+    foley_desync_raw = _synthesize_foley_track(delayed_times, SAMPLE_RATE, N_SAMPLES, seed=SEED + 17)
+
+    sync_raw = visual_clicks + foley_sync_raw
+    desync_raw = visual_clicks + foley_desync_raw
 
     peak_b = max(float(np.max(np.abs(sync_raw))), float(np.max(np.abs(desync_raw))))
-    gain_b = round(0.88 / (peak_b + 1e-12), 6)
+    gain_b = round(0.85 / (peak_b + 1e-12), 6)
 
     group_b = {
         "ch08_av_in_sync.wav": sync_raw * gain_b,
@@ -306,8 +337,16 @@ def synthesize_all_ch08_assets() -> tuple[dict[str, bytes], dict]:
         "ch08_percussion_residual.wav": ("sam_audio_dual_stem", gain_a, "16 kHz crisp broadband percussion residual stem"),
         "ch08_mixture_sum.wav": ("sam_audio_dual_stem", gain_a, "Exact linear mixture sum (chord target + percussion residual)"),
         "ch08_sam_separated_target.wav": ("sam_audio_dual_stem", gain_a, "Blind soft-Wiener separated target chord stem (dual-stem consistent)"),
-        "ch08_av_in_sync.wav": ("av_foley_sync", gain_b, "Foley impacts aligned at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)"),
-        "ch08_av_desync_120ms.wav": ("av_foley_sync", gain_b, "Same Foley impacts delayed by +120 ms relative to visual cue"),
+        "ch08_av_in_sync.wav": (
+            "av_foley_sync",
+            gain_b,
+            "2.6 kHz visual-beat reference clicks + wooden Foley knocks locked at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)",
+        ),
+        "ch08_av_desync_120ms.wav": (
+            "av_foley_sync",
+            gain_b,
+            "Same 2.6 kHz visual-beat reference clicks at [0.40, 1.00, 1.60, 2.20] s with Foley knocks delayed +120 ms (audible double-tap)",
+        ),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
@@ -343,10 +382,15 @@ def synthesize_all_ch08_assets() -> tuple[dict[str, bytes], dict]:
             entry["consistency_rel_l2"] = round(sep_audit["consistency_rel_l2"], 12)
             entry["residual_bleed_ratio"] = round(sep_audit["residual_bleed_ratio"], 6)
         elif fname == "ch08_av_in_sync.wav":
+            entry["visual_click_times_s"] = list(VISUAL_IMPACT_TIMES_S)
+            entry["visual_click_freq_hz"] = VISUAL_CLICK_FREQ_HZ
             entry["estimated_desync_ms"] = round(float(sync_est["offset_ms"]), 2)
             entry["peak_corr"] = round(float(sync_est["peak_corr"]), 4)
             entry["within_foley_target"] = bool(sync_est["within_foley_target"])
         elif fname == "ch08_av_desync_120ms.wav":
+            entry["visual_click_times_s"] = list(VISUAL_IMPACT_TIMES_S)
+            entry["visual_click_freq_hz"] = VISUAL_CLICK_FREQ_HZ
+            entry["foley_impact_times_s"] = list(delayed_times)
             entry["estimated_desync_ms"] = round(float(desync_est["offset_ms"]), 2)
             entry["peak_corr"] = round(float(desync_est["peak_corr"]), 4)
             entry["within_foley_target"] = bool(desync_est["within_foley_target"])
@@ -402,11 +446,37 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for every Chapter 8 audio pair."""
+    return "\n".join(
+        [
+            "=== Chapter 8 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "",
+            "[Group A: SAM Audio Dual-Stem Separation]",
+            "  Files: ch08_mixture_sum.wav -> ch08_sam_separated_target.wav (refs: ch08_chord_target.wav, ch08_percussion_residual.wav)",
+            "  1. Play ch08_mixture_sum.wav first, then ch08_sam_separated_target.wav, tracking the 4 sustained chord bars at 0.00, 0.64, 1.28, and 1.92 s against the 16th-note percussion hits every 0.16 s.",
+            "  2. Listen for how the rapid percussive snaps almost vanish in the separated stem while the warm C-F-G-C chords stay intact without loudness pumping.",
+            "  3. Dual-stem consistent separation (target + residual = mixture) removes competing transients cleanly, mirroring Meta SAM Audio's prompted DAC-VAE dual-stem modeling.",
+            "",
+            "[Group B: Audio-Visual Foley Sync vs. +120 ms Lag]",
+            "  Files: ch08_av_in_sync.wav -> ch08_av_desync_120ms.wav",
+            "  1. Play ch08_av_in_sync.wav then ch08_av_desync_120ms.wav at moderate volume, locking onto the four crisp high-pitched 2.6 kHz visual-beat clicks at 0.40, 1.00, 1.60, and 2.20 s.",
+            "  2. In ch08_av_in_sync.wav each click and wooden knock fuse into one tight impact, whereas in ch08_av_desync_120ms.wav every beat splits into an unmistakable 'tick... TOCK' double-tap 120 ms apart (knocks at 0.52, 1.12, 1.72, 2.32 s).",
+            "  3. Even though +120 ms sits just inside the +125 ms ITU-R broadcast ceiling, percussive Foley demands <=50 ms synchronization via Scaled RoPE and frame-aligned AV conditioning.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

@@ -3,6 +3,7 @@
 Run from the repository root:
     .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio
     .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
+    .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --guide
 
 --check compares generator inputs, MANIFEST.json metadata, and exact WAV byte
 content without creating or modifying any files.
@@ -145,24 +146,53 @@ def _synthesize_vowel_phrase_16k(duration_s: float = 2.0, fs: int = 16000) -> np
     return sig
 
 
+def _reconstruct_decimated_sinc(decimated: np.ndarray, factor: int, fs_out: int) -> np.ndarray:
+    """Ideal bandlimited sinc DAC reconstruction of naive decimated samples into a universal WAV rate.
+
+    Preserves the exact Nyquist aliasing foldover produced by sampling at fs_out / factor
+    (e.g., 4000 Hz sampling folds 2600 Hz -> 1400 Hz) while storing the waveform in a
+    universal 16000 Hz browser-compatible PCM16 WAV container without ZOH imaging buzz.
+    """
+    n_out = int(decimated.size * factor)
+    up = np.zeros(n_out, dtype=np.float64)
+    up[::factor] = float(factor) * decimated
+    spec = np.fft.rfft(up)
+    freqs = np.fft.rfftfreq(n_out, d=1.0 / fs_out)
+    nyquist_sim = 0.5 * (fs_out / factor)
+    # Brick-wall cutoff right at simulated Nyquist with tiny 10 Hz cosine taper to avoid Gibbs ringing
+    taper_start = nyquist_sim - 10.0
+    mask = np.ones_like(freqs)
+    in_taper = (freqs > taper_start) & (freqs < nyquist_sim)
+    mask[in_taper] = 0.5 * (1.0 + np.cos(math.pi * (freqs[in_taper] - taper_start) / 10.0))
+    mask[freqs >= nyquist_sim] = 0.0
+    return np.fft.irfft(spec * mask, n=n_out)
+
+
 def prepare_exports() -> tuple[dict[str, tuple[bytes, dict]], dict[str, dict]]:
     """Build all 4 Chapter 0 synthetic WAV payloads and group metadata deterministically."""
     alias_gain = 0.50
     pcm_gain = 0.65
 
     # Group 1: Nyquist sampling vs naive 4x decimation aliasing (same shared export gain)
+    # Reconstructed via ideal 2 kHz sinc DAC into a universal 16 kHz WAV container for browser compatibility
     chirp_16k = _synthesize_chirp_16k(duration_s=2.0, fs=16000)
-    chirp_4k_aliased = chirp_16k[::4]
+    chirp_4k_decim = chirp_16k[::4]
+    chirp_4k_aliased_16k = _reconstruct_decimated_sinc(chirp_4k_decim, factor=4, fs_out=16000)
 
     blob_clean_16k, info_clean_16k = _encode_pcm16_wav(chirp_16k, 16000, alias_gain)
-    blob_folded_4k, info_folded_4k = _encode_pcm16_wav(chirp_4k_aliased, 4000, alias_gain)
+    blob_folded_4k, info_folded_4k = _encode_pcm16_wav(chirp_4k_aliased_16k, 16000, alias_gain)
     info_clean_16k.update({
         "group": "aliasing_nyquist",
         "description": "400 Hz to 3600 Hz linear chirp sampled cleanly at 16 kHz (Nyquist 8 kHz).",
     })
     info_folded_4k.update({
         "group": "aliasing_nyquist",
-        "description": "Naive 4x decimation to 4 kHz (Nyquist 2 kHz) without anti-aliasing filter; 2000-3600 Hz folds back down to 2000-400 Hz.",
+        "simulated_sampling_rate_hz": 4000,
+        "reconstruction": "ideal_sinc_lpf_2000hz_to_16khz_container",
+        "description": (
+            "Naive 4x decimation to 4 kHz (Nyquist 2 kHz) without anti-aliasing filter, sinc-reconstructed into a "
+            "universal 16 kHz WAV container; 2000-3600 Hz folds cleanly back down to 2000-400 Hz (e.g., 2600 Hz -> 1400 Hz)."
+        ),
     })
 
     # Group 2: 16-bit vs 4-bit uniform PCM quantization (same shared export gain)
@@ -290,11 +320,36 @@ def generate(destination: Path = DEFAULT_AUDIO_DIR, check: bool = False) -> dict
     }
 
 
+def format_listening_guide() -> str:
+    """Return concise 3-sentence blind-listening guides for both Chapter 0 audio pairs."""
+    return "\n".join(
+        [
+            "=== Chapter 0 Blind-Listening Guide (Shared Per-Group Gain, Universal 16 kHz WAVs) ===",
+            "",
+            "[Group 1: Nyquist Sampling vs. 4 kHz Aliasing Foldover]",
+            "  Files: ch00_alias_clean_16k.wav -> ch00_alias_folded_4k.wav",
+            "  1. Play ch00_alias_clean_16k.wav first, then ch00_alias_folded_4k.wav, keeping your eyes on the exact midpoint t = 1.00 s (and t = 1.38 s where 2600 Hz folds to 1400 Hz).",
+            "  2. Listen for the pitch rising continuously across 0.00-2.00 s in the clean 16 kHz sweep, whereas in ch00_alias_folded_4k.wav it bounces off the 2000 Hz Nyquist wall at 1.00 s and glides downward back to 400 Hz.",
+            "  3. Any energy above fs/2 folds irreversibly into lower frequencies unless low-pass filtered before downsampling, setting the physical front-end boundary for every speech/audio encoder.",
+            "",
+            "[Group 2: 16-bit vs. 4-bit Uniform PCM Quantization Noise]",
+            "  Files: ch00_pcm_16bit.wav -> ch00_pcm_4bit_quant.wav",
+            "  1. Play ch00_pcm_16bit.wav then ch00_pcm_4bit_quant.wav at identical volume, focusing especially on the quiet phrase onset (0.00-0.45 s) and quiet fade-out (1.55-2.00 s).",
+            "  2. Hear the smooth clean vowels of 16-bit PCM turn gritty with harsh granular buzz and crackling hiss during soft passages under 4-bit (16-level) uniform quantization.",
+            "  3. Raw uniform PCM loses ~6 dB SQNR per dropped bit (~72 dB gap here), motivating Chapter 3's learned neural codecs (RVQ/FSQ) that achieve high fidelity at <1 kbps instead of raw 64 kbps 4-bit PCM.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_AUDIO_DIR)
     parser.add_argument("--check", action="store_true", help="Read-only verification without writing")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     args = parser.parse_args(argv)
+    if args.guide:
+        print(format_listening_guide())
+        return 0
     summary = generate(args.output, check=args.check)
     print(json.dumps(summary, ensure_ascii=False))
     return 0

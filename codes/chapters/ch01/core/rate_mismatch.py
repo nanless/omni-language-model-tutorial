@@ -1,8 +1,23 @@
 """Chapter 1 pure-NumPy numerical core: rate mismatch, context scaling, RTF, V2V, and DPI.
 
-Every function implements one Gate-1A mathematical primitive taught in
-chapters/01_problem-definition.md with strict real/finite pre-cast guards and
-zero GPU dependencies.
+Pedagogical Map (Ch 01, ``chapters/01_problem-definition.md``):
+- §1.1 (Eq. 1-1): Five-category modality & duplex boundary classifier
+  (ALM, SLM, SDM, OLM, Voice Agent).
+- §1.2 (Eq. 1-2..1-7): Modality rate ladder (24 kHz PCM -> 4 tok/s text),
+  multi-stream sequence expansion (flattened / delay / parallel), codec bitrate
+  & PCM compression ratio, quadratic O(N^2) attention FLOPs, and KV-cache VRAM.
+- §1.3 (Eq. 1-8): Six architectural paradigms (A–F) I/O & token-rate budgets.
+- §1.4 (Eq. 1-9..1-14): Hop-normalized RTF/RTFx & window-length trap, streaming
+  lookahead TTFA, V2V stage waterfall, Data-Processing Inequality (DPI) irony
+  bottleneck toy, and Voice Tax reasoning gap.
+
+Epistemic Layers:
+- Most routines are ``[Exact Algorithm]`` (closed-form arithmetic/information
+  identities).
+- ``dpi_prosody_bottleneck_loss`` is ``[Mechanistic Toy]`` (exact Shannon MI on
+  a 4-state binary XOR prosody-irony generative channel).
+- ``paradigm_af_budget`` is ``[Stylized Model]`` (exact step arithmetic paired
+  with representative literature TTFA envelopes).
 """
 from __future__ import annotations
 
@@ -115,7 +130,7 @@ def classify_model_boundary(
     duplex_level: str = "none",
     has_external_tools: bool = False,
 ) -> str:
-    """Classify a system into {Voice Agent, OLM, SDM, SLM, ALM} by formal I/O contract.
+    """[Exact Algorithm] Classify a system into {Voice Agent, OLM, SDM, SLM, ALM} (Ch 01 §1.1.1, Eq. 1-1).
 
     Allowed modality symbols:
       "T" (text), "S" (human speech), "A" (general audio: speech+music+env),
@@ -225,11 +240,12 @@ CANONICAL_RATE_SPECS: tuple[dict, ...] = (
 
 
 def codec_bitrate_bps(frame_rate_hz: float, vocab_sizes: Sequence[int] | np.ndarray) -> float:
-    """Compute discrete audio bitrate R = f_r * sum_q log2(V_q) in decimal bps."""
+    """[Exact Algorithm] Discrete audio bitrate ``R = f_r * sum_q log2(V_q)`` in bps (Ch 01 §1.2.2, Eq. 1-4)."""
     fr = _as_finite_real_float(frame_rate_hz, "frame_rate_hz", strictly_positive=True)
-    vs = _as_finite_real_array(vocab_sizes, "vocab_sizes", ndim=1, strictly_positive=True)
+    vs = _as_finite_real_array(vocab_sizes, "vocab_sizes", ndim=1, strictly_positive=True)  # (Q,)
     if np.any(vs <= 1.0):
         raise ValueError("each codebook size V_q must be > 1")
+    # Decimal SI bits/s (1 kbps = 1000 bps) per telecom/codec convention.
     bits_per_frame = float(np.sum(np.log2(vs)))
     return float(fr * bits_per_frame)
 
@@ -240,7 +256,7 @@ def compression_ratio_vs_pcm(
     sample_rate_hz: float = 24000.0,
     bits_per_sample: int = 16,
 ) -> float:
-    """Ratio of raw PCM bitrate (f_s * B_bit) to compressed codec bitrate R."""
+    """[Exact Algorithm] Compression ratio ``(f_s * B_bit) / R`` vs raw PCM (Ch 01 §1.2.2, Eq. 1-5)."""
     r = _as_finite_real_float(bitrate_bps, "bitrate_bps", strictly_positive=True)
     fs = _as_finite_real_float(sample_rate_hz, "sample_rate_hz", strictly_positive=True)
     bits = _as_positive_int(bits_per_sample, "bits_per_sample", min_value=1)
@@ -254,16 +270,17 @@ def multistream_sequence_length(
     *,
     layout: str = "flattened",
 ) -> int:
-    """Compute discrete sequence steps for audio duration D, rate f_r, Q codebooks.
+    """[Exact Algorithm] Multi-stream sequence step count (Ch 01 §1.2.1, Eq. 1-2 & 1-3).
 
     Layouts:
-      - "flattened": T_aud * Q  (1D raster flattening)
-      - "delay":     T_aud + Q - 1  (MusicGen-style diagonal delay steps)
-      - "parallel":  T_aud  (single temporal step with Q parallel heads/depth)
+      - ``"flattened"``: ``T_aud * Q`` (1D raster flattening, Eq. 1-2)
+      - ``"delay"``: ``T_aud + Q - 1`` (MusicGen diagonal delay steps, Eq. 1-3)
+      - ``"parallel"``: ``T_aud`` (single temporal step with Q parallel heads/depth, Eq. 1-3)
     """
     dur = _as_finite_real_float(duration_s, "duration_s", non_negative=True)
     fr = _as_finite_real_float(frame_rate_hz, "frame_rate_hz", strictly_positive=True)
     q = _as_positive_int(n_codebooks, "n_codebooks", min_value=1)
+    # +1e-12 guards exact IEEE products like 600.0 * 12.5 against 7499.999999999999 truncation.
     t_aud = int(math.floor(dur * fr + 1e-12))
     if layout == "flattened":
         return t_aud * q
@@ -280,7 +297,7 @@ def compute_rate_ladder(
     text_rate_tps: float = 4.0,
     specs: Sequence[Mapping] | None = None,
 ) -> list[dict]:
-    """Compute exact temporal-unit and flattened-token counts across the modality ladder."""
+    """[Exact Algorithm] Modality rate mismatch ladder from 24 kHz PCM to text (Ch 01 §1.2.1, Eq. 1-2..1-4)."""
     dur = _as_finite_real_float(duration_s, "duration_s", strictly_positive=True)
     txt_rate = _as_finite_real_float(text_rate_tps, "text_rate_tps", strictly_positive=True)
     text_tokens = multistream_sequence_length(dur, txt_rate, 1, layout="parallel")
@@ -320,7 +337,7 @@ def expansion_table_over_durations(
     *,
     context_limit: int = 131072,
 ) -> list[dict]:
-    """Evaluate T_aud, flattened T_aud*Q, and delay steps across 1 min / 10 min / 1 hr."""
+    """[Exact Algorithm] Multi-duration sequence expansion vs context window (Ch 01 §1.2.2, Eq. 1-2 & 1-3)."""
     fr = _as_finite_real_float(frame_rate_hz, "frame_rate_hz", strictly_positive=True)
     q = _as_positive_int(n_codebooks, "n_codebooks", min_value=1)
     ctx = _as_positive_int(context_limit, "context_limit", min_value=1)
@@ -349,7 +366,7 @@ def max_duration_for_context_s(
     *,
     layout: str = "flattened",
 ) -> float:
-    """Maximum continuous audio duration (seconds) fitting in context_window_tokens."""
+    """[Exact Algorithm] Max continuous audio duration fitting in ``context_window_tokens`` (Ch 01 §1.2.2, Eq. 1-2 & 1-3)."""
     ctx = _as_positive_int(context_window_tokens, "context_window_tokens", min_value=1)
     fr = _as_finite_real_float(frame_rate_hz, "frame_rate_hz", strictly_positive=True)
     q = _as_positive_int(n_codebooks, "n_codebooks", min_value=1)
@@ -370,9 +387,9 @@ def attention_flops_vs_rate(
     d_model: int = 4096,
     ref_rate_hz: float = 4.0,
 ) -> list[dict]:
-    """Quadratic self-attention pair count N^2 and per-layer QK/AV FLOPs 4*N^2*d."""
+    """[Exact Algorithm] Quadratic self-attention pairs ``N^2`` & FLOPs ``4 N^2 d`` (Ch 01 §1.2.3, Eq. 1-6)."""
     dur = _as_finite_real_float(duration_s, "duration_s", strictly_positive=True)
-    rates = _as_finite_real_array(rates_hz, "rates_hz", ndim=1, strictly_positive=True)
+    rates = _as_finite_real_array(rates_hz, "rates_hz", ndim=1, strictly_positive=True)  # (M,)
     d_m = _as_positive_int(d_model, "d_model", min_value=1)
     ref = _as_finite_real_float(ref_rate_hz, "ref_rate_hz", strictly_positive=True)
     n_ref = dur * ref
@@ -381,6 +398,7 @@ def attention_flops_vs_rate(
         rate = float(r)
         n_tok = dur * rate
         pairs = n_tok * n_tok
+        # 2*N^2*d for QK^T plus 2*N^2*d for Attn*V (1 MAC = 2 FLOPs) -> 4*N^2*d per layer.
         flops = 4.0 * pairs * d_m
         rows.append({
             "rate_hz": rate,
@@ -403,7 +421,7 @@ def context_kv_scaling_mib(
     bytes_per_elem: int = 2,
     vram_budget_gib: float = 24.0,
 ) -> dict:
-    """Binary MiB/GiB KV-cache footprint: 2 * L * B * H_kv * N * d_h * b."""
+    """[Exact Algorithm] Binary MiB/GiB KV-cache footprint ``2 L B H_kv N d_h b`` (Ch 01 §1.2.3, Eq. 1-7)."""
     dur = _as_finite_real_float(duration_s, "duration_s", strictly_positive=True)
     rate = _as_finite_real_float(token_rate_hz, "token_rate_hz", strictly_positive=True)
     layers = _as_positive_int(n_layers, "n_layers", min_value=1)
@@ -414,6 +432,7 @@ def context_kv_scaling_mib(
     budget_gib = _as_finite_real_float(vram_budget_gib, "vram_budget_gib", strictly_positive=True)
 
     seq_len = int(math.floor(dur * rate + 1e-12))
+    # Factor 2 stores both K and V tensors; binary 1024^2 / 1024^3 match GPU VRAM units (MiB/GiB).
     bytes_per_tok = 2 * layers * bsz * kv_h * d_h * bpe
     total_bytes = bytes_per_tok * seq_len
     kib_per_tok = bytes_per_tok / 1024.0
@@ -437,7 +456,11 @@ def context_kv_scaling_mib(
 # ---------------------------------------------------------------------------
 
 def paradigm_af_budget(duration_s: float = 600.0) -> list[dict]:
-    """Compare Paradigms A-F at black-box I/O and token-rate level over duration_s."""
+    """[Stylized Model] Paradigms A–F token-step arithmetic & literature TTFA envelopes (Ch 01 §1.3.2, Eq. 1-8).
+
+    Input step counts are exact for canonical rates; TTFA ranges reflect stylized
+    system envelopes reported across representative 2024–2026 deployments.
+    """
     dur = _as_finite_real_float(duration_s, "duration_s", strictly_positive=True)
     specs = (
         ("A", "Cascaded (ASR->LLM->TTS)", 4.0, 4.0, (700.0, 1500.0), "L0 external VAD"),
@@ -466,14 +489,14 @@ def paradigm_af_budget(duration_s: float = 600.0) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def compute_rtf(proc_time_ms: float, hop_duration_ms: float) -> float:
-    """Hop-normalized Real-Time Factor: RTF = T_proc / T_hop (<= 1.0 required for live)."""
+    """[Exact Algorithm] Hop-normalized Real-Time Factor ``T_proc / T_hop`` (Ch 01 §1.4.1, Eq. 1-9)."""
     t_proc = _as_finite_real_float(proc_time_ms, "proc_time_ms", non_negative=True)
     t_hop = _as_finite_real_float(hop_duration_ms, "hop_duration_ms", strictly_positive=True)
     return float(t_proc / t_hop)
 
 
 def compute_rtfx(proc_time_ms: float, hop_duration_ms: float) -> float:
-    """Inverse Real-Time Factor (throughput multiple): RTFx = T_hop / T_proc."""
+    """[Exact Algorithm] Inverse Real-Time Factor ``T_hop / T_proc`` (Ch 01 §1.4.1, Eq. 1-9)."""
     t_proc = _as_finite_real_float(proc_time_ms, "proc_time_ms", strictly_positive=True)
     t_hop = _as_finite_real_float(hop_duration_ms, "hop_duration_ms", strictly_positive=True)
     return float(t_hop / t_proc)
@@ -486,7 +509,7 @@ def window_vs_hop_rtf_trap(
     *,
     stream_duration_s: float = 60.0,
 ) -> dict:
-    """Quantify the trap of normalizing RTF by analysis window instead of hop stride."""
+    """[Exact Algorithm] Quantify normalizing RTF by analysis window vs hop stride (Ch 01 §1.4.1, Eq. 1-9 & 1-10)."""
     t_proc = _as_finite_real_float(proc_time_ms, "proc_time_ms", strictly_positive=True)
     t_hop = _as_finite_real_float(hop_duration_ms, "hop_duration_ms", strictly_positive=True)
     t_win = _as_finite_real_float(window_duration_ms, "window_duration_ms", strictly_positive=True)
@@ -494,6 +517,8 @@ def window_vs_hop_rtf_trap(
     if t_win < t_hop:
         raise ValueError("window_duration_ms must be >= hop_duration_ms")
 
+    # Why hop_duration_ms is the true denominator: a new chunk arrives every T_hop ms regardless
+    # of overlap, so dividing by T_win underestimates load by T_win / T_hop and masks queue blowup.
     true_rtf = t_proc / t_hop
     fake_rtf = t_proc / t_win
     backlog_rate = max(0.0, true_rtf - 1.0)
@@ -517,11 +542,12 @@ def streaming_ttfa_ms(
     *,
     net_ms: float = 0.0,
 ) -> dict:
-    """Algorithmic lookahead and TTFA distinguishing streaming vs strictly causal."""
+    """[Exact Algorithm] Streaming algorithmic latency & TTFA budget (Ch 01 §1.4.1, Eq. 1-11)."""
     hop = _as_finite_real_float(hop_ms, "hop_ms", strictly_positive=True)
     look = _as_positive_int(lookahead_frames, "lookahead_frames", min_value=0)
     comp = _as_finite_real_float(compute_ms, "compute_ms", non_negative=True)
     net = _as_finite_real_float(net_ms, "net_ms", non_negative=True)
+    # 1 base hop to buffer the first frame + lookahead_frames future hops before emission.
     alg_ms = (1 + look) * hop
     total = alg_ms + comp + net
     return {
@@ -539,7 +565,7 @@ def v2v_latency_sum(
     *,
     human_gap_ms: float = 200.0,
 ) -> dict:
-    """Exact serial sum of V2V pipeline stage latencies with dominant-stage audit."""
+    """[Exact Algorithm] Serial sum of V2V pipeline stage latencies (Ch 01 §1.4.2, Eq. 1-12)."""
     human = _as_finite_real_float(human_gap_ms, "human_gap_ms", strictly_positive=True)
     if isinstance(stage_latencies_ms, Mapping):
         if not stage_latencies_ms:
@@ -575,7 +601,7 @@ def compare_cascaded_vs_native_v2v(
     *,
     human_gap_ms: float = 200.0,
 ) -> dict:
-    """Compare serial cascaded V2V latency against native full-duplex V2V latency."""
+    """[Exact Algorithm] Compare cascaded vs native full-duplex V2V latency (Ch 01 §1.4.2, Eq. 1-12)."""
     casc = v2v_latency_sum(cascaded_stages_ms, human_gap_ms=human_gap_ms)
     nat = v2v_latency_sum(native_stages_ms, human_gap_ms=human_gap_ms)
     if nat["total_ms"] <= 0.0:
@@ -597,26 +623,27 @@ def compare_cascaded_vs_native_v2v(
 # ---------------------------------------------------------------------------
 
 def discrete_entropy_bits(probs: Sequence[float] | np.ndarray) -> float:
-    """Shannon entropy H(P) = -sum_{p>0} p log2(p) in bits."""
-    p = _as_finite_real_array(probs, "probs", non_negative=True)
+    """[Exact Algorithm] Shannon entropy ``H(P) = -sum_{p>0} p log2(p)`` in bits (Ch 01 §1.4.3, Eq. 1-13)."""
+    p = _as_finite_real_array(probs, "probs", non_negative=True)  # (K,)
     total = float(np.sum(p))
     if not math.isclose(total, 1.0, rel_tol=1e-7, abs_tol=1e-7):
         raise ValueError(f"probs must sum to 1, got {total}")
-    nz = p[p > 0.0]
+    nz = p[p > 0.0]  # Exclude exact zeros so 0 * log2(0) evaluates cleanly to 0.
     return float(-np.sum(nz * np.log2(nz)))
 
 
 def mutual_information_bits(joint_probs: np.ndarray | Sequence[Sequence[float]]) -> dict:
-    """Exact discrete mutual information I(X; Y) = H(X) + H(Y) - H(X, Y) in bits."""
-    pxy = _as_finite_real_array(joint_probs, "joint_probs", ndim=2, non_negative=True)
+    """[Exact Algorithm] Exact discrete mutual information ``I(X; Y)`` in bits (Ch 01 §1.4.3, Eq. 1-13)."""
+    pxy = _as_finite_real_array(joint_probs, "joint_probs", ndim=2, non_negative=True)  # (|X|, |Y|)
     total = float(np.sum(pxy))
     if not math.isclose(total, 1.0, rel_tol=1e-7, abs_tol=1e-7):
         raise ValueError(f"joint_probs must sum to 1, got {total}")
-    px = np.sum(pxy, axis=1)
-    py = np.sum(pxy, axis=0)
+    px = np.sum(pxy, axis=1)  # (|X|,)
+    py = np.sum(pxy, axis=0)  # (|Y|,)
     hx = discrete_entropy_bits(px)
     hy = discrete_entropy_bits(py)
     hxy = discrete_entropy_bits(pxy.ravel())
+    # Clamp -1e-16 floating-point roundoff on independent product distributions to 0.0.
     mi = max(0.0, hx + hy - hxy)
     h_y_given_x = max(0.0, hxy - hx)
     return {
@@ -634,7 +661,7 @@ def dpi_prosody_bottleneck_loss(
     acoustic_error: float = 0.0,
     asr_error: float = 0.0,
 ) -> dict:
-    """Toy Data-Processing Inequality model for compressing speech prosody to plain text.
+    """[Mechanistic Toy] Data-Processing Inequality prosody-to-text bottleneck (Ch 01 §1.4.3, Eq. 1-13).
 
     Generative model:
       - Literal lexical polarity W ~ Bernoulli(0.5).
@@ -699,7 +726,7 @@ def dpi_prosody_bottleneck_loss(
 
 
 def voice_tax_gap(text_score_pct: float, voice_score_pct: float) -> dict:
-    """Quantify the Voice Tax / modality reasoning gap in percentage points and ratio."""
+    """[Exact Algorithm] Quantify Voice Tax gap in pp and relative ratio (Ch 01 §1.4.4, Eq. 1-14)."""
     t_s = _as_finite_real_float(text_score_pct, "text_score_pct", non_negative=True)
     v_s = _as_finite_real_float(voice_score_pct, "voice_score_pct", non_negative=True)
     if t_s > 100.0 or v_s > 100.0:

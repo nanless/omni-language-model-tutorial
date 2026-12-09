@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
+<meta name="tutorial-source-digest" content="d6cdeecb8595">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -245,6 +379,7 @@ window.MathJax = {
     pageReady: function () {
       return MathJax.startup.defaultPageReady().then(function () {
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       });
     }
   }
@@ -329,7 +464,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
@@ -412,9 +547,9 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Tier 0 · CPU Dry-Run</strong></td>
-<td style="text-align: left;">Laptop CPU (16 GiB RAM)</td>
-<td style="text-align: left;">WebRTC + Silero + Smart-Turn ONNX + MCP + stereo QA (cloud API)</td>
-<td style="text-align: left;">500-clip curation, MinHash, 4-layer license audit, <code>sherpa-onnx</code>/<code>llama.cpp</code></td>
+<td style="text-align: left;">Laptop CPU (16 GiB RAM, zero API keys)</td>
+<td style="text-align: left;">§2.3–§2.5 zero-API-key dry-run loop (rollback + mock async MCP + synthetic stereo QA)</td>
+<td style="text-align: left;">§3.1–§3.3 zero-GPU dry runs for curation, MinHash, MER, Four Red Lines &amp; license audit</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Tier 1 · Single 24 GiB</strong></td>
@@ -437,6 +572,17 @@ window.MathJax = {
 </ul>
 <hr />
 <h2 id="sec-2">2. Workshop 1: Sub-400 ms Full-Duplex WebRTC Voice Agent with MCP</h2>
+<blockquote>
+<p><strong>Workshop 1 Pre-Flight &amp; Expected PASS Output</strong></p>
+<ul>
+<li><strong>Tier 0 Zero-Cost Dry Run (Recommended First Step, <code>&lt; 1 min</code>)</strong>: No cloud API keys needed—run §2.3 <code>phantom_rollback.py</code>, §2.4 stereo forensics, and §2.5 <code>tier0_ws1_dry_run.py</code> directly inside the root <code>.venv</code>.</li>
+<li><strong>Tier 1/2 Live WebRTC Call Pre-Flight</strong>: Install §2.1 dependencies in an isolated <code>uv</code> venv, populate <code>DAILY_*</code> / <code>DEEPGRAM_*</code> / <code>OPENAI_*</code> / <code>CARTESIA_*</code> in <code>.env</code>, start the local MCP server in Terminal 1 (<code>http://127.0.0.1:8765/mcp</code>), then run §2.2 <code>voice_agent_mcp.py</code> in Terminal 2.</li>
+<li><strong>Expected PASS Outputs (Verified Tier-0 Baselines)</strong>:</li>
+<li>§2.3 rollback payload: <code>generation_id = 1</code>, <code>truncate_event.audio_end_ms = 900</code>, <code>trimmed_assistant_turn</code> includes <code>"[interrupted at 900 ms]"</code>;</li>
+<li>§2.4 stereo forensics: <code>v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>erle_db = 29.92</code>, <code>cache_hit_ratio = 0.88</code>, <code>passed = true</code>;</li>
+<li>§2.5 dry-run harness: <code>fillers_emitted = ["Checking now."]</code>, <code>stale_mcp_result.status = "superseded"</code>, <code>fresh_mcp_result.status = "ok"</code>, <code>dry_run_passed = true</code>.</li>
+</ul>
+</blockquote>
 <p>This workshop uses a 100% permissive commercial stack: <code>Pipecat</code> (BSD-2-Clause), <code>Silero VAD v5</code> (MIT), <code>Smart-Turn v3</code> (BSD-2-Clause, 8 MB CPU ONNX), and <code>mcp</code> (MIT). Teams operating LiveKit SFU/SIP can swap to <code>livekit-agents</code> per <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.1, noting that <code>livekit/turn-detector</code> weights are restricted to LiveKit Agents.</p>
 <h3 id="sec-2-1">2.1 Isolated Environment Setup &amp; Pinned Versions (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
@@ -454,9 +600,10 @@ CARTESIA_API_KEY=&lt;key&gt;
 MCP_SERVER_URL=http://127.0.0.1:8765/mcp
 EOF
 </code></pre>
-<h3 id="sec-2-2">2.2 Full-Duplex Pipeline &amp; Non-Blocking Remote MCP Calling (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> joins WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, and async Remote MCP: slow calls emit a <code>350 ms</code> filler and <code>3.0 s</code> heartbeat, <code>GenerationFence</code> (<code>Gander</code>, <code>arXiv:2609.08977</code>) drops stale results on barge-in, and the frozen prompt guards prefix caching.</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP.&quot;&quot;&quot;
+<h3 id="sec-2-2">2.2 Full-Duplex Pipeline, Wired Rollback &amp; Non-Blocking MCP (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> wires WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, §2.3's <code>PhantomRollbackController</code>, and async Remote MCP.</p>
+<p>Slow calls emit a <code>350 ms</code> filler and <code>3.0 s</code> heartbeat; on barge-in, <code>GenerationFence</code> (<code>Gander</code>, <code>arXiv:2609.08977</code>) drops stale callbacks while <code>PhantomRollbackController</code> trims unspoken text at <code>played_ms</code>.</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
 from __future__ import annotations
 
 import asyncio
@@ -467,6 +614,7 @@ from typing import Any
 from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
@@ -493,6 +641,8 @@ STATIC_PROMPT = &quot;Concise bilingual voice assistant. Reply in 1-2 spoken sen
 
 @dataclass
 class GenerationFence:
+    &quot;&quot;&quot;Monotonic epoch guard inspired by Gander (arXiv:2609.08977).&quot;&quot;&quot;
+
     gen: int = 0
 
     def bump(self) -&gt; int:
@@ -501,58 +651,110 @@ class GenerationFence:
 
 
 class NonBlockingMCPBridge:
-    def __init__(self, url: str, fence: GenerationFence) -&gt; None:
-        self.url, self.fence, self.task = url, fence, None
+    &quot;&quot;&quot;Dispatches Remote MCP calls with spoken heartbeats and barge-in rollback fencing.&quot;&quot;&quot;
 
-    def on_user_barge_in(self, played_ms: int | None = None) -&gt; int:
-        # Advance fence on verified barge-in (paired with client conversation.item.truncate
-        # rollback at played_ms) so any in-flight or late Remote MCP reply is dropped.
-        return self.fence.bump()
+    def __init__(
+        self,
+        url: str,
+        fence: GenerationFence,
+        rollback: PhantomRollbackController,
+    ) -&gt; None:
+        self.url = url
+        self.fence = fence
+        self.rollback = rollback
+        self.task: PipelineTask | None = None
+
+    def on_user_barge_in(self, played_ms: int | None = None) -&gt; tuple[int, dict[str, Any] | None]:
+        &quot;&quot;&quot;Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies.&quot;&quot;&quot;
+        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
+        new_gen = self.fence.bump()
+        self.rollback.generation_id = new_gen
+        return new_gen, truncate_event
 
     async def _invoke(self, name: str, args: dict[str, Any]) -&gt; str:
-        async with streamablehttp_client(self.url) as (rs, ws, _):
-            async with ClientSession(rs, ws) as s:
-                await s.initialize()
-                res = await s.call_tool(name, arguments=args)
-                return &quot; &quot;.join(getattr(c, &quot;text&quot;, str(c)) for c in res.content).strip()
+        async with streamablehttp_client(self.url) as (read_stream, write_stream, _):
+            async with ClientSession(read_stream, write_stream) as session:
+                await session.initialize()
+                result = await session.call_tool(name, arguments=args)
+                return &quot; &quot;.join(getattr(chunk, &quot;text&quot;, str(chunk)) for chunk in result.content).strip()
 
-    async def _heartbeat(self, fut: asyncio.Task[str], g: int) -&gt; None:
-        for wait_s, msg in ((0.35, &quot;Checking now.&quot;), (3.0, &quot;Still fetching.&quot;)):
+    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
+        for wait_s, filler in ((0.35, &quot;Checking now.&quot;), (3.0, &quot;Still fetching.&quot;)):
             await asyncio.sleep(wait_s)
-            if not fut.done() and g == self.fence.gen and self.task:
-                await self.task.queue_frame(TTSSpeakFrame(msg))
+            if not tool_task.done() and call_gen == self.fence.gen and self.task is not None:
+                await self.task.queue_frame(TTSSpeakFrame(filler))
 
     async def handle_tool(self, params: FunctionCallParams) -&gt; None:
-        g = self.fence.gen
-        fut = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
-        hb = asyncio.create_task(self._heartbeat(fut, g))
+        call_gen = self.fence.gen
+        tool_task = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
+        heartbeat_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
         try:
-            data = await asyncio.wait_for(fut, timeout=8.0)
+            data = await asyncio.wait_for(tool_task, timeout=8.0)
         except asyncio.TimeoutError:
             data = &quot;Tool timed out; ask user to retry.&quot;
         finally:
-            hb.cancel()
-        ok = g == self.fence.gen
-        await params.result_callback({&quot;status&quot;: &quot;ok&quot; if ok else &quot;superseded&quot;, &quot;data&quot;: data if ok else &quot;&quot;})
+            heartbeat_task.cancel()
+        still_current = call_gen == self.fence.gen
+        await params.result_callback(
+            {
+                &quot;status&quot;: &quot;ok&quot; if still_current else &quot;superseded&quot;,
+                &quot;data&quot;: data if still_current else &quot;&quot;,
+            }
+        )
 
 
 class BargeInFenceProcessor(FrameProcessor):
-    def __init__(self, bridge: NonBlockingMCPBridge) -&gt; None:
+    &quot;&quot;&quot;Wires StartInterruptionFrame directly into PhantomRollbackController and LLMContext.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        bridge: NonBlockingMCPBridge,
+        rollback: PhantomRollbackController,
+        context: LLMContext,
+    ) -&gt; None:
         super().__init__()
         self.bridge = bridge
+        self.rollback = rollback
+        self.context = context
+
+    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -&gt; None:
+        item_id = truncate_event[&quot;item_id&quot;]
+        rolled_back = next(
+            (m[&quot;content&quot;] for m in reversed(self.rollback.history) if m.get(&quot;item_id&quot;) == item_id),
+            None,
+        )
+        if rolled_back is None:
+            return
+        for msg in reversed(self.context.messages):
+            if msg.get(&quot;role&quot;) == &quot;assistant&quot;:
+                msg[&quot;content&quot;] = rolled_back
+                break
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -&gt; None:
         await super().process_frame(frame, direction)
-        if isinstance(frame, StartInterruptionFrame):
-            self.bridge.on_user_barge_in()
+        if isinstance(frame, TTSSpeakFrame) and frame.text:
+            est_ms = max(400, int(len(frame.text) * 65))
+            turn_id = f&quot;asst_{len(self.rollback.history) + 1}&quot;
+            self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
+        elif isinstance(frame, StartInterruptionFrame):
+            played_ms = getattr(frame, &quot;played_ms&quot;, None)
+            if played_ms is None:
+                played_ms = self.rollback.elapsed_played_ms()
+            _, truncate_event = self.bridge.on_user_barge_in(played_ms=played_ms)
+            if truncate_event is not None:
+                self._sync_truncated_assistant_message(truncate_event)
         await self.push_frame(frame, direction)
 
 
 async def main() -&gt; None:
     load_dotenv(override=True)
-    bridge = NonBlockingMCPBridge(os.environ[&quot;MCP_SERVER_URL&quot;], GenerationFence())
-    tp = DailyTransport(
-        os.environ[&quot;DAILY_ROOM_URL&quot;], os.environ[&quot;DAILY_TOKEN&quot;], &quot;CapstoneAgent&quot;,
+    fence = GenerationFence()
+    rollback = PhantomRollbackController()
+    bridge = NonBlockingMCPBridge(os.environ[&quot;MCP_SERVER_URL&quot;], fence, rollback)
+    transport = DailyTransport(
+        os.environ[&quot;DAILY_ROOM_URL&quot;],
+        os.environ[&quot;DAILY_TOKEN&quot;],
+        &quot;CapstoneAgent&quot;,
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
@@ -562,25 +764,25 @@ async def main() -&gt; None:
     # Swap STT + LLM + TTS with OpenAIRealtimeBetaLLMService for Native S2S.
     llm = OpenAILLMService(api_key=os.environ[&quot;OPENAI_API_KEY&quot;], model=&quot;gpt-4o-mini&quot;)
     llm.register_function(&quot;lookup_order_status&quot;, bridge.handle_tool)
-    strat = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
-    agg = LLMContextAggregatorPair(
-        LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}]),
-        user_params=LLMUserAggregatorParams(strategies=strat),
+    context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: STATIC_PROMPT}])
+    strategies = UserTurnStrategies(stop=[TurnAnalyzerUserTurnStopStrategy(LocalSmartTurnAnalyzerV3())])
+    agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+    pipeline = Pipeline(
+        [
+            transport.input(),
+            DeepgramSTTService(api_key=os.environ[&quot;DEEPGRAM_API_KEY&quot;]),
+            agg.user(),
+            BargeInFenceProcessor(bridge, rollback, context),
+            llm,
+            CartesiaTTSService(
+                api_key=os.environ[&quot;CARTESIA_API_KEY&quot;],
+                voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;,
+            ),
+            transport.output(),
+            agg.assistant(),
+        ]
     )
-    pipe = Pipeline([
-        tp.input(),
-        DeepgramSTTService(api_key=os.environ[&quot;DEEPGRAM_API_KEY&quot;]),
-        agg.user(),
-        BargeInFenceProcessor(bridge),
-        llm,
-        CartesiaTTSService(
-            api_key=os.environ[&quot;CARTESIA_API_KEY&quot;],
-            voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;,
-        ),
-        tp.output(),
-        agg.assistant(),
-    ])
-    task = PipelineTask(pipe, PipelineParams(allow_interruptions=True, enable_metrics=True))
+    task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     bridge.task = task
     await PipelineRunner().run(task)
 
@@ -589,16 +791,364 @@ if __name__ == &quot;__main__&quot;:
     asyncio.run(main())
 </code></pre>
 <h3 id="sec-2-3">2.3 Phantom Context Rollback &amp; Client AEC / Barge-In (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, <code>E20-09</code>). The controller below syncs to client <code>played_ms</code>, emits <code>conversation.item.truncate</code>, trims local history, and bumps <code>generation_id</code>.</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback.&quot;&quot;&quot;
+<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, <code>E20-09</code>). Save the module below as <code>phantom_rollback.py</code> (imported by §2.2), or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
+import time
 from typing import Any
 
 
 @dataclass
 class PhantomRollbackController:
+    history: list[dict[str, Any]] = field(default_factory=list)
+    active: dict[str, Any] | None = None
+    generation_id: int = 0
+    pending_truncations: list[dict[str, Any]] = field(default_factory=list)
+
+    def start_turn(
+        self,
+        item_id: str,
+        text: str,
+        total_ms: int,
+        started_at_s: float | None = None,
+    ) -&gt; None:
+        self.active = {
+            &quot;id&quot;: item_id,
+            &quot;text&quot;: text,
+            &quot;ms&quot;: max(1, total_ms),
+            &quot;started_at_s&quot;: time.monotonic() if started_at_s is None else started_at_s,
+            &quot;cut&quot;: False,
+        }
+        self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
+
+    def elapsed_played_ms(self, now_s: float | None = None) -&gt; int:
+        if not self.active:
+            return 0
+        current_s = time.monotonic() if now_s is None else now_s
+        elapsed_ms = int(round(max(0.0, current_s - self.active[&quot;started_at_s&quot;]) * 1000.0))
+        return min(elapsed_ms, self.active[&quot;ms&quot;])
+
+    def on_barge_in(
+        self,
+        played_ms: int | None = None,
+        now_s: float | None = None,
+    ) -&gt; dict[str, Any] | None:
+        self.generation_id += 1
+        if not self.active or self.active[&quot;cut&quot;]:
+            return None
+        resolved_ms = self.elapsed_played_ms(now_s) if played_ms is None else played_ms
+        clamped_ms = max(0, min(int(resolved_ms), self.active[&quot;ms&quot;]))
+        self.active[&quot;cut&quot;] = True
+
+        total_chars = len(self.active[&quot;text&quot;])
+        keep_chars = int(round(total_chars * (clamped_ms / float(self.active[&quot;ms&quot;]))))
+        spoken_prefix = self.active[&quot;text&quot;][:keep_chars].rstrip()
+        if keep_chars &lt; total_chars:
+            spoken_prefix = f&quot;{spoken_prefix} [interrupted at {clamped_ms} ms]&quot;.strip()
+
+        for msg in reversed(self.history):
+            if msg.get(&quot;item_id&quot;) == self.active[&quot;id&quot;]:
+                msg[&quot;content&quot;] = spoken_prefix
+                break
+
+        truncate_event = {
+            &quot;type&quot;: &quot;conversation.item.truncate&quot;,
+            &quot;item_id&quot;: self.active[&quot;id&quot;],
+            &quot;content_index&quot;: 0,
+            &quot;audio_end_ms&quot;: clamped_ms,
+        }
+        self.pending_truncations.append(truncate_event)
+        return truncate_event
+
+
+if __name__ == &quot;__main__&quot;:
+    controller = PhantomRollbackController()
+    controller.start_turn(
+        item_id=&quot;turn_001&quot;,
+        text=&quot;Your order 42 is scheduled for delivery tomorrow between nine and eleven.&quot;,
+        total_ms=6000,
+    )
+    event = controller.on_barge_in(played_ms=900)
+    assert event is not None and event[&quot;audio_end_ms&quot;] == 900
+    assert &quot;[interrupted at 900 ms]&quot; in controller.history[-1][&quot;content&quot;]
+    print(
+        json.dumps(
+            {
+                &quot;generation_id&quot;: controller.generation_id,
+                &quot;truncate_event&quot;: event,
+                &quot;trimmed_assistant_turn&quot;: controller.history[-1][&quot;content&quot;],
+            },
+            indent=2,
+        )
+    )
+</code></pre>
+<p>Close three client echo traps before launch (browser JS fix in <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3):</p>
+<ul>
+<li><strong>Chromium Bug 687574</strong>: Route <code>AudioWorklet</code> via <code>MediaStreamAudioDestinationNode</code> to a hidden unmuted (<code>muted=false</code>) <code>&lt;audio&gt;</code> element so <code>libwebrtc</code> AEC3 receives the speaker reference.</li>
+<li><strong>iOS Hardware AEC</strong>: Use <code>.playAndRecord</code> + <code>.voiceChat</code> + <code>.defaultToSpeaker</code> with a 1.5 s greeting ramp for filter convergence.</li>
+<li><strong>Bluetooth HFP</strong>: Recalibrate VAD noise floors on 8 kHz CVSD route switches and select narrowband-safe ASR.</li>
+</ul>
+<h3 id="sec-2-4">2.4 Stereo Forensics, 4-Tier QA &amp; Prefix-Cache Billing (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Server logs miss downlink transit and client audio buffers. Record dual-channel edge audio (<code>Ch0=user uplink</code>, <code>Ch1=agent downlink</code>) and run the Tier-0 CPU script below (uses <code>soundfile</code> when installed, with stdlib <code>wave</code> fallback).</p>
+<p>It verifies V2V <code>p50/p95/p99</code> TTFA, barge-in stop latency, backchannel false-interruption rate, single-talk <code>ERLE</code> over known quiet-user windows <code>solo_windows_ms</code>, and prefix-cache cost.</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Dual-channel stereo forensics &amp; prefix-cache cost auditor.&quot;&quot;&quot;
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import wave
+
+import numpy as np
+
+
+def _read_stereo_wav(wav_path: str | Path) -&gt; tuple[np.ndarray, int]:
+    &quot;&quot;&quot;Load stereo audio as float64 in [-1, 1]; uses soundfile if installed, else stdlib wave.&quot;&quot;&quot;
+    try:
+        import soundfile as sf  # type: ignore[import-not-found]
+
+        wav, sample_rate = sf.read(str(wav_path), always_2d=True)
+        return np.asarray(wav, dtype=np.float64), int(sample_rate)
+    except ImportError:
+        with wave.open(str(wav_path), &quot;rb&quot;) as reader:
+            sample_rate = reader.getframerate()
+            n_channels = reader.getnchannels()
+            raw = reader.readframes(reader.getnframes())
+        pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+        return pcm.reshape(-1, n_channels), sample_rate
+
+
+def _write_stereo_pcm16(wav_path: Path, stereo: np.ndarray, sample_rate: int) -&gt; None:
+    &quot;&quot;&quot;Write float stereo array (N, 2) in [-1, 1] to 16-bit PCM WAV using stdlib wave.&quot;&quot;&quot;
+    clipped = np.clip(stereo, -1.0, 1.0)
+    pcm16 = (clipped * 32767.0).astype(np.int16)
+    with wave.open(str(wav_path), &quot;wb&quot;) as writer:
+        writer.setnchannels(2)
+        writer.setsampwidth(2)
+        writer.setframerate(sample_rate)
+        writer.writeframes(pcm16.tobytes())
+
+
+def _frame_rms_db(signal: np.ndarray, hop_samples: int) -&gt; np.ndarray:
+    &quot;&quot;&quot;Compute per-frame RMS level in dBFS over non-overlapping hop_samples windows.&quot;&quot;&quot;
+    n_frames = len(signal) // hop_samples
+    frames = signal[: n_frames * hop_samples].reshape(n_frames, hop_samples)
+    mean_square = np.mean(frames * frames, axis=1) + 1e-12
+    return 20.0 * np.log10(np.sqrt(mean_square))
+
+
+def _active_segments(active_mask: np.ndarray, hop_ms: float) -&gt; list[tuple[float, float]]:
+    &quot;&quot;&quot;Convert a boolean frame activity mask into contiguous (start_ms, end_ms) intervals.&quot;&quot;&quot;
+    segments: list[tuple[float, float]] = []
+    start_idx: int | None = None
+    for idx, is_active in enumerate(active_mask):
+        if is_active and start_idx is None:
+            start_idx = idx
+        elif not is_active and start_idx is not None:
+            segments.append((start_idx * hop_ms, idx * hop_ms))
+            start_idx = None
+    if start_idx is not None:
+        segments.append((start_idx * hop_ms, len(active_mask) * hop_ms))
+    return segments
+
+
+def _window_mask(
+    n_frames: int,
+    hop_ms: float,
+    windows_ms: list[tuple[float, float]],
+) -&gt; np.ndarray:
+    &quot;&quot;&quot;Build a boolean frame mask selecting frame centers inside any [start_ms, end_ms) window.&quot;&quot;&quot;
+    frame_centers_ms = (np.arange(n_frames) + 0.5) * hop_ms
+    mask = np.zeros(n_frames, dtype=bool)
+    for start_ms, end_ms in windows_ms:
+        mask |= (frame_centers_ms &gt;= start_ms) &amp; (frame_centers_ms &lt; end_ms)
+    return mask
+
+
+def audit_stereo_call(
+    wav_path: str | Path,
+    usage: list[dict[str, int]],
+    minutes: float,
+    solo_windows_ms: list[tuple[float, float]] | None = None,
+    price_in_per_m: float = 32.0,
+    price_cache_per_m: float = 0.40,
+    price_out_per_m: float = 64.0,
+) -&gt; dict[str, object]:
+    &quot;&quot;&quot;Audit edge-recorded stereo audio (Ch0=user, Ch1=agent) plus token-billing logs.&quot;&quot;&quot;
+    # Step 1: Load dual-channel audio and detect 20 ms speech segments above -38 dBFS.
+    wav, sample_rate = _read_stereo_wav(wav_path)
+    hop_ms = 20.0
+    hop_samples = int(sample_rate * 0.02)
+    user_db = _frame_rms_db(wav[:, 0], hop_samples)
+    agent_db = _frame_rms_db(wav[:, 1], hop_samples)
+    user_active = user_db &gt; -38.0
+    agent_active = agent_db &gt; -38.0
+    user_segments = _active_segments(user_active, hop_ms)
+    agent_segments = _active_segments(agent_active, hop_ms)
+
+    # Step 2: Classify overlapping user speech into short backchannels vs. true barge-ins,
+    # and measure turn-handoff V2V latency only on non-backchannel user turns.
+    v2v_latencies_ms: list[float] = []
+    barge_in_stop_ms: list[float] = []
+    backchannel_count = 0
+    backchannel_false_stops = 0
+
+    for user_start_ms, user_end_ms in user_segments:
+        utterance_ms = user_end_ms - user_start_ms
+        overlapping_agent_ends = [
+            agent_end_ms
+            for agent_start_ms, agent_end_ms in agent_segments
+            if agent_start_ms &lt; user_start_ms &lt; agent_end_ms
+        ]
+
+        is_backchannel = bool(overlapping_agent_ends) and (150.0 &lt;= utterance_ms &lt;= 300.0)
+        is_true_barge_in = bool(overlapping_agent_ends) and (utterance_ms &gt;= 400.0)
+
+        if is_backchannel:
+            backchannel_count += 1
+            remaining_agent_ms = overlapping_agent_ends[0] - user_start_ms
+            if remaining_agent_ms &lt; 400.0:
+                backchannel_false_stops += 1
+            continue
+
+        if is_true_barge_in:
+            stop_delay_ms = max(0.0, overlapping_agent_ends[0] - user_start_ms)
+            barge_in_stop_ms.append(stop_delay_ms)
+
+        # Pair this completed user turn with the earliest agent reply within [0, 2500] ms.
+        candidate_gaps_ms = [
+            agent_start_ms - user_end_ms
+            for agent_start_ms, _ in agent_segments
+            if 0.0 &lt;= (agent_start_ms - user_end_ms) &lt;= 2500.0
+        ]
+        if candidate_gaps_ms:
+            v2v_latencies_ms.append(min(candidate_gaps_ms))
+
+    # Step 3: Measure single-talk ERLE strictly on known quiet-user windows
+    # rather than gating on echo-contaminated ~user_active (which masks AEC failure).
+    if solo_windows_ms:
+        solo_mask = agent_active &amp; _window_mask(len(agent_db), hop_ms, solo_windows_ms)
+    else:
+        solo_mask = agent_active
+
+    if np.any(solo_mask):
+        agent_power_linear = float(np.mean(10.0 ** (agent_db[solo_mask] / 10.0))) + 1e-12
+        echo_power_linear = float(np.mean(10.0 ** (user_db[solo_mask] / 10.0))) + 1e-12
+        erle_db = float(10.0 * np.log10(agent_power_linear / echo_power_linear))
+    else:
+        erle_db = 0.0
+
+    # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
+    prompt_tokens = sum(turn.get(&quot;prompt_tokens&quot;, 0) for turn in usage)
+    cached_tokens = sum(turn.get(&quot;cached_tokens&quot;, 0) for turn in usage)
+    output_tokens = sum(turn.get(&quot;output_tokens&quot;, 0) for turn in usage)
+    uncached_prompt_tokens = max(0, prompt_tokens - cached_tokens)
+    cache_hit_ratio = cached_tokens / max(1, prompt_tokens)
+
+    total_cost_usd = (
+        uncached_prompt_tokens * price_in_per_m
+        + cached_tokens * price_cache_per_m
+        + output_tokens * price_out_per_m
+    ) / 1e6
+    cost_per_min_usd = total_cost_usd / max(0.01, minutes)
+
+    # Step 5: Compute release-gate percentiles and overall pass/fail verdict.
+    latency_samples = v2v_latencies_ms if v2v_latencies_ms else [9999.0]
+    v2v_p50 = float(np.percentile(latency_samples, 50))
+    v2v_p95 = float(np.percentile(latency_samples, 95))
+    v2v_p99 = float(np.percentile(latency_samples, 99))
+    stop_p95 = float(np.percentile(barge_in_stop_ms if barge_in_stop_ms else [0.0], 95))
+    backchannel_fir = backchannel_false_stops / max(1, backchannel_count)
+
+    passed = (
+        v2v_p95 &lt;= 400.0
+        and stop_p95 &lt;= 250.0
+        and backchannel_fir &lt; 0.05
+        and erle_db &gt;= 20.0
+        and cache_hit_ratio &gt;= 0.80
+    )
+    return {
+        &quot;v2v_ms&quot;: {&quot;p50&quot;: round(v2v_p50, 1), &quot;p95&quot;: round(v2v_p95, 1), &quot;p99&quot;: round(v2v_p99, 1)},
+        &quot;barge_stop_p95_ms&quot;: round(stop_p95, 1),
+        &quot;backchannel_fir&quot;: round(backchannel_fir, 4),
+        &quot;erle_db&quot;: round(erle_db, 2),
+        &quot;cache_hit_ratio&quot;: round(cache_hit_ratio, 4),
+        &quot;cost_per_min_usd&quot;: round(cost_per_min_usd, 4),
+        &quot;passed&quot;: passed,
+    }
+
+
+def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -&gt; list[tuple[float, float]]:
+    &quot;&quot;&quot;Generate a deterministic 6 s stereo call WAV on CPU for zero-API-key QA verification.&quot;&quot;&quot;
+    n_samples = int(6.0 * sample_rate)
+    t_sec = np.arange(n_samples, dtype=np.float64) / sample_rate
+    stereo = np.full((n_samples, 2), 1e-4, dtype=np.float64)
+
+    def add_tone(ch: int, start_s: float, end_s: float, freq_hz: float, amp: float) -&gt; None:
+        sl = slice(int(start_s * sample_rate), int(end_s * sample_rate))
+        stereo[sl, ch] += amp * np.sin(2.0 * np.pi * freq_hz * t_sec[sl])
+
+    # Turn 1: user speaks [0.20, 1.20]s -&gt; agent replies [1.46, 2.80]s (V2V = 260 ms)
+    add_tone(0, 0.20, 1.20, 320.0, 0.25)
+    add_tone(1, 1.46, 2.80, 440.0, 0.25)
+    # Weak residual echo (~30 dB ERLE) on user mic during far-end solo windows
+    add_tone(0, 1.46, 2.80, 440.0, 0.008)
+    # Short backchannel &quot;uh-huh&quot; [2.00, 2.22]s (220 ms); agent keeps talking until 2.80s
+    add_tone(0, 2.00, 2.22, 300.0, 0.25)
+    # Turn 2: agent speaks [3.20, 4.16]s, user barges in [4.00, 4.70]s -&gt; agent stops in 160 ms
+    add_tone(1, 3.20, 4.16, 440.0, 0.25)
+    add_tone(0, 4.00, 4.70, 340.0, 0.25)
+    # Post-barge-in reply [4.94, 5.60]s (V2V = 240 ms)
+    add_tone(1, 4.94, 5.60, 440.0, 0.25)
+
+    _write_stereo_pcm16(wav_path, stereo, sample_rate)
+    return [(1500.0, 1960.0), (2300.0, 2760.0)]
+
+
+if __name__ == &quot;__main__&quot;:
+    demo_usage = [
+        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
+        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
+        {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
+    ]
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        demo_wav = Path(tmp_dir) / &quot;demo_stereo_call.wav&quot;
+        solo_windows = synthesize_demo_stereo_call(demo_wav)
+        report = audit_stereo_call(demo_wav, demo_usage, minutes=1.0, solo_windows_ms=solo_windows)
+    assert report[&quot;passed&quot;] is True
+    print(json.dumps(report, indent=2))
+</code></pre>
+<p>Wire this auditor into a 4-tier QA pyramid:</p>
+<ul>
+<li><strong>Tier 1 (PR, <code>&lt; 30 s</code>)</strong>: Unit-test rollback and <code>GenerationFence</code>; <strong>Tier 2 (nightly)</strong>: run fixed bilingual WAV fixtures with local Kokoro/Moonshine and <code>pytest-timeout</code>.</li>
+<li><strong>Tier 3 (pre-release)</strong>: Inject <code>tc netem</code> 2–5% loss on split backchannel vs barge-in suites; <strong>Tier 4 (prod)</strong>: align edge stereo recordings, OTel spans, and <code>cached_tokens</code> invoices.</li>
+</ul>
+<h3 id="sec-2-5">2.5 Tier-0 Zero-API-Key Local Dry-Run Harness (Workshop 1 CPU Verification)</h3>
+<p>Without paid cloud keys (Daily, Deepgram, OpenAI, or Cartesia), save <code>tier0_ws1_dry_run.py</code> below and run <code>.venv/bin/python tier0_ws1_dry_run.py</code> on CPU.</p>
+<p>In under one second, it exercises slow async MCP heartbeats, barge-in phantom rollback at <code>played_ms=900</code>, and <code>GenerationFence</code> stale-reply rejection:</p>
+<pre><code class="language-python">&quot;&quot;&quot;Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy).&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+import json
+from typing import Any
+
+
+@dataclass
+class LocalGenerationFence:
+    gen: int = 0
+
+    def bump(self) -&gt; int:
+        self.gen += 1
+        return self.gen
+
+
+@dataclass
+class LocalPhantomRollback:
     history: list[dict[str, Any]] = field(default_factory=list)
     active: dict[str, Any] | None = None
     generation_id: int = 0
@@ -611,109 +1161,151 @@ class PhantomRollbackController:
         self.generation_id += 1
         if not self.active or self.active[&quot;cut&quot;]:
             return None
-        ms = max(0, min(played_ms, self.active[&quot;ms&quot;]))
+        clamped_ms = max(0, min(played_ms, self.active[&quot;ms&quot;]))
         self.active[&quot;cut&quot;] = True
-        keep = int(round(len(self.active[&quot;text&quot;]) * (ms / float(self.active[&quot;ms&quot;]))))
+        keep = int(round(len(self.active[&quot;text&quot;]) * (clamped_ms / float(self.active[&quot;ms&quot;]))))
         spoken = self.active[&quot;text&quot;][:keep].rstrip()
         if keep &lt; len(self.active[&quot;text&quot;]):
-            spoken = f&quot;{spoken} [interrupted at {ms} ms]&quot;.strip()
+            spoken = f&quot;{spoken} [interrupted at {clamped_ms} ms]&quot;.strip()
         for msg in reversed(self.history):
             if msg.get(&quot;item_id&quot;) == self.active[&quot;id&quot;]:
                 msg[&quot;content&quot;] = spoken
                 break
-        return {&quot;type&quot;: &quot;conversation.item.truncate&quot;, &quot;item_id&quot;: self.active[&quot;id&quot;],
-                &quot;content_index&quot;: 0, &quot;audio_end_ms&quot;: ms}
-</code></pre>
-<p>Close three client echo traps before launch (browser JS fix in <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2):</p>
-<ul>
-<li><strong>Chromium Bug 687574</strong>: Route <code>AudioWorklet</code> via <code>MediaStreamAudioDestinationNode</code> to a hidden unmuted (<code>muted=false</code>) <code>&lt;audio&gt;</code> element so <code>libwebrtc</code> AEC3 receives the speaker reference.</li>
-<li><strong>iOS Hardware AEC</strong>: Use <code>.playAndRecord</code> + <code>.voiceChat</code> + <code>.defaultToSpeaker</code> with a 1.5 s greeting ramp for filter convergence.</li>
-<li><strong>Bluetooth HFP</strong>: Recalibrate VAD noise floors on 8 kHz CVSD route switches and select narrowband-safe ASR.</li>
-</ul>
-<h3 id="sec-2-4">2.4 Stereo Forensics, 4-Tier QA &amp; Prefix-Cache Billing (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Server logs miss downlink transit and client audio buffers. Record dual-channel edge audio (<code>Ch0=user uplink</code>, <code>Ch1=agent downlink</code>) and run the Tier-0 CPU NumPy auditor below to verify V2V <code>p50/p95/p99</code> TTFA, barge-in stop latency, backchannel false-interruption rate, single-talk <code>ERLE</code> over known quiet-user windows <code>solo_windows_ms</code> (avoiding <code>~u_on</code> loud-echo bias), and prefix-cache cost.</p>
-<pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Dual-channel stereo forensics &amp; prefix-cache cost auditor.&quot;&quot;&quot;
-from __future__ import annotations
-
-import numpy as np
-import soundfile as sf
+        return {
+            &quot;type&quot;: &quot;conversation.item.truncate&quot;,
+            &quot;item_id&quot;: self.active[&quot;id&quot;],
+            &quot;content_index&quot;: 0,
+            &quot;audio_end_ms&quot;: clamped_ms,
+        }
 
 
-def _rms_db(x: np.ndarray, hop: int) -&gt; np.ndarray:
-    frames = x[: (len(x) // hop) * hop].reshape(-1, hop)
-    return 20.0 * np.log10(np.sqrt(np.mean(frames * frames, axis=1) + 1e-12))
+class LocalMockMCPBridge:
+    &quot;&quot;&quot;In-process async mirror of NonBlockingMCPBridge for zero-API-key CPU dry runs.&quot;&quot;&quot;
+
+    def __init__(self, fence: LocalGenerationFence, rollback: LocalPhantomRollback) -&gt; None:
+        self.fence = fence
+        self.rollback = rollback
+        self.spoken_fillers: list[str] = []
+
+    def on_user_barge_in(self, played_ms: int) -&gt; tuple[int, dict[str, Any] | None]:
+        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
+        new_gen = self.fence.bump()
+        self.rollback.generation_id = new_gen
+        return new_gen, truncate_event
+
+    async def _mock_remote_tool(self, order_id: str, delay_s: float) -&gt; str:
+        await asyncio.sleep(delay_s)
+        return f&quot;order={order_id}, status=out_for_delivery, eta_min=18&quot;
+
+    async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
+        # Compressed timings for sub-second dry run (production uses 0.35 s / 3.0 s).
+        for wait_s, filler in ((0.04, &quot;Checking now.&quot;), (0.18, &quot;Still fetching.&quot;)):
+            await asyncio.sleep(wait_s)
+            if not tool_task.done() and call_gen == self.fence.gen:
+                self.spoken_fillers.append(filler)
+
+    async def call_order_tool(self, order_id: str, delay_s: float) -&gt; dict[str, str]:
+        call_gen = self.fence.gen
+        tool_task = asyncio.create_task(self._mock_remote_tool(order_id, delay_s))
+        hb_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
+        try:
+            data = await asyncio.wait_for(tool_task, timeout=2.0)
+        finally:
+            hb_task.cancel()
+        still_current = call_gen == self.fence.gen
+        return {
+            &quot;status&quot;: &quot;ok&quot; if still_current else &quot;superseded&quot;,
+            &quot;data&quot;: data if still_current else &quot;&quot;,
+        }
 
 
-def _segments(mask: np.ndarray, hop_ms: float) -&gt; list[tuple[float, float]]:
-    out, start = [], None
-    for i, on in enumerate(mask):
-        if on and start is None:
-            start = i
-        elif not on and start is not None:
-            out.append((start * hop_ms, i * hop_ms))
-            start = None
-    return out + ([(start * hop_ms, len(mask) * hop_ms)] if start is not None else [])
+async def run_workshop1_dry_run() -&gt; dict[str, Any]:
+    fence = LocalGenerationFence()
+    rollback = LocalPhantomRollback()
+    bridge = LocalMockMCPBridge(fence, rollback)
 
+    # 1) Start a 6000 ms assistant response while launching a slow 0.16 s Remote MCP query.
+    rollback.start_turn(
+        item_id=&quot;turn_001&quot;,
+        text=&quot;Your order 42 is out for delivery and should arrive by five o'clock today.&quot;,
+        total_ms=6000,
+    )
+    stale_call = asyncio.create_task(bridge.call_order_tool(order_id=&quot;42&quot;, delay_s=0.16))
 
-def _window_mask(
-    n_frames: int, hop_ms: float, windows_ms: list[tuple[float, float]]
-) -&gt; np.ndarray:
-    t_ms = (np.arange(n_frames) + 0.5) * hop_ms
-    mask = np.zeros(n_frames, dtype=bool)
-    for start_ms, end_ms in windows_ms:
-        mask |= (t_ms &gt;= start_ms) &amp; (t_ms &lt; end_ms)
-    return mask
+    # 2) After 0.08 s (heartbeat already spoken), user barges in at client played_ms=900.
+    await asyncio.sleep(0.08)
+    new_gen, truncate_event = bridge.on_user_barge_in(played_ms=900)
+    stale_result = await stale_call
 
+    # 3) Next user request executes on the fresh generation epoch and succeeds cleanly.
+    fresh_result = await bridge.call_order_tool(order_id=&quot;99&quot;, delay_s=0.02)
 
-def audit_stereo_call(
-    wav_path: str,
-    usage: list[dict[str, int]],
-    minutes: float,
-    solo_windows_ms: list[tuple[float, float]] | None = None,
-    p_in: float = 32.0,
-    p_cache: float = 0.40,
-    p_out: float = 64.0,
-) -&gt; dict[str, object]:
-    wav, sr = sf.read(wav_path, always_2d=True)
-    hop_ms, hop = 20.0, int(sr * 0.02)
-    u_db, a_db = _rms_db(wav[:, 0], hop), _rms_db(wav[:, 1], hop)
-    u_on, a_on = u_db &gt; -38.0, a_db &gt; -38.0
-    u_segs, a_segs = _segments(u_on, hop_ms), _segments(a_on, hop_ms)
+    assert &quot;Checking now.&quot; in bridge.spoken_fillers
+    assert truncate_event is not None and truncate_event[&quot;audio_end_ms&quot;] == 900
+    assert stale_result == {&quot;status&quot;: &quot;superseded&quot;, &quot;data&quot;: &quot;&quot;}
+    assert fresh_result[&quot;status&quot;] == &quot;ok&quot; and &quot;order=99&quot; in fresh_result[&quot;data&quot;]
 
-    v2v = [min(d) for _, ue in u_segs if (d := [a0 - ue for a0, _ in a_segs if 0 &lt;= a0 - ue &lt;= 2500])]
-    stops, bc_n, bc_err = [], 0, 0
-    for us, ue in u_segs:
-        ov = [a1 for a0, a1 in a_segs if a0 &lt; us &lt; a1]
-        if ov and 150.0 &lt;= ue - us &lt;= 300.0:
-            bc_n += 1
-            bc_err += int((ov[0] - us) &lt; 400.0)
-        elif ov and ue - us &gt;= 400.0:
-            stops.append(max(0.0, ov[0] - us))
-
-    # Measure single-talk ERLE strictly on known far-end-only / quiet-user windows
-    # rather than gating on echo-contaminated ~u_on (which hides loud-echo AEC failure).
-    solo = a_on &amp; _window_mask(len(a_db), hop_ms, solo_windows_ms) if solo_windows_ms else a_on
-    erle = float(10.0 * np.log10((np.mean(10.0 ** (a_db[solo] / 10.0)) + 1e-12) /
-                                 (np.mean(10.0 ** (u_db[solo] / 10.0)) + 1e-12))) if np.any(solo) else 0.0
-    pt, ct, ot = (sum(t.get(k, 0) for t in usage) for k in (&quot;prompt_tokens&quot;, &quot;cached_tokens&quot;, &quot;output_tokens&quot;))
-    hit = ct / max(1, pt)
-    cpm = ((max(0, pt - ct) * p_in + ct * p_cache + ot * p_out) / 1e6) / max(0.01, minutes)
-    p50, p95, p99 = (float(np.percentile(v2v or [9999.0], q)) for q in (50, 95, 99))
-    stop_p95, fir = float(np.percentile(stops or [0.0], 95)), bc_err / max(1, bc_n)
     return {
-        &quot;v2v_ms&quot;: {&quot;p50&quot;: round(p50, 1), &quot;p95&quot;: round(p95, 1), &quot;p99&quot;: round(p99, 1)},
-        &quot;barge_stop_p95_ms&quot;: round(stop_p95, 1), &quot;backchannel_fir&quot;: round(fir, 4),
-        &quot;erle_db&quot;: round(erle, 2), &quot;cache_hit_ratio&quot;: round(hit, 4), &quot;cost_per_min_usd&quot;: round(cpm, 4),
-        &quot;passed&quot;: p95 &lt;= 400.0 and stop_p95 &lt;= 250.0 and fir &lt; 0.05 and erle &gt;= 20.0 and hit &gt;= 0.80,
+        &quot;fillers_emitted&quot;: bridge.spoken_fillers,
+        &quot;barge_in_generation&quot;: new_gen,
+        &quot;truncate_event&quot;: truncate_event,
+        &quot;trimmed_history&quot;: rollback.history[-1][&quot;content&quot;],
+        &quot;stale_mcp_result&quot;: stale_result,
+        &quot;fresh_mcp_result&quot;: fresh_result,
+        &quot;dry_run_passed&quot;: True,
     }
+
+
+if __name__ == &quot;__main__&quot;:
+    summary = asyncio.run(run_workshop1_dry_run())
+    print(json.dumps(summary, indent=2))
 </code></pre>
-<p>Wire this auditor into a 4-tier QA pyramid:</p>
-<ul>
-<li><strong>Tier 1 (PR, <code>&lt; 30 s</code>)</strong>: Unit-test rollback and <code>GenerationFence</code>; <strong>Tier 2 (nightly)</strong>: run fixed bilingual WAV fixtures with local Kokoro/Moonshine and <code>pytest-timeout</code>.</li>
-<li><strong>Tier 3 (pre-release)</strong>: Inject <code>tc netem</code> 2–5% loss on split backchannel vs barge-in suites; <strong>Tier 4 (prod)</strong>: align edge stereo recordings, OTel spans, and <code>cached_tokens</code> invoices.</li>
-</ul>
+<blockquote>
+<p><strong>Workshop 1 Common Failure Triage (If X Fails → Check Y)</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">If X Fails</th>
+<th scope="col" style="text-align: left;">Check Y (First Diagnostics &amp; Immediate Fix)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">MCP connection refused or returns <code>"Tool timed out"</code></td>
+<td style="text-align: left;">Verify Terminal 1 is running the local MCP server and <code>MCP_SERVER_URL</code> in <code>.env</code> includes the <code>/mcp</code> suffix; probe with <code>curl</code> before raising <code>timeout</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Assistant self-interrupts at 200 ms with <code>erle_db &lt; 20 dB</code></td>
+<td style="text-align: left;">Browser WebAudio bypassed AEC3 (Chromium Bug 687574); add the hidden <code>&lt;audio&gt;</code> sink per <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3, or test on headphones first</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>backchannel_fir &gt;= 0.05</code> ("uh-huh" stops playback)</td>
+<td style="text-align: left;">Check whether <code>SileroVADAnalyzer</code> <code>stop_secs</code> was tuned too high or <code>LocalSmartTurnAnalyzerV3</code> semantic turn-stop strategy was omitted</td>
+</tr>
+<tr>
+<td style="text-align: left;">Next turn claims unspoken text or plays stale MCP output</td>
+<td style="text-align: left;">Confirm <code>BargeInFenceProcessor</code> sits right after <code>agg.user()</code>, passes client <code>played_ms</code> to <code>on_user_barge_in</code>, and increments <code>fence.gen</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multi-turn bill spikes with <code>cache_hit_ratio &lt; 0.80</code></td>
+<td style="text-align: left;">Check whether <code>STATIC_PROMPT</code> interpolates timestamps or dynamic state per turn, busting prefix caching into $O(K^2)$ full-price re-billing</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
 <hr />
 <h2 id="sec-3">3. Workshop 2: Bilingual Curation, Omni LoRA SFT &amp; Quantized Serving</h2>
+<blockquote>
+<p><strong>Workshop 2 Pre-Flight &amp; Expected PASS Output</strong></p>
+<ul>
+<li><strong>Tier 0 Zero-GPU Dry Run (Recommended First Step, <code>&lt; 1 min</code>)</strong>: Run §3.1 curation &amp; 4-layer license gate, §3.2 bilingual MER retention validator, and §3.3 Four Red Lines automated auditor directly in the root <code>.venv</code> to confirm data and compliance gates first.</li>
+<li><strong>Tier 1/2 Single/Multi-GPU Fine-Tuning Pre-Flight</strong>: Install §3.2 dependencies (<code>torch&gt;=2.5</code>, <code>ms-swift</code>, <code>qwen-omni-utils</code>) in an isolated <code>uv</code> venv, confirm <code>&gt;= 24 GiB</code> VRAM and <code>&gt;= 25 GiB</code> disk cache, and always set <code>ENABLE_AUDIO_OUTPUT=0</code>.</li>
+<li><strong>Expected PASS Outputs (Verified Tier-0 Baselines)</strong>:</li>
+<li>§3.1 curation &amp; license gate: <code>curation_stats = {"kept": 2, "quality": 1, "license": 1, "eval_leak": 1, "dup": 1}</code>, <code>jsonl_lines = 2</code>;</li>
+<li>§3.2 bilingual MER retention: <code>base_mer = 0.2105</code> drops to <code>sft_mer = 0.0</code>, <code>text_drop_pp = 0.8</code> (<code>&lt;= 1.5 pp</code>), <code>sft_passed = true</code>;</li>
+<li>§3.3 Four Red Lines + Gate 5: <code>passing_candidate.approved = true</code> (<code>rtf_hop = 0.525</code>, <code>ser_drop_pp = 1.2</code>, <code>si_sdr_drop_db = 0.8</code>), <code>blocked_candidate.approved = false</code> (flags <code>rl4_artifact_probes</code> and <code>gate5_compliance</code>).</li>
+</ul>
+</blockquote>
 <p>This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe curation, contamination blocking, <code>ms-swift</code> LoRA SFT, the Four Red Lines audit, and cloud/edge quantized deployment.</p>
 <h3 id="sec-3-1">3.1 500-Clip Bilingual Curation, Acoustic MinHash &amp; 4-Layer License Gate (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Following <code>Ch 10a</code> (<code>10a_data-engineering-and-multimodal-pretraining.md</code>) and Ch 11 <code>E11-04</code>/<code>E11-05</code>, apply five consecutive gates:</p>
@@ -731,6 +1323,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
 from typing import Any
 
 import numpy as np
@@ -745,62 +1338,134 @@ BANNED_LICENSE_RE = re.compile(
 def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -&gt; np.ndarray:
     shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
     sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
-    for sh in shingles:
-        h0 = int.from_bytes(hashlib.blake2b(&quot;,&quot;.join(map(str, sh)).encode(), digest_size=8).digest(), &quot;little&quot;)
-        for i in range(num_perm):
-            v = np.uint64((h0 * (6364136223846793005 + 2 * i) + 1442695040888963407) &amp; ((1 &lt;&lt; 64) - 1))
-            if v &lt; sig[i]:
-                sig[i] = v
+    for shingle in shingles:
+        raw = &quot;,&quot;.join(map(str, shingle)).encode(&quot;utf-8&quot;)
+        h0 = int.from_bytes(hashlib.blake2b(raw, digest_size=8).digest(), &quot;little&quot;)
+        for perm_idx in range(num_perm):
+            mixed = (h0 * (6364136223846793005 + 2 * perm_idx) + 1442695040888963407) &amp; ((1 &lt;&lt; 64) - 1)
+            val = np.uint64(mixed)
+            if val &lt; sig[perm_idx]:
+                sig[perm_idx] = val
     return sig
 
 
 def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -&gt; list[tuple[int, bytes]]:
-    return [(b, sig[b * rows : (b + 1) * rows].tobytes()) for b in range(bands)]
+    return [(band, sig[band * rows : (band + 1) * rows].tobytes()) for band in range(bands)]
 
 
 def license_violations(layers: dict[str, str]) -&gt; list[str]:
     bad: list[str] = []
-    for k in (&quot;code&quot;, &quot;weights&quot;, &quot;upstream_data&quot;, &quot;embedded_deps&quot;):
-        v = layers.get(k, &quot;UNKNOWN&quot;).upper().strip()
-        if not v or v == &quot;UNKNOWN&quot; or BANNED_LICENSE_RE.search(v):
-            bad.append(f&quot;{k}={v or 'UNKNOWN'}&quot;)
+    for layer_name in (&quot;code&quot;, &quot;weights&quot;, &quot;upstream_data&quot;, &quot;embedded_deps&quot;):
+        val = layers.get(layer_name, &quot;UNKNOWN&quot;).upper().strip()
+        if not val or val == &quot;UNKNOWN&quot; or BANNED_LICENSE_RE.search(val):
+            bad.append(f&quot;{layer_name}={val or 'UNKNOWN'}&quot;)
     return bad
 
 
 def curate_manifest(
-    records: list[dict[str, Any]], eval_bands: set[tuple[int, bytes]], out_jsonl: Path, limit: int = 500
+    records: list[dict[str, Any]],
+    eval_bands: set[tuple[int, bytes]],
+    out_jsonl: Path,
+    limit: int = 500,
 ) -&gt; dict[str, int]:
-    seen: set[tuple[int, bytes]] = set()
-    lines, st = [], {&quot;kept&quot;: 0, &quot;quality&quot;: 0, &quot;license&quot;: 0, &quot;eval_leak&quot;: 0, &quot;dup&quot;: 0}
-    for r in records:
-        if len(lines) &gt;= limit:
+    seen_bands: set[tuple[int, bytes]] = set()
+    kept_lines: list[str] = []
+    stats = {&quot;kept&quot;: 0, &quot;quality&quot;: 0, &quot;license&quot;: 0, &quot;eval_leak&quot;: 0, &quot;dup&quot;: 0}
+    for rec in records:
+        if len(kept_lines) &gt;= limit:
             break
-        if not (3.0 &lt;= r[&quot;duration_s&quot;] &lt;= 30.0 and r[&quot;dnsmos_ovrl&quot;] &gt;= 3.0 and r[&quot;snr_db&quot;] &gt;= 15.0):
-            st[&quot;quality&quot;] += 1
+        quality_ok = 3.0 &lt;= rec[&quot;duration_s&quot;] &lt;= 30.0 and rec[&quot;dnsmos_ovrl&quot;] &gt;= 3.0 and rec[&quot;snr_db&quot;] &gt;= 15.0
+        if not quality_ok:
+            stats[&quot;quality&quot;] += 1
             continue
-        if license_violations(r[&quot;license_layers&quot;]):
-            st[&quot;license&quot;] += 1
+        if license_violations(rec[&quot;license_layers&quot;]):
+            stats[&quot;license&quot;] += 1
             continue
-        keys = lsh_keys(minhash_sig(r[&quot;acoustic_tokens&quot;]))
-        if any(k in eval_bands for k in keys):
-            st[&quot;eval_leak&quot;] += 1
+        keys = lsh_keys(minhash_sig(rec[&quot;acoustic_tokens&quot;]))
+        if any(key in eval_bands for key in keys):
+            stats[&quot;eval_leak&quot;] += 1
             continue
-        if any(k in seen for k in keys):
-            st[&quot;dup&quot;] += 1
+        if any(key in seen_bands for key in keys):
+            stats[&quot;dup&quot;] += 1
             continue
-        seen.update(keys)
-        lines.append(json.dumps({
-            &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe and summarize intent.&quot;},
-                         {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: r[&quot;transcript&quot;]}],
-            &quot;audios&quot;: [r[&quot;wav_path&quot;]], &quot;meta&quot;: {&quot;clip_id&quot;: r[&quot;clip_id&quot;], &quot;lang&quot;: r[&quot;lang&quot;]},
-        }, ensure_ascii=False))
-        st[&quot;kept&quot;] += 1
+        seen_bands.update(keys)
+        kept_lines.append(
+            json.dumps(
+                {
+                    &quot;messages&quot;: [
+                        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;&lt;audio&gt;Transcribe and summarize intent.&quot;},
+                        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: rec[&quot;transcript&quot;]},
+                    ],
+                    &quot;audios&quot;: [rec[&quot;wav_path&quot;]],
+                    &quot;meta&quot;: {&quot;clip_id&quot;: rec[&quot;clip_id&quot;], &quot;lang&quot;: rec[&quot;lang&quot;]},
+                },
+                ensure_ascii=False,
+            )
+        )
+        stats[&quot;kept&quot;] += 1
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
-    out_jsonl.write_text(&quot;\n&quot;.join(lines) + (&quot;\n&quot; if lines else &quot;&quot;), encoding=&quot;utf-8&quot;)
-    return st
+    out_jsonl.write_text(&quot;\n&quot;.join(kept_lines) + (&quot;\n&quot; if kept_lines else &quot;&quot;), encoding=&quot;utf-8&quot;)
+    return stats
+
+
+if __name__ == &quot;__main__&quot;:
+    clean_lic = {
+        &quot;code&quot;: &quot;Apache-2.0&quot;,
+        &quot;weights&quot;: &quot;Apache-2.0&quot;,
+        &quot;upstream_data&quot;: &quot;CC-BY-4.0&quot;,
+        &quot;embedded_deps&quot;: &quot;MIT&quot;,
+    }
+    nc_lic = dict(clean_lic, upstream_data=&quot;CC-BY-NC-4.0&quot;)
+    eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
+    eval_index = set(lsh_keys(minhash_sig(eval_tokens)))
+
+    demo_records = [
+        {
+            &quot;clip_id&quot;: &quot;zh_001&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/zh_001.wav&quot;,
+            &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
+            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
+            &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
+        },
+        {
+            &quot;clip_id&quot;: &quot;en_002&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/en_002.wav&quot;,
+            &quot;duration_s&quot;: 4.8, &quot;dnsmos_ovrl&quot;: 3.8, &quot;snr_db&quot;: 24.5,
+            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [31, 32, 33, 34, 35, 36, 37, 38],
+            &quot;transcript&quot;: &quot;Please schedule a callback tomorrow at ten.&quot;,
+        },
+        {
+            &quot;clip_id&quot;: &quot;low_snr_003&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/low_003.wav&quot;,
+            &quot;duration_s&quot;: 6.0, &quot;dnsmos_ovrl&quot;: 2.4, &quot;snr_db&quot;: 9.5,
+            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [51, 52, 53, 54, 55, 56, 57, 58],
+            &quot;transcript&quot;: &quot;High-noise rejected clip&quot;,
+        },
+        {
+            &quot;clip_id&quot;: &quot;nc_taint_004&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/nc_004.wav&quot;,
+            &quot;duration_s&quot;: 5.0, &quot;dnsmos_ovrl&quot;: 3.9, &quot;snr_db&quot;: 25.0,
+            &quot;license_layers&quot;: nc_lic, &quot;acoustic_tokens&quot;: [61, 62, 63, 64, 65, 66, 67, 68],
+            &quot;transcript&quot;: &quot;Non-commercial corpus sample&quot;,
+        },
+        {
+            &quot;clip_id&quot;: &quot;eval_leak_005&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/leak_005.wav&quot;,
+            &quot;duration_s&quot;: 5.5, &quot;dnsmos_ovrl&quot;: 3.7, &quot;snr_db&quot;: 23.0,
+            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: list(eval_tokens),
+            &quot;transcript&quot;: &quot;Leaked benchmark utterance&quot;,
+        },
+        {
+            &quot;clip_id&quot;: &quot;dup_006&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/dup_006.wav&quot;,
+            &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
+            &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
+            &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
+        },
+    ]
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        out_path = Path(tmp_dir) / &quot;curated_bilingual.jsonl&quot;
+        summary = curate_manifest(demo_records, eval_index, out_path, limit=500)
+        assert summary == {&quot;kept&quot;: 2, &quot;quality&quot;: 1, &quot;license&quot;: 1, &quot;eval_leak&quot;: 1, &quot;dup&quot;: 1}
+        print(json.dumps({&quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 Multi-Stage <code>ms-swift</code> LoRA SFT &amp; Anti-Forgetting Text Replay (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E11-02</code> voice-tax forgetting. Matching the <code>Ch 10a</code>/<code>Ch 11</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), we mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$) on Apache-2.0 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong> (<code>arXiv:2503.20215</code>): Stage 1 warms up the audio aligner into <code>output/stage1_aligner</code>, and Stage 2 loads that checkpoint directly for joint LoRA SFT.</p>
+<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E11-02</code> voice-tax forgetting. Matching the <code>Ch 10a</code>/<code>Ch 11</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
+<p>On Apache-2.0 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong> (<code>arXiv:2503.20215</code>), Stage 1 warms up the audio aligner into <code>output/stage1_aligner</code>, and Stage 2 loads that checkpoint directly for joint LoRA SFT.</p>
 <p>For ASR or voice-chat scopes, swap <code>--model</code> to Apache-2.0 <code>Qwen/Qwen3-ASR-1.7B</code> or <code>FunAudioLLM/Fun-Audio-Chat-8B</code> (<code>arXiv:2512.20156</code>). On 24 GiB GPUs or ZeRO-3, set <code>ENABLE_AUDIO_OUTPUT=0</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 to bypass the unused Talker and prevent deadlocks.</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
 # Load Stage 1 audio-aligner warmup checkpoint directly into Stage 2 LoRA SFT
@@ -844,31 +1509,73 @@ swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Post-SFT bilingual MER &amp; text-replay retention validator.&quot;&quot;&quot;
 from __future__ import annotations
 
+import json
 import re
 
 
+def tokenize_bilingual(text: str) -&gt; list[str]:
+    &quot;&quot;&quot;Split CJK characters individually and keep alphanumeric Latin words intact.&quot;&quot;&quot;
+    return re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, text.lower())
+
+
+def levenshtein_distance(ref_tokens: list[str], hyp_tokens: list[str]) -&gt; int:
+    &quot;&quot;&quot;Compute exact token-level edit distance via standard dynamic programming.&quot;&quot;&quot;
+    prev_row = list(range(len(hyp_tokens) + 1))
+    for i, ref_tok in enumerate(ref_tokens, start=1):
+        curr_row = [i] + [0] * len(hyp_tokens)
+        for j, hyp_tok in enumerate(hyp_tokens, start=1):
+            sub_cost = 0 if ref_tok == hyp_tok else 1
+            curr_row[j] = min(
+                prev_row[j] + 1,          # deletion
+                curr_row[j - 1] + 1,      # insertion
+                prev_row[j - 1] + sub_cost,  # substitution / match
+            )
+        prev_row = curr_row
+    return prev_row[-1]
+
+
 def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float:
-    edits = ref_n = 0
-    for rs, hs in pairs:
-        r = re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, rs.lower())
-        h = re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, hs.lower())
-        dp = list(range(len(h) + 1))
-        for i, rt in enumerate(r, 1):
-            prev, dp[0] = dp[0], i
-            for j, ht in enumerate(h, 1):
-                cur, dp[j] = dp[j], min(dp[j] + 1, dp[j - 1] + 1, prev + int(rt != ht))
-                prev = cur
-        edits += dp[-1]
-        ref_n += len(r)
-    return edits / max(1, ref_n)
+    total_edits = 0
+    total_ref_tokens = 0
+    for ref_text, hyp_text in pairs:
+        ref_tokens = tokenize_bilingual(ref_text)
+        hyp_tokens = tokenize_bilingual(hyp_text)
+        total_edits += levenshtein_distance(ref_tokens, hyp_tokens)
+        total_ref_tokens += len(ref_tokens)
+    return total_edits / max(1, total_ref_tokens)
 
 
 def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -&gt; bool:
     return (sft_mer &lt;= base_mer - 0.01) and ((base_txt - sft_txt) &lt;= 0.015)
+
+
+if __name__ == &quot;__main__&quot;:
+    # Unicode escapes exercise CJK character + Latin word tokenization while keeping source ASCII-clean.
+    ref_zh_en_1 = &quot;\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b order 42 \u7684\u72b6\u6001&quot;
+    hyp_zh_en_1 = &quot;\u8bf7\u5e2e\u6211\u67e5\u4e00\u4e0b older 42 \u7684\u88c5\u6001&quot;
+    ref_zh_en_2 = &quot;\u5f00\u542f prefix cache \u964d\u4f4e\u5ef6\u8fdf&quot;
+    hyp_zh_en_2 = &quot;\u5f00\u542f pre fix cache \u964d\u4f4e\u5ef6\u8fdf&quot;
+    base_pairs = [(ref_zh_en_1, hyp_zh_en_1), (ref_zh_en_2, hyp_zh_en_2)]
+    sft_pairs = [(ref_zh_en_1, ref_zh_en_1), (ref_zh_en_2, ref_zh_en_2)]
+    base_mer = corpus_mer(base_pairs)
+    sft_mer = corpus_mer(sft_pairs)
+    passed = sft_passed(base_mer, sft_mer, base_txt=0.812, sft_txt=0.804)
+    assert passed is True
+    print(
+        json.dumps(
+            {
+                &quot;base_mer&quot;: round(base_mer, 4),
+                &quot;sft_mer&quot;: round(sft_mer, 4),
+                &quot;text_drop_pp&quot;: round((0.812 - 0.804) * 100.0, 2),
+                &quot;sft_passed&quot;: passed,
+            },
+            indent=2,
+        )
+    )
 </code></pre>
 <h3 id="sec-3-3">3.3 Pre-Launch Four Red Lines &amp; Gate 5 Compliance Automated Audit (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines in the exact canonical order of <code>AGENTS_EN.md §3</code>, Chapter 13 <code>§13.1</code>, and Chapter 20 <code>§20.4.3</code>, plus a separate fifth compliance gate (tightening Chapter 20's academic floor <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> to production CI defaults <code>-0.05</code> / <code>0.75</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Gate (Canonical Book Order)</th>
@@ -907,6 +1614,7 @@ def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float)
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Pre-launch Four Red Lines + Gate 5 Compliance CI auditor.&quot;&quot;&quot;
 from __future__ import annotations
 
+import json
 from typing import Any
 
 
@@ -945,6 +1653,30 @@ def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
         &quot;gates&quot;: gates,
         &quot;approved&quot;: all(gates.values()),
     }
+
+
+if __name__ == &quot;__main__&quot;:
+    passing_candidate = {
+        &quot;same_panel_blind&quot;: True, &quot;cmos_ci_low&quot;: -0.02,
+        &quot;pinned_normalizer&quot;: True, &quot;mer_pct&quot;: 5.8, &quot;tone_f0_cents&quot;: 31.5,
+        &quot;sim_o&quot;: 0.81, &quot;judge_flip&quot;: 0.08,
+        &quot;compute_ms&quot;: 42.0, &quot;hop_ms&quot;: 80.0, &quot;ttfa_p95_ms&quot;: 340.0,
+        &quot;fp16_ser&quot;: 0.78, &quot;quant_ser&quot;: 0.768,
+        &quot;fp16_si_sdr_db&quot;: 14.2, &quot;quant_si_sdr_db&quot;: 13.4,
+        &quot;fricative_keep&quot;: 0.94, &quot;vocoder_tail_dtype&quot;: &quot;FP16&quot;,
+        &quot;sbom_violations&quot;: [], &quot;watermark_survived&quot;: True,
+    }
+    blocked_candidate = dict(
+        passing_candidate,
+        quant_ser=0.67,  # -11 pp lexical-blindspot SER drop
+        vocoder_tail_dtype=&quot;INT4&quot;,
+        sbom_violations=[&quot;upstream_data=CC-BY-NC-4.0&quot;],
+    )
+    verdict_ok = four_red_lines_audit(passing_candidate)
+    verdict_bad = four_red_lines_audit(blocked_candidate)
+    assert verdict_ok[&quot;approved&quot;] is True
+    assert verdict_bad[&quot;approved&quot;] is False
+    print(json.dumps({&quot;passing_candidate&quot;: verdict_ok, &quot;blocked_candidate&quot;: verdict_bad}, indent=2))
 </code></pre>
 <h3 id="sec-3-4">3.4 Production Quantized Deployment: Cloud FP8 &amp; Edge Fallback (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Deploy Thinker linear layers in FP8 while keeping audio encoders and vocoder tail layers in BF16/FP16, paired with local edge failover for WAN jitter or quota trips:</p>
@@ -963,11 +1695,48 @@ CUDA_VISIBLE_DEVICES=0 python3 -m sglang_omni.launch_server \
 sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
   --decoder=decoder-epoch.onnx --joiner=joiner-epoch.int8.onnx test_bilingual.wav
 </code></pre>
+<blockquote>
+<p><strong>Workshop 2 Common Failure Triage (If X Fails → Check Y)</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (If X Fails / Check Y (First Diagnostics &amp; Immediate Fix))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">If X Fails</th>
+<th scope="col" style="text-align: left;">Check Y (First Diagnostics &amp; Immediate Fix)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Valid corpora rejected in bulk under <code>license</code> by <code>curate_manifest</code></td>
+<td style="text-align: left;">Confirm every record populates all four <code>license_layers</code> keys (<code>code</code>/<code>weights</code>/<code>upstream_data</code>/<code>embedded_deps</code>); any missing key triggers <code>UNKNOWN</code> rejection</td>
+</tr>
+<tr>
+<td style="text-align: left;">ZeRO-3 multi-GPU SFT deadlocks or hangs on step 1</td>
+<td style="text-align: left;">Verify <code>ENABLE_AUDIO_OUTPUT=0</code> is exported before <code>swift sft</code> to bypass the unused Talker branch (details in <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Stage 2 finishes yet audio aligner warmup gains vanish</td>
+<td style="text-align: left;">Check that <code>model:</code> in YAML points to <code>output/stage1_aligner</code>, not the raw base model (which silently discards Stage 1 weights)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bilingual MER improves but pure-text logic drops <code>&gt; 1.5 pp</code></td>
+<td style="text-align: left;">Confirm <code>commercial_text_replay_500.jsonl</code> is included in <code>dataset</code> so text replay holds the $\rho_{\mathrm{txt}} \approx 0.50$ Pareto knee</td>
+</tr>
+<tr>
+<td style="text-align: left;">Red Line 4 fails (<code>ser_drop_pp &gt; 2.0</code> or metallic vocoder buzz)</td>
+<td style="text-align: left;">Check whether quantization accidentally pushed vocoder tail layers to <code>INT4</code> (keep <code>FP16</code>/<code>FP32</code>) or ran <code>W4A4</code> on the continuous audio encoder (verify in Lab 6 Tab <code>6A</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cloud <code>vllm serve</code> hits OOM or <code>TTFA p95 &gt; 400 ms</code></td>
+<td style="text-align: left;">Verify <code>--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching</code> flags are set and concurrency fits within single-GPU HBM bandwidth</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. Troubleshooting Playbook &amp; Extension Challenges</h2>
 <h3 id="sec-4-1">4.1 Workshop Failure Modes → Appendix B Triage Layers (<code>L0–L5</code>)</h3>
 <p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<code>20_appendix-guide.md</code> §20.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Triage Layer (<code>L0–L5</code> ↔ App. B)</th>
@@ -1019,20 +1788,20 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ol>
 <li><strong>Dual-Brain Upgrade</strong>: Move Workshop 1 to a <code>Gander</code>-style (<code>arXiv:2609.08977</code>) 1 s cerebellum + <code>faster-whisper</code> + 3-primitive MCP (<code>context_fetch</code>, <code>memory_search</code>, <code>share</code>).</li>
 <li><strong>Post-SFT Audio RL</strong>: Run <code>verl-omni</code>/<code>ms-swift</code> (<code>DAPO</code>, <code>DiffRO</code>, <code>DuplexPO</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a>) on merged Workshop 2 weights with difficulty filtering and prosody rewards.</li>
-<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 17), align TMRoPE via <code>round(t_ms / 40)</code>, and hold ITU-R BT.1359 <code>[-45, +125] ms</code> and tight lip-sync <code>[-40, +60] ms</code>.</li>
+<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 17), align TMRoPE via <code>round(t_ms / 40)</code>, and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and tight lip-sync <code>[-60, +40] ms</code>.</li>
 <li><strong>Anti-Spoofing &amp; Watermarks</strong>: Embed <code>WavMark</code>/<code>SilentCipher</code> (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with <code>AASIST</code>.</li>
 </ol>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 331 zero-GPU exercises and Labs 1–6: <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
+<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 339 zero-GPU exercises and Labs 1–6: <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
 <li>Companion core chapters: <code>10_voice-agent-engineering.md</code>, <code>10a_data-engineering-and-multimodal-pretraining.md</code>, <code>11_sft-preference-and-audio-rl.md</code>, <code>12_streaming-serving-edge.md</code>, <code>13_evaluation-benchmarks-selection.md</code>, <code>20_appendix-guide.md</code>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
     </footer>
   </main>
 </div>
@@ -1043,7 +1812,9 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1184,7 +1955,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1196,7 +1967,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1215,7 +1986,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1226,6 +1997,139 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1247,6 +2151,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1258,24 +2163,52 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1285,6 +2218,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1292,21 +2226,25 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1335,7 +2273,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1383,17 +2321,43 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1426,13 +2390,28 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1637,6 +2616,10 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

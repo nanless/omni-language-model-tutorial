@@ -13,7 +13,7 @@
 
 全书完整双语版本已全部交付并由 `scripts/run_portable_ci.py` 持续守卫：涵盖 **25 篇中文 + 25 篇英文主文档**（导读、入门前哨、第 0 章数学、14 章核心主线含 `10a`、5 篇前沿与 3 篇附录）、**8 + 8 篇 Layer-2 源码与实战研究手册**（`HB-00`～`HB-07`，含新增 `HB-07` 综合实战）、**247 个全量锁定上游开源仓库**（9 大领域、5 级许可含 `strong_copyleft`，185 默认可拉取 + 62 显式授权）、**88 项数据集 + 88 项基准**、**17 个闭源系统技术报告**、**7 组同口径 SOTA 矩阵**与 `L01–L25` 四层许可陷阱。
 
-全仓配套交付 **331 道可运行练习**、**143 + 143 张双语编号图**（88 定量 + 55 概念）、**88 份分图 JSON 数值核验报告**、**102 段确定性 WAV**（+ 16 段真实锚点规范）、**6 个双语浏览器实验室**、**33 页/站**离线课程站（`site/` + `site_en/`）、**82 份双语语言栏文档**以及 PDF/UA 合订本（`dist/omni-lm-tutorial*.pdf`）。
+全仓配套交付 **339 道可运行练习**、**158 + 158 张双语编号图**（91 定量 + 67 概念）、**91 份分图 JSON 数值核验报告**、**112 段确定性 WAV**（18 套音频 + 16 段真实锚点规范）、**6 个双语浏览器实验室**、**33 页/站**离线课程站（`site/` + `site_en/`）、**82 份双语语言栏文档**以及 PDF/UA 合订本（`dist/omni-lm-tutorial*.pdf`）。
 
 每章正文均同时交付四项内容：
 
@@ -28,12 +28,12 @@
 
 | 资产类别 | 权威路径与产物 | 作用 | 修改与核验规则 |
 |---|---|---|---|
-| **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇含 `10a`）、手册（8 篇含 `HB-07`）、实验室、143 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
+| **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇含 `10a`）、手册（8 篇含 `HB-07`）、实验室、158 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
 | **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含新增 `10a` 音频数据工程与多模态预训练、重聚焦后训练 RL 的第 11 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
-| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 35 个纯 NumPy 算法核、331 道稳定编号练习（`E00`–`E20`，`10a` 复用 `ch11/core/` 数据管线核）与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
-| **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json` 与各章 `audio/` | 102 段确定性纯 NumPy 合成 WAV（15 章）+ 16 段 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
+| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 36 个逻辑核（56 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、339 道稳定编号练习（含独立 `ch10a/core/data_pretraining.py` 与 `E10a-01`–`E10a-08`）与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
+| **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json` 与各章 `audio/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 16 段 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
 | **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、`reports/snapshots/*.json` | 8 + 8 篇源码与实战手册（含 `HB-07`）、247 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
-| **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/concept_part{1..4}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 143 + 143 张双语确定性编号 PNG（各 88 定量 + 55 概念 256 色量化）与 88 份 JSON 报告 | 固定种子并嵌入 `SourceScript`/`SourceScriptDigest` 与 `TranslationTableDigest`；不得手改 PNG 或在图面烘焙审计术语 |
+| **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 158 + 158 张双语确定性编号 PNG（各 91 张 160 DPI 不透明 RGB 定量图 + 67 张 256 色概念图）与 91 份 JSON 报告 | 固定种子并嵌入 `SourceScript`/`SourceScriptDigest` 与 `TranslationTableDigest`；不得手改 PNG 或在图面烘焙审计术语 |
 | **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html` | 6 个零安装离线双语 WebAudio 互动实验室 | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证 |
 | **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`run_portable_ci.py`、`vendor/mathjax-3.2.2/` | 33 页/站中英静态课程站、82 份语言切换顶栏同步、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
 | **编译产物** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/omni-lm-tutorial.pdf`、`dist/omni-lm-tutorial-en.pdf` | 衍生生成物 | 禁止手改；`combined*.html` 不入 Git，中英正式 PDF 入库并写 `/SourceDigest`、`/HTMLInputSHA256`、`/BuildDate` |

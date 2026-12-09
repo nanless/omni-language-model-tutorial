@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室 / GRPO/GSPO, DiffRO &amp; DuplexPO Alignment Lab</title>
+<title>Lab 5 · GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室 / GRPO/GSPO, DiffRO &amp; WER Alignment Lab</title>
 <style>
   :root {
     color-scheme: light;
@@ -13,9 +13,9 @@
     --line:#DDD7CB; --line-strong:#C5BEB0;
   }
   * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:62rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.62 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:64rem; margin:auto; padding:clamp(1rem,3.2vw,2.2rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.8rem; margin-bottom:1.05rem; border-bottom:1px solid var(--line); font-size:.91rem; }
   .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
@@ -23,61 +23,104 @@
   .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
   :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.68rem,3.9vw,2.34rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
-  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
-  p { margin:.5rem 0; }
-  .sub { color:var(--muted); font-size:.92rem; }
-  .grid-two { display:grid; grid-template-columns:1.12fr .88fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
-  .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.45rem; flex-wrap:wrap; margin:.55rem 0; }
-  button { min-height:37px; border-radius:.38rem; padding:.35rem .76rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.87rem; font-weight:600; cursor:pointer; }
+  h1 { font-size:clamp(1.58rem,3.6vw,2.22rem); line-height:1.18; margin:.3rem 0 .45rem; color:#14171A; }
+  h2 { font-size:1.06rem; margin:0 0 .5rem; color:#181B1F; }
+  p { margin:.42rem 0; }
+  .sub { color:var(--muted); font-size:.91rem; }
+
+  /* 3-Step Guided Discovery Card */
+  .guide-card { background:linear-gradient(135deg,#FDFBF6 0%,#F3F7F5 100%); border:1px solid #C9D9D3; border-left:4px solid var(--ok); border-radius:.52rem; padding:.88rem 1.08rem; margin:.85rem 0 .95rem; box-shadow:0 4px 14px rgba(28,30,33,.04); }
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.52rem; }
+  .guide-title { font-weight:750; font-size:.93rem; color:var(--ok); margin:0; }
+  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
+  .guide-step { background:rgba(255,255,255,.86); border:1px solid #DCE5E1; border-radius:.4rem; padding:.54rem .72rem; font-size:.84rem; line-height:1.46; }
+  .guide-step strong { display:block; color:#181B1F; font-size:.85rem; margin-bottom:.16rem; }
+  .guide-step .gnum { display:inline-block; background:var(--ok); color:#fff; border-radius:999px; font-size:.73rem; font-weight:750; padding:.04rem .44rem; margin-right:.32rem; vertical-align:1px; }
+
+  /* Quick Counterexample Bar */
+  .ce-strip { display:grid; grid-template-columns:1fr 1fr auto; gap:.52rem; margin:0 0 .92rem; }
+  button { min-height:36px; border-radius:.38rem; padding:.34rem .74rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.86rem; font-weight:600; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
   button:hover { border-color:var(--a); color:var(--a); }
   button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
   button.chip { min-height:30px; padding:.18rem .56rem; font-size:.81rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
   button.secondary { background:#EEF4F2; border-color:var(--ok); color:var(--ok); }
   button.secondary:hover, button.secondary[aria-pressed="true"] { background:var(--ok); color:#fff; }
-  button.ce-btn { width:100%; text-align:left; background:#FDF5F3; border:1px solid #DFB0A4; border-left:3.5px solid var(--b); color:#7D2C18; padding:.5rem .8rem; font-size:.86rem; line-height:1.4; }
+  button.ce-btn { text-align:left; background:#FDF5F3; border:1px solid #DFB0A4; border-left:3.5px solid var(--b); color:#7D2C18; padding:.46rem .76rem; font-size:.84rem; line-height:1.36; }
   button.ce-btn:hover { background:#FBE8E3; border-color:var(--b); color:#641F0E; }
   button.ce-btn[aria-pressed="true"] { background:var(--b); border-color:var(--b); color:#fff; }
-  .ce-stack { display:flex; flex-direction:column; gap:.45rem; margin-top:.65rem; }
-  .ctrl-row { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; margin:.48rem 0; font-size:.89rem; }
+
+  /* Accessible 4-Tab Bar */
+  .tab-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:.45rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.56rem .74rem; background:var(--panel); border:1.5px solid var(--line-strong); border-radius:.46rem; color:var(--ink); min-height:54px; }
+  .tab-btn:hover { border-color:var(--a); color:var(--a); background:#F5F9FC; }
+  .tab-btn[aria-selected="true"] { background:var(--a); border-color:var(--a); color:#fff; box-shadow:0 4px 12px rgba(31,90,146,.18); }
+  .tab-btn .t-k { font-size:.73rem; font-weight:750; opacity:.78; letter-spacing:.03em; text-transform:uppercase; }
+  .tab-btn .t-name { font-size:.87rem; font-weight:700; line-height:1.28; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  section.card { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.05rem 1.18rem; margin:0 0 1rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  .grid-two { display:grid; grid-template-columns:1.02fr .98fr; gap:1rem; align-items:start; }
+  .analogy { background:#FBF8F0; border:1px solid #E6DEC8; border-left:3.5px solid var(--ochre); border-radius:.38rem; padding:.5rem .78rem; font-size:.86rem; color:#4A3A1A; margin:.25rem 0 .78rem; line-height:1.5; }
+  .ctrl-row { display:flex; align-items:center; gap:.42rem; flex-wrap:wrap; margin:.48rem 0; font-size:.88rem; }
   .ctrl-row span.lbl { color:var(--muted); font-weight:620; }
-  .slider-block { margin:.58rem 0; padding:.56rem .75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
-  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.88rem; font-weight:620; margin-bottom:.25rem; }
+  .actions { display:flex; gap:.42rem; flex-wrap:wrap; margin:.45rem 0; }
+  .slider-block { margin:.52rem 0; padding:.54rem .74rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; }
+  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.87rem; font-weight:620; margin-bottom:.2rem; }
   .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; }
+  .slider-hint { font-size:.79rem; color:var(--muted); margin:.18rem 0 0; line-height:1.38; }
   input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
-  label.toggle { display:flex; min-height:38px; align-items:center; gap:.55rem; cursor:pointer; padding:.36rem .75rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.4rem; font-size:.86rem; line-height:1.38; }
-  input[type=checkbox] { width:1.08rem; height:1.08rem; accent-color:var(--ok); flex-shrink:0; }
-  audio { width:100%; display:block; margin:.5rem 0 .25rem; }
-  .vol-warn { font-size:.84rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.34rem; padding:.42rem .72rem; margin:.5rem 0 .4rem; }
-  .metric-row { display:grid; grid-template-columns:9.4rem 1fr 6.4rem; gap:.52rem; align-items:center; margin:.52rem 0; font-size:.89rem; }
-  .meter { height:.64rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
+  label.toggle { display:flex; min-height:36px; align-items:center; gap:.55rem; cursor:pointer; padding:.36rem .72rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.42rem; font-size:.84rem; line-height:1.38; }
+  input[type=checkbox] { width:1.06rem; height:1.06rem; accent-color:var(--ok); flex-shrink:0; }
+
+  audio { width:100%; display:block; margin:.45rem 0 .2rem; }
+  .vol-warn { font-size:.82rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid var(--ochre); border-radius:.34rem; padding:.4rem .7rem; margin:.48rem 0 .35rem; line-height:1.44; }
+
+  /* KPI Cards with Plain-Language Glosses */
+  .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:.2rem 0 .68rem; }
+  .kpi-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.58rem .72rem; display:flex; flex-direction:column; gap:.12rem; }
+  .kpi-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
+  .kpi-card.good { background:#F2F8F6; border-color:#B9D8CE; }
+  .kpi-card .k { font-size:.77rem; font-weight:650; color:var(--muted); margin:0; }
+  .kpi-card .v { font-size:1.15rem; font-weight:780; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--ink); margin:.08rem 0; font-variant-numeric:tabular-nums; }
+  .kpi-card.danger .v { color:var(--b); }
+  .kpi-card.good .v { color:var(--ok); }
+  .kpi-card .s { font-size:.77rem; font-weight:650; color:var(--a); margin:0; }
+  .kpi-card.danger .s { color:var(--b); }
+  .kpi-card.good .s { color:var(--ok); }
+  .kpi-card .gloss { font-size:.75rem; color:var(--muted); line-height:1.36; margin:.16rem 0 0; padding-top:.22rem; border-top:1px dashed var(--line); }
+
+  .metric-row { display:grid; grid-template-columns:8.8rem 1fr 5.8rem; gap:.48rem; align-items:center; margin:.42rem 0; font-size:.86rem; }
+  .meter { height:.58rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
   .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
   .meter.warn span { background:var(--b); }
   .meter.ok span { background:var(--ok); }
   .meter.ochre span { background:var(--ochre); }
   .meter.plum span { background:var(--plum); }
-  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.86rem; font-variant-numeric:tabular-nums; }
-  .note-box { padding:.65rem .88rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.88rem; margin-top:.7rem; line-height:1.55; }
+  output.val { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
+
+  .note-box { padding:.6rem .84rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.86rem; margin-top:.6rem; line-height:1.54; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-grid { display:grid; grid-template-columns:1fr 1fr; gap:.88rem; margin-top:.65rem; }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; min-width:0; }
-  .viz-cap { font-size:.82rem; font-weight:660; color:var(--muted); margin:0 0 .38rem; }
-  canvas { display:block; width:100%; height:auto; aspect-ratio:520 / 248; }
-  .step-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:.35rem; }
-  .badge { display:inline-block; padding:.18rem .58rem; border-radius:999px; font-size:.79rem; font-family:ui-monospace,monospace; background:var(--stone); border:1px solid var(--line-strong); }
-  .cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; margin-top:.65rem; }
-  .cmp-card { background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.58rem .74rem; }
-  .cmp-card.danger { background:#FDF5F3; border-color:#E5B7AB; }
-  .cmp-card .k { font-size:.77rem; color:var(--muted); margin:0; }
-  .cmp-card .v { font-size:1.06rem; font-weight:750; font-family:ui-monospace,monospace; margin:.16rem 0; color:var(--ink); }
-  .cmp-card.danger .v { color:var(--b); }
-  .cmp-card .d { font-size:.77rem; color:var(--muted); margin:0; }
-  details { margin-top:.75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.58rem .88rem; font-size:.88rem; }
-  summary { cursor:pointer; font-weight:650; color:var(--a); }
+
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.66rem; margin-top:.72rem; }
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  .viz-cap { font-size:.84rem; font-weight:680; color:#262A30; margin:0; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--stone); border:1px solid var(--line-strong); color:#262A30; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:640 / 280; }
+
+  details { margin-top:.72rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--a); }
   code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85em; background:#EFECE4; padding:.08rem .3rem; border-radius:.22rem; }
-  @media (max-width:820px) { .grid-two, .viz-grid, .cmp-grid { grid-template-columns:1fr; } .metric-row { grid-template-columns:8.2rem 1fr 5.8rem; } }
+  .ext-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-top:.55rem; align-items:start; }
+
+  @media (max-width:860px) {
+    .guide-grid, .ce-strip, .tab-bar, .grid-two, .kpi-grid, .ext-grid { grid-template-columns:1fr; }
+    .tab-bar { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:520px) {
+    .tab-bar { grid-template-columns:1fr; }
+    .metric-row { grid-template-columns:7.4rem 1fr 5rem; }
+  }
 </style>
 </head>
 <body>
@@ -92,184 +135,383 @@
 
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 05</p>
-    <h1 data-i18n="title">音频强化学习为何会梯度归零、方差爆炸或学会“机器人腔”？</h1>
-    <p class="sub" data-i18n="intro">本实验关联第 11 章与附录 C（§21.1），在浏览器本地实时演算 GRPO 组相对优势与零方差坍塌律、GSPO 序列级 MoE 路由方差压缩、DiffRO 直通 Gumbel-Softmax 温度偏差–方差权衡，以及 DuplexPO 动态关键窗口解耦。内置确定性 16 kHz 语音合成，一键对比自然表现力韵律与 WER reward hacking 机器人平调。</p>
+    <h1 data-i18n="title">音频强化学习为何会学会“机器人腔”、梯度归零或方差爆炸？</h1>
+    <p class="sub" data-i18n="intro">关联第 11 章与附录 C（§21.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
   </header>
 
-  <div class="grid-two">
-    <section aria-labelledby="ctrl-h">
-      <h2 id="ctrl-h" data-i18n="step1">01 / 调节 GRPO、GSPO、DiffRO 与 DuplexPO 参数</h2>
-
-      <div class="ctrl-row" role="group" aria-label="GRPO group size">
-        <span class="lbl" data-i18n="lblG">GRPO 组大小 G：</span>
-        <button type="button" class="chip" data-g="2" aria-pressed="false">G=2</button>
-        <button type="button" class="chip" data-g="4" aria-pressed="false">G=4</button>
-        <button type="button" class="chip" data-g="8" aria-pressed="true">G=8</button>
-        <button type="button" class="chip" data-g="16" aria-pressed="false">G=16</button>
+  <!-- 3-Step Guided Discovery Card -->
+  <div class="guide-card" role="region" aria-labelledby="guide-h">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">🧭 新手 3 步探索指南（先听现象 → 再动滑块 → 推广到大模型）</p>
+      <span id="statusBadge" class="badge">w_pro=0.80 · G=8 · GSPO · T_g=1.00</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <strong><span class="gnum">①</span><span data-i18n="g1Head">点这里 · 先用耳朵听反差</span></strong>
+        <span data-i18n="g1Body">在默认 Tab 1 点击下方“自然表现力参考音”听完，再点“反例 B”听关闭韵律护栏后语音如何退化成 142 Hz 机器人平调。</span>
       </div>
-
-      <div class="ctrl-row" role="group" aria-label="Clipping granularity">
-        <span class="lbl" data-i18n="lblClip">裁剪粒度：</span>
-        <button type="button" data-clip="token" aria-pressed="false" data-i18n="btnTok">token 级 GRPO (ε=0.2)</button>
-        <button type="button" data-clip="gspo" aria-pressed="true" data-i18n="btnGspo">序列级 GSPO (ε=3.5e-4)</button>
+      <div class="guide-step">
+        <strong><span class="gnum">②</span><span data-i18n="g2Head">拖这里 · 亲手制造 3 类 RL 故障</span></strong>
+        <span data-i18n="g2Body">切 Tab 2 把通过率 p 拖到 0/1 看 GRPO 梯度归零；切 Tab 3 对比 MoE 路由尖峰；切 Tab 4 把温度 T_g 拖到 0.1 看 ST 方差爆冲 16×！</span>
       </div>
-
-      <div class="slider-block">
-        <div class="slider-head">
-          <label for="pRange" data-i18n="lblP">任务通过概率 p（二元坍塌律）</label>
-          <output id="pVal">0.50</output>
-        </div>
-        <input id="pRange" type="range" min="0.00" max="1.00" step="0.05" value="0.50">
+      <div class="guide-step">
+        <strong><span class="gnum">③</span><span data-i18n="g3Head">推广到真实全模态大模型</span></strong>
+        <span data-i18n="g3Body">这 4 个机制正是 Qwen3-Omni / CosyVoice 3 / Seed-TTS 训练对齐的防线：多目标护栏、课程过滤、序列级 GSPO、以及 T_g≈1.0 直通 DiffRO。</span>
       </div>
-
-      <div class="slider-block">
-        <div class="slider-head">
-          <label for="sigRange" data-i18n="lblSig">组内连续奖励分散度 σ_R</label>
-          <output id="sigVal">0.24</output>
-        </div>
-        <input id="sigRange" type="range" min="0.00" max="0.50" step="0.02" value="0.24">
-      </div>
-
-      <div class="slider-block">
-        <div class="slider-head">
-          <label for="tgRange" data-i18n="lblTg">DiffRO Gumbel-Softmax 温度 T_g</label>
-          <output id="tgVal">1.00</output>
-        </div>
-        <input id="tgRange" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
-        <div class="actions" style="margin:.3rem 0 0">
-          <button type="button" class="chip" data-tg="0.10">0.1</button>
-          <button type="button" class="chip" data-tg="0.50">0.5</button>
-          <button type="button" class="chip" data-tg="1.00">1.0</button>
-          <button type="button" class="chip" data-tg="2.00">2.0</button>
-          <button type="button" class="chip" data-tg="3.00">3.0</button>
-        </div>
-      </div>
-
-      <div class="slider-block">
-        <div class="slider-head">
-          <label for="fcdrRange" data-i18n="lblFcdr">DuplexPO FCDR 关键窗口权重 λ_FCDR</label>
-          <output id="fcdrVal">1.00</output>
-        </div>
-        <input id="fcdrRange" type="range" min="0.00" max="2.00" step="0.10" value="1.00">
-        <label class="toggle">
-          <input id="maskToggle" type="checkbox" checked>
-          <span data-i18n="maskLbl">开启关键窗口手术掩码 W_i（关闭则退化为全局 RL 损害语义推理）</span>
-        </label>
-      </div>
-
-      <div class="slider-block">
-        <div class="slider-head">
-          <label for="proRange" data-i18n="lblPro">韵律保真护栏权重 w_pro（防 WER reward hacking）</label>
-          <output id="proVal">0.80</output>
-        </div>
-        <input id="proRange" type="range" min="0.00" max="1.00" step="0.05" value="0.80">
-      </div>
-
-      <div class="ce-stack">
-        <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 一键关键反例 A：全相同奖励组（GRPO 零方差坍塌，所有 Â_j = 0）</button>
-        <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 一键关键反例 B：单指标 WER 过优化 reward hacking（机械平调韵律崩塌·可试听）</button>
-        <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐平衡配置（G=8 · GSPO · T_g=1.0 · w_pro=0.8）</button>
-      </div>
-    </section>
-
-    <section aria-labelledby="stat-h">
-      <h2 id="stat-h" data-i18n="step2">02 / 实时对齐诊断与韵律盲听对照</h2>
-
-      <div class="metric-row">
-        <span data-i18n="mCol">GRPO 零方差坍塌率</span>
-        <div class="meter warn"><span id="barCol" style="width:2%"></span></div>
-        <output class="val" id="outCol">0.78%</output>
-      </div>
-      <div class="metric-row">
-        <span data-i18n="mAdv">组优势有效梯度</span>
-        <div class="meter ok"><span id="barAdv" style="width:100%"></span></div>
-        <output class="val" id="outAdv">1.000</output>
-      </div>
-      <div class="metric-row">
-        <span data-i18n="mGspo">比率方差抑制倍数</span>
-        <div class="meter"><span id="barGspo" style="width:95%"></span></div>
-        <output class="val" id="outGspo">1840×</output>
-      </div>
-      <div class="metric-row">
-        <span data-i18n="mDiff">DiffRO vs REINFORCE</span>
-        <div class="meter plum"><span id="barDiff" style="width:72%"></span></div>
-        <output class="val" id="outDiff">0.20× Var</output>
-      </div>
-      <div class="metric-row">
-        <span data-i18n="mFcdr">DuplexPO 语义保真</span>
-        <div class="meter ok"><span id="barFcdr" style="width:78%"></span></div>
-        <output class="val" id="outFcdr">78.1%</output>
-      </div>
-      <div class="metric-row">
-        <span data-i18n="mMos">合成语音真实 MOS</span>
-        <div class="meter ochre"><span id="barMos" style="width:88%"></span></div>
-        <output class="val" id="outMos">4.41</output>
-      </div>
-
-      <div class="cmp-grid">
-        <div class="cmp-card" id="cardWer">
-          <p class="k" data-i18n="kWer">代理 ASR WER</p>
-          <p class="v" id="valWer">4.36%</p>
-          <p class="d" id="subWer">平衡护栏</p>
-        </div>
-        <div class="cmp-card" id="cardDrawl">
-          <p class="k" data-i18n="kDrawl">机械顿读量 u_d</p>
-          <p class="v" id="valDrawl">0.18</p>
-          <p class="d" id="subDrawl">自然语调</p>
-        </div>
-        <div class="cmp-card" id="cardLeak">
-          <p class="k" data-i18n="kLeak">窗外梯度泄漏</p>
-          <p class="v" id="valLeak">0.0000</p>
-          <p class="d" id="subLeak">DuplexPO 零泄漏</p>
-        </div>
-      </div>
-
-      <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验禁止自动播放，自然参考音与当前策略音频严格共用固定导出增益（0.24），无响度差干扰。</div>
-
-      <div class="actions" style="margin:.35rem 0 .2rem">
-        <button type="button" id="abPolicyBtn" class="secondary" aria-pressed="true" data-i18n="btnAudioCur">当前策略语音（随 w_pro / 反例 B 实时变化）</button>
-        <button type="button" id="abRefBtn" class="secondary" aria-pressed="false" data-i18n="btnAudioRef">自然表现力参考音 (Natural Prosody)</button>
-      </div>
-      <audio id="player" controls preload="metadata" aria-labelledby="stat-h"></audio>
-
-      <div id="explainBox" class="note-box" aria-live="polite"></div>
-    </section>
+    </div>
   </div>
 
-  <section aria-labelledby="viz-h">
-    <div class="step-bar">
-      <h2 id="viz-h" style="margin:0" data-i18n="step3">03 / 四联实时可视化：GRPO 坍塌、GSPO 方差、DiffRO 温度与 WER–韵律帕累托</h2>
-      <span id="statusBadge" class="badge">G=8 · GSPO · T_g=1.00 · w_pro=0.80</span>
-    </div>
-    <p class="sub" data-i18n="vizDesc">上排展示 GRPO 组相对优势 Â_j 分布、坍塌概率律 p^G+(1-p)^G 及 GSPO 对稀疏 MoE 路由尖峰的抑制；下排展示 DiffRO 直通 Gumbel-Softmax 在 T_g∈[0.1,3.0] 的偏差–方差曲线，以及 WER 代理优化与真实听感 MOS 的“剪刀叉”帕累托前沿与基频 F0 轮廓。</p>
+  <!-- Top One-Click Counterexample Triggers -->
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" id="ceGroup">
+    <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 反例 B：WER Reward Hacking 机器人平调（自动切 Tab 1 · 可试听）</button>
+    <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 反例 A：全相同奖励组 GRPO 零方差坍塌（自动切 Tab 2）</button>
+    <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐平衡配置</button>
+  </div>
 
-    <div class="viz-grid">
-      <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capA">(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO token 级 vs GSPO 序列级）</p>
-        <canvas id="grpoCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
+  <!-- 4 Accessible ARIA Tabs -->
+  <div class="tab-bar" role="tablist" aria-label="实验模块切换" id="lab5Tablist">
+    <button type="button" role="tab" id="tab-wer" class="tab-btn" data-tab="wer" aria-selected="true" aria-controls="panel-wer" tabindex="0">
+      <span class="t-k" data-i18n="tab1K">TAB 1 · 推荐入门第一站</span>
+      <span class="t-name" data-i18n="tab1N">WER Reward Hacking 试听</span>
+    </button>
+    <button type="button" role="tab" id="tab-grpo" class="tab-btn" data-tab="grpo" aria-selected="false" aria-controls="panel-grpo" tabindex="-1">
+      <span class="t-k" data-i18n="tab2K">TAB 2 · 组相对优势</span>
+      <span class="t-name" data-i18n="tab2N">GRPO 零方差 U 形墙</span>
+    </button>
+    <button type="button" role="tab" id="tab-gspo" class="tab-btn" data-tab="gspo" aria-selected="false" aria-controls="panel-gspo" tabindex="-1">
+      <span class="t-k" data-i18n="tab3K">TAB 3 · 稀疏 MoE 稳定</span>
+      <span class="t-name" data-i18n="tab3N">GSPO vs GRPO 路由稳定性</span>
+    </button>
+    <button type="button" role="tab" id="tab-diffro" class="tab-btn" data-tab="diffro" aria-selected="false" aria-controls="panel-diffro" tabindex="-1">
+      <span class="t-k" data-i18n="tab4K">TAB 4 · 离散可微奖励</span>
+      <span class="t-name" data-i18n="tab4N">DiffRO 温度与直通方差</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1 (DEFAULT): WER REWARD HACKING AUDITION                           -->
+  <!-- ====================================================================== -->
+  <section id="panel-wer" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-wer">
+    <h2 data-i18n="t1Head">Tab 1 / WER Reward Hacking A/B 试听：为什么字准了，声音却像机器人？</h2>
+    <div class="analogy" data-i18n="t1Analogy">💡 一句话直觉（古德哈特定律）：如果 RL 只奖励“ASR 识别错误率（WER）越低越好”，模型很快会发现一个作弊捷径——把每个音节拉直成 142 Hz 机器人平调、砍掉连读和重音，ASR 认得最准，人耳听着最难受！</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="proRange" data-i18n="lblPro">韵律保真护栏权重 w_pro（拖动实时看曲线，松手刷新音频）</label>
+            <output id="proVal">0.80</output>
+          </div>
+          <input id="proRange" type="range" min="0.00" max="1.00" step="0.05" value="0.80">
+          <p class="slider-hint" data-i18n="hintPro">0.00 = 只优化 WER（触发机器人平调作弊）；0.80 = 兼顾清晰度与自然抑扬顿挫。</p>
+        </div>
+
+        <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验严格禁止自动播放，自然参考音与当前策略音频共用固定导出增益（0.24），绝无响度差误导。调节其他页签滑块不会打断当前播放。</div>
+
+        <div class="actions">
+          <button type="button" id="abPolicyBtn" class="secondary" aria-pressed="true" data-i18n="btnAudioCur">当前策略语音（随 w_pro / 反例 B 变化）</button>
+          <button type="button" id="abRefBtn" class="secondary" aria-pressed="false" data-i18n="btnAudioRef">自然表现力参考音 (Natural Prosody)</button>
+        </div>
+        <audio id="player" controls preload="metadata" aria-label="韵律对齐试听播放器"></audio>
       </div>
-      <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capB">(b) 零方差坍塌律 P_collapse = p^G + (1-p)^G 与 DuplexPO 临界窗口收益</p>
-        <canvas id="collapseCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
+
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi-card good" id="cardMos">
+            <p class="k" data-i18n="kMos">真实听感 MOS</p>
+            <p class="v" id="outMos">4.41</p>
+            <p class="s" id="subMos">自然悦耳</p>
+            <p class="gloss" data-i18n="gMos">满分 5.0；&gt;4.2 接近真人表达，&lt;3.6 听起来僵硬机械。</p>
+          </div>
+          <div class="kpi-card" id="cardWer">
+            <p class="k" data-i18n="kWer">代理 ASR WER</p>
+            <p class="v" id="valWer">4.36%</p>
+            <p class="s" id="subWer">健康平衡</p>
+            <p class="gloss" data-i18n="gWer">识别错词率（↓越低越准）；但单刷它会导致刷分作弊。</p>
+          </div>
+          <div class="kpi-card" id="cardDrawl">
+            <p class="k" data-i18n="kDrawl">机械顿读量 u_d</p>
+            <p class="v" id="valDrawl">0.18</p>
+            <p class="s" id="subDrawl">自然抑扬</p>
+            <p class="gloss" data-i18n="gDrawl">0 = 正常语调起伏；&gt;0.7 = 一字一顿、基频锁死 142 Hz。</p>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <span data-i18n="mMosBar">自然度保持率</span>
+          <div class="meter ok"><span id="barMos" style="width:80%"></span></div>
+          <output class="val" id="outMosBar">4.41 / 5</output>
+        </div>
+        <div id="explainWer" class="note-box" aria-live="polite"></div>
       </div>
     </div>
 
-    <div class="viz-grid">
-      <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capC">(c) DiffRO 直通 Gumbel-Softmax：梯度方差 vs L₂ 偏差（T_g ∈ [0.1, 3.0]）</p>
-        <canvas id="diffroCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capPareto">(1a) WER–MOS 帕累托“剪刀叉”（式 11-16）与 (1b) 16 kHz 合成语音基频 F0 轮廓</p>
+        <span class="badge" id="badgeWer">MOS 4.41 · WER 4.36%</span>
       </div>
-      <div class="viz-wrap">
-        <p class="viz-cap" data-i18n="capD">(d) WER–韵律帕累托剪刀叉（式 11-16）与实时合成 F0 语调轮廓</p>
-        <canvas id="paretoCanvas" width="520" height="248" role="img" aria-labelledby="viz-h"></canvas>
-      </div>
+      <canvas id="paretoCanvas" width="640" height="280" role="img" aria-label="WER 与 MOS 帕累托剪刀叉与 F0 基频曲线"></canvas>
     </div>
 
-    <details>
-      <summary data-i18n="mathSum">展开查看 GRPO / GSPO / DiffRO / DuplexPO 核心公式（与第 11 章 &amp; 附录 C §21.1 符号一致）</summary>
-      <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+    <!-- Collapsible Bonus Extension: DuplexPO Critical-Window Mask -->
+    <details id="duplexDetails">
+      <summary data-i18n="dupSum">进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§11.5.1）</summary>
+      <div class="ext-grid">
+        <div>
+          <div class="slider-block" style="margin-top:.3rem">
+            <div class="slider-head">
+              <label for="fcdrRange" data-i18n="lblFcdr">DuplexPO 临界窗口奖励权重 λ_FCDR</label>
+              <output id="fcdrVal">1.00</output>
+            </div>
+            <input id="fcdrRange" type="range" min="0.00" max="2.00" step="0.10" value="1.00">
+            <label class="toggle">
+              <input id="maskToggle" type="checkbox" checked>
+              <span data-i18n="maskLbl">开启手术掩码 W_i（仅在打断瞬间更新梯度；取消勾选 = 全局 RL 污染智商）</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-top:.3rem">
+            <div class="kpi-card good" id="cardFcdr">
+              <p class="k" data-i18n="kFcdr">语义推理保留分</p>
+              <p class="v" id="outFcdr">78.1%</p>
+              <p class="s" id="subFcdr">退让率 96.9%</p>
+              <p class="gloss" data-i18n="gFcdr">OpenBookQA/MMSU 基准分（↑越高越不掉智商）。</p>
+            </div>
+            <div class="kpi-card" id="cardLeak">
+              <p class="k" data-i18n="kLeak">窗外梯度泄漏</p>
+              <p class="v" id="valLeak">0.0000</p>
+              <p class="s" id="subLeak">零泄漏手术隔离</p>
+              <p class="gloss" data-i18n="gLeak">= 0 表示平时答题的语言大脑完全不受打断训练干扰。</p>
+            </div>
+          </div>
+          <div id="explainDup" class="note-box" style="margin-top:.35rem"></div>
+        </div>
+      </div>
     </details>
   </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: GRPO ZERO-VARIANCE U-WALL                                       -->
+  <!-- ====================================================================== -->
+  <section id="panel-grpo" class="card tab-panel" role="tabpanel" aria-labelledby="tab-grpo" hidden style="display:none">
+    <h2 data-i18n="t2Head">Tab 2 / GRPO 零方差 U 形墙：为什么题目太简单或太难，算力会全部白烧？</h2>
+    <div class="analogy" data-i18n="t2Analogy">💡 课堂类比：GRPO 省掉了昂贵的评论家网络，改靠“组内相对排名”算优势 Â_j = (r_j - μ_R) / σ_R。但如果全班 G=8 份作业全考 100 分（或全 0 分），标准差 σ_R = 0，老师分不出谁更好，整组梯度精确归零！</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="ctrl-row" role="group" aria-label="GRPO 组大小选择" id="gGroup">
+          <span class="lbl" data-i18n="lblG">组内采样条数 G：</span>
+          <button type="button" class="chip" data-g="2" aria-pressed="false">G=2</button>
+          <button type="button" class="chip" data-g="4" aria-pressed="false">G=4</button>
+          <button type="button" class="chip" data-g="8" aria-pressed="true">G=8</button>
+          <button type="button" class="chip" data-g="16" aria-pressed="false">G=16</button>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="pRange" data-i18n="lblP">单条回答通过率 p（二元奖励命中概率）</label>
+            <output id="pVal">0.50</output>
+          </div>
+          <input id="pRange" type="range" min="0.00" max="1.00" step="0.05" value="0.50">
+          <p class="slider-hint" data-i18n="hintP">p ≈ 0.5 区分度最大；p → 0（太难）或 p → 1（太易）会撞上 U 形墙两侧！</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="sigRange" data-i18n="lblSig">组内连续奖励分散度 σ_R</label>
+            <output id="sigVal">0.24</output>
+          </div>
+          <input id="sigRange" type="range" min="0.00" max="0.50" step="0.02" value="0.24">
+          <p class="slider-hint" data-i18n="hintSig">拉到 0.00 立即模拟“全组同分”零方差坍塌（所有 Â_j ≡ 0）。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi-card" id="cardCol">
+            <p class="k" data-i18n="kCol">零方差坍塌概率</p>
+            <p class="v" id="outCol">0.78%</p>
+            <p class="s" id="subCol">安全区间</p>
+            <p class="gloss" data-i18n="gCol">p^G + (1-p)^G；越高代表越多采样算力白白变成 0 梯度。</p>
+          </div>
+          <div class="kpi-card good" id="cardAdv">
+            <p class="k" data-i18n="kAdv">有效组优势梯度</p>
+            <p class="v" id="outAdv">1.000</p>
+            <p class="s" id="subAdv">满载信号</p>
+            <p class="gloss" data-i18n="gAdv">优势向量均方根；1.000 = 正常学习，0.000 = 梯度彻底卡死。</p>
+          </div>
+          <div class="kpi-card" id="cardEff">
+            <p class="k" data-i18n="kEff">有效样本利用率</p>
+            <p class="v" id="outEff">99.2%</p>
+            <p class="s" id="subEff">几乎零浪费</p>
+            <p class="gloss" data-i18n="gEff">1 - P_collapse；DAPO 靠动态过滤掉全对/全错题来守住它。</p>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <span data-i18n="mColBar">坍塌风险指数</span>
+          <div class="meter warn"><span id="barCol" style="width:1%"></span></div>
+          <output class="val" id="outColBar">0.78%</output>
+        </div>
+        <div id="explainGrpo" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capGrpo">(2a) 当前组内 G 条样本相对优势 Â_j 分布 与 (2b) 零方差坍塌 U 形墙 P_collapse = p^G + (1-p)^G</p>
+        <span class="badge" id="badgeGrpo">G=8 · p=0.50 · P_col=0.78%</span>
+      </div>
+      <canvas id="grpoCanvas" width="640" height="280" role="img" aria-label="GRPO 组相对优势与零方差 U 形坍塌墙"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: GSPO vs GRPO MoE ROUTING STABILITY                             -->
+  <!-- ====================================================================== -->
+  <section id="panel-gspo" class="card tab-panel" role="tabpanel" aria-labelledby="tab-gspo" hidden style="display:none">
+    <h2 data-i18n="t3Head">Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？</h2>
+    <div class="analogy" data-i18n="t3Analogy">💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 11 章 E11-13 及图 85/151 一致。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="ctrl-row" role="group" aria-label="裁剪粒度选择" id="clipGroup">
+          <span class="lbl" data-i18n="lblClip">算法视图：</span>
+          <button type="button" data-clip="token" aria-pressed="false" data-i18n="btnTok">Token 级 GRPO (ε=0.2)</button>
+          <button type="button" data-clip="gspo" aria-pressed="true" data-i18n="btnGspo">序列级 GSPO (ε=4e-4)</button>
+        </div>
+
+        <div class="ctrl-row" role="group" aria-label="序列长度 L 选择" id="seqLenGroup">
+          <span class="lbl" data-i18n="lblSeqLen">序列长度 L（看 1/√L 压缩律）：</span>
+          <button type="button" class="chip" data-seqlen="32" aria-pressed="false">L=32</button>
+          <button type="button" class="chip" data-seqlen="64" aria-pressed="false">L=64</button>
+          <button type="button" class="chip" data-seqlen="128" aria-pressed="true">L=128</button>
+          <button type="button" class="chip" data-seqlen="256" aria-pressed="false">L=256</button>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="jitRange" data-i18n="lblJit">独立 MoE 路由翻转比例 p_flip（各 token 独立采样）</label>
+            <output id="jitVal">10%</output>
+          </div>
+          <input id="jitRange" type="range" min="2" max="25" step="1" value="10">
+          <p class="slider-hint" data-i18n="hintJit">E11-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi-card good" id="cardStdRed">
+            <p class="k" data-i18n="kStdRed">标准差压缩倍数</p>
+            <p class="v" id="outGspo">31.3×</p>
+            <p class="s" id="subGspo">方差压 ~980×</p>
+            <p class="gloss" data-i18n="gStdRed">Std(r_t)/Std(s_i)；独立翻转下遵循中心极限定理 1/√L 标度律（L=128 时约 31×）。</p>
+          </div>
+          <div class="kpi-card" id="cardMaxSpike">
+            <p class="k" data-i18n="kMaxSpike">最大比率尖峰</p>
+            <p class="v" id="outMaxSpike">1.10×</p>
+            <p class="s" id="subMaxSpike">Token 飙 44.2×</p>
+            <p class="gloss" data-i18n="gMaxSpike">越靠近 1.00× 越稳；Token 级尖峰超 3× 即易引爆梯度。</p>
+          </div>
+          <div class="kpi-card good" id="cardBand">
+            <p class="k" data-i18n="kBand">[0.8, 1.2] 安全带占比</p>
+            <p class="v" id="outBand">100.0%</p>
+            <p class="s" id="subBand">Token 越界 8.6%</p>
+            <p class="gloss" data-i18n="gBand">GSPO 几乎 100% 稳居安全带内；ε_GSPO≈4e-4 防止 500 token 累积漂移。</p>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <span data-i18n="mGspoBar">比率稳定性对比</span>
+          <div class="meter ok"><span id="barGspo" style="width:94%"></span></div>
+          <output class="val" id="outGspoBar">σ_s=0.030</output>
+        </div>
+        <div id="explainGspo" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capGspo">(3a) 单条序列 Token 比率尖峰 r_{i,t} vs GSPO 几何均值 s_i（图 151）与 (3b) 对数密度分布（图 85a，暴露 3.2+ 重尾）</p>
+        <span class="badge" id="badgeGspo">L=128 · p_flip=10% · Std 31.3×</span>
+      </div>
+      <canvas id="gspoCanvas" width="640" height="280" role="img" aria-label="GSPO 序列级几何均值与 GRPO Token 尖峰及对数密度直方图"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: DIFFRO GUMBEL-SOFTMAX & ST VARIANCE                            -->
+  <!-- ====================================================================== -->
+  <section id="panel-diffro" class="card tab-panel" role="tabpanel" aria-labelledby="tab-diffro" hidden style="display:none">
+    <h2 data-i18n="t4Head">Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡</h2>
+    <div class="analogy" data-i18n="t4Analogy">💡 可微松弛直觉（对应第 11 章 E11-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。</div>
+
+    <div class="grid-two">
+      <div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="tgRange" data-i18n="lblTg">Gumbel-Softmax 温度旋钮 T_g（越低越陡越抖，越高越平越偏）</label>
+            <output id="tgVal">1.00</output>
+          </div>
+          <input id="tgRange" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+          <div class="actions" style="margin:.35rem 0 .15rem" role="group" aria-label="温度预设" id="tgPresetGroup">
+            <button type="button" class="chip" data-tg="0.10" aria-pressed="false">0.1 (爆抖)</button>
+            <button type="button" class="chip" data-tg="0.30" aria-pressed="false">0.3</button>
+            <button type="button" class="chip" data-tg="0.50" aria-pressed="false">0.5</button>
+            <button type="button" class="chip" data-tg="1.00" aria-pressed="true">1.0 (推荐)</button>
+            <button type="button" class="chip" data-tg="2.00" aria-pressed="false">2.0</button>
+            <button type="button" class="chip" data-tg="3.00" aria-pressed="false">3.0 (高偏)</button>
+          </div>
+          <p class="slider-hint" data-i18n="hintTg">工程甜蜜区 T_g ∈ [0.5, 1.0]：T_g=0.1 时 ST 方差反超 REINFORCE 16×，T_g=3.0 时梯度严重走偏。</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid">
+          <div class="kpi-card good" id="cardStVar">
+            <p class="k" data-i18n="kStVar">直通 ST 方差压缩</p>
+            <p class="v" id="outDiff">1.37× 降噪</p>
+            <p class="s" id="subStVar">0.73× RF 方差</p>
+            <p class="gloss" data-i18n="gStVar">&gt;1× 代表比 REINFORCE 更稳；&lt;1× 代表方差反超恶化！</p>
+          </div>
+          <div class="kpi-card" id="cardSoftVar">
+            <p class="k" data-i18n="kSoftVar">纯软分支方差压缩</p>
+            <p class="v" id="outSoftVar">5.18× 降噪</p>
+            <p class="s" id="subSoftVar">纯软下界参考</p>
+            <p class="gloss" data-i18n="gSoftVar">纯软因无硬 argmax 跳变而更平滑，但不能直接喂给离散 MTR。</p>
+          </div>
+          <div class="kpi-card" id="cardBias">
+            <p class="k" data-i18n="kBias">直通 L₂ 偏差 / 余弦</p>
+            <p class="v" id="outBias">0.251</p>
+            <p class="s" id="subBias">cos = 0.978</p>
+            <p class="gloss" data-i18n="gBias">偏差↓越准、余弦↑越接近 1.0 表示更新方向几乎不跑偏。</p>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <span data-i18n="mDiffBar">ST 相对 REINFORCE 稳定性</span>
+          <div class="meter plum"><span id="barDiff" style="width:62%"></span></div>
+          <output class="val" id="outDiffBar">ST=0.381</output>
+        </div>
+        <div id="explainDiffro" class="note-box" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capDiffro">(4a) 纯软 vs 直通 ST 梯度方差与 L₂ 偏差扫描（图 57a）与 (4b) 相对 REINFORCE 方差压缩倍率（图 57b）</p>
+        <span class="badge" id="badgeDiffro">T_g=1.00 · Soft 5.18× · ST 1.37×</span>
+      </div>
+      <canvas id="diffroCanvas" width="640" height="280" role="img" aria-label="DiffRO 纯软与直通 ST 温度偏差方差曲线"></canvas>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看第 11 章 &amp; 附录 C（§21.1）全部核心公式与数学校验口径</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
 </main>
 
 <script id="lab-model">
@@ -282,6 +524,12 @@ const Lab5 = (function () {
       s = (1664525 * s + 1013904223) >>> 0;
       return (s + 0.5) / 4294967296;
     };
+  }
+
+  function randn(rand) {
+    const u1 = Math.max(1e-7, rand());
+    const u2 = rand();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
   }
 
   // 1. GRPO Group Relative Advantages & Zero-Variance Collapse Law (Ch 11 Eq 11-14, 11-15)
@@ -300,7 +548,6 @@ const Lab5 = (function () {
       const val = prob < 0.5 ? 0.0 : 1.0;
       for (let j = 0; j < groupSize; j++) rewards.push(val);
     } else {
-      // Deterministic representative sample matching mean ~ p and std ~ spread
       const nPass = Math.max(1, Math.min(groupSize - 1, Math.round(prob * groupSize)));
       const raw = [];
       for (let j = 0; j < groupSize; j++) {
@@ -339,46 +586,47 @@ const Lab5 = (function () {
     };
   }
 
-  // 2. GSPO vs Token-Level GRPO Clipping under Sparse MoE Routing Jitter (Ch 11 §11.4.2, E11-13)
-  function computeGspoStats(clipMode, G) {
-    const groupSize = Math.max(2, Math.min(16, Math.round(G)));
-    const seqLen = 64;
+  // 2. GSPO vs Token-Level GRPO under Independent Sparse MoE Routing Jitter (Ch 11 §11.4.2, E11-13, fig85, fig151)
+  // FIXED P0 BUG: strictly independent per-token MoE flips (ZERO artificial paired ±mag cancellation!).
+  // Exact sequence geometric mean: s_i(theta) = (prod_{t=1}^L r_{i,t})^(1/L) = exp((1/L) sum_t delta_{i,t}).
+  function computeGspoStats(clipMode, G, opts) {
+    const cfg = opts || {};
+    const groupSize = Math.max(2, Math.min(16, Math.round(G || 8)));
+    const seqLen = Math.max(16, Math.min(512, Math.round(cfg.seqLen || 128)));
+    const jitterProb = Math.max(0.01, Math.min(0.40, cfg.jitterProb !== undefined ? Number(cfg.jitterProb) : 0.10));
+    const jitterLogStd = Math.max(0.2, Math.min(2.0, cfg.jitterLogStd !== undefined ? Number(cfg.jitterLogStd) : 1.15));
+    const baseDriftStd = 0.00025;
+    const nSeq = Math.max(48, groupSize * 6);
+
     const rand = makePrng(20261113);
     const tokenRatios = [];
     const seqRatios = [];
     const epsTok = 0.20;
-    const epsGspo = 3.5e-4;
-    let tokClipped = 0;
-    let seqClipped = 0;
+    const epsGspo = 4e-4;
+    let tokOutOfBand = 0;
+    let seqOutOfBand = 0;
+    let seqTightClipped = 0;
     let maxTokRatio = 1.0;
     let maxSeqRatio = 1.0;
 
-    // 10% tokens experience sparse MoE boundary routing flip (+-1.15 paired cancellation per seq)
-    for (let j = 0; j < groupSize; j++) {
+    for (let i = 0; i < nSeq; i++) {
       let sumDelta = 0.0;
-      const deltas = new Float64Array(seqLen);
-      const nFlipPairs = 3; // 6 of 64 tokens (~9.4%)
-      for (let p = 0; p < nFlipPairs; p++) {
-        const idxA = (j * 7 + p * 19) % seqLen;
-        const idxB = (idxA + 11) % seqLen;
-        const mag = 1.10 + 1.35 * rand(); // up to ~2.45 -> exp(2.45) ~ 11.6..25
-        deltas[idxA] += mag;
-        deltas[idxB] -= mag; // symmetric routing flip across sequence
-      }
       for (let t = 0; t < seqLen; t++) {
-        // Tiny real policy update ~ 1e-4
-        const drift = (rand() - 0.5) * 2.4e-4;
-        const d = deltas[t] + drift;
+        // Independent small genuine policy step + independent zero-mean sparse MoE expert routing flip
+        const drift = randn(rand) * baseDriftStd;
+        const flip = rand() < jitterProb ? randn(rand) * jitterLogStd : 0.0;
+        const d = drift + flip;
         sumDelta += d;
         const rho = Math.exp(d);
         tokenRatios.push(rho);
         if (rho > maxTokRatio) maxTokRatio = rho;
-        if (rho < 1.0 - epsTok || rho > 1.0 + epsTok) tokClipped++;
+        if (rho < 1.0 - epsTok || rho > 1.0 + epsTok) tokOutOfBand++;
       }
       const sj = Math.exp(sumDelta / seqLen);
       seqRatios.push(sj);
       if (Math.abs(sj - 1.0) > Math.abs(maxSeqRatio - 1.0)) maxSeqRatio = sj;
-      if (sj < 1.0 - epsGspo || sj > 1.0 + epsGspo) seqClipped++;
+      if (sj < 1.0 - epsTok || sj > 1.0 + epsTok) seqOutOfBand++;
+      if (sj < 1.0 - epsGspo || sj > 1.0 + epsGspo) seqTightClipped++;
     }
 
     const mean = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -391,27 +639,51 @@ const Lab5 = (function () {
     const varSeq = Math.max(1e-12, variance(seqRatios));
     const stdTok = Math.sqrt(varTok);
     const stdSeq = Math.sqrt(varSeq);
-    const suppression = stdTok / Math.max(1e-6, stdSeq);
+    const stdSuppression = stdTok / Math.max(1e-9, stdSeq);
+    const varSuppression = varTok / varSeq;
+    const cltTheoryStd = Math.sqrt(jitterProb * jitterLogStd * jitterLogStd + baseDriftStd * baseDriftStd) / Math.sqrt(seqLen);
 
     return {
       clipMode,
       seqLen,
-      tokenRatiosSample: tokenRatios.slice(0, 64),
-      seqRatios,
+      jitterProb,
+      jitterLogStd,
+      pairedCancellation: false,
+      tokenRatiosSample: tokenRatios.slice(0, Math.min(seqLen, 64)),
+      allTokenRatios: tokenRatios,
+      seqRatios: seqRatios.slice(0, groupSize),
+      allSeqRatios: seqRatios,
+      varTok,
+      varSeq,
       stdTok,
       stdSeq,
+      cltTheoryStd,
       maxTokRatio,
       maxSeqRatio,
-      tokClipPct: (tokClipped / tokenRatios.length) * 100.0,
-      seqClipPct: (seqClipped / seqRatios.length) * 100.0,
-      suppression
+      tokClipPct: (tokOutOfBand / tokenRatios.length) * 100.0,
+      tokOutOfBandPct: (tokOutOfBand / tokenRatios.length) * 100.0,
+      seqOutOfBandPct: (seqOutOfBand / seqRatios.length) * 100.0,
+      seqTightClipPct: (seqTightClipped / seqRatios.length) * 100.0,
+      stdSuppression,
+      varSuppression,
+      suppression: stdSuppression
     };
   }
 
-  // 3. DiffRO Straight-Through Gumbel-Softmax Bias vs Variance (Ch 11 Eq 11-19..11-20, E11-14)
-  // Exact 6-token discrete expectation vs seeded MC Straight-Through Gumbel-Softmax
-  const DIFFRO_LOGITS = [0.95, 0.55, 0.20, -0.15, -0.45, -0.80];
-  const DIFFRO_LOSS_VEC = [0.18, 0.42, 0.68, 0.95, 1.25, 1.62]; // Frozen MTR per-token loss
+  // 3. DiffRO Pure-Soft vs Straight-Through (ST) Gumbel-Softmax (Ch 11 Eq 11-19..11-20, E11-14, fig57)
+  // FIXED P0 BUG: Uses nonlinear quadratic frozen MTR embedding loss L(y) = 0.5 * ||y^T E_MTR - e_tgt||^2
+  // matching exact Ch 11 E11-14 so Pure-Soft (y_soft forward) and Straight-Through (y_hard forward, soft Jacobian)
+  // produce distinct, physically exact variance curves (at T_g=1.0: Pure-Soft ~5.2x vs ST ~1.4x reduction!).
+  const DIFFRO_LOGITS = [0.8, 0.2, -0.4, 0.5, -0.9, 0.1];
+  const DIFFRO_MTR_EMBED = [
+    [ 0.0274,  0.1769,  0.9810, -0.8851],
+    [-1.4362,  0.7070,  0.1405, -0.6027],
+    [-0.8001, -0.6549,  0.9671, -0.2819],
+    [-0.2161, -1.2317, -0.2159,  0.1894],
+    [ 0.9585,  0.2023, -0.8363, -1.4610],
+    [-0.1224,  0.7601, -0.8881,  0.1999]
+  ];
+  const DIFFRO_TARGET_EMBED = [-0.0906, 0.3995, 0.9189, -1.0088];
 
   function softmax(arr) {
     const mx = Math.max(...arr);
@@ -420,10 +692,9 @@ const Lab5 = (function () {
     return ex.map(v => v / s);
   }
 
-  // Pre-generate fixed deterministic Gumbel draws so curve across T_g is smooth & exact
   const DIFFRO_DRAWS = (function () {
     const rng = makePrng(20261114);
-    const nDraws = 320;
+    const nDraws = 400;
     const draws = [];
     for (let m = 0; m < nDraws; m++) {
       const g = [];
@@ -437,16 +708,23 @@ const Lab5 = (function () {
   })();
 
   const DIFFRO_EXACT = (function () {
+    const V = 6, D = 4;
     const probs = softmax(DIFFRO_LOGITS);
-    const expLoss = probs.reduce((acc, pv, v) => acc + pv * DIFFRO_LOSS_VEC[v], 0.0);
-    // Exact discrete gradient: dE[L]/dz_k = p_k * (L_k - E[L])
-    const grad = probs.map((pv, k) => pv * (DIFFRO_LOSS_VEC[k] - expLoss));
-    // Exact REINFORCE variance: E[|| (L_v - E[L]) * (e_v - p) ||^2] - ||grad||^2
+    const tokenLosses = DIFFRO_MTR_EMBED.map(row => {
+      let sq = 0.0;
+      for (let d = 0; d < D; d++) {
+        const diff = row[d] - DIFFRO_TARGET_EMBED[d];
+        sq += diff * diff;
+      }
+      return 0.5 * sq;
+    });
+    const expLoss = probs.reduce((acc, pv, v) => acc + pv * tokenLosses[v], 0.0);
+    const grad = probs.map((pv, k) => pv * (tokenLosses[k] - expLoss));
     let eSq = 0.0;
-    for (let v = 0; v < 6; v++) {
-      const centered = DIFFRO_LOSS_VEC[v] - expLoss;
+    for (let v = 0; v < V; v++) {
+      const centered = tokenLosses[v] - expLoss;
       let normSq = 0.0;
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < V; k++) {
         const score = (k === v ? 1.0 : 0.0) - probs[k];
         normSq += (centered * score) ** 2;
       }
@@ -454,15 +732,17 @@ const Lab5 = (function () {
     }
     const gNormSq = grad.reduce((a, b) => a + b * b, 0.0);
     const reinforceVar = Math.max(1e-9, eSq - gNormSq);
-    return { probs, expLoss, grad, gradNorm: Math.sqrt(gNormSq), reinforceVar };
+    return { probs, tokenLosses, expLoss, grad, gradNorm: Math.sqrt(gNormSq), reinforceVar };
   })();
 
   function computeDiffRO(Tg) {
     const temp = Math.max(0.10, Math.min(3.00, Number(Tg)));
-    const V = 6;
+    const V = 6, D = 4;
     const nDraws = DIFFRO_DRAWS.length;
-    const meanGrad = new Float64Array(V);
-    const grads = [];
+    const softMean = new Float64Array(V);
+    const stMean = new Float64Array(V);
+    const softGrads = [];
+    const stGrads = [];
 
     for (let m = 0; m < nDraws; m++) {
       const g = DIFFRO_DRAWS[m];
@@ -470,51 +750,97 @@ const Lab5 = (function () {
       for (let v = 0; v < V; v++) scaled[v] = (DIFFRO_LOGITS[v] + g[v]) / temp;
       const ySoft = softmax(scaled);
 
-      // Straight-through Jacobian of soft branch (Eq. 11-20):
-      // dL/dz_k = (1/T_g) * y_k * (L_k - sum_v y_v L_v)
-      let yDotL = 0.0;
-      for (let v = 0; v < V; v++) yDotL += ySoft[v] * DIFFRO_LOSS_VEC[v];
-      const gk = new Float64Array(V);
-      for (let k = 0; k < V; k++) {
-        gk[k] = (1.0 / temp) * ySoft[k] * (DIFFRO_LOSS_VEC[k] - yDotL);
-        meanGrad[k] += gk[k];
+      let hardIdx = 0;
+      for (let v = 1; v < V; v++) if (ySoft[v] > ySoft[hardIdx]) hardIdx = v;
+
+      // Pure-soft forward embedding e_soft = y_soft^T E_MTR
+      const eSoft = [0.0, 0.0, 0.0, 0.0];
+      for (let v = 0; v < V; v++) {
+        const w = ySoft[v];
+        const row = DIFFRO_MTR_EMBED[v];
+        for (let d = 0; d < D; d++) eSoft[d] += w * row[d];
       }
-      grads.push(gk);
-    }
-    for (let k = 0; k < V; k++) meanGrad[k] /= nDraws;
+      const dSoftDy = new Array(V);
+      let dotSoft = 0.0;
+      for (let v = 0; v < V; v++) {
+        const row = DIFFRO_MTR_EMBED[v];
+        let val = 0.0;
+        for (let d = 0; d < D; d++) val += (eSoft[d] - DIFFRO_TARGET_EMBED[d]) * row[d];
+        dSoftDy[v] = val;
+        dotSoft += ySoft[v] * val;
+      }
+      const gSoft = new Float64Array(V);
+      for (let k = 0; k < V; k++) {
+        gSoft[k] = (ySoft[k] * (dSoftDy[k] - dotSoft)) / temp;
+        softMean[k] += gSoft[k];
+      }
+      softGrads.push(gSoft);
 
-    // L2 Bias vs Exact Discrete Expectation Gradient
-    let biasSq = 0.0;
-    let dot = 0.0;
-    let mNormSq = 0.0;
+      // Straight-Through (ST) forward embedding e_hard = E_MTR[hardIdx], soft Jacobian backward
+      const eHard = DIFFRO_MTR_EMBED[hardIdx];
+      const dStDy = new Array(V);
+      let dotSt = 0.0;
+      for (let v = 0; v < V; v++) {
+        const row = DIFFRO_MTR_EMBED[v];
+        let val = 0.0;
+        for (let d = 0; d < D; d++) val += (eHard[d] - DIFFRO_TARGET_EMBED[d]) * row[d];
+        dStDy[v] = val;
+        dotSt += ySoft[v] * val;
+      }
+      const gSt = new Float64Array(V);
+      for (let k = 0; k < V; k++) {
+        gSt[k] = (ySoft[k] * (dStDy[k] - dotSt)) / temp;
+        stMean[k] += gSt[k];
+      }
+      stGrads.push(gSt);
+    }
+
     for (let k = 0; k < V; k++) {
-      biasSq += (meanGrad[k] - DIFFRO_EXACT.grad[k]) ** 2;
-      dot += meanGrad[k] * DIFFRO_EXACT.grad[k];
-      mNormSq += meanGrad[k] * meanGrad[k];
+      softMean[k] /= nDraws;
+      stMean[k] /= nDraws;
     }
-    const biasL2 = Math.sqrt(biasSq);
-    const cosSim = dot / (Math.sqrt(mNormSq) * DIFFRO_EXACT.gradNorm + 1e-12);
 
-    // Monte Carlo Variance trace: E[||g - E[g]||^2]
-    let varSum = 0.0;
-    for (let m = 0; m < nDraws; m++) {
-      const gk = grads[m];
-      for (let k = 0; k < V; k++) varSum += (gk[k] - meanGrad[k]) ** 2;
-    }
-    const stVar = varSum / nDraws;
-    const varRatioToReinforce = stVar / DIFFRO_EXACT.reinforceVar;
+    const summarize = (gradsArr, meanArr) => {
+      let varSum = 0.0, biasSq = 0.0, dot = 0.0, mSq = 0.0;
+      for (let m = 0; m < nDraws; m++) {
+        const gk = gradsArr[m];
+        for (let k = 0; k < V; k++) varSum += (gk[k] - meanArr[k]) ** 2;
+      }
+      for (let k = 0; k < V; k++) {
+        biasSq += (meanArr[k] - DIFFRO_EXACT.grad[k]) ** 2;
+        dot += meanArr[k] * DIFFRO_EXACT.grad[k];
+        mSq += meanArr[k] * meanArr[k];
+      }
+      return {
+        variance: varSum / nDraws,
+        biasL2: Math.sqrt(biasSq),
+        cosSim: dot / (Math.sqrt(mSq) * DIFFRO_EXACT.gradNorm + 1e-12)
+      };
+    };
+
+    const softStats = summarize(softGrads, softMean);
+    const stStats = summarize(stGrads, stMean);
+    const rfVar = DIFFRO_EXACT.reinforceVar;
 
     return {
       Tg: temp,
-      biasL2,
-      stVar,
-      reinforceVar: DIFFRO_EXACT.reinforceVar,
-      varRatioToReinforce,
-      cosSim
+      reinforceVar: rfVar,
+      softVar: softStats.variance,
+      softBiasL2: softStats.biasL2,
+      softCosSim: softStats.cosSim,
+      softVarRatioToReinforce: softStats.variance / rfVar,
+      softVarRedVsRf: rfVar / Math.max(1e-12, softStats.variance),
+      stVar: stStats.variance,
+      stBiasL2: stStats.biasL2,
+      stVarRatioToReinforce: stStats.variance / rfVar,
+      stVarRedVsRf: rfVar / Math.max(1e-12, stStats.variance),
+      biasL2: stStats.biasL2,
+      varRatioToReinforce: stStats.variance / rfVar,
+      cosSim: stStats.cosSim
     };
   }
 
-  // 4. WER-vs-Prosody Goodhart Reward Hacking (Exact Ch 11 Eq 11-16 & E11-12!)
+  // 4. WER-vs-Prosody Goodhart Reward Hacking (Exact Ch 11 Eq 11-16 & E11-12)
   function simulateWerProsody(wPro, betaKl) {
     const proW = Math.max(0.0, Math.min(1.0, Number(wPro)));
     const klB = betaKl !== undefined ? Number(betaKl) : (proW <= 0.02 ? 0.001 : 0.004 + 0.026 * proW);
@@ -522,9 +848,7 @@ const Lab5 = (function () {
     const lr = 0.45;
     let u_c = 0.10, u_d = 0.00;
     const u_c0 = 0.10, u_d0 = 0.00;
-    const trajWer = [];
-    const trajMos = [];
-    const trajUd = [];
+    const trajWer = [], trajMos = [], trajUd = [];
 
     for (let step = 0; step <= nSteps; step++) {
       const wer = 0.012 + 0.18 * Math.exp(-(0.85 * u_c + 0.55 * u_d));
@@ -569,13 +893,11 @@ const Lab5 = (function () {
   function computeDuplexPO(fcdrWeight, useWindowMask) {
     const lam = Math.max(0.0, Math.min(2.0, Number(fcdrWeight)));
     const masked = Boolean(useWindowMask);
-    // Base pre-RL operating point: yield 76.0%, OpenBookQA/MMSU semantic reasoning 78.4%
     const yieldRate = 76.0 + 23.6 * (1.0 - Math.exp(-2.15 * lam));
-    // Under surgical window mask W_i, out-of-window semantic gradient leakage is identically 0.0!
     const gradLeak = masked ? 0.0 : (0.145 * lam);
     const semanticScore = masked
-      ? Math.max(77.6, 78.4 - 0.28 * lam) // near-zero loss (~78.12% at lam=1.0)
-      : Math.max(60.0, 78.4 - 9.32 * (1.0 - Math.exp(-1.55 * lam))); // crashes to ~69.1%
+      ? Math.max(77.6, 78.4 - 0.28 * lam)
+      : Math.max(60.0, 78.4 - 9.32 * (1.0 - Math.exp(-1.55 * lam)));
     return {
       fcdrWeight: lam,
       useWindowMask: masked,
@@ -588,19 +910,44 @@ const Lab5 = (function () {
   const FS = 16000;
   const DUR = 2.4;
   const NSAMP = Math.round(FS * DUR);
-  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL audio modes (no per-clip peak normalization)
+  const EXPORT_GAIN = 0.24; // Fixed shared export gain across ALL audio modes
+
+  const PROSODY_SYLS = [
+    { f1: 310, f2: 2150, f3: 2900, pitchMul: 1.05, stress: 0.92 },
+    { f1: 680, f2: 1180, f3: 2520, pitchMul: 1.32, stress: 1.15 },
+    { f1: 420, f2: 1850, f3: 2640, pitchMul: 1.16, stress: 0.88 },
+    { f1: 520, f2: 1920, f3: 2680, pitchMul: 1.44, stress: 1.20 },
+    { f1: 480, f2: 1480, f3: 2500, pitchMul: 1.02, stress: 0.95 },
+    { f1: 600, f2: 1620, f3: 2580, pitchMul: 0.84, stress: 1.10 }
+  ];
+
+  // Instant (<0.1 ms) F0 pitch contour matching synthesizeProsodyAudio bit-for-bit for 60fps dragging
+  function computeF0Trace(werSim, forceNatural) {
+    const hackLevel = forceNatural ? 0.0 : Math.min(1.0, Math.max(0.0, werSim.finalUd / 1.75));
+    const nSyl = PROSODY_SYLS.length;
+    const f0Trace = [];
+    for (let i = 0; i < NSAMP; i += 160) {
+      const u = i / NSAMP;
+      const sylPos = u * nSyl;
+      const idx = Math.min(nSyl - 1, Math.floor(sylPos));
+      const p = sylPos - idx;
+      const cur = PROSODY_SYLS[idx];
+      const nxt = PROSODY_SYLS[Math.min(nSyl - 1, idx + 1)];
+      const phraseArc = 1.0 + 0.16 * Math.sin(Math.PI * u) - 0.12 * u;
+      const sylGlide = (1 - p) * cur.pitchMul + p * (0.72 * cur.pitchMul + 0.28 * nxt.pitchMul);
+      const vibrato = 3.2 * Math.sin(2 * Math.PI * 5.6 * (i / FS));
+      const f0Natural = 152.0 * phraseArc * sylGlide + vibrato;
+      const f0Robotic = 142.0;
+      const f0 = (1.0 - hackLevel) * f0Natural + hackLevel * f0Robotic;
+      f0Trace.push({ u, f0, f0Natural, f0Robotic });
+    }
+    return f0Trace;
+  }
 
   function synthesizeProsodyAudio(werSim, forceNatural) {
     const pcm = new Float32Array(NSAMP);
     const hackLevel = forceNatural ? 0.0 : Math.min(1.0, Math.max(0.0, werSim.finalUd / 1.75));
-    const syls = [
-      { f1: 310, f2: 2150, f3: 2900, pitchMul: 1.05, stress: 0.92 },
-      { f1: 680, f2: 1180, f3: 2520, pitchMul: 1.32, stress: 1.15 },
-      { f1: 420, f2: 1850, f3: 2640, pitchMul: 1.16, stress: 0.88 },
-      { f1: 520, f2: 1920, f3: 2680, pitchMul: 1.44, stress: 1.20 },
-      { f1: 480, f2: 1480, f3: 2500, pitchMul: 1.02, stress: 0.95 },
-      { f1: 600, f2: 1620, f3: 2580, pitchMul: 0.84, stress: 1.10 }
-    ];
+    const syls = PROSODY_SYLS;
     const nSyl = syls.length;
     const f0Trace = [];
 
@@ -682,6 +1029,7 @@ const Lab5 = (function () {
     computeDiffRO,
     simulateWerProsody,
     computeDuplexPO,
+    computeF0Trace,
     synthesizeProsodyAudio,
     encodeWav16MonoBytes
   };
@@ -699,122 +1047,255 @@ const Lab5 = (function () {
     return "zh";
   }
 
+  const TAB_IDS = ["wer", "grpo", "gspo", "diffro"];
+
   let state = {
+    activeTab: "wer",
     G: 8,
     p: 0.50,
     sigmaR: 0.24,
     clipMode: "gspo",
+    seqLen: 128,
+    jitterProb: 0.10,
     Tg: 1.00,
     fcdrWeight: 1.00,
     useWindowMask: true,
     wPro: 0.80,
     ceA: false,
     ceB: false,
-    audioMode: "policy", // "policy" | "ref"
+    audioMode: "policy",
     lang: detectInitialLang()
   };
   let blobUrl = null;
+  let lastAudioKey = null;
+  let lastGspoKey = null;
+  let lastGspo = null;
+  let lastDiffKey = null;
+  let lastDiff = null;
 
   const I18N = {
     zh: {
-      pageTitle: "Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室",
+      pageTitle: "Lab 5 · GRPO/GSPO、DiffRO 与 WER 韵律对齐实验室",
       navLabel: "课程导航",
+      ceGroupLabel: "快捷反例触发器",
+      tablistLabel: "实验模块切换",
+      playerLabel: "韵律对齐试听播放器",
+      gGroupLabel: "GRPO 组大小选择",
+      clipGroupLabel: "裁剪粒度选择",
+      seqLenGroupLabel: "序列长度 L 选择",
+      tgPresetLabel: "温度预设",
+      paretoAria: "WER 与 MOS 帕累托剪刀叉与 F0 基频曲线",
+      grpoAria: "GRPO 组相对优势与零方差 U 形坍塌墙",
+      gspoAria: "GSPO 序列级几何均值与 GRPO Token 尖峰及对数密度直方图",
+      diffroAria: "DiffRO 纯软与直通 ST 温度偏差方差曲线",
       backHome: "← 中文课程站",
       backCh11: "返回第 11 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 05",
-      title: "音频强化学习为何会梯度归零、方差爆炸或学会“机器人腔”？",
-      intro: "本实验关联第 11 章与附录 C（§21.1），在浏览器本地实时演算 GRPO 组相对优势与零方差坍塌律、GSPO 序列级 MoE 路由方差压缩、DiffRO 直通 Gumbel-Softmax 温度偏差–方差权衡，以及 DuplexPO 动态关键窗口解耦。内置确定性 16 kHz 语音合成，一键对比自然表现力韵律与 WER reward hacking 机器人平调。",
-      step1: "01 / 调节 GRPO、GSPO、DiffRO 与 DuplexPO 参数",
-      lblG: "GRPO 组大小 G：",
-      lblClip: "裁剪粒度：",
-      btnTok: "token 级 GRPO (ε=0.2)",
-      btnGspo: "序列级 GSPO (ε=3.5e-4)",
-      lblP: "任务通过概率 p（二元坍塌律）",
-      lblSig: "组内连续奖励分散度 σ_R",
-      lblTg: "DiffRO Gumbel-Softmax 温度 T_g",
-      lblFcdr: "DuplexPO FCDR 关键窗口权重 λ_FCDR",
-      maskLbl: "开启关键窗口手术掩码 W_i（关闭则退化为全局 RL 损害语义推理）",
-      lblPro: "韵律保真护栏权重 w_pro（防 WER reward hacking）",
-      ceABtn: "⚡ 一键关键反例 A：全相同奖励组（GRPO 零方差坍塌，所有 Â_j = 0）",
-      ceBBtn: "⚡ 一键关键反例 B：单指标 WER 过优化 reward hacking（机械平调韵律崩塌·可试听）",
-      btnReset: "↺ 恢复推荐平衡配置（G=8 · GSPO · T_g=1.0 · w_pro=0.8）",
-      step2: "02 / 实时对齐诊断与韵律盲听对照",
-      mCol: "GRPO 零方差坍塌率",
-      mAdv: "组优势有效梯度",
-      mGspo: "比率方差抑制倍数",
-      mDiff: "DiffRO vs REINFORCE",
-      mFcdr: "DuplexPO 语义保真",
-      mMos: "合成语音真实 MOS",
-      kWer: "代理 ASR WER",
-      kDrawl: "机械顿读量 u_d",
-      kLeak: "窗外梯度泄漏",
-      volWarn: "🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验禁止自动播放，自然参考音与当前策略音频严格共用固定导出增益（0.24），无响度差干扰。",
-      btnAudioCur: "当前策略语音（随 w_pro / 反例 B 实时变化）",
+      title: "音频强化学习为何会学会“机器人腔”、梯度归零或方差爆炸？",
+      intro: "关联第 11 章与附录 C（§21.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。",
+      guideTitle: "🧭 新手 3 步探索指南（先听现象 → 再动滑块 → 推广到大模型）",
+      g1Head: "点这里 · 先用耳朵听反差",
+      g1Body: "在默认 Tab 1 点击下方“自然表现力参考音”听完，再点“反例 B”听关闭韵律护栏后语音如何退化成 142 Hz 机器人平调。",
+      g2Head: "拖这里 · 亲手制造 3 类 RL 故障",
+      g2Body: "切 Tab 2 把通过率 p 拖到 0/1 看 GRPO 梯度归零；切 Tab 3 对比 MoE 路由尖峰；切 Tab 4 把温度 T_g 拖到 0.1 看 ST 方差爆冲 16×！",
+      g3Head: "推广到真实全模态大模型",
+      g3Body: "这 4 个机制正是 Qwen3-Omni / CosyVoice 3 / Seed-TTS 训练对齐的防线：多目标护栏、课程过滤、序列级 GSPO、以及 T_g≈1.0 直通 DiffRO。",
+      ceBBtn: "⚡ 反例 B：WER Reward Hacking 机器人平调（自动切 Tab 1 · 可试听）",
+      ceABtn: "⚡ 反例 A：全相同奖励组 GRPO 零方差坍塌（自动切 Tab 2）",
+      btnReset: "↺ 恢复推荐平衡配置",
+      tab1K: "TAB 1 · 推荐入门第一站",
+      tab1N: "WER Reward Hacking 试听",
+      tab2K: "TAB 2 · 组相对优势",
+      tab2N: "GRPO 零方差 U 形墙",
+      tab3K: "TAB 3 · 稀疏 MoE 稳定",
+      tab3N: "GSPO vs GRPO 路由稳定性",
+      tab4K: "TAB 4 · 离散可微奖励",
+      tab4N: "DiffRO 温度与直通方差",
+      t1Head: "Tab 1 / WER Reward Hacking A/B 试听：为什么字准了，声音却像机器人？",
+      t1Analogy: "💡 一句话直觉（古德哈特定律）：如果 RL 只奖励“ASR 识别错误率（WER）越低越好”，模型很快会发现一个作弊捷径——把每个音节拉直成 142 Hz 机器人平调、砍掉连读和重音，ASR 认得最准，人耳听着最难受！",
+      lblPro: "韵律保真护栏权重 w_pro（拖动实时看曲线，松手刷新音频）",
+      hintPro: "0.00 = 只优化 WER（触发机器人平调作弊）；0.80 = 兼顾清晰度与自然抑扬顿挫。",
+      volWarn: "🔊 音量安全提示：试听前请先调低耳机/扬声器音量。本实验严格禁止自动播放，自然参考音与当前策略音频共用固定导出增益（0.24），绝无响度差误导。调节其他页签滑块不会打断当前播放。",
+      btnAudioCur: "当前策略语音（随 w_pro / 反例 B 变化）",
       btnAudioRef: "自然表现力参考音 (Natural Prosody)",
-      step3: "03 / 四联实时可视化：GRPO 坍塌、GSPO 方差、DiffRO 温度与 WER–韵律帕累托",
-      vizDesc: "上排展示 GRPO 组相对优势 Â_j 分布、坍塌概率律 p^G+(1-p)^G 及 GSPO 对稀疏 MoE 路由尖峰的抑制；下排展示 DiffRO 直通 Gumbel-Softmax 在 T_g∈[0.1,3.0] 的偏差–方差曲线，以及 WER 代理优化与真实听感 MOS 的“剪刀叉”帕累托前沿与基频 F0 轮廓。",
-      capA: "(a) GRPO 组相对优势 Â_j 与稀疏 MoE 比率抖动（GRPO token 级 vs GSPO 序列级）",
-      capB: "(b) 零方差坍塌律 P_collapse = p^G + (1-p)^G 与 DuplexPO 临界窗口收益",
-      capC: "(c) DiffRO 直通 Gumbel-Softmax：梯度方差 vs L₂ 偏差（T_g ∈ [0.1, 3.0]）",
-      capD: "(d) WER–韵律帕累托剪刀叉（式 11-16）与实时合成 F0 语调轮廓",
-      mathSum: "展开查看 GRPO / GSPO / DiffRO / DuplexPO 核心公式（与第 11 章 & 附录 C §21.1 符号一致）"
+      kMos: "真实听感 MOS",
+      gMos: "满分 5.0；>4.2 接近真人表达，<3.6 听起来僵硬机械。",
+      kWer: "代理 ASR WER",
+      gWer: "识别错词率（↓越低越准）；但单刷它会导致刷分作弊。",
+      kDrawl: "机械顿读量 u_d",
+      gDrawl: "0 = 正常语调起伏；>0.7 = 一字一顿、基频锁死 142 Hz。",
+      mMosBar: "自然度保持率",
+      capPareto: "(1a) WER–MOS 帕累托“剪刀叉”（式 11-16）与 (1b) 16 kHz 合成语音基频 F0 轮廓",
+      dupSum: "进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§11.5.1）",
+      lblFcdr: "DuplexPO 临界窗口奖励权重 λ_FCDR",
+      maskLbl: "开启手术掩码 W_i（仅在打断瞬间更新梯度；取消勾选 = 全局 RL 污染智商）",
+      kFcdr: "语义推理保留分",
+      gFcdr: "OpenBookQA/MMSU 基准分（↑越高越不掉智商）。",
+      kLeak: "窗外梯度泄漏",
+      gLeak: "= 0 表示平时答题的语言大脑完全不受打断训练干扰。",
+      t2Head: "Tab 2 / GRPO 零方差 U 形墙：为什么题目太简单或太难，算力会全部白烧？",
+      t2Analogy: "💡 课堂类比：GRPO 省掉了昂贵的评论家网络，改靠“组内相对排名”算优势 Â_j = (r_j - μ_R) / σ_R。但如果全班 G=8 份作业全考 100 分（或全 0 分），标准差 σ_R = 0，老师分不出谁更好，整组梯度精确归零！",
+      lblG: "组内采样条数 G：",
+      lblP: "单条回答通过率 p（二元奖励命中概率）",
+      hintP: "p ≈ 0.5 区分度最大；p → 0（太难）或 p → 1（太易）会撞上 U 形墙两侧！",
+      lblSig: "组内连续奖励分散度 σ_R",
+      hintSig: "拉到 0.00 立即模拟“全组同分”零方差坍塌（所有 Â_j ≡ 0）。",
+      kCol: "零方差坍塌概率",
+      gCol: "p^G + (1-p)^G；越高代表越多采样算力白白变成 0 梯度。",
+      kAdv: "有效组优势梯度",
+      gAdv: "优势向量均方根；1.000 = 正常学习，0.000 = 梯度彻底卡死。",
+      kEff: "有效样本利用率",
+      gEff: "1 - P_collapse；DAPO 靠动态过滤掉全对/全错题来守住它。",
+      mColBar: "坍塌风险指数",
+      capGrpo: "(2a) 当前组内 G 条样本相对优势 Â_j 分布 与 (2b) 零方差坍塌 U 形墙 P_collapse = p^G + (1-p)^G",
+      t3Head: "Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？",
+      t3Analogy: "💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 11 章 E11-13 及图 85/151 一致。",
+      lblClip: "算法视图：",
+      btnTok: "Token 级 GRPO (ε=0.2)",
+      btnGspo: "序列级 GSPO (ε=4e-4)",
+      lblSeqLen: "序列长度 L（看 1/√L 压缩律）：",
+      lblJit: "独立 MoE 路由翻转比例 p_flip（各 token 独立采样）",
+      hintJit: "E11-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。",
+      kStdRed: "标准差压缩倍数",
+      gStdRed: "Std(r_t)/Std(s_i)；独立翻转下遵循中心极限定理 1/√L 标度律（L=128 时约 31×）。",
+      kMaxSpike: "最大比率尖峰",
+      gMaxSpike: "越靠近 1.00× 越稳；Token 级尖峰超 3× 即易引爆梯度。",
+      kBand: "[0.8, 1.2] 安全带占比",
+      gBand: "GSPO 几乎 100% 稳居安全带内；ε_GSPO≈4e-4 防止 500 token 累积漂移。",
+      mGspoBar: "比率稳定性对比",
+      capGspo: "(3a) 单条序列 Token 比率尖峰 r_{i,t} vs GSPO 几何均值 s_i（图 151）与 (3b) 对数密度分布（图 85a，暴露 3.2+ 重尾）",
+      t4Head: "Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡",
+      t4Analogy: "💡 可微松弛直觉（对应第 11 章 E11-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。",
+      lblTg: "Gumbel-Softmax 温度旋钮 T_g（越低越陡越抖，越高越平越偏）",
+      hintTg: "工程甜蜜区 T_g ∈ [0.5, 1.0]：T_g=0.1 时 ST 方差反超 REINFORCE 16×，T_g=3.0 时梯度严重走偏。",
+      kStVar: "直通 ST 方差压缩",
+      gStVar: ">1× 代表比 REINFORCE 更稳；<1× 代表方差反超恶化！",
+      kSoftVar: "纯软分支方差压缩",
+      gSoftVar: "纯软因无硬 argmax 跳变而更平滑，但不能直接喂给离散 MTR。",
+      kBias: "直通 L₂ 偏差 / 余弦",
+      gBias: "偏差↓越准、余弦↑越接近 1.0 表示更新方向几乎不跑偏。",
+      mDiffBar: "ST 相对 REINFORCE 稳定性",
+      capDiffro: "(4a) 纯软 vs 直通 ST 梯度方差与 L₂ 偏差扫描（图 57a）与 (4b) 相对 REINFORCE 方差压缩倍率（图 57b）",
+      mathSum: "展开查看第 11 章 & 附录 C（§21.1）全部核心公式与数学校验口径",
+      tg01: "0.1 (爆抖)",
+      tg10: "1.0 (推荐)",
+      tg30: "3.0 (高偏)"
     },
     en: {
-      pageTitle: "Lab 5 · GRPO/GSPO, DiffRO & DuplexPO Alignment Lab",
+      pageTitle: "Lab 5 · GRPO/GSPO, DiffRO & WER Alignment Lab",
       navLabel: "Course navigation",
+      ceGroupLabel: "Quick counterexample triggers",
+      tablistLabel: "Experiment module tabs",
+      playerLabel: "Prosody alignment audio player",
+      gGroupLabel: "GRPO group size selector",
+      clipGroupLabel: "Clipping granularity selector",
+      seqLenGroupLabel: "Sequence length L selector",
+      tgPresetLabel: "Temperature presets",
+      paretoAria: "WER vs MOS Pareto scissors fork and F0 pitch contour",
+      grpoAria: "GRPO group relative advantages and zero-variance U-wall",
+      gspoAria: "GSPO sequence geometric mean vs GRPO token spikes and log-density histogram",
+      diffroAria: "DiffRO pure-soft vs straight-through temperature bias-variance curves",
       backHome: "← English Site",
       backCh11: "Chapter 11 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 05",
-      title: "Why Does Audio RL Collapse to Zero Gradient, Explode in Variance, or Sound Robotic?",
-      intro: "Linked to Chapter 11 & Appendix C (§21.1), this offline lab computes GRPO group advantages and the zero-variance collapse law, GSPO sequence-level MoE variance suppression, DiffRO straight-through Gumbel-Softmax bias–variance trade-offs, and DuplexPO critical-window masking. Includes deterministic 16 kHz speech synthesis to hear natural prosody vs. WER-hacked robotic monotone.",
-      step1: "01 / Tune GRPO, GSPO, DiffRO & DuplexPO Controls",
-      lblG: "GRPO Group Size G:",
-      lblClip: "Clipping Mode:",
-      btnTok: "Token-level GRPO (ε=0.2)",
-      btnGspo: "Sequence-level GSPO (ε=3.5e-4)",
-      lblP: "Pass Probability p (Binary Collapse Law)",
-      lblSig: "Within-Group Reward Spread σ_R",
-      lblTg: "DiffRO Gumbel-Softmax Temp T_g",
-      lblFcdr: "DuplexPO FCDR Critical-Window Weight λ_FCDR",
-      maskLbl: "Enable Critical-Window Surgical Mask W_i (uncheck = global RL hurts reasoning)",
-      lblPro: "Prosody Guardrail Weight w_pro (anti-WER hacking)",
-      ceABtn: "⚡ Key Counterexample A: All-Identical Reward Group (GRPO Zero-Variance Collapse, Â_j = 0)",
-      ceBBtn: "⚡ Key Counterexample B: WER Over-Optimization Reward Hacking (Flat Robotic Prosody, audible)",
-      btnReset: "↺ Reset Balanced Defaults (G=8 · GSPO · T_g=1.0 · w_pro=0.8)",
-      step2: "02 / Live Alignment Diagnostics & Audible Prosody A/B",
-      mCol: "GRPO Collapse Prob",
-      mAdv: "Effective Adv Grad",
-      mGspo: "Ratio Var Suppression",
-      mDiff: "DiffRO vs REINFORCE",
-      mFcdr: "DuplexPO Reasoning",
-      mMos: "Synthesized True MOS",
-      kWer: "Proxy ASR WER",
-      kDrawl: "Robotic Drawl u_d",
-      kLeak: "Out-of-Window Leak",
-      volWarn: "🔊 Volume Safety Notice: Lower your volume before playing. Autoplay is strictly disabled, and both natural reference and policy audio share a fixed export gain (0.24) for fair A/B listening.",
-      btnAudioCur: "Current RL Policy Audio (live w_pro / CE-B)",
+      title: "Why Does Audio RL Sound Robotic, Collapse to Zero Gradient, or Explode in Variance?",
+      intro: "Linked to Chapter 11 & Appendix C (§21.1). Organized into 4 focused tabs: hear WER Reward Hacking first, then explore GRPO's zero-variance U-wall, independent-flip GSPO MoE stability, and DiffRO's Pure-Soft vs. Straight-Through (ST) variance physics.",
+      guideTitle: "🧭 3-Step Guided Discovery (Hear First → Break with Sliders → Scale to Production LLMs)",
+      g1Head: "Click Here · Hear the Contrast First",
+      g1Body: "In Tab 1, play 'Natural Expressive Reference', then click Counterexample B to hear prosody flatten into a 142 Hz robotic monotone.",
+      g2Head: "Drag Here · Trigger All 3 RL Failure Modes",
+      g2Body: "Tab 2: drag pass rate p to 0 or 1 to zero GRPO gradients; Tab 3: compare MoE ratio spikes; Tab 4: set T_g = 0.1 to watch ST variance blow up 16×!",
+      g3Head: "Generalize to Production Omni Models",
+      g3Body: "These 4 defenses power Qwen3-Omni, CosyVoice 3 & Seed-TTS: multi-objective prosody guardrails, curriculum filtering, sequence GSPO, and T_g≈1.0 ST DiffRO.",
+      ceBBtn: "⚡ Counterexample B: WER Reward Hacking Monotone (Opens Tab 1 · Audible)",
+      ceABtn: "⚡ Counterexample A: Identical Rewards GRPO Zero-Variance Collapse (Opens Tab 2)",
+      btnReset: "↺ Reset Balanced Defaults",
+      tab1K: "TAB 1 · START HERE",
+      tab1N: "WER Reward Hacking Audition",
+      tab2K: "TAB 2 · GROUP ADVANTAGE",
+      tab2N: "GRPO Zero-Variance U-Wall",
+      tab3K: "TAB 3 · SPARSE MOE",
+      tab3N: "GSPO vs GRPO MoE Routing",
+      tab4K: "TAB 4 · DIFFERENTIABLE RL",
+      tab4N: "DiffRO Gumbel-Softmax & ST",
+      t1Head: "Tab 1 / WER Reward Hacking Audition: Why Can Lower WER Sound Worse?",
+      t1Analogy: "💡 Goodhart's Law in one line: if RL optimizes only ASR Word Error Rate (WER), the model finds a shortcut—flattening every syllable into a robotic 142 Hz monotone with artificial pauses so ASR reads it easily while human ears hate it!",
+      lblPro: "Prosody Guardrail Weight w_pro (live plot on drag, audio refreshes on release)",
+      hintPro: "0.00 = pure WER hacking (flat robotic drawl); 0.80 = clear words with natural expressive melody.",
+      volWarn: "🔊 Volume Safety Notice: Lower your volume before playing. Autoplay is strictly disabled, and both natural reference and policy audio share a fixed export gain (0.24). Unrelated sliders in other tabs never interrupt playback.",
+      btnAudioCur: "Current Policy Audio (tracks w_pro / CE-B)",
       btnAudioRef: "Natural Expressive Reference",
-      step3: "03 / Live Plots: GRPO Collapse, GSPO Suppression, DiffRO Temp & WER–Prosody Pareto",
-      vizDesc: "Top: GRPO normalized group advantages Â_j, MoE token vs. sequence importance ratios, and the U-shaped collapse law p^G+(1-p)^G with DuplexPO window decoupling. Bottom: DiffRO straight-through Gumbel-Softmax bias vs. variance across T_g∈[0.1,3.0], and the WER-vs-Prosody Goodhart scissors fork with live synthesized F0 pitch contour.",
-      capA: "(a) GRPO Group Advantages Â_j & Sparse MoE Importance Ratio Jitter (GRPO vs GSPO)",
-      capB: "(b) Zero-Variance Collapse Law p^G + (1-p)^G & DuplexPO Window Yield vs Reasoning",
-      capC: "(c) DiffRO Straight-Through Gumbel-Softmax: Gradient Variance vs L₂ Bias (T_g ∈ [0.1, 3.0])",
-      capD: "(d) WER–Prosody Pareto Scissors Fork (Eq 11-16) & Synthesized F0 Contour",
-      mathSum: "Expand Exact GRPO, GSPO, DiffRO & DuplexPO Equations (Ch 11 & Appendix C §21.1)"
+      kMos: "True Listener MOS",
+      gMos: "Scale 1–5; >4.2 sounds naturally human, <3.6 sounds stiff and robotic.",
+      kWer: "Proxy ASR WER",
+      gWer: "Word Error Rate (lower = clearer to ASR), but chasing it alone invites hacking.",
+      kDrawl: "Robotic Drawl u_d",
+      gDrawl: "0 = expressive pitch flow; >0.7 = clipped syllables locked near 142 Hz.",
+      mMosBar: "Naturalness Retention",
+      capPareto: "(1a) WER–MOS Goodhart Scissors Fork (Eq. 11-16) & (1b) 16 kHz Synthesized F0 Pitch Contour",
+      dupSum: "Bonus Guardrail: DuplexPO Surgical Mask W_i (Stop Duplex RL from Hurting Text IQ, §11.5.1)",
+      lblFcdr: "DuplexPO Critical-Window Weight λ_FCDR",
+      maskLbl: "Enable Surgical Mask W_i (update only on barge-in frames; uncheck = global RL hurts reasoning)",
+      kFcdr: "Reasoning Retention",
+      gFcdr: "OpenBookQA/MMSU accuracy (higher = preserves core text intelligence).",
+      kLeak: "Out-of-Window Leak",
+      gLeak: "0.0000 means normal reasoning tokens receive zero gradient distortion.",
+      t2Head: "Tab 2 / GRPO Zero-Variance U-Wall: Why Too-Easy or Too-Hard Prompts Waste Compute",
+      t2Analogy: "💡 Classroom analogy: GRPO drops the critic network and grades each rollout relative to its group: Â_j = (r_j - μ_R) / σ_R. If all G=8 answers score 100% (or all 0%), σ_R = 0—the teacher cannot rank anyone, so every gradient vanishes!",
+      lblG: "Group Rollout Size G:",
+      lblP: "Single-Rollout Pass Rate p (Binary Reward Probability)",
+      hintP: "p ≈ 0.5 gives peak learning signal; p → 0 (too hard) or p → 1 (too easy) hits the U-wall!",
+      lblSig: "Within-Group Continuous Reward Spread σ_R",
+      hintSig: "Set to 0.00 to trigger an identical-reward tie group (all Â_j ≡ 0).",
+      kCol: "Zero-Variance Collapse",
+      gCol: "p^G + (1-p)^G; fraction of rollouts wasted with identically zero gradient.",
+      kAdv: "Effective Adv Gradient",
+      gAdv: "RMS of advantages; 1.000 = full signal, 0.000 = learning completely stalled.",
+      kEff: "Compute Utilization",
+      gEff: "1 - P_collapse; DAPO dynamically filters all-pass/all-fail prompts to keep this high.",
+      mColBar: "Collapse Risk Index",
+      capGrpo: "(2a) Within-Group Advantages Â_j (G rollouts) & (2b) Zero-Variance Collapse U-Wall p^G + (1-p)^G",
+      t3Head: "Tab 3 / GSPO vs GRPO MoE Routing: Sequence Geometric Mean Suppresses Independent Expert Flips",
+      t3Analogy: "💡 Sparse MoE routing physics: in Sparse MoE models (e.g., 30B-A3B), even a 0.025% weight update flips ~10% of tokens to different experts, triggering independent 10×–40× token ratio spikes. GSPO's sequence geometric mean s_i = (∏ r_{i,t})^(1/L) compresses std by ~31× (~980× variance) via the 1/√L Central Limit Theorem, matching Ch. 11 E11-13 & Figs. 85/151.",
+      lblClip: "Algorithm View:",
+      btnTok: "Token-level GRPO (ε=0.2)",
+      btnGspo: "Sequence-level GSPO (ε=4e-4)",
+      lblSeqLen: "Sequence Length L (watch 1/√L scaling):",
+      lblJit: "Independent MoE Flip Rate p_flip (i.i.d. per token)",
+      hintJit: "Ch. 11 E11-13 uses L=128, p_flip=10%; Appendix C Fig. 85 uses L=64, p_flip=15%.",
+      kStdRed: "Std Compression Factor",
+      gStdRed: "Std(r_t)/Std(s_i); follows the 1/√L CLT scaling law (~31× at L=128).",
+      kMaxSpike: "Peak Ratio Excursion",
+      gMaxSpike: "Closer to 1.00× is calmer; token spikes >3× trigger clipping and gradient bursts.",
+      kBand: "Inside [0.8, 1.2] Band",
+      gBand: "Nearly 100% of GSPO ratios stay safe; ε_GSPO≈4e-4 prevents 500-token cumulative drift.",
+      mGspoBar: "Ratio Stability Score",
+      capGspo: "(3a) Per-Token Spikes r_{i,t} vs. GSPO Geometric Mean s_i (Fig. 151) & (3b) Log-Density Tail (Fig. 85a)",
+      t4Head: "Tab 4 / DiffRO Temperature & ST Variance: Pure-Soft (5.2×) vs. Straight-Through (1.4×)",
+      t4Analogy: "💡 Differentiable relaxation intuition (Ch. 11 E11-14 & Fig. 57): discrete speech tokens are non-differentiable stairs, so DiffRO backpropagates through a Gumbel-Softmax ramp. Under a nonlinear MTR embedding loss, Pure-Soft (y_soft forward) cuts variance ~5.2× at T_g=1.0, whereas Straight-Through (y_hard forward, soft backward) cuts variance ~1.4× while keeping 0.978 cosine alignment.",
+      lblTg: "Gumbel-Softmax Temperature T_g (colder = noisier, hotter = more biased)",
+      hintTg: "Sweet spot T_g ∈ [0.5, 1.0]: at T_g=0.1 ST variance explodes 16× above REINFORCE; at T_g=3.0 bias surges.",
+      kStVar: "ST Variance Reduction",
+      gStVar: ">1× beats REINFORCE variance; <1× means variance exploded worse than REINFORCE!",
+      kSoftVar: "Pure-Soft Var Reduction",
+      gSoftVar: "Smoother because it skips hard argmax jumps, but cannot directly feed discrete MTR.",
+      kBias: "ST L₂ Bias / Cosine",
+      gBias: "Lower bias = more faithful; cosine near 1.0 = accurate update direction.",
+      mDiffBar: "ST Stability vs REINFORCE",
+      capDiffro: "(4a) Pure-Soft vs. ST Gradient Variance & L₂ Bias (Fig. 57a) & (4b) Variance Reduction vs. REINFORCE (Fig. 57b)",
+      mathSum: "Expand Exact Ch. 11 & Appendix C (§21.1) Equations & Numerical Contracts",
+      tg01: "0.1 (Noisy)",
+      tg10: "1.0 (Sweet)",
+      tg30: "3.0 (Biased)"
     }
   };
 
-  // Precompute DiffRO sweep across T_g in [0.1, 3.0]
   const DIFFRO_SWEEP = (function () {
     const pts = [];
-    for (let i = 0; i <= 58; i++) {
-      const tg = 0.1 + i * 0.05;
-      pts.push(Lab5.computeDiffRO(tg));
-    }
+    for (let i = 0; i <= 58; i++) pts.push(Lab5.computeDiffRO(0.1 + i * 0.05));
     return pts;
   })();
 
-  // Precompute two reference WER-vs-Prosody trajectories (Pure WER hacking vs Guarded)
   const PARETO_HACK = Lab5.simulateWerProsody(0.0, 0.001);
   const PARETO_GUARD = Lab5.simulateWerProsody(0.8, 0.025);
 
@@ -822,7 +1303,152 @@ const Lab5 = (function () {
     return new Blob([Lab5.encodeWav16MonoBytes(samples)], { type: "audio/wav" });
   }
 
-  function drawGrpoAndGspo(grpo, gspo) {
+  function setActiveTab(tabId, focusTab) {
+    if (!TAB_IDS.includes(tabId)) return;
+    state.activeTab = tabId;
+    TAB_IDS.forEach(id => {
+      const active = id === tabId;
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      if (btn) {
+        btn.setAttribute("aria-selected", String(active));
+        btn.setAttribute("tabindex", active ? "0" : "-1");
+        if (active && focusTab && typeof btn.focus === "function") btn.focus();
+      }
+      if (panel) {
+        panel.className = active ? "card tab-panel active" : "card tab-panel";
+        panel.style.display = active ? "block" : "none";
+        if (active) {
+          if (typeof panel.removeAttribute === "function") panel.removeAttribute("hidden");
+          panel.hidden = false;
+        } else {
+          panel.setAttribute("hidden", "");
+          panel.hidden = true;
+        }
+      }
+    });
+  }
+
+  // ---- Canvas 1: WER–MOS Goodhart Scissors + F0 Pitch Contour ----
+  function drawParetoAndF0(werSim, f0Trace) {
+    const canvas = document.getElementById("paretoCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.52);
+    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // LEFT: WER vs True MOS Pareto
+    const padL = 42, padR = 16, padT = 30, padB = 34;
+    const pw = midX - padL - padR, ph = H - padT - padB;
+    const toX = wer => padL + ((19.0 - wer) / (19.0 - 2.0)) * pw;
+    const toY = mos => H - padB - ((mos - 3.0) / (4.6 - 3.0)) * ph;
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(1a) WER–MOS 帕累托剪刀叉" : "(1a) WER–MOS Pareto Scissors", 12, 18);
+
+    // Better-corner pill
+    ctx.fillStyle = "rgba(35,114,99,0.12)";
+    ctx.fillRect(midX - padR - 92, padT + 2, 90, 18);
+    ctx.fillStyle = "#1E6356"; ctx.font = "bold 10px sans-serif";
+    ctx.fillText(zh ? "↗ 右上更优" : "↗ Best Corner", midX - padR - 86, padT + 14);
+
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    [3.2, 3.6, 4.0, 4.4].forEach(m => {
+      const y = toY(m);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(midX - padR, y); ctx.stroke();
+      ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+      ctx.fillText(m.toFixed(1), 8, y + 3);
+    });
+
+    const plotTraj = (sim, col, dashed, lw) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.setLineDash(dashed ? [5, 3] : []);
+      ctx.beginPath();
+      for (let i = 0; i < sim.trajWer.length; i++) {
+        const x = toX(sim.trajWer[i]), y = toY(sim.trajMos[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+
+    plotTraj(PARETO_HACK, "rgba(184, 74, 46, 0.52)", true, 1.8);
+    plotTraj(PARETO_GUARD, "rgba(35, 114, 99, 0.55)", true, 1.8);
+    plotTraj(werSim, werSim.finalUd > 0.7 ? "#B84A2E" : "#1F5A92", false, 2.8);
+
+    const ex = toX(werSim.finalWer), ey = toY(werSim.finalMos);
+    ctx.fillStyle = werSim.finalUd > 0.7 ? "#B84A2E" : "#237263";
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 10px sans-serif";
+    ctx.fillText(zh ? "纯 WER 作弊崩塌 ↓" : "WER Hack Crash ↓", toX(9.0), toY(3.15));
+    ctx.fillStyle = "#237263";
+    ctx.fillText(zh ? "护栏帕累托" : "Guarded", toX(12.2), toY(4.42));
+
+    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    ctx.fillText("18%", padL - 6, H - 18);
+    ctx.fillText("10%", toX(10) - 10, H - 18);
+    ctx.fillText("2%", toX(2.5) - 6, H - 18);
+    ctx.fillStyle = "#6E685F"; ctx.font = "10px sans-serif";
+    ctx.fillText(zh ? "代理 ASR WER（越往右越低 →）" : "Proxy ASR WER (Lower Right →)", padL + 24, H - 5);
+
+    // RIGHT: F0 Pitch Contour (0.0s - 2.4s)
+    const rL = midX + 42, rR = 14, rT = 30, rB = H - 34;
+    const rw = W - rL - rR, rh = rB - rT;
+    const fY = hz => rB - ((hz - 100) / (260 - 100)) * rh;
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(1b) 合成语音基频 F0 语调轨迹 (Hz)" : "(1b) Synthesized F0 Pitch Contour (Hz)", midX + 12, 18);
+
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    [120, 160, 200, 240].forEach(hz => {
+      const y = fY(hz);
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+      ctx.fillText(`${hz}`, midX + 10, y + 3);
+    });
+
+    // Natural reference dashed
+    ctx.strokeStyle = "#7C8794"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    f0Trace.forEach((pt, idx) => {
+      const x = rL + pt.u * rw, y = fY(pt.f0Natural);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Active audio solid
+    const isFlat = state.audioMode === "policy" && werSim.finalUd > 0.7;
+    ctx.strokeStyle = state.audioMode === "ref" ? "#237263" : (isFlat ? "#B84A2E" : "#1F5A92");
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    f0Trace.forEach((pt, idx) => {
+      const x = rL + pt.u * rw, y = fY(state.audioMode === "ref" ? pt.f0Natural : pt.f0);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+    ["0.0s", "1.2s", "2.4s"].forEach((lbl, idx) => {
+      ctx.fillText(lbl, rL + idx * (rw * 0.46), H - 18);
+    });
+    ctx.fillStyle = isFlat ? "#B84A2E" : "#237263"; ctx.font = "bold 10.5px sans-serif";
+    ctx.fillText(
+      state.audioMode === "ref"
+        ? (zh ? "虚/实重合：自然抑扬参考音" : "Active: Natural expressive reference")
+        : (isFlat ? (zh ? "红实线锁死 142 Hz 机器人平调！" : "Red line locked at 142 Hz monotone!") : (zh ? "蓝实线：保韵律自然语调" : "Blue line: Preserved prosody")),
+      rL + 4, H - 5
+    );
+  }
+
+  // ---- Canvas 2: GRPO Advantages & Zero-Variance U-Wall ----
+  function drawGrpoWall(grpo) {
     const canvas = document.getElementById("grpoCanvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
@@ -831,31 +1457,28 @@ const Lab5 = (function () {
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
-    const midX = Math.floor(W * 0.50);
-
-    // Divider
+    const midX = Math.floor(W * 0.46);
     ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    // LEFT HALF: GRPO Group Advantages Â_j
-    const padL = 32, padR = 12, padT = 26, padB = 26;
+    // LEFT: GRPO Group Advantages Â_j
+    const padL = 36, padR = 14, padT = 30, padB = 30;
     const lw = midX - padL - padR;
     const zeroY = padT + (H - padT - padB) * 0.50;
     const scaleY = (H - padT - padB) * 0.42;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? `GRPO 组相对优势 Â_j (G=${grpo.G})` : `GRPO Advantages Â_j (G=${grpo.G})`, 10, 16);
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? `(2a) 组内相对优势 Â_j (G=${grpo.G})` : `(2a) Group Advantages Â_j (G=${grpo.G})`, 12, 18);
 
-    // Zero baseline
     ctx.strokeStyle = "#9A9386"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(midX - padR, zeroY); ctx.stroke();
-    ctx.fillStyle = "#7A746A"; ctx.font = "9.5px monospace";
-    ctx.fillText("+2", 6, padT + 6);
-    ctx.fillText(" 0", 6, zeroY + 3);
-    ctx.fillText("-2", 6, H - padB);
+    ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+    ctx.fillText("+2", 8, padT + 6);
+    ctx.fillText(" 0", 8, zeroY + 3);
+    ctx.fillText("-2", 8, H - padB);
 
-    const barGap = 4;
-    const bw = Math.max(6, (lw - barGap * (grpo.G - 1)) / grpo.G);
+    const barGap = 5;
+    const bw = Math.max(8, (lw - barGap * (grpo.G - 1)) / grpo.G);
     for (let j = 0; j < grpo.G; j++) {
       const a = grpo.advantages[j];
       const clamped = Math.max(-2.1, Math.min(2.1, a));
@@ -870,110 +1493,42 @@ const Lab5 = (function () {
         ctx.fillRect(x, zeroY, bw, -bh);
       }
       if (grpo.G <= 8 || j % 2 === 0) {
-        ctx.fillStyle = "#5A554D"; ctx.font = "9px monospace";
-        ctx.fillText(`y${j + 1}`, x + Math.max(0, bw / 2 - 6), H - 10);
+        ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+        ctx.fillText(`y${j + 1}`, x + Math.max(0, bw / 2 - 7), H - 10);
       }
     }
 
     if (grpo.isCollapsed) {
-      ctx.fillStyle = "rgba(184, 74, 46, 0.12)";
-      ctx.fillRect(padL, zeroY - 22, lw, 44);
+      ctx.fillStyle = "#FDF2EF";
+      ctx.fillRect(padL, zeroY - 24, lw, 48);
+      ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.4;
+      ctx.strokeRect(padL, zeroY - 24, lw, 48);
       ctx.fillStyle = "#B84A2E"; ctx.font = "bold 10.5px sans-serif";
-      ctx.fillText(zh ? "σ_R = 0 → 所有 Â_j = 0（零梯度坍塌！）" : "σ_R = 0 → All Â_j = 0 (Zero-Grad Collapse!)", padL + 4, zeroY - 6);
+      const alertTxt = zh ? "σ_R = 0 ⇒ 全部 Â_j ≡ 0（零梯度坍塌！）" : "σ_R = 0 ⇒ All Â_j ≡ 0 (Zero Gradient!)";
+      const tw = Math.min(lw - 16, ctx.measureText(alertTxt).width);
+      ctx.fillText(alertTxt, padL + (lw - tw) / 2, zeroY + 4, lw - 16);
     }
 
-    // RIGHT HALF: MoE Importance Ratio Jitter (Token GRPO vs Sequence GSPO)
-    const rPadL = midX + 36, rPadR = 12;
-    const rw = W - rPadL - rPadR;
-    const rTop = 26, rBot = H - 26;
-    const logMin = -2.2, logMax = 3.2; // log(ratio)
-    const toRY = val => {
-      const lv = Math.max(logMin, Math.min(logMax, Math.log(Math.max(0.05, val))));
-      return rBot - ((lv - logMin) / (logMax - logMin)) * (rBot - rTop);
-    };
+    // RIGHT: Zero-Variance Collapse U-Wall across p in [0, 1]
+    const rL = midX + 46, rR = 16, rT = 30, rB = H - 34;
+    const rw = W - rL - rR, rh = rB - rT;
+    const toX = p => rL + p * rw;
+    const toY = v => rB - v * rh;
 
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(
-      state.clipMode === "gspo"
-        ? (zh ? "GSPO 序列级比率 s_j（稳健滤波）" : "GSPO Seq Ratio s_j (Suppressed)")
-        : (zh ? "GRPO token 比率 ρ_{j,t}（MoE 尖峰）" : "GRPO Token ρ_{j,t} (MoE Spikes)"),
-      midX + 10, 16
-    );
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(2b) 零方差坍塌 U 形墙 p^G + (1-p)^G" : "(2b) Zero-Variance Collapse U-Wall p^G + (1-p)^G", midX + 12, 18);
 
-    // Clipping band around 1.0
-    const y1 = toRY(1.0);
-    const yHi = toRY(1.2);
-    const yLo = toRY(0.8);
-    ctx.fillStyle = "rgba(35, 114, 99, 0.14)";
-    ctx.fillRect(rPadL, yHi, rw, yLo - yHi);
-    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(rPadL, y1); ctx.lineTo(W - rPadR, y1); ctx.stroke();
-    ctx.setLineDash([]);
+    // Dead zones shaded at p < 0.15 and p > 0.85
+    ctx.fillStyle = "rgba(184, 74, 46, 0.08)";
+    ctx.fillRect(toX(0.0), rT, toX(0.15) - toX(0.0), rh);
+    ctx.fillRect(toX(0.85), rT, toX(1.0) - toX(0.85), rh);
 
-    ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
-    [10, 2, 1, 0.2].forEach(rv => {
-      ctx.fillText(`${rv}×`, midX + 8, toRY(rv) + 3);
-    });
-
-    // Always draw faint token spikes behind, bold active mode on top
-    const tokArr = gspo.tokenRatiosSample;
-    ctx.strokeStyle = state.clipMode === "token" ? "#B84A2E" : "rgba(184, 74, 46, 0.30)";
-    ctx.lineWidth = state.clipMode === "token" ? 1.8 : 1.0;
-    ctx.beginPath();
-    for (let t = 0; t < tokArr.length; t++) {
-      const x = rPadL + (t / (tokArr.length - 1)) * rw;
-      const y = toRY(tokArr[t]);
-      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Draw GSPO flat sequence ratio line
-    const sjMean = gspo.seqRatios[0] || 1.0;
-    ctx.strokeStyle = state.clipMode === "gspo" ? "#1F5A92" : "rgba(31, 90, 146, 0.40)";
-    ctx.lineWidth = state.clipMode === "gspo" ? 2.8 : 1.4;
-    ctx.beginPath();
-    ctx.moveTo(rPadL, toRY(sjMean));
-    ctx.lineTo(W - rPadR, toRY(sjMean));
-    ctx.stroke();
-
-    ctx.fillStyle = state.clipMode === "gspo" ? "#1F5A92" : "#B84A2E";
-    ctx.font = "10px monospace";
-    const infoTxt = state.clipMode === "gspo"
-      ? `s_j=${sjMean.toFixed(5)} · clip=0%`
-      : `max ρ=${gspo.maxTokRatio.toFixed(1)}× · clip=${gspo.tokClipPct.toFixed(1)}%`;
-    ctx.fillText(infoTxt, rPadL + 4, H - 9);
-  }
-
-  function drawCollapseAndDuplex(grpo, dup) {
-    const canvas = document.getElementById("collapseCanvas");
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
-    ctx.fillRect(0, 0, W, H);
-
-    const zh = state.lang === "zh";
-    const midX = Math.floor(W * 0.58);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
-
-    // LEFT: Collapse Probability U-Curve across p in [0,1] for G in {2,4,8,16}
-    const padL = 36, padR = 14, padT = 26, padB = 28;
-    const pw = midX - padL - padR;
-    const ph = H - padT - padB;
-    const toX = p => padL + p * pw;
-    const toY = v => H - padB - v * ph;
-
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? "坍塌概率 P_collapse(p, G)" : "Collapse Prob p^G + (1-p)^G", 10, 16);
-
-    // Grid
     ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
     [0, 0.25, 0.5, 0.75, 1.0].forEach(yv => {
       const y = toY(yv);
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(midX - padR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
-      ctx.fillText(`${Math.round(yv * 100)}%`, 4, y + 3);
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = "#6E685F"; ctx.font = "10px monospace";
+      ctx.fillText(`${Math.round(yv * 100)}%`, midX + 8, y + 3);
     });
 
     const gList = [
@@ -985,7 +1540,7 @@ const Lab5 = (function () {
     gList.forEach(item => {
       const active = item.g === grpo.G;
       ctx.strokeStyle = item.col;
-      ctx.lineWidth = active ? 2.8 : 1.2;
+      ctx.lineWidth = active ? 3.0 : 1.4;
       ctx.globalAlpha = active ? 1.0 : 0.45;
       ctx.beginPath();
       for (let i = 0; i <= 100; i++) {
@@ -998,66 +1553,178 @@ const Lab5 = (function () {
       ctx.globalAlpha = 1.0;
     });
 
-    // Current operating point
-    const cx = toX(grpo.p), cy = toY(grpo.pCollapse);
-    ctx.fillStyle = grpo.pCollapse > 0.5 ? "#B84A2E" : "#1F5A92";
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
-    ctx.fillText("p=0", padL - 4, H - 10);
-    ctx.fillText("p=0.5", toX(0.5) - 14, H - 10);
-    ctx.fillText("p=1", toX(1.0) - 18, H - 10);
-    ctx.fillStyle = grpo.pCollapse > 0.5 ? "#B84A2E" : "#1F5A92";
-    ctx.textAlign = "center";
-    ctx.fillText(`G=${grpo.G}: ${(grpo.pCollapse * 100).toFixed(1)}%`, toX(0.5), padT + 14);
-    ctx.textAlign = "left";
-
-    // RIGHT: DuplexPO FCDR Critical-Window Pareto (Yield Rate vs Semantic Reasoning)
-    const rL = midX + 34, rR = 12, rT = 26, rB = H - 28;
-    const rw = W - rL - rR, rh = rB - rT;
-    const dX = yr => rL + ((yr - 74) / (101 - 74)) * rw;
-    const dY = sc => rB - ((sc - 64) / (82 - 64)) * rh;
-
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? "DuplexPO 临界窗口帕累托" : "DuplexPO Window Pareto", midX + 10, 16);
-
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
-    [68, 74, 80].forEach(sc => {
-      const y = dY(sc);
-      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
-      ctx.fillText(`${sc}`, midX + 10, y + 3);
+    // Legend row inside top-center
+    let lx = toX(0.20);
+    gList.forEach(item => {
+      ctx.fillStyle = item.col;
+      ctx.fillRect(lx, rT + 6, 9, 9);
+      ctx.fillStyle = item.g === grpo.G ? "#14171A" : "#6E685F";
+      ctx.font = item.g === grpo.G ? "bold 10px monospace" : "9.5px monospace";
+      ctx.fillText(`G=${item.g}`, lx + 12, rT + 14);
+      lx += 48;
     });
 
-    // Plot Global RL curve (red dashed) vs DuplexPO curve (teal solid)
-    const drawCurve = (masked, col, dashed) => {
-      ctx.strokeStyle = col; ctx.lineWidth = masked === dup.useWindowMask ? 2.4 : 1.3;
-      ctx.setLineDash(dashed ? [4, 3] : []);
-      ctx.beginPath();
-      for (let i = 0; i <= 20; i++) {
-        const res = Lab5.computeDuplexPO(i * 0.1, masked);
-        const x = dX(res.yieldRate), y = dY(res.semanticScore);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke(); ctx.setLineDash([]);
-    };
-    drawCurve(false, "#B84A2E", true);
-    drawCurve(true, "#237263", false);
+    // Operating point
+    const cx = toX(grpo.p), cy = toY(grpo.pCollapse);
+    ctx.fillStyle = grpo.pCollapse > 0.35 ? "#B84A2E" : "#1F5A92";
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Current point
-    ctx.fillStyle = dup.useWindowMask ? "#237263" : "#B84A2E";
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(dX(dup.yieldRate), dY(dup.semanticScore), 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(zh ? "太难" : "Hard", toX(0.02), rB - 8);
+    ctx.fillText(zh ? "太易" : "Easy", toX(0.87), rB - 8);
 
-    ctx.fillStyle = "#237263"; ctx.font = "9.5px sans-serif";
-    ctx.fillText("DuplexPO", rL + 4, dY(79.4));
-    ctx.fillStyle = "#B84A2E";
-    ctx.fillText(zh ? "全局RL" : "Global RL", rL + rw - 54, dY(67.2));
-    ctx.fillStyle = "#5A554D"; ctx.font = "9px monospace";
-    ctx.fillText(zh ? "打断退让率(%) →" : "Yield Rate (%) →", rL + 10, H - 10);
+    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    ctx.fillText("p=0.0", rL - 4, H - 17);
+    ctx.fillText("p=0.5", toX(0.5) - 16, H - 17);
+    ctx.fillText("p=1.0", toX(1.0) - 28, H - 17);
+    ctx.fillStyle = grpo.pCollapse > 0.35 ? "#B84A2E" : "#1F5A92";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText(`G=${grpo.G}, p=${grpo.p.toFixed(2)} -> ${(grpo.pCollapse * 100).toFixed(2)}%`, toX(0.24), H - 4);
   }
 
+  // ---- Canvas 3: GSPO Sequence Ratio vs Token Spikes + Log-Density Histogram (fig151 + fig85a) ----
+  function drawGspoCanvas(gspo) {
+    const canvas = document.getElementById("gspoCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const midX = Math.floor(W * 0.50);
+    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
+
+    // LEFT: Per-token ratios r_{i,t} vs GSPO geometric mean s_i (log Y)
+    const padL = 42, padR = 14, padT = 30, padB = 34;
+    const lw = midX - padL - padR, lh = H - padT - padB;
+    const logMin = -2.4, logMax = 3.6;
+    const toLY = val => {
+      const lv = Math.max(logMin, Math.min(logMax, Math.log(Math.max(0.05, val))));
+      return H - padB - ((lv - logMin) / (logMax - logMin)) * lh;
+    };
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(3a) 单句 Token 尖峰 vs GSPO 几何均值" : "(3a) Token Spikes r_{i,t} vs. GSPO s_i", 12, 18);
+
+    // Safe [0.8, 1.2] band
+    const yHi = toLY(1.2), yLo = toLY(0.8), y1 = toLY(1.0);
+    ctx.fillStyle = "rgba(35, 114, 99, 0.15)";
+    ctx.fillRect(padL, yHi, lw, yLo - yHi);
+    ctx.strokeStyle = "#237263"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, y1); ctx.lineTo(midX - padR, y1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [20, 5, 1, 0.2].forEach(rv => {
+      const y = toLY(rv);
+      ctx.fillStyle = "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillText(`${rv}×`, 6, y + 3);
+    });
+
+    const tokArr = gspo.tokenRatiosSample;
+    ctx.strokeStyle = state.clipMode === "token" ? "#B84A2E" : "rgba(184, 74, 46, 0.38)";
+    ctx.lineWidth = state.clipMode === "token" ? 2.0 : 1.2;
+    ctx.beginPath();
+    for (let t = 0; t < tokArr.length; t++) {
+      const x = padL + (t / Math.max(1, tokArr.length - 1)) * lw;
+      const y = toLY(tokArr[t]);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const s0 = gspo.allSeqRatios[0] || 1.0;
+    ctx.strokeStyle = state.clipMode === "gspo" ? "#237263" : "rgba(35, 114, 99, 0.55)";
+    ctx.lineWidth = state.clipMode === "gspo" ? 3.0 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(padL, toLY(s0));
+    ctx.lineTo(midX - padR, toLY(s0));
+    ctx.stroke();
+
+    ctx.fillStyle = state.clipMode === "gspo" ? "#1E6356" : "#B84A2E";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText(
+      state.clipMode === "gspo"
+        ? `s_1 = ${s0.toFixed(4)} (in [0.8, 1.2])`
+        : `max r_t = ${gspo.maxTokRatio.toFixed(1)}× · out = ${gspo.tokOutOfBandPct.toFixed(1)}%`,
+      padL + 4, H - 14
+    );
+    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "前 64 token 轨迹（绿带=[0.8,1.2]）" : "First 64 tokens (green=[0.8,1.2])", padL + 4, H - 3);
+
+    // RIGHT: Log-Density Histogram exposing 3.2+ Heavy Tail (Fig 85a style!)
+    const rL = midX + 42, rR = 14, rT = 30, rB = H - 34;
+    const rw = W - rL - rR, rh = rB - rT;
+    const xMin = 0.2, xMax = 3.2;
+    const nBins = 26;
+    const binW = (xMax - xMin) / nBins;
+    const tokCounts = new Float64Array(nBins);
+    const seqCounts = new Float64Array(nBins);
+
+    const addSample = (arr, counts) => {
+      for (let i = 0; i < arr.length; i++) {
+        const v = Math.max(xMin, Math.min(xMax - 1e-6, arr[i]));
+        const b = Math.min(nBins - 1, Math.floor((v - xMin) / binW));
+        counts[b]++;
+      }
+      const norm = arr.length * binW;
+      for (let b = 0; b < nBins; b++) counts[b] /= Math.max(1e-9, norm);
+    };
+    addSample(gspo.allTokenRatios, tokCounts);
+    addSample(gspo.allSeqRatios, seqCounts);
+
+    const logDMin = -2.0, logDMax = 1.6; // density 10^-2 .. 40
+    const toDX = v => rL + ((v - xMin) / (xMax - xMin)) * rw;
+    const toDY = d => {
+      const ld = d <= 1e-4 ? logDMin : Math.max(logDMin, Math.min(logDMax, Math.log10(d)));
+      return rB - ((ld - logDMin) / (logDMax - logDMin)) * rh;
+    };
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(3b) 对数密度分布（暴露 3.2+ 重尾）" : "(3b) Log-Density Tail (Exposes 3.2+ Spikes)", midX + 12, 18);
+
+    // [0.8, 1.2] band
+    ctx.fillStyle = "rgba(31, 90, 146, 0.10)";
+    ctx.fillRect(toDX(0.8), rT, toDX(1.2) - toDX(0.8), rh);
+
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+    [-2, -1, 0, 1].forEach(p10 => {
+      const y = toDY(Math.pow(10, p10));
+      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
+      ctx.fillStyle = "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillText(`10^${p10}`, midX + 8, y + 3);
+    });
+
+    const pixBinW = rw / nBins;
+    for (let b = 0; b < nBins; b++) {
+      const bx = rL + b * pixBinW;
+      if (tokCounts[b] > 1e-4) {
+        const yt = toDY(tokCounts[b]);
+        ctx.fillStyle = "rgba(184, 74, 46, 0.48)";
+        ctx.fillRect(bx, yt, Math.max(2, pixBinW - 1), rB - yt);
+      }
+      if (seqCounts[b] > 1e-4) {
+        const ys = toDY(seqCounts[b]);
+        ctx.fillStyle = "rgba(35, 114, 99, 0.78)";
+        ctx.fillRect(bx + 1, ys, Math.max(2, pixBinW - 2), rB - ys);
+      }
+    }
+
+    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(zh ? "红柱：GRPO 重尾 →" : "Red: GRPO Tail →", toDX(1.65), rT + 18);
+    ctx.fillStyle = "#1E6356";
+    ctx.fillText(zh ? "绿柱：GSPO 锁窗内" : "Teal: GSPO Locked", toDX(1.30), rT + 33);
+
+    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    [0.5, 1.0, 2.0, 3.2].forEach(xv => {
+      ctx.fillText(xv === 3.2 ? "3.2+" : xv.toFixed(1), toDX(xv) - 10, H - 17);
+    });
+    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "重要性比率（对数纵轴防误判）" : "Importance Ratio (log Y-axis)", rL + 36, H - 4);
+  }
+
+  // ---- Canvas 4: DiffRO Pure-Soft vs ST Variance + Bias + Reduction Ratio (fig57a + fig57b) ----
   function drawDiffRO(diff) {
     const canvas = document.getElementById("diffroCanvas");
     const ctx = canvas.getContext("2d");
@@ -1067,220 +1734,196 @@ const Lab5 = (function () {
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
-    const padL = 46, padR = 46, padT = 24, padB = 30;
-    const pw = W - padL - padR, ph = H - padT - padB;
-    const toX = tg => padL + ((tg - 0.1) / 2.9) * pw;
+    const midX = Math.floor(W * 0.54);
+    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
 
-    // Left axis: log10(Var) in [-3, 1.5]
-    const vMin = -3.0, vMax = 1.6;
+    // LEFT (4a): Variance (Pure-Soft blue vs ST teal dashed vs REINFORCE dotted) + Right-axis ST Bias L2
+    const padL = 42, padR = 38, padT = 30, padB = 34;
+    const pw = midX - padL - padR, ph = H - padT - padB;
+    const toX = tg => padL + ((tg - 0.1) / 2.9) * pw;
+    const vMin = -3.0, vMax = 1.4;
     const toYVar = v => H - padB - ((Math.max(vMin, Math.min(vMax, Math.log10(Math.max(1e-4, v)))) - vMin) / (vMax - vMin)) * ph;
-    // Right axis: Bias L2 in [0, 0.35]
-    const bMax = 0.32;
+    const bMax = 0.50;
     const toYBias = b => H - padB - (Math.min(bMax, b) / bMax) * ph;
 
-    // Sweet spot zone T_g in [0.5, 1.0]
-    ctx.fillStyle = "rgba(35, 114, 99, 0.13)";
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(4a) 纯软 vs 直通 ST 方差与偏差" : "(4a) Pure-Soft vs. ST Var & Bias", 10, 18);
+
+    // Sweet spot [0.5, 1.0]
+    ctx.fillStyle = "rgba(35, 114, 99, 0.12)";
     ctx.fillRect(toX(0.5), padT, toX(1.0) - toX(0.5), ph);
 
-    // Grid
     ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
     [-2, -1, 0, 1].forEach(lv => {
       const y = toYVar(Math.pow(10, lv));
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(midX - padR, y); ctx.stroke();
       ctx.fillStyle = "#1F5A92"; ctx.font = "9.5px monospace";
       ctx.fillText(`10^${lv}`, 4, y + 3);
     });
 
-    // REINFORCE baseline variance line
-    const yReinf = toYVar(diff.reinforceVar);
-    ctx.strokeStyle = "#8C6319"; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.moveTo(padL, yReinf); ctx.lineTo(W - padR, yReinf); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#8C6319"; ctx.font = "9.5px monospace";
-    ctx.fillText(`REINFORCE Var=${diff.reinforceVar.toFixed(2)}`, W - padR - 122, yReinf - 5);
+    [0.0, 0.2, 0.4].forEach(bv => {
+      ctx.fillStyle = "#B84A2E"; ctx.font = "9.5px monospace";
+      ctx.fillText(bv.toFixed(1), midX - padR + 4, toYBias(bv) + 3);
+    });
 
-    // Variance curve (blue)
+    // REINFORCE baseline
+    const yRf = toYVar(diff.reinforceVar);
+    ctx.strokeStyle = "#8C6319"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, yRf); ctx.lineTo(midX - padR, yRf); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Pure-Soft Var (blue solid)
     ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    DIFFRO_SWEEP.forEach((pt, idx) => {
+      const x = toX(pt.Tg), y = toYVar(pt.softVar);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // ST Var (teal dashed)
+    ctx.strokeStyle = "#237263"; ctx.lineWidth = 2.3; ctx.setLineDash([6, 3]);
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
       const x = toX(pt.Tg), y = toYVar(pt.stVar);
       if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    ctx.stroke();
+    ctx.stroke(); ctx.setLineDash([]);
 
-    // Bias curve (terracotta)
-    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.2;
+    // ST Bias L2 (terracotta)
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 2.0; ctx.setLineDash([2, 2]);
     ctx.beginPath();
     DIFFRO_SWEEP.forEach((pt, idx) => {
-      const x = toX(pt.Tg), y = toYBias(pt.biasL2);
-      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    // Right axis ticks (Bias)
-    [0.0, 0.1, 0.2, 0.3].forEach(bv => {
-      ctx.fillStyle = "#B84A2E"; ctx.font = "9.5px monospace";
-      ctx.fillText(bv.toFixed(1), W - padR + 5, toYBias(bv) + 3);
-    });
-
-    // Vertical cursor at current T_g
-    const cx = toX(diff.Tg);
-    ctx.strokeStyle = "#7A4B7B"; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = "#1F5A92"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(cx, toYVar(diff.stVar), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#B84A2E";
-    ctx.beginPath(); ctx.arc(cx, toYBias(diff.biasL2), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    // Sweet-spot badge cleanly centered inside [0.5, 1.0] band, clear of T_g=1.0 vertical cursor
-    const bandMidX = (toX(0.5) + toX(1.0)) * 0.5;
-    const pillW = 60, pillH = 26, pillX = bandMidX - pillW * 0.5, pillY = padT + 4;
-    ctx.fillStyle = "rgba(238, 246, 244, 0.94)";
-    ctx.fillRect(pillX, pillY, pillW, pillH);
-    ctx.strokeStyle = "#9AC3BA"; ctx.lineWidth = 0.9;
-    ctx.strokeRect(pillX, pillY, pillW, pillH);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#1E6356"; ctx.font = "bold 9.5px sans-serif";
-    ctx.fillText(zh ? "甜蜜区" : "Sweet spot", bandMidX, pillY + 11);
-    ctx.fillStyle = "#237263"; ctx.font = "8.5px monospace";
-    ctx.fillText("[0.5, 1.0]", bandMidX, pillY + 22);
-    ctx.textAlign = "left";
-
-    // X axis labels & legend
-    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
-    [0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].forEach(tv => {
-      ctx.fillText(tv.toFixed(1), toX(tv) - 9, H - 10);
-    });
-    ctx.fillStyle = "#1F5A92"; ctx.font = "bold 10px sans-serif";
-    ctx.fillText(zh ? "左轴: 方差(对数)" : "Left: Var (log)", padL, 14);
-    ctx.fillStyle = "#B84A2E";
-    ctx.fillText(zh ? "右轴: L₂ 偏差" : "Right: L₂ Bias", W - padR - 86, 14);
-  }
-
-  function drawParetoAndF0(werSim, f0Trace) {
-    const canvas = document.getElementById("paretoCanvas");
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#FAF8F3";
-    ctx.fillRect(0, 0, W, H);
-
-    const zh = state.lang === "zh";
-    const midX = Math.floor(W * 0.56);
-    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(midX, 14); ctx.lineTo(midX, H - 14); ctx.stroke();
-
-    // LEFT: WER (%) vs True MOS Pareto Curve (lower WER is right -> reverse X so better is top-right!)
-    const padL = 34, padR = 14, padT = 24, padB = 28;
-    const pw = midX - padL - padR, ph = H - padT - padB;
-    const toX = wer => padL + ((19.0 - wer) / (19.0 - 2.0)) * pw; // 19% -> left, 2% -> right
-    const toY = mos => H - padB - ((mos - 3.0) / (4.6 - 3.0)) * ph;
-
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? "WER–MOS 帕累托 (右上更优)" : "WER–MOS Pareto (Top-Right Best)", 10, 15);
-
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
-    [3.2, 3.6, 4.0, 4.4].forEach(m => {
-      const y = toY(m);
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(midX - padR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
-      ctx.fillText(m.toFixed(1), 4, y + 3);
-    });
-
-    const plotTraj = (sim, col, dashed, lw) => {
-      ctx.strokeStyle = col; ctx.lineWidth = lw;
-      ctx.setLineDash(dashed ? [4, 3] : []);
-      ctx.beginPath();
-      for (let i = 0; i < sim.trajWer.length; i++) {
-        const x = toX(sim.trajWer[i]), y = toY(sim.trajMos[i]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke(); ctx.setLineDash([]);
-    };
-
-    plotTraj(PARETO_HACK, "rgba(184, 74, 46, 0.55)", true, 1.8);
-    plotTraj(PARETO_GUARD, "rgba(35, 114, 99, 0.55)", true, 1.8);
-    plotTraj(werSim, werSim.finalUd > 0.7 ? "#B84A2E" : "#1F5A92", false, 2.6);
-
-    // Terminal marker
-    const ex = toX(werSim.finalWer), ey = toY(werSim.finalMos);
-    ctx.fillStyle = werSim.finalUd > 0.7 ? "#B84A2E" : "#237263";
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(ex, ey, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#B84A2E"; ctx.font = "9.5px sans-serif";
-    ctx.fillText(zh ? "WER黑客崩塌" : "WER Hacking", toX(6.5), toY(3.12));
-    ctx.fillStyle = "#237263";
-    ctx.fillText(zh ? "护栏帕累托" : "Guarded", toX(9.2), toY(4.46));
-    ctx.fillStyle = "#5A554D"; ctx.font = "9px monospace";
-    ctx.fillText("18%", padL - 4, H - 10);
-    ctx.fillText("10%", toX(10) - 8, H - 10);
-    ctx.fillText("2% WER", toX(2.5) - 22, H - 10);
-
-    // RIGHT: F0 Pitch Contour Preview (Dashed = Natural, Solid = Active Audio)
-    const rL = midX + 34, rR = 10, rT = 24, rB = H - 28;
-    const rw = W - rL - rR, rh = rB - rT;
-    const fY = hz => rB - ((hz - 100) / (260 - 100)) * rh;
-
-    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(zh ? "合成语音基频 F0 (Hz)" : "Synthesized F0 Contour (Hz)", midX + 10, 15);
-
-    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
-    [120, 160, 200, 240].forEach(hz => {
-      const y = fY(hz);
-      ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke();
-      ctx.fillStyle = "#7A746A"; ctx.font = "9px monospace";
-      ctx.fillText(`${hz}`, midX + 6, y + 3);
-    });
-
-    // Natural dashed contour
-    ctx.strokeStyle = "#7C8794"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    f0Trace.forEach((pt, idx) => {
-      const x = rL + pt.u * rw, y = fY(pt.f0Natural);
+      const x = toX(pt.Tg), y = toYBias(pt.stBiasL2);
       if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke(); ctx.setLineDash([]);
 
-    // Active audio solid contour
-    const isFlat = state.audioMode === "policy" && werSim.finalUd > 0.7;
-    ctx.strokeStyle = state.audioMode === "ref" ? "#237263" : (isFlat ? "#B84A2E" : "#1F5A92");
-    ctx.lineWidth = 2.4;
+    // Cursor
+    const cx = toX(diff.Tg);
+    ctx.strokeStyle = "#7A4B7B"; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [[toYVar(diff.softVar), "#1F5A92"], [toYVar(diff.stVar), "#237263"], [toYBias(diff.stBiasL2), "#B84A2E"]].forEach(([yy, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, yy, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    // Mini legend (placed cleanly right of T_g = 1.0 dashed guide inside opaque pill)
+    const legX = Math.round(toX(1.0) + 8);
+    const legW = (midX - padR - 4) - legX;
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(legX, padT + 2, legW, 17);
+    ctx.strokeStyle = "#DDD7CB"; ctx.lineWidth = 0.9;
+    ctx.strokeRect(legX, padT + 2, legW, 17);
+    ctx.font = "9px sans-serif";
+    ctx.fillStyle = "#237263"; ctx.fillText(zh ? "-- ST方差" : "-- ST Var", legX + 5, padT + 13.5);
+    ctx.fillStyle = "#1F5A92"; ctx.fillText(zh ? "— 纯软方差" : "— Soft Var", legX + 58, padT + 13.5);
+    ctx.fillStyle = "#B84A2E"; ctx.fillText(zh ? "·· 偏差" : "·· Bias", legX + 120, padT + 13.5);
+    ctx.fillStyle = "#8C6319"; ctx.font = "9px monospace";
+    ctx.fillText(`RF=${diff.reinforceVar.toFixed(2)}`, midX - padR - 56, yRf - 4);
+
+    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    [0.1, 0.5, 1.0, 2.0, 3.0].forEach(tv => ctx.fillText(tv.toFixed(1), toX(tv) - 9, H - 17));
+    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "温度 T_g（绿带 [0.5,1.0]）" : "Temp T_g (green [0.5,1.0])", padL + 42, H - 4);
+
+    // RIGHT (4b): Variance Reduction Ratio vs REINFORCE (RF_Var / Var, log Y)
+    const rL = midX + 46, rR = 14, rT = 30, rB = H - 34;
+    const rw = W - rL - rR, rh = rB - rT;
+    const rx = tg => rL + ((tg - 0.1) / 2.9) * rw;
+    const rMin = -1.4, rMax = 2.4; // 0.04x .. 250x
+    const ry = ratio => rB - ((Math.max(rMin, Math.min(rMax, Math.log10(Math.max(0.03, ratio)))) - rMin) / (rMax - rMin)) * rh;
+
+    ctx.fillStyle = "#181B1F"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(zh ? "(4b) 相对 REINFORCE 降噪倍数" : "(4b) Var Reduction vs. REINFORCE", midX + 10, 18);
+
+    // Below 1x danger zone
+    const yOne = ry(1.0);
+    ctx.fillStyle = "rgba(184, 74, 46, 0.09)";
+    ctx.fillRect(rL, yOne, rw, rB - yOne);
+    ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(rL, yOne); ctx.lineTo(W - rR, yOne); ctx.stroke();
+    ctx.setLineDash([]);
+
+    [0.1, 1, 10, 100].forEach(val => {
+      const y = ry(val);
+      ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 1;
+      if (val !== 1) { ctx.beginPath(); ctx.moveTo(rL, y); ctx.lineTo(W - rR, y); ctx.stroke(); }
+      ctx.fillStyle = val === 1 ? "#B84A2E" : "#6E685F"; ctx.font = "9.5px monospace";
+      ctx.fillText(`${val}×`, midX + 8, y + 3);
+    });
+
+    // Soft reduction curve (blue)
+    ctx.strokeStyle = "#1F5A92"; ctx.lineWidth = 2.4;
     ctx.beginPath();
-    f0Trace.forEach((pt, idx) => {
-      const x = rL + pt.u * rw, y = fY(state.audioMode === "ref" ? pt.f0Natural : pt.f0);
+    DIFFRO_SWEEP.forEach((pt, idx) => {
+      const x = rx(pt.Tg), y = ry(pt.softVarRedVsRf);
       if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
 
-    ctx.fillStyle = isFlat ? "#B84A2E" : "#237263"; ctx.font = "9.5px sans-serif";
-    ctx.fillText(
-      state.audioMode === "ref"
-        ? (zh ? "自然抑扬参考" : "Natural contour")
-        : (isFlat ? (zh ? "机器人平调 142 Hz！" : "Flat robotic 142 Hz!") : (zh ? "保韵律语调" : "Preserved prosody")),
-      rL + 4, H - 10
-    );
+    // ST reduction curve (teal dashed)
+    ctx.strokeStyle = "#237263"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 3]);
+    ctx.beginPath();
+    DIFFRO_SWEEP.forEach((pt, idx) => {
+      const x = rx(pt.Tg), y = ry(pt.stVarRedVsRf);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Active points
+    const rcx = rx(diff.Tg);
+    ctx.fillStyle = "#1F5A92"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(rcx, ry(diff.softVarRedVsRf), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#237263";
+    ctx.beginPath(); ctx.arc(rcx, ry(diff.stVarRedVsRf), 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#B84A2E"; ctx.font = "bold 9px sans-serif";
+    ctx.fillText(zh ? "<1× 方差反超恶化区" : "<1× Worse than RF", rL + 6, rB - 8);
+    ctx.fillStyle = "#1F5A92"; ctx.font = "bold 9.5px monospace";
+    ctx.fillText(`Soft ${diff.softVarRedVsRf.toFixed(2)}×`, rL + 6, rT + 14);
+    ctx.fillStyle = "#237263";
+    ctx.fillText(`ST ${diff.stVarRedVsRf.toFixed(2)}×`, rL + 6, rT + 28);
+
+    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    [0.1, 1.0, 2.0, 3.0].forEach(tv => ctx.fillText(tv.toFixed(1), rx(tv) - 9, H - 17));
+    ctx.fillStyle = "#6E685F"; ctx.font = "9.5px sans-serif";
+    ctx.fillText(zh ? "↑ 压缩倍数越高越稳" : "↑ Higher = More Stable", rL + 36, H - 4);
   }
 
-  function update() {
+  function update(rebuildAudio) {
     const zh = state.lang === "zh";
     const grpo = Lab5.computeGrpoGroup(state.G, state.p, state.sigmaR, state.ceA);
-    const gspo = Lab5.computeGspoStats(state.clipMode, state.G);
-    const diff = Lab5.computeDiffRO(state.Tg);
+    const gspoKey = `${state.clipMode}:${state.G}:${state.seqLen}:${state.jitterProb.toFixed(3)}`;
+    if (!lastGspo || gspoKey !== lastGspoKey) {
+      lastGspo = Lab5.computeGspoStats(state.clipMode, state.G, { seqLen: state.seqLen, jitterProb: state.jitterProb });
+      lastGspoKey = gspoKey;
+    }
+    const gspo = lastGspo;
+    const diffKey = state.Tg.toFixed(2);
+    if (!lastDiff || diffKey !== lastDiffKey) {
+      lastDiff = Lab5.computeDiffRO(state.Tg);
+      lastDiffKey = diffKey;
+    }
+    const diff = lastDiff;
     const werSim = Lab5.simulateWerProsody(state.wPro, state.ceB ? 0.001 : undefined);
     const dup = Lab5.computeDuplexPO(state.fcdrWeight, state.useWindowMask);
 
-    // Sync inputs
+    // Sync controls
     document.querySelectorAll("button[data-g]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.g) === state.G)));
     document.querySelectorAll("button[data-clip]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.clip === state.clipMode)));
+    document.querySelectorAll("button[data-seqlen]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.seqlen) === state.seqLen)));
     document.querySelectorAll("button[data-tg]").forEach(b => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.tg) - state.Tg) < 0.02)));
 
     document.getElementById("pRange").value = state.p.toFixed(2);
     document.getElementById("pVal").textContent = state.p.toFixed(2);
     document.getElementById("sigRange").value = state.sigmaR.toFixed(2);
     document.getElementById("sigVal").textContent = state.sigmaR.toFixed(2);
+    document.getElementById("jitRange").value = String(Math.round(state.jitterProb * 100));
+    document.getElementById("jitVal").textContent = `${Math.round(state.jitterProb * 100)}%`;
     document.getElementById("tgRange").value = state.Tg.toFixed(2);
     document.getElementById("tgVal").textContent = state.Tg.toFixed(2);
     document.getElementById("fcdrRange").value = state.fcdrWeight.toFixed(2);
@@ -1294,186 +1937,308 @@ const Lab5 = (function () {
     document.getElementById("abPolicyBtn").setAttribute("aria-pressed", String(state.audioMode === "policy"));
     document.getElementById("abRefBtn").setAttribute("aria-pressed", String(state.audioMode === "ref"));
 
-    // Metrics
-    const colPct = grpo.isCollapsed ? 100.0 : grpo.pCollapse * 100.0;
-    document.getElementById("outCol").textContent = `${colPct.toFixed(2)}%`;
-    document.getElementById("barCol").style.width = `${Math.min(100, colPct)}%`;
+    document.getElementById("statusBadge").textContent =
+      `w_pro=${state.wPro.toFixed(2)} · G=${state.G} · ${state.clipMode.toUpperCase()}(L=${state.seqLen}) · T_g=${state.Tg.toFixed(2)}`;
 
-    document.getElementById("outAdv").textContent = grpo.advNorm.toFixed(3);
-    document.getElementById("barAdv").style.width = `${Math.min(100, grpo.advNorm * 100)}%`;
-
-    const supFmt = gspo.suppression >= 10000
-      ? `${(gspo.suppression / 1000).toFixed(1)}k×`
-      : `${Math.round(gspo.suppression)}×`;
-    const supDisp = state.clipMode === "gspo" ? supFmt : "1× (Tok)";
-    document.getElementById("outGspo").textContent = supDisp;
-    document.getElementById("barGspo").style.width = state.clipMode === "gspo" ? "96%" : "14%";
-
-    document.getElementById("outDiff").textContent = `${diff.varRatioToReinforce.toFixed(2)}× Var`;
-    document.getElementById("barDiff").style.width = `${Math.min(100, Math.max(8, (1 / (1 + diff.varRatioToReinforce)) * 100))}%`;
-
-    document.getElementById("outFcdr").textContent = `${dup.semanticScore.toFixed(1)}%`;
-    document.getElementById("barFcdr").style.width = `${Math.min(100, (dup.semanticScore / 82) * 100)}%`;
-
-    document.getElementById("outMos").textContent = werSim.finalMos.toFixed(2);
-    document.getElementById("barMos").style.width = `${Math.min(100, ((werSim.finalMos - 2.0) / 3.0) * 100)}%`;
-
-    // Cards
+    // ---- Tab 1 Metrics & Audio (Non-killing!) ----
     const hacking = werSim.finalUd > 0.7;
+    document.getElementById("outMos").textContent = werSim.finalMos.toFixed(2);
+    document.getElementById("subMos").textContent = hacking ? (zh ? "听感崩塌！" : "Prosody crashed!") : (zh ? "自然悦耳" : "Natural melody");
+    document.getElementById("cardMos").className = hacking ? "kpi-card danger" : "kpi-card good";
+    document.getElementById("barMos").style.width = `${Math.min(100, Math.max(6, ((werSim.finalMos - 2.0) / 3.0) * 100))}%`;
+    document.getElementById("outMosBar").textContent = `${werSim.finalMos.toFixed(2)} / 5`;
+
     document.getElementById("valWer").textContent = `${werSim.finalWer.toFixed(2)}%`;
-    document.getElementById("subWer").textContent = hacking ? (zh ? "代理指标极低" : "Low proxy WER") : (zh ? "健康平衡" : "Balanced");
-    document.getElementById("cardWer").className = "cmp-card";
+    document.getElementById("subWer").textContent = hacking ? (zh ? "代理指标虚低" : "Hacked low WER") : (zh ? "健康平衡" : "Balanced");
 
     document.getElementById("valDrawl").textContent = werSim.finalUd.toFixed(2);
     document.getElementById("subDrawl").textContent = hacking ? (zh ? "机器人顿读！" : "Robotic drawl!") : (zh ? "自然抑扬" : "Natural flow");
-    document.getElementById("cardDrawl").className = hacking ? "cmp-card danger" : "cmp-card";
+    document.getElementById("cardDrawl").className = hacking ? "kpi-card danger" : "kpi-card";
+    document.getElementById("badgeWer").textContent = `MOS ${werSim.finalMos.toFixed(2)} · WER ${werSim.finalWer.toFixed(2)}%`;
 
-    document.getElementById("valLeak").textContent = dup.gradLeak.toFixed(4);
-    document.getElementById("subLeak").textContent = dup.useWindowMask
-      ? (zh ? `退让率 ${dup.yieldRate.toFixed(1)}%` : `Yield ${dup.yieldRate.toFixed(1)}%`)
-      : (zh ? "语义梯度污染！" : "Semantic drift!");
-    document.getElementById("cardLeak").className = dup.useWindowMask ? "cmp-card" : "cmp-card danger";
-
-    document.getElementById("statusBadge").textContent =
-      `G=${state.G} · ${state.clipMode.toUpperCase()} · T_g=${state.Tg.toFixed(2)} · w_pro=${state.wPro.toFixed(2)}`;
-
-    // Synthesize Audio (NEVER auto-play!)
-    const synth = Lab5.synthesizeProsodyAudio(werSim, state.audioMode === "ref");
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(encodeWav16Mono(synth.pcm));
-    const player = document.getElementById("player");
-    player.pause();
-    player.src = blobUrl;
-
-    // Diagnostic box
-    const box = document.getElementById("explainBox");
-    if (grpo.isCollapsed) {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `关键反例 A（GRPO 零方差坍塌）：当组内 G=${state.G} 条候选得分完全相同时，σ_R = 0，全部相对优势 Â_j 精确归零（有效梯度 0.000）。这说明对过易（p≥0.95）或过难（p≤0.05）音频题直接跑固定 G 的二元 GRPO 会白白浪费高达 ${(Math.pow(0.95, 8)*100).toFixed(1)}% 以上算力——必须配合难度课程过滤或连续奖励。`
-        : `Counterexample A (GRPO Zero-Variance Collapse): All G=${state.G} group rewards are identical, so σ_R = 0 and every advantage Â_j vanishes identically (effective gradient 0.000). Running binary GRPO on too-easy or too-hard audio prompts wastes massive rollout compute unless curriculum filtering or dense continuous rewards are applied.`;
-    } else if (hacking) {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `关键反例 B（WER reward hacking·点击上方播放器盲听！）：关闭韵律护栏（w_pro=${state.wPro.toFixed(2)}）后，策略通过拉长顿读（u_d=${werSim.finalUd.toFixed(2)}）把代理 WER 压低至 ${werSim.finalWer.toFixed(2)}%，但真实听感 MOS 从峰值 ${werSim.peakMos.toFixed(2)} 暴跌至 ${werSim.finalMos.toFixed(2)}！点击试听“当前策略语音”并对比“自然表现力参考音”，立即可闻死板机械平调。`
-        : `Counterexample B (WER Reward Hacking — press Play above to hear!): With w_pro=${state.wPro.toFixed(2)}, RL exploits robotic hyper-articulation (u_d=${werSim.finalUd.toFixed(2)}) to push proxy WER down to ${werSim.finalWer.toFixed(2)}%, yet true MOS crashes from ${werSim.peakMos.toFixed(2)} to ${werSim.finalMos.toFixed(2)}. Toggle between Current Policy and Natural Reference to hear the flat robotic monotone!`;
-    } else if (diff.Tg <= 0.25) {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `DiffRO 低温方差爆炸警戒（T_g=${diff.Tg.toFixed(2)}）：直通 Gumbel-Softmax 反向雅可比含 1/T_g 因子，方差随 O(1/T_g²) 膨胀至 REINFORCE 基线的 ${diff.varRatioToReinforce.toFixed(2)}×，建议退火锁定在甜蜜区间 T_g ∈ [0.5, 1.0]。`
-        : `DiffRO Low-Temperature Variance Explosion (T_g=${diff.Tg.toFixed(2)}): The 1/T_g Jacobian factor inflates straight-through variance to ${diff.varRatioToReinforce.toFixed(2)}× REINFORCE! Keep T_g annealed inside the [0.5, 1.0] sweet spot.`;
-    } else if (state.clipMode === "token") {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `token 级 GRPO 遭遇稀疏 MoE 路由尖峰：边界专家切换导致单步比率飙升至 ${gspo.maxTokRatio.toFixed(1)}×，${gspo.tokClipPct.toFixed(1)}% token 遭误裁剪。切换“序列级 GSPO”可用长度归一化几何均值将比率标准差压缩约 ${supFmt}！`
-        : `Token-level GRPO hit by Sparse MoE routing spikes: boundary expert flips drive single-token ratios up to ${gspo.maxTokRatio.toFixed(1)}× (${gspo.tokClipPct.toFixed(1)}% clipped). Switch to Sequence-level GSPO to suppress ratio std by ~${supFmt}!`;
-    } else if (!dup.useWindowMask) {
-      box.className = "note-box alert";
-      box.textContent = zh
-        ? `DuplexPO 手术掩码已关闭（退化为全局 RL）：打断退让率升至 ${dup.yieldRate.toFixed(1)}%，但窗口外语义梯度泄漏达 ${dup.gradLeak.toFixed(3)}，导致 OpenBookQA/MMSU 推理分跌至 ${dup.semanticScore.toFixed(1)}%。重新勾选关键窗口掩码 W_i 即可零泄漏保智商。`
-        : `DuplexPO surgical mask disabled (Global RL): yield rate reaches ${dup.yieldRate.toFixed(1)}%, but out-of-window gradient leak (${dup.gradLeak.toFixed(3)}) drags semantic reasoning down to ${dup.semanticScore.toFixed(1)}%. Re-enable W_i masking for zero leakage.`;
+    const exWer = document.getElementById("explainWer");
+    if (hacking) {
+      exWer.className = "note-box alert";
+      exWer.textContent = zh
+        ? `反例 B 激活（WER Reward Hacking）：关闭韵律护栏（w_pro=${state.wPro.toFixed(2)}）后，策略通过拉长机械顿读（u_d=${werSim.finalUd.toFixed(2)}）把代理 WER 刷低到 ${werSim.finalWer.toFixed(2)}%，却让真实听感 MOS 从峰值 ${werSim.peakMos.toFixed(2)} 暴跌至 ${werSim.finalMos.toFixed(2)}！点击左侧播放器对比“当前策略语音”与“自然参考音”，立即可闻 142 Hz 机器人平调。`
+        : `Counterexample B Active (WER Reward Hacking): With w_pro=${state.wPro.toFixed(2)}, RL exploits robotic hyper-articulation (u_d=${werSim.finalUd.toFixed(2)}) to push proxy WER down to ${werSim.finalWer.toFixed(2)}%, yet true MOS crashes from ${werSim.peakMos.toFixed(2)} to ${werSim.finalMos.toFixed(2)}. Toggle Policy vs. Reference audio to hear the 142 Hz monotone!`;
     } else {
-      box.className = "note-box";
-      box.textContent = zh
-        ? `当前为健康音频 RL 平衡区：GRPO 坍塌率仅 ${(grpo.pCollapse*100).toFixed(2)}%，GSPO 将 MoE 路由比率标准差压缩 ${supFmt}，DiffRO 在 T_g=${diff.Tg.toFixed(2)} 下方差仅为 REINFORCE 的 ${diff.varRatioToReinforce.toFixed(2)}×（余弦对齐 ${diff.cosSim.toFixed(3)}），DuplexPO 零泄漏守住 ${dup.semanticScore.toFixed(1)}% 推理分且语音 MOS 达 ${werSim.finalMos.toFixed(2)}。`
-        : `Healthy balanced Audio RL regime: GRPO collapse prob is ${(grpo.pCollapse*100).toFixed(2)}%, GSPO suppresses MoE ratio std by ${supFmt}, DiffRO at T_g=${diff.Tg.toFixed(2)} achieves ${diff.varRatioToReinforce.toFixed(2)}× REINFORCE variance (cos=${diff.cosSim.toFixed(3)}), DuplexPO keeps ${dup.semanticScore.toFixed(1)}% reasoning with zero leakage, and speech MOS reaches ${werSim.finalMos.toFixed(2)}.`;
+      exWer.className = "note-box";
+      exWer.textContent = zh
+        ? `护栏生效中（w_pro=${state.wPro.toFixed(2)}）：在保持 ${werSim.finalWer.toFixed(2)}% 低 WER 的同时，真实听感 MOS 稳居 ${werSim.finalMos.toFixed(2)}，基频 F0 保留丰富抑扬起伏。试着把滑块拖向 0.00 或点“反例 B”制造机器人平调。`
+        : `Prosody Guardrail Active (w_pro=${state.wPro.toFixed(2)}): Keeps WER low (${werSim.finalWer.toFixed(2)}%) while preserving MOS ${werSim.finalMos.toFixed(2)} and expressive F0 pitch movement. Drag toward 0.00 or click Counterexample B to trigger robotic monotone.`;
     }
 
-    document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>GRPO 组相对优势与坍塌律（式 11-14～11-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励下 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对或全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
-         <p>• <b>GSPO 序列级几何均值比率（式 11-17～11-18）</b>：<code>s_j(θ) = exp((1/|y_j|) Σ_t ln(π_θ / π_old))</code>，天然对消 MoE 路由正负跳变毛刺，信任域裁剪需收紧至 <code>ε_GSPO ≈ 3×10⁻⁴～4×10⁻⁴</code>。</p>
-         <p>• <b>DiffRO 直通 Gumbel-Softmax（式 11-19～11-20）</b>：<code>∂L_MTR/∂z_{t,k} = (1/T_g) ỹ_{t,k}(∂L/∂ỹ_{t,k} - Σ_v ỹ_{t,v} ∂L/∂ỹ_{t,v})</code>；低温方差按 <code>O(1/T_g²)</code> 爆炸，高温偏差抬头，最优工作带为 <code>T_g ∈ [0.5, 1.0]</code>。</p>
-         <p>• <b>DuplexPO 动态关键窗口解耦（式 11-21～11-22）</b>：仅在关键窗口 <code>t ∈ W_i</code> 累积 FCDR 策略梯度，窗口外语义 token 梯度严格满足 <code>∂J/∂ln π_θ(y_t) ≡ 0</code>。</p>`
-      : `<p>• <b>GRPO Advantages &amp; Collapse Law (Eqs 11-14–11-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical rewards force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
-         <p>• <b>GSPO Sequence Ratio (Eqs 11-17–11-18)</b>: <code>s_j(θ) = exp((1/|y_j|) Σ_t ln(π_θ / π_old))</code> cancels MoE routing spikes; clip range tightens to <code>ε_GSPO ≈ 3.5×10⁻⁴</code>.</p>
-         <p>• <b>DiffRO Straight-Through Gumbel-Softmax (Eqs 11-19–11-20)</b>: <code>∂L/∂z_k = (1/T_g) ỹ_k(g_k - Σ_v ỹ_v g_v)</code>; variance scales as <code>O(1/T_g²)</code> when cold, bias rises when hot; sweet spot <code>T_g ∈ [0.5, 1.0]</code>.</p>
-         <p>• <b>DuplexPO FCDR Window Masking (Eqs 11-21–11-22)</b>: Accumulates FCDR policy gradients strictly on <code>t ∈ W_i</code>, guaranteeing exact zero gradient leakage onto semantic tokens <code>t ∉ W_i</code>.</p>`;
+    // DuplexPO bonus extension inside Tab 1
+    document.getElementById("outFcdr").textContent = `${dup.semanticScore.toFixed(1)}%`;
+    document.getElementById("subFcdr").textContent = zh ? `打断退让 ${dup.yieldRate.toFixed(1)}%` : `Yield ${dup.yieldRate.toFixed(1)}%`;
+    document.getElementById("cardFcdr").className = dup.useWindowMask ? "kpi-card good" : "kpi-card danger";
+    document.getElementById("valLeak").textContent = dup.gradLeak.toFixed(4);
+    document.getElementById("subLeak").textContent = dup.useWindowMask ? (zh ? "手术零泄漏" : "Zero leak") : (zh ? "语义梯度污染！" : "Semantic drift!");
+    document.getElementById("cardLeak").className = dup.useWindowMask ? "kpi-card" : "kpi-card danger";
+    const exDup = document.getElementById("explainDup");
+    exDup.className = dup.useWindowMask ? "note-box" : "note-box alert";
+    exDup.textContent = dup.useWindowMask
+      ? (zh ? `手术掩码 W_i 已开启：打断退让率达 ${dup.yieldRate.toFixed(1)}%，窗口外梯度泄漏精确为 0.0000，语义推理分稳守 ${dup.semanticScore.toFixed(1)}%。`
+            : `Surgical Mask W_i ON: Yield rate hits ${dup.yieldRate.toFixed(1)}% with exact 0.0000 out-of-window leak, keeping reasoning at ${dup.semanticScore.toFixed(1)}%.`)
+      : (zh ? `手术掩码已关闭（退化为全局 RL）：窗口外语义梯度泄漏 ${dup.gradLeak.toFixed(3)}，把推理分拖跌至 ${dup.semanticScore.toFixed(1)}%（语音税复发）！`
+            : `Surgical Mask OFF (Global RL): Out-of-window leak (${dup.gradLeak.toFixed(3)}) drags semantic reasoning down to ${dup.semanticScore.toFixed(1)}%!`);
 
-    drawGrpoAndGspo(grpo, gspo);
-    drawCollapseAndDuplex(grpo, dup);
+    // Fast (<0.1 ms) F0 contour for live 60fps dragging; synthesize full 2.4s WAV ONLY when rebuildAudio is requested!
+    const f0Trace = Lab5.computeF0Trace(werSim, state.audioMode === "ref");
+    const audioKey = `${state.audioMode}:${state.wPro.toFixed(2)}:${state.ceB ? 1 : 0}`;
+    if (rebuildAudio && audioKey !== lastAudioKey) {
+      lastAudioKey = audioKey;
+      const synth = Lab5.synthesizeProsodyAudio(werSim, state.audioMode === "ref");
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = URL.createObjectURL(encodeWav16Mono(synth.pcm));
+      const player = document.getElementById("player");
+      player.pause();
+      player.src = blobUrl;
+    }
+
+    // ---- Tab 2 Metrics (GRPO) ----
+    const colPct = grpo.isCollapsed ? 100.0 : grpo.pCollapse * 100.0;
+    document.getElementById("outCol").textContent = `${colPct.toFixed(2)}%`;
+    document.getElementById("subCol").textContent = colPct > 35 ? (zh ? "高危坍塌区！" : "Collapse danger!") : (zh ? "低风险区" : "Safe zone");
+    document.getElementById("cardCol").className = colPct > 35 ? "kpi-card danger" : "kpi-card";
+    document.getElementById("barCol").style.width = `${Math.min(100, Math.max(1, colPct))}%`;
+    document.getElementById("outColBar").textContent = `${colPct.toFixed(2)}%`;
+
+    document.getElementById("outAdv").textContent = grpo.advNorm.toFixed(3);
+    document.getElementById("subAdv").textContent = grpo.isCollapsed ? (zh ? "梯度彻底归零！" : "Zero gradient!") : (zh ? "满载有效信号" : "Full gradient");
+    document.getElementById("cardAdv").className = grpo.isCollapsed ? "kpi-card danger" : "kpi-card good";
+
+    const effPct = grpo.isCollapsed ? 0.0 : grpo.uEff * 100.0;
+    document.getElementById("outEff").textContent = `${effPct.toFixed(1)}%`;
+    document.getElementById("subEff").textContent = effPct < 60 ? (zh ? "算力大量浪费" : "Compute wasted") : (zh ? "高效采样" : "Efficient");
+    document.getElementById("badgeGrpo").textContent = `G=${grpo.G} · p=${grpo.p.toFixed(2)} · P_col=${colPct.toFixed(2)}%`;
+
+    const exGrpo = document.getElementById("explainGrpo");
+    if (grpo.isCollapsed) {
+      exGrpo.className = "note-box alert";
+      exGrpo.textContent = zh
+        ? `反例 A 激活（GRPO 零方差坍塌）：组内 G=${grpo.G} 条候选得分完全一致，σ_R = 0，全部相对优势 Â_j 精确归零（有效梯度 0.000）。实际训练必须靠难度课程筛选或 DAPO 动态过滤，跳过 p≈0/1 的全错/全对样本！`
+        : `Counterexample A Active (GRPO Zero-Variance Collapse): All G=${grpo.G} rollouts tie, so σ_R = 0 and every Â_j vanishes identically (grad 0.000). Real systems apply curriculum filtering or DAPO dynamic sampling to skip p≈0/1 batches!`;
+    } else if (colPct > 25) {
+      exGrpo.className = "note-box alert";
+      exGrpo.textContent = zh
+        ? `警戒：当前 G=${grpo.G}、p=${grpo.p.toFixed(2)} 下，仍有 ${colPct.toFixed(1)}% 概率撞上全同分组。增大 G（如从 2→8）或把题目难度调回 p≈0.5 可立刻把坍塌率压到 1% 以下！`
+        : `Warning: At G=${grpo.G}, p=${grpo.p.toFixed(2)}, ${colPct.toFixed(1)}% of batches still collapse into identical-reward ties. Increase G (e.g. 2→8) or filter prompts toward p≈0.5 to drop collapse below 1%!`;
+    } else {
+      exGrpo.className = "note-box";
+      exGrpo.textContent = zh
+        ? `健康学习带：G=${grpo.G}、p=${grpo.p.toFixed(2)} 时坍塌概率仅 ${colPct.toFixed(2)}%，组内清晰分出正优势（绿柱，鼓励）与负优势（红柱，抑制）。试着点“反例 A”或把 p 拖到 0.95/1.00 观察坍塌。`
+        : `Healthy GRPO regime: At G=${grpo.G}, p=${grpo.p.toFixed(2)}, collapse probability is only ${colPct.toFixed(2)}%, cleanly separating positive (green) and negative (red) advantages. Try Counterexample A or drag p to 0.95/1.00.`;
+    }
+
+    // ---- Tab 3 Metrics (GSPO Independent MoE Flips) ----
+    const isGspo = state.clipMode === "gspo";
+    document.getElementById("outGspo").textContent = isGspo ? `${gspo.stdSuppression.toFixed(1)}×` : "1.0× (Tok)";
+    document.getElementById("subGspo").textContent = isGspo
+      ? (zh ? `方差压缩 ${Math.round(gspo.varSuppression)}×` : `Var cut ${Math.round(gspo.varSuppression)}×`)
+      : (zh ? "未序列平均" : "Unaveraged");
+    document.getElementById("cardStdRed").className = isGspo ? "kpi-card good" : "kpi-card danger";
+
+    document.getElementById("outMaxSpike").textContent = isGspo ? `${gspo.maxSeqRatio.toFixed(3)}×` : `${gspo.maxTokRatio.toFixed(1)}×`;
+    document.getElementById("subMaxSpike").textContent = isGspo
+      ? (zh ? `Token 尖峰 ${gspo.maxTokRatio.toFixed(1)}×` : `Token spike ${gspo.maxTokRatio.toFixed(1)}×`)
+      : (zh ? `GSPO 仅 ${gspo.maxSeqRatio.toFixed(3)}×` : `GSPO only ${gspo.maxSeqRatio.toFixed(3)}×`);
+    document.getElementById("cardMaxSpike").className = isGspo ? "kpi-card" : "kpi-card danger";
+
+    const inBandPct = isGspo ? (100.0 - gspo.seqOutOfBandPct) : (100.0 - gspo.tokOutOfBandPct);
+    document.getElementById("outBand").textContent = `${inBandPct.toFixed(1)}%`;
+    document.getElementById("subBand").textContent = isGspo
+      ? (zh ? `Token 越界 ${gspo.tokOutOfBandPct.toFixed(1)}%` : `Token out ${gspo.tokOutOfBandPct.toFixed(1)}%`)
+      : (zh ? `GSPO 越界 ${gspo.seqOutOfBandPct.toFixed(1)}%` : `GSPO out ${gspo.seqOutOfBandPct.toFixed(1)}%`);
+    document.getElementById("cardBand").className = isGspo ? "kpi-card good" : "kpi-card danger";
+
+    document.getElementById("barGspo").style.width = isGspo ? `${Math.min(98, 50 + gspo.stdSuppression * 1.4)}%` : "16%";
+    document.getElementById("outGspoBar").textContent = isGspo ? `σ_s=${gspo.stdSeq.toFixed(3)}` : `σ_r=${gspo.stdTok.toFixed(2)}`;
+    document.getElementById("badgeGspo").textContent = `L=${gspo.seqLen} · p_flip=${Math.round(gspo.jitterProb * 100)}% · Std ${gspo.stdSuppression.toFixed(1)}×`;
+
+    const exGspo = document.getElementById("explainGspo");
+    if (!isGspo) {
+      exGspo.className = "note-box alert";
+      exGspo.textContent = zh
+        ? `Token 级 GRPO 受 MoE 路由尖峰冲击：${Math.round(gspo.jitterProb * 100)}% 独立翻转导致单 token 比率飙升至 ${gspo.maxTokRatio.toFixed(1)}×（${gspo.tokOutOfBandPct.toFixed(1)}% 越出 [0.8,1.2] 安全带，对数密度图右侧出现明显 3.2+ 红色重尾）。切换“序列级 GSPO”即可通过 1/√L 独立平均将标准差压低 ${gspo.stdSuppression.toFixed(1)}×！`
+        : `Token-level GRPO hit by independent MoE routing spikes: ${Math.round(gspo.jitterProb * 100)}% flips drive ratios up to ${gspo.maxTokRatio.toFixed(1)}× (${gspo.tokOutOfBandPct.toFixed(1)}% outside [0.8,1.2], creating the red 3.2+ tail in the log-density plot). Switch to Sequence-level GSPO for ${gspo.stdSuppression.toFixed(1)}× std compression via 1/√L averaging!`;
+    } else {
+      exGspo.className = "note-box";
+      exGspo.textContent = zh
+        ? `GSPO 序列级几何均值稳健滤波：在 L=${gspo.seqLen}、独立翻转 ${Math.round(gspo.jitterProb * 100)}% 下，标准差从 σ_r=${gspo.stdTok.toFixed(3)} 压缩至 σ_s=${gspo.stdSeq.toFixed(4)}（理论 CLT≈${gspo.cltTheoryStd.toFixed(4)}，标准差降 ${gspo.stdSuppression.toFixed(1)}×，方差降 ${Math.round(gspo.varSuppression)}×）。为何裁剪阈值需收紧至 ε≈4e-4？因为 500 个 token 每步仅偏 +0.001，整句似然比已是 e^0.5=1.65×！`
+        : `GSPO Sequence Geometric Mean Active: At L=${gspo.seqLen} with ${Math.round(gspo.jitterProb * 100)}% i.i.d. flips, std drops from σ_r=${gspo.stdTok.toFixed(3)} to σ_s=${gspo.stdSeq.toFixed(4)} (CLT theory ≈${gspo.cltTheoryStd.toFixed(4)}; ${gspo.stdSuppression.toFixed(1)}× std / ${Math.round(gspo.varSuppression)}× var reduction). Why tighten ε to ~4e-4? A +0.001 per-token shift across 500 tokens already shifts whole-sequence likelihood by e^0.5 = 1.65×!`;
+    }
+
+    // ---- Tab 4 Metrics (DiffRO Pure-Soft vs ST) ----
+    const stExploded = diff.stVarRedVsRf < 1.0;
+    const hotBiased = diff.Tg > 1.6;
+    document.getElementById("outDiff").textContent = `${diff.stVarRedVsRf.toFixed(2)}×`;
+    document.getElementById("subStVar").textContent = zh
+      ? `${diff.stVarRatioToReinforce.toFixed(2)}× RF 方差`
+      : `${diff.stVarRatioToReinforce.toFixed(2)}× RF var`;
+    document.getElementById("cardStVar").className = stExploded ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outSoftVar").textContent = `${diff.softVarRedVsRf.toFixed(2)}×`;
+    document.getElementById("subSoftVar").textContent = zh
+      ? `纯软 Var=${diff.softVar.toFixed(3)}`
+      : `Soft Var=${diff.softVar.toFixed(3)}`;
+
+    document.getElementById("outBias").textContent = diff.stBiasL2.toFixed(3);
+    document.getElementById("subBias").textContent = `cos = ${diff.cosSim.toFixed(3)}`;
+    document.getElementById("cardBias").className = hotBiased ? "kpi-card danger" : "kpi-card";
+
+    document.getElementById("barDiff").style.width = `${Math.min(100, Math.max(6, (diff.stVarRedVsRf / (1 + diff.stVarRedVsRf)) * 100))}%`;
+    document.getElementById("outDiffBar").textContent = `ST=${diff.stVar.toFixed(3)}`;
+    document.getElementById("badgeDiffro").textContent = `T_g=${diff.Tg.toFixed(2)} · Soft ${diff.softVarRedVsRf.toFixed(2)}× · ST ${diff.stVarRedVsRf.toFixed(2)}×`;
+
+    const exDiff = document.getElementById("explainDiffro");
+    if (stExploded) {
+      exDiff.className = "note-box alert";
+      exDiff.textContent = zh
+        ? `低温方差爆炸警戒（T_g=${diff.Tg.toFixed(2)}）：反向雅可比 1/T_g 因子让直通 ST 方差飙升至 ${diff.stVar.toFixed(2)}（REINFORCE 的 ${diff.stVarRatioToReinforce.toFixed(2)}×，压缩比跌破 1× 仅 ${diff.stVarRedVsRf.toFixed(2)}×！），即便纯软分支也有 ${diff.softVar.toFixed(2)}。请将 T_g 调回 [0.5, 1.0] 甜蜜带。`
+        : `Low-Temperature Variance Explosion (T_g=${diff.Tg.toFixed(2)}): The 1/T_g Jacobian blows ST variance up to ${diff.stVar.toFixed(2)} (${diff.stVarRatioToReinforce.toFixed(2)}× REINFORCE; reduction drops below 1× to ${diff.stVarRedVsRf.toFixed(2)}×!). Keep T_g annealed inside the [0.5, 1.0] sweet spot.`;
+    } else if (hotBiased) {
+      exDiff.className = "note-box alert";
+      exDiff.textContent = zh
+        ? `高温偏差抬头（T_g=${diff.Tg.toFixed(2)}）：虽然 ST 方差降到了 REINFORCE 的 1/${diff.stVarRedVsRf.toFixed(1)}，但软分布过于平坦，直通 L₂ 偏差已攀升至 ${diff.stBiasL2.toFixed(3)}（余弦降至 ${diff.cosSim.toFixed(3)}），会推歪离散词表更新方向！`
+        : `High-Temperature Bias Drift (T_g=${diff.Tg.toFixed(2)}): Variance drops ${diff.stVarRedVsRf.toFixed(1)}× below REINFORCE, yet the overly flat softmax pushes ST L₂ bias up to ${diff.stBiasL2.toFixed(3)} (cos=${diff.cosSim.toFixed(3)}), distorting discrete token updates!`;
+    } else {
+      exDiff.className = "note-box";
+      exDiff.textContent = zh
+        ? `DiffRO 工程甜蜜带（T_g=${diff.Tg.toFixed(2)}）：在非线性 MTR 嵌入损失下，纯软分支降噪 ${diff.softVarRedVsRf.toFixed(2)}×，而前向喂入离散 one-hot 的直通 ST 降噪 ${diff.stVarRedVsRf.toFixed(2)}×（对应第 11 章 E11-14 与图 57），梯度方向余弦高达 ${diff.cosSim.toFixed(3)}！`
+        : `DiffRO Sweet Spot (T_g=${diff.Tg.toFixed(2)}): Under the nonlinear MTR quadratic embedding loss, Pure-Soft cuts variance ${diff.softVarRedVsRf.toFixed(2)}× while discrete-forward Straight-Through (ST) cuts variance ${diff.stVarRedVsRf.toFixed(2)}× (Ch. 11 E11-14 & Fig. 57) with ${diff.cosSim.toFixed(3)} cosine alignment!`;
+    }
+
+    // Math details drawer
+    document.getElementById("mathBody").innerHTML = zh
+      ? `<p>• <b>Tab 1 · WER–韵律古德哈特剪刀叉（式 11-16）</b>：<code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>；当 <code>w_pro = 0</code> 时，策略拉高机械顿读 <code>u_d</code> 压低 WER 却令真实 MOS 断崖暴跌。</p>
+         <p>• <b>Tab 2 · GRPO 组相对优势与坍塌律（式 11-14～11-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励坍塌率 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对/全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
+         <p>• <b>Tab 3 · GSPO 独立翻转序列级几何均值（式 11-17～11-18，E11-13，图 85/151）</b>：<code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L} = exp((1/L) Σ_t Δln π_{i,t})</code>；在 <code>L=128</code>、独立 <code>10%</code> MoE 路由翻转下按 <code>1/√L</code> 将标准差压低约 <code>~31×</code>，信任域裁剪需收紧至 <code>ε_GSPO ≈ 4×10⁻⁴</code>。</p>
+         <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 11-19～11-20，E11-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (1/T_g) y_soft(I - y_softᵀ)</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
+      : `<p>• <b>Tab 1 · WER–Prosody Goodhart Fork (Eq. 11-16)</b>: <code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>; setting <code>w_pro = 0</code> drives robotic drawl <code>u_d</code> upward, shrinking proxy WER while crashing true listener MOS.</p>
+         <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 11-14–11-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
+         <p>• <b>Tab 3 · GSPO Independent-Flip Sequence Ratio (Eqs. 11-17–11-18, E11-13, Figs. 85/151)</b>: <code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L}</code>; under i.i.d. 10% MoE flips at <code>L=128</code>, CLT <code>1/√L</code> reduces ratio std by <code>~31×</code>; clip range tightens to <code>ε_GSPO ≈ 4×10⁻⁴</code>.</p>
+         <p>• <b>Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 11-19–11-20, E11-14, Fig. 57)</b>: Under nonlinear frozen MTR loss <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>, Pure-Soft uses <code>y_soft</code> forward (~5.2× var reduction at <code>T_g=1.0</code>) while true ST uses discrete <code>y_hard</code> forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment).</p>`;
+
+    drawParetoAndF0(werSim, f0Trace);
+    drawGrpoWall(grpo);
+    drawGspoCanvas(gspo);
     drawDiffRO(diff);
-    drawParetoAndF0(werSim, synth.f0Trace);
   }
 
-  // Event listeners
-  document.querySelectorAll("button[data-g]").forEach(btn => {
-    btn.addEventListener("click", () => { state.G = Number(btn.dataset.g); update(); });
+  // ---- Tab Events (Click + Keyboard Arrows) ----
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => {
+      setActiveTab(id, false);
+      update(false); // Never interrupt audio on tab switch
+    });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      else if (e.key === "ArrowLeft") setActiveTab(TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+      else if (e.key === "Home") setActiveTab(TAB_IDS[0], true);
+      else if (e.key === "End") setActiveTab(TAB_IDS[TAB_IDS.length - 1], true);
+    });
   });
-  document.querySelectorAll("button[data-clip]").forEach(btn => {
-    btn.addEventListener("click", () => { state.clipMode = btn.dataset.clip; update(); });
-  });
-  document.getElementById("pRange").addEventListener("input", e => {
-    state.p = Number(e.target.value);
-    state.ceA = (state.sigmaR <= 1e-9 || state.p <= 1e-9 || state.p >= 1.0 - 1e-9);
-    update();
-  });
-  document.getElementById("sigRange").addEventListener("input", e => {
-    state.sigmaR = Number(e.target.value);
-    state.ceA = state.sigmaR <= 1e-9;
-    update();
-  });
-  document.getElementById("tgRange").addEventListener("input", e => {
-    state.Tg = Number(e.target.value);
-    update();
-  });
-  document.querySelectorAll("button[data-tg]").forEach(btn => {
-    btn.addEventListener("click", () => { state.Tg = Number(btn.dataset.tg); update(); });
-  });
-  document.getElementById("fcdrRange").addEventListener("input", e => {
-    state.fcdrWeight = Number(e.target.value);
-    update();
-  });
-  document.getElementById("maskToggle").addEventListener("change", e => {
-    state.useWindowMask = e.target.checked;
-    update();
-  });
+
+  // ---- Control Events (Strict non-killing audio separation!) ----
   document.getElementById("proRange").addEventListener("input", e => {
     state.wPro = Number(e.target.value);
     state.ceB = state.wPro <= 0.01;
     state.audioMode = "policy";
-    update();
+    update(false); // Live visuals during drag without killing audio
+  });
+  document.getElementById("proRange").addEventListener("change", e => {
+    state.wPro = Number(e.target.value);
+    state.ceB = state.wPro <= 0.01;
+    state.audioMode = "policy";
+    update(true); // Clean WAV rebuild on release
   });
 
-  // One-click Counterexample A: All-Identical Reward Group (GRPO Zero-Variance Collapse)
+  document.getElementById("abPolicyBtn").addEventListener("click", () => {
+    state.audioMode = "policy";
+    update(true);
+  });
+  document.getElementById("abRefBtn").addEventListener("click", () => {
+    state.audioMode = "ref";
+    update(true);
+  });
+
+  document.getElementById("fcdrRange").addEventListener("input", e => {
+    state.fcdrWeight = Number(e.target.value);
+    update(false);
+  });
+  document.getElementById("maskToggle").addEventListener("change", e => {
+    state.useWindowMask = e.target.checked;
+    update(false);
+  });
+
+  document.querySelectorAll("button[data-g]").forEach(btn => {
+    btn.addEventListener("click", () => { state.G = Number(btn.dataset.g); update(false); });
+  });
+  document.getElementById("pRange").addEventListener("input", e => {
+    state.p = Number(e.target.value);
+    state.ceA = (state.sigmaR <= 1e-9 || state.p <= 1e-9 || state.p >= 1.0 - 1e-9);
+    update(false);
+  });
+  document.getElementById("sigRange").addEventListener("input", e => {
+    state.sigmaR = Number(e.target.value);
+    state.ceA = state.sigmaR <= 1e-9;
+    update(false);
+  });
+
+  document.querySelectorAll("button[data-clip]").forEach(btn => {
+    btn.addEventListener("click", () => { state.clipMode = btn.dataset.clip; update(false); });
+  });
+  document.querySelectorAll("button[data-seqlen]").forEach(btn => {
+    btn.addEventListener("click", () => { state.seqLen = Number(btn.dataset.seqlen); update(false); });
+  });
+  document.getElementById("jitRange").addEventListener("input", e => {
+    state.jitterProb = Number(e.target.value) / 100.0;
+    update(false);
+  });
+
+  document.getElementById("tgRange").addEventListener("input", e => {
+    state.Tg = Number(e.target.value);
+    update(false);
+  });
+  document.querySelectorAll("button[data-tg]").forEach(btn => {
+    btn.addEventListener("click", () => { state.Tg = Number(btn.dataset.tg); update(false); });
+  });
+
+  // Counterexamples auto-switch to their exact tab!
+  document.getElementById("ceBBtn").addEventListener("click", () => {
+    state.ceB = !state.ceB;
+    setActiveTab("wer", false);
+    if (state.ceB) {
+      state.wPro = 0.00;
+      state.audioMode = "policy";
+    } else {
+      state.wPro = 0.80;
+    }
+    update(true);
+  });
+
   document.getElementById("ceABtn").addEventListener("click", () => {
     state.ceA = !state.ceA;
+    setActiveTab("grpo", false);
     if (state.ceA) {
-      state.ceB = false;
       state.p = 1.00;
       state.sigmaR = 0.00;
     } else {
       state.p = 0.50;
       state.sigmaR = 0.24;
     }
-    update();
-  });
-
-  // One-click Counterexample B: WER Over-Optimization Reward Hacking (Flat Robotic Prosody)
-  document.getElementById("ceBBtn").addEventListener("click", () => {
-    state.ceB = !state.ceB;
-    if (state.ceB) {
-      state.ceA = false;
-      if (state.sigmaR <= 1e-9) { state.p = 0.50; state.sigmaR = 0.24; }
-      state.wPro = 0.00;
-      state.audioMode = "policy";
-    } else {
-      state.wPro = 0.80;
-    }
-    update();
+    update(false);
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
-    state.G = 8; state.p = 0.50; state.sigmaR = 0.24; state.clipMode = "gspo";
+    state.G = 8; state.p = 0.50; state.sigmaR = 0.24;
+    state.clipMode = "gspo"; state.seqLen = 128; state.jitterProb = 0.10;
     state.Tg = 1.00; state.fcdrWeight = 1.00; state.useWindowMask = true;
     state.wPro = 0.80; state.ceA = false; state.ceB = false; state.audioMode = "policy";
-    update();
-  });
-
-  document.getElementById("abPolicyBtn").addEventListener("click", () => {
-    state.audioMode = "policy"; update();
-  });
-  document.getElementById("abRefBtn").addEventListener("click", () => {
-    state.audioMode = "ref"; update();
+    update(true);
   });
 
   function applyLang() {
@@ -1481,15 +2246,42 @@ const Lab5 = (function () {
     const dict = I18N[state.lang];
     document.documentElement.lang = isEn ? "en" : "zh-CN";
     document.title = dict.pageTitle;
-    const nav = document.getElementById("topNav");
-    if (nav) nav.setAttribute("aria-label", dict.navLabel);
+
+    const ariaMap = [
+      ["topNav", dict.navLabel],
+      ["ceGroup", dict.ceGroupLabel],
+      ["lab5Tablist", dict.tablistLabel],
+      ["player", dict.playerLabel],
+      ["gGroup", dict.gGroupLabel],
+      ["clipGroup", dict.clipGroupLabel],
+      ["seqLenGroup", dict.seqLenGroupLabel],
+      ["tgPresetGroup", dict.tgPresetLabel],
+      ["paretoCanvas", dict.paretoAria],
+      ["grpoCanvas", dict.grpoAria],
+      ["gspoCanvas", dict.gspoAria],
+      ["diffroCanvas", dict.diffroAria]
+    ];
+    ariaMap.forEach(([id, lbl]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("aria-label", lbl);
+    });
+
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
     langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
     document.querySelectorAll("[data-i18n]").forEach(el => {
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
+
+    // Localize Tg preset chips containing text
+    document.querySelectorAll("button[data-tg]").forEach(b => {
+      if (b.dataset.tg === "0.10") b.textContent = dict.tg01;
+      else if (b.dataset.tg === "1.00") b.textContent = dict.tg10;
+      else if (b.dataset.tg === "3.00") b.textContent = dict.tg30;
+    });
+
     const siteBase = isEn ? "../../../site_en/" : "../../../site/";
     document.querySelectorAll("a[data-site-page]").forEach(a => {
       a.setAttribute("href", siteBase + a.dataset.sitePage);
@@ -1504,11 +2296,12 @@ const Lab5 = (function () {
       window.history.replaceState(window.history.state, "", url);
     } catch (_) {}
     applyLang();
-    update();
+    update(false);
   });
 
+  setActiveTab("wer", false);
   applyLang();
-  update();
+  update(true);
 })();
 </script>
 </body>

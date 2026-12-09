@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -324,7 +458,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html" class="active">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -351,16 +485,47 @@ window.MathJax = {
     <div class="content">
       <h1>手册 04 · 流式 Serving、端侧引擎与 Voice Agent 源码剖析（HB-04）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文第 9、10、12 章，涵盖三套源码逐行核验系统（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>）、2026 神经全双工与投机聆听配方、云端 Serving 引擎（<code>vLLM</code>/<code>vLLM-Omni</code>/<code>SGLang-Omni</code>/<code>VoxServe</code>/<code>TRT-LLM</code>）、少步流蒸馏与量化 CLI、全栈端侧运行时（含 <code>whisper.cpp</code>/<code>llama.cpp</code>/<code>faster-whisper</code>/<code>mlx-audio</code>）、WebRTC Voice Agent（<code>LiveKit</code>、<code>Pipecat</code>、<code>Kyutai Unmute</code>）、<strong>Voice MCP</strong>、<strong>Voice/Audio RAG</strong> 与客户端/QA 自动化脚本。</p>
+<p><strong>手册定位</strong>：本手册对应正文第 9、10、12 章，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”</strong>四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库与许可边界与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. 隔离环境约定与推理栈选型地图（<code>[C-隔离环境复现配方]</code>）</h2>
+<h2 id="sec-1">1. 20 行可运行 Hello-World、环境隔离与关键参数红线</h2>
+<p>在深入阅读数万行全双工 C++/Python 源码之前，先用一个 20 行客户端脚本亲手跑通本地音频 Serving 接口，并测出真实端到端延迟。</p>
+<h3 id="sec-1-1">1.1 20 行最小可运行 Hello-World <code>[Tier 1 单卡 GPU]</code></h3>
+<p>先在终端 1 启动本地兼容 OpenAI 协议的音频服务。单卡 GPU 可直接用 <code>vllm serve</code>；若在 <code>[Tier 0 CPU / Apple Silicon]</code> 笔记本上，可改跑 §6 的 <code>mlx_audio.server --port 8090</code> 或 <code>whisper.cpp</code> 服务：</p>
+<pre><code class="language-bash"># 终端 1（Tier 1 单卡 GPU）：启动 FP8 实时语音转写服务（显存 &lt; 10 GiB）
+CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
+  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
+</code></pre>
+<p>随后在终端 2 运行下方 20 行客户端脚本 <code>hello_audio_serving.py</code>，将本仓库自带的 <a href="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav"><code>codes/chapters/ch00/audio/ch00_pcm_16bit.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="codes/chapters/ch00/audio/ch00_pcm_16bit.wav" src="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">请使用上方 WAV 链接下载。</audio> 发送至本地服务并量测首包与总响应耗时：</p>
+<pre><code class="language-python">import pathlib, time
+import requests
+
+AUDIO_PATH = pathlib.Path(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;)
+URL = &quot;http://127.0.0.1:8090/v1/audio/transcriptions&quot;
+
+t0 = time.perf_counter()
+with AUDIO_PATH.open(&quot;rb&quot;) as f:
+    resp = requests.post(
+        URL,
+        files={&quot;file&quot;: (AUDIO_PATH.name, f, &quot;audio/wav&quot;)},
+        data={&quot;model&quot;: &quot;mistralai/Voxtral-Mini-4B-Realtime-2602&quot;, &quot;response_format&quot;: &quot;json&quot;},
+        timeout=30,
+    )
+resp.raise_for_status()
+elapsed_ms = (time.perf_counter() - t0) * 1000.0
+payload = resp.json()
+print(f&quot;[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f} ms | text={payload.get('text', '')!r}&quot;)
+</code></pre>
+<p>预期终端输出格式如下（服务预热后单条 2.0 s 音频的本地局域网响应通常落在 80～250 ms）：</p>
+<pre><code class="language-text">[Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='...'
+</code></pre>
+<h3 id="sec-1-2">1.2 隔离环境约定（<code>[C-隔离环境复现配方]</code>）</h3>
 <p>仓库根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 基础包。复现本手册的 PyTorch/CUDA 云端服务、C++ 端侧编译、Apple Silicon MLX 或 LiveKit/Pipecat/MCP 实时语音智能体时，请按运行时类别拆分独立环境：</p>
 <pre><code class="language-bash"># 环境 A：云端多阶段 Omni Serving（vLLM / vLLM-Omni / SGLang-Omni）
 uv venv ~/venvs/omni-serving-cuda --python 3.11
 source ~/venvs/omni-serving-cuda/bin/activate
-uv pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot; &quot;optimum-quanto&quot;
+uv pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot; &quot;optimum-quanto&quot; &quot;requests&quot;
 
 # 环境 B：实时 WebRTC Voice Agent + MCP（LiveKit / Pipecat + Smart-Turn v3 + MCP SDK）
 uv venv ~/venvs/omni-voice-agent --python 3.11
@@ -369,13 +534,60 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
                &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]&quot; \
                &quot;mcp&quot; &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
 </code></pre>
-<p>全模态推理与 Voice Agent 跨越从单台笔记本到多机 H100 集群的宽广硬件谱系。以下三节先对三套本地开源旗舰源码做逐行剖析，再系统整理云端高并发引擎、移动端/桌面端运行时与生产级实时智能体工程蓝图。</p>
+<h3 id="sec-1-3">1.3 关键参数红线表：为什么设它与设错的故障后果</h3>
+<p>下表提炼 Serving、端侧全双工与实时 Voice Agent 中最容易引发线上故障的 7 条红线参数：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（参数 / 开关 / 为什么要设它）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">参数 / 开关</th>
+<th scope="col" style="text-align: left;">为什么要设它</th>
+<th scope="col" style="text-align: left;">设错会触发什么故障</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>--max-model-len</code>（<code>vLLM</code> / <code>vLLM-Omni</code>）</strong></td>
+<td style="text-align: left;">控制单会话音视频上下文窗口与 KV 缓存显存预分配上限</td>
+<td style="text-align: left;">设得过小会截断多轮历史；设得过大（如默认 32k/128k）会一次性预占全部显存，在单卡上直接 OOM</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>exclude=["layers.10*", "layers.11*", "output_proj"]</code></strong></td>
+<td style="text-align: left;">遵循 <code>T-Mimi</code> 异构量化守则，将声码器末两层与波形输出头锁在 FP32</td>
+<td style="text-align: left;">全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 12 章反例 WAV）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>llama_memory_seq_add(..., -n_discard)</code></strong></td>
+<td style="text-align: left;"><code>llama.cpp-omni</code> 驱逐滑窗旧 KV 后，把存活后缀的 RoPE 位置统一左移</td>
+<td style="text-align: left;">漏调该行会在 KV 位置编码中留下空洞，长通话约 40 秒后位置错位导致模型突然输出乱码</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>VADParams(stop_secs=0.2)</code> 配 <code>Smart-Turn v3</code></strong></td>
+<td style="text-align: left;">在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束</td>
+<td style="text-align: left;">若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>listen_prob_scale</code> / <code>force_listen_count</code></strong></td>
+<td style="text-align: left;">调节 <code>MiniCPM-o 4.5</code> 在 1 Hz 切片首步采样 <code>&lt;\|listen\|&gt;</code> 与 <code>&lt;\|speak\|&gt;</code> 的保守度</td>
+<td style="text-align: left;">设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>audioEl.muted = false</code>（Chromium Bug 687574）</strong></td>
+<td style="text-align: left;">将 WebAudio 输出经 <code>MediaStreamDestination</code> 桥接至隐藏 <code>&lt;audio&gt;</code> 以激活 AEC3 参考</td>
+<td style="text-align: left;">设 <code>muted=true</code> 或直连 <code>audioCtx.destination</code> 会切断回声消除参考支路，触发剧烈啸叫与自打断</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>generation_id</code> 代际围栏（<code>Gander</code>）</strong></td>
+<td style="text-align: left;">每次用户打断改向立即递增任务代际号，拦截旧后台任务的迟到回调</td>
+<td style="text-align: left;">缺失围栏会导致旧工具调用在话题切换后异步返回，向用户播报早已过期的错误结果</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
-<h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>：1 Hz TDM 控制词表与三层服务源码（<code>[A-一手源码核验]</code>）</h2>
+<h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>：1 Hz TDM 控制词表与全双工主循环源码剖析（<code>[A-一手源码核验]</code>）</h2>
 <p>本节逐行核验 OpenBMB 合并上游代码仓 <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a>（Apache-2.0，整合 <code>MiniCPM-o</code> 基础源码）与官方三层演示服务仓 <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>。<code>MiniCPM-o 4.5</code>（9B）整合四大子模块：视觉侧为 27 层 <code>SigLIP2</code>（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 <code>Whisper-medium</code>（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 <code>Qwen3-8B</code>，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。</p>
 <h3 id="sec-2-1">2.1 <code>added_tokens.json</code> 1 Hz TDM 控制 token 全表（<code>[A-一手源码核验]</code>）</h3>
 <p>核验 <code>MiniCPMO45/added_tokens.json</code> 可见，模型并未依赖外置状态机硬编码全双工逻辑，而是直接在 Qwen3 词表尾部扩展了一组精确编号的时分复用（TDM）与副语言控制 token：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（功能分组 / 核验控制 token 与精确 Token ID）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（功能分组 / 核验控制 token 与精确 Token ID）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">功能分组</th>
@@ -396,39 +608,73 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 </tr>
 <tr>
 <td style="text-align: left;"><strong>音频与说话人定界</strong></td>
-<td style="text-align: left;"><code>&lt;|audio_start|&gt;</code> (<code>151697</code>)、<code>&lt;|audio|&gt;</code> (<code>151698</code>)、<code>&lt;|audio_end|&gt;</code> (<code>151699</code>)<br><code>&lt;|spk_bos|&gt;</code> (<code>151700</code>)、<code>&lt;|spk|&gt;</code> (<code>151701</code>)、<code>&lt;|spk_eos|&gt;</code> (<code>151702</code>)</td>
+<td style="text-align: left;"><code>&lt;\|audio_start\|&gt;</code> (<code>151697</code>)、<code>&lt;\|audio\|&gt;</code> (<code>151698</code>)、<code>&lt;\|audio_end\|&gt;</code> (<code>151699</code>)<br><code>&lt;\|spk_bos\|&gt;</code> (<code>151700</code>)、<code>&lt;\|spk\|&gt;</code> (<code>151701</code>)、<code>&lt;\|spk_eos\|&gt;</code> (<code>151702</code>)</td>
 <td style="text-align: left;">标定连续 Whisper 投影特征与参考音色提示的插入位置</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>TTS 支路定界</strong></td>
-<td style="text-align: left;"><code>&lt;|tts_bos|&gt;</code> (<code>151703</code>)、<code>&lt;|tts_eos|&gt;</code> (<code>151704</code>)、<code>&lt;|tts_pad|&gt;</code> (<code>151722</code>)</td>
+<td style="text-align: left;"><code>&lt;\|tts_bos\|&gt;</code> (<code>151703</code>)、<code>&lt;\|tts_eos\|&gt;</code> (<code>151704</code>)、<code>&lt;\|tts_pad\|&gt;</code> (<code>151722</code>)</td>
 <td style="text-align: left;">触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>全双工轮次原语</strong></td>
-<td style="text-align: left;"><code>&lt;|listen|&gt;</code> (<code>151705</code>)、<code>&lt;|speak|&gt;</code> (<code>151706</code>)、<code>&lt;|interrupt|&gt;</code> (<code>151707</code>)<br><code>&lt;|vad_start|&gt;</code> (<code>151708</code>)、<code>&lt;|vad_end|&gt;</code> (<code>151709</code>)</td>
+<td style="text-align: left;"><code>&lt;\|listen\|&gt;</code> (<code>151705</code>)、<code>&lt;\|speak\|&gt;</code> (<code>151706</code>)、<code>&lt;\|interrupt\|&gt;</code> (<code>151707</code>)<br><code>&lt;\|vad_start\|&gt;</code> (<code>151708</code>)、<code>&lt;\|vad_end\|&gt;</code> (<code>151709</code>)</td>
 <td style="text-align: left;">每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>轮次与分块标记</strong></td>
-<td style="text-align: left;"><code>&lt;|turn_bos|&gt;</code> (<code>151716</code>)、<code>&lt;|turn_eos|&gt;</code> (<code>151717</code>)、<code>&lt;|chunk_eos|&gt;</code> (<code>151718</code>)<br><code>&lt;|chunk_bos|&gt;</code> (<code>151719</code>)、<code>&lt;|chunk_tts_bos|&gt;</code> (<code>151720</code>)、<code>&lt;|chunk_tts_eos|&gt;</code> (<code>151721</code>)</td>
+<td style="text-align: left;"><code>&lt;\|turn_bos\|&gt;</code> (<code>151716</code>)、<code>&lt;\|turn_eos\|&gt;</code> (<code>151717</code>)、<code>&lt;\|chunk_eos\|&gt;</code> (<code>151718</code>)<br><code>&lt;\|chunk_bos\|&gt;</code> (<code>151719</code>)、<code>&lt;\|chunk_tts_bos\|&gt;</code> (<code>151720</code>)、<code>&lt;\|chunk_tts_eos\|&gt;</code> (<code>151721</code>)</td>
 <td style="text-align: left;">对齐多块流式文本生成与逐块 TTS 声学合成时钟</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>韵律与音色控制</strong></td>
-<td style="text-align: left;"><code>&lt;|emotion_{start,end}|&gt;</code> (<code>151710</code>/<code>151711</code>)、<code>&lt;|speed_{start,end}|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;|pitch_{start,end}|&gt;</code> (<code>151714</code>/<code>151715</code>)、<code>&lt;|timbre_7|&gt;</code>～<code>&lt;|timbre_31|&gt;</code> (<code>151723</code>～<code>151747</code>)</td>
+<td style="text-align: left;"><code>&lt;\|emotion_{start,end}\|&gt;</code> (<code>151710</code>/<code>151711</code>)、<code>&lt;\|speed_{start,end}\|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;\|pitch_{start,end}\|&gt;</code> (<code>151714</code>/<code>151715</code>)、<code>&lt;\|timbre_7\|&gt;</code>～<code>&lt;\|timbre_31\|&gt;</code> (<code>151723</code>～<code>151747</code>)</td>
 <td style="text-align: left;">控制情感、语速、基频轮廓与离散音色锚点</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 流式音频编码、1 秒全双工循环与热切换机理（<code>[A-一手源码核验]</code>）</h3>
-<p>逐行审读 <code>MiniCPMO45/modeling_minicpmo.py</code>（4,944 行）、<code>modeling_minicpmo_unified.py</code> 与 <code>utils.py</code>（2,222 行），核心流式机制分为四环：</p>
-<ol>
-<li><strong>流式 Whisper KV 缓存与重叠裁切（<code>modeling_minicpmo.py</code> L533–L649）</strong>：音频编码器 <code>self.apm</code> 维护持久化 <code>audio_past_key_values</code>（当累计长度逼近 <code>apm.embed_positions.weight.shape[0]</code> 时自动重置），按 <code>conv2</code> 步幅 2 换算并裁除前后缀卷积重叠帧（<code>prefix_extra_frames</code> / <code>suffix_extra_frames</code>），随后经 <code>MultiModalProjector</code> 与步幅 5 的一维平均池化 <code>nn.AvgPool1d(5, stride=5)</code> 压至低帧率表征。</li>
-<li><strong>1 Hz TDM 轮次调度与声学合成（<code>modeling_minicpmo.py</code> L3014–L3268）</strong>：每个 1 秒分片依次执行 <code>duplex_prefill</code> 与 <code>duplex_generate</code>。解码端首先在 <code>&lt;|listen|&gt;</code> 与 <code>&lt;|speak|&gt;</code> 间采样，支持通过 <code>listen_prob_scale</code>、<code>listen_top_k</code> 与 <code>force_listen_count</code> 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 <code>max_new_speak_tokens_per_chunk=20</code> 个文本 token，随即追加 <code>&lt;/unit&gt;</code> 并调用 <code>enforce_window</code> 与 <code>_realign_rotary_suffix</code>（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。</li>
-<li><strong>隐态直传 TTS 与防乱码清洗（<code>utils.py</code>）</strong>：发声单元的 LLM 顶层隐态经 <code>_convert_results_to_tts_input</code> 送入 20 层 TTS 语言模型，每块稳定生成 <code>25 + 1 = 26</code> 个语音 token，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。<code>ChunkPrefillChunkGenerate</code> 内置 <code>forbidden_tokens</code> 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 <code>_validate_sampling_probs</code> 拦截多分类采样中的 <code>NaN</code> 或负概率异常。</li>
-<li><strong>单卡四模式热切换与投机快照（<code>modeling_minicpmo_unified.py</code>）</strong>：统一入口 <code>MiniCPMO</code> 组合 <code>DuplexCapability</code>，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 <code>0.5 s/unit</code>）上实现单工对话、半双工、全模态全双工与纯音频全双工的 <strong>&lt; 0.1 ms 热切换</strong>。<code>HalfDuplexView</code> 额外通过 <code>save_speculative_snapshot</code>（L1623）与 <code>restore_speculative_snapshot</code>（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。</li>
-</ol>
+<h3 id="sec-2-2">2.2 流式音频编码、1 秒全双工循环与热切换源码解剖（<code>[A-一手源码核验]</code>）</h3>
+<p>逐行审读 <code>MiniCPMO45/modeling_minicpmo.py</code>（4,944 行）、<code>modeling_minicpmo_unified.py</code> 与 <code>utils.py</code>（2,222 行），先通过一秒时间轴走查图看清单个 1 Hz 全双工单元的运转节奏：</p>
+<pre><code class="language-text">t = k 秒单元 (&lt;unit&gt; ... &lt;/unit&gt;):
+  [1s 麦克风音频 + 1 帧视频] ─► Whisper KV 编码 + AvgPool1d(5) ─► duplex_prefill()
+        └─► 首步决策 logits 缩放 (listen_prob_scale) ─► 采样 &lt;|listen|&gt; 或 &lt;|speak|&gt;
+              ├─ 若为 &lt;|listen|&gt; : 直接追加 &lt;/unit&gt;，静默等待下一秒切片
+              └─ 若为 &lt;|speak|&gt;  : 最多生成 20 个文本 token (屏蔽 Markdown forbidden_tokens)
+                                   ─► 隐态直传 20L TTS LM (25+1=26 语音码) ─► Token2Wav 24 kHz 波形
+                                   ─► 追加 &lt;/unit&gt; ─► enforce_window() + _realign_rotary_suffix()
+</code></pre>
+<p>下面 25 行精简控制流还原了 <code>modeling_minicpmo.py</code>（L533–L649、L1477、L3014–L3268）与 <code>modeling_minicpmo_unified.py</code>（L1623、L1725）的真实执行骨架：</p>
+<pre><code class="language-python"># 源码解剖：MiniCPMO45/modeling_minicpmo.py (L533-L649, L1477, L3014-L3268) &amp; utils.py
+def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
+    # 1) 流式 Whisper 编码：维护持久化 audio_past_key_values，裁除前后缀卷积重叠帧
+    #    随后经 MultiModalProjector + nn.AvgPool1d(5, stride=5) 压至低帧率表征
+    audio_emb = model.encode_streaming_audio(audio_1s, trim_overlap=True)
+    vis_emb = model.encode_video_frame(video_frame) if video_frame is not None else None
+
+    # 2) duplex_prefill：注入 &lt;unit&gt; + 音视频嵌入，推进主干 Qwen3-8B KV 缓存
+    logits, kv_cache = model.duplex_prefill(audio_emb, vis_emb, kv_cache)
+
+    # 3) 控制首步采样：用 listen_prob_scale 与 force_listen_count 控制抢话保守度
+    action = model.sample_duplex_action(
+        logits, listen_prob_scale=cfg.listen_prob_scale, force_listen=cfg.force_listen_count
+    )
+    if action == &quot;&lt;|listen|&gt;&quot;:
+        kv_cache = model.append_unit_end(kv_cache)       # 保持静默，不触发 TTS 支路
+        return None, kv_cache
+
+    # 4) duplex_generate：最多生成 20 个发声文本 token，并用 forbidden_tokens 封禁 Markdown 符号
+    #    _validate_sampling_probs 同步拦截 NaN/负概率；隐态直传 20L TTS LM 产出 26 语音码
+    text_toks, hidden_states, kv_cache = model.duplex_generate(
+        kv_cache, max_new_speak_tokens_per_chunk=20, forbidden_tokens=cfg.forbidden_tokens
+    )
+    wav_24k = model.token2wav_stream(model.tts_lm_from_hidden(hidden_states))  # 25+1 语音码 -&gt; 24 kHz
+
+    # 5) 滑窗 KV 裁剪 + RoPE 后缀重对齐，防止多轮通话上下文溢出
+    kv_cache = model.enforce_window(kv_cache)
+    kv_cache = model._realign_rotary_suffix(kv_cache)    # L1477：重对齐旋转位置编码
+    return wav_24k, kv_cache
+</code></pre>
+<p>在单卡部署形态上，<code>modeling_minicpmo_unified.py</code> 中的统一入口 <code>MiniCPMO</code> 组合 <code>DuplexCapability</code>，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 <code>0.5 s/unit</code>）上支持单工对话、半双工、全模态全双工与纯音频全双工的 <strong>&lt; 0.1 ms 热切换</strong>。<code>HalfDuplexView</code> 另通过 <code>save_speculative_snapshot</code>（L1623）与 <code>restore_speculative_snapshot</code>（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。</p>
 <h3 id="sec-2-3">2.3 Gateway / Worker / Backend 三层生产服务拓扑（<code>[A-一手源码核验]</code>）</h3>
 <p><a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a> 将高并发会话路由与重型 GPU 计算彻底分层：</p>
 <pre><code class="language-text">[Browser WebRTC/WS] ──► [gateway.py (1,574L, 无状态 FastAPI/WSS 路由)]
@@ -446,7 +692,7 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <p>本地 <code>llama.cpp-omni/tools/omni/</code> 将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。</p>
 <h3 id="sec-3-1">3.1 五路 GGUF 权重切分与纯 C++ Token2Wav 管线（<code>[A-一手源码核验]</code>）</h3>
 <p>核验 <code>tools/omni/convert/run_convert.sh</code>，模型转换脚本先通过 <code>surgery.py</code> 把原始 Hugging Face 权重拆解为 <code>vpm/</code>、<code>apm/</code>、<code>llm/</code>、<code>tts/</code> 四组子目录，随后生成 5 个独立 GGUF 文件，使不同子网络可以独立选择量化精度或卸载至不同硬件加速器：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（GGUF 编号与模块 / 转换脚本与核心源码）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（GGUF 编号与模块 / 转换脚本与核心源码）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">GGUF 编号与模块</th>
@@ -494,18 +740,37 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-3-2">3.2 三线程异步流式队列、高/低水位滑窗 KV 与 RoPE 平移（<code>[A-一手源码核验]</code>）</h3>
+<h3 id="sec-3-2">3.2 三线程异步队列、双水位滑窗 KV 与 RoPE 平移源码解剖（<code>[A-一手源码核验]</code>）</h3>
 <p>为避免声码器合成或视觉编码阻塞主干语言模型推理，<code>tools/omni/omni.h</code>（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：</p>
 <ul>
 <li><strong><code>llm_thread</code>（<code>LLMThreadInfo</code>）</strong>：消费由音视频编码器产出的 <code>omni_embeds*</code> 队列（含二维 <code>vision_embed</code> 与 <code>audio_embed</code>），在 <code>llama_mtx</code> 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 <code>text_queue</code>（配 <code>std::mutex text_mtx</code> 与条件变量），并通过原子标志 <code>break_event</code>、<code>ended_with_listen</code> 与 <code>llm_generation_done</code> 响应即时打断。</li>
-<li><strong><code>tts_thread</code>（<code>TTSThreadInfo</code>）</strong>：异步接收 LLM 隐态，经 <code>projector.gguf</code> 投射后自回归生成语音码本，同时维护 <code>tts_all_generated_tokens</code> 做 RAS 重复抑制，并按每满 <strong>25 个 token</strong>向声码器队列刷新一块 <code>tts_token_buffer</code>。</li>
+<li><strong><code>tts_thread</code>（<code>TTSThreadInfo</code>）</strong>：异步接收 LLM 隐态，经 <code>projector.gguf</code> 投射后自回归生成语音码本，同时维护 <code>tts_all_generated_tokens</code> 做 RAS 重复抑制，并按每满 <strong>25 个 token</strong> 向声码器队列刷新一块 <code>tts_token_buffer</code>。</li>
 <li><strong><code>t2w_thread</code>（<code>T2WThreadInfo</code>）</strong>：逐块取出携带 <code>is_chunk_end</code>、<code>is_final</code> 与 <code>round_idx</code> 标记的 <code>T2WOut*</code> 数据包，调用因果流匹配与 HiFT 声码器渲染 24 kHz 音频流。</li>
 </ul>
-<p>在长时连续通话下，<code>omni.cpp</code> 实现了两套精确的 <strong>KV 滑窗淘汰与 RoPE 位置平移</strong>机制，防止上下文溢出或位置编码断裂：</p>
-<ol>
-<li><strong>按轮次滑窗（<code>kv_cache_slide_window</code>，<code>omni.cpp</code> L805–L818）</strong>：调用 <code>llama_memory_seq_rm(mem, 0, n_keep, delete_end_pos)</code> 精准删除系统提示之后的旧历史区间 <code>[n_keep, delete_end_pos)</code>，随即执行 <strong><code>llama_memory_seq_add(mem, 0, delete_end_pos, n_past, -n_discard)</code></strong> 将存活后缀的 RoPE 位置统一左移 <code>-n_discard</code>，并同步更新 <code>n_past -= n_discard</code>。</li>
-<li><strong>全双工单元粒度迟滞滑窗（<code>omni.cpp</code> L3222–L3385）</strong>：由 <code>SlidingWindowConfig</code>、<code>UnitEntry</code> 与 <code>sliding_window_enforce</code> 共同实现，采用 <strong>高水位 4,000 token / 低水位 3,500 token</strong> 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 <code>system_preserve_length</code> 长度的系统提示，按最早非系统 <code>UnitEntry</code> 整块调用 <code>llama_memory_seq_rm(mem, 0, preserve, preserve + length)</code> 驱逐，累加 <code>position_offset += length</code> 校正后续 RoPE 位置，并在驱逐后运行一致性核验。</li>
-</ol>
+<p>在长时连续通话下，<code>omni.cpp</code> 通过<strong>高水位 4,000 token / 低水位 3,500 token 双阈值迟滞滑窗</strong>（避免每新增 1 个单元就频繁搬移内存）与 <strong>RoPE 位置左移</strong>防止上下文溢出。先看驱逐前后的 KV 槽位变化图：</p>
+<pre><code class="language-text">驱逐前 (总长突破高水位 4000 token):
+  [0 .. n_keep-1: 系统提示(永不删)] [n_keep .. del_end-1: 最旧历史 500 tok] [del_end .. 4000: 近期上下文]
+                                    └───────── llama_memory_seq_rm() 删空 ─────────┘
+                                                                             └── 若不左移，位置出现 500 槽空洞！
+驱逐后 (压回低水位 3500 token):
+  [0 .. n_keep-1: 系统提示] [n_keep .. 3500: 近期上下文，经 llama_memory_seq_add(-500) 连续左移]
+</code></pre>
+<p>下面精简对照 <code>omni.cpp</code> 中 L805–L818 按轮次滑窗与 L3222–L3385 全双工迟滞滑窗 <code>sliding_window_enforce</code> 的核心 C++ 逻辑：</p>
+<pre><code class="language-cpp">// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp (L805-L818 &amp; L3222-L3385)
+void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &amp;n_past, int n_discard) {
+    const int delete_end_pos = n_keep + n_discard;
+
+    // 1) 精准删除系统提示之后的旧历史区间 [n_keep, delete_end_pos)
+    llama_memory_seq_rm(mem, /*seq_id=*/0, n_keep, delete_end_pos);
+
+    // 2) 关键步骤：将存活后缀 [delete_end_pos, n_past) 的 RoPE 位置统一左移 -n_discard！
+    //    若漏掉此调用，后续注意力查询与旧键的相对距离会出现断裂，通话约 40 秒后突然胡言乱语
+    llama_memory_seq_add(mem, /*seq_id=*/0, delete_end_pos, n_past, -n_discard);
+
+    // 3) 同步回退逻辑光标（全双工迟滞模式中按最早非系统 UnitEntry 整块驱逐并累加 position_offset）
+    n_past -= n_discard;
+}
+</code></pre>
 <h3 id="sec-3-3">3.3 CoreML / ANE 视觉卸载与本地编译配方（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>核验 <code>tools/omni/CMakeLists.txt</code> 与 <code>tools/omni/coreml/omni_coreml.mm</code>，在 macOS 编译时传入 <code>-DENABLE_COREML=ON</code> 会自动链接 <code>Foundation</code>、<code>CoreML</code> 与 <code>Accelerate</code>（启用 <code>-fobjc-arc</code>），将 FP16 视觉模型 <code>.mlmodelc</code>（<code>coreml_minicpmo45_vit_all_f16</code>）直接卸载至 Apple Neural Engine 执行。</p>
 <p>该 CoreML 模块接收 <code>pixel_values [1, 3, 14, 14336]</code>、<code>position_ids [1, 1024]</code> 与 <code>pos_embed_2d [1024, 1, 4096]</code>，输出 <code>[1, 64, 4096]</code> 视觉特征；启动期由 <code>omni_warmup_ane</code> 预热 NPU，避免与运行在 Metal GPU 上的 LLM/TTS 争抢计算管线。</p>
@@ -534,9 +799,40 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <li><strong>两阶段解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code> 与 <code>s3_target.py</code>）</strong>：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 <strong>1.5× 交叉熵加权</strong>，每秒输出 <strong>8 个文本 token</strong>；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 <strong>50 个 S3 语音 token/秒</strong>（严格 <strong>8:50 对齐</strong>），再由因果流匹配 Token2Wav 合成。生产推荐 <strong>3 卡隔离部署</strong>——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR——确保视觉听觉感知永不被语音合成阻塞。</li>
 <li><strong>无外置记忆模型的任务板上下文（<code>context_slate</code>）</strong>：小脑保留最多 <strong>128 个历史单元</strong>与 <strong>1,500 个前序上下文 token</strong>（训练过滤上限 16,384 token 且不截断），默认运行在 <code>context_slate</code> 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。</li>
 </ul>
-<h3 id="sec-4-2">4.2 三原语前脑契约、<code>TaskLedger</code> 代际围栏与 Stdio MCP 工具（<code>[A-一手源码核验]</code>）</h3>
-<p><code>gander_runtime/gander_runtime/</code> 共 26 个 Python 模块，将复杂的后台长任务异步调度浓缩为极其稳健的工程契约：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（源码模块 / 核验规模与核心类/函数）"><table>
+<h3 id="sec-4-2">4.2 三原语前脑契约、<code>TaskLedger</code> 代际围栏源码解剖与 Stdio MCP（<code>[A-一手源码核验]</code>）</h3>
+<p><code>gander_runtime/gander_runtime/</code> 中最核心的并发安全原语是 <strong><code>supervision.py</code> 的执行代际围栏（Execution-Generation Fencing）</strong>。下面 24 行精简解剖展示了它如何根除“双工竞态脏播报”：</p>
+<pre><code class="language-python"># 源码解剖：gander_runtime/supervision.py (TaskLedger Execution-Generation Fencing)
+from dataclasses import dataclass
+
+
+@dataclass
+class ActiveTask:
+    task_id: str
+    generation: int = 1
+    status: str = &quot;running&quot;
+
+
+class TaskLedgerAnatomy:
+    def __init__(self) -&gt; None:
+        self.tasks: dict[str, ActiveTask] = {}
+
+    def task_start(self, task_id: str) -&gt; int:
+        self.tasks[task_id] = ActiveTask(task_id=task_id, generation=1)
+        return 1  # 签发第 1 代执行令牌并异步派发后台大脑
+
+    def task_send_main_redirect(self, task_id: str) -&gt; int:
+        # 用户中途打断改向：立即递增代际号，旧代际尚未返回的异步结果自此自动失效
+        self.tasks[task_id].generation += 1
+        return self.tasks[task_id].generation
+
+    def try_deliver_worker_event(self, task_id: str, event_gen: int, spoken_text: str) -&gt; str | None:
+        # 投递前核验代际围栏：迟到的旧代际事件被静默丢弃，绝不污染当前口语播报
+        if event_gen != self.tasks[task_id].generation:
+            return None  # STALE_EVENT_DROPPED
+        return spoken_text
+</code></pre>
+<p>26 个 Python 模块的职责分工汇总如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（源码模块 / 核验规模与核心类/函数）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">源码模块</th>
@@ -553,7 +849,7 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <tr>
 <td style="text-align: left;"><code>supervision.py</code><br><code>gateway.py</code></td>
 <td style="text-align: left;"><code>TaskLedger</code>（2,117 行）<br>运行时网关（4,932 行）<br><code>InteractionBroker</code></td>
-<td style="text-align: left;">将对象严格分层为 <code>Projects / Tasks / Runs / Worker Events / Deliveries</code>。核心机制为<strong>执行代际围栏（Execution-Generation Fencing）</strong>：当用户在后台任务运行途中打断改向时，账本立即递增代际号，自动拦截并丢弃旧代际迟到的异步回调结果，彻底根除“双工竞态脏播报”</td>
+<td style="text-align: left;">将对象严格分层为 <code>Projects / Tasks / Runs / Worker Events / Deliveries</code>。通过执行代际围栏拦截用户打断改向后迟到的旧代际异步回调，根除双工竞态脏播报</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>coordination.py</code><br><code>codex_coordinator.py</code></td>
@@ -582,7 +878,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </code></pre>
 <h3 id="sec-4-3">4.3 2026 神经全双工、投机聆听与神经声学前端配方（<code>[B-官方文档与论文]</code>）</h3>
 <p>除 1 Hz 分片架构外，2025–2026 神经全双工与声学前端在视觉耦合、非阻塞动作通道、播放锚定与零训练加速四个维度实现关键突破（理论公式见正文第 9 章与第 12 章）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（机制 / 模型与出处 / 开源仓库 / 许可边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（机制 / 模型与出处 / 开源仓库 / 许可边界）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">机制 / 模型与出处</th>
@@ -637,7 +933,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <h2 id="sec-5">5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
 <p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 12 章 <code>§12.1–12.4</code> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
 <h3 id="sec-5-1">5.1 五大云端 Serving 引擎架构对照与启动配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（引擎与官方仓库 / 核心架构与多模态机制）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（引擎与官方仓库 / 核心架构与多模态机制）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">引擎与官方仓库</th>
@@ -679,13 +975,13 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-bash"># 配方 1：核心 vLLM 直接服务 FP8 量化音频理解/实时转写模型
+<pre><code class="language-bash"># 配方 1：核心 vLLM 直接服务 FP8 量化音频理解/实时转写模型（显式限幅 max-model-len 防 KV OOM）
 CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
-  --quantization fp8 --port 8090 --tokenizer-mode mistral
+  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
 
 # 配方 2：vLLM-Omni 双卡解耦部署 Qwen3-Omni-30B-A3B（Stage 0 Thinker + Stage 1 Talker）
 CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --port 8091 --stage-id 0 \
+  --omni --port 8091 --stage-id 0 --max-model-len 8192 \
   --omni-master-address 127.0.0.1 --omni-master-port 26000 &amp;
 
 CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
@@ -702,20 +998,110 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 <pre><code class="language-bash"># CLI 1：GGUF 异构量化（LLM 压至 Q4_K_M，听觉前端保留 Q8_0 / FP16）
 ./build/bin/llama-quantize minicpmo45-llm-f16.gguf minicpmo45-llm-q4_k_m.gguf Q4_K_M
 ./build/bin/llama-quantize minicpmo45-apm-f16.gguf minicpmo45-apm-q8_0.gguf Q8_0
+</code></pre>
+<p>将下方 CLI 2 保存为 <code>quantize_codec_decoder.py</code>，并在隔离环境 <code>omni-serving-cuda</code> 中执行 <code>python3 quantize_codec_decoder.py</code>。脚本用 <code>optimum-quanto</code> 对 12 层编解码器前 10 层执行动态 INT8 权重量化，保护末两层与波形输出头为 FP32，并打印逐层位宽与显存压缩比：</p>
+<pre><code class="language-python">&quot;&quot;&quot;CLI 2: Heterogeneous INT8 quantization of a 12-layer codec decoder via Optimum-Quanto.
 
-# CLI 2：Optimum-Quanto 对编码器/解码器执行动态 INT8，同时排除声码器末层与线性头
-python3 -c '
+Quantizes early blocks (layers.0..9) to INT8 weights while keeping the final two
+decoder blocks (layers.10, layers.11) and waveform projection head in FP32
+(T-Mimi rule, arXiv:2601.20094). Run inside the isolated `omni-serving-cuda` venv.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
 from optimum.quanto import freeze, qint8, quantize
-# quantize(codec_decoder, weights=qint8, activations=None, exclude=[&quot;layers.10*&quot;, &quot;layers.11*&quot;, &quot;output_proj&quot;])
-# freeze(codec_decoder)
-print(&quot;Keep final decoder blocks and waveform head in FP32.&quot;)
-'
+
+
+class CodecDecoder(nn.Module):
+    &quot;&quot;&quot;Minimal 12-layer causal codec decoder matching T-Mimi's 12.5 Hz -&gt; 24 kHz head.&quot;&quot;&quot;
+
+    def __init__(self, hidden_dim: int = 256, n_layers: int = 12, hop_samples: int = 1920) -&gt; None:
+        super().__init__()
+        self.layers = nn.ModuleList(
+            [
+                nn.Sequential(
+                    nn.Linear(hidden_dim, hidden_dim),
+                    nn.SiLU(),
+                    nn.Linear(hidden_dim, hidden_dim),
+                )
+                for _ in range(n_layers)
+            ]
+        )
+        self.output_proj = nn.Linear(hidden_dim, hop_samples)
+
+    def forward(self, latents: torch.Tensor) -&gt; torch.Tensor:
+        hidden = latents
+        for block in self.layers:
+            hidden = hidden + block(hidden)
+        return self.output_proj(hidden)
+
+
+def weight_nbytes(tensor: torch.Tensor) -&gt; int:
+    &quot;&quot;&quot;Return packed storage bytes for both plain FP32 tensors and frozen QTensor weights.&quot;&quot;&quot;
+    if hasattr(tensor, &quot;_data&quot;) and hasattr(tensor, &quot;_scale&quot;):
+        data_bytes = int(tensor._data.numel() * tensor._data.element_size())
+        scale_bytes = int(tensor._scale.numel() * tensor._scale.element_size())
+        return data_bytes + scale_bytes
+    return int(tensor.numel() * tensor.element_size())
+
+
+def summarize_linear_layers(model: nn.Module) -&gt; tuple[int, list[tuple[str, str, int]]]:
+    total_bytes = 0
+    rows: list[tuple[str, str, int]] = []
+    for name, module in model.named_modules():
+        if isinstance(module, nn.Linear):
+            weight = module.weight
+            nbytes = weight_nbytes(weight)
+            total_bytes += nbytes
+            if hasattr(weight, &quot;_data&quot;):
+                dtype_label = f&quot;qint8 ({weight._data.dtype})&quot;
+            else:
+                dtype_label = str(weight.dtype).replace(&quot;torch.&quot;, &quot;&quot;)
+            rows.append((name, dtype_label, nbytes))
+    return total_bytes, rows
+
+
+def main() -&gt; None:
+    torch.manual_seed(12)
+    codec_decoder = CodecDecoder(hidden_dim=256, n_layers=12, hop_samples=1920).eval()
+    fp32_bytes, _ = summarize_linear_layers(codec_decoder)
+
+    # Quantize layers.0..9 weights to INT8 while protecting the last two blocks and head.
+    exclude_patterns = [&quot;layers.10*&quot;, &quot;layers.11*&quot;, &quot;output_proj&quot;]
+    quantize(codec_decoder, weights=qint8, activations=None, exclude=exclude_patterns)
+    freeze(codec_decoder)
+
+    quant_bytes, rows = summarize_linear_layers(codec_decoder)
+    sample_latents = torch.randn(1, 25, 256)  # 2.0 s @ 12.5 Hz
+    with torch.no_grad():
+        waveform_frames = codec_decoder(sample_latents)
+
+    assert waveform_frames.shape == (1, 25, 1920)
+    assert torch.isfinite(waveform_frames).all()
+
+    # Verify T-Mimi precision boundary: early layers quantized, tail layers + head in FP32.
+    dtype_by_layer = {name: label for name, label, _ in rows}
+    assert dtype_by_layer[&quot;layers.0.0&quot;].startswith(&quot;qint8&quot;)
+    assert dtype_by_layer[&quot;layers.10.0&quot;] == &quot;float32&quot;
+    assert dtype_by_layer[&quot;layers.11.0&quot;] == &quot;float32&quot;
+    assert dtype_by_layer[&quot;output_proj&quot;] == &quot;float32&quot;
+
+    ratio = fp32_bytes / max(1, quant_bytes)
+    print(f&quot;FP32 weights: {fp32_bytes / 1e6:.2f} MB -&gt; Mixed INT8/FP32: {quant_bytes / 1e6:.2f} MB ({ratio:.2f}x)&quot;)
+    for name, dtype_label, nbytes in (rows[0], rows[-3], rows[-2], rows[-1]):
+        print(f&quot;  {name:&lt;14s} | {dtype_label:&lt;22s} | {nbytes / 1e3:7.1f} KB&quot;)
+    print(f&quot;Forward smoke output: shape={tuple(waveform_frames.shape)}, finite=True&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
 </code></pre>
 <p><strong>少步流蒸馏方法索引（对应第 12 章 <code>§12.4.1</code>）</strong>：将 10～32 步 CFM/扩散声码器或 TTS 压缩至 1～4 步推理时，重点参照三条路线——<strong><code>Consistency Flow Matching</code></strong>（<code>arXiv:2407.02398</code>，沿直路径强制速度自洽）、<strong><code>Align Your Flow</code></strong>（<code>arXiv:2506.14603</code>，NVIDIA 连续时间流映射蒸馏）以及 <strong><code>DMD2</code></strong>（<code>arXiv:2405.14867</code>，改进分布匹配蒸馏），后者直接驱动 <code>DMOSpeech 1/2</code>（<code>2410.11097</code> / <code>2507.14988</code>）。</p>
 <hr />
-<h2 id="sec-6">6. 端侧与移动端全模态/语音运行时速查（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，覆盖 C++ 通用原生核、Apple Silicon、移动端 NPU 与浏览器 WebGPU 四类环境：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（端侧运行时与仓库 / 底层后端与量化特性）"><table>
+<h2 id="sec-6">6. 后置参考字典：端侧与移动端全模态/语音运行时速查（核验日期：2026-12-08）</h2>
+<p>当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，覆盖 C++ 通用原生核、Apple Silicon、移动端 NPU 与浏览器 WebGPU 四类环境（按目标硬件查表即可）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（端侧运行时与仓库 / 底层后端与量化特性）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">端侧运行时与仓库</th>
@@ -836,6 +1222,7 @@ if __name__ == &quot;__main__&quot;:
     agents.cli.run_app(server)
 </code></pre>
 <h4 id="h4-蓝图-b-100-宽松许可-bsd-2-clause-mit-pipec">蓝图 B：100% 宽松许可（BSD-2-Clause + MIT）Pipecat + Smart-Turn v3</h4>
+<p>下方蓝图的帧流向非常清晰：<code>WebRTC 输入 -&gt; Silero 快速静音初筛 (0.2 s) -&gt; Deepgram STT -&gt; user_agg + Smart-Turn v3 语义判停 -&gt; LLM -&gt; Cartesia TTS -&gt; WebRTC 输出 -&gt; assistant_agg</code>：</p>
 <pre><code class="language-python">import asyncio
 import os
 from dotenv import load_dotenv
@@ -861,6 +1248,7 @@ load_dotenv(override=True)
 
 
 async def main(room_url: str, token: str):
+    # 1) 传输层配 0.2 s 极短 VAD 拖尾：只标出静音候选，真正轮次结束交由下游 Smart-Turn v3 判定
     transport = DailyTransport(
         room_url,
         token,
@@ -871,19 +1259,22 @@ async def main(room_url: str, token: str):
             vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
         ),
     )
+    # 2) 本地 8 MB ONNX 语义轮次模型，区分“思考停顿”与“真正说完”
     strategies = UserTurnStrategies(
         stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
     )
     context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Be helpful and concise.&quot;}])
     agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+
+    # 3) 组装单向异步帧流水线：语音帧与文本帧依次流经 7 个处理器节点
     pipeline = Pipeline([
-        transport.input(),
+        transport.input(),     # 接收用户 WebRTC 音频并触发 Silero VAD 事件
         DeepgramSTTService(api_key=os.getenv(&quot;DEEPGRAM_API_KEY&quot;)),
-        agg.user(),
+        agg.user(),            # 聚合用户转写 + Smart-Turn v3 判定是否提交本轮给 LLM
         OpenAILLMService(api_key=os.getenv(&quot;OPENAI_API_KEY&quot;), model=&quot;gpt-4o-mini&quot;),
         CartesiaTTSService(api_key=os.getenv(&quot;CARTESIA_API_KEY&quot;), voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;),
-        transport.output(),
-        agg.assistant(),
+        transport.output(),    # 20 ms 音频帧回传 WebRTC 播放（支持打断即时清空）
+        agg.assistant(),       # 仅在输出播放侧记录助手历史，配合打断截断防幻影上下文
     ])
     task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     await PipelineRunner().run(task)
@@ -897,7 +1288,6 @@ if __name__ == &quot;__main__&quot;:
 <pre><code class="language-bash"># 隔离环境配方：启动 Kyutai Unmute 包装本地 vLLM 或任意 OpenAI 兼容文本 LLM
 git clone https://github.com/kyutai-labs/unmute.git ~/src/unmute
 cd ~/src/unmute
-# 指定自定义 OpenAI 兼容 LLM 端点（如本地 vLLM / DeepSeek / Qwen 文本服务）
 export KYUTAI_LLM_URL=&quot;http://127.0.0.1:8000/v1&quot;
 export KYUTAI_LLM_MODEL=&quot;Qwen/Qwen3-32B&quot;
 docker compose up --build
@@ -973,24 +1363,45 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 <li><strong>双智能体投机语音 RAG（<code>VoiceAgentRAG</code>，<code>arXiv:2603.02206</code>）</strong>：后台 <em>Slow Thinker</em> 持续监听并预测用户后续追问，将知识片段预先写入亚毫秒语义缓存；前台 <em>Fast Talker</em> 仅读取该缓存，把检索延迟完全移出实时说话环路。</li>
 <li><strong>免 ASR 原生音频检索（<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>）</strong>：<code>SpeechRAG</code> 将语音嵌入直接对齐至冻结 LLM 检索器；<code>WavRAG</code> 通过 <code>WavRetriever</code> 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；<code>Step-Audio 2</code>（<code>arXiv:2507.16632</code>）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。</li>
 </ul>
-<p><strong>Tier 1/2 本地自动化 QA 回归骨架（完整四层 QA 金字塔与双声道取证规范见第 10 章 <code>§10.5.2</code>）</strong>：</p>
-<pre><code class="language-python"># 隔离环境 QA 夹具：验证回馈词不误停、真打断触发截断与 MCP 工具调用顺序
+<p><strong>Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 10 章 <code>§10.5.2</code>）</strong>：将下方脚本保存为 <code>test_duplex_qa.py</code> 并运行 <code>pytest -q test_duplex_qa.py</code>，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：</p>
+<pre><code class="language-python"># 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截
 import pytest
 
 
+class DuplexTurnController:
+    def __init__(self, backchannel_max_ms: int = 300, barge_in_min_ms: int = 400) -&gt; None:
+        self.backchannel_max_ms = backchannel_max_ms
+        self.barge_in_min_ms = barge_in_min_ms
+        self.speaking = True
+        self.generation = 1
+        self.truncated_ms: int | None = None
+
+    def on_user_audio_event(self, kind: str, dur_ms: int, played_ms: int) -&gt; None:
+        if kind == &quot;backchannel&quot; and dur_ms &lt;= self.backchannel_max_ms:
+            return  # 短附和“嗯/uh-huh”维持播放，不递增代际
+        if kind == &quot;barge_in&quot; and dur_ms &gt;= self.barge_in_min_ms:
+            self.speaking = False
+            self.truncated_ms = played_ms  # 仅保留已播放毫秒对应的文本前缀
+            self.generation += 1           # 递增代际号，使旧 MCP 工具回调自动失效
+
+    def accept_mcp_result(self, result_gen: int, spoken_reply: str) -&gt; str | None:
+        return spoken_reply if result_gen == self.generation else None
+
+
 @pytest.mark.asyncio
-async def test_barge_in_vs_backchannel_and_mcp_tool():
-    events = [
-        {&quot;type&quot;: &quot;backchannel&quot;, &quot;text&quot;: &quot;uh-huh&quot;, &quot;dur_ms&quot;: 220},
-        {&quot;type&quot;: &quot;barge_in&quot;, &quot;text&quot;: &quot;Wait, check order 42 instead&quot;, &quot;dur_ms&quot;: 950, &quot;played_ms&quot;: 1400},
-    ]
-    halted, truncated_ms = False, None
-    for ev in events:
-        if ev[&quot;type&quot;] == &quot;backchannel&quot; and ev[&quot;dur_ms&quot;] &lt;= 300:
-            continue  # 短回馈词维持播放，不触发误停
-        if ev[&quot;type&quot;] == &quot;barge_in&quot; and ev[&quot;dur_ms&quot;] &gt; 400:
-            halted, truncated_ms = True, ev[&quot;played_ms&quot;]
-    assert halted and truncated_ms == 1400
+async def test_barge_in_backchannel_and_generation_fence():
+    ctrl = DuplexTurnController()
+    stale_tool_gen = ctrl.generation  # 第 1 代后台 MCP 工具尚未返回
+
+    ctrl.on_user_audio_event(&quot;backchannel&quot;, dur_ms=220, played_ms=800)
+    assert ctrl.speaking and ctrl.generation == 1
+
+    ctrl.on_user_audio_event(&quot;barge_in&quot;, dur_ms=950, played_ms=1400)
+    assert not ctrl.speaking and ctrl.truncated_ms == 1400 and ctrl.generation == 2
+
+    # 旧代际 MCP 延迟回调必须被围栏拦截，仅放行新代际结果
+    assert ctrl.accept_mcp_result(stale_tool_gen, &quot;旧订单已发货&quot;) is None
+    assert ctrl.accept_mcp_result(ctrl.generation, &quot;订单 42 正在派送中&quot;) == &quot;订单 42 正在派送中&quot;
 </code></pre>
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
@@ -1005,7 +1416,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -1016,7 +1427,9 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1157,7 +1570,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1169,7 +1582,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1188,7 +1601,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1199,6 +1612,139 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1220,6 +1766,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1231,24 +1778,52 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1258,6 +1833,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1265,21 +1841,25 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1308,7 +1888,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1356,17 +1936,43 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1399,13 +2005,28 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1611,6 +2232,10 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

@@ -2,13 +2,56 @@
 
 🌐 **简体中文** ｜ [English](../research_en/04_serving_edge_and_voice_agents.md)
 
-> **手册定位**：本手册对应正文第 9、10、12 章，涵盖三套源码逐行核验系统（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）、2026 神经全双工与投机聆听配方、云端 Serving 引擎（`vLLM`/`vLLM-Omni`/`SGLang-Omni`/`VoxServe`/`TRT-LLM`）、少步流蒸馏与量化 CLI、全栈端侧运行时（含 `whisper.cpp`/`llama.cpp`/`faster-whisper`/`mlx-audio`）、WebRTC Voice Agent（`LiveKit`、`Pipecat`、`Kyutai Unmute`）、**Voice MCP**、**Voice/Audio RAG** 与客户端/QA 自动化脚本。
+> **手册定位**：本手册对应正文第 9、10、12 章，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 
 ---
 
-## 1. 隔离环境约定与推理栈选型地图（`[C-隔离环境复现配方]`）
+## 1. 20 行可运行 Hello-World、环境隔离与关键参数红线
+
+在深入阅读数万行全双工 C++/Python 源码之前，先用一个 20 行客户端脚本亲手跑通本地音频 Serving 接口，并测出真实端到端延迟。
+
+### 1.1 20 行最小可运行 Hello-World `[Tier 1 单卡 GPU]`
+
+先在终端 1 启动本地兼容 OpenAI 协议的音频服务。单卡 GPU 可直接用 `vllm serve`；若在 `[Tier 0 CPU / Apple Silicon]` 笔记本上，可改跑 §6 的 `mlx_audio.server --port 8090` 或 `whisper.cpp` 服务：
+
+```bash
+# 终端 1（Tier 1 单卡 GPU）：启动 FP8 实时语音转写服务（显存 < 10 GiB）
+CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
+  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
+```
+
+随后在终端 2 运行下方 20 行客户端脚本 `hello_audio_serving.py`，将本仓库自带的 [`codes/chapters/ch00/audio/ch00_pcm_16bit.wav`](../audio/ch00_pcm_16bit.wav) 发送至本地服务并量测首包与总响应耗时：
+
+```python
+import pathlib, time
+import requests
+
+AUDIO_PATH = pathlib.Path("codes/chapters/ch00/audio/ch00_pcm_16bit.wav")
+URL = "http://127.0.0.1:8090/v1/audio/transcriptions"
+
+t0 = time.perf_counter()
+with AUDIO_PATH.open("rb") as f:
+    resp = requests.post(
+        URL,
+        files={"file": (AUDIO_PATH.name, f, "audio/wav")},
+        data={"model": "mistralai/Voxtral-Mini-4B-Realtime-2602", "response_format": "json"},
+        timeout=30,
+    )
+resp.raise_for_status()
+elapsed_ms = (time.perf_counter() - t0) * 1000.0
+payload = resp.json()
+print(f"[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f} ms | text={payload.get('text', '')!r}")
+```
+
+预期终端输出格式如下（服务预热后单条 2.0 s 音频的本地局域网响应通常落在 80～250 ms）：
+
+```text
+[Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='...'
+```
+
+### 1.2 隔离环境约定（`[C-隔离环境复现配方]`）
 
 仓库根目录的 `.venv` 仅锁定 6 个零 GPU 基础包。复现本手册的 PyTorch/CUDA 云端服务、C++ 端侧编译、Apple Silicon MLX 或 LiveKit/Pipecat/MCP 实时语音智能体时，请按运行时类别拆分独立环境：
 
@@ -16,7 +59,7 @@
 # 环境 A：云端多阶段 Omni Serving（vLLM / vLLM-Omni / SGLang-Omni）
 uv venv ~/venvs/omni-serving-cuda --python 3.11
 source ~/venvs/omni-serving-cuda/bin/activate
-uv pip install "vllm" "vllm-omni" "soundfile" "optimum-quanto"
+uv pip install "vllm" "vllm-omni" "soundfile" "optimum-quanto" "requests"
 
 # 环境 B：实时 WebRTC Voice Agent + MCP（LiveKit / Pipecat + Smart-Turn v3 + MCP SDK）
 uv venv ~/venvs/omni-voice-agent --python 3.11
@@ -26,11 +69,23 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
                "mcp" "pytest" "pytest-asyncio" "python-dotenv"
 ```
 
-全模态推理与 Voice Agent 跨越从单台笔记本到多机 H100 集群的宽广硬件谱系。以下三节先对三套本地开源旗舰源码做逐行剖析，再系统整理云端高并发引擎、移动端/桌面端运行时与生产级实时智能体工程蓝图。
+### 1.3 关键参数红线表：为什么设它与设错的故障后果
+
+下表提炼 Serving、端侧全双工与实时 Voice Agent 中最容易引发线上故障的 7 条红线参数：
+
+| 参数 / 开关 | 为什么要设它 | 设错会触发什么故障 |
+| :--- | :--- | :--- |
+| **`--max-model-len`（`vLLM` / `vLLM-Omni`）** | 控制单会话音视频上下文窗口与 KV 缓存显存预分配上限 | 设得过小会截断多轮历史；设得过大（如默认 32k/128k）会一次性预占全部显存，在单卡上直接 OOM |
+| **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | 遵循 `T-Mimi` 异构量化守则，将声码器末两层与波形输出头锁在 FP32 | 全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 12 章反例 WAV） |
+| **`llama_memory_seq_add(..., -n_discard)`** | `llama.cpp-omni` 驱逐滑窗旧 KV 后，把存活后缀的 RoPE 位置统一左移 | 漏调该行会在 KV 位置编码中留下空洞，长通话约 40 秒后位置错位导致模型突然输出乱码 |
+| **`VADParams(stop_secs=0.2)` 配 `Smart-Turn v3`** | 在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束 | 若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟 |
+| **`listen_prob_scale` / `force_listen_count`** | 调节 `MiniCPM-o 4.5` 在 1 Hz 切片首步采样 `<\|listen\|>` 与 `<\|speak\|>` 的保守度 | 设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场 |
+| **`audioEl.muted = false`（Chromium Bug 687574）** | 将 WebAudio 输出经 `MediaStreamDestination` 桥接至隐藏 `<audio>` 以激活 AEC3 参考 | 设 `muted=true` 或直连 `audioCtx.destination` 会切断回声消除参考支路，触发剧烈啸叫与自打断 |
+| **`generation_id` 代际围栏（`Gander`）** | 每次用户打断改向立即递增任务代际号，拦截旧后台任务的迟到回调 | 缺失围栏会导致旧工具调用在话题切换后异步返回，向用户播报早已过期的错误结果 |
 
 ---
 
-## 2. `MiniCPM-o 4.5`：1 Hz TDM 控制词表与三层服务源码（`[A-一手源码核验]`）
+## 2. `MiniCPM-o 4.5`：1 Hz TDM 控制词表与全双工主循环源码剖析（`[A-一手源码核验]`）
 
 本节逐行核验 OpenBMB 合并上游代码仓 [`OpenBMB/MiniCPM-V`](https://github.com/OpenBMB/MiniCPM-V)（Apache-2.0，整合 `MiniCPM-o` 基础源码）与官方三层演示服务仓 [`OpenBMB/MiniCPM-o-Demo`](https://github.com/OpenBMB/MiniCPM-o-Demo)。`MiniCPM-o 4.5`（9B）整合四大子模块：视觉侧为 27 层 `SigLIP2`（隐藏维 1152，补丁 14，NaViT 最多 9 切片与 64 查询 Resampler），听觉侧为 `Whisper-medium`（80 维梅尔，池化步幅 5，1.0 s 分片），语言主干为 `Qwen3-8B`，发声侧为 20 层 768 维 TTS 语言模型与 CosyVoice2-0.5B Token2Wav。
 
@@ -42,20 +97,61 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 | :--- | :--- | :--- |
 | **时间切片单元边界** | `<unit>` (`151683`)、`</unit>` (`151684`) | 界定每个 1 秒同步音视频-对话切片的起止，兼作滑窗 KV 淘汰的原子粒度 |
 | **思维链边界** | `<think>` (`151667`)、`</think>` (`151668`) | 区分内部推理片段与可发声文本，避免把思考过程送入 TTS 支路 |
-| **音频与说话人定界** | `<|audio_start|>` (`151697`)、`<|audio|>` (`151698`)、`<|audio_end|>` (`151699`)<br>`<|spk_bos|>` (`151700`)、`<|spk|>` (`151701`)、`<|spk_eos|>` (`151702`) | 标定连续 Whisper 投影特征与参考音色提示的插入位置 |
-| **TTS 支路定界** | `<|tts_bos|>` (`151703`)、`<|tts_eos|>` (`151704`)、`<|tts_pad|>` (`151722`) | 触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影 |
-| **全双工轮次原语** | `<|listen|>` (`151705`)、`<|speak|>` (`151706`)、`<|interrupt|>` (`151707`)<br>`<|vad_start|>` (`151708`)、`<|vad_end|>` (`151709`) | 每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断 |
-| **轮次与分块标记** | `<|turn_bos|>` (`151716`)、`<|turn_eos|>` (`151717`)、`<|chunk_eos|>` (`151718`)<br>`<|chunk_bos|>` (`151719`)、`<|chunk_tts_bos|>` (`151720`)、`<|chunk_tts_eos|>` (`151721`) | 对齐多块流式文本生成与逐块 TTS 声学合成时钟 |
-| **韵律与音色控制** | `<|emotion_{start,end}|>` (`151710`/`151711`)、`<|speed_{start,end}|>` (`151712`/`151713`)<br>`<|pitch_{start,end}|>` (`151714`/`151715`)、`<|timbre_7|>`～`<|timbre_31|>` (`151723`～`151747`) | 控制情感、语速、基频轮廓与离散音色锚点 |
+| **音频与说话人定界** | `<\|audio_start\|>` (`151697`)、`<\|audio\|>` (`151698`)、`<\|audio_end\|>` (`151699`)<br>`<\|spk_bos\|>` (`151700`)、`<\|spk\|>` (`151701`)、`<\|spk_eos\|>` (`151702`) | 标定连续 Whisper 投影特征与参考音色提示的插入位置 |
+| **TTS 支路定界** | `<\|tts_bos\|>` (`151703`)、`<\|tts_eos\|>` (`151704`)、`<\|tts_pad\|>` (`151722`) | 触发与对齐隐藏态到 25 Hz 语音离散码本的流式投影 |
+| **全双工轮次原语** | `<\|listen\|>` (`151705`)、`<\|speak\|>` (`151706`)、`<\|interrupt\|>` (`151707`)<br>`<\|vad_start\|>` (`151708`)、`<\|vad_end\|>` (`151709`) | 每秒切片起始首步决策：继续静默聆听、开口说话或响应用户打断 |
+| **轮次与分块标记** | `<\|turn_bos\|>` (`151716`)、`<\|turn_eos\|>` (`151717`)、`<\|chunk_eos\|>` (`151718`)<br>`<\|chunk_bos\|>` (`151719`)、`<\|chunk_tts_bos\|>` (`151720`)、`<\|chunk_tts_eos\|>` (`151721`) | 对齐多块流式文本生成与逐块 TTS 声学合成时钟 |
+| **韵律与音色控制** | `<\|emotion_{start,end}\|>` (`151710`/`151711`)、`<\|speed_{start,end}\|>` (`151712`/`151713`)<br>`<\|pitch_{start,end}\|>` (`151714`/`151715`)、`<\|timbre_7\|>`～`<\|timbre_31\|>` (`151723`～`151747`) | 控制情感、语速、基频轮廓与离散音色锚点 |
 
-### 2.2 流式音频编码、1 秒全双工循环与热切换机理（`[A-一手源码核验]`）
+### 2.2 流式音频编码、1 秒全双工循环与热切换源码解剖（`[A-一手源码核验]`）
 
-逐行审读 `MiniCPMO45/modeling_minicpmo.py`（4,944 行）、`modeling_minicpmo_unified.py` 与 `utils.py`（2,222 行），核心流式机制分为四环：
+逐行审读 `MiniCPMO45/modeling_minicpmo.py`（4,944 行）、`modeling_minicpmo_unified.py` 与 `utils.py`（2,222 行），先通过一秒时间轴走查图看清单个 1 Hz 全双工单元的运转节奏：
 
-1. **流式 Whisper KV 缓存与重叠裁切（`modeling_minicpmo.py` L533–L649）**：音频编码器 `self.apm` 维护持久化 `audio_past_key_values`（当累计长度逼近 `apm.embed_positions.weight.shape[0]` 时自动重置），按 `conv2` 步幅 2 换算并裁除前后缀卷积重叠帧（`prefix_extra_frames` / `suffix_extra_frames`），随后经 `MultiModalProjector` 与步幅 5 的一维平均池化 `nn.AvgPool1d(5, stride=5)` 压至低帧率表征。
-2. **1 Hz TDM 轮次调度与声学合成（`modeling_minicpmo.py` L3014–L3268）**：每个 1 秒分片依次执行 `duplex_prefill` 与 `duplex_generate`。解码端首先在 `<|listen|>` 与 `<|speak|>` 间采样，支持通过 `listen_prob_scale`、`listen_top_k` 与 `force_listen_count` 调节抢话保守度，并在当前发言未结束前阻止中途误切回聆听；每 1 秒切片最多生成 `max_new_speak_tokens_per_chunk=20` 个文本 token，随即追加 `</unit>` 并调用 `enforce_window` 与 `_realign_rotary_suffix`（L1477）完成滑窗 KV 裁剪和 RoPE 后缀重对齐。
-3. **隐态直传 TTS 与防乱码清洗（`utils.py`）**：发声单元的 LLM 顶层隐态经 `_convert_results_to_tts_input` 送入 20 层 TTS 语言模型，每块稳定生成 `25 + 1 = 26` 个语音 token，再由 CosyVoice2-0.5B Token2Wav 缓存流式渲染为 24 kHz 波形。`ChunkPrefillChunkGenerate` 内置 `forbidden_tokens` 屏蔽列表，在解码期直接封禁 Markdown 符号与异常标点，从源头防止 TTS 误读格式字符，并由 `_validate_sampling_probs` 拦截多分类采样中的 `NaN` 或负概率异常。
-4. **单卡四模式热切换与投机快照（`modeling_minicpmo_unified.py`）**：统一入口 `MiniCPMO` 组合 `DuplexCapability`，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 `0.5 s/unit`）上实现单工对话、半双工、全模态全双工与纯音频全双工的 **< 0.1 ms 热切换**。`HalfDuplexView` 额外通过 `save_speculative_snapshot`（L1623）与 `restore_speculative_snapshot`（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。
+```text
+t = k 秒单元 (<unit> ... </unit>):
+  [1s 麦克风音频 + 1 帧视频] ─► Whisper KV 编码 + AvgPool1d(5) ─► duplex_prefill()
+        └─► 首步决策 logits 缩放 (listen_prob_scale) ─► 采样 <|listen|> 或 <|speak|>
+              ├─ 若为 <|listen|> : 直接追加 </unit>，静默等待下一秒切片
+              └─ 若为 <|speak|>  : 最多生成 20 个文本 token (屏蔽 Markdown forbidden_tokens)
+                                   ─► 隐态直传 20L TTS LM (25+1=26 语音码) ─► Token2Wav 24 kHz 波形
+                                   ─► 追加 </unit> ─► enforce_window() + _realign_rotary_suffix()
+```
+
+下面 25 行精简控制流还原了 `modeling_minicpmo.py`（L533–L649、L1477、L3014–L3268）与 `modeling_minicpmo_unified.py`（L1623、L1725）的真实执行骨架：
+
+```python
+# 源码解剖：MiniCPMO45/modeling_minicpmo.py (L533-L649, L1477, L3014-L3268) & utils.py
+def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
+    # 1) 流式 Whisper 编码：维护持久化 audio_past_key_values，裁除前后缀卷积重叠帧
+    #    随后经 MultiModalProjector + nn.AvgPool1d(5, stride=5) 压至低帧率表征
+    audio_emb = model.encode_streaming_audio(audio_1s, trim_overlap=True)
+    vis_emb = model.encode_video_frame(video_frame) if video_frame is not None else None
+
+    # 2) duplex_prefill：注入 <unit> + 音视频嵌入，推进主干 Qwen3-8B KV 缓存
+    logits, kv_cache = model.duplex_prefill(audio_emb, vis_emb, kv_cache)
+
+    # 3) 控制首步采样：用 listen_prob_scale 与 force_listen_count 控制抢话保守度
+    action = model.sample_duplex_action(
+        logits, listen_prob_scale=cfg.listen_prob_scale, force_listen=cfg.force_listen_count
+    )
+    if action == "<|listen|>":
+        kv_cache = model.append_unit_end(kv_cache)       # 保持静默，不触发 TTS 支路
+        return None, kv_cache
+
+    # 4) duplex_generate：最多生成 20 个发声文本 token，并用 forbidden_tokens 封禁 Markdown 符号
+    #    _validate_sampling_probs 同步拦截 NaN/负概率；隐态直传 20L TTS LM 产出 26 语音码
+    text_toks, hidden_states, kv_cache = model.duplex_generate(
+        kv_cache, max_new_speak_tokens_per_chunk=20, forbidden_tokens=cfg.forbidden_tokens
+    )
+    wav_24k = model.token2wav_stream(model.tts_lm_from_hidden(hidden_states))  # 25+1 语音码 -> 24 kHz
+
+    # 5) 滑窗 KV 裁剪 + RoPE 后缀重对齐，防止多轮通话上下文溢出
+    kv_cache = model.enforce_window(kv_cache)
+    kv_cache = model._realign_rotary_suffix(kv_cache)    # L1477：重对齐旋转位置编码
+    return wav_24k, kv_cache
+```
+
+在单卡部署形态上，`modeling_minicpmo_unified.py` 中的统一入口 `MiniCPMO` 组合 `DuplexCapability`，在单张 GPU（约 21.5 GiB 显存；A100 编译后约 `0.5 s/unit`）上支持单工对话、半双工、全模态全双工与纯音频全双工的 **< 0.1 ms 热切换**。`HalfDuplexView` 另通过 `save_speculative_snapshot`（L1623）与 `restore_speculative_snapshot`（L1725）实现投机 KV 快照与回滚，高效处理半双工误触发打断。
 
 ### 2.3 Gateway / Worker / Backend 三层生产服务拓扑（`[A-一手源码核验]`）
 
@@ -92,18 +188,43 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2 层 ggml MLP（`4096 → 768 → 768`，ReLU） | 在 `omni.cpp` 中通过 `projector_forward` 将 LLM 隐态映射至 TTS 嵌入空间 |
 | **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>（头文件 2,188 行） | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
 
-### 3.2 三线程异步流式队列、高/低水位滑窗 KV 与 RoPE 平移（`[A-一手源码核验]`）
+### 3.2 三线程异步队列、双水位滑窗 KV 与 RoPE 平移源码解剖（`[A-一手源码核验]`）
 
 为避免声码器合成或视觉编码阻塞主干语言模型推理，`tools/omni/omni.h`（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：
 
 - **`llm_thread`（`LLMThreadInfo`）**：消费由音视频编码器产出的 `omni_embeds*` 队列（含二维 `vision_embed` 与 `audio_embed`），在 `llama_mtx` 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 `text_queue`（配 `std::mutex text_mtx` 与条件变量），并通过原子标志 `break_event`、`ended_with_listen` 与 `llm_generation_done` 响应即时打断。
-- **`tts_thread`（`TTSThreadInfo`）**：异步接收 LLM 隐态，经 `projector.gguf` 投射后自回归生成语音码本，同时维护 `tts_all_generated_tokens` 做 RAS 重复抑制，并按每满 **25 个 token**向声码器队列刷新一块 `tts_token_buffer`。
+- **`tts_thread`（`TTSThreadInfo`）**：异步接收 LLM 隐态，经 `projector.gguf` 投射后自回归生成语音码本，同时维护 `tts_all_generated_tokens` 做 RAS 重复抑制，并按每满 **25 个 token** 向声码器队列刷新一块 `tts_token_buffer`。
 - **`t2w_thread`（`T2WThreadInfo`）**：逐块取出携带 `is_chunk_end`、`is_final` 与 `round_idx` 标记的 `T2WOut*` 数据包，调用因果流匹配与 HiFT 声码器渲染 24 kHz 音频流。
 
-在长时连续通话下，`omni.cpp` 实现了两套精确的 **KV 滑窗淘汰与 RoPE 位置平移**机制，防止上下文溢出或位置编码断裂：
+在长时连续通话下，`omni.cpp` 通过**高水位 4,000 token / 低水位 3,500 token 双阈值迟滞滑窗**（避免每新增 1 个单元就频繁搬移内存）与 **RoPE 位置左移**防止上下文溢出。先看驱逐前后的 KV 槽位变化图：
 
-1. **按轮次滑窗（`kv_cache_slide_window`，`omni.cpp` L805–L818）**：调用 `llama_memory_seq_rm(mem, 0, n_keep, delete_end_pos)` 精准删除系统提示之后的旧历史区间 `[n_keep, delete_end_pos)`，随即执行 **`llama_memory_seq_add(mem, 0, delete_end_pos, n_past, -n_discard)`** 将存活后缀的 RoPE 位置统一左移 `-n_discard`，并同步更新 `n_past -= n_discard`。
-2. **全双工单元粒度迟滞滑窗（`omni.cpp` L3222–L3385）**：由 `SlidingWindowConfig`、`UnitEntry` 与 `sliding_window_enforce` 共同实现，采用 **高水位 4,000 token / 低水位 3,500 token** 的双阈值迟滞设计（避免每新增 1 个单元就频繁搬移内存），严格保留 `system_preserve_length` 长度的系统提示，按最早非系统 `UnitEntry` 整块调用 `llama_memory_seq_rm(mem, 0, preserve, preserve + length)` 驱逐，累加 `position_offset += length` 校正后续 RoPE 位置，并在驱逐后运行一致性核验。
+```text
+驱逐前 (总长突破高水位 4000 token):
+  [0 .. n_keep-1: 系统提示(永不删)] [n_keep .. del_end-1: 最旧历史 500 tok] [del_end .. 4000: 近期上下文]
+                                    └───────── llama_memory_seq_rm() 删空 ─────────┘
+                                                                             └── 若不左移，位置出现 500 槽空洞！
+驱逐后 (压回低水位 3500 token):
+  [0 .. n_keep-1: 系统提示] [n_keep .. 3500: 近期上下文，经 llama_memory_seq_add(-500) 连续左移]
+```
+
+下面精简对照 `omni.cpp` 中 L805–L818 按轮次滑窗与 L3222–L3385 全双工迟滞滑窗 `sliding_window_enforce` 的核心 C++ 逻辑：
+
+```cpp
+// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp (L805-L818 & L3222-L3385)
+void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, int n_discard) {
+    const int delete_end_pos = n_keep + n_discard;
+
+    // 1) 精准删除系统提示之后的旧历史区间 [n_keep, delete_end_pos)
+    llama_memory_seq_rm(mem, /*seq_id=*/0, n_keep, delete_end_pos);
+
+    // 2) 关键步骤：将存活后缀 [delete_end_pos, n_past) 的 RoPE 位置统一左移 -n_discard！
+    //    若漏掉此调用，后续注意力查询与旧键的相对距离会出现断裂，通话约 40 秒后突然胡言乱语
+    llama_memory_seq_add(mem, /*seq_id=*/0, delete_end_pos, n_past, -n_discard);
+
+    // 3) 同步回退逻辑光标（全双工迟滞模式中按最早非系统 UnitEntry 整块驱逐并累加 position_offset）
+    n_past -= n_discard;
+}
+```
 
 ### 3.3 CoreML / ANE 视觉卸载与本地编译配方（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
@@ -144,14 +265,48 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 - **两阶段解耦部署（`detached_talker.py`、`freeze.py` 与 `s3_target.py`）**：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 **1.5× 交叉熵加权**，每秒输出 **8 个文本 token**；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 **50 个 S3 语音 token/秒**（严格 **8:50 对齐**），再由因果流匹配 Token2Wav 合成。生产推荐 **3 卡隔离部署**——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 `faster-whisper-large-v3` ASR——确保视觉听觉感知永不被语音合成阻塞。
 - **无外置记忆模型的任务板上下文（`context_slate`）**：小脑保留最多 **128 个历史单元**与 **1,500 个前序上下文 token**（训练过滤上限 16,384 token 且不截断），默认运行在 `context_slate` 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。
 
-### 4.2 三原语前脑契约、`TaskLedger` 代际围栏与 Stdio MCP 工具（`[A-一手源码核验]`）
+### 4.2 三原语前脑契约、`TaskLedger` 代际围栏源码解剖与 Stdio MCP（`[A-一手源码核验]`）
 
-`gander_runtime/gander_runtime/` 共 26 个 Python 模块，将复杂的后台长任务异步调度浓缩为极其稳健的工程契约：
+`gander_runtime/gander_runtime/` 中最核心的并发安全原语是 **`supervision.py` 的执行代际围栏（Execution-Generation Fencing）**。下面 24 行精简解剖展示了它如何根除“双工竞态脏播报”：
+
+```python
+# 源码解剖：gander_runtime/supervision.py (TaskLedger Execution-Generation Fencing)
+from dataclasses import dataclass
+
+
+@dataclass
+class ActiveTask:
+    task_id: str
+    generation: int = 1
+    status: str = "running"
+
+
+class TaskLedgerAnatomy:
+    def __init__(self) -> None:
+        self.tasks: dict[str, ActiveTask] = {}
+
+    def task_start(self, task_id: str) -> int:
+        self.tasks[task_id] = ActiveTask(task_id=task_id, generation=1)
+        return 1  # 签发第 1 代执行令牌并异步派发后台大脑
+
+    def task_send_main_redirect(self, task_id: str) -> int:
+        # 用户中途打断改向：立即递增代际号，旧代际尚未返回的异步结果自此自动失效
+        self.tasks[task_id].generation += 1
+        return self.tasks[task_id].generation
+
+    def try_deliver_worker_event(self, task_id: str, event_gen: int, spoken_text: str) -> str | None:
+        # 投递前核验代际围栏：迟到的旧代际事件被静默丢弃，绝不污染当前口语播报
+        if event_gen != self.tasks[task_id].generation:
+            return None  # STALE_EVENT_DROPPED
+        return spoken_text
+```
+
+26 个 Python 模块的职责分工汇总如下：
 
 | 源码模块 | 核验规模与核心类/函数 | 解决的 Voice Agent 核心痛点 |
 | :--- | :--- | :--- |
 | `lean_realtime.py`<br>`lean_control.py` | 极简三原语前脑接口：<br>`task_start`、`task_send`、`task_resolve` | 小脑只需发出三类结构化动作：`task_start` 发起新后台任务；`task_send` 支持 `mode=main`（中途改向主执行流）或 `mode=fork`（只读旁路追问）；`task_resolve` 用于取消任务或审批高风险权限，由确定性解析器绑定至 `ActiveTask` 任务板 |
-| `supervision.py`<br>`gateway.py` | `TaskLedger`（2,117 行）<br>运行时网关（4,932 行）<br>`InteractionBroker` | 将对象严格分层为 `Projects / Tasks / Runs / Worker Events / Deliveries`。核心机制为**执行代际围栏（Execution-Generation Fencing）**：当用户在后台任务运行途中打断改向时，账本立即递增代际号，自动拦截并丢弃旧代际迟到的异步回调结果，彻底根除“双工竞态脏播报” |
+| `supervision.py`<br>`gateway.py` | `TaskLedger`（2,117 行）<br>运行时网关（4,932 行）<br>`InteractionBroker` | 将对象严格分层为 `Projects / Tasks / Runs / Worker Events / Deliveries`。通过执行代际围栏拦截用户打断改向后迟到的旧代际异步回调，根除双工竞态脏播报 |
 | `coordination.py`<br>`codex_coordinator.py` | 策略协调层（1,491 行 + 1,065 行） | 可选启用协调器模式，通过 `NotifyPolicy`、`AskPolicy`、`AuthorityPolicy`、`DeliveryPolicy` 四套策略控制何时主动口头播报进度、何时请求用户澄清授权 |
 | `asr_process.py`<br>`media_timeline.py`<br>`screen.py` | `AudioCaptureTimeline`<br>`LatestScreenFrameBuffer`<br>`ScreenFrameRateGate` | **双轨可信绑定**：小脑直接听原始波形感知停顿与打断，受管 `faster-whisper-large-v3` 则为后台大脑生成高准确度可信文本指令，并将摄像头/屏幕最新帧按统一时间戳对齐到对应语音轮次 |
 | `providers/codex.py`<br>`worker_tool_router.py`<br>`worker_tools_mcp.py` | 可插拔后台大脑 + 无依赖 Stdio MCP 工具服务 | 后台大脑（如 `codex app-server --stdio`）通过鉴权路由反向调用 3 个与厂商解耦的拉取式工具：`context_fetch`（按需拉取历史轮次/工件/视频帧）、`memory_search`（检索跨会话记忆）与 `share`（将已核验的阶段性里程碑推送回实时口语播报） |
@@ -199,13 +354,13 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 | **[NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) + Triton** | C++/CUDA 编译期算子融合 + Triton Decoupled gRPC 与 BLS 零拷贝交接 | Whisper-v3-turbo 极高离线 RTFx；CosyVoice 2 `use_spk2info_cache` 低首包 | 极致延迟敏感的企业级固定 ASR / TTS 私有化部署 |
 
 ```bash
-# 配方 1：核心 vLLM 直接服务 FP8 量化音频理解/实时转写模型
+# 配方 1：核心 vLLM 直接服务 FP8 量化音频理解/实时转写模型（显式限幅 max-model-len 防 KV OOM）
 CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
-  --quantization fp8 --port 8090 --tokenizer-mode mistral
+  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
 
 # 配方 2：vLLM-Omni 双卡解耦部署 Qwen3-Omni-30B-A3B（Stage 0 Thinker + Stage 1 Talker）
 CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --port 8091 --stage-id 0 \
+  --omni --port 8091 --stage-id 0 --max-model-len 8192 \
   --omni-master-address 127.0.0.1 --omni-master-port 26000 &
 
 CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
@@ -225,23 +380,116 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 # CLI 1：GGUF 异构量化（LLM 压至 Q4_K_M，听觉前端保留 Q8_0 / FP16）
 ./build/bin/llama-quantize minicpmo45-llm-f16.gguf minicpmo45-llm-q4_k_m.gguf Q4_K_M
 ./build/bin/llama-quantize minicpmo45-apm-f16.gguf minicpmo45-apm-q8_0.gguf Q8_0
+```
 
-# CLI 2：Optimum-Quanto 对编码器/解码器执行动态 INT8，同时排除声码器末层与线性头
-python3 -c '
+将下方 CLI 2 保存为 `quantize_codec_decoder.py`，并在隔离环境 `omni-serving-cuda` 中执行 `python3 quantize_codec_decoder.py`。脚本用 `optimum-quanto` 对 12 层编解码器前 10 层执行动态 INT8 权重量化，保护末两层与波形输出头为 FP32，并打印逐层位宽与显存压缩比：
+
+```python
+"""CLI 2: Heterogeneous INT8 quantization of a 12-layer codec decoder via Optimum-Quanto.
+
+Quantizes early blocks (layers.0..9) to INT8 weights while keeping the final two
+decoder blocks (layers.10, layers.11) and waveform projection head in FP32
+(T-Mimi rule, arXiv:2601.20094). Run inside the isolated `omni-serving-cuda` venv.
+"""
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
 from optimum.quanto import freeze, qint8, quantize
-# quantize(codec_decoder, weights=qint8, activations=None, exclude=["layers.10*", "layers.11*", "output_proj"])
-# freeze(codec_decoder)
-print("Keep final decoder blocks and waveform head in FP32.")
-'
+
+
+class CodecDecoder(nn.Module):
+    """Minimal 12-layer causal codec decoder matching T-Mimi's 12.5 Hz -> 24 kHz head."""
+
+    def __init__(self, hidden_dim: int = 256, n_layers: int = 12, hop_samples: int = 1920) -> None:
+        super().__init__()
+        self.layers = nn.ModuleList(
+            [
+                nn.Sequential(
+                    nn.Linear(hidden_dim, hidden_dim),
+                    nn.SiLU(),
+                    nn.Linear(hidden_dim, hidden_dim),
+                )
+                for _ in range(n_layers)
+            ]
+        )
+        self.output_proj = nn.Linear(hidden_dim, hop_samples)
+
+    def forward(self, latents: torch.Tensor) -> torch.Tensor:
+        hidden = latents
+        for block in self.layers:
+            hidden = hidden + block(hidden)
+        return self.output_proj(hidden)
+
+
+def weight_nbytes(tensor: torch.Tensor) -> int:
+    """Return packed storage bytes for both plain FP32 tensors and frozen QTensor weights."""
+    if hasattr(tensor, "_data") and hasattr(tensor, "_scale"):
+        data_bytes = int(tensor._data.numel() * tensor._data.element_size())
+        scale_bytes = int(tensor._scale.numel() * tensor._scale.element_size())
+        return data_bytes + scale_bytes
+    return int(tensor.numel() * tensor.element_size())
+
+
+def summarize_linear_layers(model: nn.Module) -> tuple[int, list[tuple[str, str, int]]]:
+    total_bytes = 0
+    rows: list[tuple[str, str, int]] = []
+    for name, module in model.named_modules():
+        if isinstance(module, nn.Linear):
+            weight = module.weight
+            nbytes = weight_nbytes(weight)
+            total_bytes += nbytes
+            if hasattr(weight, "_data"):
+                dtype_label = f"qint8 ({weight._data.dtype})"
+            else:
+                dtype_label = str(weight.dtype).replace("torch.", "")
+            rows.append((name, dtype_label, nbytes))
+    return total_bytes, rows
+
+
+def main() -> None:
+    torch.manual_seed(12)
+    codec_decoder = CodecDecoder(hidden_dim=256, n_layers=12, hop_samples=1920).eval()
+    fp32_bytes, _ = summarize_linear_layers(codec_decoder)
+
+    # Quantize layers.0..9 weights to INT8 while protecting the last two blocks and head.
+    exclude_patterns = ["layers.10*", "layers.11*", "output_proj"]
+    quantize(codec_decoder, weights=qint8, activations=None, exclude=exclude_patterns)
+    freeze(codec_decoder)
+
+    quant_bytes, rows = summarize_linear_layers(codec_decoder)
+    sample_latents = torch.randn(1, 25, 256)  # 2.0 s @ 12.5 Hz
+    with torch.no_grad():
+        waveform_frames = codec_decoder(sample_latents)
+
+    assert waveform_frames.shape == (1, 25, 1920)
+    assert torch.isfinite(waveform_frames).all()
+
+    # Verify T-Mimi precision boundary: early layers quantized, tail layers + head in FP32.
+    dtype_by_layer = {name: label for name, label, _ in rows}
+    assert dtype_by_layer["layers.0.0"].startswith("qint8")
+    assert dtype_by_layer["layers.10.0"] == "float32"
+    assert dtype_by_layer["layers.11.0"] == "float32"
+    assert dtype_by_layer["output_proj"] == "float32"
+
+    ratio = fp32_bytes / max(1, quant_bytes)
+    print(f"FP32 weights: {fp32_bytes / 1e6:.2f} MB -> Mixed INT8/FP32: {quant_bytes / 1e6:.2f} MB ({ratio:.2f}x)")
+    for name, dtype_label, nbytes in (rows[0], rows[-3], rows[-2], rows[-1]):
+        print(f"  {name:<14s} | {dtype_label:<22s} | {nbytes / 1e3:7.1f} KB")
+    print(f"Forward smoke output: shape={tuple(waveform_frames.shape)}, finite=True")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 **少步流蒸馏方法索引（对应第 12 章 `§12.4.1`）**：将 10～32 步 CFM/扩散声码器或 TTS 压缩至 1～4 步推理时，重点参照三条路线——**`Consistency Flow Matching`**（`arXiv:2407.02398`，沿直路径强制速度自洽）、**`Align Your Flow`**（`arXiv:2506.14603`，NVIDIA 连续时间流映射蒸馏）以及 **`DMD2`**（`arXiv:2405.14867`，改进分布匹配蒸馏），后者直接驱动 `DMOSpeech 1/2`（`2410.11097` / `2507.14988`）。
 
 ---
 
-## 6. 端侧与移动端全模态/语音运行时速查（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
+## 6. 后置参考字典：端侧与移动端全模态/语音运行时速查（核验日期：2026-12-08）
 
-当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，覆盖 C++ 通用原生核、Apple Silicon、移动端 NPU 与浏览器 WebGPU 四类环境：
+当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，覆盖 C++ 通用原生核、Apple Silicon、移动端 NPU 与浏览器 WebGPU 四类环境（按目标硬件查表即可）：
 
 | 端侧运行时与仓库 | 底层后端与量化特性 | 核验代表模型与端侧实测表现 | 工程选型与硬件/许可提示 |
 | :--- | :--- | :--- | :--- |
@@ -319,6 +567,8 @@ if __name__ == "__main__":
 
 #### 蓝图 B：100% 宽松许可（BSD-2-Clause + MIT）Pipecat + Smart-Turn v3
 
+下方蓝图的帧流向非常清晰：`WebRTC 输入 -> Silero 快速静音初筛 (0.2 s) -> Deepgram STT -> user_agg + Smart-Turn v3 语义判停 -> LLM -> Cartesia TTS -> WebRTC 输出 -> assistant_agg`：
+
 ```python
 import asyncio
 import os
@@ -345,6 +595,7 @@ load_dotenv(override=True)
 
 
 async def main(room_url: str, token: str):
+    # 1) 传输层配 0.2 s 极短 VAD 拖尾：只标出静音候选，真正轮次结束交由下游 Smart-Turn v3 判定
     transport = DailyTransport(
         room_url,
         token,
@@ -355,19 +606,22 @@ async def main(room_url: str, token: str):
             vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
         ),
     )
+    # 2) 本地 8 MB ONNX 语义轮次模型，区分“思考停顿”与“真正说完”
     strategies = UserTurnStrategies(
         stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
     )
     context = LLMContext(messages=[{"role": "system", "content": "Be helpful and concise."}])
     agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+
+    # 3) 组装单向异步帧流水线：语音帧与文本帧依次流经 7 个处理器节点
     pipeline = Pipeline([
-        transport.input(),
+        transport.input(),     # 接收用户 WebRTC 音频并触发 Silero VAD 事件
         DeepgramSTTService(api_key=os.getenv("DEEPGRAM_API_KEY")),
-        agg.user(),
+        agg.user(),            # 聚合用户转写 + Smart-Turn v3 判定是否提交本轮给 LLM
         OpenAILLMService(api_key=os.getenv("OPENAI_API_KEY"), model="gpt-4o-mini"),
         CartesiaTTSService(api_key=os.getenv("CARTESIA_API_KEY"), voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22"),
-        transport.output(),
-        agg.assistant(),
+        transport.output(),    # 20 ms 音频帧回传 WebRTC 播放（支持打断即时清空）
+        agg.assistant(),       # 仅在输出播放侧记录助手历史，配合打断截断防幻影上下文
     ])
     task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     await PipelineRunner().run(task)
@@ -385,7 +639,6 @@ if __name__ == "__main__":
 # 隔离环境配方：启动 Kyutai Unmute 包装本地 vLLM 或任意 OpenAI 兼容文本 LLM
 git clone https://github.com/kyutai-labs/unmute.git ~/src/unmute
 cd ~/src/unmute
-# 指定自定义 OpenAI 兼容 LLM 端点（如本地 vLLM / DeepSeek / Qwen 文本服务）
 export KYUTAI_LLM_URL="http://127.0.0.1:8000/v1"
 export KYUTAI_LLM_MODEL="Qwen/Qwen3-32B"
 docker compose up --build
@@ -469,26 +722,47 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 - **双智能体投机语音 RAG（`VoiceAgentRAG`，`arXiv:2603.02206`）**：后台 *Slow Thinker* 持续监听并预测用户后续追问，将知识片段预先写入亚毫秒语义缓存；前台 *Fast Talker* 仅读取该缓存，把检索延迟完全移出实时说话环路。
 - **免 ASR 原生音频检索（`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`）**：`SpeechRAG` 将语音嵌入直接对齐至冻结 LLM 检索器；`WavRAG` 通过 `WavRetriever` 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；`Step-Audio 2`（`arXiv:2507.16632`）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。
 
-**Tier 1/2 本地自动化 QA 回归骨架（完整四层 QA 金字塔与双声道取证规范见第 10 章 `§10.5.2`）**：
+**Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 10 章 `§10.5.2`）**：将下方脚本保存为 `test_duplex_qa.py` 并运行 `pytest -q test_duplex_qa.py`，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：
 
 ```python
-# 隔离环境 QA 夹具：验证回馈词不误停、真打断触发截断与 MCP 工具调用顺序
+# 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截
 import pytest
 
 
+class DuplexTurnController:
+    def __init__(self, backchannel_max_ms: int = 300, barge_in_min_ms: int = 400) -> None:
+        self.backchannel_max_ms = backchannel_max_ms
+        self.barge_in_min_ms = barge_in_min_ms
+        self.speaking = True
+        self.generation = 1
+        self.truncated_ms: int | None = None
+
+    def on_user_audio_event(self, kind: str, dur_ms: int, played_ms: int) -> None:
+        if kind == "backchannel" and dur_ms <= self.backchannel_max_ms:
+            return  # 短附和“嗯/uh-huh”维持播放，不递增代际
+        if kind == "barge_in" and dur_ms >= self.barge_in_min_ms:
+            self.speaking = False
+            self.truncated_ms = played_ms  # 仅保留已播放毫秒对应的文本前缀
+            self.generation += 1           # 递增代际号，使旧 MCP 工具回调自动失效
+
+    def accept_mcp_result(self, result_gen: int, spoken_reply: str) -> str | None:
+        return spoken_reply if result_gen == self.generation else None
+
+
 @pytest.mark.asyncio
-async def test_barge_in_vs_backchannel_and_mcp_tool():
-    events = [
-        {"type": "backchannel", "text": "uh-huh", "dur_ms": 220},
-        {"type": "barge_in", "text": "Wait, check order 42 instead", "dur_ms": 950, "played_ms": 1400},
-    ]
-    halted, truncated_ms = False, None
-    for ev in events:
-        if ev["type"] == "backchannel" and ev["dur_ms"] <= 300:
-            continue  # 短回馈词维持播放，不触发误停
-        if ev["type"] == "barge_in" and ev["dur_ms"] > 400:
-            halted, truncated_ms = True, ev["played_ms"]
-    assert halted and truncated_ms == 1400
+async def test_barge_in_backchannel_and_generation_fence():
+    ctrl = DuplexTurnController()
+    stale_tool_gen = ctrl.generation  # 第 1 代后台 MCP 工具尚未返回
+
+    ctrl.on_user_audio_event("backchannel", dur_ms=220, played_ms=800)
+    assert ctrl.speaking and ctrl.generation == 1
+
+    ctrl.on_user_audio_event("barge_in", dur_ms=950, played_ms=1400)
+    assert not ctrl.speaking and ctrl.truncated_ms == 1400 and ctrl.generation == 2
+
+    # 旧代际 MCP 延迟回调必须被围栏拦截，仅放行新代际结果
+    assert ctrl.accept_mcp_result(stale_tool_gen, "旧订单已发货") is None
+    assert ctrl.accept_mcp_result(ctrl.generation, "订单 42 正在派送中") == "订单 42 正在派送中"
 ```
 
 ---

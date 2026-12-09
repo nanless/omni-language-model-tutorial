@@ -1,14 +1,20 @@
 """Chapter 7 pure-NumPy core (Part 2): Mechanistic Interpretability & AudioSAE.
 
-Zero-GPU mechanistic interpretability primitives for Audio & Speech Language Models:
-  1. Closed-form L2 Ridge Linear Layer Probing across synthetic 12-layer acoustic ->
-     prosody -> phonetic -> semantic -> deep-speaker-re-emergence activations.
-  2. Logit Lens layer-to-vocabulary projection & LatentLens cross-modal semantic
-     mismatch detector (diagnosing sound-event hallucination despite correct attention).
-  3. Causal Activation Patching (denoising restoration) & exact Indirect Effect IE(l).
-  4. Overcomplete L1-Sparse Autoencoder (AudioSAE) dictionary learning, monosemantic
-     recovery MCC, hallucination clamping intervention (~70% reduction), SARSteer
-     safe-ablated refusal projection, and instruction-contrast attention steering.
+Every public kernel maps directly to numbered equations and sections in Chapter 7
+(``chapters/07_audio-understanding-reasoning.md`` §7.5):
+  1. §7.5.1 Eq. (7-13)–(7-14): Closed-form L2 Ridge Linear Layer Probing [Exact Algorithm]
+     across synthetic 12-layer acoustic -> prosody -> phonetic -> semantic -> deep-speaker
+     re-emergence activations [Mechanistic Toy].
+  2. §7.5.2 Eq. (7-15): Logit Lens layer-to-vocabulary projection & LatentLens cross-modal
+     semantic mismatch detector (diagnosing sound-event hallucination despite correct
+     attention) [Exact Algorithm].
+  3. §7.5.3 Eq. (7-16): Causal Activation Patching (denoising restoration) & exact
+     Indirect Effect IE(l) [Exact Algorithm] on a localized residual-stream toy circuit
+     [Mechanistic Toy].
+  4. §7.5.4 Eq. (7-17)–(7-19): Overcomplete L1-Sparse Autoencoder (AudioSAE) dictionary
+     learning, monosemantic recovery MCC, residual-preserving hallucination clamping
+     [Exact Algorithm / Mechanistic Toy], and SARSteer orthogonal safe-ablated refusal
+     projection [Exact Algorithm].
 """
 from __future__ import annotations
 
@@ -29,25 +35,31 @@ def fit_ridge_probe(
     n_classes: int,
     reg_lambda: float = 1e-2,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Fit closed-form L2-regularized multi-class linear probe (one-hot ridge regression)."""
-    x = np.asarray(x_train, dtype=np.float64)
-    y = np.asarray(y_train_ids, dtype=np.int64).ravel()
+    """Fit closed-form L2-regularized multi-class linear probe (one-hot ridge regression).
+
+    Implements Ch 7 §7.5.1 Eq. (7-13)–(7-14).
+    Epistemic badge: [Exact Algorithm].
+    """
+    x = np.asarray(x_train, dtype=np.float64)  # (N, D)
+    y = np.asarray(y_train_ids, dtype=np.int64).ravel()  # (N,)
     if x.ndim != 2 or x.shape[0] != y.size:
         raise ValueError("x_train must be (N, D) matching len(y_train_ids)")
     if reg_lambda <= 0.0:
         raise ValueError("reg_lambda must be strictly positive")
 
     n_samples, dim = x.shape
-    x_mean = np.mean(x, axis=0)
-    xc = x - x_mean
-    y_oh = np.eye(n_classes, dtype=np.float64)[y]
-    y_mean = np.mean(y_oh, axis=0)
-    yc = y_oh - y_mean
+    # Center X and Y before solving so the intercept b is unpenalized by L2 ridge lambda.
+    x_mean = np.mean(x, axis=0)  # (D,)
+    xc = x - x_mean  # (N, D)
+    y_oh = np.eye(n_classes, dtype=np.float64)[y]  # (N, C)
+    y_mean = np.mean(y_oh, axis=0)  # (C,)
+    yc = y_oh - y_mean  # (N, C)
 
-    lhs = xc.T @ xc + reg_lambda * np.eye(dim, dtype=np.float64)
-    rhs = xc.T @ yc
-    w = np.linalg.solve(lhs, rhs)
-    b = y_mean - x_mean @ w
+    # Eq. (7-14): (X_c^T X_c + lambda * I) W = X_c^T Y_c (solved directly without explicit inversion).
+    lhs = xc.T @ xc + reg_lambda * np.eye(dim, dtype=np.float64)  # (D, D)
+    rhs = xc.T @ yc  # (D, C)
+    w = np.linalg.solve(lhs, rhs)  # (D, C)
+    b = y_mean - x_mean @ w  # (C,)
     return w, b
 
 
@@ -57,9 +69,13 @@ def eval_ridge_probe_acc(
     w: np.ndarray,
     b: np.ndarray,
 ) -> float:
-    """Evaluate top-1 accuracy of a fitted linear probe."""
-    logits = np.asarray(x_eval, dtype=np.float64) @ w + b
-    preds = np.argmax(logits, axis=1)
+    """Evaluate top-1 accuracy of a fitted linear probe.
+
+    Implements Ch 7 §7.5.1 linear probe evaluation.
+    Epistemic badge: [Exact Algorithm].
+    """
+    logits = np.asarray(x_eval, dtype=np.float64) @ w + b  # (N_eval, C)
+    preds = np.argmax(logits, axis=1)  # (N_eval,)
     return float(np.mean(preds == np.asarray(y_eval_ids, dtype=np.int64).ravel()))
 
 
@@ -71,6 +87,9 @@ def generate_hierarchical_layer_activations(
     seed: int = 2026,
 ) -> dict[str, object]:
     """Generate synthetic 12-layer SSL/LALM hidden states encoding 5 orthogonal subspaces.
+
+    Implements Ch 7 §7.5.1 synthetic layer-hierarchy benchmark.
+    Epistemic badge: [Mechanistic Toy] (orthogonal subspaces with smooth depth SNR envelopes).
 
     Layer SNR profiles mirror Pasad et al. (2021/2022) and 2024-2026 AudioLLM probing:
       - acoustic: peaks in layers 1-3, decays deeply
@@ -149,7 +168,11 @@ def evaluate_layer_probing(
     train_frac: float = 0.65,
     reg_lambda: float = 0.5,
 ) -> dict[str, list[float]]:
-    """Run train/test Ridge linear probing across every layer for every attribute."""
+    """Run train/test Ridge linear probing across every layer for every attribute.
+
+    Implements Ch 7 §7.5.1 Eq. (7-13)–(7-14) layerwise probing sweep.
+    Epistemic badge: [Exact Algorithm].
+    """
     n_layers, n_samples, _ = layers.shape
     split = int(round(n_samples * train_frac))
     curves: dict[str, list[float]] = {attr: [] for attr in labels}
@@ -167,10 +190,14 @@ def evaluate_layer_probing(
 # ---------------------------------------------------------------------------
 
 def rms_norm(x: np.ndarray, eps: float = 1e-6) -> np.ndarray:
-    """Apply RMSNorm along the last dimension."""
-    arr = np.asarray(x, dtype=np.float64)
-    rms = np.sqrt(np.mean(arr ** 2, axis=-1, keepdims=True) + eps)
-    return arr / rms
+    """Apply RMSNorm along the last dimension.
+
+    Implements Ch 7 §7.5.2 Eq. (7-15) pre-unembedding normalization.
+    Epistemic badge: [Exact Algorithm].
+    """
+    arr = np.asarray(x, dtype=np.float64)  # (..., D)
+    rms = np.sqrt(np.mean(arr ** 2, axis=-1, keepdims=True) + eps)  # (..., 1)
+    return arr / rms  # (..., D)
 
 
 def logit_lens_trajectory(
@@ -180,22 +207,26 @@ def logit_lens_trajectory(
 ) -> dict[str, object]:
     """Project layer hidden states (L, D) through shared unembedding matrix (V, D).
 
+    Implements Ch 7 §7.5.2 Eq. (7-15).
+    Epistemic badge: [Exact Algorithm].
+
     Returns layer-by-layer vocabulary probabilities, top-1 token IDs, and
     KL divergence D_KL(p_final || p_layer) measuring semantic convergence across depth.
     """
-    h = np.asarray(layer_states, dtype=np.float64)
-    wu = np.asarray(unembed_w, dtype=np.float64)
+    h = np.asarray(layer_states, dtype=np.float64)  # (L, D)
+    wu = np.asarray(unembed_w, dtype=np.float64)  # (V, D)
     if h.ndim != 2 or wu.ndim != 2 or h.shape[1] != wu.shape[1]:
         raise ValueError("layer_states (L, D) and unembed_w (V, D) must share D")
-    h_norm = rms_norm(h)
-    logits = h_norm @ wu.T
-    probs = stable_softmax(logits, axis=1, temperature=temperature)
-    p_final = probs[-1]
+    # Apply RMSNorm before W_U so early-layer residual norms match the final layer scale.
+    h_norm = rms_norm(h)  # (L, D)
+    logits = h_norm @ wu.T  # (L, V)
+    probs = stable_softmax(logits, axis=1, temperature=temperature)  # (L, V)
+    p_final = probs[-1]  # (V,)
     kl_to_final = np.array(
         [max(0.0, kl_divergence(p_final, np.maximum(probs[l], 1e-12) / np.sum(np.maximum(probs[l], 1e-12))))
          for l in range(h.shape[0])],
         dtype=np.float64,
-    )
+    )  # (L,)
     return {
         "logits": logits,
         "probs": probs,
@@ -212,27 +243,31 @@ def latent_lens_semantic_mismatch(
 ) -> dict[str, float]:
     """Diagnose LatentLens sound-event hallucination despite peaked audio attention.
 
+    Implements Ch 7 §7.5.2 LatentLens cross-modal semantic mismatch audit.
+    Epistemic badge: [Exact Algorithm].
+
     Computes:
       - attended_true_mass: total attention mass placed on true acoustic event frames
       - attended_concept_dist: attention-weighted mixture of frame concepts
       - semantic_alignment_cos: cosine similarity between attended concept & decoded token dist
       - semantic_mismatch_jsd: Jensen-Shannon divergence (nats) exposing text-prior override
     """
-    w = np.asarray(attn_weights, dtype=np.float64).ravel()
+    w = np.asarray(attn_weights, dtype=np.float64).ravel()  # (T,)
     w = w / np.sum(w)
-    fc = np.asarray(frame_concept_probs, dtype=np.float64)
-    dec = np.asarray(decoded_probs, dtype=np.float64).ravel()
+    fc = np.asarray(frame_concept_probs, dtype=np.float64)  # (T, C)
+    dec = np.asarray(decoded_probs, dtype=np.float64).ravel()  # (C,)
     dec = dec / np.sum(dec)
-    mask = np.asarray(true_event_frames, dtype=bool).ravel()
+    mask = np.asarray(true_event_frames, dtype=bool).ravel()  # (T,)
 
     attended_true_mass = float(np.sum(w[mask]))
-    attended_dist = w @ fc
+    # Compute what concept the model actually read from the attended acoustic frames.
+    attended_dist = w @ fc  # (C,)
     attended_dist = attended_dist / np.sum(attended_dist)
 
     cos_align = float(
         np.dot(attended_dist, dec) / (np.linalg.norm(attended_dist) * np.linalg.norm(dec) + 1e-12)
     )
-    m = 0.5 * (attended_dist + dec)
+    m = 0.5 * (attended_dist + dec)  # (C,)
     jsd = 0.5 * kl_divergence(attended_dist, np.maximum(m, 1e-12)) + 0.5 * kl_divergence(dec, np.maximum(m, 1e-12))
     return {
         "attended_true_mass": attended_true_mass,
@@ -249,6 +284,9 @@ def latent_lens_semantic_mismatch(
 
 def build_toy_audio_llm_circuit(n_layers: int = 6, dim: int = 12, seed: int = 2026) -> dict[str, object]:
     """Construct a deterministic residual-stream circuit with a localized audio-routing layer.
+
+    Implements Ch 7 §7.5.3 toy circuit for activation patching localization.
+    Epistemic badge: [Mechanistic Toy].
 
     Layer 2 (0-indexed; i.e., 3rd layer) performs the critical cross-modal audio-to-decision
     write into the residual stream; other layers perform minor contextual mixing.
@@ -311,8 +349,11 @@ def causal_activation_patching(
 ) -> dict[str, object]:
     """Compute exact layer-wise Indirect Effect IE(l) via denoising activation patching.
 
+    Implements Ch 7 §7.5.3 Eq. (7-16):
       IE(l) = m_patch(l) - m_corrupt
       IE_norm(l) = IE(l) / (m_clean - m_corrupt)
+      Delta_IE(l) = IE(l) - IE(l - 1)
+    Epistemic badge: [Exact Algorithm] (denoising causal mediation on toy circuit).
     """
     m_clean, clean_states = forward_toy_circuit(circuit, x_prompt, x_audio_clean)
     m_corrupt, _ = forward_toy_circuit(circuit, x_prompt, x_audio_corrupt)
@@ -355,6 +396,9 @@ def synthesize_polysemantic_audio_features(
 ) -> dict[str, object]:
     """Superpose n_concepts > d_model sparse monosemantic acoustic factors into R^{d_model}.
 
+    Implements Ch 7 §7.5.4 superposition data generator for AudioSAE dictionary recovery.
+    Epistemic badge: [Mechanistic Toy].
+
     Concept 0 represents a non-speech hallucination trigger (e.g., silence/noise loop);
     concepts 1..n_concepts-1 represent genuine acoustic/speech features.
     """
@@ -389,12 +433,15 @@ def sae_forward(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Forward pass of overcomplete ReLU Sparse Autoencoder.
 
+    Implements Ch 7 §7.5.4 Eq. (7-17):
       z = ReLU((x - b_dec) @ W_enc^T + b_enc)
       x_hat = z @ W_dec^T + b_dec
+    Epistemic badge: [Exact Algorithm].
     """
-    xc = x - b_dec[None, :]
-    z = np.maximum(0.0, xc @ w_enc.T + b_enc[None, :])
-    x_hat = z @ w_dec.T + b_dec[None, :]
+    # Center inputs around decoder bias b_dec before encoding (standard Bricken et al. SAE tie).
+    xc = x - b_dec[None, :]  # (N, d_model)
+    z = np.maximum(0.0, xc @ w_enc.T + b_enc[None, :])  # (N, d_sae)
+    x_hat = z @ w_dec.T + b_dec[None, :]  # (N, d_model)
     return z, x_hat
 
 
@@ -406,7 +453,11 @@ def train_audio_sae(
     n_steps: int = 160,
     seed: int = 2026,
 ) -> dict[str, object]:
-    """Train a deterministic L1-sparse overcomplete AudioSAE via Adam in pure NumPy."""
+    """Train a deterministic L1-sparse overcomplete AudioSAE via Adam in pure NumPy.
+
+    Implements Ch 7 §7.5.4 Eq. (7-17) MSE + lambda_1 * ||z||_1 with unit-norm decoder atoms.
+    Epistemic badge: [Exact Algorithm].
+    """
     x_arr = np.asarray(x, dtype=np.float64)
     n_samples, d_model = x_arr.shape
     rng = np.random.default_rng(seed)
@@ -482,12 +533,16 @@ def train_audio_sae(
 
 
 def sae_concept_mcc(w_dec: np.ndarray, dict_gt: np.ndarray) -> dict[str, object]:
-    """Compute signed Mean Cosine Correlation (MCC) for non-negative ReLU SAE atoms."""
-    d_dec = w_dec / (np.linalg.norm(w_dec, axis=0, keepdims=True) + 1e-12)
-    d_gt = dict_gt / (np.linalg.norm(dict_gt, axis=0, keepdims=True) + 1e-12)
-    cos_mat = d_gt.T @ d_dec  # signed cosine: ReLU z >= 0 aligns with positive atom direction
-    best_latents = np.argmax(cos_mat, axis=1)
-    best_cos = np.max(cos_mat, axis=1)
+    """Compute signed Mean Cosine Correlation (MCC) for non-negative ReLU SAE atoms.
+
+    Implements Ch 7 §7.5.4 dictionary recovery metric.
+    Epistemic badge: [Exact Algorithm].
+    """
+    d_dec = w_dec / (np.linalg.norm(w_dec, axis=0, keepdims=True) + 1e-12)  # (d_model, d_sae)
+    d_gt = dict_gt / (np.linalg.norm(dict_gt, axis=0, keepdims=True) + 1e-12)  # (d_model, n_concepts)
+    cos_mat = d_gt.T @ d_dec  # (n_concepts, d_sae); signed cosine because ReLU z >= 0 fixes sign
+    best_latents = np.argmax(cos_mat, axis=1)  # (n_concepts,)
+    best_cos = np.max(cos_mat, axis=1)  # (n_concepts,)
     return {
         "mcc": float(np.mean(best_cos)),
         "per_concept_cos": best_cos,
@@ -506,18 +561,24 @@ def sae_steer_activation(
 ) -> np.ndarray:
     """Residual-preserving AudioSAE steering intervention on a target latent.
 
-      x_steered = x + (x_hat_steered - x_hat)
+    Implements Ch 7 §7.5.4 Eq. (7-18):
+      x_steered = x + (x_hat_steered - x_hat) = x + (scale - 1) * z_{j*} * W_{dec, :, j*}
     Notice when scale == 1.0, x_steered == x identically (exact zero-perturbation limit).
+    Epistemic badge: [Exact Algorithm].
     """
-    z, x_hat = sae_forward(x, w_enc, b_enc, w_dec, b_dec)
+    z, x_hat = sae_forward(x, w_enc, b_enc, w_dec, b_dec)  # (N, d_sae), (N, d_model)
     z_steer = z.copy()
     z_steer[:, latent_index] *= scale
-    x_hat_steer = z_steer @ w_dec.T + b_dec[None, :]
+    x_hat_steer = z_steer @ w_dec.T + b_dec[None, :]  # (N, d_model)
+    # Adding the delta to raw x preserves the SAE reconstruction residual (x - x_hat) untouched.
     return x + (x_hat_steer - x_hat)
 
 
 def sae_hallucination_steering_demo(seed: int = 2026) -> dict[str, object]:
     """Train AudioSAE on polysemantic features and clamp the hallucination latent.
+
+    Implements Ch 7 §7.5.4 Eq. (7-17)–(7-18) end-to-end hallucination suppression demo.
+    Epistemic badge: [Mechanistic Toy].
 
     Quantifies non-speech hallucination false-trigger rate before vs. after clamping
     alongside clean-speech preservation (mirroring AudioSAE arXiv:2602.05027).
@@ -588,16 +649,19 @@ def sarsteer_safe_ablated_projection(
 ) -> dict[str, float]:
     """SARSteer safe-ablated refusal steering geometry (arXiv:2510.17633).
 
-    Removes the component of v_refusal that overlaps the benign/safe subspace S_safe:
-      v_perp = (I - Q Q^T) v_refusal
-    so steering h' = h + eta * v_perp preserves benign audio utility while shifting
-    harmful audio activations onto the refusal direction.
+    Implements Ch 7 §7.5.4 Eq. (7-19):
+      v_perp = (I - Q Q^T) v_refusal / ||(I - Q Q^T) v_refusal||_2
+      h' = h + eta * v_perp
+    so steering preserves benign audio utility (zero drift inside safe subspace Q)
+    while shifting harmful audio activations onto the refusal direction.
+    Epistemic badge: [Exact Algorithm].
     """
-    q, _ = np.linalg.qr(np.asarray(safe_basis, dtype=np.float64))
-    vr = np.asarray(v_refusal, dtype=np.float64).ravel()
-    vr_unit = vr / (np.linalg.norm(vr) + 1e-12)
-    v_perp = vr_unit - q @ (q.T @ vr_unit)
-    v_perp /= np.linalg.norm(v_perp) + 1e-12
+    q, _ = np.linalg.qr(np.asarray(safe_basis, dtype=np.float64))  # (D, K_safe) orthonormal basis
+    vr = np.asarray(v_refusal, dtype=np.float64).ravel()  # (D,)
+    vr_unit = vr / (np.linalg.norm(vr) + 1e-12)  # (D,)
+    # Project out component in span(Q) so Q^T v_perp == 0 to machine precision.
+    v_perp = vr_unit - q @ (q.T @ vr_unit)  # (D,)
+    v_perp /= np.linalg.norm(v_perp) + 1e-12  # (D,)
 
     hb = np.asarray(h_benign, dtype=np.float64)
     hh = np.asarray(h_harmful, dtype=np.float64)

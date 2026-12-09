@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="omni-cover" viewBox="0 0 860 444" role="img" aria-labelledby="omni-cover-title omni-cover-desc">
   <title id="omni-cover-title">全模态与实时全双工语音语言模型三步核心机制示意图</title>
-  <desc id="omni-cover-desc">顶部三步路径概括全书主线。左上方展示 24 kHz 连续波形与 100 Hz 对数梅尔谱经 Split-RVQ 压缩为 12.5 Hz 语义与声学离散 token；左下方展示 Thinker 与 Talker 双流解耦、3D TMRoPE 40 ms 时钟及因果 Code2Wav 流式合成；右侧对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词与真实打断的双通道重叠。</desc>
+  <desc id="omni-cover-desc">顶部三步路径以通俗副标题概括全书主线。左上方展示 24 kHz 连续波形（附 100 Hz 对数梅尔时频视图）经 Split-RVQ 编码压缩为 12.5 Hz 的 8 路离散码本（CB0 语义 + CB1..7 声学）；左下方展示 Thinker 大脑与 Talker 嘴巴双流解耦、3D TMRoPE 40 ms 音视时钟、同帧 8 码本 MTP 残差预测（CB0 + CB1 + CB2–7）及因果 Code2Wav 流式合成；右侧以同色图例对比级联管线 1150 ms 与原生全双工 320 ms 延迟瀑布，并展示回馈词保流与真实打断 KV 回滚。</desc>
   <defs>
     <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
@@ -59,7 +59,7 @@
         0% { transform: translateX(0px); opacity: 0; }
         18% { opacity: 0.95; }
         78% { opacity: 0.95; }
-        100% { transform: translateX(22px); opacity: 0; }
+        100% { transform: translateX(20px); opacity: 0; }
       }
       @keyframes omni-duplex {
         0%, 100% { opacity: 0.25; }
@@ -78,408 +78,414 @@
   <rect x="1" y="1" width="858" height="442" rx="10" fill="#FAF8F3" stroke="#D5CFC2" stroke-width="1.5"/>
   <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
 
-  <!-- Top 3-step pipeline banner -->
-  <rect x="16" y="14" width="828" height="32" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
-  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12.0" font-weight="700">
-    <text x="34" y="34.5" fill="#1F5A92">01 · 连续声波 → 12.5 Hz 离散 token</text>
-    <text x="260" y="34.5" fill="#8A8275">──▶</text>
-    <text x="300" y="34.5" fill="#237263">02 · 多流 Thinker–Talker + 3D TMRoPE</text>
-    <text x="574" y="34.5" fill="#8A8275">──▶</text>
-    <text x="614" y="34.5" fill="#B84A2E">03 · 原生全双工 320 ms 实时交互</text>
+  <!-- Top 3-step pipeline banner with plain-language beginner subtitles -->
+  <rect x="16" y="10" width="828" height="40" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle">
+    <text x="148" y="26.5" fill="#1F5A92" font-size="11.2" font-weight="700">01 · 连续声波 → 12.5 Hz 离散码</text>
+    <text x="148" y="42.0" fill="#5D5951" font-size="8.6" font-weight="600">把声音切块编码（说啥 + 音色）</text>
+    <text x="286" y="34.5" fill="#8A8275" font-size="11.0" font-weight="700">──▶</text>
+    <text x="430" y="26.5" fill="#237263" font-size="11.2" font-weight="700">02 · Thinker–Talker + 3D TMRoPE</text>
+    <text x="430" y="42.0" fill="#5D5951" font-size="8.6" font-weight="600">大脑思考 + 嘴巴流式发声</text>
+    <text x="574" y="34.5" fill="#8A8275" font-size="11.0" font-weight="700">──▶</text>
+    <text x="714" y="26.5" fill="#B84A2E" font-size="11.2" font-weight="700">03 · 原生全双工 320 ms 交互</text>
+    <text x="714" y="42.0" fill="#5D5951" font-size="8.6" font-weight="600">像真人边听边聊 · 不误断 · 秒让话</text>
   </g>
 
-  <!-- PANEL 1 (Left-Top): Continuous 24 kHz Waveform + 100 Hz Mel -> Split-RVQ 12.5 Hz -->
-  <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-  <text x="30" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="700">声学编解码 · 24 kHz 波形 → 12.5 Hz Split-RVQ</text>
-  <text x="498" y="77" text-anchor="end" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">1920× 降采样 · 80 ms/帧</text>
+  <!-- PANEL 1 (Left-Top): Continuous 24 kHz Waveform (+ 100 Hz Mel view) -> Split-RVQ 12.5 Hz (8 CBs) -->
+  <rect x="16" y="58" width="496" height="194" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+  <text x="30" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.4" font-weight="700">声学编解码 · 24 kHz 波形 → 12.5 Hz Split-RVQ</text>
+  <text x="498" y="77" text-anchor="end" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.2" font-weight="700">1920× 压缩 · 8 码本 · 80 ms/帧</text>
 
-  <!-- Stage A: 24 kHz PCM + 100 Hz Log-Mel -->
-  <rect x="28" y="90" width="134" height="60" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
-  <text x="35" y="102.5" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.0" font-weight="700">24 kHz PCM</text>
-  <path d="M34 129H156" stroke="#E6E1D6" stroke-width="1"/>
-  <path d="M34.0 128.5 L35.3 127.7 L36.5 127.1 L37.8 127.9 L39.1 128.8 L40.4 127.9 L41.6 130.2 L42.9 134.5 L44.2 133.5 L45.4 129.5 L46.7 125.8 L48.0 122.5 L49.2 124.9 L50.5 128.4 L51.8 125.7 L53.1 128.9 L54.3 138.8 L55.6 139.8 L56.9 134.2 L58.1 126.6 L59.4 117.8 L60.7 120.4 L62.0 127.6 L63.2 124.6 L64.5 126.1 L65.8 137.3 L67.0 141.1 L68.3 138.3 L69.6 131.0 L70.9 119.5 L72.1 119.3 L73.4 126.8 L74.7 125.6 L75.9 125.4 L77.2 132.6 L78.5 136.6 L79.8 137.5 L81.0 134.0 L82.3 124.1 L83.6 120.9 L84.8 126.1 L86.1 126.4 L87.4 125.7 L88.6 130.1 L89.9 133.8 L91.2 137.3 L92.5 137.2 L93.7 127.0 L95.0 120.0 L96.3 124.0 L97.5 125.3 L98.8 124.8 L100.1 128.7 L101.4 132.1 L102.6 137.9 L103.9 142.0 L105.2 131.3 L106.4 120.0 L107.7 121.7 L109.0 123.7 L110.2 124.3 L111.5 127.9 L112.8 129.5 L114.1 134.9 L115.3 141.9 L116.6 135.2 L117.9 124.0 L119.1 122.5 L120.4 123.4 L121.7 124.6 L123.0 127.9 L124.2 127.9 L125.5 131.3 L126.8 140.0 L128.0 137.9 L129.3 127.6 L130.6 123.2 L131.9 121.7 L133.1 122.9 L134.4 127.7 L135.7 127.0 L136.9 128.6 L138.2 139.2 L139.5 140.7 L140.8 131.6 L142.0 125.6 L143.3 122.2 L144.6 122.9 L145.8 127.8 L147.1 127.7 L148.4 127.4 L149.6 132.5 L150.9 134.1 L152.2 131.3 L153.5 128.9 L154.7 127.2 L156.0 127.2" fill="none" stroke="#1F5A92" stroke-width="1.65" stroke-linejoin="round"/>
+  <!-- Stage A: 24 kHz PCM (primary encoder input) + 100 Hz Log-Mel (spectral reference view) -->
+  <rect x="28" y="88" width="132" height="58" rx="6" fill="#FAF8F3" stroke="#1F5A92" stroke-opacity=".45" stroke-width="1.1"/>
+  <text x="35" y="100" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8" font-weight="700">24 kHz PCM</text>
+  <text x="154" y="100" text-anchor="end" fill="#6E695F" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.0">原始声波</text>
+  <path d="M34 124H154" stroke="#E6E1D6" stroke-width="1"/>
+  <path d="M34.0 123.5 L35.2 122.8 L36.5 122.3 L37.8 123.0 L39.0 123.8 L40.2 123.0 L41.5 125.1 L42.8 129.2 L44.0 128.2 L45.2 124.5 L46.5 121.0 L47.8 117.9 L49.0 120.1 L50.2 123.4 L51.5 120.9 L52.8 123.9 L54.0 133.2 L55.2 134.1 L56.5 128.9 L57.8 121.7 L59.0 113.5 L60.2 115.9 L61.5 122.7 L62.8 119.8 L64.0 121.3 L65.2 131.8 L66.5 135.4 L67.8 132.7 L69.0 125.9 L70.2 115.1 L71.5 114.9 L72.8 121.9 L74.0 120.8 L75.2 120.7 L76.5 127.3 L77.8 131.2 L79.0 132.0 L80.2 128.7 L81.5 119.4 L82.8 116.4 L84.0 121.2 L85.2 121.5 L86.5 120.9 L87.8 125.0 L89.0 128.5 L90.2 131.8 L91.5 131.7 L92.8 122.1 L94.0 115.6 L95.2 119.3 L96.5 120.6 L97.8 120.0 L99.0 123.7 L100.2 126.9 L101.5 132.4 L102.8 136.2 L104.0 126.2 L105.2 115.5 L106.5 117.2 L107.8 119.1 L109.0 119.6 L110.2 123.0 L111.5 124.5 L112.8 129.5 L114.0 136.1 L115.2 129.8 L116.5 119.3 L117.8 117.9 L119.0 118.7 L120.2 119.9 L121.5 123.0 L122.8 123.0 L124.0 126.2 L125.2 134.3 L126.5 132.4 L127.8 122.7 L129.0 118.5 L130.2 117.1 L131.5 118.3 L132.8 122.8 L134.0 122.1 L135.2 123.6 L136.5 133.5 L137.8 135.0 L139.0 126.4 L140.2 120.8 L141.5 117.6 L142.8 118.3 L144.0 122.8 L145.2 122.8 L146.5 122.5 L147.8 127.2 L149.0 128.8 L150.2 126.1 L151.5 123.9 L152.8 122.3 L154.0 122.3" fill="none" stroke="#1F5A92" stroke-width="1.65" stroke-linejoin="round"/>
 
-  <text x="95" y="160.5" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6">↓ STFT / 10 ms hop</text>
+  <text x="94" y="156.5" text-anchor="middle" fill="#6E695F" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.2">↓ STFT 时频视图（参考）</text>
 
-  <rect x="28" y="165" width="134" height="57" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
-  <text x="35" y="176" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.0" font-weight="700">100 Hz Log-Mel</text>
+  <rect x="28" y="162" width="132" height="56" rx="6" fill="#FAF8F3" stroke="#D8D2C5" stroke-dasharray="3 2"/>
+  <text x="35" y="173.5" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">100 Hz Log-Mel</text>
   <g>
-    <rect x="34.7" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="34.7" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="34.7" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="34.7" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="34.7" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="34.7" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
-    <rect x="40.8" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="40.8" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="40.8" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="40.8" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="40.8" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="40.8" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
-    <rect x="46.9" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="46.9" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="46.9" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="46.9" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="46.9" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="46.9" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
-    <rect x="53.0" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="53.0" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="53.0" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="53.0" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="53.0" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="53.0" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="59.1" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="59.1" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="59.1" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="59.1" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="59.1" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="59.1" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="65.2" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="65.2" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="65.2" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="65.2" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="65.2" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="65.2" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="71.3" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="71.3" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="71.3" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="71.3" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="71.3" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="71.3" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="77.4" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="77.4" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="77.4" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="77.4" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="77.4" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="77.4" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="83.5" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="83.5" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="83.5" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="83.5" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="83.5" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="83.5" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="89.6" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="89.6" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="89.6" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="89.6" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="89.6" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="89.6" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="95.7" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="95.7" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="95.7" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="95.7" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="95.7" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="95.7" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="101.8" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="101.8" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="101.8" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="101.8" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="101.8" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="101.8" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="107.9" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="107.9" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="107.9" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="107.9" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="107.9" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="107.9" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="114.0" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="114.0" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="114.0" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="114.0" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="114.0" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="114.0" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="120.1" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="120.1" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="120.1" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="120.1" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="120.1" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="120.1" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="126.2" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="126.2" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="126.2" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="126.2" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="126.2" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="126.2" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="132.3" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="132.3" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="132.3" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="132.3" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="132.3" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="132.3" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="138.4" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="138.4" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="138.4" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="138.4" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="138.4" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="138.4" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="144.5" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
-    <rect x="144.5" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="144.5" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="144.5" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="144.5" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#B84A2E" opacity="0.84"/>
-    <rect x="144.5" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="150.6" y="179.7" width="4.7" height="4.8" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
-    <rect x="150.6" y="185.9" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
-    <rect x="150.6" y="192.0" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.52"/>
-    <rect x="150.6" y="198.2" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="150.6" y="204.4" width="4.7" height="4.8" rx="1.1" fill="#A8761A" opacity="0.76"/>
-    <rect x="150.6" y="210.5" width="4.7" height="4.8" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="34.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="34.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="34.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="34.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="34.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="34.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
+    <rect x="40.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="40.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="40.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="40.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="40.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="40.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
+    <rect x="46.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="46.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="46.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="46.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="46.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="46.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
+    <rect x="52.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="52.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="52.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="52.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="52.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="52.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="58.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="58.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="58.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="58.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="58.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="58.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="64.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="64.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="64.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="64.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="64.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="64.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="70.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="70.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="70.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="70.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="70.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="70.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="76.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="76.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="76.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="76.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="76.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="76.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="82.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="82.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="82.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="82.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="82.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="82.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="88.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="88.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="88.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="88.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="88.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="88.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="94.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="94.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="94.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="94.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="94.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="94.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="100.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="100.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="100.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="100.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="100.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="100.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="106.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="106.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="106.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="106.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="106.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="106.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="112.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="112.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="112.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="112.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="112.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="112.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="118.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="118.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="118.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="118.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="118.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="118.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="124.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="124.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="124.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="124.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="124.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="124.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="130.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="130.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="130.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="130.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="130.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="130.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="136.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="136.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="136.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="136.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="136.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="136.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="142.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
+    <rect x="142.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="142.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="142.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="142.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#B84A2E" opacity="0.84"/>
+    <rect x="142.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="148.7" y="177.7" width="4.6" height="4.6" rx="1.1" fill="#DDD6C8" opacity="0.42"/>
+    <rect x="148.7" y="183.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
+    <rect x="148.7" y="189.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.52"/>
+    <rect x="148.7" y="195.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="148.7" y="201.7" width="4.6" height="4.6" rx="1.1" fill="#A8761A" opacity="0.76"/>
+    <rect x="148.7" y="207.7" width="4.6" height="4.6" rx="1.1" fill="#1F5A92" opacity="0.24"/>
   </g>
-  <line class="scan-line" x1="36" y1="108" x2="36" y2="147" stroke="#237263" stroke-width="2" stroke-linecap="round"/>
-  <line class="scan-line" x1="36" y1="180" x2="36" y2="217" stroke="#237263" stroke-width="2" stroke-linecap="round"/>
-  <text x="95" y="239" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="600">连续声波与时频谱</text>
+  <line class="scan-line" x1="36" y1="105" x2="36" y2="142" stroke="#237263" stroke-width="2" stroke-linecap="round"/>
+  <line class="scan-line" x1="36" y1="177" x2="36" y2="213" stroke="#237263" stroke-width="2" stroke-linecap="round"/>
+  <text x="94" y="236" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.4" font-weight="600">连续声波与时频视图</text>
 
-  <!-- Stage B: Split-RVQ Encoder Funnel -->
-  <path d="M162 120H169V156H176M162 194H169V156" fill="none" stroke="#8A8275" stroke-width="1.5"/>
-  <path d="M169 156H177" fill="none" stroke="#8A8275" stroke-width="1.5" marker-end="url(#arr-gray)"/>
-  <rect x="180" y="114" width="68" height="84" rx="7" fill="#2A2F35" stroke="#555B64" stroke-width="1.2"/>
-  <text x="214" y="135" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" font-weight="700">Split-RVQ</text>
-  <text x="214" y="150" text-anchor="middle" fill="#D5CFC2" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.2">残差量化</text>
-  <path d="M190 159H238" stroke="#555B64" stroke-width="1"/>
-  <text x="214" y="174" text-anchor="middle" fill="#89C9E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">CB0 语义</text>
-  <text x="214" y="188" text-anchor="middle" fill="#EFC97D" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">CB1..7 声学</text>
+  <!-- Stage B: Direct linear flow 24 kHz PCM -> Split-RVQ Encoder -->
+  <path d="M160 117H170V145H179" fill="none" stroke="#1F5A92" stroke-width="1.65" marker-end="url(#arr-blue)"/>
+  <rect x="181" y="103" width="70" height="96" rx="7" fill="#2A2F35" stroke="#555B64" stroke-width="1.2"/>
+  <text x="216" y="121" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.6" font-weight="700">Split-RVQ</text>
+  <text x="216" y="135" text-anchor="middle" fill="#D5CFC2" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.4">分层残差量化</text>
+  <path d="M191 143H241" stroke="#555B64" stroke-width="1"/>
+  <text x="216" y="158" text-anchor="middle" fill="#89C9E8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">CB0 语义</text>
+  <text x="216" y="172.5" text-anchor="middle" fill="#EFC97D" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.3" font-weight="700">CB1..7 声学</text>
+  <text x="216" y="188.5" text-anchor="middle" fill="#C7C1B5" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.1">共 8 路码本</text>
 
   <!-- Split arrows from Encoder to Semantic CB0 and Acoustic CB1..7 -->
-  <path d="M248 140H260V124H271" fill="none" stroke="#1F5A92" stroke-width="1.6" marker-end="url(#arr-blue)"/>
-  <path d="M248 172H260V179H271" fill="none" stroke="#A8761A" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <path d="M251 132H262V122H271" fill="none" stroke="#1F5A92" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <path d="M251 170H262V176H271" fill="none" stroke="#A8761A" stroke-width="1.6" marker-end="url(#arr-amber)"/>
 
-  <!-- Stage C: 12.5 Hz Discrete Token Grid -->
-  <rect x="274" y="90" width="224" height="132" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
-  <text x="281" y="106" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="600">t(ms)</text>
-  <text x="281" y="128" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">CB0</text>
-  <path d="M280 141H492" stroke="#D5CFC2" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="281" y="160.5" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.2" font-weight="700">CB1</text>
-  <text x="281" y="182.5" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.2" font-weight="700">CB2</text>
-  <text x="281" y="204.5" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="600">CB3–7</text>
+  <!-- Stage C: 12.5 Hz Discrete Token Grid (8 codebooks: CB0 + CB1..7) -->
+  <rect x="274" y="88" width="224" height="130" rx="6" fill="#FAF8F3" stroke="#D8D2C5"/>
+  <text x="281" y="103" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">t(ms)</text>
+  <text x="281" y="124.5" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.2" font-weight="700">CB0</text>
+  <path d="M280 138H492" stroke="#D5CFC2" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="281" y="157" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.0" font-weight="700">CB1</text>
+  <text x="281" y="179" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.0" font-weight="700">CB2</text>
+  <text x="281" y="201" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">CB3–7</text>
   <g>
-    <text x="338" y="106" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8">0</text>
+    <text x="338" y="103" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6">0</text>
     <g class="tok-pulse tok-col-0">
-      <rect x="324" y="114" width="28" height="20" rx="4" fill="#1F5A92"/><text x="338" y="127.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">412</text>
-      <rect x="324" y="148" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="338" y="160" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">073</text>
-      <rect x="324" y="170" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="338" y="182" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">319</text>
-      <rect x="324" y="192" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="338" y="204" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">128</text>
+      <rect x="324" y="111" width="28" height="20" rx="4" fill="#1F5A92"/><text x="338" y="124.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">412</text>
+      <rect x="324" y="145" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="338" y="157" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">073</text>
+      <rect x="324" y="167" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="338" y="179" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">319</text>
+      <rect x="324" y="189" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="338" y="201" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">128</text>
     </g>
-    <text x="372" y="106" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8">80</text>
+    <text x="372" y="103" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6">80</text>
     <g class="tok-pulse tok-col-1">
-      <rect x="358" y="114" width="28" height="20" rx="4" fill="#1F5A92"/><text x="372" y="127.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">809</text>
-      <rect x="358" y="148" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="372" y="160" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">518</text>
-      <rect x="358" y="170" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="372" y="182" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">642</text>
-      <rect x="358" y="192" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="372" y="204" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">704</text>
+      <rect x="358" y="111" width="28" height="20" rx="4" fill="#1F5A92"/><text x="372" y="124.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">809</text>
+      <rect x="358" y="145" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="372" y="157" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">518</text>
+      <rect x="358" y="167" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="372" y="179" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">642</text>
+      <rect x="358" y="189" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="372" y="201" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">704</text>
     </g>
-    <text x="406" y="106" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8">160</text>
+    <text x="406" y="103" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6">160</text>
     <g class="tok-pulse tok-col-2">
-      <rect x="392" y="114" width="28" height="20" rx="4" fill="#1F5A92"/><text x="406" y="127.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">104</text>
-      <rect x="392" y="148" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="406" y="160" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">294</text>
-      <rect x="392" y="170" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="406" y="182" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">088</text>
-      <rect x="392" y="192" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="406" y="204" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">531</text>
+      <rect x="392" y="111" width="28" height="20" rx="4" fill="#1F5A92"/><text x="406" y="124.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">104</text>
+      <rect x="392" y="145" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="406" y="157" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">294</text>
+      <rect x="392" y="167" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="406" y="179" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">088</text>
+      <rect x="392" y="189" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="406" y="201" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">531</text>
     </g>
-    <text x="440" y="106" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8">240</text>
+    <text x="440" y="103" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6">240</text>
     <g class="tok-pulse tok-col-3">
-      <rect x="426" y="114" width="28" height="20" rx="4" fill="#1F5A92"/><text x="440" y="127.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">627</text>
-      <rect x="426" y="148" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="440" y="160" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">841</text>
-      <rect x="426" y="170" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="440" y="182" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">475</text>
-      <rect x="426" y="192" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="440" y="204" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">219</text>
+      <rect x="426" y="111" width="28" height="20" rx="4" fill="#1F5A92"/><text x="440" y="124.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">627</text>
+      <rect x="426" y="145" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="440" y="157" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">841</text>
+      <rect x="426" y="167" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="440" y="179" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">475</text>
+      <rect x="426" y="189" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="440" y="201" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">219</text>
     </g>
-    <text x="474" y="106" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8">320</text>
+    <text x="474" y="103" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6">320</text>
     <g class="tok-pulse tok-col-4">
-      <rect x="460" y="114" width="28" height="20" rx="4" fill="#1F5A92"/><text x="474" y="127.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">953</text>
-      <rect x="460" y="148" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="474" y="160" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">162</text>
-      <rect x="460" y="170" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="474" y="182" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">910</text>
-      <rect x="460" y="192" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="474" y="204" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">684</text>
+      <rect x="460" y="111" width="28" height="20" rx="4" fill="#1F5A92"/><text x="474" y="124.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">953</text>
+      <rect x="460" y="145" width="28" height="18" rx="3.5" fill="#EDD29A" stroke="#A8761A" stroke-width="0.9"/><text x="474" y="157" text-anchor="middle" fill="#5D3E08" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">162</text>
+      <rect x="460" y="167" width="28" height="18" rx="3.5" fill="#F5E3BD" stroke="#A8761A" stroke-width="0.8"/><text x="474" y="179" text-anchor="middle" fill="#6F4C10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="600">910</text>
+      <rect x="460" y="189" width="28" height="18" rx="3.5" fill="#FAF0DC" stroke="#C79E49" stroke-width="0.8" stroke-dasharray="2.5 1.5"/><text x="474" y="201" text-anchor="middle" fill="#7D5C1F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">684</text>
     </g>
   </g>
-  <text x="386" y="239" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="700">CB0 语义蒸馏 · CB1..7 声学残差（80 ms/帧）</text>
+  <text x="386" y="236" text-anchor="middle" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="700">8 路码本：CB0 语义(说啥) + CB1..7 声学(音色)</text>
 
-  <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Causal Code2Wav -->
-  <rect x="16" y="264" width="496" height="166" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-  <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="700">多流主干 · Thinker–Talker 解耦与因果合成</text>
-  <text x="498" y="285" text-anchor="end" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">3D TMRoPE · 40 ms 时钟</text>
+  <!-- PANEL 2 (Left-Bottom): Thinker-Talker + 3D TMRoPE -> Unified 8-CB MTP -> Causal Code2Wav -->
+  <rect x="16" y="260" width="496" height="172" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+  <text x="30" y="279" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.4" font-weight="700">多流主干 · Thinker–Talker 解耦与流式合成</text>
+  <text x="498" y="279" text-anchor="end" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.2" font-weight="700">3D TMRoPE · 40 ms 时钟 · 8 码本</text>
 
   <!-- Thinker Card -->
-  <rect x="28" y="296" width="166" height="104" rx="7" fill="#F8F5FA" stroke="#6F4B7E" stroke-width="1.35"/>
-  <text x="37" y="312" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">Thinker (LLM)</text>
-  <text x="186" y="312" text-anchor="end" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5">Text+hₜ</text>
-  <rect x="36" y="319" width="150" height="20" rx="4" fill="#EFE8F4" stroke="#CBB7D7" stroke-width="0.9"/>
-  <text x="111" y="332" text-anchor="middle" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">3D TMRoPE (t, h, w) · 40 ms</text>
+  <rect x="28" y="289" width="158" height="112" rx="7" fill="#F8F5FA" stroke="#6F4B7E" stroke-width="1.35"/>
+  <text x="36" y="305" fill="#6F4B7E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="700">Thinker (大脑)</text>
+  <text x="179" y="305" text-anchor="end" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">LLM</text>
+  <rect x="35" y="312" width="144" height="21" rx="4" fill="#EFE8F4" stroke="#CBB7D7" stroke-width="0.9"/>
+  <text x="107" y="325.5" text-anchor="middle" fill="#6F4B7E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.2" font-weight="700">3D TMRoPE · 40 ms 音视时钟</text>
 
-  <!-- Multimodal chips -> Text token chips -->
-  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700" text-anchor="middle">
-    <rect x="37" y="348" width="19" height="18" rx="3.5" fill="#1F5A92"/>
-    <text x="46.5" y="360" fill="#FFFFFF">A</text>
-    <rect x="59" y="348" width="19" height="18" rx="3.5" fill="#237263"/>
-    <text x="68.5" y="360" fill="#FFFFFF">V</text>
-    <text x="86" y="360" fill="#8A8275" font-size="9.5">→</text>
-    <rect x="94" y="348" width="28" height="18" rx="3.5" fill="#6F4B7E"/>
-    <text x="108" y="360" fill="#FFFFFF">T₁</text>
-    <rect x="125" y="348" width="28" height="18" rx="3.5" fill="#6F4B7E"/>
-    <text x="139" y="360" fill="#FFFFFF">T₂</text>
-    <rect x="156" y="348" width="28" height="18" rx="3.5" fill="#6F4B7E" opacity=".82"/>
-    <text x="170" y="360" fill="#FFFFFF">T₃</text>
+  <!-- Multimodal input chips -> Text token chips -->
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.2" font-weight="700" text-anchor="middle">
+    <rect x="35" y="341" width="27" height="19" rx="3.5" fill="#1F5A92"/>
+    <text x="48.5" y="353.5" fill="#FFFFFF">听A</text>
+    <rect x="65" y="341" width="27" height="19" rx="3.5" fill="#237263"/>
+    <text x="78.5" y="353.5" fill="#FFFFFF">视V</text>
+    <text x="99.5" y="354" fill="#8A8275" font-size="9.2">→</text>
+    <rect x="107" y="341" width="22" height="19" rx="3.5" fill="#6F4B7E"/>
+    <text x="118" y="353.5" fill="#FFFFFF">词1</text>
+    <rect x="132" y="341" width="22" height="19" rx="3.5" fill="#6F4B7E"/>
+    <text x="143" y="353.5" fill="#FFFFFF">词2</text>
+    <rect x="157" y="341" width="22" height="19" rx="3.5" fill="#6F4B7E" opacity=".84"/>
+    <text x="168" y="353.5" fill="#FFFFFF">词3</text>
   </g>
-  <text x="111" y="388" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.3">语义推理 + 隐状态桥接</text>
+  <text x="107" y="377" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.4">理解音视频 · 专注文本推理</text>
+  <text x="107" y="391.5" text-anchor="middle" fill="#6F4B7E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.3" font-weight="700">传隐状态 hₜ 给嘴巴</text>
 
   <!-- Hidden-state bridge Thinker -> Talker -->
-  <path d="M194 348H218" fill="none" stroke="#6F4B7E" stroke-width="1.8" marker-end="url(#arr-plum)"/>
-  <circle class="bridge-dot" cx="195" cy="348" r="3.4" fill="#6F4B7E"/>
-  <text x="207" y="339" text-anchor="middle" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.8" font-weight="700">hₜ</text>
+  <path d="M186 345H208" fill="none" stroke="#6F4B7E" stroke-width="1.8" marker-end="url(#arr-plum)"/>
+  <circle class="bridge-dot" cx="187" cy="345" r="3.4" fill="#6F4B7E"/>
+  <text x="197" y="336" text-anchor="middle" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.0" font-weight="700">hₜ</text>
 
-  <!-- Talker Card (Same-Frame Residual Multi-Codebook MTP) -->
-  <rect x="222" y="296" width="168" height="104" rx="7" fill="#F1F8F6" stroke="#237263" stroke-width="1.35"/>
-  <text x="230" y="308.5" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" font-weight="700">Talker (MTP)</text>
-  <text x="383" y="308.5" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">12.5 Hz</text>
+  <!-- Talker Card (Unified 8-Codebook Same-Frame Residual MTP: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
+  <rect x="212" y="289" width="182" height="112" rx="7" fill="#F1F8F6" stroke="#237263" stroke-width="1.35"/>
+  <text x="220" y="303.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="700">Talker (嘴巴·MTP)</text>
+  <text x="387" y="303.5" text-anchor="end" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="700">12.5 Hz</text>
 
-  <!-- Same-frame residual MTP multi-codebook grid (aligned in same frame column t, Eq. 4-19) -->
-  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-weight="700">
-    <!-- Frame column headers -->
-    <text x="279" y="319.0" text-anchor="middle" fill="#6E695F" font-size="7.0" font-weight="600">t=0</text>
-    <text x="317" y="319.0" text-anchor="middle" fill="#6E695F" font-size="7.0" font-weight="600">t=1</text>
-    <text x="365" y="319.0" text-anchor="middle" fill="#237263" font-size="7.4" font-weight="700">t</text>
+  <!-- Unified 8-CB same-frame MTP grid matching Panel 1 tokens (412/073/319 -> 809/518/2-7) -->
+  <g font-weight="700">
+    <!-- Column headers -->
+    <text x="276" y="317" text-anchor="middle" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="600">t-1</text>
+    <text x="351" y="317" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.2">帧 t (同帧)</text>
 
-    <!-- Row labels -->
-    <text x="227" y="333.2" fill="#1F5A92" font-size="7.0">CB0</text>
-    <text x="227" y="351.7" fill="#237263" font-size="7.0">CB1</text>
-    <text x="227" y="370.2" fill="#A8761A" font-size="6.8">CB2..15</text>
+    <!-- Row labels (8 codebooks total: CB0 + CB1 + CB2-7) -->
+    <text x="219" y="332" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2">CB0</text>
+    <text x="219" y="352" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2">CB1</text>
+    <text x="219" y="372" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2">CB2–7</text>
 
-    <!-- Same-frame MTP highlight box around frame column t -->
-    <rect x="344.5" y="322" width="41" height="55" rx="3.5" fill="#237263" fill-opacity=".07" stroke="#237263" stroke-width="1.15" stroke-dasharray="3 2"/>
+    <!-- Same-frame MTP dashed highlight box around frame column t -->
+    <rect x="314" y="320" width="74" height="60" rx="4" fill="#237263" fill-opacity=".07" stroke="#237263" stroke-width="1.15" stroke-dasharray="3 2"/>
 
-    <!-- Row CB0 (Talker AR): c_(0,0), c_(1,0), ..., c_(t,0) -->
-    <rect x="262" y="324" width="34" height="13.5" rx="2.5" fill="#1F5A92" opacity=".85"/>
-    <text x="279" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">0,0</tspan></text>
-    <rect x="300" y="324" width="34" height="13.5" rx="2.5" fill="#1F5A92" opacity=".92"/>
-    <text x="317" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">1,0</tspan></text>
-    <text x="340.5" y="333.0" text-anchor="middle" fill="#8A8275" font-size="8.0">…</text>
-    <rect x="347" y="324" width="36" height="13.5" rx="2.5" fill="#1F5A92"/>
-    <text x="365" y="332.8" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">t,0</tspan></text>
+    <!-- Column t-1 pills (echoing Panel 1 frame 0 tokens) -->
+    <rect x="256" y="322" width="40" height="15" rx="3" fill="#1F5A92" opacity=".86"/>
+    <text x="276" y="332.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">412</text>
+    <rect x="256" y="342" width="40" height="15" rx="3" fill="#237263" opacity=".86"/>
+    <text x="276" y="352.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">073</text>
+    <rect x="256" y="362" width="40" height="15" rx="3" fill="#A8761A" opacity=".86"/>
+    <text x="276" y="372.5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4">319…</text>
 
-    <!-- Same-frame MTP residual step CB0 -> CB1 inside frame t -->
-    <path d="M365 337.8V341.2M363.2 339.9L365 341.9L366.8 339.9" fill="none" stroke="#237263" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="305" y="352.5" text-anchor="middle" fill="#8A8275" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">→</text>
 
-    <!-- Row CB1 (MTP residual): c_(0,1), c_(1,1), ..., c_(t,1) -->
-    <rect x="262" y="342.5" width="34" height="13.5" rx="2.5" fill="#237263" opacity=".85"/>
-    <text x="279" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">0,1</tspan></text>
-    <rect x="300" y="342.5" width="34" height="13.5" rx="2.5" fill="#237263" opacity=".92"/>
-    <text x="317" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">1,1</tspan></text>
-    <text x="340.5" y="351.5" text-anchor="middle" fill="#8A8275" font-size="8.0">…</text>
-    <rect x="347" y="342.5" width="36" height="13.5" rx="2.5" fill="#237263"/>
-    <text x="365" y="351.3" text-anchor="middle" fill="#FFFFFF" font-size="7.2">c<tspan dy="1.8" font-size="5.6">t,1</tspan></text>
+    <!-- Column t pills (same-frame residual CB0 -> CB1 -> CB2-7) -->
+    <rect x="318" y="322" width="66" height="15" rx="3" fill="#1F5A92"/>
+    <text x="351" y="332.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.3">语义 809</text>
 
-    <!-- Same-frame MTP residual step CB1 -> CB2..15 inside frame t -->
-    <path d="M365 356.3V359.7M363.2 358.4L365 360.4L366.8 358.4" fill="none" stroke="#A8761A" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M351 337.2V341.0M348.8 339.4L351 341.6L353.2 339.4" fill="none" stroke="#237263" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- Row CB2..15 (MTP residual): c_(0,2..15), c_(1,2..15), ..., c_(t,2..15) -->
-    <rect x="262" y="361" width="34" height="13.5" rx="2.5" fill="#A8761A" opacity=".85"/>
-    <text x="279" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">0,2..15</tspan></text>
-    <rect x="300" y="361" width="34" height="13.5" rx="2.5" fill="#A8761A" opacity=".92"/>
-    <text x="317" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">1,2..15</tspan></text>
-    <text x="340.5" y="370.0" text-anchor="middle" fill="#8A8275" font-size="8.0">…</text>
-    <rect x="347" y="361" width="36" height="13.5" rx="2.5" fill="#A8761A"/>
-    <text x="365" y="369.6" text-anchor="middle" fill="#FFFFFF" font-size="6.9">c<tspan dy="1.7" font-size="5.1">t,2..15</tspan></text>
+    <rect x="318" y="342" width="66" height="15" rx="3" fill="#237263"/>
+    <text x="351" y="352.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.3">声学 518</text>
+
+    <path d="M351 357.2V361.0M348.8 359.4L351 361.6L353.2 359.4" fill="none" stroke="#A8761A" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="318" y="362" width="66" height="15" rx="3" fill="#A8761A"/>
+    <text x="351" y="372.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.3">残差 2–7</text>
   </g>
-  <text x="306" y="390.5" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.2">同帧多码本 MTP 残差预测</text>
+  <text x="303" y="394" text-anchor="middle" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="600">同帧补全 8 码本（MTP 残差头）</text>
 
   <!-- Arrow Talker -> Causal Code2Wav -->
-  <path d="M390 348H407" fill="none" stroke="#237263" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <path d="M394 345H409" fill="none" stroke="#237263" stroke-width="1.8" marker-end="url(#arr-teal)"/>
 
   <!-- Causal Code2Wav Card -->
-  <rect x="411" y="296" width="89" height="104" rx="7" fill="#FAF8F3" stroke="#1F5A92" stroke-width="1.35"/>
-  <text x="455.5" y="312" text-anchor="middle" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" font-weight="700">Code2Wav</text>
-  <text x="455.5" y="325.5" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.0" font-weight="700">因果声码器</text>
-  <rect x="418" y="333" width="75" height="47" rx="5" fill="#FFFFFF" stroke="#D8D2C5"/>
-  <path d="M421 358H489" stroke="#E6E1D6" stroke-width="1"/>
-  <path d="M455 336V377" stroke="#D5CFC2" stroke-width="1" stroke-dasharray="2.5 2.5"/>
-  <path d="M421.0 356.9 L422.4 356.5 L423.8 358.1 L425.2 358.4 L426.7 362.4 L428.1 355.9 L429.5 353.5 L430.9 358.3 L432.3 358.0 L433.8 366.6 L435.2 356.5 L436.6 349.3 L438.0 358.4 L439.4 357.2 L440.8 368.7 L442.2 359.0 L443.7 347.1 L445.1 357.9 L446.5 356.6 L447.9 367.2 L449.3 361.6 L450.8 347.8 L452.2 357.2 L453.6 356.6 L455.0 365.0 L456.4 363.7 L457.8 348.2 L459.2 356.2 L460.7 356.6 L462.1 363.9 L463.5 366.7 L464.9 347.7 L466.3 354.6 L467.8 356.8 L469.2 362.4 L470.6 368.9 L472.0 349.1 L473.4 353.2 L474.8 357.3 L476.2 360.1 L477.7 367.5 L479.1 352.9 L480.5 353.7 L481.9 357.8 L483.3 358.4 L484.8 363.5 L486.2 356.3 L487.6 355.5 L489.0 357.9" fill="none" stroke="#237263" stroke-width="1.9" stroke-linejoin="round"/>
-  <text x="455.5" y="392.5" text-anchor="middle" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" font-weight="700">24 kHz · 60 ms</text>
+  <rect x="411" y="289" width="89" height="112" rx="7" fill="#FAF8F3" stroke="#1F5A92" stroke-width="1.35"/>
+  <text x="455.5" y="305" text-anchor="middle" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" font-weight="700">Code2Wav</text>
+  <text x="455.5" y="318.5" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="700">因果声码器</text>
+  <rect x="418" y="326" width="75" height="50" rx="5" fill="#FFFFFF" stroke="#D8D2C5"/>
+  <path d="M421 351H489" stroke="#E6E1D6" stroke-width="1"/>
+  <path d="M455 329V373" stroke="#D5CFC2" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+  <path d="M421.0 349.9 L422.4 349.5 L423.8 351.1 L425.2 351.4 L426.7 355.4 L428.1 348.9 L429.5 346.5 L430.9 351.3 L432.3 351.0 L433.8 359.6 L435.2 349.5 L436.6 342.3 L438.0 351.4 L439.4 350.2 L440.8 361.7 L442.2 352.0 L443.7 340.1 L445.1 350.9 L446.5 349.6 L447.9 360.2 L449.3 354.6 L450.8 340.8 L452.2 350.2 L453.6 349.6 L455.0 358.0 L456.4 356.7 L457.8 341.2 L459.2 349.2 L460.7 349.6 L462.1 356.9 L463.5 359.7 L464.9 340.7 L466.3 347.6 L467.8 349.8 L469.2 355.4 L470.6 361.9 L472.0 342.1 L473.4 346.2 L474.8 350.3 L476.2 353.1 L477.7 360.5 L479.1 345.9 L480.5 346.7 L481.9 350.8 L483.3 351.4 L484.8 356.5 L486.2 349.3 L487.6 348.5 L489.0 350.9" fill="none" stroke="#237263" stroke-width="1.9" stroke-linejoin="round"/>
+  <text x="455.5" y="392.5" text-anchor="middle" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">24 kHz · 60 ms</text>
 
-  <text x="30" y="418" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="600">解耦优势：保住文本推理智商（零语音税），流式首包合成无需等待整句</text>
+  <text x="30" y="420" fill="#5D5951" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="600">解耦优势：大脑专注推理不降智（零语音税），嘴巴按 80 ms 帧流式出声</text>
 
-  <!-- PANEL 3 (Right Full-Height): Latency Waterfall + Dual-Channel Overlap -->
-  <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-  <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.8" font-weight="700">延迟瀑布对比与全双工重叠交互</text>
-  <text x="540" y="94" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8" font-weight="600">级联 1150 ms vs 原生全双工 320 ms（快 3.59×）</text>
+  <!-- PANEL 3 (Right Full-Height): Latency Waterfall (Color-Matched Legends) + Dual-Channel Overlap -->
+  <rect x="524" y="58" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
+  <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11.4" font-weight="700">延迟瀑布对比与全双工重叠交互</text>
+  <text x="540" y="94" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.4" font-weight="600">级联 1150 ms vs 原生全双工 320 ms（快 3.59×）</text>
 
-  <!-- Vertical dashed ~200 ms human turn-taking pause line (broken cleanly around y=123..138 & y=183..198 headings and breakdown rows) -->
-  <line x1="590.0" y1="112" x2="590.0" y2="122" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-  <line x1="590.0" y1="139" x2="590.0" y2="165" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <line x1="590.0" y1="198" x2="590.0" y2="224" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <circle cx="590.0" cy="112" r="2.8" fill="#237263"/>
-  <text x="596.0" y="115.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">人类轮次停顿 ~200 ms</text>
+  <!-- Vertical dashed ~200 ms human turn-taking pause line -->
+  <line x1="590.0" y1="111" x2="590.0" y2="120" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+  <line x1="590.0" y1="137" x2="590.0" y2="162" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="590.0" y1="198" x2="590.0" y2="223" stroke="#237263" stroke-opacity=".70" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <circle cx="590.0" cy="111" r="2.8" fill="#237263"/>
+  <text x="596.0" y="114.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="700">人类轮次停顿 ~200 ms</text>
 
   <!-- Row 1: Cascade Pipeline (1150 ms) -->
-  <text x="544" y="133" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.4" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">级联管线 (Cascade)</text>
-  <text x="824" y="133" text-anchor="end" fill="#B84A2E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4" font-weight="700">1150 ms</text>
+  <text x="544" y="131" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">级联管线 (Cascade)</text>
+  <text x="824" y="131" text-anchor="end" fill="#B84A2E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.0" font-weight="700">1150 ms</text>
   <g>
-    <rect x="544.0" y="140" width="69.0" height="24" rx="3" fill="#A8761A" stroke="#FFFFFF" stroke-width="0.9"/>
-    <text x="578.5" y="151" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">VAD</text>
-    <text x="578.5" y="160.5" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.8">300</text>
-    <rect x="613.0" y="140" width="46.0" height="24" fill="#6F4B7E" stroke="#FFFFFF" stroke-width="0.9"/>
-    <text x="636.0" y="151" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">ASR</text>
-    <text x="636.0" y="160.5" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.8">200</text>
-    <rect x="659.0" y="140" width="80.5" height="24" fill="#1F5A92" stroke="#FFFFFF" stroke-width="0.9"/>
-    <text x="699.2" y="151" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">LLM</text>
-    <text x="699.2" y="160.5" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.8">350</text>
-    <rect x="739.5" y="140" width="50.6" height="24" fill="#B84A2E" stroke="#FFFFFF" stroke-width="0.9"/>
-    <text x="764.8" y="151" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" font-weight="700">TTS</text>
-    <text x="764.8" y="160.5" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.8">220</text>
-    <rect x="790.1" y="140" width="18.4" height="24" rx="3" fill="#5D5951" stroke="#FFFFFF" stroke-width="0.9"/>
-    <text x="799.3" y="155" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.8" font-weight="700">80</text>
+    <rect x="544.0" y="137" width="69.0" height="24" rx="3" fill="#A8761A" stroke="#FFFFFF" stroke-width="0.9"/>
+    <text x="578.5" y="148" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">VAD</text>
+    <text x="578.5" y="158" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.0">300</text>
+    <rect x="613.0" y="137" width="46.0" height="24" fill="#6F4B7E" stroke="#FFFFFF" stroke-width="0.9"/>
+    <text x="636.0" y="148" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">ASR</text>
+    <text x="636.0" y="158" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.0">200</text>
+    <rect x="659.0" y="137" width="80.5" height="24" fill="#1F5A92" stroke="#FFFFFF" stroke-width="0.9"/>
+    <text x="699.2" y="148" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">LLM</text>
+    <text x="699.2" y="158" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.0">350</text>
+    <rect x="739.5" y="137" width="50.6" height="24" fill="#B84A2E" stroke="#FFFFFF" stroke-width="0.9"/>
+    <text x="764.8" y="148" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" font-weight="700">TTS</text>
+    <text x="764.8" y="158" text-anchor="middle" fill="#FAF8F3" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.0">220</text>
+    <rect x="790.1" y="137" width="18.4" height="24" rx="3" fill="#5D5951" stroke="#FFFFFF" stroke-width="0.9"/>
+    <text x="799.3" y="152" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.0" font-weight="700">80</text>
   </g>
-  <text x="544" y="176" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">VAD 300 + ASR 200 + LLM 350 + TTS 220 + Net 80</text>
+  <g>
+    <rect x="544.0" y="167.5" width="6.2" height="6.2" rx="1.2" fill="#A8761A" stroke="#FFFFFF" stroke-width="0.5"/><text x="552.5" y="173.6" fill="#A8761A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.1" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">VAD 300</text>
+    <rect x="601.0" y="167.5" width="6.2" height="6.2" rx="1.2" fill="#6F4B7E" stroke="#FFFFFF" stroke-width="0.5"/><text x="609.5" y="173.6" fill="#6F4B7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.1" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">ASR 200</text>
+    <rect x="658.0" y="167.5" width="6.2" height="6.2" rx="1.2" fill="#1F5A92" stroke="#FFFFFF" stroke-width="0.5"/><text x="666.5" y="173.6" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.1" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">LLM 350</text>
+    <rect x="715.0" y="167.5" width="6.2" height="6.2" rx="1.2" fill="#B84A2E" stroke="#FFFFFF" stroke-width="0.5"/><text x="723.5" y="173.6" fill="#B84A2E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.1" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">TTS 220</text>
+    <rect x="772.0" y="167.5" width="6.2" height="6.2" rx="1.2" fill="#5D5951" stroke="#FFFFFF" stroke-width="0.5"/><text x="780.5" y="173.6" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.1" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">Net 80</text>
+  </g>
 
   <!-- Row 2: Native Full-Duplex (320 ms) -->
-  <text x="544" y="193" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.4" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">原生全双工 (Native)</text>
+  <text x="544" y="191.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.0" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">原生全双工 (Native)</text>
   <g>
-    <rect x="544.0" y="199" width="18.4" height="24" rx="3" fill="#1F5A92" stroke="#FFFFFF" stroke-width="0.8"/>
-    <rect x="562.4" y="199" width="23.0" height="24" fill="#237263" stroke="#FFFFFF" stroke-width="0.8"/>
-    <rect x="585.4" y="199" width="13.8" height="24" fill="#3C8E7E" stroke="#FFFFFF" stroke-width="0.8"/>
-    <rect x="599.2" y="199" width="18.4" height="24" rx="3" fill="#5D5951" stroke="#FFFFFF" stroke-width="0.8"/>
+    <rect x="544.0" y="198" width="18.4" height="24" rx="3" fill="#1F5A92" stroke="#FFFFFF" stroke-width="0.8"/>
+    <rect x="562.4" y="198" width="23.0" height="24" fill="#237263" stroke="#FFFFFF" stroke-width="0.8"/>
+    <rect x="585.4" y="198" width="13.8" height="24" fill="#3C8E7E" stroke="#FFFFFF" stroke-width="0.8"/>
+    <rect x="599.2" y="198" width="18.4" height="24" rx="3" fill="#5D5951" stroke="#FFFFFF" stroke-width="0.8"/>
   </g>
   <!-- Highlight badge next to 320 ms bar -->
-  <rect x="625" y="199" width="136" height="24" rx="5" fill="#EBF4F2" stroke="#237263" stroke-width="1.1"/>
-  <circle cx="635" cy="211" r="3" fill="#237263" opacity=".35"/>
-  <circle class="duplex-dot" cx="635" cy="211" r="3" fill="#237263"/>
-  <text x="700.0" y="214.5" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="700">320 ms · 快 3.59×</text>
-  <text x="544" y="233" fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">Codec 80 + Step 100 + Voc 60 + Net 80</text>
+  <rect x="625" y="198" width="136" height="24" rx="5" fill="#EBF4F2" stroke="#237263" stroke-width="1.1"/>
+  <circle cx="635" cy="210" r="3" fill="#237263" opacity=".35"/>
+  <circle class="duplex-dot" cx="635" cy="210" r="3" fill="#237263"/>
+  <text x="700.0" y="213.5" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="700">320 ms · 快 3.59×</text>
+  <g>
+    <rect x="544.0" y="227.5" width="6.2" height="6.2" rx="1.2" fill="#1F5A92" stroke="#FFFFFF" stroke-width="0.5"/><text x="552.5" y="233.6" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">Codec 80</text>
+    <rect x="611.0" y="227.5" width="6.2" height="6.2" rx="1.2" fill="#237263" stroke="#FFFFFF" stroke-width="0.5"/><text x="619.5" y="233.6" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">Step 100</text>
+    <rect x="678.0" y="227.5" width="6.2" height="6.2" rx="1.2" fill="#3C8E7E" stroke="#FFFFFF" stroke-width="0.5"/><text x="686.5" y="233.6" fill="#3C8E7E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">Voc 60</text>
+    <rect x="736.0" y="227.5" width="6.2" height="6.2" rx="1.2" fill="#5D5951" stroke="#FFFFFF" stroke-width="0.5"/><text x="744.5" y="233.6" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" font-weight="700" paint-order="stroke" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round">Net 80</text>
+  </g>
 
   <!-- Waterfall X-axis (0 .. 1200 ms) -->
-  <path d="M544 240H820" stroke="#D5CFC2" stroke-width="1.1"/>
+  <path d="M544 242H820" stroke="#D5CFC2" stroke-width="1.1"/>
   <g stroke="#D5CFC2" stroke-width="1">
-    <path d="M544 238v5M590 238v5M682 238v5M774 238v5M820 238v5"/>
+    <path d="M544 240v5M590 240v5M682 240v5M774 240v5M820 240v5"/>
   </g>
-  <g fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.6" text-anchor="middle">
-    <text x="544" y="253">0</text>
-    <text x="590" y="253" fill="#237263" font-weight="700">200</text>
-    <text x="682" y="253">600</text>
-    <text x="774" y="253">1000</text>
-    <text x="818" y="253">1200ms</text>
+  <g fill="#6E695F" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.4" text-anchor="middle">
+    <text x="544" y="254.5">0</text>
+    <text x="590" y="254.5" fill="#237263" font-weight="700">200</text>
+    <text x="682" y="254.5">600</text>
+    <text x="774" y="254.5">1000</text>
+    <text x="818" y="254.5">1200ms</text>
   </g>
 
   <!-- Dual-Channel Overlap Callout Box (Backchannel vs Barge-in) -->
-  <rect x="540" y="264" width="288" height="154" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-  <text x="552" y="281" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.8" font-weight="700">双通道重叠 · 回馈词 vs 真实打断</text>
+  <rect x="540" y="264" width="288" height="156" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
+  <text x="552" y="281" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.4" font-weight="700">双通道重叠 · 回馈词 vs 真实打断</text>
 
   <!-- Highlight bands for backchannel (amber) and barge-in (terracotta) -->
-  <rect x="620" y="288" width="64" height="82" rx="4" fill="#A8761A" fill-opacity=".12" stroke="#A8761A" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="652" y="299" text-anchor="middle" fill="#A8761A" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.4" font-weight="700">回馈词“嗯”</text>
+  <rect x="620" y="289" width="64" height="82" rx="4" fill="#A8761A" fill-opacity=".12" stroke="#A8761A" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="652" y="300" text-anchor="middle" fill="#A8761A" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.3" font-weight="700">回馈词“嗯”</text>
 
-  <rect x="734" y="288" width="80" height="82" rx="4" fill="#B84A2E" fill-opacity=".11" stroke="#B84A2E" stroke-opacity=".42" stroke-width="0.9"/>
-  <text x="774" y="299" text-anchor="middle" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.4" font-weight="700">打断 · 回滚</text>
+  <rect x="734" y="289" width="80" height="82" rx="4" fill="#B84A2E" fill-opacity=".11" stroke="#B84A2E" stroke-opacity=".42" stroke-width="0.9"/>
+  <text x="774" y="300" text-anchor="middle" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.3" font-weight="700">打断 · 回滚</text>
 
   <!-- User & System channel baselines + waveforms -->
-  <path d="M586 317H816M586 353H816" stroke="#DDD6C9" stroke-width="1"/>
-  <text x="551" y="320.5" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">用户</text>
-  <text x="551" y="356.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.6" font-weight="700">系统</text>
+  <path d="M586 319H816M586 355H816" stroke="#DDD6C9" stroke-width="1"/>
+  <text x="551" y="322.5" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.4" font-weight="700">用户</text>
+  <text x="551" y="358.5" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.4" font-weight="700">系统</text>
 
-  <path d="M624.0 316.8 L625.9 316.5 L627.7 316.7 L629.6 318.4 L631.5 316.1 L633.3 316.7 L635.2 317.4 L637.1 318.7 L638.9 313.9 L640.8 316.0 L642.7 320.5 L644.5 318.2 L646.4 314.3 L648.3 315.1 L650.1 321.5 L652.0 314.0 L653.9 315.8 L655.7 317.8 L657.6 322.0 L659.5 312.9 L661.3 315.2 L663.2 318.3 L665.1 318.8 L666.9 315.5 L668.8 316.6 L670.7 318.7 L672.5 316.3 L674.4 316.2 L676.3 316.9 L678.1 318.0 L680.0 316.7" fill="none" stroke="#A8761A" stroke-width="1.75" stroke-linejoin="round"/>
-  <path d="M736.0 315.1 L737.7 315.1 L739.5 317.4 L741.2 319.5 L742.9 319.1 L744.6 312.9 L746.4 315.1 L748.1 316.3 L749.8 325.4 L751.5 316.3 L753.3 308.9 L755.0 317.7 L756.7 317.9 L758.5 325.8 L760.2 313.5 L761.9 309.9 L763.6 315.6 L765.4 324.0 L767.1 323.0 L768.8 308.0 L770.5 315.6 L772.3 315.3 L774.0 324.7 L775.7 320.8 L777.5 307.1 L779.2 315.5 L780.9 319.5 L782.6 324.9 L784.4 313.8 L786.1 311.8 L787.8 314.8 L789.5 320.5 L791.3 326.0 L793.0 309.0 L794.7 313.6 L796.5 317.6 L798.2 321.1 L799.9 320.4 L801.6 311.9 L803.4 314.8 L805.1 317.4 L806.8 322.1 L808.5 315.8 L810.3 314.3 L812.0 317.1" fill="none" stroke="#B84A2E" stroke-width="1.95" stroke-linejoin="round"/>
-  <path d="M588.0 349.6 L590.0 351.2 L592.0 352.6 L594.0 354.5 L596.0 355.0 L598.0 359.1 L600.0 351.6 L602.0 346.8 L604.0 348.7 L606.0 353.3 L608.0 354.7 L610.0 356.8 L612.0 361.9 L614.0 350.4 L616.0 345.6 L618.0 346.8 L620.0 354.6 L622.0 353.7 L624.0 358.4 L626.0 361.0 L628.0 350.8 L630.0 345.7 L632.0 347.3 L634.0 355.1 L636.0 352.8 L638.0 359.1 L640.0 359.0 L642.0 351.8 L644.0 345.1 L646.0 348.5 L648.0 354.7 L650.0 352.9 L652.0 359.7 L654.0 358.4 L656.0 352.4 L658.0 343.5 L660.0 349.6 L662.0 353.7 L664.0 353.9 L666.0 359.7 L668.0 358.8 L670.0 352.3 L672.0 342.5 L674.0 350.6 L676.0 352.6 L678.0 355.2 L680.0 358.6 L682.0 359.7 L684.0 351.2 L686.0 343.2 L688.0 350.9 L690.0 352.2 L692.0 356.0 L694.0 357.6 L696.0 360.7 L698.0 349.6 L700.0 344.3 L702.0 350.1 L704.0 352.8 L706.0 355.9 L708.0 357.6 L710.0 361.1 L712.0 348.5 L714.0 345.7 L716.0 349.3 L718.0 354.0 L720.0 354.7 L722.0 357.8 L724.0 359.4 L726.0 349.0 L728.0 347.6 L730.0 349.8 L732.0 354.4 L734.0 353.5 L736.0 356.9 L738.0 356.3 L740.0 350.9 L742.0 349.7 L744.0 351.4 L746.0 353.8 L748.0 353.1" fill="none" stroke="#237263" stroke-width="1.95" stroke-linejoin="round"/>
+  <path d="M624.0 318.8 L625.9 318.5 L627.7 318.7 L629.6 320.4 L631.5 318.1 L633.3 318.7 L635.2 319.4 L637.1 320.7 L638.9 315.9 L640.8 318.0 L642.7 322.5 L644.5 320.2 L646.4 316.3 L648.3 317.1 L650.1 323.5 L652.0 316.0 L653.9 317.8 L655.7 319.8 L657.6 324.0 L659.5 314.9 L661.3 317.2 L663.2 320.3 L665.1 320.8 L666.9 317.5 L668.8 318.6 L670.7 320.7 L672.5 318.3 L674.4 318.2 L676.3 318.9 L678.1 320.0 L680.0 318.7" fill="none" stroke="#A8761A" stroke-width="1.75" stroke-linejoin="round"/>
+  <path d="M736.0 317.1 L737.7 317.1 L739.5 319.4 L741.2 321.5 L742.9 321.1 L744.6 314.9 L746.4 317.1 L748.1 318.3 L749.8 327.4 L751.5 318.3 L753.3 310.9 L755.0 319.7 L756.7 319.9 L758.5 327.8 L760.2 315.5 L761.9 311.9 L763.6 317.6 L765.4 326.0 L767.1 325.0 L768.8 310.0 L770.5 317.6 L772.3 317.3 L774.0 326.7 L775.7 322.8 L777.5 309.1 L779.2 317.5 L780.9 321.5 L782.6 326.9 L784.4 315.8 L786.1 313.8 L787.8 316.8 L789.5 322.5 L791.3 328.0 L793.0 311.0 L794.7 315.6 L796.5 319.6 L798.2 323.1 L799.9 322.4 L801.6 313.9 L803.4 316.8 L805.1 319.4 L806.8 324.1 L808.5 317.8 L810.3 316.3 L812.0 319.1" fill="none" stroke="#B84A2E" stroke-width="1.95" stroke-linejoin="round"/>
+  <path d="M588.0 351.6 L590.0 353.2 L592.0 354.6 L594.0 356.5 L596.0 357.0 L598.0 361.1 L600.0 353.6 L602.0 348.8 L604.0 350.7 L606.0 355.3 L608.0 356.7 L610.0 358.8 L612.0 363.9 L614.0 352.4 L616.0 347.6 L618.0 348.8 L620.0 356.6 L622.0 355.7 L624.0 360.4 L626.0 363.0 L628.0 352.8 L630.0 347.7 L632.0 349.3 L634.0 357.1 L636.0 354.8 L638.0 361.1 L640.0 361.0 L642.0 353.8 L644.0 347.1 L646.0 350.5 L648.0 356.7 L650.0 354.9 L652.0 361.7 L654.0 360.4 L656.0 354.4 L658.0 345.5 L660.0 351.6 L662.0 355.7 L664.0 355.9 L666.0 361.7 L668.0 360.8 L670.0 354.3 L672.0 344.5 L674.0 352.6 L676.0 354.6 L678.0 357.2 L680.0 360.6 L682.0 361.7 L684.0 353.2 L686.0 345.2 L688.0 352.9 L690.0 354.2 L692.0 358.0 L694.0 359.6 L696.0 362.7 L698.0 351.6 L700.0 346.3 L702.0 352.1 L704.0 354.8 L706.0 357.9 L708.0 359.6 L710.0 363.1 L712.0 350.5 L714.0 347.7 L716.0 351.3 L718.0 356.0 L720.0 356.7 L722.0 359.8 L724.0 361.4 L726.0 351.0 L728.0 349.6 L730.0 351.8 L732.0 356.4 L734.0 355.5 L736.0 358.9 L738.0 358.3 L740.0 352.9 L742.0 351.7 L744.0 353.4 L746.0 355.8 L748.0 355.1" fill="none" stroke="#237263" stroke-width="1.95" stroke-linejoin="round"/>
 
   <!-- Barge-in rollback vertical cut marker -->
-  <line x1="749" y1="302" x2="749" y2="368" stroke="#B84A2E" stroke-width="1.6" stroke-dasharray="3 2"/>
-  <circle cx="749" cy="353" r="3.6" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.3"/>
-  <path d="M753 353H814" stroke="#237263" stroke-width="1.2" stroke-dasharray="2 3" opacity=".55"/>
+  <line x1="749" y1="303" x2="749" y2="369" stroke="#B84A2E" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <circle cx="749" cy="355" r="3.6" fill="#B84A2E" stroke="#FFFFFF" stroke-width="1.3"/>
+  <path d="M753 355H814" stroke="#237263" stroke-width="1.2" stroke-dasharray="2 3" opacity=".55"/>
 
   <!-- Two takeaway bullets -->
-  <text x="552" y="388" fill="#A8761A" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="700">● 回馈词（嗯/对）：系统持续输出不误断</text>
-  <text x="552" y="407" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10.2" font-weight="700">● 真实打断：触发 KV 回滚并 &lt;320 ms 让话</text>
+  <text x="552" y="390" fill="#A8761A" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="700">● 回馈词（嗯/对）：系统持续输出不误断</text>
+  <text x="552" y="409" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="700">● 真实打断：回滚 KV 记忆，&lt;320 ms 让话</text>
 </svg>

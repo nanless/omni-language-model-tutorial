@@ -12,6 +12,7 @@ explicit export gain (no per-file peak normalization):
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio
     .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --check
+    .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
 """
 from __future__ import annotations
 
@@ -394,11 +395,51 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return structured blind-listening guide & timestamps for all 6 Chapter 10 WAVs."""
+    return "\n".join(
+        [
+            "=== Chapter 10 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
+            "  Tip: Use closed-back headphones at fixed volume; all 6 files share one gain so loudness differences reflect real signal physics.",
+            "",
+            "[Group 1: Clean 16 kHz Wideband Reference & 4.4-6.8 kHz Fricative Onsets]",
+            "  File: ch10_clean_16k_wideband.wav",
+            "  1. Five vowel syllables sit at 0.08-0.50 s (/i/), 0.56-0.98 s (/a/), 1.06-1.48 s (/e/), 1.56-1.98 s (/o/), and 2.06-2.48 s (/u/) on a 132 Hz pitch contour.",
+            "  2. Focus on the crisp 95 ms sibilant hiss ('s'/'f' burst in 4.4-6.8 kHz) leading EVERY syllable onset — this is your high-frequency reference anchor.",
+            "",
+            "[Group 2: Opus 5% Bursty 20 ms Packet Loss — Naive Zero-Fill vs. Causal Linear PLC]",
+            "  Files: ch10_loss5_zerofill.wav -> ch10_loss5_linear_plc.wav (identical drop mask)",
+            "  1. In ch10_loss5_zerofill.wav, listen for sharp broadband pops/clicks and choppy 20-40 ms silent holes slicing across the sustained vowels.",
+            "  2. Switch to ch10_loss5_linear_plc.wav: the harsh boundary clicks vanish (>99% click-MSE reduction) because autocorrelation-gated pitch extrapolation bridges voiced gaps seamlessly.",
+            "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 10 §10.2.4, Eq. 10-8, E10-05).",
+            "",
+            "[Group 3: Narrowband Fricative Destruction — Bluetooth HFP CVSD vs. PSTN G.711 mu-law]",
+            "  Files: ch10_clean_16k_wideband.wav -> ch10_bluetooth_hfp_cvsd_8k.wav -> ch10_pstn_g711_mulaw_3k4.wav",
+            "  1. Compare each syllable's first 95 ms (0.08, 0.56, 1.06, 1.56, 2.06 s) against the clean reference: the 300-3400 Hz brick-wall wipes out ~100% of 4.4-6.8 kHz fricative energy.",
+            "  2. Between the two narrowband codecs, ch10_bluetooth_hfp_cvsd_8k.wav sounds fuzzier and grittier due to CVSD slope-overload & granular noise, whereas ch10_pstn_g711_mulaw_3k4.wav is cleaner on low-level vowels thanks to ITU-T mu-law logarithmic companding (+17.5 dB soft-level SQNR advantage).",
+            "  3. This explains why ASR/S2S models mishear 'six/fix' or 'fifty/sixty' over PSTN and Bluetooth HFP hands-free headsets (Ch. 10 §10.2.4 & §10.3.3, Eq. 10-9, E10-06/E10-07).",
+            "",
+            "[Group 4: Chromium Bug 687574 Unreferenced WebAudio AEC Echo Bleed]",
+            "  File: ch10_aec_echo_bleed.wav",
+            "  1. From 0.10-1.92 s, a higher-pitched far-end agent voice (225 Hz) bleeds straight into the microphone capture at a 24 ms room delay because WebAudio output bypassed WebRTC AEC3.",
+            "  2. At 1.56-2.46 s, the lower-pitched near-end user (132 Hz) barges in over the tail of the agent echo, creating double-talk between 1.56 s and 1.94 s.",
+            "  3. Before 1.56 s, the near-end user is completely silent — yet a naive energy VAD fires false self-barge-ins on the leaked agent TTS (Ch. 10 §10.3.3, Eq. 10-12, E10-08).",
+            "",
+            "Self-check: Can you hear the 95 ms sibilant hiss disappear completely in Group 3, and tell the exact second when the near-end user enters over the leaked far-end voice in Group 4?",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide and exit")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

@@ -62,9 +62,9 @@ class _AudioAndDomInspector(HTMLParser):
 
         if elem_id == "main-content":
             self.main_content_ids += 1
-        if re.fullmatch(r"e\d{2}-\d{2}", elem_id):
+        if re.fullmatch(r"e\d{2}[a-z]?-\d{2}", elem_id):
             self.exercise_ids.add(elem_id)
-        if t == "figure" and re.fullmatch(r"fig-\d+", elem_id):
+        if t == "figure" and re.fullmatch(r"fig-\d+[a-z]?", elem_id):
             self.figure_ids.add(elem_id)
 
         if t == "a" and "skip-link" in cls_tokens:
@@ -397,6 +397,140 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         self.assertEqual(en_sidebar.count("Part III · Full-Duplex Dialogue, Training &amp; Production"), 1)
         self.assertEqual(zh_sidebar.count("第三部分 · 实时对话、训练与生产工程"), 1)
 
+    def test_gfm_details_renders_markdown_math_tables_lists_and_code_in_site_and_pdf(self) -> None:
+        sample = (
+            "#### E01-01：采样与量化边界\n\n"
+            "**题目**：分析采样率 $f_s = 24\\text{ kHz}$。\n\n"
+            "<details>\n"
+            "<summary>💡 思路提示与常见误区（$f_s < 48\\text{ kHz}$）</summary>\n\n"
+            "先检查 **奈奎斯特频率** 与 *混叠边界*，比较 $x^2$ 与 $a < b$：\n\n"
+            "> **常见误区**\n"
+            "> - 混淆帧率与采样率\n"
+            "> - 漏算量化比特深度\n\n"
+            "</details>\n\n"
+            "<details><summary>✅ 参考答案（点击展开）</summary>\n\n"
+            "**参考答案**：代入公式：\n\n"
+            "$$y = x^2 + 1 \\tag{1-1}$$\n\n"
+            "| Formula | Meaning |\n"
+            "|---|---|\n"
+            "| $p(y \\mid x)$ | posterior |\n"
+            "| $|X|^2$ | power |\n\n"
+            "```html\n"
+            "<details><summary>Literal inside solution</summary></details>\n"
+            "```\n\n"
+            "<details>\n"
+            "<summary>Nested note</summary>\n\n"
+            "Nested **detail** with $z^2$.\n\n"
+            "</details>\n\n"
+            "</details>\n\n"
+            "1. List question\n\n"
+            "   <details>\n"
+            "   <summary>💡 Intuition Hint</summary>\n\n"
+            "   Check **bold** inside list.\n\n"
+            "   </details>\n\n"
+            "Inline `<details><summary>raw</summary></details>` stays code.\n\n"
+            "```markdown\n"
+            "<details>\n"
+            "<summary>Literal fence</summary>\n\n"
+            "**must not parse**\n"
+            "</details>\n"
+            "```\n"
+        )
+        for label, renderer in (
+            ("build_site", build_site.render_markdown),
+            ("build_site_en", build_site_en.render_markdown),
+            ("build_pdf", build_pdf.render_markdown),
+        ):
+            with self.subTest(renderer=label):
+                html = renderer(sample)
+                # No invalid <p><details> wrapper
+                self.assertNotIn("<p><details", html)
+                # Summary math `<` escaped cleanly
+                self.assertIn(r"<summary>💡 思路提示与常见误区（$f_s \lt  48\text{ kHz}$）</summary>", html)
+                # Inner Markdown formatting, math, blockquote lists, display math, and tables parsed
+                self.assertIn("<strong>奈奎斯特频率</strong>", html)
+                self.assertIn("<em>混叠边界</em>", html)
+                self.assertIn("$x^2$", html)
+                self.assertIn(r"$a \lt  b$", html)
+                self.assertIn("<blockquote>", html)
+                self.assertIn("<li>混淆帧率与采样率</li>", html)
+                self.assertIn(r"$$y = x^2 + 1 \tag{1-1}$$", html)
+                self.assertIn("<table>", html)
+                self.assertIn("<td>$p(y \\mid x)$</td>", html)
+                self.assertIn("<td>$|X|^2$</td>", html)
+                # Nested <details> and list-indented <details> rendered cleanly
+                self.assertIn("Nested <strong>detail</strong> with $z^2$.", html)
+                self.assertIn("Check <strong>bold</strong> inside list.", html)
+                # Code fence containing </details> inside <details> did not break outer block
+                self.assertIn("&lt;details&gt;&lt;summary&gt;Literal inside solution&lt;/summary&gt;&lt;/details&gt;", html)
+                # Inline code and outer fenced <details> were NOT transformed
+                self.assertIn("<code>&lt;details&gt;&lt;summary&gt;raw&lt;/summary&gt;&lt;/details&gt;</code>", html)
+                self.assertIn("**must not parse**", html)
+
+    def test_web_details_stay_collapsed_styled_accessible_and_protect_summary_links(self) -> None:
+        zh_md = (
+            "#### E01-01：演示题\n\n"
+            "**题目**：参见式 (1-1)。\n\n"
+            "<details>\n"
+            "<summary>💡 思路提示与常见误区（式 (1-1)）</summary>\n\n"
+            "提示正文参见式 (1-1)。\n\n"
+            "</details>\n\n"
+            "<details>\n"
+            "<summary>✅ 参考答案（点击展开）</summary>\n\n"
+            "$$y = x^2 \\tag{1-1}$$\n\n"
+            "| 指标 | 数值 |\n|---|---|\n| SNR | 20 dB |\n\n"
+            "</details>\n\n"
+            "<details open>\n"
+            "<summary>Explicitly open note</summary>\n\n"
+            "Kept open when authored with `open`.\n\n"
+            "</details>\n"
+        )
+        zh_html, _ = build_site.enhance_body_html(build_site.render_markdown(zh_md), english=False)
+        # Hint and solution classified and collapsed by default on web (no forced open)
+        self.assertIn('<details class="tutorial-disclosure tutorial-hint">', zh_html)
+        self.assertIn('<details class="tutorial-disclosure tutorial-solution">', zh_html)
+        self.assertNotIn('<details class="tutorial-disclosure tutorial-hint" open', zh_html)
+        self.assertNotIn('<details class="tutorial-disclosure tutorial-solution" open', zh_html)
+        # Explicit author open attribute preserved
+        self.assertIn('<details class="tutorial-disclosure" open>', zh_html)
+        # No nested <a> link injected inside <summary>, while body prose still auto-links
+        self.assertIn("<summary>💡 思路提示与常见误区（式 (1-1)）</summary>", zh_html)
+        self.assertIn('提示正文参见<a class="eq-ref" href="#eq-1-1">式 (1-1)</a>', zh_html)
+        # Inner equation anchored & inner table wrapped with scope="col"
+        self.assertIn('id="eq-1-1"', zh_html)
+        self.assertIn('<th scope="col">指标</th>', zh_html)
+        self.assertIn('class="table-wrap"', zh_html)
+
+        # English summaries classify cleanly and stay collapsed by default
+        en_md = (
+            "<details>\n<summary>💡 Intuition Hint &amp; Common Pitfalls</summary>\n\nHint body.\n\n</details>\n\n"
+            "<details>\n<summary>✅ Reference Answer (Click to Expand)</summary>\n\nAnswer body.\n\n</details>\n"
+        )
+        en_html, _ = build_site.enhance_body_html(build_site_en.render_markdown(en_md), english=True)
+        self.assertIn('<details class="tutorial-disclosure tutorial-hint">', en_html)
+        self.assertIn('<details class="tutorial-disclosure tutorial-solution">', en_html)
+        self.assertNotIn(" open", en_html)
+
+        # Sidebar drawer is untouched by enhance_details
+        sidebar = '<details class="sidebar-drawer" open><summary class="sidebar-toggle">Nav</summary></details>'
+        self.assertEqual(build_site.enhance_details(sidebar, force_open=True, pdf_box_classes=True), sidebar)
+
+        # SITE_CSS, WEB_MATH_FIT_JS, and inline_layout.js support disclosures cleanly
+        css = build_site.SITE_CSS
+        self.assertIn("details.tutorial-disclosure", css)
+        self.assertIn("details.tutorial-hint", css)
+        self.assertIn("details.tutorial-solution", css)
+        self.assertIn(":focus-visible", css)
+        self.assertIn(".tutorial-disclosure-toolbar", css)
+        self.assertIn('addEventListener("toggle"', build_site.WEB_MATH_FIT_JS)
+
+        js = INLINE_LAYOUT_JS.read_text(encoding="utf-8")
+        self.assertIn("classifyDisclosures", js)
+        self.assertIn("initDisclosureToolbar", js)
+        self.assertIn("firstDetailsIdx", js)
+        self.assertIn("openDetailsForHash", js)
+        self.assertIn("tutorialPrintOpened", js)
+
 
 class TestBuiltSitesHtmlInvariants(unittest.TestCase):
     """Whole-site invariant checks across all 33 ZH (`site/`) and 33 EN (`site_en/`) HTML files."""
@@ -467,9 +601,9 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
                     if "audio-sample" in (attrs.get("class") or "").split():
                         chapter_audio_sample += 1
             with self.subTest(site=label):
-                # 102 inline chapter .audio-sample players + 8 Course Home A/B audition players = 110 per site
-                self.assertEqual(total_audio, 110)
-                self.assertEqual(chapter_audio_sample, 102)
+                # 145 inline chapter .audio-sample players (covering all 112 unique WAVs) + 8 Course Home A/B audition players = 153 per site
+                self.assertEqual(total_audio, 153)
+                self.assertEqual(chapter_audio_sample, 145)
 
     def test_exercise_and_figure_anchors_exact_parity(self) -> None:
         zh_ex: set[str] = set()
@@ -483,13 +617,13 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             en_ex.update(ins.exercise_ids)
             en_figs.update(ins.figure_ids)
 
-        self.assertEqual(len(zh_ex), 331)
-        self.assertEqual(len(en_ex), 331)
+        self.assertEqual(len(zh_ex), 339)
+        self.assertEqual(len(en_ex), 339)
         self.assertEqual(zh_ex, en_ex)
 
-        expected_figs = {f"fig-{i}" for i in range(143)}
-        self.assertEqual(len(zh_figs), 143)
-        self.assertEqual(len(en_figs), 143)
+        expected_figs = {*(f"fig-{i}" for i in range(155)), "fig-57b", "fig-80b", "fig-82b"}
+        self.assertEqual(len(zh_figs), 158)
+        self.assertEqual(len(en_figs), 158)
         self.assertEqual(zh_figs, expected_figs)
         self.assertEqual(en_figs, expected_figs)
 
@@ -656,6 +790,68 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertRegex(zh_digest, r"^[0-9a-f]{12}$")
         self.assertRegex(en_digest, r"^[0-9a-f]{12}$")
         self.assertNotEqual(zh_digest, en_digest)
+
+    def test_pdf_details_forced_open_box_classes_math_ledger_and_print_css(self) -> None:
+        md = (
+            "#### E02-01: Disclosure PDF Test\n\n"
+            "**Problem**: Compute $x^2$.\n\n"
+            "<details data-note=\"click to open\">\n"
+            "<summary>💡 Intuition Hint & Common Pitfalls ($a < b$)</summary>\n\n"
+            "Remember **Nyquist** and $f_s / 2$.\n\n"
+            "</details>\n\n"
+            "<details>\n"
+            "<summary>✅ Reference Answer (Click to Expand)</summary>\n\n"
+            "**Reference Answer**:\n\n"
+            "$$y = x^2 + 1 \\tag{2-1}$$\n\n"
+            "| Metric | Formula |\n|---|---|\n| Energy | $|X|^2$ |\n\n"
+            "</details>\n\n"
+            "<details open>\n"
+            "<summary>Extra Note</summary>\n\n"
+            "Already open.\n\n"
+            "</details>\n\n"
+            "```html\n<details><summary>Code</summary></details>\n```\n"
+        )
+        rendered = build_pdf.render_markdown(md)
+        pdf_body = build_pdf.force_open_pdf_details(rendered)
+
+        # Every content <details> has open forced ON (including when attr value contains "open")
+        self.assertIn(
+            '<details class="tutorial-disclosure tutorial-hint tutorial-hint-box" data-note="click to open" open>',
+            pdf_body,
+        )
+        self.assertIn(
+            '<details class="tutorial-disclosure tutorial-solution tutorial-solution-box" open>',
+            pdf_body,
+        )
+        # Already-open <details> does not get duplicate open attributes
+        self.assertIn('<details class="tutorial-disclosure" open>', pdf_body)
+        self.assertNotIn("open open", pdf_body)
+        # Raw code <details> stays escaped & untouched
+        self.assertIn("&lt;details&gt;&lt;summary&gt;Code&lt;/summary&gt;&lt;/details&gt;", pdf_body)
+
+        # Math inside <summary> and <details open> is cleanly labeled in the PDF math source ledger
+        doc = f"<!doctype html><html><head><title>T</title></head><body>{pdf_body}</body></html>"
+        labeled = build_pdf.label_pdf_math_sources(doc)
+        sources = build_pdf.pdf_math_sources(labeled)
+        tex_list = [item["tex"] for item in sources]
+        self.assertIn("$x^2$", tex_list)
+        self.assertIn(r"$a \lt  b$", tex_list)
+        self.assertIn("$f_s / 2$", tex_list)
+        self.assertIn(r"$$y = x^2 + 1 \tag{2-1}$$", tex_list)
+        self.assertIn("$|X|^2$", tex_list)
+
+        # PDF_CSS styles hint/solution disclosures with anti-stranding summary rules and hidden markers
+        css = build_pdf.PDF_CSS
+        self.assertIn(".tutorial-hint-box", css)
+        self.assertIn("details.tutorial-solution", css)
+        self.assertRegex(
+            css,
+            r"details\s*>\s*summary\s*\{[^}]*break-after:\s*avoid;\s*page-break-after:\s*avoid;",
+        )
+        self.assertIn("details > summary::-webkit-details-marker { display: none; }", css)
+        self.assertIn(".tutorial-disclosure-toolbar { display: none !important; }", css)
+        self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Details"), "/Sect")
+        self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Summary"), "/P")
 
 
 if __name__ == "__main__":

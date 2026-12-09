@@ -1,6 +1,13 @@
-"""Chapter 5 pure-NumPy core for CTC, 2D RNN-T lattice, TDT duration skipping,
-hotword shallow-fusion/TCPGen biasing, hallucination subspace projection,
-streaming LCP partial stabilization, CJK stutter sanitization, and Post-ASR ITN.
+"""Chapter 5 pure-NumPy core for ASR decoding, streaming stabilization, and ITN.
+
+Textbook Anchors:
+- Ch 05 §5.1.1, Eq. (5-1)–(5-2): CTC collapse, greedy decode, and prefix beam search [Exact Algorithm]
+- Ch 05 §5.1.2, Eq. (5-3)–(5-5): 2D (t, u) RNN-T forward lattice DP & brute-force verifier [Exact Algorithm]
+- Ch 05 §5.1.3, Eq. (5-6)–(5-7): TDT factorized token-duration forward DP [Exact Algorithm] & skip counter [Mechanistic Toy]
+- Ch 05 §5.2.1, Eq. (5-11): 3-rule streaming endpointing detector [Exact Algorithm]
+- Ch 05 §5.2.2, Eq. (5-12): HotwordTrie shallow-fusion rollback & TCPGen pointer interpolation [Exact Algorithm]
+- Ch 05 §5.2.3, Eq. (5-13)–(5-14): AUDIORATIO/AUDIOENTROPY probes & Hallucination Space Projection [Exact Algorithm]
+- Ch 05 §5.2.4, Eq. (5-15): Streaming LCP stabilizer, CJK stutter sanitizer [Exact Algorithm] & ITN audit [Mechanistic Toy]
 
 Reuses ch00.core.math_foundations.ctc_forward_logprob and stable_softmax.
 """
@@ -42,15 +49,16 @@ def _logaddexp_many(vals: list[float]) -> float:
 # ---------------------------------------------------------------------------
 
 def sequence_edit_distance(ref: list[str], hyp: list[str]) -> dict[str, float | int]:
-    """Exact Wagner-Fischer Levenshtein alignment returning (N_S, N_D, N_I, N, err_rate).
+    """[Exact Algorithm] Wagner-Fischer Levenshtein alignment returning (N_S, N_D, N_I, N, err_rate).
 
+    Textbook anchor: Ch 05 §5.5.2 (E05-01).
     Tie-breaking prioritizes exact match -> substitution -> deletion -> insertion
     for deterministic error attribution.
     """
     n = len(ref)
     m = len(hyp)
-    dp = np.zeros((n + 1, m + 1), dtype=int)
-    ops = np.zeros((n + 1, m + 1), dtype=int)  # 0=eq, 1=sub, 2=del, 3=ins
+    dp = np.zeros((n + 1, m + 1), dtype=int)   # (N+1, M+1) minimum edit costs
+    ops = np.zeros((n + 1, m + 1), dtype=int)  # (N+1, M+1) backpointers: 0=eq, 1=sub, 2=del, 3=ins
     for i in range(1, n + 1):
         dp[i, 0] = i
         ops[i, 0] = 2
@@ -102,7 +110,7 @@ def sequence_edit_distance(ref: list[str], hyp: list[str]) -> dict[str, float | 
 
 
 def compute_wer(ref_text: str, hyp_text: str, *, normalize: bool = False) -> dict[str, float | int]:
-    """Compute Word Error Rate WER = (N_S + N_D + N_I) / N with optional normalization."""
+    """[Exact Algorithm] Compute Word Error Rate WER = (N_S + N_D + N_I) / N (Ch 05 §5.5.2, E05-01)."""
     def _norm(s: str) -> list[str]:
         if normalize:
             s = s.lower()
@@ -116,7 +124,7 @@ def compute_wer(ref_text: str, hyp_text: str, *, normalize: bool = False) -> dic
 
 
 def compute_cer(ref_text: str, hyp_text: str, *, strip_spaces_and_punct: bool = True) -> dict[str, float | int]:
-    """Compute Character Error Rate CER = (N_S + N_D + N_I) / N."""
+    """[Exact Algorithm] Compute Character Error Rate CER = (N_S + N_D + N_I) / N (Ch 05 §5.5.2, E05-01)."""
     def _chars(s: str) -> list[str]:
         if strip_spaces_and_punct:
             s = re.sub(r"[\s，。！？、；：“”‘’（）,.!?;:\"'()-]", "", s)
@@ -132,7 +140,7 @@ def compute_cer(ref_text: str, hyp_text: str, *, strip_spaces_and_punct: bool = 
 # ---------------------------------------------------------------------------
 
 def ctc_collapse(path: list[int], blank: int = 0) -> list[int]:
-    """CTC collapsing map B(pi): merge consecutive repeats, then drop blanks."""
+    """[Exact Algorithm] CTC collapsing map B(pi): merge consecutive repeats, then drop blanks (Ch 05 §5.1.1, Eq. 5-1)."""
     collapsed: list[int] = []
     prev = None
     for tok in path:
@@ -144,8 +152,8 @@ def ctc_collapse(path: list[int], blank: int = 0) -> list[int]:
 
 
 def ctc_greedy_decode(log_probs: np.ndarray, blank: int = 0) -> dict:
-    """Framewise argmax CTC decoding returning collapsed tokens and best-path prob."""
-    lp = np.asarray(log_probs, dtype=np.float64)
+    """[Exact Algorithm] Framewise argmax CTC decoding vs. exact marginal probability (Ch 05 §5.1.1, Eq. 5-1)."""
+    lp = np.asarray(log_probs, dtype=np.float64)  # (T, V) frame-level log-probabilities
     if lp.ndim != 2:
         raise ValueError("log_probs must have shape (T, V)")
     best_path = np.argmax(lp, axis=-1).tolist()
@@ -169,12 +177,14 @@ def ctc_prefix_beam_search(
     hotword_trie: HotwordTrie | None = None,
     hotword_bonus: float = 0.0,
 ) -> list[dict]:
-    """Exact log-space CTC Prefix Beam Search with optional hotword shallow-fusion bonus.
+    """[Exact Algorithm] Log-space CTC Prefix Beam Search with hotword shallow fusion.
 
+    Textbook anchor: Ch 05 §5.1.1, Eq. (5-2) & §5.2.2 (E05-02, E05-07).
     Maintains (log_p_blank, log_p_nonblank) per candidate prefix so colliding
-    alignments merge before beam pruning.
+    alignments merge in log-space before beam pruning and repeated identical
+    tokens only split when separated by a blank.
     """
-    lp = np.asarray(log_probs, dtype=np.float64)
+    lp = np.asarray(log_probs, dtype=np.float64)  # (T, V) log P(k | h_t)
     if lp.ndim != 2:
         raise ValueError("log_probs must have shape (T, V)")
     if beam_width < 1:
@@ -275,7 +285,11 @@ def rnnt_forward_logprob(
     *,
     return_alpha: bool = False,
 ) -> float | tuple[float, np.ndarray]:
-    """Exact 2D (t, u) RNN-T forward lattice DP in log space (Graves, 2012).
+    """[Exact Algorithm] 2D (t, u) RNN-T forward lattice DP in log space (Graves, 2012).
+
+    Textbook anchor: Ch 05 §5.1.2, Eq. (5-3)–(5-5) (E05-03).
+    Unlike 1D CTC, vertical label transitions do not consume acoustic frames, so
+    U > T target sequences remain strictly feasible.
 
     Parameters
     ----------
@@ -287,7 +301,7 @@ def rnnt_forward_logprob(
     blank : int
         Index of blank symbol in [0, V-1].
     """
-    lp = np.asarray(log_probs, dtype=np.float64)
+    lp = np.asarray(log_probs, dtype=np.float64)  # (T, U+1, V) joint log-probabilities
     if lp.ndim != 3:
         raise ValueError("log_probs must have shape (T, U + 1, V)")
     t_len, u_plus_1, vocab_size = lp.shape
@@ -297,7 +311,7 @@ def rnnt_forward_logprob(
     if any(tok == blank or not (0 <= tok < vocab_size) for tok in targets):
         raise ValueError("targets must be valid non-blank token indices")
 
-    alpha = np.full((t_len, u_len + 1), NEG_INF, dtype=np.float64)
+    alpha = np.full((t_len, u_len + 1), NEG_INF, dtype=np.float64)  # (T, U+1) forward log-masses
     alpha[0, 0] = 0.0
 
     for t in range(t_len):
@@ -306,11 +320,14 @@ def rnnt_forward_logprob(
                 continue
             cands: list[float] = []
             if t > 0:
+                # Horizontal blank move: (t-1, u) -> (t, u) consumes one acoustic frame
                 cands.append(float(alpha[t - 1, u]) + float(lp[t - 1, u, blank]))
             if u > 0:
+                # Vertical label move: (t, u-1) -> (t, u) emits y_u without advancing t
                 cands.append(float(alpha[t, u - 1]) + float(lp[t, u - 1, targets[u - 1]]))
             alpha[t, u] = _logaddexp_many(cands)
 
+    # Final blank at top-right corner (T-1, U) terminates the utterance (Eq. 5-4)
     total_lp = float(alpha[t_len - 1, u_len]) + float(lp[t_len - 1, u_len, blank])
     if return_alpha:
         return total_lp, alpha
@@ -397,17 +414,19 @@ def tdt_forward_logprob(
     blank: int = 0,
     blank_dur_log_probs: np.ndarray | None = None,
 ) -> float:
-    """Exact 2D (t, u) TDT forward lattice DP (Xu et al., arXiv:2304.06795).
+    """[Exact Algorithm] 2D (t, u) TDT forward lattice DP (Xu et al., arXiv:2304.06795).
 
+    Textbook anchor: Ch 05 §5.1.3, Eq. (5-6)–(5-7) (E05-04).
     Factorized joint output: P(v, d | t, u) = P_tok(v | t, u) * P_dur(d | t, u).
-    - Blank emissions require d >= 1 (advancing t -> t + d, u unchanged).
+    - Blank emissions require d >= 1 (advancing t -> t + d, u unchanged) to forbid
+      infinite zero-duration blank self-loops.
     - Non-blank emissions allow d >= 0 (advancing t -> t + d, u -> u + 1);
       reaching terminal frame T is valid once the last target token u = U is emitted.
     When durations == [0, 1] with blank forced to d=1 and non-blank forced to d=0,
     this degenerates identically to standard RNN-T.
     """
-    tlp = np.asarray(tok_log_probs, dtype=np.float64)
-    dlp = np.asarray(dur_log_probs, dtype=np.float64)
+    tlp = np.asarray(tok_log_probs, dtype=np.float64)  # (T, U+1, V) token log-probs
+    dlp = np.asarray(dur_log_probs, dtype=np.float64)  # (T, U+1, |D|) duration log-probs
     t_len, u_plus_1, _ = tlp.shape
     u_len = len(targets)
     if u_plus_1 != u_len + 1:
@@ -441,8 +460,8 @@ def tdt_forward_logprob(
         log_z = np.where(has_valid, np.log(np.maximum(sum_exp, 1e-300)), 0.0)
         bdlp[:, :, pos_d_indices] = np.where(valid, diff - log_z, NEG_INF)
 
-    # alpha[t, u] for t in [0, T], where t == T is the absorbing terminal frame
-    alpha = np.full((t_len + 1, u_len + 1), NEG_INF, dtype=np.float64)
+    # alpha[t, u] of shape (T+1, U+1), where t == T is the absorbing terminal frame
+    alpha = np.full((t_len + 1, u_len + 1), NEG_INF, dtype=np.float64)  # (T+1, U+1)
     alpha[0, 0] = 0.0
 
     for t in range(t_len):
@@ -479,8 +498,9 @@ def tdt_greedy_decode_stats(
     max_dur: int = 4,
     blank: int = 0,
 ) -> dict:
-    """Compare joint-network evaluations of RNN-T vs. TDT duration skipping on an utterance.
+    """[Mechanistic Toy] Compare joint-network evaluations of RNN-T vs. TDT duration skipping.
 
+    Textbook anchor: Ch 05 §5.1.3, Eq. (5-6)–(5-7) (E05-04).
     frame_events: sorted list of (token_id, onset_frame, span_frames) or (token_id, span_frames)
     modeled as ground-truth acoustic spans covering n_frames.
     """
@@ -544,7 +564,11 @@ def tdt_greedy_decode_stats(
 # ---------------------------------------------------------------------------
 
 class HotwordTrie:
-    """Prefix trie over token sequences supporting shallow-fusion bonus & exact rollback."""
+    """[Exact Algorithm] Prefix trie over token sequences supporting shallow-fusion bonus & exact rollback.
+
+    Textbook anchor: Ch 05 §5.2.2 (E05-07). Partial trie bonuses granted mid-word
+    are rolled back at utterance end (final_score) if the hotword never completes.
+    """
 
     def __init__(self, hotwords: list[tuple[int, ...]] | list[list[int]]) -> None:
         self.hotwords = {tuple(hw) for hw in hotwords if len(hw) > 0}
@@ -588,14 +612,15 @@ def tcpgen_interpolate_probs(
     p_ptr: np.ndarray,
     p_gen: float,
 ) -> np.ndarray:
-    """TCPGen trie-constrained pointer interpolation (Sun et al., arXiv:2109.00627).
+    """[Exact Algorithm] TCPGen trie-constrained pointer interpolation (Sun et al., arXiv:2109.00627).
 
+    Textbook anchor: Ch 05 §5.2.2, Eq. (5-12) (E05-07).
     P(y_u) = (1 - p_gen) * P_ptr(y_u) + p_gen * P_base(y_u), with p_gen in [0, 1].
     """
     if not (0.0 <= p_gen <= 1.0):
         raise ValueError("p_gen must lie in [0, 1]")
-    pb = np.asarray(p_base, dtype=np.float64)
-    pp = np.asarray(p_ptr, dtype=np.float64)
+    pb = np.asarray(p_base, dtype=np.float64)  # (V,) base ASR distribution
+    pp = np.asarray(p_ptr, dtype=np.float64)   # (V,) trie-constrained pointer distribution
     if pb.shape != pp.shape or pb.ndim != 1:
         raise ValueError("p_base and p_ptr must be 1D distributions of identical shape")
     return (1.0 - p_gen) * pp + p_gen * pb
@@ -610,14 +635,17 @@ def hallucination_subspace_project(
     calibration_non_speech: np.ndarray,
     rank: int = 2,
 ) -> dict:
-    """Training-free Hallucination Space Projection (arXiv:2609.04561).
+    """[Exact Algorithm] Training-free Hallucination Space Projection (arXiv:2609.04561).
 
+    Textbook anchor: Ch 05 §5.2.3, Eq. (5-14) (E05-08).
     Estimates an orthonormal rank-r basis U from non-speech calibration decoder
     activations via SVD, then projects hidden states orthogonal to span(U):
-        h' = (I - U U^T) h.
+        h' = P_perp h = (I - U U^T) h.
+    Because P_perp is symmetric idempotent, any signal orthogonal to span(U)
+    passes through with zero distortion while hallucination energy drops to 0.
     """
-    h = np.asarray(hidden_states, dtype=np.float64)
-    cal = np.asarray(calibration_non_speech, dtype=np.float64)
+    h = np.asarray(hidden_states, dtype=np.float64)           # (N, D) test decoder hidden states
+    cal = np.asarray(calibration_non_speech, dtype=np.float64)  # (N_cal, D) non-speech activations
     if h.ndim != 2 or cal.ndim != 2 or h.shape[1] != cal.shape[1]:
         raise ValueError("hidden_states and calibration_non_speech must be 2D with equal width")
     d = h.shape[1]
@@ -627,8 +655,8 @@ def hallucination_subspace_project(
     # Extract top-r right singular vectors of non-speech activations
     _, svals, vt = np.linalg.svd(cal, full_matrices=False)
     u_basis = vt[:rank].T  # (D, rank), orthonormal columns
-    proj_mat = np.eye(d, dtype=np.float64) - u_basis @ u_basis.T
-    h_steered = h @ proj_mat.T
+    proj_mat = np.eye(d, dtype=np.float64) - u_basis @ u_basis.T  # (D, D) orthogonal projector P_perp
+    h_steered = h @ proj_mat.T  # (N, D) steered hidden states
 
     subspace_energy_before = float(np.mean(np.sum((h @ u_basis) ** 2, axis=-1)))
     subspace_energy_after = float(np.mean(np.sum((h_steered @ u_basis) ** 2, axis=-1)))
@@ -649,8 +677,11 @@ def compute_audio_attention_stats(
     attn_weights: np.ndarray,
     n_audio_keys: int,
 ) -> dict[str, float]:
-    """Compute inference-time SpeechLLM hallucination probes AUDIORATIO & AUDIOENTROPY."""
-    w = np.asarray(attn_weights, dtype=np.float64)
+    """[Exact Algorithm] Inference-time SpeechLLM hallucination probes AUDIORATIO & AUDIOENTROPY.
+
+    Textbook anchor: Ch 05 §5.2.3, Eq. (5-13) (E05-08).
+    """
+    w = np.asarray(attn_weights, dtype=np.float64)  # (K_total,) attention over [audio | text] keys
     if w.ndim != 1 or w.size < n_audio_keys or n_audio_keys < 1:
         raise ValueError("attn_weights must be 1D with length >= n_audio_keys >= 1")
     w = w / np.maximum(np.sum(w), 1e-12)
@@ -681,8 +712,9 @@ def check_streaming_endpoint(
     rule2_s: float = 0.45,
     rule3_s: float = 12.0,
 ) -> dict[str, bool | str]:
-    """3-rule streaming ASR endpointing (matching sherpa-onnx / Zipformer pattern).
+    """[Exact Algorithm] 3-rule streaming ASR endpointing (sherpa-onnx / Zipformer pattern).
 
+    Textbook anchor: Ch 05 §5.2.1, Eq. (5-11) (E05-06).
     - Rule 1: utterance contains NO decoded speech and silence >= rule1_s.
     - Rule 2: utterance HAS decoded speech and trailing silence >= rule2_s.
     - Rule 3: total utterance duration >= rule3_s (hard cap).
@@ -713,8 +745,9 @@ def longest_common_prefix(strings: list[str]) -> str:
 
 
 class StreamingPartialStabilizer:
-    """Monotonic LCP + frequency-vote streaming partial-hypothesis stabilizer.
+    """[Exact Algorithm] Monotonic LCP + frequency-vote streaming partial-hypothesis stabilizer.
 
+    Textbook anchor: Ch 05 §5.2.4, Eq. (5-15) (E05-09).
     Maintains a sliding window of recent partial transcripts. A candidate prefix
     is committed when it either repeats >= min_votes times or equals the LCP of
     the full window, guaranteeing the committed prefix never shrinks or reverts.
@@ -813,8 +846,9 @@ def sanitize_cjk_reduplication(
     text: str,
     safe_chars: frozenset[str] = SAFE_REDUPLICATION_CHARS,
 ) -> str:
-    """Collapse streaming boundary CJK stutter while whitelisting valid reduplications.
+    """[Exact Algorithm] Collapse streaming boundary CJK stutter while whitelisting valid reduplications.
 
+    Textbook anchor: Ch 05 §5.2.4 (E05-10).
     Rules:
     - Any CJK character repeated >= 3 times in a row collapses to 2 if in safe_chars, else 1.
     - A CJK character repeated exactly 2 times collapses to 1 UNLESS it is in safe_chars.
@@ -886,8 +920,9 @@ def post_asr_itn_normalize(
     respect_forbid_spans: bool = True,
     forbid_spans: tuple[str, ...] = DEFAULT_FORBID_ITN_SPANS,
 ) -> str:
-    """Deterministic Chinese Post-ASR ITN verifier illustrating DF-ASR REQUIRE/FORBID-ITN.
+    """[Mechanistic Toy] Deterministic Chinese Post-ASR ITN verifier (DF-ASR REQUIRE/FORBID-ITN).
 
+    Textbook anchor: Ch 05 §5.2.4 (E05-11).
     When respect_forbid_spans=True, idioms and approximate expressions in forbid_spans
     are masked before formatting dates, percentages, currency amounts, and clock times.
     When respect_forbid_spans=False (naive counterexample), standalone digits inside

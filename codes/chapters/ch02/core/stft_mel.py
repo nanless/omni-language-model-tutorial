@@ -1,12 +1,16 @@
 """Chapter 2 pure-NumPy acoustic front-end core (zero GPU).
 
-Reuses STFT, iSTFT, Hann window, and HTK Mel primitives from
-``codes.chapters.ch00.core.math_foundations`` and adds:
-  - Slaney (auditory-toolbox / librosa) Mel scale and area-normalized filterbank
-  - HTK vs Slaney filterbank comparison metrics
-  - Orthonormal Type-II DCT and 39D MFCC (+ delta, + delta-delta)
-  - Frame RMS energy and normalized-autocorrelation f0 pitch estimator
-  - Mel pseudo-inverse + deterministic Griffin-Lim reconstruction probe
+Pedagogical Map (Ch 02 §2.1, ``chapters/02_acoustic-frontends-ssl.md``):
+- §2.1.1 (Eq. 2-1): Reuses Hann STFT/iSTFT COLA from ``ch00/core/math_foundations.py``.
+- §2.1.2 (Eq. 2-2..2-5): Slaney (auditory-toolbox / librosa) Mel warp & area-normalized
+  filterbank vs HTK unit-peak filterbank white-noise spectral tilt comparison.
+- §2.1.3 (Eq. 2-6..2-8): Orthonormal Type-II DCT, 39D MFCC (+ delta, + delta-delta),
+  and Frobenius off-diagonal covariance decorrelation ratio.
+- §2.1.4 (Eq. 2-9..2-11): Frame RMS energy, normalized-autocorrelation f0 pitch tracker,
+  and damped Mel pseudo-inverse + deterministic Griffin-Lim phase inversion probe.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all spectral, cepstral, pitch, and Griffin-Lim routines.
 """
 from __future__ import annotations
 
@@ -35,7 +39,11 @@ _SLANEY_LOGSTEP = math.log(6.4) / 27.0
 # ---------------------------------------------------------------------------
 
 def hz_to_mel_slaney(freq_hz: np.ndarray | float) -> np.ndarray | float:
-    """Convert frequency in Hz to Slaney Mel (linear < 1 kHz, log >= 1 kHz)."""
+    """[Exact Algorithm] Hz-to-Slaney Mel warp (Ch 02 §2.1.2, Eq. 2-3).
+
+    Linear below 1 kHz (200/3 Hz per Mel) and logarithmic above 1 kHz so both pieces meet
+    continuously at ``(1000 Hz, 15.0 Mel)``.
+    """
     scalar = np.ndim(freq_hz) == 0
     f = np.asarray(freq_hz, dtype=np.float64)
     if np.any(f < 0.0) or not np.all(np.isfinite(f)):
@@ -49,7 +57,7 @@ def hz_to_mel_slaney(freq_hz: np.ndarray | float) -> np.ndarray | float:
 
 
 def mel_to_hz_slaney(mel: np.ndarray | float) -> np.ndarray | float:
-    """Inverse Slaney Mel conversion (Mel -> Hz)."""
+    """[Exact Algorithm] Inverse Slaney Mel-to-Hz warp (Ch 02 §2.1.2, Eq. 2-3)."""
     scalar = np.ndim(mel) == 0
     m = np.asarray(mel, dtype=np.float64)
     if np.any(m < 0.0) or not np.all(np.isfinite(m)):
@@ -71,10 +79,11 @@ def mel_filterbank_slaney(
     *,
     area_norm: bool = True,
 ) -> np.ndarray:
-    """Slaney triangular Mel filterbank of shape (n_mels, n_fft // 2 + 1).
+    """[Exact Algorithm] Slaney triangular Mel filterbank ``(B_mel, F)`` (Ch 02 §2.1.2, Eq. 2-4).
 
-    When ``area_norm=True`` (librosa default), each filter m spanning
-    [f_m, f_{m+2}] is scaled by 2 / (f_{m+2} - f_m) so continuous area equals 1.
+    When ``area_norm=True`` (librosa default), each filter m spanning ``[f_m, f_{m+2}]``
+    is scaled by ``2 / (f_{m+2} - f_m)`` so continuous area equals 1 and white noise
+    produces nearly flat energy across low and high Mel bands.
     """
     fmax = (sample_rate / 2.0) if f_max is None else float(f_max)
     if not (0.0 <= f_min < fmax <= sample_rate / 2.0):
@@ -82,16 +91,17 @@ def mel_filterbank_slaney(
     if n_mels < 1 or n_fft < 2:
         raise ValueError("n_mels >= 1 and n_fft >= 2 required")
     n_bins = n_fft // 2 + 1
-    freqs = np.linspace(0.0, sample_rate / 2.0, n_bins)
+    freqs = np.linspace(0.0, sample_rate / 2.0, n_bins)  # (F,)
     mel_pts = np.linspace(float(hz_to_mel_slaney(f_min)), float(hz_to_mel_slaney(fmax)), n_mels + 2)
-    hz_pts = np.asarray(mel_to_hz_slaney(mel_pts), dtype=np.float64)
-    fb = np.zeros((n_mels, n_bins), dtype=np.float64)
+    hz_pts = np.asarray(mel_to_hz_slaney(mel_pts), dtype=np.float64)  # (B_mel + 2,)
+    fb = np.zeros((n_mels, n_bins), dtype=np.float64)  # (B_mel, F)
     for m in range(n_mels):
         left, center, right = hz_pts[m], hz_pts[m + 1], hz_pts[m + 2]
         up = (freqs - left) / max(center - left, 1e-12)
         down = (right - freqs) / max(right - center, 1e-12)
         tri = np.maximum(0.0, np.minimum(up, down))
         if area_norm:
+            # Divide by triangle area (right - left)/2 so wider high-freq bands do not boost white noise.
             tri = tri * (2.0 / max(right - left, 1e-12))
         fb[m] = tri
     return fb
@@ -107,11 +117,11 @@ def log_mel_spectrogram_slaney(
     *,
     area_norm: bool = True,
 ) -> np.ndarray:
-    """Slaney log-Mel power spectrogram of shape (n_mels, n_frames)."""
-    spec = stft_1d(signal, n_fft=n_fft, hop_length=hop_length, win_length=n_fft)
-    power = np.abs(spec) ** 2
-    fb = mel_filterbank_slaney(sample_rate, n_fft, n_mels=n_mels, area_norm=area_norm)
-    return np.log(np.maximum(fb @ power, eps))
+    """[Exact Algorithm] Slaney log-Mel power spectrogram ``(B_mel, T_frames)`` (Ch 02 §2.1.2, Eq. 2-5)."""
+    spec = stft_1d(signal, n_fft=n_fft, hop_length=hop_length, win_length=n_fft)  # (F, T_frames)
+    power = np.abs(spec) ** 2  # (F, T_frames)
+    fb = mel_filterbank_slaney(sample_rate, n_fft, n_mels=n_mels, area_norm=area_norm)  # (B_mel, F)
+    return np.log(np.maximum(fb @ power, eps))  # (B_mel, T_frames)
 
 
 def compare_htk_slaney(
@@ -121,7 +131,7 @@ def compare_htk_slaney(
     f_min: float = 0.0,
     f_max: float | None = None,
 ) -> dict:
-    """Quantitative comparison between HTK (unit-peak) and Slaney (unit-area) filterbanks."""
+    """[Exact Algorithm] Compare HTK unit-peak vs Slaney unit-area Mel filterbanks (Ch 02 §2.1.2, Eq. 2-2..2-4)."""
     fmax = (sample_rate / 2.0) if f_max is None else float(f_max)
     fb_htk = mel_filterbank(sample_rate, n_fft, n_mels=n_mels, f_min=f_min, f_max=fmax)
     fb_slaney = mel_filterbank_slaney(sample_rate, n_fft, n_mels=n_mels, f_min=f_min, f_max=fmax, area_norm=True)
@@ -158,27 +168,31 @@ def compare_htk_slaney(
 # ---------------------------------------------------------------------------
 
 def dct_ii_matrix(n_out: int, n_in: int) -> np.ndarray:
-    """Orthonormal Type-II DCT basis matrix of shape (n_out, n_in)."""
+    """[Exact Algorithm] Orthonormal Type-II DCT basis matrix ``(n_out, n_in)`` (Ch 02 §2.1.3, Eq. 2-6).
+
+    Row 0 uses ``sqrt(1 / n_in)`` and rows ``c >= 1`` use ``sqrt(2 / n_in)`` so ``C C^T = I``.
+    """
     if n_out < 1 or n_in < 1 or n_out > n_in:
         raise ValueError("require 1 <= n_out <= n_in")
-    c = np.arange(n_out, dtype=np.float64)[:, None]
-    b = np.arange(n_in, dtype=np.float64)[None, :]
-    mat = np.cos(np.pi * c * (2.0 * b + 1.0) / (2.0 * n_in))
+    c = np.arange(n_out, dtype=np.float64)[:, None]  # (n_out, 1)
+    b = np.arange(n_in, dtype=np.float64)[None, :]  # (1, n_in)
+    mat = np.cos(np.pi * c * (2.0 * b + 1.0) / (2.0 * n_in))  # (n_out, n_in)
     scale = np.full((n_out, 1), math.sqrt(2.0 / n_in), dtype=np.float64)
     scale[0, 0] = math.sqrt(1.0 / n_in)
     return scale * mat
 
 
 def compute_deltas(features: np.ndarray, width: int = 2) -> np.ndarray:
-    """HTK/Kaldi temporal regression deltas along axis=1 for shape (D, T)."""
-    feat = np.asarray(features, dtype=np.float64)
+    """[Exact Algorithm] HTK/Kaldi linear-regression temporal deltas along axis=1 (Ch 02 §2.1.3, Eq. 2-7)."""
+    feat = np.asarray(features, dtype=np.float64)  # (D, T)
     if feat.ndim != 2:
         raise ValueError("features must have shape (D, T)")
     if width < 1:
         raise ValueError("width must be >= 1")
-    padded = np.pad(feat, ((0, 0), (width, width)), mode="edge")
+    # Edge-replicate padding keeps boundary frames finite without injecting artificial zero drops.
+    padded = np.pad(feat, ((0, 0), (width, width)), mode="edge")  # (D, T + 2*width)
     denom = 2.0 * sum(d * d for d in range(1, width + 1))
-    out = np.zeros_like(feat)
+    out = np.zeros_like(feat)  # (D, T)
     t_len = feat.shape[1]
     for d in range(1, width + 1):
         out += d * (padded[:, width + d : width + d + t_len] - padded[:, width - d : width - d + t_len])
@@ -196,7 +210,7 @@ def extract_mfcc(
     include_deltas: bool = True,
     scale: str = "htk",
 ) -> np.ndarray:
-    """Extract static MFCCs (n_mfcc, T) or 39D MFCC+Delta+Delta2 (3*n_mfcc, T)."""
+    """[Exact Algorithm] Static MFCCs ``(n_mfcc, T)`` or 39D MFCC+Delta+Delta2 (Ch 02 §2.1.3, Eq. 2-6 & 2-7)."""
     if scale == "htk":
         log_mel = log_mel_spectrogram(signal, sample_rate=sample_rate, n_fft=n_fft, hop_length=hop_length, n_mels=n_mels)
     elif scale == "slaney":
@@ -213,12 +227,12 @@ def extract_mfcc(
 
 
 def offdiag_cov_ratio(features: np.ndarray) -> float:
-    """Frobenius off-diagonal covariance energy ratio ||Sigma - diag(Sigma)||_F / ||Sigma||_F."""
-    feat = np.asarray(features, dtype=np.float64)
+    """[Exact Algorithm] Off-diagonal covariance ratio ``||Sigma - diag||_F / ||Sigma||_F`` (Ch 02 §2.1.3, Eq. 2-8)."""
+    feat = np.asarray(features, dtype=np.float64)  # (D, T)
     if feat.ndim != 2 or feat.shape[0] < 2 or feat.shape[1] < 2:
         raise ValueError("features must have shape (D >= 2, T >= 2)")
-    centered = feat - np.mean(feat, axis=1, keepdims=True)
-    cov = (centered @ centered.T) / float(centered.shape[1])
+    centered = feat - np.mean(feat, axis=1, keepdims=True)  # (D, T)
+    cov = (centered @ centered.T) / float(centered.shape[1])  # (D, D)
     total_norm = float(np.linalg.norm(cov, ord="fro"))
     if total_norm <= 1e-15:
         return 0.0
@@ -227,7 +241,7 @@ def offdiag_cov_ratio(features: np.ndarray) -> float:
 
 
 def mean_abs_offdiag_corr(features: np.ndarray) -> float:
-    """Mean absolute off-diagonal Pearson correlation across feature rows (D, T)."""
+    """[Exact Algorithm] Mean absolute off-diagonal Pearson correlation across ``(D, T)`` (Ch 02 §2.1.3)."""
     feat = np.asarray(features, dtype=np.float64)
     if feat.ndim != 2 or feat.shape[0] < 2 or feat.shape[1] < 2:
         raise ValueError("features must have shape (D >= 2, T >= 2)")
@@ -253,7 +267,7 @@ def frame_rms_energy(
     win_length: int = 400,
     hop_length: int = 160,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return (rms_linear, rms_db) across framed windows of a 1D real signal."""
+    """[Exact Algorithm] Frame RMS energy ``(rms_linear, rms_db)`` (Ch 02 §2.1.4, Eq. 2-9)."""
     x = np.asarray(signal, dtype=np.float64)
     if x.ndim != 1 or x.size < win_length or hop_length < 1:
         raise ValueError("invalid signal or framing parameters")
@@ -276,12 +290,12 @@ def estimate_f0_autocorr(
     voiced_thresh: float = 0.45,
     rms_thresh: float = 1e-3,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Normalized autocorrelation f0 estimator with parabolic peak refinement.
+    """[Exact Algorithm] Normalized autocorrelation f0 tracker with parabolic refinement (Ch 02 §2.1.4, Eq. 2-10).
 
     Returns:
-        f0_hz: estimated f0 per frame (0.0 for unvoiced frames), shape (n_frames,)
-        voiced: boolean voicing decision per frame, shape (n_frames,)
-        peak_r: normalized autocorrelation peak in [-1, 1], shape (n_frames,)
+        f0_hz: estimated f0 per frame (0.0 for unvoiced frames), shape ``(n_frames,)``
+        voiced: boolean voicing decision per frame, shape ``(n_frames,)``
+        peak_r: normalized autocorrelation peak in ``[-1, 1]``, shape ``(n_frames,)``
     """
     x = np.asarray(signal, dtype=np.float64)
     if x.ndim != 1 or x.size < win_length:
@@ -349,10 +363,10 @@ def griffin_lim(
     length: int | None = None,
     seed: int = 2026,
 ) -> np.ndarray:
-    """Deterministic Griffin-Lim phase reconstruction reusing ch00 STFT/iSTFT.
+    """[Exact Algorithm] Deterministic Griffin-Lim phase reconstruction (Ch 02 §2.1.4, Eq. 2-11).
 
-    Pads target_mag with silent boundary frames so every active sample lies
-    strictly inside the Hann COLA interior where wsum is bounded away from zero.
+    Pads ``target_mag`` ``(F, T_frames)`` with silent boundary frames so every active sample
+    lies strictly inside the Hann COLA interior where ``wsum`` is bounded away from zero.
     """
     mag = np.maximum(np.asarray(target_mag, dtype=np.float64), 0.0)
     if mag.ndim != 2:
@@ -387,9 +401,11 @@ def mel_inversion_probe(
     ridge: float = 1e-4,
     seed: int = 2026,
 ) -> dict:
-    """Compress signal into n_mels HTK Mel power bins and invert via pinv + Griffin-Lim.
+    """[Exact Algorithm] Mel damped pseudo-inverse + Griffin-Lim LSD probe (Ch 02 §2.1.4, Eq. 2-11).
 
-    Returns reconstructed waveform, spectral convergence, and Log-Spectral Distance (dB).
+    Compresses ``signal (N,)`` into ``n_mels`` HTK Mel power bins ``(B_mel, T_frames)`` and
+    inverts back via Tikhonov-damped right pseudo-inverse + Griffin-Lim, returning
+    reconstructed waveform, spectral convergence, and Log-Spectral Distance (dB).
     """
     x = np.asarray(signal, dtype=np.float64)
     spec_ref = stft_1d(x, n_fft=n_fft, hop_length=hop_length, win_length=n_fft)

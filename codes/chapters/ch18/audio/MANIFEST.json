@@ -7,15 +7,15 @@
   "shared_group_gains": {
     "tonal_f0_collapse": 0.802812,
     "accessibility_atypical": 0.451625,
-    "clinical_respiratory": 0.66028,
+    "clinical_respiratory": 0.917102,
     "bioacoustic_highfreq": 0.912191,
     "industrial_bearing": 0.584741
   },
   "physical_diagnostics": {
-    "cough_excess_kurtosis": 77.49,
-    "wheeze_excess_kurtosis": 0.941,
-    "cough_spectral_flatness": 0.4276,
-    "wheeze_tonal_peak_to_median_db": 64.61,
+    "cough_excess_kurtosis": 33.247,
+    "wheeze_excess_kurtosis": -0.452,
+    "cough_spectral_flatness": 0.4535,
+    "wheeze_tonal_peak_to_median_db": 75.659,
     "birdsong_clean_gt4khz_ratio": 0.9585,
     "birdsong_aliased_gt4khz_ratio": 0.0,
     "bearing_bpfo_hz": 107.325,
@@ -97,14 +97,19 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.66028,
-      "rms_dbfs": -32.725,
-      "peak_dbfs": -6.088,
+      "export_gain": 0.917102,
+      "rms_dbfs": -23.887,
+      "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "7048a9c83f39be0dd7f9312cad608c22e97abff14f0ba7f42336d8d07d406b66",
-      "description": "Synthetic dry cough acoustic mechanism demo (impulsive glottal bursts + broadband expulsive decay; non-clinical)",
-      "excess_kurtosis": 77.49,
-      "spectral_flatness": 0.4276
+      "sha256": "65215ba032f19f4e70378d287574cd0f65ea7b2d2481dcfd0c3b4f716ae4e827",
+      "description": "Synthetic dry cough acoustic mechanism demo (3 staccato explosive broadband bursts at 0.14, 0.90, 1.66 s; non-clinical)",
+      "cough_burst_times_s": [
+        0.14,
+        0.9,
+        1.66
+      ],
+      "excess_kurtosis": 33.247,
+      "spectral_flatness": 0.4535
     },
     {
       "filename": "ch18_respiratory_wheeze.wav",
@@ -114,14 +119,15 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.66028,
-      "rms_dbfs": -13.36,
-      "peak_dbfs": -1.412,
+      "export_gain": 0.917102,
+      "rms_dbfs": -19.667,
+      "peak_dbfs": -11.911,
       "bytes": 81964,
-      "sha256": "e56546067b5179fa03c5ac5780628413a0354a5570598fd0fb661e085872d63c",
-      "description": "Synthetic expiratory wheeze acoustic mechanism demo (narrowband polyphonic 490-1110 Hz harmonics; non-clinical)",
-      "excess_kurtosis": 0.941,
-      "tonal_peak_to_median_db": 64.61
+      "sha256": "667a4742e88001444b440e019cd6042817679555686018583d710b66f413a9a9",
+      "description": "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, ear-safe RMS balance; non-clinical)",
+      "wheeze_fundamental_hz": 450.0,
+      "excess_kurtosis": -0.452,
+      "tonal_peak_to_median_db": 75.659
     },
     {
       "filename": "ch18_birdsong_fm_chirp.wav",

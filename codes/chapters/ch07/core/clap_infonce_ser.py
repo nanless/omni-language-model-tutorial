@@ -1,17 +1,20 @@
 """Chapter 7 pure-NumPy core (Part 1): CLAP InfoNCE, SED/Tagging, SER Prosody & Audio-CoT Decay.
 
-Zero-GPU mathematical and signal-processing primitives for:
-  1. Symmetric batch-softmax CLAP InfoNCE loss, exact analytical gradients
-     (including hyperspherical L2-normalization Jacobians), and zero-shot retrieval.
-  2. Clip-level Audio Tagging (mAP) vs. frame-level Sound Event Detection (SED)
-     and temporal ordering / transient counting probes.
-  3. Speech Emotion Recognition (SER) acoustic prosody extraction (f0 mean/std/jitter,
-     speaking-rate envelope, pause ratio, spectral centroid), dimensional Valence-Arousal
-     projection, confusion/UA/WA metrics, cross-corpus z-normalization, and text-shortcut
-     sarcasm conflict simulation.
-  4. Audio-CoT acoustic-attention mass decay, Inverted Scaling accuracy curve, and
-     conceptual MGRD acoustic-grounding trace filtering (RL optimization is deferred
-     to Chapter 11).
+Every public kernel maps directly to numbered equations and sections in Chapter 7
+(``chapters/07_audio-understanding-reasoning.md``):
+  1. §7.1.1 Eq. (7-1)–(7-6): Symmetric batch-softmax CLAP InfoNCE loss, exact analytical
+     gradients (including hyperspherical L2-normalization Jacobians), and zero-shot retrieval
+     [Exact Algorithm].
+  2. §7.1.2 & §7.2.3 Eq. (7-7): Clip-level Audio Tagging (mAP) vs. frame-level Sound Event
+     Detection (SED), temporal ordering blindness (A->B vs B->A), and transient counting
+     under temporal pooling [Exact Algorithm].
+  3. §7.3.1–§7.3.3 Eq. (7-8)–(7-10): Speech Emotion Recognition (SER) acoustic prosody
+     extraction (f0 mean/std/jitter, speaking-rate envelope, pause ratio, spectral centroid),
+     confusion/UA/WA metrics [Exact Algorithm], cross-corpus z-normalization demo
+     [Mechanistic Toy], and lexical-shortcut sarcasm conflict threshold [Exact Algorithm].
+  4. §7.4.2–§7.4.3 Eq. (7-11)–(7-12): Audio-CoT acoustic-attention mass decay & Inverted
+     Scaling phenomenological curves [Stylized Model], plus conceptual MGRD acoustic-grounding
+     trace filtering [Exact Algorithm] (online RL optimization is deferred to Chapter 11).
 """
 from __future__ import annotations
 
@@ -29,13 +32,18 @@ from codes.chapters.ch02.core.stft_mel import frame_rms_energy
 # ---------------------------------------------------------------------------
 
 def l2_normalize(x: np.ndarray, axis: int = -1, eps: float = 1e-12) -> tuple[np.ndarray, np.ndarray]:
-    """Normalize vectors along ``axis`` to unit L2 norm; return ``(unit_x, norms)``."""
-    arr = np.asarray(x, dtype=np.float64)
+    """Normalize vectors along ``axis`` to unit L2 norm; return ``(unit_x, norms)``.
+
+    Implements Ch 7 §7.1.1 Eq. (7-2) unit-hypersphere projection.
+    Epistemic badge: [Exact Algorithm].
+    """
+    arr = np.asarray(x, dtype=np.float64)  # (..., D)
     if not np.all(np.isfinite(arr)):
         raise ValueError("input array must be finite")
-    norms = np.linalg.norm(arr, axis=axis, keepdims=True)
+    norms = np.linalg.norm(arr, axis=axis, keepdims=True)  # (..., 1)
+    # Clamp denominator with eps so near-zero embeddings never divide by zero.
     safe_norms = np.maximum(norms, eps)
-    return arr / safe_norms, norms
+    return arr / safe_norms, norms  # (..., D), (..., 1)
 
 
 def clap_similarity_matrix(
@@ -43,17 +51,22 @@ def clap_similarity_matrix(
     text_emb: np.ndarray,
     temperature: float = 0.07,
 ) -> dict[str, np.ndarray]:
-    """Compute cosine similarity matrix S and temperature-scaled logits L = S / T_temp."""
+    """Compute cosine similarity matrix S and temperature-scaled logits L = S / T_temp.
+
+    Implements Ch 7 §7.1.1 Eq. (7-2).
+    Epistemic badge: [Exact Algorithm].
+    """
     if temperature <= 0.0 or not math.isfinite(temperature):
         raise ValueError("temperature must be finite and strictly positive")
-    a = np.asarray(audio_emb, dtype=np.float64)
-    t = np.asarray(text_emb, dtype=np.float64)
+    a = np.asarray(audio_emb, dtype=np.float64)  # (B_a, D)
+    t = np.asarray(text_emb, dtype=np.float64)  # (B_t, D)
     if a.ndim != 2 or t.ndim != 2 or a.shape[1] != t.shape[1]:
         raise ValueError("audio_emb and text_emb must be 2D arrays with matching embedding dim")
-    a_hat, a_norm = l2_normalize(a, axis=1)
-    t_hat, t_norm = l2_normalize(t, axis=1)
-    sim = a_hat @ t_hat.T
-    logits = sim / temperature
+    a_hat, a_norm = l2_normalize(a, axis=1)  # (B_a, D), (B_a, 1)
+    t_hat, t_norm = l2_normalize(t, axis=1)  # (B_t, D), (B_t, 1)
+    # Dot product of unit vectors equals exact pairwise cosine similarity in [-1, 1].
+    sim = a_hat @ t_hat.T  # (B_a, B_t)
+    logits = sim / temperature  # (B_a, B_t)
     return {
         "a_hat": a_hat,
         "t_hat": t_hat,
@@ -71,6 +84,9 @@ def clap_infonce_loss_and_grad(
 ) -> dict[str, object]:
     """Exact symmetric batch-softmax CLAP InfoNCE loss and analytical gradients.
 
+    Implements Ch 7 §7.1.1 Eq. (7-1)–(7-5).
+    Epistemic badge: [Exact Algorithm].
+
     Given batch size B and paired embeddings (audio_emb[i], text_emb[i]):
       S_{ij} = a_hat_i^T t_hat_j,  L_{ij} = S_{ij} / T_temp
       P_{a->t} = softmax(L, axis=1),  P_{t->a} = softmax(L^T, axis=1)
@@ -81,8 +97,8 @@ def clap_infonce_loss_and_grad(
     Returns analytical gradients w.r.t. logits, raw audio_emb, raw text_emb, and
     temperature, plus retrieval Recall@1 and MI lower-bound proxy ln(B) - loss.
     """
-    a = np.asarray(audio_emb, dtype=np.float64)
-    t = np.asarray(text_emb, dtype=np.float64)
+    a = np.asarray(audio_emb, dtype=np.float64)  # (B, D)
+    t = np.asarray(text_emb, dtype=np.float64)  # (B, D)
     if a.ndim != 2 or t.ndim != 2 or a.shape != t.shape:
         raise ValueError("audio_emb and text_emb must have identical 2D shape (B, D)")
     batch_size = a.shape[0]
@@ -90,47 +106,48 @@ def clap_infonce_loss_and_grad(
         raise ValueError("batch size must be >= 1")
 
     pack = clap_similarity_matrix(a, t, temperature=temperature)
-    a_hat = pack["a_hat"]
-    t_hat = pack["t_hat"]
-    a_norm = pack["a_norm"]
-    t_norm = pack["t_norm"]
-    sim = pack["similarity"]
-    logits = pack["logits"]
+    a_hat = pack["a_hat"]  # (B, D)
+    t_hat = pack["t_hat"]  # (B, D)
+    a_norm = pack["a_norm"]  # (B, 1)
+    t_norm = pack["t_norm"]  # (B, 1)
+    sim = pack["similarity"]  # (B, B)
+    logits = pack["logits"]  # (B, B)
 
-    # Stable log-softmax along rows (audio->text) and columns (text->audio)
-    row_max = np.max(logits, axis=1, keepdims=True)
-    log_z_a2t = row_max + np.log(np.sum(np.exp(logits - row_max), axis=1, keepdims=True))
-    log_p_a2t = logits - log_z_a2t
-    p_a2t = np.exp(log_p_a2t)
+    # Log-sum-exp shift along rows (audio->text) and columns (text->audio) prevents exp overflow at small T_temp.
+    row_max = np.max(logits, axis=1, keepdims=True)  # (B, 1)
+    log_z_a2t = row_max + np.log(np.sum(np.exp(logits - row_max), axis=1, keepdims=True))  # (B, 1)
+    log_p_a2t = logits - log_z_a2t  # (B, B)
+    p_a2t = np.exp(log_p_a2t)  # (B, B)
 
-    col_max = np.max(logits, axis=0, keepdims=True)
-    log_z_t2a = col_max + np.log(np.sum(np.exp(logits - col_max), axis=0, keepdims=True))
-    log_p_t2a_T = logits - log_z_t2a  # column-normalized probabilities in (B, B) layout
-    p_t2a_T = np.exp(log_p_t2a_T)
+    col_max = np.max(logits, axis=0, keepdims=True)  # (1, B)
+    log_z_t2a = col_max + np.log(np.sum(np.exp(logits - col_max), axis=0, keepdims=True))  # (1, B)
+    log_p_t2a_T = logits - log_z_t2a  # (B, B), column-normalized probabilities
+    p_t2a_T = np.exp(log_p_t2a_T)  # (B, B)
 
     loss_a2t = max(0.0, float(-np.mean(np.diag(log_p_a2t))))
     loss_t2a = max(0.0, float(-np.mean(np.diag(log_p_t2a_T))))
     loss = 0.5 * (loss_a2t + loss_t2a)
 
-    eye = np.eye(batch_size, dtype=np.float64)
-    grad_logits = (p_a2t + p_t2a_T - 2.0 * eye) / (2.0 * batch_size)
-    grad_sim = grad_logits / temperature
+    # Eq. (7-4): dL_CLAP / dL_{mn} = (P^{a->t}_{mn} + P^{t->a}_{nm} - 2*delta_{mn}) / (2B).
+    eye = np.eye(batch_size, dtype=np.float64)  # (B, B)
+    grad_logits = (p_a2t + p_t2a_T - 2.0 * eye) / (2.0 * batch_size)  # (B, B)
+    grad_sim = grad_logits / temperature  # (B, B)
 
     # Chain rule through S = a_hat @ t_hat^T
-    grad_a_hat = grad_sim @ t_hat
-    grad_t_hat = grad_sim.T @ a_hat
+    grad_a_hat = grad_sim @ t_hat  # (B, D)
+    grad_t_hat = grad_sim.T @ a_hat  # (B, D)
 
-    # Hyperspherical Jacobian: d(u / ||u||) / du = (I - u_hat u_hat^T) / ||u||
-    proj_a = np.sum(grad_a_hat * a_hat, axis=1, keepdims=True)
-    grad_audio = (grad_a_hat - proj_a * a_hat) / np.maximum(a_norm, 1e-12)
+    # Eq. (7-5) hyperspherical Jacobian: removes radial component so updates stay tangent to unit sphere.
+    proj_a = np.sum(grad_a_hat * a_hat, axis=1, keepdims=True)  # (B, 1)
+    grad_audio = (grad_a_hat - proj_a * a_hat) / np.maximum(a_norm, 1e-12)  # (B, D)
 
-    proj_t = np.sum(grad_t_hat * t_hat, axis=1, keepdims=True)
-    grad_text = (grad_t_hat - proj_t * t_hat) / np.maximum(t_norm, 1e-12)
+    proj_t = np.sum(grad_t_hat * t_hat, axis=1, keepdims=True)  # (B, 1)
+    grad_text = (grad_t_hat - proj_t * t_hat) / np.maximum(t_norm, 1e-12)  # (B, D)
 
-    # dL / dT = sum_{ij} (dLoss / dL_{ij}) * (-S_{ij} / T^2)
+    # Eq. (7-5): dL / dT = sum_{ij} (dLoss / dL_{ij}) * (-S_{ij} / T^2)
     grad_temperature = float(-np.sum(grad_logits * sim) / (temperature ** 2))
 
-    # Retrieval Recall@1
+    # Retrieval Recall@1 and Oord et al. InfoNCE MI lower bound ln(B) - L_CLAP
     idx = np.arange(batch_size)
     r1_a2t = float(np.mean(np.argmax(sim, axis=1) == idx))
     r1_t2a = float(np.mean(np.argmax(sim, axis=0) == idx))
@@ -160,15 +177,20 @@ def clap_zeroshot_classify(
     class_names: Sequence[str],
     temperature: float = 0.07,
 ) -> dict[str, object]:
-    """Zero-shot cosine audio classification against text prompt prototypes."""
+    """Zero-shot cosine audio classification against text prompt prototypes.
+
+    Implements Ch 7 §7.1.1 Eq. (7-6).
+    Epistemic badge: [Exact Algorithm].
+    """
     pack = clap_similarity_matrix(audio_emb, class_text_emb, temperature=temperature)
-    sim = pack["similarity"]
+    sim = pack["similarity"]  # (N_clips, C)
     if sim.shape[1] != len(class_names):
         raise ValueError("class_text_emb rows must match len(class_names)")
-    probs = stable_softmax(sim, axis=1, temperature=temperature)
-    pred_ids = np.argmax(probs, axis=1)
-    sorted_sim = np.sort(sim, axis=1)
-    margins = sorted_sim[:, -1] - sorted_sim[:, -2] if sim.shape[1] >= 2 else np.zeros(sim.shape[0])
+    probs = stable_softmax(sim, axis=1, temperature=temperature)  # (N_clips, C)
+    pred_ids = np.argmax(probs, axis=1)  # (N_clips,)
+    # Margin between best and runner-up cosine reveals near-synonym confusion risk (e.g., alarm vs siren).
+    sorted_sim = np.sort(sim, axis=1)  # (N_clips, C)
+    margins = sorted_sim[:, -1] - sorted_sim[:, -2] if sim.shape[1] >= 2 else np.zeros(sim.shape[0])  # (N_clips,)
     return {
         "similarity": sim,
         "probs": probs,
@@ -183,19 +205,24 @@ def clap_zeroshot_classify(
 # ---------------------------------------------------------------------------
 
 def average_precision_binary(scores: np.ndarray, labels: np.ndarray) -> float:
-    """Exact area under precision-recall curve (step AP) for binary labels."""
-    s = np.asarray(scores, dtype=np.float64).ravel()
-    y = np.asarray(labels, dtype=np.int64).ravel()
+    """Exact area under precision-recall curve (step AP) for binary labels.
+
+    Implements Ch 7 §7.1.2 clip-level tagging mAP primitive.
+    Epistemic badge: [Exact Algorithm].
+    """
+    s = np.asarray(scores, dtype=np.float64).ravel()  # (N,)
+    y = np.asarray(labels, dtype=np.int64).ravel()  # (N,)
     if s.shape != y.shape or s.size == 0:
         raise ValueError("scores and labels must be non-empty 1D arrays of equal length")
     n_pos = int(np.sum(y > 0))
     if n_pos == 0:
         return 0.0
-    order = np.argsort(-s, kind="mergesort")
-    y_sorted = (y[order] > 0).astype(np.float64)
-    cum_tp = np.cumsum(y_sorted)
-    ranks = np.arange(1, s.size + 1, dtype=np.float64)
-    precisions = cum_tp / ranks
+    # Use stable mergesort so tied scores preserve deterministic ordering across platforms.
+    order = np.argsort(-s, kind="mergesort")  # (N,)
+    y_sorted = (y[order] > 0).astype(np.float64)  # (N,)
+    cum_tp = np.cumsum(y_sorted)  # (N,)
+    ranks = np.arange(1, s.size + 1, dtype=np.float64)  # (N,)
+    precisions = cum_tp / ranks  # (N,)
     return float(np.sum(precisions * y_sorted) / n_pos)
 
 
@@ -206,22 +233,25 @@ def sed_vs_tagging_probe(
 ) -> dict[str, float]:
     """Compare clip-level tagging (mean/max pooling) against frame-level SED F1/IoU.
 
+    Implements Ch 7 §7.1.2 resolution rift between clip tagging and framewise SED.
+    Epistemic badge: [Exact Algorithm].
+
     ``frame_scores`` and ``gt_frame_binary`` have shape ``(n_clips, n_frames)``.
     """
-    sc = np.asarray(frame_scores, dtype=np.float64)
-    gt = (np.asarray(gt_frame_binary) > 0).astype(np.int64)
+    sc = np.asarray(frame_scores, dtype=np.float64)  # (N, T)
+    gt = (np.asarray(gt_frame_binary) > 0).astype(np.int64)  # (N, T)
     if sc.ndim != 2 or sc.shape != gt.shape:
         raise ValueError("frame_scores and gt_frame_binary must share 2D shape (n_clips, n_frames)")
 
-    # Clip-level tagging via temporal mean/max pooling
-    clip_gt = (np.sum(gt, axis=1) > 0).astype(np.int64)
-    clip_scores_max = np.max(sc, axis=1)
+    # Clip-level tagging via temporal max pooling discards onset/offset localization.
+    clip_gt = (np.sum(gt, axis=1) > 0).astype(np.int64)  # (N,)
+    clip_scores_max = np.max(sc, axis=1)  # (N,)
     clip_ap = average_precision_binary(clip_scores_max, clip_gt)
 
-    # Frame-level SED using actual frame scores vs. globally max-pooled clip broadcast
-    pred_frame = (sc >= threshold).astype(np.int64)
-    pooled_broadcast = np.repeat(clip_scores_max[:, None], sc.shape[1], axis=1)
-    pred_pooled = (pooled_broadcast >= threshold).astype(np.int64)
+    # Broadcast pooled clip decision across every frame to expose false-positive boundary flood.
+    pred_frame = (sc >= threshold).astype(np.int64)  # (N, T)
+    pooled_broadcast = np.repeat(clip_scores_max[:, None], sc.shape[1], axis=1)  # (N, T)
+    pred_pooled = (pooled_broadcast >= threshold).astype(np.int64)  # (N, T)
 
     def _f1_iou(pred: np.ndarray, ref: np.ndarray) -> tuple[float, float]:
         tp = float(np.sum((pred == 1) & (ref == 1)))
@@ -249,35 +279,39 @@ def temporal_order_blindness_probe(
     n_fft: int = 400,
     hop_length: int = 160,
 ) -> dict[str, float]:
-    """Compare global-pooled vs. temporally ordered representations on A->B vs. B->A clips."""
-    spec_ab = np.abs(stft_1d(sig_ab, n_fft=n_fft, hop_length=hop_length, win_length=n_fft))
-    spec_ba = np.abs(stft_1d(sig_ba, n_fft=n_fft, hop_length=hop_length, win_length=n_fft))
-    min_frames = min(spec_ab.shape[1], spec_ba.shape[1])
-    spec_ab = spec_ab[:, :min_frames]
-    spec_ba = spec_ba[:, :min_frames]
+    """Compare global-pooled vs. temporally ordered representations on A->B vs. B->A clips.
 
-    # Global temporal mean pooling (order-invariant bag-of-frames)
-    pool_ab = np.mean(spec_ab, axis=1)
-    pool_ba = np.mean(spec_ba, axis=1)
+    Implements Ch 7 §7.2.3 Eq. (7-7) permutation-invariance proof of global pooling.
+    Epistemic badge: [Exact Algorithm].
+    """
+    spec_ab = np.abs(stft_1d(sig_ab, n_fft=n_fft, hop_length=hop_length, win_length=n_fft))  # (F, T_ab)
+    spec_ba = np.abs(stft_1d(sig_ba, n_fft=n_fft, hop_length=hop_length, win_length=n_fft))  # (F, T_ba)
+    min_frames = min(spec_ab.shape[1], spec_ba.shape[1])
+    spec_ab = spec_ab[:, :min_frames]  # (F, T)
+    spec_ba = spec_ba[:, :min_frames]  # (F, T)
+
+    # Eq. (7-7): global temporal mean pooling is strictly permutation-invariant -> cosine ~ 1.0!
+    pool_ab = np.mean(spec_ab, axis=1)  # (F,)
+    pool_ba = np.mean(spec_ba, axis=1)  # (F,)
     pooled_cos = float(
         np.dot(pool_ab, pool_ba) / (np.linalg.norm(pool_ab) * np.linalg.norm(pool_ba) + 1e-12)
     )
 
-    # Frame-sequence flattened cosine (preserves time order)
-    flat_ab = spec_ab.ravel()
-    flat_ba = spec_ba.ravel()
+    # Frame-sequence flattened cosine retains frame indices, separating A->B from B->A.
+    flat_ab = spec_ab.ravel()  # (F*T,)
+    flat_ba = spec_ba.ravel()  # (F*T,)
     temporal_cos = float(
         np.dot(flat_ab, flat_ba) / (np.linalg.norm(flat_ab) * np.linalg.norm(flat_ba) + 1e-12)
     )
 
-    # Compute high-band (>2 kHz) vs low-band (400-1200 Hz) centroid time to detect A vs B order
-    freqs = np.linspace(0.0, sample_rate / 2.0, spec_ab.shape[0])
-    hi_mask = freqs >= 2000.0
-    lo_mask = (freqs >= 350.0) & (freqs <= 1200.0)
-    t_axis = np.arange(min_frames, dtype=np.float64) * (hop_length / sample_rate)
+    # Compute high-band (>2 kHz) vs low-band (350-1200 Hz) centroid time to detect A vs B order
+    freqs = np.linspace(0.0, sample_rate / 2.0, spec_ab.shape[0])  # (F,)
+    hi_mask = freqs >= 2000.0  # (F,)
+    lo_mask = (freqs >= 350.0) & (freqs <= 1200.0)  # (F,)
+    t_axis = np.arange(min_frames, dtype=np.float64) * (hop_length / sample_rate)  # (T,)
 
     def _band_center_time(mag: np.ndarray, mask: np.ndarray) -> float:
-        e = np.sum(mag[mask, :] ** 2, axis=0)
+        e = np.sum(mag[mask, :] ** 2, axis=0)  # (T,)
         return float(np.sum(t_axis * e) / (np.sum(e) + 1e-12))
 
     ab_delta_t = _band_center_time(spec_ab, lo_mask) - _band_center_time(spec_ab, hi_mask)
@@ -297,11 +331,16 @@ def transient_counting_under_pooling(
     base_hz: float = 100.0,
     pool_rates_hz: Sequence[float] = (100.0, 50.0, 12.5, 3.0),
 ) -> dict[str, object]:
-    """Count distinct energy peaks of rapid repeated transients after temporal pooling."""
+    """Count distinct energy peaks of rapid repeated transients after temporal pooling.
+
+    Implements Ch 7 §7.2.3 Nyquist-style counting collapse under aggressive downsampling.
+    Epistemic badge: [Exact Algorithm].
+    """
     total_ms = 200.0 + n_events * event_spacing_ms + 200.0
     n_frames = int(round(total_ms * base_hz / 1000.0))
-    t_ms = np.arange(n_frames, dtype=np.float64) * (1000.0 / base_hz)
-    env = np.zeros(n_frames, dtype=np.float64)
+    t_ms = np.arange(n_frames, dtype=np.float64) * (1000.0 / base_hz)  # (T,)
+    env = np.zeros(n_frames, dtype=np.float64)  # (T,)
+    # Convert FWHM pulse width to Gaussian sigma via FWHM = 2 * sqrt(2 ln 2) * sigma ~= 2.355 * sigma.
     sigma_ms = pulse_width_ms / 2.355
     for k in range(n_events):
         center = 180.0 + k * event_spacing_ms
@@ -311,8 +350,9 @@ def transient_counting_under_pooling(
     for rate in pool_rates_hz:
         stride = max(1, int(round(base_hz / rate)))
         n_blk = n_frames // stride
-        pooled = env[: n_blk * stride].reshape(n_blk, stride).mean(axis=1)
-        # Count strict local maxima above 35% of peak amplitude with valley dip >= 8%
+        # Non-overlapping block average mirrors aggressive CNN/Q-Former temporal pooling.
+        pooled = env[: n_blk * stride].reshape(n_blk, stride).mean(axis=1)  # (n_blk,)
+        # Count strict local maxima above 35% of peak amplitude
         thresh = 0.35 * float(np.max(pooled)) if pooled.size else 1.0
         peaks = 0
         for i in range(pooled.size):
@@ -407,6 +447,10 @@ def extract_prosody_features(
 ) -> dict[str, float]:
     """Extract core paralinguistic prosody descriptors from a 1D waveform.
 
+    Implements Ch 7 §7.3.1 Eq. (7-8) (relative pitch jitter) and Eq. (7-9)
+    (power-weighted spectral centroid).
+    Epistemic badge: [Exact Algorithm].
+
     Descriptors:
       - f0_mean_hz, f0_std_hz, f0_range_hz, jitter_rel
       - rms_mean_db, rms_std_db, shimmer_rel
@@ -498,7 +542,11 @@ def ser_confusion_metrics(
     y_pred: np.ndarray,
     n_classes: int,
 ) -> dict[str, object]:
-    """Compute SER confusion matrix, Weighted Accuracy (WA), Unweighted Accuracy (UA), Macro-F1."""
+    """Compute SER confusion matrix, Weighted Accuracy (WA), Unweighted Accuracy (UA), Macro-F1.
+
+    Implements Ch 7 §7.3.3 imbalanced-corpus SER evaluation metrics.
+    Epistemic badge: [Exact Algorithm].
+    """
     yt = np.asarray(y_true, dtype=np.int64).ravel()
     yp = np.asarray(y_pred, dtype=np.int64).ravel()
     if yt.shape != yp.shape or yt.size == 0:
@@ -528,7 +576,11 @@ def ser_confusion_metrics(
 
 
 def ser_cross_corpus_shift_demo(seed: int = 2026) -> dict[str, object]:
-    """Compare raw vs. speaker/corpus z-normalized SER transfer under imbalanced shift."""
+    """Compare raw vs. speaker/corpus z-normalized SER transfer under imbalanced shift.
+
+    Implements Ch 7 §7.3.3 cross-corpus domain shift and per-speaker z-norm repair.
+    Epistemic badge: [Mechanistic Toy] (synthetic 4-emotion Gaussian prosody clusters).
+    """
     rng = np.random.default_rng(seed)
     # 4 emotions (neutral, happy, angry, sad) in 4D prosody space [f0_mean, f0_std, rate, energy]
     # Imbalanced class counts mimicking IEMOCAP/MELD skew (neutral dominant)
@@ -593,6 +645,9 @@ def text_shortcut_conflict_probe(
 ) -> dict[str, object]:
     """Quantify lexical-shortcut dominance when transcript emotion contradicts vocal tone.
 
+    Implements Ch 7 §7.3.3 Eq. (7-10) critical flip weight alpha* = Delta_a / (Delta_a + Delta_t).
+    Epistemic badge: [Exact Algorithm].
+
     Combined logit z(alpha) = (1 - alpha) * z_acoustic + alpha * z_lexical.
     """
     za = np.asarray(acoustic_logits, dtype=np.float64)
@@ -637,6 +692,11 @@ def simulate_acoustic_attention_decay(
     self_echo_drift: float = 0.004,
 ) -> dict[str, np.ndarray]:
     """Model per-step and chain-averaged softmax attention share placed on audio prefix.
+
+    Implements Ch 7 §7.4.2 Eq. (7-11).
+    Epistemic badge: [Stylized Model] (phenomenological attention dilution law;
+    ``cross_modal_logit_gap`` and ``self_echo_drift`` are illustrative constants,
+    not universal hardware invariants).
 
     At generated CoT step s (1..L), decoder self-attention competes between T_a audio keys
     with mean logit 0 and s previously generated text keys with mean logit
@@ -693,6 +753,11 @@ def simulate_audio_cot_inverted_scaling(
 ) -> dict[str, object]:
     """Simulate Inverted Scaling (naive Textual Surrogate CoT) vs. MGRD Positive Scaling.
 
+    Implements Ch 7 §7.4.2 Eq. (7-12).
+    Epistemic badge: [Stylized Model] (phenomenological accuracy-vs-length curve;
+    ``base_acc``, ``reasoning_gain``, ``reasoning_scale`` are stylized curve parameters
+    illustrating the inverted-U mechanism rather than benchmark measurements).
+
     Accuracy combines structural multi-hop reasoning gain G(L) = 1 - exp(-L / L_0)
     with acoustic grounding g(L):
       acc_grounded(L) = base_acc + reasoning_gain * G(L)
@@ -736,6 +801,9 @@ def mgrd_acoustic_grounding_filter(
     grounding_threshold: float = 0.65,
 ) -> dict[str, object]:
     """Conceptual MGRD trace filter (black-box verifiable-answer + acoustic grounding).
+
+    Implements Ch 7 §7.4.3 MGRD dual-gate rejection filter (see Ch 11 Eq. 11-23 for full RL).
+    Epistemic badge: [Exact Algorithm].
 
     Separates candidate reasoning traces into:
       - kept_grounded: verifiable answer correct AND acoustic grounding >= threshold

@@ -2,9 +2,44 @@
 
 🌐 [简体中文](../research/06_benchmarks_errata_and_licenses.md) ｜ **English**
 
-> **Handbook Scope**: Companion to Chapters 13, 16, and the book-wide data and evaluation architecture. Consolidates five canonical reference assets: strict single-entity catalogs of **§1A Master Datasets** and **§1B Master Benchmarks**, **§2 Closed-Source Technical Reports & 2026-12 Quantitative Snapshots**, **§3 Four-Layer License Audit (`L01`–`L25`)** tied to [`SOURCES.lock.json`](../SOURCES.lock.json), and **§4 Forensic Errata & 21-ID Permanent CI Denylist**.
+> **Handbook Scope & Information Cutoff (`2026-12-08`)**: Companion to Chapters 13, 16, and the book-wide data and selection architecture, pinned to the **`2026-12-08`** verification cutoff. Consolidates five canonical reference assets: **§0 60-Second Beginner Quick-Card**, strict single-entity catalogs of **§1A 88 Master Datasets** and **§1B 88 Master Benchmarks**, **§2 10 Closed-Source Technical Reports & 2026-12 Quantitative Snapshots**, **§3 Four-Layer License Audit (`L01`–`L25`)** tied to [`SOURCES.lock.json`](../SOURCES.lock.json), and **§4 Forensic Errata & 21-ID Permanent CI Denylist**.
 >
 > **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[B-Official Docs & Paper]`**. Every citation was live-verified against official arXiv, DOI, or model-card records on `2026-12-08`. Undisclosed commercial fields are labeled `Undisclosed`; unmeasured cross-paper intersections remain `—`.
+
+---
+
+## 0. 60-Second Beginner Quick-Card: Top-10 SOTA, Must-Know Benchmarks & Commercial-Safe Selection (`2026-12-08`)
+
+Readers jumping in from Chapter 13 do not need to scan 176 catalog rows first. Use the three cards below to lock in **anti-saturation benchmarks, commercially clean open anchors, Top-10 must-know assets, and license red/yellow/green lights** within 60 seconds, then jump by ID to the full ledgers.
+
+### 0.1 Six-Track 60-Second Selection Quick-Card (Synced to `2026-12.json`)
+
+| Track | Primary Anti-Saturation Benchmarks | Commercially Clean Open Anchors (Apache-2.0 / MIT / CC-BY) | Closed-Source Ceiling | First Pitfall to Avoid |
+| :--- | :--- | :--- | :--- | :--- |
+| **ASR Transcription** | Open ASR (2026 9-set w/ `URGENT24`) + ZH 4-set | `Cohere Transcribe 2`, `Granite 5.0 TurboCTC`, `Qwen3-ASR-1.7B`, `Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | 8-set vs. 9-set differs by `+0.5–1.8 pp`; never mix editions |
+| **Zero-Shot TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`, `CosyVoice 3`, `Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | Avoid original Emilia NC weights (`L05`); report `SIM-o` only |
+| **Neural Codecs** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`, `Qwen-TTS-12Hz`, `Mimi`, `NeuCodec` | — | Lock identical bitrate and strict causal latency (e.g., 80 ms) |
+| **Audio Reasoning** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`, `Fun-Audio-Chat-30B-A3B`, `MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | Tag `MMAU v05.15.25` split version and run text-only ablation |
+| **Full-Duplex / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | Measure $\mathrm{pass}^k$ and JSON argument fill rate to catch 0.51% collapse |
+| **AV / Enhancement** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`, `UniPASE` (SE), `AudioSeal`/`WavMark` (MIT watermarks) | `Gemini 3.1 Pro` / `SeedRealtime` | Never mix `Video-MME` `w/ audio`, `w/o sub`, and `w/ sub` |
+
+### 0.2 Beginner Top-10 Commercially Clean Corpora & Top-10 Anti-Saturation Benchmarks
+
+| IDs | Top-10 Commercially Clean Corpora (See §1A) | IDs | Top-10 Anti-Saturation Benchmarks (See §1B) |
+| :--- | :--- | :--- | :--- |
+| `D01` / `D03` | **YODAS v3** (1.1M h 48 kHz CC-BY-3.0) & **Granary** (1M h 25 EU langs CC-BY-4.0) | `B50` / `B67` | **Open ASR 9-Set (w/ `URGENT24`)** & **URGENT 2026 SE Challenge** (replaces VoiceBank) |
+| `D07` / `D11` | **LibriHeavy** (50k h punctuated CC-BY-4.0) & **Common Voice v25** (300+ langs CC0) | `B02` / `B03` | **MMAU-Pro** (49 skills) & **MMAR** (4-layer deep acoustic reasoning, ceiling-resistant) |
+| `D15` / `D24` | **AISHELL-1** (Apache-2.0 Mandarin) & **LibriTTS-R/P** (24 kHz CC-BY-4.0 clean TTS) | `B06` / `B07` | **HalluAudio** (tri-modal hallucinations) & **VoiceGiraffe** (113 h hour-scale long audio) |
+| `D21` / `D40` | **Emilia-YODAS** (114k h CC-BY-4.0, isolate original) & **DuplexChat** (415k h dual-track CC-BY-4.0) | `B10` / `B38` | **Audio MultiChallenge** (multi-turn spoken memory) & **Full-Duplex-Bench v3** (barge-in + tools) |
+| `D51` / `D57` | **UltraVoice** (830 h MIT style dialogue) & **FSD50K** (self-hosted events, filter NC clips) | `B44` / `B61` | **$\tau^3$-Voice** (policy-strict voice agents) & **TTSDS2** (5-axis distance $\rho=0.67$, plus `B71` ASVspoof 5) |
+
+### 0.3 30-Second Commercial Compliance Traffic-Light Check (4 Layers: Code × Weights × Data × Embedded Deps)
+
+> **30-Second Pre-Launch Rule**: A root `MIT` or `Apache-2.0` badge covers code only; commercial launches must clear all four layers (full `L01`–`L25` ledger in §3.3).
+>
+> - **Green Light (Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0)**: `Qwen3-ASR-1.7B`, `Parakeet-TDT v2/v3`, `Canary-Qwen-2.5B`, `Cohere Transcribe 2`, `Granite 5.0 TurboCTC`, `Qwen3-TTS-12Hz`, `CosyVoice 3`, `NeuCodec`, `Mimi`, `Qwen3-Omni-30B-A3B`, `Streaming Sortformer v2`, `pyannote 3.1` (HF-gated commercial OK), `Silero VAD v5`, `Smart-Turn v3`, `AudioSeal`/`WavMark`/`SilentCipher`, `Emilia-YODAS` (isolated from original), `DuplexChat`, `UltraVoice`.
+> - **Yellow Light (Check ARR / DAU / Framework / Geo / Subset Caps)**: `Gemma 4` (only `E2B`/`E4B`/`12B Unified` support native audio, `L02`), `LFM2/3` (`<=$10M` revenue, `L15`), `Stable Codec/Audio` (`<$1M ARR`, `L17`), `Baichuan-Omni-1.5` (`<1M DAU`, `L10`), `livekit/turn-detector` (LiveKit-bound, `L07`), `HunyuanVideo-Foley` (excludes EU/UK/KR, `L18`), `sam-audio` (SAM License, `L13`).
+> - **Red Light (Blocked for Commercial Use — NC / Strong Copyleft / No LICENSE)**: Original `Emilia` 101k tainted weights (`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`LLaSE-G1`, `L05`), `Voxtral-4B-TTS` (EARS NC, `L03`), `Qwen2.5-Omni-3B` (`L01`), `WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL` (`L24`), `Seed-VC` (`GPL-3.0` strong copyleft, `L23`), `Unsloth Studio UI` (`AGPL-3.0`, `L09`), `LivePortrait` default `InsightFace` (`L11`), `asvspoof5`/`dynamic-superb` (no root LICENSE, `L14`).
 
 ---
 
@@ -306,56 +341,63 @@ Commercial model revisions, safety protocols, and leaderboard standings drift ra
 
 ### 2.3 Core Like-for-Like SOTA Matrices (`reports/snapshots/2026-12.json`)
 
-#### Matrix A: Open ASR Leaderboard (Legacy 8-Set + 2026 `URGENT24` Evolution & EN/ZH Unified Frame)
+#### Matrix A: Open ASR Leaderboard (Legacy 8-Set vs. 2026 9-Set & EN/ZH Unified Frame)
 
-| Model | Params | Architecture | Open ASR Avg WER (%) $\downarrow$ | RTFx $\uparrow$ | License & 2026 Frontier / EN-ZH Unified Notes |
-| :--- | :---: | :--- | :---: | :---: | :--- |
-| **Cohere Transcribe 2** | — | Encoder-Decoder | **4.39–4.97** | — | Apache-2.0; 2026 Open ASR accuracy leader (paired w/ `URGENT24` noisy track) |
-| **IBM Granite Speech 5.0 TurboCTC** | 470M | Conformer / TurboCTC | **~5.00** | **12,600+** | `arXiv:2609.20104`, Apache-2.0; 2026 accuracy-throughput Pareto leader |
-| **Qwen3-ASR-1.7B** | 1.7B | AuT / Qwen3 LLM | **5.59** | — (0.6B C=128 hits 2,000x) | LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
-| **NVIDIA Canary-Qwen-2.5B** | 2.5B | FastConformer / Qwen | 5.63 | 418.28 | **CC-BY-4.0** (commercial-clean hybrid LLM-ASR anchor) |
-| **IBM Granite-Speech-3.3-8B** | 8B | Conformer / Granite | 5.85 | 31.0 | Earlier LLM-decoder anchor superseded by Granite 5.0 TurboCTC |
-| **NVIDIA Parakeet-TDT-0.6B v2** | 0.6B | FastConformer / TDT | 6.05 | **3,386.02** | **CC-BY-4.0**; v3 spans 25 EU langs (6.32% WER / 3,332.74x) |
-| **Microsoft Phi-4-Multimodal** | 5.6B | Conformer / MoLoRA | 6.14 | — | **MIT** |
-| **OpenAI Whisper-large-v3 / turbo** | 1.55B / 809M | Transformer Enc-Dec | 7.44 / 7.83 | 145.51 / 200.0 | **MIT**; v3 unified LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
+This matrix separates the **Legacy 8-Set** (`arXiv:2510.06961`) from the **2026 Revised 9-Set** (`v1.18.0`, adding noisy `URGENT24`, which raises average WER by `+0.5–1.8 pp` for identical weights). Unmeasured cells stay `—`, synced to [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json):
+
+| Model (Params) | Architecture | Legacy 8-Set WER (%) $\downarrow$ | 2026 9-Set / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | License & EN/ZH Unified Notes |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Cohere Transcribe 2** (2.0B / Nano) | Enc-Dec | — | **4.97** / **6.77** (7-set 4.39) | 8,718 / **20,472** | Apache-2.0; 2026 9-set and noise-robust accuracy leader |
+| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — (7-lang 7-set **5.51**) | 7.41 / 11.79 (EN-v1 board) | 13,715 / **21,435** | `arXiv:2609.20104`, Apache-2.0; paper 7-set robust FT 5.72% |
+| **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 836 (0.6B hits 2,000x) | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
+| **NVIDIA Canary-Qwen-2.5B** (2.5B) | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0** (commercial-clean 8-set hybrid LLM-ASR anchor) |
+| **IBM Granite-Speech-3.3-8B** (8B) | Conformer / Granite | 5.85 | — | 31.0 | Earlier LLM-decoder anchor superseded by Granite 5.0 TurboCTC |
+| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | FastConformer / TDT | 6.05 / 6.32 | — / 6.95 (`URGENT24` 11.50) | 3,386 / **14,320** | **CC-BY-4.0**; v3 spans 25 EU langs (H200 measured `14,320x`) |
+| **Microsoft Phi-4-Multimodal** (5.6B) | Conformer / MoLoRA | 6.14 | — | — | **MIT** |
+| **OpenAI Whisper-large-v3 / turbo** (1.55B / 809M) | Transformer Enc-Dec | 7.44 / 7.83 | 8.24 / 13.73 (v3) | 146 / 471 (turbo 200) | **MIT**; v3 unified LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
 
 Mandarin 4-dataset unified average CER (AISHELL-1/2 plus two WenetSpeech splits; `2501.14350` & `2603.10420`): **`FireRedASR2-LLM` 2.89%**, `FireRedASR-LLM (8.3B)` **3.05%**, `FireRedASR-AED (1.1B)` **3.18%**, `Seed-ASR` **3.33%**, `SenseVoice-L` **4.47%**, `Paraformer-Large` **4.56%**, `Whisper-large-v3` **9.86%**.
 
 #### Matrix B: Zero-Shot TTS (`Seed-TTS-Eval`) & Neural Codec Reconstruction (`LibriSpeech test-clean`)
 
-| Zero-Shot TTS Model | Open | Params | `test-en` WER (%) $\downarrow$ | `test-en` SIM-o $\uparrow$ | `test-zh` CER (%) $\downarrow$ | `test-zh` SIM-o $\uparrow$ | `test-hard` CER (%) $\downarrow$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Human (Ground Truth)** | — | — | 2.14 | 0.734 | 1.26 | 0.755 | — |
-| **Qwen3-TTS-12Hz-1.7B-Base** | Yes | 1.7B | **1.24** | — (10-lang Tab. 6) | 0.77 | — | — |
-| **CosyVoice 3 (RL / Tab. 5)** | Yes | 0.5B–1.5B | 1.45 | 0.720 | **0.71** | 0.781 | **5.83** |
-| **VoxCPM2 (48 kHz Tokenizer-Free)** | Yes | 2.0B | 1.84 | **0.753** | 0.97 | **0.795** | 8.13 |
-| **F5-TTS** (NC weights) | Yes | 0.3B | 1.83 | 0.647 | 1.56 | 0.741 | 8.67 |
-| **IndexTTS 2** | Yes | 1.5B | 2.23 | 0.706 | 1.03 | 0.765 | 7.12 |
-| **VibeVoice-1.5B** (90 min) | Yes | 1.5B | 3.04 | 0.689 | 1.16 | 0.744 | — |
+Both tables below consolidate former 8-column layouts into compact 5- to 6-column views with zero data loss for clean web and PDF rendering:
 
-| Neural Codec (`LibriSpeech test-clean`) | Causal | Frame Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Qwen-TTS-Tokenizer-12Hz (16-cb)** | Yes | 12.5 Hz / 2.20 kbps | **3.21** | **0.96** | **4.16** | **0.95** | — |
-| **Mimi (16-cb / 8-cb / 6-cb)** | Yes | 12.5 Hz / 2.20 / 1.10 / 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87 / 3.50 / 3.43 | 0.87 / 0.70 / — | — / 6.91 / — |
-| **X-Codec 2.0 (FSQ 65536)** | No | 50.0 Hz / 0.80 kbps | 2.44 | 0.92 | 4.13 | 0.82 | 2.47 (HuBERT-L) |
-| **FocalCodec-S@50-65k** (80 ms) | Yes | 50.0 Hz / 0.80 kbps | — (omitted by authors) | — | 3.85 | 0.970 | 3.68 (Whisper-s) |
-| **ZipCodec** (160 ms) | Yes | **6.25 Hz** / 0.80 kbps | — (omitted by authors) | — | **3.89** | — | **2.83** (Whisper-s) |
+| Zero-Shot TTS Model (Scale / Open) | `test-en` WER $\downarrow$ / SIM-o $\uparrow$ | `test-zh` CER $\downarrow$ / SIM-o $\uparrow$ | `test-hard` CER $\downarrow$ | License & Scope Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **Human (Ground Truth)** (—) | 2.14 / 0.734 | 1.26 / 0.755 | — | Human read-speech reference floor |
+| **Qwen3-TTS-12Hz-1.7B-Base** (1.7B / Yes) | **1.24** / — | 0.77 / — | — | Apache-2.0 (`2601.15621`); 10-lang SIM in paper Tab. 6 |
+| **CosyVoice 3 (RL / Tab. 5)** (0.5B–1.5B / Yes) | 1.45 / 0.720 | **0.71** / 0.781 | **5.83** | Apache-2.0 (`2505.17589`); `hard` SIM-o 0.758 |
+| **VoxCPM2 (48 kHz Tokenizer-Free)** (2.0B / Yes) | 1.84 / **0.753** | 0.97 / **0.795** | 8.13 | Apache-2.0 (`2606.06928`); verified Seed-TTS-Eval only |
+| **F5-TTS** (0.3B / Yes, NC weights) | 1.83 / 0.647 | 1.56 / 0.741 | 8.67 | MIT code; weights tainted by original Emilia NC (`L05`) |
+| **IndexTTS 2** (1.5B / Yes) | 2.23 / 0.706 | 1.03 / 0.765 | 7.12 | Bilibili scale and non-compete clauses (`L10`) |
+| **VibeVoice-1.5B** (1.5B / Yes, 90 min) | 3.04 / 0.689 | 1.16 / 0.744 | — | Long-form multi-speaker continuous-latent TTS (`2508.19205`) |
+
+| Neural Codec (Causality) | Frame Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **MOSS-Audio-Tokenizer** (Causal 80 ms) | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | — (Apache-2.0, `2602.10934`) |
+| **Qwen-TTS-Tokenizer-12Hz (16-cb)** (Causal) | 12.5 Hz / 2.20 kbps | 3.21 | **0.96** | **4.16** / **0.95** | — (Apache-2.0) |
+| **Mimi (16 / 8 / 6-cb)** (Causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / — (CC-BY-4.0) |
+| **X-Codec 2.0 (FSQ 65536)** (Non-causal) | 50.0 Hz / 0.80 kbps | 2.44 | 0.92 | 4.13 / 0.82 | 2.47 (HuBERT-L; NC weights `L05`) |
+| **FocalCodec-S@50-65k** (Causal 80 ms) | 50.0 Hz / 0.80 kbps | — (omitted) | — | 3.85 / **0.970** | 3.68 (Whisper-s) |
+| **ZipCodec** (Causal 160 ms) | **6.25 Hz** / 0.80 kbps | — (omitted) | — | **3.89** / — | **2.83** (Whisper-s) |
 
 #### Matrix C: Audio Reasoning, Full-Duplex Voice Agents & Omni Benchmarks
 
-| Model | Open | MMAU (%) | MMAR (%) | VoiceBench | Big-Bench Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME (%) (Explicit Mode) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Qwen3.5-Omni-Plus** | No | **82.2** | 80.0 | **93.1** | — | 62.8 | 84.68 | 83.7 (w/ audio) |
-| **Gemini 3.1 Pro (Preview)** | No | 81.1 | **83.7** | 88.9 | — | **65.5** | 82.79 | — (Gemini 3 Pro: **88.6** w/o sub) |
-| **Step-Audio-R1.5 (32B)** | No | 77.9 | — | — | — | — | — | — (8-bench avg 77.97; Audio MC 41.15) |
-| **Step-Audio-R1** | Yes | 77.7 | — | — | **98.7** | — | — | — |
-| **Qwen3-Omni-30B-A3B-Thinking** | Yes | 77.6 (v05.15.25) | 66.4 | 89.5 | — | 54.1 | 73.60 | — (Instruct: 70.5 w/o sub) |
-| **MiniCPM-o 4.5 (9B)** | Yes | — | — | — | — | 55.7 | **80.2** | 83.22 (Short w/ audio) |
-| **LongCat-Flash-Omni (560B/27B)** | Yes | — | — | — | — | 60.89 | — | 78.2 (w/ audio; OmniBench **61.38**) |
-| **Audio Flamingo Next (AF-Next)** | Yes | 75.76 | 63.0 | — | — | — | — | — (`2604.10905`, MMAU-Pro **58.7**) |
-| **Audio Flamingo 3 (7B +Think)** | Yes | 74.26 | 60.1 | — | — | — | — | — (MMAU-Pro 51.7) |
-| **MiMo-Audio-7B-Instruct** | Yes | 81.68 (v05.15.25) | — | — | 72.9 | — | — | — (orig. split 59.2; split drift) |
-| **Qwen2.5-Omni-7B** | Yes | 65.60 (v05.15.25: 71.0+) | 56.7 | 74.12 | 54.2 | 45.4 | 62.07 | 64.3 (w/o sub) / 72.4 (w/ sub) |
+The table below slims the former 9-column grid to 6 readable columns while retaining every verified score and explicit evaluation mode:
+
+| Model (Open Status) | MMAU / MMAR (%) | VoiceBench / BB-Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME (Explicit Mode) & Extra Anchors |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Qwen3.5-Omni-Plus** (Closed) | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 | 83.7 (w/ audio); MMSU 82.8 |
+| **Gemini 3.1 Pro (Preview)** (Closed) | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | — (Gemini 3 Pro: **88.6** w/o sub) |
+| **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / — | — | — | 8-bench avg 77.97; Audio MC 41.15; MMSU **98.3** |
+| **Step-Audio-R1** (Open) | 77.7 / — | — / **98.7** | — | — | Early open audio-reasoning anchor |
+| **Qwen3-Omni-30B-A3B-Thinking** (Open) | 77.6 (v05.15.25) / 66.4 | 89.5 / — | 54.1 | 73.60 | Instruct: 70.5 (w/o sub); Apache-2.0 |
+| **MiniCPM-o 4.5 (9B)** (Open) | — / — | — / — | 55.7 | **80.2** | 83.22 (Short w/ audio); edge full-duplex anchor |
+| **LongCat-Flash-Omni (560B/27B)** (Open) | — / — | — / — | 60.89 | — | 78.2 (w/ audio); OmniBench **61.38** |
+| **Audio Flamingo Next (AF-Next)** (Open) | 75.76 / 63.0 | — / — | — | — | `2604.10905`; MMAU-Pro **58.7** |
+| **Audio Flamingo 3 (7B +Think)** (Open) | 74.26 / 60.1 | — / — | — | — | MMAU-Pro 51.7; NVIDIA OneWay NC (`L12`) |
+| **MiMo-Audio-7B-Instruct** (Open) | 81.68 (v05.15.25) / — | — / 72.9 | — | — | Orig. split 59.2; highlights MMAU split drift |
+| **Qwen2.5-Omni-7B** (Open) | 65.60 (v05: 71.0+) / 56.7 | 74.12 / 54.2 | 45.4 | 62.07 | 64.3 (w/o sub) / 72.4 (w/ sub); Apache-2.0 |
 
 Key Full-Duplex, Voice Agent & Long-Audio anchors:
 

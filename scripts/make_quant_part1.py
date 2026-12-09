@@ -22,9 +22,8 @@ from typing import Any
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
+from matplotlib.patches import Patch, Rectangle
 import numpy as np
-from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -60,57 +59,57 @@ from codes.chapters.ch00.quickstart_demo import (
     run_quickstart,
     synthesize_vowel_sequence,
 )
+from scripts.quant_style import (
+    DEFAULT_DPI,
+    DEFAULT_MIN_FONT_PT,
+    PALETTE,
+    PANEL_BG,
+    PAPER_BG,
+    add_better_corner,
+    add_takeaway_suptitle as _qs_add_takeaway_suptitle,
+    audit_figure_typography,
+    configure_quant_rcparams,
+    finalize_figure,
+    save_figure_png,
+    style_dual_axis,
+)
 
 FIG_DIR = ROOT / "figures"
 PART1_SUMMARY_PATH = ROOT / "reports" / "quant_part1_data.json"
 SCRIPT_REL = "scripts/make_quant_part1.py"
 GENERATOR_INPUT_PATHS = (
-    "scripts/make_quant_part1.py",
     "codes/chapters/ch00/core/math_foundations.py",
-    "codes/chapters/ch00/quickstart_demo.py",
     "codes/chapters/ch00/io_contracts.py",
+    "codes/chapters/ch00/quickstart_demo.py",
+    "scripts/make_quant_part1.py",
+    "scripts/quant_style.py",
 )
-
-# Warm grayscale-safe 6-color academic palette (consistent with sister tutorial)
-PALETTE = {
-    "blue": "#1F5A92",
-    "rust": "#B84A2E",
-    "teal": "#237263",
-    "ochre": "#B88428",
-    "slate": "#4E5968",
-    "plum": "#7A4B7B",
-}
 
 _COLLECTED_REPORTS: list[dict[str, Any]] = []
 
 
 def configure_fonts() -> None:
-    plt.rcParams.update({
-        "font.sans-serif": ["PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "DejaVu Sans"],
-        "mathtext.fontset": "dejavusans",
-        "axes.unicode_minus": False,
-        "text.color": "#1E242B",
-        "axes.labelcolor": "#1E242B",
-        "axes.edgecolor": "#4A5058",
-        "axes.linewidth": 0.9,
-        "axes.axisbelow": True,
-        "xtick.color": "#3A3F45",
-        "ytick.color": "#3A3F45",
-        "grid.color": "#DFDCD4",
-        "grid.linestyle": "--",
-        "grid.linewidth": 0.65,
-        "grid.alpha": 0.72,
-        "legend.facecolor": "#FAF9F6",
-        "legend.edgecolor": "#DDD8CE",
-        "legend.framealpha": 0.94,
-        "figure.facecolor": "#FFFFFF",
-        "axes.facecolor": "#FAF8F3",
-        "font.size": 9.8,
-        "axes.titlesize": 10.6,
-        "axes.labelsize": 9.8,
-        "xtick.labelsize": 9.0,
-        "ytick.labelsize": 9.0,
-    })
+    configure_quant_rcparams()
+
+
+def add_takeaway_suptitle(
+    fig: plt.Figure,
+    text: str,
+    *,
+    fontsize: float = 11.5,
+    y: float = 0.978,
+    max_chars_per_line: int | None = None,
+):
+    """Wrap quant_style.add_takeaway_suptitle with width-aware line budget."""
+    if max_chars_per_line is None:
+        max_chars_per_line = max(58, int(round(float(fig.get_figwidth()) * 6.2)))
+    return _qs_add_takeaway_suptitle(
+        fig,
+        text,
+        fontsize=fontsize,
+        y=y,
+        max_chars_per_line=max_chars_per_line,
+    )
 
 
 def _compute_generator_inputs() -> dict[str, str]:
@@ -153,47 +152,6 @@ def _sanitize_json(obj: Any) -> Any:
     raise TypeError(f"Unsupported type in report metrics: {type(obj).__name__}")
 
 
-def finalize_figure(fig: plt.Figure) -> plt.Figure:
-    """Apply clean sister-repo framing (remove top/right spines on standard axes)."""
-    axes_list = list(fig.axes)
-    # Identify primary axes paired with a twinx right axis (sharing exact position box)
-    right_y_boxes: list[tuple[float, float, float, float]] = []
-    for ax in axes_list:
-        if ax.yaxis.get_label_position() == "right" or ax.yaxis.get_ticks_position() == "right":
-            right_y_boxes.append(tuple(round(v, 4) for v in ax.get_position().bounds))
-
-    for ax in axes_list:
-        if not ax.axison:
-            continue
-        has_image = len(ax.images) > 0
-        has_mesh_or_contour = any(
-            c.__class__.__name__ in ("QuadMesh", "QuadContourSet", "PolyCollection")
-            and getattr(c, "cmap", None) is not None
-            for c in ax.collections
-        )
-        is_colorbar = ax.get_label() == "<colorbar>"
-        if has_image or has_mesh_or_contour or is_colorbar:
-            continue
-
-        is_right_twin = (
-            ax.yaxis.get_label_position() == "right"
-            or ax.yaxis.get_ticks_position() == "right"
-        )
-        if "top" in ax.spines:
-            ax.spines["top"].set_visible(False)
-        if is_right_twin:
-            if "left" in ax.spines:
-                ax.spines["left"].set_visible(False)
-            if "bottom" in ax.spines:
-                ax.spines["bottom"].set_visible(False)
-            if "right" in ax.spines:
-                ax.spines["right"].set_visible(True)
-        else:
-            if "right" in ax.spines:
-                ax.spines["right"].set_visible(False)
-    return fig
-
-
 def save_with_provenance(
     fig: plt.Figure,
     out_path: Path,
@@ -203,7 +161,13 @@ def save_with_provenance(
     script_rel: str = SCRIPT_REL,
 ) -> Path:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    finalize_figure(fig)
+    finalize_figure(fig, min_font_pt=DEFAULT_MIN_FONT_PT)
+    typo_issues = audit_figure_typography(fig, min_font_pt=DEFAULT_MIN_FONT_PT)
+    if typo_issues:
+        plt.close(fig)
+        raise RuntimeError(
+            f"Typography audit failed for {out_path.name}: " + "; ".join(typo_issues)
+        )
 
     chapter, report_rel = _report_rel_for_png(out_path.name)
     gen_inputs = _compute_generator_inputs()
@@ -230,22 +194,24 @@ def save_with_provenance(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(report_text, encoding="utf-8")
 
-    fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#FFFFFF")
-    plt.close(fig)
-
-    with Image.open(out_path) as img:
-        meta = PngImagePlugin.PngInfo()
-        meta.add_text("FigureFilename", out_path.name)
-        meta.add_text("SourceScript", script_rel)
-        meta.add_text("SourceScriptDigest", script_digest16)
-        meta.add_text("SourceScriptSHA256", script_sha256)
-        meta.add_text(
-            "GeneratorInputs",
-            json.dumps(gen_inputs, sort_keys=True, separators=(",", ":")),
-        )
-        meta.add_text("NumericalReport", report_rel)
-        meta.add_text("NumericalReportDigest", report_digest)
-        img.save(out_path, pnginfo=meta)
+    metadata = {
+        "FigureFilename": out_path.name,
+        "SourceScript": script_rel,
+        "SourceScriptDigest": script_digest16,
+        "SourceScriptSHA256": script_sha256,
+        "GeneratorInputs": json.dumps(gen_inputs, sort_keys=True, separators=(",", ":")),
+        "NumericalReport": report_rel,
+        "NumericalReportDigest": report_digest,
+    }
+    save_figure_png(
+        fig,
+        out_path,
+        dpi=DEFAULT_DPI,
+        metadata=metadata,
+        tight=True,
+        facecolor=PAPER_BG,
+        close=True,
+    )
 
     _COLLECTED_REPORTS.append({
         "figure": out_path.name,
@@ -263,8 +229,9 @@ def save_with_provenance(
 
 def make_fig00_overview() -> Path:
     res = run_quickstart(seed=2026)
-    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.3))
-    fig.subplots_adjust(wspace=0.42)
+    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.85))
+    fig.subplots_adjust(wspace=0.42, top=0.81)
+    add_takeaway_suptitle(fig, "全书核心矛盾：须将语音压缩 6,000 倍，方能迈入类人实时对话")
 
     # (a) Modality Rate Mismatch Ladder (log scale)
     ax = axes[0]
@@ -275,10 +242,11 @@ def make_fig00_overview() -> Path:
     ax.set_xscale("log")
     ax.set_xlim(1.0, 550000.0)
     ax.set_xlabel("时间单元速率（单位/秒，对数刻度）", fontsize=9.6)
-    ax.set_title("(a) 音频到文本的模态速率鸿沟", fontsize=10.6, pad=8)
+    ax.set_title("(a) 音频到文本的模态速率鸿沟", fontsize=10.5, pad=8)
     ax.grid(True, axis="x")
     for bar, val in zip(bars, rates[::-1]):
         ax.text(val * 1.35, bar.get_y() + bar.get_height() / 2, f"{val:g}", va="center", fontsize=8.8)
+    add_better_corner(ax, "down-right", "← 越短越适合大模型", xy=(0.975, 0.04))
 
     # (b) 25 Hz RVQ Rate-Distortion Curve from quickstart_demo
     ax = axes[1]
@@ -291,11 +259,12 @@ def make_fig00_overview() -> Path:
         ax.annotate(f"$Q={q}$\n({s:.2f} dB)", (b, s), textcoords="offset points", xytext=offs, ha="center", fontsize=8.5)
     ax.set_xlabel("离散码率（bps）", fontsize=9.6)
     ax.set_ylabel("梅尔频谱重建 SNR（dB）", fontsize=9.6)
-    ax.set_ylim(max(0.0, min(snrs) - 1.8), max(snrs) + 3.4)
+    ax.set_ylim(max(0.0, min(snrs) - 1.8), max(snrs) + 3.8)
     ax.set_xlim(10, 232)
-    ax.set_title("(b) 25 Hz 多级 RVQ 码率–保真权衡", fontsize=10.6, pad=8)
+    ax.set_title("(b) 25 Hz 多级 RVQ 码率–保真权衡", fontsize=10.5, pad=8)
     ax.grid(True)
     ax.legend(loc="lower right", fontsize=8.6, frameon=True)
+    add_better_corner(ax, "up-left", "↖ 低码率 + 高保真更优")
 
     # (c) Cascaded vs Native Full-Duplex V2V Latency Waterfall
     ax = axes[2]
@@ -319,25 +288,26 @@ def make_fig00_overview() -> Path:
         left += val
     dup_total = left
     speedup = cas_total / dup_total
-    ax.annotate("网络 80", xy=(1110, 0.21), xytext=(1110, 0.46), ha="center", va="center",
-                fontsize=7.6, color=PALETTE["plum"],
+    ax.annotate("网络 80", xy=(1110, 0.21), xytext=(1110, 0.48), ha="center", va="center",
+                fontsize=8.0, color=PALETTE["plum"],
                 arrowprops={"arrowstyle": "-", "color": PALETTE["plum"], "lw": 0.9})
-    ax.text(355, 1, f"320 ms（快 {speedup:.2f}×）", va="center", fontsize=9.0, color=PALETTE["teal"])
+    ax.text(355, 1, f"320 ms（快 {speedup:.2f}×）", va="center", fontsize=8.8, color=PALETTE["teal"])
     ax.axvline(200, color=PALETTE["rust"], linestyle=":", linewidth=1.3)
-    ax.text(235, 0.50, "人类自然对话停顿 ≈200 ms", va="center", fontsize=8.4, color=PALETTE["rust"],
+    ax.text(235, 0.50, "人类自然对话停顿 ≈200 ms", va="center", fontsize=8.3, color=PALETTE["rust"],
             bbox={"boxstyle": "round,pad=0.25", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "linewidth": 0.7})
     dup_handles = [
         Patch(facecolor=col, edgecolor="#222222", linewidth=0.55, label=f"{name} {val}")
         for name, val, col in dup_parts
     ]
-    ax.legend(handles=dup_handles, loc="upper right", ncol=2, fontsize=7.2,
-              frameon=True, facecolor="#FFFFFF", title="原生全双工分段（ms）", title_fontsize=7.4,
-              columnspacing=0.9, handlelength=1.1, handletextpad=0.45)
+    ax.legend(handles=dup_handles, loc="upper right", ncol=2, fontsize=8.0,
+              frameon=True, facecolor="#FFFFFF", title="原生全双工分段（ms）", title_fontsize=8.0,
+              columnspacing=0.8, handlelength=1.0, handletextpad=0.4)
     ax.set_xlim(0, 1280)
-    ax.set_ylim(-0.45, 1.92)
+    ax.set_ylim(-0.45, 2.08)
     ax.set_xlabel("端到端语音延迟 V2V（ms）", fontsize=9.6)
-    ax.set_title("(c) 级联管线 vs. 原生全双工延迟分解", fontsize=10.6, pad=8)
+    ax.set_title("(c) 级联 vs. 原生全双工延迟分解", fontsize=10.5, pad=8)
     ax.grid(True, axis="x")
+    add_better_corner(ax, "left", "← 越左延迟越低")
 
     metrics = {
         "modality_ladder_rates_hz": dict(zip(["pcm_24k", "log_mel", "ssl", "neural_codec", "spoken_text"], rates)),
@@ -354,8 +324,9 @@ def make_fig00_overview() -> Path:
 # ---------------------------------------------------------------------------
 
 def make_fig01_ch00_sampling_aliasing() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.3))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.8))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "采样率不足引发高频折返混叠，每增加 1 bit 位深换取 +6.02 dB 动态范围")
 
     # (a) Nyquist aliasing fold-back: 6.5 kHz tone sampled at 8 kHz folds to 1.5 kHz
     ax = axes[0]
@@ -374,13 +345,16 @@ def make_fig01_ch00_sampling_aliasing() -> Path:
             label=r"混叠伪影 $f_{\mathrm{alias}} = 1.5\,\mathrm{kHz}$")
     ax.scatter(t_8k * 1e3, x_8k, color=PALETTE["teal"], edgecolor="#111111", s=46, zorder=5,
                label=r"$f_s = 8\,\mathrm{kHz}$ 采样点（$f_{\mathrm{Nyq}} = 4\,\mathrm{kHz}$）")
+    ax.text(0.50, -1.24, "采样点完全重合：机器无法区分 6.5 kHz 真音与 1.5 kHz 伪影",
+            ha="center", va="center", fontsize=8.1, color=PALETTE["rust"],
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "linewidth": 0.65})
     ax.set_xlabel("时间（ms）")
     ax.set_ylabel("归一化幅值")
-    ax.set_ylim(-1.32, 1.82)
+    ax.set_ylim(-1.44, 1.84)
     ax.set_xlim(-0.03, 1.03)
     ax.set_title("(a) 欠采样混叠折返：6.5 kHz 折叠为 1.5 kHz", fontsize=10.4, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper right", fontsize=8.4, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.3, frameon=True)
 
     # (b) PCM uniform quantization SQNR vs bit depth B
     ax = axes[1]
@@ -404,22 +378,25 @@ def make_fig01_ch00_sampling_aliasing() -> Path:
                label="均匀量化实测 SQNR")
 
     callouts = [
-        (8, pcm_sqnr_db(8), "8-bit 电话\n49.9 dB", (12, -30)),
-        (16, pcm_sqnr_db(16), "16-bit PCM\n98.1 dB", (-56, 18)),
-        (24, pcm_sqnr_db(24), "24-bit 母带\n146.3 dB", (-62, -30)),
+        (8, pcm_sqnr_db(8), "8-bit 电话\n49.9 dB", (14, -30)),
+        (16, pcm_sqnr_db(16), "16-bit PCM\n98.1 dB", (-64, 18)),
+        (24, pcm_sqnr_db(24), "24-bit 母带\n146.3 dB", (-82, -22)),
     ]
     for b, val, txt, offs in callouts:
-        ax.annotate(txt, (b, val), textcoords="offset points", xytext=offs, fontsize=8.4,
+        ax.annotate(txt, (b, val), textcoords="offset points", xytext=offs, fontsize=8.3,
                     bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["slate"], "linewidth": 0.7},
                     arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.8})
 
+    ax.text(17.5, 42.0, "每 +1 bit ≈ +6.02 dB", ha="center", fontsize=8.3, color=PALETTE["blue"],
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "linewidth": 0.65})
+    add_better_corner(ax, "down-right", "↑ 动态范围越高越好")
     ax.set_xlabel(r"PCM 量化位深 $B$（bits/sample）")
     ax.set_ylabel("满幅正弦信号 SQNR（dB）")
     ax.set_xlim(3, 25.5)
-    ax.set_ylim(15, 165)
+    ax.set_ylim(15, 168)
     ax.set_title("(b) 均匀 PCM 位深与理论/实测动态范围", fontsize=10.4, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=8.5, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.4, frameon=True)
 
     metrics = {
         "f_true_hz": f_true,
@@ -437,8 +414,9 @@ def make_fig01_ch00_sampling_aliasing() -> Path:
 
 def make_fig02_ch00_stft_cola_mel() -> Path:
     wav = synthesize_vowel_sequence(sample_rate=16000, duration_s=2.56)
-    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.2))
-    fig.subplots_adjust(wspace=0.35)
+    fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.8))
+    fig.subplots_adjust(wspace=0.35, top=0.81)
+    add_takeaway_suptitle(fig, "75% 重叠满足严格 COLA 重建，梅尔滤波器组以低频高分辨逼近人耳听觉")
 
     # (a) Periodic Hann COLA squared-window sum & ISTFT round-trip error
     ax = axes[0]
@@ -448,7 +426,7 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     for hop, col, ls, lbl in [
         (100, PALETTE["teal"], "-", r"75% 重叠 ($H=100$, 严格常数 $1.50$)"),
         (160, PALETTE["blue"], "--", r"60% 重叠 ($H=160$, 10 ms 帧移)"),
-        (200, PALETTE["rust"], ":", r"50% 重叠 ($H=200$, 波动 $[0.5,1.0]$, 均值 $0.75$)"),
+        (200, PALETTE["rust"], ":", r"50% 重叠 ($H=200$, 波动 $[0.5,1.0]$)"),
     ]:
         n_frames = 12
         out_len = wl + hop * (n_frames - 1)
@@ -464,14 +442,18 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     rec = istft_1d(spec, hop_length=160, win_length=400, length=wav.size)
     interior = slice(400, wav.size - 400)
     err_rms = float(np.sqrt(np.mean((wav[interior] - rec[interior]) ** 2)))
-    ax.text(0.32, 0.11, f"STFT→ISTFT RMS 误差: {err_rms:.1e}", transform=ax.transAxes,
-            ha="center", fontsize=8.0,
+    ax.text(0.03, 0.72, f"内部 STFT→ISTFT\nRMS 误差: {err_rms:.1e}", transform=ax.transAxes,
+            ha="left", va="top", fontsize=8.0,
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["teal"], "linewidth": 0.8})
+    ax.annotate("仅绘 12 帧：步长小\n故 ≈90 ms 先达右边界", xy=(86.0, 0.85), xytext=(95.0, 1.24),
+                fontsize=8.0, color=PALETTE["teal"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9},
+                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.65})
     ax.set_xlabel("时间（ms）")
     ax.set_ylabel(r"窗平方叠加和 $\sum_{\ell} w^2[n - \ell H]$")
-    ax.set_xlim(0, 145)
-    ax.set_ylim(-0.05, 2.15)
-    ax.set_title("(a) 周期 Hann 窗 COLA 叠加条件", fontsize=10.4, pad=8)
+    ax.set_xlim(0, 148)
+    ax.set_ylim(-0.08, 2.52)
+    ax.set_title("(a) 周期 Hann 窗 COLA 叠加条件", fontsize=10.3, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -485,13 +467,13 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     ax.set_xlabel(r"物理频率 $f$（kHz）")
     ax.set_ylabel("三角滤波器响应权重")
     ax.set_xlim(0.0, 8.0)
-    ax.set_ylim(0.0, 1.22)
+    ax.set_ylim(0.0, 1.26)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.annotate("低频窄带宽\n高分辨共振峰", xy=(0.8, 1.0), xytext=(1.45, 1.06), fontsize=8.2,
+    ax.annotate("低频窄带宽\n高分辨共振峰", xy=(0.8, 1.0), xytext=(1.35, 1.08), fontsize=8.1,
                 arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.85})
-    ax.annotate("高频宽带宽\n对数压缩", xy=(6.15, 0.96), xytext=(4.5, 1.06), fontsize=8.2,
+    ax.annotate("高频宽带宽\n对数压缩", xy=(6.15, 0.96), xytext=(4.45, 1.08), fontsize=8.1,
                 arrowprops={"arrowstyle": "->", "color": PALETTE["slate"], "lw": 0.85})
-    ax.set_title("(b) 40 通道 HTK 三角梅尔滤波器组", fontsize=10.4, pad=8)
+    ax.set_title("(b) 40 通道 HTK 梅尔组（隔 3 抽 1 示意）", fontsize=10.2, pad=8)
     ax.grid(True)
 
     # (c) Log-Mel power spectrogram of the 4-vowel trajectory
@@ -503,9 +485,12 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
     for xpos, vowel in [(0.28, "/a/"), (0.98, "/i/"), (1.68, "/u/"), (2.30, "/e/")]:
         ax.text(xpos, 35.5, vowel, color="#FFFFFF", ha="center", va="center", fontsize=9.2,
                 bbox={"boxstyle": "round,pad=0.18", "facecolor": "#1C1E21", "alpha": 0.65, "edgecolor": "none"})
+    ax.annotate("F1/F2 共振峰亮带", xy=(0.98, 21.5), xytext=(1.42, 27.5), fontsize=8.1, color="#FFFFFF",
+                arrowprops={"arrowstyle": "->", "color": "#FFFFFF", "lw": 1.0},
+                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#1C1E21", "alpha": 0.72, "edgecolor": "none"})
     ax.set_xlabel("时间（s）")
     ax.set_ylabel("梅尔频带索引（0～39）")
-    ax.set_title("(c) 四元音轨迹 Log-Mel 谱（100 Hz）", fontsize=10.4, pad=8)
+    ax.set_title("(c) 四元音轨迹 Log-Mel 谱（100 Hz）", fontsize=10.3, pad=8)
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label(r"$\ln$ 能量", fontsize=8.6)
 
@@ -521,8 +506,9 @@ def make_fig02_ch00_stft_cola_mel() -> Path:
 
 
 def make_fig03_ch00_conv_rf_scaling() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.3))
-    fig.subplots_adjust(wspace=0.46)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
+    fig.subplots_adjust(wspace=0.46, top=0.81)
+    add_takeaway_suptitle(fig, "步长连乘成倍放大后期感受野，主流流式音频前端正收敛于 80 ms 单帧步长")
 
     # (a) Layer-by-layer RF growth: HuBERT 7-CNN vs Dilated Residual Stack
     ax = axes[0]
@@ -547,10 +533,10 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
     ax.annotate(r"$R_7 = 400$ 样本" + "\n(25.0 ms)", xy=(7, hrf_ms[-1]), xytext=(4.3, 28.8), fontsize=8.4,
                 color=PALETTE["blue"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.95})
-    ax.annotate(r"$S_7 = 320$ 样本" + "\n(20.0 ms = 50 Hz)", xy=(7, hs_ms[-1]), xytext=(2.8, 17.8), fontsize=8.4,
+    ax.annotate(r"$S_7 = 320$ 样本" + "\n(20.0 ms = 50 Hz)", xy=(7, hs_ms[-1]), xytext=(2.7, 17.8), fontsize=8.4,
                 color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95})
-    ax.annotate(f"$d=32$: {drf_ms[-1]:.1f} ms\n(步长仅 0.125 ms)", xy=(7, drf_ms[-1]), xytext=(5.35, 1.8), fontsize=8.2,
+    ax.annotate(f"$d=32$: {drf_ms[-1]:.1f} ms\n(步长仅 0.125 ms)", xy=(7, drf_ms[-1]), xytext=(5.25, 2.2), fontsize=8.2,
                 color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.95})
     ax.set_xlabel(r"卷积层深度 $\ell$")
@@ -562,12 +548,13 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.2, frameon=True)
 
-    # (b) Real front-ends: Cumulative Stride (ms) vs Frame Rate (Hz)
+    # (b) Real front-ends: Cumulative Stride (ms) vs Local Receptive Field (ms)
+    # Mimi SEANet 5-stage downsampling backbone matches Ch0 Table Instance B: 4944/24000 = 206.0 ms
     ax = axes[1]
     s_enc, rf_enc = conv1d_receptive_field([(7, 1, 1), (4, 2, 1), (8, 4, 1), (10, 5, 1), (16, 8, 1)])
     s_q25_mel, rf_q25_mel = conv1d_receptive_field([(3, 2, 1), (3, 2, 1)])
     s_aut_mel, rf_aut_mel = conv1d_receptive_field([(3, 2, 1), (3, 2, 1), (3, 2, 1)])
-    s_mimi, rf_mimi = conv1d_receptive_field([(7, 1, 1), (8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)])
+    s_mimi, rf_mimi = conv1d_receptive_field([(8, 4, 1), (10, 5, 1), (12, 6, 1), (16, 8, 1), (4, 2, 1)])
     names = [
         "Log-Mel (10 ms)",
         "EnCodec-24k (75 Hz)",
@@ -587,15 +574,16 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
                  hatch="///", label="局部卷积感受野（进入注意力前）")
     for bar in b1:
         w = bar.get_width()
-        ax.text(w + 4.0, bar.get_y() + bar.get_height() / 2, f"{w:.1f} ms", va="center", fontsize=7.9)
+        ax.text(w + 4.5, bar.get_y() + bar.get_height() / 2, f"{w:.1f} ms", va="center", fontsize=8.1)
     for bar in b2:
         w = bar.get_width()
-        ax.text(w + 4.0, bar.get_y() + bar.get_height() / 2, f"{w:.1f} ms", va="center", fontsize=7.9, color="#7A5616")
+        ax.text(w + 4.5, bar.get_y() + bar.get_height() / 2, f"{w:.1f} ms", va="center", fontsize=8.1, color="#7A5616")
+    add_better_corner(ax, "right", "← 步长越短流式延迟越低", xy=(0.975, 0.42))
     ax.set_yticks(y)
     ax.set_yticklabels(names, fontsize=8.6)
-    ax.set_xlim(0, 305)
+    ax.set_xlim(0, 315)
     ax.set_xlabel("时间尺度（ms）")
-    ax.set_title("(b) 主流音频前端的帧步长与局部感受野对比", fontsize=10.4, pad=8)
+    ax.set_title("(b) 七大主流音频前端步长与局部感受野对比", fontsize=10.3, pad=8)
     ax.grid(True, axis="x")
     ax.legend(loc="lower right", fontsize=8.2, frameon=True)
 
@@ -614,8 +602,9 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
 
 
 def make_fig04_ch00_rope_kv_growth() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.85))
+    fig.subplots_adjust(wspace=0.32, top=0.81)
+    add_takeaway_suptitle(fig, "拉高 RoPE 基数减缓长距衰减，降帧率与 GQA 联合将 1 小时显存压低 16 倍")
 
     # (a) 1D RoPE relative inner product decay vs distance Delta m
     ax = axes[0]
@@ -636,13 +625,17 @@ def make_fig04_ch00_rope_kv_growth() -> Path:
             f"lag_{dm}": dots[dm] for dm in (0, 32, 64, 128, 255)
         }
     ax.axhline(0.0, color="#666666", linewidth=0.8, linestyle=":")
+    ax.axvline(250, color=PALETTE["slate"], linewidth=1.0, linestyle=":")
+    ax.text(246, -0.14, "250 步 ≈ 20 s\n(@ 12.5 Hz)", ha="right", va="bottom", fontsize=8.0, color=PALETTE["slate"])
+    ax.text(118, 0.14, r"基数 $\theta$ 越大，长距衰减越慢", ha="center", fontsize=8.2, color=PALETTE["blue"],
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.65})
     ax.set_xlabel(r"相对位置距离 $\Delta m$（token 步）")
     ax.set_ylabel(r"归一化旋转内积 $(\mathbf{R}(0)\mathbf{q})^\top (\mathbf{R}(\Delta m)\mathbf{k})$")
-    ax.set_xlim(0, 255)
-    ax.set_ylim(-0.22, 1.16)
-    ax.set_title(r"(a) 1D RoPE 相对距离衰减与频率基数 $\theta$ 效应", fontsize=10.4, pad=8)
+    ax.set_xlim(0, 258)
+    ax.set_ylim(-0.22, 1.18)
+    ax.set_title(r"(a) 1D RoPE 相对距离衰减与频率基数 $\theta$ 效应", fontsize=10.3, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper right", fontsize=8.3, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.2, frameon=True)
 
     # (b) KV Cache growth (GiB) vs Audio Duration (1..60 min) for 32L, d_h=128, BF16, B=1
     ax = axes[1]
@@ -662,14 +655,21 @@ def make_fig04_ch00_rope_kv_growth() -> Path:
         kv_summary[key] = {"10m_gib": gib[9], "30m_gib": gib[29], "60m_gib": gib[59]}
 
     ax.axhline(24.0, color="#333333", linestyle=":", linewidth=1.2)
-    ax.text(28.5, 25.4, "单卡 24 GiB VRAM 显存红线", fontsize=8.4, color="#333333")
+    ax.text(59.0, 25.0, "单卡 24 GiB VRAM 红线", ha="right", fontsize=8.2, color="#333333")
+    ax.annotate("≈17 分钟即爆\n单卡显存！", xy=(16.8, 24.0), xytext=(25.0, 32.5), fontsize=8.1, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
+    ax.annotate("两线完全重合\n(4× 降帧率 ≡ 4× GQA)", xy=(46.0, 16.5), xytext=(43.0, 7.6), ha="center", fontsize=8.1, color=PALETTE["plum"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["plum"], "lw": 1.0},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F8F3FA", "edgecolor": PALETTE["plum"], "lw": 0.65})
+    add_better_corner(ax, "down-right", "↓ 显存越低越好")
     ax.set_xlabel(r"连续音频上下文时长（分钟，$B=1$，32 层 BF16）")
     ax.set_ylabel("KV Cache 显存占用（GiB）")
     ax.set_xlim(1, 60)
-    ax.set_ylim(0, 48)
-    ax.set_title("(b) 帧率压缩与 GQA 对长音频 KV 显存的联合降本", fontsize=10.4, pad=8)
+    ax.set_ylim(0, 50)
+    ax.set_title("(b) 帧率压缩与 GQA 对长音频 KV 显存的联合降本", fontsize=10.3, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=8.2, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.1, frameon=True)
 
     metrics = {
         "d_head": d_head,
@@ -680,8 +680,9 @@ def make_fig04_ch00_rope_kv_growth() -> Path:
 
 
 def make_fig05_ch00_ctc_otcfm_toy() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 5.0))
+    fig.subplots_adjust(wspace=0.32, top=0.81, bottom=0.20)
+    add_takeaway_suptitle(fig, "CTC 累加全部合法对齐路径，OT-CFM 直线流让少步 Euler 零截断漂移")
 
     # (a) Toy CTC peaky posterior matrix + exact forward DP log-prob vs greedy path
     ax = axes[0]
@@ -702,7 +703,7 @@ def make_fig05_ch00_ctc_otcfm_toy() -> Path:
     im = ax.imshow(probs.T, origin="lower", aspect="auto", cmap="YlGnBu", vmin=0.0, vmax=1.0)
     # Draw greedy path behind text with open circle rings so numbers stay 100% legible
     ax.plot(range(6), greedy_path, color=PALETTE["rust"], linewidth=2.0, linestyle="--", zorder=3,
-            label=f"最可能单路径 $P_{{\\mathrm{{greedy}}}} = {p_greedy:.3f}$")
+            label=f"贪心单路径 $P_{{\\mathrm{{greedy}}}} = {p_greedy:.3f}$（其余合法路径补足至 {p_exact:.3f}）")
     ax.scatter(range(6), greedy_path, facecolors="none", edgecolors=PALETTE["rust"],
                linewidths=2.0, s=420, zorder=4)
     for t in range(6):
@@ -710,13 +711,13 @@ def make_fig05_ch00_ctc_otcfm_toy() -> Path:
             txt_col = "#FFFFFF" if probs[t, v] > 0.55 else "#1C1E21"
             ax.text(t, v, f"{probs[t, v]:.2f}", ha="center", va="center", color=txt_col, fontsize=8.8, zorder=5)
     ax.set_yticks([0, 1, 2])
-    ax.set_yticklabels([r"$\varepsilon$ (blank)", "a (1)", "b (2)"])
+    ax.set_yticklabels([r"$\varepsilon$ (blank / $\varnothing$)", "a (1)", "b (2)"])
     ax.set_xticks(range(6))
     ax.set_xticklabels([f"$t={i}$" for i in range(6)])
-    ax.set_xlabel(r"时间帧 $t$（目标序列 $\mathbf{y} = [a, b]$）")
+    ax.set_xlabel(r"6 帧声学序列 $t = 0\dots 5$（目标 $\mathbf{y} = [a, b]$）")
     ax.set_ylabel("词表符号")
-    ax.set_title(f"(a) CTC 尖峰后验与全路径求和 $P_{{\\mathrm{{exact}}}} = {p_exact:.3f}$", fontsize=10.3, pad=8)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=1, fontsize=8.5, frameon=True)
+    ax.set_title(f"(a) 6 帧 CTC 尖峰后验与全路径求和 ($P_{{\\mathrm{{exact}}}} = {p_exact:.3f}$)", fontsize=10.1, pad=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=1, fontsize=8.2, frameon=True)
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label("帧后验概率", fontsize=8.6)
 
@@ -747,20 +748,23 @@ def make_fig05_ch00_ctc_otcfm_toy() -> Path:
         e2_x.append(e2_x[-1] + 0.5 * v)
     ax.plot([0.0, 0.5, 1.0], e2_x, color=PALETTE["plum"], marker="x", linestyle=":", linewidth=1.8,
             markersize=7, label=f"弯曲轨道 2 步 Euler（漂移至 {e2_x[-1]:.2f}）")
+    ax.annotate(f"2 步漂移 +{e2_x[-1] - x1:.2f}", xy=(1.0, e2_x[-1]), xytext=(0.66, 3.65),
+                fontsize=8.1, color=PALETTE["plum"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["plum"], "lw": 0.95})
 
     v_c = np.array([x1 - x0])
     v_u = np.array([0.8])
     v_cfg2 = float(cfg_velocity(v_c, v_u, w_cfg=2.0)[0])
-    ax.text(0.52, 0.06,
+    ax.text(0.56, 0.06,
             f"CFG 引导 ($w=2.0$): $v_u=0.8,\\ v_c=3.2 \\rightarrow v_{{\\mathrm{{cfg}}}}={v_cfg2:.1f}$",
-            transform=ax.transAxes, ha="center", fontsize=8.3,
+            transform=ax.transAxes, ha="center", fontsize=8.2,
             bbox={"boxstyle": "round,pad=0.24", "facecolor": "#FFFDF8", "edgecolor": PALETTE["blue"], "linewidth": 0.75})
 
     ax.set_xlabel(r"连续流时间 $\tau \in [0, 1]$")
     ax.set_ylabel(r"潜变量状态 $x(\tau)$")
     ax.set_xlim(-0.04, 1.06)
-    ax.set_ylim(-1.65, 4.35)
-    ax.set_title("(b) OT-CFM 直线速度场 vs. 弯曲轨道步长误差", fontsize=10.3, pad=8)
+    ax.set_ylim(-1.65, 4.55)
+    ax.set_title("(b) OT-CFM 直线速度场 vs. 弯曲轨道步长误差", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -782,8 +786,9 @@ def make_fig05_ch00_ctc_otcfm_toy() -> Path:
 # ---------------------------------------------------------------------------
 
 def make_fig06_ch01_rate_mismatch_ladder() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.5))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
+    fig.subplots_adjust(wspace=0.34, top=0.81)
+    add_takeaway_suptitle(fig, "语音到文本存在 6,000 倍速率鸿沟，12.5 Hz 成为低延迟流式甜点")
 
     # (a) 9-rung Modality Rate Mismatch Ladder (verified r1_02 §0 table)
     ax = axes[0]
@@ -807,8 +812,9 @@ def make_fig06_ch01_rate_mismatch_ladder() -> Path:
     for bar, val in zip(bars, rates):
         ax.text(val * 1.28, bar.get_y() + bar.get_height() / 2, f"{val:g} /s", va="center", fontsize=8.4)
     ax.set_xlabel("时间单元速率（单位/秒，对数刻度）")
-    ax.set_title("(a) 音频到文本九级模态速率阶梯（相差 6,000×）", fontsize=10.2, pad=8)
+    ax.set_title("(a) 九级音频–文本速率阶梯（6,000×）", fontsize=10.2, pad=8)
     ax.grid(True, axis="x")
+    add_better_corner(ax, "down-right", "← 越左序列越短")
 
     # (b) Triangle Trade-off: Frame Rate f_r vs Min Frame Buffering Delay 1/f_r
     ax = axes[1]
@@ -820,12 +826,13 @@ def make_fig06_ch01_rate_mismatch_ladder() -> Path:
     pts = [
         (5.0, 200.0, "U-Codec\n5 Hz (200 ms)", PALETTE["rust"], (12, 16)),
         (6.25, 160.0, "ZipCodec / TaDiCodec\n6.25 Hz (160 ms)", PALETTE["ochre"], (14, 12)),
-        (12.5, 80.0, "2025–2026 流式甜点\nMimi / Qwen3-Omni (80 ms)", PALETTE["teal"], (16, 26)),
-        (25.0, 40.0, "S3 Tokenizer / Qwen2.5\n25 Hz (40 ms)", PALETTE["blue"], (-118, -14)),
-        (50.0, 20.0, "HuBERT / Whisper\n50 Hz (20 ms)", PALETTE["plum"], (-44, 52)),
-        (75.0, 13.33, "EnCodec\n75 Hz", PALETTE["slate"], (-16, 20)),
+        (12.5, 80.0, "流式甜点\nMimi / Qwen3-Omni (80 ms)", PALETTE["teal"], (14, 48)),
+        (25.0, 40.0, "S3 Tokenizer / Qwen2.5\n25 Hz (40 ms)", PALETTE["blue"], (-128, -26)),
+        (50.0, 20.0, "HuBERT / Whisper\n50 Hz (20 ms)", PALETTE["plum"], (-28, 62)),
+        (75.0, 13.33, "EnCodec\n75 Hz", PALETTE["slate"], (-14, 18)),
     ]
     ax.axvspan(10.0, 15.5, color=PALETTE["teal"], alpha=0.11)
+    ax.text(12.4, 286.0, "10–15 Hz\n流式甜点", ha="center", va="top", fontsize=8.0, color=PALETTE["teal"])
     for x, y, txt, col, offs in pts:
         ax.scatter([x], [y], color=col, edgecolor="#111111", s=64, zorder=5)
         ax.annotate(txt, (x, y), textcoords="offset points", xytext=offs, fontsize=8.0,
@@ -833,14 +840,15 @@ def make_fig06_ch01_rate_mismatch_ladder() -> Path:
                     bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FFFDF8", "edgecolor": col, "linewidth": 0.7})
     ax.axhline(200.0, color=PALETTE["rust"], linestyle=":", linewidth=1.1)
     ax.text(28.0, 208.0, "人类自然对话停顿 ≈200 ms", fontsize=8.2, color=PALETTE["rust"])
+    add_better_corner(ax, "up-right", "↙ 低延迟 + 短序列平衡", xy=(0.975, 0.84))
     ax.set_xscale("log")
     ax.set_xlim(3.2, 115.0)
-    ax.set_ylim(0, 298)
+    ax.set_ylim(0, 305)
     ax.set_xlabel(r"离散帧率 $f_r$（Hz，对数刻度）")
     ax.set_ylabel(r"单帧最小缓冲延迟 $1/f_r$（ms）")
-    ax.set_title("(b) 帧率压缩与最小算法延迟的双曲线制约", fontsize=10.2, pad=8)
+    ax.set_title("(b) 帧率压缩与单帧延迟的双曲线制约", fontsize=10.2, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper right", fontsize=8.4, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.3, frameon=True)
 
     metrics = {
         "rungs": [{"label": r[0], "rate_hz": r[1]} for r in rungs],
@@ -854,8 +862,9 @@ def make_fig06_ch01_rate_mismatch_ladder() -> Path:
 
 
 def make_fig07_ch01_context_token_explosion() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.4))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 5.15))
+    fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.22)
+    add_takeaway_suptitle(fig, "帧率高 10 倍则序列长 10 倍，标准自注意力算力随之暴涨 100 倍")
 
     # (a) Sequence length L vs Duration (10 s .. 60 min)
     ax = axes[0]
@@ -873,20 +882,31 @@ def make_fig07_ch01_context_token_explosion() -> Path:
         ax.plot(dur_m, dur_s * r, color=col, linestyle=ls, linewidth=1.95,
                 marker=mk, markevery=25 if mk else None, markersize=5, label=lbl)
 
+    ax.axvline(10.0, color=PALETTE["slate"], linestyle="--", linewidth=1.05, alpha=0.8)
+    ax.scatter([10.0, 10.0], [360000.0, 7500.0], color=[PALETTE["rust"], PALETTE["teal"]],
+               edgecolor="#111111", s=42, zorder=6)
+    ax.annotate("10 分钟锚点：\nEnCodec 36 万 (爆 128k)\nvs. Mimi 仅 7,500",
+                xy=(10.0, 360000.0), xytext=(0.42, 6.2e5), fontsize=8.0, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
     ax.axhline(32768, color="#444444", linestyle=":", linewidth=1.1)
-    ax.text(0.185, 43500, "32k 常规上下文窗口", fontsize=7.9, color="#333333",
+    ax.text(0.185, 43500, "32k 常规窗口", fontsize=8.1, color="#333333",
             bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FAF8F3", "edgecolor": "none", "alpha": 0.94})
     ax.axhline(131072, color=PALETTE["rust"], linestyle=":", linewidth=1.1)
-    ax.text(0.185, 162000, "128k 长上下文上限", fontsize=7.9, color=PALETTE["rust"])
+    ax.text(0.185, 165000, "128k 长窗上限", fontsize=8.1, color=PALETTE["rust"])
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlim(10 / 60.0, 60.0)
-    ax.set_ylim(25, 4.5e6)
-    ax.set_xlabel("音频时长（分钟，对数刻度）")
+    ax.set_xticks([10.0 / 60.0, 1.0, 10.0, 60.0])
+    ax.set_xticklabels(["10秒", "1分钟", "10分钟", "60分钟"])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlim(10 / 60.0, 64.0)
+    ax.set_ylim(25, 5.5e6)
+    ax.set_xlabel("音频时长（对数刻度）")
     ax.set_ylabel(r"输入序列长度 $L$（tokens，对数刻度）")
     ax.set_title("(a) 不同表示下的上下文 token 爆炸曲线", fontsize=10.3, pad=8)
     ax.grid(True, which="major")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2, fontsize=8.0, frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.21), ncol=2, fontsize=8.0, frameon=True)
+    add_better_corner(ax, "down-right", "↓ 序列越短越省窗口")
 
     # (b) Quadratic Attention FLOPs multiplier relative to spoken text (4.0 tok/s)
     ax = axes[1]
@@ -897,10 +917,11 @@ def make_fig07_ch01_context_token_explosion() -> Path:
     cols = [PALETTE["slate"], PALETTE["blue"], PALETTE["teal"], PALETTE["ochre"], PALETTE["plum"], PALETTE["rust"]]
     bars = ax.bar(names, mult, color=cols, edgecolor="#222222", linewidth=0.7)
     ax.set_yscale("log")
-    ax.set_ylim(0.5, 1.8e5)
+    ax.set_ylim(0.5, 2.2e5)
     for bar, m in zip(bars, mult):
         lbl = f"{m:.1f}×" if m < 100 else f"{m:,.0f}×"
         ax.text(bar.get_x() + bar.get_width() / 2, m * 1.30, lbl, ha="center", va="bottom", fontsize=8.4)
+    add_better_corner(ax, "left", "↓ 算力倍率越低越省")
     ax.set_ylabel(r"自注意力 $\mathcal{O}(L^2)$ 计算倍率（相对 BPE 文本）")
     ax.set_title("(b) 序列膨胀引发的二次注意力算力倍率", fontsize=10.3, pad=8)
     ax.tick_params(axis="x", labelsize=8.4)
@@ -921,12 +942,13 @@ def make_fig07_ch01_context_token_explosion() -> Path:
 
 def make_fig08_ch01_voice_tax_gap() -> Path:
     """Verified VERA (arXiv:2509.26542) and Big-Bench Audio (arXiv:2512.23808, r2_02) Voice Tax data."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "原生端到端语音存在显著“语音税”，复杂推理较纯文本暴跌 26～69 个百分点")
 
-    # (a) VERA (arXiv:2509.26542) + GPT-4o 2024 Big-Bench Audio Text vs Native Voice
+    # (a) VERA + GPT-4o 2024 Big-Bench Audio Text vs Native Voice
     ax = axes[0]
-    cats = ["VERA 竞赛数学\n(2509.26542)", "Big-Bench Audio\nGPT-4o (2024 基线)"]
+    cats = ["VERA 竞赛数学", "Big-Bench Audio\nGPT-4o (2024 基线)"]
     text_scores = [74.8, 92.0]
     voice_scores = [6.1, 66.0]
     x = np.arange(len(cats))
@@ -946,24 +968,31 @@ def make_fig08_ch01_voice_tax_gap() -> Path:
         y_pos = val + 1.2 if val < 12.0 else val + 1.8
         ax.text(bar.get_x() + bar.get_width() / 2, y_pos, f"{val:.1f}%", ha="center", fontsize=8.8, **kw)
 
-    ax.annotate("$-68.7\\,\\mathrm{pp}$\n语音税断崖", xy=(0 + w / 2, 15.2), xytext=(0.20, 56.0), ha="center",
-                fontsize=8.5, color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.3},
-                bbox={"boxstyle": "round,pad=0.24", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
-    ax.axhline(10.0, color=PALETTE["ochre"], linestyle=":", linewidth=1.35, zorder=2)
-    ax.annotate("VERA 低延迟\n流式基线 (≈10%)", xy=(0.48, 10.0), xytext=(0.43, 28.0), ha="center",
+    ax.annotate("$-68.7\\,\\mathrm{pp}$\n语音税断崖", xy=(0 + w / 2, 16.5), xytext=(0.24, 53.0), ha="center",
+                fontsize=8.3, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.25},
+                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    ax.annotate("$-26.0\\,\\mathrm{pp}$\n语音落差", xy=(1 + w / 2, 73.5), xytext=(1.22, 95.0), ha="center",
+                fontsize=8.3, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.25},
+                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    # Restrict 10% VERA streaming baseline strictly to the left pair
+    ax.hlines(10.0, -0.42, 0.42, color=PALETTE["ochre"], linestyle=":", linewidth=1.6, zorder=3)
+    ax.annotate("VERA 低延迟\n流式基线 (≈10%)", xy=(0.38, 10.0), xytext=(0.50, 29.0), ha="center",
                 fontsize=8.0, color=PALETTE["ochre"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["ochre"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FFFDF8", "edgecolor": PALETTE["ochre"], "lw": 0.7})
     ax.set_xticks(x)
     ax.set_xticklabels(cats, fontsize=9.0)
-    ax.set_ylim(0, 110)
+    ax.set_xlim(-0.52, 1.56)
+    ax.set_ylim(0, 118)
     ax.set_ylabel("任务准确率（%）")
-    ax.set_title("(a) VERA (2509.26542) 与经典语音税落差", fontsize=10.3, pad=8)
+    ax.set_title("(a) VERA 与 Big-Bench 经典语音税落差", fontsize=10.3, pad=8)
     ax.grid(True, axis="y")
-    ax.legend(loc="upper left", fontsize=8.4, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.3, frameon=True)
+    add_better_corner(ax, "up", "↑ 越高越好")
 
-    # (b) Controlled Open-Weight & Frontier S2T vs S2S on Big-Bench Audio (MiMo-Audio 2512.23808)
+    # (b) Controlled Open-Weight & Frontier S2T vs S2S on Big-Bench Audio
     ax = axes[1]
     models = ["MiMo-Audio\n7B", "Gemini 2.5\nFlash", "Kimi-Audio\n7B", "Qwen2.5\nOmni-7B", "Step-Audio\n2-mini-7B"]
     s2t = [72.9, 70.2, 59.4, 54.2, 50.9]
@@ -972,19 +1001,23 @@ def make_fig08_ch01_voice_tax_gap() -> Path:
     w2 = 0.35
     b_s2t = ax.bar(x2 - w2 / 2, s2t, width=w2, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.7,
                    label="Speech-to-Text (S2T)")
-    b_s2s = ax.bar(x2 + w2 / 2, s2s, width=w2, color=PALETTE["ochre"], edgecolor="#222222", linewidth=0.7,
-                   hatch="..", label="Speech-to-Speech (S2S)")
+    b_s2s = ax.bar(x2 + w2 / 2, s2s, width=w2, color=PALETTE["ochre"], alpha=0.88, edgecolor="#222222", linewidth=0.7,
+                   hatch="//", label="Speech-to-Speech (S2S)")
     for b, v in zip(b_s2t, s2t):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", fontsize=8.2)
-    for b, v in zip(b_s2s, s2s):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", fontsize=8.2)
+        ax.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.1f}", ha="center", fontsize=8.2)
+    for xi, (b, v, a) in enumerate(zip(b_s2s, s2s, s2t)):
+        ax.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.1f}", ha="center", fontsize=8.2)
+        gap = v - a
+        ax.text(xi, max(a, v) + 6.5, f"{gap:+.1f} pp", ha="center", fontsize=8.0, color=PALETTE["rust"],
+                bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.5})
     ax.set_xticks(x2)
     ax.set_xticklabels(models, fontsize=8.5)
-    ax.set_ylim(0, 92)
+    ax.set_ylim(0, 102)
     ax.set_ylabel("Big-Bench Audio 准确率（%）")
-    ax.set_title("(b) 同评测框架 S2T vs. S2S 语音输出损耗 (2512.23808)", fontsize=10.2, pad=8)
+    ax.set_title("(b) 同框架 S2T vs. S2S 语音输出损耗", fontsize=10.3, pad=8)
     ax.grid(True, axis="y")
-    ax.legend(loc="upper right", fontsize=8.4, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.3, frameon=True)
+    add_better_corner(ax, "up-left", "↑ 越高越好")
 
     metrics = {
         "voice_tax_benchmarks": [
@@ -1040,8 +1073,9 @@ def _mel_filterbank_slaney(sample_rate: int, n_fft: int, n_mels: int = 40) -> np
 
 
 def make_fig09_ch02_htk_vs_slaney_mel() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.85))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "HTK 与 Slaney 梅尔标度混用会引入超 10 dB 的高频能量谱倾斜")
 
     # (a) Normalized Mel warp curves HTK vs Slaney
     ax = axes[0]
@@ -1075,18 +1109,20 @@ def make_fig09_ch02_htk_vs_slaney_mel() -> Path:
     g_sla_db = 10.0 * np.log10(g_sla / g_sla[0])
     bands = np.arange(40)
 
+    ax.axhline(0.0, color=PALETTE["teal"], linestyle=":", linewidth=1.15)
+    ax.text(38.5, -1.65, "理想白噪声平坦基线 = 0 dB", ha="right", fontsize=8.1, color=PALETTE["teal"])
     ax.plot(bands, g_htk_db, color=PALETTE["blue"], linewidth=2.1, marker="o", markevery=5, markersize=5,
             label="HTK 等峰高滤波器（高频带宽变宽 → 能量抬升）")
     ax.plot(bands, g_sla_db, color=PALETTE["rust"], linewidth=2.1, linestyle="--", marker="s", markevery=5, markersize=5,
             label="Slaney 等面积归一化（白噪声平坦响应）")
-    ax.annotate("混用导致 $>10\\,\\mathrm{dB}$\n高频谱倾斜陷阱", xy=(35, g_htk_db[35]), xytext=(14, 8.2), fontsize=8.4,
+    ax.annotate("混用导致 $>10\\,\\mathrm{dB}$\n高频谱倾斜陷阱", xy=(35, g_htk_db[35]), xytext=(14, 7.6), fontsize=8.3,
                 color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.set_xlabel(r"梅尔通道索引 $m$（0～39）")
     ax.set_ylabel("相对第 0 通道白噪声增益（dB）")
     ax.set_xlim(0, 39)
-    ax.set_ylim(-2.5, 13.8)
+    ax.set_ylim(-2.6, 14.2)
     ax.set_title("(b) 等峰高 vs. 等面积归一化的高频增益偏差", fontsize=10.4, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
@@ -1108,8 +1144,9 @@ def make_fig09_ch02_htk_vs_slaney_mel() -> Path:
 
 
 def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
+    fig.subplots_adjust(wspace=0.32, top=0.81)
+    add_takeaway_suptitle(fig, "前端卷积步长决定流式缓冲延迟，局部感受野普遍比步长宽 1.2～3.2 倍")
 
     s_hub, rf_hub = conv1d_receptive_field([(10, 5, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (2, 2, 1), (2, 2, 1)])
     s_whisp_ms, rf_whisp_ms = 20.0, 65.0
@@ -1135,9 +1172,10 @@ def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
         ax.text(b.get_x() + b.get_width() / 2, v + 3.5, f"{v:.1f}", ha="center", fontsize=8.2)
     for b, v in zip(b2, rfs):
         ax.text(b.get_x() + b.get_width() / 2, v + 3.5, f"{v:.0f}", ha="center", fontsize=8.2)
+    add_better_corner(ax, "left", "↓ 步长越短最小延迟越低", xy=(0.025, 0.72))
     ax.set_xticks(x)
     ax.set_xticklabels(models, fontsize=8.6)
-    ax.set_ylim(0, 240)
+    ax.set_ylim(0, 250)
     ax.set_ylabel("时间长度（ms）")
     ax.set_title("(a) 典型编码器卷积前端步长与感受野精确计算", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
@@ -1147,13 +1185,15 @@ def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
     cols = [PALETTE["slate"], PALETTE["blue"], PALETTE["ochre"], PALETTE["teal"], PALETTE["rust"]]
     bars = ax.bar(models, ratios, color=cols, edgecolor="#222222", linewidth=0.7)
     ax.axhline(1.0, color=PALETTE["rust"], linestyle="--", linewidth=1.2)
-    ax.annotate(r"无重叠下界 $R/\Delta t = 1$", xy=(0.48, 1.0), xytext=(0.54, 3.18), ha="center",
+    ax.annotate(r"无重叠下界 $R/\Delta t = 1$", xy=(0.48, 1.0), xytext=(0.54, 3.25), ha="center",
                 fontsize=8.3, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.95},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    ax.text(3.35, 3.88, "高重叠 = 相邻帧计算冗余更高", ha="center", fontsize=8.2, color=PALETTE["slate"],
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F6F4EE", "edgecolor": PALETTE["slate"], "lw": 0.65})
     for b, r in zip(bars, ratios):
         ax.text(b.get_x() + b.get_width() / 2, r + 0.08, f"{r:.2f}×", ha="center", fontsize=8.5)
-    ax.set_ylim(0, 4.1)
+    ax.set_ylim(0, 4.35)
     ax.set_ylabel(r"帧间重叠因子 $R / \Delta t$（倍）")
     ax.set_title("(b) 卷积重叠度：相邻帧共享上下文比例", fontsize=10.2, pad=8)
     ax.tick_params(axis="x", labelsize=8.6)
@@ -1171,86 +1211,104 @@ def make_fig10_ch02_ssl_stride_rf_compare() -> Path:
 def make_fig11_ch02_kmeans_purity_layers() -> Path:
     """Deterministic pure-NumPy synthetic multi-layer probing & k-means purity experiment."""
     rng = np.random.default_rng(2026)
-    n_vowels, n_spks, n_per = 4, 4, 40
-    vowel_centers = np.array([
-        [7.3, 1.1, 2.4, 0.8],
-        [2.7, 2.3, 3.0, -0.7],
-        [3.0, 0.9, 2.2, 0.5],
-        [5.3, 1.8, 2.5, -0.4],
+    # 12 synthetic phonemes x 4 speakers x 15 utterances = 720 embeddings in 4D
+    n_ph, n_spks, n_per = 12, 4, 15
+    angles = np.linspace(0.0, 2.0 * np.pi, n_ph, endpoint=False)
+    ph_centers = np.column_stack([
+        2.4 * np.cos(angles),
+        2.4 * np.sin(angles),
+        1.3 * np.cos(2.0 * angles),
+        1.1 * np.sin(3.0 * angles),
     ])
     spk_shifts = np.array([
-        [1.4, -0.6, 0.9, 1.2],
-        [-1.3, 0.7, -0.8, 1.1],
-        [0.9, 1.1, -0.5, -1.3],
-        [-1.0, -1.2, 0.6, -1.0],
+        [1.6, -0.7, 1.0, 1.4],
+        [-1.5, 0.8, -0.9, 1.3],
+        [1.1, 1.3, -0.6, -1.5],
+        [-1.2, -1.4, 0.7, -1.2],
     ])
-    y_vowel = np.repeat(np.arange(n_vowels), n_spks * n_per)
-    y_spk = np.tile(np.repeat(np.arange(n_spks), n_per), n_vowels)
-    noise = 0.38 * rng.standard_normal((y_vowel.size, 4))
+    y_ph = np.repeat(np.arange(n_ph), n_spks * n_per)
+    y_spk = np.tile(np.repeat(np.arange(n_spks), n_per), n_ph)
+    noise = 0.78 * rng.standard_normal((y_ph.size, 4))
 
-    def cluster_purity(x: np.ndarray, labels: np.ndarray, k: int, seed_offset: int) -> float:
-        r = np.random.default_rng(2026 + seed_offset)
-        cb = _fit_kmeans_deterministic(x, k=k, rng=r, iters=12)
-        idx, _ = vq_quantize(x, cb)
-        correct = 0
-        for c in range(k):
-            mask = idx == c
-            if np.any(mask):
-                counts = np.bincount(labels[mask])
-                correct += int(np.max(counts))
-        return correct / labels.size
+    def cluster_purity_and_mse(x: np.ndarray, labels: np.ndarray, k: int, seed_offset: int) -> tuple[float, float]:
+        best_mse = 1e18
+        best_idx = None
+        for trial in range(3):
+            r = np.random.default_rng(2026 + seed_offset * 13 + trial)
+            cb = _fit_kmeans_deterministic(x, k=k, rng=r, iters=15)
+            idx, qv = vq_quantize(x, cb)
+            mse = float(np.mean((x - qv) ** 2))
+            if mse < best_mse:
+                best_mse = mse
+                best_idx = idx
+        assert best_idx is not None
+        correct = sum(
+            int(np.max(np.bincount(labels[best_idx == c])))
+            for c in range(k)
+            if np.any(best_idx == c)
+        )
+        return correct / labels.size, best_mse
 
     layers = np.arange(1, 13)
     phon_pur, spk_pur = [], []
     for ell in layers:
-        alpha_spk = float(np.exp(-0.32 * (ell - 1))) + (0.28 if ell >= 10 else 0.0) * (ell - 9) / 3.0
-        alpha_noise = 0.95 - 0.52 * math.sin(math.pi * min(ell, 10) / 11.0)
-        x_ell = vowel_centers[y_vowel] + alpha_spk * spk_shifts[y_spk] + alpha_noise * noise
-        phon_pur.append(100.0 * cluster_purity(x_ell, y_vowel, k=16, seed_offset=ell * 7))
-        spk_pur.append(100.0 * cluster_purity(x_ell, y_spk, k=16, seed_offset=ell * 7 + 3))
+        alpha_spk = float(1.45 * np.exp(-0.38 * (ell - 1))) + (0.65 * ((ell - 9) / 3.0) ** 1.25 if ell > 9 else 0.0)
+        alpha_noise = 1.20 - 0.56 * math.sin(math.pi * min(ell, 11) / 14.0) + (0.35 * ((ell - 9) / 3.0) ** 1.2 if ell > 9 else 0.0)
+        x_ell = ph_centers[y_ph] + alpha_spk * spk_shifts[y_spk] + alpha_noise * noise
+        pp, _ = cluster_purity_and_mse(x_ell, y_ph, k=16, seed_offset=int(ell) * 7)
+        sp, _ = cluster_purity_and_mse(x_ell, y_spk, k=16, seed_offset=int(ell) * 7 + 3)
+        phon_pur.append(100.0 * pp)
+        spk_pur.append(100.0 * sp)
 
-    x_best = vowel_centers[y_vowel] + 0.12 * spk_shifts[y_spk] + 0.50 * noise
+    x_best = ph_centers[y_ph] + 0.16 * spk_shifts[y_spk] + 0.80 * noise
     ks = [4, 8, 16, 32, 64, 128]
     p_best, dist_best = [], []
     for ki, k in enumerate(ks):
-        r = np.random.default_rng(2026 + ki * 19)
-        cb = _fit_kmeans_deterministic(x_best, k=k, rng=r, iters=12)
-        idx, qv = vq_quantize(x_best, cb)
-        correct = sum(int(np.max(np.bincount(y_vowel[idx == c]))) for c in range(k) if np.any(idx == c))
-        p_best.append(100.0 * correct / y_vowel.size)
-        dist_best.append(float(np.mean((x_best - qv) ** 2)))
+        pp, mse = cluster_purity_and_mse(x_best, y_ph, k=k, seed_offset=200 + ki * 19)
+        p_best.append(100.0 * pp)
+        dist_best.append(mse)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
+    fig.subplots_adjust(wspace=0.35, top=0.81)
+    add_takeaway_suptitle(fig, "语音编码器中深层音素纯度呈倒 U 形达峰，词表 K 增大至 16 后呈边际饱和")
 
     ax = axes[0]
-    ax.plot(layers, phon_pur, color=PALETTE["blue"], marker="o", linewidth=2.2, label="音素聚类纯度（模拟语义表征）")
-    ax.plot(layers, spk_pur, color=PALETTE["rust"], marker="s", linestyle="--", linewidth=2.1, label="说话人聚类纯度（模拟声学表征）")
+    ax.plot(layers, phon_pur, color=PALETTE["blue"], marker="o", linewidth=2.2, label="音素聚类纯度（倒 U 形语义峰）")
+    ax.plot(layers, spk_pur, color=PALETTE["rust"], marker="s", linestyle="--", linewidth=2.1, label="说话人聚类纯度（浅层高、末层回升）")
     ax.axvspan(6, 9, color=PALETTE["teal"], alpha=0.12, label="HuBERT / WavLM 常用蒸馏中深层区")
-    ax.set_xlabel(r"合成编码器层数 $\ell$（教学仿真模型）")
+    ax.annotate("末层回归掩码声学目标\n音素纯度回落", xy=(12, phon_pur[-1]), xytext=(8.2, 19.0),
+                fontsize=8.1, color=PALETTE["blue"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.65})
+    ax.set_xlabel(r"合成编码器层数 $\ell$（12 音素教学仿真模型）")
     ax.set_ylabel(r"$k$-means 聚类纯度（%，$K=16$）")
     ax.set_xticks(layers)
-    ax.set_ylim(25, 106)
+    ax.set_ylim(12, 108)
     ax.set_title("(a) 分层表征分工：浅层声学 vs. 中深层音素纯度", fontsize=10.2, pad=8)
     ax.grid(True)
-    ax.legend(loc="lower left", fontsize=8.0, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     ax2 = ax.twinx()
-    l1 = ax.plot(ks, p_best, color=PALETTE["teal"], marker="o", linewidth=2.2, label="音素纯度 (%)")
-    l2 = ax2.plot(ks, dist_best, color=PALETTE["ochre"], marker="^", linestyle="--", linewidth=2.0, label="量化均方失真 MSE")
+    l1 = ax.plot(ks, p_best, color=PALETTE["teal"], marker="o", linewidth=2.2, label="音素纯度 (%，左轴)")
+    l2 = ax2.plot(ks, dist_best, color=PALETTE["ochre"], marker="^", linestyle="--", linewidth=2.0, label="量化均方失真 MSE (右轴)")
+    ax.annotate("K ≥ 16 纯度趋于饱和\n(12 类合成音素，再增 K 主降误差)", xy=(32, p_best[3]), xytext=(18.5, 86.5),
+                fontsize=8.0, color=PALETTE["teal"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.65})
     ax.set_xscale("log", base=2)
     ax.set_xticks(ks)
     ax.set_xticklabels([str(k) for k in ks])
     ax.set_xlabel(r"$k$-means 聚类数 $K$（对数刻度，对应码率 $50\log_2 K\,\mathrm{bps}$）")
-    ax.set_ylabel("音素纯度（%）", color=PALETTE["teal"])
-    ax2.set_ylabel("潜空间量化 MSE", color=PALETTE["ochre"])
-    ax.set_ylim(55, 105)
-    ax2.set_ylim(0, max(dist_best) * 1.25)
-    ax.set_title(r"(b) 聚类词表大小 $K$ 对纯度与量化误差的影响", fontsize=10.2, pad=8)
+    ax.set_ylabel("音素纯度（%，↑ 越高越好）", color=PALETTE["teal"])
+    ax2.set_ylabel("潜空间量化 MSE（↓ 越低越好）", color=PALETTE["ochre"])
+    ax.set_ylim(22, 102)
+    ax2.set_ylim(0, max(dist_best) * 1.28)
+    ax.set_title(r"(b) 聚类词表大小 $K$ 对纯度饱和与量化误差的影响", fontsize=10.2, pad=8)
     ax.grid(True)
+    style_dual_axis(ax, ax2, PALETTE["teal"], PALETTE["ochre"])
     lines = l1 + l2
-    ax.legend(lines, [l.get_label() for l in lines], loc="center right", fontsize=8.3, frameon=True)
+    ax.legend(lines, [l.get_label() for l in lines], loc="upper left", fontsize=8.1, frameon=True)
 
     metrics = {
         "layers": layers.tolist(),
@@ -1264,8 +1322,9 @@ def make_fig11_ch02_kmeans_purity_layers() -> Path:
 
 
 def make_fig12_ch02_projector_compression() -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3), sharey=True)
-    fig.subplots_adjust(wspace=0.14)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.85), sharey=True)
+    fig.subplots_adjust(wspace=0.14, top=0.81)
+    add_takeaway_suptitle(fig, "跨模态投影器压缩音频帧率，可将 LLM Prefill 自注意力算力直降 4～278 倍")
 
     projs = [
         ("原始 Whisper 输出\n(50 Hz, 1×)", 50.0, PALETTE["slate"]),
@@ -1286,6 +1345,7 @@ def make_fig12_ch02_projector_compression() -> Path:
     bars = ax.barh(labels[::-1], tok_min[::-1], color=cols[::-1], edgecolor="#222222", linewidth=0.65)
     for b, val in zip(bars, tok_min[::-1]):
         ax.text(val + 60, b.get_y() + b.get_height() / 2, f"{val:,.0f} tok/min", va="center", fontsize=8.4)
+    add_better_corner(ax, "down-right", "← 越左序列越紧凑")
     ax.set_xlim(0, 4150)
     ax.set_xlabel("每分钟送入 LLM 的音频 token 数（tokens / 60 s）")
     ax.set_title("(a) 五类跨模态投影器的 token 压缩率", fontsize=10.3, pad=8)
@@ -1294,9 +1354,10 @@ def make_fig12_ch02_projector_compression() -> Path:
     ax = axes[1]
     bars2 = ax.barh(labels[::-1], attn_save[::-1], color=cols[::-1], edgecolor="#222222", linewidth=0.65, hatch="///")
     ax.set_xscale("log")
-    ax.set_xlim(0.8, 1500)
+    ax.set_xlim(0.8, 1600)
     for b, val in zip(bars2, attn_save[::-1]):
         ax.text(val * 1.18, b.get_y() + b.get_height() / 2, f"{val:.1f}×", va="center", fontsize=8.4)
+    add_better_corner(ax, "up-right", "→ 越右省算力越多")
     ax.tick_params(axis="y", left=False, labelleft=False)
     ax.set_xlabel("LLM Prefill 自注意力 FLOPs 节省倍率（对数刻度）")
     ax.set_title("(b) 相对 50 Hz 原始序列的二次注意力算力降本", fontsize=10.3, pad=8)
@@ -1313,7 +1374,9 @@ def make_fig12_ch02_projector_compression() -> Path:
 
 def make_fig13_ch02_audio_encoder_rates() -> Path:
     """Verified audio encoder native vs LLM interface rates from r1_02 Table 1 & r2_03."""
-    fig, ax = plt.subplots(figsize=(11.0, 4.9))
+    fig, ax = plt.subplots(figsize=(11.4, 5.45))
+    fig.subplots_adjust(top=0.83, bottom=0.19)
+    add_takeaway_suptitle(fig, "尽管原生编码器主干多为 50 Hz，现代流式音频接口正收敛于 12.5 Hz")
     encoders = [
         ("Whisper-v3 / turbo", 50.0, 50.0, "非因果 30s 填充"),
         ("HuBERT / WavLM", 50.0, 50.0, "非因果 7-CNN"),
@@ -1332,6 +1395,7 @@ def make_fig13_ch02_audio_encoder_rates() -> Path:
     llm_r = [e[2] for e in encoders]
     notes = [e[3] for e in encoders]
 
+    ax.axvspan(10.0, 15.0, color=PALETTE["teal"], alpha=0.09, zorder=0)
     ax.barh(y + h / 2, native, height=h, color=PALETTE["slate"], alpha=0.72, edgecolor="#222222", linewidth=0.6,
             label="编码器主干原生帧率（Hz）")
     ax.barh(y - h / 2, llm_r, height=h, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.6,
@@ -1341,14 +1405,15 @@ def make_fig13_ch02_audio_encoder_rates() -> Path:
         ax.text(right_x + 1.2, idx, f"{lr:g} Hz · {note}", va="center", fontsize=8.4, color="#1C1E21")
 
     ax.axvline(12.5, color=PALETTE["teal"], linestyle="--", linewidth=1.35)
-    ax.text(13.4, 9.72, "12.5 Hz 流式全模态收敛标准", fontsize=8.6, color=PALETTE["teal"],
+    ax.text(13.6, 9.85, "12.5 Hz 流式全模态收敛甜点带", fontsize=8.5, color=PALETTE["teal"],
             bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "up-right", "← 越左序列越短")
     ax.set_yticks(y)
     ax.set_yticklabels([e[0] for e in encoders], fontsize=8.8)
-    ax.set_xlim(0, 74)
-    ax.set_ylim(-0.65, 10.45)
+    ax.set_xlim(0, 77)
+    ax.set_ylim(-0.65, 10.75)
     ax.set_xlabel("帧率 / token 速率（Hz）")
-    ax.set_title("主流语音与通用音频编码器的原生速率 vs. LLM 接口速率（官方论文配置）", fontsize=10.5, pad=8)
+    ax.set_title("主流语音与通用音频编码器的原生速率 vs. LLM 接口速率（官方论文配置）", fontsize=10.4, pad=8)
     ax.grid(True, axis="x")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=8.6, frameon=True)
 
@@ -1389,8 +1454,9 @@ def make_fig14_ch03_rvq_residual_decay() -> Path:
 
     delta_snrs = [snrs[0]] + [snrs[i] - snrs[i - 1] for i in range(1, len(snrs))]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
+    fig.subplots_adjust(wspace=0.34, top=0.81)
+    add_takeaway_suptitle(fig, "RVQ 残差能量呈几何衰减，前两级码本即贡献超半数重建信噪比收益")
 
     ax = axes[0]
     ax.plot(qs, res_frac, color=PALETTE["rust"], marker="o", linewidth=2.2, markersize=6.5,
@@ -1400,38 +1466,49 @@ def make_fig14_ch03_rvq_residual_decay() -> Path:
     ax.plot(qs, geo, color=PALETTE["slate"], linestyle="--", linewidth=1.7,
             label=f"几何衰减包络（每级衰减因子 $\\rho={rho:.2f}$）")
     ax.set_yscale("log")
+    ax.set_yticks([0.01, 0.03, 0.1, 0.3, 1.0])
+    ax.set_yticklabels(["1%", "3%", "10%", "30%", "100%"])
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_xticks(qs)
     ax.set_xlabel(r"RVQ 残差级数 $q$（25 Hz, $K=8$, 每级 75 bps）")
-    ax.set_ylabel("残差能量占比（对数刻度）")
-    ax.set_ylim(0.008, 1.0)
+    ax.set_ylabel("剩余残差能量占比（对数刻度）")
+    ax.set_ylim(0.008, 1.15)
     ax.set_title("(a) RVQ 残差能量随码本深度的几何衰减", fontsize=10.3, pad=8)
-    ax.grid(True, which="both", alpha=0.6)
-    ax.legend(loc="upper right", fontsize=8.3, frameon=True)
+    ax.grid(True, which="major", alpha=0.6)
+    ax.legend(loc="upper right", fontsize=8.2, frameon=True)
+    add_better_corner(ax, "down-left", "↓ 残差越低重建越准")
 
     ax = axes[1]
     ax2 = ax.twinx()
-    ax2.bar(qs, delta_snrs, width=0.46, color=PALETTE["teal"], alpha=0.38, edgecolor=PALETTE["teal"],
-            zorder=2, label=r"单级边际增益 $\Delta\mathrm{SNR}_q$ (dB)")
+    ax2.bar(qs, delta_snrs, width=0.44, color=PALETTE["teal"], alpha=0.34, edgecolor=PALETTE["teal"],
+            linewidth=0.85, zorder=2, label=r"单级边际增益 $\Delta\mathrm{SNR}_q$ (dB，右轴)")
     ax.set_zorder(ax2.get_zorder() + 1)
     ax.patch.set_visible(False)
     ax.plot(qs, snrs, color=PALETTE["blue"], marker="s", linewidth=2.2, zorder=5,
-            label="累积梅尔重建 SNR (dB)")
+            label="累积梅尔重建 SNR (dB，左轴)")
     for q, s in zip(qs, snrs):
-        offs = (0, 10) if q == 1 else (0, 8)
+        offs = (18, -14) if q == 1 else (0, 9)
         ax.annotate(f"{s:.1f}", (q, s), textcoords="offset points", xytext=offs, ha="center",
-                    fontsize=8.3, color=PALETTE["blue"], zorder=6,
-                    bbox={"boxstyle": "round,pad=0.12", "facecolor": "#FAF8F3", "edgecolor": "none", "alpha": 0.92})
+                    fontsize=8.3, color=PALETTE["blue"], fontweight="bold", zorder=6,
+                    bbox={"boxstyle": "round,pad=0.14", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.5, "alpha": 0.96})
+    top2_share = 100.0 * (snrs[1] / snrs[-1])
+    ax.text(5.8, 7.6, f"前 2 级贡献 {top2_share:.0f}% 累积收益\n后级进入边际递减区", ha="center", fontsize=8.1,
+            color=PALETTE["teal"], zorder=6,
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.65})
     ax.set_xticks(qs)
     ax.set_xlabel(r"RVQ 级数 $q$")
-    ax.set_ylabel("累积重建 SNR（dB）", color=PALETTE["blue"])
+    ax.set_ylabel("累积重建 SNR（dB，↑ 越高越好）", color=PALETTE["blue"])
     ax2.set_ylabel(r"边际增益 $\Delta\mathrm{SNR}_q$（dB）", color=PALETTE["teal"])
-    ax.set_ylim(0, max(snrs) + 5.2)
-    ax2.set_ylim(0, max(delta_snrs) * 2.15)
+    ax.set_ylim(0, max(snrs) + 5.8)
+    ax2.set_ylim(0, max(delta_snrs) * 3.15)
     ax.set_title("(b) 累积信噪比与后级码本的边际收益递减", fontsize=10.3, pad=8)
     ax.grid(True, axis="y")
+    style_dual_axis(ax, ax2, PALETTE["blue"], PALETTE["teal"])
+    ax2.patch.set_visible(True)
+    ax2.set_facecolor(PANEL_BG)
     h1, lb1 = ax.get_legend_handles_labels()
     h2, lb2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, lb1 + lb2, loc="upper left", fontsize=8.2, frameon=True)
+    ax.legend(h1 + h2, lb1 + lb2, loc="upper left", fontsize=8.1, frameon=True)
 
     metrics = {
         "q_levels": qs.tolist(),
@@ -1498,8 +1575,9 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
             ent_ema.append(norm_entropy(idx_e, v_size))
             ent_fsq.append(norm_entropy(idx_f, v_size))
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.85))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "朴素 VQ-VAE 易发生码本坍塌，EMA 重启与隐式 FSQ 恢复近满分利用率")
 
     ax = axes[0]
     ax.plot(steps, util_fsq, color=PALETTE["teal"], marker="D", markevery=4, linewidth=2.2,
@@ -1508,24 +1586,29 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
             label="EMA + 死码重启 (Dead-Code Reset)")
     ax.plot(steps, util_van, color=PALETTE["rust"], marker="x", markevery=4, linestyle=":", linewidth=2.2,
             label="朴素 VQ-VAE（严重码本坍塌）")
+    ax.text(60.5, util_fsq[-1] + 4.0, f"FSQ {util_fsq[-1]:.0f}%", ha="right", fontsize=8.1, color=PALETTE["teal"], fontweight="bold")
+    ax.text(60.5, util_ema[-1] - 7.5, f"EMA {util_ema[-1]:.1f}%", ha="right", fontsize=8.1, color=PALETTE["blue"], fontweight="bold")
+    ax.text(60.5, util_van[-1] - 7.5, f"VQ {util_van[-1]:.1f}%", ha="right", fontsize=8.1, color=PALETTE["rust"], fontweight="bold")
+    add_better_corner(ax, "down-left", "↑ 利用率越高越好")
     ax.set_xlabel(r"训练迭代步（$V = 64$, batch size 512）")
     ax.set_ylabel("活跃码字利用率（%）")
-    ax.set_ylim(0, 112)
+    ax.set_ylim(0, 118)
     ax.set_title("(a) 活跃码本利用率演化：坍塌 vs. 修复 vs. FSQ", fontsize=10.3, pad=8)
     ax.grid(True)
-    ax.legend(loc="lower right", fontsize=8.2, frameon=True)
+    ax.legend(loc="lower right", fontsize=8.1, frameon=True)
 
     ax = axes[1]
     ax.plot(steps, ent_fsq, color=PALETTE["teal"], marker="D", markevery=4, linewidth=2.2, label="FSQ 归一化熵")
     ax.plot(steps, ent_ema, color=PALETTE["blue"], marker="o", markevery=4, linestyle="--", linewidth=2.1, label="EMA + 重启")
     ax.plot(steps, ent_van, color=PALETTE["rust"], marker="x", markevery=4, linestyle=":", linewidth=2.2, label="朴素 VQ-VAE")
     ax.axhline(100.0, color="#666666", linestyle=":", linewidth=0.9)
+    add_better_corner(ax, "down-left", "↑ 越近 100% 越均匀")
     ax.set_xlabel("训练迭代步")
     ax.set_ylabel(r"归一化码本熵 $H / \ln V$（%）")
-    ax.set_ylim(0, 112)
+    ax.set_ylim(0, 118)
     ax.set_title("(b) 码本信息熵占比（100% 表示完全均匀使用）", fontsize=10.3, pad=8)
     ax.grid(True)
-    ax.legend(loc="lower right", fontsize=8.4, frameon=True)
+    ax.legend(loc="lower right", fontsize=8.3, frameon=True)
 
     metrics = {
         "steps": steps.tolist(),
@@ -1542,19 +1625,23 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
 
 
 def make_fig16_ch03_codec_bitrate_pesq_pareto() -> Path:
-    """Exact verified r2_02 Matrix 1A LibriSpeech test-clean Bitrate vs PESQ-WB Pareto."""
-    fig, ax = plt.subplots(figsize=(11.2, 5.1))
+    """Exact verified Table 3-1 LibriSpeech test-clean Bitrate vs PESQ-WB Pareto."""
+    fig, ax = plt.subplots(figsize=(11.8, 5.6))
+    fig.subplots_adjust(top=0.84)
+    add_takeaway_suptitle(fig, "2.0～2.2 kbps 因果流式编解码器已在音质上全面反超早期 4～6 kbps 离线模型")
 
     points = [
+        ("MOSS-Audio-Tokenizer (16-cb)", 2.00, 3.41, True, (14, 6), PALETTE["teal"]),
         ("Qwen-TTS-12Hz (16-cb)", 2.20, 3.21, True, (14, 6), PALETTE["teal"]),
+        ("Higgs Audio v2 (25 Hz)", 2.00, 3.11, False, (-82, -36), PALETTE["ochre"]),
         ("Mimi 16-cb", 2.20, 2.88, True, (14, 4), PALETTE["blue"]),
         ("FireRedTTS-2", 2.20, 2.73, True, (14, -14), PALETTE["teal"]),
         ("EnCodec-6k (75 Hz)", 6.00, 2.72, True, (-42, 18), PALETTE["teal"]),
-        ("BigCodec (80 Hz, 1-cb)", 1.04, 2.68, False, (-10, 36), PALETTE["ochre"]),
-        ("X-Codec (50 Hz)", 1.00, 2.68, False, (-96, 20), PALETTE["ochre"]),
+        ("BigCodec (80 Hz, 1-cb)", 1.04, 2.68, False, (-68, 34), PALETTE["ochre"]),
+        ("X-Codec (50 Hz)", 1.00, 2.68, False, (-98, 20), PALETTE["ochre"]),
         ("SpeechTokenizer (50 Hz)", 4.00, 2.60, False, (-84, 18), PALETTE["ochre"]),
         ("DAC-4k (50 Hz)", 4.00, 2.59, False, (-22, -24), PALETTE["ochre"]),
-        ("DualCodec (12.5 Hz)", 0.93, 2.54, False, (-114, 4), PALETTE["ochre"]),
+        ("DualCodec (12.5 Hz)", 0.93, 2.54, False, (-118, 4), PALETTE["ochre"]),
         ("X-Codec2 (50 Hz FSQ)", 0.80, 2.43, False, (-52, -28), PALETTE["ochre"]),
         ("XY-Tokenizer (12.5 Hz)", 1.00, 2.41, False, (16, 12), PALETTE["ochre"]),
         ("Mimi 8-cb (1.10 kbps)", 1.10, 2.26, True, (14, -14), PALETTE["blue"]),
@@ -1563,8 +1650,10 @@ def make_fig16_ch03_codec_bitrate_pesq_pareto() -> Path:
         ("DAC-1k (低码率退化)", 1.00, 1.25, False, (14, -4), PALETTE["ochre"]),
     ]
 
-    pf_x = [0.80, 0.93, 1.04, 2.20]
-    pf_y = [2.43, 2.54, 2.68, 3.21]
+    pf_x = [0.80, 0.93, 1.04, 2.00]
+    pf_y = [2.43, 2.54, 2.68, 3.41]
+    ax.axhspan(2.5, 3.72, color=PALETTE["teal"], alpha=0.055, zorder=0)
+    ax.text(7.35, 3.62, "PESQ > 2.5 清晰通话带", ha="right", va="top", fontsize=8.3, color=PALETTE["teal"])
     ax.plot(pf_x, pf_y, color=PALETTE["teal"], linestyle="--", linewidth=1.8, alpha=0.85,
             label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
 
@@ -1573,29 +1662,32 @@ def make_fig16_ch03_codec_bitrate_pesq_pareto() -> Path:
 
     for name, br, pesq, causal, offs, col in points:
         mk = "s" if causal else "o"
-        sz = 80 if "Qwen" in name or "Mimi" in name else 64
+        sz = 84 if ("MOSS" in name or "Qwen" in name or "Mimi" in name) else 64
         if name.startswith("SpeechTokenizer"):
             ax.scatter([br], [pesq], facecolors="none", edgecolors=col, marker="o", s=148, linewidths=2.0, zorder=6)
         else:
             ax.scatter([br], [pesq], color=col, marker=mk, s=sz, edgecolor="#111111", linewidth=0.8, zorder=5)
         disp_name = "XY-Tokenizer\n(12.5 Hz)" if name == "XY-Tokenizer (12.5 Hz)" else name
-        ax.annotate(disp_name, (br, pesq), textcoords="offset points", xytext=offs, fontsize=8.2,
+        ax.annotate(disp_name, (br, pesq), textcoords="offset points", xytext=offs, fontsize=8.1,
                     arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
 
     ax.scatter([], [], color=PALETTE["teal"], edgecolor="#111111", marker="s", s=65, label="其他因果流式 Codec (Causal Streaming)")
     ax.scatter([], [], color=PALETTE["ochre"], edgecolor="#111111", marker="o", s=65, label="非流式离线 Codec (Non-Streaming)")
+    ax.scatter([], [], facecolors="none", edgecolors=PALETTE["ochre"], marker="o", s=110, linewidths=1.9,
+               label="空心环 = 重合坐标防遮挡 (SpeechTokenizer 与 DAC-4k)")
 
+    add_better_corner(ax, "up-left", "↖ 左上更优（低码率 + 高音质）")
     ax.set_xscale("log")
-    ax.set_xticks([0.6, 0.8, 1.0, 1.5, 2.2, 4.0, 6.0])
+    ax.set_xticks([0.6, 0.8, 1.0, 1.5, 2.0, 4.0, 6.0])
     ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax.get_xaxis().set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_xlim(0.50, 7.6)
-    ax.set_ylim(1.05, 3.55)
+    ax.set_ylim(1.05, 3.74)
     ax.set_xlabel("离散码率 Bitrate（kbps，对数刻度）")
     ax.set_ylabel("宽带语音质量 PESQ-WB（越高越好，上限 4.64）")
     ax.set_title("LibriSpeech test-clean 神经音频 Codec 码率–质量帕累托前沿", fontsize=10.5, pad=8)
     ax.grid(True, which="both", alpha=0.55)
-    ax.legend(loc="lower right", fontsize=8.3, frameon=True)
+    ax.legend(loc="lower right", fontsize=8.1, frameon=True)
 
     metrics = {
         "codecs": [
@@ -1609,8 +1701,9 @@ def make_fig16_ch03_codec_bitrate_pesq_pareto() -> Path:
 
 def make_fig17_ch03_mimi_three_bitrates() -> Path:
     """Exact verified r2_02 Matrix 1A numbers comparing Mimi 6/8/16-cb and Qwen-TTS-12Hz."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.35, top=0.81)
+    add_takeaway_suptitle(fig, "截断 Mimi 码本会同步改变码率与 token 速率，横向比较须严格对齐同口径")
 
     configs = ["Mimi 6-cb\n(0.83 kbps)", "Mimi 8-cb\n(1.10 kbps)", "Mimi 16-cb\n(2.20 kbps)", "Qwen-TTS-12Hz\n(16-cb, 2.20 kbps)"]
     pesq = [1.99, 2.26, 2.88, 3.21]
@@ -1622,49 +1715,54 @@ def make_fig17_ch03_mimi_three_bitrates() -> Path:
     ax = axes[0]
     x = np.arange(len(configs))
     w = 0.36
-    b1 = ax.bar(x - w / 2, pesq, width=w, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.7, label="PESQ-WB (信号级)")
-    b2 = ax.bar(x + w / 2, utmos, width=w, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.7, hatch="///", label="UTMOS (感知代理)")
+    b1 = ax.bar(x - w / 2, pesq, width=w, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.7, label="PESQ-WB (信号级, 上限 4.64)")
+    b2 = ax.bar(x + w / 2, utmos, width=w, color=PALETTE["teal"], alpha=0.86, edgecolor="#222222", linewidth=0.7, hatch="//", label="UTMOS (感知代理, 上限 5.0)")
     for b, v in zip(b1, pesq):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.09, f"{v:.2f}", ha="center", fontsize=8.4)
     for b, v in zip(b2, utmos):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.09, f"{v:.2f}", ha="center", fontsize=8.4)
     ax.axhline(4.09, color=PALETTE["rust"], linestyle=":", linewidth=1.25)
-    ax.text(1.50, 4.22, "Ground Truth UTMOS = 4.09", ha="center", fontsize=8.3, color=PALETTE["rust"],
+    ax.text(1.45, 4.22, "Ground Truth UTMOS = 4.09", ha="center", fontsize=8.2, color=PALETTE["rust"],
             bbox={"boxstyle": "round,pad=0.16", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "lw": 0.6})
+    add_better_corner(ax, "up-right", "↑ 分数越高越好")
     ax.set_xticks(x)
     ax.set_xticklabels(configs, fontsize=8.4)
-    ax.set_ylim(0, 5.25)
-    ax.set_ylabel("分数（越高越好）")
+    ax.set_ylim(0, 5.55)
+    ax.set_ylabel("分数（PESQ ≤ 4.64 ｜ UTMOS ≤ 5.0）")
     ax.set_title("(a) Mimi 三档截断码率 vs. Qwen-TTS-12Hz 同码率对比", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
-    ax.legend(loc="upper left", fontsize=8.2, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
-    # (b) STOI & Token Rate trade-off
+    # (b) STOI & Token Rate trade-off (uniform bar color matching legend + dual-axis color coding)
     ax = axes[1]
     ax2 = ax.twinx()
-    cols = [PALETTE["slate"], PALETTE["blue"], PALETTE["teal"], PALETTE["ochre"]]
-    bars = ax.bar(x, tok_s, width=0.50, color=cols, alpha=0.82, edgecolor="#222222", linewidth=0.7,
-                  label="token 速率 (tok/s @ 12.5 Hz)")
+    bars = ax.bar(x, tok_s, width=0.48, color=PALETTE["blue"], alpha=0.74, edgecolor="#222222", linewidth=0.7,
+                  label="token 速率 (tok/s @ 12.5 Hz，左轴)")
     ax2.plot(x, stoi, color=PALETTE["rust"], marker="D", linewidth=2.2, markersize=7, zorder=6,
-             label="STOI 可懂度 (0～1)")
+             label="STOI 可懂度 (0～1，右轴)")
     for b, t in zip(bars, tok_s):
         ax.text(b.get_x() + b.get_width() / 2, t * 0.45, f"{t:.0f}\ntok/s", ha="center", va="center",
                 fontsize=8.3, color="#FFFFFF", fontweight="bold")
     for xi, sv in zip(x, stoi):
         ax2.annotate(f"{sv:.2f}", (xi, sv), textcoords="offset points", xytext=(0, 10), ha="center",
                      fontsize=8.5, color=PALETTE["rust"], fontweight="bold",
-                     bbox={"boxstyle": "round,pad=0.12", "facecolor": "#FAF8F3", "edgecolor": "none", "alpha": 0.85})
+                     bbox={"boxstyle": "round,pad=0.12", "facecolor": "#FAF8F3", "edgecolor": "none", "alpha": 0.90})
+    ax.annotate("同 200 tok/s 下\nQwen-TTS 胜 +0.33 PESQ", xy=(3.0, 200.0), xytext=(1.55, 224.0),
+                ha="center", fontsize=8.0, color=PALETTE["teal"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.65})
     ax.set_xticks(x)
     ax.set_xticklabels(configs, fontsize=8.4)
-    ax.set_ylim(0, 270)
-    ax2.set_ylim(0.84, 1.005)
-    ax.set_ylabel("离散 token 总速率（tok/s）")
-    ax2.set_ylabel("短时客观可懂度 STOI", color=PALETTE["rust"])
+    ax.set_ylim(0, 295)
+    ax2.set_ylim(0.84, 1.015)
+    ax.set_ylabel("离散 token 总速率（tok/s，左轴）", color=PALETTE["blue"])
+    ax2.set_ylabel("短时客观可懂度 STOI（↑ 越高越好，右轴）", color=PALETTE["rust"])
     ax.set_title("(b) 同口径对照：截断码本同步改变码率与 token 量", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
+    style_dual_axis(ax, ax2, PALETTE["blue"], PALETTE["rust"])
     h1, lb1 = ax.get_legend_handles_labels()
     h2, lb2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, lb1 + lb2, loc="upper left", fontsize=8.2, frameon=True)
+    ax.legend(h1 + h2, lb1 + lb2, loc="upper left", fontsize=8.0, frameon=True)
 
     metrics = {
         "ground_truth_utmos": 4.09,
@@ -1707,8 +1805,9 @@ def make_fig18_ch03_vocoder_streaming_ola() -> Path:
     stream_causal = np.concatenate([chunk_a, chunk_b])
     causal_err = float(np.max(np.abs(offline_causal - stream_causal)))
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.3))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
+    fig.subplots_adjust(wspace=0.35, top=0.81)
+    add_takeaway_suptitle(fig, "因果环形状态缓存以零冗余算力实现离线比特一致，根除分块咔哒声")
 
     ax = axes[0]
     sl = slice(380, 580)
@@ -1731,23 +1830,25 @@ def make_fig18_ch03_vocoder_streaming_ola() -> Path:
     click_db = np.array([-6.0, -18.0, -28.0, -40.0, -48.0, -54.0, -58.0])
 
     ax2 = ax.twinx()
-    ax.plot(ov_pct, click_db, color=PALETTE["rust"], marker="o", linewidth=2.1, label="OLA 边界误差 (dB，越低越好)")
+    ax.plot(ov_pct, click_db, color=PALETTE["rust"], marker="o", linewidth=2.1, label="OLA 边界误差 (dB，左轴)")
     ax2.plot(ov_pct, extra_compute, color=PALETTE["blue"], marker="s", linestyle="--", linewidth=2.1,
-             label="OLA 冗余计算开销 (%)")
+             label="OLA 冗余计算开销 (%，右轴)")
     ax.axhline(-70.0, color=PALETTE["teal"], linestyle="-.", linewidth=1.6)
-    ax.text(32.5, -66.8, f"严格因果状态缓存：0% 冗余算力，误差={causal_err:.1e}",
-            ha="center", fontsize=8.1, color=PALETTE["teal"],
-            bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F4F6F4", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    ax.text(30.0, -66.5, f"严格因果状态缓存：0% 冗余算力，实测误差={causal_err:.1e}",
+            ha="center", fontsize=8.0, color=PALETTE["teal"],
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F4F6F4", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "left", "↓ 误差与冗余开销均越低越好", xy=(0.025, 0.36))
     ax.set_xlabel("非因果分块 OLA 重叠比例（%）")
-    ax.set_ylabel("分块边界误差（dB）", color=PALETTE["rust"])
-    ax2.set_ylabel("冗余前向计算开销（%）", color=PALETTE["blue"])
-    ax.set_ylim(-76, 8)
-    ax2.set_ylim(0, 120)
+    ax.set_ylabel("分块边界误差（dB，↓ 越低越好）", color=PALETTE["rust"])
+    ax2.set_ylabel("冗余前向计算开销（%，↓ 越低越好）", color=PALETTE["blue"])
+    ax.set_ylim(-76, 12)
+    ax2.set_ylim(0, 125)
     ax.set_title("(b) OLA 冗余算力代价 vs. 因果状态缓存零开销", fontsize=10.3, pad=8)
     ax.grid(True)
+    style_dual_axis(ax, ax2, PALETTE["rust"], PALETTE["blue"])
     h1, lb1 = ax.get_legend_handles_labels()
     h2, lb2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, lb1 + lb2, loc="upper center", fontsize=8.1, frameon=True)
+    ax.legend(h1 + h2, lb1 + lb2, loc="upper center", fontsize=8.0, frameon=True)
 
     metrics = {
         "sample_rate_hz": fs,
@@ -1764,8 +1865,9 @@ def make_fig18_ch03_vocoder_streaming_ola() -> Path:
 
 def make_fig19_ch03_causal_vs_dit_latency() -> Path:
     """Verified algorithmic + practical latency contrast: Causal Code2Wav/Mimi vs Chunked CFM/DiT (r1_02 & r2_03)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.85))
+    fig.subplots_adjust(wspace=0.34, top=0.81)
+    add_takeaway_suptitle(fig, "单步因果直解将首包延迟压至 100 ms 级，摆脱滑窗 DiT 的 NFE 线性算力放大")
 
     ax = axes[0]
     systems = [
@@ -1792,9 +1894,10 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
 
     ax.axvline(200.0, color=PALETTE["blue"], linestyle=":", linewidth=1.2)
     ax.text(220, 0.36, "200 ms 对话阈值", fontsize=8.2, color=PALETTE["blue"])
+    add_better_corner(ax, "right", "← 越左首包延迟越低", xy=(0.975, 0.56))
     ax.set_yticks(y)
     ax.set_yticklabels(systems, fontsize=8.6)
-    ax.set_xlim(0, 1620)
+    ax.set_xlim(0, 1660)
     ax.set_xlabel("首包音频延迟 TTFA / TTFP（ms）")
     ax.set_title("(a) 因果直解 vs. 滑窗 DiT/CFM 首包延迟分解", fontsize=10.2, pad=8)
     ax.grid(True, axis="x")
@@ -1814,10 +1917,11 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
             label="单步因果卷积 Code2Wav / Mimi（零 ODE 迭代）")
     ax.axvline(10, color="#666666", linestyle=":", linewidth=1.0)
     ax.text(10.35, 25.0, "默认 10 步 Euler", fontsize=8.3, color="#444444")
+    add_better_corner(ax, "down-right", "↓ 算力开销越低越省", xy=(0.975, 0.14))
     ax.set_xlabel("流匹配 / 扩散 ODE 采样步数（NFE）")
     ax.set_ylabel("相对单步因果解码器计算量（倍）")
     ax.set_xlim(0.5, 21.0)
-    ax.set_ylim(0, 38)
+    ax.set_ylim(0, 39)
     ax.set_title("(b) NFE 迭代步数与 CFG 对声码计算成本的线性放大", fontsize=10.2, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
@@ -1843,8 +1947,9 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
 
 def make_fig20_ch04_delay_pattern_steps() -> Path:
     """Exact scheduling step counts and attention FLOPs using delay_pattern_schedule (Q=8, 12.5 Hz)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
+    fig.subplots_adjust(wspace=0.32, top=0.81)
+    add_takeaway_suptitle(fig, "多码本调度决定算力与首帧延迟，Delay/RQ-MTP 避免展平的 64 倍算力爆炸")
 
     q_cb = 8
     fr = 12.5
@@ -1863,13 +1968,18 @@ def make_fig20_ch04_delay_pattern_steps() -> Path:
                 xy=(60, 6000), xytext=(12, 4150), fontsize=8.3, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.24", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    ax.annotate("Delay (757 步) 与 Parallel (750 步)\n仅差 Q−1 = 7 步，视觉重合",
+                xy=(48, 607), xytext=(34, 2400), fontsize=8.1, color=PALETTE["blue"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.7})
+    add_better_corner(ax, "down-right", "↓ 步数越少解码越快", xy=(0.975, 0.19))
     ax.set_xlabel(r"语音时长 $D$（秒，$f_r = 12.5\,\mathrm{Hz},\ Q = 8$ 码本）")
     ax.set_ylabel(r"主干 Transformer 自回归步数 $S$")
     ax.set_xlim(2, 62)
-    ax.set_ylim(0, 6600)
-    ax.set_title("(a) 四种多码本调度模式的主干步数随音频时长增长", fontsize=10.2, pad=8)
+    ax.set_ylim(0, 6800)
+    ax.set_title("(a) 多码本调度模式的主干步数随音频时长增长", fontsize=10.2, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=8.2, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.1, frameon=True)
 
     ax = axes[1]
     t10 = 125
@@ -1890,23 +2000,35 @@ def make_fig20_ch04_delay_pattern_steps() -> Path:
     ]
     cols = [PALETTE["rust"], PALETTE["slate"], PALETTE["ochre"], PALETTE["blue"], PALETTE["teal"]]
     markers = ["o", "o", "s", "^", "D"]
-    sizes = [88, 145, 88, 92, 62]
-    offsets = [(16, -6), (-12, 32), (-86, 16), (18, 14), (14, -28)]
+    sizes = [88, 155, 88, 92, 64]
+    offsets = [(16, -6), (34, 108), (-92, 18), (18, 14), (18, -28)]
     for name, fm, lg, col, mk, sz, offs in zip(names, attn_mult, lag_ms, cols, markers, sizes, offsets):
-        fc = "none" if name == "Parallel 并行" else col
-        ec = col if name == "Parallel 并行" else "#111111"
-        lw = 2.0 if name == "Parallel 并行" else 0.9
+        is_par = name == "Parallel 并行"
+        fc = "none" if is_par else col
+        ec = col if is_par else "#111111"
+        lw = 2.1 if is_par else 0.9
         ax.scatter([lg], [fm], facecolors=fc, edgecolors=ec, marker=mk, s=sz, linewidths=lw, zorder=5)
-        ax.annotate(f"{name}\n({lg:.0f} ms, {fm:.1f}×)", (lg, fm),
-                    textcoords="offset points", xytext=offs, fontsize=8.2,
-                    arrowprops={"arrowstyle": "-", "color": "#666666", "lw": 0.7})
+        if is_par:
+            lbl_txt = f"{name} ({lg:.0f} ms, {fm:.1f}×)\n注意：Parallel 缺乏码本条件依赖 → 音质裂化"
+            ax.annotate(lbl_txt, (lg, fm), textcoords="offset points", xytext=offs, fontsize=8.0,
+                        color=PALETTE["rust"],
+                        arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.95},
+                        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+        else:
+            ax.annotate(f"{name}\n({lg:.0f} ms, {fm:.1f}×)", (lg, fm),
+                        textcoords="offset points", xytext=offs, fontsize=8.2,
+                        arrowprops={"arrowstyle": "-", "color": "#666666", "lw": 0.7})
+    ax.scatter([], [], facecolors="none", edgecolors=PALETTE["slate"], marker="o", s=115, linewidths=2.0,
+               label="空心环 = 重合坐标防遮挡（Parallel 与 Qwen3）")
+    add_better_corner(ax, "down-right", "↙ 左下更优（低延迟 + 低算力）")
     ax.set_yscale("log")
-    ax.set_xlim(30, 725)
-    ax.set_ylim(0.42, 135)
+    ax.set_xlim(30, 735)
+    ax.set_ylim(0.36, 155)
     ax.set_xlabel("首帧全码本就绪算法延迟（ms @ 12.5 Hz）")
     ax.set_ylabel("主干注意力 FLOPs 倍率（对数刻度）")
     ax.set_title(r"(b) 注意力代价 vs. 首帧就绪延迟（10 s, $Q=8$）", fontsize=10.2, pad=8)
     ax.grid(True, which="both", alpha=0.55)
+    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     metrics = {
         "q_codebooks": q_cb,
@@ -1926,8 +2048,9 @@ def make_fig20_ch04_delay_pattern_steps() -> Path:
 
 def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     """Exact 40 ms wall-clock TMRoPE position IDs via tmrope_3d_position_ids & mrope_section [16,24,24]."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.15))
+    fig.subplots_adjust(wspace=0.34, top=0.81, bottom=0.22)
+    add_takeaway_suptitle(fig, "3D TMRoPE 以 40 ms 物理时钟对齐音视频流，并将最高频旋转维分配给时间轴")
 
     ax = axes[0]
     aud25_t, vid2_t = tmrope_3d_position_ids(4.0, audio_hz=25.0, video_fps=2.0, tick_ms=40.0)
@@ -1946,15 +2069,18 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
                label=r"交错文本 token ($p_t=p_h=p_w$)")
     for vt in vid2_t:
         ax.axvline(vt, color=PALETTE["rust"], linestyle=":", linewidth=0.7, alpha=0.55)
+    ax.text(50.0, 3.62, "红虚线：同一物理时刻共享 40 ms 时钟刻度", ha="center", va="center",
+            fontsize=8.0, color=PALETTE["rust"],
+            bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.6})
 
     ax.set_yticks([0, 1, 2, 3])
     ax.set_yticklabels([r"文本 $(n,n,n)$", r"视频 $(p_t,r,c)$", "12.5 Hz 音频", "25 Hz 音频"], fontsize=8.8)
     ax.set_xlabel(r"统一 40 ms 物理时钟坐标 $p_t = \lfloor t_{\mathrm{c}} / 40\,\mathrm{ms} \rfloor$（0～100 对应 0～4.0 s）")
     ax.set_xlim(-2, 102)
-    ax.set_ylim(-0.6, 3.85)
+    ax.set_ylim(-0.6, 3.98)
     ax.set_title("(a) 3D TMRoPE 40 ms 物理时钟跨模态对齐", fontsize=10.2, pad=8)
     ax.grid(True, axis="x")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.21), ncol=2, fontsize=8.0, frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, frameon=True)
 
     ax = axes[1]
     j = np.arange(64)
@@ -1975,7 +2101,7 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
     ax.set_xlim(-1, 65)
     ax.set_title("(b) mrope_section = [16, 24, 24] 子空间频谱分配", fontsize=10.2, pad=8)
     ax.grid(True, which="both", alpha=0.55)
-    ax.legend(loc="upper left", fontsize=8.2, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.1, frameon=True)
 
     metrics = {
         "duration_s": 4.0,
@@ -1995,8 +2121,9 @@ def make_fig21_ch04_tmrope_40ms_timeline() -> Path:
 
 def make_fig22_ch04_dual_kv_memory() -> Path:
     """Exact BF16 KV cache budget via kv_cache_bytes: Dual Thinker+Talker vs 3:1 Hybrid DeltaNet vs Moshi."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.15))
+    fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.22)
+    add_takeaway_suptitle(fig, "并发长对话显存受控于 KV 缓存，3:1 混合线性注意力较全注意力直省约 75%")
 
     mins = np.linspace(1.0, 60.0, 60)
     secs = mins * 60.0
@@ -2024,13 +2151,16 @@ def make_fig22_ch04_dual_kv_memory() -> Path:
             label="Moshi 3000 帧滑动窗封顶 (4 min)")
     ax.plot(mins, kv_hybrid_3to1, color=PALETTE["teal"], linestyle="--", linewidth=2.3,
             label="3:1 混合注意力 (DeltaNet+GQA, 省 ≈75%)")
+    ax.axhline(24.0, color=PALETTE["rust"], linestyle="--", linewidth=1.15, alpha=0.85)
+    ax.text(59.0, 25.4, "单卡 24 GiB VRAM 红线", ha="right", fontsize=8.1, color=PALETTE["rust"])
+    add_better_corner(ax, "down-right", "↓ 显存占用越低越省")
     ax.set_xlabel(r"对话时长（分钟，并发 $C = 8$ 路，BF16）")
     ax.set_ylabel("总 KV / 状态显存占用（GiB）")
     ax.set_xlim(1, 60)
-    ax.set_ylim(0, 65)
+    ax.set_ylim(0, 66)
     ax.set_title("(a) 双路 KV 增长 vs. 滑动窗与 3:1 混合线性注意力", fontsize=10.2, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2, fontsize=7.9, frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, frameon=True)
 
     ax = axes[1]
     i30 = 29
@@ -2046,9 +2176,10 @@ def make_fig22_ch04_dual_kv_memory() -> Path:
     totals = np.array(t_part) + np.array(k_part) + np.array(s_part)
     for xi, tot in zip(x, totals):
         ax.text(xi, tot + 0.6, f"{tot:.2f} GiB", ha="center", fontsize=8.8)
+    add_better_corner(ax, "right", "↓ 显存越低越好", xy=(0.975, 0.56))
     ax.set_xticks(x)
     ax.set_xticklabels(bars_lbl, fontsize=8.8)
-    ax.set_ylim(0, max(totals) * 1.30)
+    ax.set_ylim(0, max(totals) * 1.32)
     ax.set_ylabel(r"显存占用（GiB，$C = 8$）")
     ax.set_title("(b) 30 分钟长对话下的显存构成分解", fontsize=10.2, pad=8)
     ax.grid(True, axis="y")
@@ -2075,8 +2206,9 @@ def make_fig22_ch04_dual_kv_memory() -> Path:
 
 def make_fig23_ch04_moe_active_params() -> Path:
     """Verified Total vs Active Parameter counts for Dense vs Sparse MoE Omni models (r1_03, r2_03, r2_08)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.6))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.25))
+    fig.subplots_adjust(wspace=0.34, top=0.81, bottom=0.22)
+    add_takeaway_suptitle(fig, "稀疏 MoE 解耦知识容量与实时解码带宽，单步仅需激活 5%～15% 参数")
 
     models = [
         ("Moshi-7B (Dense)", 7.7, 7.7, False),
@@ -2101,7 +2233,7 @@ def make_fig23_ch04_moe_active_params() -> Path:
             color=[PALETTE["teal"] if m else PALETTE["blue"] for m in is_moe],
             edgecolor="#222222", linewidth=0.6)
     ax.set_xscale("log")
-    ax.set_xlim(1.0, 5800.0)
+    ax.set_xlim(1.0, 6200.0)
     for yi, t, a in zip(y, tot, act):
         ratio = 100.0 * a / t
         ax.text(t * 1.16, yi, f"{a:g}B / {t:g}B ({ratio:.0f}%)", va="center", fontsize=8.2)
@@ -2118,11 +2250,11 @@ def make_fig23_ch04_moe_active_params() -> Path:
         Patch(facecolor=PALETTE["teal"], edgecolor="#222222", linewidth=0.6,
               label="稀疏 MoE 激活参数 MoE Active（低解码延迟）"),
     ]
-    ax.legend(handles=leg_handles_a, loc="upper center", bbox_to_anchor=(0.5, -0.19), ncol=1, fontsize=7.9, frameon=True)
+    ax.legend(handles=leg_handles_a, loc="upper center", bbox_to_anchor=(0.5, -0.21), ncol=1, fontsize=8.0, frameon=True)
 
     ax = axes[1]
     gib_per_b = 2.0 * (1e9 / (1024 ** 3))
-    offsets = [(-6, -26), (22, -16), (22, 2), (12, 16), (-36, -24), (14, -14), (10, 10), (-105, -20)]
+    offsets = [(-6, -26), (22, -16), (22, 2), (12, 16), (-36, -24), (14, -14), (10, 10), (-112, -20)]
     for (name, t, a, moe), offs in zip(models, offsets):
         col = PALETTE["teal"] if moe else PALETTE["rust"]
         mk = "D" if moe else "o"
@@ -2134,10 +2266,11 @@ def make_fig23_ch04_moe_active_params() -> Path:
     xs = np.geomspace(10, 1500, 100)
     ax.plot(xs, xs / gib_per_b, color=PALETTE["rust"], linestyle=":", linewidth=1.2, label="稠密模型轨迹 (Active = Total)")
     ax.scatter([], [], color=PALETTE["teal"], marker="D", edgecolor="#111111", s=65, label="稀疏 MoE：小激活延迟 + 大知识容量")
+    add_better_corner(ax, "down-right", "↘ 右下：大容量 + 低解码延迟")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlim(10, 1700)
-    ax.set_ylim(1.7, 58)
+    ax.set_xlim(10, 1800)
+    ax.set_ylim(1.5, 62)
     ax.set_xlabel(r"BF16 权重静态显存估算（$1.86 \times \mathrm{Total}$ GiB，对数刻度）")
     ax.set_ylabel("单步解码激活参数量（B，对数刻度）")
     ax.set_title("(b) MoE 解耦知识容量与实时解码带宽的工程优势", fontsize=10.2, pad=8)
@@ -2155,8 +2288,9 @@ def make_fig23_ch04_moe_active_params() -> Path:
 
 def make_fig24_ch04_omni_model_landscape() -> Path:
     """Verified r2_02 Matrix 2A & 4A Omni Model Landscape (MMAU vs VoiceBench, WorldSense vs Daily-Omni)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.7))
-    fig.subplots_adjust(wspace=0.28)
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.25))
+    fig.subplots_adjust(wspace=0.28, top=0.81, bottom=0.14)
+    add_takeaway_suptitle(fig, "开源全模态模型已逼近闭源音频理解前沿，音视频时序对齐仍是核心分水岭")
 
     ax = axes[0]
     audio_pts = [
@@ -2182,13 +2316,16 @@ def make_fig24_ch04_omni_model_landscape() -> Path:
                     arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
     ax.scatter([], [], color=PALETTE["teal"], marker="o", edgecolor="#111111", s=65, label="开源权重 (Open Weights)")
     ax.scatter([], [], color=PALETTE["blue"], marker="^", edgecolor="#111111", s=65, label="闭源 API (Closed API)")
+    ax.scatter([], [], facecolors="none", edgecolors=PALETTE["teal"], marker="o", s=115, linewidths=2.0,
+               label="空心环 = 重合点防遮挡 (开源 Thinking)")
+    add_better_corner(ax, "up-left", "↗ 右上更优（理解 + 交互双强）")
     ax.set_xlim(63.5, 85.8)
-    ax.set_ylim(71.5, 96.8)
+    ax.set_ylim(71.5, 97.6)
     ax.set_xlabel("MMAU 音频理解准确率（%，test-mini / v05.15.25）")
     ax.set_ylabel("VoiceBench 语音交互总分（0～100）")
     ax.set_title("(a) 音频理解与口语交互前沿格局（2026-12 快照）", fontsize=10.2, pad=8)
     ax.grid(True)
-    ax.legend(loc="lower right", fontsize=8.3, frameon=True)
+    ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     av_pts = [
@@ -2200,20 +2337,22 @@ def make_fig24_ch04_omni_model_landscape() -> Path:
         ("Qwen3-Omni-30B-Inst", 54.0, 71.9, True, (10, -12)),
         ("Qwen2.5-Omni-7B", 45.4, 62.1, True, (10, -4)),
     ]
+    ax.plot([62.8, 65.5], [84.7, 82.8], color=PALETTE["blue"], linestyle="--", linewidth=1.3, alpha=0.65, zorder=2)
     for name, ws, do, is_open, offs in av_pts:
         col = PALETTE["teal"] if is_open else PALETTE["blue"]
         mk = "o" if is_open else "^"
         ax.scatter([ws], [do], color=col, marker=mk, s=80, edgecolor="#111111", zorder=5)
         ax.annotate(name, (ws, do), textcoords="offset points", xytext=offs, fontsize=8.0,
                     arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
+    add_better_corner(ax, "up-left", "↗ 右上更优（视听问答 + 时序对齐）")
     ax.set_xlim(43.5, 68.5)
-    ax.set_ylim(59.0, 88.8)
+    ax.set_ylim(59.0, 89.5)
     ax.set_xlabel("WorldSense 真实视听问答准确率（%）")
     ax.set_ylabel("Daily-Omni 音视频时序对齐准确率（%）")
     ax.set_title("(b) 音视频同步全模态前沿格局（2026-12 快照）", fontsize=10.2, pad=8)
     ax.grid(True)
 
-    fig.text(0.5, -0.03,
+    fig.text(0.5, 0.01,
              "注：各模型数值取自 2026-12 主论文与官方榜单快照；MMAU 存在 test-mini 与 v05.15.25 细微划分差异，跨表比较须核对原表口径。",
              ha="center", fontsize=8.2, color="#5A554D")
 
@@ -2236,8 +2375,9 @@ def make_fig24_ch04_omni_model_landscape() -> Path:
 
 def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
     """Verified Mandarin & English ASR paradigm comparison (r2_02 Table 5A(ii)) + CTC vs AED dynamics."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.5))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.95))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "中文专精 ASR 将会议字错率压低 4 倍，VAD 门控把长静音幻觉稳锁 3% 以内")
 
     ax = axes[0]
     models = [
@@ -2258,12 +2398,17 @@ def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.35, f"{h:.1f}", ha="center", va="bottom", fontsize=7.8)
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.38, f"{h:.1f}", ha="center", va="bottom", fontsize=8.0)
+    ax.annotate("会议 CER 暴降 4×\n(18.9% → 4.7%)", xy=(4 + w, 6.2), xytext=(2.45, 11.4), ha="center",
+                fontsize=8.1, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
+    add_better_corner(ax, "right", "↓ 字错率越低越准", xy=(0.975, 0.56))
     ax.set_xticks(x)
     ax.set_xticklabels(models, fontsize=8.3)
-    ax.set_ylim(0, 22.8)
+    ax.set_ylim(0, 23.5)
     ax.set_ylabel("中文字符错误率 CER（%，越低越好）")
-    ax.set_title("(a) 同口径中文基准：CTC / NAR / AED / Enc-LLM (2501.14350)", fontsize=10.1, pad=8)
+    ax.set_title("(a) 同口径中文 ASR 基准：CTC / NAR / AED / Enc-LLM", fontsize=10.1, pad=8)
     ax.grid(True, axis="y")
     ax.legend(loc="upper right", fontsize=8.1, frameon=True)
 
@@ -2274,6 +2419,8 @@ def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
     p_halluc_ctc = 0.015 * (1.0 - np.exp(-0.08 * sil_sec))
     p_halluc_vad_gated = 0.028 * (1.0 - np.exp(-0.06 * sil_sec))
 
+    ax.axhspan(0.0, 4.0, color=PALETTE["teal"], alpha=0.10, zorder=0)
+    ax.axvline(10.0, color=PALETTE["slate"], linestyle=":", linewidth=1.1, zorder=1)
     ax.plot(sil_sec, p_halluc_aed * 100, color=PALETTE["rust"], linewidth=2.2, linestyle="-",
             label="无 VAD 保护 AED (交叉注意力漂移/复读)")
     ax.plot(sil_sec, p_halluc_llm_novad * 100, color=PALETTE["ochre"], linewidth=2.0, linestyle="--",
@@ -2282,14 +2429,19 @@ def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
             label="FireRedVAD 门控 + Enc-LLM (生产推荐)")
     ax.plot(sil_sec, p_halluc_ctc * 100, color=PALETTE["teal"], linewidth=2.1, linestyle=":",
             label="帧同步 CTC / RNN-T (空白符天然抑制)")
-    ax.annotate("静音 $>10\\,\\mathrm{s}$ 时交叉注意力\n失去声学锚点触发幻觉循环", xy=(14.0, 48.0), xytext=(15.4, 9.5),
+    ax.annotate("静音 > 10 s 时交叉注意力\n失去声学锚点触发幻觉循环", xy=(14.0, 48.0), xytext=(1.2, 53.0),
                 fontsize=8.1, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.05},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    ax.annotate("底线重合：VAD 门控与 CTC/RNN-T\n均稳锁 <3% 安全带", xy=(13.0, 2.2), xytext=(19.5, 17.5),
+                ha="center", fontsize=8.0, color=PALETTE["teal"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.65})
+    add_better_corner(ax, "down-right", "↓ 幻觉风险越低越稳", xy=(0.975, 0.06))
     ax.set_xlabel("连续静音/纯背景噪声时长（秒）")
     ax.set_ylabel("示意幻觉插入触发概率（%）")
     ax.set_xlim(0, 25)
-    ax.set_ylim(-2, 106)
+    ax.set_ylim(-3, 108)
     ax.set_title("(b) 长静音场景下的幻觉插入风险与 VAD 门控效应", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
@@ -2319,8 +2471,9 @@ def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
 
 def make_fig26_ch05_rnnt_streaming_latency() -> Path:
     """Verified X-ASR-zh-en unified Zipformer chunk-size latency vs WER/CER curve + TDT step reduction."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "放宽流式分块窗口换取更低错误率，TDT 跳帧可砍掉近六成 Joiner 解码步数")
 
     ax = axes[0]
     x_pos = np.arange(5)
@@ -2338,10 +2491,11 @@ def make_fig26_ch05_rnnt_streaming_latency() -> Path:
         ax.text(xi, c - 0.68, f"{c:.2f}", ha="center", fontsize=8.0, color=PALETTE["teal"])
         ax.text(xi, m + 0.36, f"{m:.2f}", ha="center", fontsize=8.0, color=PALETTE["rust"])
     ax.axvspan(-0.25, 1.35, color=PALETTE["teal"], alpha=0.08)
-    ax.text(0.55, 12.15, "低延迟实时交互区\n(160～480 ms)", ha="center", fontsize=8.2, color=PALETTE["teal"])
+    ax.text(0.55, 12.45, "低延迟实时交互区\n(160～480 ms)", ha="center", fontsize=8.2, color=PALETTE["teal"])
+    add_better_corner(ax, "down-left", "↙ 越低越准（左为低延迟）")
     ax.set_xticks(x_pos)
     ax.set_xticklabels(chunk_lbls, fontsize=8.8)
-    ax.set_ylim(1.5, 13.8)
+    ax.set_ylim(0.5, 14.2)
     ax.set_xlabel("统一流式分块前瞻窗口（X-ASR-zh-en 160M Zipformer）")
     ax.set_ylabel("词/字错误率 WER / CER（%，越低越好）")
     ax.set_title("(a) 流式分块延迟与识别精度权衡（X-ASR-zh-en 实测）", fontsize=10.1, pad=8)
@@ -2361,14 +2515,15 @@ def make_fig26_ch05_rnnt_streaming_latency() -> Path:
     ax.plot(utt_sec, tdt_steps_d4, color=PALETTE["teal"], linewidth=2.2, linestyle="-.", label=r"TDT 跳帧（$d_{\max}=4$，Parakeet-TDT 型）")
     ax.fill_between(utt_sec, tdt_steps_d4, rnnt_steps, color=PALETTE["teal"], alpha=0.10)
     reduction_pct = 100.0 * (1.0 - tdt_steps_d4[-1] / rnnt_steps[-1])
-    ax.annotate(f"跳过冗余静音与稳态帧\nJoiner 解码步数减少 ~{reduction_pct:.0f}%", xy=(22.0, 440.0), xytext=(8.5, 620.0),
+    ax.annotate(f"跳过冗余静音与稳态帧\nJoiner 解码步数减少 ~{reduction_pct:.0f}%", xy=(22.0, 440.0), xytext=(8.5, 600.0),
                 fontsize=8.3, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "down-right", "↓ 解码步数越少越快")
     ax.set_xlabel("音频时长（秒，25 Hz 编码帧率 + 3.5 tok/s）")
     ax.set_ylabel("解码器 Joiner 评估总步数")
     ax.set_xlim(2, 30)
-    ax.set_ylim(0, 940)
+    ax.set_ylim(0, 960)
     ax.set_title("(b) RNN-T 逐帧搜索 vs. TDT 联合时长跳帧加速原理", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.1, frameon=True)
@@ -2389,9 +2544,10 @@ def make_fig26_ch05_rnnt_streaming_latency() -> Path:
 
 
 def make_fig27_ch05_open_asr_frontier() -> Path:
-    """Verified Hugging Face Open ASR Leaderboard 8-dataset macro-avg WER & RTFx Pareto (r2_02 Table 5A(i))."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.6))
-    fig.subplots_adjust(wspace=0.32)
+    """Verified Hugging Face Open ASR Leaderboard Legacy 8-Set macro-avg WER & RTFx Pareto."""
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.25))
+    fig.subplots_adjust(wspace=0.32, top=0.81, bottom=0.14)
+    add_takeaway_suptitle(fig, "开源 ASR 呈现精度–吞吐双极前沿，轻量 TDT/CTC 吞吐领先大模型数十倍")
 
     ax = axes[0]
     entries = [
@@ -2410,40 +2566,46 @@ def make_fig27_ch05_open_asr_frontier() -> Path:
     bars = ax.barh(names, wers, color=cols, edgecolor="#222222", linewidth=0.65)
     for bar, val in zip(bars, wers):
         ax.text(val + 0.12, bar.get_y() + bar.get_height() / 2, f"{val:.2f}%", va="center", fontsize=8.4)
-    ax.set_xlim(0, 9.4)
-    ax.set_xlabel("Open ASR 8 数据集宏平均 WER（%，越低越好）")
-    ax.set_title("(a) Open ASR Leaderboard 精度排名（2026-12 快照）", fontsize=10.2, pad=8)
+    add_better_corner(ax, "up-right", "← WER 越低越准")
+    ax.set_xlim(0, 9.8)
+    ax.set_xlabel("Open ASR Legacy 8-Set 宏平均 WER（%，越低越好）")
+    ax.set_title("(a) Open ASR Legacy 8-Set 精度排名", fontsize=10.2, pad=8)
     ax.grid(True, axis="x")
 
     ax = axes[1]
     pareto_pts = [
-        ("Parakeet-TDT v2 (0.6B)", 3386.02, 6.05, PALETTE["ochre"], "D", (-102, 48)),
-        ("Parakeet-TDT v3 (0.6B)", 3332.74, 6.32, PALETTE["ochre"], "s", (-128, -24)),
-        ("Canary-Qwen-2.5B", 418.28, 5.63, PALETTE["blue"], "o", (-36, -34)),
+        ("Parakeet-TDT v2 (0.6B)", 3386.02, 6.05, PALETTE["ochre"], "D", (-94, 40)),
+        ("Parakeet-TDT v3 (0.6B)", 3332.74, 6.32, PALETTE["ochre"], "s", (-134, -22)),
+        ("Canary-Qwen-2.5B", 418.28, 5.63, PALETTE["blue"], "o", (-46, -34)),
         ("Whisper-v3-turbo", 200.0, 7.83, PALETTE["rust"], "^", (12, -2)),
         ("Whisper-large-v3", 145.51, 7.44, PALETTE["slate"], "v", (12, -4)),
-        ("Granite-3.3-8B", 31.0, 5.85, PALETTE["plum"], "P", (10, -4)),
+        ("Granite-Speech-3.3-8B", 31.0, 5.85, PALETTE["plum"], "P", (10, -4)),
     ]
     for lbl, rtfx, wer, col, mk, offs in pareto_pts:
         ax.scatter([rtfx], [wer], color=col, marker=mk, s=86, edgecolor="#111111", zorder=5)
-        ax.annotate(lbl, (rtfx, wer), textcoords="offset points", xytext=offs, fontsize=8.2,
+        ax.annotate(lbl, (rtfx, wer), textcoords="offset points", xytext=offs, fontsize=8.1,
                     arrowprops={"arrowstyle": "-", "color": "#666666", "lw": 0.65})
     ax.plot([418.28, 3386.02], [5.63, 6.05], color=PALETTE["teal"], linestyle="--", linewidth=1.8,
-            label="精度–吞吐帕累托前沿")
+            label="Legacy 8-Set 精度–吞吐前沿")
     ax.axhline(5.59, color=PALETTE["teal"], linestyle=":", linewidth=1.35,
-               label="Qwen3-ASR-1.7B (WER 5.59%, 另报批吞吐)")
+               label="Qwen3-ASR-1.7B (5.59%, 另报批吞吐)")
+    ax.text(0.025, 0.965,
+            "2026 9-Set 新协议（不可跨口径直比）：\nCohere Transcribe 2 (4.97%, 8,718×)\nGranite 5.0 TurboCTC (21,435×)",
+            transform=ax.transAxes, ha="left", va="top", fontsize=8.0, color=PALETTE["slate"],
+            bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F6F4EE", "edgecolor": PALETTE["slate"], "lw": 0.65})
+    add_better_corner(ax, "up-right", "↗ 右上更优（更快 + 更准）")
     ax.set_xscale("log")
-    ax.set_xlim(20, 6800)
-    ax.set_ylim(5.05, 8.45)
+    ax.set_xlim(20, 7200)
+    ax.set_ylim(4.78, 8.60)
     ax.invert_yaxis()
     ax.set_xlabel("推理速度倍率 RTFx（越高越快，对数刻度）")
-    ax.set_ylabel("Open ASR 宏平均 WER（%，向上更优）")
-    ax.set_title("(b) 统一 HF 评测下的精度–速度帕累托前沿", fontsize=10.2, pad=8)
+    ax.set_ylabel("Legacy 8-Set 宏平均 WER（%，向上更优）")
+    ax.set_title("(b) Legacy 8-Set 精度–吞吐帕累托前沿", fontsize=10.2, pad=8)
     ax.grid(True, which="both", alpha=0.55)
     ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
-    fig.text(0.5, -0.03,
-             "注：数值取自 Hugging Face Open ASR Leaderboard、Qwen3-ASR (2601.21337) 与 Phi-4-Multimodal (2503.01743)；Qwen3-ASR-1.7B 与 Phi-4-MM 未列统一 HF RTFx。",
+    fig.text(0.5, 0.01,
+             "注：主图严格采用 Hugging Face Open ASR Legacy 8-Set 同口径历史基准；2026-12 新 9-Set 协议（含 URGENT24）见第 5 章表 5-2。",
              ha="center", fontsize=8.0, color="#5A554D")
 
     metrics = {
@@ -2456,8 +2618,9 @@ def make_fig27_ch05_open_asr_frontier() -> Path:
 def make_fig28_ch05_post_asr_stabilizer() -> Path:
     """Streaming partial stabilization simulation (sherpa-asr-mic repeat-vote/LCP) & noisy ASR ECE calibration."""
     rng = np.random.default_rng(2026)
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.3))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.35, top=0.81)
+    add_takeaway_suptitle(fig, "滑窗投票以约 100 ms 滞后大幅压低字幕闪烁，温度校准消除噪声 ASR 过自信")
 
     n_steps = 600
     true_len = np.cumsum((rng.random(n_steps) < 0.35).astype(int))
@@ -2518,25 +2681,26 @@ def make_fig28_ch05_post_asr_stabilizer() -> Path:
     x = np.arange(len(cfgs))
     w_bar = 0.36
     b1 = ax.bar(x - w_bar / 2, flicker_rates, width=w_bar, color=PALETTE["rust"], edgecolor="#222222", linewidth=0.65,
-                label="前缀回退/闪烁率（%，越低越稳）")
+                label="前缀回退/闪烁率（%，左轴）")
     ax_r = ax.twinx()
-    b2 = ax_r.bar(x + w_bar / 2, avg_lags, width=w_bar, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.65,
-                  hatch="///", label="平均字幕滞后（ms）")
+    b2 = ax_r.bar(x + w_bar / 2, avg_lags, width=w_bar, color=PALETTE["blue"], alpha=0.82, edgecolor="#222222", linewidth=0.65,
+                  hatch="//", label="平均字幕滞后（ms，右轴）")
     for b, v in zip(b1, flicker_rates):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.45, f"{v:.1f}%", ha="center", fontsize=8.1, color=PALETTE["rust"])
     for b, v in zip(b2, avg_lags):
         ax_r.text(b.get_x() + b.get_width() / 2, v + 3.0, f"{v:.0f} ms", ha="center", fontsize=8.1, color=PALETTE["blue"])
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=8.4)
-    ax.set_ylabel("回退闪烁率（%）", color=PALETTE["rust"])
-    ax_r.set_ylabel("平均显示滞后（ms）", color=PALETTE["blue"])
-    ax.set_ylim(0, max(flicker_rates) * 1.38)
-    ax_r.set_ylim(0, max(avg_lags) * 1.50 + 30)
+    ax.set_ylabel("回退闪烁率（%，↓ 越低越稳）", color=PALETTE["rust"])
+    ax_r.set_ylabel("平均显示滞后（ms，↓ 越低越快）", color=PALETTE["blue"])
+    ax.set_ylim(0, max(flicker_rates) * 1.46)
+    ax_r.set_ylim(0, max(avg_lags) * 1.56 + 32)
     ax.set_title("(a) 流式部分结果稳定器：闪烁抑制 vs. 滞后权衡", fontsize=10.1, pad=8)
     ax.grid(True, axis="y")
+    style_dual_axis(ax, ax_r, PALETTE["rust"], PALETTE["blue"])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper center", fontsize=7.9, frameon=True)
+    ax.legend(h1 + h2, l1 + l2, loc="upper center", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     bins = np.linspace(0.05, 0.95, 10)
@@ -2555,10 +2719,11 @@ def make_fig28_ch05_post_asr_stabilizer() -> Path:
                 fontsize=8.2, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    add_better_corner(ax, "left", "↖ 越贴近对角线越准", xy=(0.025, 0.64))
     ax.set_xlabel(r"ASR 输出 token 置信度区间 $\hat{p}$")
     ax.set_ylabel("经验 token 正确率")
     ax.set_xlim(0.0, 1.0)
-    ax.set_ylim(0.0, 1.04)
+    ax.set_ylim(0.0, 1.05)
     ax.set_title("(b) 噪声语音识别过自信与置信度校准可靠性曲线", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
@@ -2579,8 +2744,9 @@ def make_fig28_ch05_post_asr_stabilizer() -> Path:
 
 def make_fig29_ch05_s2st_waitk_lagging() -> Path:
     """Simultaneous Speech Translation (S2ST) Wait-k Average Lagging (AL/LAAL) vs Adaptive EMMA frontier."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.3))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "LAAL 堵住短译文滞后低估漏洞，自适应单调读/写全面支配固定 Wait-k 前沿")
 
     ax = axes[0]
     ks = np.arange(1, 11)
@@ -2601,22 +2767,26 @@ def make_fig29_ch05_s2st_waitk_lagging() -> Path:
     al_long, _ = zip(*[compute_al_laal(int(k), 20, 26, 20) for k in ks])
 
     ax.plot(ks, al_long, marker="^", linewidth=2.0, linestyle=":", color=PALETTE["ochre"],
-            label=r"$\mathrm{AL}$ (译文偏长 $|Y|=1.3|X|$，高估滞后)")
+            label=r"$\mathrm{AL}_{\mathrm{hyp}}$ (偏长译文 $|Y|=1.3|X|$，高估)")
     ax.plot(ks, al_eq, marker="o", markersize=9.5, markerfacecolor="none", markeredgewidth=2.0,
             linewidth=2.5, color=PALETTE["blue"], zorder=4,
-            label=r"$\mathrm{AL}=\mathrm{LAAL}$ (等长 $|Y|=|Y^*|=|X|=20$)")
+            label=r"$\mathrm{AL}=\mathrm{LAAL}$ (等长 $|Y|=|Y^*|=20$)")
     ax.plot(ks, laal_short, marker="D", markersize=5.2, linewidth=1.9, linestyle="-.", color=PALETTE["teal"], zorder=5,
             label=r"$\mathrm{LAAL}$ (短译文 $|Y|=0.7|X|$，修正漏洞)")
     ax.plot(ks, al_short, marker="s", linewidth=2.2, linestyle="--", color=PALETTE["rust"],
-            label=r"$\mathrm{AL}$ (短译文 $|Y|=0.7|X|$，严重低估甚至为负!)")
+            label=r"$\mathrm{AL}_{\mathrm{hyp}}$ (短译文 $|Y|=0.7|X|$，低估甚至为负)")
     ax.axhline(0.0, color="#666666", linestyle=":", linewidth=0.9)
+    ax.annotate("AL 偷懒漏洞：\n短译文跌破 0 s！", xy=(1, al_short[0]), xytext=(3.6, -0.45),
+                fontsize=8.0, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.65})
     ax.set_xlabel(r"固定前瞻步数 Wait-$k$（每步 0.32 s 语义块）")
     ax.set_ylabel("平均翻译滞后（秒）")
     ax.set_xticks(ks)
-    ax.set_ylim(-0.6, 5.15)
+    ax.set_ylim(-0.75, 5.45)
     ax.set_title(r"(a) Wait-$k$ 策略下的 AL 长度漏洞与 LAAL 修正解析曲线", fontsize=10.0, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=7.8, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     lag_waitk = np.array([0.85, 1.35, 1.95, 2.65, 3.45])
@@ -2630,14 +2800,15 @@ def make_fig29_ch05_s2st_waitk_lagging() -> Path:
     ax.plot(lag_emma, q_emma, marker="D", linewidth=2.3, color=PALETTE["teal"],
             label="自适应单调注意力 (EMMA / SeamlessStreaming)")
     ax.axhline(offline_ceil, color=PALETTE["slate"], linestyle=":", linewidth=1.4, label="离线整句翻译上限 (Offline)")
-    ax.annotate("相同 ≈1.5 s 滞后下\n动态读/写显著提升译文完整度", xy=(1.50, 28.65), xytext=(0.40, 30.25),
-                fontsize=7.8, color=PALETTE["teal"],
+    ax.annotate("相同 ≈1.5 s 滞后下\n动态读/写显著提升译文完整度", xy=(1.50, 28.65), xytext=(1.65, 25.2),
+                fontsize=8.0, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "up-left", "↖ 左上更优（低延迟 + 高质量）")
     ax.set_xlabel("平均翻译滞后 LAAL（秒，越低越实时）")
     ax.set_ylabel("同声传译质量 BLEU（示意帕累托曲线）")
     ax.set_xlim(0.34, 3.8)
-    ax.set_ylim(19.5, 34.4)
+    ax.set_ylim(19.5, 35.6)
     ax.set_title(r"(b) 固定 Wait-$k$ vs. 自适应单调读/写质量–延迟前沿", fontsize=10.0, pad=8)
     ax.grid(True)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
@@ -2662,8 +2833,9 @@ def make_fig29_ch05_s2st_waitk_lagging() -> Path:
 def make_fig30_ch06_ar_tts_entropy_loop() -> Path:
     """Autoregressive codec TTS entropy collapse / repetition loop vs RAS & frame-rate sensitivity."""
     rng = np.random.default_rng(2026)
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.3))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "低温与高帧率易触发暴露偏差熵坍塌，RAS 采样与 12.5 Hz 低帧率稳住合成")
 
     ax = axes[0]
     steps = np.arange(1, 121)
@@ -2677,15 +2849,16 @@ def make_fig30_ch06_ar_tts_entropy_loop() -> Path:
     ax.plot(steps, ent_ras, color=PALETTE["teal"], linewidth=2.1, label="RAS 重复感知采样 + Top-$p$ (健康熵带)")
     ax.plot(steps, ent_loop, color=PALETTE["rust"], linewidth=2.1, linestyle="--", label="贪婪/低温解码 (第 46 步陷入复读吸引子)")
     ax.axhspan(1.1, 2.6, color=PALETTE["teal"], alpha=0.09)
+    ax.text(8.0, 1.24, "健康中熵走廊", fontsize=8.1, color=PALETTE["teal"])
     ax.axvline(46, color=PALETTE["rust"], linestyle=":", linewidth=1.2)
-    ax.annotate("曝光偏差锁死循环\n" + r"$H(p_t) < 0.25\,\mathrm{nats}$", xy=(58, 0.24), xytext=(64, 1.02),
+    ax.annotate("暴露偏差锁死循环\n" + r"$H(p_t) < 0.25\,\mathrm{nats}$", xy=(58, 0.24), xytext=(64, 1.02),
                 fontsize=8.3, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.set_xlabel(r"自回归语音 token 解码步 $t$")
     ax.set_ylabel(r"单步预测分布香农熵 $H(p_t)$（nats）")
     ax.set_xlim(1, 120)
-    ax.set_ylim(0.0, 3.30)
+    ax.set_ylim(0.0, 3.35)
     ax.set_title("(a) AR 语音合成的熵坍塌复读陷阱与 RAS 缓解", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
@@ -2703,22 +2876,23 @@ def make_fig30_ch06_ar_tts_entropy_loop() -> Path:
     fr_25 = fail_rate(temps, 1.00)
     fr_12 = fail_rate(temps, 0.55)
     ax.plot(temps, fr_75, color=PALETTE["rust"], linewidth=2.1, linestyle=":",
-            label="75 Hz 展平高帧率（长序列曝光偏差放大）")
+            label="75 Hz 展平高帧率（长序列暴露偏差放大）")
     ax.plot(temps, fr_25, color=PALETTE["ochre"], linewidth=2.1, linestyle="--",
             label="25 Hz 单流 FSQ (CosyVoice 型)")
     ax.plot(temps, fr_12, color=PALETTE["teal"], linewidth=2.3,
             label="12.5 Hz 低帧率多码本 (Qwen3-TTS 型)")
     ax.axvspan(0.65, 0.95, color=PALETTE["teal"], alpha=0.10)
-    ax.text(0.80, 29.0, "稳定采样甜点区\n" + r"$T \in [0.65, 0.95]$", ha="center", fontsize=8.3, color=PALETTE["teal"])
-    ax.text(0.32, 37.5, "低温复读", ha="left", fontsize=8.2, color=PALETTE["rust"])
-    ax.text(1.36, 35.5, "高温漏字/乱码", ha="right", fontsize=8.2, color=PALETTE["rust"])
+    ax.text(0.80, 27.5, "稳定采样甜点区\n" + r"$T \in [0.65, 0.95]$", ha="center", fontsize=8.2, color=PALETTE["teal"])
+    ax.text(0.34, 38.0, "低温复读", ha="left", fontsize=8.2, color=PALETTE["rust"])
+    ax.text(1.36, 33.5, "高温漏字/乱码", ha="right", fontsize=8.2, color=PALETTE["rust"])
+    add_better_corner(ax, "down-right", "↓ 失稳率越低越稳")
     ax.set_xlabel(r"采样温度 $T_{\mathrm{temp}}$")
     ax.set_ylabel("示意合成失稳率（复读 + 跳字，%）")
     ax.set_xlim(0.2, 1.4)
-    ax.set_ylim(0, 48)
+    ax.set_ylim(0, 50)
     ax.set_title("(b) 温度与编解码帧率对 AR 合成稳定性的联合影响", fontsize=10.1, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper center", fontsize=7.9, frameon=True)
+    ax.legend(loc="upper center", fontsize=8.0, frameon=True)
 
     idx_08 = int(np.argmin(np.abs(temps - 0.8)))
     metrics = {
@@ -2735,8 +2909,9 @@ def make_fig30_ch06_ar_tts_entropy_loop() -> Path:
 
 def make_fig31_ch06_otcfm_nfe_tradeoff() -> Path:
     """Exact numerical ODE error vs NFE (1..32): Curved Diffusion vs OT-CFM vs MeanFlow/Consistency Distillation."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.32, top=0.81)
+    add_takeaway_suptitle(fig, "OT-CFM 直线流配合少步去 CFG 蒸馏，将声学解码延迟压进 100 ms 红线内")
 
     x0 = np.array([-1.5, -1.0], dtype=np.float64)
     x1 = np.array([2.0, 1.6], dtype=np.float64)
@@ -2776,20 +2951,23 @@ def make_fig31_ch06_otcfm_nfe_tradeoff() -> Path:
         err_meanflow.append(float(0.032 / (n ** 0.35)))
 
     ax = axes[0]
+    ax.axvspan(0.85, 2.35, color=PALETTE["teal"], alpha=0.08, zorder=0)
+    ax.text(1.42, 14.5, "少步甜点\n(N=1～2)", ha="center", va="top", fontsize=8.0, color=PALETTE["teal"])
     ax.plot(nfes, err_curved_euler, marker="o", linewidth=2.1, color=PALETTE["rust"], label=r"弯曲扩散 + Euler（$\mathcal{O}(1/N)$ 一阶误差）")
     ax.plot(nfes, err_curved_mid, marker="s", linewidth=2.0, linestyle="--", color=PALETTE["ochre"], label=r"弯曲扩散 + Midpoint（$\mathcal{O}(1/N^2)$ 二阶）")
     ax.plot(nfes, err_ot_euler, marker="^", linewidth=2.2, color=PALETTE["blue"], label="OT-CFM 近似直线流 + Euler")
     ax.plot(nfes, err_meanflow, marker="D", linewidth=2.3, linestyle="-.", color=PALETTE["teal"], label="MeanFlow / 一致性少步蒸馏")
+    add_better_corner(ax, "up-right", "↙ 左下更优（少步 + 低误差）")
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
     ax.set_xticks(nfes)
     ax.set_xticklabels([str(int(n)) for n in nfes])
-    ax.set_ylim(2e-4, 25.0)
+    ax.set_ylim(2e-4, 28.0)
     ax.set_xlabel(r"ODE 积分步数 $N$（对数刻度）")
     ax.set_ylabel(r"终点潜空间 $L_2$ 漂移误差（对数刻度）")
     ax.set_title("(a) 不同向量场与少步蒸馏的终点积分误差对比", fontsize=10.1, pad=8)
     ax.grid(True, which="both", alpha=0.55)
-    ax.legend(loc="lower left", fontsize=7.9, frameon=True)
+    ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     modes = ["弯曲扩散\n32步+CFG", "OT-CFM\n16步+CFG", "OT-CFM\n10步+CFG", "MeanFlow\n2步(去CFG)", "单步蒸馏\n1步(去CFG)"]
@@ -2804,9 +2982,10 @@ def make_fig31_ch06_otcfm_nfe_tradeoff() -> Path:
         )
         ax.text(l_val + 9.0, bar.get_y() + bar.get_height() / 2, f"{l_val:.0f} ms ({n_val} NFE)",
                 va="center", fontsize=8.4, zorder=6, bbox=lbl_bbox)
-    ax.axvline(100.0, color=PALETTE["teal"], linestyle=":", linewidth=1.35, zorder=2)
-    ax.text(112.0, 0.22, "100 ms 实时首包红线", fontsize=8.2, color=PALETTE["teal"],
-            bbox={"boxstyle": "round,pad=0.18", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.6})
+    ax.axvline(100.0, color=PALETTE["rust"], linestyle="--", linewidth=1.45, zorder=2)
+    ax.text(114.0, 0.22, "100 ms 实时首包红线", fontsize=8.2, color=PALETTE["rust"],
+            bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    add_better_corner(ax, "down-right", "← 越左首包延迟越低")
     ax.set_xlim(0, 620)
     ax.set_xlabel("单块声学解码估算延迟（ms，按 6.5 ms/NFE + 18 ms 声码）")
     ax.set_title("(b) CFG 去冗余蒸馏对流式首包延迟的压缩效果", fontsize=10.1, pad=8)
@@ -2828,8 +3007,9 @@ def make_fig31_ch06_otcfm_nfe_tradeoff() -> Path:
 
 def make_fig32_ch06_cfg_formant_overshoot() -> Path:
     """CFG guidance scale w_cfg=1..8 spectral formant overshoot computed directly via cfg_velocity."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.15))
+    fig.subplots_adjust(wspace=0.34, top=0.81, bottom=0.22)
+    add_takeaway_suptitle(fig, "CFG 强度过大会线性放大共振峰导致削波失真，实用甜点锁定 w = 1.5～2.5")
 
     freqs = np.linspace(0.0, 8000.0, 256)
     s_u = -36.0 - 0.0022 * freqs
@@ -2856,12 +3036,12 @@ def make_fig32_ch06_cfg_formant_overshoot() -> Path:
     ax.axhspan(0.0, 102.0, color=PALETTE["rust"], alpha=0.045, zorder=0)
     ax.text(5.45, 4.5, "0 dBFS 削波/过饱和警戒线", ha="center", va="bottom", fontsize=8.1, color=PALETTE["rust"])
     ax.set_xlabel(r"频率 $f$（kHz）")
-    ax.set_ylabel("引导后对数谱包络（dBFS）")
+    ax.set_ylabel("未限幅引导对数谱包络（dBFS）")
     ax.set_xlim(0.0, 8.0)
-    ax.set_ylim(-68, 102)
+    ax.set_ylim(-68, 104)
     ax.set_title(r"(a) CFG 强度 $w_{\mathrm{cfg}}$ 对共振峰与高频纹波的线性放大", fontsize=10.0, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper right", fontsize=7.8, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     ws = np.linspace(1.0, 8.0, 57)
@@ -2874,23 +3054,24 @@ def make_fig32_ch06_cfg_formant_overshoot() -> Path:
         align = 0.62 + 0.34 * (1.0 - np.exp(-1.15 * (wv - 0.7))) - 0.014 * max(0.0, wv - 4.0) ** 2
         align_score.append(align * 100.0)
 
-    ax.plot(ws, dist_l2, color=PALETTE["rust"], linewidth=2.2, label="频谱过冲畸变 RMS (dB, 越低越好)")
+    ax.plot(ws, dist_l2, color=PALETTE["rust"], linewidth=2.2, label="频谱过冲畸变 RMS (dB，左轴)")
     ax_r = ax.twinx()
-    ax_r.plot(ws, align_score, color=PALETTE["blue"], linewidth=2.2, linestyle="--", label="文本–语音对齐度（%，越高越好）")
+    ax_r.plot(ws, align_score, color=PALETTE["blue"], linewidth=2.2, linestyle="--", label="文本–语音对齐度（%，右轴）")
     ax.axvspan(1.5, 2.5, color=PALETTE["teal"], alpha=0.12)
-    ax.text(2.0, 6.2, "实用甜点\n" + r"$w \in [1.5, 2.5]$", ha="center", fontsize=8.3, color=PALETTE["teal"],
+    ax.text(2.0, 6.4, "实用甜点\n" + r"$w \in [1.5, 2.5]$", ha="center", fontsize=8.2, color=PALETTE["teal"],
             bbox={"boxstyle": "round,pad=0.18", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.6})
     ax.set_xlabel(r"无分类器引导强度 $w_{\mathrm{cfg}}$")
-    ax.set_ylabel("频谱过冲 RMS 失真（dB）", color=PALETTE["rust"])
-    ax_r.set_ylabel("文本对齐度代理分（%）", color=PALETTE["blue"])
+    ax.set_ylabel("频谱过冲 RMS 失真（dB，↓ 越低越好）", color=PALETTE["rust"])
+    ax_r.set_ylabel("文本对齐度代理分（%，↑ 越高越好）", color=PALETTE["blue"])
     ax.set_xlim(1.0, 8.0)
     ax.set_ylim(0, 26)
-    ax_r.set_ylim(55, 106)
+    ax_r.set_ylim(55, 108)
     ax.set_title("(b) CFG 引导强度与频谱失真的倒 U 型权衡", fontsize=10.0, pad=8)
     ax.grid(True)
+    style_dual_axis(ax, ax_r, PALETTE["rust"], PALETTE["blue"])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2, fontsize=7.9, frameon=True)
+    ax.legend(h1 + h2, l1 + l2, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, frameon=True)
 
     opt_idx = int(np.argmin(dist_l2))
     metrics = {
@@ -2907,8 +3088,9 @@ def make_fig32_ch06_cfg_formant_overshoot() -> Path:
 
 def make_fig33_ch06_seed_tts_frontier() -> Path:
     """Verified Seed-TTS-Eval Zero-Shot Voice Cloning Frontier (r2_02 Table 5B exact verified numbers)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.7))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.25))
+    fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.14)
+    add_takeaway_suptitle(fig, "开源零样本语音克隆在中英可懂度与说话人相似度上均已逼近甚至超越真人参考")
 
     ax = axes[0]
     pts_a = [
@@ -2934,13 +3116,14 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
         ap = {"arrowstyle": "-", "color": "#777777", "lw": 0.65}
         if name == "Qwen3-TTS-12Hz-1.7B":
             ap["relpos"] = (0.85, 1.0)
-        ax.annotate(name, (en_wer, zh_cer), textcoords="offset points", xytext=offs, fontsize=7.9,
+        ax.annotate(name, (en_wer, zh_cer), textcoords="offset points", xytext=offs, fontsize=8.0,
                     arrowprops=ap)
     ax.scatter([], [], color=PALETTE["teal"], marker="o", edgecolor="#111111", s=62, label="开源模型 (Open Weights)")
     ax.scatter([], [], color=PALETTE["blue"], marker="^", edgecolor="#111111", s=66, label="闭源商用 (Proprietary)")
     ax.scatter([], [], color=PALETTE["rust"], marker="*", edgecolor="#111111", s=115, label="真人参考真值 (Human)")
-    ax.set_xlim(0.88, 3.32)
-    ax.set_ylim(0.50, 2.50)
+    add_better_corner(ax, "up-left", "↗ 右上更优（中英错率双低）")
+    ax.set_xlim(0.88, 3.35)
+    ax.set_ylim(0.46, 2.52)
     ax.invert_xaxis()
     ax.invert_yaxis()
     ax.set_xlabel("Seed-TTS-Eval test-en WER（%，向右更低更优）")
@@ -2971,19 +3154,21 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
         else:
             col, mk, sz = PALETTE["blue"], "^", 82
         ax.scatter([cer], [sim], color=col, marker=mk, s=sz, edgecolor="#111111", zorder=5)
-        ax.annotate(name, (cer, sim), textcoords="offset points", xytext=offs, fontsize=7.9,
+        ax.annotate(name, (cer, sim), textcoords="offset points", xytext=offs, fontsize=8.0,
                     arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
     ax.axhline(0.755, color=PALETTE["rust"], linestyle=":", linewidth=1.15)
-    ax.set_xlim(0.55, 2.50)
-    ax.set_ylim(0.64, 0.822)
+    ax.text(2.44, 0.751, "真人参考 SIM-o = 0.755", ha="left", va="top", fontsize=8.0, color=PALETTE["rust"])
+    add_better_corner(ax, "up-left", "↗ 右上更优（低错率 + 高相似）")
+    ax.set_xlim(0.55, 2.52)
+    ax.set_ylim(0.64, 0.830)
     ax.invert_xaxis()
     ax.set_xlabel("Seed-TTS-Eval test-zh CER（%，向右更优）")
     ax.set_ylabel("WavLM-Large 说话人相似度 SIM-o（越高越像）")
     ax.set_title("(b) 中文克隆保真度 SIM-o 与字错率 CER 权衡（同口径）", fontsize=10.2, pad=8)
     ax.grid(True)
 
-    fig.text(0.5, -0.03,
-             "注：数值取自 Qwen3-TTS (2601.15621 Tab.5)、VoxCPM2 与 ModelScope 官方表（2026-12）；Qwen3-TTS 另在 10 语表报 SIM，故右图仅列同口径 SIM-o 机型。",
+    fig.text(0.5, 0.01,
+             "注：数值取自 Qwen3-TTS、VoxCPM2 与 ModelScope 官方表（2026-12）；Qwen3-TTS 另在 10 语表报 SIM，故右图仅列同口径 SIM-o 机型。",
              ha="center", fontsize=8.0, color="#5A554D")
 
     metrics = {
@@ -3001,11 +3186,12 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
 
 def make_fig34_ch06_capt_gop_scoring() -> Path:
     """CAPT Goodness of Pronunciation (GOP) & Segmentation-Free CTC GOP (arXiv:2507.16838) numerical example."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.32, top=0.81)
+    add_takeaway_suptitle(fig, "无切分 CTC-GOP 精准定位元音误读，避免强对齐偏移 1 帧造成的假阳性误报")
 
     ax = axes[0]
-    phones = [r"$\varepsilon$ (blank)", "/s/", "/p/", "/i:/ (目标)", "/I/ (误读)", "/tʃ/"]
+    phones = [r"$\varepsilon$ (blank / $\varnothing$)", "/s/", "/p/", "/i:/ (目标)", "/I/ (误读)", "/tʃ/"]
     n_t = 16
     post = np.full((len(phones), n_t), 0.02, dtype=np.float64)
     post[0, [0, 3, 6, 11, 15]] = 0.80
@@ -3022,10 +3208,10 @@ def make_fig34_ch06_capt_gop_scoring() -> Path:
     ax.text(8.5, 4.65, "元音误读段 (/i:/ → /I/)", ha="center", va="center", fontsize=8.4, color="#FFFFFF",
             bbox={"boxstyle": "round,pad=0.20", "facecolor": PALETTE["rust"], "edgecolor": "none"})
     ax.set_yticks(range(len(phones)))
-    ax.set_yticklabels(phones, fontsize=8.5)
+    ax.set_yticklabels(phones, fontsize=8.4)
     ax.set_xticks(range(0, n_t, 2))
     ax.set_xticklabels([f"$t={t}$" for t in range(0, n_t, 2)], fontsize=8.4)
-    ax.set_xlabel(r"声学帧索引 $t$（20 ms/帧）")
+    ax.set_xlabel(r"声学帧索引 $t$（20 ms/帧，示例词 “speech”）")
     ax.set_title(r"(a) 音素帧后验矩阵 $P(q \mid \mathbf{o}_t)$ 与误读定位", fontsize=10.1, pad=8)
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label("后验概率", fontsize=8.5)
@@ -3058,9 +3244,10 @@ def make_fig34_ch06_capt_gop_scoring() -> Path:
                 ha="center", fontsize=8.1, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FFFDF8", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    add_better_corner(ax, "up-right", "↑ 越近 0 发音越准")
     ax.set_xticks(x_p)
     ax.set_xticklabels([c[0] for c in canon_segs], fontsize=8.8)
-    ax.set_ylim(-3.15, 0.35)
+    ax.set_ylim(-3.25, 0.52)
     ax.set_ylabel("音素发音优良度 GOP（nats，越近 0 越准）")
     ax.set_title("(b) 音素级 GOP 诊断分与强对齐偏移误差对比", fontsize=10.1, pad=8)
     ax.grid(True, axis="y")
@@ -3082,8 +3269,9 @@ def make_fig34_ch06_capt_gop_scoring() -> Path:
 
 def make_fig35_ch07_clap_infonce_matrix() -> Path:
     """CLAP symmetric Audio-Text InfoNCE cosine similarity matrix & temperature tau sensitivity."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
+    fig.subplots_adjust(wspace=0.36, top=0.81)
+    add_takeaway_suptitle(fig, "温标 T ≈ 0.07 在训练中段精准放大难负例梯度，收敛后期边距拉大后梯度自然回落")
 
     labels = ["人声朗读", "钢琴独奏", "雨声环境", "狗吠声", "警笛长鸣", "脚步声"]
     sim = np.array([
@@ -3101,65 +3289,110 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
         for c in range(6):
             tc = "#FFFFFF" if sim[r, c] > 0.55 else "#1C1E21"
             ax.text(c, r, f"{sim[r, c]:.2f}", ha="center", va="center", color=tc, fontsize=8.4)
+    # Highlight the 4 hard-negative off-diagonal cells (rain<->footsteps, bark<->siren)
+    for r_hn, c_hn in [(2, 5), (5, 2), (3, 4), (4, 3)]:
+        ax.add_patch(
+            Rectangle(
+                (c_hn - 0.48, r_hn - 0.48),
+                0.96,
+                0.96,
+                fill=False,
+                edgecolor=PALETTE["rust"],
+                linewidth=2.1,
+                zorder=6,
+            )
+        )
+    ax.text(0.02, -0.24, "红框 = 4 组高混淆难负例（雨声/脚步 0.34、狗吠/警笛 0.31）",
+            transform=ax.transAxes, ha="left", va="top", fontsize=8.0, color=PALETTE["rust"])
     ax.set_xticks(range(6))
     ax.set_xticklabels(labels, fontsize=8.2, rotation=24, ha="right")
     ax.set_yticks(range(6))
     ax.set_yticklabels(labels, fontsize=8.4)
     ax.set_xlabel(r"文本描述嵌入 $\mathbf{e}_j^t$")
     ax.set_ylabel(r"音频片段嵌入 $\mathbf{e}_i^a$")
-    ax.set_title("(a) CLAP 音–文余弦相似度矩阵 (对角正例 vs. 难负例)", fontsize=10.1, pad=8)
+    ax.set_title("(a) CLAP 收敛后期音–文相似度矩阵（红框为难负例）", fontsize=10.1, pad=8)
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label(r"$\cos(\mathbf{e}^a, \mathbf{e}^t)$", fontsize=8.6)
 
     ax = axes[1]
     taus = np.geomspace(0.015, 0.50, 120)
-    losses = []
-    max_neg_grad = []
-    for tau in taus:
-        logits = sim / tau
-        l_a2t = -np.mean(np.diag(logits) - np.log(np.sum(np.exp(logits), axis=1)))
-        l_t2a = -np.mean(np.diag(logits) - np.log(np.sum(np.exp(logits), axis=0)))
-        losses.append(float(0.5 * (l_a2t + l_t2a)))
-        row = logits[2]
-        probs = np.exp(row - np.max(row))
-        probs /= probs.sum()
-        max_neg_grad.append(float(probs[5] / tau))
+    # Mid-training hard-negative regime (pos=0.55 vs hard-neg=0.35) where T~0.07-0.10 drives peak gradient
+    sim_mid = np.array([
+        [0.55, 0.22, 0.18, 0.25, 0.21, 0.23],
+        [0.21, 0.56, 0.24, 0.19, 0.26, 0.20],
+        [0.19, 0.23, 0.55, 0.22, 0.24, 0.35],
+        [0.24, 0.18, 0.21, 0.56, 0.35, 0.22],
+        [0.20, 0.25, 0.22, 0.34, 0.57, 0.19],
+        [0.22, 0.19, 0.35, 0.23, 0.18, 0.54],
+    ], dtype=np.float64)
 
-    ax.plot(taus, losses, color=PALETTE["blue"], linewidth=2.2, label=r"对称 InfoNCE 损失 $\mathcal{L}_{\mathrm{CLAP}}$ (nats)")
-    ax_r = ax.twinx()
-    ax_r.plot(taus, max_neg_grad, color=PALETTE["rust"], linewidth=2.1, linestyle="--",
-              label=r"难负例梯度权重 $p_{\mathrm{hard}} / T_{\mathrm{temp}}$")
+    losses_mid, grad_mid = [], []
+    losses_late, grad_late = [], []
+    for tau in taus:
+        logits_m = sim_mid / tau
+        l_a2t_m = -np.mean(np.diag(logits_m) - np.log(np.sum(np.exp(logits_m), axis=1)))
+        l_t2a_m = -np.mean(np.diag(logits_m) - np.log(np.sum(np.exp(logits_m), axis=0)))
+        losses_mid.append(float(0.5 * (l_a2t_m + l_t2a_m)))
+        row_m = logits_m[2]
+        probs_m = np.exp(row_m - np.max(row_m))
+        probs_m /= probs_m.sum()
+        grad_mid.append(float(probs_m[5] / tau))
+
+        logits_l = sim / tau
+        l_a2t_l = -np.mean(np.diag(logits_l) - np.log(np.sum(np.exp(logits_l), axis=1)))
+        l_t2a_l = -np.mean(np.diag(logits_l) - np.log(np.sum(np.exp(logits_l), axis=0)))
+        losses_late.append(float(0.5 * (l_a2t_l + l_t2a_l)))
+        row_l = logits_l[2]
+        probs_l = np.exp(row_l - np.max(row_l))
+        probs_l /= probs_l.sum()
+        grad_late.append(float(probs_l[5] / tau))
+
+    ax.axvspan(0.05, 0.10, color=PALETTE["teal"], alpha=0.10, zorder=0)
     ax.axvline(0.07, color=PALETTE["teal"], linestyle=":", linewidth=1.4)
-    ax.text(0.062, 0.36, "CLAP / CLIP 常用温标\n" + r"$T_{\mathrm{temp}} \approx 0.05\text{–}0.07$",
-            ha="right", fontsize=8.2, color=PALETTE["teal"],
-            bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    ax.plot(taus, losses_mid, color=PALETTE["blue"], linewidth=2.2,
+            label="训练中段 InfoNCE 损失 (pos=0.55, 左轴)")
+    ax.plot(taus, losses_late, color=PALETTE["blue"], linewidth=1.5, linestyle="--", alpha=0.50,
+            label="收敛后期损失 (pos=0.88, 左轴)")
+    ax_r = ax.twinx()
+    ax_r.plot(taus, grad_mid, color=PALETTE["rust"], linewidth=2.3,
+              label="训练中段难负例梯度 (0.55 vs 0.35, 右轴)")
+    ax_r.plot(taus, grad_late, color=PALETTE["rust"], linewidth=1.5, linestyle="--", alpha=0.50,
+              label="收敛后期难负例梯度 (0.88 vs 0.34, 右轴)")
+
+    peak_idx = int(np.argmax(grad_mid))
+    ax_r.scatter([taus[peak_idx]], [grad_mid[peak_idx]], color=PALETTE["rust"], s=65, edgecolor="#111111", zorder=6)
+    ax_r.annotate(f"中段梯度峰 T≈{taus[peak_idx]:.2f}\nCLAP 常用温标 0.05～0.07\n正落于高梯度驱动区",
+                  xy=(taus[peak_idx], grad_mid[peak_idx]), xytext=(0.140, 1.24),
+                  fontsize=8.0, color=PALETTE["teal"],
+                  arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
+                  bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
     ax.set_xscale("log")
     tick_vals = [0.02, 0.05, 0.07, 0.1, 0.2, 0.5]
     ax.set_xticks(tick_vals)
     ax.set_xticklabels(["0.02", "0.05", "0.07", "0.10", "0.20", "0.50"])
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_xlabel(r"对比温度系数 $T_{\mathrm{temp}}$（对数刻度）")
-    ax.set_ylabel("对称 InfoNCE 损失（nats）", color=PALETTE["blue"])
-    ax_r.set_ylabel("难负例梯度幅值", color=PALETTE["rust"])
+    ax.set_ylabel("对称 InfoNCE 损失（nats，左轴）", color=PALETTE["blue"])
+    ax_r.set_ylabel("难负例梯度权重（右轴）", color=PALETTE["rust"])
     ax.set_xlim(0.015, 0.52)
-    ax.set_ylim(-0.04, 0.90)
-    ax_r.set_ylim(-0.02, 0.44)
-    ax.set_title(r"(b) 温度系数 $T_{\mathrm{temp}}$ 对 InfoNCE 损失与难负例梯度的调控", fontsize=10.1, pad=8)
+    ax.set_ylim(-0.05, 1.92)
+    ax_r.set_ylim(-0.05, 1.66)
+    ax.set_title(r"(b) 温度系数 $T_{\mathrm{temp}}$ 在训练中段 vs. 后期对梯度的调控", fontsize=10.0, pad=8)
     ax.grid(True, which="major", alpha=0.65)
+    style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["rust"])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=8.0, frameon=True)
 
-    peak_idx = int(np.argmax(max_neg_grad))
     off_mask = ~np.eye(6, dtype=bool)
     metrics = {
         "labels": labels,
         "diag_sim_mean": float(np.mean(np.diag(sim))),
         "off_diag_sim_max": float(np.max(sim[off_mask])),
         "hard_neg_grad_peak_tau": float(taus[peak_idx]),
-        "hard_neg_grad_peak_val": float(max_neg_grad[peak_idx]),
+        "hard_neg_grad_peak_val": float(grad_mid[peak_idx]),
         "sample_losses": {
-            f"tau_{t:.2f}": float(losses[int(np.argmin(np.abs(taus - t)))])
+            f"tau_{t:.2f}": float(losses_mid[int(np.argmin(np.abs(taus - t)))])
             for t in (0.05, 0.07, 0.20, 0.50)
         },
     }
@@ -3168,8 +3401,9 @@ def make_fig35_ch07_clap_infonce_matrix() -> Path:
 
 def make_fig36_ch07_mmau_mmar_leaderboard() -> Path:
     """Verified MMAU & MMAR SOTA leaderboard + Step-Audio-R1 controlled suite (r2_02 Tables 2A & 2B(i))."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.6))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.0))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "深层推理基准 MMAR 显著拉开模型差距，声学锚定推理带来跨任务跃升")
 
     ax = axes[0]
     models = [
@@ -3188,19 +3422,20 @@ def make_fig36_ch07_mmau_mmar_leaderboard() -> Path:
     mmar_vals = [m[2] for m in models]
     names = [m[0] + (" ★" if m[3] else "") for m in models]
 
-    b1 = ax.barh(y + h / 2, mmau_vals, height=h, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.6, label="MMAU (%)")
-    b2 = ax.barh(y - h / 2, mmar_vals, height=h, color=PALETTE["ochre"], edgecolor="#222222", linewidth=0.6, hatch="///", label="MMAR 多步推理 (%)")
+    b1 = ax.barh(y + h / 2, mmau_vals, height=h, color=PALETTE["blue"], alpha=0.86, edgecolor="#333333", linewidth=0.55, label="MMAU (%)")
+    b2 = ax.barh(y - h / 2, mmar_vals, height=h, color=PALETTE["ochre"], alpha=0.84, edgecolor="#333333", linewidth=0.55, hatch="//", label="MMAR 多步推理 (%)")
     for bar, v in zip(b1, mmau_vals):
         ax.text(v + 0.7, bar.get_y() + bar.get_height() / 2, f"{v:.1f}", va="center", fontsize=8.0)
     for bar, v in zip(b2, mmar_vals):
         ax.text(v + 0.7, bar.get_y() + bar.get_height() / 2, f"{v:.1f}", va="center", fontsize=8.0)
+    add_better_corner(ax, "down-right", "→ 准确率越高越好", xy=(0.975, 0.28))
     ax.set_yticks(y)
     ax.set_yticklabels(names, fontsize=8.4)
-    ax.set_xlim(45, 92)
+    ax.set_xlim(45, 96)
     ax.set_xlabel("准确率（%，★ 标示开源权重）")
     ax.set_title("(a) MMAU vs. MMAR 深层声学推理前沿（2026-12）", fontsize=10.1, pad=8)
     ax.grid(True, axis="x")
-    ax.legend(loc="lower right", fontsize=8.2, frameon=True)
+    ax.legend(loc="lower right", fontsize=8.1, frameon=True)
 
     ax = axes[1]
     tasks = ["Big-Bench\nAudio", "Spoken\nMQA", "MMSU", "MMAU", "Wild\nSpeech", "平均\nAvg"]
@@ -3211,21 +3446,22 @@ def make_fig36_ch07_mmau_mmar_leaderboard() -> Path:
 
     xt = np.arange(len(tasks))
     w = 0.20
-    ax.bar(xt - 1.5 * w, s2, width=w, color=PALETTE["slate"], edgecolor="#222222", linewidth=0.5, label="Step-Audio 2 (无推理)")
-    ax.bar(xt - 0.5 * w, g25, width=w, color=PALETTE["ochre"], edgecolor="#222222", linewidth=0.5, label="Gemini 2.5 Pro")
-    ax.bar(xt + 0.5 * w, sr1, width=w, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.6, label="Step-Audio-R1 (MGRD 开源)")
-    ax.bar(xt + 1.5 * w, g3, width=w, color=PALETTE["blue"], edgecolor="#222222", linewidth=0.5, label="Gemini 3 Pro")
-    ax.annotate("+39.6 pp\n(MGRD 跃升)", xy=(0 + 0.5 * w, 98.7), xytext=(1.75, 100.5), fontsize=8.0, color=PALETTE["teal"],
+    ax.bar(xt - 1.5 * w, s2, width=w, color=PALETTE["slate"], alpha=0.84, edgecolor="#333333", linewidth=0.5, label="Step-Audio 2 (无推理)")
+    ax.bar(xt - 0.5 * w, g25, width=w, color=PALETTE["ochre"], alpha=0.86, edgecolor="#333333", linewidth=0.5, label="Gemini 2.5 Pro")
+    ax.bar(xt + 0.5 * w, sr1, width=w, color=PALETTE["teal"], alpha=0.90, edgecolor="#222222", linewidth=0.6, label="Step-Audio-R1 (MGRD 开源)")
+    ax.bar(xt + 1.5 * w, g3, width=w, color=PALETTE["blue"], alpha=0.86, edgecolor="#333333", linewidth=0.5, label="Gemini 3 Pro")
+    ax.annotate("+39.6 pp\n(MGRD 跃升)", xy=(0 + 0.5 * w, 98.7), xytext=(1.75, 102.0), fontsize=8.0, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.05},
-                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "up-left", "↑ 越高越好")
     ax.set_xticks(xt)
     ax.set_xticklabels(tasks, fontsize=8.4)
-    ax.set_ylim(30, 128)
+    ax.set_ylim(30, 132)
     ax.set_yticks([40, 60, 80, 100])
     ax.set_ylabel("同评测框架 S2T 准确率（%）")
-    ax.set_title("(b) Step-Audio-R1 同套件五项声学推理对照 (2511.15848)", fontsize=10.1, pad=8)
+    ax.set_title("(b) Step-Audio-R1 同套件五项声学推理对照", fontsize=10.1, pad=8)
     ax.grid(True, axis="y")
-    ax.legend(loc="upper right", ncol=2, fontsize=7.8, frameon=True)
+    ax.legend(loc="upper right", ncol=2, fontsize=8.0, frameon=True)
 
     metrics = {
         "mmau_mmar": [
@@ -3246,8 +3482,9 @@ def make_fig36_ch07_mmau_mmar_leaderboard() -> Path:
 def make_fig37_ch07_ser_prosody_confusion() -> Path:
     """SER transcript-only vs prosody-aware confusion matrix & Valence-Arousal circumplex projection."""
     rng = np.random.default_rng(2026)
-    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.3))
-    fig.subplots_adjust(wspace=0.35)
+    fig, axes = plt.subplots(1, 3, figsize=(14.2, 4.9))
+    fig.subplots_adjust(wspace=0.38, top=0.81)
+    add_takeaway_suptitle(fig, "丢掉声学韵律只看转写文字，近半数真实情绪都会被错误压成“中性”")
 
     classes = ["中性", "喜悦", "愤怒", "悲伤"]
     cm_txt = np.array([
@@ -3263,15 +3500,23 @@ def make_fig37_ch07_ser_prosody_confusion() -> Path:
         [0.09, 0.03, 0.03, 0.85],
     ])
 
-    for ax, cm, title in [
+    im_last = None
+    for idx_cm, (ax, cm, title) in enumerate([
         (axes[0], cm_txt, "(a) 仅看转写文本 (漏掉反语与副语言)"),
         (axes[1], cm_aud, r"(b) 联合声学韵律特征 ($F_0$/能量/语速)"),
-    ]:
-        ax.imshow(cm, cmap="YlGnBu", vmin=0.0, vmax=1.0)
+    ]):
+        im_last = ax.imshow(cm, cmap="YlGnBu", vmin=0.0, vmax=1.0)
         for r in range(4):
             for c in range(4):
                 tc = "#FFFFFF" if cm[r, c] > 0.52 else "#1C1E21"
                 ax.text(c, r, f"{cm[r, c] * 100:.0f}%", ha="center", va="center", color=tc, fontsize=8.8)
+        if idx_cm == 0:
+            ax.add_patch(
+                Rectangle((-0.46, 0.54), 0.92, 2.92, fill=False, edgecolor=PALETTE["rust"],
+                          linestyle="--", linewidth=2.0, zorder=6)
+            )
+            ax.text(0.02, -0.22, "红框：36%～44% 真情绪被误判为中性！",
+                    transform=ax.transAxes, ha="left", va="top", fontsize=8.0, color=PALETTE["rust"])
         ax.set_xticks(range(4))
         ax.set_xticklabels(classes, fontsize=8.8)
         ax.set_yticks(range(4))
@@ -3279,6 +3524,8 @@ def make_fig37_ch07_ser_prosody_confusion() -> Path:
         ax.set_xlabel("预测情绪")
         ax.set_ylabel("真实情绪")
         ax.set_title(title, fontsize=10.0, pad=8)
+    cbar = fig.colorbar(im_last, ax=axes[1], fraction=0.046, pad=0.04)
+    cbar.set_label("行归一化召回比例", fontsize=8.2)
 
     ax = axes[2]
     clusters = [
@@ -3317,8 +3564,9 @@ def make_fig37_ch07_ser_prosody_confusion() -> Path:
 
 def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
     """Audio Chain-of-Thought Inverted Scaling Anomaly vs MGRD Acoustic Grounding (Step-Audio-R1 2511.15848)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.3))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "纯文本思维链超过约 50 步后越想越错，MGRD 声学锚定打破音频倒置缩放")
 
     ax = axes[0]
     toks = np.array([0, 48, 128, 256, 512, 1024], dtype=float)
@@ -3327,22 +3575,25 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
     acc_short = np.array([68.3, 74.2, 75.0, 74.1, 72.5, 71.0])
 
     ax.plot(toks, acc_mgrd, marker="D", linewidth=2.3, color=PALETTE["teal"],
-            label="MGRD 声学锚定推理 ATT (Step-Audio-R1: 83.6% 锚点)")
+            label="MGRD 声学锚定推理 ATT (Step-Audio-R1: 83.6%)")
     ax.plot(toks, acc_short, marker="s", linewidth=1.9, linestyle="-.", color=PALETTE["ochre"],
             label="长度受限简洁 CoT (≈50～128 tok 折中)")
     ax.plot(toks, acc_stt, marker="o", linewidth=2.2, linestyle="--", color=PALETTE["rust"],
-            label="纯文本替代思考 STT（倒置缩放：越想越错！）")
-    ax.annotate("倒置缩放拐点：\n模型遗忘声学细节，\n基于幻觉转写自圆其说", xy=(512, 60.4), xytext=(450, 47.0),
-                fontsize=8.1, color=PALETTE["rust"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
+            label="纯文本替代思考 TSR（倒置缩放：越想越错！）")
+    ax.scatter([48.0], [69.8], facecolors="none", edgecolors=PALETTE["rust"], s=160, linewidths=2.0, zorder=6)
+    ax.annotate("倒置缩放拐点 (≈50 tok 达峰)：\n此后越想越错，模型遗忘声学\n细节并基于幻觉转写自圆其说",
+                xy=(48, 69.8), xytext=(220, 45.5),
+                fontsize=8.0, color=PALETTE["rust"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.15},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    add_better_corner(ax, "up-right", "↑ 准确率越高越好")
     ax.set_xlabel("<think> 思维链推理长度（tokens）")
-    ax.set_ylabel("综合音频推理准确率（%，锚定 2511.15848）")
-    ax.set_xlim(-30, 1080)
-    ax.set_ylim(43, 100)
+    ax.set_ylabel("综合音频推理准确率（%）")
+    ax.set_xlim(-35, 1080)
+    ax.set_ylim(42, 104)
     ax.set_title("(a) 音频思维链倒置缩放异常 vs. MGRD 声学锚定缩放", fontsize=10.1, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=7.9, frameon=True)
+    ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     t_gen = np.linspace(0, 600, 120)
@@ -3353,14 +3604,15 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
     )
 
     ax.plot(t_gen, attn_att * 100, color=PALETTE["teal"], linewidth=2.3, label="ATT 声学锚定：持续回看音频键/值")
-    ax.plot(t_gen, attn_stt * 100, color=PALETTE["rust"], linewidth=2.2, linestyle="--", label="STT 文本替代：注意力迅速被自生成文本稀释")
+    ax.plot(t_gen, attn_stt * 100, color=PALETTE["rust"], linewidth=2.2, linestyle="--", label="TSR 文本替代：注意力迅速被自生成文本稀释")
     ax.fill_between(t_gen, attn_stt * 100, attn_att * 100, color=PALETTE["teal"], alpha=0.10)
     ax.axhline(10.0, color="#555555", linestyle=":", linewidth=1.1)
     ax.text(588, 12.6, "声学证据失效阈值 (<10% 注意力质量)", ha="right", fontsize=8.0, color=PALETTE["slate"])
+    add_better_corner(ax, "up-right", "↑ 声学注意力保持越高越稳", xy=(0.975, 0.74))
     ax.set_xlabel("已生成思维链 token 步数")
     ax.set_ylabel("分配给音频前缀 token 的注意力占比（%）")
     ax.set_xlim(0, 600)
-    ax.set_ylim(0, 94)
+    ax.set_ylim(0, 104)
     ax.set_title("(b) 长思维链中音频注意力稀释机理（解析模型）", fontsize=10.1, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
@@ -3380,8 +3632,9 @@ def make_fig38_ch07_audio_cot_inverted_scaling() -> Path:
 
 def make_fig39_ch07_mech_interp_probing_sae() -> Path:
     """Mechanistic Interpretability: 12-layer SSL acoustic-to-linguistic probing + AudioSAE steering (2602.05027)."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
+    fig.subplots_adjust(wspace=0.36, top=0.81)
+    add_takeaway_suptitle(fig, "音频编码器呈声学→音素→语义分层梯度，AudioSAE 可低损压制约 70% 幻觉")
 
     ax = axes[0]
     layers = np.arange(1, 13)
@@ -3392,7 +3645,7 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
     ax.plot(layers, p_acoustic, marker="o", linewidth=2.1, color=PALETTE["ochre"], label="底层声学/基频/音色 (浅层峰值)")
     ax.plot(layers, p_phonetic, marker="s", linewidth=2.2, color=PALETTE["teal"], label="音素身份与边界 (中层 6～9 峰值)")
     ax.plot(layers, p_semantic, marker="^", linewidth=2.2, linestyle="--", color=PALETTE["blue"], label="词义与句法结构 (深层 9～11 峰值)")
-    ax.annotate("末层回归预训练掩码目标\n导致线性语义可读性骤降", xy=(12, 0.68), xytext=(6.6, 0.24),
+    ax.annotate("末层回归预训练掩码目标\n导致线性语义可读性骤降", xy=(12, 0.68), xytext=(6.5, 0.24),
                 fontsize=8.0, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
@@ -3402,37 +3655,43 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
     ax.set_ylim(-0.02, 1.06)
     ax.set_title("(a) 音频编码器逐层表征探测梯度（声学 → 音素 → 语义）", fontsize=10.0, pad=8)
     ax.grid(True)
-    ax.legend(loc="lower left", fontsize=7.9, frameon=True)
+    ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
-    alpha = np.linspace(0.0, 2.5, 51)
-    halluc_rate = 100.0 * (0.18 + 0.82 * np.exp(-1.55 * alpha))
-    wer_shift = 0.04 * (np.exp(1.65 * np.maximum(0.0, alpha - 1.15)) - 1.0)
+    # Subtraction strength gamma = 1 - alpha (Ch7 Eq. 7-17 & 7-18): gamma=0 -> no-op, gamma=1 -> zeroing, gamma>1 -> L1 shrinkage compensation
+    gamma = np.linspace(0.0, 2.5, 51)
+    halluc_rate = 100.0 * (0.18 + 0.82 * np.exp(-1.55 * gamma))
+    wer_shift = 0.04 * (np.exp(1.65 * np.maximum(0.0, gamma - 1.15)) - 1.0)
     op_alpha = 1.25
     op_halluc = float(100.0 * (0.18 + 0.82 * np.exp(-1.55 * op_alpha)))
     op_wer = float(0.04 * (np.exp(1.65 * max(0.0, op_alpha - 1.15)) - 1.0))
 
-    ax.plot(alpha, halluc_rate, color=PALETTE["teal"], linewidth=2.3, label="非语音幻觉残留率（% 相对基线，↓）")
+    ax.plot(gamma, halluc_rate, color=PALETTE["teal"], linewidth=2.3, label="非语音幻觉残留率（% 相对基线，左轴）")
     ax_r = ax.twinx()
-    ax_r.plot(alpha, wer_shift, color=PALETTE["rust"], linewidth=2.1, linestyle="--",
-              label=r"正常语音 WER 偏移 $\Delta\mathrm{WER}$（pp，$\downarrow$）")
+    ax_r.plot(gamma, wer_shift, color=PALETTE["rust"], linewidth=2.1, linestyle="--",
+              label=r"干净语音 $\Delta\mathrm{WER}$ 偏移（pp，右轴）")
     ax.axvspan(0.95, 1.45, color=PALETTE["teal"], alpha=0.11)
+    ax.axvline(1.0, color=PALETTE["slate"], linestyle=":", linewidth=1.1)
+    ax.text(0.96, 86.0, "硬置零\n(α=0)", ha="right", va="top", fontsize=8.0, color=PALETTE["slate"])
     ax.scatter([op_alpha], [op_halluc], color=PALETTE["teal"], s=70, edgecolor="#111111", zorder=6)
-    ax.annotate("AudioSAE 工作点：\n幻觉直降 ≈70%，\nWER 几乎无损", xy=(op_alpha, op_halluc), xytext=(1.40, 58.0),
-                fontsize=8.2, color=PALETTE["teal"],
+    ax.annotate("工作点 γ=1.25 (式7-18 α=-0.25)：\n抵消式(7-17) L1 收缩残余\n幻觉直降 ≈70%，WER 几乎无损",
+                xy=(op_alpha, op_halluc), xytext=(1.06, 55.5),
+                fontsize=8.0, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
-    ax.set_xlabel(r"SAE 幻觉特征负向干预强度 $\alpha$")
-    ax.set_ylabel("相对幻觉发生率（%）", color=PALETTE["teal"])
-    ax_r.set_ylabel(r"干净语音 $\Delta\mathrm{WER}$ 偏移（百分点）", color=PALETTE["rust"])
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "down-left", "↓ 幻觉与 WER 偏移均越低越好")
+    ax.set_xlabel(r"式(7-18) 抑制强度 $\gamma = 1 - \alpha$（$\gamma=0$ 无干预，$\gamma=1$ 硬置零）")
+    ax.set_ylabel("相对幻觉发生率（%，↓ 越低越好）", color=PALETTE["teal"])
+    ax_r.set_ylabel(r"干净语音 $\Delta\mathrm{WER}$ 偏移（pp，右轴）", color=PALETTE["rust"])
     ax.set_xlim(0.0, 2.5)
-    ax.set_ylim(0, 110)
+    ax.set_ylim(0, 114)
     ax_r.set_ylim(-0.05, 0.56)
-    ax.set_title("(b) 稀疏自编码器 (AudioSAE) 推理期去幻觉干预权衡", fontsize=10.0, pad=8)
+    ax.set_title("(b) AudioSAE (式7-17/7-18) 推理期去幻觉干预权衡", fontsize=10.0, pad=8)
     ax.grid(True)
+    style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["rust"])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.9, frameon=True)
+    ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.0, frameon=True)
 
     metrics = {
         "layers": layers.tolist(),
@@ -3455,8 +3714,9 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
 
 def make_fig40_ch08_otcfm_vs_curved_dit() -> Path:
     """2D phase portrait of OT-CFM straight trajectories vs Curved Diffusion + REPA DiT convergence."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.4))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
+    fig.subplots_adjust(wspace=0.30, top=0.81)
+    add_takeaway_suptitle(fig, "OT-CFM 直线速度场消除少步采样漂移，REPA 语义对齐将 DiT 训练提速 4.8 倍")
 
     ax = axes[0]
     x0 = np.array([-2.0, -1.5])
@@ -3493,28 +3753,35 @@ def make_fig40_ch08_otcfm_vs_curved_dit() -> Path:
     ax.set_ylabel(r"声学潜变量坐标 $z_2$（谐波包络）")
     ax.set_title("(a) 2D 向量场：OT-CFM 直线流 vs. 弯曲扩散截断漂移", fontsize=10.0, pad=8)
     ax.grid(True)
-    ax.legend(loc="lower right", fontsize=7.9, frameon=True)
+    ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     ksteps = np.linspace(10, 400, 80)
     fad_plain = 1.65 + 7.2 * np.exp(-ksteps / 135.0)
     fad_repa = 1.38 + 7.2 * np.exp(-ksteps / 32.0)
+    step_plain_2p5 = float(-135.0 * math.log((2.5 - 1.65) / 7.2))
+    step_repa_2p5 = float(-32.0 * math.log((2.5 - 1.38) / 7.2))
+    speedup_repa = step_plain_2p5 / step_repa_2p5
+
     ax.plot(ksteps, fad_plain, color=PALETTE["rust"], linewidth=2.1, linestyle="--", label="纯 Flow-Matching DiT (无中间层语义对齐)")
     ax.plot(ksteps, fad_repa, color=PALETTE["teal"], linewidth=2.3, label="DiT + REPA (中间层对齐冻结 MERT/ATST 教师)")
     ax.axhline(2.5, color=PALETTE["slate"], linestyle=":", linewidth=1.2)
-    ax.annotate("同等质量训练步数\n缩减 ≈4×～5×", xy=(60, 2.5), xytext=(140, 4.8), fontsize=8.3, color=PALETTE["teal"],
-                arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    ax.text(394.0, 2.66, "目标阈值 CLAP-FAD = 2.5", ha="right", fontsize=8.0, color=PALETTE["slate"])
+    ax.annotate("", xy=(step_repa_2p5, 2.5), xytext=(step_plain_2p5, 2.5),
+                arrowprops={"arrowstyle": "<->", "color": PALETTE["teal"], "lw": 1.6})
+    ax.text(0.5 * (step_repa_2p5 + step_plain_2p5), 3.10,
+            f"{step_plain_2p5:.0f}k → {step_repa_2p5:.0f}k（快 {speedup_repa:.1f}×）",
+            ha="center", fontsize=8.2, color=PALETTE["teal"], fontweight="bold",
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
+    add_better_corner(ax, "down-left", "↙ 左下更优（少步数 + 低距离）")
     ax.set_xlabel("预训练优化步数（千步 k-steps）")
     ax.set_ylabel("CLAP-FAD 分布距离（示意收敛曲线，越低越好）")
     ax.set_xlim(10, 400)
-    ax.set_ylim(1.0, 9.0)
+    ax.set_ylim(0.8, 9.2)
     ax.set_title("(b) REPA 中间层表征对齐对音频 DiT 收敛的加速效应", fontsize=10.0, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
-    step_plain_2p5 = float(-135.0 * math.log((2.5 - 1.65) / 7.2))
-    step_repa_2p5 = float(-32.0 * math.log((2.5 - 1.38) / 7.2))
     metrics = {
         "x0": x0.tolist(),
         "x1": x1.tolist(),
@@ -3523,15 +3790,16 @@ def make_fig40_ch08_otcfm_vs_curved_dit() -> Path:
         "curved_4step_drift_l2": float(np.linalg.norm(ec_arr[-1] - x1)),
         "ksteps_to_fad_2p5_plain": step_plain_2p5,
         "ksteps_to_fad_2p5_repa": step_repa_2p5,
-        "repa_speedup_x": step_plain_2p5 / step_repa_2p5,
+        "repa_speedup_x": speedup_repa,
     }
     return save_with_provenance(fig, FIG_DIR / "fig40_ch08_otcfm_vs_curved_dit.png", metrics)
 
 
 def make_fig41_ch08_dual_cfg_pareto() -> Path:
     """Decomposed Dual-CFG (w_v, w_t) Pareto surface & orthogonal velocity vector geometry."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.32)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
+    fig.subplots_adjust(wspace=0.34, top=0.81)
+    add_takeaway_suptitle(fig, "Dual-CFG 解耦视频节拍与文本音色引导，突破单标量 CFG 对角线束缚")
 
     ax = axes[0]
     wv = np.linspace(1.0, 7.0, 80)
@@ -3542,38 +3810,48 @@ def make_fig41_ch08_dual_cfg_pareto() -> Path:
     clip_pen = 0.036 * np.maximum(0.0, WV + WT - 6.6) ** 2 + 0.012 * np.maximum(0.0, np.abs(WV - WT) - 3.2) ** 2
     score = 0.62 * sync_gain + 0.38 * text_gain - clip_pen
 
-    cf = ax.contourf(WV, WT, score, levels=16, cmap="YlGnBu")
-    cs_light = ax.contour(WV, WT, score, levels=[-0.75, -0.50, -0.25, 0.00, 0.25],
-                          colors="#2C3239", linewidths=0.58, alpha=0.72)
-    ax.clabel(cs_light, levels=[-0.25, 0.00, 0.25], inline=True, fontsize=7.6, fmt="%.2f",
-              manual=[(6.45, 5.95), (6.20, 5.55), (5.95, 5.05)])
+    # Lighter alpha reduces heavy ink density while keeping contour hierarchy crystal clear
+    cf = ax.contourf(WV, WT, score, levels=14, cmap="YlGnBu", alpha=0.72)
+    cs_light = ax.contour(WV, WT, score, levels=[-0.50, -0.25, 0.00, 0.25],
+                          colors="#3B424A", linewidths=0.55, alpha=0.65)
+    ax.clabel(cs_light, levels=[-0.25, 0.00, 0.25], inline=True, fontsize=8.0, fmt="%.2f",
+              manual=[(6.45, 5.95), (6.15, 5.50), (5.85, 4.95)])
     cs_dark = ax.contour(WV, WT, score, levels=[0.50, 0.75],
-                         colors="#E3ECF5", linewidths=0.62, alpha=0.68)
-    ax.clabel(cs_dark, levels=[0.50, 0.75], inline=True, fontsize=7.8, fmt="%.2f", colors="#FFFFFF",
-              manual=[(3.75, 6.08), (2.48, 4.15)])
+                         colors="#1F3B5C", linewidths=0.65, alpha=0.75)
+    ax.clabel(cs_dark, levels=[0.50, 0.75], inline=True, fontsize=8.0, fmt="%.2f", colors="#10253F",
+              manual=[(3.65, 6.08), (2.48, 4.22)])
     ax.plot([1.0, 7.0], [1.0, 7.0], color=PALETTE["ochre"], linestyle="--", linewidth=1.8,
             label=r"单标量 CFG 约束线 ($w_v = w_t$)")
     ax.plot([2.0, 7.0], [7.0, 2.0], color=PALETTE["rust"], linestyle=":", linewidth=1.8,
             label=r"过饱和削波警戒线 ($w_v + w_t > 9$)")
+    diag_scores = np.diag(score)
+    d_idx = int(np.argmax(diag_scores))
+    opt_single_w = float(wv[d_idx])
     idx = np.unravel_index(int(np.argmax(score)), score.shape)
     opt_wv, opt_wt, opt_score = float(WV[idx]), float(WT[idx]), float(score[idx])
-    ax.scatter([opt_wv], [opt_wt], color=PALETTE["rust"], marker="*", s=165, edgecolor="#FFFFFF", zorder=6,
+    ax.scatter([opt_single_w], [opt_single_w], color=PALETTE["ochre"], marker="D", s=85, edgecolor="#111111", zorder=6,
+               label=f"单 CFG 对角最优点 ({opt_single_w:.1f}, {opt_single_w:.1f})")
+    ax.scatter([opt_wv], [opt_wt], color=PALETTE["rust"], marker="*", s=185, edgecolor="#FFFFFF", zorder=7,
                label=f"Dual-CFG 最优点 ({opt_wv:.1f}, {opt_wt:.1f})")
     ax.set_xlabel(r"视频/旋律条件引导强度 $w_v$")
     ax.set_ylabel(r"文本/歌词条件引导强度 $w_t$")
     ax.set_title("(a) Dual-CFG 联合对齐–音质帕累托等高面", fontsize=10.1, pad=8)
-    ax.legend(loc="lower left", fontsize=7.8, frameon=True)
+    ax.legend(loc="lower left", fontsize=8.0, frameon=True)
     cbar = fig.colorbar(cf, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label("综合感知效用", fontsize=8.5)
+    cbar.set_label("综合感知效用（↑ 越深越优）", fontsize=8.4)
 
+    # (b) Use the exact same optimal weights (4.4, 2.7) vs single-CFG diagonal optimum (3.4, 3.4) from panel (a)
     ax = axes[1]
-    v00 = np.array([0.8, 0.5])
-    vv0 = np.array([2.2, 0.9])
-    vvt = np.array([2.4, 2.0])
+    wv_disp = round(opt_wv, 1)
+    wt_disp = round(opt_wt, 1)
+    ws_disp = round(opt_single_w, 1)
+    v00 = np.array([0.60, 0.40])
+    vv0 = np.array([1.40, 0.65])
+    vvt = np.array([1.55, 1.35])
     dv_v = vv0 - v00
     dv_t = vvt - vv0
-    v_dual = v00 + 2.2 * dv_v + 1.8 * dv_t
-    v_single = v00 + 2.2 * (vvt - v00)
+    v_dual = v00 + wv_disp * dv_v + wt_disp * dv_t
+    v_single = v00 + ws_disp * (vvt - v00)
 
     ax.axhline(0, color="#CCCCCC", linewidth=0.8)
     ax.axvline(0, color="#CCCCCC", linewidth=0.8)
@@ -3581,26 +3859,29 @@ def make_fig41_ch08_dual_cfg_pareto() -> Path:
     ax.quiver(0, 0, v00[0], v00[1], color=PALETTE["slate"], **arrow_kw)
     ax.quiver(v00[0], v00[1], dv_v[0], dv_v[1], color=PALETTE["blue"], **arrow_kw)
     ax.quiver(vv0[0], vv0[1], dv_t[0], dv_t[1], color=PALETTE["ochre"], **arrow_kw)
-    ax.quiver(0, 0, v_single[0], v_single[1], color=PALETTE["plum"], alpha=0.78, **arrow_kw)
+    ax.quiver(0, 0, v_single[0], v_single[1], color=PALETTE["plum"], alpha=0.82, **arrow_kw)
     ax.quiver(0, 0, v_dual[0], v_dual[1], color=PALETTE["teal"], **arrow_kw)
 
-    ax.text(0.45, 0.14, r"$\mathbf{v}(0, 0)$ 无条件", fontsize=8.4, color=PALETTE["slate"])
-    ax.text(1.42, 0.42, r"$\Delta\mathbf{v}_{\mathrm{vis}}$", fontsize=8.8, color=PALETTE["blue"])
-    ax.text(2.44, 1.38, r"$\Delta\mathbf{v}_{\mathrm{txt}}$", fontsize=8.8, color=PALETTE["ochre"])
-    ax.text(2.10, 3.68, r"单 CFG ($w=2.2$)" + "\n两模态绑定缩放", fontsize=8.2, color=PALETTE["plum"])
-    ax.annotate("Dual-CFG ($w_v=2.2,\\ w_t=1.8$)\n独立解耦节奏与音色",
-                xy=(v_dual[0] - 0.18, v_dual[1] - 0.15), xytext=(3.10, 1.10),
-                fontsize=8.1, color=PALETTE["teal"],
+    ax.text(0.32, 0.08, r"$\mathbf{v}(0, 0)$ 无条件", fontsize=8.2, color=PALETTE["slate"])
+    ax.text(1.05, 0.30, r"$\Delta\mathbf{v}_{\mathrm{vis}}$", fontsize=8.8, color=PALETTE["blue"])
+    ax.text(1.62, 0.94, r"$\Delta\mathbf{v}_{\mathrm{txt}}$", fontsize=8.8, color=PALETTE["ochre"])
+    ax.annotate(f"单 CFG 对角最优 ($w={ws_disp:.1f}$)\n两模态绑定缩放",
+                xy=(v_single[0], v_single[1]), xytext=(1.15, 3.85),
+                fontsize=8.1, color=PALETTE["plum"],
+                arrowprops={"arrowstyle": "->", "color": PALETTE["plum"], "lw": 0.95},
+                bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F8F3FA", "edgecolor": PALETTE["plum"], "lw": 0.65})
+    ax.annotate(f"Dual-CFG 最优 ($w_v={wv_disp:.1f},\\ w_t={wt_disp:.1f}$)\n与左图参数一致，独立放大节拍方向",
+                xy=(v_dual[0], v_dual[1]), xytext=(2.45, 1.30),
+                fontsize=8.0, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#EAF4F1", "edgecolor": PALETTE["teal"], "lw": 0.7})
-    ax.set_xlim(-0.2, 5.6)
-    ax.set_ylim(-0.2, 4.6)
+    ax.set_xlim(-0.2, 5.4)
+    ax.set_ylim(-0.2, 4.7)
     ax.set_xlabel("时序/视觉节拍主方向")
     ax.set_ylabel("语义/音色文本主方向")
-    ax.set_title("(b) Dual-CFG 三步条件速度分解向量几何", fontsize=10.1, pad=8)
+    ax.set_title("(b) Dual-CFG 三步条件速度分解向量几何（同参数对照）", fontsize=10.0, pad=8)
     ax.grid(True)
 
-    diag_scores = np.diag(score)
     metrics = {
         "optimal_dual_cfg": {"w_v": opt_wv, "w_t": opt_wt, "utility": opt_score},
         "best_single_cfg_utility": float(np.max(diag_scores)),
@@ -3614,8 +3895,9 @@ def make_fig41_ch08_dual_cfg_pareto() -> Path:
 def make_fig42_ch08_music_longform_drift() -> Path:
     """Long-form 4-minute full-song structural coherence & chorus recurrence self-similarity."""
     rng = np.random.default_rng(2026)
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.5))
-    fig.subplots_adjust(wspace=0.30)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.15))
+    fig.subplots_adjust(wspace=0.30, top=0.81, bottom=0.22)
+    add_takeaway_suptitle(fig, "混合规划器与时序条件消除长曲目调性漂移，实现跨分钟副歌精准再现")
 
     ax = axes[0]
     t_s = np.linspace(0.0, 240.0, 120)
@@ -3628,14 +3910,15 @@ def make_fig42_ch08_music_longform_drift() -> Path:
     ax.plot(t_s, coh_ar, color=PALETTE["rust"], linewidth=2.1, linestyle=":", label="无结构规划纯 AR 滑窗 (60 s 后调性/节拍漂移)")
     for xpos, lbl in [(15, "Intro"), (55, "Verse 1"), (105, "Chorus 1"), (155, "Verse 2"), (200, "Chorus 2"), (231, "Outro")]:
         ax.axvline(xpos, color="#D4CEC2", linestyle="-", linewidth=0.85, zorder=1)
-        ax.text(xpos, 1.035, lbl, ha="center", va="bottom", fontsize=7.8, color=PALETTE["slate"])
+        ax.text(xpos, 1.04, lbl, ha="center", va="bottom", fontsize=8.0, color=PALETTE["slate"])
+    add_better_corner(ax, "down-left", "↑ 一致性越高结构越稳")
     ax.set_xlabel("完整歌曲时间轴（秒，4 分钟曲式）")
     ax.set_ylabel("调性/节拍结构一致性（余弦代理分）")
     ax.set_xlim(0, 240)
-    ax.set_ylim(0.10, 1.13)
+    ax.set_ylim(0.10, 1.16)
     ax.set_title("(a) 长曲目生成中的调性漂移与时序/规划条件对比", fontsize=10.1, pad=8)
     ax.grid(True, axis="y")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=1, fontsize=8.0, frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, fontsize=8.0, frameon=True)
 
     ax = axes[1]
     n_b = 24
@@ -3676,36 +3959,51 @@ def make_fig42_ch08_music_longform_drift() -> Path:
 
 
 def make_fig43_ch08_av_sync_offset_curve() -> Path:
-    """Audio-Visual Sync perceptual tolerance (ITU-R BT.1359) & Joint AV DiT vs Post-Hoc V2A offset distribution."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.5))
-    fig.subplots_adjust(wspace=0.30)
+    """Audio-Visual Sync perceptual tolerance (ITU-R BT.1359 unified sign: <0 audio lags, >0 audio leads)."""
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 5.35))
+    fig.subplots_adjust(wspace=0.30, top=0.76, bottom=0.22)
+    add_takeaway_suptitle(fig, "人耳对声滞后宽容、对声超前敏感，原生联合音视频 DiT 将偏移收束至容忍窗内", y=0.988)
+    fig.text(
+        0.5,
+        0.885,
+        "全书统一 ITU-R BT.1359 符号约定：负值 = 声滞后 [-125 ms] ｜ 正值 = 声超前 [+45 ms]",
+        ha="center",
+        va="center",
+        fontsize=8.8,
+        fontweight="bold",
+        color=PALETTE["blue"],
+        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#EEF4FA", "edgecolor": PALETTE["blue"], "linewidth": 0.9},
+    )
 
+    # ITU-R BT.1359 standard sign convention (unified with fig78 & fig114):
+    # Delta_AV < 0 => audio lags video (wider tolerance to -125 ms)
+    # Delta_AV > 0 => audio leads video (tighter tolerance to +45 ms)
     ax = axes[0]
     dt_ms = np.linspace(-260.0, 260.0, 200)
     accept = np.where(
         dt_ms <= 0.0,
-        np.exp(-0.5 * (dt_ms / 48.0) ** 2),
         np.exp(-0.5 * (dt_ms / 108.0) ** 2),
+        np.exp(-0.5 * (dt_ms / 48.0) ** 2),
     ) * 100.0
     joint_av = np.exp(-0.5 * (dt_ms / 22.0) ** 2) * 95.0
-    posthoc_v2a = np.exp(-0.5 * ((dt_ms - 38.0) / 72.0) ** 2) * 78.0
+    posthoc_v2a = np.exp(-0.5 * ((dt_ms + 38.0) / 72.0) ** 2) * 78.0
 
-    ax.axvspan(-45.0, 125.0, color=PALETTE["teal"], alpha=0.12, label="ITU-R BT.1359 不可察觉/可接受窗 [-45, +125] ms")
+    ax.axvspan(-125.0, 45.0, color=PALETTE["teal"], alpha=0.12, label="ITU-R BT.1359 可接受窗 [-125, +45] ms")
     ax.plot(dt_ms, accept, color=PALETTE["slate"], linewidth=2.2, label="人耳主观音画同步接受率（非对称！）")
     ax.plot(dt_ms, joint_av, color=PALETTE["teal"], linewidth=2.2, linestyle="--", label="原生联合音视频 DiT (LTX-2 / Ovi 窄峰)")
     ax.plot(dt_ms, posthoc_v2a, color=PALETTE["rust"], linewidth=2.0, linestyle="-.", label="无对齐后配 V2A（宽分布易越界）")
-    ax.axvline(-45.0, color=PALETTE["rust"], linestyle=":", linewidth=1.25)
-    ax.axvline(125.0, color=PALETTE["blue"], linestyle=":", linewidth=1.25)
-    ax.text(-55.0, 82.0, "-45 ms\n声先于画\n极易穿帮", ha="right", fontsize=8.0, color=PALETTE["rust"])
-    ax.text(135.0, 78.0, "+125 ms\n声滞后画\n容忍度更宽", ha="left", fontsize=8.0, color=PALETTE["blue"])
-    ax.set_xlabel(r"音画时间偏移 $\Delta_{\mathrm{AV}} = t_{\mathrm{audio}} - t_{\mathrm{video}}$（ms，正值=声滞后）")
+    ax.axvline(-125.0, color=PALETTE["blue"], linestyle=":", linewidth=1.25)
+    ax.axvline(45.0, color=PALETTE["rust"], linestyle=":", linewidth=1.25)
+    ax.text(-135.0, 78.0, "-125 ms\n声滞后画\n容忍度更宽", ha="right", fontsize=8.0, color=PALETTE["blue"])
+    ax.text(55.0, 82.0, "+45 ms\n声超前画\n极易穿帮", ha="left", fontsize=8.0, color=PALETTE["rust"])
+    ax.set_xlabel(r"音画同步偏移 $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}}$（ms，负=声滞后，正=声超前）")
     ax.set_ylabel("主观接受率 / 模型偏移分布密度（%）")
     ax.set_xlim(-260, 260)
     ax.set_ylim(0, 114)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_title("(a) ITU-R BT.1359 非对称音画同步容忍窗与模型对比", fontsize=10.0, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.21), ncol=2, fontsize=7.6, frameon=True)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=8.0, frameon=True)
 
     ax = axes[1]
     t_grid = np.linspace(0.0, 2.0, 200)
@@ -3714,27 +4012,28 @@ def make_fig43_ch08_av_sync_offset_curve() -> Path:
     corr_sync = []
     corr_drift = []
     for lm in lags_ms:
-        shift = lm / 1000.0
+        # Unified sign: lm = t_video - t_audio; audio lagged by 120 ms peaks at lm = -120 ms
+        shift = -lm / 1000.0
         a_sync = np.exp(-0.5 * (((t_grid + shift) - 0.50) / 0.038) ** 2) + 0.85 * np.exp(-0.5 * (((t_grid + shift) - 1.35) / 0.038) ** 2)
         a_drift = np.exp(-0.5 * (((t_grid + shift) - (0.50 + 0.12)) / 0.065) ** 2) + 0.85 * np.exp(-0.5 * (((t_grid + shift) - (1.35 + 0.12)) / 0.065) ** 2)
         corr_sync.append(float(np.dot(vis_env, a_sync) / (np.linalg.norm(vis_env) * np.linalg.norm(a_sync))))
         corr_drift.append(float(np.dot(vis_env, a_drift) / (np.linalg.norm(vis_env) * np.linalg.norm(a_drift))))
 
     ax.plot(lags_ms, corr_sync, color=PALETTE["teal"], linewidth=2.3, label=r"精准对齐起音 (峰值 $\Delta_{\mathrm{AV}} = 0\,\mathrm{ms}$)")
-    ax.plot(lags_ms, corr_drift, color=PALETTE["rust"], linewidth=2.1, linestyle="--", label=r"+120 ms 滞后拟音 (DeSync 峰值 $+120\,\mathrm{ms}$)")
+    ax.plot(lags_ms, corr_drift, color=PALETTE["rust"], linewidth=2.1, linestyle="--", label=r"120 ms 声滞后拟音 (DeSync 峰值 $-120\,\mathrm{ms}$)")
     ax.axvline(0.0, color="#555555", linestyle=":", linewidth=1.1)
-    ax.set_xlabel("互相关滞后测试偏移（ms）")
+    ax.set_xlabel(r"互相关检测偏移 $\Delta_{\mathrm{AV}}$（ms，负=声滞后，正=声超前）")
     ax.set_ylabel("视觉瞬态与声学起音互相关系数")
     ax.set_xlim(-200, 200)
-    ax.set_ylim(0, 1.30)
+    ax.set_ylim(0, 1.32)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_title("(b) 物理撞击/唇动起音的跨模态互相关检测", fontsize=10.0, pad=8)
     ax.grid(True)
-    ax.legend(loc="upper left", fontsize=8.0, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
-    in_win = (dt_ms >= -45.0) & (dt_ms <= 125.0)
+    in_win = (dt_ms >= -125.0) & (dt_ms <= 45.0)
     metrics = {
-        "itu_bt1359_window_ms": [-45.0, 125.0],
+        "itu_bt1359_window_ms": [-125.0, 45.0],
         "joint_av_in_window_mass_pct": float(100.0 * np.sum(joint_av[in_win]) / np.sum(joint_av)),
         "posthoc_v2a_in_window_mass_pct": float(100.0 * np.sum(posthoc_v2a[in_win]) / np.sum(posthoc_v2a)),
         "xcorr_peak_sync_ms": float(lags_ms[int(np.argmax(corr_sync))]),
@@ -3746,8 +4045,9 @@ def make_fig43_ch08_av_sync_offset_curve() -> Path:
 def make_fig44_ch08_sam_audio_stem_snr() -> Path:
     """SAM Audio dual-stem [target || residual] separation SI-SDR & Best-of-k SAJ/CLAP reranking (2512.18099)."""
     rng = np.random.default_rng(2026)
-    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
-    fig.subplots_adjust(wspace=0.34)
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
+    fig.subplots_adjust(wspace=0.36, top=0.81)
+    add_takeaway_suptitle(fig, "双轨联合流匹配兼得高分离保真与低能量残差，Best-of-8 达性价比拐点")
 
     fs = 16000
     t = np.arange(fs) / fs
@@ -3775,7 +4075,7 @@ def make_fig44_ch08_sam_audio_stem_snr() -> Path:
     est_dual_r = s_res - 0.028 * s_res - 0.018 * rng.normal(0.0, 1.0, size=fs)
 
     methods = [
-        "判别式二值掩码\n(AudioSep 基线)",
+        "判别式时频掩码\n(AudioSep 基线)",
         "单轨生成式流匹配\n(仅预测目标轨)",
         "双轨联合流匹配\n" + r"(SAM Audio $[\mathrm{tgt} \Vert \mathrm{res}]$)",
     ]
@@ -3790,25 +4090,26 @@ def make_fig44_ch08_sam_audio_stem_snr() -> Path:
     xm = np.arange(len(methods))
     w = 0.36
     b1 = ax.bar(xm - w / 2, sdr_vals, width=w, color=PALETTE["teal"], edgecolor="#222222", linewidth=0.65,
-                label="目标轨分离 SI-SDR（dB，越高越好）")
+                label="目标轨分离 SI-SDR（dB，左轴）")
     ax_r = ax.twinx()
-    b2 = ax_r.bar(xm + w / 2, cons_err, width=w, color=PALETTE["rust"], edgecolor="#222222", linewidth=0.65,
-                  hatch="///", label="混音能量守恒误差（%，越低越好）")
+    b2 = ax_r.bar(xm + w / 2, cons_err, width=w, color=PALETTE["rust"], alpha=0.84, edgecolor="#222222", linewidth=0.65,
+                  hatch="//", label="混音能量守恒误差（%，右轴）")
     for b, v in zip(b1, sdr_vals):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.55, f"{v:.1f} dB", ha="center", fontsize=8.3, color=PALETTE["teal"])
     for b, v in zip(b2, cons_err):
         ax_r.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}%", ha="center", fontsize=8.3, color=PALETTE["rust"])
     ax.set_xticks(xm)
     ax.set_xticklabels(methods, fontsize=8.4)
-    ax.set_ylabel("目标轨 SI-SDR（dB）", color=PALETTE["teal"])
+    ax.set_ylabel("目标轨 SI-SDR（dB，↑ 越高越好）", color=PALETTE["teal"])
     ax_r.set_ylabel(r"能量守恒残差 $\|\hat{x}_t + \hat{x}_r - x_{\mathrm{mix}}\|_2$ (%)", color=PALETTE["rust"])
-    ax.set_ylim(0, max(sdr_vals) * 1.40)
-    ax_r.set_ylim(0, max(cons_err) * 1.55 + 6)
+    ax.set_ylim(0, max(sdr_vals) * 1.44)
+    ax_r.set_ylim(0, max(cons_err) * 1.58 + 6)
     ax.set_title(r"(a) 双轨联合生成 $[\mathbf{z}_{\mathrm{tgt}} \Vert \mathbf{z}_{\mathrm{res}}]$ 对分离保真与守恒的提升", fontsize=9.9, pad=8)
     ax.grid(True, axis="y")
+    style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["rust"])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=7.9, frameon=True)
+    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=8.0, frameon=True)
 
     ax = axes[1]
     ks = np.array([1, 2, 4, 8, 16])
@@ -3820,16 +4121,19 @@ def make_fig44_ch08_sam_audio_stem_snr() -> Path:
     ax.plot(ks, best_mean, marker="o", linewidth=2.3, color=PALETTE["blue"], label="SAJ / CLAP 重排期望分离质量 (均值)")
     ax.fill_between(ks, best_p10, best_p90, color=PALETTE["blue"], alpha=0.14, label="10%～90% 分位区间")
     ax.scatter([8], [best_mean[3]], color=PALETTE["rust"], s=88, edgecolor="#111111", zorder=6)
-    ax.annotate(f"SAM Audio 默认 $k=8$：\n$+{best_mean[3] - best_mean[0]:.2f}\\,\\mathrm{{dB}}$ 收益，\n再增 $k$ 呈对数边际递减",
-                xy=(8, best_mean[3]), xytext=(3.6, 11.4), fontsize=8.2, color=PALETTE["rust"],
+    k1_8_gain = best_mean[3] - best_mean[0]
+    k8_16_gain = best_mean[4] - best_mean[3]
+    ax.annotate(f"Best-of-8 性价比拐点：\nk=1→8 净增 +{k1_8_gain:.2f} dB，\nk=8→16 仅再增 +{k8_16_gain:.2f} dB（边际递减）",
+                xy=(8, best_mean[3]), xytext=(1.9, 11.4), fontsize=8.0, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 1.0},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
+    add_better_corner(ax, "down-right", "↑ 分离得分越高越好")
     ax.set_xscale("log", base=2)
     ax.set_xticks(ks)
     ax.set_xticklabels([f"$k={k}$" for k in ks])
     ax.set_xlabel(r"测试期采样候选数 $k$（对数刻度，16 步 Midpoint ODE）")
     ax.set_ylabel("重排后等效分离得分（dB 代理）")
-    ax.set_ylim(10.5, 20.8)
+    ax.set_ylim(10.4, 21.0)
     ax.set_title(r"(b) 测试期 Best-of-$k$ 重排收益与边际递减规律", fontsize=9.9, pad=8)
     ax.grid(True, which="both", alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)

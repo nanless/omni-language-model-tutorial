@@ -2,14 +2,24 @@
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch09.chapter09_experiments
+    .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list
+    .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-01 --trace
+    .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --lang en
+    .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --json
 """
 from __future__ import annotations
 
-import json
-import math
-import time
+from collections.abc import Sequence
+import sys
+from typing import Any
+
 import numpy as np
 
+from codes.chapters.ch00.cli_runner import (
+    ChapterCLI,
+    ExerciseSpec,
+    format_trace_step,
+)
 from codes.chapters.ch09.core.duplex_state_machine import (
     DuplexFSMConfig,
     anticipatory_planning_margin,
@@ -29,7 +39,6 @@ from codes.chapters.ch09.core.duplex_state_machine import (
     voicechat_parallel_tool_timeline,
 )
 from codes.chapters.ch09.core.vad_eot_hangover import (
-    adaptive_eot_timeout_ms,
     classify_overlap_event,
     compute_bargein_rollback,
     evaluate_vad_vs_eot_roc,
@@ -40,14 +49,25 @@ from codes.chapters.ch09.core.vad_eot_hangover import (
 )
 
 
-def run_all_experiments() -> dict[str, dict]:
-    """Run E09-01..E09-18 deterministically on CPU (<= 0.5 s) and return verified summaries."""
-    out: dict[str, dict] = {}
+# ---------------------------------------------------------------------------
+# Individual exercise runners (E09-01 .. E09-18)
+# ---------------------------------------------------------------------------
 
-    # E09-01: Human cross-linguistic TRP gap (~200 ms) & Levinson (2016) cognitive paradox
+
+def _run_e09_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-01 [T1]: Human cross-linguistic TRP gap (~200 ms) & Levinson cognitive paradox."""
     trp_stats = simulate_human_trp_gap_stats(n_turns=2000, seed=901)
     margin = anticipatory_planning_margin(planning_ms=600.0, modal_trp_gap_ms=200.0)
-    out["E09-01"] = {
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Simulated 2,000 human TRP gaps", f"mode={trp_stats['mode_ms']} ms, median={trp_stats['median_ms']} ms, overlap={trp_stats['overlap_frac']*100:.1f}%, [0,400ms]={trp_stats['within_0_400ms_frac']*100:.1f}%"))
+            print(format_trace_step(2, "Levinson Eq. (9-2) anticipatory lead", f"T_plan(600) - Delta_TRP(200) = {margin['required_anticipatory_lead_ms']:.1f} ms ({margin['overlap_planning_ratio']*100:.1f}% overlap planning)"))
+        else:
+            print(format_trace_step(1, "2,000 轮人类 TRP 切换间隔分布", f"众数={trp_stats['mode_ms']} ms, 中位={trp_stats['median_ms']} ms, 重叠占比={trp_stats['overlap_frac']*100:.1f}%, [0,400ms]={trp_stats['within_0_400ms_frac']*100:.1f}%"))
+            print(format_trace_step(2, "Levinson 式(9-2) 必须提前构思时长", f"T_plan(600) - Delta_TRP(200) = {margin['required_anticipatory_lead_ms']:.1f} ms（需提前 {margin['overlap_planning_ratio']*100:.1f}% 重叠规划）"))
+
+    return {
         "mode_ms": trp_stats["mode_ms"],
         "median_ms": trp_stats["median_ms"],
         "overlap_frac": trp_stats["overlap_frac"],
@@ -56,9 +76,9 @@ def run_all_experiments() -> dict[str, dict]:
         "overlap_planning_ratio": round(margin["overlap_planning_ratio"], 4),
     }
 
-    # E09-02: Acoustic VAD dual-threshold Schmitt trigger & hangover latency vs premature cutoff
-    # 50 frames @ 20 ms = 1.0 s: speech [2..12], 80 ms stop-consonant dip [13..16], speech [17..26],
-    # 240 ms hesitation pause [27..38], speech [39..45], final silence [46..55]
+
+def _run_e09_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-02 [T1]: Acoustic VAD Schmitt trigger & hangover latency vs premature cutoff."""
     p_vad = (
         [0.05] * 2
         + [0.90] * 11
@@ -71,7 +91,12 @@ def run_all_experiments() -> dict[str, dict]:
     h0 = vad_hysteresis_hangover(p_vad, hangover_frames=1, hop_ms=20.0)
     h5 = vad_hysteresis_hangover(p_vad, hangover_frames=5, hop_ms=20.0)
     h13 = vad_hysteresis_hangover(p_vad, hangover_frames=13, hop_ms=20.0)
-    out["E09-02"] = {
+
+    if trace:
+        for idx, (lbl, res) in enumerate((("hang=1 (20ms)", h0), ("hang=5 (100ms)", h5), ("hang=13 (260ms)", h13)), start=1):
+            print(format_trace_step(idx, lbl, f"endpoints={res['n_endpoints']} (at {res['endpoint_indices']}), tax={res['hangover_tax_ms']} ms"))
+
+    return {
         "hang_20ms_endpoints": h0["n_endpoints"],
         "hang_100ms_endpoints": h5["n_endpoints"],
         "hang_260ms_endpoints": h13["n_endpoints"],
@@ -80,11 +105,24 @@ def run_all_experiments() -> dict[str, dict]:
         "hang_260ms_tax_ms": h13["hangover_tax_ms"],
     }
 
-    # E09-03: Acoustic silence timer vs Semantic/Prosodic EOT adaptive timeout & ROC AUC
+
+def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-03 [T2]: Acoustic silence timer vs Semantic/Prosodic EOT adaptive timeout & ROC AUC."""
     dec_complete = semantic_eot_decision(silence_ms=320.0, p_sem=0.90, p_pros=0.85)
     dec_hesitate = semantic_eot_decision(silence_ms=420.0, p_sem=0.15, p_pros=0.20)
     roc = evaluate_vad_vs_eot_roc(n_samples=400, seed=903)
-    out["E09-03"] = {
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Complete turn (p_sem=0.90, p_pros=0.85) @ 320 ms", f"tau={dec_complete['adaptive_timeout_ms']} ms -> trigger={dec_complete['trigger_eot']}"))
+            print(format_trace_step(2, "Hesitation pause (p_sem=0.15, p_pros=0.20) @ 420 ms", f"tau={dec_hesitate['adaptive_timeout_ms']} ms -> trigger={dec_hesitate['trigger_eot']} (safely held!)"))
+            print(format_trace_step(3, "400-turn ROC benchmark (VAD vs Semantic EOT)", f"AUC {roc['auc_acoustic_vad']} -> {roc['auc_semantic_eot']} (+{roc['auc_gain']}), false cutoff {roc['vad_400ms_false_cutoff_rate']} -> {roc['eot_false_cutoff_rate']}"))
+        else:
+            print(format_trace_step(1, "完整句尾 (p_sem=0.90, p_pros=0.85) 静音 320 ms", f"自适应门限={dec_complete['adaptive_timeout_ms']} ms -> 触发={dec_complete['trigger_eot']}"))
+            print(format_trace_step(2, "句中犹豫 (p_sem=0.15, p_pros=0.20) 静音 420 ms", f"自适应门限={dec_hesitate['adaptive_timeout_ms']} ms -> 触发={dec_hesitate['trigger_eot']}（成功忍住！）"))
+            print(format_trace_step(3, "400 轮 ROC 基准（纯 VAD 对比语义 EOT）", f"AUC {roc['auc_acoustic_vad']} -> {roc['auc_semantic_eot']} (+{roc['auc_gain']}), 误抢话率 {roc['vad_400ms_false_cutoff_rate']} -> {roc['eot_false_cutoff_rate']}"))
+
+    return {
         "complete_timeout_ms": dec_complete["adaptive_timeout_ms"],
         "complete_trigger_at_320ms": dec_complete["trigger_eot"],
         "hesitate_timeout_ms": dec_hesitate["adaptive_timeout_ms"],
@@ -97,27 +135,26 @@ def run_all_experiments() -> dict[str, dict]:
         "eot_mean_tp_timeout_ms": roc["eot_mean_tp_timeout_ms"],
     }
 
-    # E09-04: Deepgram Flux EagerEndOfTurn speculative LLM pre-computation vs TurnResumed rollback
+
+def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-04 [T1]: Deepgram Flux EagerEndOfTurn speculative LLM pre-computation ledger."""
     spec_78 = speculative_eot_expected_cost(p_hit=0.78, eot_confirm_extra_ms=180.0, llm_ttft_ms=200.0)
     spec_50 = speculative_eot_expected_cost(p_hit=0.50, eot_confirm_extra_ms=180.0, llm_ttft_ms=200.0)
-    out["E09-04"] = {
+
+    if trace:
+        print(format_trace_step(1, "p_hit=0.78 (180 ms eager lead, 200 ms TTFT)", f"saved={spec_78['expected_latency_saved_ms']} ms, wasted_compute={spec_78['wasted_compute_pct']}%"))
+        print(format_trace_step(2, "p_hit=0.50 (lower accuracy)", f"saved={spec_50['expected_latency_saved_ms']} ms, wasted_compute={spec_50['wasted_compute_pct']}%"))
+
+    return {
         "p_hit_0p78_saved_ms": spec_78["expected_latency_saved_ms"],
         "p_hit_0p78_wasted_compute_pct": spec_78["wasted_compute_pct"],
         "p_hit_0p50_saved_ms": spec_50["expected_latency_saved_ms"],
         "p_hit_0p50_wasted_compute_pct": spec_50["wasted_compute_pct"],
     }
 
-    # E09-05: Lu et al. 5-State Full-Duplex FSM vs Naive Binary VAD across 4 canonical events
-    # Frame scenario (80 ms ticks):
-    #   0-1: IDLE
-    #   2-4: User speaking (LISTEN)
-    #   5-8: 320 ms hesitation pause (p_eot=0.20 -> WAIT, naive VAD wrongly takes floor at tick 7!)
-    #   9-10: User finishes sentence (LISTEN)
-    #   11: Complete TRP silence (p_eot=0.88 -> SPEAK, sys_turn_frames=14)
-    #   12-13: System speaks alone (SPEAK)
-    #   14-16: User emits 240 ms gentle backchannel "uh-huh" (p_int=0.18 -> DUAL, naive VAD falsely halts!)
-    #   17-18: Backchannel ends -> System smoothly resumes (SPEAK)
-    #   19-21: User emits strong barge-in "Wait stop!" (p_int=0.85 -> confirm 2 frames -> LISTEN yield!)
+
+def _run_e09_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-05 [T2]: Lu et al. 5-State Full-Duplex FSM vs Naive Binary VAD timeline."""
     scenario = (
         [{"p_usr_vad": 0.05, "p_eot": 0.0, "p_int": 0.0, "event_tag": "idle"}] * 2
         + [{"p_usr_vad": 0.90, "p_eot": 0.10, "p_int": 0.0, "event_tag": "usr_speech"}] * 3
@@ -131,7 +168,15 @@ def run_all_experiments() -> dict[str, dict]:
     )
     fsm_full = run_duplex_fsm_trace(scenario, DuplexFSMConfig(naive_vad_only=False))
     fsm_naive = run_duplex_fsm_trace(scenario, DuplexFSMConfig(naive_vad_only=True))
-    out["E09-05"] = {
+
+    if trace:
+        hdr = "  Tick | Event             | 5-State FSM | Naive VAD" if lang == "en" else "  帧号 | 场景事件          | 五态全双工  | 朴素二态VAD"
+        print(hdr)
+        print("  " + "-" * 58)
+        for idx, (f_r, n_r, ev) in enumerate(zip(fsm_full["trace"], fsm_naive["trace"], scenario)):
+            print(f"   {idx:02d}  | {ev['event_tag']:<17} | {f_r['state']:<11} | {n_r['state']}")
+
+    return {
         "full_visited_states": fsm_full["summary"]["visited_states"],
         "full_premature_takeovers": fsm_full["summary"]["premature_takeovers"],
         "full_backchannel_through": fsm_full["summary"]["backchannel_through"],
@@ -140,7 +185,9 @@ def run_all_experiments() -> dict[str, dict]:
         "naive_false_backchannel_halts": fsm_naive["summary"]["false_backchannel_halts"],
     }
 
-    # E09-06: 4-class overlap discrimination (backchannel vs barge-in vs side-talk vs cough)
+
+def _run_e09_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-06 [T2]: 4-class overlap discrimination (backchannel vs barge-in vs side-talk vs cough)."""
     ev_bc = classify_overlap_event(
         duration_ms=280.0, onset_slope_db_per_100ms=7.0, p_lexical_backchannel=0.92, snr_db=14.0, harmonicity=0.80
     )
@@ -153,23 +200,43 @@ def run_all_experiments() -> dict[str, dict]:
     ev_cough = classify_overlap_event(
         duration_ms=190.0, onset_slope_db_per_100ms=22.0, p_lexical_backchannel=0.00, snr_db=15.0, harmonicity=0.18
     )
-    out["E09-06"] = {
+
+    if trace:
+        for idx, (name, ev) in enumerate((("backchannel", ev_bc), ("barge_in", ev_barge), ("side_talk", ev_side), ("ambient_noise", ev_cough)), start=1):
+            print(format_trace_step(idx, name, f"label={ev['label']}, decision={ev['decision']}, score={ev['bargein_score']}"))
+
+    return {
         "backchannel": ev_bc,
         "barge_in": ev_barge,
         "side_talk": ev_side,
         "ambient_noise": ev_cough,
     }
 
-    # E09-07: Loudspeaker echo self-interruption loop & NLMS AEC rescue (ERLE dB)
+
+def _run_e09_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-07 [T3]: Loudspeaker echo self-interruption loop & NLMS AEC rescue."""
     echo_res = simulate_echo_self_interruption(seed=907)
-    out["E09-07"] = {
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "NLMS AEC echo cancellation (3-tap room RIR)", f"ERLE={echo_res['erle_db']} dB"))
+            print(format_trace_step(2, "False self-interrupt frames [0.35, 1.00] s", f"raw_mic={echo_res['raw_false_self_interrupt_frames']} -> aec_cleaned={echo_res['aec_false_self_interrupt_frames']}"))
+            print(format_trace_step(3, "True user barge-in detection [1.09, 1.42] s", f"aec_detected={echo_res['aec_true_bargein_detected_frames']} frames"))
+        else:
+            print(format_trace_step(1, "NLMS AEC 回声消除（三径房间冲激响应）", f"ERLE={echo_res['erle_db']} dB"))
+            print(format_trace_step(2, "纯回声区间误自打断帧数 [0.35, 1.00] s", f"原始麦={echo_res['raw_false_self_interrupt_frames']} 帧 -> AEC 净化={echo_res['aec_false_self_interrupt_frames']} 帧"))
+            print(format_trace_step(3, "真实用户打断检出帧数 [1.09, 1.42] s", f"AEC 检出={echo_res['aec_true_bargein_detected_frames']} 帧"))
+
+    return {
         "nlms_erle_db": echo_res["erle_db"],
         "raw_false_self_interrupt_frames": echo_res["raw_false_self_interrupt_frames"],
         "aec_false_self_interrupt_frames": echo_res["aec_false_self_interrupt_frames"],
         "aec_true_bargein_detected_frames": echo_res["aec_true_bargein_detected_frames"],
     }
 
-    # E09-08: Faster-than-real-time synthesis phantom-context bug & audio_end_ms rollback
+
+def _run_e09_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-08 [T2]: Faster-than-real-time synthesis phantom-context bug & audio_end_ms rollback."""
     utterance = [
         ("Your", 0.0, 260.0),
         ("flight", 260.0, 620.0),
@@ -191,7 +258,16 @@ def run_all_experiments() -> dict[str, dict]:
         ("nine", 7300.0, 8000.0),
     ]
     rb = compute_bargein_rollback(utterance, bargein_ms=2000.0, flush_delay_ms=80.0, tts_rtf=0.15)
-    out["E09-08"] = {
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "8.0 s utterance synthesized in 1.2 s (RTF=0.15)", f"barge-in @ 2000 ms + 80 ms flush -> audio_end_ms={rb['audio_end_ms']} ms"))
+            print(format_trace_step(2, "Heard prefix retained vs phantom truncated", f"heard={rb['heard_word_count']} words ('{rb['heard_prefix']}'), truncated={rb['phantom_unplayed_word_count']} ({rb['phantom_fraction_prevented']*100:.1f}%)"))
+        else:
+            print(format_trace_step(1, "8.0 s 话语仅 1.2 s 即合成完毕 (RTF=0.15)", f"2000 ms 打断 + 80 ms 冲刷 -> 实播截断点={rb['audio_end_ms']} ms"))
+            print(format_trace_step(2, "实播前缀保留 vs 幻影尾段清除", f"已听={rb['heard_word_count']} 词 ('{rb['heard_prefix']}'), 拦截未播幻影={rb['phantom_unplayed_word_count']} 词 ({rb['phantom_fraction_prevented']*100:.1f}%)"))
+
+    return {
         "total_audio_ms": rb["total_audio_ms"],
         "synth_wall_ms": rb["synth_wall_ms"],
         "audio_end_ms": rb["audio_end_ms"],
@@ -201,21 +277,31 @@ def run_all_experiments() -> dict[str, dict]:
         "heard_prefix": rb["heard_prefix"],
     }
 
-    # E09-09: L0-L3 architectural latency floor ledger (cascaded vs L1 vs L2 lockstep)
-    l0_cascaded_ms = 20.0 + 35.0 + 180.0 + 140.0 + 180.0 + 60.0 + 120.0 + 50.0  # 785 ms
-    l0_spec_ms = 20.0 + 25.0 + 90.0 + 60.0 + 95.0 + 30.0 + 65.0 + 40.0         # 425 ms
-    l1_freeze_ms = 80.0 + 120.0 + 110.0 + 60.0                                 # 370 ms
+
+def _run_e09_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-09 [T1]: L0-L3 architectural latency floor ledger."""
+    l0_cascaded_ms = 20.0 + 35.0 + 180.0 + 140.0 + 180.0 + 60.0 + 120.0 + 50.0
+    l0_spec_ms = 20.0 + 25.0 + 90.0 + 60.0 + 95.0 + 30.0 + 65.0 + 40.0
+    l1_freeze_ms = 80.0 + 120.0 + 110.0 + 60.0
     l2_moshi = moshi_dual_stream_latency(12.5, acoustic_delay_steps=1, compute_overhead_ms=40.0)
-    out["E09-09"] = {
+    speedup = round(l0_cascaded_ms / l2_moshi["practical_latency_ms"], 2)
+
+    if trace:
+        print(format_trace_step(1, "L0 cascaded (typical vs speculative EOT)", f"{l0_cascaded_ms} ms vs {l0_spec_ms} ms"))
+        print(format_trace_step(2, "L1 sidecar (Freeze-Omni) vs L2 lockstep (Moshi)", f"L1={l1_freeze_ms} ms, L2 theory={l2_moshi['theoretical_latency_ms']} ms / practical={l2_moshi['practical_latency_ms']} ms ({speedup}x vs L0)"))
+
+    return {
         "l0_cascaded_typical_ms": l0_cascaded_ms,
         "l0_cascaded_speculative_ms": l0_spec_ms,
         "l1_sidecar_est_ms": l1_freeze_ms,
         "l2_moshi_theoretical_ms": l2_moshi["theoretical_latency_ms"],
         "l2_moshi_practical_ms": l2_moshi["practical_latency_ms"],
-        "l2_vs_l0_typical_speedup_x": round(l0_cascaded_ms / l2_moshi["practical_latency_ms"], 2),
+        "l2_vs_l0_typical_speedup_x": speedup,
     }
 
-    # E09-10: Moshi 12.5 Hz RQ-Transformer acoustic delay Delta_a in {1, 2} & exact factorization
+
+def _run_e09_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-10 [T3]: Moshi 12.5 Hz RQ-Transformer acoustic delay Delta_a & chain-rule check."""
     m_d1 = moshi_dual_stream_latency(12.5, acoustic_delay_steps=1, compute_overhead_ms=40.0)
     m_d2 = moshi_dual_stream_latency(12.5, acoustic_delay_steps=2, compute_overhead_ms=40.0)
     rng10 = np.random.default_rng(910)
@@ -224,7 +310,13 @@ def run_all_experiments() -> dict[str, dict]:
     w_dep = rng10.standard_normal((8, 10, 8)) * 0.4
     e_dep = rng10.standard_normal((8, 12, 8)) * 0.3
     rq = moshi_rq_step_probabilities(h_t, w_txt, w_dep, e_dep, sampled_text=3, sampled_sys_codes=[1, 4, 2, 0, 5, 3, 7, 2])
-    out["E09-10"] = {
+    residual = abs(rq["joint_logprob"] - (rq["text_logprob"] + rq["codebooks_logprob_sum"]))
+
+    if trace:
+        print(format_trace_step(1, "Moshi 12.5 Hz (80 ms/frame) delay floor", f"Delta_a=1->{m_d1['theoretical_latency_ms']} ms, Delta_a=2->{m_d2['theoretical_latency_ms']} ms, {m_d1['total_parallel_streams']} parallel streams @ {m_d1['single_stream_kbps']} kbps"))
+        print(format_trace_step(2, "RQ-Transformer Eq. (9-13) chain rule", f"text_lp={rq['text_logprob']:.4f} + cb_sum={rq['codebooks_logprob_sum']:.4f} = {rq['joint_logprob']:.4f} (res={residual:.2e})"))
+
+    return {
         "delta1_theoretical_ms": m_d1["theoretical_latency_ms"],
         "delta2_theoretical_ms": m_d2["theoretical_latency_ms"],
         "single_stream_kbps": m_d1["single_stream_kbps"],
@@ -232,12 +324,22 @@ def run_all_experiments() -> dict[str, dict]:
         "rq_text_logprob": rq["text_logprob"],
         "rq_codebooks_logprob_sum": rq["codebooks_logprob_sum"],
         "rq_joint_logprob": rq["joint_logprob"],
-        "chain_rule_residual": abs(rq["joint_logprob"] - (rq["text_logprob"] + rq["codebooks_logprob_sum"])),
+        "chain_rule_residual": residual,
     }
 
-    # E09-11: [★★] PersonaPlex KV-Cache Voice-Prompt Pinning (Attention Sink) vs FIFO Eviction
+
+def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-11 [T4]: PersonaPlex KV-Cache Voice-Prompt Pinning vs FIFO Eviction."""
     kv = personaplex_kv_pinning_attention(n_prompt=16, window_capacity=64, total_steps=240, d_head=32, seed=911)
-    out["E09-11"] = {
+
+    if trace:
+        for idx, (t_cp, mf, mp, cf, cp) in enumerate(
+            zip(kv["checkpoints"], kv["fifo_prompt_attn_mass"], kv["pinned_prompt_attn_mass"], kv["fifo_persona_cosine"], kv["pinned_persona_cosine"]),
+            start=1,
+        ):
+            print(format_trace_step(idx, f"step t={t_cp} (W=64)", f"prompt_mass: FIFO={mf:.4f} vs Pin={mp:.4f} | persona_cos: FIFO={cf:.4f} vs Pin={cp:.4f}"))
+
+    return {
         "checkpoints": kv["checkpoints"],
         "fifo_prompt_attn_mass": kv["fifo_prompt_attn_mass"],
         "pinned_prompt_attn_mass": kv["pinned_prompt_attn_mass"],
@@ -245,13 +347,28 @@ def run_all_experiments() -> dict[str, dict]:
         "pinned_persona_cosine": kv["pinned_persona_cosine"],
     }
 
-    # E09-12: [★★] PersonaPlex 440 Hz pure-sine user-channel sentinel vs silence & formant speech
-    s440 = personaplex_440hz_sentinel_separation(sample_rate=16000, duration_s=0.32, sentinel_hz=440.0, seed=912)
-    out["E09-12"] = s440
 
-    # E09-13: MiniCPM-o 4.5 Omni-Flow 1 Hz proactive TDM token & FSQ stream schedule
+def _run_e09_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-12 [T4]: PersonaPlex 440 Hz pure-sine user-channel sentinel vs silence & speech."""
+    s440 = personaplex_440hz_sentinel_separation(sample_rate=16000, duration_s=0.32, sentinel_hz=440.0, seed=912)
+
+    if trace:
+        print(format_trace_step(1, "440 Hz narrowband energy concentration", f"sentinel={s440['sentinel_440hz_concentration']:.4f}, silence={s440['silence_440hz_concentration']:.4f}, speech={s440['speech_440hz_concentration']:.4f}"))
+        print(format_trace_step(2, "Wiener spectral flatness (Eq. 9-18)", f"sentinel={s440['sentinel_spectral_flatness']:.2e}, silence={s440['silence_spectral_flatness']:.4f}, speech={s440['speech_spectral_flatness']:.4f}"))
+        print(format_trace_step(3, "Premature prefill speak probability", f"silence={s440['premature_speak_prob_silence']:.4f} vs 440Hz={s440['premature_speak_prob_440hz']:.6f}"))
+
+    return s440
+
+
+def _run_e09_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-13 [T3]: MiniCPM-o 4.5 Omni-Flow 1 Hz proactive TDM token & FSQ stream schedule."""
     tdm = minicpm_tdm_schedule(n_slices=6, speak_decisions=[0, 0, 1, 1, 0, 1])
-    out["E09-13"] = {
+
+    if trace:
+        for row in tdm["timeline"]:
+            print(format_trace_step(int(row["slice"]), f"Slice t={row['t_start_s']}s [{row['gate']}]", f"perc={row['perception_tokens']}, llm_out={row['llm_output_tokens']}, fsq={row['cosyvoice2_fsq_tokens']}, cum_KV={row['cumulative_kv_tokens']}"))
+
+    return {
         "perception_tokens_per_slice": tdm["perception_tokens_per_slice"],
         "total_llm_kv_tokens_6s": tdm["total_llm_kv_tokens"],
         "total_fsq_speech_tokens_6s": tdm["total_fsq_speech_tokens"],
@@ -259,22 +376,31 @@ def run_all_experiments() -> dict[str, dict]:
         "slice_gates": [row["gate"] for row in tdm["timeline"]],
     }
 
-    # E09-14: SyncLLM (arXiv:2409.15594) synchronous chunk lookahead vs network RTT boundary
+
+def _run_e09_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-14 [T3]: SyncLLM synchronous chunk lookahead vs network RTT boundary."""
     sync_1 = syncllm_chunk_lookahead_schedule(chunk_ms=200.0, lookahead_chunks=1, infer_ms=45.0, rtt_ms_list=(40.0, 160.0, 310.0, 420.0))
     sync_2 = syncllm_chunk_lookahead_schedule(chunk_ms=200.0, lookahead_chunks=2, infer_ms=45.0, rtt_ms_list=(40.0, 160.0, 310.0, 420.0))
-    out["E09-14"] = {
+
+    if trace:
+        print(format_trace_step(1, "L_a=1 (200 ms chunk, 45 ms infer)", f"RTT_max={sync_1['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_1['evaluations'][-1]['underrun_stall_ms']} ms"))
+        print(format_trace_step(2, "L_a=2 (400 ms lookahead budget)", f"RTT_max={sync_2['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_2['evaluations'][-1]['underrun_stall_ms']} ms"))
+
+    return {
         "la1_max_zero_stall_rtt_ms": sync_1["max_zero_stall_rtt_ms"],
         "la1_underrun_at_420ms_rtt": sync_1["evaluations"][-1]["underrun_stall_ms"],
         "la2_max_zero_stall_rtt_ms": sync_2["max_zero_stall_rtt_ms"],
         "la2_underrun_at_420ms_rtt": sync_2["evaluations"][-1]["underrun_stall_ms"],
     }
 
-    # E09-15: Freeze-Omni L1 frozen-LLM state head & NemotronLabs VoiceChat parallel tool channel
+
+def _run_e09_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-15 [T3]: Freeze-Omni L1 frozen-LLM state head & VoiceChat parallel tool channel."""
     h_chunks = np.array(
         [
-            [1.4, -0.5, -0.8, 0.1],   # user still speaking -> CONTINUE_LISTEN
-            [-0.4, 1.8, -0.6, 0.2],   # user finished -> START_SPEAK
-            [-0.7, -0.5, 2.0, 0.3],   # user barge-in -> STOP_SPEAK_BARGEIN
+            [1.4, -0.5, -0.8, 0.1],
+            [-0.4, 1.8, -0.6, 0.2],
+            [-0.7, -0.5, 2.0, 0.3],
         ],
         dtype=np.float64,
     )
@@ -289,7 +415,12 @@ def run_all_experiments() -> dict[str, dict]:
     b_l1 = np.array([0.0, 0.0, 0.0], dtype=np.float64)
     l1_res = freeze_omni_l1_gate(h_chunks, w_l1, b_l1)
     vc_res = voicechat_parallel_tool_timeline(tool_exec_ms=1400.0, onhold_phrase_ms=1100.0, tts_first_pkt_ms=180.0)
-    out["E09-15"] = {
+
+    if trace:
+        print(format_trace_step(1, "Freeze-Omni L1 sidecar gate", f"preds={l1_res['predicted_labels']}, LLM_grad_norm={l1_res['llm_backbone_grad_norm']}"))
+        print(format_trace_step(2, "VoiceChat parallel tool channel (Eq. 9-21)", f"serial={vc_res['serial_dead_air_ms']} ms -> parallel={vc_res['parallel_total_dead_air_ms']} ms (-{vc_res['dead_air_reduction_pct']}%)"))
+
+    return {
         "freeze_omni_predicted_labels": l1_res["predicted_labels"],
         "freeze_omni_llm_grad_norm": l1_res["llm_backbone_grad_norm"],
         "voicechat_serial_dead_air_ms": vc_res["serial_dead_air_ms"],
@@ -297,7 +428,9 @@ def run_all_experiments() -> dict[str, dict]:
         "voicechat_dead_air_reduction_pct": vc_res["dead_air_reduction_pct"],
     }
 
-    # E09-16: Full-Duplex-Bench (FDB v1 / v1.5) metric calculation & verified Pareto frontier audit
+
+def _run_e09_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-16 [T3]: Full-Duplex-Bench (FDB v1 / v1.5) metric calculation & Pareto frontier audit."""
     fdb_toy = compute_fdb_metrics(
         pause_takeovers=[0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
         bc_takeovers=[0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
@@ -309,7 +442,6 @@ def run_all_experiments() -> dict[str, dict]:
         interrupt_latencies_s=[0.32, 0.41, 0.36, 0.39, 0.35, 0.40, 0.38, 0.34, 0.37, 0.38],
         bc_resumed_v15=[1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
     )
-    # Verified FDB v1 Pause TOR (Synth, lower better) vs Smooth Turn Latency (s, lower better)
     verified_models = [
         {"name": "Moshi-7B", "pause_tor": 0.985, "smooth_lat": 0.265},
         {"name": "Freeze-Omni", "pause_tor": 0.642, "smooth_lat": 0.953},
@@ -326,26 +458,38 @@ def run_all_experiments() -> dict[str, dict]:
             for o in verified_models
         )
     ]
-    out["E09-16"] = {
+    jsd_id = round(jensen_shannon_divergence([0.2, 0.8], [0.2, 0.8]), 12)
+
+    if trace:
+        print(format_trace_step(1, "Toy FDB v1/v1.5 metrics", f"pause_tor={fdb_toy['pause_tor']}, bc_jsd={fdb_toy['bc_jsd']}, smooth_lat={fdb_toy['smooth_turn_latency_s']}s, v1.5_resump={fdb_toy['bc_resumption_v15_pct']}%"))
+        print(format_trace_step(2, "2D Pareto frontier (Pause TOR vs Smooth Latency)", pareto_names))
+
+    return {
         "toy_fdb_metrics": fdb_toy,
         "verified_pareto_frontier": pareto_names,
-        "jsd_identical_check": round(jensen_shannon_divergence([0.2, 0.8], [0.2, 0.8]), 12),
+        "jsd_identical_check": jsd_id,
     }
 
-    # E09-17: [★★] Continuous-time Markov chain (CTMC) 4-state turn-taking hazard rates
-    # States: 0=(0,0) silence, 1=(1,0) usr-only, 2=(0,1) sys-only, 3=(1,1) overlap
+
+def _run_e09_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-17 [T4]: Continuous-time Markov chain (CTMC) 4-state turn-taking hazard rates."""
     q_mat = np.array(
         [
-            [-4.5, 1.5, 3.0, 0.0],   # From silence: sys takes TRP faster (3.0/s) than usr resumes (1.5/s)
-            [1.6, -2.0, 0.0, 0.4],   # From usr-only: usr stops (1.6/s) or sys backchannels (0.4/s)
-            [1.4, 0.0, -2.2, 0.8],   # From sys-only: sys stops (1.4/s) or usr overlaps (0.8/s)
-            [0.2, 2.8, 2.0, -5.0],   # From overlap: fast resolution to usr (barge-in 2.8) or sys (BC 2.0)
+            [-4.5, 1.5, 3.0, 0.0],
+            [1.6, -2.0, 0.0, 0.4],
+            [1.4, 0.0, -2.2, 0.8],
+            [0.2, 2.8, 2.0, -5.0],
         ],
         dtype=np.float64,
     )
-    # Start right at TRP pause (0,0) mutual silence -> watch sys takeover hazard over 0.2s, 0.5s, 2.0s
     ctmc = ctmc_turn_hazard_evolution(q_mat, p0=[1.0, 0.0, 0.0, 0.0], horizons_s=(0.20, 0.50, 2.00))
-    out["E09-17"] = {
+
+    if trace:
+        print(format_trace_step(1, "Expected holding times 1/(-Q_ii)", ctmc["holding_times_s"], unit="s"))
+        print(format_trace_step(2, "Competing risks from silence & overlap", f"P(00->sys)={ctmc['competing_risk_matrix'][0][2]}, P(11->usr)={ctmc['competing_risk_matrix'][3][1]}"))
+        print(format_trace_step(3, "p(t) = p(0) exp(tQ) at 0.20s / 0.50s / 2.00s", f"0.20s={ctmc['trajectories']['0.20s']}, 2.00s={ctmc['trajectories']['2.00s']}, ode_err={ctmc['max_kolmogorov_ode_err']:.2e}"))
+
+    return {
         "holding_times_s": ctmc["holding_times_s"],
         "silence_to_sys_competing_prob": ctmc["competing_risk_matrix"][0][2],
         "overlap_to_usr_bargein_prob": ctmc["competing_risk_matrix"][3][1],
@@ -356,8 +500,9 @@ def run_all_experiments() -> dict[str, dict]:
         "max_kolmogorov_ode_err": ctmc["max_kolmogorov_ode_err"],
     }
 
-    # E09-18: VAP 256-state projection marginals & VAD/EOT 4-layer license compliance filter
-    # Build two VAP logit vectors: (a) TRP end-of-turn (sys bits favored), (b) mid-turn hold (usr bits favored)
+
+def _run_e09_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-18 [T4]: VAP 256-state projection marginals & VAD/EOT 4-layer license filter."""
     idx = np.arange(256, dtype=int)
     usr_sum = sum(((idx >> b) & 1) for b in range(4)).astype(np.float64)
     sys_sum = sum(((idx >> (b + 4)) & 1) for b in range(4)).astype(np.float64)
@@ -373,7 +518,13 @@ def run_all_experiments() -> dict[str, dict]:
         {"name": "MiniCPM-o-4.5", "license": "Apache-2.0", "osi_clean": True, "vendor_lockin": False},
     ]
     unrestricted = [c["name"] for c in catalog if c["osi_clean"] and not c["vendor_lockin"]]
-    out["E09-18"] = {
+
+    if trace:
+        print(format_trace_step(1, "VAP 256-state TRP logits (Eq. 9-25)", f"p_shift={vap_trp['p_shift_to_sys']}, p_hold={vap_trp['p_hold_usr']}, sum={vap_trp['prob_conservation']}"))
+        print(format_trace_step(2, "VAP 256-state mid-turn hold logits", f"p_shift={vap_hold['p_shift_to_sys']}, p_hold={vap_hold['p_hold_usr']}"))
+        print(format_trace_step(3, "Unrestricted commercial duplex stack", unrestricted))
+
+    return {
         "vap_trp_p_shift": vap_trp["p_shift_to_sys"],
         "vap_trp_p_hold": vap_trp["p_hold_usr"],
         "vap_hold_p_shift": vap_hold["p_shift_to_sys"],
@@ -382,18 +533,267 @@ def run_all_experiments() -> dict[str, dict]:
         "unrestricted_commercial_stack": unrestricted,
     }
 
-    return out
+
+# ---------------------------------------------------------------------------
+# Declarative Exercise Registry (18 Chapter 9 exercises, aligned with §9.5.3)
+# ---------------------------------------------------------------------------
+
+_EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
+    ExerciseSpec(
+        id="E09-01",
+        tier=1,
+        title_zh="人类 TRP 轮次间隔分布与 Levinson 认知悖论",
+        title_en="Human TRP Gap Distribution and Levinson's Cognitive Paradox",
+        equations=("Eq. 9-1", "Eq. 9-2"),
+        epistemic="mechanistic_toy",
+        section="§9.1.1",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="将 articulatory_init_ms 设为 50 ms，观察必须提前构思时长增至 450 ms。",
+        try_it_en="Set articulatory_init_ms=50 ms and see required anticipatory lead rise to 450 ms.",
+        fn=_run_e09_01,
+    ),
+    ExerciseSpec(
+        id="E09-02",
+        tier=1,
+        title_zh="声学 VAD 施密特迟滞与尾挂延迟税的刚性权衡",
+        title_en="Acoustic VAD Schmitt Hysteresis and the Hangover Latency Tax",
+        equations=("Eq. 9-6",),
+        epistemic="exact",
+        section="§9.2.1",
+        kernel="ch09/core/vad_eot_hangover.py",
+        try_it_zh="对比 hangover=1/5/13 帧，体会为何无语义 VAD 无法兼顾不误切与低延迟。",
+        try_it_en="Compare hangover=1/5/13 frames to feel why acoustic-only VAD faces a rigid tradeoff.",
+        fn=_run_e09_02,
+    ),
+    ExerciseSpec(
+        id="E09-03",
+        tier=2,
+        title_zh="固定声学静音计时对比语义/韵律自适应 EOT",
+        title_en="Fixed Acoustic Silence Timer vs. Adaptive Semantic/Prosodic EOT",
+        equations=("Eq. 9-7",),
+        epistemic="mechanistic_toy",
+        section="§9.2.2",
+        kernel="ch09/core/vad_eot_hangover.py",
+        try_it_zh="改变幂指数 gamma（0.5 vs 1.5 vs 3.0），观察中等置信度停顿的忍耐曲线形状。",
+        try_it_en="Sweep gamma (0.5 vs 1.5 vs 3.0) to reshape timeout patience on mid-confidence pauses.",
+        fn=_run_e09_03,
+    ),
+    ExerciseSpec(
+        id="E09-04",
+        tier=1,
+        title_zh="Deepgram Flux 投机预生成收益与取消算力账本",
+        title_en="Deepgram Flux Speculative Pre-Computation and Cancel Ledger",
+        equations=("§9.2.2",),
+        epistemic="exact",
+        section="§9.2.2",
+        kernel="ch09/core/vad_eot_hangover.py",
+        try_it_zh="把 p_hit 调低至 0.40，测算节省延迟与浪费 LLM 预填算力的盈亏平衡点。",
+        try_it_en="Lower p_hit to 0.40 and inspect the latency-saved vs wasted-compute ratio.",
+        fn=_run_e09_04,
+    ),
+    ExerciseSpec(
+        id="E09-05",
+        tier=2,
+        title_zh="Lu 等人五态全双工 FSM 对比朴素二态 VAD 轨迹",
+        title_en="Lu et al. Five-State Full-Duplex FSM vs. Naive Binary VAD",
+        equations=("Eq. 9-3", "Eq. 9-4"),
+        epistemic="exact",
+        section="§9.1.3",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="用 --trace 打印逐帧双轨状态表，对比第 5-8 帧犹豫停顿与第 14-16 帧回馈词。",
+        try_it_en="Run --trace to inspect the tick-by-tick state table across hesitation and backchannel.",
+        fn=_run_e09_05,
+    ),
+    ExerciseSpec(
+        id="E09-06",
+        tier=2,
+        title_zh="系统播报期四类重叠声学事件的联合判别",
+        title_en="Four-Class Acoustic-Semantic Overlap Discrimination",
+        equations=("Eq. 9-5",),
+        epistemic="exact",
+        section="§9.1.3",
+        kernel="ch09/core/vad_eot_hangover.py",
+        try_it_zh="将回馈词持续时长拉长到 600 ms，观察得分如何越过 0.55 升级为真正打断。",
+        try_it_en="Stretch backchannel duration to 600 ms and watch the score cross 0.55 into barge-in.",
+        fn=_run_e09_06,
+    ),
+    ExerciseSpec(
+        id="E09-07",
+        tier=3,
+        title_zh="扬声器回声自打断环路与 NLMS AEC 救场",
+        title_en="Speaker-Echo Self-Interruption Loop and NLMS AEC Rescue",
+        equations=("§9.2.3", "Eq. 10-12"),
+        epistemic="mechanistic_toy",
+        section="§9.2.3",
+        kernel="ch09/core/vad_eot_hangover.py",
+        try_it_zh="将 dtd_enable 设为 False，观察双讲期间滤波器权重发散导致 ERLE 崩塌。",
+        try_it_en="Disable dtd_enable to watch NLMS weights diverge during user double-talk.",
+        fn=_run_e09_07,
+    ),
+    ExerciseSpec(
+        id="E09-08",
+        tier=2,
+        title_zh="快于实时合成的幻影上下文陷阱与实播截断回滚",
+        title_en="Faster-Than-Real-Time Phantom Context and Heard-Prefix Rollback",
+        equations=("§9.2.3", "Eq. 10-10"),
+        epistemic="exact",
+        section="§9.2.3",
+        kernel="ch09/core/vad_eot_hangover.py",
+        try_it_zh="将打断时刻 bargein_ms 提前到 1000 ms，查看拦截了多少未播航班信息。",
+        try_it_en="Move bargein_ms earlier to 1000 ms and check how many unplayed words are truncated.",
+        fn=_run_e09_08,
+    ),
+    ExerciseSpec(
+        id="E09-09",
+        tier=1,
+        title_zh="L0 ～ L3 全双工架构的端到端延迟地板账本",
+        title_en="L0–L3 Full-Duplex Architectural Latency-Floor Ledger",
+        equations=("§9.1.2", "Eq. 9-14"),
+        epistemic="exact",
+        section="§9.1.2",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="将 Moshi 声学偏移 Delta_a 从 1 增至 2，重新核算与 L0 级联的加速比。",
+        try_it_en="Increase Moshi acoustic_delay_steps to 2 and recompute the speedup vs L0.",
+        fn=_run_e09_09,
+    ),
+    ExerciseSpec(
+        id="E09-10",
+        tier=3,
+        title_zh="Moshi 12.5 Hz 双流 RQ-Transformer 偏移延迟与链式分解",
+        title_en="Moshi 12.5 Hz RQ-Transformer Acoustic Delay and Chain-Rule Check",
+        equations=("Eq. 9-11", "Eq. 9-12", "Eq. 9-13", "Eq. 9-14"),
+        epistemic="exact",
+        section="§9.3.1",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="核对 17 条并行流（1 内心独白 + 8 系统 + 8 用户）与 1.1 kbps 单流码率。",
+        try_it_en="Verify 17 parallel streams (1 text + 8 sys + 8 usr) and 1.1 kbps per-stream bitrate.",
+        fn=_run_e09_10,
+    ),
+    ExerciseSpec(
+        id="E09-11",
+        tier=4,
+        title_zh="PersonaPlex 永久 KV 钉住对比 FIFO 滑窗淘汰",
+        title_en="PersonaPlex Permanent KV Pinning vs. FIFO Sliding Eviction",
+        equations=("Eq. 9-15", "Eq. 9-16", "Eq. 9-17"),
+        epistemic="mechanistic_toy",
+        section="§9.3.3",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="将 total_steps 增至 500，验证钉住音色锚点在第 500 步仍不坍塌。",
+        try_it_en="Extend total_steps to 500 and verify pinned prompt mass stays stable past t >> W.",
+        fn=_run_e09_11,
+    ),
+    ExerciseSpec(
+        id="E09-12",
+        tier=4,
+        title_zh="PersonaPlex 440 Hz 纯正弦用户哨兵的频谱分离度",
+        title_en="PersonaPlex 440 Hz Pure-Sine Sentinel Spectral Separation",
+        equations=("Eq. 9-18",),
+        epistemic="exact",
+        section="§9.3.3",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="运行 generate_ch09_audio.py --guide 盲听 ch09_10 左声道 0.0-1.5 s 440 Hz 哨兵。",
+        try_it_en="Listen to ch09_10 left channel (0.0-1.5 s) via generate_ch09_audio.py --guide.",
+        fn=_run_e09_12,
+    ),
+    ExerciseSpec(
+        id="E09-13",
+        tier=3,
+        title_zh="MiniCPM-o 4.5 Omni-Flow 1 Hz 主动 TDM token 与 KV 账本",
+        title_en="MiniCPM-o 4.5 Omni-Flow 1 Hz Proactive TDM Token and KV Budget",
+        equations=("Eq. 9-19",),
+        epistemic="exact",
+        section="§9.3.4",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="将 speak_decisions 设为全 1（满载播报），计算每分钟 KV 增长峰值。",
+        try_it_en="Set speak_decisions all to 1 to measure peak 1-minute KV growth under continuous speech.",
+        fn=_run_e09_13,
+    ),
+    ExerciseSpec(
+        id="E09-14",
+        tier=3,
+        title_zh="SyncLLM 同步分块前瞻与广域网 RTT 无卡顿吸收界",
+        title_en="SyncLLM Synchronous Chunk Lookahead and WAN RTT Bound",
+        equations=("Eq. 9-20",),
+        epistemic="exact",
+        section="§9.3.5",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="将 chunk_ms 减半至 100 ms，观察无卡顿 RTT 上界如何同步收紧。",
+        try_it_en="Halve chunk_ms to 100 ms and observe how max zero-stall RTT tightens.",
+        fn=_run_e09_14,
+    ),
+    ExerciseSpec(
+        id="E09-15",
+        tier=3,
+        title_zh="Freeze-Omni L1 零主干梯度状态头与 VoiceChat 并行工具减冷场",
+        title_en="Freeze-Omni L1 Sidecar Isolation and VoiceChat Parallel Tool Channel",
+        equations=("Eq. 9-21",),
+        epistemic="exact",
+        section="§9.3.5",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="增大 onhold_phrase_ms 覆盖整个 1400 ms 工具耗时，观察冷场压到仅剩 TTFP。",
+        try_it_en="Extend onhold_phrase_ms to 1400 ms to compress dead air down to TTS first packet.",
+        fn=_run_e09_15,
+    ),
+    ExerciseSpec(
+        id="E09-16",
+        tier=3,
+        title_zh="Full-Duplex-Bench 指标核算与旗舰模型帕累托前沿审计",
+        title_en="Full-Duplex-Bench Metric Calculation and Pareto Frontier Audit",
+        equations=("§9.5.1",),
+        epistemic="exact",
+        section="§9.5.1",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="向 verified_models 加入自研假设点，检验其是否推进帕累托前沿。",
+        try_it_en="Add a hypothetical model point to verified_models and test Pareto dominance.",
+        fn=_run_e09_16,
+    ),
+    ExerciseSpec(
+        id="E09-17",
+        tier=4,
+        title_zh="四态连续时间马尔可夫链（CTMC）轮次风险率演化",
+        title_en="Four-State CTMC Turn-Taking Hazard Evolution",
+        equations=("Eq. 9-22", "Eq. 9-23", "Eq. 9-24"),
+        epistemic="exact",
+        section="§9.4",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="将静音到系统的抢话率 Q[0,2] 从 3.0 降到 1.0，观察 0.20 s 抢话概率下降。",
+        try_it_en="Lower Q[0,2] from 3.0 to 1.0 and watch 0.20 s system takeover probability drop.",
+        fn=_run_e09_17,
+    ),
+    ExerciseSpec(
+        id="E09-18",
+        tier=4,
+        title_zh="VAP 256 态投影边际守恒与全双工商用许可合规筛查",
+        title_en="VAP 256-State Marginal Conservation and License Compliance Filter",
+        equations=("Eq. 9-25", "§9.5.2"),
+        epistemic="exact",
+        section="§9.4 & §9.5.2",
+        kernel="ch09/core/duplex_state_machine.py",
+        try_it_zh="传入全零 256 维 logits，验证对称状态下 p_shift == p_hold。",
+        try_it_en="Pass all-zero 256 logits to verify exact symmetry p_shift == p_hold.",
+        fn=_run_e09_18,
+    ),
+)
 
 
-def main() -> int:
-    t0 = time.perf_counter()
-    results = run_all_experiments()
-    elapsed = time.perf_counter() - t0
-    print(f"Chapter 9 zero-GPU experiments completed: {len(results)} exercises in {elapsed:.4f} s")
-    for key in sorted(results.keys()):
-        print(f"  {key}: {json.dumps(results[key], ensure_ascii=False)}")
-    return 0
+def _build_cli() -> ChapterCLI:
+    return ChapterCLI(
+        chapter_id="ch09",
+        title_zh="第 9 章 · 全双工对话、轮次预测与自然打断",
+        title_en="Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption",
+        specs=_EXERCISE_SPECS,
+    )
+
+
+def run_all_experiments() -> dict[str, dict[str, Any]]:
+    """Run E09-01..E09-18 deterministically on CPU (<= 0.5 s) and return verified summaries."""
+    return {spec.id: spec.fn(trace=False, lang="zh") for spec in _EXERCISE_SPECS}
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Unified CLI entry point delegating to codes.chapters.ch00.cli_runner."""
+    return _build_cli().main(argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

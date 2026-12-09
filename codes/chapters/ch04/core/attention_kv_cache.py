@@ -1,13 +1,16 @@
 """Chapter 4 core module 3: Dual-system KV cache, Sparse Top-k MoE & Gated DeltaNet.
 
-Implements pure-NumPy, zero-GPU reference calculations and toy verifiers for:
-  1. Dual-system Thinker + Talker + Audio/Vision Encoder KV cache VRAM budget (MiB/GiB)
-     including Hybrid-Attention (e.g., 3:1 Gated DeltaNet : Full Softmax GQA) savings
-  2. Thinker-to-Talker continuous hidden-state bridge vs. discrete text bottleneck
-  3. Sparse Top-k MoE router forward pass, Switch auxiliary load-balancing loss,
-     and total vs. active parameter / FLOPs calculator
-  4. Gated DeltaNet 1-step linear state recurrence (decay-erase-write identity,
-     exact key-value overwrite vs. additive linear attention crosstalk)
+Pedagogical Map (Ch 04 §4.3.1, §4.3.3, §4.4.1, §4.4.3, ``chapters/04_multistream-omni-architectures.md``):
+- §4.3.1 (Eq. 4-18): Thinker-to-Talker continuous hidden-state bridge vs hard text bottleneck.
+- §4.3.3 & §4.4.3 (Eq. 4-23 & 4-30): Dual-system Thinker + Talker + bounded sliding-window
+  Encoder KV cache ledger, plus 3:1 Hybrid Attention (Gated DeltaNet + Full GQA) VRAM savings.
+- §4.4.1 (Eq. 4-24..4-26): Sparse Top-k MoE router forward, Switch load-balancing auxiliary
+  loss ``L_aux = E * sum f_e P_e``, and total vs. active parameter / FFN FLOPs budget.
+- §4.4.3 (Eq. 4-28..4-29): Gated DeltaNet 1-step linear state recurrence verifying compact vs.
+  explicit decay-erase-write identity and exact key overwrite vs. additive crosstalk.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all KV/MoE accounting, MoE routing, and Gated DeltaNet updates.
 """
 from __future__ import annotations
 
@@ -61,7 +64,7 @@ def subsystem_kv_bytes(
     seq_len: int,
     batch_size: int = 1,
 ) -> dict[str, int | float]:
-    """Exact KV + recurrent state footprint in bytes, MiB, and GiB for one subsystem."""
+    """[Exact Algorithm] Exact KV + linear-state footprint in bytes/MiB/GiB (Ch 04 §4.3.3 & §4.4.3, Eq. 4-23 & 4-30)."""
     if seq_len < 0 or batch_size < 1:
         raise ValueError("seq_len must be >= 0 and batch_size >= 1")
     kv_full_bytes = (
@@ -108,15 +111,7 @@ def dual_system_kv_budget(
     encoder_frame_hz: float = 12.5,
     batch_size: int = 1,
 ) -> dict[str, object]:
-    """Compute exact Thinker + Talker + streaming Encoder KV cache budget over a session.
-
-    Reflects realistic conversational occupancy:
-      - Thinker stores audio input tokens + video tokens + emitted/prompt text tokens.
-      - Talker stores emitted speech frames (duration * duty_cycle * talker_speech_out_hz)
-        plus aligned Thinker text conditioning tokens.
-      - Streaming audio encoder (e.g., AuT dynamic window 1-8 s) keeps only its bounded
-        sliding window KV cache (O(1) with session length!).
-    """
+    """[Exact Algorithm] Thinker + Talker + O(1) bounded-window Encoder KV ledger (Ch 04 §4.3.3, Eq. 4-23)."""
     if duration_sec <= 0.0 or not math.isfinite(duration_sec):
         raise ValueError("duration_sec must be positive and finite")
     if not (0.0 <= talker_speak_duty_cycle <= 1.0):
@@ -159,12 +154,7 @@ def thinker_talker_bridge_fusion(
     w_e: np.ndarray,
     gate_alpha: float = 0.5,
 ) -> np.ndarray:
-    """Continuous Thinker -> Talker bridge: c_i = alpha * (W_h h_think) + (1 - alpha) * (W_e e_text).
-
-    When gate_alpha = 0.0, reduces to a pure hard-text bottleneck (losing all prosodic
-    or affective nuances carried in h_think that share the same lexical token w_i).
-    When gate_alpha > 0.0, preserves continuous Thinker state separation across identical text.
-    """
+    """[Exact Algorithm] Continuous Thinker->Talker bridge ``alpha*(W_h h) + (1-alpha)*(W_e e)`` (Ch 04 §4.3.1, Eq. 4-18)."""
     ht = np.asarray(h_think, dtype=np.float64)
     et = np.asarray(e_text, dtype=np.float64)
     wh = np.asarray(w_h, dtype=np.float64)
@@ -191,22 +181,11 @@ def sparse_topk_moe_forward(
     expert_w2: np.ndarray,
     top_k: int = 2,
 ) -> dict[str, object]:
-    """Exact Sparse Top-k MoE layer forward pass + Switch auxiliary load-balancing loss.
+    """[Exact Algorithm] Sparse Top-k MoE forward + Switch load-balancing loss (Ch 04 §4.4.1, Eq. 4-24 & 4-25).
 
-    Shapes:
-      - x: (N, d_model) input token hidden states
-      - w_router: (E, d_model) router gate matrix
-      - expert_w1: (E, d_ff, d_model) first linear weights (ReLU activation)
-      - expert_w2: (E, d_model, d_ff) output projection weights
-      - top_k: number of active experts per token (1 <= top_k <= E)
-
-    Computes:
-      p_i = softmax(W_router @ x_i)
-      S_i = TopK_indices(p_i, k),  g_tilde_{i,e} = p_{i,e} / sum_{j in S_i} p_{i,j}
-      y_i = sum_{e in S_i} g_tilde_{i,e} * (W2_e @ ReLU(W1_e @ x_i))
-      L_aux = E * sum_{e=1}^E f_e * P_e
-        where f_e = fraction of dispatched assignments to expert e (sums to 1)
-        and   P_e = mean router probability mass assigned to expert e (sums to 1).
+    Shapes: ``x (N, d_model)``, ``w_router (E, d_model)``, ``expert_w1 (E, d_ff, d_model)``,
+    ``expert_w2 (E, d_model, d_ff)``. Uniform routing gives ``L_aux = 1.0``; complete
+    collapse onto 1 expert yields ``L_aux = E``.
     """
     x_arr = np.asarray(x, dtype=np.float64)
     wr = np.asarray(w_router, dtype=np.float64)
@@ -277,7 +256,7 @@ def moe_param_and_flops_budget(
     tie_embeddings: bool = False,
     swiglu: bool = True,
 ) -> dict[str, float | int]:
-    """Exact total vs. active parameter count & per-token FFN FLOPs ratio for a Sparse MoE LLM."""
+    """[Exact Algorithm] Sparse MoE total vs active params & FFN speedup ``E/k`` (Ch 04 §4.4.1, Eq. 4-26)."""
     if n_layers < 1 or d_model < 1 or n_experts < 1 or not (1 <= top_k <= n_experts):
         raise ValueError("invalid MoE dimensions or top_k")
     ffn_mats = 3 if swiglu else 2  # SwiGLU uses W_gate, W_up, W_down
@@ -323,16 +302,10 @@ def gated_deltanet_step(
     alpha_t: float,
     beta_t: float,
 ) -> dict[str, np.ndarray | float]:
-    """Single-step Gated DeltaNet associative-memory update and readout.
+    """[Exact Algorithm] Single-step Gated DeltaNet recurrence & readout (Ch 04 §4.4.3, Eq. 4-28; arXiv:2412.06464).
 
-    Compact matrix form:
-        S_t = S_{t-1} @ (alpha_t * (I - beta_t * k_t @ k_t^T)) + beta_t * v_t @ k_t^T
-        o_t = S_t @ q_t
-
-    Equivalent explicit 3-term decay -> erase -> write form:
-        S_t = alpha_t * S_{t-1}
-              - alpha_t * beta_t * (S_{t-1} @ k_t) @ k_t^T
-              + beta_t * v_t @ k_t^T
+    Shapes: ``state_prev (d_v, d_k)``, ``k_t, q_t (d_k,)``, ``v_t (d_v,)``.
+    Cross-verifies compact Householder transition against explicit decay-erase-write form.
     """
     s_prev = np.asarray(state_prev, dtype=np.float64)
     k = np.asarray(k_t, dtype=np.float64)
@@ -377,11 +350,7 @@ def gated_deltanet_sequence(
     alphas: Sequence[float] | np.ndarray,
     betas: Sequence[float] | np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Run Gated DeltaNet over a length-T sequence starting from S_0 = 0.
-
-    Shapes: keys (T, d_k), values (T, d_v), queries (T, d_k), alphas (T,), betas (T,).
-    Returns: (outputs (T, d_v), final_state (d_v, d_k)).
-    """
+    """[Exact Algorithm] Multi-step Gated DeltaNet sequence scan from ``S_0 = 0`` (Ch 04 §4.4.3, Eq. 4-28)."""
     k_arr = np.asarray(keys, dtype=np.float64)
     v_arr = np.asarray(values, dtype=np.float64)
     q_arr = np.asarray(queries, dtype=np.float64)
@@ -415,13 +384,7 @@ def compare_deltanet_vs_additive_overwrite(
     alpha: float = 1.0,
     beta: float = 1.0,
 ) -> dict[str, object]:
-    """Compare memory overwrite accuracy: Gated DeltaNet vs. additive linear attention.
-
-    Writes (k_unit, v_old) at t=1, then overwrites the SAME unit key (||k_unit||_2 = 1)
-    with (k_unit, v_new) at t=2, and queries with q = k_unit.
-      - Additive linear attention outputs v_old + v_new (crosstalk error = ||v_old||_2!).
-      - Gated DeltaNet with alpha=1, beta=1 outputs exact v_new (error = 0.0!).
-    """
+    """[Exact Algorithm] Exact key-overwrite check: Gated DeltaNet vs additive linear attention (Ch 04 §4.4.3, Eq. 4-29)."""
     k = np.asarray(k_unit, dtype=np.float64)
     vo = np.asarray(v_old, dtype=np.float64)
     vn = np.asarray(v_new, dtype=np.float64)

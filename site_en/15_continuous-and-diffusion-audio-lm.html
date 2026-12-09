@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
+<meta name="tutorial-source-digest" content="d6cdeecb8595">
 <title>Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -245,6 +379,7 @@ window.MathJax = {
     pageReady: function () {
       return MathJax.startup.defaultPageReady().then(function () {
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       });
     }
   }
@@ -329,7 +464,7 @@ window.MathJax = {
 <li><a href="#sec-15-4-2">15.4.2 Lyapunov Lower Stability Bound and Posterior-Collapse Upper Bound for $\sigma$-VAE</a></li>
 <li><a href="#sec-15-5">15.5 Failure-Boundary Ledger, Six Audition WAVs, and 14 Zero-GPU Exercises (E15-01 – E15-14)</a></li>
 <li><a href="#sec-15-5-1">15.5.1 Chapter Failure-Boundary Ledger and Paradigm F Selection Matrix</a></li>
-<li><a href="#sec-15-5-2">15.5.2 Six Deterministic Audition WAVs (Shared Export Gain)</a></li>
+<li><a href="#sec-15-5-2">15.5.2 Master Index of Six Deterministic Audition WAVs (Inlined into Mechanism Subsections)</a></li>
 <li><a href="#sec-15-5-3">15.5.3 Fourteen Zero-GPU Hands-On Exercises (E15-01 – E15-14)</a></li>
 <li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
 </ul>
@@ -355,7 +490,7 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
 <li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
@@ -420,13 +555,41 @@ window.MathJax = {
 <p>A minimal hand calculation (verified in <code>E15-01</code>) makes the trade-off unmistakable. Take a $10\ \mathrm{s}$ utterance sampled at $24\ \mathrm{kHz}$ and framed at $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame, $1{,}920\times$ downsampling, $125$ frames total):</p>
 <ol>
 <li><strong>Discrete 8-codebook RVQ (Mimi default, $V_q = 2{,}048$)</strong>: $11\ \mathrm{bits/code}$ yields $8 \times 11 = 88\ \mathrm{bits/frame}$ and $12.5 \times 88 = 1{,}100\ \mathrm{bps}$. Flattening stretches the sequence to $125 \times 8 = 1{,}000$ tokens, whereas Delay Pattern adds $(8 - 1) \times 80 = 560\ \mathrm{ms}$ of alignment lag.</li>
-<li><strong>Continuous Gaussian latent vector (CALM speech setup, $D = 32$)</strong>: Each frame occupies <strong>1 single LLM position</strong> ($125$ frames for $10\ \mathrm{s}$—$8\times$ shorter than flattened RVQ) with zero depth-subnetwork lag. At a $20\ \mathrm{dB}$ latent SNR (linear $\mathrm{SNR} = 100$), Shannon's Gaussian channel capacity gives:</li>
+<li><strong>Continuous Gaussian latent vector (CALM speech setup, $D = 32$)</strong>: Each frame occupies <strong>1 single LLM position</strong> ($125$ frames for $10\ \mathrm{s}$—$8\times$ shorter than flattened RVQ) with zero depth-subnetwork lag. Beginners often wonder why a 32-dim <code>float32</code> vector ($32 \times 32 = 1{,}024$ raw bits) needs an SNR calculation at all. Picture a micrometer ruler whose hand trembles slightly: VAE noise, reconstruction error, and prediction uncertainty form an effective Gaussian noise floor $\sigma_{\mathrm{inj}}^2$ that caps distinguishable states via Shannon capacity. At a $20\ \mathrm{dB}$ latent SNR (linear $\mathrm{SNR} = 100$):</li>
 </ol>
 <p id="eq-15-1" class="equation-anchor">$$\begin{aligned}
 C_{\mathrm{frame}} &= \frac{D}{2}\log_2\!\bigl(1 + \mathrm{SNR}\bigr) = 16 \times \log_2(101) \approx 106.53\ \mathrm{bits/frame}, \\
 R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 \end{aligned} \tag{15-1}$$</p>
 <p>Without adding a single LLM step or multi-codebook delay, one 32-dim continuous latent vector already carries $1.211\times$ the capacity of 8-codebook RVQ while keeping end-to-end differentiable manifold geometry intact.</p>
+<blockquote>
+<p><strong>🎧 Listen-as-You-Learn 15-A: Hear "Smooth Continuous Contour vs. Low-Bitrate Discrete Quantization Buzz" (Shared export gain <code>1.3255</code>; lower volume first)</strong></p>
+<p>Both $2.56\ \mathrm{s}$ clips share the exact same <code>/a/-/i/-/e/-/u/-/o/</code> five-syllable formant trajectory (syllables at <code>0.08–0.52</code>, <code>0.58–1.02</code>, <code>1.08–1.52</code>, <code>1.58–2.02</code>, and <code>2.08–2.48 s</code>), revealing the audible cost of coarse single-codebook quantization:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
+<thead>
+<tr>
+<th scope="col">Audition Clip</th>
+<th scope="col">Key Timestamps &amp; Listening Cue</th>
+<th scope="col" style="text-align: right;">Log-Mel RMSE</th>
+<th scope="col">Physical Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav"><code>ch15_ref_clean_phrase.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_ref_clean_phrase.wav" src="../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav">Use the WAV link above to download.</audio></td>
+<td>Smooth five-syllable glide across <code>0.08–2.48 s</code></td>
+<td style="text-align: right;">$0.0000$</td>
+<td>Clean continuous reference anchor: pitch and formants glide smoothly without staircase artifacts</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav"><code>ch15_discrete_low_bitrate_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_low_bitrate_buzz.wav" src="../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav">Use the WAV link above to download.</audio></td>
+<td>Listen during <code>0.58–2.02 s</code> for staircase pitch steps every <code>80 ms</code></td>
+<td style="text-align: right;">$5.4270$</td>
+<td>Coarse <code>12.5 Hz</code>, 4-centroid single-codebook VQ chops smooth formants into steps with metallic buzz</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
 <h3 id="sec-15-1-2">15.1.2 Two Tracks of Paradigm F and Cross-Paradigm Coordinates</h3>
 <p>Stepping outside the twin assumptions of discrete tokens and left-to-right autoregression splits Paradigm F into two complementary frontier tracks:</p>
 <ul>
@@ -434,7 +597,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <li><strong>Track F-B (Absorbing-Mask Discrete Diffusion Audio &amp; Omni LLMs)</strong>: Replaces left-to-right causality with bidirectional self-attention, corrupting tokens gradually into an absorbing <code>[MASK]</code> state across diffusion time $\tau \in [0, 1]$ and unmasking in parallel over $S \ll L$ steps—spanning understanding (<strong>DIFFA / DIFFA-2</strong>), synthesis and editing (<strong>LLaDA-TTS</strong>), and unified text-audio-image generation (<strong>Omni-Diffusion</strong>).</li>
 </ul>
 <p>The table below places both Paradigm F tracks alongside Paradigms C, D, and E from Chapter 4:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Dimension / Paradigms C/D (Single/Multi-Stream Discrete AR))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Dimension / Paradigms C/D (Single/Multi-Stream Discrete AR))"><table>
 <thead>
 <tr>
 <th scope="col">Dimension</th>
@@ -495,12 +658,21 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 </blockquote>
 <hr />
 <h2 id="sec-15-2">15.2 Tokenizer-Free Continuous Latent Audio LMs (MELLE, CALM, VibeVoice, VoxCPM2)</h2>
-<p>When a language model predicts continuous vectors $\mathbf{z}_t \in \mathbb{R}^D$ instead of discrete vocabulary distributions, three mathematical challenges—largely masked in discrete LMs—step into the foreground.</p>
-<p>First comes <strong>unimodal mean-regression blur and frame stagnation</strong> (why plain $L_2$ regression fails). Second comes <strong>open-loop continuous exposure-bias drift</strong> (how tiny frame errors push trajectories off-manifold within seconds). Third comes <strong>multimodal sampling NFE latency</strong> (how to avoid running 20 diffusion steps per frame). The four landmark systems below solve these obstacles step by step.</p>
+<p>When a language model predicts continuous vectors $\mathbf{z}_t \in \mathbb{R}^D$ instead of discrete vocabulary distributions, three mathematical challenges—largely hidden in discrete LMs—step into the foreground: <strong>unimodal mean-regression blur and frame stagnation</strong>, <strong>open-loop continuous exposure-bias drift</strong>, and <strong>multimodal sampling NFE latency</strong>.</p>
+<p>To see the full arc clearly, this section follows a four-step "bottleneck → architectural breakthrough" ladder:</p>
+<ol>
+<li><strong>MELLE (§15.2.1)</strong>: Proves VQ-free continuous AR works and breaks frame stagnation with Spectrogram Flux Loss → <em>yet a unimodal Gaussian head still blurs complex prosody</em>.</li>
+<li><strong>VibeVoice (§15.2.2)</strong>: Introduces fixed-variance $\sigma$-VAE noise tubes to curb drift and a 4-layer per-frame diffusion head, unlocking 90-minute podcasts → <em>yet multi-step per-frame diffusion strains pure-CPU latency</em>.</li>
+<li><strong>CALM / Pocket-TTS (§15.2.3)</strong>: Distills 16-step ODEs into a 1-step Lagrangian Self-Distillation (LSD) flow-map head running ~<code>6×</code> real-time on laptop CPUs → <em>bounded by symmetric $24\ \mathrm{kHz}$ codec bandwidth</em>.</li>
+<li><strong>VoxCPM2 (§15.2.4)</strong>: Introduces an asymmetric $16\ \mathrm{kHz}\to 48\ \mathrm{kHz}$ AudioVAE V2 and semi-discrete FSQ local patch diffusion, pushing continuous speech LMs to studio full-band fidelity.</li>
+</ol>
 <h3 id="sec-15-2-1">15.2.1 Continuous Autoregressive Gaussian Likelihoods and MELLE Spectrogram Flux (<code>arXiv:2407.08551</code>)</h3>
 <h4 id="sec-1">1. Physical Intuition: Why Pure MSE Regression Triggers Blurry Stagnation</h4>
-<p>At any single speech frame, valid acoustic realizations are strongly multimodal—the same syllable can occur with slightly higher pitch or brighter timbre. Minimizing deterministic MSE $\|\hat{\mathbf{y}}_t - \mathbf{y}_t\|_2^2$ outputs the <strong>conditional mean</strong> across all valid modes, smearing formants into muffled spectrograms.</p>
-<p>Worse still, consecutive $10\ \mathrm{ms}$ Mel frames are strongly autocorrelated. A naive regression model quickly discovers a lazy shortcut: copy $\mathbf{y}_{t-1}$ nearly verbatim to frame $t$, causing open-loop inference to freeze into infinite vowel drones (frame stagnation).</p>
+<p>At any single speech frame, valid acoustic realizations are strongly multimodal—the same syllable can occur with slightly higher pitch or brighter timbre. Two concrete failure modes expose why deterministic MSE falls short:</p>
+<ul>
+<li><strong>Bimodal valley blur</strong>: Suppose the next valid acoustic feature lands equally often at $+1.0$ (bright timbre) or $-1.0$ (dark timbre), with zero probability density in the dead valley at $0.0$. Minimizing $\frac{1}{2}(\hat{z}-1)^2 + \frac{1}{2}(\hat{z}+1)^2$ forces deterministic MSE to output the conditional mean $\hat{z}^* = 0.0$—landing squarely in the empty valley (the red cross <code>MSE Mean (valley buzz)</code> in <a class="fig-ref" href="#fig-132">Fig. 132</a>(a)), smearing formants into muffled buzz.</li>
+<li><strong>Lazy frame-copying shortcut</strong>: Because adjacent $10\ \mathrm{ms}$ Mel frames are strongly autocorrelated, naive regression quickly learns to copy $\mathbf{y}_{t-1}$ nearly verbatim to frame $t$, freezing open-loop inference into endless vowel drones.</li>
+</ul>
 <p><strong>MELLE</strong> (Meng et al., Microsoft Research Asia &amp; CUHK, <code>arXiv:2407.08551</code>) broke the discrete-codec monopoly with a single-stage causal Transformer operating directly on continuous Mel frames $\mathbf{y}_t \in \mathbb{R}^{d_{\mathrm{mel}}}$, pairing a <strong>variational diagonal-Gaussian sampling head</strong> with a <strong>Spectrogram Flux Loss</strong> to restore expressiveness and eliminate stagnation.</p>
 <h4 id="sec-2">2. Minimal Hand-Calculated Toy Example: Diagonal Gaussian NLL Collapse &amp; Flux Penalty</h4>
 <p>Let a 4-dim target latent be $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$, predicted mean $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$, and isotropic standard deviation $\sigma = 0.5$ ($\sigma^2 = 0.25$). The squared error sum is:</p>
@@ -518,31 +690,84 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left(\ln\frac{\sigma_p^2}{\sigma_{t,d}^2} + \frac{\sigma_{t,d}^2 + \mu_{t,d}^2}{\sigma_p^2} - 1\right)
 \end{aligned} \tag{15-3}$$</p>
 <p><strong>Degenerate-Limit Check</strong>: Setting $\sigma_{t,d} \equiv \sigma$ collapses <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>'s NLL to $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2}{2\sigma^2}$—exact weighted MSE regression. Setting $\boldsymbol{\mu}_t = \mathbf{0}$ and $\boldsymbol{\sigma}_t = \sigma_p \mathbf{1}$ sets KL identically to zero (<code>E15-02</code> verifies <code>0.0</code> discrepancy between diagonal and isotropic closed forms).</p>
-<p>MELLE's complete objective unites reconstruction regression, variational KL, <strong>Spectrogram Flux Loss</strong>, and stop-token binary cross-entropy:</p>
+<p>Beginners often ask why <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a> derives Gaussian NLL while MELLE's training loss <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> uses $L_1 + L_2$ regression on Mel outputs. Under adaptive-variance NLL directly on spectrograms, models inflate $\sigma_{t,d}^2$ on hard frames to dodge penalties. MELLE therefore keeps stochastic sampling and KL regularization on latent $\mathbf{z}_t$, applies robust $L_1 + L_2$ regression on $\hat{\mathbf{y}}_t$, and adds <strong>Spectrogram Flux Loss</strong> plus stop-token loss:</p>
 <p id="eq-15-4" class="equation-anchor">$$\mathcal{L}_{\mathrm{MELLE}} = \underbrace{\frac{1}{T}\sum_{t=0}^{T-1}\Big(\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_1 + \|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_2^2\Big)}_{\mathcal{L}_{\mathrm{reg}}} + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \underbrace{-\frac{\lambda_{\mathrm{flux}}}{T-1}\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1}_{\lambda_{\mathrm{flux}}\mathcal{L}_{\mathrm{flux}}} + \mathcal{L}_{\mathrm{stop}} \tag{15-4}$$</p>
 <p>Note that the per-frame norms $\|\cdot\|_1$ and $\|\cdot\|_2^2$ in <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> <strong>sum</strong> across all $D$ Mel channels (<code>sum(axis=-1)</code> in <code>melle_composite_loss</code>, then averaged over $T$ frames rather than channels) so $\mathcal{L}_{\mathrm{reg}}$ stays scale-consistent with $\mathcal{L}_{\mathrm{KL}}$ and $\mathcal{L}_{\mathrm{flux}}$.</p>
 <p>On a $24 \times 16$ evolving spectrogram in <code>E15-02</code>, stagnant frame copying gives $\mathcal{L}_{\mathrm{flux}} = 0.0$ and total loss <strong><code>4.2101</code></strong>, whereas dynamic tracking drives $\mathcal{L}_{\mathrm{flux}}$ down to <strong><code>-3.4561</code></strong> (exact <code>-3.456075</code>) and total loss to <strong><code>-0.4836</code></strong>, strongly propelling autoregressive progression.</p>
-<p>While MELLE proved VQ-free synthesis works, unimodal diagonal Gaussians still struggle to match rich non-Gaussian acoustic posteriors. Microsoft Research therefore introduced its direct successor <strong>FELLE</strong> (<code>arXiv:2502.11128</code>), replacing MELLE's Gaussian head with <strong>token-wise coarse-to-fine Flow Matching</strong> and dynamic prior conditioning to eliminate Gaussian blurriness.</p>
-<p>In parallel, continuous latent diffusion matured through <strong>DiffVoice</strong> (<code>arXiv:2304.11750</code>, phoneme-rate VAE-GAN diffusion unifying TTS and text editing), alignment-free <strong>DiTTo-TTS</strong> (<code>arXiv:2406.11427</code>, ICLR 2025), per-token/per-patch <strong>SALAD</strong> (<code>arXiv:2410.16048</code>) and <strong>DiTAR</strong> (<code>arXiv:2502.03930</code>), and multimodal <strong>Transfusion</strong> (<code>arXiv:2408.11039</code>). A macro causal Transformer builds history conditioning $\mathbf{h}_m$ while a compact micro diffusion head samples multimodal continuous latents—opening the door to VibeVoice, CALM, and VoxCPM2.</p>
+<p>While MELLE proved VQ-free synthesis works, unimodal diagonal Gaussians still struggle to fit complex multimodal acoustic posteriors. Two rapid architectural bridges soon connected MELLE to modern continuous speech LMs:</p>
+<ul>
+<li><strong>Per-token flow matching</strong>: MELLE's direct successor <strong>FELLE</strong> (<code>arXiv:2502.11128</code>) replaces the Gaussian head with token-wise coarse-to-fine flow matching; in parallel, latent diffusion matured via <strong>DiffVoice</strong> (<code>arXiv:2304.11750</code>) and alignment-free <strong>DiTTo-TTS</strong> (<code>arXiv:2406.11427</code>, ICLR 2025).</li>
+<li><strong>Macro AR + micro conditional diffusion</strong>: <strong>SALAD</strong> (<code>arXiv:2410.16048</code>), <strong>DiTAR</strong> (<code>arXiv:2502.03930</code>), and multimodal <strong>Transfusion</strong> (<code>arXiv:2408.11039</code>) established the winning split—a causal backbone builds context $\mathbf{h}_m$ while a tiny diffusion head samples multimodal continuous patches—setting the stage for VibeVoice and CALM.</li>
+</ul>
 <h3 id="sec-15-2-2">15.2.2 Fixed-Variance $\sigma$-VAE Noise Injection and VibeVoice 7.5 Hz 90-Minute Podcasts (<code>arXiv:2508.19205</code>)</h3>
-<h4 id="sec-1-2">1. Physical Intuition: Why Continuous AR Snowballs and How $\sigma$-VAE Builds a Stability Tube</h4>
-<p>Every time a discrete LM samples a token, the embedding fed into the next step is guaranteed to be a <strong>valid vocabulary entry</strong> sitting squarely on the training manifold, even if the chosen word is suboptimal. Continuous AR has no such safety rail.</p>
-<p>If predicted frame $\hat{\mathbf{z}}_t$ drifts even $2\%$ off-manifold, feeding it verbatim into step $t+1$ triggers mild OOD error that compounds across step $t+2$ and beyond, exploding into metallic screeching or dead silence within tens of seconds. This snowball instability is <strong>continuous exposure-bias drift</strong>.</p>
-<p>Worse yet, standard continuous VAEs trained to minimize reconstruction error routinely suffer <strong>variance collapse</strong> ($\sigma_\phi(\mathbf{x}) \to 0$), flattening the latent manifold into a razor-thin sheet where microscopic inference errors plunge off a cliff. Microsoft Research's <strong>VibeVoice</strong> (Peng et al., <code>arXiv:2508.19205</code>) adopts <em>LatentLM</em>'s <strong>$\sigma$-VAE</strong>: revoking the encoder's ability to shrink variance, it injects fixed-distribution Gaussian noise into every latent, widening the razor edge into a forgiving smooth tube.</p>
-<figure id="fig-132" class="book-figure"><a class="figure-original" href="../figures_en/fig132_concept_continuous_lm_calm_vibevoice.png" title="Open full-size figure"><img alt="Figure 132: Architectural Comparison of Two Paradigm F Tokenizer-Free Continuous Flagships — Kyutai CALM/Pocket-TTS Continuous Mimi-VAE + 1-Step LSD Flow Head vs. Microsoft VibeVoice 7.5 Hz Dual Continuous Encoders + 4-Layer Next-Token Diffusion" src="../figures_en/fig132_concept_continuous_lm_calm_vibevoice.png" /></a><figcaption>Figure 132: Architectural Comparison of Two Paradigm F Tokenizer-Free Continuous Flagships — Kyutai CALM/Pocket-TTS Continuous Mimi-VAE + 1-Step LSD Flow Head vs. Microsoft VibeVoice 7.5 Hz Dual Continuous Encoders + 4-Layer Next-Token Diffusion</figcaption></figure>
-<p>Compare both halves of <strong><a class="fig-ref" href="#fig-132">Figure 132</a></strong>: on the right, <strong>VibeVoice</strong> feeds ultra-low-rate ($7.5\ \mathrm{Hz}$) dual continuous encoders into a Qwen2.5 backbone driving a 4-layer Next-Token Diffusion head; on the left, <strong>Kyutai CALM / Pocket-TTS</strong> attaches a 1-step LSD flow-map head onto continuous Mimi-VAE ($12.5\ \mathrm{Hz}$) to eliminate multi-step diffusion latency.</p>
-<h4 id="sec-2-2">2. Minimal Hand-Calculated Toy Example: Open-Loop Eigenvalue Blow-Up vs. Noise-Induced Ridge Shrinkage</h4>
+<h4 id="sec-1-2">1. Physical Intuition: Photocopy-of-a-Photocopy Exposure Bias and $\sigma$-VAE Guardrails</h4>
+<p>Every time a discrete LM samples a token, the embedding fed into the next step is guaranteed to be a <strong>valid vocabulary entry</strong> sitting squarely on the training manifold, even if the chosen word is suboptimal. Continuous AR has no such rail—it behaves like <strong>photocopying a photocopy</strong>: a tiny smudge on copy 1 becomes part of the "original" for copy 2, and after 120 copies the page dissolves into pure static.</p>
+<p>If predicted latent $\hat{\mathbf{z}}_t$ drifts even $2\%$ off-manifold, feeding it verbatim into step $t+1$ triggers positive-feedback amplification that collapses into metallic screeching within tens of seconds—<strong>continuous exposure-bias drift</strong>.</p>
+<p>Worse yet, standard continuous VAEs trained for low reconstruction error routinely suffer <strong>variance collapse</strong> ($\sigma_\phi(\mathbf{x}) \to 0$), flattening the latent manifold into a razor-thin sheet where microscopic inference errors plunge off a cliff. Microsoft Research's <strong>VibeVoice</strong> (Peng et al., <code>arXiv:2508.19205</code>) adopts <em>LatentLM</em>'s <strong>$\sigma$-VAE</strong>: revoking the encoder's freedom to shrink variance, it injects fixed-scale Gaussian noise into every latent, widening the razor edge into a forgiving smooth tube.</p>
+<figure id="fig-132" class="book-figure"><a class="figure-original" href="../figures_en/fig132_concept_continuous_lm_calm_vibevoice.png" title="Open full-size figure"><img alt="Figure 132: Paradigm F Tokenizer-Free Continuous Latent Architectures — (a) Kyutai CALM / Pocket-TTS (12.5 Hz Continuous Mimi-VAE + 1-Step LSD Head) vs. (b) Microsoft VibeVoice (7.5 Hz Dual σ-VAE + 4-Layer Diffusion Head, vs. AR MELLE)" src="../figures_en/fig132_concept_continuous_lm_calm_vibevoice.png" /></a><figcaption>Figure 132: Paradigm F Tokenizer-Free Continuous Latent Architectures — (a) Kyutai CALM / Pocket-TTS (12.5 Hz Continuous Mimi-VAE + 1-Step LSD Head) vs. (b) Microsoft VibeVoice (7.5 Hz Dual σ-VAE + 4-Layer Diffusion Head, vs. AR MELLE)</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-132">Figure 132</a></strong> in three steps:</p>
+<ol>
+<li><strong>Left panel <code>(a)</code> (Kyutai CALM / Pocket-TTS)</strong>: The top row feeds $24\ \mathrm{kHz}$ waveforms through RVQ-free continuous Mimi-VAE ($12.5\ \mathrm{Hz}$) into a causal AR LM and a $1$-step LSD head ($N_{\mathrm{FE}} = 1$) emitting $\hat{\mathbf{z}}_{t+1}$. Below, two insets show why flow sampling avoids the dead valley (<code>MSE Mean (valley buzz)</code>) and how LSD collapses a curved $16$-step ODE into one straight chord.</li>
+<li><strong>Right panel <code>(b)</code> (Microsoft VibeVoice)</strong>: The top row merges $7.5\ \mathrm{Hz}$ semantic and acoustic $\sigma$-VAE latents into a Qwen2.5 backbone feeding a 4-layer Next-Token Diffusion head. The bottom-left bar chart checks 90-minute podcast frame counts: $50\ \mathrm{Hz}$ (<code>270k</code>) and $12.5\ \mathrm{Hz}$ (<code>67.5k</code>) breach the <code>64K Ctx Cap</code>, whereas $7.5\ \mathrm{Hz}$ (<code>40.5k</code>) fits cleanly.</li>
+<li><strong>Bottom-right inset (<code>σ-VAE stops collapse</code>) and footer</strong>: Its vertical axis tracks <strong>encoder posterior std $\sigma_\phi$</strong>—collapsing downward toward zero for Vanilla VAE (red dashed curve) while staying flat inside the teal band for $\sigma$-VAE (note that this quantity runs opposite to <a class="fig-ref" href="#fig-72">Figure 72</a>(a)'s upward-diverging rollout error). The bottom banner contrasts this lightweight diffusion head against autoregressive <strong>MELLE</strong> on 90-minute 4-speaker podcasts.</li>
+</ol>
+<h4 id="sec-2-2">2. Minimal Hand-Calculated Toy Example: Eigenvalue Blow-Up, Wiener Shrinkage Proof, and Twin Cliffs</h4>
 <p>Consider a 1D zero-mean stationary acoustic latent $z_{t+1} = a z_t + u_t$ with $a = 0.96$ and signal variance $\sigma_z^2 = 0.50$. Under noise-free teacher forcing, small OOD positive feedback $\eta = 0.08$ drives open-loop errors via $e_{t+1} = (a + \eta)e_t = 1.04\,e_t$: after just $120$ steps ($16\ \mathrm{s}$), a single-step error grows by $1.04^{120} \approx 110.7\times$.</p>
-<p>Injecting independent $\sigma$-VAE training noise with variance $\sigma_{\mathrm{inj}}^2 = 0.35^2 = 0.1225$ automatically induces Wiener / ridge shrinkage on the optimal predictor:</p>
-<p>$$\gamma(\sigma_{\mathrm{inj}}) = \frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 \lt  1$$</p>
-<p>Once the closed-loop error eigenvalue drops strictly below $1$, every perturbation decays geometrically at $0.8353^k$, keeping even 90-minute multi-speaker podcasts strictly bounded.</p>
+<p>Why does injecting random training noise pull $1.04$ safely below $1$? Three lines of calculus prove <strong>Wiener / ridge shrinkage</strong>. With independent noise $\epsilon \sim \mathcal{N}(0, \sigma_{\mathrm{inj}}^2)$, regressing $z_{t+1} = a z_t + u_t$ linearly from noisy input $z_t + \epsilon$ and setting the derivative to zero gives:</p>
+<p>$$\begin{aligned}
+\mathcal{L}(w) &= \mathbb{E}\bigl[(a z_t - w(z_t + \epsilon))^2\bigr] = (a - w)^2\sigma_z^2 + w^2\sigma_{\mathrm{inj}}^2, \\
+\frac{\mathrm{d}\mathcal{L}}{\mathrm{d}w} &= -2(a - w)\sigma_z^2 + 2w\sigma_{\mathrm{inj}}^2 = 0 \implies w^* = a\,\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = a\,\gamma(\sigma_{\mathrm{inj}})
+\end{aligned}$$</p>
+<p>Plugging in $\sigma_{\mathrm{inj}} = 0.35$ ($\sigma_{\mathrm{inj}}^2 = 0.1225$) locks the shrinkage factor and closed-loop eigenvalue strictly below $1$:</p>
+<p>$$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 \lt  1$$</p>
+<p>Once $|\lambda_{\mathrm{cl}}| \lt  1$, every single-step perturbation decays geometrically at $0.8353^k$, keeping even 90-minute podcasts strictly bounded. Distinguish carefully between the two opposite cliffs flanking $\sigma$-VAE:</p>
+<blockquote>
+<p><strong>⚠️ Twin Cliffs to Keep Separate: Variance Collapse (Left) vs. Posterior Collapse (Right)</strong></p>
+<ul>
+<li><strong>Left cliff — Variance Collapse ($\sigma_{\mathrm{inj}} \to 0$)</strong>: The latent manifold flattens to a razor sheet with $\lambda_{\mathrm{cl}} = 1.04 > 1$; open-loop exposure bias snowballs (step-120 RMS hits <code>12.62</code>), sounding like pitch drift and metallic screeching.</li>
+<li><strong>Right cliff — Posterior Collapse ($\sigma_{\mathrm{inj}} \to \infty$)</strong>: Injected noise drowns the signal and drives channel SNR toward zero (at $\sigma_{\mathrm{inj}} = 2.0$, capacity drops to <code>0.0849 bits/dim</code>); the decoder ignores the white-noise latent, producing muffled blur.</li>
+</ul>
+</blockquote>
 <h4 id="sec-3-2">3. Zero-Skip Derivation: $\sigma$-VAE, VibeVoice's Exact $3{,}200\times$ Stride Chain, and Next-Token Diffusion</h4>
 <p><strong>Step 1: $\sigma$-VAE encoding and noise-tube radius</strong>. Let the continuous encoder emit mean $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$. Instead of predicting per-sample $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$, $\sigma$-VAE draws a noise scale $\sigma \sim \mathcal{N}(0, C_\sigma^2)$ (taking magnitude $|\sigma|$) to form noisy latents:</p>
 <p id="eq-15-5" class="equation-anchor">$$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{15-5}$$</p>
 <p>This creates a two-sided hard design window (derived fully in [★★] §15.4.2): $|\sigma|$ must exceed the critical lower stability bound $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$ to suppress drift, yet stay low enough to avoid channel-capacity collapse.</p>
-<p>On an 8-dim, 120-step trajectory in <code>E15-03</code> ($\sigma_{\min} = 0.1414$), disabling $\sigma$-VAE leaves $\lambda_{\mathrm{cl}} = 1.04$ and blows terminal RMS up to <strong><code>12.6183</code></strong>. Enabling $\sigma_{\mathrm{inj}} = 0.35$ contracts $\lambda_{\mathrm{cl}}$ to <code>0.8353</code> and locks terminal RMS at <strong><code>0.0944</code></strong> (<code>133×</code> smaller), while over-injecting $\sigma_{\mathrm{inj}} = 2.0$ collapses capacity to <strong><code>0.0849 bits/dim</code></strong> (posterior collapse).</p>
-<figure id="fig-72" class="book-figure"><a class="figure-original" href="../figures_en/fig72_ch15_sigma_vae_posterior.png" title="Open full-size figure"><img alt="Figure 72: Continuous Autoregressive Exposure-Bias Drift and the sigma-VAE Noise-Injection Stability Window — Exponential Blow-Up vs. Bounded Trajectory (Left) and the Feasible Corridor Between Stability and Collapse Bounds (Right)" src="../figures_en/fig72_ch15_sigma_vae_posterior.png" /></a><figcaption>Figure 72: Continuous Autoregressive Exposure-Bias Drift and the sigma-VAE Noise-Injection Stability Window — Exponential Blow-Up vs. Bounded Trajectory (Left) and the Feasible Corridor Between Stability and Collapse Bounds (Right)</figcaption></figure>
-<p>Read both panels of <strong><a class="fig-ref" href="#fig-72">Figure 72</a></strong> together: the left traces exponential off-manifold blow-up without $\sigma$-VAE versus steady bounded tracking inside the noise tube; the right sweeps $\sigma_{\mathrm{inj}}$ to isolate the unstable left zone, the feasible middle corridor, and the blurry posterior-collapse zone on the right.</p>
+<p>On an 8-dim, 120-step trajectory in <code>E15-03</code> ($\sigma_{\min} = 0.1414$), disabling $\sigma$-VAE leaves $\lambda_{\mathrm{cl}} = 1.04$ and blows terminal RMS up to <strong><code>12.6183</code></strong>. Enabling $\sigma_{\mathrm{inj}} = 0.35$ contracts $\lambda_{\mathrm{cl}}$ to <code>0.8353</code> and locks terminal RMS at <strong><code>0.0944</code></strong>—cutting drift by <strong><code>133.7×</code></strong> (<code>133×</code>+ exact, rounded to <code>134×</code> on the <a class="fig-ref" href="#fig-72">Figure 72</a> callout)—while over-injecting $\sigma_{\mathrm{inj}} = 2.0$ collapses capacity to <strong><code>0.0849 bits/dim</code></strong> (posterior collapse).</p>
+<figure id="fig-72" class="book-figure"><a class="figure-original" href="../figures_en/fig72_ch15_sigma_vae_posterior.png" title="Open full-size figure"><img alt="Figure 72: Continuous-Latent AR Exposure-Bias Drift and σ-VAE Stability Window — (a) Step-120 Blow-Up vs. σ=0.35 Convergence (134× Error Cut) and (b) Safe Design Corridor Between Instability and Posterior Collapse" src="../figures_en/fig72_ch15_sigma_vae_posterior.png" /></a><figcaption>Figure 72: Continuous-Latent AR Exposure-Bias Drift and σ-VAE Stability Window — (a) Step-120 Blow-Up vs. σ=0.35 Convergence (134× Error Cut) and (b) Safe Design Corridor Between Instability and Posterior Collapse</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-72">Figure 72</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps:</p>
+<ol>
+<li><strong>Left panel <code>(a)</code> (log y-axis; lower is stabler)</strong>: Both <code>No σ-VAE</code> (red solid, $\lambda_{\mathrm{cl}}=1.04$, step-120 RMS <code>12.62</code>) and <code>Insufficient Noise</code> (gold dashed, $\sigma=0.10 \lt  \sigma_{\min}$, $\lambda=1.02$) diverge exponentially; <code>σ-VAE</code> (teal solid, $\sigma=0.35, \lambda=0.84$) stays flat near <code>0.0944</code>, slashing error by <code>133.7×</code> (callout rounded <code>134×</code>).</li>
+<li><strong>Right panel <code>(b)</code> (dual colored axes)</strong>: Sweeping $\sigma_{\mathrm{inj}} \in [0, 1.0]$, the blue left curve ($\lambda_{\mathrm{cl}}(\sigma)$) crosses below the <code>1.0</code> red threshold at $\sigma_{\min} = 0.1414$, while the purple right curve (<code>Acoustic recon MSE</code>) rises monotonically with noise.</li>
+<li><strong>Middle green safe corridor</strong>: Red left ($\sigma \lt  0.1414$) is the exposure-bias instability zone; beige right ($\sigma > 0.55$ in this toy calibration) is the blurry posterior-collapse zone; only the green middle corridor (with the teal dot at $\sigma=0.35$, used by VibeVoice-class systems) combines long-horizon stability with sharp reconstruction.</li>
+</ol>
+<blockquote>
+<p><strong>🎧 Listen-as-You-Learn 15-B: Hear Exposure Bias Erupt After <code>1.28 s</code> and How $\sigma$-VAE Locks Stability (Shared gain <code>1.3255</code>)</strong></p>
+<p>Both clips share the same <code>2.56 s</code> five-vowel latent trajectory and initial step noise, differing only in whether $\sigma=0.40$ noise injection is enabled during training:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audition Clip / Key Timestamps &amp; Audible Shift)"><table>
+<thead>
+<tr>
+<th scope="col">Audition Clip</th>
+<th scope="col">Key Timestamps &amp; Audible Shift</th>
+<th scope="col" style="text-align: right;">First- / Second-Half RMSE</th>
+<th scope="col">Physical Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav"><code>ch15_cont_ar_drift_no_sigma.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_cont_ar_drift_no_sigma.wav" src="../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav">Use the WAV link above to download.</audio></td>
+<td><strong><code>0.00–1.28 s</code></strong> legible → <strong><code>1.28–2.56 s</code></strong> pitch slides and harsh metallic glitches erupt</td>
+<td style="text-align: right;"><code>3.3408</code> / <strong><code>7.5300</code></strong></td>
+<td>Without $\sigma$-VAE ($\lambda_{\mathrm{cl}}=1.07$), photocopy errors snowball off-manifold in the second half</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav"><code>ch15_cont_ar_sigma_vae_stable.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_cont_ar_sigma_vae_stable.wav" src="../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav">Use the WAV link above to download.</audio></td>
+<td>Steady across <code>0.08–2.48 s</code> (compare <strong><code>1.28–2.56 s</code></strong> final three syllables directly)</td>
+<td style="text-align: right;">Full <code>0.6136</code> / 2nd half <strong><code>0.5933</code></strong></td>
+<td>$\sigma=0.40$ shrinks $\lambda_{\mathrm{cl}}$ to <code>0.9224 &lt; 1</code>, slashing second-half distortion <strong><code>12.7×</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
 <p><strong>Step 2: VibeVoice's exact $3{,}200\times$ stride chain and 90-minute single-pass horizon</strong>. To fit <strong>90-minute</strong> multi-talker podcasts inside a standard $64\mathrm{k}$ context window, VibeVoice compresses $24\ \mathrm{kHz}$ audio down to <strong>$7.5\ \mathrm{Hz}$</strong> ($133.33\ \mathrm{ms}$/frame).</p>
 <p>Its mirror-symmetric acoustic encoder and decoder (~$340\mathrm{M}$ parameters each) stack 7 stages of causal depthwise-separable convolutions and modified Transformer blocks with 6 downsampling strides <strong><code>[8, 5, 5, 4, 2, 2]</code></strong>:</p>
 <p id="eq-15-6" class="equation-anchor">$$R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200 \implies f_r = \frac{24{,}000\ \mathrm{Hz}}{3{,}200} = 7.5\ \mathrm{Hz} \tag{15-6}$$</p>
@@ -558,14 +783,18 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <p>Kyutai's <strong>CALM (Continuous Audio Language Models, <code>2509.06926</code>)</strong> and its ~100M edge model <strong>Pocket-TTS</strong> answer yes. CALM swaps Chapter 3 Mimi's Split-RVQ for a <strong>continuous Mimi-VAE</strong>: $24\ \mathrm{kHz} \to 12.5\ \mathrm{Hz}$ ($1{,}920\times$ downsampling, 32-dim latents) for speech, and $25\ \mathrm{Hz}$ (128-dim latents) for music.</p>
 <p>Simultaneously, CALM removes Moshi's multi-codebook Depth Transformer in favor of a tiny MLP consistency flow head trained via Boffi et al.'s stochastic-interpolant flow-map framework (<code>arXiv:2406.07507</code>) and NeurIPS 2025 <strong>Lagrangian Self-Distillation (LSD, <code>arXiv:2505.18825</code>)</strong>, directly learning the two-time flow map jumping from $\tau_{\mathrm{src}} = 0$ to $\tau_{\mathrm{dst}} = 1$ in a single pass.</p>
 <h4 id="sec-2-3">2. Minimal Hand-Calculated Toy Example: 1-Step Euler Overshoot vs. Exact 1-Step LSD</h4>
-<p>Consider a curved 2D spiral flow pulling noise $\mathbf{x}_0$ inward linearly toward target $\mathbf{z}_t$ while rotating at angular rate $\omega = 2.4\ \mathrm{rad}$:</p>
+<p>Consider a curved 2D spiral flow pulling noise $\mathbf{x}_0$ inward linearly toward target $\mathbf{z}_t$ while rotating at angular rate $\omega$:</p>
 <p id="eq-15-8" class="equation-anchor">$$\mathbf{x}(\tau) = \mathbf{z}_t + (1 - \tau)\,\mathbf{R}(\omega\tau)\,(\mathbf{x}_0 - \mathbf{z}_t), \qquad \tau \in [0, 1] \tag{15-8}$$</p>
-<p>Standard conditional flow matching (CFM) learns only the instantaneous velocity $\mathbf{b}_\tau(\mathbf{x})$, so a 1-step Euler jump $\hat{\mathbf{x}}_1 = \mathbf{x}_0 + \mathbf{b}_0(\mathbf{x}_0)$ flies straight along the initial tangent far past the target.</p>
-<p>On a 4-dim test vector in <code>E15-05</code>, 1-step Euler suffers massive error <strong><code>8.0829</code></strong>, 4-step Euler still sits at <strong><code>1.3596</code></strong>, and even 16-step midpoint only reaches <strong><code>0.0153</code></strong>. LSD directly parameterizes the integrated two-time flow map $X_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{x}_{\tau_{\mathrm{src}}})$, achieving exact <strong><code>0.0</code></strong> error in 1 single step.</p>
+<p>Check why 1-step Euler misses on a quarter-turn arc: set target $\mathbf{z}_t = [0, 0]^\top$, noise start $\mathbf{x}_0 = [1, 0]^\top$, and $\omega = \pi/2$ ($90^\circ$). Differentiating <a class="eq-ref" href="#eq-15-8">Eq. (15-8)</a> at $\tau = 0$ gives instantaneous velocity $\mathbf{x}'(0) = [-1, +\pi/2]^\top \approx [-1, +1.57]^\top$. A 1-step Euler jump lands at:</p>
+<p>$$\hat{\mathbf{x}}_1^{\mathrm{Euler}} = [1, 0]^\top + 1 \cdot [-1, +1.57]^\top = [0, +1.57]^\top$$</p>
+<p>Flying straight along the initial tangent misses $[0, 0]^\top$ by <strong><code>1.57</code></strong>! By contrast, LSD learns the integrated chord $f_\phi([1, 0]^\top, 0, 1)$, landing on $[0, 0]^\top$ in 1 step with exact <strong><code>0.0</code></strong> error (see <a class="fig-ref" href="#fig-132">Fig. 132</a>(a), bottom right).</p>
+<p>Scaling to a 4-dim test vector with $\omega = 2.4\ \mathrm{rad}$ in <code>E15-05</code>, 1-step Euler suffers error <strong><code>8.0829</code></strong>, 4-step Euler sits at <strong><code>1.3596</code></strong>, and 16-step midpoint still leaves <strong><code>0.0153</code></strong>, whereas 1-step LSD reaches exact <strong><code>0.0</code></strong>.</p>
 <h4 id="sec-3-3">3. Zero-Skip Derivation: Continuous Mimi-VAE, LSD Flow-Map Equations, and Temperature Sampling</h4>
 <p><strong>First, continuous Mimi-VAE training</strong>. Keeping Mimi's causal SEANet and embedded causal Transformer while replacing vector quantization with a diagonal Gaussian bottleneck (zero discrete codebooks), the autoencoder minimizes time-domain, multi-scale spectral, adversarial Hinge, feature-matching, and light KL losses:</p>
 <p id="eq-15-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{VAE}} = \lambda_t \mathcal{L}_t(\mathbf{x}, \hat{\mathbf{x}}) + \lambda_f \mathcal{L}_f(\mathbf{x}, \hat{\mathbf{x}}) + \lambda_{\mathrm{adv}}\mathcal{L}_{\mathrm{adv}}(\hat{\mathbf{x}}) + \lambda_{\mathrm{feat}}\mathcal{L}_{\mathrm{feat}}(\mathbf{x}, \hat{\mathbf{x}}) + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \tag{15-9}$$</p>
-<p><strong>Second, linear flow matching and LSD two-time flow maps (bridging Ch. 12 §12.4)</strong>. Along the conditional interpolant $\mathbf{x}_\tau = (1-\tau)\boldsymbol{\epsilon} + \tau \mathbf{z}_t$ with instantaneous velocity $\mathbf{z}_t - \boldsymbol{\epsilon}$, unlike Chapter 12 §12.4's MeanFlow (which requires Jacobian-vector products), <strong>LSD</strong> parameterizes the two-time map $f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t)$ directly via the <strong>semigroup consistency law</strong> and <strong>Lagrangian time-derivative PDE</strong>:</p>
+<p><strong>Second, linear flow matching and LSD two-time flow maps (bridging Ch. 12 §12.4)</strong>. Along the conditional interpolant $\mathbf{x}_\tau = (1-\tau)\boldsymbol{\epsilon} + \tau \mathbf{z}_t$, instantaneous velocity is $\mathbf{z}_t - \boldsymbol{\epsilon}$.</p>
+<p>Picture the two equations below as <strong>direct vs. connecting flights</strong>: the <em>semigroup law</em> demands that flying "Beijing → Shanghai → Tokyo" lands identically to "Beijing → Tokyo" nonstop, while the <em>Lagrangian PDE</em> requires the heading at any arrival time to match the local wind velocity $\mathbf{b}_{\tau_{\mathrm{dst}}}$.</p>
+<p>Unlike Chapter 12 §12.4's MeanFlow (which requires Jacobian-vector products), <strong>LSD</strong> parameterizes $f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t)$ directly to satisfy both constraints:</p>
 <p id="eq-15-10" class="equation-anchor">$$\begin{aligned}
 f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{mid}}, \mathbf{h}_t),\; \tau_{\mathrm{mid}}, \tau_{\mathrm{dst}}, \mathbf{h}_t\Big) &= f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t), \\
 \frac{\partial}{\partial \tau_{\mathrm{dst}}}\, f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t) &= \mathbf{b}_{\tau_{\mathrm{dst}}}\!\bigl(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t),\; \mathbf{h}_t\bigr)
@@ -586,8 +815,10 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>Causal Decoder ($25\ \mathrm{Hz} \to 48\ \mathrm{kHz}$)</strong>: Stride chain <strong><code>[8, 6, 5, 2, 2, 2]</code></strong>, total upsampling $R_{\mathrm{dec}} = 8 \times 6 \times 5 \times 2 \times 2 \times 2 = 1{,}920$, natively reconstructing $25 \times 1{,}920 = 48{,}000\ \mathrm{Hz}$ studio audio:</li>
 </ul>
 <p id="eq-15-12" class="equation-anchor">$$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}920}{640} = 3.0, \qquad \Delta f_{\mathrm{Nyquist}} = \frac{f_{s,\mathrm{out}} - f_{s,\mathrm{in}}}{2} = 24.0 - 8.0 = +16.0\ \mathrm{kHz} \tag{15-12}$$</p>
-<p>To unite long-context efficiency, clean semantic–acoustic disentanglement, and fine continuous synthesis, VoxCPM2 organizes its 2B model into four cascaded stages (<code>LocEnc → TSLM → semi-discrete FSQ → RALM → LocDiT</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Stage Module / Verified Structural Specification)"><table>
+<p>To unite long-context efficiency, clean semantic–acoustic disentanglement, and fine continuous synthesis, VoxCPM2 organizes its 2B backbone into four cascaded stages. Trace a <strong>1-second audio tensor</strong> through the pipeline first:</p>
+<p><code>16 kHz input [16,000]</code> $\xrightarrow{\text{AudioVAE V2 enc}}$ <code>25 Hz latents [25, 64]</code> $\xrightarrow{\text{LocEnc } P=4}$ <code>6.25 Hz patches [6.25, 256]</code> $\xrightarrow{\text{TSLM + FSQ}}$ <code>512-d 9-lvl skeleton</code> $\xrightarrow{\text{RALM + LocDiT}}$ <code>predicted latents [25, 64]</code> $\xrightarrow{\text{AudioVAE V2 dec}}$ <strong><code>48 kHz wave [48,000]</code></strong>.</p>
+<p>Its semi-discrete FSQ applies $\mathbf{q} = \operatorname{round}(4\tanh(\mathbf{W}_{\mathrm{fsq}}\mathbf{h}))$: because $\tanh$ bounds values to $(-1, 1)$, scaling by $4$ and rounding produces $L = 9$ symmetric integers $\{-4, \dots, +4\}$. Only this semantic skeleton passes through discrete levels; all acoustic detail stays continuous inside <code>LocDiT</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Stage Module / Verified Structural Specification)"><table>
 <thead>
 <tr>
 <th scope="col">Stage Module</th>
@@ -630,85 +861,57 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 <h4 id="sec-3-4">3. Seed-TTS-Eval Apples-to-Apples Quantitative Comparison (Eight-Element Protocol)</h4>
-<p>Following our eight-element reporting rules (Chapter 13 §13.4), the table below compiles verified <strong>Seed-TTS-Eval</strong> metrics across continuous flagships and discrete / non-AR baselines. Here <code>test-en</code> draws from Common Voice English, <code>test-zh</code> from DiDiSpeech Mandarin, and <code>test-hard</code> from hard Chinese phrases; English WER uses <code>Whisper-large-v3</code>, Chinese CER uses <code>Paraformer-zh</code>, and <code>SIM-o</code> uses fine-tuned <code>WavLM-large</code> against raw prompts:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Openness &amp; Params)"><table>
+<p>Following our eight-element reporting rules (Chapter 13 §13.4), the table below compiles verified <strong>Seed-TTS-Eval</strong> metrics across continuous flagships and discrete / non-AR baselines. English WER uses <code>Whisper-large-v3</code>, Chinese CER uses <code>Paraformer-zh</code>, and <code>SIM-o</code> uses fine-tuned <code>WavLM-large</code> cosine similarity against raw prompts:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Model (Params &amp; Architecture) / test-en WER (%) / SIM-o)"><table>
 <thead>
 <tr>
-<th scope="col">Model</th>
-<th scope="col">Openness &amp; Params</th>
-<th scope="col">Paradigm</th>
-<th scope="col"><code>test-en</code> WER (%) $\downarrow$</th>
-<th scope="col"><code>test-en</code> <code>SIM-o</code> $\uparrow$</th>
-<th scope="col"><code>test-zh</code> CER (%) $\downarrow$</th>
-<th scope="col"><code>test-zh</code> <code>SIM-o</code> $\uparrow$</th>
+<th scope="col">Model (Params &amp; Architecture)</th>
+<th scope="col"><code>test-en</code> WER (%) $\downarrow$ / <code>SIM-o</code> $\uparrow$</th>
+<th scope="col"><code>test-zh</code> CER (%) $\downarrow$ / <code>SIM-o</code> $\uparrow$</th>
 <th scope="col"><code>test-hard</code> CER (%) $\downarrow$</th>
 <th scope="col">Primary Source</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Ground Truth</strong></td>
+<td><strong>Ground Truth</strong> (Real speech)</td>
+<td>$2.14$ / $0.734$</td>
+<td>$1.26$ / $0.755$</td>
 <td>—</td>
-<td>Real speech</td>
-<td>$2.14$</td>
-<td>$0.734$</td>
-<td>$1.26$</td>
-<td>$0.755$</td>
-<td>—</td>
-<td>Seed-TTS-Eval baseline</td>
+<td>Seed-TTS-Eval official baseline</td>
 </tr>
 <tr>
-<td><strong>VoxCPM2 (48 kHz)</strong></td>
-<td>Open · 2.0B</td>
-<td>Paradigm F asymmetric VAE + LocDiT</td>
-<td>$1.84$</td>
-<td><strong>$0.753$</strong></td>
-<td>$0.97$</td>
-<td><strong>$0.795$</strong></td>
+<td><strong>VoxCPM2</strong> (Open 2.0B · 48 kHz asymmetric VAE + LocDiT)</td>
+<td>$1.84$ / <strong>$0.753$</strong></td>
+<td>$0.97$ / <strong>$0.795$</strong></td>
 <td>$8.13$</td>
-<td>OpenBMB <code>VoxCPM2</code> official report</td>
+<td>OpenBMB official report</td>
 </tr>
 <tr>
-<td><strong>VibeVoice-1.5B</strong></td>
-<td>Open · 1.5B</td>
-<td>Paradigm F 7.5 Hz $\sigma$-VAE + NTD (90 min)</td>
-<td>$3.04$</td>
-<td>$0.689$</td>
-<td>$1.16$</td>
-<td>$0.744$</td>
+<td><strong>VibeVoice-1.5B</strong> (Open 1.5B · 7.5 Hz $\sigma$-VAE + NTD)</td>
+<td>$3.04$ / $0.689$</td>
+<td>$1.16$ / $0.744$</td>
 <td>—</td>
-<td>VibeVoice tech report (<code>2508.19205</code>)</td>
+<td>VibeVoice report (<code>2508.19205</code>)</td>
 </tr>
 <tr>
-<td><strong>Qwen3-TTS-12Hz-1.7B</strong></td>
-<td>Open · 1.7B</td>
-<td>Paradigm D/E dual-track 12.5 Hz multi-CB</td>
-<td><strong>$1.24$</strong></td>
-<td>See Ch. 13</td>
-<td>$0.77$</td>
-<td>See Ch. 13</td>
+<td><strong>Qwen3-TTS-12Hz-1.7B</strong> (Open 1.7B · 12.5 Hz dual-track multi-CB)</td>
+<td><strong>$1.24$</strong> / see Ch. 13</td>
+<td>$0.77$ / see Ch. 13</td>
 <td>—</td>
 <td><code>arXiv:2601.15621</code> Table 5</td>
 </tr>
 <tr>
-<td><strong>CosyVoice 3 (1.5B)</strong></td>
-<td>Open · 1.5B</td>
-<td>Paradigm C discrete FSQ + FM (RL-tuned)</td>
-<td>$1.45$ / $2.22^*$</td>
-<td>$0.720^*$</td>
-<td><strong>$0.71$</strong> / $1.12^*$</td>
-<td>$0.781^*$</td>
+<td><strong>CosyVoice 3</strong> (Open 1.5B · discrete FSQ + RL FM)</td>
+<td>$1.45$ / $2.22^*$ (<code>SIM-o</code> $0.720^*$)</td>
+<td><strong>$0.71$</strong> / $1.12^*$ (<code>SIM-o</code> $0.781^*$)</td>
 <td><strong>$5.83^*$</strong></td>
-<td><code>2601.15621</code> Table 5 / VoxCPM re-eval$^*$</td>
+<td><code>2601.15621</code> Table 5 / open re-eval$^*$</td>
 </tr>
 <tr>
-<td><strong>F5-TTS</strong></td>
-<td>Open · 0.3B</td>
-<td>Non-AR OT-CFM DiT</td>
-<td>$1.83$</td>
-<td>$0.647$</td>
-<td>$1.56$</td>
-<td>$0.741$</td>
+<td><strong>F5-TTS</strong> (Open 0.3B · non-AR OT-CFM DiT)</td>
+<td>$1.83$ / $0.647$</td>
+<td>$1.56$ / $0.741$</td>
 <td>$8.67$</td>
 <td><code>2601.15621</code> Table 5 / ModelScope</td>
 </tr>
@@ -729,10 +932,22 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <h4 id="sec-1-5">1. Physical and Information-Theoretic Intuition: Solving a Jigsaw Puzzle Anchor-First</h4>
 <p>An autoregressive model writes like a typewriter locked left-to-right from slot $1$ to slot $L$: even if slot $1$ is ambiguous while slot $50$ is obvious, it must commit blindly to slot $1$ first, propagating errors downstream.</p>
 <p>Absorbing-mask discrete diffusion works like a jigsaw puzzle. Forward corruption across continuous diffusion time $\tau \in [0, 1]$ randomly blacks out tokens into an absorbing state $[\mathrm{M}]$ (never reverting until $\tau = 1$ masks the entire canvas). During reverse inference, bidirectional attention scans the whole sequence at once, locks in the <strong>highest-confidence (or lowest-entropy)</strong> anchor tokens first, remasks uncertain transitions, and fills gaps seamlessly using freshly revealed left and right neighbors.</p>
-<figure id="fig-133" class="book-figure"><a class="figure-original" href="../figures_en/fig133_concept_discrete_diffusion_diffa.png" title="Open full-size figure"><img alt="Figure 133: Absorbing-Mask Discrete Diffusion Audio and Omni Architectures (DIFFA-2, LLaDA-TTS, and Omni-Diffusion) — Bidirectional Parallel Unmasking, Dual Semantic-Acoustic Adapters, and Block Diffusion Causal KV-Cache Topology" src="../figures_en/fig133_concept_discrete_diffusion_diffa.png" /></a><figcaption>Figure 133: Absorbing-Mask Discrete Diffusion Audio and Omni Architectures (DIFFA-2, LLaDA-TTS, and Omni-Diffusion) — Bidirectional Parallel Unmasking, Dual Semantic-Acoustic Adapters, and Block Diffusion Causal KV-Cache Topology</figcaption></figure>
-<p>Notice three complementary flows in <strong><a class="fig-ref" href="#fig-133">Figure 133</a></strong>: top shows <strong>DIFFA-2</strong> bridging Whisper into bidirectional LLaDA via dual semantic and acoustic adapters; middle shows <strong>LLaDA-TTS</strong> freezing outer acoustic context to infill edited spans seamlessly; bottom shows <strong>Block Diffusion</strong> marrying inter-block causal KV caching with intra-block bidirectional parallelism.</p>
-<h4 id="sec-2-5">2. Minimal Hand-Calculated Toy Example: Survival Schedules, ELBO Weights, and Multi-Step Gains</h4>
-<p>Following book notation <code>N1–N2</code>, <strong>continuous diffusion time is always $\tau \in (0, 1]$</strong>, and token index is $i \in \{1, \dots, L\}$ to stay distinct from discrete frame step $t$. Note the time-direction convention: whereas continuous flow matching (§15.2.3) flows from noise at $\tau = 0$ to data at $\tau = 1$, absorbing discrete diffusion follows forward-corruption convention from clean tokens at $\tau = 0$ to fully masked $[\mathrm{M}]$ at $\tau = 1$ (matching <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a>), with survival probability $\bar{\alpha}_\tau$ decreasing monotonically from $\bar{\alpha}_0 = 1$ to $\bar{\alpha}_1 = 0$. Compare two standard schedules:</p>
+<figure id="fig-133" class="book-figure"><a class="figure-original" href="../figures_en/fig133_concept_discrete_diffusion_diffa.png" title="Open full-size figure"><img alt="Figure 133: Three-Stage Evolution of Absorbing Discrete Diffusion — ① DIFFA-2 Parallel Unmasking (Noise Time τ: 1→0 &amp; Slots y_1..y_6) + VRPO Antithetic Sampling; ② LLaDA-TTS Frozen-Context Infilling; ③ Streaming Block Diffusion with Inter-Block Causal KV Cache" src="../figures_en/fig133_concept_discrete_diffusion_diffa.png" /></a><figcaption>Figure 133: Three-Stage Evolution of Absorbing Discrete Diffusion — ① DIFFA-2 Parallel Unmasking (Noise Time τ: 1→0 &amp; Slots y_1..y_6) + VRPO Antithetic Sampling; ② LLaDA-TTS Frozen-Context Infilling; ③ Streaming Block Diffusion with Inter-Block Causal KV Cache</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-133">Figure 133</a></strong> top-to-bottom along the <strong><code>① → ② → ③</code></strong> evolution arc:</p>
+<ol>
+<li><strong>Top <code>①</code> (Full-sequence parallel unmasking + VRPO)</strong>: Dual semantic and acoustic adapters feed audio prompt $\mathbf{p}_0$ into a bidirectional LLaDA backbone. The central grid separates vertical <strong>noise time $\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$</strong> from horizontal <strong>token slots $y_1 \dots y_6$</strong>, locking high-confidence tokens permanently once unmasked, while VRPO on the right backpropagates low-variance antithetic $\widehat{\Delta\mathrm{ELBO}}$ gradients.</li>
+<li><strong>Middle <code>②</code> (Frozen-context infilling)</strong>: Prefix <code>"The morning meeting moves"</code> and suffix <code>"in Conference Room #3"</code> remain frozen while four central <code>[M]</code> slots unmask bidirectionally into <code>"to 3:00 PM sharp today"</code>, matching both left timbre and right prosody seamlessly (impossible for causal AR).</li>
+<li><strong>Bottom <code>③</code> (Streaming Block Diffusion)</strong>: The $3\times 3$ block attention grid sets inter-block attention to causal <code>KV</code> (blocking future chunk $B_3$ with $-\infty$) while keeping intra-block attention bidirectional (<code>Bidir</code>). As soon as $B_1$ finishes, its KV cache locks and audio streams out, cutting TTFA to a single chunk.</li>
+</ol>
+<h4 id="sec-2-5">2. Minimal Hand-Calculated Toy Example: Time-Axis Warning, Survival Schedules, and ELBO Weights</h4>
+<blockquote>
+<p><strong>⚠️ Diffusion Time-Axis Direction Warning (Do Not Confuse with §15.2.3)</strong></p>
+<ul>
+<li><strong>§15.2.3 Continuous Flow Matching (OT-CFM / LSD)</strong>: $\tau = 0$ is pure noise and $\tau = 1$ is clean data; inference advances forward along $\tau: 0 \to 1$.</li>
+<li><strong>This section's Absorbing Discrete Diffusion (MDLM / LLaDA)</strong>: Follows forward-corruption convention—$\tau = 0$ is clean tokens, $\tau = 1$ is fully masked $[\mathrm{M}]$, and survival $\bar{\alpha}_\tau$ drops from $1$ to $0$. <strong>Reverse generation moves along $\tau: 1.0 \to 0.0$</strong>, matching <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a> and <a class="fig-ref" href="#fig-133">Figure 133</a>.</li>
+</ul>
+</blockquote>
+<p>Following book notation <code>N1–N2</code>, continuous diffusion time is always $\tau \in (0, 1]$, and token position is $i \in \{1, \dots, L\}$ (output tokens $y_1, \dots, y_6$ in <a class="fig-ref" href="#fig-133">Fig. 133</a>) to stay distinct from discrete frame step $t$. Compare two standard schedules:</p>
 <ol>
 <li><strong>Linear schedule</strong>: $\bar{\alpha}_\tau = 1 - \tau$ with $\bar{\alpha}'_\tau = -1$. At $\tau = 0.25$, mask rate is $1 - \bar{\alpha}_{0.25} = 0.25$ and continuous-time ELBO weight is $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1 / 0.25 = 4.0$.</li>
 <li><strong>Cosine schedule</strong>: $\bar{\alpha}_\tau = \cos\!\bigl(\frac{\pi}{2}\tau\bigr)$ with $\bar{\alpha}'_\tau = -\frac{\pi}{2}\sin\!\bigl(\frac{\pi}{2}\tau\bigr)$. At $\tau = 0.25$, retention stays high at $\cos(\pi/8) \approx 0.9239$ (mask rate <code>0.0761</code>, weight <code>7.8969</code>), and at $\tau = 0.50$, mask rate is only $1 - \frac{\sqrt{2}}{2} \approx 0.2929$. Cosine schedules concentrate refinement budget in the low-noise regime instead of rushing final acoustic details (verified in <code>E15-08</code>).</li>
@@ -743,7 +958,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p id="eq-15-13" class="equation-anchor">$$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{15-13}$$</p>
 <p><strong>Step 2: Conditional continuous-time negative ELBO (full CTMC proof in <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a>)</strong>. Given unmasked multimodal prompt $\mathbf{p}_0$ and target response $\mathbf{r}_0 \in \mathcal{V}^{L'}$, corrupting only $\mathbf{r}_0$ via <a class="eq-ref" href="#eq-15-13">Eq. (15-13)</a> yields the Rao-Blackwellized <strong>weighted masked cross-entropy</strong> bound formalized by <strong>MDLM</strong> (Sahoo et al., NeurIPS 2024, <code>arXiv:2406.07524</code>, Apache-2.0):</p>
 <p id="eq-15-14" class="equation-anchor">$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{15-14}$$</p>
-<p><strong>Degenerate-Limit Check</strong>: Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the weight simplifies to $-\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau) = 1/\tau$—the exact training loss of the foundational 8B masked diffusion LLM <strong>LLaDA</strong> (Nie et al., <code>arXiv:2502.09992</code>, MIT) as well as DIFFA-2 and LLaDA-TTS. Because the expected masked count scales linearly with $\tau$, multiplying by $1/\tau$ balances every noise scale identically (advanced §15.4.1 proves this bound has exact zero gap to true joint NLL under the Bayes-optimal denoiser).</p>
+<p><strong>Degenerate-Limit &amp; Hazard-Rate Intuition</strong>: How should you read the leading weight $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$ in <a class="eq-ref" href="#eq-15-14">Eq. (15-14)</a>? It is the statistical <strong>unmasking hazard rate</strong>: numerator $-\bar{\alpha}'_\tau$ is the instantaneous rate of newly revealed tokens, while denominator $1 - \bar{\alpha}_\tau$ is the fraction still masked.</p>
+<p>Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, this simplifies to $1/\tau$—the exact training loss of 8B <strong>LLaDA</strong> (Nie et al., <code>arXiv:2502.09992</code>, MIT), DIFFA-2, and LLaDA-TTS. Because the expected masked count scales linearly with $\tau$, multiplying by $1/\tau$ balances every noise level identically (§15.4.1 proves zero variational gap under the Bayes-optimal denoiser).</p>
 <p><strong>Step 3: Reverse parallel unmasking and confidence / negative-entropy remasking (ReMDM, <code>arXiv:2503.00307</code>)</strong>. Starting from fully masked $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ over $S$ annealing steps $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$—where Wang et al.'s <strong>ReMDM</strong> further permits iterative remasking of low-confidence unmasked tokens for error correction and inference-time scaling—stepping from $\tau_{\mathrm{src}} = \tau_{s-1}$ to $\tau_{\mathrm{dst}} = \tau_s$ evaluates the bidirectional Transformer <strong>once</strong> across all masked sites $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$:</p>
 <ol>
 <li>Sample candidates $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ with temperature $T_{\mathrm{temp}}$ (or top-$p$) for all $i \in \mathcal{M}_s$;</li>
@@ -753,10 +969,83 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <ol start="3">
 <li>Keep only the top-$K_s$ highest-scoring tokens needed to match target remaining masks $\lfloor L'(1 - \bar{\alpha}_{\tau_{\mathrm{dst}}}) \rfloor$, leaving (or remasking in ReMDM) lower-confidence sites as $[\mathrm{M}]$ for re-prediction with richer bidirectional context.</li>
 </ol>
-<p>Why do too few steps create audible glitches? Tokens unmasked inside the same step are sampled <strong>conditionally independently</strong>—at $S = 1$ or $S = 2$, neighboring acoustic frames commit simultaneously without seeing each other, causing formant jumps and syllable seams.</p>
+<p>Why do too few steps create audible glitches? Walk through <strong><a class="fig-ref" href="#fig-133">Figure 133</a> <code>①</code></strong>'s six slots $y_1 \dots y_6$ across <strong>3 reverse unmasking steps</strong> ($\tau: 1.0 \to 0.6 \to 0.2 \to 0.0$):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Step &amp; Noise Time / Current 6-Slot Sequence)"><table>
+<thead>
+<tr>
+<th scope="col">Step &amp; Noise Time $\tau$</th>
+<th scope="col">Current 6-Slot Sequence</th>
+<th scope="col">Bidirectional Top Confidence per Masked Slot</th>
+<th scope="col">Action (Lock Highest-Confidence Slots)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Init</strong> ($\tau = 1.0$)</td>
+<td><code>[ [M], [M], [M], [M], [M], [M] ]</code></td>
+<td>—</td>
+<td>Fully masked canvas; no tokens committed</td>
+</tr>
+<tr>
+<td><strong>Step 1</strong> ($\tau \to 0.6$)</td>
+<td><code>[ [M], y_2, [M], [M], y_5, [M] ]</code></td>
+<td><code>[0.42, 0.91*, 0.55, 0.38, 0.88*, 0.49]</code></td>
+<td>Lock high-confidence anchors $y_2, y_5$ first</td>
+</tr>
+<tr>
+<td><strong>Step 2</strong> ($\tau \to 0.2$)</td>
+<td><code>[ y_1, y_2, y_3, [M], y_5, y_6 ]</code></td>
+<td><code>[0.89*, –, 0.84*, 0.61, –, 0.86*]</code></td>
+<td>Seeing $y_2, y_5$ boosts neighbor confidence; lock $y_1, y_3, y_6$</td>
+</tr>
+<tr>
+<td><strong>Step 3</strong> ($\tau \to 0.0$)</td>
+<td><code>[ y_1, y_2, y_3, y_4, y_5, y_6 ]</code></td>
+<td><code>[–, –, –, 0.96*, –, –]</code></td>
+<td>Full L/R context resolves bridge slot $y_4$ cleanly</td>
+</tr>
+</tbody>
+</table></div>
+<p>This walkthrough exposes the root cause: tokens revealed in the same step are sampled <strong>conditionally independently</strong>. Crushing inference to $S = 1$ forces slots 1, 3, 4, and 6 to guess blindly at <code>38%–55%</code> confidence without seeing anchors $y_2, y_5$, producing formant jumps and syllable seams.</p>
 <p>On a 64-frame locally coupled sequence in <code>E15-09</code>, confidence unmasking jumps sharply across $S$: from <code>47.79%</code> ($S=1$) and <code>72.40%</code> ($S=2$) to <code>99.09%</code> ($S=4$), <code>99.61%</code> ($S=8$), and <code>100.00%</code> ($S=16$). At 8 steps, both confidence (<code>99.61%</code>) and negative entropy (<code>85.03%</code>) handily outperform random unmasking (<code>69.01%</code>).</p>
-<figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures_en/fig73_ch15_masked_diffusion_steps.png" title="Open full-size figure"><img alt="Figure 73: Absorbing-Mask Discrete Diffusion Step-Accuracy Curves and Schedule Comparison — Confidence, Negative-Entropy, and Random Unmasking Over 1–16 Steps (Left) vs. Linear and Cosine Survival and ELBO Weights (Right)" src="../figures_en/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>Figure 73: Absorbing-Mask Discrete Diffusion Step-Accuracy Curves and Schedule Comparison — Confidence, Negative-Entropy, and Random Unmasking Over 1–16 Steps (Left) vs. Linear and Cosine Survival and ELBO Weights (Right)</figcaption></figure>
-<p>In <strong><a class="fig-ref" href="#fig-73">Figure 73</a></strong>, the left panel highlights the steep accuracy knee between $S = 2, 4,$ and $8$ where local coupling locks into bidirectional consistency, while the right panel plots linear $\bar{\alpha}_{\mathrm{lin}}(\tau) = 1 - \tau$ and cosine $\bar{\alpha}_{\mathrm{cos}}(\tau) = \cos(\frac{\pi}{2}\tau)$ survival probabilities (<code>0.2929</code> mask rate at $\tau = 0.5$, matching <code>E15-08</code>) alongside their continuous-time ELBO weights.</p>
+<figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures_en/fig73_ch15_masked_diffusion_steps.png" title="Open full-size figure"><img alt="Figure 73: Absorbing-Mask Discrete Diffusion Step Phase Transition and Schedule Profiles — (a) Confidence-First Hits 99.1% at 4 Steps vs. Neg-Entropy and Random Unmasking; (b) Linear vs. Cosine Survival Probabilities and ELBO Weights" src="../figures_en/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>Figure 73: Absorbing-Mask Discrete Diffusion Step Phase Transition and Schedule Profiles — (a) Confidence-First Hits 99.1% at 4 Steps vs. Neg-Entropy and Random Unmasking; (b) Linear vs. Cosine Survival Probabilities and ELBO Weights</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-73">Figure 73</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps:</p>
+<ol>
+<li><strong>Left panel <code>(a)</code> ($S = 1 \to 16$ phase transition)</strong>: All three strategies start pinned at <code>47.8%</code> for $S = 1$. Between $S = 2$ and $S = 4$, <code>Confidence-First Unmasking</code> (teal solid) leaps to <code>99.1%</code> (<code>99.6%</code> at 8 steps, <code>100.0%</code> at 16), decisively beating <code>Neg-Entropy-First</code> (blue dashed) and <code>Random Parallel</code> (red dotted).</li>
+<li><strong>Right panel <code>(b)</code> (direction note)</strong>: The x-axis plots forward corruption $\tau: 0.0 \to 1.0$ left-to-right (clean to masked), so <strong>read reverse generation right-to-left ($\tau: 1.0 \to 0.0$)</strong>. Teal/blue curves read the left axis ($\bar{\alpha}(\tau)$); red/ochre curves read the right axis ($w(\tau)$).</li>
+<li><strong>Green low-noise tail ($\tau \lt  0.25$)</strong>: Cosine survival (teal solid) stays flatter than linear (blue dashed) while cosine ELBO weight (red dash-dot) rises higher, concentrating fine unmasking steps on final acoustic polishing.</li>
+</ol>
+<blockquote>
+<p><strong>🎧 Listen-as-You-Learn 15-C: Hear "2-Step Parallel Seam Glitches vs. 8-Step Smooth Refinement" (Shared gain <code>1.3255</code>)</strong></p>
+<p>Both clips decode through the exact same 12-cluster cosine confidence-first discrete diffusion sampler, changing only the step count from $S = 2$ to $S = 8$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
+<thead>
+<tr>
+<th scope="col">Audition Clip</th>
+<th scope="col">Key Timestamps &amp; Listening Cue</th>
+<th scope="col" style="text-align: right;">Token / Transition Acc.</th>
+<th scope="col" style="text-align: right;">Log-Mel RMSE</th>
+<th scope="col">Physical Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav"><code>ch15_discrete_diff_2step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_diff_2step.wav" src="../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav">Use the WAV link above to download.</audio></td>
+<td>Focus on <strong><code>0.58–2.02 s</code></strong> middle syllables <code>/i/-/e/-/u/</code> for abrupt cuts and frame pops</td>
+<td style="text-align: right;"><code>56.25%</code> / <code>42.86%</code></td>
+<td style="text-align: right;">$1.2671$</td>
+<td>Too many $S=2$ tokens commit blindly in parallel before seeing neighbor anchors</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav"><code>ch15_discrete_diff_8step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_diff_8step.wav" src="../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav">Use the WAV link above to download.</audio></td>
+<td>Same <strong><code>0.58–2.02 s</code></strong> span flows smoothly; compare against 15-B <code>sigma_vae_stable</code></td>
+<td style="text-align: right;"><strong><code>100%</code></strong> / <strong><code>100%</code></strong></td>
+<td style="text-align: right;">$0.7307$</td>
+<td>8 steps remove seams completely; residual <code>0.7307</code> (&gt; continuous <code>0.6136</code>) is the discrete vocabulary floor</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
 <h3 id="sec-15-3-2">15.3.2 Block Diffusion Streaming KV Cache and Three Flagships: DIFFA-2, LLaDA-TTS, and Omni-Diffusion</h3>
 <h4 id="sec-1-6">1. Block Diffusion: Breaking the Full-Sequence Streaming Latency Deadlock</h4>
 <p>Full-sequence bidirectional diffusion suffers two production blockers. First, every token attends bidirectionally across all $L$ positions, invalidating autoregressive <strong>KV caching</strong> and driving total attention cost to $S_{\mathrm{full}}(L_p + L)^2$. Second, no audio frame can play until all $S_{\mathrm{full}}$ full-sequence steps complete—making Time-to-First-Audio (TTFA) equal entire utterance runtime and blocking open-ended streaming.</p>
@@ -768,28 +1057,40 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \mathcal{C}_{\mathrm{block}} &= \sum_{b=0}^{N_b - 1} S_{\mathrm{blk}}\,B_{\mathrm{blk}}\,\bigl(L_p + (b + 1)B_{\mathrm{blk}}\bigr), \\
 \mathcal{C}_{\mathrm{AR}} &= \sum_{t=0}^{L - 1} \bigl(L_p + t + 1\bigr)
 \end{aligned} \tag{15-16}$$</p>
-<p><strong>Dual-Limit Check (<code>E15-11</code>)</strong>: Setting $B_{\mathrm{blk}} = 1, S_{\mathrm{blk}} = 1$ reduces $\mathcal{C}_{\mathrm{block}}$ identically to pure AR $\mathcal{C}_{\mathrm{AR}}$ (error <code>0.0</code>); setting $B_{\mathrm{blk}} = L, S_{\mathrm{blk}} = S_{\mathrm{full}}, L_p = 0$ reduces it identically to full-sequence diffusion $\mathcal{C}_{\mathrm{full}}$ (error <code>0.0</code>).</p>
-<p>For $L = 128$ frames ($10.2\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$) and $L_p = 32$, Block Diffusion ($B_{\mathrm{blk}} = 16$, $1.28\ \mathrm{s}$/block, $S_{\mathrm{blk}} = 4$) shrinks TTFA from <strong><code>455.68 ms</code></strong> (32-step full diffusion) down to <strong><code>17.23 ms</code></strong> (<strong><code>26.45×</code></strong> faster) while cutting total attention compute by <strong><code>15.38×</code></strong> via KV-cache reuse.</p>
+<p><strong>Dual-Limit Check &amp; 3-Line Arithmetic (<code>E15-11</code>)</strong>: Setting $B_{\mathrm{blk}} = 1, S_{\mathrm{blk}} = 1$ reduces $\mathcal{C}_{\mathrm{block}}$ identically to pure AR $\mathcal{C}_{\mathrm{AR}}$ (error <code>0.0</code>); setting $B_{\mathrm{blk}} = L, S_{\mathrm{blk}} = S_{\mathrm{full}}, L_p = 0$ reduces it identically to full-sequence diffusion $\mathcal{C}_{\mathrm{full}}$ (error <code>0.0</code>).</p>
+<p>Plug in concrete streaming numbers—$L_p = 32$, $L = 128$ ($10.24\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$), $B_{\mathrm{blk}} = 16$ ($N_b = 8$ blocks, $1.28\ \mathrm{s}$ each), $S_{\mathrm{blk}} = 4$, and $S_{\mathrm{full}} = 32$:</p>
+<p>$$\begin{aligned}
+\mathcal{C}_{\mathrm{full}} &= 32 \times (32 + 128)^2 = \mathbf{819{,}200}, \\
+\mathcal{C}_{\mathrm{block}}^{(b=0)} &= 4 \times 16 \times (32 + 16) = \mathbf{3{,}072}, \\
+\mathcal{C}_{\mathrm{block}} &= 64 \times \sum_{b=0}^{7}(48 + 16b) = 64 \times 832 = \mathbf{53{,}248} \implies \frac{819{,}200}{53{,}248} = \mathbf{15.38\times}
+\end{aligned}$$</p>
+<p>Full-sequence diffusion must finish all $819{,}200$ attention pairs before emitting frame 1, whereas Block Diffusion streams audio after just $3{,}072$ pairs (<code>266×</code> less pre-playback work). That slashes TTFA from <strong><code>455.68 ms</code></strong> down to <strong><code>17.23 ms</code></strong> (<strong><code>26.45×</code></strong> faster at <code>10.24 s</code>, <strong><code>130×</code></strong> faster at <code>30 s</code>) while cutting total attention pairs <strong><code>15.38×</code></strong>.</p>
 <h4 id="sec-2-6">2. Architectural Anatomy of Three Discrete Diffusion Flagships</h4>
 <ol>
-<li><strong>DIFFA (<code>arXiv:2507.18452</code>) &amp; DIFFA-2 (<code>arXiv:2601.23161</code>) — Discrete Diffusion General Audio Understanding</strong>:
-   - Connects a frozen <strong>Whisper-Large-V3</strong> encoder to the <strong>LLaDA-8B</strong> bidirectional masked diffusion backbone.
-   - <strong>Dual-adapter disentanglement</strong>: A <em>semantic adapter</em> projects top Whisper layers for lexical ASR alignment, while an <em>acoustic adapter</em> uses Q-Former queries over intermediate Whisper layers to capture paralinguistics, emotion, and ambient sound—fixing standard ASR encoders' tendency to discard non-lexical acoustics.
-   - <strong>Four-stage curriculum</strong>: Stage 1 trains the semantic adapter on ASR → Stage 2 trains both adapters jointly on captioning and paralinguistics → Stage 3 LoRA-adapts LLaDA-8B on large-scale audio instructions via <a class="eq-ref" href="#eq-15-14">Eq. (15-14)</a> → Stage 4 applies <strong>VRPO</strong> (§15.3.3) for diffusion preference alignment.</li>
-<li><strong>LLaDA-TTS (<code>arXiv:2603.26364</code>, BRVoice) — Fixed-Step Parallel Synthesis &amp; Zero-Shot Word-Level Editing</strong>:
-   - <strong>Seamless AR-to-dLLM adaptation</strong>: Initializes directly from autoregressive <strong>CosyVoice 3 (<code>Qwen2-0.5B</code>)</strong> over $25\ \mathrm{Hz}$ single-codebook FSQ speech tokens ($3^8 = 6{,}561$ vocab), replacing the lower-triangular causal mask with full bidirectional attention (masking only padding) to avoid pre-training from scratch.
-   - <strong>Fixed $S = 64$ steps decouple duration from latency</strong>: Whether generating 3 s or 15 s of speech, generation finishes in a fixed $64$ parallel unmasking steps (linear schedule, temperature nucleus sampling, top-$K$ confidence selection) before CosyVoice vocoding to $24\ \mathrm{kHz}$.
-   - <strong>Native zero-shot word-level editing (insert/delete/replace with zero retraining)</strong>: Specific internal attention heads (e.g., <code>L16-H2</code> and <code>L11-H5</code>) track exact text-to-speech alignment. To edit a word, the model locates its speech token span, expands <strong>coarticulation margins</strong> on both sides (<strong>$C = 5$ tokens</strong> per side for replacement; <strong>$S = 3$ tokens</strong> per side for insertion/deletion), freezes all outer tokens, and runs standard bidirectional unmasking inside the masked window. Experiment <code>E15-10</code> verifies editing span $[40, 52)$ with $C = 5$ (<code>22</code> masked tokens): exact <strong><code>0</code></strong> edits outside the window and <strong><code>100%</code></strong> infilling accuracy inside.</li>
-<li><strong>Omni-Diffusion (<code>arXiv:2603.06577</code>) — First Unified Text–Speech–Image Discrete Diffusion Omni Model</strong>:
-   - Builds on <strong>Dream-7B-Instruct</strong> as a shared bidirectional dLLM unifying text BPE, visual <strong>MAGViT-v2</strong> discrete tokens, <strong>SenseVoiceSmall</strong> speech understanding, and <strong>GLM-4-Voice</strong> speech generation tokens—forming the first any-to-any omni-modal model completely free of autoregressive decoders.
-   - <strong>Attenuated Tail-Pad Masking</strong>: To prevent overfitting trailing <code>[PAD]</code> tokens across variable-length multimodal sequences, masked loss on tail pads is multiplied by explicit attenuation factor <strong>$\gamma = 0.6$</strong>.
-   - <strong>Negative-entropy decoding with tail position penalty</strong>: On long sequences, bidirectional diffusion tends to unmask simultaneously from both start and end inward, colliding into prosodic or grammatical seams in the middle. Omni-Diffusion pairs special-token pre-infilling with a tail <strong>position penalty</strong> (using 0-based indices $i \in \{0, \dots, L-1\}$, with base weight <strong>$\gamma_p = 0.5$</strong> over the last $N^T = L - 100$ tokens):</li>
+<li><strong>DIFFA (<code>arXiv:2507.18452</code>) &amp; DIFFA-2 (<code>arXiv:2601.23161</code>) — Discrete Diffusion General Audio Understanding</strong>:<ul>
+<li>Connects a frozen <strong>Whisper-Large-V3</strong> encoder to the <strong>LLaDA-8B</strong> bidirectional masked diffusion backbone.</li>
+<li><strong>Dual-adapter disentanglement</strong>: A <em>semantic adapter</em> projects top Whisper layers for lexical ASR alignment, while an <em>acoustic adapter</em> uses Q-Former queries over intermediate Whisper layers to capture paralinguistics, emotion, and ambient sound—fixing standard ASR encoders' tendency to discard non-lexical acoustics.</li>
+<li><strong>Four-stage curriculum</strong>: Stage 1 trains the semantic adapter on ASR → Stage 2 trains both adapters jointly on captioning and paralinguistics → Stage 3 LoRA-adapts LLaDA-8B on large-scale audio instructions via <a class="eq-ref" href="#eq-15-14">Eq. (15-14)</a> → Stage 4 applies <strong>VRPO</strong> (§15.3.3) for diffusion preference alignment.</li>
+</ul>
+</li>
+<li><strong>LLaDA-TTS (<code>arXiv:2603.26364</code>, BRVoice) — Fixed-Step Parallel Synthesis &amp; Zero-Shot Word-Level Editing</strong>:<ul>
+<li><strong>Seamless AR-to-dLLM adaptation</strong>: Initializes directly from autoregressive <strong>CosyVoice 3 (<code>Qwen2-0.5B</code>)</strong> over $25\ \mathrm{Hz}$ single-codebook FSQ speech tokens ($3^8 = 6{,}561$ vocab), replacing the lower-triangular causal mask with full bidirectional attention (masking only padding) to avoid pre-training from scratch.</li>
+<li><strong>Fixed $S = 64$ steps decouple duration from latency</strong>: Whether generating 3 s or 15 s of speech, generation finishes in a fixed $64$ parallel unmasking steps (linear schedule, temperature nucleus sampling, top-$K$ confidence selection) before CosyVoice vocoding to $24\ \mathrm{kHz}$.</li>
+<li><strong>Native zero-shot word-level editing (insert/delete/replace with zero retraining)</strong>: Specific internal attention heads (e.g., <code>L16-H2</code> and <code>L11-H5</code>) track exact text-to-speech alignment. To edit a word, the model locates its speech token span, expands <strong>coarticulation margins</strong> on both sides (<strong>$C = 5$ tokens</strong> per side for replacement; <strong>$S = 3$ tokens</strong> per side for insertion/deletion), freezes all outer tokens, and runs standard bidirectional unmasking inside the masked window. Experiment <code>E15-10</code> verifies editing span $[40, 52)$ with $C = 5$ (<code>22</code> masked tokens): exact <strong><code>0</code></strong> edits outside the window and <strong><code>100%</code></strong> infilling accuracy inside.</li>
+</ul>
+</li>
+<li><strong>Omni-Diffusion (<code>arXiv:2603.06577</code>) — First Unified Text–Speech–Image Discrete Diffusion Omni Model</strong>:<ul>
+<li>Builds on <strong>Dream-7B-Instruct</strong> as a shared bidirectional dLLM unifying text BPE, visual <strong>MAGViT-v2</strong> discrete tokens, <strong>SenseVoiceSmall</strong> speech understanding, and <strong>GLM-4-Voice</strong> speech generation tokens—forming the first any-to-any omni-modal model completely free of autoregressive decoders.</li>
+<li><strong>Attenuated Tail-Pad Masking</strong>: To prevent overfitting trailing <code>[PAD]</code> tokens across variable-length multimodal sequences, masked loss on tail pads is multiplied by explicit attenuation factor <strong>$\gamma = 0.6$</strong>.</li>
+<li><strong>Negative-entropy decoding with tail position penalty</strong>: On long sequences, bidirectional diffusion tends to unmask simultaneously from both start and end inward, colliding into prosodic or grammatical seams in the middle. Omni-Diffusion pairs special-token pre-infilling with a tail <strong>position penalty</strong> (using 0-based indices $i \in \{0, \dots, L-1\}$, with base weight <strong>$\gamma_p = 0.5$</strong> over the last $N^T = L - 100$ tokens):</li>
+</ul>
+</li>
 </ol>
 <p id="eq-15-17" class="equation-anchor">$$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\gamma_p\,\frac{i}{L}, \qquad i \in \{0, \dots, L - 1\} \tag{15-17}$$</p>
 <p>In <code>E15-10</code> on length $L = 140$, enabling $\gamma_p = 0.5$ shifts the mean unmasking step of the final 40 tokens cleanly from <strong><code>4.725</code></strong> back to <strong><code>7.900</code></strong>, suppressing premature tail unmasking and mid-sequence collisions.</p>
 <p>On the ASR and efficient-backbone side, <strong>Whisper-LLaDA</strong> (Wang et al., <code>arXiv:2509.16622</code>) explores audio-conditioned masked diffusion for ASR and deliberation processing. Meanwhile, Google DeepMind's <strong>DiffusionGemma</strong> (<code>arXiv:2608.00146</code>) introduces a <strong>25.2B-total / 3.8B-active MoE</strong> discrete-diffusion backbone (~<code>1,500 tok/s</code> on H100), which Khurdula et al. (<code>arXiv:2607.13013</code>) adapt while frozen into an audio-native ASR system (<code>diffusion-gemma-asr-small</code>).</p>
 <p>The master table below consolidates all seven Paradigm F flagship systems covered in this chapter (every parameter verified from primary papers):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (System &amp; arXiv ID / Sample &amp; Frame Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (System &amp; arXiv ID / Sample &amp; Frame Rate)"><table>
 <thead>
 <tr>
 <th scope="col">System &amp; arXiv ID</th>
@@ -867,9 +1168,12 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>Recall Chapter 11 §11.3: given audio prompt $\mathbf{x}$ and preference pair $(\mathbf{y}_w, \mathbf{y}_l)$, DPO relies on exact log-likelihood ratios $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$. Bidirectional discrete diffusion lacks closed-form $\ln\pi_\theta(\mathbf{y}\mid\mathbf{x})$, forcing a Monte Carlo <strong>ELBO estimator</strong> $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ over random time $\tau$ and masks $\mathbf{m}$.</p>
 <p>A subtle statistical trap lurks here: <strong>even when $\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y})$ is strictly unbiased for the true ELBO, passing it through the strictly convex function $f(z) = -\ln\sigma(z) = \ln(1 + e^{-z})$ induces systematic positive Jensen bias</strong>:</p>
 <p id="eq-15-18" class="equation-anchor">$$\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta})\bigr] > -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}]\bigr) \tag{15-18}$$</p>
-<p>Second-order Taylor expansion shows immediately that both this nonlinear bias and gradient noise scale linearly with estimator variance $\mathrm{Var}(\hat{\Delta})$. Under tight training budgets (e.g., $N_{\mathrm{mc}} = 8$ forward passes per pair), naive Monte Carlo causes exploding variance, shifted preference margins, and unstable training. <strong>VRPO</strong> sharply reduces this variance via two exact pillars.</p>
-<h4 id="sec-2-7">2. Minimal Hand-Calculated Toy Example: How Antithetic Pairing Erases Variance for Free</h4>
-<p>Suppose an estimator $X(\tau) = 1 - \tau$ decreases monotonically with diffusion time $\tau \in (0, 1]$ (more masking means less policy-vs-reference signal), giving single-draw variance $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$:</p>
+<p>Verify with two quick numbers how an unbiased estimator biases a convex loss: let true margin $\Delta = 0$, so true loss is $-\ln\sigma(0) = \ln 2 \approx \mathbf{0.6931}$. If an unbiased Monte Carlo estimate swings 50/50 to $+2$ or $-2$ (mean still exact $0$), expected loss jumps to:</p>
+<p>$$\mathbb{E}[f(\hat{\Delta})] = \frac{1}{2}\bigl[-\ln\sigma(+2) - \ln\sigma(-2)\bigr] = \frac{1}{2}(0.1269 + 2.1269) = \mathbf{1.1269}\quad (\text{inflated }+62.6\%\text{ by variance alone!})$$</p>
+<p>Second-order Taylor expansion confirms that both nonlinear bias and gradient jitter scale linearly with $\mathrm{Var}(\hat{\Delta})$. Under a fixed forward budget (e.g., $N_{\mathrm{mc}} = 8$), <strong>VRPO (Variance-Reduced Preference Optimization)</strong> cuts variance via two exact pillars.</p>
+<h4 id="sec-2-7">2. Minimal Hand-Calculated Toy Example: The Playground Seesaw Effect of Antithetic Pairing</h4>
+<p>Picture <strong>VRPO Antithetic Pairing</strong> as a <strong>playground seesaw</strong>: drawing one random point tilts the plank up or down unpredictably, whereas seating balanced partners at $(u, 1-u)$ and $(\tau, 1-\tau)$ forces a $+0.3$ swing on one side to meet a $-0.3$ offset on the other—canceling linear slope noise when averaged.</p>
+<p>Verify in one line of algebra: suppose $X(\tau) = 1 - \tau$ ($\tau \sim \mathcal{U}(0, 1]$), with single-draw variance $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$:</p>
 <ol>
 <li><strong>Two i.i.d. draws</strong>: $\bar{X}_{\mathrm{iid}} = \frac{1}{2}(X(\tau_1) + X(\tau_2))$ halves variance to $\frac{1}{24} \approx 0.0417$.</li>
 <li><strong>Antithetic pairing</strong>: Set $\tau_2 = 1 - \tau_1$, forming $\tilde{X}_{\mathrm{anti}} = \frac{1}{2}(X(\tau_1) + X(1 - \tau_1)) = \frac{1}{2}((1-\tau_1) + \tau_1) \equiv 0.5$. Because the paired draws are negatively correlated ($\rho = -1$), combined variance $\mathrm{Var}(\tilde{X}_{\mathrm{anti}}) = \frac{1}{2}(1 + \rho)\mathrm{Var}(X)$ collapses straight to <strong><code>0</code></strong>. In real masked-diffusion ELBOs, strong negative correlation ($\rho \approx -0.48$) still eliminates nearly half the remaining variance at zero extra compute.</li>
@@ -887,7 +1191,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>Experiment <code>E15-12</code> checks every gradient entry in <a class="eq-ref" href="#eq-15-21">Eq. (15-21)</a> against central finite differences, confirming maximum deviation of just <strong><code>8.79e-11</code></strong>.</p>
 <p><strong>Step 2: VRPO Pillar 1 — Law of Total Variance proves $n_{\mathrm{mask}} = 1$ optimal</strong>. Split fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$ into $n_\tau$ independent times $\tau_j$ with $n_{\mathrm{mask}}$ masks each. With $\mu(\tau) = \mathbb{E}[Z \mid \tau]$ and $v(\tau) = \mathrm{Var}(Z \mid \tau)$, the law of total variance gives:</p>
 <p id="eq-15-22" class="equation-anchor">$$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{15-22}$$</p>
-<p>Look closely at the right-hand side: at fixed total budget $N_{\mathrm{mc}}$, the second term $\mathbb{E}_\tau[v(\tau)]/N_{\mathrm{mc}}$ is <strong>completely invariant</strong> to the split, whereas the first term shrinks monotonically as $n_\tau$ increases. Maximizing $n_\tau$—setting <strong>$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$</strong>—is therefore the unique global variance minimizer.</p>
+<p>Read the physical meaning of both terms in <a class="eq-ref" href="#eq-15-22">Eq. (15-22)</a>: outer $\mathrm{Var}_\tau(\mu(\tau))$ captures the difficulty swing between lightly masked and heavily masked timesteps, while inner $\mathbb{E}_\tau[v(\tau)]$ captures random slot-selection noise at a fixed mask ratio.</p>
+<p>At fixed total budget $N_{\mathrm{mc}}$, the second term $\mathbb{E}_\tau[v(\tau)]/N_{\mathrm{mc}}$ is <strong>completely invariant</strong> to the split, whereas the first term shrinks strictly as $n_\tau$ grows. Setting <strong>$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$</strong> is therefore the unique global variance minimizer.</p>
 <p><strong>Step 3: VRPO Pillar 2 — Antithetic Sampling</strong>. Denote a single-draw ELBO estimator by $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$. On top of $n_{\mathrm{mask}} = 1$, pair an even budget $N_{\mathrm{mc}}$ into $N_{\mathrm{mc}}/2$ symmetric couples $(\tau_k, \mathbf{u}_k)$ and $(\tau'_k = 1 - \tau_k, \mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k)$ (using $1 + \epsilon_\tau - \tau_k$ when clipped to $[\epsilon_\tau, 1]$), shared across both policy and reference models (matching <a href="21_appendix-advanced-math.html#sec-21-2-3">Appendix C Eq. <code>(21-22)</code></a>):</p>
 <p id="eq-15-23" class="equation-anchor">$$\begin{aligned}
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
@@ -895,12 +1200,17 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \end{aligned} \tag{15-23}$$</p>
 <p>Whenever $\rho \lt  0$, pairing narrows variance by an extra factor $(1 + \rho)$ below $N_{\mathrm{mc}}$ i.i.d. draws $\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$, proportionally suppressing <a class="eq-ref" href="#eq-15-18">Eq. (15-18)</a>'s nonlinear Jensen bias.</p>
 <p>At fixed budget $N_{\mathrm{mc}} = 8$ in <code>E15-13</code>, naive $1 \times 8$ allocation suffers advantage variance <strong><code>3.4186</code></strong> and Jensen bias <code>0.02284</code>; VRPO optimal $8 \times 1$ allocation drops variance <code>3.60×</code> to <strong><code>0.9498</code></strong>. Adding antithetic pairing yields $\rho = \mathbf{-0.4769}$, slashing variance to <strong><code>0.5753</code></strong> (<strong><code>5.94×</code></strong> total reduction) and Jensen bias to <strong><code>0.00356</code></strong> (<strong><code>6.4×</code></strong> reduction).</p>
-<figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures_en/fig74_ch15_vrpo_block_diffusion.png" title="Open full-size figure"><img alt="Figure 74: Discrete Diffusion VRPO Variance Reduction and Block Diffusion Streaming Latency — Fixed-Budget Variance and Jensen Bias Ladder (Left) vs. 26x TTFA Compression via Block Diffusion (Right)" src="../figures_en/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>Figure 74: Discrete Diffusion VRPO Variance Reduction and Block Diffusion Streaming Latency — Fixed-Budget Variance and Jensen Bias Ladder (Left) vs. 26x TTFA Compression via Block Diffusion (Right)</figcaption></figure>
-<p>In <strong><a class="fig-ref" href="#fig-74">Figure 74</a></strong>, the left panel visualizes the fixed-budget variance staircase across identical 8-pass compute, while the right compares full-sequence diffusion, Block Diffusion, and pure AR on a log TTFA axis.</p>
+<figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures_en/fig74_ch15_vrpo_block_diffusion.png" title="Open full-size figure"><img alt="Figure 74: VRPO Antithetic Variance Reduction and Block Diffusion Streaming Latency — (a) Equal-Budget Variance &amp; Jensen Bias Cut (5.94× / 6.4×) via VRPO Antithetic Pairing; (b) Block Diffusion TTFA 26.4× Faster at 10.24 s and 130× Faster at 30 s Under the 200 ms Threshold" src="../figures_en/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>Figure 74: VRPO Antithetic Variance Reduction and Block Diffusion Streaming Latency — (a) Equal-Budget Variance &amp; Jensen Bias Cut (5.94× / 6.4×) via VRPO Antithetic Pairing; (b) Block Diffusion TTFA 26.4× Faster at 10.24 s and 130× Faster at 30 s Under the 200 ms Threshold</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-74">Figure 74</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps:</p>
+<ol>
+<li><strong>Left panel <code>(a)</code> (same 8-forward budget; lower is better)</strong>: Solid blue/teal bars read the left axis (<code>ELBO Adv. Variance</code>); hatched red bars read the right axis (<code>Jensen bias × 10^-3</code>). Moving from <code>Naive Budget Split</code> (<code>3.419</code> / <code>22.84</code>) to <code>VRPO Optimal Split</code> (<code>0.950</code> / <code>8.20</code>) and <strong>VRPO Antithetic Pairing</strong> (<code>0.575</code> / <code>3.56</code>, $\rho = -0.477$) cuts variance <code>5.94×</code> and Jensen bias <code>6.4×</code> at zero extra compute.</li>
+<li><strong>Right panel <code>(b)</code> (log-scale TTFA vs. duration)</strong>: Across <code>2.5 s</code> to <code>30 s</code> audio (<code>12.5 Hz</code>), full-sequence discrete diffusion (red triangles) grows quadratically, crossing the <code>200 ms Real-Time Threshold</code> near <code>4 s</code> and surging past <code>2,240 ms</code> at <code>30 s</code>.</li>
+<li><strong>Flat teal line (<code>Block Diffusion</code>, <code>17.2 ms</code>)</strong>: Inter-block causal KV caching keeps TTFA invariant to total length—<strong><code>26.4×</code></strong> faster at <strong><code>10.24 s</code></strong> and <strong><code>130×</code></strong> faster at <strong><code>30 s</code></strong>—staying safely below the <strong><code>200 ms</code></strong> real-time line near the pure causal AR compute baseline (<code>4.0 ms</code>).</li>
+</ol>
 <h3 id="sec-15-3-4">15.3.4 Speech Editing and Voice Conversion Across Continuous Flows and Discrete Diffusion (Bridging Chapter 6)</h3>
 <p>Local speech editing (insert, delete, replace, expressive restyling) and zero-shot voice conversion (VC) demand either bidirectional context awareness or clean content–timbre disentanglement. This section forms a unified hub linking <a href="06_tts-speech-generation.html#sec-6-4-3">Chapter 6's four-quadrant TTS design space and §6.4.3</a> (<code>VoiceCraft</code> token rearrangement, <code>SSR-Speech</code>, <code>FreeVC</code>, <code>OpenVoice</code>), <a href="08_music-sfx-av-generation.html#sec-8-4">Chapter 8 §8.4</a> (general audio editing and separation), and this chapter's continuous-flow and discrete-diffusion engines.</p>
 <p>The reference table below consolidates eight foundational and frontier editing and voice-conversion systems spanning nearest-neighbor retrieval, diffusion/flow conversion, iterative expressive editing, and lifelong pronunciation adaptation:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (System &amp; Verified arXiv ID / Open-Source Repo &amp; License Warning)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (System &amp; Verified arXiv ID / Open-Source Repo &amp; License Warning)"><table>
 <thead>
 <tr>
 <th scope="col">System &amp; Verified arXiv ID</th>
@@ -973,7 +1283,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>$$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$</p>
 <p>and stays at $[\mathrm{M}]$ with probability $1 - p_{\mathrm{unmask}}$. Parameterizing $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ to unmask at the same rate $p_{\mathrm{unmask}}$ using denoiser $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$, keeping $O(\Delta\tau)$ terms, and letting $N \to \infty$ converges the Riemann sum to:</p>
 <p id="eq-15-24" class="equation-anchor">$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{15-24}$$</p>
-<p>Test <a class="eq-ref" href="#eq-15-24">Eq. (15-24)</a> explicitly on a coupled <strong>2-token joint distribution $p(x_1, x_2)$</strong> (verified in <code>E15-14</code>; general $L$-token CTMC proof in <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a>). For any strictly monotone schedule $\bar{\alpha}_\tau$ ($\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$) and Bayes-optimal denoiser $p^*(x_{0,i} \mid \mathbf{x}_\tau)$, the four mask events contribute:</p>
+<p>Test <a class="eq-ref" href="#eq-15-24">Eq. (15-24)</a> explicitly on a coupled <strong>2-token joint distribution $p(x_1, x_2)$</strong> (verified in <code>E15-14</code>; general $L$-token CTMC proof in <a href="21_appendix-advanced-math.html#sec-21-2">Appendix C §21.2</a>). First build intuition with two perfectly synced coins ($p(0,0)=p(1,1)=0.5$): joint entropy is $H(X_1, X_2) = \ln 2$, marginals are $\ln 2$, and conditional entropy is $H(X_1 \mid X_2) = 0$—once one token unmasks, the other is certain. The integral below generalizes this identity to any coupling:</p>
+<p>For any strictly monotone schedule $\bar{\alpha}_\tau$ ($\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$) and Bayes-optimal denoiser $p^*(x_{0,i} \mid \mathbf{x}_\tau)$, the four mask events contribute:</p>
 <ul>
 <li>Only token 1 masked: probability $(1 - \bar{\alpha}_\tau)\bar{\alpha}_\tau$, cross-entropy $H(X_1 \mid X_2)$;</li>
 <li>Only token 2 masked: probability $\bar{\alpha}_\tau(1 - \bar{\alpha}_\tau)$, cross-entropy $H(X_2 \mid X_1)$;</li>
@@ -1005,12 +1316,17 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>Posterior-collapse capacity upper bound (preserving acoustic rate)</strong>: Noise injection caps $D$-dim per-frame Gaussian capacity at $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ bits. Sustaining minimum required speech bitrate $R_{\min}$ (in $\mathrm{bps}$) at frame rate $f_r$ demands $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2/\sigma_{\mathrm{inj}}^2) \ge R_{\min}$, yielding:</li>
 </ol>
 <p id="eq-15-27" class="equation-anchor">$$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{15-27}$$</p>
-<p>Combining both bounds defines <strong>$\sigma$-VAE's feasible engineering corridor $(\sigma_{\min}, \sigma_{\max}]$</strong>. Shrinking frame rate $f_r$ and dimension $D$ simultaneously drives $2^{2 R_{\min}/(D f_r)}$ upward and pushes $\sigma_{\max}$ below $\sigma_{\min}$, closing the corridor entirely—explaining mathematically why VibeVoice pairs $7.5\ \mathrm{Hz}$ with a generous $D = 64$ acoustic latent plus an unbottlenecked $340\mathrm{M}$ parallel semantic encoder.</p>
+<p>Combining both bounds defines <strong>$\sigma$-VAE's feasible engineering corridor $(\sigma_{\min}, \sigma_{\max}]$</strong>. Substitute VibeVoice's real numbers ($f_r = 7.5\ \mathrm{Hz}$, $R_{\min} = 1{,}000\ \mathrm{bps}$, $\sigma_z = \sqrt{0.5} \approx 0.7071$, $\sigma_{\min} = 0.1414$) into <a class="eq-ref" href="#eq-15-27">Eq. (15-27)</a> to compare latent widths:</p>
+<ul>
+<li><strong>Wide latent $D = 64$ (VibeVoice actual)</strong>: Exponent $\frac{2R_{\min}}{D f_r} = \frac{2{,}000}{480} = 4.167 \implies \sigma_{\max} = \frac{0.7071}{\sqrt{2^{4.167} - 1}} \approx \mathbf{0.172} > \sigma_{\min} = 0.1414$—a real corridor opens.</li>
+<li><strong>Narrow latent $D = 16$ (counterexample)</strong>: Exponent shoots to $16.67 \implies \sigma_{\max} \approx \mathbf{0.0022} \ll \sigma_{\min} = 0.1414$—the corridor vanishes completely!</li>
+</ul>
+<p>This concrete check explains mathematically why VibeVoice pairs $7.5\ \mathrm{Hz}$ with a generous $D = 64$ acoustic latent plus an unbottlenecked $340\mathrm{M}$ parallel semantic encoder.</p>
 <hr />
 <h2 id="sec-15-5">15.5 Failure-Boundary Ledger, Six Audition WAVs, and 14 Zero-GPU Exercises (<code>E15-01</code> – <code>E15-14</code>)</h2>
 <h3 id="sec-15-5-1">15.5.1 Chapter Failure-Boundary Ledger and Paradigm F Selection Matrix</h3>
 <p>The table below consolidates operating sweet spots, one-sentence falsifiable failure boundaries, and remedies across all four Paradigm F mechanism families:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Mechanism &amp; Flagship Models / Best-Fit Scenario)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Mechanism &amp; Flagship Models / Best-Fit Scenario)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism &amp; Flagship Models</th>
@@ -1046,62 +1362,55 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-15-5-2">15.5.2 Six Deterministic Audition WAVs (Shared Export Gain)</h3>
+<h3 id="sec-15-5-2">15.5.2 Master Index of Six Deterministic Audition WAVs (Inlined into Mechanism Subsections)</h3>
 <blockquote>
-<p><strong>Mechanism-Verification Audition Note (all 6 tracks share fixed export gain <code>1.3255</code>; lower volume first, autoplay disabled)</strong>: Synthesized deterministically at $16\ \mathrm{kHz}$ mono by <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a> from one shared $2.56\ \mathrm{s}$, $25\ \mathrm{Hz}$ ($64$-frame) five-vowel formant trajectory without per-file peak normalization (metadata locked in <a href="../codes/chapters/ch15/audio/MANIFEST.json"><code>MANIFEST.json</code></a>), these six tracks let you hear every physical mechanism directly.</p>
+<p><strong>Mechanism-Verification Audition Ledger (all 6 tracks share fixed export gain <code>1.3255</code>; per-file peak normalization disabled; full metadata in <a href="../codes/chapters/ch15/audio/MANIFEST.json"><code>MANIFEST.json</code></a>)</strong>: All six $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ mono clips are deterministically synthesized by <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a> from one shared five-vowel formant trajectory and are inlined into three <strong>Listen-as-You-Learn</strong> boxes (<strong>15-A</strong> in §15.1.1, <strong>15-B</strong> in §15.2.2, and <strong>15-C</strong> in §15.3.1). Use the master index below for quick side-by-side replay:</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Audition File / Shared Gain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Audition File &amp; Subsection / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
-<th scope="col">Audition File</th>
-<th scope="col">Shared Gain</th>
-<th scope="col">RMS / Peak (dBFS)</th>
-<th scope="col">Log-Mel RMSE vs. Ref</th>
-<th scope="col">Diagnostic Metrics &amp; What to Listen For</th>
+<th scope="col">Audition File &amp; Subsection</th>
+<th scope="col" style="text-align: right;">RMS / Peak (dBFS)</th>
+<th scope="col" style="text-align: right;">Log-Mel RMSE</th>
+<th scope="col">Timestamp Cue &amp; Core Diagnosis</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav"><code>ch15_ref_clean_phrase.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_ref_clean_phrase.wav" src="../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav">Use the WAV link above to download.</audio></td>
-<td><code>1.3255</code></td>
-<td>$-19.13$ / $-6.67$</td>
-<td>$0.0000$</td>
-<td>Clean reference anchor: smooth continuous <code>/a/-/i/-/e/-/u/-/o/</code> contour with crisp formants</td>
+<td><a href="../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav"><code>ch15_ref_clean_phrase.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_ref_clean_phrase.wav" src="../codes/chapters/ch15/audio/ch15_ref_clean_phrase.wav">Use the WAV link above to download.</audio> (§15.1.1)</td>
+<td style="text-align: right;">$-19.13$ / $-6.67$</td>
+<td style="text-align: right;">$0.0000$</td>
+<td><code>0.08–2.48 s</code> clean anchor: smooth five-syllable formant glides</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav"><code>ch15_discrete_low_bitrate_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_low_bitrate_buzz.wav" src="../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav">Use the WAV link above to download.</audio></td>
-<td><code>1.3255</code></td>
-<td>$-18.18$ / $-6.01$</td>
-<td>$5.4270$</td>
-<td>Low-bitrate discrete buzz: coarse $12.5\ \mathrm{Hz}$ 4-centroid quantization creates staircase pitch jumps and metallic buzz</td>
+<td><a href="../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav"><code>ch15_discrete_low_bitrate_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_low_bitrate_buzz.wav" src="../codes/chapters/ch15/audio/ch15_discrete_low_bitrate_buzz.wav">Use the WAV link above to download.</audio> (§15.1.1)</td>
+<td style="text-align: right;">$-18.18$ / $-6.01$</td>
+<td style="text-align: right;">$5.4270$</td>
+<td><code>0.58–2.02 s</code> <code>80 ms</code> staircase pitch steps and high-frequency buzz</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav"><code>ch15_cont_ar_drift_no_sigma.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_cont_ar_drift_no_sigma.wav" src="../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav">Use the WAV link above to download.</audio></td>
-<td><code>1.3255</code></td>
-<td>$-17.43$ / $-1.41$</td>
-<td>$5.8186$</td>
-<td>Unregularized continuous AR drift ($\lambda_{\mathrm{cl}}=1.07$): first half legible (RMSE <code>3.3408</code>), second half explodes to <strong><code>7.5300</code></strong> metallic screech</td>
+<td><a href="../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav"><code>ch15_cont_ar_drift_no_sigma.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_cont_ar_drift_no_sigma.wav" src="../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav">Use the WAV link above to download.</audio> (§15.2.2)</td>
+<td style="text-align: right;">$-17.43$ / $-1.41$</td>
+<td style="text-align: right;">$5.8186$</td>
+<td><code>0.00–1.28 s</code> legible → <code>1.28–2.56 s</code> surges to <strong><code>7.5300</code></strong> metallic screech</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav"><code>ch15_cont_ar_sigma_vae_stable.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_cont_ar_sigma_vae_stable.wav" src="../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav">Use the WAV link above to download.</audio></td>
-<td><code>1.3255</code></td>
-<td>$-19.21$ / $-6.77$</td>
-<td><strong>$0.6136$</strong></td>
-<td>$\sigma$-VAE stabilized continuous AR ($\sigma=0.40, \lambda_{\mathrm{cl}}=0.9224$): second-half RMSE <strong><code>0.5933</code></strong> (<code>12.7×</code> lower than drift), tightly tracking formants</td>
+<td><a href="../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav"><code>ch15_cont_ar_sigma_vae_stable.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_cont_ar_sigma_vae_stable.wav" src="../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav">Use the WAV link above to download.</audio> (§15.2.2)</td>
+<td style="text-align: right;">$-19.21$ / $-6.77$</td>
+<td style="text-align: right;"><strong>$0.6136$</strong></td>
+<td><code>1.28–2.56 s</code> second-half RMSE <strong><code>0.5933</code></strong> (<code>12.7×</code> lower), tightly locked formants</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav"><code>ch15_discrete_diff_2step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_diff_2step.wav" src="../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav">Use the WAV link above to download.</audio></td>
-<td><code>1.3255</code></td>
-<td>$-18.93$ / $-6.86$</td>
-<td>$1.2671$</td>
-<td>2-step absorbing discrete diffusion: token accuracy only <code>56.25%</code> (<code>42.86%</code> transition continuity), causing audible frame pops and abrupt joins</td>
+<td><a href="../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav"><code>ch15_discrete_diff_2step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_diff_2step.wav" src="../codes/chapters/ch15/audio/ch15_discrete_diff_2step.wav">Use the WAV link above to download.</audio> (§15.3.1)</td>
+<td style="text-align: right;">$-18.93$ / $-6.86$</td>
+<td style="text-align: right;">$1.2671$</td>
+<td><code>0.58–2.02 s</code> <code>56.25%</code> token / <code>42.86%</code> transition acc.; abrupt seam pops</td>
 </tr>
 <tr>
-<td><a href="../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav"><code>ch15_discrete_diff_8step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_diff_8step.wav" src="../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav">Use the WAV link above to download.</audio></td>
-<td><code>1.3255</code></td>
-<td>$-19.04$ / $-6.85$</td>
-<td>$0.7307$</td>
-<td>8-step confidence refinement: token and transition accuracy reach <strong><code>100%</code></strong> with smooth flow; residual <code>0.7307</code> reveals discrete vocabulary's irreducible quantization floor above $\sigma$-VAE's <code>0.6136</code></td>
+<td><a href="../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav"><code>ch15_discrete_diff_8step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch15_discrete_diff_8step.wav" src="../codes/chapters/ch15/audio/ch15_discrete_diff_8step.wav">Use the WAV link above to download.</audio> (§15.3.1)</td>
+<td style="text-align: right;">$-19.04$ / $-6.85$</td>
+<td style="text-align: right;">$0.7307$</td>
+<td><code>0.58–2.02 s</code> <strong><code>100%</code></strong> accuracy; residual <code>0.7307</code> is discrete vocab floor</td>
 </tr>
 </tbody>
 </table></div>
@@ -1110,97 +1419,481 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch15.chapter15_experiments
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 </code></pre>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Tier / Exercise Range)"><table>
+<p>To build mastery progressively, follow the four-tier roadmap below (original exercise anchors stay intact; hints and worked answers stay collapsed by default):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Tier / Recommended Exercises)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
-<th scope="col">Exercise Range</th>
-<th scope="col">Core Skills &amp; Topics</th>
+<th scope="col">Recommended Exercises</th>
+<th scope="col">Core Learning Goals &amp; Skill Progression</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Core &amp; Foundational Exercises</strong></td>
-<td><a href="#e15-01">E15-01</a>–<a href="#e15-11">E15-11</a></td>
-<td>Continuous vs. discrete capacity, MELLE spectrogram flux, $\sigma$-VAE Lyapunov stability, VibeVoice 64k horizon, CALM/LSD 1-step flow &amp; Pocket-TTS RTF, VoxCPM2 asymmetric super-resolution, absorbing discrete diffusion, and Block Diffusion streaming</td>
+<td><strong>Tier 1: Warm-Up &amp; Intuition Calculations</strong></td>
+<td><a href="#e15-01">E15-01</a>, <a href="#e15-04">E15-04</a>, <a href="#e15-07">E15-07</a></td>
+<td>Paper-and-pencil discrete vs. continuous capacity, VibeVoice 90-min stride chain, and VoxCPM2 asymmetric super-resolution</td>
 </tr>
 <tr>
-<td><strong>★ Advanced &amp; Frontier Exercises</strong></td>
-<td><a href="#e15-12">E15-12</a>–<a href="#e15-14">E15-14</a></td>
-<td>VRPO DPO-ELBO analytical gradient verification, fixed-budget antithetic variance and Jensen-bias reduction, and the continuous-time absorbing ELBO zero-gap theorem</td>
+<td><strong>Tier 2: Core Mechanisms &amp; Hand Derivations</strong></td>
+<td><a href="#e15-02">E15-02</a>, <a href="#e15-06">E15-06</a>, <a href="#e15-08">E15-08</a>, <a href="#e15-11">E15-11</a></td>
+<td>Diagonal Gaussian NLL reduction, Pocket-TTS CPU RTF, absorbing schedule weights, and Block Diffusion KV speedup</td>
+</tr>
+<tr>
+<td><strong>Tier 3: Zero-GPU Simulation &amp; Counterexamples</strong></td>
+<td><a href="#e15-03">E15-03</a>, <a href="#e15-05">E15-05</a>, <a href="#e15-09">E15-09</a>, <a href="#e15-10">E15-10</a></td>
+<td>$\sigma$-VAE exposure-bias stability corridor, LSD vs. multi-step Euler curvature error, unmasking phase transition, and zero-shot editing</td>
+</tr>
+<tr>
+<td><strong>Tier 4: ★ Frontier Alignment &amp; Closed-Form Proofs</strong></td>
+<td><a href="#e15-12">E15-12</a>, <a href="#e15-13">E15-13</a>, <a href="#e15-14">E15-14</a></td>
+<td>VRPO DPO-ELBO finite-difference gradients, antithetic variance &amp; Jensen debiasing, and the continuous-time ELBO zero-gap theorem</td>
 </tr>
 </tbody>
 </table></div>
 <p><a id="e15-01"></a></p>
-<h4 id="e15-01-heading">E15-01: Discrete Multi-Codebook Overhead Versus Continuous Gaussian Latent Capacity</h4>
-<p><strong>Problem</strong>: Consider a $10\,\mathrm{s}$ audio stream sampled at $24\,\mathrm{kHz}$ and compressed to $12.5\,\mathrm{Hz}$. Using <a class="eq-ref" href="#eq-15-1">Eq. (15-1)</a>, compare: (1) an 8-codebook, $2{,}048$-vocab discrete RVQ stream (compression ratio, bitrate, delay-pattern lag, flattened tokens); and (2) a 32-dim continuous Gaussian latent stream at $20\,\mathrm{dB}$ SNR (frame count, Shannon capacity, and continuous-to-discrete capacity ratio).</p>
-<p><strong>Reference Answer</strong>: Downsampling $24\,\mathrm{kHz}$ to $12.5\,\mathrm{Hz}$ yields a $1{,}920\times$ compression ratio ($80\,\mathrm{ms}$/frame, $125$ frames per $10\,\mathrm{s}$). An 8-codebook RVQ stream ($V_q = 2{,}048$, $\log_2 2048 = 11\,\mathrm{bits/code}$) consumes $12.5 \times 8 \times 11 = 1{,}100.0\,\mathrm{bps}$, incurs $(8 - 1) \times 80 = 560.0\,\mathrm{ms}$ of delay-pattern lag, and flattens to $1{,}000$ backbone tokens.</p>
-<p>At the same $12.5\,\mathrm{Hz}$, the 32-dim continuous stream stays at $125$ frames ($8\times$ shorter sequence, zero delay lag) while achieving $12.5 \times 16 \log_2(101) = 1{,}331.6\,\mathrm{bps}$ Shannon capacity—$1.211\times$ the discrete bitrate. Continuous latents pack high acoustic fidelity into compact single-stream sequences.</p>
+<h4 id="e15-01-heading">E15-01: <code>[Warm-Up · Paper &amp; Pencil]</code> Discrete Multi-Codebook Overhead vs. Continuous Gaussian Latent Capacity</h4>
+<p><strong>Problem</strong>: Consider a $10\,\mathrm{s}$ speech stream at $24\,\mathrm{kHz}$ and $12.5\,\mathrm{Hz}$ frame rate. Using <a class="eq-ref" href="#eq-15-1">Eq. (15-1)</a>, compare: (1) an 8-codebook, $V_q = 2{,}048$ discrete RVQ stream (compression ratio, bitrate, delay-pattern lag, flattened token count); and (2) a 32-dim continuous Gaussian latent stream at $20\,\mathrm{dB}$ SNR (linear $\mathrm{SNR} = 100$) for frame count, Shannon equivalent capacity, and capacity ratio over the discrete stream.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Start with frame duration $T_f = 1/12.5 = 80\,\mathrm{ms}$ and total frames $10 \times 12.5 = 125$; Delay Pattern shifts codebook $Q$ by $(Q - 1)$ frames.</li>
+<li>Convert $20\,\mathrm{dB}$ to linear gain $10^{20/10} = 100$ first, then compute $\frac{D}{2}\log_2(1 + 100)$ without dropping the $+1$.</li>
+<li><strong>Common pitfall</strong>: Plugging $20\,\mathrm{dB}$ directly as linear SNR <code>20</code> into $\log_2(1+20)$, or multiplying delay lag by $Q$ instead of $(Q-1)$.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Discrete 8-codebook RVQ</strong>:<ul>
+<li>Compression ratio $R = 24{,}000 / 12.5 = \mathbf{1{,}920\times}$, frame span $80\,\mathrm{ms}$, $125$ frames over $10\,\mathrm{s}$.</li>
+<li>$\log_2 2048 = 11\,\mathrm{bits/code}$, total bitrate $12.5 \times 8 \times 11 = \mathbf{1{,}100.0\,\mathrm{bps}}$.</li>
+<li>Delay-pattern lag $(8 - 1) \times 80 = \mathbf{560.0\,\mathrm{ms}}$; flattened 1D sequence length $125 \times 8 = \mathbf{1{,}000}$ tokens.</li>
+</ul>
+</li>
+<li><strong>32-dim continuous Gaussian latent stream</strong>:<ul>
+<li>Occupies just <strong>$125$ frames</strong> at $12.5\,\mathrm{Hz}$ ($8\times$ shorter sequence, zero delay lag).</li>
+<li>From <a class="eq-ref" href="#eq-15-1">Eq. (15-1)</a>: $C_{\mathrm{frame}} = \frac{32}{2}\log_2(1 + 100) = 16 \times 6.6582 = 106.53\,\mathrm{bits/frame}$, equivalent bitrate $R_{\mathrm{cont}} = 12.5 \times 106.53 = \mathbf{1{,}331.6\,\mathrm{bps}}$, which is $1{,}331.6 / 1{,}100.0 = \mathbf{1.211\times}$ the discrete capacity.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Continuous latents pack higher acoustic information density into compact single-stream sequences, preventing quadratic self-attention bloat.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-01</code>).</li>
+</ul>
+</details>
 <p><a id="e15-02"></a></p>
-<h4 id="e15-02-heading">E15-02: Diagonal-to-Isotropic Gaussian NLL Reduction and MELLE Spectrogram Flux</h4>
-<p><strong>Problem</strong>: First verify on a 4-dim toy frame with constant variance $\sigma = 0.5$ that diagonal Gaussian NLL in Eqs. <a class="eq-ref" href="#eq-15-2">(15-2)</a>–<a class="eq-ref" href="#eq-15-3">(15-3)</a> matches the isotropic closed form exactly. Next evaluate <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> ($\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$) on a $24 \times 16$ evolving mel spectrogram comparing stagnant previous-frame copying ($\mathbf{y}_{t-1}^{\mathrm{gt}}$) against dynamic trajectory tracking.</p>
-<p><strong>Reference Answer</strong>: Setting every diagonal log-variance to $\ln(0.5^2)$ yields an exact $0.0$ discrepancy between diagonal Gaussian NLL and the isotropic closed-form expression, confirming strict algebraic reduction.</p>
-<p>On the $24 \times 16$ spectrogram (summing per-frame norms across all 16 Mel channels and averaging over $T$ frames per <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a>), a stagnant decoder copying $\mathbf{y}_{t-1}^{\mathrm{gt}}$ gets zero flux credit ($\mathcal{L}_{\mathrm{flux}} = 0.0$) and a total loss of $4.2101$. Tracking the true temporal dynamics drops $\mathcal{L}_{\mathrm{flux}}$ to $-3.4561$ (exact $-3.456075$) and total loss to $-0.4836$, demonstrating how spectrogram flux regularization prevents continuous regression models from collapsing into frozen frames.</p>
+<h4 id="e15-02-heading">E15-02: <code>[Core · Derivation &amp; Lab]</code> Diagonal Gaussian NLL Reduction and MELLE Spectrogram Flux</h4>
+<p><strong>Problem</strong>: Complete two verification steps:</p>
+<ul>
+<li><strong>(1) Paper &amp; pencil</strong>: For 4-dim target $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$, predicted mean $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$, and constant diagonal std $\sigma = 0.5$, compute NLL using both <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>'s per-dimension sum and the isotropic closed form and verify their difference.</li>
+<li><strong>(2) Zero-GPU lab</strong>: On <code>chapter15_experiments.py</code>'s $24 \times 16$ sinusoidal evolving Mel spectrogram ($\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$), evaluate <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> comparing stagnant previous-frame copying ($\mathbf{y}_{t-1}^{\mathrm{gt}}$) against dynamic trajectory tracking (<code>0.08</code> noise std).</li>
+</ul>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Sum squared residuals first: $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.18$, then divide by $2\sigma^2 = 0.5$.</li>
+<li>Copying the previous frame sets $\boldsymbol{\gamma}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$, forcing the flux term $-\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ identically to $0$.</li>
+<li><strong>Common pitfall</strong>: Calling <code>mean(axis=-1)</code> instead of <code>sum(axis=-1)</code> over the 16 Mel channels shrinks regression and flux terms by $16\times$ relative to $\mathcal{L}_{\mathrm{KL}}$.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>4-dim NLL reduction check</strong>:<ul>
+<li>Squared error sum $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.04 + 0.01 + 0.04 + 0.09 = 0.18$.</li>
+<li>Isotropic closed form: $\frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 = 0.9032 + 0.36 = \mathbf{1.2632\,\mathrm{nats}}$.</li>
+<li>Discrepancy against <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a> per-dimension sum is exact <strong><code>0.0</code></strong>.</li>
+</ul>
+</li>
+<li><strong>MELLE spectrogram flux (zero-GPU measurement)</strong>:<ul>
+<li>Summing across 16 channels and averaging over time: stagnant copying gives $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$ and total loss <strong><code>4.2101</code></strong>.</li>
+<li>Dynamic tracking drops $\mathcal{L}_{\mathrm{flux}}$ to <strong><code>-3.4561</code></strong> (exact <code>-3.456075</code>) and total loss to <strong><code>-0.4836</code></strong>.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Explicit negative flux supplies a gradient push for frame-to-frame change, breaking the lazy copying local minimum in continuous AR.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-02</code>).</li>
+</ul>
+</details>
 <p><a id="e15-03"></a></p>
-<h4 id="e15-03-heading">E15-03: Open-Loop Exposure-Bias Drift Versus $\sigma$-VAE Stability and Posterior Collapse</h4>
-<p><strong>Problem</strong>: Simulate a 120-step, 8-dim continuous AR rollout ($a = 0.96$, unregularized feedback gain $\eta = 0.08$, step noise $0.035$, 40 trials). Using Eqs. <a class="eq-ref" href="#eq-15-5">(15-5)</a> and <a class="eq-ref" href="#eq-15-26">(15-26)</a>–<a class="eq-ref" href="#eq-15-27">(15-27)</a>, derive the Lyapunov stability threshold $\sigma_{\min}$ and compare closed-loop eigenvalue $\lambda_{\mathrm{cl}}$, final RMS error, and per-dimension capacity across $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$.</p>
-<p><strong>Reference Answer</strong>: <a class="eq-ref" href="#eq-15-26">Eq. (15-26)</a> gives the critical stability floor $\sigma_{\min} = \sigma_z\sqrt{a + \eta - 1} = 0.1414$. Without noise injection ($\sigma_{\mathrm{inj}} = 0.0$), the closed-loop multiplier $\lambda_{\mathrm{cl}} = 1.04 > 1$ amplifies exposure errors exponentially, driving final RMS to $12.6183$.</p>
-<p>Injecting moderate $\sigma$-VAE noise ($\sigma_{\mathrm{inj}} = 0.35$) contracts the closed-loop eigenvalue to $\lambda_{\mathrm{cl}} = 0.8353 \lt  1$, stabilizing final RMS at $0.0944$ (with mild ridge-shrinkage bias plus <code>0.035</code> step noise; latent encoding SNR $5.932\,\mathrm{dB}$). Pushing injection too high ($\sigma_{\mathrm{inj}} = 2.0$) collapses channel capacity to $0.0849\,\mathrm{bits/dim}$ (posterior collapse). Designers must tune $\sigma_{\mathrm{inj}}$ strictly inside $(\sigma_{\min}, \sigma_{\max}]$.</p>
+<h4 id="e15-03-heading">E15-03: <code>[Lab · Zero-GPU]</code> Continuous AR Exposure-Bias Drift vs. $\sigma$-VAE Lyapunov Stability</h4>
+<p><strong>Problem</strong>: On <code>chapter15_experiments.py</code>'s 120-step, 8-dim sinusoidal latent trajectory (40 trials, per-dim variance $\sigma_z^2 \approx 0.50$, true $a = 0.96$, feedback gain $\eta = 0.08$, step noise $0.035$):</p>
+<ol>
+<li>Hand-calculate critical lower bound $\sigma_{\min}$ from <a class="eq-ref" href="#eq-15-26">Eq. (15-26)</a> and closed-loop eigenvalue $\lambda_{\mathrm{cl}}$ for $\sigma_{\mathrm{inj}} \in \{0.0, 0.35\}$;</li>
+<li>Run the script to compare terminal RMS error across $\sigma_{\mathrm{inj}} \in \{0.0, 0.35, 2.0\}$ and per-dim channel capacity at $\sigma_{\mathrm{inj}} = 2.0$.</li>
+</ol>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>The stability boundary satisfies $\lambda_{\mathrm{cl}} = \frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\min}^2}(a + \eta) = 1$; substitute $a + \eta = 1.04$ and $\sigma_z^2 = 0.50$ to get $\sigma_{\min} = \sqrt{0.50 \times 0.04}$.</li>
+<li>At $\sigma_{\mathrm{inj}} = 2.0$, SNR is $\sigma_z^2/\sigma_{\mathrm{inj}}^2 = 0.50/4.0 = 0.125$; plug into $\frac{1}{2}\log_2(1 + 0.125)$ for per-dim capacity.</li>
+<li><strong>Common pitfall</strong>: Treating $\sigma_z^2 = 0.50$ as $\sigma_z = 0.50$, which understates $\sigma_{\min}$ as $0.10$ (off by $\sqrt{2}$).</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Analytical threshold &amp; eigenvalues</strong>:<ul>
+<li>$\sigma_{\min} = \sqrt{0.50 \times (1.04 - 1)} = \sqrt{0.02} = \mathbf{0.1414}$.</li>
+<li>No noise ($\sigma_{\mathrm{inj}} = 0$): $\gamma = 1.0 \implies \lambda_{\mathrm{cl}} = \mathbf{1.0400} > 1$ (exponential blow-up).</li>
+<li>Moderate noise ($\sigma_{\mathrm{inj}} = 0.35$): $\gamma = \frac{0.50}{0.50 + 0.1225} = 0.8032 \implies \lambda_{\mathrm{cl}} = 0.8032 \times 1.04 = \mathbf{0.8353} \lt  1$ (geometric decay).</li>
+</ul>
+</li>
+<li><strong>40-trial Monte Carlo verification</strong>:<ul>
+<li>$\sigma_{\mathrm{inj}} = 0.0$: step-120 RMS explodes to <strong><code>12.6183</code></strong>.</li>
+<li>$\sigma_{\mathrm{inj}} = 0.35$: step-120 RMS locks at <strong><code>0.0944</code></strong> (<code>133.7×</code> smaller; empirical latent SNR <code>5.932 dB</code>).</li>
+<li>$\sigma_{\mathrm{inj}} = 2.0$: capacity collapses to $\frac{1}{2}\log_2(1 + 0.125) = \mathbf{0.0849\,\mathrm{bits/dim}}$ (posterior collapse and muffled output).</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: $\sigma$-VAE noise must sit strictly inside $(\sigma_{\min}, \sigma_{\max}]$—too small triggers drift blow-up, too large erases acoustic information.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-03</code>).</li>
+</ul>
+</details>
 <p><a id="e15-04"></a></p>
-<h4 id="e15-04-heading">E15-04: Microsoft VibeVoice Exact Stride Chain and 64k Context Horizon</h4>
-<p><strong>Problem</strong>: Using <a class="eq-ref" href="#eq-15-6">Eq. (15-6)</a>, verify total compression ratio, frame rate, frame duration, and 90-minute frame count for VibeVoice's $24\,\mathrm{kHz}$ stride chain $[8, 5, 5, 4, 2, 2]$. Inside a 64k ($65{,}536$) context window with $20\%$ text overhead, compare maximum audio duration across VibeVoice ($7.5\,\mathrm{Hz}$), a $12.5\,\mathrm{Hz}$ single-stream model, and a $50\,\mathrm{Hz}$ flattened 8-RVQ stream.</p>
-<p><strong>Reference Answer</strong>: Multiplying the six strides gives $8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200\times$ downsampling, yielding $f_r = 7.5\,\mathrm{Hz}$ ($133.333\,\mathrm{ms}$/frame). A 90-minute podcast spans $90 \times 60 \times 7.5 = 40{,}500$ frames, fitting comfortably within a 64k backbone window.</p>
-<p>With $52{,}428$ audio slots remaining after text overhead, VibeVoice stretches to $116.51\,\mathrm{min}$, compared with $69.90\,\mathrm{min}$ for $12.5\,\mathrm{Hz}$ single-stream models and just $2.18\,\mathrm{min}$ for $50\,\mathrm{Hz}$ flattened 8-RVQ ($400\,\mathrm{tokens/s}$). Ultra-low-rate continuous latents directly unlock hour-scale multi-speaker generation.</p>
+<h4 id="e15-04-heading">E15-04: <code>[Warm-Up · Paper &amp; Pencil]</code> VibeVoice Exact Stride Chain and 64k 90-Minute Horizon</h4>
+<p><strong>Problem</strong>: Using <a class="eq-ref" href="#eq-15-6">Eq. (15-6)</a>, verify Microsoft VibeVoice's total compression ratio, frame rate, frame duration, and 90-minute frame count for $24\,\mathrm{kHz}$ audio with six downsampling strides $[8, 5, 5, 4, 2, 2]$. Inside a $65{,}536$-token window reserving $20\%$ for text script (leaving $\lfloor 0.8 \times 65{,}536 \rfloor = 52{,}428$ audio slots), compare maximum single-pass audio minutes across VibeVoice ($7.5\,\mathrm{Hz}$), a $12.5\,\mathrm{Hz}$ single stream, and a $50\,\mathrm{Hz}$ flattened 8-RVQ stream.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Multiply all six strides for $R_{\mathrm{VibeVoice}}$, then divide $24{,}000 / R_{\mathrm{VibeVoice}}$ to obtain $f_r$.</li>
+<li>A flattened 8-codebook $50\,\mathrm{Hz}$ stream burns $50 \times 8 = 400$ slots/s; max minutes equals $52{,}428 / (60 \times \text{slots/s})$.</li>
+<li><strong>Common pitfall</strong>: Forgetting to deduct the $20\%$ text reservation, or omitting the $8\times$ flattening factor on EnCodec.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Stride chain &amp; 90-minute frame budget</strong>:<ul>
+<li>Compression ratio $R = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = \mathbf{3{,}200\times}$.</li>
+<li>Frame rate $f_r = 24{,}000 / 3{,}200 = \mathbf{7.5\,\mathrm{Hz}}$, frame span $1{,}000 / 7.5 = \mathbf{133.333\,\mathrm{ms}}$.</li>
+<li>90-minute frame count $= 90 \times 60 \times 7.5 = \mathbf{40{,}500}$ frames (fits easily inside $52{,}428$ slots).</li>
+</ul>
+</li>
+<li><strong>Maximum 64k audio horizon ($52{,}428$ available audio slots)</strong>:<ul>
+<li><strong>VibeVoice $7.5\,\mathrm{Hz}$</strong>: $52{,}428 / (7.5 \times 60) = \mathbf{116.51\,\mathrm{min}}$.</li>
+<li><strong>$12.5\,\mathrm{Hz}$ single stream</strong>: $52{,}428 / (12.5 \times 60) = \mathbf{69.90\,\mathrm{min}}$.</li>
+<li><strong>$50\,\mathrm{Hz}$ flattened 8-RVQ</strong> ($400\,\mathrm{tok/s}$): $52{,}428 / (400 \times 60) = \mathbf{2.18\,\mathrm{min}}$ (over $53\times$ shorter).</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Ultra-low-frame-rate continuous latents directly unlock hour-scale multi-speaker podcasts inside standard 64k LLM contexts.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-04</code>).</li>
+</ul>
+</details>
 <p><a id="e15-05"></a></p>
-<h4 id="e15-05-heading">E15-05: Kyutai CALM / LSD One-Step Flow Map Versus Multi-Step CFM ODE Solvers</h4>
-<p><strong>Problem</strong>: On the 4-dim curved spiral trajectory in Eqs. <a class="eq-ref" href="#eq-15-8">(15-8)</a> and <a class="eq-ref" href="#eq-15-10">(15-10)</a> ($\omega = 2.4$), evaluate the Lagrangian Self-Distillation (LSD) flow map's 1-step jump error, semigroup self-consistency error, and central-difference Lagrangian PDE residual. Contrast these with Conditional Flow Matching (CFM) Euler integration (1, 4, 16 steps) and Midpoint integration (4, 16 steps).</p>
-<p><strong>Reference Answer</strong>: Because the two-time flow map integrates curved streamlines analytically, 1-step LSD transport ($\tau: 0 \to 1$) and semigroup composition ($0 \to 0.35 \to 0.8$) both achieve exact $0.0$ error, while the central-difference Lagrangian PDE residual at $\tau = 0.45$ sits at $1.41 \times 10^{-10}$.</p>
-<p>By contrast, discretizing curved trajectories with standard CFM accumulates curvature drift: Euler integration yields errors of $8.0829$ (1 step), $1.3596$ (4 steps), and $0.0408$ (16 steps), while second-order Midpoint reaches $0.2126$ (4 steps) and $0.0153$ (16 steps). Self-distilling a two-time flow map collapses multi-step ODE curvature error into a single forward pass.</p>
+<h4 id="e15-05-heading">E15-05: <code>[Lab · Zero-GPU]</code> CALM / LSD One-Step Flow Map vs. Multi-Step CFM ODE Solvers</h4>
+<p><strong>Problem</strong>: On the 4-dim curved spiral flow in Eqs. <a class="eq-ref" href="#eq-15-8">(15-8)</a> and <a class="eq-ref" href="#eq-15-10">(15-10)</a> ($\omega = 2.4\ \mathrm{rad}$, target $\mathbf{z}_t = [1.1, -0.7, 0.85, -1.25]^\top$, start $\mathbf{e}_0 = [-0.6, 1.0, -0.4, 0.75]^\top$), run <code>chapter15_experiments.py</code> to:</p>
+<ol>
+<li>Check LSD's 1-step jump error ($0 \to 1$), semigroup consistency error ($0 \to 0.35 \to 0.8$), and central-difference Lagrangian PDE residual at $\tau = 0.45$;</li>
+<li>Compare terminal error against CFM Euler integration (1, 4, 16 steps) and second-order Midpoint integration (4, 16 steps).</li>
+</ol>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Rotation $\omega = 2.4\ \mathrm{rad} \approx 137.5^\circ$ curves sharply; global truncation error decays as $O(1/S)$ for Euler and $O(1/S^2)$ for Midpoint.</li>
+<li>LSD bakes the exact rotation matrix $\mathbf{R}(\omega(\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}))$ into the two-time map, bypassing time discretization.</li>
+<li><strong>Common pitfall</strong>: Assuming an exact linear-interpolant velocity field implies zero 1-step Euler error—high-dimensional marginal velocity fields curve naturally, causing 1-step Euler to overshoot along the tangent.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>LSD two-time flow-map audit</strong>:<ul>
+<li>Both 1-step transport ($\tau: 0 \to 1$) and two-hop semigroup composition ($0 \to 0.35 \to 0.8$) achieve exact <strong><code>0.0</code></strong> error.</li>
+<li>Central-difference Lagrangian PDE residual at $\tau = 0.45$ is just <strong><code>1.41e-10</code></strong>, confirming strict velocity-field consistency.</li>
+</ul>
+</li>
+<li><strong>CFM numerical ODE error ladder</strong>:<ul>
+<li>Euler: <strong><code>8.0829</code></strong> (1 step), <strong><code>1.3596</code></strong> (4 steps), <strong><code>0.0408</code></strong> (16 steps).</li>
+<li>Midpoint: <strong><code>0.2126</code></strong> (4 steps), <strong><code>0.0153</code></strong> (16 steps).</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Self-distilling a two-time flow map collapses curved multi-step ODE integration into a single forward pass with zero curvature error.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-05</code>).</li>
+</ul>
+</details>
 <p><a id="e15-06"></a></p>
-<h4 id="e15-06-heading">E15-06: Pocket-TTS Gaussian Temperature Prior, Latent CFG, and CPU Real-Time Budget</h4>
-<p><strong>Problem</strong>: Continuing <a href="#e15-05">E15-05</a>, evaluate <a class="eq-ref" href="#eq-15-11">Eq. (15-11)</a> at temperature $T_{\mathrm{temp}} = 0.7$ and latent CFG weight $w_{\mathrm{cfg}} = 2.0$ ($\tau = 0.25$) for prior standard deviation and guided velocity norm. Under a $12.5\,\mathrm{Hz}$ ($80\,\mathrm{ms}$/frame) CPU budget ($11.0\,\mathrm{ms}$ backbone, $2.0\,\mathrm{ms}$ per head NFE), compare RTF and real-time factor speedup between 1-step LSD and 16-step CFG flow matching.</p>
-<p><strong>Reference Answer</strong>: Scaling Gaussian variance by $T_{\mathrm{temp}} = 0.7$ sets prior standard deviation to $\sqrt{0.7} = 0.83666$ to curb tail outliers, and latent CFG at $\tau = 0.25$ produces a guided velocity norm of $14.0597$.</p>
-<p>Within the $80\,\mathrm{ms}$ budget, 1-step LSD takes $11.0 + 2.0 = 13.0\,\mathrm{ms}$ per frame ($\mathrm{RTF} = 0.1625$, or $6.154\times$ real-time on CPU). Sixteen-step CFG requires 32 head NFEs ($75.0\,\mathrm{ms}$/frame, $\mathrm{RTF} = 0.9375$), right against the real-time ceiling. Single-step LSD thus yields a $5.769\times$ end-to-end CPU speedup.</p>
+<h4 id="e15-06-heading">E15-06: <code>[Core · Derivation]</code> Pocket-TTS Temperature Prior, Latent CFG, and CPU Real-Time Factor</h4>
+<p><strong>Problem</strong>: Continuing <a href="#e15-05">E15-05</a>, evaluate <a class="eq-ref" href="#eq-15-11">Eq. (15-11)</a> at $T_{\mathrm{temp}} = 0.7$ and latent CFG weight $w_{\mathrm{cfg}} = 2.0$ ($\tau = 0.25$) for prior std and script-reported CFG velocity norm. Under a $12.5\,\mathrm{Hz}$ ($80\,\mathrm{ms}$/frame) CPU budget ($11.0\,\mathrm{ms}$ backbone, $2.0\,\mathrm{ms}$ per head pass), hand-calculate RTF, real-time multiplier RTFx, and end-to-end speedup comparing 1-step LSD vs. 16-step CFG flow matching (2 passes/step = 32 NFE).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Temperature $T_{\mathrm{temp}} = 0.7$ scales variance, so the prior standard deviation is $\sqrt{0.7}$, not $0.7$.</li>
+<li>$\mathrm{RTF} = \text{ms per frame} / 80\,\mathrm{ms}$ and $\mathrm{RTFx} = 1/\mathrm{RTF}$.</li>
+<li><strong>Common pitfall</strong>: Forgetting that CFG runs both conditional and unconditional branches every step ($16 \times 2 = 32$ NFE), which underestimates CFM cost by $2\times$.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Temperature prior &amp; CFG norm</strong>:<ul>
+<li>Prior std $\sqrt{0.7} = \mathbf{0.83666}$ (softly curbs tail outliers); script CFG velocity norm at $\tau = 0.25$ is <strong><code>14.0597</code></strong>.</li>
+</ul>
+</li>
+<li><strong>CPU real-time budget ($80\,\mathrm{ms}$ frame span)</strong>:<ul>
+<li><strong>1-step LSD (1 NFE)</strong>: $11.0 + 1 \times 2.0 = 13.0\,\mathrm{ms/frame} \implies \mathrm{RTF} = 13.0/80 = \mathbf{0.1625}$ (<strong><code>6.154×</code> real-time</strong>).</li>
+<li><strong>16-step CFG flow matching (32 NFE)</strong>: $11.0 + 32 \times 2.0 = 75.0\,\mathrm{ms/frame} \implies \mathrm{RTF} = 75.0/80 = \mathbf{0.9375}$ (near real-time stall).</li>
+<li><strong>End-to-end CPU speedup</strong>: $75.0 / 13.0 = \mathbf{5.769\times}$.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Single-step LSD removes the per-frame NFE bottleneck, letting ~100M Pocket-TTS stream at ~<code>6×</code> real-time on laptop CPUs.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-06</code>).</li>
+</ul>
+</details>
 <p><a id="e15-07"></a></p>
-<h4 id="e15-07-heading">E15-07: OpenBMB VoxCPM2 Asymmetric 16→48 kHz AudioVAE V2 and 512-d 9-Level FSQ</h4>
-<p><strong>Problem</strong>: Verify <a class="eq-ref" href="#eq-15-12">Eq. (15-12)</a> for VoxCPM2's asymmetric AudioVAE V2 ($16\,\mathrm{kHz}$ input, $48\,\mathrm{kHz}$ output, encoder strides $[2, 5, 8, 8]$, decoder strides $[8, 6, 5, 2, 2, 2]$, patch size $P = 4$, and 512-dim $L = 9$ FSQ bottleneck). Compute $R_{\mathrm{enc}}$, $R_{\mathrm{dec}}$, asymmetry ratio, latent rate, LM patch rate, Nyquist bandwidth gain, FSQ bits per patch, and utilized FSQ levels.</p>
-<p><strong>Reference Answer</strong>: Encoder downsampling totals $R_{\mathrm{enc}} = 2 \times 5 \times 8 \times 8 = 640$ while decoder upsampling totals $R_{\mathrm{dec}} = 8 \times 6 \times 5 \times 2 \times 2 \times 2 = 1{,}920$, giving a $3.0\times$ asymmetry ratio that extends Nyquist bandwidth by $+16.0\,\mathrm{kHz}$ (from $8.0\,\mathrm{kHz}$ to $24.0\,\mathrm{kHz}$).</p>
-<p>Both sides meet at a $25.0\,\mathrm{Hz}$ latent rate, which patch packing ($P = 4$) lowers to a $6.25\,\mathrm{Hz}$ backbone LM rate. The 512-dim, 9-level FSQ bottleneck encodes $512 \log_2 9 = 1{,}623.0\,\mathrm{bits/patch}$ and actively uses all 9 quantization levels via STE, coupling semantic stability with studio-grade 48 kHz synthesis.</p>
+<h4 id="e15-07-heading">E15-07: <code>[Warm-Up · Paper &amp; Pencil]</code> VoxCPM2 Asymmetric 16→48 kHz AudioVAE V2 and FSQ Capacity</h4>
+<p><strong>Problem</strong>: Verify <a class="eq-ref" href="#eq-15-12">Eq. (15-12)</a> for VoxCPM2 ($16\,\mathrm{kHz}$ in, $48\,\mathrm{kHz}$ out; encoder strides $[2, 5, 8, 8]$, decoder strides $[8, 6, 5, 2, 2, 2]$; patch size $P = 4$; 512-dim, $L = 9$ FSQ bottleneck). Hand-calculate $R_{\mathrm{enc}}$, $R_{\mathrm{dec}}$, asymmetry ratio $\rho_{\mathrm{asym}}$, latent rate, LM patch rate, Nyquist bandwidth gain, and FSQ bits/patch, then check active FSQ levels via script.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Nyquist bandwidth is always half the sample rate ($f_s/2$), so $16 \to 48\,\mathrm{kHz}$ shifts Nyquist from $8\,\mathrm{kHz}$ to $24\,\mathrm{kHz}$.</li>
+<li>Total capacity of 512-dim, $L=9$ FSQ is $512 \log_2 9$.</li>
+<li><strong>Common pitfall</strong>: Reporting raw sample-rate difference $48 - 16 = 32\,\mathrm{kHz}$ as Nyquist gain (forgetting to divide by $2$).</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Asymmetric strides &amp; bandwidth extension</strong>:<ul>
+<li>$R_{\mathrm{enc}} = 2 \times 5 \times 8 \times 8 = \mathbf{640}$, $R_{\mathrm{dec}} = 8 \times 6 \times 5 \times 2 \times 2 \times 2 = \mathbf{1{,}920}$.</li>
+<li>Asymmetry ratio $\rho_{\mathrm{asym}} = 1{,}920 / 640 = \mathbf{3.0}$; Nyquist limit expands from $8.0$ to $24.0\,\mathrm{kHz}$ (<strong><code>+16.0 kHz</code></strong>).</li>
+</ul>
+</li>
+<li><strong>Rate alignment &amp; FSQ capacity</strong>:<ul>
+<li>Latent rate $16{,}000/640 = 48{,}000/1{,}920 = \mathbf{25.0\,\mathrm{Hz}}$; patch rate after $P=4$ is $25.0/4 = \mathbf{6.25\,\mathrm{Hz}}$.</li>
+<li>FSQ capacity $512 \log_2 9 = 512 \times 3.169925 = \mathbf{1{,}623.0\,\mathrm{bits/patch}}$; script STE check activates all <strong><code>9</code></strong> discrete levels (<code>{-4..+4}</code>).</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Asymmetric decoding absorbs bandwidth extension natively into AudioVAE V2, though $8\text{–}24\,\mathrm{kHz}$ highs are generative priors rather than physical sensor measurements.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-07</code>).</li>
+</ul>
+</details>
 <p><a id="e15-08"></a></p>
-<h4 id="e15-08-heading">E15-08: Absorbing Discrete-Diffusion Schedules and Empirical Corruption Rates</h4>
-<p><strong>Problem</strong>: Using Eqs. <a class="eq-ref" href="#eq-15-13">(15-13)</a>–<a class="eq-ref" href="#eq-15-14">(15-14)</a>, compare linear ($\bar{\alpha}_\tau = 1 - \tau$) and cosine ($\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$) schedules: compute linear ELBO weight, cosine mask probability, and cosine ELBO weight at $\tau = 0.25$, plus cosine mask probability at $\tau = 0.50$. Verify empirical mask rates across $20{,}000$ draws for linear ($\tau = 0.40$) and cosine ($\tau = 0.50$).</p>
-<p><strong>Reference Answer</strong>: Under the linear schedule, $w(\tau) = 1/\tau$, giving $w(0.25) = 4.0$. The cosine schedule masks far fewer tokens early: at $\tau = 0.25$, mask probability is only $1 - \cos(\pi/8) = 0.0761$ while ELBO weight rises to $7.8969$; at $\tau = 0.50$, theoretical mask probability equals $1 - \sqrt{2}/2 = 0.2929$.</p>
-<p>Forward corruption over $20{,}000$ tokens records empirical mask rates of $0.4037$ for linear ($\tau = 0.40$, theory $0.4000$) and $0.2946$ for cosine ($\tau = 0.50$, theory $0.2929$), matching theory within Monte Carlo error. Cosine scheduling allocates greater refinement density to low-mask acoustic polishing.</p>
+<h4 id="e15-08-heading">E15-08: <code>[Core · Derivation]</code> Absorbing Discrete-Diffusion Schedules and Empirical Mask Rates</h4>
+<p><strong>Problem</strong>: Compare linear ($\bar{\alpha}_\tau = 1 - \tau$) and cosine ($\bar{\alpha}_\tau = \cos(\frac{\pi}{2}\tau)$) absorbing schedules via Eqs. <a class="eq-ref" href="#eq-15-13">(15-13)</a>–<a class="eq-ref" href="#eq-15-14">(15-14)</a>:</p>
+<ol>
+<li>Hand-calculate $w_{\mathrm{lin}}(0.25)$, cosine mask probability $1 - \bar{\alpha}_{\mathrm{cos}}(0.25)$, cosine ELBO weight $w_{\mathrm{cos}}(0.25)$, and cosine mask probability at $\tau = 0.50$;</li>
+<li>Verify empirical mask rates over $20{,}000$ forward-corruption draws for linear ($\tau = 0.40$) and cosine ($\tau = 0.50$).</li>
+</ol>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Use $w(\tau) = -\bar{\alpha}'_\tau / (1 - \bar{\alpha}_\tau)$; keep the chain-rule factor $\frac{\pi}{2}$ when differentiating $\cos(\frac{\pi}{2}\tau)$.</li>
+<li>Handy values: $\cos(\pi/8) \approx 0.92388$, $\sin(\pi/8) \approx 0.38268$, $\cos(\pi/4) = \sqrt{2}/2 \approx 0.70711$.</li>
+<li><strong>Common pitfall</strong>: Dropping $\frac{\pi}{2}$ in the cosine derivative, or swapping survival probability $\bar{\alpha}_\tau$ with mask rate $1 - \bar{\alpha}_\tau$.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Analytical schedules &amp; weights</strong>:<ul>
+<li>Linear $\tau = 0.25$: $\bar{\alpha}'_\tau = -1$, $1 - \bar{\alpha}_{0.25} = 0.25 \implies w_{\mathrm{lin}}(0.25) = 1/0.25 = \mathbf{4.0}$.</li>
+<li>Cosine $\tau = 0.25$: mask rate $1 - \cos(\pi/8) = \mathbf{0.0761}$; $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = \mathbf{7.8969}$.</li>
+<li>Cosine $\tau = 0.50$: mask rate $1 - \cos(\pi/4) = \mathbf{0.2929}$.</li>
+</ul>
+</li>
+<li><strong>20,000-token empirical check</strong>:<ul>
+<li>Linear ($\tau = 0.40$): <strong><code>0.4037</code></strong> (theory <code>0.4000</code>); cosine ($\tau = 0.50$): <strong><code>0.2946</code></strong> (theory <code>0.2929</code>), both within Monte Carlo standard error.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Cosine scheduling lowers mask density and raises ELBO weight in the low-noise tail, allocating finer steps to final acoustic polishing.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-08</code>).</li>
+</ul>
+</details>
 <p><a id="e15-09"></a></p>
-<h4 id="e15-09-heading">E15-09: Parallel Iterative Unmasking Step Curve and Scoring Strategies</h4>
-<p><strong>Problem</strong>: On a locally coupled 64-frame acoustic sequence ($V = 12$, averaged over 12 seeds), run parallel absorbing discrete diffusion with a cosine schedule. Trace token accuracy for confidence unmasking across $S \in \{1, 2, 4, 8, 16\}$ steps, and compare confidence, <a class="eq-ref" href="#eq-15-15">Eq. (15-15)</a> negative entropy, and random unmasking at $S = 8$ steps.</p>
-<p><strong>Reference Answer</strong>: Because unmasked neighbors sharpen bidirectional acoustic conditionals, iterative refinement improves accuracy dramatically: confidence unmasking rises from $0.4779$ at $S = 1$ step to $0.7240$ at 2 steps, jumps to $0.9909$ at 4 steps, reaches $0.9961$ at 8 steps, and attains $1.0000$ at 16 steps.</p>
-<p>At fixed $S = 8$ steps, uncertainty-aware ordering outperforms random unmasking cleanly: confidence achieves $0.9961$ and Omni-Diffusion negative entropy achieves $0.8503$, versus only $0.6901$ for random order. Using 4–8+ guided steps prevents independent-sampling seam glitches.</p>
+<h4 id="e15-09-heading">E15-09: <code>[Lab · Zero-GPU]</code> Parallel Iterative Unmasking Phase Transition and Scoring Strategies</h4>
+<p><strong>Problem</strong>: Run <code>chapter15_experiments.py</code> on a locally coupled $L = 64$, $V = 12$ acoustic sequence (12-seed mean) under a cosine absorbing schedule. Record confidence-first accuracy across $S \in \{1, 2, 4, 8, 16\}$ steps, and compare confidence, <a class="eq-ref" href="#eq-15-15">Eq. (15-15)</a> negative entropy, and random unmasking at fixed $S = 8$ steps.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Accuracy does not rise linearly with $S$; watch for a sharp phase transition between $S = 2$ and $S = 4$.</li>
+<li>Locking high-certainty anchors first tightens bidirectional conditional posteriors for ambiguous neighbors on the next step.</li>
+<li><strong>Common pitfall</strong>: Assuming discrete diffusion can compress to $S = 1$ like 1-step LSD flow distillation—without iterative coupling, $S = 1$ stalls at <code>47.8%</code> with severe seam glitches (re-listen to 15-C).</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Confidence-first step phase transition</strong>:<ul>
+<li>$S = 1$: <strong><code>0.4779</code></strong>; $S = 2$: <strong><code>0.7240</code></strong>; $S = 4$: <strong><code>0.9909</code></strong> (sharp knee!); $S = 8$: <strong><code>0.9961</code></strong>; $S = 16$: <strong><code>1.0000</code></strong>.</li>
+</ul>
+</li>
+<li><strong>Strategy comparison at fixed $S = 8$</strong>:<ul>
+<li>Confidence-first <strong><code>0.9961</code></strong> $>$ Omni-Diffusion negative entropy <strong><code>0.8503</code></strong> $>$ random order <strong><code>0.6901</code></strong>.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Pairing 4–8+ parallel steps with uncertainty-aware ordering unlocks near-100% local acoustic coherence at a fraction of autoregressive step counts.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-09</code>).</li>
+</ul>
+</details>
 <p><a id="e15-10"></a></p>
-<h4 id="e15-10-heading">E15-10: Omni-Diffusion Tail Position Penalty and LLaDA-TTS Zero-Shot Word Editing</h4>
-<p><strong>Problem</strong>: Run two discrete-diffusion control tests: (1) on an $L = 140$ sequence (10 linear entropy steps, tail $i \ge 100$), measure how <a class="eq-ref" href="#eq-15-17">Eq. (15-17)</a>'s position penalty $\gamma_p = 0.5$ shifts the mean unmasking step of the last 40 tokens; (2) on $L = 100$, apply LLaDA-TTS substitution editing to span $[40, 52)$ with margin $C = 5$ (8 steps), checking masked count, outside changes, and infill accuracy.</p>
-<p><strong>Reference Answer</strong>: With $\gamma_p = 0.0$, the final 40 tokens unmask early at mean step $4.725$, risking boundary-inward prosody seams. Activating $\gamma_p = 0.5$ shifts the tail's mean unmasking step back to $7.900$, anchoring earlier acoustic context before closing the utterance.</p>
-<p>For LLaDA-TTS zero-shot substitution, padding $[40, 52)$ by $C = 5$ tokens on both sides creates an edit span $[35, 57)$ of $22$ masked tokens. The surrounding 78 tokens remain strictly frozen ($0$ outside changes) while bidirectional infilling achieves $1.0$ ($100\%$) accuracy—demonstrating native zero-shot editing impossible in strictly causal AR models.</p>
+<h4 id="e15-10-heading">E15-10: <code>[Lab · Zero-GPU]</code> Omni-Diffusion Tail Position Penalty and LLaDA-TTS Zero-Shot Editing</h4>
+<p><strong>Problem</strong>: Run two discrete-diffusion control tests via <code>chapter15_experiments.py</code>: (1) on $L = 140$ (10 linear neg-entropy steps, tail $i \ge 100$), test how <a class="eq-ref" href="#eq-15-17">Eq. (15-17)</a>'s penalty $\gamma_p = 0.5$ shifts mean unmasking step of the last 40 tokens; (2) on $L = 100$, hand-calculate the masked token count for LLaDA-TTS replacement of $[40, 52)$ with margin $C = 5$ on both sides, then verify outside edits and infill accuracy after 8 bidirectional steps.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Span $[40, 52)$ contains $52 - 40 = 12$ tokens; adding $C = 5$ on both left and right expands the half-open interval to $[35, 57)$.</li>
+<li>Subtracting $\gamma_p \cdot i/L$ for $i \ge 100$ lowers tail scores during top-$K$ selection, naturally deferring tail completion.</li>
+<li><strong>Common pitfall</strong>: Adding margin $C = 5$ to only one side ($12 + 5 = 17$) instead of both left and right boundaries ($22$).</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Omni-Diffusion tail position penalty</strong>:<ul>
+<li>Without penalty ($\gamma_p = 0.0$): final 40 tokens unmask early at mean step <strong><code>4.725</code></strong>, risking mid-utterance prosody collisions.</li>
+<li>With $\gamma_p = 0.5$: tail mean unmasking shifts back to step <strong><code>7.900</code></strong>, enforcing healthy global-to-local rollout.</li>
+</ul>
+</li>
+<li><strong>LLaDA-TTS zero-shot word replacement</strong>:<ul>
+<li>Padded interval $[40-5,\, 52+5) = [35, 57)$ masks <strong>$12 + 2 \times 5 = 22$</strong> tokens while freezing all $78$ exterior tokens.</li>
+<li>After 8 bidirectional steps: outside changes equal exact <strong><code>0</code></strong> and edit-span accuracy hits <strong><code>1.0</code> ($100\%$)</strong>.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Freezing both flanks with coarticulation margins gives discrete diffusion native seamless in-place editing that causal AR cannot match.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-10</code>).</li>
+</ul>
+</details>
 <p><a id="e15-11"></a></p>
-<h4 id="e15-11-heading">E15-11: Block Diffusion Streaming KV Cache, TTFA Speedup, and Dual-Limit Checks</h4>
-<p><strong>Problem</strong>: For $L_p = 32$, $L = 128$, and $12.5\,\mathrm{Hz}$, apply <a class="eq-ref" href="#eq-15-16">Eq. (15-16)</a> to compare full-sequence diffusion ($S_{\mathrm{full}} = 32$), Block Diffusion ($B_{\mathrm{blk}} = 16, S_{\mathrm{blk}} = 4$), and pure AR on TTFA and total attention pair reduction. Verify dual boundary limits on $L = 64$: $B = 1, S_{\mathrm{blk}} = 1$ matching AR total latency, and $B = L, L_p = 0$ matching full diffusion TTFA.</p>
-<p><strong>Reference Answer</strong>: Full-sequence diffusion cannot cache prefixes and must finish all 128 tokens before playback, incurring $455.68\,\mathrm{ms}$ TTFA. Block Diffusion caches finalized prefix blocks causally and runs 4 bidirectional steps per 16-token block, emitting the first audio chunk in $17.23\,\mathrm{ms}$ ($26.45\times$ faster, close to AR's $4.01\,\mathrm{ms}$) while cutting total attention pairs by $15.38\times$.</p>
-<p>Both boundary checks close with exact $0.0$ error ($B = 1, S_{\mathrm{blk}} = 1$ matches AR total time; $B = L, L_p = 0$ matches full diffusion TTFA). Block size $B_{\mathrm{blk}}$ thus provides a continuous knob unifying streaming AR and parallel diffusion.</p>
+<h4 id="e15-11-heading">E15-11: <code>[Core · Derivation]</code> Block Diffusion Streaming KV Cache and Dual-Limit Self-Checks</h4>
+<p><strong>Problem</strong>: For $L_p = 32$, $L = 128$, and $12.5\,\mathrm{Hz}$, use <a class="eq-ref" href="#eq-15-16">Eq. (15-16)</a> to: (1) hand-calculate the total attention-pair ratio between full-sequence diffusion ($S_{\mathrm{full}} = 32$) and Block Diffusion ($B_{\mathrm{blk}} = 16, S_{\mathrm{blk}} = 4$); (2) run the script to compare TTFA against pure AR, and check dual boundary errors on $L = 64$ at $B = 1, S_{\mathrm{blk}} = 1$ (AR limit) and $B = L, L_p = 0$ (full-diffusion limit).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>$L = 128, B_{\mathrm{blk}} = 16$ gives $N_b = 8$ blocks with visible context lengths $48, 64, \dots, 160$—an arithmetic progression with mean $(48 + 160)/2 = 104$.</li>
+<li>Full diffusion waits for all 32 global passes before playback; Block Diffusion emits audio right after 4 passes on block $b = 0$.</li>
+<li><strong>Common pitfall</strong>: Indexing blocks from $b = 1$ instead of $b = 0$ inside $(b+1)B_{\mathrm{blk}}$, or omitting prompt length $L_p = 32$ in block 0.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Hand-calculated attention pairs</strong>:<ul>
+<li>Full diffusion: $\mathcal{C}_{\mathrm{full}} = 32 \times (32 + 128)^2 = 32 \times 25{,}600 = \mathbf{819{,}200}$.</li>
+<li>Block Diffusion: $\sum_{b=0}^{7}(48 + 16b) = 8 \times 104 = 832$; multiplying by $S_{\mathrm{blk}}B_{\mathrm{blk}} = 64$ gives $\mathcal{C}_{\mathrm{block}} = \mathbf{53{,}248}$.</li>
+<li>Compute reduction ratio: $819{,}200 / 53{,}248 = \mathbf{15.38\times}$.</li>
+</ul>
+</li>
+<li><strong>Streaming TTFA &amp; dual-limit checks</strong>:<ul>
+<li>TTFA drops from <strong><code>455.68 ms</code></strong> (full diffusion) to <strong><code>17.23 ms</code></strong> (Block Diffusion, <strong><code>26.45×</code></strong> faster, close to AR's <strong><code>4.01 ms</code></strong>).</li>
+<li>Dual-limit discrepancies: exact <strong><code>0.0</code></strong> against AR total time ($B=1, S_{\mathrm{blk}}=1$) and exact <strong><code>0.0</code></strong> against full diffusion TTFA ($B=L, L_p=0$).</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: A single block-size knob $B_{\mathrm{blk}}$ continuously interpolates between streaming causal AR and bidirectional parallel diffusion.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-11</code>).</li>
+</ul>
+</details>
 <p><a id="e15-12"></a></p>
-<h4 id="e15-12-heading">E15-12: ★ VRPO Discrete-Diffusion DPO-ELBO Loss and Analytical Gradient Verification</h4>
-<p><strong>Problem</strong>: Given $N_{\mathrm{mc}} = 4$ Monte Carlo mask draws ($\tau \in \{0.2, 0.4, 0.6, 0.8\}$), sequence length $L = 6$, vocabulary $V = 5$, and $\beta_{\mathrm{DPO}} = 0.15$, evaluate Eqs. <a class="eq-ref" href="#eq-15-19">(15-19)</a>–<a class="eq-ref" href="#eq-15-21">(15-21)</a> for the DPO-ELBO loss and preference margin $\hat{\Delta}_{\mathrm{ELBO}}$. Verify analytical policy-logit gradients for both preferred and dispreferred outputs against central finite differences ($\epsilon = 10^{-6}$).</p>
-<p><strong>Reference Answer</strong>: Combining the four weighted Monte Carlo ELBO realizations produces a preference margin of $\hat{\Delta}_{\mathrm{ELBO}} = -1.105607$ and a corresponding log-sigmoid DPO-ELBO loss of $0.779502$.</p>
-<p>Across five probed coordinates spanning both preferred and dispreferred policy logits, the analytical gradients from <a class="eq-ref" href="#eq-15-21">Eq. (15-21)</a> match central finite differences to a maximum error of $8.79 \times 10^{-11}$. This verifies an exact, unbiased backpropagation path for preference alignment on masked diffusion LMs.</p>
+<h4 id="e15-12-heading">E15-12: <code>[Challenge ★ · Lab]</code> VRPO Discrete-Diffusion DPO-ELBO Loss and Finite-Difference Gradients</h4>
+<p><strong>Problem</strong>: Run <code>chapter15_experiments.py</code> (<code>E15-12</code>, seed <code>1512</code>) with $N_{\mathrm{mc}} = 4$ Monte Carlo draws ($\tau \in \{0.2, 0.4, 0.6, 0.8\}$), $L = 6$, $V = 5$, and $\beta_{\mathrm{DPO}} = 0.15$. Compute the DPO-ELBO loss and margin $\hat{\Delta}_{\mathrm{ELBO}}$ via Eqs. <a class="eq-ref" href="#eq-15-19">(15-19)</a>–<a class="eq-ref" href="#eq-15-21">(15-21)</a>, and verify analytical policy-logit gradients for preferred and dispreferred outputs against central finite differences ($\epsilon = 10^{-6}$).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Cross-check the scalar loss by hand from $\hat{\Delta}_{\mathrm{ELBO}}$ and $\beta_{\mathrm{DPO}} = 0.15$ using $\ln(1 + e^{-\beta\hat{\Delta}})$.</li>
+<li>Preferred ($\mathbf{y}_w$) and dispreferred ($\mathbf{y}_l$) gradients differ only in sign and are gated by binary mask $m_{k,i}$ (unmasked slots get zero gradient).</li>
+<li><strong>Common pitfall</strong>: Dropping schedule weight $w(\tau_k) = 1/\tau_k$ or dividing factor $N_{\mathrm{mc}}$, which shifts gradient magnitudes off-scale.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Loss &amp; margin cross-check</strong>:<ul>
+<li>Four weighted Monte Carlo realizations give $\hat{\Delta}_{\mathrm{ELBO}} = \mathbf{-1.105607}$.</li>
+<li>Hand check: $\beta_{\mathrm{DPO}}\hat{\Delta} = 0.15 \times (-1.105607) = -0.165841 \implies \ln(1 + e^{+0.165841}) = \mathbf{0.779502}$.</li>
+</ul>
+</li>
+<li><strong>Central finite-difference gradient check</strong>:<ul>
+<li>Across 3 preferred and 2 dispreferred logit coordinates, <a class="eq-ref" href="#eq-15-21">Eq. (15-21)</a> matches $[f(u+\epsilon) - f(u-\epsilon)]/(2\epsilon)$ within maximum absolute error <strong><code>8.79e-11</code></strong>.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Exact gradient verification secures a reliable backpropagation path before layering VRPO variance reduction on top.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-12</code>).</li>
+</ul>
+</details>
 <p><a id="e15-13"></a></p>
-<h4 id="e15-13-heading">E15-13: ★ VRPO Fixed-Budget Variance Reduction and Nonlinear Jensen-Bias Audit</h4>
-<p><strong>Problem</strong>: Under fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$ ($L = 16, \beta_{\mathrm{DPO}} = 0.25$, 240 trials), compare three estimators via Eqs. <a class="eq-ref" href="#eq-15-18">(15-18)</a> and <a class="eq-ref" href="#eq-15-22">(15-22)</a>–<a class="eq-ref" href="#eq-15-23">(15-23)</a> on ELBO margin variance and Jensen bias $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$: (1) naive $1 \times 8$; (2) optimal $8 \times 1$; and (3) VRPO optimal with antithetic $(\tau, 1 + \epsilon_\tau - \tau)$ and complementary-mask pairing.</p>
-<p><strong>Reference Answer</strong>: By the law of total variance <a class="eq-ref" href="#eq-15-22">Eq. (15-22)</a>, outer timestep variance shrinks only as $1/n_\tau$. Naive $1 \times 8$ sampling wastes budget on a single $\tau$, producing margin variance $3.4186$ and Jensen bias $0.02284$; switching to $8 \times 1$ slashes variance immediately to $0.9498$.</p>
-<p>Adding antithetic pairing induces strong negative correlation ($\rho = -0.4769$), cutting variance further to $0.5753$ ($5.94\times$ below naive) and reducing Jensen bias to $0.00356$ ($6.4\times$ lower). Maximizing distinct timesteps with antithetic pairs stabilizes diffusion preference optimization at zero extra compute cost.</p>
+<h4 id="e15-13-heading">E15-13: <code>[Challenge ★ · Lab]</code> VRPO Fixed-Budget Variance Reduction and Nonlinear Jensen Bias</h4>
+<p><strong>Problem</strong>: Run <code>chapter15_experiments.py</code> (<code>E15-13</code>, seed <code>1513</code>) at fixed compute budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}} = 8$ ($L = 16, \beta_{\mathrm{DPO}} = 0.25$, 240 trials) to compare margin variance and Jensen bias $|\mathbb{E}[\hat{\mathcal{L}}] - \mathcal{L}_{\mathrm{exact}}|$ via Eqs. <a class="eq-ref" href="#eq-15-18">(15-18)</a> and <a class="eq-ref" href="#eq-15-22">(15-22)</a>–<a class="eq-ref" href="#eq-15-23">(15-23)</a> across:</p>
+<ol>
+<li>Naive allocation $1 \times 8$;</li>
+<li>VRPO optimal allocation $8 \times 1$;</li>
+<li>VRPO antithetic pairing: complementary times $(\tau, 1 + \epsilon_\tau - \tau)$ and complementary masks $(\mathbf{u}, \mathbf{1}-\mathbf{u})$.</li>
+</ol>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Predict qualitatively via <a class="eq-ref" href="#eq-15-22">Eq. (15-22)</a>: the inner mask term divides by fixed $N_{\mathrm{mc}} = 8$, so only increasing $n_\tau$ shrinks outer timestep variance.</li>
+<li>Multiply the $8 \times 1$ variance by $(1 + \rho)$ from <a class="eq-ref" href="#eq-15-23">Eq. (15-23)</a> to check consistency with measured antithetic variance.</li>
+<li><strong>Common pitfall</strong>: Mistaking antithetic pairing for doubling compute—4 antithetic pairs still total exactly $8$ forward passes.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Budget reallocation gain ($1 \times 8 \to 8 \times 1$)</strong>:<ul>
+<li>Naive $1 \times 8$ suffers margin variance <strong><code>3.4186</code></strong> and Jensen bias <strong><code>0.02284</code></strong>.</li>
+<li>Switching to $8 \times 1$ immediately drops variance <code>3.60×</code> to <strong><code>0.9498</code></strong> and Jensen bias to <code>0.00820</code>.</li>
+</ul>
+</li>
+<li><strong>Antithetic pairing gain</strong>:<ul>
+<li>Complementary pairing achieves strong negative correlation <strong>$\rho = -0.4769$</strong>, slashing variance to <strong><code>0.5753</code></strong> (<strong><code>5.94×</code></strong> total reduction) and Jensen bias to <strong><code>0.00356</code></strong> (<strong><code>6.4×</code></strong> reduction).</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Maximizing distinct timesteps and pairing antithetic draws stabilizes discrete-diffusion preference optimization at zero extra compute.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-13</code>).</li>
+</ul>
+</details>
 <p><a id="e15-14"></a></p>
-<h4 id="e15-14-heading">E15-14: ★ Continuous-Time Absorbing-Mask ELBO Two-Token Zero-Gap Theorem</h4>
-<p><strong>Problem</strong>: For the coupled $4 \times 4$ two-token distribution $p(x_1, x_2)$, compute exact joint entropy $H(X_1, X_2)$ and mutual information $I(X_1; X_2)$. Integrate Eqs. <a class="eq-ref" href="#eq-15-24">(15-24)</a>–<a class="eq-ref" href="#eq-15-25">(15-25)</a> via 400-point Gauss–Legendre quadrature to verify the Bayes-optimal ELBO gap under linear and cosine schedules, and compare the excess loss of an independent factorized denoiser against $I(X_1; X_2)$.</p>
-<p><strong>Reference Answer</strong>: Exact evaluation yields joint entropy $H(X_1, X_2) = 2.044659\,\mathrm{nats}$ and mutual information $I(X_1; X_2) = 0.521609\,\mathrm{nats}$. Under the Bayes-optimal denoiser, the continuous-time absorbing ELBO equals $H(X_1, X_2)$ to machine precision regardless of monotone schedule—leaving a gap of exact $0.0$ (linear) and $8.88 \times 10^{-16}$ (cosine).</p>
-<p>By contrast, a factorized denoiser ignoring neighbor coupling yields an ELBO of $2.566268\,\mathrm{nats}$, exceeding $H(X_1, X_2)$ by exactly $I(X_1; X_2)$ with $0.0$ discrepancy. Continuous-time masked diffusion has zero variational slack in principle; any practical NLL gap stems solely from the denoiser's imperfect modeling of inter-token dependencies.</p>
+<h4 id="e15-14-heading">E15-14: <code>[Challenge ★ · Derivation &amp; Lab]</code> Continuous-Time Absorbing ELBO Zero-Gap &amp; Mutual Information Theorem</h4>
+<p><strong>Problem</strong>: Run <code>chapter15_experiments.py</code> (<code>E15-14</code>) on the strongly coupled $4 \times 4$ joint distribution $p(x_1, x_2)$ (diagonal probabilities $0.34, 0.22, 0.14, 0.06$; off-diagonal total $0.24$) to compute exact joint entropy $H(X_1, X_2)$ and mutual information $I(X_1; X_2)$. Integrate Eqs. <a class="eq-ref" href="#eq-15-24">(15-24)</a>–<a class="eq-ref" href="#eq-15-25">(15-25)</a> with 400-point Gauss–Legendre quadrature to verify Bayes-optimal ELBO gaps under linear and cosine schedules, and verify whether an independent factorized denoiser's excess loss equals exact $I(X_1; X_2)$.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<ol>
+<li>Recall the substitution $u = \bar{\alpha}_\tau$ in <a class="eq-ref" href="#eq-15-25">Eq. (15-25)</a>: for any strictly monotone schedule from $1$ to $0$, $-\bar{\alpha}'_\tau\,\mathrm{d}\tau$ turns directly into $\mathrm{d}u$, erasing schedule dependence.</li>
+<li>A factorized denoiser replaces $H(X_1 \mid X_2)$ with marginal $H(X_1)$, and $H(X_1) + H(X_2) - H(X_1, X_2) = I(X_1; X_2)$.</li>
+<li><strong>Common pitfall</strong>: Assuming cosine scheduling gives a tighter continuous-time theoretical bound—the Bayes-optimal bound is identical; cosine wins only under finite discrete steps and neural approximation.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Reference Answer (Click to Expand)</summary>
+<ol>
+<li><strong>Exact information-theoretic baselines</strong>:<ul>
+<li>Joint entropy $H(X_1, X_2) = \mathbf{2.044659\,\mathrm{nats}}$, mutual information $I(X_1; X_2) = \mathbf{0.521609\,\mathrm{nats}}$.</li>
+</ul>
+</li>
+<li><strong>Zero-gap &amp; independent-excess audit</strong>:<ul>
+<li>Under the Bayes-optimal denoiser, linear gap is exact <strong><code>0.0</code></strong> and cosine gap is <strong><code>8.88e-16</code></strong> (machine zero), proving exact tightness and schedule invariance.</li>
+<li>The factorized denoiser's ELBO rises to <strong><code>2.566268 nats</code></strong>; excess $2.566268 - 2.044659 = \mathbf{0.521609\,\mathrm{nats}}$ matches $I(X_1; X_2)$ with exact <strong><code>0.0</code></strong> error.</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>Physical takeaway</strong>: Continuous-time absorbing diffusion has zero variational slack in theory—practical quality hinges entirely on how well the bidirectional backbone captures cross-token mutual information.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> (check key <code>E15-14</code>).</li>
+</ul>
+</details>
 <hr />
 <h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
 <ol>
@@ -1241,7 +1934,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_spatial-array-enhancement-bridge.html">← Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
     </footer>
   </main>
 </div>
@@ -1252,7 +1945,9 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1393,7 +2088,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1405,7 +2100,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1424,7 +2119,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1435,6 +2130,139 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1456,6 +2284,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1467,24 +2296,52 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1494,6 +2351,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1501,21 +2359,25 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1544,7 +2406,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1592,17 +2454,43 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1635,13 +2523,28 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1846,6 +2749,10 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

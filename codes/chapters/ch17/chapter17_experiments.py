@@ -2,47 +2,58 @@
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch17.chapter17_experiments
+    .venv/bin/python -m codes.chapters.ch17.chapter17_experiments --list
+    .venv/bin/python -m codes.chapters.ch17.chapter17_experiments --exercise E17-01 --trace
+    .venv/bin/python -m codes.chapters.ch17.chapter17_experiments --tier 2 --lang en
+    .venv/bin/python -m codes.chapters.ch17.chapter17_experiments --json
 """
 from __future__ import annotations
 
-import math
+from collections.abc import Sequence
+from typing import Any
+
 import numpy as np
 
-from codes.chapters.ch17.core.multiclock_avatar_vla import (
-    adaptive_vision_token_budget,
-    audio_visual_mux_pts_plan,
+from codes.chapters.ch00.cli_runner import ChapterCLI, ExerciseSpec, format_trace_step
+from codes.chapters.ch17.core.avatar_rendering import (
     av_asd_fusion_score,
     av_asr_noise_resilience,
     barge_in_motion_crossfade,
-    causal_linear_clock_resample,
-    contact_acoustic_transient_detector,
     dual_anchor_drift_simulation,
     dyadic_listener_backchannel_response,
-    evaluate_lipsync_window,
-    multiclock_schedule_timeline,
+)
+from codes.chapters.ch17.core.gui_and_audiovla import (
+    adaptive_vision_token_budget,
+    contact_acoustic_transient_detector,
     smart_glasses_edge_cloud_energy_budget,
     social_vla_failure_gateway,
-    syncnet_lse_metrics,
     voice_gui_dispatch_and_rollback,
     voiceguard_brake_distance_budget,
 )
+from codes.chapters.ch17.core.multiclock_sync import (
+    audio_visual_mux_pts_plan,
+    causal_linear_clock_resample,
+    evaluate_lipsync_window,
+    multiclock_schedule_timeline,
+    syncnet_lse_metrics,
+)
 
 
-def run_all_experiments() -> dict[str, dict]:
-    """Run E17-01..E17-12 deterministically on CPU (< 0.25 s) and return verified summaries."""
-    out: dict[str, dict] = {}
+# ---------------------------------------------------------------------------
+# Individual exercise runners (E17-01 .. E17-12)
+# ---------------------------------------------------------------------------
 
-    # E17-01: ITU-R BT.1359 / EBU R37 asymmetric lip-sync window & Avatar Worker PTS re-muxing
+def _run_e17_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     probes_ms = [-150.0, -120.0, -60.0, 0.0, +40.0, +60.0]
     probe_eval = {f"{int(d):+d}ms": evaluate_lipsync_window(d)["status"] for d in probes_ms}
     mux_plan = audio_visual_mux_pts_plan(
-        tts_first_chunk_ms=140.0,
-        avatar_render_ms=130.0,
-        lookahead_frames=3,  # 3 * 40 ms = 120 ms co-articulation lookahead at 25 FPS
-        video_fps=25.0,
-        transport_jitter_ms=15.0,
+        tts_first_chunk_ms=140.0, avatar_render_ms=130.0,
+        lookahead_frames=3, video_fps=25.0, transport_jitter_ms=15.0,
     )
-    out["E17-01"] = {
+    if trace:
+        print(format_trace_step(1, "ITU-R BT.1359 tight [-60, +40] ms probes" if lang == "en" else "ITU-R BT.1359 严格窗 [-60, +40] ms 探针", probe_eval))
+        print(format_trace_step(2, "Avatar Worker PTS audio hold" if lang == "en" else "Avatar Worker 共享 PTS 音频缓存", f"unmuxed lead=+{mux_plan['unmuxed_sync_lead_ms']:.1f} ms -> hold={mux_plan['muxed_audio_hold_ms']:.1f} ms (max skew={mux_plan['muxed_max_quant_skew_ms']:.1f} ms, AV TTFA={mux_plan['muxed_av_ttfa_ms']:.1f} ms)"))
+    return {
         "probes": probe_eval,
         "tight_pass_neg60": evaluate_lipsync_window(-60.0)["in_tight_window"],
         "tight_pass_pos40": evaluate_lipsync_window(+40.0)["in_tight_window"],
@@ -55,30 +66,29 @@ def run_all_experiments() -> dict[str, dict]:
         "muxed_av_ttfa_ms": mux_plan["muxed_av_ttfa_ms"],
     }
 
-    # E17-02: SyncNet LSE-D & LSE-C on aligned (0 ms), +120 ms lagging, and uncorrelated mouth
+
+def _run_e17_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     rng02 = np.random.default_rng(1702)
-    t_frames = 120  # 4.8 s at 25 FPS
-    dim = 16
-    # Smooth lip-viseme + audio feature trajectory (low-pass filtered random process)
+    t_frames, dim = 120, 16
     raw = rng02.standard_normal((t_frames + 10, dim))
     kernel = np.array([0.2, 0.6, 0.2], dtype=np.float64)
     v_emb = np.vstack([np.convolve(raw[:, d], kernel, mode="valid") for d in range(dim)]).T[:t_frames]
     v_emb = v_emb / (np.linalg.norm(v_emb, axis=-1, keepdims=True) + 1e-12)
 
-    # Case A: exact zero-lag sync (a == v)
     a_sync = v_emb.copy()
-    # Case B: audio lags video by 3 frames = +120 ms at 25 FPS (a[t+3] matches v[t]) + mild noise
     a_lag3 = np.roll(v_emb, shift=3, axis=0) + 0.08 * rng02.standard_normal((t_frames, dim))
     a_lag3[:3] = rng02.standard_normal((3, dim)) * 0.25
     a_lag3 = a_lag3 / (np.linalg.norm(a_lag3, axis=-1, keepdims=True) + 1e-12)
-    # Case C: uncorrelated mouth trajectory (broken / frozen / mismatched speech)
     a_rand = rng02.standard_normal((t_frames, dim))
     a_rand = a_rand / (np.linalg.norm(a_rand, axis=-1, keepdims=True) + 1e-12)
 
     m_sync = syncnet_lse_metrics(a_sync, v_emb, fps=25.0, max_shift_frames=10)
     m_lag3 = syncnet_lse_metrics(a_lag3, v_emb, fps=25.0, max_shift_frames=10)
     m_rand = syncnet_lse_metrics(a_rand, v_emb, fps=25.0, max_shift_frames=10)
-    out["E17-02"] = {
+    if trace:
+        print(format_trace_step(1, "Aligned (0 ms) vs +120 ms lag (3 frames)", f"sync LSE-D={m_sync['lse_d']:.4f}/C={m_sync['lse_c']:.3f} | lag3 shift={m_lag3['best_shift_frames']} ({m_lag3['estimated_sync_lead_ms']:.1f} ms)"))
+        print(format_trace_step(2, "Uncorrelated random mouth", f"LSE-D={m_rand['lse_d']:.4f}, LSE-C={m_rand['lse_c']:.4f} (flat distance valley)"))
+    return {
         "sync_lse_d": round(m_sync["lse_d"], 6),
         "sync_lse_c": round(m_sync["lse_c"], 4),
         "sync_shift_frames": m_sync["best_shift_frames"],
@@ -90,25 +100,21 @@ def run_all_experiments() -> dict[str, dict]:
         "rand_lse_c": round(m_rand["lse_c"], 4),
     }
 
-    # E17-03: Multi-clock tick budget, 60-min 100 ppm SRO drift & 25 Hz -> 90 Hz causal vs linear resampling
+
+def _run_e17_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     mc = multiclock_schedule_timeline(
         duration_s=3600.0,
         clock_rates_hz={
-            "audio_pcm": 16000.0,
-            "audio_codec": 12.5,
-            "lip_motion": 25.0,
-            "render_3dgs": 90.0,
-            "robot_vla": 50.0,
-            "robot_servo": 1000.0,
+            "audio_pcm": 16000.0, "audio_codec": 12.5, "lip_motion": 25.0,
+            "render_3dgs": 90.0, "robot_vla": 50.0, "robot_servo": 1000.0,
         },
         clock_ppm_drift={"audio_pcm": 0.0, "lip_motion": 100.0, "render_3dgs": -50.0},
         reference_clock="audio_pcm",
     )
-    # 25 Hz smooth syllable mouth-opening curve resampled onto 90 Hz TaoAvatar 3DGS display grid
-    t_src = np.arange(0, 50, dtype=np.float64) / 25.0  # 2.0 s
-    f_syll = 2.5  # 2.5 Hz syllable oscillation
+    t_src = np.arange(0, 50, dtype=np.float64) / 25.0
+    f_syll = 2.5
     src_mouth = 0.5 * (1.0 - np.cos(2.0 * np.pi * f_syll * t_src))
-    t_dst = np.arange(0, 176, dtype=np.float64) / 90.0  # inside [0, 1.944 s]
+    t_dst = np.arange(0, 176, dtype=np.float64) / 90.0
     gt_dst = 0.5 * (1.0 - np.cos(2.0 * np.pi * f_syll * t_dst))
     res_zoh = causal_linear_clock_resample(src_mouth, 25.0, t_dst, mode="causal_zoh")
     res_foh = causal_linear_clock_resample(src_mouth, 25.0, t_dst, mode="causal_foh")
@@ -116,7 +122,10 @@ def run_all_experiments() -> dict[str, dict]:
     rmse_zoh = float(np.sqrt(np.mean((res_zoh["values"] - gt_dst) ** 2)))
     rmse_foh = float(np.sqrt(np.mean((res_foh["values"] - gt_dst) ** 2)))
     rmse_lin = float(np.sqrt(np.mean((res_lin["values"] - gt_dst) ** 2)))
-    out["E17-03"] = {
+    if trace:
+        print(format_trace_step(1, "60 min @ 100 ppm SRO drift", f"{mc['clocks']['lip_motion']['cumulative_drift_ms']:.1f} ms (ZOH RMS stale={mc['clocks']['lip_motion']['zoh_rms_staleness_ms']:.3f} ms)"))
+        print(format_trace_step(2, "25 Hz -> 90 Hz resample RMSE", f"ZOH={rmse_zoh:.5f}, FOH={rmse_foh:.5f}, linear(+{res_lin['lookahead_ms']:.0f}ms)={rmse_lin:.5f}"))
+    return {
         "ratio_3dgs_to_lip": round(mc["clocks"]["render_3dgs"]["rate_hz"] / mc["clocks"]["lip_motion"]["rate_hz"], 2),
         "lip_60min_100ppm_drift_ms": round(mc["clocks"]["lip_motion"]["cumulative_drift_ms"], 2),
         "lip_zoh_rms_stale_ms": round(mc["clocks"]["lip_motion"]["zoh_rms_staleness_ms"], 3),
@@ -128,11 +137,15 @@ def run_all_experiments() -> dict[str, dict]:
         "linear_max_jump": round(res_lin["max_step_jump"], 4),
     }
 
-    # E17-04: Long-horizon AR avatar drift vs. Dual-Anchor Temporal Forcing (60 s @ 25 FPS = 1500 frames)
+
+def _run_e17_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     drift = dual_anchor_drift_simulation(
         n_frames=1500, step_sigma=0.025, anchor_alpha=0.18, dim=8, n_trials=64, seed=1704
     )
-    out["E17-04"] = {
+    if trace:
+        print(format_trace_step(1, "Open-loop AR 60 s (1500 frames)", f"empirical={drift['ar_final_rms']:.4f}, theory={drift['theory_ar_final_rms']:.4f}"))
+        print(format_trace_step(2, "Dual-Anchor Temporal Forcing (alpha=0.18)", f"empirical={drift['dual_anchor_final_rms']:.4f}, asymp={drift['theory_da_asymp_rms']:.4f} ({drift['drift_reduction_ratio']:.2f}x reduction)"))
+    return {
         "n_frames": drift["n_frames"],
         "ar_final_rms": round(drift["ar_final_rms"], 4),
         "theory_ar_final_rms": round(drift["theory_ar_final_rms"], 4),
@@ -141,10 +154,10 @@ def run_all_experiments() -> dict[str, dict]:
         "drift_reduction_x": round(drift["drift_reduction_ratio"], 2),
     }
 
-    # E17-05: Full-duplex barge-in transition (hard_drop vs drain_queue vs damped_cosine) & dyadic listener
-    t_barge = 80  # 3.2 s @ 25 FPS
+
+def _run_e17_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    t_barge = 80
     t_sec = np.arange(t_barge, dtype=np.float64) / 25.0
-    # 4-D facial blendshape state [jaw_open, lip_round, smile, head_pitch]
     spk_traj = np.column_stack([
         0.55 + 0.35 * np.sin(2.0 * np.pi * 3.0 * t_sec),
         0.40 + 0.25 * np.cos(2.0 * np.pi * 2.2 * t_sec),
@@ -159,22 +172,21 @@ def run_all_experiments() -> dict[str, dict]:
     ])
     int_f = 30
     b_hard = barge_in_motion_crossfade(spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, mode="hard_drop")
-    b_drain = barge_in_motion_crossfade(
-        spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, lookahead_frames=8, mode="drain_queue"
-    )
-    b_damp = barge_in_motion_crossfade(
-        spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, fade_ms=120.0, mode="damped_cosine"
-    )
-    # Dyadic listening backchannel prosody correlation
-    n_dyad = 250  # 10 s @ 25 FPS
+    b_drain = barge_in_motion_crossfade(spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, lookahead_frames=8, mode="drain_queue")
+    b_damp = barge_in_motion_crossfade(spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, fade_ms=120.0, mode="damped_cosine")
+
+    n_dyad = 250
     t_d = np.arange(n_dyad, dtype=np.float64) / 25.0
     user_rms = 0.5 * (1.0 + np.sin(2.0 * np.pi * 0.45 * t_d))
     phrase_bounds = np.zeros(n_dyad, dtype=np.float64)
-    cue_shape = np.array([0.35, 0.85, 1.0, 0.55], dtype=np.float64)  # 160 ms phrase-final prosody fall
+    cue_shape = np.array([0.35, 0.85, 1.0, 0.55], dtype=np.float64)
     for pf in (38, 92, 148, 205):
         phrase_bounds[pf : pf + cue_shape.size] = cue_shape
     dyad = dyadic_listener_backchannel_response(user_rms, phrase_bounds, fps=25.0, reaction_lag_ms=200.0)
-    out["E17-05"] = {
+    if trace:
+        print(format_trace_step(1, "Barge-in peak velocity / silent mouthing", f"hard={b_hard['peak_transition_velocity']:.3f}, drain={b_drain['silent_mouthing_ms']:.0f}ms silent, damped={b_damp['peak_transition_velocity']:.3f}"))
+        print(format_trace_step(2, "Dyadic listener vs static idle loop", f"dyadic corr={dyad['dyadic_peak_corr']:.4f} vs static loop={dyad['static_loop_peak_corr']:.4f}"))
+    return {
         "hard_drop_peak_vel": round(b_hard["peak_transition_velocity"], 4),
         "hard_drop_peak_acc": round(b_hard["peak_transition_acceleration"], 4),
         "drain_queue_silent_mouth_ms": b_drain["silent_mouthing_ms"],
@@ -185,10 +197,14 @@ def run_all_experiments() -> dict[str, dict]:
         "static_loop_peak_corr": round(dyad["static_loop_peak_corr"], 4),
     }
 
-    # E17-06: Active Speaker Detection (ASD) 3-face fusion & AV-ASR noise resilience / homophene floor
+
+def _run_e17_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     asd = av_asd_fusion_score(audio_vad_prob=0.92, face_lip_corrs=np.array([0.08, 0.78, 0.14]), temperature=0.18)
     av_asr = av_asr_noise_resilience([-15.0, -5.0, 0.0, +5.0, +20.0], viseme_homophene_floor=0.36)
-    out["E17-06"] = {
+    if trace:
+        print(format_trace_step(1, "3-face ASD fusion", f"face {asd['selected_face']} conf={asd['selected_confidence']:.4f} (info gain={asd['attribution_info_gain_bits']:.3f} bits)"))
+        print(format_trace_step(2, "AV-ASR @ -5 dB & -15 dB", f"WER audio={av_asr['wer_audio_only'][1]:.3f} -> AV={av_asr['wer_av_fusion'][1]:.3f} (SNR gain@20%={av_asr['effective_snr_gain_20pct_db']:.2f} dB)"))
+    return {
         "asd_audio_only_max_p": round(float(np.max(asd["audio_only_posterior"])), 4),
         "asd_av_selected_face": asd["selected_face"],
         "asd_av_confidence": round(asd["selected_confidence"], 4),
@@ -199,20 +215,14 @@ def run_all_experiments() -> dict[str, dict]:
         "effective_snr_gain_20pct_db": round(av_asr["effective_snr_gain_20pct_db"], 2),
     }
 
-    # E17-07: Real-time camera/screen adaptive frame throttling (LiveKit 1.0/0.3 FPS vs fixed 1.0 & 5.0 FPS)
-    b_vs_1fps = adaptive_vision_token_budget(
-        duration_s=3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=1.0,
-        tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0,
-    )
-    b_idle_only = adaptive_vision_token_budget(
-        duration_s=3600.0, active_ratio=0.0, active_fps=1.0, idle_fps=0.3, naive_fps=1.0,
-        tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0,
-    )
-    b_vs_5fps = adaptive_vision_token_budget(
-        duration_s=3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=5.0,
-        tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0,
-    )
-    out["E17-07"] = {
+
+def _run_e17_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    b_vs_1fps = adaptive_vision_token_budget(3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=1.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
+    b_idle_only = adaptive_vision_token_budget(3600.0, active_ratio=0.0, active_fps=1.0, idle_fps=0.3, naive_fps=1.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
+    b_vs_5fps = adaptive_vision_token_budget(3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=5.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
+    if trace:
+        print(format_trace_step(1, "Adaptive 1.0/0.3 FPS (25% active)", f"eff_fps={b_vs_1fps['effective_fps']:.3f}, 1h tokens={int(round(b_vs_1fps['adaptive_tokens']))} (-{b_vs_1fps['token_reduction_pct']:.1f}% vs 1fps, -{b_vs_5fps['token_reduction_pct']:.1f}% vs 5fps)"))
+    return {
         "effective_fps_25pct_active": round(b_vs_1fps["effective_fps"], 3),
         "tokens_1hr_adaptive": int(round(b_vs_1fps["adaptive_tokens"])),
         "tokens_1hr_fixed1fps": int(round(b_vs_1fps["naive_tokens"])),
@@ -223,7 +233,8 @@ def run_all_experiments() -> dict[str, dict]:
         "cost_1hr_fixed5fps_usd": round(b_vs_5fps["naive_cost_usd"], 4),
     }
 
-    # E17-08: Voice-to-GUI hybrid DOM/pixel dispatch, barge-in rollback & irreversible confirmation gate
+
+def _run_e17_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     gui_steps = [
         {"name": "open_invoice_dashboard", "grounding": "dom", "latency_s": 0.45, "irreversible": False},
         {"name": "filter_q3_invoices", "grounding": "dom", "latency_s": 0.35, "irreversible": False},
@@ -233,7 +244,10 @@ def run_all_experiments() -> dict[str, dict]:
     run_unconfirmed = voice_gui_dispatch_and_rollback(gui_steps, confirmation_granted=False)
     run_confirmed = voice_gui_dispatch_and_rollback(gui_steps, confirmation_granted=True)
     run_bargein = voice_gui_dispatch_and_rollback(gui_steps, barge_in_time_s=1.10, confirmation_granted=True)
-    out["E17-08"] = {
+    if trace:
+        print(format_trace_step(1, "Unconfirmed irreversible wire transfer", f"state={run_unconfirmed['final_state']}, blocked={run_unconfirmed['blocked_confirmation_steps']}"))
+        print(format_trace_step(2, "Barge-in at t=1.10 s", f"state={run_bargein['final_state']}, rolled_back={run_bargein['rolled_back_steps']}, cancelled={run_bargein['cancelled_steps']}"))
+    return {
         "unconfirmed_state": run_unconfirmed["final_state"],
         "unconfirmed_blocked": run_unconfirmed["blocked_confirmation_steps"],
         "confirmed_state": run_confirmed["final_state"],
@@ -245,12 +259,12 @@ def run_all_experiments() -> dict[str, dict]:
         "bargein_cancelled": run_bargein["cancelled_steps"],
     }
 
-    # E17-09: Embodied Audio-VLA contact-acoustic impact click vs. frictional slip over motor hum
+
+def _run_e17_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sr09 = 16000
     n09 = int(2.56 * sr09)
     t09 = np.arange(n09, dtype=np.float64) / sr09
     rng09 = np.random.default_rng(1709)
-    # Strong low-frequency servo hum (< 400 Hz) + gentle broadband sensor floor
     hum = (
         0.38 * np.sin(2.0 * np.pi * 85.0 * t09)
         + 0.22 * np.sin(2.0 * np.pi * 170.0 * t09 + 0.5)
@@ -258,61 +272,45 @@ def run_all_experiments() -> dict[str, dict]:
         + 0.008 * rng09.standard_normal(n09)
     )
     sig09 = hum.copy()
-    # Event 1: Snap-fit click impact at t = 0.80 s (damped 4.2 kHz + 5.8 kHz micro-impulse, ~12 ms)
-    c0 = int(0.80 * sr09)
-    c_len = int(0.025 * sr09)
+    c0, c_len = int(0.80 * sr09), int(0.025 * sr09)
     tc = np.arange(c_len, dtype=np.float64) / sr09
-    click = (
+    sig09[c0 : c0 + c_len] += (
         0.26 * np.exp(-tc / 0.0025) * np.sin(2.0 * np.pi * 4200.0 * tc)
         + 0.18 * np.exp(-tc / 0.0018) * np.sin(2.0 * np.pi * 5800.0 * tc)
     )
-    sig09[c0 : c0 + c_len] += click
-    # Event 2: Sustained frictional object slip over [1.55, 2.00] s (band-passed 2.5-6.8 kHz)
-    s0 = int(1.55 * sr09)
-    s_len = int(0.45 * sr09)
+    s0, s_len = int(1.55 * sr09), int(0.45 * sr09)
     raw_slip = rng09.standard_normal(s_len)
     sp_slip = np.fft.rfft(raw_slip)
     f_slip = np.fft.rfftfreq(s_len, d=1.0 / sr09)
     sp_slip[(f_slip < 2500.0) | (f_slip > 6800.0)] = 0.0
     slip_hf = np.fft.irfft(sp_slip, n=s_len)
     slip_env = np.sin(np.pi * np.linspace(0.0, 1.0, s_len)) ** 0.5
-    slip_hf = 0.075 * slip_hf / (np.std(slip_hf) + 1e-12) * slip_env
-    sig09[s0 : s0 + s_len] += slip_hf
+    sig09[s0 : s0 + s_len] += 0.075 * slip_hf / (np.std(slip_hf) + 1e-12) * slip_env
 
     det09 = contact_acoustic_transient_detector(sig09, sample_rate=sr09, hf_cutoff_hz=2000.0, z_thresh=5.5)
     ev_summary = [
-        {
-            "type": e["event_type"],
-            "start_s": round(e["start_s"], 3),
-            "dur_ms": round(e["duration_ms"], 1),
-            "kurt": round(e["hf_kurtosis"], 2),
-        }
+        {"type": e["event_type"], "start_s": round(e["start_s"], 3), "dur_ms": round(e["duration_ms"], 1), "kurt": round(e["hf_kurtosis"], 2)}
         for e in det09["events"]
     ]
-    out["E17-09"] = {
+    if trace:
+        print(format_trace_step(1, "Motor hum rejection (>2 kHz)", f"{det09['hum_rejection_db']:.2f} dB"))
+        print(format_trace_step(2, "Detected contact events", ev_summary))
+    return {
         "hum_rejection_db": round(det09["hum_rejection_db"], 2),
         "n_events": len(det09["events"]),
         "events": ev_summary,
         "impact_onset_err_ms": round(abs(det09["events"][0]["start_s"] - 0.80) * 1000.0, 2) if det09["events"] else None,
     }
 
-    # E17-10: VoiceGuard decoupled local E-stop vs. cloud LLM + 1.0 s open-loop action-chunk VLA
-    vg_local = voiceguard_brake_distance_budget(
-        v0_mps=0.35, a_brake_mps2=2.5,
-        t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0,
-        t_llm_ms=0.0, t_action_chunk_residual_ms=0.0, safety_clearance_m=0.15,
-    )
-    vla_chunk_avg = voiceguard_brake_distance_budget(
-        v0_mps=0.35, a_brake_mps2=2.5,
-        t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0,
-        t_llm_ms=320.0, t_action_chunk_residual_ms=500.0, safety_clearance_m=0.15,
-    )
-    vla_chunk_worst = voiceguard_brake_distance_budget(
-        v0_mps=0.35, a_brake_mps2=2.5,
-        t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0,
-        t_llm_ms=320.0, t_action_chunk_residual_ms=1000.0, safety_clearance_m=0.15,
-    )
-    out["E17-10"] = {
+
+def _run_e17_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    vg_local = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=0.0, t_action_chunk_residual_ms=0.0, safety_clearance_m=0.15)
+    vla_chunk_avg = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=500.0, safety_clearance_m=0.15)
+    vla_chunk_worst = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=1000.0, safety_clearance_m=0.15)
+    if trace:
+        print(format_trace_step(1, "Decoupled local VoiceGuard", f"t_react={vg_local['t_react_ms']:.0f} ms, d_stop={vg_local['d_stop_m']*100:.2f} cm <= 15 cm (safe={vg_local['safe']}, v_max={vg_local['v_max_safe_mps']:.3f} m/s)"))
+        print(format_trace_step(2, "Cloud LLM + 1.0 s action-chunk VLA", f"avg d_stop={vla_chunk_avg['d_stop_m']*100:.2f} cm (safe={vla_chunk_avg['safe']}), worst={vla_chunk_worst['d_stop_m']*100:.2f} cm"))
+    return {
         "local_t_react_ms": vg_local["t_react_ms"],
         "local_d_stop_cm": round(vg_local["d_stop_m"] * 100.0, 2),
         "local_safe": vg_local["safe"],
@@ -324,31 +322,34 @@ def run_all_experiments() -> dict[str, dict]:
         "chunk_worst_v_max_mps": round(vla_chunk_worst["v_max_safe_mps"], 3),
     }
 
-    # E17-11: SocialVLA paralinguistic + visual recoil + verbal stop fusion latency advantage
-    n_sv = 30  # 1.2 s @ 25 FPS (40 ms/frame)
+
+def _run_e17_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    n_sv = 30
     p_gasp = np.full(n_sv, 0.05)
     p_recoil = np.full(n_sv, 0.05)
     p_verbal = np.full(n_sv, 0.05)
-    # Human gasps early at frame 5 (200 ms), visibly recoils at frame 6 (240 ms),
-    # whereas complete verbal "Stop!" only finishes ASR confirmation at frame 14 (560 ms).
     p_gasp[5:12] = [0.42, 0.68, 0.75, 0.60, 0.45, 0.30, 0.15]
     p_recoil[6:15] = [0.35, 0.65, 0.80, 0.82, 0.78, 0.70, 0.60, 0.50, 0.40]
     p_verbal[12:18] = [0.22, 0.48, 0.88, 0.94, 0.92, 0.85]
     sv = social_vla_failure_gateway(p_gasp, p_recoil, p_verbal, frame_ms=40.0, llr_threshold=3.5)
-    out["E17-11"] = {
+    if trace:
+        print(format_trace_step(1, "SocialVLA fused vs verbal-only trigger", f"fused={sv['fused_trigger_ms']:.0f} ms vs verbal={sv['verbal_only_trigger_ms']:.0f} ms (saved {sv['latency_saved_ms']:.0f} ms)"))
+    return {
         "fused_trigger_ms": sv["fused_trigger_ms"],
         "verbal_only_trigger_ms": sv["verbal_only_trigger_ms"],
         "latency_saved_ms": sv["latency_saved_ms"],
         "extra_arm_travel_prevented_cm_at_0p35mps": round(0.35 * (sv["latency_saved_ms"] / 1000.0) * 100.0, 2),
     }
 
-    # E17-12: Smart-glasses hybrid edge-cloud power & thermal endurance budget
+
+def _run_e17_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sg = smart_glasses_edge_cloud_energy_budget(
-        battery_mah=200.0, voltage_v=3.85,
-        base_system_mw=160.0, edge_front_end_mw=45.0,
-        cloud_av_radio_mw=1450.0, cloud_duty_cycle=0.08, thermal_cap_mw=800.0,
+        battery_mah=200.0, voltage_v=3.85, base_system_mw=160.0,
+        edge_front_end_mw=45.0, cloud_av_radio_mw=1450.0, cloud_duty_cycle=0.08, thermal_cap_mw=800.0,
     )
-    out["E17-12"] = {
+    if trace:
+        print(format_trace_step(1, "Always-on vs edge-gated (8% duty)", f"{sg['always_on_power_mw']:.0f} mW ({sg['always_on_runtime_min']:.1f} min, thermal_ok={sg['always_on_within_thermal']}) -> {sg['gated_power_mw']:.0f} mW ({sg['gated_runtime_min']:.1f} min, {sg['runtime_multiplier_x']:.2f}x)"))
+    return {
         "battery_mwh": round(sg["battery_mwh"], 1),
         "always_on_mw": round(sg["always_on_power_mw"], 1),
         "always_on_min": round(sg["always_on_runtime_min"], 1),
@@ -359,15 +360,140 @@ def run_all_experiments() -> dict[str, dict]:
         "runtime_gain_x": round(sg["runtime_multiplier_x"], 2),
     }
 
-    return out
+
+# ---------------------------------------------------------------------------
+# Declarative Exercise Registry & Unified ChapterCLI
+# ---------------------------------------------------------------------------
+
+EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
+    ExerciseSpec(
+        id="E17-01", tier=1,
+        title_zh="ITU-R BT.1359 不对称窗口与 Avatar Worker PTS 复用",
+        title_en="ITU-R BT.1359 Asymmetric Windows and Avatar Worker PTS Muxing",
+        equations=("Eq. 17-3", "Eq. 17-4"), epistemic="exact",
+        section="§17.1.1 & §17.2.1", kernel="ch17/core/multiclock_sync.py", fn=_run_e17_01,
+        try_it_zh="将 lookahead_frames 减为 1 帧，观察 muxed_av_ttfa_ms 缩短多少毫秒。",
+        try_it_en="Reduce lookahead_frames to 1 to see how many ms muxed_av_ttfa_ms drops.",
+    ),
+    ExerciseSpec(
+        id="E17-02", tier=3,
+        title_zh="SyncNet 口型误差指标、偏移恢复与评测盲点",
+        title_en="SyncNet Lip-Sync Error Metrics, Offset Recovery, and Blind Spots",
+        equations=("Eq. 17-5", "Eq. 17-6", "Eq. 17-7"), epistemic="exact",
+        section="§17.2.1", kernel="ch17/core/multiclock_sync.py", fn=_run_e17_02,
+        try_it_zh="把 shift 改为 -2 帧（音频提前 80 ms），确认 estimated_sync_lead_ms 翻正。",
+        try_it_en="Change shift to -2 frames (audio leads 80 ms) and confirm positive sync_lead.",
+    ),
+    ExerciseSpec(
+        id="E17-03", tier=2,
+        title_zh="异构多时钟漂移与 25 Hz 至 90 Hz 重采样权衡",
+        title_en="Heterogeneous Clock Drift and 25 Hz to 90 Hz Resampling Trade-Offs",
+        equations=("Eq. 17-1", "Eq. 17-2"), epistemic="exact",
+        section="§17.1.1", kernel="ch17/core/multiclock_sync.py", fn=_run_e17_03,
+        try_it_zh="把晶振频偏调到 20 ppm，计算需要多长时间漂移才会触碰 40 ms 边界。",
+        try_it_en="Set clock drift to 20 ppm and compute how long before skew hits 40 ms.",
+    ),
+    ExerciseSpec(
+        id="E17-04", tier=2,
+        title_zh="长时自回归随机游走漂移 vs. 双锚点平稳收敛",
+        title_en="Minute-Scale Open-Loop AR Drift vs. Dual-Anchor Stationary Convergence",
+        equations=("Eq. 17-8", "Eq. 17-9", "Eq. 17-10"), epistemic="mechanistic_toy",
+        section="§17.2.2", kernel="ch17/core/avatar_rendering.py", fn=_run_e17_04,
+        try_it_zh="将 anchor_alpha 降至 0.05，验证平稳渐近底噪随 1/sqrt(2*alpha) 抬升。",
+        try_it_en="Lower anchor_alpha to 0.05 to observe the 1/sqrt(2*alpha) stationary floor rise.",
+    ),
+    ExerciseSpec(
+        id="E17-05", tier=3,
+        title_zh="全双工打断三策略运动学对比与双轨倾听相关性",
+        title_en="Three-Policy Full-Duplex Barge-In and Dyadic Listener Correlation",
+        equations=("Eq. 17-11",), epistemic="mechanistic_toy",
+        section="§17.2.4", kernel="ch17/core/avatar_rendering.py", fn=_run_e17_05,
+        try_it_zh="把 fade_ms 从 120 ms 延长到 240 ms，比较峰值加速度下降与口型尾影时长。",
+        try_it_en="Extend fade_ms from 120 ms to 240 ms to compare peak jerk drop vs. fade tail.",
+    ),
+    ExerciseSpec(
+        id="E17-06", tier=4,
+        title_zh="三人脸主动说话人检测（ASD）与 AV-ASR 同口型天花板",
+        title_en="Three-Face Active Speaker Detection (ASD) and AV-ASR Homophene Ceiling",
+        equations=("Eq. 17-12", "Eq. 17-13", "Eq. 17-14"), epistemic="stylized_model",
+        section="§17.3.1–17.3.2", kernel="ch17/core/avatar_rendering.py", fn=_run_e17_06,
+        try_it_zh="将 viseme_homophene_floor 设为 0.25，观察 20% WER 下的有效 SNR 增益变化。",
+        try_it_en="Lower viseme_homophene_floor to 0.25 and check effective SNR gain at 20% WER.",
+    ),
+    ExerciseSpec(
+        id="E17-07", tier=1,
+        title_zh="实时看屏自适应抽帧 token 与费用账本",
+        title_en="Live Screen Adaptive Frame-Throttling Token and Cost Ledger",
+        equations=("Eq. 17-15",), epistemic="exact",
+        section="§17.4.1", kernel="ch17/core/gui_and_audiovla.py", fn=_run_e17_07,
+        try_it_zh="将 active_ratio 改为 0.50，核算 1 小时视频 token 压缩比与费用。",
+        try_it_en="Raise active_ratio to 0.50 to recompute 1-hour vision token savings and cost.",
+    ),
+    ExerciseSpec(
+        id="E17-08", tier=3,
+        title_zh="Voice-to-GUI 混合定位、打断回滚与不可逆确认门控",
+        title_en="Voice-to-GUI Hybrid Grounding, Barge-In Rollback, and Confirmation Gate",
+        equations=("§17.4.2",), epistemic="mechanistic_toy",
+        section="§17.4.2", kernel="ch17/core/gui_and_audiovla.py", fn=_run_e17_08,
+        try_it_zh="把 barge_in_time_s 移至 0.60 s，观察仅第 1 步被回滚而第 2–4 步被取消。",
+        try_it_en="Move barge_in_time_s to 0.60 s to see step 1 rolled back and steps 2-4 cancelled.",
+    ),
+    ExerciseSpec(
+        id="E17-09", tier=4,
+        title_zh="Audio-VLA 接触声学高频隔离与撞击/打滑峰度鉴别",
+        title_en="Audio-VLA Contact-Acoustic High-Pass Isolation and Impact vs. Slip Kurtosis",
+        equations=("Eq. 17-16", "Eq. 17-17", "Eq. 17-18"), epistemic="exact",
+        section="§17.5.2", kernel="ch17/core/gui_and_audiovla.py", fn=_run_e17_09,
+        try_it_zh="将 hf_cutoff_hz 降到 200 Hz，验证伺服电机低频嗡鸣如何淹没接触瞬态。",
+        try_it_en="Drop hf_cutoff_hz to 200 Hz to see servo hum swamp high-frequency contact cues.",
+    ),
+    ExerciseSpec(
+        id="E17-10", tier=2,
+        title_zh="VoiceGuard 本地急停运动学包络 vs. 动作块延迟墙",
+        title_en="VoiceGuard Local E-Stop Kinematics vs. Action-Chunk Latency Wall",
+        equations=("Eq. 17-19", "Eq. 17-20"), epistemic="exact",
+        section="§17.5.3", kernel="ch17/core/gui_and_audiovla.py", fn=_run_e17_10,
+        try_it_zh="把机械臂速度 v0_mps 升至 0.80 m/s，检验本地 65 ms 急停的安全上限。",
+        try_it_en="Raise arm speed v0_mps to 0.80 m/s to test the 65 ms local E-stop safety limit.",
+    ),
+    ExerciseSpec(
+        id="E17-11", tier=4,
+        title_zh="SocialVLA 副语言惊呼与视觉退缩多模态提前干预",
+        title_en="SocialVLA Paralinguistic Gasp and Visual Recoil Early Intervention",
+        equations=("Eq. 17-21",), epistemic="exact",
+        section="§17.5.3", kernel="ch17/core/gui_and_audiovla.py", fn=_run_e17_11,
+        try_it_zh="调高 llr_threshold 至 4.5，权衡提前触发毫秒数与误停概率。",
+        try_it_en="Raise llr_threshold to 4.5 to trade off saved latency against false holds.",
+    ),
+    ExerciseSpec(
+        id="E17-12", tier=1,
+        title_zh="智能眼镜 770 mWh 端云协同功耗与温控续航核算",
+        title_en="Smart-Glasses 770 mWh Edge-Cloud Power, Thermal, and Runtime Ledger",
+        equations=("Eq. 17-22",), epistemic="exact",
+        section="§17.5.4", kernel="ch17/core/gui_and_audiovla.py", fn=_run_e17_12,
+        try_it_zh="把 cloud_duty_cycle 推高到 0.50，定位何时突破 800 mW 镜腿温控红线。",
+        try_it_en="Raise cloud_duty_cycle to 0.50 to locate where temple power breaches 800 mW.",
+    ),
+)
 
 
-def main() -> int:
-    results = run_all_experiments()
-    print("=== 第 17 章 12 道零 GPU 多时钟数字人与具身 Audio-VLA 实验（E17-01 ～ E17-12）===")
-    for eid, payload in results.items():
-        print(f"  {eid}: {payload}")
-    return 0
+def _build_cli() -> ChapterCLI:
+    return ChapterCLI(
+        chapter_id="ch17",
+        title_zh="第 17 章 · 多时钟数字人、Voice-to-GUI 与具身 Audio-VLA",
+        title_en="Chapter 17: Multi-Clock Avatars, Voice-to-GUI & Embodied Audio-VLA",
+        specs=EXERCISE_SPECS,
+    )
+
+
+def run_all_experiments() -> dict[str, dict[str, Any]]:
+    """Run E17-01..E17-12 deterministically on CPU (< 0.25 s) and return verified summaries."""
+    return _build_cli().run_all()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Unified ChapterCLI entry point supporting --list/--exercise/--tier/--trace/--json/--lang/--quiet."""
+    return _build_cli().main(argv)
 
 
 if __name__ == "__main__":

@@ -2,16 +2,21 @@
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch05.chapter05_experiments
+    .venv/bin/python -m codes.chapters.ch05.chapter05_experiments --list
+    .venv/bin/python -m codes.chapters.ch05.chapter05_experiments --exercise E05-02 --trace
+    .venv/bin/python -m codes.chapters.ch05.chapter05_experiments --tier 1 --lang en
+    .venv/bin/python -m codes.chapters.ch05.chapter05_experiments --json
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import math
+from typing import Sequence
+
 import numpy as np
 
-from codes.chapters.ch00.core.math_foundations import (
-    ctc_forward_logprob,
-    stable_softmax,
-)
+from codes.chapters.ch00.cli_runner import ChapterCLI, ExerciseSpec, format_trace_step
+from codes.chapters.ch00.core.math_foundations import stable_softmax
 from codes.chapters.ch05.core.ctc_rnnt_beam import (
     HotwordTrie,
     NEG_INF,
@@ -49,17 +54,34 @@ from codes.chapters.ch05.core.s2st_waitk_diarize import (
 )
 
 
-def run_all_experiments() -> dict[str, dict]:
-    """Run E05-01..E05-18 deterministically on CPU (< 0.5 s) and return verified summaries."""
-    out: dict[str, dict] = {}
+@lru_cache(maxsize=1)
+def _e05_03_fixtures() -> tuple[np.ndarray, np.ndarray, float]:
+    """Cached deterministic toy 2D RNN-T/TDT lattices shared by E05-03 & E05-04."""
+    rng_r = np.random.default_rng(503)
+    logits_3x2 = rng_r.standard_normal((3, 3, 3)) * 0.7
+    lp_3x2 = np.log(stable_softmax(logits_3x2, axis=-1))
+    logits_2x3 = rng_r.standard_normal((2, 4, 3)) * 0.6
+    lp_2x3 = np.log(stable_softmax(logits_2x3, axis=-1))
+    dp_lp = float(rnnt_forward_logprob(lp_3x2, targets=[1, 2], blank=0))
+    return lp_3x2, lp_2x3, dp_lp
 
-    # E05-01: WER / CER edit distance & text-normalizer trap (Red Line #2)
+
+def _run_e05_01(*, trace: bool = False, lang: str = "zh") -> dict:
     ref_en = "Hello, uh, it costs twenty dollars today."
     hyp_en = "hello it costs twenty dollars today"
     wer_raw = compute_wer(ref_en, hyp_en, normalize=False)
     wer_norm = compute_wer(ref_en, hyp_en, normalize=True)
     cer_zh = compute_cer("今天下午三点开会。", "今天下午四点开回。")
-    out["E05-01"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Raw WER (case/punct/filler 'uh')", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']})"))
+            print(format_trace_step(2, "Normalized WER (filler & punct stripped)", f"{100.0 * float(wer_norm['wer']):.2f}%"))
+            print(format_trace_step(3, "Chinese CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} chars)"))
+        else:
+            print(format_trace_step(1, "未归一化 WER（大小写/标点/口语词 'uh'）", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']})"))
+            print(format_trace_step(2, "归一化后 WER（口径差异制造虚假差距）", f"{100.0 * float(wer_norm['wer']):.2f}%"))
+            print(format_trace_step(3, "中文 CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} 字)"))
+    return {
         "wer_raw_pct": round(100.0 * float(wer_raw["wer"]), 2),
         "wer_norm_pct": round(100.0 * float(wer_norm["wer"]), 2),
         "raw_sdi": [wer_raw["n_sub"], wer_raw["n_del"], wer_raw["n_ins"]],
@@ -67,17 +89,25 @@ def run_all_experiments() -> dict[str, dict]:
         "cer_sdi": [cer_zh["n_sub"], cer_zh["n_del"], cer_zh["n_ins"]],
     }
 
-    # E05-02: CTC Greedy vs Prefix Beam counterexample & ch00.ctc_forward_logprob cross-check
-    # 2-frame counterexample: P(blank)=0.55, P(a)=0.45 each frame
+
+def _run_e05_02(*, trace: bool = False, lang: str = "zh") -> dict:
     probs_ce = np.array([[0.55, 0.45], [0.55, 0.45]], dtype=np.float64)
     lp_ce = np.log(probs_ce)
     g_res = ctc_greedy_decode(lp_ce, blank=0)
     b_res = ctc_prefix_beam_search(lp_ce, beam_width=4, blank=0)
-    # Anchor 3-frame grid cross-check against ch00.ctc_forward_logprob
     probs_3f = np.array([[0.5, 0.5], [0.4, 0.6], [0.7, 0.3]], dtype=np.float64)
     lp_3f = np.log(probs_3f)
     ch00_chk = verify_ctc_against_ch00(lp_3f, targets=[1], blank=0)
-    out["E05-02"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Greedy path [0, 0]", f"tokens={g_res['tokens']}, single-path P = 0.55^2 = {g_res['best_path_prob']:.4f}"))
+            print(format_trace_step(2, "Prefix beam merges (a,_)+(_,a)+(a,a)", f"tokens={b_res[0]['tokens']}, marginal P = {b_res[0]['acoustic_prob']:.4f} > 0.3025"))
+            print(format_trace_step(3, "3-frame ch00.ctc_forward_logprob cross-check", f"P={math.exp(ch00_chk['ch00_logprob']):.6f}, |err|={ch00_chk['abs_err']:.2e}"))
+        else:
+            print(format_trace_step(1, "贪心单路径 [blank, blank]", f"tokens={g_res['tokens']}，概率 0.55^2 = {g_res['best_path_prob']:.4f}"))
+            print(format_trace_step(2, "前缀束合并 (a,_)+(_,a)+(a,a)", f"tokens={b_res[0]['tokens']}，边缘概率 {b_res[0]['acoustic_prob']:.4f} 逆转胜出"))
+            print(format_trace_step(3, "3 帧网格交叉核验 ch00.ctc_forward_logprob", f"P={math.exp(ch00_chk['ch00_logprob']):.6f}，|err|={ch00_chk['abs_err']:.2e}"))
+    return {
         "greedy_tokens": g_res["tokens"],
         "greedy_best_path_prob": round(g_res["best_path_prob"], 6),
         "beam_top_tokens": b_res[0]["tokens"],
@@ -86,19 +116,20 @@ def run_all_experiments() -> dict[str, dict]:
         "ch00_vs_beam_err": ch00_chk["abs_err"],
     }
 
-    # E05-03: 2D (t, u) RNN-T Forward Lattice DP vs Exact Brute-Force & U > T Feasibility
-    # Hand-calculable T=3, U=2 toy grid (V=3: 0=blank, 1=a, 2=b), C(4, 2) = 6 paths
-    rng_r = np.random.default_rng(503)
-    logits_3x2 = rng_r.standard_normal((3, 3, 3)) * 0.7
-    lp_3x2 = np.log(stable_softmax(logits_3x2, axis=-1))
-    dp_lp = float(rnnt_forward_logprob(lp_3x2, targets=[1, 2], blank=0))
+
+def _run_e05_03(*, trace: bool = False, lang: str = "zh") -> dict:
+    lp_3x2, lp_2x3, dp_lp = _e05_03_fixtures()
     bf_res = rnnt_brute_force_logprob(lp_3x2, targets=[1, 2], blank=0)
-    # Also verify U > T case (T=2, U=3) where CTC has 0 probability, but RNN-T is exact!
-    logits_2x3 = rng_r.standard_normal((2, 4, 3)) * 0.6
-    lp_2x3 = np.log(stable_softmax(logits_2x3, axis=-1))
     dp_ugt = float(rnnt_forward_logprob(lp_2x3, targets=[1, 2, 1], blank=0))
     bf_ugt = rnnt_brute_force_logprob(lp_2x3, targets=[1, 2, 1], blank=0)
-    out["E05-03"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "T=3, U=2 RNN-T lattice", f"C(4,2)={bf_res['n_paths']} paths, DP P={math.exp(dp_lp):.8f}, |DP-BF|={abs(dp_lp - bf_res['total_logprob']):.2e}"))
+            print(format_trace_step(2, "T=2, U=3 (U > T, CTC-infeasible)", f"C(4,3)={bf_ugt['n_paths']} valid paths, |DP-BF|={abs(dp_ugt - bf_ugt['total_logprob']):.2e}"))
+        else:
+            print(format_trace_step(1, "T=3, U=2 RNN-T 格点", f"共 C(4,2)={bf_res['n_paths']} 条路径，DP P={math.exp(dp_lp):.8f}，|DP-BF|={abs(dp_lp - bf_res['total_logprob']):.2e}"))
+            print(format_trace_step(2, "T=2, U=3 (U > T，CTC 不可行)", f"RNN-T 垂直发射 {bf_ugt['n_paths']} 条路径，|DP-BF|={abs(dp_ugt - bf_ugt['total_logprob']):.2e}"))
+    return {
         "t3_u2_n_paths": bf_res["n_paths"],
         "t3_u2_dp_prob": round(math.exp(dp_lp), 8),
         "t3_u2_dp_vs_bf_err": abs(dp_lp - bf_res["total_logprob"]),
@@ -106,18 +137,27 @@ def run_all_experiments() -> dict[str, dict]:
         "u_gt_t_dp_vs_bf_err": abs(dp_ugt - bf_ugt["total_logprob"]),
     }
 
-    # E05-04: TDT Token-and-Duration Transducer frame-skipping speedup & RNN-T degenerate limit
-    # 1. Exact degenerate limit: durations=[0, 1], blank d=1, non-blank d=0 == RNN-T
+
+def _run_e05_04(*, trace: bool = False, lang: str = "zh") -> dict:
+    lp_3x2, _, dp_lp = _e05_03_fixtures()
     dur_nb = np.full((3, 3, 2), NEG_INF, dtype=np.float64)
-    dur_nb[:, :, 0] = 0.0  # non-blank forces d=0
+    dur_nb[:, :, 0] = 0.0
     dur_bl = np.full((3, 3, 2), NEG_INF, dtype=np.float64)
-    dur_bl[:, :, 1] = 0.0  # blank forces d=1
-    tdt_degen_lp = tdt_forward_logprob(lp_3x2, dur_nb, [1, 2], durations=[0, 1], blank=0, blank_dur_log_probs=dur_bl)
-    # 2. Frame-skipping step count on a 100-frame (8.0 s @ 12.5 Hz) utterance with 16 tokens
-    events = [(i + 1, i * 6 + 2, 4) for i in range(16)]  # 16 tokens, 4-frame acoustic span each
+    dur_bl[:, :, 1] = 0.0
+    tdt_degen_lp = tdt_forward_logprob(
+        lp_3x2, dur_nb, [1, 2], durations=[0, 1], blank=0, blank_dur_log_probs=dur_bl
+    )
+    events = [(i + 1, i * 6 + 2, 4) for i in range(16)]
     skip_d4 = tdt_greedy_decode_stats(events, n_frames=100, max_dur=4)
     skip_d1 = tdt_greedy_decode_stats(events, n_frames=100, max_dur=1)
-    out["E05-04"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Degenerate limit (non-blank d=0, blank d=1)", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e}"))
+            print(format_trace_step(2, "Joint evals on 100f / 16 tokens", f"RNN-T={skip_d4['rnnt_joint_evals']} -> TDT(D=1)={skip_d1['tdt_joint_evals']} -> TDT(D=4)={skip_d4['tdt_joint_evals']} ({skip_d4['skip_speedup_x']:.3f}x)"))
+        else:
+            print(format_trace_step(1, "退化极限（非空 d=0、空白 d=1）", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e}"))
+            print(format_trace_step(2, "100 帧 16 token 联合网调用", f"RNN-T={skip_d4['rnnt_joint_evals']} -> TDT(D=4)={skip_d4['tdt_joint_evals']}（加速 {skip_d4['skip_speedup_x']:.3f}x，减载 {skip_d4['eval_reduction_pct']:.2f}%）"))
+    return {
         "tdt_rnnt_degen_err": abs(tdt_degen_lp - dp_lp),
         "rnnt_joint_evals": skip_d4["rnnt_joint_evals"],
         "tdt_d4_joint_evals": skip_d4["tdt_joint_evals"],
@@ -126,12 +166,12 @@ def run_all_experiments() -> dict[str, dict]:
         "tdt_d1_evals": skip_d1["tdt_joint_evals"],
     }
 
-    # E05-05: Encoder-Projector-LLM length-mismatch rates & Open ASR Leaderboard Pareto frontier
+
+def _run_e05_05(*, trace: bool = False, lang: str = "zh") -> dict:
     mel_hz = 100.0
-    cnn_hz = mel_hz / 2.0  # Whisper/Conformer 2x conv -> 50 Hz
-    proj4_hz = cnn_hz / 4.0  # 4x frame-splicing -> 12.5 Hz
-    proj8_hz = cnn_hz / 8.0  # 8x FastConformer/adapter -> 6.25 Hz
-    # Verified Open ASR Leaderboard snapshot (8-dataset English macro average WER %, RTFx)
+    cnn_hz = mel_hz / 2.0
+    proj4_hz = cnn_hz / 4.0
+    proj8_hz = cnn_hz / 8.0
     models = [
         {"name": "Qwen3-ASR-1.7B", "wer": 5.59, "rtfx": None},
         {"name": "Canary-Qwen-2.5B", "wer": 5.63, "rtfx": 418.28},
@@ -150,7 +190,16 @@ def run_all_experiments() -> dict[str, dict]:
             for o in timed
         )
     ]
-    out["E05-05"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Rate cascade", f"{mel_hz} Hz Mel -> {cnn_hz} Hz CNN -> {proj4_hz} Hz (4x) / {proj8_hz} Hz (8x)"))
+            print(format_trace_step(2, "30 s audio token budget", f"{int(30.0 * proj4_hz)} @ 12.5 Hz vs {int(round(30.0 * proj8_hz))} @ 6.25 Hz"))
+            print(format_trace_step(3, "Open ASR Pareto frontier", f"{pareto}; Parakeet/Whisper-v3 = {3386.02 / 145.51:.2f}x"))
+        else:
+            print(format_trace_step(1, "速率降采样链", f"{mel_hz} Hz Mel -> {cnn_hz} Hz CNN -> {proj4_hz} Hz (4x) / {proj8_hz} Hz (8x)"))
+            print(format_trace_step(2, "30 秒音频 token 预算", f"12.5 Hz -> {int(30.0 * proj4_hz)} tokens；6.25 Hz -> {int(round(30.0 * proj8_hz))} tokens"))
+            print(format_trace_step(3, "Open ASR 帕累托前沿", f"{pareto}；Parakeet/Whisper-v3 提速 {3386.02 / 145.51:.2f}x"))
+    return {
         "rates_hz": [mel_hz, cnn_hz, proj4_hz, proj8_hz],
         "tokens_per_30s_at_12p5hz": int(30.0 * proj4_hz),
         "tokens_per_30s_at_6p25hz": int(round(30.0 * proj8_hz)),
@@ -158,12 +207,22 @@ def run_all_experiments() -> dict[str, dict]:
         "pareto_frontier_with_rtfx": pareto,
     }
 
-    # E05-06: Streaming chunk latency (X-ASR multi-chunk) & 3-rule endpointing
+
+def _run_e05_06(*, trace: bool = False, lang: str = "zh") -> dict:
     ep_init = check_streaming_endpoint(trailing_silence_s=1.85, has_decoded_speech=False, utterance_duration_s=1.85)
     ep_mid_pause = check_streaming_endpoint(trailing_silence_s=0.30, has_decoded_speech=True, utterance_duration_s=2.40)
     ep_trail = check_streaming_endpoint(trailing_silence_s=0.50, has_decoded_speech=True, utterance_duration_s=2.60)
     ep_cap = check_streaming_endpoint(trailing_silence_s=0.05, has_decoded_speech=True, utterance_duration_s=12.10)
-    out["E05-06"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Initial silence 1.85 s (no speech)", ep_init["triggered_rule"]))
+            print(format_trace_step(2, "Mid-utterance pause 0.30 s vs tail 0.50 s", f"mid={ep_mid_pause['endpoint']}, tail={ep_trail['triggered_rule']}"))
+            print(format_trace_step(3, "Hard duration cap 12.10 s", ep_cap["triggered_rule"]))
+        else:
+            print(format_trace_step(1, "无语音初始静音 1.85 s", ep_init["triggered_rule"]))
+            print(format_trace_step(2, "句中停顿 0.30 s vs 句尾静音 0.50 s", f"句中={ep_mid_pause['endpoint']}，句尾={ep_trail['triggered_rule']}"))
+            print(format_trace_step(3, "超长语句硬上限 12.10 s", ep_cap["triggered_rule"]))
+    return {
         "rule1_trigger": ep_init["triggered_rule"],
         "mid_pause_endpoint": ep_mid_pause["endpoint"],
         "rule2_trigger": ep_trail["triggered_rule"],
@@ -171,19 +230,17 @@ def run_all_experiments() -> dict[str, dict]:
         "xasr_ls_other_wer_drop_160_to_960": round(8.75 - 6.77, 2),
     }
 
-    # E05-07: Hotword shallow-fusion biasing rescue vs false-positive over-triggering & TCPGen
-    # Vocab: 0=blank, 1='p', 2='a', 3='r', 4='b'
-    # Hotword: (1, 2, 3) = "par". Acoustic clip 1 is ambiguous "bar" vs "par" (slightly favors 'b'=4).
-    # Acoustic clip 2 is clearly "bar" (strongly favors 'b'=4).
+
+def _run_e05_07(*, trace: bool = False, lang: str = "zh") -> dict:
     lp_ambig = np.log(np.array([
-        [0.10, 0.38, 0.02, 0.02, 0.48],  # frame 0: 'b' (0.48) > 'p' (0.38)
-        [0.10, 0.02, 0.84, 0.02, 0.02],  # frame 1: 'a'
-        [0.10, 0.02, 0.02, 0.84, 0.02],  # frame 2: 'r'
+        [0.10, 0.38, 0.02, 0.02, 0.48],
+        [0.10, 0.02, 0.84, 0.02, 0.02],
+        [0.10, 0.02, 0.02, 0.84, 0.02],
     ], dtype=np.float64))
     lp_clear_non_hw = np.log(np.array([
-        [0.05, 0.04, 0.01, 0.01, 0.89],  # frame 0: strongly 'b' (0.89) vs 'p' (0.04)
-        [0.05, 0.01, 0.92, 0.01, 0.01],  # frame 1: 'a'
-        [0.05, 0.01, 0.01, 0.92, 0.01],  # frame 2: 'r'
+        [0.05, 0.04, 0.01, 0.01, 0.89],
+        [0.05, 0.01, 0.92, 0.01, 0.01],
+        [0.05, 0.01, 0.01, 0.92, 0.01],
     ], dtype=np.float64))
     trie = HotwordTrie([(1, 2, 3)])
     base_ambig = ctc_prefix_beam_search(lp_ambig, beam_width=6, hotword_trie=trie, hotword_bonus=0.0)[0]["tokens"]
@@ -195,7 +252,16 @@ def run_all_experiments() -> dict[str, dict]:
         p_ptr=np.array([0.0, 0.95, 0.05, 0.0, 0.0]),
         p_gen=0.4,
     )
-    out["E05-07"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Ambiguous clip shallow fusion", f"bonus=0.0 -> {base_ambig} ('bar'); bonus=0.5 -> {mod_ambig} ('par' rescued)"))
+            print(format_trace_step(2, "Clear non-hotword clip", f"bonus=0.5 -> {mod_clear} (safe); bonus=2.0 -> {over_clear} (false trigger!)"))
+            print(format_trace_step(3, "TCPGen interpolation (p_gen=0.4)", f"P(hotword)={float(p_tcp[1]):.4f}, sum={float(np.sum(p_tcp)):.1f}"))
+        else:
+            print(format_trace_step(1, "模糊发音片段浅融合", f"bonus=0.0 -> {base_ambig}；bonus=0.5 -> {mod_ambig}（热词成功挽救）"))
+            print(format_trace_step(2, "清晰非热词片段", f"bonus=0.5 -> {mod_clear}（安全）；bonus=2.0 -> {over_clear}（过偏置误触发！）"))
+            print(format_trace_step(3, "TCPGen 指针门控 (p_gen=0.4)", f"热词首 token 概率 {float(p_tcp[1]):.4f}，分布和={float(np.sum(p_tcp)):.1f}"))
+    return {
         "ambig_bonus0_tokens": base_ambig,
         "ambig_bonus0p5_rescued": mod_ambig,
         "non_hw_bonus0p5_safe": mod_clear,
@@ -204,23 +270,31 @@ def run_all_experiments() -> dict[str, dict]:
         "tcpgen_prob_sum": round(float(np.sum(p_tcp)), 12),
     }
 
-    # E05-08: Silence hallucination probes (AUDIORATIO/AUDIOENTROPY) & Hallucination Space Projection
-    # Speech frame attends 84% to focused audio keys; silence frame collapses to 12% uniform audio attention
-    attn_speech = np.array([0.04, 0.10, 0.52, 0.14, 0.04, 0.08, 0.05, 0.03])  # first 5 are audio keys
+
+def _run_e05_08(*, trace: bool = False, lang: str = "zh") -> dict:
+    attn_speech = np.array([0.04, 0.10, 0.52, 0.14, 0.04, 0.08, 0.05, 0.03])
     attn_silence = np.array([0.024, 0.024, 0.024, 0.024, 0.024, 0.40, 0.30, 0.18])
     probe_sp = compute_audio_attention_stats(attn_speech, n_audio_keys=5)
     probe_si = compute_audio_attention_stats(attn_silence, n_audio_keys=5)
-    # Subspace projection: calibration lies strictly in dims 0..1; true speech lies in dims 2..7
     rng_h = np.random.default_rng(508)
     cal_nonspeech = np.zeros((24, 8), dtype=np.float64)
     cal_nonspeech[:, :2] = rng_h.standard_normal((24, 2)) * 2.5
     h_test = np.zeros((10, 8), dtype=np.float64)
-    h_test[:, :2] = rng_h.standard_normal((10, 2)) * 1.5  # hallucination drift component
-    h_test[:, 2:] = rng_h.standard_normal((10, 6)) * 1.0  # orthogonal genuine speech signal
+    h_test[:, :2] = rng_h.standard_normal((10, 2)) * 1.5
+    h_test[:, 2:] = rng_h.standard_normal((10, 6)) * 1.0
     proj_res = hallucination_subspace_project(h_test, cal_nonspeech, rank=2)
     speech_part_before = float(np.mean(np.sum(h_test[:, 2:] ** 2, axis=-1)))
     speech_part_after = float(np.mean(np.sum(proj_res["steered"][:, 2:] ** 2, axis=-1)))
-    out["E05-08"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Speech frame attention probe", f"AUDIORATIO={probe_sp['audio_ratio']:.3f}, norm_ent={probe_sp['audio_norm_entropy']:.3f}"))
+            print(format_trace_step(2, "Silence frame attention probe", f"AUDIORATIO={probe_si['audio_ratio']:.3f} (collapsed), norm_ent={probe_si['audio_norm_entropy']:.3f}"))
+            print(format_trace_step(3, "Rank-2 orthogonal projection", f"halluc {proj_res['subspace_energy_before']:.4f} -> {proj_res['subspace_energy_after']:.2e}, speech kept={100.0 * speech_part_after / speech_part_before:.2f}%"))
+        else:
+            print(format_trace_step(1, "语音帧注意力探针", f"AUDIORATIO={probe_sp['audio_ratio']:.3f}，归一化熵={probe_sp['audio_norm_entropy']:.3f}"))
+            print(format_trace_step(2, "静音帧注意力探针", f"AUDIORATIO={probe_si['audio_ratio']:.3f}（坍塌），归一化熵={probe_si['audio_norm_entropy']:.3f}（均匀分散）"))
+            print(format_trace_step(3, "秩-2 正交投影", f"幻觉能量 {proj_res['subspace_energy_before']:.4f} -> {proj_res['subspace_energy_after']:.2e}，正交语音保留 {100.0 * speech_part_after / speech_part_before:.2f}%"))
+    return {
         "speech_audio_ratio": round(probe_sp["audio_ratio"], 4),
         "silence_audio_ratio": round(probe_si["audio_ratio"], 4),
         "speech_audio_norm_ent": round(probe_sp["audio_norm_entropy"], 4),
@@ -230,7 +304,8 @@ def run_all_experiments() -> dict[str, dict]:
         "orth_speech_retained_pct": round(100.0 * speech_part_after / speech_part_before, 4),
     }
 
-    # E05-09: Streaming LCP partial-hypothesis stabilizer & flicker suppression
+
+def _run_e05_09(*, trace: bool = False, lang: str = "zh") -> dict:
     raw_stream = [
         "今天",
         "今天天",
@@ -252,7 +327,14 @@ def run_all_experiments() -> dict[str, dict]:
         b.startswith(a) and len(b) >= len(a)
         for a, b in zip(committed_trace, committed_trace[1:])
     )
-    out["E05-09"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Raw streaming partials", f"{raw_flicker['n_rollbacks']} rollbacks, {raw_flicker['total_backspaces']} erased chars"))
+            print(format_trace_step(2, "LCP committed prefix", f"{stab_flicker['n_rollbacks']} rollbacks, monotonic={monotonic_ok}, final='{committed_trace[-1]}'"))
+        else:
+            print(format_trace_step(1, "原始流式部分假设", f"{raw_flicker['n_rollbacks']} 次回滚，累计退格 {raw_flicker['total_backspaces']} 字"))
+            print(format_trace_step(2, "LCP 稳定器已提交前缀", f"{stab_flicker['n_rollbacks']} 次回滚，严格单调={monotonic_ok}，终稿='{committed_trace[-1]}'"))
+    return {
         "raw_rollbacks": raw_flicker["n_rollbacks"],
         "raw_backspaces": raw_flicker["total_backspaces"],
         "committed_rollbacks": stab_flicker["n_rollbacks"],
@@ -261,17 +343,26 @@ def run_all_experiments() -> dict[str, dict]:
         "strictly_monotonic": monotonic_ok,
     }
 
-    # E05-10: CJK streaming boundary stutter sanitizer with SAFE_REDUPLICATION_CHARS whitelist
+
+def _run_e05_10(*, trace: bool = False, lang: str = "zh") -> dict:
     glitch_in = "我我我想想查查电电脑，看看看爸爸妈妈慢慢走，谢谢！"
     sanitized = sanitize_cjk_reduplication(glitch_in)
-    out["E05-10"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Raw input", glitch_in))
+            print(format_trace_step(2, "Sanitized output", f"{sanitized} (stutters collapsed; valid reduplications kept)"))
+        else:
+            print(format_trace_step(1, "清洗前文本", glitch_in))
+            print(format_trace_step(2, "清洗后文本", f"{sanitized}（清除分块叠字，完整保留白名单叠词）"))
+    return {
         "input": glitch_in,
         "sanitized": sanitized,
         "preserved_valid_reduplications": all(w in sanitized for w in ("想想", "看看", "爸爸", "妈妈", "慢慢", "谢谢")),
         "removed_stutters": ("我我" not in sanitized and "查查" not in sanitized and "电电" not in sanitized and "看看看" not in sanitized),
     }
 
-    # E05-11: Post-ASR DF-ASR REQUIRE-ITN vs FORBID-ITN rule verifier
+
+def _run_e05_11(*, trace: bool = False, lang: str = "zh") -> dict:
     itn_cases = [
         {
             "spoken": "二零二六年十二月七日下午三点半，三五个人花了三百五十元。",
@@ -288,7 +379,14 @@ def run_all_experiments() -> dict[str, dict]:
     audit_naive = itn_require_forbid_audit(itn_cases, respect_forbid_spans=False)
     sample_guarded = post_asr_itn_normalize(itn_cases[0]["spoken"], respect_forbid_spans=True)
     sample_naive = post_asr_itn_normalize(itn_cases[0]["spoken"], respect_forbid_spans=False)
-    out["E05-11"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Guarded ITN (REQUIRE+FORBID)", f"req_acc={audit_guarded['require_acc']:.2f}, forbid_keep={audit_guarded['forbid_preserve_rate']:.2f} | {sample_guarded}"))
+            print(format_trace_step(2, "Naive ITN (no FORBID guard)", f"forbid_keep={audit_naive['forbid_preserve_rate']:.2f} ({audit_naive['over_norm_errors']} errors) | {sample_naive}"))
+        else:
+            print(format_trace_step(1, "语义守卫 ITN", f"REQUIRE={audit_guarded['require_acc']:.2f}，FORBID 保护={audit_guarded['forbid_preserve_rate']:.2f} | {sample_guarded}"))
+            print(format_trace_step(2, "朴素全替换 ITN", f"FORBID 保护跌至 {audit_naive['forbid_preserve_rate']:.2f}（{audit_naive['over_norm_errors']} 处过归一化）| {sample_naive}"))
+    return {
         "guarded_require_acc": audit_guarded["require_acc"],
         "guarded_forbid_preserve": audit_guarded["forbid_preserve_rate"],
         "naive_forbid_preserve": audit_naive["forbid_preserve_rate"],
@@ -297,13 +395,21 @@ def run_all_experiments() -> dict[str, dict]:
         "sample_naive": sample_naive,
     }
 
-    # E05-12: Wait-k policy schedule & SOV -> SVO verb-anticipation blindness
-    # 6-token Japanese/German-like SOV source: verb is at source position 6,
-    # while English SVO target emits verb at target position 2!
+
+def _run_e05_12(*, trace: bool = False, lang: str = "zh") -> dict:
     sched_k1 = wait_k_read_write_schedule(src_len=6, tgt_len=6, k=1, chunk_ms=320.0)
     sched_k3 = wait_k_read_write_schedule(src_len=6, tgt_len=6, k=3, chunk_ms=320.0)
     sched_k5 = wait_k_read_write_schedule(src_len=6, tgt_len=6, k=5, chunk_ms=320.0)
-    out["E05-12"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Wait-1 schedule g(t)", f"{sched_k1['g_steps']} -> at verb t=2 sees g(2)={sched_k1['g_steps'][1]} < 6 (blind)"))
+            print(format_trace_step(2, "Wait-3 schedule g(t)", f"{sched_k3['g_steps']} -> at verb t=2 sees g(2)={sched_k3['g_steps'][1]} < 6 (still blind)"))
+            print(format_trace_step(3, "Wait-5 schedule g(t)", f"{sched_k5['g_steps']} -> sees verb 6, lag={sched_k5['first_token_lag_ms']:.0f} ms"))
+        else:
+            print(format_trace_step(1, "Wait-1 调度 g(t)", f"{sched_k1['g_steps']}（t=2 仅见第 {sched_k1['g_steps'][1]} 词，动词盲区）"))
+            print(format_trace_step(2, "Wait-3 调度 g(t)", f"{sched_k3['g_steps']}（t=2 仅见第 {sched_k3['g_steps'][1]} 词，仍处盲区）"))
+            print(format_trace_step(3, "Wait-5 调度 g(t)", f"{sched_k5['g_steps']}（t=2 见句尾动词，首词延迟 {sched_k5['first_token_lag_ms']:.0f} ms）"))
+    return {
         "k1_g_at_verb2": sched_k1["g_steps"][1],
         "k3_g_at_verb2": sched_k3["g_steps"][1],
         "k5_g_at_verb2": sched_k5["g_steps"][1],
@@ -313,18 +419,24 @@ def run_all_experiments() -> dict[str, dict]:
         "k5_first_token_lag_ms": sched_k5["first_token_lag_ms"],
     }
 
-    # E05-13: AL_hyp vs AL_ref vs LAAL negative-lag loophole proof (under-gen & over-gen)
-    # Reference |y*| = 10 over |X| = 10.0 s
-    # Case A (Over-generation |y| = 20, d(t) = 0.5*t): breaks AL_ref (-4.25 s), LAAL = +0.50 s
+
+def _run_e05_13(*, trace: bool = False, lang: str = "zh") -> dict:
     d_over = [0.5 * t for t in range(1, 21)]
     res_over = compute_al_laal(d_over, src_len=10.0, ref_len=10)
-    # Case B (Under-generation |y| = 5, d(t) = [1, 2, 3, 4, 5]): breaks AL_hyp (-1.00 s), LAAL = +1.00 s
     d_under = [1.0, 2.0, 3.0, 4.0, 5.0]
     res_under = compute_al_laal(d_under, src_len=10.0, ref_len=10)
-    # Case C (Exact-length Wait-3, |y| = |y*| = 10, |X| = 10): all three agree identically!
     d_wait3 = [float(min(t + 2, 10)) for t in range(1, 11)]
     res_exact = compute_al_laal(d_wait3, src_len=10.0, ref_len=10)
-    out["E05-13"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Over-gen (|y|=20, |y*|=10)", f"AL_ref={res_over['al_ref']:.2f} s (<0 loophole) vs LAAL={res_over['laal']:+.2f} s"))
+            print(format_trace_step(2, "Under-gen (|y|=5, |y*|=10)", f"AL_hyp={res_under['al_hyp']:.2f} s (<0 loophole) vs LAAL={res_under['laal']:+.2f} s"))
+            print(format_trace_step(3, "Exact-len Wait-3 (|y|=|y*|=10)", f"AL_hyp == AL_ref == LAAL == {res_exact['laal']:.2f} s"))
+        else:
+            print(format_trace_step(1, "过生成 (|y|=20, |y*|=10)", f"AL_ref={res_over['al_ref']:.2f} s（负延迟漏洞）-> LAAL={res_over['laal']:+.2f} s"))
+            print(format_trace_step(2, "欠生成 (|y|=5, |y*|=10)", f"AL_hyp={res_under['al_hyp']:.2f} s（负延迟漏洞）-> LAAL={res_under['laal']:+.2f} s"))
+            print(format_trace_step(3, "等长 Wait-3 (|y|=|y*|=10)", f"三指标严格重合于 {res_exact['laal']:.2f} s"))
+    return {
         "overgen_al_ref": round(float(res_over["al_ref"]), 4),
         "overgen_laal": round(float(res_over["laal"]), 4),
         "undergen_al_hyp": round(float(res_under["al_hyp"]), 4),
@@ -333,17 +445,25 @@ def run_all_experiments() -> dict[str, dict]:
         "exact_all_equal": abs(float(res_exact["al_hyp"]) - float(res_exact["laal"])) < 1e-12,
     }
 
-    # E05-14: EMMA singularity-free monotonic expected attention & Hibiki delayed-stream lag
+
+def _run_e05_14(*, trace: bool = False, lang: str = "zh") -> dict:
     p_stop = np.array([
-        [0.0, 0.8, 0.5, 0.9],  # exact zero at (0, 0) tests 0/0 stability!
+        [0.0, 0.8, 0.5, 0.9],
         [0.0, 0.2, 0.7, 0.9],
         [0.0, 0.0, 0.3, 0.95],
     ], dtype=np.float64)
     emma_res = emma_monotonic_expected_alpha(p_stop)
-    # Hibiki over 12.5 Hz Mimi (80 ms/frame): text-to-audio delay tau_a = 2 frames = 160 ms,
-    # total streaming algorithmic delay = lookahead + tau_a
     mimi_frame_ms = 1000.0 / 12.5
-    out["E05-14"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "EMMA row sums (exact zeros p[:,0]=0)", [round(float(x), 4) for x in emma_res["row_sums"]]))
+            print(format_trace_step(2, "Expected source positions", [round(float(x), 3) for x in emma_res["expected_src_pos"]]))
+            print(format_trace_step(3, "Hibiki 12.5 Hz Mimi delay shift (tau_a=2)", f"{2.0 * mimi_frame_ms:.0f} ms ({mimi_frame_ms:.0f} ms/frame)"))
+        else:
+            print(format_trace_step(1, "EMMA 行和（含精确零概率无 0/0 NaN）", [round(float(x), 4) for x in emma_res["row_sums"]]))
+            print(format_trace_step(2, "期望源位置（严格单调递增）", [round(float(x), 3) for x in emma_res["expected_src_pos"]]))
+            print(format_trace_step(3, "Hibiki 12.5 Hz Mimi tau_a=2 偏移", f"{2.0 * mimi_frame_ms:.0f} ms（每帧 {mimi_frame_ms:.0f} ms）"))
+    return {
         "emma_row_sums": [round(float(x), 6) for x in emma_res["row_sums"]],
         "emma_expected_src_pos": [round(float(x), 4) for x in emma_res["expected_src_pos"]],
         "emma_monotonic_pos": bool(np.all(np.diff(emma_res["expected_src_pos"]) >= -1e-12)),
@@ -351,9 +471,8 @@ def run_all_experiments() -> dict[str, dict]:
         "hibiki_tau2_shift_ms": 2.0 * mimi_frame_ms,
     }
 
-    # E05-15: Speaker cosine verification, AAM-Softmax angular margin & EER / minDCF
-    # 3 speakers on unit circle with competing impostor near boundary:
-    # Target prototype at 0 deg, embedding at 35 deg, nearby impostor at 75 deg (40 deg away), 3rd at 180 deg
+
+def _run_e05_15(*, trace: bool = False, lang: str = "zh") -> dict:
     th = math.radians(35.0)
     w_cls = np.array([
         [1.0, 0.0],
@@ -363,15 +482,22 @@ def run_all_experiments() -> dict[str, dict]:
     e_spk = np.array([[math.cos(th), math.sin(th)]])
     aam_m0 = aam_softmax_loss(e_spk, w_cls, labels=[0], scale=16.0, margin=0.0)
     aam_m02 = aam_softmax_loss(e_spk, w_cls, labels=[0], scale=16.0, margin=0.2)
-    # Manual scaled cosine softmax reference at m=0
     ref_logits = 16.0 * (e_spk @ w_cls.T)[0]
     ref_ce = float(math.log(np.sum(np.exp(ref_logits - np.max(ref_logits)))) + np.max(ref_logits) - ref_logits[0])
-    # Synthetic verification trial scores (genuine vs impostor cosine scores)
     rng_sv = np.random.default_rng(515)
     pos_scores = np.clip(rng_sv.normal(0.72, 0.10, size=200), -1.0, 1.0)
     neg_scores = np.clip(rng_sv.normal(0.28, 0.12, size=400), -1.0, 1.0)
     sv_metrics = compute_eer_and_mindcf(pos_scores, neg_scores, p_target=0.01)
-    out["E05-15"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "AAM-Softmax m=0.0 (s=16)", f"loss={aam_m0['loss']:.6f}, |err vs cosine CE|={abs(float(aam_m0['loss']) - ref_ce):.2e}"))
+            print(format_trace_step(2, "Angular margin m=0.2 rad", f"loss={aam_m02['loss']:.6f} (+{aam_m02['loss'] - aam_m0['loss']:.6f})"))
+            print(format_trace_step(3, "SV trials (200 pos / 400 neg)", f"EER={100.0 * sv_metrics['eer']:.2f}% @ th={sv_metrics['eer_threshold']:.4f}, norm_minDCF={sv_metrics['norm_mindcf']:.4f}"))
+        else:
+            print(format_trace_step(1, "AAM-Softmax m=0.0 (s=16)", f"损失={aam_m0['loss']:.6f}，与余弦 CE 偏差 {abs(float(aam_m0['loss']) - ref_ce):.2e}"))
+            print(format_trace_step(2, "施加角度间隔 m=0.2 rad", f"损失={aam_m02['loss']:.6f}（+{aam_m02['loss'] - aam_m0['loss']:.6f}）"))
+            print(format_trace_step(3, "600 对声纹试次", f"EER={100.0 * sv_metrics['eer']:.2f}%（阈值 {sv_metrics['eer_threshold']:.4f}），norm_minDCF={sv_metrics['norm_mindcf']:.4f}"))
+    return {
         "cosine_m0_loss": round(float(aam_m0["loss"]), 6),
         "aam_m02_loss": round(float(aam_m02["loss"]), 6),
         "margin_penalty_delta": round(float(aam_m02["loss"] - aam_m0["loss"]), 6),
@@ -382,76 +508,343 @@ def run_all_experiments() -> dict[str, dict]:
         "self_cos_sim": round(cosine_similarity(e_spk[0], w_cls[0]), 6),
     }
 
-    # E05-16: 2-Speaker & 3-Speaker PIT Permutation Invariant Training vs Fixed-Order Collapse
-    # Ground truth: Spk 0 active frames 0..4, Spk 1 active frames 3..7 (2-frame overlap at 3,4)
+
+def _run_e05_16(*, trace: bool = False, lang: str = "zh") -> dict:
     y_2spk = np.array([
         [1, 0], [1, 0], [1, 0], [1, 1], [1, 1], [0, 1], [0, 1], [0, 1],
     ], dtype=np.float64)
-    # Model predicts accurately, EXCEPT tracks 0 and 1 are swapped!
     p_swapped = np.where(y_2spk[:, [1, 0]] > 0.5, 0.92, 0.08)
     pit_res = pit_binary_cross_entropy(p_swapped, y_2spk)
-    out["E05-16"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Fixed-order BCE on swapped tracks", f"{pit_res['fixed_order_loss']:.4f} (spurious penalty)"))
+            print(format_trace_step(2, "PIT min over S!=2 permutations", f"perm={pit_res['best_permutation']} -> BCE={pit_res['pit_loss']:.4f} (gap={pit_res['loss_gap']:.4f})"))
+        else:
+            print(format_trace_step(1, "固定顺序 BCE（通道互换误罚）", f"{pit_res['fixed_order_loss']:.4f}"))
+            print(format_trace_step(2, "PIT 枚举 2! 置换最小损失", f"最佳置换 {pit_res['best_permutation']} -> BCE={pit_res['pit_loss']:.4f}（差距 {pit_res['loss_gap']:.4f}）"))
+    return {
         "fixed_order_bce": round(float(pit_res["fixed_order_loss"]), 6),
         "pit_min_bce": round(float(pit_res["pit_loss"]), 6),
         "best_permutation": pit_res["best_permutation"],
         "loss_gap": round(float(pit_res["loss_gap"]), 6),
     }
 
-    # E05-17: DER decomposition & single-speaker clustering irreducible overlap floor
-    # 100 frames (1.0 s): Spk0=[0..59] (60f), Spk1=[40..99] (60f) -> 20 overlap frames, total_ref = 120f
+
+def _run_e05_17(*, trace: bool = False, lang: str = "zh") -> dict:
     ref_ovl = np.zeros((100, 2), dtype=int)
     ref_ovl[0:60, 0] = 1
     ref_ovl[40:100, 1] = 1
-    # Best possible single-speaker clustering can pick at most 1 speaker on frames 40..59 -> 20 missed frames!
     hyp_single = np.zeros((100, 2), dtype=int)
     hyp_single[0:50, 0] = 1
     hyp_single[50:100, 1] = 1
     der_single = compute_der(ref_ovl, hyp_single, frame_sec=0.01)
-    # Powerset EEND handles overlap natively (even if tracks are permuted!)
     der_eend = compute_der(ref_ovl, ref_ovl[:, [1, 0]], frame_sec=0.01)
-    out["E05-17"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Single-speaker clustering (20 overlap / 120 ref)", f"DER={100.0 * der_single['der']:.2f}% (100% missed floor={100.0 * der_single['missed_rate']:.2f}%)"))
+            print(format_trace_step(2, "Powerset EEND (permuted tracks)", f"DER={100.0 * der_eend['der']:.2f}%"))
+        else:
+            print(format_trace_step(1, "单人聚类（20 帧重叠 / 120 参考帧）", f"DER={100.0 * der_single['der']:.2f}%（全部源于漏检地板 {100.0 * der_single['missed_rate']:.2f}%）"))
+            print(format_trace_step(2, "幂集 EEND（即使通道置换）", f"DER={100.0 * der_eend['der']:.2f}%"))
+    return {
         "single_cluster_der_pct": round(100.0 * float(der_single["der"]), 2),
         "single_cluster_missed_pct": round(100.0 * float(der_single["missed_rate"]), 2),
         "single_cluster_conf_pct": round(100.0 * float(der_single["confusion_rate"]), 2),
         "powerset_eend_der_pct": round(100.0 * float(der_eend["der"]), 2),
     }
 
-    # E05-18: SOT chronological serialization, cpWER loophole vs tcpWER time-collar audit
+
+def _run_e05_18(*, trace: bool = False, lang: str = "zh") -> dict:
     sot_seq = format_sot_sequence([
         (2.1, "B", ["sure", "okay"]),
         (0.5, "A", ["hello", "please", "start"]),
         (4.0, "A", ["thanks"]),
     ])
-    # cpWER loophole: Speaker A actually says "yes" at t=1.0s and "done" at t=25.0s,
-    # whereas hypothesis swaps timestamps/misplaces "yes" at t=25.0s and "done" at t=26.0s!
     ref_timed = {
         "A": [("yes", 1.0), ("done", 25.0)],
         "B": [("start", 10.0), ("now", 11.0)],
     }
     hyp_timed = {
-        "S1": [("yes", 24.5), ("done", 25.5)],  # "yes" is 23.5 s away from true t=1.0 s!
+        "S1": [("yes", 24.5), ("done", 25.5)],
         "S2": [("start", 10.1), ("now", 11.2)],
     }
     ref_plain = {k: [w for w, _ in v] for k, v in ref_timed.items()}
     hyp_plain = {k: [w for w, _ in v] for k, v in hyp_timed.items()}
     cp = compute_cpwer(ref_plain, hyp_plain)
     tcp = compute_tcpwer(ref_timed, hyp_timed, collar_s=5.0)
-    out["E05-18"] = {
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "SOT chronological serialization", " ".join(sot_seq)))
+            print(format_trace_step(2, "cpWER (time-blind loophole)", f"{100.0 * cp['cpwer']:.2f}% (misses 'yes' displaced by 23.5 s)"))
+            print(format_trace_step(3, "tcpWER (collar=5.0 s)", f"{100.0 * tcp['tcpwer']:.2f}% ({tcp['edits']} edits catch timestamp displacement)"))
+        else:
+            print(format_trace_step(1, "SOT 起始时间串行化", " ".join(sot_seq)))
+            print(format_trace_step(2, "cpWER（忽略时间漏洞）", f"{100.0 * cp['cpwer']:.2f}%（漏检漂移 23.5 s 的 'yes'）"))
+            print(format_trace_step(3, "tcpWER（容差 5.0 s）", f"{100.0 * tcp['tcpwer']:.2f}%（{tcp['edits']} 次编辑抓获跨时段幻匹配）"))
+    return {
         "sot_sequence": " ".join(sot_seq),
         "cpwer_pct": round(100.0 * float(cp["cpwer"]), 2),
         "tcpwer_5s_pct": round(100.0 * float(tcp["tcpwer"]), 2),
         "tcpwer_edits": tcp["edits"],
     }
 
-    return out
+
+EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
+    ExerciseSpec(
+        id="E05-01",
+        tier=1,
+        title_zh="WER/CER 精确编辑距离与文本归一化陷阱",
+        title_en="Exact WER/CER Edit Distance and the Text Normalization Trap",
+        equations=(),
+        epistemic="exact",
+        fn=_run_e05_01,
+        section="§5.1.1",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="比较 normalize=False 与 normalize=True，观察仅标点与口语词 'uh' 就将 WER 从 0% 拉升至 42.86%。",
+        try_it_en="Compare normalize=False vs True to see punctuation and 'uh' inflate WER from 0% to 42.86%.",
+    ),
+    ExerciseSpec(
+        id="E05-02",
+        tier=2,
+        title_zh="CTC 贪心失配反例与第 0 章前向 DP 交叉核验",
+        title_en="CTC Greedy Mismatch Counterexample and Chapter 0 DP Cross-Check",
+        equations=("Eq. 5-1", "Eq. 5-2"),
+        epistemic="exact",
+        fn=_run_e05_02,
+        section="§5.1.1",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="在 2 帧 P(blank)=0.55 反例上验证前缀束合并 3 条路径实现边缘概率 0.6975 > 0.3025。",
+        try_it_en="Verify prefix beam merges 3 paths on the 2-frame P(blank)=0.55 grid (0.6975 vs 0.3025).",
+    ),
+    ExerciseSpec(
+        id="E05-03",
+        tier=3,
+        title_zh="二维 (t, u) RNN-T 前向格点 DP 与 U > T 可行性验证",
+        title_en="2D (t, u) RNN-T Forward Lattice DP and U > T Feasibility",
+        equations=("Eq. 5-3", "Eq. 5-4", "Eq. 5-5"),
+        epistemic="exact",
+        fn=_run_e05_03,
+        section="§5.1.2",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="对比 2D DP 与全路径枚举在 T=3,U=2 及 CTC 不可行的 T=2,U=3 上的双精度一致性。",
+        try_it_en="Compare 2D DP vs brute-force enumeration on T=3,U=2 and CTC-infeasible T=2,U=3.",
+    ),
+    ExerciseSpec(
+        id="E05-04",
+        tier=2,
+        title_zh="TDT 跳帧加速比与 RNN-T 精确退化极限",
+        title_en="TDT Frame-Skipping Speedup and Exact RNN-T Degenerate Limit",
+        equations=("Eq. 5-6", "Eq. 5-7"),
+        epistemic="exact",
+        fn=_run_e05_04,
+        section="§5.1.3",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="将 TDT 时长头退化为非空 d=0、空白 d=1，核验其与 RNN-T 对数概率误差为 0。",
+        try_it_en="Clamp TDT durations to d=0 (non-blank) / d=1 (blank) and verify 0.0 error vs RNN-T.",
+    ),
+    ExerciseSpec(
+        id="E05-05",
+        tier=1,
+        title_zh="Encoder–Projector–LLM 速率账本与 Open ASR 帕累托前沿",
+        title_en="Encoder–Projector–LLM Rate Budget and Open ASR Pareto Frontier",
+        equations=("Eq. 5-8", "Eq. 5-9"),
+        epistemic="exact",
+        fn=_run_e05_05,
+        section="§5.1.4",
+        kernel="ch05/chapter05_experiments.py",
+        try_it_zh="检查 12.5 Hz 与 6.25 Hz 下 30 秒音频 token 预算及 Parakeet-TDT 相对 Whisper-v3 吞吐优势。",
+        try_it_en="Inspect 30 s token budgets at 12.5 vs 6.25 Hz and Parakeet-TDT vs Whisper-v3 RTFx.",
+    ),
+    ExerciseSpec(
+        id="E05-06",
+        tier=1,
+        title_zh="流式三规则端点检测与 X-ASR 多块延迟–精度权衡",
+        title_en="Streaming Three-Rule Endpointing and X-ASR Multi-Chunk Trade-Off",
+        equations=("Eq. 5-11",),
+        epistemic="exact",
+        fn=_run_e05_06,
+        section="§5.2.1",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="调整 rule2_s（句尾静音阈值），平衡句中停顿防误切与首字响应延迟。",
+        try_it_en="Sweep rule2_s to trade off premature mid-sentence cuts against end-of-turn latency.",
+    ),
+    ExerciseSpec(
+        id="E05-07",
+        tier=2,
+        title_zh="热词前缀树浅融合挽救、过偏置误触发与 TCPGen 门控",
+        title_en="Hotword Trie Shallow-Fusion Rescue, Over-Biasing, and TCPGen Gating",
+        equations=("Eq. 5-12",),
+        epistemic="exact",
+        fn=_run_e05_07,
+        section="§5.2.2",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="观察 bonus=0.5 挽救模糊热词且不伤非热词，而 bonus=2.0 导致清晰非热词误触发。",
+        try_it_en="Observe bonus=0.5 rescuing ambiguous hotwords safely while bonus=2.0 false-triggers.",
+    ),
+    ExerciseSpec(
+        id="E05-08",
+        tier=3,
+        title_zh="静音幻觉注意力探针与幻觉空间正交投影",
+        title_en="Silence Hallucination Attention Probes and Orthogonal Space Projection",
+        equations=("Eq. 5-13", "Eq. 5-14"),
+        epistemic="exact",
+        fn=_run_e05_08,
+        section="§5.2.3",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="配合 ch05_silence_halluc_trigger.wav，观察正交投影清零幻觉子空间同时 100% 保留正交语音。",
+        try_it_en="Pair with ch05_silence_halluc_trigger.wav to see projection zero hallucination energy while preserving 100% speech.",
+    ),
+    ExerciseSpec(
+        id="E05-09",
+        tier=3,
+        title_zh="流式 LCP 部分假设稳定器与字幕闪回消除",
+        title_en="Streaming LCP Partial-Hypothesis Stabilizer and Flicker Elimination",
+        equations=("Eq. 5-15",),
+        epistemic="exact",
+        fn=_run_e05_09,
+        section="§5.2.4",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="对比原始流式部分假设与 LCP+投票提交前缀，确认回滚次数由 2 次降至 0 次。",
+        try_it_en="Compare raw streaming partials vs LCP+vote committed prefixes (rollbacks drop from 2 to 0).",
+    ),
+    ExerciseSpec(
+        id="E05-10",
+        tier=1,
+        title_zh="中文流式分块叠字清洗器与合法重叠词白名单",
+        title_en="CJK Chunk-Boundary Stutter Sanitizer and Valid Reduplication Whitelist",
+        equations=(),
+        epistemic="exact",
+        fn=_run_e05_10,
+        section="§5.2.4",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="验证清洗器消除「我我我/查查/电电/看看看」并完好保留「想想/爸爸/妈妈/慢慢/谢谢」。",
+        try_it_en="Verify stutters collapse while valid CJK reduplications remain intact.",
+    ),
+    ExerciseSpec(
+        id="E05-11",
+        tier=2,
+        title_zh="后 ASR 语义感知逆文本归一化（REQUIRE-ITN vs. FORBID-ITN）",
+        title_en="Post-ASR Semantics-Aware ITN (REQUIRE-ITN vs. FORBID-ITN)",
+        equations=(),
+        epistemic="mechanistic_toy",
+        fn=_run_e05_11,
+        section="§5.2.4",
+        kernel="ch05/core/ctc_rnnt_beam.py",
+        try_it_zh="对比关闭 FORBID 掩码后的错改（如「35个人」「1心1意」），体会语义保护的重要性。",
+        try_it_en="Inspect naive over-normalization corrupting Chinese idioms when FORBID guards are disabled.",
+    ),
+    ExerciseSpec(
+        id="E05-12",
+        tier=4,
+        title_zh="Wait-k 调度表与 SOV→SVO 动词盲区算术",
+        title_en="Wait-k Schedule and SOV-to-SVO Verb Blind-Spot Arithmetic",
+        equations=("Eq. 5-16",),
+        epistemic="exact",
+        fn=_run_e05_12,
+        section="§5.3.2",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="检查为何 6 词 SOV→SVO 句子中 Wait-1/Wait-3 在第 2 词动词位均盲区，需 Wait-5 才能看见动词。",
+        try_it_en="Check why Wait-1/Wait-3 miss the clause-final SOV verb at target position 2 until Wait-5.",
+    ),
+    ExerciseSpec(
+        id="E05-13",
+        tier=4,
+        title_zh="AL_hyp、AL_ref 负延迟漏洞与 LAAL 双向修复实证",
+        title_en="AL_hyp and AL_ref Negative-Lagging Loopholes Versus LAAL",
+        equations=("Eq. 5-17",),
+        epistemic="exact",
+        fn=_run_e05_13,
+        section="§5.3.2",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="同时复现过生成打穿 AL_ref (-4.25 s) 与欠生成打穿 AL_hyp (-1.00 s)，并验证 LAAL 双向保持正值。",
+        try_it_en="Reproduce negative AL_ref (-4.25 s) under over-gen and AL_hyp (-1.00 s) under under-gen vs positive LAAL.",
+    ),
+    ExerciseSpec(
+        id="E05-14",
+        tier=4,
+        title_zh="EMMA 无奇异点单调期望注意力与 Hibiki 延迟流时序",
+        title_en="Singularity-Free EMMA Monotonic Attention and Hibiki Delayed Streams",
+        equations=("Eq. 5-18",),
+        epistemic="exact",
+        fn=_run_e05_14,
+        section="§5.3.3",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="在含精确零概率 p_stop=0 的矩阵上运行 EMMA，验证零 NaN 与单调期望源位置。",
+        try_it_en="Run EMMA on an exact-zero stop matrix to confirm zero NaNs and monotonic expected positions.",
+    ),
+    ExerciseSpec(
+        id="E05-15",
+        tier=4,
+        title_zh="声纹余弦验证、AAM-Softmax 角度间隔与 EER/minDCF",
+        title_en="Cosine Verification, AAM-Softmax Angular Margin, and EER/minDCF",
+        equations=("Eq. 5-19", "Eq. 5-20"),
+        epistemic="exact",
+        fn=_run_e05_15,
+        section="§5.4.1",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="比较 m=0.0 与 m=0.2 rad 的 ArcFace 损失差，并结合 ch05_speaker_a/b_ref.wav 理解余弦声纹分离。",
+        try_it_en="Compare ArcFace loss at m=0 vs m=0.2 rad and inspect EER/minDCF thresholds.",
+    ),
+    ExerciseSpec(
+        id="E05-16",
+        tier=4,
+        title_zh="双说话人 PIT 置换不变损失对比固定顺序坍塌",
+        title_en="Two-Speaker PIT Loss Versus Fixed-Order Channel Collapse",
+        equations=("Eq. 5-21",),
+        epistemic="exact",
+        fn=_run_e05_16,
+        section="§5.4.2",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="观察通道互换时固定顺序 BCE 暴涨至 1.91，而 PIT 自动对齐 [1, 0] 使损失回落至 0.083。",
+        try_it_en="Observe fixed-order BCE exploding to 1.91 on swapped channels while PIT finds perm [1, 0] (0.083).",
+    ),
+    ExerciseSpec(
+        id="E05-17",
+        tier=4,
+        title_zh="DER 三项拆解与单人聚类不可突破的重叠地板",
+        title_en="Three-Term DER Decomposition and Single-Speaker Overlap Floor",
+        equations=(),
+        epistemic="exact",
+        fn=_run_e05_17,
+        section="§5.4.2",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="聆听 ch05_overlap_two_talkers.wav (0.92-1.62 s 重叠)，理解单人聚类 16.67% 漏检地板。",
+        try_it_en="Listen to ch05_overlap_two_talkers.wav (0.92-1.62 s overlap) to hear the 16.67% clustering miss floor.",
+    ),
+    ExerciseSpec(
+        id="E05-18",
+        tier=4,
+        title_zh="SOT 起始时间串行化与 cpWER vs. tcpWER 容差审计",
+        title_en="SOT Chronological Serialization and cpWER vs. tcpWER Audit",
+        equations=("Eq. 5-22", "Eq. 5-23"),
+        epistemic="exact",
+        fn=_run_e05_18,
+        section="§5.4.3",
+        kernel="ch05/core/s2st_waitk_diarize.py",
+        try_it_zh="对比 cpWER=0% 与 tcpWER(5 s)=50%，看清时间容差约束如何封堵跨时段幻匹配漏洞。",
+        try_it_en="Contrast cpWER=0% vs tcpWER(5 s)=50% catching a 23.5 s displaced word match.",
+    ),
+)
 
 
-def main() -> int:
-    results = run_all_experiments()
-    print("=== 第 5 章 18 道零 GPU 语音识别、同传与说话人实验（E05-01 ～ E05-18）===")
-    for eid, payload in results.items():
-        print(f"  {eid}: {payload}")
-    return 0
+def build_cli() -> ChapterCLI:
+    """Build the unified Chapter 5 CLI runner."""
+    return ChapterCLI(
+        chapter_id="ch05",
+        title_zh="第 5 章 · 语音识别、同声传译与说话人智能",
+        title_en="Chapter 5: Speech Recognition, Simultaneous Translation & Speaker Intelligence",
+        specs=EXERCISE_SPECS,
+    )
+
+
+def run_all_experiments() -> dict[str, dict]:
+    """Run E05-01..E05-18 deterministically on CPU (< 0.5 s) and return verified summaries."""
+    return {spec.id: spec.fn(trace=False, lang="zh") for spec in EXERCISE_SPECS}
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI entrypoint supporting --list, --exercise, --tier, --trace, --json, --lang, --quiet."""
+    return build_cli().main(argv)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,23 @@
 """Appendix A pure-NumPy numerical & cross-repository convention traps (E19-01..E19-15).
 
-Zero-GPU deterministic implementations demonstrating the 15 most frequent mathematical,
-floating-point, tensor-axis, and evaluation-metric traps across Omni, Speech & Audio LM
-codebases. Each trap exposes both the buggy baseline and the canonical safe fix.
+Textbook anchor: Appendix A (``chapters/19_appendix-symbols-math.md``):
+  - §19.1–§19.2 (N1–N9 global notation, tensor-axis bridge & Eq. (19-1)–(19-6)):
+    HTK vs. Slaney Mel, even-level FSQ pre-shift rounding, (B, Q, T) vs. (B, T, Q)
+    axis order, OT-CFM vs. DDPM velocity sign, CFG w vs. (w - 1), hop-normalized
+    RTF, and binary MiB/GiB vs. decimal MB/GB conversions.
+  - §19.4 (formula quick-reference cards, Eq. (19-7)–(19-18)):
+    Log-Mel floor clamp, causal Conv1d left padding, RVQ/GQA/RoPE identities,
+    CTC blank-collapse path mapping, SIM-o vs. SIM-r, and Whisper WER normalization.
+  - §19.5 (E19-01..E19-15): Quantitative buggy-vs.-safe comparisons (Fig. 83).
+
+Epistemic classification:
+  - [Exact Algorithm]: All 15 trap verifiers (``trap_01_softmax_overflow`` through
+    ``trap_15_whisper_normalizer_wer``) and ``run_all_traps`` implement exact
+    closed-form identities, finite-precision IEEE-754 behaviors, or exact discrete
+    algorithms directly transferable to production PyTorch/JAX/C++ codebases.
+
+Zero-GPU deterministic implementations; each trap exposes both the buggy baseline
+and the canonical safe fix.
 """
 from __future__ import annotations
 
@@ -17,19 +32,24 @@ import numpy as np
 # E19-01: Softmax overflow (float16 / float64 naive exp vs max-shifted LSE)
 # ---------------------------------------------------------------------------
 def trap_01_softmax_overflow() -> dict[str, Any]:
-    """Compare naive exp(z)/sum(exp(z)) vs max-subtracted stable softmax in fp16 & fp64."""
-    base_logits = np.array([2.0, 1.0, 0.0], dtype=np.float64)
-    shifted_fp16 = (base_logits + 100.0).astype(np.float16)
-    shifted_fp64 = base_logits + 1000.0
+    """[Exact Algorithm] Compare naive exp(z)/sum(exp(z)) vs. max-shifted stable softmax in fp16 & fp64.
+
+    Textbook anchor: Appendix A §19.5.1 (E19-01); Ch 00 §0.1.3, Eq. (0-6).
+    """
+    base_logits = np.array([2.0, 1.0, 0.0], dtype=np.float64)  # shape: (V=3,)
+    # Why +100/+1000: exceeds ln(fp16_max) ~= 11.09 and ln(fp64_max) ~= 709.78 so naive exp() -> +inf.
+    shifted_fp16 = (base_logits + 100.0).astype(np.float16)  # shape: (3,)
+    shifted_fp64 = base_logits + 1000.0  # shape: (3,)
 
     with np.errstate(over="ignore", invalid="ignore"):
         naive_fp16 = np.exp(shifted_fp16) / np.sum(np.exp(shifted_fp16))
         naive_fp64 = np.exp(shifted_fp64) / np.sum(np.exp(shifted_fp64))
 
     def stable_softmax(z: np.ndarray) -> np.ndarray:
-        z64 = np.asarray(z, dtype=np.float64)
-        z_shift = z64 - np.max(z64, axis=-1, keepdims=True)
-        ex = np.exp(z_shift)
+        z64 = np.asarray(z, dtype=np.float64)  # shape: (..., V)
+        # Why max-shift: softmax is shift-invariant, and max(z_shift) == 0 prevents exp() overflow.
+        z_shift = z64 - np.max(z64, axis=-1, keepdims=True)  # shape: (..., V)
+        ex = np.exp(z_shift)  # shape: (..., V)
         return ex / np.sum(ex, axis=-1, keepdims=True)
 
     ref_probs = stable_softmax(base_logits)
@@ -51,8 +71,11 @@ def trap_01_softmax_overflow() -> dict[str, Any]:
 # E19-02: Log-Mel epsilon underflow & silence dynamic-range / gradient blowup
 # ---------------------------------------------------------------------------
 def trap_02_log_mel_eps_underflow() -> dict[str, Any]:
-    """Compare log(0), additive tiny eps=1e-12, and floor clamp max(E, 1e-5)."""
-    # Mel energy vector: speech active frames + exact digital silence frame (0.0)
+    """[Exact Algorithm] Compare log(0), additive tiny eps=1e-12, and floor clamp max(E, 1e-5).
+
+    Textbook anchor: Appendix A §19.4.1 Eq. (19-8), §19.5.1 (E19-02).
+    """
+    # Mel energy vector: speech active frames + exact digital silence frame (0.0), shape: (T=4,)
     mel_energy = np.array([1.0, 0.25, 1e-4, 0.0], dtype=np.float64)
 
     with np.errstate(divide="ignore"):
@@ -60,8 +83,9 @@ def trap_02_log_mel_eps_underflow() -> dict[str, Any]:
 
     eps_tiny = 1e-12
     eps_floor = 1e-5
-    log_tiny = np.log(mel_energy + eps_tiny)
-    log_clamped = np.log(np.maximum(mel_energy, eps_floor))
+    log_tiny = np.log(mel_energy + eps_tiny)  # shape: (4,)
+    # Why clamp instead of +1e-12: avoids -27.6 nat silence cliff & 1e12 silence gradient blowup.
+    log_clamped = np.log(np.maximum(mel_energy, eps_floor))  # shape: (4,)
 
     # Derivative d log(E + eps) / dE = 1 / (E + eps) at E = 0
     grad_tiny_at_zero = 1.0 / eps_tiny
@@ -146,15 +170,19 @@ def _mel_filterbank_slaney(
 
 
 def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
-    """Quantify center-frequency shift and log-Mel mismatch between HTK and Slaney (Whisper)."""
+    """[Exact Algorithm] Quantify center-frequency shift and log-Mel mismatch between HTK and Slaney (Whisper).
+
+    Textbook anchor: Appendix A §19.2.2 Eq. (19-1), §19.5.1 (E19-03).
+    """
     sr, n_fft, n_mels = 16000, 512, 80
+    # fb_*: (n_mels=80, n_fft//2+1=257) triangular Mel filterbanks; c_*: (80,) center freqs in Hz
     fb_htk, c_htk = _mel_filterbank_htk(sr, n_fft, n_mels)
     fb_sla, c_sla = _mel_filterbank_slaney(sr, n_fft, n_mels)
 
     # Synthetic multi-formant voiced frame (f0=140 Hz, F1=700 Hz, F2=1200 Hz, F3=2500 Hz)
-    t = np.arange(n_fft, dtype=np.float64) / sr
-    win = 0.5 * (1.0 - np.cos(2.0 * np.pi * np.arange(n_fft) / n_fft))
-    sig = np.zeros(n_fft, dtype=np.float64)
+    t = np.arange(n_fft, dtype=np.float64) / sr  # shape: (n_fft=512,)
+    win = 0.5 * (1.0 - np.cos(2.0 * np.pi * np.arange(n_fft) / n_fft))  # shape: (512,) periodic Hann
+    sig = np.zeros(n_fft, dtype=np.float64)  # shape: (512,)
     for h in range(1, 25):
         fh = 140.0 * h
         env = (
@@ -164,10 +192,11 @@ def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
         )
         sig += env * np.sin(2.0 * np.pi * fh * t)
     sig /= np.max(np.abs(sig))
-    pow_spec = np.abs(np.fft.rfft(sig * win, n=n_fft)) ** 2
+    pow_spec = np.abs(np.fft.rfft(sig * win, n=n_fft)) ** 2  # shape: (n_fft//2+1=257,)
 
-    lm_htk = np.log(np.maximum(fb_htk @ pow_spec, 1e-10))
-    lm_sla = np.log(np.maximum(fb_sla @ pow_spec, 1e-10))
+    # Why mismatch matters: Slaney is linear below 1 kHz + area-normalized, shifting both band IDs & scale.
+    lm_htk = np.log(np.maximum(fb_htk @ pow_spec, 1e-10))  # shape: (80,)
+    lm_sla = np.log(np.maximum(fb_sla @ pow_spec, 1e-10))  # shape: (80,)
 
     max_center_diff_hz = float(np.max(np.abs(c_htk - c_sla)))
     low_band_idx = int(np.argmax(np.abs(c_htk - c_sla)))
@@ -192,11 +221,14 @@ def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
 # E19-04: Even-level FSQ pre-shift rounding trap
 # ---------------------------------------------------------------------------
 def trap_04_even_fsq_preshift_rounding() -> dict[str, Any]:
-    """Compare buggy post-shift vs canonical pre-shift FSQ rounding for even L=4."""
+    """[Exact Algorithm] Compare buggy post-shift vs. canonical pre-shift FSQ rounding for even L=4.
+
+    Textbook anchor: Appendix A §19.2.2 Eq. (19-2), §19.5.1 (E19-04).
+    """
     L = 4
-    half_w = (L - 1.0) / 2.0  # 1.5
-    z = np.linspace(-6.0, 6.0, 2001, dtype=np.float64)
-    bounded = np.tanh(z) * half_w  # strictly inside (-1.5, +1.5)
+    half_w = (L - 1.0) / 2.0  # 1.5; even L places canonical levels at half-integers {-1.5, -0.5, +0.5, +1.5}
+    z = np.linspace(-6.0, 6.0, 2001, dtype=np.float64)  # shape: (2001,)
+    bounded = np.tanh(z) * half_w  # shape: (2001,), strictly inside (-1.5, +1.5)
 
     # Buggy 1 (round BEFORE shifting): np.round((-1.5, +1.5)) only yields {-1, 0, +1} (3 levels!)
     naive_pre_round = np.round(bounded)
@@ -245,28 +277,32 @@ def trap_04_even_fsq_preshift_rounding() -> dict[str, Any]:
 # E19-05: (B, T, Q) vs (B, Q, T) tensor axis reshape vs swapaxes bug
 # ---------------------------------------------------------------------------
 def trap_05_tensor_axis_btq_vs_bqt() -> dict[str, Any]:
-    """Demonstrate silent corruption when reshaping (B, Q, T) -> (B, T, Q) instead of transpose."""
+    """[Exact Algorithm] Demonstrate silent corruption when reshaping (B, Q, T) -> (B, T, Q) instead of transpose.
+
+    Textbook anchor: Appendix A §19.2.1 (N9), §19.4.2 Eq. (19-10), §19.5.1 (E19-05).
+    """
     rng = np.random.default_rng(2026)
     B, Q, T, D = 2, 8, 8, 16  # Square Q=T=8 makes reshape silently succeed without ValueError!
 
     # Synthetic multi-stage RVQ embeddings: coarse q=0 has scale 1.0, deeper q decay geometrically
-    scales = np.array([1.0 * (0.65 ** q) for q in range(Q)], dtype=np.float64)
-    # Codebooks (Q, V=16, D)
+    scales = np.array([1.0 * (0.65 ** q) for q in range(Q)], dtype=np.float64)  # shape: (Q=8,)
+    # Codebooks shape: (Q=8, V=16, D=16)
     V = 16
     codebooks = np.stack([rng.normal(0.0, scales[q], size=(V, D)) for q in range(Q)], axis=0)
 
-    # Canonical EnCodec / Mimi codec output layout: (B, Q, T)
+    # Canonical EnCodec / Mimi codec output layout, shape: (B=2, Q=8, T=8)
     codes_bqt = rng.integers(0, V, size=(B, Q, T))
 
     def decode_btq(codes_btq: np.ndarray) -> np.ndarray:
-        out = np.zeros((B, T, D), dtype=np.float64)
+        # Why decode expects (B, T, Q): sums per-codebook embeddings over q for each frame t -> (B, T, D).
+        out = np.zeros((B, T, D), dtype=np.float64)  # shape: (B, T, D)
         for q in range(Q):
             out += codebooks[q][codes_btq[:, :, q]]
         return out
 
-    # Correct bridge: swapaxes(1, 2) -> (B, T, Q)
+    # Correct bridge: swapaxes(1, 2) preserves semantic index pairing -> shape: (B, T, Q)
     codes_correct_btq = np.swapaxes(codes_bqt, 1, 2)
-    # Buggy bridge: reshape(B, T, Q) -> compiles & runs silently!
+    # Buggy bridge: reshape(B, T, Q) reads C-order memory linearly, scrambling codebook & time axes!
     codes_buggy_btq = codes_bqt.reshape(B, T, Q)
 
     z_ref = decode_btq(codes_correct_btq)
@@ -291,11 +327,15 @@ def trap_05_tensor_axis_btq_vs_bqt() -> dict[str, Any]:
 # E19-06: OT-CFM tau: 0 -> 1 vs DDPM t: 1 -> 0 velocity sign flip
 # ---------------------------------------------------------------------------
 def trap_06_otcfm_vs_ddpm_sign_flip() -> dict[str, Any]:
-    """Show exact endpoint divergence when mixing OT-CFM (noise->data) and DDPM (data->noise) signs."""
-    x0_noise = np.array([-1.0, 0.5], dtype=np.float64)
-    x1_data = np.array([2.0, -1.5], dtype=np.float64)
-    v_otcfm = x1_data - x0_noise  # Canonical N2: tau: 0 (noise) -> 1 (data)
-    v_ddpm_style = x0_noise - x1_data  # Reverse convention: u = eps - x_data
+    """[Exact Algorithm] Show exact endpoint divergence when mixing OT-CFM (noise->data) and DDPM (data->noise) signs.
+
+    Textbook anchor: Appendix A §19.2.2 Eq. (19-3), §19.4.3 Eq. (19-14), §19.5.2 (E19-06).
+    """
+    x0_noise = np.array([-1.0, 0.5], dtype=np.float64)  # shape: (2,)
+    x1_data = np.array([2.0, -1.5], dtype=np.float64)  # shape: (2,)
+    # Why sign flip doubles chord error: integrating -(x1 - x0) from x0 lands at 2*x0 - x1, 2*||x1 - x0|| away.
+    v_otcfm = x1_data - x0_noise  # Canonical N2: tau: 0 (noise) -> 1 (data), shape: (2,)
+    v_ddpm_style = x0_noise - x1_data  # Reverse convention: u = eps - x_data, shape: (2,)
 
     n_steps = 4
     dt = 1.0 / n_steps
@@ -334,9 +374,12 @@ def trap_06_otcfm_vs_ddpm_sign_flip() -> dict[str, Any]:
 # E19-07: CFG w vs (w - 1) parameterization mismatch
 # ---------------------------------------------------------------------------
 def trap_07_cfg_w_vs_w_minus_1() -> dict[str, Any]:
-    """Compare Form A: v_u + w*(v_c - v_u) vs Form B: v_c + alpha*(v_c - v_u) where alpha=w-1."""
-    v_u = np.array([0.4, -0.2], dtype=np.float64)
-    v_c = np.array([1.6, 0.8], dtype=np.float64)
+    """[Exact Algorithm] Compare Form A: v_u + w*(v_c - v_u) vs. Form B: v_c + alpha*(v_c - v_u) where alpha = w - 1.
+
+    Textbook anchor: Appendix A §19.2.2 Eq. (19-4), §19.5.2 (E19-07).
+    """
+    v_u = np.array([0.4, -0.2], dtype=np.float64)  # shape: (2,) unconditional velocity
+    v_c = np.array([1.6, 0.8], dtype=np.float64)  # shape: (2,) conditional velocity
 
     def cfg_form_a(w: float) -> np.ndarray:
         return v_u + w * (v_c - v_u)
@@ -370,12 +413,16 @@ def trap_07_cfg_w_vs_w_minus_1() -> dict[str, Any]:
 # E19-08: Streaming RTF normalized by window duration vs hop duration
 # ---------------------------------------------------------------------------
 def trap_08_rtf_window_vs_hop() -> dict[str, Any]:
-    """Expose false real-time claim when dividing compute time by overlapping window instead of hop."""
+    """[Exact Algorithm] Expose false real-time claim when dividing compute time by overlapping window instead of hop.
+
+    Textbook anchor: Appendix A §19.2.2 Eq. (19-5) (N7), §19.5.2 (E19-08).
+    """
     t_comp_ms = 100.0
     d_win_ms = 320.0
     d_hop_ms = 80.0
     stream_sec = 10.0
 
+    # Why hop-normalized RTF governs stability: new audio arrives every d_hop_ms, not every d_win_ms.
     rtf_wrong_win = t_comp_ms / d_win_ms
     rtf_true_hop = t_comp_ms / d_hop_ms
     n_hops = int(round((stream_sec * 1000.0) / d_hop_ms))
@@ -397,7 +444,10 @@ def trap_08_rtf_window_vs_hop() -> dict[str, Any]:
 # E19-09: Binary MiB/GiB vs decimal MB/GB VRAM and kbps vs KiB/s miscount
 # ---------------------------------------------------------------------------
 def trap_09_binary_mib_vs_decimal_mb() -> dict[str, Any]:
-    """Quantify 7.37% GiB-vs-GB VRAM error and 8.192x kbps-vs-KiB/s bitrate confusion."""
+    """[Exact Algorithm] Quantify 7.37% GiB-vs-GB VRAM error and 8.192x kbps-vs-KiB/s bitrate confusion.
+
+    Textbook anchor: Appendix A §19.2.2 Eq. (19-6) (N8), §19.5.2 (E19-09).
+    """
     # Example: 7B FP16 weights + KV cache on a 24 GiB GPU
     raw_bytes = int(24.5 * (1000 ** 3))  # 24.5 decimal GB
     size_gb_decimal = raw_bytes / (1000 ** 3)
@@ -434,14 +484,18 @@ def trap_09_binary_mib_vs_decimal_mb() -> dict[str, Any]:
 # E19-10: SIM-o (original prompt) vs SIM-r (codec-reconstructed prompt) mismatch
 # ---------------------------------------------------------------------------
 def trap_10_sim_o_vs_sim_r_mismatch() -> dict[str, Any]:
-    """Demonstrate how SIM-r masks shared codec channel drift and inflates speaker similarity."""
+    """[Exact Algorithm] Demonstrate how SIM-r masks shared codec channel drift and inflates speaker similarity.
+
+    Textbook anchor: Appendix A §19.4.4 Eq. (19-18), §19.5.2 (E19-10).
+    """
     rng = np.random.default_rng(2026)
     dim = 192
-    # Unit speaker embedding of original clean prompt
+    # Unit speaker embedding of original clean prompt, shape: (D=192,)
     e_orig = rng.normal(0.0, 1.0, size=dim)
     e_orig /= np.linalg.norm(e_orig)
 
-    # Systematic low-bitrate codec coloration orthogonal to true speaker vector
+    # Why Gram-Schmidt orthogonalization: cleanly isolates shared codec coloration from true speaker identity.
+    # Systematic low-bitrate codec coloration orthogonal to true speaker vector, shape: (192,)
     codec_bias = rng.normal(0.0, 1.0, size=dim)
     codec_bias -= np.dot(codec_bias, e_orig) * e_orig
     codec_bias /= np.linalg.norm(codec_bias)
@@ -485,10 +539,14 @@ def trap_10_sim_o_vs_sim_r_mismatch() -> dict[str, Any]:
 # E19-11: CTC blank-collapse order (merge-then-strip vs strip-then-merge)
 # ---------------------------------------------------------------------------
 def trap_11_ctc_blank_collapse_order() -> dict[str, Any]:
-    """Verify canonical CTC B(pi) (merge repeats BEFORE removing blank) vs buggy reverse order."""
+    """[Exact Algorithm] Verify canonical CTC B(pi) (merge repeats BEFORE removing blank) vs. buggy reverse order.
+
+    Textbook anchor: Appendix A §19.4.3 Eq. (19-13), §19.5.3 (E19-11).
+    """
     blank = "_"
 
     def ctc_collapse_correct(path: list[str]) -> str:
+        # Why merge before stripping blank: blank acts as separator so repeated letters ("a", "_", "a") survive as "aa".
         merged: list[str] = []
         for tok in path:
             if not merged or tok != merged[-1]:
@@ -530,28 +588,32 @@ def trap_11_ctc_blank_collapse_order() -> dict[str, Any]:
 # E19-12: Causal vs symmetric Conv1d future lookahead leak
 # ---------------------------------------------------------------------------
 def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
-    """Compare 3-layer dilated Conv1d under causal left-padding vs symmetric same-padding."""
+    """[Exact Algorithm] Compare 3-layer dilated Conv1d under causal left-padding vs. symmetric same-padding.
+
+    Textbook anchor: Appendix A §19.4.1 Eq. (19-9), §19.5.3 (E19-12).
+    """
     rng = np.random.default_rng(2026)
     T = 40
-    x = rng.normal(0.0, 1.0, size=T)
-    x_perturbed = x.copy()
+    x = rng.normal(0.0, 1.0, size=T)  # shape: (T=40,)
+    x_perturbed = x.copy()  # shape: (40,)
     t0 = 20
     x_perturbed[t0 + 1] += 5.0  # Perturb strictly future sample t0 + 1
 
     layers = [(3, 1), (3, 2), (3, 4)]  # (kernel_size, dilation)
-    kernels = [rng.normal(0.0, 0.5, size=k) for k, _ in layers]
+    kernels = [rng.normal(0.0, 0.5, size=k) for k, _ in layers]  # list of 3 arrays, each shape: (k=3,)
 
     def run_conv_stack(sig: np.ndarray, causal: bool) -> np.ndarray:
-        h = sig.copy()
+        h = sig.copy()  # shape: (T,)
         for (k, d), w in zip(layers, kernels):
             pad_total = (k - 1) * d
+            # Why P_left=(k-1)*d, P_right=0: Eq. (19-9) guarantees y[t] depends only on x[<= t].
             if causal:
-                padded = np.pad(h, (pad_total, 0), mode="constant")
+                padded = np.pad(h, (pad_total, 0), mode="constant")  # shape: (T + pad_total,)
             else:
                 pad_l = pad_total // 2
                 pad_r = pad_total - pad_l
-                padded = np.pad(h, (pad_l, pad_r), mode="constant")
-            out = np.zeros_like(h)
+                padded = np.pad(h, (pad_l, pad_r), mode="constant")  # shape: (T + pad_total,)
+            out = np.zeros_like(h)  # shape: (T,)
             for j in range(k):
                 out += w[j] * padded[j * d : j * d + h.size]
             h = out
@@ -582,24 +644,28 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
 # E19-13: RoPE frequency base theta mismatch (10,000 vs 1,000,000)
 # ---------------------------------------------------------------------------
 def _apply_rope(vec: np.ndarray, pos: int, theta_base: float) -> np.ndarray:
+    """Apply 1D rotary position embedding to a single head vector (Appendix A Eq. (19-12))."""
     d = vec.size
-    idx = np.arange(0, d, 2, dtype=np.float64)
-    inv_freq = 1.0 / (theta_base ** (idx / d))
-    angles = pos * inv_freq
-    c, s = np.cos(angles), np.sin(angles)
-    x_even, x_odd = vec[0::2], vec[1::2]
-    out = np.empty_like(vec, dtype=np.float64)
+    idx = np.arange(0, d, 2, dtype=np.float64)  # shape: (d/2,)
+    inv_freq = 1.0 / (theta_base ** (idx / d))  # shape: (d/2,)
+    angles = pos * inv_freq  # shape: (d/2,)
+    c, s = np.cos(angles), np.sin(angles)  # shape: (d/2,)
+    x_even, x_odd = vec[0::2], vec[1::2]  # shape: (d/2,)
+    out = np.empty_like(vec, dtype=np.float64)  # shape: (d,)
     out[0::2] = x_even * c - x_odd * s
     out[1::2] = x_even * s + x_odd * c
     return out
 
 
 def trap_13_rope_theta_base_mismatch() -> dict[str, Any]:
-    """Quantify attention score corruption when mixing RoPE theta=10,000 vs theta=1,000,000."""
+    """[Exact Algorithm] Quantify attention score corruption when mixing RoPE theta=10,000 vs. theta=1,000,000.
+
+    Textbook anchor: Appendix A §19.4.2 Eq. (19-12), §19.5.3 (E19-13).
+    """
     rng = np.random.default_rng(2026)
     d = 64
-    q = rng.normal(0.0, 1.0, size=d) / math.sqrt(d)
-    k = q.copy()  # Identical semantic vector so true score peaks when aligned
+    q = rng.normal(0.0, 1.0, size=d) / math.sqrt(d)  # shape: (d=64,)
+    k = q.copy()  # shape: (64,); identical semantic vector so true score peaks when aligned
 
     # Positions spanning 5-minute 25 Hz audio context (7,500 tokens)
     m_pos = 4000
@@ -634,36 +700,39 @@ def trap_13_rope_theta_base_mismatch() -> dict[str, Any]:
 # E19-14: GQA KV-head broadcast mistake (repeat vs tile)
 # ---------------------------------------------------------------------------
 def trap_14_gqa_kv_head_broadcast() -> dict[str, Any]:
-    """Expose head-pairing corruption from np.tile(KV) instead of np.repeat(KV) in GQA."""
+    """[Exact Algorithm] Expose head-pairing corruption from np.tile(KV) instead of np.repeat(KV) in GQA.
+
+    Textbook anchor: Appendix A §19.4.2 Eq. (19-12), §19.5.3 (E19-14).
+    """
     rng = np.random.default_rng(2026)
     n_q, n_kv, seq_len, d_k = 8, 2, 6, 4
     group_size = n_q // n_kv
 
-    Q = rng.normal(0.0, 1.0, size=(n_q, seq_len, d_k))
-    K = rng.normal(0.0, 1.0, size=(n_kv, seq_len, d_k))
-    # Distinct value signatures per KV head so mismatch is unambiguous
+    Q = rng.normal(0.0, 1.0, size=(n_q, seq_len, d_k))  # shape: (n_q=8, T=6, d_k=4)
+    K = rng.normal(0.0, 1.0, size=(n_kv, seq_len, d_k))  # shape: (n_kv=2, T=6, d_k=4)
+    # Distinct value signatures per KV head so mismatch is unambiguous, shape: (n_kv=2, T=6, d_k=4)
     V = np.stack(
         [np.full((seq_len, d_k), 1.0), np.full((seq_len, d_k), -3.0)],
         axis=0,
     )
 
     def attn(q: np.ndarray, k: np.ndarray, v: np.ndarray) -> np.ndarray:
-        scores = np.matmul(q, np.swapaxes(k, -1, -2)) / math.sqrt(d_k)
-        mask = np.triu(np.full((seq_len, seq_len), -1e9), k=1)
+        scores = np.matmul(q, np.swapaxes(k, -1, -2)) / math.sqrt(d_k)  # shape: (n_q, T, T)
+        mask = np.triu(np.full((seq_len, seq_len), -1e9), k=1)  # shape: (T, T) causal upper mask
         scores = scores + mask[None, :, :]
         scores -= np.max(scores, axis=-1, keepdims=True)
         w = np.exp(scores)
         w /= np.sum(w, axis=-1, keepdims=True)
-        return np.matmul(w, v)
+        return np.matmul(w, v)  # shape: (n_q, T, d_k)
 
-    # Canonical GQA: head 0..3 -> KV 0, head 4..7 -> KV 1
-    K_rep = np.repeat(K, group_size, axis=0)
-    V_rep = np.repeat(V, group_size, axis=0)
+    # Why repeat not tile: contiguous query-head groups [0..3] must share KV 0 and [4..7] share KV 1.
+    K_rep = np.repeat(K, group_size, axis=0)  # shape: (n_q=8, T=6, d_k=4)
+    V_rep = np.repeat(V, group_size, axis=0)  # shape: (8, 6, 4)
     out_correct = attn(Q, K_rep, V_rep)
 
-    # Buggy broadcast: np.tile interleaves [0, 1, 0, 1, 0, 1, 0, 1]!
-    K_tile = np.tile(K, (group_size, 1, 1))
-    V_tile = np.tile(V, (group_size, 1, 1))
+    # Buggy broadcast: np.tile interleaves [0, 1, 0, 1, 0, 1, 0, 1], corrupting 4 of 8 query heads!
+    K_tile = np.tile(K, (group_size, 1, 1))  # shape: (8, 6, 4)
+    V_tile = np.tile(V, (group_size, 1, 1))  # shape: (8, 6, 4)
     out_buggy = attn(Q, K_tile, V_tile)
 
     per_head_err = np.max(np.abs(out_correct - out_buggy), axis=(1, 2))
@@ -685,8 +754,9 @@ def trap_14_gqa_kv_head_broadcast() -> dict[str, Any]:
 # E19-15: Whisper text normalizer WER inflation / phantom gap
 # ---------------------------------------------------------------------------
 def _levenshtein(ref: list[str], hyp: list[str]) -> tuple[int, int, int]:
+    """Exact Wagner-Fischer DP returning (substitutions, deletions, insertions)."""
     m, n = len(ref), len(hyp)
-    dp = np.zeros((m + 1, n + 1), dtype=np.int64)
+    dp = np.zeros((m + 1, n + 1), dtype=np.int64)  # shape: (m+1, n+1) edit-distance table
     for i in range(m + 1):
         dp[i, 0] = i
     for j in range(n + 1):
@@ -737,7 +807,10 @@ def _norm_whisper_english(text: str) -> list[str]:
 
 
 def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
-    """Quantify phantom WER swing across Raw, Basic, and Whisper-English normalizers."""
+    """[Exact Algorithm] Quantify phantom WER swing across Raw, Basic, and Whisper-English normalizers.
+
+    Textbook anchor: Appendix A §19.4.4 Eq. (19-18), §19.5.3 (E19-15).
+    """
     ref = "In 2026, Dr. Lee is going to buy the color kit for $20."
     hyp = "in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"
 
@@ -765,7 +838,10 @@ def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
 
 
 def run_all_traps() -> dict[str, dict[str, Any]]:
-    """Run all 15 Appendix A numerical traps (E19-01..E19-15) deterministically."""
+    """[Exact Algorithm] Run all 15 Appendix A numerical traps (E19-01..E19-15) deterministically.
+
+    Textbook anchor: Appendix A §19.5 (E19-01..E19-15), Eq. (19-1)–(19-18).
+    """
     fns = [
         trap_01_softmax_overflow,
         trap_02_log_mel_eps_underflow,

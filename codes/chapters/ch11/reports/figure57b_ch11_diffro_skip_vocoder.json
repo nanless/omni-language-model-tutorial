@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "figure": "fig57b_ch11_diffro_skip_vocoder.png",
+  "chapter": "ch11",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
+    "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
+  },
+  "metrics": {
+    "methods": [
+      "sft",
+      "dpo",
+      "waveform_reinforce",
+      "diffro"
+    ],
+    "wer_pct": [
+      2.42,
+      1.88,
+      1.62,
+      1.38
+    ],
+    "prosody_match_pct": [
+      68.5,
+      74.2,
+      76.8,
+      84.6
+    ],
+    "backward_step_ms": [
+      18.0,
+      36.0,
+      420.0,
+      24.0
+    ],
+    "diffro_speedup_vs_waveform_rl_x": 17.5
+  }
+}

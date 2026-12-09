@@ -9,47 +9,69 @@
     color-scheme: light;
     --bg:#F6F4EF; --panel:#FFFFFF; --panel-soft:#FAF8F3; --stone:#EFEAE0;
     --ink:#1C1E21; --muted:#5A554D;
-    --a:#1F5A92; --b:#B84A2E; --ok:#237263;
+    --a:#1F5A92; --b:#B84A2E; --ok:#237263; --ochre:#B88428;
     --line:#DDD7CB; --line-strong:#C5BEB0;
   }
   * { box-sizing:border-box; }
-  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.66 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
-  main { max-width:58rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.5rem); }
-  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.9rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); font-size:.91rem; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.64 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:59rem; margin:auto; padding:clamp(1.1rem,3.5vw,2.4rem); }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; padding-bottom:.85rem; margin-bottom:1.15rem; border-bottom:1px solid var(--line); font-size:.91rem; }
   .top-nav div { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; }
   .top-nav a { color:var(--a); text-decoration:none; font-weight:620; }
   .top-nav a:hover { text-decoration:underline; }
   .top-nav a.back-pill { display:inline-flex; align-items:center; padding:.28rem .78rem; border-radius:999px; background:var(--panel); border:1px solid var(--line-strong); color:var(--a); font-weight:650; text-decoration:none; }
   .top-nav a.back-pill:hover { background:var(--a); color:#fff; border-color:var(--a); text-decoration:none; }
   :focus-visible { outline:2.5px solid var(--b); outline-offset:2px; }
-  .vol-warn { font-size:.86rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid #B88428; border-radius:.36rem; padding:.45rem .75rem; margin:.65rem 0 .4rem; }
+  .vol-warn { font-size:.85rem; color:#6D4B16; background:#FBF6EA; border:1px solid #E5D4AD; border-left:3px solid #B88428; border-radius:.36rem; padding:.44rem .74rem; margin:.6rem 0 .4rem; }
   .kicker { color:var(--b); font-weight:750; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; margin:0; }
-  h1 { font-size:clamp(1.75rem,4.2vw,2.45rem); line-height:1.15; margin:.35rem 0 .55rem; color:#14171A; }
-  h2 { font-size:1.1rem; margin:0 0 .55rem; color:#181B1F; }
-  p { margin:.55rem 0; }
-  .sub { color:var(--muted); font-size:.94rem; }
-  .grid-two { display:grid; grid-template-columns:1.05fr .95fr; gap:1.05rem; margin-bottom:1.05rem; }
-  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.1rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
+  h1 { font-size:clamp(1.7rem,4.1vw,2.4rem); line-height:1.16; margin:.35rem 0 .5rem; color:#14171A; }
+  h2 { font-size:1.08rem; margin:0 0 .55rem; color:#181B1F; }
+  p { margin:.5rem 0; }
+  .sub { color:var(--muted); font-size:.93rem; }
+  .guide-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--a); border-radius:.5rem; padding:.85rem 1rem; margin:1rem 0 1.1rem; box-shadow:0 4px 14px rgba(28,30,33,.035); }
+  .guide-title { font-size:.86rem; font-weight:750; color:var(--a); letter-spacing:.03em; margin:0 0 .55rem; }
+  .guide-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; }
+  .guide-step { background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; padding:.58rem .7rem; font-size:.85rem; line-height:1.48; }
+  .guide-step-h { font-weight:720; color:#181B1F; margin:0 0 .22rem; font-size:.86rem; }
+  .guide-step-p { margin:0; color:var(--muted); }
+  .grid-two { display:grid; grid-template-columns:1fr 1fr; gap:1.05rem; margin-bottom:1.05rem; }
+  section { background:var(--panel); border:1px solid var(--line); border-top:2.5px solid #262A30; border-radius:.5rem; padding:1.08rem 1.2rem; margin:0 0 1.05rem; box-shadow:0 6px 20px rgba(28,30,33,.04); }
   .grid-two > section { margin:0; }
-  .actions { display:flex; gap:.5rem; flex-wrap:wrap; margin:.75rem 0; }
-  button { min-height:40px; border-radius:.38rem; padding:.4rem .88rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+  .actions { display:flex; gap:.48rem; flex-wrap:wrap; margin:.65rem 0; }
+  button { min-height:39px; border-radius:.38rem; padding:.38rem .82rem; border:1px solid var(--line-strong); background:var(--panel-soft); color:var(--ink); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; }
   button:hover { border-color:var(--a); color:var(--a); }
   button[aria-pressed="true"] { background:var(--a); color:#fff; border-color:var(--a); }
-  audio { width:100%; display:block; margin:.75rem 0; }
-  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.35rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.3rem; font-size:.92rem; }
-  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); }
-  .metric-row { display:grid; grid-template-columns:8.5rem 1fr 5.5rem; gap:.6rem; align-items:center; margin:.65rem 0; }
+  .slider-block { margin:.55rem 0 .65rem; padding:.55rem .75rem; background:var(--panel-soft); border:1px solid var(--line); border-radius:.4rem; }
+  .slider-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.88rem; font-weight:620; margin-bottom:.25rem; }
+  .slider-head output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--a); font-weight:750; font-size:.88rem; }
+  .slider-hint { font-size:.79rem; color:var(--muted); margin:.18rem 0 0; }
+  input[type=range] { width:100%; accent-color:var(--a); cursor:pointer; }
+  audio { width:100%; display:block; margin:.65rem 0; }
+  label.toggle { display:inline-flex; min-height:42px; align-items:center; gap:.58rem; cursor:pointer; padding:.38rem .8rem; border-radius:.38rem; background:var(--stone); border:1px solid #D5CEC0; margin-top:.3rem; font-size:.9rem; }
+  input[type=checkbox] { width:1.1rem; height:1.1rem; accent-color:var(--b); flex-shrink:0; }
+  .metric-item { margin:.62rem 0; }
+  .metric-row { display:grid; grid-template-columns:7.9rem 1fr 4.9rem; gap:.5rem; align-items:center; }
+  .metric-row > span { font-size:.88rem; }
+  .metric-gloss { font-size:.79rem; color:var(--muted); margin:.16rem 0 0; line-height:1.4; }
   .meter { height:.68rem; background:#ECE8DE; border:1px solid #D5CFC2; border-radius:999px; overflow:hidden; }
   .meter span { display:block; height:100%; border-radius:999px; background:var(--a); transition:width .2s ease; }
   .meter.warn span { background:var(--b); }
   .meter.ok span { background:var(--ok); }
-  output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.92rem; }
-  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.91rem; margin-top:.8rem; }
+  .log-ticks { display:flex; justify-content:space-between; gap:.3rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; color:#777066; margin:.18rem 0 0 8.4rem; padding-right:5.4rem; }
+  .log-ticks span { white-space:nowrap; font-size:.68rem; }
+  .ratio-strip { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.35rem .6rem; margin-top:.3rem; padding:.38rem .65rem; border-radius:.34rem; background:var(--panel-soft); border:1px solid var(--line); font-size:.81rem; }
+  .ratio-badge { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:750; color:var(--a); }
+  output { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:right; font-weight:700; font-size:.9rem; font-variant-numeric:tabular-nums; }
+  .note-box { padding:.68rem .9rem; border-radius:.38rem; background:#F4F6F4; border:1px solid #D8E0DC; border-left:3.5px solid var(--ok); font-size:.9rem; margin-top:.75rem; }
   .note-box.alert { background:#FDF5F3; border-color:#E7C8C0; border-left-color:var(--b); }
-  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin-top:.6rem; min-width:0; }
+  .viz-wrap { background:var(--panel-soft); border:1px solid var(--line); border-radius:.45rem; padding:.72rem; margin-top:.6rem; min-width:0; }
+  .viz-cap { font-size:.85rem; font-weight:650; color:#32363C; margin:0 0 .38rem; }
   .canvas-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  canvas { display:block; width:100%; height:auto; aspect-ratio:840 / 180; }
-  @media (max-width:760px) { .grid-two { grid-template-columns:1fr; } }
+  canvas { display:block; width:100%; height:auto; }
+  #melCanvas { aspect-ratio:840 / 190; }
+  #canvas { aspect-ratio:840 / 215; }
+  @media (max-width:820px) { .grid-two, .guide-grid { grid-template-columns:1fr; } }
+  @media (max-width:520px) { .log-ticks { margin-left:0; padding-right:0; } }
   @media (max-width:640px) { .canvas-scroll canvas { min-width:620px; width:100%; height:auto; } }
 </style>
 </head>
@@ -65,8 +87,26 @@
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 01</p>
     <h1 data-i18n="title">低码率量化会怎样改变声音？</h1>
-    <p class="sub" data-i18n="intro">本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，感受码率、重建信噪比与听觉金属感的权衡。</p>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，用眼睛对照梅尔谱热图、用耳朵感受码率与保真度的权衡。</p>
   </header>
+
+  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
+    <p class="guide-title" data-i18n="guideTitle">🧭 3 步引导探索（新手建议按顺序玩 2 分钟）</p>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g1h">① 点这里（触发反例）</p>
+        <p class="guide-step-p" data-i18n="g1p">勾选下方「普通话四声反例」，再点 Q=1 (75 bps) 播放——听四个声调被压平，同时看梅尔谱涂抹与红线变阶梯。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g2h">② 拖这里（改关键参数）</p>
+        <p class="guide-step-p" data-i18n="g2p">拖动「码本深度滑块」从 Q=1 → Q=8：观察对数码率条（与 256 kbps 相差 427×）及谐波条纹如何由糊变清。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h" data-i18n="g3h">③ 推广到大模型（为什么这样做）</p>
+        <p class="guide-step-p" data-i18n="g3p">原始 PCM 太长塞不进大模型，单码本又毁声调；因此 Mimi / Qwen-TTS-12Hz 用「语义 CB0 + 多层声学残差」兼顾压缩与音质（第 3 章）。</p>
+      </div>
+    </div>
+  </div>
 
   <div class="grid-two">
     <section aria-labelledby="ctrl-h">
@@ -78,30 +118,54 @@
         <button type="button" data-q="4" aria-pressed="false">Q=4 (300 bps)</button>
         <button type="button" data-q="8" aria-pressed="false">Q=8 (600 bps)</button>
       </div>
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="qRange" data-i18n="qSliderLbl">码本档位快速滑块（拖动实时刷图，松手更新音频）</label>
+          <output id="qSliderOut">PCM (256 kbps)</output>
+        </div>
+        <input id="qRange" type="range" min="0" max="4" step="1" value="4">
+        <p class="slider-hint" data-i18n="qSliderHint">左端 Q=1 最省码率（3,413× 压缩）→ 右端 PCM 原始无损；拖动不中断当前播放。</p>
+      </div>
       <div class="vol-warn" data-i18n="volWarn">🔊 音量安全提示：请先调低音量再点击播放。本实验禁止自动播放，所有模式共用统一固定导出增益（0.28），避免响度偏差干扰听辨。</div>
       <audio id="player" controls preload="metadata" aria-labelledby="ctrl-h"></audio>
       <label class="toggle">
         <input id="toneToggle" type="checkbox">
-        <span data-i18n="toneLabel">关键反例：切换为普通话四声声调轮廓（高平/上扬/降升/全降）</span>
+        <span data-i18n="toneLabel">关键反例：切换为普通话四声 /ma/ 声调轮廓（一声 55 / 二声 35 / 三声 214 / 四声 51）</span>
       </label>
     </section>
 
     <section aria-labelledby="stat-h">
-      <h2 id="stat-h" data-i18n="step2">02 / 码率、重建保真度与基频保留</h2>
-      <div class="metric-row">
-        <span data-i18n="mBitrate">离散码率</span>
-        <div class="meter"><span id="barBitrate" style="width:100%"></span></div>
-        <output id="outBitrate">256 kbps</output>
+      <h2 id="stat-h" data-i18n="step2">02 / 对数码率对比、重建保真度与基频保留</h2>
+      <div class="metric-item">
+        <div class="metric-row">
+          <span data-i18n="mBitrate">离散码率 (对数条)</span>
+          <div class="meter"><span id="barBitrate" style="width:100%"></span></div>
+          <output id="outBitrate">256 kbps</output>
+        </div>
+        <div class="log-ticks" aria-hidden="true">
+          <span>50</span><span>600</span><span>10k</span><span>256k bps</span>
+        </div>
+        <div class="ratio-strip">
+          <span data-i18n="ratioLbl">相对 256 kbps 原始 16 kHz PCM 压缩倍率：</span>
+          <span id="outRatio" class="ratio-badge">1× (原始未压缩)</span>
+        </div>
+        <p class="metric-gloss" data-i18n="gBitrate">人话：每秒要传多少比特（↓ 越低越省上下文；Q=8 的 600 bps 比原始 PCM 足足压缩了 427×，线性进度条根本画不下！）。</p>
       </div>
-      <div class="metric-row">
-        <span data-i18n="mSnr">谱重建 SNR</span>
-        <div class="meter ok"><span id="barSnr" style="width:100%"></span></div>
-        <output id="outSnr">∞ dB</output>
+      <div class="metric-item">
+        <div class="metric-row">
+          <span data-i18n="mSnr">等效梅尔重建 SNR</span>
+          <div class="meter ok"><span id="barSnr" style="width:100%"></span></div>
+          <output id="outSnr">∞ dB</output>
+        </div>
+        <p class="metric-gloss" data-i18n="gSnr">人话：重建声音与原声的清晰度差距（↑ 越高越好；>14 dB 接近自然，<10 dB 会有明显嘶哑金属颗粒感）。</p>
       </div>
-      <div class="metric-row">
-        <span data-i18n="mF0">基频轮廓保留</span>
-        <div class="meter warn"><span id="barF0" style="width:100%"></span></div>
-        <output id="outF0">100.0%</output>
+      <div class="metric-item">
+        <div class="metric-row">
+          <span data-i18n="mF0">基频轮廓保留</span>
+          <div class="meter warn"><span id="barF0" style="width:100%"></span></div>
+          <output id="outF0">100.0%</output>
+        </div>
+        <p class="metric-gloss" data-i18n="gF0">人话：音高起伏保留了多少（↑ 越高越好；F0 决定普通话四声与说话抑扬，跌破 60% 就会听起来“跑调变平”）。</p>
       </div>
       <div id="explainBox" class="note-box" aria-live="polite">
         原始 16 kHz / 16-bit PCM 码率高达 256,000 bps，每秒产生 16,000 个采样点，大模型无法直接逐采样点建模。
@@ -110,11 +174,18 @@
   </div>
 
   <section aria-labelledby="viz-h">
-    <h2 id="viz-h" data-i18n="step3">03 / 基频（F0）与第一共振峰（F1）量化轨迹对比</h2>
-    <p class="sub" data-i18n="vizDesc">虚线为原始连续轮廓，实线为 25 Hz 离散量化后的重建轨迹。观察开启普通话四声反例后，Q=1 极低码率如何把上扬与降调拉平为阶梯。</p>
+    <h2 id="viz-h" data-i18n="step3">03 / 实时梅尔频谱热图与基频 (F0) / 共振峰 (F1) 量化轨迹</h2>
+    <p class="sub" data-i18n="vizDesc">上图由当前合成波形实时做 256 点 FFT + 32 通道三角梅尔滤波算出：对比 PCM 与 Q=1，能直接看见谐波横纹被量化成粗糙块状并伴随底噪涂抹；下图对比 F0（音调高低，决定普通话四声）与 F1（口腔张合，决定发 a/i）的原始虚线与离散实线。</p>
     <div class="viz-wrap">
+      <p class="viz-cap" data-i18n="capMel">(a) 实时梅尔频谱热图（32 Mel 通道 · 固定 -84～-24 dB 色标，直接由当前 PCM 计算）</p>
       <div class="canvas-scroll">
-        <canvas id="canvas" width="840" height="180" role="img" aria-labelledby="viz-h"></canvas>
+        <canvas id="melCanvas" width="840" height="190" role="img" aria-labelledby="viz-h"></canvas>
+      </div>
+    </div>
+    <div class="viz-wrap">
+      <p class="viz-cap" data-i18n="capTraj">(b) 基频 F0（红：音调高低）与第一共振峰 F1（蓝：口腔张合）原始虚线 vs. 25 Hz 量化实线</p>
+      <div class="canvas-scroll">
+        <canvas id="canvas" width="840" height="215" role="img" aria-labelledby="viz-h"></canvas>
       </div>
     </div>
   </section>
@@ -206,6 +277,101 @@ const Lab1 = (function () {
     return { pcm, f0Ref, f0Rec, f1Ref, f1Rec, snrDb, f0Keep, bps, exportGain: EXPORT_GAIN };
   }
 
+  // Deterministic 256-pt radix-2 FFT + 32-band triangular Mel filterbank computed directly from PCM
+  const FFT_SIZE = 256;
+  const N_BINS = FFT_SIZE / 2 + 1;
+  const N_MELS = 32;
+  const HANN = new Float64Array(FFT_SIZE);
+  for (let i = 0; i < FFT_SIZE; i++) HANN[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
+
+  const hzToMel = f => 2595 * Math.log10(1 + f / 700);
+  const melToHz = m => 700 * (Math.pow(10, m / 2595) - 1);
+  const MEL_MIN_HZ = 80;
+  const MEL_MAX_HZ = 7600;
+  const MEL_WEIGHTS = (function buildMelBank() {
+    const mLo = hzToMel(MEL_MIN_HZ), mHi = hzToMel(MEL_MAX_HZ);
+    const pts = [];
+    for (let i = 0; i < N_MELS + 2; i++) {
+      const hz = melToHz(mLo + ((mHi - mLo) * i) / (N_MELS + 1));
+      pts.push(Math.floor(((FFT_SIZE + 1) * hz) / FS));
+    }
+    const bank = [];
+    for (let m = 0; m < N_MELS; m++) {
+      const fL = pts[m], fC = Math.max(fL + 1, pts[m + 1]), fR = Math.max(fC + 1, pts[m + 2]);
+      const weights = [];
+      let wSum = 0;
+      for (let k = Math.max(0, fL); k <= Math.min(N_BINS - 1, fR); k++) {
+        let w = 0;
+        if (k >= fL && k <= fC) w = (k - fL) / Math.max(1, fC - fL);
+        else if (k > fC && k <= fR) w = (fR - k) / Math.max(1, fR - fC);
+        if (w > 0) { weights.push([k, w]); wSum += w; }
+      }
+      if (wSum > 0) {
+        for (let j = 0; j < weights.length; j++) weights[j][1] /= wSum;
+      }
+      bank.push(weights);
+    }
+    return bank;
+  })();
+
+  function fft256MagSq(re, im) {
+    // Bit-reversal permutation
+    for (let i = 1, j = 0; i < FFT_SIZE; i++) {
+      let bit = FFT_SIZE >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let tr = re[i]; re[i] = re[j]; re[j] = tr;
+        let ti = im[i]; im[i] = im[j]; im[j] = ti;
+      }
+    }
+    for (let len = 2; len <= FFT_SIZE; len <<= 1) {
+      const ang = (-2 * Math.PI) / len;
+      const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+      for (let i = 0; i < FFT_SIZE; i += len) {
+        let wr = 1, wi = 0;
+        const half = len >> 1;
+        for (let j = 0; j < half; j++) {
+          const uR = re[i + j], uI = im[i + j];
+          const vR = re[i + j + half] * wr - im[i + j + half] * wi;
+          const vI = re[i + j + half] * wi + im[i + j + half] * wr;
+          re[i + j] = uR + vR; im[i + j] = uI + vI;
+          re[i + j + half] = uR - vR; im[i + j + half] = uI - vI;
+          const nWr = wr * wLenR - wi * wLenI;
+          wi = wr * wLenI + wi * wLenR;
+          wr = nWr;
+        }
+      }
+    }
+    const magSq = new Float64Array(N_BINS);
+    const invN2 = 1 / (FFT_SIZE * FFT_SIZE);
+    for (let k = 0; k < N_BINS; k++) magSq[k] = (re[k] * re[k] + im[k] * im[k]) * invN2;
+    return magSq;
+  }
+
+  function computeMelSpectrogram(pcm) {
+    const nFrames = 64;
+    const hop = Math.floor((pcm.length - FFT_SIZE) / Math.max(1, nFrames - 1));
+    const re = new Float64Array(FFT_SIZE);
+    const im = new Float64Array(FFT_SIZE);
+    const grid = new Float32Array(nFrames * N_MELS);
+    for (let t = 0; t < nFrames; t++) {
+      const start = t * hop;
+      for (let i = 0; i < FFT_SIZE; i++) {
+        re[i] = (pcm[start + i] || 0) * HANN[i];
+        im[i] = 0;
+      }
+      const pwr = fft256MagSq(re, im);
+      for (let m = 0; m < N_MELS; m++) {
+        let e = 1e-10;
+        const ws = MEL_WEIGHTS[m];
+        for (let j = 0; j < ws.length; j++) e += pwr[ws[j][0]] * ws[j][1];
+        grid[t * N_MELS + m] = 10 * Math.log10(e);
+      }
+    }
+    return { nFrames, nMels: N_MELS, grid, minHz: MEL_MIN_HZ, maxHz: MEL_MAX_HZ };
+  }
+
   function encodeWav16Bytes(samples) {
     const bytes = new Uint8Array(44 + samples.length * 2);
     const v = new DataView(bytes.buffer);
@@ -221,7 +387,7 @@ const Lab1 = (function () {
     return bytes;
   }
 
-  return { FS, DUR, N, FRAME_HZ, FRAMES, EXPORT_GAIN, targetF0, targetF1, quantizeStep, synthesize, encodeWav16Bytes };
+  return { FS, DUR, N, FRAME_HZ, FRAMES, EXPORT_GAIN, targetF0, targetF1, quantizeStep, synthesize, computeMelSpectrogram, encodeWav16Bytes };
 })();
 </script>
 <script>
@@ -235,52 +401,207 @@ const Lab1 = (function () {
     return "zh";
   }
 
+  const Q_STEPS = [1, 2, 4, 8, 0];
   let state = { q: 0, tonal: false, lang: detectInitialLang() };
   let blobUrl = null;
+  let lastAudioKey = "";
 
   const I18N = {
     zh: {
       pageTitle: "Lab 1 · Mel 谱与 RVQ 比特率失真实验室",
       navLabel: "课程导航",
+      guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backQuick: "返回 15 分钟入门前哨 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 01",
       title: "低码率量化会怎样改变声音？",
-      intro: "本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，感受码率、重建信噪比与听觉金属感的权衡。",
+      intro: "本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，用眼睛对照梅尔谱热图、用耳朵感受码率与保真度的权衡。",
+      guideTitle: "🧭 3 步引导探索（新手建议按顺序玩 2 分钟）",
+      g1h: "① 点这里（触发反例）",
+      g1p: "勾选下方「普通话四声反例」，再点 Q=1 (75 bps) 播放——听四个声调被压平，同时看梅尔谱涂抹与红线变阶梯。",
+      g2h: "② 拖这里（改关键参数）",
+      g2p: "拖动「码本深度滑块」从 Q=1 → Q=8：观察对数码率条（与 256 kbps 相差 427×）及谐波条纹如何由糊变清。",
+      g3h: "③ 推广到大模型（为什么这样做）",
+      g3p: "原始 PCM 太长塞不进大模型，单码本又毁声调；因此 Mimi / Qwen-TTS-12Hz 用「语义 CB0 + 多层声学残差」兼顾压缩与音质（第 3 章）。",
       step1: "01 / 选择量化码本深度并试听",
       btnRef: "原始参考 (PCM)",
+      qSliderLbl: "码本档位快速滑块（拖动实时刷图，松手更新音频）",
+      qSliderHint: "左端 Q=1 最省码率（3,413× 压缩）→ 右端 PCM 原始无损；拖动不中断当前播放。",
       volWarn: "🔊 音量安全提示：请先调低音量再点击播放。本实验禁止自动播放，所有模式共用统一固定导出增益（0.28），避免响度偏差干扰听辨。",
-      toneLabel: "关键反例：切换为普通话四声声调轮廓（高平/上扬/降升/全降）",
-      step2: "02 / 码率、重建保真度与基频保留",
-      mBitrate: "离散码率",
-      mSnr: "谱重建 SNR",
+      toneLabel: "关键反例：切换为普通话四声 /ma/ 声调轮廓（一声 55 / 二声 35 / 三声 214 / 四声 51）",
+      step2: "02 / 对数码率对比、重建保真度与基频保留",
+      mBitrate: "离散码率 (对数条)",
+      ratioLbl: "相对 256 kbps 原始 16 kHz PCM 压缩倍率：",
+      gBitrate: "人话：每秒要传多少比特（↓ 越低越省上下文；Q=8 的 600 bps 比原始 PCM 足足压缩了 427×，线性进度条根本画不下！）。",
+      mSnr: "等效梅尔重建 SNR",
+      gSnr: "人话：重建声音与原声的清晰度差距（↑ 越高越好；>14 dB 接近自然，<10 dB 会有明显嘶哑金属颗粒感）。",
       mF0: "基频轮廓保留",
-      step3: "03 / 基频（F0）与第一共振峰（F1）量化轨迹对比",
-      vizDesc: "虚线为原始连续轮廓，实线为 25 Hz 离散量化后的重建轨迹。观察开启普通话四声反例后，Q=1 极低码率如何把上扬与降调拉平为阶梯。"
+      gF0: "人话：音高起伏保留了多少（↑ 越高越好；F0 决定普通话四声与说话抑扬，跌破 60% 就会听起来“跑调变平”）。",
+      step3: "03 / 实时梅尔频谱热图与基频 (F0) / 共振峰 (F1) 量化轨迹",
+      vizDesc: "上图由当前合成波形实时做 256 点 FFT + 32 通道三角梅尔滤波算出：对比 PCM 与 Q=1，能直接看见谐波横纹被量化成粗糙块状并伴随底噪涂抹；下图对比 F0（音调高低，决定普通话四声）与 F1（口腔张合，决定发 a/i）的原始虚线与离散实线。",
+      capMel: "(a) 实时梅尔频谱热图（32 Mel 通道 · 固定 -84～-24 dB 色标，直接由当前 PCM 计算）",
+      capTraj: "(b) 基频 F0（红：音调高低）与第一共振峰 F1（蓝：口腔张合）原始虚线 vs. 25 Hz 量化实线"
     },
     en: {
       pageTitle: "Lab 1 · Mel Spectrogram & RVQ Bitrate-Distortion Lab",
       navLabel: "Course navigation",
+      guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backQuick: "15-Min Quickstart →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 01",
       title: "How Does Low-Bitrate Quantization Change Speech?",
-      intro: "Synthesizes a deterministic 16 kHz formant utterance directly in your browser (offline, zero GPU) and reconstructs it across RVQ depths Q=1..8. Listen to the clean PCM reference first, then step through Q=1..8 to hear bitrate vs. fidelity.",
+      intro: "Synthesizes a deterministic 16 kHz formant utterance directly in your browser (offline, zero GPU) and reconstructs it across RVQ depths Q=1..8. Listen to the clean PCM reference first, then step through Q=1..8 while comparing the live Mel spectrogram and pitch contours.",
+      guideTitle: "🧭 3-Step Guided Discovery (2-Minute Walkthrough)",
+      g1h: "① Click Here (Trigger Counterexample)",
+      g1p: "Check Mandarin 4-Tone below, then click Q=1 (75 bps) and press Play—hear rising/falling tones flatten while the Mel heatmap smears.",
+      g2h: "② Drag Here (Key Parameter)",
+      g2p: "Drag the RVQ depth slider from Q=1 to Q=8: watch the log-scale bitrate bar (427x below 256 kbps PCM) and see harmonic bands sharpen.",
+      g3h: "③ Scale to Real Models (Why Systems Do This)",
+      g3p: "Raw PCM is too long for LLMs while 1 codebook destroys lexical tone—so Mimi & Qwen-TTS-12Hz stack semantic CB0 + residual acoustic codebooks (Ch 3).",
       step1: "01 / Choose RVQ Depth and Listen",
       btnRef: "Clean Reference (PCM)",
+      qSliderLbl: "Quick RVQ Depth Slider (live plots while dragging; audio updates on release)",
+      qSliderHint: "Left Q=1 (3,413x compressed) to Right lossless PCM; dragging never kills active playback.",
       volWarn: "🔊 Volume Safety Notice: Lower your volume before playing. Autoplay is disabled and all modes share a fixed export gain (0.28) to prevent loudness bias.",
-      toneLabel: "Key Counterexample: Mandarin 4-Tone Pitch Contour (Level / Rising / Dipping / Falling)",
-      step2: "02 / Bitrate, Reconstruction SNR & Pitch Preservation",
-      mBitrate: "Discrete Bitrate",
-      mSnr: "Spectral SNR",
-      mF0: "F0 Contour Preserved",
-      step3: "03 / Original vs. Quantized Pitch (F0) & First Formant (F1)",
-      vizDesc: "Dashed lines show the continuous trajectory; solid lines show 25 Hz discrete reconstruction. Toggle the Mandarin 4-tone preset at Q=1 to hear low-bitrate semantic quantization flatten lexical tone."
+      toneLabel: "Key Counterexample: Mandarin 4-Tone /ma/ Contour (1st 55 / 2nd 35 / 3rd 214 / 4th 51)",
+      step2: "02 / Log-Scale Bitrate, Reconstruction SNR & Pitch Preservation",
+      mBitrate: "Bitrate (Log Scale)",
+      ratioLbl: "Compression vs. 256 kbps raw 16 kHz PCM:",
+      gBitrate: "Plain meaning: bits/sec sent to the LLM (lower = shorter context; 600 bps at Q=8 is 427x smaller than raw 256 kbps PCM).",
+      mSnr: "Equiv. Mel SNR",
+      gSnr: "Plain meaning: clarity vs. clean speech (higher = cleaner; >14 dB sounds natural, <10 dB adds harsh metallic grain).",
+      mF0: "F0 Pitch Kept",
+      gF0: "Plain meaning: how accurately pitch melody survives (higher = truer tones; below 60% flattens Mandarin 4 tones).",
+      step3: "03 / Live Mel-Spectrogram Heatmap & Pitch (F0) / Formant (F1) Contours",
+      vizDesc: "Top: real 256-pt FFT + 32-band Mel spectrogram computed deterministically from the synthesized PCM—compare clean PCM harmonics against Q=1 staircase smearing and noise floor. Bottom: F0 (pitch height, lexical tone) and F1 (jaw openness, vowel identity).",
+      capMel: "(a) Live Mel-Spectrogram Heatmap (32 Mel bands, fixed -84 to -24 dB color scale from synthesized PCM)",
+      capTraj: "(b) Pitch F0 (red: tone height) & First Formant F1 (blue: vowel openness) — dashed ref vs. 25 Hz quantized solid"
     }
   };
 
   function encodeWav16(samples) {
     return new Blob([Lab1.encodeWav16Bytes(samples)], { type: "audio/wav" });
+  }
+
+  function melColor(norm) {
+    // Perceptually legible warm-paper-friendly indigo -> teal -> amber -> brick-red heatmap
+    const v = Math.max(0, Math.min(1, norm));
+    const stops = [
+      [0.00, 24, 30, 56],
+      [0.28, 31, 90, 146],
+      [0.54, 35, 134, 118],
+      [0.78, 224, 162, 54],
+      [1.00, 247, 232, 178]
+    ];
+    let lo = stops[0], hi = stops[stops.length - 1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (v >= stops[i][0] && v <= stops[i + 1][0]) { lo = stops[i]; hi = stops[i + 1]; break; }
+    }
+    const t = (v - lo[0]) / Math.max(1e-6, hi[0] - lo[0]);
+    const r = Math.round(lo[1] + (hi[1] - lo[1]) * t);
+    const g = Math.round(lo[2] + (hi[2] - lo[2]) * t);
+    const b = Math.round(lo[3] + (hi[3] - lo[3]) * t);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function drawMel(data) {
+    const canvas = document.getElementById("melCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FAF8F3";
+    ctx.fillRect(0, 0, W, H);
+
+    const zh = state.lang === "zh";
+    const mel = Lab1.computeMelSpectrogram(data.pcm);
+    const padL = 56, padR = 72, padT = 24, padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const cw = plotW / mel.nFrames;
+    const ch = plotH / mel.nMels;
+    const dbMin = -84, dbMax = -24;
+
+    for (let t = 0; t < mel.nFrames; t++) {
+      const x = padL + t * cw;
+      for (let m = 0; m < mel.nMels; m++) {
+        const db = mel.grid[t * mel.nMels + m];
+        const norm = (db - dbMin) / (dbMax - dbMin);
+        const y = padT + (mel.nMels - 1 - m) * ch;
+        ctx.fillStyle = melColor(norm);
+        ctx.fillRect(x, y, cw + 0.6, ch + 0.6);
+      }
+    }
+
+    // Plot border
+    ctx.strokeStyle = "#262A30"; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // Mandarin 4-tone segment boundaries & labels on Mel heatmap
+    if (state.tonal) {
+      const segLabels = zh
+        ? ["一声 /ma/ 55", "二声 /ma/ 35", "三声 /ma/ 214", "四声 /ma/ 51"]
+        : ["1st /ma/ 55", "2nd /ma/ 35", "3rd /ma/ 214", "4th /ma/ 51"];
+      ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      for (let s = 1; s < 4; s++) {
+        const sx = padL + (plotW * s) / 4;
+        ctx.beginPath(); ctx.moveTo(sx, padT); ctx.lineTo(sx, padT + plotH); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.font = "11px monospace";
+      for (let s = 0; s < 4; s++) {
+        const sx = padL + (plotW * (s + 0.5)) / 4;
+        const tw = ctx.measureText(segLabels[s]).width;
+        ctx.fillStyle = "rgba(24, 30, 56, 0.78)";
+        ctx.fillRect(sx - tw / 2 - 5, padT + 4, tw + 10, 16);
+        ctx.fillStyle = "#FBF8F0";
+        ctx.fillText(segLabels[s], sx - tw / 2, padT + 15);
+      }
+    }
+
+    // Top-left header tag
+    ctx.fillStyle = "#181B1F"; ctx.font = "11px sans-serif";
+    const modeTag = state.q === 0
+      ? (zh ? "原始 PCM 谐波清晰锐利" : "Clean PCM: crisp harmonics")
+      : (state.q <= 2
+        ? (zh ? `Q=${state.q} (${data.bps} bps): 阶梯模糊 + 高频底噪涂抹` : `Q=${state.q} (${data.bps} bps): coarse smearing + noise floor`)
+        : (zh ? `Q=${state.q} (${data.bps} bps): 残差逐层补回清晰谐波` : `Q=${state.q} (${data.bps} bps): residual layers restore harmonics`));
+    ctx.fillText(modeTag, padL, 16);
+
+    // Y-axis Mel frequency ticks
+    const yTicks = [
+      { frac: 0.0, lbl: "0.1k" },
+      { frac: 0.35, lbl: "0.8k" },
+      { frac: 0.68, lbl: "2.6k" },
+      { frac: 1.0, lbl: "7.6k" }
+    ];
+    ctx.fillStyle = "#5A554D"; ctx.font = "10px monospace";
+    yTicks.forEach(tk => {
+      const yy = padT + plotH * (1 - tk.frac);
+      ctx.fillText(tk.lbl, 12, yy + 3);
+    });
+    ctx.fillText("Hz", 20, 15);
+
+    // X-axis timestamps
+    for (let s = 0; s <= 4; s++) {
+      const xx = padL + (plotW * s) / 4;
+      const tLbl = `${(s * 0.5).toFixed(1)}s`;
+      ctx.fillText(tLbl, xx - 12, H - 8);
+    }
+
+    // Colorbar on right
+    const cbX = W - padR + 14, cbW = 12;
+    const steps = 28;
+    for (let i = 0; i < steps; i++) {
+      const frac = i / (steps - 1);
+      ctx.fillStyle = melColor(frac);
+      ctx.fillRect(cbX, padT + plotH * (1 - (i + 1) / steps), cbW, plotH / steps + 0.8);
+    }
+    ctx.strokeStyle = "#8B8478"; ctx.lineWidth = 0.8;
+    ctx.strokeRect(cbX, padT, cbW, plotH);
+    ctx.fillStyle = "#5A554D"; ctx.font = "9.5px monospace";
+    ctx.fillText("-24dB", cbX + cbW + 4, padT + 9);
+    ctx.fillText("-54", cbX + cbW + 4, padT + plotH / 2 + 3);
+    ctx.fillText("-84", cbX + cbW + 4, padT + plotH);
   }
 
   function drawViz(data) {
@@ -292,12 +613,40 @@ const Lab1 = (function () {
     ctx.fillRect(0, 0, W, H);
 
     const zh = state.lang === "zh";
+    const padL = 56, padR = 56, padT = state.tonal ? 52 : 36, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
 
-    // Grid
+    // Alternating Mandarin 4-tone segment bands (labels drawn in clear header band after curves)
+    const toneTags = zh
+      ? ["一声 mā (55 高平)", "二声 má (35 上扬)", "三声 mǎ (214 降升)", "四声 mà (51 全降)"]
+      : ["1st /ma/ (55 High)", "2nd /ma/ (35 Rising)", "3rd /ma/ (214 Dip)", "4th /ma/ (51 Fall)"];
+    if (state.tonal) {
+      for (let s = 0; s < 4; s++) {
+        const sx0 = padL + (plotW * s) / 4;
+        const sw = plotW / 4;
+        ctx.fillStyle = s % 2 === 0 ? "rgba(31, 90, 146, 0.045)" : "rgba(184, 74, 46, 0.045)";
+        ctx.fillRect(sx0, padT, sw, plotH);
+        if (s > 0) {
+          ctx.strokeStyle = "#D2CBBF"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(sx0, padT); ctx.lineTo(sx0, padT + plotH); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+    }
+
+    // Horizontal Grid + Left (F0 Hz) & Right (F1 Hz) Y-Axis Ticks
     ctx.strokeStyle = "#E0DAD0"; ctx.lineWidth = 1;
-    for (let g = 1; g < 4; g++) {
-      const y = (H * g) / 4;
-      ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 16, y); ctx.stroke();
+    for (let g = 0; g <= 3; g++) {
+      const frac = g / 3;
+      const y = padT + plotH * (1 - frac);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      const f0Tick = Math.round(95 + frac * (290 - 95));
+      const f1Tick = Math.round(220 + frac * (820 - 220));
+      ctx.fillStyle = "#B84A2E"; ctx.font = "10px monospace";
+      ctx.fillText(`${f0Tick}Hz`, 8, y + 3);
+      ctx.fillStyle = "#1F5A92";
+      ctx.fillText(`${f1Tick}Hz`, W - padR + 6, y + 3);
     }
 
     const plotLine = (arr, lo, hi, color, dashed) => {
@@ -305,8 +654,8 @@ const Lab1 = (function () {
       ctx.setLineDash(dashed ? [6, 4] : []);
       ctx.beginPath();
       for (let i = 0; i < arr.length; i++) {
-        const x = 44 + (i / (arr.length - 1)) * (W - 64);
-        const y = H - 22 - ((arr[i] - lo) / (hi - lo)) * (H - 44);
+        const x = padL + (i / (arr.length - 1)) * plotW;
+        const y = padT + plotH - ((arr[i] - lo) / (hi - lo)) * plotH;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke(); ctx.setLineDash([]);
@@ -316,10 +665,45 @@ const Lab1 = (function () {
     plotLine(data.f0Ref, 95, 290, "#DFAA9C", true);
     plotLine(data.f0Rec, 95, 290, "#B84A2E", false);
 
-    ctx.fillStyle = "#1F5A92"; ctx.font = "12px sans-serif";
-    ctx.fillText(zh ? "F1 共振峰 (蓝)" : "F1 Formant (Blue)", 52, 18);
+    // Draw 4-tone labels in clear header band above curves with opaque #FAF8F3 pill backdrops
+    if (state.tonal) {
+      ctx.font = "10.5px sans-serif";
+      for (let s = 0; s < 4; s++) {
+        const sx0 = padL + (plotW * s) / 4;
+        const sw = plotW / 4;
+        const tw = ctx.measureText(toneTags[s]).width;
+        const pillW = Math.min(sw - 10, tw + 14);
+        const pillX = sx0 + (sw - pillW) / 2;
+        const pillY = 25;
+        const pillH = 18;
+        ctx.fillStyle = "#FAF8F3";
+        ctx.fillRect(pillX, pillY, pillW, pillH);
+        ctx.strokeStyle = "#D5CEC0";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pillX, pillY, pillW, pillH);
+        ctx.fillStyle = "#6B4F3B";
+        ctx.fillText(toneTags[s], sx0 + (sw - Math.min(tw, pillW - 8)) / 2, pillY + 12.5, pillW - 8);
+      }
+    }
+
+    // X-axis timestamps
+    ctx.fillStyle = "#5A554D"; ctx.font = "10.5px monospace";
+    for (let s = 0; s <= 4; s++) {
+      const xx = padL + (plotW * s) / 4;
+      ctx.fillText(`${(s * 0.5).toFixed(1)}s`, xx - 12, H - 8);
+    }
+
+    // Clear top legend band (above plot/pills, never collides with curves)
+    const legY = state.tonal ? 15 : 18;
+    ctx.fillStyle = "#1F5A92"; ctx.font = "11.5px sans-serif";
+    ctx.fillText(zh ? "F1 共振峰/右轴 (蓝)" : "F1 Formant / Right (Blue)", padL, legY);
     ctx.fillStyle = "#B84A2E";
-    ctx.fillText(zh ? "F0 基频音高 (红)" : "F0 Pitch Contour (Red)", 180, 18);
+    ctx.fillText(zh ? "F0 基频音高/左轴 (红)" : "F0 Pitch / Left (Red)", padL + 175, legY);
+    ctx.fillStyle = "#5A554D"; ctx.font = "11px sans-serif";
+    const refNote = state.q === 0
+      ? (zh ? "虚线=原始 · PCM 无损时实线与虚线重合" : "Dashed=Ref · PCM overlaps exactly")
+      : (zh ? "虚线=原始连续 · 实线=25 Hz 量化重建" : "Dashed=Continuous Ref · Solid=25 Hz Quantized");
+    ctx.fillText(refNote, padL + 365, legY);
   }
 
   function applyLang() {
@@ -329,6 +713,8 @@ const Lab1 = (function () {
     document.title = dict.pageTitle;
     const nav = document.getElementById("topNav");
     if (nav) nav.setAttribute("aria-label", dict.navLabel);
+    const guide = document.getElementById("guideCard");
+    if (guide) guide.setAttribute("aria-label", dict.guideAria);
     const langBtn = document.getElementById("langBtn");
     langBtn.lang = isEn ? "zh-CN" : "en";
     langBtn.textContent = isEn ? "简体中文" : "English";
@@ -342,51 +728,99 @@ const Lab1 = (function () {
     });
   }
 
-  function update() {
+  function syncControls() {
+    document.querySelectorAll("button[data-q]").forEach(b => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.q) === state.q));
+    });
+    const idx = Q_STEPS.indexOf(state.q);
+    const slider = document.getElementById("qRange");
+    if (slider && idx >= 0) slider.value = String(idx);
+    const zh = state.lang === "zh";
+    const out = document.getElementById("qSliderOut");
+    if (out) {
+      out.textContent = state.q === 0
+        ? (zh ? "PCM (256 kbps 无损)" : "PCM (256 kbps lossless)")
+        : `Q=${state.q} (${state.q * 75} bps)`;
+    }
+  }
+
+  function update(opts) {
+    const rebuildAudio = !opts || opts.rebuildAudio !== false;
     const data = Lab1.synthesize(state.q, state.tonal);
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(encodeWav16(data.pcm));
-    const player = document.getElementById("player");
-    player.pause();
-    player.src = blobUrl;
+    const audioKey = `${state.q}:${state.tonal}`;
+    if (rebuildAudio && audioKey !== lastAudioKey) {
+      lastAudioKey = audioKey;
+      try {
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = URL.createObjectURL(encodeWav16(data.pcm));
+        const player = document.getElementById("player");
+        player.pause();
+        player.src = blobUrl;
+      } catch (_) {}
+    }
+
+    syncControls();
 
     const bps = data.bps;
+    const zh = state.lang === "zh";
+    // True log10 bitrate bar spanning 50 bps .. 256,000 bps (shows 427x gap truthfully!)
+    const logLo = Math.log10(50);
+    const logHi = Math.log10(256000);
+    const logPct = Math.max(4, Math.min(100, ((Math.log10(bps) - logLo) / (logHi - logLo)) * 100));
+    const ratio = 256000 / bps;
+
     document.getElementById("outBitrate").textContent = state.q === 0 ? "256 kbps" : `${bps} bps`;
-    document.getElementById("barBitrate").style.width = state.q === 0 ? "100%" : `${Math.min(100, (bps / 600) * 100)}%`;
+    document.getElementById("barBitrate").style.width = `${logPct.toFixed(1)}%`;
+    document.getElementById("outRatio").textContent = state.q === 0
+      ? (zh ? "1× (原始未压缩)" : "1x (raw uncompressed)")
+      : (zh ? `${Math.round(ratio).toLocaleString()}× 压缩 (${bps} bps vs 256 kbps)` : `${Math.round(ratio).toLocaleString()}x compressed (${bps} bps vs 256 kbps)`);
+
     document.getElementById("outSnr").textContent = state.q === 0 ? "∞ dB" : `${data.snrDb.toFixed(1)} dB`;
     document.getElementById("barSnr").style.width = state.q === 0 ? "100%" : `${Math.min(100, (data.snrDb / 18) * 100)}%`;
     document.getElementById("outF0").textContent = `${data.f0Keep.toFixed(1)}%`;
     document.getElementById("barF0").style.width = `${data.f0Keep}%`;
 
     const box = document.getElementById("explainBox");
-    const zh = state.lang === "zh";
     if (state.tonal && state.q === 1) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? "关键反例触发：在 Q=1（75 bps）极低码率下，普通话上扬（二声）与降调（四声）的连续基频被压缩成 2 档粗糙阶梯，听感上声调严重失真——这解释了为何声调语言对低码率语义 Tokenizer 格外敏感（详见第 3 章与第 18 章）。"
-        : "Counterexample triggered: At Q=1 (75 bps), Mandarin rising (Tone 2) and falling (Tone 4) pitch contours collapse into a 2-level staircase, destroying lexical tone (see Ch 3 & Ch 18).";
+        ? "关键反例触发：在 Q=1（75 bps，3,413× 压缩）极低码率下，普通话上扬（二声 35）与全降（四声 51）的连续基频被压缩成 2 档粗糙阶梯，梅尔谱谐波显著涂抹——这解释了为何声调语言对低码率语义 Tokenizer 格外敏感（详见第 3 章与第 18 章）。"
+        : "Counterexample triggered: At Q=1 (75 bps, 3,413x compression), Mandarin rising (Tone 2: 35) and falling (Tone 4: 51) pitch contours collapse into a 2-level staircase while Mel harmonics smear—explaining why tonal languages stress low-bitrate tokenizers (see Ch 3 & Ch 18).";
     } else if (state.q === 0) {
       box.className = "note-box";
       box.textContent = zh
-        ? "原始 16 kHz / 16-bit PCM 码率高达 256,000 bps，波形零失真但序列过长，无法直接输入常规语言模型。"
-        : "Clean 16 kHz / 16-bit PCM runs at 256,000 bps—zero quantization loss, but far too dense for direct LLM sequence modeling.";
+        ? "原始 16 kHz / 16-bit PCM 码率高达 256,000 bps（每秒 16,000 个采样点），梅尔谱谐波清晰零失真，但序列过长，无法直接输入常规语言模型。"
+        : "Clean 16 kHz / 16-bit PCM runs at 256,000 bps (16,000 samples/sec)—crisp Mel harmonics with zero loss, but far too dense for direct LLM sequence modeling.";
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `当前使用 Q=${state.q} 级残差量化（${bps} bps，压缩率约 ${Math.round(256000 / bps)}×），梅尔谱重建信噪比约 ${data.snrDb.toFixed(1)} dB，基频轮廓保留 ${data.f0Keep.toFixed(1)}%。`
-        : `Running Q=${state.q} RVQ (${bps} bps, ~${Math.round(256000 / bps)}x compression): spectral SNR ~${data.snrDb.toFixed(1)} dB, F0 contour retention ${data.f0Keep.toFixed(1)}%.`;
+        ? `当前使用 Q=${state.q} 级残差量化（${bps} bps，较 256 kbps 压缩约 ${Math.round(ratio).toLocaleString()}×），等效梅尔重建信噪比约 ${data.snrDb.toFixed(1)} dB，基频轮廓保留 ${data.f0Keep.toFixed(1)}%。`
+        : `Running Q=${state.q} RVQ (${bps} bps, ~${Math.round(ratio).toLocaleString()}x below 256 kbps PCM): equiv. Mel SNR ~${data.snrDb.toFixed(1)} dB, F0 contour retention ${data.f0Keep.toFixed(1)}%.`;
     }
+    drawMel(data);
     drawViz(data);
   }
 
   document.querySelectorAll("button[data-q]").forEach(btn => {
     btn.addEventListener("click", () => {
       state.q = Number(btn.dataset.q);
-      document.querySelectorAll("button[data-q]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      update();
+      update({ rebuildAudio: true });
     });
   });
-  document.getElementById("toneToggle").addEventListener("change", e => { state.tonal = e.target.checked; update(); });
+  document.getElementById("qRange").addEventListener("input", e => {
+    const idx = Math.max(0, Math.min(Q_STEPS.length - 1, Number(e.target.value)));
+    state.q = Q_STEPS[idx];
+    update({ rebuildAudio: false });
+  });
+  document.getElementById("qRange").addEventListener("change", e => {
+    const idx = Math.max(0, Math.min(Q_STEPS.length - 1, Number(e.target.value)));
+    state.q = Q_STEPS[idx];
+    update({ rebuildAudio: true });
+  });
+  document.getElementById("toneToggle").addEventListener("change", e => {
+    state.tonal = e.target.checked;
+    update({ rebuildAudio: true });
+  });
   document.getElementById("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
     try {
@@ -395,10 +829,10 @@ const Lab1 = (function () {
       window.history.replaceState(window.history.state, "", url);
     } catch (_) {}
     applyLang();
-    update();
+    update({ rebuildAudio: false });
   });
   applyLang();
-  update();
+  update({ rebuildAudio: true });
 })();
 </script>
 </body>

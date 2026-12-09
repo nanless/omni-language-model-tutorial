@@ -56,6 +56,8 @@ def portable(template: str, css: str, script: str) -> str:
         path = match.group(1)
         if path == "#main-content":
             path = PAGES + "site/index.html"
+        elif path == "#audio-assets":
+            path = PAGES + "site/index.html#audio-assets"
         elif path.startswith("#"):
             pass
         elif path.startswith("../site_en/"):

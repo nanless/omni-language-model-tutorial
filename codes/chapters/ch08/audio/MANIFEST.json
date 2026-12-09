@@ -12,7 +12,7 @@
   ],
   "shared_group_gains": {
     "sam_audio_dual_stem": 0.78791,
-    "av_foley_sync": 0.667996
+    "av_foley_sync": 0.530679
   },
   "files": [
     {
@@ -88,14 +88,21 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.667996,
-      "rms_dbfs": -27.221,
-      "peak_dbfs": -1.11,
+      "export_gain": 0.530679,
+      "rms_dbfs": -28.475,
+      "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "c8df17749af2d29a211e428577692df03ef53018dad10448ea2c9e03646cd1a5",
-      "description": "Foley impacts aligned at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)",
-      "estimated_desync_ms": 0.01,
-      "peak_corr": 0.6961,
+      "sha256": "06b99b52038c859d5deecfa12bfded2c8f797e40f2240e8b965ac57b922606be",
+      "description": "2.6 kHz visual-beat reference clicks + wooden Foley knocks locked at [0.40, 1.00, 1.60, 2.20] s (0 ms lag)",
+      "visual_click_times_s": [
+        0.4,
+        1.0,
+        1.6,
+        2.2
+      ],
+      "visual_click_freq_hz": 2600.0,
+      "estimated_desync_ms": 0.02,
+      "peak_corr": 0.6954,
       "within_foley_target": true
     },
     {
@@ -106,14 +113,27 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.667996,
-      "rms_dbfs": -26.951,
-      "peak_dbfs": -1.754,
+      "export_gain": 0.530679,
+      "rms_dbfs": -28.362,
+      "peak_dbfs": -3.753,
       "bytes": 81964,
-      "sha256": "0ec298ea6d05724bd75a25c2204918b70b1f8ac066c1a2ea0395e56f36f4e855",
-      "description": "Same Foley impacts delayed by +120 ms relative to visual cue",
-      "estimated_desync_ms": 119.98,
-      "peak_corr": 0.6869,
+      "sha256": "36ceb2ca5d24064c945748a0d7057d2f48500af0de464c4b2963f8daafda357f",
+      "description": "Same 2.6 kHz visual-beat reference clicks at [0.40, 1.00, 1.60, 2.20] s with Foley knocks delayed +120 ms (audible double-tap)",
+      "visual_click_times_s": [
+        0.4,
+        1.0,
+        1.6,
+        2.2
+      ],
+      "visual_click_freq_hz": 2600.0,
+      "foley_impact_times_s": [
+        0.52,
+        1.12,
+        1.72,
+        2.32
+      ],
+      "estimated_desync_ms": 120.05,
+      "peak_corr": 0.672,
       "within_foley_target": false
     }
   ]

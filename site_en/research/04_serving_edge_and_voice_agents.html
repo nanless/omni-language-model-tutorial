@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc4c5a1d3b5d">
+<meta name="tutorial-source-digest" content="d6cdeecb8595">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 
 
@@ -245,6 +379,7 @@ window.MathJax = {
     pageReady: function () {
       return MathJax.startup.defaultPageReady().then(function () {
         if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
       });
     }
   }
@@ -329,7 +464,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html" class="active">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 331 Zero-GPU Exercises, 102 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
@@ -356,16 +491,47 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 04: Streaming Serving, Edge Engines &amp; Voice Agent Source Analysis (HB-04)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to Chapters 9, 10, and 12, providing line-by-line source analyses of three systems (<code>MiniCPM-o 4.5</code>, <code>llama.cpp-omni</code>, <code>Gander</code>), 2026 neural full-duplex and speculative listening recipes, cloud engines (<code>vLLM</code>, <code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>VoxServe</code>, <code>TRT-LLM + Triton</code>), flow distillation and quantization CLI, edge runtimes (<code>whisper.cpp</code>, <code>llama.cpp</code> <code>libmtmd</code>, <code>faster-whisper</code>, <code>mlx-audio</code>, <code>LiteRT</code>, <code>sherpa-onnx</code>, <code>ExecuTorch</code>, <code>MNN</code>, <code>Transformers.js</code>), WebRTC Voice Agents (<code>LiveKit</code>, <code>Pipecat</code>, <code>Kyutai Unmute</code>), <strong>Voice MCP</strong>, <strong>Voice/Audio RAG</strong>, and client/QA harnesses.</p>
-<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repositories and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For a full sub-400 ms WebRTC + MCP production build, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 1</a>.</p>
+<p><strong>Handbook Scope</strong>: Companion to Chapters 9, 10, and 12, organized in four progressive steps—<strong>20-line Hello-World &amp; flag red lines → core upstream source anatomies (<code>MiniCPM-o 4.5</code>, <code>llama.cpp-omni</code>, <code>Gander</code>) → cloud serving &amp; heterogeneous quantization recipes → postponed edge-runtime catalog &amp; Voice Agent blueprints</strong>—guiding you from a local streaming endpoint to a sub-400 ms WebRTC + MCP voice agent.</p>
+<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repositories and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end sub-400 ms WebRTC + MCP production build, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 1</a>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. Environment Isolation &amp; Inference Stack Map (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>The root <code>.venv</code> locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat/MCP voice-agent runtimes into dedicated environments:</p>
+<h2 id="sec-1">1. 20-Line Runnable Hello-World, Environment Isolation &amp; Flag Red Lines</h2>
+<p>Before diving into tens of thousands of lines of full-duplex C++ and Python source code, launch a local OpenAI-compatible audio serving endpoint and measure end-to-end latency with a 20-line client script.</p>
+<h3 id="sec-1-1">1.1 20-Line Minimal Runnable Hello-World <code>[Tier 1 Single GPU]</code></h3>
+<p>Start an OpenAI-compatible audio server in Terminal 1. On a single GPU use <code>vllm serve</code>; on a <code>[Tier 0 CPU / Apple Silicon]</code> laptop, substitute <code>mlx_audio.server --port 8090</code> or <code>whisper.cpp</code> from §6:</p>
+<pre><code class="language-bash"># Terminal 1 (Tier 1 Single GPU): serve FP8 real-time ASR (&lt; 10 GiB VRAM)
+CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
+  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
+</code></pre>
+<p>In Terminal 2, run the 20-line client <code>hello_audio_serving.py</code> below to stream the bundled repo clip <a href="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav"><code>codes/chapters/ch00/audio/ch00_pcm_16bit.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="codes/chapters/ch00/audio/ch00_pcm_16bit.wav" src="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">Use the WAV link above to download.</audio> to the local server and time the response:</p>
+<pre><code class="language-python">import pathlib, time
+import requests
+
+AUDIO_PATH = pathlib.Path(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;)
+URL = &quot;http://127.0.0.1:8090/v1/audio/transcriptions&quot;
+
+t0 = time.perf_counter()
+with AUDIO_PATH.open(&quot;rb&quot;) as f:
+    resp = requests.post(
+        URL,
+        files={&quot;file&quot;: (AUDIO_PATH.name, f, &quot;audio/wav&quot;)},
+        data={&quot;model&quot;: &quot;mistralai/Voxtral-Mini-4B-Realtime-2602&quot;, &quot;response_format&quot;: &quot;json&quot;},
+        timeout=30,
+    )
+resp.raise_for_status()
+elapsed_ms = (time.perf_counter() - t0) * 1000.0
+payload = resp.json()
+print(f&quot;[Serving Hello-World] HTTP={resp.status_code} | E2E={elapsed_ms:.1f} ms | text={payload.get('text', '')!r}&quot;)
+</code></pre>
+<p>Expected terminal output (after warmup, a 2.0 s clip on localhost typically completes in 80–250 ms):</p>
+<pre><code class="language-text">[Serving Hello-World] HTTP=200 | E2E=142.6 ms | text='...'
+</code></pre>
+<h3 id="sec-1-2">1.2 Environment Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>The repository root <code>.venv</code> locks only six zero-GPU packages. Separate cloud PyTorch/CUDA serving, C++ edge builds, Apple Silicon MLX, and LiveKit/Pipecat/MCP voice-agent runtimes into dedicated environments:</p>
 <pre><code class="language-bash"># Env A: Cloud multi-stage omni serving (vLLM / vLLM-Omni / SGLang-Omni)
 uv venv ~/venvs/omni-serving-cuda --python 3.11
 source ~/venvs/omni-serving-cuda/bin/activate
-uv pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot; &quot;optimum-quanto&quot;
+uv pip install &quot;vllm&quot; &quot;vllm-omni&quot; &quot;soundfile&quot; &quot;optimum-quanto&quot; &quot;requests&quot;
 
 # Env B: Real-time WebRTC Voice Agent + MCP (LiveKit / Pipecat + Smart-Turn v3 + MCP SDK)
 uv venv ~/venvs/omni-voice-agent --python 3.11
@@ -374,13 +540,60 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
                &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]&quot; \
                &quot;mcp&quot; &quot;pytest&quot; &quot;pytest-asyncio&quot; &quot;python-dotenv&quot;
 </code></pre>
-<p>Omni serving and voice agents span single laptops up to multi-node H100 clusters. The next three sections dissect three local open-source flagship codebases line by line, followed by high-concurrency cloud engines, mobile/desktop runtimes, and production Voice Agent blueprints.</p>
+<h3 id="sec-1-3">1.3 Critical Flag Red-Line Table: Why Set It &amp; Failure Modes</h3>
+<p>These seven flags account for the most common production outages across serving, edge full-duplex engines, and live voice agents:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Flag / Contract / Why Set It)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Flag / Contract</th>
+<th scope="col" style="text-align: left;">Why Set It</th>
+<th scope="col" style="text-align: left;">What Breaks When Misconfigured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>--max-model-len</code> (<code>vLLM</code> / <code>vLLM-Omni</code>)</strong></td>
+<td style="text-align: left;">Bounds per-session AV context window and upfront KV-cache VRAM reservation</td>
+<td style="text-align: left;">Too small truncates dialogue history; leaving huge defaults (32k/128k) reserves all VRAM at startup and OOMs single GPUs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>exclude=["layers.10*", "layers.11*", "output_proj"]</code></strong></td>
+<td style="text-align: left;">Enforces the <code>T-Mimi</code> heterogeneous quantization rule keeping final two vocoder layers and waveform head in FP32</td>
+<td style="text-align: left;">Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 12 failure WAVs)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>llama_memory_seq_add(..., -n_discard)</code></strong></td>
+<td style="text-align: left;">Shifts surviving suffix RoPE positions left after <code>llama.cpp-omni</code> evicts stale KV history</td>
+<td style="text-align: left;">Omitting this call leaves a position gap in KV space; after ~40 s of dialogue, broken relative offsets produce garbled output</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>VADParams(stop_secs=0.2)</code> + <code>Smart-Turn v3</code></strong></td>
+<td style="text-align: left;">Lets Pipecat's Silero VAD cut short pause candidates fast, delegating true turn-end to the semantic analyzer</td>
+<td style="text-align: left;">Keeping a legacy 0.8 s VAD tail adds 600 ms of dead air before semantic turn detection even runs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>listen_prob_scale</code> / <code>force_listen_count</code></strong></td>
+<td style="text-align: left;">Tunes how conservatively <code>MiniCPM-o 4.5</code> samples <code>&lt;\|listen\|&gt;</code> vs <code>&lt;\|speak\|&gt;</code> on step 1 of each 1 s slice</td>
+<td style="text-align: left;">Setting too low triggers constant premature interruptions; setting too high creates awkward silent stalls after user speech</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>audioEl.muted = false</code> (Chromium Bug 687574)</strong></td>
+<td style="text-align: left;">Bridges WebAudio through <code>MediaStreamDestination</code> into a hidden <code>&lt;audio&gt;</code> element to activate AEC3 reference</td>
+<td style="text-align: left;">Setting <code>muted=true</code> or wiring straight to <code>audioCtx.destination</code> breaks echo cancellation, causing howling and self-barge-in</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>generation_id</code> fencing (<code>Gander</code>)</strong></td>
+<td style="text-align: left;">Increments the task generation token on every user barge-in redirect to invalidate stale background callbacks</td>
+<td style="text-align: left;">Without fencing, late async tool results from an abandoned turn speak outdated facts over the new topic</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
-<h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>: 1 Hz TDM Control Vocabulary &amp; Three-Tier Serving (<code>[A-Source Verified]</code>)</h2>
-<p>This section audits OpenBMB's consolidated upstream <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a> (Apache-2.0) and three-tier server <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>. <code>MiniCPM-o 4.5</code> (9B) fuses 27-layer <code>SigLIP2</code>, <code>Whisper-medium</code> (1.0 s slices), <code>Qwen3-8B</code>, and a 20-layer TTS LM with CosyVoice2 Token2Wav.</p>
+<h2 id="sec-2">2. <code>MiniCPM-o 4.5</code>: 1 Hz TDM Control Vocabulary &amp; Full-Duplex Main Loop Anatomy (<code>[A-Source Verified]</code>)</h2>
+<p>This section audits OpenBMB's consolidated upstream <a href="https://github.com/OpenBMB/MiniCPM-V"><code>OpenBMB/MiniCPM-V</code></a> (Apache-2.0) and three-tier demo server <a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a>. <code>MiniCPM-o 4.5</code> (9B) unites a 27-layer <code>SigLIP2</code> vision tower, <code>Whisper-medium</code> audio tower (stride-5 pooling, 1.0 s slices), <code>Qwen3-8B</code> backbone, and a 20-layer 768D TTS LM paired with CosyVoice2-0.5B Token2Wav.</p>
 <h3 id="sec-2-1">2.1 Complete <code>added_tokens.json</code> 1 Hz TDM Control Token Table (<code>[A-Source Verified]</code>)</h3>
-<p>Auditing <code>MiniCPMO45/added_tokens.json</code> confirms that full-duplex turn control lives directly in extended Qwen3 special tokens rather than an external hard-coded state machine:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Functional Group / Verified Control Tokens &amp; Exact Token IDs)"><table>
+<p>Auditing <code>MiniCPMO45/added_tokens.json</code> confirms that full-duplex turn control lives directly inside extended Qwen3 special tokens rather than an external hard-coded state machine:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Functional Group / Verified Control Tokens &amp; Exact Token IDs)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Functional Group</th>
@@ -401,39 +614,73 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Audio &amp; Speaker Bounds</strong></td>
-<td style="text-align: left;"><code>&lt;|audio_start|&gt;</code> (<code>151697</code>), <code>&lt;|audio|&gt;</code> (<code>151698</code>), <code>&lt;|audio_end|&gt;</code> (<code>151699</code>)<br><code>&lt;|spk_bos|&gt;</code> (<code>151700</code>), <code>&lt;|spk|&gt;</code> (<code>151701</code>), <code>&lt;|spk_eos|&gt;</code> (<code>151702</code>)</td>
+<td style="text-align: left;"><code>&lt;\|audio_start\|&gt;</code> (<code>151697</code>), <code>&lt;\|audio\|&gt;</code> (<code>151698</code>), <code>&lt;\|audio_end\|&gt;</code> (<code>151699</code>)<br><code>&lt;\|spk_bos\|&gt;</code> (<code>151700</code>), <code>&lt;\|spk\|&gt;</code> (<code>151701</code>), <code>&lt;\|spk_eos\|&gt;</code> (<code>151702</code>)</td>
 <td style="text-align: left;">Anchors continuous projected Whisper features and zero-shot speaker timbre prompts</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>TTS Branch Bounds</strong></td>
-<td style="text-align: left;"><code>&lt;|tts_bos|&gt;</code> (<code>151703</code>), <code>&lt;|tts_eos|&gt;</code> (<code>151704</code>), <code>&lt;|tts_pad|&gt;</code> (<code>151722</code>)</td>
+<td style="text-align: left;"><code>&lt;\|tts_bos\|&gt;</code> (<code>151703</code>), <code>&lt;\|tts_eos\|&gt;</code> (<code>151704</code>), <code>&lt;\|tts_pad\|&gt;</code> (<code>151722</code>)</td>
 <td style="text-align: left;">Triggers and aligns streaming projection from LLM hidden states into 25 Hz discrete speech tokens</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Full-Duplex Turn Primitives</strong></td>
-<td style="text-align: left;"><code>&lt;|listen|&gt;</code> (<code>151705</code>), <code>&lt;|speak|&gt;</code> (<code>151706</code>), <code>&lt;|interrupt|&gt;</code> (<code>151707</code>)<br><code>&lt;|vad_start|&gt;</code> (<code>151708</code>), <code>&lt;|vad_end|&gt;</code> (<code>151709</code>)</td>
+<td style="text-align: left;"><code>&lt;\|listen\|&gt;</code> (<code>151705</code>), <code>&lt;\|speak\|&gt;</code> (<code>151706</code>), <code>&lt;\|interrupt\|&gt;</code> (<code>151707</code>)<br><code>&lt;\|vad_start\|&gt;</code> (<code>151708</code>), <code>&lt;\|vad_end\|&gt;</code> (<code>151709</code>)</td>
 <td style="text-align: left;">First decision per 1 s slice: continue listening silently, start speaking, or yield to user barge-in</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Turn &amp; Chunk Markers</strong></td>
-<td style="text-align: left;"><code>&lt;|turn_bos|&gt;</code> (<code>151716</code>), <code>&lt;|turn_eos|&gt;</code> (<code>151717</code>), <code>&lt;|chunk_eos|&gt;</code> (<code>151718</code>)<br><code>&lt;|chunk_bos|&gt;</code> (<code>151719</code>), <code>&lt;|chunk_tts_bos|&gt;</code> (<code>151720</code>), <code>&lt;|chunk_tts_eos|&gt;</code> (<code>151721</code>)</td>
+<td style="text-align: left;"><code>&lt;\|turn_bos\|&gt;</code> (<code>151716</code>), <code>&lt;\|turn_eos\|&gt;</code> (<code>151717</code>), <code>&lt;\|chunk_eos\|&gt;</code> (<code>151718</code>)<br><code>&lt;\|chunk_bos\|&gt;</code> (<code>151719</code>), <code>&lt;\|chunk_tts_bos\|&gt;</code> (<code>151720</code>), <code>&lt;\|chunk_tts_eos\|&gt;</code> (<code>151721</code>)</td>
 <td style="text-align: left;">Synchronizes chunked text generation clocks with chunked TTS acoustic synthesis</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Prosody &amp; Timbre Control</strong></td>
-<td style="text-align: left;"><code>&lt;|emotion_{start,end}|&gt;</code> (<code>151710</code>/<code>151711</code>), <code>&lt;|speed_{start,end}|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;|pitch_{start,end}|&gt;</code> (<code>151714</code>/<code>151715</code>), <code>&lt;|timbre_7|&gt;</code>–<code>&lt;|timbre_31|&gt;</code> (<code>151723</code>–<code>151747</code>)</td>
+<td style="text-align: left;"><code>&lt;\|emotion_{start,end}\|&gt;</code> (<code>151710</code>/<code>151711</code>), <code>&lt;\|speed_{start,end}\|&gt;</code> (<code>151712</code>/<code>151713</code>)<br><code>&lt;\|pitch_{start,end}\|&gt;</code> (<code>151714</code>/<code>151715</code>), <code>&lt;\|timbre_7\|&gt;</code>–<code>&lt;\|timbre_31\|&gt;</code> (<code>151723</code>–<code>151747</code>)</td>
 <td style="text-align: left;">Steers emotion, speaking rate, pitch contour, and discrete timbre anchors</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 Streaming Audio Encoding, 1 s Full-Duplex Loop &amp; Hot Mode Switching (<code>[A-Source Verified]</code>)</h3>
-<p>Reading <code>MiniCPMO45/modeling_minicpmo.py</code> (4,944 lines), <code>modeling_minicpmo_unified.py</code>, and <code>utils.py</code> (2,222 lines) reveals four interlocked streaming mechanisms:</p>
-<ol>
-<li><strong>Streaming Whisper KV cache &amp; overlap trimming (<code>modeling_minicpmo.py</code> L533–L649)</strong>: The audio encoder <code>self.apm</code> keeps persistent <code>audio_past_key_values</code> (auto-resetting as length nears <code>apm.embed_positions.weight.shape[0]</code>), strips convolutional overlap frames (<code>prefix_extra_frames</code> / <code>suffix_extra_frames</code>) scaled by <code>conv2</code> stride 2, and downsamples via <code>MultiModalProjector</code> plus <code>nn.AvgPool1d(5, stride=5)</code>.</li>
-<li><strong>1 Hz TDM turn scheduling &amp; RoPE realignment (<code>modeling_minicpmo.py</code> L3014–L3268)</strong>: Every 1 s slice runs <code>duplex_prefill</code> then <code>duplex_generate</code>. Decoding first chooses between <code>&lt;|listen|&gt;</code> and <code>&lt;|speak|&gt;</code>—tunable via <code>listen_prob_scale</code>, <code>listen_top_k</code>, and <code>force_listen_count</code> while preventing premature cutback mid-utterance—emits up to <code>max_new_speak_tokens_per_chunk=20</code> text tokens, appends <code>&lt;/unit&gt;</code>, and calls <code>enforce_window</code> plus <code>_realign_rotary_suffix</code> (L1477) for sliding-window KV eviction and RoPE suffix repair.</li>
-<li><strong>Hidden-state TTS handoff &amp; markup blocking (<code>utils.py</code>)</strong>: Spoken-unit LLM hidden states pass through <code>_convert_results_to_tts_input</code> to the 20-layer TTS LM, producing <code>25 + 1 = 26</code> speech tokens per chunk rendered by cached CosyVoice2-0.5B Token2Wav at 24 kHz. <code>ChunkPrefillChunkGenerate</code> masks <code>forbidden_tokens</code> (Markdown symbols and stray punctuation) at decode time while <code>_validate_sampling_probs</code> guards multinomial sampling against <code>NaN</code> or negative probabilities.</li>
-<li><strong>Single-GPU four-mode hot switch &amp; speculative snapshots (<code>modeling_minicpmo_unified.py</code>)</strong>: <code>MiniCPMO</code> composes <code>DuplexCapability</code> on one GPU (~21.5 GiB VRAM; ~<code>0.5 s/unit</code> compiled on A100), hot-switching in <strong>&lt; 0.1 ms</strong> among simplex chat, half-duplex, omni full-duplex, and audio-only full-duplex. <code>HalfDuplexView</code> adds <code>save_speculative_snapshot</code> (L1623) and <code>restore_speculative_snapshot</code> (L1725) for low-cost rollback on false half-duplex interruptions.</li>
-</ol>
+<h3 id="sec-2-2">2.2 Streaming Audio Encoding, 1 s Full-Duplex Loop &amp; Hot Mode Switching Anatomy (<code>[A-Source Verified]</code>)</h3>
+<p>Auditing <code>MiniCPMO45/modeling_minicpmo.py</code> (4,944 lines), <code>modeling_minicpmo_unified.py</code>, and <code>utils.py</code> (2,222 lines) yields the exact 1-second unit timeline below:</p>
+<pre><code class="language-text">t = k second unit (&lt;unit&gt; ... &lt;/unit&gt;):
+  [1s Mic Audio + 1 Video Frame] ─► Whisper KV encode + AvgPool1d(5) ─► duplex_prefill()
+        └─► Step-1 logit scaling (listen_prob_scale) ─► sample &lt;|listen|&gt; or &lt;|speak|&gt;
+              ├─ If &lt;|listen|&gt; : append &lt;/unit&gt;, stay silent until next 1 s slice
+              └─ If &lt;|speak|&gt;  : generate &lt;= 20 text tokens (masking Markdown forbidden_tokens)
+                                 ─► pass hidden states to 20L TTS LM (25+1=26 speech codes) ─► Token2Wav 24 kHz
+                                 ─► append &lt;/unit&gt; ─► enforce_window() + _realign_rotary_suffix()
+</code></pre>
+<p>The condensed 25-line control flow below reconstructs <code>modeling_minicpmo.py</code> (L533–L649, L1477, L3014–L3268) and <code>modeling_minicpmo_unified.py</code> (L1623, L1725):</p>
+<pre><code class="language-python"># Source anatomy: MiniCPMO45/modeling_minicpmo.py (L533-L649, L1477, L3014-L3268) &amp; utils.py
+def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
+    # 1) Streaming Whisper encode: keeps persistent audio_past_key_values, trims conv overlap frames,
+    #    then downsamples via MultiModalProjector + nn.AvgPool1d(5, stride=5)
+    audio_emb = model.encode_streaming_audio(audio_1s, trim_overlap=True)
+    vis_emb = model.encode_video_frame(video_frame) if video_frame is not None else None
+
+    # 2) duplex_prefill: inject &lt;unit&gt; + AV embeddings to advance Qwen3-8B KV cache
+    logits, kv_cache = model.duplex_prefill(audio_emb, vis_emb, kv_cache)
+
+    # 3) Control step-1 sampling: listen_prob_scale &amp; force_listen_count tune barge-in conservatism
+    action = model.sample_duplex_action(
+        logits, listen_prob_scale=cfg.listen_prob_scale, force_listen=cfg.force_listen_count
+    )
+    if action == &quot;&lt;|listen|&gt;&quot;:
+        kv_cache = model.append_unit_end(kv_cache)       # Stay silent; skip TTS branch
+        return None, kv_cache
+
+    # 4) duplex_generate: emit &lt;= 20 spoken text tokens while masking Markdown via forbidden_tokens;
+    #    _validate_sampling_probs catches NaN/negative probs; hidden states feed 20L TTS LM -&gt; 26 codes
+    text_toks, hidden_states, kv_cache = model.duplex_generate(
+        kv_cache, max_new_speak_tokens_per_chunk=20, forbidden_tokens=cfg.forbidden_tokens
+    )
+    wav_24k = model.token2wav_stream(model.tts_lm_from_hidden(hidden_states))  # 25+1 codes -&gt; 24 kHz
+
+    # 5) Sliding-window KV eviction + RoPE suffix realignment to prevent long-call context overflow
+    kv_cache = model.enforce_window(kv_cache)
+    kv_cache = model._realign_rotary_suffix(kv_cache)    # L1477: realign rotary positional indices
+    return wav_24k, kv_cache
+</code></pre>
+<p>For single-GPU deployment, <code>MiniCPMO</code> in <code>modeling_minicpmo_unified.py</code> composes <code>DuplexCapability</code> on one GPU (~21.5 GiB VRAM; ~<code>0.5 s/unit</code> compiled on A100), hot-switching in <strong>&lt; 0.1 ms</strong> among simplex chat, half-duplex, omni full-duplex, and audio-only full-duplex. <code>HalfDuplexView</code> adds <code>save_speculative_snapshot</code> (L1623) and <code>restore_speculative_snapshot</code> (L1725) for low-cost rollback on false half-duplex interruptions.</p>
 <h3 id="sec-2-3">2.3 Gateway / Worker / Backend Three-Tier Serving Topology (<code>[A-Source Verified]</code>)</h3>
 <p><a href="https://github.com/OpenBMB/MiniCPM-o-Demo"><code>OpenBMB/MiniCPM-o-Demo</code></a> cleanly decouples high-concurrency session routing from heavy GPU inference:</p>
 <pre><code class="language-text">[Browser WebRTC/WS] ──► [gateway.py (1,574L, stateless FastAPI/WSS router)]
@@ -451,7 +698,7 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <p>Local <code>llama.cpp-omni/tools/omni/</code> reimplements the full real-time AV full-duplex MiniCPM-o 4.5 stack in ~15,000 lines of Python-free C++/ggml code, delivering sub-second interaction on Apple Silicon laptops with 16 GiB+ unified memory or a single RTX 4090.</p>
 <h3 id="sec-3-1">3.1 Five-GGUF Weight Split &amp; Pure-C++ Token2Wav Pipeline (<code>[A-Source Verified]</code>)</h3>
 <p>Verified in <code>tools/omni/convert/run_convert.sh</code>, <code>surgery.py</code> partitions the Hugging Face checkpoint into <code>vpm/</code>, <code>apm/</code>, <code>llm/</code>, and <code>tts/</code> before exporting five separate GGUF artifacts so each subnet can adopt its own quantization or hardware accelerator:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (GGUF Module / Conversion Script &amp; Source)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (GGUF Module / Conversion Script &amp; Source)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">GGUF Module</th>
@@ -465,7 +712,7 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <td style="text-align: center;"><strong>#1 VPM (Vision)</strong></td>
 <td style="text-align: left;"><code>convert_vpm.py --minicpmv_version 100045</code><br><code>vision.h</code> / <code>vision.cpp</code> (87.7 KB)</td>
 <td style="text-align: left;">SigLIP2 ViT + Resampler<br>FP16 (CoreML ANE offload supported)</td>
-<td style="text-align: left;">Processes global thumbnails and high-res tiles into 64x4096 visual embeddings</td>
+<td style="text-align: left;">Processes global thumbnails and high-res tiles into 64×4096 visual embeddings</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>#2 APM (Audio)</strong></td>
@@ -482,7 +729,7 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <tr>
 <td style="text-align: center;"><strong>#4 TTS (Acoustic LM)</strong></td>
 <td style="text-align: left;"><code>convert_hf_to_gguf.py --outtype f16</code></td>
-<td style="text-align: left;">20-layer 768D TTS LM<br>F16 (<code>emb_code</code> &amp; <code>head_code</code>: 6562x768)</td>
+<td style="text-align: left;">20-layer 768D TTS LM<br>F16 (<code>emb_code</code> &amp; <code>head_code</code>: 6562×768)</td>
 <td style="text-align: left;">Autoregressively emits 25 Hz discrete acoustic tokens with RAS repetition-loop detection</td>
 </tr>
 <tr>
@@ -499,18 +746,37 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-3-2">3.2 Three-Thread Async Queues, Hysteresis Sliding KV &amp; RoPE Shifting (<code>[A-Source Verified]</code>)</h3>
+<h3 id="sec-3-2">3.2 Three-Thread Async Queues, Hysteresis Sliding KV &amp; RoPE Shift Anatomy (<code>[A-Source Verified]</code>)</h3>
 <p>To keep vocoding or vision encoding from blocking LLM decoding, <code>tools/omni/omni.h</code> (L38–L75, L193–L200) decouples three worker threads with explicit synchronization primitives:</p>
 <ul>
 <li><strong><code>llm_thread</code> (<code>LLMThreadInfo</code>)</strong>: Consumes <code>omni_embeds*</code> queues (2D <code>vision_embed</code> and <code>audio_embed</code>) under <code>llama_mtx</code>, writes text deltas to <code>text_queue</code> (<code>std::mutex text_mtx</code> + condition variable), and handles instant barge-in through atomics <code>break_event</code>, <code>ended_with_listen</code>, and <code>llm_generation_done</code>.</li>
 <li><strong><code>tts_thread</code> (<code>TTSThreadInfo</code>)</strong>: Projects LLM hidden states through <code>projector.gguf</code>, autoregressively samples acoustic tokens with <code>tts_all_generated_tokens</code> RAS suppression, and flushes <code>tts_token_buffer</code> to the vocoder every <strong>25 tokens</strong>.</li>
 <li><strong><code>t2w_thread</code> (<code>T2WThreadInfo</code>)</strong>: Pops <code>T2WOut*</code> packets tagged with <code>is_chunk_end</code>, <code>is_final</code>, and <code>round_idx</code>, rendering streaming 24 kHz audio through causal flow matching and HiFT.</li>
 </ul>
-<p>During long continuous calls, <code>omni.cpp</code> maintains two exact <strong>sliding-window KV eviction and RoPE position-shift</strong> routines so context never overflows or corrupts relative positions:</p>
-<ol>
-<li><strong>Turn-level sliding window (<code>kv_cache_slide_window</code>, <code>omni.cpp</code> L805–L818)</strong>: Evicts stale history <code>[n_keep, delete_end_pos)</code> past the system prompt via <code>llama_memory_seq_rm(mem, 0, n_keep, delete_end_pos)</code>, shifts surviving suffix RoPE indices left by <code>-n_discard</code> using <strong><code>llama_memory_seq_add(mem, 0, delete_end_pos, n_past, -n_discard)</code></strong>, and updates <code>n_past -= n_discard</code>.</li>
-<li><strong>Unit-granular hysteresis window (<code>omni.cpp</code> L3222–L3385)</strong>: Implemented by <code>SlidingWindowConfig</code>, <code>UnitEntry</code>, and <code>sliding_window_enforce</code> with a <strong>4,000-token high watermark and 3,500-token low watermark</strong> (avoiding thrashing on every unit). It preserves <code>system_preserve_length</code>, evicts oldest non-system <code>UnitEntry</code> spans intact via <code>llama_memory_seq_rm(mem, 0, preserve, preserve + length)</code>, accumulates <code>position_offset += length</code>, and runs post-eviction consistency checks.</li>
-</ol>
+<p>During long continuous calls, <code>omni.cpp</code> prevents context overflow via a <strong>4,000-token high watermark / 3,500-token low watermark hysteresis window</strong> (avoiding thrashing on every unit) combined with <strong>RoPE left-shifting</strong>:</p>
+<pre><code class="language-text">Before eviction (length crosses 4,000-token high watermark):
+  [0 .. n_keep-1: System Prompt (pinned)] [n_keep .. del_end-1: Oldest 500 tok] [del_end .. 4000: Recent Context]
+                                          └────── llama_memory_seq_rm() clears ─────┘
+                                                                               └── Without shift: 500-slot RoPE gap!
+After eviction (trimmed back to 3,500-token low watermark):
+  [0 .. n_keep-1: System Prompt] [n_keep .. 3500: Recent Context shifted continuously via llama_memory_seq_add(-500)]
+</code></pre>
+<p>The condensed C++ anatomy below captures both turn-level sliding (<code>omni.cpp</code> L805–L818) and unit-granular hysteresis eviction (<code>sliding_window_enforce</code>, L3222–L3385):</p>
+<pre><code class="language-cpp">// Source anatomy: llama.cpp-omni/tools/omni/omni.cpp (L805-L818 &amp; L3222-L3385)
+void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &amp;n_past, int n_discard) {
+    const int delete_end_pos = n_keep + n_discard;
+
+    // 1) Evict stale history span [n_keep, delete_end_pos) directly past the pinned system prompt
+    llama_memory_seq_rm(mem, /*seq_id=*/0, n_keep, delete_end_pos);
+
+    // 2) Critical step: shift surviving suffix [delete_end_pos, n_past) RoPE indices left by -n_discard!
+    //    Omitting this breaks query-key relative distances, causing garbled output after ~40 s of speech
+    llama_memory_seq_add(mem, /*seq_id=*/0, delete_end_pos, n_past, -n_discard);
+
+    // 3) Roll back logical cursor (full-duplex hysteresis evicts whole non-system UnitEntry spans + position_offset)
+    n_past -= n_discard;
+}
+</code></pre>
 <h3 id="sec-3-3">3.3 CoreML / ANE Vision Offload &amp; Local Build Recipe (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Verified in <code>tools/omni/CMakeLists.txt</code> and <code>tools/omni/coreml/omni_coreml.mm</code>, building on macOS with <code>-DENABLE_COREML=ON</code> links <code>Foundation</code>, <code>CoreML</code>, and <code>Accelerate</code> (<code>-fobjc-arc</code>) to offload FP16 vision <code>.mlmodelc</code> (<code>coreml_minicpmo45_vit_all_f16</code>) onto the Apple Neural Engine.</p>
 <p>The CoreML graph consumes <code>pixel_values [1, 3, 14, 14336]</code>, <code>position_ids [1, 1024]</code>, and <code>pos_embed_2d [1024, 1, 4096]</code> and emits <code>[1, 64, 4096]</code> visual features. At startup, <code>omni_warmup_ane</code> warms the NPU so vision compute never contends with LLM/TTS execution on the Metal GPU.</p>
@@ -527,8 +793,7 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 </code></pre>
 <hr />
 <h2 id="sec-4">4. <code>Gander</code> Source &amp; 2026 Neural Full-Duplex / Speculative Listening Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes.</p>
-<p><a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a> (Apache-2.0, <code>arXiv:2609.08977</code>) implements a clean <strong>Cerebellum–Cerebrum split</strong> across <code>minicpm_ft/mcpmft/</code> and <code>gander_runtime/gander_runtime/</code>.</p>
+<p>Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes. <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a> (Apache-2.0, <code>arXiv:2609.08977</code>) implements the clearest open <strong>Cerebellum–Cerebrum split</strong> across <code>minicpm_ft/mcpmft/</code> (streaming cerebellum) and <code>gander_runtime/gander_runtime/</code> (26-module orchestration runtime).</p>
 <h3 id="sec-4-1">4.1 1-Second Causal Cerebellum &amp; Detached Thinker–Talker (<code>[A-Source Verified]</code>)</h3>
 <p>Built atop <code>MiniCPM-o 4.5</code>, <code>minicpm_ft/mcpmft/</code> flattens real-time AV perception and dialogue control into strict 1-second causal units:</p>
 <pre><code class="language-text">[1s Video Frame] + [1s Audio Chunk] + [Optional Active Task Context]
@@ -537,12 +802,43 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 </code></pre>
 <ul>
 <li><strong>Control-first decoding</strong>: Predicts one of four action primitives (<code>listen</code>, <code>speak</code>, <code>interrupt</code>, <code>tool</code>) before generating spoken words or tool calls, sharply cutting state confusion during overlap.</li>
-<li><strong>Two-stage decoupled deployment (<code>detached_talker.py</code>, <code>freeze.py</code>, <code>s3_target.py</code>)</strong>: Stage 1 trains only the LLM and audio projector (freezing vision, Resampler, and TTS) with <strong>1.5x cross-entropy weighting</strong> on control tokens, emitting <strong>8 text tokens/s</strong>. Stage 2 freezes Thinker and trains the TTS projector/decoder to emit <strong>50 S3 speech tokens/s</strong> (strict <strong>8:50 alignment</strong>) into causal Token2Wav. Production runs on <strong>3 isolated GPUs</strong>—GPU 0 Thinker, GPU 1 detached Talker, GPU 2 managed <code>faster-whisper-large-v3</code>—so perception never blocks on synthesis.</li>
+<li><strong>Two-stage decoupled deployment (<code>detached_talker.py</code>, <code>freeze.py</code>, <code>s3_target.py</code>)</strong>: Stage 1 trains only the LLM and audio projector (freezing vision, Resampler, and TTS) with <strong>1.5× cross-entropy weighting</strong> on control tokens, emitting <strong>8 text tokens/s</strong>. Stage 2 freezes Thinker and trains the TTS projector/decoder to emit <strong>50 S3 speech tokens/s</strong> (strict <strong>8:50 alignment</strong>) into causal Token2Wav. Production runs on <strong>3 isolated GPUs</strong>—GPU 0 Thinker, GPU 1 detached Talker, GPU 2 managed <code>faster-whisper-large-v3</code>—so perception never blocks on synthesis.</li>
 <li><strong>Zero-external-memory task slate (<code>context_slate</code>)</strong>: Retains up to <strong>128 history units</strong> and <strong>1,500 prior context tokens</strong> (16,384-token training filter without truncation), maintaining active background task summaries directly on the live context slate without calling an external memory LM.</li>
 </ul>
-<h3 id="sec-4-2">4.2 Three-Primitive Forebrain Contract, <code>TaskLedger</code> Fencing &amp; Stdio MCP (<code>[A-Source Verified]</code>)</h3>
-<p>Across 26 Python modules, <code>gander_runtime/gander_runtime/</code> reduces long-running asynchronous background orchestration to a crisp, race-free contract:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Source Module / Verified Scale &amp; Key Classes)"><table>
+<h3 id="sec-4-2">4.2 Three-Primitive Forebrain Contract, <code>TaskLedger</code> Fencing Anatomy &amp; Stdio MCP (<code>[A-Source Verified]</code>)</h3>
+<p>The central concurrency-safety primitive inside <code>gander_runtime/gander_runtime/</code> is <strong>Execution-Generation Fencing</strong> in <code>supervision.py</code>. The 24-line anatomy below shows how it eliminates stale race-condition broadcasts after user barge-in redirects:</p>
+<pre><code class="language-python"># Source anatomy: gander_runtime/supervision.py (TaskLedger Execution-Generation Fencing)
+from dataclasses import dataclass
+
+
+@dataclass
+class ActiveTask:
+    task_id: str
+    generation: int = 1
+    status: str = &quot;running&quot;
+
+
+class TaskLedgerAnatomy:
+    def __init__(self) -&gt; None:
+        self.tasks: dict[str, ActiveTask] = {}
+
+    def task_start(self, task_id: str) -&gt; int:
+        self.tasks[task_id] = ActiveTask(task_id=task_id, generation=1)
+        return 1  # Issue generation-1 token and dispatch background cerebrum asynchronously
+
+    def task_send_main_redirect(self, task_id: str) -&gt; int:
+        # User barges in to redirect: bump generation immediately so in-flight old callbacks expire
+        self.tasks[task_id].generation += 1
+        return self.tasks[task_id].generation
+
+    def try_deliver_worker_event(self, task_id: str, event_gen: int, spoken_text: str) -&gt; str | None:
+        # Fence check before delivery: late events from prior generations drop silently
+        if event_gen != self.tasks[task_id].generation:
+            return None  # STALE_EVENT_DROPPED
+        return spoken_text
+</code></pre>
+<p>Responsibilities across the 26 Python runtime modules split cleanly as follows:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Source Module / Verified Scale &amp; Key Classes)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Source Module</th>
@@ -559,7 +855,7 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <tr>
 <td style="text-align: left;"><code>supervision.py</code><br><code>gateway.py</code></td>
 <td style="text-align: left;"><code>TaskLedger</code> (2,117 lines)<br>Runtime gateway (4,932 lines)<br><code>InteractionBroker</code></td>
-<td style="text-align: left;">Structures state into <code>Projects / Tasks / Runs / Worker Events / Deliveries</code> with <strong>Execution-Generation Fencing</strong>: when a user barges in to redirect work, the ledger bumps the generation counter and drops stale late callbacks from prior generations, eliminating duplex race-condition broadcasts</td>
+<td style="text-align: left;">Structures state into <code>Projects / Tasks / Runs / Worker Events / Deliveries</code> with execution-generation fencing to drop late stale callbacks after barge-in redirects</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>coordination.py</code><br><code>codex_coordinator.py</code></td>
@@ -587,8 +883,8 @@ CUDA_VISIBLE_DEVICES=2 python -m gander_runtime.asr_process    --model faster-wh
 python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:9002 --asr 127.0.0.1:9003
 </code></pre>
 <h3 id="sec-4-3">4.3 2026 Neural Full-Duplex, Speculative Listening &amp; Acoustic Front-End Recipes (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and lossless pre-drafting (formal equations in Chapters 9 and 12):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (System / Mechanism &amp; Paper / Repo / License Boundary)"><table>
+<p>Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and zero-retraining acceleration (formal equations in Chapters 9 and 12):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (System / Mechanism &amp; Paper / Repo / License Boundary)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">System / Mechanism &amp; Paper</th>
@@ -608,7 +904,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <td style="text-align: left;"><strong>DuplexSLA</strong><br><code>arXiv:2605.20755</code></td>
 <td style="text-align: left;">Research design (7B <code>Step-Audio-2-mini</code> base)</td>
 <td style="text-align: left;">Shared <strong>160 ms chunk clock</strong> unifying 3 channels: user audio, assistant audio, and rate-limited textual action channel ($\le 10$ tok/chunk)</td>
-<td style="text-align: left;"><code>DuplexSLA-Bench</code> <strong>85.56% tool acc @ 0.64 s</strong> (4.3x faster than cascade 2.77 s); <strong>98.33%</strong> backchannel acc</td>
+<td style="text-align: left;"><code>DuplexSLA-Bench</code> <strong>85.56% tool acc @ 0.64 s</strong> (4.3× faster than cascade 2.77 s); <strong>98.33%</strong> backchannel acc</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>AdaptDuplex</strong><br><code>arXiv:2609.29217</code></td>
@@ -626,7 +922,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <td style="text-align: left;"><strong>Speculative Listening</strong><br><code>arXiv:2611.06982</code></td>
 <td style="text-align: left;">Research design (CUHK-SZ / Amphion)</td>
 <td style="text-align: left;">Exploits the Silence Hypothesis (<strong>95.3%</strong> chunks unchanged by new audio; 88% diverge at token 1) to pre-draft during listen slots with cross-chunk runner-up verification</td>
-<td style="text-align: left;">Zero-retraining <strong>2.6x–2.8x</strong> speak-chunk and up to <strong>23.4x</strong> tool-chunk speedup; <strong>-73%</strong> decode delay (74–241 ms)</td>
+<td style="text-align: left;">Zero-retraining <strong>2.6×–2.8×</strong> speak-chunk and up to <strong>23.4×</strong> tool-chunk speedup; <strong>-73%</strong> decode delay (74–241 ms)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>DTLN-aec</strong> &amp; <strong>DeepFilterNet 3</strong><br><code>2010.14337</code> / <code>2305.08227</code></td>
@@ -640,10 +936,10 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <p><strong>License Alert (Open Full-Duplex Weights)</strong>: <code>NVIDIA NemotronLabs VoiceChat (11B)</code> (<code>arXiv:2609.21967</code>) uses the <strong>OpenMDW License Agreement v1.1</strong>, which is distinct from <code>PersonaPlex</code>'s NVIDIA Open Model License; review terms separately prior to commercial deployment.</p>
 </blockquote>
 <hr />
-<h2 id="sec-5">5. Cloud Serving Engines, Flow Distillation &amp; Quantization CLI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Roofline bandwidth modeling, concurrency SLO math, and full ablation benchmarks live in Chapter 12 <code>§12.1–12.4</code> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>. This section concentrates on engine roles, runnable serving and quantization commands, and few-step flow distillation pointers.</p>
+<h2 id="sec-5">5. Cloud Serving Engines, Flow Distillation &amp; Heterogeneous Quantization CLI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Roofline bandwidth modeling and SQNR theory live in Chapter 12 <code>§12.1–12.4</code> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>. This section concentrates on five cloud serving engines, runnable launch and quantization commands, and few-step flow distillation pointers.</p>
 <h3 id="sec-5-1">5.1 Five Production Cloud Serving Engines &amp; Launch Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Engine &amp; Official Repo / Core Architecture &amp; Multimodal Support)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Engine &amp; Official Repo / Core Architecture &amp; Multimodal Support)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Engine &amp; Official Repo</th>
@@ -685,37 +981,127 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-bash"># Recipe 1: Core vLLM serving FP8 quantized real-time audio transcription
+<pre><code class="language-bash"># Recipe 1: Core vLLM serving FP8 quantized real-time audio transcription (explicit max-model-len caps KV VRAM)
 CUDA_VISIBLE_DEVICES=0 vllm serve mistralai/Voxtral-Mini-4B-Realtime-2602 \
-  --quantization fp8 --port 8090 --tokenizer-mode mistral
+  --quantization fp8 --max-model-len 4096 --port 8090 --tokenizer-mode mistral
 
 # Recipe 2: vLLM-Omni 2-GPU disaggregated Qwen3-Omni-30B-A3B (Stage 0 Thinker + Stage 1 Talker)
 CUDA_VISIBLE_DEVICES=0 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
-  --omni --port 8091 --stage-id 0 \
+  --omni --port 8091 --stage-id 0 --max-model-len 8192 \
   --omni-master-address 127.0.0.1 --omni-master-port 26000 &amp;
 
 CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni --stage-id 1 --headless \
   --omni-master-address 127.0.0.1 --omni-master-port 26000
 </code></pre>
-<h3 id="sec-5-2">5.2 Heterogeneous Quantization CLI &amp; Few-Step Flow Distillation Anchors (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<h3 id="sec-5-2">5.2 Heterogeneous Quantization Rules, CLI Recipes &amp; Few-Step Flow Distillation Anchors (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 12 <code>§12.3</code>):</p>
 <ol>
-<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code> where 6-bit quantization already hurts emotion recognition despite rising translation scores, dropping ~10 pp at 4-bit. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting INT4.</li>
+<li><strong>Thinker backbone—audit non-lexical speech tasks</strong>: Geng et al., <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong> (<code>arXiv:2609.26823</code>), exposed a lexical blindspot on <code>Qwen2-Audio</code> where 6-bit quantization already hurts emotion recognition despite stable translation scores, dropping ~10 pp at 4-bit. Keep <code>FP8</code>/<code>INT8</code> as the lossless default and run paralinguistic regressions before adopting INT4.</li>
 <li><strong>Audio encoder—hold <code>W4A8</code> / dynamic <code>INT8</code></strong>: Avoid <code>W4A4</code> or aggressive static PTQ on Conformer/Whisper encoders (<code>arXiv:2203.15952</code>, <code>arXiv:2511.08093</code>).</li>
-<li><strong>Codec decoder &amp; vocoder—keep final layers FP32</strong>: Per <code>T-Mimi</code> (<code>arXiv:2601.20094</code>), quantize early blocks to INT8 while keeping the last two transformer layers and output head in FP32 to avoid all-INT4 metallic buzz.</li>
+<li><strong>Codec decoder &amp; vocoder—keep final layers FP32</strong>: Per <code>T-Mimi</code> (<code>arXiv:2601.20094</code>), quantize early blocks to INT8 while keeping the last two transformer layers and waveform output head in FP32 to prevent all-INT4 metallic buzz.</li>
 </ol>
 <pre><code class="language-bash"># CLI 1: Heterogeneous GGUF quantization (LLM to Q4_K_M, audio tower kept at Q8_0 / FP16)
 ./build/bin/llama-quantize minicpmo45-llm-f16.gguf minicpmo45-llm-q4_k_m.gguf Q4_K_M
 ./build/bin/llama-quantize minicpmo45-apm-f16.gguf minicpmo45-apm-q8_0.gguf Q8_0
+</code></pre>
+<p>Save CLI 2 below as <code>quantize_codec_decoder.py</code> and run <code>python3 quantize_codec_decoder.py</code> inside the <code>omni-serving-cuda</code> venv to quantize early blocks to INT8 while holding the last two decoder layers and waveform head in FP32:</p>
+<pre><code class="language-python">&quot;&quot;&quot;CLI 2: Heterogeneous INT8 quantization of a 12-layer codec decoder via Optimum-Quanto.
 
-# CLI 2: Optimum-Quanto dynamic INT8 excluding final codec/vocoder layers and output projection
-python3 -c '
+Quantizes early blocks (layers.0..9) to INT8 weights while keeping the final two
+decoder blocks (layers.10, layers.11) and waveform projection head in FP32
+(T-Mimi rule, arXiv:2601.20094). Run inside the isolated `omni-serving-cuda` venv.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
 from optimum.quanto import freeze, qint8, quantize
-# quantize(codec_decoder, weights=qint8, activations=None, exclude=[&quot;layers.10*&quot;, &quot;layers.11*&quot;, &quot;output_proj&quot;])
-# freeze(codec_decoder)
-print(&quot;Keep final decoder blocks and waveform head in FP32.&quot;)
-'
+
+
+class CodecDecoder(nn.Module):
+    &quot;&quot;&quot;Minimal 12-layer causal codec decoder matching T-Mimi's 12.5 Hz -&gt; 24 kHz head.&quot;&quot;&quot;
+
+    def __init__(self, hidden_dim: int = 256, n_layers: int = 12, hop_samples: int = 1920) -&gt; None:
+        super().__init__()
+        self.layers = nn.ModuleList(
+            [
+                nn.Sequential(
+                    nn.Linear(hidden_dim, hidden_dim),
+                    nn.SiLU(),
+                    nn.Linear(hidden_dim, hidden_dim),
+                )
+                for _ in range(n_layers)
+            ]
+        )
+        self.output_proj = nn.Linear(hidden_dim, hop_samples)
+
+    def forward(self, latents: torch.Tensor) -&gt; torch.Tensor:
+        hidden = latents
+        for block in self.layers:
+            hidden = hidden + block(hidden)
+        return self.output_proj(hidden)
+
+
+def weight_nbytes(tensor: torch.Tensor) -&gt; int:
+    &quot;&quot;&quot;Return packed storage bytes for both plain FP32 tensors and frozen QTensor weights.&quot;&quot;&quot;
+    if hasattr(tensor, &quot;_data&quot;) and hasattr(tensor, &quot;_scale&quot;):
+        data_bytes = int(tensor._data.numel() * tensor._data.element_size())
+        scale_bytes = int(tensor._scale.numel() * tensor._scale.element_size())
+        return data_bytes + scale_bytes
+    return int(tensor.numel() * tensor.element_size())
+
+
+def summarize_linear_layers(model: nn.Module) -&gt; tuple[int, list[tuple[str, str, int]]]:
+    total_bytes = 0
+    rows: list[tuple[str, str, int]] = []
+    for name, module in model.named_modules():
+        if isinstance(module, nn.Linear):
+            weight = module.weight
+            nbytes = weight_nbytes(weight)
+            total_bytes += nbytes
+            if hasattr(weight, &quot;_data&quot;):
+                dtype_label = f&quot;qint8 ({weight._data.dtype})&quot;
+            else:
+                dtype_label = str(weight.dtype).replace(&quot;torch.&quot;, &quot;&quot;)
+            rows.append((name, dtype_label, nbytes))
+    return total_bytes, rows
+
+
+def main() -&gt; None:
+    torch.manual_seed(12)
+    codec_decoder = CodecDecoder(hidden_dim=256, n_layers=12, hop_samples=1920).eval()
+    fp32_bytes, _ = summarize_linear_layers(codec_decoder)
+
+    # Quantize layers.0..9 weights to INT8 while protecting the last two blocks and head.
+    exclude_patterns = [&quot;layers.10*&quot;, &quot;layers.11*&quot;, &quot;output_proj&quot;]
+    quantize(codec_decoder, weights=qint8, activations=None, exclude=exclude_patterns)
+    freeze(codec_decoder)
+
+    quant_bytes, rows = summarize_linear_layers(codec_decoder)
+    sample_latents = torch.randn(1, 25, 256)  # 2.0 s @ 12.5 Hz
+    with torch.no_grad():
+        waveform_frames = codec_decoder(sample_latents)
+
+    assert waveform_frames.shape == (1, 25, 1920)
+    assert torch.isfinite(waveform_frames).all()
+
+    # Verify T-Mimi precision boundary: early layers quantized, tail layers + head in FP32.
+    dtype_by_layer = {name: label for name, label, _ in rows}
+    assert dtype_by_layer[&quot;layers.0.0&quot;].startswith(&quot;qint8&quot;)
+    assert dtype_by_layer[&quot;layers.10.0&quot;] == &quot;float32&quot;
+    assert dtype_by_layer[&quot;layers.11.0&quot;] == &quot;float32&quot;
+    assert dtype_by_layer[&quot;output_proj&quot;] == &quot;float32&quot;
+
+    ratio = fp32_bytes / max(1, quant_bytes)
+    print(f&quot;FP32 weights: {fp32_bytes / 1e6:.2f} MB -&gt; Mixed INT8/FP32: {quant_bytes / 1e6:.2f} MB ({ratio:.2f}x)&quot;)
+    for name, dtype_label, nbytes in (rows[0], rows[-3], rows[-2], rows[-1]):
+        print(f&quot;  {name:&lt;14s} | {dtype_label:&lt;22s} | {nbytes / 1e3:7.1f} KB&quot;)
+    print(f&quot;Forward smoke output: shape={tuple(waveform_frames.shape)}, finite=True&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
 </code></pre>
 <p><strong>Few-Step Flow Distillation Pointers (Chapter 12 <code>§12.4.1</code>)</strong>: Distilling 10–32 step CFM/diffusion vocoders or TTS down to 1–4 steps follows three anchors:</p>
 <ul>
@@ -724,9 +1110,9 @@ print(&quot;Keep final decoder blocks and waveform head in FP32.&quot;)
 <li><strong><code>DMD2</code></strong> (<code>arXiv:2405.14867</code>): improved Distribution Matching Distillation powering <code>DMOSpeech 1/2</code> (<code>2410.11097</code> / <code>2507.14988</code>).</li>
 </ul>
 <hr />
-<h2 id="sec-6">6. On-Device &amp; Mobile Speech/Omni Runtimes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>When latency, offline privacy, or unit cost mandate on-device inference, match the runtime to target silicon across native C++, Apple Silicon, mobile NPU, and browser WebGPU stacks:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Edge Runtime &amp; Repo / Backend &amp; Quantization Traits)"><table>
+<h2 id="sec-6">6. Postponed Reference Catalog: On-Device &amp; Mobile Speech/Omni Runtimes (Verified: 2026-12-08)</h2>
+<p>When zero cloud round-trip latency, offline privacy, or unit cost dictate on-device execution, match the runtime to target silicon across native C++, Apple Silicon, mobile NPU, and browser WebGPU stacks:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Edge Runtime &amp; Repo / Backend &amp; Quantization Traits)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Edge Runtime &amp; Repo</th>
@@ -751,7 +1137,7 @@ print(&quot;Keep final decoder blocks and waveform head in FP32.&quot;)
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/SYSTRAN/faster-whisper">SYSTRAN/faster-whisper</a></strong> (MIT)</td>
 <td style="text-align: left;"><code>CTranslate2</code> INT8/FP16 batched inference core</td>
-<td style="text-align: left;">Up to 4x faster and lower VRAM than PyTorch Whisper (serves as <code>Gander</code>'s GPU 2 trusted ASR worker)</td>
+<td style="text-align: left;">Up to 4× faster and lower VRAM than PyTorch Whisper (serves as <code>Gander</code>'s GPU 2 trusted ASR worker)</td>
 <td style="text-align: left;">Top choice for cost-effective batched and streaming workstation/edge transcription</td>
 </tr>
 <tr>
@@ -808,8 +1194,8 @@ mlx_audio.tts.generate \
 mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-vad --start-ui
 </code></pre>
 <hr />
-<h2 id="sec-7">7. Voice Agent Blueprints, MCP, Voice RAG &amp; QA Harnesses (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client trap tables, the 4-tier QA pyramid, and memory patterns live in Chapter 10 <code>§10.3.3</code> and <code>§10.5</code>; below are runnable blueprints.</p>
+<h2 id="sec-7">7. Voice Agent Blueprints, MCP, Voice RAG &amp; Automated QA (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (<code>AudioWorklet</code>, Bluetooth HFP, iOS <code>VoiceProcessingIO</code>, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in Chapter 10 <code>§10.3.3</code> and <code>§10.5</code>; below are runnable blueprints.</p>
 <h3 id="sec-7-1">7.1 <code>LiveKit Agents</code>, <code>Pipecat + Smart-Turn v3</code> &amp; <code>Kyutai Unmute</code> Blueprints (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Check turn-detector and framework licenses together before selecting an orchestrator:</p>
 <ul>
@@ -847,6 +1233,7 @@ if __name__ == &quot;__main__&quot;:
     agents.cli.run_app(server)
 </code></pre>
 <h4 id="h4-blueprint-b-100-permissive-bsd-2-cla">Blueprint B: 100% Permissive (BSD-2-Clause + MIT) Pipecat + Smart-Turn v3</h4>
+<p>The frame flow below follows seven clear stages: <code>WebRTC input -&gt; fast Silero silence candidate (0.2 s) -&gt; Deepgram STT -&gt; user_agg + Smart-Turn v3 semantic stop -&gt; LLM -&gt; Cartesia TTS -&gt; WebRTC output -&gt; assistant_agg</code>:</p>
 <pre><code class="language-python">import asyncio
 import os
 from dotenv import load_dotenv
@@ -872,6 +1259,7 @@ load_dotenv(override=True)
 
 
 async def main(room_url: str, token: str):
+    # 1) Set a short 0.2 s VAD tail: flag pause candidates fast and let Smart-Turn v3 decide turn-end
     transport = DailyTransport(
         room_url,
         token,
@@ -882,19 +1270,22 @@ async def main(room_url: str, token: str):
             vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.2)),
         ),
     )
+    # 2) Local 8 MB ONNX semantic analyzer separates thinking pauses from true utterance completion
     strategies = UserTurnStrategies(
         stop=[TurnAnalyzerUserTurnStopStrategy(turn_analyzer=LocalSmartTurnAnalyzerV3())]
     )
     context = LLMContext(messages=[{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Be helpful and concise.&quot;}])
     agg = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(strategies=strategies))
+
+    # 3) Wire the unidirectional async frame pipeline across 7 processor nodes
     pipeline = Pipeline([
-        transport.input(),
+        transport.input(),     # Ingest WebRTC user audio and emit Silero VAD frames
         DeepgramSTTService(api_key=os.getenv(&quot;DEEPGRAM_API_KEY&quot;)),
-        agg.user(),
+        agg.user(),            # Aggregate user transcript + Smart-Turn v3 commit decision
         OpenAILLMService(api_key=os.getenv(&quot;OPENAI_API_KEY&quot;), model=&quot;gpt-4o-mini&quot;),
         CartesiaTTSService(api_key=os.getenv(&quot;CARTESIA_API_KEY&quot;), voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;),
-        transport.output(),
-        agg.assistant(),
+        transport.output(),    # Stream 20 ms audio frames over WebRTC (flushes instantly on barge-in)
+        agg.assistant(),       # Record assistant turns only after playback to prevent phantom context
     ])
     task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     await PipelineRunner().run(task)
@@ -958,7 +1349,7 @@ if __name__ == &quot;__main__&quot;:
     mcp_srv.run(transport=&quot;streamable-http&quot;)
 </code></pre>
 <h3 id="sec-7-3">7.3 Client AEC Fix, Voice/Audio RAG &amp; Automated QA Harness (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Root-cause tables for the five client traps (<code>AudioWorklet</code>, Chromium Bug 687574, Bluetooth HFP, iOS <code>VoiceProcessingIO</code>, PSTN G.711/DTMF) live in Chapter 10 <code>§10.3.3</code>. Below is the browser fix for Bug 687574 (pair edge CPUs with <code>DTLN-aec</code> and <code>DeepFilterNet 3</code> from <code>§4.3</code>):</p>
+<p>Root-cause tables for the five client traps (<code>AudioWorklet</code> + <code>SharedArrayBuffer</code>, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS <code>VoiceProcessingIO</code>, PSTN G.711 / RFC 4733 DTMF) live in Chapter 10 <code>§10.3.3</code>. Below is the browser fix for Bug 687574 (pair edge CPUs with <code>DTLN-aec</code> and <code>DeepFilterNet 3</code> from <code>§4.3</code>):</p>
 <pre><code class="language-javascript">// Production fix for Chromium Bug 687574: bridge WebAudio into libwebrtc AEC3 reference path
 async function bindAecSafePlayback(audioCtx, workletOutNode) {
   // Resume inside a user gesture handler (&quot;Start Call&quot;) so iOS Safari does not stay suspended
@@ -983,24 +1374,45 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 <li><strong>Dual-Agent Speculative Voice RAG (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>: A background <em>Slow Thinker</em> continuously listens and prefetches candidate chunks into a sub-millisecond semantic cache read exclusively by the foreground <em>Fast Talker</em>, removing retrieval stalls from the live turn loop.</li>
 <li><strong>ASR-Free Native Audio RAG (<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>)</strong>: <code>SpeechRAG</code> aligns speech embeddings directly to a frozen LLM retriever, while <code>WavRAG</code> introduces <code>WavRetriever</code> to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (<code>Step-Audio 2</code> <code>arXiv:2507.16632</code> likewise integrates native audio RAG and timbre search).</li>
 </ul>
-<p><strong>Tier 1/2 Local Automated QA Regression Skeleton (Full 4-Tier QA Pyramid &amp; Stereo Forensics in Chapter 10 <code>§10.5.2</code>)</strong>:</p>
-<pre><code class="language-python"># Isolated QA fixture: verify backchannel continuity, true barge-in truncation, and tool flow
+<p><strong>Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid &amp; Stereo Forensics in Chapter 10 <code>§10.5.2</code>)</strong>: Save the script below as <code>test_duplex_qa.py</code> and run <code>pytest -q test_duplex_qa.py</code> to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:</p>
+<pre><code class="language-python"># Isolated QA fixture: explicit state-machine check for backchannel, barge-in truncation &amp; generation fencing
 import pytest
 
 
+class DuplexTurnController:
+    def __init__(self, backchannel_max_ms: int = 300, barge_in_min_ms: int = 400) -&gt; None:
+        self.backchannel_max_ms = backchannel_max_ms
+        self.barge_in_min_ms = barge_in_min_ms
+        self.speaking = True
+        self.generation = 1
+        self.truncated_ms: int | None = None
+
+    def on_user_audio_event(self, kind: str, dur_ms: int, played_ms: int) -&gt; None:
+        if kind == &quot;backchannel&quot; and dur_ms &lt;= self.backchannel_max_ms:
+            return  # Short backchannels (&quot;uh-huh&quot;) keep playback flowing without bumping generation
+        if kind == &quot;barge_in&quot; and dur_ms &gt;= self.barge_in_min_ms:
+            self.speaking = False
+            self.truncated_ms = played_ms  # Retain only text prefix matching played milliseconds
+            self.generation += 1           # Bump generation so stale MCP tool callbacks expire
+
+    def accept_mcp_result(self, result_gen: int, spoken_reply: str) -&gt; str | None:
+        return spoken_reply if result_gen == self.generation else None
+
+
 @pytest.mark.asyncio
-async def test_barge_in_vs_backchannel_and_mcp_tool():
-    events = [
-        {&quot;type&quot;: &quot;backchannel&quot;, &quot;text&quot;: &quot;uh-huh&quot;, &quot;dur_ms&quot;: 220},
-        {&quot;type&quot;: &quot;barge_in&quot;, &quot;text&quot;: &quot;Wait, check order 42 instead&quot;, &quot;dur_ms&quot;: 950, &quot;played_ms&quot;: 1400},
-    ]
-    halted, truncated_ms = False, None
-    for ev in events:
-        if ev[&quot;type&quot;] == &quot;backchannel&quot; and ev[&quot;dur_ms&quot;] &lt;= 300:
-            continue  # Short backchannels must not halt active playback
-        if ev[&quot;type&quot;] == &quot;barge_in&quot; and ev[&quot;dur_ms&quot;] &gt; 400:
-            halted, truncated_ms = True, ev[&quot;played_ms&quot;]
-    assert halted and truncated_ms == 1400
+async def test_barge_in_backchannel_and_generation_fence():
+    ctrl = DuplexTurnController()
+    stale_tool_gen = ctrl.generation  # Generation-1 background MCP call still in flight
+
+    ctrl.on_user_audio_event(&quot;backchannel&quot;, dur_ms=220, played_ms=800)
+    assert ctrl.speaking and ctrl.generation == 1
+
+    ctrl.on_user_audio_event(&quot;barge_in&quot;, dur_ms=950, played_ms=1400)
+    assert not ctrl.speaking and ctrl.truncated_ms == 1400 and ctrl.generation == 2
+
+    # Late callback from prior generation must be dropped; current-generation result passes
+    assert ctrl.accept_mcp_result(stale_tool_gen, &quot;Old order has shipped&quot;) is None
+    assert ctrl.accept_mcp_result(ctrl.generation, &quot;Order 42 is out for delivery&quot;) == &quot;Order 42 is out for delivery&quot;
 </code></pre>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
@@ -1015,7 +1427,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>bc4c5a1d3b5d</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
     </footer>
   </main>
 </div>
@@ -1026,7 +1438,9 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -1167,7 +1581,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -1179,7 +1593,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -1198,7 +1612,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -1209,6 +1623,139 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -1230,6 +1777,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -1241,24 +1789,52 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -1268,6 +1844,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -1275,21 +1852,25 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -1318,7 +1899,7 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1366,17 +1947,43 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1409,13 +2016,28 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1620,6 +2242,10 @@ async def test_barge_in_vs_backchannel_and_mcp_tool():
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

@@ -2,9 +2,44 @@
 
 🌐 **简体中文** ｜ [English](../research_en/06_benchmarks_errata_and_licenses.md)
 
-> **手册定位**：本手册对应正文第 13 章、第 16 章与全书数据/选型体系，集中托管五项全书唯一权威查阅资产：严格单行单实体拆包的 **§1A 权威数据集全谱**与 **§1B 权威评测基准全谱**、**§2 十大闭源技术报告与 2026-12 定量榜单快照**、绑定 [`SOURCES.lock.json`](../SOURCES.lock.json) 的 **§3 四层许可审计与 `L01`–`L25` 高危陷阱**，以及 **§4 全书取证级勘误与 21 项 CI 禁用门禁总账**。
+> **手册定位与信息截止日（`2026-12-08`）**：本手册对应正文第 13 章、第 16 章与全书数据/选型体系，采用 **`2026-12-08`** 核验截止口径，集中托管五项全书唯一权威查阅资产：**§0 初学者 60 秒速查入口**、严格单行单实体拆包的 **§1A 88 项权威语料**与 **§1B 88 项评测基准**、**§2 十大闭源技术报告与 2026-12 定量榜单快照**、绑定 [`SOURCES.lock.json`](../SOURCES.lock.json) 的 **§3 四层许可审计与 `L01`–`L25` 高危陷阱**，以及 **§4 全书取证级勘误与 21 项 CI 禁用门禁总账**。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[B-官方文档与论文]`**；全部编号经 `2026-12-08` 官方 arXiv/DOI/模型卡一手核验，未公开商业参数标注“未公开”，跨文献未覆盖格统一留 `—`。
+
+---
+
+## 0. 初学者 60 秒速查入口：Top-10 SOTA、必识基准与商用安全选型卡（`2026-12-08`）
+
+从正文第 13 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定**六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯**，再按编号直达后文完整明细。
+
+### 0.1 六大赛道 60 秒选型速查卡（同步 `2026-12.json`）
+
+| 赛道 | 首选必跑防饱和基准 | 商用安全开源标杆（Apache-2.0 / MIT / CC-BY） | 闭源参考上限 | 第一避坑提示 |
+| :--- | :--- | :--- | :--- | :--- |
+| **ASR 转写** | Open ASR（2026 9 集含 `URGENT24`）+ 中文 4 集 | `Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | 8 集与 9 集差 `+0.5–1.8 pp`，不跨版混比 |
+| **零样本 TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`、`CosyVoice 3`、`Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | 避开原版 Emilia NC 权重（`L05`）；只认 `SIM-o` |
+| **神经编解码** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`、`Qwen-TTS-12Hz`、`Mimi`、`NeuCodec` | — | 锁定同码率与严格因果延迟（如 80 ms） |
+| **音频理解推理** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`、`Fun-Audio-Chat-30B-A3B`、`MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | 标清 `MMAU v05.15.25` 版本并加纯文本消融 |
+| **全双工 / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | 必测 $\mathrm{pass}^k$ 与 JSON 参数填充率防 0.51% 塌陷 |
+| **音视频 / 增强** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`、`UniPASE`（SE）、`AudioSeal`/`WavMark`（MIT 水印） | `Gemini 3.1 Pro` / `SeedRealtime` | `Video-MME` 严分 `w/ audio`、`w/o sub` 与 `w/ sub` |
+
+### 0.2 初学者必识 Top-10 商用洁净语料与 Top-10 防饱和基准速记表
+
+| 编号与类别 | Top-10 商用洁净语料（见 §1A） | 编号与类别 | Top-10 防饱和必跑基准（见 §1B） |
+| :--- | :--- | :--- | :--- |
+| `D01` / `D03` | **YODAS v3**（1.1M h 48 kHz CC-BY-3.0）与 **Granary**（1M h 25 欧语 CC-BY-4.0） | `B50` / `B67` | **Open ASR 9 集（含 `URGENT24`）** 与 **URGENT 2026 SE 挑战赛**（取代 VoiceBank） |
+| `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v25**（300+ 语种 CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
+| `D15` / `D24` | **AISHELL-1**（Apache-2.0 普通话）与 **LibriTTS-R/P**（24 kHz CC-BY-4.0 洁净 TTS） | `B06` / `B07` | **HalluAudio**（三模态幻觉）与 **VoiceGiraffe**（113 h 小时级长音频理解） |
+| `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 双轨 CC-BY-4.0） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
+| `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | **$\tau^3$-Voice**（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
+
+### 0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）
+
+> **立项前 30 秒速判原则**：开源仓库根目录的 `MIT` 或 `Apache-2.0` 仅覆盖代码层，商用必须同时查清四层许可（完整 `L01`–`L25` 详表见 §3.3）。
+>
+> - **绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）**：`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3`、`Canary-Qwen-2.5B`、`Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-TTS-12Hz`、`CosyVoice 3`、`NeuCodec`、`Mimi`、`Qwen3-Omni-30B-A3B`、`Streaming Sortformer v2`、`pyannote 3.1`（HF 门控可商用）、`Silero VAD v5`、`Smart-Turn v3`、`AudioSeal`/`WavMark`/`SilentCipher`、`Emilia-YODAS`（隔离原版）、`DuplexChat`、`UltraVoice`。
+> - **黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）**：`Gemma 4`（仅 `E2B`/`E4B`/`12B Unified` 支持音频，见 `L02`）、`LFM2/3`（`≤$10M` 营收，`L15`）、`Stable Codec/Audio`（`<$1M ARR`，`L17`）、`Baichuan-Omni-1.5`（`<1M DAU`，`L10`）、`livekit/turn-detector`（绑定 LiveKit 框架，`L07`）、`HunyuanVideo-Foley`（排除 EU/UK/KR，`L18`）、`sam-audio`（SAM License，`L13`）。
+> - **红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）**：原版 `Emilia` 101k 传染权重（`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`LLaSE-G1`，`L05`）、`Voxtral-4B-TTS`（EARS NC，`L03`）、`Qwen2.5-Omni-3B`（`L01`）、`WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL`（`L24`）、`Seed-VC`（`GPL-3.0` 强传染，`L23`）、`Unsloth Studio UI`（`AGPL-3.0`，`L09`）、`LivePortrait` 默认 `InsightFace`（`L11`）、`asvspoof5`/`dynamic-superb`（无根 LICENSE，`L14`）。
 
 ---
 
@@ -306,56 +341,63 @@
 
 ### 2.3 核心同口径 SOTA 榜单精华矩阵（`reports/snapshots/2026-12.json`）
 
-#### 矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 英集 + 2026 `URGENT24` 演进与中英同框）
+#### 矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 集 vs. 2026 9 集与中英同框）
 
-| 模型 | 参数量 | 架构 | Open ASR 均 WER (%) $\downarrow$ | RTFx $\uparrow$ | 许可与 2026 前沿 / 中英同框备注 |
-| :--- | :---: | :--- | :---: | :---: | :--- |
-| **Cohere Transcribe 2** | — | Encoder-Decoder | **4.39–4.97** | — | Apache-2.0；2026 Open ASR 精度前沿领跑（配 `URGENT24` 抗噪赛道） |
-| **IBM Granite Speech 5.0 TurboCTC** | 470M | Conformer / TurboCTC | **~5.00** | **12,600+** | `arXiv:2609.20104`，Apache-2.0；2026 精度-吞吐帕累托新标杆 |
-| **Qwen3-ASR-1.7B** | 1.7B | AuT / Qwen3 LLM | **5.59** | —（0.6B C=128 达 2,000×） | LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
-| **NVIDIA Canary-Qwen-2.5B** | 2.5B | FastConformer / Qwen | 5.63 | 418.28 | **CC-BY-4.0**（商用洁净 LLM 混合 ASR 标杆） |
-| **IBM Granite-Speech-3.3-8B** | 8B | Conformer / Granite | 5.85 | 31.0 | 早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越 |
-| **NVIDIA Parakeet-TDT-0.6B v2** | 0.6B | FastConformer / TDT | 6.05 | **3,386.02** | **CC-BY-4.0**；v3 扩至 25 欧语（6.32% WER / 3,332.74×） |
-| **Microsoft Phi-4-Multimodal** | 5.6B | Conformer / MoLoRA | 6.14 | — | **MIT** |
-| **OpenAI Whisper-large-v3 / turbo** | 1.55B / 809M | Transformer Enc-Dec | 7.44 / 7.83 | 145.51 / 200.0 | **MIT**；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
+下表严格区分**经典 8 集**（`arXiv:2510.06961`）与 **2026 修订 9 集**（`v1.18.0`，新增 `URGENT24` 含噪赛道，同模型均 WER 普遍上移 `+0.5–1.8 pp`），未公布交集标 `—`，同步 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)：
+
+| 模型（参数量） | 架构 | 经典 8 集 WER (%) $\downarrow$ | 2026 9 集 / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | 许可与中英同框备注 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Cohere Transcribe 2**（2.0B / Nano） | Enc-Dec | — | **4.97** / **6.77**（7 集 4.39） | 8,718 / **20,472** | Apache-2.0；2026 9 集与抗噪前沿领跑 |
+| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | —（7 语版 7 集 **5.51**） | 7.41 / 11.79（EN-v1 上榜版） | 13,715 / **21,435** | `arXiv:2609.20104`，Apache-2.0；论文 7 集 robust FT 5.72% |
+| **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 836（0.6B 达 2,000×） | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
+| **NVIDIA Canary-Qwen-2.5B**（2.5B） | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0**（商用洁净 8 集 LLM 混合 ASR 标杆） |
+| **IBM Granite-Speech-3.3-8B**（8B） | Conformer / Granite | 5.85 | — | 31.0 | 早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越 |
+| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | FastConformer / TDT | 6.05 / 6.32 | — / 6.95（`URGENT24` 11.50） | 3,386 / **14,320** | **CC-BY-4.0**；v3 扩至 25 欧语（H200 实测 `14,320×`） |
+| **Microsoft Phi-4-Multimodal**（5.6B） | Conformer / MoLoRA | 6.14 | — | — | **MIT** |
+| **OpenAI Whisper-large-v3 / turbo**（1.55B / 809M） | Transformer Enc-Dec | 7.44 / 7.83 | 8.24 / 13.73（v3） | 146 / 471（turbo 200） | **MIT**；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
 
 中文四集同框架按 AISHELL-1/2 与 WenetSpeech 两子集均值 CER 计（源 `2501.14350` 与 `2603.10420`）：**`FireRedASR2-LLM` 2.89%**、`FireRedASR-LLM (8.3B)` **3.05%**、`FireRedASR-AED (1.1B)` **3.18%**、`Seed-ASR` **3.33%**、`SenseVoice-L` **4.47%**、`Paraformer-Large` **4.56%**、`Whisper-large-v3` **9.86%**。
 
 #### 矩阵 B：零样本 TTS（`Seed-TTS-Eval`）与神经编解码器重建（`LibriSpeech test-clean`）
 
-| 零样本 TTS 模型 | 开源 | 参数量 | `test-en` WER (%) $\downarrow$ | `test-en` SIM-o $\uparrow$ | `test-zh` CER (%) $\downarrow$ | `test-zh` SIM-o $\uparrow$ | `test-hard` CER (%) $\downarrow$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Human (Ground Truth)** | — | — | 2.14 | 0.734 | 1.26 | 0.755 | — |
-| **Qwen3-TTS-12Hz-1.7B-Base** | 是 | 1.7B | **1.24** | —（10 语 Tab. 6） | 0.77 | — | — |
-| **CosyVoice 3 (RL / Tab. 5)** | 是 | 0.5B–1.5B | 1.45 | 0.720 | **0.71** | 0.781 | **5.83** |
-| **VoxCPM2 (48 kHz 无码本)** | 是 | 2.0B | 1.84 | **0.753** | 0.97 | **0.795** | 8.13 |
-| **F5-TTS**（权重 NC） | 是 | 0.3B | 1.83 | 0.647 | 1.56 | 0.741 | 8.67 |
-| **IndexTTS 2** | 是 | 1.5B | 2.23 | 0.706 | 1.03 | 0.765 | 7.12 |
-| **VibeVoice-1.5B**（90 min） | 是 | 1.5B | 3.04 | 0.689 | 1.16 | 0.744 | — |
+下两表将原先 8 列宽表合并为 5～6 列紧凑视图，零信息损失且适配离线网页与 PDF 排版：
 
-| 神经编解码器（`LibriSpeech test-clean`） | 因果 | 帧率 / 码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Qwen-TTS-Tokenizer-12Hz (16-cb)** | 是 | 12.5 Hz / 2.20 kbps | **3.21** | **0.96** | **4.16** | **0.95** | — |
-| **Mimi (16-cb / 8-cb / 6-cb 三口径)** | 是 | 12.5 Hz / 2.20 / 1.10 / 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87 / 3.50 / 3.43 | 0.87 / 0.70 / — | — / 6.91 / — |
-| **X-Codec 2.0 (FSQ 65536)** | 否 | 50.0 Hz / 0.80 kbps | 2.44 | 0.92 | 4.13 | 0.82 | 2.47（HuBERT-L） |
-| **FocalCodec-S@50-65k**（80 ms） | 是 | 50.0 Hz / 0.80 kbps | —（作者省略） | — | 3.85 | 0.970 | 3.68（Whisper-s） |
-| **ZipCodec**（160 ms） | 是 | **6.25 Hz** / 0.80 kbps | —（作者省略） | — | **3.89** | — | **2.83**（Whisper-s） |
+| 零样本 TTS 模型（规模 / 开源） | `test-en` WER $\downarrow$ / SIM-o $\uparrow$ | `test-zh` CER $\downarrow$ / SIM-o $\uparrow$ | `test-hard` CER $\downarrow$ | 许可与口径备注 |
+| :--- | :---: | :---: | :---: | :--- |
+| **Human (Ground Truth)**（—） | 2.14 / 0.734 | 1.26 / 0.755 | — | 人类朗读真值参考基线 |
+| **Qwen3-TTS-12Hz-1.7B-Base**（1.7B / 是） | **1.24** / — | 0.77 / — | — | Apache-2.0（`2601.15621`）；10 语 SIM 见原论文 Tab. 6 |
+| **CosyVoice 3 (RL / Tab. 5)**（0.5B–1.5B / 是） | 1.45 / 0.720 | **0.71** / 0.781 | **5.83** | Apache-2.0（`2505.17589`）；`hard` SIM-o 0.758 |
+| **VoxCPM2 (48 kHz 无码本)**（2.0B / 是） | 1.84 / **0.753** | 0.97 / **0.795** | 8.13 | Apache-2.0（`2606.06928`）；仅录已核验 Seed-TTS-Eval 实测 |
+| **F5-TTS**（0.3B / 是，权重 NC） | 1.83 / 0.647 | 1.56 / 0.741 | 8.67 | 代码 MIT，权重受原版 Emilia NC 传染（见 `L05`） |
+| **IndexTTS 2**（1.5B / 是） | 2.23 / 0.706 | 1.03 / 0.765 | 7.12 | 含 Bilibili 规模与竞品条款（见 `L10`） |
+| **VibeVoice-1.5B**（1.5B / 是，90 min） | 3.04 / 0.689 | 1.16 / 0.744 | — | 面向长程多说话人连续潜空间合成（`2508.19205`） |
+
+| 神经编解码器（因果性） | 帧率 / 码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **MOSS-Audio-Tokenizer**（因果 80 ms） | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | —（Apache-2.0，`2602.10934`） |
+| **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 3.21 | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
+| **Mimi (16 / 8 / 6-cb 三口径)**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / —（CC-BY-4.0） |
+| **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.44 | 0.92 | 4.13 / 0.82 | 2.47（HuBERT-L；权重 NC `L05`） |
+| **FocalCodec-S@50-65k**（因果 80 ms） | 50.0 Hz / 0.80 kbps | —（作者省略） | — | 3.85 / **0.970** | 3.68（Whisper-s） |
+| **ZipCodec**（因果 160 ms） | **6.25 Hz** / 0.80 kbps | —（作者省略） | — | **3.89** / — | **2.83**（Whisper-s） |
 
 #### 矩阵 C：音频理解推理、全双工 Voice Agent 与全模态基准快照
 
-| 模型 | 开源 | MMAU (%) | MMAR (%) | VoiceBench | Big-Bench Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME (%)（严格标定模式） |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Qwen3.5-Omni-Plus** | 否 | **82.2** | 80.0 | **93.1** | — | 62.8 | 84.68 | 83.7（w/ audio） |
-| **Gemini 3.1 Pro (Preview)** | 否 | 81.1 | **83.7** | 88.9 | — | **65.5** | 82.79 | —（Gemini 3 Pro: **88.6** w/o sub） |
-| **Step-Audio-R1.5 (32B)** | 否 | 77.9 | — | — | — | — | — | —（8 集均 77.97；Audio MC 41.15） |
-| **Step-Audio-R1** | 是 | 77.7 | — | — | **98.7** | — | — | — |
-| **Qwen3-Omni-30B-A3B-Thinking** | 是 | 77.6（v05.15.25） | 66.4 | 89.5 | — | 54.1 | 73.60 | —（Instruct: 70.5 w/o sub） |
-| **MiniCPM-o 4.5 (9B)** | 是 | — | — | — | — | 55.7 | **80.2** | 83.22（Short w/ audio） |
-| **LongCat-Flash-Omni (560B/27B)** | 是 | — | — | — | — | 60.89 | — | 78.2（w/ audio；OmniBench **61.38**） |
-| **Audio Flamingo Next (AF-Next)** | 是 | 75.76 | 63.0 | — | — | — | — | —（`2604.10905`，MMAU-Pro **58.7**） |
-| **Audio Flamingo 3 (7B +Think)** | 是 | 74.26 | 60.1 | — | — | — | — | —（MMAU-Pro 51.7） |
-| **MiMo-Audio-7B-Instruct** | 是 | 81.68（v05.15.25） | — | — | 72.9 | — | — | —（原划分 59.2，凸显划分漂移） |
-| **Qwen2.5-Omni-7B** | 是 | 65.60（v05.15.25: 71.0+） | 56.7 | 74.12 | 54.2 | 45.4 | 62.07 | 64.3（w/o sub）/ 72.4（w/ sub） |
+下表由原先 9 列精简为 6 列高可读视图，完整保留全部核验数值与版本口径标注：
+
+| 模型（开源状态） | MMAU / MMAR (%) | VoiceBench / BB-Audio (S2T) | WorldSense (%) | Daily-Omni (%) | Video-MME（标定模式）与补充锚点 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Qwen3.5-Omni-Plus**（闭源） | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 | 83.7（w/ audio）；MMSU 82.8 |
+| **Gemini 3.1 Pro (Preview)**（闭源） | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | —（Gemini 3 Pro: **88.6** w/o sub） |
+| **Step-Audio-R1.5 (32B)**（闭源） | 77.9 / — | — / — | — | — | 8 集均 77.97；Audio MC 41.15；MMSU **98.3** |
+| **Step-Audio-R1**（开源） | 77.7 / — | — / **98.7** | — | — | 开源音频推理早期标杆 |
+| **Qwen3-Omni-30B-A3B-Thinking**（开源） | 77.6（v05.15.25）/ 66.4 | 89.5 / — | 54.1 | 73.60 | Instruct: 70.5（w/o sub）；Apache-2.0 |
+| **MiniCPM-o 4.5 (9B)**（开源） | — / — | — / — | 55.7 | **80.2** | 83.22（Short w/ audio）；端侧全双工主力 |
+| **LongCat-Flash-Omni (560B/27B)**（开源） | — / — | — / — | 60.89 | — | 78.2（w/ audio）；OmniBench **61.38** |
+| **Audio Flamingo Next (AF-Next)**（开源） | 75.76 / 63.0 | — / — | — | — | `2604.10905`；MMAU-Pro **58.7** |
+| **Audio Flamingo 3 (7B +Think)**（开源） | 74.26 / 60.1 | — / — | — | — | MMAU-Pro 51.7；NVIDIA OneWay NC（`L12`） |
+| **MiMo-Audio-7B-Instruct**（开源） | 81.68（v05.15.25）/ — | — / 72.9 | — | — | 原划分 59.2，凸显 MMAU 划分漂移 |
+| **Qwen2.5-Omni-7B**（开源） | 65.60（v05: 71.0+）/ 56.7 | 74.12 / 54.2 | 45.4 | 62.07 | 64.3（w/o sub）/ 72.4（w/ sub）；Apache-2.0 |
 
 全双工、Voice Agent 与长音频核心锚点：
 

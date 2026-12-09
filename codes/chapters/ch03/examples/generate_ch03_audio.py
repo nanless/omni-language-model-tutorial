@@ -3,6 +3,7 @@
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio
     .venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --check
+    .venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --guide
 """
 from __future__ import annotations
 
@@ -422,11 +423,38 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return structured blind-listening cues and timestamps for all 8 Chapter 3 WAVs."""
+    return "\n".join(
+        [
+            "=== Chapter 3 Blind-Listening Guide (Shared Per-Group Gains, 16 kHz, 2.56 s) ===",
+            "",
+            "[Group A: RVQ Bitrate Ladder & FSQ Lattice Resolution (Shared Gain = 0.585951)]",
+            "  Files: ch03_ref_clean.wav -> ch03_rvq_q1_50bps.wav -> ch03_rvq_q2_100bps.wav -> ch03_rvq_q4_200bps.wav",
+            "         ch03_fsq_3level.wav ([3]^6, V=729) -> ch03_fsq_8level.wav ([8]^6, V=262,144)",
+            "  1. Play ch03_ref_clean.wav first, noting the crisp high-frequency fricative breath burst right at t = 1.25 s and smooth vowel transitions around t = 0.64, 1.28, and 1.92 s.",
+            "  2. Step through RVQ Q=1 (MR-STFT 1.025) -> Q=2 (0.914) -> Q=4 (0.827): Q=1 sounds heavily muffled and buzzy with the t = 1.25 s sibilant nearly gone, Q=2 restores clear vowel formants, and Q=4 sharpens upper-band breath detail with diminishing marginal gain.",
+            "  3. Compare ch03_fsq_3level.wav (MR-STFT 1.067) vs ch03_fsq_8level.wav (0.787): 3-level FSQ exhibits audibly stepped timbre jumps across vowel glides, whereas 8-level FSQ removes lattice stepping smoothly without any lookup table or dead codes.",
+            "",
+            "[Group B: Streaming Chunk Hard Cut vs. Complementary Hann OLA Crossfade (Shared Gain = 0.861948)]",
+            "  Files: ch03_chunk_hard_click.wav (click_ratio = 57.38x) -> ch03_chunk_ola_smooth.wav (click_ratio = 3.06x)",
+            "  1. Play ch03_chunk_hard_click.wav first, then ch03_chunk_ola_smooth.wav at identical volume, listening for regular 160 ms chunk boundaries at t = 0.16, 0.32, 0.48, ..., 2.40 s (6.25 Hz pulse).",
+            "  2. In ch03_chunk_hard_click.wav you will hear sharp periodic clicking pops every 160 ms caused by phase jumps between independently decoded chunks (max seam jump 1.058).",
+            "  3. Applying a 16 ms complementary Hann OLA crossfade (w_out + w_in = 1) in ch03_chunk_ola_smooth.wav slashes the seam discontinuity 19x (to 0.0555) and leaves a continuous click-free harmonic carrier.",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening instructions and timestamps")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

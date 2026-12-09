@@ -1,14 +1,18 @@
 """Chapter 4 core module 1: Multi-stream autoregressive factorizations & interleaving.
 
-Implements exact pure-NumPy step-count, latency, attention-cost, causality, and
-joint log-probability simulators for:
-  1. Flatten (raster-order single stream)
-  2. Parallel (simultaneous conditionally independent codebooks)
-  3. MusicGen generalized Delay Pattern (Delta_q, incl. Moshi acoustic delay tau)
-  4. RQ-Transformer (Temporal + Depth hierarchical factorization & Inner Monologue)
-  5. Patch Encoder P-frame grouping (e.g., MiMo-Audio P=4, 25 Hz -> 6.25 Hz)
-  6. Single-stream speech-text interleaving (GLM-4-Voice 13:26, Step-Audio 2:3)
-  7. Unified vocabulary softmax partition competition vs. separate parallel heads
+Pedagogical Map (Ch 04 §4.1–§4.2 & §4.4.4, ``chapters/04_multistream-omni-architectures.md``):
+- §4.1 (Eq. 4-1..4-10): Multi-stream schedule builders (Flatten, Parallel, MusicGen
+  Delay Pattern ``Delta_q``, Moshi acoustic delay ``tau``), intra-frame causality matrix,
+  parallel independence irreducible mutual-information KL lower bound, and RQ-Transformer
+  Temporal + Depth Inner Monologue chain-rule log-probability verifier.
+- §4.4.4 (Eq. 4-32): MiMo-Audio Patch Encoder ``P``-frame grouping (25 Hz -> 6.25 Hz).
+- §4.2 (Eq. 4-11..4-16): Single-stream speech-text interleaving (GLM-4-Voice 13:26,
+  Step-Audio 2:3 harmonic alignment) and unified vocabulary softmax partition competition
+  vs. separate parallel heads.
+
+Epistemic Layer:
+- ``[Exact Algorithm]`` across all schedule builders, probability factorizations, and
+  softmax partition competition derivations.
 """
 from __future__ import annotations
 
@@ -60,12 +64,12 @@ def make_delay_offsets(
     mode: str = "delay",
     acoustic_delay: int = 1,
 ) -> np.ndarray:
-    """Build delay offset vector Delta of shape (Q,) with non-negative integers.
+    """[Exact Algorithm] Build delay offset vector ``Delta`` of shape ``(Q,)`` (Ch 04 §4.1.3, Eq. 4-5 & 4-10).
 
     Modes:
-      - "parallel": [0, 0, ..., 0]
-      - "delay": MusicGen linear delay [0, 1, 2, ..., Q-1]
-      - "moshi_acoustic": [0, tau, tau, ..., tau] (semantic CB0 un-delayed; CB1..Q-1 shifted by tau)
+      - ``"parallel"``: ``[0, 0, ..., 0]``
+      - ``"delay"``: MusicGen linear delay ``[0, 1, 2, ..., Q-1]``
+      - ``"moshi_acoustic"``: ``[0, tau, tau, ..., tau]`` (semantic CB0 un-delayed; CB1..Q-1 shifted by ``tau``)
     """
     q = _validate_positive_int(n_codebooks, "n_codebooks")
     if mode == "parallel":
@@ -85,11 +89,10 @@ def generalized_delay_schedule(
     n_frames: int,
     delays: Sequence[int] | np.ndarray,
 ) -> np.ndarray:
-    """Build exact autoregressive step-to-frame schedule grid of shape (S, Q).
+    """[Exact Algorithm] Build autoregressive step-to-frame grid ``(S, Q)`` (Ch 04 §4.1.3, Eq. 4-5 & 4-7).
 
-    At autoregressive step s in {0, ..., S-1} and codebook q in {0, ..., Q-1},
-    grid[s, q] = s - delays[q] if 0 <= s - delays[q] < n_frames else -1 (pad/BOS).
-    Total steps S = n_frames + max(delays).
+    At step ``s in {0, ..., S-1}`` and codebook ``q in {0, ..., Q-1}``,
+    ``grid[s, q] = s - delays[q]`` if valid else ``-1`` (pad/BOS); ``S = T_a + max(Delta)``.
     """
     t_len = _validate_positive_int(n_frames, "n_frames")
     d = np.asarray(delays, dtype=int)
@@ -108,7 +111,7 @@ def generalized_delay_schedule(
 
 
 def flatten_schedule(n_frames: int, n_codebooks: int) -> np.ndarray:
-    """Raster-order Flatten schedule of shape (T*Q, 2) holding (t, q) pairs."""
+    """[Exact Algorithm] Raster-order Flatten schedule ``(T*Q, 2)`` of ``(t, q)`` pairs (Ch 04 §4.1.3, Eq. 4-3)."""
     t_len = _validate_positive_int(n_frames, "n_frames")
     q_len = _validate_positive_int(n_codebooks, "n_codebooks")
     t_idx = np.repeat(np.arange(t_len, dtype=int), q_len)
@@ -117,10 +120,10 @@ def flatten_schedule(n_frames: int, n_codebooks: int) -> np.ndarray:
 
 
 def verify_intraframe_causality(delays: Sequence[int] | np.ndarray) -> dict[str, object]:
-    """Check whether codebook q can condition on strictly coarser codebooks q' < q at same frame t.
+    """[Exact Algorithm] Verify intra-frame causal condition ``Delta_{q'} < Delta_q`` (Ch 04 §4.1.3, Eq. 4-6).
 
-    At step s = t + Delta_q where c_{t,q} is emitted, c_{t,q'} was emitted at step
-    s' = t + Delta_{q'}. Causal access within frame t holds iff s' < s, i.e., Delta_{q'} < Delta_q.
+    At step ``s = t + Delta_q`` where ``c_{t,q}`` is emitted, coarser codebook ``c_{t,q'}``
+    was emitted at ``s' = t + Delta_{q'}``; causal access holds iff ``s' < s``.
     """
     d = np.asarray(delays, dtype=int)
     if d.ndim != 1 or d.size < 1 or np.any(d < 0):
@@ -151,15 +154,7 @@ def compare_ar_patterns(
     patch_size: int = 4,
     include_inner_monologue: bool = True,
 ) -> dict[str, dict[str, float | int | bool]]:
-    """Compare step counts, quadratic attention proxy, and algorithmic lag across 5 schemes.
-
-    Returns exact analytical metrics for:
-      - flatten: S = T * Q
-      - parallel: S = T, zero lag, zero intra-frame conditioning
-      - delay: MusicGen Delta_q = q, S = T + Q - 1, lag = (Q - 1) / f_r
-      - rq_transformer: S_temp = T, depth micro-steps per frame = Q (+1 for text), lag = acoustic_delay / f_r
-      - patch_encoder: S_llm = ceil(T / P), patch lag = P / f_r (first patch requires P frames)
-    """
+    """[Exact Algorithm] Compare steps, causal attention pairs & lag across 5 AR schemes (Ch 04 §4.1.3, Eq. 4-2..4-10)."""
     t_len = _validate_positive_int(n_frames, "n_frames")
     q_len = _validate_positive_int(n_codebooks, "n_codebooks")
     f_r = _validate_positive_float(frame_rate_hz, "frame_rate_hz")
@@ -242,13 +237,11 @@ def compare_ar_patterns(
 def evaluate_two_codebook_factorization_gap(
     joint_p: np.ndarray,
 ) -> dict[str, float]:
-    """Quantify the irreducible KL / NLL penalty of Parallel independence on coupled RVQ.
+    """[Exact Algorithm] Irreducible KL lower bound ``I(c_1; c_2)`` of parallel decoding (Ch 04 §4.1.3, Eq. 4-4).
 
-    Given a true intra-frame joint distribution P(c_1, c_2) of shape (V1, V2):
-      - Exact coupled factorization (Flatten / Delay / RQ-Transformer) can match P(c_1) P(c_2 | c_1),
-        achieving entropy H(c_1, c_2) with 0 excess KL.
-      - Parallel head assumes P_par(c_1, c_2) = P(c_1) P(c_2), whose minimum achievable KL
-        to P(c_1, c_2) equals the mutual information I(c_1; c_2) in nats (and bits).
+    Given true intra-frame joint ``P(c_1, c_2)`` of shape ``(V1, V2)``, any conditionally
+    independent parallel head incurs excess KL ``>= I(c_1; c_2)`` and perplexity inflation
+    ``exp(I(c_1; c_2))``.
     """
     p = np.asarray(joint_p, dtype=np.float64)
     if p.ndim != 2 or p.size == 0:
@@ -289,14 +282,10 @@ def rq_transformer_step_logprob(
     target_text_id: int,
     target_audio_codes: Sequence[int],
 ) -> dict[str, object]:
-    """Exact single-frame RQ-Transformer (Inner Monologue + Depth) log-prob factorization.
+    """[Exact Algorithm] Single-frame RQ-Transformer chain-rule factorization (Ch 04 §4.1.3, Eq. 4-8 & 4-9).
 
-    Implements a transparent linear-projection Depth recurrence:
-      1. P(W_t | h_t) = softmax(W_text @ h_t)
-      2. z_0 = W_dep_proj[0] @ h_t + E_dep_text[W_t]
-      3. For q = 0..Q-1:
-           P(c_{t,q} | h_t, W_t, c_{t,<q}) = softmax(W_audio_heads[q] @ tanh(z_q))
-           z_{q+1} = W_dep_proj[q+1] @ h_t + E_dep_audio[q, c_{t,q}] + z_q  (residual depth state)
+    Verifies ``P(W_t, c_{t,1:Q} | h_t) = P(W_t | h_t) * prod_q P(c_{t,q} | h_t, W_t, c_{t,<q})``
+    summing to 1.0 over the full joint space.
     """
     h = np.asarray(temporal_hidden, dtype=np.float64)
     wt = np.asarray(w_text, dtype=np.float64)
@@ -342,16 +331,10 @@ def patch_encoder_group(
     w_up: np.ndarray,
     patch_size: int = 4,
 ) -> dict[str, object]:
-    """Simulate MiMo-Audio style Patch Encoder P-frame grouping.
+    """[Exact Algorithm] MiMo-Audio Patch Encoder ``P``-frame grouping (Ch 04 §4.4.4, Eq. 4-32).
 
-    Inputs:
-      - codes_tq: integer discrete codes of shape (T, Q) at tokenizer rate f_r (e.g., 25 Hz, Q=8)
-      - embeddings_qvd: per-codebook embedding tables of shape (Q, V, d_local)
-      - w_up: projection matrix of shape (d_llm, d_local)
-      - patch_size: P consecutive timesteps per patch (default P=4 -> 6.25 Hz)
-
-    Pads trailing incomplete patch with codebook index 0 if T % P != 0.
-    Returns patch tensor of shape (ceil(T/P), d_llm) and compression statistics.
+    Maps ``codes_tq (T, Q)`` via ``embeddings_qvd (Q, V, d_local)`` and ``w_up (d_llm, d_local)``
+    into ``patches_llm (ceil(T/P), d_llm)``, shrinking global attention pairs by ``P^2``.
     """
     codes = np.asarray(codes_tq, dtype=int)
     emb = np.asarray(embeddings_qvd, dtype=np.float64)
@@ -408,7 +391,7 @@ def fixed_ratio_interleave(
     text_chunk: int = 13,
     speech_chunk: int = 26,
 ) -> list[tuple[str, int]]:
-    """Deterministic fixed-ratio text:speech interleaving (e.g., GLM-4-Voice 13:26)."""
+    """[Exact Algorithm] Fixed-ratio text:speech interleaving e.g. GLM-4-Voice 13:26 (Ch 04 §4.2.1, Eq. 4-13)."""
     if n_text_tokens < 0 or n_speech_tokens < 0:
         raise ValueError("token counts must be non-negative")
     tc = _validate_positive_int(text_chunk, "text_chunk")
@@ -435,7 +418,7 @@ def dual_codebook_interleave_stats(
     sem_chunk: int = 2,
     ac_chunk: int = 3,
 ) -> dict[str, float]:
-    """Exact temporal-period & bitrate metrics for Step-Audio 2:3 dual-codebook interleaving."""
+    """[Exact Algorithm] Step-Audio 2:3 dual-codebook harmonic alignment & bitrate (Ch 04 §4.2.2, Eq. 4-14)."""
     f_sem = _validate_positive_float(sem_rate_hz, "sem_rate_hz")
     f_ac = _validate_positive_float(ac_rate_hz, "ac_rate_hz")
     v_sem = _validate_positive_int(sem_vocab, "sem_vocab")
@@ -466,11 +449,10 @@ def unified_vs_parallel_softmax_competition(
     target_text_idx: int,
     audio_shift: float = 0.0,
 ) -> dict[str, float]:
-    """Compare unified-vocabulary softmax Z = Z_T + Z_A against separate parallel heads.
+    """[Exact Algorithm] Unified-vocabulary softmax competition vs parallel heads (Ch 04 §4.2.4, Eq. 4-11 & 4-16).
 
-    When audio logits experience a mean upward drift `audio_shift` (e.g., from high-rate
-    audio token gradients), unified softmax leaks probability mass into audio tokens and
-    increases text cross-entropy loss, whereas separate heads remain strictly invariant.
+    Computes ``nll_uni - nll_sep = -log(Z_T / (Z_T + Z_A))`` in log-domain so extreme
+    ``audio_shift`` never underflows to zero probability.
     """
     lt = np.asarray(text_logits, dtype=np.float64)
     la = np.asarray(audio_logits, dtype=np.float64) + float(audio_shift)

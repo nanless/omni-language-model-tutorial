@@ -3,6 +3,19 @@ binary VRAM accounting (MiB/GiB), HBM concurrency ceilings, sliding-window KV ev
 with RoPE suffix shift invariance, VoxServe SM spatial-partitioning throughput model,
 and streaming latency/RTF/speculative-decoding calculators.
 
+Textbook anchors: Chapter 12 (§12.1.2–§12.1.4, §12.2.2–§12.2.3, §12.5.1),
+Equations (12-1)–(12-8) and (12-22)–(12-23).
+
+Epistemic scope:
+  - [Exact Algorithm]: Roofline ridge & GEMM arithmetic intensity (Eq. 12-1, 12-2),
+    HBM concurrency ceiling (Eq. 12-3), dual-stream Thinker–Talker binary VRAM budget
+    (Eq. 12-4), hop-normalized RTF/TTFA & speculative codec speedup (Eq. 12-5, 12-6),
+    inter-stage hidden-state IPC bandwidth (Eq. 12-7), sliding-window KV hysteresis
+    eviction & exact RoPE suffix position shift invariance (Eq. 12-23).
+  - [Stylized Model]: Single-GPU 132-SM spatial partitioning & 3-lane SLO throughput
+    model (`voxserve_sm_partition_eval`, Eq. 12-8) calibrated with sub-linear SM scaling
+    exponents (0.55 memory-bound LM / 0.82 compute-bound codec).
+
 All memory capacities strictly follow IEC binary units (1 MiB = 2**20 B, 1 GiB = 2**30 B)
 per global notation N7, while network/codec bitrates use decimal units (bps/kbps).
 """
@@ -31,7 +44,7 @@ HARDWARE_SPECS: dict[str, dict[str, float]] = {
 # ---------------------------------------------------------------------------
 
 def roofline_ridge_point(peak_tflops: float, hbm_bw_tb_s: float) -> float:
-    """Compute hardware Roofline ridge arithmetic intensity I* = Peak_FLOP/s / BW_B/s (FLOP/byte)."""
+    """[Exact Algorithm] Compute hardware Roofline ridge intensity I* = Peak_FLOP/s / BW_B/s (Ch. 12 §12.1.2, Eq. 12-1)."""
     if peak_tflops <= 0.0 or hbm_bw_tb_s <= 0.0:
         raise ValueError("peak_tflops and hbm_bw_tb_s must be strictly positive")
     return peak_tflops / hbm_bw_tb_s
@@ -48,8 +61,10 @@ def linear_prefill_decode_roofline(
     peak_tflops: float = 989.0,
     hbm_bw_tb_s: float = 3.35,
 ) -> dict[str, float | str]:
-    """Exact GEMM Roofline arithmetic intensity for a projection Y = X W^T.
+    """[Exact Algorithm] Exact GEMM Roofline arithmetic intensity for Y = X W^T (Ch. 12 §12.1.2, Eq. 12-1–12-2).
 
+    Why streaming decode hits the HBM wall: for B=1 decode (`M=1`), intensity I ~ 2/b_w = 1 FLOP/B
+    against H100's 295 FLOP/B FP16 ridge, leaving >99.6% of Tensor Cores idle waiting on HBM reads.
     X has shape (M, d_in) where M = batch_size * tokens_per_step, W has shape (d_out, d_in).
     FLOPs = 2 * M * d_in * d_out.
     Bytes moved = bytes_per_weight * d_in * d_out + bytes_per_act * M * (d_in + d_out).
@@ -92,7 +107,7 @@ def hbm_concurrency_ceiling(
     token_rate_hz: float = 12.5,
     bw_efficiency: float = 0.75,
 ) -> dict[str, float]:
-    """Compute real-time streaming concurrency ceiling under HBM memory-bandwidth wall.
+    """[Exact Algorithm] Real-time streaming concurrency ceiling under HBM memory-bandwidth wall (Ch. 12 §12.1.2, Eq. 12-3).
 
     In synchronous batched decode of C concurrent streams advancing at `token_rate_hz`:
     Each step loads active model weights once (W_bytes) plus C streams' KV caches (C * S * kv_tok).
@@ -162,7 +177,7 @@ def dual_stream_vram_budget(
     voc_buf_mib: float = 512.0,
     overhead_mib: float = 1536.0,
 ) -> dict[str, float]:
-    """Exact binary MiB / GiB memory budget for a native Thinker-Talker Omni LM.
+    """[Exact Algorithm] Binary MiB / GiB memory budget for a Thinker-Talker Omni LM (Ch. 12 §12.1.3, Eq. 12-4).
 
     Uses ch00.kv_cache_bytes so all KV calculations stay bit-exact with Chapter 0.
     """
@@ -208,7 +223,7 @@ def audio_context_token_budget(
     video_fps: float = 0.0,
     tokens_per_video_frame: int = 64,
 ) -> dict[str, float]:
-    """Compute total multimodal token count for a conversation of given length."""
+    """[Exact Algorithm] Compute total multimodal token count for a conversation of given length (Ch. 12 §12.1.3)."""
     if duration_minutes < 0.0 or audio_hz < 0.0 or video_fps < 0.0:
         raise ValueError("duration and rates must be non-negative")
     secs = duration_minutes * 60.0
@@ -238,12 +253,13 @@ def streaming_metrics_summary(
     first_pcm_ms: float,
     jitter_buffer_ms: float = 0.0,
 ) -> dict[str, float]:
-    """Compute hop-normalized RTF, RTFx, TTFB vs TTFA gap, ICL, Jitter, and playback stalls.
+    """[Exact Algorithm] Hop-normalized RTF, RTFx, TTFB vs. TTFA gap, ICL, jitter, and playback stalls (Ch. 12 §12.1.4, Eq. 12-5).
 
     Per Red Line #3 and N7, streaming RTF is normalized strictly by new hop duration
-    (not overlapped window length).
+    (not overlapped window length). Why mean RTF < 1 still stalls: a single compute spike
+    exceeding `hop_duration_ms` drains an empty buffer unless absorbed by `jitter_buffer_ms`.
     """
-    ct = np.asarray(compute_times_ms, dtype=np.float64)
+    ct = np.asarray(compute_times_ms, dtype=np.float64)  # (N_chunks,)
     if ct.ndim != 1 or ct.size < 2:
         raise ValueError("compute_times_ms must be a 1D sequence of >= 2 chunks")
     if hop_duration_ms <= 0.0:
@@ -293,7 +309,7 @@ def speculative_codec_speedup(
     draft_len: int,
     draft_cost_ratio: float = 0.12,
 ) -> dict[str, float]:
-    """Expected accepted tokens and wall-clock speedup of K-step speculative decoding.
+    """[Exact Algorithm] Expected accepted tokens and speedup of K-step speculative codec decoding (Ch. 12 §12.1.4, Eq. 12-6).
 
     Under geometric per-token acceptance probability alpha in [0, 1):
         E[accepted] = (1 - alpha^(K + 1)) / (1 - alpha)  (limits to K + 1 as alpha -> 1).
@@ -334,11 +350,11 @@ class SlidingKVState:
 
 
 def sliding_window_kv_append(state: SlidingKVState, unit_tokens: int) -> dict[str, int]:
-    """Append one multimodal unit and enforce high_water/low_water hysteresis eviction.
+    """[Exact Algorithm] Append multimodal unit with high/low-water hysteresis eviction (Ch. 12 §12.5.1).
 
     When n_past > high_water, evict oldest non-system units until n_past <= low_water
     (always preserving `system_preserve` prefix tokens), and shift surviving suffix RoPE
-    positions left by `-n_discard`.
+    positions left by `-n_discard`. Hysteresis (4000/3500) amortizes eviction cost across turns.
     """
     if unit_tokens < 1:
         raise ValueError("unit_tokens must be >= 1")
@@ -379,7 +395,7 @@ def verify_rope_suffix_shift(
     *,
     base: float = 10000.0,
 ) -> dict[str, float]:
-    """Verify RoPE inner-product invariance under suffix left-shift by -n_discard.
+    """[Exact Algorithm] Verify RoPE inner-product invariance under suffix left-shift by -n_discard (Ch. 12 §12.5.1, Eq. 12-23).
 
     Compares:
     1) Original attention score: <R(pos_q) q, R(pos_k) k>
@@ -428,8 +444,11 @@ def voxserve_sm_partition_eval(
     chunk_audio_ms: float = 80.0,
     avg_utterance_chunks: int = 24,
 ) -> dict[str, float]:
-    """Analytical throughput and SLO-capacity model for single-GPU SM spatial partitioning.
+    """[Stylized Model] Analytical throughput & SLO-capacity model for single-GPU SM partitioning (Ch. 12 §12.2.3, Eq. 12-8).
 
+    Epistemic note: sub-linear SM scaling exponents (0.55 memory-bound LM, 0.82 compute-bound codec)
+    and preemption factors are calibrated to the VoxServe 132-SM H100 empirical profile rather than
+    a cycle-accurate GPU warp simulator.
     Models two coupled GPU stages (SpeechLM decode + streaming neural codec vocoder) on a
     132-SM H100 under a 200 ms TTFA SLO and zero-stall inter-chunk deadline (80 ms):
     - No spatial split (codec_sms == 0): LM and codec serialize on the full GPU, introducing
@@ -495,7 +514,7 @@ def inter_stage_hidden_state_bw_gb_s(
     hidden_dim: int,
     bytes_per_elem: int = 2,
 ) -> dict[str, float]:
-    """Compare inter-stage IPC bandwidth for Thinker->Talker hidden states vs discrete token IDs."""
+    """[Exact Algorithm] Inter-stage IPC bandwidth for Thinker->Talker hidden states vs. token IDs (Ch. 12 §12.2.2, Eq. 12-7)."""
     if min(batch_size, hidden_dim, bytes_per_elem) < 1 or token_rate_hz <= 0.0:
         raise ValueError("inputs must be strictly positive")
     hidden_bytes_s = float(batch_size) * token_rate_hz * float(hidden_dim) * float(bytes_per_elem)

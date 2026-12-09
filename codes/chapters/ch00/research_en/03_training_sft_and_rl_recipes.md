@@ -2,17 +2,62 @@
 
 🌐 [简体中文](../research/03_training_sft_and_rl_recipes.md) ｜ **English**
 
-> **Handbook Scope**: Companion to [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) (audio data engineering and multimodal pre-training), Chapter 11 (alignment and audio RL), and Appendix C `§21.1`. Covers model-isolated GPU environments, upstream `modelscope/ms-swift` source recipes, DeepSpeed ZeRO-3 audio-output deadlock mechanics, `verl-omni`, modern policy optimization (`DAPO`, `Dr. GRPO`, `SAPO`, `CISPO`, `Flow-GRPO`), 2026 post-RLVR Audio RLHF, `Emilia-Pipe`/`Lhotse`, and nine open-source training frameworks including `TRL` and `OpenRLHF`.
+> **Handbook Scope**: Companion to [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) (audio data engineering and multimodal pre-training), Chapter 11 (alignment and audio RL), and Appendix C `§21.1`. Structured in four progressive steps—**20-line Hello-World & flag red lines → core `ms-swift` source anatomy → production SFT, `verl-omni` RL & data-engineering recipes → postponed reference catalog & troubleshooting matrix**—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repository URLs and four-layer licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json). For a full bilingual LoRA capstone, see [Handbook 07: Workshop 2](07_capstone_voice_agent_and_omni_sft.md).
+> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repository URLs and four-layer licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end bilingual LoRA capstone, see [Handbook 07: Workshop 2](07_capstone_voice_agent_and_omni_sft.md).
 
 ---
 
-## 1. Isolated GPU Training Environments & Memory Baselines (`[C-Isolated GPU Recipe]`)
+## 1. 20-Line Runnable Hello-World, Environment Isolation & Flag Red Lines `[Tier 1 Single GPU]`
 
-The root `.venv` locks six zero-GPU dependencies so all 331 pure-NumPy exercises and offline PDF builds stay deterministic.
+Many beginners launch multi-GPU fine-tuning straight onto 20,000 clips, only to discover hours later that `<audio>` placeholders never expanded, paths broke, or memory overflowed. Start with a **10-minute single-GPU overfit sanity check** on three bundled repo WAVs: once 30 steps drive `train_loss` below `0.1`, you have verified audio resampling, feature projection, token alignment, and backpropagation end to end.
 
-Audio checkpoints require conflicting `transformers` versions: modern `Qwen3-ASR` and `Qwen2.5/3-Omni` need `transformers>=4.50`, whereas legacy `Qwen2-Audio-7B` pins `transformers==4.48.*`. Create per-model `uv` or `venv` environments outside the repo.
+### 1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)
+
+Activate **Env A** from §1.2 and run the 20-line script below from the repository root to generate `tiny_sft_3.jsonl`, verify durations and expected 12.5 Hz AuT token counts, and prepare your single-GPU smoke run:
+
+```python
+import json, pathlib, soundfile as sf
+
+# 1) Reuse three bundled deterministic repo WAVs (zero extra dataset download required)
+samples = [
+    ("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", "Three-vowel harmonic formant test sentence sampled cleanly at sixteen bits."),
+    ("codes/chapters/ch03/audio/ch03_ref_clean.wav", "Four-vowel and fricative clean reference speech waveform."),
+    ("codes/chapters/ch03/audio/ch03_rvq_q4_200bps.wav", "Four-stage residual vector quantization reconstructed speech sample."),
+]
+
+out_path = pathlib.Path("tiny_sft_3.jsonl")
+with out_path.open("w", encoding="utf-8") as f:
+    for rel, transcript in samples:
+        wav_path = str(pathlib.Path(rel).resolve())
+        info = sf.info(wav_path)
+        est_tokens = int(round(info.duration * 12.5))  # Qwen3-ASR / AuT 12.5 Hz frame estimate
+        rec = {
+            "messages": [
+                {"role": "user", "content": "<audio>Transcribe this audio accurately."},
+                {"role": "assistant", "content": transcript},
+            ],
+            "audios": [wav_path],
+        }
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        print(f"[Sanity] {pathlib.Path(rel).name:<24s} | {info.duration:.2f}s @ {info.samplerate}Hz -> ~{est_tokens} audio tokens")
+```
+
+After verifying three valid paths and `25–32` estimated audio tokens, launch a 30-step overfit smoke run on a single 16–24 GiB GPU (in 2–5 minutes, `train_loss` drops rapidly from `~2.5` to `< 0.1`):
+
+```bash
+CUDA_VISIBLE_DEVICES=0 swift sft \
+    --model Qwen/Qwen3-ASR-1.7B --dataset tiny_sft_3.jsonl \
+    --tuner_type lora --torch_dtype bfloat16 --lora_rank 8 --lora_alpha 32 \
+    --per_device_train_batch_size 1 --gradient_accumulation_steps 1 \
+    --learning_rate 2e-4 --max_steps 30 --logging_steps 5 --output_dir output/sanity_3clips
+```
+
+> **Zero-GPU Reader Alternative `[Tier 0 CPU]`**: On a CPU-only laptop, run the self-contained `audio_temporal_rlvr_reward` fixture at the bottom of §3.2, or run `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments` to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.
+
+### 1.2 Isolated GPU Training Environments & Hardware VRAM Baselines (`[C-Isolated GPU Recipe]`)
+
+The root `.venv` locks six zero-GPU packages so all 339 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting `transformers` versions: modern `Qwen3-ASR`, `Qwen2.5-Omni`, and `Qwen3-Omni` need `transformers>=4.50`, whereas legacy `Qwen2-Audio-7B` pins `transformers==4.48.*`. Split environments by model family with `uv`:
 
 ```bash
 # Env A (Modern Flagship): Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral (transformers>=4.50)
@@ -22,7 +67,7 @@ uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=4.50" "deepspeed>=0
 uv pip install "qwen-omni-utils>=0.0.9" "soundfile" "decord" "trl" "math_verify"
 uv pip install "git+https://github.com/modelscope/ms-swift.git"
 
-# Env A-Legacy (Pinned Isolation): Legacy Qwen2-Audio-7B scripts only (strict transformers==4.48.*)
+# Env A-Legacy (Version Isolation): Legacy Qwen2-Audio-7B scripts only (strict transformers==4.48.*)
 uv venv ~/venvs/omni-train-qwen2audio --python 3.10
 source ~/venvs/omni-train-qwen2audio/bin/activate
 uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers==4.48.*" "soundfile" "deepspeed>=0.15"
@@ -32,53 +77,77 @@ uv pip install "git+https://github.com/modelscope/ms-swift.git"
 uv venv ~/venvs/omni-rl-verl --python 3.11
 source ~/venvs/omni-rl-verl/bin/activate
 uv pip install "ray[default]" "vllm" "vllm-omni" "verl" "soundfile" "librosa"
-# Install verl-omni plugin and export VERL_USE_EXTERNAL_MODULES=verl_omni
 git clone https://github.com/verl-project/verl-omni.git ~/src/verl-omni
 uv pip install -e ~/src/verl-omni --no-deps
 ```
 
-Omni-modal training memory is governed jointly by backbone weights, optimizer states, variable-length audio activations, and optional Talker or rollout engines. The table below summarizes measured GPU counts and per-GPU VRAM baselines across all recipes in this handbook:
+The table below summarizes measured GPU counts and per-GPU VRAM baselines so you can verify cluster capacity before launching jobs:
 
-| Training Job & Model | Framework & Parallelism | Precision & Key Flags | Measured GPUs x VRAM | Primary Memory Bottleneck |
+| Training Job & Model | Framework & Parallelism | Precision & Key Flags | Measured GPUs × VRAM | Primary Memory Bottleneck |
 | :--- | :--- | :--- | :---: | :--- |
-| **Qwen3-ASR-1.7B Single-GPU LoRA (Flagship)** | `ms-swift` single-GPU `swift sft` (Env A) | BF16, 12.5 Hz AuT, `r=8`, `transformers>=4.50` | 1x16–24 GiB | Variable-length Mel features and long multilingual sequences |
-| **Qwen2.5-Omni-7B Thinker Single-GPU LoRA** | `ms-swift` single-GPU `swift sft` (Env A) | BF16, `ENABLE_AUDIO_OUTPUT=0`, frozen towers, `r=8` | 1x24–48 GiB | Thinker-only 7B weights plus audio/vision activations |
-| **Qwen2-Audio-7B Single-GPU LoRA (Legacy)** | `ms-swift` (**isolated Env A-Legacy**) | BF16, frozen audio tower, `transformers==4.48.*` | 1x24–48 GiB | Variable-length Mel activations and `max_length=2048` |
-| **Qwen2.5-Omni-7B 4-Modal SFT** | `ms-swift` + DeepSpeed ZeRO-2 | BF16, LoRA `all-linear`, `ENABLE_AUDIO_OUTPUT=1` | 4x35 GiB | Mixed AV batch activations and resident Talker |
-| **Qwen3-Omni-30B-A3B Transformers SFT** | `ms-swift` + FlashAttention packing | BF16, LoRA, `--packing true` | 2x48 GiB | Full 30.5B MoE resident weights and expert activations |
-| **Qwen3-Omni-30B-A3B ZeRO-3 SFT** | `ms-swift` + DeepSpeed ZeRO-3 | BF16, `ENABLE_AUDIO_OUTPUT=0`, `grouped_mm` | 2x60 GiB | ZeRO-3 cross-rank parameter gather and batch size 8 |
-| **Qwen3-Omni-30B-A3B Megatron MoE** | `ms-swift` `megatron sft` (`EP=2`) | BF16, `ENABLE_AUDIO_OUTPUT=0`, SP + full recompute | 2x50 GiB | Expert-parallel All-to-All traffic and packed sequence length |
-| **Qwen2.5-Omni-7B Multimodal GRPO/DAPO** | `ms-swift` `swift rlhf` + ZeRO-2 | BF16, LoRA, `G=8`, `max_length=8192` | 4x50 GiB | 8-way long completion activations and policy ratio buffers |
-| **GSPO / SAPO Sequence-Level Full RL** | `ms-swift` / `verl-omni` + vLLM | BF16, colocated vLLM, `sleep_level=1`, `G=16` | 8x80 GiB | 16-way 8k CoT rollouts and KV-cache footprint |
+| **Qwen3-ASR-1.7B Single-GPU LoRA (Flagship)** | `ms-swift` single-GPU `swift sft` (Env A) | BF16, 12.5 Hz AuT, `r=8`, `transformers>=4.50` | 1×16–24 GiB | Variable-length Mel features and long multilingual sequences |
+| **Qwen2.5-Omni-7B Thinker Single-GPU LoRA** | `ms-swift` single-GPU `swift sft` (Env A) | BF16, `ENABLE_AUDIO_OUTPUT=0`, frozen towers, `r=8` | 1×24–48 GiB | Thinker-only 7B weights plus audio/vision activations |
+| **Qwen2-Audio-7B Single-GPU LoRA (Legacy)** | `ms-swift` (**isolated Env A-Legacy**) | BF16, frozen audio tower, `transformers==4.48.*` | 1×24–48 GiB | Variable-length Mel activations and `max_length=2048` |
+| **Qwen2.5-Omni-7B 4-Modal SFT** | `ms-swift` + DeepSpeed ZeRO-2 | BF16, LoRA `all-linear`, `ENABLE_AUDIO_OUTPUT=1` | 4×35 GiB | Mixed AV batch activations and resident Talker |
+| **Qwen3-Omni-30B-A3B Transformers SFT** | `ms-swift` + FlashAttention packing | BF16, LoRA, `--packing true` | 2×48 GiB | Full 30.5B MoE resident weights and expert activations |
+| **Qwen3-Omni-30B-A3B ZeRO-3 SFT** | `ms-swift` + DeepSpeed ZeRO-3 | BF16, `ENABLE_AUDIO_OUTPUT=0`, `grouped_mm` | 2×60 GiB | ZeRO-3 cross-rank parameter gather and batch size 8 |
+| **Qwen3-Omni-30B-A3B Megatron MoE** | `ms-swift` `megatron sft` (`EP=2`) | BF16, `ENABLE_AUDIO_OUTPUT=0`, SP + full recompute | 2×50 GiB | Expert-parallel All-to-All traffic and packed sequence length |
+| **Qwen2.5-Omni-7B Multimodal GRPO/DAPO** | `ms-swift` `swift rlhf` + ZeRO-2 | BF16, LoRA, `G=8`, `max_length=8192` | 4×50 GiB | 8-way long completion activations and policy ratio buffers |
+| **GSPO / SAPO Sequence-Level Full RL** | `ms-swift` / `verl-omni` + vLLM | BF16, colocated vLLM, `sleep_level=1`, `G=16` | 8×80 GiB | 16-way 8k CoT rollouts and KV-cache footprint |
+
+### 1.3 Critical Flag Red-Line Table: Why Set It & Failure Modes
+
+Before copying any 30-line production CLI below, understand these eight switches that separate stable convergence from silent deadlocks or catastrophic forgetting:
+
+| Flag / Switch | Why Set It | What Breaks When Misconfigured |
+| :--- | :--- | :--- |
+| **`ENABLE_AUDIO_OUTPUT=0`** | Skips loading Talker and Token2Wav before graph build so only Thinker enters training | Omitting under DeepSpeed ZeRO-3 shards Talker without ever running its forward pass, causing rank deadlocks and save failures (see §2.4) |
+| **`--freeze_vit true --freeze_aligner true`** | Protects pretrained visual and audio-alignment towers during small-sample cold starts | Unfreezing everything with <1k clips corrupts general perception; unfreeze `freeze_aligner=false` plus text replay only for new dialects/domains |
+| **Text replay ratio $\rho_{\mathrm{txt}} \approx 0.5$** | Mixes 30%–50% pure-text instruction replay into audio SFT batches | Audio-only fine-tuning triggers "speech tax" forgetting, degrading reasoning, coding, and multi-turn instruction following |
+| **`--lora_rank 8 --lora_alpha 32`** | Preserves the canonical $\alpha / r = 4$ scaling ratio for capacity and stability | Inflating `alpha` amplifies the effective learning rate into loss oscillation; setting `alpha` too low slows domain acoustic adaptation |
+| **`--num_generations 8` (`G`)** | Samples $G$ online candidates per prompt to estimate group baseline mean and std | Small $G$ (e.g., `2`) injects noisy advantage estimates; excessive $G$ multiplies long-completion activations into OOM |
+| **`--beta 0.0` / `use_kl_in_reward=False`** | Modern GRPO/GSPO/DAPO relies on ratio clipping and frees reference-model VRAM | Heavy KL penalties constrain acoustic CoT exploration while keeping an extra full reference model resident in VRAM |
+| **`--moe_aux_loss_coeff 1e-3`** | Forces sparse MoE routers to spread audio tokens across experts evenly | Disabling load balancing collapses audio tokens onto hot experts, triggering per-GPU memory spikes and divergence |
+| **`VIDEO_MAX_PIXELS` / `FPS_MAX_FRAMES`** | Enforces hard caps on high-resolution long video clips in four-modal batches | Uncapped outlier videos spike attention activation memory mid-run and crash jobs with sporadic OOMs |
 
 ---
 
-## 2. `modelscope/ms-swift` Source Audit & Training Recipes (`[A-Source Verified]`)
+## 2. Core Upstream Source Anatomy & Training Recipes for `modelscope/ms-swift` (`[A-Source Verified]`)
 
-Every file path, class name, environment variable, and CLI flag in this section is verified against upstream [`modelscope/ms-swift`](https://github.com/modelscope/ms-swift) (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under `swift/model/models/` and `swift/template/templates/` for `swift sft`, `megatron sft`, and `swift rlhf`.
+Every file path, class name, environment variable, and CLI flag below is verified line by line against upstream [`modelscope/ms-swift`](https://github.com/modelscope/ms-swift) (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under `swift/model/models/` and `swift/template/templates/` for `swift sft`, `megatron sft`, and `swift rlhf` (the full 8-family registry is postponed to §5.1 as a lookup table).
 
-### 2.1 Active Audio & Omni Model Family Registry (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+### 2.1 Reward Routing & Group Advantage Anatomy in `grpo_algorithm.py` (`[A-Source Verified]`)
 
-Auditing `swift/model/models/` alongside 2025–2026 upstream ecosystems gives the active model matrix below, while collapsing legacy 2023–2024 checkpoints into a single compatibility footnote row:
+Alongside `swift/model/models/qwen.py` (dissected in §2.4), the most important upstream file for audio RL is `swift/rl_core/grpo_algorithm.py`. It dispatches each batch of online `GRPOSample` completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the `[N, n_funcs]` matrix, and computes group-relative advantages (matching Layer-1 [`ch11/core/grpo_dpo_diffro_toy.py`](../../ch11/core/grpo_dpo_diffro_toy.py)):
 
-| No. | Model Type Key | Source File / Ecosystem | Loader / Template Summary | Supported Modalities & Checkpoints | Key Dependencies & License Notes |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `qwen3_5_omni` | `modelscope/ms-swift` & `vllm-omni` | 3:1 Gated DeltaNet hybrid MoE + **ARIA** alignment | 4-modal 256K long-context (`Qwen3.5-Omni`, `arXiv:2604.15804`) | **Plus/Flash/Light are closed APIs**; compatible open variants require `transformers>=4.50` and current `qwen-omni-utils` |
-| 2 | `qwen3_omni_moe` | `swift/model/models/qwen.py` | `Qwen3OmniLoader` / `Qwen3OmniTemplate` | 4-modal MoE (30B-A3B Thinker / ~35.3B full bundle, Apache-2.0) | Requires `qwen-omni-utils>=0.0.9`; set `ENABLE_AUDIO_OUTPUT=0` under ZeRO-3 |
-| 3 | `qwen3_asr` | `swift/model/models/qwen.py` | `Qwen3ASR` loader & template | Multilingual ASR & timestamps (0.6B / 1.7B, Apache-2.0) | 12.5 Hz AuT encoder; native `transformers>=4.50` single-GPU flagship |
-| 4 | `qwen2_5_omni` | `swift/model/models/qwen.py` | `Qwen2_5OmniLoader` / `Qwen2_5OmniTemplate` | Text + image + audio + video (3B / 7B) | Requires `qwen-omni-utils` and `decord`; 7B is Apache-2.0, 3B weights are NC |
-| 5 | `minicpmo` | `swift/model/models/minicpm.py` | MiniCPM-o series loader & template | On-device AV full-duplex (MiniCPM-o 2.6 / 4.5) | Distinguish half-duplex dialogue templates from 1 Hz unit-sliced templates |
-| 6 | `step_audio` / `step_audio2_mini` | `swift/model/models/stepfun.py` | Step-Audio & Step-Audio 2 mini loaders | 8B native S2S dialogue and tool calling (Apache-2.0) | Lightweight native S2S baseline; note `Step-Audio-R1.5` (32B) weights are closed |
-| 7 | `gemma4` / `voxtral` | Upstream `ms-swift` / `trl` + `mistral-common` | Native audio encoder + causal streaming adapters | `Gemma 4` (`2607.02770`); `Voxtral-Mini-4B-Realtime` (`2602.11298`) | **Only Gemma 4 `E2B/E4B/12B Unified` support native audio** (26B/31B lack audio); both Apache-2.0 |
-| 8 | `qwen2_audio` | `swift/model/models/qwen.py` | `Qwen2AudioLoader` | Audio + text (Qwen2-Audio-7B-Instruct) | **Version isolation**: run strictly in Env A-Legacy (`transformers==4.48.*`) |
-| — | *Legacy 2023–2024* | `qwen.py` / `llama.py` / `mllm.py` / `internlm.py` | `qwen_audio`, `llama3_1_omni`, `megrez_omni`, `xcomposer2_5_ol_audio` | Early fixed-30 s audio or tri-modal checkpoints | Retained for backward compatibility; `llama3_1_omni` carries NC/Llama terms; start new jobs on rows 2–7 |
+```python
+# Source anatomy: ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func & group advantage)
+# Layer-1 pure-NumPy twin: ch11/core/grpo_dpo_diffro_toy.py
+def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: int):
+    # 1) Assemble reward matrix: N = B * G candidate completions, each func returns length-N vector
+    n_samples = len(samples)
+    rewards_per_func = torch.zeros((n_samples, len(reward_funcs)))  # [N, n_funcs]
+    for col, fn in enumerate(reward_funcs):
+        rewards_per_func[:, col] = torch.tensor(fn(samples))        # supports rules, async, or RM plugins
+
+    # 2) Weighted sum per completion, reshaped into prompt groups [B, G]
+    total_rewards = (rewards_per_func * reward_weights).sum(dim=-1).view(-1, group_size)
+
+    # 3) Group-normalized advantage: the exact mathematical origin of "zero-variance collapse"!
+    #    When all G completions pass or fail together, std == 0 -> advantages == 0 -> policy gradient vanishes
+    mean_r = total_rewards.mean(dim=1, keepdim=True)                # [B, 1]
+    std_r = total_rewards.std(dim=1, keepdim=True)                  # [B, 1]
+    advantages = (total_rewards - mean_r) / (std_r + 1e-4)          # Dr. GRPO removes division by std_r
+    return advantages.view(-1)                                      # [N]
+```
+
+Reading those 15 lines immediately reveals why §2.6 introduces **DAPO** (dynamically filtering `std == 0` all-pass/all-fail groups) and **Dr. GRPO** (removing the `std_r` denominator bias).
 
 ### 2.2 Modern Single-GPU Audio / Omni LoRA Fine-Tuning Recipes (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-To avoid `transformers` version clashes, start in **Env A (`transformers>=4.50`)** using Apache-2.0 checkpoints. Pick **`Qwen3-ASR-1.7B`** (1x16–24 GiB) for domain ASR adaptation, or **`Qwen2.5-Omni-7B` Thinker** with `ENABLE_AUDIO_OUTPUT=0` (1x24–48 GiB) for multimodal audio instruction tuning:
+After passing the 3-clip sanity check in §1.1, launch full single-GPU fine-tuning in **Env A (`transformers>=4.50`)** on Apache-2.0 checkpoints. Use **`Qwen3-ASR-1.7B`** (1×16–24 GiB) for domain ASR and hotword adaptation, or **`Qwen2.5-Omni-7B` Thinker** with `ENABLE_AUDIO_OUTPUT=0` (1×24–48 GiB) for multimodal audio instruction tuning:
 
 ```bash
-# Modern Flagship Recipes (Env A, transformers>=4.50, Apache-2.0 clean):
 # Option 1: Qwen3-ASR-1.7B single-GPU domain ASR LoRA (1 * 16-24 GiB)
 CUDA_VISIBLE_DEVICES=0 \
 swift sft \
@@ -86,14 +155,10 @@ swift sft \
     --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#20000' \
     --load_from_cache_file true \
     --split_dataset_ratio 0.01 \
-    --tuner_type lora \
-    --torch_dtype bfloat16 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --gradient_accumulation_steps 8 \
-    --learning_rate 1e-4 \
+    --tuner_type lora --torch_dtype bfloat16 \
     --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    --max_length 2048 --warmup_ratio 0.05 \
+    --num_train_epochs 1 --per_device_train_batch_size 2 --gradient_accumulation_steps 8 \
+    --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
     --output_dir output/qwen3_asr_lora
 
 # Option 2: Qwen2.5-Omni-7B Thinker single-GPU audio/omni LoRA (1 * 24-48 GiB)
@@ -101,18 +166,20 @@ CUDA_VISIBLE_DEVICES=0 \
 ENABLE_AUDIO_OUTPUT=0 \
 swift sft \
     --model Qwen/Qwen2.5-Omni-7B \
+    # Mix 5,000 pure-text replay examples (rho_txt ~ 0.33) to prevent speech-tax forgetting
     --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
               'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
     --tuner_type lora --torch_dtype bfloat16 \
     --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
     --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    # Freeze vision tower and aligner to focus adaptation on multimodal instruction following
     --freeze_vit true --freeze_aligner true --max_length 2048 \
     --output_dir output/qwen25_omni_thinker_1gpu_lora
 ```
 
-> **Legacy `Qwen2-Audio-7B-Instruct` Compatibility Note**: To reproduce `examples/train/multimodal/audio.sh`, activate **Env A-Legacy (`transformers==4.48.*`)**, pass `--model Qwen/Qwen2-Audio-7B-Instruct`, and drop `ENABLE_AUDIO_OUTPUT=0` so it never collides with the `transformers>=4.50` main environment.
+> **Legacy `Qwen2-Audio-7B-Instruct` Compatibility Note**: To reproduce `examples/train/multimodal/audio.sh`, activate **Env A-Legacy (`transformers==4.48.*`)**, set `--model Qwen/Qwen2-Audio-7B-Instruct`, and drop `ENABLE_AUDIO_OUTPUT=0` so it never clashes with the `transformers>=4.50` primary environment.
 
-Custom audio SFT datasets follow JSONL format with `<audio>` placeholders inside message strings and ordered absolute file paths in the sibling `audios` array. To preserve general text reasoning during fine-tuning, set `freeze_aligner` to `false` while mixing 30%–50% text-only instruction replay samples:
+Custom audio SFT datasets follow JSONL format with `<audio>` placeholders inside message strings and ordered absolute file paths in the sibling `audios` array. To adapt to a new acoustic domain while preserving general text reasoning, set `freeze_aligner` to `false` and retain 30%–50% pure-text instruction replay samples:
 
 ```json
 {"messages": [{"role": "user", "content": "<audio>Transcribe this utterance and classify the speaker's emotion."}, {"role": "assistant", "content": "Transcript: The flight has been delayed by two more hours.\nEmotion: angry"}], "audios": ["/data/wavs/clip_001.wav"]}
@@ -120,13 +187,13 @@ Custom audio SFT datasets follow JSONL format with `<audio>` placeholders inside
 
 ### 2.3 Four-Modal Omni DeepSpeed ZeRO-2 Joint SFT Recipe (`[A-Source Verified]`)
 
-When a single batch mixes text, image, audio, and video samples, video frame counts and resolution caps dominate peak activation memory. The verified 4x35 GiB script `examples/train/multimodal/omni/sft.sh` caps `VIDEO_MAX_PIXELS`, `FPS_MAX_FRAMES`, and `MAX_PIXELS` via environment variables and trains all four modalities under `--deepspeed zero2`:
+When a single batch mixes text, image, audio, and video samples, video frame counts and resolution caps dominate peak activation memory. The verified 4×35 GiB script `examples/train/multimodal/omni/sft.sh` caps `VIDEO_MAX_PIXELS`, `FPS_MAX_FRAMES`, and `MAX_PIXELS` via environment variables and trains all four modalities under `--deepspeed zero2`:
 
 ```bash
 # Source path: ms-swift/examples/train/multimodal/omni/sft.sh (4 * 35 GiB)
 nproc_per_node=4
 
-# Warning: if switching to DeepSpeed ZeRO-3, you MUST set ENABLE_AUDIO_OUTPUT=0 (see §2.4)
+# [1] Vision/video memory caps & distributed env (switching to ZeRO-3 requires ENABLE_AUDIO_OUTPUT=0; see §2.4)
 CUDA_VISIBLE_DEVICES=0,1,2,3 \
 ENABLE_AUDIO_OUTPUT=1 \
 NPROC_PER_NODE=$nproc_per_node \
@@ -135,36 +202,27 @@ FPS_MAX_FRAMES=12 \
 MAX_PIXELS=1003520 \
 swift sft \
     --model Qwen/Qwen2.5-Omni-7B \
+    # [2] Balanced four-modal mix: text + OCR images + ASR audio + video chat
     --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
               'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
               'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
               'swift/VideoChatGPT:all#2000' \
-    --load_from_cache_file true \
-    --split_dataset_ratio 0.01 \
-    --tuner_type lora \
-    --torch_dtype bfloat16 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 1 \
-    --per_device_eval_batch_size 1 \
-    --learning_rate 1e-4 \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --freeze_vit true \
-    --freeze_aligner true \
+    --load_from_cache_file true --split_dataset_ratio 0.01 \
+    # [3] LoRA hyperparameters and vision/aligner freeze policy
+    --tuner_type lora --torch_dtype bfloat16 \
+    --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_vit true --freeze_aligner true \
+    # [4] Effective global batch size = 1 * 4 * (16 / 4) = 16
+    --num_train_epochs 1 --per_device_train_batch_size 1 --per_device_eval_batch_size 1 \
     --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
-    --eval_steps 50 \
-    --save_steps 50 \
-    --save_total_limit 2 \
-    --logging_steps 5 \
-    --max_length 2048 \
-    --output_dir output/qwen25_omni_4mod \
-    --warmup_ratio 0.05 \
-    --dataloader_num_workers 4 \
-    --deepspeed zero2
+    --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
+    # [5] Evaluation, checkpoint retention, and ZeRO-2 scheduling
+    --eval_steps 50 --save_steps 50 --save_total_limit 2 --logging_steps 5 \
+    --dataloader_num_workers 4 --deepspeed zero2 \
+    --output_dir output/qwen25_omni_4mod
 ```
 
-Two companion scripts in the same repository are directly reusable: `examples/train/packing/qwen2_5_omni.sh` enables sequence packing to curb padding waste on short multimodal clips, and `examples/export/quantize/omni/gptq.sh` applies GPTQ quantization to the Thinker backbone post-SFT without degrading the acoustic front-end or vocoder.
+Two companion scripts in the same repository are directly reusable: `examples/train/packing/qwen2_5_omni.sh` enables sequence packing to eliminate padding waste on short multimodal clips, and `examples/export/quantize/omni/gptq.sh` exports GPTQ-quantized Thinker backbones post-SFT without degrading the acoustic front-end or vocoder.
 
 ### 2.4 Line-by-Line Mechanics of the DeepSpeed ZeRO-3 `ENABLE_AUDIO_OUTPUT=0` Trap (`[A-Source Verified]`)
 
@@ -206,12 +264,13 @@ def get_model(self, model_dir: str, config, processor, model_kwargs):
 
 For sparse MoE omni models like `Qwen3-Omni-30B-A3B-Instruct` (30.5B Thinker / ~35.3B full bundle, 3.3B active parameters), `ms-swift` offers a three-tier escalation ladder from Transformers to Megatron-Core, plus Ascend NPU scripts under `examples/ascend/train/qwen3_omni/`:
 
-- **Tier 1 (Transformers + Packing, 2x48 GiB)**: `examples/models/qwen3_omni/transformers.sh` sets `--packing true --attn_impl flash_attn --gradient_checkpointing true` for rapid small-scale instruction checks.
-- **Tier 2 (Transformers + ZeRO-3 + Grouped MM, 2x60 GiB)**: `examples/models/qwen3_omni/zero3.sh` adds `--experts_impl grouped_mm --padding_free true --deepspeed zero3`, fusing sparse expert GEMMs into one grouped kernel (always pass `ENABLE_AUDIO_OUTPUT=0` in production launches).
-- **Tier 3 (Megatron-Core Expert Parallelism `EP=2`, 2x50 GiB)**: `examples/megatron/multimodal/omni/moe.sh` delivers the highest long-sequence throughput:
+- **Tier 1 (Transformers + Packing, 2×48 GiB)**: `examples/models/qwen3_omni/transformers.sh` sets `--packing true --attn_impl flash_attn --gradient_checkpointing true` for rapid small-scale instruction checks.
+- **Tier 2 (Transformers + ZeRO-3 + Grouped MM, 2×60 GiB)**: `examples/models/qwen3_omni/zero3.sh` adds `--experts_impl grouped_mm --padding_free true --deepspeed zero3`, fusing sparse expert GEMMs into one grouped kernel (always pass `ENABLE_AUDIO_OUTPUT=0` in production launches).
+- **Tier 3 (Megatron-Core Expert Parallelism `EP=2`, 2×50 GiB)**: `examples/megatron/multimodal/omni/moe.sh` delivers the highest long-sequence throughput:
 
 ```bash
 # Source path: ms-swift/examples/megatron/multimodal/omni/moe.sh (2 * 50 GiB)
+# [1] Allocator fragmentation guard, skip Talker, and cap vision tokens
 PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
 ENABLE_AUDIO_OUTPUT=0 \
 NPROC_PER_NODE=2 \
@@ -221,97 +280,74 @@ FPS_MAX_FRAMES=12 \
 CUDA_VISIBLE_DEVICES=0,1 \
 megatron sft \
     --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
-    --save_safetensors true \
-    --merge_lora false \
+    --save_safetensors true --merge_lora false \
+    # [2] Multimodal datasets and LoRA freeze policy
     --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
               'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
               'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
-    --load_from_cache_file true \
-    --tuner_type lora \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --sequence_parallel true \
-    --packing true \
-    --freeze_llm false \
-    --freeze_vit true \
-    --freeze_aligner true \
-    --split_dataset_ratio 0.01 \
+    --load_from_cache_file true --split_dataset_ratio 0.01 \
+    --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --freeze_llm false --freeze_vit true --freeze_aligner true \
+    # [3] Four core Megatron MoE speed & load-balancing flags
+    --sequence_parallel true --packing true \
     --expert_model_parallel_size 2 \
     --moe_permute_fusion true \
     --moe_grouped_gemm true \
     --moe_shared_expert_overlap true \
     --moe_aux_loss_coeff 1e-3 \
-    --micro_batch_size 1 \
-    --global_batch_size 4 \
-    --recompute_granularity full \
-    --recompute_method uniform \
-    --recompute_num_layers 1 \
-    --finetune true \
-    --cross_entropy_loss_fusion true \
-    --lr 1e-4 \
-    --lr_warmup_fraction 0.05 \
-    --min_lr 1e-5 \
-    --num_train_epochs 1 \
-    --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct \
-    --eval_steps 100 \
-    --save_steps 100 \
-    --max_length 4096 \
-    --dataloader_num_workers 8 \
-    --dataset_num_proc 8
+    # [4] Full-layer activation recompute & fused cross-entropy to cap logit VRAM spikes
+    --micro_batch_size 1 --global_batch_size 4 \
+    --recompute_granularity full --recompute_method uniform --recompute_num_layers 1 \
+    --finetune true --cross_entropy_loss_fusion true \
+    --lr 1e-4 --lr_warmup_fraction 0.05 --min_lr 1e-5 --num_train_epochs 1 \
+    --eval_steps 100 --save_steps 100 --max_length 4096 \
+    --dataloader_num_workers 8 --dataset_num_proc 8 \
+    --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct
 ```
 
-Four switches govern MoE stability and speed: `--moe_permute_fusion true` and `--moe_grouped_gemm true` fuse routing with grouped GEMMs, while `--moe_shared_expert_overlap true` hides cross-GPU traffic behind compute.
-
-Add `--moe_aux_loss_coeff 1e-3` to prevent audio-token expert collapse, and enable `--cross_entropy_loss_fusion true` to avoid logit memory spikes.
+Four switches govern MoE stability and speed: `--moe_permute_fusion true` and `--moe_grouped_gemm true` fuse routing with grouped GEMMs, while `--moe_shared_expert_overlap true` hides cross-GPU traffic behind compute. Add `--moe_aux_loss_coeff 1e-3` to prevent audio-token expert collapse, and enable `--cross_entropy_loss_fusion true` to avoid large-vocabulary logit memory spikes.
 
 ### 2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO & 2026 Post-RLVR Recipes (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
 Auditing `swift/rl_core/grpo_algorithm.py`, `swift/rlhf_trainers/grpo_trainer.py`, `swift/megatron/trainers/grpo_trainer.py`, and `swift/ray/megatron/grpo_trainer.py` confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering **GRPO**, **GSPO**, **DAPO**, **Dr. GRPO**, **SAPO**, **CISPO**, **RLOO**, and **REINFORCE++**.
 
-Inside `swift/rl_core/grpo_algorithm.py`, `compute_rewards_per_func()` dispatches synchronous rule verifiers, async coroutines, or `nn.Module` reward models across each batch of `GRPOSample` objects, assembling the `[N, n_funcs]` matrix for group-relative advantage estimation.
-
-#### Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4x50 GiB, ZeRO-2)
+#### Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4×50 GiB, ZeRO-2)
 
 ```bash
 # Source path: ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh (4 * 50 GiB)
-MAX_PIXELS=1003520 \
-NPROC_PER_NODE=4 \
-ENABLE_AUDIO_OUTPUT=1 \
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
+MAX_PIXELS=1003520 NPROC_PER_NODE=4 ENABLE_AUDIO_OUTPUT=1 CUDA_VISIBLE_DEVICES=0,1,2,3 \
 swift rlhf \
-    --rlhf_type grpo \
-    --model Qwen/Qwen2.5-Omni-7B \
-    --reward_funcs external_r1v_acc format \
-    --reward_weights 1 0.5 \
-    --tuner_type lora \
-    --lora_rank 8 \
-    --lora_alpha 32 \
-    --target_modules all-linear \
-    --torch_dtype bfloat16 \
-    --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 \
-    --load_from_cache_file true \
+    --rlhf_type grpo --model Qwen/Qwen2.5-Omni-7B \
+    # [1] External reward plugins and weights (accuracy 1.0 + format check 0.5)
+    --reward_funcs external_r1v_acc format --reward_weights 1 0.5 \
     --external_plugins examples/train/grpo/plugin/plugin.py \
-    --max_completion_length 2048 \
-    --num_train_epochs 1 \
-    --per_device_train_batch_size 2 \
-    --per_device_eval_batch_size 2 \
-    --learning_rate 1e-5 \
-    --gradient_accumulation_steps 1 \
-    --max_length 8192 \
-    --num_generations 8 \
-    --temperature 1.0 \
-    --top_p 0.99 \
-    --top_k 50 \
+    --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 --load_from_cache_file true \
+    # [2] LoRA adapter and conservative RL learning rate (~1/10 of SFT LR)
+    --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
+    --torch_dtype bfloat16 --learning_rate 1e-5 --num_train_epochs 1 \
+    # [3] Group rollout sampling: G=8 completions per prompt at temperature 1.0
+    --per_device_train_batch_size 2 --per_device_eval_batch_size 2 --gradient_accumulation_steps 1 \
+    --max_length 8192 --max_completion_length 2048 \
+    --num_generations 8 --temperature 1.0 --top_p 0.99 --top_k 50 \
     --system 'examples/train/grpo/prompt.txt' \
-    --deepspeed zero2 \
-    --log_completions true \
-    --output_dir output/qwen25_omni_grpo
+    --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
 ```
 
-#### Recipe B: GSPO, DAPO, Dr. GRPO, SAPO & CISPO Policy Switches (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+#### Recipe B: GRPO Family Evolution & Policy Switch Map (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
-To cure MoE routing jitter, zero-variance group collapse, and response-length bias, modern 2025–2026 policy optimizers map to these exact flags across `ms-swift`, `verl`, and `TRL` (derivations in Chapter 11 `§11.4` and Appendix C `§21.1`):
+Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches **one specific piece** of standard GRPO in response to **three concrete audio/MoE failure symptoms**:
+
+```text
+Three Failure Modes of Standard GRPO on Speech MoE Models:
+  ├─ Symptom 1: MoE routing jitter causes token-level IS ratio products to explode
+  │             ──► GSPO (sequence geometric-mean ratio) / SAPO (smooth soft gating)
+  ├─ Symptom 2: All-pass/all-fail groups have std=0 (zero gradient) + long-reply bias
+  │             ──► DAPO (dynamic group filtering + Clip-Higher + token-mean loss)
+  └─ Symptom 3: Length/std divisor biases dilute hard items / hard clips kill rare tokens
+                ──► Dr. GRPO (remove length & std biases) / CISPO (clip IS weights directly)
+```
+
+The table below maps each variant to its exact flags across `ms-swift`, `verl`, and `TRL` (full derivations live in Chapter 11 `§11.4` and Appendix C `§21.1`):
 
 | Algorithm & Reference | Core Algorithmic Fix | Key Flags (`ms-swift` / `verl` / `TRL`) | Best Audio / Omni Use Case |
 | :--- | :--- | :--- | :--- |
@@ -321,36 +357,39 @@ To cure MoE routing jitter, zero-variance group collapse, and response-length bi
 | **SAPO**<br>`arXiv:2511.20347` | Replaces hard clipping with temperature-controlled smooth soft gating | `ms-swift` `--loss_type sapo` (paired with colocated vLLM `sleep_level=1`) | Smooth, low-variance policy updates on sparse MoE backbones |
 | **CISPO**<br>`arXiv:2506.13585` | Clips IS weights directly instead of objective ratios so rare reflection tokens keep gradients | Custom or `verl` IS-weight clip hook preserving low-probability tokens | Multi-step acoustic reasoning and complex tool-call recovery |
 
-#### Recipe C: Flow-Matching RL, Few-Step Distillation & 2026 Post-RLVR Shift (`[B-Official Docs & Paper]`)
+#### Recipe C: Continuous Flow-Matching RL, Few-Step Distillation & 2026 Post-RLVR Shift (`[B-Official Docs & Paper]`)
 
 Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 11 `§11.4–11.5`):
 
 - **Continuous Flow-Matching Online RL (`Flow-GRPO` `arXiv:2505.05470` / `DanceGRPO` `arXiv:2505.07818`)**: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying `F5R-TTS` `arXiv:2504.02407`).
 - **Few-Step Distillation + Metric RL (`DMOSpeech` `arXiv:2410.11097` / `DMOSpeech 2` `arXiv:2507.14988`)**: Combines `DMD2` distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.
-- **Post-RLVR Critique & Rubric Generative-RM Audio RLHF**: `Omni-R1` (`arXiv:2505.09439`) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. **`Step-Audio-R1.5`** (`arXiv:2604.25719`, 32B closed weights; distinct from dual-brain `Step-Audio-R1.1`) diagnoses the **"Verifiable Reward Trap"** where pure RLVR flattens prosody and empathy, pivoting to **Rubric Generative-RM Audio RLHF** (`77.97` 8-bench avg, `MMSU 98.30`, `MMAU 77.90`, `Audio MC 41.15`). Companion **`StepAudio 2.5`** (`arXiv:2605.23463`) pairs task-tailored RLHF with verifiable ASR MTP, while **`Qwen3.5-Omni`** (`arXiv:2604.15804`) adds **ARIA** streaming speech alignment.
+- **Post-RLVR Critique & Rubric Generative-RM Audio RLHF**: `Omni-R1` (`arXiv:2505.09439`) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. **`Step-Audio-R1.5`** (`arXiv:2604.25719`, 32B closed weights; distinct from dual-brain `Step-Audio-R1.1`) diagnoses the **"Verifiable Reward Trap"** where pure RLVR flattens prosody and empathy, pivoting to **Rubric Generative-RM Audio RLHF** (`77.97` 8-bench avg, `MMSU 98.30`, `MMAU 77.90`, `Audio MC 41.15`). Companion **`StepAudio 2.5`** (`arXiv:2605.23463`) pairs task-tailored RLHF with verifiable ASR MTP, while **`Qwen3.5-Omni`** (`arXiv:2604.15804`) adds **ARIA** adaptive-rate interleaved alignment for streaming speech generation.
 
 ---
 
-## 3. Distributed Multimodal RL: `verl` & `verl-omni` (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 3. Distributed Multimodal RL: `verl` & `verl-omni` Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At 30B+ MoE scale, rollout generation often exceeds 70% of wall-clock time. ByteDance's `verl-project/verl` and `verl-project/verl-omni` (both Apache-2.0) decouple FSDP/Megatron training from asynchronous `vllm-omni` rollouts via HybridFlow.
+At 30B+ MoE scale or multi-node AV rollout lengths, generation often consumes over 70% of wall-clock time. ByteDance's `verl-project/verl` (formerly `volcengine/verl`, Apache-2.0) and its official omni extension `verl-project/verl-omni` (Apache-2.0) decouple FSDP/Megatron training from asynchronous `vllm-omni` rollouts via HybridFlow.
 
 ### 3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with `verl-omni` (`[C-Isolated GPU Recipe]`)
 
-Always export `VERL_USE_EXTERNAL_MODULES=verl_omni` before launch so the multimodal data collator and `vllm_omni` rollout backend register properly. The repo ships preset `examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh`; a minimal general invocation looks like this:
+Always export `VERL_USE_EXTERNAL_MODULES=verl_omni` before launch so the multimodal data collator and `vllm_omni` rollout backend register properly. The repo ships preset `examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh`; a minimal annotated launch looks like this:
 
 ```bash
 export VERL_USE_EXTERNAL_MODULES=verl_omni
 
 python3 -m verl_omni.trainer.main_omni \
   --config-name=omni_trainer \
+  # [1] Audio-visual multimodal Parquet train and validation shards
   data.train_files="$HOME/data/avqa_r1/train.parquet" \
   data.val_files="$HOME/data/avqa_r1/test.parquet" \
+  # [2] FSDP-sharded actor paired with 2-GPU TP=2 async vllm_omni rollouts
   actor_rollout_ref.model.path="Qwen/Qwen3-Omni-30B-A3B-Instruct" \
   actor_rollout_ref.actor.strategy=fsdp \
   actor_rollout_ref.actor.ppo_mini_batch_size=16 \
   actor_rollout_ref.rollout.name=vllm_omni \
   actor_rollout_ref.rollout.tensor_parallel_size=2 \
+  # [3] Policy estimator without KL reward penalty (frees reference VRAM & aids exploration)
   algorithm.adv_estimator=grpo \
   algorithm.use_kl_in_reward=False \
   reward.reward_manager.source=register \
@@ -361,7 +400,7 @@ python3 -m verl_omni.trainer.main_omni \
 
 ### 3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (`[B-Official Docs & Paper]`)
 
-Coarse rule rewards trigger inverted scaling (`Step-Audio-R1` `arXiv:2511.15848`) and the Verifiable Reward Trap (`Step-Audio-R1.5` `arXiv:2604.25719`). Combine verifiable rules, rubric judges, and differentiable rewards (`DiffRO`) in `ms-swift` or `verl-omni`:
+Coarse rule rewards trigger inverted scaling (`Step-Audio-R1` `arXiv:2511.15848`) and the Verifiable Reward Trap (`Step-Audio-R1.5` `arXiv:2604.25719`). Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (`DiffRO`) in `ms-swift` `--external_plugins` or `verl-omni` `reward_manager`:
 
 | Task Family | Primary Verifiable Accuracy Reward $R_{\mathrm{acc}}$ | Auxiliary Format / Rubric Generative Judge | Anti-Hacking Safeguards |
 | :--- | :--- | :--- | :--- |
@@ -371,8 +410,10 @@ Coarse rule rewards trigger inverted scaling (`Step-Audio-R1` `arXiv:2511.15848`
 | **Zero-Shot Expressive TTS** | Frozen ASR WER + WavLM `SIM-o` + UTMOS / SER | Non-verbal vocalization `NV-CER` & duration outlier penalty | Use differentiable `DiffRO` for discrete tokens; pair continuous flow models with `Flow-GRPO` or `DMOSpeech 2` |
 | **Full-Duplex Turn Control (DuplexPO)** | Factorized conversational reward `FCDR` over dynamic critical windows | Decouple "when to speak/yield" from "what to say" reward axes | Prevents degenerate always-silent policies or aggressive interruptive policies |
 
+The plugin skeleton below runs in pure Python with zero GPU (including a `__main__` self-test):
+
 ```python
-# Minimal temporal grounding + format RLVR plugin skeleton (compatible with ms-swift / verl-omni)
+# Minimal temporal grounding + format RLVR plugin skeleton (ms-swift / verl-omni compatible, CPU-runnable)
 import re
 
 
@@ -392,21 +433,24 @@ def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) 
     think_match = re.search(r"<think>(.*?)</think>", completion, re.S)
     len_pen = 0.1 if (think_match and len(think_match.group(1)) > 1600) else 0.0
     return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
+
+
+if __name__ == "__main__":
+    gold = (1.20, 2.80)
+    good = "<think>Sharp high-frequency bark burst begins near 1.2s.</think><answer>[1.25, 2.75]</answer>"
+    bad_long = "<think>" + "guess " * 320 + "</think><answer>[0.0, 4.0]</answer>"
+    print(f"good={audio_temporal_rlvr_reward(good, gold):.3f} | bad_long={audio_temporal_rlvr_reward(bad_long, gold):.3f}")
 ```
 
 ---
 
 ## 4. Large-Scale Audio Data Engineering: `Emilia-Pipe`, `Lhotse` & `varlen` Packing (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (`TWIST` `2305.13009`, `AudioPaLM` `2306.12925`).
-
-See [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable recipes.
+Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (`TWIST` `2305.13009`, `AudioPaLM` `2306.12925`). See [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.
 
 ### 4.1 `Emilia-Pipe` CLI Recipe & Commercial-Clean `Emilia-YODAS` Isolation (`[C-Isolated GPU Recipe]`)
 
-Amphion's `Emilia-Pipe` (`arXiv:2407.05361`, `open-mmlab/Amphion/tree/main/preprocessors/Emilia`) and long-dialogue `Emilia2` (`arXiv:2611.13614`, 229k h) standardize 24 kHz cleaning.
-
-Enforce the license boundary strictly: `Emilia` (101k h) and `Emilia2` are **CC-BY-NC-4.0**, whereas isolated **`Emilia-YODAS` (`arXiv:2501.15907`, 114k+ h) is CC-BY-4.0**:
+Amphion's `Emilia-Pipe` (`arXiv:2407.05361`, `open-mmlab/Amphion/tree/main/preprocessors/Emilia`) and long-dialogue `Emilia2` (`arXiv:2611.13614`, 229k h) standardize 24 kHz cleaning. Enforce the license boundary strictly: original `Emilia` (101k h) and `Emilia2` are **CC-BY-NC-4.0**, whereas isolated **`Emilia-YODAS` (`arXiv:2501.15907`, 114k+ h) is CC-BY-4.0**:
 
 ```bash
 # Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)
@@ -434,11 +478,18 @@ print(next(iter(ds["train"])).keys())
 
 ### 4.2 `Lhotse` Dynamic Duration Bucketing, `WebDataset` Shards & `varlen` Packing (`[C-Isolated GPU Recipe]`)
 
+First work through a **3-clip hand calculation** showing why fixed `batch_size` right-padding wastes compute. Suppose one 12.5 Hz batch holds clips of `3.2 s`, `4.0 s`, and `28.8 s` (`40`, `50`, and `360` audio tokens; `450` valid tokens total):
+
+| Assembly Strategy | GPU Tensor Shape & Total Tokens | Wasted Pad Fraction | Cross-Sample Attention Isolation |
+| :--- | :--- | :---: | :--- |
+| **Classic Right-Padding** | Padded to max length `360`: shape `(3, 360)` = `1,080` tokens | **58.3%** (`630 / 1080` wasted) | 2D `attention_mask` hides trailing pads |
+| **FlashAttention `varlen` Packing** | Concatenated 1D stream `(450,)` + `cu_seqlens = [0, 40, 90, 450]` | **0.0%** (zero waste) | Kernel enforces block-diagonal causal masks from `cu_seqlens` |
+
 Production audio and omni data loaders combine three cooperating layers:
 
-- **Sequential sharded storage (`WebDataset` / `Lhotse Shar`)**: Packs millions of short clips, transcripts, and speaker metadata into contiguous 256 MiB–1 GiB `.tar` shards streamed sequentially from S3/GCS/OSS or local NVMe, eliminating random seek overhead.
-- **Duration-aware dynamic bucketing (`Lhotse` `DynamicCutSampler`)**: Groups similar durations and bounds each batch by total seconds (`max_duration`, e.g., 180–300 s) instead of fixed `batch_size`, driving padding below 5% with stateful resumable distributed sharding for preemptible GPUs.
-- **Padding-free sequence packing (FlashAttention-2 `varlen` / `cu_seqlens`)**: During Stage 2 long-context multimodal pre-training (8k–32k tokens), concatenates independent audio+text samples end-to-end with cumulative lengths `cu_seqlens` to enforce block-diagonal causal masks with zero cross-sample leakage or pad compute.
+- **Sequential sharded storage (`WebDataset` / `Lhotse Shar`)**: Packs millions of short clips, transcripts, and speaker metadata into contiguous 256 MiB–1 GiB `.tar` shards streamed sequentially from object storage or local NVMe, eliminating random seek overhead.
+- **Duration-aware dynamic bucketing (`Lhotse` `DynamicCutSampler`)**: Groups similar durations and bounds each batch by total seconds (`max_duration`, e.g., 180–300 s) instead of fixed `batch_size`, driving padding below 5% with stateful resumable distributed sharding.
+- **Padding-free sequence packing (FlashAttention-2 `varlen` / `cu_seqlens`)**: During Stage 2 long-context multimodal pre-training (8k–32k tokens), concatenates independent audio+text samples end-to-end with zero cross-sample leakage or pad compute.
 
 ```python
 # Isolated minimal recipe: Lhotse Shar + DynamicCutSampler + FlashAttention varlen boundaries
@@ -466,9 +517,29 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ---
 
-## 5. Open-Source Speech & Omni Training Frameworks Comparison (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 5. Postponed Reference Catalog: `ms-swift` Registry, Nine Training Frameworks & Troubleshooting Matrix
 
-Beyond `ms-swift` and `verl-omni`, open-source training spans full-stack speech suites (`ESPnet`, `WeNet`, `NeMo`), lightweight fine-tuning and codec stacks (`SLAM-LLM`, `Amphion`, `LLaMA-Factory`, `Unsloth`), and general post-training engines (**`TRL`**, **`OpenRLHF`**). Nine major frameworks are compared below against `SOURCES.lock.json` Cat 4:
+Use these three lookup tables on demand to verify model type keys, compare license boundaries across nine training frameworks, and diagnose multi-GPU training failures.
+
+### 5.1 Active Audio & Omni Model Family Registry in `ms-swift` (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+
+Auditing `swift/model/models/` alongside 2025–2026 upstream ecosystems gives the active model matrix below, while collapsing legacy 2023–2024 checkpoints into a single compatibility row:
+
+| No. | Model Type Key | Source File / Ecosystem | Loader / Template Summary | Supported Modalities & Checkpoints | Key Dependencies & License Notes |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 1 | `qwen3_5_omni` | `modelscope/ms-swift` & `vllm-omni` | 3:1 Gated DeltaNet hybrid MoE + **ARIA** alignment | 4-modal 256K long-context (`Qwen3.5-Omni`, `arXiv:2604.15804`) | **Plus/Flash/Light are closed APIs**; compatible open variants require `transformers>=4.50` and current `qwen-omni-utils` |
+| 2 | `qwen3_omni_moe` | `swift/model/models/qwen.py` | `Qwen3OmniLoader` / `Qwen3OmniTemplate` | 4-modal MoE (30B-A3B Thinker / ~35.3B full bundle, Apache-2.0) | Requires `qwen-omni-utils>=0.0.9`; set `ENABLE_AUDIO_OUTPUT=0` under ZeRO-3 |
+| 3 | `qwen3_asr` | `swift/model/models/qwen.py` | `Qwen3ASR` loader & template | Multilingual ASR & timestamps (0.6B / 1.7B, Apache-2.0) | 12.5 Hz AuT encoder; native `transformers>=4.50` single-GPU flagship |
+| 4 | `qwen2_5_omni` | `swift/model/models/qwen.py` | `Qwen2_5OmniLoader` / `Qwen2_5OmniTemplate` | Text + image + audio + video (3B / 7B) | Requires `qwen-omni-utils` and `decord`; 7B is Apache-2.0, 3B weights are NC |
+| 5 | `minicpmo` | `swift/model/models/minicpm.py` | MiniCPM-o series loader & template | On-device AV full-duplex (MiniCPM-o 2.6 / 4.5) | Distinguish half-duplex dialogue templates from 1 Hz unit-sliced templates |
+| 6 | `step_audio` / `step_audio2_mini` | `swift/model/models/stepfun.py` | Step-Audio & Step-Audio 2 mini loaders | 8B native S2S dialogue and tool calling (Apache-2.0) | Lightweight native S2S baseline; note `Step-Audio-R1.5` (32B) weights are closed |
+| 7 | `gemma4` / `voxtral` | Upstream `ms-swift` / `trl` + `mistral-common` | Native audio encoder + causal streaming adapters | `Gemma 4` (`2607.02770`); `Voxtral-Mini-4B-Realtime` (`2602.11298`) | **Only Gemma 4 `E2B/E4B/12B Unified` support native audio** (26B/31B lack audio); both Apache-2.0 |
+| 8 | `qwen2_audio` | `swift/model/models/qwen.py` | `Qwen2AudioLoader` | Audio + text (Qwen2-Audio-7B-Instruct) | **Version isolation**: run strictly in Env A-Legacy (`transformers==4.48.*`) |
+| — | *Legacy 2023–2024* | `qwen.py` / `llama.py` / `mllm.py` / `internlm.py` | `qwen_audio`, `llama3_1_omni`, `megrez_omni`, `xcomposer2_5_ol_audio` | Early fixed-30 s audio or tri-modal checkpoints | Retained for backward compatibility; `llama3_1_omni` carries NC/Llama terms; start new jobs on rows 2–7 |
+
+### 5.2 Nine Open-Source Speech & Omni Training Frameworks Comparison (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+
+Beyond `ms-swift` and `verl-omni`, open-source training spans full-stack speech suites (`ESPnet`, `WeNet`, `NeMo`), lightweight fine-tuning and codec stacks (`SLAM-LLM`, `Amphion`, `LLaMA-Factory`, `Unsloth`), and general post-training engines (**`TRL`**, **`OpenRLHF`**). Nine major frameworks are audited below against `SOURCES.lock.json` Cat 4 (verified `2026-12-08`):
 
 | Framework & Official Repo | Core Scope & Representative Models | Data & Distributed Features | License & Commercial Compliance Alerts | Recommended Use Case |
 | :--- | :--- | :--- | :--- | :--- |
@@ -480,7 +551,7 @@ Beyond `ms-swift` and `verl-omni`, open-source training spans full-stack speech 
 | **[wenet-e2e/wenet](https://github.com/wenet-e2e/wenet)** | Industrial unified streaming/offline ASR (U2/U2++ DCT Conformer, OSUM multitask speech) | Native WebDataset sharded streaming + production ONNX/C++ export | Code Apache-2.0, commercial-friendly | Enterprise low-latency streaming ASR and custom Chinese/dialect speech models |
 | **[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)** | Enterprise speech & multimodal suite (Parakeet-TDT, Canary, Streaming Sortformer) | Deep integration with `Lhotse` Shar, Megatron-Core, and FP8 training | Code Apache-2.0; **Parakeet v2/v3, Canary v2, Canary-Qwen-2.5B & Streaming Sortformer v2 are CC-BY-4.0 (v2.1 NVIDIA Open Model License, commercial OK); only offline Sortformer v1 & Canary v1 are NC** | Industrial ASR/diarization training feeding directly into TensorRT-LLM / Triton serving |
 | **[hiyouga/LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory)** | Low-barrier YAML-driven fine-tuning (Qwen2-Audio, Qwen2.5-Omni, MiniCPM-o) | Supports LoRA/QLoRA, DPO, PPO, DeepSpeed, and FSDP | Code Apache-2.0; inherits target model and dataset licenses | Teams standardized on YAML pipelines focusing on half-duplex multimodal SFT/DPO |
-| **[unslothai/unsloth](https://github.com/unslothai/unsloth)** | Single-GPU memory-optimized LoRA/QLoRA/GRPO (Whisper, Orpheus/CSM TTS, Gemma 3n/4) | Custom Triton kernels delivering up to 2x speedup and 70% VRAM reduction | **Split license**: core `unsloth/*` is Apache-2.0, while **Studio UI & CLI are AGPL-3.0** | Single-GPU fine-tuning of discrete-token TTS and compact multimodal models; keep Studio UI out of proprietary stacks |
+| **[unslothai/unsloth](https://github.com/unslothai/unsloth)** | Single-GPU memory-optimized LoRA/QLoRA/GRPO (Whisper, Orpheus/CSM TTS, Gemma 3n/4) | Custom Triton kernels delivering up to 2× speedup and 70% VRAM reduction | **Split license**: core `unsloth/*` is Apache-2.0, while **Studio UI & CLI are AGPL-3.0** | Single-GPU fine-tuning of discrete-token TTS and compact multimodal models; keep Studio UI out of proprietary stacks |
 
 ```python
 # Minimal TRL Dr. GRPO + DAPO Clip-Higher snippet (Env A: pip install "trl[vllm]" peft)
@@ -512,28 +583,22 @@ ray job submit --address="http://127.0.0.1:8265" -- \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 ```
 
----
+### 5.3 Anti-Forgetting Config Diffs & Multi-GPU Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
 
-## 6. Anti-Forgetting Config Diffs & Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
-
-Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) and Chapter 11 `§11.1–11.2`. This section provides directly actionable CLI config diffs and a multi-GPU diagnostic matrix.
-
-### 6.1 Concrete Config Diffs for Anti-Forgetting & Post-RLVR Alignment
+Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) and Chapter 11 `§11.1–11.2`. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:
 
 | Engineering Goal | Mechanism & Reference | Direct Config Diff (`ms-swift` / `TRL` / `OpenRLHF`) |
 | :--- | :--- | :--- |
 | **Zero-forgetting lightweight adaptation** | MoLoRA (`2503.01743` / `2411.00774`) | `--tuner_type lora --freeze_llm true --freeze_vit true --freeze_aligner false` (or attach a dedicated `adapter_name="audio"`) |
 | **Protect math & code during SFT/CPT** | Text replay (`2404.00685` / `2305.13009`) | Mix 30%–50% pure-text instruction shards in `--dataset` and enable `--packing true` to eliminate short-clip padding |
-| **Recover reasoning after short-task SFT** | Activation Tuning (`2310.13289`) | Lower inference LoRA scaling `lora_alpha / lora_rank` to 0.5x to sample long replies, then fine-tune ~12 low-LR steps |
+| **Recover reasoning after short-task SFT** | Activation Tuning (`2310.13289`) | Lower inference LoRA scaling `lora_alpha / lora_rank` to 0.5× to sample long replies, then fine-tune ~12 low-LR steps |
 | **Shield semantics from speech gradients** | Thinker–Talker split (`Qwen3/3.5-Omni`) | Always prepend `ENABLE_AUDIO_OUTPUT=0` when training Thinker; align Talker in Stage 2 (`ARIA` or `Gander` 8:50 split) |
 | **Escape the Verifiable Reward Trap** | Rubric Audio RLHF (`2604.25719` / `2605.23463`) | Combine rule accuracy with an external generative rubric RM (prosody/emotion/naturalness) in `--reward_funcs` |
-
-### 6.2 Multi-GPU Audio & Omni Training Troubleshooting Matrix
 
 | Symptom | Most Likely Root Cause | Diagnostic Action | Recommended Engineering Fix |
 | :--- | :--- | :--- | :--- |
 | **ZeRO-3 hangs at launch or fails during save** | `ENABLE_AUDIO_OUTPUT=0` omitted on Qwen-Omni; Talker sharded without forward pass | Check logs for `talker` instantiation and `use_submodel_func` routing | Prepend `ENABLE_AUDIO_OUTPUT=0`; alternatively fall back to ZeRO-2 or switch to Megatron `EP` |
-| **Model import throws `transformers` attr errors** | `Qwen2-Audio` (`4.48.*`) mixed into a `Qwen3-ASR`/`Qwen3-Omni` (`>=4.50`) venv | Run `python -c "import transformers; print(transformers.__version__)"` | Split Env A (`>=4.50`) and Env A-Legacy (`4.48.*`) via `uv venv` per §1 |
+| **Model import throws `transformers` attr errors** | `Qwen2-Audio` (`4.48.*`) mixed into a `Qwen3-ASR`/`Qwen3-Omni` (`>=4.50`) venv | Run `python -c "import transformers; print(transformers.__version__)"` | Split Env A (`>=4.50`) and Env A-Legacy (`4.48.*`) via `uv venv` per §1.2 |
 | **Sporadic OOMs with sharp step-to-step VRAM spikes** | Uncapped long audio/high-FPS video clips or missing dynamic bucketing/packing | Log max audio seconds and vision tokens per batch | Cap `FPS_MAX_FRAMES` and `VIDEO_MAX_PIXELS`; enable `DynamicCutSampler` or `--packing true` |
 | **MoE audio SFT or RL loss diverges suddenly** | Audio tokens collapse onto a few experts, or token-level IS ratio variance explodes | Monitor per-layer expert load entropy and `max_ratio` | Enable `--moe_aux_loss_coeff 1e-3`; switch RL to **GSPO**, **SAPO** (`2511.20347`), or **CISPO** (`2506.13585`) |
 | **GRPO rewards plateau and gradients vanish** | All $G$ completions pass or fail together, yielding $\sigma_r = 0$ (zero-variance collapse) | Track `zero_std_ratio` per step | Enable **DAPO** (`2503.14476`) dynamic sampling and Clip-Higher, or add continuous partial rewards (`tIoU`, `1 - WER`) |

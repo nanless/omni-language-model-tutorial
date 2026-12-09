@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="404d40a178e9">
+<meta name="tutorial-source-digest" content="b0b6fc59d32e">
 <title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -103,6 +103,7 @@ blockquote p { margin: .35rem 0; }
 pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
 code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
 .table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
@@ -212,6 +213,139 @@ p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
 p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
 p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
 .tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
 @media (max-width: 920px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
@@ -228,7 +362,7 @@ p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
   .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
   .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
   .main { border: none; padding: 1.25rem 1rem 2.6rem; }
-  .main, .content, #main-content, article, section, pre, .table-wrap, figure { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
 }
 </style>
 <script>
@@ -262,10 +396,15 @@ window.MathJax = {
 <li><a href="00a_quickstart.html" class="active">入门前哨 · 15 分钟零 GPU 上手</a>
 <ul class="toc-sub">
 <li><a href="#sec-1">1. 零安装听觉体验与 5 分钟本地环境配置</a></li>
+<li><a href="#h3-第一步-用耳朵建立直觉-3-分钟-无需装-python">第一步：用耳朵建立直觉（3 分钟，无需装 Python）</a></li>
+<li><a href="#h3-第二步-认清-5-个目录-5-分钟配好零-gpu-环境">第二步：认清 5 个目录，5 分钟配好零 GPU 环境</a></li>
 <li><a href="#sec-2">2. 15 分钟第一个语音实验：波形、Log-Mel、RVQ 与全双工延迟</a></li>
-<li><a href="#h3-动手改一行-四个已验证的直觉实验">动手改一行：四个已验证的直觉实验</a></li>
-<li><a href="#sec-3">3. 按时间预算选定学习路线与实验台自检速查</a></li>
-<li><a href="#h3-音频试听安全与本地回归自检读法">音频试听安全与本地回归自检读法</a></li>
+<li><a href="#h3-运行前先用三步纸笔心算预测结果">运行前先用三步纸笔心算预测结果</a></li>
+<li><a href="#h3-完整可运行教学脚本-支持-save-wav-导出亲耳试听">完整可运行教学脚本（支持 --save-wav 导出亲耳试听）</a></li>
+<li><a href="#h3-动手改一行-四个亲自验证系统规律的小实验">动手改一行：四个亲自验证系统规律的小实验</a></li>
+<li><a href="#sec-3">3. 选定学习轨道与本地实验台自检</a></li>
+<li><a href="#h3-音频试听安全与本地环境核验读法">音频试听安全与本地环境核验读法</a></li>
+<li><a href="#sec-15">15 分钟通关自检：带走这四件事再翻第 0 章</a></li>
 </ul>
 </li>
 <li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
@@ -331,7 +470,7 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 331 道零 GPU 练习、102 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
 <li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
@@ -361,21 +500,25 @@ window.MathJax = {
 <p>入门前哨 · 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 数学、信号与深度学习预备</a> ｜ <a href="21_appendix-advanced-math.html">附录 C 高阶数学工具箱</a></p>
 </blockquote>
 <hr />
-<p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听音频语言模型的核心矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见量化失真、也没体会过延迟墙之前，就先被跨学科记号劝退了。</p>
-<p>本篇不堆砌定理推导，也不下载外部权重，只帮你办妥四件事：免安装听懂编解码失真与全双工延迟、5 分钟搭好纯 NumPy 环境、用一段独立脚本跑通波形到 RVQ 与响应延迟预算，并选定贴合时间预算的学习路线。</p>
+<p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听语音大模型最核心的物理矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见失真、也没体会过一秒延迟墙之前，就先被一堆跨学科记号拦住了脚步。</p>
+<p>本篇不堆砌定理推导，也不下载任何模型权重，只帮你轻松办妥四件事：免安装听懂编解码失真与全双工延迟、5 分钟搭好纯 NumPy 环境、用一段逐行注释的独立脚本跑通“波形 → 梅尔谱 → 残差量化 → 延迟预算”（并可选导出可播放的 <code>.wav</code> 亲耳试听），最后选定贴合自己背景的学习轨道。</p>
 <hr />
 <h2 id="sec-1">1. 零安装听觉体验与 5 分钟本地环境配置</h2>
-<p>打开命令行之前，先花 3 分钟体验仓库自带的免安装单文件浏览器实验室。它们全部在本地网页中用纯前端数学与 WebAudio 实时合成 16 kHz 音频，不需要安装 Python，也不申请麦克风权限（点击播放前请先调低耳机或音箱音量，所有实验室默认关闭自动播放）。</p>
+<h3 id="h3-第一步-用耳朵建立直觉-3-分钟-无需装-python">第一步：用耳朵建立直觉（3 分钟，无需装 Python）</h3>
+<p>打开终端之前，先点开仓库自带的两个免安装单文件浏览器实验室，再听完课程首页的 4 组 A/B 对照。它们都在本地浏览器里实时合成 16 kHz 音频，不申请麦克风权限，也默认关闭自动播放（点击播放前请先调低耳机或音箱音量）：</p>
 <ol>
-<li><strong>Lab 1（Mel 与 RVQ 码率失真）</strong>：<a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">在线运行 Lab 1</a>，或克隆后离线打开 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html"><code>lab01_mel_rvq_codec.html</code></a>。依次将深度从 $Q=1$ 切到 $2, 4, 8$，听见金属量化噪声退去；再开启<strong>“关键反例：普通话四声声调预设”</strong>，感受极低码率抹平基频带来的声调混同。</li>
-<li><strong>Lab 4（全双工打断与 V2V 延迟瀑布）</strong>：<a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">在线运行 Lab 4</a>，或离线打开 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><code>lab04_duplex_latency_bargein.html</code></a>。对比 1150 ms 级联与 320 ms 全双工的首响等待，点击<strong>“立即打断”</strong>观察状态回滚，再开启<strong>“关键反例：咖啡馆噪声与回馈词”</strong>。全部 6 个实验室见<a href="../assets/readme/lab/README.md">总索引</a>。</li>
-<li><strong>首页 4 组 A/B 失效对照展区</strong>：访问<a href="https://nanless.github.io/omni-language-model-tutorial/site/#course-cases">在线失效对照区</a>或离线打开 <a href="../site/index.html#course-cases"><code>site/index.html#course-cases</code></a>，组内锁定同一导出增益，直接听辨四类线上事故：
-   - <strong>Case 01（第 3 章）</strong>：160 ms 因果块硬切爆音（咔哒比 <code>57.38×</code>）对比互补 Hann OLA 平滑拼接（<code>3.06×</code>，降 <code>18.7×</code>）。
-   - <strong>Case 02（第 9 章，建议戴耳机）</strong>：左耳用户、右耳系统，对比 320 ms 回馈词 <code>DUAL</code> 续讲与 150 ms 真实打断收声。
-   - <strong>Case 03（第 12 章）</strong>：声码器全 INT4 金属蜂鸣（尺度不变信失真比 SI-SDR <code>10.10 dB</code>）对比 INT8 + FP32 末层保护（<code>38.63 dB</code>）。
-   - <strong>Case 04（第 18 章）</strong>：普通话 <code>/ma/</code> 四声基频保留对比极低码率压平为恒定 <code>192 Hz</code> 的词义丧失。</li>
+<li><strong>Lab 1（压缩码率与失真）</strong>：<a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">在线打开 Lab 1</a>，或克隆后离线双击 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html"><code>lab01_mel_rvq_codec.html</code></a>。把残差码本层数从 $Q=1$ 逐步调到 $2, 4, 8$，亲耳听见发糊的金属量化杂音一点点退去；再打开<strong>“普通话四声反例”</strong>，感受极低码率抹平音高（基频 $f_0$）带来的声调混同。</li>
+<li><strong>Lab 4（全双工打断与延迟瀑布）</strong>：<a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">在线打开 Lab 4</a>，或离线双击 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html"><code>lab04_duplex_latency_bargein.html</code></a>。先体验 1,150 ms 级联管线像“对讲机”一样的冷场等待，再切到 320 ms 原生全双工并点<strong>“立即打断”</strong>，最后打开<strong>“咖啡馆噪声与回馈词”</strong>反例。全部 6 个实验室见<a href="../assets/readme/lab/README.md">实验室总索引</a>。</li>
+<li><strong>首页 4 组精选 A/B 失效对照</strong>：打开<a href="https://nanless.github.io/omni-language-model-tutorial/site/#course-cases">在线反例展区</a>或本地 <a href="../site/index.html#course-cases"><code>site/index.html#course-cases</code></a>。每组 A/B 锁定完全相同的音量增益，方便直接听出四类真实线上毛病：<ul>
+<li><strong>Case 01（第 3 章）</strong>：把流式音频切成 0.16 秒小块直接硬拼，接头处会发出刺耳的“咔哒”声（咔哒比衡量接缝突跳强度，高达 <code>57.38</code>）；改用淡入淡出重叠拼接（Hann OLA，让相邻块权重之和恒为 1）后，突跳降至 <code>3.06</code>（降 <code>18.7×</code>）。</li>
+<li><strong>Case 02（第 9 章，建议戴耳机）</strong>：左耳是你，右耳是助手。听辨轻声附和“嗯”（320 ms）时系统保持 <code>DUAL</code> 态流畅讲完，对比真正抢话时系统在 <code>150 ms</code> 内干脆收声让出话筒。</li>
+<li><strong>Case 03（第 12 章）</strong>：把发声模块（声码器）一刀切压到 4 比特（INT4）时，声音冒出尖锐电流蜂鸣——衡量还原干净程度的清晰度指标 <strong>SI-SDR</strong>（越高越干净，低于 15 dB 通常已有明显杂音）跌到 <code>10.10 dB</code>；仅把最后一层留作高精度 FP32，清晰度立刻拉回 <code>38.63 dB</code>。</li>
+<li><strong>Case 04（第 18 章）</strong>：同一段普通话 <code>/ma/</code> 四声，粗量化把音高起伏压成一条恒定 <code>192 Hz</code> 的直线后，“妈、麻、马、骂”四个词听起来混成同一个平调。</li>
+</ul>
+</li>
 </ol>
-<p>把仓库克隆到本地后，只需认清下面 5 个核心目录，就能顺畅定位正文、代码、实验室与插图：</p>
+<h3 id="h3-第二步-认清-5-个目录-5-分钟配好零-gpu-环境">第二步：认清 5 个目录，5 分钟配好零 GPU 环境</h3>
+<p>把仓库克隆到本地后，只需记住下面 5 个顶层目录，就能轻松找到全书所有正文、代码、插图与音频：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（仓库目录 / 里面放了什么）"><table>
 <thead>
 <tr>
@@ -387,32 +530,33 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><code>chapters/</code> 与 <code>chapters_en/</code></td>
-<td>25 篇中英双语正文（含 <code>Ch 10a</code>）、导读与附录 A/B/C</td>
-<td>日常阅读学习与查公式</td>
+<td>25 篇中英双语主文档、导读与附录 A/B/C</td>
+<td>日常阅读学习与随时查公式</td>
 </tr>
 <tr>
 <td><code>codes/chapters/</code></td>
-<td>35 个纯 NumPy 核、331 道练习、88 份报告、102 段 WAV、8 篇手册与 247 仓锁表</td>
+<td>36 个纯 NumPy 内核、339 道练习、112 段 WAV 与 8 篇实战手册</td>
 <td>复算算例、跑练习、试听与查 GPU 配方</td>
 </tr>
 <tr>
 <td><code>assets/readme/lab/</code></td>
 <td>6 个免安装单文件双语浏览器实验室</td>
-<td>零基础试听或课堂演示</td>
+<td>零基础直觉试听或课堂演示</td>
 </tr>
 <tr>
 <td><code>figures/</code> 与 <code>figures_en/</code></td>
-<td>2 × 143 张中英文高清编号 PNG 插图</td>
-<td>放大查看曲线与架构细节</td>
+<td>2 × 158 张中英文高清编号原理图</td>
+<td>放大查看曲线、拐点与架构细节</td>
 </tr>
 <tr>
 <td><code>scripts/</code> 与 <code>tests/</code></td>
-<td>文风审计、站点/PDF 构建与跨平台回归测试</td>
-<td>核验环境健康或检查改动</td>
+<td>构建脚本、文风检查与自动化单元测试</td>
+<td>核验本地环境健康或检查改动</td>
 </tr>
 </tbody>
 </table></div>
-<p>接下来配置零 GPU 本地环境。根目录 <code>requirements.txt</code> 仅固定 <code>numpy</code>、<code>matplotlib</code>、<code>Markdown</code>、<code>pypdf</code>、<code>pillow</code> 与 <code>fonttools</code> 六个轻量包，通常半分钟内装完。在 <strong>macOS / Linux</strong> 仓库根目录先确认 <code>python3 --version</code> 不低于 <code>3.12</code>（低于则换用 <code>python3.13</code>），再执行：</p>
+<p>接下来配置本地 Python 环境。根目录 <code>requirements.txt</code> 仅固定 <code>numpy</code>、<code>matplotlib</code>、<code>Markdown</code>、<code>pypdf</code>、<code>pillow</code> 与 <code>fonttools</code> 六个轻量依赖，无需安装 PyTorch 或 CUDA，通常半分钟就能装完。</p>
+<p>在 <strong>macOS / Linux</strong> 仓库根目录先确认 <code>python3 --version</code> 不低于 <code>3.12</code>（若系统默认版本偏低，请将第一行替换为 <code>python3.13</code>），再依次执行：</p>
 <pre><code class="language-bash">python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
@@ -424,7 +568,7 @@ window.MathJax = {
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
-<p>最后一条命令会在半秒内运行第 0 章全部 16 道零 GPU 数学基础练习（<code>E00-01</code> ～ <code>E00-16</code>），以退出码 <code>0</code> 结束并打印各题确定性核对结果。首次配置若遇到报错，直接按下方四行速查表排查：</p>
+<p>最后一条命令会在半秒内运行第 0 章全部 16 道零 GPU 基础数学练习（<code>E00-01</code> ～ <code>E00-16</code>），以退出码 <code>0</code> 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（常见现象 / 常见原因）"><table>
 <thead>
 <tr>
@@ -436,117 +580,197 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><code>python3: command not found</code></td>
-<td>系统未安装 Python 3.12+，或 Windows 下命令名为 <code>py</code> / <code>python</code></td>
-<td>运行 <code>python --version</code> 核对版本不低于 <code>3.12</code>，或改用明确解释器路径</td>
+<td>未安装 Python 3.12+，或 Windows 下命令名为 <code>py</code> / <code>python</code></td>
+<td>运行 <code>python --version</code> 核对不低于 <code>3.12</code>，或改用明确路径</td>
 </tr>
 <tr>
 <td><code>No module named 'codes'</code></td>
-<td>在 <code>chapters/</code> 或 <code>codes/</code> 子目录运行，或漏掉 <code>-m</code> 参数</td>
-<td>用 <code>cd</code> 回到包含 <code>requirements.txt</code> 的仓库根目录并保留 <code>-m</code></td>
+<td>在 <code>chapters/</code> 或 <code>codes/</code> 子目录运行，或漏掉 <code>-m</code></td>
+<td><code>cd</code> 回到包含 <code>requirements.txt</code> 的仓库根目录并保留 <code>-m</code></td>
 </tr>
 <tr>
-<td><code>pip install</code> 下载缓慢或超时</td>
-<td>默认官方索引网络波动</td>
-<td>临时追加国内镜像，例如 <code>-i https://pypi.tuna.tsinghua.edu.cn/simple</code></td>
+<td><code>pip install</code> 下载慢或超时</td>
+<td>官方软件源网络波动</td>
+<td>临时追加国内镜像，如 <code>-i https://pypi.tuna.tsinghua.edu.cn/simple</code></td>
 </tr>
 <tr>
 <td>报找不到已安装的 <code>numpy</code></td>
-<td>终端调用了系统全局 <code>python</code> 而非虚拟环境解释器</td>
-<td>始终显式运行 <code>.venv/bin/python</code>（Windows 用 <code>.\.venv\Scripts\python.exe</code>）</td>
+<td>终端调用了系统全局 <code>python</code> 而非虚拟环境</td>
+<td>始终显式执行 <code>.venv/bin/python</code>（Windows 用 <code>.\.venv\Scripts\python.exe</code>）</td>
 </tr>
 </tbody>
 </table></div>
-<p>第 0 章自检通过后，就可以亲手跑通下方第一个端到端音频语言模型实验了。</p>
+<p>第 0 章自检顺利通过后，就可以亲手跑通下方第一个端到端音频语言模型实验了。</p>
 <hr />
 <h2 id="sec-2">2. 15 分钟第一个语音实验：波形、Log-Mel、RVQ 与全双工延迟</h2>
-<p>下面我们用一段不依赖任何仓库模块的纯 NumPy 脚本，从零搭起一条完整的“迷你语音离散化与交互延迟实验台”，一次走通全书最核心的四个物理环节：<strong>声波采样 → 梅尔时频压缩 → 多级残差向量量化 → 端到端首响延迟对比</strong>。</p>
+<p>下面我们用一段不依赖任何仓库模块的纯 NumPy 脚本，从零搭起一条完整的“迷你语音离散化与交互延迟实验台”，一次走通全书最核心的四个物理环节：<strong>声波合成 → 梅尔时频压缩 → 多级残差向量量化 → 端到端首响延迟对比</strong>。</p>
+<p>开始读代码前，先用三句大白话认识马上会见到的三个核心名词：</p>
+<ul>
+<li><strong>谐波与共振峰（Harmonics &amp; Formants）</strong>：声带振动发出的基本音高叫基频 $f_0$，它的整数倍频率 $2f_0, 3f_0, \dots$ 叫谐波；而口腔张合与舌位变化就像共鸣箱，会把其中某几段频率放大成能量峰——这些峰就是<strong>共振峰</strong>（$F_1, F_2, F_3$），决定了人耳听到的是 <code>/a/</code>、<code>/i/</code>、<code>/u/</code> 还是 <code>/e/</code>。</li>
+<li><strong>残差向量量化（RVQ）与 $k$-means 聚类</strong>：想把连续的语音特征变成离散编号，最直觉的办法是用 $k$-means 聚类把相似的语音帧归到 $K$ 个代表点（码本）里。第一级量化记下最粗的轮廓，再用下一级码本专门去拟合“上一级没拟合干净的剩菜（残差）”，一层层叠出清晰音质。</li>
+<li><strong>首响延迟（TTFA，Time-to-First-Audio）</strong>：从你话音落下到耳机里响起助手第一个音节之间经过的毫秒数，直接决定对话像对讲机还是像打电话。</li>
+</ul>
 <p>先看清信号流向与速率收敛图，让后面打印出来的每一个数字都能心算对上：</p>
-<pre><code class="language-text">  16 kHz 合成元音波形 (40,960 点, 2.56 s; f0 平滑起伏, /a/-&gt;/i/-&gt;/u/-&gt;/e/)
+<pre><code class="language-text">  16 kHz 合成元音波形 (40,960 点, 2.56 s; f0 平滑起伏, /a/ -&gt; /i/ -&gt; /u/ -&gt; /e/)
         |
-        v  25 ms Hann 窗 (N_fft=400), 10 ms 帧移 (H=160), 40 维 HTK 梅尔滤波
-  100 Hz 对数梅尔谱 (40 x 254 帧) -----&gt; 作为 100 Hz 重建保真参考 ref
+        v  25 ms Hann 窗 (n_fft=400), 10 ms 帧移 (hop=160), 40 带 HTK 梅尔滤波
+  100 Hz 对数梅尔谱 (40 x 254 帧) -----&gt; 保留为 100 Hz 固定保真参考 ref
         |
-        v  2x 时域均值池化 (pool=2 -&gt; 20 ms token 步长)
+        v  2x 时域均值池化 (pool=2 -&gt; 每帧 20 ms)
    50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
         |
-        v  Q = 1, 2, 4, 8 级残差向量量化 (每级码本 K = 2^3 = 8)
-  多级离散 token 流 ----&gt; 实测码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
+        v  Q = 1..8 级残差向量量化 (每级码本容量 K = 2^3 = 8)
+  多级离散 token 流 ----&gt; 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与阶梯延迟 (ms)
         |
-        v  端到端语音首响时间 (TTFA) 预算对比
+        v  端到端首响时间 (TTFA) 预算对比
   半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
 </code></pre>
-<p>在运行脚本之前，先用三步纸笔心算预判程序应该打印什么数字：</p>
+<h3 id="h3-运行前先用三步纸笔心算预测结果">运行前先用三步纸笔心算预测结果</h3>
 <ol>
-<li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，能无混叠表示的最高频率为奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。短时傅里叶变换（STFT）帧移 $H = 160$ 采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即 $100\ \mathrm{Hz}$；再经 $2\times$ 池化后，token 帧率为 $f_r = 50\ \mathrm{Hz}$（脚本变量记为 <code>f_tok</code>，每帧 $20\ \mathrm{ms}$）。</li>
-<li><strong>RVQ 码率、阶梯延迟与 PCM 基线</strong>：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（脚本打印为 <code>K=8</code>，需 $\log_2 V_q = 3\ \mathrm{bits}$），叠加 $Q$ 级残差码本后的理论比特率与纯阶梯延迟模式等待时间（每级偏移 $\Delta = 1$ 帧，共偏移 $Q-1$ 帧）分别为：</li>
+<li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，无混叠的最高频率是奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。STFT 帧移 $H = 160$ 个采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即每秒 $100$ 帧（$100\ \mathrm{Hz}$）；再经 $2\times$ 时域平均池化，token 帧率变为 $f_r = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。</li>
+<li><strong>RVQ 码率、阶梯延迟与原始 PCM 对比</strong>：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（需 $\log_2 V_q = 3\ \mathrm{bits}$）。叠加 $Q$ 级残差码本且每级错开 $\Delta = 1$ 帧时，理论码率与凑齐首帧全部 $Q$ 层所需的阶梯等待时间分别为：</li>
 </ol>
 <p>$$
 R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
 L_{\mathrm{delay}} = \frac{Q - 1}{f_r}.
 $$</p>
-<p>代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 <strong>$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$</strong>，阶梯延迟依次为 <strong>$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$</strong>。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM（$256\ \mathrm{kbps}$，理论 SQNR 约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 意味着超过 $200\times$ 压缩。</p>
+<p>代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 <strong>$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$</strong>，阶梯延迟依次为 <strong>$0.0$、$20.0$、$60.0$、$140.0\ \mathrm{ms}$</strong>。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。</p>
 <ol start="3">
-<li><strong>级联管线与原生全双工首响延迟（TTFA，Time-to-First-Audio）预算</strong>：传统半双工级联须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$），合计 $1150\ \mathrm{ms}$；原生全双工按因果编解码帧（$80\ \mathrm{ms}$）、双流主干步进（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，合计 $320\ \mathrm{ms}$，理论提速比应为：</li>
+<li><strong>半双工级联与原生全双工 TTFA 预算</strong>：传统级联必须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络抖动缓冲（$80\ \mathrm{ms}$），总计 $1150\ \mathrm{ms}$；原生全双工由因果编解码（$80\ \mathrm{ms}$）、双流主干（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，总计 $320\ \mathrm{ms}$，理论提速比为：</li>
 </ol>
 <p>$$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
 $$</p>
-<p>将下面完整、自包含的纯 NumPy 代码保存为 <code>first_omni_lab.py</code>，在仓库根目录执行 <code>.venv/bin/python first_omni_lab.py</code>；Windows PowerShell 中执行 <code>.\.venv\Scripts\python.exe first_omni_lab.py</code>：</p>
-<pre><code class="language-python">import numpy as np
+<h3 id="h3-完整可运行教学脚本-支持-save-wav-导出亲耳试听">完整可运行教学脚本（支持 <code>--save-wav</code> 导出亲耳试听）</h3>
+<p>将下面完整、平直易读的纯 NumPy 代码保存为 <code>first_omni_lab.py</code>。在仓库根目录运行 <code>.venv/bin/python first_omni_lab.py</code>（Windows 用 <code>.\.venv\Scripts\python.exe first_omni_lab.py</code>）；如果在命令末尾追加 <code>--save-wav</code>，程序还会顺手用 Python 标准库 <code>wave</code> 生成一段 16 kHz 可播放的 <code>first_vowel.wav</code>，让你亲耳听一听自己刚用数学公式合成的四元音声音：</p>
+<pre><code class="language-python">import sys
+import wave
+import numpy as np
 
-fs, dur, n_fft, hop, n_mels = 16000, 2.56, 400, 160, 40
-pool, bits, q_max, vad_eot = 2, 3, 8, 300.0
+# --- Core experiment parameters (edit one at a time to test!) ---
+fs = 16000          # Audio sampling rate (Hz): 16,000 samples per second
+dur = 2.56          # Utterance duration (seconds) -&gt; 40,960 samples
+n_fft = 400         # STFT analysis window: 400 samples = 25 ms
+hop = 160           # STFT hop stride: 160 samples = 10 ms (100 Hz Mel rate)
+n_mels = 40         # Number of triangular Mel frequency bands
+pool = 2            # Temporal pooling factor: 100 Hz / 2 = 50 Hz token rate
+bits = 3            # Bits per codebook stage: K = 2**3 = 8 centroids
+q_max = 8           # Number of residual vector quantization (RVQ) stages
+vad_eot = 300.0     # Cascaded silence-hangover wait time (ms)
+
 rng = np.random.default_rng(2026)
 
-# 1. Deterministic 16 kHz voiced vowel trajectory (/a/ -&gt; /i/ -&gt; /u/ -&gt; /e/)
+# 1. Synthesize a 16 kHz four-vowel waveform (/a/ -&gt; /i/ -&gt; /u/ -&gt; /e/)
 n = int(round(fs * dur))
 t = np.arange(n, dtype=np.float64) / fs
-f0 = 135.0 + 35.0 * np.sin(2 * np.pi * 0.75 * t) + 12.0 * np.cos(2 * np.pi * 1.9 * t)
-phase = 2 * np.pi * np.cumsum(f0) / fs
-f1, f2, f3 = [np.interp(t, [0, 0.85, 1.71, dur], v) for v in (
-    [730, 270, 300, 530], [1090, 2290, 870, 1840], [2440, 3010, 2240, 2480])]
-wav = sum((1 / (1 + ((h * f0 - f1) / 85) ** 2) + 1 / (1 + ((h * f0 - f2) / 115) ** 2)
-           + 1 / (1 + ((h * f0 - f3) / 175) ** 2)) / (h ** 0.7) * np.sin(h * phase) for h in range(1, 28))
+
+# Smooth pitch (fundamental frequency f0) contour and cumulative phase
+f0 = 135.0 + 35.0 * np.sin(2.0 * np.pi * 0.75 * t) + 12.0 * np.cos(2.0 * np.pi * 1.9 * t)
+phase = 2.0 * np.pi * np.cumsum(f0) / fs
+
+# Vocal-tract formant trajectories (F1, F2, F3 in Hz) across four vowels
+anchor_t = [0.0, 0.85, 1.71, dur]
+f1 = np.interp(t, anchor_t, [730.0, 270.0, 300.0, 530.0])
+f2 = np.interp(t, anchor_t, [1090.0, 2290.0, 870.0, 1840.0])
+f3 = np.interp(t, anchor_t, [2440.0, 3010.0, 2240.0, 2480.0])
+
+wav = np.zeros(n, dtype=np.float64)
+for h in range(1, 28):
+    harm_hz = h * f0
+    formant_env = (
+        1.0 / (1.0 + ((harm_hz - f1) / 85.0) ** 2)
+        + 1.0 / (1.0 + ((harm_hz - f2) / 115.0) ** 2)
+        + 1.0 / (1.0 + ((harm_hz - f3) / 175.0) ** 2)
+    )
+    wav += (formant_env / (h ** 0.7)) * np.sin(h * phase)
+
+# Add subtle breath noise and normalize peak amplitude to 0.7
 wav += 0.025 * np.std(wav) * rng.standard_normal(n)
 wav = 0.7 * wav / (np.max(np.abs(wav)) + 1e-12)
 
-# 2. 100 Hz Log-Mel spectrogram -&gt; temporal pooling to f_tok = (fs / hop) / pool
-win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n_fft) / n_fft)
+# Optional: pass `--save-wav` to export a playable 16-bit mono WAV file
+if &quot;--save-wav&quot; in sys.argv:
+    pcm16 = np.clip(np.round(wav * 32767.0), -32768, 32767).astype(&quot;&lt;i2&quot;)
+    with wave.open(&quot;first_vowel.wav&quot;, &quot;wb&quot;) as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(fs)
+        wf.writeframes(pcm16.tobytes())
+    print(&quot;Saved playable audio: first_vowel.wav (16 kHz mono PCM16)&quot;)
+
+# 2. Compute 100 Hz Log-Mel spectrogram, then pool to f_tok = (fs / hop) / pool
+win = 0.5 - 0.5 * np.cos(2.0 * np.pi * np.arange(n_fft) / n_fft)
 n_frames = 1 + (n - n_fft) // hop
-frames = np.lib.stride_tricks.sliding_window_view(wav, n_fft)[::hop][:n_frames] * win
+frames = np.empty((n_frames, n_fft), dtype=np.float64)
+for i in range(n_frames):
+    start = i * hop
+    frames[i] = wav[start : start + n_fft] * win
+
 power = np.abs(np.fft.rfft(frames, n=n_fft, axis=1).T) ** 2
-mel_pts = np.linspace(0.0, 2595.0 * np.log10(1.0 + fs / 1400.0), n_mels + 2)
-hz_pts, freqs = 700.0 * (10.0 ** (mel_pts / 2595.0) - 1.0), np.linspace(0.0, fs / 2.0, n_fft // 2 + 1)
-fb = np.maximum(0.0, np.minimum(
-    (freqs[None, :] - hz_pts[:-2, None]) / np.maximum(hz_pts[1:-1, None] - hz_pts[:-2, None], 1e-12),
-    (hz_pts[2:, None] - freqs[None, :]) / np.maximum(hz_pts[2:, None] - hz_pts[1:-1, None], 1e-12)))
+
+# Build 40-band HTK triangular Mel filterbank (0 Hz .. Nyquist fs/2)
+max_mel = 2595.0 * np.log10(1.0 + (fs / 2.0) / 700.0)
+mel_pts = np.linspace(0.0, max_mel, n_mels + 2)
+hz_pts = 700.0 * (10.0 ** (mel_pts / 2595.0) - 1.0)
+freqs = np.linspace(0.0, fs / 2.0, n_fft // 2 + 1)
+
+fb = np.zeros((n_mels, freqs.size), dtype=np.float64)
+for m in range(n_mels):
+    left_hz, center_hz, right_hz = hz_pts[m], hz_pts[m + 1], hz_pts[m + 2]
+    rising = (freqs - left_hz) / max(center_hz - left_hz, 1e-12)
+    falling = (right_hz - freqs) / max(right_hz - center_hz, 1e-12)
+    fb[m] = np.maximum(0.0, np.minimum(rising, falling))
+
 log_mel = np.log(np.maximum(fb @ power, 1e-10))
-f_tok, t_tok = (fs / hop) / pool, n_frames // pool
-ref = log_mel[:, : t_tok * pool]
+f_tok = (fs / hop) / pool
+t_tok = n_frames // pool
+
+# Keep 100 Hz zero-mean Log-Mel as a fixed fidelity reference (`ref`)
+ref = log_mel[:, : t_tok * pool].copy()
 ref -= ref.mean(axis=1, keepdims=True)
 x = ref.reshape(n_mels, t_tok, pool).mean(axis=2).T
 
 # 3. Deterministic multi-stage RVQ (Q = 1..q_max, codebook size K = 2**bits)
-k_size, sig_pow = 1 &lt;&lt; bits, float(np.mean(ref ** 2))
-residual, recon = x.copy(), np.zeros_like(x)
+k_size = 2 ** bits
+sig_pow = float(np.mean(ref ** 2))
+residual = x.copy()
+recon = np.zeros_like(x)
+
 print(f&quot;Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} Hz ({t_tok} frames, K={k_size})&quot;)
 for q in range(1, q_max + 1):
-    cb = residual[rng.choice(t_tok, size=k_size, replace=False)].copy()
+    # Initialize stage-q centroids from random frames of the current residual
+    init_idx = rng.choice(t_tok, size=k_size, replace=False)
+    cb = residual[init_idx].copy()
+
+    # Run 12 deterministic k-means iterations on the residual frames
     for _ in range(12):
-        idx = np.argmin(np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1), axis=-1)
+        sq_dist = np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
+        nearest = np.argmin(sq_dist, axis=-1)
         for c in range(k_size):
-            if np.any(idx == c): cb[c] = residual[idx == c].mean(axis=0)
-    q_vec = cb[np.argmin(np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1), axis=-1)]
-    recon += q_vec; residual -= q_vec
+            members = residual[nearest == c]
+            if members.size &gt; 0:
+                cb[c] = members.mean(axis=0)
+
+    # Quantize current residual, accumulate reconstruction, pass leftover onward
+    final_dist = np.sum((residual[:, None, :] - cb[None, :, :]) ** 2, axis=-1)
+    q_vec = cb[np.argmin(final_dist, axis=-1)]
+    recon += q_vec
+    residual -= q_vec
+
     if q in (1, 2, 4, 8) or q == q_max:
-        snr = 10.0 * np.log10(sig_pow / max(float(np.mean((ref - np.repeat(recon.T, pool, axis=1)) ** 2)), 1e-12))
-        print(f&quot;  Q={q} | bitrate={f_tok * q * bits / 1000.0:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={(q - 1) * 1000 / f_tok:5.1f} ms&quot;)
+        upsampled = np.repeat(recon.T, pool, axis=1)
+        err_pow = max(float(np.mean((ref - upsampled) ** 2)), 1e-12)
+        snr = 10.0 * np.log10(sig_pow / err_pow)
+        bitrate_kbps = f_tok * q * bits / 1000.0
+        delay_ms = (q - 1) * 1000.0 / f_tok
+        print(f&quot;  Q={q} | bitrate={bitrate_kbps:5.2f} kbps | 100 Hz Mel SNR={snr:5.2f} dB | delay={delay_ms:5.1f} ms&quot;)
 
 # 4. Turn-taking TTFA latency budget: Cascaded vs Native Full-Duplex
-cascaded_ms, duplex_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0, 80.0 + 100.0 + 60.0 + 80.0
+cascaded_ms = vad_eot + 200.0 + 350.0 + 220.0 + 80.0
+duplex_ms = 80.0 + 100.0 + 60.0 + 80.0
 print(f&quot;TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | Speedup={cascaded_ms / duplex_ms:.2f}x&quot;)
 </code></pre>
-<p>在上述固定种子（<code>seed=2026</code>）与参数下，终端会打印以下逐位精确的实测输出：</p>
+<p>在默认参数与固定种子（<code>2026</code>）下，终端会打印以下逐位一致的实测结果：</p>
 <pre><code class="language-text">Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
   Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | delay=  0.0 ms
   Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | delay= 20.0 ms
@@ -554,132 +778,142 @@ print(f&quot;TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} 
   Q=8 | bitrate= 1.20 kbps | 100 Hz Mel SNR=15.19 dB | delay=140.0 ms
 TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </code></pre>
+<p>如果你加了 <code>--save-wav</code> 并点开播放 <code>first_vowel.wav</code>（播放前先调低音量），按时间轴能清晰听出三处与代码逐行对应的声音变化：</p>
+<ul>
+<li><strong>0.00 s → 0.85 s（从 <code>/a/</code> 滑向 <code>/i/</code>）</strong>：第一共振峰 $F_1$ 从 <code>730 Hz</code> 降到 <code>270 Hz</code>，第二共振峰 $F_2$ 从 <code>1090 Hz</code> 抬升到 <code>2290 Hz</code>，音色从开口饱满的“啊”平滑过渡到明亮尖细的“衣”。</li>
+<li><strong>0.85 s → 1.71 s（从 <code>/i/</code> 滑向 <code>/u/</code>）</strong>：$F_2$ 迅速回落至 <code>870 Hz</code>，声音变得圆润低沉，类似圆唇发出的“乌”。</li>
+<li><strong>1.71 s → 2.56 s（从 <code>/u/</code> 滑向 <code>/e/</code>）</strong>：$F_1$ 与 $F_2$ 同步上扬至 <code>530 / 1840 Hz</code>，同时整段音高 $f_0$ 始终在 <code>135 Hz</code> 上下自然起伏，模拟真实说话时的语调波动。</li>
+</ul>
+<p>正是因为声波里同时打包了<strong>音高起伏、元音共振峰包络与背景气息</strong>，后续神经编解码器才既要大幅压低帧率，又要小心保住这些听感细节。</p>
 <blockquote>
-<p><strong>参数口径对齐说明</strong>：上方独立脚本 <code>first_omni_lab.py</code> 采用 <code>50 Hz / Q=8</code>（<code>pool=2, bits=3</code>），码率 <code>0.15–1.20 kbps</code>、SNR <code>6.86–15.19 dB</code>，专用于直观展示深层阶梯延迟并原样锁定以保 CI 回归确定性。仓库脚本 <code>codes/chapters/ch00/quickstart_demo.py</code>（图 0 数据源）则取 <code>25 Hz / Q=4</code>（<code>pool=4, bits=2</code>），码率 <code>50–200 bps</code>、SNR <code>3.35–9.43 dB</code>，两者共享同一段波形与 1150 ms / 320 ms 延迟口径。</p>
+<p><strong>为什么两个入门脚本打印的 SNR 不一样？</strong></p>
+<p>你可能注意到，仓库里的快速演示脚本 <code>codes/chapters/ch00/quickstart_demo.py</code>（即<a href="index.html">导读图 0</a>的数据源）输出的是 <code>3.35 → 9.43 dB</code>，而上面的 <code>first_omni_lab.py</code> 输出的是 <code>6.86 → 15.19 dB</code>。两者共享完全相同的四元音思路与 <code>1150 ms / 320 ms</code> 延迟口径，区别在于教学侧重不同：<code>quickstart_demo.py</code> 采用更轻量的 <strong><code>25 Hz / Q=4 / bits=2</code></strong>（每级 4 个码字、总码率 50～200 bps），并在 25 Hz 池化帧上算误差，用来清爽地画出图 0；本节脚本扩展为 <strong><code>50 Hz / Q=8 / bits=3</code></strong>（每级 8 个码字、总码率 0.15～1.20 kbps），并把重建结果统一还原到 100 Hz 梅尔谱上打分，方便你清楚观察 8 级残差推高阶梯延迟的过程。</p>
 </blockquote>
-<p>如果你第一次见到 <code>sliding_window_view</code>、HTK 梅尔滤波器组或残差迭代量化，对照下面四行就能一眼看清整段代码的分工：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代码段 / 做的事情）"><table>
+<p>对照下方四行分工表，就能一眼读懂整段脚本的骨架：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代码段 / 干了什么）"><table>
 <thead>
 <tr>
 <th scope="col">代码段</th>
-<th scope="col">做的事情</th>
+<th scope="col">干了什么</th>
 <th scope="col">新手读懂要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>第 1 段（<code>f0 / f1..f3 / wav</code>）</td>
-<td>合成 16 kHz 带音高起伏的四元音共振峰波形</td>
-<td>27 个谐波经三条移动共振峰包络调制，并混入轻量呼吸底噪，模拟真实浊音谱结构</td>
+<td>合成 16 kHz 四元音共振峰波形</td>
+<td>27 个谐波被三条平滑移动的共振峰包络调制，加轻量呼吸声，追加 <code>--save-wav</code> 即可播放</td>
 </tr>
 <tr>
 <td>第 2 段（<code>frames / fb / ref, x</code>）</td>
-<td>计算 100 Hz 对数梅尔谱并池化为 50 Hz 声学帧</td>
-<td>周期 Hann 窗加权后做 <code>rfft</code> 取功率谱，乘以 40 组三角梅尔滤波器；保留 <code>ref</code> 以便在统一 100 Hz 基准上测 SNR</td>
+<td>算 100 Hz 对数梅尔谱并池化为 50 Hz</td>
+<td>每 25 ms 加 Hann 窗做 <code>rfft</code> 取功率，经 40 组三角梅尔带压维；留住 <code>ref</code> 作统一评分标尺</td>
 </tr>
 <tr>
 <td>第 3 段（<code>cb / residual / recon</code>）</td>
-<td>逐级拟合残差码本并统计重建 SNR 与阶梯延迟</td>
-<td>每级只对上一级剩下的 <code>residual</code> 做 $k$-means 聚类，累加 <code>recon</code> 后按 <code>np.repeat</code> 还原至 100 Hz 对比误差</td>
+<td>逐级拟合 8 层残差码本并测 SNR</td>
+<td>每级只对上一级没拟合完的 <code>residual</code> 做 $k$-means，累加 <code>recon</code> 后复原至 100 Hz 算误差</td>
 </tr>
 <tr>
 <td>第 4 段（<code>cascaded_ms / duplex_ms</code>）</td>
-<td>汇总半双工级联与原生全双工的 TTFA 预算</td>
-<td>直观对比串行等待端点/转写/生成与因果双流步进的延迟差距</td>
+<td>汇总级联与原生全双工首响预算</td>
+<td>把 5 段串行等待与 4 段因果双流并排相加，直观算出 <code>3.59×</code> 提速比</td>
 </tr>
 </tbody>
 </table></div>
-<p>对着这六行输出，先收下全书最核心的三条物理直觉：</p>
+<p>对着屏幕上的六行输出，先收下贯穿全书的三条物理直觉：</p>
 <ol>
-<li><strong>三阶速率压缩是音频大模型的共同起点</strong>：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个 $16\ \mathrm{kHz}$ 采样点压缩到 $254$ 帧 $100\ \mathrm{Hz}$ 梅尔谱，再汇集为 $127$ 帧 $50\ \mathrm{Hz}$ token 序列。帧率每降一档，后续 Transformer 注意力的二次方计算量就降一到两个数量级，但时域边界也会变粗。</li>
-<li><strong>RVQ 逐级提质，但边际增益递减且推高延迟</strong>：从 $Q=1$ 增到 $Q=2$ 带来 <code>+2.13 dB</code> 的 SNR 提升，从 $Q=2$ 到 $Q=4$ 每级平均 <code>+1.62 dB</code>，而从 $Q=4$ 到 $Q=8$ 每级平均仅 <code>+0.74 dB</code>；同时全阶梯延迟从 <code>0.0 ms</code> 涨到 <code>140.0 ms</code>。如何让第一级承载核心语义、后级补足音色细节，是<a href="03_neural-codecs-tokenizers.html">第 3 章</a>与<a href="04_multistream-omni-architectures.html">第 4 章</a>的焦点。</li>
-<li><strong>半双工的延迟墙主要来自串行等待而非单次前向</strong>：哪怕网络缓冲同为 <code>80 ms</code>，级联管线仅静音端点检测（<code>300 ms</code>）一项就几乎赶上了原生全双工整条链路的耗时（<code>320 ms</code>）。</li>
+<li><strong>三阶速率压缩是音频大模型的共同起点</strong>：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个采样点压到 $254$ 帧梅尔谱，再汇成 $127$ 帧 $50\ \mathrm{Hz}$ token。帧率每降一档，后续 Transformer 注意力的二次方计算量就缩水一到两个数量级，但时间细节也会跟着变粗。</li>
+<li><strong>RVQ 逐级提质，但边际收益递减且推高阶梯延迟</strong>：从 $Q=1 \to 2$ 一口气涨了 <code>+2.13 dB</code>，从 $Q=2 \to 4$ 每级平均涨 <code>+1.62 dB</code>，到 $Q=4 \to 8$ 每级只剩 <code>+0.74 dB</code>；与此同时，完整阶梯等待从 <code>0.0 ms</code> 涨到了 <code>140.0 ms</code>。如何让第一级挑大梁抓语义、后级补细节，正是<a href="03_neural-codecs-tokenizers.html">第 3 章</a>与<a href="04_multistream-omni-architectures.html">第 4 章</a>的焦点。</li>
+<li><strong>半双工的延迟墙主要来自串行等待而非单次前向</strong>：即便网络抖动同为 <code>80 ms</code>，级联管线单单一个静音等待（<code>300 ms</code>）就几乎追平了原生全双工整条链路的全部耗时（<code>320 ms</code>）。</li>
 </ol>
-<h3 id="h3-动手改一行-四个已验证的直觉实验">动手改一行：四个已验证的直觉实验</h3>
-<p>回到原脚本，每次只改动第 4 行参数中的<strong>一个数值</strong>并重新运行，把屏幕结果与下表逐项核对，亲手验证四条支配语音与全模态系统的核心规律：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（随手改一行代码（每次从原脚本改一处） / 复跑实测结果）"><table>
-<thead>
-<tr>
-<th scope="col">随手改一行代码（每次从原脚本改一处）</th>
-<th scope="col">复跑实测结果</th>
-<th scope="col">背后揭示的系统规律（对应章节）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>将 <code>q_max = 8</code> 改为 <code>q_max = 1</code></td>
-<td>码率骤降 $8\times$（<code>1.20</code> → <code>0.15 kbps</code>），阶梯延迟归零（<code>0.0 ms</code>），但 100 Hz 梅尔 SNR 跌去 <code>-8.33 dB</code>（<code>15.19</code> → <code>6.86 dB</code>）</td>
-<td>单级量化极度省码率与零阶梯等待，但会丢失音色与基频细节（<a href="03_neural-codecs-tokenizers.html#sec-3-2">第 3 章 §3.2</a>）</td>
-</tr>
-<tr>
-<td>将 <code>pool = 2</code> 改为 <code>pool = 8</code>（<code>50.0 Hz</code> → <code>12.5 Hz</code>）</td>
-<td>帧数减至 <code>31</code> 帧，$Q=8$ 码率降 $4\times$（<code>1.20</code> → <code>0.30 kbps</code>），100 Hz 梅尔 SNR 降 <code>-2.13 dB</code>（<code>15.19</code> → <code>13.06 dB</code>），全阶梯延迟增至 $4\times$（<code>140.0</code> → <code>560.0 ms</code>）</td>
-<td>超低帧率大幅减轻主干上下文压力，但 80 ms 帧长使纯阶梯延迟不可接受，迫使架构改用 $\Delta=1$ 或 Depth Transformer（<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1</a>）</td>
-</tr>
-<tr>
-<td>将 <code>bits = 3</code> 改为 <code>bits = 2</code>（$V_q = 8 \to 4$）</td>
-<td>$Q=8$ 码率降三分之一（<code>1.20</code> → <code>0.80 kbps</code>），100 Hz 梅尔 SNR 跌 <code>-2.98 dB</code>（<code>15.19</code> → <code>12.21 dB</code>）；$Q=1$ 更是由 <code>6.86</code> 跌至 <code>3.71 dB</code></td>
-<td>每级少 1 比特就会使码本容量减半，首级语义聚类粒度随之显著变粗（<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>、<a href="03_neural-codecs-tokenizers.html#sec-3-1">第 3 章 §3.1</a>）</td>
-</tr>
-<tr>
-<td>将 <code>vad_eot = 300.0</code> 改为 <code>vad_eot = 700.0</code></td>
-<td>级联 TTFA 增加 <code>+400 ms</code>（<code>1150</code> → <code>1550 ms</code>），全双工维持 <code>320 ms</code>，两者速度差拉大至 <code>4.84×</code></td>
-<td>保守静音拖尾窗口可减少误截断，却会立刻把对话拉入明显迟滞区，催生语义端点预测（<a href="09_full-duplex-dialogue.html#sec-9-2">第 9 章 §9.2</a>、<a href="10_voice-agent-engineering.html#sec-10-2">第 10 章 §10.2</a>）</td>
-</tr>
-</tbody>
-</table></div>
+<h3 id="h3-动手改一行-四个亲自验证系统规律的小实验">动手改一行：四个亲自验证系统规律的小实验</h3>
+<p>回到刚保存的 <code>first_omni_lab.py</code>，每次只修改文件顶部参数区里的<strong>一行数字</strong>再重新运行，亲手见证四条支配语音与全模态大模型的硬规律：</p>
+<h4 id="h4-实验-a-只用-1-层码本-将-q-max-8-改为-q-max-1">实验 A：只用 1 层码本（将 <code>q_max = 8</code> 改为 <code>q_max = 1</code>）</h4>
+<ul>
+<li><strong>你会看到</strong>：码率骤降 8 倍（<code>1.20</code> → <code>0.15 kbps</code>），阶梯延迟归零（<code>0.0 ms</code>），但 100 Hz 梅尔 SNR 猛跌 <code>-8.33 dB</code>（<code>15.19</code> → <code>6.86 dB</code>）。</li>
+<li><strong>为什么会这样</strong>：单层量化最省比特也最快开口，却留不住音色细节与汉语四声起伏（详见<a href="03_neural-codecs-tokenizers.html#sec-3-2">第 3 章 §3.2</a>）。</li>
+</ul>
+<h4 id="h4-实验-b-把帧率压到超低-12-5-hz-将-pool-2-改为-poo">实验 B：把帧率压到超低 12.5 Hz（将 <code>pool = 2</code> 改为 <code>pool = 8</code>）</h4>
+<ul>
+<li><strong>你会看到</strong>：总帧数从 <code>127</code> 锐减到 <code>31</code> 帧，$Q=8$ 码率降 4 倍（<code>1.20</code> → <code>0.30 kbps</code>），SNR 仅微降 <code>-2.13 dB</code>（<code>15.19</code> → <code>13.06 dB</code>），但全阶梯延迟暴涨 4 倍（<code>140.0</code> → <code>560.0 ms</code>）。</li>
+<li><strong>为什么会这样</strong>：超低帧率大幅减轻了主干长对话显存压力，但每帧长达 <code>80 ms</code>，硬等 8 级斜梯太慢，逼着现代架构改用单步偏移或独立小深度头（Depth Transformer，详见<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1</a>）。</li>
+</ul>
+<h4 id="h4-实验-c-每级少给-1-比特-将-bits-3-改为-bits-2">实验 C：每级少给 1 比特（将 <code>bits = 3</code> 改为 <code>bits = 2</code>）</h4>
+<ul>
+<li><strong>你会看到</strong>：码本容量从 $K=8$ 减半到 $K=4$，$Q=8$ 码率降三分之一（<code>1.20</code> → <code>0.80 kbps</code>），SNR 跌去 <code>-2.98 dB</code>（<code>15.19</code> → <code>12.21 dB</code>）；$Q=1$ 更从 <code>6.86</code> 跌到 <code>3.71 dB</code>。</li>
+<li><strong>为什么会这样</strong>：每少 1 比特都会把可用代表点腰斩，首级语义聚类的颗粒感立刻变粗（详见<a href="00_math-foundations.html#sec-0-3">第 0 章 §0.3</a>与<a href="03_neural-codecs-tokenizers.html#sec-3-1">第 3 章 §3.1</a>）。</li>
+</ul>
+<h4 id="h4-实验-d-拉长保守静音等待-将-vad-eot-300-0-改为-vad">实验 D：拉长保守静音等待（将 <code>vad_eot = 300.0</code> 改为 <code>vad_eot = 700.0</code>）</h4>
+<ul>
+<li><strong>你会看到</strong>：级联 TTFA 立刻加长 <code>+400 ms</code>（<code>1150</code> → <code>1550 ms</code>），原生全双工稳守 <code>320 ms</code>，两者速度差扩大到 <code>4.84×</code>。</li>
+<li><strong>为什么会这样</strong>：为了防止用户在句中思考时被误打断，传统语音助手只能拉长静音等待，却把聊天拖成慢动作——这正是<a href="09_full-duplex-dialogue.html#sec-9-2">第 9 章</a>引入语义端点预测的直接原因。</li>
+</ul>
 <hr />
-<h2 id="sec-3">3. 按时间预算选定学习路线与实验台自检速查</h2>
-<p>本书把前置数学分为两层：主线必需的<strong>关卡 1A → 1B → 2a → 2b</strong> 严格线性排在<a href="00_math-foundations.html">第 0 章</a>，零前向跳跃；专题所需的<strong>关卡 3</strong> 高阶推导（RL、离散扩散、FOA 声学与海森量化）独立归档于<a href="21_appendix-advanced-math.html">附录 C</a>，首遍跳过、按需回查。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（学习路线 / 建议投入）"><table>
+<h2 id="sec-3">3. 选定学习轨道与本地实验台自检</h2>
+<p>本书把前置数学分成两层：主线必需的<strong>关卡 1A → 1B → 2a → 2b</strong> 严格按顺序排在<a href="00_math-foundations.html">第 0 章</a>，零前向跳读；前沿专题所需的<strong>关卡 3</strong> 高阶证明独立收在<a href="21_appendix-advanced-math.html">附录 C</a>，首遍放心跳过即可。</p>
+<p>根据你的背景与时间预算，直接从下方全站统一的四条轨道（<strong>Track A–D</strong>）中选一条起步，详细分周计划与双背景跳读表见<a href="index.html">全书导读第 3 节</a>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（学习轨道 / 预计投入）"><table>
 <thead>
 <tr>
-<th scope="col">学习路线</th>
-<th scope="col">建议投入</th>
-<th scope="col">精确阅读顺序</th>
-<th scope="col">完成后收获</th>
+<th scope="col">学习轨道</th>
+<th scope="col">预计投入</th>
+<th scope="col">推荐起点与主干</th>
+<th scope="col">完成后你能做到</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>周末直觉与选型速通（Track A）</strong></td>
-<td>约 6～8 小时（1 个周末）</td>
-<td>本篇 → <a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="09_full-duplex-dialogue.html">第 9～10 章</a> → <a href="10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 §10a.2</a> → <a href="13_evaluation-benchmarks-selection.html">第 13 章</a></td>
-<td>吃透速率鸿沟、六大范式、全双工延迟预算、分钟成本与四条评测红线</td>
+<td><strong>Track A · 周末全景速览</strong></td>
+<td><code>6～8 小时</code></td>
+<td>关卡 1A → 第 1、9–10、10a.2、13 章</td>
+<td>吃透六大范式、延迟成本与选型红线</td>
 </tr>
 <tr>
-<td><strong>核心算法与 Voice Agent 工程师主线（Track B）</strong></td>
-<td>约 6 周（核心主干）</td>
-<td><a href="00_math-foundations.html#sec-0-1">关卡 1A</a> → <a href="01_problem-definition.html">第 1 章</a> → <a href="00_math-foundations.html#sec-0-2">关卡 1B</a> → <a href="02_acoustic-frontends-ssl.html">第 2 章</a> → <a href="00_math-foundations.html#sec-0-3">关卡 2a</a> → <a href="03_neural-codecs-tokenizers.html">第 3 章</a> → <a href="00_math-foundations.html#sec-0-4">关卡 2b</a> → <a href="04_multistream-omni-architectures.html">第 4～10、10a、11～13 章</a> ＋ <a href="18_multilingual-clinical-bioacoustics.html#sec-18-1">第 18 章 §18.1</a> ＋ <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a></td>
-<td>贯通编解码、多流主干、数据预训练、全双工打断、声调语码与量化部署</td>
+<td><strong>Track B · 核心算法与 Voice Agent 主线</strong></td>
+<td><code>约 6 周</code></td>
+<td>关卡 1A→2b 线性通关第 0～13 章 + §18.1 + HB-07</td>
+<td>复现核心算法并上线实时 Voice Agent</td>
 </tr>
 <tr>
-<td><strong>全书通读与前沿研究深潜（Track D）</strong></td>
-<td>长期精读与复现</td>
-<td>核心主线 ＋ <a href="21_appendix-advanced-math.html">附录 C 关卡 3</a> ＋ <a href="14_spatial-array-enhancement-bridge.html">第 14～18 章五大专题</a> ＋ <a href="research/index.html">8 篇 Layer-2 源码手册</a>与 <a href="../codes/chapters/ch00/SOURCES.lock.json">247 仓锁表</a></td>
-<td>覆盖麦克风阵列、连续与扩散 LM、水印、具身 AV、临床声调与多卡源码复现</td>
+<td><strong>Track C · DSP / LLM 双背景直通</strong></td>
+<td><code>2～4 周</code></td>
+<td>按<a href="index.html">导读第 3 节</a>跳过已熟小节直攻盲区</td>
+<td>快速补齐跨界声学或大模型短板</td>
+</tr>
+<tr>
+<td><strong>Track D · 前沿深研与毕业实战</strong></td>
+<td><code>10～14 周</code></td>
+<td>Track B + 附录 C 关卡 3 + 第 14～18 章 + 8 篇手册</td>
+<td>推导前沿方法并开展多卡源码复现</td>
 </tr>
 </tbody>
 </table></div>
-<p>完整 Track A～D 路线基准（含双背景跳读）见<a href="index.html">全书导读</a>第 3 节。阅读时建议先看配图与锚点手算再顺推导；查陌生符号翻<a href="19_appendix-symbols-math.html">附录 A</a>，排查流式延迟、爆音或量化掉点翻<a href="20_appendix-guide.html#sec-20-3">附录 B 六级排障表</a>。学完第三部分准备上线真实亚 400 ms WebRTC Voice Agent 与全模态 LoRA 的读者，可直接进入 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战手册</a>。</p>
-<h3 id="h3-音频试听安全与本地回归自检读法">音频试听安全与本地回归自检读法</h3>
+<p>阅读时建议养成三个省力习惯：先看插图与小数字手算例再顺推导；遇到陌生记号随手翻<a href="19_appendix-symbols-math.html">附录 A（符号与词典）</a>；遇到延迟突增、爆音或量化掉质，直接翻<a href="20_appendix-guide.html#sec-20-3">附录 B §20.3 六级排障树</a>。准备动手搭建真实亚 400 ms WebRTC Voice Agent 与全模态微调的读者，可直接进入 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端毕业实战</a>。</p>
+<h3 id="h3-音频试听安全与本地环境核验读法">音频试听安全与本地环境核验读法</h3>
 <blockquote>
-<p><strong>适用范围与试听提示</strong>：打开全书 102 段配套 <code>.wav</code> 文件前请先调低音量，纯音、爆音与高频蜂鸣体感更响。每组 A/B 合成音频在组内锁定统一导出增益，用于隔离单一物理机理；双声道全双工（Case 02）与双耳 FOA 声场（Lab 6 面板 B）建议佩戴耳机。</p>
+<p><strong>试听安全提示</strong>：打开全书 112 段 <code>.wav</code> 音频前请先调低音量，纯音、爆音与高频电流声的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 14 章）建议佩戴耳机。</p>
 </blockquote>
-<p>在仓库根目录复制以下命令可复跑入门基准、第 0 章练习、单元测试或跨平台 CI；Windows PowerShell 将 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>：</p>
+<p>在仓库根目录运行下方三条命令，即可随时确认本地零 GPU 实验台健康；Windows PowerShell 中请将 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python scripts/style_lint.py --strict
-.venv/bin/python scripts/run_portable_ci.py
 </code></pre>
-<p>第一次运行上述自检脚本时，对照以下读数即可快速确认本地环境健康：</p>
+<p>首次运行后，只需核对三项标志性读数即可放心继续：</p>
 <ul>
-<li><strong><code>quickstart_demo</code>（与图 0 同源）</strong>：输出 <code>40960</code> 点元音波形、<code>shape=(40, 254)</code> 到 25 Hz 帧 <code>shape=(63, 40)</code>、$Q=1\text{–}4$（$V_q = 4$，50～200 bps）梅尔 SNR 从 <code>3.35 dB</code> 升至 <code>9.43 dB</code>，以及级联 <code>1150 ms</code> 对比全双工 <code>320 ms</code>（<code>3.59×</code>）。</li>
-<li><strong><code>chapter00_exercises</code>（16 道零 GPU 练习）</strong>：核对 <code>E00-01</code>（<code>49.9257 / 98.0905 dB</code>）、<code>E00-04</code> STFT 重建误差 <code>6.66e-16</code>、<code>E00-10</code> RoPE 误差 <code>4.44e-16</code>、<code>E00-13</code> CTC 概率 <code>0.8</code> 与 <code>E00-16</code> KV 显存 <code>147456</code> 字节。</li>
-<li><strong><code>run_portable_ci.py</code>（全仓跨平台门禁）</strong>：依次串联锚点、双语栏、中英严格文风检查、全书各章实验与音频清单 <code>--check</code>、单元测试及中英发布质量门禁；每步打印 <code>&lt;&lt;&lt; [步骤名] OK</code>，全通过时以 <code>ALL PORTABLE CI GATES PASSED</code> 结束。</li>
+<li><strong><code>quickstart_demo</code>（图 0 数据源）</strong>：输出 <code>40960</code> 点波形、25 Hz 帧 <code>shape=(63, 40)</code>、$Q=1\text{–}4$ 梅尔 SNR 从 <code>3.35 dB</code> 升至 <code>9.43 dB</code>，以及级联 <code>1150 ms</code> 对比全双工 <code>320 ms</code>（<code>3.59×</code>）。</li>
+<li><strong><code>chapter00_exercises</code>（第 0 章 16 题）</strong>：全部以退出码 <code>0</code> 结束，首题量化信噪比输出 <code>49.9257 / 98.0905 dB</code>，STFT 与 RoPE 重建误差均处于机器双精度量级（约 $10^{-16}$）。</li>
+<li><strong><code>unittest</code>（跨章单元测试）</strong>：结尾打印 <code>OK</code>，说明全部 36 个零 GPU 教学内核与跨章自检均运行正常。如需重建站点、插图或运行完整仓库检查脚本，详见<a href="../scripts/README.md"><code>scripts/README.md</code></a>。</li>
 </ul>
-<p>全书 25 篇主文档、331 道练习、102 段试听 WAV（另含 16 段规划真实锚点规格）与 6 个实验室索引见<a href="research/05_exercises_audio_and_labs.html">练习、音频与实验室总手册</a>；全部 8 篇源码手册见 <a href="research/index.html">HB-00 总索引</a>。环境已就绪，按选定路线进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> 或<a href="01_problem-definition.html">第 1 章</a>吧。</p>
+<p>全书 339 道练习、112 段音频与 6 个实验室的速查索引见 <a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a>，全部 8 篇源码手册见 <a href="research/index.html">HB-00 总索引</a>。</p>
+<h3 id="sec-15">15 分钟通关自检：带走这四件事再翻第 0 章</h3>
+<ul>
+<li><strong>听觉直觉已建立</strong>：亲耳分辨过分块硬切爆音、普通话四声拉平、声码器 INT4 蜂鸣与超过 1 秒的级联冷场。</li>
+<li><strong>零 GPU 环境已就绪</strong>：<code>.venv</code> 虚拟环境跑通了 <code>chapter00_exercises</code> 与 <code>first_omni_lab.py</code>，且听过了自己合成的 <code>first_vowel.wav</code>。</li>
+<li><strong>四个系统旋钮已亲测</strong>：亲手改过 <code>q_max</code>、<code>pool</code>、<code>bits</code> 与 <code>vad_eot</code>，见过码率、音质、帧率与响应延迟之间的硬权衡。</li>
+<li><strong>学习轨道已选定</strong>：明确了接下来走 <strong>Track A / B / C / D</strong> 中的哪一条，首遍跳过<a href="21_appendix-advanced-math.html">附录 C</a> 轻松启程。</li>
+</ul>
+<p>现在就按选定轨道进入<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a> 或<a href="01_problem-definition.html">第 1 章</a>吧！</p>
 <hr />
 <blockquote>
 <p>📄 本篇信息：配图 0 张 ｜ 前篇：<a href="index.html">全书导读</a> ｜ 后篇：<a href="00_math-foundations.html">第 0 章 数学、信号与深度学习预备</a></p>
@@ -688,7 +922,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>404d40a178e9</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
     </footer>
   </main>
 </div>
@@ -699,7 +933,9 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
   const idClass = "tutorial-exercise-id";
   const ignored = "pre,code,a,script,style,textarea,mjx-container";
   const idIgnored = "pre,code,script,style,textarea,mjx-container";
-  const canonicalHashRe = /^#(?:sec-|e\d{2}-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
   const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
   let ready = false;
   let scheduled = false;
@@ -840,7 +1076,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
         firstSig.tagName === "STRONG" ? firstSig : null;
       const strongText = firstStrong ? firstStrong.textContent.trim() : "";
       const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
-        /^E\d{2}-\d{2}\b/.test(strongText));
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
       const isSolutionLead = !isExLead &&
         /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
       const isProblemLead = !isExLead && !isSolutionLead &&
@@ -852,7 +1088,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     for (const heading of root.querySelectorAll("h3,h4")) {
       const text = heading.textContent.trim();
       const isExerciseHeading = heading.tagName === "H4" &&
-        /^(?:(?:练习|Exercise)\s+)?E\d{2}-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
       const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
         (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
       heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
@@ -871,7 +1107,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     for (const item of root.querySelectorAll("ol > li")) {
       const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
       const scopeRoot = existingCard || item;
-      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead");
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
       const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
       if ((hasSolution || startsQuestion) && !existingCard) {
         const card = document.createElement("article");
@@ -882,6 +1118,139 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
       item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
     }
     return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
   }
 
   function groupExerciseBoxes(root) {
@@ -903,6 +1272,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
             el.classList.contains("tutorial-anchor-only") ||
             el.classList.contains("tutorial-problem-box") ||
             el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
             el.classList.contains("book-ending") ||
             el.classList.contains("book-end")) {
           break;
@@ -914,24 +1284,52 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
         sibs.push(el);
         el = el.nextElementSibling;
       }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
       const solIdx = sibs.findIndex(node =>
         node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
-      if (solIdx === -1) continue;
-      const problemNodes = sibs.slice(0, solIdx);
-      const solutionNodes = sibs.slice(solIdx);
-      if (problemNodes.length > 0) {
-        const pBox = document.createElement("div");
-        pBox.className = "tutorial-problem-box";
-        problemNodes[0].before(pBox);
-        pBox.append(...problemNodes);
-        count++;
-      }
-      if (solutionNodes.length > 0) {
-        const sBox = document.createElement("div");
-        sBox.className = "tutorial-solution-box";
-        solutionNodes[0].before(sBox);
-        sBox.append(...solutionNodes);
-        count++;
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
       }
       heading.dataset.tutorialExerciseGrouped = "1";
     }
@@ -941,6 +1339,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
   function apply() {
     const content = roots();
     const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
     for (const root of content) unwrapMath(root);
     const plans = [];
     const hosts = new Map();
@@ -948,21 +1347,25 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     let idCount = 0;
     let leadCount = 0;
     let boxCount = 0;
+    let disclosureCount = 0;
     for (const root of content) {
       idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
       leadCount += markShortLeads(root);
       boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
       // Read every width before any math wrapper is inserted, to avoid repeated
       // synchronous layout across thousands of formulas in the combined book.
       for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
         if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
         const text = math.nextSibling;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
         const match = text.data.match(suffix);
         if (!match || match[0].length > 16) continue;
         // English prose can reuse short unit spellings as variables or words.
         if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
-        const host = math.closest("p,li,td,th,h1,h2,h3,h4");
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
         if (!host) continue;
         if (!hosts.has(host)) {
           const style = getComputedStyle(host);
@@ -991,7 +1394,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
       wrapper.append(text);
     }
     ready = true;
-    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount};
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
     window.OmniTutorialLayout.lastRun = result;
     return result;
   }
@@ -1039,17 +1442,43 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
   }
   function syncLangPillHash() {
     const safeHash = canonicalCrossLangHash();
-    for (const link of document.querySelectorAll(".lang-pill a[hreflang]")) {
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
       const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
       if (!base) continue;
       link.dataset.baseHref = base;
       link.setAttribute("href", safeHash ? base + safeHash : base);
     }
   }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
   syncLangPillHash();
-  window.addEventListener("hashchange", syncLangPillHash);
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
   document.addEventListener("click", (event) => {
-    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang]") : null;
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
     const safeHash = canonicalCrossLangHash();
     if (link && safeHash && !link.hash) link.hash = safeHash;
   });
@@ -1082,13 +1511,28 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
   // A synthetic beforeprint event is not a print test.
   window.addEventListener("beforeprint", () => {
     printing = true;
-    if (ready && document.documentElement.dataset.tutorialPrintLayout !== "a4") {
-      for (const root of roots()) unwrapMath(root);
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
     }
   });
   window.addEventListener("afterprint", () => {
     printing = false;
-    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") schedule();
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
   });
   if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
 })();
@@ -1294,6 +1738,10 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
   window.fitWideDisplayMath = fitWideDisplayMath;
   window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
   if (document.fonts && typeof document.fonts.addEventListener === "function") {
     document.fonts.addEventListener("loadingdone", scheduleFit);
   }

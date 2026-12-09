@@ -2,37 +2,81 @@
 
 🌐 **简体中文** ｜ [English](../research_en/README.md)
 
-本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与扩展后的 **25 篇主文档 + 8 篇研究手册**双语架构配套。各手册把重型多卡 GPU 训练与推理脚本、具体仓库路径、张量轴序桥接、四层开源许可审计与日期戳定量快照，同 Layer-1 教科书正文（恒久原理与零 GPU 纯 NumPy 核）清晰解耦。
+本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **25 篇主文档、158 张双语原理图、339 道可运行练习、112 段试听音频（覆盖 18 章）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接真实上游开源仓库源码剖析、单卡/多卡 GPU 训练与推理配方、四层开源许可审计以及端到端工程交付。
 
 > **信息截止日期：2026-12-08**。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。
 
-> **环境边界提示**：仓库根目录的 `.venv` 仅锁定 6 个零 GPU 轻量包。复现本目录中的 PyTorch/CUDA、vLLM-Omni、ms-swift、llama.cpp-omni 或 LiveKit/Pipecat 配方时，请在独立隔离的 Python/C++ 环境中运行，不要污染主 `.venv`。
+> **初学者阅读约定**：[`HB-01`](01_codecs_and_tokenizers.md)～[`HB-04`](04_serving_edge_and_voice_agents.md) 统一采用**由点及面四步结构**：先给 **20 行最小可运行 Hello-World**，再做**核心上游源码逐行解剖**，紧接着给出**关键参数红线表**（参数作用与设错后果），最后把全景模型选型与许可查表后置作参考字典，避免初学者开篇陷入表格墙。
 
-## 1. 四级证据与复现徽章约定
+---
 
-- **`[A-一手源码核验]`**：已对照锁定提交或本地权威源码文件逐行核对架构与张量形状。
+## 1. 按硬件条件 3 分钟起步路由（初学者入口）
+
+不必等凑齐多卡集群才开始动手。请先对照手头硬件落位到对应档位，再按推荐顺序打开手册：
+
+| 硬件档位 | 适用设备 | 首选起步路径 | 本档位可跑通的里程碑 |
+| :--- | :--- | :--- | :--- |
+| **Tier 0 · 0 GPU 普通笔记本** | 任意 macOS / Linux / Windows 笔记本（纯 CPU 或 Apple Silicon） | [`HB-05`](05_exercises_audio_and_labs.md) → [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) 零费用干跑 → [`HB-01`](01_codecs_and_tokenizers.md) CPU 检查 | 跑通全部 36 个纯 NumPy 内核与 339 道练习；用仓库自带 WAV 在 CPU 上运行 Mimi 编解码、Pocket TTS 或 `sherpa-onnx` 流式 ASR |
+| **Tier 1 · 单卡 16–24 GiB GPU** | RTX 4090 / A10G / L4 / T4 单卡工作站或云实例 | [`HB-02`](02_asr_tts_and_omni_models.md) 旗舰推理 → [`HB-03`](03_training_sft_and_rl_recipes.md) 单卡 LoRA SFT → [`HB-04`](04_serving_edge_and_voice_agents.md) Serving 与异构量化 | 跑通 `Granite 5.0` / `CosyVoice 3` / `F5-TTS` / `MiDashengLM-7B`；完成 `Qwen3-ASR` 或 `Qwen2.5-Omni` 10 分钟过拟合预检与单卡 LoRA；部署单卡 `vLLM` 与 `optimum-quanto` 量化 |
+| **Tier 2 · 多卡 4×/8× A100/H100** | 多卡训练节点或高显存推理集群（48–80 GiB/卡） | [`HB-03`](03_training_sft_and_rl_recipes.md) GRPO/GSPO/DiffRO → [`HB-04`](04_serving_edge_and_voice_agents.md) 解耦 `vLLM-Omni` | 复现 `Qwen3-Omni-30B-A3B` ZeRO-3 / Megatron MoE、`verl-omni` 分布式 RL，以及 Thinker/Talker 阶段解耦 `vLLM-Omni` 与 `Gander` 三卡隔离服务 |
+| **Tier 3 · 上线审计与端到端交付** | 准备进入生产灰度或商用发布的工程团队 | [`HB-06`](06_benchmarks_errata_and_licenses.md) 许可与榜单审计 → [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) WebRTC Voice Agent 综合实战 | 完成四层开源许可红绿灯核验、规避 NC 数据传染与基准口径漂移，交付亚 400 ms WebRTC + MCP 语音智能体与双语微调验收闭环 |
+
+---
+
+## 2. Layer-1 纯 NumPy 内核与 Layer-2 真实仓库桥梁
+
+读完教科书公式并跑通纯 NumPy 实验后，可按此表直接跳转到对应的上游开源源码与 GPU 复现手册：
+
+| 正文核心主题与章节 | Layer-1 纯 NumPy 内核 | Layer-2 对应上游真实仓库 | 入口手册 |
+| :--- | :--- | :--- | :--- |
+| 梅尔谱、因果感受野与神经编解码（第 2～3 章） | `ch02/core/stft_mel.py`、`ch03/core/vq_rvq_fsq.py`、`ch03/core/vocoder_gan_flow.py` | `kyutai-labs/moshi`（Mimi Split-RVQ）、`neuphonic/neucodec`（8D FSQ）、`QwenLM/Qwen3-TTS` | [`HB-01`](01_codecs_and_tokenizers.md) |
+| 流式 ASR、流匹配 TTS 与音频理解推理（第 5～8 章） | `ch05/core/ctc_rnnt_beam.py`、`ch06/core/tts_flow_g2p.py`、`ch08/core/flow_matching_dit.py` | `FunAudioLLM/CosyVoice`、`SWivid/F5-TTS`、`kyutai-labs/pocket-tts`、`QwenLM/Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
+| 数据清洗去重、抗遗忘微调与音频 RL（第 10a、11 章） | `ch10a/core/data_pretraining.py`、`ch11/core/data_curriculum_mixer.py`、`ch11/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`、`verl-project/verl-omni`、`open-mmlab/Amphion`、`huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
+| 全双工状态机、Serving 与异构量化（第 9、10、12 章） | `ch09/core/duplex_state_machine.py`、`ch10/core/turn_rollback_memory.py`、`ch12/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`、`OpenBMB/llama.cpp-omni`、`vllm-project/vllm-omni`、`pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
+
+---
+
+## 3. 8 篇手册总览（25 篇主文档 + 8 篇手册架构）
+
+| 编号 | 文件 | 对应主文档 | 主题与核心源码对象 | 状态 |
+| :--- | :--- | :--- | :--- | :---: |
+| **HB-00** | [`README.md`](README.md)（本页） | 全书总览 | 硬件分级起步路由、Layer-1/Layer-2 源码桥梁、环境隔离约定与核验门禁 | 已发布 |
+| **HB-01** | [`01_codecs_and_tokenizers.md`](01_codecs_and_tokenizers.md) | 第 2～3 章 | `Mimi`、`S3 Tokenizer`、`X-Codec 2.0`、`Qwen3-TTS-12Hz`、`FocalCodec`、`MOSS-Audio-Tokenizer`、`NeuCodec` 与 SSL 谱系 | 已发布 |
+| **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
+| **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 10a、11 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
+| **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 9、10、12 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～21 章 | 339 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、158 张双语图与 6 个浏览器实验室指南 | 已发布 |
+| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 13 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
+| **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 10、10a、11、12、20 章 | 端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
+
+---
+
+## 4. 环境隔离约定与常见安装排障
+
+仓库根目录的 `.venv` 仅锁定 6 个零 GPU 轻量包，用于保障纯 NumPy 练习与离线构建的跨平台确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请使用 `uv` 或 `python3 -m venv` 在仓库外创建独立环境，不要反向安装进主 `.venv`。
+
+```bash
+# 示例：使用 uv 在仓库外部创建隔离复现环境（推荐使用 Python 3.11）
+uv venv ~/venvs/omni-layer2 --python 3.11
+source ~/venvs/omni-layer2/bin/activate
+```
+
+| 常见安装与运行障碍 | 触发原因 | 快速排查与修复方法 |
+| :--- | :--- | :--- |
+| **PyTorch 与系统 CUDA 驱动不匹配** | 默认 PyPI 轮子自带的 CUDA 运行时高于宿主显卡驱动，触发 `CUDA driver version is insufficient` | 先执行 `nvidia-smi` 查看最高支持 CUDA 版本，再加 `--index-url https://download.pytorch.org/whl/cu124` 指定对应 wheel |
+| **Hugging Face 权重下载超时或断连** | 跨国链路抖动或未启用持久化缓存，重复拉取大权重 | 设置 `export HF_HOME=~/cache/hf` 固定缓存目录；网络受限时配置镜像 `export HF_ENDPOINT=https://hf-mirror.com` |
+| **Apple Silicon 运行报 `MPS` 算子不支持** | 部分音频重采样、复数 FFT 或 1D 卷积算子尚未覆盖 Metal 后端 | 启动脚本前设置 `export PYTORCH_ENABLE_MPS_FALLBACK=1` 自动回退至 CPU，或直接切用原生 `mlx-audio` / `llama.cpp-omni` |
+| **`transformers` 主版本跨模型冲突** | `Qwen2-Audio` 依赖 `4.48.*`，而 `Qwen3-ASR`/`Qwen3-Omni` 要求 `>=4.50` | 严格按模型家族拆分虚拟环境（详见 [`HB-03`](03_training_sft_and_rl_recipes.md) §1.2），避免混装在同一 venv |
+
+---
+
+## 5. 四级证据徽章与文献防幻觉门禁（参考规范）
+
+本目录各手册均使用统一四级证据徽章标明核验深度：
+
+- **`[A-一手源码核验]`**：已对照锁定提交或本地权威源码文件逐行核对架构、类名与张量形状。
 - **`[B-官方文档与论文]`**：核验自原始 arXiv 论文、官方技术报告或官方 API 文档。
 - **`[C-隔离环境复现配方]`**：提供可直接运行的 CLI / YAML / Python 最小配方（需独立 GPU 或客户端环境）。
 - **`[D-仅索引登记]`**：仅登记于 [`SOURCES.lock.json`](../SOURCES.lock.json)，尚未执行本地编译或权重拉取。
 
-## 2. 文献核验方法论与防幻觉门禁
-
-全书 25 篇主文档与 8 篇手册均执行全量一手溯源与自动化门禁核查，确保架构参数、开源许可与榜单数据持续收敛：
-
-- **888 仓内唯一编号与 901 联合审计全量实时核验**：对全仓库与审校候选并集共计 **901 个**唯一 arXiv 编号逐一对照 `arxiv.org` 官方摘要页完成 **100%** 实时核验（含仓内 **867 个**活跃实测编号与 **21 个**禁用清单编号，合计 **888 个**），剔除跨领域误引、错配与管理员撤稿条目，并统一修正作者姓名、论文标题与版本归属。
-- **21 个黑名单编号与 6 个退役简称硬门禁**：在 [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 中统一维护 **21 项 `denylisted_arxiv_ids` 守卫名单**及 **6 项 `retired_acronyms` 退役非规范简称名单**，由 `scripts/style_lint.py --strict` 与质量检查脚本在全仓库正文、手册及参考文献区自动拦截。
-- **单一权威口径分层**：机器可读的日期戳榜单与价格锚点统一归口于 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口于 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）；其余手册聚焦源码契约与可运行配方，避免重复维护导致数值漂移。
-- **架构演进索引**：第 3 部分新增核心章节 **`10a`**（`10a_data-engineering-and-multimodal-pretraining.md`），专责数据工程、音频去重防污染与四模态联合预训练，与第 11 章后训练强化学习清晰分工；Layer-2 新增 **`HB-07`** 端到端综合实战手册，闭环从入门到生产的工程落地。
-
-## 3. 8 篇手册总览（25 章 + 8 手册架构）
-
-| 编号 | 文件 | 对应主文档 | 主题与核心源码对象 | 状态 |
-|---|---|---|---|---|
-| **HB-00** | [`README.md`](README.md)（本页） | 全书总览 | 总索引、环境隔离约定、四级徽章与 867 活跃 / 888 仓内（901 联合审计）核验门禁 | 已发布 |
-| **HB-01** | [`01_codecs_and_tokenizers.md`](01_codecs_and_tokenizers.md) | 第 2～3 章 | `Mimi`、`S3 Tokenizer`、`X-Codec 2.0`、`Qwen3-TTS-12Hz`、`FocalCodec`、`MOSS-Audio-Tokenizer`、`NeuCodec` 源码与 SSL 谱系 | 已发布 |
-| **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 剖析、`Granite 5.0 TurboCTC`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`Pocket TTS`、`MMAudio`、`ACE-Step 1.5`、`SAM Audio` | 已发布 |
-| **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 10a、11 章 | `Emilia-Pipe`、`ms-swift`（LoRA / ZeRO-2 / Megatron MoE / GRPO / DAPO）、`verl-omni`、`TRL`、`OpenRLHF` | 已发布 |
-| **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 9、10、12 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、`Gander`、MCP 语音工具、`Kyutai Unmute`、`LiveKit`/`Pipecat` | 已发布 |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～21 章 | 331 道零 GPU 练习唯一映射表、102 段确定性音频 + 16 段真实锚点规范与 6 个浏览器实验室校验说明 | 已发布 |
-| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 13 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
-| **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 10、10a、11、12、20 章 | 端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
+> **全仓一手溯源与单一权威口径**：全书 25 篇主文档与 8 篇手册的 901 个审校并集 arXiv 编号（含仓内 867 活跃编号与 21 禁用清单编号，共 888 个）均已完成 `arxiv.org` 实时核验；[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 统一托管 21 项黑名单编号与 6 项退役简称硬门禁。日期戳榜单与价格快照归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。

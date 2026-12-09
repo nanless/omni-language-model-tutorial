@@ -1,0 +1,814 @@
+"""Chapter 10a runnable zero-GPU experiments E10a-01 through E10a-08.
+
+Run from repository root:
+    .venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments
+    .venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --list
+    .venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --exercise E10a-02 --trace
+    .venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --tier 2 --lang en
+    .venv/bin/python -m codes.chapters.ch10a.chapter10a_experiments --json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any, Sequence
+
+import numpy as np
+
+from codes.chapters.ch10a.core.data_pretraining import (
+    aria_interleave_schedule,
+    audio_shingle_minhash_demo,
+    chinchilla_compute_optimal,
+    dnsmos_bayesian_proxy_curve,
+    emilia_ten_clip_funnel,
+    emilia_ten_clip_threshold_sweep,
+    five_domain_temperature_mix,
+    multimodal_license_and_contamination_audit,
+    omni_modality_balanced_loss,
+    recursive_model_collapse_evolution,
+    salad_kl_alignment_objective,
+    semantic_bit_efficiency,
+    sequence_packing_and_varlen_calculator,
+    simulate_synchformer_five_lag_suite,
+    text_replay_pareto_and_bound,
+    webdataset_shard_throughput,
+)
+
+try:
+    from codes.chapters.ch00.cli_runner import (
+        ChapterCLI,
+        ExerciseSpec,
+        format_trace_step,
+        to_jsonable,
+    )
+
+    _HAS_CLI_RUNNER = True
+except ImportError:  # pragma: no cover - clean stdlib fallback when ch00.cli_runner is absent
+    _HAS_CLI_RUNNER = False
+
+    def format_trace_step(
+        step_no: int,
+        label: str,
+        value: Any,
+        *,
+        shape: tuple[int, ...] | None = None,
+        unit: str = "",
+    ) -> str:
+        shape_part = f" (shape={shape})" if shape is not None else ""
+        unit_part = f" {unit}" if unit else ""
+        return f"  [Step {step_no:02d}] {label}{shape_part}: {value}{unit_part}"
+
+
+# ---------------------------------------------------------------------------
+# Individual exercise runners (E10a-01 .. E10a-08)
+# ---------------------------------------------------------------------------
+
+
+def _run_e10a_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-01 [Tier 1 Warmup]: Speech vs Text Bit-Efficiency, Scaling Law & SALAD KL."""
+    hours = 1000.0
+    compute_flops = 1e21
+
+    # Compare 3 neural audio codec streams against conversational English text (3.5 subwords/s, 30 bps).
+    sem_12p5_1cb = semantic_bit_efficiency(frame_rate_hz=12.5, q_eff=1, vocab_size=2048, h_text_bps=30.0, hours=hours)
+    mimi_12p5_8cb = semantic_bit_efficiency(frame_rate_hz=12.5, q_eff=8, vocab_size=2048, h_text_bps=30.0, hours=hours)
+    rvq_50hz_8cb = semantic_bit_efficiency(frame_rate_hz=50.0, q_eff=8, vocab_size=1024, h_text_bps=30.0, hours=hours)
+
+    # Chinchilla compute-optimal (N*, D*) under C = 1e21 FLOPs for text vs diluted speech streams.
+    opt_text = chinchilla_compute_optimal(compute_flops=compute_flops, dilution_factor=1.0)
+    opt_sem1 = chinchilla_compute_optimal(compute_flops=compute_flops, dilution_factor=sem_12p5_1cb["dilution_factor"])
+    opt_mimi = chinchilla_compute_optimal(compute_flops=compute_flops, dilution_factor=mimi_12p5_8cb["dilution_factor"])
+    opt_50hz = chinchilla_compute_optimal(compute_flops=compute_flops, dilution_factor=rvq_50hz_8cb["dilution_factor"])
+
+    # SALAD Eq. (10a-2) forward-KL + CE distillation on a deterministic (4, 6) batch + finite-diff check.
+    rng = np.random.default_rng(2026)
+    teacher_logits = rng.normal(0.0, 1.4, size=(4, 6))  # (B=4, V=6)
+    student_logits = teacher_logits + rng.normal(0.0, 0.7, size=(4, 6))  # (B=4, V=6)
+    targets = np.argmax(teacher_logits, axis=-1)  # (B=4,)
+    salad = salad_kl_alignment_objective(teacher_logits, student_logits, targets, lambda_ce=0.25)
+
+    eps = 1e-6
+    s_plus = student_logits.copy()
+    s_minus = student_logits.copy()
+    s_plus[0, 0] += eps
+    s_minus[0, 0] -= eps
+    fd_grad = (
+        salad_kl_alignment_objective(teacher_logits, s_plus, targets, lambda_ce=0.25)["total_loss"]
+        - salad_kl_alignment_objective(teacher_logits, s_minus, targets, lambda_ce=0.25)["total_loss"]
+    ) / (2.0 * eps)
+    salad_grad_fd_err = abs(float(salad["grad_student_logits"][0, 0]) - fd_grad)
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Reference 1,000 h text stream (3.5 tok/s, 30 bit/s)", "12.60M tokens, eta_sem=1.0000"))
+            print(format_trace_step(2, "12.5 Hz 1-cb semantic (V=2048)", f"137.5 bps, eta_sem={sem_12p5_1cb['eta_sem']:.4f}, 45.0M tok ({sem_12p5_1cb['dilution_factor']:.2f}x compute)"))
+            print(format_trace_step(3, "12.5 Hz 8-cb Mimi (V=2048)", f"1100.0 bps, eta_sem={mimi_12p5_8cb['eta_sem']:.4f}, 360.0M tok ({mimi_12p5_8cb['dilution_factor']:.2f}x compute)"))
+            print(format_trace_step(4, "50.0 Hz 8-cb RVQ (V=1024)", f"4000.0 bps, eta_sem={rvq_50hz_8cb['eta_sem']:.4f}, 1440.0M tok ({rvq_50hz_8cb['dilution_factor']:.2f}x compute)"))
+            print(format_trace_step(5, "Chinchilla C=1e21 FLOPs text optimum", f"N*={opt_text['n_opt']/1e9:.3f}B, D*={opt_text['d_opt']/1e9:.3f}B, L*={opt_text['loss_opt']:.4f}"))
+            print(format_trace_step(6, "Chinchilla C=1e21 FLOPs 50 Hz speech", f"N*={opt_50hz['n_opt']/1e9:.3f}B, D_raw*={opt_50hz['d_opt']/1e9:.3f}B, D_sem*={opt_50hz['d_semantic_opt']/1e9:.3f}B, L*={opt_50hz['loss_opt']:.4f}"))
+            print(format_trace_step(7, "SALAD Eq. (10a-2) KL + 0.25*CE", f"KL={salad['kl_loss']:.5f}, CE={salad['ce_loss']:.5f}, total={salad['total_loss']:.5f}, teacher H={salad['teacher_entropy_bits']:.3f} bits"))
+        else:
+            print(format_trace_step(1, "1,000 h 文本基准 (3.5 tok/s, 30 bit/s)", "12.60M tokens, eta_sem=1.0000"))
+            print(format_trace_step(2, "12.5 Hz 单码本语义流 (V=2048)", f"137.5 bps, eta_sem={sem_12p5_1cb['eta_sem']:.4f}, 45.0M tok (等损算力 {sem_12p5_1cb['dilution_factor']:.2f}x)"))
+            print(format_trace_step(3, "12.5 Hz 8码本 Mimi (V=2048)", f"1100.0 bps, eta_sem={mimi_12p5_8cb['eta_sem']:.4f}, 360.0M tok (等损算力 {mimi_12p5_8cb['dilution_factor']:.2f}x)"))
+            print(format_trace_step(4, "50.0 Hz 8码本 RVQ (V=1024)", f"4000.0 bps, eta_sem={rvq_50hz_8cb['eta_sem']:.4f}, 1440.0M tok (等损算力 {rvq_50hz_8cb['dilution_factor']:.2f}x)"))
+            print(format_trace_step(5, "Chinchilla C=1e21 FLOPs 纯文本最优", f"N*={opt_text['n_opt']/1e9:.3f}B, D*={opt_text['d_opt']/1e9:.3f}B, L*={opt_text['loss_opt']:.4f}"))
+            print(format_trace_step(6, "Chinchilla C=1e21 FLOPs 50 Hz 语音", f"N*={opt_50hz['n_opt']/1e9:.3f}B, D_raw*={opt_50hz['d_opt']/1e9:.3f}B, D_sem*={opt_50hz['d_semantic_opt']/1e9:.3f}B, L*={opt_50hz['loss_opt']:.4f}"))
+            print(format_trace_step(7, "SALAD 式(10a-2) 前向KL+0.25*CE", f"KL={salad['kl_loss']:.5f}, CE={salad['ce_loss']:.5f}, 总损失={salad['total_loss']:.5f}, 教师熵={salad['teacher_entropy_bits']:.3f} bit"))
+
+    return {
+        "text_1000h_tokens_m": round(sem_12p5_1cb["text_tokens_equivalent"] / 1e6, 2),
+        "sem12p5_1cb_eta_sem": round(sem_12p5_1cb["eta_sem"], 6),
+        "sem12p5_1cb_tokens_m": round(sem_12p5_1cb["stream_tokens"] / 1e6, 2),
+        "mimi12p5_8cb_eta_sem": round(mimi_12p5_8cb["eta_sem"], 6),
+        "mimi12p5_8cb_tokens_m": round(mimi_12p5_8cb["stream_tokens"] / 1e6, 2),
+        "rvq50hz_8cb_eta_sem": round(rvq_50hz_8cb["eta_sem"], 6),
+        "rvq50hz_8cb_tokens_m": round(rvq_50hz_8cb["stream_tokens"] / 1e6, 2),
+        "text_n_opt_b": round(opt_text["n_opt"] / 1e9, 4),
+        "text_d_opt_b": round(opt_text["d_opt"] / 1e9, 4),
+        "text_loss_opt": round(opt_text["loss_opt"], 5),
+        "sem1_equal_loss_compute_mult": round(opt_sem1["equal_loss_compute_multiplier"], 4),
+        "mimi_equal_loss_compute_mult": round(opt_mimi["equal_loss_compute_multiplier"], 4),
+        "rvq50hz_equal_loss_compute_mult": round(opt_50hz["equal_loss_compute_multiplier"], 4),
+        "rvq50hz_loss_opt_at_1e21": round(opt_50hz["loss_opt"], 5),
+        "salad_kl_loss": round(salad["kl_loss"], 5),
+        "salad_ce_loss": round(salad["ce_loss"], 5),
+        "salad_total_loss": round(salad["total_loss"], 5),
+        "salad_teacher_entropy_bits": round(salad["teacher_entropy_bits"], 4),
+        "salad_grad_fd_err": float(f"{salad_grad_fd_err:.3e}"),
+    }
+
+
+def _run_e10a_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-02 [Tier 2 Hand Derivation]: 10-Clip Concrete Emilia S1-S6 Funnel & DNSMOS Proxy."""
+    funnel = emilia_ten_clip_funnel(dnsmos_threshold=3.0)
+    sweep = emilia_ten_clip_threshold_sweep(thresholds=(2.0, 2.5, 3.0, 3.5, 4.0))
+    proxy = dnsmos_bayesian_proxy_curve(thresholds=(2.0, 2.5, 3.0, 3.5, 4.0), sigma_q=0.18, sample_q=3.20)
+
+    # Exact verification of Ch 10a Worked Example 2 (500,000 h * prod r_k).
+    ex2_ratios = (0.95, 0.97, 0.76, 0.75, 0.78, 0.88)
+    ex2_prod = float(np.prod(ex2_ratios))
+    ex2_clean_hours = 500_000.0 * ex2_prod
+
+    if trace:
+        header = (
+            "  Clip | Dur(s) | BGM | SNR(raw->sep) | MOS(raw->sep) | Ovlp | WER  | Clean | Fate (@tau=3.0)"
+            if lang == "en"
+            else "  片段 | 时长(s)| BGM | SNR(原->分)   | MOS(原->分)   | 重叠 | WER  | 真干净| 命运 (@tau=3.0)"
+        )
+        print(header)
+        print("  " + "-" * 90)
+        for c in funnel["clip_traces"]:
+            bgm_s = "Y" if c["has_bgm"] else "N"
+            cln_s = "YES" if c["truly_clean"] else "NO "
+            print(
+                f"  {c['clip_id']}  | {c['duration_s']:5.1f}  |  {bgm_s}  | "
+                f"{c['raw_snr_db']:5.1f} -> {c['sep_snr_db']:4.1f} | "
+                f"{c['raw_dnsmos']:4.2f} -> {c['sep_dnsmos']:4.2f}  | "
+                f"{c['diar_overlap']:4.2f} | {c['wer']:4.2f} |  {cln_s}  | {c['fate']} ({c['description']})"
+            )
+        print("")
+        print(
+            "  Stage Funnel (Eq. 10a-3):" if lang == "en" else "  六阶段留存轨迹 (式 10a-3):"
+        )
+        for idx, st in enumerate(funnel["stages"], start=1):
+            print(
+                format_trace_step(
+                    idx,
+                    st["stage"],
+                    (
+                        f"clips={st['clips_kept']}/10, kept={st['kept_seconds']:.1f}s "
+                        f"({st['kept_hours']:.5f}h, surv={st['hour_survival']*100:.2f}%), "
+                        f"r_k={st['conditional_pass_ratio']:.4f}, prec={st['precision']*100:.1f}%, "
+                        f"rec={st['recall']*100:.1f}%"
+                    ),
+                )
+            )
+        print("")
+        print(
+            "  DNSMOS Threshold Sweep (10-clip + Eq. 10a-4 Bayesian proxy for q=3.20, sigma_q=0.18):"
+            if lang == "en"
+            else "  DNSMOS 阈值扫描（10 片段 + 式 10a-4 贝叶斯代理 q=3.20, sigma_q=0.18）:"
+        )
+        for idx, (row, fr, bprec) in enumerate(
+            zip(sweep["rows"], proxy["sample_false_reject_prob"], proxy["posterior_precision"]),
+            start=1,
+        ):
+            print(
+                format_trace_step(
+                    idx,
+                    f"tau={row['dnsmos_threshold']:.1f}",
+                    (
+                        f"kept={row['clips_kept']}/10 ({row['hour_survival']*100:.2f}%), "
+                        f"P={row['precision']*100:.1f}%, R={row['recall']*100:.1f}%, F1={row['f1']:.3f} | "
+                        f"Eq.(10a-4) P_false_rej(q=3.20)={fr*100:.2f}%, BayesPrec={bprec*100:.2f}%"
+                    ),
+                )
+            )
+
+    return {
+        "raw_seconds": round(funnel["raw_seconds"], 1),
+        "raw_hours": round(funnel["raw_hours"], 6),
+        "kept_clips_tau30": funnel["final_clips_kept"],
+        "kept_seconds_tau30": round(funnel["kept_seconds"], 1),
+        "kept_hours_tau30": round(funnel["kept_hours"], 6),
+        "hour_survival_tau30": round(funnel["hour_survival"], 6),
+        "product_identity_err": float(f"{funnel['product_identity_err']:.3e}"),
+        "precision_tau30": round(funnel["final_precision"], 4),
+        "recall_tau30": round(funnel["final_recall"], 4),
+        "f1_tau30": round(funnel["final_f1"], 4),
+        "sweep_precision_by_tau": {f"{r['dnsmos_threshold']:.1f}": round(r["precision"], 4) for r in sweep["rows"]},
+        "sweep_recall_by_tau": {f"{r['dnsmos_threshold']:.1f}": round(r["recall"], 4) for r in sweep["rows"]},
+        "worked_ex2_500k_clean_hours": round(ex2_clean_hours, 2),
+        "q320_false_reject_tau30": round(float(proxy["sample_false_reject_prob"][2]), 4),
+        "q320_false_reject_tau35": round(float(proxy["sample_false_reject_prob"][3]), 4),
+    }
+
+
+def _run_e10a_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-03 [Tier 2 Hand Derivation]: 4-Gram Audio Shingles & MinHash LSH Band Curve."""
+    res = audio_shingle_minhash_demo(bands=16, rows=8, seed=2026)
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "4-gram shingles of seq_a", f"{res['shingles_a_count']} unique shingles"))
+            print(format_trace_step(2, "4-gram shingles of seq_b", f"{res['shingles_b_count']} unique shingles"))
+            print(format_trace_step(3, "Exact Jaccard s(A, B)", f"|A cap B|/|A cup B| = {res['intersection_ab']}/{res['union_ab']} = {res['exact_jaccard_ab']:.4f}"))
+            print(format_trace_step(4, "Exact Jaccard s(A, C) (unrelated)", f"{res['exact_jaccard_ac']:.6f}"))
+            print(format_trace_step(5, "K=128 MinHash LSH (b=16, r=8) empirical", f"est_J(A,B)={res['minhash_est_jaccard_ab']:.4f} ({res['matched_bands_ab']}/16 bands hit), est_J(A,C)={res['minhash_est_jaccard_ac']:.4f} ({res['matched_bands_ac']}/16 hit)"))
+            print(format_trace_step(6, "Eq. (10a-5) Config A (b=16, r=8)", f"s*={res['config_a_b16_r8']['s_star']:.4f}, P(0.85)={res['config_a_b16_r8']['p_hit_s085']*100:.2f}%, P(0.80)={res['config_a_b16_r8']['p_hit_s080']*100:.2f}%, P(0.75)={res['config_a_b16_r8']['p_hit_ab']*100:.2f}%, P(0.30)={res['config_a_b16_r8']['p_hit_s030']*100:.3f}%"))
+            print(format_trace_step(7, "Eq. (10a-5) Config B (b=32, r=4)", f"s*={res['config_b_b32_r4']['s_star']:.4f}, P(0.80)={res['config_b_b32_r4']['p_hit_s080']*100:.4f}%, P(0.30)={res['config_b_b32_r4']['p_hit_s030']*100:.2f}% (false-positive blowup!)"))
+        else:
+            print(format_trace_step(1, "音频序列 A 的 4-gram 切片集", f"共 {res['shingles_a_count']} 个唯一 4-gram"))
+            print(format_trace_step(2, "重编码序列 B 的 4-gram 切片集", f"共 {res['shingles_b_count']} 个唯一 4-gram"))
+            print(format_trace_step(3, "精确 Jaccard 相似度 s(A, B)", f"|A∩B|/|A∪B| = {res['intersection_ab']}/{res['union_ab']} = {res['exact_jaccard_ab']:.4f}"))
+            print(format_trace_step(4, "无关序列 C 的精确 Jaccard s(A, C)", f"{res['exact_jaccard_ac']:.6f}"))
+            print(format_trace_step(5, "K=128 MinHash LSH (b=16, r=8) 实测", f"估J(A,B)={res['minhash_est_jaccard_ab']:.4f} ({res['matched_bands_ab']}/16带碰撞), 估J(A,C)={res['minhash_est_jaccard_ac']:.4f} ({res['matched_bands_ac']}/16带碰撞)"))
+            print(format_trace_step(6, "式(10a-5) 配置 A (b=16, r=8)", f"s*={res['config_a_b16_r8']['s_star']:.4f}, P(0.85)={res['config_a_b16_r8']['p_hit_s085']*100:.2f}%, P(0.80)={res['config_a_b16_r8']['p_hit_s080']*100:.2f}%, P(0.75)={res['config_a_b16_r8']['p_hit_ab']*100:.2f}%, P(0.30)={res['config_a_b16_r8']['p_hit_s030']*100:.3f}%"))
+            print(format_trace_step(7, "式(10a-5) 配置 B (b=32, r=4)", f"s*={res['config_b_b32_r4']['s_star']:.4f}, P(0.80)={res['config_b_b32_r4']['p_hit_s080']*100:.4f}%, P(0.30)={res['config_b_b32_r4']['p_hit_s030']*100:.2f}%（误杀率飙升！）"))
+
+    return {
+        "exact_jaccard_ab": round(res["exact_jaccard_ab"], 6),
+        "exact_jaccard_ac": round(res["exact_jaccard_ac"], 6),
+        "minhash_est_jaccard_ab": round(res["minhash_est_jaccard_ab"], 4),
+        "matched_bands_ab_of_16": res["matched_bands_ab"],
+        "matched_bands_ac_of_16": res["matched_bands_ac"],
+        "lsh_collide_ab": res["lsh_collide_ab"],
+        "lsh_collide_ac": res["lsh_collide_ac"],
+        "cfg_a_s_star": round(res["config_a_b16_r8"]["s_star"], 6),
+        "cfg_a_p_hit_s085": round(res["config_a_b16_r8"]["p_hit_s085"], 6),
+        "cfg_a_p_hit_s080": round(res["config_a_b16_r8"]["p_hit_s080"], 6),
+        "cfg_a_p_hit_s075": round(res["config_a_b16_r8"]["p_hit_ab"], 6),
+        "cfg_a_p_hit_s030": round(res["config_a_b16_r8"]["p_hit_s030"], 6),
+        "cfg_b_s_star": round(res["config_b_b32_r4"]["s_star"], 6),
+        "cfg_b_p_hit_s030": round(res["config_b_b32_r4"]["p_hit_s030"], 6),
+    }
+
+
+def _run_e10a_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-04 [Tier 2 Hand Derivation]: 6-Source 4-Layer Licensing & Contamination Audit."""
+    audit = multimodal_license_and_contamination_audit(speaker_cos_threshold=0.75)
+
+    if trace:
+        hdr = (
+            "  Source       | Raw(h)   | L3 Audio License             | L4 Ok | Decision           | Clean(h) | Leak%"
+            if lang == "en"
+            else "  语料来源     | 原始时长 | L3 音源许可                  | L4合规| 门禁判定           | 洁净时长 | 泄露%"
+        )
+        print(hdr)
+        print("  " + "-" * 96)
+        for r in audit["source_reports"]:
+            l4 = "Y" if r["l4_consent_ok"] else "N"
+            print(
+                f"  {r['name']:<12} | {r['raw_hours']:8.1f} | {r['l3_audio']:<28} |   {l4}   | "
+                f"{r['gate_decision']:<18} | {r['commercial_clean_hours']:8.2f} | {r['clip_leakage_rate']*100:4.1f}%"
+            )
+        print("")
+        print(
+            format_trace_step(
+                1,
+                "Commercial contagion gate" if lang == "en" else "商用权重传染门禁",
+                f"naive_safe={audit['naive_mix_commercial_safe']}, clean={audit['commercial_clean_hours_after_filter']:.3f}h / {audit['total_raw_hours']:.1f}h ({audit['clean_hour_fraction']*100:.2f}%)",
+            )
+        )
+        print(
+            format_trace_step(
+                2,
+                "Speaker-disjoint vs LSH-only toy" if lang == "en" else "说话人互斥 vs 仅 LSH 对比",
+                (
+                    f"max_eval_cos={[round(x, 3) for x in audit['toy_max_eval_cos']]}, "
+                    f"raw_leak={audit['toy_raw_leak_rate']*100:.2f}%, "
+                    f"lsh_only_residual={audit['toy_lsh_only_residual_leak_rate']*100:.2f}%, "
+                    f"full_gate_residual={audit['toy_post_full_gate_leak_rate']*100:.2f}%"
+                ),
+            )
+        )
+
+    return {
+        "total_raw_hours": round(audit["total_raw_hours"], 1),
+        "strictly_clean_hours": round(audit["strictly_clean_hours"], 1),
+        "commercial_clean_hours_after_filter": round(audit["commercial_clean_hours_after_filter"], 3),
+        "blocked_hours": round(audit["blocked_hours"], 3),
+        "clean_hour_fraction": round(audit["clean_hour_fraction"], 6),
+        "naive_mix_commercial_safe": audit["naive_mix_commercial_safe"],
+        "n_clean_sources": len(audit["clean_sources"]),
+        "n_conditional_sources": len(audit["conditional_sources"]),
+        "n_blocked_sources": len(audit["blocked_sources"]),
+        "raw_clip_leakage_rate": round(audit["raw_clip_leakage_rate"], 4),
+        "toy_raw_leak_rate": round(audit["toy_raw_leak_rate"], 4),
+        "toy_lsh_only_residual_leak_rate": round(audit["toy_lsh_only_residual_leak_rate"], 4),
+        "toy_post_full_gate_leak_rate": round(audit["toy_post_full_gate_leak_rate"], 4),
+    }
+
+
+def _run_e10a_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-05 [Tier 3 Code Lab]: Synchformer 5-Lag Audiovisual Alignment Filter."""
+    suite = simulate_synchformer_five_lag_suite(
+        candidate_lags_ms=(-240, -120, 0, 80, 200),
+        t_frames=80,
+        d_feat=16,
+        fps=25.0,
+        noise_std=0.35,
+        margin_threshold=0.20,
+        seed=2026,
+    )
+
+    if trace:
+        hdr = (
+            "  Clip                 | TrueLag | EstLag | Peak   | Median | Margin | ITU[-45,+125] | Route"
+            if lang == "en"
+            else "  视频片段             | 真时延  | 估时延 | 峰值   | 中位值 | 显著度 | ITU[-45,+125] | 路由决策"
+        )
+        print(hdr)
+        print("  " + "-" * 92)
+        for c in [*suite["clips"], suite["offscreen_clip"]]:
+            tl = "  None " if c["true_lag_ms"] is None else f"{c['true_lag_ms']:+5d}ms"
+            itu = "PASS" if c["in_itu_window"] else "FAIL"
+            print(
+                f"  {c['clip_label']:<20} | {tl} | {c['est_lag_ms']:+4d}ms | {c['peak_score']:6.3f} | "
+                f"{c['median_score']:6.3f} | {c['sync_margin']:6.3f} |     {itu}      | {c['route']}"
+            )
+
+    return {
+        "candidate_lags_ms": suite["candidate_lags_ms"],
+        "est_lags_ms": suite["est_lags_ms"],
+        "exact_lag_recovery": suite["exact_lag_recovery"],
+        "itu_pass_mask": suite["pass_mask"],
+        "n_passed_five_lags": suite["n_passed_five_lags"],
+        "min_talking_head_margin": round(min(c["sync_margin"] for c in suite["clips"]), 4),
+        "lag_0ms_peak_score": round(suite["clips"][2]["peak_score"], 4),
+        "lag_pos80ms_peak_score": round(suite["clips"][3]["peak_score"], 4),
+        "offscreen_sync_margin": round(suite["offscreen_clip"]["sync_margin"], 4),
+        "offscreen_av_sync_pass": suite["offscreen_clip"]["av_sync_pass"],
+        "offscreen_route": suite["offscreen_clip"]["route"],
+    }
+
+
+def _run_e10a_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-06 [Tier 3 Code Lab]: Recursive Synthetic Model Collapse Gen 0 -> Gen 10."""
+    evo = recursive_model_collapse_evolution(
+        rho_reals=(0.0, 0.25, 0.50),
+        n_generations=10,
+        sigma0_sq=1.0,
+        gamma_dec=0.85,
+        n_eff=100.0,
+    )
+    # Cross-check Ch 10a Worked Example 3(b) exact closed-form numbers (alpha = 0.82).
+    ex3b = recursive_model_collapse_evolution(
+        rho_reals=(0.0, 0.30),
+        n_generations=8,
+        sigma0_sq=1.0,
+        gamma_dec=0.82,
+        n_eff=None,
+    )
+
+    t0 = evo["trajectories"]["rho_0.00"]
+    t25 = evo["trajectories"]["rho_0.25"]
+    t50 = evo["trajectories"]["rho_0.50"]
+
+    if trace:
+        hdr = (
+            "  Gen | rho=0.00 (pure synth) | rho=0.25 (real anchor) | rho=0.50 (strong anchor)"
+            if lang == "en"
+            else "  代数| rho=0.00 (纯合成闭环) | rho=0.25 (真人锚定)    | rho=0.50 (强真人锚定)"
+        )
+        print(hdr)
+        print("  " + "-" * 78)
+        for g in range(evo["n_generations"] + 1):
+            print(
+                f"  G{g:02d} | {t0['variance_by_gen'][g]:21.6f} | "
+                f"{t25['variance_by_gen'][g]:22.6f} | {t50['variance_by_gen'][g]:22.6f}"
+            )
+        print(
+            f"  Inf | {t0['sigma_inf_sq']:21.6f} | {t25['sigma_inf_sq']:22.6f} | {t50['sigma_inf_sq']:22.6f}"
+        )
+        print(
+            format_trace_step(
+                1,
+                "Worked Ex 3(b) (alpha=0.82)" if lang == "en" else "例题 3(b) 核验 (alpha=0.82)",
+                (
+                    f"rho=0 Gen8={ex3b['trajectories']['rho_0.00']['variance_by_gen'][8]*100:.2f}%, "
+                    f"rho=0.30 sigma_inf^2={ex3b['trajectories']['rho_0.30']['sigma_inf_sq']*100:.2f}%"
+                ),
+            )
+        )
+
+    return {
+        "alpha_eff": round(evo["alpha"], 6),
+        "rho00_gen10_var": round(t0["gen10_var"], 6),
+        "rho00_sigma_inf_sq": round(t0["sigma_inf_sq"], 6),
+        "rho25_gen10_var": round(t25["gen10_var"], 6),
+        "rho25_sigma_inf_sq": round(t25["sigma_inf_sq"], 6),
+        "rho25_gap_gen10": round(t25["gap_at_gen10"], 6),
+        "rho50_gen10_var": round(t50["gen10_var"], 6),
+        "rho50_sigma_inf_sq": round(t50["sigma_inf_sq"], 6),
+        "rho50_gap_gen10": round(t50["gap_at_gen10"], 6),
+        "max_closed_form_err": float(
+            f"{max(t0['closed_form_max_err'], t25['closed_form_max_err'], t50['closed_form_max_err']):.3e}"
+        ),
+        "worked_ex3b_rho00_gen8": round(float(ex3b["trajectories"]["rho_0.00"]["variance_by_gen"][8]), 6),
+        "worked_ex3b_rho30_inf": round(float(ex3b["trajectories"]["rho_0.30"]["sigma_inf_sq"]), 6),
+    }
+
+
+def _run_e10a_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-07 [Tier 3 Code Lab]: 4-Modality Loss Weighting & Text-Replay Pareto Knee."""
+    # (a) Eq. (10a-8) 4-modality batch from §10a.5.2 (txt=35, img=0 inactive, aud=125, vid=5120)
+    rng = np.random.default_rng(2026)
+    batch_sec52 = {
+        "txt": rng.uniform(1.8, 2.4, size=35),
+        "img": np.array([], dtype=np.float64),  # Inactive modality tests zero-count guard
+        "aud": rng.uniform(2.5, 3.3, size=125),
+        "vid": rng.uniform(1.1, 1.5, size=5120),
+    }
+    omni_g0 = omni_modality_balanced_loss(batch_sec52, gamma=0.0)
+    omni_g05 = omni_modality_balanced_loss(batch_sec52, gamma=0.5)
+    omni_g1 = omni_modality_balanced_loss(batch_sec52, gamma=1.0)
+
+    # Exact verification of Worked Example 3(a): txt=40, aud=125, vid=2560
+    batch_ex3a = {"txt": np.ones(40), "aud": np.ones(125), "vid": np.ones(2560)}
+    ex3a_g0 = omni_modality_balanced_loss(batch_ex3a, gamma=0.0)
+    ex3a_g05 = omni_modality_balanced_loss(batch_ex3a, gamma=0.5)
+    ex3a_txt_aud_g0 = ex3a_g0["grad_shares"]["txt"] + ex3a_g0["grad_shares"]["aud"]
+    ex3a_txt_aud_g05 = ex3a_g05["grad_shares"]["txt"] + ex3a_g05["grad_shares"]["aud"]
+
+    # (b) Shared fig54(b) / E11-02 text-replay ODE + Eq. (10a-10) forgetting upper bound
+    replay = text_replay_pareto_and_bound(replay_ratios=(0.0, 0.10, 0.25, 0.50, 0.75, 1.0), mu_iso=0.0)
+    replay_molora = text_replay_pareto_and_bound(replay_ratios=(0.0, 0.50), mu_iso=float("inf"))
+
+    # (c) Shared fig54(a) 5-domain temperature mixing ([50, 25, 15, 8, 2]%)
+    mix_t2 = five_domain_temperature_mix(t_mix=2.0)
+    mix_t3 = five_domain_temperature_mix(t_mix=3.0)
+
+    if trace:
+        print(
+            format_trace_step(
+                1,
+                "Eq. (10a-8) 10s video batch (txt=35, img=0, aud=125, vid=5120)"
+                if lang == "en"
+                else "式(10a-8) 10s 视频批 (txt=35, img=0, aud=125, vid=5120)",
+                (
+                    f"gamma=0: vid={omni_g0['grad_shares']['vid']*100:.2f}%, txt+aud={(omni_g0['grad_shares']['txt']+omni_g0['grad_shares']['aud'])*100:.2f}% | "
+                    f"gamma=0.5: vid={omni_g05['grad_shares']['vid']*100:.2f}%, txt+aud={(omni_g05['grad_shares']['txt']+omni_g05['grad_shares']['aud'])*100:.2f}% | "
+                    f"gamma=1.0: each active={omni_g1['grad_shares']['vid']*100:.2f}%"
+                ),
+            )
+        )
+        print(
+            format_trace_step(
+                2,
+                "Worked Ex 3(a) (40 txt, 125 aud, 2560 vid)" if lang == "en" else "例题 3(a) 核验 (40 txt, 125 aud, 2560 vid)",
+                f"txt+aud share: gamma=0 -> {ex3a_txt_aud_g0*100:.2f}%, gamma=0.5 -> {ex3a_txt_aud_g05*100:.2f}% ({ex3a_txt_aud_g05/ex3a_txt_aud_g0:.2f}x boost)",
+            )
+        )
+        print(
+            "  rho_txt | TextAcc | AudioAcc | VoiceTaxDrop | Harmonic | Eq.(10a-10) Bound"
+            if lang == "en"
+            else "  回放比例| 文本精度| 音频精度 | 语音税跌幅   | 调和均值 | 式(10a-10)漂移上界"
+        )
+        print("  " + "-" * 74)
+        for i, rho in enumerate(replay["replay_ratios"]):
+            b_val = replay["drift_bound_eq10a_10"][i]
+            b_str = "unbounded (inf)" if not np.isfinite(b_val) else f"{b_val:.4f}"
+            print(
+                f"   {rho:5.2f}  | {replay['text_acc'][i]*100:6.2f}% | {replay['audio_acc'][i]*100:7.2f}% | "
+                f"-{replay['voice_tax_drop'][i]*100:5.2f} pp    | {replay['joint_harmonic'][i]*100:7.2f}% | {b_str}"
+            )
+        print(
+            format_trace_step(
+                3,
+                "Pareto knee (fig54b / E11-02 consistent)" if lang == "en" else "帕累托膝点 (与图54b / E11-02 严格一致)",
+                f"rho*={replay['optimal_replay_ratio']:.2f}, peak_harmonic={replay['optimal_joint_harmonic']*100:.2f}%, MoLoRA drift_bound={replay_molora['drift_bound_eq10a_10'][0]:.1f}",
+            )
+        )
+        print(
+            format_trace_step(
+                4,
+                "5-domain temp mix (fig54a)" if lang == "en" else "五域温度混合 (图54a)",
+                f"rare 2% -> T=2: {mix_t2['low_resource_share']*100:.2f}% ({mix_t2['low_resource_boost']:.2f}x), T=3: {mix_t3['low_resource_share']*100:.2f}% ({mix_t3['low_resource_boost']:.2f}x)",
+            )
+        )
+
+    return {
+        "sec52_vid_share_gamma0": round(omni_g0["grad_shares"]["vid"], 4),
+        "sec52_txt_aud_share_gamma0": round(omni_g0["grad_shares"]["txt"] + omni_g0["grad_shares"]["aud"], 4),
+        "sec52_txt_aud_share_gamma05": round(omni_g05["grad_shares"]["txt"] + omni_g05["grad_shares"]["aud"], 4),
+        "ex3a_txt_aud_gamma0": round(ex3a_txt_aud_g0, 4),
+        "ex3a_txt_aud_gamma05": round(ex3a_txt_aud_g05, 4),
+        "ex3a_boost_ratio": round(ex3a_txt_aud_g05 / ex3a_txt_aud_g0, 4),
+        "text_acc_rho00": round(float(replay["text_acc"][0]), 4),
+        "voice_tax_drop_rho00": round(float(replay["voice_tax_drop"][0]), 4),
+        "text_acc_rho50": round(float(replay["text_acc"][3]), 4),
+        "audio_acc_rho50": round(float(replay["audio_acc"][3]), 4),
+        "harmonic_rho50": round(float(replay["joint_harmonic"][3]), 4),
+        "optimal_replay_ratio": round(replay["optimal_replay_ratio"], 2),
+        "optimal_joint_harmonic": round(replay["optimal_joint_harmonic"], 4),
+        "drift_bound_rho10": round(float(replay["drift_bound_eq10a_10"][1]), 4),
+        "drift_bound_rho50": round(float(replay["drift_bound_eq10a_10"][3]), 4),
+        "molora_drift_bound": round(float(replay_molora["drift_bound_eq10a_10"][0]), 4),
+        "fig54a_rare_boost_t2": round(mix_t2["low_resource_boost"], 2),
+        "fig54a_rare_boost_t3": round(mix_t3["low_resource_boost"], 2),
+    }
+
+
+def _run_e10a_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E10a-08 [Tier 4 System Design]: ARIA Packing & WebDataset Shard Throughput Calculator."""
+    aria = aria_interleave_schedule(
+        text_chunk_lens=(4, 4, 4, 4),
+        speaking_rates_tps=(5.0, 3.5, 1.5, 8.0),
+        frame_rate_hz=12.5,
+        rho_min=2.0,
+        rho_max=6.0,
+    )
+    wds = webdataset_shard_throughput(
+        n_clips=100_000,
+        avg_clip_kb=256.0,
+        clips_per_shard=1_000,
+        posix_iops_per_file=3.0,
+        random_iops_cap=3_000.0,
+        seq_bandwidth_mb_s=1_200.0,
+        shard_open_ms=0.5,
+    )
+    toy_pack = sequence_packing_and_varlen_calculator(
+        durations_s=(4.0, 6.0, 5.0, 40.0),
+        token_rate_hz=12.5,
+        fixed_batch_size=4,
+        max_duration_s=60.0,
+        pack_context_tokens=1024,
+        n_buckets=2,
+    )
+    rng = np.random.default_rng(2026)
+    corpus_durs = np.clip(rng.lognormal(mean=1.85, sigma=0.78, size=512), 1.0, 45.0)  # (512,)
+    corpus_pack = sequence_packing_and_varlen_calculator(
+        durations_s=corpus_durs,
+        token_rate_hz=12.5,
+        fixed_batch_size=16,
+        max_duration_s=120.0,
+        pack_context_tokens=2048,
+        n_buckets=8,
+    )
+
+    if trace:
+        print(
+            "  ARIA Eq. (10a-9) adaptive interleaving (f_r=12.5 Hz, clip=[2.0, 6.0]):"
+            if lang == "en"
+            else "  ARIA 式(10a-9) 自适应交错调度 (f_r=12.5 Hz, 裁剪=[2.0, 6.0]):"
+        )
+        for ch in aria["chunks"]:
+            tag = "CLAMPED" if ch["was_clamped"] else "native"
+            print(
+                format_trace_step(
+                    ch["chunk_idx"] + 1,
+                    f"r_spk={ch['r_spk_tps']:.1f} tok/s (n_txt={ch['n_txt']})",
+                    f"raw_rho={ch['raw_ratio']:.2f} -> rho={ch['clipped_ratio']:.2f} ({tag}), n_aud={ch['n_aud_aria']} ({ch['chunk_audio_ms']:.0f} ms)",
+                )
+            )
+        print(
+            format_trace_step(
+                5,
+                "WebDataset 100k clips (25 GB) vs POSIX" if lang == "en" else "WebDataset 10万片段 (25 GB) 对比 POSIX",
+                f"metadata IOPS {wds['posix_total_iops']:.0f} -> {wds['wds_metadata_ops']:.0f} ({wds['metadata_iops_reduction']:.0f}x fewer), throughput {wds['posix_eff_mb_s']:.1f} -> {wds['wds_eff_mb_s']:.1f} MB/s ({wds['io_throughput_speedup']:.2f}x faster)",
+            )
+        )
+        print(
+            format_trace_step(
+                6,
+                "4-clip hand trace [4s, 6s, 5s, 40s]" if lang == "en" else "4 片段手算 [4s, 6s, 5s, 40s]",
+                f"naive_pad_waste={toy_pack['naive_pad_waste']*100:.2f}%, cu_seqlens={toy_pack['sample_cu_seqlens']}, attn_speedup={toy_pack['attn_flop_speedup_varlen']:.2f}x, leakage={toy_pack['cross_example_leakage']:.1f}",
+            )
+        )
+        print(
+            format_trace_step(
+                7,
+                "512-clip corpus packing (pack=2048)" if lang == "en" else "512 片段流式打包 (pack=2048)",
+                f"naive_waste={corpus_pack['naive_pad_waste']*100:.2f}% -> bucket={corpus_pack['bucket_pad_waste']*100:.2f}% -> varlen={corpus_pack['varlen_pad_waste']*100:.2f}% (attn {corpus_pack['attn_flop_speedup_varlen']:.2f}x speedup, leakage={corpus_pack['cross_example_leakage']:.1f})",
+            )
+        )
+
+    return {
+        "aria_chunk_aud_tokens": [c["n_aud_aria"] for c in aria["chunks"]],
+        "aria_total_interleaved_tokens": aria["total_interleaved_tokens"],
+        "aria_max_wait_ms": round(aria["max_chunk_wait_ms_aria"], 1),
+        "unclamped_max_wait_ms": round(aria["max_chunk_wait_ms_unclamped"], 1),
+        "wds_metadata_iops_reduction": round(wds["metadata_iops_reduction"], 1),
+        "posix_eff_mb_s": round(wds["posix_eff_mb_s"], 2),
+        "wds_eff_mb_s": round(wds["wds_eff_mb_s"], 2),
+        "io_throughput_speedup": round(wds["io_throughput_speedup"], 4),
+        "toy4_naive_pad_waste": round(toy_pack["naive_pad_waste"], 4),
+        "toy4_varlen_attn_speedup": round(toy_pack["attn_flop_speedup_varlen"], 4),
+        "toy4_cu_seqlens": toy_pack["sample_cu_seqlens"],
+        "corpus512_naive_pad_waste": round(corpus_pack["naive_pad_waste"], 4),
+        "corpus512_bucket_pad_waste": round(corpus_pack["bucket_pad_waste"], 4),
+        "corpus512_varlen_pad_waste": round(corpus_pack["varlen_pad_waste"], 4),
+        "corpus512_pad_reduction_pp": round(corpus_pack["padding_waste_reduction_pp"], 2),
+        "corpus512_attn_speedup_bucket": round(corpus_pack["attn_flop_speedup_bucket"], 2),
+        "corpus512_attn_speedup_varlen": round(corpus_pack["attn_flop_speedup_varlen"], 2),
+        "cross_example_leakage": corpus_pack["cross_example_leakage"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Declarative Exercise Registry (8 dedicated Chapter 10a exercises)
+# ---------------------------------------------------------------------------
+
+_EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
+    {
+        "id": "E10a-01",
+        "tier": 1,
+        "title_zh": "语音与文本信息密度、缩放律预算与 SALAD 前向 KL 对齐",
+        "title_en": "Speech vs Text Information-Density, Scaling-Law Budget & SALAD KL",
+        "equations": ("Eq. 10a-1", "Eq. 10a-2"),
+        "epistemic": "exact",
+        "section": "§10a.1",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "将帧率 f_r 从 50 Hz 降至 12.5 Hz 单码本，观察等损失算力倍率如何骤降 29×。",
+        "try_it_en": "Lower frame_rate_hz from 50 Hz (8 cb) to 12.5 Hz (1 cb) and watch equal-loss compute drop 29x.",
+        "fn": _run_e10a_01,
+    },
+    {
+        "id": "E10a-02",
+        "tier": 2,
+        "title_zh": "10 片段 Emilia S1–S6 野生音频清洗漏斗与 DNSMOS 代理误差",
+        "title_en": "10-Clip Concrete Emilia S1-S6 Cleaning Funnel & DNSMOS Proxy Curve",
+        "equations": ("Eq. 10a-3", "Eq. 10a-4"),
+        "epistemic": "exact",
+        "section": "§10a.3",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "对比 DNSMOS 门限 tau=3.0 与 3.5，定位情绪人声 C09 遭误杀的召回断崖。",
+        "try_it_en": "Compare DNSMOS threshold tau=3.0 vs 3.5 to see expressive voice C09 falsely dropped.",
+        "fn": _run_e10a_02,
+    },
+    {
+        "id": "E10a-03",
+        "tier": 2,
+        "title_zh": "音频 Token 4-Gram 切片 Jaccard 与 MinHash LSH 分带召回曲线",
+        "title_en": "Audio-Token 4-Gram Shingle Jaccard & MinHash LSH Band S-Curve",
+        "equations": ("Eq. 10a-5",),
+        "epistemic": "exact",
+        "section": "§10a.4.1",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "对比配置 (b=16, r=8) 与 (b=32, r=4) 在无关语音 s=0.30 上的误碰撞率差异。",
+        "try_it_en": "Compare (b=16, r=8) vs (b=32, r=4) false collision rates on unrelated speech (s=0.30).",
+        "fn": _run_e10a_03,
+    },
+    {
+        "id": "E10a-04",
+        "tier": 2,
+        "title_zh": "六源多模态预训练四层数据许可传染与评测防污审计",
+        "title_en": "6-Source Multimodal 4-Layer Data Licensing & Contamination Audit",
+        "equations": ("§10a.2.3", "§10a.4.1"),
+        "epistemic": "exact",
+        "section": "§10a.2.3",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "观察仅做片段 LSH 去重为何仍遗留 20% 说话人同源泄露，必须叠加说话人互斥切分。",
+        "try_it_en": "Inspect why clip-level LSH alone leaves 20% same-speaker leakage until speaker-disjoint splitting runs.",
+        "fn": _run_e10a_04,
+    },
+    {
+        "id": "E10a-05",
+        "tier": 3,
+        "title_zh": "Synchformer 5 时延音画对齐过滤与 ITU-R BT.1359 同步窗",
+        "title_en": "Synchformer 5-Lag Audiovisual Alignment Filter & ITU-R BT.1359 Gate",
+        "equations": ("Eq. 10a-6",),
+        "epistemic": "mechanistic_toy",
+        "section": "§10a.4.2",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "验证 +80 ms 延迟通过而 -120 ms 提前被拒的非对称听觉容忍边界及离屏旁白分流。",
+        "try_it_en": "Verify asymmetric ITU tolerance (+80 ms passes, -120 ms fails) and off-screen voiceover routing.",
+        "fn": _run_e10a_05,
+    },
+    {
+        "id": "E10a-06",
+        "tier": 3,
+        "title_zh": "递归合成数据模型塌缩 Gen 0→Gen 10 演化与稳态不动点核验",
+        "title_en": "Recursive Synthetic Model Collapse Gen 0 -> Gen 10 & Fixed Point",
+        "equations": ("Eq. 10a-7",),
+        "epistemic": "exact",
+        "section": "§10a.4.3",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "对比纯合成 rho=0.00 韵律归零与混入 25%/50% 真人锚定后收敛至非零不动点。",
+        "try_it_en": "Contrast rho=0.00 collapse to zero vs 25%/50% human anchoring stabilizing prosody variance.",
+        "fn": _run_e10a_06,
+    },
+    {
+        "id": "E10a-07",
+        "tier": 3,
+        "title_zh": "四模态损失重加权、五阶段预训练课程与文本回放帕累托膝点",
+        "title_en": "4-Modality Loss Reweighting, 5-Stage Curriculum & Text-Replay Pareto Knee",
+        "equations": ("Eq. 10a-8", "Eq. 10a-10"),
+        "epistemic": "mechanistic_toy",
+        "section": "§10a.5",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "调大 gamma=0.5 打破 97% 视频梯度霸权，并在阶段 2 核验 rho*=0.55 防语音税最优膝点。",
+        "try_it_en": "Set gamma=0.5 to break 97% video gradient dominance and verify Stage-2 replay knee rho*=0.55.",
+        "fn": _run_e10a_07,
+    },
+    {
+        "id": "E10a-08",
+        "tier": 4,
+        "title_zh": "ARIA 自适应速率交错打包与 WebDataset 顺序分片吞吐计算器",
+        "title_en": "ARIA Adaptive Packing & WebDataset Shard Throughput Calculator",
+        "equations": ("Eq. 10a-9", "§10a.3.3"),
+        "epistemic": "exact",
+        "section": "§10a.3.3 & §10a.5.2",
+        "kernel": "ch10a/core/data_pretraining.py",
+        "try_it_zh": "观察 WebDataset 1000 片段/分片带来 3,000× 元数据 IOPS 降幅与 varlen 零跨样本泄漏。",
+        "try_it_en": "Observe 3,000x metadata IOPS reduction from WebDataset shards and exact 0.0 varlen cross-doc leakage.",
+        "fn": _run_e10a_08,
+    },
+)
+
+
+def _build_cli() -> Any:
+    """Build unified ChapterCLI when codes.chapters.ch00.cli_runner is importable."""
+    specs = tuple(ExerciseSpec(**entry) for entry in _EXERCISE_DEFS)
+    return ChapterCLI(
+        chapter_id="ch10a",
+        title_zh="第 10a 章 · 音频数据工程、数据集治理与多模态预训练",
+        title_en="Chapter 10a: Audio Data Engineering, Licensing Governance & Multimodal Pretraining",
+        specs=specs,
+    )
+
+
+def run_all_experiments() -> dict[str, dict[str, Any]]:
+    """Execute E10a-01..E10a-08 deterministically on CPU and return summary dicts."""
+    return {entry["id"]: entry["fn"](trace=False, lang="zh") for entry in _EXERCISE_DEFS}
+
+
+def _fallback_main(argv: Sequence[str] | None = None) -> dict[str, Any]:
+    """Pure stdlib argparse fallback CLI (zero dependency on ch00.cli_runner)."""
+    parser = argparse.ArgumentParser(
+        prog="ch10a",
+        description="Chapter 10a zero-GPU data engineering & multimodal pretraining experiments",
+    )
+    parser.add_argument("--list", action="store_true", help="List E10a-01..E10a-08 without executing.")
+    parser.add_argument("-e", "--exercise", action="append", help="Exercise ID(s), comma-separated or repeatable.")
+    parser.add_argument("--tier", action="append", help="Filter by tier 1..4.")
+    parser.add_argument("--trace", action="store_true", help="Print step-by-step pedagogical trace.")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="Print JSON output.")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Output language.")
+    parser.add_argument("-q", "--quiet", action="store_true", help="Suppress stdout.")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    by_id = {e["id"].lower(): e for e in _EXERCISE_DEFS}
+    selected = list(_EXERCISE_DEFS)
+    if args.exercise:
+        req = [tok.strip() for raw in args.exercise for tok in raw.split(",") if tok.strip()]
+        unknown = [t for t in req if t.lower() not in by_id]
+        if unknown:
+            parser.error(f"Unknown exercise ID(s): {', '.join(unknown)}")
+        selected = [by_id[t.lower()] for t in req]
+    if args.tier:
+        tiers = {int(tok.strip()) for raw in args.tier for tok in raw.split(",") if tok.strip()}
+        selected = [e for e in selected if e["tier"] in tiers]
+
+    if args.list:
+        if not args.quiet:
+            for e in selected:
+                title = e["title_en"] if args.lang == "en" else e["title_zh"]
+                print(f"{e['id']} | Tier {e['tier']} | {e['epistemic']} | {', '.join(e['equations'])} | {title}")
+        return {}
+
+    results: dict[str, Any] = {}
+    for e in selected:
+        results[e["id"]] = e["fn"](trace=(args.trace and not args.as_json and not args.quiet), lang=args.lang)
+
+    if not args.quiet:
+        if args.as_json:
+            print(json.dumps(results, indent=2, ensure_ascii=False, allow_nan=False))
+        else:
+            for eid, summary in results.items():
+                print(f"[{eid}] {summary}")
+    return results
+
+
+def main(argv: Sequence[str] | None = None) -> dict[str, Any]:
+    """Unified CLI entry point delegating to ch00.cli_runner when available."""
+    if _HAS_CLI_RUNNER:
+        return _build_cli().run(argv)
+    return _fallback_main(argv)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

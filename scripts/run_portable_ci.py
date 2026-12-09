@@ -15,9 +15,9 @@ if str(ROOT) not in sys.path:
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
 
-EXPECTED_EXPERIMENT_SCRIPTS = 18
+EXPECTED_EXPERIMENT_SCRIPTS = 19
 EXPECTED_APPENDIX_SCRIPTS = 3
-EXPECTED_AUDIO_GENERATORS = 15
+EXPECTED_AUDIO_GENERATORS = 18
 EXPECTED_LOCKFILE_TOTAL = 247
 EXPECTED_LOCKFILE_MIN_PINNED = 247
 
@@ -100,7 +100,7 @@ def main() -> int:
     run_step("Style Lint ZH (Strict)", [py, "scripts/style_lint.py", "--strict", *STYLE_LINT_ZH_TARGETS])
     run_step("Style Lint EN (Strict)", [py, "scripts/style_lint.py", "--strict", "--en", *STYLE_LINT_EN_TARGETS])
 
-    # 2. Course Home, README SVGs, Browser Labs, Upstream Lockfile & 143-Figure/88-Report Gates
+    # 2. Course Home, README SVGs, Browser Labs, Upstream Lockfile & 158-Figure/91-Report Gates
     run_step("Course Home Portable ZH", [py, "scripts/course_home/export_portable.py", "--check"])
     run_step("Course Home Portable EN", [py, "scripts/course_home_en/export_portable.py", "--check"])
     run_step("README SVGs Check", [py, "scripts/generate_readme_svgs.py", "--check"])
@@ -114,7 +114,7 @@ def main() -> int:
         print("\n>>> [Browser Labs Check] SKIPPED ('node' executable not found in PATH)")
 
     run_lockfile_verify(py)
-    run_step("Portable Figure & 88-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
+    run_step("Portable Figure & 91-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
 
     # 3. Executable Zero-GPU Labs, Experiments & Audio Manifests
     run_step("Quickstart Demo", [py, "-m", "codes.chapters.ch00.quickstart_demo"])

@@ -16,6 +16,7 @@ Groups & shared export gains (no per-file peak normalization):
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio
     .venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --check
+    .venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --guide
 """
 from __future__ import annotations
 
@@ -442,11 +443,46 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide() -> str:
+    """Return structured blind-listening guide & timestamps for all 8 Chapter 12 WAVs."""
+    return "\n".join(
+        [
+            "=== Chapter 12 Blind-Listening Guide (Mono 16 kHz, 2.56 s, 3 gain-matched comparison groups) ===",
+            "  Tip: Keep volume constant within each group (Groups A/B/C each use one shared export gain with zero per-file normalization).",
+            "",
+            "[Group A: Subsystem III Vocoder Quantization Cliff — FP32 vs. T-Mimi Mixed INT8+FP32 Tail vs. Full-INT4 Buzz]",
+            "  Files: ch12_ref_fp32_speech.wav -> ch12_vocoder_mixed_int8_fp32tail.wav -> ch12_vocoder_full_int4_buzz.wav",
+            "  1. Five syllables sit at 0.08-0.52 s (/a/, 5.5 kHz sibilant), 0.58-1.02 s (/i/, 4.3 kHz), 1.10-1.54 s (/e/, 5.7 kHz), 1.62-2.04 s (/u/, 4.4 kHz), and 2.12-2.48 s (pure fricative-free /o/).",
+            "  2. Listen closely to 0.08-0.18 s and 1.10-1.20 s fricative onsets, then jump straight to the clean vowel /o/ at 2.12-2.48 s.",
+            "  3. In ch12_vocoder_full_int4_buzz.wav, harsh metallic HF buzz rides right on top of the pure /o/ vowel (Snake phase shift + polyphase checkerboard mismatch; SI-SDR collapses to ~10.1 dB), whereas ch12_vocoder_mixed_int8_fp32tail.wav stays virtually indistinguishable from FP32 (Ch. 12 §12.3.4, Eq. 12-13, E12-10).",
+            "",
+            "[Group B: Subsystem II Audio Encoder Activation Cliff — W4A8 vs. W4A4 on 8 dB SNR Noisy Fricatives]",
+            "  Files: ch12_encoder_w4a8_fricative_clean.wav -> ch12_encoder_w4a4_fricative_degraded.wav",
+            "  1. Five sibilant-led syllables (188 Hz pitch) appear at 0.08-0.50 s, 0.56-1.00 s, 1.08-1.52 s, 1.60-2.02 s, and 2.10-2.48 s under 8 dB background noise.",
+            "  2. Focus on the first 95 ms burst of each syllable (0.08, 0.56, 1.08, 1.60, 2.10 s): W4A8 keeps the crisp 4.6-5.9 kHz consonant edges intact.",
+            "  3. Switch to W4A4: 4-bit per-tensor activation quantization (16 discrete levels) smears weak fricatives into granular hiss and raises high-frequency spectral error (Ch. 12 §12.3.3, E12-09).",
+            "",
+            "[Group C: Few-Step Curved Flow ODE — 16-Step Reference vs. 2-Step Naive Euler Collapse vs. 2-Step MeanFlow]",
+            "  Files: ch12_ode_16step_reference.wav -> ch12_ode_2step_naive_euler_collapse.wav -> ch12_ode_2step_meanflow_clean.wav",
+            "  1. Five vowel syllables rendered directly from 2D curved spiral ODE endpoints sit at 0.08-0.49 s, 0.56-0.97 s, 1.04-1.45 s, 1.52-1.93 s, and 2.00-2.41 s (152 Hz pitch).",
+            "  2. Compare ch12_ode_16step_reference.wav to ch12_ode_2step_naive_euler_collapse.wav: naive 2-step Euler overshoots the curved trajectory, distorting F1/F2 vowel identity into muffled, hollow timbre.",
+            "  3. Switch to ch12_ode_2step_meanflow_clean.wav: MeanFlow/Shortcut average-velocity distillation restores exact 16-step formant clarity at 8x fewer ODE steps (Ch. 12 §12.4.1, Eq. 12-16–12-18, E12-12/E12-13).",
+            "",
+            "Self-check: Can you hear metallic buzz during the pure /o/ tail (2.12-2.48 s) in Group A, and verify that 2-step MeanFlow matches the 16-step vowel timbre in Group C?",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide and exit")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide())
+        return 0
 
     if args.check:
         try:

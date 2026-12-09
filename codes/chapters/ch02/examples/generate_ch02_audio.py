@@ -13,6 +13,7 @@ Generates 6 controlled listening WAV files in ``codes/chapters/ch02/audio/`` plu
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch02.examples.generate_ch02_audio
     .venv/bin/python -m codes.chapters.ch02.examples.generate_ch02_audio --check
+    .venv/bin/python -m codes.chapters.ch02.examples.generate_ch02_audio --guide
 """
 from __future__ import annotations
 
@@ -227,10 +228,41 @@ def generate_or_check(*, check: bool = False, out_dir: Path = AUDIO_DIR) -> int:
     return 0
 
 
+def format_listening_guide() -> str:
+    """Return structured blind-listening cues and timestamps for all 6 Chapter 2 WAVs."""
+    return "\n".join(
+        [
+            "=== Chapter 2 Blind-Listening Guide (Shared Export Gain = 0.60, 16 kHz, 2.015 s) ===",
+            "",
+            "[Group 1: STFT -> iSTFT Hann COLA Perfect Reconstruction]",
+            "  Files: ch02_vowel_clean.wav (-14.54 dBFS) -> ch02_stft_cola_recon.wav (-14.54 dBFS)",
+            "  1. Play ch02_vowel_clean.wav first, then ch02_stft_cola_recon.wav across all four vowels (/a/-/i/-/u/-/e/) and the three crisp 10 ms plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
+            "  2. You should hear zero audible difference: periodic Hann STFT + WOLA iSTFT achieves machine-zero interior error (identical PCM16 SHA-256) whenever phase is retained.",
+            "  3. Any degradation in the remaining files therefore comes purely from discarding phase, coarsening Mel frequency bins, or averaging across time frames—never from STFT itself.",
+            "",
+            "[Group 2: Mel Frequency Resolution (40-Bin vs. 8-Bin Coarse Inversion)]",
+            "  Files: ch02_mel_40bin_inv.wav (-14.40 dBFS) -> ch02_mel_8bin_coarse.wav (-14.15 dBFS)",
+            "  1. Compare ch02_mel_40bin_inv.wav against ch02_vowel_clean.wav, then switch to ch02_mel_8bin_coarse.wav during the vowel glides (0.00-0.50 s and 1.02-1.50 s).",
+            "  2. With 40 Mel bins + Griffin-Lim, formant vowels stay intelligible with only mild phase-reconstruction buzz; with 8 bins, distinct formant peaks blur together into a hollow, washed-out metallic drone.",
+            "  3. Collapsing 201 linear STFT bins down to too few Mel bands destroys upper harmonic and formant separability irreversibly (matching the LSD jump in E02-04).",
+            "",
+            "[Group 3: Temporal Downsampling Rate (50 Hz vs. 12.5 Hz Naive Frame Averaging)]",
+            "  Files: ch02_stride_50hz.wav (-14.67 dBFS) -> ch02_stride_12hz.wav (-14.96 dBFS)",
+            "  1. Play ch02_stride_50hz.wav (20 ms blocks) then ch02_stride_12hz.wav (80 ms blocks), locking your attention tightly onto the three plosive bursts at t = 0.50 s, 1.01 s, and 1.51 s.",
+            "  2. At 50 Hz the consonant bursts remain snappy and separated by clean micro-silences, whereas naive 12.5 Hz (80 ms) averaging smears the 10 ms bursts into soft muffled thuds with pre/post-echo.",
+            "  3. Reaching 12.5 Hz without smearing speech transients requires learned strided Conv/AuT/codec encoders rather than naive magnitude pooling (matching E02-07 & E02-08).",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify on-disk WAVs and MANIFEST.json byte-for-byte.")
+    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening instructions and timestamps.")
     args = parser.parse_args(argv)
+    if args.guide:
+        print(format_listening_guide())
+        return 0
     return generate_or_check(check=args.check)
 
 

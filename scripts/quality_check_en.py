@@ -4,11 +4,11 @@
 Independent hardcoded-baseline verifier covering:
 - 82 bilingual language-bar Markdown documents via ``scripts.language_bars``
 - 25 EN chapters & 8 EN research handbooks (zero stray CJK, exact ZH==EN
-  \\tag equation & 331 <a id="eXX-YY"></a> anchor parity, zero ../figures/
+  \\tag equation & 339 <a id="eXX-YY"></a> anchor parity, zero ../figures/
   leaks, zero collapsed blockquote bullet lists, zero unescaped table math |,
   zero broken links, zero denylisted arXiv IDs, zero retired acronyms)
-- 143 EN figures & provenance parity via ``scripts.portable_figure_report_checks``
-- Full ``site_en/`` HTML accessibility, offline, audio (110 tags), and anchor contracts
+- 158 EN figures & provenance parity via ``scripts.portable_figure_report_checks``
+- Full ``site_en/`` HTML accessibility, offline, audio (153 tags), and anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
   >=15000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
   cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
@@ -47,10 +47,10 @@ from scripts.quality_check import (
 
 EXPECTED_CHAPTERS = 25
 EXPECTED_RESEARCH = 8
-EXPECTED_FIGURES = 143
-EXPECTED_EXERCISES = 331
+EXPECTED_FIGURES = 158
+EXPECTED_EXERCISES = 339
 EXPECTED_EQUATIONS = 559
-EXPECTED_SITE_AUDIO_TAGS = 110
+EXPECTED_SITE_AUDIO_TAGS = 153
 EXPECTED_SITE_MIN_EQ_ANCHORS = 500
 EXPECTED_LANGUAGE_BAR_DOCS = 82
 EXPECTED_PDF_MIN_PAGES = 500
@@ -251,7 +251,7 @@ def main() -> int:
     print(
         f"ENGLISH QUALITY CHECK PASSED: {EXPECTED_LANGUAGE_BAR_DOCS} language-bar docs, "
         f"{EXPECTED_CHAPTERS} EN chapters, {EXPECTED_RESEARCH} EN handbooks, "
-        f"{EXPECTED_FIGURES} EN figures & 88 reports, {EXPECTED_EXERCISES} exercises, "
+        f"{EXPECTED_FIGURES} EN figures & 91 reports, {EXPECTED_EXERCISES} exercises, "
         f"{EXPECTED_EQUATIONS} equation tags, {EXPECTED_SITE_AUDIO_TAGS} site_en players, "
         f"site_en/ & dist/{manifest['pdf_filename_en']} verified."
     )

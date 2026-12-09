@@ -3,6 +3,7 @@
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio
     .venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
+    .venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --guide
 """
 from __future__ import annotations
 
@@ -382,11 +383,86 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
+def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") -> str:
+    """Format a structured blind-listening guide for Chapter 6 audio demos (zero WAV changes)."""
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        manifest = strict_json_loads(manifest_path.read_bytes())
+    else:
+        _, manifest = synthesize_all_ch06_assets()
+
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    p_neu = by_name["ch06_prosody_neutral.wav"]
+    p_hap = by_name["ch06_prosody_happy_high_f0.wav"]
+    p_sad = by_name["ch06_prosody_sad_slow.wav"]
+    c_w1 = by_name["ch06_cfg_w1_under.wav"]
+    c_w3 = by_name["ch06_cfg_w3_balanced.wav"]
+    c_w8 = by_name["ch06_cfg_w8_overshoot.wav"]
+
+    if lang == "en":
+        lines = [
+            "========================================================================",
+            "Chapter 6 Blind-Listening Guide (Prosody Control & OT-CFM CFG Overshoot)",
+            "========================================================================",
+            f"Asset directory: {output_dir}  (16 kHz mono PCM16, 4-syllable /a-i-e-o/ phrase, shared group gains)",
+            "",
+            "[Group A: Expressive Prosody Control — Shared Gain"
+            f" = {manifest['shared_group_gains']['prosody_control']:.4f}]",
+            f"  1. ch06_prosody_neutral.wav       — Neutral: f0={p_neu['f0_base_hz']:.0f} Hz, {p_neu['rate_scale']:.2f}x rate ({p_neu['duration_s']:.2f} s, RMS={p_neu['rms_dbfs']:.2f} dBFS)",
+            f"  2. ch06_prosody_happy_high_f0.wav — Happy  : f0={p_hap['f0_base_hz']:.0f} Hz, {p_hap['rate_scale']:.2f}x rate ({p_hap['duration_s']:.2f} s, RMS={p_hap['rms_dbfs']:.2f} dBFS)",
+            f"  3. ch06_prosody_sad_slow.wav      — Sad    : f0={p_sad['f0_base_hz']:.0f} Hz, {p_sad['rate_scale']:.2f}x rate ({p_sad['duration_s']:.2f} s, RMS={p_sad['rms_dbfs']:.2f} dBFS)",
+            "  Listening Cues:",
+            "    - Same underlying vowel sequence (/a/, /i/, /e/, /o/): hear how pitch register, excursion,",
+            "      speaking duration (1.92 s vs 3.20 s), and spectral brightness independently shift emotion.",
+            "",
+            "[Group B: OT-CFM CFG Guidance Scale Sweep — Shared Gain"
+            f" = {manifest['shared_group_gains']['cfg_guidance']:.4f}]",
+            f"  4. ch06_cfg_w1_under.wav          — w_cfg={c_w1['w_cfg']:.1f}: overshoot={c_w1['mean_ode_overshoot']:.3f}, clip={c_w1['waveform_clip_fraction']:.3f}, hiBand={c_w1['high_band_energy_ratio']:.3f}, RMS={c_w1['rms_dbfs']:.2f} dBFS",
+            f"  5. ch06_cfg_w3_balanced.wav       — w_cfg={c_w3['w_cfg']:.1f}: overshoot={c_w3['mean_ode_overshoot']:.3f}, clip={c_w3['waveform_clip_fraction']:.3f}, hiBand={c_w3['high_band_energy_ratio']:.3f}, RMS={c_w3['rms_dbfs']:.2f} dBFS",
+            f"  6. ch06_cfg_w8_overshoot.wav      — w_cfg={c_w8['w_cfg']:.1f}: overshoot={c_w8['mean_ode_overshoot']:.3f}, clip={c_w8['waveform_clip_fraction']:.3f}, hiBand={c_w8['high_band_energy_ratio']:.3f}, RMS={c_w8['rms_dbfs']:.2f} dBFS",
+            "  Listening Cues (fixed volume — do not re-normalize!):",
+            "    - Compare #4 (w=1) -> #5 (w=3): vowel formant separation sharpens cleanly with zero clipping.",
+            "    - Switch to #6 (w=8): radial ODE overshoot (+0.482) drives harsh metallic ringing,",
+            f"      {100.0 * c_w8['waveform_clip_fraction']:.1f}% hard-clipped samples, and a +7.3 dB loudness surge (see E06-08).",
+            "========================================================================",
+        ]
+    else:
+        lines = [
+            "========================================================================",
+            "第 6 章 · 音频盲听导览指南（情感韵律可控性与 OT-CFM CFG 过引导失真）",
+            "========================================================================",
+            f"音频目录：{output_dir}（16 kHz 单声道 PCM16，四元音 /a-i-e-o/ 乐句，组内共享增益）",
+            "",
+            f"【A 组：情感与韵律可控性 —— 共享增益 = {manifest['shared_group_gains']['prosody_control']:.4f}】",
+            f"  1. ch06_prosody_neutral.wav       — 中性基线：f0={p_neu['f0_base_hz']:.0f} Hz，语速 {p_neu['rate_scale']:.2f}x（{p_neu['duration_s']:.2f} s，RMS={p_neu['rms_dbfs']:.2f} dBFS）",
+            f"  2. ch06_prosody_happy_high_f0.wav — 欢快高唤醒：f0={p_hap['f0_base_hz']:.0f} Hz，语速 {p_hap['rate_scale']:.2f}x（{p_hap['duration_s']:.2f} s，RMS={p_hap['rms_dbfs']:.2f} dBFS）",
+            f"  3. ch06_prosody_sad_slow.wav      — 悲伤低唤醒：f0={p_sad['f0_base_hz']:.0f} Hz，语速 {p_sad['rate_scale']:.2f}x（{p_sad['duration_s']:.2f} s，RMS={p_sad['rms_dbfs']:.2f} dBFS）",
+            "  听辨要点：",
+            "    - 三条保持相同元音内容（/a/-/i/-/e/-/o/），体会基频高低、语调起伏、时长伸缩（1.92 s vs 3.20 s）与高频亮度如何解耦表达情绪。",
+            "",
+            f"【B 组：OT-CFM CFG 引导强度扫描 —— 共享增益 = {manifest['shared_group_gains']['cfg_guidance']:.4f}】",
+            f"  4. ch06_cfg_w1_under.wav          — 欠引导 w={c_w1['w_cfg']:.1f}：过冲={c_w1['mean_ode_overshoot']:.3f}，削波={c_w1['waveform_clip_fraction']:.3f}，高频比={c_w1['high_band_energy_ratio']:.3f}，RMS={c_w1['rms_dbfs']:.2f} dBFS",
+            f"  5. ch06_cfg_w3_balanced.wav       — 甜点区 w={c_w3['w_cfg']:.1f}：过冲={c_w3['mean_ode_overshoot']:.3f}，削波={c_w3['waveform_clip_fraction']:.3f}，高频比={c_w3['high_band_energy_ratio']:.3f}，RMS={c_w3['rms_dbfs']:.2f} dBFS",
+            f"  6. ch06_cfg_w8_overshoot.wav      — 过引导 w={c_w8['w_cfg']:.1f}：过冲={c_w8['mean_ode_overshoot']:.3f}，削波={c_w8['waveform_clip_fraction']:.3f}，高频比={c_w8['high_band_energy_ratio']:.3f}，RMS={c_w8['rms_dbfs']:.2f} dBFS",
+            "  听辨要点（保持播放器音量不变，切勿自动响度均衡）：",
+            "    - 对比 #4 (w=1) -> #5 (w=3)：共振峰轮廓明显变清晰、元音区分度提升且零削波。",
+            f"    - 切至 #6 (w=8)：ODE 外推过冲（{c_w8['mean_ode_overshoot']:.3f}）带来刺耳金属振铃、{100.0 * c_w8['waveform_clip_fraction']:.1f}% 样本硬削波与 +7.3 dB 响度爆表（对应 E06-08）。",
+            "========================================================================",
+        ]
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide with metrics")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="Language for --guide output (default: zh)")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
+
+    if args.guide:
+        print(format_listening_guide(args.output_dir, lang=args.lang))
+        return 0
 
     if args.check:
         try:
